@@ -1,0 +1,81 @@
+/* Story Mode's whole look on the glass: words, one hand, one way out. --t = the text size she chose (menu.js). */
+:root { --t: 1; --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --u: env(safe-area-inset-top, 0px); --d: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #000; color: #f4efe6; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; font: 400 calc(18px * var(--t))/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+[hidden] { display: none !important; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#veil { position: fixed; inset: 0; background: #000; pointer-events: none; }
+#veil i { position: absolute; left: 50%; bottom: calc(40px + var(--d)); width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #cfc6b5; opacity: 0; transition: opacity .6s; }
+#veil.slow i { opacity: .7; animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.8); opacity: .3; } }
+#note { position: fixed; left: calc(24px + var(--l)); right: calc(24px + var(--r)); top: 50%; transform: translateY(-50%); text-align: center; font: 400 calc(24px * var(--t))/1.45 Charter, "Iowan Old Style", Georgia, serif; opacity: 0; transition: opacity .5s; pointer-events: none; text-shadow: 0 0 12px #000, 0 1px 3px #000; white-space: pre-line; }
+#note.on { opacity: 1; }
+/* the owner's dedication (dedication.js) */
+@font-face { font-family: "Story Hebrew"; src: url("../../../assets/story/fonts/frank-ruhl-libre-hebrew.woff2") format("woff2"); font-weight: 400; unicode-range: U+0590-05FF; }
+@font-face { font-family: "Story Hebrew"; src: url("../../../assets/story/fonts/frank-ruhl-libre-quote.woff2") format("woff2"); font-weight: 400; unicode-range: U+0020, U+0022, U+00A0; }
+#words { position: fixed; inset: 0; z-index: 5; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .55em; text-align: center; font: 400 min(calc(24px * var(--t)), 5.8vw)/1.45 Charter, "Iowan Old Style", Georgia, serif; }
+#words p { margin: 0; white-space: nowrap; }
+#words [lang="he"] { font-family: "Story Hebrew", "New Peninim MT", David, "Noto Serif Hebrew", "Times New Roman", serif; }
+.words #pauseBtn { display: none; }
+#goal { position: fixed; left: calc(20px + var(--l)); right: calc(84px + var(--r)); top: calc(20px + var(--u)); font-size: calc(17px * var(--t)); opacity: 0; transition: opacity .4s; pointer-events: none; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
+#goal.on { opacity: 1; }
+#mark { position: fixed; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #f4efe6; border-radius: 50%; box-shadow: 0 0 6px #000; opacity: .75; pointer-events: none; }
+#talk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + var(--d)); width: min(760px, calc(100% - 28px - var(--l) - var(--r))); max-height: 76%; overflow: auto; background: rgba(12, 10, 8, .86); border-radius: 10px; padding: 14px 20px 16px; font-size: calc(20px * var(--t)); touch-action: pan-y; }
+#talk b { display: block; font-size: .8em; font-weight: 600; color: #d9b98a; margin-bottom: 2px; }
+#talk b:empty { display: none; }
+#talk p { margin: 0; }
+#talk.own p { font-style: italic; }
+#more { position: absolute; right: 16px; bottom: 12px; width: 9px; height: 9px; border-right: 2px solid #d9b98a; border-bottom: 2px solid #d9b98a; transform: rotate(45deg); }
+#talk.ask #more { display: none; }
+#opts { display: grid; gap: 8px; }
+#opts:not(:empty) { margin-top: 12px; }
+#opts button, #menuCard button, #hand { font: inherit; color: #f4efe6; background: #2b2620; border: 2px solid #5b5042; border-radius: 8px; padding: 10px 14px; min-height: 48px; text-align: left; cursor: pointer; }
+#opts button.focus, #menuCard button.focus { border-color: #f0d9b0; background: #40382d; }
+#hand { position: fixed; right: calc(24px + var(--r)); bottom: calc(96px + var(--d)); min-width: 96px; max-width: 46%; text-align: center; background: rgba(30, 26, 20, .88); font-size: calc(18px * var(--t)); }
+body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(40px + var(--d)); }
+#hand kbd { font: 600 .85em system-ui, sans-serif; border: 1.5px solid #b9a98e; border-radius: 5px; padding: 1px 7px; margin-right: 8px; }
+#pauseBtn { position: fixed; right: calc(12px + var(--r)); top: calc(12px + var(--u)); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(20, 17, 13, .6); color: #f4efe6; font-size: 15px; cursor: pointer; z-index: 5; }
+#stickZone { position: fixed; left: 0; bottom: 0; width: 46%; height: 60%; touch-action: none; display: none; }
+.dev-touch.walk #stickZone { display: block; }
+#stickBase { position: absolute; left: calc(26px + var(--l)); bottom: calc(26px + var(--d)); width: 120px; height: 120px; border-radius: 50%; background: rgba(244, 239, 230, .12); border: 2px solid rgba(244, 239, 230, .35); }
+#stickKnob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgba(244, 239, 230, .55); }
+#menu { position: fixed; inset: 0; background: rgba(0, 0, 0, .72); display: grid; place-items: center; z-index: 6; }
+#menuCard { width: min(420px, calc(100% - 32px)); max-height: calc(100% - 24px - var(--u) - var(--d)); overflow: auto; display: grid; gap: 10px; touch-action: pan-y; }
+#menuCard h1 { font: 400 1.5em Charter, "Iowan Old Style", Georgia, serif; margin: 0 0 4px; }
+#menuCard p { margin: 0; color: #cfc6b5; font-size: .9em; white-space: pre-line; }
+#menuCard a { color: #f0d9b0; }
+@media (max-height: 420px) { #menuCard { gap: 6px; } #menuCard h1 { font-size: 1.15em; } #menuCard button { min-height: 44px; padding: 7px 14px; } #talk { padding: 10px 18px 12px; bottom: calc(10px + var(--d)); } }
+@media (prefers-reduced-motion: reduce) { #veil i { animation: none !important; } }
+#talk.tell p { font-size: 1.12em; line-height: 1.6; }
+#talk.tell span { opacity: .34; transition: opacity .18s; }
+#talk.tell span.said { opacity: 1; }
+#talk.tell span.gone { opacity: 0; transition: opacity .9s; }
+#talk.tell .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d9b98a; opacity: .45; vertical-align: middle; }
+#talk.tell .dot.by { opacity: 1; }
+#talk.tell #more { display: none; }
+#spin { position: fixed; right: calc(18px + var(--r)); bottom: calc(150px + var(--d)); width: 124px; touch-action: none; cursor: pointer; }
+@media (max-height: 420px) { #spin { bottom: auto; top: calc(70px + var(--u)); width: 116px; } }
+#talk.heard { padding-bottom: 30px; }
+#talk.heard span { opacity: .3; }
+#talk.heard span.said { opacity: 1; }
+#talk.heard.noisy p { filter: blur(1.4px); }
+#talk.heard #more { display: none; }
+#talk.heard::before { content: ""; position: absolute; left: 24px; right: 24px; bottom: 16px; height: 2px; background: #5b5042; }
+#talk.heard::after { content: ""; position: absolute; bottom: 10px; left: calc(24px + (100% - 48px) * var(--ear, .5)); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #d9b98a; }
+.dev-touch.lean #stickZone { display: block; }
+.dev-touch.lean #talk { left: auto; right: calc(14px + var(--r)); transform: none; width: min(560px, calc(100% - 200px)); }
+@media (orientation: portrait) { .dev-touch.lean #talk { right: calc(14px + var(--r)); width: calc(100% - 28px); bottom: calc(180px + var(--d)); } }
+#gap { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 55% 60% at 50% 55%, rgba(255, 244, 220, .16) 30%, rgba(0, 0, 0, .62) 100%); }
+.lean #hand { z-index: 3; bottom: auto !important; top: calc(72px + var(--u)); }
+#thumb { position: fixed; width: 44px; height: 56px; margin: -28px 0 0 -22px; pointer-events: none; z-index: 4; opacity: .7; transform: translateY(-7px) scale(1.12); transition: transform .22s, opacity .22s; }
+#thumb.down { transform: none; opacity: 1; }
+#thumb svg { display: block; overflow: visible; }
+#thumb path { fill: none; stroke: #f0d9b0; stroke-width: 2; stroke-linecap: round; }
+#thumb path:first-child { fill: rgba(240, 217, 176, .16); }
+#thumb.down path:first-child { fill: rgba(240, 217, 176, .5); }
+#hold { position: fixed; right: calc(14px + var(--r)); max-width: 60%; padding: 6px 12px; border-radius: 8px; background: rgba(12, 10, 8, .8); font-size: calc(17px * var(--t)); pointer-events: none; z-index: 4; }
+#glint { position: fixed; left: 0; top: 0; pointer-events: none; }
+#glint i { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, rgba(255, 214, 120, .95) 20%, rgba(255, 170, 60, .45) 38%, rgba(255, 170, 60, 0) 70%); animation: glint 2.6s ease-in-out infinite; }
+@keyframes glint { 0%, 100% { opacity: 0; transform: scale(.5); } 40%, 60% { opacity: 1; transform: scale(1.15); } }
+/* where the one button will be, before there is anything to do with it (a finger: the keys need no place) */
+.dev-touch.walk #hand[hidden] { display: block !important; height: 50px; font-size: 0; opacity: .6; border-color: #cfc3ae; background: rgba(30, 26, 20, .3); pointer-events: none; }

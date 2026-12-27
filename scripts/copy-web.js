@@ -65,7 +65,8 @@ const ROOT_FILES = [
 const THREE_D = ["index.html", "style3d.css", "js", "play", "vendor", "assets"];
 // 📦 the pack (scripts/pack.js): only today's chunks — the few older builds in 3d/play/ are for web pages opened just before a landing
 const PACK = (() => { try { const b = JSON.parse(fs.readFileSync(path.join(ROOT, "3d/play/build.json"), "utf8")); return new Set(b.off ? [] : b.builds[0].files || b.builds[0]); } catch (e) { return new Set(); } })();
-const EXCLUDE = [/\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
+const STORY = /^3d\/(story\.html$|js\/features\/story(\/|$)|assets\/story(\/|$))/;      // (Story Mode: the website only, until the owner says otherwise. No page, no code, no model of it in the app: test storyapp)
+const EXCLUDE = [STORY, /\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
   /(^|\/)3d\/assets\/music\/show-[\w-]+\.mp3$/];      // (the theater's songs: the app plays them from lulu.boats when she's in her seat — features/broadway/sound.js)
 
 // The app plays the pack like the web does, so of the source it carries only what is asked for by name: the starter, and the notes
@@ -153,7 +154,7 @@ function checkRefs() {
 
   let scanned = 0;
   // (the source that isn't shipped is read where it is: what it asks for must be in www/ all the same)
-  const unshipped = SOURCE ? [] : walk(path.join(ROOT, "3d/js")).filter(f => leftOut(path.relative(ROOT, f).split(path.sep).join("/")));
+  const unshipped = SOURCE ? [] : walk(path.join(ROOT, "3d/js")).filter(f => { const r = path.relative(ROOT, f).split(path.sep).join("/"); return leftOut(r) && !STORY.test(r); });
   for (const file of [...walk(www3d), ...unshipped]) {
     const ext = path.extname(file);
     if (![".js", ".mjs", ".html", ".css"].includes(ext)) continue;
@@ -228,7 +229,7 @@ function checkRefs() {
   // Leftovers that must NOT ship.
   for (const f of walk(OUT)) {
     const rel = path.relative(OUT, f).split(path.sep).join("/");
-    if (/^3d\/(blender|docs)\//.test(rel) || /\.(md|blend\d*|py)$/i.test(rel)) problems.push(`must not ship: ${rel}`);
+    if (/^3d\/(blender|docs)\//.test(rel) || /\.(md|blend\d*|py)$/i.test(rel) || STORY.test(rel)) problems.push(`must not ship: ${rel}`);
   }
   return { problems, scanned };
 }

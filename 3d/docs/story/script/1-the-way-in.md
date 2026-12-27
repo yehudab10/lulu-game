@@ -42,7 +42,7 @@ In between, lines that are only jokes tonight:
 > **IMA:** She does this. She does the whole block.
 > **BUBBE:** Pinsky, no. Pinsky would look through the curtain. The one with the dog would open.
 >
-> **ABBA:** Why do you wear outdoor shoes in the house? All day, twenty-two years.
+> **ABBA:** Why do you wear outdoor shoes in the house?
 > **IMA:** You never know.
 
 *(They come back later. The shoes are Egypt, the heel is Jerusalem, behind the door is Spain, "he'd open" is Kishinev. Here they get their laugh and go by.)*
@@ -186,12 +186,12 @@ After each chapter somebody in the family comes across a thing that has always b
 
 | After | To wear | For the house | How she comes by it |
 |---|---|---|---|
-| **1 Egypt** | **a woven belt,** wide, brown and sand | **the straw basket** by the door, for whatever has to come along | Ima, late, in the hall, shoes on, of course: "Where's my belt. I can't leave without a belt." She finds two. Looks at Lulu. "Come here." Ties it for her, too tight. "There. Now you can go somewhere." |
-| **2 Jerusalem** | **a linen headscarf,** the color of flour | **a small stone bowl** for salt | Lulu wipes the table with the first rag from the drawer. **BUBBE:** "That's not a rag!" She shakes it out, folds it, ties it on her. "Now it's not a rag." The bowl was under it. "That's for salt. What else would it be for?" |
-| **3 Spain** | **brown leather shoes,** good ones, a size too big | **the pot** | Ima comes in with them in her hand; she's been clearing out for the painters. **IMA:** "Bubbe's. She bought them for me to grow into." **LULU:** "Did you?" **IMA:** "I'm still waiting." They fit Lulu, nearly. The doorbell: Mrs. Pinsky, with a pot. "This is yours." **IMA:** "Eleven YEARS you told me it was yours!" |
-| **4 Kishinev** | **a gray cardigan** with six buttons, no two the same | **the button tin** | A button comes off Lulu's coat. **BUBBE** opens the tin. "Take one." "They don't match." "Who told you they have to match?" The cardigan is at the back of her chair; she's been wearing it since before Ima. "Take it. I'm always hot." She isn't. |
+| **1 Egypt** | **a linen headscarf** | **a wide wooden bowl** for dough | Lulu wipes the table with the first rag from the drawer. **BUBBE:** "That's not a rag!" She shakes it out, folds it, ties it on her. "Now it's not a rag." It was lying in the bowl. **IMA:** "That's where it lives. It goes over the dough." |
+| **2 Jerusalem** | **a bronze clasp,** plain, gone a little green | **a small stone bowl** for salt | Lulu's sweater won't stay shut. **BUBBE** goes through the drawer with the rubber bands, the batteries and the birthday candles, and finds it without looking. "Stand still." *Click.* "That holds." The bowl was next to it. "That's for salt. What else would it be for?" |
+| **3 Spain** | **a woven belt** | **the pot** | Ima, late, in the hall: "Where's my belt. I can't leave without a belt." She finds two. Looks at Lulu. "Come here." It goes around her, and she ties it, too tight. "There. Now you won't get lost." Then the doorbell: Mrs. Pinsky, with a pot. "This is yours." **IMA:** "Eleven YEARS you told me it was yours!" |
+| **4 Kishinev** | **a gray cardigan** with six buttons, no two the same | **the button tin** | A button comes off Lulu's coat. **BUBBE** opens the tin. "Take one." "They don't match." "Who told you they have to match?" She's wearing the cardigan; she's had it since before Ima. She takes it off and holds it out. "Take it. I'm always hot." She isn't. |
 | **5 Europe** | nothing | nothing | |
-| **6 Brooklyn** | **Bubbe's good coat,** navy, wide shoulders, 1950s | **the shade with the stone,** back in Ima's kitchen | Bubbe holds it open for her, by the shoulders, and Lulu slips in. **BUBBE:** "It was always too big for me. They gave you what they had." It fits Lulu as if somebody had measured. Bubbe walks around her once. "Look at that. It was waiting." |
+| **6 Brooklyn** | **the red coat,** wide shoulders | **the shade with the stone,** back in Ima's kitchen | Bubbe holds it open for her, by the shoulders, Lulu slips in, and Bubbe does up the buttons, from the bottom, one for each line. **LULU:** "Whose was it?" **BUBBE:** "Hincha Leah's. She put it on me at the door." *(button)* "She lived to a hundred and one." *(button)* **LULU:** "I never heard of her." **BUBBE:** "You hear of her every time somebody's angry with you. Who do you think the Leah is for?" *(the last button)* "There. It was always too big for me." |
 
 **The coins,** once, at the very end, when the whole story has been lived: in the pocket of the coat there's an envelope, soft from being old, and Bubbe closes Lulu's hand over it.
 
@@ -201,7 +201,7 @@ After each chapter somebody in the family comes across a thing that has always b
 
 *(1,800 coins, once: a hundred times chai. What a grandmother gives, not what a game pays. Nobody explains the number.)*
 
-**What isn't among them, and why:** the red patch, Sol's dress, Vellida's shawl, Oro's cloak. We don't know what became of those women, so nobody wears their clothes. The shoes come from Luna, who got across.
+**What isn't among them, and why:** the red patch, Sol's dress, Vellida's shawl, Oro's cloak. We don't know what became of those women, so nobody wears their clothes. The belt comes from Luna, who got across in every ending.
 
 In the ordinary game nobody comments on them, except the family, warmly, once. No shop has them.
 

@@ -204,7 +204,15 @@ module.exports = {
     t.check("bookings don't pile up in world.reserved", (await g(`ctx.banter.billboards.booked`)) <= 4, String(await g(`ctx.banter.billboards.booked`)));
 
     // ── 8. folks on the roadside wave (or gasp) ────────────────────────────
-    await t.until(`window.__lulu3d.ctx.banter.ped() > 0`, "an onlooker shows up", 8000);
+    // (nobody stands where another feature has booked the roadside or something is planted, and where she is by now depends on the boards'
+    //  dice: a stretch without a free spot 150–210 m ahead stays without one, however long she waits. Then she tries the next stretch)
+    const none = [];
+    for (let i = 0; i < 6 && !await g(`ctx.banter.ped() > 0`); i++) {
+      for (let k = 0; k < 40 && !await g(`ctx.banter.ped() > 0`); k++) await t.frames(2);
+      if (await g(`ctx.banter.peds().length`)) break;
+      none.push(Math.round(await S())); await tp((await S()) + 170, 1.75, 0); await t.frames(10);
+    }
+    t.check("an onlooker shows up", await g(`ctx.banter.peds().length`) > 0, none.length ? "nowhere to stand ahead of " + none.join(", ") : "");
     const peds = await g(`ctx.banter.peds()`);
     if (peds.length) {
       const pd = peds[0];
