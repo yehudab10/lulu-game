@@ -3,7 +3,7 @@
 import * as THREE from "three";
 const lerp = (a, b, k) => a + (b - a) * k;
 //            hips  lean  legs(front, back, knee) arms  head
-const POSE = { stand: [0.86, 0, 0, 0], walk: [0.86, 0.04, 0, 0], sit: [0.5, 0, -1.45, -0.5], kneel: [0.46, 0.1, 0.9, -0.5], crouch: [0.5, 0.5, -0.9, -0.7], carry: [0.86, -0.04, 0, -1.15], bow: [0.86, 0.5, 0, -0.3], lie: [0.86, 0, 0, -0.55], reach: [0.86, 0.12, 0, -1.3], reach_low: [0.5, 0.05, -1.45, -1.25], grab: [0.46, 0.42, 0.9, -1.35] };
+const POSE = { stand: [0.86, 0, 0, 0], walk: [0.86, 0.04, 0, 0], sit: [0.5, 0, -1.45, -0.5], kneel: [0.46, 0.1, 0.9, -0.5], crouch: [0.5, 0.5, -0.9, -0.7], carry: [0.86, -0.04, 0, -1.15], bow: [0.86, 0.5, 0, -0.3], lie: [0.86, 0, 0, -0.55], reach: [0.86, 0.12, 0, -1.3], up: [0.86, 0.02, 0, -2.6], reach_low: [0.5, 0.05, -1.45, -1.25], grab: [0.46, 0.42, 0.9, -1.35] };
 export function grayPerson({ color = "#8b8780", h = 1.65 } = {}) {
     const obj = new THREE.Group(), body = new THREE.Group(), cloth = new THREE.MeshStandardMaterial({ color, roughness: 0.95 }), skin = new THREE.MeshStandardMaterial({ color: "#b8aca0", roughness: 0.9 }), k = h / 1.65; obj.add(body); body.scale.setScalar(k);
     const mesh = (g, m, x, y, z, to = body) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; to.add(o); return o; }, joint = (x, y, z, to) => { const o = new THREE.Group(); o.position.set(x, y, z); to.add(o); return o; };

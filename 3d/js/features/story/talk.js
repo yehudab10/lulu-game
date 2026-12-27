@@ -39,7 +39,7 @@ export const talk = {
     pick(i) { if (this.asking) done(i); },
     /** → true when this frame's press was for the words. */
     update(dt, P, down = false, under = null) {
-        if (by > 0 && !cur && (by -= dt) <= 0) { box.hidden = true; box.classList.remove("aside"); } age += dt; if (tell) { stepTell(dt, down); tapped = false; return true; } const go = under ? under.wound && age > 1.2 + (line.textContent.length * 0.055) : P.confirm || P.interact || tapped; tapped = false; if (noteT > 0) { noteT -= dt; if (noteT <= 0 || (go && !cur)) { noteT = 0; note.classList.remove("on"); return !!go; } }
+        if (by > 0 && !cur && (by -= dt) <= 0) { box.hidden = true; box.classList.remove("aside"); } age += dt; if (tell) { stepTell(dt, down); tapped = false; return true; } const go = under ? under.wound && age > 1.2 + (line.textContent.length * 0.055) : P.confirm || P.interact || tapped; tapped = false; if (noteT > 0) { noteT -= dt; if (noteT <= 0 || (go && !cur)) { noteT = 0; note.classList.remove("on"); return go ? "note" : false; } }
         if (!cur) return false; if (!list.length) { if (go && age > HOLD) done(0); return true; }
         if (P.up || P.navLeft) focus(at - 1); else if (P.down || P.navRight) focus(at + 1); else if ((P.confirm || P.interact) && age > HOLD) done(at); return true;
     },
