@@ -20,10 +20,10 @@ A serious game inside the game. One small thing has been passed from mother to d
 | 2 | Jerusalem, 70 | inside the city during the siege |
 | 3 | **Spain, 1492 — BUILT FIRST** | leave everything, or stay and hide who you are |
 | 4 | Kishinev, 1903 | which neighbors open their door |
-| 5 | Europe, 1938–45 | Bubbe's own mother; Bubbe doesn't let it be opened until the others have been lived |
+| 5 | Europe, 1938–45 | Bubbe's own mother; Bubbe doesn't let it be opened until the four before it have been lived |
 | 6 | Brooklyn, after | starting again, and what nobody says at the table |
 
-**Order of play (the owner): oldest first, one after the other, Brooklyn last.** She leaves from her house in Midwood, goes as far back as the story goes, comes forward through the centuries and ends in Brooklyn, back at her own table: story completed. The next chapter opens when the one before it has been lived; any chapter lived can be gone back to. How the chapter on Europe is told is NOT decided yet (played, or told by Bubbe at the table); the coordinator is asking the owner.
+**Order of play (the owner): oldest first, one after the other, Brooklyn last.** She leaves from her house in Midwood, goes as far back as the story goes, comes forward through the centuries and ends in Brooklyn, back at her own table: story completed. The next chapter opens when the one before it has been lived; any chapter lived can be gone back to. **The chapter on Europe is played like the others** (the owner, 2026-12-27: "I feel like the Europe chapter should still be playable otherwise it'll take away from the experience and diminish it"), within rule 8. Bubbe can open it and close it.
 
 **Players get it from the beginning:** chapter 3 is built first as the proof that we can do this, for the owner to play behind the switch. Nothing goes public before chapter 1 is there too.
 
@@ -38,7 +38,7 @@ A serious game inside the game. One small thing has been passed from mother to d
 5. **People, not a people.** Persecutors are persons with reasons and choices, and so are those who helped. No nation or religion as such is the enemy (it's untrue, and Apple's rules don't allow it).
 6. **Nothing holy as a prop, a puzzle or a reward.** Prayer, a Sefer Torah, a mezuzah may be part of life, handled the way that person would. No prophet, and nobody from Tanach whom people hold holy, is shown, voiced or played: one hears of them the way a neighbor would. Hashem is never given words. Don't settle what the sources leave open.
 7. **No symbols for effect.** No swastikas on walls as decoration, no speeches played, no uniforms to look good in.
-8. **Chapter 5 has extra lines:** no camp, train, ghetto wall, gas, oven or selection as a playable place; no counting; no real survivor's or victim's name for an invented person; nothing that can be won. Its script gets its own talk with the owner before anyone writes more than one page.
+8. **Chapter 5 has extra lines:** no camp, train, ghetto wall, gas, oven or selection as a playable place; no counting; no choice that suggests that whoever was clever or brave enough lived (survival was mostly chance, and the chapter lets that be felt); no real survivor's or victim's name for an invented person; nothing that can be won. First ONE page of outline, which the owner reads; the full script only after their yes; built last. It is read by a historian of that country, a rabbi and, if one is willing, a survivor or a survivor's child before it goes public.
 9. **What is true is true.** Every fact shown is in the facts file with its source. What is invented (our family) says so at the end of a chapter, with where to read more.
 10. **People read it before players do.** The owner first; then, before it goes public, a historian and a rabbi, whom the owner asks. An agent is not that reader and says so.
 
