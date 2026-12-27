@@ -9,7 +9,7 @@ Nothing here is copied into the repo. The drawings are ours.
 |---|---|---|
 | [Street map of Segovia](https://www.openstreetmap.org/#map=17/40.9490/-4.1260) (measured) | © OpenStreetMap contributors, ODbL, today | bends of the streets, line of the wall and its towers, stream, bridge, cemetery. Ours is redrawn and pulled together, not copied. **The credit line belongs in the story's credits:** [CREDITS.md](../CREDITS.md) |
 | Ground heights, tile N40W005 (measured) | SRTM (NASA/USGS), via AWS Terrain Tiles | wall about 25 to 30 m above the stream; the far slope climbing again to the town's height |
-| The border by Fuentes de Oñoro (measured) | OpenStreetMap | the border line runs along the river Turones / Tourões |
+| The border by Fuentes de Oñoro (measured) | OpenStreetMap | where border and river run together (from about 40.665° N northward) and where they don't (at Vilar Formoso the river is about 1 km inside Portugal) |
 | Views of Segovia, 1562 | Anton van den Wyngaerde | **not seen.** The oldest true picture of the town. [Article with a reconstruction](https://oa.upm.es/83964/) (EGA 29, 2024), also not opened to me. **Worth getting: it's the one thing that could correct our skyline** |
 
 ## The town and its houses
@@ -48,4 +48,6 @@ Calculated by `sun.py` (short standard formulas; good to about a degree). Checke
 
 ## What I couldn't find
 
-How the window of such a house was closed in Segovia; how a mezuzah was fixed there; what the Synagogue of the Field looked like; the height of the wall on its inner side in 1492; how much water the Turones has in August.
+How the window of such a house was closed in Segovia; how a mezuzah was fixed there; what the Synagogue of the Field looked like; the height of the wall on its inner side in 1492; how much water the Tourões has in August.
+
+**Corrected by the facts session** (27 December): the caves' height, the pines and the road, the border, and the marks on the wall, the house size and the badge.

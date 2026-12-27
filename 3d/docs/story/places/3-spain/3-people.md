@@ -10,8 +10,8 @@
 |---|---|
 | 1412: Jewish men in a wide tabard with flaps and a hood with a long tail, a round red patch on the right shoulder, beard and hair uncut, no cloth above 30 maravedís a *vara*. Women in long cloaks, no fine silk, no fur, **the cloak doubled over the head** | K (the law) |
 | Never carried out strictly or everywhere | K |
-| Asked for again in 1476 and after: Jews a round red patch on the right shoulder, on the outer garment; Muslim men a green hood, Muslim women a blue crescent four fingers wide; neither gold, silver, silk nor scarlet. Anyone could take the garment off somebody who broke it | K (a petition the crown granted, quoted by Segovia's own Centro Didáctico) |
-| In Segovia the orders were repeated, so they weren't being kept. Seneor and his family were exempt | K |
+| Asked for again under the Catholic Monarchs (the laws of 1476 and 1480 are known; the page that quotes this text gives no date): Jews a round red patch on the right shoulder, on the outer garment; Muslim men a green hood, Muslim women a blue crescent four fingers wide; neither gold, silver, silk nor scarlet. Anyone could take the garment off somebody who broke it | K (a petition the crown granted, quoted by Segovia's own Centro Didáctico) |
+| In Segovia the orders were repeated (K), which suggests that they weren't being kept (L). Seneor and his family were exempt (K) | K, L |
 | **Who wore the patch in 1492: unknown.** We do: Oro has it (the script's reason is good), Vellida wouldn't dream of it, Mosé's is on the coat he doesn't wear in July, on the street one in three | O |
 | The community's own rules, 1432: no cloth of gold, silk, fine reds, trains, pearls. Brides in their first year may | K |
 

@@ -155,7 +155,7 @@ def house():
     y += 1.0; text(o, X, y, "Light", .62, style='font-weight="bold"')
     for t in ("The street side looks north: the shop never gets sun.", "Upstairs both openings look south: sun on the boards", "from about nine to three in July, and the moon at night.", "The window is 4.3 m above the shop floor. Over the wall", "it sees the field, and nearly all of the field sees it."): y += .55; text(o, X + .2, y, t, .36)
     y += 1.0; o.append(f'<path d="M{X} {y}h5M{X} {y-.15}v.3M{X+1} {y-.15}v.3M{X+5} {y-.15}v.3" stroke="{INK}" stroke-width=".05"/>'); text(o, X + 5.3, y + .1, "0, 1, 5 m", .36)
-    text(o, -4.6, -6.6, "Oro's house", .85, style='font-weight="bold"'); text(o, .4, -6.6, "ours, in the size the sources give: 30 to 40 m² a floor. North is up.", .42, style=it)
+    text(o, -4.6, -6.6, "Oro's house", .85, style='font-weight="bold"'); text(o, .4, -6.6, "ours, small, as the sources say: about 34 m² inside on each floor. North is up.", .42, style=it)
     o.append("</svg>"); open("house.svg", "w").write("\n".join(o))
 
 def section():

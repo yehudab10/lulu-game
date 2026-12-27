@@ -2,7 +2,7 @@
 
 ![Oro's house](house.png)
 
-A craftsman's house in the quarter had 30 to 40 m² a floor, stone and brick below, timber and brick above, lime plaster, sometimes scratched with patterns (K). Rented for ever from the church or the town as often as owned (L). Ours is 5.6 x 7.9 m outside.
+Houses in the quarter were small, 30 to 40 m² (K, the guide; **whether that means each floor or the whole house it doesn't say**, we take it as a floor: L). Stone and brick below, timber and brick above, lime plaster, sometimes scratched with patterns (K). Rented for ever from the church or the town as often as owned (L). Ours is 5.6 x 7.9 m outside.
 
 ## The shop (ground floor), 4.8 x 7.1 m, 2.7 m high
 

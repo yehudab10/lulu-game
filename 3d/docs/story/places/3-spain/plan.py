@@ -91,7 +91,7 @@ def on(line, x, side, id, name, w, d, h, floors, mark, half=1.95, **k):
     c = half + d / 2
     add(id, name, x + s * nx * c, zc + s * nz * c, w, d, h, floors, (0 if side == "N" else 180) - math.degrees(ang), mark, **k)
 
-add("oro", "ORO'S HOUSE: shop below, one room above", -53, -14.15, 5.6, 7.9, 5.5, 2, 177.4, "O", "family", "5.6 x 7.9 outside, about 34 m2 a floor: the usual size (30 to 40)")
+add("oro", "ORO'S HOUSE: shop below, one room above", -53, -14.15, 5.6, 7.9, 5.5, 2, 177.4, "O", "family", "5.6 x 7.9 outside, about 34 m2 inside on each floor; the guide gives houses of 30 to 40")
 # north side, from the east
 on(STREET, 69, "N", "n1", "House, shop below", 9, 9, 6.0, 2, "L")
 on(STREET, 59.5, "N", "mudejar", "The painted-ceiling house", 9.5, 12, 7.2, 2, "K", note="after the Casa Mudéjar: horseshoe door in brick, painted beams inside; only its door opens")
