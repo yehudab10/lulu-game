@@ -51,7 +51,7 @@ export class Rig {
         for (let i = 0; i < 8; i++) {
             const a = B[`sk${i}a`], b = B[`sk${i}b`], l = clamp(.5 + .85 * Math.sin(i * Math.PI / 4), 0, 1), P = at.L.map((q, j) => [_v1.copy(q[0]).lerp(at.R[j][0], 1 - l).clone(), _v2.copy(q[1]).lerp(at.R[j][1], 1 - l).clone()]);
             const map = (from, to, sq, out) => { const [r, h] = from, [r2, k] = to, th = Math.atan2(k.z - h.z, h.y - k.y) - Math.atan2(r2.z - r.z, r.y - r2.y), c = Math.cos(th), s = Math.sin(th), sh = -((k.x - r2.x) - (h.x - r.x)) / (r.y - r2.y); return out.set(1, sh, 0, h.x - r.x - sh * r.y, 0, c, s * sq, h.y - c * r.y - s * sq * r.z, 0, -s, c * sq, h.z + s * r.y - c * sq * r.z, 0, 0, 0, 1).premultiply(hip); };
-            const A = map(P[0], P[1], .56, _m3).multiply(_m5.makeTranslation(a.userData.at)), C = map(P[1], P[2], .60, _m4).multiply(_m5.makeTranslation(b.userData.at)); a.updateMatrix(); b.updateMatrix(); _m5.multiplyMatrices(a.matrix, b.matrix); for (let q = 0; q < 16; q++) { a.matrix.elements[q] += (A.elements[q] - a.matrix.elements[q]) * e; _m5.elements[q] += (C.elements[q] - _m5.elements[q]) * e; }
+            const bk = clamp(-Math.cos(i * Math.PI / 4), 0, 1), A = map(P[0], P[1], .56, _m3).multiply(_m5.makeTranslation(a.userData.at)), C = map(P[1], P[2], .60 + .25 * bk, _m4).multiply(_m5.makeTranslation(b.userData.at)); a.updateMatrix(); b.updateMatrix(); _m5.multiplyMatrices(a.matrix, b.matrix); for (let q = 0; q < 16; q++) { a.matrix.elements[q] += (A.elements[q] - a.matrix.elements[q]) * e; _m5.elements[q] += (C.elements[q] - _m5.elements[q]) * e; }
             b.matrix.copy(a.matrix).invert().multiply(_m5); a.matrixAutoUpdate = b.matrixAutoUpdate = false; a.matrixWorldNeedsUpdate = b.matrixWorldNeedsUpdate = true;
         }
     }

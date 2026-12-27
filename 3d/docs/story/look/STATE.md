@@ -48,3 +48,10 @@ Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it
 
 ## What a phone won't do
 Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: a few `_s` people, the rest from `crowd.js`. Flat pictures for beyond 25 m aren't built.
+
+## Chapter 1, Egypt (27 December)
+Bench: `egypt.html` (`?shot=all|grandpa|hadas|lamb|pair|room`), picture `egypt-first.jpg`; `lamb.html?do=stand|walk|nibble|push|skip|rest|tug`.
+- **There:** Grandpa, Hadas, Tomorrow the lamb (`look/lamb.js`), the room at night (`house.py`), the pair of sandals, eight painted surfaces of its own (`surf/egypt`, instead of `surf/surf`, so no more memory: `makeLook(R, { surf: "surf/egypt", things: "things/egypt" })`). Whoever sits or kneels has a lap now (`rig.js › lap`), in Spain too.
+- **Not yet:** Atara and her kerchief, the baby, Chanan, Meryt, Senbi, the row; stubble, first light, the full moon outside; the hands that drill; the way in.
+- **Looks cheap still:** the linen has no folds of its own at the shoulders; Grandpa's beard is one piece; the girl's hair is a smooth cap from the side; soft dark smudges in the baked light on the wall.
+- **Not checked:** the clothes and sandals against a source (facts: `1-egypt-town.md`), a real phone.

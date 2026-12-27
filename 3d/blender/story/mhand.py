@@ -69,7 +69,7 @@ def paint(H, hh, ww, skin, red, rng, years=0., scar=False):
             if (r + c) % 2: continue
             n = N[r, c]; t = np.cross(n, [0, .3, 1.]); t /= np.linalg.norm(t); b = np.cross(n, t); D = hemi[::2] @ np.stack([t, b, n]); A[r, c] = np.mean([H.bv.ray_cast(Vector(P[r, c] + n * .06), Vector(d), 2.2 * k)[0] is None for d in D])
         yy, xx = np.indices((hh, hw)); done = hit & ((yy + xx) % 2 == 0); idx = distance_transform_edt(~done, return_distances=False, return_indices=True); A = gaussian_filter(A[tuple(idx)], .7 * hh / 264); fi = distance_transform_edt(~hit, return_distances=False, return_indices=True); P, N = P[tuple(fi)], N[tuple(fi)]
-        cav = np.clip((gaussian_filter(P[..., 0] * sx, 2.2 * hh / 264) - P[..., 0] * sx) / .05 / k, -1, 1); C_ = np.tile(np.asarray(skin, F) * (.98 if side == 0 else 1.05), (hh, hw, 1)); m = lambda c, a: C_.__iadd__((np.asarray(c, F) - C_) * np.clip(a, 0, 1)[..., None])
+        cav = np.clip((gaussian_filter(P[..., 0] * sx, 2.2 * hh / 264) - P[..., 0] * sx) / .05 / k, -1, 1); cav *= np.clip((distance_transform_edt(hit) - 1.5 * hh / 264) / (4 * hh / 264), 0, 1); C_ = np.tile(np.asarray(skin, F) * (.98 if side == 0 else 1.05), (hh, hw, 1)); m = lambda c, a: C_.__iadd__((np.asarray(c, F) - C_) * np.clip(a, 0, 1)[..., None])
         near = lambda p, r: np.exp(-(np.linalg.norm(P - p, axis=-1) / (r * k)) ** 2)
         for f, q in H.J.items():
             for j, r_ in ((0, .95), (1, .62), (2, .5)): m(np.asarray(red) * (1.0 if side == 0 else 1.05), (.34 if side == 0 else .16) * near(q[j], r_ * 1.35))

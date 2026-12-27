@@ -40,12 +40,12 @@ def sandals(S):
     for sd, (dx, dy, dz, ry, rx) in ((1, (.050, 0, 0, -5, 0)), (-1, (-.050, .004, .012, 7, 0))):
         t = np.linspace(-1, 1, 15); half = lambda z: np.interp(z, [-1, -.93, -.75, -.3, .2, .62, .86, .97, 1], [.0, .55, .80, .72, .86, 1.0, .82, .42, .0]) * .046; zz = np.concatenate([-np.cos(np.linspace(0, np.pi, 29))]); a, z = np.meshgrid(t, zz); toe = .010 * np.clip(z - .55, 0, 1) ** 2 * 4; X = np.stack([a * half(z) - sd * .006 * np.cos(z * 1.6), toe + .0022 * np.cos(z * 60) * (1 - np.abs(a)), z * .126], -1); c_, s_ = np.cos(np.radians(ry)), np.sin(np.radians(ry)); put = lambda P: np.stack([P[..., 0] * c_ + P[..., 2] * s_ + dx, P[..., 1] + dy, -P[..., 0] * s_ + P[..., 2] * c_ + dz], -1)
         import house; house.sheet(S, put(X), 'brick', '#fff2d0' if sd > 0 else '#f3e2ba', .009)
-        def rope(Q, r, tint, k=16):
+        def rope(Q, r, tint, k=16, n=5):
             Q = np.array(Q, float); from scipy.interpolate import CubicSpline; u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; P = put(CubicSpline(u, Q)(np.linspace(0, u[-1], k)))
-            for i in range(k - 1): p, q = P[i], P[i + 1]; d = q - p; l = np.linalg.norm(d); S.cyl(tuple((p + q) / 2), r, l * 1.25, 'brick', tint, n=6, turn=(float(np.degrees(np.arccos(np.clip(d[1] / l, -1, 1)))), float(np.degrees(np.arctan2(d[0], d[2]))), 0))
-        rim = [X[i, 14] for i in range(1, 28, 2)] + [X[i, 0] for i in range(27, 0, -2)]; rope([q + [0, -.003, 0] for q in rim + [rim[0]]], .0042, '#e0c48e', 56); wet = sd < 0; tn = '#8a6a44' if wet else '#d8b27c'; hgt = .036 if wet else .052
+            for i in range(k - 1): p, q = P[i], P[i + 1]; d = q - p; l = np.linalg.norm(d); S.cyl(tuple((p + q) / 2), r, l * 1.25, 'straw', tint, n=n, turn=(float(np.degrees(np.arccos(np.clip(d[1] / l, -1, 1)))), float(np.degrees(np.arctan2(d[0], d[2]))), 0))
+        rim = [X[i, 14] for i in range(1, 28, 2)] + [X[i, 0] for i in range(27, 0, -2)]; rope([q + [0, -.003, 0] for q in rim + [rim[0]]], .0040, '#e0c48e', 44, 4); wet = sd < 0; tn = '#8a6a44' if wet else '#d8b27c'; hgt = .024 if wet else .034
         for s in (1, -1): rope([(sd * .012, .002, .080), (sd * .008 + s * .010, hgt * .80, .052), (s * .026, hgt, .010), (s * .037, .022, -.030), (s * .035, .000, -.044)], .0042, tn, 14)
-        if not wet: rope([(.034, .018, -.032), (.036, .045, -.075), (.0, .056, -.112), (-.036, .045, -.075), (-.034, .018, -.032)], .0038, tn, 18)
+        if not wet: rope([(.034, .014, -.032), (.038, .022, -.075), (.0, .030, -.112), (-.038, .022, -.075), (-.034, .014, -.032)], .0038, tn, 18)
         else: rope([(.034, .018, -.032), (.036, .030, -.070), (.020, .030, -.100), (.024, .012, -.128)], .0040, tn, 12); rope([(-.034, .018, -.032), (-.038, .014, -.055), (-.046, .003, -.066)], .0040, '#7b5d3a', 7)
 def claylamp(S): S.lathe((0, -.02, 0), [(.018, 0), (.042, .006), (.052, .020), (.056, .030), (.050, .029), (.030, .014), (0, .011)], 'clay', '#c9a27c', n=16)
 def pebble(S): S.lathe((0, -.004, 0), [(0, 0), (.009, .0008), (.0125, .004), (.0095, .0078), (0, .0086)], 'plaster', '#fff4dc', n=16)
