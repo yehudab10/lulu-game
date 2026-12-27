@@ -26,6 +26,7 @@ import { createAccounts, doSql } from "./accounts.mjs";
 import * as W from "./world.mjs";                      // 🌍 one shared world: the clock, reliable events, the free-plan budget (ci/oneserver, owner-approved 2026-11-27) // 🪪 accounts + usernames + friends (ci/accounts, owner-approved 2026-11-26)
 import { createShops } from "./shops.mjs";             // 🏪 player-owned shops (ci/playershops, owner-approved 2026-11-27 — golden rule 3, fifth exception)
 import { createFarmPens } from "./farmpens.mjs";     // 🐓 her pen at Kugel Acres while she is offline (the owner 2026-12-13: "Do the server changes")
+import { createMoon } from "./moon.mjs";              // 🌙 one moon: everybody's flag and footprints (ci/moon-s; WORLD.moon ships 0)
 import { createPetNames } from "./petnames.mjs";     // 🐾 typed pet names (the owner 2026-12-13: "Do the server changes")
 import { createStocks, stockShopLinks } from "./stocks.mjs";           // 📈 players go public (roadmap 74 C stage 2, ci/stocks; WORLD.stocks ships 0)
 import { createNotes, HTML_HEAD as NOTES_HTML } from "./notes.mjs";           // 🕊️ a note in the Wall (roadmap 83, ci/kotel — the owner's own word 2026-12-21; WORLD.notes)
@@ -461,7 +462,7 @@ export class Board {
       const q = doSql(this.sql);
       this.acct = createAccounts(q, {
         homeSech: (pid) => { try { const r = q("SELECT sech FROM homes WHERE owner = ? LIMIT 1", pid)[0]; return r ? r.sech : null; } catch (e) { return null; } },
-        onDelete: (pid) => { (() => { try { this.appsAiReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); (() => { try { this.appsReg().releaseAll(pid); } catch (e) { /* the Grove never blocks a deletion */ } })(); this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.adsReg().releaseAll(pid); } catch (e) { /* the screens never block a deletion */ } })(); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); (() => { try { this.ideasReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); this.notesReg().releaseAll(pid); },
+        onDelete: (pid) => { (() => { try { this.appsAiReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); (() => { try { this.appsReg().releaseAll(pid); } catch (e) { /* the Grove never blocks a deletion */ } })(); this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.adsReg().releaseAll(pid); } catch (e) { /* the screens never block a deletion */ } })(); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); (() => { try { this.ideasReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); (() => { try { this.moonReg().releaseAll(pid); } catch (e) { /* the moon never blocks a deletion */ } })(); this.notesReg().releaseAll(pid); },
         extra: (pid) => (W.WORLD.apps ? this.appsReg().extra(pid) : null), badgeOf: (pid) => (W.WORLD.apps ? this.appsReg().badgeOf(pid) : ""),
         onReport: (dst, src, now) => { this.petNamesReg().reported(dst, src, now); },
       });
@@ -474,6 +475,12 @@ export class Board {
       madeOf: (pid) => this.accounts().madeOf(pid), on: () => !!W.WORLD.shops,
       onSale: (...a) => (W.WORLD.stocks ? this.stocksReg().onSale(...a) : 0) });     // 🔔 ci/ipo: a real sale → the market's books (only while WORLD.stocks is on)
     return this.shops;
+  }
+
+  moonReg() {
+    if (!this.moon) this.moon = createMoon(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
+      friendsOf: (pid) => this.accounts().friendsOf(pid), blocked: (a, b) => this.accounts().blocked(a, b), on: () => !!W.WORLD.moon });
+    return this.moon;
   }
 
   farmPensReg() {
@@ -643,6 +650,12 @@ export class Board {
     if (path.startsWith("/farm/")) {
       const body = method === "GET" ? {} : await this.readBody(request, 1024);
       const r = await this.farmPensReg().handle(path, method, body, this.clientIp(request));
+      return corsJson(r.body, r.status);
+    }
+    // 🌙 /moon/* — everybody's flag on the one moon (moon.mjs): one more small table in this same global object
+    if (path.startsWith("/moon/")) {
+      const body = method === "GET" ? {} : await this.readBody(request, 1024);
+      const r = await this.moonReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams));
       return corsJson(r.body, r.status);
     }
     // 🐾 /pets/* — typed pet names (petnames.mjs): two more small tables in this same global object
@@ -854,7 +867,7 @@ export default {
       }
     }
 
-    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "ads" || parts[0] === "ideas" || parts[0] === "apps" || parts[0] === "appsai" || parts[0] === "notes" || parts[0] === "stocks" || parts[0] === "civic" || parts[0] === "pets" || parts[0] === "farm") {
+    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "ads" || parts[0] === "ideas" || parts[0] === "apps" || parts[0] === "appsai" || parts[0] === "notes" || parts[0] === "stocks" || parts[0] === "civic" || parts[0] === "pets" || parts[0] === "farm" || parts[0] === "moon") {
       const id = env.BOARD.idFromName("global");
       const stub = env.BOARD.get(id);
       return stub.fetch(request);
