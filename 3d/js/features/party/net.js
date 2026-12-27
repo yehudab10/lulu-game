@@ -530,7 +530,8 @@ export function hostAlive() {
     // (…and still HOSTING: the host's packets carry H. The host who reloads comes back with the same uid but a blank page that
     //  doesn't host — the others kept waiting for her, she waited for a host: stuck on the lobby screen, nobody leading.
     //  ci/friendsfix — friendshunt)
-    const grace = startGrace() + ((h && (h.f & 16)) ? 20000 : 0);
+    // (nothing runs in the lobby yet, everybody waits for her to start it: with her app put away she isn't given the 20 s more)
+    const grace = startGrace() + ((h && (h.f & 16) && !(N.A && N.A.k === "lobby")) ? 20000 : 0);
     return !!h && !h.left && now() - h.lastRecv < grace && now() - (h.lastH || 0) < grace && h.lastRecv - (h.lastH || 0) < ((h.f & 16) ? 24000 : 4000);
 }
 
@@ -591,7 +592,8 @@ function electHost(t) {
     // hysteresis: silent for 4 s of wall time AND for TAKEOVER_TICKS of my own frames — one long stall of MY page (a crawling
     // tab, a model load) isn't the host being gone (a takeover flip-flopped the host for ~10 frames on a slow CI page)
     if (++N.silentTicks < TAKEOVER_TICKS) return;
-    const cands = N.roster.filter(u => u !== N.host && (u === N.uid || fresh(N.players.get(u), 2500)));
+    // (not one whose app is put away: she counts as here for a minute, but can't lead. The others waited for her, with no leader at all)
+    const cands = N.roster.filter(u => u !== N.host && (u === N.uid || fresh(N.players.get(u), 2500) && !(N.players.get(u).f & 16)));
     if (!N.roster.length || !N.host) {
         // nobody has ever hosted this room (an empty or brand-new code)
         const here = [...N.players.values()].filter(p => fresh(p));
