@@ -3,7 +3,7 @@ import numpy as np, multiprocessing as mp
 from sdf import *
 from paint import *
 import skin as K, head as H
-TONES = dict(olive=('#b98a63', '#8f5a41', '#a8503f'), fair=('#cfa384', '#a86a55', '#b85a50'), dark=('#8a5c3e', '#5f3a29', '#84402f'), weather=('#bd8a66', '#8a553b', '#a5513f'))
+TONES = dict(olive=('#c39a76', '#94604a', '#b0584a'), fair=('#cfa384', '#a86a55', '#b85a50'), dark=('#8a5c3e', '#5f3a29', '#84402f'), weather=('#bd8a66', '#8a553b', '#a5513f'))
 _P = None
 def _eval(a):
     f = H.head(_P); U, V = a; u, v_ = K.inv(U, V); p = K.out(f, u.astype(F), v_.astype(F), 60); n = grad(f, p, .035); n2 = grad(f, p, .22); occ = np.ones(len(p), F)

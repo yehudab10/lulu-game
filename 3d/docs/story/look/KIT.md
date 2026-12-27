@@ -2,7 +2,7 @@
 
 Why it looks like this: [DIRECTION.md](DIRECTION.md). What it costs and what is still poor: [STATE.md](STATE.md). See it: `stand.html` (one person, `?who=oro&at=face|bust|full|hand&mood=hiding&m=dusk`), `cast.html` (all), `corner.html` (walk, go in, sit down; `?tier=low|medium|high`). They run from any static server at the repository's root.
 
-**Once:** `python3 -m venv v && v/bin/pip install bpy numpy scipy scikit-image pillow`. Everything is made by the scripts in `3d/blender/story/`; no outside model, no outside picture. `STORY_CACHE` keeps draped cloth between runs.
+**Once:** `python3 -m venv v && v/bin/pip install bpy numpy scipy scikit-image pillow`. Everything is made by the scripts in `3d/blender/story/`; no outside picture. **One outside thing: the heads start from MakeHuman's base mesh and shape targets, CC0** (`3d/blender/story/base/CREDITS.md`; get them once with `git clone --depth 1 https://github.com/makehumancommunity/makehuman`, set `MH_DATA=…/makehuman/makehuman/data`). `STORY_CACHE` keeps draped cloth between runs.
 
 ## A person (a minute)
 A person is a row in `make.py › PEOPLE`:
@@ -14,6 +14,7 @@ oro=dict(body=dict(tall=163.),                                  # body.py › WO
          clothes=dict(skirt={}, bodice={}, collar={}, sleeve={}, belt={}, veil={}))     # wear.py: also leg apron cap cloak hair. {} = as cut; hem=46 = a man's coat; slot="linen"
 ```
 `v/bin/python make.py head:oro film /tmp/x` = the head alone in 10 s, to look at the face first. `v/bin/python make.py oro` = the person: `oro.person` (close, 12,000 triangles), `oro_m` (a phone, 6,500), `oro_s` (far, 2,800) and one pair of pictures for all three. `./cast.sh v/bin/python <out>` = everybody.
+**A face on the measured base** (use this one; `face=` with `head.py` is the old way, still under the men, Sol, Ximena and Lulu): one line, `on("vellida", 21.6, dict(…look…), sex=0, age=70, weight=.5, mix=(.7, .15, .15), parts={"head/head-age-incr": .7})`. Age in years, H = chin to crown in cm, `parts` = any of MakeHuman's targets; `look` also takes `years` (folds, spots), `scalp` + `hairline`, `lipU` / `lipL`, `browDY`.
 **Look at a new face from the front, three quarters and the side before anything else.** Change bone (jaw, cheek, brow) before you change the nose; stay within ±8 % of `BASE`. Nobody's nose, brow or skin is a sign of anything.
 
 ## In the game
@@ -23,7 +24,7 @@ oro.go(x, z, { speed: 1.1, face: 0 });  oro.sitOn(.455);  oro.kneel = 1;  oro.lo
 oro.arm("L", "reach", { to: () => luna.palm("R") });  oro.hold("R", things.make("candil"), { level: true });        // things: shoe hammer awl candil jug basket bundle spindle wax
 L.blur = 1; L.post.u.focus.value.set(metres, depth, 1);   L.frame(dt);   L.dispose();
 ```
-Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing lying grief angry stubborn asking. **Less than you think: .3 to .6 for a talk.** In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
+Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing happy lying grief angry stubborn shut asking. The head tilts and nods with them. .5 to .9 across a room, .3 to .6 close up. In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
 
 ## A house (two minutes)
 `shop.py` is the example. `S = world.Set(seed)`; `S.box(center, size, tile, color, turn=, rough=)`, `cyl`, `lathe` (anything turned), `tiles` (a roof), `mesh`; `S.cut(wall, S.arch(…))` = a door or window. Metres, y up. Tiles: plaster stone wood cobble clay brick iron straw. `rough` = how crooked (.012 furniture, .03 to .05 walls). Then `gather`, `probe_grid(lo, hi, n)` (how the light lies in the air: **cover everywhere a person may stand**), `bake`, `save_set`. One house with its street: 16,000 triangles, one draw.

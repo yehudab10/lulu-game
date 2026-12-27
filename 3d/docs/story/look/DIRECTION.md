@@ -10,7 +10,7 @@ Three directions, one and the same picture (a yard at dusk, a woman, a lamp in a
 
 - **The face decides.** This story is played on faces, and most of it in half light. In A you see an eye that is tired. In B the facets sit on lips and brows like damage; a mouth that has to say "July" can't be made of splinters. In C there's a wonderful picture and no person in it: at phone size the lines eat the look in her eyes.
 - **It carries all the moods.** The same paint is warm by the lamp, cold before dawn, quiet at noon. B is always a little precious (a toy, a crib figure), C is always loud.
-- **It forgives.** We have no sculptors and no scanned faces. A painted surface doesn't promise pores, so it doesn't fail at them. And brush strokes stay beautiful when a phone gets half the picture size.
+- **It forgives.** We have no sculptors and no scanned faces (since the evening of the same day the heads start from MakeHuman's measured CC0 base; the paint, the light, the cloth and the eyes are ours). A painted surface doesn't promise pores, so it doesn't fail at them. And brush strokes stay beautiful when a phone gets half the picture size.
 - **It costs no more than the others.** The strokes are in the pictures, made beforehand; the phone draws the same thing in all three.
 - **From B: focus.** In a talk the world behind goes soft. That's for MEDIUM and HIGH.
 - **C is kept for one use**, if the script wants it: a page between two scenes.

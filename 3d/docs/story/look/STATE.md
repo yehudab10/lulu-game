@@ -1,5 +1,7 @@
 # How far it goes (2026-12-27)
 
+> **Changed since the table below was measured:** Oro, Luna and Vellida have new heads on MakeHuman's CC0 base (`three-talk.jpg`, `three-moods.jpg`): 17,000 / 8,600 / 4,000 triangles with veil, apron and tied sleeves. The other six still have the old heads. `corner.jpg` and `corner.mp4` show the old Oro and Mosé.
+
 Look at it: `corner.html` (walk with a thumb or WASD, go in, stand by the empty stool), `corner.mp4` (the same as a film), `cast.html`, `stand.html`. Pictures here are 2×.
 
 ## What it costs

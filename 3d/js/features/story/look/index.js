@@ -11,13 +11,15 @@ import { makePost } from "./post.js";
 import { makeFlames } from "./flame.js";
 import { makeDust } from "./dust.js";
 import { Actor } from "./moves.js";
-import { setPack, PACK } from "./pack.js";
+import { setPack, PACK, prepare } from "./pack.js";
+/** what a chapter will need, packed ahead of time (call it from the room before): prepareLook(renderer, { tier, base, people: ["oro", …] }) */
+export async function prepareLook(renderer, { tier = "medium", base = "assets/story/", people = [] } = {}) { const T = TIERS[tier]; setPack(renderer, T.pack); await prepare([base + "surf/surf_c", base + "surf/surf_n"], { size: T.surf, layers: 8 }); await prepare(people.flatMap(p => [`${base}people/${p}_c`, `${base}people/${p}_n`]), { size: T.tex }); }
 export { PACK, moment, MOMENTS, lamp, lampList, Actor, U };
 // what each level pays for. LOW has no shadow picture drawn every frame: the place's own is drawn once a moment, people darken the ground by a formula.
 export const TIERS = {
     high: { mesh: "", pack: false, ratio: 2, tex: 1, surf: 1, shadow: 2048, lampShadow: true, soft: true, post: true, dof: true, samples: 4, dust: 260 },
     medium: { mesh: "_m", pack: true, ratio: 1.5, tex: 1, surf: 1, shadow: 1024, lampShadow: true, soft: false, post: true, dof: true, samples: 4, dust: 140 },
-    low: { mesh: "_m", pack: true, ratio: 1.25, tex: .5, surf: .5, shadow: 1024, lampShadow: false, soft: false, post: false, dof: false, samples: 0, dust: 60, once: true },
+    low: { mesh: "_m", pack: false, ratio: 1.25, tex: .5, surf: .5, shadow: 1024, lampShadow: false, soft: false, post: false, dof: false, samples: 0, dust: 60, once: true },
 };
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export async function makeLook(renderer, { tier = "medium", base = "assets/story/", width = innerWidth, height = innerHeight, ratio = devicePixelRatio, fov = 38, scene = null, own = true } = {}) {

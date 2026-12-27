@@ -2,10 +2,11 @@
 import * as THREE from "three";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a);
 export const MOODS = {
-    calm: {}, listening: { browUp: .12, squint: .08 }, tired: { lids: .30, browIn: .22, downL: .22, downR: .26, jaw: .03 }, tender: { smileL: .26, smileR: .22, squint: .28, browIn: .28, lids: .08 },
-    afraid: { browIn: .85, browUp: .45, wide: .9, wide_: .28, upper: .15, jaw: .10 }, hiding: { browIn: .42, wide: .35, press: .55, smileL: .20, smileR: .08, blinks: 2.2, darts: 2 },
-    almostLaughing: { smileL: .62, smileR: .52, squint: .55, press: .50, browUp: .22, sneer: .12 }, laughing: { smileL: .95, smileR: .9, squint: .8, jaw: .42, upper: .35, browUp: .15 }, lying: { smileL: .34, smileR: .12, browUp: .30, press: .16, blinks: .5, away: 1 },
-    grief: { browIn: 1, downL: .62, downR: .55, squint: .42, press: .22, lower: .15, lids: .14 }, angry: { browDown: .95, press: .5, sneer: .35, squint: .32 }, stubborn: { browDown: .4, press: .7, pucker: .15, downL: .2, downR: .2 }, asking: { browUp: .5, browIn: .3, jaw: .04 },
+    // tilt / nod: what the head does with it (radians); seen from across the room, that and the lids say more than the mouth
+    calm: { smileL: .06, smileR: .05, lids: .07 }, listening: { browUp: .22, lids: .02, tilt: .06 }, tired: { lids: .40, browIn: .30, downL: .16, downR: .20, nod: .08 }, tender: { smileL: .34, smileR: .30, squint: .35, browIn: .40, lids: .12, tilt: .10 },
+    afraid: { browIn: 1, browUp: .55, wide: 1, wide_: .35, part: .6, jaw: .12, nod: -.05 }, hiding: { browIn: .28, press: .55, lids: -.05, wide: .25, blinks: 2.2, darts: 2, nod: .03 },
+    almostLaughing: { smileL: .75, smileR: .62, squint: .85, press: .42, browUp: .35, nod: .07, tilt: .05 }, laughing: { smileL: 1.05, smileR: 1, squint: 1, jaw: .42, part: .5, browUp: .30, nod: -.10 }, lying: { smileL: .42, smileR: .08, browUp: .45, press: .15, blinks: .5, away: 1, tilt: -.06 },
+    grief: { browIn: 1.25, downL: .85, downR: .75, squint: .35, press: .25, lids: .06, nod: .10 }, angry: { browDown: 1, press: .6, sneer: .4, squint: .35, nod: .05 }, stubborn: { browDown: .45, press: .8, downL: .25, downR: .25, nod: -.04 }, asking: { browUp: .7, browIn: .4, part: .5, jaw: .05, tilt: .08 }, shut: { lids: .10, press: .6, browDown: .22, downL: .38, downR: .38, nod: .06 }, happy: { smileL: .85, smileR: .85, squint: .75, browUp: .2, part: .25, nod: -.03 },
 };
 // what the mouth does for a letter: [how long, moves]
 const V = { a: [.12, { jaw: .52, lower: .1 }], e: [.10, { jaw: .28, wide_: .35, lower: .12 }], i: [.09, { jaw: .16, wide_: .55, upper: .1 }], o: [.12, { jaw: .38, pucker: .62 }], u: [.11, { jaw: .16, pucker: .9 }], m: [.07, { press: .75 }], f: [.07, { lower: -.4, upper: .28, jaw: .05 }], l: [.06, { jaw: .22, upper: .1 }], s: [.06, { wide_: .28, jaw: .06, lower: .15, upper: .08 }], r: [.06, { jaw: .14, pucker: .35 }], t: [.05, { jaw: .10, upper: .05 }], _: [.10, {}] };
@@ -36,7 +37,7 @@ export class Face {
         const { sum, sumN, touch, base } = this, mv = this.p.mv, P = this.pos.array, D = this.dn.array; for (const i of touch) { const j = i * 3; sum[j] = sum[j + 1] = sum[j + 2] = sumN[j] = sumN[j + 1] = sumN[j + 2] = 0; }
         for (const k in this.w) { const w = this.w[k]; if (!w) continue; const { i: I, d } = mv[k]; for (let n = 0, o = 0; n < I.length; n++, o += 6) { const j = I[n] * 3; sum[j] += d[o] * w; sum[j + 1] += d[o + 1] * w; sum[j + 2] += d[o + 2] * w; sumN[j] += d[o + 3] * w; sumN[j + 1] += d[o + 4] * w; sumN[j + 2] += d[o + 5] * w; } }
         for (const i of touch) { const j = i * 3, o = i * 4; for (let a = 0; a < 3; a++) { P[o + a] = base[o + a] + sum[j + a]; D[o + a] = clamp(sumN[j + a], -127, 127); } }
-        for (const [s, k] of [["lashL", "L"], ["lashR", "R"]]) { const [a] = this.p.meta.parts[s], on = this.p.meta.lash[k]; for (let n = 0; n < 11; n++) for (const r of [0, 11]) for (let c = 0; c < 3; c++) P[(a + n + r) * 4 + c] = base[(a + n + r) * 4 + c] + sum[on[n] * 3 + c]; }
+        if (!this.p.meta.mh) for (const [s, k] of [["lashL", "L"], ["lashR", "R"]]) { const [a] = this.p.meta.parts[s], on = this.p.meta.lash[k]; for (let n = 0; n < 11; n++) for (const r of [0, 11]) for (let c = 0; c < 3; c++) P[(a + n + r) * 4 + c] = base[(a + n + r) * 4 + c] + sum[on[n] * 3 + c]; }
         this.pos.needsUpdate = this.dn.needsUpdate = true;
     }
     eyes() {

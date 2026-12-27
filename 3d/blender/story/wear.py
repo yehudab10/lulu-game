@@ -28,11 +28,11 @@ def collar(f, k, nu=128, nv=22, top=63., cut=(38, 66, 60), pleats=26, off=.12):
     """the linen shirt that shows at the neck, gathered into a narrow band"""
     th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; lo = _neckline(th, *cut) - 9; hi = np.where(np.cos(th) > 0, top + (80 - top) * (1 - np.abs(np.cos(th)) ** 1.4), 80 - 4 * np.abs(np.cos(th))); el = hi + (lo - hi) * s
     fold = np.cos(th * pleats + .8 * np.sin(5 * th)) * step(0, .25, s) * step(1.3, .3, s) * .16; return shell(f, el, 121 * k, th, off + fold + .16 * bump(s - .06, .07))
-def sleeve(f, J, nu=44, nv=56, r0=3.4, r1=2.95, frames=26, extra=1.10, stop=.985, puff=0.0, seed=5, bend=1.0, mass=.3):
+def sleeve(f, J, nu=44, nv=56, r0=3.4, r1=2.95, frames=26, extra=1.10, stop=.985, puff=0.0, begin=0.0, seed=5, bend=1.0, mass=.3):
     """a tube on her left arm, a little too long, so it breaks into folds; sewn in at the shoulder and the wrist"""
-    a, e, w = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; a = a + (a - e) / np.linalg.norm(a - e) * 3.4 + np.array([-1.0, -1.2, 0]); w = e + (w - e) * stop; L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); s = np.linspace(0, 1, nv); d = s * (L1 + L2); c = np.where(d[:, None] < L1, a + (e - a) * (d / L1)[:, None], e + (w - e) * ((d - L1) / L2)[:, None])
+    a, e, w = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; a = a + (a - e) / np.linalg.norm(a - e) * 3.4 + np.array([-1.0, -1.2, 0]); a = a + (e - a) * begin; w = e + (w - e) * stop; L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); s = np.linspace(0, 1, nv); d = s * (L1 + L2); c = np.where(d[:, None] < L1, a + (e - a) * (d / L1)[:, None], e + (w - e) * ((d - L1) / L2)[:, None])
     for _ in range(5): c[1:-1] = (c[:-2] + c[1:-1] * 2 + c[2:]) / 4
-    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; z = np.array([0, 0, 1.]); x = np.cross(t, z); x /= np.linalg.norm(x, axis=1)[:, None]; y = np.cross(x, t); th = np.linspace(0, TAU, nu, endpoint=False); r = r0 + (r1 - r0) * s ** 1.2 + (puff + 2.6) * np.sin(np.clip(s * 5, 0, 1) * np.pi / 2) * (1 - s) + 1.1 * np.sin(np.clip((s - .5) * 2.2, 0, 1) * np.pi)
+    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; z = np.array([0, 0, 1.]); x = np.cross(t, z); x /= np.linalg.norm(x, axis=1)[:, None]; y = np.cross(x, t); th = np.linspace(0, TAU, nu, endpoint=False); r = r0 + (r1 - r0) * s ** 1.2 + (puff + (2.6 if begin == 0 else .9)) * np.sin(np.clip(s * 5, 0, 1) * np.pi / 2) * (1 - s) + 1.1 * np.sin(np.clip((s - .5) * 2.2, 0, 1) * np.pi)
     zig = .35 * np.sin(np.pi * 17 * s)[:, None] * (np.sin(s * np.pi) ** .5)[:, None] * (1 + .5 * np.sin(th * 2 + 4 * s[:, None]))
     X = c[:, None] + (r[:, None] + zig)[..., None] * (np.sin(th)[None, :, None] * -x[:, None] + np.cos(th)[None, :, None] * y[:, None]); rest = X.copy(); ax = (c - c[0]); rest = X + ax[:, None] * (extra - 1) * step(0, 1, s)[:, None, None]
     rest[-1] = X[-1]; pins = np.zeros((nv, nu)); pins[0] = pins[1] = 1; pins[-1] = pins[-2] = 1; rest[-2] = X[-2]; k = J['k']; arm = lambda p: smin(cap_(p, J['arm'], J['elbow'], 4.2 * k, 3.5 * k), cap_(p, J['elbow'], J['wrist'], 3.6 * k, 2.35 * k), 1.5) - .3; col = C.solid(arm, (4, 55, -16), (64, 142, 24), 1.0)
@@ -56,20 +56,32 @@ def skirt(f, k, nu=176, nv=84, waist=101.0, hem=2.0, full=2.3, seed=1, frames=60
     sh = shoe(f.J, k); g = lambda p: np.minimum(f(p), sh(np.abs(p) * v(1, 0, 0) + p * v(0, 1, 1)) - .3); col = C.solid(g, (-34, 0, -20), (34, 128, 22), 1.4); fl = (np.array([[-200, 0, -200], [200, 0, -200], [200, 0, 200], [-200, 0, 200]], float) + [0, .4, 0], np.array([[3, 2, 1, 0]]))
     X = C.drape(rest.reshape(-1, 3), start.reshape(-1, 3), C.grid(nu, nv, True), pins.ravel(), [col, fl], frames=frames, mass=mass, stiff=22, bend=bend)
     return X.reshape(nv, nu, 3)
-def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, mass=.18, bend=.35, seed=2, hold=23., lift=.5, back=.9, wavy=0.0):
+def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, mass=.18, bend=.35, seed=2, hold=23., lift=.5, back=.9, wavy=0.0, line=None, reach=2.35):
     """a cloth laid over the head, held at the hairline"""
     e = np.array(J['eye']); f = lambda p: np.minimum(fh(p - v(*e)) - lift, fb(p) - 1.6); s = np.linspace(-.5, .5, nu) * wide; t = np.linspace(0, 1, nv) * long; R = 9.2; q = np.pi * R / 2
     x = np.where(np.abs(s) < q, R * np.sin(s / R), np.sign(s) * (R + .16 * (np.abs(s) - q))); y = np.where(np.abs(s) < q, R * np.cos(s / R) + 4, 4 - (np.abs(s) - q) * .985) + e[1] - 1.0
     X = np.stack([np.repeat(x[None], nv, 0), np.repeat(y[None], nv, 0), front + e[2] - np.repeat(t[:, None], nu, 1)], -1); X[:, :, 2] -= (np.abs(s) / 9.) [None] ** 1.2 * back
     pins = np.zeros((nv, nu)); on = np.abs(s) < hold; pins[0, on] = 1
-    # the held edge lies on the forehead
+    # the held edge lies along the hairline: brow, temples, in front of the ears, under the jaw
     fx = lambda p: fh(p - v(*e)) - lift + .05
-    p0 = X[0, on].astype(F); g = p0.copy()
-    for _ in range(40): g -= grad(fx, g, .05) * fx(g)[:, None] * .8
-    X[0, on] = g; col = C.solid(f, (-34, 100, -20), (34, 164, 20), .9)
+    if line:
+        ph = s[on] / (hold * .94) * reach; ap = np.abs(ph); up = line; d = np.stack([np.sin(ph) * 1.0, np.cos(ph) * np.where(ap < 1.57, up / 7.6, .95) - .02, np.interp(ap, [0, .5, 1.1, 1.57, 2.35], [1.0, .86, .58, .46, .50])], -1); d[:, 1] = np.where(ap < 1.57, d[:, 1], d[:, 1]); d /= np.linalg.norm(d, axis=1)[:, None]; g = np.tile(e + [0, .3, 0], (len(d), 1)) + d * 3.
+        for _ in range(70): g += d * (-fx(g.astype(F)) * .7)[:, None]
+        X[0, on] = g; n1 = min(9, nv - 1)
+        for r_ in range(1, n1): t_ = r_ / n1; X[r_, on] = X[r_, on] * t_ + (g + [0, 0, -t[r_]] + (g - e) * [.10, .06, 0] * min(1, r_ / 3)) * (1 - t_)
+        for r_ in range(1, nv):
+            q = X[r_].astype(F)
+            for _ in range(3): dd = np.maximum(.25 - f(q), 0); q += grad(f, q, .1) * dd[:, None]
+            X[r_] = q
+    else:
+        p0 = X[0, on].astype(F); g = p0.copy()
+        for _ in range(40): g -= grad(fx, g, .05) * fx(g)[:, None] * .8
+        X[0, on] = g
+    col = C.solid(f, (-34, 100, -20), (34, 164, 20), .9)
     X = C.drape(None, X.reshape(-1, 3), C.grid(nu, nv, False), pins.ravel(), [col], frames=frames, mass=mass, stiff=14, bend=bend, air=2.0, thick=.3).reshape(nv, nu, 3)
+    from scipy.ndimage import gaussian_filter as _g; Xs = np.stack([_g(X[..., q], (1.0, 1.0), mode='nearest') for q in range(3)], -1); Xs[0] = X[0]; X = Xs
     if wavy:                                        # hair: locks of their own thickness, the ends come together
-        n = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); c = np.array([0, e[1] - 6, 0]); n *= np.sign(((X - c) * n).sum()); u = np.linspace(0, 1, nu)[None]; w = np.linspace(0, 1, nv)[:, None]; k = np.sin((X[:, :, 2] * .9 + X[:, :, 0] * .25) * 1.1 + 1.5 * np.sin(X[:, :, 1] * .16)) * .5 + .5; part = np.minimum(np.abs(u - .5) * 14, 1); X = X + n * (wavy * (.4 + k * 1.2) * part * np.minimum(w * 9 + .25, 1) - .25 * (1 - part))[..., None]
+        n = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); c = np.array([0, e[1] - 6, 0]); n *= np.sign(((X - c) * n).sum()); u = np.linspace(0, 1, nu)[None]; w = np.linspace(0, 1, nv)[:, None]; k = np.sin((X[:, :, 2] * .9 + X[:, :, 0] * .25) * 1.1 + 1.5 * np.sin(X[:, :, 1] * .16)) * .5 + .5; part = np.minimum(np.abs(u - .5) * 14, 1); X = X + n * (wavy * (.4 + k * 1.2) * part * np.minimum(w * 9 + .25, 1) )[..., None]
     return X
 
 # ---------------------------------------------------------------- more pieces
@@ -99,3 +111,7 @@ def cloak(f, J, k, nu=150, nv=96, length=96., wide=2.35, open_=.42, frames=55, m
     X = np.stack([np.sin(a) * R[:, None] * w * 1.12, c[1] - (s[:, None] ** 1.15) * L * .80 + 0 * a, -np.cos(a) * R[:, None] * w], -1) + [0, 0, c[2]]; g = lambda p: f(p) - 1.6; X0 = X[0]; q = X0.astype(F)
     for _ in range(30): q -= grad(g, q, .2) * np.minimum(g(q), 3)[:, None] * .7
     X[0] = q; pins = np.zeros((nv, nu)); pins[0] = 1; col = C.solid(g, (-62, 20, -22), (62, 146, 24), 1.6); fl = (np.array([[-200, 0, -200], [200, 0, -200], [200, 0, 200], [-200, 0, 200]], float) + [0, 3, 0], np.array([[3, 2, 1, 0]])); return C.drape(None, X.reshape(-1, 3), C.grid(nu, nv, False), pins.ravel(), [col, fl], frames=frames, mass=mass, stiff=18, bend=bend, air=1.5).reshape(nv, nu, 3)
+
+def puff(J, k, nu=40, nv=22, a0=.2, a1=10.5, r=4.2):
+    """the shift's own linen, coming out where the sleeve is tied to the shoulder"""
+    a, e = np.array(J['arm']), np.array(J['elbow']); d = (e - a) / np.linalg.norm(e - a); s = np.linspace(0, 1, nv)[:, None]; th = np.linspace(0, TAU, nu, endpoint=False)[None]; x = np.cross(d, [0, 0, 1.]); x /= np.linalg.norm(x); y = np.cross(x, d); R = k * (r + 2.2 * np.sin(np.clip(s * 1.05 + .06, 0, 1) * np.pi) ** .75 + .32 * np.sin(th * 9 + 2 * np.sin(th * 2) + s * 2) * np.sin(s * np.pi)); c = a + d * ((a0 + (a1 - a0) * s) * k); return c[:, None] + (R[..., None] * (np.sin(th)[..., None] * -x + np.cos(th)[..., None] * y)).reshape(nv, nu, 3) if c.ndim == 2 else None
