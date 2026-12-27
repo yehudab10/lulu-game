@@ -12,8 +12,10 @@ export const HIGH = 5.0;
 /** The ladder, in the room's metres: from the doormat to the ground [x, y]. */
 export const RUNGS = { top: [3.52, -1.80], foot: [4.72, -4.96], n: 9 };
 const HINGE = [0, -2.35, 2.35], sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
-/** Holes in the hull while one looks in from outside: the two big windows, the doorway. */
-const CUT = (() => { const w = WINDOWS[0], v = `vec3(0.0, ${w.n.y.toFixed(4)}, ${Math.abs(w.n.z).toFixed(4)})`; return `if (uCut > 0.5) { vec3 d0 = normalize(vCut); if (dot(vec3(d0.xy, abs(d0.z)), ${v}) > ${Math.cos(Math.asin((w.r - 0.02) / R)).toFixed(5)}) discard; if (vCut.x > 2.0) { vec2 q = abs(vec2(vCut.z, vCut.y - ${HATCH.y.toFixed(4)})) / vec2(${(HATCH.w / 2 + 0.03).toFixed(4)}, ${(HATCH.h / 2 + 0.03).toFixed(4)}); if (pow(q.x, 3.2) + pow(q.y, 3.2) < 1.0) discard; } }`; })();
+/** Holes in the hull while one looks in or out: every window (front and back, the left one, the four small ones: without a hole one sees the painted back of their panes), the doorway. */
+const CUT = (() => {
+    const F1 = q => q.toFixed(5), hole = (i, d) => { const w = WINDOWS[i], n = w.n; return `dot(${d}, vec3(${F1(Math.abs(n.x))}, ${F1(n.y)}, ${F1(Math.abs(n.z))})) > ${F1(Math.cos(Math.asin((w.r - 0.02) / R)))}`; };
+    return `if (uCut > 0.5) { vec3 d0 = normalize(vCut), d1 = vec3(abs(d0.x), d0.y, abs(d0.z)); if (${hole(0, "d1")} || ${hole(3, "d1")} || ${hole(1, "vec3(-d0.x, d0.y, d1.z)")}) discard; if (vCut.x > 2.0) { vec2 q = abs(vec2(vCut.z, vCut.y - ${HATCH.y.toFixed(4)})) / vec2(${(HATCH.w / 2 + 0.03).toFixed(4)}, ${(HATCH.h / 2 + 0.03).toFixed(4)}); if (pow(q.x, 3.2) + pow(q.y, 3.2) < 1.0) discard; } }`; })();
 function cutOut(m, u) {
     const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, g) => { was.call(m, s, g); s.uniforms.uCut = u; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vCut;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvCut = position;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCut; uniform float uCut;").replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n" + CUT); };
     m.customProgramCacheKey = () => key + "|mooncut"; return m;
