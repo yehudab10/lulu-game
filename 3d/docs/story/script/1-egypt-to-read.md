@@ -132,9 +132,11 @@ And the earth under it has plastic flowers on it, and it falls over on Ima's tab
 
 **What one sees, because it's written:** the lamb in the house, the hyssop and the door, the meal standing up, the bitter leaves, the dog that doesn't bark, the dough that had no time. **What one doesn't see:** Moshe, Hashem's words as a voice, how the lamb is killed, anybody dying.
 
+**Also from the sources:** the men who left thirty years too early (Gemara), the mirror and the fish, the lamb tied to the bed, and the Egyptians who brought their eldest to the Jews that night (midrash).
+
 **What's ours:** the family, the lamb's name, Meryt, the wall and the lentils. At the end of every scene it says what comes from where, and players can look it up.
 
 **Three questions for you:**
 1. Hadas is told the truth about the lamb she loves. Is it said the way you'd want your own child to hear it?
-2. Meryt knocks, and the player can open the door. Is that too heavy for the first chapter?
+2. The player gets to like Meryt's son. He can even come in for a while. That night he dies next door; one only hears his mother, and nobody says it. Is that too heavy for the first chapter?
 3. Is it funny enough at the beginning?
