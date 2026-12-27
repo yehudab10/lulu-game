@@ -70,9 +70,11 @@ The story's tune with everything taken away that later people added: one gut str
 | Chanan | deep, soft, a little sleepy | about 105 Hz |
 | Meryt | dry, slightly hoarse, quick | about 220 Hz |
 | Senbi, 10 | quiet, a little shy | higher than Meryt |
-| Hadas, 6 | clear, serious | about 310 Hz |
+| Hadas, 6 | the good take: clear, serious | about 285 Hz |
 | the woman in the field | low, plain | about 215 Hz |
 
-**Hadas is the weakest, as expected:** the measuring tool finds her the least natural of all, and a child is where one hears a machine first. If she disturbs, take her lines out of the three `.json` files: she's still there in writing, and nothing else changes. That's for the owner to decide.
+**Hadas has the good take** (`takes/egypt-home.mp3` on `ci/story-goodtakes`, cut with `make/egypt-hadas.py`): 33 of her 37 lines. Four are swallowed there: *"I'd have named him anyway."*, *"When does it get big?"*, *"That was Tomorrow."*, *"It isn't in the middle any more."* They're only written, because the free girl measures like another person (0.91 where the same voice gives 0.97). These four are worth the next take.
+
+**Everybody else is free.** Meryt too: her good take gets too many lines wrong ("They were three legs", "He never washed a big bowl", "The forehand"), and nobody changes their voice in the middle of a chapter. Indoors everyone has a little of the mud room on them, out of doors nobody.
 
 A new or changed line: `make/egypt-lines.py` speaks it in the same voice and checks it, `make/pack.py egypt …` packs the scenes. About 15 seconds a line and try.
