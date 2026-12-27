@@ -9,7 +9,9 @@ export const THINGS = {
     mold: () => set(M(new THREE.BoxGeometry(0.34, 0.1, 0.02), "#7d5d3c", 0, 0, 0.08), M(new THREE.BoxGeometry(0.34, 0.1, 0.02), "#7d5d3c", 0, 0, -0.08), M(new THREE.BoxGeometry(0.02, 0.1, 0.16), "#7d5d3c", 0.16, 0, 0), M(new THREE.BoxGeometry(0.02, 0.1, 0.16), "#7d5d3c", -0.16, 0, 0), M(new THREE.CylinderGeometry(0.014, 0.014, 0.2, 7).rotateZ(Math.PI / 2), "#7d5d3c", 0.26, 0, 0)),
     bundle: () => { const b = M(new THREE.SphereGeometry(0.24, 14, 10), "#9a8a6c", 0, 0.17, 0); b.scale.y = 0.75; return set(b, M(new THREE.ConeGeometry(0.07, 0.14, 8), "#8a7a5e", 0, 0.4, 0)); },
     open: () => { const c = M(new THREE.CylinderGeometry(0.5, 0.5, 0.012, 7), "#9a8a6c"), rope = M(new THREE.TorusGeometry(0.09, 0.018, 6, 16).rotateX(Math.PI / 2), "#b39a68", -0.15, 0.03, 0.08), cup = M(new THREE.CylinderGeometry(0.045, 0.035, 0.08, 10), "#a5623f", 0.17, 0.05, 0.12); return set(c, rope, cup, M(new THREE.CylinderGeometry(0.07, 0.07, 0.008, 18), new THREE.MeshStandardMaterial({ color: "#b5713f", roughness: 0.35, metalness: 0.6 }), 0.05, 0.02, -0.17)); },
-    bread: () => M(new THREE.CylinderGeometry(0.14, 0.14, 0.022, 18), "#b08a55"),
+    cheese: () => M(new THREE.CylinderGeometry(0.1, 0.105, 0.06, 18), "#d3b878"),
+    /** The stone with its hole, in the middle (hers all through the story; tonight a piece of its edge breaks off). */
+    holed: () => { const hole = M(new THREE.CylinderGeometry(0.0075, 0.0075, 0.04, 12), "#1c1613"), s = M(pebble(), "#cfc6b4"); return set(s, hole); },
     sandals: () => set(...[-0.06, 0.06].map(x => { const s = M(new THREE.BoxGeometry(0.085, 0.018, 0.24), "#6b4a30", x, 0, 0); s.add(M(new THREE.TorusGeometry(0.04, 0.007, 5, 10, x < 0 ? Math.PI : Math.PI * 0.72), x < 0 ? "#5a3d27" : "#3f2a1b", 0, 0.008, 0.03));      /* (one strap is wet and shorter: he has been at it) */ return s; })),
     /** The stone between an old man's fingers, the stick with its flint, the bow. Bigger than life by a third: it's the whole picture. */
     drill: () => {
