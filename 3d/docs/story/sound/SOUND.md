@@ -76,11 +76,11 @@ Vellida, Oro and Mosé are each in two takes: that only works if the tool keeps 
 
 ## The kitchen
 
-`kitchen/`: one file a scene, cut out of the two long takes, 42 lines, 530 KB in all; `kitchen/table.js` says where each line lies. Checked line by line with a recognizer after packing:
+**It plays:** `3d/assets/story/home/voice/`, one file a scene, 600 KB in all, cut from the two long takes (`make/kitchen.py`). Played through from the first line to the stone in the page: each line starts with its words; a tap lets go of it in about a tenth of a second. Checked line by line with a recognizer after packing:
 
-- **Can't be understood: four.** *"He owed me."* (it hears "Yodni"), *"So it came with that window."*, *"It's nothing. Put it somewhere."* and *"Lights, Lulu."* They are marked `weak: true`. The first three are what the scene is about, so **they need another take before anybody plays it**; the text is on the screen in any case.
+- **Can't be understood: four.** *"He owed me."* (it hears "Yodni"), *"So it came with that window."*, *"It's nothing. Put it somewhere."* and *"Lights, Lulu."* They are in the file, but not in the map, so **they are only written for now**. The first three are what the scene is about: they want another take.
 - **Isn't there: one.** Abba's *"Huh."* Text only.
-- **Says something else: one.** Dina says "That's me. That's you. That's Ima." The script has "…that's Ima being late." Better to change the script than the take.
+- **Says something else: one.** Dina says "That's me. That's you. That's Ima.", without "being late". The game's line now says that too; `script/1-the-way-in.md` still has the old one.
 - "The THING. You pull it." comes out as "The thing. Pull it."; "It never worked." as "Never worked." Good as they are.
 - The recordings have room noise behind them (about -70 dB) and are otherwise dry; the kitchen's room has to come from the engine.
 
@@ -117,10 +117,11 @@ Everything free ran on one ordinary machine without a graphics card, without an 
 
 ## How the lines are kept in the game
 
-- **One file a scene**, `3d/assets/story/<chapter>/voice/<scene>.m4a`: AAC, mono, 32 kHz, 48 kbps, which every iPhone plays. Lines one after the other with a quarter of a second between them, dry, 0.16 s of room at both ends.
-- **A table** beside them, `voice/table.js`: `{ who, t, said, a, b, curve }`. A line is found by **who says it and its exact words** (`t`). Change a word in the script and it has no voice any more, only its text: never the wrong words in somebody's mouth. `said` = what is really spoken, for the mouth. `a`, `b` = from, to, in seconds. `curve` = how loud, 50 a second, `0-9a-z` for 0 to 1.
-- It's fetched **with the scene's piece** (`pieces.<id>.files`), decoded once at 24 kHz, and let go with the map. A minute is 5.5 MB decoded; the sound budget is 20 MB (`stage.js`). So **a file is never longer than a minute and a half**: long scenes (Spain's scene 9 is over three minutes) get two or three, and the next is decoded when the one before it begins.
-- **How much:** at the kitchen's pace Spain's 286 lines are about 16 minutes with the gaps: 6 MB at 48 kbps, 4 MB at 32. The chapter may be 15 MB in all.
+- **One file a scene**, the engine's format (`ENGINE.md` › Voices): `3d/assets/story/<chapter>/voice/<scene>.mp3` (mono, 32 kHz, 56 kbps; every iPhone plays it), the lines one after the other, dry, with 0.16 s of room at both ends.
+- **A map** beside it, `<scene>.json`: line → from, to. A line's name is made of **who says it and its exact words**. Change a word in the script and it has no voice any more, only its text: never the wrong words in somebody's mouth.
+- `kitchen/table.js` has the same with the words, what is really said, and how loud it is 50 times a second: for the mouths, once somebody with a face like Oro's speaks in the game.
+- It's fetched with its scene, waited for at most 2.5 seconds, and let go with the scene. A minute is 7.5 MB decoded; the sound budget is 20 MB (`stage.js`). So **a file is never longer than a minute and a half**: long scenes (Spain's scene 9 is over three minutes) get two or three, and the next is decoded when the one before it begins.
+- **How much:** at the kitchen's pace Spain's 286 lines are about 16 minutes with the gaps: 7 MB at 56 kbps, 4 MB at 32. The chapter may be 15 MB in all.
 - **Whoever turns voices off doesn't download them.**
 
 ## How the mouth follows
