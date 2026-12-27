@@ -20,7 +20,7 @@ module.exports = {
       const h = await Promise.all(all.flatMap((P, i) => ids.filter((_, j) => j !== i).map(u => heard(P, u)))); t.check("three at once: everybody hears everybody", h.every(x => x > 0.012), JSON.stringify(h));
       // the leader goes
       const was = (await pcs(B)).split(",").find(x => x.startsWith(uc)); await A.game(`(ctx.group.leave(), 1)`); await B.until(`ctx.party.host && ctx.party.host !== "${ua}" && ctx.party.players.length === 2`, "a new leader", 40000);
-      await sleep(600); t.check("a new leader: both are muted, nobody is live by herself", (await Promise.all([B, C].map(P => P.game(`ctx.voice.mic`)))).join() === "off,off" && await heard(B, uc) < 0.002); await Promise.all([B, C].map(P => P.game(`ctx.voice.tap().then(() => 1)`))); await sleep(500);
+      await sleep(600); t.check("a new leader mutes nobody in the middle of a word", (await Promise.all([B, C].map(P => P.game(`ctx.voice.mic`)))).join() === "live,live");
       t.check("the leader left: the other two talk on, on the same call", await heard(B, uc) > 0.012 && await heard(C, ub) > 0.012 && (await pcs(B)).split(",").includes(was));
       await B.until(`!${st(ua)}`, "nobody holds on to her who left", 25000);
       // she comes back, blocked by B

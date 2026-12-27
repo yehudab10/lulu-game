@@ -4,7 +4,7 @@
 //   • WEBSITE ONLY: gate.js. In the iPhone app none of this exists.
 //   • Nothing connects before her first tap. That tap JOINS, muted: she hears them, they don't hear her. Only the next one opens the microphone (and brings the
 //     browser's question). After that the choice is kept on this device: she joins muted. Tap = the microphone is on, tap again = it's really off (given back).
-//   • NOBODY IS EVER HEARD WITHOUT A TAP THAT MEANS EXACTLY THAT. A reload, her line to the relay lost, a new leader, the page put away, a phone call, another
+//   • NOBODY IS EVER HEARD WITHOUT A TAP THAT MEANS EXACTLY THAT. A reload, her line to the relay lost, the page put away, a phone call, another
 //     microphone chosen: always back to muted (`quiet`), and she taps again.
 //   • Kill switches: `?voice=0`, gate.js › VOICE.
 //   ctx.voice = { available, joined, mic, tap(), leave(), talking(uid), state(uid), mark(uid), myRow(), friendRows(uid), wire(el, api), debug() }
@@ -176,9 +176,7 @@ if (allowed()) {
     on("party:status", () => { setTimeout(() => { if (!N.want && C && C.V.on) C.leave(); step(); }, 0); });          // (leaving ends every call; flying over leaves and comes back in one breath)
     on("party:player", () => step());
     on("voice:lost", () => tell("again"));
-    let led = null;
-    on("party:host", () => { const h = N.host; if (led && h && h !== led) quiet(); led = h; });
-    on("party:status", e => { if (e && e.connected === false) quiet(); if (e && e.want === false) led = null; });
+    on("party:status", e => { if (e && e.connected === false) quiet(); });
     on("party:rel", m => { if (C) C.onRel(m); });
     on("party:vt", m => { if (C) C.helperAnswer(m); });
     on("voice:change", () => { paint(); refreshMarks(); });

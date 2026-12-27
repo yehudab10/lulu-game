@@ -64,7 +64,6 @@ module.exports = {
       await A.L(HIDE(true)); await sleep(300); t.check("the page is put away: the microphone goes that moment", await A.L(`__vs.tracks.every(x => x.readyState === "ended")`) && await btn(A) !== "live"); await A.L(HIDE(false)); await sleep(1500); t.check("…and it comes back muted", await A.game(`ctx.voice.mic`) === "off"); await A.L(`import("./js/core/screens.js").then(m => { if (m.resume && __lulu3d.ctx.paused) m.resume(); return 1; })`); await sleep(600); await A.L(click); await A.until(`ctx.voice.mic === "live"`, "talks", 15000);
       await back("a phone call silences the microphone for a while", `(() => { const k = __vs.tracks[__vs.tracks.length - 1]; Object.defineProperty(k, "muted", { configurable: true, get: () => true }); k.onmute(); return 1; })()`);
       await back("a phone call takes it", `(() => { const k = __vs.tracks[__vs.tracks.length - 1]; k.stop(); k.onended(); return 1; })()`);
-      await back("a new leader", `import("./js/core/ctx.js").then(m => { const N = m.ctx.party._debug.N, h = N.host; N.host = h === "${ub}" ? "${ua}" : "${ub}"; m.emit("party:host", { host: N.host }); N.host = h; m.emit("party:host", { host: h }); return 1; })`);
       // (the friend was muted too if the one who leads changed meanwhile: she taps again)
       const live = async P => { if (await P.game(`ctx.voice.mic`) !== "live") { await P.game(`ctx.voice.tap().then(() => 1)`); await P.until(`ctx.voice.mic === "live"`, "live", 15000); } }; await live(A); await live(B);
       // the road between them breaks: the same call on a new one

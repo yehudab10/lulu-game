@@ -8126,7 +8126,7 @@ no unless the page is surely a website; in the app `ctx.voice` is null, `call.js
   relay events (`net.js › sendRel` / `party:rel`, the relay's `r`): `vk` (a fresh public key + her friends-id) and `v` (sealed for ONE friend with that key: `o` offer, `a` answer, `r` please call,
   `n` I have no such call). About 3–4 events a call, none while it runs. Her internet address is only ever inside a sealed `v`, to somebody who has joined too.
 - **Papers:** no text from another page reaches the browser. `sdp.js › check` lets six fields of a known shape in and `unpack` writes the description around them.
-- **Muted unless she taps to talk:** `openMic()` has one caller, `tap()` when she is already in. `quiet()` mutes her on a lost line, a new leader, the page put away, another microphone.
+- **Muted unless she taps to talk:** `openMic()` has one caller, `tap()` when she is already in. `quiet()` mutes her on a lost line, the page put away, another microphone. A new leader touches neither the calls nor a microphone.
 - **Who calls:** the smaller uid. No answer in 12 s → a credential for the helper server if the relay gives one, once more; then "can't reach", and again after 16–60 s. A hiccup over 4 s → the same
   call on another road (ICE restart). A friend whose line to the relay closed is let go of after 20 s; leaving, switching off and `pagehide` end everything at once.
 - **Blocks:** a blocked friends-id gets no key, no answer and no call. Both sides must agree, so one block is enough. Nobody can unmute anybody: there is no message for it.
