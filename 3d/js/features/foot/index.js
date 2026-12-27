@@ -3068,6 +3068,8 @@ ctx.foot = {
     /** A low ceiling outdoors: fn(x, z) (world) → its height, 0 = none. The camera stays under it while she's under it. → remove(). */
     addLid(fn) { LIDS.push(fn); return () => { const i = LIDS.indexOf(fn); if (i >= 0) LIDS.splice(i, 1); }; },
     /** 🪜 Raised ground she walks up onto: fn(x, z) (world) → metres above the street, 0 = none. → remove(). */
+    /** Raised ground at (x, z): its height, 0 = the street. */
+    floorAt(x, z) { let h = 0; for (const f of FLOORS) h = Math.max(h, f(x, z) || 0); return h; },
     addFloor(fn) { FLOORS.push(fn); return () => { const i = FLOORS.indexOf(fn); if (i >= 0) FLOORS.splice(i, 1); }; },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway

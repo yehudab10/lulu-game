@@ -56,6 +56,7 @@ import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } f
 import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
 import "./shoppers.js";                  // (🛍️ customers walk in and out of the open shops through their doors)
 import { coinPose } from "../../core/coin.js";
+import { standing } from "./standing.js";
 const _cpose = {}, _here = {}, _hsc = {}, _yard = {}, _edge = {};
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
@@ -1339,6 +1340,8 @@ ctx.town = {
         if (!T.yards.some(b => L.x > b.x0 && L.x < b.x1 && L.z > b.z0 && L.z < b.z1)) return false;
         return !T.boxes.some(b => { const dx = L.x - b.x, dz = L.z - b.z, c = Math.cos(b.rot), s = Math.sin(b.rot); return Math.abs(dx * c - dz * s) < b.w / 2 + pad && Math.abs(dx * s + dz * c) < b.d / 2 + pad; });
     },
+    /** 🚏 (tests: every still piece of scenery is in the list of posts — standing.js) */
+    postsCut: standing,
     /** Past the end of every street of a stand-alone town (its data: `edge` = how many metres from the nearest street she may be, `open` =
      *  the places beyond them): → { x, z } the way back to the edge, or null. foot/bounds.js asks: its own limit only counts metres to the
      *  SIDE of a street, so off the end of one she walked out of Jerusalem and never stopped. */
