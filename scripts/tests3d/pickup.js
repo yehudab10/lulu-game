@@ -60,7 +60,7 @@ module.exports = {
       if (await g(`ctx.state === "title"`)) await play("paid 0"); const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), c0 = await coins();
       await t.L(`import("./js/core/save.js").then(m => (m.wallet.spend(60), true))`); await g(`(ctx.pickup.paid("swan", 60, { what: "your swan", secs: 240 }), true)`); await again("paid"); await play("paid"); await t.frames(10); t.check("a ride cut off gives its price back", await coins() === c0, `${c0} → ${await coins()}`);
       await again("paid 2"); await play("paid 2"); await t.frames(10); t.check("…once", await coins() === c0, String(await coins()));
-      await g(`(ctx.pickup.paid("wheel", 3), ctx.pickup.done("wheel"), ctx.pickup.paid("yacht", 150, { secs: 1 }), true)`); await t.page.waitForTimeout(3600); await again("paid 3"); await play("paid 3"); await t.frames(10); t.check("one she finished, or had most of, gives nothing", await coins() === c0, String(await coins()));
+      await g(`(ctx.pickup.paid("wheel", 3), ctx.pickup.done("wheel"), ctx.pickup.paid("yacht", 150, { secs: 1 }), true)`); await t.until(`!__lulu3d.ctx.pickup.debug.live.yacht`, "she has had the yacht's", 20000); await again("paid 3"); await play("paid 3"); await t.frames(10); t.check("one she finished, or had most of, gives nothing", await coins() === c0, String(await coins()));
     });
     await step("quit", async () => {
       await inTown("lakewood"); await g(`(${D}.mark(), true)`); const had = await g(`!!${D}.read()`); await g(`(L3.setState("title"), true)`); await t.frames(20); const T1 = await title(); t.check("she quit to the title herself: no mark, PLAY starts at home", had && await g(`${D}.read() === null`) && !T1.home && !/Go on/.test(T1.sub), JSON.stringify(T1));

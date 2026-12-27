@@ -238,7 +238,8 @@ module.exports = {
       const sl = await g(`${LD}.slots()`), m0 = await coins();
       const first = L0.items[0] === "eggs" ? L0.items[1] : L0.items[0];
       const s1 = sl[first];
-      await putL(s1.x + 1.2, s1.z, -Math.PI / 2, 0.25); await t.frames(20);
+      const front = await g(`((L, s) => L.z + s * (L.front - 0.35))(ctx.jerusalem.debug.shuk.lane(), ${s1.s})`);          // (in the lane, at the counter, where a customer stands; it stood her behind it, beside the seller)
+      await putL(s1.x + 0.2, front, s1.s > 0 ? 0 : Math.PI, 0.25); await t.frames(20);
       if (!await press(/RUCHIE'S LIST/, "a stall on Ruchie's list")) return;
       await t.frames(15);
       await t.shot("list-haggle");

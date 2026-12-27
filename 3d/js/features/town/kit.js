@@ -262,7 +262,8 @@ export class Merger {
         this.doorList.push(door);
     }
     /** Add raw geometry (already in world space, with a colour attribute) to a look. */
-    addGeometry(g, look, x, z) { this.list(x, z, look).push(g); this.tris += (g.index ? g.index.count : g.attributes.position.count) / 3; }
+    addGeometry(g, look, x, z) { this.list(x, z, look).push(g); if (this.posts) this.posts.geometry(g);          // (🚏 what stands on a sidewalk she can't walk through: walls.js)
+        this.tris += (g.index ? g.index.count : g.attributes.position.count) / 3; }
     /** Bake: → [THREE.Mesh] (one per cluster per look), using the shared look materials. */
     build(mats) {
         const out = [], g = this.buildSteps(mats, out);

@@ -104,6 +104,10 @@ module.exports = {
       const tall = []; for (let lz = -6; lz <= 6; lz += 1.5) for (let lx = -5.5; lx <= 5.5; lx += 1.5) { const w = D.at(F, lx, lz); rc.set(new THREE.Vector3(w.x, 40, w.z), new THREE.Vector3(0, -1, 0)); const h = rc.intersectObjects(tg, false)[0]; if (h && h.point.y > 0.4) tall.push([lx, lz, +h.point.y.toFixed(1)]); }
       return { n: tall.length, ex: tall.slice(0, 4) }; })`);
     t.check("the half-court's pad: nothing of the town stands on it", !!clear && clear.n === 0, JSON.stringify(clear));
+    // …and off the sidewalk of the street beside it (its fence stood at that street's kerb: she had to step into the road to get past)
+    const past = await g(`(() => { const T = ctx.town.built, pl = ctx.town.plan, F = ${PD}.P.court.F, bad = [], seen = []; for (const s of pl.STREETS) for (const sd of [-1, 1]) for (let a = s.a0; a < s.a1; a += 0.5) { const v = sd * (s.curb + s.walk) / 2, w = ctx.town.debug.world(s.px + s.ux * a + s.rx * v, s.pz + s.uz * a + s.rz * v); if (Math.hypot(w.x - F.x, w.z - F.z) > 14) continue; seen.push(a);
+      if (T.colliders.some(c => c.useitFence && !c.off && Math.hypot(c.x - w.x, c.z - w.z) < c.r + 0.7)) bad.push(s.name + "@" + a); } return { n: seen.length, bad }; })()`);
+    t.check("the half-court leaves the sidewalk beside it free", past.n > 20 && past.bad.length === 0, JSON.stringify(past).slice(0, 200));
     await g(`(() => { const D = ${PD}, a = D.at(D.P.court.F, 0, 10.5), h = D.at(D.P.court.F, 0, -6), F = ctx.foot.debug.F; F.pos.set(a.x, 0.05, a.z); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); const yaw = Math.atan2(h.x - a.x, h.z - a.z); F.camFree = true; if (ctx.cam.free) ctx.cam.free.yaw = yaw; F.lulu.obj.rotation.y = yaw; return true; })()`);
     await t.frames(4); await t.stick(0, -1);
     let walkLz = 99;
