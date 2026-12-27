@@ -8125,6 +8125,8 @@ One engine for every piano and keyboard in the world. A room says where one stan
 - **`play.js`**: the room mode. The lens is `rt.camFn` (+ `camFn.fades`, and **`camFn.keep(mesh)`**, new in the interiors engine: what the shot is OF never
   fades; a house's small things are one merged mesh, the piano with them). While she plays, letters are the piano's: a capture listener on the
   window keeps them from the game. `homes`: □ / d-pad ↓ don't roll / crouch her while a mode runs.
+- **The guitar** (`kind: "guitar"`, `obj: ctx.piano.guitar(rt)`): eight pads (`STRUM`), `Run`'s part `"strum"` = the tune's chords, `synth.strum()` string by string; `seat.ry` faces
+  the room, `obj` is carried and put back. Known / best are kept as `g:<tune>`. One player (a friend hears it: note = C3 + the chord).
 - **`room.js`**: who listens. In a sneak visit note 3 is homes' `bang()` (the nearest grown-up comes); while it goes well (`q ≥ 0.6`) whoever is near and
   noticing is `fooled` for a moment at a time, and is himself again 2 s after the end. The lullaby halves `V.hush` for 40 s. `S.who[house]`
   = the last tune + stars there (24 kept): said to her the next time she is a guest.

@@ -142,6 +142,13 @@ export function houseUsables(rt, V, api) {
     for (const w of V.whoPieces || []) {
         const pu = w.use && PIECE_USE[w.use]; if (!pu) continue;
         const f = fwd(w, 0.75);
+        if (w.use === "guitar") {
+            const g = ctx.piano && ctx.piano.guitar(rt); if (!g) continue; g.position.set(w.x, 0.3, w.z); g.rotation.set(-0.14, w.ry || 0, 0);
+            const s = fwd(w, 0.7), X = withUses && ctx.piano.add(rt, { id: "who_" + w.id, kind: "guitar", name: "Somebody's guitar", stand: true, obj: g, seat: { x: s.x, z: s.z, ry: w.ry || 0 }, cols: [], key: V.home.key, house: { V, bang: api.bang } });
+            // (no free floor for its ✋ in a crowded room: then it isn't there; a guitar nobody can pick up is only a promise)
+            const put = X && U.attach(rt, { id: "who_" + w.id, kind: "piano", what: "guitar", obj: g, x: s.x, z: s.z, r: 0.8, uses: [{ id: "play", label: X.label, sound: "none", noise: 0, act: () => { X.open(); } }] });
+            if (!put) { g.removeFromParent(); for (const c of rt.cols) if (c.id === "who_guitar") c.on = false; } continue;
+        }
         // 🎹 really played (features/piano): she sits on its bench (a keyboard on a stand: she stands at it), the whole house hears
         if (w.use === "piano" && ctx.piano && withUses) {
             const s = fwd(w, w.id === "keyboard" ? 0.6 : 0.66), P = { id: "who_" + w.id, kind: w.id === "keyboard" ? "keys" : "piano", name: w.id === "keyboard" ? "The keyboard" : "The piano", stand: w.id === "keyboard", seat: { x: s.x, z: s.z, ry: (w.ry || 0) + Math.PI }, cols: ["who_" + w.id], key: V.home.key, house: { V, bang: api.bang } }, X = ctx.piano.add(rt, P);

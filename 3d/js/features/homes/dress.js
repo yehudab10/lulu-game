@@ -88,7 +88,7 @@ export const PIECES = {
     plants3: { w: 0.9, d: 0.45, view: "", small: true, rooms: ["living", "dining", "kitchen", "porch"], draw(p, R) {
         for (let i = 0; i < 3; i++) { const sx = -0.3 + i * 0.3, h = 0.25 + R() * 0.25; p.cyl(0.11, 0.09, 0.22, ["#BF6E3A", "#ECEFF1", "#6D4C41"][i], sx, 0.11, 0);
             for (let j = 0; j < 5; j++) p.ball(0.1, ["#2E7D32", "#388E3C", "#43A047"][j % 3], sx + (R() - 0.5) * 0.14, 0.28 + h * R(), (R() - 0.5) * 0.14, { sy: 1.4 }, 6); } } },
-    guitar: { w: 0.42, d: 0.3, view: "", small: true, rooms: ["kids", "bedroom", "living"], use: "guitar", draw(p) {
+    guitar: { w: 0.42, d: 0.3, view: "", small: true, rooms: ["kids", "bedroom"], use: "guitar", own: true, draw(p) {
         p.ball(0.17, "#E65100", 0, 0.28, 0.04, { sz: 0.35, sy: 1.1 }, 10); p.ball(0.13, "#E65100", 0, 0.52, 0.04, { sz: 0.35 }, 10); p.cyl(0.05, 0.05, 0.01, "#3E2723", 0, 0.38, 0.1, { rx: Math.PI / 2 });
         p.box(0.05, 0.55, 0.03, "#5D4037", 0, 0.88, 0.02); p.box(0.08, 0.12, 0.03, "#3E2723", 0, 1.2, 0.02); } },
     recliner: { w: 0.95, d: 0.95, view: "low", rooms: ["living"], use: "recliner", draw(p) {
@@ -259,7 +259,7 @@ export function dressWho(api, who) {
                 for (let i = 0; i < 2; i++) at.push({ x: r.x0 + 0.3 + pc.w / 2 + R() * Math.max(0, r.w - 0.6 - pc.w), z: F.fz - pc.d / 2 - 0.02, ry: Math.PI });
                 const p = LY.place({ id: "who_" + id, name: id, room: r, w: pc.w, d: pc.d, view: pc.view || "", small: !!pc.small && Math.max(pc.w, pc.d) < 0.6, at, slide: 0.9 });
                 if (!p) continue;
-                pc.draw(P(k, p.x, p.z, p.ry), R);
+                if (!pc.own) pc.draw(P(k, p.x, p.z, p.ry), R);          // (own: a thing she takes away with her can't be part of the one merged mesh; usables-house.js builds it)
                 api.addCol("who_" + id, p.rect.x0, p.rect.x1, p.rect.z0, p.rect.z1, pc.view || "", true);
                 const rec = { id, x: p.x, z: p.z, ry: p.ry, room: r.type, use: pc.use || null };
                 api.whoPieces.push(rec);
@@ -303,7 +303,7 @@ export function dressWho(api, who) {
     run(STATE_DRESS[who.state]);
     run(MONEY_DRESS[who.money]);
     run(STAGE_DRESS[who.stage]);
-    if (who.teen && api.room("kids")) run(TEEN_DRESS);
+    if (who.teen && api.room("kids")) { run(TEEN_DRESS); a.piece("guitar"); }
     return done;
 }
 /** A drawing helper raised by y (everything the inner draw says is above a surface / at a height on the wall). */

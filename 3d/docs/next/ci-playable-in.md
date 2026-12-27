@@ -14,7 +14,7 @@ instrument, table and game. "Today" is what a press does now.
 | 1 | **Piano / keyboard** | the music teacher's and the wedding band's houses; all four Gelt Street homes (two grands, an upright, a keyboard); the King Dovid's lobby in Jerusalem (a grand, with a pianist on it) | 5 fixed beeps and a line; at the King Dovid you can only listen | **really played**: keys, tunes, a room that listens · SLICE 1 |
 | 2 | **Table tennis** | nowhere, and four rooms ask for it: Kumquat's atrium (a tech campus lounge with nothing in it), the federal camp's rec room, the sem's dorm, the Loft | - | **a real rally** against somebody with a level and a mouth · SLICE 2 |
 | 3 | **Chess set** | the coffee / kitchen table of every family whose hobby is chess (1 house in 12) | nothing: it isn't even a ✋ | a real board game against whoever lives there |
-| 4 | **Guitar** | teenagers' rooms; the hostel's guitar guy | the piano's beeps; he talks | the piano's engine with chords to strum |
+| 4 | **Guitar** | drawn for houses but never placed in one; the hostel's guitar guy, who had no guitar | he talks | the piano's engine with chords to strum |
 | 5 | **Model railway** | families whose hobby is trains | a line; the train doesn't move | the train runs, she has the points and the speed |
 | 6 | **Heavy bags** | Pincus's Gym | the ring is a real game, the bags hang there | a round on the bag |
 | 7 | Darts | the Thirsty Scholar | 3 throws at a moving dot: a game, a thin one | keep; aim by hand later |
@@ -52,5 +52,6 @@ Left out on purpose: anything in a shul, the beis medrash or a kiddush table (no
 - **Table tennis, slice 2, built 2026-12-27.** In three of the four rooms: the Loft has no floor left for one. The yeshiva's dining room stays without: she
   would be playing the bochurim. She doesn't steer her feet, only the bat: on a phone two thumbs and a timing are enough, and corners still catch her.
 - Avrumi, Lefkowitz and Perel are measured in the test: somebody new beats Avrumi 1 game in 3 and the Wall never; a decent player beats him 1 in 5.
-- The guitar in teenagers' rooms still has its old uses: slice 3 gives it this engine.
+- **The guitar, slice 3, built 2026-12-27.** `homes/dress.js` had a guitar no house ever used, and the hostel's guitar guy had none: every teenager's room has
+  one now (where there's floor to stand at it), he has his. No what's-new note of its own: it's the piano's.
 - Her own houses: a piano to buy and put up belongs in decor's catalogue (after the table).

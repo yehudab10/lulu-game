@@ -87,10 +87,6 @@ export const USES = {
         { id: "spin", label: "🌍 Spin the globe", gesture: "swat", sound: "rustle", lines: ["*spins it* …the whole world, going round."] },
         { id: "stop", label: "👆 Stop it with a finger", gesture: "point", sound: "click", again: true, lines: ["*stops it* …Monsey. Of course.", "*stops it* …the middle of the Pacific. Somebody's going on a CRUISE.", "*stops it* …Jerusalem. A sign? A sign."] },
     ],
-    guitar: [
-        { id: "strum", label: "🎸 Strum it", gesture: "squeeze", sound: "piano", lines: ["*strum* …out of tune. In a cool way."], fx: "noise" },
-        { id: "song", label: "🎶 Play a song", gesture: "squeeze", sound: "piano", lines: ["*strums three chords* …that's every song, technically."], fx: "noise", noise: 1.5 },
-    ],
     lamp: null,
 };
 /** The pieces who-lives-here brings (dress.js PIECES `use`) → the usables kind + the noun. */
