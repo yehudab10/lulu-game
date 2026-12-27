@@ -16,7 +16,8 @@
 // before a landing may still ask for one (Safari before 17 knows no modulepreload: there a lazy chunk is fetched when it's needed).
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { execFileSync } = require("child_process");
 const ROOT = path.resolve(__dirname, ".."), JS = path.join(ROOT, "3d/js"), OUT = path.join(ROOT, "3d/play"), HTML = path.join(ROOT, "3d/index.html"), BUILD = path.join(OUT, "build.json");
-const KEEP = 4, KEEP_H = 24, MIN = 90e3, MAX = 420e3, ONE_IN = 9;
+// (MIN was 90e3 until 2026-12-27: with 2,114 files that made 167 chunks at the start, now 138. Raising it renames every chunk: everybody downloads the game once more, so not often)
+const KEEP = 4, KEEP_H = 24, MIN = 140e3, MAX = 420e3, ONE_IN = 9;
 const TOOLS = { esbuild: "0.25.12", rollup: "4.53.3" };
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const walk = (d, out = []) => { for (const f of fs.readdirSync(d).sort()) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (f.endsWith(".js")) out.push(p); } return out; };
