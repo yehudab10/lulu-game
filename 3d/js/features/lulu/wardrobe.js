@@ -73,7 +73,7 @@ export function lookOf(o = {}, { hair = "sheitel", colors = null } = {}) {
     if (whole && S.outer === "puffer") hide.top = [...UPPER];          // (a puffer takes the place of a top; of a jumpsuit it covers the upper half)
     if (whole) { hide.top = [...(hide.top || []), ...(hide.skirt || [])]; S.skirt = null; } const low = whole ? "top" : "skirt";
     if (trousers || knee) {
-        S.legs = trousers ? null : "leggings"; let h = (hide[low] || []).filter(b => b !== "tuck"); if (long) { S.petti = "petti"; h = [...h.filter(b => b !== "skirttop"), "thigh", ...(trousers ? ["legin"] : []), ...(knee ? ["skirttop", "skirt"] : [])]; if (knee && !whole) h = ["*"]; } hide[low] = h;
+        S.legs = trousers ? null : long ? "legs" : "leggings"; let h = (hide[low] || []).filter(b => b !== "tuck"); if (long) { if (S.outer !== "shawl") S.petti = "petti"; h = [...h.filter(b => b !== "skirttop"), "thigh", ...(trousers ? ["legin"] : []), ...(knee ? ["skirttop", "skirt"] : [])]; if (knee && !whole) h = ["*"]; } hide[low] = h;
 if (B.bib && !long && S.outer !== "puffer" && (!J || coat)) S.bib = S.top === "hoodie" || S.top === "cable" || S.top === "tee" || S.top === "vest" || S.top === "tracktop" ? (OPENJ.has(S.outer) ? "bib" : "bibT") : "bib";
     }
     if (whole && long && S.top === "gown") hide.top.push("flarein");

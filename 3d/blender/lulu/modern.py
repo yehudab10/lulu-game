@@ -74,8 +74,8 @@ def trousers(m):          # wide and pressed: a crease down each leg, two pleats
 
 
 @cut_("legs")
-def leggings(m):          # thick, matte, all the way up: what goes under every skirt that ends at the knee or above
-    K = [(.90, .0, .142, .122, 0), (.835, .010, .146, .124, 0), (.790, .046, .112, .116, 0), (.750, .076, .084, .102, 0), (.715, .088, .074, .090, 0), (.60, .092, .066, .073, 0), (.475, .095, .058, .064, .003), (.405, .095, .056, .061, .003), (.34, .095, .055, .063, -.004), (.27, .095, .053, .062, -.006), (.17, .095, .042, .049, -.006), (.10, .095, .036, .041, -.008), (.055, .095, .037, .044, -.004)]; pants(m, K, "tights", TIGHTS, n=12, rows=13, gloss=.10, fuzz=.35, closed=False, bits=False)
+def leggings(m):          # thick, matte: what goes under every skirt that ends at the knee or above. They run up into the skirt, thinner and thinner, and end in it: it is closed inside (skirt_body), and what isn't there can't come through its seat
+    for s, sg in SIDES: x = sg * .095; K = [(.725, .012, .014, .004), (.690, .032, .036, .004), (.64, .046, .050, .004), (.58, .058, .064, .003), (.475, .057, .063, .003), (.405, .056, .061, .003), (.34, .055, .063, -.004), (.27, .053, .062, -.006), (.17, .042, .049, -.006), (.10, .036, .041, -.008), (.055, .037, .044, -.004)]; m.ring(K, 12, "tights", TIGHTS, leg_w(s), rows=11, x0=x, gloss=.10, fuzz=.35, half=False)
 
 
 # ── skirts at the knee ───────────────────────────────────────────────────────────────────────────
@@ -101,8 +101,12 @@ def denimskirt(m):          # five pockets, a straight cut, just over the knee, 
 
 
 @cut_("outer", "skirt", "legs", "top")
-def petti(m):          # what closes a long coat from below when it has no long skirt in it: its lining, drawn across
-    n = m.cols(20); th = np.linspace(-PI, PI, n + 1); L = [(.440, .222, .204), (.452, .15, .14), (.456, .0, .0)]; m.sheet([[(a * math.sin(t), y, b * math.cos(t)) for t in th] for y, a, b in L], lambda i, j: (.5, .5), cloth_w, "silk", NONE, tint="#54464e", wrap=True)
+def petti(m):          # what closes a long coat from below when it has no long skirt in it: its lining, drawn across; every bit of it bends with the coat right outside it, the middle too
+    closing(m, [(y, a - .012, b - .012, c) for y, a, b, c in COAT[-3:]], ((.428, .045), (.446, .13), (.452, 9)), torso_w)
+
+
+def closing(m, K, rows, w, tint="#54464e"):
+    n = m.cols(22); th = np.linspace(-PI, PI, n + 1); ys = np.linspace(K[0][0], K[-1][0], 6); R = curve(K, ys); P = np.array([[(a * math.sin(t), y, c + b * math.cos(t)) for t in th] for y, (a, b, c) in zip(ys, R)]); U, iw = inside(P, ys, w, rows); m.sheet(U, lambda i, j: (.5, .5), iw, "silk", NONE, tint=tint, wrap=True)
 
 
 # ── tops ─────────────────────────────────────────────────────────────────────────────────────────
@@ -394,7 +398,7 @@ def geltboots(m):          # to the knee, patent; each heel is a stack of chocol
     st = [(-.082, .046, .108), (-.040, .047, .106), (.0, .046, .096), (.05, .046, .080), (.10, .048, .068), (.15, .044, .058), (.205, .032, .050)]
     def more(s, sg, x, w):
         L = leg_w(s); m.ring([(.372, .046, .053, -.004), (.376, .062, .069, -.004), (.366, .065, .072, -.004), (.30, .064, .071, -.005), (.20, .054, .060, -.008), (.13, .046, .053, -.008), (.085, .046, .060, -.004)], 16, "leather", SHOES, L, rows=8, x0=x, half=False, gloss=.95, u=(.2, .8), v=(.2, .8)); m.ring([(.373, .047, .054, -.004), (.350, .040, .046, -.004)], 16, "plain", NONE, L, ys=[.373, .350], x0=x, tint="#b98a1e", th=np.linspace(PI, -PI, m.cols(16) + 1))
-        for i in range(4 if m.q > .5 else 2): h = .0125 if m.q > .5 else .025; y = h * i; r = .046 + .003 * (i % 2); m.tube([(x + .003 * (-1) ** i, y + d, -.050 - .002 * (i % 2)) for d in (.0004, .0008, h - .0012, h - .0008)], [(.002, .002), (r, r), (r, r), (.002, .002)][::1], 14, "shine", NONE, w, front=(0, 0, 1), tint=GOLD, kind=METAL, flip=True)
+        for i in range(4 if m.q > .5 else 2): h = .0125 if m.q > .5 else .025; y = h * i; r = .046 + .003 * (i % 2); m.tube([(x + .003 * (-1) ** i, y + d, -.050 - .002 * (i % 2)) for d in (.0004, .0008, h - .0012, h - .0008)], [(.002, .002), (r, r), (r, r), (.002, .002)][::1], 14, "shine", NONE, w, front=(0, 0, 1), tint=GOLD, kind=METAL)
     shoe_(m, "shoe", st, [(-.09, .052), (-.02, .050), (.02, .030), (.06, .016), (.21, .014)], solew=.003, soletint="#1a1418", gloss=.95, feet=False, tip=more, toe=.085)
 
 
@@ -438,5 +442,6 @@ def shirtdress(m):          # long sleeves, a proper collar, buttons all the way
 @cut_("outer", "skirt", "top")
 def shawl(m):          # the plain long wrap that hangs on a hook by the door for whoever wants it: loose, soft, closed, its two ends laid over her shoulders
     K = [(y, a, b, c) for y, a, b, c in COAT[:-2]] + [(.50, .262, .243, 0), (.36, .286, .267, 0), (.262, .300, .280, 0)]; sh = Shell(K); coat_body(m, K, "crepe", vee(1.362, 1.30, .22), fuzz=.35, lining="#6d7a90", rows=15, shape=lambda a, y, t: .012 * S(.3, 1, t) * math.cos(7 * a)); wide = [(-.054, .016, .016), (-.044, .050, .048), (-.012, .074, .072), (.04, .080, .078), (.14, .074, .076), (.26, .074, .078), (.36, .078, .084), (.402, .080, .086), (.404, .060, .064)]; sleeves(m, "crepe", OUTER, prof=wide, fuzz=.35, n=14, bit="all")
+    closing(m, [(y, a - .004, b - .004, c) for y, a, b, c in K[-3:]], ((.337, .070), (.352, .14), (.358, 9)), torso_w, "#6d7a90")          # (it needs no petti)
     w = lambda p: band(p[1], [(1.42, "Neck"), (1.35, "Chest")]) if p[1] > 1.13 else torso_w(p); n = m.cols(20); th = np.linspace(-PI, PI, n + 1); m.tube([(.122 * math.sin(a), 1.360 - .026 * math.cos(a), -.004 + .110 * math.cos(a)) for a in th], [(.034, .024)] * (n + 1), 9, "crepe", OUTER, w, front=(0, 1, 0), fuzz=.5, tint="#eef1f6")
     for sg in (1, -1): Y = [y for y in [1.335, 1.27] + ys_of(m, K, 15, 1.24) if y > .93]; m.sheet([[sh.at(sg * (.34 + e * .30), y, .010 + .008 * math.cos(e * 5)) for e in (-1, -.5, 0, .5, 1)] for y in Y], lambda i, j: (.1 + .2 * j, i / len(Y)), torso_w, "crepe", OUTER, fuzz=.5, two=True, tint="#eef1f6", flip=sg < 0)
