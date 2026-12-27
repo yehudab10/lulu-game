@@ -2,7 +2,7 @@
 
 ## The thing
 
-A small round stone with a hole in it, the size of a walnut cut in half. It is the weight at the bottom of a hand spindle: it keeps the stick turning while wool becomes thread. Every house in the world had one until about two hundred years ago. It isn't holy, it isn't worth anything, and nobody has ever stolen it. That is how it's still here.
+A small round piece of limestone with a hole in it, the size of a walnut cut in half. It is the weight of a hand spindle: it keeps the stick turning while wool becomes thread. For thousands of years almost every house had one, until machines did it. It isn't holy, it isn't worth anything, and nobody has ever stolen it. That is how it's still here.
 
 It is also a bad one. Whoever made the hole missed the middle, so it limps: *tk, t-tk*. Every woman who had it complained, and every one learned to spin with the limp.
 
@@ -14,7 +14,7 @@ Every chapter but one leaves a mark on the stone. When Lulu picks it up the mark
 
 | | She | She wants | The choice that can't be made well | Mark |
 |---|---|---|---|---|
-| 1 Egypt | **Atara** hauls straw | her old father to put on his sandals. He's been told "tomorrow" before | the woman next door once hid Atara's baby. Tonight she's at the door with her own eldest boy | the hole, made in the dark |
+| 1 Egypt | **Atara** hauls straw | her old father to put on his sandals. He's been told "tomorrow" before | the grandmother of the woman next door once saved Atara's father, when he was a baby. Tonight that woman is at the door with her own eldest boy | the hole, made in the dark |
 | 2 Jerusalem | **Shappira**, a baker's daughter | to feed her brother without the street smelling bread | there's a way out for two, and three of them know about it | one side burned black |
 | 3 Spain | **Oro**, a shoemaker's wife | everybody she loves at one table | what to tell her mother, on the last night | a knife scrape |
 | 4 Kishinev | **Golda** sells buttons and eggs | to get four people across one courtyard | the door that opens isn't the one that promised, and it opens for two | a groove, from a cord |
@@ -22,6 +22,8 @@ Every chapter but one leaves a mark on the stone. When Lulu picks it up the mark
 | 6 Brooklyn | **Sheindel**, who is Bubbe | nobody at the table to ask | her little girl, who will be Ima, pulls the shade and asks, "What's this?" | white window paint |
 
 The names go down the family too, changing language: *Shappira*, *Vellida* (Oro's mother) and *Sheindel* all mean beautiful. *Oro* and *Golda* are both gold. *Perel* is a pearl, and so is *Lulu*. The game never says so. Someone will notice, and tell the others.
+
+*(A suggestion, for the owner to decide because it's about Lulu herself: her real name is Perel. As a baby she couldn't say it; what came out was "Lulu." She has always known she was named for "somebody of Bubbe's." Then Bubbe has been calling her mother's name for eighteen years. It would be said once, in passing, at the last table. Without it everything else still works.)*
 
 ## The secret, and who lied
 

@@ -11,8 +11,8 @@
 | | What happens | What her hands do |
 |---|---|---|
 | 1 | Fall 1940. An ordinary morning, late, laughing, shoes. The butcher has nothing kosher any more, so there's soup without. It's long on purpose | tie a shoe; sew; hold a hand on the way to the shop |
-| 2 | One thing after another isn't for them any more: the evening, the park, a seat on the tram. She tells the child it's nicer to stand | hold a hand; stop talking. The sentences still have four places to stop |
-| 3 | June 1942. Something has to be sewn on her coat. We see needle and thread, not what it is. It's for everyone from six up, and Sheindel's five. She's jealous. "When I'm six?" "When you're six" | sew, small stitches, evenly. She does it well, because it's a coat |
+| 2 | June 1942. Something has to be sewn on her coat. We see needle and thread, not what it is. It's for everyone from six up, and Sheindel's five. She's jealous. "When I'm six?" "When you're six" | sew, small stitches, evenly. She does it well, because it's a coat |
+| 3 | July. One thing after another isn't for them any more: the park, the cinema, a seat on the tram, only the platform outside. She tells the child it's nicer to stand | hold a hand; stop talking. The sentences still have four places to stop |
 | 4 | August. Whole families gone from the stairs overnight, and nobody writes back. A customer, with pins in her hem, says she has a sister who's alone | listen. There are fewer and fewer voices |
 | 5 | Two games at the kitchen table: who can say nothing the longest, and "What's your name?" A new one. The child finds it funny, and then doesn't | keep her face still in front of her own child |
 | 6 | One small bag, as much as a five-year-old can carry | pack: three things. Then one is taken out again |
@@ -50,7 +50,7 @@ After that, three Thursdays at a window. Each is shorter than the one before. On
 
 1. **Whether it should be played at all by everyone.** Holocaust educators warn against letting people act out these years, because they come away thinking they know what it was like. You've decided it's played. My answer is to let the player do only ordinary things. A survivor or a survivor's child should say if that's enough.
 2. **The button that does nothing** when she should turn around. It may be the truest moment, or too much. We'd have to try it on people, and be ready to take it out.
-3. **The sewing scene (3).** Is it right to leave out what it is, or is that looking away?
+3. **The sewing scene (2).** We don't show or name it; the child's question says what it is. Is that right, or is it looking away?
 4. **How old a player should be,** and whether one can skip this chapter and still go on to Brooklyn. I think one must be able to: Bubbe says, "Not today? Good. Then not today."
 5. **Bubbe's age.** Five in 1942 makes her 89 now, and past forty when Ima was born. It works if Ima was a late child.
 
