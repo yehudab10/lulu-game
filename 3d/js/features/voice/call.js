@@ -81,9 +81,9 @@ export async function openMic() {
     if (tok !== V.micTok || !V.on || !allowed()) { if (st) for (const t of st.getTracks()) t.stop(); return "off"; }          // (muted again, or gone, while the browser was asking)
     if (why || !st || !st.getAudioTracks()[0]) { V.mic = why || "none"; say(); changed(); wake(); return V.mic; }
     V.stream = st; V.track = st.getAudioTracks()[0]; V.mic = "live";
-    V.track.onended = () => { if (V.track && V.track.readyState === "ended") { closeMic(); say(); changed(); } };          // (unplugged, a phone call took it: she is muted, and sees it)
+    V.track.onended = () => { if (V.track && V.track.readyState === "ended") lost(); };          // (unplugged, a phone call took it: she is muted, and sees it)
     // (an iPhone only silences it for a phone call and gives it back afterwards by itself: not here. Muted, until she taps)
-    V.track.onmute = () => { const t = V.track; setTimeout(() => { if (t && t === V.track && t.muted) mute(); }, 600); };
+    V.track.onmute = () => { const t = V.track; setTimeout(() => { if (t && t === V.track && t.muted) lost(); }, 600); };
     session("play-and-record");
     const ac = A.sharedAudio();
     if (ac) try { V.micSrc = ac.createMediaStreamSource(st); V.micAn = ac.createAnalyser(); V.micAn.fftSize = 2048; V.micSrc.connect(V.micAn); } catch (e) { V.micSrc = V.micAn = null; }
@@ -103,6 +103,8 @@ export function closeMic() {
     V.stream = V.micSrc = V.micAn = null; V.me.lvl = 0; V.me.till = 0;
     if (was === "live" || was === "opening") { V.mic = "off"; session("auto"); wake(); }
 }
+/** The microphone went away by itself: muted, and index.js says so. */
+function lost() { mute(); emit("voice:lost", {}); }
 export function mute() { closeMic(); say(); changed(); }
 function feed(Q) { if (Q.sender) Q.sender.replaceTrack(V.track).catch(() => { /* the call just ended */ }); }
 /** An iPhone changes the way its sound goes when a page opens or closes the microphone, and may leave the game's own sound asleep: woken, now and a moment later. */

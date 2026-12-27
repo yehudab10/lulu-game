@@ -175,6 +175,7 @@ if (allowed()) {
     on("boot", () => { build(); step(); });
     on("party:status", () => { setTimeout(() => { if (!N.want && C && C.V.on) C.leave(); step(); }, 0); });          // (leaving ends every call; flying over leaves and comes back in one breath)
     on("party:player", () => step());
+    on("voice:lost", () => tell("again"));
     let led = null;
     on("party:host", () => { const h = N.host; if (led && h && h !== led) quiet(); led = h; });
     on("party:status", e => { if (e && e.connected === false) quiet(); if (e && e.want === false) led = null; });
