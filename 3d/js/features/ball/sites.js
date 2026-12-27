@@ -13,7 +13,7 @@ import { store } from "../../core/save.js";
 const HOME = store("worldHome");
 const LIST = []; let key = null, at = -1;
 const near = (x, z, P, r) => Math.abs(x - P.x) < r && Math.abs(z - P.z) < r;
-const garage = (id, x, z, rot, h, more) => Object.assign({ id, x, z, rot, floor: 0.045, h, off: 0.29, bw: 1.1, bh: 0.75, by: h + 0.27, ax: 3.1, z0: -0.25, z1: 7.6, arc: 5.0, line: 4.2, place: "block", mark: [-1.9, 6.4], rest: [1.7, 2.6] }, more);
+const garage = (id, x, z, rot, h, more) => Object.assign({ id, x, z, rot, floor: 0.045, h, off: 0.29, bw: 1.1, bh: 0.75, by: h + 0.27, ax: 3.1, z0: -0.25, z1: 6.3, arc: 4.7, line: 4.0, place: "block", mark: [-1.4, 5.5], rest: [-0.9, 3.0] }, more);
 
 /** The hoops within r m of P (world) — asked twice a second, nothing kept between towns. */
 export function sitesNear(P, r = 60) {
@@ -23,7 +23,7 @@ export function sitesNear(P, r = 60) {
     if (home.house && home.ready && home.house.visible && near(home.house.position.x, home.house.position.z, P, r + 12)) {
         home.house.updateWorldMatrix(true, false);
         const e = home.house.matrixWorld.elements, x = e[0] * -7.7 + e[8] * 3.39 + e[12], z = e[2] * -7.7 + e[10] * 3.39 + e[14];
-        if (+HOME.drives > 0) LIST.push(garage("home", x, z, Math.atan2(e[8], e[10]), 3.25, { off: 0.33, bw: 1.2, bh: 0.8, by: 3.6, ax: 3.6, z1: 8, place: "home" }));          // (never before her first drive: a new player who walks to her car, as she's told to, isn't handed a ball)
+        if (+HOME.drives > 0) LIST.push(garage("home", x, z, Math.atan2(e[8], e[10]), 3.25, { off: 0.33, bw: 1.2, bh: 0.8, by: 3.6, ax: 3.6, z1: 8, arc: 5.0, line: 4.2, mark: [2.6, 6.0], rest: [2.3, 3.4], place: "home" }));          // (never before her first drive: a new player who walks to her car, as she's told to, isn't handed a ball)
     }
     if (T) {
         const C = ctx.useit && ctx.useit.debug && ctx.useit.debug.play && ctx.useit.debug.play.P.court;

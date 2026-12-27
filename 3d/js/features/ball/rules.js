@@ -26,7 +26,7 @@ export function launch(x, y, z, h, err = { pow: 0, aim: 0 }) {
     return [x, y, z, sin(a) * cos(th) * v, sin(th) * v, cos(a) * cos(th) * v].map(n => Math.round(n * 1000) / 1000);
 }
 /** A ball on the move. S = the hoop: { h, off (the board's face behind the rim's middle), bw, bh, by (the board's middle), ax (half the
- *  court's width), z0, z1 }. ev: what happened since it was last asked ("rim" · "board" · "in" · "bounce" · "wall"). */
+ *  court's width), z0, z1, car? ({ x, z, c, s (cos, sin of its turn), w, l (half its width, length), h }) }. ev: what happened since it was last asked ("rim" · "board" · "in" · "bounce" · "wall" · "roof"). */
 export function flight(l) { return { x: l[0], y: l[1], z: l[2], vx: l[3], vy: l[4], vz: l[5], t: 0, left: 0, made: false, touched: false, landed: false, still: false, ev: [] }; }
 function hit(b, nx, ny, nz, k) { const v = b.vx * nx + b.vy * ny + b.vz * nz; if (v >= 0) return 0; b.vx -= (1 + k) * v * nx; b.vy -= (1 + k) * v * ny; b.vz -= (1 + k) * v * nz; return -v; }
 export function step(b, S) {
@@ -48,6 +48,15 @@ export function step(b, S) {
             const q = b.z + S.off;
             if (q < R && q > -0.06 && b.vz < 0) { b.z = R - S.off; if (hit(b, 0, 0, 1, BALL.board) > 0.2) { b.touched = true; b.ev.push("board"); } }
             else if (q <= -0.06 && q > -R - 0.12 && b.vz > 0) { b.z = -S.off - R - 0.12; hit(b, 0, 0, -1, BALL.board); }
+        }
+    }
+    // a car left in the driveway: off its roof, off its side
+    if (S.car) {
+        const c = S.car, dx = b.x - c.x, dz = b.z - c.z, u = dx * c.c - dz * c.s, w = dx * c.s + dz * c.c, X = c.w + R, Z = c.l + R, top = (abs(w) < c.l * 0.55 ? c.h : c.h * 0.62) + R;
+        if (abs(u) < X && abs(w) < Z && b.y < top) {
+            const up = top - b.y, su = X - abs(u), sw = Z - abs(w), k = u < 0 ? -1 : 1, q = w < 0 ? -1 : 1;
+            if (up <= su && up <= sw) { b.y = top; if (hit(b, 0, 1, 0, 0.5) > 0.6) b.ev.push("roof"); if (abs(b.vy) < 0.6) b.vx += (k * c.c) * 1.2; b.landed = b.landed || b.touched; }
+            else if (su < sw) { b.x += k * su * c.c; b.z -= k * su * c.s; if (hit(b, k * c.c, 0, -k * c.s, 0.5) > 0.6) b.ev.push("roof"); } else { b.x += q * sw * c.s; b.z += q * sw * c.c; if (hit(b, q * c.s, 0, q * c.c, 0.5) > 0.6) b.ev.push("roof"); }
         }
     }
     if (b.y < R) {

@@ -28,7 +28,7 @@ const say = (o, t, s = 2.2) => { if (o && t && ctx.foot && ctx.foot.say) ctx.foo
 const sayHer = (l, s) => { const L = her(); if (L) say(L.obj, typeof l === "string" ? l : pick(l), s); };
 const first = (id, t) => { if (ctx.earn && ctx.earn.first) ctx.earn.first(id, t); };
 const hourNow = () => { try { const h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; return h == null ? 12 : h; } catch (e) { return 12; } };
-const SND = { bounce: () => { tone(118, 0.09, "sine", 0.13, 64); tone(300, 0.025, "triangle", 0.03, 160); }, rim: () => { tone(520, 0.16, "triangle", 0.06, 470); tone(1310, 0.09, "sine", 0.03); }, board: () => tone(210, 0.07, "square", 0.045, 120), in: () => noise(0.24, 0.07, 3400), good: () => tone(1175, 0.07, "sine", 0.04), wall: () => tone(160, 0.05, "triangle", 0.03) };
+const SND = { bounce: () => { tone(118, 0.09, "sine", 0.13, 64); tone(300, 0.025, "triangle", 0.03, 160); }, rim: () => { tone(520, 0.16, "triangle", 0.06, 470); tone(1310, 0.09, "sine", 0.03); }, board: () => tone(210, 0.07, "square", 0.045, 120), in: () => noise(0.24, 0.07, 3400), good: () => tone(1175, 0.07, "sine", 0.04), roof: () => { tone(95, 0.16, "triangle", 0.12, 70); tone(410, 0.07, "square", 0.02); }, wall: () => tone(160, 0.05, "triangle", 0.03) };
 const cue = n => { try { if (SND[n]) SND[n](); } catch (e) { /* no audio */ } };
 const wet = () => !!(ctx.atmos && ctx.atmos.wet > 0.45);
 
@@ -80,7 +80,7 @@ const far21 = l => hypot(l.x, l.z) >= G.site.line - 0.15;
 const spots = [
     { r: 1.9, short: "BALL", pos: () => (alive() && !holding() && (G.mode === "rest" || (G.mode === "air" && G.fl.landed && G.T.ball.position.y < 1)) && mayTake(ME()) ? ballPos() : null), label: () => "🏀 PICK UP THE BALL", act() { const L = her(); if (L) L.act("give", 0.4); take(ME()); } },
     { r: 3, first: true, short: "SHOOT", pos() { if (!alive() || !holding() || ctx.foot.airborne) return null; const p = ctx.foot.pos; PT.x = p.x; PT.z = p.z; return inside(me(), 1.5) ? PT : null; },
-        label() { const g = G.g; if (g && g.w < 0 && g.k === 21 && !g.ph && !far21(me())) return "🏀 SHOOT FROM BEHIND THE LINE"; if (g && g.w < 0 && g.k === 1 && !g.c) return "🏀 TAKE IT OUT PAST THE LINE"; return "🏀 HOLD, LET GO IN THE GREEN"; },
+        label() { const g = G.g; if (g && g.w < 0 && g.k === 21 && !g.ph && !far21(me())) return "🏀 SHOOT FROM BEHIND THE LINE"; if (g && g.w < 0 && g.k === 1 && !g.c) return "🏀 TAKE IT OUT PAST THE LINE"; return "🏀 HOLD TO SHOOT"; },
         act() { const g = G.g; if (g && g.w < 0 && ((g.k === 21 && !g.ph && !far21(me())) || (g.k === 1 && !g.c))) { sayHer(g.k === 1 ? LINES.clear : LINES.line); return; } shoot(); } },
     { r: 2.0, short: "21", pos() { if (!alive() || holding() || !G.site.mark) return null; const g = G.g; if (g && g.w < 0 && (g.k !== 21 || g.p.includes(ME()) || g.p.length > 3)) return null; return world(G.site.mark[0], G.site.mark[1], PT); },
         label: () => (G.g && G.g.w < 0 ? `🏀 JOIN ${String(G.g.n[0]).toUpperCase()}'S 21` : `🏀 PLAY 21${SAVE.best21 ? ` · best ${SAVE.best21} shots` : ""}`), act: () => start21() },
@@ -149,7 +149,7 @@ export function shootFrom(at, cb) { if (!G.site || !G.T || G.sh) return false; c
 /** Behind her, up a little, the hoop in the picture. */
 function look_(dt, back, up, mix, rate) {
     const L = her(); if (!L || !G.site || !ctx.cam || !ctx.cam.cinematic) return false;
-    const o = L.obj.position, dx = o.x - G.site.x, dz = o.z - G.site.z, d = max(0.6, hypot(dx, dz)), ux = d > 0.7 ? dx / d : sin(G.site.rot), uz = d > 0.7 ? dz / d : cos(G.site.rot), b = back + max(0, 3.2 - d) * 0.9;
+    const o = L.obj.position, dx = o.x - G.site.x, dz = o.z - G.site.z, d = max(0.6, hypot(dx, dz)), ux = d > 0.7 ? dx / d : sin(G.site.rot), uz = d > 0.7 ? dz / d : cos(G.site.rot), b = back + max(0, 3.2 - d) * 0.9 + (ctx.camera.aspect < 0.8 ? 1.1 : 0);
     // (…and never outside the fence, looking in through the wire)
     const c = local(o.x + ux * b - uz * 0.55, o.z + uz * b + ux * 0.55, Q_), w = world(max(-G.site.ax + 0.35, min(G.site.ax - 0.35, c.x)), min(G.site.z1 + 2.2, c.z), C_);
     _from.set(w.x, up + max(0, 3 - d) * 0.25, w.z); _look.set(o.x + (G.site.x - o.x) * mix, 1.5 + (G.site.h - 1.5) * mix, o.z + (G.site.z - o.z) * mix);
@@ -335,8 +335,11 @@ export function look(site, P) {
     G.site = Object.assign({}, site); G.T = K.dress(G.site); K.meter(); const k = KEEP.get(id) || { x: site.rest[0], z: site.rest[1] };
     Object.assign(G, { mode: "rest", x: k.x, z: k.z, by: "", fl: null, g: null, q: 0, gq: 0, author: "", gAuthor: "", streak: 0, best: null, out: 0 }); K.setBall(G.T, G.x, R.BALL.r, G.z, 0); G.best = mark(); if (G.best) K.drawMark(G.T, G.best);
 }
+/** Her car stands in the driveway, right under the hoop: the ball bounces off it. */
+function carHere() { const c = ctx.foot && ctx.foot.parkedCar, s = G.site; if (!c || !Number.isFinite(c.x)) { s.car = null; return; } const l = local(c.x, c.z, Q_); if (hypot(l.x, l.z) > 14) { s.car = null; return; } const h = c.h - s.rot; s.car = Object.assign(s.car || {}, { x: l.x, z: l.z, c: cos(h), s: sin(h), w: 0.92, l: 2.1, h: 1.38 }); }
+let carT = 0;
 export function tick(dt) {
-    if (!G.site || !G.T) return; dt = min(0.1, dt);
+    if (!G.site || !G.T) return; dt = min(0.1, dt); if ((carT -= dt) <= 0) { carT = 0.5; carHere(); }
     const s = G.site, off = horse() && !G.sh, walking = ctx.state === "footRun" && ctx.foot.active && ctx.foot.pos;
     K.tickNet(G.T, dt); K.tickMeter(dt); W.tick(dt);
     if (off || holy()) { K.setBall(G.T, 0, -5, 0, 0, false); if (holding()) G.mode = "rest"; if (G.g) endGame("horse"); return; }

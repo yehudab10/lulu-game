@@ -81,9 +81,9 @@ export function meter() {
 export function setMeter(t, w, x, y, z, done = null) {
     const m = meter(), at = v => (Math.min(METER.full, v) / METER.full - 0.5) * (HI - 0.06), cam = ctx.camera;
     if (!m.g.parent) ctx.scene.add(m.g);
-    m.g.visible = true; m.g.quaternion.copy(cam.quaternion); _ax.set(0.62, 0, 0).applyQuaternion(cam.quaternion); m.g.position.set(x + _ax.x, y + _ax.y, z + _ax.z);
+    m.g.visible = true; m.g.quaternion.copy(cam.quaternion); const up = cam.aspect < 0.8; _ax.set(up ? 0.5 : 0.62, up ? 0.3 : 0, 0).applyQuaternion(cam.quaternion); m.g.position.set(x + _ax.x, y + _ax.y, z + _ax.z);
     m.green.scale.y = 2 * w / METER.full * HI; m.green.position.y = at(METER.mid); m.needle.position.y = at(t);
-    m.needle.material.color.set(done == null ? "#FFFFFF" : done ? "#4CD964" : "#FF6B5E"); m.rim.material.color.set(done ? "#4CD964" : "#FFFFFF"); const s = done ? 1.12 : 1; m.g.scale.setScalar(s); m.fade = done == null ? 0 : 0.55;
+    m.needle.material.color.set(done == null ? "#FFFFFF" : done ? "#4CD964" : "#FF6B5E"); m.rim.material.color.set(done ? "#4CD964" : "#FFFFFF"); const s = (done ? 1.1 : 1) * (up ? 0.82 : 1); m.g.scale.setScalar(s); m.fade = done == null ? 0 : 0.55;
 }
 export function tickMeter(dt) { if (MT && MT.g.visible && MT.fade > 0 && (MT.fade -= dt) <= 0) MT.g.visible = false; }
 export function hideMeter() { if (MT) MT.g.visible = false; }
