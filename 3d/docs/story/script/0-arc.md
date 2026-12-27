@@ -19,9 +19,9 @@ Every chapter but one leaves a mark on the stone. When Lulu picks it up the mark
 | 3 Spain | **Oro**, a shoemaker's wife | everybody she loves at one table | what to tell her mother, on the last night | a knife scrape |
 | 4 Kishinev | **Golda** sells buttons and eggs | to get four people across one courtyard | the door that opens isn't the one that promised, and it opens for two | a groove, from a cord |
 | 5 Europe | **Perel** | (below) | | none |
-| 6 Brooklyn | **Sheindel**, who is Bubbe | nobody at the table to ask | her little girl, who will be Ima, pulls the shade and asks, "What's this?" | white window paint |
+| 6 Brooklyn | **Sheindel**, who is Bubbe | to be let in, and later, nobody at the table to ask | her little girl, who will be Ima, pulls the shade and asks, "What's this?" | white window paint |
 
-The names go down the family too, changing language: *Shappira*, *Vellida* (Oro's mother) and *Sheindel* all mean beautiful. *Oro* and *Golda* are both gold. *Perel* is a pearl, and so is *Lulu*. The game never says so. Someone will notice, and tell the others.
+The names go down the family too, changing language: *Shappira*, *Vellida* (Oro's mother) and *Sheindel* all mean beautiful. *Oro* and *Golda* are both gold. *Perel* is a pearl. The game never says so. Someone will notice, and tell the others.
 
 ## The secret, and who lied
 
@@ -35,19 +35,31 @@ Bubbe's is the biggest lie and the smallest sentence. It was her mother's.
 
 In 1942 Perel took her five-year-old to a stranger's door, put the stone in her hand, and said she'd be back on Thursday. She knew she wouldn't. Sheindel was cross, and busy with her shoelace, and didn't look up. For eighty years Bubbe has told people that she lost her mother; the part she has never told anyone is that the last thing her mother said to her wasn't true. It's played like the others, and it's quieter than the others. One page about it for the owner: `5-outline.md`. No script before they've said yes.
 
-## Why Brooklyn is last, and what it's like there
+## Why Brooklyn is last
 
-By then the player knows, and the child at the table doesn't. In Brooklyn she *is* Bubbe, young, with a shade cord in her hand and a little girl looking up at her. The true sentence stands there, pale and complete, and for the first time the player knows every word of it. And she finds out why a person lets go of the button. "It came with the window." It's the smallest thing anyone says in the whole story, and nobody who has come this far will hear it as a lie.
+All the way through, somebody is standing at a door: Meryt, Oro's mother, Golda, a child with a shoelace. **Who opens?** In Brooklyn there's an answer. A girl stands there who has nobody, and a woman opens whom she has never seen: **Hincha Leah.** "Come in," she says. "You're letting the heat out."
+
+By then the player knows what the girl isn't saying. Hincha Leah notices that there's something, and doesn't ask. When the stone is hanging on the shade and the girl says, "It came with the window," she looks at the window, which has been hers for years, and says, "Nice window." The smallest lie in the story is told to someone who lets it be. (One page: `6-outline.md`.)
 
 ## What Lulu understands, and the end
 
 At the start she thinks nobody told her because there was nothing to tell. By the end she has been these women. Again and again she has stood in front of a child and stopped in the middle of a sentence, and she knows what it was for and what it cost.
 
-Then she's home. The kitchen is painted; the shade goes back up. Bubbe, Ima and Lulu are at the table, and it's Ima who has never been told.
+Then she's home. The shade goes back up. Bubbe holds the red coat open for her and does up the buttons, and says whose it was. Then the three of them sit at the table, and it's Ima who has never been told.
 
 > **LULU:** Ima. Ask her which window.
 
-Ima laughs, and asks. Bubbe begins a sentence. The button is there, and it does nothing: this one isn't the player's. We're outside now, looking in, because the shade isn't down yet. We can't hear. She doesn't stop.
+Ima laughs, and asks. Bubbe begins a sentence. The button does nothing: this one isn't the player's. We're outside now, on the porch, looking in through the window. We can't hear. She doesn't stop.
+
+After a long while the button does something after all. **It knocks.**
+
+Inside they look up. Bubbe is sweeping crumbs into her hand, and goes on.
+
+> **BUBBE:** Shira Leah. The door.
+
+Lulu has been Lulu since she was a baby. She only hears the other name when somebody's angry with her, and Bubbe isn't angry. She gets up, in the red coat, and opens. We don't see who it is.
+
+> **LULU:** Come in. You're letting the heat out.
 
 ## What each chapter adds
 
@@ -56,8 +68,8 @@ Ima laughs, and asks. Bubbe begins a sentence. The button is there, and it does 
 3. **Spain:** a kindness that had a price, and a lie told out of love.
 4. **Kishinev:** you can't know beforehand who will open.
 5. **Europe:** the other side of the lie.
-6. **Brooklyn:** why somebody who knows doesn't say.
+6. **Brooklyn:** who opens, and why somebody who knows doesn't say.
 
 **Order of play:** oldest first, one after the other, and home at the end. (Chapter 3 is built first, as the trial, and works alone.)
 
-All six women are invented. Between them are hundreds of years and many daughters we don't meet.
+The women are characters in a story. Between them are hundreds of years and many daughters we don't meet.
