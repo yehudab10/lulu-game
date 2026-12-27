@@ -1,5 +1,5 @@
 // features/story/egypt/real.js — the scenes of chapter 1 that have their real look: the look session's room, people and lamb in place of the gray ones; the same script, the same spots, the same places to stand (&gray=1 = all gray).
-// A scene is real when its name is in chapter.js › real.scenes; what nobody has made yet (Chanan, the baby) stands there as a gray figure in the room's own light (look/dress.js).
+// A scene is real when its name is in chapter.js › real.scenes; what nobody has made yet stands there as a gray figure in the room's own light (look/dress.js).
 import * as THREE from "three";
 import { lookFor } from "../look/engine.js";
 import { tablePiece } from "../table.js";
@@ -9,12 +9,12 @@ import { THINGS } from "./things.js";
 const AT = [-2.37, 0, -2.23], LAMP = [-0.4, 0.96, -6.46], LAMP2 = [-1.0, 0.1, -3.45];      // (the room's file is turned half round: its x' z' = -(x + 2.37), -(z + 2.23); the lamp on the bin, the lamp by the patch)
 const FILE = { stone: "pebble" }, HOME = { bowl: [-2.2, -2.7, 0, 0], bundle: [-0.45, -5.9, 0, 0], mold: [-4.5, -1.3, 0, 1.6] };
 // (real bodies need more room than gray ones: where somebody stands, and from where the picture is taken, when it isn't the gray scene's)
-const SPOTS = { sandals_on: [-0.98, -7.05, 90, 0.232], hadas_lamb: [-1.62, -3.95, 300], her_lamb: [-2.77, -3.36, 86] };
-const CAMS = { tomorrow: { cam: { from: [-2.2, 1.02, -1.2], at: [-2.45, 0.7, -3.5], fov: 44, up: { from: [-2.2, 1.15, -0.9], fov: 54 } }, bowl: { from: [-0.75, 1.3, -1.3], at: [-2.1, 0.5, -2.7], fov: 46, up: { from: [-0.9, 1.45, -1.0], fov: 54 } }, bundle: { from: [-2.9, 1.28, -4.75], at: [-0.9, 0.7, -6.15], fov: 47, up: { from: [-2.8, 1.45, -3.8], fov: 54 } } } };
+const SPOTS = { in_door: [-2.98, -7.2, 90, 1.24], sandals_on: [-0.98, -7.05, 90, 0.232], hadas_lamb: [-1.62, -3.95, 300], her_lamb: [-2.77, -3.36, 86] };
+const CAMS = { tomorrow: { cam: { from: [-1.75, 1.02, -1.25], at: [-2.5, 0.7, -3.5], fov: 44, up: { from: [-2.2, 1.15, -0.9], fov: 54 } }, bowl: { from: [-0.75, 1.3, -1.3], at: [-2.1, 0.5, -2.7], fov: 46, up: { from: [-0.9, 1.45, -1.0], fov: 54 } }, bundle: { from: [-2.9, 1.28, -4.75], at: [-0.9, 0.7, -6.15], fov: 47, up: { from: [-2.8, 1.45, -3.8], fov: 54 } } } };
 const view = (s, C) => (C ? { ...s, cam: C.cam || s.cam, beats: s.beats.map(b => (b.tasks ? { ...b, tasks: b.tasks.map(q => (C[q.id] ? { ...q, cam: C[q.id] } : q)) } : b)) } : s);
 export function real(gray, { spots, solids }) {
     const K = lookFor({
-        cast: { her: "atara", grandpa: "grandpa", hadas: "hadas", lamb: "lamb" }, beasts: ["lamb"], gaits: { grandpa: "man", hadas: "child", atara: "plain" }, surf: "surf/egypt", things: "things/egypt", indoor: "#7f90b4", stand: grayPerson, thing: id => THINGS[id](),
+        cast: { her: "atara", grandpa: "grandpa", hadas: "hadas", chanan: "chanan", lamb: "lamb" }, babies: { baby: "baby" }, beasts: ["lamb"], gaits: { grandpa: "man", hadas: "child", atara: "plain", chanan: "man" }, surf: "surf/egypt", things: "things/egypt", indoor: "#7f90b4", stand: grayPerson, thing: id => THINGS[id](),
         moments: { eg_early: { up: ["#7f93b8", 2.6], low: ["#76809c", 1.2], ground: ["#3c3a44", 0.35], glow: ["#000000", 0], fill: ["#8f93b8", 0.09], glowDir: [-0.27, 0.76, 0.59], key: ["#000000", 0], keyDir: [0, 1, 0], fog: ["#3a3a55", 0.18], fogD: 0.008, expo: 1.62, lift: [0.007, 0.007, 0.016], gain: [1.03, 1, 0.97], sat: 1.04, con: 1.08 } },
         lights: { early: { a: "eg_early", lamps: [{ at: LAMP, k: 3.6, reach: 5, flicker: 0.7 }, { at: LAMP2, k: 0, reach: 1, flicker: 0, flame: false }, { at: [-1.7, 1.25, -2.0], k: 1.15, reach: 3.6, color: "#ffc58a", flicker: 0.25, flame: false }], aim: [-1.9, 0.5, -4.2], from: [-0.4, 1.22, -6.46] } },
     });
