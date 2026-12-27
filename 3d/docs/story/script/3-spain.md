@@ -1,6 +1,6 @@
 # Chapter 3 · Segovia, 1492
 
-*Eleven short scenes, about 45 minutes. The words are written for a phone screen; nobody makes a speech.*
+*Eleven short scenes, about 45 minutes. The words are written for a phone screen: a longer line comes up in pieces, a sentence at a time. Nobody makes a speech.*
 
 ## The people
 
@@ -230,8 +230,9 @@ Then what Sol wanted, with her two knots:
 > **SOL:** She can't walk to Portugal. She can't walk to the well.
 > **ORO:** After July they take everything from anybody who hides one of us.
 > **SOL:** I know.
-> **ORO:** And her they…
-> **SOL:** I KNOW what they do, Oro. I'm married to a man who copies it out. *(then)* Diego says yes. He said it before I'd finished asking. Who looks at an old woman?
+> **ORO:** And her they kill, Sol. It's in the paper.
+> **SOL:** I know what's in the paper. Diego copied it out. Four times. *(then)* He said yes before I'd finished asking.
+> **SOL:** Nobody has a reason to look at our house. And who looks at an old woman?
 > **ORO:** She says she has one daughter.
 > **SOL:** I know what she says. What does she DO?
 > **ORO:** …Fridays she puts out five bowls. Then she counts, and says she's getting old, and puts one back.
@@ -566,6 +567,9 @@ A few do go up with him. The dyer from the square, with his blue hands, his wife
 
 Once a day a rider comes to the edge of the slope, somebody from the town, with a good hat. He looks across, counts, and rides back.
 
+> **LUNA:** What's he counting?
+> **MOSÉ:** Who's still here.
+
 **Friday.** No word from the king. A man is shaving, very carefully, in a bucket. Toward evening, in the caves, small lights, as every Friday. Then it's dark, and across the valley there's one more.
 
 **Somebody has lit a lamp in their window.**
@@ -618,6 +622,11 @@ What they say after that the player doesn't hear. Oro gives them their time. She
 > **VELLIDA:** Don't make that face. I can't walk to Portugal. I can't walk to that tree. *(a hand on the ground beside her)* He's here. She's there. You have Mosé.
 > **LUNA:** *(not asleep)* And me.
 > **VELLIDA:** You I'd put in my pocket.
+> **ORO:** Thursday's the last day, Mama. After that they kill anyone who's still here.
+> **VELLIDA:** So I won't be here. I'll be behind a curtain.
+> **SOL:** Nobody has a reason to look at our house.
+
+She believes it. There's one person on this bank who knows that it isn't so.
 
 *(If she was told about the spindle:)*
 
@@ -668,8 +677,8 @@ The player can turn around, and it's as above. Or go on, and then she has to go 
 She means it. Two days: settle Mama, get Sol out of there, somehow, then run. Oro has never yet had to choose between people, and isn't going to start tonight. She takes the stone off its stick and puts it in Luna's hand.
 
 > **ORO:** Hold this for me.
-> **MOSÉ:** *(very quietly)* Two days, Oro.
-> **ORO:** Two days.
+> **MOSÉ:** *(very quietly)* Thursday's the last day, Oro.
+> **ORO:** So I've got two to spare.
 
 **Last picture,** from low down, from where Luna is: three women going up the hill. **From here on the player is Luna.**
 
@@ -712,8 +721,8 @@ Nobody moves. The stream.
 > **SOL:** No.
 > **VELLIDA:** What do I have to do? Sit there and not spin. I've trained for it all my life.
 > **SOL:** No. NO.
-> **ORO:** Mama, if they find you. It's not only… there's a law. For anybody who's still here.
-> **VELLIDA:** I'm sixty-six. There's a law for that too. *(to Sol)* And your fathers can only judge somebody they've put water on. With me they'd have to start from the beginning.
+> **ORO:** Mama. They'll find you there, and they'll kill you.
+> **VELLIDA:** I'm sixty-six. Something will. *(to Sol)* And your fathers only judge people they've put water on. With me they'd have to start from the beginning.
 
 Nobody laughs. She waits a moment, in case.
 
@@ -970,7 +979,8 @@ What happened after San Lorenzo in the house at San Martín isn't told, not even
 > A priest of the town wrote, long afterward, that its Jews spent their last days among the graves across the stream, and that some of them had gone to ask the king for time.
 > Women were accused before the Inquisition because of what they didn't do on a Saturday. Some took their spinning along on a visit, and it never got any longer.
 > Portugal let people in for money and for a few months. Those who couldn't pay were made slaves. Children were taken from them and shipped to an island off Africa. Five years later nobody there was allowed to be a Jew.
-> *Where to read more →*
+>
+> *Where to read more:* Diego de Colmenares, *Historia de la insigne ciudad de Segovia* (1637), on the last days. · Bonifacio Bartolomé Herrero on the Jews of Segovia. · Renée Levine Melammed, *Heretics or Daughters of Israel?*, on women like Sol. · François Soyer, "King João II of Portugal … and the Jews", *Sefarad* 69 (2009), on what happened to the children.
 
 ---
 
@@ -988,9 +998,7 @@ They spoke Castilian, like their neighbors; Ladino as a language of its own came
 
 ---
 
-## For a rabbi, before anything is built
-
-Mourning a baptized daughter for seven days (1, 9) · a thirteen-year-old's wedding, two days before the fast of Tammuz (4) · music in the Nine Days, "because the rabbi said so" (7) · families sleeping among the graves, and Vellida talking to her husband there (8) · the spindle put into Oro's hand on Shabbos (3).
+*Everything that needs a rabbi is on a page of its own:* `for-a-rabbi.md`.
 
 ## For a historian
 
@@ -1003,5 +1011,5 @@ The red patch: was it really worn in Segovia? · a messenger who calls a witness
 1. **The third ending.** An old mother puts on a shawl and sits down at a window in her daughter's place. She does it with a joke. Is that right for you, or does it make too much of a heroine out of her?
 2. **Can Oro go back up the hill (the fourth ending)?** She doesn't "choose to convert"; she thinks it's for two days. The player will know better. Some people will find it hard that a mother does that. I think it's the truest one, and it prepares chapter 5.
 3. **Sol.** She was baptized and has kept Shabbos in secret for nine years. She's a loving person in the story and nobody judges her but her mother. Is that how you want it told?
-4. **The last page says that children were taken from parents who couldn't pay.** The story stops at the border, with a little girl and a price a head. I think leaving it out would be exactly the kind of half-truth the story is about. Do you want that sentence there?
+4. **The wedding.** Families really did marry off children over twelve before they left. Here you only hear about a bride of thirteen, and clapping through a wall. Is that all right for your players?
 5. **The friar.** He's a decent boy who's doing something terrible and believes it's kind. Do you want him like that?

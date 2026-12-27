@@ -28,6 +28,8 @@ There are six things to take down, in any order. She takes each one off the wall
 | **the bread bag on the hook** (one heel in it) | Lulu holds it over the garbage. **BUBBE** *(not looking up)*: No. **LULU:** It's a heel. It's from Tuesday. **BUBBE:** So it's a heel from Tuesday. Give. *She eats it.* | |
 | **the fridge's plug** (Abba can't reach it, her arm fits) | The hum stops. All of them look up. **ABBA:** Huh. **IMA:** It made a NOISE? **ABBA:** Twenty-two years. | the hum |
 
+**With the sound off it works the same.** Every noise is something you can see, too: Dina's foot under the table going to the music, and stopping. The second hand. The glasses on top of the fridge, which have been trembling the whole time and now stand still. Later the ring each drop makes in the sink, the headlights that go across the ceiling with every car, the faint flicker of the bulb. When a noise ends, that's what comes to rest.
+
 In between, lines that are only jokes tonight:
 
 > **IMA** *(going out with a box, coming back, looking behind the door, going out again)*
@@ -51,6 +53,7 @@ In between, lines that are only jokes tonight:
 
 The walls are bare. Only the shade over the sink is left, and Ima's phone has died.
 
+> **BUBBE:** Lululeh, eat something first. You're taking down a house on an empty stomach.
 > **IMA:** The shade too. Mind the cord, it's older than me.
 
 The player holds the cord and pulls. The knot is stiff: a slow, steady pull, not a jerk. It gives. Something small drops into the sink, *tk*, bounces out, hits the floor and **rolls**. Not straight. It goes in a long curve, limping, right around the table leg. The camera goes down and follows it, all the way, taking its time. It bumps into Bubbe's shoe and Bubbe puts her other shoe on it.
@@ -91,11 +94,11 @@ What does anybody do with a round thing on a table?
 
 > **LULU:** You're broken.
 
-She turns it again. It runs longer. The faucet has stopped.
+She turns it again. It runs longer. The faucet has stopped; the water in the sink is smooth.
 
-Again. The car on the avenue doesn't come. The bulb had a hum too; you notice it now that it's gone.
+Again. No headlights cross the ceiling any more. The bulb had a flicker, and a hum; you notice it now that it's gone.
 
-Again, and now she has the trick of it, the limp and all: a little push each time it leans. The stone stays in the middle of the picture, and what's under it changes so slowly that you see it only once it's done. The plastic tablecloth with the flowers has no flowers. It isn't plastic. It's wood, with knife marks. The light isn't white, and it moves. There's a smell of leather; you know because there are boots at the edge of the picture. The sleeve on the arm isn't Lulu's sleeve.
+Again, and now she has the trick of it, the limp and all: a little push each time it leans. The stone stays in the middle of the picture, and what's under it changes so slowly that you see it only once it's done. The plastic tablecloth with the flowers has no flowers. It isn't plastic. It's wood, with knife marks. The light isn't white, and it moves. At the edge of the picture there's a pair of boots, new, with the thread still hanging out. The sleeve on the arm isn't Lulu's sleeve.
 
 It leans, it's going to fall, and a hand comes down flat on it. A woman's hand, with a cut on the thumb that has healed badly. It's the one the player has been pushing with.
 
@@ -109,7 +112,7 @@ The player lifts the hand.
 
 ## 4. Which chapter?
 
-There's no list. **She turns the stone over in her fingers** (drag, or the stick) and it has places on it: a crooked hole, a black side, a scrape, a groove, a crumb of white paint. When her thumb is on one she feels it, and Lulu says something small:
+**The first time it goes in order, oldest first,** and she doesn't have to choose anything. She turns the stone over in her fingers (drag, or the stick), and her thumb comes to rest on one place: tonight the crooked hole, next time the black side, then the scrape, the groove, and last a crumb of white paint. Lulu says something small:
 
 > *(hole)* Who drills a hole and misses the middle?
 > *(black)* It's burned. It doesn't come off.
@@ -117,9 +120,9 @@ There's no list. **She turns the stone over in her fingers** (drag, or the stick
 > *(groove)* Something hung on this for years.
 > *(paint)* And they painted it. Of course they did.
 
-Wherever her thumb is when she spins it, that's where she goes. If a chapter isn't made yet, the stone just wobbles and falls over. Until the others exist, it lies on the table scrape up.
+**A place she has been to can be gone back to:** put the thumb there and spin. The others are only marks still; if she tries, the stone wobbles and falls over. There's no list and no lock. Between the groove and the paint there's a smooth place. How that one opens is left open, until it's decided how Europe is told.
 
-The last place is smooth. When all the others have been lived and her thumb finds it, Bubbe is standing in the kitchen in her robe. She puts her hand over the stone, and over Lulu's. *(No further, until the owner has talked about chapter 5.)*
+*(For the trial, while only Spain exists, the stone lies scrape up.)*
 
 **Later visits:** the empty kitchen, at night, the stone on the table. She sits, she turns it, she's gone. A chapter she's in the middle of goes on from its last quiet moment.
 
@@ -129,7 +132,7 @@ The last place is smooth. When all the others have been lived and her thumb find
 
 ## The end of a chapter
 
-The last picture of a chapter always has the stone in it. The sound of that place thins out until one piece is left, and that piece turns into something in the kitchen. After Spain it's the river. It's the faucet.
+The last picture of a chapter always has the stone in it. The sound of that place thins out until one piece is left, and that piece turns into something in the kitchen. After Spain it's the stream. It's the faucet: the same thin line of water, in the same place in the picture.
 
 *Tk.* The stone falls over on the plastic flowers. It has been turning as long as a stone turns on a table.
 
@@ -175,8 +178,32 @@ She looks out of her window. They drive.
 - **One habit after each chapter.** The first evening is full of the family's funny ways. After a chapter, one of them happens again, a little slower. It isn't explained.
 - **What her hands learned.** Lulu ties a bundle, spins the stone, folds her cardigan over her heart with one hand the way Oro holds her cloak. The player will notice that she's the one doing it.
 - **The kitchen.** Chapter by chapter it gets painted. When all of it is done, the shade goes back up and Lulu ties the stone to the cord herself. The painter has left a drop of white on it.
-- **What doesn't stay:** no souvenirs, no thread from Spain in her pocket, no ghost, no glowing. She was at a kitchen table the whole time.
-- **In the ordinary game: nothing.** The shade in Ima's kitchen there has no stone on it, and nobody jokes about it.
+- **She was at a kitchen table the whole time.** No thread from Spain in her pocket, nothing glows. What she gets afterward was in this house all along (below).
+
+# What comes home with her
+
+After each chapter somebody in the family comes across a thing that has always been lying around. **It isn't the thing from the chapter. It's one the family has for the same reason.** Nobody says so, nobody announces it, no counter goes up. Everyone who has lived the chapter gets the same, once, however she played. From then on it's in her closet or her house in the ordinary game, too, and there it's simply hers.
+
+| After | To wear | For the house | How she comes by it |
+|---|---|---|---|
+| **1 Egypt** | **a woven belt,** wide, brown and sand | **the straw basket** by the door, for shoes | Ima, late, in the hall, one shoe on: "Where's my belt. I can't leave without a belt." She finds two. Looks at Lulu. "Come here." Ties it for her, too tight. "There. Now you can go somewhere." |
+| **2 Jerusalem** | **a linen headscarf,** the color of flour | **a small stone bowl** for salt | Lulu wipes the table with the first rag from the drawer. **BUBBE:** "That's not a rag!" She shakes it out, folds it, ties it on her. "Now it's not a rag." The bowl was under it. "That's for salt. What else would it be for?" |
+| **3 Spain** | **brown leather shoes,** good ones, a size too big | **the pot** | At the bottom of a closet, wrapped in newspaper. **IMA:** "Bubbe's. She bought them for me to grow into." **LULU:** "Did you?" **IMA:** "I'm still waiting." They fit Lulu, nearly. The doorbell: Mrs. Pinsky, with a pot. "This is yours." **IMA:** "Eleven YEARS you told me it was yours!" |
+| **4 Kishinev** | **a gray cardigan** with six buttons, no two the same | **the button tin** | A button comes off Lulu's coat. **BUBBE** opens the tin. "Take one." "They don't match." "Who told you they have to match?" The cardigan is at the back of her chair; she's been wearing it since before Ima. "Take it. I'm always hot." She isn't. |
+| **5 Europe** | nothing | nothing | |
+| **6 Brooklyn** | **Bubbe's good coat,** navy, wide shoulders, 1950s | **the shade with the stone,** back in Ima's kitchen | **BUBBE:** "It was always too big for me. They gave you what they had." It fits Lulu as if somebody had measured. Bubbe walks around her once. "Look at that. It was waiting." |
+
+**The coins,** once, at the very end, when the whole story has been lived: in the pocket of the coat there's an envelope, soft from being old, and Bubbe closes Lulu's hand over it.
+
+> **BUBBE:** That's not for anything. It's from me.
+> **LULU:** Bubbe, I can't…
+> **BUBBE:** You can't. Listen to her. Put it in your pocket.
+
+*(How much is the coordinator's to say. It should be what a grandmother gives, not what a game pays.)*
+
+**What isn't among them, and why:** the red patch, Sol's dress, Vellida's shawl, Oro's cloak. We don't know what became of those women, so nobody wears their clothes. The shoes come from Luna, who got across.
+
+In the ordinary game nobody comments on them, except the family, warmly, once. No shop has them.
 
 ---
 

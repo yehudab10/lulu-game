@@ -19,7 +19,7 @@ Every chapter but one leaves a mark on the stone. When Lulu picks it up the mark
 | 3 Spain | **Oro**, a shoemaker's wife | everybody she loves at one table | what to tell her mother, on the last night | a knife scrape |
 | 4 Kishinev | **Golda** sells buttons and eggs | to get four people across one courtyard | the door that opens isn't the one that promised, and it opens for two | a groove, from a cord |
 | 5 Europe | **Perel** | (below) | | none |
-| 6 Brooklyn | **Sheindel**, who is Bubbe | nobody at the table to ask | a little girl pulls the shade and asks, "What's this?" | white window paint |
+| 6 Brooklyn | **Sheindel**, who is Bubbe | nobody at the table to ask | her little girl, who will be Ima, pulls the shade and asks, "What's this?" | white window paint |
 
 The names go down the family too, changing language: *Shappira*, *Vellida* (Oro's mother) and *Sheindel* all mean beautiful. *Oro* and *Golda* are both gold. *Perel* is a pearl, and so is *Lulu*. The game never says so. Someone will notice, and tell the others.
 
@@ -33,13 +33,21 @@ Bubbe's is the biggest lie and the smallest sentence. It was her mother's.
 
 ## Chapter 5
 
-In 1942 Perel took her five-year-old to a stranger's door, put the stone in her hand, and said she'd be back on Thursday. She knew she wouldn't. Sheindel was cross about her shoes and didn't turn around. For eighty years Bubbe has told people that she lost her mother; the part she has never told anyone is that the last thing her mother said to her wasn't true. That's why she puts her hand over the stone when Lulu gets to that place on it, and why it comes last. Nothing more is written until the owner has talked about it.
+In 1942 Perel took her five-year-old to a stranger's door, put the stone in her hand, and said she'd be back on Thursday. She knew she wouldn't. Sheindel was cross about her shoes and didn't turn around. For eighty years Bubbe has told people that she lost her mother; the part she has never told anyone is that the last thing her mother said to her wasn't true. How this chapter is told isn't decided, and nothing more is written until it is. The story around it works either way.
 
-## What Lulu understands
+## Why Brooklyn is last, and what it's like there
 
-At the start she thinks nobody told her because there was nothing to tell, or because she's the one with the jokes. By the end she has been these women. Again and again she has stood in front of a child and stopped in the middle of a sentence, and she knows what it was for and what it cost. So she can sit down beside Bubbe and ask the only question nobody asked: not "what happened?" but "What did she say to you?"
+By then the player knows, and the child at the table doesn't. In Brooklyn she *is* Bubbe, young, with a shade cord in her hand and a little girl looking up at her. The true sentence stands there, pale and complete, and for the first time the player knows every word of it. And she finds out why a person lets go of the button. "It came with the window." It's the smallest thing anyone says in the whole story, and nobody who has come this far will hear it as a lie.
 
-Nobody explains the stone. After the last chapter it goes back on the shade.
+## What Lulu understands, and the end
+
+At the start she thinks nobody told her because there was nothing to tell. By the end she has been these women. Again and again she has stood in front of a child and stopped in the middle of a sentence, and she knows what it was for and what it cost.
+
+Then she's home. The kitchen is painted; the shade goes back up. Bubbe, Ima and Lulu are at the table, and it's Ima who has never been told.
+
+> **LULU:** Ima. Ask her which window.
+
+Ima laughs, and asks. Bubbe begins a sentence. The button is there, and it does nothing: this one isn't the player's. We're outside now, looking in, because the shade isn't down yet. We can't hear. She doesn't stop.
 
 ## What each chapter adds
 
@@ -48,8 +56,8 @@ Nobody explains the stone. After the last chapter it goes back on the shade.
 3. **Spain:** a kindness that had a price, and a lie told out of love.
 4. **Kishinev:** you can't know beforehand who will open.
 5. **Europe:** the other side of the lie.
-6. **Brooklyn:** what silence is like for the people who grow up in it.
+6. **Brooklyn:** why somebody who knows doesn't say.
 
-**Order of play:** 1, 2, 3, 4, **6**, 5. Brooklyn comes before Europe, so that the player first sits at a table where something isn't being said, and only then learns what it was. (Chapter 3 is built first and works alone.)
+**Order of play:** oldest first, one after the other, and home at the end. (Chapter 3 is built first, as the trial, and works alone.)
 
 All six women are invented. Between them are hundreds of years and many daughters we don't meet.
