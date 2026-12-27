@@ -8,6 +8,8 @@ Everybody who works on it reads this first. The coordinator keeps it; propose ch
 - "I'd almost want to include the Holocaust and other dark periods in history such as biblical times and beyond."
 - "It would have to be fine right … delegate multiple agents and each for one part. One should be to gather facts as told by historians/Jews. Another should be figuring out the design layout based on images and/or drawings and from what was told about a place … It would also have to make sense on how to play it. Maybe another menu option for story mode, where Lulu starts off in her Midwood house and is basically naturally pushed to somehow start it and goes back in time? You'd also need to figure out memory stuff since I'm assuming it'll be a different map, and figure out it works with multiple different maps if a player is going through multiple different maps."
 
+- (2026-12-27, after reading the arc) "I'm fine with starting off in Brooklyn but I feel like it would be better to start off as far back as we can go and then after going through periods of time it'll eventually end up back at Brooklyn with story mode completed. I also believe that some items such as clothing or other stuff should be cross play to the open world, maybe even coins as well."
+
 ## What it is
 
 A serious game inside the game. One small thing has been passed from mother to daughter for three thousand years. Lulu has it at home and doesn't know what it is. Each chapter is one of the women who had it, in one place, at one time that nearly ended the family.
@@ -21,11 +23,15 @@ A serious game inside the game. One small thing has been passed from mother to d
 | 5 | Europe, 1938–45 | Bubbe's own mother; Bubbe doesn't let it be opened until the others have been lived |
 | 6 | Brooklyn, after | starting again, and what nobody says at the table |
 
+**Order of play (the owner): oldest first, one after the other, Brooklyn last.** She leaves from her house in Midwood, goes as far back as the story goes, comes forward through the centuries and ends in Brooklyn, back at her own table: story completed. The next chapter opens when the one before it has been lived; any chapter lived can be gone back to. How the chapter on Europe is told is NOT decided yet (played, or told by Bubbe at the table); the coordinator is asking the owner.
+
+**Players get it from the beginning:** chapter 3 is built first as the proof that we can do this, for the owner to play behind the switch. Nothing goes public before chapter 1 is there too.
+
 **Order of work.** Phase 1 (now): facts, places, script, and the engine with plain gray test rooms. **The owner reads the script before a chapter is built.** Phase 2: chapter 3 whole, by itself, really good. Only after that the others; chapter 5 last, and only when chapter 3 is good enough to deserve it.
 
 ## Rules of tone (they replace the comedy rules in here, and only in here)
 
-1. **A different world.** No coins, scores, stars, trophies, shops, outfits, pets, friends, emotes, ads, pop-ups, What's-new jokes or product parodies inside a chapter. Nothing in the rest of the game jokes about it.
+1. **A different world.** Inside a chapter: no coins, scores, stars, trophies, shops, outfits, pets, friends, emotes, ads, pop-ups, What's-new jokes or product parodies inside a chapter. Nothing in the rest of the game jokes about it.
 2. **She is an ordinary person**: a mother, a baker's daughter, a neighbor. Never a killer, never a soldier with a weapon, never one of the persecutors, never a hero who changes what happened.
 3. **History can't be stopped.** What the player decides is what she does inside it: whom she hides, what she carries, what she says, whom she trusts. No choice is marked right or wrong, and none is a trick.
 4. **Dark, not for show.** Fear, silence, a knock, an empty bed. No gore, no torture shown, no bodies as scenery, no sexual violence even by hint, no death as a "try again" gag. A child may be in danger as history had it; no child's suffering is shown for effect.
@@ -44,7 +50,12 @@ It should also be good: funny where people are funny, warm, and playable with tw
 - **Website only** until the owner says otherwise, like voice chat: `features/voice/gate.js › onWebsite()`. The iPhone app gets no entry, no code and no story files, not in the bundle and not over the air.
 - **A switch of its own**, OFF for players until the owner has said yes to the chapter: `?story=1` opens it for a page.
 - **Solo.** No online presence, no party, no voice inside.
-- **Its own save** beside the shared one: nothing in a chapter touches coins, cars, the law or stats. A refresh in a chapter brings her back to the last quiet moment.
+- **What comes home with her (the owner's wish).** Some things from the story are hers in the open world: above all clothes (the woman's cloak, a belt, shoes, a scarf, redone in the open world's own look), a thing or two for her house, and some coins.
+  * Given back HOME, after a chapter, by a person or found in a drawer; never handed out, counted or announced inside a chapter, and never tied to a choice she made or how well she played. Everybody who lives a chapter gets the same.
+  * Once per player, for good: no second time by playing again, by a refresh or on another device (golden rule 5: no faucet).
+  * Coins come once, at the end of the whole story, from Bubbe, as a family gift; no coins for a chapter: nobody is paid for what happened there.
+  * Nothing from the chapter on Europe is a reward. Nothing holy, no badge or mark that Jews were made to wear, nothing that belonged to somebody who was killed, as clothing or as decoration. Shops don't sell these things and nobody in town jokes about them.
+- **Its own save** beside the shared one: nothing in a chapter touches coins, cars, the law or stats. What she brings home is only written down there; the open world reads the note when it next starts and gives each thing once. A refresh in a chapter brings her back to the last quiet moment.
 - **Each chapter is its own map**, loaded when she goes there and really gone when she leaves; the open world is let go meanwhile and comes back. An old iPhone must survive going through every chapter in a row.
 - Code in `3d/js/features/story/`, one folder a chapter; models in `3d/assets/story/<chapter>/`. Nothing of it is fetched by somebody who doesn't open Story Mode.
 
@@ -54,6 +65,7 @@ It should also be good: funny where people are funny, warm, and playable with tw
 |---|---|---|
 | `ci/story-facts` | what happened, as told by historians and by Jews who were there | `3d/docs/story/facts/` |
 | `ci/story-place` | what it looked like: maps, houses, streets, light, clothes, things | `3d/docs/story/places/` |
+| `ci/story-look` | a new look for the story, as far as a phone can take it: people with real faces, light, materials (the owner, 2026-12-27: "upgrade the graphics for story mode … see how far you can take it") | `3d/js/features/story/look/`, `3d/blender/story/`, `3d/assets/story/`, `3d/docs/story/look/` |
 | `ci/story-script` | the whole arc on one page, the way in, chapter 3's script and how each scene is played | `3d/docs/story/script/` |
 | `ci/story-engine` | the menu entry, the way in and out, many maps, memory, the save, the tools a chapter is built with | `3d/js/features/story/`, `3d/docs/story/ENGINE.md` |
 
