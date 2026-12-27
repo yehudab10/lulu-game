@@ -138,6 +138,7 @@ A chapter's `real: { scenes: { tomorrow: "dawn", asking: "drill" }, make: async 
 
 ## People on the move
 Egypt's morning (`egypt/real.js › SETS.morning`; `look/road.js`, `look/tread.js`; test `storymorning`). `lookFor({ road: { file, kinds, cloth, old, along, wide } })` gives `K.crowd`, the chapter's `crowd`, with the words of `grayCrowd`: the script changes nothing. `file` = `people/<file>.crowd`; `kinds` = who walks, in turn (`["girl", true]` = small); `cloth` = kinds whose head gets a wound cloth; `along` = where straw lies. They go in households of about five. Under 0.2 m a second they stand and wait, and move up a step now and then. In a light: `dust: [strength, height, how bright toward the sun, where it begins]` (0 = none, and then it costs nothing) and `span` = how far the far light's shadows reach.
+**Shoes** (`look/shoes.js`): `person.shoes(true)` puts sandals on somebody's own feet: the sole is cut after the foot that stands on it, two straps go over the instep, and they hang on the foot bones. A set's `shod: [ids]` = who wears them from the start. In Egypt Grandpa's are in his hands first; when the script lays down `soles2`, they are on his feet.
 `K.plain(piece, { inside, roof })` puts a gray piece into the chapter's surfaces and light, with its own `update` going on (strokes, sets). LOW has no shadow of moving people: a soft strip lies behind each walker.
 
 ## A thumb that only taps
