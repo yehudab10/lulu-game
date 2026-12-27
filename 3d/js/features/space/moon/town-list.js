@@ -40,11 +40,11 @@ function things() {
 /** What stands where: one thing a lot → for town-mesh.js › set */
 export function items() { const l = []; for (const [lot, t] of street(things())) { const p = LOTS[lot]; l.push({ key: "l" + lot, lot, id: KINDS[t.k].id, k: t.k, n: t.n, x: p.x, z: p.z, yaw: t.yaw, name: t.name || (t.own ? "Lulu" : ""), own1: !!t.own, on: L.on.has(lot) ? L.on.get(lot) : 1 }); } return l; }
 
-/** The place for what is in her arms: the relay's word when it says one, else the next one free as she sees it → its number */
-export function place() {
-    const d = D(); if (!d.bag) return null; if (L.held && L.held.i === d.bag.i) return L.held.n;
-    if (switchOn() && online() && Net.named() && L.holding < 3 && !L.busy) { L.busy = true; L.holding++; L.sent.hold++; const i = d.bag.i; Net.ask("/moon/town/hold", { i, k: d.bag.k }, true).then(j => { L.busy = false; if (j && j.ok && num(j.n, 0, 262143) && !(L.held && L.held.i === i)) L.held = { i, n: j.n, net: 1 }; }, () => { L.busy = false; }); return null; }
-    if (L.busy) return null; L.held = { i: d.bag.i, n: free(things()) }; return L.held.n;
+/** The place for what is in her arms: the relay's word when it says one, else the next one free as she sees it → its number. early = she has only just come down: the relay may still have to hear who she is · L.lock: she stands before it, it stays where it is */
+export function place(early = false) {
+    const d = D(), H = L.held && d.bag && L.held.i === d.bag.i ? L.held : null; if (!d.bag) return null; if (H && (H.net || L.lock)) return H.n;
+    if (switchOn() && online() && Net.named() && L.holding < 3 && !L.busy) { L.busy = true; L.holding++; L.sent.hold++; const i = d.bag.i; Net.ask("/moon/town/hold", { i, k: d.bag.k }, true).then(j => { L.busy = false; if (j && j.ok && num(j.n, 0, 262143) && !(L.held && L.held.i === i && (L.held.net || L.lock))) L.held = { i, n: j.n, net: 1 }; }, () => { L.busy = false; }); }
+    if (H) return H.n; if (L.busy || (switchOn() && L.holding < 3 && early)) return null; L.held = { i: d.bag.i, n: free(things()) }; return L.held.n;
 }
 /** (she stands before it already and no word came: her own count) */
 export const settle = () => { const d = D(); if (d.bag && !(L.held && L.held.i === d.bag.i)) L.held = { i: d.bag.i, n: free(things()) }; return L.held ? L.held.n : null; };
@@ -68,6 +68,6 @@ export function readNotes(names) {
         if (t !== "mt:" || q === me || c > 40) return; const uid = q.slice(3, 27), s = n.d.c, l = []; if (typeof s === "string" && s.length <= 30) for (let i = 0; i + 5 <= s.length; i += 5) { const a = thingIn(s.slice(i, i + 5)); if (a) l.push(a); } c++; const name = names.get(uid) || (L.known && L.known.get(uid)) || ""; if (name) (L.known = L.known || new Map()).set(uid, name); L.notes.set(uid, { l, k: Number.isInteger(n.d.k) && n.d.k >= 0 && n.d.k < KINDS.length ? n.d.k : -1, name }); key += uid + s + name + Net.hides(uid); }); } L.noteKey = key; if (key !== was) L.ver++; return key !== was;
 }
 /** A new visit */
-export function fresh() { L.pin.clear(); L.notes.clear(); L.on.clear(); L.held = null; L.holding = 0; L.noteKey = null; L.busy = false; }
+export function fresh() { L.pin.clear(); L.notes.clear(); L.on.clear(); L.held = null; L.holding = 0; L.lock = false; L.noteKey = null; L.busy = false; }
 export const once = k => { const d = D(); if (d.said.includes(k)) return false; d.said.push(k); saveSoon(); return true; };
 export const listDebug = { L, D, things };
