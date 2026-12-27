@@ -36,17 +36,19 @@ def cloth(S):
         for i in range(n): u = i / (n - 1) - .5; X.append((u * w * 1.3 + .012 * np.sin(v_ * 5 + u * 3), .03 - .27 * v_ - .035 * abs(u) * v_ + .012 * np.sin(u * 14), (.010 + .032 * v_) * np.sin(u * 19 + 1.2 * np.sin(v_ * 3)) * (1 - .3 * v_)))
     T = [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(m - 1) for i in range(n - 1)]; S.mesh(np.array(X), T, 'plaster', '#cfc3aa', rough=0, smooth=True)
 def sandals(S):
-    """a pair of plaited reed, never worn, for an old man's foot, 25 cm: the sole edge bound, a strap between the toes and one round the heel. One is chewed: wet, darker, shorter"""
-    for sd, (dx, dy, dz, ry, rx) in ((1, (.050, 0, 0, -5, 0)), (-1, (-.050, .004, .012, 7, 0))):
-        t = np.linspace(-1, 1, 15); half = lambda z: np.interp(z, [-1, -.93, -.75, -.3, .2, .62, .86, .97, 1], [.0, .55, .80, .72, .86, 1.0, .82, .42, .0]) * .046; zz = np.concatenate([-np.cos(np.linspace(0, np.pi, 29))]); a, z = np.meshgrid(t, zz); toe = .010 * np.clip(z - .55, 0, 1) ** 2 * 4; X = np.stack([a * half(z) - sd * .006 * np.cos(z * 1.6), toe + .0022 * np.cos(z * 60) * (1 - np.abs(a)), z * .126], -1); c_, s_ = np.cos(np.radians(ry)), np.sin(np.radians(ry)); put = lambda P: np.stack([P[..., 0] * c_ + P[..., 2] * s_ + dx, P[..., 1] + dy, -P[..., 0] * s_ + P[..., 2] * c_ + dz], -1)
-        import house; house.sheet(S, put(X), 'brick', '#fff2d0' if sd > 0 else '#f3e2ba', .009)
-        def rope(Q, r, tint, k=16, n=5):
-            Q = np.array(Q, float); from scipy.interpolate import CubicSpline; u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; P = put(CubicSpline(u, Q)(np.linspace(0, u[-1], k)))
-            for i in range(k - 1): p, q = P[i], P[i + 1]; d = q - p; l = np.linalg.norm(d); S.cyl(tuple((p + q) / 2), r, l * 1.25, 'straw', tint, n=n, turn=(float(np.degrees(np.arccos(np.clip(d[1] / l, -1, 1)))), float(np.degrees(np.arctan2(d[0], d[2]))), 0))
-        rim = [X[i, 14] for i in range(1, 28, 2)] + [X[i, 0] for i in range(27, 0, -2)]; rope([q + [0, -.003, 0] for q in rim + [rim[0]]], .0040, '#e0c48e', 44, 4); wet = sd < 0; tn = '#8a6a44' if wet else '#d8b27c'; hgt = .024 if wet else .034
-        for s in (1, -1): rope([(sd * .012, .002, .080), (sd * .008 + s * .010, hgt * .80, .052), (s * .026, hgt, .010), (s * .037, .022, -.030), (s * .035, .000, -.044)], .0042, tn, 14)
-        if not wet: rope([(.034, .014, -.032), (.038, .022, -.075), (.0, .030, -.112), (-.038, .022, -.075), (-.034, .014, -.032)], .0038, tn, 18)
-        else: rope([(.034, .018, -.032), (.036, .030, -.070), (.020, .030, -.100), (.024, .012, -.128)], .0040, tn, 12); rope([(-.034, .018, -.032), (-.038, .014, -.055), (-.046, .003, -.066)], .0040, '#7b5d3a', 7)
+    """a pair of coiled grass, thirty years old and never worn, 29 cm (facts/1-egypt-town.md, 4): coils laid round and round and sewn, one strap from the heel's two sides over the instep, a thin one from its middle down through a slit between the toes. One strap has been chewed: dark, wet, shorter"""
+    import house; from scipy.interpolate import CubicSpline
+    for sd, (dx, dy, dz, ry) in ((1, (.056, 0, 0, -6)), (-1, (-.056, .005, .014, 8))):
+        c_, s_ = np.cos(np.radians(ry)), np.sin(np.radians(ry)); put = lambda P: np.stack([P[..., 0] * c_ + P[..., 2] * s_ + dx, P[..., 1] + dy, -P[..., 0] * s_ + P[..., 2] * c_ + dz], -1); wet = sd < 0
+        half = lambda z: np.interp(z, [-1, -.96, -.85, -.6, -.2, .25, .6, .84, .95, 1], [.0, .36, .62, .74, .66, .84, 1.0, .80, .46, .0]) * .054; mid = lambda z: -sd * .007 * np.cos(z * 1.7); up = lambda z: .016 * np.clip(z - .5, 0, 1) ** 2 * 4; t = np.linspace(-1, 1, 9); zz = -np.cos(np.linspace(0, np.pi, 19)); a, z = np.meshgrid(t, zz); X = np.stack([a * half(z) * .97 + mid(z), up(z), z * .143], -1); house.sheet(S, put(X), 'straw', '#a98d62', .008)
+        def rope(Q, r, tint, k=16, n=5, flat=1.):
+            """a cord along these points; one tube, no gaps"""
+            Q = np.array(Q, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; P = put(CubicSpline(u, Q)(np.linspace(0, u[-1], k))); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; B = np.cross(T, [0, 1, 0]); B /= np.linalg.norm(B, axis=1)[:, None] + 1e-9; N = np.cross(B, T); th = np.linspace(0, 2 * np.pi, n, endpoint=False); V = P[:, None] + r * (np.cos(th)[None, :, None] * B[:, None] * flat + np.sin(th)[None, :, None] * N[:, None]); F_ = [[i * n + q, (i + 1) * n + q, (i + 1) * n + (q + 1) % n, i * n + (q + 1) % n] for i in range(k - 1) for q in range(n)] + [list(range(n)), [(k - 1) * n + q for q in range(n)][::-1]]; S.mesh(V.reshape(-1, 3), F_, 'straw', tint, rough=0, smooth=True)
+        for q, tn in zip((1.0, .80, .60, .40, .20), ('#b0925f', '#c2a574', '#b59a69', '#c6aa79', '#b89d6c')):                                  # the coils
+            ph = np.linspace(0, 2 * np.pi, 29); z = np.cos(ph) * (1 - (1 - q) * .40); sg = np.sign(np.sin(ph)); r = np.abs(np.sin(ph)) ** .0; w = half(np.clip(z / (1 - (1 - q) * .40), -1, 1)) * q; rope(np.stack([sg * w + mid(z), up(z) + .0012, z * .143], -1), .0062 if q == 1 else .0056, tn, 44, 5)
+        tn = '#6f5334' if wet else '#a5824f'; h = .030 if wet else .043; tip = (mid(.62) - sd * .012, .004, .092); top = (mid(.1), h, .012)
+        rope([(mid(-.3) + .036, .000, -.052), (mid(-.2) + .040, .016, -.034), (mid(0) + .026, h * .86, -.006), top, (mid(0) - .026, h * .86, -.006), (mid(-.2) - .040, .016, -.034), (mid(-.3) - .036, .000, -.052)], .0036, tn, 22, 5, 2.0)
+        rope([top, (mid(.3), h * .82, .046), (mid(.55) - sd * .008, .020, .080), tip], .0026, '#5d4429' if wet else '#96754a', 10, 5)
 def claylamp(S): S.lathe((0, -.02, 0), [(.018, 0), (.042, .006), (.052, .020), (.056, .030), (.050, .029), (.030, .014), (0, .011)], 'clay', '#c9a27c', n=16)
 def pebble(S): S.lathe((0, -.004, 0), [(0, 0), (.009, .0008), (.0125, .004), (.0095, .0078), (0, .0086)], 'plaster', '#fff4dc', n=16)
 EGYPT = ('sandals', 'claylamp', 'pebble')
