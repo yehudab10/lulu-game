@@ -75,6 +75,9 @@ export default {
 | `{ level: "lentils", along: [spots] or secs, words, spill: [[who, line]], id, t }` | keep it level (`level.js`): hold when it wants to slop, let go when it's calm. Three times at the most something goes over. The thing shows it: `userData.level(near the edge, phase, spilled)`. Fact `spilled_<id>` |
 | `{ rock: "bowl", with: "baby", swings }` · `{ carry: "scarf" }` · `{ laugh: ["meryt", "her"] }` | rock until he sleeps (he always does) · in her hands at once · two of them. A thing with `userData.rock(x, how far)` moves its own way (dough); `on`, `off` its two sounds, `words: [[after, who, line]]` |
 | `{ keep: "fist", t: "Her hand", idle: 11 }` · `{ give: "hyssop", to: "chanan" }` | a hand held for as long as the player likes, no clock; let go, or never taken, and it opens by itself (`userData.keep(k, open, t)`, fact `kept_<thing>` in seconds) · into somebody's hands, `"nothing"` = out of them |
+| `{ rock: "bowl", with, sentence: [parts], until: 9 }` · `{ rest: [parts], said: 9, id, secs }` | a sentence that comes with the rocking, a piece each time she lets the bowl go; she stops, it is quiet; never begun, she talks by herself. It stays on the glass until `rest`: what is left stands there pale, the button says it, or it fades (fact `told_<id>`) |
+| `{ pass: "holed", by: "senbi", words }` | a stone that turns, his turn, her turn, as long as the player likes; only leaving it alone ends it (fact `passed`) |
+| `{ visit: "meryt", past: "end_of_row", stand, id }` | somebody she can go up to or walk past; nothing tells her to (fact `visit_<id>`; after 45 s of nothing she goes) |
 | in `listen`: `say: true`, `move: [[who, at, pose]]` | said on her own side, whole · somebody changes places meanwhile. Fact `breath_<id>`: she held her breath nearly all the time |
 | in a cam: `hide: ["id", "id-beginning"]` | blocks of the piece that aren't drawn in this shot (still walls) |
 | `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` / `at?` (with a seat, `at` takes her onto it: `go` ends *near* a place) · `place` / `at` · `gone` | other people, or `"her"`. A place may have a person's name: whoever is put there under her own name goes to the place |
@@ -122,13 +125,19 @@ The title's entry checks that the page is there, saves the game, leaves a group 
 Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
 
 ## Tests
-`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup,storytable,storywords,storyclose,storyvoice,storyegypt,storytomorrow`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup,storytable,storywords,storyclose,storyvoice,storyegypt,storytomorrow,storynight,storyout`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
 
 ## Credits
 Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They go into the chapter's `credits: ["…"]`, shown at the end of its last page; the exact lines are in `places/CREDITS.md`.
 
 ## People out of a close picture
 A cam's `hide: [...]` takes names of people too (`"her"`, `"hadas"`), not only parts of the piece: for as long as that picture lasts.
+
+## Where this comes from
+A chapter's `from: [{ after: "wall", title, from: [...], ours }]` is a page of the ❚❚ menu, one for each scene, there once the scene named in `after` has been left (fact `been_<scene>`). What the sources tell, and what is ours; no quotations.
+
+## Poses
+`sit` is on a chair or a bench. On the ground: `floor`, `hold_up` (a thing against the light), `palm` (a hand on the wall). `lace`: on a bench, bent over a sandal. A chapter's own people need the same names.
 
 ## Not there yet
 Recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, the story's place in the 💾 code.
