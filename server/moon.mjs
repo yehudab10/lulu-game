@@ -22,6 +22,7 @@
 //       f "" = she landed and has no flag (one that is there stays)
 //   • her account deleted → her row goes; if she was the first, the sign stays and nobody's name is on it
 import { flagIn, printsIn, ground, MAX } from "../3d/js/features/space/moon/shared-rules.js";
+import { createJars } from "./moonjars.mjs";          // 🫙 /moon/jar/*: typed notes, a switch of their own (WORLD.moonjars)
 
 export const CONFIG = {
   v: 1,
@@ -46,7 +47,7 @@ async function sha(s) {
 export function createMoon(q, opts = {}) {
   const cfg = Object.assign({}, CONFIG, opts.config || {});
   const clock = opts.clock || (() => Date.now());
-  const hits = new Map();
+  const hits = new Map(), jars = createJars(q, Object.assign({}, opts, { on: opts.jarsOn || (() => false), config: opts.jarsConfig }));
   let ready = false, rows = -1;          // rows: counted once while this object lives, then kept in step (a COUNT reads every row)
   function schema() {
     if (ready) return;
@@ -107,6 +108,7 @@ export function createMoon(q, opts = {}) {
   }
 
   async function handle(path, method, body, ip, query = {}) {
+    if (path.startsWith("/moon/jar/")) return jars.handle(path, method, body, ip);
     const now = clock(), on = opts.on ? !!opts.on() : true;
     const read = path === "/moon/list" && (method === "GET" || method === "POST");
     if (method === "GET" && path === "/moon/config") return ok(on ? { v: cfg.v, cfg: { n: cfg.n, prints: cfg.prints, maxPrints: MAX.prints } } : { v: cfg.v, off: 1 });
@@ -147,6 +149,6 @@ export function createMoon(q, opts = {}) {
     return ok({ ok: true, first });
   }
   /** An account was deleted: her flag and her prints go. The sign of the first one stays, without a name; it never becomes somebody else's. */
-  function releaseAll(pid) { schema(); rows = -1; q("DELETE FROM moon WHERE pid = ?", pid); q("UPDATE moon_first SET pid = '' WHERE pid = ?", pid); }
-  return { handle, releaseAll, cfg };
+  function releaseAll(pid) { jars.releaseAll(pid); schema(); rows = -1; q("DELETE FROM moon WHERE pid = ?", pid); q("UPDATE moon_first SET pid = '' WHERE pid = ?", pid); }
+  return { handle, releaseAll, cfg, jars };
 }

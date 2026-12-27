@@ -463,7 +463,7 @@ export class Board {
       this.acct = createAccounts(q, {
         homeSech: (pid) => { try { const r = q("SELECT sech FROM homes WHERE owner = ? LIMIT 1", pid)[0]; return r ? r.sech : null; } catch (e) { return null; } },
         onDelete: (pid) => { (() => { try { this.appsAiReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); (() => { try { this.appsReg().releaseAll(pid); } catch (e) { /* the Grove never blocks a deletion */ } })(); this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.adsReg().releaseAll(pid); } catch (e) { /* the screens never block a deletion */ } })(); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); (() => { try { this.ideasReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); (() => { try { this.moonReg().releaseAll(pid); } catch (e) { /* the moon never blocks a deletion */ } })(); this.notesReg().releaseAll(pid); },
-        extra: (pid) => (W.WORLD.apps ? this.appsReg().extra(pid) : null), badgeOf: (pid) => (W.WORLD.apps ? this.appsReg().badgeOf(pid) : ""),
+        extra: (pid) => { const o = W.WORLD.apps ? this.appsReg().extra(pid) : null; if (o && o.r && W.WORLD.moonjars) o.q += this.moonReg().jars.waiting(); return o; }, badgeOf: (pid) => (W.WORLD.apps ? this.appsReg().badgeOf(pid) : ""),
         onReport: (dst, src, now) => { this.petNamesReg().reported(dst, src, now); },
       });
     }
@@ -479,7 +479,8 @@ export class Board {
 
   moonReg() {
     if (!this.moon) this.moon = createMoon(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
-      friendsOf: (pid) => this.accounts().friendsOf(pid), blocked: (a, b) => this.accounts().blocked(a, b), on: () => !!W.WORLD.moon });
+      friendsOf: (pid) => this.accounts().friendsOf(pid), blocked: (a, b) => this.accounts().blocked(a, b), on: () => !!W.WORLD.moon,
+      madeOf: (pid) => this.accounts().madeOf(pid), roleOf: (pid) => this.appsReg().roleOf(pid), jarsOn: () => !!W.WORLD.moonjars });          // (🫙 moonjars.mjs)
     return this.moon;
   }
 
