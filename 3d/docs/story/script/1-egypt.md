@@ -527,7 +527,7 @@ She kneels down in front of him. **You do:** hold out your hand for the sandals.
 
 **If she does nothing:** the dough gets done, the family packs around her, and Hadas chooses. They have four stones and a broom with them then.
 
-At sunset there's a knock. It's the woman from the stubble, with her husband and her mother. There are only three of them, and that's too few for a lamb of their own.
+At sunset there's a knock. It's the woman from the stubble, with her husband and her mother. There are only three of them, too few for a lamb of their own. It was settled the day he was fetched.
 
 > **THE WOMAN:** You too?
 > **ATARA:** Come in.
@@ -536,7 +536,7 @@ At sunset there's a knock. It's the woman from the stubble, with her husband and
 
 **A place to stop.**
 
-*From:* the lamb, from after midday on, and for everybody at the same time (Shemos 12:6, with Rashi) · eaten in one house, with a neighbor if there are too few (12:4, 46) · hyssop, the two posts and the beam (12:7, 22), from the inside (Rashi on 12:13) · that it's a sign, and the house is passed over (12:13, 23; "for you", says Rashi) · nothing left till morning (12:10) · the women who brought fish and warm water out to the field (Sotah 11b) · the mirrors (Rashi on Shemos 38:8).
+*From:* the lamb, from after midday on, and for everybody at the same time (Shemos 12:6, with Rashi) · eaten in one house, with a neighbor if there are too few, and settled beforehand (12:4, 46, with Rashi) · hyssop, the two posts and the beam (12:7, 22), from the inside (Rashi on 12:13) · that it's a sign, and the house is passed over (12:13, 23; "for you", says Rashi) · nothing left till morning (12:10) · the women who brought fish and warm water out to the field (Sotah 11b) · the mirrors (Rashi on Shemos 38:8).
 *Ours:* everything they say to each other; that Chanan does it because the lamb knows him.
 
 ⟲ *If the strokes on the door may not be seen:* the camera stays on Hadas, who's looking at them.
@@ -584,7 +584,7 @@ One bare foot rises, and rubs the other.
 
 ### Can't sleep
 
-Later. Everybody's asleep, leaning on each other, in their sandals; Chanan sitting up. Hadas is asleep on the bundle. There's still nothing to hear. There's a whole row of houses, and behind each of the doors people are awake and are being quiet. **Even the dog.** Through the gap under the door one sees him, lying in the middle of the street in the moonlight, his head up, wide awake. He isn't making a sound.
+Later. Everybody's asleep in their sandals, each family in its own corner; Chanan sitting up. Hadas is asleep on the bundle. There's still nothing to hear. There's a whole row of houses, and behind each of the doors people are awake and are being quiet. **Even the dog.** Through the gap under the door one sees him, lying in the middle of the street in the moonlight, his head up, wide awake. He isn't making a sound.
 
 Grandpa's sitting by the wall, at the round patch. He has the stone in his hand and keeps running his thumb over the hole. The baby's in the bowl again, just for tonight, and has his eyes open.
 
