@@ -50,18 +50,18 @@ export default {
 | `{ pack: [things], max: 2, until: "door", goal }` | she takes and puts back until she goes. Facts `has_<thing>` |
 | `{ hide: { spots, by: { guard: { path, see, cone, speed, look } }, secs }, goal, unseen: [], found: [] }` | she hides while they walk their way once. Both ends go on with the story |
 | `{ become: "luna", was: "oro" }` · `{ led: "mose", to, goal }` | she is somebody else from here on: no cut, the camera comes down to her height; later scenes say `as: "luna"`. `led`: a big hand has hers; held, they go; let go, he stops, and after a while takes it again |
-| `{ tasks: [{ at, t, id, then }], goal, idle }` | a handful of things to do in any order (`t` = what the button says). After `idle` seconds the next one happens around her. Facts `did_<id>` |
+| `{ tasks: [{ at, t, id, see?, nudge?, then }], goal, idle }` | a handful of things to do in any order (`t` = what the button says; `see: [x, y, z]` = the thing itself). When she does nothing for 5 seconds they catch the eye one after the other: a dot of light at `see`, the sound `nudge`, and the piece moves it a little if it knows how (`G.stir` = the task's id). After `idle` seconds the next one happens around her. Facts `did_<id>` |
 | `{ pull: "label", at, secs, goal }` · `{ roll: "stone", by: [spots], secs }` · `{ turn: "stone", each: [[], [], []] }` | a slow pull (hold); a small thing rolls away; a stone turned on a table, longer each time whatever she does (`each` = what follows every turn) |
 | `{ noise: { radio: false } }` · `{ drop: "stone", at }` · `{ hidden: "radio" }` | one of the room's noises stops or starts (`noises` in the chapter and in the scene); a thing lies there; a thing is gone |
-| `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` · `place` / `at` · `gone` | other people, or `"her"` |
-| `cam: { from, at, to?, secs?, fov?, up?: { … } }` (`up` = what is different on an upright phone) or `"free"` · `light` · `bed` · `sound` · `crowd` · `fade` · `wait` | the stage |
+| `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` / `at?` (with a seat, `at` takes her onto it: `go` ends *near* a place) · `place` / `at` · `gone` | other people, or `"her"`. A place may have a person's name: whoever is put there under her own name goes to the place |
+| `cam: { from, at, to?, secs?, fov?, up?: { … } }` (`up` = what is different on an upright phone) or `"free"` with `look: "spot"` (which way she and the camera are turned when it lets go: always say it) · `light` · `bed` · `sound` · `crowd` · `fade` · `wait` | the stage |
 | `set` · `if` / `then` / `else` (a value, or `[from, to]`) · `to: "scene"` · `next: "piece"` · `map: "id"` · `end: true` | the way on |
 | `quiet: true` | **a moment to save at.** A scene's start is one by itself. Only in a scene's own list. Put one after everything she wouldn't want to do twice |
 
 `node scripts/story/check.mjs <id>` says whether a script is whole (names, scenes nobody reaches, scenes without a way on, lines too long). The page checks the spots too, in `?test`.
 
 ## The way in
-`home/`: Ima's kitchen, after `script/1-the-way-in.md`. It looks like the game because it is the game's: `kitchen.glb` is copied out of the running game by `scripts/story/kitchen-glb.js` (run it again when the real kitchen changes), the family are the game's model files, moved by `home/toy.js`. It ends in `{ map: "graya" }` until chapter 3 exists.
+`home/`: Ima's kitchen, after `script/1-the-way-in.md`. It looks like the game because it is the game's: `kitchen.glb` is copied out of the running game by `scripts/story/kitchen-glb.js` (run it again when the real kitchen changes), the family are the game's model files, moved by `home/toy.js`; Lulu is the world's current figure (`home/lulu.js`: `lulu_new.glb` with the clips of `lulu/base.glb`). It ends in `{ map: "graya" }` until chapter 3 exists.
 
 `&fresh=1` = the first evening again, for somebody who has been there (once; chapters lived and gifts stay).
 

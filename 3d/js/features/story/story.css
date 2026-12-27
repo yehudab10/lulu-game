@@ -67,3 +67,8 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 #thumb path:first-child { fill: rgba(240, 217, 176, .16); }
 #thumb.down path:first-child { fill: rgba(240, 217, 176, .5); }
 #hold { position: fixed; right: calc(14px + var(--r)); max-width: 60%; padding: 6px 12px; border-radius: 8px; background: rgba(12, 10, 8, .8); font-size: calc(17px * var(--t)); pointer-events: none; z-index: 4; }
+#glint { position: fixed; left: 0; top: 0; pointer-events: none; }
+#glint i { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, rgba(255, 214, 120, .95) 20%, rgba(255, 170, 60, .45) 38%, rgba(255, 170, 60, 0) 70%); animation: glint 2.6s ease-in-out infinite; }
+@keyframes glint { 0%, 100% { opacity: 0; transform: scale(.5); } 40%, 60% { opacity: 1; transform: scale(1.15); } }
+/* where the one button will be, before there is anything to do with it (a finger: the keys need no place) */
+.dev-touch.walk #hand[hidden] { display: block !important; height: 50px; font-size: 0; opacity: .6; border-color: #cfc3ae; background: rgba(30, 26, 20, .3); pointer-events: none; }
