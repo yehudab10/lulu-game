@@ -30,7 +30,7 @@ export class Walker {
     /** mx, mz = where she wants to go (the ground's own axes, length ≤ 1); jump = pressed now, held = still down */
     step(dt, mx = 0, mz = 0, jump = false, held = false) { const n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (let i = 0; i < n; i++) this.one(h, mx, mz, jump && !i, held); this.t2 = (this.t2 || 0) + dt; }
     one(dt, mx, mz, jump, held) {
-        const G = this.G, d0 = Math.hypot(this.x, this.z), out = d0 > 1 ? (mx * this.x + mz * this.z) / d0 : 0; this.t += dt; this.buf = jump ? 0.25 : Math.max(0, this.buf - dt);
+        const G = this.G, d0 = Math.hypot(this.x, this.z), out = d0 > 1 ? (mx * this.x + mz * this.z) / d0 : 0; this.t += dt; this.buf = jump ? 0.25 : this.buf > 0 && (held || (this.air && !this.leap)) ? this.buf : Math.max(0, this.buf - dt);      // (pressed in the middle of a stride: it waits for the next boot, most of her way is in the air)
         // the end of it: she turns round by herself
         if (d0 > WALK.turnAt + 3 && out > 0.1 && !this.back) { this.back = 1.5; this.on("edge"); } if (this.back > 0) { this.back = Math.max(0, this.back - dt); mx = -this.x / d0 * 0.6; mz = -this.z / d0 * 0.6; if (d0 < WALK.turnAt - 1) this.back = 0; }
         let m = Math.min(1, Math.hypot(mx, mz)); if (m < 0.06) m = 0; const dx = m ? mx / Math.hypot(mx, mz) : 0, dz = m ? mz / Math.hypot(mx, mz) : 0; let want = m ? mix(0.7, LOW.lope, clamp((m - 0.15) / 0.8) ** 1.2) : 0;
