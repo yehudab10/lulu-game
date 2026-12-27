@@ -8,7 +8,7 @@ import { PAINT, SHIP } from "../data.js";
 import { HIGH, RUNGS, fewer } from "./far-ship.js";
 
 const R = SHIP.capsuleR, TAU = Math.PI * 2, H = CAPSULE.hatch, STEEL = "#B9C1C6", BRASS = "#D9A441", BURNT = "#6E4A35", PANE = "#3A6076";
-/** Most triangles of the near one: [itself, the thing on its nose] */
+/** Most triangles of the near one: [itself (it stays under it by its own making: `fewer` would take the rungs first), the thing on its nose] */
 export const NEAR_TRIS = { medium: [2380, 240], high: [4000, 700] };
 const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), at = y => Math.sqrt(R * R - y * y);
 /** A place on its round side: angle a, height y, so far out, facing outward */
@@ -48,8 +48,8 @@ export function plainShip(lean) {
 export function* nearShip(tier, look = {}) {
     const hi = tier === "high", B = new Parts(), P = Object.assign({}, PAINT, look.paint || {}), n = hi ? 32 : 24, [most, mostNose] = NEAR_TRIS[tier] || NEAR_TRIS.medium;
     const ball = (a, b, k) => Array.from({ length: k + 1 }, (_, i) => { const y = a + (b - a) * i / k; return [y, at(y)]; });
-    whole(() => { B.round([[-3.82, 1.4], [-3.74, 2.75], [-3.3, 2.98], [-2.7, 2.62], [-2.4, 2.4]], n, i => (i === 2 ? BURNT : STEEL), { gloss: 0.35 }); B.round([[-2.72, at(2.72)], [-2.2, at(2.2)], [-1.72, at(1.72)], [-1.4, at(1.4)], ...ball(-0.7, 2.05, hi ? 5 : 4)], n, (i, j, y) => (y < -1.72 ? P.teal : y < -1.4 ? P.mustard : P.cream), { gloss: 0.85 });
-        B.round(ball(2.05, 3.36, hi ? 4 : 2), n, P.tomato, { gloss: 0.9 }); B.add(new THREE.TorusGeometry(at(2.05) + 0.03, 0.13, hi ? 5 : 4, n), P.mustard, { y: 2.05, rx: Math.PI / 2 }); B.round([[3.3, 0.62], [3.78, 0.36], [4.0, 0.34]], hi ? 12 : 8, BRASS); B.add(new THREE.SphereGeometry(0.66, hi ? 14 : 10, hi ? 9 : 6), P.mustard, { y: 4.62, gloss: 0.95 }); B.round([[-4.50, 1.02], [-4.42, 1.04], [-3.70, 0.52]], hi ? 14 : 10, (i, j, y) => (y < -4.3 ? BRASS : "#6B5A54"), { gloss: 0.6 }); }); yield;
+    whole(() => { B.round([[-3.82, 1.4], [-3.74, 2.75], [-3.3, 2.98], [-2.6, 2.5]], n, i => (i === 2 ? BURNT : STEEL), { gloss: 0.35 }); B.round([[-2.72, at(2.72)], ...(hi ? [[-2.2, at(2.2)]] : []), [-1.72, at(1.72)], [-1.4, at(1.4)], ...ball(-0.7, 2.05, hi ? 4 : 3)], n, (i, j, y) => (y < -1.72 ? P.teal : y < -1.4 ? P.mustard : P.cream), { gloss: 0.85 });
+        B.round(ball(2.05, 3.36, hi ? 3 : 2), n, P.tomato, { gloss: 0.9 }); B.add(new THREE.TorusGeometry(at(2.05) + 0.03, 0.13, hi ? 5 : 4, n), P.mustard, { y: 2.05, rx: Math.PI / 2 }); B.round([[3.3, 0.62], [3.78, 0.36], [4.0, 0.34]], hi ? 12 : 8, BRASS); B.add(new THREE.SphereGeometry(0.66, hi ? 14 : 10, hi ? 9 : 6), P.mustard, { y: 4.62, gloss: 0.95 }); B.round([[-4.50, 1.02], [-4.42, 1.04], [-3.70, 0.52]], hi ? 14 : 10, (i, j, y) => (y < -4.3 ? BRASS : "#6B5A54"), { gloss: 0.6 }); }); yield;
     whole(() => { for (const w of CAPSULE.windows) { const big = w.r > 0.5, s = big ? (hi ? 20 : 16) : hi ? 10 : 8, back = -w.r * w.r / (2 * R); B.add(new THREE.TorusGeometry(w.r, w.r * 0.15 + 0.04, big || hi ? 4 : 3, s), P.mustard, { m: on(w.a, w.y, back + 0.03), gloss: 0.9 }); B.add(new THREE.CircleGeometry(w.r, s), PANE, { m: on(w.a, w.y, 0.05), gloss: 1, glow: 0.6 }); if (big && hi) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; B.add(new THREE.OctahedronGeometry(0.065), BRASS, { m: on(w.a, w.y, back + 0.15 * w.r + 0.06).multiply(T(Math.cos(a) * w.r * 1.02, Math.sin(a) * w.r * 1.02, 0)) }); } }
         if (hi) for (let i = 0; i < 24; i++) { const a = (i + 0.5) / 24 * TAU, r = at(1.56) + 0.02; B.add(new THREE.TetrahedronGeometry(0.075), BRASS, { x: Math.sin(a) * r, y: -1.56, z: Math.cos(a) * r }); } }); yield;
     // the door: a round bead for a frame, the door in it like a cushion, its porthole, its handle; two rails to hold on to, the doormat, the ladder

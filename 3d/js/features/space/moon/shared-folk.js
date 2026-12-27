@@ -1,6 +1,7 @@
 // features/space/moon/shared-folk.js: 👩‍🚀👩‍🚀 the others, to be seen: the nearest one (two on a strong device) as whole people in the flight suit, with their own face and hair, their car's color where hers is red and the ground's own way
 // of walking; whoever is a few steps further off as a light figure (shared-light.js). Their names over them, their footprints behind them. Made a little at a time, one after the other, so nobody's arrival is felt.
 import * as THREE from "three";
+import { ctx } from "../../../core/ctx.js";
 import { spawnPerson } from "../../../core/people.js";
 import { ensureModels, models } from "../../../models.js";
 import { Bubble, NameTag, personKey } from "../../party/remote.js";
@@ -19,10 +20,13 @@ const _c = new THREE.Color(), _t = new THREE.Color(), _p = new THREE.Vector3(), 
 /** What is red on the suit gets her own color: [vertex …] once, then as often as she likes */
 function redOf(g, own) { const a = g.attributes.color, l = []; _t.set(PAINT.tomato); for (let i = 0; i < a.count; i++) if ((!own || own[i]) && Math.abs(a.getX(i) - _t.r) + Math.abs(a.getY(i) - _t.g) + Math.abs(a.getZ(i) - _t.b) < 0.02) l.push(i); return l; }
 
-/** Color and hairdo as this device can draw it now: a style nobody knows is the hair she has by herself, one that has still to be fetched is put on when it is here */
-const lookOf = (C, k = personKey(C.style)) => (C.hair || "") + "|" + k;
+/** Which model she is made of here. A style nobody knows is the hair she has by herself. One whose skinned model has still to be fetched (features/lulu: until then the stiff body would stand in, fifteen draws of it) as well, till it has come */
+const RIG = { luluPerson_bouncy: "luluRigBouncy", luluPerson_avigail: "luluRigAvigail" }, asked = new Set();
+export function keyOf(style) { const k = personKey(style), r = RIG[k]; if (!r) return "luluPerson"; if (!ctx.lulu || !ctx.lulu.on || models[r]) return k; if (!asked.has(r)) { asked.add(r); ensureModels([r]).catch(() => { }); } return "luluPerson"; }
+/** Color and hairdo as this device can draw them now: when that changes she is made anew */
+const lookOf = (C, k = keyOf(C.style)) => (C.hair || "") + "|" + k;
 function* person(G, N, tier, U) {
-    const C = N.colors, k = personKey(C.style), per = spawnPerson(models[k] ? k : "luluPerson", { colors: C.hair ? { Hair: C.hair } : null }); yield; per.obj.name = "Moon_other"; per.obj.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    const C = N.colors, k = keyOf(C.style), per = spawnPerson(k, { colors: C.hair ? { Hair: C.hair } : null }); yield; per.obj.name = "Moon_other"; per.obj.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     // (never her finest face: that one is for herself)
     if (per.doll) { const d = per.doll, was = d.lod, least = tier === "high" ? 1 : 2; d.lod = l => was.call(d, Math.max(l, least)); d.lod(d.level); } yield;
     const suit = yield* suitSteps(per, U, "low"); suit.out(true); yield; const one = yield* melt(per.obj, suit, tier), M = one ? one.mesh : suit.mesh, F = { N, per, suit, one, red: M ? redOf(M.geometry, one && one.own) : [], key: "", obj: per.obj, act: new Body(per, 1 + Math.random() * 5) };
