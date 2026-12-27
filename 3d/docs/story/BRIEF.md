@@ -1,0 +1,62 @@
+# STORY MODE — the shared brief
+
+Everybody who works on it reads this first. The coordinator keeps it; propose changes in a message, don't edit it on your branch.
+
+## What the owner asked for (2026-12-27)
+
+- "I do have an idea of Lulu being able to go through different time periods almost like a story mode. But I'd want it to be done well and that includes making it dark somewhat … I guess it can start off as web based."
+- "I'd almost want to include the Holocaust and other dark periods in history such as biblical times and beyond."
+- "It would have to be fine right … delegate multiple agents and each for one part. One should be to gather facts as told by historians/Jews. Another should be figuring out the design layout based on images and/or drawings and from what was told about a place … It would also have to make sense on how to play it. Maybe another menu option for story mode, where Lulu starts off in her Midwood house and is basically naturally pushed to somehow start it and goes back in time? You'd also need to figure out memory stuff since I'm assuming it'll be a different map, and figure out it works with multiple different maps if a player is going through multiple different maps."
+
+## What it is
+
+A serious game inside the game. One small thing has been passed from mother to daughter for three thousand years. Lulu has it at home and doesn't know what it is. Each chapter is one of the women who had it, in one place, at one time that nearly ended the family.
+
+| # | Chapter | In one line |
+|---|---|---|
+| 1 | Egypt | a slave family on the last night |
+| 2 | Jerusalem, 70 | inside the city during the siege |
+| 3 | **Spain, 1492 — BUILT FIRST** | leave everything, or stay and hide who you are |
+| 4 | Kishinev, 1903 | which neighbors open their door |
+| 5 | Europe, 1938–45 | Bubbe's own mother; Bubbe doesn't let it be opened until the others have been lived |
+| 6 | Brooklyn, after | starting again, and what nobody says at the table |
+
+**Order of work.** Phase 1 (now): facts, places, script, and the engine with plain gray test rooms. **The owner reads the script before a chapter is built.** Phase 2: chapter 3 whole, by itself, really good. Only after that the others; chapter 5 last, and only when chapter 3 is good enough to deserve it.
+
+## Rules of tone (they replace the comedy rules in here, and only in here)
+
+1. **A different world.** No coins, scores, stars, trophies, shops, outfits, pets, friends, emotes, ads, pop-ups, What's-new jokes or product parodies inside a chapter. Nothing in the rest of the game jokes about it.
+2. **She is an ordinary person**: a mother, a baker's daughter, a neighbor. Never a killer, never a soldier with a weapon, never one of the persecutors, never a hero who changes what happened.
+3. **History can't be stopped.** What the player decides is what she does inside it: whom she hides, what she carries, what she says, whom she trusts. No choice is marked right or wrong, and none is a trick.
+4. **Dark, not for show.** Fear, silence, a knock, an empty bed. No gore, no torture shown, no bodies as scenery, no sexual violence even by hint, no death as a "try again" gag. A child may be in danger as history had it; no child's suffering is shown for effect.
+5. **People, not a people.** Persecutors are persons with reasons and choices, and so are those who helped. No nation or religion as such is the enemy (it's untrue, and Apple's rules don't allow it).
+6. **Nothing holy as a prop, a puzzle or a reward.** Prayer, a Sefer Torah, a mezuzah may be part of life, handled the way that person would. No prophet, and nobody from Tanach whom people hold holy, is shown, voiced or played: one hears of them the way a neighbor would. Hashem is never given words. Don't settle what the sources leave open.
+7. **No symbols for effect.** No swastikas on walls as decoration, no speeches played, no uniforms to look good in.
+8. **Chapter 5 has extra lines:** no camp, train, ghetto wall, gas, oven or selection as a playable place; no counting; no real survivor's or victim's name for an invented person; nothing that can be won. Its script gets its own talk with the owner before anyone writes more than one page.
+9. **What is true is true.** Every fact shown is in the facts file with its source. What is invented (our family) says so at the end of a chapter, with where to read more.
+10. **People read it before players do.** The owner first; then, before it goes public, a historian and a rabbi, whom the owner asks. An agent is not that reader and says so.
+
+It should also be good: funny where people are funny, warm, and playable with two thumbs. A lesson is not a game.
+
+## How it sits in the game
+
+- **The way in.** A second entry on the title for Story Mode (the owner's own word: the one exception to "one ▶ PLAY"). She starts in her house in Midwood and is drawn into it by what happens there, not by a pop-up.
+- **Website only** until the owner says otherwise, like voice chat: `features/voice/gate.js › onWebsite()`. The iPhone app gets no entry, no code and no story files, not in the bundle and not over the air.
+- **A switch of its own**, OFF for players until the owner has said yes to the chapter: `?story=1` opens it for a page.
+- **Solo.** No online presence, no party, no voice inside.
+- **Its own save** beside the shared one: nothing in a chapter touches coins, cars, the law or stats. A refresh in a chapter brings her back to the last quiet moment.
+- **Each chapter is its own map**, loaded when she goes there and really gone when she leaves; the open world is let go meanwhile and comes back. An old iPhone must survive going through every chapter in a row.
+- Code in `3d/js/features/story/`, one folder a chapter; models in `3d/assets/story/<chapter>/`. Nothing of it is fetched by somebody who doesn't open Story Mode.
+
+## Who does what
+
+| Branch | Part | Leaves behind |
+|---|---|---|
+| `ci/story-facts` | what happened, as told by historians and by Jews who were there | `3d/docs/story/facts/` |
+| `ci/story-place` | what it looked like: maps, houses, streets, light, clothes, things | `3d/docs/story/places/` |
+| `ci/story-script` | the whole arc on one page, the way in, chapter 3's script and how each scene is played | `3d/docs/story/script/` |
+| `ci/story-engine` | the menu entry, the way in and out, many maps, memory, the save, the tools a chapter is built with | `3d/js/features/story/`, `3d/docs/story/ENGINE.md` |
+
+Push early and often, also half-finished; read each other's branches with `git fetch origin ci/story-…` and `git show origin/ci/story-…:path`. Only write in your own folder. If two of you disagree, the facts win over the script, and the script wins over the look.
+
+This repository is **public**: no copied pictures, no long quotations (a sentence or two with its source), no scans, no names of the people who read it for us.
