@@ -2,8 +2,10 @@
 // (far-data.js, ground-data.js, there-data.js). Pure (tests import it in node). Plan and contracts: 3d/docs/next/ci-moon.md.
 
 /** ON for players since 2026-12-27. `?moon=0` off for a page: the ordinary trip and nothing else. */
-const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("moon") : null;
-export const SWITCH = { on: Q !== "0" };
+const ask = k => (typeof location !== "undefined" ? new URLSearchParams(location.search).get(k) : null);
+export const SWITCH = { on: ask("moon") !== "0" };
+/** 🏘️ The moon town (town.js): off until it lands, `?moontown=1` for a page. Off = nothing of it is fetched, asked or drawn. */
+export const TOWN = { on: ask("moontown") === "1" };
 
 export const NM = { rocket: "the Longer Schlep", place: "the moon", sub: "very very far" };
 
@@ -15,6 +17,8 @@ export const ZONE = "moon", RING = { r: 26, n: 12 };
 export const SPOT = {
     pod: { x: 0, z: 0, r: 4.2 }, out: { x: 0, z: 6.4, h: 0 },
     picnic: { x: 9, z: 20 }, flag: { x: 15.5, z: 24 }, chicken: { x: -13, z: 27 }, rim: { x: -38, z: 52 }, view: { x: 2, z: 34 },
+    // the town: its square's middle; the main street runs along `az` (degrees, as SKY's: from its far end she looks down it at the ship, with Earth over it). `len` × `wide` metres are its ground (town-rules.js › inTown): nothing else goes there
+    town: { x: 37, z: -43, az: 128, len: 50, wide: 56 },
 };
 /** Weight up there. `g` metres a second², `jump` the speed she leaves the ground with (six times as high as at home), `walk` / `lope` metres a second. */
 export const LOW = { g: 1.62, jump: 3.05, walk: 1.7, lope: 3.6 };

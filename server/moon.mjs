@@ -23,6 +23,7 @@
 //   • her account deleted → her row goes; if she was the first, the sign stays and nobody's name is on it
 import { flagIn, printsIn, ground, MAX } from "../3d/js/features/space/moon/shared-rules.js";
 import { createJars } from "./moonjars.mjs";          // 🫙 /moon/jar/*: typed notes, a switch of their own (WORLD.moonjars)
+import { createTown } from "./moontown.mjs";          // 🏘️ the town up there: /moon/town/* (its own switch, WORLD.moontown)
 
 export const CONFIG = {
   v: 1,
@@ -70,6 +71,7 @@ export function createMoon(q, opts = {}) {
     if (!ah || ah !== await sha(body.sec)) return null;
     return body.pid;
   }
+  const town = createTown(q, { auth, nameOf: opts.nameOf, friendsOf: opts.friendsOf, blocked: opts.blocked, on: opts.town, clock, config: opts.townConfig });
   const name = (pid) => (pid && opts.nameOf && opts.nameOf(pid)) || "";
   const ok = (b) => ({ status: 200, body: b });
   const no = (why) => ok({ ok: false, why });
@@ -109,6 +111,7 @@ export function createMoon(q, opts = {}) {
 
   async function handle(path, method, body, ip, query = {}) {
     if (path.startsWith("/moon/jar/")) return jars.handle(path, method, body, ip);
+    if (path.startsWith("/moon/town/")) return town.handle(path, method, body, ip);
     const now = clock(), on = opts.on ? !!opts.on() : true;
     const read = path === "/moon/list" && (method === "GET" || method === "POST");
     if (method === "GET" && path === "/moon/config") return ok(on ? { v: cfg.v, cfg: { n: cfg.n, prints: cfg.prints, maxPrints: MAX.prints } } : { v: cfg.v, off: 1 });
@@ -149,6 +152,6 @@ export function createMoon(q, opts = {}) {
     return ok({ ok: true, first });
   }
   /** An account was deleted: her flag and her prints go. The sign of the first one stays, without a name; it never becomes somebody else's. */
-  function releaseAll(pid) { jars.releaseAll(pid); schema(); rows = -1; q("DELETE FROM moon WHERE pid = ?", pid); q("UPDATE moon_first SET pid = '' WHERE pid = ?", pid); }
+  function releaseAll(pid) { jars.releaseAll(pid); town.releaseAll(pid); schema(); rows = -1; q("DELETE FROM moon WHERE pid = ?", pid); q("UPDATE moon_first SET pid = '' WHERE pid = ?", pid); }
   return { handle, releaseAll, cfg, jars };
 }

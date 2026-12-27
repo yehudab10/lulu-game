@@ -21,7 +21,7 @@ import { tell, snd } from "../ways/talk.js";
 import { JB, rank } from "../ways/job.js";
 import { CK, shelf } from "../ways/crook.js";
 import { RB, fmt } from "../ways/rich.js";
-import { SWITCH } from "./moon-data.js";
+import { SWITCH, TOWN } from "./moon-data.js";
 import { stone } from "./after.js";
 import { CLOTH, EDGE, FAR, WAY as L, extra, grade, moonParcels, register } from "./there-data.js";
 
@@ -42,7 +42,7 @@ const W = () => MW.S.w, live = () => !!MW.api && MW.api.live(), rest = () => ctx
 
 // ── up ──
 /** One door to the moon. The ride itself is the same one as every ride (ways › board). → its result | null (it didn't leave, or she stayed) */
-export const fly = t => (MW.trick = t.trick || null, live() ? ctx.space.ways.board(Object.assign({}, t, { to: "moon" })) : Promise.resolve(null));
+export const fly = async t => (MW.trick = t.trick || null, TOWN.on && live() && await import("./town-ask.js").then(m => m.before(t)).catch(e => { console.warn("[space moon] what she brings", e); }), live() ? ctx.space.ways.board(Object.assign({}, t, { to: "moon" })) : Promise.resolve(null));
 /** The seat that waits for her, from the tower, whichever way it was. */
 const again = () => { const t = W().tk; return W().fr ? fly({ way: "friend", role: "friend" }) : !t ? null : t.way === "job" && rank() >= 5 ? captain() : fly(t.way === "job" ? Object.assign({ job: "further" }, t) : t); };
 // (off the ground: from now on it is hers till she's home)

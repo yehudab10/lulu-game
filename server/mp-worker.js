@@ -492,7 +492,7 @@ export class Board {
 
   moonReg() {
     if (!this.moon) this.moon = createMoon(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
-      friendsOf: (pid) => this.accounts().friendsOf(pid), blocked: (a, b) => this.accounts().blocked(a, b), on: () => !!W.WORLD.moon,
+      friendsOf: (pid) => this.accounts().friendsOf(pid), blocked: (a, b) => this.accounts().blocked(a, b), on: () => !!W.WORLD.moon, town: () => !!W.WORLD.moontown,
       madeOf: (pid) => this.accounts().madeOf(pid), roleOf: (pid) => this.appsReg().roleOf(pid), jarsOn: () => !!W.WORLD.moonjars });          // (🫙 moonjars.mjs)
     return this.moon;
   }

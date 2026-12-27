@@ -646,9 +646,10 @@ function moonReg() {
     const q = await a.nodeSql(":memory:");
     if (!q || !A) return null;
     moonNow = m.createMoon(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid),
-      friendsOf: (pid) => A.friendsOf(pid), blocked: (x, y) => A.blocked(x, y), on: () => !!w.WORLD.moon,
+      friendsOf: (pid) => A.friendsOf(pid), blocked: (x, y) => A.blocked(x, y), on: () => !!w.WORLD.moon, town: () => !!w.WORLD.moontown,
       madeOf: (pid) => A.madeOf(pid), roleOf: (pid) => (appsNow ? appsNow.roleOf(pid) : ""), jarsOn: () => !!w.WORLD.moonjars,
       jarsConfig: Object.assign(process.env.ACCT_FAST === "1" ? { leaveGapMs: 0, openGapMs: 0, lookGapMs: 0, ipGapMs: 0, reportGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.MOONJARS_CFG || "{}"); } catch (e) { return {}; } })()),
+      townConfig: Object.assign(process.env.ACCT_FAST === "1" ? { ipGapMs: 0, readGapMs: 0, holdGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.MOONTOWN_CFG || "{}"); } catch (e) { return {}; } })()),
       config: Object.assign(process.env.ACCT_FAST === "1" ? { putGapMs: 30, ipGapMs: 0, readGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.MOON_CFG || "{}"); } catch (e) { return {}; } })()) });
     return moonNow;
   }));
@@ -656,6 +657,7 @@ function moonReg() {
 }
 if (process.env.MOONJARS) import("./world.mjs").then((w) => { w.WORLD.moonjars = process.env.MOONJARS === "1" ? 1 : 0; });          // 🫙 MOONJARS=1, MOONJARS_CFG: the same for the jars (moonjars.mjs)
 if (process.env.MOON != null) import("./world.mjs").then((w) => { w.WORLD.moon = process.env.MOON === "1" ? 1 : 0; });
+if (process.env.MOONTOWN) import("./world.mjs").then((w) => { w.WORLD.moontown = process.env.MOONTOWN === "1" ? 1 : 0; });      // (🏘️ the town up there, moontown.mjs)
 function handleMoon(req, res, pathname) {
   if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
   const qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);

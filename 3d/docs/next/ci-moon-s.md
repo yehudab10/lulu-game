@@ -111,6 +111,24 @@ Which reports count: only from whoever opened that jar, one an account for each 
 
 **Two gaps no filter closes.** Whoever was stopped can delete the account and start a new one. And a note already in somebody's book stays on that phone when its writer's account goes.
 
+## 🏘️ Hand-over: the town (`moontown`)
+
+`WORLD.moontown` ships **0**: `/moon/town/*` then answers "off" and no game asks. It lives inside `moon`: it needs `moon: 1`, and one deploy can carry both.
+
+1. Run `node server/test-moontown.mjs` and `test-moon.mjs`.
+2. Deploy with `moontown: 0`; `/moon/town/config` says `{"v":1,"off":1}`.
+3. Set `moontown: 1`, deploy; `/moon/town/list` says `{"v":1,"c":0,…}`.
+4. The client's own switch is `TOWN` in `moon-data.js`. With the client on and the relay's at 0 the town works from her save and from whoever is up there with her; things put down then are sent afterwards, a few at a time.
+5. Back out: `moontown: 0`, deploy. The tables stay and nobody asks for them.
+
+No migration: three small tables (`moon_town`, `moon_town_free`, `moon_town_c`) are made the first time they are asked for.
+
+**What it costs.** A visit: 1 list, 1 hold, 1 put, 2–3 room notes; one more list every 45 s while she is within 60 m of the street. A list reads her own rows (at most 200) and her friends' (at most 80 answered); the newest 600 are read once and kept in memory until something changes. A full street's answer is about 2.4 kB. A put writes one row and its index entry. At most 40,000 rows, 200 an account.
+
+**About people**: a row is the account's id, which of the 25 things, a turn, a place, the trip's own random name, a time. Shown: the username, never the id; nothing typed. Deleting the account removes the things and gives their places out again; the count stays. Blocked either way: not in the list. **Nobody can move or take anything**: there is no such call.
+
+**To know**: the relay sees an account and a number, not a flight and not a price, so a hand-made request can put a sofa there without paying (six at once, then one every 4 minutes; at most 12 of a stranger's are shown to anybody).
+
 ## Left
 
 - Not seen on a real phone, and not with more than two real players: five and more were made-up people on one page.
