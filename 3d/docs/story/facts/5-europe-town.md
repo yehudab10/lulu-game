@@ -67,10 +67,33 @@ Marks as in the other files: **[C]** certain · **[L]** likely · **[D]** disput
 | **The husband** | The outline doesn't mention one. Men were sent to work in northern France from the spring on, and most of them were later deported. [C] (1, 4) An empty chair and a postcard would be true. **The postcard in (2) is a real one: not its words.** |
 | **The three Thursdays** | True to what children tell: they waited, and then the waiting got thinner. It's the best thing in the outline, and the hardest. |
 
+## Does anything in the outline resemble a real person? (commit `eb904ec4`)
+
+I read the rest of (2) for this, and searched the two studies (3, 7) and the short memoirs (5) for each detail.
+
+| Detail | Found? |
+|---|---|
+| The shoes · the coat over her arm · the customer with a sister · the child letting go first · the stone | **No.** |
+| The game of who can say nothing longest | No such game. That hidden children had to keep silent all day is in many accounts; it belongs to all of them. |
+| The Thursdays at the window | No. That a child went on waiting for a parent for years is told by more than one. The Thursdays are yours. |
+| **The cat in the hall** | **Take it out.** Regina Sluszny, a hidden child from Antwerp who is well known in Belgium, tells how it was through the **cats** of the people who then took her in that she came to them. It's a different scene, but the same town, a small girl, a cat, a stranger's house. People there would think of her. Something else has to make a child let go. |
+| **The husband sent to work in France, and the postcard** | **Keep the first, take out the second.** Thousands of Antwerp men were sent there (1, 4). But "from France, a postcard" is exactly how Daniel Goldsmith tells of his father (2). Without it: he goes, and no word comes. |
+
+**What I can't promise:** I know a few dozen testimonies through studies, and there are thousands. The museum in Mechelen should be asked this very question.
+
+**Two things that aren't right yet**
+
+- **Scene 1 is in the fall of 1940. Sheindel is three then,** and nobody expects a child of three to tie her shoes. Either the morning is in the spring of 1942, or at three she only wants to do it *by herself*, and at five she nearly can. The second shows time passing without a word.
+- **A coat in August.** In that heat people wore the star on a jacket or a dress. A light jacket over her arm is less conspicuous than a coat, and she'd want to be inconspicuous.
+
+Right as it is: the kosher butcher (October 1940), standing on the tram, "when I'm six", home by eight, Monday 24 August, and what's said about Thursday the 27th.
+
+**Somebody will ask** where Golda is in 1942.
+
 ## What I read, and what I couldn't
 
 1. *Antwerp Commemorates*, the city's own site: [the persecution](https://www.antwerpcommemorates.be/themes/jodenvervolging-in-antwerpen), [timeline](https://www.antwerpcommemorates.be/timeline). Read. The source of nearly every date. Its own pages differ by a day here and there.
-2. Interview with Daniel Goldsmith (born 1931), Gratz College, 1995, [transcript](https://s3.amazonaws.com/cw8ta1dld.gratz-archive.fs.live/hoha/pdf/GoldsmithDaniel20220902.pdf). First third read. **He weeps at the station. Nothing of his is to be used.**
+2. Interview with Daniel Goldsmith (born 1931), Gratz College, 1995, [transcript](https://s3.amazonaws.com/cw8ta1dld.gratz-archive.fs.live/hoha/pdf/GoldsmithDaniel20220902.pdf). Read, except the last few pages. **He weeps at the station. Nothing of his is to be used.**
 3. A master's thesis on Belgium's hidden children, University of North Texas, which quotes dozens of testimonies. [PDF](https://digital.library.unt.edu/ark:/67531/metadc5468/m2/1/high_res_d/thesis.pdf) Searched, not read through.
 4. D. Styven and V. Vanden Daelen, "The 'Antwerp specificity'", *Belgisch Tijdschrift voor Nieuwste Geschiedenis* 54:1 (2024), pp. 8–39. [PDF](https://repository.uantwerpen.be/docman/irua/4470c7motoM32) Searched.
 5. Two short memoirs of people hidden as small children: Regina Sluszny and Sam Lauber. Read in part.
