@@ -123,3 +123,8 @@ def gown(BP, J0, reach=50., open_=10.5, long=46., quarter=25., waist=104., nv=40
     start = X.reshape(-1, 3)[u]; flat = np.stack([Q[..., 0], -np.abs(Q[..., 1]), .4 * np.sign(Q[..., 1])], -1).reshape(-1, 3)[u] + [0, 138 * k, 0]; col = C.solid(g, (-64, 60, -26), (64, 146, 28), 1.3)
     R = C.drape(flat, start, quads, pin.ravel()[u], [col], frames=frames, mass=mass, stiff=14, bend=bend, air=1.2, thick=.4, fromstart=True)[inv]
     R = np.stack([gaussian_filter(R[..., a_], (.7, .7), mode=('nearest', 'wrap')) for a_ in range(3)], -1); return np.concatenate([R, (Q / k)], -1)
+def tie(fhs, J, front=5.4, back=-5.2, tall=1.7, off=1.15, nu=96, nv=9, lift=0.):
+    """a narrow strip of the same linen over the kerchief: straight across the brow, down behind the ears, its ends knotted at the nape"""
+    e = np.array(J['eye']); th = np.linspace(0, 2 * np.pi, nu, endpoint=False) + np.pi; s = np.linspace(0, 1, nv)[:, None]; c = np.cos(th)[None]; mid = np.where(c > 0, front - .5 + .5 * c ** 2, (front - .5) + (back - front + .5) * step(0, .95, -c)); w = tall * (1 + .10 * np.sin(5 * th + 1)[None]) * (1 - .25 * step(.6, 1, -c)); y = mid + (.5 - s) * w; o = np.stack([0 * y, y, 0 * y - 1.0], -1).reshape(-1, 3).astype(F); d = np.stack([np.sin(th) + 0 * y, 0 * y, np.cos(th) + 0 * y], -1).reshape(-1, 3).astype(F); t = np.full(len(o), 4., F)
+    for _ in range(60): t += -fhs((o + d * t[:, None]).astype(F)) * .8
+    t = t.reshape(nv, nu); t = gaussian_filter(t, (.5, 2.5), mode=('nearest', 'wrap')); t = t + off + 1.9 * step(-.05, -.75, c) + .30 * np.sin(s * np.pi) + .10 * np.sin(s * 11 + 2 * np.sin(2 * th)[None]) + .55 * np.exp(-((c + 1) / .012) ** 2) * np.sin(s * np.pi); return (o.reshape(nv, nu, 3) + d.reshape(nv, nu, 3) * t[..., None]) + e

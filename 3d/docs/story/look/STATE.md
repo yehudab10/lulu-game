@@ -50,10 +50,9 @@ Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it
 Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: a few `_s` people, the rest from `crowd.js`. Flat pictures for beyond 25 m aren't built.
 
 ## Chapter 1, Egypt (27 December)
-Bench: `egypt.html` (`?shot=all|grandpa|hadas|lamb|pair|room`), picture `egypt-first.jpg`; `lamb.html?do=stand|walk|nibble|push|skip|rest|tug`.
-- **There:** Grandpa, Hadas, Tomorrow the lamb (`look/lamb.js`), the room at night (`house.py`), the pair of sandals, eight painted surfaces of its own (`surf/egypt`, instead of `surf/surf`, so no more memory: `makeLook(R, { surf: "surf/egypt", things: "things/egypt" })`). Whoever sits or kneels has a lap now (`rig.js › lap`), in Spain too.
-- **Not yet:** Atara and her kerchief, the baby, Chanan, Meryt, Senbi, the row; stubble, first light, the full moon outside; the hands that drill; the way in.
-- **After the facts file:** the tunic (one wide rectangle, a sash), bare feet, the bench with its mat, the brick's size, an open bowl for a lamp, brown skin (`nile` tones).
-- **Looks cheap still:** where sleeve and body of the tunic meet there is a hard edge (it should be simulated as the one piece it is); Grandpa's beard is one piece; the girl's hair is a smooth cap from the side; soft dark smudges in the baked light on the wall.
-- **Not right yet:** the sandals: real ones are coiled grass, 28–30 cm, with one strap from the heel's sides over the instep and a thin one down between the toes. Ours are striped reed with loops. After thirty years they'd be browner.
+Bench: `egypt.html` (`?shot=all|three|grandpa|hadas|atara|lamb|pair|room`), picture `egypt-first.jpg`; `lamb.html?do=stand|walk|nibble|push|skip|rest|tug`.
+- **There:** Grandpa, Hadas, Atara with her kerchief, Tomorrow the lamb (`look/lamb.js`, `await look.lamb()`), the room at night (`house.py`), the pair of sandals, eight painted surfaces of its own (`makeLook(R, { surf: "surf/egypt", things: "things/egypt" })`, in place of the Spanish ones). Whoever sits or kneels has a lap (`rig.js › lap`), in Spain too. The whole room with everybody: 29 MB of pictures on MEDIUM.
+- **After the facts file:** the dress is ONE wide piece, folded at the shoulders and held by a sash, and falls as that (`over.py › gown`); coiled-grass sandals, 29 cm, a strap over the instep and one between the toes; bare feet; the bench with its mat; the brick's size; an open bowl for a lamp; brown skin (`nile` tones).
+- **Not yet:** the baby, Chanan, Meryt, Senbi, the row; stubble, first light, the full moon outside; the hands that drill; the way in.
+- **Looks cheap still:** pointed ends at some sleeve hems (Hadas's right elbow); Grandpa's beard is one piece; the girl's hair is a smooth cap from the side; soft dark smudges in the baked light on the wall; the lamb's fleece doesn't move.
 - **Not checked:** a real phone.
