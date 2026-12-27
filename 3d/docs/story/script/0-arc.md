@@ -1,7 +1,7 @@
 # The whole story, on one page
 
 > *In loving memory of*
-> *Sarah Tyberg*
+> *Sarah Tyberg a"h*
 
 *These two lines stand by themselves before the first evening, and again on the very last page. Nothing funny comes directly before or after them, and nothing else is on the picture with them.*
 
