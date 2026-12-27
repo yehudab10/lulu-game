@@ -115,7 +115,7 @@ function stay(tower) {
     else if (had.way !== "crooked") setTimeout(() => { try { if (W().tk && !RD.on) ctx.phone.text({ from: "Mrs. Tzenner", emoji: "🎙️", color: "#2F8F8B", msg: L.kept, thread: "SCHLEP-X", need: true, dur: 6 }); } catch (e) { /* no phone */ } }, 9000);
 }
 on("run:start", e => { if (!MW.S || !MW.S.now) return; const back = !!(e && e.opts && e.opts.pickup); if (!back || !can()) { stay(back); return; } MW.back = "wait"; shut(); setTimeout(() => { if (MW.back === "wait") { MW.back = false; stay(false); } }, 0); });
-on("pickup:back", e => { if (!MW.S || !MW.S.now) return; if (!e || e.big !== "moon" || !can()) { MW.back = false; stay(!!e && e.big === "moon"); return; } MW.back = "on"; wake(); });
+on("pickup:back", e => { if (!MW.S || !MW.S.now) return; try { ctx.foot.debug.F.introSaid = true; } catch (x) { /* she says it, then */ } if (!e || e.big !== "moon" || !can()) { MW.back = false; stay(!!e && e.big === "moon"); return; } MW.back = "on"; wake(); });
 /** Behind her eyelids: the site, the ship, the ground, and she on it where she stood. */
 async function wake() {
     const N = MW.S.now, job = N.way === "job"; if (job) hold(true); let up = false, out = null; MW.pay = null;

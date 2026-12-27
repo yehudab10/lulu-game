@@ -14,7 +14,7 @@ export const PIC = {
 };
 // ── 🚩 the flag ──
 export const FLAG = {
-    here: "Put the flag here", in: "This one", pick: { touch: "Swipe: ← → another cloth · ↑ ↓ another edge", key: "← → another cloth · ↑ ↓ another edge" }, push: "Push it in", tug: "Give it a shake", fix: "Straighten the flag",
+    here: "Plant the flag", in: "This one", pick: { touch: "Swipe: ← → another cloth · ↑ ↓ another edge", key: "← → another cloth · ↑ ↓ another edge" }, push: "Push it in", tug: "Give it a shake", fix: "Straighten the flag",
     six: "Ima packed six tablecloths. In case.", up: ["I push it down, it pushes me up!", "Down. No. DOWN. Not me!"], late: "When I come down. THEN push.", good: ["Ha! With my whole weight. Both pounds of it.", "That went in!"], in3: "It's in. It's not going anywhere. It's the only one of us.",
     wave: ["There's no wind. It just doesn't know how to stop.", "It's still going. Look at it. Somebody tell it."], mine: ["There. Now it's somewhere.", "Now you can tell people: left at the tablecloth."], fixed: ["Straight. A little to the left. …Now it's me who's crooked.", "There. You were slouching."],
 };
@@ -32,3 +32,5 @@ export const IMA = {
 };
 // ── 🥔 ──
 export const STONE = { take: "Pick up the potato", said: "It's a potato! …It's a stone. It's a very good stone." };
+/** The same words on a finger's button: fourteen letters fit on one */
+export const SHORT = { "Lay the tablecloth": "Tablecloth", "Sit down and eat": "Sit down", "Hold: Shake it out": "Shake it out", "Throw a piece up": "Throw one", "Last one. High": "Throw it high", "Give it a shake": "Shake it", "Straighten the flag": "Straighten it", "Put your helmet on the glass": "Lean in", "Pick up the phone": "Pick up", "Pick up the potato": "Pick it up" };
