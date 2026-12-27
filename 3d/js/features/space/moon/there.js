@@ -277,4 +277,6 @@ export async function back(o) {
     const up = (async () => { if (!(await wait(() => on.over || (on.ready >= 2 && on.suit && on.act), 80)) || on.over) return; const M = MW.api && (await MW.api.load()); if (M && M.Far) await wait(() => on.over || M.Far.made(on), 40); if (on.over) return; if (!(M && M.Far && M.Far.land(on) && Ground.begin(on, at))) Ground.drop(on, at); on.back = true; if (!at && on.moon.cam) on.moon.cam.mix = 1; const f0 = on.frames || 0; await wait(() => on.over || (on.frames || 0) > f0 + 5, 20); if (!on.over) o.awake(); })();
     up.catch(e => { console.error("[space moon] wake", e); try { if (!on.over) finish(on, "abort", "wake"); } catch (x) { /* it ends by itself */ } }); return p;
 }
+/** For the town (town.js), whose things are done with the same hands */
+export const HANDS = Object.assign(Object.create(null), { T, SEAT, ptr, take, free, hop, shot, hands, how, talk, later, quiet });
 export const thereDebug = { T, table, rules, line, mayStand, Picnic, Plant, Hello, Chicken, answer, SEAT, ptr };

@@ -5,7 +5,7 @@
 //
 //  ctx.space.moon = { live(), on (she is on the ground up there), load(), back(), S, debug }
 import { ctx } from "../../../core/ctx.js";
-import { SWITCH, blank } from "./moon-data.js";
+import { SWITCH, TOWN, blank } from "./moon-data.js";
 import { RD } from "../orbit/ride.js";
 import * as Ways from "./ways.js";
 import * as After from "./after.js";
@@ -15,7 +15,7 @@ let S = blank(), M = null, coming = null;
 /** Everything of the moon asks this first. */
 export const live = () => SWITCH.on && !!ctx.space && ctx.space.live();
 /** Its code → Promise<the module>. Lost on the way: thrown, and asked for again the next time. */
-export const load = () => (M ? Promise.resolve(M) : coming || (coming = import("./all.js").then(m => { M = m; coming = null; return m; }, e => { coming = null; throw e; })));
+export const load = () => (M ? Promise.resolve(M) : coming || (coming = import("./all.js").then(m => (TOWN.on ? import("./town.js").then(t => (m.Ground.setThere(t.over(m.There)), m), e => { console.warn("[space moon] the town", e); return m; }) : m)).then(m => { M = m; coming = null; return m; }, e => { coming = null; throw e; })));
 export const api = {
     live, load, get on() { return !!(RD.on && RD.on.moon && RD.on.moon.on); }, get S() { return S; },
     /** After a refresh up there: the rest of her trip, from where she stood. → Promise<the ride's result | null> (there.js › back) */

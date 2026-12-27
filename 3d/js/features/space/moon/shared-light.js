@@ -44,7 +44,7 @@ export function hairOf(hex, out) { out.set(hex || "#5A3420"); const m = Math.max
 const _l = [0, 0, 0, 0]; let _sink = 0, _lean = 0;
 function limbs(N, t) {
     const P = POSE[N.act] && POSES[POSE[N.act]], e = N.em && t - N.em.at < EM[N.em.g].s ? EM[N.em.g].a(t - N.em.at) : null, v = Math.min(3.6, N.v || 0); _sink = 0; _lean = 0.05 * v;
-    if (P) { _l[0] = P.ThighL[0] + 0.5 * (P.ShinL[0]); _l[1] = P.ThighR[0] + 0.5 * (P.ShinR[0]); _l[2] = P.UpperArmL[0] + 0.5 * P.ForeArmL[0]; _l[3] = P.UpperArmR[0] + 0.5 * P.ForeArmR[0]; _lean = P.Spine[0]; _sink = N.act === "sit" || N.act === "eat" ? 0.66 : N.act === "plant" || N.act === "catch" ? 0.22 : 0; if (_sink > 0.6) _l[0] = _l[1] = -1.45; }
+    if (P) { _l[0] = P.ThighL[0] + 0.5 * (P.ShinL[0]); _l[1] = P.ThighR[0] + 0.5 * (P.ShinR[0]); _l[2] = P.UpperArmL[0] + 0.5 * P.ForeArmL[0]; _l[3] = P.UpperArmR[0] + 0.5 * P.ForeArmR[0]; _lean = P.Spine[0]; _sink = N.act === "sit" || N.act === "eat" ? 0.66 : N.act === "chair" ? 0.26 : N.act === "plant" || N.act === "catch" ? 0.22 : 0; if (_sink > 0.6) _l[0] = _l[1] = -1.45; }
     else if (N.y > 0.3) { _l[0] = -0.55; _l[1] = -0.15; _l[2] = -0.5; _l[3] = -0.5; } else { const a = Math.sin(N.ph || 0) * 0.62 * Math.min(1, v / 1.6); _l[0] = a; _l[1] = -a; _l[2] = -a * 0.7 - 0.08; _l[3] = a * 0.7 - 0.08; }
     if (e) { if (e.UpperArmL) _l[2] = e.UpperArmL[0] + (e.ForeArmL ? e.ForeArmL[0] * 0.3 : 0); if (e.UpperArmR) _l[3] = e.UpperArmR[0] + (e.ForeArmR ? e.ForeArmR[0] * 0.3 : 0) + (N.em.g === 0 ? 0.16 * Math.sin((t - N.em.at) * 9) : 0); } return _l;
 }
