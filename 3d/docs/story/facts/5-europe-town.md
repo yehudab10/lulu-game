@@ -67,7 +67,7 @@ Marks as in the other files: **[C]** certain · **[L]** likely · **[D]** disput
 | **The husband** | The outline doesn't mention one. Men were sent to work in northern France from the spring on, and most of them were later deported. [C] (1, 4) An empty chair and a postcard would be true. **The postcard in (2) is a real one: not its words.** |
 | **The three Thursdays** | True to what children tell: they waited, and then the waiting got thinner. It's the best thing in the outline, and the hardest. |
 
-## Does anything in the outline resemble a real person? (commit `eb904ec4`)
+## Does anything in the outline resemble a real person? (commits `eb904ec4`, `3ca18541`)
 
 I read the rest of (2) for this, and searched the two studies (3, 7) and the short memoirs (5) for each detail.
 
@@ -75,11 +75,15 @@ I read the rest of (2) for this, and searched the two studies (3, 7) and the sho
 |---|---|
 | The shoes · the coat over her arm · the customer with a sister · the child letting go first · the stone | **No.** |
 | The game of who can say nothing longest | No such game. That hidden children had to keep silent all day is in many accounts; it belongs to all of them. |
+| The game "What's your name?" | Common to many: parents or the people who fetched the children taught them a new name. No single person. |
+| The family on the second floor whose door is open one morning | Common to many. No single person. |
+| A small bag packed for the child | Common to many (7). **Three things, and one taken out again:** not found. |
+| The word "Thursday" at the door | No. |
 | The Thursdays at the window | No. That a child went on waiting for a parent for years is told by more than one. The Thursdays are yours. |
 | **The cat in the hall** | **Take it out.** Regina Sluszny, a hidden child from Antwerp who is well known in Belgium, tells how it was through the **cats** of the people who then took her in that she came to them. It's a different scene, but the same town, a small girl, a cat, a stranger's house. People there would think of her. Something else has to make a child let go. |
 | **The husband sent to work in France, and the postcard** | **Keep the first, take out the second.** Thousands of Antwerp men were sent there (1, 4). But "from France, a postcard" is exactly how Daniel Goldsmith tells of his father (2). Without it: he goes, and no word comes. |
 
-**What I can't promise:** I know a few dozen testimonies through studies, and there are thousands. The museum in Mechelen should be asked this very question.
+**How much I read, so that nobody takes "no" for more than it is.** One interview nearly whole (2). Three more interviews in the Washington museum's collection (9), and three short memoirs, only in part or by searching for words. Two studies that quote several dozen testimonies (3, 7), also by searching for words, not from cover to cover. No video, and nothing told by a mother from Antwerp herself. There are thousands of testimonies. "No" means "not in what I saw". The museum in Mechelen should be asked this very question before anything is public.
 
 **Two things that aren't right yet**
 
@@ -100,5 +104,7 @@ Right as it is: the kosher butcher (October 1940), standing on the tram, "when I
 6. On the underground paper *De Vrijschutter*: **summary only.** Must be checked before anyone in the story knows it.
 7. A doctoral dissertation, University of North Texas, on child rescue in Western Europe, quoting Andrée Geulen. [PDF](https://digital.library.unt.edu/ark:/67531/metadc149581/m2/1/high_res_d/dissertation.pdf) Searched.
 
-**Not read, and it matters:** the voices of the **mothers**. Those who gave a child away and were killed left almost nothing; I found none for Antwerp. Nor could I hear the USC Shoah Foundation's or Yad Vashem's recordings, or read Lieven Saerens's big book on Antwerp or Sylvain Brachfeld's collections of the children's own accounts. **The museum at Kazerne Dossin in Mechelen is whom to ask:** they'd know a historian of this town, and they'd be the ones hurt if we got it wrong.
 8. Harry Markowicz, essays in the US Holocaust Memorial Museum's *Echoes of Memory*. One read in part; the sentence about parents not being told is from a **summary**.
+9. Three interviews in the US Holocaust Memorial Museum's collection: [RG-50.030*0102](https://collections.ushmm.org/oh_findingaids/RG-50.030.0102_trs_en.pdf), [RG-50.106*0197](https://collections.ushmm.org/oh_findingaids/RG-50.106.0197_01_tcn_en.pdf), [RG-50.106*0232](https://collections.ushmm.org/oh_findingaids/RG-50.106.0232_02_trs_en.pdf) (second part only). Searched for words, not read through.
+
+**Not read, and it matters:** the voices of the **mothers**. Those who gave a child away and were killed left almost nothing; I found none for Antwerp. Nor could I hear the USC Shoah Foundation's or Yad Vashem's recordings, or read Lieven Saerens's big book on Antwerp or Sylvain Brachfeld's collections of the children's own accounts. **The museum at Kazerne Dossin in Mechelen is whom to ask:** they'd know a historian of this town, and they'd be the ones hurt if we got it wrong.
