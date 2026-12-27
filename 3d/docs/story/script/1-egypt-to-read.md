@@ -36,21 +36,23 @@ He won't say more about it.
 
 At sunrise you're in the field gathering straw. Nobody has made you do it since the fall, but nobody has told your hands. Your neighbor **Meryt** is there too. She's Egyptian, and poor, and this year took her field and all her animals. On the way home she walks ahead of you. Whenever she isn't looking, you lose a handful of straw where she'll find it. If she turns around, you hold on tight. "You carry like a donkey with three legs," she says. She has known for a long time. Her mother did the same for yours.
 
-At noon you sit with your ear against the wall. On the other side Meryt is telling her eldest, **Nakht**, the story he always wants. Eighty years ago, when baby boys weren't allowed to live, there was one on the other side of this wall, and he screamed. So Meryt's grandmother took a brick out. Whenever somebody came to look, the baby went through the wall in a basket.
+At noon you sit with your ear against the wall. On the other side Meryt is telling her eldest, **Senbi**, the story he always wants. Eighty years ago, when baby boys weren't allowed to live, there was one on the other side of this wall, and he screamed. So Meryt's grandmother took a brick out. Whenever somebody came to look, the baby went through the wall in a basket.
 
 "I did not scream," whispers Grandpa, who has his ear on the wall next to yours.
 
-Then Nakht asks, "Is it true, what they say about tonight? About the eldest?"
+Then Senbi asks, "Is it true, what they say about tonight? About the eldest?"
 
 It takes his mother a long time to answer. She says, "Eat."
 
-In the afternoon everybody has been told to ask their neighbors for things. Silver, gold, clothes. You stand in Meryt's room with a bowl of lentils that you've made too many of, and look around, and she looks around, and there's nothing there but a pot. You both laugh until the lentils spill. Then she gives you her grandmother's scarf.
+In the afternoon Grandpa makes something out of Hadas's stone: a weight for a spindle. "If we go, she'll need one," he says. "If we stay, she'll need one." He holds it and you drill, slowly, back and forth. He looks at you through the hole. "Look at that. In the middle." He gives it a twist, and it turns quite straight, without a sound.
+
+Then everybody has been told to ask their neighbors for things. Silver, gold, clothes. You stand in Meryt's room with a bowl of lentils that you've made too many of, and look around, and she looks around, and there's nothing there but a pot. Through the wall one hears the lamb. She knows what he's for; to her people he's holy. "I've only told him to be quiet," she says. You both laugh until the lentils spill. Then she gives you her grandmother's scarf.
 
 "Are you coming back?" she asks. You hold the button and say as much of the truth as you can.
 
 Then they're all standing in the room, and nobody sits down. Hadas is holding the lamb's rope. "Where's he going?" she asks.
 
-You hold the button and tell her, as far as you can. The rest her father tells her, big, slow Hanan, who has got up for the lamb four nights in a row. Tonight they're going to eat him. It's his blood that goes on the door, so that it passes by this house. "I'm going to do it, nobody else," he says. "I'm quick, and he knows me."
+You hold the button and tell her, as far as you can. The rest her father tells her, big, slow Chanan, who has got up for the lamb four nights in a row. Tonight they're going to eat him. It's his blood that goes on the door, so that it passes by this house. "I'm going to do it, nobody else," he says. "I'm quick, and he knows me."
 
 "Does it hurt?"
 
@@ -58,7 +60,7 @@ You hold the button and tell her, as far as you can. The rest her father tells h
 
 "And if we just keep him?"
 
-Hanan doesn't know what to say to that. Grandpa does. "Nothing's to be left till the morning," he says. "I've been keeping something for tomorrow for thirty years. Look at it." And he holds up the sandals.
+Chanan doesn't know what to say to that. Grandpa does. "Nothing's to be left till the morning," he says. "I've been keeping something for tomorrow for thirty years. Look at it." And he holds up the sandals.
 
 You have your hand around hers, around the rope. Nobody takes it from her. Then she does what she told you this morning. She lets go.
 
@@ -68,7 +70,7 @@ You have your hand around hers, around the rope. Nobody takes it from her. Then 
 
 "I'd have named him anyway."
 
-Toward evening Hanan stands in the doorway with a bunch of hyssop and touches the two posts and the beam. Hadas looks at it for a long time, and nods. You knead dough in the big bowl. It has no time to get big. You pack.
+Toward evening Chanan stands in the doorway with a bunch of hyssop and touches the two posts and the beam. Hadas looks at it for a long time, and nods. You pack. Everyone has to have shoes on, but Grandpa has no teeth left for the meat. "I can't chew it," he says. "Then I don't need the shoes."
 
 **Night.** One sees only feet, in sandals, standing. Two of them are bare. "Why do I have to stand?" asks Grandpa. "I've been standing for eighty years." They have sticks in their hands and belts on. The leaves are so bitter that everyone's crying and laughing. "He was good company," says Grandpa. "Nothing for tomorrow."
 
@@ -76,7 +78,7 @@ Toward evening Hanan stands in the doorway with a bunch of hyssop and touches th
 
 "No," says Grandpa, and hears it himself. "There'll be a morning."
 
-The door's barred, and nobody may go out before morning. Outside in the moonlight lies the yellow dog who barks at everything, wide awake, and doesn't make a sound. Everyone's asleep in their sandals. Only Grandpa's sitting there with Hadas's stone. He's making her a weight for a spindle. "If we go, she'll need one," he says. "If we stay, she'll need one." He holds the stone and you turn the drill, slowly, back and forth.
+The door's barred, and nobody may go out before morning. Outside in the moonlight lies the yellow dog who barks at everything, wide awake, and doesn't make a sound. Everyone's asleep in their sandals. Only Grandpa's sitting by the wall with the stone in his hand, and you're rocking the baby with your foot.
 
 And now he tells you. Thirty years ago his friends knocked, at night. *Come on, it's now.* He already had one sandal on. "Your mother was asleep," he says. "She looked so tired. I said, tomorrow." They went without him, and none of them lived. "If I'd put on the other one, you wouldn't be here."
 
@@ -86,19 +88,19 @@ Then there's a shadow in the line of light under the door. Two feet, and next to
 
 She doesn't mention the basket.
 
-You can say something. You can open the door. You can do neither. If you open it, Nakht sits down by the wall next to Grandpa, holds the stone for you, and laughs once. After a while his mother is back. "He should be in his own bed," she says. "I can't sit there and not see him."
+You can say something. You can open the door. You can do neither. If you open it, Senbi sits down by the wall next to Grandpa and plays with the stone. "It doesn't wobble at all," he says. Before midnight his mother is back. "He should be in his own bed," she says. "I can't sit there and not see him."
 
 Later you hear her through the wall. "Talk to me," she says. "Like you did when it was dark." You ask, about what? "You know about what."
 
-So you tell her how to make lentils. Wash them. Take out the little stones. Let them stand. Each turn of the drill is a piece of the sentence. An onion, whole. Not too much fire. And salt only
+So you tell her how to make lentils. Wash them. Take out the little stones. Let them stand. Each time you rock the bowl it's a piece of the sentence. An onion, whole. Not too much fire. And salt only
 
 Somebody cries out next door.
 
-Grandpa's hand slips. That's why the hole isn't in the middle. The stone has limped ever since.
+Grandpa's hand opens. The stone falls, and a piece breaks off. That's why the hole isn't in the middle any more. It has limped ever since.
 
-We don't go through the wall. We don't see anything. It's quiet, and then it isn't quiet anywhere.
+Then it's the next house, and the next, until it's everywhere. Only the dog is silent. We don't go through the wall. We don't see anything.
 
-**Morning.** All the doors open at once. Everybody's on the street with bundles and dough. Inside sits Grandpa, barefoot. You can beg him, or pull, or sit down next to him; it isn't you who does it. Hadas comes in with a strap that's come open. He bends down and ties it for her. And since he's down there anyway, he does his own.
+**Morning.** All the doors open at once. People run from house to house and shout, "Go! Please!" You knead dough in the big bowl as fast as you can. "When does it get big?" asks Hadas. It hasn't got time. It has to come the way it is. Toward noon everybody's standing in the street with bundles and dough, and inside sits Grandpa, barefoot. You can beg him, or pull, or sit down next to him; it isn't you who does it. Hadas comes in with a strap that's come open. He bends down and ties it for her. And since he's down there anyway, he does his own.
 
 After three steps a strap tears, the one that was chewed.
 
@@ -108,9 +110,11 @@ After three steps a strap tears, the one that was chewed.
 
 He laughs without a sound, and his whole face is wet. And there's a rope in the bundle that he packed thirty years ago. It holds.
 
-Meryt's standing at her door. She puts the old basket in your arms. "For the baby," she says. And then, "Go."
+Meryt's standing at her door. "Come with us," you can say to her. She looks back into the dark room. "And who'd stay with him?"
 
-At the edge of the fields everybody stops and turns around once. Yesterday Nakht gave Hadas a straw to whistle on, and she couldn't do it. She wets it and blows. And it whistles. She spins around to show him.
+She puts the old basket in your arms. "For the baby," she says. And then, "Go."
+
+At the edge of the fields everybody stops and turns around once. Yesterday Senbi gave Hadas a straw to whistle on, and she couldn't do it. She wets it and blows. And it whistles. She spins around to show him.
 
 You take her hand.
 

@@ -21,12 +21,12 @@ A family, and an Egyptian neighbor on the other side of the wall. The owner of t
 *If it may not be seen:* one sees only the girl, looking.
 
 **3. The meal.**
-*Now:* they stand, with belts, shoes and sticks. One sees roasted meat, flat bread and bitter leaves. The player lets the mother take a bite of the leaves. Everybody's eyes run, and they have to laugh. The old man grumbles about having to stand, and is barefoot because he doesn't believe it yet. No blessing is heard.
-*Question:* is it right that no blessing is heard, or should one see that something was said? May the player do the eating?
+*Now:* they stand, with belts, shoes and sticks. One sees roasted meat, flat bread and bitter leaves. The player lets the mother take a bite of the leaves. Everybody's eyes run, and they have to laugh. The old man grumbles about having to stand. He's barefoot: he has no teeth and can't eat even an olive's worth, so he says he doesn't need the shoes (we're thinking of Rashi on Shemos 12:4). No blessing is heard.
+*Question:* does the joke about the shoes hold? Is it right that no blessing is heard, or should one see that something was said? May the player do the eating?
 *If no:* one only watches.
 
 **4. The neighbor's knock.** This is the most important one.
-*Now:* before midnight the Egyptian neighbor asks whether her eldest son may sit in their house. Eighty years ago her grandmother saved the old man of this family. The player can talk to her through the door and can also open it. If it's opened, the boy sits there for a while, and then his mother takes him home again, because she can't bear not to see him. Later one hears a cry through the wall. One doesn't see the boy again, and nobody says that anything was right or wrong. The midrash (Shemos Rabbah 18:2, as we've been told; it's still to be read in the original) tells of Egyptians who brought their firstborn into Jewish houses. While he's there the boy asks if there's any meat left, and the old man says, "No. There isn't supposed to be."
+*Now:* before midnight the Egyptian neighbor asks whether her eldest son may sit in their house. Eighty years ago her grandmother saved the old man of this family. The player can talk to her through the door and can also open it. If it's opened, the boy sits there for a while, and then his mother takes him home again, because she can't bear not to see him. Later one hears a cry through the wall. One doesn't see the boy again, and nobody says that anything was right or wrong. The midrash (Shemos Rabbah 18:2) tells of Egyptians who brought their firstborn into Jewish houses, and it didn't help: the boy died there. In our story his mother comes to get him before midnight. While he's there the boy asks if there's any meat left, and the old man says, "No. There isn't supposed to be."
 *If the door may not open:* they only talk through it.
 *If she may not ask:* she only stands outside for a while, and both women know it. Then she goes home. The cry stays.
 *If the cry may not be there either:* it gets quiet, and one sees only the hand on the wall.
@@ -41,7 +41,7 @@ A family, and an Egyptian neighbor on the other side of the wall. The owner of t
 *If she may not find it hard:* she asks plainly, and it's the neighbor who starts to laugh.
 
 **7. The old man who doesn't believe it.**
-*Now:* when he hears that Moshe says it's tonight, he says, "Moshe. We're the same age. He got the river, I got the wall," and "Wake me when it's tomorrow." It's meant fondly. Thirty years ago he nearly went with the men who left too early (Sanhedrin 92b) and stayed at home. In the end he puts on his sandals and goes.
+*Now:* when he hears that Moshe says it's tonight, he says, "Moshe. We're the same age. He got the river, I got the wall," and "Wake me when it's tomorrow." It's meant fondly. Thirty years ago he nearly went with the men who left too early (Sanhedrin 92b) and stayed at home. He says clearly that he wants to go ("I've wanted to for eighty years. When I'm outside, I'll believe it"), because Rashi on 10:22 says of those who didn't want to that they died in the darkness. In the end he puts on his sandals and goes.
 *If those men may not be used:* he says only that people had said it once before.
 *If he may not speak of Moshe like that:* he says only, "They say."
 *If he may not doubt at all:* he's only tired and old, and has trouble with his feet.
@@ -51,7 +51,8 @@ A family, and an Egyptian neighbor on the other side of the wall. The owner of t
 *If no:* she gathers it for the lamb.
 
 **9. The morning.**
-*Now:* nobody opens the door before first light. They carry unrisen dough in a bowl, with bundles on their shoulders and shoes on their feet.
+*Now:* nobody opens the door before first light. In the morning, while the Egyptians are urging them to go, the mother kneads dough, and it has no time to rise. They leave around noon, with the dough on their shoulders, belts on and sticks in their hands. They pass people who are burying their dead; one sees only backs.
+*Work that night:* no work is done after dark. The stone is drilled in the afternoon before. At night the mother only rocks the baby, and the boy plays with the stone like a top.
 *Question:* is something missing that must not be missing (staffs, belts, the way the dough was carried)?
 
 **10. The mirror, and Yosef.**
@@ -59,7 +60,7 @@ A family, and an Egyptian neighbor on the other side of the wall. The owner of t
 *If no:* either can be left out.
 
 **11. The neighbor in the morning.**
-*Now:* she stands at her door, gives them the basket for the baby, and says, "Go." She isn't angry and she doesn't bless them.
+*Now:* the player can say, "Come with us." She answers, "And who'd stay with him?" She gives them the basket for the baby and says, "Go." She isn't angry and she doesn't bless them.
 *If no:* the basket stands on the wall by itself.
 
 ---
