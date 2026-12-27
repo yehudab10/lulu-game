@@ -10,6 +10,6 @@ const trip = r => { const n = api.S.now; return (n && Number.isFinite(n.t) && n.
 hook("prerender", dt => {
     const r = RD.on, m = r && r.moon; if (!m || !m.on || !m.me) { if (rec && !r) rec = ride = null; return; } const S = api.S;
     if (ride !== r) { ride = r; const t = trip(r), old = S.tape && S.tape.t === t ? S.tape : null; if (!old) S.tape = { t, c: "", seen: 0 }; rec = new Recorder(old && unpack(old.c)); }
-    const me = m.me, h = m.G && m.G.h ? m.G.h(me.x, me.z) : 0; if (rec.step(Math.min(dt || 0.033, 0.1), { x: me.x, z: me.z, yaw: me.yaw, y: me.air ? me.y - h : 0 }, (m.hold && m.hold.act) || "")) { S.tape.c = rec.str(); saveSoon(); }
+    const me = m.me, up = m.W && !m.W.leap ? 0 : +me.air || 0; if (rec.step(Math.min(dt || 0.033, 0.1), { x: me.x, z: me.z, yaw: me.yaw, y: up }, (m.hold && m.hold.act) || "")) { S.tape.c = rec.str(); saveSoon(); }
 });
 export const debugRec = { get rec() { return rec; } };
