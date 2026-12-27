@@ -43,10 +43,10 @@ function solids() {
 function ground(G) { if (G.town) return; const h = N.h0 = G.h, n = G.near; G.town = { h, n }; G.near = (x, z, r, out = []) => { const o = n(x, z, r, out) || out; if (N.solid && N.G === G && Math.hypot(x - T0.x, z - T0.z) < 46) for (const b of N.solid) if (Math.abs(b.x - x) < r + b.r && Math.abs(b.z - z) < r + b.r) o.push(b); return o; }; G.h = (x, z) => { const y = h(x, z), g = N.G === G && N.gaz; if (!g) return y; const d = Math.hypot(x - g.x, z - g.z); return d < 1.95 ? Math.max(y, h(g.x, g.z) + 0.155 * clamp((1.95 - d) / 0.12)) : y; }; }
 const names = () => new Map(sharedDebug.ST.L.map(q => [q.uid, q.name]));
 
-function* build(r, G) { const S = sharedDebug.ST; void S; ground(G); const st = new Street(Object.assign(Object.create(G), { h: N.h0 }), tier(), null); yield; N.next = { r, G, st }; st.set(TL.items(), { count: TL.count(), grown: grown(TL.count()) }); yield; for (const _ of st.warm()) yield; const b = TL.D().bag; if (b) { st.shape(KINDS[b.k].id, st.o.fine, 1); yield; } }
+function* build(r, G) { const S = sharedDebug.ST; void S; ground(G); const st = new Street(Object.assign(Object.create(G), { h: N.h0 }), tier(), null); yield; N.next = { r, G, st }; st.set(TL.items(), { count: TL.count(), grown: grown(TL.count()) }); yield; for (const _ of st.warm()) yield; const b = TL.D().bag; if (b) { st.shape(KINDS[b.k].id, st.o.fine, 1); yield; } st.step(0, { x: 0, z: 6.4 }); /* (it stands there already as she comes down) */ }
 const drop = x => { if (x && !x.over) { x.over = true; x.st.dispose(); if (N.st === x.st) { N.st = null; N.solid = null; N.gaz = null; N.G = null; N.r = null; } if (N.next === x) N.next = null; } };
 ready.push(async (r, slice, step, grow) => {
-    if (r.to !== "moon" || r.over || !r.moon || !r.moon.G) return; const G = r.moon.G; TL.fresh(); const list = Promise.race([TL.load(0), new Promise(q => setTimeout(q, 5000))]).catch(() => 0); if (!r.back) await list; if (r.over) return;
+    if (r.to !== "moon" || r.over || !r.mf || !r.mf.G) return; const G = r.mf.G; TL.fresh(); const list = Promise.race([TL.load(0), new Promise(q => setTimeout(q, 5000))]).catch(() => 0); if (!r.back) await list; if (r.over) return;
     const gen = build(r, G); r.trash.push({ dispose() { if (N.next && N.next.r === r) drop(N.next); if (N.now && N.now.r === r) drop(N.now); } }); await (r.back ? slow(gen, slice, null, 14) : grow("moon town", gen)); if (r.over || !N.next) return; const m = N.next.st.mesh; if (r.T < -1) { if (Array.isArray(r.reh)) r.reh.push(m); else r.reh = [m]; } await slice(); ctx.renderer.initTexture(N.next.st.A.tex);
 });
 
@@ -146,10 +146,10 @@ function words(r) {
 /** The basket and the mop stay by the ladder, and are hers again when she comes by */
 function leave(r) { const T = H.T; if (!T.box || !T.pole) return; N.leave = false; H.free(r); N.left = { box: T.box.wait, pole: T.pole && T.pole.wait }; T.box.wait = false; if (T.pole) T.pole.wait = false; }
 function gather(r) { const T = H.T, m = r.moon.me; if (!T.box || T.act || N.C) return; if (N.left.box && !did("ate") && dist(T.box.g.position, m) < 2.6) { N.left.box = false; T.box.held = true; r.moon.G.cast(T.box.g, "live"); r.moon.G.changed(); Hum.pop(0.02); } if (N.left.pole && T.pole && dist(T.pole.g.position, m) < 2.6) { N.left.pole = false; T.pole.held = true; } }
-function begin(r, There) {
+function begin(r, There, been) {
     const M = r.moon, G = M.G; if (!N.next || N.next.r !== r || N.next.G !== G) { if (!N.next || N.next.G !== G) TL.fresh(); const g = build(r, G); while (!g.next().done); r.trash.push({ dispose() { if (N.now && N.now.r === r) drop(N.now); } }); TL.load(0).catch(() => 0); } if (N.now && N.now !== N.next) drop(N.now); N.now = N.next; N.next = null; N.r = r; N.G = G; N.st = N.now.st; N.t = 0; N.key = null; N.C = null; N.leave = false; N.left = { box: false, pole: false }; N.lonely = 0;
     There.rules.free = N.free || (N.free = (f => (x, z) => !inTown(x, z, 1) && f(x, z))(There.rules.free)); const s = sharedDebug.ST.on || sharedDebug.ST.next; N.st.shade = s && s.shade ? s.shade : null; lay(); const d = TL.D(), way = MW.S.now && MW.S.now.way;
-    if (!d.bag && !did("thing") && way && way !== "test" && !TL.L.skip) { TL.buy(MW.S.n % 2 ? 1 : 0); } if (d.bag && MW.S.now) { N.C = new Carry(r, d.bag); N.leave = true; leave(r); H.later(r.back ? 1.5 : 5.2, () => { if (N.C) H.talk(["L", SAID.out[N.C.id] || one(SAID.out.any), 0.8]); }); H.later(r.back ? 9 : 13, () => { if (N.C && dist(r.moon.me, T0) > 34) say(SAID.where); }); TL.say(d.bag.k); } else TL.say(-1);
+    if (!d.bag && !been && !did("thing") && way && way !== "test" && !TL.L.skip) { TL.buy(MW.S.n % 2 ? 1 : 0); } if (d.bag && MW.S.now) { N.C = new Carry(r, d.bag); N.leave = true; leave(r); H.later(r.back ? 1.5 : 5.2, () => { if (N.C) H.talk(["L", SAID.out[N.C.id] || one(SAID.out.any), 0.8]); }); H.later(r.back ? 9 : 13, () => { if (N.C && dist(r.moon.me, T0) > 34) say(SAID.where); }); TL.say(d.bag.k); } else TL.say(-1);
 }
 function step(r, dt, I) {
     const a = performance.now(), M = r.moon, m = M.me, T = H.T, G = M.G, st = N.st; if (!st || N.r !== r || !M.on) return; N.t += dt; const s = sharedDebug.ST.on; if (!st.shade && s && s.shade) { st.shade = s.shade; st.again = true; st.shAgain = true; }
@@ -167,7 +167,7 @@ function others(st) {
 }
 export function over(There) {
     return {
-        start(r) { There.start(r); N.told = null; N.sent = 0; try { begin(r, There); } catch (e) { console.error("[moon town] start", e); } },
+        start(r) { const been = did("down"); There.start(r); N.told = null; N.sent = 0; try { begin(r, There, been); } catch (e) { console.error("[moon town] start", e); } },
         step(r, dt, I) { There.step(r, dt, I); try { step(r, dt, I); } catch (e) { if (!N.err) { N.err = e; console.error("[moon town]", e); } } },
         words(r) {
             const T = H.T, m = r.moon.me; if (N.C && !T.act) { if (T.call && T.call.st === "ring") return There.words(r); T.do = null; const n = TL.L.held && TL.L.held.n; if (n != null && m.air < 0.05 && dist(LOTS[n % P], m) < 1.9 + N.C.r) { T.do = () => { T.act = new Place(r); }; return USE.down; } return ""; }
