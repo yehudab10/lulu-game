@@ -1,5 +1,10 @@
 # The whole story, on one page
 
+> *In loving memory of*
+> *Sarah Tyberg*
+
+*These two lines stand by themselves before the first evening, and again on the very last page. Nothing funny comes directly before or after them, and nothing else is on the picture with them.*
+
 ## The thing
 
 A small round piece of limestone with a hole in it, the size of a walnut cut in half. It is the weight of a hand spindle: it keeps the stick turning while wool becomes thread. For thousands of years almost every house had one, until machines did it. It isn't holy, it isn't worth anything, and nobody has ever stolen it. That is how it's still here.
