@@ -134,7 +134,7 @@ Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM
 A cam's `hide: [...]` takes names of people too (`"her"`, `"hadas"`), not only parts of the piece: for as long as that picture lasts.
 
 ## Gray here, real there
-A chapter's `real: { scenes: ["tomorrow"], make: async gray => … }` names the scenes that have their real look; `make` gives the same chapter with other pieces, people and lights (egypt/real.js over look/engine.js). The map is put up anew at the seam, facts and place are kept. `&gray=1` = all gray, `&look=low|medium|high`. A person or thing nobody has made is a gray one in the room's light (look/dress.js). `K.place(file, { half, parts, more })`: a file turned half round, some of its baked mesh as things (the bowl, the bundle), spots and walls from the table.
+A chapter's `real: { scenes: { tomorrow: "dawn", asking: "drill" }, make: async (gray, set) => … }` names the scenes that have their real look and the set each one is played in (one set = the same people and light); `make` gives the same chapter with other pieces, people and lights (egypt/real.js over look/engine.js). The map is put up anew at the seam, facts and place are kept. `&gray=1` = all gray, `&look=low|medium|high`. A person or thing nobody has made is a gray one in the room's light (look/dress.js). `K.place(file, { half, parts, more })`: a file turned half round, some of its baked mesh as things (the bowl, the bundle), spots and walls from the table.
 
 ## A thumb that only taps
 A wait that ends by itself must not start over with every press: ask `hold.long` (this press has lasted 0.35 s), not `hold.down`. Test `storythumb` taps through the whole of Egypt without holding or walking once.
