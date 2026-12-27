@@ -11,17 +11,18 @@ For each question: what the scene does now, and what we'd do if the answer is no
 A family, and an Egyptian neighbor on the other side of the wall. The owner of the game wants what is written in the Torah, the Gemara and the midrash to be shown where it helps the story, plainly and seriously, and always with its source for players to look up. Moshe is spoken of and never seen. Hashem has no voice. Nobody says a verse or a blessing. No plague is shown as an effect, and nobody is seen dying. We don't go past the edge of the fields; there's no sea.
 
 **1. The lamb.**
-*Now:* he's in the house for four days, tied by the bed. The little girl calls him Tomorrow and loves him. On the last afternoon she asks where he's going, and her parents tell her the truth: that he'll be eaten tonight, that his blood goes on the door, and that the house will be passed over. "Why him?" The father says, "Because it's from him, what goes on the door. So that it says who's in here." The grandfather says, "Nothing's to be left till the morning." She lets go of the rope herself. The father carries him out. The killing isn't shown.
+*Now:* he's in the house for four days, tied by the bed. The little girl calls him Tomorrow and loves him. On the last afternoon she asks where he's going, and her parents tell her the truth: that he'll be eaten tonight, that his blood goes on the door, and that the house will be passed over. "Why him?" The father says, "Because it's from him, what goes on the door. So that WE know who's in here" (we're thinking of Rashi on 12:13). The grandfather says, "Nothing's to be left till the morning." She lets go of the rope herself. The father carries him out. The killing isn't shown.
 *Question:* is what they tell the child right, and is anything in it wrong or missing?
 *If he may not have a name:* they call him "the lamb".
 
 **2. The door.**
 *Now:* one sees from inside, from behind, how the father dips a bunch of hyssop into a bowl and touches the two posts and the beam. Nobody speaks. The player has no part in it.
-*Question:* from inside or from outside? With a bowl, or from the threshold?
+He does it on the inside, following Rashi on 12:13.
+*Question:* is it right that we show that opinion?
 *If it may not be seen:* one sees only the girl, looking.
 
 **3. The meal.**
-*Now:* they stand, with belts, shoes and sticks. One sees roasted meat, flat bread and bitter leaves. The player lets the mother take a bite of the leaves. Everybody's eyes run, and they have to laugh. The old man grumbles about having to stand. He's barefoot: he has no teeth and can't eat even an olive's worth, so he says he doesn't need the shoes (we're thinking of Rashi on Shemos 12:4). No blessing is heard.
+*Now:* three neighbors have come over, because one household is too small for a lamb. They stand, with belts, shoes and sticks. One sees roasted meat, flat bread and bitter leaves. The player lets the mother take a bite of the leaves. Everybody's eyes run, and they have to laugh. The old man grumbles about having to stand. He's barefoot: he has no teeth and can't eat even an olive's worth, so he says he doesn't need the shoes (we're thinking of Rashi on Shemos 12:4). No blessing is heard.
 *Question:* does the joke about the shoes hold? Is it right that no blessing is heard, or should one see that something was said? May the player do the eating?
 *If no:* one only watches.
 
@@ -52,7 +53,7 @@ A family, and an Egyptian neighbor on the other side of the wall. The owner of t
 
 **9. The morning.**
 *Now:* nobody opens the door before first light. In the morning, while the Egyptians are urging them to go, the mother kneads dough, and it has no time to rise. They leave around noon, with the dough on their shoulders, belts on and sticks in their hands. They pass people who are burying their dead; one sees only backs.
-*Work that night:* no work is done after dark. The stone is drilled in the afternoon before. At night the mother only rocks the baby, and the boy plays with the stone like a top.
+*Work that night:* no work is done after dark. The stone is drilled in the morning before. At night the mother only rocks the baby, and the boy plays with the stone like a top.
 *Question:* is something missing that must not be missing (staffs, belts, the way the dough was carried)?
 
 **10. The mirror, and Yosef.**

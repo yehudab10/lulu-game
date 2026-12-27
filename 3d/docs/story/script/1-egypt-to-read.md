@@ -36,7 +36,13 @@ He won't say more about it.
 
 At sunrise you're in the field gathering straw. Nobody has made you do it since the fall, but nobody has told your hands. Your neighbor **Meryt** is there too. She's Egyptian, and poor, and this year took her field and all her animals. On the way home she walks ahead of you. Whenever she isn't looking, you lose a handful of straw where she'll find it. If she turns around, you hold on tight. "You carry like a donkey with three legs," she says. She has known for a long time. Her mother did the same for yours.
 
-At noon you sit with your ear against the wall. On the other side Meryt is telling her eldest, **Senbi**, the story he always wants. Eighty years ago, when baby boys weren't allowed to live, there was one on the other side of this wall, and he screamed. So Meryt's grandmother took a brick out. Whenever somebody came to look, the baby went through the wall in a basket.
+At home Grandpa makes something out of Hadas's stone: a weight for a spindle. "If we go, she'll need one," he says. "If we stay, she'll need one." He holds it and you drill, slowly, back and forth. He looks at you through the hole. "Look at that. In the middle." He gives it a twist, and it turns quite straight, without a sound.
+
+Then everybody has been told to ask their neighbors for things. Silver, gold, clothes. You stand in Meryt's room with a bowl of lentils that you've made too many of, and look around, and she looks around, and there's nothing there but a pot. Through the wall one hears the lamb. She knows what he's for; to her people he's holy. "I've only told him to be quiet," she says. You both laugh until the lentils spill. Then she gives you her grandmother's scarf.
+
+"Are you coming back?" she asks. You hold the button and say as much of the truth as you can.
+
+At noon you sit with your ear against the wall. On the other side Meryt is telling her eldest, **Senbi**, the story he always wants. Eighty years ago, when baby boys weren't allowed to live, there was one on the other side of this wall, and he screamed. So Meryt's grandmother took a brick out. Whenever somebody came to look, the baby went through the wall in a basket. Once they even brought a baby with them and made it cry, so that the hidden one would answer. "And?" asks Senbi. "Your great-grandmother cried louder. About the price of onions."
 
 "I did not scream," whispers Grandpa, who has his ear on the wall next to yours.
 
@@ -44,13 +50,7 @@ Then Senbi asks, "Is it true, what they say about tonight? About the eldest?"
 
 It takes his mother a long time to answer. She says, "Eat."
 
-In the afternoon Grandpa makes something out of Hadas's stone: a weight for a spindle. "If we go, she'll need one," he says. "If we stay, she'll need one." He holds it and you drill, slowly, back and forth. He looks at you through the hole. "Look at that. In the middle." He gives it a twist, and it turns quite straight, without a sound.
-
-Then everybody has been told to ask their neighbors for things. Silver, gold, clothes. You stand in Meryt's room with a bowl of lentils that you've made too many of, and look around, and she looks around, and there's nothing there but a pot. Through the wall one hears the lamb. She knows what he's for; to her people he's holy. "I've only told him to be quiet," she says. You both laugh until the lentils spill. Then she gives you her grandmother's scarf.
-
-"Are you coming back?" she asks. You hold the button and say as much of the truth as you can.
-
-Then they're all standing in the room, and nobody sits down. Hadas is holding the lamb's rope. "Where's he going?" she asks.
+Early in the afternoon then they're all standing in the room, and nobody sits down. Hadas is holding the lamb's rope. "Where's he going?" she asks.
 
 You hold the button and tell her, as far as you can. The rest her father tells her, big, slow Chanan, who has got up for the lamb four nights in a row. Tonight they're going to eat him. It's his blood that goes on the door, so that it passes by this house. "I'm going to do it, nobody else," he says. "I'm quick, and he knows me."
 
@@ -71,6 +71,8 @@ You have your hand around hers, around the rope. Nobody takes it from her. Then 
 "I'd have named him anyway."
 
 Toward evening Chanan stands in the doorway with a bunch of hyssop and touches the two posts and the beam. Hadas looks at it for a long time, and nods. You pack. Everyone has to have shoes on, but Grandpa has no teeth left for the meat. "I can't chew it," he says. "Then I don't need the shoes."
+
+The three from the end of the row come over; they're too few for a lamb of their own.
 
 **Night.** One sees only feet, in sandals, standing. Two of them are bare. "Why do I have to stand?" asks Grandpa. "I've been standing for eighty years." They have sticks in their hands and belts on. The leaves are so bitter that everyone's crying and laughing. "He was good company," says Grandpa. "Nothing for tomorrow."
 
@@ -113,6 +115,8 @@ He laughs without a sound, and his whole face is wet. And there's a rope in the 
 Meryt's standing at her door. "Come with us," you can say to her. She looks back into the dark room. "And who'd stay with him?"
 
 She puts the old basket in your arms. "For the baby," she says. And then, "Go."
+
+The yellow dog lies at the end of the row. Everybody goes past him with sticks in their hands, and he doesn't bark.
 
 At the edge of the fields everybody stops and turns around once. Yesterday Senbi gave Hadas a straw to whistle on, and she couldn't do it. She wets it and blows. And it whistles. She spins around to show him.
 

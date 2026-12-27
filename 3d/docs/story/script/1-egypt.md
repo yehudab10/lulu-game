@@ -19,7 +19,7 @@
 > 🔊 is a line for a good voice. All the others are text, or a free voice. Two groups are enough for the whole chapter: **A** = Atara, Grandpa, Hadas; **B** = Atara, Meryt, Senbi. *(Where Grandpa meets Meryt or Senbi, each line comes from its own group.)*
 > ⟲ is a safety net: what we play instead if a rabbi says no.
 
-**What the Torah, the Gemara or a midrash tells may be shown** (the owner's decision), plainly and seriously. At the end of every scene it says what comes from where and what is ours; the short page in the pause menu, "Where this comes from", is made of these lines. The facts session has to have opened a source before it may stand there; until then it's marked *(to be opened)*.
+**What the Torah, the Gemara or a midrash tells may be shown** (the owner's decision), plainly and seriously. At the end of every scene it says what comes from where and what is ours; the short page in the pause menu, "Where this comes from", is made of these lines. The facts session has opened every source that stands there (`facts/1-egypt-sources.md`).
 
 Moshe is spoken of, never seen. Hashem has no voice. The plagues are spoken of, the way neighbors speak of a bad year. Nobody's death is shown.
 
@@ -29,7 +29,7 @@ Moshe is spoken of, never seen. Hashem has no voice. The plagues are spoken of, 
 
 The stone turns on the plastic flowers. It turns so fast that you can't see the hole in it.
 
-**What the camera sees.** Close, from above, as in the kitchen. The light goes from white to the brown of very early morning. The flowers fade; the table goes dull, cracks, and is a floor of trodden earth, with bits of straw on it. They tremble a little each time the stone comes past. It slows down, leans, falls over, *tk*. **There's no hole in it.** It's a flat round pebble, pale, as big as half a walnut. *(It hasn't got one yet. It gets one this afternoon.)*
+**What the camera sees.** Close, from above, as in the kitchen. The light goes from white to the brown of very early morning. The flowers fade; the table goes dull, cracks, and is a floor of trodden earth, with bits of straw on it. They tremble a little each time the stone comes past. It slows down, leans, falls over, *tk*. **There's no hole in it.** It's a flat round pebble, pale, as big as half a walnut. *(It hasn't got one yet. It gets one this morning.)*
 
 A nose comes into the picture. Small, black, wet. It sniffs the stone, pushes it a hand's width along, and takes it in its mouth.
 
@@ -134,7 +134,7 @@ The lamb stays, on his rope, at the foot of the mat. He looks after them as if t
 
 A yellow dog who belongs to nobody barks at Atara, at Hadas, at the straw, at the sun. He does that every morning.
 
-Low gold light, long shadows. The barley's been lying here broken since the hail. Nobody has cut it; nobody has come for it. Three or four other women are bent over in the field, each by herself. Nobody has sent any of them.
+Low gold light, long shadows. On this side of a low bank of earth the barley stood, and there's good stubble left. Three or four other women are bent over in the field, each by herself. Nobody has sent any of them.
 
 > **A WOMAN:** You too?
 > **ATARA:** I woke up.
@@ -142,7 +142,7 @@ Low gold light, long shadows. The barley's been lying here broken since the hail
 
 **You do:** gather. She walks, bends, holds, and the armful gets bigger, until she can hardly see over it. Three places are enough. She isn't fast, and doesn't have to be.
 
-Farther over, on the other side of a low bank of earth, there's a strip that belongs to **Meryt**. It's beaten flat, black, since the hail. She's going over it, looking for something that can still be used. She has four stalks. Her son Senbi has made a whistle out of the fifth.
+On the other side of the bank there's a strip that belongs to **Meryt**. The barley's lying there broken and black, since the hail. The hail stopped at the bank. Nobody ever says so. She's going over it, looking for something that can still be used. She has four stalks. Her son Senbi has made a whistle out of the fifth.
 
 > **MERYT:** Good morning, Atara. You've got a lot of straw for somebody who's free.
 > **ATARA:** I don't know how to carry less.
@@ -207,92 +207,14 @@ The next door is eight steps away, so Hadas wants to go the long way, around the
 
 **A place to stop.**
 
-*From:* the hail (Shemos 9:25, 31) · three days of darkness, and light where the children of Israel lived (Shemos 10:22–23).
+*From:* the hail, and that there was none where Israel lived (Shemos 9:25–26, 31) · three days of darkness, and light where the children of Israel lived (Shemos 10:22–23).
 *Ours:* the straw on the path, and that Atara talked through the wall.
 
 ---
 
-## 3. The wall
+## 3. Asking
 
-*Noon. The same room, hot. The shutters are closed; the light comes in as strips. 3 minutes.*
-
-**She wants:** the baby to sleep. And then she wants to hear how it ends, though she's known it all her life.
-
-The baby's back in the bowl. She's rocking it with one foot. Chanan and Hadas are up on the roof. Everything's quiet; the lamb is lying in a strip of sun and has gone to sleep on his own legs.
-
-Between this house and Meryt's there's a wall one brick thick. Low down, one can see a round patch in it, darker than the rest, as big as a basket. Somebody filled it in, a long time ago.
-
-Voices, behind it.
-
-**What the camera sees.** The wall, large. Atara sits down against it. In the strip of light on her side dust is dancing; when somebody speaks on the other side, it jumps.
-
-**You do:** put her ear to the wall, and move it. The words are pale and have holes in them. Near the round patch they're whole. Hold, and she holds her breath.
-
-> 🔊 **SENBI:** …the one with the basket.
-> **MERYT:** You know that one.
-> **SENBI:** Tell it anyway.
-
-After a while somebody else is sitting next to Atara. Grandpa has come over on his bottom, a little at a time, so that it doesn't look as if he had moved. He puts his ear to the wall too.
-
-> 🔊 **MERYT:** There was a baby on the other side, and nobody was allowed to know.
-> 🔊 **MERYT:** And he screamed. You wouldn't believe how he screamed.
-> 🔊 **GRANDPA:** *(under his breath)* I did not.
-
-> 🔊 **MERYT:** So your great-grandmother took a brick out. Here, down here.
-> 🔊 **MERYT:** And when somebody came looking, he went through, in the basket. Sssst.
-> **SENBI:** And when they came to us?
-> **MERYT:** Back again. Sssst.
-
-> **SENBI:** And then they came for ours.
-> 🔊 **MERYT:** Yes. One day he wanted ours, too. Your great-uncle was three weeks old.
-> 🔊 **MERYT:** So he went over THERE. Sssst. The hole was there already.
-
-> **MERYT:** One time there were three men standing in this room…
-> **GRANDPA:** Two.
-> **ATARA:** Shh.
-> **GRANDPA:** Last year it was two.
-
-> **SENBI:** Wasn't she afraid?
-> 🔊 **MERYT:** She said she was only annoyed. He kept the whole row awake.
-
-Grandpa's shoulders are shaking. The baby wakes up, looks around, and starts to scream. All three of them, on both sides of the wall, are silent for a moment.
-
-> 🔊 **MERYT:** *(louder, to the wall)* Like that. Exactly like that.
-
-**You do:** rock the bowl. Slowly: hold, let go, hold. He settles.
-
-And now, because it's quiet, one can hear the rest. They're talking more softly over there. This part comes through in any case; what the player can miss is only how long Meryt takes to answer.
-
-> **SENBI:** Would you do that? If somebody came?
-> 🔊 **MERYT:** *(a long time)* Everybody says yes, beforehand.
-
-> 🔊 **SENBI:** Is it true, what they say about tonight?
-> **MERYT:** Who says?
-> 🔊 **SENBI:** Everybody. About the eldest.
-
-There's no answer. There's the sound of a bowl being put down on a mat.
-
-> 🔊 **MERYT:** Eat.
-
-Atara looks at Grandpa. He isn't laughing any more. He has laid his hand flat on the round patch, as one does with an animal, to keep it calm.
-
-**If she does nothing:** her ear slides to the patch by itself; it's where the wall is coolest.
-**With the sound off:** the dust; the words with their holes; Grandpa coming closer in three pictures, always looking somewhere else; and at the end his hand.
-
-**What can go differently.** If she has held her breath all the way through, she hears one thing more, very soft. Senbi: "You didn't say no."
-
-**Last picture.** The wall from the side, cut through, as in a dollhouse. On the left an old man's hand on the bricks. On the right, a hand's width away, a boy's back, leaning, eating.
-
-**A place to stop.**
-
-*From:* that it was announced beforehand (Shemos 11:4–6) · the last decree was against Egyptian boys, too (Sotah 12a) · houses standing one among the other (Rashi on Shemos 12:13).
-*Ours:* the hole in the wall, the basket, the two families.
-
----
-
-## 4. Asking
-
-*Afternoon. The room, the street in front of the row, then Meryt's room. 5 minutes.*
+*Morning. The room, the street in front of the row, then Meryt's room. 5 minutes.*
 
 **She wants:** not to have to do this.
 
@@ -334,6 +256,8 @@ Moshe has had it passed on from house to house: go to your neighbors and ask for
 
 > **A WOMAN:** *(with a very thin gold ring)* I only asked how she was!
 
+> **ANOTHER:** "Please," he said. Moshe. PLEASE. What can you say to that?
+
 Atara has a bowl of lentils in her hands. She's made too many, by accident. It's so full that it bulges at the top.
 
 **You do:** carry it. It's only eight steps from door to door, and they're long ones. She holds the bowl level: hold when it wants to slop, let go when it's calm. It's the same movement as with the straw, only quieter. In front of the door Senbi is sitting, whistling.
@@ -370,7 +294,7 @@ Meryt looks around. At the mat. At the pot. At the nails. She turns back to Atar
 
 It's quiet. Meryt goes to the chest. There's one thing in it. A linen scarf, washed soft, cream-colored, with one darn.
 
-> 🔊 **MERYT:** It was hers. The one with the basket. *(gives it to her)*
+> 🔊 **MERYT:** It was my grandmother's. *(gives it to her)*
 > 🔊 **MERYT:** Take it. I'd only wipe the pot with it.
 
 *(It's the headscarf that comes home later.)*
@@ -392,14 +316,94 @@ It's quiet. Meryt goes to the chest. There's one thing in it. A linen scarf, was
 
 **A place to stop.**
 
-*From:* that the neighbors knew what the lamb was for, and sheep were holy to them (Tur, Orach Chaim 430; Shemos 8:22) · asking the neighbors, women asking women, for silver, gold and clothes (Shemos 3:22, 11:2, 12:35).
+*From:* that they were asked, "Please" (Berachos 9a), and that by one opinion Israel took the things against its own will (Berachos 9b) · that the neighbors knew what the lamb was for, and sheep were holy to them (Tur, Orach Chaim 430; Shemos 8:22) · asking the neighbors, women asking women, for silver, gold and clothes (Shemos 3:22, 11:2, 12:35).
 *Ours:* that it's hard for her, the laughing, the scarf.
+
+---
+
+## 4. The wall
+
+*Noon. The same room, hot. The shutters are closed; the light comes in as strips. 3 minutes.*
+
+**She wants:** the baby to sleep. And then she wants to hear how it ends, though she's known it all her life.
+
+The baby's back in the bowl. She's rocking it with one foot. Chanan and Hadas are up on the roof. Everything's quiet; the lamb is lying in a strip of sun and has gone to sleep on his own legs.
+
+Between this house and Meryt's there's a wall one brick thick. Low down, one can see a round patch in it, darker than the rest, as big as a basket. Somebody filled it in, a long time ago.
+
+Voices, behind it.
+
+**What the camera sees.** The wall, large. Atara sits down against it. In the strip of light on her side dust is dancing; when somebody speaks on the other side, it jumps.
+
+**You do:** put her ear to the wall, and move it. The words are pale and have holes in them. Near the round patch they're whole. Hold, and she holds her breath.
+
+> 🔊 **SENBI:** …the one with the basket.
+> **MERYT:** You know that one.
+> **SENBI:** Tell it anyway.
+
+After a while somebody else is sitting next to Atara. Grandpa has come over on his bottom, a little at a time, so that it doesn't look as if he had moved. He puts his ear to the wall too.
+
+> 🔊 **MERYT:** There was a baby on the other side, and nobody was allowed to know.
+> 🔊 **MERYT:** And he screamed. You wouldn't believe how he screamed.
+> 🔊 **GRANDPA:** *(under his breath)* I did not.
+
+> 🔊 **MERYT:** So your great-grandmother took a brick out. Here, down here.
+> 🔊 **MERYT:** And when somebody came looking, he went through, in the basket. Sssst.
+> **SENBI:** And when they came to us?
+> **MERYT:** Back again. Sssst.
+
+> **SENBI:** And then they came for ours.
+> 🔊 **MERYT:** Yes. One day he wanted ours, too. Your great-uncle was three weeks old.
+> 🔊 **MERYT:** So he went over THERE. Sssst. The hole was there already.
+
+> **MERYT:** One time three men came…
+> **GRANDPA:** Two.
+> **ATARA:** Shh.
+> 🔊 **MERYT:** And they'd brought a baby with them, and made it cry. So that ours would answer.
+> **SENBI:** And?
+> 🔊 **MERYT:** Your great-grandmother cried louder. About the price of onions.
+
+> **SENBI:** Wasn't she afraid?
+> 🔊 **MERYT:** She said she was only annoyed. He kept the whole row awake.
+
+Grandpa's shoulders are shaking. The baby wakes up, looks around, and starts to scream. All three of them, on both sides of the wall, are silent for a moment.
+
+> 🔊 **MERYT:** *(louder, to the wall)* Like that. Exactly like that.
+
+**You do:** rock the bowl. Slowly: hold, let go, hold. He settles.
+
+And now, because it's quiet, one can hear the rest. They're talking more softly over there. This part comes through in any case; what the player can miss is only how long Meryt takes to answer.
+
+> **SENBI:** Would you do that? If somebody came?
+> 🔊 **MERYT:** *(a long time)* Everybody says yes, beforehand.
+
+> 🔊 **SENBI:** Is it true, what they say about tonight?
+> **MERYT:** Who says?
+> 🔊 **SENBI:** Everybody. About the eldest.
+
+There's no answer. There's the sound of a bowl being put down on a mat.
+
+> 🔊 **MERYT:** Eat.
+
+Atara looks at Grandpa. He isn't laughing any more. He has laid his hand flat on the round patch, as one does with an animal, to keep it calm.
+
+**If she does nothing:** her ear slides to the patch by itself; it's where the wall is coolest.
+**With the sound off:** the dust; the words with their holes; Grandpa coming closer in three pictures, always looking somewhere else; and at the end his hand.
+
+**What can go differently.** If she has held her breath all the way through, she hears one thing more, very soft. Senbi: "You didn't say no."
+
+**Last picture.** The wall from the side, cut through, as in a dollhouse. On the left an old man's hand on the bricks. On the right, a hand's width away, a boy's back, leaning, eating.
+
+**A place to stop.**
+
+*From:* that it was announced beforehand (Shemos 11:4–6) · that they brought a baby along so that the hidden one would cry, too, and that the last decree was against Egyptian boys as well (Sotah 12a) · houses standing one among the other (Rashi on Shemos 12:13).
+*Ours:* the hole in the wall, the basket, the two families.
 
 ---
 
 ## 5. Tomorrow
 
-*Late afternoon till evening. The room; the door. 5 minutes.*
+*Early afternoon till evening. The room; the door. 5 minutes.*
 
 **She wants:** to do this right.
 
@@ -411,7 +415,7 @@ Hadas is holding the rope. She's looking from one to the other.
 
 > 🔊 **HADAS:** Where's he going?
 
-> 🗨 **To Hadas:** He isn't going to be here tonight · we were told to keep him, and now we were told what for · tonight we're going to eat him, all of us, the whole row.
+> 🗨 **To Hadas:** He isn't going to be here tonight · we were told to keep him, and now we were told what for · tonight we're going to eat him, all of us together.
 
 > *(nothing)* She turns to her father. **HADAS:** Papa?
 > *(one part)* **HADAS:** Where IS he then?
@@ -424,7 +428,7 @@ Hadas is holding the rope. She's looking from one to the other.
 > 🔊 **HADAS:** Does it hurt?
 > **CHANAN:** For a moment. *(he thinks about it)* Yes.
 > 🔊 **HADAS:** Why HIM?
-> **CHANAN:** Because it's from him, what goes on the door. So that it says who's in here.
+> **CHANAN:** Because it's from him, what goes on the door. So that WE know who's in here.
 > **CHANAN:** And tonight it goes past. Past this door.
 > 🔊 **HADAS:** And if we just keep him?
 
@@ -454,9 +458,9 @@ Chanan picks him up, the way he picks up the baby. The lamb looks over his shoul
 
 ### The door
 
-The light's going red. Chanan's standing inside, in front of the open door, with a bowl and a bunch of hyssop, dry little stalks tied together.
+Chanan's standing inside, in front of the open door, with a bowl and a bunch of hyssop, dry little stalks tied together.
 
-**What the camera sees.** From inside, at a child's height. His back. He dips the bunch in, and touches the one post, on the inside, and the other, and reaches up to the beam. He does it as he does everything: slowly, and properly, like somebody who knows about doors. Three dark strokes in the last of the light. He stands there for a moment and looks at them. Across the street a door is open, and in there a man is standing just like that.
+**What the camera sees.** From inside, at a child's height. His back. He dips the bunch in, and touches the one post, on the inside, and the other, and reaches up to the beam. He does it as he does everything: slowly, and properly, like somebody who knows about doors. Three dark strokes on the wood. He stands there for a moment and looks at them. Across the street a door is open, and in there a man is standing just like that.
 
 Nobody says anything. **You do:** nothing. Pour water over his hands when he comes in; he holds them out.
 
@@ -466,6 +470,8 @@ Nobody says anything. **You do:** nothing. Pour water over his hands when he com
 She looks at it for a long time. Then she nods, the way one nods to somebody.
 
 ### Flat bread
+
+The afternoon's long. From behind the house there's smoke, and a smell. Nobody says that it smells good.
 
 **You do:** knead, for tonight: a small lump, hold and push, let go and turn. Hadas helps. She has flour up to her elbows and one white ear. It goes straight onto the hot stones, before it can think of rising.
 
@@ -521,11 +527,16 @@ She kneels down in front of him. **You do:** hold out your hand for the sandals.
 
 **If she does nothing:** the dough gets done, the family packs around her, and Hadas chooses. They have four stones and a broom with them then.
 
+At sunset there's a knock. It's the woman from the stubble, with her husband and her mother. There are only three of them, and that's too few for a lamb of their own.
+
+> **THE WOMAN:** You too?
+> **ATARA:** Come in.
+
 **Last picture.** The bar goes down in front of the door. It's Chanan who puts it there. It has never been used; one can see that by how clean it is. At the foot of the mat there's a round hollow in the straw.
 
 **A place to stop.**
 
-*From:* the lamb, killed toward evening, and for everybody at the same time (Shemos 12:6) · hyssop, the two posts and the beam (12:7, 22), from the inside (Rashi on 12:13) · that it's a sign, and the house is passed over (12:13, 23) · nothing left till morning (12:10) · the women who brought fish and warm water out to the field (Sotah 11b) · the mirrors (Rashi on Shemos 38:8, *to be opened*).
+*From:* the lamb, from after midday on, and for everybody at the same time (Shemos 12:6, with Rashi) · eaten in one house, with a neighbor if there are too few (12:4, 46) · hyssop, the two posts and the beam (12:7, 22), from the inside (Rashi on 12:13) · that it's a sign, and the house is passed over (12:13, 23; "for you", says Rashi) · nothing left till morning (12:10) · the women who brought fish and warm water out to the field (Sotah 11b) · the mirrors (Rashi on Shemos 38:8).
 *Ours:* everything they say to each other; that Chanan does it because the lamb knows him.
 
 ⟲ *If the strokes on the door may not be seen:* the camera stays on Hadas, who's looking at them.
@@ -547,7 +558,7 @@ She kneels down in front of him. **You do:** hold out your hand for the sandals.
 > 🔊 **GRANDPA:** I've been standing for eighty years.
 > **CHANAN:** Lean on me.
 
-Then the picture goes slowly up. They're standing around one lamp, with their belts on, each with a stick in one hand, as if the road began in the middle of this room. The bread's flat and has black spots. There are leaves, green and hard. And the meat, from the fire, and it smells good. That's the worst of it.
+Then the picture goes slowly up. They're standing around one lamp, the family and the three from the end of the row, with their belts on, each with a stick in one hand, as if the road began in the middle of this room. The bread's flat and has black spots. There are leaves, green and hard. And the meat, from the fire, and it smells good. That's the worst of it.
 
 Hadas has a piece in her hand. She's holding it the way she held the rope.
 
@@ -558,7 +569,7 @@ Hadas has a piece in her hand. She's holding it the way she held the rope.
 > **HADAS:** Why?
 > **GRANDPA:** So that you know how it was.
 
-He has a piece in his hand, too. He can't eat it; he hasn't got the teeth. He says it to the piece rather than to her, and then he puts it in Chanan's hand:
+He hasn't got a piece. He isn't counted in; he hasn't got the teeth. He says it to the one in Chanan's hand:
 
 > 🔊 **GRANDPA:** He was good company.
 > **HADAS:** All of him?
@@ -573,7 +584,7 @@ One bare foot rises, and rubs the other.
 
 ### Can't sleep
 
-Later. Chanan's asleep sitting up, in his sandals. Hadas is asleep on the bundle. There's still nothing to hear. There's a whole row of houses, and behind each of the doors people are awake and are being quiet. **Even the dog.** Through the gap under the door one sees him, lying in the middle of the street in the moonlight, his head up, wide awake. He isn't making a sound.
+Later. Everybody's asleep, leaning on each other, in their sandals; Chanan sitting up. Hadas is asleep on the bundle. There's still nothing to hear. There's a whole row of houses, and behind each of the doors people are awake and are being quiet. **Even the dog.** Through the gap under the door one sees him, lying in the middle of the street in the moonlight, his head up, wide awake. He isn't making a sound.
 
 Grandpa's sitting by the wall, at the round patch. He has the stone in his hand and keeps running his thumb over the hole. The baby's in the bowl again, just for tonight, and has his eyes open.
 
@@ -601,7 +612,7 @@ Then he raises his head. **There's a shadow in the line of light under the door.
 
 *(No place to stop here. It goes straight on.)*
 
-*From:* an old man who can't eat even an olive's worth isn't counted in (Rashi on Shemos 12:4) · roasted, with flat bread and bitter herbs; belts on, shoes on, a stick in the hand, in haste (Shemos 12:8, 11) · nothing left till morning (12:10) · nobody goes out of the door (12:22) · the full moon, because it's the fifteenth (12:6, 18) · men who left thirty years too early (Sanhedrin 92b).
+*From:* an old man who can't eat even an olive's worth isn't counted in (Rashi on Shemos 12:4) · roasted, with flat bread and bitter herbs; belts on, shoes on, a stick in the hand, in haste (Shemos 12:8, 11) · nothing left till morning (12:10) · nobody goes out of the door (12:22) · the full moon, because it's the fifteenth (12:6, 18) · men who left thirty years too early (Sanhedrin 92b, with Rashi) · eaten together with a neighbor (12:4).
 *Ours:* that he had one sandal on.
 
 ---
@@ -648,7 +659,7 @@ Senbi stands there and doesn't know where to look. There are people asleep every
 
 The boy laughs before he can stop himself. He sniffs. *"Is there any left?"* "No," says Grandpa. "There isn't supposed to be." He gives him the stone to hold.
 
-Senbi puts it on the floor and gives it a twist. It turns, quite straight, without a sound. **You do:** when it gets tired, it's your turn; then his; then yours. He's got brown hands, with bitten nails. He asks what it's for. He says that Hadas will never learn to whistle. He leans against the old man, first with his elbow, then altogether.
+Senbi puts it on the floor and gives it a twist. It turns, quite straight, without a sound. **You do:** when it gets tired, it's your turn; then his; then yours. He's got bitten nails. He asks what it's for. He says that Hadas will never learn to whistle. He leans against the old man, first with his elbow, then altogether.
 
 > **SENBI:** It doesn't wobble at all.
 
@@ -716,7 +727,7 @@ The rest of the sentence is still standing there, pale: **at the end.** The butt
 
 **A place to stop.**
 
-*From:* Egyptians who were afraid brought their eldest to a Jew that night and asked him to let the boy sleep there; it didn't help (Shemos Rabbah 18:2) · a great cry, no house without one (Shemos 11:6, 12:30) · no dog against the children of Israel (11:7).
+*From:* Egyptians who were afraid brought their eldest to a Jew that night and asked him to let the boy sleep there; it didn't help (Shemos Rabbah 18:2) · a great cry, no house without one (Shemos 11:6, 12:30) · no dog against the children of Israel (11:7), though dogs bark after midnight (Chizkuni there).
 *Ours:* Meryt, Senbi, that she takes him home again before midnight, the lentils, the stone.
 
 *(Nobody says why, or that it was right, or that it was wrong. We don't see the boy again and don't see him dead. It isn't said that it was he. Nobody will ask.)*
@@ -819,7 +830,7 @@ Meryt puts the basket into Atara's arms, on top of the bowl.
 
 It's noon. The sun's right over them, and everybody can see them go. Far off, at the edge of the picture, people are standing close together with their backs to the road. The whole row walks past there without a word.
 
-**You do:** walk with the others. Their pace. It's easy, for once: nobody here wants to stand out, and nobody wants to be alone. If she walks too fast, she's in among strangers, and somebody makes room. If she stands still, a woman takes her by the elbow without a word. It's the one from the stubble.
+**You do:** walk with the others. Their pace. The yellow dog's lying at the end of the row. Everybody goes past him with sticks in their hands. He looks at every one of them and doesn't make a sound. It's easy to walk, for once: nobody here wants to stand out, and nobody wants to be alone. If she walks too fast, she's in among strangers, and somebody makes room. If she stands still, a woman takes her by the elbow without a word. It's the one from the stubble.
 
 > **THE WOMAN:** You too?
 > **ATARA:** I woke up.
@@ -866,7 +877,7 @@ Grandpa has pushed the stick into the stone. He crouches down, in his rope, on a
 
 **With the sound off:** he does up the second sandal; she turns around with the straw; the rest is walking.
 
-*From:* nobody out before morning (Shemos 12:22) · the Egyptians, urging them to go (12:33) · dough that had no time, on their shoulders, tied in their clothes (12:34, 39) · leaving in broad daylight (Mechilta on 12:41), in the sight of everybody, while others were burying (Bamidbar 33:3–4) · many others went along with them (12:38) · Yosef's bones and the promise (13:19).
+*From:* nobody out before morning (Shemos 12:22) · the Egyptians, urging them to go (12:33) · dough that had no time, on their shoulders, tied in their clothes, with what was left of the flat bread (12:34, 39, with Rashi) · leaving only by day (Berachos 9a), by one opinion from noon on (Mechilta on 12:6), in the sight of everybody, while others were burying (Bamidbar 33:3–4) · the dog, at people with sticks (Chizkuni on 11:7) · many others went along with them (12:38) · Yosef's bones and the promise (13:19; Sotah 13a); they couldn't leave without him (Devarim Rabbah 11:7).
 *Ours:* the sandals, the rope, the basket, the whistle.
 
 ---
@@ -875,14 +886,14 @@ Grandpa has pushed the stick into the stone. He crouches down, in his rope, on a
 
 > Atara, her father, Hadas, Chanan, Meryt and Senbi are made up. So is the row of houses with one wall between them, and so is a lamb called Tomorrow.
 > The night is told in the book of Shemos, chapter 12. That's where the lamb is, the door, the shoes, the bitter leaves, and the dough that had no time.
-> That some men had left thirty years too early is told in the Gemara (Sanhedrin 92b). That Egyptians brought their eldest into Jewish houses that night is told in a midrash (Shemos Rabbah 18:2). What we made of it is ours.
+> That some men had left thirty years too early is told in the Gemara (Sanhedrin 92b, with Rashi). That Egyptians brought their eldest into Jewish houses that night, and that it didn't help them, is told in a midrash (Shemos Rabbah 18:2). What we made of it is ours.
 > *Where this comes from →* (every scene, with its places)
 
 ---
 
 # What comes home
 
-- **The headscarf:** Meryt gives it to her in scene 4. In 8 it goes over the dough, and then Atara ties it around Hadas's head, and that's how it leaves Egypt.
+- **The headscarf:** Meryt gives it to her in scene 3. In 8 it goes over the dough, and then Atara ties it around Hadas's head, and that's how it leaves Egypt.
 - **The dough bowl:** in 1 she lifts the baby out of it, in 6 he's rocked in it, in 8 she kneads in it and carries it away.
 
 At home, later: *"That's not a rag!"* (`1-the-way-in.md`). The scarf lies over the bowl there, too.
@@ -894,8 +905,8 @@ At home, later: *"That's not a rag!"* (`1-the-way-in.md`). The scarf lies over t
 | 1 | nothing that counts | the player learns to hold and to let go |
 | 2 | how much straw she loses, and whether Meryt catches her | what Meryt says at her door |
 | 2 and 5 | what Hadas hears about the lamb, and when | what she says about it. By evening she knows all of it in any case |
-| 3 | whether she holds her breath | "You didn't say no." |
-| 4 | what Meryt hears about coming back | what she does with the scarf |
+| 4 | whether she holds her breath | "You didn't say no." |
+| 3 | what Meryt hears about coming back | what she does with the scarf |
 | 5 | how long she holds the hand with the rope | nothing hurries. Hadas lets go herself |
 | 5 | five things | what they have with them on the road |
 | 7a | the door, and how much she says | whether Senbi played with the stone. He's home in the end either way |
