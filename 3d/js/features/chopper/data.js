@@ -128,3 +128,7 @@ export const L = {
     chased: "With THEM behind you? No. I'm scared of heights AND of sergeants.", storm: ["In THIS wind? I don't go up when it's nice.", "It's raining. Rain comes from up there. Think about that."],
     ima: ["Lulu, there is a HELICOPTER over the house. The chicken soup has waves in it.", "Mrs. Feldman's laundry is on our tree. She says it was you. I said my daughter takes the BUS."],
 };
+/** The painted courts: [x, z], each 13 × 20 with a board at both ends (features/ball hangs the rims and plays on them). */
+export const COURTS = [[-271, -283], [-271, -254], [-271, -90], [-271, 74]];
+/** The harbor park's handball wall: its middle on the ground (features/handball). */
+export const WALL = { x: -271, z: -236 };

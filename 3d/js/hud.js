@@ -649,7 +649,7 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#voiceBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box", "#footWed.on .ttl", "#footWed.on .pz", "#footWed.on .prm" /* (the wedding has a title, a pause button and a prompt of its own) */];
+const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#voiceBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box", "#pianoTop", "#footWed.on .ttl", "#footWed.on .pz", "#footWed.on .prm" /* (the wedding has a title, a pause button and a prompt of its own) */];
 let bubAt = -1e9, bubRects = [], bubNews = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {

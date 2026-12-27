@@ -65,6 +65,7 @@ function toward(x, z) {
     return (dx * Math.sin(fh) + dz * Math.cos(fh)) / d;
 }
 function hoopSpot() {
+    if (ctx.ball && ctx.ball.on) return null;          // (features/ball: the ball on the driveway, shot by hand. This is what was here before it, `?ball=0`)
     if (!home.house || !home.ready || !home.house.visible) return null;
     const P = ctx.foot.pos;
     home.house.updateMatrixWorld();

@@ -164,6 +164,7 @@ function buildResidence(rt, key) {
     if (L.piano === "grand" || L.piano === "white") { const c = L.piano === "white" ? "#fafafa" : "#111111", k = L.piano === "white" ? "#212121" : "#fafafa"; S.box(c, pp.x - 1.2, pp.x + 1.0, 0.62, 0.95, pp.z - 1.0, pp.z + 0.6); S.box(c, pp.x - 1.1, pp.x + 0.9, 0, 0.62, pp.z - 0.3, pp.z - 0.15); S.box(k, pp.x - 1.1, pp.x + 0.9, 0.82, 0.9, pp.z - 1.15, pp.z - 0.98); S.box(c, pp.x - 1.2, pp.x + 1.0, 0.95, 1.6, pp.z + 0.5, pp.z + 0.6); S.col("piano", pp.x - 1.4, pp.x + 1.2, pp.z - 1.3, pp.z + 0.8); }
     else if (L.piano === "upright") { S.box("#3e2723", pp.x - 0.8, pp.x + 0.8, 0, 1.3, pp.z, pp.z + 0.6); S.box("#fafafa", pp.x - 0.75, pp.x + 0.75, 0.72, 0.78, pp.z - 0.25, pp.z); S.col("piano", pp.x - 0.9, pp.x + 0.9, pp.z - 0.3, pp.z + 0.7); }
     else if (L.piano === "keys") { S.box("#212121", pp.x - 0.6, pp.x + 0.6, 0.72, 0.8, pp.z - 0.18, pp.z + 0.18); S.box("#fafafa", pp.x - 0.55, pp.x + 0.55, 0.8, 0.82, pp.z - 0.15, pp.z + 0.05); for (const dx of [-0.45, 0.45]) S.box("#424242", pp.x + dx - 0.03, pp.x + dx + 0.03, 0, 0.72, pp.z - 0.03, pp.z + 0.03); S.col("piano", pp.x - 0.7, pp.x + 0.7, pp.z - 0.3, pp.z + 0.3); }
+    if (L.piano !== "keys") { const z = pp.z - (L.piano === "upright" ? 0.72 : 1.6), c = L.piano === "white" ? "#212121" : L.piano === "upright" ? "#3e2723" : "#111111"; S.box("#7a1f25", pp.x - 0.42, pp.x + 0.42, 0.4, 0.47, z - 0.17, z + 0.17); for (const dx of [-0.36, 0.36]) S.box(c, pp.x + dx - 0.03, pp.x + dx + 0.03, 0, 0.4, z - 0.14, z + 0.14); S.col("pianoBench", pp.x - 0.45, pp.x + 0.45, z - 0.2, z + 0.2); }
     // the fireplace on the left wall + the bar (or a kitchen island)
     S.group("fire");
     if (L.fire) { S.box("#cfc6bb", -W / 2 + 0.06, -W / 2 + 0.6, 0, 1.4, -0.2, 2.0); S.box("#2b2b2b", -W / 2 + 0.55, -W / 2 + 0.62, 0.25, 1.0, 0.2, 1.6); S.box("#cfc6bb", -W / 2 + 0.06, -W / 2 + 0.75, 1.4, 1.5, -0.3, 2.1); S.col("fire", -W / 2, -W / 2 + 0.8, -0.3, 2.1); }
@@ -223,7 +224,9 @@ function buildResidence(rt, key) {
     rt.hot({ id: "phView", x: A.view.x, z: A.view.z, r: 1.4, label: L.view === "shaft" ? "🪟 Look at the view (of a wall)" : "🌆 Look at the view", action: r2 => r2.say("", pickLine(key, "view"), { emoji: L.view === "shaft" ? "🪟" : "🌆", color: "#263238" }) });
     if (rt.data.scope) rt.hot({ id: "phScope", x: A.scope.x, z: A.scope.z, r: 1.1, label: "🔭 Look through the telescope", action: r2 => r2.say("", pickLine(key, "scope"), { emoji: "🔭", color: "#263238" }) });
     rt.hot({ id: "phSofa", x: sx + 0.6, z: sz, r: 1.3, label: () => (rt.luluPose && rt.luluPose.sit ? "🛋️ Stand up" : "🛋️ Sit on the sofa"), action: r2 => sit(r2, key) });
-    rt.hot({ id: "phPiano", x: pp.x, z: pp.z - (L.piano === "upright" ? 0.8 : 1.5), r: 1.2, label: "🎹 Play the piano", action: r2 => piano(r2, key) });
+    // (🎹 really played: features/piano)
+    const PX = ctx.piano && ctx.piano.add(rt, { id: "ph", kind: L.piano === "keys" ? "keys" : "piano", name: { keys: "The keyboard", white: "The white grand", grand: "The grand" }[L.piano] || "The piano", stand: L.piano === "keys", seat: { x: pp.x, z: pp.z - (L.piano === "upright" ? 0.72 : L.piano === "keys" ? 0.52 : 1.6), ry: 0 }, cols: ["piano", "pianoBench"] });
+    rt.hot({ id: "phPiano", x: pp.x, z: pp.z - (L.piano === "upright" ? 1.2 : L.piano === "keys" ? 0.8 : 2.1), r: 1.2, label: PX ? PX.label : "🎹 Play the piano", action: r2 => (PX ? PX.open() : piano(r2, key)) });
     runHooks(key, rt);
 }
 /** Sit on the sofa (a pose the room shares with friends: features/together draws it) / stand up. */

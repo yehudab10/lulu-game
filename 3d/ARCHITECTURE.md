@@ -1540,6 +1540,8 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | feds 🕴️ | line: yes · agents: solo | The state line is scenery at a lap metre (0 messages); the locals stop there for whoever they chase. Her case is hers: the agents only work when she is on her own run; near her a friend sees the parked gray car and the two of them (`showMine`, 0 messages). |
 | missing 🔎 | place: yes · story: personal | The week (who the town talks about, the step, the lookalike, the agents, what is said) comes from the world's date + the shared line clock: 0 messages. What she found out, did and is suspected of is her own save; nobody uses up anybody's. Friends see her walk him (`mp.event "mswalk"`, one line) and her visitor home for a day (room note `mh:<id>`). For two: `missing.two`, party state `x.mz` = [key, round, a small number]; the friend leaves → she goes on alone. |
 | richcrime 🐐 | personal | Community service + Lola are her own result (hours, a fine); the vest is her outfit, Lola a puppet on her update (0 messages). |
+| pingpong 🏓 | **on, together** | the last ball + the score ride on her update (`d.x.tt`; `d.tt` for strangers in a public room, who watch); a friend has the next game (› Table tennis) |
+| piano 🎹 | **on, together** | friends in the room hear every key (`d.x.pn`), one sits beside her: melody + left hand on the group's clock (› The piano) |
 | hotel 🛎️ | **on** wherever the airport is (🌍 Free Roam too); the lobby + the plane's lounge **shared rooms** (her own hotel room personal) | Built from the airport's frame (fixed data), so every friend's hotel stands on the same spot; the lobby is `SHARED.hotelLobby` ("jfk") and its people (the dates, the board's rows, the spotter) run on the world clock / the party clock (`rt.every` / `rt.moment`). Sitting is `ctx.usables` (friends see her sit). Never in Dina's mode. |
 | cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings are shared by the world plan (`ribbon.js` › `worldSpot`). The PROTESTS are the same for friends in a group in one town (one agreed topic in `x.chp`, the group's clock for where the line is, the shared sky's hours; a friend's chant / honk cheers my crowd) and their place on the loop follows the world clock for strangers online (`sync.js`); nothing pays. Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew run with friends out in the world (not in a party game) and are SEEN by friends in the same town (`x.chi`) and by strangers (`showMine` `ch_*`) — the talking, the fee and the cut are hers (`show.js`). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
 | clothes 👗 | **shared room**, personal buys; friends SEE her outfit | The shop is town data (`uses.clothes`) and a room in `together/rooms.js` SHARED (one per town + `"jfk"`: `ctx.clothes.shopNow()`). Trying on / buying / the fitting room / the closet are her own (her wallet, her save). Her outfit rides in the party state as `d.x.ot` (a short comma list of piece ids — `ctx.clothes.encode` / `decode`; old clients ignore it, a client that sends none = the default look); a friend's Lulu is dressed with it on the street (party/remote's walker — not in a disguise / the jumpsuit), in a shared room (together/rooms' Mate, re-dressed in place when it changes), stepping in (together/outside) and in the passenger seat (openworld/ride). Strangers in the EVERYONE room stay plain ghosts (no outfits on crowds). |
@@ -8128,3 +8130,55 @@ no unless the page is surely a website; in the app `ctx.voice` is null, `call.js
 - **Sound:** friends go beside the game's sound (their own gain → the speakers), so Sound off doesn't silence them; `audio.js › duckVoice(k)` steps the game back to half while somebody talks. After the
   microphone opens or closes the game's sound is woken three times (an iPhone changes its audio route).
 - **Limits of the helper server:** `server/README.md` › Voice. **Party parity:** it is a group's own thing; alone there is none. Shabbos doesn't stop it (players talk, not Lulu); Dina's mode has no group.
+
+## Every hoop plays (`features/ball/`, `ci/playable-out`)
+`index.js` + `sites.js` are all of it that loads with the game: twice a second `nearest` looks for a hoop within 42 m of her feet, and then `game.js` (+ `look.js`, `wire.js`, `folk.js`) is imported. A **site** is one hoop in one shape (rim, board, the ground in front, the arc, 21's line, the chalk mark, where the ball lies, where the local waits); a new hoop anywhere = one more line there (Lakewood's garages say where theirs hang through `housefronts.js`'s `add.hoop` → `T.hoops`; the harbor's come from `chopper/data.js › COURTS`).
+- **A shot is six numbers** (`rules.js › launch`: where it leaves her hands, how fast), flown in whole 1/240 s steps with the ring, the board, the net, a car in the driveway. Nothing is decided beforehand. The meter's timing + how she stood only bend the six numbers (`errors`). Pure: `ballrules` runs it in Node.
+- **One ball, one last word** (`wire.js`, `d.x.bk` = [hoop, touches, mode, where / six numbers, whose, game's count, game, local], 0 messages): every touch raises the count, the higher count wins, the smaller uid at a tie; the score has its own count and only the shooter's screen writes it. Whoever is at the hoop repeats the last word, so a friend who walks up later has it. One-on-one's local is run by whoever asked her to play; the others draw her where that screen says.
+- **Her body**: walking with the ball is foot's own walk (police, traffic, friends go on); only the shot is a `ctx.foot.script`. Held gestures are `ballDribble` / `ballLift` / `ballGuard` with `low` set every frame.
+- `ctx.ball.shootFrom({ x, z }, cb)`: a shot by hand from a spot for another feature's game (H-O-R-S-E) → `cb(made)`, `cb(null)` = she walked off.
+- Events: `ball:shot { made, d, e, streak, site, place }` · `ball:game { k: 21 | 1, op: start | won | lost | left, … }` · `ball:block` · `ball:steal`. Save `ball`. **Party parity:** as above; strangers see the ball as a puppet (`ball_low`, `ball_up`). Never in Dina's mode.
+## The piano (`features/piano/`, `ci/playable-in`)
+
+One engine for every piano and keyboard in the world. A room says where one stands and gets back what its ✋ needs:
+`const X = ctx.piano.add(rt, { id, seat: { x, z, ry }, kind: "piano" | "keys", stand, cols, name, house, key, before, after, rest })` →
+`rt.hot({ …, label: X.label, action: X.open })`. `seat.ry` faces the keys; `cols` are the colliders she sits inside (off while she plays).
+
+- **`index.js`** is all that loads with the game. `label()` runs only when she stands beside it: that is when `play.js` (with the rest) is imported.
+- **`tunes.js`** (data) + **`rules.js`** (pure): `Run` = one go at a tune. It begins on her first right note. `wait: true` (a tune not in `S.known`)
+  holds the time at every note until she finds it; else a note more than 0.25 s late is missed. `leftHand()` makes the other part from the
+  chords (or `low`). `Ear` judges free playing ("nice" / "ok" / "mash"). A pad presses `loose`: any octave, a black key by the white one below.
+- **`synth.js`**: three notes an instrument, drawn once by an `OfflineAudioContext` (off the main thread), played faster / slower; ≤ 26 voices; the rooms'
+  plain `tone` until they are ready.
+- **`keys.js`**: the keyboard + the falling notes on one 2D canvas, redrawn only when something on it changed; the sheet's strip (upright: over the keys;
+  sideways: at the top). `body.piano-play` puts the walking controls away and GET UP under the phone button.
+- **`play.js`**: the room mode. The lens is `rt.camFn` (+ `camFn.fades`, and **`camFn.keep(mesh)`**, new in the interiors engine: what the shot is OF never
+  fades; a house's small things are one merged mesh, the piano with them). While she plays, letters are the piano's: a capture listener on the
+  window keeps them from the game. `homes`: □ / d-pad ↓ don't roll / crouch her while a mode runs.
+- **`room.js`**: who listens. In a sneak visit note 3 is homes' `bang()` (the nearest grown-up comes); while it goes well (`q ≥ 0.6`) whoever is near and
+  noticing is `fooled` for a moment at a time, and is himself again 2 s after the end. The lullaby halves `V.hush` for 40 s. `S.who[house]`
+  = the last tune + stars there (24 kept): said to her the next time she is a guest.
+- **`net.js`**: `d.x.pn = [piano, side, seq, t0, notes, tune, start, hit, due]` on the group's own update (0 messages more). A friend's keys sound 380 ms
+  after she pressed them, in her rhythm. Two at one bench: the later uid moves to the low end; the first right note sets `start` = the
+  group's clock + 2.4 s; each screen plays the friend's half on time itself and leaves a hole where she missed.
+- **Party parity:** friends in the room hear it and join; every piano stands in a friends-only room (houses, residences) or one that isn't shared (the King
+  Dovid's lobby), so strangers never meet one. Dina's mode: none (`add` returns null). Nothing pays; `piano:played { tune, stars, two, heard }`.
+
+## Table tennis (`features/pingpong/`, `ci/playable-in`)
+
+`ctx.pingpong.add(rt, { id, x, z, ry, foe, color, rest })` puts a table in a room (four meshes, one collider), somebody of `people.js` at its far end and the ✋ at the
+near one. `index.js` is all that loads with the game; `play.js` comes when she is within 4.5 m (or a friend / a stranger in the room is playing).
+
+- **`rules.js` (pure).** A ball's whole flight is worked out the moment it leaves a bat: `shot = { legs, end: "in" | "net" | "out", tc, hit }`, from nine whole numbers
+  (`shot.w`), so `fromWire()` gives the same flight on any screen. `strike()` turns aim, power, timing error and stretch into the next one, with no dice.
+  `Match` keeps serve, rally, points. `think()` is the other player: only his spread, legs, nerve and dislikes come from `people.js`.
+- **`play.js` › `Table`.** `frame()` runs every frame for a game of hers or one she watches. Bodies stand off the bat side; the arm goes to the bat through `Person.hand`.
+  The lens is `rt.camFn`; while a ball comes at her it is drawn over her back. Game time runs at 0.86.
+- **`net.js`.** `[table, side, n, first, ball, s0, s1, by, vs, match]`: the last ball + the score, on updates that go out anyway (0 messages more). Each screen hits its
+  own balls and says itself that it missed; net / out follow from the ball. A ball going to a friend is drawn a little slower, so her answer is there in time.
+  The near end keeps the match; a second friend waits for a turn; a friend gone 2.5 s = the regular is back. Strangers get the first eight fields as `d.tt`
+  (checked by `wireOk`), they watch.
+- **Party parity:** on, together. Dina's mode: none. Nothing pays; `pingpong:over { foe | pal, won, score, rally }`.
+
+## The handball wall (`features/handball/`, `ci/playable-out`)
+One court at `chopper/data.js › WALL`; `game.js` is imported within 45 m of it. A hit is six numbers (`rules.js`, pure, 1/240 s steps), and one count (`G.q`) covers ball, turn and score together, so a friend's screen can never have the ball of one moment with the score of another: `d.x.hw` = [touches, in the air?, six numbers, the game, whose screen runs Faigy, where she stands], 0 messages. The one whose turn it is judges the rally on her own screen. `aimed` takes a hit off until it lands inside the lines, then adds how badly she met it. Events `handball:game` · `handball:rally` · `handball:point`; save `handball`. **Party parity:** friends join and see everything; strangers see her throw pose only. Never in Dina's mode.
