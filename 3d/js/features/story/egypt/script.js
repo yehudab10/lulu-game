@@ -5,7 +5,7 @@ export default {
     things: { stone: { name: "the stone" }, bowl: { name: "the bowl" }, baby: { name: "the baby" }, mold: { name: "the brick mold" }, bundle: { name: "the bundle" }, open: { name: "what's in it" }, cheese: { name: "the cheese" }, sandals: { name: "the sandals" }, drill: { name: "the drill" }, holed: { name: "the stone" }, armful: { name: "the straw" }, bunch1: { name: "straw" }, bunch2: { name: "straw" }, bunch3: { name: "straw" }, bunch4: { name: "straw" }, bunch5: { name: "straw" }, bunch6: { name: "straw" }, heap: { name: "a heap of straw" } },
     scenes: {
         tomorrow: {
-            piece: "row", light: "early", bed: "house", her: "her_lamb", people: { lamb: ["lamb_first", "stand"], hadas: "hadas_lamb", chanan: "chanan_door", grandpa: ["grandpa_mat", "lie"] }, things: { stone: "stone", bowl: "bowl", baby: "in_bowl", bundle: "bundle", sandals: "sandals_on", mold: "in_door" },
+            voice: true, piece: "row", light: "early", bed: "house", her: "her_lamb", people: { lamb: ["lamb_first", "stand"], hadas: "hadas_lamb", chanan: "chanan_door", grandpa: ["grandpa_mat", "lie"] }, things: { stone: "stone", bowl: "bowl", baby: "in_bowl", bundle: "bundle", sandals: "sandals_on", mold: "in_door" },
             cam: { from: [-2.35, 0.75, -1.75], at: [-2.45, 0.5, -3.3], fov: 40, up: { from: [-2.35, 0.95, -1.35], fov: 46 } },
             beats: [
                 { pose: "her", as: "grab" }, { if: { named: true }, then: [{ say: ["hadas", "Mama! Tomorrow's eating my stone!"] }], else: [{ say: ["hadas", "Mama! The lamb's eating my stone!"] }] },
@@ -20,7 +20,7 @@ export default {
                 { quiet: true }, { walk: "lamb", to: "lamb_mat", speed: 1.4, wait: false }, { pet: "lamb", stay: true }, { say: ["her", "Come on. The straw."] }, { say: ["chanan", "Nobody's asked for straw."] }, { say: ["her", "I know nobody's asked. Tell THEM."] }, { walk: "chanan", to: "out_back", speed: 1.2, wait: false }, { walk: "hadas", to: "chanan_door", speed: 1.4, wait: false }, { go: "chanan_door", goal: "Out, to the straw.", auto: 12 }, { fade: "out", secs: 1.2 }, { to: "straw" }],
         },
         straw: {
-            piece: "row", light: "sunrise", bed: "wind", her: "straw_start", people: { woman: "woman", meryt: "meryt_strip", senbi: "senbi_strip", hadas: [-4.2, -10.2, 180] }, cam: { from: [-15.5, 1.1, -15.6], at: [-8.5, 0.9, -17.2], fov: 34, up: { from: [-14.4, 1.2, -15.8], at: [-9.6, 0.9, -16.75] } },
+            voice: true, piece: "row", light: "sunrise", bed: "wind", her: "straw_start", people: { woman: "woman", meryt: "meryt_strip", senbi: "senbi_strip", hadas: [-4.2, -10.2, 180] }, cam: { from: [-15.5, 1.1, -15.6], at: [-8.5, 0.9, -17.2], fov: 34, up: { from: [-14.4, 1.2, -15.8], at: [-9.6, 0.9, -16.75] } },
             beats: [
                 { wait: 2.5 }, { cam: "free", secs: 2.4, look: "straw1" }, { quiet: true }, { pose: "woman", as: "bow" }, { go: "straw1", goal: "The straw.", near: 3, auto: 14 }, { pose: "woman", as: "stand" }, { face: "woman", to: "her" }, { say: ["woman", "You too?"] }, { say: ["her", "I woke up."] }, { say: ["woman", "Me too."] }, { pose: "woman", as: "bow" }, { say: ["woman", "Idiots."] },
                 { gather: ["straw1", "straw2", "straw3"], as: "armful", t: "Gather (hold)", goal: "Gather what you can carry." }, { quiet: true },
@@ -36,7 +36,7 @@ export default {
         },
         // Scene 3, so far only how it begins: the hole, by daylight, in the middle. (Then the neighbors.)
         asking: {
-            piece: "row", light: "morning", bed: "house", her: "drill_atara", people: { grandpa: ["drill_grandpa", "kneel"], hadas: ["watch", "kneel"], lamb: "lamb_dust" }, things: { drill: "work", bowl: "bowl", bundle: "bundle" }, cam: { from: [-1.75, 1.15, -1.9], at: [-0.95, 0.5, -4.35], fov: 40, up: { from: [-1.75, 1.2, -1.5] } },
+            voice: true, piece: "row", light: "morning", bed: "house", her: "drill_atara", people: { grandpa: ["drill_grandpa", "kneel"], hadas: ["watch", "kneel"], lamb: "lamb_dust" }, things: { drill: "work", bowl: "bowl", bundle: "bundle" }, cam: { from: [-1.75, 1.15, -1.9], at: [-0.95, 0.5, -4.35], fov: 40, up: { from: [-1.75, 1.2, -1.5] } },
             beats: [{ pose: "her", as: "kneel" }, { say: ["her", "What are you doing?"] }, { say: ["grandpa", "A weight. For a spindle. For the little one."] }, { say: ["her", "So you do think we're going."] }, { say: ["grandpa", "If we go, she'll need one. If we stay, she'll need one."] },
                 { cam: { from: [-0.88, 0.8, -3.78], at: [-0.95, 0.19, -4.33], fov: 40, up: { from: [-0.88, 0.95, -3.66] } }, secs: 1.4 }, { say: ["hadas", "Is it going to be in the middle?"] }, { say: ["grandpa", "If your mother breathes."] }, { drill: "drill", t: "Hold, and let go" }, { wait: 0.8 }, { say: ["grandpa", "Look at that. In the middle."] },
                 { hidden: "drill" }, { drop: "holed", at: "work" }, { cam: { from: [-1.2, 0.36, -4.15], at: [-0.95, 0.04, -4.33], fov: 34 }, secs: 1 }, { spun: "holed", secs: 6 }, { wait: 1.5 }, { fade: "out", secs: 1.5 }, { end: true }],

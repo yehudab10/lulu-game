@@ -56,4 +56,19 @@ The story's tune with everything taken away that later people added: one gut str
 
 ## Voices
 
-Being made.
+**The good ones** (when the owner has read the script): `egypt-takes.md`.
+
+**The free ones, for the first try:** `3d/assets/story/egypt/voice/`, all 59 lines the chapter has today (scenes 1 and 2, the drilling), 0.9 MB. Played through in the page: every line that came up spoke, and the budget held. A recognizer understands all of them; "Four's a lot" and "A weight" only by their sense.
+
+| | The free voice | Pitch |
+|---|---|---|
+| Atara | warm, low, a little husky, practical | about 200 Hz |
+| Grandpa | thin, dry, slow; sentences that fall | about 100 Hz |
+| Chanan | deep, soft, a little sleepy | about 105 Hz |
+| Meryt | dry, slightly hoarse, quick | about 220 Hz |
+| Hadas, 6 | clear, serious | about 310 Hz |
+| the woman in the field | low, plain | about 215 Hz |
+
+**Hadas is the weakest, as expected:** the measuring tool finds her the least natural of all, and a child is where one hears a machine first. If she disturbs, take her lines out of the three `.json` files: she's still there in writing, and nothing else changes. That's for the owner to decide.
+
+A new or changed line: `make/egypt-lines.py` speaks it in the same voice and checks it, `make/pack.py egypt …` packs the scenes. About 15 seconds a line and try.
