@@ -8190,5 +8190,5 @@ playable. In a house it is the `railway` piece of `homes/dress.js` (`own: true`:
 ### Something to play in her own home (`realestate/playcorner.js`)
 
 A decor slot of its own, `PLAY` (`decor/data.js`): `slotById("play")` finds it, `SLOTS` doesn't list it, because Ima's house has no such corner. `showPlay(rt, opt)` stands
-one in the living room (previews too), `playCorner(rt, …)` gives it its ✋ and the catalogue's. Friends read it as the twelfth letter of `d.x.rdc`; it is left out while the
-corner is empty, so a page that knows eleven slots still reads the rest. `ctx.chess.add({ phone: true })` = Abba plays by phone when nobody is home.
+one in the living room (previews too), `playCorner(rt, …)` gives it its ✋ and the catalogue's. For friends it is an entry of its own in `d.x.rdc` (`<x,z>;<option>`, none while
+the corner is empty), so a page from before it skips it and still reads the rest. `ctx.chess.add({ phone: true })` = Abba plays by phone when nobody is home.

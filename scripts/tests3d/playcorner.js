@@ -1,5 +1,5 @@
 // 🎹 SOMETHING TO PLAY IN A HOME OF HER OWN (features/realestate/playcorner.js, ci/playable-in): the empty corner, the catalogue with pictures, bought once, it stands there
-// and it's the real game: chess with Abba by phone, the train, the piano; another one instead; back in the house it's still there; a friend's page reads it, an old page still reads the rest.
+// and it's the real game: chess with Abba by phone, the train, the piano; another one instead; back in the house it's still there; friends: cornerpair.
 const RT = `window.__interiors.room`;
 module.exports = {
   name: "playcorner", viewport: { width: 844, height: 390 }, query: `&enable=realestate,decor,interiors,foot,town,usables,homes`, save2d: { totalCoins: 5000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { f: { meta: { tutorialDone: true } }, settings: { quality: "low" } },
@@ -17,6 +17,6 @@ module.exports = {
     await use("slot:play2"); await t.until(`document.body.classList.contains("decor-picking")`, "the catalogue", 10000); await buy("chess"); await done(); t.check("back to the chess table: it's hers already, the game waits", await coins() === c1 && /Back to your game/.test(await g(`${hot("own_play")}.label()`)), await g(`${hot("own_play")}.label()`)); t.check("each paid for once, nothing here pays", c1 === c0 - 260 - 780 - 950, c1);
     // where she stands, she can walk away: nobody is stuck in the corner
     t.check("it stands clear of the doorway", await g(`(() => { const c = ${RT}.cols.find(c => c.id === "own_play"); return c.on && c.z1 < -0.12 && c.x0 > ${RT}.data.V.lx + 1.5; })()`)); await out(); if (!await home(2)) return; t.check("another day, a small home: there it is", await g(`${RT}.data.V.play.opt === "chess"`)); await t.shot("small"); await out();
-    t.check("a friend's page reads the corner, an old page reads the rest", await t.L(`Promise.all([import("./js/features/realestate/party.js"), import("./js/features/decor/data.js")]).then(([P, D]) => P.RD_SLOTS.length === 12 && P.RD_SLOTS[11] === "play" && !D.SLOTS.some(s => s.id === "play"))`));
+    t.check("it's no slot of Ima's house, and no twelfth letter for friends (tests: cornerpair)", await t.L(`Promise.all([import("./js/features/realestate/party.js"), import("./js/features/decor/data.js")]).then(([P, D]) => P.RD_SLOTS.length === 11 && !P.RD_SLOTS.includes("play") && !D.SLOTS.some(s => s.id === "play"))`));
   },
 };
