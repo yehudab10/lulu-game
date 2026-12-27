@@ -25,7 +25,7 @@ Marks: **[C]** certain · **[L]** likely · **[D]** disputed · **[O]** ours, in
 | Sleeping | C | A low brick bench along the wall with a mat; poor families all in one room (3). Real beds were rare |
 | Standing about | C for each | Grinding stone (21 to 38 cm long), mortar, big water jar in the corner, sieve, baskets, loom weights of mud with the string still on (1) |
 
-**The brick.** Mud, sand and chopped straw. About **34 x 18 x 10 cm** by one book (6), others say larger for this time; sizes varied. Color: gray-brown, straw showing. The painting of brickmakers shows them drying in a grid on the ground with a finger's space between. (7)
+**The brick.** Mud, sand and chopped straw. About **34 x 18 x 10 cm** by one book (6), sizes varied. **Two real ones of about 1300–1200 BCE, stamped with a vizier's name: 33 x 15.5 cm and 40.5 x 19 cm** ([553625](https://www.metmuseum.org/art/collection/search/553625), 570024). Color: gray-brown, straw showing. The painting of brickmakers shows them drying in a grid on the ground with a finger's space between. (7)
 **The wall between two houses.** Not found as a measure. One brick laid lengthwise across the wall is 34 cm; laid along it, 18 cm. **For a wall one hears through: 18 cm, plaster on both sides** [O]. The filled-in hole: newer, darker mud, and it never dried quite flat [O].
 **The row.** Doors facing each other across the lane, or back to back (4). Lane 1.5 to 2 m [O]. Ash, sherds and dung on the ground. Water came from outside and stood in jars (2).
 
@@ -104,7 +104,7 @@ Dough that hasn't risen, in its bowl, tied into their clothes, on the shoulder (
 | the father, 80 | **Yakar** | "dear, precious". A Hebrew word, no person in Tanach known to me [O]. His mother nearly lost him |
 | the husband | **Chanan** | "he was kind". Only lesser people in Tanach (*memory*) |
 | the baby | **Tal**, or simply "the baby" | "dew" [O] |
-| Meryt's boy | **Kasa** | A real name at Deir el-Medina in just this time (22). Short, no god's name in it |
+| Meryt's boy | **Senbi** (the script's choice; see `1-egypt-sources.md`) or **Paser**. Kasa sounds like the donkey in chapter 3. | |
 | Meryt | stays | "beloved", very common then |
 
 **Not to use:** Shifra and Puah (also real names in Egypt, but everyone knows the midwives) · Azuvah, Chelah, Naarah (the Gemara says they're Miriam, Sotah 12a) · Tov, Tuvya (names of Moshe, same page) · Shlomis (Vayikra 24) · Shuselach, Ezer, Elad, Zavad (the ones who left too early and were killed, Sanhedrin 92b) · Basya. For the boy: **Huy** (very common, and an obscenity in Russian; half of Brooklyn would hear it) · **Nakht** (sounds like Yiddish "night") · **Khay** (sounds like *chai*, "alive"; too much) · **Ipuy** (children will laugh) · anything with Amun, Ra or Ptah in it.

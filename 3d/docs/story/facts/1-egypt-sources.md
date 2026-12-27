@@ -82,7 +82,34 @@ For the "From:" lines under the scenes. **Every place here was opened,** the Heb
 
 ---
 
-# The script checked line by line (`script/1-egypt.md` at `cefb0b38`)
+# The newest version (`de45d583`): what's still open
+
+Most of the list further down is already worked in, and well: the stone, the morning dough, the shoes, the great-uncle, Meryt and the lamb, "Come with us". **The great-uncle's three weeks are even exact:** by Rashi on 1:22 the decree against Egyptian boys was for one day, the day Moshe was born.
+
+**To change**
+
+1. **"Leaving in broad daylight (Mechilta on 12:41)": wrong place, and the mistake was mine.** Write **Berachos 9a** (they left only by day). For noon: **Mechilta on 12:6**, one opinion.
+2. **"Tonight we're going to eat him, all of us, the whole row"** (line 414). One lamb, one house (12:4, 46), and it has to be finished. Say "all of us". And **a neighbor's family has to be in the room** in scene 6; five people, one a baby and one who can't chew, don't finish a lamb. The woman from the stubble would do.
+3. **"So that it says who's in here"** (line 427). By Rashi on 12:13 it isn't needed for that. "So that **we** know who's in here."
+4. **Grandpa has a piece in his hand and gives it to Chanan** (scene 6). If he isn't counted in, nobody gives him one. He can say the same to Chanan's piece.
+5. **Scene 4 is in the afternoon, and so are the drilling and the slaughter.** The slaughter begins after midday, a whole lamb takes hours to roast. Drill and ask **in the morning**, the wall at noon, the lamb early in the afternoon. A player who knows the Gemara also knows that on the day before Pesach one doesn't work after midday (Pesachim 50a–b; a later rule, not Egypt's).
+6. **"He's got brown hands"** (line 651). Everybody on this row has. "He's got bitten nails."
+7. **"Sanhedrin 92b"**: add "with Rashi"; the thirty is his.
+8. **The mirrors:** opened. Rashi on 38:8 has it so: she looks into the mirror with her husband and says, "I'm prettier than you." Take "to be opened" away.
+9. Add: 9:26 (scene 2) · Berachos 9b (scene 4) · 12:4, 46 (scenes 5 and 6) · Chizkuni on 11:7 (the dog) · Sotah 13a or Devarim Rabbah 11:7 (Yosef) · Rashi on 12:34 (what was in the bowls).
+10. **The dog in the morning.** At noon they go past him with sticks in their hands and he doesn't bark. That's the point of the verse, and it isn't in scene 8 yet.
+
+**Answers**
+
+- **Senbi:** a real name, from the root "healthy". The ones I found lived **500 years earlier or more** (stewards and governors, about 2000–1640 BCE; the Metropolitan has their things). For our time not found. An old-fashioned name, as if he were called after somebody's great-grandfather: [L]. Nothing unfortunate known to me. A name certain for just these years: **Paser.**
+- **Hadas:** unproven, not wrong. An old Hebrew word for myrtle. Keep it.
+- **Kneading in the morning:** nothing against it. The verse that forbids work allows "what everybody must eat" (12:16). **Playing with the stone, rocking the bowl:** nothing found against it.
+- **Three months old:** right. "In its first year" (12:5; Rashi: born in this year); from the eighth day on (Vayikra 22:27, the later law). It's also easier to finish.
+- **Lentils on that day:** fine, they aren't leaven. That many families don't eat them on Pesach is a custom thousands of years later. **Old bread:** gone from the house by evening (12:15, 18–19; in Egypt one day, Pesachim 96b). Show none after sunset but the flat one.
+
+---
+
+# The version before (`script/1-egypt.md` at `cefb0b38`), checked line by line
 
 ## Wrong, or against a source
 
