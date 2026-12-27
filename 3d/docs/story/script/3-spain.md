@@ -71,7 +71,7 @@ Vellida is looking at the wall across the street.
 
 > **ANTÓN:** *(quickly)* Next Tuesday, then.
 
-Bells, from outside the walls. All morning the whole town has been at Santa Cruz, in a procession. Now the people are coming home, up on the big street, and it's odd how quiet they are. Then somebody down by the gate shouts something, and everyone comes out of the doors with whatever they had in their hands. Oro takes Luna's hand (**you do:** hold) and they go down with the others.
+Bells, from outside the walls. All morning the whole town has been at the monastery of Santa Cruz, in a procession. Now the people are coming home, up on the big street, and it's odd how quiet they are. Then somebody down by the gate shouts something, and everyone comes out of the doors with whatever they had in their hands. Oro takes Luna's hand (**you do:** hold) and they go down with the others.
 
 Gil, the gatekeeper, was there. He still has the candle. He's trying to say it in the right order. What you hear depends on where you've got to in the crowd, and it's never all of it:
 
@@ -81,7 +81,7 @@ Gil, the gatekeeper, was there. He still has the candle. He's trying to say it i
 
 > **REINA:** What did he say?
 > **A MAN:** July.
-> **REINA:** What's in July?
+> **REINA:** What's in July? *(then she's understood)* Guay.
 
 Nobody screams. Somebody laughs, because it can't be that. A dyer's hands are blue up to the elbow, and he's holding them away from his clothes, and goes on doing it.
 
@@ -118,7 +118,7 @@ Vellida snores. Luna has a cold foot on Oro's leg. A man's voice downstairs, a c
 > **THE CUSTOMER:** And who'll know it after July? *(a hole)* …one morning in church. One. I'd stand godfather to you myself.
 > **MOSÉ:** …
 > **THE CUSTOMER:** You'd have your street, your bench. You wouldn't have to mean it. Who asks a shoemaker what he means?
-> **MOSÉ:** I'll have the left one ready by Thursday.
+> **MOSÉ:** I'll have the left one ready by *alhad*. *(a pause)* By Sunday.
 
 He isn't a bad man, and you can hear that. A door.
 
@@ -199,7 +199,7 @@ Steps on the stairs. Sol needs her hands for the door, and puts the spindle into
 > **SOL:** She's here about the wool.
 > **DOÑA MARINA:** Don't stop for me.
 
-**You do:** …the stone is under the player's thumb. The thumb has been doing this for half an hour. *Hold, let go.* The whole room is waiting for it. If the player presses, Oro's fingers close hard on the stick, and it doesn't turn. She won't. The button trembles, and there's nothing to do with it. There's only waiting, and it's long.
+**You do:** …the stone is under the player's thumb. The thumb has been doing this since the first minute. *Hold, let go.* The whole room is waiting for it. If the player presses, Oro's fingers close hard on the stick, and it doesn't turn. She won't. The button trembles, and there's nothing to do with it. There's only waiting, and it's long.
 
 > **DOÑA MARINA:** Same wool as last Saturday.
 > **SOL:** My wrist.
@@ -260,6 +260,12 @@ The street has turned into a market nobody would want to go to. Beds outside the
 > **REINA:** *(across the street)* My nephew got cloth for a vineyard. Not even good cloth.
 > **VELLIDA:** They'd take the skin off your soup. Four years we can't buy fish on a Friday. Whoever thought of that has eaten at our house.
 
+> **REINA:** You'll come tonight? We're marrying Paloma.
+> **ORO:** Paloma's thirteen.
+> **REINA:** They say a girl should walk behind somebody. And Thursday's the fast, and after that you can't. *(a pause)* He's fourteen. He's a nice boy. They've known each other since he pushed her in the trough.
+
+It's the third wedding on the street this week.
+
 Antón, without wool. Behind him, on a rope, somebody gray with long ears, who begins to eat the doormat.
 
 > **ANTÓN:** My Bartolo's getting married. They need a roof. I haven't got money. I've got him.
@@ -315,7 +321,7 @@ He sands it, blows, packs up. At the door he bows, not very low, toward the benc
 
 **What can go differently.** Mosé can say, "The house until the thirty-first." If Oro asks for something more (she can hold the rope and not let go), Antón adds two water skins, too fast, as if he'd been waiting to give something more.
 
-**Last picture.** Night. The workshop, thirty lasts on the wall, and a donkey standing in the middle, asleep. *Tk, t-tk,* he moves a foot.
+**Last picture.** Night. Clapping from Reina's house; it's over early. The workshop, thirty lasts on the wall, and a donkey standing in the middle, asleep. *Tk, t-tk,* he moves a foot.
 
 ---
 
@@ -333,7 +339,7 @@ One big cloth on the floor. The house around it.
 
 Everybody has an opinion.
 
-> **VELLIDA:** The sieve.
+> **VELLIDA:** *Fija.* The sieve.
 > **ORO:** What do you want to sift, Mama?
 > **VELLIDA:** I don't know what they've got there.
 
@@ -371,16 +377,9 @@ Ximena walks past the donkey, says excuse me to him, stops at the window.
 > **REINA:** Your pot.
 > **VELLIDA:** Eleven years you told me it was yours!
 > **REINA:** It was mine for eleven years. Now it's heavy.
+> **VELLIDA:** *(smells it)* Eleven years of *adafina*. You put in too much garlic.
 
-And because she's still standing there:
-
-> **REINA:** You'll come tonight. We're marrying Paloma.
-> **ORO:** Paloma's thirteen.
-> **REINA:** They say a girl should walk behind somebody. *(looks into the pot)* He's fourteen. He's a nice boy. They've known each other since he pushed her in the trough.
-
-It's the third wedding on the street this week. You hear it later, through the wall, the clapping. It's over early.
-
-**Two coins.** Late. Mosé puts two gold coins on the floor. It's all there is, and it's forbidden: no gold, no silver, no coin may go out of the kingdom.
+**Two coins.** Evening. Mosé puts two gold coins on the floor. It's all there is, and it's forbidden: no gold, no silver, no coin may go out of the kingdom.
 
 **You do:** put them somewhere.
 
@@ -596,7 +595,7 @@ What they say after that the player doesn't hear. Oro gives them their time. She
 
 > **VELLIDA:** So. I'm going up with her.
 > **ORO:** Mama.
-> **VELLIDA:** Don't make that face. I can't walk to Portugal. I can't walk to that tree. *(a hand on the stone beside her)* He's here. She's there. You have Mosé.
+> **VELLIDA:** Don't make that face. I can't walk to Portugal. I can't walk to that tree. *(a hand on the ground beside her)* He's here. She's there. You have Mosé.
 > **LUNA:** *(not asleep)* And me.
 > **VELLIDA:** You I'd put in my pocket.
 
@@ -606,7 +605,7 @@ What they say after that the player doesn't hear. Oro gives them their time. She
 
 She's happy. That's the terrible thing. She holds out her hand, so that Oro will help her up.
 
-> **VELLIDA:** Nu? Up.
+> **VELLIDA:** Well? Up.
 
 **You do:** what you want to do. The hand is there, the stone is still, and so is everyone. No time is running. The words are there too, pale, the whole sentence. She can press or not press:
 
@@ -666,11 +665,11 @@ Oro doesn't say. Vellida looks at her face, and then, for longer, at her hands.
 > **ORO:** No.
 > **SOL:** Tell her WHAT?
 
-Vellida takes Sol's face in both her hands. She had her back as long as it takes to peel an onion.
+Vellida takes Sol's face in both her hands. She has had her back for as long as it takes to peel an onion.
 
 > **VELLIDA:** Don't pull so tight.
 
-If an old woman is going to ride, something has to come off the donkey. Mosé takes down the lasts without anybody asking him, and stands them against a tree, in pairs.
+If an old woman is going to ride, something has to come off the donkey. Mosé takes down his lasts without anybody asking him, and stands them against a tree, in pairs. *(If they stayed at home, it's the pot and the blanket, and a night in the open without either.)*
 
 *(To Sol, at the water, she can still say it, as above. Then Sol says: "I have a mother-in-law in Ávila. God help me." And almost laughs. If Oro doesn't, Sol stands there with a question on her face, and that's how Oro will always see her.)*
 
@@ -751,7 +750,7 @@ It takes a moment, and then it goes down the line, and you can hear it run, peop
 
   > **VELLIDA:** San Lorenzo. When she was little, she thought it was for her. The bells. *(the donkey walks)* You can tell me any time. I'm old. Don't take too long.
 
-  > 🗨 **To her mother:** Antón gave them Sol's name · today is the day.
+  > 🗨 **To her mother:** Antón gave them Sol's name · today is the day. *(And if she said it to Sol at the water:* · she knows, I told her.*)*
 
   *(If she tells her:)* Vellida says nothing. After a while she has herself lifted down, turned around, and lifted up again. **From now on she rides backward,** facing the way they came. *(If she doesn't:)* she rides forward, and hums, and it's a tune for getting a little girl to sleep.
 
@@ -807,7 +806,7 @@ On this side a table, and a queue. A clerk who counts heads, and a guard whose w
 
 **The ball.** He takes the ball of thread, because one can wind something into a ball, and begins to unroll it. It runs over the table, over the edge, into the grass, all of it. **Then it's Oro's to wind up again.**
 
-**You do:** wind. And every lump goes through under the thumb, and with each there's a second of sound from where it was made: bells. Steps on the stairs. *What happened here?* A pen in the lane at night. At the end the ball is as big as before. *(No lumps: it runs through smooth, and one hears nothing but the thread. The guard says, "You must have had a quiet summer.")*
+**You do:** wind. And every lump goes through under the thumb, and with each there's a second of sound from where it was made: bells. Steps on the stairs. *What happened here?* A pen in the lane at night. At the end the ball is as big as before. *(If you're Luna, they're your mother's lumps, and you hear what you can't have heard.)* *(No lumps: it runs through smooth, and one hears nothing but the thread. The guard says, "You must have had a quiet summer.")*
 
 **The shoes.** He crouches in front of Luna. He's got one himself, about this size; you can tell by how he crouches.
 
@@ -816,7 +815,7 @@ On this side a table, and a queue. A clerk who counts heads, and a guard whose w
 - *(Coins in the shoe; nothing said, or only that Papa fixed it:)* "Feet," says Luna.
 - *(Told there's something in it, and not to tell:)* "I'm not allowed to say."
 - *(Told all of it:)* she looks at him with her whole face shut, seven years old. "Feet," she says. "I'm supposed to grow." It's perfect. Oro would rather she'd got it wrong.
-- *(No coins in it:)* "Feet. And a stone. The stone's mine."
+- *(No coins in it:)* "Feet. And a pebble. The pebble's mine."
 
 If he finds them, he takes both, and he can take the rest too. He looks at the line behind them, blows his nose, and only takes the coins.
 
@@ -859,7 +858,7 @@ A flat stone on the other bank. The spindle's broken; it doesn't matter. Luna pi
 
 - **Vellida stayed with Sol:**
 
-  > 🗨 It's Grandma's · it's from a queen's house in Jerusalem · Grandma's with Aunt Sol · they came for Aunt Sol, and I knew they would.
+  > 🗨 It's Grandma's · it's from a queen's house in Jerusalem · Grandma's with Aunt Sol · they were coming for Aunt Sol, and I knew.
 
 - **Vellida's here.** She answers first: "From a queen's house in Jerusalem." Luna looks at her mother: *Is that true?*
 
@@ -916,7 +915,7 @@ Nothing says which it was, or how many there are.
 
 1. **Nothing said.** Vellida had both daughters for six days, and was happy. Oro knows what the six days cost.
 2. **Half said.** Vellida's alive, across the border, and will be asking for the rest of her life. The lasts are standing under a tree; Mosé will have to carve new feet, of strangers.
-3. **All said.** Sol's out, under her mother's name. Vellida's sitting at a window with a spindle that isn't turning, and this time it's not because of Shabbos.
+3. **All said.** Sol's out, in her mother's place. Vellida's sitting at a window with a spindle that isn't turning, and this time it's not because of Shabbos.
 4. **Gone with them.** "Two days." Luna has the stone.
 
 What happened after San Lorenzo in the house at San Martín isn't told, not even at the end. They didn't know either.
@@ -945,11 +944,10 @@ They spoke Castilian, like their neighbors; Ladino as a language of its own came
 | Word | Where it can be heard | What it is |
 |---|---|---|
 | **Casa** | Luna, the whole time | house |
-| **fija** | Vellida to Oro, instead of "daughter": "*Fija,* the sieve." | daughter, the old way of saying it |
-| **guay** | Reina, at the square: "*Guay.*" | woe; one hears it |
-| **el Dió** | Vellida: "*El Dió* knows, and doesn't tell me." | how Jews said it, without the *s* |
-| **alhad** | Mosé: "By *alhad* the left one's done. Sunday." | Sunday. The neighbors said *domingo* |
-| **adafina** | the pot that Reina brings back: "Eleven years of *adafina* in that." | the Shabbos stew. Ima's cholent |
+| **fija** | Vellida to Oro (5) | daughter, the old way of saying it |
+| **guay** | Reina, at the gate (1) | woe; one hears it |
+| **alhad** | Mosé, to a Christian customer; he has to say it twice (2) | Sunday. The neighbors said *domingo* |
+| **adafina** | the pot that Reina brings back (5) | the Shabbos stew. Ima's cholent |
 
 ---
 
