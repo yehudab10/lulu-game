@@ -1536,6 +1536,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | richcrime 🐐 | personal | Community service + Lola are her own result (hours, a fine); the vest is her outfit, Lola a puppet on her update (0 messages). |
 | pingpong 🏓 | **on, together** | the last ball + the score ride on her update (`d.x.tt`; `d.tt` for strangers in a public room, who watch); a friend has the next game (› Table tennis) |
 | chess ♟️ | **on, together** | the board rides on her update as 72 letters (`d.x.cb`, only while she sits at it): friends in the room see it and one takes the other color (› Chess) |
+| railway 🚂 | **on, together** | her train rides on her update as eight small fields (`d.x.rw`); a friend has the other train, one day for both (› The model railway) |
 | piano 🎹 | **on, together** | friends in the room hear every key (`d.x.pn`), one sits beside her: melody + left hand on the group's clock (› The piano) |
 | hotel 🛎️ | **on** wherever the airport is (🌍 Free Roam too); the lobby + the plane's lounge **shared rooms** (her own hotel room personal) | Built from the airport's frame (fixed data), so every friend's hotel stands on the same spot; the lobby is `SHARED.hotelLobby` ("jfk") and its people (the dates, the board's rows, the spotter) run on the world clock / the party clock (`rt.every` / `rt.moment`). Sitting is `ctx.usables` (friends see her sit). Never in Dina's mode. |
 | cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings are shared by the world plan (`ribbon.js` › `worldSpot`). The PROTESTS are the same for friends in a group in one town (one agreed topic in `x.chp`, the group's clock for where the line is, the shared sky's hours; a friend's chant / honk cheers my crowd) and their place on the loop follows the world clock for strangers online (`sync.js`); nothing pays. Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew run with friends out in the world (not in a party game) and are SEEN by friends in the same town (`x.chi`) and by strangers (`showMine` `ch_*`) — the talking, the fee and the cut are hers (`show.js`). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
@@ -8167,3 +8168,15 @@ it playable → `{ label, open }`. In a house `homes/dress.js` picks the table (
   is said is on the strip `#chTop`. Sneaking: one move, then she's up; `recall()` is the family noticing.
 - **Party parity:** on, together (friends-only rooms). `d.x.cb = [board, color, position]`; the higher move number is right; the one who sat first is the house's game.
   Dina's mode: none. Nothing pays; `chess:over { by, r, n }`.
+
+## The model railway (`features/railway/`, `ci/playable-in`)
+
+`ctx.railway.board(rt)` builds the table (one vertex-colored mesh from `Heap` + a train standing on it: 3 draws); `ctx.railway.add(rt, { id, set, x, z, house })` makes it
+playable. In a house it is the `railway` piece of `homes/dress.js` (`own: true`: not part of the merged mesh), placed by `homes/usables-house.js`.
+
+- **`rules.js` (pure).** Four ways between two ends (0 / 1 over the top, 2 / 3 back along the bottom), points at each end, forward only. `Train`: speed, `coast()` (the
+  mark), `lean` in tight corners → off, `spot(k)` = where coach k is on the way she came. `Day`: who waits for which station, seats, the family's train (`drive()`: it keeps
+  its distance, so a bump is hers), 2 minutes. `driver(slip, limit)` drives a day for the tests. `Ghost` = a friend's train between two messages.
+- **`play.js`.** `rt.runMode` + `rt.camFn`; upright the table is seen from its short end, so its long side goes up the glass. The way she'll go is lit up.
+- **Party parity:** on, together. `d.x.rw = [table, seat, the day's start (party clock), way, mm, mm/s, points, coaches, who's aboard, off, home]`. Each screen moves its own
+  train and says itself that it bumped; the earlier day counts for both. Dina's mode: none. Nothing pays; `railway:over { n, perfect, falls, two }`.

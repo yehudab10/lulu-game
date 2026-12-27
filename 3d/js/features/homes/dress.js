@@ -44,11 +44,7 @@ export const PIECES = {
         p.box(1.0, 0.7, 0.4, WOOD, 0, 0.35, 0); p.box(0.96, 0.5, 0.36, "#4FC3F7", 0, 0.97, 0, { m: "glow" }); p.box(1.0, 0.56, 0.4, "#E1F5FE", 0, 0.98, 0, { m: "glass" });
         p.box(1.02, 0.06, 0.42, "#263238", 0, 1.28, 0); for (let i = 0; i < 4; i++) p.ball(0.04, ["#FF7043", "#FFD54F", "#FF7043", "#BA68C8"][i], -0.3 + i * 0.2, 0.9 + (i % 2) * 0.12, 0.05, { sx: 1.6 }, 6);
         for (let i = 0; i < 3; i++) p.cyl(0.015, 0.02, 0.25, "#43A047", -0.38 + i * 0.35, 0.86, -0.08, {}, 5); p.box(0.9, 0.04, 0.3, "#D7CCC8", 0, 0.74, 0); } },
-    railway: { w: 1.5, d: 0.85, view: "low", rooms: ["living", "kids", "dining", "bedroom"], use: "train", draw(p) {
-        for (const [sx, sz] of [[-0.68, -0.36], [0.68, -0.36], [-0.68, 0.36], [0.68, 0.36]]) p.box(0.05, 0.55, 0.05, WOOD, sx, 0.27, sz);
-        p.box(1.5, 0.05, 0.85, "#7CB342", 0, 0.57, 0); p.torus(0.42, 0.02, "#5D4037", -0.2, 0.6, 0, { rx: Math.PI / 2, sz: 0.75 }); p.torus(0.25, 0.015, "#5D4037", 0.45, 0.6, -0.05, { rx: Math.PI / 2 });
-        p.box(0.16, 0.1, 0.08, "#C62828", 0.2, 0.65, 0.05); p.box(0.12, 0.09, 0.08, "#1565C0", 0.04, 0.645, 0.15, { ry: 0.6 }); p.cyl(0.025, 0.025, 0.07, "#212121", 0.26, 0.72, 0.05);
-        p.cone(0.12, 0.25, "#6D4C41", -0.55, 0.7, -0.25); p.cone(0.09, 0.2, "#2E7D32", 0.55, 0.69, 0.25); p.box(0.18, 0.15, 0.14, "#FFF8E1", -0.15, 0.66, -0.25); p.cone(0.13, 0.1, "#B71C1C", -0.15, 0.78, -0.25, {}, 4); } },
+    railway: { w: 1.55, d: 0.9, view: "low", rooms: ["living", "kids", "dining", "bedroom"], use: "train", own: true },          // (features/railway builds it: the train runs)
     birdcage: { w: 0.45, d: 0.45, view: "", small: true, rooms: ["living", "kitchen", "dining"], use: "bird", draw(p) {
         p.cyl(0.02, 0.02, 1.0, "#5D4037", 0, 0.5, 0, {}, 6); p.cyl(0.18, 0.2, 0.03, "#5D4037", 0, 0.02, 0);
         for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; p.cyl(0.006, 0.006, 0.4, "#D4AF37", Math.cos(a) * 0.17, 1.22, Math.sin(a) * 0.17, { m: "shiny" }, 4); }

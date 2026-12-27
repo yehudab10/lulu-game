@@ -142,6 +142,12 @@ export function houseUsables(rt, V, api) {
     for (const w of V.whoPieces || []) {
         const pu = w.use && PIECE_USE[w.use]; if (!pu) continue;
         const f = fwd(w, 0.75);
+        if (w.use === "train") {
+            // 🚂 features/railway: the train runs, she has the lever and the points
+            const g = ctx.railway && ctx.railway.board(rt); if (!g) continue; g.position.set(w.x, 0, w.z); g.rotation.y = w.ry || 0; let X = null;
+            const u = withUses && U.attach(rt, { id: "who_train", kind: "squeak", what: "train set", obj: g, x: f.x, z: f.z, r: 0.9, uses: [{ id: "play", label: () => (X ? X.label() : "🚂 Drive the train"), sound: "none", noise: 0, act: () => { if (X) X.open(); } }] });
+            if (u) X = ctx.railway.add(rt, { id: "train", set: g, x: u.x, z: u.z, house: { V, bang: api.bang } }); continue;
+        }
         if (w.use === "chess") {
             // ♟️ features/chess: the set, White on whichever side of the table she can stand
             const g = ctx.chess && ctx.chess.board(rt); if (!g) continue; g.position.set(w.x, w.y, w.z); g.userData.show(ctx.chess.START); let X = null;

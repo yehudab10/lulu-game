@@ -56,4 +56,6 @@ Left out on purpose: anything in a shul, the beis medrash or a kiddush table (no
   one now (where there's floor to stand at it), he has his. No what's-new note of its own: it's the piano's.
 - **Chess, slice 4, built 2026-12-27.** She has White at a family's board; a pawn that arrives is always a queen (no question on the glass). Playing with the family is
   open to a guest; a burglar gets one move a visit: a whole game with somebody looking for her isn't believable, one move is the joke.
+- **The railway, slice 5, built 2026-12-27.** The house's own train table, not a new prop. No crash that ends anything: a day has an evening, off the rails costs time.
+- The gym's heavy bag was already a real one (hold, let go: it swings by how hard); nothing to do there.
 - Her own houses: a piano to buy and put up belongs in decor's catalogue (after the table).

@@ -69,11 +69,6 @@ export const USES = {
         { id: "seed", label: "🌻 Give it a seed", gesture: "give", sound: "click", lines: ["*a seed* …the budgie takes it like a tiny gentleman."] },
         { id: "bell", label: "🔔 Ring its little bell", gesture: "point", sound: "bell", lines: ["*ding* …the bird rings it back. Twice. They have a THING now."], fx: "noise" },
     ],
-    train: [
-        { id: "run", label: "🚂 Run the train", gesture: "point", sound: "jingle", lines: ["*toot toot* …round the lake, through the tunnel, past the tiny cows."], fx: "noise" },
-        { id: "points", label: "🛤️ Switch the points", gesture: "reach", sound: "click", lines: ["*click* …now it goes to the mountain. Bold timetable change."] },
-        { id: "stop", label: "⏹ Stop the train", gesture: "point", sound: "click", lines: ["*stops it at the station* …right on time. For once."] },
-    ],
     computer: [
         { id: "wake", label: "💻 Wiggle the mouse", gesture: "reach", sound: "click", lines: ["*wiggle* …a password box. And a sticky note under the keyboard. She doesn't look. (She looks.) It says \"password\"."] },
         { id: "type", label: "⌨️ Type something", gesture: "reach", sound: "click", lines: ["*types* \"hi from lulu\" …and closes it. No harm done.", "*clackety-clack* …she plays one round of solitaire. Wins."] },
