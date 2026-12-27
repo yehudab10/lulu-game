@@ -8,7 +8,7 @@ import { CLEAR, D0, D1, IN, N0, N1, OUT, W0, W1, noise, rnd } from "./ground-for
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), v3 = a => new THREE.Vector3(...a);
 export const TILE = 9;                         // metres one square of the small dust map covers
 /** How it is lit. One place, so a picture can be tuned with numbers. */
-export const TONE = { sun: [1.0, 0.965, 0.90], power: 1.32, dust: [0.60, 0.585, 0.56], earth: [0.030, 0.050, 0.092], back: [0.040, 0.037, 0.034] };
+export const TONE = { sun: [1.0, 0.965, 0.90], power: 1.16, dust: [0.60, 0.585, 0.56], earth: [0.030, 0.050, 0.092], back: [0.040, 0.037, 0.034] };
 
 /** A square of dust, seen from close: pits, crumbs, pebbles and the shadow each of them throws. r, g = its slope · b = lighter / darker · a = how much sun gets there. It repeats without a seam. */
 export function* dustSteps(n) {
@@ -30,7 +30,7 @@ uniform vec3 uEye, uSun, uSunC, uDust, uEarthD, uEarthC, uBack; uniform vec2 uSh
 vec3 moonLight(vec3 n, float alb, float sun, vec3 v) {
     float m0 = dot(n, uSun), m = max(0.06, dot(n, v)), g = dot(v, uSun), a = max(0.0, m0);
     float body = mix(a * 1.55, 1.10 * a / (a + m), 0.42);                                            // (old dust: half a matt wall, half a thing that is as bright at its edge as in its middle)
-    float ph = 0.50 + 0.52 * pow(0.5 + 0.5 * g, 1.5) + 0.55 * exp((g - 1.0) * 16.0) + 0.10 * pow(max(0.0, -g), 6.0);      // (brightest straight away from the sun: the glow round her own head's shadow)
+    float ph = 0.50 + 0.52 * pow(0.5 + 0.5 * g, 1.5) + 0.34 * exp((g - 1.0) * 16.0) + 0.10 * pow(max(0.0, -g), 6.0);      // (brightest straight away from the sun: the glow round her own head's shadow)
     vec3 c = uSunC * (body * ph * sun * smoothstep(-0.03, 0.05, m0));
     c += uEarthC * (0.35 + 0.65 * max(0.0, dot(n, uEarthD))) + uBack * (0.45 + 0.55 * max(0.0, dot(n, normalize(vec3(-uSun.x, 0.25, -uSun.z)))));
     return c * uDust * alb;

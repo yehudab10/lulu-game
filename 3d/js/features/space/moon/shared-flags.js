@@ -30,7 +30,7 @@ function clothMat(lit) {
     const u = { uCA: { value: COLS(1) }, uCB: { value: COLS(2) }, uCP: { value: Array.from({ length: 8 }, (_, i) => PAT[CLOTH[i % CLOTH.length][3]] ?? 0) } }, m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aCl, aLk; varying vec3 vCl, vLk;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvCl = aCl; vLk = aLk;"); };
     // (thin cloth: some of the sun comes through to the side that is turned away)
-    const p = paint(lit, { id: "flag", uniforms: u, head: HEAD, mat: { side: THREE.DoubleSide }, body: `if (vCl.z > 0.5) { vec4 c = cloth(vCl.xy, vLk.x, vLk.y); if (c.a < 0.5) discard; diffuseColor.rgb = mix(c.rgb, vec3(0.80, 0.78, 0.73) * (0.55 + 0.45 * dot(c.rgb, vec3(0.3, 0.6, 0.1))), vLk.z * 0.80); if (dot(rn, uRSun) < 0.0) totalEmissiveRadiance += diffuseColor.rgb * uRSunC * -dot(rn, uRSun) * 0.30; }` });
+    const p = paint(lit, { id: "flag", uniforms: u, head: HEAD, mat: { side: THREE.DoubleSide }, body: `if (vCl.z > 0.5) { vec4 c = cloth(vCl.xy, vLk.x, vLk.y); if (c.a < 0.5) discard; diffuseColor.rgb = 0.52 * mix(c.rgb, vec3(0.86, 0.83, 0.77) * (0.45 + 0.55 * dot(c.rgb, vec3(0.3, 0.6, 0.1))), vLk.z * 0.72); if (dot(rn, uRSun) < 0.0) totalEmissiveRadiance += diffuseColor.rgb * uRSunC * -dot(rn, uRSun) * 0.30; }` });
     const was = p.onBeforeCompile; p.onBeforeCompile = function (s, r) { was.call(p, s, r); m.onBeforeCompile(s); }; m.dispose(); return p;
 }
 function shape(tier) {
