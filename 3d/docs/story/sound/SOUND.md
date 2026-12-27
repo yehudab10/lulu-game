@@ -120,7 +120,7 @@ Everything free ran on one ordinary machine without a graphics card, without an 
 - **One file a scene**, `3d/assets/story/<chapter>/voice/<scene>.m4a`: AAC, mono, 32 kHz, 48 kbps, which every iPhone plays. Lines one after the other with a quarter of a second between them, dry, 0.16 s of room at both ends.
 - **A table** beside them, `voice/table.js`: `{ who, t, said, a, b, curve }`. A line is found by **who says it and its exact words** (`t`). Change a word in the script and it has no voice any more, only its text: never the wrong words in somebody's mouth. `said` = what is really spoken, for the mouth. `a`, `b` = from, to, in seconds. `curve` = how loud, 50 a second, `0-9a-z` for 0 to 1.
 - It's fetched **with the scene's piece** (`pieces.<id>.files`), decoded once at 24 kHz, and let go with the map. A minute is 5.5 MB decoded; the sound budget is 20 MB (`stage.js`). So **a file is never longer than a minute and a half**: long scenes (Spain's scene 9 is over three minutes) get two or three, and the next is decoded when the one before it begins.
-- **How much:** at the kitchen's pace Spain's 286 lines are about 20 minutes with the gaps: 7 MB at 48 kbps, 5 MB at 32. The chapter may be 15 MB in all.
+- **How much:** at the kitchen's pace Spain's 286 lines are about 16 minutes with the gaps: 6 MB at 48 kbps, 4 MB at 32. The chapter may be 15 MB in all.
 - **Whoever turns voices off doesn't download them.**
 
 ## How the mouth follows
