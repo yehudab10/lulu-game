@@ -180,7 +180,9 @@ export function updateBubbles(dt, camera) {
                 if (o.py > sy + go - bh - 2 && o.py - o.pbh < sy + go + 2) { const up = o.py - o.pbh - 4, lim = Math.max(60, top, topC, ...news().filter(T => x + hw > T.l - 4 && x - hw < T.r + 4).map(T => T.b + 6 + bh)); go = (up >= lim ? up : o.py + bh + 4) - sy; }
             }
             b.up = b.up == null ? go : b.up + (go - b.up) * Math.min(1, dt * 12);
-            sy += b.up; b.px = x; b.py = sy; b.phw = hw; b.pbh = bh; b.pf = frame;
+            sy += b.up;
+            for (const T of news()) if (x + hw > T.l - 4 && x - hw < T.r + 4 && sy > T.t - 2 && sy - bh < T.b + 2) sy = T.b + 6 + bh;          // (…nor on a news line on its way there: one that stood over the news was moved down onto it)
+            b.px = x; b.py = sy; b.phw = hw; b.pbh = bh; b.pf = frame;
         }
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
         //  objective line, over the ✋ prompt and the thumbs' buttons. A rising "+1" floater is not a bubble: left alone.)

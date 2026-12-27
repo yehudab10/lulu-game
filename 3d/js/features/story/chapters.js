@@ -1,0 +1,8 @@
+// features/story/chapters.js — every map there is. A map = a folder with a chapter.js; it is fetched when she goes there, its models from 3d/assets/story/<folder>/.
+export const START = "home";
+export const MAPS = {
+    home: () => import("./home/chapter.js"),            // her house in Midwood: the way in (the script's; gray until then)
+    graya: () => import("./graya/chapter.js"),          // gray test chapter A: every verb, living documentation
+    grayb: () => import("./grayb/chapter.js"),          // gray test chapter B: many maps, a held camera, a crowd
+    segovia: () => import("./segovia/chapter.js"),      // the measures of chapter 3, gray, to walk through: no story
+};

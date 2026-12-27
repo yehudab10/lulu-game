@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- 📖 Story Mode: a page of its own (3d/docs/story/ENGINE.md). The website only: never in the iPhone app (scripts/copy-web.js), never in the pack. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="robots" content="noindex">
+    <title>Story Mode · Lulu's Road Trip</title>
+    <link rel="icon" href="../icon-192.png" type="image/png">
+    <link rel="stylesheet" href="js/features/story/story.css">
+    <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+    <canvas id="scene"></canvas>
+    <div id="gap"></div>
+    <div id="veil"><i></i></div>
+    <div id="mark" hidden></div>
+    <div id="glint" hidden aria-hidden="true"><i></i></div>
+    <div id="note" role="status"></div>
+    <div id="goal" role="status"></div>
+    <canvas id="spin" width="208" height="296" hidden></canvas>
+    <div id="thumb" hidden aria-hidden="true"><svg viewBox="0 0 44 56"><path d="M22 3C10 3 5 14 5 27s6 26 17 26 17-13 17-26S34 3 22 3z"/><path d="M12 30c0-11 4-17 10-17s10 6 10 17M16 38c-1-12 1-18 6-18s7 6 6 18M22 28v16"/></svg></div>
+    <div id="hold" role="status" hidden>Hold, then let go</div>
+    <button id="hand" type="button" hidden></button>
+    <div id="talk" hidden><b id="who"></b><p id="line" aria-live="polite"></p><div id="opts"></div><i id="more"></i></div>
+    <!-- (the names js/input.js looks for; the car's own buttons don't exist here) -->
+    <div id="touch"><div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
+        <div hidden><button id="tGas"></button><button id="tBrake"></button><button id="tBoost"></button><button id="tHonk"></button><button id="tCam"></button></div></div>
+    <button id="pauseBtn" type="button" aria-label="Pause">❚❚</button>
+    <div id="words" hidden></div>
+    <div id="menu" hidden role="dialog" aria-label="Pause"><div id="menuCard"></div></div>
+    <noscript>Story Mode needs JavaScript.</noscript>
+    <script type="module" src="js/features/story/main.js"></script>
+</body>
+</html>
