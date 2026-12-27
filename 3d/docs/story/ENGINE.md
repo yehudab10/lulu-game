@@ -71,6 +71,14 @@ Whoever only taps for 5 seconds sees a thumb print press and let go in the right
 ## Memory
 The limit taken for an old iPhone: **840 MB** for the page, the fallback WebKit hard-coded for iOS ([bug 188091](https://bugs.webkit.org/show_bug.cgi?id=188091)); newer ones get more. WebKit's memory handler gets strict at half of its threshold (`MemoryPressureHandler.cpp`), so the whole page should stay under 420 MB. **No real iPhone has been measured yet.** From that, an estimate for a chapter: textures 90 MB on the card, shapes 30 MB, sound 20 MB decoded (`stage.js › BUDGET`; the console says when it's over), ≤ 120 draws and 150k triangles a picture on LOW, first piece ≤ 4 MB to download, chapter ≤ 15 MB.
 **The split** (places' proposal, `places/3-spain/6-budget.md`; places and look have both agreed): in view ≤ 110k triangles and 90 draws, of that 45k / 32 MB of pictures for the place, 65k for people (6 to 8k for one who speaks, five at once; 400 to 700 in a crowd).
+**Tried with the look's people** (2026-12-27, a throwaway chapter: the painted shop, six speaking people, 844 × 390, software graphics; counts are of everything drawn, whether or not it is in view):
+
+| | draws | triangles, shadows included | pictures + screen buffers | download | until the picture |
+|---|---|---|---|---|---|
+| LOW | 13 | 71,000 | 19 MB | 5.3 MB | **7 s** |
+| MEDIUM | 30 | 148,000 | 61 + 14 MB | 5.3 MB | **15 to 16 s** |
+
+The card holds it; MEDIUM is over the triangles once shadows count, with six people. The wait is far too long: most likely the pictures being packed on the device, again on every visit. It has to be kept from the first time, or done while she is still in the kitchen, before a real chapter uses it.
 **From chapter to chapter the page stays.** Twenty rounds through three maps end where they began (test `storymemory`: 7.8 → 8.1 MB of script memory, the same number of shapes, pictures and shaders), and a new page would cost her the sound: an iPhone plays nothing on a fresh page before the first touch. If something does stay behind, the next map gets a new page by itself.
 One map at a time: the old one is gone before the new one is asked for. `ledger.js` lists everything uploaded and frees it at a map's end; what you forgot is freed too and named in the console (`T.swept`; tests fail on it). If something really stays, the page starts over by itself at the next map.
 
