@@ -6,6 +6,7 @@
 import { compile, Runtime, MemStore, LIMITS } from "./lang.js";
 import { REASONS, REPORTS, NOTE_MAX } from "./groverules.js";
 import { PERMS } from "./sdktable.js";
+import { ctx } from "../../core/ctx.js";
 import * as UI from "./ui.js";
 import * as N from "./grovenet.js";
 import { who, people } from "./grove.js";
@@ -20,7 +21,9 @@ export function init(H) {
     const here = p => NAV.page === p && H.onScreen();
     const WHY = { gone: "Somebody was faster, or its maker took it back.", yours: "It's yours: another reviewer looks at it.", boss: "Only the admin can do that.", note: "Something in your note can't be sent. Try other words.", nobody: "Nobody has that name.", stopped: "Its maker is stopped.", review: "Decide about the reports first.", staff: "You're not a reviewer any more.", offline: "Can't reach the Grove right now." };
 
-    async function queue() { const r = await N.post("review/queue"); V.err = r.ok ? "" : WHY[r.why] || WHY.offline; if (r.ok) { V.q = r; if (N.NET.me) N.NET.me.q = r.n; } if (here("review")) go(); }
+    async function queue() { const r = await N.post("review/queue"); V.err = r.ok ? "" : WHY[r.why] || WHY.offline; if (r.ok) { V.q = r; if (N.NET.me) N.NET.me.q = r.n; } if (here("review")) go(); moon(); }
+    /** 🫙 Notes in jars on the moon that two players reported (space/moon/jar-desk.js; only while the relay has them on) */
+    let jars = null; async function moon() { const W = ctx.worldClock; if (!W || !W.flags || W.flags.moonjars !== 1) return; try { jars = jars || await import("../space/moon/jar-desk.js"); await jars.load(); if (here("review") && !V.desk) go(); } catch (e) { console.warn("[review] moon", e); } }
     function openQueue() { H.stopApp(); NAV.page = "review"; V.desk = false; V.sure = ""; queue(); go({ top: true }); }
     async function open(id, live) {
         H.stopApp(); NAV.page = "rev"; NAV.id = id; Object.assign(V, { a: null, tab: "try", why: "", note: "", ln: 0, sure: "", err: "", see: false, did: [], from: live ? "info" : "review" }); go({ top: true });
@@ -56,7 +59,7 @@ export function init(H) {
             const rows = L => `<div class="pg-list">${L.map(a => `<button class="btn lp-row pa-row" data-rev="${a.id}" ${a.kind === "pulled" ? `data-live="1"` : ""}>${UI.tile(a.g, a.c, a.id)}<span class="lp-tx"><b>${esc(a.n)}</b><small>${a.kind === "pulled" ? "by" : KIND[a.kind] + ", by"} ${who(a.o)}</small></span></button>`).join("")}</div>`;
             h += q.pause ? `<p class="lp-note">New apps are paused.</p>` : ""; h += q.list.length ? rows(q.list) : `<p class="pa-t s-center">Nothing waiting. Nice.</p>`; if (q.down.length) h += `<p class="pa-sec">Taken down</p>` + rows(q.down); if (boss) h += btn("Reviewers and new apps", "desk", "b-quiet"); if (H.desk()) h += btn("Look through the Grove", "grove", "b-quiet");
         }
-        el.innerHTML = h + `</div>`; const box = el.firstChild; H.typing(box);
+        el.innerHTML = h + `</div>`; const box = el.firstChild; H.typing(box); if (jars && !V.desk) jars.draw(box, { esc, go: () => go(), toast: t => H.toast(t) });
         box.addEventListener("click", async e => {
             let t = e.target.closest("input"); if (t) { t.focus(); return; } if ((t = e.target.closest("[data-rev]"))) return open(t.dataset.rev, !!t.dataset.live);
             if ((t = e.target.closest("[data-in]"))) return act("stop", { name: t.dataset.in, on: 0 }, "Done.", queue);
