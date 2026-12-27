@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON } from "./glsl.js";
-import { picture } from "./pack.js";
+import { picture, follow } from "./pack.js";
 const TYPES = { int16: Int16Array, int8: Int8Array, uint16: Uint16Array, uint8: Uint8Array };
 export const SLOTS = ["skin", "main", "second", "linen", "leather", "hair", "eye", "fixed"];
 
@@ -28,7 +28,7 @@ precision highp float; ${COMMON}
 uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir;
 void main() {
     vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv); vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = tn.a; bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
-    alb *= uTint[vSlot]; if (eye) ao = 1. - vDn.w; vec3 N = normalize(vN); if (abs(vMir) > .5) { vec3 t = tn.xyz * 2. - 1.; t.x *= sign(vMir); N = normalize(vM * (t + vDn.xyz)); }
+    alb *= uTint[vSlot]; if (eye) ao = 1. - vDn.w; vec3 N = normalize(vN); if (abs(vMir) > .5) { vec3 t = tn.xyz * 2. - 1.; t.x *= sign(vMir); if (dot(t, t) > .1) N = normalize(vM * (t + vDn.xyz)); }
     if (cloth && !gl_FrontFacing) { ao *= .55; alb *= .62; }          /* the inside of a sleeve is dark */
     vec3 V = normalize(cameraPosition - vW); if (!gl_FrontFacing && !skin && !eye && dot(N, V) < -.05) N = -N;      /* the inside of a cloth; a fold no wider than a thread keeps its light */
     vec2 ey = vec2(0.); float iris = 0., er = 9.; vec3 Nc = N; if (eye) { ey = ((vUv - uEye.xy) / uEye.zw - .5) * vec2(4.6, -4.6); er = length(ey); iris = 1. - smoothstep(.93, 1.05, er); alb *= mix(vec3(.74, .66, .62), vec3(1.25), iris); alb *= 1. - .55 * iris * smoothstep(.72, .98, er); Nc = normalize(N + vM * vec3(ey, 0.) * .42 * smoothstep(1.35, .8, er)); }      /* the white of an eye is never white; the iris has a dark rim */
@@ -59,7 +59,7 @@ export async function readPerson(url) {
 }
 /** mesh: "" (close), "_m" (a phone), "_s" (far away: no hands to speak of, a face that only blinks); they wear the same pictures */
 export async function loadPerson(url, { size = 1, tints, defines, mesh = "", plain = false, shadow = false } = {}) {
-    const [{ meta, g, mv }, c, n, sh] = await Promise.all([readPerson(url + mesh), picture(url + "_c", { size, plain }), picture(url + "_n", { size, plain }), shadow && mesh !== "_s" ? readPerson(url + (shadow === true ? "_s" : shadow)) : null]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; if (sh) { const m = p.caster = new THREE.SkinnedMesh(sh.g, p.mesh.material); m.bind(p.mesh.skeleton, new THREE.Matrix4()); m.boundingSphere = sh.g.boundingSphere; m.visible = false; m.userData.caster = p.mesh; p.obj.add(m); } const U_ = p.mesh.material.uniforms; ["mapC", "mapN"].forEach((k, i) => { const t = p.maps[i]; if (t.userData.better) t.userData.better.then(b => { if (!b) return; if (p.gone) return b.dispose(); U_[k].value = b; p.maps[i] = b; t.dispose(); }); }); return p;
+    const [{ meta, g, mv }, c, n, sh] = await Promise.all([readPerson(url + mesh), picture(url + "_c", { size, plain }), picture(url + "_n", { size, plain, late: true }), shadow && mesh !== "_s" ? readPerson(url + (shadow === true ? "_s" : shadow)) : null]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; if (sh) { const m = p.caster = new THREE.SkinnedMesh(sh.g, p.mesh.material); m.bind(p.mesh.skeleton, new THREE.Matrix4()); m.boundingSphere = sh.g.boundingSphere; m.visible = false; m.userData.caster = p.mesh; p.obj.add(m); } const U_ = p.mesh.material.uniforms; ["mapC", "mapN"].forEach((k, i) => { follow(p.maps[i], () => p.gone, b => { U_[k].value = b; p.maps[i] = b; }); }); return p;
 }
 const _p = new THREE.Vector3(), _h = new THREE.Vector3(), _a = new THREE.Vector3(), _c = new THREE.Vector3(), _x = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), D2R = Math.PI / 180;
 export const FILM = { side: 66, high: 26, face: 68, near: 26 };

@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON } from "./glsl.js";
-import { picture } from "./pack.js";
+import { picture, follow } from "./pack.js";
 const TYPES = { int16: Int16Array, int8: Int8Array, uint16: Uint16Array, uint8: Uint8Array, uint32: Uint32Array, float32: Float32Array };
 const VERT = `attribute vec4 pos4, nrm4, col4; varying vec3 vW, vN; varying vec4 vC; varying vec2 vL; varying float vD; flat varying int vK;
 void main() { vec4 w = modelMatrix * vec4(pos4.xyz / 1000., 1.); vW = w.xyz; vN = mat3(modelMatrix) * nrm4.xyz; vC = col4; vK = int(pos4.w + .5); vL = vec2(uv.x, 1. - uv.y); vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
@@ -31,8 +31,15 @@ void main() {
     /* big slow stains, so two metres never look like the next two */
     float big = vnoise(p * .55 + 7.) * .6 + vnoise(p * 1.7) * .4; alb *= .80 + .40 * big; float foot = smoothstep(.55, .0, vW.y + .25 * (vnoise(p * 2.3) - .5)) * step(a.y, .6); alb = mix(alb, alb * vec3(.62, .60, .56), foot * .7);
     vec4 m = texture2D(lightMap, vL), l = m * m * uTop; vec3 fo = folk(vW, n); l.rg *= fo.x; L = around(N) * l.r * 1.05 * mix(.62, 1.06, cav); { float d0 = max(dot(n, uGlowDir) * .5 + .5, .15), d = max(dot(N, uGlowDir) * .5 + .5, 0.); L += uGlow * l.g * min(d / d0, 1.8) * mix(.7, 1.05, cav); }
+#ifdef SUN
+    /* (the sun's own layer: baked, so a door's shadow is as sharp from the road as from a step away; only people are added as they walk) */
+    { float d0 = max(dot(n, uKeyDir), .05), d = max(dot(N, uKeyDir), 0.), sh = keyShade(vW, n) * fo.y; vec3 k = uKey * l.b * mix(.16, 1., sh); L += k * mix(1., clamp(d / d0, .25, 2.6), .8) * mix(.72, 1.04, cav); S += k * pow(max(dot(N, normalize(uKeyDir + V)), 0.), mix(8., 70., gloss)) * gloss * .22; }
+    for (int i = 1; i < 2; i++) {
+#else
     { float sh = keyShade(vW, n) * fo.y, d = dot(N, uKeyDir); L += uKey * smoothstep(-.02, 1., d) * step(0., dot(n, uKeyDir) + .02) * sh * mix(.72, 1.04, cav); vec3 h = normalize(uKeyDir + V); S += uKey * pow(max(dot(N, h), 0.), mix(8., 70., gloss)) * gloss * .22 * sh; }
-    for (int i = 0; i < 2; i++) { vec3 r = normalize(uLampP[i].xyz - vW); float d0 = max(dot(n, r), .16), d = max(dot(N, r), 0.), sh = i == 0 ? mix(.22, 1., lampShade(vW, n) * fo.z) : 1.; vec3 k = uLampC[i] * (i == 0 ? l.b : l.a) * uLampFit; L += k * mix(.6, 1.04, cav) * mix(1., clamp(d / d0, .4, 1.5), .7) * sh; S += k * pow(max(dot(N, normalize(r + V)), 0.), mix(8., 60., gloss)) * gloss * .8 * sh; }
+    for (int i = 0; i < 2; i++) {
+#endif
+    vec3 r = normalize(uLampP[i].xyz - vW); float d0 = max(dot(n, r), .16), d = max(dot(N, r), 0.), sh = i == 0 ? mix(.22, 1., lampShade(vW, n) * fo.z) : 1.; vec3 k = uLampC[i] * (i == 0 ? l.b : l.a) * uLampFit; L += k * mix(.6, 1.04, cav) * mix(1., clamp(d / d0, .4, 1.5), .7) * sh; S += k * pow(max(dot(N, normalize(r + V)), 0.), mix(8., 60., gloss)) * gloss * .8 * sh; }
     for (int i = 2; i < 4; i++) { vec3 r = uLampP[i].xyz - vW; float D = length(r), R = uLampP[i].w; if (D > R * 2.) continue; r /= D; L += uLampC[i] * smoothstep(-.05, 1., dot(N, r)) / (1. + D * D * 1.6) * smoothstep(R * 2., R * .3, D) * min(l.r * 1.6 + .25, 1.); }
 #endif
 #ifdef THING
@@ -45,20 +52,20 @@ const TVERT = `attribute vec4 pos4, nrm4, col4; varying vec3 vW, vN, vP, vNp; va
 export async function loadThings(url, surf, { defines } = {}) {
     const [b, bk] = await Promise.all([fetch(url).then(r => r.arrayBuffer()), surf]), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), G = {}, mats = new Map(), A = ([o, len, ty]) => new TYPES[ty](b, 8 + n + o, len).slice();
     const geo = id => { if (G[id]) return G[id]; const t = meta.things[id], g = G[id] = new THREE.BufferGeometry(); g.setAttribute("pos4", new THREE.BufferAttribute(A(t.pos), 4)); g.setAttribute("nrm4", new THREE.BufferAttribute(A(t.nrm), 4, true)); g.setAttribute("col4", new THREE.BufferAttribute(A(t.col), 4, true)); g.setIndex(new THREE.BufferAttribute(A(t.idx), 1)); g.attributes.position = g.attributes.pos4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), .4); return g; };
-    return { names: Object.keys(meta.things), make(id, who) { const u = who && who.p.mesh.material.uniforms; if (!mats.has(who || 0)) mats.set(who || 0, new THREE.ShaderMaterial({ vertexShader: TVERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines, THING: 1 }, uniforms: { ...U, surfC: { value: bk.c }, surfN: { value: bk.n }, uPr: u ? u.uPr : { value: Array.from({ length: 6 }, () => new THREE.Vector4(.7, .3, 0, 0)) }, uSeen: u ? u.uSeen : { value: new THREE.Vector2(1, 1) } } })); bk.use(mats.get(who || 0).uniforms); const m = new THREE.Mesh(geo(id), mats.get(who || 0)); m.userData.thing = true; m.name = id; return m; }, dispose() { Object.values(G).forEach(g => g.dispose()); mats.forEach(m => m.dispose()); } };
+    return { names: Object.keys(meta.things), make(id, who) { const u = who && who.p.mesh.material.uniforms; if (!mats.has(who || 0)) mats.set(who || 0, new THREE.ShaderMaterial({ vertexShader: TVERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines, THING: 1 }, uniforms: { ...U, surfC: { value: bk.c }, surfN: { value: bk.n }, uPr: u ? u.uPr : { value: Array.from({ length: 6 }, () => new THREE.Vector4(.7, .3, 0, 0)) }, uSeen: u ? u.uSeen : { value: new THREE.Vector2(1, 1) } } })); bk.use(mats.get(who || 0).uniforms); const m = new THREE.Mesh(geo(id), mats.get(who || 0)); m.userData.thing = true; m.name = id; if (id === "armful") { m.geometry = m.geometry.clone(); const n = m.geometry.index.count, one = n / 250; m.userData.grow = k => m.geometry.setDrawRange(0, Math.round(250 * Math.min(1, Math.max(0, k))) * one); } return m; }, dispose() { Object.values(G).forEach(g => g.dispose()); mats.forEach(m => m.dispose()); } };
 }
 let book = null, open = null;
 /** the end of it: at once when they are there (whoever counts what is left counts now), else as soon as they come */
 export const dropSurfaces = () => { if (open) open.dispose(); else if (book) book.then(b => b.dispose()); };
 /** the painted surfaces, once for all places */
 export async function surfaces(url, size = 1, plain = false) {
-    const one = u => picture(u, { size, layers: 8, repeat: true, plain });
-    return book || (book = Promise.all([one(url + "_c"), one(url + "_n")]).then(([c, n]) => { const B = { c, n, users: new Set(), use(u) { B.users.add(u); u.surfC.value = B.c; u.surfN.value = B.n; }, dispose() { B.gone = true; B.c.dispose(); B.n.dispose(); B.users.clear(); book = open = null; } }; open = B; for (const [k, t] of [["c", c], ["n", n]]) if (t.userData.better) t.userData.better.then(b => { if (!b) return; if (B.gone) return b.dispose(); B[k] = b; B.users.forEach(u => B.use(u)); t.dispose(); }); return B; }));
+    const one = u => picture(u, { size, layers: 8, repeat: true, plain, late: u.endsWith("_n") });
+    return book || (book = Promise.all([one(url + "_c"), one(url + "_n")]).then(([c, n]) => { const B = { c, n, users: new Set(), use(u) { B.users.add(u); u.surfC.value = B.c; u.surfN.value = B.n; }, dispose() { B.gone = true; B.c.dispose(); B.n.dispose(); B.users.clear(); book = open = null; } }; open = B; for (const [k, t] of [["c", c], ["n", n]]) follow(t, () => B.gone, b => { B[k] = b; B.users.forEach(u => B.use(u)); }); return B; }));
 }
 export async function loadPlace(url, surf, { defines, light = 1 } = {}) {
     const [b, bk, lm] = await Promise.all([fetch(url + ".set").then(r => r.arrayBuffer()), surf, picture(url + "_l", { size: light, plain: true })]), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base = 8 + n, arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, base + o, len).slice(); };
     const g = new THREE.BufferGeometry(); g.setAttribute("pos4", new THREE.BufferAttribute(arr("pos"), 4)); g.setAttribute("nrm4", new THREE.BufferAttribute(arr("nrm"), 4, true)); g.setAttribute("uv", new THREE.BufferAttribute(arr("uv"), 2, true)); g.setAttribute("col4", new THREE.BufferAttribute(arr("col"), 4, true)); g.setIndex(new THREE.BufferAttribute(arr("idx"), 1)); g.attributes.position = g.attributes.pos4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 60);
-    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { ...defines }, uniforms: { ...U, surfC: { value: bk.c }, surfN: { value: bk.n }, lightMap: { value: lm }, uTop: { value: new THREE.Vector4(...meta.top) }, uLampFit: { value: .62 } } }), _ = bk.use(mat.uniforms), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.userData.place = true;
+    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { ...defines, ...(meta.sun ? { SUN: 1 } : {}) }, uniforms: { ...U, surfC: { value: bk.c }, surfN: { value: bk.n }, lightMap: { value: lm }, uTop: { value: new THREE.Vector4(...meta.top) }, uLampFit: { value: .62 } } }), _ = bk.use(mat.uniforms), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.userData.place = true; if (meta.sun) mesh.userData.noShadow = true;
     const P = meta.probes, pr = arr("probes"), out = Array.from({ length: 6 }, () => new THREE.Vector4());
     return { meta, mesh, lamps: meta.lamps, dispose() { g.dispose(); mat.dispose(); lm.dispose(); mesh.removeFromParent(); },
         /** six directions (+x −x +y −y +z −z) × (sky, glow, lamp 1, lamp 2) at a point */
