@@ -1177,7 +1177,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         if (k === "town_yeshiva") { const M = mtx(sx, sz, fr.rot), b = (w, h, d, c, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); g.applyMatrix4(M); addColored(merge, g, c, sx, sz, "fronts"); }, Z = 10.2;
             for (const q of [-1, 1]) { b(0.24, 3.1, 0.24, "#6B4226", q * 1.44, 1.55, Z); b(0.3, 0.16, 0.3, "#37302A", q * 2.0, 2.28, Z + 0.1); b(0.2, 0.36, 0.2, "#FFE2A0", q * 2.0, 2.54, Z + 0.1); b(0.32, 0.1, 0.32, "#37302A", q * 2.0, 2.77, Z + 0.1); }
             b(3.12, 0.2, 0.26, "#6B4226", 0, 3.12, Z); b(2.64, 0.72, 0.1, "#F3D9A0", 0, 3.58, Z); b(3.12, 0.16, 0.26, "#6B4226", 0, 4.0, Z); for (const x of [-1.44, -0.44, 0.44, 1.44]) b(0.1, 0.76, 0.16, "#6B4226", x, 3.58, Z); b(4.9, 0.22, 0.5, "#D8D2C6", 0, 4.86, 9.95); }
-        if (fk) { const FM = mtx(sx, sz, fr.rot); dressFront(k, sx, sz, (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }); }
+        if (fk) { const FM = mtx(sx, sz, fr.rot); const put = (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }, c = Math.cos(fr.rot), q = Math.sin(fr.rot); put.hoop = (x, y, z) => (T.hoops = T.hoops || []).push({ x: sx + x * c + z * q, y, z: sz - x * q + z * c, rot: fr.rot }); dressFront(k, sx, sz, put); }
         // (features/homes: the front doors people live behind — model origin + frame, local coords)
         if (k === "town_duplex" || k === "town_townhouses" || k === "town_mw_house" || k === "town_mw_rowhouse")
             T.homes.push({ key: k, x: sx, z: sz, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, lotX, lotZ, w: D.w, dark, walls: tints && tints.Walls, face: kind });

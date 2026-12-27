@@ -103,7 +103,7 @@ export function whoOf(home, htype = null) {
     const ages = {};
     for (const k of ["boy", "girl"]) if (has(k)) ages[k] = 5 + Math.floor(R() * 12);
     const teen = Object.keys(ages).find(k => ages[k] >= 13) || null;
-    return { k: home.key, stage, trade, money, hobby, state, ages, teen, label: TRADES[trade].label };
+    return { k: home.key, stage, trade, money, hobby, state, ages, teen, musical: traits.includes("musical"), label: TRADES[trade].label };
 }
 function wpick(w, R) {
     const ks = Object.keys(w).filter(k => w[k] > 0), tot = ks.reduce((a, k) => a + w[k], 0);
