@@ -7,3 +7,7 @@ module.exports = {
     vort: { top: "lk_blouse", skirt: "lk_navy", shoes: "lk_shoes", tights: "lk_tights", outer: "lk_cardigan", acc: "lk_pearls" }, robe: { top: "lk_blouse", skirt: "lk_navy", shoes: "jfk_slippers", tights: "lk_nude", outer: "lk_robe" },
     gelt: { top: "jfk_silk", skirt: "jfk_midi", shoes: "jfk_slippers", tights: "jfk_tights", acc: "jfk_bag" }, trench: { top: "jfk_silk", skirt: "jfk_midi", shoes: "jfk_slippers", tights: "jfk_tights", outer: "jfk_trench", acc: "jfk_shades" }, navycoat: { top: "lk_blouse", skirt: "lk_navy", shoes: "lk_shoes", tights: "lk_tights", outer: "lk_coat", acc: "jfk_wrap" },
 };
+Object.assign(module.exports, {          // (ci/outfits: the new cuts, as a girl would wear them)
+    bagel: { top: "mj_tee", skirt: "mj_jeans", shoes: "mw_sneakers" }, wide: { top: "mj_ribtee", skirt: "mj_wide", shoes: "mw_sneakers", outer: "mj_denimjacket" }, office: { top: "mj_tee", skirt: "mj_trousers", shoes: "jfk_slippers", outer: "mj_blazer" },
+    kilt: { top: "mj_hoodie", skirt: "mj_kilt", shoes: "mj_boots" }, farm: { top: "mj_tee", skirt: "mj_overalls", shoes: "mj_boots" }, denim: { top: "mj_ribtee", skirt: "mj_denimskirt", shoes: "mw_sneakers", tights: "lk_nude" },
+});
