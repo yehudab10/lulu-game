@@ -2,7 +2,7 @@
 // The relay never carries, hears or keeps a word: friends' browsers talk straight to each other. Some home networks block that; then the two go through
 // Cloudflare Realtime's TURN server (it passes on scrambled audio), and for that a browser needs a credential made with OUR key. That is all this file does.
 // ADDITIVE: one new websocket message in a party's room + one internal call Room → Board + two small tables of numbers. Old clients never send it.
-// KILL SWITCH: world.mjs › WORLD.voiceTurn (0 as shipped). Off as well without ALL of the Worker secrets TURN_KEY_ID, TURN_KEY_API_TOKEN, CF_ANALYTICS_TOKEN
+// KILL SWITCH: world.mjs › WORLD.voiceTurn (on since 2026-12-27). Off as well without ALL of the Worker secrets TURN_KEY_ID, TURN_KEY_API_TOKEN, CF_ANALYTICS_TOKEN
 // (Account Analytics: Read) and CF_ACCOUNT_ID (no secret, but the usage question needs it).
 //
 //   client → { t: "vt", pid, sec }      (on the PARTY room's own socket: that is how the relay knows she is in a group with somebody)

@@ -330,7 +330,7 @@ for that and can't read it. Only when a direct connection fails does a browser a
 
 - **Message** (in a party's room `LP3…` only): `{ t: "vt", pid, sec }` → `{ t: "vt", ok: 1, ice, ttl }` or `{ t: "vt", ok: 0, why }`
   (`off alone who wait day full down blind`). The Room checks that somebody else is there; the Board checks the account, the two brakes below, and asks Cloudflare.
-- **Switch:** `WORLD.voiceTurn` (`world.mjs`), ships 0. Off, or with one of the four values missing, calls simply stay direct.
+- **Switch:** `WORLD.voiceTurn` (`world.mjs`), on since 2026-12-27. Off, or with one of the four values missing, calls simply stay direct.
 - **Worker secrets** (the coordinator sets them, `npx wrangler secret put …`; never in code, logs or tests, and a request that failed is never logged):
   `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` (dashboard → Realtime → TURN → Create), `CF_ANALYTICS_TOKEN` (a token with ONLY Account Analytics: Read, for this account) and
   `CF_ACCOUNT_ID` (the 32-character account id: no secret, but Cloudflare's usage question can't be asked without it).
