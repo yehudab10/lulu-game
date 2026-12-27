@@ -13,6 +13,8 @@
 - **Senbi**, 10, her eldest. Can whistle on a straw.
 - **Tomorrow**, a lamb. Three months old, white, all legs. He's been in the house four days, tied to the foot of Hadas's mat, and eats everything, straps above all. Hadas named him: Grandpa has always said that tomorrow's coming, and then somebody came.
 
+*Grandpa, Chanan and the neighbor have their heads covered, always, also asleep: a small linen cap or a wound cloth, gray from the field. The baby has a tiny one. It isn't talked about. Meryt and Senbi are bareheaded or wear a cloth against the sun, as one does there.*
+
 ## How to read this
 
 > 🗨 is a sentence she says herself: **hold** and she speaks, **let go** and she stops there.
@@ -62,7 +64,7 @@ The camera draws back from the nose: a lamb, white, all legs, quite satisfied. H
 
 ### Everybody up
 
-The camera goes free. The room: mats, a water jar, a wide wooden dough bowl on the floor, a bundle by the wall that everyone walks around. On the mat next to it Grandpa, on his back, with his eyes shut and his hands folded on a pair of sandals. One strap is wet and a bit shorter than the other: somebody has been chewing on it.
+The camera goes free. The room: mats, a water jar, a wide wooden dough bowl on the floor, a bundle by the wall that everyone walks around. On the mat next to it Grandpa, on his back, his little linen cap pushed over one ear, with his eyes shut and his hands folded on a pair of sandals. One strap is wet and a bit shorter than the other: somebody has been chewing on it.
 
 **You do:** four things, in any order. Whoever stands about has them happen around her.
 

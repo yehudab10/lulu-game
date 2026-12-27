@@ -12,6 +12,8 @@ The kitchen in here is the story's own copy of Ima's kitchen. Nothing that happe
 
 **A Sunday night in the fall. Ima's kitchen, every light on.** The painters come tomorrow at eight. Everything has to come off the walls. Ima is on a chair, on the phone. Abba stands behind the fridge. Dina is under the table with a flashlight. Bubbe is at the table peeling potatoes for tomorrow, when nobody will be able to use the kitchen. The radio is on, the clock is loud, the fridge hums, somebody is honking on Avenue M.
 
+Abba wears a kippah, as always.
+
 The game is as it always is: quick, noisy, funny. The player walks about with Lulu and gets things put in her hands.
 
 > **IMA** *(phone)*: No, white. WHITE. What do you mean, which white?

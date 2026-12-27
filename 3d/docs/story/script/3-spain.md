@@ -14,6 +14,8 @@
 - **Gil**, who shuts the gate of the Jews' quarter every night. **Ximena**, 18, who's going to live in Oro's house. **Fray Martín**, 20, a friar with blisters. **Diego**, a notary's clerk. **Doña Marina**, Sol's neighbor.
 - **Casa**, a donkey.
 
+*Mosé and all the Jewish men and boys in this chapter have their heads covered, always: a plain cap or a hood, as craftsmen wore it, indoors too. It isn't talked about.*
+
 ## What Oro knows how to do
 
 She spins from the first minute (hold, let go, hold). **One thread runs through the whole chapter**, and every time her hands give her away it gets a lump. When Luna asks something, the player holds the button and Oro speaks; the player lets go, and there she stops. In this script such a sentence looks like this, with dots where she can stop:
