@@ -484,8 +484,10 @@ export function clearTraffic() {
 export function releaseTraffic() {
     clearTraffic();
     PT.on = false;
-    if (ctx.traffic) ctx.traffic.config.enabled = true;
+    roadTrafficOn();
 }
+/** (in a town it waits until she leaves: in a group the highway's cars drove through Midwood, each screen its own, and over the beach of Tel Aviv, where there are none) */
+export function roadTrafficOn() { if (ctx.town && ctx.town.roadTraffic) ctx.town.roadTraffic(true); else if (ctx.traffic) ctx.traffic.config.enabled = true; }
 
 /**
  * A party car leaves the shared traffic for good (it was carjacked): every screen drops key `key`

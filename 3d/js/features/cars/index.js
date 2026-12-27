@@ -551,6 +551,8 @@ hook("runStart", (G, opts) => {
         if (!S.migrated) migrate();
         resolve("run");
         dropAll();
+        // (▶ PLAY takes her back to where a refresh cut her off — features/pickup: the car she had with her is there, and no other)
+        if (ctx.pickup && ctx.pickup.starts(G, opts)) { S.minivan = false; opts.pickupCar = rec(sel()).kind === "with"; return; }
         pickHome(startHome());
     } catch (e) { console.error("[cars] runStart", e); }
 }, 50);
@@ -693,6 +695,11 @@ ctx.cars = {
         return pickHome(m ? { town: m[1], lx: +m[2], lz: +m[3] } : there && typeof there === "object" ? there : null);
     },
     leaveBehind,
+    /** (features/pickup) Back where a refresh cut her off: the car she had parked within `max` m of (x, z) is with her again → its pose { x, z, h } | null. */
+    withAgain(x, z, max = 120) {
+        const k = sel(), r = rec(k), w = live() && r.kind === "left" ? worldOf(r) : null; if (!w || Math.hypot(w.x - x, w.z - z) > max) return null;
+        drop(k); setRec(k, { kind: "with" }); log("withAgain", { key: k }); return { x: w.x, z: w.z, h: w.h };
+    },
     /** Is the car records' world on right now (not Dina's mode / a party game / cars switched off)? */
     get live() { return !!live(); },
     /** A car she just BOUGHT (features/dealers, ci/fixes6): it stands at `at` ({ x, z, h, name } world — a dealer's

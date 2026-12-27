@@ -64,7 +64,7 @@ export async function talk() {
         const c = await choose(W.operator.name, pick(L.pesselHello), [`Sit down · ${W.cost} coins`, "Not now"], { emoji: "🎡", person: S.op });
         if (c !== 0) return;
         if (!K.pay(W.cost)) { await dlgSay(W.operator.name, pick(L.pesselBroke), { person: S.op }); return; }
-        ride();
+        if (ctx.pickup) ctx.pickup.paid("wheel", W.cost, { what: "your ride", from: W.operator.name, secs: 60 }); ride();
     } finally { S.talking = false; }
 }
 export function ride() {
@@ -100,7 +100,7 @@ function step(R, dt, P, me, F) {
     return true;
 }
 function finish(R, me, F, cut) {
-    if (R.done) return; R.done = true; S.ride = null; K.busy(""); ctx.foot.pose(0);
+    if (R.done) return; R.done = true; S.ride = null; if (ctx.pickup) ctx.pickup.done("wheel"); K.busy(""); ctx.foot.pose(0);
     if (cut) { me.obj.position.y = 0; return; }
     _p.set(R.id < 0 ? 1 : -1.2, 0, Z + 6.4).applyMatrix4(S.group.matrixWorld); me.obj.position.copy(_p); me.obj.rotation.set(0, yaw(), 0); F.pos.set(_p.x, 0, _p.z); if (F.h != null) F.h = yaw();
     if (ctx.cam.free) ctx.cam.free.reset(yaw() + 2.4); ctx.cam.snap(); if (R.id >= 0) K.say(S.op && S.op.obj, pick(L.pesselOff));
