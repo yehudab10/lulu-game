@@ -110,6 +110,5 @@ function apart(L, me, on) { for (const N of L) { if (N.inside || N.act !== "walk
 
 for (const h of ["prerender", "prerenderView"]) hook(h, (dt, cam) => { if (!ST.hand && (ST.on || (RD.on && RD.on.moon))) try { step(dt || 0, cam || ctx.camera); } catch (e) { if (!ST.err) { ST.err = e; console.error("[moon] everybody", e); } } });
 if (ctx.space && ctx.space.moon) Object.assign(ctx.space.moon, { wire, wave });
-if (There.rules) There.rules.free = (x, z) => free(x, z);
-if (There.table) There.table.taken = () => { const s = seated(); return There.table.seats.map((q, i) => (s.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.7) ? i : -1)).filter(i => i >= 0); };
+// (there.js asks `free` and `seated` here itself. The two files import each other: nothing of There may be read while this one loads)
 export const sharedDebug = { ST, Net, put, note, fetchList, layFlags, wireIn, SHOW };
