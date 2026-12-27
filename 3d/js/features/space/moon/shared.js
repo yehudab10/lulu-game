@@ -77,11 +77,11 @@ export const cloths = () => ST.L.filter(N => N.cloth && !N.inside).map(N => ({ u
 /** All of it that will ever be drawn, hidden, a piece at a time while she coasts (what is added to a scene gets its shaders then, core/warm.js): nothing is new when she comes down, or when somebody arrives. After a refresh: at once */
 function* make(S) {
     const { G, t } = S; S.folk = new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); }); S.folk.words = words; yield; S.shade = new Shade(G); yield; S.ships = yield* shipSteps(G, t, S.shade); yield; S.field = flagField(G, t, SHOW[t], S.shade); yield; S.sign = firstSign(G, "", false); S.sign.obj.visible = false; yield;
-    S.tag = new NameTag(); S.tag.sp.visible = false; G.obj.add(S.tag.sp); S.bub = new Bubble(); S.bub.sp.visible = false; G.obj.add(S.bub.sp); S.made = true;
+    S.tag = new NameTag(); S.tag.sp.visible = false; G.obj.add(S.tag.sp); S.bub = new Bubble(); S.bub.sp.visible = false; G.obj.add(S.bub.sp); yield; S.cloth = new Spread(G, SPOT.picnic, There.table.seats[0].yaw, 0); S.cloth.lie(); S.cloth.mesh.visible = false; S.made = true;
 }
 const slice = () => new Promise(q => requestAnimationFrame(q));
 function ready(r, G) {
-    const t = tier(), S = { r, G, t, folk: null, shade: null, field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, bub: null, over: false, made: false, born: now() }; S.gen = make(S); ST.next = S; if (r.trash) r.trash.push({ dispose: () => shut(S) });
+    const t = tier(), S = { r, G, t, folk: null, shade: null, field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, bub: null, cloth: null, over: false, made: false, born: now() }; S.gen = make(S); ST.next = S; if (r.trash) r.trash.push({ dispose: () => shut(S) });
     slow((function* () { while (!S.over && !S.made) { S.gen.next(); yield; } })(), slice, null, 3).catch(e => console.error("[moon] everybody's things", e)); fetchList(G); return S;
 }
 function open(r, G) { const S = ST.next && ST.next.r === r && ST.next.G === G && !ST.next.over ? ST.next : ready(r, G); while (!S.made) S.gen.next(); ST.next = null; S.born = now(); ST.on = S; Net.forget(); fetchList(G); return S; }
@@ -110,7 +110,7 @@ export function step(dt, cam) {
     const ms = performance.now() - a; ST.cost += (ms - ST.cost) * 0.05; ST.peak = Math.max(ST.peak, ms);
 }
 /** Everybody's picnic is at the same place. Somebody has spread her cloth there and she hasn't: then that one lies there, till she brings hers */
-function laid(S, L, r) { const want = L.some(N => N.cloth && !N.inside) && !(There.T.r === r && There.T.cloth); if (want === !!S.cloth) return; if (want) { S.cloth = new Spread(S.G, SPOT.picnic, There.table.seats[0].yaw, 0); S.cloth.lie(); } else { S.cloth.dispose(); S.cloth = null; } }
+function laid(S, L, r) { const want = L.some(N => N.cloth && !N.inside) && !(There.T.r === r && There.T.cloth); S.cloth.mesh.visible = want; }
 /** Two who stand in the same spot: on every screen the others give way a little, nobody is pushed */
 function apart(L, me, on) { for (const N of L) { if (N.inside || N.act !== "walk" || N.y > 0.3) { N.ax = N.az = 0; continue; } let x = 0, z = 0; const off = (a, b) => { const dx = N.x - a, dz = N.z - b, d = Math.hypot(dx, dz); if (d < 0.85) { const h = d > 0.03 ? 0 : parseInt(N.uid.slice(0, 4), 36) || 1, k = 0.85 - d; x += (h ? Math.sin(h) : dx / d) * k; z += (h ? Math.cos(h) : dz / d) * k; } }; if (on) off(me.x, me.z); for (const O of L) if (O !== N && O.uid < N.uid && !O.inside) off(O.x, O.z); N.ax = (N.ax || 0) + (x - (N.ax || 0)) * 0.12; N.az = (N.az || 0) + (z - (N.az || 0)) * 0.12; N.x += N.ax; N.z += N.az; } }
 

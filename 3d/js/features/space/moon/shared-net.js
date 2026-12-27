@@ -39,7 +39,7 @@ export class Walker {
         // another place all at once (off the ladder, back to it, a refresh): she goes there on her feet
         if (this.home !== home || Math.hypot(x - this.px, z - this.pz) > 6) { this.home = home; this.ox = this.x - x; this.oz = this.z - z; } this.px = x; this.pz = z;
         const far = Math.hypot(this.ox, this.oz); if (far > 0) { const k = Math.max(0, 1 - Math.max(0.9, 3.3 - (this.v0 || 0)) * dt / far); this.ox *= k; this.oz *= k; if (far < 0.02) this.ox = this.oz = 0; }
-        let X = x + this.ox, Z = z + this.oz; const l = Math.hypot(X, Z); if (l < SHY) { const q = SHY / Math.max(0.01, l); X = l < 0.01 ? SHY : X * q; Z *= q; }          // (round the ship in the middle, not through it)
+        let X = x + this.ox, Z = z + this.oz; const l = Math.hypot(X, Z); if (l < SHY) { const q = SHY / Math.max(0.01, l); X = l < 0.01 ? SHY : X * q; Z *= q; } else if (l > GROUND.edge) { X *= GROUND.edge / l; Z *= GROUND.edge / l; }          // (round the ship in the middle, not through it)
         const w = (a, b) => (dt > 0 ? (a - b) / dt : 0), vx = w(X, this.x), vz = w(Z, this.z), v = Math.min(12, Math.hypot(vx, vz)); this.v += (v - this.v) * Math.min(1, dt * 8); this.v0 = Math.hypot(b.x - a.x, b.z - a.z) / Math.max(0.05, b.t - a.t);
         if (far > 0.6 && v > 0.8) yaw = Math.atan2(vx, vz); this.yaw = wrap(this.yaw + wrap(yaw - this.yaw) * Math.min(1, dt * 9)); this.x = X; this.z = Z;
         // the ladder: down it when she has landed, up it when she goes; in her ship before and after
