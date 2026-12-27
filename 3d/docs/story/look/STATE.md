@@ -10,7 +10,7 @@ The corner in the talk (street, shop, two people, their things), 844 × 390, cou
 | | LOW | MEDIUM (a phone's start) | HIGH |
 |---|---|---|---|
 | draws, shadow passes and post included | 10 | 23 | 23 |
-| triangles, all passes | 35,000 | 66,000 | 81,000 |
+| triangles, all passes | 35,000 | 66,000 | 82,000 |
 | pictures on the card | 21 MB (plain, half size) | 21 MB (packed) | 69 MB (plain) |
 | shadow + screen targets (worked out, not read) | 16 MB | 46 MB | 118 MB |
 | shaders · linked after the first picture | 8 · 0 | 14 · 0 | 14 · 0 |
@@ -33,15 +33,15 @@ No shadow picture is drawn every frame. The place's own shadow is drawn once a m
 Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it was really let fall) · lamplight on skin and lime plaster · dusk to night in one glide · a skirt that lies down when she kneels · feet stay where they're put (measured: under 0.2 cm/s sliding).
 
 ## What still looks cheap
-1. **Hair.** Where the fringe painted on the forehead meets the hair sheet, one sees the edge. Beards are thickness and paint, no strands.
-2. **Girls' loose hair** is one sheet: good from behind, stiff at the ends. Braids are missing.
+1. **Lulu's loose hair** is one sheet: good from behind, lank in front, stiff at the ends. Combed-back hair, braids and beards are thickness and paint (a painted strand each, an edge that thins out); good to about half a metre, not closer.
+2. **Headcloths** end in points beside the jaw. On Vellida one corner curls. A cloth folded under the chin, as a widow wore it, isn't made.
 3. **Shoulders** crease when an arm goes up. Sleeves don't swing, only skirts, veils and cloaks do.
 4. **Mouths** follow letters, not sounds. Right for text on a screen, wrong for recorded voices.
 5. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
 6. **Smiles** show a thin light line along the lips from some sides.
 7. **Smoke** isn't made. Dust and haze are.
 8. **The street's far ends** are walls in haze. A real street needs the places session's plan.
-9. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made; the patch, Vellida's shawl and Oro's cloak aren't.
+9. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl; Oro's cloak and the patch are next.
 
 ## What a phone won't do
 Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: `_s` people, and beyond 20 m something flatter that isn't built yet.

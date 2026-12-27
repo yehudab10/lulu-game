@@ -5,7 +5,7 @@ LAMP1 = (.52, 1.50, -.42); LAMP2 = (-3.3, 3.75, 4.55)
 def build(S):
     b, c = S.box, S.cyl; PL, PLO, ST, WD, WD2, EA = '#eadcc0', '#d9c19a', '#cdc2ae', '#8d7058', '#5f4a3c', '#9a7b5c'; R = S.rng
     # ---- the street and what's across
-    b((0, -.16, 2.0), (18, .3, 4.3), 'cobble', '#cbbfa9', rough=.05, bevel=0); b((0, -.10, 1.95), (18, .22, .34), 'cobble', '#a89c88', rough=.04, bevel=0)
+    b((0, -.16, 2.5), (18, .3, 5.3), 'cobble', '#cbbfa9', rough=.05, bevel=0); b((0, -.10, 1.95), (18, .22, .34), 'cobble', '#a89c88', rough=.04, bevel=0)
     w = b((-4.3, 3.2, 4.45), (5.4, 6.6, .6), 'plaster', PLO, rough=.05); S.cut(w, S.arch((-5.2, -.05, 4.45), 1.05, 2.05, 2, rise=.5)); S.cut(w, S.arch((-3.3, 3.2, 4.45), .8, 1.0, 2, rise=.15)); S.cut(w, S.arch((-5.4, 3.3, 4.45), .7, .9, 2, rise=.15)); b((-4.4, .55, 4.16), (5.3, 1.25, .16), 'stone', ST, rough=.03); S.cut(S.o[-1], S.arch((-5.2, -.2, 4.2), 1.1, 2.2, 2, rise=.5))
     w = b((1.0, 3.0, 4.6), (5.4, 6.2, .6), 'brick', '#e6cdb4', rough=.05); S.cut(w, S.arch((.2, -.05, 4.6), 1.1, 2.1, 2, rise=.9)); S.cut(w, S.arch((2.0, 1.0, 4.6), .8, .9, 2, rise=.2)); S.cut(w, S.arch((1.7, 3.6, 4.6), .8, 1.0, 2, rise=.15)); [b((1.0, y, 4.24), (5.5, .18, .16), 'wood', WD2, rough=.03) for y in (2.75, 5.3)]; [b((x, 4.0, 4.27), (.17, 2.4, .13), 'wood', WD2, rough=.03) for x in (-1.6, .5, 3.6)]
     w = b((6.27, 2.7, 4.4), (5.5, 5.6, .6), 'plaster', '#cdb491', rough=.05); S.cut(w, S.arch((5.6, -.05, 4.4), 1.0, 2.0, 2, rise=.3)); S.cut(w, S.arch((7.0, 3.0, 4.4), .7, .9, 2, rise=.15))
