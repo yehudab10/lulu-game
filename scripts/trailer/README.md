@@ -2,7 +2,7 @@
 
 Real footage of the real game, one exact frame at a time. Nothing in the game depends on this folder.
 
-**Current films (2026-12-25): the HUGE ones**, `trailer/lulu-slow-game-huge-*.mp4` and `trailer/lulu-nobody-asked-huge-*.mp4`, finished at `d0eed57ac` on `ci/trailer`. Older cuts of the slow game that have the falling piano still show the shoe shop's old name; the shop is WELL HEELED SHOE REPAIR now. Before one of those is used again: film `piano` again and rebuild it, and let the man spring up before the cut.
+**Current films (2026-12-27): the MOON ones**, `trailer/lulu-slow-game-moon-*.mp4` and `trailer/lulu-nobody-asked-moon-*.mp4` (cuts `moonslow` · `moonslowup` · `moonslowshort` · `moonnobody` · `moonnobodyup` · `moonnobodyshort`). Not in them: voice chat (website only, the films end with the App Store). The launch is filmed from 288° (`LA`, `LD`): from most sides its cloud hides it. Older cuts of the slow game that have the falling piano still show the shoe shop's old name; the shop is WELL HEELED SHOE REPAIR now. Before one of those is used again: film `piano` again and rebuild it, and let the man spring up before the cut.
 
 ```
 export NODE_PATH=…/node_modules            # playwright (the browser), as for the smoke test; ffmpeg; python3 + numpy, scipy, pillow

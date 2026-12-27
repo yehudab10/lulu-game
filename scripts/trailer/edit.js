@@ -49,7 +49,7 @@ const TITLES = {
   s1: { kind: "strip", text: "Learn the piano.", y: 0.88, yTall: 0.755 },
   s2: { kind: "strip", text: "Play nicely.", y: 0.88, yTall: 0.755 },
   s3: { kind: "strip", text: "Slow down in the corners.", y: 0.88, yTall: 0.755 },
-  s4: { kind: "strip", text: "Find a quiet spot for lunch.", y: 0.88, yTall: 0.755 },
+  s4: { kind: "strip", text: "Find a quiet spot for lunch.", y: 0.93, yTall: 0.755 },
   k1: { kind: "film", text: "THEN SHE LEFT<br>THE PLANET.", tall: "THEN SHE<br>LEFT THE<br>PLANET.", y: 0.5, yTall: 0.48 },
   h1: { kind: "film", text: "SHE WAS HIRED<br>TO GET RID OF HIM.", tall: "SHE WAS<br>HIRED TO GET<br>RID OF HIM.", y: 0.5, yTall: 0.48 },
   h2: { kind: "film", text: "HE’S VERY HAPPY.", tall: "HE’S VERY<br>HAPPY.", y: 0.5, yTall: 0.48 },
@@ -341,8 +341,8 @@ const moonslowup = again(slowkeep(free(moonslow), { boom: 2, pursuit: 1.25, coas
 const moonslowshort = toStop(slowkeep(free(moonslow), { boom: 1.75, pursuit: 1.25, flip: 1.25, drface: 1.5, camel: 1, inch: 1.25, playpiano: 1.25, piano: 2, boss: 2.25, storm: 1.75, hoops: 1.25, fly: 1.25, picnic: 2.25, ball: 2.25 }), "storm", c => c.shot === "ball");
 const LEFT = [
   card(1.3, [["k1", 0.05, 99]], { bars: undefined, sec: 2, hit: 0.8 }),
-  { shot: "launch", from: 0.95, bars: 1.4, snd: 3, song: STOP - 3.6 * BAR },
-  { shot: "launch2", from: 0.4, bars: 2.2, snd: 0 },
+  { shot: "launch", from: 1.1, bars: 2, snd: 3, song: STOP - 3.6 * BAR },
+  { shot: "launch2", from: 0.4, bars: 1.6, snd: 0 },
   { shot: "capsule2", from: 0.1, sec: 4.2, snd: 0, stop: true, words: [["tSweater", 0.9, 99]] },
 ];
 const moonnobody = (() => {
@@ -351,9 +351,9 @@ const moonnobody = (() => {
   return l.filter(c => !["hgforks", "crane"].includes(c.shot)).map(c => { if (c.song === undefined) delete c.song; return c; });
 })();
 const moonnobodyup = pick(moonnobody, [["jvan", { bars: 1.4 }], ["g1", { bars: 0.95 }], ["bkwalk", { bars: 1.2 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 1.9 }], ["n3", { bars: 0.9 }], ["don", { sec: 3.1 }], ["n5"], ["bkopen", { bars: 1.3 }], ["closed", { sec: 2.5 }], ["h1", { bars: 1.2 }], ["hitphoto", { sec: 2.5 }], ["h2"], ["corn", { bars: 1.15 }], ["l1", { bars: 1 }], ["latepull", { bars: 1.1 }], ["latecoat", { bars: 0.9 }], ["latehand", { bars: 0.9 }], ["g4"], ["fedsmen", { bars: 1.25, from: 0.8 }], ["raid", { sec: 2.5 }], ["n6"], ["judge"], ["bubbe", { sec: 2.2 }],
-  ["n7", { bars: 1.4 }], ["nyc", { bars: 1 }], ["swap", { bars: 1 }], ["board", { bars: 1 }], ["shoot", { bars: 1.3 }], ["nyfly", { bars: 1.7 }], ["h3", { sec: 1.9 }], ["hgtable", { sec: 2.7 }], ["hgpoint", { sec: 2 }], ["hgcarry", { sec: 2.4 }], ["hgduck", { sec: 2.2 }], ["hgcake", { sec: 2 }], ["k1", { sec: 1.9 }], ["launch"], ["launch2", { bars: 2.2 }], ["capsule2", { sec: 3.9 }], ["g7", { sec: 2.1 }], ["n8", { sec: 2.2 }], ["awaynight", { sec: 4.4 }]]);
+  ["n7", { bars: 1.4 }], ["nyc", { bars: 1 }], ["swap", { bars: 1 }], ["board", { bars: 1 }], ["shoot", { bars: 1.3 }], ["nyfly", { bars: 1.7 }], ["h3", { sec: 1.9 }], ["hgtable", { sec: 2.7 }], ["hgpoint", { sec: 2 }], ["hgcarry", { sec: 2.4 }], ["hgduck", { sec: 2.2 }], ["hgcake", { sec: 2 }], ["k1", { sec: 1.9 }], ["launch"], ["launch2"], ["capsule2", { sec: 3.9 }], ["g7", { sec: 2.1 }], ["n8", { sec: 2.2 }], ["awaynight", { sec: 4.4 }]]);
 const moonnobodyshort = pick(moonnobody, [["jvan", { bars: 1.1 }], ["g1", { bars: 0.95 }], ["bkdial", { sec: 1.8 }], ["n2", { bars: 0.85 }], ["n3", { bars: 0.9 }], ["don", { sec: 3 }], ["n5", { bars: 0.8 }], ["bkopen", { bars: 1.1 }], ["closed", { sec: 2.4 }], ["h1", { bars: 1.1 }], ["hitphoto", { sec: 2.4 }], ["h2", { bars: 0.8 }], ["corn", { bars: 1 }], ["l1", { bars: 0.95 }], ["latecoat", { bars: 0.8 }], ["latehand", { bars: 0.85 }],
-  ["n7", { bars: 1.3 }], ["nyc", { bars: 1 }], ["shoot", { bars: 1.2 }], ["nyfly", { bars: 1.5 }], ["h3", { sec: 1.8 }], ["hgtable", { sec: 2.3 }], ["hgpoint", { sec: 1.8 }], ["hgcarry", { sec: 2 }], ["hgduck", { sec: 2, bedEnd: true }], ["k1", { sec: 1.8 }], ["launch", { bars: 1.1, song: STOP - 2.7 * BAR }], ["launch2", { bars: 1.6 }], ["capsule2", { sec: 3.6 }], ["g7", { sec: 2 }], ["awaynight", { sec: 4.2 }]]);
+  ["n7", { bars: 1.3 }], ["nyc", { bars: 1 }], ["shoot", { bars: 1.2 }], ["nyfly", { bars: 1.5 }], ["h3", { sec: 1.8 }], ["hgtable", { sec: 2.3 }], ["hgpoint", { sec: 1.8 }], ["hgcarry", { sec: 2 }], ["hgduck", { sec: 2, bedEnd: true }], ["k1", { sec: 1.8 }], ["launch", { bars: 1.5, from: 1.5, song: STOP - 2.7 * BAR }], ["launch2", { bars: 1.2 }], ["capsule2", { sec: 3.6 }], ["g7", { sec: 2 }], ["awaynight", { sec: 4.2 }]]);
 /** Two films that go out together never show the same thing: no shot in both, and no shot of one that is another angle on a shot of the other. */
 const TWINS = [["bank", "nbank"], ["pursuit", "nchase"], ["storm", "nchase"], ["convoy", "nchase"], ["pursuit", "nvan"], ["storm", "nvan"]];
 for (const [one, two] of [[[bigslow, bigslowshort], [bignobody, bignobodyshort]], [[hugeslow, hugeslowup, hugeslowshort], [hugenobody, hugenobodyup, hugenobodyshort]], [[moonslow, moonslowup, moonslowshort], [moonnobody, moonnobodyup, moonnobodyshort]]]) {
