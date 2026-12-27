@@ -77,10 +77,12 @@ The limit taken for an old iPhone: **840 MB** for the page, the fallback WebKit 
 
 | | draws | triangles, shadows included | pictures + screen buffers | download | until the picture |
 |---|---|---|---|---|---|
-| LOW | 9 | 60,000 | 51 MB | 5.3 MB | 2 to 2.5 s |
-| MEDIUM | 21 | 119,000 | 57 + 14 MB | 5.3 MB | 1.6 to 2.8 s |
+| LOW, six | 9 | 64,000 | 51 MB | 5.4 MB | 2.5 to 2.7 s |
+| MEDIUM, six | 21 | 102,000 | 57 + 14 MB | 6.0 MB | 2.6 to 2.7 s |
+| LOW, nine | 12 | 86,000 | 67 MB | 7.2 MB | 2.9 to 3.0 s |
+| MEDIUM, nine | 27 | **134,000** | 73 + 14 MB (the ledger says 86 of 90) | 8.0 MB | 3.0 to 3.2 s |
 
-(Second try, `ci/story-look` c1c30637; the first took 7 and 15 s.) Three times in and out leave nothing behind, also when she leaves while the packed pictures are still coming. MEDIUM is still over the 110k; the look will let the far shape throw the shadow. `prepare(renderer, people)` of `look/engine.js` packs ahead, from the kitchen: to be wired in with chapter 3.
+(`ci/story-look` 3255fec6b; the first try took 7 and 15 s.) Nothing is left behind, also when she leaves while the packed pictures are still coming. Six at once fit. Nine don't on MEDIUM, and leave no room for a town's own pictures anywhere: about 5 MB and 7,000 to 11,000 triangles for each one more. A chapter says who is there at once, not who is in it. `prepare(renderer, people)` of `look/engine.js` packs ahead, from the kitchen: to be wired in with chapter 3.
 
 **From chapter to chapter the page stays.** Twenty rounds through three maps end where they began (test `storymemory`, with the kitchen: 17.8 → 18.7 MB of script memory, the same number of shapes, pictures and shaders), and a new page would cost her the sound: an iPhone plays nothing on a fresh page before the first touch. If something does stay behind, the next map gets a new page by itself.
 One map at a time: the old one is gone before the new one is asked for. `ledger.js` lists everything uploaded and frees it at a map's end; what you forgot is freed too and named in the console (`T.swept`; tests fail on it). If something really stays, the page starts over by itself at the next map.
