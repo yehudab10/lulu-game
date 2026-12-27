@@ -194,6 +194,8 @@ function myPose() {
         try { me.ev = k && ctx.dealers && ctx.dealers.myCfg ? ctx.dealers.myCfg(k) : null; } catch (e) { me.ev = null; }
         try { me.cc = k && ctx.carcare && ctx.carcare.shown ? ctx.carcare.shown(k) : null; } catch (e) { me.cc = null; }
     }
+    // 🌙 on the moon (features/space/moon/shared.js puts `wire` there with her first flight to it; null anywhere else): one place room for everybody up there
+    const mo = ctx.space && ctx.space.moon && ctx.space.moon.wire ? ctx.space.moon.wire() : null; if (mo) Object.assign(me, mo);
     return me;
 }
 
