@@ -27,7 +27,7 @@ function figure(d) {
     }
     // her head: the face in front, the hair round it and down her neck, the collar of the bubble; the box on her back
     if (d) {
-        B.add(new THREE.SphereGeometry(1, d > 1 ? 10 : 7, d > 1 ? 7 : 5), "#F2C7A5", 0, 0, at(0, 1.565, 0.045, 0.130, 0.142, 0.118)); B.add(new THREE.SphereGeometry(1, d > 1 ? 10 : 7, d > 1 ? 7 : 5), "#fff", 0, 1, at(0, 1.60, -0.030, 0.168, 0.158, 0.150)); B.add(new THREE.SphereGeometry(1, d > 1 ? 8 : 6, d > 1 ? 5 : 3), "#fff", 0, 1, at(0, 1.47, -0.075, 0.150, 0.17, 0.085));
+        B.add(new THREE.SphereGeometry(1, d > 1 ? 10 : 6, d > 1 ? 7 : 4), "#F2C7A5", 0, 0, at(0, 1.565, 0.045, 0.130, 0.142, 0.118)); B.add(new THREE.SphereGeometry(1, d > 1 ? 10 : 6, d > 1 ? 7 : 4), "#fff", 0, 1, at(0, 1.60, -0.030, 0.168, 0.158, 0.150)); B.add(new THREE.SphereGeometry(1, d > 1 ? 8 : 5, d > 1 ? 5 : 3), "#fff", 0, 1, at(0, 1.47, -0.075, 0.150, 0.17, 0.085));
         for (const s of [1, -1]) B.add(new THREE.CircleGeometry(0.021, d > 1 ? 6 : 4), "#2A1C16", 0, 0, at(s * 0.048, 1.572, 0.166)); B.tube([[1.425, 0.16, 0.16, steel], [1.40, 0.215, 0.215, steel], [1.365, 0.20, 0.20, steel]], d > 1 ? 10 : 7, 0);
         B.add(new THREE.BoxGeometry(0.36, 0.38, 0.15), cream, 0, 0, at(0, 1.10, -0.262)); B.add(new THREE.BoxGeometry(0.31, 0.12, 0.16), tomato, 0, 2, at(0, 1.35, -0.262)); for (const s of [1, -1]) B.add(new THREE.CylinderGeometry(0.058, 0.058, 0.46, d > 1 ? 6 : 4, 1, true), s > 0 ? mustard : steel, 0, 0, at(s * 0.10, 1.14, -0.352));
     } else { B.add(new THREE.OctahedronGeometry(0.17), "#fff", 0, 1, at(0, 1.58, -0.02)); B.add(new THREE.PlaneGeometry(0.2, 0.2), "#F2C7A5", 0, 0, at(0, 1.56, 0.12)); B.add(new THREE.PlaneGeometry(0.34, 0.5), mustard, 0, 0, at(0, 1.14, -0.30, 1, 1, 1, Math.PI)); }

@@ -3,7 +3,7 @@
 import * as THREE from "three";
 
 /** Cell in metres (small things — eyes, a mouth — keep finer ones) */
-export const CELL = { low: 0.062, medium: 0.042, high: 0.028 };
+export const CELL = { low: 0.068, medium: 0.042, high: 0.028 };
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
 /** suit = orbit/suit.js' with its bubble out. → { mesh, red: Set of corners from the suit (for her color), tris: [before, after], dispose() } or null (another kind of body: then nothing is changed) */
 export function* melt(obj, suit, tier) {
@@ -23,6 +23,7 @@ export function* melt(obj, suit, tier) {
     }
     for (let k = 0; k < from.length; k++) { const f = from[k]; P[k * 3] /= f.n; P[k * 3 + 1] /= f.n; P[k * 3 + 2] /= f.n; _n.set(N[k * 3], N[k * 3 + 1], N[k * 3 + 2]).normalize(); N[k * 3] = _n.x; N[k * 3 + 1] = _n.y; N[k * 3 + 2] = _n.z; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(J, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(W, 4)); g.setIndex(I); yield;
-    const mesh = new THREE.SkinnedMesh(g, S.material); Object.assign(mesh, { name: "Moon_whole", frustumCulled: false, castShadow: false, receiveShadow: false }); S.parent.add(mesh); mesh.bind(sk, S.bindMatrix); for (const { o } of L) o.visible = false; obj.traverse(o => { if (o.name === "LookShadow") o.visible = false; });
+    const mesh = new THREE.SkinnedMesh(g, S.material); Object.assign(mesh, { name: "Moon_whole", frustumCulled: false, castShadow: false, receiveShadow: false }); const home = S.parent; home.add(mesh); mesh.bind(sk, S.bindMatrix); // (out of the tree, not only hidden: core/warm.js would make shaders for them that nobody ever sees)
+    const gone = L.map(k => k.o); obj.traverse(o => { if (o.name === "LookShadow" || (o.isMesh && !o.visible)) gone.push(o); }); for (const o of gone) if (o.parent) { o.visible = false; o.removeFromParent(); }
     return { mesh, own: from.map(f => f.own), tris: [before, I.length / 3], dispose() { mesh.removeFromParent(); g.dispose(); } };
 }
