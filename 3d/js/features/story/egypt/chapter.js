@@ -11,11 +11,11 @@ const LIES = [[/patch/, "#7d5a3c"], [/lambstraw/, "#dcc06a"], [/hearth/, "#8f4a2
 function row() {
     const p = tablePiece("row.json", "row", { ground: "#b39a6b" });
     return { ...p, *build(a) {
-        const T = a.models.row.json, r = yield* p.build(a), parts = [...T.blocks.filter(b => b.piece === "row" && b.kind === "ground" && b.id !== "a_bowl").map(b => ({ ...b, color: LIES.find(l => l[0].test(b.id))[1] })), ...T.sets.frames.parts], M = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 1 }), parts.length), m = new THREE.Matrix4(), c = new THREE.Color(); yield;
+        const T = a.models.row.json, mine = b => b.id === "a_bundle", r = yield* p.build({ ...a, models: { ...a.models, row: { json: { ...T, blocks: T.blocks.filter(b => !mine(b)) } } } }), parts = [...T.blocks.filter(b => b.piece === "row" && b.kind === "ground" && b.id !== "a_bowl").map(b => ({ ...b, color: LIES.find(l => l[0].test(b.id))[1] })), ...T.sets.frames.parts], M = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 1 }), parts.length), m = new THREE.Matrix4(), c = new THREE.Color(); yield;
         parts.forEach((b, i) => { M.setMatrixAt(i, m.makeScale(b.w, b.h, b.d).setPosition(b.x, (b.y || 0) + b.h / 2, b.z)); M.setColorAt(i, c.set(b.color)); }); M.receiveShadow = true; M.frustumCulled = false; a.piece.root.add(M); yield;
         // the stubble: short stalks in one draw, thinner where her neighbor's strip is
         const n = 1500, S = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.2, 0.035), new THREE.MeshStandardMaterial({ color: "#d2b05a", roughness: 1 }), n), e = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { let x, z; do { x = -29 + rnd() * 62; z = -42 + rnd() * 29; } while (x > 1.2 && x < 15 && z > -30.5 && z < -12.6); S.setMatrixAt(i, m.compose(v.set(x, 0.08, z), q.setFromEuler(e.set((rnd() - 0.5) * 0.5, rnd() * 3, (rnd() - 0.5) * 0.5)), one)); if (i % 300 === 299) yield; } S.frustumCulled = false; a.piece.root.add(S);
-        return { ...r, spots: { ...r.spots, ...ALSO }, solids: [...r.solids, ...T.blocks.filter(b => b.piece === "row" && b.solid).map(b => ({ ...b }))] };
+        return { ...r, spots: { ...r.spots, ...ALSO }, solids: [...r.solids, ...T.blocks.filter(b => b.piece === "row" && (b.solid || mine(b))).map(b => ({ ...b }))] };
     } };
 }
 export default {

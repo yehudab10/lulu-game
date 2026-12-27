@@ -1,6 +1,6 @@
 // features/story/drill.js — A HOLE THROUGH A STONE (chapter 1, the night): a bow back and forth, the stick turns, the stone gets warm. Hold = the bow goes out, let go = it comes back. Even strokes go deeper; hurried ones squeak and
 // slow ones stick, and both get there too. With `slip` (0…1, how deep) the hand slips once there, whatever she does: that isn't hers. No meter: one hears it and sees the hole. The sums know nothing of the page: test storyegypt.
-export const STROKE = [0.35, 1.1], WORK = 34, OWN = 7;      // (s: an even stroke · s of good drilling for the whole hole · without a press for so long her hand goes by itself)
+export const STROKE = [0.35, 1.1], WORK = 30, OWN = 7;      // (s: an even stroke · s of good drilling for the whole hole · without a press for so long her hand goes by itself)
 export function makeDrill({ slip = 0, gentle = () => false, own = () => false, feel = () => { } } = {}) {
     const S = { s: 0, w: 0, turn: 0, deep: 0, even: 0.5, strokes: 0, idle: 0, slipped: false, jerk: 0, off: 0, done: false, tone: "", stop: false }; let all = 0, dir = -1, from = 0, t = 0, last = 0, mine = false, beat = 0;
     return Object.assign(S, {

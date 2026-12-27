@@ -62,6 +62,10 @@ export default {
 | `{ pull: "label", at, secs, goal }` · `{ roll: "stone", by: [spots], secs }` · `{ turn: "stone", each: [[], [], []] }` | a slow pull (hold); a small thing rolls away; a stone turned on a table, longer each time whatever she does (`each` = what follows every turn) |
 | `{ noise: { radio: false } }` · `{ drop: "stone", at }` · `{ hidden: "radio" }` | one of the room's noises stops or starts (`noises` in the chapter and in the scene); a thing lies there; a thing is gone |
 | `{ pet: "lamb", wants: [spots], stay }` · `{ pet: false }` | an animal of the house (`pet.js`): follows her, dashes ahead, stands in the way (she goes slower, he hops aside), sniffs at `wants`. Along her own footsteps when something is between them, so no door holds him. `stay` = where he is. `walk` moves him, too |
+| in a task: `cam` | its own picture while it lasts: the thing, and the face that talks. A task is offered only within 0.95 m (`near`); whoever does nothing is walked there |
+| `{ pull: "…(hold)", secs, show: "bundle" }` | the thing shows it: `userData.loosen(k, t)`, or it comes up in her hands. Let go: a second long nothing is lost, and never what a third has won |
+| `drill.words: [[0.14, who, line]]`, `drill.cams: [[0.36, cam]]`, `tug.hint: [who, line]` | said and cut at a depth, under her work: such a line takes no tap (`talk.aside`) |
+| `{ laugh: "grandpa", with: "sandals", secs }` | without a sound; the thing on him goes up and down |
 | `{ tug: "stone", from: "lamb", idle, t, alone: [] }` | the thing is in his mouth: hold = he pulls, harder and harder; let go = he drops it. After `idle` seconds by himself (fact `alone_<thing>`) |
 | `{ drill: "drill", t, slip: [] }` | a hole through a stone (`drill.js`): hold and let go, evenly. Bad strokes get there too. With `slip` the hand slips at 0.62, always, and that is what is heard then. The thing shows it: `userData.show(D, dt)`. `{ spun: "stone", secs }` = it turns on its edge, quite straight |
 | `{ gather: [spots], as: "armful", t, goal }` | three places in any order, hold at each; the armful grows (`userData.grow(k)`) |
