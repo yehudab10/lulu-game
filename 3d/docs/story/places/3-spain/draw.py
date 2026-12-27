@@ -81,6 +81,7 @@ def plan():
     for a, b in (((WIN[0], WIN[2]), (-86, 86)), ((38, -12), (38, 60)), ((-23, -22), (-26.3, -1)), ((106, -26), (116, -64))):
         o.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#a8321e" stroke-width=".35" stroke-dasharray="1.4 1" marker-end="url(#a)"/>')
     o.append('<defs><marker id="a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L6 3L0 6z" fill="#a8321e"/></marker></defs>')
+    o.append('<circle cx="-46" cy="68" r="2.4" fill="#8a9a58" stroke="#56612f" stroke-width=".3"/>'); text(o, -43, 71.5, "the ash", 1.8, style='font-style="italic"')
     # numbers
     by = {b["id"]: b for b in B}
     for i, (k, n) in enumerate(NUM):

@@ -80,5 +80,6 @@ Metres. x east, z south, y up; Oro's house stands at x -53, z -14. `rot`: degree
 | `nuns` | The nuns' garden wall | 4 | -26.3 | 20 | K |
 | `bridge` | The bridge over the Clamores | -72 | 50.4 | 3 x 8 | K |
 | `wool` | The meadow where wool is laid to dry | -20 | 48 | 20 x 11 | K |
+| `ash` | The one tree by the water, an ash: Vellida's tree (scene 9) | -46 | 68 |  | O |
 | `ford` | Stepping stones | -61 | 54 | 1.4 x 6 | O |
 | `burial` | The burial field on the hill | -86 | 88 | 52 x 36 | K |

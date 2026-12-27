@@ -1,32 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" width="1100" height="300" font-family="Georgia, serif"><rect width="1100" height="300" fill="#f3ead6"/>
-<path d="M30 92Q110 66 190 92L186 122Q110 98 34 122Z" fill="#ece2c8" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M34 116Q110 92 186 116M33 111Q110 87 187 111" fill="none" stroke="#4f7296" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M100 82h22v34h-22z" fill="#e0d4b5" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M102 114L84 196h24L118 114Z" fill="#ece2c8" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M112 114L124 206h24L122 114Z" fill="#ece2c8" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M86 196v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M90 196v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M94 196v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M98 196v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M102 196v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M106 196v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M126 206v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M130 206v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M134 206v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M138 206v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M142 206v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M146 206v12" fill="none" stroke="#b9a97f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="110" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Egypt: a linen sash</text>
-<text x="110" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">undyed, two blue lines</text>
-<text x="110" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">waist or hair</text>
-<path d="M270 170Q276 84 330 82Q384 84 388 150" fill="none" stroke="#6f5a2c" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M270 170Q276 84 330 82Q384 84 388 150" fill="none" stroke="#a98a48" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M264 176H392" fill="none" stroke="#8a6d36" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="388" cy="162" r="13" fill="none" stroke="#8a6d36" stroke-width="5"/><circle cx="388" cy="162" r="5" fill="#a98a48"/>
-<path d="M262 168h16v14h-16z" fill="#a98a48" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M300 92q14 -7 30 -7" fill="none" stroke="#7f9a82" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62 104Q58 34 110 32Q162 34 158 104Q160 176 110 186Q60 176 62 104Z" fill="#ece2c8" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M60 92Q110 78 160 92L160 101Q110 88 60 101Z" fill="#ddd0ad" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M104 90L84 142h10L114 92ZM112 90L132 138h-10L106 92Z" fill="#ddd0ad" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M78 118Q84 152 100 172M142 118Q136 152 122 174M110 108v72" fill="none" stroke="#b9a97f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 170h40q0 34 -20 36q-20 -2 -20 -36z" fill="#ece2c8" stroke="#3a2c20" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 170l-7 5M210 170l7 5" fill="none" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="110" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Egypt: a headscarf</text>
+<text x="110" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">undyed linen, straight in front,</text>
+<text x="110" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">half round behind, tied at the nape</text>
+<path d="M276 168Q270 84 330 80Q390 84 386 156" fill="none" stroke="#6f5a2c" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276 168Q270 84 330 80Q390 84 386 156" fill="none" stroke="#b08f4c" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M279 152Q276 90 330 85Q382 90 381 148" fill="none" stroke="#7a622f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M386 156L386 170M384 168L268 176" fill="none" stroke="#8a6d36" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="386" cy="164" r="8" fill="#b08f4c" stroke="#3a2c20" stroke-width="1.4"/><circle cx="386" cy="164" r="2.4" fill="#3a2c20"/><circle cx="262" cy="172" r="6.5" fill="#b08f4c" stroke="#3a2c20" stroke-width="1.4"/>
+<path d="M266 166h16v13h-16z" fill="#b08f4c" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 85q12 -6 26 -6" fill="none" stroke="#7f9a82" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="330" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Jerusalem: a clasp</text>
-<text x="330" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">bronze, as long as a thumb</text>
+<text x="330" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">bronze, 4 to 5 cm, a hinged pin;</text>
 <text x="330" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">holds a cloak or a scarf</text>
 <path d="M470 92Q550 70 630 92V109Q550 87 470 109Z" fill="#8a4b3a" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M470 94.5Q550 72.5 630 94.5M470 106.5Q550 84.5 630 106.5" fill="none" stroke="#eadfc4" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -48,44 +38,23 @@
 <text x="550" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Segovia: a woven belt</text>
 <text x="550" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">madder red-brown, cream edge</text>
 <text x="550" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">twice around, tied at the side</text>
-<path d="M690 78H850L770 206Z" fill="#25212a" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M690 78l-5 11M850 78l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M695 86l-5 11M845 86l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M700 94l-5 11M840 94l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M705 102l-5 11M835 102l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M710 110l-5 11M830 110l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M715 118l-5 11M825 118l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M720 126l-5 11M820 126l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M725 134l-5 11M815 134l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M730 142l-5 11M810 142l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M735 150l-5 11M805 150l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M740 158l-5 11M800 158l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M745 166l-5 11M795 166l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M750 174l-5 11M790 174l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M755 182l-5 11M785 182l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M760 190l-5 11M780 190l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M765 198l-5 11M775 198l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M770 206l-5 11M770 206l5 11" fill="none" stroke="#25212a" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M734 102q-13 -1.2000000000000002 -16.900000000000002 4q5.2 4.55 16.900000000000002 -4z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M734 102q13 -1.2000000000000002 16.900000000000002 4q-5.2 4.55 -16.900000000000002 -4z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M734 102q0 7.8 0.0 13q0.0 4.55 0.0 -13z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="734" cy="102" r="9.36" fill="#b8323a"/><circle cx="734" cy="102" r="5.72" fill="#d9707a"/><circle cx="734" cy="102" r="2.34" fill="#f0b9b4"/>
-<path d="M806 102q-13 -1.2000000000000002 -16.900000000000002 4q5.2 4.55 16.900000000000002 -4z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M806 102q13 -1.2000000000000002 16.900000000000002 4q-5.2 4.55 -16.900000000000002 -4z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M806 102q0 7.8 0.0 13q0.0 4.55 0.0 -13z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="806" cy="102" r="9.36" fill="#b8323a"/><circle cx="806" cy="102" r="5.72" fill="#d9707a"/><circle cx="806" cy="102" r="2.34" fill="#f0b9b4"/>
-<path d="M770 132q-17 -2.8000000000000007 -22.1 4q6.800000000000001 5.949999999999999 22.1 -4z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M770 132q17 -2.8000000000000007 22.1 4q-6.800000000000001 5.949999999999999 -22.1 -4z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M770 132q0 10.2 0.0 17q0.0 5.949999999999999 0.0 -17z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="770" cy="132" r="12.24" fill="#b8323a"/><circle cx="770" cy="132" r="7.48" fill="#d9707a"/><circle cx="770" cy="132" r="3.06" fill="#f0b9b4"/>
-<path d="M770 96q-9 0.3999999999999999 -11.700000000000001 4q3.6 3.15 11.700000000000001 -4z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M770 96q9 0.3999999999999999 11.700000000000001 4q-3.6 3.15 -11.700000000000001 -4z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M770 96q0 5.4 0.0 9q0.0 3.15 0.0 -9z" fill="#5f7f4d" stroke="#5f7f4d" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="770" cy="96" r="6.4799999999999995" fill="#b8323a"/><circle cx="770" cy="96" r="3.96" fill="#d9707a"/><circle cx="770" cy="96" r="1.6199999999999999" fill="#f0b9b4"/>
-<circle cx="770" cy="190" r="5" fill="#f1ece2" stroke="#8f887b"/>
-<text x="770" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Kishinev: a kerchief</text>
-<text x="770" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">black wool, roses, a fringe,</text>
-<text x="770" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">one mother-of-pearl button</text>
+<path d="M748 40a16 18 0 1 0 44 0a22 18 0 1 0 -44 0" fill="#c99a74" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M746 44Q744 14 770 13T794 44Q789 25 770 26T746 44Z" fill="#3a2a22" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M742 66Q770 58 798 66L812 196Q770 204 728 196Z" fill="#8d8f94" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M742 66L712 150L730 157L752 104M798 66L828 150L810 157L788 104" fill="#8d8f94" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M755 62L770 92L785 62L791 66L776 100V199H764V100L749 66Z" fill="#a02f35" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M712 150l18 7 -3 9 -18 -7zM828 150l-18 7 3 9 18 -7zM728 188q42 9 84 0v9q-42 8 -84 0z" fill="#a02f35" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M737 90V186M745 84V190M753 112V192M787 112V192M795 84V190M803 90V186" fill="none" stroke="#74767c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="770" cy="106" r="5" fill="#f3efe6" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="122" r="4" fill="#3d6fa0" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="138" r="5.4" fill="#c9a14a" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="154" r="4.6" fill="#b4703a" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="170" r="5" fill="#4b3527" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="185" r="4" fill="#5f8a5a" stroke="#3a2c20" stroke-width="1"/>
+<path d="M728 197L720 226H820L812 197Q770 205 728 197Z" fill="#4a4550" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="770" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Kishinev: a cardigan</text>
+<text x="770" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">gray wool, dark red edge,</text>
+<text x="770" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">six buttons, no two alike</text>
 <path d="M968 40a16 18 0 1 0 44 0a22 18 0 1 0 -44 0" fill="#c99a74" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M966 46Q964 14 990 14T1014 46Q1010 26 990 27T966 46Z" fill="#4a2f22" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M958 66Q990 54 1022 66L1052 204Q990 220 928 204Z" fill="#c8402f" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>

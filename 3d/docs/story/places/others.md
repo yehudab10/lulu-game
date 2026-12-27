@@ -1,12 +1,12 @@
 # The other five: half a page each
 
-A first idea of each place, so that the script knows what it can lean on. **No research has been done for these yet.** What stands here is from the facts files, the outlines, and general knowledge (marked *memory*). Nothing may be built from it before it has its own sources.
+A first idea of each place, so that the script knows what it can lean on. **No research has been done for these places yet** (only for the pieces that last). What stands here is from the facts files, the outlines, and general knowledge (marked *memory*). Nothing may be built from it before it has its own sources.
 
 ## What comes home with her
 
 ![five pieces](keep.svg)
 
-One piece a chapter that can be worn or kept long afterward (the owner's wish), each described where it belongs, Segovia's in [3-people.md](3-spain/3-people.md). None from Europe, nothing holy, no mark, nothing from somebody who was killed: **so each should be in the hands of the one who lived when the chapter ends.** The script decides that, not the drawing.
+One piece a chapter that can be worn or kept long afterward (the owner's wish), each described where it belongs, Segovia's in [3-people.md](3-spain/3-people.md). None from Europe, nothing holy, no mark, nothing from somebody who was killed: **so each should be in the hands of the one who lived when the chapter ends** (Oro's belt is around Luna from scene 7 on). Decided on 27 December: headscarf, clasp, belt, cardigan, coat.
 
 ## 1 · Egypt, the row
 
@@ -20,7 +20,7 @@ One piece a chapter that can be worn or kept long afterward (the owner's wish), 
 
 **Don't:** pyramids, columns, painted eyes, chains. The mark on the doorposts and whether the camera may see it: for the rabbi. **To find first:** clothes and tools of poor people, not of tombs.
 
-**One piece that lasts:** Atara's sash. Undyed linen, a hand wide, fringed, two thin blue lines along one edge; goes around the waist or the hair *(memory: such linen survives from Egypt; look before drawing)*.
+**One piece that lasts:** Atara's headscarf. Undyed linen, washed soft, cream going gray; **straight along the forehead, a deep half circle behind**, about 65 x 50 cm, a narrow band over the brow whose ends are tied at the nape; one darn. *L.* The cut is that of three real kerchiefs of about 1330 BCE in the Metropolitan Museum: [09.184.217](https://www.metmuseum.org/art/collection/search/548833) (40 x 53 cm, blue, child's size; I looked at its picture) and [09.184.218](https://www.metmuseum.org/art/collection/search/548834) (51 x 66 cm, for a grown person; from a summary). They come from a king's burial store, **so I take the cut and nothing else**; that a poor woman's was the same, only coarser, is a guess. Dyed linen was a rarity: hers has no color. The knot at the nape is ours.
 
 ## 2 · Jerusalem, 70
 
@@ -34,7 +34,7 @@ One piece a chapter that can be worn or kept long afterward (the owner's wish), 
 
 **Don't:** the Temple as a view or its burning as a picture. One sees smoke, and people looking in one direction. **To find first:** the "Burnt House" and the houses beside it (N. Avigad): the real rooms.
 
-**One piece that lasts:** Shappira's clasp. A bronze bow brooch as long as a thumb, plain, a spring and a pin, greenish in the grooves; it held a cloak and holds a scarf *(memory: a common kind all over that world)*.
+**One piece that lasts:** Shappira's clasp. A bronze bow brooch, 4 to 5 cm: a high half-round bow with one fine groove along it, a short foot with a knob, **a pin on a hinge (no spring)**, green in the grooves; it held a cloak and holds a scarf. *K that the kind was there, L that she had one.* It's what archaeologists call an *Aucissa* brooch, common all over the Roman world in the 1st century. Several were found in a house at Nein, lived in until the second half of that century ([*'Atiqot* 107, 2022](https://publications.iaa.org.il/atiqot/vol107/iss1/6/), abstract read). That was a rich house, whether of Jews isn't known, and a woman died in it: **it shows the kind, ours has nothing to do with hers.** It was a soldiers' brooch too; so plain, and never with the maker's name.
 
 ## 4 · Kishinev, 1903
 
@@ -48,7 +48,7 @@ One piece a chapter that can be worn or kept long afterward (the owner's wish), 
 
 **Don't:** thatched huts and fiddles. It's a modern town with shops and photographers. Feathers, broken glass, an empty chair: enough. **To find first:** a street map of 1903, photographs taken the week after (choose with care).
 
-**One piece that lasts:** Golda's kerchief. Fine wool, black ground, big red and pink roses with green leaves, a knotted fringe; and since she sells buttons, one of mother-of-pearl sewn to a corner *(memory)*.
+**One piece that lasts:** Golda's cardigan. Hand-knitted gray wool, ribbed, to the hip, V-neck, cuffs and front edge dark red, **six buttons, no two alike** (mother-of-pearl, blue glass, brass, horn, wood, green): she sells buttons and wears the ones left over. *L for the kind, O for the piece.* Knitted "sweater coats" for women with mother-of-pearl buttons, gray with a red edge, are described for the West from 1900 to 1909 ([Vintage Dancer](https://vintagedancer.com/?p=19050), a popular page after shop catalogues). **For Kishinev in 1903 I found nothing**: women in Russian towns wore blouse and skirt, and a knitted jacket over them is plausible, not shown.
 
 ## 5 · Antwerp, before
 
@@ -78,4 +78,4 @@ One piece a chapter that can be worn or kept long afterward (the owner's wish), 
 
 **Don't:** sepia, candlesticks as a symbol, photographs that explain everything. One photograph, turned to the wall or not, is plenty. **To find first:** ask in the owner's own neighborhood; nobody's names here.
 
-**One piece that lasts:** Sheindel's coat, the first one she bought herself: short, wide, tomato red wool, three buttons as big as cookies, lining of printed silk *(memory of the fashion of about 1950)*. It's the one Lulu would have worn anyway.
+**One piece that lasts:** Bubbe's red coat, the first one she bought herself: short, wide from the shoulders, tomato red wool, three buttons as big as cookies, printed lining. *K for the kind:* red wool swing coats of the 1950s are in museums ([Hood Museum, 1950–60](https://hoodmuseum.dartmouth.edu/objects/179.15.6); one of 1959 in the Museum of the City of New York; both from summaries). The buttons are ours.

@@ -49,6 +49,7 @@ blk("bridge_l", "wall", -73.4, 50.2, .25, 9, .7, 0, "hill", src="osm", mark="K")
 for i in range(16): x, z = -105 + (i % 8) * 5.4 + (i // 8) * 2.6, 84.5 + (i // 8) * 7; blk(f"stone{i+1}", "prop", x, z, 2.1, .8, .28, 8, "hill", mark="L")
 blk("burial_edge", "keepout", -86, 88, 48, 20, 0, 0, "hill", mark="K", name="nobody walks between the graves; Vellida sits at its east edge")
 for i, (x, z) in enumerate(((-101, 101), (-81, 103))): blk(f"cave{i+1}", "wall", x, z, 5, 4, 2.2, 0, "hill", mark="K", name="cave in the rock, about 1.55 m high in the middle, lower at the sides, round: she stoops; square opening 0.8 x 0.9 to the north, a small ramp before it")
+blk("ash", "prop", -46, 68, .6, .6, 7, 0, "hill", name="the one tree by the water, an ash; crown 5 m wide from 2.5 m up")
 blk("wool", "prop", -20, 48, 20, 11, .3, 0, "hill", mark="K", name="meadow with wool laid out: walk around it")
 # three small sets with their own zero and flat ground
 def flat(id, kind, x, z, w, d, h, turn, piece, **k): blk(id, kind, x, z, w, d, h, turn, piece, y=0, **k)

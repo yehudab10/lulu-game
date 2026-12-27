@@ -175,6 +175,7 @@ k = Mesh("things"); y = gy(-18.2, -19.4); cyl(k, -18.2, -19.4, 1.1, y - .4, y + 
 y = gy(-28.5, -21.4); cyl(k, -28.5, -21.4, .22, y, y + 2.6, WOOD, 7); k.make()
 k = Mesh("mulberry"); 
 bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=2.1); bmesh.ops.translate(bm, verts=bm.verts, vec=V(-28.5, y + 3.8, -21.4)); me = bpy.data.meshes.new("mulberry"); bm.to_mesh(me); me.materials.append(GREEN); COLL.objects.link(bpy.data.objects.new("mulberry", me))
+k = Mesh("ash"); y = gy(-46, 68); cyl(k, -46, 68, .28, y - .3, y + 3, WOOD, 7); cyl(k, -46, 68, 2.4, y + 2.6, y + 6.8, GREEN, 8); k.make()
 k = Mesh("bridge"); yb = gy(-72, 45.5) + .5
 k.box(-72, 50.2, 3, 9, yb - .5, yb, WALLM); [k.box(-72 + s * 1.4, 50.2, .25, 9, yb, yb + .7, WALLM) for s in (-1, 1)]; k.make()
 k = Mesh("ford")

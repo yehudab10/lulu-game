@@ -55,7 +55,7 @@ Lap and right hip of a spinning woman shiny with wool grease · apron with a bur
 
 **Oro's belt**, for the open world. A woven wool band 4 cm wide and 1.9 m long, madder red-brown with a cream edge and a small stepped line in weld yellow down the middle; no buckle, it goes around twice and is tied at the side, the ends end in twists of thread. One end is darned in a different brown. It has no patch, no sign and no story written on it, and works over a coat or a dress five hundred years later. *(O; woven belts are ordinary for the time, this one is ours.)*
 
-**Whose it is matters:** in one ending nobody knows what became of Oro, and nothing may come from somebody who was killed. So let it go around **Luna**, twice, before they leave: it crosses the border in every ending. That needs a line from the script.
+**Oro ties it around Luna, twice, in scene 7.** So it crosses the border in every ending, also in the one where nobody knows what became of Oro.
 
 Not the cloak: it carried the patch.
 

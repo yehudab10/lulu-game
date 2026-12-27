@@ -149,7 +149,7 @@ THINGS = [dict(id="fountain", name="The spout (el caño)", x=-18.2, z=-19.4, mar
           dict(id="nuns", name="The nuns' garden wall", x=4, z=-26.3, w=20, h=3.4, mark="K"),
           dict(id="bridge", name="The bridge over the Clamores", x=-72, z=50.4, w=3, d=8, mark="K"),
           dict(id="wool", name="The meadow where wool is laid to dry", x=-20, z=48, w=20, d=11, mark="K"),
-          dict(id="ford", name="Stepping stones", x=-61, z=54, w=1.4, d=6, mark="O"), dict(id="burial", name="The burial field on the hill", x=-86, z=88, w=52, d=36, mark="K")]
+          dict(id="ash", name="The one tree by the water, an ash: Vellida's tree (scene 9)", x=-46, z=68, mark="O"), dict(id="ford", name="Stepping stones", x=-61, z=54, w=1.4, d=6, mark="O"), dict(id="burial", name="The burial field on the hill", x=-86, z=88, w=52, d=36, mark="K")]
 OPEN = dict(square=[(-28.2, -28.8), (-17.2, -28.8), (-15.6, -20.7), (-15.6, -13), (-18.8, -6.4), (-33.8, -6.4), (-36, -14), (-36.4, -21.4), (-28.9, -22.2)],
             martin=[(114.5, -65.8), (121, -65.8), (121, -50), (114.5, -50)],
             sanandres=[(-79.5, -34), (-70, -34), (-70.6, -27), (-71.5, -17), (-75, -14.8), (-83, -24)])
