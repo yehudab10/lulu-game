@@ -33,6 +33,8 @@ function homeTown() { const h = ctx.town && ctx.town.home; return h && h.town ? 
  *  Lakewood isn't in when ▶ PLAY is pressed on a fresh start, so world/depart.js quietly put her on Ima's porch in Midwood, every day
  *  (ci/polish-connect part 11). */
 function awayTown() {
+    // (▶ PLAY goes back to where a refresh cut her off — features/pickup: that town's streets, not her own; the road needs none)
+    const W = ctx.pickup && ctx.pickup.wanted(); if (W) return W.hw || W.town === homeTown() ? null : { id: W.town, exitS: W.exitS, far: W.far };
     const T = ctx.town, a = ctx.home && ctx.home.startAt, def = a && a.door && T && T.towns && T.towns[a.town];
     if (!def || !def.attach || a.town === homeTown() || !T.exitOf || (ctx.region && ctx.region.abroad)) return null;      // (overseas she starts where she sleeps)
     const exitS = T.exitOf(a.town, 0);
@@ -42,6 +44,7 @@ function awayTown() {
 export function homeStartReady() {
     if (!ctx.enabled("world") || (ctx.party && ctx.party.active)) return true;        // (no home start applies: go)
     const A = awayTown();
+    if (A && A.far) { const q = ctx.town.far && ctx.town.far(); return ctx.town.loaded(A.id) && !!(q && q.id === A.id && q.ready); }
     if (A) return ctx.town.loaded(A.id) && streetIn() && streetUp(A.id, A.exitS);
     if (!home.ready) return false;
     if (home.site !== "town") return true;
@@ -68,6 +71,7 @@ function progress() {
     const h = homeModels(), needs = h.on && h.keys.length ? h.keys : id && T && T.needs ? T.needs(id) : [];
     const got = needs.filter(k => models[k]).length;
     const m = needs.length ? got / needs.length : 1;
+    if (A && A.far) { const q = T.far && T.far(); return homeStartReady() ? 100 : Math.min(99, Math.round(m * 60 + (q && q.id === id ? Math.min(39, q.steps / STEPS * 39) : 0))); }
     const b = m >= 1 && h.on && T.buildAt && at != null ? T.buildAt(id, at) : null, up = b ? Math.min(1, b.steps / STEPS) : 0;
     return homeStartReady() ? 100 : Math.min(99, Math.round(h.on ? m * 80 + up * 19 : m * 90 + (m >= 1 ? 5 : 0)));
 }
@@ -100,7 +104,8 @@ function tick() {
     PG.raf = requestAnimationFrame(tick);
     const now = performance.now(), dt = now - PG.at; PG.at = now;
     const A = awayTown();
-    if (A) { if (homeModels().on && ctx.town.loaded(A.id)) ctx.town.prebuild(A.id, A.exitS, Math.max(14, Math.min(100, dt))); }
+    if (A && A.far) ctx.town.prebuildFar(A.id, Math.max(14, Math.min(100, dt)));
+    else if (A) { if (homeModels().on && ctx.town.loaded(A.id)) ctx.town.prebuild(A.id, A.exitS, Math.max(14, Math.min(100, dt))); }
     else if (homeModels().on && home.site === "town" && home.exitS != null && ctx.town.loaded(home.town)) ctx.town.prebuild(home.town, home.exitS, Math.max(14, Math.min(100, dt)));      // (about half of every frame)
     if (homeStartReady() && !naming()) { const go = PG.start; stop(); if (go) go(); return; }
     if (naming()) PG.lastMove = now;          // (she's picking her name: that's no lost connection)
