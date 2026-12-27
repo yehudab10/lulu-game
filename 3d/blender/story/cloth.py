@@ -16,7 +16,7 @@ def obj(name, X, T, uv=None):
 def grid(nu, nv, closed):
     a = np.arange(nu * nv).reshape(nv, nu); r = np.roll(a, -1, 1) if closed else a[:, 1:]; l = a if closed else a[:, :-1]
     return np.stack([l[:-1], r[:-1], r[1:], l[1:]], -1).reshape(-1, 4)
-def drape(rest, start, quads, pins, collide, frames=70, mass=.35, stiff=20, bend=1.2, fric=8, thick=.35, shrink=0.0, quality=8, moving=None, air=1.5, selfc=False):
+def drape(rest, start, quads, pins, collide, frames=70, mass=.35, stiff=20, bend=1.2, fric=8, thick=.35, shrink=0.0, quality=8, moving=None, air=1.5, selfc=False, fromstart=False):
     """rest = the cut of the cloth (its own lengths), start = where it is when it's let go (cm, y up). → where it came to rest"""
     S = .01; Y = lambda X: np.stack([X[:, 0], -X[:, 2], X[:, 1]], -1) * S; sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = frames; sc.gravity = (0, 0, -9.81)
     cols = []
@@ -25,6 +25,7 @@ def drape(rest, start, quads, pins, collide, frames=70, mass=.35, stiff=20, bend
     o = obj('cloth', Y(start), quads)
     if rest is not None:
         o.shape_key_add(name='Basis'); k = o.shape_key_add(name='rest'); k.data.foreach_set('co', Y(rest).astype(np.float32).ravel())
+        if fromstart: k.value = 0.          # (else it begins as the flat cut; what was made before this line did, and stays as it is)
     g = o.vertex_groups.new(name='pin'); w = np.asarray(pins, float)
     for i in np.nonzero(w > 0)[0]: g.add([int(i)], float(w[i]), 'REPLACE')
     m = o.modifiers.new('cloth', 'CLOTH'); s = m.settings; s.quality = quality; s.mass = mass; s.air_damping = air; s.tension_stiffness = s.compression_stiffness = stiff; s.shear_stiffness = stiff * .4; s.bending_stiffness = bend; s.tension_damping = s.compression_damping = 8; s.bending_damping = .8; s.vertex_group_mass = 'pin'; s.pin_stiffness = 1; s.shrink_min = shrink

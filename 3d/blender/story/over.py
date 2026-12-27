@@ -100,3 +100,26 @@ def bands(fh, J, sag=4.2, thick=1.05, front=33., back=150., nu=60, nv=66):
 def _out(f, o, d):
     """how far from o along d the surface is"""
     s = np.linspace(0, 16, 90); P = (o[:, None] + d[:, None] * s[None, :, None]).reshape(-1, 3).astype(F); v_ = f(P).reshape(len(o), -1); i = np.clip(v_.shape[1] - np.argmax(v_[:, ::-1] <= 0, 1), 1, v_.shape[1] - 1); a, b = v_[np.arange(len(o)), i - 1], v_[np.arange(len(o)), i]; return np.where((v_ <= 0).any(1), s[i - 1] + (s[i] - s[i - 1]) * np.clip(-a / (b - a + 1e-6), 0, 1), .2)
+def gown(BP, J0, reach=50., open_=10.5, long=46., quarter=25., waist=104., nv=40, frames=90, mass=.36, bend=.5):
+    """the upper half of the oldest dress there is (facts/1-egypt-town.md, 3): ONE wide piece of linen, folded at the shoulders, a hole for the head, sewn down both sides to where the arms come out; the sash holds it. It falls as that one piece.
+    rows go out from the hole for the head; columns run round it, beginning at the back. → rows × columns × (xyz, how far out along the arm, how far down from the fold)"""
+    import body as B, wear as W
+    f = B.body(BP); fna = B.body(BP, arms=False); J = f.J; k = J['k']; g = lambda p: f(p) - .7; n1, n2, n3 = 15, 15, 12; H_ = n1 + 2 * n2 + n3 + n1; nu = 2 * H_
+    q = np.linspace(0, 1, n2 + 1)[:, None]; seam = np.array([reach, open_]) * (1 - q) ** 2 + np.array([quarter * 1.02, open_ + 4.5]) * 2 * q * (1 - q) + np.array([quarter, long]) * q * q          # from the opening for the arm in to her side, then down
+    a = np.concatenate([np.stack([np.linspace(0, quarter, n1, endpoint=False), 0 * np.arange(n1) - long], -1), seam[::-1][:-1] * [1, -1], np.stack([0 * np.arange(n3) + reach, np.linspace(-open_, open_, n3, endpoint=False)], -1), seam[:-1], np.stack([np.linspace(quarter, 0, n1 + 1), 0 * np.arange(n1 + 1) + long], -1)])       # back middle … front middle
+    out = np.concatenate([a[:-1], (a * [-1, 1])[::-1][:-1]]) * k; ph = np.arange(nu) / nu * 2 * np.pi; hole = np.stack([np.sin(ph) * 7.8, np.where(np.cos(ph) > 0, -3.0, 7.0) * np.abs(np.cos(ph))], -1) * k; s = (np.arange(nv) / (nv - 1))[:, None, None]; Q = hole[None] + (out - hole)[None] * s                      # flat on the table
+    ax, y = np.abs(Q[..., 0]) / k, Q[..., 1] / k; A, E = np.array(J['arm']) / k, np.array(J['elbow']) / k; d = (E - A) / np.linalg.norm(E - A); t = np.maximum(ax - 15.5, 0)[..., None]; top = np.stack([np.minimum(ax, 15.5), 138.6 - 2.2 * np.minimum(ax / 15.5, 1) ** 2, 0 * ax - .8], -1) + d * t; zm = 15.5 + (8.5 - 15.5) * step(16, 30, ax); zo = zm * (1 - np.exp(-np.abs(y) / zm * 1.1)); X = top + np.stack([0 * ax, -np.sqrt(np.maximum(y * y - zo * zo * .8, 0)), np.sign(y) * zo], -1); X[..., 0] *= np.sign(Q[..., 0] + 1e-9); X *= k
+    ring = W.onbody(fna, waist * k, None, 1.0, -1.2) if False else None; an = np.where(np.arange(nu) <= H_, 0., 0.); j = np.arange(nu); q4 = np.where(j < n1 + 1, j / n1 * .5, np.where(np.abs(j - H_) <= n1, 1 + (j - H_) / n1 * .5, np.where(j >= nu - n1, 2 - (nu - j) / n1 * .5, -1))); on = q4 >= 0; th = np.pi + q4 * np.pi                        # the angle at the waist: back, her left, front, her right
+    th = np.where(on, np.pi - q4 * np.pi, 0); P = W.onbody(fna, waist * k, th, 1.3, -1.2); goal = np.where(on[:, None], P, X[-1]); dl = goal - X[-1]; X = X + dl[None] * step(.45, 1, s)
+    for r in range(nv):
+        if r == nv - 1: break
+        p = X[r].astype(F)
+        for _ in range(5): p += grad(g, p, .3) * np.maximum((.2 if r == 0 else .8) - g(p), 0)[:, None]
+        X[r] = p
+    X[0] = _lay(lambda p: f(p) - .8, X[0]); pin = np.zeros((nv, nu)); pin[0] = 1; pin[-1, on] = 1
+    ids = np.arange(nv * nu).reshape(nv, nu); last = ids[-1].copy()                                                                                                # the two side seams: front and back share their corners
+    for i in range(n1, n1 + n2 + 1): last[H_ - i] = last[i]; last[(nu - (H_ - i)) % nu] = last[nu - i]
+    ids[-1] = last; u, inv = np.unique(ids, return_inverse=True); inv = inv.reshape(nv, nu); quads = np.stack([inv[:-1], np.roll(inv, -1, 1)[:-1], np.roll(inv, -1, 1)[1:], inv[1:]], -1).reshape(-1, 4)
+    start = X.reshape(-1, 3)[u]; flat = np.stack([Q[..., 0], -np.abs(Q[..., 1]), .4 * np.sign(Q[..., 1])], -1).reshape(-1, 3)[u] + [0, 138 * k, 0]; col = C.solid(g, (-64, 60, -26), (64, 146, 28), 1.3)
+    R = C.drape(flat, start, quads, pin.ravel()[u], [col], frames=frames, mass=mass, stiff=14, bend=bend, air=1.2, thick=.4, fromstart=True)[inv]
+    R = np.stack([gaussian_filter(R[..., a_], (.7, .7), mode=('nearest', 'wrap')) for a_ in range(3)], -1); return np.concatenate([R, (Q / k)], -1)
