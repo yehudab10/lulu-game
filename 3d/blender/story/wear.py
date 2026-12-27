@@ -81,6 +81,8 @@ def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, ma
     col = C.solid(f, (-34, 100, -20), (34, 164, 20), .9)
     X = C.drape(None, X.reshape(-1, 3), C.grid(nu, nv, False), pins.ravel(), [col], frames=frames, mass=mass, stiff=14, bend=bend, air=2.0, thick=.3).reshape(nv, nu, 3)
     from scipy.ndimage import gaussian_filter as _g; Xs = np.stack([_g(X[..., q], (1.0, 1.0), mode='nearest') for q in range(3)], -1); Xs[0] = X[0]; X = Xs
+    if line and not wavy:                            # the edge is folded under: a soft roll all along the face
+        c = X[0].mean(0) - [0, 0, 6]; o = X[1] - c; o /= np.linalg.norm(o, axis=1)[:, None]; u = np.linspace(0, 1, nu); X[1] += o * (.42 + .16 * np.sin(u * 31 + 2 * np.sin(u * 9)))[:, None]; X[2] += o * (.40 + .12 * np.sin(u * 27))[:, None]; X[3] += o * .12
     if wavy:                                        # hair: locks of their own thickness, the ends come together
         n = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); c = np.array([0, e[1] - 6, 0]); n *= np.sign(((X - c) * n).sum()); u = np.linspace(0, 1, nu)[None]; w = np.linspace(0, 1, nv)[:, None]; k = np.sin((X[:, :, 2] * .9 + X[:, :, 0] * .25) * 1.1 + 1.5 * np.sin(X[:, :, 1] * .16)) * .5 + .5; part = np.minimum(np.abs(u - .5) * 14, 1); X = X + n * (wavy * (.4 + k * 1.2) * part * np.minimum(w * 9 + .25, 1) )[..., None]
         for _ in range(4): q = X.reshape(-1, 3).astype(F); g_ = lambda p: fh(p - v(*e)); dd = np.maximum(.28 + (.85 + .05 * max(0, long - 46)) * np.minimum(np.repeat(np.arange(nv) / 2.5, nu), 1) - g_(q), 0); X = (q + grad(g_, q, .1) * dd[:, None]).reshape(nv, nu, 3)      # (the rows left out in the light copies must not cut through the skull)
@@ -117,3 +119,12 @@ def cloak(f, J, k, nu=150, nv=96, length=96., wide=2.35, open_=.42, frames=55, m
 def puff(J, k, nu=48, nv=22, a0=.4, a1=8.2, r=4.4):
     """the shift's own linen, coming out where the sleeve is tied to the shoulder"""
     a, e = np.array(J['arm']), np.array(J['elbow']); d = (e - a) / np.linalg.norm(e - a); s = np.linspace(0, 1, nv)[:, None]; th = np.linspace(0, TAU, nu, endpoint=False)[None]; x = np.cross(d, [0, 0, 1.]); x /= np.linalg.norm(x); y = np.cross(x, d); R = k * (r + 1.25 * np.sin(np.clip(s * 1.05 + .06, 0, 1) * np.pi) ** .75 + .32 * np.sin(th * 9 + 2 * np.sin(th * 2) + s * 2) * np.sin(s * np.pi)); c = a + d * ((a0 + (a1 - a0) * s) * k); return c[:, None] + (R[..., None] * (np.sin(th)[..., None] * -x + np.cos(th)[..., None] * y)).reshape(nv, nu, 3) if c.ndim == 2 else None
+
+def braid(fh, fb, J, length=34., r=2.1, nu=36, nv=210, y0=-4.5):
+    """one braid down the back: locks that come from left and right and meet in the middle, a thread round the end"""
+    from scipy.ndimage import gaussian_filter1d as g1
+    e = np.array(J['eye']); y = np.linspace(e[1] + y0, e[1] + y0 - length, nv); f = lambda p: np.minimum(fh((p - e).astype(F)), fb(p.astype(F)) - 1.6); z = np.full(nv, -40.); s = np.linspace(0, 1, nv)
+    for _ in range(90): z += np.clip(f(np.stack([0 * y, y, z], -1)), -3, 3) * .8
+    R = r * (1 - .38 * s); tie = np.exp(-((s - .88) / .012) ** 2); R = R * (1 - .45 * tie) * np.where(s > .90, 1.05 * np.clip((1 - s) / .10, 0, 1) ** .55, 1); z = g1(z, 12, mode='nearest') - R * .75; c = np.stack([.5 * np.sin(s * 3), y, z], -1)
+    t = np.linspace(0, TAU, nu, endpoint=False)[None] - np.pi; u = np.abs(t) / np.pi; n = np.concatenate([[0], np.cumsum(length / nv / (1.25 * np.maximum(r * (1 - .38 * s[1:]), .4)))])[:, None]; q = n - 1.0 * u + .5 * (t > 0); q = q - np.floor(q); lobe = (1 - (2 * q - 1) ** 2) ** .6; on = np.clip((.88 - s) / .02, 0, 1)[:, None]
+    rr = R[:, None] * (1 - on * .34 * (1 - lobe) - on * .16 * np.exp(-(t / .22) ** 2)); return c[:, None] + np.stack([np.sin(t) * rr * 1.12, 0 * rr, -np.cos(t) * rr * .8], -1)

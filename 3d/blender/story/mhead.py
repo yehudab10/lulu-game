@@ -8,6 +8,7 @@ from sdf import *
 from paint import *
 import cloth as C, mh
 ORDER = ('face', 'earL', 'earR', 'neck', 'mouth')
+TAU = 2 * np.pi
 def _uv(B, S):
     """a picture place for every corner of every face"""
     U = np.full(B.FT.shape + (2,), 9.0)
@@ -46,6 +47,15 @@ def landmarks(S):
     b = np.linalg.norm(S.mv['browUp'], axis=1); b[X[:, 0] < 0] = 0; b[~np.isin(np.arange(len(X)), fv)] = 0; h = fv[b[fv] > .55 * b.max()]; L['browY'] = float(np.average(X[h, 1], weights=b[h])); L['browX'] = [float(X[h, 0].min()), float(X[h, 0].max())]
     for n, k in (('top', 'helper-l-eyelashes-2'), ('bot', 'helper-l-eyelashes-1')): v_ = np.unique(B.F[B.G == k]); r = np.linalg.norm(X[v_] - S.E, axis=1); inn = v_[r < np.median(r)]; o = inn[np.argsort(X[inn, 0])]; L[n] = o
     return L
+def hairs(x, y, z, k, H, back=0.0, rnd=0.0):
+    """where hair grows (0…1): a brow line that drops to the temple and turns, round, in front of the ear. back = how far it has gone back at the corners"""
+    top = step(-.5, .55, y - k * (H - (.034 + rnd) * (x / k) ** 2 + back * np.exp(-((x / k - 3.7) / 1.3) ** 2))) * step(.6, 2.0, z); side = step(.9, -.9, z - k * (2.5 + .42 * (y / k + 1))) * step(-3.0 * k, -.6 * k, y + step(1.0, -2.0, z) * 6.0 * k); return np.clip(1 - (1 - top) * (1 - side), 0, 1)
+def tress(X, drawn):
+    """which strand this point lies on: round the crown, or, drawn back, round the knot at the back of the head"""
+    return np.arctan2(X[..., 0], X[..., 1] + 3) if drawn else np.arctan2(X[..., 0], X[..., 2] + 1)
+def strand(ph, n, seed, bend=0.0):
+    """-1…1, one value a strand, closed round the head"""
+    r = np.random.default_rng(seed).normal(0, .55, n); t = (ph + bend) / TAU * n; i = np.floor(t).astype(int); f = t - i; f = f * f * (3 - 2 * f); return np.clip(r[i % n] * (1 - f) + r[(i + 1) % n] * f, -1, 1)
 def plan(S, K, L, look):
     """the colors before the brush: few, soft, each where the blood, the bone or the years are"""
     from face_paint import TONES
@@ -66,15 +76,22 @@ def plan(S, K, L, look):
         x0, x1 = E[0] - 2.05 * k, E[0] + 2.35 * k; t = np.clip((x - x0) / (x1 - x0), 0, 1); by = E[1] + k * (1.62 + look.get('browDY', 0) + .55 * np.sin(np.clip(t * 1.12, 0, 1) * np.pi * .78) - .62 * t ** 3); th = k * (.40 - .25 * t) * look.get('brows', 1); a = step(1.6, .15, np.abs(y - by) / th) * step(x0 - .1, x0 + .75, x) * step(x1 + .1, x1 - .9, x) * (z > 3); st = .90 + .10 * np.sin((x * (1.0 - .9 * t) + (y - by) * (1.4 - t)) * 19 / k); m(hair * .85 + base * .10, a * st * .9)
     # hair on the skull (none shows on a married woman: her cloth sits at the hairline)
     H_ = look.get('hairline', 6.7) * k; a = np.zeros((h, w), F)
-    if look.get('scalp', 0): a = np.clip(np.where(z > 3.2, step(H_ - .8, H_ + .5, y + .05 * x * x * (x < 4) + (.8 - .9 * step(4, 6.2, x)) * (x >= 4)), step(4.8, 2.6, z) * step(-2.6 * k, .2, y + step(1.0, -2.0, z) * 6.0 * k)) , 0, 1) * step(1.35, .75, np.sqrt(((y + 1.7 * k) / 3.4) ** 2 + ((z - .3) / 1.9) ** 2) * (x > 6.0 * k) + (x <= 6.0 * k) * 0) if 0 else np.clip(np.where(z > 3.2, step(H_ - .8, H_ + .5, y + .012 * x * x), step(4.8, 2.6, z) * step(-2.6 * k, .2, y + step(1.0, -2.0, z) * 6.0 * k)), 0, 1); wi = .5 + .5 * np.sin(p[..., 0] * 7.3 + 2.1 * np.sin(p[..., 0] * 2.7) + y * .9); a = np.clip(a - (1 - a) * 0 , 0, 1) * np.where(z > 3.2, step(.0, .9, a * 1.5 - .55 * wi * (1 - a)), 1); st = 1 + .22 * noise(h, w, 16 * s, rng); m(hair * st[..., None], a * look['scalp'])
+    if look.get('scalp', 0):
+        dr = bool(look.get('drawn')); ph = tress(p, dr); K['tress'] = ph; bd = .05 * np.sin(z * .45 + y * .3 + ph * 3); fine, lock = strand(ph, 420, 3, bd), strand(ph, 76, 4, bd * 1.5); rag = .30 * fine + .34 * lock + .25 * strand(ph, 21, 5)
+        a = hairs(x, y, z, k, look.get('hairline', 6.7) + rag, look.get('back', 0), look.get('round', 0)); thin = hairs(x, y, z, k, look.get('hairline', 6.7) + 1.3 + rag, look.get('back', 0), look.get('round', 0)); a = np.clip(a * (.62 + .38 * thin + .25 * fine * (1 - thin)), 0, 1)
+        sheen = np.exp(-((y - (9.2 if dr else 8.4) * k - .5 * lock) / (1.5 * k)) ** 2) * step(-6, 0, z); st = 1 + .20 * fine + .26 * lock + .30 * sheen * (1 + .5 * fine); m(hair * st[..., None], a * look['scalp'])
     if look.get('beard'):
-        near = np.exp(-(((x / (L['mouthW'] * 1.12)) ** 2 + ((y - M[1] + .1) / 1.05) ** 2) ** 2)); b = step(M[1] + 1.9, M[1] - .2, y - .42 * np.maximum(x - 3., 0)) * step(-1.6, 1.4, z) * step(L['chinY'] - 4.2, L['chinY'] - 2.0, y); ms = np.exp(-((y - (M[1] + 1.05 - .20 * x)) / .46) ** 4) * step(L['mouthW'] + 1.0, L['mouthW'] - .1, x) * (z > 6); b = np.clip(np.maximum(b * (1 - near), ms * (1 - lp)), 0, 1); m(hair * (1 + .25 * noise(h, w, 12 * s, rng))[..., None], b * look['beard']); a = np.maximum(a, b * look['beard'])
+        ph = tress(p, False); bf, bl = strand(ph, 380, 8, .06 * np.sin(y * .9 + ph * 4)), strand(ph, 70, 9, .08 * np.sin(y * .6)); y_ = y; y = y + (.32 * bf + .38 * bl) * (.22 + .78 * step(L['mouthW'] * .95, L['mouthW'] * 1.6, x))
+        near = np.exp(-(((x / (L['mouthW'] * 1.12)) ** 2 + ((y - M[1] + .1) / 1.05) ** 2) ** 2)); b = step(M[1] + 2.4, M[1] - .3, y - .42 * np.maximum(x - 3., 0)) * step(-1.6, 1.4, z) * step(L['chinY'] - 4.2, L['chinY'] - 2.0, y); ms = np.exp(-((y - (M[1] + 1.05 - .20 * x)) / .46) ** 4) * step(L['mouthW'] + 1.0, L['mouthW'] - .1, x) * (z > 6); b = np.clip(np.maximum(b * (1 - near), ms * (1 - lp)), 0, 1); y = y_; m(hair * (1 + .20 * bf + .24 * bl)[..., None], b * look['beard'] * np.clip(.80 + .20 * bf + .5 * b, 0, 1)); a = np.maximum(a, b * look['beard'])
+        if K.get('tress') is None: K['tress'] = ph
     if look.get('years'): q = look['years']; m(base * [.97, .93, .90], .35 * q); m(red * .9 + base * .3, .22 * q * np.clip(noise(h, w, 30 * s, rng), 0, 1) * front); m(deep, .30 * q * step(.95, .45, ao)); m(deep, .20 * q * np.exp(-(np.abs(y - L['browY'] - 2.6 * k - .25 * np.sin(p[..., 0] * .8)) / (.10 * k)) ** 2) * step(4.2, 1.5, x)); m(deep, .16 * q * np.exp(-(np.abs(y - L['browY'] - 1.8 * k - .2 * np.sin(p[..., 0] * .9 + 2)) / (.09 * k)) ** 2) * step(3.6, 1.0, x)); m(deep, .22 * q * np.clip(np.sin((np.arctan2(y - E[1], x - E[0] - 1.2 * k)) * 9), 0, 1) ** 3 * np.exp(-((x - E[0] - 2.9 * k) / (.75 * k)) ** 2 - ((y - E[1]) / (1.0 * k)) ** 2))
     C_ *= (1 + .035 * noise(h, w, 80 * s, rng))[..., None]; K['hairm'], K['lip'] = a, lp; return np.clip(C_, 0, 1)
 def flow(S, K, L):
     p = K['p']; x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]; sg = np.sign(p[..., 0]); E, M = S.E, L['mouth']; wx, wy = 0 * x + .15, -.35 * np.ones_like(x)
     for (cx, cy), r, sx, sy, s in (((E[0], E[1]), 1.6, 1.6, 1.0, 1.6), ((0, M[1]), 1.6, L['mouthW'], 1.1, 1.6)): dx, dy = (x - cx) / sx, (y - cy) / sy; d = np.sqrt(dx * dx + dy * dy) + 1e-4; w = np.exp(-(d / r) ** 2) * s * (z > 0); wx += w * (-dy / d); wy += w * dx / d
-    l = np.clip(K['lip'], 0, 1); wx = wx * (1 - l) + l; wy = wy * (1 - l) - .15 * l * np.sign(y - M[1]) * x; q = np.clip(K['hairm'], 0, 1); wx = wx * (1 - q) + .5 * q; wy = wy * (1 - q) - q; return np.arctan2(-wy, wx * sg)
+    l = np.clip(K['lip'], 0, 1); wx = wx * (1 - l) + l; wy = wy * (1 - l) - .15 * l * np.sign(y - M[1]) * x; ang = np.arctan2(-wy, wx * sg); q = np.clip(K['hairm'], 0, 1); ph = K.get('tress')
+    if ph is None: return ang
+    c, n_ = np.cos(ph), np.sin(ph); dr, dc = [np.gradient(n_, axis=i) * c - np.gradient(c, axis=i) * n_ for i in (0, 1)]; return np.where(K['hairm'] > .35, np.arctan2(dc, -dr), ang)                       # (the brush goes the way the comb went)
 def picture(S, look):
     """→ color, the way it faces, openness, gloss"""
     K = bake(S); K = {k: K[k].copy() if hasattr(K[k], 'copy') else K[k] for k in K}; L = landmarks(S); C_ = plan(S, K, L, look); fl = flow(S, K, L); n = K['n']; rng = np.random.default_rng(5); soft = unit(np.stack([gaussian_filter(n[..., c], 9) for c in range(3)], -1)); x, y, z = np.abs(K['p'][..., 0]), K['p'][..., 1], K['p'][..., 2]; E, M = S.E, L['mouth']
@@ -111,6 +128,6 @@ def head(spec):
 def grow(S, spec):
     """short hair and a beard have a thickness: the skin itself is pushed out where they grow, in locks"""
     B = mh.base(); L = landmarks(S); X = S.X; fv = np.unique(B.F[S.parts['face']]); T = np.concatenate([B.F[S.parts['face']][:, [0, 1, 2]], B.F[S.parts['face']][:, [0, 2, 3]]]); N = normals(X, T); x, y, z = np.abs(X[:, 0]), X[:, 1], X[:, 2]; k = abs(L['chinY']) / 11.5; D = np.zeros(len(X)); M = L['mouth']
-    if spec.get('hair'): H_ = spec.get('hairline', 6.6) * k; a = np.where(z > 3.2, step(H_ - .3, H_ + 1.0, y + .012 * x * x), step(4.4, 2.4, z) * step(-2.2 * k, .6, y + step(1., -2., z) * 6. * k)); lk = .5 + .5 * np.sin(np.arctan2(X[:, 0], z + 1) * 13 + 1.4 * np.sin(y * .8)); D += a * spec['hair'] * (.75 + .35 * lk)
+    if spec.get('hair'): dr = bool(spec.get('drawn')); q = lambda o: hairs(x, y, z, k, spec.get('hairline', 6.6) + o, spec.get('back', 0), spec.get('round', 0)); a = .35 * q(.35) + .65 * q(2.3); ph = tress(X, dr); lk = .5 + .5 * np.sin(ph * (15 if dr else 13) + (.8 * np.sin(z * .5) if dr else 1.4 * np.sin(y * .8))); D += a * spec['hair'] * (.75 + .35 * lk)
     if spec.get('beard'): near = np.exp(-(((x / (L['mouthW'] * 1.25)) ** 2 + ((y - M[1] + .1) / 1.35) ** 2) ** 2)); b = step(M[1] + 1.4, M[1] - .8, y - .42 * np.maximum(x - 3., 0)) * step(-1.2, 1.8, z) * step(L['chinY'] - 3.6, L['chinY'] - 1.6, y) * (1 - near); D += b * spec['beard'] * (.8 + .3 * np.sin(X[:, 0] * 4.5 + y)); X[fv, 1] -= (b * spec['beard'] * .9 * np.exp(-(x / 2.6) ** 2) * step(M[1] - 1.5, L['chinY'] + .5, y))[fv]
     X[fv] += (N * D[:, None])[fv]

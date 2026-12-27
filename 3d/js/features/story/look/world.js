@@ -35,6 +35,9 @@ void main() {
     for (int i = 0; i < 2; i++) { vec3 r = normalize(uLampP[i].xyz - vW); float d0 = max(dot(n, r), .16), d = max(dot(N, r), 0.), sh = i == 0 ? mix(.22, 1., lampShade(vW, n) * fo.z) : 1.; vec3 k = uLampC[i] * (i == 0 ? l.b : l.a) * uLampFit; L += k * mix(.6, 1.04, cav) * mix(1., clamp(d / d0, .4, 1.5), .7) * sh; S += k * pow(max(dot(N, normalize(r + V)), 0.), mix(8., 60., gloss)) * gloss * .8 * sh; }
     for (int i = 2; i < 4; i++) { vec3 r = uLampP[i].xyz - vW; float D = length(r), R = uLampP[i].w; if (D > R * 2.) continue; r /= D; L += uLampC[i] * smoothstep(-.05, 1., dot(N, r)) / (1. + D * D * 1.6) * smoothstep(R * 2., R * .3, D) * min(l.r * 1.6 + .25, 1.); }
 #endif
+#ifdef THING
+    { float y = dot(L, vec3(.3, .55, .15)); L = mix(vec3(y), L, .8) / (1. + .25 * y); }
+#endif
     vec3 c = haze(alb * L + S, vW, vD); gl_FragColor = vec4(develop(c), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain;
 }`;
 const TVERT = `attribute vec4 pos4, nrm4, col4; varying vec3 vW, vN, vP, vNp; varying vec4 vC; varying float vD; flat varying int vK; void main() { vP = pos4.xyz / 10000.; vNp = nrm4.xyz; vec4 w = modelMatrix * vec4(vP, 1.); vW = w.xyz; vN = mat3(modelMatrix) * nrm4.xyz; vC = col4; vK = int(pos4.w + .5); vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`;

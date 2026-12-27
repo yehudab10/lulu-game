@@ -31,7 +31,13 @@ on('ximena', 21.8, dict(tone='fair', hair='#7a4f2c', iris='#5d6f58', tired=.05, 
 on('lulu', 22.2, dict(tone='fair', hair='#5a3823', iris='#6a4a2a', tired=.0, blush=.75, scalp=.95, hairline=12., brows=1.0), sex=0, age=18, weight=.2, mix=(.6, .15, .25), parts={'head/head-round': .5, 'cheek/l-cheek-volume-incr': .5, 'eyes/l-eye-scale-incr': .55, 'mouth/mouth-angles-up': .5})
 for w in ('ximena', 'lulu'): PEOPLE[w]['clothes']['hair'] = dict(wide=66. if w == 'lulu' else 72., long=46. if w == 'lulu' else 58., line=6.2, hold=15., lift=.7 if w == 'lulu' else 1.15, reach=1.35, wavy=.6)
 for w in ('mose', 'gil', 'anton'): PEOPLE[w]['body'].update(chest=PEOPLE[w]['body'].get('chest', 1) * .97)
+# girls: hair drawn back, one braid (likely, not proven: asked the facts session)
+for w, h_, ln in (('luna', 6.0, 27.), ('ximena', 6.3, 44.)):
+    p = PEOPLE[w]; p['clothes'] = {q: a for q, a in p['clothes'].items() if q != 'hair'}; p['clothes']['braid'] = dict(length=ln, r=1.8 if w == 'luna' else 2.2); [p[q].update(hairline=h_, drawn=1, round=.05, back=-.35) for q in ('mh', 'look')]; p['mh'].update(hair=.6); p['look'].update(scalp=.96)
+PEOPLE['gil']['mh'].update(hairline=6.9, back=1.2); PEOPLE['gil']['look'].update(hairline=6.9, back=1.2); PEOPLE['mose']['mh'].update(back=.5); PEOPLE['mose']['look'].update(back=.5); PEOPLE['lulu']['look']['hairline'] = 12.
 for w in ('luna', 'vellida'): PEOPLE[w]['mh']['lash'] = .85
+# the shawl she's known by, from behind and from far; no apron (places/3-spain/clothes.png)
+PEOPLE['vellida']['clothes'].pop('apron', None); PEOPLE['vellida']['clothes']['shawl'] = {}; PEOPLE['vellida']['clothes']['veil'].update(long=37., wide=58.); PEOPLE['vellida']['tints']['second'] = '#8b7f69'
 if __name__ == '__main__':
     who = sys.argv[1]; bare = who.startswith('head:'); who = who.split(':')[-1]; PEOPLE[who]['bare'] = bare; style = sys.argv[2] if len(sys.argv) > 2 else 'film'; out = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != 'mesh' else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/story/people'); bare or P.prepare(who, PEOPLE[who]); D = PEOPLE[who]
     if 'mesh' not in sys.argv: P.build(who, D, out, style, detail=1.25)

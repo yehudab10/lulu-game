@@ -2,12 +2,13 @@
 picture: 2048 × 1024. Left half = the head, right half = everything else. Colour + how open to the light | way the surface looks (body space) + gloss."""
 import numpy as np, json, struct, os, sys, hashlib
 from sdf import *
-import body as B, cloth as C, head as H, hand as HD, wear as W, skin as K, face_paint as FP, face_rig as R
+import body as B, cloth as C, head as H, hand as HD, wear as W, skin as K, face_paint as FP, face_rig as R, over as O
 from paint import *
+from scipy.ndimage import grey_closing
 HALF = 1024; TAU = 2 * np.pi
 RECT0 = dict(skirt=(0, 0, 1024, 430), veil=(0, 430, 420, 830), bodice=(420, 430, 1024, 690), collar=(420, 690, 1024, 760), sleeve=(420, 760, 800, 1024), hand=(800, 760, 1024, 1024), shoe=(0, 830, 200, 1024), eye=(200, 830, 330, 960), dark=(340, 840, 370, 870), teeth=(375, 840, 415, 870))
 RECT = {}
-SIZE = dict(skirt=(1000, 400), veil=(420, 380), hair=(420, 380), bodice=(560, 230), collar=(560, 66), sleeve=(360, 250), hand=(224, 264), shoe=(120, 120), eye=(130, 130), dark=(24, 24), teeth=(40, 24), ear=(90, 90), belt=(420, 36), apron=(260, 300), cap=(420, 210), puff=(180, 90), leg=(200, 330), cloak=(620, 400), braid=(120, 260))
+SIZE = dict(skirt=(1000, 400), veil=(420, 380), hair=(420, 380), bodice=(560, 230), collar=(560, 66), sleeve=(360, 250), hand=(224, 264), shoe=(120, 120), eye=(130, 130), dark=(24, 24), teeth=(40, 24), ear=(90, 90), belt=(420, 36), apron=(260, 300), cap=(420, 210), puff=(180, 90), leg=(200, 330), cloak=(620, 400), braid=(120, 260), shawl=(420, 330), mantle=(640, 520))
 def layout(names):
     """puts the pieces of one outfit into the right half of the picture, as large as they'll go"""
     for f in np.arange(1.5, .3, -.02):
@@ -76,6 +77,9 @@ def cloth_paint(X, closed, size, rng, style, k=1.0, wear_=.5, weave=1.0, hem=0.0
     lap = sum(np.roll(X, s, a) for a in (0, 1) for s in (1, -1)) / 4 - X; lap[0] = lap[1]; lap[-1] = lap[-2]
     if not closed: lap[:, 0] = lap[:, 1]; lap[:, -1] = lap[:, -2]
     cur = -(lap * N).sum(-1); cur = gaussian_filter(cur, 1.0); cur = np.tanh(cur / (np.std(cur) + 1e-4) * .7)
+    for ax in (0, 1)[:1 if closed else 2]:          # the last threads have no neighbour to say which way they lie: they lie the way the cloth beside them does
+        A_, c_ = np.moveaxis(N, ax, 0), np.moveaxis(cur, ax, 0)
+        for o, i_ in ((0, 4), (1, 4), (2, 4), (3, 4), (-1, -5), (-2, -5), (-3, -5), (-4, -5)): g_ = np.clip((A_[o] * A_[i_]).sum(-1, keepdims=True) * 1.6 - .5, 0, 1); A_[o] = unit(A_[o] * g_ + A_[i_] * (1.02 - g_)); c_[o] = c_[i_] * .7
     N = resize(N, h, w); cur = resize(cur, h, w); t = .80 + .10 * wear_ * cur + .035 * noise(h, w, 60, rng, wrap); t = t - .10 * np.clip(-cur, 0, 1)
     hf = None
     if strands:                                     # hair falls from the parting: every strand runs the way a drop of water would
@@ -139,10 +143,10 @@ def pieces(spec):
     if m_: import mhead as MH; hs = 1.0; Sm = MH.head(m_); Km = MH.bake(Sm); fhs = MH.solidf(Km['V'], Km['N'])
     else: fh = H.head({**FPm, 'hair': FPm.get('hair', 0) * .6, 'beard': 0}); fhs = lambda p: fh(p / hs) * hs
     wo = spec.get('clothes') or {}; e = np.array(J['eye']); src = lambda *m: hashlib.md5(b''.join(open(q.__file__, 'rb').read() for q in m)).hexdigest(); key = dict(b=BP, src=src(W, B, C)); hk = dict(b=BP, src=src(W, B, C, H), face=FPm, hs=hs, mh=m_)
-    mk = dict(skirt=lambda a: W.skirt(fna, k, **a), veil=lambda a: W.veil(fhs, f, J, **a), hair=lambda a: W.veil(fhs, f, J, **a), bodice=lambda a: W.bodice(fna, k, **a), collar=lambda a: W.collar(fna, k, **a), sleeve=lambda a: W.sleeve(f, J, **a), belt=lambda a: W.belt(fna, k, **a), puff=lambda a: W.puff(J, k, **a), cap=lambda a: W.cap(fhs, e, **a), leg=lambda a: W.leg(f, J, k, **a), cloak=lambda a: W.cloak(f, J, k, **a)); P_ = {}
+    mk = dict(skirt=lambda a: W.skirt(fna, k, **a), veil=lambda a: W.veil(fhs, f, J, **a), hair=lambda a: W.veil(fhs, f, J, **a), bodice=lambda a: W.bodice(fna, k, **a), collar=lambda a: W.collar(fna, k, **a), sleeve=lambda a: W.sleeve(f, J, **a), belt=lambda a: W.belt(fna, k, **a), puff=lambda a: W.puff(J, k, **a), braid=lambda a: W.braid(fhs, f, J, **a), cap=lambda a: W.cap(fhs, e, **a), leg=lambda a: W.leg(f, J, k, **a), cloak=lambda a: W.cloak(f, J, k, **a), shawl=lambda a: O.shawl(BP, J, **a)); P_ = {}
     for n, a in wo.items():
         if n not in mk: continue
-        a = {**DEF.get(n, {}), **{q: v_ for q, v_ in a.items() if q not in ('slot', 'under', 'woven')}}; P_[n] = ([hk if n in ('veil', 'hair', 'cap') else key, a], (lambda n=n, a=a: mk[n](a)))
+        a = {**DEF.get(n, {}), **{q: v_ for q, v_ in a.items() if q not in ('slot', 'under', 'woven')}}; P_[n] = ([dict(b=BP, src=src(O, B, C)) if n == 'shawl' else hk if n in ('veil', 'hair', 'cap', 'braid') else key, a], (lambda n=n, a=a: mk[n](a)))
     return P_
 def prepare(who, spec):
     if spec.get('mh'): import mhead as MH; MH.bake(MH.head(spec['mh']))
@@ -160,7 +164,10 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         a, b = np.meshgrid(np.linspace(-1.25, 1.25, 11), np.linspace(-.95, .95, 9)); a, b = a.ravel(), b.ravel(); D = np.stack([np.sin(a) * np.cos(b), np.sin(b), np.cos(a) * np.cos(b)], -1); T = C.grid(11, 9, False); T = np.concatenate([T[:, [0, 1, 2]], T[:, [0, 2, 3]]])
         for s, sg in (('L', 1), ('R', -1)): c = S.E * v(sg, 1, 1); bi, bw = blend(len(D), [(ix['head'], np.ones(len(D)))]); M.add('eye' + s, (c + D * er) * hs + E0, D, rectuv('eye', np.stack([.5 + D[:, 0] * .5, .5 - D[:, 1] * .5], -1)), T, bi, bw, SLOT['eye'], 0)
     if m_:
-        if not only: A, ao, gl_, _, _ = MH.picture(S, L); PX[:, :HALF, :3] = A[..., :3]; PX[:, :HALF, 3] = ao; PN[:, :HALF, :3] = A[..., 3:] * .5 + .5; PN[:, :HALF, 3] = gl_
+        if not only: A, ao, gl_, _, Kp = MH.picture(S, L)
+        if not only and 'veil' in wo and wo['veil'].get('line'):           # the cloth throws a soft shadow on the skin it frames
+            from scipy.spatial import cKDTree; kv, fv_ = pieces(spec)['veil']; ed_ = cached('veil', kv, fv_)[0] - E0; q = np.concatenate([np.linspace(a, b, 5, endpoint=False) for a, b in zip(ed_[:-1], ed_[1:])]); q = q[q[:, 2] > -1]; dv = cKDTree(q).query(Kp['p'].reshape(-1, 3), workers=4)[0].reshape(ao.shape); sh_ = np.exp(-(dv / 1.05) ** 1.3); ao = ao * (1 - .55 * sh_); A[..., :3] *= 1 - sh_[..., None] * np.array([.16, .22, .20], F)
+        if not only:  PX[:, :HALF, :3] = A[..., :3]; PX[:, :HALF, 3] = ao; PN[:, :HALF, :3] = A[..., 3:] * .5 + .5; PN[:, :HALF, 3] = gl_
         Hd = MH.light(S, Lm, 1500 if small else 2700 if only else 5600); X = Hd.X; n0 = Lm['chinY']; hw = step(n0 * 1.36, n0 * .72, X[:, 1] + .35 * np.minimum(X[:, 2], 3)); ch = step(n0 * 1.18, n0 * 1.62, X[:, 1]) * .7; bi, bw = blend(len(X), [(ix['head'], hw), (ix['neck'], (1 - hw) * (1 - ch)), (ix['chest'], (1 - hw) * ch)]); uv = Hd.uv * [.5, 1]; ear = np.isin(Hd.kind, (1, 2, 4)); M.add('head', X + E0, Hd.N, uv, Hd.tri, bi, bw, SLOT['skin'], np.where(ear, 0, 1))
         for n, r_, uvf in (('lash', 'dark', lambda q: np.full((len(q), 2), .5)), ('teeth', 'teeth', lambda q: np.stack([(q[:, 0] - q[:, 0].min()) / np.ptp(q[:, 0]), np.full(len(q), .5)], -1))): e_ = Hd.extra[n]; bi, bw = blend(len(e_['X']), [(ix['head'], np.ones(len(e_['X'])))]); M.add(n + 'es', e_['X'] + E0, e_['N'], rectuv(r_, uvf(e_['X'])), e_['tri'], bi, bw, SLOT['fixed'], 0)
         balls(); M.lid = Hd.lid
@@ -203,7 +210,9 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         eh, ew = rs('ear'); ec = np.tile(skin * .5 + red * .5 * 1.05, (eh, ew, 1)) * (1 + .06 * noise(eh, ew, 20, rng))[..., None]; put('ear', ec, gloss=.32); from scipy.interpolate import griddata; uu = np.stack([(Xe[:, 2] + 3.2) / 5.6, (2.6 - Xe[:, 1]) / 7.8], -1); side = Ne[:, 0] > 0; gy, gx = np.mgrid[0:1:eh * 1j, 0:1:ew * 1j]; PX[RECT['ear'][1]:RECT['ear'][3], HALF + RECT['ear'][0]:HALF + RECT['ear'][2], 3] = np.nan_to_num(griddata(uu[side], oc[side], (gx, gy), method='linear', fill_value=.6), nan=.6)
         for s, sg in (('L', 1), ('R', -1)): bi, bw = blend(len(Xe), [(ix['head'], np.ones(len(Xe)))]); M.add('ear' + s, Xe * [sg, 1, 1] * hs + E0, Ne * [sg, 1, 1], rectuv('ear', uu), Te if sg > 0 else Te[:, ::-1], bi, bw, SLOT['skin'], 0)
     # ---- clothes
-    bare = spec.get('bare'); G = {n: cached(n, key_, fn) for n, (key_, fn) in ({} if bare else pieces(spec)).items()}; heavy = []
+    bare = spec.get('bare'); G = {n: cached(n, key_, fn) for n, (key_, fn) in ({} if bare else pieces(spec)).items()}; heavy = []; Wo = {n: G[n][..., 3:] for n in ('shawl', 'mantle') if n in G}; G.update({n: G[n][..., :3] for n in Wo})
+    if 'shawl' in G and 'veil' in G:                                                     # the headcloth's ends lie under the shawl
+        q = G['veil'].reshape(-1, 3).astype(F); lo_ = step(J['neck'][1] + 9.5 * k, J['neck'][1] + 2 * k, q[:, 1]); q -= grad(f, q, .3) * (np.maximum(f(q) - 1.5, 0) * lo_)[:, None]; G['veil'] = q.reshape(G['veil'].shape)
     def cloth(nm, X, closed, su, sv, slot, weights, sides=(1,), hem=0, gloss=.12, c=None, sway=None, **kw):
         x0, y0, x1, y1 = RECT[nm]; only or put(nm, (woven if nm == 'belt' and wo[nm].get('woven') else ties if nm == 'puff' else lambda q: q)(cloth_paint(X, closed, (y1 - y0, x1 - x0), rng, style, hem=hem, **kw)), gloss=gloss); Xl, Nl, uv, T = sheet(X, closed, su, sv); T, Nl = outward(Xl, Nl, T, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); X2, N2, uv2, T2 = sheet(X, closed, 1, 1); T2, _ = outward(X2, N2, T2, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); q = rectuv(nm, uv2); q[:, 0] = (q[:, 0] - .5) * 2; heavy.append((X2, T2, q, True))
         for sg in sides:
@@ -229,13 +238,17 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         y = X[:, 1] / k; h = step(118, 128, y); a = np.arctan2(X[:, 0], X[:, 2] + 1); bk = step(.0, -.5, np.cos(a)); i, w = wskirt(X, uv, s); W0 = np.zeros((len(X), len(bones)), F); np.put_along_axis(W0, i, w, 1); W1 = np.zeros_like(W0); lo = step(100, 70, y)[:, None]; W1[:, ix['chest']] = 1; ax = np.abs(X[:, 0]) / k
         for q, m in (('L', X[:, 0] >= 0), ('R', X[:, 0] < 0)): ar = step(11, 19, ax) * step(74, 95, y) * .5 * m; W1[:, ix['arm' + q]] += ar; W1[:, ix['chest']] -= ar
         W2 = W1 * (1 - lo) + W0 * lo; return blend(len(X), [(b, W2[:, b]) for b in range(len(bones))])
-    zero = lambda X, uv: uv[:, 1]; PLAN = dict(leg=dict(closed=True, su=4, sv=5, slot='second', w=wleg, sides=(1, -1), wear_=.5), skirt=dict(closed=True, su=su, sv=sv, slot='main', w=wskirt, hem=.16, wear_=.8, sway=zero), bodice=dict(closed=True, su=su * 2, sv=sv + 1, slot='main', w=wtorso, wear_=.6), collar=dict(closed=True, su=su * 2, sv=sv + 1, slot='linen', w=wtorso, wear_=.7), sleeve=dict(closed=True, su=su + 1, sv=sv, slot='main', w=wsleeve, sides=(1, -1), wear_=.8), puff=dict(closed=True, su=3, sv=3, slot='linen', w=wsleeve, sides=(1, -1), wear_=.8), belt=dict(closed=True, su=4, sv=3, slot='leather', w=wtorso, wear_=.5), apron=dict(closed=False, su=2, sv=5, slot='linen', w=wskirt, wear_=.7, hem=.1, sway=zero), veil=dict(closed=False, su=2, sv=4, slot='linen', w=wveil, wear_=.55, sway=zero), hair=dict(closed=False, su=3, sv=5, slot='hair', w=wveil, wear_=1.0, strands=True, gloss=.18, sway=zero), cap=dict(closed=True, su=4, sv=2, slot='second', w=whead, wear_=.7), cloak=dict(closed=False, su=3, sv=5, slot='second', w=wcloak, wear_=.8, hem=.1, sway=zero))
+    def wshawl(X, uv, s):
+        # (how much goes with each arm and with the hips was settled when it fell: over.py)
+        q = Wo['shawl']; A = [map_coordinates(q[..., i], [uv[:, 1] * (q.shape[0] - 1), uv[:, 0] * (q.shape[1] - 1)], order=1, mode='nearest') for i in range(3)]; y = X[:, 1] / k; ax = np.abs(X[:, 0]) / k; r = np.clip(1 - A[0] - A[1] - A[2], 0, 1); cl = step(5, 12, ax) * step(118, 128, y) * .6; L_ = X[:, 0] >= 0
+        return blend(len(X), [(ix['armL'], A[0]), (ix['armR'], A[1]), (ix['hips'], A[2]), (ix['clavL'], r * cl * L_), (ix['clavR'], r * cl * ~L_), (ix['chest'], r * (1 - cl))])
+    zero = lambda X, uv: uv[:, 1]; PLAN = dict(leg=dict(closed=True, su=4, sv=5, slot='second', w=wleg, sides=(1, -1), wear_=.5), skirt=dict(closed=True, su=su, sv=sv, slot='main', w=wskirt, hem=.16, wear_=.8, sway=zero), bodice=dict(closed=True, su=su * 2, sv=sv + 1, slot='main', w=wtorso, wear_=.6), collar=dict(closed=True, su=su * 2, sv=sv + 1, slot='linen', w=wtorso, wear_=.7), sleeve=dict(closed=True, su=su + 1, sv=sv, slot='main', w=wsleeve, sides=(1, -1), wear_=.8), braid=dict(closed=True, su=3, sv=6, slot='hair', w=wveil, wear_=1.2, gloss=.18, strands=True), puff=dict(closed=True, su=3, sv=3, slot='linen', w=wsleeve, sides=(1, -1), wear_=.8), belt=dict(closed=True, su=4, sv=3, slot='leather', w=wtorso, wear_=.5), apron=dict(closed=False, su=2, sv=5, slot='linen', w=wskirt, wear_=.7, hem=.1, sway=zero), veil=dict(closed=False, su=2, sv=4, slot='linen', w=wveil, wear_=.55, sway=zero), hair=dict(closed=False, su=3, sv=5, slot='hair', w=wveil, wear_=1.0, strands=True, gloss=.18, sway=zero), cap=dict(closed=True, su=4, sv=2, slot='second', w=whead, wear_=.7), cloak=dict(closed=False, su=3, sv=5, slot='second', w=wcloak, wear_=.8, hem=.1, sway=zero), shawl=dict(closed=False, su=4, sv=4, slot='second', w=wshawl, wear_=.9, hem=.04))
     if 'apron' in wo and not bare: G['apron'] = W.apron(G['skirt'], 0, **{q: v_ for q, v_ in wo['apron'].items() if q not in ('slot',)})
     for nm in PLAN:
         if nm not in G: continue
-        p_ = dict(PLAN[nm]); cl, a1, a2, sl_, w_f = [p_.pop(q) for q in ('closed', 'su', 'sv', 'slot', 'w')]; g_ = su / 2 if nm in ('leg', 'belt', 'apron', 'veil', 'hair', 'cap', 'cloak') else 1; a1, a2 = max(1, int(round(a1 * g_))), max(1, int(round(a2 * g_))); c_ = {'sleeve': (a_ + w_) / 2, 'puff': a_ + (e_ - a_) * .15, 'veil': E0 + [0, -14, 6], 'hair': E0 + [0, -8, 5], 'cap': E0 + [0, 2, 0], 'leg': (np.array(J['leg']) + np.array(J['ankle'])) / 2}.get(nm); cloth(nm, G[nm], cl, a1, a2, SLOT[wo[nm].get('slot', sl_)], w_f, c=c_, **p_)
+        p_ = dict(PLAN[nm]); cl, a1, a2, sl_, w_f = [p_.pop(q) for q in ('closed', 'su', 'sv', 'slot', 'w')]; g_ = su / 2 if nm in ('leg', 'belt', 'apron', 'veil', 'hair', 'cap', 'cloak', 'braid', 'shawl') else 1; a1, a2 = max(1, int(round(a1 * g_))), max(1, int(round(a2 * g_))); c_ = {'shawl': np.array([0, 108. * k, 0]), 'braid': None if G.get('braid') is None else G['braid'].reshape(-1, 3).mean(0), 'sleeve': (a_ + w_) / 2, 'puff': a_ + (e_ - a_) * .15, 'veil': E0 + [0, -14, 6], 'hair': E0 + [0, -8, 5], 'cap': E0 + [0, 2, 0], 'leg': (np.array(J['leg']) + np.array(J['ankle'])) / 2}.get(nm); cloth(nm, G[nm], cl, a1, a2, SLOT[wo[nm].get('slot', sl_)], w_f, c=c_, **p_)
     if not bare and not only:
-        hvX, hvT = C.solid(fhs, (-9.5 * hs, -17 * hs, -12 * hs), (9.5 * hs, 13 * hs, 14 * hs), .5); ab = ao_bake(heavy + [(hvX + E0, hvT, None, False), (XX, Th, None, False), (XX * [-1, 1, 1], Th[:, ::-1], None, False), *[(q[0], q[1], None, False) for q in [C.solid(lambda p: f(p) + .5, (-60, 4, -16), (60, 140, 16), 2.0)]], (np.array([[-300., 0, -300], [300, 0, -300], [300, 0, 300], [-300, 0, 300]]), np.array([[0, 1, 2, 3]]), None, False)]); ab = gaussian_filter(ab, .8)
+        hvX, hvT = C.solid(fhs, (-9.5 * hs, -17 * hs, -12 * hs), (9.5 * hs, 13 * hs, 14 * hs), .5); ab = ao_bake(heavy + [(hvX + E0, hvT, None, False), (XX, Th, None, False), (XX * [-1, 1, 1], Th[:, ::-1], None, False), *[(q[0], q[1], None, False) for q in [C.solid(lambda p: f(p) + .5, (-60, 4, -16), (60, 140, 16), 2.0)]], (np.array([[-300., 0, -300], [300, 0, -300], [300, 0, 300], [-300, 0, 300]]), np.array([[0, 1, 2, 3]]), None, False)]); ab = gaussian_filter(np.maximum(grey_closing(ab, 9), .24), .8)                                  # (no black teeth where a hem touches the arm)
         for r_ in ('sleeve',):
             if r_ in G: x0, y0, x1, y1 = RECT[r_]; q = np.linspace(0, 1, y1 - y0)[:, None]; ab[y0:y1, x0:x1] = np.maximum(ab[y0:y1, x0:x1], np.maximum(.82 * step(.24, .10, q), .85 * step(.86, .93, q)))
         if 'veil' in G: x0, y0, x1, y1 = RECT['veil']; ab[y0:y1, x0:x1] = .42 + .58 * ab[y0:y1, x0:x1]

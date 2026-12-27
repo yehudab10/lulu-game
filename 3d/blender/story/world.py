@@ -37,7 +37,8 @@ class Set:
         if not keep: s.o.remove(tool); bpy.data.objects.remove(tool, do_unlink=True)
     def arch(s, c, w, h, depth, axis='z', rise=.5):
         """the tool that cuts an opening with a round (rise 1) or flat (rise .3) arch; c = the middle of its sill"""
-        n = 9; pts = [(-w / 2, 0), (w / 2, 0)] + [(w / 2 * np.cos(a), h - w / 2 * rise + w / 2 * rise * np.sin(a)) for a in np.linspace(0, np.pi, n)]
+        n = 9; lo = -.35 if c[1] < -.03 else 0; pts = [(-w / 2, lo), (w / 2, lo)]                 # (a door goes right through the wall's lower edge: no hair-thin strip left under it)
+        pts = pts + [(w / 2 * np.cos(a), h - w / 2 * rise + w / 2 * rise * np.sin(a)) for a in np.linspace(0, np.pi, n)]
         X = []; 
         for d in (-depth / 2, depth / 2): X += [((x, y, d) if axis == 'z' else (d, y, x)) for x, y in pts]
         k = len(pts); T = [list(range(k))[::-1], list(range(k, 2 * k))] + [[i, (i + 1) % k, k + (i + 1) % k, k + i] for i in range(k)]; o = s.mesh(np.array(X) + np.array(c), T, 'stone')
