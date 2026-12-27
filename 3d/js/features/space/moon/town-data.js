@@ -12,6 +12,7 @@ export const ASK = {
     zanvil: ["You're going to somebody's moon with empty hands? I'm a smuggler. I'm not an animal. What are you bringing?", "There's room in the crate. A little. What goes in with you?"],
     which: ["Nice. Which one?", "They'll be so happy. Who? I don't know. Which one?"], none: "My hands are empty", back: "‹ Something else",
     got: ["Good. You carry it, you put it down, it stays there.", "That, they don't have yet. I think.", "Beautiful. Don't bump the ship with it."], big: ["THAT? Through the little door? …Tip it. It goes if you tip it.", "Faivish will tie it on. With the brown strap."],
+    still: w => `The ${w} from last time is still in the ship. Take it out this time. It's waiting.`,
     poor: "That's more than you have on you. The moon isn't a snob. Look at the other ones.", hands: ["Empty hands. To a HOUSE. …Wait. I'll put something in the ship.", "Nothing? I'll find you something. It's dusty up there."],
 };
 export const SAID = {

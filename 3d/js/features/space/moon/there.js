@@ -278,5 +278,5 @@ export async function back(o) {
     up.catch(e => { console.error("[space moon] wake", e); try { if (!on.over) finish(on, "abort", "wake"); } catch (x) { /* it ends by itself */ } }); return p;
 }
 /** For the town (town.js), whose things are done with the same hands */
-export const HANDS = Object.assign(Object.create(null), { T, SEAT, ptr, take, free, hop, shot, hands, how, talk, later, quiet });
+export const HANDS = Object.assign(Object.create(null), { T, SEAT, ptr, take, free, gather, hop, shot, hands, how, talk, later, quiet });
 export const thereDebug = { T, table, rules, line, mayStand, Picnic, Plant, Hello, Chicken, answer, SEAT, ptr };
