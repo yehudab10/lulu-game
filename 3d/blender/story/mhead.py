@@ -105,4 +105,12 @@ class Base2: pass
 def normals(X, T):
     n = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); N = np.zeros_like(X); [np.add.at(N, T[:, k], n) for k in range(3)]; return N / np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
 def head(spec):
-    S = mh.head(spec['shape'], spec.get('H', 22.0), spec.get('neck', .80), spec.get('wide', .42)); S.spec = spec; return S
+    S = mh.head(spec['shape'], spec.get('H', 22.0), spec.get('neck', .80), spec.get('wide', .42)); S.spec = spec
+    if spec.get('hair') or spec.get('beard'): grow(S, spec)
+    return S
+def grow(S, spec):
+    """short hair and a beard have a thickness: the skin itself is pushed out where they grow, in locks"""
+    B = mh.base(); L = landmarks(S); X = S.X; fv = np.unique(B.F[S.parts['face']]); T = np.concatenate([B.F[S.parts['face']][:, [0, 1, 2]], B.F[S.parts['face']][:, [0, 2, 3]]]); N = normals(X, T); x, y, z = np.abs(X[:, 0]), X[:, 1], X[:, 2]; k = abs(L['chinY']) / 11.5; D = np.zeros(len(X)); M = L['mouth']
+    if spec.get('hair'): H_ = spec.get('hairline', 6.6) * k; a = np.where(z > 3.2, step(H_ - .3, H_ + 1.0, y + .012 * x * x), step(4.4, 2.4, z) * step(-2.2 * k, .6, y + step(1., -2., z) * 6. * k)); lk = .5 + .5 * np.sin(np.arctan2(X[:, 0], z + 1) * 13 + 1.4 * np.sin(y * .8)); D += a * spec['hair'] * (.75 + .35 * lk)
+    if spec.get('beard'): near = np.exp(-(((x / (L['mouthW'] * 1.25)) ** 2 + ((y - M[1] + .1) / 1.35) ** 2) ** 2)); b = step(M[1] + 1.4, M[1] - .8, y - .42 * np.maximum(x - 3., 0)) * step(-1.2, 1.8, z) * step(L['chinY'] - 3.6, L['chinY'] - 1.6, y) * (1 - near); D += b * spec['beard'] * (.8 + .3 * np.sin(X[:, 0] * 4.5 + y)); X[fv, 1] -= (b * spec['beard'] * .9 * np.exp(-(x / 2.6) ** 2) * step(M[1] - 1.5, L['chinY'] + .5, y))[fv]
+    X[fv] += (N * D[:, None])[fv]

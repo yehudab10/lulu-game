@@ -3,11 +3,14 @@
 //   export default { …, pieces: { people: K.people(), shop: K.place("shop/shop", { spots, solids }) }, lights: K.lights, person: K.person, thing: K.thing, draw: K.draw, end: K.end };
 // `cast`: the script's id → the file in assets/story/people. An id nobody made yet gets the gray figure's words from the chapter's own `person`.
 import * as THREE from "three";
-import { makeLook } from "./index.js";
+import { makeLook, prepareLook } from "./index.js";
 const BASE = new URL("../../../../assets/story/", import.meta.url).href, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const level = r => new URLSearchParams(location.search).get("look") || (r.shadowMap.enabled ? "medium" : "low");
+/** from the room before: packs the pictures of these people (and the surfaces) in a worker and keeps them in the browser. LOW needs none of it. Safe to call twice, safe to leave in the middle. */
+export const prepare = (renderer, people, tier) => prepareLook(renderer, { tier: tier || level(renderer), base: BASE, people });
 export function lookFor({ cast, lights = {}, tier, gaits = {} }) {
     let L = null, coming = null, things = null; const ready = new Map(), places = [];
-    const get = (renderer, scene) => coming || (coming = makeLook(renderer, { scene, tier: tier || (new URLSearchParams(location.search).get("look")) || (renderer.shadowMap.enabled ? "medium" : "low"), base: BASE, own: false }).then(l => L = l)), hold = function* (p) { let r, e; p.then(v => r = [v], x => e = [x]); while (!r && !e) yield; if (e) throw e[0]; return r[0]; };
+    const get = (renderer, scene) => coming || (coming = makeLook(renderer, { scene, tier: tier || level(renderer), base: BASE, own: false }).then(l => L = l)), hold = function* (p) { let r, e; p.then(v => r = [v], x => e = [x]); while (!r && !e) yield; if (e) throw e[0]; return r[0]; };
     const K = {
         get look() { return L; },
         /** the whole cast, fetched once, kept for the chapter */
