@@ -18,8 +18,6 @@ function face(lat, lon, from, up, out) { _y.copy(from).normalize(); _x.copy(up).
 export function* scenery({ tier = "medium", scene = null, prints = "", small = false } = {}) {
     const fine = small ? "small" : tier, F = yield* formSteps({ tier, small }), n = small ? 128 : tier === "low" ? 256 : 512, dustMap = yield* dustSteps(n); yield; const kit = lightKit(fine), maps = mapsOn(kit, F, dustMap, n); yield; const obj = new THREE.Group(); obj.name = "Moon"; obj.add(hills(kit, fine)); yield; obj.add(yield* boulders(kit, F, fine)); yield;
     const P = makePrints(kit, F, prints, fine), D = makeDust(kit, F, fine); obj.add(P.obj, D.obj); if (!scene) { scene = new THREE.Scene(); scene.background = new THREE.Color("#000"); scene.name = "Moon_scene"; } scene.add(obj);
-    // no air, nothing glows but what is a lamp: only what is far brighter than sunlit white blooms (core/post.js reads this from the scene it draws, HIGH only)
-    const glow = scene.userData.bloom; scene.userData.bloom = GLOW;
     // the light for people and things that are painted with orbit/room.js (paint(G.L), the suit): the same sun, no lamp, the lit ground from below
     const L = newLight(); L.uROpen.value = 1; L.uRSun.value.copy(kit.S); L.uRSunC.value.set(...TONE.sun).multiplyScalar(1.02); L.uRAmb.value.set(0.075, 0.085, 0.115); L.uREarth.value.set(0.42, 0.405, 0.38); L.uRLamp.value.set(0, 0, 0);
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 400), flat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, name: "mooncast" }), casts = [[], [], [], []], dirty = [true, true, true, true], turn = { lon: -58, t: 0 }, rot = new THREE.Quaternion(), st = { sunK: 1, eye: new V3(), cast: { calls: 0, tris: 0 } }; cam.layers.set(LAYER); cam.matrixAutoUpdate = cam.matrixWorldAutoUpdate = false; kit.own.push(flat); let ship = null;
@@ -44,6 +42,8 @@ export function* scenery({ tier = "medium", scene = null, prints = "", small = f
         pod(o) { if (ship) G.cast(ship, false); ship = G.ship = o || null; if (o) G.cast(o, "ship"); },
         /** Something throws a shadow: slot "still" (it lies there; say G.changed() when it doesn't any more) or "live" (it moves: other people, a chicken). false = no more */
         cast(o, slot = "still", r = 0) { if (!o) return; for (let i = 0; i < 4; i++) { const k = casts[i].findIndex(c => c.o === o); if (k >= 0) { casts[i].splice(k, 1); dirty[i] = true; } } if (slot === false) return; const i = SLOT[slot] ?? 2; mark(o, i === 0); if (i === 0) casts[0].length = 0; casts[i].push({ o, r }); dirty[i] = true; },
+        /** What glows (HIGH; core/post.js reads it from the scene it draws). 0 = the ride's own soft glow … 1 = no air: only lamps, glints and the sun itself, every edge hard. begin() 1, end() 0; the flight blends it on the way down and up */
+        glow(u) { const a = GLOW.ride, b = GLOW.moon, k = Math.max(0, Math.min(1, u)), D = scene.userData; st.glow = k; if (!k) { delete D.bloom; return; } const o = D.bloom || (D.bloom = {}); for (const q in a) o[q] = a[q] + (b[q] - a[q]) * k; },
         changed() { dirty.fill(true); casts.forEach((l, i) => { for (const c of l) mark(c.o, i === 0); }); },
         /** Every frame, when the camera stands where it will. earth = orbit/earth.js' (one draw), sky = orbit/sky.js'; either may be missing (then it isn't touched). dt also moves the dust */
         look({ camera, dt = 0, earth = null, sky = null, renderer = null }) {
@@ -54,6 +54,6 @@ export function* scenery({ tier = "medium", scene = null, prints = "", small = f
         },
         /** The turn scene → Earth when so much of it (lon) looks at her. q = how `obj` is turned. (The way there ends with this very Earth: SKY.earth.) */
         earthSide(q, lon, out) { _x2.copy(kit.u.uEarthD.value).applyQuaternion(q).negate(); _y2.set(-0.36, 0.93, 0.05).applyQuaternion(q); return face(16, lon, _x2, _y2, out); },
-        dispose() { obj.removeFromParent(); if (glow) scene.userData.bloom = glow; else delete scene.userData.bloom; kit.dispose(); for (const l of casts) l.length = 0; },
+        dispose() { obj.removeFromParent(); G.glow(0); kit.dispose(); for (const l of casts) l.length = 0; },
     }; return G;
 }

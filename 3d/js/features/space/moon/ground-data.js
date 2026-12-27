@@ -7,8 +7,8 @@ export const dirOf = (az, el) => [Math.sin(az * D) * Math.cos(el * D), Math.sin(
 /** Where the sun and Earth stand in the black, seen from the ground. They don't move while she is there (a day lasts a month). Earth: size = half of how wide it is, degrees (in truth 1: from here it is what she came for). */
 export const SKY = { sun: { az: 68, el: 15.5 }, earth: { az: -52, el: 14.5, size: 3.7 } };
 SKY.sun.dir = dirOf(SKY.sun.az, SKY.sun.el); SKY.earth.dir = dirOf(SKY.earth.az, SKY.earth.el); SKY.earth.dist = 1 / Math.sin(SKY.earth.size * D);
-/** Bloom on the ground (HIGH): from how bright on (sunlit white is about 1), how soft that edge is, how much */
-export const GLOW = { thr: 2.4, knee: 0.4, k: 0.16 };
+/** Bloom (HIGH): from how bright on (sunlit white is about 1), how soft that edge is, how much. ride = core/post.js' own numbers */
+export const GLOW = { ride: { thr: 1, knee: 0.6, k: 0.42 }, moon: { thr: 2.4, knee: 0.4, k: 0.16 } };
 /** The ball she stands on is small: its radius in metres decides how close the horizon is. */
 export const BALL = 2600;
 /** Seconds, metres. hop = what a tap gives (m/s), leap = held down to the bottom (six times what the same press gives at home: 7.5 m); push = how long her knees take to get there */
