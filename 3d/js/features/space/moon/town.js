@@ -143,9 +143,9 @@ function words(r) {
 }
 
 // ── all of it, round there.js ──
-/** The basket and the mop stay by the ladder, and are hers again when she comes by */
+/** The basket and the mop stay by the ladder, and are both hers again when she comes by either (they lean 1.6 m apart: with the basket alone she'd stand somewhere without a flag) */
 function leave(r) { const T = H.T; if (!T.box || !T.pole) return; N.leave = false; H.free(r); N.left = { box: T.box.wait, pole: T.pole && T.pole.wait }; T.box.wait = false; if (T.pole) T.pole.wait = false; }
-function gather(r) { const T = H.T, m = r.moon.me; if (!T.box || T.act || N.C) return; if (N.left.box && !did("ate") && dist(T.box.g.position, m) < 2.6) { N.left.box = false; T.box.held = true; r.moon.G.cast(T.box.g, "live"); r.moon.G.changed(); Hum.pop(0.02); } if (N.left.pole && T.pole && dist(T.pole.g.position, m) < 2.6) { N.left.pole = false; T.pole.held = true; } }
+function gather(r) { const T = H.T, m = r.moon.me; if (!T.box || T.act || N.C) return; const by = dist(T.box.g.position, m) < 2.6 || (N.left.pole && T.pole && dist(T.pole.g.position, m) < 2.6); if (!by) return; if (N.left.box && !did("ate")) { N.left.box = false; T.box.held = true; r.moon.G.cast(T.box.g, "live"); r.moon.G.changed(); Hum.pop(0.02); } if (N.left.pole && T.pole) { N.left.pole = false; T.pole.held = true; } }
 function begin(r, There, been) {
     const M = r.moon, G = M.G; if (!N.next || N.next.r !== r || N.next.G !== G) { if (!N.next || N.next.G !== G) TL.fresh(); const g = build(r, G); while (!g.next().done); r.trash.push({ dispose() { if (N.now && N.now.r === r) drop(N.now); } }); TL.load(0).catch(() => 0); } if (N.now && N.now !== N.next) drop(N.now); N.now = N.next; N.next = null; N.r = r; N.G = G; N.st = N.now.st; N.t = 0; N.key = null; N.C = null; N.leave = false; N.left = { box: false, pole: false }; N.lonely = 0;
     There.rules.free = N.free || (N.free = (f => (x, z) => !inTown(x, z, 1) && f(x, z))(There.rules.free)); const s = sharedDebug.ST.on || sharedDebug.ST.next; N.st.shade = s && s.shade ? s.shade : null; lay(); const d = TL.D(), way = MW.S.now && MW.S.now.way;
