@@ -18,6 +18,7 @@ const WOOD = "#8D6E63", DARK = "#3E2723", METAL = "#B0BEC5", PAPER = "#FAFAFA";
 /** Turn a local offset (dx right, dz forward = the way the piece faces) by ry → world. */
 const at3 = (x, z, ry, dx, dz) => [x + Math.cos(ry) * dx + Math.sin(ry) * dz, z - Math.sin(ry) * dx + Math.cos(ry) * dz];
 /** A drawing helper for a piece at x, z facing ry: box(w, h, d, col, dx, y, dz, o) in the piece's own frame. */
+export { P as drawer };
 function P(k, x, z, ry = 0) {
     const f = (fn, dx, dz) => { const [wx, wz] = at3(x, z, ry, dx, dz); return [wx, wz]; };
     return {

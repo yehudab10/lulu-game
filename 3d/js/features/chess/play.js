@@ -8,6 +8,7 @@ import { bindPointer, Nav } from "../arcade/controls.js";
 import { tone } from "../interiors/fx.js";
 import { friends } from "../together/where.js";
 import { myRoom } from "../together/rooms.js";
+import { holyNow } from "../storefronts/hours.js";
 import * as C from "./rules.js";
 import { SQ, UP } from "./index.js";
 import { LEVEL, NAMES, CALL, TOOK, SAY } from "./lines.js";
@@ -26,6 +27,8 @@ const nameOf = u => { try { return ctx.party.displayName(u) || "a friend"; } cat
 /** Whoever is home and would sit down to it: the best player first. */
 const RANK = ["zeidy", "bubbe", "dad", "mom", "girl", "boy", "lady", "plumber"];
 function foe(P) { const V = P.house && P.house.V; if (!V) return null; return V.res.filter(r => !r.K.animal && r.kind !== "baby" && !r.sleep).sort((a, b) => (RANK.indexOf(a.kind) + 9) % 9 - (RANK.indexOf(b.kind) + 9) % 9)[0] || null; }
+/** In her own home nobody else is there: Abba plays, by phone (P.phone; not on Shabbos / Yom Tov). */
+const byPhone = P => !!P.phone && !holyNow();
 const sneaking = P => !!(P.house && P.house.V.mode !== "guest");
 /** Friends at this board: [{ uid, w (her colour), pos }] */
 function others(id) {
@@ -38,7 +41,7 @@ const nOf = s => { const m = /\/([0-9a-z]+)$/.exec(s); return m ? parseInt(m[1],
 
 export function label(rt, P, S) {
     const O = others(P.id); if (O.length === 1) return `♟️ Play ${O[0].w > 0 ? "Black" : "White"} against ${nameOf(O[0].uid)}`; if (O.length) return "♟️ Watch the game";
-    if (sneaking(P)) return P.moved ? "♟️ Look at the board" : "♟️ Make one move"; const r = foe(P), n = r ? NAMES[r.kind] || "them" : ""; return S.g[P.key] ? `♟️ Back to your game${n ? ` with ${n}` : ""}` : `♟️ Play chess${n ? ` with ${n}` : ""}`;
+    if (sneaking(P)) return P.moved ? "♟️ Look at the board" : "♟️ Make one move"; const r = foe(P), n = r ? NAMES[r.kind] || "them" : byPhone(P) ? "Abba, by phone" : ""; return S.g[P.key] ? `♟️ Back to your game${n ? ` with ${n}` : ""}` : `♟️ Play chess${n ? ` with ${n}` : ""}`;
 }
 /** Not playing: the board shows a friend's game as it stands (index.js, five times a second). */
 export function watch(rt, L) { if (PLAY.now) return; publish(null); for (const P of L) { const o = others(P.id).sort((a, b) => nOf(b.pos) - nOf(a.pos))[0]; if (o && P.shown !== o.pos && C.unpack(o.pos)) { P.shown = o.pos; P.set.userData.show(o.pos); tone(520, 0.03, "triangle", 0.03); } } }
@@ -47,13 +50,13 @@ export function recall(rt, P, S) { const g = S.g[P.key]; if (!g || !g.s) return;
 
 export async function sit(rt, P, S) {
     if (PLAY.now || rt.mode || rt.disposed) return; const sneak = sneaking(P), O0 = others(P.id); if (O0.length > 1) return rt.bubble("Shh. They're thinking.", rt.lulu.obj, 2.2);
-    const kept = S.g[P.key], him = O0.length ? null : foe(P), kind = him ? him.kind : "any", set = P.set, T = set.userData.kinds, me = O0.length ? -O0[0].w : 1;
+    const kept = S.g[P.key], him = O0.length ? null : foe(P), tel = !him && byPhone(P), kind = him ? him.kind : tel ? "dad" : "any", set = P.set, T = set.userData.kinds, me = O0.length ? -O0[0].w : 1;
     let G = O0.length ? C.unpack(O0[0].pos) : kept ? C.unpack(kept.p) : null; const fresh = !G; G = G || C.newGame();
     const X = PLAY.now = { rt, P, G, me, sel: -1, L: C.legal(G), cur: C.sq(4, me > 0 ? 1 : 6), anim: null, think: null, over: null, wait: 0, vs: O0.length ? O0[0].uid : "", lost: 0, shot: 0, moves: 0, line: "", sneak };
     const grp = new THREE.Group(), own = rt.own.bind(rt), dot = new THREE.InstancedMesh(own(new THREE.CircleGeometry(SQ * 0.2, 18)), own(new THREE.MeshBasicMaterial({ color: "#2EAF7D", transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false })), 32), box = (c, o) => { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(SQ * 0.98, SQ * 0.98)), own(new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, toneMapped: false }))); m.rotation.x = -Math.PI / 2; m.visible = false; grp.add(m); return m; };
     const mark = box("#FFC83D", 0.75), a1 = box("#4FC3F7", 0.5), a2 = box("#4FC3F7", 0.5), red = box("#E53935", 0.6), cur = box("#F0388A", 0.55); dot.count = 0; dot.frustumCulled = false; grp.add(dot); set.add(grp);
     const el = document.createElement("div"); el.id = "chTop"; el.innerHTML = "<b></b><small></small>"; const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), One = new THREE.Vector3(1, 1, 1), Col = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
-    const at = (s, y = 0) => V.set((C.fileOf(s) - 3.5) * SQ, UP + y, (3.5 - C.rankOf(s)) * SQ), who = () => (X.vs ? nameOf(X.vs) : NAMES[kind] || "Somebody");
+    const at = (s, y = 0) => V.set((C.fileOf(s) - 3.5) * SQ, UP + y, (3.5 - C.rankOf(s)) * SQ), who = () => (X.vs ? nameOf(X.vs) : tel ? "Abba, on speaker" : NAMES[kind] || "Somebody");
     const say = (t, b) => { const k = (b || "") + "|" + t; if (k === X.line) return; X.line = k; el.firstChild.textContent = b || who(); el.lastChild.innerHTML = t; el.classList.remove("say"); void el.offsetWidth; el.classList.add("say"); };
     const put = (m, s, y = 0.002) => { m.visible = s >= 0; if (s >= 0) { at(s, y); m.position.copy(V); } };
     const draw = () => {
@@ -68,7 +71,7 @@ export async function sit(rt, P, S) {
         const a = C.from(m), p0 = at(a).clone(), r = C.play(X.G, m), mine = r.w === me; X.anim = { z: C.to(m), p0, t: 0, d: 0.3 }; X.last = m; X.sel = -1; X.L = C.legal(X.G); X.think = null; X.wait = 0.5; X.moves++;
         tone(r.took ? 300 : 520, 0.05, "triangle", 0.12, r.took ? 180 : 420, 0.24); tone(r.took ? 900 : 1300, 0.02, "square", 0.02, 0, 0.25); if (r.check) tone(740, 0.16, "triangle", 0.06, 0, 0.4);
         if (r.over) { X.over = r.over; X.endT = 0; const won = r.over === "mate" ? (mine ? 1 : -1) : 0, k = X.vs ? "pal" : kind, W = S.w[k] || (S.w[k] = [0, 0, 0]); W[won > 0 ? 0 : won < 0 ? 1 : 2]++; const t = won > 0 ? pick(SAY.lost) : won < 0 ? pick(SAY.won) : pick(SAY.draw); say(X.vs ? (won > 0 ? "Checkmate. You win!" : won < 0 ? "Checkmate. Good game!" : "A draw") : `“${t}”`, won > 0 ? "Checkmate!" : null); if (him) { him.p.act(won > 0 ? "facepalm" : "clap"); rt.bubble(t, him.p.obj, 3.4); } if (won > 0) [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.07, 0, 0.3 + i * 0.1)); emit("chess:over", { by: X.vs ? "pal" : kind, r: won, n: X.G.n }); }
-        else if (!quiet) { if (!mine) say(X.vs ? (r.check ? "Check! Your move" : "Your move") : `“${r.check ? SAY.check : r.castle ? SAY.castle : r.took && Math.random() < 0.6 ? pick(TOOK) : pick(CALL[r.piece])}”`); else say(X.vs ? "is thinking" : !him && !sneak ? SAY.empty : r.took > 2 ? `“${pick(SAY.ouch)}”` : "is thinking"); }
+        else if (!quiet) { if (!mine) say(X.vs ? (r.check ? "Check! Your move" : "Your move") : `“${r.check ? SAY.check : r.castle ? SAY.castle : r.took && Math.random() < 0.6 ? pick(TOOK) : pick(CALL[r.piece])}”`); else say(X.vs ? "is thinking" : !him && !sneak && !tel ? SAY.empty : r.took > 2 ? `“${pick(SAY.ouch)}”` : "is thinking"); }
         if (!X.vs || me > 0) keep(); tell(); draw();
     };
     const tell = () => publish(uid() ? [P.id, me, C.pack(X.G)] : null);
@@ -84,7 +87,7 @@ export async function sit(rt, P, S) {
         up: "LEAVE IT", finger: true,
         start() {
             document.body.appendChild(el); document.body.classList.add("ch-play"); rt.vel.set(0, 0, 0); rt.luluPose = {}; rt.fadePeople(0, true); rt.clearFades(); X.last = 0; tell(); draw();
-            say(sneak ? (X.G.t === me && !P.moved ? "One move. Then go" : SAY.sneakDone) : X.vs ? (X.G.t === me ? "Your move" : "is thinking") : him ? `“${pick(fresh ? SAY.hi : SAY.back)}”` : SAY.empty, sneak ? "A game on the table" : null); if (sneak && P.moved) X.done = 1.6;
+            say(sneak ? (X.G.t === me && !P.moved ? "One move. Then go" : SAY.sneakDone) : X.vs ? (X.G.t === me ? "Your move" : "is thinking") : him ? `“${pick(fresh ? SAY.hi : SAY.back)}”` : tel ? `“${pick(fresh ? SAY.phone : SAY.phoneBack)}”` : P.phone ? "Abba's phone is off till tonight. The pieces wait" : SAY.empty, sneak ? "A game on the table" : null); if (sneak && P.moved) X.done = 1.6;
             off = bindPointer({ active: () => PLAY.now === X, down: e => { down = squareAt(e.clientX, e.clientY); tap(down); }, up: e => { const s = squareAt(e.clientX, e.clientY); if (s >= 0 && s !== down && X.sel >= 0) tap(s); } });
             const c0 = new THREE.Vector3(), l0 = new THREE.Vector3(); rt.camFn = (r, dt, snap) => {
                 const c = r.set.camera, tall = innerHeight > innerWidth, a = snap ? 1 : 1 - Math.exp(-dt * 4), asp = innerWidth / innerHeight, fov = 42, need = tall ? SQ * 9.2 / 2 / Math.tan(fov * Math.PI / 360) / asp : SQ * 9.6 / 2 / Math.tan(fov * Math.PI / 360) * 1.12; if (Math.abs(c.fov - fov) > 0.05) { c.fov = fov; c.updateProjectionMatrix(); }
@@ -98,10 +101,10 @@ export async function sit(rt, P, S) {
             const d = nav.step(dt, Pr); if (d.edge && !X.over) { const k = me > 0 ? 1 : -1, f = Math.max(0, Math.min(7, C.fileOf(X.cur) + d.dx * k)), q = Math.max(0, Math.min(7, C.rankOf(X.cur) - d.dy * k)); X.cur = C.sq(f, q); draw(); } if (Pr.interact || Pr.confirm) tap(X.cur); if (X.dev !== input.device) { X.dev = input.device; draw(); if (!S.told && X.G.t === me && !sneak && fresh) X.tip = 3.4; }
             if (X.tip && (X.tip -= dt) <= 0) { X.tip = 0; S.told = 1; if (!X.moves) say(input.device === "touch" ? "Tap a piece, then where it goes" : `${input.device === "gamepad" ? glyph("move") : "Arrows"} and ${input.device === "gamepad" ? glyph("confirm") : "Space"}: pick one up, put it down`, "Your move"); }
             // a friend beside the board
-            if (uid()) { const O = others(P.id), q = O.find(q => q.w === -me); if (q && q.uid !== X.vs) { X.vs = q.uid; X.think = null; say(X.G.t === me ? "Your move" : "is thinking"); } if (!q && X.vs) { if ((X.lost += dt) > 3) { X.vs = ""; X.lost = 0; say(him ? "“I'll take over. Where were we?”" : SAY.empty, NAMES[kind] || " "); } } else X.lost = 0;
+            if (uid()) { const O = others(P.id), q = O.find(q => q.w === -me); if (q && q.uid !== X.vs) { X.vs = q.uid; X.think = null; say(X.G.t === me ? "Your move" : "is thinking"); } if (!q && X.vs) { if ((X.lost += dt) > 3) { X.vs = ""; X.lost = 0; say(him || tel ? "“I'll take over. Where were we?”" : SAY.empty, him || tel ? null : " "); } } else X.lost = 0;
                 if (q && q.pos !== C.pack(X.G) && nOf(q.pos) > X.G.n) { const m = C.between(X.G, q.pos); if (m) play(m); else { const g = C.unpack(q.pos); if (g) { X.G = g; X.L = C.legal(g); X.sel = -1; X.last = 0; draw(); } } } else if (q && X.over && nOf(q.pos) < 2 && X.endT > 1) { const g = C.unpack(q.pos); if (g) { X.G = g; X.over = null; X.L = C.legal(g); X.last = 0; draw(); } } }
             // whoever is home thinks, a little of it every frame
-            if (!X.vs && !X.over && X.G.t !== me && X.wait <= 0 && !X.done && (him || sneak && !X.moves)) { if (!X.think) { X.think = new C.Thinker(X.G, LEVEL[kind] || LEVEL.any); X.t0 = 0; } X.t0 += dt; if (X.mv == null) X.mv = X.think.step(4); if (X.mv != null && X.t0 > (sneak ? 0.1 : 0.9)) { const m = X.mv; X.mv = null; if (m > 0) { play(m, sneak); if (sneak) say("They answered. One move. Then go", "A game on the table"); } } } else if (X.vs) X.mv = null;
+            if (!X.vs && !X.over && X.G.t !== me && X.wait <= 0 && !X.done && (him || tel || sneak && !X.moves)) { if (!X.think) { X.think = new C.Thinker(X.G, LEVEL[kind] || LEVEL.any); X.t0 = 0; } X.t0 += dt; if (X.mv == null) X.mv = X.think.step(4); if (X.mv != null && X.t0 > (sneak ? 0.1 : 0.9)) { const m = X.mv; X.mv = null; if (m > 0) { play(m, sneak); if (sneak) say("They answered. One move. Then go", "A game on the table"); } } } else if (X.vs) X.mv = null;
             return false;
         },
         stop() { over(); },
