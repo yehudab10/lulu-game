@@ -1,6 +1,6 @@
 // 🌙 How she gets to the moon and what it's worth: the numbers in node (golden rule 5: the captain's day, her own rocket, the crate's three players, a broken save), then the site: who offers what, who says no, a seat paid once,
 // the trip settled in one place, what people say afterwards. The ride is stood in for here; the real one is moonback / moonthere.
-const LIB = require("../space/moonlib.js");
+const LIB = require("../space/moonwlib.js");
 module.exports = {
   name: "moonways", viewport: { width: 390, height: 844 }, query: "&space=1&moon=1&enable=space,roadster,foot,atmos,world,town,homes,interiors,places,feel,careers,phone,law,decor,connect,react",
   save2d: { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink", cruiseUnlocked: true, cruisePlayed: true }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },

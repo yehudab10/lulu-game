@@ -1,0 +1,107 @@
+// features/space/moon/shared.js: 🌍 one moon for everybody. While she stands on it, whoever else is up there is there: walking, waving, sitting down at her cloth, with a ship of their own; and what everybody ever left (a flag, the prints
+// round it, one small sign) lies where it lies. Nobody can push, take, undo or block anything of anybody's. Alone, offline, or with the relay's switch off it is her own moon, and nothing here asks for anything.
+//
+//  Comes with all.js, does nothing until r.moon.G is there, and lets go of everything when she's off again. Files: shared-rules.js (pure, the relay's too) · shared-net.js (who is there) · shared-folk.js + shared-puppet.js (bodies) ·
+//  shared-ships.js · shared-flags.js. What stays is the relay's server/moon.mjs, only while /world/config says moon: 1.
+//
+//  For the other parts:  free(x, z, r?) is there room for a flag here?  ·  planted({ cloth, edge, x, z, yaw }) hers stands now  ·  walkers() everybody else  ·  cloths() where somebody's tablecloth lies  ·  oneFlag() (shared-flags.js)
+//  On ctx.space.moon: wire() what goes out (multiplayer/index.js › myPose asks), wave(i?) the emote wheel (party/emotes.js asks).
+import { ctx, emit, hook } from "../../../core/ctx.js";
+import { slow } from "../orbit/steps.js";
+import { RD } from "../orbit/ride.js";
+import { tone } from "../../parking/sfx.js";
+import { RING, SPOT } from "./moon-data.js";
+import * as Net from "./shared-net.js";
+import { GAP, MAX, flagIn, flagOut, ground, mySlot, printsIn, printsRound, wireIn, wireOut } from "./shared-rules.js";
+import { Folk } from "./shared-folk.js";
+import { firstSign, flagField, oneFlag } from "./shared-flags.js";
+import { shipSteps } from "./shared-ships.js";
+import { EM } from "./shared-puppet.js";
+import { NameTag } from "../../party/remote.js";
+
+/** Flags a device draws, and how many of them with prints */
+export const SHOW = { low: 16, medium: 40, high: 90 }, TRACKS = { low: 4, medium: 10, high: 18 };
+const now = Net.now, wall = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now()), tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", ST = { on: null, slot: -1, list: null, spots: [], notes: new Map(), first: null, listAt: -1e9, put: "", gone: 0, L: [], cost: 0, peak: 0, sent: { list: 0, put: 0, note: 0 }, emN: 0 };
+export { oneFlag, flagIn, flagOut };
+export const switchOn = () => { const W = ctx.worldClock; return !!(W && W.flags && W.flags.moon === 1); };
+
+// ── what goes out ──
+const PHASE = { m_down: "down", m_out: "ladder", m_in: "ladder", m_back: "up" };
+/** What she does, as one word: there.js says it (r.moon.hold.act), the way out and back in are the phases' own */
+function doing(r) { const M = r.moon; if (PHASE[r.phase]) return PHASE[r.phase]; const a = M && M.hold && M.hold.act; return typeof a === "string" ? a : "walk"; }
+/** multiplayer/index.js › myPose, every frame: her place on the moon, or null (she isn't on it: everything as always). What only makes sense down on the road stays down there */
+const NOT = { sp: 0, foot: true, driving: false, sending: true, hidden: false, vk: "car", pe: null, az: null, ec: null, cl: null, ch: 0, hi: null, hw: null, ha: null, dl: null, dm: null, mh: null, jy: 0, ot: null, dc: null, hn: null, ev: null, cc: null, in: null, ic: null };
+export function wire() {
+    const r = RD.on, M = r && r.to === "moon" && r.moon; if (!M || !M.G) return null; const p = r.phase; if (!M.on && !PHASE[p]) return null; if (p === "m_back" && r.t > 9) return null;
+    const m = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z, yaw: 0, air: 0 }, W = M.on && M.W, o = wireOut({ x: m.x, z: m.z, yaw: m.yaw, air: W && W.air && W.leap ? m.air : 0, act: doing(r), slot: ST.slot < 0 ? 15 : ST.slot, cloth: M.cloth });
+    // (s: NaN goes out as null: the old 2D game, which draws everybody it hears by how far down the road they are, then draws nobody)
+    return Object.assign({}, NOT, { s: NaN, d: 0, zone: "moon", lx: m.x, lz: m.z, h: m.yaw, w: o.w, f: o.f });
+}
+/** party/emotes.js: may she (no i), or: she does. → true when somebody could see it */
+export function wave(i) {
+    const r = RD.on, M = r && r.moon; if (!M || !M.on || M.hold && M.hold.quiet) return false; if (i == null) return true; if (!EM[i]) return false; ST.me = { g: i, at: now() }; tone(660, 0.05, "sine", 0.05, 820); const w = words(i); if (w && r.her) { try { ctx.foot.say(r.her.obj, w, 2, { own: true, y: 0.42 }); } catch (e) { /* nothing to say it over */ } }
+    emit("stat", { id: "partyEmotes", n: 1 }); if (Net.inRoom() && ctx.mp.gesture) { try { ctx.mp.gesture(i); } catch (e) { /* offline */ } } return true;
+}
+const words = i => { const E = ctx.emotes && ctx.emotes.EMOTES && ctx.emotes.EMOTES[i]; return E && E.say !== E.e ? E.say : ""; };
+/** Her own arms, over whatever ground-walk.js has them do */
+function mine(r) { const e = ST.me, a = r.act; if (!a) return; if (e && now() - e.at < EM[e.g].s && !(r.moon.hold && r.moon.hold.act)) { a.add = EM[e.g].a(now() - e.at); ST.waving = true; } else if (ST.waving) { ST.waving = false; ST.me = null; a.add = {}; } }
+
+// ── what stays ──
+const online = () => !!(ctx.mp && ctx.mp.online) && Net.on();
+/** Everybody's flags from the relay, once a visit. Nothing is asked while its switch is off */
+async function fetchList(G) {
+    if (!switchOn() || !online() || now() - ST.listAt < 600) return; ST.listAt = now(); ST.sent.list++; try { const j = await Net.ask("/moon/list", { n: SHOW[tier()] || 16 }); if (!j || j.off || !Array.isArray(j.list)) return; const ok = []; for (const e of j.list.slice(0, 90)) { const f = e && flagIn(e.f); if (!f || typeof e.n !== "string" || !e.n || Net.blocked(e.n)) continue; ok.push(Object.assign(f, { name: e.n.slice(0, 24), t: Number(e.t) || 0, p: e.p ? printsIn(e.p) : null, friend: !!e.fr })); }
+        ST.list = ok; ST.spots = []; if (typeof j.o === "string" && j.o.length <= 4000) for (let i = 0; i + 4 <= j.o.length; i += 4) { const f = flagIn("000" + j.o.slice(i, i + 4)); if (f) ST.spots.push([f.x, f.z]); }
+        ST.first = j.first && typeof j.first === "object" ? { name: typeof j.first.n === "string" ? j.first.n.slice(0, 24) : "", at: Number(j.first.at) || 0 } : null; ST.mineAt = j.me && flagIn(j.me.f) ? j.me : null; if (ST.on && ST.on.G === G) ST.on.stale = true; } catch (e) { ST.listAt = now() - 540; }
+}
+/** Hers: to the relay, once a trip (planted, or on the way out), and as a note in the room for whoever is there now. A note stays half an hour after she has gone */
+export function planted(f) { ST.flag = f && flagOut(f) ? Object.assign({}, f, { t: f.t || wall() }) : null; ST.noteAt = 0; if (ST.on) ST.on.stale = true; }
+function myPrints(G, max) { const l = G.prints.last ? G.prints.last(200) : []; return printsRound(l, ST.flag || SPOT.flag, max); }
+async function put(G) {
+    if (!switchOn() || !online() || !Net.named()) return; const f = ST.flag ? flagOut(ST.flag) : "", p = f ? myPrints(G, MAX.prints) : "", key = f + p; if (key === ST.put) return; const was = ST.put; ST.put = key; ST.sent.put++; const j = await Net.ask("/moon/put", { f, p }, true); if (!j || !j.ok) { if (!j || j.why === "wait") ST.put = was; return; } if (j.first && !ST.first) { ST.first = { name: ctx.accounts.name || "", at: wall() }; if (ST.on) ST.on.stale = true; } }
+function note(G) { if (!ST.flag || !ctx.mp || !ctx.mp.memoryOn || !ctx.mp.memoryOn() || !Net.inRoom()) return; const uid = Net.myUid(); if (!uid) return; ST.sent.note++; ctx.mp.note("mf:" + uid, { f: flagOut(ST.flag), p: myPrints(G, MAX.note) }, 1800000).catch(() => {}); }
+/** Flags of whoever is, or was in the last half hour, up here with her: from the room's notes */
+function readNotes() { const m = ctx.mp && ctx.mp.notes ? ctx.mp.notes() : null; ST.notes.clear(); if (!m || !m.forEach || !Net.inRoom()) return; const me = "mf:" + Net.myUid(); let c = 0; m.forEach((n, k) => { if (c > 40 || typeof k !== "string" || k.slice(0, 3) !== "mf:" || k === me || !n || !n.d) return; const f = flagIn(n.d.f); if (!f) return; ST.notes.set(k.slice(3, 27), Object.assign(f, { p: n.d.p ? printsIn(n.d.p) : null, t: wall() })); c++; }); }
+
+/** Is there room for a flag here? Not in the ship, the picnic, another ship's place, nor in somebody else's flag */
+export function free(x, z, r = GAP) { if (!ground(x, z)) return false; const near = (a, b) => Math.hypot(a - x, b - z) < r; for (const [a, b] of ST.spots) if (near(a, b) && !(ST.mineAt && ST.flag && near(ST.flag.x, ST.flag.z))) return false; for (const f of ST.list || []) if (near(f.x, f.z)) return false; for (const f of ST.notes.values()) if (near(f.x, f.z)) return false; const G = ST.on && ST.on.G; if (G && G.near) for (const b of G.near(x, z, 1.5, [])) if (b.r > 0.3 && Math.hypot(b.x - x, b.z - z) < b.r + 0.3) return false; return true; }
+/** Everybody else up there now, as shared-net.js › listen gives them to the city */
+export const walkers = () => ST.L.filter(N => !N.inside).map(N => N.row);
+/** Where somebody else's tablecloth lies (it lies where hers would: everybody's picnic is the same place), and who sits at it */
+export const cloths = () => ST.L.filter(N => N.cloth && !N.inside).map(N => ({ uid: N.uid, name: N.name })); export const seated = () => ST.L.filter(N => N.act === "sit" || N.act === "eat").map(N => ({ uid: N.uid, name: N.name, x: N.x, z: N.z }));
+
+// ── on the ground ──
+function open(r, G) {
+    const t = tier(), S = { r, G, t, folk: new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); }), field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, over: false, born: now() }; S.folk.words = words; ST.on = S; Net.forget();
+    if (r.trash) r.trash.push({ dispose: () => shut(S) }); const slice = () => new Promise(q => requestAnimationFrame(q)); slow(shipSteps(G, t), slice, null, 3).then(s => { if (S.over) s.dispose(); else S.ships = s; }).catch(e => console.error("[moon] ships", e)); fetchList(G); return S;
+}
+function shut(S) { if (S.over) return; S.over = true; if (ST.on === S) { ST.on = null; ST.L = []; ST.slot = -1; ST.notes.clear(); Net.forget(); } S.folk.dispose(); if (S.field) S.field.dispose(); if (S.ships) S.ships.dispose(); if (S.sign) S.sign.dispose(); if (S.tag) S.tag.dispose(); }
+/** Hers isn't in here (there.js has it in its hands): friends' first, then as the relay sorts them; a flag that comes both ways is one */
+function layFlags(S) {
+    S.stale = false; readNotes(); const l = [], at = []; const add = f => { if (l.length >= SHOW[S.t] || at.some(q => Math.hypot(q.x - f.x, q.z - f.z) < 0.4)) return; if (ST.flag && Math.hypot(ST.flag.x - f.x, ST.flag.z - f.z) < 0.4) return; l.push(f); at.push(f); }; for (const [uid, f] of ST.notes) { const N = ST.L.find(q => q.uid === uid); if (N && N.hide) continue; f.name = N ? N.name : f.name || ""; add(f); } for (const f of ST.list || []) add(f);
+    if (l.length && !S.field) S.field = flagField(S.G, S.t, SHOW[S.t]); if (S.field) S.field.set(l, wall()); const had = S.tracks || new Set(), has = new Set(); let c = 0; for (const f of l) if (f.p && f.p.length && c < TRACKS[S.t]) { const k = "f:" + f.x.toFixed(1) + ":" + f.z.toFixed(1); has.add(k); c++; if (!had.has(k)) S.G.prints.others(k, f.p); } for (const k of had) if (!has.has(k)) S.G.prints.others(k, null); S.tracks = has; S.flags = l;
+    if (ST.first && (!S.sign || S.sign.name !== ST.first.name)) { if (S.sign) S.sign.dispose(); S.sign = firstSign(S.G, ST.first.name); }
+}
+/** Whose flag is it? Written over the nearest one, when she stands by it */
+function nameNear(S, me, cam) { let b = null, d = 4.2; for (const f of S.flags || []) if (f.name) { const q = Math.hypot(f.x - me.x, f.z - me.z); if (q < d) { d = q; b = f; } } if (!b) { if (S.tag) S.tag.sp.visible = false; return; } if (!S.tag) { S.tag = new NameTag(); S.G.obj.add(S.tag.sp); } S.tag.set(b.name, "#F2B93B", null); const s = S.tag.sp, k = 0.46 * S.tag.base; s.scale.set(k, k * S.tag.aspect, 1); s.material.opacity = Math.min(1, (4.2 - d) * 1.6); s.position.set(b.x + Math.cos(b.yaw) * 0.5, S.G.h(b.x, b.z) + 2.42, b.z - Math.sin(b.yaw) * 0.5); s.visible = true; void cam; }
+export function step(dt, cam) {
+    const r = RD.on, M = r && r.to === "moon" && r.moon, G = M && M.G, live = G && (M.on || PHASE[r.phase]) && !(r.phase === "m_back" && r.t > 9); let S = ST.on; if (S && (!live || S.G !== G)) { if (!live && S.r === r && G) { S.away = (S.away || 0) + dt; if (S.away < 1) return; } shut(S); S = null; } if (!live) return; if (!S) S = open(r, G); S.away = 0;
+    const a = performance.now(), me = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z }, L = ST.L = online() || Net.netDebug.fake ? Net.here(dt) : [];
+    // a landing place of her own, once she knows who else is there
+    if (now() - S.born > 1.2 && (Net.inRoom() || Net.netDebug.fake)) { const uid = Net.myUid(), s = mySlot(uid, L.map(N => [N.slot, N.uid]), ST.slot); if (uid) ST.slot = s; }
+    apart(L, me, M.on); S.folk.step(dt, L, me, cam);
+    // their ships: down out of the black as they land, up again as they go
+    if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } }
+    // prints: not more than three times a second, the mesh is written anew each time
+    if ((S.printT -= dt) <= 0 && S.dirty.size) { S.printT = 0.33; for (const [uid, l] of S.dirty) G.prints.others("w:" + uid, l); S.dirty.clear(); }
+    const c = ctx.mp && ctx.mp.notes && Net.inRoom() ? ctx.mp.notes().size : 0; if (c !== S.noteN || L.length !== S.len) { S.noteN = c; S.len = L.length; S.stale = true; } if (S.stale) layFlags(S); nameNear(S, me, cam); if (M.on) mine(r);
+    // hers goes out: the note when it stands (and once more with the prints of the walk home), the relay's row twenty seconds later or when she climbs in
+    if (ST.flag && M.on) { ST.noteT = (ST.noteT || 0) + dt; if (!ST.noteAt && ST.noteT > 2) { ST.noteAt = now(); ST.noteT = 0; note(G); S.putT = 20; } } if (!S.putT && M.on && now() - S.born > 25) S.putT = 0.01; if (S.putT > 0 && (S.putT -= dt) <= 0) { S.putT = -1; put(G); } if (r.phase === "m_in" && !S.last) { S.last = true; if (ST.noteAt) note(G); if (ST.flag) put(G); }
+    const ms = performance.now() - a; ST.cost += (ms - ST.cost) * 0.05; ST.peak = Math.max(ST.peak, ms);
+}
+/** Two who stand in the same spot: on every screen the others give way a little, nobody is pushed */
+function apart(L, me, on) { for (const N of L) { if (N.inside || N.act !== "walk" || N.y > 0.3) { N.ax = N.az = 0; continue; } let x = 0, z = 0; const off = (a, b) => { const dx = N.x - a, dz = N.z - b, d = Math.hypot(dx, dz); if (d < 0.85) { const h = d > 0.03 ? 0 : parseInt(N.uid.slice(0, 4), 36) || 1, k = 0.85 - d; x += (h ? Math.sin(h) : dx / d) * k; z += (h ? Math.cos(h) : dz / d) * k; } }; if (on) off(me.x, me.z); for (const O of L) if (O !== N && O.uid < N.uid && !O.inside) off(O.x, O.z); N.ax = (N.ax || 0) + (x - (N.ax || 0)) * 0.12; N.az = (N.az || 0) + (z - (N.az || 0)) * 0.12; N.x += N.ax; N.z += N.az; } }
+
+hook("prerender", (dt, cam) => { if (!ST.hand && (ST.on || (RD.on && RD.on.moon))) try { step(dt || 0, cam || ctx.camera); } catch (e) { if (!ST.err) { ST.err = e; console.error("[moon] everybody", e); } } });
+if (ctx.space && ctx.space.moon) Object.assign(ctx.space.moon, { wire, wave });
+export const sharedDebug = { ST, Net, put, note, fetchList, layFlags, wireIn, SHOW };

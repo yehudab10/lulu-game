@@ -21,7 +21,7 @@ export function noise(x, y, wrap = 0) {
 // ── the big shapes ──
 const turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), R0 = Math.PI / 180;
 /** Hills behind the horizon: which way, how far, how high (from where she stands, the bend taken off), how wide */
-const MASSIF = [[-84, 430, 78, 150], [-112, 620, 120, 190], [-24, 520, 92, 170], [4, 700, 140, 210], [38, 460, 62, 150], [96, 560, 70, 210], [142, 420, 74, 140], [176, 600, 118, 200], [-150, 400, 66, 150], [-55, 780, 118, 170]].map(([az, d, h, r]) => ({ x: Math.sin(az * R0) * d, z: Math.cos(az * R0) * d, h, r }));
+const MASSIF = [[-86, 450, 74, 170], [-116, 640, 112, 230], [-20, 560, 84, 200], [6, 740, 128, 250], [40, 480, 54, 170], [96, 580, 60, 240], [142, 450, 64, 170], [178, 640, 108, 240], [-150, 430, 58, 180], [-55, 830, 92, 200]].map(([az, d, h, r]) => ({ x: Math.sin(az * R0) * d, z: Math.cos(az * R0) * d, h, r }));
 /** The bowl the rim of which she looks over at Earth */
 export const BOWL = { x: -59.4, z: 78.2, r: 31, f: 0.85 };
 const PLAIN = [[SPOT.pod.x, SPOT.pod.z, 9], [SPOT.out.x, SPOT.out.z, 5], [SPOT.picnic.x, SPOT.picnic.z, 5], [SPOT.flag.x, SPOT.flag.z, 3], [SPOT.view.x, SPOT.view.z, 3], [SPOT.chicken.x, SPOT.chicken.z, 3]];
@@ -32,7 +32,7 @@ function big(x, z) {
     let y = k * (2.7 * noise(x / 88 + 3.1, z / 88) + 1.25 * noise(x / 41, z / 41 + 7.7) + 0.42 * noise(x / 17 + 9, z / 17)) - bend;
     // the old crater all of it lies in: a broken rim round the walk, high here, nearly gone there
     const cut = 1 - 0.86 * Math.exp(-((turn(az, SKY.earth.az * R0) / 0.52) ** 2)) - 0.35 * Math.exp(-((turn(az, 1.35) / 0.5) ** 2)), at = 106 + 9 * noise(Math.sin(az) * 1.7 + 5, Math.cos(az) * 1.7), hi = Math.max(0.8, (9.5 + 8 * noise(Math.sin(az) * 2.6, Math.cos(az) * 2.6 + 11)) * cut), u = d < at ? sm(72, at, d) ** 1.25 : Math.exp(-((d - at) / 52)); y += hi * u * (1 + 0.35 * noise(x / 13, z / 13));
-    if (d > 150) for (const m of MASSIF) { const wx = 38 * noise(x / 120, z / 120 + 3), wz = 38 * noise(x / 120 + 20, z / 120), q = ((x + wx - m.x) ** 2 + (z + wz - m.z) ** 2) / (m.r * m.r); if (q < 6) y += m.h * Math.exp(-q * 1.15) * (1 + 0.45 * noise(x / 52, z / 52) + 0.2 * noise(x / 24, z / 24)) * sm(150, 260, d); }
+    if (d > 150) for (const m of MASSIF) { const wx = 38 * noise(x / 120, z / 120 + 3), wz = 38 * noise(x / 120 + 20, z / 120), q = ((x + wx - m.x) ** 2 + (z + wz - m.z) ** 2) / (m.r * m.r); if (q < 6) y += m.h * 1.24 * (1 - Math.exp(-1.65 * Math.exp(-q * 1.5))) * (1 + 0.30 * noise(x / 92, z / 92) + 0.10 * noise(x / 40, z / 40)) * sm(150, 260, d); }
     return y;
 }
 /** What one crater does to the height at u radii from its middle. f = how young. In heights of its own radius. */
@@ -55,11 +55,11 @@ export function craters() {
     for (let i = 0; i < 900; i++) { const r = Math.min(8, 1.05 / Math.sqrt(1 - R() * 0.985)), f = Math.pow(R(), 2.0), x = (R() * 2 - 1) * 126, z = (R() * 2 - 1) * 126; if (PLAIN.some(p => Math.hypot(x - p[0], z - p[1]) < p[2] + r * 1.7) || r > 1.5 && ring(x, z) < r * 1.6 || Math.hypot(x - BOWL.x, z - BOWL.z) < BOWL.r * 1.15 + r && r > 3) continue; l.push({ x, z, r, f: r > 4 ? f * 0.7 : f }); }
     for (let i = 0; i < 70; i++) { const a = R() * Math.PI * 2, d = 170 + 780 * Math.sqrt(R()), r = 18 + 70 * R() * R(); l.push({ x: Math.sin(a) * d, z: Math.cos(a) * d, r, f: 0.7 * R(), wide: true }); } return l.sort((a, b) => b.r - a.r);
 }
-/** Boulders. By hand: the ones the picture needs; the rest lie where a young crater threw them. { x, z, r, flat, a, s (a number of its own) } */
+/** Boulders. By hand: the ones the picture needs; the rest lie where a young crater threw them, in fans, the big ones close to it. { x, z, r, flat, a, s (a number of its own) } */
 const STONES = [[-9.5, 38, 1.35], [-23, 44.5, 2.1], [-31.5, 55.5, 1.15], [22, 30.5, 1.0], [12.5, 38.5, 0.75], [-13, -12, 1.5], [15, -13, 0.95], [-25, 26.5, 0.8], [43, 24, 2.3], [6.8, 29.6, 0.42], [-43, 44, 0.9], [-3.4, 44.8, 0.55], [47, -28, 1.9], [-47, -6, 1.6]];
-export function stones(cr, many = 460) {
+export function stones(cr, many = 300) {
     const R = rnd(GROUND.seed + 2), l = STONES.map(([x, z, r]) => ({ x, z, r, by: 1 })), young = cr.filter(c => !c.wide && c.f > 0.45 && c.r > 1.8);
-    for (let i = 0, k = 0; l.length < many && i < many * 6; i++) { let x, z; if (i % 5 < 3 && young.length) { const c = young[k++ % young.length], a = R() * Math.PI * 2, d = c.r * (0.95 + 1.5 * R() * R()); x = c.x + Math.sin(a) * d; z = c.z + Math.cos(a) * d; } else { x = (R() * 2 - 1) * 100; z = (R() * 2 - 1) * 100; } const r = Math.min(1.5, 0.11 / Math.pow(1 - R() * 0.995, 0.52)); if (Math.hypot(x, z) > 122 || r > 0.2 && ring(x, z) < r || PLAIN.some(p => Math.hypot(x - p[0], z - p[1]) < p[2] * 0.8 + r)) continue; l.push({ x, z, r }); }
+    for (let i = 0, k = 0; l.length < many && i < many * 6; i++) { let x, z; let far = 0; if (i % 8 && young.length) { const c = young[Math.floor(young.length * R() * R())], a = c.x * 1.7 + c.z + Math.floor(R() * 5) * 1.2566 + (R() - 0.5) * 0.5; far = 1.05 * R() ** 1.7; const d = c.r * (0.98 + 1.9 * far); x = c.x + Math.sin(a) * d; z = c.z + Math.cos(a) * d; } else { x = (R() * 2 - 1) * 100; z = (R() * 2 - 1) * 100; } const r = Math.min(1.6, 0.15 / Math.pow(1 - R() * 0.992, 0.55)) * (1.15 - 0.5 * Math.min(1, far)); if (Math.hypot(x, z) > 122 || r > 0.2 && ring(x, z) < r || PLAIN.some(p => Math.hypot(x - p[0], z - p[1]) < p[2] * 0.8 + r)) continue; l.push({ x, z, r }); }
     for (const s of l) { s.flat = 0.62 + 0.3 * R(); s.a = R() * Math.PI * 2; s.s = R(); s.long = 0.8 + 0.45 * R(); } return l.sort((a, b) => b.r - a.r);
 }
 
@@ -110,6 +110,6 @@ function* mapSteps(F, tier) {
     const m = tier === "high" ? 4 : tier === "small" ? 1 : 2, n = N0 * m, d = D0 / m, bare = new Float32Array(n * n), row = new Float32Array(N0 * n), cub = (a, b, c, e, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - e + t * (3 * (b - c) + e - a)));
     for (let j = 0; j < N0; j++) { const q = j * N0; for (let i = 0; i < N0; i++) { const a = U[q + Math.max(0, i - 1)], b = U[q + i], c = U[q + Math.min(N0 - 1, i + 1)], e = U[q + Math.min(N0 - 1, i + 2)]; for (let k = 0; k < m; k++) row[j * n + i * m + k] = cub(a, b, c, e, k / m); } if (j % 32 === 31) yield; }
     for (let j = 0; j < N0; j++) { const a = Math.max(0, j - 1) * n, b = j * n, c = Math.min(N0 - 1, j + 1) * n, e = Math.min(N0 - 1, j + 2) * n; for (let k = 0; k < m; k++) { const o = (j * m + k) * n, t = k / m; for (let i = 0; i < n; i++) bare[o + i] = cub(row[a + i], row[b + i], row[c + i], row[e + i], t); } if (j % 8 === 7) yield; }
-    const cast = bare.slice(); for (const s of F.rocks) { const R = s.r * 1.02, i0 = Math.max(0, Math.floor((s.x - R + W0) / d)), i1 = Math.min(n - 1, Math.ceil((s.x + R + W0) / d)), j0 = Math.max(0, Math.floor((s.z - R + W0) / d)), j1 = Math.min(n - 1, Math.ceil((s.z + R + W0) / d)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const u = Math.hypot(i * d - W0 - s.x, j * d - W0 - s.z) / R; if (u < 1.25) { const y = s.y + s.r * s.flat * (u < 1 ? Math.sqrt(1 - u * u) : (1 - u) * 1.6); if (y > cast[j * n + i]) cast[j * n + i] = y; } } } yield;
+    const cast = bare.slice(); for (const s of F.rocks) { const R = s.r * 0.76, i0 = Math.max(0, Math.floor((s.x - R + W0) / d)), i1 = Math.min(n - 1, Math.ceil((s.x + R + W0) / d)), j0 = Math.max(0, Math.floor((s.z - R + W0) / d)), j1 = Math.min(n - 1, Math.ceil((s.z + R + W0) / d)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const u = Math.hypot(i * d - W0 - s.x, j * d - W0 - s.z) / R; if (u < 1) { const y = s.y + s.r * s.flat * 0.94 * Math.sqrt(1 - u * u); if (y > cast[j * n + i]) cast[j * n + i] = y; } } } yield;
     const s0 = yield* sweep(cast, bare, n, d, W0), s1 = yield* sweep(H1, H1, N1, D1, W1); return { m0, m1, s0, s0n: n, s1 };
 }
