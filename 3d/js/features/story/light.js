@@ -14,7 +14,7 @@ export function makeLight(renderer, shadows) {
         set(id, d, s = 0) { const was = to; this.id = id; from = k < 1 ? { ...was } : to; to = state(full(d)); k = s > 0 ? 0 : 1; secs = s || 1; },
         update(dt, her) {
             t += dt; k = Math.min(1, k + dt / secs); const A = from, B = to; sky.lerpColors(A.sky, B.sky, k); fog.color.copy(sky); fog.near = mix(A.fn, B.fn); fog.far = mix(A.ff, B.ff); hemi.color.lerpColors(A.hs, B.hs, k); hemi.groundColor.lerpColors(A.hg, B.hg, k); hemi.intensity = mix(A.hi, B.hi); sun.color.lerpColors(A.sc, B.sc, k); sun.intensity = mix(A.si, B.si); off.lerpVectors(A.so, B.so, k); renderer.toneMappingExposure = mix(A.ex, B.ex);
-            const s = 28 / 1024, x = Math.round(her.x / s) * s, z = Math.round(her.z / s) * s; sun.target.position.set(x, 0, z); sun.position.copy(off).setLength(30).add(sun.target.position); sun.target.updateMatrixWorld();
+            const s = 28 / 1024, x = Math.round(her.x / s) * s, z = Math.round(her.z / s) * s; sun.target.position.set(x, her.y || 0, z); sun.position.copy(off).setLength(30).add(sun.target.position); sun.target.updateMatrixWorld();
             lamps.forEach((L, i) => { const a = A.l[i], b = B.l[i], at = b.at || a.at; if (at) L.position.copy(at); L.color.lerpColors(b.i ? b.c : a.c, b.i ? b.c : a.c, 1); L.distance = b.i ? b.r : a.r; L.intensity = mix(a.i, b.i) * (1 - b.f * (0.5 + 0.5 * Math.sin(t * 11 + i * 2) * Math.sin(t * 7.3))); });
         },
         dispose() { sun.dispose(); sun.shadow.map = null; for (const L of lamps) L.dispose(); hemi.dispose(); },

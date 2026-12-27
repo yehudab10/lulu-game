@@ -16,7 +16,7 @@ export default {
   id, folder, title, opening, script,                             // script = plain data, see below
   pieces: {                                                    // a street, a room: loaded in turn
     people: { files: ["people.glb"], build() {} },             // optional: this one stays the whole chapter
-    room: { files: ["room.glb"], spots: { door: [x, z, turn°, y] },
+    room: { files: ["room.glb"], spots: { door: [x, z, turn°, lift, floor] },
             *build({ THREE, piece, models, low }) { piece.root.add(models.room); yield; return { solids }; } },
   },
   lights: { dawn: { sky, fog: [near, far], hemi: [sky, ground, i], sun: [color, i, [x, y, z]], lamps: [{ at, color, i, range, flicker }], exposure } },
@@ -26,6 +26,7 @@ export default {
 };
 ```
 - **Measures**: metres, ground y = 0, facing +Z, turn in degrees. `solids` = boxes `{ x, z, w, d, h, turn }`: she walks round them, they hide her, the camera stays in front of them; up to 1.15 m high they are seen over. `gray.js › grayPiece({ boxes })` makes a whole street from such a list.
+- **Ground that isn't flat**: `build` also returns `height(x, z, y) → y` (`solids.js › field` makes one from a grid of heights; `grayPiece({ heights })` draws it, see graya's street). `y` = where the one who asks stands, so a house with two floors can answer for the right one. A box has its foot at `y`; what is over her head or under her feet isn't in her way. A spot's `lift` = above the ground there (a thing on a table), `floor` = the height she starts from.
 - **`yield` often** in `build` (about every 5 ms of work). Everything is drawn once unseen before its door opens. **No lights in a piece**: there are 4 lamps, always, set by `lights` (another number of lights means new shaders, in the middle of play).
 - **A person**: `{ obj, update(dt), pose(name), talk(on), look(x, y, z | null), hold(thing | null), dispose() }`. Poses: stand walk sit kneel crouch carry bow. The stage moves `obj` and writes `obj.userData.speed`.
 - **The renderer is yours** during a chapter (tone mapping, shadows, targets); it is put back at the end.
@@ -70,6 +71,9 @@ Website only. The door is fetched by `features/webdoor/` (the only lines in the 
 
 ## Tests
 `SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhands,storygifts`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+
+## Credits
+Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They belong on the chapter's last page (`truth`).
 
 ## Not there yet
 The other hand movements of `script/how-it-plays.md` (listen, walk like everybody, the big bundle, a child's hand), recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, the story's place in the 💾 code.

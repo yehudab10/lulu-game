@@ -29,7 +29,7 @@ export function makeRun(G) {
         for (const w of by) (async () => { for (const s of w.d.path || []) { await G.stroll(w.f, s, w.d.speed || 1.1); await G.sleep(w.d.look ?? 1.2); } w.done = true; })().catch(() => { });
         await G.until(dt => {
             t += dt; const near = spots.findIndex(p => Math.hypot(p[0] - G.her.x, p[1] - G.her.z) < 1); if (inn < 0 && near >= 0) G.offer("use", "Hide", () => { inn = near; G.walk(false); G.her.put(spots[near][0], spots[near][1], G.her.face); G.her.pose("crouch"); talk.goal(""); }); else if (inn >= 0 && t > 1) G.offer("use", "Come out", () => { inn = -1; G.walk(true); G.her.pose(null); }); else G.unoffer("use");
-            let s = 0; for (const w of by) { const q = Math.hypot(G.her.x - w.f.x, G.her.z - w.f.z); s = Math.max(s, inn >= 0 ? (q < 0.8 ? 0.5 : 0) : sees(G.solids, w.d, w.f.x, w.f.z, w.f.h, G.her.x, G.her.z, false)); if (s > 0.2 && q < w.d.see) w.f.p.look(G.her.x, 1.4, G.her.z); else w.f.p.look(null); }
+            let s = 0; for (const w of by) { const q = Math.hypot(G.her.x - w.f.x, G.her.z - w.f.z); s = Math.max(s, inn >= 0 ? (q < 0.8 ? 0.5 : 0) : sees(G.solids, w.d, w.f.x, w.f.z, w.f.h, G.her.x, G.her.z, false, w.f.y, G.her.y)); if (s > 0.2 && q < w.d.see) w.f.p.look(G.her.x, G.her.y + 1.4, G.her.z); else w.f.p.look(null); }
             sus = Math.max(0, Math.min(1, sus + (s > 0 ? (0.35 + s) * (G.set.gentle ? 0.4 : 0.8) : -0.4) * dt)); G.seen = sus; found = sus >= 1; return found || (by.length && by.every(w => w.done)) || t > (H.secs || 60);
         });
         G.seen = 0; G.unoffer("use"); talk.goal(""); G.walk(false); for (const w of by) { w.f.p.look(null); G.halt(w.f); } G.her.pose(null); return found ? b.found : b.unseen;
