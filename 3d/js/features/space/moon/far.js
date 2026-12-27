@@ -84,14 +84,14 @@ const TO = new Q4().setFromAxisAngle(UPY, (SKY.earth.az - (180 - EAZ)) * D), BAC
 const _c3 = new V3(), _sky = {}, LIT = [1, 0.97, 0.92];
 function draw(r, cam) {
     const F = r.mf, o = r.out, dt = F.dt; F.dt = 0; const E = o.earth, K = o.sky, st = o.st, gnd = F.stage === "ground"; st.sun.copy(F.sun); st.sunC.set(...LIT); st.sunK = 1; st.day = F.blue;
-    const far = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(); F.out = far > 3.62; F.C.obj.visible = gnd && F.out;
+    const far = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(); F.out = far > 3.62; F.C.obj.visible = gnd && F.out; if (F.G.glow) { const w = gnd ? sm((far - 3.3) / 2.6) : 0; if (w !== F.glow) { F.glow = w; F.G.glow(w); } }
     if (gnd) { const near = F.out ? clamp((far - 3.6) * 0.3, 0.05, 0.3) : 0.05; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } }
     for (const l of F.lamps) if (l.isDirectionalLight) { l.intensity = 3; l.color.setRGB(...LIT); l.position.copy(F.sun).multiplyScalar(50); } else if (l.isHemisphereLight) { l.intensity = 0.3; l.color.setRGB(0.25, 0.28, 0.36); l.groundColor.setRGB(0.35, 0.55, 0.9).multiplyScalar(F.blue).addScalar(0.4 * F.gray); } else l.intensity = 0;
     if (gnd) { F.G.look({ camera: cam, dt, earth: E, sky: K, renderer: ctx.renderer }); under(F.C.L, F.G.L, 1); eye(F.C.L, cam, F.G.obj); if (r.at === "out" && r.her.obj.parent === F.G.obj) { under(r.hl, F.G.L, 1); r.hl.uVR.value.copy(F.C.L.uVR.value); r.suit.out(true); } return; }
     if (F.stage === "moon") F.G.earthSide(BACK, F.G.turn.lon, F.er);
     F.t = (F.t ?? o.st.o) + dt; E.set(cam, { pos: _c3.copy(F.ed).multiplyScalar(-F.d), rot: F.er, sun: F.sun, t: F.t }); const c0 = CLOUDS + st.o * 0.00016; E.U.uTurn.value = F.stage === "moon" ? 3.84 + F.G.turn.t * 0.0006 : F.turn1 != null ? mix(F.turn1, c0, F.turnK || 0) : c0;
     K.set(Object.assign(_sky, { camera: cam, turn: F.star, sun: F.sun, moon: UPY, day: Math.max(F.blue, 0.55 * F.gray), sunK: 1, sunC: st.sunC, disc: 1, px: ctx.renderer.getPixelRatio(), hide: 0 })); K.moon.visible = false;
-    F.moon.obj.visible = F.stage === "moon" && !!F.see; if (F.moon.obj.visible) F.moon.set(cam, { at: F.at, h: F.h });
+    F.moon.obj.visible = F.stage === "moon" && !!F.see; if (F.moon.obj.visible) F.moon.set(cam, { at: F.at, h: F.h, ball: F.ball || 0, dawn: F.dawn ?? 1 });
 }
 /** The light in the room: blue from Earth, gray from the moon, and the lamp turned down so that the window is the bright thing. */
 const E0 = new V3();
@@ -100,11 +100,14 @@ function skin(r, cam) {
 }
 
 // ── what the parts share ──
-const phase = (r, dt) => { const F = r.mf; F.dt += dt; r.orb += dt * 0.5; r.floaty = r.weight ? 0 : (r.floaty || 0) + dt; r.lens.hand(dt); if (r.phase !== "m_coast") press(r, ""); door(r, ""); if (F.stage === "earth" && r.T - T.part < 42) r.out.booster(r.S.ship, r.T - T.part); };
+const phase = (r, dt) => { const F = r.mf; F.dt += dt; r.orb += dt * 0.5; r.floaty = r.weight ? 0 : (r.floaty || 0) + dt; r.lens.hand(dt); { const p = r.phase; if (p === "m_burn") { const ask = r.quick && !F.rush && r.t > 1.5 && r.t < 6 ? W.skip : ""; press(r, ask); bare(!ask); } else if (p !== "m_coast") press(r, ""); } door(r, ""); if (F.stage === "earth" && r.T - T.part < 42) r.out.booster(r.S.ship, r.T - T.part); };
+/** She has seen it: one press, and the way to the edge of the moon goes four times as fast. The same shot, nothing left out; the last seconds of it at their own pace. */
+function haste(r, dt, P) { const F = r.mf; if (r.quick && P && P.interact && !F.rush && r.word !== W.poke) F.rush = 0.01; if (!F.rush) return dt; F.rush = r.phase === "m_turn" && r.t > PART.turn - 4.5 ? Math.max(0.01, F.rush - dt * 1.6) : Math.min(1, F.rush + dt * 1.6); const x = dt * 3 * F.rush; r.t += x; return dt + x; }
+const talk = (r, w, s) => { if (!r.mf.rush) lulu(r, w, s); };
 const calmK = () => (calm() ? 0.3 : 1);
 /** She holds the rail at the window and hangs in the air (k = 1) or stands on her feet (0) */
 function rail(r, dt, k = 1) {
-    const s = r.secs, b = calmK() * k, F = r.mf, p = r.gp, q = r.gr; F.low = (F.low || 0) + ((1 - k) * 0.10 - (F.low || 0)) * Math.min(1, dt * 1.6); r.her.obj.position.set(p.x + 0.014 * b * Math.sin(s * 0.41), p.y - F.low + 0.030 * b * Math.sin(s * 0.53), p.z + 0.010 * b * Math.sin(s * 0.33 + 1)); r.her.obj.rotation.set(q.x * (0.4 + 0.6 * k) + 0.028 * b * Math.sin(s * 0.37 + 2), q.y + 0.03 * b * Math.sin(s * 0.29), q.z + 0.030 * b * Math.sin(s * 0.31 + 1), "YXZ");
+    const s = r.secs, F = r.mf, b = calmK() * k * (F.calm ?? 1), p = r.gp, q = r.gr; F.low = (F.low || 0) + ((1 - k) * 0.10 - (F.low || 0)) * Math.min(1, dt * 1.6); r.her.obj.position.set(p.x + 0.014 * b * Math.sin(s * 0.41), p.y - F.low + 0.030 * b * Math.sin(s * 0.53), p.z + 0.010 * b * Math.sin(s * 0.33 + 1)); r.her.obj.rotation.set(q.x * (0.4 + 0.6 * k) + 0.028 * b * Math.sin(s * 0.37 + 2), q.y + 0.03 * b * Math.sin(s * 0.29), q.z + 0.030 * b * Math.sin(s * 0.31 + 1), "YXZ");
     r.act.set("look", 0.15 + 0.85 * k, k > 0.5 ? 5 : 16); r.act.look.y += (-r.lens.yaw * 0.5 - r.act.look.y) * Math.min(1, dt * 1.5); r.act.look.x += (0.04 - r.lens.pitch * 0.5 - r.act.look.x) * Math.min(1, dt * 1.5);
 }
 /** The push of an engine: 0…1. Felt in the floor, in the things that hang, in the hands; not heard, but for what rattles */
@@ -126,31 +129,34 @@ function recede(r, s) {
 }
 const near = F => { const rho = Math.asin(1 / F.d) / RHO; F.blue = 0.85 * clamp(F.sun.y * 1.6 + 0.2) * Math.pow(rho, 1.4); F.lamp = 0.45 + 0.55 * rho; };
 /** The second push. */
-PH.m_burn = (r, dt) => {
-    const F = r.mf, s = r.t, k = sm((s - 1.2) / 1.4) * (1 - sm((s - PART.burn + 1.1) / 0.5)); phase(r, dt); bare(true); recede(r, s); push(r, k, dt); rail(r, dt, 1 - k); win(r, 0.8, 0); if (s > 0.2) once(r, "mb0", () => { if (!r.quick) tz(r, W.tz.rail, 3); }); if (s > 1.2) once(r, "mb1", () => { Hum.thunk(0.22); rumble(0.5, 0.4, 220); }); if (s > 2.6) once(r, "mb2", () => lulu(r, one(W.burn), 2.2)); if (s >= PART.burn - 0.7) once(r, "mb3", () => Hum.thunk(0.10));
+PH.m_burn = (r, dt, P) => {
+    dt = haste(r, dt, P); const F = r.mf, s = r.t, k = sm((s - 1.2) / 1.4) * (1 - sm((s - PART.burn + 1.1) / 0.5)); phase(r, dt); recede(r, s); push(r, k, dt); rail(r, dt, 1 - k); win(r, 0.8, 0); if (s > 0.2) once(r, "mb0", () => { if (!r.quick) tz(r, W.tz.rail, 3); }); if (s > 1.2) once(r, "mb1", () => { Hum.thunk(0.22); rumble(0.5, 0.4, 220); }); if (s > 2.6) once(r, "mb2", () => talk(r, one(W.burn), 2.2)); if (s >= PART.burn - 0.7) once(r, "mb3", () => Hum.thunk(0.10));
     if (s >= PART.burn) { push(r, 0, dt); F.gone = F.pot ? F.pot.loose() : null; if (F.gone) { drift(r, 0); r.out.room.add(F.gone); Hum.knock(0.12); rumble(0.3, 0.2, 120); } go(r, "m_coast"); }
 };
 /** It lets go and turns over, slowly, on its way to nowhere */
 function drift(r, s) { const g = r.mf.gone; if (!g) return; if (s > 11) { r.mf.pot.drop(g); r.mf.gone = null; return; } g.position.set(-15 + 2.5 * s, -22 + 3.3 * s + 0.05 * s * s, -30 - 4.6 * s); g.rotation.set(-0.5 - 0.10 * s, 0.4, -0.55 - 0.16 * s); }
 /** The long quiet. */
 PH.m_coast = (r, dt, P) => {
-    const F = r.mf, s = r.t, k = r.cab.kugel, t = tall(); let ask = ""; phase(r, dt); recede(r, s + PART.burn); rail(r, dt, 1); drift(r, s); win(r, 0.6, 0.55 * sm((s - 4) / 7)); if (s > 0.9) once(r, "mc0", () => { if (!r.quick) tz(r, W.tz.gone, 3.2); }); if (s > 5) once(r, "mc1", () => { if (r.quick) return; Hum.whoosh(0.015, 0.5); tz(r, W.tz.far[0], 2.2); });
+    dt = haste(r, dt, P); const F = r.mf, s = r.t, k = r.cab.kugel, t = tall(); let ask = ""; phase(r, dt); recede(r, s + PART.burn); rail(r, dt, 1); drift(r, s); win(r, 0.6, 0.55 * sm((s - 4) / 7)); if (s > 0.9) once(r, "mc0", () => { if (!r.quick) tz(r, W.tz.gone, 3.2); }); if (s > 5) once(r, "mc1", () => { if (r.quick) return; Hum.whoosh(0.015, 0.5); tz(r, W.tz.far[0], 2.2); });
     // the kugel comes by, on its napkin, and for a second there is no Earth
     if (k && k.on) {
         const u = clamp((s - 5.4) / 6.2); if (!F.poked) { const x = mix(t ? 0.62 : 0.95, t ? -0.58 : -0.85, sm(u) * 0.75 + u * 0.25); _v.set(x, (t ? 0.30 : 0.29) + 0.05 * Math.sin(u * 5) - 0.10 * (1 - u), t ? -2.90 : -2.42).sub(k.p).multiplyScalar(s < 5.4 ? 0.7 : 3); k.v.lerp(_v, Math.min(1, dt * 3)); if (u > 0.36 && u < 0.72) ask = W.poke; }
-        if (u > 0.40) once(r, "mc2", () => lulu(r, W.kugel, 2.4)); if (ask && P.interact) { F.poked = s; ask = ""; k.v.set(-0.62, 0.34, 0.22); Hum.touch(0.25); rumble(0.12, 0.2, 60); } if (F.poked && s > F.poked + 0.8) once(r, "mc3", () => lulu(r, W.there, 2));
+        if (u > 0.40) once(r, "mc2", () => talk(r, W.kugel, 2.4)); if (ask && P.interact) { F.poked = s; ask = ""; k.v.set(-0.62, 0.34, 0.22); Hum.touch(0.25); rumble(0.12, 0.2, 60); } if (F.poked && s > F.poked + 0.8) once(r, "mc3", () => talk(r, W.there, 2));
     }
-    press(r, ask); bare(!ask); if (s > PART.coast - 3.4) once(r, "mc4", () => { if (!F.poked) lulu(r, W.small, 1.8); }); if (s >= PART.coast) { press(r, ""); go(r, "m_turn"); }
+    press(r, ask); bare(!ask); if (s > PART.coast - 3.4) once(r, "mc4", () => { if (!F.poked) talk(r, W.small, 1.8); }); if (s > PART.coast - 1.5) once(r, "mc5", () => { if (!r.quick) tz(r, W.tz.far[1], 1.5); }); if (s >= PART.coast) { press(r, ""); go(r, "m_turn"); }
 };
-/** It turns round, and there it is. Nobody says a word and nothing is on the screen. */
-PH.m_turn = (r, dt) => {
-    const F = r.mf, s = r.t, R = r.out.room, t = tall(), A1 = 3.7; phase(r, dt); bare(true); rail(r, dt, 1);
-    if (!F.round) { F.round = true; if (F.gone) { F.pot.drop(F.gone); F.gone = null; } rebase(r, pair(F.ed, F.sun, ahead(EAZ + 124, 18), ahead(SUN.az, SUN.up))); F.q0.copy(R.quaternion); F.see = false; if (!r.quick) tz(r, W.tz.far[1], 1.8); }
-    const u = sm(s / A1); if (s < A1) R.quaternion.copy(F.q0).slerp(facing(4, 30, -13, _q), u); else { const k = run(s - A1, 5.0, 1.2, 2.8), up = sm((s - 10) / 8); facing(mix(4, EAZ - 1.5, up), mix(30, mix(-7.5, -3.2, up), k), -13 * (1 - k), R.quaternion); }
+/** It turns round. The stars go out along a round edge: something is in front of them, and it has no light of its own. She stops moving. Then the first rim catches the sun, then all of them, it is a ball, it is a ground, and Earth
+ *  comes up over it. Nobody says a word and nothing is on the screen. */
+PH.m_turn = (r, dt, P) => {
+    dt = haste(r, dt, P); const F = r.mf, s = r.t, R = r.out.room, t = tall(), A1 = 3.0, A2 = 9.6; phase(r, dt); bare(true); F.calm = 1 - 0.85 * sm((s - 1.4) / 1.2) * (1 - sm((s - 10) / 3)); rail(r, dt, 1);
+    if (!F.round) { F.round = true; if (F.gone) { F.pot.drop(F.gone); F.gone = null; } rebase(r, pair(F.ed, F.sun, ahead(EAZ + 124, 18), ahead(SUN.az, SUN.up))); F.q0.copy(R.quaternion); F.see = false; }
+    // where the window looks: round to the dark edge, with it as it comes nearer, and level at the end
+    const u = sm(s / A1), k = sm((s - A1 + 0.9) / 2.6), up = sm((s - 10) / 8), flat = sm((s - 5.6) / (A2 - 5.6)), look = mix(mix(4, t ? -13 : -17, k), mix(-7.5, -3.2, up), flat); facing(mix(4, EAZ - 1.5, up), look, -13 * (1 - sm((s - 3.5) / 5.5)), F.q1 || (F.q1 = new Q4())); if (s < A1) R.quaternion.copy(F.q0).slerp(F.q1, u); else R.quaternion.copy(F.q1);
     // (she has turned away from Earth: from now on it is where the ground will have it, still under the edge)
-    if (u > 0.93 && F.stage === "earth") { F.stage = "moon"; F.see = true; F.d = FAR; } if (F.stage === "moon") { const up = run(s - 7.6, PART.turn - 7.6, 3, 1.5); F.at = 84 * up; F.h = mix(mix(74, 32, sm((s - 4.2) / 4.4)), 24, sm((s - 8) / 9)); F.el = mix(-21, 3.2, up); ahead(EAZ, F.el, F.ed); ahead(SUN.az, SUN.up, F.sun); }
-    F.gray = 0.62 * sm((s - 4.4) / 2.8); F.blue += ((F.stage === "earth" ? 0.02 : 0.05 * sm((s - 10) / 3)) - F.blue) * Math.min(1, dt * 2.5); F.lamp += ((0.22 + 0.2 * (1 - u)) - F.lamp) * Math.min(1, dt * 1.2); win(r, 0.55, 0.55 + 0.45 * sm(s / 5), mix(t ? 74 : 55, t ? 52 : 38, sm((s - 9) / 8))); if (s > 4.6) once(r, "mt0", () => Hum.breath(0.045)); if (s > 10.6) Hum.music(true, r.secs, 0.9); if (s > 15.2) once(r, "mt1", () => lulu(r, W.rise, 3));
-    if (s >= PART.turn) { F.h0 = F.h; F.el0 = F.el; go(r, "m_down"); }
+    if (u > 0.6 && F.stage === "earth") { F.stage = "moon"; F.see = true; F.d = FAR; }
+    if (F.stage === "moon") { const go1 = run(s - 7.6, PART.turn - 7.6, 3, 1.5); F.ball = 1 - flat; F.dawn = sm((s - 4.3) / 3.0) ** 1.2; F.at = 84 * go1; F.h = mix(mix(84, 32, sm((s - 4.4) / 4.6)), 24, sm((s - 8) / 9)); F.el = mix(-15.5, 3.2, go1) - 26 * F.ball - 5 * (1 - sm((s - 8) / 3)); ahead(EAZ, F.el, F.ed); ahead(SUN.az, SUN.up, F.sun); }
+    F.gray = 0.62 * (F.stage === "moon" ? F.dawn : 0); F.blue += ((F.stage === "earth" ? 0.02 : 0.05 * sm((s - 10) / 3)) - F.blue) * Math.min(1, dt * 2.5); F.lamp += ((0.22 + 0.2 * (1 - u)) - F.lamp) * Math.min(1, dt * 1.2); win(r, 0.55, 0.55 + 0.45 * sm(s / 5), mix(t ? 74 : 55, t ? 52 : 38, sm((s - 9) / 8))); if (s > 4.5) once(r, "mt0", () => Hum.breath(0.045)); if (s > 10.6) Hum.music(true, r.secs, 0.9); if (s > 15.2) once(r, "mt1", () => lulu(r, W.rise, 3));
+    if (s >= PART.turn) { F.calm = 1; F.ball = 0; F.dawn = 1; F.rush = 0; F.h0 = F.h; F.el0 = F.el; go(r, "m_down"); }
 };
 
 // ── the ground ──
@@ -224,7 +230,7 @@ PH.m_back = (r, dt) => {
         // it goes up, the lens over its shoulder, and everything she did today is a few marks in the dust
         if (s < UP.in) { const a = sm((s - 1.2) / 5); way(mix(40, 128, a), 0, _v).multiplyScalar(mix(t ? 17 : 14, t ? 12 : 11, a)); r.lens.in(F.at3); r.lens.reach = [0.42, 0.3]; r.lens.shot([_v.x, mix(-1.6, 6.5, sm((s - 0.9) / 3.2)), _v.z], [-_v.x * 0.35 * a, mix(-1.2, -5.5, sm((s - 1.0) / 2.6)) + 6 * sm((s - 6.2) / 1.4), mix(1, -_v.z * 0.35, a)], t ? 66 : 56, 1.3); }
         else { r.open = true; C.open(true); r.lens.in(r.cab.group); if (r.lens.c.z > 4.6 && s < UP.in + 1.4) r.lens.shot([0, 0.44, 3.9], [0, 0.22, -3], t ? 72 : 58, 2.6); else win(r, 1.9, 0); }
-        if (s < UP.swap) return; rebase(r, BACK); F.stage = "moon"; F.see = true; R.position.set(0, 0, 0); push(r, 0, dt); F.at = 96; F.h = 24; F.d = FAR; G.obj.visible = false; G.cast(C.obj, false); C.open(false); C.flame(0, 0); F.el = SKY.earth.el;
+        if (s < UP.swap) return; rebase(r, BACK); F.stage = "moon"; F.see = true; R.position.set(0, 0, 0); push(r, 0, dt); F.at = 96; F.h = 24; F.d = FAR; F.ball = 0; F.dawn = 1; G.obj.visible = false; G.cast(C.obj, false); C.open(false); C.flame(0, 0); F.el = SKY.earth.el;
     }
     const u = run(s - UP.near, PART.back - UP.near, 4, 3.5); F.d = 1 + (FAR - 1) * Math.pow((NEAR - 1) / (FAR - 1), u); if (s > 12.8) Hum.music(true, r.secs, 0.8);
     if (F.stage === "moon") {
