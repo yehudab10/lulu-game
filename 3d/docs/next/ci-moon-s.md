@@ -15,16 +15,17 @@ Whoever stands on the moon stands on the same one. If somebody else is up there 
 | `shared-puppet.js` | the ground's own way of walking, led along somebody else's way; poses, the eight gestures |
 | `shared-melt.js` | a whole person in one skinned mesh |
 | `shared-light.js` | everybody further off: one draw, limbs turned in the shader; one more for those past 40–60 m |
-| `shared-ships.js` | the others' Kneidels on the ring (`far-ship.js › lightShip`; the one beside her finely) |
+| `shared-ships.js` | the others' Kneidels on the ring, each in its owner's paint; the nearest one finely (within 16 m, let go at 19 m) |
+| `shared-kneidel.js` | what those two look like: the plain one, the fine one, the nose as a stretched gem |
 | `shared-flags.js` | the flags, the first one's sign |
-| `shared-shade.js` | the shadows of all that, laid on the ground once |
+| `shared-shade.js` | the shadows of all that, laid on the ground once; those who walk get theirs anew every frame, in the same draw |
 
 Relay: `server/moon.mjs`, its tests `server/test-moon.mjs`, rows in `world.mjs`, `mp-worker.js`, `local-relay.js`. Outside those: one row at the end of `myPose()` in `features/multiplayer/index.js`, one import in `moon/all.js`.
 Tools: `scripts/space/moon-shared.js` (pictures with made-up people), `scripts/lib/moonpage.js` (a test page onto the ground without the flight). Tests: `moonshared`, `moontwo`, `moonblock`.
 
 ## The wire
 
-No new message and none more: the same update five times a second, with `w = ["moon", x, z, yaw]` and `f = [what she does, 0, height in 8 cm, landing place 0–15 + 16 × the cloth she spread]`. That makes the relay put her into the room `WTMOON` (40 people + 40 listeners, then a second room: people in different rooms don't see each other, and a listener hears only the first).
+No new message and none more: the same update five times a second, with `w = ["moon", x, z, yaw]` and `f = [what she does, 0, height in 8 cm, landing place 0–15 + 16 × the cloth she spread + 32 × her ship's paint]`. Paint: 0 = the company's (whoever flies as crew or guest); else 1 + hull color + 5 × nose, her own rocket's from `site/livery.js`. **The name painted on it isn't sent.** Anything past 60 counts as nonsense. That makes the relay put her into the room `WTMOON` (40 people + 40 listeners, then a second room: people in different rooms don't see each other, and a listener hears only the first).
 
 - **Old copies of the game**: her place on the road goes out as `null` while she is up there, so neither the 2D game nor an older 3D copy puts her on its highway (`moontwo` listens in the lobby as an old copy).
 - **Everything that comes in is clamped or thrown away** (`moonshared` feeds nonsense). Nothing anybody typed is shown but the filtered username.
@@ -82,7 +83,8 @@ No migration: the same Board object makes two small tables, `moon` and `moon_fir
 - Not seen on a real phone, and not with more than two real players: five and more were made-up people on one page.
 - The 41st player gets a second room and doesn't see the first forty; Times Square hears the first room only.
 - `moon: 1` has only run on the local relay. Reads on the real one are worked out, not measured.
-- The light ships are plainer than the fine one beside them (a flat brown door, a diamond for a knob). Close up on LOW that is what she gets.
+- LOW has no fine ship: there every one is the plain one (216 triangles), with a framed door and round corners.
+- The name on somebody's ship isn't shown (it isn't sent).
 - Laid shadows are one flat color, and they don't fall on people or on each other's ships.
 - Footprints seen at a flat angle break up into black dots (the ground's own mesh, `ground-prints.js`).
 - Names of people who sit close together overlap.

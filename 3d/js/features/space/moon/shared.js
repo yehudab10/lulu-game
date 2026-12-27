@@ -15,8 +15,10 @@ import * as There from "./there.js";
 import { Spread } from "./there-things.js";
 import * as Net from "./shared-net.js";
 import { GAP, MAX, flagIn, flagOut, ground, mySlot, printsIn, printsRound, SIGN, wireIn, wireOut } from "./shared-rules.js";
-import { Folk } from "./shared-folk.js";
+import { Folk, LIGHT, MANY } from "./shared-folk.js";
 import { firstSign, flagField, oneFlag } from "./shared-flags.js";
+import { HULLS, NOSES } from "../ways/ways-data.js";
+import * as Livery from "../site/livery.js";
 import { shipSteps } from "./shared-ships.js";
 import { Shade } from "./shared-shade.js";
 import { EM } from "./shared-puppet.js";
@@ -32,11 +34,13 @@ export const switchOn = () => { const W = ctx.worldClock; return !!(W && W.flags
 const PHASE = { m_down: "down", m_out: "ladder", m_in: "ladder", m_back: "up" };
 /** What she does, as one word: there.js says it (r.moon.hold.act), the way out and back in are the phases' own */
 function doing(r) { const M = r.moon; if (PHASE[r.phase]) return PHASE[r.phase]; const a = M && M.hold && M.hold.act; return typeof a === "string" ? a : "walk"; }
+/** Her own ship's paint and nose, when that is what she came in; its name stays at home */
+function myPaint(r) { if (r.paint1 == null) { let n = 0; try { const h = r.way === "own" || r.role === "owner" ? ctx.space.ways.hull() : null, c = h ? Livery.code(h) : null; n = c == null ? 0 : 1 + c % (HULLS.length * NOSES.length); } catch (e) { n = 0; } r.paint1 = n; } return r.paint1; }
 /** multiplayer/index.js › myPose, every frame: her place on the moon, or null (she isn't on it: everything as always). What only makes sense down on the road stays down there */
 const NOT = { sp: 0, foot: true, driving: false, sending: true, hidden: false, vk: "car", pe: null, az: null, ec: null, cl: null, ch: 0, hi: null, hw: null, ha: null, dl: null, dm: null, mh: null, jy: 0, ot: null, dc: null, hn: null, ev: null, cc: null, in: null, ic: null };
 export function wire() {
     const r = RD.on, M = r && r.to === "moon" && r.moon; if (!M || !M.G) return null; const p = r.phase; if (!M.on && !PHASE[p]) return null; if (p === "m_back" && r.t > 9) return null;
-    const m = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z, yaw: 0, air: 0 }, W = M.on && M.W, o = wireOut({ x: m.x, z: m.z, yaw: m.yaw, air: W && W.air && W.leap ? m.air : 0, act: doing(r), slot: ST.slot < 0 ? 15 : ST.slot, cloth: M.cloth || (There.T.r === r && There.T.cloth) });
+    const m = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z, yaw: 0, air: 0 }, W = M.on && M.W, o = wireOut({ x: m.x, z: m.z, yaw: m.yaw, air: W && W.air && W.leap ? m.air : 0, act: doing(r), slot: ST.slot < 0 ? 15 : ST.slot, cloth: M.cloth || (There.T.r === r && There.T.cloth), paint: myPaint(r) });
     // (s: NaN goes out as null: the old 2D game, which draws everybody it hears by how far down the road they are, then draws nobody)
     return Object.assign({}, NOT, { s: NaN, d: 0, zone: "moon", lx: m.x, lz: m.z, h: m.yaw, w: o.w, f: o.f });
 }
@@ -76,7 +80,7 @@ export const cloths = () => ST.L.filter(N => N.cloth && !N.inside).map(N => ({ u
 // ── on the ground ──
 /** All of it that will ever be drawn, hidden, a piece at a time while she coasts (what is added to a scene gets its shaders then, core/warm.js): nothing is new when she comes down, or when somebody arrives. After a refresh: at once */
 function* make(S) {
-    const { G, t } = S; S.folk = new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); S.walked.add(uid); }); S.folk.words = words; yield; S.shade = new Shade(G); yield; S.ships = yield* shipSteps(G, t, S.shade); yield; S.field = flagField(G, t, SHOW[t], S.shade); yield; S.sign = firstSign(G, "", false); S.sign.obj.visible = false; yield;
+    const { G, t } = S; S.shade = new Shade(G, LIGHT[t] + MANY[t]); yield; S.folk = new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); S.walked.add(uid); }, S.shade); S.folk.words = words; yield; S.ships = yield* shipSteps(G, t, S.shade); yield; S.field = flagField(G, t, SHOW[t], S.shade); yield; S.sign = firstSign(G, "", false); S.sign.obj.visible = false; yield;
     S.tag = new NameTag(); S.tag.sp.visible = false; G.obj.add(S.tag.sp); S.bub = new Bubble(); S.bub.sp.visible = false; G.obj.add(S.bub.sp); yield; S.cloth = new Spread(G, SPOT.picnic, There.table.seats[0].yaw, 0); S.cloth.lie(); S.cloth.mesh.visible = false; S.made = true;
 }
 const slice = () => new Promise(q => requestAnimationFrame(q));
@@ -93,7 +97,7 @@ function layFlags(S) {
     const one = ST.first && (Net.blocked(ST.first.name) ? "" : ST.first.name); if (ST.first && (!S.signed || S.one !== one)) { const was = S.sign; S.one = one; S.sign = firstSign(S.G, one); S.signed = true; was.dispose(); }
 }
 /** Whose flag is it? Written over the nearest one, when she stands by it */
-function nameNear(S, me, cam) { let b = null, d = 4.2; for (const f of S.flags || []) if (f.name) { const q = Math.hypot(f.x - me.x, f.z - me.z); if (q < d) { d = q; b = f; } } if (!b || (S.t === "low" && S.folk.labels >= 2)) { S.tag.sp.visible = false; return; } S.tag.set(b.name, "#F2B93B", null); const s = S.tag.sp, k = 0.46 * S.tag.base; s.scale.set(k, k * S.tag.aspect, 1); s.material.opacity = Math.min(1, (4.2 - d) * 1.6); s.position.set(b.x + Math.cos(b.yaw) * 0.5, S.G.h(b.x, b.z) + 2.42, b.z - Math.sin(b.yaw) * 0.5); s.visible = true; void cam; }
+function nameNear(S, me, cam) { let b = null, d = 4.2; for (const f of S.flags || []) if (f.name) { const q = Math.hypot(f.x - me.x, f.z - me.z); if (q < d) { d = q; b = f; } } if (!b || (S.t === "low" && S.folk.labels >= S.folk.most)) { S.tag.sp.visible = false; return; } S.tag.set(b.name, "#F2B93B", null); const s = S.tag.sp, k = 0.46 * S.tag.base; s.scale.set(k, k * S.tag.aspect, 1); s.material.opacity = Math.min(1, (4.2 - d) * 1.6); s.position.set(b.x + Math.cos(b.yaw) * 0.5, S.G.h(b.x, b.z) + 2.42, b.z - Math.sin(b.yaw) * 0.5); s.visible = true; void cam; }
 export function step(dt, cam) {
     const r = RD.on, M = r && r.to === "moon" && r.moon, G = M && M.G, live = G && (M.on || PHASE[r.phase]) && !(r.phase === "m_back" && r.t > 9); let S = ST.on; if (S && (!live || S.G !== G)) { if (!live && S.r === r && G) { S.away = (S.away || 0) + dt; if (S.away < 1) return; } shut(S); S = null; } if (!live) { if (G && !S && !ST.next && r.phase === "m_coast" && r.t > 1.5) ready(r, G); return; } if (!S) S = open(r, G); S.away = 0;
     const a = performance.now(), me = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z }, L = ST.L = online() || Net.netDebug.fake ? Net.here(dt) : [];
@@ -103,10 +107,10 @@ export function step(dt, cam) {
     { const bk = Net.blockKey(), h = Net.gone(); if (bk !== S.bk || h !== S.hk) { S.bk = bk; S.hk = h; S.stale = true; } for (const uid of S.walked) if (Net.hides(uid)) { S.walked.delete(uid); S.dirty.set(uid, null); } }
     laid(S, L, r); apart(L, me, M.on); S.folk.step(dt, L, me, cam);
     // their ships: down out of the black as they land, up again as they go
-    if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } S.ships.step(me); }
+    if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k), paint: N.paint }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3) + ":" + e.paint).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } S.ships.step(me, dt); }
     // prints: not more than three times a second, the mesh is written anew each time
     if ((S.printT -= dt) <= 0 && S.dirty.size) { S.printT = 0.33; for (const [uid, l] of S.dirty) G.prints.others("w:" + uid, l); S.dirty.clear(); }
-    const c = ctx.mp && ctx.mp.notes && Net.inRoom() ? ctx.mp.notes().size : 0; if (c !== S.noteN || L.length !== S.len) { S.noteN = c; S.len = L.length; S.stale = true; } if (S.stale) layFlags(S); nameNear(S, me, cam); S.sign.obj.visible = !!S.signed && Math.hypot(me.x - SIGN.x, me.z - SIGN.z) < 32; if (M.on) mine(r);
+    const c = ctx.mp && ctx.mp.notes && Net.inRoom() ? ctx.mp.notes().size : 0; if (c !== S.noteN || L.length !== S.len) { S.noteN = c; S.len = L.length; S.stale = true; } if (S.stale) layFlags(S); nameNear(S, me, cam); S.sign.obj.visible = !!S.signed && Math.hypot(me.x - SIGN.x, me.z - SIGN.z) < 32; S.folk.room(S.sign.obj.visible); if (M.on) mine(r);
     // hers goes out: the note when it stands (and once more with the prints of the walk home), the relay's row twenty seconds later or when she climbs in
     if (ST.flag && M.on) { ST.noteT = (ST.noteT || 0) + dt; if (!ST.noteAt && ST.noteT > 2) { ST.noteAt = now(); ST.noteT = 0; note(G); S.putT = 20; } } if (!S.putT && M.on && now() - S.born > 25) S.putT = 0.01; if (S.putT > 0 && (S.putT -= dt) <= 0) { S.putT = -1; put(G); } if (r.phase === "m_in" && !S.last) { S.last = true; if (ST.noteAt) note(G); if (ST.flag) put(G); }
     const ms = performance.now() - a; ST.cost += (ms - ST.cost) * 0.05; ST.peak = Math.max(ST.peak, ms);
@@ -120,6 +124,6 @@ for (const h of ["prerender", "prerenderView"]) hook(h, (dt, cam) => { if (!ST.h
 if (ctx.space && ctx.space.moon) Object.assign(ctx.space.moon, { wire, wave });
 // (there.js asks `free` and `seated` here itself. The two files import each other: nothing of There may be read while this one loads)
 /** What is drawn of it: [draws, triangles], the live shadow of the nearest one counted twice (tools and tests; a sprite is a draw of two) */
-function bill() { const S = ST.on, l = {}; let d = 0, t = 0; if (!S) return null; const add = (k, o) => { let a = 0, b = 0; o.traverseVisible(m => { if (!(m.isMesh || m.isSprite) || !m.layers.test(ctx.camera.layers)) return; const g = m.geometry, n = m.isSprite ? 2 : (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); if (n) { a++; b += n; } }); if (!a) return; l[k] = [(l[k] ? l[k][0] : 0) + a, (l[k] ? l[k][1] : 0) + b]; d += a; t += b; };
-    for (const F of S.folk.F.values()) add("whole", F.obj); if (S.folk.cast) add("live shadow", S.folk.cast.obj); for (const m of S.G.obj.children) if (/^Moon_(light|dots|walkers_shade|ships|ship_near|shade|flags|first)$/.test(m.name)) add(m.name.slice(5), m); for (const O of S.folk.O.values()) { add("names", O.tag.sp); if (O.bub) add("names", O.bub.sp); } if (S.tag) add("names", S.tag.sp); return { draws: d, tris: Math.round(t), l }; }
+function bill() { const S = ST.on, l = {}; let d = 0, t = 0; if (!S) return null; const add = (k, o) => { let a = 0, b = 0; o.traverseVisible(m => { if (!(m.isMesh || m.isSprite) || !m.layers.test(ctx.camera.layers)) return; const g = m.geometry, n = m.isSprite ? 2 : (g.index ? Math.min(g.index.count, g.drawRange.count) : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); if (n) { a++; b += n; } }); if (!a) return; l[k] = [(l[k] ? l[k][0] : 0) + a, (l[k] ? l[k][1] : 0) + b]; d += a; t += b; };
+    for (const F of S.folk.F.values()) add("whole", F.obj); if (S.folk.cast) add("live shadow", S.folk.cast.obj); for (const m of S.G.obj.children) if (/^Moon_(light|dots|ships|ship_near|shade|flags|first)$/.test(m.name)) add(m.name.slice(5), m); for (const O of S.folk.O.values()) { add("names", O.tag.sp); if (O.bub) add("names", O.bub.sp); } if (S.tag) add("names", S.tag.sp); return { draws: d, tris: Math.round(t), l }; }
 export const sharedDebug = { bill, ST, Net, put, note, fetchList, layFlags, wireIn, SHOW };
