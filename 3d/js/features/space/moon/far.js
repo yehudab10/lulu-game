@@ -40,7 +40,7 @@ const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", mine = r => r.to === "
 
 // ── getting ready: while she is in the lift and the straps ──
 later.forEach((f, i) => { later[i] = (r, ...a) => (r.to === "moon" ? Promise.resolve() : f(r, ...a)); });               // (nobody visits Far Rockaway on the way to the moon)
-const part = r => r.mf || (r.mf = { on: false, ready: false, stage: "", d: NEAR, ed: new V3(0, -1, 0), er: new Q4(), star: new Q4(), sun: new V3(0, 1, 0), blue: 1, gray: 0, lamp: 1, dt: 0, at: 0, h: 60, el: 0, y: 0, q0: new Q4(), at3: new THREE.Object3D() });
+const part = r => r.mf || (r.mf = { on: false, ready: false, stage: "", d: NEAR, ed: new V3(0, -1, 0), er: new Q4(), star: new Q4(), sun: new V3(0, 1, 0), blue: 1, gray: 0, lamp: 1, beam: 1, swell: 0, dt: 0, at: 0, h: 60, el: 0, y: 0, q0: new Q4(), at3: new THREE.Object3D() });
 /** All of it that needs no net, a piece at a time: whoever is in a hurry (land) runs the same generator to its end. */
 function* make(r) {
     const F = r.mf, t = tier(), sc = r.out.scene; F.at3.name = "Moon_chase"; sc.add(F.at3); r.trash.push({ dispose() { undress(r); if (F.on) give(r); F.at3.removeFromParent(); if (F.gone) F.pot.drop(F.gone); for (const x of [F.moon, F.C, F.G, F.inn && F.inn.few !== F.inn.all && F.inn.few]) if (x) x.dispose(); } });
@@ -78,7 +78,7 @@ function take(r) {
 }
 /** And back: the ride finds everything as it left it, over Earth. */
 function give(r) {
-    const F = r.mf, o = r.out; if (!F || !F.on) return; F.on = false; F.stage = ""; if (F.inn) F.inn.m.geometry = F.inn.all; o.draw = F.draw0; r.skin = F.skin0; r.lean = null; r.re = null; r.weight = 0; r.shake = null; r.vac = 0; r.at = null; r.open = r.inside = true; o.room.position.set(0, 0, 0); o.room.rotation.set(-r.pr.pitch, 0, 0, "XYZ"); o.room.updateMatrixWorld(true); r.cab.group.visible = true; r.cab.swing(0); r.suit.out = F.suit0; r.suit.out(false); r.lens.troll = 0;
+    const F = r.mf, o = r.out; if (!F || !F.on) return; F.on = false; F.stage = ""; F.beam = 1; F.swell = 0; if (F.inn) F.inn.m.geometry = F.inn.all; o.draw = F.draw0; r.skin = F.skin0; r.lean = null; r.re = null; r.weight = 0; r.shake = null; r.vac = 0; r.at = null; r.open = r.inside = true; o.room.position.set(0, 0, 0); o.room.rotation.set(-r.pr.pitch, 0, 0, "XYZ"); o.room.updateMatrixWorld(true); r.cab.group.visible = true; r.cab.swing(0); r.suit.out = F.suit0; r.suit.out(false); r.lens.troll = 0;
     F.C.obj.visible = false; F.moon.obj.visible = false; F.G.pod(null); F.G.cast(F.C.obj, false); F.G.obj.visible = false; o.sky.moon.visible = true; o.earth.obj.visible = true; r.moon.on = false; document.body.classList.remove("sp-steer"); if (!r.over) sky(r);
 }
 /** The same picture in other axes. v → A·v for everything there is: the room, Earth, the sun, the stars. Whoever looks out sees nothing. */
@@ -104,7 +104,7 @@ function draw(r, cam) {
 /** The light in the room: blue from Earth, gray from the moon, and the lamp turned down so that the window is the bright thing. */
 const E0 = new V3();
 function skin(r, cam) {
-    const F = r.mf; if (F.skin0) F.skin0(cam); if (!r.open || r.at === "out") return; const U = r.cab.L, k = F.lamp; E0.set(0.58, 0.88, 1.42).multiplyScalar(0.03 + F.blue); E0.x += 1.0 * F.gray; E0.y += 0.965 * F.gray; E0.z += 0.91 * F.gray; U.uRWinC.value[0].copy(E0).multiplyScalar(1.15); U.uRWinC.value[1].copy(E0).multiplyScalar(0.55); U.uRWinC.value[2].copy(E0).multiplyScalar(0.10); U.uRAmb.value.set(0.25, 0.232, 0.215).multiplyScalar(0.35 + 0.65 * k).addScaledVector(E0, 0.085); U.uRLamp.value.multiplyScalar(k); under(r.hl, U, 1);
+    const F = r.mf; if (F.skin0) F.skin0(cam); if (!r.open || r.at === "out") return; const U = r.cab.L, k = F.lamp; E0.set(0.58, 0.88, 1.42).multiplyScalar(0.03 + F.blue); E0.x += 1.0 * F.gray; E0.y += 0.965 * F.gray; E0.z += 0.91 * F.gray; if (F.swell) { E0.x += 0.85 * F.swell; E0.y += 0.60 * F.swell; E0.z += 0.26 * F.swell; } if (F.beam < 1) U.uRSunC.value.multiplyScalar(F.beam); U.uRWinC.value[0].copy(E0).multiplyScalar(1.15); U.uRWinC.value[1].copy(E0).multiplyScalar(0.55); U.uRWinC.value[2].copy(E0).multiplyScalar(0.10); U.uRAmb.value.set(0.25, 0.232, 0.215).multiplyScalar(0.35 + 0.65 * k).addScaledVector(E0, 0.085); U.uRLamp.value.multiplyScalar(k); under(r.hl, U, 1);
 }
 
 // ── what the parts share ──
@@ -164,8 +164,9 @@ PH.m_turn = (r, dt, P) => {
     // (she has turned away from Earth: from now on it is where the ground will have it, still under the edge)
     if (u > 0.6 && F.stage === "earth") { F.stage = "moon"; F.see = true; F.d = FAR; }
     if (F.stage === "moon") { const go1 = run(s - 7.6, PART.turn - 7.6, 3, 1.5); F.ball = 1 - flat; F.dawn = sm((s - 4.3) / 3.0) ** 1.2; F.at = 84 * go1; F.h = mix(mix(84, 32, sm((s - 4.4) / 4.6)), 24, sm((s - 8) / 9)); F.el = mix(-15.5, 3.2, go1) - 26 * F.ball - 5 * (1 - sm((s - 8) / 3)); ahead(EAZ, F.el, F.ed); ahead(SUN.az, SUN.up, F.sun); }
-    F.gray = 0.62 * (F.stage === "moon" ? F.dawn : 0); F.blue += ((F.stage === "earth" ? 0.02 : 0.05 * sm((s - 10) / 3)) - F.blue) * Math.min(1, dt * 2.5); F.lamp += ((0.22 + 0.2 * (1 - u)) - F.lamp) * Math.min(1, dt * 1.2); win(r, 0.55, 0.55 + 0.45 * sm(s / 5), mix(t ? 74 : 55, t ? 52 : 38, sm((s - 9) / 8))); if (s > 4.5) once(r, "mt0", () => Hum.breath(0.045)); if (s > 10.6) Hum.music(true, r.secs, 0.9); if (s > 15.2) once(r, "mt1", () => lulu(r, W.rise, 3));
-    if (s >= PART.turn) { F.calm = 1; F.ball = 0; F.dawn = 1; F.rush = 0; F.h0 = F.h; F.el0 = F.el; go(r, "m_down"); }
+    // (the sun goes by behind her while it turns: not as a flash over the brass but as a slow warm breath; not at all for whoever wants it calm)
+    F.beam = Math.max(1 - sm(s / 0.8), sm((s - 4.2) / 2)); F.swell = calm() ? 0 : 0.55 * Math.exp(-(((s - 1.9) / 0.7) ** 2)); F.gray = 0.62 * (F.stage === "moon" ? F.dawn : 0); F.blue += ((F.stage === "earth" ? 0.02 : 0.05 * sm((s - 10) / 3)) - F.blue) * Math.min(1, dt * 2.5); F.lamp += ((0.22 + 0.2 * (1 - u)) - F.lamp) * Math.min(1, dt * 1.2); win(r, 0.55, 0.55 + 0.45 * sm(s / 5), mix(t ? 74 : 55, t ? 52 : 38, sm((s - 9) / 8))); if (s > 4.5) once(r, "mt0", () => Hum.breath(0.045)); if (s > 10.6) Hum.music(true, r.secs, 0.9); if (s > 15.2) once(r, "mt1", () => lulu(r, W.rise, 3));
+    if (s >= PART.turn) { F.calm = F.beam = 1; F.swell = 0; F.ball = 0; F.dawn = 1; F.rush = 0; F.h0 = F.h; F.el0 = F.el; go(r, "m_down"); }
 };
 
 // ── the ground ──
