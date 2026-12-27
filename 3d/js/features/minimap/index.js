@@ -133,21 +133,26 @@ function work(ms) {
     if (M.front) M.front.c.classList.remove("front"); M.front = J.t; M.front.c.classList.add("front"); M.last.x = 1e9; M.dotT = 9;
 }
 
+/** (what each part of the work took at most, ms: debug.view().ms.part) */
+const part = (k, t) => { const d = performance.now() - t, q = M.ms.part || (M.ms.part = {}); if (!(q[k] >= d)) q[k] = +d.toFixed(2); };
 // ── a frame ──────────────────────────────────────────────────────────────
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _v = ctx.THREE ? new ctx.THREE.Vector3() : null;
 function show(v) { if (v !== M.shown) { M.shown = v; M.el.classList.toggle("on", v); if (!v) { M.job = null; M.spotT = 9; } } }
+/** Its place on the screen (called right after the HUD's own pass). */
+function place() {
+    const t1 = performance.now(), at = settle(Math.min(1, M.spotT), S.big, !isOn()); M.spotT = 0; M.at = at; M.busy = true;
+    if (at) layout(at); else show(false);
+    part("spot", t1);
+}
 function tick(dt) {
     if (!M.el) return;
     const P = input.pressed; if (P && P.minimap && !ctx.paused && moment() && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) { toggle(); rumble && rumble(0.15, 0.1, 60); P.minimap = false; }
     if (!moment()) { M.liveT = 0; if (M.shown) show(false); return; }
     if (ctx.paused) return;
-    M.liveT += dt; const open = isOn();
-    // (the HUD first, then it: a moment after every change)
-    if ((M.spotT += dt) > (M.shown ? 0.4 : 0.25)) {
-        const at = settle(Math.min(1, M.spotT), S.big, !open); M.spotT = 0;
-        if (!at) { show(false); return; }
-        M.at = at; layout(at);
-    }
+    M.liveT += dt;
+    // (one of its jobs a frame, and none in a frame that's late already: look for its place · a slice of the ground · the dots)
+    let free = !M.busy && (dt < 0.045 || ctx.TEST || ++M.waited > 4); M.busy = false; if (free) M.waited = 0;
+    M.spotT += dt;
     if (!M.at) return;
     if (M.at.fold) { show(true); return; }
     if (M.liveT < WORK.wait && !M.front) { show(false); return; }
@@ -166,18 +171,18 @@ function tick(dt) {
     const fy = M.D * (S.north ? 0.5 : foot ? 0.56 : 0.64); M.fy = M.fy == null || far ? fy : M.fy + (fy - M.fy) * (1 - Math.exp(-dt * 4)); M.fx = M.D / 2;
     const nt = ctx.atmos ? ctx.atmos.night || 0 : 0; M.night = M.night ? nt > 0.42 : nt > 0.58;
     if (!M.job && want(aim)) start(aim, foot ? 0 : ctx.car.vx || 0, foot ? 0 : ctx.car.vz || 0);
-    if (M.job) work(WORK.ms);
+    if (M.job && free) { free = false; const t1 = performance.now(); work(WORK.ms); part("ground", t1); }
     const f = M.front, L = M.last; if (!f || !f.ok) { show(false); return; }
     show(true); if (M.nightOn !== M.night) { M.nightOn = M.night; M.el.classList.toggle("night", M.night); }
     if (Math.abs(M.pos.x - L.x) * M.z > 0.12 || Math.abs(M.pos.z - L.z) * M.z > 0.12 || Math.abs(M.H - L.H) > 0.002 || Math.abs(M.z - L.z0) > 0.0008 || L.fy !== M.fy) {
         L.x = M.pos.x; L.z = M.pos.z; L.H = M.H; L.z0 = M.z; L.fy = M.fy; M.ms.moves = (M.ms.moves || 0) + 1;
         const q = f.S / 2; f.c.style.transform = `translate(${M.fx.toFixed(2)}px,${M.fy.toFixed(2)}px) rotate(${M.H.toFixed(4)}rad) scale(${(M.z / f.k).toFixed(4)}) translate(${(-q + (M.pos.x - f.cx) * f.k).toFixed(2)}px,${(-q + (M.pos.z - f.cz) * f.k).toFixed(2)}px)`;
     }
-    if ((M.dotT += dt) >= 1 / (M.turn > 0.5 ? WORK.turnHz : WORK.hz) - 0.004) {
-        const since = Math.min(2, M.dotT); M.dotT = 0; const news = gather(since, M.pos, reach, sail ? gate(sail) : null); follow(sail || air ? null : seen.goal, M.pos.x, M.pos.z, face, !foot, 420, since);
-        const V = M.view; V.g = M.dg; V.D = M.D; V.U = M.U; V.fx = M.fx; V.fy = M.fy; V.z = M.z; V.H = M.H; V.x = M.pos.x; V.z0 = M.pos.z; V.face = face; V.north = -north; V.t = ctx.time;
+    M.dotT += dt; if (free && M.dotT >= 1 / (M.turn > 0.5 ? WORK.turnHz : WORK.hz) - 0.004) {
+        const since = Math.min(2, M.dotT); M.dotT = 0; let t1 = performance.now(); const news = gather(since, M.pos, reach, sail ? gate(sail) : null); part("gather", t1); t1 = performance.now(); follow(sail || air ? null : seen.goal, M.pos.x, M.pos.z, face, !foot, 420, since);
+        part("route", t1); t1 = performance.now(); const V = M.view; V.g = M.dg; V.D = M.D; V.U = M.U; V.fx = M.fx; V.fy = M.fy; V.z = M.z; V.H = M.H; V.x = M.pos.x; V.z0 = M.pos.z; V.face = face; V.north = -north; V.t = ctx.time;
         // (nothing moved, nothing blinks, nothing new: the last picture stands)
-        if (news || M.drawnMove !== M.ms.moves || M.drawnFace !== face || seen.goal || seen.cops.length || seen.friends.length) { M.drawnMove = M.ms.moves; M.drawnFace = face; draw(V); M.ms.draws++; }
+        if (news || M.more || M.drawnMove !== M.ms.moves || M.drawnFace !== face || seen.goal || seen.cops.length || seen.friends.length) { M.drawnMove = M.ms.moves; M.drawnFace = face; M.more = !draw(V); M.ms.draws++; part("draw", t1); }
     }
     const ms = performance.now() - t0; M.ms.tick = Math.max(M.ms.tick, ms); M.ms.sum += ms; M.ms.frames++;
 }
@@ -196,6 +201,7 @@ function layout(at) {
 }
 hook("tick", dt => { try { tick(dt); } catch (e) { if (!M.err) { M.err = e; console.error("[minimap]", e); } } });
 on("boot", build);
+H.onFit(() => { if (!M.el || !M.liveT || ctx.paused || M.spotT < (M.shown ? 0.38 : 0.15)) return; place(); });
 const anew = () => { forget(); forgetPlaces(); M.job = null; M.spotT = 9; M.H = null; if (M.front) M.front.town = ""; };
 for (const e of ["run:start", "town:enter", "town:leave"]) on(e, anew);
 on("pins:found", forgetPlaces); on("party:status", () => { if (!(ctx.party && ctx.party.active)) seen.friends = []; }); on("device", () => { again(); M.spotT = 9; });

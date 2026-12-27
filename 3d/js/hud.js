@@ -564,7 +564,7 @@ export function notifyTick(dt) {
     }
     for (const b of NT.bq) b.age += dt;
     pumpBanners();
-    if ((FIT.t -= dt) <= 0) { FIT.t = 0.2; fitHud(); }
+    if ((FIT.t -= dt) <= 0) { FIT.t = 0.2; fitHud(); if (afterFit) { try { afterFit(); } catch (e) { console.error("[hud] after fit", e); } } }
 }
 
 // ── keep clear (ci/hudfit) ───────────────────────────────────────────────
@@ -995,6 +995,9 @@ function fitMain() {
  *  turning on, ⚙️ HUD size) — the big-screen zoom grew the pills over the left slot until the next tick (streets tv-1080). */
 export function refit() { FIT.t = 0; }
 addEventListener("resize", refit);
+/** The mini-map looks for its place right after the HUD has laid itself out: everything has just been measured, so reading it again costs next to nothing. */
+let afterFit = null;
+export function onFit(fn) { afterFit = fn; }
 /** One keep-clear pass over the HUD (every 0.2 s of game time, and when a banner / prompt shows). */
 export function fitHud() {
     if (el.hud.classList.contains("hidden")) return;

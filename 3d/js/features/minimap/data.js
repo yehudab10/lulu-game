@@ -14,7 +14,7 @@ export const REACH = { foot: { r: 58, v: 1.6, max: 80 }, town: { r: 88, v: 2.4, 
 /** The map's side in CSS px: [small, big] per kind of screen; `min`: smaller than this it folds into its button. */
 export const SIZE = { phone: [108, 124], desk: [156, 200], tv: [210, 264], min: 78, button: 44 };
 /** Work a frame may do for it (ms) · how long after she can move it begins (s) · the moving dots: per second, and while she turns. */
-export const WORK = { ms: 2, wait: 1.6, hz: 12, turnHz: 30 };
+export const WORK = { ms: 1.2, wait: 1.6, hz: 12, turnHz: 30 };
 
 const FAR = 900, box = (x, z, w, d) => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 }), row = (z0, z1) => ({ x0: -FAR, x1: FAR, z0, z1 });
 /** water · sand · park · block (a lot something stands on, a pier) · house (a footprint) · poly (a footprint as points) · ground: what is under all of it. */

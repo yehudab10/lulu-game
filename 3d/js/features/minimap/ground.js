@@ -147,7 +147,9 @@ function* drawHighway(V, inTown) {
         // (all the edges first, then all the ground: a line only where something ends)
         for (const [w, col] of [["lots", pal.lot], ["lanes", pal.ramp]]) {
             for (const C of list) if (C.n) { metres(V, C); g.strokeStyle = pal.streetEdge; g.lineWidth = m(2.4); g.stroke(C[w]); }
+            yield;
             for (const C of list) if (C.n) { metres(V, C); g.fillStyle = g.strokeStyle = col; g.fill(C[w]); g.lineWidth = m(0.7); g.stroke(C[w]); }
+            yield;
         }
         yield;
     }
@@ -165,17 +167,19 @@ function* drawHighway(V, inTown) {
         metres(V, o); for (const [col, b] of AIRPORT) { const w = [[b.f0, b.r0], [b.f1, b.r0], [b.f1, b.r1], [b.f0, b.r1]].map(([f, r]) => A.spot(f, r)); if (!w[0]) break;
             g.beginPath(); w.forEach((e, i) => (i ? g.lineTo(e.x - o.x, e.z - o.z) : g.moveTo(e.x - o.x, e.z - o.z))); g.closePath(); g.fillStyle = pal[col]; g.fill(); if (col === "house") { g.strokeStyle = pal.houseEdge; g.lineWidth = m(1); g.stroke(); } }
     }
-    const q = new Path2D(), t = new Path2D(); let n = 0, nt = 0;
+    yield;
+    const q = new Path2D(), t = new Path2D(); let n = 0, nt = 0, seen = 0;
     for (const c of ctx.world.chunks.values()) {
         if (c.s1 < s0 || c.s0 > s1 || !c.colliders) continue;
         for (const h of c.colliders) {
+            if (++seen % 120 === 0) yield;
             const x = h.x - o.x, z = h.z - o.z;
             if (h.kind === "tree") { const r = Math.max(2.4, h.r * 3); t.moveTo(x + r, z); t.arc(x, z, r, 0, 6.2832); nt++; }
             else if (h.r >= 0.9 && !h.off && !SMALL.test(h.kind || "") && !/^cop/.test(h.kind || "")) { q.moveTo(x + h.r, z); q.arc(x, z, h.r, 0, 6.2832); n++; }
         }
     }
-    metres(V, o);
-    if (nt) { g.fillStyle = pal.tree; g.fill(t); }
+    yield; metres(V, o);
+    if (nt) { g.fillStyle = pal.tree; g.fill(t); yield; metres(V, o); }
     if (n) { g.strokeStyle = pal.houseEdge; g.lineWidth = m(1.8); g.stroke(q); g.fillStyle = pal.house; g.fill(q); }
 }
 

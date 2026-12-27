@@ -9,7 +9,7 @@ import { eachBeacon as eachLight } from "../openworld/marks.js";
 import { beacons as JOB } from "../hustle/beacon.js";
 import { objectiveAt, OBJ } from "../../hud.js";
 import { lapPlaces } from "../world/lapmap.js";
-import { disc, glyph, warm } from "../world/mapicons.js";
+import { disc as discDraw, drawnIcon, warm } from "../world/mapicons.js";
 import { INK, PINK, VIOLET } from "../world/mapkit.js";
 import { RT, startAt } from "./route.js";
 
@@ -17,6 +17,20 @@ const N = { places: [], at: new Map(), t: 9, town: null, friends: [], fT: 9, cop
 export const seen = N;
 export function forgetPlaces() { N.at.clear(); N.places.length = 0; N.t = 9; }
 const _p = {};
+/** A sign on its disc, painted once and kept as a picture: the drawings are SVG, and painting eight of those a dozen times a second is most of the work. */
+const KEPT = new Map(); let made = 0;          // (made: how many were painted this time; one new one at a time)
+function disc(g, U, x, y, ic, r, ring = null) {
+    const k = `${ic}|${r.toFixed(1)}|${ring}|${U}`; let c = KEPT.get(k);
+    if (!c) {
+        if (made++) return false;
+        const h = Math.ceil(r + 3 * U); c = document.createElement("canvas"); c.width = c.height = h * 2; discDraw(c.getContext("2d"), U, h, h, ic, r, ring);
+        if (drawnIcon(ic)) { if (KEPT.size > 90) KEPT.clear(); KEPT.set(k, c); }          // (its drawing hasn't come yet: not kept)
+    }
+    g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2)); return true;
+}
+/** The N on the rim, the same way. */
+let NN = null;
+function north(g, x, y, r) { if (!NN || NN.r !== r) { const h = Math.ceil(r + 1), c = document.createElement("canvas"); c.width = c.height = h * 2; const q = c.getContext("2d"); q.beginPath(); q.arc(h, h, r, 0, 6.2832); q.fillStyle = "rgba(43,27,46,.78)"; q.fill(); q.font = `700 ${r * 1.25}px Fredoka, Arial, sans-serif`; q.textAlign = "center"; q.textBaseline = "middle"; q.fillStyle = "#fff"; q.fillText("N", h, h + r * 0.06); NN = { r, c }; } g.drawImage(NN.c, Math.round(x - NN.c.width / 2), Math.round(y - NN.c.height / 2)); }
 const inTown = () => (ctx.town && ctx.town.active ? ctx.town.id : "");
 
 /** The places she could see on it, nearest first (once a second; where a door is, is asked once a visit, a few at a time). */
@@ -71,6 +85,7 @@ export function gather(dt, me, reach, own = null) {
 
 /** V = { g, D (side, CSS px), U (canvas px per CSS px), fx, fy (where she is on it), z (CSS px per metre), H (what's up), x, z0 (her) , face, foot, t, pal } */
 export function draw(V) {
+    made = 0;
     const { g, D, U: U0, fx, fy, z, H } = V, F = Math.max(1, D / 172), U = U0, pr = (D < 130 ? 7.5 : 9) * F, W = D * U,          // (F: a big map on a television has big signs on it)
         R = D / 2, co = Math.cos(H), si = Math.sin(H), n = N.drawn; n.places = n.cops = n.friends = n.lights = n.car = n.edge = 0;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(W / 2, W / 2, (R - 2) * U, 0, 6.2832); g.clip();
@@ -116,10 +131,10 @@ export function draw(V) {
         if (gm === 2) horn(gx, gy, pr + 1.5, G.hex); if (G.icon) disc(g, U, x, y, G.icon, (pr + 1.5) * U, G.hex); else { g.beginPath(); g.arc(x, y, pr * 0.8 * U, 0, 6.2832); g.fillStyle = G.hex; g.fill(); g.lineWidth = 2.4 * U; g.strokeStyle = "#fff"; g.stroke(); }
     }
     // north, a small mark on the rim
-    { const a = V.north + H, x = R + Math.sin(a) * (R - 9 * F), y = R - Math.cos(a) * (R - 9 * F); if (free(x, y, 5 * F)) { g.beginPath(); g.arc(x * U, y * U, 6.4 * F * U, 0, 6.2832); g.fillStyle = "rgba(43,27,46,.78)"; g.fill(); g.font = `700 ${8 * F * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText("N", x * U, (y + 0.4) * U); } }
+    { const a = V.north + H, x = R + Math.sin(a) * (R - 9 * F), y = R - Math.cos(a) * (R - 9 * F); if (free(x, y, 5 * F)) north(g, x * U, y * U, 6.4 * F * U); }
     // her
     g.translate(fx * U, fy * U); g.beginPath(); g.arc(0, 0, 11 * F * U, 0, 6.2832); g.fillStyle = "rgba(233,30,99,.2)"; g.fill(); g.rotate(H - V.face); g.scale(U * F, U * F); g.lineJoin = "round";
     g.beginPath(); g.moveTo(0, -9); g.lineTo(6.6, 7); g.lineTo(0, 3.6); g.lineTo(-6.6, 7); g.closePath(); g.lineWidth = 3.4; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = PINK; g.fill();
     g.restore();
+    return made < 2;          // (false: a sign was left for the next time)
 }
-void glyph;
