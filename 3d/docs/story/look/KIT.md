@@ -1,0 +1,36 @@
+# The kit: how to make a person, a house, a light
+
+Why it looks like this: [DIRECTION.md](DIRECTION.md). What it costs and what is still poor: [STATE.md](STATE.md). See it: `stand.html` (one person, `?who=oro&at=face|bust|full|hand&mood=hiding&m=dusk`), `cast.html` (all), `corner.html` (walk, go in, sit down; `?tier=low|medium|high`). They run from any static server at the repository's root.
+
+**Once:** `python3 -m venv v && v/bin/pip install bpy numpy scipy scikit-image pillow`. Everything is made by the scripts in `3d/blender/story/`; no outside model, no outside picture. `STORY_CACHE` keeps draped cloth between runs.
+
+## A person (a minute)
+A person is a row in `make.py › PEOPLE`:
+```python
+oro=dict(body=dict(tall=163.),                                  # body.py › WOMAN: tall, shoulder, chest, waist, hips, belly, limb … cm or factors
+         face=dict(jawW=3.85, fat=1.04, brow=.18, lipU=1.2),    # head.py › BASE: forty numbers in cm. age, beard, moust, hair, hairline, hollow
+         look=dict(tone="olive", hair="#3b281c", iris="#6a4526", tired=.6, ears=0),     # face_paint.py: tone olive fair dark weather · blush contour grey brows
+         tints=dict(main=…, second=…, linen=…, leather=…, hair=…),                      # cloth colors; can be changed while it runs
+         clothes=dict(skirt={}, bodice={}, collar={}, sleeve={}, belt={}, veil={}))     # wear.py: also leg apron cap cloak hair. {} = as cut; hem=46 = a man's coat; slot="linen"
+```
+`v/bin/python make.py head:oro film /tmp/x` = the head alone in 10 s, to look at the face first. `v/bin/python make.py oro` = the person: `oro.person` (close, 12,000 triangles), `oro_m` (a phone, 6,500), `oro_s` (far, 2,800) and one pair of pictures for all three. `./cast.sh v/bin/python <out>` = everybody.
+**Look at a new face from the front, three quarters and the side before anything else.** Change bone (jaw, cheek, brow) before you change the nose; stay within ±8 % of `BASE`. Nobody's nose, brow or skin is a sign of anything.
+
+## In the game
+```js
+const L = await makeLook(renderer, { tier, base });  await L.place("shop/shop");  const oro = await L.person("oro", { gait: "plain" });      // plain man old child heavy tired
+oro.go(x, z, { speed: 1.1, face: 0 });  oro.sitOn(.455);  oro.kneel = 1;  oro.lookAt = mose;  oro.feel({ hiding: .7, tired: .4 });  oro.say("I heard.");
+oro.arm("L", "reach", { to: () => luna.palm("R") });  oro.hold("R", things.make("candil"), { level: true });        // things: shoe hammer awl candil jug basket bundle spindle wax
+L.blur = 1; L.post.u.focus.value.set(metres, depth, 1);   L.frame(dt);   L.dispose();
+```
+Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing lying grief angry stubborn asking. **Less than you think: .3 to .6 for a talk.** In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
+
+## A house (two minutes)
+`shop.py` is the example. `S = world.Set(seed)`; `S.box(center, size, tile, color, turn=, rough=)`, `cyl`, `lathe` (anything turned), `tiles` (a roof), `mesh`; `S.cut(wall, S.arch(…))` = a door or window. Metres, y up. Tiles: plaster stone wood cobble clay brick iron straw. `rough` = how crooked (.012 furniture, .03 to .05 walls). Then `gather`, `probe_grid(lo, hi, n)` (how the light lies in the air: **cover everywhere a person may stand**), `bake`, `save_set`. One house with its street: 16,000 triangles, one draw.
+**The light is baked in four layers** (sky, evening glow, lamp 1, lamp 2), so one picture serves every hour and the lamps may flicker, move a hand's breadth, and go out. Another lamp may be carried anywhere, but it lights no more than what it reaches directly.
+
+## A light
+A moment is a row in `light.js › MOMENTS` (dusk late night noon): sky above and near the horizon, ground, glow and where it stands, one far light, haze, and the grade. `L.moment("dusk", "night", t)` glides. Warm light, cool shadow, nothing black. If a face can't be read at phone size, raise `fill`, not `expo`.
+
+## Before you say it's good
+A face at arm's length · hands · feet on the ground · somebody turning · all three levels · by lamplight and by day · at 844 × 390. `node 3d/docs/story/look/measure.js` for the counts.

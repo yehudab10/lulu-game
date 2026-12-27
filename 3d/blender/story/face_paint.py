@@ -3,7 +3,7 @@ import numpy as np, multiprocessing as mp
 from sdf import *
 from paint import *
 import skin as K, head as H
-TONES = dict(olive=('#b98a63', '#8f5a41', '#a8503f'), fair=('#cfa384', '#a86a55', '#b85a50'), dark=('#8a5c3e', '#5f3a29', '#84402f'), weather=('#a87750', '#79492f', '#94483a'))
+TONES = dict(olive=('#b98a63', '#8f5a41', '#a8503f'), fair=('#cfa384', '#a86a55', '#b85a50'), dark=('#8a5c3e', '#5f3a29', '#84402f'), weather=('#bd8a66', '#8a553b', '#a5513f'))
 _P = None
 def _eval(a):
     f = H.head(_P); U, V = a; u, v_ = K.inv(U, V); p = K.out(f, u.astype(F), v_.astype(F), 60); n = grad(f, p, .035); n2 = grad(f, p, .22); occ = np.ones(len(p), F)
@@ -26,7 +26,7 @@ def plan(Fd, P, L):
     face = step(1.5, 4.5, z); g = lambda cx, cy, cz, r: np.exp(-(((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / (r * r))); C = np.tile(base, (h, w, 1)); m = lambda col, a: C.__iadd__((np.asarray(col, F) - C) * np.clip(a, 0, 1)[..., None])
     m(base * [1.06, 1.03, .92], .7 * step(1, 5, y) * face); m(base * [.93, .97, .98], .6 * step(-5.5, -9, y) * face)                    # brow warmer, jaw cooler
     m(red, L.get('blush', .38) * (g(4.3, -3.3, 6.8, 2.3) + .8 * g(0, -4.3, 11, 1.2) + .35 * g(0, -10, 9, 1.5)))
-    m(deep, .55 * np.clip(1 - ao, 0, 1) ** 1.3); m(deep * [1.0, .9, .95], np.clip(-cur * .8, 0, .4)); m(base * 1.16, np.clip(cur - 1.0, 0, 1) * 0)
+    ct = L.get('contour', .7); ck = 1 - .75 * g(4.6, -5.6, 5.5, 2.6); m(deep, .55 * ct * ck * np.clip(1 - ao, 0, 1) ** 1.3); m(deep * [1.0, .9, .95], np.clip(-cur * .8, 0, .4) * ck); m(base * 1.16, np.clip(cur - 1.0, 0, 1) * 0)
     m(deep * [1.0, .92, 1.0], .55 * (g(3.2, .75, 8.4, 1.0) + L.get('tired', .45) * g(2.9, -1.35, 8.4, .85)))                               # lids, under the eyes
     if L.get('beard'): m(np.array([.30, .27, .25], F) * (base.mean() / .5), L['beard'] * .5 * step(-4.6, -6.2, y) * step(-14, -10.5, y) * step(2.0, 5.0, z) * (1 - .9 * g(0, P['mouthY'], P['mouthZ'], 1.5)))
     mY = P['mouthY']; lipx = x / P['mouthW']; up = (y > mY); lh = np.where(up, .70 * P['lipU'] * (1 - np.clip(lipx, 0, 1) ** 2.2) - .06 * np.exp(-(x / .25) ** 2), .84 * P['lipL'] * (1 - np.clip(lipx, 0, 1) ** 2.2)); inl = step(1.12, .86, np.abs(y - mY) / np.maximum(lh, .02)) * (lipx < 1.02) * (z > 5)
@@ -47,4 +47,4 @@ def flow(Fd, P):
     P = {**H.BASE, **(P or {})}; p = Fd['p']; x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]; sg = np.sign(p[..., 0]); wx = np.zeros_like(x); wy = np.zeros_like(x)
     def ring(cx, cy, r, sx, sy, s): 
         nonlocal wx, wy; dx, dy = (x - cx) / sx, (y - cy) / sy; d = np.sqrt(dx * dx + dy * dy) + 1e-4; w = np.exp(-(d / r) ** 2) * s * (z > 0); wx += w * (-dy / d); wy += w * (dx / d)
-    ring(P['eyeX'], P['eyeY'], 1.5, 1.5, 1.0, 1.4); lp = np.exp(-(x / 3.0) ** 2 - ((y - P['mouthY']) / 1.1) ** 2) * (z > 3); wx += .25 * step(3, 5, y); wy += -.35 * step(5, 2, np.abs(y + 3)); wx += .22 * np.where(y < -2, -.6, .4); wx = wx * (1 - lp) + lp * 1.5; wy = wy * (1 - lp) - .25 * lp * x / 2 * np.sign(y - P['mouthY']); return np.arctan2(-wy, wx * sg) # picture: x to her left, y down
+    ring(P['eyeX'], P['eyeY'], 1.5, 1.5, 1.0, 1.4); lp = np.exp(-(x / 3.0) ** 2 - ((y - P['mouthY']) / 1.1) ** 2) * (z > 3); wx += .25 * step(3, 5, y); wy += -.35 * step(5, 2, np.abs(y + 3)); wx += .22 * np.where(y < -2, -.6, .4); wx = wx * (1 - lp) + lp * 1.5; wy = wy * (1 - lp) - .25 * lp * x / 2 * np.sign(y - P['mouthY']); gh = H.grown(type('G', (), P), x, y, z)[0]; wx = wx * (1 - gh) + gh * 1.0; wy = wy * (1 - gh) - gh * (.25 + .12 * x); return np.arctan2(-wy, wx * sg) # picture: x to her left, y down

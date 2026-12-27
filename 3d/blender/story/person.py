@@ -69,7 +69,7 @@ def decimated(X, T, ratio):
     import bpy; o = C.obj('d', X, T); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = ratio; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); V = np.array([q.co for q in e.vertices], F); Q = np.array([list(p.vertices) for p in e.polygons]); bpy.data.objects.remove(o, do_unlink=True); return V, Q
 
 # ------------------------------------------------------------------ painting
-def cloth_paint(X, closed, size, rng, style, k=1.0, wear_=.5, weave=1.0, hem=0.0, wrap=None):
+def cloth_paint(X, closed, size, rng, style, k=1.0, wear_=.5, weave=1.0, hem=0.0, wrap=None, strands=False):
     """a sheet of cloth → (colour as a tone round .8, the way it lies). Ridges are rubbed lighter, valleys go deep."""
     h, w = size; wrap = closed if wrap is None else wrap; md = ('nearest', 'wrap' if closed else 'nearest'); X = np.stack([gaussian_filter(X[..., q], (.7, .7), mode=md) for q in range(3)], -1); Xs = np.stack([gaussian_filter(X[..., q], (3., 3.), mode=md) for q in range(3)], -1); N = gridnormals(X, closed); Ns = gridnormals(Xs, closed); f_ = np.clip((N * Ns).sum(-1, keepdims=True), -1, 1); N = unit(N * np.clip(f_ * 2.2 - .6, 0, 1) + Ns * .55)
     if ((X - np.array([X[..., 0].mean(), 0, X[..., 2].mean()])) * v(1, 0, 1) * N).sum() < 0: N = -N
@@ -77,18 +77,29 @@ def cloth_paint(X, closed, size, rng, style, k=1.0, wear_=.5, weave=1.0, hem=0.0
     if not closed: lap[:, 0] = lap[:, 1]; lap[:, -1] = lap[:, -2]
     cur = -(lap * N).sum(-1); cur = gaussian_filter(cur, 1.0); cur = np.tanh(cur / (np.std(cur) + 1e-4) * .7)
     N = resize(N, h, w); cur = resize(cur, h, w); t = .80 + .10 * wear_ * cur + .035 * noise(h, w, 60, rng, wrap); t = t - .10 * np.clip(-cur, 0, 1)
+    hf = None
+    if strands:                                     # hair falls from the parting: every strand runs the way a drop of water would
+        XR = resize(X, h, w); du, dv = np.gradient(XR, axis=1), np.gradient(XR, axis=0); lu, lv = np.linalg.norm(du, axis=-1) + 1e-3, np.linalg.norm(dv, axis=-1) + 1e-3; g = np.stack([np.sign(XR[..., 0]) * .55 * step(24, 0, XR[..., 1].max() - XR[..., 1]), -1. + 0 * lu, 0 * lu - .12], -1); fu, fv = (g * du).sum(-1) / lu ** 2, (g * dv).sum(-1) / lv ** 2; fu, fv = gaussian_filter(fu, 6), gaussian_filter(fv, 6); m_ = np.hypot(fu, fv) + 1e-6; fu, fv = fu / m_, fv / m_; hf = np.arctan2(fv, fu)
+        nz = noise(h, w, 5, rng, False, 2) + .7 * noise(h, w, 12, rng, False, 1); acc = nz.copy(); yy0, xx0 = np.mgrid[0:h, 0:w].astype(F)
+        for sg_ in (1, -1):
+            py, px_ = yy0.copy(), xx0.copy()
+            for _ in range(16): vy, vx = map_coordinates(fv, [py, px_], order=0, mode='nearest'), map_coordinates(fu, [py, px_], order=0, mode='nearest'); py += sg_ * vy * 2.5; px_ += sg_ * vx * 2.5; acc += map_coordinates(nz, [py, px_], order=1, mode='nearest')
+        q = acc / acc.std(); t = .60 + .13 * q + .10 * cur; gy_, gx_ = np.gradient(gaussian_filter(q, .8)); N = unit(N - (du / lu[..., None]) * np.clip(gx_ * .55, -.6, .6)[..., None] - (dv / lv[..., None]) * np.clip(gy_ * .55, -.6, .6)[..., None])
     yy = np.linspace(0, 1, h)[:, None]; T = np.stack([t * 1.0, t * .985, t * .97], -1); T *= 1 + .035 * np.stack([noise(h, w, 34, rng, wrap), 0 * t, -noise(h, w, 34, rng, wrap)], -1)
     if hem: d = step(1 - hem, 1.0, yy + .05 * noise(h, w, 40, rng, wrap)); T = T * (1 - .42 * d[..., None]) + np.array([.30, .24, .17], F) * .42 * d[..., None]
     N = unit(N); fl = np.full((h, w), np.pi / 2, F) + .25 * noise(h, w, 80, rng, wrap); A = np.concatenate([T, N], -1).astype(F); j = np.array([.022, .022, .026, .03, .03, .03], F)
-    if style == 'film':
+    if style == 'film' and strands: A = dabs(A, hf.astype(F), rng, 30, 8, 'brush', 1.8, .05, None, wrap, j * .8)
+    elif style == 'film':
         A = dabs(A, fl, rng, 34, 3.2, 'brush', 1.8, .3, None, wrap, j); A = dabs(A, fl, rng, 17, 3.0, 'brush', 1.5, .35, A, wrap, j * .8)
     elif style == 'carved':
         A = dabs(A, fl, rng, 40, 2.6, 'chisel', 2.6, .22, None, wrap, j * np.array([.6, .6, .6, 1.2, 1.2, 1.2], F))
     A[..., 3:] = unit(A[..., 3:]); return A
+def step01_(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def head_paint(P, L, style, size=1024):
     rng = np.random.default_rng(5); Fd = cached_fields(P); C_ = FP.plan(Fd, P, L); fl = FP.flow(Fd, P); up = lambda a: resize(a, size, size) if a.shape[0] != size else a
     C_ = up(C_.astype(F)); N = unit(up(Fd['n'])); N2 = unit(up(Fd['n2'])); ao = up(Fd['ao']); d = up(Fd['lid']); inl = up(Fd['inl'].astype(F)); fine = np.clip(np.maximum(np.exp(-(d / .38) ** 2), inl), 0, 1); hm = up(Fd['hairmask'].astype(F)); s, c = up(np.sin(fl * 2)), up(np.cos(fl * 2)); fl = np.arctan2(s, c) / 2; A = np.concatenate([C_, N], -1).astype(F); j = np.array([.014, .013, .012, .02, .02, .02], F)
     mk0 = dict(lip=inl); y = up(Fd['p'][..., 1]); px = np.abs(up(Fd['p'][..., 0])); z = up(Fd['p'][..., 2]); mid = np.clip(np.exp(-((px - 2.6) / 2.6) ** 2 - ((y - .9) / 1.2) ** 2) + np.exp(-(px / 2.6) ** 2 - ((y + 5) / 3.2) ** 2), 0, 1) * (z > 4)
+    nk = step01_(-8.6, -10.8, y) * step01_(9.2, 7.4, z); mid = np.maximum(mid, nk); fine = np.maximum(fine, .8 * nk)
     if style == 'film':
         A2 = np.concatenate([C_, unit(N * .55 + N2 * .45)], -1).astype(F); A = dabs(A2, fl, rng, 44, 2.0, 'brush', 2.2, .3, None, False, j * 1.2, where=1 - .95 * mid); A = dabs(A2 * [1, 1, 1, .4, .4, .4] + np.concatenate([0 * C_, N * .6], -1), fl, rng, 22, 2.2, 'brush', 2.0, .3, A, False, j, where=1 - .9 * fine); A = dabs(np.concatenate([C_, N], -1).astype(F), fl, rng, 11, 2.4, 'brush', 1.6, .25, A, False, j * .6, where=(.25 + .75 * mid) * (1 - .75 * mk0['lip']))
     elif style == 'carved':
@@ -113,7 +124,7 @@ def ao_bake(objs, size=1024, spp=24):
     for o in os_: o.select_set(True)
     bpy.context.view_layer.objects.active = os_[0]; bpy.ops.object.bake(type='AO', margin=4); a = np.array(img.pixels[:], F).reshape(size, size, 4)[::-1, :, 0]; return a
 
-DEF = dict(skirt=dict(nu=160, nv=64, frames=45, full=2.9, hem=3.0), veil=dict(nu=110, nv=92, frames=55), hair=dict(nu=100, nv=60, frames=45, wide=44., long=40., front=5.2, hold=13., lift=.9, bend=1.2, mass=.25), cloak={})
+DEF = dict(skirt=dict(nu=160, nv=64, frames=45, full=2.9, hem=3.0), veil=dict(nu=110, nv=92, frames=55), hair=dict(nu=120, nv=64, frames=50, wide=66., long=44., front=5.6, hold=12.5, lift=.75, back=.75, bend=1.3, mass=.22, wavy=.35), cloak={})
 def pieces(spec):
     """the slow pieces, each by itself (name → what makes it); `prepare` runs those that aren't in the cache side by side"""
     BP = spec.get('body', {}); FPm = spec.get('face', {}); f = B.body(BP); fna = B.body(BP, arms=False); J = f.J; k = J['k']; hs = spec.get('head', 1.04) * (.5 + .5 * k); fh = H.head({**FPm, 'hair': FPm.get('hair', 0) * .6, 'beard': 0}); fhs = lambda p: fh(p / hs) * hs; wo = spec.get('clothes') or {}; e = np.array(J['eye']); src = lambda *m: hashlib.md5(b''.join(open(q.__file__, 'rb').read() for q in m)).hexdigest(); key = dict(b=BP, src=src(W, B, C)); hk = dict(b=BP, src=src(W, B, C, H), face=FPm, hs=hs)
@@ -193,7 +204,7 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         y = X[:, 1] / k; h = step(118, 128, y); a = np.arctan2(X[:, 0], X[:, 2] + 1); bk = step(.0, -.5, np.cos(a)); i, w = wskirt(X, uv, s); W0 = np.zeros((len(X), len(bones)), F); np.put_along_axis(W0, i, w, 1); W1 = np.zeros_like(W0); lo = step(100, 70, y)[:, None]; W1[:, ix['chest']] = 1; ax = np.abs(X[:, 0]) / k
         for q, m in (('L', X[:, 0] >= 0), ('R', X[:, 0] < 0)): ar = step(11, 19, ax) * step(74, 95, y) * .5 * m; W1[:, ix['arm' + q]] += ar; W1[:, ix['chest']] -= ar
         W2 = W1 * (1 - lo) + W0 * lo; return blend(len(X), [(b, W2[:, b]) for b in range(len(bones))])
-    zero = lambda X, uv: uv[:, 1]; PLAN = dict(leg=dict(closed=True, su=4, sv=5, slot='second', w=wleg, sides=(1, -1), wear_=.5), skirt=dict(closed=True, su=su, sv=sv, slot='main', w=wskirt, hem=.16, wear_=.8, sway=zero), bodice=dict(closed=True, su=su * 2, sv=sv + 1, slot='main', w=wtorso, wear_=.6), collar=dict(closed=True, su=su * 2, sv=sv + 1, slot='linen', w=wtorso, wear_=.7), sleeve=dict(closed=True, su=su + 1, sv=sv, slot='main', w=wsleeve, sides=(1, -1), wear_=.8), belt=dict(closed=True, su=4, sv=3, slot='leather', w=wtorso, wear_=.5), apron=dict(closed=False, su=2, sv=5, slot='linen', w=wskirt, wear_=.7, hem=.1, sway=zero), veil=dict(closed=False, su=2, sv=4, slot='linen', w=wveil, wear_=.55, sway=zero), hair=dict(closed=False, su=3, sv=5, slot='hair', w=wveil, wear_=1.0, sway=zero), cap=dict(closed=True, su=4, sv=2, slot='second', w=whead, wear_=.7), cloak=dict(closed=False, su=3, sv=5, slot='second', w=wcloak, wear_=.8, hem=.1, sway=zero))
+    zero = lambda X, uv: uv[:, 1]; PLAN = dict(leg=dict(closed=True, su=4, sv=5, slot='second', w=wleg, sides=(1, -1), wear_=.5), skirt=dict(closed=True, su=su, sv=sv, slot='main', w=wskirt, hem=.16, wear_=.8, sway=zero), bodice=dict(closed=True, su=su * 2, sv=sv + 1, slot='main', w=wtorso, wear_=.6), collar=dict(closed=True, su=su * 2, sv=sv + 1, slot='linen', w=wtorso, wear_=.7), sleeve=dict(closed=True, su=su + 1, sv=sv, slot='main', w=wsleeve, sides=(1, -1), wear_=.8), belt=dict(closed=True, su=4, sv=3, slot='leather', w=wtorso, wear_=.5), apron=dict(closed=False, su=2, sv=5, slot='linen', w=wskirt, wear_=.7, hem=.1, sway=zero), veil=dict(closed=False, su=2, sv=4, slot='linen', w=wveil, wear_=.55, sway=zero), hair=dict(closed=False, su=3, sv=5, slot='hair', w=wveil, wear_=1.0, strands=True, gloss=.34, sway=zero), cap=dict(closed=True, su=4, sv=2, slot='second', w=whead, wear_=.7), cloak=dict(closed=False, su=3, sv=5, slot='second', w=wcloak, wear_=.8, hem=.1, sway=zero))
     if 'apron' in wo and not bare: G['apron'] = W.apron(G['skirt'], 0, **{q: v_ for q, v_ in wo['apron'].items() if q != 'slot'})
     for nm in PLAN:
         if nm not in G: continue

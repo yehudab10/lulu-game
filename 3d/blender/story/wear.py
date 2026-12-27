@@ -56,7 +56,7 @@ def skirt(f, k, nu=176, nv=84, waist=101.0, hem=2.0, full=2.3, seed=1, frames=60
     sh = shoe(f.J, k); g = lambda p: np.minimum(f(p), sh(np.abs(p) * v(1, 0, 0) + p * v(0, 1, 1)) - .3); col = C.solid(g, (-34, 0, -20), (34, 128, 22), 1.4); fl = (np.array([[-200, 0, -200], [200, 0, -200], [200, 0, 200], [-200, 0, 200]], float) + [0, .4, 0], np.array([[3, 2, 1, 0]]))
     X = C.drape(rest.reshape(-1, 3), start.reshape(-1, 3), C.grid(nu, nv, True), pins.ravel(), [col, fl], frames=frames, mass=mass, stiff=22, bend=bend)
     return X.reshape(nv, nu, 3)
-def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, mass=.18, bend=.35, seed=2, hold=23., lift=.5, back=.9):
+def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, mass=.18, bend=.35, seed=2, hold=23., lift=.5, back=.9, wavy=0.0):
     """a cloth laid over the head, held at the hairline"""
     e = np.array(J['eye']); f = lambda p: np.minimum(fh(p - v(*e)) - lift, fb(p) - 1.6); s = np.linspace(-.5, .5, nu) * wide; t = np.linspace(0, 1, nv) * long; R = 9.2; q = np.pi * R / 2
     x = np.where(np.abs(s) < q, R * np.sin(s / R), np.sign(s) * (R + .16 * (np.abs(s) - q))); y = np.where(np.abs(s) < q, R * np.cos(s / R) + 4, 4 - (np.abs(s) - q) * .985) + e[1] - 1.0
@@ -67,7 +67,10 @@ def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, ma
     p0 = X[0, on].astype(F); g = p0.copy()
     for _ in range(40): g -= grad(fx, g, .05) * fx(g)[:, None] * .8
     X[0, on] = g; col = C.solid(f, (-34, 100, -20), (34, 164, 20), .9)
-    X = C.drape(None, X.reshape(-1, 3), C.grid(nu, nv, False), pins.ravel(), [col], frames=frames, mass=mass, stiff=14, bend=bend, air=2.0, thick=.3); return X.reshape(nv, nu, 3)
+    X = C.drape(None, X.reshape(-1, 3), C.grid(nu, nv, False), pins.ravel(), [col], frames=frames, mass=mass, stiff=14, bend=bend, air=2.0, thick=.3).reshape(nv, nu, 3)
+    if wavy:                                        # hair: locks of their own thickness, the ends come together
+        n = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); c = np.array([0, e[1] - 6, 0]); n *= np.sign(((X - c) * n).sum()); u = np.linspace(0, 1, nu)[None]; w = np.linspace(0, 1, nv)[:, None]; k = np.sin((X[:, :, 2] * .9 + X[:, :, 0] * .25) * 1.1 + 1.5 * np.sin(X[:, :, 1] * .16)) * .5 + .5; part = np.minimum(np.abs(u - .5) * 14, 1); X = X + n * (wavy * (.4 + k * 1.2) * part * np.minimum(w * 9 + .25, 1) - .25 * (1 - part))[..., None]
+    return X
 
 # ---------------------------------------------------------------- more pieces
 def belt(f, k, y=101.0, tall=4.2, off=2.3, nu=96, nv=12, knot=False):
