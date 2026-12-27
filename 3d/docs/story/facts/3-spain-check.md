@@ -46,7 +46,7 @@ I said nobody but the court knew about the edict at Pesach. **That's too strong.
 |---|---|---|
 | 3 · 160 | **wrong** | "At the top of this town": his house was in the Jews' quarter, on the main street. Oro has passed it every day. |
 | 6 · 405–431 | **wrong** | Nobody signs for the Inquisition in a lane at night, and nobody tells a witness when an arrest is planned. **But witnesses were called back weeks later to confirm what they'd said** (22). So a messenger: "You're to come and say it once more." "When?" "After San Lorenzo." "And then?" Silence. All three things the player must hear still come through. |
-| 6 · 405 | unlikely | Moonlight: that night the moon set around midnight. Early in the night it works. **On 4 August (scene 9) it's nearly full.** |
+| 6 · 405 | unlikely | Moonlight: that night the moon, a third lit, set **at about 21:45 by the sundial**, under three hours after sunset (corrected: I had written "around midnight"; the place session found it, and a second calculation agrees). After that it's dark. **On 4 August (scene 9) it's nearly full.** |
 | 7 · 474 | for the rabbi | Tambourines on 7 Av, in the Nine Days. "The rabbis have said to sing" is in the source, but someone should be surprised that it's this week. |
 | 8 · 511 | **wrong** | "The whole quarter": many left from early July on. "Whoever's left." |
 | 8 · 521 | **unlikely** | A man shaving on Wednesday or Thursday of that week. Make him Friday's. |
