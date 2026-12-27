@@ -152,7 +152,7 @@ function myPose() {
         me.hn = typeof s2.horn === "string" && s2.horn !== "beep" && /^[a-z0-9_]{1,16}$/.test(s2.horn) ? s2.horn : null;      // (her horn)
         me.hs = typeof s2.luluHairStyle === "string" && s2.luluHairStyle !== "sheitel" && /^[a-z]{1,12}$/.test(s2.luluHairStyle) ? s2.luluHairStyle : null;
         let ot = null;
-        try { if (ctx.clothes && ctx.clothes.encode) { const o = ctx.clothes.encode(ctx.clothes.current()); ot = /[^,]/.test(o) ? o : null; } } catch (e) { ot = null; }
+        try { if (ctx.clothes && ctx.clothes.encode) { const o = ctx.clothes.encode(ctx.clothes.shown()); ot = /[^,]/.test(o) ? o : null; } } catch (e) { ot = null; }
         me.ot = ot;
     }
     // what's in her hand / on her head on foot (features/houseitems) — everyone sees the same props she does
@@ -523,6 +523,7 @@ on("run:end", ({ score, bestStreak = 0 }) => { N.postScore(Math.max(score || 0, 
 for (const ev of ["arrest", "law:arrest", "jail"]) on(ev, e => { if (e && e.charges) N.postWanted(e.charges); });
 // a friend race starts while we're on the title → hop into a cruise in time for GO
 on("mp:raceRun", () => { if (ctx.state === "title") { H.hideScreen(); startRun({ mode: "cruise" }); } });
+on("clothes:shown", () => { me.lookAt = 0; }); on("clothes:changed", () => { me.lookAt = 0; });          // (what she has on, or is trying on: with the next update, not in two seconds)
 on("mp:status", () => U.uiDirty());
 // 🌍 one shared world (ci/oneserver): the relay's kill switches + clock at boot (and again every 10 min on a hello);
 // when the relay is over its free daily allowance, ONE quiet line — play goes on solo

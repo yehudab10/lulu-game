@@ -237,7 +237,7 @@ def plaid(w, h):
 
 
 def sequin(w, h):
-    rs = np.random.RandomState(7); X, Y = grid(w, h); v = np.full((h, w), .42); n, r = 12, w / 12 * .60
+    rs = np.random.RandomState(7); X, Y = grid(w, h); v = np.full((h, w), .42); n, r = 16, w / 16 * .60
     for i in range(-1, n + 2):
         for j in range(-1, n + 1):
             cx, cy = (j + .5 * (i % 2) + .5) * w / n, i * h / n + 3; d = np.hypot(X - cx, Y - cy) / r; k = .52 + .48 * rs.rand() ** .7; v = np.where(d < 1, k * (1.05 - .35 * d) + .40 * np.exp(-((np.hypot(X - cx + r * .3, Y - cy + r * .35)) / 1.5) ** 2), v)

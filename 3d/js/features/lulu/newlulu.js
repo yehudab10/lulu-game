@@ -12,7 +12,7 @@ import { squeeze } from "../artblock/squeeze.js";
 let map = null;
 /** her picture: packed on the device (features/artblock/squeeze.js: 1.3 MB on the card instead of 5.3), half size on LOW; the few frames it takes she waits for (ready()) */
 let coming = null;
-const picture = () => map, getPicture = () => coming || (coming = squeeze(DIR + "lulu.webp", ctx.renderer, { aniso: 4, half: !!(ctx.gfx && ctx.gfx.tier === "low") }).then(t => { map = t; }));
+const picture = () => map; export const getPicture = () => coming || (coming = squeeze(DIR + "lulu.webp", ctx.renderer, { aniso: 4, half: !!(ctx.gfx && ctx.gfx.tier === "low") }).then(t => { map = t; }));
 /** what she needs before she can be shown at all: herself in her own clothes, and in what she has on */
 export const preload = hair => Promise.all([loadShapes([...lookOf({}).parts, ...lookOf(ctx.clothes ? ctx.clothes.current() : {}, { hair: HAIRS[hair] ? hair : "sheitel" }).parts].map(p => p[0]).filter((s, i, l) => l.indexOf(s) === i)), new Promise(r => { const f = () => (ctx.renderer ? r(getPicture()) : setTimeout(f, 30)); f(); })]);
 /** Her model has just come: it gets the material she'll be drawn with (over a dot of a picture), so the warm-up builds HER shader in the background, not one for the file's own stand-in */
