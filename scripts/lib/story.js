@@ -2,8 +2,8 @@
 // player who walks with the stick, reads, answers and presses the one button. See 3d/docs/story/ENGINE.md › Tests.
 module.exports = t => {
   const p = t.page, L = c => p.evaluate(c), base = () => new URL(p.url()).origin, K = { L };
-  // (a test's page counts as touched already; &untouched = as it is for a player)
-  const ready = p.addInitScript(() => { if (/story\.html/.test(location.pathname) && !/[?&]untouched\b/.test(location.search)) Object.defineProperty(navigator, "userActivation", { configurable: true, value: { hasBeenActive: true } }); });
+  // (a test's page counts as touched already; &untouched = as it is for a player; the test tool's own calls would count as a touch)
+  const ready = p.addInitScript(() => { if (/story\.html/.test(location.pathname)) Object.defineProperty(navigator, "userActivation", { configurable: true, value: { hasBeenActive: !/[?&]untouched\b/.test(location.search) } }); });
   const BOT = () => { window.__bot = { pick: 0, hide: null, want: null, log: [], pressed: 0,
     async run(n, until) { const S = window.__story, B = this; if (B.want && !B.want.length) B.want = null; let k = 0; for (; k < n; k++) { if (until && (0, eval)(until)) break; const G = S.G; let go = null; __pad.axes[0] = __pad.axes[1] = 0; __btn(0, 0);
       const t = S.talk; if (S.menu.open) { if (B.menu === false) break; __btn(0, k % 4 === 0 ? 1 : 0); } else if (t.asking) { if (k % 14 === 0) { const a = typeof B.pick === "object" ? B.pick[t.text] ?? 0 : B.pick, i = Math.min(a, t.answers.length - 1); B.log.push([S.at, "?", t.text, t.answers[i]]); t.pick(i); } } else if (t.open) { if (B.last !== t.text) { B.last = t.text; B.log.push([S.at, t.text]); } __btn(0, k % 3 === 0 ? 1 : 0); }

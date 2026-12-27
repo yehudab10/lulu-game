@@ -20,7 +20,7 @@ module.exports = {
     const b = await keep(); await Promise.all([t.page.waitForURL(/\/3d\/\?/, { timeout: 30000 }), t.L(`setTimeout(() => __story.leave(), 0)`)]); t.check("the game's save is letter for letter what it was", a === b); await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "out: the game's title again", 120000); t.check("her coins are her coins", await t.L(`__lulu3d.wallet.coins`) === 77);
     t.check("no card, no news, no intro in front of the title", await t.L(`!document.querySelector(".wn-card, #dialog.open") && [...document.querySelectorAll("#screenCard button")].some(b => /PLAY/.test(b.textContent))`));
     // ── the first touch, for the sound ──
-    await K.open("&untouched=1", null); await K.until(`__story.talk.noteText`, "a line"); await K.step(60, -1); t.check("a page nobody has touched: one line in the dark", await K.L(`__story.fade === 1 && __story.talk.noteText`) === "Midwood. A Sunday night."); await t.page.mouse.click(300, 200); await K.until(`__story.fade < 1`, "a tap anywhere, and it begins");
+    await K.open("&untouched=1", null); await K.until(`__story.talk.noteText`, "a line"); await K.step(60, -1); t.check("a page nobody has touched: one line in the dark", await K.L(`__story.fade === 1 && __story.talk.noteText`) === "Midwood. A Sunday night.", await K.L(`JSON.stringify([__story.fade, __story.talk.noteText, __story.at, __story.T.frames, __story.sound.ready])`)); await t.page.mouse.click(300, 200); await K.until(`__story.fade < 1`, "a tap anywhere, and it begins");
     await t.page.goto(new URL("story.html?test", t.page.url()).href); await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "the page's address without the switch leads back to the game", 120000);
   },
 };

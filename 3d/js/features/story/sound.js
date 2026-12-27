@@ -7,7 +7,7 @@ export const sound = {
     get ready() { return !!AC && AC.state === "running"; }, get bedId() { return bed && bed.id; },
     /** From inside a tap or a key: the browser wants one before it plays anything. */
     wake() { if (!on) return; try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!AC) { AC = new C(); master = AC.createGain(); master.connect(AC.destination); if (this._want) { const w = this._want; this._want = null; this.bed(...w); } } if (AC.state !== "running") AC.resume().catch(() => { }); } catch (e) { /* silent, then */ } },
-    enable(v) { on = v; if (master) master.gain.setTargetAtTime(v ? 1 : 0, AC.currentTime, 0.05); if (v) this.wake(); },
+    enable(v) { on = v; if (master) master.gain.setTargetAtTime(v ? 1 : 0, AC.currentTime, 0.05); if (v && AC) this.wake(); },
     hush(v) { if (AC) v ? AC.suspend().catch(() => { }) : on && AC.resume().catch(() => { }); },
     keep(name, buf) { files.set(name, buf); }, async decode(name, ab) { try { const C = window.OfflineAudioContext; if (!C) return; files.set(name, await new C(1, 1, 32000).decodeAudioData(ab)); } catch (e) { console.warn("[story] sound", name, e); } },
     mb() { let n = 0; for (const b of files.values()) n += b.length * b.numberOfChannels * 4; return +(n / 1048576).toFixed(2); },
