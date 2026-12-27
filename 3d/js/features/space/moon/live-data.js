@@ -3,7 +3,7 @@
 /** Which screens of Times Square-ish (timessq/layout.js › SCREENS) show the moon while somebody walks on it. (w3-big: the star on the plaza puts whoever stands on it over ours, a hand's breadth in front, as over any ad.) The rest keeps its ads. */
 export const PIC = ["waist-west", "waist-east", "tower-1", "tower-2", "corner-west", "corner-east", "w2-big", "e2-big", "w3-big"], TITLE = "tower-3";
 /** The little picture: a size, how often a second, how many people are drawn in it, by the graphics level. */
-export const FILM = { low: { w: 336, h: 240, fps: 7, people: 1 }, medium: { w: 448, h: 320, fps: 12, people: 2 }, high: { w: 672, h: 480, fps: 20, people: 3 } };
+export const FILM = { low: { w: 336, h: 240, fps: 7, people: 1 }, medium: { w: 448, h: 320, fps: 12, people: 2 }, high: { w: 672, h: 480, fps: 15, people: 3 } };
 /** Seconds: one walker's turn · how long nobody must be up there before the ads are back · how long she stands in the square before her own walk comes on · a shot of the camera. */
 export const TIME = { cut: 12, gone: 4, first: 2.2, shot: 12, line: 6, open: 0.9, shut: 0.6 };
 /** Her own walk, kept: samples a second, how many in a clip, how many clips, characters at the most. */
@@ -27,6 +27,4 @@ export const W = {
     },
     /** She says, when it's her up there. */
     lulu: ["That's ME! That's my… is that how I WALK?", "Everybody's looking up. At me. And I'm standing right HERE.", "Hi. Yes. That was me. Please keep walking. …Don't keep walking."],
-    /** For the call up there (there.js plays it): Ima is at the store window. */
-    ima: ["I'm at the store window! Everybody's looking! Stand up straight!", "They have you on EVERY screen. Wave! Not like that. Like a person!", "The man next to me says it's Hoboken. I told him, that's my DAUGHTER, and that's not Hoboken."],
 };
