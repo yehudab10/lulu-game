@@ -59,7 +59,9 @@ The story's tune with everything taken away that later people added: one gut str
 
 **The good ones** (when the owner has read the script): `egypt-takes.md`.
 
-**The free ones, for the first try:** `3d/assets/story/egypt/voice/`, all 59 lines the chapter has today (scenes 1 and 2, the drilling), 0.9 MB. Played through in the page: every line that came up spoke, and the budget held. A recognizer understands all of them; "Four's a lot" and "A weight" only by their sense.
+**The free ones, for the first try:** `3d/assets/story/egypt/voice/`, the whole chapter as it stands (20 scenes, 212 lines, 3.3 MB). A recognizer understands nearly every one; "Yosef", "a weight" and "Four's a lot" only by their sense. Behind the wall and behind the door Meryt is dull and quieter; at night everybody speaks 2 to 4 dB lower. What a player says herself, held word by word, has no voice.
+
+**The lentils** are ten sounds, `sound/lentils-1` to `-10`, hers, low, about a second and a half each: one for every piece of the sentence, when its words appear. The tenth, "at the end", only if the player says it. Piece nine must have ended before the cry begins.
 
 | | The free voice | Pitch |
 |---|---|---|
@@ -67,6 +69,7 @@ The story's tune with everything taken away that later people added: one gut str
 | Grandpa | thin, dry, slow; sentences that fall | about 100 Hz |
 | Chanan | deep, soft, a little sleepy | about 105 Hz |
 | Meryt | dry, slightly hoarse, quick | about 220 Hz |
+| Senbi, 10 | quiet, a little shy | higher than Meryt |
 | Hadas, 6 | clear, serious | about 310 Hz |
 | the woman in the field | low, plain | about 215 Hz |
 

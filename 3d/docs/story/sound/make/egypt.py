@@ -33,7 +33,7 @@ def quiet(n,parts,stop=None):
     if stop: g=np.interp(np.arange(len(o))/SR,[stop,stop+.05],[1,0]); o=o*np.maximum(g,0)
     return o
 # ---- the night: the baby's bowl, rocked with a foot; one voice; the stone falls on the hearth and a piece of its edge jumps off
-def rock(back=False): x=bp(speed(f(159645,1.3,2.0),.55 if back else .6),90,620); w=peak(bp(f(203086,1.44,1.6),70,420),-7); x=peak(fade(x,.2,.35),0); o=at(1.5,(x,0,-4),(w,.95,0)); return peak(o,-24 if back else -22)
+def rock(back=False): x=bp(speed(f(159645,1.3,2.0),.55 if back else .6),90,620); w=peak(bp(f(203086,1.44,1.6),70,420),-7); x=peak(fade(x,.2,.35),0); o=at(1.5,(x,0,-4),(w,.95,0)); return peak(o,-19 if back else -17)
 def chip():         # stone on stone, small; one splinter skitters away over the floor
     k=lambda hz,db: peak(np.sin(2*np.pi*hz*np.arange(int(.05*SR))/SR)*np.exp(-np.arange(int(.05*SR))/SR*190)+.5*bp(rng.standard_normal(int(.05*SR))*np.exp(-np.arange(int(.05*SR))/SR*300),1500,8000),db)
     o=[(stone(.86,-8),0,0),(peak(fade(bp(grit()[:int(.05*SR)],1800,7000),.001,.03),-13),.004,0),(stone(.95,-20),.21,0),(stone(.97,-27),.30,0)]; t=.09; d=.085
@@ -83,7 +83,7 @@ def B_(fn): return lambda: loop(fn(B+1.5))
 P['bed-stubble']=B_(lambda n: rms(bp(np.resize(loop(f(411846,.5,9.9)),int(n*SR)),180,2600),-50)+air(n,60,500,-52)+at(n,(peak(bp(f(244357,2,14),2500,7000),0),3,-44))+sparrows(n,3,-42,9))
 P['bed-alley']=B_(lambda n: air(n,90,900,-52)+sparrows(n,9,-34)+at(n,(peak(bp(f(395593,0,8),180,2500),0),6,-46))+bp(mud_steps(n,1.7,-40,6),90,900))
 P['bed-room']=B_(lambda n: air(n,50,380,-56)+bp(sparrows(n,5,-38,7),1500,2600)+at(n,(chew(3.5),2.,-12),(hooves(1.2),7.5,-10),(chew(4,8),10.5,-13)))
-P['bed-night']=B_(lambda n: night(n)+breaths(n)*.7)
+P['bed-night']=B_(lambda n: night(n)+breaths(n)*.3)
 P['lamb-1']=lambda: bleat(0); P['lamb-2']=lambda: bleat(1); P['lamb-3']=lambda: bleat(2); P['lamb-feet']=hooves; P['lamb-chew']=chew
 P['lamb-tug']=lambda: inside(at(1.8,(hooves(1.4,5),0,0),(peak(fade(bp(f(323496,.4,1.0),300,1800),.1,.2),-22),.3,0)),.3)
 P['straw-1']=lambda: rustle(.55,1.05); P['straw-2']=lambda: rustle(1.35,1.9,.93); P['straw-3']=lambda: rustle(2.85,3.4,.9); P['straw-drop']=lambda: rustle(3.6,4.6,1.05)
@@ -104,7 +104,7 @@ P['cloth-knot']=lambda: inside(at(1.6,(peak(fade(bp(speed(f(323496,.3,1.6),.6),2
 P['steps-in']=lambda: inside(mud_steps(3.2,.62,-18,3),.35)
 P['sandal-loose']=lambda: at(2.6,*[(peak(fade(bp(speed(f(188848)[o:o+int(.2*SR)],1.1),200,4200),.003,.08),-17),.15+i*.58+(.12 if i%2 else 0),-3*(i%2)) for i,o in enumerate(onsets(f(188848),.3,.12)[1:5])])
 P['dog-bark']=lambda: peak(bp(f(170015,1.15,1.75),200,3600),-14)
-P['drill-1']=lambda: inside(drill()); P['drill-2']=lambda: inside(drill(1.1,True)); P['drill-3']=lambda: inside(drill(.98)); P['drill-through']=lambda: inside(peak(fade(bp(slip(),200,3800),.001,.2),-17)); P['stone-breaks']=chip; P['cry-far']=lambda: wide(18.); P['bowl-rock-back']=lambda: inside(rock(True),.3); P['cry-next']=lambda: house(fade(speed(f(172738,22.1,24.3),.95),.15,.6),150,600,-22); P['cry']=lambda: peak(cry(),-20)
+P['drill-1']=lambda: inside(drill()); P['drill-2']=lambda: inside(drill(1.1,True)); P['drill-3']=lambda: inside(drill(.98)); P['drill-through']=lambda: inside(peak(fade(bp(slip(),200,3800),.001,.2),-17)); P['stone-breaks']=chip; P['cry-far']=lambda: wide(18.); P['bowl-rock-back']=lambda: inside(rock(True),.3); P['cry-next']=lambda: fade(house(fade(speed(f(172738,22.1,24.3),.95),.15,.6),150,600,-22),.35,.5); P['cry']=lambda: peak(cry(),-20)
 # ---- a bar that has never been used; and in the morning seven doors, nearly at once
 def bar(up=True): a=peak(fade(bp(speed(f(188204,6,6.9),.8),90,1100),.08,.2),-20); b=peak(fade(bp(speed(f(203086,1.42,1.62),.85),70,900),.001,.1),-11); return inside(at(1.6,(a,0 if up else .0,0),(b,.75 if up else .62,0 if not up else -5)),.4)
 P['bar-up']=lambda: bar(); P['bar-down']=lambda: bar(False)
