@@ -17,7 +17,7 @@ const SHY = SPOT.pod.r + 1;
 
 /** One of the others. What she says goes in (feed), where she is drawn comes out (step): from her own ship on the ring over to where she really is, and back to it at the end. */
 export class Walker {
-    constructor(uid) { this.uid = uid; this.B = []; this.off = null; this.x = this.z = this.y = this.yaw = 0; this.v = 0; this.slot = 15; this.act = "walk"; this.cloth = false; this.ox = this.oz = 0; this.px = this.pz = 0; this.new = true; this.out = false; this.name = "Rider"; this.nameAt = -9;
+    constructor(uid) { this.uid = uid; this.B = []; this.off = null; this.x = this.z = this.y = this.yaw = 0; this.v = 0; this.slot = 15; this.act = "walk"; this.cloth = false; this.paint = 0; this.ox = this.oz = 0; this.px = this.pz = 0; this.new = true; this.out = false; this.name = "Rider"; this.nameAt = -9;
         this.colors = { hair: null, style: null, accent: "#F06292" }; this.em = { n: 0, g: 0, at: -9 }; this.heard = now(); this.since = now(); this.gone = false; this.inside = false; this.hide = false; this.up = 0; }
     /** w and f of an update (raw: nothing in it is trusted), st = when the relay had it (ms) or null */
     feed(w, f, st = null) {
@@ -26,7 +26,7 @@ export class Walker {
         // (when it was said, on this clock: the relay's stamp, moved by the quickest way it ever took. So a late packet is a late packet and not a stumble)
         let at = t; if (Number.isFinite(st)) { const d = t - st / 1000; this.off = this.off == null || Math.abs(d - this.off) > 5 ? d : Math.min(this.off + 0.002, d); at = st / 1000 + this.off; }
         const B = this.B, last = B[B.length - 1]; if (last && at <= last.t) at = last.t + 0.001; const s = { t: at, x: w[1] * k, z: w[2] * k, y: i.air, yaw: wrap(w[3]), act: i.act }; if (last && at - last.t > 1.2 && Math.hypot(s.x - last.x, s.z - last.z) > 0.01) B.push(Object.assign({}, last, { t: at - 0.25 }));
-        B.push(s); if (B.length > 14) B.shift(); this.slot = i.slot; this.cloth = i.cloth;
+        B.push(s); if (B.length > 14) B.shift(); this.slot = i.slot; this.cloth = i.cloth; this.paint = i.paint;
     }
     look(hair, style, sk) { const c = this.colors; c.hair = typeof hair === "string" && HEX.test(hair) ? hair : null; c.style = typeof style === "string" && /^[a-z]{1,12}$/.test(style) ? style : null; const S = typeof sk === "string" && Object.prototype.hasOwnProperty.call(SKINS, sk) ? SKINS[sk] : null; if (S && HEX.test(S.body)) c.accent = S.body; }
     say(g, n) { if (Number.isInteger(g) && g >= 0 && g < 8) this.em = { n, g, at: now() }; }
