@@ -19,12 +19,18 @@ function cutOut(m, u) {
     m.customProgramCacheKey = () => key + "|mooncut"; return m;
 }
 
+/** The same shape without its smallest pieces, at most so many triangles: a second index over the same corners (site/parts.js tells how big each piece is) */
+export function fewer(g, most) {
+    const P = g.userData.parts, I = g.index; if (!P || !I || I.count / 3 <= most) return g; const keep = new Set(); let n = 0; for (const p of P.slice().sort((a, b) => b[2] - a[2])) { if (n + p[1] / 3 > most) continue; n += p[1] / 3; keep.add(p); }
+    const A = new Uint32Array(n * 3); let i = 0; for (const p of P) if (keep.has(p)) { A.set(I.array.subarray(p[0], p[0] + p[1]), i); i += p[1]; } const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(new THREE.BufferAttribute(A, 1)); o.boundingSphere = g.boundingSphere; return o;
+}
+
 /** → a generator (orbit/steps.js › slow) → { obj, L (its light: roomLight in the ground's metres), open(on) one can look in, legs(k), ladder(k), hatch(k), flame(k, t), rung(u, out), dispose() } */
 export function* landerSteps(ship, tier = "medium") {
     const own = [], keep = x => (own.push(x), x), L = newLight(), uCut = { value: 0 }, g = new THREE.Group(), lite = tier === "low"; g.name = "Moon_kneidel"; L.uROpen.value = 1;
     const mat = keep(paint(L, { mat: { side: THREE.DoubleSide }, id: "pod" })), hull = keep(cutOut(paint(L, { mat: { side: THREE.DoubleSide }, id: "pod" }), uCut)), M = new Map(); yield;
     const C = ship.capsule.clone(true); C.position.set(0, 0, 0); C.quaternion.identity(); C.visible = true; let hinge = null; C.traverse(o => { if (o.name === "Kneidel_hatch") hinge = o.parent; }); const h0 = hinge ? hinge.rotation.y : 0, door = new Set(); if (hinge) hinge.traverse(o => door.add(o)); yield;
-    C.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; const m = o.material; if (m && m.map) { if (!M.has(m)) M.set(m, keep(roomMat(new THREE.MeshLambertMaterial({ map: m.map, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }), L, { id: "podsign" }))); o.material = M.get(m); o.renderOrder = 3; } else o.material = door.has(o) ? mat : hull; }); g.add(C); yield;
+    C.traverse(o => { if (!o.isMesh) return; if (lite) { const q = fewer(o.geometry, door.has(o) ? 520 : 2100); if (q !== o.geometry) o.geometry = keep(q); } o.castShadow = o.receiveShadow = false; o.frustumCulled = false; const m = o.material; if (m && m.map) { if (!M.has(m)) M.set(m, keep(roomMat(new THREE.MeshLambertMaterial({ map: m.map, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }), L, { id: "podsign" }))); o.material = M.get(m); o.renderOrder = 3; } else o.material = door.has(o) ? mat : hull; }); g.add(C); yield;
     // a leg: a strut with a sleeve, two braces, a saucer to stand on
     const B = new Parts(), n = lite ? 7 : 12, f = [0, -2.52, 2.55], at = k => [0, f[1] * k, f[2] * k]; B.beam(at(0), at(0.62), 0.42, PAINT.cream, { round: n, gloss: 0.7 }); B.beam(at(0.5), at(0.97), 0.27, PAINT.steel || "#B9C1C6", { round: n, gloss: 0.9 }); B.beam(at(0.42), at(0.60), 0.52, PAINT.teal, { round: n, gloss: 0.8 }); for (const s of [-1, 1]) B.beam([s * 0.95, 0.10, -0.25], [s * 0.10, f[1] * 0.55, f[2] * 0.55], 0.13, PAINT.mustard, { round: lite ? 4 : 6, gloss: 0.7 });
     B.add(new THREE.SphereGeometry(0.27, n, lite ? 5 : 8), PAINT.mustard, { gloss: 0.9 }); B.round([[-0.13, 0.44], [-0.11, 0.70], [0.02, 0.80], [0.05, 0.76], [-0.02, 0.62], [0.05, 0.16], [0.16, 0.13]], lite ? 12 : 20, (i, j) => (i < 3 ? PAINT.tomato : i < 4 ? PAINT.mustard : PAINT.cream), { m: new THREE.Matrix4().makeTranslation(0, f[1] + 0.0, f[2]), gloss: 0.8 }); yield;

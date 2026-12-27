@@ -23,7 +23,7 @@ import { SKY } from "./ground-data.js";
 import { begin, end, groundSteps } from "./ground.js";
 import { DOWN, PART, SUN, UP, W } from "./far-data.js";
 import { makeMoon } from "./far-moon.js";
-import { HIGH, landerSteps, second } from "./far-ship.js";
+import { HIGH, fewer, landerSteps, second } from "./far-ship.js";
 
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, PI = Math.PI, D = PI / 180, UPY = new V3(0, 1, 0), RIGHT = new V3(1, 0, 0), _v = new V3(), _w = new V3(), _u = new V3(), _q = new Q4(), _p = new Q4(), _m = new THREE.Matrix4(), _n = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, "YXZ");
 /** Ahead −z, right +x: a direction so many degrees to the right and up. The moon from low up is seen in these. */
@@ -43,17 +43,24 @@ later.forEach((f, i) => { later[i] = (r, ...a) => (r.to === "moon" ? Promise.res
 const part = r => r.mf || (r.mf = { on: false, ready: false, stage: "", d: NEAR, ed: new V3(0, -1, 0), er: new Q4(), star: new Q4(), sun: new V3(0, 1, 0), blue: 1, gray: 0, lamp: 1, dt: 0, at: 0, h: 60, el: 0, y: 0, q0: new Q4(), at3: new THREE.Object3D() });
 /** All of it that needs no net, a piece at a time: whoever is in a hurry (land) runs the same generator to its end. */
 function* make(r) {
-    const F = r.mf, t = tier(), sc = r.out.scene; F.at3.name = "Moon_chase"; sc.add(F.at3); r.trash.push({ dispose() { undress(r); if (F.on) give(r); F.at3.removeFromParent(); if (F.gone) F.pot.drop(F.gone); for (const x of [F.moon, F.C, F.G]) if (x) x.dispose(); } });
-    F.moon = makeMoon({ tier: t }); F.moon.obj.visible = false; yield; F.C = yield* landerSteps(r.S.ship, t); r.out.room.add(F.C.obj); yield; F.G = yield* groundSteps({ tier: t, scene: sc }); F.G.obj.visible = false; F.G.obj.add(F.C.skirt); yield; F.made = true;
+    const F = r.mf, t = tier(), sc = r.out.scene; F.at3.name = "Moon_chase"; sc.add(F.at3); r.trash.push({ dispose() { undress(r); if (F.on) give(r); F.at3.removeFromParent(); if (F.gone) F.pot.drop(F.gone); for (const x of [F.moon, F.C, F.G, F.inn && F.inn.few !== F.inn.all && F.inn.few]) if (x) x.dispose(); } });
+    F.moon = makeMoon({ tier: t }); F.moon.obj.visible = false; yield; F.C = yield* landerSteps(r.S.ship, t); r.out.room.add(F.C.obj); yield; F.G = yield* groundSteps({ tier: t, scene: sc }); F.G.obj.visible = false; F.G.obj.add(F.C.skirt); yield; { const m = r.cab.group.getObjectByName("Kneidel_things"); if (m) F.inn = { m, all: m.geometry, few: fewer(m.geometry, t === "low" ? 4200 : 9000) }; } yield; F.made = true;
 }
 const maker = r => part(r).gen || (r.mf.gen = make(r));
 later.push(async (r, slice, step, grow) => {
     if (r.to !== "moon") return; const F = part(r); await (r.back ? slow(maker(r), slice, null, 14) : grow("moon", maker(r)));      // (behind closed eyelids it may take more of every frame)
     if (r.over) return; for (let n = 0; n < 4 && !F.map; n++) try { F.map = !!(await F.moon.load(slice)); } catch (e) { console.warn("[space ride] the moon's picture", e); await new Promise(q => setTimeout(q, 1200 * (n + 1))); } if (r.over || !F.map) return; r.out.scene.add(F.moon.obj);
     for (let i = 0; i < 9; i++) { await slice(); if (r.over || !F.moon.upload(ctx.renderer, i)) break; } for (const m of F.G.maps || []) { await slice(); if (r.over) return; ctx.renderer.initTexture(m); }
+    await slice(); if (r.over) return; warm(r);
     // each of them is drawn once behind the straps, as the ride does with its own (trip.js › rehearse)
     if (r.T < -1) { const l = []; for (const o of [F.moon.obj, F.C.obj, F.G.obj]) o.traverse(m => { if (m.isMesh || m.isPoints) l.push(m); }); if (Array.isArray(r.reh)) r.reh.push(...l.filter(m => !r.reh.includes(m))); else if (r.reh === null) r.reh = l; } F.ready = true;
 });
+
+/** The shadows' own shaders (for the ship, for its legs, for her), made in the lift and not on the way down */
+function warm(r) {
+    if (ctx.view || r.mf.on) return; const { G, C } = r.mf, her = r.her.obj, home = her.parent, at = home ? home.children.indexOf(her) : -1, seen = her.visible, p = her.position.clone(), q = her.quaternion.clone(); if (!home) return; try { G.obj.visible = C.obj.visible = her.visible = true; G.obj.add(her); G.cast(C.obj, "live"); G.cast(her, "her"); G.look({ camera: ctx.camera, dt: 0, renderer: ctx.renderer }); }
+    finally { G.cast(C.obj, false); G.cast(her, false); G.obj.visible = C.obj.visible = false; home.add(her); home.children.pop(); home.children.splice(at, 0, her); her.visible = seen; her.position.copy(p); her.quaternion.copy(q); her.updateMatrixWorld(true); }
+}
 
 // ── the little Shlepper on the tower ──
 /** From the lift's door on the second booster hangs on the side of the first */
@@ -71,7 +78,7 @@ function take(r) {
 }
 /** And back: the ride finds everything as it left it, over Earth. */
 function give(r) {
-    const F = r.mf, o = r.out; if (!F || !F.on) return; F.on = false; F.stage = ""; o.draw = F.draw0; r.skin = F.skin0; r.lean = null; r.re = null; r.weight = 0; r.shake = null; r.vac = 0; r.at = null; r.open = r.inside = true; o.room.position.set(0, 0, 0); o.room.rotation.set(-r.pr.pitch, 0, 0, "XYZ"); o.room.updateMatrixWorld(true); r.cab.group.visible = true; r.cab.swing(0); r.suit.out = F.suit0; r.suit.out(false); r.lens.troll = 0;
+    const F = r.mf, o = r.out; if (!F || !F.on) return; F.on = false; F.stage = ""; if (F.inn) F.inn.m.geometry = F.inn.all; o.draw = F.draw0; r.skin = F.skin0; r.lean = null; r.re = null; r.weight = 0; r.shake = null; r.vac = 0; r.at = null; r.open = r.inside = true; o.room.position.set(0, 0, 0); o.room.rotation.set(-r.pr.pitch, 0, 0, "XYZ"); o.room.updateMatrixWorld(true); r.cab.group.visible = true; r.cab.swing(0); r.suit.out = F.suit0; r.suit.out(false); r.lens.troll = 0;
     F.C.obj.visible = false; F.moon.obj.visible = false; F.G.pod(null); F.G.cast(F.C.obj, false); F.G.obj.visible = false; o.sky.moon.visible = true; o.earth.obj.visible = true; r.moon.on = false; document.body.classList.remove("sp-steer"); if (!r.over) sky(r);
 }
 /** The same picture in other axes. v → A·v for everything there is: the room, Earth, the sun, the stars. Whoever looks out sees nothing. */
@@ -84,7 +91,8 @@ const TO = new Q4().setFromAxisAngle(UPY, (SKY.earth.az - (180 - EAZ)) * D), BAC
 const _c3 = new V3(), _sky = {}, LIT = [1, 0.97, 0.92];
 function draw(r, cam) {
     const F = r.mf, o = r.out, dt = F.dt; F.dt = 0; const E = o.earth, K = o.sky, st = o.st, gnd = F.stage === "ground"; st.sun.copy(F.sun); st.sunC.set(...LIT); st.sunK = 1; st.day = F.blue;
-    const far = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(); F.out = far > 3.62; F.C.obj.visible = gnd && F.out; if (F.G.glow) { const w = gnd ? sm((far - 3.3) / 2.6) : 0; if (w !== (F.G.st.glow || 0)) F.G.glow(w); }
+    const far = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(); F.out = far > 3.62; F.C.obj.visible = gnd && F.out; if (F.inn) F.inn.m.geometry = far > 5.2 ? F.inn.few : F.inn.all;          // (from out there nobody sees the buttons on the desk)
+    if (F.G.glow) { const w = gnd ? sm((far - 3.3) / 2.6) : 0; if (w !== (F.G.st.glow || 0)) F.G.glow(w); }
     if (gnd) { const near = F.out ? clamp((far - 3.6) * 0.3, 0.05, 0.3) : 0.05; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } }
     for (const l of F.lamps) if (l.isDirectionalLight) { l.intensity = 3; l.color.setRGB(...LIT); l.position.copy(F.sun).multiplyScalar(50); } else if (l.isHemisphereLight) { l.intensity = 0.3; l.color.setRGB(0.25, 0.28, 0.36); l.groundColor.setRGB(0.35, 0.55, 0.9).multiplyScalar(F.blue).addScalar(0.4 * F.gray); } else l.intensity = 0;
     if (gnd) { F.G.look({ camera: cam, dt, earth: E, sky: K, renderer: ctx.renderer }); under(F.C.L, F.G.L, 1); eye(F.C.L, cam, F.G.obj); if (r.at === "out" && r.her.obj.parent === F.G.obj) { under(r.hl, F.G.L, 1); r.hl.uVR.value.copy(F.C.L.uVR.value); r.suit.out(true); } return; }
@@ -183,7 +191,7 @@ PH.m_down = (r, dt, P) => {
     if (F.down) { const q = s - TD, e = Math.exp(-q * 5); d.x = F.lx * e; d.z = F.lz * e; F.y = -(0.10 + 0.22 * F.hard) * Math.exp(-q * 2.6) * Math.sin(q * 6.5) * calmK(); }
     { const lev = sm((s - DOWN.swap) / 2.2), w = (s < TD ? 1 : Math.exp(-(s - TD) * 3)) * calmK(), tx = clamp(d.vx * 0.05, -0.16, 0.16) * w, tz1 = clamp(d.vz * 0.05, -0.16, 0.16) * w, a = Math.hypot(tx, tz1); if (lev < 1) R.quaternion.copy(F.qs).slerp(facing(180 - SKY.earth.az, 0, 0, _q), lev); else R.quaternion.setFromEuler(_e.set(0, mix((SKY.earth.az - 180) * D, YAW, sm((s - 6.8) / 6.4)), 0, "YXZ")); if (a > 1e-4) R.quaternion.premultiply(_q.setFromAxisAngle(_v.set(tz1 / a, 0, -tx / a), a)); stand(r); }
     C.flame(s < TD - 0.45 ? 0.55 + 0.45 * sm(1 - F.y / 60) : 0, r.secs); if (s > TD - 0.45) once(r, "md1", () => Hum.knock(0.05));
-    C.blow(s < TD ? sm(1 - F.y / 17) * burn : 0.9 * Math.exp(-(s - TD) * 2.2), r.secs, d.x, d.z);
+    C.blow(s < TD ? sm(1 - F.y / 17) : Math.exp(-(s - TD) * 1.3), r.secs, d.x, d.z);
     // the wind of the bell on ground nobody ever swept: flat, straight, everywhere at once
     if (F.y < 20 && s < TD - 0.4) { F.dn = (F.dn || 0) + dt * G.grains.N * mix(0.42, 0.06, F.y / 20); const n = Math.min(60, F.dn | 0); F.dn -= n; blow(G, d, n, mix(1, 0.4, F.y / 20)); }
     // out through the back window with the lens, and round it
