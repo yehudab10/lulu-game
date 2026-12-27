@@ -1,0 +1,111 @@
+// features/minimap/dots.js — 🗺️ EVERYTHING THAT MOVES ON IT: her arrow, the way to where she's going, the lights that say "here" (a job, a story, a
+// friend she's heading for), the places near her, her parked car, friends with their names, the police that is after her. One small canvas over the
+// ground, drawn a dozen times a second (more while she turns). A thing that's off the map waits at its rim, in its direction.
+import { ctx } from "../../core/ctx.js";
+import { LAP, lapS } from "../../world.js";
+import * as PN from "../pins/index.js";
+import { locateAll } from "../together/where.js";
+import { eachBeacon } from "../openworld/marks.js";
+import { lapPlaces } from "../world/lapmap.js";
+import { disc, glyph, warm } from "../world/mapicons.js";
+import { INK, PINK, VIOLET } from "../world/mapkit.js";
+import { RT, startAt } from "./route.js";
+
+const N = { places: [], at: new Map(), t: 9, town: null, friends: [], fT: 9, cops: [], cT: 9, car: null, goal: null, drawn: { places: 0, cops: 0, friends: 0, lights: 0, car: 0, edge: 0 } };
+export const seen = N;
+export function forgetPlaces() { N.at.clear(); N.places.length = 0; N.t = 9; }
+const _p = {};
+const inTown = () => (ctx.town && ctx.town.active ? ctx.town.id : "");
+
+/** The places she could see on it, nearest first (once a second; where a door is, is asked once a visit, a few at a time). */
+function places(me, reach) {
+    const here = inTown(), out = N.places; out.length = 0; let ask = 6;
+    if (here) {
+        for (const p of PN.list()) {
+            if (p.town !== here || !PN.shown(p) || p.id === PN.ctxCurrent()) continue;
+            let w = N.at.get(p.id);
+            if (!w || p.at) { if (ask-- <= 0) continue; const t = PN.target(p.id); if (!t || t.kind !== "at") continue; w = { x: t.x, z: t.z }; N.at.set(p.id, w); }
+            const d = Math.hypot(w.x - me.x, w.z - me.z); if (d < reach * 1.15) out.push({ x: w.x, z: w.z, d, icon: p.icon, home: p.cat === "mine" });
+        }
+    } else if (ctx.world && ctx.world.highway && ctx.car) {
+        const s = ctx.car.s, m = lapS(s), put = (lap, d, icon, big) => { const off = ((lap - m + LAP * 1.5) % LAP) - LAP / 2; if (Math.abs(off) > reach * 1.5 || out.some(q => Math.abs(q.off - off) < 45 && q.side === Math.sign(d))) return;
+            ctx.world.highway.point(s + off, d, _p); out.push({ x: _p.x, z: _p.z, d: Math.hypot(_p.x - me.x, _p.z - me.z), icon, off, side: Math.sign(d), big }); };
+        for (const p of lapPlaces()) put(p.m, p.kind === "lookout" ? 16 : 22, p.kind === "town" ? "city" : p.kind === "airport" ? "plane" : p.emoji, true);
+        for (const p of PN.list()) if (!p.town && typeof p.lap === "number" && PN.shown(p) && p.id !== PN.ctxCurrent()) put(p.lap, typeof p.d === "number" ? p.d : p.side === -1 ? -22 : 22, p.icon, false);
+    }
+    out.sort((a, b) => (b.home ? 1 : 0) - (a.home ? 1 : 0) || a.d - b.d); if (out.length > 9) out.length = 9;
+}
+/** Her own car, left standing while she walks → { x, z } | null. */
+function car() {
+    if (!(ctx.foot && ctx.foot.active) || !ctx.car || !ctx.car.pos) return null;
+    const F = ctx.foot.debug && ctx.foot.debug.F; if (!F || !F.car) return null;
+    return ctx.car.pos;
+}
+/** Where she is meant to go: her own ping first, else the nearest light somebody put up for her. */
+function goal(me) {
+    const id = PN.ctxCurrent(), p = id && PN.get(id), t = p && PN.pointerOn() ? PN.target(id) : null;
+    if (t && !t.arrived) { t.icon = p.icon; t.hex = VIOLET; t.town = p.town || ""; t.ping = true; return t; }
+    let b = null, bd = 1e9;
+    eachBeacon((k, x, z, hex) => { if (/^pin/.test(k)) return; const d = Math.hypot(x - me.x, z - me.z); if (d < bd) { bd = d; b = { x, z, d, kind: "at", hex, key: k }; } });
+    return b;
+}
+/** The slow half: what is there (called with the seconds since the last time). */
+export function gather(dt, me, reach) {
+    if ((N.t += dt) > 1 || N.town !== inTown()) { if (N.town !== inTown()) { N.town = inTown(); N.at.clear(); } N.t = 0; places(me, reach); warm(N.places.map(p => p.icon)); }
+    N.goal = goal(me); N.car = car();
+    if ((N.fT += dt) > 0.25) { N.fT = 0; N.friends = ctx.party && ctx.party.active ? locateAll() : N.friends.length ? [] : N.friends; }
+    // (the police only while they're after her: as close as she could hear a siren. Who isn't chasing her isn't shown; the best phones know more, on their own Map)
+    const L = ctx.law; if ((N.cT += dt) > 0.15) { N.cT = 0; N.cops = L && L.chasing && L.near ? L.near(me.x, me.z, Math.min(reach * 1.25, 190)).filter(u => u.chase) : N.cops.length ? [] : N.cops; }
+}
+
+/** V = { g, D (side, CSS px), U (canvas px per CSS px), fx, fy (where she is on it), z (CSS px per metre), H (what's up), x, z0 (her) , face, foot, t, pal } */
+export function draw(V) {
+    const { g, D, U, fx, fy, z, H } = V, W = D * U, R = D / 2, co = Math.cos(H), si = Math.sin(H), n = N.drawn; n.places = n.cops = n.friends = n.lights = n.car = n.edge = 0;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(W / 2, W / 2, (R - 2) * U, 0, 6.2832); g.clip();
+    const put = (x, zz, o) => { const ux = -(x - V.x), uy = -(zz - V.z0); o.x = fx + (ux * co - uy * si) * z; o.y = fy + (ux * si + uy * co) * z; return o; };
+    // the way there
+    if (RT.n > 1) {
+        g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); const s = startAt(); put(s.x, s.z, _p); g.moveTo(_p.x * U, _p.y * U);
+        for (let i = RT.i + 1; i < RT.n; i++) { put(RT.pts[i].x, RT.pts[i].z, _p); g.lineTo(_p.x * U, _p.y * U); }
+        const hex = N.goal && N.goal.hex || VIOLET; g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 6.4 * U; g.stroke(); g.strokeStyle = hex; g.lineWidth = 4 * U; g.stroke();
+    }
+    /** On the map where it is, or at the rim in its direction → 1 on it, 2 at the rim, 0 not at all. */
+    const place = (x, zz, r, rim) => {
+        put(x, zz, _p); const dx = _p.x - R, dy = _p.y - R, q = Math.hypot(dx, dy), m = R - r - 3;
+        if (q <= m) return 1; if (!rim) return q < R + r ? 1 : 0;
+        // from her, along the way it lies, to the rim
+        const ax = _p.x - fx, ay = _p.y - fy, bx = fx - R, by = fy - R, a = ax * ax + ay * ay, b = 2 * (ax * bx + ay * by), c = bx * bx + by * by - m * m, u = (-b + Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a || 1);
+        _p.x = fx + ax * u; _p.y = fy + ay * u; n.edge++; return 2;
+    };
+    const used = V.used; used.length = 0; const free = (x, y, r) => { for (let i = 0; i < used.length; i += 3) if (Math.hypot(used[i] - x, used[i + 1] - y) < used[i + 2] + r) return false; return true; }, take = (x, y, r) => used.push(x, y, r);
+    const G = N.goal, pr = D < 130 ? 7.5 : 9;
+    // what matters most takes its room first, and is drawn last
+    let gm = 0, gx = 0, gy = 0; if (G) { gm = place(G.px != null ? G.px : G.x, G.pz != null ? G.pz : G.z, pr + 2, true); gx = _p.x; gy = _p.y; take(gx, gy, pr + 3); }
+    let cm = 0, cx = 0, cy = 0; if (N.car && Math.hypot(N.car.x - V.x, N.car.z - V.z0) > 4) { cm = place(N.car.x, N.car.z, pr, true); cx = _p.x; cy = _p.y; if (cm === 1 || free(cx, cy, pr)) take(cx, cy, pr); else cm = 0; }
+    take(fx, fy, 8);
+    for (const q of N.places) { if (place(q.x, q.z, pr, false) !== 1 || !free(_p.x, _p.y, pr - 1)) continue; take(_p.x, _p.y, pr); disc(g, U, _p.x * U, _p.y * U, q.icon, pr * U, q.home ? PINK : null); n.places++; }
+    for (const u of N.cops) {
+        if (!place(u.x, u.z, 7, true)) continue; n.cops++;
+        const on = Math.floor(V.t * 4 + n.cops) % 2, x = _p.x * U, y = _p.y * U; g.beginPath(); g.arc(x, y, 9 * U, 0, 6.2832); g.fillStyle = on ? "rgba(255,40,70,.35)" : "rgba(40,110,255,.35)"; g.fill();
+        g.beginPath(); g.arc(x, y, 5 * U, 0, 6.2832); g.fillStyle = on ? "#FF2846" : "#2A6BFF"; g.fill(); g.lineWidth = 1.6 * U; g.strokeStyle = "#fff"; g.stroke();
+    }
+    if (cm) { disc(g, U, cx * U, cy * U, "car", pr * U, PINK); n.car = cm; }
+    let named = 0;
+    for (const f of N.friends) {
+        const m = place(f.x, f.z, 6, true); if (!m) continue; n.friends++; const x = _p.x * U, y = _p.y * U;
+        g.beginPath(); g.arc(x, y, 5.5 * U, 0, 6.2832); g.fillStyle = f.hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke();
+        if (m === 1 && named++ < 4) { const s = String(f.name).slice(0, 10); g.font = `700 ${9.5 * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3 * U; g.strokeStyle = "rgba(255,255,255,.94)"; g.strokeText(s, x, y - 12 * U); g.fillStyle = INK; g.fillText(s, x, y - 12 * U); }
+    }
+    eachBeacon((k, x, zz, hex) => { if (k === "pin" || (G && G.key === k)) return; if (place(x, zz, 5, false) !== 1) return; n.lights++; g.beginPath(); g.arc(_p.x * U, _p.y * U, 5 * U, 0, 6.2832); g.fillStyle = hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke(); });
+    if (gm) {
+        n.lights++; const x = gx * U, y = gy * U, puls = 1 + 0.12 * Math.sin(V.t * 5); g.beginPath(); g.arc(x, y, (pr + 4.5) * puls * U, 0, 6.2832); g.globalAlpha = 0.32; g.fillStyle = G.hex; g.fill(); g.globalAlpha = 1;
+        if (G.icon) disc(g, U, x, y, G.icon, (pr + 1.5) * U, G.hex); else { g.beginPath(); g.arc(x, y, pr * 0.8 * U, 0, 6.2832); g.fillStyle = G.hex; g.fill(); g.lineWidth = 2.4 * U; g.strokeStyle = "#fff"; g.stroke(); }
+    }
+    // north, a small mark on the rim
+    { const a = V.north + H, x = R + Math.sin(a) * (R - 9), y = R - Math.cos(a) * (R - 9); if (free(x, y, 5)) { g.beginPath(); g.arc(x * U, y * U, 6.4 * U, 0, 6.2832); g.fillStyle = "rgba(43,27,46,.78)"; g.fill(); g.font = `700 ${8 * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText("N", x * U, (y + 0.4) * U); } }
+    // her
+    g.translate(fx * U, fy * U); g.beginPath(); g.arc(0, 0, 11 * U, 0, 6.2832); g.fillStyle = "rgba(233,30,99,.2)"; g.fill(); g.rotate(H - V.face); g.scale(U, U); g.lineJoin = "round";
+    g.beginPath(); g.moveTo(0, -9); g.lineTo(6.6, 7); g.lineTo(0, 3.6); g.lineTo(-6.6, 7); g.closePath(); g.lineWidth = 3.4; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = PINK; g.fill();
+    g.restore();
+}
+void glyph;

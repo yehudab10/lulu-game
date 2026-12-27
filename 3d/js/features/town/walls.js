@@ -50,7 +50,7 @@ export function wallsOfModel(model, key) {
 }
 
 export class Walls {
-    constructor() { this.grid = new Map(); this.n = 0; }
+    constructor() { this.grid = new Map(); this.n = 0; this.all = []; }      // (all: every building once, for the mini-map: features/minimap/ground.js)
     /** A building stands at (x, z), turned by rot (the town's own frame), scaled. */
     add(W, x, z, rot, scale = 1) {
         if (!W) return;
@@ -58,7 +58,7 @@ export class Walls {
         let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
         for (const mx of [W.x0, W.x1]) for (const mz of [W.z0, W.z1]) { const px = x + (mx * c + mz * s) * scale, pz = z + (-mx * s + mz * c) * scale; x0 = Math.min(x0, px); x1 = Math.max(x1, px); z0 = Math.min(z0, pz); z1 = Math.max(z1, pz); }
         for (let i = Math.floor((x0 - REACH) / CELL); i <= Math.floor((x1 + REACH) / CELL); i++) for (let j = Math.floor((z0 - REACH) / CELL); j <= Math.floor((z1 + REACH) / CELL); j++) { const g = i * 100000 + j; let l = this.grid.get(g); if (!l) this.grid.set(g, l = []); l.push(b); }
-        this.n++;
+        this.n++; this.all.push(b);
     }
     /** The line from (x, y, z) along (dx, dy, dz) (the town's own frame, t in metres), as far as `lim`: does a wall come between a lens out there
      *  and her? → how far the lens may go (the first wall of that building it meets, `pad` off it), or `lim`. */

@@ -9,7 +9,7 @@
 //   X / □ ............. handbrake (drift!)      Y / △ ...... change camera
 //   RB / R1 ........... nitro boost             LB / L1 .... horn
 //   Right stick ....... look around             R3 (click) . look behind
-//   Start / Options ... pause                   View / Create  car radio (next station)
+//   Start / Options ... pause                   View / Create  car radio (next station) · held: the mini-map on / off
 //   D-pad ↑ ........... fire (missile)          D-pad ↓ .... item (pepper spray / shield)
 //   A / ✕ on foot ..... interact                Touchpad ... 📱 Lulu's phone (PlayStation)
 //   L3 ................ PlayStation: the story map shortcut · Xbox / Switch (no touchpad): 📱 the phone
@@ -34,7 +34,7 @@ const KEYMAP = {
     Space: "handbrake", ShiftLeft: "boost", ShiftRight: "boost", KeyN: "boost",
     KeyH: "honk", KeyC: "camera", KeyP: "pause", Escape: "pause", KeyV: "lookBack",
     KeyM: "fire", KeyF: "fire", KeyG: "item", KeyE: "interact", KeyQ: "tabPrev", KeyR: "tabNext",
-    Tab: "phone", KeyU: "music", KeyT: "radio", KeyB: "emote",
+    Tab: "phone", KeyU: "music", KeyT: "radio", KeyB: "emote", KeyL: "minimap",
     Enter: "confirm", NumpadEnter: "confirm", Backspace: "back",
     // PS5 / TV browsers and some remotes send these for the controller / remote
     BrowserBack: "back", GoBack: "back", MediaPlayPause: "pause", ContextMenu: "pause",
@@ -50,6 +50,7 @@ const drag = { id: null, type: "", x: 0, y: 0, dx: 0, dy: 0, moved: 0, t0: 0 };
 const LOOK_PX = { mouse: 0.0058, touch: 0.0095, pen: 0.0075 };      // radians per CSS pixel
 let prevButtons = [];
 let navRepeat = { dir: 0, t: 0 };
+let viewT = -1;          // (how long View / Create has been down)
 
 export const input = {
     // continuous
@@ -64,7 +65,7 @@ export const input = {
     interactHeld: false, fireHeld: false, itemHeld: false, backHeld: false,
     // edge-triggered, valid for the frame after update(): confirm back up down navLeft
     // navRight start pause honk camera boost fire item interact map phone tabPrev tabNext music radio
-    // + on foot: jump roll emote recentre
+    // + on foot: jump roll emote recentre · anywhere she plays: minimap (L, View held)
     pressed: {},
     // which device the player is using right now: "keyboard" | "gamepad" | "touch"
     // (a phone or a tablet from the first picture on: its title told people to press Enter until they had touched it once)
@@ -412,7 +413,9 @@ export function updateInput(dt) {
 
         if (edge(4)) P.honk = true;
         if (edge(3)) P.camera = true;
-        if (edge(8)) P.radio = true;          // View / Create / − : the car radio (was a 2nd camera button)
+        // View / Create / −: a tap = the car radio (when it's let go), held for half a second = the mini-map on / off
+        if (edge(8)) viewT = 0; else if (down(8) && viewT >= 0 && (viewT += dt) > 0.45) { viewT = -1; P.minimap = true; }
+        if (!down(8) && prevButtons[8] && viewT >= 0) { viewT = -1; P.radio = true; }
         if (edge(9)) { P.pause = true; P.start = true; }
         if (edge(0)) { P.confirm = true; P.interact = true; }
         if (edge(1)) P.back = true;

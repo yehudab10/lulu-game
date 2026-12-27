@@ -1190,6 +1190,11 @@ ctx.town = {
     /** The attached towns standing (or being built) by the road, for the ground under them (features/journey keeps the
      *  beach / desert sand off it): [{ id, x, z, rot (its placement), box (local x0, z0, x1, z1), soil (def.soil) }]. */
     get grounds() { return S.built.map(b => ({ id: b.def.id, x: b.at.x, z: b.at.z, rot: b.at.rot, box: b.box, soil: b.def.soil || 0 })); },
+    /** Every town that stands in the world right now, for a map from above (features/minimap): fn(def, its build T, its place { x, z, rot }, is she in it). */
+    eachTown(fn) {
+        if (S.active && S.T && !S.att) fn(S.def, S.T, { x: PL.ORIGIN.x, z: PL.ORIGIN.z, rot: PL.ROT }, true);
+        for (const b of S.built) if (b.ready && b.T) fn(b.def, b.T, b.at, S.att === b);
+    },
     get standing() { return S.built.map(b => { const T = (b.times || []).slice().sort((p, q) => p - q), pc = f => T.length ? +T[Math.min(T.length - 1, Math.floor(T.length * f))].toFixed(2) : 0;
         return { town: b.def.id, exitS: b.exitS, k: b.k, ready: b.ready, at: Object.assign({}, b.at), steps: b.steps, ms: +b.ms.toFixed(1), worst: +b.worst.toFixed(2), p95: pc(0.95), p99: pc(0.99) }; }); },
     blocksSight,

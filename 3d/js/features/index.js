@@ -56,6 +56,7 @@ import "./fuel/index.js";         // ⛽ fuel: every car has a tank (the Mazelat
 import "./clothes/index.js";      // 👗 clothing shops (Midwood: Avenue J'adore · Lakewood: Simcha's Classic Clothing) — racks, the fitting room (try on: a curtain + a spin), buy at the counter; outfits on Lulu herself
 import "./lanes/index.js";        // 🎳 East Midwood Lanes on Kings Hwy — really bowl (swipe / hold-and-let-go), alone, vs. the house bowler, or with whoever's in the alley
 import "./arcade/index.js";       // 🕹️ Dovid & Bubbe's on Avenue M, Midwood (roadmap 70): a walk-in arcade — the Fun Card (coins in), four skill games played ON their cabinets (Roll-a-Latke, Nothing But Nosh, Kvetch-a-Claw, Bop-a-Bobka), paper tickets, Bubbe's counting machine, Dovid's prize wall
+import "./minimap/index.js";      // 🗺️ the mini-map in the corner (turns with her, the way to her ping along the streets, places, friends, police; tap = the 📱 Map; ⚙️ / L / hold View)
 import "./pins/index.js";         // 📍 places on the 📱 🗺️ Map + one PING (a beam, one edge pointer, the objective line's lowest slot); friends see it in their colour
 import "./storefronts/index.js";  // 🏪 every shopfront has a state (a one-joke shop · closed by its hours · coming soon · for lease · saved for a feature) + a 🗺️ street directory on each shopping street
 import "./netping/index.js";      // 📶 ⚙️ Show connection (ping): an optional, off-by-default readout of the relay round trip
