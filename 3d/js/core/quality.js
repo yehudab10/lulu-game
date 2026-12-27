@@ -66,7 +66,7 @@ export function guessTier(gpu, platform = {}) {
 
 /** Resolve the setting (+ AUTO's guess / demotion) into gfx.tier / gfx.T and the pixel-ratio range. */
 // A graphics level forced for this page only (features/looktest: ?look=2&tier=low, the 🎨 panel) — never saved.
-let forced = null;
+let forced = null, fresh = false;          // (fresh: AUTO has just stepped down)
 export function forceTier(t) { forced = TIERS[t] ? t : null; }
 
 export function resolveTier(renderer, platform) {
@@ -86,7 +86,8 @@ export function resolveTier(renderer, platform) {
     // (the caps are main's old ones — MEDIUM ≤ 1.5 on a phone too: AUTO must never start a phone at more pixels than before)
     const cap = tier === "low" ? 1 : gfx.T.pr;
     gfx.prCap = Math.min(dpr, cap);
-    if (gfx.setting !== "auto" || !gfx.pixelRatio || gfx.pixelRatio > gfx.prCap || gfx.pixelRatio < gfx.T.prMin) gfx.pixelRatio = gfx.prCap;
+    if (fresh || gfx.setting !== "auto" || !gfx.pixelRatio || gfx.pixelRatio > gfx.prCap || gfx.pixelRatio < gfx.T.prMin) gfx.pixelRatio = gfx.prCap;
+    fresh = false;
     return gfx;
 }
 
@@ -133,7 +134,7 @@ export function adaptFrame(intervalMs, workMs) {
         if (avg > 22 && ++A.low >= 3 && gfx.tier !== "low") {
             A.low = 0;
             gfx.demoted = ORDER[ORDER.indexOf(gfx.tier) - 1];
-            gfx.pixelRatio = 0;      // (resolveTier picks the new tier's cap)
+            fresh = true;            // (resolveTier picks the new tier's cap — when the step is taken: its shaders are made first, app.js › applyGfxPending)
             A.cool = 3;
             emit("gfx", { tier: gfx.demoted, why: "frame rate" });
             return "tier";

@@ -26,6 +26,8 @@ export const NOTES = [
       text: "There's a table in Kumquat's atrium, and Avrumi is always at it. Two more are around. A friend can take the other end." },
     { id: "piano-played", date: "2026-12-27", kind: "big", emoji: "🎹", title: "Every piano really plays",
       text: "Sit down at one and play. There are tunes on the stand, the room has opinions, and a friend can take the other half of the bench." },
+    { id: "first-drive", date: "2026-12-27", kind: "small", emoji: "🛣️", title: "A smoother first drive",
+      text: "The game used to freeze for a few seconds, two or three times, soon after you got in the car. Not anymore." },
     { id: "solid-posts", date: "2026-12-27", kind: "small", emoji: "🚏", title: "Lamp posts are solid now",
       text: "Benches and garbage cans too. Walk around them, or hop. And the camera stays with her beside a house instead of going behind it." },
     { id: "lobby-goes", date: "2026-12-27", kind: "small", emoji: "👯", title: "Nobody waits in the lobby",
