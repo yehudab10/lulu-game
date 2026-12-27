@@ -7,8 +7,9 @@ import { ctx, emit } from "../../../core/ctx.js";
 import { input, rumble } from "../../../input.js";
 import { saveSoon } from "../../../core/save.js";
 import * as H from "../../../hud.js";
-import { finish, go, lulu, one, phases as PH, press, say, tall } from "../orbit/trip.js";
+import { finish, go, later as ready, lulu, one, phases as PH, press, say, tall } from "../orbit/trip.js";
 import { POSES } from "../orbit/actor.js";
+import { slow } from "../orbit/steps.js";
 import * as Hum from "../after/sound.js";
 import { calm } from "../orbit/lens.js";
 import { GROUND, LOW, SPOT } from "./moon-data.js";
@@ -18,7 +19,7 @@ import { FOOD, Hang, POLE, Spread, basket, clothTex, drawer, drop, hen, join, mo
 import { MW, keep } from "./ways.js";
 import * as Ground from "./ground.js";
 import * as Shared from "./shared.js";
-import { W as LIVE } from "./live-data.js";
+import { inRoom } from "./shared-net.js";
 export { clothTex };
 
 const V3 = THREE.Vector3, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, sm = u => { u = clamp(u); return u * u * (3 - 2 * u); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), D = Math.PI / 180, dir = az => [Math.sin(az * D), Math.cos(az * D)], near = (dt, k) => 1 - Math.exp(-dt * k);
@@ -41,6 +42,19 @@ export const flagOf = () => (MW.S && MW.S.w && MW.S.w.flag ? Object.assign({}, M
 
 /** What stands there now, and what she is in the middle of */
 export const T = { r: null, G: null, act: null, t: 0, box: null, pole: null, cloth: null, food: null, hen: null, stone: null, call: null, still: 0, said: null, bot: null, quick: 0 };
+const dot = () => new THREE.Mesh(new THREE.CircleGeometry(0.075, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.45, depthWrite: false }));
+// ── made on the way there, a piece at a time, and drawn once behind the straps (trip.js › rehearse): nothing is made and no shader is new in the frame she steps onto the ground ──
+const MAKE = { box: basket, mop, hang: G => new Hang(G, 1, 0), hen: G => new Chicken(G), cloth: G => new Spread(G, P0, HIS.yaw, 0), food0: FOOD[0], food1: FOOD[1], food2: FOOD[2], drawer, piece, dot, stone: potato };
+const kit = { G: null, K: {}, g: null };
+const objOf = x => (x.isObject3D ? x : x.g || (x.m && x.m.g) || x.mesh);
+/** One of them: the one that's ready, or a new one */
+function made(G, k) { const x = kit.G === G && kit.K[k]; if (x) { delete kit.K[k]; objOf(x).visible = true; if (x.rings) x.rings.visible = true; return x; } return MAKE[k](G); }
+function* kitSteps(G) { unkit(); kit.G = G; for (const k in MAKE) { const x = kit.K[k] = MAKE[k](G), o = objOf(x); if (!o.parent) G.obj.add(o); yield; } }
+function unkit() { for (const k in kit.K) { const x = kit.K[k]; if (x.rings) drop(x.rings); drop(objOf(x)); } kit.K = {}; kit.G = null; }
+ready.push(async (r, slice, step, grow) => {
+    if (r.to !== "moon" || r.over) return; const G = r.mf && r.mf.G; if (!G) return; const gen = kitSteps(G); r.trash.push({ dispose: unkit }); await (r.back ? slow(gen, slice, null, 14) : grow("moon things", gen)); if (r.over) { unkit(); return; }
+    const l = []; for (const k in kit.K) for (const o of [objOf(kit.K[k]), kit.K[k].rings]) if (o) o.traverse(m => { if (m.isMesh) l.push(m); }); if (r.T < -1) { if (Array.isArray(r.reh)) r.reh.push(...l); else r.reh = l; } for (const m of l) { const t = m.material.map; if (t) { await slice(); if (r.over) return; ctx.renderer.initTexture(t); } }
+});
 const S = () => MW.S, did = k => !!(MW.S && MW.S.now && MW.S.now.did[k]);
 function happened(k, more) { keep({ [k]: 1 }, T.r.moon.me); emit("space:moon", Object.assign({ step: { ate: "picnic", met: "chicken" }[k] || k }, more)); if (!T.said.all && LIST.every(did)) { T.said.all = 1; later(4.5, () => talk(["L", SAY.all])); } }
 
@@ -75,25 +89,27 @@ function gather(r) { if (T.box && T.box.wait && !did("ate")) { T.box.held = true
 const SEAT = 0.70;
 /** A hop, as one goes anywhere up there: from where she is to a place, turning on the way. → a function of dt that says when she is there */
 function hop(r, x, z, yaw, o = {}) { const p = r.her.obj.position, a = { x: p.x, y: p.y, z: p.z, h: r.her.obj.rotation.y }, d = Math.hypot(x - a.x, z - a.z), T1 = o.T || clamp(0.75 + d * 0.32, 0.8, 2.6), top = (o.up || 0) + LOW.g * T1 * T1 / 8, G = r.moon.G, y1 = G.h(x, z) + (o.y || 0); let t = 0, on = false; r.act.set(o.pose || "rise", 0.3, 26); return dt => { if (on) return true; t += dt; const k = clamp(t / T1); r.her.obj.position.set(mix(a.x, x, k), mix(a.y, y1, k) + top * 4 * k * (1 - k), mix(a.z, z, k)); r.her.obj.rotation.set(0, a.h + wrap(yaw - a.h) * sm(k), 0); if (k >= 1) { on = true; G.dust(x, z, 0.35, null); Hum.touch(0.5); rumble(0.3, 0.3, 90); } return on; }; }
+/** A place at the table, k metres from its middle toward her (more of it on a tall screen, which is narrow) */
+const mid = (k, t = k) => { const q = tall() ? t : k; return { x: P0.x - SIDE[0] * q, z: P0.z - SIDE[1] * q }; };
 const shot = (r, az, dist, up, at, look, fov = 50) => { const T1 = tall(), q = dir(az), k = T1 ? 1.28 : 1, G = r.moon.G, x = at.x + q[0] * dist * k, z = at.z + q[1] * dist * k; return { from: [x, Math.max(G.h(at.x, at.z) + up, G.h(x, z) + 0.4), z], look: [at.x, G.h(at.x, at.z) + look, at.z], fov: fov + (T1 ? 9 : 0), rate: calm() ? 1.2 : 1.9 }; };
 
 // ══ 🧺 the picnic ══
 const HIS = { x: P0.x - SIDE[0] * 1.78, z: P0.z - SIDE[1] * 1.78, yaw: Math.atan2(SIDE[0], SIDE[1]) };
 function seat() { const no = (() => { try { return table.taken() || []; } catch (e) { return []; } })(), i = table.seats.findIndex((_, k) => !no.includes(k)); return table.seats[Math.max(0, i)]; }
 class Picnic {
-    constructor(r) { this.r = r; this.t = 0; this.old = !!T.cloth; this.p = this.old ? "sit" : "come"; this.at = seat(); take(r, "look", shot(r, 128, 5.0, 1.55, { x: P0.x - SIDE[0] * 0.5, z: P0.z - SIDE[1] * 0.5 }, 0.95)); ptr.sw = null; this.go(this.p); }
+    constructor(r) { this.r = r; this.t = 0; this.old = !!T.cloth; this.p = this.old ? "sit" : "come"; this.at = seat(); take(r, "look", shot(r, 128, 5.0, 1.55, mid(0.5, 0.8), 0.95)); ptr.sw = null; this.go(this.p); }
     go(p) { const r = this.r; this.p = p; this.t = 0; const H1 = r.moon.hold;
         if (p === "come") { this.move = hop(r, HIS.x, HIS.z, HIS.yaw); if (T.pole.held) { free(r); const x = HIS.x - SIDE[0] * 0.9 + EYE[0] * -0.9, z = HIS.z - SIDE[1] * 0.9 + EYE[1] * -0.9; T.pole.g.position.set(x, r.moon.G.h(x, z) - 0.06, z); } T.box.wait = false; setBox(r, P0.x - SIDE[0] * 2.0 - EYE[0] * 0.75, P0.z - SIDE[1] * 2.0 - EYE[1] * 0.75, HIS.yaw); }
-        else if (p === "hold") { r.act.set("moonHold", 0.2, 30); T.cloth = new Spread(r.moon.G, P0, HIS.yaw, 0); r.moon.G.cast(T.cloth.mesh, "live"); this.k = 0; H1.act = "shake"; }
-        else if (p === "fly") { r.act.set("moonThrow", 0.2, 60); T.cloth.go(hands(r, _a), this.k); Hum.whoosh(0.03 + 0.04 * this.k, 0.5); rumble(0.3 + 0.4 * this.k, 0.3, 120); H1.cam = shot(r, 128, 5.2 + this.k * 0.8, 2.7 + this.k * 0.7, P0, 1.0 + this.k * 0.45, 52); how(r, ""); later(1.5, () => talk(["L", PIC.air])); }
-        else if (p === "sit") { const s = this.at; this.move = hop(r, s.x, s.z, s.yaw, { y: -SEAT + 0.02, pose: "rise" }); H1.act = "sit"; H1.cam = shot(r, 118, 3.9, 1.35, P0, 0.62, 48); }
-        else if (p === "open") { r.act.set("moonSit", 0.25, 22); if (!this.old) setBox(r, P0.x + SIDE[0] * 0.55, P0.z + SIDE[1] * 0.55, HIS.yaw + 0.5, 0.03); this.n = 0; const L = this.old ? PIC.openAgain : PIC.open; L.forEach((q, i) => talk(() => { this.out(i); }, q)); talk(["L", PIC.how[0]], () => { this.dr = drawer(r.moon.G); const k = r.suit && r.suit.kit; if (k) { k.add(this.dr.g); this.dr.g.position.set(0, 1.372, 0.262); } Hum.buckle(0.7); this.pull = 1; }, ["L", PIC.how[1]], () => { this.go("wait"); }); }
-        else if (p === "wait") { this.n = this.n | 0; H1.act = "sit"; r.act.set("moonSit", 0.25, 22); r.act.add = {}; H1.cam = shot(r, 118, 3.7, 1.3, P0, 0.72, 48); }
-        else if (p === "toss") { H1.act = "catch"; if (!this.pc) { this.pc = piece(r.moon.G); r.moon.G.obj.add(this.pc); this.sh = new THREE.Mesh(new THREE.CircleGeometry(0.075, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.45, depthWrite: false })); this.sh.name = "Moon_piecedot"; r.moon.G.obj.add(this.sh); } this.pc.visible = this.sh.visible = true; hand(r, _a); this.pc.position.copy(_a); const y0 = r.moon.G.h(P0.x, P0.z) + 0.68, v = [2.3, 2.9, 3.6][this.n % 3]; this.v = v; this.y0 = Math.max(_a.y, y0); this.T = (v + Math.sqrt(Math.max(0, v * v + 2 * LOW.g * (this.y0 - y0)))) / LOW.g; this.f = [Math.sin(this.at.yaw), Math.cos(this.at.yaw)]; this.o0 = (_a.x - this.at.x) * this.f[0] + (_a.z - this.at.z) * this.f[1]; this.side = (_a.x - this.at.x) * this.f[1] - (_a.z - this.at.z) * this.f[0]; const span = [0.4, 0.62, 0.85][this.n % 3]; this.o1 = clamp((this.off || 0) + 0.26 + (Math.random() < 0.5 ? -1 : 1) * span * (0.7 + Math.random() * 0.3), -0.5, 1.45); if (Math.abs(this.o1 - 0.26 - (this.off || 0)) < 0.25) this.o1 += 0.4; this.spin = 2 + Math.random() * 3; Hum.whoosh(0.02, 0.3); r.act.add = { UpperArmR: [-1.5, 0], ForeArmR: [0.4, 0] }; H1.cam = shot(r, 118, 3.7 + v * 0.3, 1.25, P0, 0.7 + v * v / LOW.g / 4.4, 54); this.pull = 1; }
+        else if (p === "hold") { r.act.set("moonHold", 0.2, 30); T.cloth = made(r.moon.G, "cloth"); r.moon.G.cast(T.cloth.mesh, "live"); this.k = 0; H1.act = "shake"; }
+        else if (p === "fly") { r.act.set("moonThrow", 0.2, 60); T.cloth.go(hands(r, _a), this.k); Hum.whoosh(0.03 + 0.04 * this.k, 0.5); rumble(0.3 + 0.4 * this.k, 0.3, 120); H1.cam = shot(r, 128, (tall() ? 6 : 5.2) + this.k * 0.8, 2.7 + this.k * 0.7, mid(0.1, 0.45), 1.0 + this.k * 0.45, 52); how(r, ""); later(1.5, () => talk(["L", PIC.air])); }
+        else if (p === "sit") { const s = this.at; this.move = hop(r, s.x, s.z, s.yaw, { y: -SEAT + 0.02, pose: "rise" }); H1.act = "sit"; H1.cam = shot(r, 118, 3.9, 1.35, mid(0.1, 0.5), 0.62, 48); }
+        else if (p === "open") { r.act.set("moonSit", 0.25, 22); if (!this.old) setBox(r, P0.x + SIDE[0] * 0.55, P0.z + SIDE[1] * 0.55, HIS.yaw + 0.5, 0.03); this.n = 0; const L = this.old ? PIC.openAgain : PIC.open; L.forEach((q, i) => talk(() => { this.out(i); }, q)); talk(["L", PIC.how[0]], () => { this.dr = made(r.moon.G, "drawer"); this.dr.g.visible = true; const k = r.suit && r.suit.kit; if (k) { k.add(this.dr.g); this.dr.g.position.set(0, 1.372, 0.262); } Hum.buckle(0.7); this.pull = 1; }, ["L", PIC.how[1]], () => { this.go("wait"); }); }
+        else if (p === "wait") { this.n = this.n | 0; H1.act = "sit"; r.act.set("moonSit", 0.25, 22); r.act.add = {}; H1.cam = shot(r, 118, 3.7, 1.3, mid(0.1, 0.5), 0.72, 48); }
+        else if (p === "toss") { H1.act = "catch"; if (!this.pc) { this.pc = made(r.moon.G, "piece"); r.moon.G.obj.add(this.pc); this.sh = made(r.moon.G, "dot"); this.sh.name = "Moon_piecedot"; r.moon.G.obj.add(this.sh); } this.pc.visible = this.sh.visible = true; hand(r, _a); this.pc.position.copy(_a); const y0 = r.moon.G.h(P0.x, P0.z) + 0.68, v = [2.3, 2.9, 3.6][this.n % 3]; this.v = v; this.y0 = Math.max(_a.y, y0); this.T = (v + Math.sqrt(Math.max(0, v * v + 2 * LOW.g * (this.y0 - y0)))) / LOW.g; this.f = [Math.sin(this.at.yaw), Math.cos(this.at.yaw)]; this.o0 = (_a.x - this.at.x) * this.f[0] + (_a.z - this.at.z) * this.f[1]; this.side = (_a.x - this.at.x) * this.f[1] - (_a.z - this.at.z) * this.f[0]; const span = [0.4, 0.62, 0.85][this.n % 3]; this.o1 = clamp((this.off || 0) + 0.26 + (Math.random() < 0.5 ? -1 : 1) * span * (0.7 + Math.random() * 0.3), -0.5, 1.45); if (Math.abs(this.o1 - 0.26 - (this.off || 0)) < 0.25) this.o1 += 0.4; this.spin = 2 + Math.random() * 3; Hum.whoosh(0.02, 0.3); r.act.add = { UpperArmR: [-1.5, 0], ForeArmR: [0.4, 0] }; H1.cam = shot(r, 118, 3.7 + v * 0.3, 1.25, mid(0.1, 0.35), 0.7 + v * v / LOW.g / 4.4, 54); this.pull = 1; }
         else if (p === "up") { this.move = hop(r, HIS.x, HIS.z, HIS.yaw, { up: 0.3 }); H1.act = "look"; }
     }
     /** One more thing out of the basket: it goes over in a slow arc and lies down */
-    out(i) { const G = this.r.moon.G; T.food = T.food || []; if (this.old && T.food.length) { T.box.lid(1); return; } T.box.lid(1); const m = FOOD[i](G), to = [[0.02, 0.05], [-0.42, 0.42], [-0.38, -0.40]][i], b = T.box.g.position; G.obj.add(m); T.food.push(m); m.userData.fly = { t: 0, a: [b.x, b.y + 0.28, b.z], b: [P0.x + SIDE[0] * to[0] - EYE[0] * to[1], P0.z + SIDE[1] * to[0] - EYE[1] * to[1]] }; Hum.pop(0.02); }
+    out(i) { const G = this.r.moon.G; T.food = T.food || []; if (this.old && T.food.length) { T.box.lid(1); return; } T.box.lid(1); const m = made(G, "food" + i), to = [[0.02, 0.05], [-0.42, 0.42], [-0.38, -0.40]][i], b = T.box.g.position; G.obj.add(m); T.food.push(m); m.userData.fly = { t: 0, a: [b.x, b.y + 0.28, b.z], b: [P0.x + SIDE[0] * to[0] - EYE[0] * to[1], P0.z + SIDE[1] * to[0] - EYE[1] * to[1]] }; Hum.pop(0.02); }
     step(dt, P) {
         const r = this.r, G = r.moon.G, A1 = r.act, p = r.her.obj.position, ok = P.interact, bot = T.bot; this.t += dt; if (this.dr) { this.pk = mix(this.pk || 0, this.pull ? 1 : 0, near(dt, 9)); this.dr.pull(this.pk); }
         if (this.p === "come") { if (this.move(dt)) this.go("hold"); }
@@ -119,7 +135,7 @@ class Picnic {
     /** On her seat along the cloth, in little hops */
     scoot(dt, m) { this.sc = (this.sc || 0) + Math.abs(m) * dt * 5; this.bump = Math.abs(m) > 0.05 ? 0.05 * Math.abs(Math.sin(this.sc)) : (this.bump || 0) * Math.exp(-dt * 8); }
     eat(dt) { const A1 = this.r.act; if (this.chew > 0) { this.chew -= dt; A1.talk(0.2); A1.look.x = 0.10 * Math.abs(Math.sin(this.t * 8)); } }
-    done() { const r = this.r; S().ate = Date.now(); this.go("end"); happened("ate"); talk(["L", this.old && !this.first ? PIC.endAgain : PIC.end]); T.box.lid(0); r.moon.hold.act = "sit"; r.moon.hold.cam = shot(r, 134, 5.2, 1.5, P0, 1.35, 54); if (this.dr) { const d = this.dr; later(2.5, () => d.dispose()); this.dr = null; } if (this.pc) { drop(this.pc); drop(this.sh); this.pc = null; } }
+    done() { const r = this.r; S().ate = Date.now(); this.go("end"); happened("ate"); talk(["L", this.old && !this.first ? PIC.endAgain : PIC.end]); T.box.lid(0); r.moon.hold.act = "sit"; r.moon.hold.cam = shot(r, 134, 5.2, 1.5, mid(0.1, 0.5), 1.35, 54); if (this.dr) { const d = this.dr; later(2.5, () => d.dispose()); this.dr = null; } if (this.pc) { drop(this.pc); drop(this.sh); this.pc = null; } }
     /** She leaves in the middle of it (the ride ends, the page's net) */
     off_() { if (this.dr) this.dr.dispose(); if (this.pc) { drop(this.pc); drop(this.sh); } if (T.cloth && !T.cloth.done) { T.cloth.dispose(); T.cloth = null; } }
 }
@@ -164,7 +180,7 @@ class Fix {
 
 // ══ 🐔 the chicken ══
 class Chicken {
-    constructor(G, r) { const m = this.m = hen(G); this.G = G; this.x = SPOT.chicken.x; this.z = SPOT.chicken.z; this.y = 0; this.yaw = 0.6; this.t = 0; this.st = "peck"; this.hops = 0; this.wait = 2; this.beak = 0; this.tag = new THREE.Object3D(); this.tag.position.y = 0.72; m.g.add(this.tag); G.obj.add(m.g); G.cast(m.g, "live", 0.6); const l = []; let x = this.x, z = this.z; for (let i = 0; i < 11; i++) { l.push([x, z]); const a = 0.9 + i * 0.55; x += Math.sin(a) * (0.9 + (i % 3) * 0.35); z += Math.cos(a) * (0.9 + (i % 3) * 0.3); } this.rings = rings(G, l); G.obj.add(this.rings); void r; this.put(); }
+    constructor(G, r) { const m = this.m = hen(G); this.G = G; this.x = SPOT.chicken.x; this.z = SPOT.chicken.z; this.y = 0; this.yaw = 0.6; this.t = 0; this.st = "peck"; this.hops = 0; this.wait = 2; this.beak = 0; this.tag = new THREE.Object3D(); this.tag.position.y = 0.72; m.g.add(this.tag); G.obj.add(m.g); const l = []; let x = this.x, z = this.z; for (let i = 0; i < 11; i++) { l.push([x, z]); const a = 0.9 + i * 0.55; x += Math.sin(a) * (0.9 + (i % 3) * 0.35); z += Math.cos(a) * (0.9 + (i % 3) * 0.3); } this.rings = rings(G, l); G.obj.add(this.rings); void r; this.put(); }
     put() { const g = this.m.g; g.position.set(this.x, this.G.h(this.x, this.z) + this.y, this.z); g.rotation.set(this.tx || 0, this.yaw, this.tz || 0); }
     /** Up and over, slowly, to a place */
     fly(x, z, top = 1.5) { this.st = "fly"; this.a = { x: this.x, z: this.z, y: this.G.h(this.x, this.z) }; this.b = { x, z, y: this.G.h(x, z) }; this.v = Math.sqrt(2 * LOW.g * top); this.T = 2 * this.v / LOW.g; this.t = 0; this.y = 0; this.yaw = Math.atan2(x - this.x, z - this.z); this.G.dust(this.x, this.z, 0.35, null); }
@@ -204,7 +220,8 @@ class Hello {
 
 // ══ 📞 Ima ══
 function phone(r, dt) { const C = T.call; if (!C || C.st === "done") return; C.t += dt; if (C.st === "off") { if (!T.act && C.t > 0 && !r.moon.leaving) { const n = LIST.filter(did).length; if ((n >= 1 && C.t > 9) || C.t > 75) { C.st = "ring"; C.t = 0; C.b = 0; } } else if (T.act) C.t = Math.min(C.t, 4); return; } if (C.st === "ring") { if ((C.b -= dt) < 0) { C.b = 2.4; Hum.bell(0.035); rumble(0.2, 0.5, 260); T.lamp.visible = true; } if (T.lamp) T.lamp.visible = Math.sin(C.t * 9) > 0; } }
-function answer(r) { const C = T.call; C.st = "on"; T.lamp.visible = true; const L = (S().n ? IMA.again : IMA.talk).map(q => (q[1] === "I already ate!" && !did("ate") ? ["L", IMA.hungry, q[2]] : q)); if (T.shop) L.splice(L.length - 2, 0, ...T.shop); talk(["L", IMA.get, 0.8], ...L, () => { C.st = "done"; T.lamp.visible = false; Hum.pop(0.03); happened("ima"); }); void r; }
+/** (after "Bye!" and three seconds: what Ima sees. The screens of Times Square only when she is really on them, in the moon's room with everybody) */
+function answer(r) { const C = T.call; C.st = "on"; T.lamp.visible = true; const L = (S().n ? IMA.again : IMA.talk).map(q => (q[1] === "I already ate!" && !did("ate") ? ["L", IMA.hungry, q[2]] : q)); T.seen = !!T.onAir || inRoom(); L.splice(L.length - 2, 0, ["I", T.seen ? IMA.screens[S().n % IMA.screens.length] : IMA.building, 0.6]); talk(["L", IMA.get, 0.8], ...L, () => { C.st = "done"; T.lamp.visible = false; Hum.pop(0.03); happened("ima"); }); void r; }
 
 // ══ all of it ══
 /** The basket: beside her on the ground, or in her left hand */
@@ -216,13 +233,13 @@ function carry(r, dt) {
 }
 /** She stands on the ground (the first time, or again after a refresh): what is hers is there */
 export function start(r) {
-    const M = r.moon, G = T.G = M.G; clear(); T.r = r; T.said = {}; if (!r.moon.trashed) { r.moon.trashed = 1; r.trash.push({ dispose() { if (T.r === r) { clear(); T.r = null; } } }); } T.act = null; T.t = 0; T.still = 0; line.l.length = soon.length = 0; line.t = 0; ptr.down = false; const s = S(), f = s.w.flag, N = s.now, back = !!r.back && !M.seen; M.seen = 1; if (!N) return;
-    T.ear = new THREE.Object3D(); G.obj.add(T.ear); T.lamp = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.13, 0.02), new THREE.MeshBasicMaterial({ color: "#FF7FB0" })); T.lamp.name = "Moon_phonelamp"; T.lamp.visible = false; if (r.suit && r.suit.kit) { T.lamp.position.set(0.268, 1.60, 0.03); T.lamp.rotation.y = Math.PI / 2; r.suit.kit.add(T.lamp); }
+    const M = r.moon, G = T.G = M.G; clear(); T.r = r; T.said = {}; if (!r.moon.trashed) { r.moon.trashed = 1; r.trash.push({ dispose() { if (T.r === r) { clear(); T.r = null; } document.body.classList.remove("sp-moon", "sp-steer", "sp-held"); } }); } T.act = null; T.t = 0; T.still = 0; line.l.length = soon.length = 0; line.t = 0; ptr.down = false; const s = S(), f = s.w.flag, N = s.now, back = !!r.back && !M.seen && did("down"); M.seen = 1; if (!N) return; delete N.did.left;
+    for (const k in kit.K) { const x = kit.K[k]; objOf(x).visible = false; if (x.rings) x.rings.visible = false; } T.ear = new THREE.Object3D(); G.obj.add(T.ear); T.lamp = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.13, 0.02), new THREE.MeshBasicMaterial({ color: "#FF7FB0" })); T.lamp.name = "Moon_phonelamp"; T.lamp.visible = false; if (r.suit && r.suit.kit) { T.lamp.position.set(0.268, 1.60, 0.03); T.lamp.rotation.y = Math.PI / 2; r.suit.kit.add(T.lamp); }
     // the table (once laid, it stays), the basket, the flag or the mop it will be, the chicken, a potato
-    if (s.ate || did("laid")) { T.cloth = new Spread(G, P0, HIS.yaw, 0); T.cloth.lie(); T.food = FOOD.map((F, i) => { const m = F(G), to = [[0.02, 0.05], [-0.42, 0.42], [-0.38, -0.40]][i]; m.position.set(P0.x + SIDE[0] * to[0] - EYE[0] * to[1], 0, P0.z + SIDE[1] * to[0] - EYE[1] * to[1]); m.position.y = G.h(m.position.x, m.position.z) + 0.035; m.rotation.y = i * 0.8 + 0.4; G.obj.add(m); return m; }); serve(G); }
-    T.box = basket(G); G.obj.add(T.box.g); T.box.held = !did("ate"); if (did("ate")) setBox(r, P0.x + SIDE[0] * 0.55, P0.z + SIDE[1] * 0.55, HIS.yaw + 0.5, 0.03); T.box.lid(0);
-    T.pole = { g: new THREE.Group(), held: !f, wait: false }; T.pole.g.add(mop(G)); T.pole.g.name = "Moon_flag"; T.hang = new Hang(G, f ? f.cloth : 1, f ? f.edge : 0); T.hang.mesh.position.set(0.02, POLE.bar, 0); T.pole.g.add(T.hang.mesh); G.obj.add(T.pole.g); if (f) { T.pole.g.position.set(f.x, G.h(f.x, f.z) - POLE.deep, f.z); T.pole.g.rotation.set(0, f.yaw, 0); T.hang.kick(0.5, 1.4); } else T.hang.rest(0.14); G.cast(T.pole.g, "live"); if (T.box.held) G.cast(T.box.g, "live");
-    T.hen = new Chicken(G, r); if (!s.w.stone && !did("stone")) { const x = -4.5, z = 33.5; T.stone = potato(G); T.stone.position.set(x, G.h(x, z), z); G.obj.add(T.stone); G.cast(T.stone, "still"); } Shared.planted(flagOf()); M.cloth = T.cloth ? 1 : 0; T.shop = LIVE && LIVE.ima ? [["I", LIVE.ima[s.n % LIVE.ima.length], 0.6]] : null; T.call = { st: did("ima") ? "done" : "off", t: 0 }; for (const m of [T.cloth && T.cloth.mesh, ...(T.food || [])]) if (m) G.cast(m, "still");
+    if (s.ate || did("laid")) { T.cloth = made(G, "cloth"); T.cloth.lie(); T.food = FOOD.map((_, i) => { const m = made(G, "food" + i), to = [[0.02, 0.05], [-0.42, 0.42], [-0.38, -0.40]][i]; m.position.set(P0.x + SIDE[0] * to[0] - EYE[0] * to[1], 0, P0.z + SIDE[1] * to[0] - EYE[1] * to[1]); m.position.y = G.h(m.position.x, m.position.z) + 0.035; m.rotation.y = i * 0.8 + 0.4; G.obj.add(m); return m; }); serve(G); }
+    T.box = made(G, "box"); G.obj.add(T.box.g); T.box.held = !did("ate"); if (did("ate")) setBox(r, P0.x + SIDE[0] * 0.55, P0.z + SIDE[1] * 0.55, HIS.yaw + 0.5, 0.03); T.box.lid(0);
+    T.pole = { g: new THREE.Group(), held: !f, wait: false }; T.pole.g.add(made(G, "mop")); T.pole.g.name = "Moon_flag"; T.hang = made(G, "hang"); if (f && (f.cloth !== 1 || f.edge)) T.hang.look(clothTex(f.cloth, f.edge)); T.hang.mesh.position.set(0.02, POLE.bar, 0); T.pole.g.add(T.hang.mesh); G.obj.add(T.pole.g); if (f) { T.pole.g.position.set(f.x, G.h(f.x, f.z) - POLE.deep, f.z); T.pole.g.rotation.set(0, f.yaw, 0); T.hang.kick(0.5, 1.4); } else T.hang.rest(0.14); G.cast(T.pole.g, "live"); if (T.box.held) G.cast(T.box.g, "live");
+    T.hen = made(G, "hen"); G.cast(T.hen.m.g, "live", 0.6); if (!s.w.stone && !did("stone")) { const x = -4.5, z = 33.5; T.stone = made(G, "stone"); T.stone.position.set(x, G.h(x, z), z); G.obj.add(T.stone); G.cast(T.stone, "still"); } Shared.planted(flagOf()); M.cloth = T.cloth ? 1 : 0; T.call = { st: did("ima") ? "done" : "off", t: 0 }; for (const m of [T.cloth && T.cloth.mesh, ...(T.food || [])]) if (m) G.cast(m, "still");
     if (!back) { keep({ down: 1 }, M.me); emit("space:moon", { step: "down" }); later(2.4, () => talk(["L", s.n ? SAY.again : SAY.first])); if (r.way === "job") later(8, () => talk(["R", SAY.job], ["L", SAY.jobL], ["R", SAY.jobR])); } if (r.saw && !r.saw.includes("moon")) r.saw.push("moon");
 }
 /** Lunch lies there: from now on it's one thing */
@@ -238,10 +255,12 @@ export function words(r) {
     if (T.pole.held && T.still > 0.45 && mayStand(m.x + Math.sin(m.yaw) * 0.52, m.z + Math.cos(m.yaw) * 0.52)) return set(FLAG.here, () => { T.pole.held = false; r.act.add = {}; T.act = new Plant(r); }); if (!T.pole.held && s.w.flag && !did("flag") && d(s.w.flag) < 2.2) return set(FLAG.fix, () => { T.act = new Fix(r); }); return null;
 }
 function pocket(r) { const o = r.her.obj, q = T.stone.position, a = Math.atan2(q.x - o.position.x, q.z - o.position.z); let t = 0; free(r); const p0 = q.clone(); take(r, "reach", shot(r, a / D + 78, 2.7, 1.1, q, 0.75, 46)); T.act = { step(dt) { t += dt; how(r, ""); o.rotation.y += wrap(a - o.rotation.y) * near(dt, 8); r.act.set(t < 1.0 ? "moonDip" : "moonHold", 0.2, 22); o.position.y = r.moon.G.h(o.position.x, o.position.z) - 0.10 * sm(t < 1 ? t * 2 : 2 - t); if (t > 0.7) { hand(r, _a); _a.y -= 0.03; q.lerpVectors(p0, _a, sm((t - 0.7) / 0.35)); } if (t > 1.4) once(this, "say", () => talk(["L", STONE.said])); if (t > (T.quick ? 1.6 : 4.4)) { drop(T.stone); T.stone = null; T.act = null; give(r); happened("stone"); r.moon.G.changed(); } }, off_() {} }; }
+/** A small phone doesn't draw what is a pixel or two from here: the potato, the rings the jar left (a still shadow is kept, so it's told) */
+function small(G, m) { const see = (o, x, z, d) => { const on = Math.hypot(x - m.x, z - m.z) < d + (o.visible ? 1 : 0); if (o.visible === on) return false; o.visible = on; return true; }; if (T.hen) see(T.hen.rings, SPOT.chicken.x, SPOT.chicken.z, 20); if (T.stone && !T.act && see(T.stone, T.stone.position.x, T.stone.position.z, 15)) G.changed(); }
 /** Every frame */
 export function step(r, dt, P) {
     if (T.r !== r || !T.box) return; if (SHORT[r.word]) r.word = SHORT[r.word]; const M = r.moon, m = M.me, G = M.G; T.t += dt; const W = M.W; T.still = !T.act && W && W.sp < 0.15 && !m.air ? T.still + dt : 0; if (!T.act && m.air > 2.4) { if (!T.up) { T.up = 1; emit("space:moon", { step: "jump", high: m.air }); } } else if (m.air === 0) T.up = 0;
-    if (T.do && P.interact && !T.act && !M.leaving) { const f = T.do; T.do = null; P.interact = false; press(r, ""); f(); } if (T.act) T.act.step(dt, P); else keep(null, m); carry(r, dt); if (T.hen) T.hen.step(dt, r); if (T.hang && T.pole && !T.pole.held && !T.pole.wait && !(T.act instanceof Plant) && Math.hypot(T.pole.g.position.x - m.x, T.pole.g.position.z - m.z) < 34) T.hang.step(dt, 1);
+    if (T.do && P.interact && !T.act && !M.leaving) { const f = T.do; T.do = null; P.interact = false; press(r, ""); f(); } if (T.act) T.act.step(dt, P); else keep(null, m); carry(r, dt); if (T.hen) T.hen.step(dt, r); if (G.tier === "low") small(G, m); if (T.hang && T.pole && !T.pole.held && !T.pole.wait && !(T.act instanceof Plant) && Math.hypot(T.pole.g.position.x - m.x, T.pole.g.position.z - m.z) < 34) T.hang.step(dt, 1);
     for (const f of T.food || []) { const q = f.userData.fly; if (!q) continue; q.t += dt; const k = clamp(q.t / 1.5), h = 1.5 * 1.5 * LOW.g / 8, y1 = G.h(q.b[0], q.b[1]) + 0.035; f.position.set(mix(q.a[0], q.b[0], k), mix(q.a[1], y1, k) + h * 4 * k * (1 - k), mix(q.a[2], q.b[1], k)); f.rotation.y = k * 1.2; if (k >= 1) { f.userData.fly = null; Hum.touch(0.12); if (T.food.length > 2 && !T.food.some(x => x.userData.fly)) { serve(G); break; } } } phone(r, dt); speak(r, dt); if (r.her) { _a.copy(r.her.obj.position); T.ear.position.set(_a.x + 0.34 * Math.cos(m.yaw), _a.y + 1.85, _a.z - 0.34 * Math.sin(m.yaw)); }
 }
 

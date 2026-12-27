@@ -5,11 +5,10 @@ import { models } from "../../../models.js";
 import { suitSteps } from "../orbit/suit.js";
 import { Actor, POSES } from "../orbit/actor.js";
 import { newLight } from "../orbit/room.js";
-import { PAINT } from "../data.js";
 
 const BASE = POSES.float, B = Object.keys(BASE), S = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 /** The shadow on the ground: her suit pressed flat along the sun, onto the slope she stands on. One draw, alive as she is. */
-export const shadowMat = () => { const U = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uN: { value: new THREE.Vector3(0, 1, 0) }, uP: { value: new THREE.Vector3() } }, m = new THREE.MeshBasicMaterial({ color: "#05060a", fog: false, depthTest: false, depthWrite: false, side: THREE.DoubleSide }); m.userData.U = U;
+export const shadowMat = () => { const U = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uN: { value: new THREE.Vector3(0, 1, 0) }, uP: { value: new THREE.Vector3() } }, m = new THREE.MeshBasicMaterial({ color: "#171a24", fog: false, depthTest: false, depthWrite: false, side: THREE.DoubleSide }); m.userData.U = U;
     m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uSun, uN, uP;").replace("#include <project_vertex>", "vec4 wp = modelMatrix * vec4(transformed, 1.0); wp.xyz -= uSun * (dot(wp.xyz - uP, uN) / max(0.08, dot(uSun, uN))); vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;"); }; m.customProgramCacheKey = () => "moonshadow"; return m; };
 
 /** o = { colors: { Hair }, hers } → a figure, a piece at a time. */
@@ -19,11 +18,11 @@ export function* figSteps({ tier = "medium", o = {}, light = null }) {
     const suit = yield* suitSteps(p, L, tier === "high" ? "medium" : "low"); suit.out(true); yield; const act = new Actor(p, 2), own = []; act.stiff = 60; act.set("float", 0);
     const sm = shadowMat(), U = sm.userData.U; own.push(sm); const dark = new THREE.Group();
     if (suit.mesh && suit.mesh.isSkinnedMesh) {
-        const q = new THREE.SkinnedMesh(suit.mesh.geometry, sm); q.bind(suit.mesh.skeleton, suit.mesh.bindMatrix); q.frustumCulled = false; q.renderOrder = 1; suit.mesh.parent.add(q);
-        const ball = new THREE.SphereGeometry(0.25, 10, 8), b = new THREE.Mesh(ball, sm), bone = p.bones && p.bones.Head; own.push(ball); b.frustumCulled = false; b.renderOrder = 1; if (bone) { b.position.set(0, 0.14, 0); bone.add(b); dark.userData.drop = () => { q.removeFromParent(); b.removeFromParent(); }; }
-    } else { const g = new THREE.CylinderGeometry(0.17, 0.15, 1.6, 8).translate(0, 0.85, 0), q = new THREE.Mesh(g, sm); own.push(g); q.frustumCulled = false; q.renderOrder = 1; p.obj.add(q); dark.userData.drop = () => q.removeFromParent(); }
+        const q = new THREE.SkinnedMesh(suit.mesh.geometry, sm); q.bind(suit.mesh.skeleton, suit.mesh.bindMatrix); q.frustumCulled = false; q.renderOrder = 2.5; suit.mesh.parent.add(q);
+        const ball = new THREE.SphereGeometry(0.25, 10, 8), b = new THREE.Mesh(ball, sm), bone = p.bones && p.bones.Head; own.push(ball); b.frustumCulled = false; b.renderOrder = 2.5; if (bone) { b.position.set(0, 0.14, 0); bone.add(b); dark.userData.drop = () => { q.removeFromParent(); b.removeFromParent(); }; }
+    } else { const g = new THREE.CylinderGeometry(0.17, 0.15, 1.6, 8).translate(0, 0.85, 0), q = new THREE.Mesh(g, sm); own.push(g); q.frustumCulled = false; q.renderOrder = 2.5; p.obj.add(q); dark.userData.drop = () => q.removeFromParent(); }
     suit.kit.traverse(q => { if (q.isMesh && q.material.name === "bubble") q.material.uniforms = Object.assign({}, q.material.uniforms, { uREarth: { value: new THREE.Vector3(1.1, 1.5, 2.2) } }); });          // (from the far side of a square one must see that there is glass round her head)
-    p.obj.traverse(q => { if (q.isMesh && !q.renderOrder) q.renderOrder = 2; });
+    p.obj.traverse(q => { if (q.isMesh && !q.renderOrder) q.renderOrder = 3; });
     const X = { ph: 0, air: 0, sq: 0, v: 0, lx: null, lz: 0, ly: 0, lean: 0, t: 0 }, T = {}, n = new THREE.Vector3(); for (const b of B) T[b] = [0, 0, 0];
     const set = (b, x, z = 0, y = 0) => { const q = T[b]; q[0] = x; q[1] = z; q[2] = y; };
     return {
@@ -57,15 +56,3 @@ export function* figSteps({ tier = "medium", o = {}, light = null }) {
         dispose() { const bones = new Set(); p.obj.traverse(q => { if (q.isSkinnedMesh) bones.add(q.skeleton); }); if (suit.mesh && suit.mesh.skeleton) bones.add(suit.mesh.skeleton); dark.userData.drop && dark.userData.drop(); suit.dispose(); own.forEach(x => x.dispose()); p.obj.removeFromParent(); if (p.dispose) p.dispose(); bones.forEach(b => b.dispose()); },
     };
 }
-
-/** The Kneidel on its four short legs, and her flag: two small things of our own, one draw each. */
-export function kneidel(L, paint) {
-    const { cream, tomato, teal, mustard, steel, ink } = PAINT, G = [], c = new THREE.Color(); const add = (g, col, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1))); const P = g.attributes.position, K = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i += 3) { const m = f => (f.call(P, i) + f.call(P, i + 1) + f.call(P, i + 2)) / 3; c.set(typeof col === "function" ? col(m(P.getX), m(P.getY), m(P.getZ)) : col); for (let k = 0; k < 3; k++) c.toArray(K, (i + k) * 3); } g.setAttribute("color", new THREE.BufferAttribute(K, 3)); G.push(g); };
-    add(new THREE.SphereGeometry(2.6, 24, 18), (x, y, z) => (y > 4.6 ? tomato : y > 2.85 && y < 3.75 ? ((Math.floor((Math.atan2(x, z) + 3.1416) / 6.2832 * 24) + (y > 3.3 ? 1 : 0)) % 2 ? tomato : cream) : y < 2 ? teal : cream), 0, 3.3); add(new THREE.CylinderGeometry(0.5, 0.75, 0.6, 14), mustard, 0, 5.95); add(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 18), ink, 0, 4.2, 2.42, Math.PI / 2 - 0.35); add(new THREE.TorusGeometry(0.66, 0.1, 8, 20), mustard, 0, 4.2, 2.46, -0.35);
-    for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, s = Math.sin(a), k = Math.cos(a); add(new THREE.CylinderGeometry(0.11, 0.14, 2.3, 8), steel, s * 2.45, 1.15, k * 2.45, -k * 0.38, 0, s * 0.38); add(new THREE.CylinderGeometry(0.55, 0.62, 0.16, 14), tomato, s * 2.9, 0.08, k * 2.9); }
-    return stick(G, L, paint);
-}
-export function flag(L, paint) { const c = new THREE.Color(), pole = new THREE.CylinderGeometry(0.03, 0.03, 2.5, 6).toNonIndexed().translate(0, 1.25, 0), cloth = new THREE.PlaneGeometry(1.5, 1.0, 12, 8).toNonIndexed(); const P = cloth.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, 0.07 * Math.sin(P.getX(i) * 5)); cloth.translate(0.77, 1.95, 0); const back = cloth.clone(); { const q = back.attributes.position.array; for (let i = 0; i < q.length; i += 9) for (let k = 0; k < 3; k++) { const a = q[i + 3 + k]; q[i + 3 + k] = q[i + 6 + k]; q[i + 6 + k] = a; } }
-    for (const [g, f] of [[pole, () => "#B98A4A"], [cloth, 0], [back, 0]]) { const Q = g.attributes.position, K = new Float32Array(Q.count * 3); for (let i = 0; i < Q.count; i += 3) { const x = (Q.getX(i) + Q.getX(i + 1) + Q.getX(i + 2)) / 3, y = (Q.getY(i) + Q.getY(i + 1) + Q.getY(i + 2)) / 3; c.set(f ? f() : (Math.floor((x - 0.02) / 0.25) + Math.floor((y - 1.45) / 0.25)) % 2 ? PAINT.tomato : PAINT.cream); for (let k = 0; k < 3; k++) c.toArray(K, (i + k) * 3); } g.setAttribute("color", new THREE.BufferAttribute(K, 3)); g.computeVertexNormals(); }
-    return stick([pole, cloth, back], L, paint); }
-function stick(G, L, paint) { const n = G.reduce((a, g) => a + g.attributes.position.count, 0), out = new THREE.BufferGeometry(); for (const [k, w] of [["position", 3], ["normal", 3], ["color", 3]]) { const A = new Float32Array(n * w); let o = 0; for (const g of G) { A.set(g.attributes[k].array, o); o += g.attributes[k].array.length; } out.setAttribute(k, new THREE.BufferAttribute(A, w)); } out.setAttribute("aFx", new THREE.BufferAttribute(new Float32Array(n * 2), 2)); G.forEach(g => g.dispose()); const m = new THREE.Mesh(out, paint(L)); m.renderOrder = 1.5; return m; }
