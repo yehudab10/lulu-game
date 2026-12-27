@@ -30,6 +30,7 @@ import { createPetNames } from "./petnames.mjs";     // 🐾 typed pet names (th
 import { createStocks, stockShopLinks } from "./stocks.mjs";           // 📈 players go public (roadmap 74 C stage 2, ci/stocks; WORLD.stocks ships 0)
 import { createNotes, HTML_HEAD as NOTES_HTML } from "./notes.mjs";           // 🕊️ a note in the Wall (roadmap 83, ci/kotel — the owner's own word 2026-12-21; WORLD.notes)
 import { createAds } from "./ads.mjs";               // 📺 players' ads in Times Square-ish (roadmap 85 B, ci/adspend; WORLD.ads)
+import { createVoice, ask as askVoice, othersIn } from "./voice.mjs";   // 🎙️ voice chat in a group: short-lived credentials for the helper server (ci/voice; WORLD.voiceTurn ships 0)
 import { createAppsAi } from "./appsai.mjs";          // ✍️ "Describe it": a sentence → an app in Pip (roadmap 63 stage 4; WORLD.appsAi / appsAiAds / appsAiWebAds / appsAiSsv ship 0)
 import { createWriter } from "./appsai-model.mjs";
 import { createRelayId, card, PATHS } from "./relay-id.mjs";      // 🪪 the relay signs in at Anthropic as itself: no key (its public half is under /.well-known/)
@@ -372,6 +373,18 @@ export class Room {
         return;
       }
 
+      case "vt": {
+        // 🎙️ a credential for the helper server, for somebody in a party's room with somebody else (voice.mjs)
+        if (!joined || attach.lo) return;
+        const a = askVoice(msg, { room: attach.room, others: othersIn(this.members().filter((m) => !m.meta.lo).map((m) => m.meta.name), attach.name), slot: this.slotOf(ws), on: !!W.WORLD.voiceTurn }, Date.now());
+        if (!a) return;
+        if (a.reply) { this.send(ws, a.reply); return; }
+        let r = null;
+        try { r = await (await this.env.BOARD.get(this.env.BOARD.idFromName("global")).fetch("https://relay/voice/_turn", { method: "POST", body: JSON.stringify(a.body) })).json(); } catch (_) { /* the Board is resting */ }
+        this.send(ws, r && r.t === "vt" ? r : { t: "vt", ok: 0, why: "down" });
+        return;
+      }
+
       default:
         return; // unknown message type — drop
     }
@@ -461,7 +474,7 @@ export class Board {
       const q = doSql(this.sql);
       this.acct = createAccounts(q, {
         homeSech: (pid) => { try { const r = q("SELECT sech FROM homes WHERE owner = ? LIMIT 1", pid)[0]; return r ? r.sech : null; } catch (e) { return null; } },
-        onDelete: (pid) => { (() => { try { this.appsAiReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); (() => { try { this.appsReg().releaseAll(pid); } catch (e) { /* the Grove never blocks a deletion */ } })(); this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.adsReg().releaseAll(pid); } catch (e) { /* the screens never block a deletion */ } })(); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); (() => { try { this.ideasReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); this.notesReg().releaseAll(pid); },
+        onDelete: (pid) => { (() => { try { this.voiceReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); (() => { try { this.appsAiReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); (() => { try { this.appsReg().releaseAll(pid); } catch (e) { /* the Grove never blocks a deletion */ } })(); this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.adsReg().releaseAll(pid); } catch (e) { /* the screens never block a deletion */ } })(); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); (() => { try { this.ideasReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); this.notesReg().releaseAll(pid); },
         extra: (pid) => (W.WORLD.apps ? this.appsReg().extra(pid) : null), badgeOf: (pid) => (W.WORLD.apps ? this.appsReg().badgeOf(pid) : ""),
         onReport: (dst, src, now) => { this.petNamesReg().reported(dst, src, now); },
       });
@@ -525,6 +538,11 @@ export class Board {
     if (!this.apps) { const A = this.accounts(); this.apps = createApps(doSql(this.sql), { sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), madeOf: (pid) => A.madeOf(pid), holderOf: (n) => A.holderOf(n),
       on: () => !!W.WORLD.apps, ios: () => !!W.WORLD.appsIos, pub: () => !!W.WORLD.appsPub }); }
     return this.apps;
+  }
+  voiceReg() {
+    if (!this.voice) this.voice = createVoice(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid), on: () => !!W.WORLD.voiceTurn,
+      keys: () => ({ id: this.env && this.env.TURN_KEY_ID, token: this.env && this.env.TURN_KEY_API_TOKEN, stats: this.env && this.env.CF_ANALYTICS_TOKEN, account: this.env && this.env.CF_ACCOUNT_ID }) });      // (Worker secrets, never in here)
+    return this.voice;
   }
   plaquesReg() {
     if (!this.plaques) this.plaques = createPlaques(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
@@ -631,6 +649,10 @@ export class Board {
       const r = await this.accounts().handle(path, method, body, this.clientIp(request));
       return corsJson(r.body, r.status);
     }
+
+    // 🎙️ /voice/* (voice.mjs): _turn comes from a Room only (the Worker below never passes it on), usage is numbers
+    if (path === "/voice/_turn" && method === "POST") return corsJson(await this.voiceReg().credential(await this.readBody(request, 512)));
+    if (path === "/voice/usage" && method === "GET") return corsJson(this.voiceReg().usage());
 
     // 👜 /wear/* — limited luxury pieces (wear.mjs): one more table in this same global object
     // 🏪 /shops/* — player-owned shops (shops.mjs): three more tables in this same global object
@@ -854,6 +876,7 @@ export default {
       }
     }
 
+    if (request.method === "GET" && url.pathname === "/voice/usage") return env.BOARD.get(env.BOARD.idFromName("global")).fetch(request);      // 🎙️ (this one path of /voice/ only)
     if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "ads" || parts[0] === "ideas" || parts[0] === "apps" || parts[0] === "appsai" || parts[0] === "notes" || parts[0] === "stocks" || parts[0] === "civic" || parts[0] === "pets" || parts[0] === "farm") {
       const id = env.BOARD.idFromName("global");
       const stub = env.BOARD.get(id);

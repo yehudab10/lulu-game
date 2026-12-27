@@ -8116,6 +8116,24 @@ are made within a little time a frame: `core/groups.js › FrameTime`. Test: `li
 - **Events:** `space:launch { n, t0, end, crewed }` (5 min before) · `zero` (the same) · `scrub { why, who, n }` · `booster { end, n }` · `book { t0 | null }`; on the ground `site { on }` · `enter { room }` · `souvenir { id, n }`; on the ride `board { way, role, t0 }` · `inside` · `up` · `part` · `orbit` · `window { s }` · `walk { on, secs }` · `job { id, grade }` · `home { way, role, how, saw, grade, secs, walk, vayter, landed }`; and `way { id, step, … }` for whatever happens on the way to a seat (the table in `ci-space-c.md`).
 - **Tools and tests:** `node scripts/space/imports.mjs` after every merge (does each import point at something that is there?) · `scripts/space/*.js` for pictures and measuring · 16 tests `space*`, `spacewhole` is the whole trip on LOW and MEDIUM.
 
+## Voice chat (`features/voice/`, `server/voice.mjs`, `ci/voice`)
+Friends in one group talk, browser to browser. **The website only** (the owner: not in the app until its first version is approved): `gate.js › allowed()` is asked at every door and says
+no unless the page is surely a website; in the app `ctx.voice` is null, `call.js` is never loaded and `getUserMedia` / `RTCPeerConnection` are never touched (test `voiceapp`).
+- **Files:** `gate.js` (where it exists, `can()`) · `index.js` (the button, the key, 👯 rows, settings; loads the calls when a group forms) · `call.js` (the calls) · `sdp.js` (a call's
+  papers) · `prefs.js` (localStorage `lulu3dVoice`, this device only, never in the save).
+- **`ctx.voice`:** `available joined mic tap() talking(uid) kind(uid) mark(uid) myRow() friendRows(uid) wire(el, api) debug()`; event `voice:change`. Null-check it.
+- **On the wire.** Snapshot field `d.vo` (`net.js › setVoice`): `"-"` could but hasn't joined · `"<call id>:0"` muted, `:1` microphone on, `:2` only listening · none = no voice (the app). Two
+  relay events (`net.js › sendRel` / `party:rel`, the relay's `r`): `vk` (a fresh public key + her friends-id) and `v` (sealed for ONE friend with that key: `o` offer, `a` answer, `r` please call,
+  `n` I have no such call). About 3–4 events a call, none while it runs. Her internet address is only ever inside a sealed `v`, to somebody who has joined too.
+- **Papers:** no text from another page reaches the browser. `sdp.js › check` lets six fields of a known shape in and `unpack` writes the description around them.
+- **Muted unless she taps to talk:** `openMic()` has one caller, `tap()` when she is already in. `quiet()` mutes her on a lost line, a new leader, the page put away, another microphone.
+- **Who calls:** the smaller uid. No answer in 12 s → a credential for the helper server if the relay gives one, once more; then "can't reach", and again after 16–60 s. A hiccup over 4 s → the same
+  call on another road (ICE restart). A friend whose line to the relay closed is let go of after 20 s; leaving, switching off and `pagehide` end everything at once.
+- **Blocks:** a blocked friends-id gets no key, no answer and no call. Both sides must agree, so one block is enough. Nobody can unmute anybody: there is no message for it.
+- **Sound:** friends go beside the game's sound (their own gain → the speakers), so Sound off doesn't silence them; `audio.js › duckVoice(k)` steps the game back to half while somebody talks. After the
+  microphone opens or closes the game's sound is woken three times (an iPhone changes its audio route).
+- **Limits of the helper server:** `server/README.md` › Voice. **Party parity:** it is a group's own thing; alone there is none. Shabbos doesn't stop it (players talk, not Lulu); Dina's mode has no group.
+
 ## Every hoop plays (`features/ball/`, `ci/playable-out`)
 `index.js` + `sites.js` are all of it that loads with the game: twice a second `nearest` looks for a hoop within 42 m of her feet, and then `game.js` (+ `look.js`, `wire.js`, `folk.js`) is imported. A **site** is one hoop in one shape (rim, board, the ground in front, the arc, 21's line, the chalk mark, where the ball lies, where the local waits); a new hoop anywhere = one more line there (Lakewood's garages say where theirs hang through `housefronts.js`'s `add.hoop` → `T.hoops`; the harbor's come from `chopper/data.js › COURTS`).
 - **A shot is six numbers** (`rules.js › launch`: where it leaves her hands, how fast), flown in whole 1/240 s steps with the ring, the board, the net, a car in the driveway. Nothing is decided beforehand. The meter's timing + how she stood only bend the six numbers (`errors`). Pure: `ballrules` runs it in Node.

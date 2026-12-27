@@ -117,9 +117,9 @@ function roundRect(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRe
 export class NameTag extends Label {
     constructor() { super(512, 112, 2.7); }
     set(name, color, o) {
-        const host = !!(o && o.host), ready = !!(o && o.ready), status = (o && o.status) || "", me = !!(o && o.me);
-        if (this.key && this.n === name && this.col === color && this.h === host && this.r === ready && this.st === status && this.me === me) return;
-        this.key = true; this.n = name; this.col = color; this.h = host; this.r = ready; this.st = status; this.me = me;
+        const host = !!(o && o.host), ready = !!(o && o.ready), status = (o && o.status) || "", me = !!(o && o.me), talk = !!(o && o.talk);
+        if (this.key && this.tk === talk && this.n === name && this.col === color && this.h === host && this.r === ready && this.st === status && this.me === me) return;
+        this.key = true; this.n = name; this.col = color; this.h = host; this.r = ready; this.st = status; this.me = me; this.tk = talk;
         const g = this.c.getContext("2d");
         g.clearRect(0, 0, 512, 112);
         // (🏅 features/accounts/badges.js: "Shloims 🧪 QA" → the name, then a small coloured pill)
@@ -137,8 +137,12 @@ export class NameTag extends Label {
         g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = 4; g.stroke();
         g.fillStyle = color; g.beginPath(); g.arc(x + 40, 53, 17, 0, Math.PI * 2); g.fill();
         g.strokeStyle = "#fff"; g.lineWidth = 4; g.stroke();
+        if (talk) {          // (🎙️ features/voice: she's talking — a green edge, and her dot sends out waves)
+            g.strokeStyle = "#5BE584"; g.lineWidth = 7; roundRect(g, x, 12, tw, 82, 41); g.stroke();
+            g.lineCap = "round"; g.lineWidth = 5; for (const r of [27, 37]) { g.beginPath(); g.arc(x + 36, 53, r, -0.75, 0.75); g.stroke(); }
+        }
         g.fillStyle = "#fff"; g.textAlign = "left"; g.textBaseline = "middle";
-        g.fillText(text, x + 66, 55, bw ? nameW : tw - 80);
+        g.fillText(text, x + (talk ? 82 : 66), 55, bw ? nameW - (talk ? 16 : 0) : tw - (talk ? 96 : 80));
         if (badge) {
             const bx = x + 66 + nameW + 10;
             g.fillStyle = badge.bg; roundRect(g, bx, 32, bw, 42, 21); g.fill();

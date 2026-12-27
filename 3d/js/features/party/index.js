@@ -2204,7 +2204,7 @@ function showCar(p) { const act = ACTS[N.A.k]; return onRoad && !goneFrom(p) && 
 function sameWorld(p) { const act = ACTS[N.A.k]; return onRoad && ctx.G && (ctx.G.mode === "party" || lightRoam()) && p.aid === N.A.id && (p.m === 7 || (p.m >= 2 && p.m <= 4)) && (!act || !act.show || act.show(p)); }
 function frameOf(p) { const act = ACTS[N.A.k]; return act && act.frame ? act.frame(p) : null; }
 function decorate(rc, p) {
-    rc.tag.set(displayName(p.uid), R.skinHex(p.sk), { host: p.uid === N.host, status: R.status(p) || PS.presenceBadge(p) });
+    rc.tag.set(displayName(p.uid), R.skinHex(p.sk), { host: p.uid === N.host, status: R.status(p) || PS.presenceBadge(p), talk: !!(ctx.voice && ctx.voice.talking(p.uid)) });
     const act = ACTS[N.A.k];
     if (act && act.decorate) act.decorate(rc, p);
 }
