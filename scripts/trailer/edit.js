@@ -46,6 +46,11 @@ const TITLES = {
   r5: { kind: "strip", text: "Be a good neighbor.", y: 0.88, yTall: 0.755 },
   r6: { kind: "strip", text: "Read the small print.", y: 0.88, yTall: 0.755 },
   r7: { kind: "strip", text: "Let him rest.", y: 0.88, yTall: 0.755 },
+  s1: { kind: "strip", text: "Learn the piano.", y: 0.88, yTall: 0.755 },
+  s2: { kind: "strip", text: "Play nicely.", y: 0.88, yTall: 0.755 },
+  s3: { kind: "strip", text: "Slow down in the corners.", y: 0.88, yTall: 0.755 },
+  s4: { kind: "strip", text: "Find a quiet spot for lunch.", y: 0.88, yTall: 0.755 },
+  k1: { kind: "film", text: "THEN SHE LEFT<br>THE PLANET.", tall: "THEN SHE<br>LEFT THE<br>PLANET.", y: 0.5, yTall: 0.48 },
   h1: { kind: "film", text: "SHE WAS HIRED<br>TO GET RID OF HIM.", tall: "SHE WAS<br>HIRED TO GET<br>RID OF HIM.", y: 0.5, yTall: 0.48 },
   h2: { kind: "film", text: "HE’S VERY HAPPY.", tall: "HE’S VERY<br>HAPPY.", y: 0.5, yTall: 0.48 },
   l1: { kind: "film", text: "SHE FAKED<br>HER OWN DEATH.", tall: "SHE FAKED<br>HER OWN<br>DEATH.", y: 0.5, yTall: 0.48 },
@@ -323,11 +328,37 @@ const hugenobodyup = pick(hugenobody, [["jvan", { bars: 1.5 }], ["g1", { bars: 1
   ["n7", { bars: 1.5 }], ["nyc", { bars: 1.25 }], ["swap", { bars: 1 }], ["board", { bars: 1 }], ["gala", { bars: 1.25 }], ["hatch", { bars: 1.5 }], ["h3", { sec: 1.9 }], ["hgtable", { sec: 2.9 }], ["hgsoup", { sec: 2 }], ["hgpoint", { sec: 2.1 }], ["hgcarry", { sec: 2.6 }], ["hgduck", { sec: 2.3 }], ["hgcake", { bars: 1.5 }], ["nyfly", { bars: 2.5 }], ["g7", { sec: 2.2 }], ["n8", { sec: 2.3 }], ["awaynight", { sec: 4.6 }]]);
 const hugenobodyshort = pick(hugenobody, [["jvan", { bars: 1.25 }], ["g1", { bars: 1 }], ["bkwalk", { bars: 1 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 1.8 }], ["n3", { bars: 0.9 }], ["don", { sec: 3.1 }], ["n5"], ["bkopen", { bars: 1.25 }], ["closed", { sec: 2.5 }], ["h1", { bars: 1.2 }], ["hitphoto", { sec: 2.5 }], ["h2"], ["corn", { bars: 1.1 }], ["l1", { bars: 1 }], ["latecoat", { bars: 0.9 }], ["latehand", { bars: 0.9 }], ["g4"], ["fedsmen", { bars: 1.1, from: 0.95 }],
   ["n7", { bars: 1.4 }], ["nyc", { bars: 1 }], ["gala", { bars: 1 }], ["hatch", { bars: 1.5 }], ["h3", { sec: 1.8 }], ["hgtable", { sec: 2.5 }], ["hgpoint", { sec: 1.9 }], ["hgcarry", { sec: 2.3 }], ["hgduck", { sec: 2.1 }], ["nyfly", { bars: 2, song: STOP - 2 * BAR }], ["g7", { sec: 2.1 }], ["awaynight", { sec: 4.4 }]]);
+// ── 🌙 THE MOON ONES (2026-12-27): the huge films with the rocket, the moon, the piano, the hoop, table tennis, the toy train. The slow game has the moon, the other one the launch and the window. ──
+const free = l => l.map(c => { c = Object.assign({}, c); if (!["boom", "ball", "away"].includes(c.shot)) delete c.song; return c; });
+const NEWSLOW = [
+  ["float", { shot: "pong", from: 0.2, bars: 1.25, snd: 0, words: [["s2", 0.05, 9]] }],
+  ["shuk", { shot: "toytrain", from: 0.3, bars: 1.5, snd: 2, words: [["s3", 0.05, 9]], zoom: { wide: [1, 0.5, 0.5], tall: [1.7, 0.42, 0.86] } }],
+  ["print2", { shot: "playpiano", from: 0.3, bars: 1.5, snd: 2, words: [["s1", 0.05, 9]], grade: { gamma: 1.12, gain: 1.05 } }],
+  ["fly", { shot: "picnic", from: 0.3, bars: 2.5, snd: 0, words: [["s4", 0.1, 9]] }],
+];
+const moonslow = again(insert(free(hugeslow), NEWSLOW).filter(c => !["stage", "ride", "isle", "carts", "farm", "qtrain"].includes(c.shot)), "bird"); toStop(moonslow, "storm", c => c.shot === "ball");
+const moonslowup = again(slowkeep(free(moonslow), { boom: 2, pursuit: 1.25, coaster: 1.25, flip: 1.5, camel: 1.25, drface: 1.75, float: 1.25, pong: 1.25, kugel: 1, dishes: 1.25, bird: 1.25, inch: 1.5, knight: 1, toytrain: 1.5, camels: 1.25, print2: 1.75, playpiano: 1.25, piano: 2, boss: 2.25, storm: 1.75, hoops: 1.5, snow: 1.25, gym: 1.25, fly: 1.5, picnic: 2.5, ball: 2.5 }), "bird"); toStop(moonslowup, "storm", c => c.shot === "ball");
+const moonslowshort = toStop(slowkeep(free(moonslow), { boom: 1.75, pursuit: 1.25, flip: 1.25, drface: 1.5, camel: 1, inch: 1.25, playpiano: 1.25, piano: 2, boss: 2.25, storm: 1.75, hoops: 1.25, fly: 1.25, picnic: 2.25, ball: 2.25 }), "storm", c => c.shot === "ball");
+const LEFT = [
+  card(1.3, [["k1", 0.05, 99]], { bars: undefined, sec: 2, hit: 0.8 }),
+  { shot: "launch", from: 0.95, bars: 1.4, snd: 3, song: STOP - 3.6 * BAR },
+  { shot: "launch2", from: 0.4, bars: 2.2, snd: 0 },
+  { shot: "capsule2", from: 0.1, sec: 4.2, snd: 0, stop: true, words: [["tSweater", 0.9, 99]] },
+];
+const moonnobody = (() => {
+  const l = hugenobody.map(c => Object.assign({}, c)), cake = l[at(l, "hgcake")], fly = l.splice(at(l, "nyfly"), 1)[0]; delete cake.song; delete cake.bars; cake.sec = 2.1; delete l[at(l, "hgduck")].bedEnd; cake.bedEnd = true;
+  l.splice(at(l, "hgcake") + 1, 0, ...LEFT); l.splice(at(l, "gala"), 1); l.splice(at(l, "board") + 1, 0, { shot: "shoot", from: 0, bars: 1.4, snd: 0 }); l.splice(at(l, "hatch"), 1, Object.assign({}, fly, { bars: 2, song: undefined }));
+  return l.filter(c => !["hgforks", "crane"].includes(c.shot)).map(c => { if (c.song === undefined) delete c.song; return c; });
+})();
+const moonnobodyup = pick(moonnobody, [["jvan", { bars: 1.4 }], ["g1", { bars: 0.95 }], ["bkwalk", { bars: 1.2 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 1.9 }], ["n3", { bars: 0.9 }], ["don", { sec: 3.1 }], ["n5"], ["bkopen", { bars: 1.3 }], ["closed", { sec: 2.5 }], ["h1", { bars: 1.2 }], ["hitphoto", { sec: 2.5 }], ["h2"], ["corn", { bars: 1.15 }], ["l1", { bars: 1 }], ["latepull", { bars: 1.1 }], ["latecoat", { bars: 0.9 }], ["latehand", { bars: 0.9 }], ["g4"], ["fedsmen", { bars: 1.25, from: 0.8 }], ["raid", { sec: 2.5 }], ["n6"], ["judge"], ["bubbe", { sec: 2.2 }],
+  ["n7", { bars: 1.4 }], ["nyc", { bars: 1 }], ["swap", { bars: 1 }], ["board", { bars: 1 }], ["shoot", { bars: 1.3 }], ["nyfly", { bars: 1.7 }], ["h3", { sec: 1.9 }], ["hgtable", { sec: 2.7 }], ["hgpoint", { sec: 2 }], ["hgcarry", { sec: 2.4 }], ["hgduck", { sec: 2.2 }], ["hgcake", { sec: 2 }], ["k1", { sec: 1.9 }], ["launch"], ["launch2", { bars: 2.2 }], ["capsule2", { sec: 3.9 }], ["g7", { sec: 2.1 }], ["n8", { sec: 2.2 }], ["awaynight", { sec: 4.4 }]]);
+const moonnobodyshort = pick(moonnobody, [["jvan", { bars: 1.1 }], ["g1", { bars: 0.95 }], ["bkdial", { sec: 1.8 }], ["n2", { bars: 0.85 }], ["n3", { bars: 0.9 }], ["don", { sec: 3 }], ["n5", { bars: 0.8 }], ["bkopen", { bars: 1.1 }], ["closed", { sec: 2.4 }], ["h1", { bars: 1.1 }], ["hitphoto", { sec: 2.4 }], ["h2", { bars: 0.8 }], ["corn", { bars: 1 }], ["l1", { bars: 0.95 }], ["latecoat", { bars: 0.8 }], ["latehand", { bars: 0.85 }],
+  ["n7", { bars: 1.3 }], ["nyc", { bars: 1 }], ["shoot", { bars: 1.2 }], ["nyfly", { bars: 1.5 }], ["h3", { sec: 1.8 }], ["hgtable", { sec: 2.3 }], ["hgpoint", { sec: 1.8 }], ["hgcarry", { sec: 2 }], ["hgduck", { sec: 2, bedEnd: true }], ["k1", { sec: 1.8 }], ["launch", { bars: 1.1, song: STOP - 2.7 * BAR }], ["launch2", { bars: 1.6 }], ["capsule2", { sec: 3.6 }], ["g7", { sec: 2 }], ["awaynight", { sec: 4.2 }]]);
 /** Two films that go out together never show the same thing: no shot in both, and no shot of one that is another angle on a shot of the other. */
 const TWINS = [["bank", "nbank"], ["pursuit", "nchase"], ["storm", "nchase"], ["convoy", "nchase"], ["pursuit", "nvan"], ["storm", "nvan"]];
-for (const [one, two] of [[[bigslow, bigslowshort], [bignobody, bignobodyshort]], [[hugeslow, hugeslowup, hugeslowshort], [hugenobody, hugenobodyup, hugenobodyshort]]]) {
+for (const [one, two] of [[[bigslow, bigslowshort], [bignobody, bignobodyshort]], [[hugeslow, hugeslowup, hugeslowshort], [hugenobody, hugenobodyup, hugenobodyshort]], [[moonslow, moonslowup, moonslowshort], [moonnobody, moonnobodyup, moonnobodyshort]]]) {
   const of = l => new Set(l.flat().filter(c => c.shot).map(c => c.shot)), A = of(one), B = of(two), both = [...A].filter(k => B.has(k)), twins = TWINS.filter(([a, b]) => (A.has(a) && B.has(b)) || (A.has(b) && B.has(a)));
   if (both.length || twins.length) throw new Error("two films share pictures: " + [...both, ...twins.map(t => t.join(" / "))].join(", "));
 }
-module.exports = { hugeslow, hugeslowup, hugeslowshort, hugenobody, hugenobodyup, hugenobodyshort, bigslow, bigslowup: bigslow, bigslowshort, bignobody, bignobodyup: bignobody, bignobodyshort, nobody, nobodyup: nobody, BAR, TITLES, wide, tall, story, slow: slow("wide"), slowup: slow("tall") };
+module.exports = { moonslow, moonslowup, moonslowshort, moonnobody, moonnobodyup, moonnobodyshort, hugeslow, hugeslowup, hugeslowshort, hugenobody, hugenobodyup, hugenobodyshort, bigslow, bigslowup: bigslow, bigslowshort, bignobody, bignobodyup: bignobody, bignobodyshort, nobody, nobodyup: nobody, BAR, TITLES, wide, tall, story, slow: slow("wide"), slowup: slow("tall") };
 if (require.main === module) console.log(JSON.stringify(module.exports));

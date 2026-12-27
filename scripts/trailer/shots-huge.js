@@ -10,6 +10,13 @@ const when = (file, code, dur, cam, { env = {}, more = {}, after } = {}) => ({ d
 const said = (file, label, dur, env = {}, more = {}) => ({ dur, get open() { Object.assign(process.env, env); return BT.openOf(file, more); }, async setup(s) { await BT.until(s, file, label, { env }); await LIFT(s); } });
 const game = async s => { await s.g(`(T.cam = null, 1)`); }, HG = part => ({ env: { HUNGRY_SHOTS: "1", HUNGRY_PART: part } }), noon = `(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), 1)`;
 const LATE = { env: { LATE_SHOTS: "1" } };
+/** The launch: close to the pad, or from far off when it is over its own cloud. */
+const LIFTOFF = far => ({ dur: 5, get open() { return BT.openOf("spacelaunch"); }, async setup(s) {
+    const C = "ctx.space.debug.clock", R = "ctx.space.debug.Site.siteDebug.R"; await s.g(`(L3.startRun({ mode: "cruise", quick: true, s: 10200 }), ctx.G.invT = 1e9, ${C}.force.rest = false, ${C}.force.end = "go", ${C}.force.t = 900000 - 400, ctx.traffic.config.enabled = false, ctx.traffic.clear(), 1)`); await s.frames(10); await s.g(`(() => { const S0 = 10245, p = ctx.world.highway.point(S0, -5.2, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = S0; ctx.car.d = -5.2; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; return 1; })()`); await s.until(`!!${R}.S`, "the site"); await s.frames(10);
+    await s.g(`(${C}.force.t = 900000 - 30, 1)`); await s.g(`(() => { const p = ctx.space.frame().w(-3, 0, 52); ctx.foot.start("parked", { at: { x: p.x, z: p.z }, noIntro: true }); return 1; })()`); await s.until(`ctx.state === "footRun"`, "on foot"); await s.frames(30); await bare(s);
+    await s.g(`(${C}.force.t = 900000 - 0.8, 1)`); await s.frames(20); console.log("    launch", await s.g(`(() => { const o = ${R}.ship.obj, q = ${R}.f.w(o.position.x, 0, o.position.z), f = ctx.foot.obj.position; T.fb = { x: f.x, y: 0, z: f.z, h: Math.atan2(q.x - f.x, q.z - f.z) }; ctx.foot.obj.rotation.y = T.fb.h; const F = ctx.foot.debug.F; F.h = T.fb.h; T.ld = Math.hypot(q.x - f.x, q.z - f.z); return JSON.stringify([o.position, T.ld]); })()`));
+    await SHOTS.K.H.upd(s, `ctx.space.debug.clock.force.t = 900000 - 0.4 + ${far ? 9 : 0} + Math.max(0, t) * 2.2; T.ly = ctx.space.debug.Site.siteDebug.R.ship.obj.position.y;`);
+    await s.g(`(() => { ctx.foot.obj.visible = false; const o = ${R}.ship.obj, q = ${R}.f.w(o.position.x, 0, o.position.z), f = T.fb, d = Math.hypot(f.x - q.x, f.z - q.z), ux = (f.x - q.x) / d, uz = (f.z - q.z) / d, D = ${far ? 150 : s.tall ? 62 : 54}; const p0 = [q.x + ux * D + uz * 10, 1.4, q.z + uz * D - ux * 10]; T.cam = t => { const e = Math.min(1, t / 5), y = Math.max(0, (T.ly || 3) - 3); return { p: [p0[0] - ux * e * 5, 1.4 + e * 0.8, p0[2] - uz * e * 5], l: [q.x, ${s.tall ? 15 : 13} + y * 0.95, q.z], f: ${far ? (s.tall ? 34 : 24) : s.tall ? 52 : 42}, r: 0 }; }; return 1; })()`); } });
 const B = {
   // ── the slow game ──
   boss: on("bossnap", "shake", 4.4, s => push(s, s.tall ? 0.7 : 0.1, s.tall ? 1.3 : 0.5, 4.4, s.tall ? -0.05 : 0)),
@@ -47,6 +54,19 @@ const B = {
   hgforks: by("hungryshots", /hg-forks05/, 3.6, s => push(s, s.tall ? 0.1 : 0.4, s.tall ? 0.5 : 0.9, 3.6, 0, s.tall ? -0.3 : 0), HG("forks")),
   hgduck: { dur: 3.4, get open() { Object.assign(process.env, HG("truth").env); return BT.openOf("hungryshots"); }, async setup(s) { await BT.until(s, "hungryshots", /hg-truth04/); await quiet(s); await push(s, 0.1, 0.5, 3.4); } },
   hgcake: by("hungryshots", /hg-truth26/, 4, game, HG("truth")),
+  // ── 2026-12-27: the rocket, the moon, the games ──
+  // (our camera stands in the grass; the clock of the launch is the game's own, set to the second)
+  launch: LIFTOFF(false),
+  launch2: LIFTOFF(true),
+  // Earth out of the window
+  capsule: by("moonplayer", /m_coast$/, 5, game, { env: { MOON_SHOTS: "/tmp" }, after: bare }),
+  capsule2: by("moonplayer", /m_burn$/, 5, game, { env: { MOON_SHOTS: "/tmp" }, after: bare }),
+  // lunch on the moon
+  picnic: by("moonplayer", /lunch2$/, 6, s => s.g(`(() => { const c = ctx.camera, p = c.position.clone(), d = p.clone(), f = c.fov; c.getWorldDirection(d); T.cam = t => { const k = -t * 0.12; return { p: [p.x + d.x * k, p.y + d.y * k, p.z + d.z * k], l: [p.x + d.x * 9, p.y + d.y * 9 + ${s.tall ? 0.3 : 2.1}, p.z + d.z * 9], f: f * ${s.tall ? 1 : 1.12}, r: 0 }; }; return 1; })()`), { env: { MOON_SHOTS: "/tmp" }, after: bare }),
+  shoot: by("ball", "meter", 3, s => two(s, mv(3, { p: [-1.5, 1.2, -3.0], l: [0.2, 2.1, 4], f: 50 }, { p: [-1.3, 1.2, -2.6], l: [0.2, 2.2, 4], f: 48 }), mv(3, { p: [-0.9, 1.2, -3.4], l: [0.1, 2.4, 4], f: 58 }, { p: [-0.8, 1.2, -3.0], l: [0.1, 2.5, 4], f: 56 })), { after: async s => { await bare(s); await SHOTS.K.H.upd(s, `const G = ctx.ball.debug.G; if (!T.let && G.sh && t > 0.02) { T.let = 1; G.force.e = 0; for (const o of [window, document]) o.dispatchEvent(new KeyboardEvent("keyup", { code: "KeyE", key: "e", bubbles: true })); }`); console.log("    ball", await s.g(`JSON.stringify(Object.fromEntries(Object.entries(ctx.ball.debug.G.sh).filter(([k, v]) => typeof v !== "object")))`)); } }),
+  playpiano: on("piano", "free", 5, s => two(s, mv(5, { p: [2.5, 1.5, 0.9], l: [0, 1.0, 0.25], f: 42 }, { p: [2.0, 1.45, 1.1], l: [0, 1.05, 0.2], f: 40 }), mv(5, { p: [2.8, 1.5, 1.0], l: [0, 1.15, 0.25], f: 50 }, { p: [2.3, 1.45, 1.2], l: [0, 1.15, 0.2], f: 48 })), { after: bare }),
+  pong: on("pingpong", "rally", 4, game, { after: bare }),
+  toytrain: on("railway", "running", 5, s => s.tall ? game(s) : push(s, 0.55, 0.7, 5, 0.05, -0.32), { after: bare, lead: 20 }),
 };
 for (const k in B) Object.defineProperty(SHOTS, k, { enumerable: true, configurable: true, value: B[k] });
 module.exports = SHOTS;
