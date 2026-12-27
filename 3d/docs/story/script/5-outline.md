@@ -2,21 +2,21 @@
 
 *An outline for the owner, one page. There is no script, and there won't be one before you've said yes.*
 
-**Where and when.** 1942, a city in the west of Europe where there was no closed ghetto. My suggestion is Brussels or Antwerp, where many Jews from the east had come to live. The facts session is choosing the town, from what mothers and children there have told. What's below has to fit that place, or it changes.
+**Where and when.** Antwerp, Belgium, from the fall of 1940 to the end of August 1942, in the streets behind the big station. Many Jews from the east lived there, and there was no ghetto wall: until the end they lived on ordinary stairs with ordinary neighbors. The facts are in `facts/5-europe-town.md`.
 
-**Who she is.** Perel, about 30, Golda's daughter. As a girl she came away from Kishinev because here it was safe. She sews coats at home. **What she wants, before anything happens:** for Sheindel, who's five, to learn to tie her own shoes. Perel's always in a hurry and the child is slow. It's the only quarrel they have, and they have it every morning.
+**Who she is.** Perel, about 30, Golda's daughter, brought here as a child because here it was safe. She speaks Yiddish, and Flemish with an accent anyone can hear. She sews coats at home. In the spring of 1942 her husband is sent away to work in France; a postcard comes. **What she wants, before anything happens:** for Sheindel to learn to tie her own shoes. Perel's always in a hurry and the child is slow. It's the only quarrel they have, and they have it every morning.
 
 ## The scenes
 
 | | What happens | What her hands do |
 |---|---|---|
-| 1 | An ordinary morning, late, laughing, shoes. It's long on purpose | tie a shoe; sew; hold a hand on the way to the baker |
-| 2 | The shop, the park, the tram: one after another they're not for her any more. She tells the child it's more fun to walk | hold a hand; stop talking. The sentences still have four places to stop |
-| 3 | Something has to be sewn on the coats. We see needle and thread, not what it is | sew, small stitches, evenly. She does it well, because it's a coat |
-| 4 | Fewer people on the stairs. A letter for the neighbor. A name of someone who might know someone | listen. There are fewer and fewer voices |
-| 5 | A game at the kitchen table: "What's your name?" A new one. The child finds it funny, and then doesn't | keep her face still in front of her own child |
+| 1 | Fall 1940. An ordinary morning, late, laughing, shoes. The butcher has nothing kosher any more, so there's soup without. It's long on purpose | tie a shoe; sew; hold a hand on the way to the shop |
+| 2 | One thing after another isn't for them any more: the evening, the park, a seat on the tram. She tells the child it's nicer to stand | hold a hand; stop talking. The sentences still have four places to stop |
+| 3 | June 1942. Something has to be sewn on her coat. We see needle and thread, not what it is. It's for everyone from six up, and Sheindel's five. She's jealous. "When I'm six?" "When you're six" | sew, small stitches, evenly. She does it well, because it's a coat |
+| 4 | August. Whole families gone from the stairs overnight, and nobody writes back. A customer, with pins in her hem, says she has a sister who's alone | listen. There are fewer and fewer voices |
+| 5 | Two games at the kitchen table: who can say nothing the longest, and "What's your name?" A new one. The child finds it funny, and then doesn't | keep her face still in front of her own child |
 | 6 | One small bag, as much as a five-year-old can carry | pack: three things. Then one is taken out again |
-| 7 | The way there. The child wants to do her shoes herself, on the stairs. Perel lets her, for once, as long as it takes | nothing. Wait |
+| 7 | The way there, on foot, across town. It's hot; Perel has the coat over her arm, the sewn side inward. She has to be home by eight. On the stairs the child wants to do her shoes herself. Perel lets her, for once, as long as it takes | hold the coat closed. Then nothing. Wait |
 | 8 | The door | a hand, a sentence, the stone |
 
 **What we never see:** a camp, a train, a ghetto wall, a selection, somebody being taken. No uniforms close up. No numbers.
@@ -29,13 +29,13 @@ The player is holding the hand and can hold it as long as she likes. Nothing hur
 
 Then we're the child. A stone in the fist, a shoe that has come open. Steps going down the stairs. The player will want to turn around, and the button does nothing, because Sheindel didn't.
 
-After that, three Thursdays at a window. Each is shorter than the one before. On the last she's playing on the floor and forgets to look. **There it ends.** Nobody says what became of Perel until the page at the end, in one sentence.
+After that, three Thursdays at a window. Each is shorter than the one before. On the last she's playing on the floor and forgets to look. **There it ends.** What became of Perel is said only on the page at the end, in one sentence, with what's known about the town: that some of its policemen warned people and most obeyed, and how few came back.
 
 ## Nothing she does better would have saved them
 
 - **It's said beforehand,** by Bubbe: "You can't help her. You can sit with her. Can you do that?" So nobody is cheated.
 - **There's never a choice that looks like a way out.** What's in the player's hands is how these months are for a child: what she's told, what's in the bag, whether there's time for the shoes.
-- **One sees that it's chance.** A family on the second floor does everything right, and one morning their door's open. A careless man on the third is still there. Perel gets the address only because she's standing behind somebody in a queue.
+- **One sees that it's chance.** A family on the second floor does everything right, and one morning their door's open. A careless man on the third is still there. Perel gets an address only because a customer's hem needed doing that day.
 - However it's played, it takes the same road. What's different is what the child has in her bag, and what she remembers.
 
 ## Before and after
@@ -54,4 +54,7 @@ After that, three Thursdays at a window. Each is shorter than the one before. On
 4. **How old a player should be,** and whether one can skip this chapter and still go on to Brooklyn. I think one must be able to: Bubbe says, "Not today? Good. Then not today."
 5. **Bubbe's age.** Five in 1942 makes her 89 now, and past forty when Ima was born. It works if Ima was a late child.
 
-**To ask:** a historian of that country · a rabbi · a survivor or a survivor's child, if one is willing.
+6. **"Thursday."** She takes the child there on a Monday, August 24, and says she'll be back on Thursday. In Antwerp, Thursday, August 27, was the night when policemen warned people and nobody was taken; the next night they were. The chapter doesn't mention it. Whoever knows the town will notice, and I don't know whether that's right or too much.
+7. **What's missing.** The facts session found no voice of a mother from Antwerp who gave her child away. Perel is imagined. Nothing in this page is taken from a real person's story, and if something resembles one, it has to go.
+
+**To ask:** the museum at the Dossin barracks in Mechelen, for a historian of this town · a rabbi · a survivor or a survivor's child, if one is willing.
