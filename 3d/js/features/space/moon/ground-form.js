@@ -39,13 +39,14 @@ function big(x, z) {
 export function bowl(u, f) {
     const D = 0.10 + 0.29 * f, up = 0.022 + 0.072 * f, a = -D + (D + up) * Math.pow(u, 2.3 + 0.7 * (1 - f)), b = up * Math.pow(Math.max(u, 0.35), -3.1), k = up * mix(1.5, 0.35, f), h = clamp(0.5 + 0.5 * (b - a) / k); return (mix(b, a, h) - k * h * (1 - h)) * (1 - sm(1.9, 2.7, u));
 }
-function dig(A, G, n, d, w, c) {
+/** (the wide bowls pause every 40 rows) */
+function* dig(A, G, n, d, w, c) {
     const R = c.r * 2.7, i0 = Math.max(0, Math.ceil((c.x - R + w) / d)), i1 = Math.min(n - 1, Math.floor((c.x + R + w) / d)), j0 = Math.max(0, Math.ceil((c.z - R + w) / d)), j1 = Math.min(n - 1, Math.floor((c.z + R + w) / d)), s = c.x * 0.37 + c.z * 0.11, ray = c.f > 0.55 ? (c.f - 0.55) / 0.45 : 0;
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    for (let j = j0; j <= j1; j++) { if (j > j0 && (j - j0) % 40 === 0) yield; for (let i = i0; i <= i1; i++) {
         const x = i * d - w - c.x, z = j * d - w - c.z, l = Math.hypot(x, z); if (l > R) continue; const cx = l ? x / l : 1, cz = l ? z / l : 0, out = 1 + 0.10 * noise(cx * 1.6 + s, cz * 1.6 + 3), u = l / (c.r * out); let y = bowl(u, c.f) * c.r;
         if (ray && u > 0.85 && u < 2.4) y += c.r * 0.045 * ray * noise(cx * 5 + s, cz * 5 + u * 1.3) * sm(0.85, 1.05, u) * sm(2.4, 1.2, u); A[j * n + i] += y;
         if (G && ray) G[j * n + i] += ray * (0.75 * sm(1.25, 0.8, u) + sm(2.6, 1.0, u) * (0.35 + 0.9 * noise(cx * 4 + s, cz * 4)));
-    }
+    } }
 }
 /** How far a place is outside of the band where other people's ships stand */
 const ring = (x, z) => Math.abs(Math.hypot(x, z) - RING.r) - 3.8;
@@ -63,16 +64,17 @@ export function stones(cr, many = 300) {
     for (const s of l) { s.flat = 0.62 + 0.3 * R(); s.a = R() * Math.PI * 2; s.s = R(); s.long = 0.8 + 0.45 * R(); } return l.sort((a, b) => b.r - a.r);
 }
 
+const lower = (A, a, b, q) => { for (let i = a; i < b; i++) A[i] -= q; };
 /** quick: only what h() needs (a test, somebody who only wants to know where the ground is) */
 export function* formSteps({ tier = "medium", quick = false, small = false } = {}) {
     const H0 = new Float32Array(N0 * N0), G0 = new Float32Array(N0 * N0), H1 = new Float32Array(N1 * N1), G1 = new Float32Array(N1 * N1), cr = craters();
     for (let j = 0; j < N0; j++) { for (let i = 0; i < N0; i++) H0[j * N0 + i] = big(i * D0 - W0, j * D0 - W0) + 0.05 * noise(i / 5, j / 5); if (j % 4 === 3) yield; }
     for (let j = 0; j < N1; j++) { for (let i = 0; i < N1; i++) H1[j * N1 + i] = big(i * D1 - W1, j * D1 - W1); if (j % 4 === 3) yield; }
-    let n = 0; for (const c of cr) { if (!c.wide) dig(H0, G0, N0, D0, W0, c); if (c.r >= 9) dig(H1, G1, N1, D1, W1, c); if (c.r > 3 || ++n % 12 === 0) yield; }
+    let n = 0; for (const c of cr) { if (!c.wide) yield* dig(H0, G0, N0, D0, W0, c); if (c.r >= 9) yield* dig(H1, G1, N1, D1, W1, c); if (c.r > 3 || ++n % 12 === 0) yield; }
     // where the ship stands and where she sets the table it is flat enough for both
     for (const [px, pz, r] of [[0, 0, 5.4], [SPOT.picnic.x, SPOT.picnic.z, 3.2]]) { const i0 = Math.round((px + W0) / D0), j0 = Math.round((pz + W0) / D0), k = Math.ceil(r * 1.8 / D0); let s = 0, m = 0; for (let b = -k; b <= k; b++) for (let a = -k; a <= k; a++) if (Math.hypot(a, b) * D0 < r) { s += H0[(j0 + b) * N0 + i0 + a]; m++; } s /= m; for (let b = -k; b <= k; b++) for (let a = -k; a <= k; a++) { const d = Math.hypot(a, b) * D0, q = (j0 + b) * N0 + i0 + a; H0[q] = mix(H0[q], s, 0.88 * sm(r * 1.7, r * 0.7, d)); } }
     // the ship stands at height 0
-    { const q = H0[(N0 / 2) * N0 + N0 / 2]; for (let i = 0; i < H0.length; i++) H0[i] -= q; for (let i = 0; i < H1.length; i++) H1[i] -= q; } yield;
+    { const q = H0[(N0 / 2) * N0 + N0 / 2]; yield; for (let i = 0; i < H0.length; i += 32768) { lower(H0, i, i + 32768, q); yield; } lower(H1, 0, H1.length, q); } yield;
     const raw1 = (x, z) => { const a = clamp((x + W1) / D1, 0, N1 - 1.001), b = clamp((z + W1) / D1, 0, N1 - 1.001), i = a | 0, j = b | 0, u = a - i, v = b - j, q = j * N1 + i; return mix(mix(H1[q], H1[q + 1], u), mix(H1[q + N1], H1[q + N1 + 1], u), v); };
     /** One of the fine heights, the wide ones mixed in toward the edge: exactly what the picture's corners stand on */
     const at0 = (i, j) => { const x = i * D0 - W0, z = j * D0 - W0, m = Math.max(Math.abs(x), Math.abs(z)); if (m >= OUT) return raw1(x, z); const y = H0[j * N0 + i]; return m <= IN ? y : mix(y, raw1(x, z), sm(IN, OUT, m)); };
@@ -80,7 +82,7 @@ export function* formSteps({ tier = "medium", quick = false, small = false } = {
     const h = (x, z) => { if (Math.max(Math.abs(x), Math.abs(z)) >= OUT) return raw1(x, z); const a = (x + W0) / D0, b = (z + W0) / D0, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, y00 = at0(i, j), y11 = at0(i + 1, j + 1); if (u > v) { const y10 = at0(i + 1, j); return y00 + (y10 - y00) * u + (y11 - y10) * v; } const y01 = at0(i, j + 1); return y00 + (y01 - y00) * v + (y11 - y01) * u; };
     /** Its slope as a normal, a little wider than one triangle */
     const slope = (x, z, out = { x: 0, y: 1, z: 0 }, e = 0.4) => { const nx = (h(x - e, z) - h(x + e, z)) / (2 * e), nz = (h(x, z - e) - h(x, z + e)) / (2 * e), l = 1 / Math.hypot(nx, 1, nz); out.x = nx * l; out.y = l; out.z = nz * l; return out; };
-    const rocks = stones(cr), cell = new Map(), key = (x, z) => (Math.floor(x / 8) + 64) * 256 + Math.floor(z / 8) + 64; for (const s of rocks) { s.y = h(s.x, s.z) - s.r * 0.22; s.top = s.y + s.r * s.flat; const k = key(s.x, s.z); (cell.get(k) || cell.set(k, []).get(k)).push(s); }
+    yield; const rocks = stones(cr); yield; const cell = new Map(), key = (x, z) => (Math.floor(x / 8) + 64) * 256 + Math.floor(z / 8) + 64; for (const s of rocks) { s.y = h(s.x, s.z) - s.r * 0.22; s.top = s.y + s.r * s.flat; const k = key(s.x, s.z); (cell.get(k) || cell.set(k, []).get(k)).push(s); }
     /** The boulders whose middle is within r of a place */
     const near = (x, z, r, out = []) => { out.length = 0; for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) { const l = cell.get((i + 64) * 256 + j + 64); if (l) for (const s of l) if (Math.hypot(s.x - x, s.z - z) < r) out.push(s); } return out; };
     const [sx, sy, sz] = SKY.sun.dir, _l = [];
