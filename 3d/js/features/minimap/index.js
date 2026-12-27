@@ -8,7 +8,7 @@
 //  on a controller, or in ⚙️. A tap on the map itself opens the 📱 Map. Places, icons and colours are the 📱 Map's own (pins, world/mapicons.js,
 //  world/mapkit.js), so the two never disagree.
 //
-//  WHAT IT COSTS. Nothing of the 3D world is drawn twice. The ground is a canvas a little bigger than the map, drawn in slices of ≤ 2 ms a frame
+//  WHAT IT COSTS. Nothing of the 3D world is drawn twice. The ground is a canvas a little bigger than the map, drawn in slices of 1–2 ms a frame
 //  into a second one that then takes its place; between two drawings it is only moved and turned by a CSS transform. The dots are one small canvas,
 //  12 times a second. Off, folded or hidden: nothing at all. Nothing before she has been under way for a moment.
 //
