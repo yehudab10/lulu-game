@@ -77,7 +77,7 @@ const TAIL = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\
 
 /** The hills. n = half as many squares as a ring is wide */
 export function hills(kit, tier) {
-    const n = tier === "small" ? 10 : tier === "low" ? 16 : tier === "high" ? 36 : 24, LV = tier === "high" ? 7 : 8, P = [], ix = [];
+    const n = tier === "small" ? 10 : tier === "low" ? 16 : tier === "high" ? 32 : 24, LV = tier === "high" ? 7 : 8, P = [], ix = [];
     for (let l = 0; l < LV; l++) { const id = new Map(), at = (i, j) => { const k = (j + n) * 4096 + i + n; let v = id.get(k); if (v == null) { v = P.length / 3; P.push(i, l, j); id.set(k, v); } return v; }, q = l ? n / 2 - 1 : 0; for (let j = -n; j < n; j++) for (let i = -n; i < n; i++) { if (l && i >= -q && i < q && j >= -q && j < q) continue; const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); ix.push(a, c, b, a, d, c); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Int16Array(P), 3)); g.setIndex(P.length / 3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : new THREE.BufferAttribute(new Uint16Array(ix), 1));
     const mat = new THREE.ShaderMaterial({ name: "moonground", uniforms: kit.u, defines: { TIER: tier === "low" || tier === "small" ? 0 : tier === "high" ? 2 : 1 }, vertexShader: `
