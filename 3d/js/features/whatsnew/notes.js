@@ -20,6 +20,10 @@ export const NOTES = [
     // ── 2026-12-27 ──
     { id: "new-cuts", date: "2026-12-27", kind: "big", emoji: "👖", title: "A whole new wardrobe",
       text: "Avenue J, the airport and Lakewood have new clothes: jeans, jumpsuits, a gown with clouds for sleeves. Friends see you try them on." },
+    { id: "railway-runs", date: "2026-12-27", kind: "small", emoji: "🚂", title: "The train really goes",
+      text: "Some families have a model railway. Take the lever: little people want to get home, and the corners are tighter than they look." },
+    { id: "chess-table", date: "2026-12-27", kind: "small", emoji: "♟️", title: "That chess set is a real game",
+      text: "Some families have one on the table. Sit down, they'll call their moves from the couch. The game waits for you till next time." },
     { id: "first-drive", date: "2026-12-27", kind: "small", emoji: "🛣️", title: "A smoother first drive",
       text: "The game used to freeze for a few seconds, two or three times, soon after you got in the car. Not anymore." },
     { id: "handball-wall", date: "2026-12-27", kind: "small", emoji: "🧱", title: "A wall to play against",

@@ -42,5 +42,8 @@ export function on(m, { vol = 0.5, kind = "piano", wait = 0, len = 0, bend = 1 }
     if (V.length > VOICES) off(V[0], 0.03);
     return v;
 }
-export function off(v, k = 0.13) { if (!v || v.gone) return; v.gone = true; const A = synth(); if (!A) return; try { const t = Math.max(A.ac.currentTime, v.t); v.g.gain.setTargetAtTime(0, t, k); v.s.stop(t + k * 6); } catch (e) { /* it had ended */ } }
+/** 🎸 Chord k of rules.js › STRUM, string by string → a handle for off(). */
+const VOICE = [[48, 52, 55, 60, 64], [43, 47, 50, 55, 59, 67], [50, 57, 62, 66], [45, 52, 57, 60, 64], [40, 47, 52, 55, 59, 64], [40, 47, 52, 56, 59, 64], [50, 57, 62, 65], [41, 48, 53, 57, 60, 65]];
+export function strum(k, { vol = 0.5, wait = 0, len = 0 } = {}) { const L = VOICE[k]; return L ? L.map((m, i) => on(m, { vol: vol * (0.62 - i * 0.03), kind: "guitar", wait: wait + i * 0.017, len })) : null; }
+export function off(v, k = 0.13) { if (Array.isArray(v)) { for (const x of v) off(x, k); return; } if (!v || v.gone) return; v.gone = true; const A = synth(); if (!A) return; try { const t = Math.max(A.ac.currentTime, v.t); v.g.gain.setTargetAtTime(0, t, k); v.s.stop(t + k * 6); } catch (e) { /* it had ended */ } }
 export function quiet() { for (const v of V.slice()) off(v, 0.05); }
