@@ -35,7 +35,8 @@ console.log("▶ the strings");
   check(`twelve ships, ${d.toFixed(1)} m from middle to middle, none on what there is to do`, d > SPOT.pod.r * 2 && B.every((b) => ["picnic", "flag", "chicken", "view"].every((k) => Math.hypot(b.x - SPOT[k].x, b.z - SPOT[k].z) > SPOT.pod.r + 2)));
   const w = R.wireOut({ x: 1.234567, z: -7, yaw: 7, air: 2.1, act: "sit", slot: 7, cloth: 1 }), r = R.wireIn(w.f);
   check(`on the wire ${JSON.stringify(w)}`, JSON.stringify(w).length < 60 && r.act === "sit" && Math.abs(r.air - 2.1) < 0.03 && r.slot === 7 && r.cloth && w.f.every(Number.isInteger) && w.f[0] <= 16 && w.f[2] <= 120 && w.f[3] <= 4095);
-  check("nonsense on the wire: somebody standing there, without a ship", JSON.stringify(R.wireIn([99, 5, 9999, 4095])) === JSON.stringify({ act: "walk", air: 9.6, slot: 15, cloth: false }) && R.wireIn(null).slot === 15 && R.wireIn(["x", 0, 0, 0]).act === "walk");
+  { const f = R.wireOut({ x: 1, z: 2, yaw: 0, act: "sit", slot: 7, cloth: true, paint: 13 }).f, q = R.wireIn(f); check("her ship's paint goes in the same number, and out again", f.length === 4 && f[3] <= 4095 && q.paint === 13 && q.slot === 7 && q.cloth && q.act === "sit" && R.wireIn(R.wireOut({ x: 0, z: 0, slot: 3, paint: 9999 }).f).paint === R.PAINTS); }
+  check("nonsense on the wire: somebody standing there, without a ship", JSON.stringify(R.wireIn([99, 5, 9999, 4095])) === JSON.stringify({ act: "walk", air: 9.6, slot: 15, cloth: false, paint: 0 }) && R.wireIn(null).slot === 15 && R.wireIn(["x", 0, 0, 0]).act === "walk");
   const names = Array.from({ length: 12 }, (_, i) => "p" + i), got = []; for (const n of names) got.push([R.mySlot(n, got), n]); check("twelve people, twelve landing places; the thirteenth has none drawn", new Set(got.map((g) => g[0])).size === 12 && R.mySlot("late", got) === 15);
   check("two on the same: the one with the lower name keeps it, the other one moves", R.mySlot("a", [[4, "b"]], 4) === 4 && R.mySlot("b", [[4, "a"]], 4) !== 4);
 }
