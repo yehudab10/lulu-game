@@ -40,7 +40,7 @@ From inside, at a child's height, against the red sky (`door_in`); from the alle
 
 ## The meal in scene 6
 
-A low board, 85 x 60 x 22 cm, on a mat in the middle of the room; the other mats are rolled up. Six people stand round it with 80 cm each: room for a staff in one hand and a piece of bread in the other. On it the lamp, three flat breads with black spots, a bunch of green leaves, and the meat **as pieces in their hands and in a dish, never the animal**.
+A low board, 85 x 60 x 22 cm, on a mat in the middle of the room; the other mats are rolled up. Six people stand round it (Atara, Chanan, Grandpa, Hadas, the woman from the stubble and her husband) with 80 cm each: room for a staff in one hand and a piece of bread in the other. On it the lamp, three flat breads with black spots, a bunch of green leaves, and the meat **as pieces in their hands and in a dish, never the animal**.
 
 ## Nobody gets stuck
 
