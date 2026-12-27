@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "080f721a66923b9b",
+ "key": "ead3702c5ae859e9",
  "builds": [
   {
-   "at": 1798347622492,
+   "at": 1798348412655,
    "files": [
     "core-kept.bb161a60c2.js",
     "spatial.325864e71a.js",
@@ -124,7 +124,7 @@
     "bunker-room.95ca6a132d.js",
     "gallery-paint.9fef62d431.js",
     "gallery-street.9836d49295.js",
-    "latelulu-counter.3fa6700895.js",
+    "latelulu-counter.e8a42b7ec7.js",
     "bugreport-index.2fcb6d1c25.js",
     "ilbeach-rules.2c6a3065a5.js",
     "evil-stack.804fd060c2.js",
@@ -143,22 +143,22 @@
     "space-after-after-data.b89ca09316.js",
     "app.d78aa5a8fb.js",
     "richplay.b88820fd1a.js",
-    "game.45af57fb44.js",
-    "rocket.c10ccada3b.js",
-    "sound.1b1357db5d.js",
+    "game.4b1b47f023.js",
     "game2.154e5c4b6b.js",
+    "play.c6be63bdcd.js",
+    "play2.232b85f1cd.js",
     "room.ecfbce4614.js",
     "rooms.bb5d92ac8c.js",
     "net.2e48686004.js",
     "names.e4d6ab168e.js",
     "phone.7b7915fe9c.js",
-    "play2.232b85f1cd.js",
-    "play3.c18dbb99a5.js",
-    "play.c6be63bdcd.js",
-    "launchsite.a4d1a62b4c.js",
+    "sound.1b1357db5d.js",
     "pieces.6852d47bed.js",
-    "all.1a8710bf10.js",
-    "main.8cbc2a6374.js"
+    "main.8cbc2a6374.js",
+    "launchsite.a4d1a62b4c.js",
+    "rocket.c10ccada3b.js",
+    "play3.c18dbb99a5.js",
+    "all.1a8710bf10.js"
    ]
   },
   {
