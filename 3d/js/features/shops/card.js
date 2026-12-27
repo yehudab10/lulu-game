@@ -87,6 +87,13 @@ css("shops-card-look", `
 .sp-filters button { flex: none; border: 0; border-radius: 999px; padding: 6px 13px; min-height: 32px; font: inherit; font-size: 13px; font-weight: 700; color: #3b2140; background: rgba(43, 27, 46, .08); cursor: pointer; }
 .sp-filters button.on { background: #3b2140; color: #fff; } .sp-filters button.focus { outline: 3px solid #FF4F9A; outline-offset: 1px; }
 @media (max-width: 560px) { .sp-filters button { padding: 6px 11px; font-size: 12.5px; } } @media (max-height: 460px) { .sp-filters { margin-bottom: 4px; } .sp-filters button { padding: 3px 10px; min-height: 26px; font-size: 12px; } }
+/* (a rack with chips is a long one: its buttons stay at the card's foot, the clothes scroll behind them) */
+.card.decor-card.shops-card:has(.sp-filters):not(.closet-card) .menu { position: sticky; bottom: -8px; z-index: 3; margin: 4px -14px -8px; padding: 6px 14px 8px; background: #FFF9F0; box-shadow: 0 -6px 10px -8px rgba(43, 27, 46, .35); flex-wrap: nowrap; }
+.card.decor-card.shops-card:has(.sp-filters) .menu .btn { flex: 1 1 0; min-width: 0; width: auto; max-width: none; margin: 0; padding: 9px 6px; font-size: 14.5px; }
+@media (max-aspect-ratio: 1/1) { .card.decor-card.shops-card:has(.sp-filters):not(.closet-card) { max-height: 60vh; } }
+@media (max-width: 560px) { .shops-card:has(.sp-filters) .menu .btn .ic { display: none; } .card.decor-card.shops-card:has(.sp-filters) .menu .btn { font-size: 13.5px; } }
+@media (max-height: 460px) { .card.decor-card.shops-card:has(.sp-filters):not(.closet-card) .menu .btn { padding: 4px 8px; font-size: 13px; } .card.decor-card.shops-card:has(.sp-filters):not(.closet-card) .menu { bottom: -6px; padding: 4px 14px 5px; } }
+body.tv .card.decor-card.shops-card:has(.sp-filters) .menu .btn { font-size: 21px; padding: 14px 10px; }
 body.tv .sp-filters button { font-size: 19px; padding: 9px 20px; }
 .shops-card .dp-opt { border-radius: 18px; box-shadow: 0 3px 0 rgba(43, 27, 46, .1); transition: transform .1s cubic-bezier(.2, .8, .2, 1); gap: 4px; }
 .shops-card .dp-opt:active { transform: scale(.95); }

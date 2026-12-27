@@ -116,7 +116,7 @@ function build(rt) {
     // the racks: tops + coats · skirts, tights + shoes · the accessories table
     const groups = [
         { id: "rackA", label: "👚 Look through the tops + coats", slots: ["top", "outer"], x: -3.4, z: 0.7 },
-        { id: "rackB", label: "👗 Look through the skirts, tights + shoes", slots: ["skirt", "tights", "shoes"], x: -0.9, z: 1.3 },
+        { id: "rackB", label: stock.some(p => kindOf(p) === "pants") ? "👖 Look through the pants, skirts + shoes" : "👗 Look through the skirts, tights + shoes", slots: ["skirt", "tights", "shoes"], x: -0.9, z: 1.3 },
         { id: "table", label: "👜 Look through the extras", slots: ["acc"], x: 1.1, z: -0.4, table: true },
     ];
     const rackM = M(R.rack, { roughness: 0.45, metalness: 0.5 });
@@ -241,7 +241,7 @@ async function browse(rt, items, title, at = null, first = null) {
                     buy: () => { next = { kind: "buy", list: [p] }; closeCard(true); return { ok: true }; } })),
                 focus: first || items[0].id,
                 buttons: [{ id: "try", label: id => (by(id) && by(id).set ? "👗 Try it all on" : "👗 Try it on"), action: id => { const p = by(id); next = { kind: "try", list: p.set ? p.pieces : [p] }; closeCard(true); } },
-                    { id: "look", label: "🧍‍♀️ Whole outfit", visible: id => !!setOf(id), action: id => { next = { kind: "looks", set: setOf(id) }; closeCard(true); } }],
+                    { id: "look", cls: "alt", label: "🧍‍♀️ Whole outfit", visible: id => !!setOf(id), action: id => { next = { kind: "looks", set: setOf(id) }; closeCard(true); } }],
             });
         },
         update(r, dt, P) { return !cardTick(P); },
@@ -350,7 +350,7 @@ async function tryOn(rt, p) {
     let shownOff = false, a = "off";
     for (;;) {
         const acts = [mine ? ["keep", "👗 Keep it on"] : ["buy", `💳 Buy ${set ? "it all" : "it"} · ${fmt(cost)} 💰`], ...(shownOff || !others(rt) ? [] : [["show", "💃 Step out and show it"]]), ["off", "Take it off"]];
-        const i = await rt.choose("Lulu", set ? `${list.map(q => q.name).join(", ")}${mine ? ": all mine already." : ""}` : `${list[0].name}${mine ? " — it's mine already." : ` · ${list[0].brand}`}`, acts.map(q => q[1]), { emoji: "🪞" });
+        const i = await rt.choose("Lulu", set ? `${(looksOf(rt.data.shop).find(l => l.pieces.length === list.length && list.every(q => l.pieces.includes(q.id))) || { name: "The whole outfit" }).name}${mine ? " — all mine already." : ""}` : `${list[0].name}${mine ? " — it's mine already." : ` · ${list[0].brand}`}`, acts.map(q => q[1]), { emoji: "🪞" });
         if (rt.disposed) return;
         a = (acts[i] || acts[acts.length - 1])[0];
         if (a !== "show") break;
