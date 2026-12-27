@@ -30,8 +30,7 @@ module.exports = {
       const uc = await C.game(`ctx.party.uid`); await C.page.reload(); C.errors.length = 0;
       const left = await A.until(`!ctx.openworld.seats(${J(ua)}).riders.includes(${J(uc)}) || !(ctx.party.peer(${J(uc)}) || { x: {} }).x`, "her place", 60000), r2 = await seat(A), ub = await B.game(`ctx.party.uid`);
       t.check("C's game loads again: B sits where she sat", left && r2.includes(ub) && await B.game(`ctx.openworld.riding`) === ua, J([r1, r2]));
-      const back = await C.until(`window.__lulu3d && __lulu3d.state === "title"`, "C: the title", 90000) || true; if (!await C.game(`!!(ctx.party.active && ctx.party.connected)`)) await C.game(`(document.querySelector("#play") && document.querySelector("#play").click(), 1)`);
-      const again = back && await C.until(IN, "C: in the group again", 120000);
+      const again = await C.until(`window.__lulu3d && __lulu3d.ctx.party && ${IN}`, "in the group again by herself", 150000);
       if (again) { await calm(C); await wheel(C); for (let k = 0; k < 20 && await C.game(`ctx.openworld.riding`) !== ua; k++) { await C.game(`ctx.openworld.ride(${J(ua)})`); await sleep(700); } }
       const r3 = again && await seats(2); t.check("…and she gets in again, B still hasn't moved", !!r3 && r3.indexOf(ub) === r1.indexOf(ub), J([r1, r3]));
 
