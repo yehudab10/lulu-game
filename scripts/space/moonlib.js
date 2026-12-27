@@ -1,6 +1,7 @@
 // The ground of the moon stepped by hand, for the tests (scripts/tests3d/moonground.js, moonprints.js): straight onto it, with nothing of the flight (moon/ground.js › drop).
 const LIB = require("./ridelib.js");
 module.exports = t => {
+  if (!t.plain) { const c = t.check; t.plain = true; t.check = (what, ok, more) => c.call(t, what, ok, more && typeof more === "object" ? JSON.stringify(more).slice(0, 220) : more); }
   const g = t.game, K = LIB(t), on = K.on, M = `${on}.moon`;
   return Object.assign(K, {
     M, W: `${M}.W`, G: `${M}.G`,

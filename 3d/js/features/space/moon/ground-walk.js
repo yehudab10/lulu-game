@@ -30,7 +30,7 @@ export class Walker {
     /** mx, mz = where she wants to go (the ground's own axes, length ≤ 1); jump = pressed now, held = still down */
     step(dt, mx = 0, mz = 0, jump = false, held = false) { const n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (let i = 0; i < n; i++) this.one(h, mx, mz, jump && !i, held); this.t2 = (this.t2 || 0) + dt; }
     one(dt, mx, mz, jump, held) {
-        const G = this.G, d0 = Math.hypot(this.x, this.z), out = d0 > 1 ? (mx * this.x + mz * this.z) / d0 : 0; this.t += dt; this.buf = jump ? 0.25 : Math.max(0, this.buf - dt);
+        const G = this.G, d0 = Math.hypot(this.x, this.z), out = d0 > 1 ? (mx * this.x + mz * this.z) / d0 : 0; this.t += dt; this.buf = jump ? 0.25 : this.buf > 0 && (held || (this.air && !this.leap)) ? this.buf : Math.max(0, this.buf - dt);      // (pressed in the middle of a stride: it waits for the next boot, most of her way is in the air)
         // the end of it: she turns round by herself
         if (d0 > WALK.turnAt + 3 && out > 0.1 && !this.back) { this.back = 1.5; this.on("edge"); } if (this.back > 0) { this.back = Math.max(0, this.back - dt); mx = -this.x / d0 * 0.6; mz = -this.z / d0 * 0.6; if (d0 < WALK.turnAt - 1) this.back = 0; }
         let m = Math.min(1, Math.hypot(mx, mz)); if (m < 0.06) m = 0; const dx = m ? mx / Math.hypot(mx, mz) : 0, dz = m ? mz / Math.hypot(mx, mz) : 0; let want = m ? mix(0.7, LOW.lope, clamp((m - 0.15) / 0.8) ** 1.2) : 0;
@@ -54,7 +54,8 @@ export class Walker {
         if (this.buf > 0 && (this.mode === "stand" || (this.mode === "step" && this.t > this.T * 0.25))) { this.buf = 0; this.charge = 0; if (this.mode === "step") { this.mode = "gather"; if (!sw.down) this.plant(sw, ...this.spot(sw, 0.13), true, 2); } else this.mode = "crouch"; this.t = 0; return; }
         if (this.mode === "land") { this.dip *= Math.exp(-dt * 6); const ready = this.t > (m ? 0.24 : 0.36); if (this.buf > 0 && this.t > 0.14) { this.buf = 0; this.mode = "crouch"; this.t = 0; return; } if (!ready && this.over(A, B) < 0.30) return; this.mode = "stand"; }
         if (this.mode === "stand") {
-            this.dip *= Math.exp(-dt * 7); if (v > 0.22 || this.over(A, B) > 0.16) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), fa = (A.x - this.x) * s + (A.z - this.z) * c, fb = (B.x - this.x) * s + (B.z - this.z) * c; this.side = Math.abs(fa - fb) > 0.05 ? (fa > fb ? 1 : -1) : -this.side; this.mode = "step"; this.t = 0; this.T = 0.26; const q = this.side > 0 ? B : A; q.down = false; q.k = 0.12; q.from = { x: q.x, y: q.y, z: q.z }; this.s0 = 0.12; }
+            this.dip *= Math.exp(-dt * 7); if (v > 0.22 || this.over(A, B) > 0.16) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), fa = (A.x - this.x) * s + (A.z - this.z) * c, fb = (B.x - this.x) * s + (B.z - this.z) * c; this.side = v > 0.22 ? (Math.abs(fa - fb) > 0.05 ? (fa > fb ? 1 : -1) : -this.side) : Math.hypot(A.x - this.x, A.z - this.z) <= Math.hypot(B.x - this.x, B.z - this.z) ? 1 : -1;      // (standing: the boot that is further off comes in)
+                this.mode = "step"; this.t = 0; this.T = 0.26; this.up0 = 0.5; const q = this.side > 0 ? B : A; q.down = false; q.k = 0.12; q.from = { x: q.x, y: q.y, z: q.z }; this.s0 = 0.12; }
             else if (Math.abs(turn(A.yaw - 0.07, this.yaw)) > 0.55) { const q = (this.side = -this.side) > 0 ? A : B; this.plant(q, ...this.spot(q, 0), false); }
             return;
         }

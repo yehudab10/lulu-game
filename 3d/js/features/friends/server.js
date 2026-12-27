@@ -119,13 +119,14 @@ async function reconcile(view) {
         // a friend the server confirmed once and doesn't list any more: they removed / blocked me
         for (const f of S.list.slice()) if (f.sv && !onServer.has(f.f)) { S.list.splice(S.list.indexOf(f), 1); changed = true; emit("friends:gone", { f: f.f }); }
         // blocks: the server's + mine (a block made before accounts goes up once)
-        const sb = new Set((view.blocks || []).map(b => b.f));
+        const sb = new Map((view.blocks || []).map(b => [b.f, typeof b.n === "string" ? b.n : ""]));
         // (an unblock the server never heard of goes up now: its list brought the block back)
         for (const fid of (S.ub || []).slice()) { if (sb.has(fid)) sendUnblock(fid); else S.ub = S.ub.filter(x => x !== fid); }
         for (const b of view.blocks || []) if (!ST.isBlocked(b.f) && ST.FID_RE.test(b.f) && !(S.ub || []).includes(b.f)) { S.blocked.push({ f: b.f, n: "", u: b.n || "", at: b.at || Date.now() }); changed = true; }
         // (sent until the server's own list has it, not once: a block made while it couldn't be reached was marked as sent and never got there.
         //  sv = it had it once: gone from there since means she lifted it on another device)
-        for (const b of S.blocked) { if (sb.has(b.f)) { if (!b.sv) { b.sv = 1; changed = true; } } else if (!b.sv) acc().call("/acct/block", { f: b.f }); }
+        // (u = their username: `n` is what their card said, which may be another name; the moon knows people by username)
+        for (const b of S.blocked) { if (sb.has(b.f)) { if (sb.get(b.f) && b.u !== sb.get(b.f)) { b.u = sb.get(b.f); changed = true; } if (!b.sv) { b.sv = 1; changed = true; } } else if (!b.sv) acc().call("/acct/block", { f: b.f }); }
         // removals made while the server couldn't be reached go up now
         for (const fid of (S.rm || []).slice()) acc().call("/acct/remove", { f: fid }).then(r => { if (r.st === 200) { S.rm = (S.rm || []).filter(x => x !== fid); saveSoon(); } });
         if (changed) saveSoon();
