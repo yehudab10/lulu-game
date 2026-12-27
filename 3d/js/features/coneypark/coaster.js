@@ -223,7 +223,7 @@ export async function talk() {
             if (c === 3) { for (const l of L.izzyHistory) if (await dlgSay(C.operator.name, l, { person: S.people.izzy }) === -1) return; continue; }
             if (c < 0 || c > 2) return;
             if (!K.pay(C.cost)) { await dlgSay(C.operator.name, pick(L.izzyBroke), { person: S.people.izzy }); return; }
-            S.calm = c === 2; ride(c === 1 ? 6 : 0);
+            if (ctx.pickup) ctx.pickup.paid("krechtzer", C.cost, { what: "your ride", from: C.operator.name, secs: 75 }); S.calm = c === 2; ride(c === 1 ? 6 : 0);
             return;
         }
     } finally { S.talking = false; }
@@ -358,7 +358,7 @@ function photo(R) {
     if (S.board && !S.print) { S.print = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.28), new THREE.MeshBasicMaterial({ map: S.shot.texture })); S.print.position.copy(S.board.position); S.print.position.z += 0.012; S.print.material.color.setScalar(1.3); S.group.add(S.print); }
 }
 function finish(R, me, F, cut = false) { K.roof(false);
-    if (R.done) return; R.done = true; me.idleOn = true;
+    if (R.done) return; R.done = true; me.idleOn = true; if (ctx.pickup) ctx.pickup.done("krechtzer");
     K.rushOff(); ctx.foot.pose(0); K.busy(""); S.ride = null; me.obj.rotation.order = "XYZ";
     local(R.out ? OUTG.x : GATE.x, 0, OUTG.z + 1.2, _p); const y = yawOf();
     me.obj.quaternion.identity(); me.obj.rotation.set(0, y, 0);

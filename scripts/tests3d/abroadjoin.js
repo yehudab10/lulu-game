@@ -15,6 +15,7 @@ module.exports = {
       const ok = await B.until(`ctx.party.players.length === 2 && !ctx.party.joining && ${walk} && ctx.town.id === "${id}" && (() => { const r = ctx.party.remoteCar(${JSON.stringify(h.uid)}), p = ctx.foot.pos; return !!r && Math.hypot(r.x - p.x, r.z - p.z) < 6; })()`, `B: beside A in ${id}`, 60000);
       await B.frames(60); const a = await st(A), b = await st(B), d = Math.hypot(a.x - b.x, a.z - b.z); t.check(`${id}: B is on foot beside A (${d.toFixed(1)} m)`, ok && b.st === "footRun" && b.town === id && d < 6, JSON.stringify([a, b]));
       t.check(`${id}: no car of hers in Israel, not for a moment`, b.own === "gone" && await B.game(`window.__cars`) === 0, b.own); t.check(`${id}: the trip knows where she is`, b.at === id, b.at);
+      t.check(`${id}: the highway's cars stay on the highway, on both screens`, (await Promise.all([A, B].map(P => P.game(`ctx.traffic.config.enabled === false && !ctx.traffic.cars.some(c => c.data && c.data.spawned)`)))).every(Boolean), JSON.stringify(await Promise.all([A, B].map(P => P.game(`[ctx.traffic.config.enabled, ctx.traffic.cars.length]`)))));
       if (id === "telaviv") {          // (having a swim: she stood ON the water on a friend's screen)
         await A.game(`(import("./js/features/town/plan.js").then(m => { const w = m.toWorld(-20, 150, {}), G = __lulu3d.ctx.foot.debug.F; G.pos.set(w.x, 0, w.z); G.lulu.obj.position.set(w.x, 0, w.z); }), true)`);
         await B.game(`(import("./js/features/town/plan.js").then(m => { const w = m.toWorld(-20, 122, {}), G = __lulu3d.ctx.foot.debug.F; G.pos.set(w.x, 0, w.z); G.lulu.obj.position.set(w.x, 0, w.z); }), true)`);
@@ -22,6 +23,9 @@ module.exports = {
         const pal = () => B.game(`(() => { const r = ctx.party.remoteCar(${JSON.stringify(h.uid)}); return !!(r && r.walker && r.walker.obj.getObjectByName("Tlv_scooter_pal")); })()`);
         await A.game(`(import("./js/features/town/plan.js").then(m => { const w = m.toWorld(-20, 48, {}), G = __lulu3d.ctx.foot.debug.F; G.pos.set(w.x, 0, w.z); G.lulu.obj.position.set(w.x, 0, w.z); }), true)`); await A.frames(20);
         await A.game(`(ctx.telaviv.debug.scooter.rent(), true)`); let on = false; for (let i = 0; i < 40 && !on; i++) { await B.frames(10); on = await pal(); }
+        // (knocked over on the way: she gets up and the ride she paid for goes on)
+        await A.game(`(() => { const F = ctx.foot.debug.F; F.knock = { vx: 0, vz: 0, vy: 1, y: 0.05, fatal: false }; F.phase = "knock"; F.phaseT = 0; return true; })()`); await A.until(`ctx.foot.phase === "walk"`, "up again", 10000); await A.frames(10);
+        t.check("telaviv: knocked over, she rides on", await A.game(`ctx.telaviv.debug.scooter.R.on && ctx.telaviv.debug.scooter.R.mesh.visible`));
         await A.game(`(ctx.telaviv.debug.scooter.hopOff(), true)`); let off = false; for (let i = 0; i < 40 && !off; i++) { await B.frames(10); off = !(await pal()); }
         t.check("telaviv: a friend on a scooter stands on a scooter, and off it when she's off", on && off, `${on} ${off}`);
       }
