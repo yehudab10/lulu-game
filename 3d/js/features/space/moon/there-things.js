@@ -85,7 +85,7 @@ export const FOOD = [
     G => thing(G, "Moon_pot", P => { P.cyl(0, 0, 0.11, 0, 0.09, 0.105, "#D8432E", { n: 18, gloss: 0.9 }); P.cyl(0, 0.1, 0.112, 0, 0.096, 0.096, "#E2A94B", { n: 18, gloss: 0 }); P.cyl(0, 0.112, 0.118, 0, 0.09, 0.08, "#B5722B", { n: 16, gloss: 0 }); for (const s of [-1, 1]) P.slab(s * 0.118, 0.085, 0, 0.04, 0.016, 0.05, "#23303A"); }),
     G => thing(G, "Moon_napkin", P => { P.slab(0, 0.006, 0, 0.24, 0.012, 0.24, "#9CC7E8", { ry: 0.3, gloss: 0 }); top(P, 0, 0.012, 0, 0.13, 0.11, 0.05); P.slab(-0.075, 0.045, 0.06, 0.10, 0.008, 0.10, "#B8D8EF", { rz: 0.9, ry: 0.3, gloss: 0 }); }),
 ];
-export const piece = G => thing(G, "Moon_piece", P => top(P, 0, -0.03, 0, 0.12, 0.11, 0.05));
+export const piece = G => thing(G, "Moon_piece", P => top(P, 0, -0.045, 0, 0.17, 0.15, 0.075));
 /** Faivish's drawer: it hangs under the chin of her helmet. pull 0…1 */
 export function drawer(G) { const g = new THREE.Group(), a = thing(G, "Moon_drawerbox", P => { P.slab(0, 0, 0, 0.17, 0.085, 0.10, "#2F8F8B"); P.slab(0, 0.046, 0, 0.18, 0.012, 0.11, "#AEB6BD", { gloss: 1 }); }), b = thing(G, "Moon_drawer", P => { P.slab(0, -0.028, 0, 0.145, 0.012, 0.10, "#C99A5B"); for (const s of [-1, 1]) P.slab(s * 0.068, -0.006, 0, 0.012, 0.05, 0.10, "#C99A5B"); P.slab(0, -0.003, 0.053, 0.155, 0.066, 0.012, "#F2B93B"); P.ball(0, -0.003, 0.068, 0.012, "#D8432E", { n: 10 }); }); g.add(a, b); g.name = "Moon_kugeldrawer"; return { g, pull(k) { b.position.z = 0.004 + k * 0.10; }, dispose() { drop(g); } }; }
 
