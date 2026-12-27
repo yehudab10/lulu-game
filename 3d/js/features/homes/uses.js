@@ -91,4 +91,4 @@ export const USES = {
 };
 /** The pieces who-lives-here brings (dress.js PIECES `use`) → the usables kind + the noun. */
 export const PIECE_USE = { piano: ["piano", "piano"], fish: ["squeak", "fish tank"], bird: ["squeak", "birdcage"], train: ["squeak", "train set"], computer: ["switch", "computer"],
-    toolbox: ["squeak", "toolbox"], globe: ["squeak", "globe"], guitar: ["piano", "guitar"], recliner: ["sit", "recliner"] };
+    toolbox: ["squeak", "toolbox"], globe: ["squeak", "globe"], guitar: ["piano", "guitar"], chess: ["squeak", "chess set"], recliner: ["sit", "recliner"] };

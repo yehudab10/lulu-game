@@ -142,6 +142,12 @@ export function houseUsables(rt, V, api) {
     for (const w of V.whoPieces || []) {
         const pu = w.use && PIECE_USE[w.use]; if (!pu) continue;
         const f = fwd(w, 0.75);
+        if (w.use === "chess") {
+            // ♟️ features/chess: the set, White on whichever side of the table she can stand
+            const g = ctx.chess && ctx.chess.board(rt); if (!g) continue; g.position.set(w.x, w.y, w.z); g.userData.show(ctx.chess.START); let X = null;
+            const u = withUses && U.attach(rt, { id: "who_chess", kind: "squeak", what: "chess set", obj: g, x: w.x, z: w.z + 0.75, r: 0.9, uses: [{ id: "play", label: () => (X ? X.label() : "♟️ Play chess"), sound: "none", noise: 0, act: () => { if (X) X.open(); } }] });
+            if (u) X = ctx.chess.add(rt, { id: "chess", set: g, x: u.x, z: u.z, key: V.home.key, house: { V } }); continue;
+        }
         if (w.use === "guitar") {
             const g = ctx.piano && ctx.piano.guitar(rt); if (!g) continue; g.position.set(w.x, 0.3, w.z); g.rotation.set(-0.14, w.ry || 0, 0);
             const s = fwd(w, 0.7), X = withUses && ctx.piano.add(rt, { id: "who_" + w.id, kind: "guitar", name: "Somebody's guitar", stand: true, obj: g, seat: { x: s.x, z: s.z, ry: w.ry || 0 }, cols: [], key: V.home.key, house: { V, bang: api.bang } });

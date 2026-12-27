@@ -152,8 +152,7 @@ export const HOBBY_DRESS = {
     fish: { piece: "fishTank" },
     bird: { piece: "birdcage" },
     plants: { piece: "plants3", things(a) { a.wall(["living", "kitchen", "dining"], 0.4, 0.6, (p) => { p.cyl(0.005, 0.005, 0.4, "#795548", 0, 0.2, 0.2); p.cyl(0.12, 0.09, 0.14, "#BF6E3A", 0, -0.05, 0.2); for (let i = 0; i < 6; i++) p.ball(0.07, "#388E3C", (i % 3 - 1) * 0.09, -0.12 - (i > 2 ? 0.12 : 0), 0.2 + (i % 2 ? 0.05 : -0.05), { sy: 1.6 }, 6); }); } },
-    chess: { things(a) { a.onTop(["CoffeeTable", "KitchenTable", "ShabbosTable"], (p) => { p.box(0.42, 0.02, 0.42, "#5D4037", 0, 0.01, 0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) p.box(0.09, 0.022, 0.09, (i + j) % 2 ? "#F5F0E1" : "#3E2723", -0.15 + i * 0.1, 0.012, -0.15 + j * 0.1);
-        for (let i = 0; i < 6; i++) p.cyl(0.018, 0.022, 0.06 + (i % 3) * 0.02, i < 3 ? "#FAFAFA" : "#212121", -0.15 + (i % 3) * 0.1, 0.05, i < 3 ? -0.15 : 0.15, {}, 6); }); } },
+    chess: { things(a) { a.board(["CoffeeTable", "KitchenTable", "ShabbosTable"]); } },
     radios: { things(a) { a.wall(["living", "kitchen", "dining"], 1.0, 0.5, (p) => shelf(p, 1.0, q => { for (let i = 0; i < 3; i++) { const x = -0.3 + i * 0.3; q.box(0.24, 0.16, 0.12, ["#8D6E63", "#C62828", "#FFF8E1"][i], x, -0.0, 0.1); q.cyl(0.04, 0.04, 0.01, "#212121", x - 0.05, 0.0, 0.165, { rx: Math.PI / 2 }); q.box(0.06, 0.06, 0.005, "#D4AF37", x + 0.06, 0.0, 0.163); } })); } },
     photos: { things(a) { for (let n = 0; n < 3; n++) a.wall(["living", "dining", "kitchen"], 0.4, 0.32, (p, R) => { p.box(0.4, 0.3, 0.02, "#212121", 0, 0, 0); p.box(0.36, 0.26, 0.022, ["#90CAF9", "#FFCC80", "#A5D6A7", "#CE93D8"][Math.floor(R() * 4)], 0, 0, 0); p.ball(0.05, "#FFF59D", 0.1, 0.06, 0.012, {}, 6); });
         a.onTop(["Bookcase", "CoffeeTable"], (p) => { p.box(0.14, 0.09, 0.08, "#212121", 0, 0.05, 0); p.cyl(0.035, 0.035, 0.05, "#424242", 0, 0.05, 0.06, { rx: Math.PI / 2 }); }); } },
@@ -220,6 +219,9 @@ export function dressWho(api, who) {
             }
             return false;
         },
+        /** ♟️ The chess set on the first of these tables: a real game (features/chess), so its pieces aren't part of the merged mesh; usables-house.js builds it. */
+        board(names) { for (const n of names) { const pc = api.at(n); if (!pc) continue; api.whoPieces.push({ id: "chess", x: pc.x - (n === "CoffeeTable" ? 0.31 : 0),          // (beside the fruit bowl)
+             z: pc.z, y: TOPS[n], ry: 0, room: pc.room || null, use: "chess" }); done.push("top:" + n); return true; } return false; },
         /** A thing hung on the back wall of one of these rooms, where the wall is free (w × h, its middle at ~1.6 m). */
         wall(list, w, h, draw) {
             for (const r of roomsOf(list).sort(() => R() - 0.5)) {

@@ -54,4 +54,6 @@ Left out on purpose: anything in a shul, the beis medrash or a kiddush table (no
 - Avrumi, Lefkowitz and Perel are measured in the test: somebody new beats Avrumi 1 game in 3 and the Wall never; a decent player beats him 1 in 5.
 - **The guitar, slice 3, built 2026-12-27.** `homes/dress.js` had a guitar no house ever used, and the hostel's guitar guy had none: every teenager's room has
   one now (where there's floor to stand at it), he has his. No what's-new note of its own: it's the piano's.
+- **Chess, slice 4, built 2026-12-27.** She has White at a family's board; a pawn that arrives is always a queen (no question on the glass). Playing with the family is
+  open to a guest; a burglar gets one move a visit: a whole game with somebody looking for her isn't believable, one move is the joke.
 - Her own houses: a piano to buy and put up belongs in decor's catalogue (after the table).
