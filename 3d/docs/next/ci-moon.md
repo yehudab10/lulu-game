@@ -105,5 +105,26 @@ The owner, the same day: "I also like the whole town watches feature." While som
 - **Up there she knows:** Ima, on the phone, three seconds late: "I'm at the store window! Everybody's looking! Stand up straight!" She waves; down there they wave back. A shop window in Midwood has it too if it's cheap.
 - Costs in the square ≤ 6 draws more and ≤ 2 ms a frame on average; freed when she leaves; the star on the plaza and `adspend` go on as they are (take the screens through `ctx.timessq.show / release`).
 
+## 12. The moon town (next, after the landing)
+The owner, 2026-12-27, of the six ideas offered: "I like 2 and 6 btw." 2 = "Build a moon town together. Every visitor carries up one thing: a chair, a lamp, a samovar. Over the weeks it becomes a real little place that all players made." Plan only: built once the moon itself is live, not before, and in its own files (`moon/town*.js`).
+- **One trip, one thing.** Before she goes, somebody at the site asks what she's bringing ("You don't come to a house with empty hands. It's a moon. Same thing."). She picks from about twenty: a folding chair, a lamp, a samovar, a plastic-covered sofa, a hat stand, a stroller, a mailbox, a street sign, a potted plant under a pickle jar, a card table, a radiator… It costs what it costs in a shop, nothing comes back (golden rule 5). With nothing in her hands she goes too: Mrs. Besen gives her a broom or a bucket to leave there.
+- **It rides along and she sets it down herself:** out of the ship with it in her arms (light as a feather, slow to stop), a place for it lights up, she puts it down and turns it. Her thing keeps her username on a small tag.
+- **It's a street, not a pile.** Places are made by a rule from one constant, as the hills are: a short street with a square, away from the picnic, the flags, the chicken and the ring of ships. A new thing gets the next free place from the server, so two never land in each other. Nobody can move, take or break anybody's thing.
+- **It grows for everybody.** What the whole town has carried up so far decides what stands there besides the things: string lights, a bench, a second street, a gazebo, a sign with the count of who has been. Steps by the total, never back. An empty moon has a first lamp and a sign that says it's waiting.
+- Things can be used: sit on the chairs, light the lamps, tea from the samovar (through a straw). Two who are there use them together.
+- Bringing more is always more: every trip adds one of hers; past what a phone can draw, hers, her friends' and the newest are the ones in full, the rest are the far houses of the street (one instanced draw a kind). Budgets of section 8 hold with the town in them.
+- Not: anything holy as a thing to bring, typed names or signs, coins for bringing.
+- **Needs the relay** (one row a thing: whose, which of the twenty, which place, which way; no free text). Without it: her own things and her friends'.
+
+## 13. A message in a jar (next, with the town)
+The same words of the owner. 6 = "Leave a small thing on the moon for the next person who comes, and take the one you find."
+- A pickle jar (LUFT'S PICKLES, as the chicken's). She puts in **one small thing and one line**: the thing from what's there (a button, a marble, a wrapped candy, a bus ticket, a moon stone, a slice of kugel that has seen better days), the line PICKED from about thirty ready ones, two halves she puts together ("Whoever you are," + "eat something."). **Never typed**: strangers read it.
+- She finds one that somebody left, half in the dust with its lid shining. She opens it: the thing, the line, the username. The thing goes home with her on a shelf; the line stays in a little book of jars. No coins, worth nothing, can't be sold.
+- **Leave and take are separate:** she may take one without leaving one (somebody says something about it), and leave one when there is none to take. One jar goes to ONE finder. Her own never comes back to her, nor one of somebody she blocked or who blocked her.
+- **The one who left it hears about it,** once, as a row in the phone: "KugelFan18 opened your jar on the moon."
+- With nobody's jar there: one from somebody of the site, a few of them, told over the trips.
+- **Needs the relay** (one row a jar until it is found, then one small notice until its owner has read it; capped, clamped, gone with the account). Without it: the site people's jars, and her friends'.
+- The server part of 12 and 13 is written together with `server/moon.mjs`' rules and handed over in one note, so that the coordinator has it in one deploy. If `moon.mjs` is ready first, it goes first.
+
 ## State
-2026-12-27: plan, contracts, skeleton; switch OFF. The same day: one moon for everybody (section 10) and the town watches (section 11) are part of it from the start, the owner's word.
+2026-12-27: plan, contracts, skeleton; switch OFF. The same day: one moon for everybody (section 10) and the town watches (section 11) are part of it from the start, the owner's word. Of the six ideas offered later that day the owner picked the moon town and the message in a jar (sections 12 and 13): planned, not begun, built after the landing.
