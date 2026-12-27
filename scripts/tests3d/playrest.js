@@ -1,0 +1,15 @@
+// 🕯️ THE THINGS TO PLAY ON A DAY OF REST (features/railway, piano, chess; ci/playable-in), in her own home: on Shabbos the train and the piano rest and say so, Abba's phone is
+// off but the chess pieces are there; on Yom Kippur the board waits too; on a Tuesday all of it plays.
+const RT = `window.__interiors.room`;
+module.exports = {
+  name: "playrest", viewport: { width: 640, height: 400 }, query: `&enable=realestate,decor,interiors,foot,town,usables,homes,seasons&shabbosDate=2026-11-14T12:00&seasonDate=2026-11-14T12:00`, save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { f: { meta: { tutorialDone: true }, decor: { owned: { play: ["chess", "train", "piano"] } }, realestate: { decor: { "midwood:l1": { play: "train" } } } }, settings: { quality: "low" } },
+  async run(t) {
+    const g = t.game, H = `import("/3d/js/features/realestate/house.js")`, hot = `${RT}.hots.find(h => h.id === "own_play")`;
+    const stand = async o => { await g(`(ctx.realestate.debug.S.decor["midwood:l1"] = { play: "${o}" }, ${H}.then(H => { H.nameHouse({ id: "midwood:l1", town: "midwood", address: "1 Avenue Test", rooms: 3, kind: "house" }, "owner"); ctx.interiors.realestateHouse.enter({ exit: () => { L3.setState("title"); }, from: "foot" }); return 1; }))`); const ok = await t.until(`__lulu3d.state === "interior" && ${RT} && ${RT}.data.V && ${RT}.data.V.play && ${RT}.data.V.play.opt === "${o}"`, "home with a " + o, 60000); await t.frames(30); return ok; };
+    const use = async () => { await g(`(() => { const h = ${hot}, o = ${RT}.lulu.obj; o.position.set(h.x, 0, h.z); for (const b of ${RT}.bubbles.list) b.t = 0; window.__said = []; const f = ${RT}.bubble.bind(${RT}); ${RT}.bubble = (s, ...a) => (window.__said.push(String(s)), f(s, ...a)); ${RT}.use(h); return 1; })()`); await t.frames(50); return g(`window.__said.join(" | ")`); }, busy = () => g(`!!(${RT}.mode)`);
+    const out = async () => { await g(`(${RT}.leave(), 1)`); await t.until(`__lulu3d.state !== "interior"`, "out", 30000); await t.frames(10); };
+    for (const [o, re] of [["train", /Shabbos. The trains/], ["piano", /Shabbos. The piano/]]) { if (!await stand(o)) return; const said = await use(); t.check(`Shabbos: the ${o} rests, and says so`, re.test(said) && !await busy(), said); await out(); }
+    if (!await stand("chess")) return; await use(); await t.until(`document.getElementById("chTop")`, "at the board", 20000); const top = await t.L(`document.getElementById("chTop").innerText`); t.check("Shabbos: the pieces are there, Abba's phone is off", /phone is off/.test(top), top); await g(`(ctx.chess.play.PLAY.now.tap(20), ctx.chess.play.PLAY.now.tap(52), 1)`); await t.frames(240); t.check("…so nobody answers", await g(`ctx.chess.play.PLAY.now.G.n === 1`)); await t.tap(1); await t.until(`!__lulu3d.ctx.chess.play.PLAY.now`, "up", 10000);
+    await g(`(ctx.seasons.__is = ctx.seasons.is, ctx.seasons.is = id => id === "yomKippur" || ctx.seasons.__is(id), 1)`); const yk = await use(); t.check("Yom Kippur: not today", /Not today/.test(yk) && !await busy(), yk); await g(`(ctx.seasons.is = ctx.seasons.__is, 1)`); await out();
+  },
+};

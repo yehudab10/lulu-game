@@ -16,16 +16,16 @@ import { wallet, saveSoon } from "../../core/save.js";
 import { registry, S } from "./registry.js";
 import { log } from "./deal.js";
 import { SV } from "./server.js";
-import { SLOTS } from "../decor/data.js";
+import { SLOTS, slotById } from "../decor/data.js";
 
 // 🛋️ what a friend sees inside a home of hers (roadmap 23 d2): her decorations there, published as d.x.rdc — a separate
 // key so a client that doesn't know it simply ignores it — one entry per home in this town, parallel to d.x.re:
 // "<re entry's id part>:<one base-36 char per decor slot (0 = nothing, k = the slot's k-th option)>"
-export const RD_SLOTS = SLOTS.filter(s => ["bed", "lamp", "art", "shelf", "rug", "wallpaper", "door", "porch", "mailbox", "lawn", "couch"].includes(s.id)).map(s => s.id);
-const slotOpts = id => (SLOTS.find(s => s.id === id) || { opts: [] }).opts;
+export const RD_SLOTS = SLOTS.filter(s => ["bed", "lamp", "art", "shelf", "rug", "wallpaper", "door", "porch", "mailbox", "lawn", "couch"].includes(s.id)).map(s => s.id).concat("play");          // (new ones at the end)
+const slotOpts = id => (slotById(id) || { opts: [] }).opts;
 function encodeRd(id) {
     const P0 = S.decor[id] || {};
-    return RD_SLOTS.map(sl => { const k = slotOpts(sl).findIndex(o => o.id === P0[sl]); return k >= 0 && k < 35 ? (k + 1).toString(36) : "0"; }).join("");
+    return RD_SLOTS.map(sl => { const k = slotOpts(sl).findIndex(o => o.id === P0[sl]); return k >= 0 && k < 35 ? (k + 1).toString(36) : "0"; }).join("").replace(/^(.{11})0$/, "$1");          // (a page from before the play corner reads eleven)
 }
 function decodeRd(str) {
     if (typeof str !== "string" || str.length > RD_SLOTS.length) return null;

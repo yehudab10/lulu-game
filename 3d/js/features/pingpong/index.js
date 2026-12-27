@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { store } from "../../core/save.js";
 import { holyNow } from "../storefronts/hours.js";
+import { restWord } from "../seasons/restword.js";
 import { PEOPLE } from "./people.js";
 import { T } from "./rules.js";
 
@@ -46,7 +47,7 @@ function add(rt, D) {
     rt.timers.push({ min: 0, max: 0, t: 0.5, gate: false, mine: true, fn: () => { if (B.game) B.game.frame(); else if ((B.n = (B.n | 0) + 1) % 20 === 0 && (near() < 4.5 || M || (ctx.party && ctx.party.active) || (ctx.mp && ctx.mp.roomPeers && ctx.mp.roomPeers().some(p => p.tt)))) load().then(m => { if (!rt.disposed && !B.game) B.game = new m.Table(rt, B, S); }, () => 0); } });
     const spot = B.w(0.1, T.L + 0.62);
     B.hot = rt.hot({ id: "pp_" + D.id, x: spot.x, z: spot.z, r: 1.3, label: () => (B.game ? B.game.label() : "🏓 Play table tennis"), enabled: () => !B.busy, action: async r => {
-        if (D.rest ? D.rest() : holyNow()) return r.bubble("It's Shabbos. The paddles are put away.", r.lulu.obj, 3);
+        if (D.rest ? D.rest() : holyNow()) return r.bubble(restWord("It's Shabbos. The paddles are put away."), r.lulu.obj, 3);
         const m = await load(); if (r.disposed) return; if (!B.game) B.game = new m.Table(rt, B, S); return B.game.play();
     } });
     (rt.data.tables || (rt.data.tables = [])).push(B); return B;
