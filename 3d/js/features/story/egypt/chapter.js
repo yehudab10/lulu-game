@@ -6,7 +6,7 @@ import { lamb } from "./lamb.js";
 import { THINGS } from "./things.js";
 import script from "./script.js";
 const LIES = [[/patch/, "#7d5a3c"], [/lambstraw/, "#dcc06a"], [/hearth/, "#8f4a2c"], [/strip/, "#6b5a45"], [/./, "#d8c188"]], ALSO = {      // (places of ours: where things of the first scene lie, and the way home from the field)
-    baby_mat: [-1.2, -1.3, 90, 0.04], in_bowl: [-2.2, -2.7, 0, 0.06], bowl: [-2.2, -2.7, 0, 0], sandals_on: [-1.0, -7.05, 90, 0.29], bundle: [-0.45, -5.9, 0, 0], opened: [-0.75, -5.55, 0, 0.03], nail: [-4.5, -1.3, 0, 1.6], in_door: [-3.15, -7.2, 90, 1.0], sniff1: [-1.6, -1.2], sniff2: [-0.75, -3.6], sniff3: [-3.9, -6.6], stone: [-2.5, -3.3, 0, 0.02], cheese_wall: [-0.5, -5.0, 90], sandals_her: [-1.35, -6.35, 180], out_back: [-3.3, -9.4, 180], work: [-0.95, -4.33, 0, 0.02], watch: [-1.75, -3.6, 130], lamb_dust: [-2.1, -4.6, 80], home1: [-12, -30], home2: [-9, -15], home3: [-7, -10.4], home4: [0.2, -10.3], home5: [3.1, -9.7], long1: [9.8, -10.2, 90], long2: [10.6, -2, 180], heap: [2.5, -8.2, 20, 0.03], her_lamb: [-3.2, -3.3, 90], lamb_first: [-2.05, -3.3, -90] };
+    baby_mat: [-1.2, -1.3, 90, 0.04], in_bowl: [-2.2, -2.7, 0, 0.06], bowl: [-2.2, -2.7, 0, 0], sandals_on: [-1.0, -7.05, 90, 0.29], bundle: [-0.45, -5.9, 0, 0], opened: [-0.75, -5.55, 0, 0.03], nail: [-4.5, -1.3, 0, 1.6], in_door: [-3.15, -7.2, 90, 1.0], sniff1: [-1.6, -1.2], sniff2: [-0.75, -3.6], sniff3: [-3.9, -6.6], stone: [-2.5, -3.3, 0, 0.02], cheese_wall: [-0.5, -5.0, 90], sandals_her: [-1.35, -6.35, 180], out_back: [-3.3, -9.4, 180], work: [-0.95, -4.33, 0, 0.02], watch: [-1.75, -3.6, 130], lamb_dust: [-2.1, -4.6, 80], home1: [-12, -30], home2: [-9, -15], home3: [-7, -10.4], home4: [0.2, -10.3], home5: [3.1, -9.7], long1: [9.8, -10.2, 90], long2: [10.6, -2, 180], heap: [2.5, -8.2, 20, 0.03], street1: [-4.6, 1.3, 90], man: [-5.4, 1.2, 90], ringed: [-6.6, 0.95, 40], third: [-7.6, 1.6, 90], chanan_street: [-4.3, 1.9, 200], hadas_street: [2.3, 1.55, 200], bowl_noon2: [-1.35, -2.75, 0, 0], in_noon: [-1.35, -2.75, 0, 0.06], chest_scarf: [0.55, -5.98, 12, 0.44], sit_ear: [-0.42, -3.35, 200], slide0: [-1.0, -5.9, 60], home_street: [-3.0, 1.6, 90], dish_m: [0.95, -3.35, 0, 0.05], her_lamb: [-3.2, -3.3, 90], lamb_first: [-2.05, -3.3, -90] };
 /** The table's row, what lies on its floors, the frames of its doors. */
 function row() {
     const p = tablePiece("row.json", "row", { ground: "#b39a6b" });
@@ -26,6 +26,8 @@ export default {
     lights: {
         early: { sky: "#39415a", fog: [30, 120], hemi: ["#a79c8e", "#54463a", 0.85], sun: ["#8fa0c8", 0.35, [-9, 3, 4]], lamps: [{ at: [-1.5, 1.2, -4.6], color: "#ffcf9c", i: 4, range: 7.5, flicker: 0.18 }], exposure: 1.12 },
         sunrise: { sky: "#e8c79a", fog: [40, 130], hemi: ["#d9cdb8", "#8b7148", 0.9], sun: ["#ffc98a", 2.6, [14, 3.2, -1.2]] },
+        noon: { sky: "#e6e2d2", fog: [40, 120], hemi: ["#a5937a", "#6b5538", 0.75], sun: ["#fff0d0", 3.2, [1, 9, 7]], lamps: [{ at: [-1.7, 1.5, -0.9], color: "#fff0cf", i: 3, range: 5 }], exposure: 1.1 },
+        street: { sky: "#dfe0d2", fog: [50, 140], hemi: ["#e9dcc4", "#a08458", 1.05], sun: ["#fff0d0", 2.4, [9, 11, 6]] },
         morning: { sky: "#e6e2d2", fog: [40, 120], hemi: ["#d8c8aa", "#8a7250", 1.15], sun: ["#fff0d0", 1.8, [9, 11, -4]], exposure: 1.05 },
     },
     beds: { wind: { kind: "wind", vol: 0.35 }, house: { kind: "room", vol: 0.3 }, night: { kind: "room", vol: 0.14 } },
