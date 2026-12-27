@@ -482,6 +482,11 @@ She can give him his answer too, or not. The words stand there, pale, and nobody
 > **LUNA:** They're too big.
 > **MOSÉ:** That's the road's part. The road comes in there.
 
+**You do:** tie. Oro takes off her own belt, the woven one she wears every day, and puts it around Luna. It goes around her twice. Pull, tie, as with the cloth.
+
+> **LUNA:** That's yours.
+> **ORO:** Now you can't get lost in your dress.
+
 Many went weeks ago; these are the ones who are left, and they still fill the street. It moves, the way it moved on the first of May, only slower and with beds. Some women have tambourines.
 
 > **VELLIDA:** Music? THIS week?
