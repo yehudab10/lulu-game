@@ -69,7 +69,7 @@ function camera(r, dt, mx, my) {
 /** The ground itself: her, the camera, what there is to do. There is no longest time: the way home is one press, always */
 PH.m_walk = (r, dt, P) => {
     const M = r.moon, W = M.W, G = M.G; M.t += dt; M.dt = (M.dt || 0) + dt; M.edgeT = Math.max(0, (M.edgeT || 0) - dt); r.floaty = 1; if (r.suit && !(r.suit.kit && r.suit.kit.visible)) { r.suit.out(true); M.G.cast(r.her.obj, "her"); } const H = M.hold; document.body.classList.toggle("sp-held", !!H);
-    if (P.back || r.leave) { r.leave = false; P.back = false; if (!H) M.leaving = M.leaving ? 0 : 0.001; }
+    if ((P.back || r.leave) && !(H && H.card)) { r.leave = false; P.back = false; if (!H) M.leaving = M.leaving ? 0 : 0.001; }
     let mx = 0, mz = 0, jump = false, held = false; const c = M.cam, ix = P.moveX != null ? P.moveX : input.moveX || 0, iy = P.moveY != null ? P.moveY : input.moveY || 0;
     if (!H) {
         const f = -iy, s = Math.sin(c.yaw), k = Math.cos(c.yaw); mx = s * f - k * ix; mz = k * f + s * ix; jump = !!P.jump; held = !!(P.jumpHeld ?? input.jumpHeld); if (M.leaving) { if (Math.hypot(ix, iy) > 0.5 && M.leaving > 0.6) M.leaving = 0; else { [mx, mz] = homeward(M, W); jump = held = false; M.leaving += dt; } }
