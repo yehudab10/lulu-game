@@ -31,6 +31,14 @@ const cloaked = await L.person("orocloak");  cloaked.shut(true);                
 const c = await L.crowd({ max: 40 });  c.add("wife", { x, z, tints: { main: "#5d6b7c" } }).walk([[x, z], [x, z]], { speed: 1.1, loop: true });   // wife cloak old man villager clerk girl maid
 c.add("cloak", { x, z, patch: true });  figure.stand({ face });  figure.gone();      // colors come by themselves (what was cheap to dye); six metres away or more
 ```
+**What they do with each other** (`acts.js`, see `acts.html?do=away|face|hand|pull|spin|hips|loose`, acts.jpg):
+```js
+await away(oro, 1.4);  oro.say("No.");            // looks aside before the answer
+const f = faceInHands(oro, luna);  f.out();       // close, face to face; the taller one kneels
+const h = hand(oro, "R", luna);  h.out();         // walking or standing, side by side
+await pullUp(oro, vellida);                       // she sits; it doesn't work the first time
+const s = spin(oro, things.make("spindle", oro));  s.out();        // gaits: "hips" (Vellida), "loose" (shoes too big)
+```
 Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing happy lying grief angry stubborn shut asking. The head tilts and nods with them. .5 to .9 across a room, .3 to .6 close up. The mouth does the least: look at lids, cheeks and the inner ends of the brows first. In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
 
 **A real voice** (`voice.js`): `oro.say("I heard.", { curve: loudness(audioBuffer), time: () => secondsIntoTheSound })`; in a chapter `talk("I heard.", { curve, time })`. Loudness opens the jaw, the text shapes the lips, a pause shuts the mouth and the text waits. No words: `say(null, { level: () => 0…1 })`; `hush()` ends it. Take the curve from the dry voice.
