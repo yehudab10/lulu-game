@@ -6,7 +6,7 @@ import { CAST, MOON, PLACE } from "./ground-look.js";
 
 const VERT = `attribute vec4 aO, aV; attribute vec2 aS; uniform float uT, uPx; varying vec3 vP; varying vec2 vK;
 void main() { float t = uT - aO.w; if (t < 0.0 || t > aV.w) { gl_Position = vec4(0.0, 0.0, 9.0, 1.0); gl_PointSize = 0.0; return; } vec3 p = aO.xyz + aV.xyz * t; p.y -= ${(LOW.g / 2).toFixed(3)} * t * t; vP = p; vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q;
- float u = t / aV.w, s = aS.x * (1.0 + aS.y * 2.2 * u) * uPx * projectionMatrix[1][1] / max(0.3, -q.z); gl_PointSize = max(s, 1.3); vK = vec2(mix(1.0, 0.42 * (1.0 - u) * (1.0 - u), aS.y) * min(1.0, s * s / 1.7) * smoothstep(0.0, 0.03, t), aS.y); }`;
+ float u = t / aV.w, s = aS.x * (1.0 + aS.y * 2.2 * u) * uPx * projectionMatrix[1][1] / max(0.3, -q.z); gl_PointSize = max(s, 1.3); vK = vec2(mix(1.0, 0.32 * (1.0 - u) * (1.0 - u), aS.y) * min(1.0, s * s / 1.7) * smoothstep(0.0, 0.03, t), aS.y); }`;
 const FRAG = `varying vec3 vP; varying vec2 vK; ${MOON}${CAST}${PLACE}
 void main() { vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0; if (r > 1.0) discard; float a = vK.x * mix(smoothstep(1.0, 0.5, r), (1.0 - r) * (1.0 - r), vK.y); if (a < 0.01) discard; vec3 v = normalize(uEye - vP); vec2 c = clearOf(vP.xz);
  float sun = smoothstep(-0.03, 0.05, c.x + 0.04) * castLit(vP, 1.5), g = dot(v, uSun); vec3 col = uDust * (uSunC * sun * (0.62 + 0.25 * g * g + 0.55 * pow(max(0.0, -g), 5.0)) + uEarthC + uBack); gl_FragColor = vec4(col, a);
