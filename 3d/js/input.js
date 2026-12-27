@@ -9,7 +9,7 @@
 //   X / □ ............. handbrake (drift!)      Y / △ ...... change camera
 //   RB / R1 ........... nitro boost             LB / L1 .... horn
 //   Right stick ....... look around             R3 (click) . look behind
-//   Start / Options ... pause                   View / Create  car radio (next station)
+//   Start / Options ... pause                   View / Create  car radio (next station) · held: the mini-map on / off
 //   D-pad ↑ ........... fire (missile)          D-pad ↓ .... item (pepper spray / shield)
 //   A / ✕ on foot ..... interact                Touchpad ... 📱 Lulu's phone (PlayStation)
 //   L3 ................ PlayStation: the story map shortcut · Xbox / Switch (no touchpad): 📱 the phone · HELD, with a friend in the group: the microphone (keyboard K)
@@ -34,7 +34,7 @@ const KEYMAP = {
     Space: "handbrake", ShiftLeft: "boost", ShiftRight: "boost", KeyN: "boost",
     KeyH: "honk", KeyC: "camera", KeyP: "pause", Escape: "pause", KeyV: "lookBack",
     KeyM: "fire", KeyF: "fire", KeyG: "item", KeyE: "interact", KeyQ: "tabPrev", KeyR: "tabNext",
-    Tab: "phone", KeyU: "music", KeyT: "radio", KeyB: "emote",
+    Tab: "phone", KeyU: "music", KeyT: "radio", KeyB: "emote", KeyL: "minimap",
     Enter: "confirm", NumpadEnter: "confirm", Backspace: "back",
     // PS5 / TV browsers and some remotes send these for the controller / remote
     BrowserBack: "back", GoBack: "back", MediaPlayPause: "pause", ContextMenu: "pause",
@@ -50,6 +50,7 @@ const drag = { id: null, type: "", x: 0, y: 0, dx: 0, dy: 0, moved: 0, t0: 0 };
 const LOOK_PX = { mouse: 0.0058, touch: 0.0095, pen: 0.0075 };      // radians per CSS pixel
 let prevButtons = [];
 let navRepeat = { dir: 0, t: 0 };
+let viewT = -1;          // (how long View / Create has been down)
 let l3Held = -1;                // L3 held down this long (s; −1: not, or already used)
 
 export const input = {
@@ -65,7 +66,7 @@ export const input = {
     interactHeld: false, fireHeld: false, itemHeld: false, backHeld: false,
     // edge-triggered, valid for the frame after update(): confirm back up down navLeft
     // navRight start pause honk camera boost fire item interact map phone tabPrev tabNext music radio
-    // + on foot: jump roll emote recentre
+    // + on foot: jump roll emote recentre · anywhere she plays: minimap (L, View held)
     pressed: {},
     // which device the player is using right now: "keyboard" | "gamepad" | "touch"
     // (a phone or a tablet from the first picture on: its title told people to press Enter until they had touched it once)
@@ -414,7 +415,9 @@ export function updateInput(dt) {
 
         if (edge(4)) P.honk = true;
         if (edge(3)) P.camera = true;
-        if (edge(8)) P.radio = true;          // View / Create / − : the car radio (was a 2nd camera button)
+        // View / Create / −: a tap = the car radio (when it's let go), held for half a second = the mini-map on / off
+        if (edge(8)) viewT = 0; else if (down(8) && viewT >= 0 && (viewT += dt) > 0.45) { viewT = -1; P.minimap = true; }
+        if (!down(8) && prevButtons[8] && viewT >= 0) { viewT = -1; P.radio = true; }
         if (edge(9)) { P.pause = true; P.start = true; }
         if (edge(0)) { P.confirm = true; P.interact = true; }
         if (edge(1)) P.back = true;
@@ -535,22 +538,22 @@ export function triggerRumble(left, right, ms) {
 const GLYPHS = {
     xbox: { confirm: "A", back: "B", gas: "RT", brake: "LT", handbrake: "X", camera: "Y", boost: "RB", honk: "LB",
         pause: "☰", look: "R-stick", lookBack: "R3", steer: "L-stick", move: "L-stick", fire: "D-pad ↑", item: "D-pad ↓",
-        interact: "A", phone: "L3", radio: "View", voice: "hold L3", tabPrev: "LB", tabNext: "RB", reverse: "LT",
+        interact: "A", phone: "L3", radio: "View", minimap: "hold View", voice: "hold L3", tabPrev: "LB", tabNext: "RB", reverse: "LT",
         jump: "B", footMove: "X", emote: "Y", recentre: "R3", freeLook: "R-stick" },
     ps: { confirm: "✕", back: "○", gas: "R2", brake: "L2", handbrake: "□", camera: "△", boost: "R1", honk: "L1",
         pause: "OPTIONS", look: "R-stick", lookBack: "R3", steer: "L-stick", move: "L-stick", fire: "D-pad ↑", item: "D-pad ↓",
-        interact: "✕", phone: "TOUCHPAD", map: "L3", radio: "CREATE", voice: "hold L3", tabPrev: "L1", tabNext: "R1", reverse: "L2",
+        interact: "✕", phone: "TOUCHPAD", map: "L3", radio: "CREATE", minimap: "hold CREATE", voice: "hold L3", tabPrev: "L1", tabNext: "R1", reverse: "L2",
         jump: "○", footMove: "□", emote: "△", recentre: "R3", freeLook: "R-stick" },
     nintendo: { confirm: "B", back: "A", gas: "ZR", brake: "ZL", handbrake: "Y", camera: "X", boost: "R", honk: "L",
         pause: "+", look: "R-stick", lookBack: "R3", steer: "L-stick", move: "L-stick", fire: "D-pad ↑", item: "D-pad ↓",
-        interact: "B", phone: "L3", radio: "−", voice: "hold L3", tabPrev: "L", tabNext: "R", reverse: "ZL",
+        interact: "B", phone: "L3", radio: "−", minimap: "hold −", voice: "hold L3", tabPrev: "L", tabNext: "R", reverse: "ZL",
         jump: "A", footMove: "Y", emote: "X", recentre: "R3", freeLook: "R-stick" },
     keyboard: { confirm: "Enter", back: "Backspace" /* (Esc pauses: a seat, a scene, a job said "Esc: get up" and got the pause menu) */, gas: "↑ / W", brake: "↓ / S", handbrake: "Space", camera: "C", boost: "Shift",
         honk: "H", pause: "P", look: "", lookBack: "V", steer: "← → / A D", music: "U", move: "WASD / arrows",
-        fire: "M", item: "G", interact: "E", phone: "Tab", radio: "T", voice: "K", tabPrev: "Q", tabNext: "R", reverse: "↓ / S",
+        fire: "M", item: "G", interact: "E", phone: "Tab", radio: "T", minimap: "L", voice: "K", tabPrev: "Q", tabNext: "R", reverse: "↓ / S",
         jump: "Space", footMove: "C", emote: "B", recentre: "V", freeLook: "Mouse drag" },
     touch: { confirm: "Tap", back: "Back", gas: "GAS", brake: "BRAKE", handbrake: "", camera: "CAM", boost: "NITRO",
-        honk: "HONK", pause: "❚❚", steer: "STEER", move: "STICK", fire: "🚀", item: "🌶️", interact: "✋", phone: "📱", radio: "📻", voice: "",
+        honk: "HONK", pause: "❚❚", steer: "STEER", move: "STICK", fire: "🚀", item: "🌶️", interact: "✋", phone: "📱", radio: "📻", minimap: "", voice: "",
         tabPrev: "‹", tabNext: "›", reverse: "REVERSE",
         jump: "JUMP", footMove: "ROLL", emote: "😀", recentre: "", freeLook: "drag the picture" },
 };

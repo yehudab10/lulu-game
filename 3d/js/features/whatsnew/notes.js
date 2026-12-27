@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-27 ──
+    { id: "minimap", date: "2026-12-27", kind: "big", emoji: "🗺️", title: "A map in the corner",
+      text: "It turns with you and shows the way to your pin, street by street. Tap it for the big Map. Tap the minus to put it away." },
     { id: "room-for-everyone", date: "2026-12-27", kind: "small", emoji: "🚐", title: "Room for everyone",
       text: "Friends fill the whole car now: four in an ordinary one, seven in a minivan. Walk up and hop in. Two-seaters are still two-seaters." },
     { id: "new-cuts", date: "2026-12-27", kind: "small", emoji: "👖", title: "A whole new wardrobe",
@@ -34,7 +36,7 @@ export const NOTES = [
       text: "The game used to freeze for a few seconds, two or three times, soon after you got in the car. Not anymore." },
     { id: "handball-wall", date: "2026-12-27", kind: "small", emoji: "🧱", title: "A wall to play against",
       text: "There's a handball wall by the river in Manhattan. Keep it up alone, call a friend, or try Faigy. That wall raised her." },
-    { id: "every-hoop", date: "2026-12-27", kind: "big", emoji: "🏀", title: "Every hoop plays",
+    { id: "every-hoop", date: "2026-12-27", kind: "small", emoji: "🏀", title: "Every hoop plays",
       text: "Find the ball, hold to shoot, let go in the green. Play 21 with a friend, or take on Bubby Gittel. She never misses." },
     { id: "pingpong", date: "2026-12-27", kind: "small", emoji: "🏓", title: "Table tennis, with opinions",
       text: "There's a table in Kumquat's atrium, and Avrumi is always at it. Two more are around. A friend can take the other end." },

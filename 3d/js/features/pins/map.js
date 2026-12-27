@@ -9,6 +9,7 @@ import { toL, myPos, fmtDist } from "../together/where.js";
 import * as PN from "./index.js";
 import { disc, warm } from "../world/mapicons.js";
 import { LAYOUT } from "../world/lapmap.js";
+import { PAL, streetLines, blockPolyOf } from "../world/mapkit.js";
 import { on } from "../../core/ctx.js";
 import { icon as drawn, emojiIcon } from "../../core/icons.js";
 
@@ -141,14 +142,8 @@ export function drawTown(cv) {
     const T = ctx.town, plan = T && T.active && T.plan;
     if (!plan) return false;
     const g = cv.getContext("2d"), W = cv.width, Hh = cv.height, U = cv.__u || 1;
-    g.clearRect(0, 0, W, Hh); g.fillStyle = "#DCEBD3"; g.fillRect(0, 0, W, Hh);
-    const segs = plan.STREETS.filter(st => st !== plan.APPROACH).map(st => {
-        let a, b;
-        if (st.axis === "ns") { a = { x: st.c, z: st.a0 }; b = { x: st.c, z: st.a1 }; }
-        else if (st.axis === "ew") { a = { x: st.a0, z: st.c }; b = { x: st.a1, z: st.c }; }
-        else { a = { x: st.px + st.ux * st.a0, z: st.pz + st.uz * st.a0 }; b = { x: st.px + st.ux * st.a1, z: st.pz + st.uz * st.a1 }; }
-        return { a, b, name: st.name || "" };
-    });
+    g.clearRect(0, 0, W, Hh); g.fillStyle = PAL.day.land; g.fillRect(0, 0, W, Hh);
+    const segs = streetLines(plan), C = PAL.day;
     // what's on the map: the places shown + her (local metres)
     const cur = PN.ctxCurrent(), me = myPos(), meL = toL(plan, me.x, me.z), marks = [];
     for (const p of PN.list()) {
@@ -174,17 +169,17 @@ export function drawTown(cv) {
     const lpx = x => W / 2 - (x - cx) * sc, lpy = z => my0 - (z - cz) * sc;
     const px = (x, z) => lpx(toL(plan, x, z).x), py = (x, z) => lpy(toL(plan, x, z).z);
     // the blocks: a warm ground with a soft edge (the houses stand there)
-    g.fillStyle = "#F3EBDD"; g.strokeStyle = "rgba(150,130,105,.28)"; g.lineWidth = 1 * U; g.lineJoin = "round";
+    g.fillStyle = C.block; g.strokeStyle = C.blockEdge; g.lineWidth = 1 * U; g.lineJoin = "round";
     for (const b of plan.BLOCKS || []) {
-        const poly = b.poly || [[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]];
+        const poly = blockPolyOf(b);
         g.beginPath(); poly.forEach(([x, z], k) => (k ? g.lineTo : g.moveTo).call(g, lpx(x), lpy(z))); g.closePath(); g.fill(); g.stroke();
     }
     // the streets: a grey edge under white asphalt, as wide as a street is
     const sw = Math.max(5 * U, 13 * sc);
     g.lineCap = "round";
-    g.strokeStyle = "rgba(120,110,100,.35)"; g.lineWidth = sw + 2 * U;
+    g.strokeStyle = C.streetEdge; g.lineWidth = sw + 2 * U;
     for (const { a, b } of segs) { g.beginPath(); g.moveTo(lpx(a.x), lpy(a.z)); g.lineTo(lpx(b.x), lpy(b.z)); g.stroke(); }
-    g.strokeStyle = "#fff"; g.lineWidth = sw;
+    g.strokeStyle = C.street; g.lineWidth = sw;
     for (const { a, b } of segs) { g.beginPath(); g.moveTo(lpx(a.x), lpy(a.z)); g.lineTo(lpx(b.x), lpy(b.z)); g.stroke(); }
     // the pins: where they are, then pushed apart so no two pile up (a short leader back to the spot)
     const cl = v => Math.max(13 * U, Math.min(W - 13 * U, v)), clY = v => Math.max(13 * U, Math.min(Hh - Math.max(13 * U, padB - 10 * U), v));

@@ -10,6 +10,7 @@ import { ctx, css } from "../../core/ctx.js";
 import { lapS } from "../../world.js";
 import { drawLap } from "../world/lapmap.js";
 import * as PINS from "../pins/map.js";
+import { PAL, streetLines } from "../world/mapkit.js";
 import { locateAll, locate, myPos, myZone, zoneOf, townName, friendHex, friends, townExits, fmtDist, toL } from "./where.js";
 
 css("together-map", `
@@ -68,23 +69,16 @@ function draw(cv, list, dest) {
     if (plan) {
         // ── a town from above, in its OWN frame (its streets square to the card): fit the streets' bounds ──
         let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-        const segs = plan.STREETS.filter(st => st !== plan.APPROACH).map(st => {
-            let a, b;
-            if (st.axis === "ns") { a = { x: st.c, z: st.a0 }; b = { x: st.c, z: st.a1 }; }
-            else if (st.axis === "ew") { a = { x: st.a0, z: st.c }; b = { x: st.a1, z: st.c }; }
-            else { a = { x: st.px + st.ux * st.a0, z: st.pz + st.uz * st.a0 }; b = { x: st.px + st.ux * st.a1, z: st.pz + st.uz * st.a1 }; }
-            for (const p of [a, b]) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
-            return [a, b];
-        });
+        const segs = streetLines(plan).map(({ a, b }) => { for (const p of [a, b]) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); } return [a, b]; });
         const pad = 18 * U, sc = Math.min((W - pad * 2) / Math.max(1, x1 - x0), (Hh - pad * 2) / Math.max(1, z1 - z0));
         const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
         // local +z up, +x left (a local heading h points the arrow at −h): the map never spins
         const lpx = x => W / 2 - (x - cx) * sc, lpy = z => Hh / 2 - (z - cz) * sc;
         const px = (x, z) => lpx(toL(plan, x, z).x), py = (x, z) => lpy(toL(plan, x, z).z);
         g.lineCap = "round";
-        g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(4 * U, 9 * sc);
+        g.strokeStyle = PAL.day.street; g.lineWidth = Math.max(4 * U, 9 * sc);
         for (const [a, b] of segs) { g.beginPath(); g.moveTo(lpx(a.x), lpy(a.z)); g.lineTo(lpx(b.x), lpy(b.z)); g.stroke(); }
-        g.strokeStyle = "rgba(120,110,100,.35)"; g.lineWidth = 1 * U;
+        g.strokeStyle = PAL.day.streetEdge; g.lineWidth = 1 * U;
         for (const [a, b] of segs) { g.beginPath(); g.moveTo(lpx(a.x), lpy(a.z)); g.lineTo(lpx(b.x), lpy(b.z)); g.stroke(); }
         for (const e of townExits()) {
             const x = px(e.x, e.z), y = py(e.x, e.z);

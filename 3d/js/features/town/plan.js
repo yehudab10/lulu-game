@@ -31,6 +31,8 @@ export const HALF_PI = Math.PI / 2;
 export const PL = { def: null, ORIGIN: { x: 0, z: 0 }, ROT: 0, COS: 1, SIN: 0, S0: 500000, STREETS: [], NODES: [], BLOCKS: [], STRIPS: [], OCCLUDERS: [], ROWS: [], byName: {}, circle: null, APPROACH: null, LONG: [] };
 /** Each def's computed plan (a town is planned once; switching between two built towns just swaps these in). */
 const PLANS = new Map();
+/** …asked for without making it the current one (the mini-map draws a town that stands by the road) → { STREETS, BLOCKS, … } | null. */
+export const planOf = def => PLANS.get(def) || null;
 const PLAN_KEYS = ["def", "S0", "STREETS", "NODES", "BLOCKS", "STRIPS", "OCCLUDERS", "ROWS", "byName", "circle", "APPROACH", "LONG"];
 
 /** A street's geometry from its data: direction, right vector, and every lateral width. */

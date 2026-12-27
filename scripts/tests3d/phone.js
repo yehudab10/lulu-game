@@ -377,7 +377,9 @@ module.exports = {
       const ov = await overlaps();
       t.check(`${name}: the 📱 / extra buttons overlap nothing`, ov.length === 0, ov.join(" | "));
       if (touch) {
-        const btns = await visBtns();
+        const all = await visBtns(), MAP = ["mmFace", "mmFold", "mmOpen"], map = all.filter(b => MAP.includes(b)), btns = all.filter(b => !MAP.includes(b));
+        // (the mini-map, asked for by the owner 2026-12-27: the map and its minus, or folded its one button. Counted apart, never more)
+        t.check(`${name}: the mini-map has two buttons, folded one`, map.join() === "mmFace,mmFold" || map.join() === "mmOpen" || !map.length, map.join(","));
         // (+ the car's one way out, 🚪 GET OUT / 🤸 BAIL, always on screen at the wheel — the owner, 2026-12-18: ci/exit-car)
         t.check(`${name}: touch driving buttons: ${btns.length} (≤ 7: 📱 NITRO HONK CAM BRAKE GAS 📻 — the 📻 station switch is back, the owner 2026-12-21; + the one way out)`, btns.length - (btns.includes("tx_foot_exit") ? 1 : 0) <= 7 && btns.includes("tx_foot_exit") && !btns.includes("tx_radio") && !btns.includes("pauseBtn") && btns.includes("phoneBtn"), btns.join(","));
         await t.shot(`${name}-driving`);
