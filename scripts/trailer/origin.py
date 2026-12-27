@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # 🎬 "How it started": a text, a prompt, the first Lulu (2026-05-14), then the drop. One minute, upright.
+# The song is TIN, "Ticking" (TRAILER_WORK/ticking.mp3, given by the owner; not in the repository). The chat is the real one (chat.json there: private, not in the repository either).
 #   python3 origin.py plan   → origin.json (what origin-ui.js draws)      python3 origin.py build [--draft]
 # Old versions: oldfilm.js (ORIGIN_OLD/f1 … f4). New shots: the takes the other films use (TRAILER_WORK/tall-*.mp4). Everything falls on the song's beat.
-# The ticking clock, the keys and the booms are made here from nothing; the song is the game's own chase.mp3.
+# The keys and the crash are made here.
 import json, os, random, subprocess, sys
 import numpy as np
 from PIL import Image
@@ -13,35 +14,41 @@ def keys(s, a, b):      # a hand on the keys: quick inside a word, a breath afte
     w = [1.0 + rnd.random() * 0.7 + (1.1 if i and s[i - 1] in " ." else 0) for i in range(len(s))]; t = a; k = (b - a) / sum(w); r = []
     for x in w: t += x * k; r.append(round(t, 3))
     return r
-S = []; t = 0.0      # (segments: name, beats, what)
-def seg(name, beats, **k):
-    global t; S.append(dict(name=name, b0=t, beats=beats, **k)); t += beats
+K = 0.4709; G0 = 60.175; at = lambda k: G0 + k * K      # (the song: TIN, "Ticking"; its beats from 23 s on)
+IN = [0.139, 0.615, 1.086, 1.556, 2.026, 2.496, 2.966, 3.442, 3.907, 4.383, 4.847, 5.317, 5.799, 6.275, 6.745, 7.216, 12.37, 12.759, 13.868, 16.266, 20.405, 20.677, 22.970]      # (its clock, before that: slower than the beat, then faster)
+S = []; t = 0.0      # (segments: name, how long in beats OR until when in s, what)
+def seg(name, beats=None, to=None, **k):
+    global t; e = to if to is not None else t + beats * K; S.append(dict(name=name, t0=t, t1=e, beats=beats or 0, **k)); t = e
 PROMPT = "make a game about a girl named Lulu. she keeps crashing her car."
-seg("text", 13, ui="text"); seg("p1", 17, ui="p1"); seg("title", 4, old=("f1", 3), grow=1); seg("drive", 8, old=("f1", 119)); seg("crash", 10.5, old=("f1", 202), push=1)
-seg("more", 6, ui="more"); seg("foot", 4, old=("f2", 4), punch=1); seg("cop", 4, old=("f3", 6), punch=1); seg("beta", 3, old=("f4", 0), punch=1, drop=150); seg("beta2", 5, old=("f4", 34), punch=1); seg("black", 2, black=1); DROP = t
+seg("chat", to=7.216, ui="chat"); seg("p1", to=12.759, ui="p1"); seg("title", to=13.868, old=("f1", 3), grow=1); seg("drive", to=16.266, old=("f1", 130)); seg("crash", to=20.405, old=("f1", 202), push=1); seg("chat2", to=22.970, ui="chat2")
+seg("more", 4, ui="more"); seg("foot", 3, old=("f2", 4), punch=1); seg("cop", 3, old=("f3", 6), punch=1); seg("beta", 2, old=("f4", 0), punch=1, drop=150); seg("beta2", 4, old=("f4", 34), punch=1); seg("later", 4, ui="later"); DROP = t
 def shot(name, beats, frm, pill=None, **k): seg(name, beats, take=name, frm=frm, punch=1, pill=pill, **k)
 CO = dict(gamma=1.2, gain=1.06); BR = dict(gamma=1.18, gain=1.05)
-shot("pursuit", 4, 0.6, "add cops", grade=dict(gamma=1.2, gain=1.08)); shot("bkopen", 4, 0.1, "add a bank"); shot("bird", 4, 0.1, "add a lawyer"); shot("fedsmen", 4, 1.0, "add the feds")
-shot("nyfly", 4, 1.0, "add new york", grade=dict(gamma=1.25, gain=1.12)); shot("shuk", 2, 0.4, "add israel", grade=dict(gamma=1.25, gain=1.1)); shot("float", 2, 0.6, hold=1); shot("pent", 2, 0.8, "add rich people", grade=BR); shot("boat", 2, 0.8, hold=1)
-shot("hgtable", 2, 0.8, "add a weird dinner"); shot("hgcarry", 2, 0.8, hold=1); shot("piano", 6, 1.05, "add a piano", zoom=(1.28, 0.45, 0.36)); shot("latepull", 2, 0.4, "fake her death"); shot("latecoat", 2, 0.05, hold=1); shot("latehand", 2, 0.45, hold=1)
-for n, f, k in [("gym", 1.5, {}), ("coaster", 1.2, dict(grade=CO)), ("hoops", 0.9, {}), ("flip", 3.15, {}), ("storm", 0.6, {}), ("fly", 0.8, {})]: shot(n, 1, f, **k)
-END_DROP = t
-seg("moon", 9, ui="moon"); MOON = t; shot("launch", 8, 1.1); shot("launch2", 4, 0.4); seg("picnic", 7, take="picnic", frm=0.4); seg("one", 6, ui="one"); seg("away", 12.5, take="away", frm=0.1, end=1)
-TOTAL = t * B; sec = lambda b: b * B; by = {}
-for s in S: s["t0"] = sec(s["b0"]); s["f0"] = round(s["t0"] * FPS); s["f1"] = round(sec(s["b0"] + s["beats"]) * FPS); by.setdefault(s["name"], s)
+shot("pursuit", 2, 1.2, "add cops", grade=dict(gamma=1.2, gain=1.08)); shot("bkdial", 1, 0.4, "add a bank"); shot("bkopen", 1, 0.25, hold=1); shot("hgtable", 1, 0.8, "add a weird dinner"); shot("hgcarry", 1, 0.8, hold=1)
+shot("bird", 2, 0.1, "add a lawyer")      # (the song stops for two beats here)
+shot("fedsmen", 2, 1.4, "add the feds"); shot("nyfly", 2, 1.5, "add new york", grade=dict(gamma=1.25, gain=1.12)); shot("shuk", 1, 0.4, "add israel", grade=dict(gamma=1.25, gain=1.1)); shot("float", 1, 0.6, hold=1); shot("pent", 1, 0.8, "add rich people", grade=BR); shot("boat", 1, 0.8, hold=1)
+shot("piano", 4, 1.05, "add a piano", zoom=(1.28, 0.45, 0.36)); shot("latecoat", 1, 0.05, "fake her death"); shot("latehand", 1, 0.45, hold=1)
+seg("moon", 2, ui="moon")      # (…and here)
+MOON = t; shot("launch", 6, 1.6); shot("launch2", 4, 0.4); shot("capsule2", 4, 0.6); QUIET = t; seg("picnic", 5, take="picnic", frm=0.4); seg("one", 4, ui="one"); seg("away", 9.6, take="away", frm=0.1, end=1)
+TOTAL = t; sec = lambda b: b * K; by = {}
+for s in S: s["f0"] = round(s["t0"] * FPS); s["f1"] = round(s["t1"] * FPS); by.setdefault(s["name"], s)
 rnd.seed(4); pills = {}
 for s in S:
     if s.get("pill"):
         n = 1; i = S.index(s)
         L = s["beats"] + sum(q["beats"] for q in S[i + 1:i + 3] if q.get("hold") and all(z.get("hold") for z in S[i + 1:S.index(q)]))
-        pills[s["name"]] = dict(kind="pill", s=s["pill"], dur=sec(L), over=1, y={"bird": 1130, "piano": 1560}.get(s["name"], 1450), keys=keys(s["pill"], 0.02, 0.02 + min(0.62, 0.042 * len(s["pill"]))))
+        pills[s["name"]] = dict(kind="pill", s=s["pill"], dur=sec(L), over=1, y={"bird": 1130, "piano": 1560}.get(s["name"], 1450), keys=keys(s["pill"], 0.02, 0.02 + min(0.42, 0.034 * len(s["pill"]))))
 rnd.seed(11)
 # (days since May 14, 2026 → updates in the repository, counted there on 2026-12-27)
 DATA = [[0, 1], [6, 7], [18, 9], [19, 30], [29, 47], [42, 72], [52, 225], [67, 249], [159, 249], [173, 256], [175, 268], [178, 330], [182, 330], [187, 417], [192, 1293], [197, 1661], [202, 3230], [207, 4189], [212, 4397], [216, 4753], [220, 5142], [223, 6242], [226, 8155], [227, 9440]]
-ui = dict(text=dict(kind="text", dur=sec(13), lines=[dict(s="hey, you're good with AI and stuff right?", t=sec(1), y=700), dict(s="can you teach me how to make a game?", t=sec(5), y=910), dict(s="sure", t=sec(10), y=1120, me=1)]),
-    p1=dict(kind="box", dur=sec(17), s=PROMPT, keys=keys(PROMPT, sec(1.5), sec(13)), enter=sec(15)), more=dict(kind="box", dur=sec(6), s="ok. make it bigger.", keys=keys("ok. make it bigger.", sec(0.6), sec(3.8)), enter=sec(5)),
-    moon=dict(kind="box", dur=sec(9), s="send her to the moon.", keys=keys("send her to the moon.", sec(1.5), sec(6)), enter=sec(8)), count=dict(kind="count", dur=sec(16), over=1, when=[[0, 0], [sec(4), 52], [sec(8), 174], [sec(11), 184], [sec(15.6), 227], [sec(16), 227]], data=DATA), one=dict(kind="mid", dur=sec(6), s="It started<br>with one text."), **{"pill-" + k: v for k, v in pills.items()})
-if "plan" in sys.argv: json.dump(dict(ui=ui), open(os.path.join(HERE, "origin.json"), "w"), indent=0); print(f"{TOTAL:.2f} s, drop at {sec(DROP):.2f} s"); print(",".join(ui)); sys.exit()
+D_ = lambda n: by[n]["t1"] - by[n]["t0"]; M_ = "ok. make it bigger."; N_ = "send her to the moon."; P0 = by["p1"]["t0"]
+CH = json.load(open(os.path.join(WORK, "chat.json")))      # (the real chat: { name, one: [[words, time, 1 = mine], …], date, card: [title, line, link] }; private, not in the repository)
+Y = [470, 670, 802, 964, 1126]; W_ = [0.0, IN[3], IN[5], IN[8], IN[11]]
+ui = dict(chat=dict(kind="chat", name=CH["name"], dur=D_("chat"), lines=[dict(s=s, at=a, me=m, t=W_[i], y=Y[i]) for i, (s, a, m) in enumerate(CH["one"])]),
+    chat2=dict(kind="chat", name=CH["name"], dur=D_("chat2"), lines=[dict(chip=CH["date"], t=0.0, y=640), dict(card=CH["card"], t=0.27, y=760, me=1)]),
+    p1=dict(kind="box", dur=D_("p1"), s=PROMPT, keys=keys(PROMPT, 7.55 - P0, 11.95 - P0), enter=12.37 - P0), more=dict(kind="box", dur=D_("more"), s=M_, keys=keys(M_, 0.18, 1.2), enter=sec(3)), moon=dict(kind="box", dur=D_("moon"), s=N_, keys=keys(N_, 0.03, 0.66), enter=0.76),
+    later=dict(kind="mid", dur=D_("later"), s="9,440 updates later.", at=sec(1)), count=dict(kind="count", dur=sec(12), over=1, when=[[0, 0], [sec(3), 52], [sec(6), 174], [sec(8), 184], [sec(11.7), 227], [sec(12), 227]], data=DATA), one=dict(kind="mid", dur=D_("one"), s="It started<br>with one text."), **{"pill-" + k: v for k, v in pills.items()})
+if "plan" in sys.argv: json.dump(dict(ui=ui), open(os.path.join(HERE, "origin.json"), "w"), indent=0); print(f"{TOTAL:.2f} s, drop at {DROP:.2f} s"); print(",".join(ui)); sys.exit()
 DRAFT = "--draft" in sys.argv; D = 2 if DRAFT else 1; w, h = W // D, H // D
 # ── the sound ──
 N = int((TOTAL + 1) * SR); bus = {k: np.zeros((N, 2)) for k in ("song", "tick", "fx", "game")}; rng = np.random.default_rng(3); dB = lambda x: 10 ** (x / 20)
@@ -65,35 +72,29 @@ def ticks(a, b, every, g0=1.0, g1=None):
     for i in range(k): put("tick", TK[i % 2], sec(a + i * every), g0 + (g1 - g0) * i / max(1, k - 1))
 def key(at, g=0.16):
     q = tt(0.07); r = rng.random(); x = flt(rng.standard_normal(len(q)), [900 + 500 * r, 5200], "band") * np.exp(-q * (110 + 60 * r)) + np.sin(2 * np.pi * (150 + 60 * r) * q) * np.exp(-q * 120) * 0.5; put("fx", wet(x, 0.08), at, g * (0.8 + 0.4 * r))
-def boom(at, g=0.8, d=1.6): q = tt(d); put("fx", np.tanh(np.sin(2 * np.pi * (36 * q + 7.5 * (1 - np.exp(-q * 11)))) * np.exp(-q * 2.6) * 1.6), at, g * (0.6 if DROP < at / B < END_DROP else 0.85))
+def boom(at, g=0.8, d=1.6): q = tt(d); put("fx", np.tanh(np.sin(2 * np.pi * (36 * q + 7.5 * (1 - np.exp(-q * 11)))) * np.exp(-q * 2.6) * 1.6), at, g)
 def crash(at, g=0.7): q = tt(1.4); x = rng.standard_normal((len(q), 2)); put("fx", wet(flt(x, 2600, "low") * np.exp(-q * 7)[:, None] + flt(x, [1800, 7000], "band") * np.exp(-q * 13)[:, None] * 0.6, 0.4), at, g); boom(at, 0.7)
 def rise(a, b, g=0.35): q = tt(b - a); u = q / q[-1]; x = rng.standard_normal((len(q), 2)); y = flt(x, 700, "high") * (u ** 3)[:, None] + (np.sin(2 * np.pi * (70 * q + 160 * q ** 2 / (2 * q[-1]) * 2)) * u ** 2 * 0.35)[:, None]; put("fx", y, a, g)
 def womp(at):
     for i, f in enumerate((392, 349, 311, 261)): q = tt(0.18); ph = np.cumsum(f * 0.6 ** (q / 0.16)) / SR; put("fx", flt(2 * (ph % 1) - 1, 1200, "low") * np.exp(-q * 14), at + i * 0.18, 0.34)
 def pop(at, me): q = tt(0.16); put("fx", wet(np.sin(2 * np.pi * np.cumsum(np.linspace(520, 880, len(q)) if not me else np.linspace(760, 560, len(q))) / SR) * np.exp(-q * 22), 0.15), at, 0.34)
-for l in ui["text"]["lines"]: pop(l["t"], l.get("me"))
+for n in ("chat", "chat2"):
+    for l in ui[n]["lines"]:
+        if not l.get("chip"): pop(by[n]["t0"] + l["t"], l.get("me"))
 for n in ("p1", "more", "moon"):
-    for k in ui[n]["keys"]: key(by[n]["t0"] + k)
-    key(by[n]["t0"] + ui[n]["enter"], 0.42); boom(by[n]["t0"] + ui[n]["enter"], 0.35, 0.7)
+    for k in ui[n]["keys"]: key(by[n]["t0"] + k, 0.12)
+    key(by[n]["t0"] + ui[n]["enter"], 0.4)
 for n in pills:
-    for k in pills[n]["keys"]: key(by[n]["t0"] + k, 0.09)
-b = lambda n: by[n]["b0"]
-ticks(0, b("p1") + 1, 2, 0.8); ticks(b("p1") + 1, b("p1") + 15, 1, 0.75, 0.95); ticks(b("title"), b("crash"), 1, 0.85, 1.1); ticks(b("more"), b("foot"), 2, 0.9)
-ticks(b("foot"), b("foot") + 8, 1, 1.0); ticks(b("foot") + 8, b("foot") + 12, 0.5, 1.0); ticks(b("foot") + 12, b("foot") + 16, 0.25, 0.85, 1.25); put("tick", TK[0], sec(DROP - 1), 1.15)
-ticks(DROP, END_DROP, 0.5, 0.34); ticks(b("moon") + 1, b("moon") + 7, 2, 0.95); ticks(MOON, b("picnic"), 0.5, 0.3); ticks(b("picnic") + 1, b("away"), 2, 0.6, 0.8)
-crash(by["crash"]["t0"]); womp(by["crash"]["t0"] + 0.45); boom(by["crash"]["t0"] + (282 - 202) / 30, 0.45, 0.8); rise(sec(b("foot") + 6), sec(b("black")), 0.30); rise(sec(MOON - 3), sec(MOON) - 0.02, 0.16)
-for s in S:
-    if s["b0"] >= DROP and s["b0"] < END_DROP: boom(s["t0"], 0.75 if s["beats"] > 1 else 0.4, 1.1 if s["beats"] > 1 else 0.35)
-    if s["name"] in ("foot", "cop", "beta", "beta2"): boom(s["t0"], 0.4, 0.8)
-boom(sec(MOON), 1.0, 2.2); boom(by["picnic"]["t0"], 0.6, 2.0)
-SONG = os.path.join(ROOT, "3d/assets/music/chase.mp3")
-def song(at, frm, beats, tail=0.03, g=0.75):
-    x = load(SONG, frm, sec(beats) + tail); n = int(tail * SR); x[-n:] *= np.linspace(1, 0, n)[:, None]; put("song", x, sec(at), g)
-song(DROP, HIT, 40); d_ = END_DROP - DROP - 40; song(DROP + 40, STOP - sec(d_), d_, 0.33); song(MOON, STOP - sec(12), 12, 0.33); song(b("away"), LAST - sec(10), 14, 0.5)
+    for k in pills[n]["keys"]: key(by[n]["t0"] + k, 0.05)
+crash(by["crash"]["t0"], 0.5); womp(by["crash"]["t0"] + 0.45)
+SONG = os.path.join(WORK, "ticking.mp3")      # (not in the repository: it is TIN's)
+def song(a, frm, d, g0, g1, tail=0.02):
+    x = load(SONG, frm, d + tail); n = int(tail * SR); x[-n:] *= np.linspace(1, 0, n)[:, None]; x[:240] *= np.linspace(0, 1, 240)[:, None]; put("song", x * np.linspace(dB(g0), dB(g1), len(x))[:, None], a)
+song(0, 0, 22.970, 9, 5); song(22.970, at(14 - 16), 20 * K, 3, 0); song(DROP, at(18), QUIET - DROP, 0, 0, 0.3); song(QUIET, 0.139, TOTAL - QUIET, 9, 9)
 for s in S:      # (what the game itself played while the shot was filmed)
     f = os.path.join(WORK, f"tall-{s.get('take')}.wav")
-    if s.get("take") and os.path.exists(f): x = load(f, s["frm"], sec(s["beats"])); n = 600; x[:n] *= np.linspace(0, 1, n)[:, None]; x[-n:] *= np.linspace(1, 0, n)[:, None]; put("game", x, s["t0"], dB(-8 if s["name"] in ("away", "launch", "launch2") else -4))
-bus["tick"] *= 2.3; bus["fx"] *= 0.72; bus["song"] *= 1.25      # (the clock is the lead; the song after the drop)
+    if s.get("take") and os.path.exists(f): x = load(f, s["frm"], sec(s["beats"])); n = 600; x[:n] *= np.linspace(0, 1, n)[:, None]; x[-n:] *= np.linspace(1, 0, n)[:, None]; put("game", x, s["t0"], dB(2 if s["name"] == "bird" else -9))
+bus["game"] *= 0.8
 mix = sum(bus.values())[:int(TOTAL * SR)]; mix[-SR // 3:] *= np.linspace(1, 0, SR // 3)[:, None]
 def limit(x, top=0.64):
     k = 48; m = np.abs(x).max(1); n = len(m) // k * k; q = m[:n].reshape(-1, k).max(1); g = np.minimum(1, top / np.maximum(q, 1e-9)); p = np.concatenate([g, np.ones(5)]); g = np.min([p[i:i + len(g)] for i in range(5)], 0); y = np.ones(len(g)); v = 1.0
@@ -130,7 +131,7 @@ def lay(im, f):
     a = np.asarray(o.crop(bb), np.float32); im = im.copy(); x0, y0, x1, y1 = bb; r = im[y0:y1, x0:x1].astype(np.float32); al = a[..., 3:] / 255; im[y0:y1, x0:x1] = (r + (a[..., :3] - r) * al + 0.5).astype(np.uint8); return im
 OUT = os.path.join(WORK, f"origin{'-draft' if DRAFT else ''}.mp4")
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", A, "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", "24" if DRAFT else "14", "-profile:v", "high", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-g", "60", "-c:a", "aac", "-b:a", "256k", "-map_metadata", "-1", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
-under = np.zeros((h, w, 3), np.uint8); pill = None; cnt0 = by["foot"]["f0"]; cnt1 = by["black"]["f0"]
+under = np.zeros((h, w, 3), np.uint8); pill = None; cnt0 = by["foot"]["f0"]; cnt1 = by["later"]["f0"]
 for s in S:
     n = s["f1"] - s["f0"]; src = jpgs(os.path.join(UI, s["ui"]), 0, n, (4, "jpg")) if "ui" in s else jpgs(os.path.join(OLD, s["old"][0]), s["old"][1], n, (5, "jpg")) if "old" in s else take(s["take"], s["frm"], n) if "take" in s else (np.zeros((h, w, 3), np.uint8) for _ in range(n))
     gr = s.get("grade")
@@ -153,7 +154,7 @@ for s in S:
             f = os.path.join(UI, "pill-" + pill[0], f"{s['f0'] + i - pill[1]:04d}.png")
             if os.path.exists(f): im = lay(im, f)
         if s.get("end"):
-            for id_, a in (("logo", 0.05), ("store", 0.75 * 4 * B), ("visit", 1.25 * 4 * B)):
+            for id_, a in (("logo", 0.05), ("store", 2 * K), ("visit", 4 * K)):
                 k = i - round(a * FPS); d = os.path.join(WORK, "titles-tall", id_)
                 if k >= 0: L_ = sorted(os.listdir(d)); im = lay(im, os.path.join(d, L_[min(k, len(L_) - 1)]))
         under = im; enc.stdin.write(im.tobytes())
