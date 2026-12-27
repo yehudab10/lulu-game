@@ -114,7 +114,9 @@ function stay(tower) {
     if (tower) setTimeout(() => { try { if (ctx.state === "footRun" && !RD.on) ctx.foot.say(ctx.foot.person.obj, pick(L.tower), 4.5, { own: true, cls: "pink" }); } catch (e) { /* nobody to say it */ } }, 1200);
     else if (had.way !== "crooked") setTimeout(() => { try { if (W().tk && !RD.on) ctx.phone.text({ from: "Mrs. Tzenner", emoji: "🎙️", color: "#2F8F8B", msg: L.kept, thread: "SCHLEP-X", need: true, dur: 6 }); } catch (e) { /* no phone */ } }, 9000);
 }
-on("run:start", e => { if (!MW.S || !MW.S.now) return; const back = !!(e && e.opts && e.opts.pickup); if (!back || !can()) { stay(back); return; } MW.back = "wait"; shut(); setTimeout(() => { if (MW.back === "wait") { MW.back = false; stay(false); } }, 0); });
+/** The page ended when she was down on the grass already, a moment before that was told: then she is home, and it's settled now, by the same door as always. */
+function landed() { const N = MW.S.now; MW.S.now = Object.assign({}, N); home({ how: "home", way: N.way, role: N.role, to: "moon" }); CK.S.last = N.way; CK.S.up++; saveNow(); if (N.way === "job") setTimeout(() => { word().catch(() => 0); }, 1500); }
+on("run:start", e => { if (!MW.S || !MW.S.now) return; if (MW.S.now.did.grass && live()) { landed(); return; } const back = !!(e && e.opts && e.opts.pickup); if (!back || !can()) { stay(back); return; } MW.back = "wait"; shut(); setTimeout(() => { if (MW.back === "wait") { MW.back = false; stay(false); } }, 0); });
 on("pickup:back", e => { if (!MW.S || !MW.S.now) return; try { ctx.foot.debug.F.introSaid = true; } catch (x) { /* she says it, then */ } if (!e || e.big !== "moon" || !can()) { MW.back = false; stay(!!e && e.big === "moon"); return; } MW.back = "on"; wake(); });
 /** Behind her eyelids: the site, the ship, the ground, and she on it where she stood. */
 async function wake() {
@@ -133,6 +135,6 @@ export const along = uid => { if (!live()) return undefined; try { const q = par
 export function init(S, api) {
     MW.api = api; MW.S = clean(S); if (!SWITCH.on) return; register();
     // (pickup hears of the moon before it hears of space, which tells it at boot too: whoever came first is asked first)
-    on("boot", () => { if (ctx.pickup) ctx.pickup.about("moon", { now: () => live() && !!MW.S.now, line: () => (can() ? L.line.on : L.line.off), at: tower }); ctx.space.ways.add(offers); LD.then.push(() => { MW.crate().then(m => m.stand && m.stand()).catch(e => console.warn("[space moon] crate", e)); }); });
+    on("boot", () => { if (ctx.pickup) ctx.pickup.about("moon", { now: () => live() && !!MW.S.now, line: () => (MW.S.now && MW.S.now.did.grass ? L.line.down : can() ? L.line.on : L.line.off), at: tower }); ctx.space.ways.add(offers); LD.then.push(() => { MW.crate().then(m => m.stand && m.stand()).catch(e => console.warn("[space moon] crate", e)); }); });
 }
 export const waysDebug = { MW, get W() { return MW.S && MW.S.w; }, clean, home, keep, offers, captain, strap, cheese, sell, fly, stay, shut, open, lids, can, tower, again, wake };
