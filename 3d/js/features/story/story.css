@@ -39,3 +39,12 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 #menuCard a { color: #f0d9b0; }
 @media (max-height: 420px) { #menuCard { gap: 6px; } #menuCard h1 { font-size: 1.15em; } #menuCard button { min-height: 44px; padding: 7px 14px; } #talk { padding: 10px 18px 12px; bottom: calc(10px + var(--d)); } }
 @media (prefers-reduced-motion: reduce) { #veil i { animation: none !important; } }
+#talk.tell p { font-size: 1.12em; line-height: 1.6; }
+#talk.tell span { opacity: .34; transition: opacity .18s; }
+#talk.tell span.said { opacity: 1; }
+#talk.tell span.gone { opacity: 0; transition: opacity .9s; }
+#talk.tell .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d9b98a; opacity: .45; vertical-align: middle; }
+#talk.tell .dot.by { opacity: 1; }
+#talk.tell #more { display: none; }
+#spin { position: fixed; right: calc(18px + var(--r)); bottom: calc(150px + var(--d)); width: 104px; pointer-events: none; }
+@media (max-height: 420px) { #spin { bottom: auto; top: calc(70px + var(--u)); width: 92px; } }

@@ -5,7 +5,7 @@ import { sees, RAD } from "./solids.js";
 const NEAR = 1.1, HELP = 30;            // (m: "she's there" · s without getting anywhere: the hand offers to take her)
 
 export function makeRun(G) {
-    const script = G.chapter.script, facts = G.facts, name = id => (id === "her" ? (script.her || {}).name || "" : (script.cast[id] || {}).name || ""), thingName = id => script.things[id].name, holds = c => Object.entries(c).every(([k, v]) => (facts[k] ?? 0) === (v === true ? 1 : v === false ? 0 : v)), setAll = o => { for (const [k, v] of Object.entries(o || {})) facts[k] = v === true ? 1 : v === false ? 0 : v; };
+    const script = G.chapter.script, facts = G.facts, name = id => (id === "her" ? (script.her || {}).name || "" : (script.cast[id] || {}).name || ""), thingName = id => script.things[id].name, holds = c => Object.entries(c).every(([k, v]) => { const f = facts[k] ?? 0; return Array.isArray(v) ? f >= v[0] && f <= v[1] : f === (v === true ? 1 : v === false ? 0 : v); }), setAll = o => { for (const [k, v] of Object.entries(o || {})) facts[k] = v === true ? 1 : v === false ? 0 : v; };
     const TO = Symbol("to"), go = scene => ({ [TO]: scene });
     /** She walks somewhere herself: the goal is written, a small ring shows where. Going nowhere for a while = the hand offers to take her there (nobody is stuck because of a thumb). */
     async function reach(spot, say, near = NEAR) {
@@ -40,6 +40,9 @@ export function makeRun(G) {
         else if (b.think) { await talk.say("", b.think, true); await G.read(); }
         else if (b.note) { talk.note(b.note, b.secs || Math.max(3, b.note.length * 0.08)); await G.until(() => !talk.noteUp()); await G.sleep(0.4); }
         else if (b.choose) { if (b.who) G.speaks(b.who, false); const n = await talk.ask(b.who ? name(b.who) : "", b.ask || "", b.choose.map(c => c.t)); await G.read(); const c = b.choose[n]; facts["chose_" + b.id] = c.id || n; setAll(c.set); if (c.then) { const r = await beats(c.then, id); if (r) return r; } if (c.to) return go(c.to); }
+        else if (b.tell) { if (b.to) G.turnTo(b.to); G.speaks("her", true); facts["told_" + b.id] = await talk.tell(b.who === false ? "" : name("her"), b.tell); await G.read(); G.speaks("her", false); if (b.then) { const L = b.then[Math.min(facts["told_" + b.id], b.then.length - 1)]; if (L) return beats(L, id); } }
+        else if ("spin" in b) { b.spin === "no" ? await G.refuse(b.secs || 0) : G.spinning(b.spin); } else if (b.tremble) G.spin.tremble(b.tremble, b.secs || 6); else if (b.knots) { G.spin.knot(b.knots); await G.until(() => G.spin.felt >= b.knots && G.spin.twist <= 0); G.spin.knot(0); }
+        else if (b.lumps) { const L = G.spin.thread.slice(); if (!L.length && b.none) return beats(b.none, id); for (const x of L) if (b.lumps[x]) { const r = await beats(b.lumps[x], id); if (r) return r; } }
         else if (b.go) await reach(b.go, b.goal, b.near); else if (b.take) { const t = G.things.get(b.take); await reach(t.at, b.goal, 1.2); await use(t.at, `Take ${thingName(b.take)}`); G.take(b.take); sound.one("cloth"); facts["has_" + b.take] = 1; }
         else if (b.put) { await reach(b.at, b.goal, 1.2); await use(b.at, `Put down ${thingName(b.put)}`); G.drop(b.put, b.at); sound.one("cloth"); facts["has_" + b.put] = 0; } else if (b.pack) await pack(b);
         else if (b.walk) { const p = G.stroll(G.folk.get(b.walk) || G.her, b.to, b.speed || 1.1); if (b.wait !== false) await p; else p.catch(() => { }); } else if (b.face) { if (b.face === "her") G.her.face = G.toward(G.her, b.to); else { const f = G.folk.get(b.face); f.h = G.toward(f, b.to); } }

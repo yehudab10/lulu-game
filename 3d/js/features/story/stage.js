@@ -1,7 +1,7 @@
 // features/story/stage.js — 📖 THE STAGE: one renderer, one map at a time. A map is put up from its chapter.js, played by run.js, and taken down whole before the next one is asked for.
 // What a chapter may use is `G` below (3d/docs/story/ENGINE.md). Nothing of the open world is on this page: no coins, no law, no friends, no clock of its own that runs on.
 import * as THREE from "three";
-import { input, updateInput, bindTouch } from "../../input.js";
+import { input, updateInput, bindTouch, rumble } from "../../input.js";
 import { ledger } from "./ledger.js";
 import { saveStore, write, gameSettings, herLook } from "./drawer.js";
 import { pushOut, RAD } from "./solids.js";
@@ -11,13 +11,15 @@ import { makeCamera } from "./camera.js";
 import { makeLoader, frameNaps } from "./load.js";
 import { makeRun } from "./run.js";
 import { sound } from "./sound.js";
+import { hold } from "./hold.js";
+import { makeSpin, drawSpin } from "./spin.js";
 import { talk } from "./talk.js";
 import { menu } from "./menu.js";
 import { check } from "./check.js";
 import { MAPS, START } from "./chapters.js";
 
 const $ = id => document.getElementById(id), TEST = /[?&]test\b/.test(location.search), S = saveStore("story"), GAME = gameSettings(), GONE = Symbol("gone");
-const veil = $("veil"), hand = $("hand"), ring = $("mark"), canvas = $("scene"), body = document.body;
+const veil = $("veil"), hand = $("hand"), ring = $("mark"), spinCv = $("spin"), canvas = $("scene"), body = document.body;
 const low = GAME.quality === "low" || (GAME.quality !== "high" && matchMedia("(pointer: coarse)").matches && (navigator.hardwareConcurrency || 4) < 6);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); renderer.debug.checkShaderErrors = TEST;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = !low; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -41,6 +43,8 @@ function put(map) {
         // ── time: every wait is counted on the stage's clock, stands still in a pause and ends with the map ──
         until: fn => new Promise((res, rej) => { if (dead) return rej(GONE); waits.add({ fn, res, rej }); }), sleep: s => { let t = 0; return G.until(dt => (t += dt) >= s); }, read: () => (dead ? Promise.reject(GONE) : Promise.resolve()),
         fade(v, s = 1) { fadeTo = v; fadeV = s; if (!(s > 0)) fadeAt = v; return G.until(() => fadeAt === fadeTo); }, fadeNow(v) { fadeAt = fadeTo = v; },
+        // ── her hands ──
+        spin: null, spinning(on) { on ? G.spin.start() : G.spin.stop(); spinCv.hidden = !on; }, /** It lies there and her fingers know the way; she won't. For `s` seconds, or (0) under what is said, until spin: false. */ async refuse(s) { G.spin.refuse(true); spinCv.hidden = false; if (!s) return; await G.sleep(s); G.spin.refuse(false); spinCv.hidden = true; },
         // ── places ──
         at(s) { if (Array.isArray(s)) return s; if (s === "her") return [G.her.x, G.her.z, G.her.face / RAD]; const f = folk.get(s); if (f) return [f.x, f.z, f.h / RAD]; const p = G.spots[s]; if (!p) throw new Error(`no spot "${s}"`); return p; },
         toward(a, to) { const p = G.at(to); return Math.atan2(p[0] - a.x, p[1] - a.z); },
@@ -59,17 +63,18 @@ function put(map) {
         shot(d, s) { shot = d; camera.hold(d ? { ...d, at: () => (typeof d.at === "string" ? (p => [p[0], p[3] ?? 1.35, p[1]])(G.at(d.at)) : d.at) } : null, s); }, bed(id, s) { const d = id ? (chapter.beds || {})[id] : null; if (id && !d) throw new Error(`no bed "${id}"`); G.bedIs = id || null; sound.bed(id || "", d, s); },
         ahead(piece) { loader.want(piece).catch(e => { if (!dead) console.warn("[story] next piece", piece, e); }); },
         // ── the save: only here, only at a quiet moment ──
-        quiet(scene, i) { S.at = { map: chapter.id, scene, i, her: [+G.her.x.toFixed(2), +G.her.z.toFixed(2), +G.her.face.toFixed(2)], carry: [...G.carry], things: Object.fromEntries([...things].map(([k, t]) => [k, t.at])), home: { ...G.home }, folk: Object.fromEntries([...folk].map(([k, f]) => [k, [+f.x.toFixed(2), +f.z.toFixed(2), +(f.h / RAD).toFixed(0), f.posed]])), light: light.id, bed: G.bedIs || null, shot, crowd: G.crowdIs || null, walking }; write(); T.quiet = (T.quiet || 0) + 1; },
+        quiet(scene, i) { S.at = { map: chapter.id, scene, i, her: [+G.her.x.toFixed(2), +G.her.z.toFixed(2), +G.her.face.toFixed(2)], carry: [...G.carry], things: Object.fromEntries([...things].map(([k, t]) => [k, t.at])), home: { ...G.home }, folk: Object.fromEntries([...folk].map(([k, f]) => [k, [+f.x.toFixed(2), +f.z.toFixed(2), +(f.h / RAD).toFixed(0), f.posed]])), light: light.id, bed: G.bedIs || null, shot, crowd: G.crowdIs || null, walking, spin: G.spin.on }; write(); T.quiet = (T.quiet || 0) + 1; },
         async setScene(id, s, stood) {
             G.walk(false); G.unoffer("use"); G.mark = null; talk.goal(""); if (fadeAt < 1) await G.fade(1, 0.6); sceneIs = id; const t0 = performance.now(), had = loader.has(s.piece);
             if (chapter.pieces.people) people = await loader.want("people"); const P = await loader.want(s.piece); if (dead) throw GONE; T.waits.push([`${chapter.id}/${id}`, Math.round(performance.now() - t0), had]); loader.show([s.piece], ["people", s.next, ...(s.keep || [])].filter(Boolean)); if (shownIn !== s.piece) { shownIn = s.piece; } G.solids = P.solids; G.spots = P.spots; G.piece = P;
             for (const k of [...folk.keys()]) G.leave(k); G.crowd(null); const keep = stood || {}; for (const [w, a] of Object.entries(stood ? keep.folk : s.people || {})) stood ? G.stand(w, a, a[3]) : Array.isArray(a) && typeof a[0] === "string" ? G.stand(w, a[0], a[1]) : G.stand(w, a);
             if (!stood) { for (const [k, a] of Object.entries(s.things || {})) if (!G.carry.includes(k)) { G.home[k] = a; lay(k, a); } for (const k of [...things.keys()]) if (!(k in (s.things || {})) && !G.carry.includes(k)) bin(k); } else { G.home = { ...keep.home }; for (const [k, a] of Object.entries(keep.things || {})) a ? lay(k, a) : thing(k); G.carry = [...(keep.carry || [])]; }
             const h = stood ? [keep.her[0], keep.her[1], keep.her[2] / RAD] : G.at(s.her); G.her.put(h[0], h[1], (h[2] || 0) * RAD); G.her.pose(null); G.her.p.look(null); hands(); camera.behind(G.her.face); G.light(stood ? keep.light : s.light, 0); G.bed(stood ? keep.bed : s.bed, 1.5); G.shot(stood ? keep.shot : s.cam && s.cam !== "free" ? s.cam : null, 0); if (stood ? keep.crowd : s.crowd) G.crowd(stood ? keep.crowd : s.crowd);
-            if (stood && keep.walking) G.walk(true); spend(); await firstTouch(chapter); if (dead) throw GONE; if (!s.dark) G.fade(0, 0.9).catch(() => { }); if (s.next) G.ahead(s.next);
+            G.spinning(!!(stood ? keep.spin : s.spin)); if (stood && keep.walking) G.walk(true); spend(); await firstTouch(chapter); if (dead) throw GONE; if (!s.dark) G.fade(0, 0.9).catch(() => { }); if (s.next) G.ahead(s.next);
         },
     };
-    let sceneIs = ""; const herP = person({ id: "her", color: "#a07a6c", ...(script.her || {}) });
+    let sceneIs = "", buzz = 0; if (!Array.isArray(G.facts.thread)) G.facts.thread = [];
+    G.spin = makeSpin({ thread: G.facts.thread, gentle: () => S.set.gentle, own: () => S.set.spins, feel(k) { if (k === "shake") { if ((buzz -= 1) <= 0) { buzz = 6; rumble(0.12, 0.35, 90); if (navigator.vibrate && input.device === "touch") navigator.vibrate(25); } return; } if (k === "wind") { sound.one("cloth", 0.25); return; } rumble(0.3, 0.6, k === "knot" ? 60 : 160, true); if (navigator.vibrate && input.device === "touch") navigator.vibrate(k === "knot" ? 30 : 70); if (k === "knot" || k === "lump") sound.one("step", 0.5); } }); const herP = person({ id: "her", color: "#a07a6c", ...(script.her || {}) });
     G.her = { p: herP, x: 0, z: 0, face: 0, speed: 0, posed: null, put(x, z, f) { this.x = x; this.z = z; this.face = f; this.speed = 0; seat(this); }, pose(n) { this.posed = n === "stand" ? null : n; } };
     function seat(f) { const o = f.p.obj; o.position.set(f.x, 0, f.z); o.rotation.y = f.h ?? f.face; }
     function thing(id) { let t = things.get(id); if (!t) { const d = script.things[id], o = chapter.thing ? chapter.thing(id, d, { THREE, models: people ? people.models : {} }) : new THREE.Mesh(new THREE.BoxGeometry(...(d.size || [0.26, 0.18, 0.2])), new THREE.MeshStandardMaterial({ color: d.color || "#c9b48a", roughness: 0.9 })); o.castShadow = true; things.set(id, t = { id, obj: o, at: null }); } return t; }
@@ -82,7 +87,7 @@ function put(map) {
     return {
         G, scene, camera, id: chapter.id, loader, get scene_() { return sceneIs; }, get waiting() { return waits.size; },
         update(dt, P) {
-            const words = talk.update(dt, P), her = G.her; if (!words && offered && (P.interact || P.confirm)) G.press();
+            hold.update(S.set.tap); if (!talk.telling) G.spin.step(dt, hold.down, hold.edge); const under = G.spin.on && !talk.asking ? { wound: hold.edge } : null, words = talk.update(dt, P, hold.down, under), her = G.her; if (!words && offered && (P.interact || P.confirm)) G.press();
             let mx = 0, mz = 0; if (walking && !talk.open && !her.to) { const m = Math.min(1, Math.hypot(input.moveX, input.moveY)); if (m > 0.05) { const a = Math.atan2(input.moveX, -input.moveY), y = camera.yaw - a, v = 1.5 * m * (G.carry.length > 1 ? 0.8 : 1); mx = Math.sin(y) * v; mz = Math.cos(y) * v; } }
             if (her.to) { her.h = her.face; move(her, dt); her.face = her.h; her.h = undefined; her.speed = her.to ? her.p.obj.userData.speed : 0; } else {
                 const x0 = her.x, z0 = her.z; if (mx || mz) { const ring = [...folk.values()].map(f => ({ x: f.x, z: f.z, w: 0.3, d: 0.3, h: 1.6 })); [her.x, her.z] = pushOut(G.solids.concat(ring), her.x + mx * dt, her.z + mz * dt, 0.28); const h = Math.atan2(mx, mz); her.face += Math.atan2(Math.sin(h - her.face), Math.cos(h - her.face)) * Math.min(1, dt * 9); if (her.posed === "crouch") her.posed = null; }
@@ -92,8 +97,8 @@ function put(map) {
         },
         look(dt) { const inv = GAME.invertLook ? -1 : 1; camera.update(dt || 1e-3, G.her, { x: paused ? 0 : input.lookDX + input.lookX * dt * 2.2, y: paused ? 0 : (input.lookDY + input.lookY * dt * 1.4) * inv }, G.solids, G.her.posed === "crouch", upright()); light.update(dt, G.her);
             const m = G.mark; if (m && walking && fadeAt < 0.5) { const v = new THREE.Vector3(m[0], 0.5, m[1]).project(camera.cam), back = v.z > 1; let x = back ? -v.x : v.x, y = back ? -1 : v.y; x = Math.max(-0.92, Math.min(0.92, x)); y = Math.max(-0.8, Math.min(0.8, y)); ring.hidden = false; ring.style.transform = `translate(${((x + 1) / 2 * innerWidth).toFixed(0)}px, ${((1 - y) / 2 * innerHeight).toFixed(0)}px)`; } else ring.hidden = true; },
-        draw() { if (chapter.draw) chapter.draw(renderer, scene, camera.cam); else renderer.render(scene, camera.cam); },
-        end() { dead = true; const W = [...waits]; waits.clear(); for (const w of W) w.rej(GONE); for (const k of [...folk.keys()]) G.leave(k); G.crowd(null); herP.hold(null); for (const k of [...things.keys()]) bin(k); herP.dispose(); loader.end(); sound.clear(); talk.clear(); G.walk(false); offered = null; hand.hidden = true; ring.hidden = true; if (chapter.end) chapter.end(G); light.dispose(); scene.fog = scene.background = null; scene.clear(); },
+        draw() { if (!spinCv.hidden) drawSpin(spinCv, G.spin, T.time); if (chapter.draw) chapter.draw(renderer, scene, camera.cam); else renderer.render(scene, camera.cam); },
+        end() { dead = true; const W = [...waits]; waits.clear(); for (const w of W) w.rej(GONE); for (const k of [...folk.keys()]) G.leave(k); G.crowd(null); herP.hold(null); for (const k of [...things.keys()]) bin(k); herP.dispose(); loader.end(); sound.clear(); talk.clear(); G.walk(false); offered = null; hand.hidden = true; ring.hidden = true; spinCv.hidden = true; if (chapter.end) chapter.end(G); light.dispose(); scene.fog = scene.background = null; scene.clear(); },
     };
 }
 
@@ -114,7 +119,7 @@ async function go(id, stood = null) {
     try {
         if (!MAPS[id]) throw new Error(`no map "${id}"`); if (!stood) { S.at = { map: id }; write(); } fadeAt = fadeTo = 1; paint(); const clean = strike(); if (!clean && T.maps.length) return again("something of the last map is still here");
         const m = await MAPS[id](), chapter = m.default; if (TEST) { const spots = Object.assign({}, ...Object.values(chapter.pieces).map(p => p.spots || {})), bad = check(chapter.script, spots); if (bad.length) throw new Error(`${id}: ${bad.join(" | ")}`); }
-        ledger.open(id); T.maps.push(id); const C = cur = put(chapter), scenes = chapter.script.scenes, run = makeRun(C.G), ok = stood && scenes[stood.scene] && stood.her && stood.i <= scenes[stood.scene].beats.length; if (!stood) for (const k of Object.keys(C.G.facts)) delete C.G.facts[k];
+        ledger.open(id); T.maps.push(id); const C = cur = put(chapter), scenes = chapter.script.scenes, run = makeRun(C.G), ok = stood && scenes[stood.scene] && stood.her && stood.i <= scenes[stood.scene].beats.length; if (!stood) { for (const k of Object.keys(C.G.facts)) delete C.G.facts[k]; C.G.spin.thread.length = 0; C.G.facts.thread = C.G.spin.thread; }
         busy = false; (ok ? run.play(stood.scene, stood.i, stood) : run.play(stood && scenes[stood.scene] ? stood.scene : chapter.script.first)).then(r => over(C, chapter, r)).catch(e => { if (e !== GONE && cur === C) trouble(e); });
     } catch (e) { trouble(e); } finally { busy = false; if (after) { const a = after; after = null; go(...a); } }
 }
@@ -130,7 +135,7 @@ function pause() {
     if (menu.open || leaving) return; paused = true; sound.hush(true); const SIZES = [1, 1.25, 1.5];
     menu.show("Pause", "", [{ t: "Go on", go: resume },
         { t: () => `Text: ${["normal", "large", "very large"][Math.max(0, SIZES.indexOf(S.set.text))]}`, stay: true, go: () => { S.set.text = SIZES[(SIZES.indexOf(S.set.text) + 1) % 3]; write(); dress(); } }, { t: () => `Sound: ${S.set.sound ? "on" : "off"}`, stay: true, go: () => { S.set.sound = !S.set.sound; write(); sound.enable(S.set.sound); } },
-        { t: () => `Hiding: ${S.set.gentle ? "more time" : "normal"}`, stay: true, go: () => { S.set.gentle = !S.set.gentle; write(); } }, ...(cur && cur.id !== START ? [{ t: "Start this chapter over", go: () => { const id = cur ? cur.id : START; resume(); go(id); } }] : []), { t: "Leave the story", go: leave }], resume);
+        { t: () => `Hiding: ${S.set.gentle ? "more time" : "normal"}`, stay: true, go: () => { S.set.gentle = !S.set.gentle; write(); } }, { t: () => `Her hands spin: ${S.set.spins ? "by themselves" : "with the button"}`, stay: true, go: () => { S.set.spins = !S.set.spins; write(); } }, { t: () => `The button: ${S.set.tap ? "tap" : "hold"}`, stay: true, go: () => { S.set.tap = !S.set.tap; hold.release(); write(); } }, ...(cur && cur.id !== START ? [{ t: "Start this chapter over", go: () => { const id = cur ? cur.id : START; resume(); go(id); } }] : []), { t: "Leave the story", go: leave }], resume);
 }
 function resume() { menu.hide(); paused = false; sound.hush(false); }
 let leaving = false, inside = false;
@@ -167,7 +172,7 @@ export function open() {
     addEventListener("pageshow", e => { if (e.persisted) location.reload(); }); backStep();
     const q = new URLSearchParams(location.search), to = q.get("map"); if (to && MAPS[to] && !(S.at && S.at.map === to)) go(to); else if (S.at && MAPS[S.at.map]) go(S.at.map, S.at.scene ? S.at : null); else go(START);
     if (!TEST) { last = performance.now(); requestAnimationFrame(loop); }
-    window.__story = { T, S, input, renderer, ledger, talk, menu, sound, go, leave, pause, resume, get cur() { return cur; }, get G() { return cur && cur.G; }, get at() { return cur ? `${cur.id}/${cur.scene_}` : ""; }, get fade() { return fadeAt; }, get paused() { return paused; }, get ratio() { return ratio; }, BUDGET, THREE, check,
+    window.__story = { T, S, input, renderer, ledger, talk, menu, sound, hold, go, leave, pause, resume, get cur() { return cur; }, get G() { return cur && cur.G; }, get at() { return cur ? `${cur.id}/${cur.scene_}` : ""; }, get fade() { return fadeAt; }, get paused() { return paused; }, get ratio() { return ratio; }, BUDGET, THREE, check,
         /** Tests: n steps of 1/30 s, its scripts and loads given their turn after each; the last one is drawn (every = −1: none). */
         async step(n = 1, every = 0) { for (let i = 0; i < n; i++) { frame(1 / 30, every >= 0 && (i === n - 1 || (every && i % every === 0))); for (let k = 0; k < 12; k++) await null; if (i % 4 === 3 || slow) await new Promise(r => setTimeout(r, 0)); } return T.frames; } };
 }
