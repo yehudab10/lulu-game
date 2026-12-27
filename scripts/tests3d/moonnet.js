@@ -17,7 +17,7 @@ module.exports = {
     await trip("the ladder and then the start break: over Earth, home", async () => { await ground(); await put("m_in", boom); await put("m_back", boom); await out(); }, "m_in>m_back,m_back>belt");
     await trip("the way back never ends: over Earth, home", async () => { await ground(); await out(); await K.until(`r.phase === "m_back" && r.t > 14`, "the way back"); await put("m_back", never); }, "m_back>belt");
     await trip("the second push breaks: over Earth, home", async () => { await window1(); await put("m_burn", boom); await press(); }, "m_burn>belt");
-    await trip("the way down breaks over the ground: over Earth, home", async () => { await window1(); await press(); await K.until(`r.phase === "m_down" && r.t > 8`, "over the ground"); await put("m_down", boom); }, "m_down>belt");
+    await trip("the way down breaks over the ground: over Earth, home", async () => { await window1(); await press(); const s0 = await g(`${on}.secs`); await K.until(`r.phase === "m_down"`, "past the moon's edge"); const s1 = await g(`${on}.secs`); t.check("who has been there: one press, and the way to the edge of the moon takes a third of the time", s1 - s0 > 8 && s1 - s0 < 19, s1 - s0); await K.until(`r.phase === "m_down" && r.t > 8`, "over the ground"); await put("m_down", boom); }, "m_down>belt");
     await g(`(Object.assign(__spPH, __spWas), true)`);
   },
 };
