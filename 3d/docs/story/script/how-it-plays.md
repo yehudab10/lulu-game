@@ -44,7 +44,7 @@ One thumb decides what a seven-year-old will carry. There's no list of answers t
 
 **What it is.** Getting through a street where she shouldn't be. Not hiding: being nobody in particular.
 
-**How.** She walks with the others: their pace, their side of the street, near somebody going her way. Hold the button and she holds her cloak closed with one hand, over the badge on it. Then that hand is taken. When she matches the people around her, the sound of the crowd closes over her like water. When she doesn't (too fast, standing still in the stream, alone in the middle) it opens, and there's a gap in the noise with her in it. A head turns. That's all the warning there is, and it's enough.
+**How.** She walks with the others: their pace, their side of the street, near somebody going her way. Hold the button and she holds her cloak closed with one hand, over the red patch on her shoulder. Then that hand is taken. When she matches the people around her, the sound of the crowd closes over her like water. When she doesn't (too fast, standing still in the stream, alone in the middle) it opens, and there's a gap in the noise with her in it. A head turns. That's all the warning there is, and it's enough.
 
 **When it goes badly:** somebody greets her by name. Somebody walks beside her for a while. She gets where she's going later, or seen. In chapter 3 being seen isn't what brings the trouble, but she can't know that, and she'll wonder.
 
@@ -99,7 +99,7 @@ No arrows, no "press ✕ to". Each thing is done once where it can't matter, bef
 | | First, where it's easy | Then, where it isn't |
 |---|---|---|
 | **Spin** | the stone on Ima's kitchen table | on the doorstep, with a neighbor talking; then with the wool man asking |
-| **Stop talking** | Luna asks why the donkey man has no hair | Luna asks what the crier said |
+| **Stop talking** | Luna asks why the wool man has no hair | Luna asks what they said at the gate |
 | **Walk like everybody** | down her own street, where everybody knows her | uphill, on a Saturday, with empty hands |
 | **Listen** | from her own bed, to her husband and a customer downstairs | at the wall, the last night |
 | **Pack** | Ima's kitchen, things off the wall and into a box | the cloth on the floor |
