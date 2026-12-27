@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Story look · in and out</title><pre id="o"></pre>
+<script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.min.js","three/addons/":"../../../vendor/three/examples/jsm/","look/":"../../../js/features/story/look/"}}</script>
+<script type="module">
+// the look put up and taken down four times on one renderer: what's left must not grow
+import * as THREE from "three"; import { makeLook } from "look/index.js"; import { PACK } from "look/pack.js";
+const R = new THREE.WebGLRenderer(), T = new URLSearchParams(location.search).get("tier") || "medium", out = []; R.setSize(320, 180); for (let i = 0; i < 4; i++) { const L = await makeLook(R, { tier: T, base: "../../../assets/story/", width: 320, height: 180 }); await L.place("shop/shop"); const o = await L.person("oro"), m = await L.person("mose"), t = await L.things(); o.place(-1, 1); m.place(1, 1); o.hold("R", t.make("jug", o), { level: true }); L.lamp([.5, 1.5, -.4]); L.camera.position.set(0, 1.5, 3.4); for (let k = 0; k < 4; k++) L.frame(1 / 30); const up = L.info(); await L.dispose(); out.push({ up: [up.geometries, up.textures, up.programs, up.pictures], left: [R.info.memory.geometries, R.info.memory.textures, R.info.programs.length, +(PACK.bytes / 1048576).toFixed(1)] }); }
+document.getElementById("o").textContent = JSON.stringify(out, null, 1); window.OUT = out; window.READY = true;
+</script>

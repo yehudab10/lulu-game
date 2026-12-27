@@ -18,6 +18,6 @@ export function makeShadows(renderer, size = 1024) {
         if (far) { kc.left = kc.bottom = -span; kc.right = kc.top = span; kc.position.copy(c).addScaledVector(U.uKeyDir.value, 18); kc.up.set(0, 1, 0); kc.lookAt(c); kc.updateMatrixWorld(); /* whole texels, or the edge crawls */ const px = span * 2 / size; v.copy(c).applyMatrix4(m4.copy(kc.matrixWorld).invert()); const dx = v.x % px, dy = v.y % px; kc.translateX(dx); kc.translateY(dy); kc.updateMatrixWorld(); kc.updateProjectionMatrix(); U.uShadow.value = key.depthTexture; const s = U.uShadow.value; U.uShadow.value = blank; pass(scene, kc, key); U.uShadow.value = s; U.uShadowM.value.multiplyMatrices(kc.projectionMatrix, kc.matrixWorldInverse); }
         if (lamp) { lc.fov = lampFov; lc.position.copy(lamp); lc.lookAt(lampAt || c); lc.updateProjectionMatrix(); lc.updateMatrixWorld(); U.uLampShadow.value = blank; pass(scene, lc, lampT, o => o.userData.place); U.uLampShadow.value = lampT.depthTexture; U.uLampM.value.multiplyMatrices(lc.projectionMatrix, lc.matrixWorldInverse); }
         scene.background = bg;
-    }, dispose() { key.dispose(); lampT.dispose(); pm.dispose(); wm.dispose(); tm.dispose(); } };
+    }, dispose() { U.uShadow.value = U.uLampShadow.value = blank; U.uShadowOn.value = U.uLampShadowOn.value = 0; for (const t of [key, lampT]) { t.depthTexture.dispose(); t.dispose(); } pm.dispose(); wm.dispose(); tm.dispose(); } };
 }
 const blank = U.uShadow.value;
