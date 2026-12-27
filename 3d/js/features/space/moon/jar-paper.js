@@ -8,7 +8,8 @@ import { HINT } from "./jar-site.js";
 
 let font = null;
 /** The hand it is written in (Patrick Hand, SIL Open Font License): 24 kB, fetched with the first paper */
-export const hand = () => font || (font = (typeof FontFace === "undefined" ? Promise.resolve() : new FontFace("Moon Hand", `url(${new URL("../../../../assets/fonts/patrick-hand.woff2", import.meta.url).href})`).load().then(f => { document.fonts.add(f); }, () => { font = null; })));
+const FONTS = new URL("../../../../assets/fonts/", import.meta.url).href;
+export const hand = () => font || (font = (typeof FontFace === "undefined" ? Promise.resolve() : new FontFace("Moon Hand", `url(${FONTS + "patrick-hand.woff2"})`).load().then(f => { document.fonts.add(f); }, () => { font = null; })));
 css("moonJar", `
 #screenCard.jr-card { max-width: 440px; padding: 14px 16px 14px; background: #FFFBF0; }
 .jr-card h2 { margin: 0 0 2px; font-size: 21px; }
