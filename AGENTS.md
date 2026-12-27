@@ -581,6 +581,7 @@ is based on an older `main`: merge `origin/main` into it first
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
+| `ci/seats` | 💺 A FRIEND'S CAR HOLDS AS MANY AS IT LOOKS LIKE (owner 2026-12-27: "stole a minivan but it was only able to fit one friend"): `features/openworld/{seats,ride,aboard}.js`; tests `seats`, `seatstown`; pictures `3d/docs/qa/seats-*.jpg`. | 2026-12-27: built + tested on the branch; the coordinator lands it (the pack too). |
 | `ci/voice` | 🎙️ voice chat between friends in a group (owner 2026-12-27), website only until he says so for the app: `features/voice/` + `server/voice.mjs` (`WORLD.voiceTurn` 0) | built + tested on the branch. Left: the coordinator lands it; the relay part first (switched off), then the two TURN secrets + the switch. Never tried: two real homes, a real iPhone in Safari |
 | `ci/playable-in` | 🎹🏓 THE THINGS INDOORS THAT SAY "PLAY ME" (owner 2026-12-27): the list + the plan `3d/docs/next/ci-playable-in.md`; outdoors is `ci/playable-out`. | 2026-12-27: slice 1, the piano (`features/piano`), and slice 2, table tennis (`features/pingpong`), built; next the guitar, chess, the railway |
 | `ci/playable-out` | 🏀 PLAYABLE, OUTDOORS (owner 2026-12-27: "things already in the game … playable, for example a basketball court"): `features/ball/` (`ctx.ball`), then the list in `3d/docs/next/ci-playable-out.md`. Indoors is `ci/playable-in`. | 2026-12-27: slice 1 (every hoop) + slice 2 (`features/handball/`, the harbor's wall) with the coordinator. |
