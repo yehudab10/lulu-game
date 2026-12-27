@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { input, updateInput, bindTouch } from "../../input.js";
 import { ledger } from "./ledger.js";
-import { saveStore, write, gameSettings } from "./drawer.js";
+import { saveStore, write, gameSettings, herLook } from "./drawer.js";
 import { pushOut, RAD } from "./solids.js";
 import { grayPerson, grayCrowd } from "./figure.js";
 import { makeLight } from "./light.js";
@@ -37,7 +37,7 @@ function put(map) {
     const loader = makeLoader({ renderer, scene, camera: camera.cam, chapter, sound }), folk = new Map(), things = new Map(); let dead = false, walking = false, offered = null, people = null, crowd = null, shot = null, shownIn = "";
     const person = spec => { const p = chapter.person ? chapter.person(spec, { THREE, models: people ? people.models : {} }) : grayPerson(spec); scene.add(p.obj); return p; };
     const G = {
-        THREE, scene, chapter, light: (id, s) => { const d = (chapter.lights || {})[id]; if (!d) throw new Error(`no light "${id}"`); light.set(id, d, s); }, camera, folk, things, home: {}, carry: [], set: S.set, facts: (S.facts[chapter.id] = S.facts[chapter.id] || {}), mark: null, seen: 0, used: false, solids: [], spots: {},
+        THREE, scene, chapter, light: (id, s) => { const d = (chapter.lights || {})[id]; if (!d) throw new Error(`no light "${id}"`); light.set(id, d, s); }, camera, folk, things, herLook: herLook(), home: {}, carry: [], set: S.set, facts: (S.facts[chapter.id] = S.facts[chapter.id] || {}), mark: null, seen: 0, used: false, solids: [], spots: {},
         // ── time: every wait is counted on the stage's clock, stands still in a pause and ends with the map ──
         until: fn => new Promise((res, rej) => { if (dead) return rej(GONE); waits.add({ fn, res, rej }); }), sleep: s => { let t = 0; return G.until(dt => (t += dt) >= s); }, read: () => (dead ? Promise.reject(GONE) : Promise.resolve()),
         fade(v, s = 1) { fadeTo = v; fadeV = s; if (!(s > 0)) fadeAt = v; return G.until(() => fadeAt === fadeTo); }, fadeNow(v) { fadeAt = fadeTo = v; },
@@ -66,7 +66,7 @@ function put(map) {
             for (const k of [...folk.keys()]) G.leave(k); G.crowd(null); const keep = stood || {}; for (const [w, a] of Object.entries(stood ? keep.folk : s.people || {})) stood ? G.stand(w, a, a[3]) : Array.isArray(a) && typeof a[0] === "string" ? G.stand(w, a[0], a[1]) : G.stand(w, a);
             if (!stood) { for (const [k, a] of Object.entries(s.things || {})) if (!G.carry.includes(k)) { G.home[k] = a; lay(k, a); } for (const k of [...things.keys()]) if (!(k in (s.things || {})) && !G.carry.includes(k)) bin(k); } else { G.home = { ...keep.home }; for (const [k, a] of Object.entries(keep.things || {})) a ? lay(k, a) : thing(k); G.carry = [...(keep.carry || [])]; }
             const h = stood ? [keep.her[0], keep.her[1], keep.her[2] / RAD] : G.at(s.her); G.her.put(h[0], h[1], (h[2] || 0) * RAD); G.her.pose(null); G.her.p.look(null); hands(); camera.behind(G.her.face); G.light(stood ? keep.light : s.light, 0); G.bed(stood ? keep.bed : s.bed, 1.5); G.shot(stood ? keep.shot : s.cam && s.cam !== "free" ? s.cam : null, 0); if (stood ? keep.crowd : s.crowd) G.crowd(stood ? keep.crowd : s.crowd);
-            if (stood && keep.walking) G.walk(true); spend(); if (!s.dark) G.fade(0, 0.9).catch(() => { }); if (s.next) G.ahead(s.next);
+            if (stood && keep.walking) G.walk(true); spend(); await firstTouch(chapter); if (dead) throw GONE; if (!s.dark) G.fade(0, 0.9).catch(() => { }); if (s.next) G.ahead(s.next);
         },
     };
     let sceneIs = ""; const herP = person({ id: "her", color: "#a07a6c", ...(script.her || {}) });
@@ -96,6 +96,11 @@ function put(map) {
         end() { dead = true; const W = [...waits]; waits.clear(); for (const w of W) w.rej(GONE); for (const k of [...folk.keys()]) G.leave(k); G.crowd(null); herP.hold(null); for (const k of [...things.keys()]) bin(k); herP.dispose(); loader.end(); sound.clear(); talk.clear(); G.walk(false); offered = null; hand.hidden = true; ring.hidden = true; if (chapter.end) chapter.end(G); light.dispose(); scene.fog = scene.background = null; scene.clear(); },
     };
 }
+
+/** The first touch belongs to the story: a new page may make no sound before one (an iPhone never does). One line in the dark, while her place is already being put up behind it. */
+let touched = null;
+const firstTouch = chapter => touched || (touched = new Promise(res => { if (sound.ready || !S.set.sound || !GAME.sound || (navigator.userActivation && navigator.userActivation.hasBeenActive)) return res(); asked = res; talk.note(chapter.opening || chapter.title, 1e9); }));
+let asked = null;
 
 /** Take the map that is up down, whole. → is the page as it was before it? */
 function strike() {
@@ -128,18 +133,27 @@ function pause() {
         { t: () => `Hiding: ${S.set.gentle ? "more time" : "normal"}`, stay: true, go: () => { S.set.gentle = !S.set.gentle; write(); } }, ...(cur && cur.id !== START ? [{ t: "Start this chapter over", go: () => { const id = cur ? cur.id : START; resume(); go(id); } }] : []), { t: "Leave the story", go: leave }], resume);
 }
 function resume() { menu.hide(); paused = false; sound.hush(false); }
-let leaving = false;
-/** Out, at once, from anywhere: her place is the last quiet moment. The game starts anew on its own page. */
-function leave() { if (leaving) return; leaving = true; T.leaving = true; menu.hide(); fadeAt = fadeTo = 1; paint(); try { strike(); renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* leaving anyway */ } location.replace("./" + location.search); }
+let leaving = false, inside = false;
+/** Out, from anywhere: dark at once, her place is the last quiet moment. The game starts anew on its own page (first asked for: without a line there is nothing to go back to). */
+async function leave() {
+    if (leaving) return; leaving = true; T.leaving = true; menu.hide(); talk.note("", 0); fadeAt = fadeTo = 1; paint();
+    const there = await Promise.race([fetch("./index.html", { method: "HEAD", cache: "no-store" }).then(r => r.ok, () => false), new Promise(r => setTimeout(() => r(false), 8000))]);
+    if (!there) { leaving = T.leaving = false; paused = true; fadeAt = fadeTo = 0; return menu.show("No connection.", "The way back to the game needs one. Your place is kept.", [{ t: "Try again", go: leave }, { t: "Stay in the story", go: resume }], resume); }
+    try { strike(); renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* leaving anyway */ }
+    const go = () => location.replace("./" + location.search); if (!inside) return go();
+    addEventListener("popstate", go); setTimeout(go, 400); history.back();      // (our own step in the browser's list goes too: "back" on the title must not open the story again)
+}
+/** The browser's "back" (a swipe on a phone): the pause card, and with that open: out. */
+function backStep() { const step = () => { history.pushState({ story: 1 }, ""); inside = true; }; if (!(history.state && history.state.story)) step(); else inside = true; addEventListener("popstate", () => { if (leaving) return; inside = false; if (menu.open) return leave(); step(); pause(); }); }
 const dress = () => document.documentElement.style.setProperty("--t", S.set.text);
 
 function paint() { const o = fadeAt >= 1 ? 1 : fadeAt * fadeAt * (3 - 2 * fadeAt); if (paint.was !== o) { paint.was = o; veil.style.opacity = o; } veil.classList.toggle("slow", slow > 1.2); }
 /** One step of the stage. `draw` false = everything but the picture (tests). */
 function frame(dt, draw = true) {
-    frameNaps(); updateInput(dt); const P = input.pressed; T.frames++; T.time += dt; if (P.confirm || P.interact || P.start) sound.wake(); if (menu.open) menu.update(P); else if (P.pause) pause();
+    frameNaps(); updateInput(dt); const P = input.pressed; T.frames++; T.time += dt; if (P.confirm || P.interact || P.start) sound.wake(); if (asked && !menu.open && !paused && !talk.noteUp()) { const a = asked; asked = null; a(); } if (menu.open) menu.update(P); else if (P.pause) pause();
     if (lostAt) { slow = 2; paint(); if (performance.now() - lostAt > 5000 && !T.again) again("the graphics didn't come back"); return; }
     if (!paused && !leaving && !(menu.open && !cur)) { if (fadeAt !== fadeTo) { const d = dt / Math.max(0.01, fadeV); fadeAt = Math.abs(fadeTo - fadeAt) <= d ? fadeTo : fadeAt + Math.sign(fadeTo - fadeAt) * d; } if (cur) cur.update(dt, P); }
-    slow = fadeAt >= 1 && !menu.open && !talk.noteUp() ? slow + dt : 0; paint(); if (!cur) return; cur.look(paused ? 0 : dt); if (draw && fadeAt < 1 && !(paused && still++ > 2)) cur.draw(); if (!paused) still = 0;
+    slow = fadeAt >= 1 && !menu.open && (asked || !talk.noteUp()) ? slow + dt : 0; paint(); if (!cur) return; cur.look(paused ? 0 : dt); if (draw && fadeAt < 1 && !(paused && still++ > 2)) cur.draw(); if (!paused) still = 0;
 }
 let still = 0, last = 0, bad = 0;
 function loop(now) { requestAnimationFrame(loop); const ms = now - last; last = now; if (ms <= 0) return; try { frame(Math.min(0.05, ms / 1000)); } catch (e) { if (!T.err) { T.err = e; console.error("[story] frame", e); trouble(e); } } if (!paused && fadeAt < 0.1 && !document.hidden) { bad = ms > 24 ? bad + 1 : Math.max(0, bad - 1); if (bad > 90 && ratio > 0.75) { bad = 0; ratio = Math.max(0.75, ratio - 0.25); size(); } } }
@@ -150,7 +164,7 @@ export function open() {
     $("pauseBtn").addEventListener("click", () => (menu.open ? menu.back() : pause())); let pressed = 0; const press = () => cur && !paused && cur.G.press();      // (a finger: the moment it's down, a browser may make no click of a tap beside a thumb on the stick)
     hand.addEventListener("pointerdown", e => { if (e.pointerType === "touch") { pressed = performance.now(); press(); } }); hand.addEventListener("click", () => { if (performance.now() - pressed > 700) press(); });
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lostAt = performance.now(); T.lost++; }); canvas.addEventListener("webglcontextrestored", () => { lostAt = 0; still = 0; });
-    addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+    addEventListener("pageshow", e => { if (e.persisted) location.reload(); }); backStep();
     const q = new URLSearchParams(location.search), to = q.get("map"); if (to && MAPS[to] && !(S.at && S.at.map === to)) go(to); else if (S.at && MAPS[S.at.map]) go(S.at.map, S.at.scene ? S.at : null); else go(START);
     if (!TEST) { last = performance.now(); requestAnimationFrame(loop); }
     window.__story = { T, S, input, renderer, ledger, talk, menu, sound, go, leave, pause, resume, get cur() { return cur; }, get G() { return cur && cur.G; }, get at() { return cur ? `${cur.id}/${cur.scene_}` : ""; }, get fade() { return fadeAt; }, get paused() { return paused; }, get ratio() { return ratio; }, BUDGET, THREE, check,

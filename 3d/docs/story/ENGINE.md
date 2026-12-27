@@ -13,7 +13,7 @@ Why (`scripts/story/measure.js`; LOW, software graphics, one run, this browser's
 
 ```js
 export default {
-  id, folder, title, script,                                   // script = plain data, see below
+  id, folder, title, opening, script,                             // script = plain data, see below
   pieces: {                                                    // a street, a room: loaded in turn
     people: { files: ["people.glb"], build() {} },             // optional: this one stays the whole chapter
     room: { files: ["room.glb"], spots: { door: [x, z, turn°, y] },
@@ -49,7 +49,12 @@ export default {
 
 ## Memory
 The limit taken for an old iPhone: **840 MB** for the page, the fallback WebKit hard-coded for iOS ([bug 188091](https://bugs.webkit.org/show_bug.cgi?id=188091)); newer ones get more. WebKit's memory handler gets strict at half of its threshold (`MemoryPressureHandler.cpp`), so the whole page should stay under 420 MB. **No real iPhone has been measured yet.** From that, an estimate for a chapter: textures 90 MB on the card, shapes 30 MB, sound 20 MB decoded (`stage.js › BUDGET`; the console says when it's over), ≤ 120 draws and 150k triangles a picture on LOW, first piece ≤ 4 MB to download, chapter ≤ 15 MB.
+**The split** (places' proposal, `places/3-spain/6-budget.md`; waiting for the look session): in view ≤ 110k triangles and 90 draws, of that 45k / 32 MB of pictures for the place, 65k for people (6 to 8k for one who speaks, five at once; 400 to 700 in a crowd).
+**From chapter to chapter the page stays.** Twenty rounds through three maps end where they began (test `storymemory`: 7.8 → 8.1 MB of script memory, the same number of shapes, pictures and shaders), and a new page would cost her the sound: an iPhone plays nothing on a fresh page before the first touch. If something does stay behind, the next map gets a new page by itself.
 One map at a time: the old one is gone before the new one is asked for. `ledger.js` lists everything uploaded and frees it at a map's end; what you forgot is freed too and named in the console (`T.swept`; tests fail on it). If something really stays, the page starts over by itself at the next map.
+
+## In and out
+The title's entry checks that the page is there, saves the game, leaves a group and goes. She takes a small copy of her hair along (`G.herLook`, read-only). On a page nobody has touched yet the first map waits in the dark behind one line (`opening`, else the title) for a tap: that is what turns the sound on. ❚❚, Esc, Start and the browser's "back" all open the pause card; "back" once more leaves. No connection, a lost file: a card with two ways on. After it the game starts at its title.
 
 ## The save
 `localStorage.lulu3dStory`, `drawer.js`: version, place, facts, done, her settings. A new shape = `V` + 1 and one step in `UP`. A place that no longer exists leads to the start of its chapter. It isn't in the scrapbook's 💾 code yet.

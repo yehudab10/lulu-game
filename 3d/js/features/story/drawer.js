@@ -24,3 +24,5 @@ export function saveStore(name) {
 export function write() { try { localStorage.setItem(KEY, JSON.stringify(cur)); return true; } catch (e) { return false; } }
 /** How she likes the game to look, sound and turn: looked at, never changed. */
 export function gameSettings() { try { const s = JSON.parse(localStorage.getItem("lulu3dSave") || "{}"); return { ...(s.settings || {}), sound: s.sound !== false }; } catch (e) { return { sound: true }; } }
+/** What she looks like in the game, as door.js copied it on the way here: { hair, style } | {} (the plain Lulu). */
+export function herLook() { try { const o = JSON.parse(sessionStorage.getItem("lulu3dStoryLook") || "{}"); return isO(o) ? o : {}; } catch (e) { return {}; } }

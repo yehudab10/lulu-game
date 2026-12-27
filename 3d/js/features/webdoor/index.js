@@ -3,10 +3,11 @@
 // The door gets what it needs handed to it: in the pack an import of its own would be a second copy of the game's modules. Test: scripts/tests3d/storydoor.js.
 import { ctx, on, addMenuItem, setState } from "../../core/ctx.js";
 import { TILE_FIRST } from "../../core/screens.js";
+import { shared, flushShared, saveNow } from "../../core/save.js";
 import { storyAllowed } from "./gate.js";
 
 on("boot", () => {
     if (!storyAllowed()) return;
     const at = new URL(["..", "story", "door.js"].join("/"), import.meta.url).href;
-    import(at).then(m => m.hang({ ctx, addMenuItem, setState, TILE_FIRST, allowed: storyAllowed })).catch(e => console.warn("[webdoor]", e));
+    import(at).then(m => m.hang({ ctx, addMenuItem, setState, TILE_FIRST, allowed: storyAllowed, look: () => shared.peek(), save: () => { flushShared(); saveNow(); } })).catch(e => console.warn("[webdoor]", e));
 });

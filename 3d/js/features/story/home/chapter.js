@@ -1,7 +1,7 @@
 // features/story/home/chapter.js — her house in Midwood, the way in. GRAY until the script says what happens here (3d/docs/story/script/): the stage is ready, the words are only to try it.
 import { grayPiece, walls } from "../gray.js";
 export default {
-    id: "home", folder: "home", title: "Midwood",
+    id: "home", folder: "home", title: "Midwood", opening: "Midwood. A Sunday night.",
     pieces: { room: { *build({ piece }) { const r = yield* grayPiece({ ground: "#9b8b78", size: [9, 8], boxes: [...walls(0, 0, 8, 6, { e: 1 }), { x: -2.6, z: -2.2, w: 1.6, d: 0.7, h: 0.9 }, { x: 0.6, z: 0.4, w: 1.4, d: 0.9, h: 0.75 }, { x: 2.2, z: -2.6, w: 1.8, d: 0.5, h: 2 }] }); piece.root.add(r.parts); return { solids: r.solids }; },
         spots: { sofa: [-2.4, 1.6, 90], drawer: [-2.6, -1.5, 180], on: [-2.6, -2.2, 0, 0.92], hall: [3.4, 1, 90], table: [0.6, 1.3, 180], onTable: [0.6, 0.4, 0, 0.77] } } },
     lights: { evening: { sky: "#1c1a20", fog: [20, 60], hemi: ["#b9a994", "#5b4c40", 1.0], sun: ["#ffd9a8", 0.6, [6, 12, 4]], lamps: [{ at: [0.6, 2.1, 0.4], color: "#ffbf80", i: 7, range: 8 }], exposure: 1.05 } },
