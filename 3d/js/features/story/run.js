@@ -39,9 +39,9 @@ export function makeRun(G) {
     }
     /** A handful of things to do in any order: { tasks: [{ at, t, id, then }], goal, idle }. After `idle` seconds without one the next is done around her (nobody has to). */
     async function tasks(b, id) {
-        const left = [...b.tasks]; let first = true; while (left.length) { let t = 0, pick = null; talk.goal(first ? b.goal || "" : ""); G.walk(true);
-            await G.until(dt => { t += dt; const near = left.map(k => { const p = G.at(k.at); return { k, q: Math.hypot(G.her.x - p[0], G.her.z - p[1]) }; }).filter(n => n.q < (n.k.near || 1.2)).sort((p, q) => p.q - q.q)[0]; if (near) G.offer("use", near.k.t, () => { pick = near.k; }); else G.unoffer("use"); if (t > (b.idle || 40) && !talk.open) pick = pick || left[0]; return !!pick; });
-            first = false; G.unoffer("use"); G.walk(false); talk.goal(""); left.splice(left.indexOf(pick), 1); facts["did_" + pick.id] = 1; const r = await beats(pick.then || [], id); if (r) return r; } return null;
+        const left = [...b.tasks]; let first = true, turn = -1; while (left.length) { let t = 0, pick = null; talk.goal(first ? b.goal || "" : ""); G.walk(true);
+            await G.until(dt => { t += dt; if (t > 5) { const n = Math.floor((t - 5) / 2.6), seen = left.filter(k => k.see && G.inView(k.see)), L = seen.length ? seen : left.filter(k => k.see); if (n !== turn && L.length) { turn = n; const k = L[n % L.length]; G.stir = k.id; G.glint = k.see; if (k.nudge) sound.one(k.nudge, 0.22); } } const near = left.map(k => { const p = G.at(k.at); return { k, q: Math.hypot(G.her.x - p[0], G.her.z - p[1]) }; }).filter(n => n.q < (n.k.near || 1.2)).sort((p, q) => p.q - q.q)[0]; if (near) G.offer("use", near.k.t, () => { pick = near.k; }); else G.unoffer("use"); if (t > (b.idle || 40) && !talk.open) pick = pick || left[0]; return !!pick; });
+            first = false; turn = -1; G.stir = G.glint = null; G.unoffer("use"); G.walk(false); talk.goal(""); left.splice(left.indexOf(pick), 1); facts["did_" + pick.id] = 1; const r = await beats(pick.then || [], id); if (r) return r; } return null;
     }
     /** A slow steady pull (hold); a jerk doesn't do it, letting go loses a little. */
     async function pull(b) { let k = 0; const near = b.at ? G.at(b.at) : null; if (near) await reach(b.at, b.goal, 1.1); await G.until(dt => { k = Math.max(0, k + (hold.down ? dt / (b.secs || 1.8) : -dt * 0.35)); G.pulled = Math.min(1, k); G.offer("use", b.pull, null); return k >= 1; }); G.unoffer("use"); G.pulled = 0; }
@@ -66,9 +66,12 @@ export function makeRun(G) {
         else if (b.go) await reach(b.go, b.goal, b.near, b.auto); else if (b.take) { const t = G.things.get(b.take); await reach(t.at, b.goal, 1.2); await use(t.at, `Take ${thingName(b.take)}`); G.take(b.take); sound.one("cloth"); facts["has_" + b.take] = 1; }
         else if (b.put) { await reach(b.at, b.goal, 1.2); await use(b.at, `Put down ${thingName(b.put)}`); G.drop(b.put, b.at); sound.one("cloth"); facts["has_" + b.put] = 0; } else if (b.pack) await pack(b);
         else if (b.walk) { const p = G.stroll(G.folk.get(b.walk) || G.her, b.to, b.speed || 1.1); if (b.wait !== false) await p; else p.catch(() => { }); } else if (b.face) { if (b.face === "her") G.her.face = G.toward(G.her, b.to); else { const f = G.folk.get(b.face); f.h = G.toward(f, b.to); } }
-        else if (b.pose) (b.pose === "her" ? G.her : G.folk.get(b.pose)).pose(b.as || "stand"); else if (b.place) { const p = G.at(b.at); if (b.place === "her") { G.her.put(p[0], p[1], (p[2] || 0) * RAD); G.camera.behind(G.her.face); } else G.stand(b.place, b.at); } else if (b.gone) G.leave(b.gone);
+        else if (b.pose) {
+            (b.pose === "her" ? G.her : G.folk.get(b.pose)).pose(b.as || "stand");
+            if (b.at && b.pose === "her") { const p = G.at(b.at), H = G.her, x = H.x, z = H.z, f = H.face, d = Math.atan2(Math.sin((p[2] || 0) * RAD - f), Math.cos((p[2] || 0) * RAD - f)); let t = 0; await G.until(dt => { t = Math.min(1, t + dt / 0.7); const k = t * t * (3 - 2 * t); H.put(x + (p[0] - x) * k, z + (p[1] - z) * k, f + d * k); return t >= 1; }); }       // (she sits down ON it: "near" isn't there yet)
+        } else if (b.place) { const p = G.at(b.at); if (b.place === "her") { G.her.put(p[0], p[1], (p[2] || 0) * RAD); G.camera.behind(G.her.face); } else G.stand(b.place, b.at); } else if (b.gone) G.leave(b.gone);
         else if (b.hide) return beats(await hide(b), id); else if ("crowd" in b) G.crowd(b.crowd); else if (b.light) G.light(b.light, b.secs || 0); else if ("bed" in b) G.bed(b.bed, b.secs); else if (b.sound) sound.one(b.sound, b.vol);
-        else if (b.cam) G.shot(b.cam === "free" ? null : b.cam, b.secs || 0); else if (b.fade) { await G.fade(b.fade === "out" ? 1 : 0, b.secs || 1); } else if (b.wait) await G.sleep(b.wait);
+        else if (b.cam) { if (b.look) { const p = G.at(b.look); G.her.face = Math.atan2(p[0] - G.her.x, p[1] - G.her.z); G.camera.behind(G.her.face); } G.shot(b.cam === "free" ? null : b.cam, b.secs || 0); } else if (b.fade) { await G.fade(b.fade === "out" ? 1 : 0, b.secs || 1); } else if (b.wait) await G.sleep(b.wait);
         else if (b.if) return beats((holds(b.if) ? b.then : b.else) || [], id); else if (b.to) return go(b.to); else if (b.next) G.ahead(b.next); else if (b.quiet) G.quiet(id, i + 1); else if (b.map) return go(["map", b.map]); else if (b.end) return go(["end"]);
         return null;
     }

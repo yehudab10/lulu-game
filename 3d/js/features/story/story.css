@@ -10,6 +10,13 @@ html, body { margin: 0; height: 100%; background: #000; color: #f4efe6; overflow
 @keyframes breathe { 50% { transform: scale(1.8); opacity: .3; } }
 #note { position: fixed; left: calc(24px + var(--l)); right: calc(24px + var(--r)); top: 50%; transform: translateY(-50%); text-align: center; font: 400 calc(24px * var(--t))/1.45 Charter, "Iowan Old Style", Georgia, serif; opacity: 0; transition: opacity .5s; pointer-events: none; text-shadow: 0 0 12px #000, 0 1px 3px #000; white-space: pre-line; }
 #note.on { opacity: 1; }
+/* the owner's dedication (dedication.js) */
+@font-face { font-family: "Story Hebrew"; src: url("../../../assets/story/fonts/frank-ruhl-libre-hebrew.woff2") format("woff2"); font-weight: 400; unicode-range: U+0590-05FF; }
+@font-face { font-family: "Story Hebrew"; src: url("../../../assets/story/fonts/frank-ruhl-libre-quote.woff2") format("woff2"); font-weight: 400; unicode-range: U+0020, U+0022, U+00A0; }
+#words { position: fixed; inset: 0; z-index: 5; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .55em; text-align: center; font: 400 min(calc(24px * var(--t)), 5.8vw)/1.45 Charter, "Iowan Old Style", Georgia, serif; }
+#words p { margin: 0; white-space: nowrap; }
+#words [lang="he"] { font-family: "Story Hebrew", "New Peninim MT", David, "Noto Serif Hebrew", "Times New Roman", serif; }
+.words #pauseBtn { display: none; }
 #goal { position: fixed; left: calc(20px + var(--l)); right: calc(84px + var(--r)); top: calc(20px + var(--u)); font-size: calc(17px * var(--t)); opacity: 0; transition: opacity .4s; pointer-events: none; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
 #goal.on { opacity: 1; }
 #mark { position: fixed; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #f4efe6; border-radius: 50%; box-shadow: 0 0 6px #000; opacity: .75; pointer-events: none; }
@@ -67,3 +74,8 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 #thumb path:first-child { fill: rgba(240, 217, 176, .16); }
 #thumb.down path:first-child { fill: rgba(240, 217, 176, .5); }
 #hold { position: fixed; right: calc(14px + var(--r)); max-width: 60%; padding: 6px 12px; border-radius: 8px; background: rgba(12, 10, 8, .8); font-size: calc(17px * var(--t)); pointer-events: none; z-index: 4; }
+#glint { position: fixed; left: 0; top: 0; pointer-events: none; }
+#glint i { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, rgba(255, 214, 120, .95) 20%, rgba(255, 170, 60, .45) 38%, rgba(255, 170, 60, 0) 70%); animation: glint 2.6s ease-in-out infinite; }
+@keyframes glint { 0%, 100% { opacity: 0; transform: scale(.5); } 40%, 60% { opacity: 1; transform: scale(1.15); } }
+/* where the one button will be, before there is anything to do with it (a finger: the keys need no place) */
+.dev-touch.walk #hand[hidden] { display: block !important; height: 50px; font-size: 0; opacity: .6; border-color: #cfc3ae; background: rgba(30, 26, 20, .3); pointer-events: none; }

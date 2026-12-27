@@ -1,13 +1,15 @@
 // features/story/sound.js — what is heard: one bed under a scene (made in code, or a file of the chapter), and single sounds (a knock, a door, steps). A chapter's bed:
 // { kind: "wind" | "room" | "fire" | "murmur" | "rain", vol } or { file: "x.mp3", vol }. No sound is ever the only way something is said.
-let AC = null, master = null, on = true, bed = null, noise = null; const files = new Map(), LAY = new Map();      // name → AudioBuffer, this map's
+let still = false, AC = null, master = null, on = true, bed = null, noise = null; const files = new Map(), LAY = new Map();      // name → AudioBuffer, this map's
 const F = { wind: [320, 0.6, 0.13, 0.5], room: [150, 0.4, 0.08, 0.1], fire: [900, 0.7, 0.05, 2.4], murmur: [420, 2.2, 0.16, 1.3], rain: [2400, 0.3, 0.09, 0.2] };
 function brown() { if (noise) return noise; const n = AC.sampleRate * 4, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = (v + 0.04 * (Math.random() * 2 - 1)) / 1.02; d[i] = v * 3.2; } for (let i = 0; i < 2000; i++) d[i] = d[i] * i / 2000 + d[n - 2000 + i] * (1 - i / 2000); return (noise = b); }
 export const sound = {
     get ready() { return !!AC && AC.state === "running"; }, get layers() { return [...LAY.keys()]; }, get bedId() { return bed && bed.id; },
     /** From inside a tap or a key: the browser wants one before it plays anything. */
-    wake() { if (!on) return; try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!AC) { AC = new C(); master = AC.createGain(); master.connect(AC.destination); for (const [k, l] of [...LAY]) if (l.wait) this.layer(k, l.wait); if (this._want) { const w = this._want; this._want = null; this.bed(...w); } } if (AC.state !== "running") AC.resume().catch(() => { }); } catch (e) { /* silent, then */ } },
-    enable(v) { on = v; if (master) master.gain.setTargetAtTime(v ? 1 : 0, AC.currentTime, 0.05); if (v && AC) this.wake(); },
+    wake() { if (!on) return; try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!AC) { AC = new C(); master = AC.createGain(); master.gain.value = still ? 0 : 1; master.connect(AC.destination); for (const [k, l] of [...LAY]) if (l.wait) this.layer(k, l.wait); if (this._want) { const w = this._want; this._want = null; this.bed(...w); } } if (AC.state !== "running") AC.resume().catch(() => { }); } catch (e) { /* silent, then */ } },
+    enable(v) { on = v; if (master) master.gain.setTargetAtTime(v && !still ? 1 : 0, AC.currentTime, 0.05); if (v && AC) this.wake(); },
+    /** Not a sound, whatever plays under it, until it's taken back (the page's black moments). */
+    still(v) { still = v; if (master) { if (v) { master.gain.cancelScheduledValues(0); master.gain.value = 0; } else master.gain.setTargetAtTime(on ? 1 : 0, AC.currentTime, 0.4); } }, get isStill() { return still; },
     hush(v) { if (AC) v ? AC.suspend().catch(() => { }) : on && AC.resume().catch(() => { }); },
     keep(name, buf) { files.set(name, buf); }, async decode(name, ab) { try { const C = window.OfflineAudioContext; if (!C) return; files.set(name, await new C(1, 1, 32000).decodeAudioData(ab)); } catch (e) { console.warn("[story] sound", name, e); } },
     mb() { let n = 0; for (const b of files.values()) n += b.length * b.numberOfChannels * 4; return +(n / 1048576).toFixed(2); },

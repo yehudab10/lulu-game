@@ -2,6 +2,7 @@
 // The kitchen is a copy of the real one (kitchen.glb, made by scripts/story/kitchen-glb.js), the family are the game's own models (toy.js). Nothing here changes the real house, nothing there knows of this.
 import * as THREE from "three";
 import { toy } from "./toy.js";
+import { lulu } from "./lulu.js";
 import script from "./script.js";
 const V = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...o }), mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; return o; }, box = (w, h, d, c, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), V(c), x, y, z), cyl = (a, b, h, c, x, y, z, n = 14) => mesh(new THREE.CylinderGeometry(a, b, h, n), V(c), x, y, z), set = (...o) => { const g = new THREE.Group(); g.add(...o); return g; };
 const MADE = {
@@ -19,7 +20,7 @@ const lamp = (i, c = "#ffd9a0") => [{ at: [-1.3, 2.45, 0.6], color: c, i, range:
 export default {
     id: "home", folder: "home", title: "Midwood", opening: "Ima's kitchen, a Sunday night.", script,
     pieces: {
-        people: { files: ["../../lulu_person.glb", "../../ima_person.glb", "../../law_abba.glb", "../../dina_person.glb", "../../homes_bubbe.glb"], build() { } },
+        people: { files: ["../../lulu/lulu_new.glb", "../../lulu/base.glb", "../../ima_person.glb", "../../law_abba.glb", "../../dina_person.glb", "../../homes_bubbe.glb"], build() { } },
         kitchen: { files: ["kitchen.glb"], build({ piece, models }) {
             const K = models.kitchen, R = piece.root; for (const o of [...K.children]) { o.traverse(m => { if (m.isMesh) { m.receiveShadow = true; if (m.material.transparent) m.castShadow = false; } }); R.add(o); } const clock = R.children.find(o => o.name === "clock"), draw = R.children.find(o => o.name === "drawings"), top = R.children.find(o => o.name === "tabletop"), papers = R.children.find(o => o.name === "papers");
             const hand = mesh(new THREE.BoxGeometry(0.008, 0.2, 0.006), V("#c62828"), 0.02, 0.07, 0), arm = new THREE.Group(); arm.position.set(clock.position.x + 0.035, clock.position.y, clock.position.z); arm.rotation.y = Math.PI / 2; hand.position.set(0, 0.07, 0.012); arm.add(hand); R.add(arm);
@@ -29,10 +30,11 @@ export default {
             return { solids: [{ x: -0.35, z: -2.45, w: 5.6, d: 0.72, h: 0.94 }, { x: 2.52, z: -2.42, w: 0.86, d: 0.78, h: 2.34 }, { x: -1.3, z: 0.9, w: 1.25, d: 1.25, h: 0.78 }, { x: 0, z: -2.88, w: 6.4, d: 0.2, h: 2.7 }, { x: 0, z: 2.88, w: 6.4, d: 0.2, h: 2.7 }, { x: -3.2, z: 0, w: 0.2, d: 6, h: 2.7 }, { x: 3.12, z: -1.5, w: 0.16, d: 2.8, h: 2.7 }, { x: 3.12, z: 2.1, w: 0.16, d: 1.6, h: 2.7 }, { x: 3.9, z: 0.6, w: 0.1, d: 2, h: 2.7 }],
                 update(dt, G) {
                     t += dt; const F = G.facts, on = k => G.noises && G.noises.has(k); clock.visible = arm.visible = !F.did_clock; draw.visible = !F.did_drawings; if (papers) papers.visible = !F.bare; if (top) top.visible = !F.night; if (on("tick")) arm.children[0].parent.rotation.z = -Math.floor(t) * Math.PI / 30; glasses.position.x = on("hum") ? Math.sin(t * 70) * 0.0025 : 0;
-                    const d = G.folk.get("dina"); if (d && on("song")) d.p.obj.position.y += Math.max(0, Math.sin(t * 11)) * 0.022; const n = F.turns || 0; wood.material.opacity += ((n >= 5 ? 1 : n >= 4 ? 0.65 : n >= 3 ? 0.25 : 0) - wood.material.opacity) * Math.min(1, dt * 0.7);
+                    const d = G.folk.get("dina"); if (d && on("song")) d.p.obj.position.y = d.y + Math.max(0, Math.sin(t * 11)) * 0.012; const n = F.turns || 0; wood.material.opacity += ((n >= 5 ? 1 : n >= 4 ? 0.65 : n >= 3 ? 0.25 : 0) - wood.material.opacity) * Math.min(1, dt * 0.7);
+                    const st = G.stir, T = k => G.things.get(k), sway = Math.sin(t * 9) * 0.5; for (const k of ["bird", "bag", "radio"]) { const o = T(k); if (o && o.at) { const on2 = st === k; o.obj.rotation.x = k === "bag" && on2 ? sway * 0.35 : 0; o.obj.rotation.z = on2 && k !== "bag" ? (k === "bird" ? Math.max(0, sway) * -0.6 : sway * 0.09) : 0; } } if (draw) draw.rotation.z = st === "drawings" ? sway * 0.03 : 0; clock.rotation.x = st === "clock" ? sway * 0.08 : 0; if (st === "plug") glasses.position.x = Math.sin(t * 70) * 0.008;
                     const night = F.night && n < 3; car = night ? (car + dt / 7) % 1 : 0; beam.material.opacity = night && car < 0.35 ? 0.3 * Math.sin(car / 0.35 * Math.PI) : 0; beam.position.x = -3 + car * 17; drop.visible = !!(F.night && n < 2); const q = (t * 0.8) % 1; drop.position.y = 1.14 - (q > 0.7 ? (q - 0.7) ** 2 * 3 : 0);
                 } }; },
-            spots: { door: [2.75, 0.6, -90], in: [1.0, 1.1, -70], phone: [1.3, -1.3, 100], fridgeSide: [1.75, -1.7, 150], under: [-0.45, 1.75, -120], bubbe: [-2.15, 1.35, 120], plate: [-1.55, 1.1, 0, 0.83], radio: [-2.2, -1.75, 180], radioOn: [-2.2, -2.5, 0, 1.03], fridge: [2.45, -1.6, 180], clock: [-2.6, 0.7, -90], bird: [0.6, -1.75, 180], birdOn: [0.55, -2.55, 0, 1.03], bag: [-2.75, -1.1, -90], bagOn: [-2.98, -1.1, 90, 1.45], plug: [1.85, -1.75, 90], box: [2.35, 1.95, 0], boxOn: [2.6, 2.35, 10, 0.21], sink: [-0.35, -1.75, 180], shadeOn: [-0.35, -2.68, 0, 1.75], s0: [-0.2, -1.9], s1: [0.35, -0.9], s2: [0.3, 0.6], s3: [-0.35, 1.9], s4: [-1.2, 2.2], s5: [-1.85, 1.75], stripAt: [-1.86, 1.2, 0, 0.98], stripFell: [-1.75, 1.45, 60, 0.16], sit: [-1.3, 1.95, 180], mid: [-1.3, 0.9, 0, 0.8], abbaOut: [2.9, 0.6, 90], stool: [-0.3, 0.3, -140] } },
+            spots: { door: [2.75, 0.6, -90], in: [1.15, 1.45, -150], phone: [1.3, -1.3, 100], fridgeSide: [1.75, -1.7, 150], under: [-0.47, 0.98, -52], chairW: [-2.13, 0.9, 82], plate: [-1.55, 1.1, 0, 0.83], radio: [-2.2, -1.75, 180], radioOn: [-2.2, -2.5, 0, 1.03], fridge: [2.45, -1.6, 180], clock: [-2.6, 0.7, -90], bird: [0.6, -1.75, 180], birdOn: [0.55, -2.55, 0, 1.03], bag: [-2.75, -1.1, -90], bagOn: [-2.98, -1.1, 90, 1.45], plug: [1.85, -1.75, 90], box: [2.35, 1.95, 0], boxOn: [2.6, 2.35, 10, 0.21], sink: [-0.35, -1.75, 180], shadeOn: [-0.35, -2.68, 0, 1.75], s0: [-0.2, -1.9], s1: [0.35, -0.9], s2: [0.3, 0.6], s3: [-0.35, 1.9], s4: [-1.5, 1.75], s5: [-1.66, 1.02], stripAt: [-1.86, 1.2, 0, 0.98], stripFell: [-1.75, 1.45, 60, 0.16], sit: [-1.3, 1.84, 180], mid: [-1.3, 0.9, 0, 0.8], abbaOut: [2.9, 0.6, 90], stool: [-0.3, 0.3, -140] } },
     },
     lights: {
         bright: { sky: "#1a2238", fog: [20, 60], hemi: ["#fff3df", "#b79b7c", 1.5], sun: ["#fff0d8", 0.9, [4, 12, 6]], lamps: lamp(9), exposure: 1.05 },
@@ -42,6 +44,6 @@ export default {
     },
     beds: { house: { kind: "room", vol: 0.35 }, night: { kind: "room", vol: 0.18 } },
     noises: { song: { wave: "triangle", vol: 0.035, tune: [392, 440, 523, 440, 392, 330, 392, 0.01], beat: 0.26 }, tick: { tick: 1, hz: 2100, vol: 0.06 }, hum: { wave: "sawtooth", hz: 60, vol: 0.012 }, drip: { tick: 1.25, hz: 1250, vol: 0.05 }, bulb: { wave: "square", hz: 120, vol: 0.004 } },
-    person(spec, { models, G }) { const M = { her: "lulu_person", ima: "ima_person", abba: "law_abba", dina: "dina_person", bubbe: "homes_bubbe" }[spec.id]; return toy(models[M], { hair: spec.id === "her" ? G.herLook.hair : null }); },
+    person(spec, { models, G }) { if (spec.id === "her") return lulu({ scene: models.lulu_new }, models.base, { hair: G.herLook.hair }); const M = { ima: "ima_person", abba: "law_abba", dina: "dina_person", bubbe: "homes_bubbe" }[spec.id]; return toy(models[M]); },
     thing: id => MADE[id](),
 };
