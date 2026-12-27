@@ -163,6 +163,73 @@ export function mayDraw(renderer) {
     if (hold.clear < 2 && performance.now() < hold.until) { stats.heldFrames++; return false; }
     stats.heldMs = Math.round(performance.now() - hold.from); stats.heldLeft = open.length; hold = null; return true;
 }
+// ── 4. THE NEXT GRAPHICS LEVEL, WHILE THIS ONE IS STILL SHOWN (owner 2026-12-27: "once he got in the car the game froze for a few seconds about 2-3
+// times, then it ran smoothly"). AUTO starts a computer on HIGH and steps down when the frame rate asks for it; every shader is made for the target it draws
+// into and for shadows or none, so each step made ~57 of them again INSIDE one frame (HIGH → MEDIUM 9 s, MEDIUM → LOW 7 s here). Now they are asked for
+// a few ms a frame under the coming level's conditions, the picture goes on in the old one, and the step is taken when they are built.
+let next = null;
+/** Once a frame while a step waits: true = take it now. `under(fn)` runs fn under the coming level's conditions; `max` ms at the longest. */
+export function nextLevelReady(renderer, scenes, under, max = 40000) {
+    if (OFF || !FINISH) return true;
+    const now = performance.now();
+    if (!next) next = { from: now, done: new WeakMap(), list: [], look: 0, clear: 0, n: 0 };
+    const N = next; N.n++;
+    if (now - N.from > max) { endNext(); return true; }
+    if (!N.list.length && now >= N.look) {
+        N.look = now + 250;          // (what came into the world meanwhile, too)
+        for (const sc of new Set(scenes)) sc && sc.traverse(x => {
+            if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite) || !x.material || (x.material.userData && x.material.userData.shadowOnly)) return;
+            const k = sc.id + ":" + kind(x) + (x.receiveShadow ? "r" : ""); let need = false;
+            for (const m of Array.isArray(x.material) ? x.material : [x.material]) { if (!m) continue; let s = N.done.get(m); if (!s) N.done.set(m, s = new Set()); if (!s.has(k)) { s.add(k); need = true; } }
+            if (need) N.list.push([x, sc]);
+        });
+        if (N.list.length) N.clear = 0;
+    }
+    const t0 = performance.now();
+    while (N.list.length && performance.now() - t0 < BUDGET) {
+        const sc = N.list[N.list.length - 1][1], some = []; while (some.length < 4 && N.list.length && N.list[N.list.length - 1][1] === sc) some.push(N.list.pop()[0]);
+        const cam = ctx.view && ctx.view.scene === sc && ctx.view.camera ? ctx.view.camera : ctx.camera;
+        const root = { traverse(cb) { some.forEach(cb); }, traverseVisible() { } };
+        // (the picture still shown keeps its own shaders: three asks again at the next draw, since the colors (HIGH) or the number of lights (the headlight, MEDIUM) were others — test gfxstep)
+        try { under(() => renderer.compile(root, cam, sc)); } catch (e) { /* best effort: made at the step, as before */ }
+    }
+    holdShaders(renderer);
+    // (three clear frames: asked for, built, and their first questions put — finish(), at the start of every draw)
+    N.clear = N.list.length || open.length || NEWP.length ? 0 : N.clear + 1;
+    if (N.clear < 3 || !rehearse(renderer, N, under)) return false;
+    endNext(); return true;
+}
+/** …and each of them drawn ONCE, three a frame, into a picture of 4 × 4 pixels nobody sees: the graphics card does a part of its work only at a shader's
+ *  first real draw (5 s of the first step here, with every shader long built). What is in view of nobody (hidden) isn't drawn. */
+const STAGE = 30;          // (a layer of its own: only the three things and the lights)
+function rehearse(renderer, N, under) {
+    const sc = (ctx.view && ctx.view.scene) || ctx.scene, cam = (ctx.view && ctx.view.camera) || ctx.camera;
+    if (N.stage !== sc) {
+        N.stage = sc; N.parts = []; N.shown = new Set(); N.lights = [];
+        sc.traverseVisible(x => { if (x.isLight) N.lights.push(x); else if ((x.isMesh || x.isPoints || x.isLine || x.isSprite) && x.material && x.geometry && !(x.isInstancedMesh && !x.count)) N.parts.push(x); });
+    }
+    if (!N.parts.length) return true;
+    const some = [];
+    under(() => {
+        while (some.length < 3 && N.parts.length) {
+            const x = N.parts.pop(); let on = !!x.parent, fresh = false; if (!on) continue;
+            for (const m of Array.isArray(x.material) ? x.material : [x.material]) { if (!m || (m.userData && m.userData.shadowOnly)) continue;
+                const k = [m.type, m.name, kind(x), x.receiveShadow, m.side, m.transparent, m.blending, m.depthWrite, m.depthTest, !!m.map, !!m.normalMap, !!m.envMap, m.vertexColors, m.alphaTest > 0, m.toneMapped, m.fog, m.customProgramCacheKey(), Object.keys(x.geometry.attributes).join()].join("|");
+                if (!N.shown.has(k)) { N.shown.add(k); fresh = true; } }
+            if (fresh) some.push(x);
+        }
+        if (!some.length) return;
+        const was = some.map(x => [x.layers.mask, x.frustumCulled]), lit = N.lights.map(l => l.layers.mask), mask = cam.layers.mask, auto = sc.matrixWorldAutoUpdate;
+        for (const x of some) { x.layers.enable(STAGE); x.frustumCulled = false; } for (const l of N.lights) l.layers.enable(STAGE);
+        cam.layers.set(STAGE); sc.matrixWorldAutoUpdate = false;
+        try { ctx.rawRender(sc, cam); } catch (e) { /* best effort */ }
+        finally { sc.matrixWorldAutoUpdate = auto; cam.layers.mask = mask; some.forEach((x, i) => { x.layers.mask = was[i][0]; x.frustumCulled = was[i][1]; }); N.lights.forEach((l, i) => { l.layers.mask = lit[i]; }); }
+    });
+    stats.rehearsed = (stats.rehearsed || 0) + some.length;
+    return !N.parts.length;
+}
+function endNext() { stats.stepMs = Math.round(performance.now() - next.from); stats.stepFrames = next.n; next = null; seen = new WeakMap(); }       // (seen: what is hidden or in a kept room is asked for again under the new level)
+
 /** The shadow map's own shaders (three makes them inside its first shadow pass, one after the other, each waited for): asked for with the rest.
  *  What casts one here: single things, crowds (instanced), the cars' and people's baked shadows (batched), Lulu (skinned). */
 export function warmShadows(renderer) {

@@ -501,6 +501,12 @@ The line carries one thing at a time: the scripts → what the title's picture s
       question waits for all the chip has to do. They're put as soon as the driver says "built", ≤ 4 ms a frame. `?finish=0` = off.
     - **`ctx.picture.hold(ms)`**: the last picture stays until the new one's shaders are built, at most `ms`; the game, the clock and the
       network go on. For a cut under something that is up anyway (a friends' race: the countdown). Not for a door or a walk.
+    - **AUTO's step to a lower level** (owner 2026-12-27, "the game froze for a few seconds about 2-3 times" on a first drive in Chrome; test `gfxstep`, tool
+      `scripts/smooth/firstdrive.js`): a shader is made for the target, for shadows or none and for the number of lights, so HIGH → MEDIUM and MEDIUM → LOW
+      each made ~57 again inside one frame, and the headlight that left up to 3 s after LOW made 41 more. Now `nextLevelReady` asks for them ≤ 4 ms a frame
+      under the coming level's conditions (`app.js › underNext`), draws each once into a 4 × 4 picture nobody sees (three a frame: the card does a part of its work at the first
+      draw), and only then is the step taken, the headlight with it (`atmos › lightsLevel` on "gfx"). The longest frame here, no graphics chip: 9.1 → 0.6 s, 7.5 + 4.9 → 1.8 s.
+      A level that changes one more thing in a shader's key must change it in `underNext` too.
     - `checkShaderErrors` is on in `?test` and off for players (`?shaderlog=1` / `0`); by itself it saves nearly nothing (the uniforms question
       waits just as long). A shader that doesn't build is still `[shader] … didn't build` in the console.
   * **A dressed room's sign atlas** (`interiors/dress.js` › `D.paint`): the edge smear drew the 2048² atlas onto ITSELF four
