@@ -2,6 +2,24 @@
 
 Checked: `script/3-spain.md` at commit `cd274571` (line numbers are from there). Replaces my check of the first draft. Sources in (brackets) are the ones listed in `3-spain.md`. **What isn't listed is right, or freely invented and harmless.**
 
+## Third look: commit `b5b1734e`
+
+**Nothing left to correct.** 9 August 1492 was a Thursday, so "Thursday's the last day" is right. The death sentence is said plainly now, twice. The clerk's pen is exactly what it needed. One note for the last page: of the four books named there, I've read Colmenares, Bartolomé Herrero and Soyer (in part), **not Melammed's book**, only an article of hers. It's still the right book to name.
+
+## Second look: commit `1441ce31`
+
+**The owner can read it.** Everything I'd called wrong is fixed. Two small things, and one thing to know:
+
+- **Scene 10, "since yesterday that's forbidden" → "from today".** Torquemada's order ran *after* 9 August (7), and this is the 10th.
+- **The question to the owner about the children in Portugal** can go: it's decided, and the sentence on the last page is right.
+- **The guard who writes an earlier date (scene 11): INVENTED, and possible.** I found no case of it, and none of a family punished at the border for coming late either. *For it:* the crown wanted these people gone, not in its jails, and officials did look away for money or out of pity elsewhere. *What it would have cost him:* the edict takes **all his property, his office and his income** from anyone who shelters or protects a Jew after the date (11, §§ 4 and 6). A false entry in a crown register would have come on top (my judgment, no source). **The clerk risks the same, and it's his handwriting.** If one of them showed for a second that he knows it, the kindness would weigh what it weighed. It's rightly on the list for the historian.
+
+Scene 6 (the messenger) now matches how witnesses were really called back. "What the player doesn't know, and nobody will ever know: whether he'll say it again" is fair: the files I saw show people who confirmed, and I have no case from Segovia of one who backed out.
+
+---
+
+*Below: the check of the draft before this one (`cd274571`), with the answers to the eight questions.*
+
 ## A mistake of mine first
 
 I said nobody but the court knew about the edict at Pesach. **That's too strong.** Ten years later a man told the Inquisition that at **Pesach 1492**, in Soria, a converso came into a Jew's house, found him teaching his son to pray, and said: see to your property and to how you'll leave, and whatever anyone tells you, don't turn Christian, because then they'll look for a way to put you in the fire (28). A memory after ten years, but it means **rumors may have run ahead of the crier.** The script needn't change: nobody in it says they'd heard nothing. Vellida may well have heard something and not said so.
@@ -28,7 +46,7 @@ I said nobody but the court knew about the edict at Pesach. **That's too strong.
 |---|---|---|
 | 3 · 160 | **wrong** | "At the top of this town": his house was in the Jews' quarter, on the main street. Oro has passed it every day. |
 | 6 · 405–431 | **wrong** | Nobody signs for the Inquisition in a lane at night, and nobody tells a witness when an arrest is planned. **But witnesses were called back weeks later to confirm what they'd said** (22). So a messenger: "You're to come and say it once more." "When?" "After San Lorenzo." "And then?" Silence. All three things the player must hear still come through. |
-| 6 · 405 | unlikely | Moonlight: that night the moon set around midnight. Early in the night it works. **On 4 August (scene 9) it's nearly full.** |
+| 6 · 405 | unlikely | Moonlight: that night the moon, a third lit, set **at about 21:45 by the sundial**, under three hours after sunset (corrected: I had written "around midnight"; the place session found it, and a second calculation agrees). After that it's dark. **On 4 August (scene 9) it's nearly full.** |
 | 7 · 474 | for the rabbi | Tambourines on 7 Av, in the Nine Days. "The rabbis have said to sing" is in the source, but someone should be surprised that it's this week. |
 | 8 · 511 | **wrong** | "The whole quarter": many left from early July on. "Whoever's left." |
 | 8 · 521 | **unlikely** | A man shaving on Wednesday or Thursday of that week. Make him Friday's. |

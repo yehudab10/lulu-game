@@ -35,3 +35,22 @@ Three kinds of telling. **They're kept apart on purpose, and the game shouldn't 
 **Best sources:** Shemos 1–15 with Rashi and Ramban · Sotah 11–12, Shemos Rabbah, the Haggadah · J. Hoffmeier, *Israel in Egypt* (for) and I. Finkelstein & N. Silberman, *The Bible Unearthed* (against), read together (neither read for this).
 
 **Ask:** a rabbi, before a line is written. How may the lamb, the blood and the matzah be shown at all?
+
+---
+
+# Check of the outline (`script/1-outline.md`)
+
+Checked against the text of the Torah and the Gemara as far as I could open them. A rabbi decides; this only says where the questions are. **Numbers 1 to 4 will be noticed by every frum player.**
+
+1. **Nobody was looking for baby boys six years ago (scene 3).** Moshe is eighty at the Exodus (Shemos 7:7), and the decree belongs to the time of his birth; the Gemara says it was cancelled the very day he was put into the water (Sotah 12b). [C, that the texts say so] So Meryt can't have hidden Atara's baby.
+   *Way out, and I think it's better:* **the baby in the basket was Atara's father.** He's about eighty. It was Meryt's **grandmother** who passed him through the wall. The debt is two generations old, both women grew up with the story, and the old man with the sandals is the child who was saved. The basket Meryt gives back in the morning was his.
+2. **They may not have been hauling straw any more (scene 1).** "On New Year the bondage of our ancestors in Egypt ceased; in Nisan they were redeemed" (Rosh Hashana 11a; read, [Soncino](https://halakhah.com/pdf/moed/Rosh_HaShanah.pdf)): half a year before they left. [T] Straw on the last day contradicts that. The Torah itself doesn't say. Either the straw is a memory, or they gather it now for themselves, for the animals, out of habit: *nobody's told their hands.*
+3. **Nobody goes out before morning (scene 8).** "None of you shall go out of the door of his house until the morning" (12:22), and they left "on the morrow", in the sight of all Egypt (Bamidbar 33:3). So **not "still dark": first light**, or the door stays shut until then.
+4. **Meryt has had nine plagues (scene 3).** Laughing at the wall at noon, on that day? Her animals are dead, her field is beaten flat, and she's just sat three days in the dark while there was light on the other side (10:23). The friendship has to have survived that. If they do laugh, it's the bravest thing in the chapter. She may also have less straw to drop than Atara.
+5. **Her boy at the door (scene 7).** The midrash exists: Egyptians who were afraid brought their firstborn and asked to be let in for the night, and some were let in, and it didn't help (Shemos Rabbah 18:2, [text](https://www.sefaria.org/Shemot_Rabbah.18); **read in a summary**). So by the midrash the door may open. Whether the game may, only the rabbi.
+6. **"Forty years ago they were promised it before."** Bearable, and there's something like it: Chazal tell of men of Ephraim who reckoned wrongly, left **thirty years too early**, and were killed (Sanhedrin 92b, with the note; read, [Soncino](https://halakhah.com/sanhedrin/sanhedrin_92.html)). [T] **Say thirty, and he didn't go with them.** That's why he doesn't believe it and why he still has the sandals.
+7. **Slaves and Egyptians wall to wall.** The Torah has both: they live apart in Goshen, where the flies and the hail didn't come (8:18; 9:26), and they have Egyptian neighbors, and even lodgers in the house (3:22; 11:2). So a mixed row is fine **at the edge**. Archaeology: workmen's villages of small houses in rows with shared walls are known; a mixed row of slaves and poor Egyptians isn't, that's invented. [L]
+8. **Meryt**: very good. It means "beloved" and was very common in the New Kingdom. [C]
+9. **The lamb.** Four days in the house: the text (12:3–6). It's killed on the last afternoon, roasted and eaten that night, by everyone, the children too. The outline leaves that out, and the player will ask **where the lamb is**. Leaving a silence there may be right. Not noticing would be wrong.
+10. **Missing from the text:** the bitter herbs, the matzah eaten standing, the hyssop. And the small household that shares with a neighbor (12:4), who can't be Meryt (12:43).
+

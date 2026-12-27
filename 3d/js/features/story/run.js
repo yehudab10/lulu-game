@@ -1,0 +1,82 @@
+// features/story/run.js — plays a chapter's script (plain data; the words are listed in check.js › VERBS) on the stage. Every wait is on the stage's own clock and dies with the map.
+import { talk } from "./talk.js";
+import { sound } from "./sound.js";
+import { hold } from "./hold.js";
+import { input } from "../../input.js";
+import { makeMoves } from "./moves.js";
+import { sees, RAD } from "./solids.js";
+const NEAR = 1.1, HELP = 30;            // (m: "she's there" · s without getting anywhere: the hand offers to take her)
+
+export function makeRun(G) {
+    const script = G.chapter.script, facts = G.facts, name = id => (id === "her" && G.who && G.who !== "her" ? script.cast[G.who].name : id === "her" ? (script.her || {}).name || "" : (script.cast[id] || {}).name || ""), thingName = id => script.things[id].name, holds = c => Object.entries(c).every(([k, v]) => { const f = facts[k] ?? 0; return Array.isArray(v) ? f >= v[0] && f <= v[1] : f === (v === true ? 1 : v === false ? 0 : v); }), setAll = o => { for (const [k, v] of Object.entries(o || {})) facts[k] = v === true ? 1 : v === false ? 0 : v; };
+    const TO = Symbol("to"), go = scene => ({ [TO]: scene });
+    /** She walks somewhere herself: the goal is written, a small ring shows where. Going nowhere for a while = the hand offers to take her there (nobody is stuck because of a thumb). */
+    async function reach(spot, say, near = NEAR, auto = 0) {
+        const [x, z] = G.at(spot); G.walk(true); talk.goal(say); G.mark = [x, z]; let best = 1e9, t = 0, idle = 0;
+        await G.until(dt => { idle = G.her.speed > 0.1 ? 0 : idle + dt; if (auto && idle > auto) { G.walk(false); G.stroll(G.her, spot, 0.9).catch(() => { }); auto = 0; } const q = Math.hypot(G.her.x - x, G.her.z - z); if (q < near) return true; if (q < best - 0.4) { best = q; t = 0; } else t += dt; if (t > HELP) G.offer("help", "Take me there", () => { G.fadeNow(1); G.her.put(x, z, G.her.face); G.camera.behind(G.her.face); G.fade(0, 0.8); }); return false; });
+        G.unoffer("help"); G.mark = null; talk.goal(""); G.walk(false);
+    }
+    async function use(spot, label, near = 1.3) { const [x, z] = G.at(spot); G.walk(true); await G.until(() => { const q = Math.hypot(G.her.x - x, G.her.z - z); if (q < near) G.offer("use", label, () => { G.used = true; }); else G.unoffer("use"); if (G.used) { G.used = false; return true; } return false; }); G.unoffer("use"); G.walk(false); }
+    /** What she takes along: each thing can be taken and put back, two at the most, until she walks to `until`. Nothing says what is right. */
+    async function pack(b) {
+        const [ux, uz] = G.at(b.until); G.walk(true); talk.goal(b.goal); G.mark = [ux, uz]; let left = false; const max = b.max || 2;
+        await G.until(() => {
+            const T = b.pack.map(id => { const c = G.carry.includes(id), p = c ? G.at(G.home[id]) : G.at(G.things.get(id).at); return { id, c, q: Math.hypot(G.her.x - p[0], G.her.z - p[1]) }; }).filter(t => t.q < 1.25).sort((a, c) => a.c - c.c || a.q - c.q), t = T[0], out = Math.hypot(G.her.x - ux, G.her.z - uz) < 1.2;
+            if (out) { if (!left) G.offer("use", "Go", () => { left = true; }); } else if (t && t.c) G.offer("use", `Put back ${thingName(t.id)}`, () => { G.drop(t.id, G.home[t.id]); sound.one("cloth"); }); else if (t && G.carry.length < max) G.offer("use", `Take ${thingName(t.id)}`, () => { G.take(t.id); sound.one("cloth"); }); else if (t) G.offer("use", "Your hands are full", null); else G.unoffer("use");
+            return left; });
+        G.unoffer("use"); G.mark = null; talk.goal(""); G.walk(false); for (const id of b.pack) facts["has_" + id] = G.carry.includes(id) ? 1 : 0;
+    }
+    /** She hides, others look. They walk their way once; seen for long enough = found. Both go on with the story. `gentle` (❚❚ menu) = they notice half as fast. */
+    async function hide(b) {
+        const H = b.hide, spots = H.spots.map(s => G.at(s)), by = Object.entries(H.by || {}).map(([id, d]) => ({ f: G.folk.get(id), d: { see: 6, cone: 0.85, ...d } })); let inn = -1, sus = 0, t = 0, found = false; G.walk(true); talk.goal(b.goal || "Hide.");
+        for (const w of by) (async () => { for (const s of w.d.path || []) { await G.stroll(w.f, s, w.d.speed || 1.1); await G.sleep(w.d.look ?? 1.2); } w.done = true; })().catch(() => { });
+        await G.until(dt => {
+            t += dt; const near = spots.findIndex(p => Math.hypot(p[0] - G.her.x, p[1] - G.her.z) < 1); if (inn < 0 && near >= 0) G.offer("use", "Hide", () => { inn = near; G.walk(false); G.her.put(spots[near][0], spots[near][1], G.her.face); G.her.pose("crouch"); talk.goal(""); }); else if (inn >= 0 && t > 1) G.offer("use", "Come out", () => { inn = -1; G.walk(true); G.her.pose(null); }); else G.unoffer("use");
+            let s = 0; for (const w of by) { const q = Math.hypot(G.her.x - w.f.x, G.her.z - w.f.z); s = Math.max(s, inn >= 0 ? (q < 0.8 ? 0.5 : 0) : sees(G.solids, w.d, w.f.x, w.f.z, w.f.h, G.her.x, G.her.z, false, w.f.y, G.her.y)); if (s > 0.2 && q < w.d.see) w.f.p.look(G.her.x, G.her.y + 1.4, G.her.z); else w.f.p.look(null); }
+            sus = Math.max(0, Math.min(1, sus + (s > 0 ? (0.35 + s) * (G.set.gentle ? 0.4 : 0.8) : -0.4) * dt)); G.seen = sus; found = sus >= 1; return found || (by.length && by.every(w => w.done)) || t > (H.secs || 60);
+        });
+        G.seen = 0; G.unoffer("use"); talk.goal(""); G.walk(false); for (const w of by) { w.f.p.look(null); G.halt(w.f); } G.her.pose(null); return found ? b.found : b.unseen;
+    }
+    /** A handful of things to do in any order: { tasks: [{ at, t, id, then }], goal, idle }. After `idle` seconds without one the next is done around her (nobody has to). */
+    async function tasks(b, id) {
+        const left = [...b.tasks]; let first = true; while (left.length) { let t = 0, pick = null; talk.goal(first ? b.goal || "" : ""); G.walk(true);
+            await G.until(dt => { t += dt; const near = left.map(k => { const p = G.at(k.at); return { k, q: Math.hypot(G.her.x - p[0], G.her.z - p[1]) }; }).filter(n => n.q < (n.k.near || 1.2)).sort((p, q) => p.q - q.q)[0]; if (near) G.offer("use", near.k.t, () => { pick = near.k; }); else G.unoffer("use"); if (t > (b.idle || 40) && !talk.open) pick = pick || left[0]; return !!pick; });
+            first = false; G.unoffer("use"); G.walk(false); talk.goal(""); left.splice(left.indexOf(pick), 1); facts["did_" + pick.id] = 1; const r = await beats(pick.then || [], id); if (r) return r; } return null;
+    }
+    /** A slow steady pull (hold); a jerk doesn't do it, letting go loses a little. */
+    async function pull(b) { let k = 0; const near = b.at ? G.at(b.at) : null; if (near) await reach(b.at, b.goal, 1.1); await G.until(dt => { k = Math.max(0, k + (hold.down ? dt / (b.secs || 1.8) : -dt * 0.35)); G.pulled = Math.min(1, k); G.offer("use", b.pull, null); return k >= 1; }); G.unoffer("use"); G.pulled = 0; }
+    /** Something small rolls: { roll: thing, by: [spots], secs }. */
+    async function roll(b) { const T = G.things.get(b.roll), P = b.by.map(s => G.at(s)), o = T.obj, L = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), all = L.reduce((x, y) => x + y, 0); let t = 0; await G.until(dt => { t = Math.min(1, t + dt / (b.secs || 4)); let s = all * (1 - (1 - t) ** 2), i = 0; while (i < L.length - 1 && s > L[i]) s -= L[i++]; const q = Math.min(1, s / L[i]); o.position.set(P[i][0] + (P[i + 1][0] - P[i][0]) * q, G.y(P[i][0], P[i][1]) + 0.03 + Math.abs(Math.sin(s * 14)) * 0.008, P[i][1] + (P[i + 1][1] - P[i][1]) * q); o.rotation.set(0, s * 3, s * 26); return t >= 1; }); T.at = b.by.at(-1); }
+    /** The stone on the table: twist and let go, each time it runs longer, whatever she does. { turn: thing, each: [[beats] …] } */
+    async function turn(b, id) { const o = G.things.get(b.turn).obj, y = o.position.y; let w = 0, a = 0; for (let n = 0; n < b.each.length; n++) { let idle = 0, was = false; await G.until(dt => { idle += dt; if (idle > 20 && !n) G.offer("use", b.t || "Turn it", null); const go = was && !hold.down || idle > (n ? 14 : 28); was = hold.down; return go; }); G.unoffer("use"); w = 1; const run = 1.6 + n * 1.1; sound.one("step", 0.35); facts.turns = n + 1; await G.until(dt => { w -= dt / run; a += dt * (6 + 26 * Math.max(0, w)); o.rotation.set(0, a, (1 - Math.max(0, w)) ** 2 * 0.5 * Math.sin(a * 0.7)); o.position.y = y; return n === b.each.length - 1 ? w < 0.35 : w <= 0; }); if (n < b.each.length - 1) { o.rotation.z = 1.2; sound.one("step", 0.5); } const r = await beats(b.each[n], id); if (r) return r; } return null; }
+    const M = makeMoves(G, { script, facts, name, thingName, beats: (B, id) => beats(B, id) }); G.handBack = def => M.hand(def);
+    async function beat(b, i, id) {
+        hold.release();        // (a tap that stood for "held" ends with what it was meant for)
+        if (b.set && !b.choose) setAll(b.set);
+        if (b.say) { const [w, t] = b.say; G.speaks(w, true); G.turnTo(w); await talk.say(name(w), t); await G.read(); G.speaks(w, false); }
+        else if (b.think) { await talk.say("", b.think, true); await G.read(); }
+        else if (b.note) { talk.note(b.note, b.secs || Math.max(3, b.note.length * 0.08)); await G.until(() => !talk.noteUp()); await G.sleep(0.4); }
+        else if (b.choose) { if (b.who) G.speaks(b.who, false); const n = await talk.ask(b.who ? name(b.who) : "", b.ask || "", b.choose.map(c => c.t)); await G.read(); const c = b.choose[n]; facts["chose_" + b.id] = c.id || n; setAll(c.set); if (c.then) { const r = await beats(c.then, id); if (r) return r; } if (c.to) return go(c.to); }
+        else if (b.tell) { if (b.to) G.turnTo(b.to); G.speaks("her", true); const said = talk.tell(b.who === false ? "" : name("her"), b.tell, { again: b.again ? (b.to ? name(b.to) + ": " : "") + b.again : "", stay: b.stay || !!b.or }); if (b.or) { let push = 0; G.stick(true); const take = () => { if (talk.telling) talk.telling.took = true; }; await G.until(dt => { if (!talk.telling) return true; G.offer("or", b.or, take, "←→"); push = Math.hypot(input.moveX, input.moveY) > 0.6 && !hold.down ? push + dt : 0; if (push > 0.7) take(); return false; }); G.unoffer("or"); G.stick(false); }
+            const n = await said; facts["took_" + b.id] = n < 0 ? 1 : 0; facts["told_" + b.id] = Math.max(0, n); await G.read(); G.speaks("her", false); if (b.then) { const L = b.then[Math.min(facts["told_" + b.id], b.then.length - 1)]; if (L) return beats(L, id); } }
+        else if ("spin" in b) { b.spin === "no" ? await G.refuse(b.secs || 0) : G.spinning(b.spin); } else if (b.tremble) G.spin.tremble(b.tremble, b.secs || 6); else if (b.knots) { G.spin.knot(b.knots); await G.until(() => G.spin.felt >= b.knots && G.spin.twist <= 0); G.spin.knot(0); }
+        else if (b.lumps) { const L = G.spin.thread.slice(); if (!L.length && b.none) return beats(b.none, id); for (const x of L) if (b.lumps[x]) { const r = await beats(b.lumps[x], id); if (r) return r; } }
+        else if (b.listen) await M.listen(b); else if (b.blend) return M.blend(b, id); else if (b.bundle) await M.bundle(b); else if ("hand" in b) M.hand(b);
+        else if (b.tasks) return tasks(b, id); else if (b.pull) await pull(b); else if (b.roll) await roll(b); else if (b.turn) return turn(b, id); else if (b.noise) for (const [k, v] of Object.entries(b.noise)) G.noise(k, v); else if (b.drop) G.drop(b.drop, b.at); else if (b.hidden) G.binThing(b.hidden); else if (b.become) G.become(b.become, b.was); else if (b.led) await M.led(b);
+        else if (b.go) await reach(b.go, b.goal, b.near, b.auto); else if (b.take) { const t = G.things.get(b.take); await reach(t.at, b.goal, 1.2); await use(t.at, `Take ${thingName(b.take)}`); G.take(b.take); sound.one("cloth"); facts["has_" + b.take] = 1; }
+        else if (b.put) { await reach(b.at, b.goal, 1.2); await use(b.at, `Put down ${thingName(b.put)}`); G.drop(b.put, b.at); sound.one("cloth"); facts["has_" + b.put] = 0; } else if (b.pack) await pack(b);
+        else if (b.walk) { const p = G.stroll(G.folk.get(b.walk) || G.her, b.to, b.speed || 1.1); if (b.wait !== false) await p; else p.catch(() => { }); } else if (b.face) { if (b.face === "her") G.her.face = G.toward(G.her, b.to); else { const f = G.folk.get(b.face); f.h = G.toward(f, b.to); } }
+        else if (b.pose) (b.pose === "her" ? G.her : G.folk.get(b.pose)).pose(b.as || "stand"); else if (b.place) { const p = G.at(b.at); if (b.place === "her") { G.her.put(p[0], p[1], (p[2] || 0) * RAD); G.camera.behind(G.her.face); } else G.stand(b.place, b.at); } else if (b.gone) G.leave(b.gone);
+        else if (b.hide) return beats(await hide(b), id); else if ("crowd" in b) G.crowd(b.crowd); else if (b.light) G.light(b.light, b.secs || 0); else if ("bed" in b) G.bed(b.bed, b.secs); else if (b.sound) sound.one(b.sound, b.vol);
+        else if (b.cam) G.shot(b.cam === "free" ? null : b.cam, b.secs || 0); else if (b.fade) { await G.fade(b.fade === "out" ? 1 : 0, b.secs || 1); } else if (b.wait) await G.sleep(b.wait);
+        else if (b.if) return beats((holds(b.if) ? b.then : b.else) || [], id); else if (b.to) return go(b.to); else if (b.next) G.ahead(b.next); else if (b.quiet) G.quiet(id, i + 1); else if (b.map) return go(["map", b.map]); else if (b.end) return go(["end"]);
+        return null;
+    }
+    async function beats(B, id, from = 0) { for (let i = from; i < B.length; i++) { const r = await beat(B[i], i, id); if (r) return r; } return null; }
+    return {
+        /** The whole chapter from a scene (and a beat of it) on → ["map", id] | ["end"] */
+        async play(id, i = 0, stood = null) {
+            for (;;) { const s = script.scenes[id]; if (!s) throw new Error(`no scene "${id}"`); await G.setScene(id, s, stood); if (!stood || !i) { i = 0; G.quiet(id, 0); } const r = await beats(s.beats, id, i); stood = null; i = 0; if (!r) throw new Error(`scene "${id}" has no way on`); if (Array.isArray(r[TO])) return r[TO]; await G.fade(1, 0.8); id = r[TO]; }
+        },
+    };
+}
