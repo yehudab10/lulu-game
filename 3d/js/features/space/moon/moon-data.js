@@ -1,9 +1,9 @@
 // features/space/moon/moon-data.js: 🌙 the moon, the shared part: the switch, the names, the measures. What two parts need stands HERE; words and numbers of one part stand in its own file
 // (far-data.js, ground-data.js, there-data.js). Pure (tests import it in node). Plan and contracts: 3d/docs/next/ci-moon.md.
 
-/** OFF for players until the whole of it is there and beautiful. `?moon=1` on for a page, `?moon=0` off. */
+/** ON for players since 2026-12-27. `?moon=0` off for a page: the ordinary trip and nothing else. */
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("moon") : null;
-export const SWITCH = { on: Q === "1" || (Q !== "0" && false) };
+export const SWITCH = { on: Q !== "0" };
 
 export const NM = { rocket: "the Longer Schlep", place: "the moon", sub: "very very far" };
 
