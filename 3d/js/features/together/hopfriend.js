@@ -72,7 +72,7 @@ async function ride(c) {
         if (ctx.state !== "playing" && ctx.state !== "footRun") continue;
         const why = ctx.openworld.ride(uid);
         if (!why) { S.want = null; return true; }
-        if (/taken|passenger|game/i.test(why)) { S.want = null; say(why); return false; }
+        if (/seat|passenger|game/i.test(why)) { S.want = null; say(why); return false; }
     }
     S.want = null;
     return false;

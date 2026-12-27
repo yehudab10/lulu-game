@@ -273,6 +273,7 @@ function start(reason = "carWreck", opts = {}) {
     // (her car out past the fence line — it drives the fields to 70 m: the fence lets her walk round it)
     const outD = Math.abs(rd.nearest(F.hopTo.x, F.hopTo.z, near.s, {}).d);
     if (outD > B.EDGE.fence - 1.5) F.outLim = Math.min(76, outD + 3);
+    if (opts.outOf) { const d = Math.abs(rd.nearest(opts.outOf.v.x, opts.outOf.v.z, near.s, {}).d); if (d > B.EDGE.fence - 3) F.outLim = Math.min(76, d + 5); }      // (…or her friend's, out there)
     // 🚪 out through a door (ci/cardoors): she steps out of her stopped car on the side that's clear
     if (opts.outOf) outOfTheirs(F, opts.outOf);
     else if (F.car && !opts.at && !opts.noIntro && DOOR_OUT.has(reason) && !opts.crash) doorOut(F, h);
