@@ -25,7 +25,7 @@ Checked against `3-spain.md`. Lines are those of `script/3-spain.md` at commit `
 12. **"Eight months" (l. 813).** One chronicle says eight; Bernáldez, Capsali and an anonymous Jew say six. Take six.
 13. **The friar: "You could sleep at home tonight" (l. 513).** Their houses are sold. He may believe it, but Mosé would know better, and it's a line for him. (Getting houses back became law only in November.)
 14. **The key (l. 467, 886).** Exiles carrying house keys is a later legend. She has sold the house; the key is Ximena's. "What does it open?" "Nothing." handles it wisely, but a historian will still stop there. I'd leave it in the door.
-15. **The third ladder (l. 339)** ends at Oro's shoulder, but Sol left at nineteen, fully grown. Either Sol is small, or someone stopped measuring earlier. And whoever crosses out a daughter would she leave the marks? (That she only hung a coat over them is good.)
+15. **The third ladder (l. 339)** ends at Oro's shoulder, but Sol left at nineteen, fully grown. Either Sol is small, or someone stopped measuring earlier. (That Vellida only hung a coat over the marks, and didn't scrape them off, is good.)
 16. **Sitting shiva for a baptized child (l. 11, 588):** the custom is known, but argued about. For the rabbi.
 17. **Sol going to Portugal (ending 3):** she's a baptized Christian on the run. Portugal had ordered Castilian conversos out in 1488. That's why she has to stay under the shawl on **both** sides of the stream.
 
@@ -44,7 +44,7 @@ Checked against `3-spain.md`. Lines are those of `script/3-spain.md` at commit `
 
 ## Not in it yet, and it's true
 
-- **Weddings.** Families married off everyone over twelve before leaving. A wedding heard through the wall in scene 4, and a bride hardly older than Luna's big cousin would be.
+- **Weddings.** Families married off everyone over twelve before leaving. A wedding heard through the wall in scene 4, the bride thirteen, would be enough.
 - **Fish.** Since 1488 Jews weren't allowed to buy it on Fridays.
 - **Pesach.** It was over two weeks before the crier, and the order had been signed before it. Vellida: "And we cleaned."
 - **An officer of the town.** He pressed for the date to be kept. Nobody in authority appears by the stream; a rider who looks across once a day would be enough.
