@@ -8,12 +8,14 @@ import * as THREE from "three";
 import { ctx, css, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { pick } from "../interiors/engine.js";
-import { openCard, cardTick, closeCard, cardOpen, cardSay } from "../shops/card.js";
+import { openCard, cardTick, closeCard, cardOpen, cardSay, repaint } from "../shops/card.js";
 import { SLOTS, LULU, pieceById, BASE, OWN } from "./data.js";
 import { S, current, owns, wear, dress, clean } from "./wear.js";
 import { changeAnim, besideCard, walkPath } from "./stage.js";
 import { tagOf as limitedTag } from "./limited.js";
 import { garment } from "./art.js";
+import { kindOf, KINDS, lookPic } from "./kinds.js";
+import { LOOKS } from "./newcuts.js";
 
 // The card never stands in front of her: on a phone held upright (or any tall screen) it is the lower part, she the upper one; on its side, on a computer and a TV it is the right part, she the
 // left one (stage.js › besideCard frames her in what's left). Only the clothes scroll; the buttons are always in reach.
@@ -33,7 +35,10 @@ body:has(.screen > .closet-card) .day-chip { visibility: hidden; }          /* (
 @media (max-width: 560px) { .card.decor-card.shops-card.closet-card .menu { flex-wrap: nowrap; gap: 5px; } .card.decor-card.shops-card.closet-card .menu .btn { padding: 7px 8px; font-size: 13px; } }
 `);
 
-export const MAX_LOOKS = 3;
+export const MAX_LOOKS = 6;
+/** What a saved look can be called: ✏️ goes through them (a pad has no keyboard); its first name is what the shop calls it, or the next one here. */
+const NAMES = ["Everyday", "Sunday", "Work", "Shabbos", "A simcha", "Errands", "Comfy", "Fancy", "The lucky one", "Don't ask"];
+const nameOf = (o, i) => (o && typeof o.nm === "string" && o.nm ? o.nm.slice(0, 24) : `Look ${i + 1}`);
 const W = 1.05, D = 0.55, H = 2.05;
 
 /** Build the wardrobe at (x, z) facing ry (0 = doors toward +z) + its collider + the ✋ spot in front of it. */
@@ -89,38 +94,44 @@ async function openCloset(rt) {
     // she turns to the camera (the room's front: the mirror), the open closet beside her, in the part of the screen the card leaves free
     const lensBack = besideCard(rt, () => (cardOpen() ? document.querySelector("#screenCard") : null));
     const before = current();
-    let look = Object.assign({}, before), apply = false, box = false;
+    let look = Object.assign({}, before), apply = false, box = false, again = false; rt.data.sawLook = false;
     const preview = () => dress(rt.lulu.obj, look);
     const tiles = [];
-    S.saved.slice(0, MAX_LOOKS).forEach((o, i) => tiles.push({ id: "look" + i, icon: "⭐", name: `Look ${i + 1}`, desc: () => describe(clean(o)),
-        tag: () => (sameLook(look, clean(o)) ? "On" : ""), state: () => "owned", act: () => { look = keepOwned(clean(o)); preview(); } }));
+    // (a saved look: moving onto it shows it on her, one press wears it)
+    const at = id => (/^look\d$/.test(id || "") ? +id.slice(4) : -1), saved = i => S.saved[i];
+    S.saved.slice(0, MAX_LOOKS).forEach((o, i) => tiles.push({ id: "look" + i, icon: lookPic(Object.values(clean(o)).map(pieceById)), name: nameOf(o, i), kinds: ["saved"], desc: () => `<b>${nameOf(o, i)}</b> · ${describe(clean(o))}`,
+        tag: () => (sameLook(before, clean(o)) ? "On" : "Wear it"), state: () => "owned", act: () => { look = keepOwned(clean(o)); apply = true; closeCard(true); } }));
     for (const sl of SLOTS) {
         const mine = S.owned.map(pieceById).filter(p => p && p.slot === sl.id && p.shop !== "own");
         const own = OWN.map(pieceById).find(p => p.slot === sl.id);
         if (own) {
             // her own piece is always there (the original look) — wearing it = no shop piece in that slot
             tiles.push({ id: own.id, dot: own.color, icon: garment(own), name: own.name, desc: () => `<b>${own.brand}</b> · ${own.line}`, state: () => "owned",
-                tag: () => (!look[sl.id] || look[sl.id] === own.id ? "On" : "Mine"), act: () => { delete look[sl.id]; preview(); } });
+                tag: () => (!look[sl.id] || look[sl.id] === own.id ? "On" : "Mine"), kinds: [kindOf(own)], act: () => { delete look[sl.id]; preview(); } });
         } else if (mine.length) {
             tiles.push({ id: "plain:" + sl.id, icon: sl.icon, name: sl.id === "outer" ? "No coat" : "No extra",
-                desc: () => (sl.id === "outer" ? "Nothing over it." : "Nothing extra."), state: () => "owned", tag: () => (!look[sl.id] ? "On" : ""),
+                desc: () => (sl.id === "outer" ? "Nothing over it." : "Nothing extra."), state: () => "owned", tag: () => (!look[sl.id] ? "On" : ""), kinds: sl.id === "outer" ? ["coats"] : ["bags", "head", "more"],
                 act: () => { delete look[sl.id]; preview(); } });
         }
         for (const p of mine) {
             const lt = () => limitedTag(p.id);          // (👜 a numbered piece: "No. 17 of 50")
             tiles.push({ id: p.id, dot: p.color, icon: garment(p), name: p.name, desc: () => `<b>${p.brand}</b> · ${lt() ? `<b>${lt().line}</b> ` : ""}${p.line}`, state: () => "owned",
-                tag: () => (look[sl.id] === p.id ? "On" : lt() ? lt().tag : ""), act: () => { look[sl.id] = p.id; preview(); } });
+                tag: () => (look[sl.id] === p.id ? "On" : lt() ? lt().tag : ""), kinds: [kindOf(p)], act: () => { look[sl.id] = p.id; if (sl.id === "skirt" && (pieceById(look.top) || {}).whole) delete look.top; preview(); } });
         }
     }
     await rt.runMode({
         start() {
             openCard({
                 title: "👗 My closet", tiles, focus: tiles[0].id, cls: "closet-card",
+                filters: [{ id: "all", label: "All" }, ...(S.saved.length ? [{ id: "saved", label: "⭐ My looks" }] : []), ...Object.keys(KINDS).filter(k => tiles.some(t => (t.kinds || []).includes(k))).map(k => ({ id: k, label: KINDS[k] }))],
+                onFocus: id => { const i = at(id); if (i >= 0) dress(rt.lulu.obj, keepOwned(clean(saved(i)))); else if (rt.data.sawLook) preview(); rt.data.sawLook = i >= 0; },
                 buttons: [
-                    { id: "on", label: "👗 Put it on", action: () => { apply = true; closeCard(true); } },
+                    { id: "on", label: "👗 Put it on", action: id => { if (at(id) >= 0) look = keepOwned(clean(saved(at(id)))); apply = true; closeCard(true); } },
                     { id: "box", label: "💎 Jewelry box", visible: () => !!(ctx.jewels && ctx.jewels.on && ctx.jewels.count() > 0), action: () => { box = true; closeCard(true); } },          // (features/jewels/box.js)
-                    { id: "save", label: () => (S.saved.length >= MAX_LOOKS ? "💾 Save (replaces 1)" : "💾 Save look"),
-                        visible: () => Object.keys(look).length > 0, action: () => { saveLook(look); cardSay(`Saved as a look. ⭐`); } },
+                    { id: "name", label: "✏️ Name", visible: id => at(id) >= 0, action: id => { const o = saved(at(id)), k = NAMES.indexOf(o.nm); o.nm = NAMES[(k + 1) % NAMES.length]; saveSoon(); const b = document.querySelector(`#screenCard [data-opt="${id}"] b`), t = tiles.find(q => q.id === id); t.name = o.nm; if (b) b.textContent = o.nm; repaint(); } },
+                    { id: "save", label: id => (at(id) >= 0 ? "🗑️ Forget it" : "💾 Save look"), visible: id => at(id) >= 0 || Object.keys(look).length > 0,
+                        action: id => { if (at(id) >= 0) { S.saved.splice(at(id), 1); saveSoon(); again = true; closeCard(true); return; }
+                            if (S.saved.length >= MAX_LOOKS && !S.saved.some(q => sameLook(clean(q), look))) { cardSay(`That's ${MAX_LOOKS} looks. Forget one of them first.`); return; } saveLook(look); cardSay(`Saved as "${nameOf(S.saved[S.saved.length - 1], S.saved.length - 1)}". ⭐`); } },
                 ],
             });
         },
@@ -136,6 +147,7 @@ async function openCloset(rt) {
         await rt.wait(0.9);
         if (rt.disposed) { lensBack(); return; }
     } else dress(rt.lulu.obj, before);          // (a preview she didn't keep: back to what she has on)
+    if (again) { lensBack(); rt.faceTo = null; return openCloset(rt); }
     if (box) { lensBack(); await ctx.jewels.openBox(rt); if (rt.disposed) return; }
     C.want = 0;
     lensBack();
@@ -149,11 +161,12 @@ function describe(o) {
     const names = Object.values(o).map(id => (pieceById(id) || {}).name).filter(Boolean);
     return names.length ? names.join(" · ") : "Her usual look.";
 }
-/** Keep a look (≤ 3: a fourth replaces the oldest). */
+/** Keep a look (≤ MAX_LOOKS; the closet asks her to forget one first). It gets a name: the shop's own for a whole look, else the next of NAMES nobody has yet. */
 export function saveLook(o) {
     const c = clean(o);
     if (!Object.keys(c).length) return false;
     if (S.saved.some(s => sameLook(clean(s), c))) return true;
+    const l = Object.values(LOOKS).flat().find(q => q.pieces.every(id => Object.values(c).includes(id))), used = S.saved.map(s => s.nm); c.nm = l ? l.name : NAMES.find(n => !used.includes(n)) || NAMES[0];
     S.saved.push(c);
     while (S.saved.length > MAX_LOOKS) S.saved.shift();
     saveSoon();

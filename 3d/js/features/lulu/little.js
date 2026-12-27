@@ -45,7 +45,7 @@ function writeDown(p, look, face) {
     return out;
 }
 const shape = o => { const geo = new THREE.BufferGeometry(), f = (k, l) => geo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(l), 3)); f("position", o.p); f("normal", o.n); f("color", o.c); geo.setIndex(o.i); geo.computeBoundingSphere(); return geo; };
-const NOT_HERE = new Set(["legs", "coffee", "pocketbook"]);          // (under the seat; or in a hand that is on the wheel)
+const NOT_HERE = new Set(["legs", "coffee", "pocketbook", "tote"]);          // (under the seat; or in a hand that is on the wheel)
 const NOTHING = shape({ p: [], n: [], c: [], i: [] });          // (a hair's color slot this outfit leaves out: the glasses pushed up in it)
 const shapes = parts => Object.fromEntries(Object.entries(parts).map(([s, o]) => [s, shape(o)]));
 const mesh = (name, s, geo, look) => { const m = new THREE.Mesh(geo, mat(NAMES[s], +s ? look.pal[s - 1] : "#ffffff")); m.castShadow = true; m.name = name + "_" + NAMES[s]; m.userData.slot = +s; return m; };
@@ -92,6 +92,8 @@ export const carWear = {
             return w.look.parts.some(([s]) => s === "camel" || s === "wool" || s === "trench" || s === "puffer" || s === "robe" || s === "cardigan") ? w.look.pal[6] : w.look.pal[2];
         });
     },
+    /** a car made too early, today's figure in its seat, and the new one is here now (party/remote.js makes it again, once) */
+    late(model) { if (!sure(() => true)) return false; let hers = false; model.traverse(o => { if (o.userData.hers) hers = true; }); return !hers; },
     debug: () => ({ worn: [...WORN].map(([k, w]) => [k, Math.round(w.ms)]), made: MADE.size }),
 };
 /** Is everything here to make her with? (Asked for the first time: the hairdos she doesn't wear are fetched.) */
