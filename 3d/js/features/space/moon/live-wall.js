@@ -16,13 +16,13 @@ export function panels(skip = new Set()) {
 export const ids = P => [...new Set(P.flatMap(p => p.ids))];
 export const ALL = PIC.concat(TITLE);
 
-const FRAG = `varying vec2 vUv; varying vec4 vP; uniform sampler2D tPic, tW; uniform float uT, uOn, uK, uAsp, uNew;
+const FRAG = `varying vec2 vUv; varying vec4 vP; uniform sampler2D tPic, tW; uniform float uT, uK, uAsp, uNew;
 float h1(float n) { return fract(sin(n * 91.7) * 43758.5); }
 vec4 row(float r, vec2 q) { if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return vec4(0.0); return texture2D(tW, vec2(q.x, 1.0 - (r + 1.0 - q.y) / 6.0)); }
 void main() {
     vec2 q = vUv, m = vP.yz; float asp = m.x / m.y, rows = floor(m.y * 2.2), r = floor(q.y * rows);
-    if (step(h1(r + 3.0) * 0.7, uOn * 1.05 - 0.02) < 0.5) discard;                     // (it comes on in strips, like the other one)
-    vec2 e = min(q, 1.0 - q) * m; vec3 col = vec3(0.0); float wob = uOn < 1.0 ? (h1(r + floor(uT * 24.0)) - 0.5) * 0.05 * (1.0 - uOn) : 0.0;
+    if (step(h1(r + 3.0) * 0.7, vP.w * 1.05 - 0.02) < 0.5) discard;                     // (it comes on in strips, like the other one)
+    vec2 e = min(q, 1.0 - q) * m; vec3 col = vec3(0.0); float wob = vP.w < 1.0 ? (h1(r + floor(uT * 24.0)) - 0.5) * 0.05 * (1.0 - vP.w) : 0.0;
     if (vP.x < 0.5) {
         vec2 p = q - 0.5; if (asp < uAsp) p.x *= asp / uAsp; else p.y *= uAsp / asp; vec3 c = texture2D(tPic, p + 0.5 + vec2(wob, 0.0)).rgb * uK; col = 1.0 - exp(-c * 0.98); col = mix(col, col * col * (3.0 - 2.0 * col), 0.45);
         float g = min(m.x, m.y * 1.35); // the words keep one size on every wall
@@ -37,14 +37,16 @@ void main() {
     #include <colorspace_fragment>
 }`;
 export function buildWall({ skip, pic = null, asp = 1.4 } = {}) {
-    const P = panels(skip), pos = [], uv = [], p3 = []; for (const p of P) for (const [A, B, y0, y1, v0, v1] of p.quads) for (const [q, y, u, v] of [[A, y0, 0, v0], [B, y0, 1, v0], [B, y1, 1, v1], [A, y0, 0, v0], [B, y1, 1, v1], [A, y1, 0, v1]]) { pos.push(q.x, y, q.z); uv.push(u, v); p3.push(p.kind, p.w, p.h, 0); }
+    const P = panels(skip), pos = [], uv = [], p3 = []; for (const p of P) for (const [A, B, y0, y1, v0, v1] of p.quads) for (const [q, y, u, v] of [[A, y0, 0, v0], [B, y0, 1, v0], [B, y1, 1, v1], [A, y0, 0, v0], [B, y1, 1, v1], [A, y1, 0, v1]]) { pos.push(q.x, y, q.z); uv.push(u, v); p3.push(p.kind, p.w, p.h, ALL.indexOf(p.ids[0])); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute("aP", new THREE.Float32BufferAttribute(p3, 4)); geo.computeBoundingSphere();
     const cv = document.createElement("canvas"); cv.width = SHEET[0]; cv.height = SHEET[1]; const g = cv.getContext("2d"), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const mat = new THREE.ShaderMaterial({ name: "MoonLiveWall", uniforms: { tPic: { value: pic }, tW: { value: tex }, uT: { value: 0 }, uOn: { value: 0 }, uK: { value: 1 }, uAsp: { value: asp }, uNew: { value: 0 } }, vertexShader: "attribute vec4 aP; varying vec2 vUv; varying vec4 vP; void main() { vUv = uv; vP = aP; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: FRAG });
+    const mat = new THREE.ShaderMaterial({ name: "MoonLiveWall", uniforms: { tPic: { value: pic }, tW: { value: tex }, uT: { value: 0 }, uOn: { value: 0 }, uK: { value: 1 }, uAsp: { value: asp }, uNew: { value: 0 }, uS: { value: ALL.map(() => 1) } }, vertexShader: `uniform float uOn, uS[${ALL.length}]; attribute vec4 aP; varying vec2 vUv; varying vec4 vP; void main() { vUv = uv; vP = vec4(aP.xyz, min(uOn, uS[int(aP.w + 0.5)])); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`, fragmentShader: FRAG });
     const mesh = new THREE.Mesh(geo, mat); mesh.name = "MoonLiveWall"; mesh.visible = false; mesh.renderOrder = -3; mesh.matrixAutoUpdate = false; let key = "";
     const say = (s, r, y, h, o = {}) => { g.font = `900 ${h}px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; const Y = r * ROW + y; if (o.line !== 0) { g.lineWidth = o.line || 16; g.strokeStyle = "#0B0E1A"; g.strokeText(s, SHEET[0] / 2, Y, 990); } g.fillStyle = o.ink || "#FFF8EE"; if (o.stretch) { g.save(); g.translate(SHEET[0] / 2, Y); g.scale(o.stretch, 1); g.fillText(s, 0, 0, 990 / o.stretch); g.restore(); } else g.fillText(s, SHEET[0] / 2, Y, 990); };
     return {
         mesh, mat, tex, panels: P, ids: ids(P),
+        /** How far our picture is open on one screen (1 all of it … 0 gone, in the same strips): that one's ad is having its turn. */
+        side(id, k) { mat.uniforms.uS.value[ALL.indexOf(id)] = k; }, open: id => mat.uniforms.uS.value[ALL.indexOf(id)],
         /** What stands on it: mode "live" | "early", her name, the line. Painted only when it changes. */
         words(mode, name, line) { const k = [mode, name, line].join("|"); if (k === key) return false; key = k; g.clearRect(0, 0, ...SHEET); const T = W.title[mode]; g.save(); g.scale(1, 1); const tag = mode === "live" ? W.live : W.early; g.font = "900 104px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.save(); g.translate(512, 68); g.scale(mode === "live" ? 3.1 : 2.0, 1); g.fillText(tag, 0, 0); g.restore(); g.restore(); say(name.toUpperCase(), 1, 66, 108, { ink: "#FFD54F", line: 20 }); say(line, 2, 66, 74); say(T[0], 3, 66, 118, { line: 0, stretch: 1.25 }); say(T[1], 4, 66, 118, { line: 0, stretch: 1.25, ink: "#FFD54F" }); tex.needsUpdate = true; return true; },
         dispose() { mesh.removeFromParent(); geo.dispose(); mat.dispose(); tex.dispose(); cv.width = cv.height = 1; },
