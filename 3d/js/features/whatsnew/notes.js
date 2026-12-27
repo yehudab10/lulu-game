@@ -22,7 +22,7 @@ export const NOTES = [
       text: "The game used to freeze for a few seconds, two or three times, soon after you got in the car. Not anymore." },
     { id: "every-hoop", date: "2026-12-27", kind: "big", emoji: "🏀", title: "Every hoop plays",
       text: "Find the ball, hold to shoot, let go in the green. Play 21 with a friend, or take on Bubby Gittel. She never misses." },
-    { id: "pingpong", date: "2026-12-27", kind: "big", emoji: "🏓", title: "Table tennis, with opinions",
+    { id: "pingpong", date: "2026-12-27", kind: "small", emoji: "🏓", title: "Table tennis, with opinions",
       text: "There's a table in Kumquat's atrium, and Avrumi is always at it. Two more are around. A friend can take the other end." },
     { id: "piano-played", date: "2026-12-27", kind: "big", emoji: "🎹", title: "Every piano really plays",
       text: "Sit down at one and play. There are tunes on the stand, the room has opinions, and a friend can take the other half of the bench." },
