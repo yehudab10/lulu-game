@@ -28,17 +28,20 @@ export function at(clip, t, out = {}) {
 
 /** Keeps the last seconds in mind and puts a clip aside when something was worth it. step(dt, { x, y, z, yaw }, act) every frame → true when there's a new clip. y = her height over the ground. */
 export class Recorder {
-    constructor(old = null) { this.ring = []; this.t = 0; this.n = 0; this.clips = new Map(); this.best = 0; this.top = 0; this.act = ""; this.wait = null; this.o = null; this.far = 0; if (old) for (const c of old) this.clips.set(c.k, { k: c.k, n: -10 + this.clips.size, s: c.s.map(packSample) }); }
+    constructor(old = null) { this.ring = []; this.t = 0; this.n = 0; this.clips = new Map(); this.best = 0; this.top = 0; this.act = ""; this.wait = []; this.o = null; this.far = 0; if (old) for (const c of old) this.clips.set(c.k, { k: c.k, n: -10 + this.clips.size, s: c.s.map(packSample) }); }
     /** Something is worth a clip: it's cut `after` seconds from now, so there's a before and an after in it. */
-    mark(k, after = 3) { if (!KINDS[k] || this.clips.has(k) && k !== "j" || this.wait) return false; this.wait = { k, t: after }; return true; }
+    mark(k, after = 3) { if (!KINDS[k] || this.clips.has(k) && k !== "j" || this.wait.some(w => w.k === k)) return false; this.wait.push({ k, t: after }); return true; }
     step(dt, me, act = "") {
         if (!me || !Number.isFinite(me.x + me.z)) return false; const y = Math.max(0, me.y || 0);
         this.t += dt; if (this.t >= 1 / TAPE.hz) { this.t %= 1 / TAPE.hz; this.ring.push(packSample({ x: me.x, y, z: me.z, yaw: me.yaw, act })); if (this.ring.length > TAPE.clip) this.ring.shift(); this.n++; }
-        if (this.o) this.far += Math.hypot(me.x - this.o.x, me.z - this.o.z); this.o = { x: me.x, z: me.z };
+        // (another place all at once: what was before that is another story)
+        const leap = this.o ? Math.hypot(me.x - this.o.x, me.z - this.o.z) : 0; if (leap > 3) this.ring.length = 0;
+        else this.far += leap; this.o = { x: me.x, z: me.z };
         if (this.far > 1.5 && !this.clips.has("s")) this.mark("s", 5.5);
         if (y > 0.35) this.top = Math.max(this.top, y); else if (this.top) { if (this.top > Math.max(0.9, this.best + 0.15) && this.mark("j", 1.6)) this.best = this.top; this.top = 0; }
-        if (act !== this.act) { this.act = act; if (act === "plant") this.mark("f", 4); else if (act === "eat") this.mark("p", 4); else if (act === "catch") this.mark("c", 2.5); }
-        if (this.wait && (this.wait.t -= dt) <= 0) { const { k } = this.wait; this.wait = null; if (this.ring.length >= 12) { this.clips.set(k, { k, n: this.n, s: this.ring.slice() }); return true; } } return false;
+        // (what she does is there.js' own words: lunch is shake, sit, catch; the chicken is look, then reach)
+        if (act !== this.act) { const was = this.act; this.act = act; if (act === "plant") this.mark("f", 4); else if (act === "catch" || act === "eat") this.mark("p", 4); else if (act === "reach" && was === "look") this.mark("c", 2.5); }
+        let cut = false; for (const w of this.wait.slice()) if ((w.t -= dt) <= 0) { this.wait.splice(this.wait.indexOf(w), 1); if (this.ring.length >= 12) { this.clips.set(w.k, { k: w.k, n: this.n, s: this.ring.slice() }); cut = true; } } return cut;
     }
     /** What's kept, the best of it, in the order it happened. */
     str() { return pack([...this.clips.values()].sort((a, b) => Object.keys(KINDS).indexOf(a.k) - Object.keys(KINDS).indexOf(b.k)).slice(0, TAPE.clips).sort((a, b) => a.n - b.n)); }
