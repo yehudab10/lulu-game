@@ -61,7 +61,7 @@ The awl going through, the air of the street and of the room, the flame, the two
 
 ## Voices and music
 
-- `corner-takes.mp4` and `kitchen/`: voices, and the tune in both films, made with Suno on the owner's account (`takes/README.md` on `ci/story-voicetakes`). No person's voice.
+- `corner-takes.mp4` and `kitchen/`: voices, and the tune in both films, made with Suno on the owner's account (`takes/README.md` on `ci/story-voicetakes`). No person's voice. *Terms:* made and downloaded on a paid Pro plan. By Suno's help page (help.suno.com/en/articles/2416769) and its note on the terms (suno.com/blog/suno-updates-tos), both seen on 2026-12-27 only as a search summary, a paying subscriber has the commercial rights to what was made and downloaded while subscribed, also after the plan ends. Games aren't named there in particular. What a machine made may not be protected by copyright: others might be allowed to use it too.
 - `corner-voices.mp4`: voices made with Qwen3-TTS 1.7B VoiceDesign (Apache 2.0) from written descriptions (`make/cast.py`). No recording was used as a model for them.
 
 ## Picture

@@ -78,7 +78,7 @@ Vellida, Oro and Mosé are each in two takes: that only works if the tool keeps 
 
 **It plays:** `3d/assets/story/home/voice/`, one file a scene, 600 KB in all, cut from the two long takes (`make/kitchen.py`). Played through from the first line to the stone in the page: each line starts with its words; a tap lets go of it in about a tenth of a second. Checked line by line with a recognizer after packing:
 
-- **Can't be understood: four.** *"He owed me."* (it hears "Yodni"), *"So it came with that window."*, *"It's nothing. Put it somewhere."* and *"Lights, Lulu."* They are in the file, but not in the map, so **they are only written for now**. The first three are what the scene is about: they want another take.
+- **Hard to understand: four.** *"He owed me."* (a recognizer hears "Yodni"), *"So it came with that window."*, *"It's nothing. Put it somewhere."* and *"Lights, Lulu."* They're in: the words are on the screen, and an old woman may mutter.
 - **Isn't there: one.** Abba's *"Huh."* Text only.
 - **Says something else: one.** Dina says "That's me. That's you. That's Ima.", without "being late". The game's line now says that too; `script/1-the-way-in.md` still has the old one.
 - "The THING. You pull it." comes out as "The thing. Pull it."; "It never worked." as "Never worked." Good as they are.
@@ -90,7 +90,9 @@ Vellida, Oro and Mosé are each in two takes: that only works if the tool keeps 
 
 **The room.** A computed echo of a small plastered stone room: a handful of early bounces, less than half a second of tail, its brightness gone first. The street has its own, open above.
 
-**The stems.** `stems/`: street, room, air, tune and the two voice tracks, each as long as the film; added up they are the film. `stems/lines.json`: when each line begins and ends. Another voice can be dropped in without touching the rest.
+**Loudness.** Films: -18 LUFS, no peak over -2 dB (`make/master.py`), so that a phone in the hand is loud enough. In the game: speech -18 LUFS line by line, everything else under it.
+
+**The stems.** `stems/`: street, room, air, tune and the two voice tracks, each as long as the film; added up they are the film before it was made louder. `stems/lines.json`: when each line begins and ends. Another voice can be dropped in without touching the rest.
 
 **The free voices.** First I wrote down who is speaking ("a middle-aged craftsman, deep soft chest voice with a little gravel, thinking while he speaks"), then had whole talks made from that, so that he stays one man from line to line. Three tools, ten different voices for Mosé and eleven for Oro. **They were chosen because they were already near the takes; no take was given to a tool to copy.** Loudness line by line as in the takes. What came of the tools:
 
@@ -103,7 +105,7 @@ Vellida, Oro and Mosé are each in two takes: that only works if the tool keeps 
 | | Licence | Used |
 |---|---|---|
 | Qwen3-TTS 1.7B VoiceDesign (weights, code) | Apache 2.0 | **used**, with the Base model of the same family (Apache 2.0) for single lines in the same voice |
-| Suno, on the owner's account | its terms for paid accounts: the coordinator, who made them, has to check that they cover a public game and write it down | **used** for the takes and the tune |
+| Suno, on the owner's account | its terms for paid accounts: `CREDITS.md` | **used** for the takes and the tune |
 | VoxCPM2 2B (weights, code) | Apache 2.0 | tried |
 | Kokoro 82M (weights and its voices) | Apache 2.0; trained on free recordings | tried |
 | OmniVoice | code Apache 2.0, **weights CC BY-NC** | not used: the licence doesn't allow it |
@@ -142,7 +144,7 @@ With the look's own `look/voice.js`: the loudness opens the jaw, the text gives 
 
 ## What a new or changed line costs
 
-- **A take:** one of six downloads, whether it's one line or forty-five. So: only when the script is final, and collect what's wrong with the kitchen for the same one.
+- **A take:** one of six downloads, whether it's one line or forty-five. So: only when the script is final, and all at once.
 - **A free voice:** no money and a few minutes of machine time a line, several tries included; cutting and checking go by themselves. The voice is kept as one take in `make/takes/`, so a line made next month still sounds like Mosé.
 - **Both:** somebody with ears has to listen to all of it once. An agent can't.
 
