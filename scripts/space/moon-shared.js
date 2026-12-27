@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 🌍 other people on the moon, stepped by hand and photographed: LOOK at them.   node scripts/space/moon-shared.js out.jpg [tier] [WxH] '<plan>'
 //   plan as in moon-ground-walk.js, and: ["folk", [{ uid, name, hair, style, sk, act, slot, cloth, path: "t => [x, z, height, yaw]" } …]] others who say where they are five times a second · ["emote", uid, 0..7] · ["flags", n] n of them from nobody, and the first one's sign
-const L = require("../looktest/lib.js"), fs = require("fs"), path = require("path"), A = process.argv.slice(2), out = path.resolve(A[0] || "walk.jpg"), tier = A.find(a => /^(low|medium|high)$/.test(a)) || "high", size = (A.find(a => /^\d+x\d+$/.test(a)) || "844x390").split("x").map(Number), plan = JSON.parse(A.find(a => a[0] === "[") || '[["step",1],["shot"]]'), RD = "ctx.space.debug.Orbit.debug.RD", cols = +(process.env.COLS || 0);
+const COLS = +process.env.COLS || 0, L = require("../looktest/lib.js"), fs = require("fs"), path = require("path"), A = process.argv.slice(2), out = path.resolve(A[0] || "walk.jpg"), tier = A.find(a => /^(low|medium|high)$/.test(a)) || "high", size = (A.find(a => /^\d+x\d+$/.test(a)) || "844x390").split("x").map(Number), plan = JSON.parse(A.find(a => a[0] === "[") || '[["step",1],["shot"]]'), RD = "ctx.space.debug.Orbit.debug.RD", cols = +(process.env.COLS || 0);
 (async () => {
   const t0 = Date.now(), s = await L.open({ query: "&space=1&moon=1", quality: tier, viewport: { width: size[0], height: size[1] }, scale: 1, touch: process.env.TOUCH !== "0", enable: "space,roadster,atmos,town,world,feel,foot,interiors,bloom" });
   try {
