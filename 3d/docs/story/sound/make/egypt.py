@@ -126,6 +126,12 @@ def morning(n):      # voices from house to house, hoarse, hurrying; no word rea
     for i in range(int(n/1.1)): a=on[r.integers(len(on))]; q=v[a:a+int(r.uniform(.35,.8)*SR)]; q=peak(fade(bp(speed(q,r.uniform(.9,1.1)),230,900),.06,.15),-26+r.uniform(-9,0)); k=int(r.uniform(0,n-1.3)*SR); o[k:k+len(q)]+=q
     return st(o)+air(n,60,500,-54)+bp(mud_steps(n,.38,-30,21),90,1500)+rms(wide(n),-54)
 P['bed-morning']=B_(morning)
+P['breath']=lambda: inside(bp(at(2.2,(peak(fade(bp(f(429321,1.05,1.45),250,5000),.08,.15),-6),0,0),(peak(fade(bp(f(318084,2.05,3.1),250,4500),.08,.4),0),.75,0)),None,900,2)*10**(-20/20),.3)     # held for a long time, on the other side of a board
+def scratch():      # one finger on wood, twice; she doesn't knock any more
+    x=f(323496,.4,1.6); o=[]
+    for t,d,db in((0,.20,0),(.27,.16,-3),(1.05,.24,-2)): i=int(rng.uniform(0,.6)*SR); o.append((peak(fade(bp(speed(x[i:i+int(d*SR)],.8),280,2100),.02,.06),-17),t,db))
+    return inside(at(1.6,*o),.4)
+P['scratch']=scratch
 P['whistle-air']=lambda: peak(fade(bp(rng.standard_normal(int(.55*SR)),900,5200),.05,.2),-24)
 def whistle():      # it works, at last: a thin, cracked note on a straw
     n=int(.8*SR); t=np.arange(n)/SR; hz=1180+60*np.minimum(t/.08,1)+9*np.sin(2*np.pi*6.3*t); a=np.cumsum(hz)/SR*2*np.pi; x=np.tanh(1.6*np.sin(a))+.35*np.sin(2*a); return peak(fade(x*(1+.25*bp(rng.standard_normal(n),None,40)*8)+bp(rng.standard_normal(n),1500,6000)*.25,.03,.12),-19)

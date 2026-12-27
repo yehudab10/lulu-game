@@ -38,13 +38,15 @@ From freesound.org, taken out of the research collection FSD50K, where each clip
 | 278925 | soil_11c_sneakers_run | sturmankin | feet on earth |
 | 278926 | soil_14c_lightshoes_run | sturmankin | feet on earth |
 | 278927 | soil_13c_sportshoes_run | sturmankin | feet on earth |
-| 323496 | Dragon Breathing Fire | Spennnyyy | the rope and the knot |
+| 318084 | Sigh_1_Female | Drkvixn91 | the breath behind the door |
+| 323496 | Dragon Breathing Fire | Spennnyyy | the rope and the knot; the scratching |
 | 352627 | Toddler breathing sleeping | macdaddyno1 | a child asleep |
 | 380042 | Sheeplings | edsward | the lamb |
 | 381656 | oblékání a svlékání bundy - dressing and undressing jackets | 13FPanska_Prochazkova_Lucie | cloth |
 | 389695 | Door Open Far | suspensiondigital | doors |
 | 389698 | Door Open Near | suspensiondigital | doors |
 | 389699 | Door Open Mid | suspensiondigital | doors |
+| 429321 | 49-suspiro mujer | Tomycatts | the breath behind the door |
 | 390800 | Chewing03 | nickyg11p | the lamb chewing |
 | 390858 | RockScrape03 | nickyg11p | the drill, the splinter |
 | 395593 | Fly | BeeProductive | the fly |

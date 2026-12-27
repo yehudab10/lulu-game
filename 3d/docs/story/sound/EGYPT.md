@@ -32,6 +32,7 @@ The rule for the whole chapter: it gets quieter from scene to scene. In the morn
 | `bar-down` `bar-up` | 5, 7 | the bar that's never been used |
 | `drill-1` `-2` `-3` `drill-through` | 4 | the afternoon: hold = 1 or 3, let go = 2, about a second each; then it's through, a small dry click. **When the stone turns for the first time it makes no sound at all** |
 | `cry` `cry-next` `cry-far` `stone-breaks` | 7b | see below |
+| `breath` `scratch` | 7a | held for a long time, behind a board; one finger on the door, she doesn't knock any more |
 | `door-one` `doors-many` | 8 | seven bars and doors, nearly at once |
 | `sandal-loose` | 6, 8 | *clip, clop*, the strap trailing |
 | `whistle-air` `whistle` | 4, 8 | only air; and then it whistles |
