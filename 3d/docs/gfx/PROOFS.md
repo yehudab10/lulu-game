@@ -74,11 +74,23 @@ Whatever stands still is pushed flat onto the ground along the sun's light and d
 
 **What it doesn't do yet, and has to before it goes in:**
 - Things that move (her, cars, people) throw no real shadow; they keep the soft blob. On MEDIUM they'd lose the shape they have today. The likely answer: a second, small shadow only for them.
+- **Superseded the same day:** taking the cost apart showed that nearly all of it is READING the shadow, not drawing it. `ci/gfx-shadow` keeps today's shadow whole and lets the chip read it (`core/shadowread.js`), so none of the limits in this list exist there.
 - Walls and trunks get no shadow from each other. Ground that isn't level (bridges, ramps) isn't handled.
 - Around 40 m of trees and signs were tried. A dense shopping street, Manhattan and the highway while driving were not.
 
 ### F, G · Curve and air — `TONE`, `FOG` in `lab/world.js`
 Text pieces put in the place of three's own (`tonemapping_pars_fragment`, `fog_fragment`). The air needs nothing new sent to the shader: the sun's direction and the way to the lens are there already.
+
+### H · Egypt, the morning: dust, straw, a low sun — `lab/dawn.html`, `lab/tread.js`, `lab/glsl-lab.js`
+`proofs/h-morning.jpg` (nothing raised | the air) · `proofs/h-morning-more.jpg` (MEDIUM near the ground, LOW, HIGH near the ground, HIGH from a roof). The row is the places session's own table in gray boxes, 70 people from the look's crowd.
+- **Low dust** (`dusty()` in `glsl-lab.js`): thick at the ground, thin above the heads, bright toward the sun, dark behind whoever walks in it. Worked out per pixel from the two ends of the look: one formula at the end of `haze()`, no layers, nothing to sort. MEDIUM looks at the shadow picture 3 times on the way (HIGH 6): that makes the gaps of light between the walkers. LOW doesn't.
+- **Puffs off the heels, straw on the ground, straw in the air, bundles on shoulders**: one draw each (`makeTread(crowd, …)`), moved in the vertex shader. A walker gets a bundle with `f.load = { side, y, r, dye }`.
+- **LOW has no shadow picture:** `strip: true` lays a soft dark strip behind every walker, as long as the sun is low. One draw. It's the best thing in LOW's picture.
+- **A rim of sun** on people seen against the light: one line in the crowd's shader (`dawn.js`, "finds every edge"). It would do Spain's dusk good too.
+- To take it over: the two uniforms (`uDust`, `uDustC`) into `light.js`, `dusty()` into `glsl.js`, `tread.js` as it is, the far light's picture over 11 m in place of 7.5 (`REACH.span`).
+- **Left for the look session:** the people are Spain's crowd in linen tints with a stand-in head cloth. They need Egypt's tunics and bare feet, and are a little too light against the sun.
+- **On purpose:** nobody is driven or afraid, households walk together, a child beside each. No animals: the player will be asking where the lamb is, and that's the script's to answer. First light, not night (`facts/1-egypt.md`, 3).
+- Cost: being measured
 
 ## Measuring on a real phone
 `lab/phone.html`: buttons, a table, "Smaller is faster". Story Mode's two buttons are harmless anywhere. Midwood's start the real game and would touch the save, so they refuse on lulu.boats and run only from a copy served at home (`npm run serve`), and put the save back afterward.
@@ -86,9 +98,6 @@ Text pieces put in the place of three's own (`tonemapping_pars_fragment`, `fog_f
 
 Here: `node 3d/docs/gfx/lab/measure.js` (Story; `TIERS SHOTS ROUNDS`) · `PARTS="shade;air,tone" ROUNDS=8 AT="Ocean Parkway:200" node 3d/docs/gfx/lab/world-shots.js <out> low noon midwood`.
 Look: `lab/corner.html?tier=low&gfx=shade,eyes,folds` (walk about), `lab/stand.html?who=oro&at=face&lamp=-0.7,1.7,0.5&lk=6&gfx=shade,eyes`.
-
-## Asked for Egypt and not made
-A crowd at dawn, and dust and straw in low sun.
 
 ## Seen on the way (other people's files, not touched)
 - Story Mode on LOW and MEDIUM: Oro's forehead shows through the front of her headcloth (`oro_m`, both before and after). To see in any talk.

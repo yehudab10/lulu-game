@@ -1,0 +1,12 @@
+// node 3d/docs/gfx/lab/dawn-run.js [tier] : what the morning's air costs, switched on and off in the same page. Software drawing: only the ratios say something.
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../../../.."), MT = { ".html": "text/html", ".js": "text/javascript", ".webp": "image/webp", ".json": "application/json" }, tier = process.argv[2] || "medium";
+(async () => {
+    const srv = http.createServer((q, r) => fs.readFile(ROOT + decodeURIComponent(q.url.split("?")[0]), (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": MT[path.extname(q.url.split("?")[0])] || "application/octet-stream" }); r.end(d); })).listen(0); await new Promise(r => srv.on("listening", r));
+    const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), p = await b.newPage({ viewport: { width: 844, height: 390 } }); p.on("pageerror", e => console.log("ERR", e.message)); await p.goto(`http://127.0.0.1:${srv.address().port}/3d/docs/gfx/lab/dawn.html?still=1&tier=${tier}`); await p.waitForFunction("window.READY", null, { timeout: 50000 });
+    console.log(tier, await p.evaluate(async () => {
+        const { U } = await import("look/light.js"), P = LOOK.tread.userData.parts, gl = document.querySelector("canvas").getContext("webgl2"), px = new Uint8Array(4), k = U.uDust.value.x, all = { bare: [0, 0, 0, 0, 0], "+ straw on the ground, bundles": [0, 1, 0, 0, 1], "+ low dust": [1, 1, 0, 0, 1], "+ puffs": [1, 1, 1, 0, 1], "+ straw in the air": [1, 1, 1, 1, 1] }, out = {};
+        const one = () => { const t = performance.now(); DRAW(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; }, set = ([d, s, f, b, l]) => { U.uDust.value.x = d * k; P.straw.visible = !!s; P.puffs.visible = !!f; P.bits.visible = !!b; P.load.visible = !!l; };
+        for (let r = 0; r < 5; r++) for (const n of r % 2 ? Object.keys(all).reverse() : Object.keys(all)) { set(all[n]); one(); const a = [one(), one(), one(), one(), one()].sort((x, y) => x - y)[2]; (out[n] = out[n] || []).push(a); }
+        const med = a => a.sort((x, y) => x - y)[a.length >> 1], base = med(out.bare); return JSON.stringify(Object.fromEntries(Object.entries(out).map(([n, a]) => [n, (med(a) / base).toFixed(2)]))) + " " + base.toFixed(0) + " ms, " + JSON.stringify(LOOK.info());
+    })); await b.close(); srv.close();
+})().catch(e => { console.log(e.message.slice(0, 600)); process.exit(1); });
