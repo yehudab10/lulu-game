@@ -35,13 +35,28 @@ def cloth(S):
         v_ = j / (m - 1); w = .035 + .15 * v_ ** .7
         for i in range(n): u = i / (n - 1) - .5; X.append((u * w * 1.3 + .012 * np.sin(v_ * 5 + u * 3), .03 - .27 * v_ - .035 * abs(u) * v_ + .012 * np.sin(u * 14), (.010 + .032 * v_) * np.sin(u * 19 + 1.2 * np.sin(v_ * 3)) * (1 - .3 * v_)))
     T = [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(m - 1) for i in range(n - 1)]; S.mesh(np.array(X), T, 'plaster', '#cfc3aa', rough=0, smooth=True)
-ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax)
+def sandals(S):
+    """a pair of plaited reed, never worn, for an old man's foot, 25 cm: the sole edge bound, a strap between the toes and one round the heel. One is chewed: wet, darker, shorter"""
+    for sd, (dx, dy, dz, ry, rx) in ((1, (.050, 0, 0, -5, 0)), (-1, (-.050, .004, .012, 7, 0))):
+        t = np.linspace(-1, 1, 15); half = lambda z: np.interp(z, [-1, -.93, -.75, -.3, .2, .62, .86, .97, 1], [.0, .55, .80, .72, .86, 1.0, .82, .42, .0]) * .046; zz = np.concatenate([-np.cos(np.linspace(0, np.pi, 29))]); a, z = np.meshgrid(t, zz); toe = .010 * np.clip(z - .55, 0, 1) ** 2 * 4; X = np.stack([a * half(z) - sd * .006 * np.cos(z * 1.6), toe + .0022 * np.cos(z * 60) * (1 - np.abs(a)), z * .126], -1); c_, s_ = np.cos(np.radians(ry)), np.sin(np.radians(ry)); put = lambda P: np.stack([P[..., 0] * c_ + P[..., 2] * s_ + dx, P[..., 1] + dy, -P[..., 0] * s_ + P[..., 2] * c_ + dz], -1)
+        import house; house.sheet(S, put(X), 'brick', '#fff2d0' if sd > 0 else '#f3e2ba', .009)
+        def rope(Q, r, tint, k=16):
+            Q = np.array(Q, float); from scipy.interpolate import CubicSpline; u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; P = put(CubicSpline(u, Q)(np.linspace(0, u[-1], k)))
+            for i in range(k - 1): p, q = P[i], P[i + 1]; d = q - p; l = np.linalg.norm(d); S.cyl(tuple((p + q) / 2), r, l * 1.25, 'brick', tint, n=6, turn=(float(np.degrees(np.arccos(np.clip(d[1] / l, -1, 1)))), float(np.degrees(np.arctan2(d[0], d[2]))), 0))
+        rim = [X[i, 14] for i in range(1, 28, 2)] + [X[i, 0] for i in range(27, 0, -2)]; rope([q + [0, -.003, 0] for q in rim + [rim[0]]], .0042, '#e0c48e', 56); wet = sd < 0; tn = '#8a6a44' if wet else '#d8b27c'; hgt = .036 if wet else .052
+        for s in (1, -1): rope([(sd * .012, .002, .080), (sd * .008 + s * .010, hgt * .80, .052), (s * .026, hgt, .010), (s * .037, .022, -.030), (s * .035, .000, -.044)], .0042, tn, 14)
+        if not wet: rope([(.034, .018, -.032), (.036, .045, -.075), (.0, .056, -.112), (-.036, .045, -.075), (-.034, .018, -.032)], .0038, tn, 18)
+        else: rope([(.034, .018, -.032), (.036, .030, -.070), (.020, .030, -.100), (.024, .012, -.128)], .0040, tn, 12); rope([(-.034, .018, -.032), (-.038, .014, -.055), (-.046, .003, -.066)], .0040, '#7b5d3a', 7)
+def claylamp(S): S.lathe((0, -.02, 0), [(.018, 0), (.042, .006), (.052, .020), (.056, .030), (.050, .029), (.030, .014), (0, .011)], 'clay', '#c9a27c', n=16)
+def pebble(S): S.lathe((0, -.004, 0), [(0, 0), (.009, .0008), (.0125, .004), (.0095, .0078), (0, .0086)], 'plaster', '#fff4dc', n=16)
+EGYPT = ('sandals', 'claylamp', 'pebble')
+ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); parts = []; meta = dict(tiles=W.TILES, things={})
     def put(A): o = sum(map(len, parts)); b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4)); return [o, int(A.size), A.dtype.name]
-    only = sys.argv[3:]                                                                  # (the boot has a file of its own: python things.py <wayin dir> boot.things boot)
+    only = sys.argv[3:]                                                                  # (the boot has a file of its own: python things.py <wayin dir> boot.things boot; Egypt too: <things dir> egypt.things sandals claylamp pebble)
     for name, fn in ALL.items():
-        if (only and name not in only) or (not only and name == 'boot'): continue
+        if (only and name not in only) or (not only and name in ('boot',) + EGYPT): continue
         S = W.Set(2); fn(S); 
         for o in S.o: o['rough'] = min(o['rough'], .0015); o['bevel'] = min(o['bevel'], .002)
         S.gather(); a = np.concatenate([np.round(S.P.reshape(-1, 3) * 10000), np.round(S.N.reshape(-1, 3) * 127), np.repeat(S.K, 3)[:, None], np.round(np.clip(np.repeat(S.C, 3, 0), 0, 1) * 255)], 1).astype(np.int64); u, inv = np.unique(a, axis=0, return_inverse=True); p4 = np.zeros((len(u), 4), np.int16); p4[:, :3] = u[:, :3]; p4[:, 3] = u[:, 6]; n4 = np.zeros((len(u), 4), np.int8); n4[:, :3] = u[:, 3:6]; c4 = np.zeros((len(u), 4), np.uint8); c4[:, :3] = u[:, 7:10]; meta['things'][name] = dict(pos=put(p4), nrm=put(n4), col=put(c4), idx=put(inv.astype(np.uint16).ravel())); print(name, len(u), len(inv) // 3)

@@ -41,7 +41,20 @@ export class Rig {
             }
             const len = .36 * k; B[`sk${i}a`].quaternion.setFromEuler(E.set(-Math.atan2(st.a.z, len) * .8, 0, Math.atan2(st.a.x, len) * .8, "XYZ")); B[`sk${i}b`].quaternion.setFromEuler(E.set(-Math.atan2(st.b.z - st.a.z * 1.5, len), 0, Math.atan2(st.b.x - st.a.x * 1.5, len), "XYZ"));
         }
+        this.lap(this.S.lap || 0);
         const hx = this.S.head.x + this.S.neck.x + this.S.chest.x * .5, hy = this.S.head.y + this.S.neck.y; for (let i = 0; i < 3; i++) { const q = this.veil[i], tx = clamp(clamp(-hx * .2, -.05, .10) + vel.z * .11, -.5, .5), tz = clamp(-vel.x * .1 + (this.lastHy != null ? (hy - this.lastHy) / dtv * .05 : 0), -.4, .4); for (let h = 0; h < 2; h++) { const e = dt / 2; q.vx += ((tx - q.x) * 40 - q.vx * 6) * e; q.vz += ((tz - q.z) * 40 - q.vz * 6) * e; q.x += q.vx * e; q.z += q.vz * e; } B[`v${i}a`].quaternion.setFromEuler(E.set(q.x * .6, 0, q.z * .6, "XYZ")); B[`v${i}b`].quaternion.setFromEuler(E.set(q.x * .8, 0, q.z * .8, "XYZ")); } this.lastHy = hy; this.first = false;
     }
+    /** whoever sits or kneels has a lap: the skirt bends with the thighs and again over the knees, and lies flatter than it hangs */
+    lap(w) {
+        const B = this.B; if (w < .004) { if (this.lapped) { this.lapped = false; for (let i = 0; i < 8; i++) for (const n of "ab") B[`sk${i}${n}`].matrixAutoUpdate = true; } return; } this.lapped = true; const O = _m1.copy(this.p.obj.matrixWorld).invert(), hip = _m2.copy(B.hips.matrixWorld).invert().multiply(this.p.obj.matrixWorld), at = {}, e = Math.min(1, w * 1.6);
+        for (const s of ["L", "R"]) at[s] = ["leg", "shin", "foot"].map(n => [B[n + s].userData.at, new THREE.Vector3().setFromMatrixPosition(B[n + s].matrixWorld).applyMatrix4(O)]);
+        for (let i = 0; i < 8; i++) {
+            const a = B[`sk${i}a`], b = B[`sk${i}b`], l = clamp(.5 + .85 * Math.sin(i * Math.PI / 4), 0, 1), P = at.L.map((q, j) => [_v1.copy(q[0]).lerp(at.R[j][0], 1 - l).clone(), _v2.copy(q[1]).lerp(at.R[j][1], 1 - l).clone()]);
+            const map = (from, to, sq, out) => { const [r, h] = from, [r2, k] = to, th = Math.atan2(k.z - h.z, h.y - k.y) - Math.atan2(r2.z - r.z, r.y - r2.y), c = Math.cos(th), s = Math.sin(th), sh = -((k.x - r2.x) - (h.x - r.x)) / (r.y - r2.y); return out.set(1, sh, 0, h.x - r.x - sh * r.y, 0, c, s * sq, h.y - c * r.y - s * sq * r.z, 0, -s, c * sq, h.z + s * r.y - c * sq * r.z, 0, 0, 0, 1).premultiply(hip); };
+            const A = map(P[0], P[1], .56, _m3).multiply(_m5.makeTranslation(a.userData.at)), C = map(P[1], P[2], .60, _m4).multiply(_m5.makeTranslation(b.userData.at)); a.updateMatrix(); b.updateMatrix(); _m5.multiplyMatrices(a.matrix, b.matrix); for (let q = 0; q < 16; q++) { a.matrix.elements[q] += (A.elements[q] - a.matrix.elements[q]) * e; _m5.elements[q] += (C.elements[q] - _m5.elements[q]) * e; }
+            b.matrix.copy(a.matrix).invert().multiply(_m5); a.matrixAutoUpdate = b.matrixAutoUpdate = false; a.matrixWorldNeedsUpdate = b.matrixWorldNeedsUpdate = true;
+        }
+    }
 }
+const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _m3 = new THREE.Matrix4(), _m4 = new THREE.Matrix4(), _m5 = new THREE.Matrix4();
 const m4b = new THREE.Matrix4(), qa = Q(), qb = Q(), qc = Q(), _v1 = v(), _v2 = v();
