@@ -34,7 +34,7 @@ no menus, no coins but earn firsts; nothing on Shabbos / Yom Tov; code loads onl
 
 ## 2. Slice 1: every hoop plays (`features/ball`)
 What it is: FEATURES.md › ball; how: ARCHITECTURE › Every hoop plays. Tests: `ballrules` (no browser), `ball`, `ballone`, `ballplaces`,
-`ballharbor`, `balltouch` (`BALL_WIDE=1` = sideways), `ballpals` (two friends).
+`ballharbor`, `balltouch` (`BALL_WIDE=1` = sideways), `ballpals` (two friends), `ballhorse` (H-O-R-S-E by hand).
 
 Known and left:
 - Strangers (not in her group) see the ball in her hands and up in the air as a puppet (`ballstrangers` checks the hands). H-O-R-S-E
