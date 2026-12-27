@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { ctx, emit } from "../../../core/ctx.js";
 import { input, rumble } from "../../../input.js";
-import { save3d, saveSoon } from "../../../core/save.js";
+import { saveSoon } from "../../../core/save.js";
 import * as H from "../../../hud.js";
 import { finish, go, lulu, one, phases as PH, press, say, tall } from "../orbit/trip.js";
 import { POSES } from "../orbit/actor.js";
@@ -242,14 +242,13 @@ export function step(r, dt, P) {
 }
 
 // ══ 🔖 after a refresh ══
-const LIFT = PH.lift;
 PH.m_wake = (r, dt) => { r.wk = (r.wk || 0) + dt; if (r.bk) { r.bk = null; ctx.space.clock.book(null); emit("space:book", { t0: null }); } if (r.wk > 75) finish(r, "abort", "slow"); };
 /** o = { now, awake() } → the ride's result | null. Behind her closed eyes: the site, the ship, the ground, and she on it, where she stood; then awake() opens them. Nothing of the way there runs, nothing is paid again */
 export async function back(o) {
     const N = o.now, sp = ctx.space, wait = async (f, s) => { const t0 = performance.now(); while (!f()) { if (performance.now() - t0 > s * 1000) return false; await new Promise(q => setTimeout(q, 60)); } return true; };
     if (!(await wait(() => ctx.state === "footRun" && ctx.foot.debug.F && sp.site.built(), 60)) || !(await sp.ride.warm())) return null; const at = N.at && !N.did.left ? { x: N.at[0], z: N.at[1], yaw: N.at[2] } : null; let on = null;
     const p = sp.ride.go({ way: N.way, role: N.role, trick: N.trick, job: N.way === "job" ? "further" : null, to: "moon", quick: true, back: true }); if (!(await wait(() => { const r = on = ctx.space.debug.Orbit.debug.RD.on; return r && r.back; }, 8))) return null; go(on, "m_wake");
-    const up = (async () => { if (!(await wait(() => on.over || (on.ready >= 2 && on.suit && on.act), 80)) || on.over) return; const M = MW.api && (await MW.api.load()); if (M && M.Far && M.Far.land) { M.Far.land(on); Ground.begin(on, at); } else Ground.drop(on, at); on.back = true; if (!at && on.moon.cam) on.moon.cam.mix = 1; const f0 = on.frames || 0; await wait(() => on.over || (on.frames || 0) > f0 + 5, 20); if (!on.over) o.awake(); })();
-    up.catch(e => { console.error("[space moon] wake", e); try { if (!on.over) finish(on, "abort", "wake"); } catch (x) { /* it ends by itself */ } }); void LIFT; void save3d; return p;
+    const up = (async () => { if (!(await wait(() => on.over || (on.ready >= 2 && on.suit && on.act), 80)) || on.over) return; const M = MW.api && (await MW.api.load()); if (M && M.Far) await wait(() => on.over || M.Far.made(on), 40); if (on.over) return; if (!(M && M.Far && M.Far.land(on) && Ground.begin(on, at))) Ground.drop(on, at); on.back = true; if (!at && on.moon.cam) on.moon.cam.mix = 1; const f0 = on.frames || 0; await wait(() => on.over || (on.frames || 0) > f0 + 5, 20); if (!on.over) o.awake(); })();
+    up.catch(e => { console.error("[space moon] wake", e); try { if (!on.over) finish(on, "abort", "wake"); } catch (x) { /* it ends by itself */ } }); return p;
 }
 export const thereDebug = { T, table, rules, line, mayStand, Picnic, Plant, Hello, Chicken, answer, SEAT, ptr };
