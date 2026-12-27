@@ -303,7 +303,7 @@ export function tick(dt, sameWorld, nameOf) {
             if (!at) tag.sp.visible = false;
             else {
                 const pr = presenceOf(p);
-                tag.set(nameOf(uid), R.skinHex(p.sk), { status: pr ? `${pr.icon} ${pr.label}` : "" });
+                tag.set(nameOf(uid), R.skinHex(p.sk), { status: pr ? `${pr.icon} ${pr.label}` : "", talk: !!(ctx.voice && ctx.voice.talking(uid)) });
                 const dist = Math.hypot(at.x - cam.x, at.z - cam.z), k = Math.max(1, Math.min(4, dist / 14));
                 tag.sp.position.set(at.x, 3.1 + (k - 1) * 0.15, at.z);
                 tag.sp.scale.set(tag.base * k * 1.25, tag.base * tag.aspect * k * 1.25, 1);

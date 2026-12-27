@@ -28,7 +28,7 @@ const ONLY = process.env.HUDFIT_VIEWS ? process.env.HUDFIT_VIEWS.split(",") : nu
 
 /** The HUD's pieces, by name → selector. Pieces of one group never count against each other (a stack lays them out). */
 const PIECES = {
-  pills: "#hud .hud-tl .pill", tripLabel: "#tripLabel",      /* (ci/exitsign: the road sign — the trip bar's spot) */ pause: "#pauseBtn", phone: "#phoneBtn",
+  pills: "#hud .hud-tl .pill", tripLabel: "#tripLabel",      /* (ci/exitsign: the road sign — the trip bar's spot) */ pause: "#pauseBtn", phone: "#phoneBtn", mic: "#voiceBtn",
   left: "#slot-left > *", center: "#slot-center > *:not(#banner):not(#objLine)", banner: "#banner", right: "#slot-right > *",
   obj: "#objLine > *",      // (ci/hud: the objective line — the top objective + the badges)
   speedo: "#hud .speedo", skip: "#skipBtn", prompt: "#slot-bottom .prompt", padHint: "#padHint",

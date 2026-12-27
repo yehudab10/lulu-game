@@ -284,7 +284,9 @@ async function runFile(browser, base, file, run = {}) {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
   // (--allow-natives-syntax: a test may ask the engine to compile a function for good before it measures it: poseperf)
-  const launch = () => chromium.launch({ args: ["--js-flags=" + ["--allow-natives-syntax", process.env.SMOKE3D_JSFLAGS].filter(Boolean).join(" "), "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
+  const launch = () => chromium.launch({ args: ["--js-flags=" + ["--allow-natives-syntax", process.env.SMOKE3D_JSFLAGS].filter(Boolean).join(" "), "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required",
+    // (features/voice: a microphone that beeps once a second, and nobody to ask; the pages' own addresses as they are, there is no multicast on a test machine)
+    "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
   let browser = await launch();
   const files = fs.readdirSync(TESTS).filter(f => f.endsWith(".js"))
     .sort((a, b) => (a !== "core.js") - (b !== "core.js") || a.localeCompare(b))

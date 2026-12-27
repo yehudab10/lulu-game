@@ -73,7 +73,7 @@ function startRelay(port = 25000 + (process.pid % 20000)) {
   });
 }
 /** A second game page (a friend) in the same browser, opened at …/3d/?test<query>. */
-async function guestPage(t, label, save2d, query, viewport = { width: 640, height: 360 }, save3d = null) {
+async function guestPage(t, label, save2d, query, viewport = { width: 640, height: 360 }, save3d = null, init = null) {
   const browser = t.page.context().browser();
   const page = await browser.newPage({ viewport });
   const errors = [];
@@ -87,6 +87,7 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
     if (!sessionStorage.getItem("__seeded")) { localStorage.setItem("luluSaveV2", JSON.stringify(save2d)); if (save3d) localStorage.setItem("lulu3dSave", JSON.stringify(save3d)); }
     sessionStorage.setItem("__seeded", "1");
   }, { save2d, save3d });
+  if (init) await page.addInitScript(init);          // (something in place before any of the game's own code: features/voice's test plays the app)
   // (a guest page that navigates on its own after its first load is a bug worth naming: Chrome says WHY — "reload",
   //  "scriptInitiated", "formSubmissionGet", "anchorClick"… — and to where; it lands in `errors` → "<label>: no page errors")
   const navs = [];
