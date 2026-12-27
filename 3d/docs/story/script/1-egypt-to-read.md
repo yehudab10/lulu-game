@@ -1,6 +1,6 @@
 # Egypt
 
-*The first chapter, to read on a phone. About five minutes. It takes about half an hour to play.*
+*The first chapter, to read on a phone. About eight minutes. It takes about half an hour to play.*
 
 Ima's kitchen, at night. Lulu turns the little stone on the table. It turns so fast that the plastic flowers under it blur, and fade, and when it slows down it isn't lying on a table any more but on a floor of earth, with bits of straw.
 
@@ -38,7 +38,7 @@ At sunrise you're in the field gathering straw. Nobody has made you do it since 
 
 At home Grandpa makes something out of Hadas's stone: a weight for a spindle. "If we go, she'll need one," he says. "If we stay, she'll need one." He holds it and you drill, slowly, back and forth. He looks at you through the hole. "Look at that. In the middle." He gives it a twist, and it turns quite straight, without a sound.
 
-Then everybody has been told to ask their neighbors for things. Silver, gold, clothes. You stand in Meryt's room with a bowl of lentils that you've made too many of, and look around, and she looks around, and there's nothing there but a pot. Through the wall one hears the lamb. She knows what he's for; to her people he's holy. "I've only told him to be quiet," she says. You both laugh until the lentils spill. Then she gives you her grandmother's scarf.
+Then word goes from house to house: ask your neighbors for things. Silver, gold, clothes. "Please," Moshe has said. You stand in Meryt's room with a bowl of lentils that you've made too many of, and through the wall one hears the lamb. She knows what he's for; to her people he's holy. "I've only told him to be quiet," she says. Then you have to ask her for silver. You look around, and she looks around, and there's nothing there but a pot. You both laugh until the lentils spill. Then she gives you her grandmother's scarf.
 
 "Are you coming back?" she asks. You hold the button and say as much of the truth as you can.
 
@@ -50,7 +50,7 @@ Then Senbi asks, "Is it true, what they say about tonight? About the eldest?"
 
 It takes his mother a long time to answer. She says, "Eat."
 
-Early in the afternoon then they're all standing in the room, and nobody sits down. Hadas is holding the lamb's rope. "Where's he going?" she asks.
+Early in the afternoon they're all standing in the room, and nobody sits down. Hadas is holding the lamb's rope. "Where's he going?" she asks.
 
 You hold the button and tell her, as far as you can. The rest her father tells her, big, slow Chanan, who has got up for the lamb four nights in a row. Tonight they're going to eat him. It's his blood that goes on the door, so that it passes by this house. "I'm going to do it, nobody else," he says. "I'm quick, and he knows me."
 
@@ -70,7 +70,7 @@ You have your hand around hers, around the rope. Nobody takes it from her. Then 
 
 "I'd have named him anyway."
 
-Toward evening Chanan stands in the doorway with a bunch of hyssop and touches the two posts and the beam. Hadas looks at it for a long time, and nods. You pack. Everyone has to have shoes on, but Grandpa has no teeth left for the meat. "I can't chew it," he says. "Then I don't need the shoes."
+Then Chanan stands inside, at the open door, with a bunch of hyssop and touches the two posts and the beam. Hadas looks at it for a long time, and nods. You pack. Everyone has to have shoes on, but Grandpa has no teeth left for the meat. "I can't chew it," he says. "Then I don't need the shoes."
 
 The three from the end of the row come over; they're too few for a lamb of their own.
 
