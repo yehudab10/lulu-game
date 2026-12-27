@@ -20,22 +20,27 @@ def shell(f, el, oy, th, off, oz=-1.8):
 def _neckline(th, front, side, back):
     """how high the opening is cut all round (degrees of elevation from the breastbone)"""
     c = np.cos(th); return np.where(c > 0, side + (front - side) * np.abs(c) ** 1.5, side + (back - side) * np.abs(c) ** 1.5)
-def bodice(f, k, nu=128, nv=70, waist=101.0, off=.9, cut=(38, 66, 60), wr=.25, seed=4):
-    rng = np.random.default_rng(seed); th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; el = _neckline(th, *cut) * (1 - np.minimum(s / .62, 1)) ** 1.0; oy = (121 + (waist - 121) * np.maximum((s - .30) / .70, 0) ** 1.0) * k
+def bodice(f, k, nu=128, nv=70, waist=101.0, off=.9, cut=(38, 66, 60), wr=.25, seed=4, loose=0.):
+    rng = np.random.default_rng(seed); th = np.linspace(0, TAU, nu, endpoint=False)[None] + (np.pi if loose else 0); s = np.linspace(0, 1, nv)[:, None]; el = _neckline(th, *cut) * (1 - np.minimum(s / .62, 1)) ** 1.0; oy = (121 + (waist - 121) * np.maximum((s - .30) / .70, 0) ** 1.0) * k
     side = np.abs(np.sin(th)); w = wr * (np.sin(9 * s * 6.28 + 2.5 * np.cos(th * 2) + 3 * s) * step(.55, 1., s) * (.3 + side) + .5 * np.sin(th * 14 + 6 * s) * step(.6, 1, s) + .7 * np.sin(6 * th + 14 * s) * step(.7, .2, s) * side)
-    X = shell(f, el, oy, th, off + .12 + w * .5); return X
+    if not loose: return shell(f, el, oy, th, off + .12 + w * .5)
+    # one wide piece of linen, folded at the shoulders, held by a sash: it stands off the body, in long soft folds, and hangs over the sash a little
+    fr = np.abs(np.cos(th)); pl = np.sin(11 * th + 1.8 * np.sin(2 * th + 1) + .8 * s) * .55 + np.sin(17 * th + 2.2 * np.cos(3 * th)) * .30; dn = step(.12, .55, s); bag = np.exp(-((s - .86) / .11) ** 2); X = shell(f, el, oy, th, off + .12 + loose * (.5 * step(.0, .3, s) + 1.5 * dn * (.45 + .9 * side) * step(1.0, .9, s) + 1.7 * bag) + loose * pl * dn * (.6 + 1.3 * bag) * step(1.0, .93, s) + .4 * np.sin(5 * th + 3) * bag); X[..., 1] -= loose * 2.6 * k * bag * (1 + .35 * np.sin(3 * th + 1) + .25 * np.sin(7 * th)); return X
 def collar(f, k, nu=128, nv=22, top=63., cut=(38, 66, 60), pleats=26, off=.12):
     """the linen shirt that shows at the neck, gathered into a narrow band"""
     th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; lo = _neckline(th, *cut) - 9; hi = np.where(np.cos(th) > 0, top + (80 - top) * (1 - np.abs(np.cos(th)) ** 1.4), 80 - 4 * np.abs(np.cos(th))); el = hi + (lo - hi) * s
     fold = np.cos(th * pleats + .8 * np.sin(5 * th)) * step(0, .25, s) * step(1.3, .3, s) * .16; return shell(f, el, 121 * k, th, off + fold + .16 * bump(s - .06, .07))
-def sleeve(f, J, nu=44, nv=56, r0=3.4, r1=2.95, frames=26, extra=1.10, stop=.985, puff=0.0, begin=0.0, seed=5, bend=1.0, mass=.3):
+def sleeve(f, J, nu=44, nv=56, r0=3.4, r1=2.95, frames=26, extra=1.10, stop=.985, puff=0.0, begin=0.0, seed=5, bend=1.0, mass=.3, wide=0.):
     """a tube on her left arm, a little too long, so it breaks into folds; sewn in at the shoulder and the wrist"""
     a, e, w = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; a = a + (a - e) / np.linalg.norm(a - e) * 3.4 + np.array([-1.0, -1.2, 0]); a = a + (e - a) * begin; w = e + (w - e) * stop; L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); s = np.linspace(0, 1, nv); d = s * (L1 + L2); c = np.where(d[:, None] < L1, a + (e - a) * (d / L1)[:, None], e + (w - e) * ((d - L1) / L2)[:, None])
     for _ in range(5): c[1:-1] = (c[:-2] + c[1:-1] * 2 + c[2:]) / 4
     t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; z = np.array([0, 0, 1.]); x = np.cross(t, z); x /= np.linalg.norm(x, axis=1)[:, None]; y = np.cross(x, t); th = np.linspace(0, TAU, nu, endpoint=False); r = r0 + (r1 - r0) * s ** 1.2 + (puff + (2.6 if begin == 0 else .9)) * np.sin(np.clip(s * 5, 0, 1) * np.pi / 2) * (1 - s) + 1.1 * np.sin(np.clip((s - .5) * 2.2, 0, 1) * np.pi)
-    zig = .35 * np.sin(np.pi * 17 * s)[:, None] * (np.sin(s * np.pi) ** .5)[:, None] * (1 + .5 * np.sin(th * 2 + 4 * s[:, None]))
+    if wide: r = 5.2 + (wide - 5.2) * step(0, .45, s) + 0 * s
+    zig = (.12 if wide else .35) * np.sin(np.pi * 17 * s)[:, None] * (np.sin(s * np.pi) ** .5)[:, None] * (1 + .5 * np.sin(th * 2 + 4 * s[:, None]))
     X = c[:, None] + (r[:, None] + zig)[..., None] * (np.sin(th)[None, :, None] * -x[:, None] + np.cos(th)[None, :, None] * y[:, None]); rest = X.copy(); ax = (c - c[0]); rest = X + ax[:, None] * (extra - 1) * step(0, 1, s)[:, None, None]
-    rest[-1] = X[-1]; pins = np.zeros((nv, nu)); pins[0] = pins[1] = 1; pins[-1] = pins[-2] = 1; rest[-2] = X[-2]; k = J['k']; arm = lambda p: smin(cap_(p, J['arm'], J['elbow'], 4.2 * k, 3.5 * k), cap_(p, J['elbow'], J['wrist'], 3.6 * k, 2.35 * k), 1.5) - .3; col = C.solid(arm, (4, 55, -16), (64, 142, 24), 1.0)
+    rest[-1] = X[-1]; pins = np.zeros((nv, nu)); pins[0] = pins[1] = 1; pins[-1] = pins[-2] = 1; rest[-2] = X[-2]; k = J['k']
+    if wide: pins[-1] = pins[-2] = 0; rest = X.copy()          # an open sleeve is only the width of the cloth: it lies on the arm and hangs from it
+    pass; arm = lambda p: smin(cap_(p, J['arm'], J['elbow'], 4.2 * k, 3.5 * k), cap_(p, J['elbow'], J['wrist'], 3.6 * k, 2.35 * k), 1.5) - .3; col = C.solid(arm, (4, 55, -16), (64, 142, 24), 1.0)
     return C.drape(rest.reshape(-1, 3), X.reshape(-1, 3), C.grid(nu, nv, True), pins.ravel(), [col], frames=frames, mass=mass, stiff=16, bend=bend).reshape(nv, nu, 3) + (0 if begin == 0 else (-(e - a) / np.linalg.norm(e - a))[None, None] * ((.55 * np.sin(th * 5 + .8) + .35 * np.sin(th * 3 + 2))[None] * np.clip(1 - s * 9, 0, 1)[:, None])[..., None])
 def shoe(J, k=1.0):
     """a soft leather shoe, round at the toe"""

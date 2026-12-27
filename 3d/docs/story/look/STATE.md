@@ -34,17 +34,25 @@ No shadow picture is drawn every frame. The place's own shadow is drawn once a m
 Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it was really let fall) · lamplight on skin and lime plaster · dusk to night in one glide · a skirt that lies down when she kneels · feet stay where they're put (measured: under 0.2 cm/s sliding).
 
 ## What still looks cheap
-1. **Lulu's loose hair** is one sheet: good from behind, lank in front, stiff at the ends. Combed-back hair, braids and beards are thickness and paint (a painted strand each, an edge that thins out); good to about half a metre, not closer.
-2. **Headcloths** end in points beside the jaw. On Vellida one corner curls. A cloth folded under the chin, as a widow wore it, isn't made.
+1. **Lulu's loose hair** is one sheet: good from behind, lank in front, stiff at the ends. Ximena's wave over the ears (the fashion of about 1490, `facts/3-spain.md`) has a hard edge at the brow. Parted hair, braids and beards are thickness and paint (a painted strand each, an edge that thins out); good to about half a metre, not closer.
+2. **Headcloths** end in points beside the jaw. A cloth folded under the chin, as a widow wore it, isn't made.
 3. **Shoulders** crease when an arm goes up. Sleeves don't swing, only skirts, veils and cloaks do.
-4. **Mouths** follow letters, not sounds. Right for text on a screen, wrong for recorded voices.
+4. **Mouths** follow a voice's loudness and the text's letters (`voice.js`). Not tried with a real recording. The shapes are English letters', not sounds'.
 5. **The crowd figure** is for six metres and more. Nearer, faces are smudges and hems tear. They walk, stand and turn; they don't talk, carry or sit.
-6. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
-7. **The way in** (`wayin.html`): the thread on the shoe is a wire, Mosé's fingers are coarse up there at the edge, and Lulu's hand is Oro's hand in another sleeve from the start (on purpose, but Lulu's own skin is a little lighter). Later stones (black side, groove, paint) are on the model; turning it over in her fingers isn't made.
+6. **Moves** are formulas: walking, sitting, kneeling, holding are good; nobody runs, falls or embraces yet, and there is no donkey. A hand on a shoulder, a face in both hands, hand in hand, pulling somebody up, spinning are there (`acts.js`, acts.jpg). Shoes that are too big change the walk, the shoe itself doesn't slip.
+7. **The way in** (`wayin.html`): Lulu's hand has Oro's shape from the start; the skin and the sleeve change with the table. Later stones (black side, groove, paint) are on the model; turning it over in her fingers isn't made.
 8. **Smiles** show a thin light line along the lips from some sides.
-9. **Smoke** isn't made. Dust and haze are.
+9. **Smoke** (`smoke.js`) cuts straight where it meets a wall; keep it a hand's breadth away. It doesn't gather under a ceiling.
 10. **The street's far ends** are walls in haze. A real street needs the places session's plan.
-11. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl, and Oro's cloak with the patch (`orocloak`, oro-cloak.jpg): open, or held shut by her right hand. Her left hand can't hold it yet, and any other big gesture of the arms goes through the wool.
+11. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl, and Oro's cloak with the patch (`orocloak`, oro-cloak.jpg): open, or held shut by her right hand. Only her fist comes out. Her left hand can't hold it yet, and any other big gesture of the arms goes through the wool.
 
 ## What a phone won't do
 Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: a few `_s` people, the rest from `crowd.js`. Flat pictures for beyond 25 m aren't built.
+
+## Chapter 1, Egypt (27 December)
+Bench: `egypt.html` (`?shot=all|three|grandpa|hadas|atara|lamb|pair|room`), picture `egypt-first.jpg`; `lamb.html?do=stand|walk|nibble|push|skip|rest|tug`.
+- **There:** Grandpa, Hadas, Atara with her kerchief, Tomorrow the lamb (`look/lamb.js`, `await look.lamb()`), the room at night (`house.py`), the pair of sandals, eight painted surfaces of its own (`makeLook(R, { surf: "surf/egypt", things: "things/egypt" })`, in place of the Spanish ones). Whoever sits or kneels has a lap (`rig.js › lap`), in Spain too. The whole room with everybody: 29 MB of pictures on MEDIUM.
+- **After the facts file:** the dress is ONE wide piece, folded at the shoulders and held by a sash, and falls as that (`over.py › gown`); coiled-grass sandals, 29 cm, a strap over the instep and one between the toes; bare feet; the bench with its mat; the brick's size; an open bowl for a lamp; brown skin (`nile` tones).
+- **Not yet:** the baby, Chanan, Meryt, Senbi, the row; stubble, first light, the full moon outside; the hands that drill; the way in.
+- **Looks cheap still:** pointed ends at some sleeve hems (Hadas's right elbow); Grandpa's beard is one piece; the girl's hair is a smooth cap from the side; soft dark smudges in the baked light on the wall; the lamb's fleece doesn't move.
+- **Not checked:** a real phone.

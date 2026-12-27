@@ -85,10 +85,14 @@ class Set:
         m.uv_layers.new(name='lm'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15, margin_method='FRACTION', island_margin=.0022, area_weight=0, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
         uv = np.zeros(len(m.loops) * 2, np.float32); m.uv_layers['lm'].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2); ls = [list(p.loop_indices) for p in m.polygons]; s.UV2 = np.array([uv[l] for l in ls[:n]]); s.PUV = np.array([uv[l].mean(0) for l in ls[n:]]) if len(q) else None
         co = np.array([v.co for v in m.vertices]); vi = np.array([[m.loops[i].vertex_index for i in l] for l in ls[:n]]); s.P2 = co[vi][:, :, [0, 2, 1]] * [1, 1, -1]
+        ghosts = None
+        if len(q):          # the little measuring cubes see the light but nobody sees them: they used to throw spots on the walls
+            bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT'); sel = np.zeros(len(m.polygons), bool); sel[n:] = True; m.polygons.foreach_set('select', sel); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT'); ghosts = [k for k in bpy.context.selected_objects if k is not o][0]
+            for v_ in ('diffuse', 'glossy', 'transmission', 'shadow', 'camera', 'volume_scatter'): setattr(ghosts, 'visible_' + v_, False)
         sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.max_bounces = 5; sc.cycles.diffuse_bounces = 5; sc.cycles.use_denoising = False; mt = bpy.data.materials.new('m'); mt.use_nodes = True; nt = mt.node_tree; bs = nt.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = 1; bs.inputs['Base Color'].default_value = (.42, .42, .42, 1)
         for k in ('Specular IOR Level',):
             if k in bs.inputs: bs.inputs[k].default_value = 0
-        tn = nt.nodes.new('ShaderNodeTexImage'); nt.nodes.active = tn; m.materials.append(mt); im = bpy.data.images.new('lm', size, size, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; tn.image = im; out = {}
+        tn = nt.nodes.new('ShaderNodeTexImage'); nt.nodes.active = tn; m.materials.append(mt); ghosts and ghosts.data.materials.append(mt); im = bpy.data.images.new('lm', size, size, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; tn.image = im; out = {}
         for name, L in layers.items():
             w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[1].default_value = 0; lo = None
             if 'sky' in L: bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1.0
@@ -96,7 +100,9 @@ class Set:
                 d = Vector((L['glow'][0], -L['glow'][2], L['glow'][1])).normalized(); t = w.node_tree; g = t.nodes.new('ShaderNodeNewGeometry'); dt = t.nodes.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; dt.inputs[1].default_value = -d; t.links.new(g.outputs['Incoming'], dt.inputs[0]); mr = t.nodes.new('ShaderNodeMath'); mr.operation = 'POWER'; mx = t.nodes.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; mx.inputs[1].default_value = 0; t.links.new(dt.outputs['Value'], mx.inputs[0]); t.links.new(mx.outputs[0], mr.inputs[0]); mr.inputs[1].default_value = L.get('pow', 6); mu = t.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = L.get('k', 5); t.links.new(mr.outputs[0], mu.inputs[0]); bg.inputs[0].default_value = (1, 1, 1, 1); t.links.new(mu.outputs[0], bg.inputs[1])
             if 'lamp' in L: l = bpy.data.lights.new('l', 'POINT'); l.energy = L.get('w', 40); l.shadow_soft_size = L.get('r', .05); lo = bpy.data.objects.new('l', l); p = L['lamp']; lo.location = (p[0], -p[2], p[1]); sc.collection.objects.link(lo)
             if 'sun' in L: l = bpy.data.lights.new('l', 'SUN'); l.energy = 3.14; l.angle = L.get('soft', .04); lo = bpy.data.objects.new('l', l); d = Vector((L['sun'][0], -L['sun'][2], L['sun'][1])); lo.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); sc.collection.objects.link(lo)
-            bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=margin); a = np.array(im.pixels[:], np.float32).reshape(size, size, 4)[:, :, 0].copy(); out[name] = a
+            
+            for i_, k_ in enumerate([o] + ([ghosts] if ghosts else [])): [x_.select_set(x_ is k_) for x_ in bpy.context.scene.objects]; bpy.context.view_layer.objects.active = k_; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=margin, use_clear=i_ == 0)
+            a = np.array(im.pixels[:], np.float32).reshape(size, size, 4)[:, :, 0].copy(); out[name] = a
             if lo: bpy.data.objects.remove(lo, do_unlink=True)
         return out
 def clean(A, uv_mask=None, it=2):
@@ -138,6 +144,45 @@ def surfaces(size=512, style='film', seed=4):
         elif style == 'film': A = tdabs(A, fl, rng, int(10 * s_), 2.6, 'brush', 1.6, .2, j * .7)
         elif style == 'carved': A = tdabs(A, fl, rng, int((13 if TILES[i] == 'brick' else 30) * s_), 2.2 if not hor else 4, 'chisel', 2.4, .3, j)
         C_.append(np.concatenate([A[..., :3], cav[..., None]], -1)); q = unit(A[..., 3:]); N_.append(np.concatenate([q * .5 + .5, g[..., None]], -1))
+    return np.stack(C_), np.stack(N_)
+def surfaces_egypt(size=512, seed=7):
+    """the same eight places in the picture, filled with what a poor street in Egypt is made of: 0 mud plaster · 1 mud brick, dried in the sun, straw in it · 2 old wood · 3 trodden earth · 4 clay · 5 reed mat · 6 coarse linen · 7 straw"""
+    rng = np.random.default_rng(seed); n = size; y, x = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n, indexing='ij'); col, hgt, glo = [], [], []; TW = lambda c, o=3, st=1: tn(n, c, rng, o, stretch=st)
+    from PIL import ImageDraw
+    def bits(k, ln, wd=1.3, ang=None, spread=np.pi):
+        """k bits of straw lying in it, ln pixels long; → how much straw is here, and which bit"""
+        z = 2; im = Image.new('F', (n * 3 * z, n * 3 * z)); d = ImageDraw.Draw(im); 
+        for i in range(k):
+            px, py = rng.uniform(0, n, 2); a = rng.uniform(0, np.pi) if ang is None else ang + rng.normal(0, spread); l = ln * rng.uniform(.4, 1.3) / 2; b = rng.uniform(-.3, .3); t = float(rng.uniform(.45, 1)); q = [(px + np.cos(a + b * u) * l * u, py + np.sin(a + b * u) * l * u) for u in (-1, 0, 1)]
+            for ox in (0, 1, 2):
+                for oy in (0, 1, 2): d.line([((c + ox * n) * z, (e + oy * n) * z) for c, e in q], fill=t, width=max(1, int(round(wd * z * rng.uniform(.7, 1.2)))))
+        return np.asarray(im.resize((n * 3, n * 3), Image.BILINEAR))[n:2 * n, n:2 * n].copy()
+    def cracks(k, wd): 
+        from scipy.spatial import cKDTree; P_ = rng.uniform(0, 1, (k, 2)); Q = np.concatenate([P_ + [a, b] for a in (-1, 0, 1) for b in (-1, 0, 1)]); w = .018 * np.stack([TW(40), TW(40)], -1); d, _ = cKDTree(Q).query((np.stack([y, x], -1) + w).reshape(-1, 2), 2); e = (d[:, 1] - d[:, 0]).reshape(n, n); return step01(wd, 0, e) * step01(-.2, .7, TW(110))
+    flat = lambda rgb, var=.05: np.tile(np.array(rgb, np.float32), (n, n, 1)) * (1 + var * TW(90))[..., None] * (1 + .10 * var * np.stack([TW(50), 0 * x, -TW(50)], -1)); mix = lambda c, k, rgb: c * (1 - k[..., None]) + np.array(rgb, np.float32) * k[..., None]; STRAW = (.80, .68, .44)
+    # mud plaster, put on by hand: wide smears, straw, a few cracks
+    sm = TW(60, 3, 3); st = bits(900, 20); cr = cracks(9, .0042) * step01(.1, .9, TW(150, 2)); c = flat((.62, .52, .405), .08) * (1 + .045 * sm)[..., None]; c = mix(c, .62 * st, STRAW); c = mix(c, .40 * cr, (.40, .32, .24)); col.append(c); hgt.append((.55 * TW(120) + .42 * sm + .12 * TW(9) + .45 * st - .9 * cr) * .006); glo.append(.08 + 0 * x)
+    # mud brick: 33 × 10 cm, no two alike, corners gone round, mud between
+    R, B = 20, 6; yy = y * R + .13 * TW(70); ri = np.floor(yy).astype(int); fr = yy - ri; xx = x * B + .5 * (ri % 2) + .05 * TW(50); bi = np.floor(xx).astype(int) % B; fx = xx - np.floor(xx); d = np.minimum(np.minimum(fx, 1 - fx) * 3.3, np.minimum(fr, 1 - fr)) + .05 * TW(14); rk = rng.normal(0, 1, (R, B)); ck = rng.normal(0, .006, (R, B, 3)) + rng.normal(0, .032, (R, B, 1)); wear_ = np.clip(rng.normal(0, 1, (R, B)), 0, 2)[ri % R, bi]
+    m = step01(.05, .20 + .06 * wear_, d); st = bits(1500, 17); c = np.array([.60, .495, .38]) + ck[ri % R, bi] + (.03 * TW(30))[..., None] + (.022 * TW(8))[..., None]; c = c * m[..., None] + np.array([.55, .46, .36]) * (1 - m)[..., None] * (1 + .08 * TW(16))[..., None]; c = mix(c, .60 * st, STRAW); hole = step01(1.7, 2.1, TW(12)) * m; c = c * (1 - .35 * hole)[..., None]; col.append(c); hgt.append((step01(0, .42, d) * 1.5 + rk[ri % R, bi] * .32 * m + .35 * TW(24) + .15 * TW(8) + .35 * st - 1.0 * hole) * .009); glo.append(.07 + 0 * x)
+    # wood: crooked boards of a small tree, gray with age
+    bd = 11; w = y * bd + .10 * TW(120, 2, 3); bi = np.floor(w).astype(int) % bd; fy = w - np.floor(w); tb = rng.normal(0, .06, bd)[bi]; g = TW(14, 3, 9) + .6 * TW(5, 2, 14); ga = step01(.08, 0, np.minimum(fy, 1 - fy)); c = np.array([.47, .385, .295]) * (1 + tb * 2)[..., None] * (1 + .15 * g)[..., None] * (1 - .7 * ga)[..., None]; col.append(c); hgt.append((g * .42 - ga * 2.4) * .005); glo.append(.18 + .05 * g)
+    # trodden earth: smooth where feet go, dust, crumbs of straw, some small stones pressed in
+    st = bits(750, 15); pb = step01(1.55, 1.9, TW(11, 2)); tr = TW(150, 2); c = flat((.60, .50, .385), .07) * (1 + .05 * tr)[..., None]; c = mix(c, .55 * pb, (.66, .60, .51)); c = mix(c, .70 * st, STRAW); cr = cracks(7, .004) * step01(.2, 1., TW(150, 2)); c = mix(c, .3 * cr, (.42, .34, .26)); col.append(c); hgt.append((.6 * tr + .25 * TW(26) + .10 * TW(7) + .5 * pb + .4 * st - .8 * cr) * .006); glo.append(.10 + .07 * np.clip(tr, 0, 1))
+    c = flat((.68, .45, .31), .08); so = np.clip(TW(60) - .5, 0, 1.5); c = c * (1 - .12 * so)[..., None]; col.append(c); hgt.append((.3 * TW(34) + .2 * TW(9) + .18 * np.sin(y * 2 * np.pi * 44)) * .004); glo.append(.18 + 0 * x)
+    # reed mat: flat reeds side by side, a cord round them every hand's breadth
+    k = 64; w = y * k + .16 * TW(60); ri = np.floor(w).astype(int) % k; fy = w - np.floor(w); rd = np.sin(fy * np.pi); cd = 14; cx = x * cd + .03 * TW(30); fx = cx - np.floor(cx); cord = step01(.10, .05, np.abs(fx - .5)); tw_ = .5 + .5 * np.sin((y * k / 2 + np.floor(cx) * .5) * 2 * np.pi); tr = rng.normal(0, .060, (k, 1)) + rng.normal(0, .010, (k, 3)); br = step01(.75, 1.4, TW(34)) * .5; c = (np.array([.70, .585, .37]) + tr[ri] + (.05 * TW(10, 2, 8))[..., None]) * (.55 + .45 * rd ** .6)[..., None] * (1 - .25 * br)[..., None]; c = mix(c, cord * (.55 + .45 * tw_), (.62, .50, .30)); col.append(c); hgt.append((rd * 1.2 + cord * (1.0 + .9 * tw_) + .2 * TW(9)) * .0035); glo.append(.18 + 0 * x)
+    # coarse linen, undyed: threads thick and thin, soft creases
+    k = 116; th = lambda a, o: np.sin(a * k * 2 * np.pi) * (.6 + .4 * o); sl = np.clip(TW(5, 2, 16) - .8, 0, 1) + np.clip(TW(5, 2, 16).T - .9, 0, 1); f = TW(110, 2) + .4 * TW(40, 2); wv = th(x, TW(30)) * .5 + th(y, TW(30)) * .5; c = flat((.80, .725, .59), .035) * (1 + .035 * wv + .10 * sl + .035 * f)[..., None]; col.append(c); hgt.append((f * 1.6 + wv * .10 + sl * .3) * .0045); glo.append(.08 + 0 * x)
+    # straw, as it lies in a bundle
+    s1 = bits(5200, 90, 2.0, 0, .07); g = TW(5, 2, 12); c = np.array([.735, .60, .36]) * (.55 + .55 * s1 + .10 * g)[..., None]; c = c * (1 + rng.normal(0, .02) + .06 * TW(40))[..., None]; col.append(c); hgt.append((s1 * 2.2 + .5 * g) * .005); glo.append(.26 + 0 * x)
+    C_, N_ = [], []
+    for i, (c, h, g) in enumerate(zip(col, hgt, glo)):
+        px = 2.0 / n; gy, gx = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * px), (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px); nm = np.stack([-gx, gy, 1 + 0 * h], -1); hs = (h - h.mean()) / (h.std() + 1e-6); cav = np.clip(.5 + .28 * hs, 0, 1); A = np.concatenate([np.clip(c, 0, 1), unit(nm)], -1).astype(np.float32); j = np.array([.016, .015, .013, .05, .05, .02], np.float32); hor = i in (2, 5, 7); fl = (np.zeros((n, n)) if hor else np.pi * .5 * TW(110)) + .3 * TW(60); fl = fl.astype(np.float32); keep = A
+        for sz, w, o in ((26, 1.7, .55), (12, 1.2, .55)):                    # painted like all the rest, but the straw stays sharp enough to be straw
+            if i in (5, 6): sz = sz // 2; o = .35
+            A = A * (1 - o) + tdabs(A, fl, rng, sz, 2.6 if not hor else 6, 'brush', w, .3, j) * o
+        C_.append(np.concatenate([A[..., :3], cav[..., None]], -1)); q = unit(A[..., 3:]); N_.append(np.concatenate([q * .5 + .5, np.clip(g, 0, 1)[..., None]], -1))
     return np.stack(C_), np.stack(N_)
 def step01(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def tn(n, cell, rng, octaves=3, stretch=1):

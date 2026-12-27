@@ -31,7 +31,18 @@ const cloaked = await L.person("orocloak");  cloaked.shut(true);                
 const c = await L.crowd({ max: 40 });  c.add("wife", { x, z, tints: { main: "#5d6b7c" } }).walk([[x, z], [x, z]], { speed: 1.1, loop: true });   // wife cloak old man villager clerk girl maid
 c.add("cloak", { x, z, patch: true });  figure.stand({ face });  figure.gone();      // colors come by themselves (what was cheap to dye); six metres away or more
 ```
+**What they do with each other** (`acts.js`, see `acts.html?do=away|face|hand|pull|spin|hips|loose`, acts.jpg):
+```js
+await away(oro, 1.4);  oro.say("No.");            // looks aside before the answer
+const f = faceInHands(oro, luna);  f.out();       // close, face to face; the taller one kneels
+const h = hand(oro, "R", luna);  h.out();         // walking or standing, side by side
+await pullUp(oro, vellida);                       // she sits; it doesn't work the first time
+const s = spin(oro, things.make("spindle", oro));  s.out();        // gaits: "hips" (Vellida), "loose" (shoes too big)
+```
 Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing happy lying grief angry stubborn shut asking. The head tilts and nods with them. .5 to .9 across a room, .3 to .6 close up. The mouth does the least: look at lids, cheeks and the inner ends of the brows first. In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
+
+**A real voice** (`voice.js`): `oro.say("I heard.", { curve: loudness(audioBuffer), time: () => secondsIntoTheSound })`; in a chapter `talk("I heard.", { curve, time })`. Loudness opens the jaw, the text shapes the lips, a pause shuts the mouth and the text waits. No words: `say(null, { level: () => 0…1 })`; `hush()` ends it. Take the curve from the dry voice.
+**A big cast:** `K.people(list, { small: ["sol"] })` for those nobody sees close up: half-size pictures, a quarter of the memory.
 
 ## The way in, close up
 `wayin.js` (see `wayin.html`: click = turn, hold H = the hand flat; wayin.jpg). Made by `wayin.py <out>`.
@@ -39,14 +50,14 @@ Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almos
 const w = await makeWayIn(renderer, { tier, base });  await w.warm();  w.on = (what, how) => …;     // "tk" (how loud 0…1) "falls" "lies" "runs" "there"
 w.spin();  w.nudge();  w.frame(dt);  w.down();  w.lift();  w.at(turns, deep);  w.dispose();       // w.turns, w.deep 0 (flowers) … 1 (wood, lamplight), w.state
 ```
-Turns run 2.8, 4.3, 6.1, 8.3 s whatever she does; the fifth goes on until `down()`. The sleeve, the skin's light and the table change with `deep`, by themselves. No sound in here: hang yours on `on`.
+Turns run 2.8, 4.3, 6.1, 8.3 s whatever she does; the fifth goes on until `down()`. The sleeve, the skin's light and the table change with `deep`, by themselves. No sound in here: hang yours on `on`. `w.hers` and `w.pose` are where the two hands lie (try others: set them, then `w.rehand = w.repose = true`). `w.look(width / height)` after the page turns. The boot has its own file: `things.py <out> boot.things boot`.
 
 ## A house (two minutes)
 `shop.py` is the example. `S = world.Set(seed)`; `S.box(center, size, tile, color, turn=, rough=)`, `cyl`, `lathe` (anything turned), `tiles` (a roof), `mesh`; `S.cut(wall, S.arch(…))` = a door or window. Metres, y up. Tiles: plaster stone wood cobble clay brick iron straw. `rough` = how crooked (.012 furniture, .03 to .05 walls). Then `gather`, `probe_grid(lo, hi, n)` (how the light lies in the air: **cover everywhere a person may stand**), `bake`, `save_set`. One house with its street: 16,000 triangles, one draw.
 **The light is baked in four layers** (sky, evening glow, lamp 1, lamp 2), so one picture serves every hour and the lamps may flicker, move a hand's breadth, and go out. Another lamp may be carried anywhere, but it lights no more than what it reaches directly.
 
 ## A light
-A moment is a row in `light.js › MOMENTS` (dusk late night noon): sky above and near the horizon, ground, glow and where it stands, one far light, haze, and the grade. `L.moment("dusk", "night", t)` glides. Warm light, cool shadow, nothing black. If a face can't be read at phone size, raise `fill`, not `expo`.
+A moment is a row in `light.js › MOMENTS` (dusk late night noon): sky above and near the horizon, ground, glow and where it stands, one far light, haze, and the grade. `L.moment("dusk", "night", t)` glides. Smoke: `L.smoke([x, y, z], { kind: "hearth" | "chimney" | "wick", k: 1, wind: [.2, 0, .1] })`, one draw for all; `.on = 0` lets it thin out, a wick stops by itself. Warm light, cool shadow, nothing black. If a face can't be read at phone size, raise `fill`, not `expo`.
 
 ## Before you say it's good
 A face at arm's length · hands · feet on the ground · somebody turning · all three levels · by lamplight and by day · at 844 × 390. `node 3d/docs/story/look/measure.js` for the counts.
