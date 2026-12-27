@@ -131,6 +131,7 @@ for g in P["gates"]:
     k = Mesh(g["id"]); y = gy(g["x"], g["z"]); r = math.radians(g["rot"]); ow, oh = g["open"]; sw = (g["w"] - ow) / 2; d = 2.6 if g["id"] in ("andres", "postern") else .9; m = WALLM if d > 1 else MARK[g["mark"]]
     for s in (-1, 1): k.box(g["x"] + s * math.cos(r) * (ow + sw) / 2, g["z"] - s * math.sin(r) * (ow + sw) / 2, sw, d, y - 2, y + g["h"], m, g["rot"])
     k.box(g["x"], g["z"], ow, d, y + oh, y + g["h"], m, g["rot"])
+    if g["id"] in ("gateN", "gateL", "postern"): k.box(g["x"], g["z"], ow, .12, y, y + oh, WOOD, g["rot"]); k.make(); continue      # shut
     for s in (-1, 1): k.box(g["x"] + s * math.cos(r) * (ow / 2 - .1) + math.sin(r) * (d / 2 + ow / 4), g["z"] - s * math.sin(r) * (ow / 2 - .1) + math.cos(r) * (d / 2 + ow / 4), .12, ow / 2, y, y + oh - .2, WOOD, g["rot"])
     k.make()
 def cyl(k, x, z, r, y0, y1, m, n=12):
