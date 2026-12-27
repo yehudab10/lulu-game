@@ -151,7 +151,7 @@ function friendView(el, api, uid) {
     const p = ctx.party.peer(uid), z = E.zoneOfPeer(p), pos = E.posOf(uid);
     const name = esc(E.nameOf(uid)), pr = doing(uid);
     el.innerHTML = `<div class="lp-card ow-head"><span class="lp-av">${pr ? esc(pr.icon) : "🚗"}</span><span class="lp-tx"><b>${name}</b><small>${pr ? esc(pr.label) + " · " : ""}${z ? "in " + esc(townName(z)) : "on the highway"}${pos ? " · " + mi(d2(pos)) : ""}</small></span></div>
-        ${E.riding() === uid ? row("owHop", "🚪", "Hop out", "Back in your own car, right beside them") : row("owRide", "🚗", `Ride with ${name}`, "Sit in their passenger seat")}
+        ${E.riding() === uid ? row("owHop", "🚪", "Hop out", "Back in your own car, right beside them") : row("owRide", "🚗", `Ride with ${name}`, (S => S.n > S.riders.length ? "Hop into their car" : "Their car is full right now")(ctx.openworld.seats(uid)))}
         ${row("owWarp", "🚀", `Catch up with ${name}`, "A puff of glitter and you're right behind them")}
         ${pos || ctx.together ? row("owPinF", "📍", `Head to ${name}`, "A light shows where they are until you meet") : ""}
         ${ctx.voice ? ctx.voice.friendRows(uid) : ""}

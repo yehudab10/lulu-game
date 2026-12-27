@@ -471,7 +471,7 @@ GAMES.tag = {
 };
 export const ORDER = ["cnr", "pin", "kugel", "photo", "race", "trip", "dash", "tag"];
 /** The games a friend on an OLDER copy of the game doesn't know (they'd see a game with no rules): they need
- *  everyone in the group to be on this version (openworld publishes x.g2 = 1). */
+ *  everyone in the group to be on this version (openworld publishes x.g2 — 2 since a car holds more than one friend: seats.js). */
 export const NEW_GAMES = new Set(["race", "trip", "dash", "tag"]);
 /** Winners of a finished game: [uid…]. */
 export function winners(g) {
