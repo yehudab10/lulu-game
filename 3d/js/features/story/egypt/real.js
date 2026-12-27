@@ -3,13 +3,14 @@
 import * as THREE from "three";
 import { lookFor } from "../look/engine.js";
 import { makeDrilling, HIS, HERS } from "../look/drilling.js";
+import { makeField, FIELD_AT, SUNRISE } from "../look/field.js";
 import { loadStone } from "../look/stone.js";
 import { tablePiece } from "../table.js";
 import { freeUnder } from "../ledger.js";
 import { grayPerson } from "../figure.js";
 import { THINGS } from "./things.js";
 const AT = [-2.37, 0, -2.23], LAMP = [-0.4, 0.96, -6.46], LAMP2 = [-1.0, 0.1, -3.45], WORK = [-0.95, -4.33];      // (the room's file is turned half round: its x' z' = -(x + 2.37), -(z + 2.23); the lamp on the bin, the lamp by the patch; where the stone is drilled)
-const FILE = { stone: "pebble" }, HOME = { bowl: [-2.2, -2.7, 0, 0], bundle: [-0.45, -5.9, 0, 0], mold: [-4.5, -1.3, 0, 1.6] };
+const FILE = { stone: "pebble", ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => ["bunch" + i, "bunch"])) }, HOME = { bowl: [-2.2, -2.7, 0, 0], bundle: [-0.45, -5.9, 0, 0], mold: [-4.5, -1.3, 0, 1.6] };
 /** The hands that drill, in the stage's words: the thing "drill" shows the state of drill.js, "holed" is the stone after it. */
 async function drilling(L, ready) {
     const him = ready.get("grandpahand"), her = ready.get("atarahand"), d = await makeDrilling(L, { him, her, at: WORK, facing: -Math.PI / 2 }), s = await loadStone(L.base + "things/new", { soft: L.T.soft, scale: 1.25, top: 0.02 }), drill = new THREE.Group(), holed = new THREE.Group(); holed.add(s.mesh); holed.userData.r = 0.0212; let was = false, over = false;
@@ -40,7 +41,15 @@ async function roping(L, ready, K) {
         if (carried.parent) { la.obj.visible = true; la.hidden = false; la.lieT = 1; q.copy(ch.obj.quaternion); la.obj.quaternion.copy(q).multiply(turn); la.obj.position.copy(ch.obj.position).add(A.set(0.02, 0.9, 0.31).applyQuaternion(q)); la.update(1 / 30); } else if (S.was) la.obj.visible = false; S.was = !!carried.parent;
     }, dispose() { root.removeFromParent(); out.removeFromParent(); out.geometry.dispose(); out.material.dispose(); cord.forEach(c => c.geometry.dispose()); } };
 }
+/** Behind the row: the stubble grows round the camera, and the far light's picture lies where she looks. */
+async function fielding(L) {
+    const f = makeField(L, null), at = new THREE.Vector3(), dir = new THREE.Vector3();
+    return { things: {}, draw() { f.root.visible = true; f.sync(L.camera); L.camera.getWorldDirection(dir).setY(0).normalize(); L.camera.getWorldPosition(at).addScaledVector(dir, 6).setY(0); L.center = at; }, dispose() { L.center = null; f.dispose(); } };
+}
 const SETS = {
+    // (sunrise behind the row: the sun is baked into the ground and the walls, so lamp 0 is a dead one; lamp 1 is the light in their open door)
+    field: { cast: { her: "atara", hadas: "hadas", woman: "fieldwoman", meryt: "meryt", senbi: "senbi" }, extra: fielding, place: "field/field", placed: { at: FIELD_AT }, indoor: null, stoop: true, spots: { meryt_back_atara: [1.9, -9.45, 45] }, moments: { sunrise_eg: SUNRISE },
+        lights: { sunrise: { a: "sunrise_eg", lamps: [{ at: [0, 99, 0], k: 0, reach: 1, flicker: 0, flame: false }, { at: [-2.6, 0.9, -6.2], k: 1.6, reach: 4, flicker: 0.3, flame: false }] } } },
     dawn: { cast: { her: "atara", grandpa: "grandpa", hadas: "hadas", chanan: "chanan", lamb: "lamb" }, babies: { baby: "baby" },
         moments: { eg_early: { up: ["#7f93b8", 2.6], low: ["#76809c", 1.2], ground: ["#6b5240", 0.6], glow: ["#000000", 0], fill: ["#c2a184", 0.2], glowDir: [-0.27, 0.76, 0.59], key: ["#000000", 0], keyDir: [0, 1, 0], fog: ["#3a3a55", 0.18], fogD: 0.008, expo: 1.62, lift: [0.007, 0.007, 0.016], gain: [1.03, 1, 0.97], sat: 1.04, con: 1.08 } },
         lights: { early: { a: "eg_early", lamps: [{ at: LAMP, k: 3.6, reach: 5, flicker: 0.7 }, { at: LAMP2, k: 0, reach: 1, flicker: 0, flame: false }, { at: [-2.0, 0.7, -1.75], k: 2.3, reach: 4.2, color: "#ffc58a", flicker: 0.25, flame: false }], aim: [-1.9, 0.5, -4.2], from: [-0.4, 1.22, -6.46] } } },
@@ -70,9 +79,10 @@ const LAP = new THREE.Vector3();
 const DOORS = { leaf_back: [-3.79, -7.53], leaf_front: [-3.89, -0.27] };      // (where each leaf turns)
 const view = (s, C) => { if (!C) return s; const seq = [...(C.seq || [])], cam = c => (c === "free" || !seq.length ? c : seq.shift()); return { ...s, cam: C.cam || s.cam, beats: s.beats.map(b => (b.tasks ? { ...b, tasks: b.tasks.map(q => (C[q.id] ? { ...q, cam: C[q.id] } : q)) } : b.cam ? { ...b, cam: cam(b.cam) } : b.drill ? { ...b, cams: b.cams.map(([q, c]) => [q, cam(c)]) } : b)) }; };
 export function real(gray, set, { spots, solids }) {
-    let busy = () => false, old = null; const S = SETS[set], K = lookFor({ beasts: ["lamb"], gaits: { grandpa: "man", grandpahand: "man", hadas: "child", atara: "plain", meryt: "plain", fieldwoman: "plain", chanan: "man" }, surf: "surf/egypt", things: "things/egypt", indoor: "#7f90b4", stand: grayPerson, thing: id => THINGS[id](), ...S, extra: S.extra ? async (l, r) => { const x = await S.extra(l, r, K); busy = x.busy || busy; K.close = x; return x; } : null });
+    let busy = () => false, old = null; const S = SETS[set], K = lookFor({ beasts: ["lamb"], gaits: { grandpa: "man", grandpahand: "man", hadas: "child", atara: "plain", meryt: "plain", fieldwoman: "plain", senbi: "child", chanan: "man" }, surf: "surf/egypt", things: "things/egypt", indoor: "#7f90b4", stand: grayPerson, thing: id => THINGS[id](), ...S, extra: S.extra ? async (l, r) => { const x = await S.extra(l, r, K); busy = x.busy || busy; K.close = x; return x; } : null });
     const row = S.row ? K.plain(gray.pieces.row, { inside: [-7.7, 0, -4.75, 4.75], roof: [-4.95, -7.95, 4.95, 0.12, 2.55] }) : null;
-    const room = S.row ? row : K.place("house/house", { at: AT, half: true, files: ["row.json"], parts: { bowl: [[-0.55, -0.01, 0.1], [0.2, 0.32, 0.85]], bundle: [[-2.24, -0.03, 3.34], [-1.6, 0.5, 3.985]], mold: [[2.07, 1, -1.3], [2.279, 1.75, -0.55]], leaf_back: [[0.43, -0.03, 5.24], [1.43, 1.9, 5.43]], leaf_front: [[0.53, -0.03, -2.05], [1.53, 1.9, -1.92]] }, *more(a) { const T = a.models.row.json, root = new THREE.Group(), r = yield* tablePiece("row.json", "row").build({ ...a, piece: { root } }); freeUnder(root); for (const [n, h] of Object.entries(DOORS)) K.part(n, a.piece.root, h, (S.open || {})[n] || 0); for (const n of S.still || []) K.part(n, a.piece.root); return { ...r, spots: { ...r.spots, ...spots, ...SPOTS }, solids: solids(T, r) }; } });
+    const plan = function* (a) { const T = a.models.row.json, root = new THREE.Group(), r = yield* tablePiece("row.json", "row").build({ ...a, piece: { root } }); freeUnder(root); return { ...r, spots: { ...r.spots, ...spots, ...S.spots }, solids: solids(T, r) }; };          // (the places to stand and the walls are the gray row's: the same metres)
+    const room = S.row ? row : S.place ? K.place(S.place, { ...S.placed, files: ["row.json"], more: plan }) : K.place("house/house", { at: AT, half: true, files: ["row.json"], parts: { bowl: [[-0.55, -0.01, 0.1], [0.2, 0.32, 0.85]], bundle: [[-2.24, -0.03, 3.34], [-1.6, 0.5, 3.985]], mold: [[2.07, 1, -1.3], [2.279, 1.75, -0.55]], leaf_back: [[0.43, -0.03, 5.24], [1.43, 1.9, 5.43]], leaf_front: [[0.53, -0.03, -2.05], [1.53, 1.9, -1.92]] }, *more(a) { const T = a.models.row.json, root = new THREE.Group(), r = yield* tablePiece("row.json", "row").build({ ...a, piece: { root } }); freeUnder(root); for (const [n, h] of Object.entries(DOORS)) K.part(n, a.piece.root, h, (S.open || {})[n] || 0); for (const n of S.still || []) K.part(n, a.piece.root); return { ...r, spots: { ...r.spots, ...spots, ...SPOTS }, solids: solids(T, r) }; } });
     const scenes = Object.fromEntries(Object.entries(gray.script.scenes).map(([k, s]) => [k, view(S.row ? s : { ...s, piece: "room" }, CAMS[k])]));
     return { ...gray, isReal: set, script: { ...gray.script, scenes }, pieces: { people: K.people(), [S.row ? "row" : "room"]: room }, ...(S.road ? { crowd: K.crowd } : {}), lights: { ...gray.lights, ...K.lights }, start: K.start, light: K.light, person: (spec, x) => {
             const p = K.person(spec, x), a = p.actor, G = x.G; if (!a || a.isLamb) return p;
