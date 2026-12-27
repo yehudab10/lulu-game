@@ -100,13 +100,14 @@ function partyHome(el, api) {
     if (open) html += ms;
     if (E.riding()) html += row("owHopH", "🚪", `Hop out of ${esc(E.nameOf(E.riding()))}'s car`, "Back in your own");
     html += `<div class="ow-sec">Friends</div>`;
+    if (mem.length && ctx.voice) html += ctx.voice.myRow();
     if (!mem.length) html += `<p class="lp-note">Nobody else yet. The code is <b>${esc(ctx.party.code)}</b>.</p>`;
     for (const u of mem) {
         const p = ctx.party.peer(u), z = E.zoneOfPeer(p), pos = E.posOf(u);
         const where = z ? `${z === E.zone() ? "here in" : "in"} ${esc(townName(z))}` : E.zone() ? "on the highway" : "on the highway";
         const meta = pos ? mi(d2(pos)) : z !== E.zone() ? (z ? "🏙️" : "🛣️") : "";
         const pr = doing(u);
-        html += row("owF_" + u, pr ? esc(pr.icon) : "🚗", esc(E.nameOf(u)), (pr ? esc(pr.label) + " · " : "") + where, meta, false, ` data-u="${esc(u)}"`);
+        html += row("owF_" + u, pr ? esc(pr.icon) : "🚗", esc(E.nameOf(u)) + (ctx.voice ? ctx.voice.mark(u) : ""), (pr ? esc(pr.label) + " · " : "") + where, meta, false, ` data-u="${esc(u)}"`);
     }
     html += `<div class="ow-sec">Games</div>`;
     for (const k of E.ORDER) {
@@ -123,6 +124,7 @@ function partyHome(el, api) {
     if (ctx.mp && ctx.mp.setOnline) html += row("owOnline", "🌐", ctx.mp.online ? "Hide other drivers" : "Show other drivers", ctx.mp.online ? "See only your friends" : "See everyone else out in the world too");
     html += `<p class="lp-fine">Start a game here, or at the arcade or notice board in town. Friends choose to join. Honk ${glyph("honk")} to wave at a friend.</p>`;
     el.innerHTML = html;
+    if (ctx.voice) ctx.voice.wire(el, api);
     on(el, "[data-u]", b => api.open("owparty", { friend: b.dataset.u }));
     on(el, "[data-k]", b => { const why = E.requestGame(b.dataset.k); if (why) api.toast(why); else api.close(); });
     on(el, "#owEnd", () => { E.endGameNow(); api.close(); });
@@ -152,9 +154,11 @@ function friendView(el, api, uid) {
         ${E.riding() === uid ? row("owHop", "🚪", "Hop out", "Back in your own car, right beside them") : row("owRide", "🚗", `Ride with ${name}`, "Sit in their passenger seat")}
         ${row("owWarp", "🚀", `Catch up with ${name}`, "A puff of glitter and you're right behind them")}
         ${pos || ctx.together ? row("owPinF", "📍", `Head to ${name}`, "A light shows where they are until you meet") : ""}
+        ${ctx.voice ? ctx.voice.friendRows(uid) : ""}
         ${ctx.friends && ctx.friends.ui ? ctx.friends.ui.partyRow(uid) : ""}
         ${row("owBackF", "‹", "Back", "")}`;
     if (ctx.friends && ctx.friends.ui) ctx.friends.ui.wirePartyRow(el, api);
+    if (ctx.voice) ctx.voice.wire(el, api);
     on(el, "#owWarp", () => { api.close(); E.warpToFriend(uid); });
     on(el, "#owRide", () => { const why = E.startRide(uid); if (why) api.toast(why); else api.close(); });
     on(el, "#owHop", () => { api.close(); E.stopRide(); });

@@ -1,5 +1,6 @@
 // features/space/orbit: 🌍 the ride: up the tower, the straps, the climb, the black sky, Earth, floating, the station, the walk, and home under three tablecloths. (ride.js · outside.js · cabin.js …)
 /** pace: () => the second it leaves on the shared clock | "wait" (friends on one rocket: the count stands still, 20 s at most) | nothing
+ *  to: "moon" = the longer flight (../moon; only while its switch is on, else the ordinary one)
  *  go({ way, role: "crew" | "guest" | "stow" | "owner" | "friend", with: [friends], suit, job: id | null, quick, pace }) → Promise<result | null> (null = it didn't leave);
  *  result = { how: "home" | "abort", secs, saw: [ids], job: { id, grade 0..1 } | null, walk, vayter, souvenir, landed: { off (m from the middle), who } } · busy: she is on it · phase · warm(): make ready what the ride needs, in slices */
 import { ctx, emit, hook } from "../../../core/ctx.js";
@@ -18,10 +19,12 @@ export const api = {
     async go(o = {}) {
         if (asked || !can()) return null; asked = true;
         // (slow or lost: she is told, and presses again later; the lift never just does nothing)
-        try { let t = 0; const ok = M || await Promise.race([load().catch(e => { console.warn("[space ride] not here yet", e); return null; }), new Promise(q => { t = setTimeout(() => q(null), LATE.wait * 1000); })]); clearTimeout(t); if (!ok) { LATE.told++; if (can()) await tell("tzenner", L.tz.late); return null; } } finally { asked = false; } if (!can()) return null;
+        try { let t = 0; const ok = M || await Promise.race([load().catch(e => { console.warn("[space ride] not here yet", e); return null; }), new Promise(q => { t = setTimeout(() => q(null), LATE.wait * 1000); })]); clearTimeout(t); if (!ok) { LATE.told++; if (can()) await tell("tzenner", L.tz.late); return null; } 
+            if (o.to) { const far = o.to === "moon" && ctx.space.moon.live() ? await ctx.space.moon.load().catch(e => { console.warn("[space ride] the moon isn't here yet", e); return null; }) : null; if (!far) { if (o.to === "moon" && ctx.space.moon.live()) { LATE.told++; if (can()) await tell("tzenner", L.tz.late); return null; } o = Object.assign({}, o, { to: undefined }); } }
+        } finally { asked = false; } if (!can()) return null;
         return new Promise(res => { const ok = M.start(o, r => {
             if (r && S) { S.flights = (S.flights || 0) + (r.how === "home" ? 1 : 0); ctx.space.S.flights = (ctx.space.S.flights || 0) + (r.how === "home" ? 1 : 0); ctx.space.S.last = Date.now(); }
-            if (r) emit("space:home", { way: o.way, role: o.role, how: r.how, saw: r.saw, grade: r.job ? r.job.grade : null, secs: r.secs, walk: r.walk, vayter: r.vayter, landed: r.landed }); res(r); }); if (!ok) res(null); });
+            if (r) emit("space:home", { way: o.way, role: o.role, how: r.how, saw: r.saw, grade: r.job ? r.job.grade : null, secs: r.secs, walk: r.walk, vayter: r.vayter, landed: r.landed, to: o.to }); res(r); }); if (!ok) res(null); });
     },
     /** Before the engines wake: put a figure (spawnPerson) into the other couch. → Promise<{ say(text, secs), look(y), out() } | null>; when the ride ends the figure is back where it was, in its own clothes */
     couch: person => (M ? M.couch(RD.on, person) : Promise.resolve(null)),

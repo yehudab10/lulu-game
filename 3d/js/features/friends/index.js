@@ -219,7 +219,7 @@ ctx.friends = {
     get live() { return live(); },
     get me() { return ST.me().fid; },
     get list() { return ST.S.list.map(f => ({ f: f.f, n: f.n, label: ST.labelOf(f), sk: f.sk, presence: BL.seen.get(f.f) || null })); },
-    get blocked() { return ST.S.blocked.map(b => ({ f: b.f, n: b.n })); },
+    get blocked() { return ST.S.blocked.map(b => ({ f: b.f, n: b.n, u: b.u || "" })); },
     get join() { return ST.S.join; }, set join(v) { ST.setJoin(v); },
     get hidden() { return ST.S.hidden; }, set hidden(v) { ST.setHidden(v); },
     CAP: ST.CAP,
