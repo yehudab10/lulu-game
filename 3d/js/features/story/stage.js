@@ -183,7 +183,10 @@ export function open() {
     hand.addEventListener("pointerdown", e => { if (e.pointerType === "touch") { pressed = performance.now(); press(); } }); hand.addEventListener("click", () => { if (performance.now() - pressed > 700) press(); });
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lostAt = performance.now(); T.lost++; }); canvas.addEventListener("webglcontextrestored", () => { lostAt = 0; still = 0; });
     addEventListener("pageshow", e => { if (e.persisted) location.reload(); }); backStep();
-    const q = new URLSearchParams(location.search), to = q.get("map"); if (to && MAPS[to] && !(S.at && S.at.map === to)) go(to); else if (S.at && MAPS[S.at.map]) go(S.at.map, S.at.scene ? S.at : null); else go(START);
+    const q = new URLSearchParams(location.search), to = q.get("map");
+    // (&fresh=1, for testers: the way in from its first evening again. Only the story's own place and what it knows of her kitchen; chapters lived and gifts stay. Once: a refresh goes on from where she is)
+    if (q.get("fresh") === "1") { S.at = null; delete S.done[START]; delete S.facts[START]; write(); q.delete("fresh"); history.replaceState(history.state, "", `${location.pathname}?${q}`); }
+    if (to && MAPS[to] && !(S.at && S.at.map === to)) go(to); else if (S.at && MAPS[S.at.map]) go(S.at.map, S.at.scene ? S.at : null); else go(START);
     if (!TEST) { last = performance.now(); requestAnimationFrame(loop); }
     window.__story = { T, S, input, renderer, ledger, talk, menu, sound, hold, hint, go, leave, pause, resume, get cur() { return cur; }, get G() { return cur && cur.G; }, get at() { return cur ? `${cur.id}/${cur.scene_}` : ""; }, get fade() { return fadeAt; }, get paused() { return paused; }, get ratio() { return ratio; }, BUDGET, THREE, check,
         /** Tests: n steps of 1/30 s, its scripts and loads given their turn after each; the last one is drawn (every = −1: none). */

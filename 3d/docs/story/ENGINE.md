@@ -63,6 +63,8 @@ export default {
 ## The way in
 `home/`: Ima's kitchen, after `script/1-the-way-in.md`. It looks like the game because it is the game's: `kitchen.glb` is copied out of the running game by `scripts/story/kitchen-glb.js` (run it again when the real kitchen changes), the family are the game's model files, moved by `home/toy.js`. It ends in `{ map: "graya" }` until chapter 3 exists.
 
+`&fresh=1` = the first evening again, for somebody who has been there (once; chapters lived and gifts stay).
+
 ## Learning to hold
 Whoever only taps for 5 seconds sees a thumb print press and let go in the right rhythm (`hint.js`), after 10 more the words, once; it never comes back after she has really held (`set.knows`). A chapter does nothing for it.
 
