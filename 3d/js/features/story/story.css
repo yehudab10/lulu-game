@@ -78,4 +78,4 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 #glint i { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, rgba(255, 214, 120, .95) 20%, rgba(255, 170, 60, .45) 38%, rgba(255, 170, 60, 0) 70%); animation: glint 2.6s ease-in-out infinite; }
 @keyframes glint { 0%, 100% { opacity: 0; transform: scale(.5); } 40%, 60% { opacity: 1; transform: scale(1.15); } }
 /* where the one button will be, before there is anything to do with it (a finger: the keys need no place) */
-.dev-touch.walk #hand[hidden] { display: block !important; height: 50px; font-size: 0; opacity: .6; border-color: #cfc3ae; background: rgba(30, 26, 20, .3); pointer-events: none; }
+.dev-touch.walk.place #hand[hidden] { display: block !important; height: 50px; font-size: 0; opacity: .6; border-color: #cfc3ae; background: rgba(30, 26, 20, .3); pointer-events: none; }
