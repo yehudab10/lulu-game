@@ -14,7 +14,7 @@ import { RING, SPOT } from "./moon-data.js";
 import * as There from "./there.js";
 import { Spread } from "./there-things.js";
 import * as Net from "./shared-net.js";
-import { GAP, MAX, flagIn, flagOut, ground, mySlot, printsIn, printsRound, wireIn, wireOut } from "./shared-rules.js";
+import { GAP, MAX, flagIn, flagOut, ground, mySlot, printsIn, printsRound, SIGN, wireIn, wireOut } from "./shared-rules.js";
 import { Folk } from "./shared-folk.js";
 import { firstSign, flagField, oneFlag } from "./shared-flags.js";
 import { shipSteps } from "./shared-ships.js";
@@ -97,7 +97,7 @@ export function step(dt, cam) {
     if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } S.ships.step(me); }
     // prints: not more than three times a second, the mesh is written anew each time
     if ((S.printT -= dt) <= 0 && S.dirty.size) { S.printT = 0.33; for (const [uid, l] of S.dirty) G.prints.others("w:" + uid, l); S.dirty.clear(); }
-    const c = ctx.mp && ctx.mp.notes && Net.inRoom() ? ctx.mp.notes().size : 0; if (c !== S.noteN || L.length !== S.len) { S.noteN = c; S.len = L.length; S.stale = true; } if (S.stale) layFlags(S); nameNear(S, me, cam); if (M.on) mine(r);
+    const c = ctx.mp && ctx.mp.notes && Net.inRoom() ? ctx.mp.notes().size : 0; if (c !== S.noteN || L.length !== S.len) { S.noteN = c; S.len = L.length; S.stale = true; } if (S.stale) layFlags(S); nameNear(S, me, cam); if (S.sign) S.sign.obj.visible = Math.hypot(me.x - SIGN.x, me.z - SIGN.z) < 32; if (M.on) mine(r);
     // hers goes out: the note when it stands (and once more with the prints of the walk home), the relay's row twenty seconds later or when she climbs in
     if (ST.flag && M.on) { ST.noteT = (ST.noteT || 0) + dt; if (!ST.noteAt && ST.noteT > 2) { ST.noteAt = now(); ST.noteT = 0; note(G); S.putT = 20; } } if (!S.putT && M.on && now() - S.born > 25) S.putT = 0.01; if (S.putT > 0 && (S.putT -= dt) <= 0) { S.putT = -1; put(G); } if (r.phase === "m_in" && !S.last) { S.last = true; if (ST.noteAt) note(G); if (ST.flag) put(G); }
     const ms = performance.now() - a; ST.cost += (ms - ST.cost) * 0.05; ST.peak = Math.max(ST.peak, ms);

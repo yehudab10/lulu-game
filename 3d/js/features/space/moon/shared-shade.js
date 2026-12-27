@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _n = { x: 0, y: 1, z: 0 }, _m = new THREE.Matrix4();
 /** What the ground gives where no sun comes (linear) */
-const DARK = "vec3(0.0085, 0.0090, 0.0115)";
+const DARK = "vec3(0.0205, 0.0235, 0.0320)";
 const mat = (name, vert, frag) => new THREE.ShaderMaterial({ name, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
     // (pulled a hand's breadth toward the eye: it lies on the ground, never under it)
     vertexShader: `varying vec3 vE; ${vert} vec4 q = modelViewMatrix * vec4(p, 1.0); q.xyz *= 1.0 - min(0.5, 0.14 + 0.008 * length(q.xyz)) / max(1.0, length(q.xyz)); gl_Position = projectionMatrix * q; }`,

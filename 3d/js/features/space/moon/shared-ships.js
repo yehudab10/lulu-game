@@ -28,9 +28,9 @@ function* fineShip() {
     full(() => { const [x0, y0] = RUNGS.top, [x1, y1] = RUNGS.foot; for (const s of [-1, 1]) B.beam([x0, y0 + 0.12, s * 0.27], [x1, y1, s * 0.27], 0.07, P.mustard, { round: 5 }); for (let i = 0; i < RUNGS.n; i++) { const u = (i + 0.35) / RUNGS.n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; B.beam([x, y, -0.27], [x, y, 0.27], 0.055, i % 2 ? P.cream : P.tomato, { round: 4 }); } for (const g of B.l) g.translate(0, HIGH, 0).rotateY(-Math.PI / 2); }); yield; return yield* B.slices();
 }
 /** Its shadow, all of it, on the ground. M = where it stands */
-function cut(G, S, M, fine) {
-    const C = new Cut(), v = (x, y, z) => _p.set(x, y + HIGH, z).applyMatrix4(M).toArray(); C.disc(v(0, 0, 0), R, S, fine ? 18 : 12, fine ? 5 : 3); C.disc(v(0, 4.5, 0), 0.62, S, fine ? 10 : 7, 1); C.strip(v(0, 3.2, 0), v(0, 4.2, 0), 0.8, S, 1); C.strip(v(0, -3.7, 0), v(0, -2.3, 0), 5.5, S, 2); C.strip(v(0, -4.5, 0), v(0, -3.7, 0), 1.6, S, 1);
-    for (let i = 0; i < 4; i++) { const a = (i + 0.5) / 4 * TAU, s = Math.sin(a), c = Math.cos(a); C.strip(v(s * 4.9, -4.85, c * 4.9), v(s * 2.35, -2.35, c * 2.35), 0.34, S, 2); C.strip(v(s * 4.15, -4.87, c * 4.15), v(s * 5.65, -4.87, c * 5.65), 1.3, S, 1); } return C.down(G, S);
+function cut(G, S, M, tier) {
+    const C = new Cut(), v = (x, y, z) => _p.set(x, y + HIGH, z).applyMatrix4(M).toArray(); C.disc(v(0, 0, 0), R, S, ...{ low: [10, 2], medium: [12, 3], high: [16, 4] }[tier]); C.disc(v(0, 4.5, 0), 0.62, S, tier === "high" ? 9 : 6, 1); C.strip(v(0, 3.2, 0), v(0, 4.2, 0), 0.8, S, 1); C.strip(v(0, -3.7, 0), v(0, -2.3, 0), 5.5, S, 2); C.strip(v(0, -4.5, 0), v(0, -3.7, 0), 1.6, S, 1);
+    for (let i = 0; i < 4; i++) { const a = (i + 0.5) / 4 * TAU, s = Math.sin(a), c = Math.cos(a); C.strip(v(s * 4.9, -4.85, c * 4.9), v(s * 2.35, -2.35, c * 2.35), 0.34, S, 1); C.strip(v(s * 4.15, -4.87, c * 4.15), v(s * 5.65, -4.87, c * 5.65), 1.3, S, 1); } return C.down(G, S);
 }
 /** → generator → { set([{ slot, k }]) who has landed (k 0 up in the black … 1 down), step(me), dispose } */
 export function* shipSteps(G, tier, shade) {
@@ -40,7 +40,7 @@ export function* shipSteps(G, tier, shade) {
     const place = (a, up, out) => { _q.setFromUnitVectors(UP, _n.copy(a.n)).multiply(_r.setFromEuler(_e.set(0, a.yaw, 0))); return out.compose(_p.set(a.x + a.n.x * up, a.y + up, a.z + a.n.z * up), _q, _s); }, M = at.map(a => place(a, 0, new THREE.Matrix4()));
     const lay = () => { let c = 0; for (const { slot, k } of last) { const a = at[slot]; if (!a || c >= RING.n || (slot === which && fine)) continue; const u = 1 - Math.max(0, Math.min(1, k)); mesh.setMatrixAt(c++, place(a, u * u * 160, _m)); } mesh.count = c; mesh.visible = c > 0; mesh.instanceMatrix.needsUpdate = true; };
     return { mesh, at, tris: geo.index.count / 3, get near() { return fine && fine.visible ? which : -1; }, get n() { return last.length; },
-        set(L) { last = L.filter((q, i) => at[q.slot] && L.findIndex(p => p.slot === q.slot) === i); lay(); shade.set("ships", last.filter(q => q.k > 0.97).map(q => ({ key: "s" + q.slot, make: () => cut(G, shade.S, M[q.slot], tier === "high") }))); },
+        set(L) { last = L.filter((q, i) => at[q.slot] && L.findIndex(p => p.slot === q.slot) === i); lay(); shade.set("ships", last.filter(q => q.k > 0.97).map(q => ({ key: "s" + q.slot, make: () => cut(G, shade.S, M[q.slot], tier) }))); },
         /** Every frame: is she beside one of them? */
         step(me) {
             if (!near) return; let w = which, b = near[0]; if (w >= 0 && (!last.some(q => q.slot === w && q.k > 0.97) || Math.hypot(at[w].x - me.x, at[w].z - me.z) > near[1])) w = -1; if (w < 0) for (const q of last) { const a = at[q.slot], e = q.k > 0.97 ? Math.hypot(a.x - me.x, a.z - me.z) : 1e9; if (e < b) { b = e; w = q.slot; } }
