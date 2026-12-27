@@ -25,4 +25,46 @@ export function plan() {
 }
 /** The lots as they are: number n stands on LOTS[n % LOTS.length] (more than there are lots: several share one, and everybody sees her own, a friend's or the newest there: town-list.js) */
 export const LOTS = plan().filter((l, i) => !NOT.has(i));
-void ABC; void TAU;
+export const P = LOTS.length;
+
+// ── the things she can bring. Their number is the relay's and the save's: new ones at the END, none is ever taken out ──
+/** id, who hands it to her for nothing (only the first two), sit = places to sit { x, y, z, yaw } in the thing's own metres (its face is +z), r = how much room it takes, how she carries it */
+export const KINDS = [
+    { id: "broom", free: 1, r: 0.16 }, { id: "bucket", free: 1, r: 0.22 },
+    { id: "chair", r: 0.30, sit: [[0, 0.46, 0.02, 0]] }, { id: "lamp", r: 0.20 }, { id: "samovar", r: 0.30 }, { id: "sofa", r: 0.62, over: 1, sit: [[-0.44, 0.47, 0.06, 0], [0.44, 0.47, 0.06, 0]] },
+    { id: "hatstand", r: 0.22 }, { id: "stroller", r: 0.36 }, { id: "mailbox", r: 0.24 }, { id: "sign", r: 0.12 }, { id: "plant", r: 0.24 }, { id: "table", r: 0.46, over: 1 }, { id: "radiator", r: 0.40 },
+    { id: "rocker", r: 0.36, over: 1, sit: [[0, 0.46, 0.0, 0]] }, { id: "bath", r: 0.62, over: 1, sit: [[0, 0.30, -0.18, 0]] }, { id: "disco", r: 0.24 }, { id: "open", r: 0.26 }, { id: "gumball", r: 0.24 }, { id: "record", r: 0.32 },
+    { id: "phone", r: 0.32, over: 1 }, { id: "hydrant", r: 0.24 }, { id: "flamingo", r: 0.14 }, { id: "clock", r: 0.32, over: 1 }, { id: "fan", r: 0.24 }, { id: "iron", r: 0.36 },
+];
+export const kindOf = id => KINDS.findIndex(k => k.id === id);
+
+// ── a thing: "<which><way><n n n>", five signs ──
+const val = c => ABC.indexOf(c);
+export const TURNS = 64, MOSTN = 64 ** 3 - 1;
+/** { k, yaw, n } → five signs, or "" */
+export function thingOut(t) { if (!t || !Number.isInteger(t.k) || t.k < 0 || t.k >= KINDS.length || !Number.isInteger(t.n) || t.n < 0 || t.n > MOSTN || !Number.isFinite(t.yaw)) return ""; const y = Math.round((((t.yaw % TAU) + TAU) % TAU) / TAU * TURNS) % TURNS; return ABC[t.k] + ABC[y] + ABC[t.n >> 12] + ABC[(t.n >> 6) & 63] + ABC[t.n & 63]; }
+/** → { k, yaw, n } or null */
+export function thingIn(s) { if (typeof s !== "string" || !/^[0-9A-Za-z_-]{5}$/.test(s)) return null; const k = val(s[0]); return k < KINDS.length ? { k, yaw: val(s[1]) / TURNS * TAU, n: (val(s[2]) << 12) | (val(s[3]) << 6) | val(s[4]) } : null; }
+/** One trip's own name, made on her phone, so that a thing sent twice is one thing */
+export const TRIP = /^[0-9a-z]{6,12}$/;
+
+// ── what the whole town has besides: by how many things have been carried up, never back ──
+/** at: from so many on */
+export const GROWS = [["first", 0], ["board", 0], ["lights", 3], ["way", 6], ["bench", 10], ["posts", 18], ["gazebo", 30], ["second", 44], ["arch", 70], ["third", 100], ["flags", 150], ["fourth", 198]];
+export const grown = c => new Set(GROWS.filter(([, a]) => c >= a).map(g => g[0]));
+/** The next one, and how many are missing → [id, n] | null */
+export const next = c => { const g = GROWS.find(([, a]) => c < a); return g ? [g[0], g[1] - c] : null; };
+
+// ── which thing is seen on a lot that several share: hers, then a friend's, then the newest ──
+/** all = [{ n, k, yaw, own?, fr?, t? }] → Map lot → thing */
+export function street(all) { const m = new Map(), rank = q => (q.own ? 2 : q.fr ? 1 : 0); for (const q of all) { const l = q.n % P, w = m.get(l); if (!w || rank(q) > rank(w) || (rank(q) === rank(w) && q.n > w.n)) m.set(l, q); } return m; }
+/** The next number nobody has (without the relay: she counts for herself) */
+export function free(all) { const has = new Set(all.map(q => q.n % P)); for (let n = 0; n < P; n++) if (!has.has(n)) return n; return all.reduce((a, q) => Math.max(a, q.n), -1) + 1; }
+
+// ── where the town's own things stand: [since, what, u, v, looks toward u, v] ──
+export const OWN = [["first", "first", -3.1, 3.4, 0, 0], ["board", "board", -7.0, 0.95, -30, 0.95], ["board", "arrow", 0, 0, 0, 0], ["bench", "bench", -0.9, -4.0, 0.2, 0], ["bench", "bench", 2.6, 3.0, 0, 0], ["posts", "post", -10.75, -1.55, 0, 0], ["posts", "post", 10.75, 0.55, 0, 0], ["posts", "post", 19.4, -1.55, 0, 0], ["posts", "plate", -7.4, -1.35, -30, -1.35], ["gazebo", "gazebo", 0, 0, -10, 0],
+    ["second", "post", -4.3, 6.1, 0, 7.6], ["second", "post", 8.6, 6.1, 8.6, 7.6], ["second", "bench", 0, 9.8, 0, 7.6], ["arch", "arch", -22.4, 0, -40, 0], ["third", "post", -4.3, -6.1, 0, -7.6], ["third", "post", 8.6, -6.1, 8.6, -7.6], ["third", "bench", 0, -9.8, 0, -7.6], ["fourth", "statue", 22.0, 0.2, 0, 0]];
+/** Poles with a string of lights from one to the next (null = a new string); `flags`: little flags instead */
+export const STRINGS = { lights: [[-5.3, 1.9], [-4.9, -1.7], [-0.4, -5.5], [5.3, -1.9], [5.3, 1.9], [0, 5.7], [-5.3, 1.9]], posts: [[5.3, -1.9], [9.3, 3.7], [14, -3.7], [18.3, 3.7], null, [-5.3, 1.9], [-9.7, -3.7], [-14, 3.7], [-19.3, -2.9]], second: [[0, 5.7], [-3.9, 11.2], [-10.5, 4.0], null, [0, 5.7], [5.0, 11.2], [11.2, 3.2]], flags: [[-0.4, -5.5], [-3.9, -11.2], [-10.5, -4.0], null, [-0.4, -5.5], [5.4, -11.2], [11.8, -4.0]] };
+/** The little lamps from the ladder to the street's end, and the arrow beside the ladder (the ground's metres) */
+export const WAY = [[7.4, 1.2], [9.6, -6.0], [12.6, -13.0], [15.4, -19.6], [18.0, -25.8]], ARROW = { x: 5.2, z: 6.6, yaw: 0.35 };
