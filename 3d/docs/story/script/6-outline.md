@@ -2,17 +2,17 @@
 
 *An outline, one page. No script yet. What's marked* **[from the owner]** *stays empty until they've said.*
 
-**Where and when.** An apartment in Brooklyn, one kitchen, one window. First in the years after the war **[from the owner: the year]**, then, on the same chair, some thirty years later.
+**Where and when.** An apartment in Brooklyn, one kitchen, one window. First about 1948, when Sheindel's eleven, then, on the same chair, some thirty-five years later.
 
 **Who you are.** Sheindel, who'll be Bubbe. First she's a girl with a bag in her hand and a stone in her pocket. Then she's a mother in a hurry. **What she wants:** to be let in. And once she's in: that nobody asks.
 
-**Hincha Leah.** She opens the door. She came to America from Hungary, before the war. Later the place was Czechoslovakia **[from the owner: the town, the year]**. She's upright, quick, dry, and says kind things as if they were instructions. She doesn't pity anyone and doesn't tell anything about herself that isn't asked. We don't say more about her life than this. **[from the owner: one habit or saying]**
+**Hincha Leah.** She opens the door. She came to America from Hungary, before the Second World War. Later the place was Czechoslovakia **[from the owner: the town, the year she left]**. She's upright, quick, dry, and says kind things as if they were instructions. She doesn't pity anyone and doesn't tell anything about herself that isn't asked. We don't say more about her life than this. **[from the owner: one habit or saying]**
 
 ## The scenes, about 30 minutes
 
 | | What happens | What her hands do |
 |---|---|---|
-| 1 · The stairs | A piece of paper with an address. Sheindel knows doors. She stands there for a long time | knock. The button is there from the first second, and nobody hurries her |
+| 1 · The stairs | A piece of paper with an address. The lady from the agency is still a floor below, out of breath; Sheindel is there first. Nobody has told her that she's expected. She knows doors. She stands there for a long time | knock. The button is there from the first second, and nobody hurries her |
 | 2 · The door | "Come in. You're letting the heat out." Asked for her name, she says the other one, the one from the game. Hincha Leah waits. "And at home?" "…Sheindel." "Sheindel. Sit. Eat" | hold on to the bag; then let her take it |
 | 3 · The coat | It's cold and she has nothing warm. Hincha Leah takes off her own, the red one, and puts it on her in the hallway. It reaches the floor. She rolls up the sleeves. "You'll grow. If not, you'll be warm" | small buttons, one after the other |
 | 4 · Thursdays | On Thursdays the girl sits at the window. One can tell what day it is without being told: Hincha Leah has washed the floor for Shabbos and spread newspapers on it, they crackle under every step, and the late sun lies on them in the same place. Hincha Leah sees it. She doesn't ask. The next Thursday she puts a bowl of potatoes on the table in front of the window, and a knife. "In one piece. If it breaks, it's soup" | peel: slowly, round and round, the same rhythm as the stone. One day she looks up from the bowl and the newspapers are gone. It's Friday |
@@ -30,7 +30,7 @@
 
 It's the first time the girl laughs. She's surprised by it, and looks around as if somebody else had.
 
-*(The facts session is checking for which places and years this is true, and when somebody from there could still get into America.)*
+*(True for Slovakia and for the region around Munkács and Ungvár, if she was still there when the border moved, about 1918 to 1920. If she left before the First World War, the second line is "Hungary. Now it's Czechoslovakia." The town and the year decide. History: `facts/6-brooklyn.md`.)*
 
 ## The last sentence
 
