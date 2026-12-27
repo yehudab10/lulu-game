@@ -28,6 +28,8 @@ export const HEN = {
 export const IMA = {
     ring: "Pick up the phone", get: "Of course. HERE there's a signal.",
     talk: [["I", "Lulu! Finally! Where are you?", 0.6], ["L", "On the MOON, Ima!", 2.4], ["I", "I said, where ARE you?", 0], ["L", "I already ate!", 2.2], ["I", "On the MOON?", 0], ["L", "Kugel!", 2.2], ["I", "Did you eat?", 0], ["L", "It's very quiet here!", 2.4], ["I", "And what did you eat?", 0], ["L", "Ima, you're three seconds behind.", 2.2], ["I", "So if it's quiet, who's shouting?", 0], ["L", "I love you! Bye!", 2.6], ["I", "I'm not behind. You're EARLY.", 1.2], ["I", "I love you too. Take a sweater.", 0]],
+    screens: ["I'm at the store window! Everybody's looking! Stand up straight!", "They have you on EVERY screen. Wave! Not like that. Like a person!", "The man next to me says it's Hoboken. I told him, that's my DAUGHTER, and that's not Hoboken."],
+    building: "I told the whole building. They want to know what you ate.",
     hungry: "I'm about to eat!", again: [["I", "Again the moon?", 1.8], ["L", "Hi Ima!", 2.4], ["I", "There are other places, you know. There's the Catskills.", 0.6], ["I", "Hi, mamaleh.", 0]],
 };
 // ── 🥔 ──
