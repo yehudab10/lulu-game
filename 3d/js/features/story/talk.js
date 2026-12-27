@@ -13,9 +13,10 @@ function paintTell() { const T = tell; line.textContent = ""; let n = 0; T.parts
 function stepTell(dt, down) {
     if (tell.took) { tell.at = -1; tell.over = 0.01; }
     const T = tell; if (T.over) { if ((T.over -= dt) <= 0) { tell = null; box.classList.remove("tell"); done(T.at); } return; }
-    if (!down) T.armed = true; else if (!T.armed) down = false;       // (still held from the line before: that wasn't meant for this)
-    const w0 = Math.floor(T.words); if (down) { T.quiet = 0; T.words = Math.min(T.ends.at(-1), T.words + dt * PACE); while (T.at < T.ends.length && T.words >= T.ends[T.at]) T.at++; } else T.quiet += dt;
-    if (T.at === T.ends.length || (!down && T.at > 0 && T.words > 0)) T.over = 1.5; else if (!down && T.words > 0) T.words = 0; else if (T.quiet > WAIT[T.asked] && !(T.stay && (T.asked || !T.again))) { if (!T.asked && (T.again || !T.stay)) { T.asked = 1; T.quiet = 0; if (T.again) who.textContent = T.again; } else { T.over = 0.8; } }
+    if (!down || (T.old += dt) > 0.6) T.armed = true; else if (!T.armed) down = false;       // (still held from the line before: that wasn't meant for this; held on for longer it is)
+    const w0 = Math.floor(T.words); if (down) { if ((T.press += dt) > 0.35) { T.quiet = 0; T.taps = 0; } else T.quiet += dt; T.words = Math.min(T.ends.at(-1), T.words + dt * PACE); while (T.at < T.ends.length && T.words >= T.ends[T.at]) T.at++; } else { if (T.press > 0 && T.press <= 0.35) T.taps++; T.press = 0; T.quiet += dt; }
+    if (T.at === T.ends.length || (!down && T.at > 0 && T.words > 0)) T.over = 1.5; else if (!down && T.words > 0 && T.taps < 6) T.words = 0;      /* (somebody who only taps: from the seventh on every tap is a bit of a word) */
+    else if (!down && T.words > 0) { } else if (T.quiet > WAIT[T.asked] && !(T.stay && (T.asked || !T.again))) { if (!T.asked && (T.again || !T.stay)) { T.asked = 1; T.quiet = 0; if (T.again) who.textContent = T.again; } else { T.over = 0.8; } }
     if (Math.floor(T.words) !== w0 || T.over || !down) paintTell();
 }
 const done = v => { sound.speak(null); const c = cur; cur = null; list = []; opts.textContent = ""; box.classList.remove("ask"); box.hidden = true; if (c) c.res(v); };
@@ -27,7 +28,9 @@ export const talk = {
     aside(name, text, id) { if (cur) return; who.textContent = name || ""; line.textContent = text; opts.textContent = ""; box.classList.remove("own", "ask", "tell"); box.classList.add("aside"); box.hidden = false; by = Math.max(2.8, 1.4 + text.length * 0.075, sound.speak(id) + 0.5); }, get asideText() { return by > 0 ? (who.textContent ? who.textContent + ": " : "") + line.textContent : ""; },
     get telling() { return tell && !tell.over ? tell : null; },
     /** parts: ["We're going away", "because …", …] → how many of them she said (0 = nothing: an answer too). */
-    tell(name, parts, o = {}) { const ends = []; let n = 0; for (const p of parts) ends.push(n += p.split(" ").length); const r = this.say(name, "", false); tell = { parts, ends, words: 0, at: 0, quiet: 0, asked: 0, over: 0, again: o.again || "", stay: !!o.stay, or: 0, from: name }; box.classList.add("tell"); paintTell(); return r; },
+    tell(name, parts, o = {}) { const ends = []; let n = 0; for (const p of parts) ends.push(n += p.split(" ").length); const r = this.say(name, "", false); tell = { parts, ends, words: 0, at: 0, quiet: 0, asked: 0, over: 0, press: 0, taps: 0, old: 0, again: o.again || "", stay: !!o.stay, or: 0, from: name }; box.classList.add("tell"); paintTell(); return r; },
+    /** A sentence that comes piece by piece with something her hands do: the first n parts are said, the rest is not there yet (rest: true = it stands there pale). null = away. */
+    saying(name, parts, n, rest) { if (name === null) { box.classList.remove("tell", "aside"); box.hidden = true; line.textContent = ""; return; } by = 0; box.classList.remove("own", "ask", "heard"); box.classList.add("tell", "aside"); box.hidden = false; who.textContent = name; opts.textContent = ""; line.textContent = ""; parts.forEach((p, i) => { if (i >= n && !rest) return; if (i) { const d = document.createElement("i"); d.className = "dot by"; line.append(" ", d, " "); } const e = document.createElement("span"); e.textContent = p; e.className = i < n ? "said" : ""; line.appendChild(e); }); },
     /** What her ear gets of a line behind a wall: words, which of them came through, where her ear is (0…1), is something in the way. null = it's over. */
     heard(name, words, ok, ear, noisy) { if (name === null) { box.hidden = true; box.classList.remove("heard"); return; } box.hidden = false; box.classList.add("heard"); who.textContent = name; const k = ok.map(Number).join("") + words.length; if (this._k !== k + words[0]) { this._k = k + words[0]; line.textContent = ""; words.forEach((w, i) => { const e = document.createElement("span"); e.textContent = ok[i] ? w + " " : "… "; e.className = ok[i] ? "said" : ""; line.appendChild(e); }); } box.style.setProperty("--ear", ear); box.classList.toggle("noisy", noisy); },
     /** answers: [text, …] → which one. */
@@ -39,7 +42,7 @@ export const talk = {
     pick(i) { if (this.asking) done(i); },
     /** → true when this frame's press was for the words. */
     update(dt, P, down = false, under = null) {
-        if (by > 0 && !cur && (by -= dt) <= 0) { box.hidden = true; box.classList.remove("aside"); } age += dt; if (tell) { stepTell(dt, down); tapped = false; return true; } const go = under ? under.wound && age > 1.2 + (line.textContent.length * 0.055) : P.confirm || P.interact || tapped; tapped = false; if (noteT > 0) { noteT -= dt; if (noteT <= 0 || (go && !cur)) { noteT = 0; note.classList.remove("on"); return !!go; } }
+        if (by > 0 && !cur && (by -= dt) <= 0) { box.hidden = true; box.classList.remove("aside"); } age += dt; if (tell) { stepTell(dt, down); tapped = false; return true; } const go = under ? under.wound && age > 1.2 + (line.textContent.length * 0.055) : P.confirm || P.interact || tapped; tapped = false; if (noteT > 0) { noteT -= dt; if (noteT <= 0 || (go && !cur)) { noteT = 0; note.classList.remove("on"); return go ? "note" : false; } }
         if (!cur) return false; if (!list.length) { if (go && age > HOLD) done(0); return true; }
         if (P.up || P.navLeft) focus(at - 1); else if (P.down || P.navRight) focus(at + 1); else if ((P.confirm || P.interact) && age > HOLD) done(at); return true;
     },
