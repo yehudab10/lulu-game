@@ -53,5 +53,7 @@ Two close talkers + a crowd of these + soft focus at full size on an old iPhone:
 Bench: `egypt.html` (`?shot=all|grandpa|hadas|lamb|pair|room`), picture `egypt-first.jpg`; `lamb.html?do=stand|walk|nibble|push|skip|rest|tug`.
 - **There:** Grandpa, Hadas, Tomorrow the lamb (`look/lamb.js`), the room at night (`house.py`), the pair of sandals, eight painted surfaces of its own (`surf/egypt`, instead of `surf/surf`, so no more memory: `makeLook(R, { surf: "surf/egypt", things: "things/egypt" })`). Whoever sits or kneels has a lap now (`rig.js › lap`), in Spain too.
 - **Not yet:** Atara and her kerchief, the baby, Chanan, Meryt, Senbi, the row; stubble, first light, the full moon outside; the hands that drill; the way in.
-- **Looks cheap still:** the linen has no folds of its own at the shoulders; Grandpa's beard is one piece; the girl's hair is a smooth cap from the side; soft dark smudges in the baked light on the wall.
-- **Not checked:** the clothes and sandals against a source (facts: `1-egypt-town.md`), a real phone.
+- **After the facts file:** the tunic (one wide rectangle, a sash), bare feet, the bench with its mat, the brick's size, an open bowl for a lamp, brown skin (`nile` tones).
+- **Looks cheap still:** where sleeve and body of the tunic meet there is a hard edge (it should be simulated as the one piece it is); Grandpa's beard is one piece; the girl's hair is a smooth cap from the side; soft dark smudges in the baked light on the wall.
+- **Not right yet:** the sandals: real ones are coiled grass, 28–30 cm, with one strap from the heel's sides over the instep and a thin one down between the toes. Ours are striped reed with loops. After thirty years they'd be browner.
+- **Not checked:** a real phone.
