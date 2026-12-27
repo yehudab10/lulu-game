@@ -3,7 +3,7 @@ import numpy as np, multiprocessing as mp
 from sdf import *
 from paint import *
 import skin as K, head as H
-TONES = dict(olive=('#c39a76', '#94604a', '#b0584a'), fair=('#cfa384', '#a86a55', '#b85a50'), dark=('#8a5c3e', '#5f3a29', '#84402f'), weather=('#bd8a66', '#8a553b', '#a5513f'), nile=('#a8754f', '#70442e', '#94493a'), nilechild=('#b07f58', '#7a4c34', '#a0503f'))
+TONES = dict(olive=('#c39a76', '#94604a', '#b0584a'), fair=('#cfa384', '#a86a55', '#b85a50'), dark=('#8a5c3e', '#5f3a29', '#84402f'), weather=('#bd8a66', '#8a553b', '#a5513f'), nile=('#a8754f', '#70442e', '#94493a'), nile2=('#99684a', '#643d2a', '#8a4335'), nile3=('#8c5c3f', '#593624', '#803d2f'), nile4=('#724930', '#472a1c', '#6b3328'), nilechild=('#b07f58', '#7a4c34', '#a0503f'))
 _P = None
 def _eval(a):
     f = H.head(_P); U, V = a; u, v_ = K.inv(U, V); p = K.out(f, u.astype(F), v_.astype(F), 60); n = grad(f, p, .035); n2 = grad(f, p, .22); occ = np.ones(len(p), F)

@@ -50,11 +50,12 @@ Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it
 Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: a few `_s` people, the rest from `crowd.js`. Flat pictures for beyond 25 m aren't built.
 
 ## Chapter 1, Egypt (27 December)
-Benches: `egypt.html` (`?shot=all|grandpa|hadas|atara|lamb|pair|room|street|wall`), `drill.html` (`?shot=close|both|top|his|her|through&s=&deep=&play=1`), `wayin.html?to=egypt`, `lamb.html?do=…`. Pictures: `egypt-first.jpg`, `egypt-close.jpg`, `faces-before-after.jpg` (above before, below after).
+Benches: `egypt.html` (`?shot=all|grandpa|hadas|atara|lamb|pair|room|street|wall`), `drill.html` (`?shot=close|both|top|his|her|through&s=&deep=&play=1`), `wayin.html?to=egypt`, `lamb.html?do=…`. Pictures: `egypt-people.jpg`, `egypt-first.jpg`, `egypt-close.jpg`, `faces-before-after.jpg` (above before, below after).
 - **The room** has the shared measures (`places/1-egypt/look-room.md`): front door, window, back door, THE WALL with its patch, the stair, the bench. **Baked for scene 1 only** (lamp on the bin; a second lamp by the patch is in the bake for 6 and 7). Doors are shut; no open leaf, no marks on the frame, no meal, no set for noon yet. `drill.html` lights noon with a loose lamp, not a bake.
 - **Faces with bones, eyes, folds** (recipes A, B, C of `docs/gfx/PROOFS.md`): `blender/story/shade.py`, run by `make.py` by itself; `person.js › film()`. Softer than the recipe (`uDeep` .6), and the lamp never swings away from a face that is turned from it (`FILM.face`). Cost here, in software: LOW × 1.03 to 1.04, MEDIUM × 1.02. `p.plain()` = the old even light, for shots lit by hand.
 - **The stone's states** (`wayin.py › STATE`, `stone.js`): `things/pebble` (no hole), `things/new` (hole in the middle), `wayin/stone` (from that night on: a piece gone at one side, burned, scratched, painted). Flat below, a low dome. Jerusalem's and Spain's own states aren't made: the last one has everything on it.
 - **The measuring cubes no longer throw spots** on baked walls (`world.py › bake`). The shop in Spain was baked before that and still has them.
 - **Looks cheap still:** pointed ends at some sleeve hems; Hadas's hair is a smooth cap from the side; the skirt over a kneeling leg makes big flat faces; Atara's thumb lies beside the bow, not round it; the fleece doesn't move.
-- **Not yet:** the baby, Chanan, Meryt, Senbi, the row, stubble, first light, the full moon outside.
+- **Everybody of the chapter is there** (egypt-people.jpg, `cast.html?in=egypt&who=grandpa,hadas,atara,baby,chanan,meryt,senbi`): four skin tones, `nile` to `nile4`, the same range in both houses. The baby: `cradle(atara, baby)` in `acts.js`, `feel("asleep")`. Its neck has a ragged edge from near by.
+- **Not yet:** the shawls (Grandpa's, Meryt's), sandals on feet, Hadas's flying hair, the row, stubble, first light, the full moon outside.
 - **Not checked:** a real phone.
