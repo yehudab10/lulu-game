@@ -44,7 +44,7 @@ const part = r => r.mf || (r.mf = { on: false, ready: false, stage: "", d: NEAR,
 /** All of it that needs no net, a piece at a time: whoever is in a hurry (land) runs the same generator to its end. */
 function* make(r) {
     const F = r.mf, t = tier(), sc = r.out.scene; F.at3.name = "Moon_chase"; sc.add(F.at3); r.trash.push({ dispose() { undress(r); if (F.on) give(r); F.at3.removeFromParent(); if (F.gone) F.pot.drop(F.gone); for (const x of [F.moon, F.C, F.G]) if (x) x.dispose(); } });
-    F.moon = makeMoon({ tier: t }); F.moon.obj.visible = false; yield; F.C = yield* landerSteps(r.S.ship, t); r.out.room.add(F.C.obj); yield; F.G = yield* groundSteps({ tier: t, scene: sc }); F.G.obj.visible = false; yield; F.made = true;
+    F.moon = makeMoon({ tier: t }); F.moon.obj.visible = false; yield; F.C = yield* landerSteps(r.S.ship, t); r.out.room.add(F.C.obj); yield; F.G = yield* groundSteps({ tier: t, scene: sc }); F.G.obj.visible = false; F.G.obj.add(F.C.skirt); yield; F.made = true;
 }
 const maker = r => part(r).gen || (r.mf.gen = make(r));
 later.push(async (r, slice, step, grow) => {
@@ -84,7 +84,7 @@ const TO = new Q4().setFromAxisAngle(UPY, (SKY.earth.az - (180 - EAZ)) * D), BAC
 const _c3 = new V3(), _sky = {}, LIT = [1, 0.97, 0.92];
 function draw(r, cam) {
     const F = r.mf, o = r.out, dt = F.dt; F.dt = 0; const E = o.earth, K = o.sky, st = o.st, gnd = F.stage === "ground"; st.sun.copy(F.sun); st.sunC.set(...LIT); st.sunK = 1; st.day = F.blue;
-    const far = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(); F.out = far > 3.62; F.C.obj.visible = gnd && F.out; if (F.G.glow) { const w = gnd ? sm((far - 3.3) / 2.6) : 0; if (w !== F.glow) { F.glow = w; F.G.glow(w); } }
+    const far = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(); F.out = far > 3.62; F.C.obj.visible = gnd && F.out; if (F.G.glow) { const w = gnd ? sm((far - 3.3) / 2.6) : 0; if (w !== (F.G.st.glow || 0)) F.G.glow(w); }
     if (gnd) { const near = F.out ? clamp((far - 3.6) * 0.3, 0.05, 0.3) : 0.05; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } }
     for (const l of F.lamps) if (l.isDirectionalLight) { l.intensity = 3; l.color.setRGB(...LIT); l.position.copy(F.sun).multiplyScalar(50); } else if (l.isHemisphereLight) { l.intensity = 0.3; l.color.setRGB(0.25, 0.28, 0.36); l.groundColor.setRGB(0.35, 0.55, 0.9).multiplyScalar(F.blue).addScalar(0.4 * F.gray); } else l.intensity = 0;
     if (gnd) { F.G.look({ camera: cam, dt, earth: E, sky: K, renderer: ctx.renderer }); under(F.C.L, F.G.L, 1); eye(F.C.L, cam, F.G.obj); if (r.at === "out" && r.her.obj.parent === F.G.obj) { under(r.hl, F.G.L, 1); r.hl.uVR.value.copy(F.C.L.uVR.value); r.suit.out(true); } return; }
@@ -143,6 +143,7 @@ PH.m_coast = (r, dt, P) => {
         const u = clamp((s - 5.4) / 6.2); if (!F.poked) { const x = mix(t ? 0.62 : 0.95, t ? -0.58 : -0.85, sm(u) * 0.75 + u * 0.25); _v.set(x, (t ? 0.30 : 0.29) + 0.05 * Math.sin(u * 5) - 0.10 * (1 - u), t ? -2.90 : -2.42).sub(k.p).multiplyScalar(s < 5.4 ? 0.7 : 3); k.v.lerp(_v, Math.min(1, dt * 3)); if (u > 0.36 && u < 0.72) ask = W.poke; }
         if (u > 0.40) once(r, "mc2", () => talk(r, W.kugel, 2.4)); if (ask && P.interact) { F.poked = s; ask = ""; k.v.set(-0.62, 0.34, 0.22); Hum.touch(0.25); rumble(0.12, 0.2, 60); } if (F.poked && s > F.poked + 0.8) once(r, "mc3", () => talk(r, W.there, 2));
     }
+    if (k && k.on && s > 11.7) k.v.lerp(_v.set(-0.5, -0.25, 1.1), Math.min(1, dt * 4));               // (and on it goes, behind her)
     press(r, ask); bare(!ask); if (s > PART.coast - 3.4) once(r, "mc4", () => { if (!F.poked) talk(r, W.small, 1.8); }); if (s > PART.coast - 1.5) once(r, "mc5", () => { if (!r.quick) tz(r, W.tz.far[1], 1.5); }); if (s >= PART.coast) { press(r, ""); go(r, "m_turn"); }
 };
 /** It turns round. The stars go out along a round edge: something is in front of them, and it has no light of its own. She stops moving. Then the first rim catches the sun, then all of them, it is a ball, it is a ground, and Earth
@@ -161,10 +162,10 @@ PH.m_turn = (r, dt, P) => {
 
 // ── the ground ──
 /** The Kneidel over the ground, y metres over where it will stand (its shadow comes in when it is near enough to fall on ground one sees) */
-function stand(r) { const F = r.mf, d = F.dr, R = r.out.room, live = F.y > 0.001 && F.y < 50; if (live && F.shade !== "live") { F.shade = "live"; F.G.cast(F.C.obj, "live"); } else if (!live && F.y > 0 && F.shade) { F.shade = ""; F.G.cast(F.C.obj, false); } R.position.set(d.x, HIGH + F.y, d.z); F.at3.position.copy(R.position); R.updateMatrixWorld(true); F.at3.updateMatrixWorld(true); }
+function stand(r) { const F = r.mf, d = F.dr, R = r.out.room, live = F.y < 50; if (live && F.shade !== "live") { F.shade = "live"; F.G.cast(F.C.obj, "live"); } else if (!live && F.shade) { F.shade = ""; F.G.cast(F.C.obj, false); } R.position.set(d.x, HIGH + F.y, d.z); F.at3.position.copy(R.position); R.updateMatrixWorld(true); F.at3.updateMatrixWorld(true); }
 const YAW = -PI / 2, still = { x: 0, z: 0, vx: 0, vz: 0 };         // (it stands with its hatch toward +z, where the ladder comes down: SPOT.out)
 /** It stands where it stands, whichever way she came */
-function parked(r) { const F = r.mf, C = F.C; F.dr = Object.assign({}, still); F.y = 0; r.out.room.quaternion.setFromEuler(_e.set(0, YAW, 0, "YXZ")); stand(r); C.legs(1); C.flame(0, 0); F.G.cast(C.obj, false); F.G.pod(C.obj); }
+function parked(r) { const F = r.mf, C = F.C; F.dr = Object.assign({}, still); F.y = 0; r.out.room.quaternion.setFromEuler(_e.set(0, YAW, 0, "YXZ")); stand(r); C.legs(1); C.flame(0, 0); C.blow(0, 0); F.G.cast(C.obj, false); F.shade = ""; F.G.pod(C.obj); }
 /** The axes of the ground, while there is nothing but Earth and stars in the window */
 function toGround(r) { const F = r.mf; F.stage = "ground"; F.see = false; F.moon.obj.visible = false; F.ed.set(...SKY.earth.dir); F.sun.set(...SKY.sun.dir); F.d = FAR; r.out.sky.stars.parent.quaternion.copy(F.star); F.G.obj.visible = true; }
 const way = (az, el, out) => { const c = Math.cos(el * D); return out.set(Math.sin(az * D) * c, Math.sin(el * D), Math.cos(az * D) * c); };
@@ -182,11 +183,12 @@ PH.m_down = (r, dt, P) => {
     if (F.down) { const q = s - TD, e = Math.exp(-q * 5); d.x = F.lx * e; d.z = F.lz * e; F.y = -(0.10 + 0.22 * F.hard) * Math.exp(-q * 2.6) * Math.sin(q * 6.5) * calmK(); }
     { const lev = sm((s - DOWN.swap) / 2.2), w = (s < TD ? 1 : Math.exp(-(s - TD) * 3)) * calmK(), tx = clamp(d.vx * 0.05, -0.16, 0.16) * w, tz1 = clamp(d.vz * 0.05, -0.16, 0.16) * w, a = Math.hypot(tx, tz1); if (lev < 1) R.quaternion.copy(F.qs).slerp(facing(180 - SKY.earth.az, 0, 0, _q), lev); else R.quaternion.setFromEuler(_e.set(0, mix((SKY.earth.az - 180) * D, YAW, sm((s - 6.8) / 6.4)), 0, "YXZ")); if (a > 1e-4) R.quaternion.premultiply(_q.setFromAxisAngle(_v.set(tz1 / a, 0, -tx / a), a)); stand(r); }
     C.flame(s < TD - 0.45 ? 0.55 + 0.45 * sm(1 - F.y / 60) : 0, r.secs); if (s > TD - 0.45) once(r, "md1", () => Hum.knock(0.05));
+    C.blow(s < TD ? sm(1 - F.y / 17) * burn : 0.9 * Math.exp(-(s - TD) * 2.2), r.secs, d.x, d.z);
     // the wind of the bell on ground nobody ever swept: flat, straight, everywhere at once
     if (F.y < 20 && s < TD - 0.4) { F.dn = (F.dn || 0) + dt * G.grains.N * mix(0.42, 0.06, F.y / 20); const n = Math.min(60, F.dn | 0); F.dn -= n; blow(G, d, n, mix(1, 0.4, F.y / 20)); }
     // out through the back window with the lens, and round it
     if (s < DOWN.out) { r.lens.in(r.cab.group); r.open = true; C.open(true); if (s < DOWN.swap + 0.9) r.lens.shot([0.25, 0.45, 1.4], [0, 0.20, -3], t ? 74 : 60, 1.7); else r.lens.shot([0, 0.44, 6.4], [0, 0.20, -3], t ? 74 : 60, 1.9); }
-    else { const az = F.az = mix(128, t ? 118 : 110, sm((s - DOWN.out) / 8)), lo = sm((70 - F.y) / 65); outside(r, az, mix(mix(12, 20, sm((s - DOWN.out) / 3)), t ? 25 : 19, lo), mix(6, -2.4, lo), mix(t ? -7 : -8, t ? 5 : 4.5, lo), 1.1, t ? 68 : 56); if (F.out && r.lens.c.length() > 10) { r.open = false; C.open(false); } }
+    else { const az = F.az = mix(128, t ? 118 : 110, sm((s - DOWN.out) / 8)), lo = sm((70 - F.y) / 65); outside(r, az, mix(mix(12, 20, sm((s - DOWN.out) / 3)), t ? 25 : 19, lo), mix(6, -2.4, lo), mix(t ? -7 : -8, t ? 5 : 4.5, lo), 1.1, t ? 68 : 56); if (F.out && r.lens.c.length() > 14) { r.open = false; C.open(false); } }
     if (s > 6.4) once(r, "md2", () => { if (!r.quick) lulu(r, one(W.down), 2.4); }); if (s > 9.6 && !(F.leaned > 0.5)) once(r, "md3", () => lulu(r, W.lean, 2.4)); if (F.down && s > TD + 0.7) once(r, "md4", () => lulu(r, one(F.hard > DOWN.soft ? W.hard : W.soft), 2)); if (s >= PART.down) { parked(r); go(r, "m_out"); }
 };
 function blow(G, d, n, k) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, q = 1.2 + 2.5 * Math.random(), v = (4 + 9 * Math.random()) * k, x = d.x + Math.sin(a) * q, z = d.z + Math.cos(a) * q; G.grains.grain(x, G.h(x, z) + 0.05, z, Math.sin(a) * v, 0.25 + 0.9 * Math.random() ** 2, Math.cos(a) * v, i % 4 === 0); } }
@@ -225,7 +227,7 @@ PH.m_back = (r, dt) => {
     const F = r.mf, s = r.t, R = r.out.room, G = F.G, C = F.C, t = tall(); phase(r, dt); bare(true); rail(r, dt, 1);
     if (F.stage === "ground") {
         if (!F.up) { F.up = true; F.dr = Object.assign({}, still); G.pod(null); F.shade = ""; C.whole(false); C.legs(1); C.ladder(0); C.hatch(0); r.open = false; C.open(false); }
-        const k = sm((s - 0.8) / 0.5); F.y = 0.92 * Math.pow(Math.max(0, s - 1.1), 2.55); push(r, 0.8 * k * (1 - sm((s - 8.4) / 1)), dt); r.weight = s < 9.2 ? 0.5 : 0; C.flame(k, r.secs); if (s > 0.8) once(r, "mk0", () => { Hum.thunk(0.25); rumble(0.8, 0.6, 300); G.dust(0, 0, 1, null); }); if (s > 4.6) once(r, "mk1", () => lulu(r, W.up, 2.8)); if (s < 3.4 && s > 0.9) blow(G, F.dr, dt > 0 ? Math.ceil(G.grains.N * 0.42 * dt) : 0, 1);
+        const k = sm((s - 0.8) / 0.5); F.y = 0.92 * Math.pow(Math.max(0, s - 1.1), 2.55); push(r, 0.8 * k * (1 - sm((s - 8.4) / 1)), dt); r.weight = s < 9.2 ? 0.5 : 0; C.flame(k, r.secs); if (s > 0.8) once(r, "mk0", () => { Hum.thunk(0.25); rumble(0.8, 0.6, 300); G.dust(0, 0, 1, null); }); if (s > 4.6) once(r, "mk1", () => lulu(r, W.up, 2.8)); if (s < 3.4 && s > 0.9) C.blow(k * Math.exp(-F.y / 9), r.secs); if (s < 3.4 && s > 0.9) blow(G, F.dr, dt > 0 ? Math.ceil(G.grains.N * 0.42 * dt) : 0, 1);
         facing(180 - mix(90, SKY.earth.az, sm((s - 3) / 4.2)), mix(0, t ? 27 : 22, sm((s - UP.in + 0.6) / 2.2)), 0, R.quaternion); stand(r); C.legs(1 - sm((s - 3.6) / 1.4));
         // it goes up, the lens over its shoulder, and everything she did today is a few marks in the dust
         if (s < UP.in) { const a = sm((s - 1.2) / 5); way(mix(40, 128, a), 0, _v).multiplyScalar(mix(t ? 17 : 14, t ? 12 : 11, a)); r.lens.in(F.at3); r.lens.reach = [0.42, 0.3]; r.lens.shot([_v.x, mix(-1.6, 6.5, sm((s - 0.9) / 3.2)), _v.z], [-_v.x * 0.35 * a, mix(-1.2, -5.5, sm((s - 1.0) / 2.6)) + 6 * sm((s - 6.2) / 1.4), mix(1, -_v.z * 0.35, a)], t ? 66 : 56, 1.3); }
