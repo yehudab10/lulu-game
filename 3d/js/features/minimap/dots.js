@@ -50,9 +50,9 @@ function goal(me) {
     return b;
 }
 /** The slow half: what is there (called with the seconds since the last time). */
-export function gather(dt, me, reach) {
+export function gather(dt, me, reach, own = null) {
     if ((N.t += dt) > 1 || N.town !== inTown()) { if (N.town !== inTown()) { N.town = inTown(); N.at.clear(); } N.t = 0; places(me, reach); warm(N.places.map(p => p.icon)); }
-    N.goal = goal(me); N.car = car();
+    N.goal = own || goal(me); N.car = car();
     if ((N.fT += dt) > 0.25) { N.fT = 0; N.friends = ctx.party && ctx.party.active ? locateAll() : N.friends.length ? [] : N.friends; }
     // (the police only while they're after her: as close as she could hear a siren. Who isn't chasing her isn't shown; the best phones know more, on their own Map)
     const L = ctx.law; if ((N.cT += dt) > 0.15) { N.cT = 0; N.cops = L && L.chasing && L.near ? L.near(me.x, me.z, Math.min(reach * 1.25, 190)).filter(u => u.chase) : N.cops.length ? [] : N.cops; }

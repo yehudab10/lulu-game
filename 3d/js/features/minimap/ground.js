@@ -46,6 +46,7 @@ function* shapeOf(def, T) {
     for (const w of S.land.block || []) rect(S.piers, w);
     for (const w of S.land.lot || []) rect(S.lots, w);
     for (const w of S.land.house || []) rect(S.houses, w);
+    for (const [x, z, r] of S.land.isle || []) { S.piers.moveTo(x + r, z); S.piers.arc(x, z, r, 0, 6.2832); }
     for (const p of S.land.poly || []) poly(S.houses, p);
     for (const w of (S.land.park || []).concat(def.glades || [])) rect(S.park, w);
     for (const [x0, z0, x1, z1] of def.woods || []) { S.park.moveTo(x0 + 9, z0); S.park.lineTo(x1 + 9, z1); S.park.lineTo(x1 - 9, z1); S.park.lineTo(x0 - 9, z0); S.park.closePath(); }

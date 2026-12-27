@@ -1,6 +1,7 @@
 // features/minimap/data.js — 🗺️ the mini-map's numbers, and what lies on the ground of a town that its own definition doesn't say (the sea it was
 // built beside, a beach, a park): rectangles in the town's own metres.
 import { SAND as CSAND, SEA as CSEA, PIER, STATION, PLOTS } from "../coney/layout.js";
+import { WALLS as ROCKS } from "../yacht/sea.js";
 import { SHORE } from "../deadsea/layout.js";
 import { LOTS } from "../manhattan/data.js";
 import { SWITCH as TSQ } from "../timessq/data.js";
@@ -18,7 +19,7 @@ export const WORK = { ms: 2, wait: 1.6, hz: 12, turnHz: 30 };
 const FAR = 900, box = (x, z, w, d) => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 }), row = (z0, z1) => ({ x0: -FAR, x1: FAR, z0, z1 });
 /** water · sand · park · block (a lot something stands on, a pier) · house (a footprint) · poly (a footprint as points) · ground: what is under all of it. */
 export const LAND = {
-    coney: { sand: [row(CSAND.z0, CSAND.z1)], water: [row(CSEA.z0, FAR)], block: [PIER], house: [STATION], lot: PLOTS.filter(p => !/^(extra|sand)/.test(p.id)).map(p => box(p.x, p.z, p.w, p.d)), ground: "paved" },
+    coney: { sand: [row(CSAND.z0, CSAND.z1)], water: [row(CSEA.z0, FAR)], block: [PIER], house: [STATION].concat(ROCKS.filter(w => w.id === "rocks").map(({ box: b }) => ({ x0: b[0], x1: b[1], z0: b[2], z1: b[3] }))), isle: ROCKS.filter(w => w.id === "light").map(w => w.c), lot: PLOTS.filter(p => !/^(extra|sand)/.test(p.id)).map(p => box(p.x, p.z, p.w, p.d)), ground: "paved" },
     deadsea: { sand: [row(SHORE, -6)], water: [row(-FAR, SHORE)], ground: "sand" },
     manhattan: { ground: "paved", park: LOTS.filter(l => l.kind === "plaza"), house: LOTS.filter(l => l.kind === "corner" || l.kind === "mid"), poly: TSQ.on ? TOWERS.map(footOf).concat([TOWER.pts]) : [] },
     jerusalem: { ground: "paved" },

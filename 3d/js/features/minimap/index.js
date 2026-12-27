@@ -25,6 +25,9 @@ import { REACH, WORK } from "./data.js";
 import { drawGround, forget, shapeInfo, cellCount } from "./ground.js";
 import { settle, again, spotInfo } from "./spot.js";
 import { follow, RT } from "./route.js";
+import { SL } from "../yacht/sail.js";
+import { GATES } from "../yacht/sea.js";
+import { toWorld as fromConey } from "../coney/layout.js";
 import { gather, draw, seen, forgetPlaces } from "./dots.js";
 
 const S = store("minimap", { on: null, big: false, north: false });          // (on: null = she never said: yes, but not over a Clean HUD)
@@ -147,12 +150,12 @@ function tick(dt) {
     if (!M.at) return;
     if (M.at.fold) { show(true); return; }
     if (M.liveT < WORK.wait && !M.front) { show(false); return; }
-    const t0 = performance.now(), foot = !!(ctx.foot && ctx.foot.active), p = foot && ctx.foot.pos ? ctx.foot.pos : ctx.car.pos, town = !!(ctx.town && ctx.town.active);
+    const t0 = performance.now(), sail = SL.on && SL.K ? SL.K : null, foot = !sail && !!(ctx.foot && ctx.foot.active), p = sail ? fromConey(sail.x, sail.z) : foot && ctx.foot.pos ? ctx.foot.pos : ctx.car.pos, town = !!(ctx.town && ctx.town.active);
     M.pos.x = p.x; M.pos.z = p.z;
-    const v = foot ? 0 : Math.abs(ctx.car.speed || 0), air = (p.y || 0) > 6, face = foot && ctx.foot.facing != null ? ctx.foot.facing : ctx.car.h;
+    const v = foot || sail ? 0 : Math.abs(ctx.car.speed || 0), air = sail || !!ctx.car.aloft || document.body.classList.contains("ch-fly"), face = sail ? Math.PI / 2 - sail.a : foot && ctx.foot.facing != null ? ctx.foot.facing : ctx.car.h;
     // what's up: at the wheel where the car points, on foot where the lens looks (she turns on the spot; the picture doesn't)
     let up = 0; const north = town && ctx.town.plan ? ctx.town.plan.ROT || 0 : 0;
-    if (S.north) up = north; else if (foot && ctx.camera) { ctx.camera.getWorldDirection(_v); up = Math.abs(_v.x) + Math.abs(_v.z) > 0.05 ? Math.atan2(_v.x, _v.z) : M.H || 0; } else up = ctx.car.h;
+    if (S.north) up = north; else if (foot && ctx.camera) { ctx.camera.getWorldDirection(_v); up = Math.abs(_v.x) + Math.abs(_v.z) > 0.05 ? Math.atan2(_v.x, _v.z) : M.H || 0; } else up = face;
     const far = M.H == null || Math.hypot(M.pos.x - (M.px || 0), M.pos.z - (M.pz || 0)) > 60; M.px = M.pos.x; M.pz = M.pos.z;
     const dH = far ? 0 : wrap(up - M.H); M.H = far ? up : M.H + dH * (1 - Math.exp(-dt * 9)); M.turn = Math.abs(dH) * 9;
     const K = air ? REACH.air : foot ? REACH.foot : town ? REACH.town : REACH.road, reach = Math.min(K.max, K.r + K.v * v) * (M.D < 130 ? 0.86 : 1), aim = M.D / 2 / reach;
@@ -168,11 +171,14 @@ function tick(dt) {
         const q = f.S / 2; f.c.style.transform = `translate(${M.fx.toFixed(2)}px,${M.fy.toFixed(2)}px) rotate(${M.H.toFixed(4)}rad) scale(${(M.z / f.k).toFixed(4)}) translate(${(-q + (M.pos.x - f.cx) * f.k).toFixed(2)}px,${(-q + (M.pos.z - f.cz) * f.k).toFixed(2)}px)`;
     }
     if ((M.dotT += dt) >= 1 / (M.turn > 0.5 ? WORK.turnHz : WORK.hz) - 0.004) {
-        const since = Math.min(2, M.dotT); M.dotT = 0; gather(since, M.pos, reach); follow(seen.goal, M.pos.x, M.pos.z, face, !foot, 420, since);
+        const since = Math.min(2, M.dotT); M.dotT = 0; gather(since, M.pos, reach, sail ? gate(sail) : null); follow(sail || air ? null : seen.goal, M.pos.x, M.pos.z, face, !foot, 420, since);
         const V = M.view; V.g = M.dg; V.D = M.D; V.U = M.U; V.fx = M.fx; V.fy = M.fy; V.z = M.z; V.H = M.H; V.x = M.pos.x; V.z0 = M.pos.z; V.face = face; V.north = -north; V.t = ctx.time; draw(V); M.ms.draws++;
     }
     const ms = performance.now() - t0; M.ms.tick = Math.max(M.ms.tick, ms); M.ms.sum += ms; M.ms.frames++;
 }
+/** At the wheel of her ship: the next pair of buoys, else home. */
+const _g = { kind: "at", hex: "#FF9A2E", d: 0 };
+function gate(K) { const g = GATES[K.gate] || null; if (!g) return null; const w = fromConey(g.x, g.z); _g.x = w.x; _g.z = w.z; return _g; }
 /** Put it where it goes (the spot's own size). */
 function layout(at) {
     const e = M.el, D = at.fold ? M.D || 100 : Math.round(at.d), U = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
@@ -187,7 +193,7 @@ hook("tick", dt => { try { tick(dt); } catch (e) { if (!M.err) { M.err = e; cons
 on("boot", build);
 const anew = () => { forget(); forgetPlaces(); M.job = null; M.spotT = 9; M.H = null; if (M.front) M.front.town = ""; };
 for (const e of ["run:start", "town:enter", "town:leave"]) on(e, anew);
-on("pins:found", forgetPlaces); on("device", () => { again(); M.spotT = 9; });
+on("pins:found", forgetPlaces); on("party:status", () => { if (!(ctx.party && ctx.party.active)) seen.friends = []; }); on("device", () => { again(); M.spotT = 9; });
 addEventListener("resize", () => { again(); M.spotT = 9; });
 on("settings", () => { again(); M.spotT = 9; });
 

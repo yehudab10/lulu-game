@@ -6,7 +6,7 @@
 //   placed(b)                  a building of town/walls.js as its four corners [x, z] in the town's own metres
 export const PAL = {
     day: { land: "#DCEBD3", block: "#EBDFCA", blockEdge: "rgba(150,130,105,.28)", street: "#FFFFFF", streetEdge: "rgba(120,104,88,.5)", house: "#D3BF9F", houseEdge: "rgba(110,84,52,.55)",
-        water: "#A9D8F0", waterEdge: "#7FBCDD", sand: "#F6E7BE", park: "#BFE0AE", rail: "#9A8F86", yard: "#DDD0BA", paved: "#E4D9C6",
+        water: "#A9D8F0", waterEdge: "#7FBCDD", sand: "#F6E7BE", park: "#BFE0AE", rail: "#9A8F86", yard: "#D8CAB2", paved: "#E4D9C6",
         road: "#A7A1AB", roadEdge: "#7D7782", dash: "#FFD54F", ramp: "#FFFFFF", lot: "#E3DDD3", tree: "#A9CF95", rim: "#FFFFFF" },
     night: { land: "#33463F", block: "#463D54", blockEdge: "rgba(20,12,30,.35)", street: "#8E86A3", streetEdge: "rgba(18,10,28,.55)", house: "#5E5370", houseEdge: "rgba(24,14,34,.6)",
         water: "#2C5578", waterEdge: "#214462", sand: "#6F6656", park: "#3B5A47", rail: "#6E6579", yard: "#4B4258", paved: "#40384C",
