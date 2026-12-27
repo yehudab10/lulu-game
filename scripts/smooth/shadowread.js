@@ -1,8 +1,9 @@
 // 🌘 The sun's shadow read by the chip against three's own way (core/shadowread.js): the same places, before (?shadow=old) | after, and what a frame costs each way.
 //   node scripts/smooth/shadowread.js <out dir> <place,place…> [medium|high|low] [rounds]
 // Two pages stand at the same spot, one of each kind, and take turns; the world stands still while a picture is taken or timed. Software drawing: only the RATIO says something.
+//   node scripts/smooth/shadowread.js <out dir> <place> <tier> drive      = 240 whole frames while she drives, the middle one, the 95th of 100 and the worst, each way
 //   places: PLACES below, or  town@street:metres@hour@weather
-const X = require("./textures.js"), path = require("path"), fs = require("fs"), [out, list, tier = "medium", rounds = "0"] = process.argv.slice(2), R = +rounds;
+const X = require("./textures.js"), path = require("path"), fs = require("fs"), [out, list, tier = "medium", rounds = "0"] = process.argv.slice(2), DRIVE = rounds === "drive", R = DRIVE ? 1 : +rounds;
 const road = (s, back = 0) => `(() => { const r = ctx.world.road, s = ${s} - ${back}, p = r.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.world.prebuild(s); ctx.cam.snap && ctx.cam.snap(); return 1; })()`;
 const put = (x, z, look) => `(() => { const f = ctx.foot.pos; f.set(${x}, f.y, ${z}); ctx.cam.free.yaw = ${look}; ctx.foot.debug.F.lulu.obj.rotation.y = ${look}; return 1; })()`;
 const PLACES = { street: "midwood@Ocean Parkway:200@noon", shops: { town: "midwood", row: 0, hour: "noon" }, golden: "midwood@Ocean Parkway:200@golden", night: { town: "midwood", row: 1, hour: "night" }, rain: "midwood@Ocean Parkway:200@noon@rain", snow: "midwood@Ocean Parkway:200@noon@snow",
@@ -24,6 +25,13 @@ async function go(s, name) {
         const open = q => X.open({ query: "&mpurl=ws%3A%2F%2F127.0.0.1%3A9" + q, enable: "all", quality: tier, viewport: { width: 844, height: 390 }, scale: R ? 1 : 2, save2: { totalCoins: 3000, cruiseUnlocked: true, cruisePlayed: true } }), both = [];
         try {
             both.push(...await Promise.all([open("&shadow=old"), open("")])); await Promise.all(both.map(s => go(s, name)));
+            if (DRIVE) {
+                const say = []; // (the game's own loop is stepped by hand, a thirtieth of a second at a time; the two pages take turns, 40 frames each)
+                for (const s of both) { await s.L(`(async () => { window.requestAnimationFrame = f => { window.__next = f; return 1; }; await new Promise(r => setTimeout(r, 600)); window.__t = performance.now(); window.__ms = []; const gl = __lulu3d.renderer.getContext(), px = new Uint8Array(4); window.__step = n => { while (n--) { const f = window.__next, t = performance.now(); f(window.__t += 33.3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); __ms.push(performance.now() - t); } }; return 1; })()`); await s.page.keyboard.down("ArrowUp"); await s.L(`(__step(40), __ms.length = 0, 1)`); }
+                for (let r = 0; r < 6; r++) for (const i of r % 2 ? [1, 0] : [0, 1]) await both[i].L(`(__step(40), 1)`);
+                for (const s of both) say.push(await s.L(`(() => { const a = __ms.slice().sort((x, y) => x - y); return [a[120], a[228], a[239]].map(x => x.toFixed(0)).join(" / ") + " ms, " + (__lulu3d.ctx.car.s | 0) + " m, " + __lulu3d.ctx.car.speed.toFixed(0); })()`));
+                console.log(`${name.padEnd(10)} ${tier}  driving, middle / 95 of 100 / worst: ${say[0]} → ${say[1]}`); for (const s of both) if (s.errors.length) console.log("  ERRORS", s.errors.slice(0, 2)); await Promise.all(both.map(s => s.close().catch(() => 0))); continue;
+            }
             for (const [i, s] of both.entries()) { const u = await s.L(`(async () => { const L = __lulu3d, c = L.ctx, R = L.renderer; window.__raf = requestAnimationFrame; window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 300)); const V = c.view && c.view.scene ? c.view : c, gl = R.getContext(), px = new Uint8Array(4); window.__one = () => { const t = performance.now(); c.rawRender(V.scene, V.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; }; __one(); __one(); c.rawRender(V.scene, V.camera); return R.domElement.toDataURL("image/jpeg", .92); })()`); fs.writeFileSync(path.join(out, `${name}-${tier}-${i}.jpg`), Buffer.from(u.split(",")[1], "base64")); }
             const ms = [[], []]; for (let r = 0; r < R; r++) for (const i of r % 2 ? [1, 0] : [0, 1]) ms[i].push(await both[i].L(`(() => { const a = []; for (let i = 0; i < 9; i++) a.push(__one()); return a.sort((x, y) => x - y)[4]; })()`));
             const n = await Promise.all(both.map(s => s.L(`(() => { const r = __lulu3d.renderer.info; return [r.render.calls, r.render.triangles, r.memory.textures, r.programs.length]; })()`))), x = ms[0].map((a, i) => ms[1][i] / a).sort((a, b) => a - b);
