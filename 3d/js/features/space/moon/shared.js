@@ -11,6 +11,8 @@ import { slow } from "../orbit/steps.js";
 import { RD } from "../orbit/ride.js";
 import { tone } from "../../parking/sfx.js";
 import { RING, SPOT } from "./moon-data.js";
+import * as There from "./there.js";
+import { Spread } from "./there-things.js";
 import * as Net from "./shared-net.js";
 import { GAP, MAX, flagIn, flagOut, ground, mySlot, printsIn, printsRound, wireIn, wireOut } from "./shared-rules.js";
 import { Folk } from "./shared-folk.js";
@@ -33,7 +35,7 @@ function doing(r) { const M = r.moon; if (PHASE[r.phase]) return PHASE[r.phase];
 const NOT = { sp: 0, foot: true, driving: false, sending: true, hidden: false, vk: "car", pe: null, az: null, ec: null, cl: null, ch: 0, hi: null, hw: null, ha: null, dl: null, dm: null, mh: null, jy: 0, ot: null, dc: null, hn: null, ev: null, cc: null, in: null, ic: null };
 export function wire() {
     const r = RD.on, M = r && r.to === "moon" && r.moon; if (!M || !M.G) return null; const p = r.phase; if (!M.on && !PHASE[p]) return null; if (p === "m_back" && r.t > 9) return null;
-    const m = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z, yaw: 0, air: 0 }, W = M.on && M.W, o = wireOut({ x: m.x, z: m.z, yaw: m.yaw, air: W && W.air && W.leap ? m.air : 0, act: doing(r), slot: ST.slot < 0 ? 15 : ST.slot, cloth: M.cloth });
+    const m = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z, yaw: 0, air: 0 }, W = M.on && M.W, o = wireOut({ x: m.x, z: m.z, yaw: m.yaw, air: W && W.air && W.leap ? m.air : 0, act: doing(r), slot: ST.slot < 0 ? 15 : ST.slot, cloth: M.cloth || (There.T.r === r && There.T.cloth) });
     // (s: NaN goes out as null: the old 2D game, which draws everybody it hears by how far down the road they are, then draws nobody)
     return Object.assign({}, NOT, { s: NaN, d: 0, zone: "moon", lx: m.x, lz: m.z, h: m.yaw, w: o.w, f: o.f });
 }
@@ -75,7 +77,7 @@ function open(r, G) {
     const t = tier(), S = { r, G, t, folk: new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); }), field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, over: false, born: now() }; S.folk.words = words; ST.on = S; Net.forget();
     if (r.trash) r.trash.push({ dispose: () => shut(S) }); const slice = () => new Promise(q => requestAnimationFrame(q)); slow(shipSteps(G, t), slice, null, 3).then(s => { if (S.over) s.dispose(); else S.ships = s; }).catch(e => console.error("[moon] ships", e)); fetchList(G); return S;
 }
-function shut(S) { if (S.over) return; S.over = true; if (ST.on === S) { ST.on = null; ST.L = []; ST.slot = -1; ST.notes.clear(); Net.forget(); } S.folk.dispose(); if (S.field) S.field.dispose(); if (S.ships) S.ships.dispose(); if (S.sign) S.sign.dispose(); if (S.tag) S.tag.dispose(); }
+function shut(S) { if (S.over) return; S.over = true; if (ST.on === S) { ST.on = null; ST.L = []; ST.slot = -1; ST.notes.clear(); Net.forget(); } S.folk.dispose(); if (S.field) S.field.dispose(); if (S.ships) S.ships.dispose(); if (S.sign) S.sign.dispose(); if (S.tag) S.tag.dispose(); if (S.cloth) S.cloth.dispose(); }
 /** Hers isn't in here (there.js has it in its hands): friends' first, then as the relay sorts them; a flag that comes both ways is one */
 function layFlags(S) {
     S.stale = false; readNotes(); const l = [], at = []; const add = f => { if (l.length >= SHOW[S.t] || at.some(q => Math.hypot(q.x - f.x, q.z - f.z) < 0.4)) return; if (ST.flag && Math.hypot(ST.flag.x - f.x, ST.flag.z - f.z) < 0.4) return; l.push(f); at.push(f); }; for (const [uid, f] of ST.notes) { const N = ST.L.find(q => q.uid === uid); if (N && N.hide) continue; f.name = N ? N.name : f.name || ""; add(f); } for (const f of ST.list || []) add(f);
@@ -89,7 +91,7 @@ export function step(dt, cam) {
     const a = performance.now(), me = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z }, L = ST.L = online() || Net.netDebug.fake ? Net.here(dt) : [];
     // a landing place of her own, once she knows who else is there
     if (now() - S.born > 1.2 && (Net.inRoom() || Net.netDebug.fake)) { const uid = Net.myUid(), s = mySlot(uid, L.map(N => [N.slot, N.uid]), ST.slot); if (uid) ST.slot = s; }
-    apart(L, me, M.on); S.folk.step(dt, L, me, cam);
+    hers(S); laid(S, L, r); apart(L, me, M.on); S.folk.step(dt, L, me, cam);
     // their ships: down out of the black as they land, up again as they go
     if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } }
     // prints: not more than three times a second, the mesh is written anew each time
@@ -99,9 +101,15 @@ export function step(dt, cam) {
     if (ST.flag && M.on) { ST.noteT = (ST.noteT || 0) + dt; if (!ST.noteAt && ST.noteT > 2) { ST.noteAt = now(); ST.noteT = 0; note(G); S.putT = 20; } } if (!S.putT && M.on && now() - S.born > 25) S.putT = 0.01; if (S.putT > 0 && (S.putT -= dt) <= 0) { S.putT = -1; put(G); } if (r.phase === "m_in" && !S.last) { S.last = true; if (ST.noteAt) note(G); if (ST.flag) put(G); }
     const ms = performance.now() - a; ST.cost += (ms - ST.cost) * 0.05; ST.peak = Math.max(ST.peak, ms);
 }
+/** Her own flag is there.js' (it plants it, draws it, saves it): here only that it stands, and where */
+function hers(S) { if (!There.flagOf || ST.byHand) return; const f = There.flagOf(), k = f ? flagOut(f) : ""; if (k === S.hers) return; S.hers = k; planted(k ? Object.assign(f, { t: (ctx.space.moon.S && ctx.space.moon.S.flag) || wall() }) : null); }
+/** Everybody's picnic is at the same place. Somebody has spread her cloth there and she hasn't: then that one lies there, till she brings hers */
+function laid(S, L, r) { const want = L.some(N => N.cloth && !N.inside) && !(There.T.r === r && There.T.cloth); if (want === !!S.cloth) return; if (want) { S.cloth = new Spread(S.G, SPOT.picnic, There.table.seats[0].yaw, 0); S.cloth.lie(); } else { S.cloth.dispose(); S.cloth = null; } }
 /** Two who stand in the same spot: on every screen the others give way a little, nobody is pushed */
 function apart(L, me, on) { for (const N of L) { if (N.inside || N.act !== "walk" || N.y > 0.3) { N.ax = N.az = 0; continue; } let x = 0, z = 0; const off = (a, b) => { const dx = N.x - a, dz = N.z - b, d = Math.hypot(dx, dz); if (d < 0.85) { const h = d > 0.03 ? 0 : parseInt(N.uid.slice(0, 4), 36) || 1, k = 0.85 - d; x += (h ? Math.sin(h) : dx / d) * k; z += (h ? Math.cos(h) : dz / d) * k; } }; if (on) off(me.x, me.z); for (const O of L) if (O !== N && O.uid < N.uid && !O.inside) off(O.x, O.z); N.ax = (N.ax || 0) + (x - (N.ax || 0)) * 0.12; N.az = (N.az || 0) + (z - (N.az || 0)) * 0.12; N.x += N.ax; N.z += N.az; } }
 
-hook("prerender", (dt, cam) => { if (!ST.hand && (ST.on || (RD.on && RD.on.moon))) try { step(dt || 0, cam || ctx.camera); } catch (e) { if (!ST.err) { ST.err = e; console.error("[moon] everybody", e); } } });
+for (const h of ["prerender", "prerenderView"]) hook(h, (dt, cam) => { if (!ST.hand && (ST.on || (RD.on && RD.on.moon))) try { step(dt || 0, cam || ctx.camera); } catch (e) { if (!ST.err) { ST.err = e; console.error("[moon] everybody", e); } } });
 if (ctx.space && ctx.space.moon) Object.assign(ctx.space.moon, { wire, wave });
+if (There.rules) There.rules.free = (x, z) => free(x, z);
+if (There.table) There.table.taken = () => { const s = seated(); return There.table.seats.map((q, i) => (s.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.7) ? i : -1)).filter(i => i >= 0); };
 export const sharedDebug = { ST, Net, put, note, fetchList, layFlags, wireIn, SHOW };
