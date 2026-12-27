@@ -18,7 +18,11 @@ The places of Story Mode: maps, houses, things, clothes, light, sound. Kept by `
 | [sources.md](3-spain/sources.md) | every reference: what, who, when, where, what I took, what I did **not** see |
 | [ch3-graybox.json](ch3-graybox.json) | the gray box as boxes, spots and pieces, for the engine |
 | [CREDITS.md](CREDITS.md) | the lines that must stand in the credits, and what comes from the map |
-| [others.md](others.md) | the other five chapters: half a page and a mood drawing each |
+| [others.md](others.md) | the other chapters: half a page and a mood drawing each |
+
+**Chapter 1, Egypt, the row** is in [`1-egypt/`](1-egypt/README.md): plan, both rooms, clothes, seven light pictures, sound, budget, sources; the gray box is [ch1-graybox.json](ch1-graybox.json), to walk through as `&map=egyptwalk`.
+
+![the row](1-egypt/plan.png)
 
 **Marks:** **K** known (a document, or the thing stands) · **L** likely (how such places were) · **O** ours (made up for the story). If a mark is missing, take it as O.
 

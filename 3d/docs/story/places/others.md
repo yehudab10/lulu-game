@@ -10,6 +10,8 @@ One piece a chapter that can be worn or kept long afterward (the owner's wish), 
 
 ## 1 · Egypt, the row
 
+**Now worked out in [`1-egypt/`](1-egypt/README.md);** where this half page differs, that folder counts.
+
 ![Egypt](mood-1-egypt.svg)
 
 **The place:** one row of mud-brick houses with shared walls, one street in front, stubble behind. A house is a front room, a back room, a stair to a flat roof where one sleeps in the heat *(memory: the workmen's village at Deir el-Medina, houses about 5 x 15 m, is the best documented; it was for paid craftsmen, not slaves)*. **Size:** 60 x 40 m, seven doors. The wall between Atara and Meryt is one brick thick: the chapter lives in that wall.
