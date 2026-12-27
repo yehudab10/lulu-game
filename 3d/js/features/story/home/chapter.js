@@ -19,6 +19,8 @@ MADE.strip = () => curl(20); MADE.bit = () => curl(9);
 const lamp = (i, c = "#ffd9a0") => [{ at: [-1.3, 2.45, 0.6], color: c, i, range: 9 }];
 export default {
     id: "home", folder: "home", title: "Midwood", opening: "Ima's kitchen, a Sunday night.", script,
+    // (as long as there is no chapter to go on to: a few words and the way back. Then: `{ map: … }` at the end of script.js, and this line goes)
+    soon: { title: "To be continued", text: ["This is as far as the story goes for now. The first chapter is being made."] },
     pieces: {
         people: { files: ["../../lulu/lulu_new.glb", "../../lulu/base.glb", "../../ima_person.glb", "../../law_abba.glb", "../../dina_person.glb", "../../homes_bubbe.glb"], build() { } },
         kitchen: { files: ["kitchen.glb"], build({ piece, models }) {
