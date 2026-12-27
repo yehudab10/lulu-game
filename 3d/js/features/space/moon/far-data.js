@@ -13,7 +13,7 @@ export const DOWN = { from: 330, swap: 3.1, out: 5.2, touch: 15.8, push: 2.4, of
 export const UP = { in: 7.6, swap: 10.2, near: 13.2, free: 18.2 };
 /** What is said. L = her, tz = Mrs. Tzenner on the radio, who gets farther away by the word */
 export const W = {
-    on: "Keep going",
+    on: "Keep going", skip: "Skip ahead",
     tz: { rail: "Hold on to the rail, sweetheart. There's a second pot.", gone: "That was the little Shlepper. From here you roll. Like my brother-in-law.", far: ["Lulu? You're getting ve… take a sw…", "…ulu? …oup… …orty minutes at three-fif…"], back: "…ulu? Lulu! There you are. I kept your plate." },
     burn: ["There's MORE?", "Oh! It has a second floor!"], small: "It fits in the window now.", kugel: "Everybody I know is behind that kugel.", poke: "Push the kugel", there: "There you all are.",
     rise: "…They left the light on for me.", down: ["That's the ground? It needs a sweeping.", "Slowly. Slowly. It's somebody's moon."],

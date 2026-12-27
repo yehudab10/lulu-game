@@ -54,7 +54,7 @@ export function* figSteps({ tier = "medium", o = {}, light = null }) {
             U.uSun.value.copy(sun); U.uN.value.copy(G.n(w.x, w.z, n)); U.uP.value.set(w.x, gy + 0.02, w.z);
         },
         /** Head, chest: for the lens. */
-        dispose() { dark.userData.drop && dark.userData.drop(); suit.dispose(); own.forEach(x => x.dispose()); p.obj.removeFromParent(); if (p.dispose) p.dispose(); },
+        dispose() { const bones = new Set(); p.obj.traverse(q => { if (q.isSkinnedMesh) bones.add(q.skeleton); }); if (suit.mesh && suit.mesh.skeleton) bones.add(suit.mesh.skeleton); dark.userData.drop && dark.userData.drop(); suit.dispose(); own.forEach(x => x.dispose()); p.obj.removeFromParent(); if (p.dispose) p.dispose(); bones.forEach(b => b.dispose()); },
     };
 }
 
