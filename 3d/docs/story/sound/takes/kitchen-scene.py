@@ -17,7 +17,7 @@ S=[("ima",T,[(.24,1.77),(3.64,4.39)],0.6),("ima",T,[(6.33,7.21),(8.46,9.82),(11.
 ("bubbe",T,[(96.03,96.69)],.8),("ima",T,[(57.21,60.35)],.35),("bubbe",T,[(98.49,99.11)],.6),
 ("ima",T,[(63.28,64.54)],.5),("bubbe",T,[(102.21,103.19)],.7)]
 def cut(x,a,b):
-    p=x[int((a-.20)*R):int((b+.20)*R)].copy();f=int(.03*R);p[:f]*=np.linspace(0,1,f);p[-f:]*=np.linspace(1,0,f);return p
+    p=x[int(max(0,a-.20)*R):int((b+.20)*R)].copy();f=int(.03*R);p[:f]*=np.linspace(0,1,f);p[-f:]*=np.linspace(1,0,f);return p
 lvl={}
 for who in("ima","abba","bubbe","lulu","dina"):
     v=np.concatenate([cut(s,*q) for w,s,ps,_ in S if w==who for q in ps]);v=v[np.abs(v)>.01];lvl[who]=.11/np.sqrt((v**2).mean())
