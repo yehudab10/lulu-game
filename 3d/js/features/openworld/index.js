@@ -512,7 +512,8 @@ function warpToFriend(uid, quiet = false) {
     // (ci/friendsfix: from on foot / a room too — it waits for her to be out of the room, ≤ 8 s)
     const said = () => { if (!quiet) { H.toast(`🚀 Caught up with ${nameOf(uid)}!`, "pink"); emit("stat", { id: "owWarps", n: 1 }); } };
     if (goToFriend(t)) { said(); return true; }
-    if (ctx.state !== "interior") return false;
+    // (…or still climbing out: a passenger who asked for another friend was let out of the car, and then nothing took her there)
+    if (ctx.state !== "interior" && !/^phase/.test(GT.why)) return false;
     let n = 0;
     const retry = () => { if (++n > 40 || !roam()) return; if (goToFriend(t)) said(); else setTimeout(retry, 200); };
     setTimeout(retry, 200);
