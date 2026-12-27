@@ -57,11 +57,11 @@ def build(P=None, detail=1.0, seed=3):
     E = v(g.eyeX, g.eyeY, g.eyeZ); S.E = E; n = 20; c0 = eye_curve(Pd, n); rings = []
     nrm = np.roll(c0, -1, 0) - np.roll(c0, 1, 0); nrm = np.stack([-nrm[:, 1], nrm[:, 0]], -1); nrm /= np.linalg.norm(nrm, axis=1)[:, None]
     for off in (0, .13, .30, .52, .85):
-        q = c0 + nrm * off * np.where(c0[:, :1] * 0 + np.arange(n)[:, None] < n // 2, 1.0, .85); q = front(q, 8, E * v(1, 1, 0)); rings.append(find(q))
-    m = 9; mw = g.mouthW * .97; a = np.linspace(0, 1, m); mx = mw * np.sin(a * np.pi / 2)          # half a mouth, the middle → the corner
+        q = c0 + nrm * off * np.where(c0[:, :1] * 0 + np.arange(n)[:, None] < n // 2, 1.0, .85); q = front(q, 0, E * v(1, 1, 0)); rings.append(find(q))
+    m = 11; mw = g.mouthW * .97; a = np.linspace(0, 1, m); mx = mw * (a * .5 + .5 * np.sin(a * np.pi / 2))          # half a mouth, the middle → the corner
     top = [g.mouthY + .02 + 0 * mx, g.mouthY + .34 * g.lipU * (1 - a ** 2.6), g.mouthY + .70 * g.lipU * (1 - a ** 2.2) - .05 * bump(mx, .25), g.mouthY + 1.12 * (1 - .8 * a ** 2)]
     bot = [g.mouthY - .02 + 0 * mx, g.mouthY - .40 * g.lipL * (1 - a ** 2.4), g.mouthY - .84 * g.lipL * (1 - a ** 2.2), g.mouthY - 1.25 * (1 - .8 * a ** 2)]
-    ex = [0, .02, .06, .5]
+    ex = [0, .12, .26, .55]
     mouth = []
     for i in range(4):
         X = mx + ex[i] * a ** 3; mouth.append((find(front(np.stack([X, top[i]], -1))), find(front(np.stack([X, bot[i]], -1)))))
@@ -90,7 +90,9 @@ def build(P=None, detail=1.0, seed=3):
     keep.append(out(f, np.zeros(1), np.zeros(1) + .001)); kuv.append(np.array([[0, .001]])); kt.append(np.zeros(1))
     X = np.concatenate(keep); UV = np.concatenate(kuv); TG = np.concatenate(kt).astype(int)
     # ---- triangles, on the sphere of the rays rolled out flat
-    el = np.where(UV[:, 1] < VB, np.interp(UV[:, 1], [0, VB], [90, -50]), np.interp(UV[:, 1], [VB, 1], [-50, -76])); ro = np.tan(np.radians(90 - el) / 2); Q = np.stack([ro * np.sin(UV[:, 0]), ro * np.cos(UV[:, 0])], -1)
+    V2 = UV[:, 1].copy()                                                                                   # (the lips are held apart while the triangles are drawn)
+    for t0 in (20, 30): a0, a1 = np.nonzero(TG == t0)[0], np.nonzero(TG == t0 + 1)[0]; V2[a0] += .45 * (UV[a1, 1] - UV[a0, 1]) * (np.arange(len(a0)) < m - 1)
+    el = np.where(V2 < VB, np.interp(V2, [0, VB], [90, -50]), np.interp(V2, [VB, 1], [-50, -76])); ro = np.tan(np.radians(90 - el) / 2); Q = np.stack([ro * np.sin(UV[:, 0]), ro * np.cos(UV[:, 0])], -1)
     tri = Delaunay(Q).simplices; c = Q[tri].mean(1); A, B, C = Q[tri[:, 0]], Q[tri[:, 1]], Q[tri[:, 2]]; area = np.abs((B - A)[:, 0] * (C - A)[:, 1] - (B - A)[:, 1] * (C - A)[:, 0]); tri = tri[area > 1e-7]
     t = TG[tri]; allin = lambda lo: (t == lo).all(1); eye = allin(10); lip = ((t == 20) | (t == 30)).all(1); tri = tri[~(eye | lip)]
     A, B, C = X[tri[:, 0]], X[tri[:, 1]], X[tri[:, 2]]; nn = np.cross(B - A, C - A); o, _ = rays(*UV[tri].mean(1).T); flip = ((nn * (A - o)).sum(1) < 0); tri[flip] = tri[flip][:, ::-1]

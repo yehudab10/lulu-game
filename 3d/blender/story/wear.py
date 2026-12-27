@@ -11,10 +11,37 @@ def onbody(f, y, th, off, zc=0.0):
     for _ in range(60): t += -f(o + d * t[:, None]) * .8
     return (o + d * (t + np.broadcast_to(np.asarray(off, F), sh).ravel())[:, None]).reshape(sh + (3,))
 
-def bodice(f, k, nu=128, nv=70, neck=127.0, waist=101.0, off=.9):
-    th = np.linspace(0, TAU, nu, endpoint=False); s = np.linspace(0, 1, nv)[:, None]
-    top = (neck + 4.6 * (1 - np.cos(th)) / 2 + 2.4 * np.abs(np.sin(th)) ** 3) * k; y = top + (waist * k - top) * s; X = onbody(f, y, th[None], off, -1.2)
-    return X
+def shell(f, el, oy, th, off, oz=-1.8):
+    """rays from the spine, rising by el degrees from height oy: goes over the shoulders where a flat ring can't"""
+    el, oy, th, off = [a.astype(F) for a in np.broadcast_arrays(np.radians(el), oy, th, off)]; sh = th.shape; e, t_ = el.ravel(), th.ravel(); d = np.stack([np.cos(e) * np.sin(t_), np.sin(e), np.cos(e) * np.cos(t_)], -1); o = np.stack([0 * e, oy.ravel(), 0 * e + oz], -1); t = np.full(len(o), .5, F)
+    for _ in range(70): t += (off.ravel() - f(o + d * t[:, None])) * .7
+    return (o + d * t[:, None]).reshape(sh + (3,))
+def _neckline(th, front, side, back):
+    """how high the opening is cut all round (degrees of elevation from the breastbone)"""
+    c = np.cos(th); return np.where(c > 0, side + (front - side) * np.abs(c) ** 1.5, side + (back - side) * np.abs(c) ** 1.5)
+def bodice(f, k, nu=128, nv=70, waist=101.0, off=.9, cut=(38, 66, 60), wr=.25, seed=4):
+    rng = np.random.default_rng(seed); th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; el = _neckline(th, *cut) * (1 - np.minimum(s / .62, 1)) ** 1.0; oy = (121 + (waist - 121) * np.maximum((s - .30) / .70, 0) ** 1.0) * k
+    side = np.abs(np.sin(th)); w = wr * (np.sin(9 * s * 6.28 + 2.5 * np.cos(th * 2) + 3 * s) * step(.55, 1., s) * (.3 + side) + .5 * np.sin(th * 14 + 6 * s) * step(.6, 1, s) + .7 * np.sin(6 * th + 14 * s) * step(.7, .2, s) * side)
+    X = shell(f, el, oy, th, off + .12 + w * .5); return X
+def collar(f, k, nu=128, nv=22, top=63., cut=(38, 66, 60), pleats=26, off=.12):
+    """the linen shirt that shows at the neck, gathered into a narrow band"""
+    th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; lo = _neckline(th, *cut) - 9; hi = np.where(np.cos(th) > 0, top + (80 - top) * (1 - np.abs(np.cos(th)) ** 1.4), 80 - 4 * np.abs(np.cos(th))); el = hi + (lo - hi) * s
+    fold = np.cos(th * pleats + .8 * np.sin(5 * th)) * step(0, .25, s) * step(1.3, .3, s) * .16; return shell(f, el, 121 * k, th, off + fold + .16 * bump(s - .06, .07))
+def sleeve(f, J, nu=44, nv=56, r0=5.7, r1=4.0, frames=26, extra=1.10, stop=.95, seed=5, bend=1.0, mass=.3):
+    """a tube on her left arm, a little too long, so it breaks into folds; sewn in at the shoulder and the wrist"""
+    a, e, w = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; a = a + (a - e) / np.linalg.norm(a - e) * 1.5 + np.array([-1.2, -1.8, 0]); w = e + (w - e) * stop; L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); s = np.linspace(0, 1, nv); d = s * (L1 + L2); c = np.where(d[:, None] < L1, a + (e - a) * (d / L1)[:, None], e + (w - e) * ((d - L1) / L2)[:, None])
+    for _ in range(5): c[1:-1] = (c[:-2] + c[1:-1] * 2 + c[2:]) / 4
+    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; z = np.array([0, 0, 1.]); x = np.cross(t, z); x /= np.linalg.norm(x, axis=1)[:, None]; y = np.cross(x, t); th = np.linspace(0, TAU, nu, endpoint=False); r = r0 + (r1 - r0) * s ** 1.2 + 1.1 * np.sin(np.clip((s - .5) * 2.2, 0, 1) * np.pi)
+    zig = .35 * np.sin(np.pi * 17 * s)[:, None] * (np.sin(s * np.pi) ** .5)[:, None] * (1 + .5 * np.sin(th * 2 + 4 * s[:, None]))
+    X = c[:, None] + (r[:, None] + zig)[..., None] * (np.sin(th)[None, :, None] * -x[:, None] + np.cos(th)[None, :, None] * y[:, None]); rest = X.copy(); ax = (c - c[0]); rest = X + ax[:, None] * (extra - 1) * step(0, 1, s)[:, None, None]
+    rest[-1] = X[-1]; pins = np.zeros((nv, nu)); pins[0] = pins[1] = 1; pins[-1] = pins[-2] = 1; rest[-2] = X[-2]; col = C.solid(lambda p: f(p) - .3, (6, 60, -14), (62, 140, 22), 1.0)
+    return C.drape(rest.reshape(-1, 3), X.reshape(-1, 3), C.grid(nu, nv, True), pins.ravel(), [col], frames=frames, mass=mass, stiff=16, bend=bend).reshape(nv, nu, 3)
+def shoe(J, k=1.0):
+    """a soft leather shoe, round at the toe"""
+    a, t = np.array(J['ankle']), np.array(J['toe'])
+    def f(p):
+        x = (a[0] + t[0]) / 2; d = ell(p, (x, 3.0 * k, t[2] - 5.6 * k), (4.1 * k, 3.3 * k, 6.8 * k)); d = smin(d, ell(p, (x - .3, 3.6 * k, a[2] + .6 * k), (3.3 * k, 4.4 * k, 4.6 * k)), 3.0); d = smin(d, cap(p, (a[0], 5 * k, a[2] + .8), (a[0], 11 * k, a[2] + .8), 3.6 * k, 3.7 * k), 1.6); return smax(smax(d, -(p[:, 1] - .15), .8), p[:, 1] - 11.4 * k, .3)
+    return f
 def skirt(f, k, nu=176, nv=84, waist=101.0, hem=2.0, full=2.3, seed=1, frames=60, mass=.45, bend=2.5):
     """a gathered skirt, let fall"""
     rng = np.random.default_rng(seed); th = np.linspace(0, TAU, nu, endpoint=False); s = np.linspace(0, 1, nv); W = onbody(f, waist * k, th, 1.0, -1.2); c = v(0, 0, -1.2); r0 = length((W - c) * v(1, 0, 1)); L = (waist - hem) * k + 1.5
@@ -25,7 +52,7 @@ def skirt(f, k, nu=176, nv=84, waist=101.0, hem=2.0, full=2.3, seed=1, frames=60
     # (its top ring is where it is sewn on; the extra width comes in within the first rows)
     Rr = r0.mean() * (1 + .62 * np.minimum(s * 14, 1)) + s * r0.mean() * (full * 1.25 - 1.6); rest = np.stack([np.sin(th) * Rr[:, None], np.repeat((waist * k - s * L)[:, None], nu, 1), np.cos(th) * Rr[:, None] - 1.2], -1); rest[0] = W
     pins = np.zeros((nv, nu)); pins[0] = 1
-    col = C.solid(f, (-34, 0, -20), (34, 128, 22), 1.6); fl = (np.array([[-200, 0, -200], [200, 0, -200], [200, 0, 200], [-200, 0, 200]], float) + [0, .4, 0], np.array([[3, 2, 1, 0]]))
+    sh = shoe(f.J, k); g = lambda p: np.minimum(f(p), sh(np.abs(p) * v(1, 0, 0) + p * v(0, 1, 1)) - .3); col = C.solid(g, (-34, 0, -20), (34, 128, 22), 1.4); fl = (np.array([[-200, 0, -200], [200, 0, -200], [200, 0, 200], [-200, 0, 200]], float) + [0, .4, 0], np.array([[3, 2, 1, 0]]))
     X = C.drape(rest.reshape(-1, 3), start.reshape(-1, 3), C.grid(nu, nv, True), pins.ravel(), [col, fl], frames=frames, mass=mass, stiff=22, bend=bend)
     return X.reshape(nv, nu, 3)
 def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, mass=.18, bend=.25, seed=2):

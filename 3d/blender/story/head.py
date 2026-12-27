@@ -4,12 +4,12 @@ from sdf import *
 
 BASE = dict(
     skullW=7.15, skullH=7.7, skullD=9.2,          # the skull
-    faceW=1.0, jawW=4.55, jawY=-6.9, chinY=-10.0, chinZ=7.75, chinR=1.35, chinW=.9,
-    cheekW=4.25, cheekY=-2.5, cheekZ=5.5, cheekR=1.0, fat=1.0, hollow=0.0,
+    faceW=1.0, jawW=4.15, jawY=-6.6, chinY=-9.9, chinZ=7.75, chinR=1.3, chinW=.8,
+    cheekW=4.05, cheekY=-2.5, cheekZ=5.5, cheekR=1.0, fat=1.0, hollow=0.0,
     brow=.35, browY=1.55, socket=1.0,
     eyeX=3.2, eyeY=0.0, eyeZ=7.15, eyeR=1.32,
-    noseL=0.0, noseZ=11.55, noseW=1.0, bridge=.62, bridgeZ=9.2, tip=.80, hump=0.0,
-    lipU=1.0, lipL=1.0, mouthW=2.45, mouthY=-7.15, mouthZ=8.95,
+    noseL=0.0, noseZ=11.15, noseW=.95, bridge=.66, bridgeZ=9.05, tip=.78, hump=0.0,
+    lipU=1.15, lipL=1.12, mouthW=2.4, mouthY=-7.15, mouthZ=8.95,
     neckR=4.1, neckBack=-2.4, age=0.0)
 
 def head(P=None, ears=True):
@@ -20,7 +20,7 @@ def head(P=None, ears=True):
         # ---- skull + the wedge of the face
         d = ell(p, (0, 3.3, -.5), (g.skullW, g.skullH, g.skullD))
         d = smin(d, ell(p, (0, 3.2, 3.2), (6.3 * g.faceW, 6.2, 6.0)), 2.0)                       # forehead
-        d = smin(d, ell(p, (0, -4.0, 3.7), (5.5 * g.faceW, 6.2, 5.3)), 2.6)                      # the front of the face
+        d = smin(d, ell(p, (0, -4.0, 3.7), (5.25 * g.faceW, 6.2, 5.3)), 2.6)                      # the front of the face
         # ---- jaw
         jaw = cap(p, (g.jawW, g.jawY, 1.2), (g.jawW * .36, g.chinY + .35, g.chinZ - .9), 1.35, 1.25)
         jaw = smin(jaw, cap(p, (g.jawW + .25, -2.2, .8), (g.jawW, g.jawY, 1.2), 1.3, 1.35), 1.2)
@@ -35,7 +35,7 @@ def head(P=None, ears=True):
         d = smin(d, cap(p, (1.1, g.browY - .25, 8.55), (4.6, g.browY + .15, 6.6), .55 + g.brow * .5, .5 + g.brow * .3), 1.3)
         sock = ell(p, (3.2, .05, 9.75), (2.0, 1.15, 1.55 * g.socket), rot(0, 16, -4))
         d = sub(d, sock, 1.5)
-        d = sub(d, ell(p, (1.55, -.15, 9.5), (.75, .95, 1.15), rot(0, 30, 0)), 1.1)              # beside the bridge
+        d = sub(d, ell(p, (1.6, -.1, 9.55), (.7, .9, .95), rot(0, 30, 0)), 1.2)              # beside the bridge
         # ---- nose: bridge, tip, wings
         tipY = -4.15 + g.noseL
         nose = cap(p, (0, 1.0, g.bridgeZ - .45), (0, tipY + .35, g.noseZ - .95), g.bridge * .95, g.bridge * 1.2)
@@ -57,8 +57,8 @@ def head(P=None, ears=True):
         lo = ell(p, (.45, mY - .44, mZ + .0), (1.62 * mW / 2.45, .46 * g.lipL, .74), rot(0, 13, 8))
         slit = np.abs(y - mY - .03 * np.cos(x * 2.2) + .03 * x * x * .25)
         d = smin(d, up, .42); d = smin(d, lo, .42)
-        d = d + .30 * bump(slit, .13) * step(mW + .25, mW - .7, x) * step(mZ - 2.4, mZ - 1.0, z)
-        d = sub(d, ell(p, (mW + .12, mY - .02, mZ - .75), (.36, .30, .55)), .7)                   # corners
+        d = d + .24 * bump(slit, .10) * step(mW - .05, mW - 1.1, x) * step(mZ - 2.4, mZ - 1.0, z)
+        d = d + .10 * np.exp(-((x - mW - .1) ** 2 + (y - mY) ** 2) / .16) * step(mZ - 2.6, mZ - 1.4, z)  # corners
         d = sub(d, ell(p, (0, mY - 1.55, mZ + 1.05), (1.7, .42, .8)), .9)                         # under the lower lip
         # ---- lids: the ball pushes them out
         E = (g.eyeX, g.eyeY, g.eyeZ)

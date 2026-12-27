@@ -1,0 +1,189 @@
+"""A whole person: the head, hands, shoes and clothes put together on one skeleton, one mesh, one pair of pictures.
+picture: 2048 × 1024. Left half = the head, right half = everything else. Colour + how open to the light | way the surface looks (body space) + gloss."""
+import numpy as np, json, struct, os, sys, hashlib
+from sdf import *
+import body as B, cloth as C, head as H, hand as HD, wear as W, skin as K, face_paint as FP, face_rig as R
+from paint import *
+HALF = 1024; TAU = 2 * np.pi
+RECT = dict(skirt=(0, 0, 1024, 430), veil=(0, 430, 420, 830), bodice=(420, 430, 1024, 690), collar=(420, 690, 1024, 760), sleeve=(420, 760, 800, 1024), hand=(800, 760, 1024, 1024), shoe=(0, 830, 200, 1024), eye=(200, 830, 330, 960), dark=(340, 840, 370, 870), teeth=(375, 840, 415, 870))
+SLOT = dict(skin=0, main=1, second=2, linen=3, leather=4, hair=5, eye=6, fixed=7)
+CACHE = os.environ.get('STORY_CACHE', '/tmp/story-cache'); os.makedirs(CACHE, exist_ok=True)
+def cpath(name, key): return f'{CACHE}/{name}-{hashlib.md5(json.dumps(key, sort_keys=True, default=str).encode()).hexdigest()[:10]}.npy'
+def cached(name, key, fn):
+    p = cpath(name, key)
+    if not os.path.exists(p): np.save(p, fn())
+    return np.load(p)
+
+# ------------------------------------------------------------------ bones
+FN = ('index', 'middle', 'ring', 'little', 'thumb')
+def skeleton(J, HK):
+    """name, parent, place (cm)"""
+    L = [('root', -1, (0, 0, 0)), ('hips', 0, J['hips']), ('spine', 1, J['spine']), ('chest', 2, J['chest']), ('neck', 3, J['neck']), ('head', 4, J['head'])]; ix = {n: i for i, (n, _, _) in enumerate(L)}
+    def add(n, par, pos): ix[n] = len(L); L.append((n, ix[par], tuple(float(q) for q in pos)))
+    for s, sg in (('L', 1), ('R', -1)):
+        m = lambda q: (q[0] * sg, q[1], q[2]); add('clav' + s, 'chest', m(J['clav'])); add('arm' + s, 'clav' + s, m(J['arm'])); add('fore' + s, 'arm' + s, m(J['elbow'])); add('hand' + s, 'fore' + s, m(J['wrist']))
+        for f in FN: add(f + '1' + s, 'hand' + s, m(HK[f][0] if f != 'thumb' else HK[f][0])); add(f + '2' + s, f + '1' + s, m(HK[f][1]))
+        add('leg' + s, 'hips', m(J['leg'])); add('shin' + s, 'leg' + s, m(J['knee'])); add('foot' + s, 'shin' + s, m(J['ankle']))
+    k = J['k']
+    for i in range(8): a = i * np.pi / 4; add(f'sk{i}a', 'hips', (np.sin(a) * 17 * k, 74 * k, np.cos(a) * 15 * k - 1)); add(f'sk{i}b', f'sk{i}a', (np.sin(a) * 21 * k, 38 * k, np.cos(a) * 19 * k - 1))
+    for i, x in enumerate((-11, 0, 11)): add(f'v{i}a', 'chest', (x * k, 130 * k, -11 * k)); add(f'v{i}b', f'v{i}a', (x * k, 108 * k, -14 * k))
+    return L, ix
+def blend(n, pairs):
+    """pairs: [(bone, weight array)] → 4 strongest, adding up to 1"""
+    W_ = np.zeros((n, max(b for b, _ in pairs) + 1), F)
+    for b, w in pairs: W_[:, b] += w
+    i = np.argsort(-W_, 1)[:, :4]; w = np.take_along_axis(W_, i, 1); return i, w / np.maximum(w.sum(1, keepdims=True), 1e-6)
+
+class Mesh:
+    def __init__(s): s.v = dict(X=[], N=[], UV=[], BI=[], BW=[], K=[], M=[], A=[]); s.t = []; s.n = 0; s.part = {}
+    def add(s, name, X, N, UV, T, bi, bw, slot, mirror=1, sway=0.0):
+        """UV in the whole picture 0…1; mirror 1 = the picture says how the surface lies, −1 the same seen in a mirror, 0 the corners say it"""
+        n = len(X); f = lambda a: np.broadcast_to(np.asarray(a, F), (n,)).copy(); s.part[name] = (s.n, n, sum(map(len, s.t)) * 3, len(T) * 3); s.v['X'].append(X); s.v['N'].append(N); s.v['UV'].append(UV); s.v['BI'].append(bi); s.v['BW'].append(bw); s.v['K'].append(f(slot)); s.v['M'].append(f(mirror)); s.v['A'].append(f(sway)); s.t.append(np.asarray(T) + s.n); s.n += n
+    def done(s): s.v = {k: np.concatenate(v) for k, v in s.v.items()}; s.t = np.concatenate(s.t)
+
+def rectuv(name, uv):
+    x0, y0, x1, y1 = RECT[name]; p = 3; u = (x0 + p + uv[:, 0] * (x1 - x0 - 2 * p)) / HALF; v_ = (y0 + p + uv[:, 1] * (y1 - y0 - 2 * p)) / HALF; return np.stack([.5 + u / 2, v_], -1)
+def sheet(X, closed, su, sv, skirtlike=False):
+    """the light copy of a sheet: every su-th thread, every sv-th row"""
+    nv, nu = X.shape[:2]; iv = np.unique(np.append(np.arange(0, nv - 1, sv), nv - 1)); iu = np.arange(0, nu, su) if closed else np.unique(np.append(np.arange(0, nu - 1, su), nu - 1)); S_ = np.stack([gaussian_filter(X[..., c], (sv * .35, su * .35), mode=('nearest', 'wrap' if closed else 'nearest')) for c in range(3)], -1); L = S_[iv][:, iu]; L[0] = X[0, iu]; L[-1] = X[-1, iu]; N = gridnormals(X, closed)[iv][:, iu]; U = iu / nu if closed else iu / (nu - 1); V = iv / (nv - 1)
+    if closed: L = np.concatenate([L, L[:, :1]], 1); N = np.concatenate([N, N[:, :1]], 1); U = np.append(U, 1.0)
+    U, V = np.meshgrid(U, V); q = C.grid(L.shape[1], L.shape[0], False); d1 = np.linalg.norm(L.reshape(-1, 3)[q[:, 0]] - L.reshape(-1, 3)[q[:, 2]], axis=1) <= np.linalg.norm(L.reshape(-1, 3)[q[:, 1]] - L.reshape(-1, 3)[q[:, 3]], axis=1); T = np.where(d1[:, None], np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]], 1), np.concatenate([q[:, [0, 1, 3]], q[:, [1, 2, 3]]], 1)).reshape(-1, 3); return L.reshape(-1, 3), N.reshape(-1, 3), np.stack([U.ravel(), V.ravel()], -1), T
+def outward(X, N, T, c):
+    """turn a sheet the right way out (c = something inside it)"""
+    A, Bq, D = X[T[:, 0]], X[T[:, 1]], X[T[:, 2]]; n = np.cross(Bq - A, D - A); s = ((X.mean(0) * 0 + A - c) * n).sum(); return (T if s > 0 else T[:, ::-1]), (N if ((X - c) * N).sum() > 0 else -N)
+def decimated(X, T, ratio):
+    import bpy; o = C.obj('d', X, T); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = ratio; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); V = np.array([q.co for q in e.vertices], F); Q = np.array([list(p.vertices) for p in e.polygons]); bpy.data.objects.remove(o, do_unlink=True); return V, Q
+
+# ------------------------------------------------------------------ painting
+def cloth_paint(X, closed, size, rng, style, k=1.0, wear_=.5, weave=1.0, hem=0.0, wrap=None):
+    """a sheet of cloth → (colour as a tone round .8, the way it lies). Ridges are rubbed lighter, valleys go deep."""
+    h, w = size; wrap = closed if wrap is None else wrap; N = gridnormals(X, closed); c = X.reshape(-1, 3).mean(0); c = np.array([0, 0, c[2] * .5]); 
+    if ((X - np.array([X[..., 0].mean(), 0, X[..., 2].mean()])) * v(1, 0, 1) * N).sum() < 0: N = -N
+    lap = sum(np.roll(X, s, a) for a in (0, 1) for s in (1, -1)) / 4 - X; lap[0] = lap[1]; lap[-1] = lap[-2]
+    if not closed: lap[:, 0] = lap[:, 1]; lap[:, -1] = lap[:, -2]
+    cur = -(lap * N).sum(-1); cur = gaussian_filter(cur, 1.0); cur = np.tanh(cur / (np.std(cur) + 1e-4) * .7)
+    N = resize(N, h, w); cur = resize(cur, h, w); t = .80 + .10 * wear_ * cur + .035 * noise(h, w, 60, rng, wrap); t = t - .10 * np.clip(-cur, 0, 1)
+    yy = np.linspace(0, 1, h)[:, None]; T = np.stack([t * 1.0, t * .985, t * .97], -1); T *= 1 + .035 * np.stack([noise(h, w, 34, rng, wrap), 0 * t, -noise(h, w, 34, rng, wrap)], -1)
+    if hem: d = step(1 - hem, 1.0, yy + .05 * noise(h, w, 40, rng, wrap)); T = T * (1 - .42 * d[..., None]) + np.array([.30, .24, .17], F) * .42 * d[..., None]
+    N = unit(N); fl = np.full((h, w), np.pi / 2, F) + .25 * noise(h, w, 80, rng, wrap); A = np.concatenate([T, N], -1).astype(F); j = np.array([.022, .022, .026, .03, .03, .03], F)
+    if style == 'film':
+        A = dabs(A, fl, rng, 34, 3.2, 'brush', 1.8, .3, None, wrap, j); A = dabs(A, fl, rng, 17, 3.0, 'brush', 1.5, .35, A, wrap, j * .8)
+    elif style == 'carved':
+        A = dabs(A, fl, rng, 40, 2.6, 'chisel', 2.6, .22, None, wrap, j * np.array([.6, .6, .6, 1.2, 1.2, 1.2], F))
+    A[..., 3:] = unit(A[..., 3:]); return A
+def head_paint(P, L, style, size=1024):
+    rng = np.random.default_rng(5); Fd = cached_fields(P); C_ = FP.plan(Fd, P, L); fl = FP.flow(Fd, P); up = lambda a: resize(a, size, size) if a.shape[0] != size else a
+    C_ = up(C_.astype(F)); N = unit(up(Fd['n'])); N2 = unit(up(Fd['n2'])); ao = up(Fd['ao']); d = up(Fd['lid']); inl = up(Fd['inl'].astype(F)); fine = np.clip(np.maximum(np.exp(-(d / .38) ** 2), inl), 0, 1); hm = up(Fd['hairmask'].astype(F)); s, c = up(np.sin(fl * 2)), up(np.cos(fl * 2)); fl = np.arctan2(s, c) / 2; A = np.concatenate([C_, N], -1).astype(F); j = np.array([.014, .013, .012, .02, .02, .02], F)
+    mk0 = dict(lip=inl); y = up(Fd['p'][..., 1]); px = np.abs(up(Fd['p'][..., 0])); z = up(Fd['p'][..., 2]); mid = np.clip(np.exp(-((px - 2.6) / 2.6) ** 2 - ((y - .9) / 1.2) ** 2) + np.exp(-(px / 2.6) ** 2 - ((y + 5) / 3.2) ** 2), 0, 1) * (z > 4)
+    if style == 'film':
+        A2 = np.concatenate([C_, unit(N * .55 + N2 * .45)], -1).astype(F); A = dabs(A2, fl, rng, 44, 2.0, 'brush', 2.2, .3, None, False, j * 1.2, where=1 - .95 * mid); A = dabs(A2 * [1, 1, 1, .4, .4, .4] + np.concatenate([0 * C_, N * .6], -1), fl, rng, 22, 2.2, 'brush', 2.0, .3, A, False, j, where=1 - .9 * fine); A = dabs(np.concatenate([C_, N], -1).astype(F), fl, rng, 11, 2.4, 'brush', 1.6, .25, A, False, j * .6, where=(.25 + .75 * mid) * (1 - .75 * mk0['lip']))
+    elif style == 'carved':
+        A2 = np.concatenate([C_, unit(N * .3 + N2 * .7)], -1).astype(F); A = dabs(A2, fl, rng, 46, 1.9, 'chisel', 2.6, .25, None, False, j * np.array([.6, .6, .6, 1.5, 1.5, 1.5], F), where=1 - .97 * mid); A = dabs(np.concatenate([C_, unit(N * .75 + N2 * .25)], -1).astype(F), fl, rng, 19, 2.0, 'chisel', 2.6, .25, A, False, j * .7, where=mid * (1 - .6 * fine))
+    A[..., 3:] = unit(A[..., 3:]); return A, ao, dict(lid=d, lip=inl, hair=hm)
+def cached_fields(P):
+    k = hashlib.md5(json.dumps(P or {}, sort_keys=True).encode() + open(H.__file__, 'rb').read() + open(K.__file__, 'rb').read()).hexdigest()[:10]; p = f'{CACHE}/fields-{k}.npz'
+    if not os.path.exists(p): np.savez(p, **FP.fields(P))
+    return dict(np.load(p))
+def iris(col, n=122):
+    y, x = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing='ij'); r = np.hypot(x, y) * 1.62; a = np.arctan2(y, x); rng = np.random.default_rng(3); c = np.tile(np.array([.86, .82, .76], F), (n, n, 1)); c *= (1 - .10 * np.clip(r - 1, 0, 1))[..., None]; i = hexc(col); fib = .85 + .22 * np.sin(a * 23 + 3 * np.sin(a * 5)) * np.clip(r * 1.4, 0, 1); I = i * fib[..., None] * (.65 + .75 * step(.35, .9, r) * (.55 + .45 * np.clip(y * 1.6 + .35, 0, 1)))[..., None]
+    m = step(1.03, .93, r)[..., None]; I = I * (1 - .7 * step(.78, 1., r))[..., None]; c = c + (I - c) * m; c = c * (1 - step(.47, .38, r)[..., None] * .97); return c
+
+# ------------------------------------------------------------------ all of it
+def ao_bake(objs, size=1024, spp=24):
+    """how open every spot of the clothes is to the sky and the room, worked out by Cycles on the heavy cloth"""
+    import bpy; C.reset(); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_denoising = False; w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = .45; img = bpy.data.images.new('ao', size, size, float_buffer=True); img.colorspace_settings.name = 'Non-Color'; m = bpy.data.materials.new('m'); m.use_nodes = True; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t; os_ = []
+    for X, T, uv, bake in objs:
+        o = C.obj('o', np.stack([X[:, 0], -X[:, 2], X[:, 1]], -1) * .01, T, None if uv is None else np.stack([uv[:, 0], 1 - uv[:, 1]], -1))
+        if bake: o.data.materials.append(m); os_.append(o)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in os_: o.select_set(True)
+    bpy.context.view_layer.objects.active = os_[0]; bpy.ops.object.bake(type='AO', margin=4); a = np.array(img.pixels[:], F).reshape(size, size, 4)[::-1, :, 0]; return a
+
+def pieces(spec):
+    """the slow pieces, each by itself (name → what makes it); `prepare` runs those that aren't in the cache side by side"""
+    BP = spec.get('body', {}); FPm = spec.get('face', {}); f = B.body(BP); fna = B.body(BP, arms=False); J = f.J; k = J['k']; hs = spec.get('head', 1.04) * (.5 + .5 * k); fh = H.head(FPm); fhs = lambda p: fh(p / hs) * hs; wo = spec.get('clothes', {}); key = dict(b=BP, src=hashlib.md5(open(W.__file__, 'rb').read() + open(B.__file__, 'rb').read() + open(C.__file__, 'rb').read()).hexdigest())
+    hd = HD.hand(.93 * k * spec.get('hands', 1.0), age=spec.get('look', {}).get('age', 0)); sk = {**dict(nu=160, nv=64, frames=45, full=2.9, hem=3.0), **wo.get('skirt', {})}; vk = {**dict(nu=100, nv=88, frames=50), **(wo.get('veil') or {})}
+    P_ = dict(skirt=([key, sk], lambda: W.skirt(fna, k, **sk)), sleeve=([key, wo.get('sleeve')], lambda: W.sleeve(f, J, **wo.get('sleeve', {}))), bodice=([key, wo.get('bodice')], lambda: W.bodice(fna, k, **wo.get('bodice', {}))), collar=([key, wo.get('collar')], lambda: W.collar(fna, k, **wo.get('collar', {}))))
+    if wo.get('veil', {}) is not None: P_['veil'] = ([key, FPm, hs, vk], lambda: W.veil(fhs, f, J, **vk))
+    return P_
+def prepare(who, spec):
+    import subprocess; t = [n for n, (key, _) in pieces(spec).items() if not os.path.exists(cpath(n, key))] + ['fields']; ps = [subprocess.Popen([sys.executable, __file__, who, n], stdout=subprocess.DEVNULL) for n in t]; [p.wait() for p in ps]
+def build(name, spec, out, style='film', detail=1.0, su=2, sv=4):
+    """spec: body, face, look (paint), tints, clothes"""
+    C.reset(); BP = spec.get('body', {}); FPm = spec.get('face', {}); L = spec.get('look', {}); f = B.body(BP); fna = B.body(BP, arms=False); J = f.J; k = J['k']; hs = spec.get('head', 1.04) * (.5 + .5 * k); S = K.build(FPm, detail); fh = S.f; fhs = lambda p: fh(p / hs) * hs; rng = np.random.default_rng(11)
+    HD_ = HD.hand(.93 * k * spec.get('hands', 1.0), curl=1.0, age=L.get('age', 0)); d = np.array(J['dir2']); Rh = rot(0, 0, np.degrees(np.arctan2(d[0], -d[1]))) @ rot(-np.degrees(np.arctan2(d[2], 1)), 0, 0); HK = {n: q @ Rh.T + np.array(J['wrist']) for n, q in HD_.J.items()}; bones, ix = skeleton(J, HK); M = Mesh(); PX = np.zeros((HALF, HALF * 2, 4), F); PN = np.zeros((HALF, HALF * 2, 4), F); PX[..., :3] = .5; PX[..., 3] = 1; PN[..., :] = (.5, .5, 1, .3)
+    # ---- the head
+    A, ao, mk = head_paint(FPm, L, style); PX[:, :HALF, :3] = A[..., :3]; PX[:, :HALF, 3] = ao; PN[:, :HALF, :3] = A[..., 3:] * .5 + .5; PN[:, :HALF, 3] = np.clip(.34 + .30 * mk['lip'] + .25 * np.exp(-(mk['lid'] / .14) ** 2) - .15 * mk['hair'], 0, 1)
+    E0 = np.array(J['eye']); X = S.X * hs + E0; uv = K.uv(S.UV[:, 0], S.UV[:, 1]); uv[:, 0] = np.clip(uv[:, 0], .001, .999) * .5; hw = step(-14.5, -7.5, S.X[:, 1] + .35 * np.minimum(S.X[:, 2], 3)); ch = step(-13.0, -17.0, S.X[:, 1]) * .6; bi, bw = blend(len(X), [(ix['head'], hw), (ix['neck'], (1 - hw) * (1 - ch)), (ix['chest'], (1 - hw) * ch)]); M.add('head', X, S.N, uv, S.tri, bi, bw, SLOT['skin'], 1)
+    # eyeballs: the front of a ball; where the iris sits is decided at run time by moving the picture on it
+    er = S.P['eyeR']; a, b = np.meshgrid(np.linspace(-1.25, 1.25, 11), np.linspace(-.95, .95, 9)); a, b = a.ravel(), b.ravel(); D = np.stack([np.sin(a) * np.cos(b), np.sin(b), np.cos(a) * np.cos(b)], -1); T = C.grid(11, 9, False); T = np.concatenate([T[:, [0, 1, 2]], T[:, [0, 2, 3]]])
+    for s, sg in (('L', 1), ('R', -1)): c = S.E * v(sg, 1, 1); bi, bw = blend(len(D), [(ix['head'], np.ones(len(D)))]); M.add('eye' + s, (c + D * er) * hs + E0, D, rectuv('eye', np.stack([.5 + D[:, 0] * .5, .5 - D[:, 1] * .5], -1)), T, bi, bw, SLOT['eye'], 0)
+    # lashes + the dark of the mouth + the upper teeth
+    top = np.nonzero(S.TG == 10)[0]
+    for s, sg in (('L', 1), ('R', -1)):
+        ids = top[(S.X[top][:, 0] > 0) == (sg > 0)]; c = S.E * v(sg, 1, 1); q = S.X[ids]; cv = K.eye_curve(S.P, 20); o = [ids[np.argmin(((q[:, 0] * sg - S.E[0] - cx) ** 2 + (q[:, 1] - S.E[1] - cy) ** 2))] for cx, cy in cv[:11]]; q = S.X[o]; r = q - c; r /= np.linalg.norm(r, axis=1)[:, None]; t = np.linspace(0, 1, 11)[:, None]; tip = q + r * .07 + (r * .20 + v(sg * .05, .10, .05) + v(sg * .22, .03, -.05) * t ** 2) * (np.sin(np.clip(t ** .8, 0, 1) * np.pi) ** .7) * L.get('lash', .8); Xl = np.concatenate([q + r * .03 + v(0, -.015, 0), tip]); T = np.array([[i, i + 1, i + 12] for i in range(10)] + [[i, i + 12, i + 11] for i in range(10)]); T = T if sg > 0 else T[:, ::-1]; bi, bw = blend(22, [(ix['head'], np.ones(22))]); M.add('lash' + s, Xl * hs + E0, np.concatenate([r, r]), rectuv('dark', np.full((22, 2), .5)), T, bi, bw, SLOT['fixed'], 0); M.part['lash' + s + '_on'] = [int(i) for i in o]
+    mW, mY, mZ = S.P['mouthW'], S.P['mouthY'], S.P['mouthZ']; t = np.linspace(-1, 1, 9); X1 = np.stack([t * mW * 1.05, 0 * t + mY + 1.0, mZ - 1.1 - t * t * 1.3], -1); X2 = X1 + v(0, -2.2, -.5); X3 = X2 * v(.9, 1, 1) + v(0, -1.2, -.8); Xm = np.concatenate([X1, X2, X3]); T = C.grid(9, 3, False); T = np.concatenate([T[:, [0, 3, 2]], T[:, [0, 2, 1]]]); bi, bw = blend(27, [(ix['head'], np.ones(27))]); M.add('mouth', Xm * hs + E0, np.tile(v(0, 0, 1), (27, 1)), rectuv('dark', np.full((27, 2), .5)), T, bi, bw, SLOT['fixed'], 0)
+    X1 = np.stack([t * mW * .74, 0 * t + mY + .75, mZ - .62 - t * t * .75], -1); X2 = np.stack([t * mW * .72, 0 * t + mY + .13 + .06 * t * t, mZ - .50 - t * t * .75], -1); T = C.grid(9, 2, False); T = np.concatenate([T[:, [0, 3, 2]], T[:, [0, 2, 1]]]); bi, bw = blend(18, [(ix['head'], np.ones(18))]); M.add('teeth', np.concatenate([X1, X2]) * hs + E0, np.tile(v(0, .1, 1), (18, 1)), rectuv('teeth', np.stack([np.tile(t * .5 + .5, 2), np.repeat([0., 1.], 9)], -1)), T, bi, bw, SLOT['fixed'], 0)
+    def put(r, A3, ao_=None, gloss=.2):
+        x0, y0, x1, y1 = RECT[r]; PX[y0:y1, HALF + x0:HALF + x1, :3] = A3[..., :3]; 
+        if A3.shape[2] > 3: PN[y0:y1, HALF + x0:HALF + x1, :3] = A3[..., 3:6] * .5 + .5
+        PN[y0:y1, HALF + x0:HALF + x1, 3] = gloss
+    put('eye', resize(iris(L.get('iris', '#5a3a22')), 130, 130), gloss=.95); put('dark', np.full((30, 30, 3), .10, F) * np.array([1.3, .9, .75], F)); tt = np.full((30, 40, 3), .62, F) * np.array([1, .95, .84], F); tt[:, ::5] *= .82; put('teeth', tt, gloss=.6)
+    # ---- hands, shoes (both sides share one picture)
+    Xh, Th = C.solid(HD_, (-7, -21, -7), (4, 2.4, 9), .26); Xh, Th = decimated(Xh, Th, 760 * detail / len(Th)); Nh = grad(HD_, Xh.astype(F), .06); occ = np.ones(len(Xh))
+    for q in (.4, 1.0, 2.0): occ -= np.clip(q - HD_((Xh + Nh * q).astype(F)), 0, None) / q * .3
+    XX = Xh @ Rh.T + np.array(J['wrist']); NN = Nh @ Rh.T; tn = np.cross(Xh[Th[:, 1]] - Xh[Th[:, 0]], Xh[Th[:, 2]] - Xh[Th[:, 0]]); back = tn[:, 0] > 0; segs = [('fore', np.array([0, 4., 0]), np.array([0, .3, 0])), ('hand', np.array([0, -1., 0]), np.array([0, -7.2, 0]))]; pr = []
+    for n, q in HD_.J.items(): segs += [(n + '1', q[0], q[1]), (n + '2', q[1], q[3])]
+    def sd(p, a, b): h = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); return np.linalg.norm(p - a - h[:, None] * (b - a), axis=1)
+    dist = np.stack([sd(Xh, a, b) for _, a, b in segs]); dist[1] -= 1.0 * k; wt = 1 / np.maximum(dist, .15) ** 5
+    skin = hexc(FP.TONES[L.get('tone', 'olive')][0]); red = hexc(FP.TONES[L.get('tone', 'olive')][2]); x0, y0, x1, y1 = RECT['hand']; hh, ww = y1 - y0, x1 - x0; hc = np.tile(skin * .97, (hh, ww, 1)) * (1 + .05 * noise(hh, ww, 30, rng))[..., None]; vv = np.linspace(0, 1, hh)[:, None]; hc += (red - hc) * (.22 * np.exp(-((vv - .52) / .07) ** 2) + .35 * step(.72, .95, vv))[..., None]; hc = dabs(np.concatenate([hc, hc * 0], -1).astype(F), np.full((hh, ww), 1.5), rng, 20, 2.4, 'brush' if style != 'carved' else 'chisel', 2, .5, None, False, np.array([.02, .02, .02, 0, 0, 0], F))[..., :3]; put('hand', hc, gloss=.32)
+    for s, sg in (('L', 1), ('R', -1)):
+        for bk, tr in ((True, Th[back]), (False, Th[~back])):
+            u, inv = np.unique(tr, return_inverse=True); T = inv.reshape(-1, 3); T = T if sg > 0 else T[:, ::-1]; uu = np.stack([(Xh[u, 2] / k + 6) / 14 * .5 + (0 if bk else .5), (2.6 - Xh[u, 1] / k) / 21], -1); bi, bw = blend(len(u), [(ix[n + s], wt[i, u]) for i, (n, _, _) in enumerate(segs)]); M.add('hand' + s + ('b' if bk else 'p'), XX[u] * [sg, 1, 1], NN[u] * [sg, 1, 1], rectuv('hand', uu), T, bi, bw, SLOT['skin'], 0)
+    sh = W.shoe(J, k); Xs, Ts = C.solid(sh, (0, 0, -10), (18, 13, 16), .6); Xs, Ts = decimated(Xs, Ts, 220 / len(Ts)); Ns = grad(sh, Xs.astype(F), .1); put('shoe', np.tile(np.array([.8, .8, .8], F), (194, 200, 1)), gloss=.45)
+    for s, sg in (('L', 1), ('R', -1)): bi, bw = blend(len(Xs), [(ix['foot' + s], np.ones(len(Xs)))]); M.add('shoe' + s, Xs * [sg, 1, 1], Ns * [sg, 1, 1], rectuv('shoe', np.stack([Xs[:, 0] / 18, (Xs[:, 2] + 10) / 26], -1)), Ts if sg > 0 else Ts[:, ::-1], bi, bw, SLOT['leather'], 0)
+    # ---- clothes
+    bare = spec.get('bare'); wo = spec.get('clothes', {}); G = {} if bare else {n: cached(n, key_, fn) for n, (key_, fn) in pieces(spec).items()}; sk, sl, bo, co, ve = [G.get(n) for n in ('skirt', 'sleeve', 'bodice', 'collar', 'veil')]; heavy = []
+    def cloth(nm, X, closed, su, sv, slot, weights, sides=(1,), hem=0, gloss=.12, c=None, sway=None, **kw):
+        x0, y0, x1, y1 = RECT[nm]; put(nm, cloth_paint(X, closed, (y1 - y0, x1 - x0), rng, style, hem=hem, **kw), gloss=gloss); Xl, Nl, uv, T = sheet(X, closed, su, sv); T, Nl = outward(Xl, Nl, T, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); X2, _, uv2, T2 = sheet(X, closed, 1, 1); q = rectuv(nm, uv2); q[:, 0] = (q[:, 0] - .5) * 2; heavy.append((X2, T2, q, True))
+        for sg in sides:
+            bi, bw = weights(Xl, uv, 'L' if sg > 0 else 'R'); M.add(nm + ('' if len(sides) == 1 else 'LR'[sg < 0]), Xl * [sg, 1, 1], Nl * [sg, 1, 1], rectuv(nm, uv), T if sg > 0 else T[:, ::-1], bi, bw, slot, sg, 0 if sway is None else sway(Xl, uv))
+        if len(sides) > 1: heavy.append((X2 * [-1, 1, 1], T2, None, False))
+    def wskirt(X, uv, s):
+        n = len(X); y = X[:, 1] / k; a = np.arctan2(X[:, 0], X[:, 2] + 1); h = step(62, 97, y); lowr = step(52, 26, y); P_ = [(ix['hips'], h)]
+        for i in range(8): da = np.abs((a - i * np.pi / 4 + np.pi) % TAU - np.pi) / (np.pi / 4); w = np.clip(1 - da, 0, 1); w = w * w * (3 - 2 * w); P_ += [(ix[f'sk{i}a'], (1 - h) * (1 - lowr) * w), (ix[f'sk{i}b'], (1 - h) * lowr * w)]
+        return blend(n, P_)
+    def wtorso(X, uv, s):
+        y = X[:, 1] / k; hp = step(106, 97, y); sp = step(114, 104, y) * (1 - hp); nk = step(133.5, 139, y); ch_ = 1 - hp - sp; ax = np.abs(X[:, 0]) / k; cl = step(5, 13, ax) * step(120, 129, y) * .75; ar = step(14.5, 20, ax) * step(120, 127, y) * .7; P_ = [(ix['hips'], hp), (ix['spine'], sp), (ix['neck'], ch_ * nk * .6)]; r = ch_ * (1 - nk * .6)
+        for q, m in (('L', X[:, 0] >= 0), ('R', X[:, 0] < 0)): P_ += [(ix['arm' + q], r * ar * m), (ix['clav' + q], r * cl * (1 - ar) * m)]
+        return blend(len(X), P_ + [(ix['chest'], r * (1 - ar) * (1 - cl))])
+    a_, e_, w_ = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]
+    def wsleeve(X, uv, s): L1 = np.linalg.norm(e_ - a_); q = (X - a_) @ ((e_ - a_) / L1); q2 = (X - e_) @ ((w_ - e_) / np.linalg.norm(w_ - e_)); fo = step(-4.5 * k, 4.5 * k, q2); cl = step(4 * k, -4 * k, q) * .55; hd = step(21 * k, 26 * k, q2) * .5; return blend(len(X), [(ix['fore' + s], fo * (1 - hd)), (ix['hand' + s], fo * hd), (ix['arm' + s], (1 - fo) * (1 - cl)), (ix['clav' + s], (1 - fo) * cl)])
+    def wveil(X, uv, s):
+        y = X[:, 1] / k; h = step(133, 146, y); low = step(120, 98, y); P_ = [(ix['head'], h)]; t = X[:, 0] / k
+        for i, c in enumerate((-11, 0, 11)): w = np.clip(1 - np.abs(np.clip(t, -11, 11) - c) / 11, 0, 1); P_ += [(ix[f'v{i}a'], (1 - h) * (1 - low) * w), (ix[f'v{i}b'], (1 - h) * low * w)]
+        return blend(len(X), P_)
+    if not bare:
+        cloth('skirt', sk, True, su, sv, SLOT['main'], wskirt, hem=.16, wear_=.8, sway=lambda X, uv: uv[:, 1]); cloth('bodice', bo, True, su * 2, sv + 1, SLOT['main'], wtorso, wear_=.6); cloth('collar', co, True, su * 2, sv + 1, SLOT['linen'], wtorso, wear_=.7)
+        cloth('sleeve', sl, True, su + 1, sv, SLOT[wo.get('sleeveSlot', 'main')], wsleeve, sides=(1, -1), c=(a_ + w_) / 2 + np.array([1.0, 0, 0]) * 0, wear_=.8)
+        if ve is not None: cloth('veil', ve, False, su * 2 - 1, sv - 1, SLOT['linen'], wveil, c=E0 + [0, -14, 6], wear_=.7, sway=lambda X, uv: uv[:, 1])
+        hvX, hvT = C.solid(fhs, (-9.5 * hs, -17 * hs, -12 * hs), (9.5 * hs, 13 * hs, 14 * hs), .5); ab = ao_bake(heavy + [(hvX + E0, hvT, None, False), (XX, Th, None, False), (XX * [-1, 1, 1], Th[:, ::-1], None, False), (np.array([[-300., 0, -300], [300, 0, -300], [300, 0, 300], [-300, 0, 300]]), np.array([[0, 1, 2, 3]]), None, False)]); ab = gaussian_filter(ab, .8)
+        for r in ('skirt', 'veil', 'bodice', 'collar', 'sleeve'):
+            if r == 'veil' and ve is None: continue
+            x0, y0, x1, y1 = RECT[r]; PX[y0:y1, HALF + x0:HALF + x1, 3] = ab[y0:y1, x0:x1]
+    M.done(); mv = R.moves(S); os.makedirs(out, exist_ok=True); save(out + '/' + name, M, bones, {q: (i, D * hs, dn) for q, (i, D, dn) in mv.items()}, dict(name=name, k=k, headScale=hs, eye=[float(q) for q in S.E * hs], eyeR=float(er * hs), lash={s: M.part.pop('lash' + s + '_on') for s in 'LR'}, tints=spec.get('tints', {}), J={q: ([float(z) for z in w] if not np.isscalar(w) else float(w)) for q, w in J.items()}, rects=RECT, handR=Rh.tolist()))
+    q8 = lambda A: Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)); PX[..., 3] = np.clip(PX[..., 3], .02, 1); 
+    for nm, A in (('c', PX), ('n', PN)): q8(A[..., :3]).save(f'{out}/{name}_{nm}.webp', quality=90, method=5); q8(A[..., 3]).save(f'{out}/{name}_{nm}a.webp', quality=80, method=5)
+    print(name, 'corners', M.n, 'triangles', len(M.t)); return M
+Q = 150.0                                           # corners are whole numbers of 1/150 cm
+def save(path, M, bones, moves, meta):
+    V = M.v; n = M.n; parts = []; meta = dict(meta, q=Q, n=n, nt=len(M.t) * 3, bones=[[b, p, [round(float(q), 3) for q in c]] for b, p, c in bones], parts={k: list(map(int, v_)) for k, v_ in M.part.items()}, buf={}, moves={})
+    def put(name, A): meta['buf'][name] = [sum(map(len, parts)), A.size, A.dtype.name]; b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4))
+    P4 = np.zeros((n, 4), np.int16); P4[:, :3] = np.round(V['X'] * Q); P4[:, 3] = V['K']; put('pos', P4); N4 = np.zeros((n, 4), np.int8); N4[:, :3] = np.round(V['N'] / np.linalg.norm(V['N'], axis=1)[:, None] * 127); N4[:, 3] = V['M'] * 127; put('nrm', N4); put('uv', np.round(np.clip(V['UV'], 0, 1) * 65535).astype(np.uint16)); put('bi', V['BI'].astype(np.uint8)); w = np.floor(V['BW'] * 255 + .5).astype(int); w[:, 0] += 255 - w.sum(1); put('bw', w.astype(np.uint8)); put('idx', M.t.astype(np.uint16).ravel())
+    for k_, (i, D, dn) in moves.items(): a = np.zeros((len(i), 6), np.int16); a[:, :3] = np.round(D[i] * Q); a[:, 3:] = np.round(dn[i] * 127); put('m_' + k_, i.astype(np.uint16)); put('d_' + k_, a)
+    h = json.dumps(meta, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(path + '.person', 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + b''.join(parts))
+
+if __name__ == '__main__':
+    import make; spec = make.PEOPLE[sys.argv[1]]; n = sys.argv[2]
+    if n == 'fields': cached_fields(spec.get('face', {}))
+    else: C.reset(); key, fn = pieces(spec)[n]; cached(n, key, fn)
