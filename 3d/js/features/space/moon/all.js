@@ -3,6 +3,7 @@ export * as Far from "./far.js";                 // (first: it puts its parts ro
 import * as Ground from "./ground.js";
 import * as There from "./there.js";
 export * as Shared from "./shared.js";
+export * as LiveRec from "./live-rec.js";       // (her own walk, for the screens in Times Square)
 export { Ground, There };
 export const back = There.back;                  // (after a refresh: index.js › back)
 Ground.setThere(There);

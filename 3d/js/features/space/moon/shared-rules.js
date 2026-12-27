@@ -71,11 +71,11 @@ export function ground(x, z) {
 }
 
 // ── on the wire while she is up there. Nothing new: w and f of the update that goes out anyway (multiplayer/net.js checks and passes both, also in old copies) ──
-//   w = ["moon", x, z, yaw]   f = [what she does, 0, height over the ground in 4 cm, landing place 0..15 | her tablecloth lies there × 16]
+//   w = ["moon", x, z, yaw]   f = [what she does, 0, height over the ground in 8 cm (up to 9.6 m: a full jump is 7.5), landing place 0..15 | her tablecloth lies there × 16]
 /** What somebody up there is doing; the number is the wire's. */
 export const ACT = { walk: 0, sit: 1, eat: 2, plant: 3, shake: 4, phone: 5, catch: 6, reach: 7, look: 9, ladder: 10, down: 15, up: 16 };
 export const ACTS = Object.fromEntries(Object.entries(ACT).map(([k, v]) => [v, k]));
-export const AIR = 0.04;
+export const AIR = 0.08;
 export function wireOut(o) {
     const n = (v, a, b) => clamp(Math.round(v) || 0, a, b), r = v => Math.round((+v || 0) * 100) / 100;
     return { w: ["moon", r(o.x), r(o.z), r(Math.atan2(Math.sin(o.yaw || 0), Math.cos(o.yaw || 0)))], f: [ACT[o.act] || 0, 0, n((o.air || 0) / AIR, 0, 120), n(o.slot, 0, 15) | (o.cloth ? 16 : 0)] };

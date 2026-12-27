@@ -9,7 +9,7 @@ module.exports = {
     /** One trip that goes wrong on purpose: there(), then by itself, and it must end in the field. want = what the net did, in order */
     const trip = async (name, there, want) => {
       if (ONLY && !name.includes(ONLY)) return; await g(`(Object.assign(__spPH, __spWas), ctx.space.debug.Orbit.debug.clear(), true)`); await K.pad(); await K.go({ quick: true, to: "moon" }); let err = null, last = null, seen = []; try { await there(); for (let i = 0; i < 420; i++) { const q = await K.step(1, "() => false", "auto"); if (q === "none") break; if (q !== last) seen.push(q); last = q; if (q === "m_walk" && i > 200) await out(); if (i % 10 === 0) await t.frames(1); } } catch (e) { err = String(e.message || e); }
-      const stuck = await g(`!!${on}`), R = await K.done(), f = await g(`({ st: ctx.state, view: !!ctx.view, script: !!ctx.foot.debug.F.script, me: ctx.foot.person.obj.visible, n: (ctx.space.debug.Orbit.debug.RD.last || {}).nets, song: (__spA.musicSrc() || "") === __spSong, held: __spA.audioHeld(), cls: document.body.className.match(/sp-\\w+/g) })`); if (stuck) await g(`(ctx.space.debug.Orbit.api.abort(), true)`);
+      await t.frames(8); const stuck = await g(`!!${on}`), R = await K.done(), f = await g(`({ st: ctx.state, view: !!ctx.view, script: !!ctx.foot.debug.F.script, me: ctx.foot.person.obj.visible, n: (ctx.space.debug.Orbit.debug.RD.last || {}).nets, song: (__spA.musicSrc() || "") === __spSong, held: __spA.audioHeld(), cls: document.body.className.match(/sp-(?!rest)\\w+/g) })`); if (stuck) await g(`(ctx.space.debug.Orbit.api.abort(), true)`);
       const n = (f.n || []).map(x => x[0] + ">" + x[1]).join(); t.check(name, !err && !stuck && R && R.how === "home" && R.landed && f.st === "footRun" && !f.view && !f.script && f.me && f.song && !f.held && !f.cls && n === want, JSON.stringify({ err, stuck, last, seen, R: R && [R.how, R.landed], f }));
     };
     await trip("the walking breaks: into her seat, up, home", async () => { await ground(); await put("m_walk", boom); }, "m_walk>m_back");
@@ -17,7 +17,7 @@ module.exports = {
     await trip("the ladder and then the start break: over Earth, home", async () => { await ground(); await put("m_in", boom); await put("m_back", boom); await out(); }, "m_in>m_back,m_back>belt");
     await trip("the way back never ends: over Earth, home", async () => { await ground(); await out(); await K.until(`r.phase === "m_back" && r.t > 14`, "the way back"); await put("m_back", never); }, "m_back>belt");
     await trip("the second push breaks: over Earth, home", async () => { await window1(); await put("m_burn", boom); await press(); }, "m_burn>belt");
-    await trip("the way down breaks over the ground: over Earth, home", async () => { await window1(); await press(); await K.until(`r.phase === "m_down" && r.t > 8`, "over the ground"); await put("m_down", boom); }, "m_down>belt");
+    await trip("the way down breaks over the ground: over Earth, home", async () => { await window1(); await press(); const s0 = await g(`${on}.secs`); await K.until(`r.phase === "m_down"`, "past the moon's edge"); const s1 = await g(`${on}.secs`); t.check("who has been there: one press, and the way to the edge of the moon takes a third of the time", s1 - s0 > 8 && s1 - s0 < 19, s1 - s0); await K.until(`r.phase === "m_down" && r.t > 8`, "over the ground"); await put("m_down", boom); }, "m_down>belt");
     await g(`(Object.assign(__spPH, __spWas), true)`);
   },
 };

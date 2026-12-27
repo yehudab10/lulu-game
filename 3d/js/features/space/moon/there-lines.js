@@ -20,7 +20,7 @@ export const FLAG = {
 };
 // ── 🐔 the chicken ──
 export const HEN = {
-    see: ["Is that… a CHICKEN?", "Is that a chicken in a JAR?"], run: ["Wait! I only want to say hello!", "It's fast! For a pickle jar!"], got: "Got you!", hi: "Say hello", lean: "Put your helmet on the glass",
+    see: ["Is that… a CHICKEN?", "Is that a chicken in a JAR?"], run: ["Wait! I only want to say hello!", "It's fast! For a pickle jar!"], got: "Got you!", hi: "Say hello", lean: "Helmet to the glass",
     talk: [["L", "Hello."], ["C", "…"], ["L", "I see your mouth moving. There's no air. I can't hear a thing."]], close: [["C", "BAWK."], ["L", "Oh! There you are. HELLO!"], ["L", "You were here first?"], ["C", "Bawk."], ["L", "Getzel's missing one. He won't admit it."], ["C", "Bawk bawk."], ["L", "Fine. I won't tell him either."], ["L", "You want to come home with me?"], ["C", "…"], ["C", "Bawk."], ["L", "With this view? I also wouldn't."]],
     again: [["C", "Bawk!"], ["L", "It's me! You got bigger. Or it's the jar."], ["C", "Bawk."], ["L", "Everybody's fine. They ask about you. They don't say so."]], label: ["LUFT'S", "PICKLES"], egg: "It laid an EGG! …How do you even pack that?",
 };
@@ -28,9 +28,11 @@ export const HEN = {
 export const IMA = {
     ring: "Pick up the phone", get: "Of course. HERE there's a signal.",
     talk: [["I", "Lulu! Finally! Where are you?", 0.6], ["L", "On the MOON, Ima!", 2.4], ["I", "I said, where ARE you?", 0], ["L", "I already ate!", 2.2], ["I", "On the MOON?", 0], ["L", "Kugel!", 2.2], ["I", "Did you eat?", 0], ["L", "It's very quiet here!", 2.4], ["I", "And what did you eat?", 0], ["L", "Ima, you're three seconds behind.", 2.2], ["I", "So if it's quiet, who's shouting?", 0], ["L", "I love you! Bye!", 2.6], ["I", "I'm not behind. You're EARLY.", 1.2], ["I", "I love you too. Take a sweater.", 0]],
+    screens: ["I'm at the store window! Everybody's looking! Stand up straight!", "They have you on EVERY screen. Wave! Not like that. Like a person!", "The man next to me says it's Hoboken. I told him, that's my DAUGHTER, and that's not Hoboken."],
+    building: "I told the whole building. They want to know what you ate.",
     hungry: "I'm about to eat!", again: [["I", "Again the moon?", 1.8], ["L", "Hi Ima!", 2.4], ["I", "There are other places, you know. There's the Catskills.", 0.6], ["I", "Hi, mamaleh.", 0]],
 };
 // ── 🥔 ──
 export const STONE = { take: "Pick up the potato", said: "It's a potato! …It's a stone. It's a very good stone." };
 /** The same words on a finger's button: fourteen letters fit on one */
-export const SHORT = { "Lay the tablecloth": "Tablecloth", "Sit down and eat": "Sit down", "Hold: Shake it out": "Shake it out", "Throw a piece up": "Throw one", "Last one. High": "Throw it high", "Give it a shake": "Shake it", "Straighten the flag": "Straighten it", "Put your helmet on the glass": "Lean in", "Pick up the phone": "Pick up", "Pick up the potato": "Pick it up" };
+export const SHORT = { "Lay the tablecloth": "Tablecloth", "Sit down and eat": "Sit down", "Hold: Shake it out": "Shake it out", "Throw a piece up": "Throw one", "Last one. High": "Throw it high", "Give it a shake": "Shake it", "Straighten the flag": "Straighten it", "Helmet to the glass": "Lean in", "Pick up the phone": "Pick up", "Pick up the potato": "Pick it up" };

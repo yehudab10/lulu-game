@@ -8,12 +8,12 @@ export const SHOTS = [
     { id: "close", of: "face", a: 0.5, off: 5.4, up: 1.4, at: 0.72, fov: 33, rail: 0.7 },
 ];
 export const BELT = 1.0;
-const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turn = a => ((a + Math.PI * 3) % TAU + TAU) % TAU - Math.PI, POD = { x: SPOT.pod.x, z: SPOT.pod.z, r: 3.3, high: 6.2 };
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turn = a => ((a + Math.PI * 3) % TAU + TAU) % TAU - Math.PI, POD = { x: SPOT.pod.x, z: SPOT.pod.z, r: 3.4, high: 8.6, feet: 5.6 };
 /** h(x, z) = the ground, rocks = [{ x, z, r, top }], sun and earth = the ways there. → { at(w, q, s, dt) → { x, y, z, lx, ly, lz, fov, id, cut } } */
 export function makeLens({ h, rocks = [], sun, earth }) {
     const eAz = Math.atan2(earth.x, earth.z), sAz = Math.atan2(sun.x, sun.z), big = rocks.filter(r => r.r >= 0.45), C = { key: "" }, O = {};
-    /** The top of whatever stands at x, z: the ground, a boulder, the ship. */
-    const top = (x, z) => { let y = h(x, z); if (Math.hypot(x - POD.x, z - POD.z) < POD.r) y += POD.high; for (const r of big) if (Math.abs(x - r.x) < r.r && Math.hypot(x - r.x, z - r.z) < r.r) y = Math.max(y, r.top); return y; };
+    /** The top of whatever stands at x, z: the ground, a boulder, the ship and its four slanting legs. */
+    const top = (x, z) => { let y = h(x, z); const p = Math.hypot(x - POD.x, z - POD.z); if (p < POD.feet) y += p < POD.r ? POD.high : 0.4 + (POD.feet - p); for (const r of big) if (Math.abs(x - r.x) < r.r && Math.hypot(x - r.x, z - r.z) < r.r) y = Math.max(y, r.top); return y; };
     /** How much higher the lens at (x, y, z) has to stand to see her knees (tx, ty, tz) over what's between. */
     const over = (x, y, z, tx, ty, tz) => { let up = 0; for (let k = 0; k < 18; k++) { const u = k / 20, t = top(x + (tx - x) * u, z + (tz - z) * u) + 0.18 - (y + (ty - y) * u); if (t > 0) up = Math.max(up, t / (1 - u)); } return up; };
     const place = (S, a, off, slide) => { const s = Math.sin(a), c = Math.cos(a); O.x = C.x + s * off + c * slide; O.z = C.z + c * off - s * slide; };

@@ -35,12 +35,12 @@ const NEAR = 1.17, FAR = SKY.earth.dist, RHO = Math.asin(1 / NEAR), RHO1 = Math.
 const run = (t, S, a, b) => { t = clamp(t, 0, S); const A1 = S - a / 2 - b / 2, c = t - S + b; return (t < a ? t * t / (2 * a) : t < S - b ? t - a / 2 : S - b - a / 2 + c - c * c / (2 * b)) / A1; };
 /** How the room leans when Earth is d radii away, so that it stays in the window: at first its edge, then all of it */
 const lean = d => mix(0.62, PI / 2, sm(Math.pow(clamp((RHO - Math.asin(1 / d)) / (RHO - RHO1)), 0.9)));
-const away = u => 1 + (NEAR - 1) * Math.pow((FAR - 1) / (NEAR - 1), u);
+const away = (u, d0 = NEAR) => 1 + (d0 - 1) * Math.pow((FAR - 1) / (d0 - 1), u);
 const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", mine = r => r.to === "moon" && r.mf;
 
 // ── getting ready: while she is in the lift and the straps ──
 later.forEach((f, i) => { later[i] = (r, ...a) => (r.to === "moon" ? Promise.resolve() : f(r, ...a)); });               // (nobody visits Far Rockaway on the way to the moon)
-const part = r => r.mf || (r.mf = { on: false, ready: false, stage: "", d: NEAR, ed: new V3(0, -1, 0), er: new Q4(), star: new Q4(), sun: new V3(0, 1, 0), blue: 1, gray: 0, lamp: 1, dt: 0, at: 0, h: 60, el: 0, y: 0, q0: new Q4(), at3: new THREE.Object3D() });
+const part = r => r.mf || (r.mf = { on: false, ready: false, stage: "", d: NEAR, ed: new V3(0, -1, 0), er: new Q4(), star: new Q4(), sun: new V3(0, 1, 0), blue: 1, gray: 0, lamp: 1, beam: 1, swell: 0, dt: 0, at: 0, h: 60, el: 0, y: 0, q0: new Q4(), at3: new THREE.Object3D() });
 /** All of it that needs no net, a piece at a time: whoever is in a hurry (land) runs the same generator to its end. */
 function* make(r) {
     const F = r.mf, t = tier(), sc = r.out.scene; F.at3.name = "Moon_chase"; sc.add(F.at3); r.trash.push({ dispose() { undress(r); if (F.on) give(r); F.at3.removeFromParent(); if (F.gone) F.pot.drop(F.gone); for (const x of [F.moon, F.C, F.G, F.inn && F.inn.few !== F.inn.all && F.inn.few]) if (x) x.dispose(); } });
@@ -58,7 +58,7 @@ later.push(async (r, slice, step, grow) => {
 
 /** The shadows' own shaders (for the ship, for its legs, for her), made in the lift and not on the way down */
 function warm(r) {
-    if (ctx.view || r.mf.on) return; const { G, C } = r.mf, her = r.her.obj, home = her.parent, at = home ? home.children.indexOf(her) : -1, seen = her.visible, p = her.position.clone(), q = her.quaternion.clone(); if (!home) return; try { G.obj.visible = C.obj.visible = her.visible = true; G.obj.add(her); G.cast(C.obj, "live"); G.cast(her, "her"); G.look({ camera: ctx.camera, dt: 0, renderer: ctx.renderer }); }
+    if (ctx.view || r.mf.on) return; const { G, C } = r.mf, her = r.her.obj, home = her.parent, at = home ? home.children.indexOf(her) : -1, seen = her.visible, p = her.position.clone(), q = her.quaternion.clone(); if (!home) return; try { G.obj.visible = C.obj.visible = her.visible = true; G.obj.add(her); G.cast(C.obj, "live"); G.cast(her, "her"); G.look({ camera: ctx.camera, dt: 0, renderer: ctx.renderer }); r.mf.warm = true; }
     finally { G.cast(C.obj, false); G.cast(her, false); G.obj.visible = C.obj.visible = false; home.add(her); home.children.pop(); home.children.splice(at, 0, her); her.visible = seen; her.position.copy(p); her.quaternion.copy(q); her.updateMatrixWorld(true); }
 }
 
@@ -71,14 +71,14 @@ for (const k of ["lift", "arm", "enter", "straps", "count", "climb"]) { const wa
 // ── the picture outside ──
 /** From here on the outside is ours. */
 function take(r) {
-    const F = r.mf, o = r.out; if (F.on) return; F.on = true; F.draw0 = o.draw; F.skin0 = r.skin || null; F.er.copy(o.way.rot); F.star.copy(F.er).invert(); F.sun.copy(o.st.sun); F.sun0 = F.sun.clone(); F.d = 1 + o.st.alt; F.ed.set(0, -1, 0); F.stage = "earth"; F.lamps = []; o.scene.traverse(l => { if (l.isLight) F.lamps.push(l); });
+    const F = r.mf, o = r.out; if (F.on) return; F.on = true; F.draw0 = o.draw; F.skin0 = r.skin || null; F.er.copy(o.way.rot); F.star.copy(F.er).invert(); F.sun.copy(o.st.sun); F.sun0 = F.sun.clone(); F.d = F.d0 = 1 + o.st.alt; F.ours = 0; F.ed.set(0, -1, 0); F.stage = "earth"; F.lamps = []; o.scene.traverse(l => { if (l.isLight) F.lamps.push(l); });
     F.draw = cam => draw(r, cam); F.skin = cam => skin(r, cam); o.draw = F.draw; r.skin = F.skin; r.lean = 0; r.moon = Object.assign(r.moon || {}, { on: false, G: F.G });
     // (nobody takes the bubble off her while she is out there: the ride's own last step of getting ready tries it on and off, and after land() that comes late)
     F.suit0 = r.suit.out; r.suit.out = on => F.suit0.call(r.suit, on || r.at === "out");
 }
 /** And back: the ride finds everything as it left it, over Earth. */
 function give(r) {
-    const F = r.mf, o = r.out; if (!F || !F.on) return; F.on = false; F.stage = ""; if (F.inn) F.inn.m.geometry = F.inn.all; o.draw = F.draw0; r.skin = F.skin0; r.lean = null; r.re = null; r.weight = 0; r.shake = null; r.vac = 0; r.at = null; r.open = r.inside = true; o.room.position.set(0, 0, 0); o.room.rotation.set(-r.pr.pitch, 0, 0, "XYZ"); o.room.updateMatrixWorld(true); r.cab.group.visible = true; r.cab.swing(0); r.suit.out = F.suit0; r.suit.out(false); r.lens.troll = 0;
+    const F = r.mf, o = r.out; if (!F || !F.on) return; F.on = false; F.stage = ""; F.beam = 1; F.swell = 0; if (F.inn) F.inn.m.geometry = F.inn.all; o.draw = F.draw0; r.skin = F.skin0; r.lean = null; r.re = null; r.weight = 0; r.shake = null; r.vac = 0; r.at = null; r.open = r.inside = true; o.room.position.set(0, 0, 0); o.room.rotation.set(-r.pr.pitch, 0, 0, "XYZ"); o.room.updateMatrixWorld(true); r.cab.group.visible = true; r.cab.swing(0); r.suit.out = F.suit0; r.suit.out(false); r.lens.troll = 0;
     F.C.obj.visible = false; F.moon.obj.visible = false; F.G.pod(null); F.G.cast(F.C.obj, false); F.G.obj.visible = false; o.sky.moon.visible = true; o.earth.obj.visible = true; r.moon.on = false; document.body.classList.remove("sp-steer"); if (!r.over) sky(r);
 }
 /** The same picture in other axes. v → A·v for everything there is: the room, Earth, the sun, the stars. Whoever looks out sees nothing. */
@@ -101,10 +101,10 @@ function draw(r, cam) {
     K.set(Object.assign(_sky, { camera: cam, turn: F.star, sun: F.sun, moon: UPY, day: Math.max(F.blue, 0.55 * F.gray), sunK: 1, sunC: st.sunC, disc: 1, px: ctx.renderer.getPixelRatio(), hide: 0 })); K.moon.visible = false;
     F.moon.obj.visible = F.stage === "moon" && !!F.see; if (F.moon.obj.visible) F.moon.set(cam, { at: F.at, h: F.h, ball: F.ball || 0, dawn: F.dawn ?? 1 });
 }
-/** The light in the room: blue from Earth, gray from the moon, and the lamp turned down so that the window is the bright thing. */
+/** (F.ours: how much of it is ours: it comes in over the first two seconds and leaves in the last two) The light in the room: blue from Earth, gray from the moon, and the lamp turned down so that the window is the bright thing. */
 const E0 = new V3();
 function skin(r, cam) {
-    const F = r.mf; if (F.skin0) F.skin0(cam); if (!r.open || r.at === "out") return; const U = r.cab.L, k = F.lamp; E0.set(0.58, 0.88, 1.42).multiplyScalar(0.03 + F.blue); E0.x += 1.0 * F.gray; E0.y += 0.965 * F.gray; E0.z += 0.91 * F.gray; U.uRWinC.value[0].copy(E0).multiplyScalar(1.15); U.uRWinC.value[1].copy(E0).multiplyScalar(0.55); U.uRWinC.value[2].copy(E0).multiplyScalar(0.10); U.uRAmb.value.set(0.25, 0.232, 0.215).multiplyScalar(0.35 + 0.65 * k).addScaledVector(E0, 0.085); U.uRLamp.value.multiplyScalar(k); under(r.hl, U, 1);
+    const F = r.mf; if (F.skin0) F.skin0(cam); if (!r.open || r.at === "out") return; const U = r.cab.L, k = F.lamp; E0.set(0.58, 0.88, 1.42).multiplyScalar(0.03 + F.blue); E0.x += 1.0 * F.gray; E0.y += 0.965 * F.gray; E0.z += 0.91 * F.gray; if (F.swell) { E0.x += 0.85 * F.swell; E0.y += 0.60 * F.swell; E0.z += 0.26 * F.swell; } if (F.beam < 1) U.uRSunC.value.multiplyScalar(F.beam); const m = F.ours; U.uRWinC.value[0].lerp(_v.copy(E0).multiplyScalar(1.15), m); U.uRWinC.value[1].lerp(_v.copy(E0).multiplyScalar(0.55), m); U.uRWinC.value[2].lerp(_v.copy(E0).multiplyScalar(0.10), m); U.uRAmb.value.lerp(_v.set(0.25, 0.232, 0.215).multiplyScalar(0.35 + 0.65 * k).addScaledVector(E0, 0.085), m); U.uRLamp.value.multiplyScalar(mix(1, k, m)); under(r.hl, U, 1);
 }
 
 // ── what the parts share ──
@@ -133,7 +133,7 @@ PH.window = (r, dt, P) => {
 };
 /** Earth so far away after s seconds of the burn and the coast */
 function recede(r, s) {
-    const F = r.mf, S = PART.burn + PART.coast; F.d = away(run(s, S, 3.5, 4.5)); sunOf(-1.08, _v, 0.62); F.sun.copy(F.sun0).lerp(_v, sm(s / (S * 0.8))).normalize(); track(r.orb, r.out.way); F.er.copy(r.out.way.rot); F.star.copy(F.er).invert(); r.out.st.o = r.orb; r.out.room.quaternion.setFromAxisAngle(RIGHT, -lean(F.d)); near(F);
+    const F = r.mf, S = PART.burn + PART.coast; F.d = away(run(s, S, 3.5, 4.5), F.d0); F.ours = sm(s / 2); sunOf(-1.08, _v, 0.62); F.sun.copy(F.sun0).lerp(_v, sm(s / (S * 0.8))).normalize(); track(r.orb, r.out.way); F.er.copy(r.out.way.rot); F.star.copy(F.er).invert(); r.out.st.o = r.orb; r.out.room.quaternion.setFromAxisAngle(RIGHT, -lean(F.d)); near(F);
 }
 const near = F => { const rho = Math.asin(1 / F.d) / RHO; F.blue = 0.85 * clamp(F.sun.y * 1.6 + 0.2) * Math.pow(rho, 1.4); F.lamp = 0.45 + 0.55 * rho; };
 /** The second push. */
@@ -164,8 +164,9 @@ PH.m_turn = (r, dt, P) => {
     // (she has turned away from Earth: from now on it is where the ground will have it, still under the edge)
     if (u > 0.6 && F.stage === "earth") { F.stage = "moon"; F.see = true; F.d = FAR; }
     if (F.stage === "moon") { const go1 = run(s - 7.6, PART.turn - 7.6, 3, 1.5); F.ball = 1 - flat; F.dawn = sm((s - 4.3) / 3.0) ** 1.2; F.at = 84 * go1; F.h = mix(mix(84, 32, sm((s - 4.4) / 4.6)), 24, sm((s - 8) / 9)); F.el = mix(-15.5, 3.2, go1) - 26 * F.ball - 5 * (1 - sm((s - 8) / 3)); ahead(EAZ, F.el, F.ed); ahead(SUN.az, SUN.up, F.sun); }
-    F.gray = 0.62 * (F.stage === "moon" ? F.dawn : 0); F.blue += ((F.stage === "earth" ? 0.02 : 0.05 * sm((s - 10) / 3)) - F.blue) * Math.min(1, dt * 2.5); F.lamp += ((0.22 + 0.2 * (1 - u)) - F.lamp) * Math.min(1, dt * 1.2); win(r, 0.55, 0.55 + 0.45 * sm(s / 5), mix(t ? 74 : 55, t ? 52 : 38, sm((s - 9) / 8))); if (s > 4.5) once(r, "mt0", () => Hum.breath(0.045)); if (s > 10.6) Hum.music(true, r.secs, 0.9); if (s > 15.2) once(r, "mt1", () => lulu(r, W.rise, 3));
-    if (s >= PART.turn) { F.calm = 1; F.ball = 0; F.dawn = 1; F.rush = 0; F.h0 = F.h; F.el0 = F.el; go(r, "m_down"); }
+    // (the sun goes by behind her while it turns: not as a flash over the brass but as a slow warm breath; not at all for whoever wants it calm)
+    F.beam = Math.max(1 - sm(s / 0.8), sm((s - 7.2) / 3)); F.swell = calm() ? 0 : 0.55 * Math.exp(-(((s - 1.9) / 0.7) ** 2)); F.gray = 0.62 * (F.stage === "moon" ? F.dawn : 0); F.blue += ((F.stage === "earth" ? 0.02 : 0.05 * sm((s - 10) / 3)) - F.blue) * Math.min(1, dt * 2.5); F.lamp += ((0.22 + 0.2 * (1 - u)) - F.lamp) * Math.min(1, dt * 1.2); win(r, 0.55, 0.55 + 0.45 * sm(s / 5), mix(t ? 74 : 55, t ? 52 : 38, sm((s - 9) / 8))); if (s > 4.5) once(r, "mt0", () => Hum.breath(0.045)); if (s > 10.6) Hum.music(true, r.secs, 0.9); if (s > 15.2) once(r, "mt1", () => lulu(r, W.rise, 3));
+    if (s >= PART.turn) { F.calm = F.beam = 1; F.swell = 0; F.ball = 0; F.dawn = 1; F.rush = 0; F.h0 = F.h; F.el0 = F.el; go(r, "m_down"); }
 };
 
 // ── the ground ──
@@ -189,7 +190,7 @@ PH.m_down = (r, dt, P) => {
     if (s < TD) { const az = (F.az || 128) * D, fx = -Math.sin(az), fz = -Math.cos(az), pull = mix(1.5, 0.05, high), hold = mix(1.6, 0.16, high), k = DOWN.push * clamp(F.y / 5); d.vx += ((-fz * mx - fx * my) * k - d.x * pull - d.vx * hold) * dt; d.vz += ((fx * mx - fz * my) * k - d.z * pull - d.vz * hold) * dt; d.x += d.vx * dt; d.z += d.vz * dt; const m = Math.hypot(d.x, d.z); if (m > DOWN.off) { d.x *= DOWN.off / m; d.z *= DOWN.off / m; } if (Math.abs(mx) + Math.abs(my) > 0.3) F.leaned = (F.leaned || 0) + dt; }
     else if (!F.down) { F.down = true; const v = Math.hypot(d.vx, d.vz) + Math.hypot(d.x, d.z) * 0.8; F.hard = clamp(v / 1.6); F.off = +Math.hypot(d.x, d.z).toFixed(2); F.lx = d.x; F.lz = d.z; Hum.touch(0.6 + 0.4 * F.hard); Hum.thunk(0.2 + 0.2 * F.hard); rumble(0.6 + 0.4 * F.hard, 0.7, 200); r.cab.pencil.v.y -= 0.8; if (r.cab.kugel) r.cab.kugel.v.y += 0.8 + 2 * F.hard; G.dust(0, 0, 1, null); blow(G, d, G.grains.N >> 3, 0.75); r.saw.push("moon"); emit("space:moon", { on: true, hard: F.hard }); }
     if (F.down) { const q = s - TD, e = Math.exp(-q * 5); d.x = F.lx * e; d.z = F.lz * e; F.y = -(0.10 + 0.22 * F.hard) * Math.exp(-q * 2.6) * Math.sin(q * 6.5) * calmK(); }
-    { const lev = sm((s - DOWN.swap) / 2.2), w = (s < TD ? 1 : Math.exp(-(s - TD) * 3)) * calmK(), tx = clamp(d.vx * 0.05, -0.16, 0.16) * w, tz1 = clamp(d.vz * 0.05, -0.16, 0.16) * w, a = Math.hypot(tx, tz1); if (lev < 1) R.quaternion.copy(F.qs).slerp(facing(180 - SKY.earth.az, 0, 0, _q), lev); else R.quaternion.setFromEuler(_e.set(0, mix((SKY.earth.az - 180) * D, YAW, sm((s - 6.8) / 6.4)), 0, "YXZ")); if (a > 1e-4) R.quaternion.premultiply(_q.setFromAxisAngle(_v.set(tz1 / a, 0, -tx / a), a)); stand(r); }
+    { const lev = sm((s - DOWN.swap) / 1.95), w = (s < TD ? sm((s - DOWN.out) / 1.6) : Math.exp(-(s - TD) * 3)) * calmK()          /* (level while the lens goes out at the window: it would feel the tilt as a jerk) */, tx = clamp(d.vx * 0.05, -0.16, 0.16) * w, tz1 = clamp(d.vz * 0.05, -0.16, 0.16) * w, a = Math.hypot(tx, tz1); if (lev < 1) R.quaternion.copy(F.qs).slerp(facing(180 - SKY.earth.az, 0, 0, _q), lev); else R.quaternion.setFromEuler(_e.set(0, mix((SKY.earth.az - 180) * D, YAW, sm((s - 6.8) / 6.4)), 0, "YXZ")); if (a > 1e-4) R.quaternion.premultiply(_q.setFromAxisAngle(_v.set(tz1 / a, 0, -tx / a), a)); stand(r); }
     C.flame(s < TD - 0.45 ? 0.55 + 0.45 * sm(1 - F.y / 60) : 0, r.secs); if (s > TD - 0.45) once(r, "md1", () => Hum.knock(0.05));
     C.blow(s < TD ? sm(1 - F.y / 17) : Math.exp(-(s - TD) * 1.3), r.secs, d.x, d.z);
     // the wind of the bell on ground nobody ever swept: flat, straight, everywhere at once
@@ -248,7 +249,7 @@ PH.m_back = (r, dt) => {
         if (s < UP.free) return; rebase(r, new Q4().setFromAxisAngle(RIGHT, -PI / 2).multiply(R.quaternion.clone().invert())); F.stage = "earth"; F.see = false; F.s0 = { er: F.er.clone(), star: F.star.clone(), sun: F.sun.clone(), ed: F.ed.clone() }; F.turn1 = 3.84 + G.turn.t * 0.0006;
     }
     // Earth grows, the ship comes round to where the ride knows its way
-    const k = sm((s - UP.free) / (PART.back - UP.free - 1)), S0 = F.s0; F.turnK = k; track(r.orb, r.out.way); r.out.st.o = r.orb; F.er.copy(S0.er).slerp(r.out.way.rot, k); F.star.copy(S0.star).slerp(_q.copy(r.out.way.rot).invert(), k); sunOf(r.sun.a, _v, r.sun.side); F.sun.copy(S0.sun).lerp(_v, k).normalize(); F.ed.copy(S0.ed).lerp(_v.set(0, -1, 0), k).normalize(); R.quaternion.setFromAxisAngle(RIGHT, -lean(F.d)); near(F); F.gray = 0; win(r, 0.6, 0.5 * (1 - k));
+    const k = sm((s - UP.free) / (PART.back - UP.free - 1)), S0 = F.s0; F.turnK = k; track(r.orb, r.out.way); r.out.st.o = r.orb; F.er.copy(S0.er).slerp(r.out.way.rot, k); F.star.copy(S0.star).slerp(_q.copy(r.out.way.rot).invert(), k); sunOf(r.sun.a, _v, r.sun.side); F.sun.copy(S0.sun).lerp(_v, k).normalize(); F.ed.copy(S0.ed).lerp(_v.set(0, -1, 0), k).normalize(); R.quaternion.setFromAxisAngle(RIGHT, -lean(F.d)); near(F); F.gray = 0; F.ours = 1 - sm((s - PART.back + 2) / 1.9); win(r, 0.6, 0.5 * (1 - k));
     if (s > 21) once(r, "mk2", () => lulu(r, W.home[0], 2.2)); if (s > 27) once(r, "mk3", () => tz(r, W.tz.back, 3)); if (s >= PART.back) { F.turn1 = null; give(r); r.saw.push("back"); emit("space:moon", { on: false }); homeNow(r); }
 };
 
@@ -263,7 +264,7 @@ export function land(r) {
         r.T = 300; r.orb = 120; r.sun = null; r.pr.pitch = 0.62; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.curt) r.curt.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; r.reh = null; ctx.space.clock.book(null); r.bk = null; emit("space:book", { t0: null }); ctx.space.site.lift(0);
         ctx.view = { space: true, scene: r.out.scene, camera: ctx.camera, frame: () => {} }; r.exp = ctx.renderer.toneMappingExposure; r.swapProg = [0, 0]; Hum.keep(); Hum.hush(); if (Hum.silent()) Hum.hear(); emit("space:orbit", {});
     }
-    r.T = 300; r.strapped = r.skip = true; r.mine = false; r.whiteK = null; r.cov = 0; r.hushT = 0; r.floaty = 60; r.cab.swing(0); r.cab.shut.fill(0); r.cab.free.fill(1); r.re = null; r.weight = 0; take(r); F.star.copy(r.out.way.rot).invert(); toGround(r); parked(r); const C = F.C; C.ladder(1); C.hatch(1); C.open(false); C.whole(true); r.open = false; outHer(r); r.vac = 1; r.act.add = {};
+    r.T = 300; r.strapped = r.skip = true; r.mine = false; r.whiteK = null; r.cov = 0; r.hushT = 0; r.floaty = 60; r.cab.swing(0); r.cab.shut.fill(0); r.cab.free.fill(1); r.re = null; r.weight = 0; take(r); F.ours = 1; F.star.copy(r.out.way.rot).invert(); toGround(r); parked(r); const C = F.C; C.ladder(1); C.hatch(1); C.open(false); C.whole(true); r.open = false; outHer(r); r.vac = 1; r.act.add = {};
     const o = r.her.obj, p = SPOT.out; o.position.set(p.x, F.G.h(p.x, p.z), p.z); o.rotation.set(0, 0, 0, "YXZ"); r.lens.in(F.G.obj); r.lens.shot([3.6, 2.1, 10.6], [0, 1.2, 6.2], tall() ? 62 : 50, 2, true); if (!r.saw.includes("moon")) r.saw.push("moon"); document.body.classList.remove("sp-soft", "sp-look", "sp-bare"); press(r, ""); door(r, ""); go(r, "m_land"); return true;
 }
 PH.m_land = (r, dt) => { phase(r, dt); if (r.t > 0.6) begin(r); };
