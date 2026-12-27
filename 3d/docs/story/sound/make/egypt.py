@@ -38,8 +38,93 @@ P={}
 P['cry-alone']=lambda: quiet(7,[(peak(cry()),1.5,-25)])
 P['night-cry']=lambda: quiet(20,strokes()+[(inside(drill(.62)),8.1,-1),(peak(cry()),8.55,-25),(inside(slip()),8.72,0)])
 P['night-silence']=lambda: quiet(20,strokes()+[(inside(drill(.62)),8.1,-1),(inside(slip()),8.72,0)],8.95)
+# ---- by day
+def mud_steps(n,every=.55,db=-20,seed=1,src=278925):
+    r=np.random.default_rng(seed); x=f(src); on=onsets(x,.26,.10)[4:]; o=np.zeros(int(n*SR)); t=.2
+    while t<n-.4: a=on[r.integers(len(on))]; y=fade(bp(speed(x[max(0,a-300):a+int(.2*SR)],r.uniform(.9,1.05)),90,2600),.004,.1); y=y/np.abs(y).max()*10**((db+r.uniform(-4,2))/20); i=int(t*SR); o[i:i+len(y)]+=y; t+=every*r.uniform(.8,1.25)
+    return o
+def rustle(a,b,k=1.,src=421791): x=bp(speed(f(src,a,b),k),500,7000); return peak(fade(x,.04,.15),-14)
+def bleat(i):       # short, content, half swallowed: never frightened
+    x=[lambda:f(380042,.42,.92),lambda:f(380042,1.0,1.5),lambda:f(182509,1.36,2.08)][i](); x=bp(speed(x,[.97,.94,1.][i]),250,4200); return peak(inside(fade(x,.05,.16),.4),-15)
+def hooves(n=2.2,seed=2):
+    r=np.random.default_rng(seed); o=np.zeros(int(n*SR)); t=.1; x=f(406285,.06,.13)
+    while t<n-.2:
+        for d in(0,r.uniform(.06,.10)): y=peak(fade(bp(speed(x,r.uniform(.62,.8)),110,1500),.001,.04),-16+r.uniform(-5,0)); i=int((t+d)*SR); o[i:i+len(y)]+=y
+        t+=r.uniform(.22,.5)
+    return inside(o,.35)
+def chew(n=4,seed=3):
+    r=np.random.default_rng(seed); x=f(390800); on=onsets(x,.16,.08); o=np.zeros(int(n*SR)); t=.1
+    while t<n-.3: a=on[r.integers(len(on))]; y=fade(bp(x[max(0,a-400):a+int(.13*SR)],250,3800),.01,.05); y=y/max(np.abs(y).max(),1e-6)*10**(r.uniform(-24,-18)/20); i=int(t*SR); o[i:i+len(y)]+=y; t+=r.uniform(.30,.36)
+    return inside(o,.3)
+def air(n,lo,hi,db): return rms(bp(brown(int(n*SR),rng),lo,hi),db)
+def sparrows(n,k,db,seed=4):
+    r=np.random.default_rng(seed); o=np.zeros(int(n*SR)); X=[f(431781,.04,.40),f(431781,.95,1.30)]
+    for _ in range(k): y=peak(bp(speed(X[r.integers(2)],r.uniform(.92,1.12)),1800,8000),db+r.uniform(-8,0)); i=r.integers(0,len(o)-len(y)); o[i:i+len(y)]+=y
+    return o
+def breaths(n):     # a child asleep: hardly there
+    x=bp(f(352627,.6,5.6),500,4200); x=rms(x,-50); y=np.tile(x,int(n*SR//len(x))+1)[:int(n*SR)]; return y*np.clip(np.interp(np.arange(len(y))/SR%5,[0,.4,4.6,5],[0,1,1,0]),0,1)
+B=18.                # a bed: 18 seconds, joined to itself without a seam
+def B_(fn): return lambda: loop(fn(B+1.5))
+P['bed-stubble']=B_(lambda n: rms(bp(np.resize(loop(f(411846,.5,9.9)),int(n*SR)),180,2600),-50)+air(n,60,500,-52)+at(n,(peak(bp(f(244357,2,14),2500,7000),0),3,-44))+sparrows(n,3,-42,9))
+P['bed-alley']=B_(lambda n: air(n,90,900,-52)+sparrows(n,9,-34)+at(n,(peak(bp(f(395593,0,8),180,2500),0),6,-46))+bp(mud_steps(n,1.7,-40,6),90,900))
+P['bed-room']=B_(lambda n: air(n,50,380,-56)+bp(sparrows(n,5,-38,7),1500,2600)+at(n,(chew(3.5),2.,-12),(hooves(1.2),7.5,-10),(chew(4,8),10.5,-13)))
+P['bed-night']=B_(lambda n: night(n)+breaths(n)*.7)
+P['lamb-1']=lambda: bleat(0); P['lamb-2']=lambda: bleat(1); P['lamb-3']=lambda: bleat(2); P['lamb-feet']=hooves; P['lamb-chew']=chew
+P['lamb-tug']=lambda: inside(at(1.8,(hooves(1.4,5),0,0),(peak(fade(bp(f(323496,.4,1.0),300,1800),.1,.2),-22),.3,0)),.3)
+P['straw-1']=lambda: rustle(.55,1.05); P['straw-2']=lambda: rustle(1.35,1.9,.93); P['straw-3']=lambda: rustle(2.85,3.4,.9); P['straw-drop']=lambda: rustle(3.6,4.6,1.05)
+def stone(k=1.,db=-12): n=int(.22*SR); t=np.arange(n)/SR; x=np.sin(2*np.pi*1750*k*t)*np.exp(-t*85)+.6*np.sin(2*np.pi*2930*k*t)*np.exp(-t*130)+.5*bp(rng.standard_normal(n)*np.exp(-t*160),400,3000); return peak(fade(x,.0005,.08),db)
+P['stone-falls']=lambda: inside(at(.9,(stone(),0,0),(stone(1.04),.17,-9),(stone(.98),.27,-15)),.35)
+def limp():         # the stone turning on trodden earth: it limps, tk, t-tk, and slower
+    o=[]; t=.1; d=.34
+    for i in range(9): o+=[(stone(.9,-17),t,-i*.6),(stone(.95,-17),t+d*.62,-5-i*.6),(stone(.92,-17),t+d*.62+.085,-2-i*.6)]; t+=d+.30; d*=1.05
+    return at(t+.8,*o,(inside(at(.9,(stone(),0,0),(stone(1.04),.17,-9)),.2),t+.1,-3))
+P['stone-limps']=limp
+def dough(a,b): x=f(95556,a,b); y=bp(speed(x,.62),90,1500); w=bp(rng.standard_normal(len(y)),60,240)*np.interp(np.arange(len(y)),[0,len(y)*.35,len(y)],[0,1,0]); return inside(peak(fade(y/np.abs(y).max()+w/np.abs(w).max()*.7,.08,.25),-15),.3)
+P['dough-1']=lambda: dough(2.7,3.3); P['dough-2']=lambda: dough(1.6,2.2)
+P['bowl-set']=lambda: inside(peak(fade(bp(speed(f(203086,1.42,1.62),1.25),90,1300),.001,.1),-12),.4)
+P['bowl-rock']=lambda: inside(at(1.7,(peak(fade(bp(speed(f(159645,1.3,2.0),.62),110,900),.15,.3),-20),0,0),(peak(bp(f(203086,1.44,1.6),80,600),-22),.85,0)),.3)
+P['water-pour']=lambda: inside(peak(fade(bp(f(423488,7.5,10.2),200,5200),.25,.6),-15),.35)
+P['mat']=lambda: inside(rustle(4.2,5.0,.72)*.8,.3)
+P['cloth-knot']=lambda: inside(at(1.6,(peak(fade(bp(speed(f(323496,.3,1.6),.6),200,2400),.2,.3),-19),0,0),(peak(fade(bp(f(381656,6.2,7.0),250,3800),.1,.3),-20),.7,0)),.3)
+P['steps-in']=lambda: inside(mud_steps(3.2,.62,-18,3),.35)
+P['sandal-loose']=lambda: at(2.6,*[(peak(fade(bp(speed(f(188848)[o:o+int(.2*SR)],1.1),200,4200),.003,.08),-17),.15+i*.58+(.12 if i%2 else 0),-3*(i%2)) for i,o in enumerate(onsets(f(188848),.3,.12)[1:5])])
+P['dog-bark']=lambda: peak(bp(f(170015,1.15,1.75),200,3600),-14)
+P['drill-1']=lambda: inside(drill()); P['drill-2']=lambda: inside(drill(1.1,True)); P['drill-3']=lambda: inside(drill(.98)); P['drill-slip']=lambda: inside(slip()); P['cry']=lambda: peak(cry(),-20)
+# ---- a bar that has never been used; and in the morning seven doors, nearly at once
+def bar(up=True): a=peak(fade(bp(speed(f(188204,6,6.9),.8),90,1100),.08,.2),-20); b=peak(fade(bp(speed(f(203086,1.42,1.62),.85),70,900),.001,.1),-11); return inside(at(1.6,(a,0 if up else .0,0),(b,.75 if up else .62,0 if not up else -5)),.4)
+P['bar-up']=lambda: bar(); P['bar-down']=lambda: bar(False)
+def door(i):
+    x=bp(f(*[(389698,.3,3.2),(273466,.6,3.0),(389695,.4,2.6),(389699,.4,3.0),(273466,1.6,3.6)][i%5]),110,2600); return peak(fade(speed(x,[.92,.8,.86,.78,.72][i%5]),.03,.5),-16)
+st=lambda x: x+fftconvolve(x,street(4)[:,0])[:len(x)]*.5
+def doors():
+    r=np.random.default_rng(6); o=[]
+    for i,(t,db) in enumerate([(.2,0),(.75,-7),(1.05,-4),(1.5,-10),(1.85,-6),(2.6,-12),(3.4,-15)]): o+=[(bar(),t,db-2),(door(i),t+1.0+r.uniform(-.1,.15),db)]
+    return st(at(8.5,*o))
+P['doors-many']=doors; P['door-one']=lambda: st(at(3.6,(door(0),0,0)))
+def many(n):
+    o=np.zeros(int(n*SR)); 
+    for k in range(16): y=mud_steps(n,.52+.02*(k%5),-22-1.1*k,40+k,[278925,278926,278927][k%3]); o+=bp(y,None,3000-120*k)
+    return st(o)
+P['bed-feet']=B_(lambda n: rms(many(n),-34)+air(n,60,600,-56)+sparrows(n,2,-46,12))
+P['whistle-air']=lambda: peak(fade(bp(rng.standard_normal(int(.55*SR)),900,5200),.05,.2),-24)
+def whistle():      # it works, at last: a thin, cracked note on a straw
+    n=int(.8*SR); t=np.arange(n)/SR; hz=1180+60*np.minimum(t/.08,1)+9*np.sin(2*np.pi*6.3*t); a=np.cumsum(hz)/SR*2*np.pi; x=np.tanh(1.6*np.sin(a))+.35*np.sin(2*a); return peak(fade(x*(1+.25*bp(rng.standard_normal(n),None,40)*8)+bp(rng.standard_normal(n),1500,6000)*.25,.03,.12),-19)
+P['whistle']=whistle
+# ---- the story's tune before it was a tune: one gut string, plucked with a nail, no chords; what the others have added over the centuries left away
+def pluck(midi,secs,db,seed):
+    r=np.random.default_rng(seed); hz=440*2**((midi-69)/12); N=int(SR/hz); fr=SR/hz-N; n=int(secs*SR); b=bp(r.uniform(-1,1,N*4),None,2600)[N:2*N]; b=b-b.mean(); o=np.zeros(n); o[:N]=b/np.abs(b).max(); damp=.9935-.0009*(midi-50)/12
+    for i in range(N,n): j=i-N; o[i]=damp*((1-fr)*(.5*o[j]+.5*o[j-1])+fr*(.5*o[j-1]+.5*o[j-2])) if j>1 else o[j]*damp
+    k=bp(r.standard_normal(int(.02*SR)),900,5000)*np.exp(-np.arange(int(.02*SR))/SR*220); o[:len(k)]+=k/np.abs(k).max()*.10
+    body=bp(o,110,420)*.8+bp(o,150,2800); return peak(fade(body,.001,.25),db)
+def tune(notes,q=.70,seed=1):
+    r=np.random.default_rng(seed); o=[]; t=.15
+    for i,(m,b) in enumerate(notes): o.append((pluck(m-7,min(b*q+1.6,4.5),-13+r.uniform(-1.5,1),i),t,0)); t+=b*q*r.uniform(.98,1.04)
+    x=at(t+2.6,*o); return x+fftconvolve(x,mud[:,0])[:len(x)]*.45
+C4,Eb,F4,G4,Ab,G3,A3,B3=60,63,65,67,68,55,56,58
+P['tune-in']=lambda: tune([(C4,3),(F4,1),(Eb,1),(C4,3),(Eb,3),(A3,1),(B3,1),(C4,4)])
+P['tune-out']=lambda: tune([(C4,1.5),(F4,1),(G4,1),(Ab,3.5),(G4,2),(Eb,2),(C4,5)],.76,2)
 def save(d,k,x): 
     os.makedirs(d,exist_ok=True); sf.write(f'{d}/{k}.wav',np.clip(x,-1,1),SR,subtype='PCM_16'); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',f'{d}/{k}.wav','-ac','1','-ar','32000','-c:a','libmp3lame','-q:a','4',f'{d}/{k}.mp3'],check=True); print(k,'%.1f s peak %.1f dB rms %.1f dB'%(len(x)/SR,20*np.log10(np.abs(x).max()+1e-9),20*np.log10(np.sqrt((x**2).mean())+1e-9)),os.path.getsize(f'{d}/{k}.mp3')//1024,'KB'); os.remove(f'{d}/{k}.wav') if '--keep' not in sys.argv else None
 if __name__=='__main__':
     want=[a for a in sys.argv[2:] if a!='--keep'] or list(P)
-    for k in want: save(sys.argv[1],k,P[k]())
+    for k in want: rng=np.random.default_rng(sum(map(ord,k))); save(sys.argv[1],k,P[k]())

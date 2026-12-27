@@ -1,4 +1,4 @@
-# Credits: the two sound films
+# Credits: the sound
 
 ## Recordings, all CC0 1.0 (given away: no credit needed, given with thanks)
 
@@ -17,6 +17,41 @@ From freesound.org, taken out of the research collection FSD50K, where each clip
 | 395629 | swifts | BeeProductive | the swifts |
 | 23640 | Mensen op de achtergrond | kupper | people a few doors away; filtered until no word is left |
 | 394909 | Door closing | nikviolinist97 | the shutter down the street |
+
+## Chapter 1, Egypt: recordings, all CC0 1.0 too
+
+| Number | Name there | By | What it is here |
+|---|---|---|---|
+| 95556 | lotion hand  | makemebad | the dough |
+| 159645 | CHAIR,_WOODEN_SQUEAKS2 | rightpurdy | the bowl rocking |
+| 170015 | one bark of a poodle dog | fabiopx | the yellow dog |
+| 182509 | Lamb and Mother | swiftoid | the lamb |
+| 188204 | Wooden chair, slide scrape on wood floor | SpliceSound | the bar |
+| 188848 | steps (3) | NaoRenma | a loose sandal |
+| 203086 | Two thumps | Mafon2 | the bar, the bowl |
+| 238250 | women cry | LittleFinny | the voice through the wall (scene 7) |
+| 244357 | skylark | squashy555 | the lark |
+| 273466 | Big door creak | jemburyturner | doors |
+| 278925 | soil_11c_sneakers_run | sturmankin | feet on earth |
+| 278926 | soil_14c_lightshoes_run | sturmankin | feet on earth |
+| 278927 | soil_13c_sportshoes_run | sturmankin | feet on earth |
+| 323496 | Dragon Breathing Fire | Spennnyyy | the rope and the knot |
+| 352627 | Toddler breathing sleeping | macdaddyno1 | a child asleep |
+| 380042 | Sheeplings | edsward | the lamb |
+| 381656 | oblékání a svlékání bundy - dressing and undressing jackets | 13FPanska_Prochazkova_Lucie | cloth |
+| 389695 | Door Open Far | suspensiondigital | doors |
+| 389698 | Door Open Near | suspensiondigital | doors |
+| 389699 | Door Open Mid | suspensiondigital | doors |
+| 390800 | Chewing03 | nickyg11p | the lamb chewing |
+| 390858 | RockScrape03 | nickyg11p | the drill, the splinter |
+| 395593 | Fly | BeeProductive | the fly |
+| 406285 | hit - wooden spoon - dropped onto counter 04 | Anthousai | the lamb's feet |
+| 411846 | WIND CROSSING REEDS - 2 | SamuelGremaud | wind over the stubble |
+| 421791 | Walking through leaves | markbolden | straw, the mat |
+| 423488 | pouring water 1 | swordofkings128 | water |
+| 431781 | Chim Sẻ | SieuAmThanh | sparrows |
+
+The stone, the whistle on the straw, the air and the tune's string are computed (`make/egypt.py`).
 
 FSD50K: E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra. The collection as a collection is CC BY 4.0.
 
