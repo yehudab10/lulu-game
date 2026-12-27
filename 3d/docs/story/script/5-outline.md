@@ -19,7 +19,7 @@
 | 7 | The way there, on foot, across town. It's hot; Perel has the jacket over her arm, the sewn side inward. She has to be home by eight. On the stairs a shoe comes open. The child wants to do it herself, and Perel lets her, for once, as long as it takes. It doesn't hold | hold the jacket so that nothing shows. Then nothing. Wait |
 | 8 | The door | a hand, a sentence, the stone |
 
-**What we never see:** a camp, a train, a ghetto wall, a selection, somebody being taken. No uniforms close up. No numbers.
+**What we never see:** a camp, a train, a ghetto wall, a selection, somebody being taken. No uniforms close up. No numbers. And because a child's shoe is never only a shoe in this subject: her shoes are only ever seen on her feet, being tied. Never empty, never alone, never with a name in them, in this chapter or in the kitchen right after it.
 
 ## The door, and where it stops
 
@@ -57,6 +57,6 @@ After that, three Thursdays at a window. Each is shorter than the one before. On
 5. **Bubbe's age.** Five in 1942 makes her 89 now, and past forty when Ima was born. It works if Ima was a late child.
 
 6. **"Thursday."** She takes the child there on a Monday, August 24, and says she'll be back on Thursday. In Antwerp, Thursday, August 27, was the night when policemen warned people and nobody was taken; the next night they were. The chapter doesn't mention it. Whoever knows the town will notice, and I don't know whether that's right or too much.
-7. **What's missing.** The facts session found no voice of a mother from Antwerp who gave her child away. Perel is imagined. Nothing in this page is taken from a real person's story, and if something resembles one, it has to go. Two details already have. The facts session compared the rest with the few dozen testimonies it knows, and found no match; the museum must be asked too.
+7. **What's missing.** The facts session found no voice of a mother from Antwerp who gave her child away. Perel is imagined. Nothing in this page is taken from a real person's story, and if something resembles one, it has to go. Two details already have. The facts session read one interview nearly whole and searched several others, and two studies, by word. It found no match in those, which proves little; the museum must be asked.
 
 **To ask:** the museum at the Dossin barracks in Mechelen, for a historian of this town · a rabbi · a survivor or a survivor's child, if one is willing.
