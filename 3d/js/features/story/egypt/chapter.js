@@ -30,7 +30,9 @@ export default {
         street: { sky: "#dfe0d2", fog: [50, 140], hemi: ["#e9dcc4", "#a08458", 1.05], sun: ["#fff0d0", 2.4, [9, 11, 6]] },
         morning: { sky: "#e6e2d2", fog: [40, 120], hemi: ["#d8c8aa", "#8a7250", 1.15], sun: ["#fff0d0", 1.8, [9, 11, -4]], exposure: 1.05 },
     },
-    beds: { wind: { kind: "wind", vol: 0.35 }, house: { kind: "room", vol: 0.3 }, night: { kind: "room", vol: 0.14 } },
+    // (made by the sound session: 3d/docs/story/sound/EGYPT.md. After the lamb is gone: never "house" again, only "plain")
+    sounds: { tk: "stone-falls", gather: ["straw-1", "straw-2", "straw-3"], strawdrop: "straw-drop", rasp: ["drill-1", "drill-3"], raspback: "drill-2", through: "drill-through", tug: "lamb-tug", rockon: "bowl-rock", rockoff: "bowl-rock-back" },
+    beds: { wind: { file: "bed-stubble", vol: 0.8 }, alley: { file: "bed-alley", vol: 0.7 }, house: { file: "bed-room", vol: 0.85 }, plain: { kind: "room", vol: 0.3 }, night: { kind: "room", vol: 0.14 } },
     person: spec => (spec.id === "lamb" ? lamb() : grayPerson(spec)),
     thing: id => THINGS[id](),
 };

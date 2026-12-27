@@ -35,7 +35,7 @@ export const talk = {
     /** A line in the middle of the picture (a place, a year), over anything; it goes by itself after `s` seconds or with a tap. */
     note(text, s) { note.textContent = text || ""; note.classList.toggle("on", !!text); noteT = text ? s : 0; tapped = false; },
     noteUp: () => noteT > 0,
-    goal(text) { if (text) goal.textContent = text; goal.classList.toggle("on", !!text); },
+    goal(text) { if (text) goal.textContent = text; goal.classList.toggle("on", !!text); if (!text) setTimeout(() => { if (!goal.classList.contains("on")) goal.textContent = ""; }, 500); },
     pick(i) { if (this.asking) done(i); },
     /** → true when this frame's press was for the words. */
     update(dt, P, down = false, under = null) {
