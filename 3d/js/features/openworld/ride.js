@@ -141,7 +141,7 @@ function ownCarAt(x, z, h) {
         const q = at(s, {}), m = road.nearest(q.x, q.z, s, {});
         if (Math.abs(m.s - s) < 2 && Math.abs(m.d - 8) < 1.5 && free(q)) return q;
     }
-    return Object.assign(at(n.s - 6.2 * (k - 1), {}), {});
+    return at(n.s - 6.2 * (k - 1), {});
 }
 let seenV = null;
 /** Where she is this frame: the car she's in, her feet. */
@@ -265,7 +265,7 @@ hook("update", (dt, P) => {
     if (place && place !== RIDE.seat) { RIDE.seat = place; E.setRide(RIDE.uid, place); }
     if (!walks) RIDE.kind = kindOf(RIDE.uid);
     RIDE.clash = !place || (theirs && (theirs !== E.me() || RIDE.uid < E.me())) ? RIDE.clash + dt : 0;
-    if (RIDE.clash > (place || roomOf(RIDE.uid) ? 0.4 : 1.2)) {
+    if (RIDE.clash > (!theirs && RIDE.seat > 1 ? 1.2 : 0.4)) {          // (from the back a little later: one word from the driver without her car's kind in it isn't a smaller car)
         const why = !theirs ? fullLine(RIDE.uid) : theirs === E.me() ? `🚗 ${E.nameOf(RIDE.uid)} hopped in with you first!` : `🚗 ${E.nameOf(RIDE.uid)} got in with ${E.nameOf(theirs)}`;
         stopRide(true);
         H.toast(why, "", { prio: 2 });

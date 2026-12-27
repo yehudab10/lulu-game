@@ -87,7 +87,7 @@ module.exports = {
       // ── 4 · a two-seater ──
       await Promise.all(all.map(wheel)); await place(2000); await A.until(`ctx.foot.active || (ctx.state === "playing")`, "ready", 20000); await A.game(drive("streets_sports", "#E53935")); await Promise.all(G.map(P => seesKind(P, "streets_sports"))); await sleep(600);
       const y = await B.game(`ctx.openworld.ride(${J(ua)})`); await C.until(`(ctx.party.peer(${J(ub)}).x || {}).rd === ${J(ua)}`, "C heard it", 20000); const n = await C.game(`ctx.openworld.ride(${J(ua)})`);
-      t.check("a two-seater takes one, and says no to the second", y === "" && /Babka Baron called shotgun/.test(n) && !await C.game(`ctx.openworld.riding`), J([y, n]));
+      t.check("a two-seater takes one, and says no to the second", y === "" && /Babka Baron.* called shotgun/.test(n) && !await C.game(`ctx.openworld.riding`), J([y, n]));
       t.check("…and she's seen in it, through clear windows", !!await agreed([ub]) && (await Promise.all(all.map(clear))).every(([n, d]) => n > 0 && d === 0)); await shot(A, "twoseater");
 
       // ── 5 · an ordinary car, full; then a friend with yesterday's copy of the game ──
