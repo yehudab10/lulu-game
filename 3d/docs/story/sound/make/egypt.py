@@ -32,12 +32,27 @@ def quiet(n,parts,stop=None):
     o=at(n,*parts)+night(n)
     if stop: g=np.interp(np.arange(len(o))/SR,[stop,stop+.05],[1,0]); o=o*np.maximum(g,0)
     return o
-STROKES=[(.6,0),(1.85,1),(3.1,0),(4.35,1),(5.6,0),(6.85,1)]
-def strokes(): return [(inside(drill(back=bool(b))),t,-2) for t,b in STROKES]
+# ---- the night: the baby's bowl, rocked with a foot; one voice; the stone falls on the hearth and a piece of its edge jumps off
+def rock(back=False): x=bp(speed(f(159645,1.3,2.0),.55 if back else .6),90,620); w=peak(bp(f(203086,1.44,1.6),70,420),-7); x=peak(fade(x,.2,.35),0); o=at(1.5,(x,0,-4),(w,.95,0)); return peak(o,-24 if back else -22)
+def chip():         # stone on stone, small; one splinter skitters away over the floor
+    k=lambda hz,db: peak(np.sin(2*np.pi*hz*np.arange(int(.05*SR))/SR)*np.exp(-np.arange(int(.05*SR))/SR*190)+.5*bp(rng.standard_normal(int(.05*SR))*np.exp(-np.arange(int(.05*SR))/SR*300),1500,8000),db)
+    o=[(stone(.86,-8),0,0),(peak(fade(bp(grit()[:int(.05*SR)],1800,7000),.001,.03),-13),.004,0),(stone(.95,-20),.21,0),(stone(.97,-27),.30,0)]; t=.09; d=.085
+    for i in range(6): o.append((k(3300+180*rng.uniform(-1,1),-22-3.2*i),t,0)); t+=d; d*=.80
+    return inside(at(1.0,*o),.45)
+def house(x,lo,hi,db,ir=.5):   # the same thing, some houses farther: only what comes over the roofs
+    x=np.concatenate([x,np.zeros(SR)]); r=room(ir,8,1500,31,.9)[:,0]; return peak(bp(x+fftconvolve(x,r)[:len(x)]*2,lo,hi,2),db)
+def wide(n=20.):    # and farther, till it's everywhere, as when it begins to rain: no voice in it that one could pick out, hardly more than air
+    r=np.random.default_rng(40); m=int(n*SR); o=np.zeros(m); src=[f(238250,.7,2.9),f(238250,3.6,5.8),f(172738,22.1,24.3),f(172738,17.4,18.7),f(99499,18.6,20.0),f(154428,6.2,7.3),f(154427,4.7,5.4)]; src=[q/np.sqrt((q**2).mean()) for q in src]
+    for _ in range(46):
+        q=speed(src[r.integers(len(src))],r.uniform(.78,1.0)); q=fade(bp(q,150,900),.25,.4); t=n*r.beta(1.7,2.2)*.9; i=int(t*SR); e=min(len(q),m-i); o[i:i+e]+=q[:e]*r.uniform(.4,1.)
+    s_=int(2.2*SR); ir=r.standard_normal(s_)*np.exp(-np.arange(s_)/SR/.55)*np.clip(np.arange(s_)/SR/.18,0,1); o=fftconvolve(o,ir)[:m]; o=bp(bp(o,150,520,2),None,700); w=bp(brown(m,r),90,420); o=o/o.std()+.55*w/w.std(); u=np.arange(m)/SR; return rms(o,-44)*np.interp(u,[0,3,8,12,n],[0,.55,1,.8,0])
 P={}
-P['cry-alone']=lambda: quiet(7,[(peak(cry()),1.5,-25)])
-P['night-cry']=lambda: quiet(20,strokes()+[(inside(drill(.62)),8.1,-1),(peak(cry()),8.55,-25),(inside(slip()),8.72,0)])
-P['night-silence']=lambda: quiet(20,strokes()+[(inside(drill(.62)),8.1,-1),(inside(slip()),8.72,0)],8.95)
+ROCK=[(.5,0),(2.3,1),(4.1,0),(5.9,1),(7.7,0)]
+def bowl(): return [(inside(rock(bool(b)),.3),t,0) for t,b in ROCK]
+P['cry-alone']=lambda: quiet(7,[(peak(cry()),1.5,-22)])
+P['night-one']=lambda: quiet(21,bowl()+[(peak(cry()),8.55,-22),(chip(),9.05,0)])
+P['night-wide']=lambda: quiet(32,bowl()+[(peak(cry()),8.55,-22),(chip(),9.05,0),(house(fade(speed(f(172738,22.1,24.3),.95),.15,.6),150,600,-31),11.9,0),(house(fade(speed(f(172738,17.4,18.7),.86),.15,.5),150,420,-37),14.1,0),(wide(18.),13.2,0)])
+P['night-silence']=lambda: quiet(21,bowl()+[(chip(),9.05,0)],9.6)
 # ---- by day
 def mud_steps(n,every=.55,db=-20,seed=1,src=278925):
     r=np.random.default_rng(seed); x=f(src); on=onsets(x,.26,.10)[4:]; o=np.zeros(int(n*SR)); t=.2
@@ -82,14 +97,14 @@ P['stone-limps']=limp
 def dough(a,b): x=f(95556,a,b); y=bp(speed(x,.62),90,1500); w=bp(rng.standard_normal(len(y)),60,240)*np.interp(np.arange(len(y)),[0,len(y)*.35,len(y)],[0,1,0]); return inside(peak(fade(y/np.abs(y).max()+w/np.abs(w).max()*.7,.08,.25),-15),.3)
 P['dough-1']=lambda: dough(2.7,3.3); P['dough-2']=lambda: dough(1.6,2.2)
 P['bowl-set']=lambda: inside(peak(fade(bp(speed(f(203086,1.42,1.62),1.25),90,1300),.001,.1),-12),.4)
-P['bowl-rock']=lambda: inside(at(1.7,(peak(fade(bp(speed(f(159645,1.3,2.0),.62),110,900),.15,.3),-20),0,0),(peak(bp(f(203086,1.44,1.6),80,600),-22),.85,0)),.3)
+P['bowl-rock']=lambda: inside(rock(),.3)
 P['water-pour']=lambda: inside(peak(fade(bp(f(423488,7.5,10.2),200,5200),.25,.6),-15),.35)
 P['mat']=lambda: inside(rustle(4.2,5.0,.72)*.8,.3)
 P['cloth-knot']=lambda: inside(at(1.6,(peak(fade(bp(speed(f(323496,.3,1.6),.6),200,2400),.2,.3),-19),0,0),(peak(fade(bp(f(381656,6.2,7.0),250,3800),.1,.3),-20),.7,0)),.3)
 P['steps-in']=lambda: inside(mud_steps(3.2,.62,-18,3),.35)
 P['sandal-loose']=lambda: at(2.6,*[(peak(fade(bp(speed(f(188848)[o:o+int(.2*SR)],1.1),200,4200),.003,.08),-17),.15+i*.58+(.12 if i%2 else 0),-3*(i%2)) for i,o in enumerate(onsets(f(188848),.3,.12)[1:5])])
 P['dog-bark']=lambda: peak(bp(f(170015,1.15,1.75),200,3600),-14)
-P['drill-1']=lambda: inside(drill()); P['drill-2']=lambda: inside(drill(1.1,True)); P['drill-3']=lambda: inside(drill(.98)); P['drill-slip']=lambda: inside(slip()); P['cry']=lambda: peak(cry(),-20)
+P['drill-1']=lambda: inside(drill()); P['drill-2']=lambda: inside(drill(1.1,True)); P['drill-3']=lambda: inside(drill(.98)); P['drill-through']=lambda: inside(peak(fade(bp(slip(),200,3800),.001,.2),-17)); P['stone-breaks']=chip; P['cry-far']=lambda: wide(18.); P['bowl-rock-back']=lambda: inside(rock(True),.3); P['cry-next']=lambda: house(fade(speed(f(172738,22.1,24.3),.95),.15,.6),150,600,-22); P['cry']=lambda: peak(cry(),-20)
 # ---- a bar that has never been used; and in the morning seven doors, nearly at once
 def bar(up=True): a=peak(fade(bp(speed(f(188204,6,6.9),.8),90,1100),.08,.2),-20); b=peak(fade(bp(speed(f(203086,1.42,1.62),.85),70,900),.001,.1),-11); return inside(at(1.6,(a,0 if up else .0,0),(b,.75 if up else .62,0 if not up else -5)),.4)
 P['bar-up']=lambda: bar(); P['bar-down']=lambda: bar(False)
@@ -106,6 +121,11 @@ def many(n):
     for k in range(16): y=mud_steps(n,.52+.02*(k%5),-22-1.1*k,40+k,[278925,278926,278927][k%3]); o+=bp(y,None,3000-120*k)
     return st(o)
 P['bed-feet']=B_(lambda n: rms(many(n),-34)+air(n,60,600,-56)+sparrows(n,2,-46,12))
+def morning(n):      # voices from house to house, hoarse, hurrying; no word reaches in; far behind them still the other thing
+    r=np.random.default_rng(12); o=np.zeros(int(n*SR)); v=f(23640,1,15); on=onsets(v,.5,.35)
+    for i in range(int(n/1.1)): a=on[r.integers(len(on))]; q=v[a:a+int(r.uniform(.35,.8)*SR)]; q=peak(fade(bp(speed(q,r.uniform(.9,1.1)),230,900),.06,.15),-26+r.uniform(-9,0)); k=int(r.uniform(0,n-1.3)*SR); o[k:k+len(q)]+=q
+    return st(o)+air(n,60,500,-54)+bp(mud_steps(n,.38,-30,21),90,1500)+rms(wide(n),-54)
+P['bed-morning']=B_(morning)
 P['whistle-air']=lambda: peak(fade(bp(rng.standard_normal(int(.55*SR)),900,5200),.05,.2),-24)
 def whistle():      # it works, at last: a thin, cracked note on a straw
     n=int(.8*SR); t=np.arange(n)/SR; hz=1180+60*np.minimum(t/.08,1)+9*np.sin(2*np.pi*6.3*t); a=np.cumsum(hz)/SR*2*np.pi; x=np.tanh(1.6*np.sin(a))+.35*np.sin(2*a); return peak(fade(x*(1+.25*bp(rng.standard_normal(n),None,40)*8)+bp(rng.standard_normal(n),1500,6000)*.25,.03,.12),-19)

@@ -29,6 +29,9 @@ From freesound.org, taken out of the research collection FSD50K, where each clip
 | 188204 | Wooden chair, slide scrape on wood floor | SpliceSound | the bar |
 | 188848 | steps (3) | NaoRenma | a loose sandal |
 | 203086 | Two thumps | Mafon2 | the bar, the bowl |
+| 99499 | Plors | Aurinko2222 | the cry, far away |
+| 154427, 154428 | Crying 3, Crying 4 | ecfike | the cry, far away |
+| 172738 | crying woman | AlucardsBride | the next house |
 | 238250 | women cry | LittleFinny | the voice through the wall (scene 7) |
 | 244357 | skylark | squashy555 | the lark |
 | 273466 | Big door creak | jemburyturner | doors |
