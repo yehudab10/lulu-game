@@ -151,7 +151,7 @@ function guest() {
     if (d.code > AT.tied || d.t0) { const by = F.by; F.by = ""; F.role = 0; put(null); if (d.code <= AT.down && F.told !== d.key) { toast(fill(W.missed, nameOf(by))); if (d.t0) book(d.t0, nameOf(by), d.hull); } return; }
     if (d.seat !== me()) { if (F.told !== d.key) { F.told = d.key; toast(W.full); } return; } if (!ok || !free()) return;
     // (nobody pressed anything, so nobody tells her to press again: she stands there, hears once that the lift is slow, and goes in the moment it's here; the one who asked waits 20 s for her)
-    if (F.ready !== 2) { warm(); if ((F.slow += 0.12) > 2 && F.slow < 99) { F.slow = 99; toast(W.slow); } return; } const go = ctx.space.ride.go({ way: "friend", role: "friend", with: [F.by], quick: (ctx.space.S.flights || 0) > 0 }); go.catch(e => console.error("[space] friends", e));
+    if (F.ready !== 2) { warm(); if ((F.slow += 0.12) > 2 && F.slow < 99) { F.slow = 99; toast(W.slow); } return; } const go = ctx.space.ride.go({ way: "friend", role: "friend", with: [F.by], quick: (ctx.space.S.flights || 0) > 0, to: ctx.space.moon && ctx.space.moon.along ? ctx.space.moon.along(F.by) : undefined }); go.catch(e => console.error("[space] friends", e));
 }
 /** Friends' flights from the update: whoever comes by later sees the same launch, too. */
 function others() { if (!ctx.space.live() || clock.rest() || RD.on) return; for (const uid of mates()) { const d = read(uid); if (d && d.role > 0 && d.t0 && d.code >= AT.tied) book(d.t0, nameOf(uid), d.hull); } }

@@ -46,6 +46,18 @@ export function* landerSteps(ship, tier = "medium") {
     }; return api;
 }
 
+/** The Kneidel as somebody else's: → one BufferGeometry (position, normal, color, aFx), about 500 triangles, colors in its corners, to be drawn with one material (orbit/room.js › paint(G.L)), any number of times.
+ *  0,0,0 is on the ground under its middle (y up), the ladder toward +z: as the real one stands, whose own middle is HIGH over the ground. hull = her paint (site/parts colors; none: cream) */
+export function lightShip(hull = PAINT.cream, dome = PAINT.tomato) {
+    const q = Parts.q; Parts.q = 1; try {
+        const B = new Parts(), n = 12; B.round([[-3.55, 1.0], [-2.9, 2.0], [-1.95, 2.72], [-1.0, 3.12], [0.35, 3.18], [1.75, 2.62], [2.45, 1.95], [3.05, 0.9], [3.25, 0.001]], n, i => (i < 1 ? "#6B5A54" : i < 2 ? PAINT.cream : i < 3 ? PAINT.teal : i < 5 ? hull : dome), { gloss: 0.6 }); B.add(new THREE.OctahedronGeometry(0.42), PAINT.mustard, { y: 3.75, gloss: 0.9 }); B.round([[-4.5, 1.02], [-3.5, 0.5]], 8, "#6B5A54");
+        for (let i = 0; i < 4; i++) { const a = (i + 0.5) / 4 * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), at = (r, y) => [s * r, y, c * r]; B.beam(at(2.35, -2.35), at(4.85, -4.82), 0.34, PAINT.cream, { round: 5, gloss: 0.7 }); B.add(new THREE.ConeGeometry(0.80, 0.22, 7), PAINT.tomato, { x: s * 4.9, y: -4.86, z: c * 4.9 }); }
+        for (const z of [-1, 1]) { B.add(new THREE.CircleGeometry(1.0, 10), PAINT.mustard, { y: 0.30, z: z * 3.22, ry: z < 0 ? Math.PI : 0 }); B.add(new THREE.CircleGeometry(0.80, 10), "#5F8FB4", { y: 0.30, z: z * 3.25, ry: z < 0 ? Math.PI : 0, gloss: 1 }); } B.slab(3.13, -0.75, 0, 0.12, 2.1, 1.3, "#5A3B2A");
+        const [x0, y0] = RUNGS.top, [x1, y1] = RUNGS.foot; for (const s of [-1, 1]) B.beam([x0, y0 + 0.12, s * 0.27], [x1, y1, s * 0.27], 0.09, PAINT.mustard, { round: 3 }); for (let i = 0; i < 5; i++) { const u = (i + 0.4) / 5; B.beam([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, -0.27], [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, 0.27], 0.07, PAINT.cream, { round: 3 }); }
+        return B.build().rotateY(-Math.PI / 2).translate(0, HIGH, 0);
+    } finally { Parts.q = q; }
+}
+
 // ── the little Shlepper ──
 const SIDE = { k: 0.72, x: -6.2, z: 6.2 };
 /** Straps the second booster to the ship on the pad. → { obj, step() every frame (it burns when the big one burns), loose(scene) → a copy to let go of in space, dispose() } */

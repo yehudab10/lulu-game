@@ -28,7 +28,8 @@ export const CONFIG = {
   n: 90,                      // flags one answer holds at most
   prints: 40,                 // … with footprints
   spots: 500,                 // places in `o`
-  maxRows: 20000,             // past that the one nobody has been back to for the longest goes
+  maxRows: 20000,             // past that the ones nobody has been back to for the longest go,
+  evict: 100,                 // … so many at a time: finding the oldest reads the whole table (no index on `at`: it would cost a row written every put), so 20,000 rows read every hundredth new account, 200 each
   putGapMs: 30000,            // a trip is minutes long: one put a trip, a second one if she plants again
   ipGapMs: 200, readGapMs: 1500,
 };
@@ -135,7 +136,7 @@ export function createMoon(q, opts = {}) {
     }
     if (!was) {
       if (rows < 0) rows = Number((q("SELECT COUNT(*) AS n FROM moon")[0] || {}).n) || 0;
-      if (rows >= cfg.maxRows) { q("DELETE FROM moon WHERE pid = (SELECT pid FROM moon ORDER BY at ASC LIMIT 1)"); rows--; }
+      if (rows >= cfg.maxRows) { const k = Math.max(1, Math.min(cfg.evict, Math.floor(cfg.maxRows / 2))); q("DELETE FROM moon WHERE pid IN (SELECT pid FROM moon ORDER BY at ASC LIMIT ?)", k); rows -= k; }
       rows++;
     }
     if (!f) q("INSERT INTO moon (pid, f, p, r, t, at) VALUES (?, '', '', 999999, ?, ?)", pid, now, now);
