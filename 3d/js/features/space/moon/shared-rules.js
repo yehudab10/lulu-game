@@ -55,10 +55,10 @@ export function printsRound(list, at, max = MAX.prints) {
 
 // ── places ──
 /** Landing place i of the others' ships (the same on every screen). They leave the side open where the picnic, the flags and the chicken are. */
-export function berth(i) { const a = (60 + (((i % RING.n) + RING.n) % RING.n) * 260 / (RING.n - 1)) * Math.PI / 180; return { x: Math.sin(a) * RING.r, z: Math.cos(a) * RING.r, yaw: a + Math.PI }; }
+export function berth(i) { const a = (53 + (((i % RING.n) + RING.n) % RING.n) * 256 / (RING.n - 1)) * Math.PI / 180; return { x: Math.sin(a) * RING.r, z: Math.cos(a) * RING.r, yaw: a + Math.PI }; }
 const BERTHS = Array.from({ length: RING.n }, (_, i) => berth(i));
-/** The first ever's sign: on the way from the ladder to everything else. */
-export const SIGN = { x: -6.5, z: 10.5, yaw: 0.5 };
+/** The first ever's sign: beside the way from the ladder to everything else, its face to the ladder and the sun. */
+export const SIGN = { x: -6.5, z: 10.5, yaw: 2.0 };
 /** Metres kept free between two flags. */
 export const GAP = 1.5;
 const KEEP = [[SPOT.pod, SPOT.pod.r + 2.8], [SPOT.out, 3], [SPOT.picnic, 3], [SPOT.chicken, 2.5], [SPOT.view, 2], [SIGN, 2]];
@@ -86,7 +86,7 @@ export function wireIn(f) {
     return { act: ACTS[a[0]] || "walk", air: clamp(a[2], 0, 120) * AIR, slot: b & 15, cloth: !!(b & 16) };
 }
 /** The foot of the ladder of ship i: everybody climbs down at their OWN ship, which on her own screen is the one in the middle and on all the others the one on the ring. There she comes out here, and walks over to where she says she is (shared-net.js › Walker). */
-export function foot(i) { const b = BERTHS[i % RING.n], k = 1 - SPOT.out.z / RING.r; return { x: b.x * k, z: b.z * k, yaw: b.yaw }; }
+export function foot(i) { const b = BERTHS[i % RING.n], k = 1 - 5.4 / RING.r; return { x: b.x * k, z: b.z * k, yaw: b.yaw }; }
 /** A landing place nobody has: hers if she has one already (of two on the same the lower name keeps it), else the next free one. taken = the others' [slot, uid]; 15 = none left, no ship is drawn */
 export function mySlot(uid, taken, now = -1) {
     let h = 7; for (const c of String(uid)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const busy = new Set(taken.map(t => t[0]));

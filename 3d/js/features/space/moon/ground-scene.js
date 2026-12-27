@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { newLight } from "../orbit/room.js";
 import { point } from "../orbit/orbit.js";
-import { SKY } from "./ground-data.js";
+import { GLOW, SKY } from "./ground-data.js";
 import { formSteps } from "./ground-form.js";
 import { TONE, boulders, dustSteps, hills, lightKit, mapsOn } from "./ground-look.js";
 import { makePrints } from "./ground-prints.js";
@@ -19,20 +19,21 @@ export function* scenery({ tier = "medium", scene = null, prints = "", small = f
     const fine = small ? "small" : tier, F = yield* formSteps({ tier, small }), n = small ? 128 : tier === "low" ? 256 : 512, dustMap = yield* dustSteps(n); yield; const kit = lightKit(fine), maps = mapsOn(kit, F, dustMap, n); yield; const obj = new THREE.Group(); obj.name = "Moon"; obj.add(hills(kit, fine)); yield; obj.add(yield* boulders(kit, F, fine)); yield;
     const P = makePrints(kit, F, prints, fine), D = makeDust(kit, F, fine); obj.add(P.obj, D.obj); if (!scene) { scene = new THREE.Scene(); scene.background = new THREE.Color("#000"); scene.name = "Moon_scene"; } scene.add(obj);
     // the light for people and things that are painted with orbit/room.js (paint(G.L), the suit): the same sun, no lamp, the lit ground from below
-    const L = newLight(); L.uROpen.value = 1; L.uRSun.value.copy(kit.S); L.uRSunC.value.set(...TONE.sun).multiplyScalar(1.18); L.uRAmb.value.set(0.075, 0.085, 0.115); L.uREarth.value.set(0.42, 0.405, 0.38); L.uRLamp.value.set(0, 0, 0);
-    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 400), flat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, name: "mooncast" }), casts = [[], [], [], []], dirty = [true, true, true, true], turn = { lon: -58, t: 0 }, rot = new THREE.Quaternion(), st = { sunK: 1, eye: new V3() }; cam.layers.set(LAYER); cam.matrixAutoUpdate = cam.matrixWorldAutoUpdate = false; kit.own.push(flat); let ship = null;
+    const L = newLight(); L.uROpen.value = 1; L.uRSun.value.copy(kit.S); L.uRSunC.value.set(...TONE.sun).multiplyScalar(1.02); L.uRAmb.value.set(0.075, 0.085, 0.115); L.uREarth.value.set(0.42, 0.405, 0.38); L.uRLamp.value.set(0, 0, 0);
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 400), flat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, name: "mooncast" }), casts = [[], [], [], []], dirty = [true, true, true, true], turn = { lon: -58, t: 0 }, rot = new THREE.Quaternion(), st = { sunK: 1, eye: new V3(), cast: { calls: 0, tris: 0 } }; cam.layers.set(LAYER); cam.matrixAutoUpdate = cam.matrixWorldAutoUpdate = false; kit.own.push(flat); let ship = null;
     /** The four squares of the shadow map: her and what moves every frame, the rest only when something has changed */
     function shadows(rd) {
         const T = kit.u.uTile.value, want = casts.map((l, i) => l.length > 0 && (dirty[i] || i === 0 || i === 3)); casts.forEach((l, i) => { if (!l.length) T[i].w = 0; }); if (!want.some(Boolean)) return;
-        let root = obj; while (root.parent) root = root.parent; const rt = kit.rt, h = kit.px / 2, was = rd.getRenderTarget(), auto = rd.autoClear, bg = root.background, ov = root.overrideMaterial, sm = rd.shadowMap.autoUpdate, info = rd.info.autoReset; rd.autoClear = false; rd.shadowMap.autoUpdate = false; rd.info.autoReset = false; root.background = null; root.overrideMaterial = flat;
+        let root = obj; while (root.parent) root = root.parent; const rt = kit.rt, h = kit.px / 2, was = rd.getRenderTarget(), auto = rd.autoClear, bg = root.background, ov = root.overrideMaterial, sm = rd.shadowMap.autoUpdate, info = rd.info.autoReset, R0 = rd.info.render, n0 = R0.calls, t0 = R0.triangles; rd.autoClear = false; rd.shadowMap.autoUpdate = false; rd.info.autoReset = false; root.background = null; root.overrideMaterial = flat;
         try { for (let i = 0; i < 4; i++) {
             if (!want[i]) continue; dirty[i] = false; let r = 0; _box.makeEmpty();
             if (i === 0) { const c = casts[0][0]; c.o.updateWorldMatrix(true, false); _s.center.set(0, 0.92, 0).applyMatrix4(c.o.matrixWorld); r = c.r || 1.45; } else { for (const c of casts[i]) if (c.o.visible) { c.o.updateWorldMatrix(true, true); _box.expandByObject(c.o); } if (_box.isEmpty()) { T[i].w = 0; continue; } _box.getBoundingSphere(_s); r = _s.radius * 1.03; } obj.worldToLocal(_s.center);
             T[i].set(_s.center.dot(kit.R), _s.center.dot(kit.U), r, 1); cam.left = cam.bottom = -r; cam.right = cam.top = r; cam.updateProjectionMatrix(); _v.copy(kit.R).multiplyScalar(T[i].x).addScaledVector(kit.U, T[i].y).addScaledVector(kit.S, 200); _q.setFromRotationMatrix(_b.makeBasis(kit.R, kit.U, kit.S)); cam.matrix.compose(_v, _q, _w.set(1, 1, 1)); cam.matrixWorld.multiplyMatrices(obj.matrixWorld, cam.matrix); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
             rt.viewport.set((i % 2) * h, (i >> 1) * h, h, h); rt.scissor.copy(rt.viewport); rt.scissorTest = true; rd.setRenderTarget(rt); rd.clear(true, true, false); const off = []; casts.forEach((l, k) => { if (k !== i) for (const c of l) if (c.o.visible) { c.o.visible = false; off.push(c.o); } }); rd.render(root, cam); for (const o of off) o.visible = true; } }
-        finally { rd.setRenderTarget(was); rd.autoClear = auto; rd.shadowMap.autoUpdate = sm; rd.info.autoReset = info; root.background = bg; root.overrideMaterial = ov; }
+        finally { st.cast.calls = R0.calls - n0; st.cast.tris = R0.triangles - t0; R0.calls = n0; R0.triangles = t0; rd.setRenderTarget(was); rd.autoClear = auto; rd.shadowMap.autoUpdate = sm; rd.info.autoReset = info; root.background = bg; root.overrideMaterial = ov; }
     }
-    const mark = o => o.traverse(m => { if (m.isMesh) m.layers.enable(LAYER); });
+    // (what doesn't show in a shadow isn't drawn into it: glass, her everyday clothes under the suit, on LOW the small pieces of her)
+    const size = m => { const g = m.geometry; return g ? (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3 : 0; }, mark = (o, her = false) => o.traverse(m => { if (!m.isMesh) return; if (m.name === "LookShadow" || (m.material && m.material.transparent) || (her && tier === "low" && size(m) < 900)) m.layers.disable(LAYER); else m.layers.enable(LAYER); });
     const G = {
         scene, obj, form: F, kit, L, maps, prints: P, grains: D, tier, st, sky: SKY, turn, h: F.h, n: F.slope, lit: F.lit, near: F.near, ship: null,
         /** Dust from under a boot (dir = { x, z }), or a ring of it (dir = null); k = how hard, 0.1 a step … 1 down from the top */
@@ -40,8 +41,10 @@ export function* scenery({ tier = "medium", scene = null, prints = "", small = f
         /** The Kneidel stands here now (its place and turn are its owner's, who puts it into `obj`): it throws its shadow, and nobody walks through it. null = it isn't there */
         pod(o) { if (ship) G.cast(ship, false); ship = G.ship = o || null; if (o) G.cast(o, "ship"); },
         /** Something throws a shadow: slot "still" (it lies there; say G.changed() when it doesn't any more) or "live" (it moves: other people, a chicken). false = no more */
-        cast(o, slot = "still", r = 0) { if (!o) return; for (let i = 0; i < 4; i++) { const k = casts[i].findIndex(c => c.o === o); if (k >= 0) { casts[i].splice(k, 1); dirty[i] = true; } } if (slot === false) return; mark(o); const i = SLOT[slot] ?? 2; if (i === 0) casts[0].length = 0; casts[i].push({ o, r }); dirty[i] = true; },
-        changed() { dirty.fill(true); for (const l of casts) for (const c of l) mark(c.o); },
+        cast(o, slot = "still", r = 0) { if (!o) return; for (let i = 0; i < 4; i++) { const k = casts[i].findIndex(c => c.o === o); if (k >= 0) { casts[i].splice(k, 1); dirty[i] = true; } } if (slot === false) return; const i = SLOT[slot] ?? 2; mark(o, i === 0); if (i === 0) casts[0].length = 0; casts[i].push({ o, r }); dirty[i] = true; },
+        /** What glows (HIGH; core/post.js reads it from the scene it draws). 0 = the ride's own soft glow … 1 = no air: only lamps, glints and the sun itself, every edge hard. begin() 1, end() 0; the flight blends it on the way down and up */
+        glow(u) { const a = GLOW.ride, b = GLOW.moon, k = Math.max(0, Math.min(1, u)), D = scene.userData; st.glow = k; if (!k) { delete D.bloom; return; } const o = D.bloom || (D.bloom = {}); for (const q in a) o[q] = a[q] + (b[q] - a[q]) * k; },
+        changed() { dirty.fill(true); casts.forEach((l, i) => { for (const c of l) mark(c.o, i === 0); }); },
         /** Every frame, when the camera stands where it will. earth = orbit/earth.js' (one draw), sky = orbit/sky.js'; either may be missing (then it isn't touched). dt also moves the dust */
         look({ camera, dt = 0, earth = null, sky = null, renderer = null }) {
             camera.updateMatrixWorld(); obj.updateWorldMatrix(true, false); _m.copy(obj.matrixWorld).invert(); st.eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(_m); const e = st.eye, u = kit.u; u.uEye.value.copy(e); _v.setFromMatrixColumn(camera.matrixWorld, 2).transformDirection(_m); const l = Math.hypot(_v.x, _v.z) || 1, f = Math.min(6, 1 + Math.max(0, e.y - F.h(e.x, e.z)) * 0.5); u.uC.value.set(e.x - _v.x / l * f, e.z - _v.z / l * f); L.uVR.value.multiplyMatrices(_m, camera.matrixWorld);
@@ -51,6 +54,6 @@ export function* scenery({ tier = "medium", scene = null, prints = "", small = f
         },
         /** The turn scene → Earth when so much of it (lon) looks at her. q = how `obj` is turned. (The way there ends with this very Earth: SKY.earth.) */
         earthSide(q, lon, out) { _x2.copy(kit.u.uEarthD.value).applyQuaternion(q).negate(); _y2.set(-0.36, 0.93, 0.05).applyQuaternion(q); return face(16, lon, _x2, _y2, out); },
-        dispose() { obj.removeFromParent(); kit.dispose(); for (const l of casts) l.length = 0; },
+        dispose() { obj.removeFromParent(); G.glow(0); kit.dispose(); for (const l of casts) l.length = 0; },
     }; return G;
 }

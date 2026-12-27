@@ -3,7 +3,7 @@ import { ctx, hook, on } from "../../../core/ctx.js";
 export const LIVE = { wired: false, V: null, err: null, listen: undefined };
 /** api = the moon's (live(), S). index.js › init calls it once. */
 export function wire(api) {
-    if (LIVE.wired) return; LIVE.wired = true; let t = 0, out = 0, coming = false, tries = 0; const drop = () => { if (LIVE.V) LIVE.V.dispose(); LIVE.V = null; out = 0; }, online = () => !!(ctx.mp && ctx.mp.connected);
+    if (LIVE.wired) return; LIVE.wired = true; let t = 0, out = 0, coming = false, tries = 0; const drop = () => { if (LIVE.V) LIVE.V.dispose(); LIVE.V = null; out = 0; }, online = () => !!(ctx.mp && ctx.mp.online && ctx.worldClock && ctx.worldClock.flags && ctx.worldClock.flags.place);
     const ears = () => (LIVE.listen !== undefined ? Promise.resolve(LIVE.listen) : online() ? import("./shared-net.js").then(m => m.listen, () => null) : Promise.resolve(null)), say = e => { tries++; LIVE.err = String((e && e.stack) || e); console.error("[moon live]", e); };
     on("timessq:gone", drop); on("timessq:built", () => { tries = 0; });
     hook("hud", dt => {

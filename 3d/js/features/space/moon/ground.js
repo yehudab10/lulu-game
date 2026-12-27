@@ -27,7 +27,7 @@ export function groundSteps(o = {}) { return scenery(Object.assign({ prints: o.s
 /** She stands on it. at = { x, z, yaw } (none: at the foot of the ladder). r.moon.G must be there (or is made at once). The ladder, the ship's own place: F's */
 export function begin(r, at = null) {
     const M = r.moon || (r.moon = {}), first = !M.G; if (first) { M.G = all(groundSteps({ tier: (ctx.gfx && ctx.gfx.tier) || "medium", scene: r.out && r.out.scene })); r.trash.push(M.G); } const G = M.G; if (r.out && G.obj.parent !== r.out.scene) r.out.scene.add(G.obj);
-    if (M.on) end(r); M.on = true; r.open = r.seated = r.inside = r.eyeIn = false; r.at = "out"; r.vac = 1; r.hold = null; press(r, ""); M.hold = null; M.leaving = 0; M.t = 0; M.hair = 0;
+    if (M.on) end(r); M.on = true; G.glow(1); r.open = r.seated = r.inside = r.eyeIn = false; r.at = "out"; r.vac = 1; r.hold = null; press(r, ""); M.hold = null; M.leaving = 0; M.t = 0; M.hair = 0;
     const W = M.W = new Walker(G, at || {}, (w, k) => hear(r, w, k)), o = r.her.obj; M.was = { act: r.act, hair: r.suit && r.suit.hair, draw: r.out && r.out.draw, skin: r.skin }; G.obj.add(o); o.visible = true; o.scale.setScalar(1); if (r.suit) { r.suit.out(true); r.suit.hair = (k, t) => M.was.hair.call(r.suit, M.hair, t); }
     r.act.add = {}; r.act = M.act = new Stepper(r.her, 1); M.act.W = W; put(r); G.cast(o, "her"); if (r.out) r.out.draw = cam => { const dt = M.dt || 0; M.dt = 0; G.look({ camera: cam, dt, earth: r.out.earth, sky: r.out.sky, renderer: ctx.renderer }); };
     r.skin = cam => { const a = r.hl, b = G.L; for (const k in b) if (a[k] && a[k].value != null) { const v = a[k].value, w = b[k].value; if (v.copy) v.copy(w); else if (!Array.isArray(v)) a[k].value = w; } if (M.was.skin) M.was.skin(cam); }; if (r.lens) { M.near = ctx.camera.near; ctx.camera.near = 0.12; ctx.camera.updateProjectionMatrix(); }
@@ -35,7 +35,7 @@ export function begin(r, at = null) {
 }
 /** Everything as it was: her own actor, her hair, the view. Her place in the scene is whoever's comes next */
 export function end(r) {
-    const M = r.moon; if (!M || !M.on) return; if (There && There.stop) There.stop(r); keep(r); M.on = false; M.hold = null; press(r, ""); door(r, ""); document.body.classList.remove("sp-moon", "sp-steer", "sp-held"); M.G.cast(r.her.obj, false); const o = M.act, R = r.her.rig; if (R && r.her.rigBase) { R.position.copy(r.her.rigBase); R.quaternion.identity(); } void o; r.act = M.was.act; r.act.snap(); if (r.suit) r.suit.hair = M.was.hair; if (r.out) r.out.draw = M.was.draw; r.skin = M.was.skin; if (M.near) { ctx.camera.near = M.near; ctx.camera.updateProjectionMatrix(); } r.at = null;
+    const M = r.moon; if (!M || !M.on) return; if (There && There.stop) There.stop(r); keep(r); M.on = false; M.hold = null; press(r, ""); door(r, ""); document.body.classList.remove("sp-moon", "sp-steer", "sp-held"); M.G.cast(r.her.obj, false); M.G.glow(0); const o = M.act, R = r.her.rig; if (R && r.her.rigBase) { R.position.copy(r.her.rigBase); R.quaternion.identity(); } void o; r.act = M.was.act; r.act.snap(); if (r.suit) r.suit.hair = M.was.hair; if (r.out) r.out.draw = M.was.draw; r.skin = M.was.skin; if (M.near) { ctx.camera.near = M.near; ctx.camera.updateProjectionMatrix(); } r.at = null;
 }
 const me = r => { const M = r.moon, W = M.W, m = M.me || (M.me = {}); m.x = W.x; m.y = W.y; m.z = W.z; m.yaw = W.yaw; m.air = W.air ? W.high : 0; return m; };
 const put = r => { const W = r.moon.W, o = r.her.obj; o.position.set(W.x, W.y, W.z); o.rotation.set(0, W.yaw, 0); };
@@ -77,12 +77,12 @@ PH.m_walk = (r, dt, P) => {
     } else { M.wasHeld = true; M.act.free = true; W.x = r.her.obj.position.x; W.y = r.her.obj.position.y; W.z = r.her.obj.position.z; W.yaw = r.her.obj.rotation.y; W.vx = W.vz = W.vy = W.sp = 0; W.air = false; W.high = 0; }
     me(r); M.hair += ((W.air ? clamp(0.16 - W.vy * 0.05, 0.02, 0.45) : 0.05) - M.hair) * Math.min(1, dt * 3); if ((M.keepT = (M.keepT || 0) + dt) > 2) { M.keepT = 0; keep(r); }
     if (There && There.step) There.step(r, dt, P); if (!M.on) return; camera(r, dt, mx, mz); const w = !M.hold && !M.leaving && There && There.words ? There.words(r) : M.hold ? null : ""; if (w !== null) press(r, w || ""); door(r, M.hold ? "" : L.home);
-    if (M.leaving && !M.hold && (Math.hypot(W.x - SPOT.out.x, W.z - SPOT.out.z) < 0.8 || M.leaving > 16) && !W.air) { end(r); go(r, "m_in"); }
+    if (M.leaving && !M.hold && (Math.hypot(W.x - SPOT.out.x, W.z - SPOT.out.z) < 0.8 || M.leaving > 16) && !W.air) { end(r); G.glow(1); go(r, "m_in"); }
 };
 /** Where to, on her own, round the ship */
 function homeward(M, W) { const dx = SPOT.out.x - W.x, dz = SPOT.out.z - W.z, d = Math.hypot(dx, dz) || 1; let x = dx / d, z = dz / d; if (M.G.ship) { const a = W.x - SPOT.pod.x, b = W.z - SPOT.pod.z, q = Math.hypot(a, b), t = -(a * x + b * z); if (q < SPOT.pod.r + 5 && t > 0 && t < d) { const s = Math.abs(a * z - b * x); if (s < SPOT.pod.r + 0.8) { const g = Math.sign(a * z - b * x) || 1, w = clamp(1.4 - s / (SPOT.pod.r + 0.8)); x += z * g * w * 1.3; z -= dx / d * g * w * 1.3; } } }
     for (const b of M.G.near(W.x + x * 1.5, W.z + z * 1.5, 2, _near)) if (b.r > 0.35) { const a = W.x - b.x, q = W.z - b.z, l = Math.hypot(a, q) || 1; x += a / l * 0.6; z += q / l * 0.6; } const l = Math.hypot(x, z) || 1, k = clamp(d / 2.2, 0.35, 1); return [x / l * k, z / l * k]; }
-/** Back up the ladder is the flight's (far.js puts its own m_in here); without it, straight into the way home */
-if (!PH.m_in) PH.m_in = r => { homeNow(r); };
+/** Back up the ladder is the flight's (far.js puts its own m_in here); without it, straight into the way home. (The hard light stays on for it, G.glow(1): it takes it down as the lens goes in at the window) */
+if (!PH.m_in) PH.m_in = r => { if (r.moon && r.moon.G) r.moon.G.glow(0); homeNow(r); };
 /** Tests and pictures only: onto the ground from wherever the ride is, with nothing of the flight */
 export function drop(r, at = null) { if (!ctx.view) { ctx.view = { space: true, scene: r.out.scene, camera: ctx.camera, frame: () => {} }; r.exp = ctx.renderer.toneMappingExposure; } r.T = Math.max(r.T, 4000); r.strapped = true; r.curt.visible = false; r.cab.group.visible = false; r.punch.visible = false; r.whiteK = 0; r.t = 0; if (r.lens) { r.lens.first = true; } const G = begin(r, at); r.moon.cam.mix = 1; return G; }
