@@ -32,13 +32,16 @@ if (text) { THREE.ShaderChunk.shadowmap_pars_fragment = text; SHADOWREAD.on = tr
 /** What `light.shadow.map` is between two shadow passes: the depth picture where everybody looks for the color one. `rt` is what three draws into. */
 class DepthView {
     constructor(w, h) {
-        const d = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-        d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; d.name = "sunShadow";
+        const d = depth(w, h); d.minFilter = d.magFilter = THREE.LinearFilter; d.name = "sunShadow";
         this.rt = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
         this.rt.depthTexture = d; this.texture = d; this.width = w; this.height = h; SHADOWREAD.made++;
     }
     dispose() { if (!this.rt) return; this.rt.dispose(); this.texture.dispose(); this.rt = null; SHADOWREAD.made--; }
 }
+
+const depth = (w, h) => Object.assign(new THREE.DepthTexture(w, h, THREE.UnsignedIntType), { compareFunction: THREE.LessEqualCompare });
+/** For a light whose shadow was never drawn: three would hand the chip an ordinary empty picture there, and the chip then draws nothing at all. One dot, shared, never given back. */
+const NONE = { texture: depth(1, 1), width: 0, height: 0, dispose() {} }; NONE.texture.needsUpdate = true;
 
 export function readShadows(renderer) {
     if (!SHADOWREAD.on) return;
@@ -46,15 +49,15 @@ export function readShadows(renderer) {
     roundShadows(renderer, orig => function (lights) {
         const sm = renderer.shadowMap;
         if (!sm.enabled || !lights || !lights.length) return orig.apply(this, arguments);
-        let bare = false;
+        const go = sm.autoUpdate || sm.needsUpdate;
         for (const l of lights) {
             if (!l.isDirectionalLight) continue;
             const s = l.shadow, w = s.mapSize.x, h = s.mapSize.y; let v = s.map;
-            if (!(v instanceof DepthView) || !v.rt || v.width !== w || v.height !== h) { if (v) v.dispose(); v = new DepthView(w, h); s.map = v; s.camera.updateProjectionMatrix(); bare = true; if (!s.autoUpdate) s.needsUpdate = true; }
+            // (nothing is drawn now — somebody holds the shadows still: what is there stays, and where nothing was ever drawn there is none, as three does it)
+            if (!go || !(s.autoUpdate || s.needsUpdate)) { if (!(v instanceof DepthView) || !v.rt) { if (v) v.dispose(); s.map = NONE; } continue; }
+            if (!(v instanceof DepthView) || !v.rt || v.width !== w || v.height !== h) { if (v) v.dispose(); v = new DepthView(w, h); s.map = v; s.camera.updateProjectionMatrix(); }
             mine.push(s, v); s.map = v.rt;
         }
-        // (a picture that was never drawn may not be read: somebody who holds the shadows still while the first frame of a scene is drawn gets them once)
-        if (bare && !sm.autoUpdate) sm.needsUpdate = true;
         try { return orig.apply(this, arguments); }
         finally { for (let i = 0; i < mine.length; i += 2) mine[i].map = mine[i + 1]; mine.length = 0; }
     });

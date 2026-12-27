@@ -1,5 +1,5 @@
 // 🌘 The sun's shadow is read by the chip (core/shadowread.js): it is in use on MEDIUM and HIGH; the shadows are really there and on the right side of her car; with the level changed and changed back nothing stays on the card;
-// and a scene that holds its shadows still from its first frame still gets them. The street and the rooms: shadowread2.
+// and a scene that holds its shadows still from its first frame is still drawn. The street and the rooms: shadowread2.
 module.exports = {
   name: "shadowread", fast: false, viewport: { width: 480, height: 270 }, query: "&enable=town,foot,lulu,homes,interiors", save2d: { totalCoins: 300, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -33,10 +33,10 @@ module.exports = {
     const level = async q => { await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "${q}"; __lulu3d.ctx.applySettings(); return 1; })`); await t.frames(20); return t.L(`({ made: __sr.SHADOWREAD.made, on: __lulu3d.renderer.shadowMap.enabled, size: __lulu3d.ctx.lights.sun.shadow.map ? __lulu3d.ctx.lights.sun.shadow.map.width : 0, err: __lulu3d.renderer.getContext().getError() })`); };
     const lv = [await level("low"), await level("high"), await level("medium")];
     t.check("the level changed and changed back: one picture of the right size (LOW has none lit), no complaint from the chip", lv.every(x => x.made === 1 && x.err === 0) && lv[1].on && lv[2].on && lv[2].size === 1024 && lv[1].size > 1024, JSON.stringify(lv));
-    // held still from the first frame
+    // held still from the first frame: no shadow (three has none either), everything drawn; let go, it is there; held again, it stays
     const held = await t.L(`(() => { const c = __lulu3d.ctx, T = c.THREE, R = __lulu3d.renderer, sc = new T.Scene(), L = new T.DirectionalLight("#fff", 3), cam = new T.PerspectiveCamera(50, 1, 0.1, 50), fl = new T.Mesh(new T.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), new T.MeshStandardMaterial()), b = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial());
       b.position.y = 1.5; b.castShadow = fl.receiveShadow = L.castShadow = true; L.position.set(0, 8, 0.01); L.shadow.mapSize.set(256, 256); sc.add(L, fl, b); cam.position.set(0, 6, 6); cam.lookAt(0, 0, 0); const rt = new T.WebGLRenderTarget(64, 64), px = new Uint8Array(64 * 64 * 4), was = R.getRenderTarget(), au = R.shadowMap.autoUpdate, draw = () => { R.setRenderTarget(rt); R.clear(); c.rawRender(sc, cam); R.readRenderTargetPixels(rt, 0, 0, 64, 64, px); return px.slice(); };
-      try { R.shadowMap.autoUpdate = false; const a = draw(), a2 = draw(); L.castShadow = false; const z = draw(); return { shadow: __dark(a, z), kept: __dark(a2, z), err: R.getContext().getError() }; } finally { R.shadowMap.autoUpdate = au; R.setRenderTarget(was); rt.dispose(); L.shadow.map && L.shadow.map.dispose(); [fl, b].forEach(m => { m.geometry.dispose(); m.material.dispose(); }); } })()`);
-    t.check("a scene that holds its shadows still from its first frame has them, and keeps them", held.shadow > 20 && held.kept === held.shadow && held.err === 0, JSON.stringify(held));
+      try { R.shadowMap.autoUpdate = false; const b0 = draw(); R.shadowMap.autoUpdate = true; const a = draw(); R.shadowMap.autoUpdate = false; const a2 = draw(); L.castShadow = false; const z = draw(); let lit = 0; for (let i = 0; i < b0.length; i += 4) if (b0[i] > 40) lit++; return { drawn: lit, before: __dark(b0, z), shadow: __dark(a, z), kept: __dark(a2, z), err: R.getContext().getError() }; } finally { R.shadowMap.autoUpdate = au; R.setRenderTarget(was); rt.dispose(); L.shadow.map && L.shadow.map.dispose(); [fl, b].forEach(m => { m.geometry.dispose(); m.material.dispose(); }); } })()`);
+    t.check("a scene that holds its shadows still from its first frame is drawn, without any; let go it has them, held again it keeps them", held.drawn > 200 && held.before === 0 && held.shadow > 20 && held.kept === held.shadow && held.err === 0, JSON.stringify(held));
   },
 };
