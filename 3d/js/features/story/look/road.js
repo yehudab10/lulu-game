@@ -9,7 +9,7 @@ const rnd = s => { const x = Math.sin(s * 91.7 + 4.1) * 9999; return x - Math.fl
 const MANY = { low: { puffs: 40, straw: 1200, bits: 50 }, medium: { puffs: 80, straw: 2600, bits: 110 }, high: { puffs: 140, straw: 4600, bits: 180 } };
 /** kinds: who walks, in turn: [kind, small?] · cloth: kinds whose head gets a wound cloth here (every man's head is covered) · old: kinds that go slower · along, wide: where straw lies */
 export async function makeRoad(L, { file = "crowd", kinds, cloth = [], old = [], max = 80, along, wide = 3.6 } = {}) {
-    const C = await L.crowd({ max, shadow: L.tier !== "low", file }), D = makeTread(C, { ...MANY[L.tier], along, wide, strip: L.tier === "low" }), at = new THREE.Vector3(), dir = new THREE.Vector3(); L.scene.add(D); let now = null; for (const k of ["straw", "load"]) D.userData.parts[k].material.defines = { ...C.mesh.material.defines }; if (L.tier === "low") D.userData.parts.load.userData.noShadow = true;
+    const C = await L.crowd({ max, shadow: L.tier !== "low", file }), E = await L.crowd({ max: 4, shadow: L.tier !== "low", file }), D = makeTread({ get all() { return E.all.length ? [...C.all, ...E.all] : C.all; } }, { ...MANY[L.tier], along, wide, strip: L.tier === "low" }), at = new THREE.Vector3(), dir = new THREE.Vector3(); L.scene.add(D); let now = null; for (const k of ["straw", "load"]) D.userData.parts[k].material.defines = { ...C.mesh.material.defines }; if (L.tier === "low") D.userData.parts.load.userData.noShadow = true;
     return {
         C, D,
         crowd({ n = 40, path, speed = .7, wide = 2.4, y = () => 0, bare = false }) {
@@ -22,6 +22,12 @@ export async function makeRoad(L, { file = "crowd", kinds, cloth = [], old = [],
             const put = dt => { for (const w of W) { const f = w.f, [x, z, dx, dz] = on(w), hid = eye && Math.hypot(x - eye.x, z - eye.z) < 2.3, r = Math.atan2(dx, dz) + (wait ? .5 * Math.sin(w.i * 2.4) + .25 * Math.sin(t * .3 + w.i) : 0); f.x = x; f.z = z; f.y = hid ? -60 : y(x, z, 0); if (w.ry == null) w.ry = r; w.ry += Math.atan2(Math.sin(r - w.ry), Math.cos(r - w.ry)) * Math.min(1, dt * 3); f.ry = w.ry; } }; put(0);
             const me = now = { obj: new THREE.Group(), n, eye(p) { eye = p; put(0); }, update(dt) { t += dt; for (const w of W) { /* waiting: everybody stands, and now and then moves up two steps */ const go = wait ? ((t * .16 + w.t0) % 1 < .17 ? speed / .17 : 0) : speed * w.v; w.f.sp += (go - w.f.sp) * Math.min(1, dt * 5); w.s = (w.s + w.f.sp * dt) % all; } put(dt); },
                 near(x, z) { let best = null; for (const w of W) { const [a, b, dx, dz] = on(w), d = Math.hypot(a - x, b - z); if (!best || d < best.d) best = { d, dx, dz }; } return best; }, dispose() { me.obj.removeFromParent(); if (now === me) { now = null; C.clear(); } } }; return me;
+        },
+        /** somebody of the script who has no file of their own yet: one of the crowd, in the stage's words for a person. Their mouth doesn't move, so not for close by */
+        figure({ kind, tints = {}, cloth = null, size = 1, seed = 5 }) {
+            const f = E.add(kind, { seed, size, tints }), obj = new THREE.Group(); let px = null, pz = 0, held = null; f.led = true; if (cloth) f.cloth = cloth; f.y = -60; obj.userData.standIn = true;
+            return { obj, posed: "stand", pose(n) { this.posed = n; }, talk() { }, look() { }, hold(t) { if (held) held.removeFromParent(); held = t || null; if (t) { t.position.set(0, 0.98, 0.3); obj.add(t); } },
+                update(dt) { const p = obj.position; if (px !== null && dt > 0) f.sp += (Math.min(2, Math.hypot(p.x - px, p.z - pz) / dt) - f.sp) * Math.min(1, dt * 6); px = p.x; pz = p.z; f.x = p.x; f.z = p.z; f.ry = obj.rotation.y; f.y = obj.visible ? p.y : -60; }, dispose() { if (held) held.removeFromParent(); f.gone(); obj.removeFromParent(); } };
         },
         /** the far light's picture lies where the camera looks */
         draw(cam) { cam.getWorldDirection(dir).setY(0).normalize(); at.copy(cam.position).addScaledVector(dir, 6.5).setY(0); L.center = at; D.userData.step(0, cam); D.visible = U.uTread.value.x > 0; },
