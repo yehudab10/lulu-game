@@ -40,7 +40,7 @@ export function makeMoon({ tier = "medium", base = URL0 } = {}) {
     }
     const _m = new THREE.Matrix4(), _t = new THREE.Matrix4(), _v = new THREE.Matrix4();
     return {
-        obj, mat, U, tier, tex, load: slice => ready || (ready = load(slice || (() => new Promise(r => setTimeout(r))))), upload(rd, i) { const t = tex[i]; if (t) rd.initTexture(t); return i < tex.length - 1; },
+        obj, mat, U, tier, tex, load: slice => ready || (ready = load(slice || (() => new Promise(r => setTimeout(r)))).catch(e => { ready = null; throw e; })), upload(rd, i) { const t = tex[i]; if (t) rd.initTexture(t); return i < tex.length - 1; },
         /** at = km flown along the strip, h = km over its sea level, turn = scene axes → the moon's here (her up +y, ahead −z) */
         set(camera, { at = 0, h = 50, turn = null } = {}) { camera.updateMatrixWorld(); _v.extractRotation(camera.matrixWorldInverse); if (turn) _v.multiply(_t.makeRotationFromQuaternion(turn).transpose()); const th = at / R; _m.makeRotationX(th).premultiply(_t.makeTranslation(0, -(R + h), 0)).multiply(_t.makeTranslation(0, R, 0)); U.uV.value.multiplyMatrices(_v, _m); },
         dispose() { dead = true; for (const t of tex) { if (t.image && t.image.close) t.image.close(); t.dispose(); } tex.length = 0; geo.dispose(); mat.dispose(); obj.removeFromParent(); },
