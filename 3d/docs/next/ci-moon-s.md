@@ -14,7 +14,7 @@ Whoever stands on the moon stands on the same one. If somebody else is up there 
 | `shared-folk.js` | the nearest as whole people, names, words, footprints |
 | `shared-puppet.js` | the ground's own way of walking, led along somebody else's way; poses, the eight gestures |
 | `shared-melt.js` | a whole person in one skinned mesh |
-| `shared-light.js` | everybody further off: one draw, limbs turned in the shader; one more for those past 40–60 m |
+| `shared-light.js` | everybody further off: one draw, limbs turned in the shader; one more for those past 40–46 m |
 | `shared-ships.js` | the others' Kneidels on the ring, each in its owner's paint; the nearest one finely (within 16 m, let go at 19 m) |
 | `shared-kneidel.js` | what those two look like: the plain one, the fine one, the nose as a stretched gem |
 | `shared-flags.js` | the flags, the first one's sign |
