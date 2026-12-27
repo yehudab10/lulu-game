@@ -1,0 +1,24 @@
+// Story Mode, Egypt's morning in its real look (features/story/egypt/real.js › morning, look/road.js, look/tread.js): the row empties into a low sun. The crowd takes the stage's words, nobody floats, every man's
+// head is covered, no animal walks along, and the map goes away without leaving anything on the card.
+module.exports = {
+  name: "storymorning", fast: false, viewport: { width: 480, height: 270 }, query: "&story=1", save3d: { settings: { quality: "low" } },
+  async run(t) {
+    const K = require("../lib/story.js")(t), shots = process.argv.includes("--shots"), at = async (scene, tier) => { await K.open(`&map=egypt&scene=${scene}&look=${tier}`, null); await K.bot(); await K.L(`(__bot.menu = false, 1)`); return K.until(`__story.at === "egypt/${scene}" && __story.fade < 0.1`, scene + " is up", 40); };
+    const road = `__story.G.chapter.look.look`, fine = () => K.L(`!__story.T.trouble && !__story.T.err && !__story.T.over.length`), why = () => K.L(`JSON.stringify([__story.T.trouble, String(__story.T.err || ""), __story.T.over, __story.T.most])`);
+    for (const tier of shots ? ["low", "medium"] : ["low"]) {
+      await at("road", tier); await K.step(20); await K.shot(tier + "-road");
+      const see = await K.L(`(() => { const G = __story.G; let load = null; __story.cur.scene.traverse(o => { if (o.name === "Tread") load = o; }); const all = load.userData.crowd.all, m = load.userData.parts; return { real: G.chapter.isReal, n: all.length, kinds: [...new Set(all.map(f => f.kind))], bare: all.filter(f => f.kind === "villager" && !f.cloth).length, bundles: all.filter(f => f.load).length, straw: m.straw.geometry.instanceCount, on: load.visible, folk: [...G.folk.keys()] }; })()`);
+      t.check(`${tier}: the road is real, with a crowd, its bundles and straw`, see.real === "morning" && see.n >= 40 && see.bundles > 10 && see.straw > 500 && see.on, JSON.stringify(see));
+      t.check(`${tier}: every man in the crowd has his head covered, and there is no lamb and no animal but the script's own`, see.bare === 0 && !see.folk.includes("lamb") && !see.kinds.includes("lamb"), JSON.stringify(see));
+      const go = await K.L(`(async () => { let T; __story.cur.scene.traverse(o => { if (o.name === "Tread") T = o; }); const a = T.userData.crowd.all, p = a.map(f => [f.x, f.z]); await __story.step(30, -1); __story.cur.draw(); const d = a.map((f, i) => Math.hypot(f.x - p[i][0], f.z - p[i][1])).sort((x, y) => x - y); return { mid: d[d.length >> 1], hid: a.filter(f => f.y < -9).length, n: a.length, drawn: T.userData.parts.load.geometry.instanceCount, want: a.filter(f => f.y > -9).reduce((s, f) => s + !!f.load + !!f.cloth, 0) }; })()`);
+      t.check(`${tier}: they walk (a second at the script's pace), and whoever isn't drawn has no bundle in the air`, go.mid > 0.4 && go.mid < 1.1 && go.drawn === go.want, JSON.stringify(go));
+      t.check(`${tier}: no trouble, inside the budget`, await fine(), await why());
+    }
+    // a crowd that waits (0.1 m a second) stands, and moves up now and then
+    await at("step", "low"); const w = await K.L(`(async () => { let T, still = 0, n = 0; __story.cur.scene.traverse(o => { if (o.name === "Tread") T = o; }); for (let i = 0; i < 40; i++) { await __story.step(5, -1); for (const f of T.userData.crowd.all) { n++; if (f.sp < 0.05) still++; } } return { part: still / n, n }; })()`); t.check("on the step: most of them stand and wait", w.n > 100 && w.part > 0.5 && w.part < 0.98, JSON.stringify(w)); await K.shot("step");
+    // from the road to the last page: one set, no map put up anew; then all of it is given back
+    await K.play(`__story.at === "egypt/last" && __story.fade < 0.1`, "from the step to the last page", 400); t.check("still the same set on the last page", await K.L(`__story.G.chapter.isReal`) === "morning" && await fine(), await why()); await K.shot("last");
+    t.check("everybody is drawn where the story thinks they are", await K.drawn() === "", await K.drawn());
+    await K.open("&map=egypt&scene=road&gray=1", null); await K.until(`__story.at === "egypt/road" && __story.fade < 0.1`, "gray", 30); t.check("&gray=1: the gray road", await K.L(`!__story.G.chapter.isReal`));
+  },
+};
