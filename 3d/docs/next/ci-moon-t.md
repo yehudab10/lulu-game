@@ -25,3 +25,17 @@ Tests: `moonlive` (one page, made-up walkers), `moonlivetwo` (two pages, the loc
 - Screens are borrowed (`ctx.timessq.show / release`). Not touched: what somebody else shows something on, the corner she has paid for herself, a picture hung for a night (`adspend/night.js`), the star on the plaza (her face hangs before ours). The ball, a drop, New Year: we aren't there. Her own new ad goes up: 50 s nothing of ours.
 - Under our picture the screens carry the gray house ad ("your ad here"), so the light of the whole square turns the color of the moon.
 - The lens is never lower than her belt.
+
+## Numbers (2026-12-27, software WebGL, four busy cores)
+
+- In the square: one draw more. The little picture: 16–17 draws, 21–25 k triangles (the ground 8 k, the figure with its suit the rest), 7 / 12 / 15 times a second (LOW / MEDIUM / HIGH): 3–5 draws a frame together at 60 frames.
+- Script: 0.1–0.2 ms a frame, 1.1–1.5 ms in the frame that draws a new picture; 0.26 / 0.30 / 0.43 ms a frame on average at 60 (LOW / MEDIUM / HIGH). What the graphics chip of a real phone needs for it isn't measured.
+- The ground takes about 0.7–1 s to make, a few thousandths of a second a frame. All of it goes when she leaves (counted: opened and closed three times, nothing stays).
+- `S.moon.tape` ≤ 1.2 KB (with a jump and the first steps: 0.5 KB).
+- The lens, all over the ground (120 walkers): never lower than her belt, never in anything, her chest hidden in < 0.1 % of the pictures.
+
+## Left
+
+- Cabs that slow down, a cart with moon kugel, a shop window in Midwood: not built.
+- The Kneidel and the flag in the picture are simple ones of our own, not the ship's and not the cloth she picked.
+- Whoever walks past on the sidewalk doesn't look up (only who stands on the plaza): `timessq/crowd.js` would need a word for it.
