@@ -324,7 +324,7 @@ def _bow(m, k, at):          # a wide satin bow at the back of her head, two lon
         m.sheet([[c + X * (sg * x + e * wd) * k + np.array([0, -y * k, 0]) + Z * z for e in (-1, 0, 1)] for x, y, z, wd in ((.010, .010, .014, .012), (.026, .075, .024, .021), (.040, .150, .026, .027), (.048, .205 + .012 * sg, .020, .028))], lambda i, j: (.2 + .3 * j, i / 3), lambda p: head_w(p), "satin", ACC, gloss=.6, two=True)
 
 
-BACK, BACKB, BACKA = (0, HC[1] + .055, -.212), (0, HC[1] + .055, -.272), (0, HC[1] - .03, -.212)
+BACK, BACKB, BACKA = (0, HC[1] + .055, -.212), (0, HC[1] + .055, -.272), (0, HC[1] + .005, -.292)
 for _n, _f in {"ballcap": lambda m: _ballcap(m, False), "ballcapB": lambda m: _ballcap(m, True), "claw": lambda m: _claw(m, 1.0, BACK), "clawB": lambda m: _claw(m, 1.1, BACKB), "clawA": lambda m: _claw(m, 1.0, BACKA), "hairbow": lambda m: _bow(m, 1.0, BACK), "hairbowB": lambda m: _bow(m, 1.1, BACKB), "hairbowA": lambda m: _bow(m, 1.0, BACKA)}.items(): SHAPES[_n] = _f; BARE[_n] = ()
 
 
