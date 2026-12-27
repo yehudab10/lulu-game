@@ -83,6 +83,7 @@ def world(shut, sets, straw, keep):
         i = b["id"]; m = WALL if b["kind"] in ("wall", "house") else {"strip": mat("#4b3c2d", bump=.8, scale=5), "fig": WOOD}.get(i, WOOD if b["kind"] == "door" or "chest" in i else mat("#c9ad6a", bump=.7, scale=40, var=.2) if "straw" in i or "heap" in i or "basket" in i else mat("#b89c68", bump=.6, scale=50, var=.12) if "mat" in i or "bundle" in i else mat("#8f8778", bump=.4) if "quern" in i else WALL)
         if i.startswith("patch"): o = lathe(0, 0, 0, [(.29, 0), (.285, .012), (.2, .02)], mat("#6f5439", bump=.7, scale=5)); s_ = -1 if i.endswith("a") else 1; o.rotation_euler = (0, math.radians(90) * s_, 0); o.location = V(s_ * .088, .37, b["z"]); continue
         if i.endswith("nail"): continue
+        if i.endswith("lambstraw"): lathe(b["x"], 0, b["z"], [(.5, 0), (.44, .05), (.34, .09), (.24, .05), (.1, .02), (.01, .02)], mat("#c9ad6a", bump=1, scale=45, var=.25), 1, .92, 0, .05); continue
         if i.endswith(("bowl", "dish")): k = b["w"] / .8; lathe(b["x"], 0, b["z"], [(.2 * k, 0), (.36 * k, .14 * k), (.4 * k, .22 * k), (.37 * k, .22 * k), (.3 * k, .08 * k), (.01, .06 * k)], mat("#7d5533", bump=.3, scale=12), 1, .72); continue
         if i.endswith("jar") or i == "zir": lathe(b["x"], 0, b["z"], [(.1, 0), (.22, .2), (.25, .42), (.17, .6), (.1, .66), (.13, .72)], mat("#9c5f3e", bump=.3)); continue
         if i.endswith("hearth"):
@@ -120,7 +121,7 @@ def world(shut, sets, straw, keep):
         a = random.uniform(0, math.tau); dx, dz = math.cos(a) * L, math.sin(a) * L; n = len(v); v.extend([V(x - dz * .02 / L * .3, y0, z + dx * .02 / L * .3), V(x + dz * .02 / L * .3, y0, z - dx * .02 / L * .3), V(x + dx, y0 + up, z + dz)]); f.append((n, n + 1, n + 2))
     for _ in range(straw): bit(random.uniform(-26, 18), random.uniform(-40, -10.5), random.uniform(.12, .45), random.choice((0, .02, .05, .25)))
     for _ in range(500): bit(random.uniform(-4.5, -.2), random.uniform(-7.3, -.4), random.uniform(.03, .11), .008)
-    for _ in range(260): bit(-3.2 + random.gauss(0, .2), -4.4 + random.gauss(0, .2), random.uniform(.1, .25), random.uniform(.02, .06), .05)
+    for _ in range(420): a, d = random.uniform(0, math.tau), random.gauss(.37, .06); bit(-3.2 + math.cos(a) * d, -4.4 + math.sin(a) * d * .92, random.uniform(.1, .22), random.uniform(.0, .05), .07)
     mesh(v, f, mat("#cfae62"))
 AD, PZ = -3.4, -3.6
 def p(id, **k): s = AT[id]; k.setdefault("face", s["facing"]); f = k.pop("face"); person(s["x"], s["z"], f, **k)

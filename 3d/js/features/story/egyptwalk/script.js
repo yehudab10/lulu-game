@@ -16,7 +16,7 @@ const script = {
         road: walk("row", "noon", "out_atara", ["road1", "road2", "turn_back", "last"], "roof"),
         roof: walk("roof", "noon", "roof_atara", ["roof_chanan", "roof_over"], "see_lamb"),
         see_lamb: look("early", "atara_lamb", { lamb: "lamb", hadas: ["hadas_lamb", "crouch"] }, FRAMES.lamb, "crouch"),
-        see_bundle: look("early", "bundle_atara", { hadas: ["hadas_bundle", "sit"], grandpa: ["grandpa_mat", "sit"] }, FRAMES.bundle, "crouch"),
+        see_bundle: look("early", "bundle_atara", { hadas: ["hadas_bundle", "sit"], grandpa: ["grandpa_sits", "sit"] }, FRAMES.bundle, "crouch"),
         see_chanan: look("early", "atara_chanan", { chanan: "chanan_door" }, FRAMES.chanan),
         see_straw: look("sunrise", "straw1", { woman: ["woman", "bow"] }, FRAMES.straw, "carry"),
         see_doors: look("sunrise", "atara_back", { meryt: "meryt_back" }, FRAMES.doors),

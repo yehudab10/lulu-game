@@ -23,7 +23,7 @@ One room each, the same room twice, the second one mirrored; between them THE WA
 |---|---|---|---|
 | **THE BOWL**, wood, wide, one crack sewn with cord | 80 x 55 x 22 cm | goes on the road in her arms | a dish, 26 cm |
 | **THE BUNDLE**, thirty years tied: linen gone gray, a knot like a fist | 50 cm | Hadas's chair | **THE CHEST**, plain boards, 70 x 45 x 42 cm; one thing in it |
-| Grandpa's mat · Hadas's mat · the mats of the others | 1.8 x 0.7 · 1.25 x 0.65 | reeds, edges worn | the one mat, 1.5 x 1.3 |
+| Grandpa's bench of mud brick, his mat on it (such benches were found (1)) · Hadas's mat · the mats of the others | 1.8 x 0.72 x 0.35 · 1.25 x 0.65 | reeds, edges worn | the one mat, 1.5 x 1.3 |
 | the lamb's straw at the foot of Hadas's mat, the rope tied to the mat | 85 cm | from scene 5 on **a round hollow, and nobody in it** | |
 | grinding stone on a mud block | 50 x 60 x 38 cm | | the same, clean and dry |
 | water jar behind the stair, red clay | 75 cm | | the same |
@@ -36,7 +36,7 @@ One room each, the same room twice, the second one mirrored; between them THE WA
 
 From inside, at a child's height, against the red sky (`door_in`); from the alley along the row (`door_out`), where the men stand at the other doors. Three strokes: one on each post at chest height, one on the beam. **Dry, brown-red `#64180D`, brushed with a bunch of hyssop, so one sees the single stalks at the ends. No splash, no drop, nothing on the ground, and the camera doesn't go closer.** Four doors of the seven have it: Atara's, the old couple's, the many children's, the two brothers'.
 
-⚠️ **Open, for the rabbi:** whether it was on the inside or the outside of the door is disputed in the Mechilta (says the facts session). So the strokes are a part of their own in the table, three times: `marks_in`, `marks_out`, `marks_jamb` (on the thickness of the opening, seen from both sides). **Use one.** Changing it costs nothing.
+**Decided for now: inside,** after Rashi on Shemos 12:13 (`marks_in`). ⚠️ **For the rabbi:** the Mechilta has other opinions (says the facts session). So the strokes are a part of their own in the table, three times: `marks_in`, `marks_out`, `marks_jamb` (on the thickness of the opening, seen from both sides). **Use one.** Changing it costs nothing. With the inside version the alley picture shows the men at their doors and no strokes.
 
 ## The meal in scene 6
 

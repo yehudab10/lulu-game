@@ -6,6 +6,7 @@ One row of seven mud-brick houses, two of them with an inside, a field of broken
 
 | Read | What is in it |
 |---|---|
+| [look-room.md](look-room.md) | **for the look session:** the room, things, lights and cameras in its own coordinates |
 | [2-inside.md](2-inside.md) | both rooms, every thing with its size; the door with its marks; the meal; **one open question for the rabbi** |
 | [3-people.md](3-people.md) | clothes, faces, the crowd |
 | [4-light.md](4-light.md) | seven pictures, where sun and moon stand in every scene |
