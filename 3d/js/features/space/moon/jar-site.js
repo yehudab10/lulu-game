@@ -1,14 +1,14 @@
 // features/space/moon/jar-site.js: 🫙 the jars that people of the site left up there: found when nobody else's is waiting (or the relay has none to give), one a trip, each once. And what is said about jars (3d/docs/words.md: a character's mouth).
 /** s: its own number for good (the save has them) · th: jar-data.js › THINGS · u: who · t: the note, in their own words · at: where (metres) */
 export const SITE_JARS = [
-    { s: 1, th: 0, u: "Faivish", t: "This button holds nothing. I checked. There's always one piece left over and this time it's a button. Also I painted the bottom of the ship. Nobody ever looks. Did you look?", at: [6.5, 31.5] },
-    { s: 2, th: 5, u: "Mrs. Besen", t: "A slice for the next one. Don't eat it, it's from the winter. I won't say which winter. And wipe your boots before you go back in. I'll know.", at: [21, 16.5] },
-    { s: 3, th: 3, u: "Zanvil", t: "They said nobody will ever read this. So here it is: I lost the list in March. I just wave everybody in. Now you know, and the moon knows.", at: [-19.5, 36] },
-    { s: 4, th: 6, u: "Mrs. Tzenner", t: "ONE sock. It was in the suit when they gave it back to me. It isn't mine. If you are missing one, come to the office and we will not discuss it.", at: [-6.5, 41] },
-    { s: 5, th: 1, u: "Reb Zev", t: "My grandson asked me what there is up there. I told him, whatever you bring. So he sent a marble. He has eleven more. He counted them twice.", at: [28, 31] },
-    { s: 6, th: 7, u: "Breindy", t: "He sat on the shelf in the gift shop for two years and nobody bought him. I thought, he should get out a little. Tell him he looks good.", at: [-28, 26] },
-    { s: 7, th: 2, u: "Mr. Vayter", t: "People ask me what it cost. Nobody asks if I was scared. I was. I ate four of these on the way up. This is number five. You have it.", at: [11, 43] },
-    { s: 8, th: 4, u: "Getzel", t: "This isn't from the moon. It's from my field. It broke my plow, so I wanted it as far away as possible. Please leave it there.", at: [-24, 47] },
+    { s: 1, th: 0, u: "Faivish", t: "This button holds nothing. I checked. Also I painted the bottom of the ship. Nobody ever looks at the bottom. Did you look?", at: [6.5, 31.5] },
+    { s: 2, th: 5, u: "Mrs. Besen", t: "A slice for the next one. Don't eat it, it's from the winter. I won't say which winter. And wipe your boots. I'll know.", at: [21, 16.5] },
+    { s: 3, th: 3, u: "Zanvil", t: "They said nobody will ever read this. So: I lost the list in March. I just wave everybody in. Now you know, and the moon knows.", at: [-19.5, 36] },
+    { s: 4, th: 6, u: "Mrs. Tzenner", t: "ONE sock. It was in the suit when they gave it back to me. Missing one? Come to the office and we will not discuss it.", at: [-6.5, 41] },
+    { s: 5, th: 1, u: "Reb Zev", t: "My grandson asked me what there is up there. I said, whatever you bring. So he sent a marble. He has eleven more. He counted.", at: [28, 31] },
+    { s: 6, th: 7, u: "Breindy", t: "He sat in the gift shop for two years and nobody bought him. I thought, he should get out a little. Tell him he looks good.", at: [-28, 26] },
+    { s: 7, th: 2, u: "Mr. Vayter", t: "People ask what it cost. Nobody asks if I was scared. I was. I ate four of these on the way up. This is number five. You have it.", at: [11, 43] },
+    { s: 8, th: 4, u: "Getzel", t: "This isn't from the moon. It's from my field. It broke my plow, so I wanted it far away. Please leave it there.", at: [-24, 47] },
 ];
 export const siteJar = s => SITE_JARS.find(j => j.s === s) || null;
 

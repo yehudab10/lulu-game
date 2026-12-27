@@ -92,8 +92,8 @@ export function noteWhy(text) {
     if (T.some(bad) || joined(P, w => (bad(w) && w.length > 2) || /fuck|nigger|faggot/.test(w) || (HARD.has(w) && rude(w))) || /\b(?:69|420|1488)\b/.test(f)) return "words";
     if (joined(P, w => MILD.has(w))) return "mean"; if (T.some(w => MILD.has(w) || MILD.has(w.replace(/s$/, ""))) && !/\bto die for\b/.test(say1)) return "mean";
     if (MEAN.test(say1) || MEAN.test(say1.replace(/[a-z]+\d[a-z0-9]*/g, letters))) return "mean";
-    if (digits(P) > 6) return "numbers"; if (PLACE.test(say1) || PLACE.test(flat)) return "place"; if (PERSON.test(flat) || PERSON.test(say1) || NAMED.test(bare)) return "person"; if (why) return why;
-    if (HANDLE.test(flat) || HANDLE.test(say1) || T.some(w => SITE.has(w) || LONG.some(x => w.includes(x))) || joined(P, w => SITE.has(w))) return "link"; if (MONEY.test(say1)) return "coins"; return "";
+    if (digits(P) > 6) return "numbers"; if (HANDLE.test(flat) || HANDLE.test(say1) || T.some(w => SITE.has(w) || LONG.some(x => w.includes(x))) || joined(P, w => SITE.has(w))) return "link"; if (PLACE.test(say1) || PLACE.test(flat)) return "place"; if (PERSON.test(flat) || PERSON.test(say1) || NAMED.test(bare)) return "person"; if (why) return why;
+    if (MONEY.test(say1)) return "coins"; return "";
 }
 /** What the paper says to her. Her text stays where it is. */
 export const WHY = {

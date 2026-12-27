@@ -71,7 +71,7 @@ export function words(r, d) {
     if (J.arm && J.own && T.still > 0.45) return [JL.leave, () => { const x = m.x + Math.sin(m.yaw) * 0.5, z = m.z + Math.cos(m.yaw) * 0.5; if (!may(x, z)) { U.talk(["L", JL.spot]); return; } T.act = new Leave(r, x, z); }]; return null;
 }
 /** What stands in the way of leaving one is said by somebody, before she has written a word */
-function begin(r) { const no = !N.named() ? JL.noname : !J.net ? JL.nonet : J.net.mine >= NOTE.waiting ? JL.full : null; if (no) { U.talk(["L", no]); return; } T.act = new Fill(r); }
+function begin(r) { const no = !N.named() ? JL.noname : !J.net ? JL.nonet : J.net.mine >= NOTE.waiting ? JL.full : null; if (no) { U.talk(["L", no]); if (no === JL.nonet) J.asked = J.t = 0; return; } T.act = new Fill(r); }
 
 // ══ what they share: she turns to it, dips, has it in both hands ══
 class Act {

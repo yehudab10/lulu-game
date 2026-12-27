@@ -33,7 +33,7 @@ export async function sendReports() { const d = D(), N = await import("./jar-net
 /** 📱 Somebody opened hers: one row in the phone, once, no more. l = [{ i, by }] */
 export async function tell(l) {
     if (!l || !l.length) return 0; const { NEWS } = await import("./jar-site.js"), N = await import("./jar-net.js"), d = D(), fresh = l.filter(n => !JK.posted.includes(n.i));
-    for (const n of fresh) { JK.posted.push(n.i); const by = n.by && !(ctx.accounts && ctx.accounts.hideNames) && !hidden({ i: 1, u: n.by }) ? n.by : ""; try { ctx.phone.inbox.post({ from: NEWS.from, emoji: NEWS.emoji, color: NEWS.color, msg: by ? NEWS.line(by) : NEWS.some, thread: "moonjars" }); } catch (e) { /* no phone */ } d.out = d.out.filter(q => q.i !== n.i); }
+    for (const n of fresh) { JK.posted.push(n.i); const by = n.by && !(ctx.accounts && ctx.accounts.hideNames) && !hidden({ i: 1, u: n.by }) ? n.by : ""; try { ctx.phone.inbox.post({ from: NEWS.from, emoji: NEWS.emoji, color: NEWS.color, msg: by ? NEWS.line(by) : NEWS.some, thread: NEWS.from, need: true }); } catch (e) { /* no phone */ } d.out = d.out.filter(q => q.i !== n.i); }
     if (fresh.length) saveSoon(); await N.told(l.map(n => n.i)); return fresh.length;
 }
 // (once a time she plays, and only if one of hers stands up there: has somebody found it?)
