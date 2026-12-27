@@ -437,6 +437,22 @@ function handleNotes(req, res, pathname) {
   });
 }
 const N_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-frame-options": "DENY" };
+// --- 🎙️ voice chat's helper-server credentials (voice.mjs, ci/voice) --------------------------------------------------
+// Dev / test only: VOICE_TURN=1 switches it on. There is no key here and Cloudflare is never asked: VOICE_ICE='[…]' is what "Cloudflare" answers
+// (default: a made-up turn.cloudflare.com entry), VOICE_ICE=down = it refuses. VOICE_CFG='{"perPlayerDay":2}' changes the numbers.
+let voiceP = null;
+function voiceReg() {
+  if (!voiceP) voiceP = acctReg().then((A) => Promise.all([import("./voice.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:");
+    if (!q || !A) return null;
+    const fake = async () => { const v = process.env.VOICE_ICE; if (v === "down") return new Response("no", { status: 500 });
+      return new Response(JSON.stringify({ iceServers: v ? JSON.parse(v) : [{ urls: ["stun:stun.cloudflare.com:3478"] }, { urls: ["turn:turn.cloudflare.com:3478?transport=udp", "turns:turn.cloudflare.com:443?transport=tcp"], username: "local", credential: "local" }] }), { status: 201 }); };
+    return Object.assign(m.createVoice(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), on: () => (process.env.VOICE_TURN != null ? process.env.VOICE_TURN === "1" : !!w.WORLD.voiceTurn),
+      keys: () => ({ id: "local-key-id", token: "not-a-real-token-local" }), fetch: fake, config: JSON.parse(process.env.VOICE_CFG || "{}") }), { ask: m.ask, othersIn: m.othersIn, isOn: () => (process.env.VOICE_TURN != null ? process.env.VOICE_TURN === "1" : !!w.WORLD.voiceTurn) });
+  }));
+  return voiceP;
+}
+
 // --- 📺 players' ads in Times Square-ish (ads.mjs, ci/adspend) ---------------------------------------------------------
 // Dev / test only: ADS_ON=1 / 0 sets the switch here (production: world.mjs › WORLD.ads); its clock is /plaques/_clock's.
 let adsP = null;
@@ -695,6 +711,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/world/")) { handleWorld(req, res, pathname); return; }
   if (pathname.startsWith("/wear/")) { handleWear(req, res, pathname); return; }
   if (pathname.startsWith("/shops/") || pathname.startsWith("/stocks/")) { handleShops(req, res, pathname); return; }
+  if (pathname === "/voice/usage" && req.method === "GET") { voiceReg().then((V) => (V ? sendBoard(res, 200, V.usage()) : sendBoard(res, 404, { error: "no voice here" }))).catch(() => sendBoard(res, 500, { error: "voice" })); return; }
   if (pathname.startsWith("/ads/")) { handleAds(req, res, pathname); return; }
   if (pathname.startsWith("/ideas/")) { handleIdeas(req, res, pathname); return; }
   if (pathname === "/.well-known/openid-configuration" || pathname === "/.well-known/jwks.json") {          // 🪪 (relay-id.mjs, with a key pair of this process's own)
@@ -890,6 +907,18 @@ function handleConnection(ws) {
         sendJson(ws, res.reply);
         if (res.change) broadcast(set, ws, res.change);
         if (res.save) { roomSaved.set(ws._room, JSON.parse(JSON.stringify(w.dumpMarks()))); count("save"); }
+        return;
+      }
+
+      case "vt": {
+        // 🎙️ a credential for the helper server, for somebody in a party's room with somebody else (voice.mjs)
+        if (!joined || ws._meta.lo) return;
+        ws._cs = ws._cs || {};
+        voiceReg().then(async (V) => {
+          if (!V) return;
+          const a = V.ask(msg, { room: ws._room, others: V.othersIn([...set].filter((m) => m._meta && m._meta.id && !m._meta.lo).map((m) => m._meta.name), ws._meta.name), slot: ws._cs, on: V.isOn() }, Date.now());
+          if (a) sendJson(ws, a.reply || await V.credential(a.body));
+        }).catch(() => sendJson(ws, { t: "vt", ok: 0, why: "down" }));
         return;
       }
 

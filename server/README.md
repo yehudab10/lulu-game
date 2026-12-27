@@ -322,3 +322,23 @@ others get it on their phones. The rules an app is held to are `3d/js/features/a
 - **The log**: `/apps/log?after=N`, public and read-only: app ids, usernames, preset reasons, an app's name once it is approved. The workflow
   `.github/workflows/app-log.yml` pulls it every 3 hours into the branch `app-log` (`scripts/app-log.mjs`). No key; nobody waits for it.
 - **Tests**: `node server/test-apps.mjs`. By hand: `APPS=1 APPS_STAFF='{"SomeName":"admin"}' node server/local-relay.js`.
+
+## 🎙️ Voice: credentials for the helper server (`voice.mjs`, ci/voice)
+
+Friends in a group talk straight from browser to browser; the call set-up rides as sealed reliable events (`r`), so the relay needs no change
+for that and can't read it. Only when a direct connection fails does a browser ask for a short-lived credential for Cloudflare Realtime's TURN server.
+
+- **Message** (in a party's room `LP3…` only): `{ t: "vt", pid, sec }` → `{ t: "vt", ok: 1, ice, ttl }` or `{ t: "vt", ok: 0, why }`
+  (`off alone who wait day full down`). The Room checks that somebody else is there; the Board checks the account, counts, and asks Cloudflare.
+- **Switch:** `WORLD.voiceTurn` (`world.mjs`), ships 0. Off, or without the secrets, calls simply stay direct.
+- **Secrets** (the coordinator sets them, `npx wrangler secret put …`): `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` (dashboard → Realtime → TURN → Create). Never in
+  code, logs or tests; a request that failed is never logged.
+- **Limits** (`CONFIG`): a credential lives one hour · 6 a player a day (asking again gives the same one) · counted in full when made, 0.1 GB per friend in the room
+  (a voice is about 0.025 GB an hour) · nobody gets one past 20 GB a day or 200 GB a month. Free is 1,000 GB a month, then $0.05 a GB.
+- **Kept:** `voice_days` (day, MB counted, how many) and `voice_who` (a hash per player per day with a count, deleted the next day).
+- **See it:** `GET /voice/usage` → `{ on, month, gb, monthGb, dayGb, capDayGb, n }`.
+- **What the count can't promise:** it counts voices. Somebody with a changed copy of the game could send other data through a credential given to them; Cloudflare
+  allows one allocation 50–100 Mbit/s (≈ 20–45 GB in an hour) and can't cap a credential by size. So look at the real number in the dashboard (Realtime → TURN) after
+  switching it on, and set a Cloudflare billing notification at the lowest amount. If the real number runs ahead of `/voice/usage`: `voiceTurn: 0` + deploy, and delete the
+  TURN key (its credentials then stop working). A check that reads the real number itself needs a third secret (a token with Account Analytics: Read): not built.
+- **Tests:** `node server/test-voice.mjs` (no key, never asks Cloudflare). Local relay: `VOICE_TURN=1`, `VOICE_ICE='[…]'` / `down`, `VOICE_CFG='{…}'`.
