@@ -92,7 +92,7 @@ export function step(dt, cam) {
     const a = performance.now(), me = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z }, L = ST.L = online() || Net.netDebug.fake ? Net.here(dt) : [];
     // a landing place of her own, once she knows who else is there
     if (now() - S.born > 1.2 && (Net.inRoom() || Net.netDebug.fake)) { const uid = Net.myUid(), s = mySlot(uid, L.map(N => [N.slot, N.uid]), ST.slot); if (uid) ST.slot = s; }
-    hers(S); laid(S, L, r); apart(L, me, M.on); S.folk.step(dt, L, me, cam);
+    laid(S, L, r); apart(L, me, M.on); S.folk.step(dt, L, me, cam);
     // their ships: down out of the black as they land, up again as they go
     if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } S.ships.step(me); }
     // prints: not more than three times a second, the mesh is written anew each time
@@ -102,8 +102,6 @@ export function step(dt, cam) {
     if (ST.flag && M.on) { ST.noteT = (ST.noteT || 0) + dt; if (!ST.noteAt && ST.noteT > 2) { ST.noteAt = now(); ST.noteT = 0; note(G); S.putT = 20; } } if (!S.putT && M.on && now() - S.born > 25) S.putT = 0.01; if (S.putT > 0 && (S.putT -= dt) <= 0) { S.putT = -1; put(G); } if (r.phase === "m_in" && !S.last) { S.last = true; if (ST.noteAt) note(G); if (ST.flag) put(G); }
     const ms = performance.now() - a; ST.cost += (ms - ST.cost) * 0.05; ST.peak = Math.max(ST.peak, ms);
 }
-/** Her own flag is there.js' (it plants it, draws it, saves it): here only that it stands, and where */
-function hers(S) { if (!There.flagOf || ST.byHand) return; const f = There.flagOf(), k = f ? flagOut(f) : ""; if (k === S.hers) return; S.hers = k; planted(k ? Object.assign(f, { t: (ctx.space.moon.S && ctx.space.moon.S.flag) || wall() }) : null); }
 /** Everybody's picnic is at the same place. Somebody has spread her cloth there and she hasn't: then that one lies there, till she brings hers */
 function laid(S, L, r) { const want = L.some(N => N.cloth && !N.inside) && !(There.T.r === r && There.T.cloth); if (want === !!S.cloth) return; if (want) { S.cloth = new Spread(S.G, SPOT.picnic, There.table.seats[0].yaw, 0); S.cloth.lie(); } else { S.cloth.dispose(); S.cloth = null; } }
 /** Two who stand in the same spot: on every screen the others give way a little, nobody is pushed */
@@ -112,4 +110,7 @@ function apart(L, me, on) { for (const N of L) { if (N.inside || N.act !== "walk
 for (const h of ["prerender", "prerenderView"]) hook(h, (dt, cam) => { if (!ST.hand && (ST.on || (RD.on && RD.on.moon))) try { step(dt || 0, cam || ctx.camera); } catch (e) { if (!ST.err) { ST.err = e; console.error("[moon] everybody", e); } } });
 if (ctx.space && ctx.space.moon) Object.assign(ctx.space.moon, { wire, wave });
 // (there.js asks `free` and `seated` here itself. The two files import each other: nothing of There may be read while this one loads)
-export const sharedDebug = { ST, Net, put, note, fetchList, layFlags, wireIn, SHOW };
+/** What is drawn of it: [draws, triangles], the live shadow of the nearest one counted twice (tools and tests; a sprite is a draw of two) */
+function bill() { const S = ST.on, l = {}; let d = 0, t = 0; if (!S) return null; const add = (k, o) => { let a = 0, b = 0; o.traverseVisible(m => { if (!(m.isMesh || m.isSprite) || !m.layers.test(ctx.camera.layers)) return; const g = m.geometry, n = m.isSprite ? 2 : (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); if (n) { a++; b += n; } }); if (!a) return; l[k] = [(l[k] ? l[k][0] : 0) + a, (l[k] ? l[k][1] : 0) + b]; d += a; t += b; };
+    for (const F of S.folk.F.values()) add("whole", F.obj); if (S.folk.cast) add("live shadow", S.folk.cast.obj); for (const m of S.G.obj.children) if (/^Moon_(light|dots|walkers_shade|ships|ship_near|shade|flags|first)$/.test(m.name)) add(m.name.slice(5), m); for (const O of S.folk.O.values()) { add("names", O.tag.sp); if (O.bub) add("names", O.bub.sp); } if (S.tag) add("names", S.tag.sp); return { draws: d, tris: Math.round(t), l }; }
+export const sharedDebug = { bill, ST, Net, put, note, fetchList, layFlags, wireIn, SHOW };
