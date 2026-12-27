@@ -22,10 +22,10 @@ module.exports = {
           await sleep(1300); let hit = await A.L(HITS); if (hit.length) { await sleep(1500); hit = await A.L(HITS); } t.check(`${how}, ${w} × ${h} ${d}: its own place`, !hit.length, hit.join(", ")); await t.shot(`voice-${how === "driving" ? "car" : "foot"}-${w}x${h}-${d}`);
         }
       }
-      // a controller: a TAP on View / CREATE is still the radio, HELD it's the microphone
-      if (await A.game(`ctx.foot.active`)) { await A.page.setViewportSize({ width: 640, height: 360 }); await A.L(`(window.__rad = 0, 1)`); await A.L(`import("./js/input.js").then(m => { window.__inp = m.input; const f = () => { if (m.input.pressed && m.input.pressed.radio) window.__rad++; requestAnimationFrame(f); }; f(); return 1; })`);
-        const m0 = await A.game(`ctx.voice.mic`); await t.hold(8); await sleep(150); await t.hold(8, 0); await sleep(700); t.check("a tap on View: the radio, not the microphone", await A.L(`window.__rad`) > 0 && await A.game(`ctx.voice.mic`) === m0);
-        const r0 = await A.L(`window.__rad`); await t.hold(8); await sleep(1200); await t.hold(8, 0); await sleep(500); t.check("held: the microphone, not the radio", await A.game(`ctx.voice.mic`) === "off" && m0 === "live" && await A.L(`window.__rad`) === r0, m0); await A.game(`(ctx.voice.tap(), 1)`); await sleep(900); }
+      // a controller: a TAP on L3 is still the phone, HELD it's the microphone
+      if (await A.game(`ctx.foot.active`)) { await A.page.setViewportSize({ width: 640, height: 360 }); await A.L(`(window.__rad = 0, 1)`); await A.L(`import("./js/input.js").then(m => { window.__inp = m.input; const f = () => { if (m.input.pressed && (m.input.pressed.phone || m.input.pressed.map)) window.__rad++; requestAnimationFrame(f); }; f(); return 1; })`);
+        const m0 = await A.game(`ctx.voice.mic`); await t.hold(10); await sleep(150); await t.hold(10, 0); await sleep(700); t.check("a tap on L3: the phone, not the microphone", (await A.game(`!!ctx.phone.isOpen`) || await A.L(`window.__rad`) > 0) && await A.game(`ctx.voice.mic`) === m0); await A.game(`(ctx.phone.closePhone(), 1)`); await sleep(900);
+        const r0 = await A.L(`window.__rad`); await t.hold(10); await sleep(1200); await t.hold(10, 0); await sleep(500); t.check("held: the microphone, not the phone", await A.game(`ctx.voice.mic`) === "off" && m0 === "live" && await A.L(`window.__rad`) === r0, m0); await A.game(`(ctx.voice.tap(), 1)`); await sleep(900); }
       t.check("the game's own sound is awake after all that", await A.L(`import("./js/audio.js").then(m => m.audio.ready && !m.isMuted())`));
       // in 👯: she and her friend
       await A.page.setViewportSize({ width: 390, height: 844 }); await A.game(`(ctx.phone.openPhone("owparty"), 1)`); await sleep(1800); t.check("👯 shows my microphone and my friend's", await A.L(`!!document.getElementById("vcMe") && document.querySelectorAll("#lpApp [data-vc]").length === 1`)); await t.shot("voice-party");

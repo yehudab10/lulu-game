@@ -1,6 +1,6 @@
 // features/voice — 🎙️ VOICE CHAT IN A GROUP (ci/voice; the owner, 2026-12-27: "if friends are in the same party there will be a voice chat button that's
-// push to mute"). This file is the part a player sees: the round microphone beside 📱 (only with somebody else in the group), the key (K · hold View /
-// CREATE on a controller), the marks in 👯, the settings. The calls are in call.js and are loaded when a group forms.
+// push to mute"). This file is the part a player sees: the round microphone beside 📱 (only with somebody else in the group), the key (K · hold L3
+// on a controller), the marks in 👯, the settings. The calls are in call.js and are loaded when a group forms.
 //   • WEBSITE ONLY: gate.js. In the iPhone app none of this exists.
 //   • Nothing connects and the browser is asked for nothing before her first tap. After that the choice is kept on this device: she joins muted and hears
 //     the others. Tap = the microphone is on, tap again = it's really off (given back to the browser, not just silent).
@@ -160,7 +160,7 @@ function step() {
     if (av && !C) load();
     // (she joined once: from then on she is in as soon as there is somebody, muted)
     if (av && C && !C.V.on && prefs.joined && !asleep && can().call && performance.now() - tried > 3000) { tried = performance.now(); C.join().then(ok => { if (ok) named(); }); }
-    input.onSelectHold = av ? tap : null;
+    input.onStickHold = av ? tap : null;
     // (a screen of the group's own — the lobby, the results — has no HUD: the button stands by itself in the corner there)
     if (btn) { const hud = document.getElementById("hud"), alone = av && !!hud && hud.classList.contains("hidden") && /^party/.test(ctx.state), at = alone ? document.body : document.querySelector("#hud .hud-tr"); if (at && btn.parentNode !== at) { btn.classList.toggle("alone", alone); if (alone) at.appendChild(btn); else at.insertBefore(btn, at.firstChild); } }
     paint();
