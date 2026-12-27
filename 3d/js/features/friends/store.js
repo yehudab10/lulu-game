@@ -68,14 +68,17 @@ export function removeFriend(fid) {
     newBell();
     return true;
 }
+/** fn() after every change of who is blocked, also one that came from the server (features/voice ends a call that moment). */
+export const blockHooks = [];
+export function blocksChanged() { for (const f of blockHooks) { try { f(); } catch (e) { console.error("[friends] block", e); } } }
 /** Block: removed, and a request from them is never shown again. */
 export function block(fid, name) {
     const f = friend(fid);
     if (f) removeFriend(fid);
     if (FID_RE.test(fid) && !isBlocked(fid)) { S.blocked.push({ f: fid, n: validName(name) ? name : (f && f.n) || "", at: Date.now() }); if (S.blocked.length > BLOCK_CAP) S.blocked.shift(); }
-    saveSoon();
+    saveSoon(); blocksChanged();
 }
-export function unblock(fid) { const i = S.blocked.findIndex(x => x.f === fid); if (i >= 0) { S.blocked.splice(i, 1); saveSoon(); } }
+export function unblock(fid) { const i = S.blocked.findIndex(x => x.f === fid); if (i >= 0) { S.blocked.splice(i, 1); saveSoon(); blocksChanged(); } }
 export function setJoin(v) { if (JOIN.includes(v)) { S.join = v; saveSoon(); } }
 // (onHide: features/friends/index.js — going 🙈 offline takes a fresh ghost in the everyone world, so a friend's screen can't
 //  keep putting her name over the car it saw a minute ago)

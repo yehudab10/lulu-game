@@ -8157,7 +8157,9 @@ no unless the page is surely a website; in the app `ctx.voice` is null, `call.js
 - **Muted unless she taps to talk:** `openMic()` has one caller, `tap()` when she is already in. `quiet()` mutes her on a lost line, the page put away, another microphone. A new leader touches neither the calls nor a microphone.
 - **Who calls:** the smaller uid. No answer in 12 s → a credential for the helper server if the relay gives one, once more; then "can't reach", and again after 16–60 s. A hiccup over 4 s → the same
   call on another road (ICE restart). A friend whose line to the relay closed is let go of after 20 s; leaving, switching off and `pagehide` end everything at once.
-- **Blocks:** a blocked friends-id gets no key, no answer and no call. Both sides must agree, so one block is enough. Nobody can unmute anybody: there is no message for it.
+- **Blocks: one rule, `call.js › may(uid)`**, asked before every key, message, connection object, microphone track and sound, and over everybody ten times a second + when the list changes
+  (`friends/store.js › blockHooks`): her friends-id is KNOWN (every message carries it; `vf` asks for it; unknown = no), it isn't on my list, my list is whole (`friends/server.js › blocksReady`: the server
+  has answered once on this page), and she hasn't said no. Keys go to one friend at a time, never to the group. A block in the middle: my end closes at once and a sealed `x` closes hers. Test `voiceblock`. Nobody can unmute anybody: there is no message for it.
 - **Sound:** friends go beside the game's sound (their own gain → the speakers), so Sound off doesn't silence them; `audio.js › duckVoice(k)` steps the game back to half while somebody talks. After the
   microphone opens or closes the game's sound is woken three times (an iPhone changes its audio route).
 - **Limits of the helper server:** `server/README.md` › Voice. **Party parity:** it is a group's own thing; alone there is none. Shabbos doesn't stop it (players talk, not Lulu); Dina's mode has no group.
