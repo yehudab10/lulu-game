@@ -13,8 +13,9 @@ const INIT = uid => `if (!sessionStorage.getItem("luluPartyUid")) sessionStorage
 const WATCH = u => `(() => { clearInterval(window.__w); const W = window.__seen = { pc: 0, heard: 0, sent: 0 }, V = __lulu3d.ctx.voice; window.__w = setInterval(() => { const C = V._c(); if (!C) return; const Q = C.V.peers.get("${u}"); if (!Q) return;
   if (Q.pc) W.pc++; if (Q.src || Q.track) W.heard++; if (Q.sender && Q.sender.track) W.sent++; }, 20); return 1; })()`;
 const TALK = `ctx.voice.tap().then(() => ctx.voice.mic === "live" ? 0 : ctx.voice.tap()).then(() => 1)`;
-const heard = (P, u, ms = 2600) => P.L(`new Promise(r => { let m = 0; const t = setInterval(() => { const q = __lulu3d.ctx.voice.debug().peers.find(p => p.uid === "${u}"); m = Math.max(m, q ? q.lvl : 0); }, 60); setTimeout(() => { clearInterval(t); r(m); }, ${ms}); })`);
 const BLOCK = (f, on = true) => `import("./js/features/friends/store.js").then(m => { m.${on ? "block" : "unblock"}(${JSON.stringify(f)}, "Kugel Kid"); return m.isBlocked(${JSON.stringify(f)}); })`;
+/** "She is heard": waits for real sound (the same loudness as ever), up to 12 s: a machine with twelve pages on it plays in bits. */
+const hears = (P, u) => P.L(`new Promise(r => { let m = 0; const end = Date.now() + 12000, t = setInterval(() => { const q = __lulu3d.ctx.voice.debug().peers.find(p => p.uid === "${u}"); m = Math.max(m, q ? q.lvl : 0); if (m > 0.012 || Date.now() > end) { clearInterval(t); r(m); } }, 60); })`);
 module.exports = {
   name: "voiceblock", fast: "real", viewport: VP, query: Q, save2d: save("Kugel Kid"), save3d: LOW,
   async run(t) {
@@ -25,7 +26,7 @@ module.exports = {
       if (SLOW) for (const P of G) { const c = await P.page.context().newCDPSession(P.page); await c.send("Emulation.setCPUThrottlingRate", { rate: SLOW }); }
       await Promise.all([H, a, b].map(P => P.until(`ctx.voice && ctx.voice.available && ctx.party.players.length === 3`, "three together", 90000))); const fa = await a.game(`ctx.player.id()`);
       const start = () => Promise.all([a.L(WATCH(B)), b.L(WATCH(A))]), clean = async what => { const [x, y] = await Promise.all([a, b].map(P => P.L(`window.__seen`))); t.check(`${what}: nothing between A and B on either page, not for a moment`, [x, y].every(s => !s.pc && !s.heard && !s.sent), JSON.stringify({ A: x, B: y })); };
-      const others = async what => { const h = await Promise.all([heard(H, A), heard(H, B), heard(a, uh), heard(b, uh)]); t.check(`${what}: everybody else goes on`, h.every(x => x > 0.012), JSON.stringify(h)); };
+      const others = async what => { const h = await Promise.all([hears(H, A), hears(H, B), hears(a, uh), hears(b, uh)]); t.check(`${what}: everybody else goes on`, h.every(x => x > 0.012), JSON.stringify(h)); };
       // 1. blocked before; A is in and talks, B comes after her
       await b.L(BLOCK(fa)); await H.game(TALK); await a.game(TALK); await a.until(`${st(uh)} === "on"`, "A and H", 40000); await start(); await b.game(TALK); await b.until(`${st(uh)} === "on"`, "B and H", 40000); await sleep(9000); await clean("B joins after A, whom she blocked"); await others("…");
       // 2. A in again, and her id isn't in her snapshots yet (it comes with a page's first real frames; a big update leaves it out)
@@ -33,7 +34,7 @@ module.exports = {
       await b.L(`(() => { const N = __lulu3d.ctx.party._debug.N, V = __lulu3d.ctx.voice; V.leave(); const p = N.players.get("${A}"); if (p && p.x) delete p.x.fid; return 1; })()`); await start(); await a.L(`(__lulu3d.ctx.voice.prefs.joined = false, 1)`);
       await Promise.all([a, b].map(P => P.game(TALK))); await b.until(`${st(uh)} === "on"`, "B and H", 40000); await a.until(`${st(uh)} === "on"`, "A and H", 40000); await sleep(9000); await clean("A's friends-id is late"); await a.L(`(clearInterval(window.__hide), __lulu3d.ctx.party.setX("fid", ${JSON.stringify(fa)}), 1)`); await others("…");
       // 3. lifted: they talk; then blocked in the middle of it
-      await b.L(BLOCK(fa, false)); await Promise.all([a.until(`${st(B)} === "on"`, "lifted: A hears of it", 60000), b.until(`${st(A)} === "on"`, "lifted: a call", 60000)]); await Promise.all([a, b].map(P => P.game(`ctx.voice.mic === "live" ? 1 : ${TALK}`))); t.check("the block is lifted: they hear each other", await heard(a, B, 4000) > 0.012 && await heard(b, A, 4000) > 0.012);
+      await b.L(BLOCK(fa, false)); await Promise.all([a.until(`${st(B)} === "on"`, "lifted: A hears of it", 60000), b.until(`${st(A)} === "on"`, "lifted: a call", 60000)]); await Promise.all([a, b].map(P => P.game(`ctx.voice.mic === "live" ? 1 : ${TALK}`))); t.check("the block is lifted: they hear each other", await hears(a, B) > 0.012 && await hears(b, A) > 0.012);
       const gone = `(() => { const Q = __lulu3d.ctx.voice._c().V.peers.get("${A}"); return !Q || (!Q.pc && !Q.track); })()`; await b.L(BLOCK(fa)); t.check("blocked in the middle of a call: it is over on her page in that moment", await b.L(gone)); await a.until(`(q => !q || !q.pc)(${D}.peers.find(p => p.uid === "${B}"))`, "…and on the other one", 8000); await start(); await sleep(14000); await clean("…and it stays so"); await others("…");
       t.check("the blocked one sees a call that didn't work, no more", await a.game(`ctx.voice.kind("${B}")`) === "fail");
       // 4. while a call is just being set up: at once, a moment later, a moment after that
