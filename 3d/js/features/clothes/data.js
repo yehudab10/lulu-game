@@ -4,6 +4,7 @@
 // Always modest: long sleeves, skirts below the knee — the colours change, the cut doesn't.
 // Brands are PARODY names only (never a real label).
 
+import { NEWCUTS } from "./newcuts.js";
 /** The slots she wears, in the order the closet lists them. `mat` = the material on her model it recolours. */
 export const SLOTS = [
     { id: "top", icon: "👚", name: "Top", mat: "Top" },
@@ -141,6 +142,7 @@ PIECES.push(
     { id: "arcade_jacket", slot: "outer", shape: "cardigan", shop: "prize", prize: true, price: 0, color: "#7B1FA2", brand: "Dovid & Bubbe's", name: "The Prize Counter Jacket", icon: "🧥",
       line: "Two thousand tickets. Purple and gold. People will ask. She will tell them. At length." },
 );
+PIECES.push(...NEWCUTS);          // 👖 (ci/outfits)
 export const pieceById = id => PIECES.find(p => p.id === id) || null;
 /** Her own pieces (owned from the start, never sold). */
 export const OWN = PIECES.filter(p => p.shop === "own").map(p => p.id);

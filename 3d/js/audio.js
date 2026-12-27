@@ -56,7 +56,7 @@ export function unlockAudio() {
         if (!AC) return;
         ctx = window.__lulu3dAC || new AC();          // (made by her tap on the loading screen's ▶ PLAY: index.html)
         master = ctx.createGain();
-        master.gain.value = muted ? 0 : 0.9;
+        master.gain.value = muted ? 0 : 0.9 * vDuck;
         // a gentle safety limiter on everything WebAudio plays (ci/uisound): above −6 dBFS it squeezes 4:1 with a soft
         // knee — a crash on top of a horn on top of a siren never clips; normal play never reaches it
         try {
@@ -472,7 +472,18 @@ const fadeOuts = new Set();                // elements on their way out
 // had been "faded out" kept playing under the next one.
 const level = new WeakMap();
 let musicVol = MUSIC_VOL, fadeIn = false, fadeTimer = null, canFade = null, probing = false;
-function setVol(el, v) { level.set(el, v); try { el.volume = v; } catch (e) { /* read-only volume */ } }
+function setVol(el, v) { level.set(el, v); try { el.volume = mSources.has(el) ? v : v * vDuck; } catch (e) { /* read-only volume */ } }
+/** Friends are talking (features/voice): the whole game steps back a little under them. k 1 = as ever … 0.5. (A song that runs through the game's own chain is
+ *  already under the master: not twice. On an iPhone a song that doesn't can't be turned down at all: only the sounds step back there.) */
+let vDuck = 1;
+export function duckVoice(k = 1) {
+    k = Math.max(0.3, Math.min(1, +k || 1));
+    if (k === vDuck) return;
+    vDuck = k;
+    if (master && !muted) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.9 * k, ctx.currentTime, 0.06); }
+    for (const el of tracks.values()) if (!el.paused) setVol(el, volOf(el));
+}
+export const voiceDuck = () => vDuck;
 const volOf = el => (level.has(el) ? level.get(el) : MUSIC_VOL);
 /** Once: can this browser set an element's volume at all? (Asked a moment after the set: see `level`.) Until we know, no crossfades. */
 function probeVolume() {
@@ -629,7 +640,7 @@ export function musicMuffleInfo() {
 
 export function setMuted(m) {
     muted = m;
-    if (master) master.gain.value = m ? 0 : 0.9;
+    if (master) { master.gain.cancelScheduledValues(0); master.gain.value = m ? 0 : 0.9 * vDuck; }
     if (music) music.muted = m;
     for (const el of fadeOuts) el.muted = m;
 }

@@ -187,9 +187,10 @@ class Mate {
             this.person = q; this.pk = pk;
         }
         const o = this.person.obj, rt = this.rt;
+        if (ctx.voice && this.tag && this.uid) { const talk = ctx.voice.talking(this.uid); if (talk !== !!this.tk) { this.tk = talk; this.tag.set(this.name, this.tag.col, { talk }); } }
         // (she changed in the fitting room while I watched: her new outfit, in place)
         const ot = otOf(p);
-        if (ot !== this.ot && ctx.clothes) { this.ot = ot; ctx.clothes.dress(o, ot ? ctx.clothes.decode(ot) : {}); }
+        if (ot !== this.ot && ctx.clothes) { this.ot = ot; const put = () => ctx.clothes.dress(this.person.obj, this.ot ? ctx.clothes.decode(this.ot) : {}); if (!(this.placed && !this.leaving && rt.def && rt.def.mateChange && rt.def.mateChange(rt, this, put))) put(); }          // (mateChange: the clothes shop's spin)
         let walk = 0, bits = 0;
         if (this.leaving > 0) {
             // out through the door: walk to it, then gone

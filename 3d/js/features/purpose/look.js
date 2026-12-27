@@ -28,8 +28,9 @@ export function look(outfit) {
     const counts = {};
     for (const k of Object.keys(o || {})) {
         if (k === "jw") continue;          // (her jewelry: features/jewels)
-        const pl = pieceLook(o[k]);
-        pts += pl.p; kill = kill || pl.kill;
+        const whole = !!(pieceOf(o.top) || {}).whole; if (k === "skirt" && whole) continue;          // (under a dress: nobody sees it)
+        const pl = pieceLook(o[k]); if (k === "top" && whole) { if (pl.style === "luxury") lux++; counts[pl.style] = (counts[pl.style] | 0) + 1; }          // (one piece, two places)
+        pts += pl.p * (k === "top" && whole ? 2 : 1); kill = kill || pl.kill;
         if (pl.style === "luxury") lux++;
         counts[pl.style] = (counts[pl.style] | 0) + 1;
     }

@@ -322,3 +322,27 @@ others get it on their phones. The rules an app is held to are `3d/js/features/a
 - **The log**: `/apps/log?after=N`, public and read-only: app ids, usernames, preset reasons, an app's name once it is approved. The workflow
   `.github/workflows/app-log.yml` pulls it every 3 hours into the branch `app-log` (`scripts/app-log.mjs`). No key; nobody waits for it.
 - **Tests**: `node server/test-apps.mjs`. By hand: `APPS=1 APPS_STAFF='{"SomeName":"admin"}' node server/local-relay.js`.
+
+## 🎙️ Voice: credentials for the helper server (`voice.mjs`, ci/voice)
+
+Friends in a group talk straight from browser to browser; the call set-up rides as sealed reliable events (`r`), so the relay needs no change
+for that and can't read it. Only when a direct connection fails does a browser ask for a short-lived credential for Cloudflare Realtime's TURN server.
+
+- **Message** (in a party's room `LP3…` only): `{ t: "vt", pid, sec }` → `{ t: "vt", ok: 1, ice, ttl }` or `{ t: "vt", ok: 0, why }`
+  (`off alone who wait day full down blind`). The Room checks that somebody else is there; the Board checks the account, the two brakes below, and asks Cloudflare.
+- **Switch:** `WORLD.voiceTurn` (`world.mjs`), on since 2026-12-27. Off, or with one of the four values missing, calls simply stay direct.
+- **Worker secrets** (the coordinator sets them, `npx wrangler secret put …`; never in code, logs or tests, and a request that failed is never logged):
+  `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` (dashboard → Realtime → TURN → Create), `CF_ANALYTICS_TOKEN` (a token with ONLY Account Analytics: Read, for this account) and
+  `CF_ACCOUNT_ID` (the 32-character account id: no secret, but Cloudflare's usage question can't be asked without it).
+- **Brake 1, our count** (`CONFIG`): a credential lives 30 minutes · 12 a player a day (asking again gives the same one) · counted in full when made, 0.05 GB per friend in the room
+  (four times a real voice) · nobody gets one past 20 GB a day or 200 GB a month.
+- **Brake 2, the real number:** Cloudflare's GraphQL analytics (`callsTurnUsageAdaptiveGroups`, `sum.egressBytes`, the whole account) for this month and today, asked at most every
+  30 minutes and only while somebody asks for a credential. Same limits. No reading younger than 3 hours (refused, malformed, down) = no credentials. Over a limit: every credential
+  still alive is revoked, once each (one that failed is tried again the next time somebody asks), and nobody gets one until the number is under again.
+- **What is left:** the real number is looked at when somebody asks, and Cloudflare's analytics run a little behind. So a changed game could overshoot by what it can push through the
+  credentials it already has before the next look or their end (30 minutes; 50–100 Mbit/s per connection ≈ 11–22 GB each). The line is at 200 of 1,000 free GB for that reason. The free
+  allowance is shared with Cloudflare's SFU, which this game doesn't use. A billing notification at the lowest amount is still a good idea.
+- **Kept:** `voice_days` (day, MB counted, how many) · `voice_who` (a hash per player per day with a count, deleted the next day) · `voice_real` (the last reading) · `voice_live` (the random
+  user names of credentials still alive, not linked to a player; deleted when they run out).
+- **See it:** `GET /voice/usage` → `{ on, month, gb, dayGb, n, monthGb, capDayGb, real: { gb, dayGb, ageMin, fresh } | null }`.
+- **Tests:** `node server/test-voice.mjs` (no key, never asks Cloudflare). Local relay: `VOICE_TURN=1`, `VOICE_ICE='[…]'` / `down`, `VOICE_REAL_GB=250` / `down`, `VOICE_CFG='{…}'`.

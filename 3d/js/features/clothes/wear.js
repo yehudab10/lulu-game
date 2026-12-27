@@ -9,7 +9,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, emit, on } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { setDresser } from "../../core/people.js";
-import { SLOTS, BASE, pieceById, OWN } from "./data.js";
+import { wearCuts } from "../lulu/oldwear.js";
+import { SLOTS, BASE, PIECES, pieceById, OWN } from "./data.js";
 
 /** Save: owned piece ids, what she wears per slot, saved outfits, totals. */
 export const S = store("clothes", { owned: [], wear: {}, saved: [], spent: 0, bought: 0, changes: 0 });
@@ -30,15 +31,34 @@ export function clean(o) {
 }
 /** What she has on now (a copy). */
 export const current = () => { const c = clean(S.wear), j = EXTRA.mine ? EXTRA.mine() : ""; if (j) c.jw = j; return c; };
+// ── WHAT OTHERS SEE HER IN (the owner, 2026-12-27: "make other players see other players outfits when they try it on"): one answer for everybody who sends it (index.js › publish for her group, multiplayer/index.js for the
+//    shared road): what she's trying on in a shop while she does, a wrap lent at a door (lend, below), else her own clothes. Never saved: the room she tries it on in ends it, whatever happened there.
+let TRIAL = null, LENT = null;
+/** She has this on to look at it (shop.js), or null: her own again. */
+export function trying(o) { TRIAL = o ? clean(o) : null; emit("clothes:shown", { trying: !!TRIAL }); }
+/** Something lent to her at a door and given back on the way out (a piece of no shop): over what she wears, on every Lulu of hers. */
+export function lend(id) { const v = id && pieceById(id) ? id : null; if (v === LENT) return; LENT = v; redressMine(); emit("clothes:shown", { lent: v }); }
+/** what she has on, with what she was lent */
+export const worn = () => { const c = current(), p = pieceById(LENT); if (p) c[p.slot] = p.id; return c; };
+export const shown = () => (TRIAL ? { ...TRIAL } : worn());
 export const owns = id => OWN.includes(id) || S.owned.includes(id);
 
-// ── the compact form other players get (party / EVERYONE state: d.x.ot) — a few short ids, "" = nothing ──
-export const encode = o => { const c = clean(o), s = SLOT_IDS.map(k => c[k] || "").join(","); return c.jw && s.length + c.jw.length < 160 ? s + "," + c.jw : s; };          // (jw: a 7th field; a client from before it reads the first six)
+// ── the compact form other players get (party / EVERYONE state: d.x.ot): a few short ids, "" = nothing ──
+//    six ids , her jewelry , the new cuts' numbers (two letters each, base 36). In the six a new cut is said as the older piece it is `like` (newcuts.js), so a page from before it — it reads the first six or seven and
+//    leaves the rest — still draws a top, a skirt and shoes; a page that knows the number draws the piece itself. ≤ 160 letters of a-z 0-9 _ , - (multiplayer/net.js and party/remote.js check it on arrival)
+const NUM = new Map(PIECES.filter(p => p.n).map(p => [p.n, p]));
+export function encode(o) {
+    const c = clean(o), six = {}, nums = [];
+    for (const k of SLOT_IDS) { const p = pieceById(c[k]); if (!p) continue; if (!p.n) { if (k !== "skirt" || !six.skirt) six[k] = p.id; continue; } six[k] = p.like || ""; if (p.like2) six.skirt = p.like2; nums.push(p.n.toString(36).padStart(2, "0")); }
+    const s = SLOT_IDS.map(k => six[k] || "").join(","), tail = nums.length ? "," + nums.join("") : "", jw = c.jw && s.length + c.jw.length + tail.length < 159 ? c.jw : "";
+    return s + (jw || tail ? "," + jw : "") + tail;
+}
 export function decode(s) {
     if (typeof s !== "string" || s.length > 160) return {};
-    const parts = s.split(","), o = {};
+    const parts = s.split(","), o = {}, N = SLOT_IDS.length;
     SLOT_IDS.forEach((k, i) => { if (parts[i]) o[k] = parts[i].slice(0, 24); });
-    if (parts[SLOT_IDS.length]) o.jw = parts[SLOT_IDS.length].slice(0, 40);
+    if (parts[N]) o.jw = parts[N].slice(0, 40);
+    for (const q of (parts[N + 1] || "").slice(0, 12).match(/[0-9a-z]{2}/g) || []) { const p = NUM.get(parseInt(q, 36)); if (p) o[p.slot] = p.id; }
     return clean(o);
 }
 
@@ -55,7 +75,7 @@ function tinted(base, hex) {
 function colorsOf(o) {
     const c = { top: null, skirt: null, tights: null, shoes: null };
     for (const k of ["top", "skirt", "tights", "shoes"]) { const p = pieceById(o[k]); if (p) c[k] = p.color; }
-    const coat = pieceById(o.outer);
+    const coat = pieceById(o.outer), top = pieceById(o.top); if (top && top.whole) c.skirt = top.color;          // (one piece from her neck down)
     c.shirt = c.top || BASE.top;
     // (a long coat / the robe covers the skirt to the hem: the skirt takes its colour, so nothing peeks through)
     if (coat) { c.top = coat.color; if (coat.shape === "robe" || coat.shape === "coat") c.skirt = coat.color; }
@@ -174,7 +194,7 @@ function limbsOf(obj) {
  */
 export function dress(obj, outfit) {
     if (!obj) return obj;
-    const o = outfit === undefined ? current() : clean(outfit);
+    const o = outfit === undefined ? worn() : clean(outfit);
     obj.userData.heavy = !!o.jw && /h4/.test(o.jw);          // (person.js: she leans)
     if (obj.userData.dress) { const a = pieceById(o.acc); obj.userData.dress(o, a && ACC_SHAPES.has(a.shape) ? () => accParts(a) : null); obj.userData.outfitKey = encode(o); return obj; }          // (the new Lulu: features/lulu/newlulu.js)
     const col = colorsOf(o);
@@ -211,6 +231,7 @@ export function dress(obj, outfit) {
         if (a && a.armL.length) add(L.Arm_L, "l|" + acc.id, () => accParts(acc).armL);
     }
     obj.userData.outfitKey = encode(o);
+    wearCuts(obj, o);          // (the new cuts, on the Lulu before the new one)
     if (EXTRA.hang) EXTRA.hang(obj, o.jw || "");
     return obj;
 }

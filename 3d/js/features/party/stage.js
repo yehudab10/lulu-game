@@ -194,7 +194,7 @@ export function layout(list) {
         if (c.v.skin !== e.sk) c.v.setSkin(e.sk);
         if (e.hc) c.v.setHair(e.hc);
         c.v.setStyle(e.hs); c.v.setOutfit(e.ot);
-        c.tag.set(e.name, skinHex(e.sk), { host: e.host, ready: e.ready, status: e.status, me: e.me });
+        c.tag.set(e.name, skinHex(e.sk), { host: e.host, ready: e.ready, status: e.status, me: e.me, talk: !!(ctx.voice && ctx.voice.talking(e.uid)) });
         if (S.mode === "podium" && e.rank != null && e.rank < 3) {
             const p = S.podTops[e.rank];
             c.target = { x: p.x, y: p.y, z: p.z, ry: 0 };

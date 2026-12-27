@@ -15,33 +15,36 @@
 // Stats: clothesBought. Dina's mode: never touched (no Lulu there).
 import { ctx, on } from "../../core/ctx.js";
 import { PIECES, SLOTS, SHOPS } from "./data.js";
-import { S, current, owns, wear, encode, decode, dress, seen, addOwned, wearDebug } from "./wear.js";
+import { S, current, owns, wear, encode, decode, dress, seen, addOwned, wearDebug, shown, trying, lend } from "./wear.js";
 import { enterShop, enterAs, addDoors, shopDebug } from "./shop.js";
 import { placeCloset, closetDebug } from "./closet.js";
 import { airDebug } from "./airdoor.js";
+import { wrapDebug } from "./wrap.js";
 import { stockOf, refresh as refreshStock, buyLimited, restore, limitedDebug } from "./limited.js";
 
 on("boot", () => addDoors());
 
 // 👯 friends see what she wears: the compact form rides in the party state she already sends (d.x.ot — old clients
-// ignore an unknown extra). Strangers in the EVERYONE room stay plain see-through ghosts (no outfits on crowds).
+// ignore an unknown extra); strangers on the shared road get the same from multiplayer/index.js (d.ot).
 let sentOt = null;
 function publish() {
     const P = ctx.party;
     if (!P || !P.active || !P.setX) { sentOt = null; return; }
-    const ot = encode(current()), v = /[^,]/.test(ot) ? ot : null;
+    const ot = encode(shown()), v = /[^,]/.test(ot) ? ot : null;
     if (v === sentOt) return;
     sentOt = v;
     try { P.setX("ot", v); } catch (e) { /* not connected */ }
 }
 on("clothes:changed", publish);
+on("clothes:shown", publish);          // (a piece in the fitting room: friends see it now, not in two seconds)
+on("interior:leave", () => trying(null)); on("title", () => trying(null));
 setInterval(publish, 2000);
 on("party:status", e => { if (e && e.want === false) { sentOt = null; ctx.party.setX("ot", null); } else publish(); });          // (left and into another group within those two seconds: they'd never have heard)
 /** A friend's outfit from her party record (p.x.ot) — {} when she sends none (an old client: the default look). */
 const outfitOf = p => decode(p && p.x && typeof p.x.ot === "string" ? p.x.ot : "");
 
 ctx.clothes = {
-    current, owns, wear, encode, decode, dress, seen,
+    current, shown, trying, lend, owns, wear, encode, decode, dress, seen,
     pieces: PIECES, slots: SLOTS, shops: SHOPS,
     enterShop, enterAs, outfitOf, placeCloset,
     tellFriends: publish,          // (features/jewels: a ring goes on, friends hear of it now, not in two seconds)
@@ -52,5 +55,5 @@ ctx.clothes = {
     get owned() { return S.owned.slice(); },
     /** A piece she EARNS (never bought — e.g. features/lanes' bowling shirt): into her closet → true if it's new. */
     give: id => addOwned(id),
-    debug: { S, wear: wearDebug, shop: shopDebug, closet: closetDebug, limited: limitedDebug, air: airDebug, buyLimited },
+    debug: { S, wear: wearDebug, shop: shopDebug, closet: closetDebug, limited: limitedDebug, air: airDebug, wrap: wrapDebug, buyLimited },
 };

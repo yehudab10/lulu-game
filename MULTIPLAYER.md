@@ -509,3 +509,6 @@ the board ≤ 1 computation a minute; clients ask the board only while a board /
 an action; writes ≥ 1.5 s apart an account; results / escrow / the Commission run lazily when a listing is read — no timer;
 `onSale` adds ≤ 3 row writes to a real shop sale (dividends are one running index a listing, settled per holder when touched); with the flag at 0 no table is made. ~200 daily players ≈ 4–6 k requests a day (of 100 k).
 
+## 3D — VOICE CHAT (features/voice, `server/voice.mjs`, ci/voice; kill switch `WORLD.voiceTurn`, deployed off first, on since 2026-12-27)
+Party rooms only. Snapshot `d.vo`; reliable events `vk` / `v` between two members (sealed); a new message for the helper server's credential: `{ t: "vt", pid, sec }` →
+`{ t: "vt", ok, ice, ttl }` / `{ t: "vt", ok: 0, why }`. An older relay ignores it, and calls stay direct. Everything else: 3d/ARCHITECTURE.md › Voice chat.
