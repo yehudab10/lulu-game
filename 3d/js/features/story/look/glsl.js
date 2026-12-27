@@ -8,10 +8,10 @@ float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 /* the sky and the ground all round, seen by a surface that faces n */
 vec3 around(vec3 n) { float u = n.y; vec3 c = mix(uSkyLow, uSkyUp, smoothstep(-.1, .9, u)); c = mix(c, uGround, smoothstep(.15, -.75, u)); float g = max(dot(n, uGlowDir) * .5 + .5, 0.); return c + uGlow * g * g * g; }
-uniform vec4 uDust; uniform vec3 uDustC;
-/* dust that many feet have raised, on the way from the eye to w: thick at the ground, thin above the heads. uDust = strength, how high it stands, how bright toward the sun, where it begins */
-float dustOn(vec3 w) { vec3 r = w - cameraPosition; float d = length(r), h = uDust.y, a = exp(-max(cameraPosition.y, 0.) / h), b = exp(-max(w.y, 0.) / h), s = w.y - cameraPosition.y; return uDust.x * max(d - uDust.w, 0.) * (abs(s) < .02 ? a : h * abs(a - b) / abs(s)); }
-vec3 dustLight(vec3 v, float lit) { float g = max(dot(v, uKeyDir), 0.); return uDustC * (.10 + uDust.z * (.30 * g * g + pow(g, 9.))) * lit + around(vec3(0., 1., 0.)) * .16; }
+uniform vec4 uTread; uniform vec3 uTreadC;
+/* dust that many feet have raised, on the way from the eye to w: thick at the ground, thin above the heads. uTread = strength, how high it stands, how bright toward the sun, where it begins */
+float dustOn(vec3 w) { vec3 r = w - cameraPosition; float d = length(r), h = uTread.y, a = exp(-max(cameraPosition.y, 0.) / h), b = exp(-max(w.y, 0.) / h), s = w.y - cameraPosition.y; return uTread.x * max(d - uTread.w, 0.) * (abs(s) < .02 ? a : h * abs(a - b) / abs(s)); }
+vec3 dustLight(vec3 v, float lit) { float g = max(dot(v, uKeyDir), 0.); return uTreadC * (.10 + uTread.z * (.30 * g * g + pow(g, 9.))) * lit + around(vec3(0., 1., 0.)) * .16; }
 float tap(highp sampler2DShadow m, vec4 q, float bias) {
     vec3 p = q.xyz / q.w * .5 + .5; if (q.w <= 0. || any(lessThan(p.xy, vec2(.004))) || any(greaterThan(p.xy, vec2(.996))) || p.z > 1.) return 1.; p.z -= bias;
 #ifdef SOFT
@@ -38,11 +38,11 @@ vec3 dusty(vec3 c, vec3 w) { vec3 r = w - cameraPosition, v = normalize(r); floa
 #else
     const int RAYS = 3; const float DARK = .5;
 #endif
-    if (uShadowOn > .5) { float d = min(length(r), 16.), j = hash(gl_FragCoord.xy + fract(uTime) * 17.), s = 0., k = 0.; for (int i = 0; i < RAYS; i++) { vec3 p = cameraPosition + v * mix(min(2., d * .5), d, (float(i) + j) / float(RAYS)); float wt = exp(-max(p.y, 0.) / uDust.y) + .05; s += wt * texture(uShadow, (uShadowM * vec4(p, 1.)).xyz * .5 + .5 - vec3(0., 0., .001)); k += wt; } lit = mix(DARK, 1., s / k); }
+    if (uShadowOn > .5) { float d = min(length(r), 16.), j = hash(gl_FragCoord.xy + fract(uTime) * 17.), s = 0., k = 0.; for (int i = 0; i < RAYS; i++) { vec3 p = cameraPosition + v * mix(min(2., d * .5), d, (float(i) + j) / float(RAYS)); float wt = exp(-max(p.y, 0.) / uTread.y) + .05; s += wt * texture(uShadow, (uShadowM * vec4(p, 1.)).xyz * .5 + .5 - vec3(0., 0., .001)); k += wt; } lit = mix(DARK, 1., s / k); }
 #endif
     return mix(c, dustLight(v, lit), 1. - exp(-od)); }
 vec3 air(vec3 c, vec3 w, float d) { float f = 1. - exp(-d * uFogD.x * (1. + 1.2 * exp(-max(w.y, 0.) * .55))); vec3 v = normalize(w - cameraPosition); return mix(c, uFog + uGlow * .35 * pow(max(dot(v, uGlowDir), 0.), 4.), f); }
-vec3 haze(vec3 c, vec3 w, float d) { c = air(c, w, d); return uDust.x > 0. ? dusty(c, w) : c; }
+vec3 haze(vec3 c, vec3 w, float d) { c = air(c, w, d); return uTread.x > 0. ? dusty(c, w) : c; }
 /* light → picture: a soft shoulder, colour kept in the brights, then the moment's grade */
 #ifdef BLOCK
 vec3 print(vec3 c) { /* four blocks: ink, slate, clay, paper — the change from one to the next is cut in lines */

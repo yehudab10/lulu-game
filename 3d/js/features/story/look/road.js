@@ -24,7 +24,7 @@ export async function makeRoad(L, { file = "crowd", kinds, cloth = [], old = [],
                 near(x, z) { let best = null; for (const w of W) { const [a, b, dx, dz] = on(w), d = Math.hypot(a - x, b - z); if (!best || d < best.d) best = { d, dx, dz }; } return best; }, dispose() { me.obj.removeFromParent(); if (now === me) { now = null; C.clear(); } } }; return me;
         },
         /** the far light's picture lies where the camera looks */
-        draw(cam) { cam.getWorldDirection(dir).setY(0).normalize(); at.copy(cam.position).addScaledVector(dir, 6.5).setY(0); L.center = at; D.userData.step(0, cam); D.visible = U.uDust.value.x > 0; },
+        draw(cam) { cam.getWorldDirection(dir).setY(0).normalize(); at.copy(cam.position).addScaledVector(dir, 6.5).setY(0); L.center = at; D.userData.step(0, cam); D.visible = U.uTread.value.x > 0; },
         dispose() { L.center = null; D.removeFromParent(); D.userData.dispose(); },
     };
 }
