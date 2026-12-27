@@ -12,7 +12,7 @@ import { CLOUDS, L as RL, RIDE } from "../orbit/orbit-data.js";
 import { sunOf, track } from "../orbit/orbit.js";
 import { eye, under } from "../orbit/room.js";
 import { calm } from "../orbit/lens.js";
-import { all } from "../orbit/steps.js";
+import { all, slow } from "../orbit/steps.js";
 import { T } from "../path.js";
 import { homeNow } from "../orbit/home.js";
 import { MOST, rescue, watch } from "../orbit/net.js";
@@ -48,7 +48,8 @@ function* make(r) {
 }
 const maker = r => part(r).gen || (r.mf.gen = make(r));
 later.push(async (r, slice, step, grow) => {
-    if (r.to !== "moon") return; const F = part(r); await grow("moon", maker(r)); if (r.over) return; for (let n = 0; n < 4 && !F.map; n++) try { F.map = !!(await F.moon.load(slice)); } catch (e) { console.warn("[space ride] the moon's picture", e); await new Promise(q => setTimeout(q, 1200 * (n + 1))); } if (r.over || !F.map) return; r.out.scene.add(F.moon.obj);
+    if (r.to !== "moon") return; const F = part(r); await (r.back ? slow(maker(r), slice, null, 14) : grow("moon", maker(r)));      // (behind closed eyelids it may take more of every frame)
+    if (r.over) return; for (let n = 0; n < 4 && !F.map; n++) try { F.map = !!(await F.moon.load(slice)); } catch (e) { console.warn("[space ride] the moon's picture", e); await new Promise(q => setTimeout(q, 1200 * (n + 1))); } if (r.over || !F.map) return; r.out.scene.add(F.moon.obj);
     for (let i = 0; i < 9; i++) { await slice(); if (r.over || !F.moon.upload(ctx.renderer, i)) break; } for (const m of F.G.maps || []) { await slice(); if (r.over) return; ctx.renderer.initTexture(m); }
     // each of them is drawn once behind the straps, as the ride does with its own (trip.js › rehearse)
     if (r.T < -1) { const l = []; for (const o of [F.moon.obj, F.C.obj, F.G.obj]) o.traverse(m => { if (m.isMesh || m.isPoints) l.push(m); }); if (Array.isArray(r.reh)) r.reh.push(...l.filter(m => !r.reh.includes(m))); else if (r.reh === null) r.reh = l; } F.ready = true;
@@ -136,7 +137,7 @@ PH.m_coast = (r, dt, P) => {
     const F = r.mf, s = r.t, k = r.cab.kugel, t = tall(); let ask = ""; phase(r, dt); recede(r, s + PART.burn); rail(r, dt, 1); drift(r, s); win(r, 0.6, 0.55 * sm((s - 4) / 7)); if (s > 0.9) once(r, "mc0", () => { if (!r.quick) tz(r, W.tz.gone, 3.2); }); if (s > 5) once(r, "mc1", () => { if (r.quick) return; Hum.whoosh(0.015, 0.5); tz(r, W.tz.far[0], 2.2); });
     // the kugel comes by, on its napkin, and for a second there is no Earth
     if (k && k.on) {
-        const u = clamp((s - 5.4) / 6.2); if (!F.poked) { const x = mix(t ? 0.55 : 0.95, t ? -0.50 : -0.85, sm(u) * 0.75 + u * 0.25); _v.set(x, (t ? 0.30 : 0.29) + 0.05 * Math.sin(u * 5) - 0.10 * (1 - u), t ? -2.62 : -2.38).sub(k.p).multiplyScalar(s < 5.4 ? 0.7 : 3); k.v.lerp(_v, Math.min(1, dt * 3)); if (u > 0.36 && u < 0.72) ask = W.poke; }
+        const u = clamp((s - 5.4) / 6.2); if (!F.poked) { const x = mix(t ? 0.62 : 0.95, t ? -0.58 : -0.85, sm(u) * 0.75 + u * 0.25); _v.set(x, (t ? 0.30 : 0.29) + 0.05 * Math.sin(u * 5) - 0.10 * (1 - u), t ? -2.90 : -2.42).sub(k.p).multiplyScalar(s < 5.4 ? 0.7 : 3); k.v.lerp(_v, Math.min(1, dt * 3)); if (u > 0.36 && u < 0.72) ask = W.poke; }
         if (u > 0.40) once(r, "mc2", () => lulu(r, W.kugel, 2.4)); if (ask && P.interact) { F.poked = s; ask = ""; k.v.set(-0.62, 0.34, 0.22); Hum.touch(0.25); rumble(0.12, 0.2, 60); } if (F.poked && s > F.poked + 0.8) once(r, "mc3", () => lulu(r, W.there, 2));
     }
     press(r, ask); bare(!ask); if (s > PART.coast - 3.4) once(r, "mc4", () => { if (!F.poked) lulu(r, W.small, 1.8); }); if (s >= PART.coast) { press(r, ""); go(r, "m_turn"); }
@@ -147,7 +148,7 @@ PH.m_turn = (r, dt) => {
     if (!F.round) { F.round = true; if (F.gone) { F.pot.drop(F.gone); F.gone = null; } rebase(r, pair(F.ed, F.sun, ahead(EAZ + 124, 18), ahead(SUN.az, SUN.up))); F.q0.copy(R.quaternion); F.see = false; if (!r.quick) tz(r, W.tz.far[1], 1.8); }
     const u = sm(s / A1); if (s < A1) R.quaternion.copy(F.q0).slerp(facing(4, 30, -13, _q), u); else { const k = run(s - A1, 5.0, 1.2, 2.8), up = sm((s - 10) / 8); facing(mix(4, EAZ - 1.5, up), mix(30, mix(-7.5, -3.2, up), k), -13 * (1 - k), R.quaternion); }
     // (she has turned away from Earth: from now on it is where the ground will have it, still under the edge)
-    if (u > 0.93 && F.stage === "earth") { F.stage = "moon"; F.see = true; F.d = FAR; } if (F.stage === "moon") { const up = run(s - 7.6, PART.turn - 7.6, 3, 1.5); F.at = 84 * up; F.h = mix(mix(74, 32, sm((s - 4.2) / 4.4)), 24, sm((s - 8) / 9)); F.el = mix(-15.5, 3.2, up); ahead(EAZ, F.el, F.ed); ahead(SUN.az, SUN.up, F.sun); }
+    if (u > 0.93 && F.stage === "earth") { F.stage = "moon"; F.see = true; F.d = FAR; } if (F.stage === "moon") { const up = run(s - 7.6, PART.turn - 7.6, 3, 1.5); F.at = 84 * up; F.h = mix(mix(74, 32, sm((s - 4.2) / 4.4)), 24, sm((s - 8) / 9)); F.el = mix(-21, 3.2, up); ahead(EAZ, F.el, F.ed); ahead(SUN.az, SUN.up, F.sun); }
     F.gray = 0.62 * sm((s - 4.4) / 2.8); F.blue += ((F.stage === "earth" ? 0.02 : 0.05 * sm((s - 10) / 3)) - F.blue) * Math.min(1, dt * 2.5); F.lamp += ((0.22 + 0.2 * (1 - u)) - F.lamp) * Math.min(1, dt * 1.2); win(r, 0.55, 0.55 + 0.45 * sm(s / 5), mix(t ? 74 : 55, t ? 52 : 38, sm((s - 9) / 8))); if (s > 4.6) once(r, "mt0", () => Hum.breath(0.045)); if (s > 10.6) Hum.music(true, r.secs, 0.9); if (s > 15.2) once(r, "mt1", () => lulu(r, W.rise, 3));
     if (s >= PART.turn) { F.h0 = F.h; F.el0 = F.el; go(r, "m_down"); }
 };
@@ -171,12 +172,12 @@ PH.m_down = (r, dt, P) => {
     // how high: fast at first, at the end a hand's breadth at a time
     const u = clamp((s - DOWN.swap) / (TD - DOWN.swap)), left = Math.max(0, TD - s); F.y = (DOWN.from - 0.8 * (TD - DOWN.swap)) * Math.pow(1 - u, 3.1) + 0.8 * left; const d = F.dr, mx = P.moveX || input.moveX || 0, my = P.moveY || input.moveY || 0, high = clamp(F.y / 26);
     if (s < TD) { const az = (F.az || 128) * D, fx = -Math.sin(az), fz = -Math.cos(az), pull = mix(1.5, 0.05, high), hold = mix(1.6, 0.16, high), k = DOWN.push * clamp(F.y / 5); d.vx += ((-fz * mx - fx * my) * k - d.x * pull - d.vx * hold) * dt; d.vz += ((fx * mx - fz * my) * k - d.z * pull - d.vz * hold) * dt; d.x += d.vx * dt; d.z += d.vz * dt; const m = Math.hypot(d.x, d.z); if (m > DOWN.off) { d.x *= DOWN.off / m; d.z *= DOWN.off / m; } if (Math.abs(mx) + Math.abs(my) > 0.3) F.leaned = (F.leaned || 0) + dt; }
-    else if (!F.down) { F.down = true; const v = Math.hypot(d.vx, d.vz) + Math.hypot(d.x, d.z) * 0.8; F.hard = clamp(v / 1.6); F.off = +Math.hypot(d.x, d.z).toFixed(2); F.lx = d.x; F.lz = d.z; Hum.touch(0.6 + 0.4 * F.hard); Hum.thunk(0.2 + 0.2 * F.hard); rumble(0.6 + 0.4 * F.hard, 0.7, 200); r.cab.pencil.v.y -= 0.8; if (r.cab.kugel) r.cab.kugel.v.y += 0.8 + 2 * F.hard; G.dust(0, 0, 1, null); r.saw.push("moon"); emit("space:moon", { on: true, hard: F.hard }); }
+    else if (!F.down) { F.down = true; const v = Math.hypot(d.vx, d.vz) + Math.hypot(d.x, d.z) * 0.8; F.hard = clamp(v / 1.6); F.off = +Math.hypot(d.x, d.z).toFixed(2); F.lx = d.x; F.lz = d.z; Hum.touch(0.6 + 0.4 * F.hard); Hum.thunk(0.2 + 0.2 * F.hard); rumble(0.6 + 0.4 * F.hard, 0.7, 200); r.cab.pencil.v.y -= 0.8; if (r.cab.kugel) r.cab.kugel.v.y += 0.8 + 2 * F.hard; G.dust(0, 0, 1, null); blow(G, d, G.grains.N >> 3, 0.75); r.saw.push("moon"); emit("space:moon", { on: true, hard: F.hard }); }
     if (F.down) { const q = s - TD, e = Math.exp(-q * 5); d.x = F.lx * e; d.z = F.lz * e; F.y = -(0.10 + 0.22 * F.hard) * Math.exp(-q * 2.6) * Math.sin(q * 6.5) * calmK(); }
     { const lev = sm((s - DOWN.swap) / 2.2), w = (s < TD ? 1 : Math.exp(-(s - TD) * 3)) * calmK(), tx = clamp(d.vx * 0.05, -0.16, 0.16) * w, tz1 = clamp(d.vz * 0.05, -0.16, 0.16) * w, a = Math.hypot(tx, tz1); if (lev < 1) R.quaternion.copy(F.qs).slerp(facing(180 - SKY.earth.az, 0, 0, _q), lev); else R.quaternion.setFromEuler(_e.set(0, mix((SKY.earth.az - 180) * D, YAW, sm((s - 6.8) / 6.4)), 0, "YXZ")); if (a > 1e-4) R.quaternion.premultiply(_q.setFromAxisAngle(_v.set(tz1 / a, 0, -tx / a), a)); stand(r); }
     C.flame(s < TD - 0.45 ? 0.55 + 0.45 * sm(1 - F.y / 60) : 0, r.secs); if (s > TD - 0.45) once(r, "md1", () => Hum.knock(0.05));
     // the wind of the bell on ground nobody ever swept: flat, straight, everywhere at once
-    if (F.y < 20 && s < TD - 0.4) { F.dn = (F.dn || 0) + dt * mix(260, 30, F.y / 20); const n = Math.min(40, F.dn | 0); F.dn -= n; blow(G, d, n, mix(1, 0.4, F.y / 20)); }
+    if (F.y < 20 && s < TD - 0.4) { F.dn = (F.dn || 0) + dt * G.grains.N * mix(0.42, 0.06, F.y / 20); const n = Math.min(60, F.dn | 0); F.dn -= n; blow(G, d, n, mix(1, 0.4, F.y / 20)); }
     // out through the back window with the lens, and round it
     if (s < DOWN.out) { r.lens.in(r.cab.group); r.open = true; C.open(true); if (s < DOWN.swap + 0.9) r.lens.shot([0.25, 0.45, 1.4], [0, 0.20, -3], t ? 74 : 60, 1.7); else r.lens.shot([0, 0.44, 6.4], [0, 0.20, -3], t ? 74 : 60, 1.9); }
     else { const az = F.az = mix(128, t ? 118 : 110, sm((s - DOWN.out) / 8)), lo = sm((70 - F.y) / 65); outside(r, az, mix(mix(12, 20, sm((s - DOWN.out) / 3)), t ? 25 : 19, lo), mix(6, -2.4, lo), mix(t ? -7 : -8, t ? 5 : 4.5, lo), 1.1, t ? 68 : 56); if (F.out && r.lens.c.length() > 10) { r.open = false; C.open(false); } }
@@ -218,7 +219,7 @@ PH.m_back = (r, dt) => {
     const F = r.mf, s = r.t, R = r.out.room, G = F.G, C = F.C, t = tall(); phase(r, dt); bare(true); rail(r, dt, 1);
     if (F.stage === "ground") {
         if (!F.up) { F.up = true; F.dr = Object.assign({}, still); G.pod(null); F.shade = ""; C.whole(false); C.legs(1); C.ladder(0); C.hatch(0); r.open = false; C.open(false); }
-        const k = sm((s - 0.8) / 0.5); F.y = 0.92 * Math.pow(Math.max(0, s - 1.1), 2.55); push(r, 0.8 * k * (1 - sm((s - 8.4) / 1)), dt); r.weight = s < 9.2 ? 0.5 : 0; C.flame(k, r.secs); if (s > 0.8) once(r, "mk0", () => { Hum.thunk(0.25); rumble(0.8, 0.6, 300); G.dust(0, 0, 1, null); }); if (s > 4.6) once(r, "mk1", () => lulu(r, W.up, 2.8)); if (s < 3.4 && s > 0.9) blow(G, F.dr, dt > 0 ? 5 : 0, 1);
+        const k = sm((s - 0.8) / 0.5); F.y = 0.92 * Math.pow(Math.max(0, s - 1.1), 2.55); push(r, 0.8 * k * (1 - sm((s - 8.4) / 1)), dt); r.weight = s < 9.2 ? 0.5 : 0; C.flame(k, r.secs); if (s > 0.8) once(r, "mk0", () => { Hum.thunk(0.25); rumble(0.8, 0.6, 300); G.dust(0, 0, 1, null); }); if (s > 4.6) once(r, "mk1", () => lulu(r, W.up, 2.8)); if (s < 3.4 && s > 0.9) blow(G, F.dr, dt > 0 ? Math.ceil(G.grains.N * 0.42 * dt) : 0, 1);
         facing(180 - mix(90, SKY.earth.az, sm((s - 3) / 4.2)), mix(0, t ? 27 : 22, sm((s - UP.in + 0.6) / 2.2)), 0, R.quaternion); stand(r); C.legs(1 - sm((s - 3.6) / 1.4));
         // it goes up, the lens over its shoulder, and everything she did today is a few marks in the dust
         if (s < UP.in) { const a = sm((s - 1.2) / 5); way(mix(40, 128, a), 0, _v).multiplyScalar(mix(t ? 17 : 14, t ? 12 : 11, a)); r.lens.in(F.at3); r.lens.reach = [0.42, 0.3]; r.lens.shot([_v.x, mix(-1.6, 6.5, sm((s - 0.9) / 3.2)), _v.z], [-_v.x * 0.35 * a, mix(-1.2, -5.5, sm((s - 1.0) / 2.6)) + 6 * sm((s - 6.2) / 1.4), mix(1, -_v.z * 0.35, a)], t ? 66 : 56, 1.3); }
