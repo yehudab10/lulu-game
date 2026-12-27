@@ -1,0 +1,820 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-33 -50 96 113" width="1440" height="1695" font-family="Georgia, serif"><rect x="-33" y="-50" width="96" height="113" fill="#f3ead6"/>
+<text x="-31.50" y="-46.60" font-size="2.6" text-anchor="start" fill="#3a2c20" font-weight="bold">Egypt: the row</text>
+<text x="-13.80" y="-46.60" font-size="1.15" text-anchor="start" fill="#3a2c20" font-style="italic">ours. Seven doors, one wall, a field, and the beginning of a road</text>
+<clipPath id="c"><rect x="-32" y="-45" width="94" height="69.5"/></clipPath><g clip-path="url(#c)">
+<rect x="-32" y="-45" width="94" height="70" fill="#e6d8b2"/><path d="M-31 -44H36V7L60 15.6V24H-24.2V-7.7H-31Z" fill="#e9dcae"/>
+<path d="M-14.7 -39.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.3 -38.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-25.7 -30.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M29.7 -17.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.7 -35.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M4.9 -34.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.8 -39.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.1 -13.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.9 -17.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.0 -36.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-9.9 -22.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.6 -15.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.2 -40.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.9 -37.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.8 -40.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.7 -15.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M5.6 -33.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M29.1 -24.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.4 -15.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.5 -33.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.8 -41.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.0 -23.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.8 -25.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.6 -32.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.8 -36.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-3.2 -36.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M11.1 -34.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.9 -19.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-9.2 -25.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.8 -39.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.0 -35.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.7 -23.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.6 -32.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.5 -28.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.2 -20.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.2 -12.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.8 -12.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.8 -33.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.8 -18.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-3.3 -12.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.9 -36.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.1 -38.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-5.2 -12.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.5 -42.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.1 -37.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.9 -31.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.1 -39.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.8 -29.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.5 -41.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.4 -37.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M14.0 -38.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.3 -27.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-13.8 -11.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-22.1 -26.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.3 -29.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.2 -27.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.3 -29.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.6 -29.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-13.8 -14.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M24.0 -27.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.9 -34.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.2 -36.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-15.0 -15.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-20.8 -41.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.3 -24.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.4 -30.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.6 -22.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.4 -19.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.1 -40.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.3 -15.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.5 -13.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.1 -22.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.0 -22.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.0 -26.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-12.6 -13.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.2 -40.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.1 -12.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M13.4 -41.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.4 -38.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.0 -21.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.1 -37.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M18.5 -13.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-15.8 -42.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.0 -42.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.0 -39.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.6 -17.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.1 -25.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.1 -36.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M13.6 -32.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.0 -18.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.6 -26.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.3 -41.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.2 -23.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.0 -31.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.9 -26.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.3 -16.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.8 -40.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M5.3 -30.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.2 -33.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.8 -27.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.8 -40.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-22.6 -23.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.5 -26.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.8 -15.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.5 -40.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.3 -36.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.4 -16.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-2.5 -17.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.1 -15.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.5 -38.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.1 -32.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M16.2 -42.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-9.7 -25.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M1.5 -40.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.0 -15.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.8 -18.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.1 -22.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-9.6 -13.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.4 -13.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.1 -15.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.1 -23.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.3 -38.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.1 -31.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M13.0 -38.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-24.6 -38.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.6 -37.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.6 -31.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M7.4 -31.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M10.4 -40.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-3.8 -13.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.3 -22.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.8 -33.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.5 -42.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M31.7 -16.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.1 -17.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.0 -37.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M7.3 -13.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.4 -12.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-22.4 -22.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.3 -13.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-3.6 -23.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.3 -20.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-9.9 -35.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.8 -22.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.8 -14.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.0 -30.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.1 -33.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-3.2 -42.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.0 -25.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M15.1 -23.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.3 -12.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M10.5 -38.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-25.6 -11.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.2 -13.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M9.2 -33.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-24.1 -34.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-15.6 -13.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.0 -18.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-20.3 -35.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.6 -12.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.4 -17.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.4 -34.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M4.1 -38.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.7 -42.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-9.4 -39.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.0 -11.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.2 -14.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M15.6 -19.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M12.6 -12.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.1 -20.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.0 -25.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.7 -38.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M24.9 -27.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-25.6 -37.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.9 -34.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.6 -21.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.0 -32.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.9 -29.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.2 -14.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.8 -12.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-20.1 -38.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.2 -16.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.9 -25.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M1.0 -20.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.0 -16.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.8 -20.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M29.9 -13.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-5.3 -15.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M24.2 -24.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.0 -23.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M29.3 -33.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M9.0 -41.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M11.1 -34.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.8 -21.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.0 -14.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M10.6 -32.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M24.2 -14.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.1 -14.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.2 -31.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-24.7 -20.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M8.9 -35.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.9 -40.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.8 -13.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M15.3 -39.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.6 -16.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M3.1 -43.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M24.9 -23.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M10.4 -42.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.6 -41.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M1.1 -38.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.6 -14.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M18.6 -16.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.6 -30.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M9.3 -41.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-3.2 -11.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.0 -15.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.6 -20.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.3 -20.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.6 -37.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.8 -14.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.6 -34.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.1 -30.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-9.1 -23.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-13.4 -26.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.0 -34.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.3 -13.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.4 -18.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-24.4 -11.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.2 -40.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.2 -13.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.5 -39.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-7.9 -28.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.4 -37.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.1 -16.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-22.6 -11.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.7 -24.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-25.1 -15.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.3 -20.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.2 -18.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.2 -36.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.7 -32.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.7 -11.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M9.4 -31.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.4 -37.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.0 -12.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M31.8 -21.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.6 -41.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.7 -20.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.2 -36.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.0 -27.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.5 -19.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M24.5 -18.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.5 -38.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-15.7 -35.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M7.3 -36.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M10.6 -32.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.4 -20.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M31.4 -36.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-7.4 -11.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.2 -42.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-17.6 -16.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.5 -13.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.3 -41.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.1 -20.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.5 -38.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-5.6 -28.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.9 -28.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.1 -42.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.9 -19.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-2.8 -39.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.8 -25.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.2 -27.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.3 -26.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.2 -23.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.1 -42.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.6 -17.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.0 -41.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.1 -33.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.7 -32.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M11.2 -37.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-7.5 -21.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M5.4 -12.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.9 -34.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.2 -25.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M5.4 -31.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.1 -36.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.6 -39.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.4 -23.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.2 -38.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M16.2 -23.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.7 -16.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.8 -40.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M31.2 -17.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-12.9 -41.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.9 -15.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.4 -27.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.6 -20.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.4 -14.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.3 -29.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.8 -26.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.5 -16.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-25.3 -29.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-24.8 -29.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M29.3 -33.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.0 -12.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.2 -36.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M29.7 -13.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.9 -42.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.8 -33.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-24.0 -22.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M14.8 -40.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.6 -38.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.2 -18.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.9 -32.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-12.0 -24.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-22.3 -22.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-25.4 -12.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.8 -18.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.2 -31.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.3 -26.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M4.9 -35.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M10.6 -37.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M1.4 -22.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M7.1 -36.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.2 -21.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.2 -12.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-0.6 -32.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.2 -32.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.5 -32.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.4 -27.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.0 -31.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M13.1 -32.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.1 -17.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.6 -16.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.5 -39.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.7 -41.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.6 -15.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.8 -22.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M6.1 -35.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.0 -12.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.4 -35.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.3 -19.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.1 -40.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.4 -39.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.4 -42.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.6 -29.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.9 -25.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.4 -32.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-7.3 -21.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-30.0 -31.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.4 -24.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.9 -19.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.5 -40.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.8 -36.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.2 -33.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.8 -28.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M18.0 -18.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.4 -32.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.3 -13.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.3 -13.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.3 -11.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M24.0 -20.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.7 -20.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.1 -24.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.5 -32.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.7 -14.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.5 -37.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M1.1 -14.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.9 -29.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-2.8 -16.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.9 -15.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.2 -20.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.6 -28.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M18.2 -34.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-20.8 -31.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-12.8 -20.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.4 -18.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.5 -12.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.4 -19.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-7.4 -26.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.1 -17.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.5 -19.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M13.5 -34.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M10.4 -37.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M12.1 -37.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.9 -12.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.5 -33.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-27.1 -16.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.1 -38.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.1 -16.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M7.3 -34.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.3 -41.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.3 -19.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M11.5 -35.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.9 -41.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M9.9 -37.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.6 -36.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.7 -36.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.1 -27.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-7.3 -24.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M29.5 -32.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M11.3 -39.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-13.7 -39.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.0 -32.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M16.2 -14.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-5.0 -36.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-13.9 -27.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.8 -40.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.3 -22.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.7 -15.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.2 -16.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M15.7 -29.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.2 -13.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.0 -38.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.0 -28.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M26.2 -26.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.6 -31.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M6.8 -35.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M11.6 -34.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.5 -30.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.4 -13.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.8 -38.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.6 -13.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.5 -20.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.6 -25.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-17.7 -14.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M5.1 -40.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.1 -40.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-0.0 -40.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M4.4 -34.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.8 -18.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-17.8 -17.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M7.8 -34.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M29.2 -42.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.1 -23.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.4 -27.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.5 -32.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M16.1 -36.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M33.4 -12.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.3 -18.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.3 -42.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-16.3 -19.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.2 -26.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.7 -37.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.3 -26.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.3 -28.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.7 -13.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.4 -27.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-13.1 -39.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.6 -13.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M32.7 -40.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-5.6 -25.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.7 -26.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.6 -30.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.4 -32.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M10.7 -30.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.1 -28.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M13.5 -33.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-12.3 -29.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M15.2 -41.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M13.7 -41.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.8 -36.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.6 -41.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.1 -34.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.4 -18.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.8 -41.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.5 -29.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-5.8 -31.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.2 -24.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.8 -38.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.6 -11.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.8 -20.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.3 -28.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.5 -17.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.3 -18.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-20.4 -23.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-25.9 -21.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.8 -41.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M14.4 -34.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M18.4 -11.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.8 -30.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.5 -11.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.1 -42.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.1 -30.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M22.3 -17.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.3 -14.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M11.2 -34.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.7 -20.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.3 -37.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-28.6 -32.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-13.4 -30.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.1 -23.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-2.2 -34.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.4 -24.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.5 -15.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-12.0 -14.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.9 -30.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M20.6 -26.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-0.9 -14.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.3 -15.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M3.5 -33.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-7.3 -34.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.9 -20.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.8 -21.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.9 -26.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M19.2 -32.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-8.8 -23.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-5.7 -15.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-7.4 -36.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M34.4 -12.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-2.6 -28.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M8.2 -30.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.9 -14.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.4 -19.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.7 -34.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M31.2 -36.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-23.4 -27.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.7 -34.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M9.4 -38.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-4.1 -31.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M31.3 -40.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.5 -31.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-6.4 -31.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M0.3 -28.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.8 -22.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-3.4 -15.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.4 -25.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-10.5 -22.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M23.2 -22.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-15.3 -11.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.5 -22.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.6 -42.0l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.7 -25.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-14.4 -17.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-19.9 -21.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M28.5 -20.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.0 -16.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M25.8 -41.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M3.2 -33.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-1.5 -19.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M17.5 -36.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-18.9 -40.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M18.1 -16.7l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-24.0 -38.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-21.0 -11.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-25.4 -24.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M27.0 -37.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M14.4 -32.1l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-20.3 -14.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M2.5 -11.6l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M8.7 -12.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M12.6 -41.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-29.7 -11.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M24.5 -31.5l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M15.8 -22.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-26.1 -25.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M30.4 -25.2l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M21.1 -40.9l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-3.0 -26.8l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M7.7 -30.3l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<path d="M-11.4 -15.4l.12 -.5" stroke="#c2a04a" stroke-width=".12"/>
+<rect x="2" y="-30.1" width="13" height="17" fill="#6b5a45" opacity=".75"/>
+<path d="M6.8 -18.1l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M5.8 -13.7l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M5.1 -22.8l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M7.0 -15.5l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M11.4 -25.3l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M5.4 -17.6l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M7.9 -26.6l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M3.9 -18.0l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M10.5 -16.6l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M3.4 -21.8l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M4.3 -20.4l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M5.3 -25.8l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M9.3 -26.9l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M12.1 -26.8l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M5.7 -17.4l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M5.7 -24.7l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M12.0 -20.5l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M12.3 -15.6l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M14.2 -28.1l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M7.3 -22.2l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M6.0 -15.6l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M7.3 -14.7l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M3.4 -22.4l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M10.1 -16.9l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M8.3 -15.1l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<path d="M6.1 -23.8l.5 .1" stroke="#a98f55" stroke-width=".12"/>
+<polyline points="-30,-9.3 34,-9.3" stroke="#f3e8c9" stroke-width="2.6"/><polyline points="13,-9 13,2.4" stroke="#f3e8c9" stroke-width="3" fill="none"/><polyline points="-24,2.5 10,2.5 28,8.6 50,16.9 60,20.4" stroke="#f3e8c9" stroke-width="4.4" fill="none" stroke-linejoin="round"/>
+<polygon points="-24.00,-7.80 -19.20,-7.80 -19.20,0.00 -24.00,0.00" fill="#cda77c" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-19.20,-7.80 -14.40,-7.80 -14.40,0.00 -19.20,0.00" fill="#cda77c" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-14.40,-7.80 -9.60,-7.80 -9.60,0.00 -14.40,0.00" fill="#cda77c" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-9.60,-7.80 -4.80,-7.80 -4.80,0.00 -9.60,0.00" fill="#cda77c" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="4.80,-7.80 9.60,-7.80 9.60,0.00 4.80,0.00" fill="#cda77c" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-4.80,-0.35 -3.90,-0.35 -3.90,0.00 -4.80,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-2.90,-0.35 -2.05,-0.35 -2.05,0.00 -2.90,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-2.05,-0.35 -1.35,-0.35 -1.35,0.00 -2.05,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-1.35,-0.35 0.00,-0.35 0.00,0.00 -1.35,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-4.80,-7.80 -3.80,-7.80 -3.80,-7.45 -4.80,-7.45" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-2.80,-7.80 0.00,-7.80 0.00,-7.45 -2.80,-7.45" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="0.00,-0.35 1.35,-0.35 1.35,0.00 0.00,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="1.35,-0.35 2.05,-0.35 2.05,0.00 1.35,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="2.05,-0.35 2.90,-0.35 2.90,0.00 2.05,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="3.90,-0.35 4.80,-0.35 4.80,0.00 3.90,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="0.00,-7.80 2.80,-7.80 2.80,-7.45 0.00,-7.45" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="3.80,-7.80 4.80,-7.80 4.80,-7.45 3.80,-7.45" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-0.09,-3.10 0.09,-3.10 0.09,0.00 -0.09,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-0.09,-7.80 0.09,-7.80 0.09,-3.10 -0.09,-3.10" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-4.95,-7.80 -4.65,-7.80 -4.65,0.00 -4.95,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="4.65,-7.80 4.95,-7.80 4.95,0.00 4.65,0.00" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-24.30,4.73 10.10,4.73 10.10,5.08 -24.30,5.08" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="9.96,4.69 28.16,11.28 28.04,11.61 9.84,5.02" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="27.96,11.20 50.16,19.67 50.04,20.00 27.84,11.53" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="49.95,19.61 60.15,22.86 60.05,23.19 49.85,19.94" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-24.38,5.11 -24.38,-7.80 -24.02,-7.80 -24.02,5.11" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-24.10,-7.53 -31.11,-7.53 -31.11,-7.88 -24.10,-7.88" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-31.18,-7.60 -31.18,-44.11 -30.82,-44.11 -30.82,-7.60" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-31.10,-44.17 36.10,-44.17 36.10,-43.83 -31.10,-43.83" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="36.17,-44.11 36.17,6.71 35.83,6.71 35.83,-44.11" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="35.97,6.39 60.16,15.48 60.03,15.81 35.84,6.72" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="60.15,15.31 60.15,23.29 59.85,23.29 59.85,15.31" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="1.15,-12.99 1.15,-30.21 1.85,-30.21 1.85,-12.99" fill="#8a6f52" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-22.75,3.75 -22.05,3.75 -22.05,4.45 -22.75,4.45" fill="#a8683f" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-13.85,3.65 -13.35,3.65 -13.35,4.15 -13.85,4.15" fill="#7f9154" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="7.10,3.50 8.10,3.50 8.10,4.50 7.10,4.50" fill="#b06a3c" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="2.55,4.00 3.45,4.00 3.45,4.60 2.55,4.60" fill="#c9a14a" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-19.55,-23.55 -18.45,-23.55 -18.45,-22.45 -19.55,-22.45" fill="#c9a14a" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="-8.31,-34.43 -7.07,-34.81 -6.69,-33.57 -7.93,-33.19" fill="#c9a14a" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<polygon points="21.17,-19.16 22.16,-19.83 22.83,-18.84 21.84,-18.17" fill="#c9a14a" stroke="#3a2c20" stroke-width="0.06" opacity="1"/>
+<circle cx="-13.6" cy="3.9" r="1.9" fill="#7f9154" opacity=".45"/><rect x="-4.6" y="-7.4" width="4.5" height="7" fill="#fbf5e6"/><rect x=".1" y="-7.4" width="4.5" height="7" fill="#fbf5e6"/><path d="M0 0V-7.8" stroke="#a8321e" stroke-width=".4"/>
+<rect x="-23.1" y="-0.35" width="1" height=".4" fill="#fbf5e6"/>
+<rect x="-21.6" y="-7.85" width="1" height=".4" fill="#fbf5e6"/>
+<text x="-21.60" y="-3.60" font-size="0.62" text-anchor="middle" fill="#3a2c20" font-style="italic">old couple</text>
+<rect x="-16.5" y="-0.35" width="1" height=".4" fill="#fbf5e6"/>
+<rect x="-18.099999999999998" y="-7.85" width="1" height=".4" fill="#fbf5e6"/>
+<text x="-16.80" y="-3.60" font-size="0.62" text-anchor="middle" fill="#3a2c20" font-style="italic">many children</text>
+<rect x="-13.4" y="-0.35" width="1" height=".4" fill="#fbf5e6"/>
+<rect x="-11.9" y="-7.85" width="1" height=".4" fill="#fbf5e6"/>
+<text x="-12.00" y="-3.60" font-size="0.62" text-anchor="middle" fill="#3a2c20" font-style="italic">two brothers</text>
+<rect x="-7.1" y="-0.35" width="1" height=".4" fill="#fbf5e6"/>
+<rect x="-8.3" y="-7.85" width="1" height=".4" fill="#fbf5e6"/>
+<text x="-7.20" y="-3.60" font-size="0.62" text-anchor="middle" fill="#3a2c20" font-style="italic">potter</text>
+<rect x="-3.9" y="-0.35" width="1" height=".4" fill="#fbf5e6"/>
+<rect x="-3.8" y="-7.85" width="1" height=".4" fill="#fbf5e6"/>
+<text x="-2.40" y="-4.60" font-size="0.62" text-anchor="middle" fill="#3a2c20" font-weight="bold">ATARA</text>
+<rect x="2.9" y="-0.35" width="1" height=".4" fill="#fbf5e6"/>
+<rect x="2.8" y="-7.85" width="1" height=".4" fill="#fbf5e6"/>
+<text x="2.40" y="-4.60" font-size="0.62" text-anchor="middle" fill="#3a2c20" font-weight="bold">MERYT</text>
+<rect x="6.0" y="-0.35" width="1" height=".4" fill="#fbf5e6"/>
+<rect x="7.3" y="-7.85" width="1" height=".4" fill="#fbf5e6"/>
+<text x="7.20" y="-3.60" font-size="0.62" text-anchor="middle" fill="#3a2c20" font-style="italic">widow</text>
+<text x="-25.00" y="7.30" font-size="0.95" text-anchor="start" fill="#3a2c20" font-style="italic">the alley: 4.5 m wide, a low wall across, and beyond it flat land and the sky</text>
+<text x="-29.00" y="-8.90" font-size="0.85" text-anchor="start" fill="#3a2c20" font-style="italic">the path</text>
+<text x="-28.00" y="-36.00" font-size="1.2" text-anchor="start" fill="#3a2c20" font-style="italic">the stubble: anybody's</text>
+<text x="8.50" y="-21.00" font-size="0.85" text-anchor="middle" fill="#fff" font-style="italic">Meryt's strip, black since the hail</text>
+<text x="1.10" y="-24.00" font-size="0.7" text-anchor="middle" fill="#3a2c20" font-style="italic" transform="rotate(-90 1.1 -24)">low bank</text>
+<text x="33.00" y="5.20" font-size="1.0" text-anchor="start" fill="#3a2c20" font-style="italic" transform="rotate(20.5 33 5.2)">the road out, to the east</text>
+<text x="7.60" y="5.90" font-size="0.65" text-anchor="middle" fill="#3a2c20" font-style="italic">oven</text>
+<text x="-22.40" y="5.90" font-size="0.65" text-anchor="middle" fill="#3a2c20" font-style="italic">water</text>
+<text x="-13.60" y="6.00" font-size="0.65" text-anchor="middle" fill="#3a2c20" font-style="italic">fig tree</text>
+<text x="3.00" y="5.90" font-size="0.65" text-anchor="middle" fill="#3a2c20" font-style="italic">clay</text>
+<circle cx="-9.5" cy="-17" r="0.62" fill="#a8321e"/>
+<text x="-9.50" y="-16.74" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+<circle cx="-14.0" cy="-25" r="0.62" fill="#a8321e"/>
+<text x="-14.00" y="-24.74" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+<circle cx="-4.0" cy="-27" r="0.62" fill="#a8321e"/>
+<text x="-4.00" y="-26.74" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+<circle cx="-0.5" cy="-12.2" r="0.62" fill="#a8321e"/>
+<text x="-0.50" y="-11.94" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+<circle cx="3.3" cy="-8.6" r="0.62" fill="#a8321e"/>
+<text x="3.30" y="-8.34" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+<circle cx="3.4" cy="1.5" r="0.62" fill="#a8321e"/>
+<text x="3.40" y="1.76" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">4</text>
+<circle cx="-3.4" cy="0.75" r="0.62" fill="#a8321e"/>
+<text x="-3.40" y="1.01" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">7</text>
+<circle cx="-3.4" cy="1.3" r="0.62" fill="#a8321e"/>
+<text x="-3.40" y="1.56" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">8</text>
+<circle cx="27.0" cy="8.0" r="0.62" fill="#a8321e"/>
+<text x="27.00" y="8.26" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">8</text>
+<circle cx="48.0" cy="15.2" r="0.62" fill="#a8321e"/>
+<text x="48.00" y="15.46" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">8</text>
+<circle cx="51.2" cy="16.6" r="0.62" fill="#a8321e"/>
+<text x="51.20" y="16.86" font-size="0.775" text-anchor="middle" fill="#fff" font-weight="bold">8</text>
+<path d="M-26 -14c5 -1 8 -3 11 -9M-12 -26c4 2 9 -1 11 -9" stroke="none" fill="none"/><path d="M-24.5 -40.5h10M-24.5 -40.9v.8M-14.5 -40.9v.8" stroke="#3a2c20" stroke-width=".16"/>
+<text x="-19.50" y="-41.20" font-size="0.9" text-anchor="middle" fill="#3a2c20" >10 m</text>
+<path d="M31 -37v-4.4m-1 1.2l1 -1.4l1 1.4" stroke="#3a2c20" stroke-width=".25" fill="none"/>
+<text x="31.00" y="-42.20" font-size="1.2" text-anchor="middle" fill="#3a2c20" >N</text>
+<text x="33.60" y="-26.00" font-size="0.8" text-anchor="end" fill="#3a2c20" font-style="italic">sun and road</text>
+<path d="M34 -26.3h1.6l-.5 -.4m.5 .4l-.5 .4" stroke="#3a2c20" stroke-width=".15" fill="none"/></g>
+<g transform="translate(-7.2 55.6) scale(3.35)">
+<rect x="-4.65" y="-7.45" width="4.56" height="7.1" fill="#ead9b4"/><rect x=".09" y="-7.45" width="4.56" height="7.1" fill="#e3d2ae"/>
+<polygon points="-4.80,-0.35 -3.90,-0.35 -3.90,0.00 -4.80,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-2.90,-0.35 -2.05,-0.35 -2.05,0.00 -2.90,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-2.05,-0.35 -1.35,-0.35 -1.35,0.00 -2.05,0.00" fill="#7fa9b5" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-1.35,-0.35 0.00,-0.35 0.00,0.00 -1.35,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-4.80,-7.80 -3.80,-7.80 -3.80,-7.45 -4.80,-7.45" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-2.80,-7.80 0.00,-7.80 0.00,-7.45 -2.80,-7.45" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="0.00,-0.35 1.35,-0.35 1.35,0.00 0.00,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="1.35,-0.35 2.05,-0.35 2.05,0.00 1.35,0.00" fill="#7fa9b5" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="2.05,-0.35 2.90,-0.35 2.90,0.00 2.05,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="3.90,-0.35 4.80,-0.35 4.80,0.00 3.90,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="0.00,-7.80 2.80,-7.80 2.80,-7.45 0.00,-7.45" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="3.80,-7.80 4.80,-7.80 4.80,-7.45 3.80,-7.45" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-0.09,-3.10 0.09,-3.10 0.09,0.00 -0.09,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-0.09,-7.80 0.09,-7.80 0.09,-3.10 -0.09,-3.10" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-4.95,-7.80 -4.65,-7.80 -4.65,0.00 -4.95,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="4.65,-7.80 4.95,-7.80 4.95,0.00 4.65,0.00" fill="#5e4632" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-0.11,-3.89 -0.09,-3.89 -0.09,-3.31 -0.11,-3.31" fill="#8f3a22" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="0.09,-3.89 0.11,-3.89 0.11,-3.31 0.09,-3.31" fill="#8f3a22" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-4.64,-6.40 -3.89,-6.40 -3.89,-3.40 -4.64,-3.40" fill="#bfa27a" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-3.89,-3.56 -3.83,-3.56 -3.83,-3.44 -3.89,-3.44" fill="#c9a878" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-3.65,-5.25 -2.55,-5.25 -2.55,-4.25 -3.65,-4.25" fill="#dcc06a" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-2.60,-2.98 -1.80,-2.98 -1.80,-2.43 -2.60,-2.43" fill="#a5713f" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-2.65,-5.85 -2.05,-5.85 -2.05,-5.25 -2.65,-5.25" fill="#8f4a2c" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-2.00,-7.20 -0.20,-7.20 -0.20,-6.50 -2.00,-6.50" fill="#d8c188" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-0.70,-6.00 -0.20,-6.00 -0.20,-5.50 -0.70,-5.50" fill="#7b8a94" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-1.95,-1.90 -0.45,-1.90 -0.45,-0.70 -1.95,-0.70" fill="#d8c188" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-4.50,-7.20 -4.00,-7.20 -4.00,-6.70 -4.50,-6.70" fill="#a8683f" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-0.67,-1.02 -0.17,-1.02 -0.17,-0.42 -0.67,-0.42" fill="#8f8a80" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="-4.65,-1.32 -4.59,-1.32 -4.59,-1.28 -4.65,-1.28" fill="#c9a878" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="3.89,-6.40 4.64,-6.40 4.64,-3.40 3.89,-3.40" fill="#bfa27a" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="2.05,-5.85 2.65,-5.85 2.65,-5.25 2.05,-5.25" fill="#8d8375" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="0.40,-4.15 1.90,-4.15 1.90,-2.85 0.40,-2.85" fill="#d8c188" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="1.17,-3.13 1.43,-3.13 1.43,-2.87 1.17,-2.87" fill="#a5713f" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="4.00,-7.20 4.50,-7.20 4.50,-6.70 4.00,-6.70" fill="#a8683f" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="0.17,-1.02 0.67,-1.02 0.67,-0.42 0.17,-0.42" fill="#8f8a80" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<polygon points="0.17,-7.11 0.73,-7.11 0.73,-6.69 0.17,-6.69" fill="#c9a14a" stroke="#3a2c20" stroke-width="0.02" opacity="1"/>
+<path d="M-4.64 -3.70h.74M3.9 -3.70h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -3.97h.74M3.9 -3.97h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -4.24h.74M3.9 -4.24h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -4.51h.74M3.9 -4.51h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -4.78h.74M3.9 -4.78h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -5.05h.74M3.9 -5.05h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -5.32h.74M3.9 -5.32h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -5.59h.74M3.9 -5.59h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -5.86h.74M3.9 -5.86h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M-4.64 -6.13h.74M3.9 -6.13h.74" stroke="#3a2c20" stroke-width=".015"/>
+<path d="M0 0V-7.8" stroke="#a8321e" stroke-width=".18"/><circle cx="0" cy="-3.6" r=".29" fill="#5b2317" stroke="#fff" stroke-width=".03"/>
+<text x="-4.27" y="-4.60" font-size="0.2" text-anchor="middle" fill="#3a2c20"  transform="rotate(-90 -4.27 -4.6)">stair up</text>
+<text x="4.27" y="-4.60" font-size="0.2" text-anchor="middle" fill="#3a2c20"  transform="rotate(-90 4.27 -4.6)">stair up</text>
+<text x="-3.10" y="-4.70" font-size="0.2" text-anchor="middle" fill="#3a2c20" >the lamb</text>
+<text x="-2.20" y="-2.66" font-size="0.2" text-anchor="middle" fill="#3a2c20" >the bowl</text>
+<text x="-2.35" y="-5.50" font-size="0.2" text-anchor="middle" fill="#3a2c20" >fire</text>
+<text x="-1.10" y="-6.80" font-size="0.2" text-anchor="middle" fill="#3a2c20" >Grandpa's mat</text>
+<text x="-0.62" y="-5.35" font-size="0.2" text-anchor="middle" fill="#3a2c20" >bundle</text>
+<text x="-1.20" y="-1.25" font-size="0.2" text-anchor="middle" fill="#3a2c20" >the others' mats</text>
+<text x="-4.25" y="-6.90" font-size="0.2" text-anchor="middle" fill="#3a2c20" >water</text>
+<text x="-0.50" y="-0.62" font-size="0.2" text-anchor="middle" fill="#3a2c20" >mill</text>
+<text x="1.15" y="-3.95" font-size="0.2" text-anchor="middle" fill="#3a2c20" >the one mat</text>
+<text x="2.35" y="-5.50" font-size="0.2" text-anchor="middle" fill="#3a2c20" >cold</text>
+<text x="0.62" y="-6.50" font-size="0.2" text-anchor="middle" fill="#3a2c20" >THE basket</text>
+<text x="4.25" y="-6.90" font-size="0.2" text-anchor="middle" fill="#3a2c20" >water</text>
+<text x="0.50" y="-0.62" font-size="0.2" text-anchor="middle" fill="#3a2c20" >mill</text>
+<text x="-2.60" y="0.42" font-size="0.2" text-anchor="middle" fill="#3a2c20" font-style="italic">front door, to the alley</text>
+<text x="3.40" y="0.42" font-size="0.2" text-anchor="middle" fill="#3a2c20" font-style="italic">front door</text>
+<text x="-3.30" y="-7.95" font-size="0.2" text-anchor="middle" fill="#3a2c20" font-style="italic">back door, to the path</text>
+<text x="3.30" y="-7.95" font-size="0.2" text-anchor="middle" fill="#3a2c20" font-style="italic">back door</text>
+<text x="-1.35" y="-7.95" font-size="0.2" text-anchor="start" fill="#3a2c20" ></text>
+<text x="-2.90" y="-0.55" font-size="0.2" text-anchor="start" fill="#3a2c20" ></text>
+<circle cx="-1.75" cy="-3.35" r="0.17" fill="#a8321e"/>
+<text x="-1.75" y="-3.28" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
+<circle cx="-1.05" cy="-5.6" r="0.17" fill="#a8321e"/>
+<text x="-1.05" y="-5.53" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
+<circle cx="-3.3" cy="-7.25" r="0.17" fill="#a8321e"/>
+<text x="-3.30" y="-7.18" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
+<circle cx="-0.55" cy="-3.6" r="0.17" fill="#a8321e"/>
+<text x="-0.55" y="-3.53" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
+<circle cx="0.53" cy="-3.6" r="0.17" fill="#a8321e"/>
+<text x="0.53" y="-3.53" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
+<circle cx="-2.4" cy="-1.5" r="0.17" fill="#a8321e"/>
+<text x="-2.40" y="-1.43" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">5</text>
+<circle cx="-1.35" cy="-4.3" r="0.17" fill="#a8321e"/>
+<text x="-1.35" y="-4.23" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">6</text>
+<circle cx="-3.4" cy="-1.05" r="0.17" fill="#a8321e"/>
+<text x="-3.40" y="-0.98" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">7</text>
+<circle cx="-0.55" cy="-2.2" r="0.17" fill="#a8321e"/>
+<text x="-0.55" y="-2.13" font-size="0.21250000000000002" text-anchor="middle" fill="#fff" font-weight="bold">7</text>
+<text x="-2.35" y="-8.25" font-size="0.32" text-anchor="middle" fill="#3a2c20" font-weight="bold">ATARA</text>
+<text x="2.35" y="-8.25" font-size="0.32" text-anchor="middle" fill="#3a2c20" font-weight="bold">MERYT</text>
+</g>
+<text x="13.00" y="29.50" font-size="1.6" text-anchor="start" fill="#3a2c20" font-weight="bold">What plays where</text>
+<circle cx="13.7" cy="31.1" r="0.75" fill="#a8321e"/>
+<text x="13.70" y="31.42" font-size="0.9375" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
+<text x="15.20" y="31.50" font-size="1.1" text-anchor="start" fill="#3a2c20" >the lamb, the bowl, the bundle, Hanan in the back door</text>
+<circle cx="13.7" cy="33.1" r="0.75" fill="#a8321e"/>
+<text x="13.70" y="33.41" font-size="0.9375" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+<text x="15.20" y="33.50" font-size="1.1" text-anchor="start" fill="#3a2c20" >the stubble, and the straw that is lost on the way home</text>
+<circle cx="13.7" cy="35.1" r="0.75" fill="#a8321e"/>
+<text x="13.70" y="35.41" font-size="0.9375" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
+<text x="15.20" y="35.50" font-size="1.1" text-anchor="start" fill="#3a2c20" >THE WALL, at noon: the round dark patch, two ears, one back</text>
+<circle cx="13.7" cy="37.1" r="0.75" fill="#a8321e"/>
+<text x="13.70" y="37.41" font-size="0.9375" text-anchor="middle" fill="#fff" font-weight="bold">4</text>
+<text x="15.20" y="37.50" font-size="1.1" text-anchor="start" fill="#3a2c20" >Meryt's front door: what do you still want?</text>
+<circle cx="13.7" cy="39.1" r="0.75" fill="#a8321e"/>
+<text x="13.70" y="39.41" font-size="0.9375" text-anchor="middle" fill="#fff" font-weight="bold">5</text>
+<text x="15.20" y="39.50" font-size="1.1" text-anchor="start" fill="#3a2c20" >the cloth; the empty straw where the lamb lay</text>
+<circle cx="13.7" cy="41.1" r="0.75" fill="#a8321e"/>
+<text x="13.70" y="41.41" font-size="0.9375" text-anchor="middle" fill="#fff" font-weight="bold">6</text>
+<text x="15.20" y="41.50" font-size="1.1" text-anchor="start" fill="#3a2c20" >the drill, by lamplight, back to THE WALL</text>
+<circle cx="13.7" cy="43.1" r="0.75" fill="#a8321e"/>
+<text x="13.70" y="43.41" font-size="0.9375" text-anchor="middle" fill="#fff" font-weight="bold">7</text>
+<text x="15.20" y="43.50" font-size="1.1" text-anchor="start" fill="#3a2c20" >the knock, and the moon in the cracks of the door</text>
+<circle cx="13.7" cy="45.1" r="0.75" fill="#a8321e"/>
+<text x="13.70" y="45.41" font-size="0.9375" text-anchor="middle" fill="#fff" font-weight="bold">8</text>
+<text x="15.20" y="45.50" font-size="1.1" text-anchor="start" fill="#3a2c20" >all the doors; the road; somebody turns around</text>
+<text x="13.00" y="48.70" font-size="1.6" text-anchor="start" fill="#3a2c20" font-weight="bold">The wall</text>
+<text x="13.00" y="50.35" font-size="1.05" text-anchor="start" fill="#3a2c20" >One brick thick, 18 cm with its plaster. The hole was as big as a</text>
+<text x="13.00" y="52.00" font-size="1.05" text-anchor="start" fill="#3a2c20" >basket: 58 cm across, round, a hand above the floor. Filled in long</text>
+<text x="13.00" y="53.65" font-size="1.05" text-anchor="start" fill="#3a2c20" >ago with darker clay. From both sides one sees the same patch.</text>
+<text x="13.00" y="55.30" font-size="1.05" text-anchor="start" fill="#3a2c20" >In the one picture where it is cut open, she is left, Meryt right.</text>
+<text x="13.00" y="58.30" font-size="1.6" text-anchor="start" fill="#3a2c20" font-weight="bold">The doors</text>
+<text x="13.00" y="59.95" font-size="1.05" text-anchor="start" fill="#3a2c20" >In scene 8 the camera stands at the row's west end and looks along</text>
+<text x="13.00" y="61.60" font-size="1.05" text-anchor="start" fill="#3a2c20" >the fronts into the light: every door is seen edge-on, no doorpost.</text>
+<text x="13.00" y="63.25" font-size="1.05" text-anchor="start" fill="#3a2c20" >Seen from the road they are small and dark.</text>
+</svg>

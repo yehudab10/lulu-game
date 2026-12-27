@@ -1,0 +1,2 @@
+// node shot.js name w h : name.svg -> name.png at 2x
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [,,n,w,h]=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:+w,height:+h},deviceScaleFactor:2});await p.setContent(`<body style="margin:0"><img src="data:image/svg+xml;base64,${fs.readFileSync(n+'.svg').toString('base64')}" style="width:${w}px;height:${h}px;display:block">`);await p.waitForTimeout(300);await p.screenshot({path:n+'.png'});await b.close()})()
