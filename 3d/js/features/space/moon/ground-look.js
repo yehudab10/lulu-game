@@ -8,7 +8,7 @@ import { CLEAR, D0, D1, IN, N0, N1, OUT, W0, W1, noise, rnd } from "./ground-for
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), v3 = a => new THREE.Vector3(...a);
 export const TILE = 9;                         // metres one square of the small dust map covers
 /** How it is lit. One place, so a picture can be tuned with numbers. */
-export const TONE = { sun: [1.0, 0.965, 0.90], power: 1.16, dust: [0.60, 0.585, 0.56], earth: [0.030, 0.050, 0.092], back: [0.040, 0.037, 0.034] };
+export const TONE = { sun: [1.0, 0.965, 0.90], power: 1.5, tier: { low: 0.88, small: 0.88, medium: 0.94, high: 1 }, dust: [0.60, 0.585, 0.56], earth: [0.030, 0.050, 0.092], back: [0.040, 0.037, 0.034] };
 
 /** A square of dust, seen from close: pits, crumbs, pebbles and the shadow each of them throws. r, g = its slope · b = lighter / darker · a = how much sun gets there. It repeats without a seam. */
 export function* dustSteps(n) {
@@ -67,7 +67,7 @@ export function lightKit(tier) {
     const own = [], tex = (d, n, f, o = {}) => { const t = new THREE.DataTexture(d, n, n, f, o.type || THREE.UnsignedByteType); t.unpackAlignment = 1; t.wrapS = t.wrapT = o.wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = o.near ? THREE.NearestFilter : THREE.LinearFilter; t.minFilter = o.near ? THREE.NearestFilter : o.mip === false ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.generateMipmaps = !o.near && o.mip !== false; t.anisotropy = tier === "low" ? (o.wrap ? 2 : 1) : o.wrap ? 8 : 4; t.needsUpdate = true; own.push(t); return t; };
     const s = v3(SKY.sun.dir), R = new THREE.Vector3(0, 1, 0).cross(s).normalize(), U = s.clone().cross(R), px = tier === "high" ? 1024 : tier === "low" ? 512 : tier === "small" ? 256 : 768, rt = new THREE.WebGLRenderTarget(px, px, { depthBuffer: true, stencilBuffer: false, generateMipmaps: false }); rt.depthTexture = new THREE.DepthTexture(px, px, THREE.UnsignedIntType); rt.texture.name = "moon_cast"; own.push(rt.depthTexture, rt);
     const u = {
-        uEye: { value: new THREE.Vector3(0, 2, 5) }, uSun: { value: s }, uSunC: { value: v3(TONE.sun).multiplyScalar(TONE.power) }, uDust: { value: v3(TONE.dust) }, uEarthD: { value: v3(SKY.earth.dir) }, uEarthC: { value: v3(TONE.earth) }, uBack: { value: v3(TONE.back) }, uShow: { value: new THREE.Vector2(1, 1.2 / px) },
+        uEye: { value: new THREE.Vector3(0, 2, 5) }, uSun: { value: s }, uSunC: { value: v3(TONE.sun).multiplyScalar(TONE.power * TONE.tier[tier]) }, uDust: { value: v3(TONE.dust) }, uEarthD: { value: v3(SKY.earth.dir) }, uEarthC: { value: v3(TONE.earth) }, uBack: { value: v3(TONE.back) }, uShow: { value: new THREE.Vector2(1, 1.2 / px) },
         tCast: { value: rt.depthTexture }, uTile: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 1, 0)) }, uSunR: { value: R }, uSunU: { value: U }, uCastP: { value: new THREE.Vector2(0, 400) },
         tM0: { value: null }, tM1: { value: null }, tS0: { value: null }, tS1: { value: null }, tDust: { value: null }, tH0: { value: null }, tH1: { value: null }, uC: { value: new THREE.Vector2() },
     };
@@ -75,11 +75,15 @@ export function lightKit(tier) {
 }
 const TAIL = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
 
+const CUT = 24, _r = new THREE.Vector3();
 /** The hills. n = half as many squares as a ring is wide */
 export function hills(kit, tier) {
-    const n = tier === "small" ? 10 : tier === "low" ? 16 : tier === "high" ? 36 : 24, LV = tier === "high" ? 7 : 8, P = [], ix = [];
+    const n = tier === "small" ? 10 : tier === "low" ? 16 : tier === "high" ? 32 : 24, LV = tier === "high" ? 7 : 8, P = [], ix = [];
     for (let l = 0; l < LV; l++) { const id = new Map(), at = (i, j) => { const k = (j + n) * 4096 + i + n; let v = id.get(k); if (v == null) { v = P.length / 3; P.push(i, l, j); id.set(k, v); } return v; }, q = l ? n / 2 - 1 : 0; for (let j = -n; j < n; j++) for (let i = -n; i < n; i++) { if (l && i >= -q && i < q && j >= -q && j < q) continue; const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); ix.push(a, c, b, a, d, c); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Int16Array(P), 3)); g.setIndex(P.length / 3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : new THREE.BufferAttribute(new Uint16Array(ix), 1));
+    // the squares lie in the list by where they are round the camera, in slices like a cake, twice over: what is behind her back is left out with one range (still one draw)
+    const cake = Array.from({ length: CUT }, () => []), len = ix.length; for (let k = 0; k < len; k += 3) { let x = 0, z = 0; for (let c = 0; c < 3; c++) { const v = ix[k + c] * 3; x += P[v]; z += P[v + 2]; } cake[Math.floor((Math.atan2(x, z) / (Math.PI * 2) + 1) * CUT) % CUT].push(ix[k], ix[k + 1], ix[k + 2]); }
+    const from = [0]; ix.length = 0; for (let t = 0; t < CUT * 2; t++) { for (const v of cake[t % CUT]) ix.push(v); from.push(ix.length); }
+    const g = new THREE.BufferGeometry(); g.setDrawRange(0, len); g.setAttribute("position", new THREE.BufferAttribute(new Int16Array(P), 3)); g.setIndex(P.length / 3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : new THREE.BufferAttribute(new Uint16Array(ix), 1));
     const mat = new THREE.ShaderMaterial({ name: "moonground", uniforms: kit.u, defines: { TIER: tier === "low" || tier === "small" ? 0 : tier === "high" ? 2 : 1 }, vertexShader: `
 precision highp sampler2D; uniform sampler2D tH0, tH1; uniform vec2 uC; varying vec3 vP;
 float wide(vec2 p) { float r2 = dot(p, p), f1 = smoothstep(860.0, 1000.0, max(abs(p.x), abs(p.y))), ball = ${BALL.toFixed(1)} - sqrt(max(0.0, ${(BALL * BALL).toFixed(1)} - r2)); if (f1 >= 1.0) return -ball; vec2 q = clamp((p + ${W1.toFixed(1)}) / ${D1.toFixed(1)}, 0.0, ${(N1 - 1.001).toFixed(3)}), i = floor(q), f = q - i; ivec2 k = ivec2(i); return mix(mix(mix(texelFetch(tH1, k, 0).r, texelFetch(tH1, k + ivec2(1, 0), 0).r, f.x), mix(texelFetch(tH1, k + ivec2(0, 1), 0).r, texelFetch(tH1, k + ivec2(1, 1), 0).r, f.x), f.y), -ball, f1); }
@@ -98,7 +102,14 @@ void main() {
     // glass in the dust: a grain here and there looks straight at her, and as she moves it is another one
     if (d < 11.0 && sun > 0.1) { vec2 q = p * 46.0; vec2 i = floor(q), f = fract(q) - 0.5; vec3 r = h33(vec3(i, 7.0)); vec3 gn = normalize(vec3(r.x - 0.5, 0.38, r.y - 0.5)), hv = normalize(v + uSun); float s = max(0.0, dot(gn, hv)); s = smoothstep(0.9945, 0.9995, s) * step(0.55, r.z) * smoothstep(0.42, 0.10, length(f - (r.xy - 0.5) * 0.5)); col += uSunC * s * sun * own * 1.9 * smoothstep(11.0, 3.0, d) * uShow.x; }
     gl_FragColor = vec4(col, 1.0);${TAIL}}` });
-    const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.name = "Moon_ground"; o.renderOrder = 2; kit.own.push(g, mat); return o;
+    const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.name = "Moon_ground"; o.renderOrder = 2; kit.own.push(g, mat);
+    /** Which slices this camera sees (toLocal: from the camera to the ground). null = all of them */
+    o.userData.see = (camera, toLocal) => {
+        if (!camera || !camera.isPerspectiveCamera) return g.setDrawRange(0, len); const e = camera.projectionMatrix.elements, ray = (x, y) => _r.set((x + e[8]) / e[0], (y + e[9]) / e[5], -1).transformDirection(toLocal), f = ray(0, 0), yaw = Math.atan2(f.x, f.z); let lo = 0, hi = 0, low = 0, top = 0;
+        for (let i = 0; i < 4; i++) { const d = ray(i & 1 ? 1 : -1, i & 2 ? 1 : -1), a = Math.atan2(d.x, d.z) - yaw, b = Math.atan2(Math.sin(a), Math.cos(a)); lo = Math.min(lo, b); hi = Math.max(hi, b); low = Math.min(low, d.y); top = Math.max(top, d.y); }
+        if (low < -0.86 || top > 0.96) return g.setDrawRange(0, len); const more = 0.12 + 0.5 * Math.max(3 / n, -low / Math.sqrt(1 - low * low)), one = Math.PI * 2 / CUT, a = Math.floor((yaw + lo - more) / one), b = Math.ceil((yaw + hi + more) / one); if (b - a >= CUT) return g.setDrawRange(0, len);
+        const s = ((a % CUT) + CUT) % CUT; g.setDrawRange(from[s], from[s + b - a] - from[s]);
+    }; return o;
 }
 
 // ── boulders ──
