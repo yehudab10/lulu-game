@@ -48,6 +48,7 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 - The crowds stand on the pavement of a real street: a board can be near a door. Nobody is solid, so nothing is blocked.
 
 ## Left
+- **Blocked players** (seen by ci/moon 2026-12-27, read in the code, not tried): `relay.js › blocked()` and `mates.js › blocked()` compare only the card name `b.n`. A block that comes from the server carries the username as `b.u` and may have no `b.n` at all: that player still shows up here. `space/moon/shared-net.js` does it with both.
 - Somebody of the town with an idea against HERS (the earlier session built one on `ci/bigidea-partners`, commit 0365ca2f7, not merged: its partners and rivals are a second version of what's here).
 - `ctx.works.seizes = true` from ci/works turns "the town took it" on; the paper itself is theirs (`works/papers.js`).
 - An idea that stands and is hers pays its upkeep from the phone's page only: nobody in the street says "it's due".
