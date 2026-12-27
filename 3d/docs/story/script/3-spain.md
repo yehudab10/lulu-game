@@ -532,6 +532,8 @@ There's nobody in there. He hears it himself.
 
 They're not on the road. Nobody is. Whoever was still left in the quarter is sitting on the other side of the stream, four hundred paces from home, in the tanners' stink, in the caves, among the graves. Some men have ridden to the king to ask for more time. So everybody's waiting.
 
+The caves are low. Every grown person walks in them bent over; only Luna stands up straight. The slope is bare, with one single tree, an ash, down by the water.
+
 By daylight it looks like a street that somebody has dropped.
 
 > **REINA:** You're across from me again.
