@@ -130,3 +130,5 @@ export const L = {
 };
 /** The painted courts: [x, z], each 13 × 20 with a board at both ends (features/ball hangs the rims and plays on them). */
 export const COURTS = [[-271, -283], [-271, -254], [-271, -90], [-271, 74]];
+/** The harbor park's handball wall: its middle on the ground (features/handball). */
+export const WALL = { x: -271, z: -236 };

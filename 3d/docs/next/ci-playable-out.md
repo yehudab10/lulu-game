@@ -29,14 +29,19 @@ no menus, no coins but earn firsts; nothing on Shabbos / Yom Tov; code loads onl
 | Coney Island beach | wide empty sand | shells | matkot / a ball | open |
 | Player-built lots at Coney | playground (swings, slide), chess café front | a "did a thing" line | the same slide as the harbor's | later |
 | Highway rest areas | picnic tables, a dog run | sit, pets | a ball by the tables | later |
-| Brooklyn + Manhattan (missing prop) | no handball wall anywhere, and every New York park has one | - | a wall beside the harbor courts, and Midwood | open |
+| Manhattan, harbor park (missing prop) | no handball wall, and every New York park has one | - | a wall: rally alone, with a friend, or Faigy | **slice 2** |
+| Midwood (missing prop) | no handball wall | - | the same court, once a free spot is found | open |
 
 ## 2. Slice 1: every hoop plays (`features/ball`)
 What it is: FEATURES.md › ball; how: ARCHITECTURE › Every hoop plays. Tests: `ballrules` (no browser), `ball`, `ballone`, `ballplaces`,
-`ballharbor`, `balltouch` (`BALL_WIDE=1` = sideways), `ballpals` (two friends).
+`ballharbor`, `balltouch` (`BALL_WIDE=1` = sideways), `ballpals` (two friends), `ballhorse` (H-O-R-S-E by hand).
 
 Known and left:
 - Strangers (not in her group) see the ball in her hands and up in the air as a puppet (`ballstrangers` checks the hands). H-O-R-S-E
   still works with them. They don't share the ball itself: that would need messages of its own.
 - Two friends with different cars parked in one driveway may see a bounce off the car differently. The next touch puts it right.
 - Not timed: no perf run and no real phone yet.
+
+## 3. Slice 2: the handball wall (`features/handball`)
+Tests: `handballrules` (no browser), `handball` (`BALL_UP=1` = phone upright), `handballpals` (two friends).
+Left: strangers don't see the ball; no wall in Midwood yet; not timed.

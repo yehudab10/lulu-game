@@ -8162,3 +8162,6 @@ near one. `index.js` is all that loads with the game; `play.js` comes when she i
   The near end keeps the match; a second friend waits for a turn; a friend gone 2.5 s = the regular is back. Strangers get the first eight fields as `d.tt`
   (checked by `wireOk`), they watch.
 - **Party parity:** on, together. Dina's mode: none. Nothing pays; `pingpong:over { foe | pal, won, score, rally }`.
+
+## The handball wall (`features/handball/`, `ci/playable-out`)
+One court at `chopper/data.js › WALL`; `game.js` is imported within 45 m of it. A hit is six numbers (`rules.js`, pure, 1/240 s steps), and one count (`G.q`) covers ball, turn and score together, so a friend's screen can never have the ball of one moment with the score of another: `d.x.hw` = [touches, in the air?, six numbers, the game, whose screen runs Faigy, where she stands], 0 messages. The one whose turn it is judges the rally on her own screen. `aimed` takes a hit off until it lands inside the lines, then adds how badly she met it. Events `handball:game` · `handball:rally` · `handball:point`; save `handball`. **Party parity:** friends join and see everything; strangers see her throw pose only. Never in Dina's mode.

@@ -87,6 +87,7 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | useit | `useitHoop` |  |  | the rest |  |  |
 | useit | `useitPlay` |  |  | the rest |  |  |
 | ball | `ball` |  |  | the rest |  |  |
+| handball | `handball` |  |  | the rest |  |  |
 | connect | `guests` | trouble: law |  | the rest |  |  |
 | connect | `connect` | name: known, offer · bad: refuse |  | the rest |  |  |
 | coach | `coach` |  |  | the rest |  |  |
