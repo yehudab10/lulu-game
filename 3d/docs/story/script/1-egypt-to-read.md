@@ -10,13 +10,19 @@ A small black nose comes into the picture and eats it.
 
 "Mama!" somebody shouts. "Tomorrow's eating my stone!"
 
-**You are Atara.** You have a house with one room, a husband who lays bricks, a baby who only sleeps in the dough bowl, a daughter of six called Naama, and since four days ago a lamb. Naama has named him Tomorrow. Grandpa always says that tomorrow's coming; and then somebody came.
+**You are Atara.** You have a house with one room, a husband who lays bricks, a baby who only sleeps in the dough bowl, a daughter of six called Hadas, and since four days ago a lamb. Hadas has named him Tomorrow. Grandpa always says that tomorrow's coming; and then somebody came.
 
-You pull at the stone. The lamb pulls back. The harder you pull, the more he likes it. "You have to let go," says Naama. "He only wants it if you want it." You let go. He drops it.
+You pull at the stone. The lamb pulls back. The harder you pull, the more he likes it. "You have to let go," says Hadas. "He only wants it if you want it." You let go. He drops it.
 
 That's the first thing the game teaches: sometimes it's letting go.
 
 **Grandpa** is eighty. He's lying on his mat with a pair of sandals on his stomach. They're thirty years old, and he has never worn them.
+
+The lamb has been chewing on one of the straps.
+
+"Moshe says it's tonight," you tell him.
+
+"Moshe," says Grandpa. "We're the same age. He got the river, I got the wall."
 
 "Papa. Today you have to pack."
 
@@ -42,11 +48,35 @@ In the afternoon everybody has been told to ask their neighbors for things. Silv
 
 "Are you coming back?" she asks. You hold the button and say as much of the truth as you can.
 
-Evening. Where the lamb used to lie, there's a round hollow in the straw. Naama puts her hand on it. She doesn't ask.
+Then they're all standing in the room, and nobody sits down. Hadas is holding the lamb's rope. "Where's he going?" she asks.
 
-You pack. Everybody puts on their shoes. Everybody but Grandpa.
+You hold the button and tell her, as far as you can. The rest her father tells her, big, slow Hanan, who has got up for the lamb four nights in a row. Tonight they're going to eat him. It's his blood that goes on the door, so that it passes by this house. "I'm going to do it, nobody else," he says. "I'm quick, and he knows me."
 
-**Night.** The door's barred, and nobody may go out before morning. Everyone's asleep in their sandals. Only Grandpa's sitting there with Naama's stone. He's making her a weight for a spindle. "If we go, she'll need one," he says. "If we stay, she'll need one." He holds the stone and you turn the drill, slowly, back and forth.
+"Does it hurt?"
+
+"For a moment. Yes."
+
+"And if we just keep him?"
+
+Hanan doesn't know what to say to that. Grandpa does. "Nothing's to be left till the morning," he says. "I've been keeping something for tomorrow for thirty years. Look at it." And he holds up the sandals.
+
+You have your hand around hers, around the rope. Nobody takes it from her. Then she does what she told you this morning. She lets go.
+
+"You should have told me on the first day," she says later.
+
+"Yes."
+
+"I'd have named him anyway."
+
+Toward evening Hanan stands in the doorway with a bunch of hyssop and touches the two posts and the beam. Hadas looks at it for a long time, and nods. You knead dough in the big bowl. It has no time to get big. You pack.
+
+**Night.** One sees only feet, in sandals, standing. Two of them are bare. "Why do I have to stand?" asks Grandpa. "I've been standing for eighty years." They have sticks in their hands and belts on. The leaves are so bitter that everyone's crying and laughing. "He was good company," says Grandpa. "Nothing for tomorrow."
+
+"Then there won't be a Tomorrow any more," says Hadas.
+
+"No," says Grandpa, and hears it himself. "There'll be a morning."
+
+The door's barred, and nobody may go out before morning. Outside in the moonlight lies the yellow dog who barks at everything, wide awake, and doesn't make a sound. Everyone's asleep in their sandals. Only Grandpa's sitting there with Hadas's stone. He's making her a weight for a spindle. "If we go, she'll need one," he says. "If we stay, she'll need one." He holds the stone and you turn the drill, slowly, back and forth.
 
 And now he tells you. Thirty years ago his friends knocked, at night. *Come on, it's now.* He already had one sandal on. "Your mother was asleep," he says. "She looked so tired. I said, tomorrow." They went without him, and none of them lived. "If I'd put on the other one, you wouldn't be here."
 
@@ -58,8 +88,6 @@ She doesn't mention the basket.
 
 You can say something. You can open the door. You can do neither. If you open it, Nakht sits down by the wall next to Grandpa, holds the stone for you, and laughs once. After a while his mother is back. "He should be in his own bed," she says. "I can't sit there and not see him."
 
-*(A rabbi is going to be asked if this may be shown. If not, she doesn't ask. She only stands outside for a while, and both of you know it.)*
-
 Later you hear her through the wall. "Talk to me," she says. "Like you did when it was dark." You ask, about what? "You know about what."
 
 So you tell her how to make lentils. Wash them. Take out the little stones. Let them stand. Each turn of the drill is a piece of the sentence. An onion, whole. Not too much fire. And salt only
@@ -70,21 +98,25 @@ Grandpa's hand slips. That's why the hole isn't in the middle. The stone has lim
 
 We don't go through the wall. We don't see anything. It's quiet, and then it isn't quiet anywhere.
 
-**Morning.** All the doors open at once. Everybody's on the street with bundles and dough. Inside sits Grandpa, barefoot. You can beg him, or pull, or sit down next to him; it isn't you who does it. Naama comes in with a strap that's come open. He bends down and ties it for her. And since he's down there anyway, he does his own.
+**Morning.** All the doors open at once. Everybody's on the street with bundles and dough. Inside sits Grandpa, barefoot. You can beg him, or pull, or sit down next to him; it isn't you who does it. Hadas comes in with a strap that's come open. He bends down and ties it for her. And since he's down there anyway, he does his own.
 
-After three steps it tears.
+After three steps a strap tears, the one that was chewed.
 
-"I told you," he says. But there's a rope in the bundle that he packed thirty years ago.
+"I told you," he says.
+
+"That was Tomorrow," says Hadas.
+
+He laughs without a sound, and his whole face is wet. And there's a rope in the bundle that he packed thirty years ago. It holds.
 
 Meryt's standing at her door. She puts the old basket in your arms. "For the baby," she says. And then, "Go."
 
-At the edge of the fields everybody stops and turns around once. Yesterday Nakht gave Naama a straw to whistle on, and she couldn't do it. She wets it and blows. And it whistles. She spins around to show him.
+At the edge of the fields everybody stops and turns around once. Yesterday Nakht gave Hadas a straw to whistle on, and she couldn't do it. She wets it and blows. And it whistles. She spins around to show him.
 
 You take her hand.
 
 Grandpa puts the stone on a stick for her. It turns, crookedly.
 
-"It's broken," says Naama.
+"It's broken," says Hadas.
 
 "It's going, isn't it?" says Grandpa.
 
@@ -94,11 +126,11 @@ And the earth under it has plastic flowers on it, and it falls over on Ima's tab
 
 **What Lulu finds at home the next day:** Ima's big wooden dough bowl, and over it an old linen scarf. She's about to wipe the table with it. "That's not a rag!" says Bubbe.
 
-**What one never sees:** Moshe, Pharaoh, a plague, blood, the end of the lamb, a dead child. Nobody says a verse or a blessing. One hears of it the way neighbors would.
+**What one sees, because it's written:** the lamb in the house, the hyssop and the door, the meal standing up, the bitter leaves, the dog that doesn't bark, the dough that had no time. **What one doesn't see:** Moshe, Hashem's words as a voice, how the lamb is killed, anybody dying.
 
-**What's true:** the shoes, the staffs, the dough that had no time, and that nobody was to go out before morning are in the Torah. That some men left thirty years too early is in the Gemara. The family and Meryt are made up.
+**What's ours:** the family, the lamb's name, Meryt, the wall and the lentils. At the end of every scene it says what comes from where, and players can look it up.
 
 **Three questions for you:**
-1. The lamb is called Tomorrow and the children love him. By evening he's gone, and nobody says a word about it. Is that right for you?
-2. Meryt's knock at the door: is it too much for the first chapter?
+1. Hadas is told the truth about the lamb she loves. Is it said the way you'd want your own child to hear it?
+2. Meryt knocks, and the player can open the door. Is that too heavy for the first chapter?
 3. Is it funny enough at the beginning?

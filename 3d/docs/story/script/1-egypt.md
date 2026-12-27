@@ -6,20 +6,22 @@
 
 - **Atara**, 28. You are her. She used to haul straw all day, and nobody has told her hands to stop. She wants her father to put on his sandals.
 - **Grandpa**, 80, her father. Everybody calls him that. When he was born, boys weren't meant to live. He's here because of a woman next door and a basket. Thirty years ago some men left too early; he had packed, and stayed. He never unpacked.
-- **Naama**, 6, her daughter. Has a stone. Has opinions.
+- **Hadas**, 6, her daughter. Has a stone. Has opinions.
 - **Hanan**, 32, her husband. Lays bricks. A big, slow, friendly man.
 - **the baby**, asleep more often than anybody else in this story.
 - **Meryt**, 33, next door. Egyptian, poor, dry. It was her grandmother who had the basket. This year took her field and her animals.
 - **Nakht**, 10, her eldest. Can whistle on a straw.
-- **Tomorrow**, a lamb. He's been in the house four days. Naama named him: Grandpa has always said that tomorrow's coming, and then somebody came.
+- **Tomorrow**, a lamb. White, all legs. He's been in the house four days, tied to the foot of Hadas's mat, and eats everything, straps above all. Hadas named him: Grandpa has always said that tomorrow's coming, and then somebody came.
 
 ## How to read this
 
 > 🗨 is a sentence she says herself: **hold** and she speaks, **let go** and she stops there.
-> 🔊 is a line for a good voice. All the others are text, or a free voice. Two groups are enough for the whole chapter: **A** = Atara, Grandpa, Naama; **B** = Atara, Meryt, Nakht. *(Where Grandpa meets Meryt or Nakht, each line comes from its own group.)*
-> ⟲ is what we play instead if a rabbi says no.
+> 🔊 is a line for a good voice. All the others are text, or a free voice. Two groups are enough for the whole chapter: **A** = Atara, Grandpa, Hadas; **B** = Atara, Meryt, Nakht. *(Where Grandpa meets Meryt or Nakht, each line comes from its own group.)*
+> ⟲ is a safety net: what we play instead if a rabbi says no.
 
-Moshe and Aharon are never seen, heard or named; people say "they". Nobody says a verse or a blessing. What happened this year is only spoken of, the way neighbors speak of a bad year.
+**What the Torah, the Gemara or a midrash tells may be shown** (the owner's decision), plainly and seriously. At the end of every scene it says what comes from where and what is ours; the short page in the pause menu, "Where this comes from", is made of these lines. The facts session has to have opened a source before it may stand there; until then it's marked *(to be opened)*.
+
+Moshe is spoken of, never seen. Hashem has no voice. The plagues are spoken of, the way neighbors speak of a bad year. Nobody's death is shown.
 
 ---
 
@@ -31,7 +33,7 @@ The stone turns on the plastic flowers. It turns so fast that you can't see the 
 
 A nose comes into the picture. Small, black, wet. It sniffs the stone, pushes it a hand's width along, and takes it in its mouth.
 
-> 🔊 **NAAMA** *(outside the picture)*: Mama! Tomorrow's eating my stone!
+> 🔊 **HADAS** *(outside the picture)*: Mama! Tomorrow's eating my stone!
 
 **With the sound off:** the nose is enough.
 
@@ -45,22 +47,22 @@ A nose comes into the picture. Small, black, wet. It sniffs the stone, pushes it
 
 ### The lamb and the stone
 
-The camera draws back from the nose: a lamb, white, all legs, quite satisfied. Naama in front of him with both hands out. Atara's hand comes in from the side. It's yours.
+The camera draws back from the nose: a lamb, white, all legs, quite satisfied. Hadas in front of him with both hands out. Atara's hand comes in from the side. It's yours.
 
 **You do:** hold, and she takes hold of the stone in his mouth. He pulls back. The longer you hold, the harder he pulls; he has four legs, and thinks this is wonderful. His feet slip on the floor. **Let go, and he stops at once.** It's no fun any more. He opens his mouth. *Tk.*
 
 *(This is the first thing the player learns in the whole story: sometimes it's letting go.)*
 
-> **NAAMA:** You have to let go, Mama. He only wants it if you want it.
+> **HADAS:** You have to let go, Mama. He only wants it if you want it.
 
-**If she does nothing:** he gets bored after ten seconds and drops it by himself. Naama says the same line.
+**If she does nothing:** he gets bored after ten seconds and drops it by himself. Hadas says the same line.
 **With the sound off:** his legs slipping; the stone falling out, wet.
 
-> **NAAMA:** *(wipes it on her dress)* It's a good stone. It's nearly round.
+> **HADAS:** *(wipes it on her dress)* It's a good stone. It's nearly round.
 
 ### Everybody up
 
-The camera goes free. The room: mats, a water jar, a wide wooden dough bowl on the floor, a bundle by the wall that everyone walks around. On the mat next to it Grandpa, on his back, with his eyes shut and his hands folded on a pair of sandals.
+The camera goes free. The room: mats, a water jar, a wide wooden dough bowl on the floor, a bundle by the wall that everyone walks around. On the mat next to it Grandpa, on his back, with his eyes shut and his hands folded on a pair of sandals. One strap is wet and a bit shorter than the other: somebody has been chewing on it.
 
 **You do:** four things, in any order. Whoever stands about has them happen around her.
 
@@ -74,31 +76,31 @@ The camera goes free. The room: mats, a water jar, a wide wooden dough bowl on t
 
 > 🔊 **ATARA:** Where are you going?
 > **HANAN:** To work.
-> 🔊 **ATARA:** Hanan. There hasn't been any work since the fall.
+> **ATARA:** Hanan. There hasn't been any work since the fall.
 > **HANAN:** I know. *(looks at the mold)* I was already standing here when I remembered.
 
 She takes it from him and hangs it on its nail. His arm stays bent for a moment, as if it were still there.
 
-**The bundle.** Naama's sitting on it. She always does; it's her chair.
+**The bundle.** Hadas's sitting on it. She always does; it's her chair.
 
 > 🔊 **ATARA:** Papa. Today you have to pack.
 > 🔊 **GRANDPA:** *(eyes shut)* I've packed.
 > **ATARA:** When?
 > 🔊 **GRANDPA:** The last time.
 
-**You do:** pull the knot open. It's thirty years old; it goes slowly, with dust. In it: a rope, a cup, and a round flatbread. Hanan takes the bread and knocks on it. It sounds like a door. He holds it to the wall between two bricks, with one eye shut.
+**You do:** pull the knot open. It's thirty years old; it goes slowly, with dust. In it: a rope, a cup, a copper mirror, and a round flatbread. Hanan takes the bread and knocks on it. It sounds like a door. He holds it to the wall between two bricks, with one eye shut.
 
 > **HANAN:** I've built with worse.
 > **GRANDPA:** Tie it up again. It's packed.
 
 **The sandals.** She reaches for them. His hands don't open.
 
-> 🔊 **ATARA:** They say it's tonight.
-> 🔊 **GRANDPA:** They say. *(one eye)* Who's they?
-> **ATARA:** You know who.
+> 🔊 **ATARA:** Moshe says it's tonight.
+> 🔊 **GRANDPA:** Moshe. *(one eye)* We're the same age. He got the river, I got the wall.
+> **ATARA:** Papa.
 > 🔊 **GRANDPA:** Wake me when it's tomorrow.
 
-> 🔊 **NAAMA:** Tomorrow's in the bowl.
+> 🔊 **HADAS:** Tomorrow's in the bowl.
 
 He opens both eyes and looks at her. Then he laughs, without a sound, so that the sandals go up and down on his stomach.
 
@@ -106,7 +108,7 @@ He opens both eyes and looks at her. Then he laughs, without a sound, so that th
 
 ### Out
 
-The lamb gets tied to the ring by the stair. He looks after them as if they were never coming back. Naama takes the carrying cloth, Hanan the jar.
+The lamb stays, on his rope, at the foot of the mat. He looks after them as if they were never coming back. Hadas takes the carrying cloth, Hanan the jar.
 
 > **ATARA:** Come on. The straw.
 > **HANAN:** Nobody's asked for straw.
@@ -116,8 +118,10 @@ The lamb gets tied to the ring by the stair. He looks after them as if they were
 
 **A place to stop.**
 
-⟲ *If the lamb may not have a name:* the children call him "the lamb". Naama's first line is "Mama! He's eating my stone!", and "Tomorrow's in the bowl" is left out. Grandpa then laughs because the lamb has got into the bowl again.
-⟲ *If the lamb may not be in it at all:* it's the neighbors' goat, which gets in every morning. Scene 5 is then without the empty place.
+*From:* a lamb for every house, kept four days (Shemos 12:3–6) · tied to the bed (*to be opened*) · boys who weren't to live (Shemos 1:22) · Moshe, eighty years old (Shemos 7:7), and the river (Shemos 2:3) · no more forced work since the fall (Rosh Hashana 11a).
+*Ours:* the family, the lamb's name, the wall and the basket, the bundle.
+
+⟲ *If the lamb may not have a name:* the children call him "the lamb".
 
 ---
 
@@ -126,6 +130,8 @@ The lamb gets tied to the ring by the stair. He looks after them as if they were
 *Sunrise. The stubble behind the row, a path, seven back doors. 5 minutes.*
 
 **She wants:** to give somebody something without being caught.
+
+A yellow dog who belongs to nobody barks at Atara, at Hadas, at the straw, at the sun. He does that every morning.
 
 Low gold light, long shadows, cut stalks. Three or four other women are bent over in the field, each by herself. Nobody has sent any of them.
 
@@ -142,7 +148,7 @@ Farther over, on the other side of a low bank of earth, there's a strip that bel
 
 ### Losing it
 
-They walk home together on the path, Meryt a few steps in front.
+They walk home together on the path, Meryt a few steps in front. *(For the engine: 40 meters, about 45 seconds. She has six handfuls. Three get across in any case, whatever the player does: Meryt never ends with nothing.)*
 
 **You do:** when Meryt looks ahead, let go, and a handful slides out of the armful and drops by the side of the path, just where it can be found. When she looks around, hold it tight. She looks around every few steps. She hears very well. It's a game, and they're both far too old for it.
 
@@ -156,7 +162,7 @@ The children run behind. Nakht picks up what's lying there. He's been told exact
   > **MERYT:** You carry like a donkey with three legs.
 
   And she walks on, more slowly than before, and doesn't look around again.
-- *If the player drops nothing:* by the door Naama trips, on purpose, badly, and half of her straw is on Meryt's doorstep. "Oops," she says.
+- *If the player drops nothing:* by the door Hadas trips, on purpose, badly, and half of her straw is on Meryt's doorstep. "Oops," she says.
 
 > 🔊 **MERYT:** *(at her door)* My mother always lost straw on this path. When you were small, and they counted yours.
 > **ATARA:** I know. I was the one who picked it up.
@@ -170,7 +176,11 @@ Meryt doesn't go in yet. She's got something to say, and says it to the door.
 
 > 🔊 **MERYT:** When it was dark. Those three days. You talked to me through the wall.
 > 🔊 **ATARA:** You didn't answer.
-> 🔊 **MERYT:** I was listening. *(then)* You told me how to make lentils. Three times.
+> 🔊 **MERYT:** I was listening. *(then)* You had light, over there.
+> **ATARA:** …Yes.
+> **MERYT:** You never said so.
+> **ATARA:** No.
+> 🔊 **MERYT:** You told me how to make lentils. Three times.
 > 🔊 **ATARA:** I couldn't think of anything else.
 > 🔊 **MERYT:** They were wrong the third time.
 
@@ -178,16 +188,16 @@ She goes in.
 
 ### The last bit of the way
 
-It's fifteen steps to the next door. **You do:** Naama's hand (hold). Hers is full of stalks and scratches.
+It's fifteen steps to the next door. **You do:** Hadas's hand (hold). Hers is full of stalks and scratches.
 
-> 🔊 **NAAMA:** Why does Tomorrow live with us?
+> 🔊 **HADAS:** Why does Tomorrow live with us?
 
-> 🗨 **To Naama:** We were told to keep him four days · and this is the fourth · and after today he isn't ours any more.
+> 🗨 **To Hadas:** We were told to keep him four days · and this is the fourth · and after today he isn't ours any more.
 
-> *(nothing)* **NAAMA:** You don't know. *(happy)* You don't know EITHER.
-> *(one part)* **NAAMA:** Four's a lot. Can we have five?
-> *(two)* **NAAMA:** *(counts on her fingers)* Then what's he going to do tomorrow?
-> *(three)* She's quiet for two steps. **NAAMA:** Does he know?
+> *(nothing)* **HADAS:** You don't know. *(happy)* You don't know EITHER.
+> *(one part)* **HADAS:** Four's a lot. Can we have five?
+> *(two)* **HADAS:** *(counts on her fingers)* Then what's he going to do tomorrow?
+> *(three)* She's quiet for two steps. **HADAS:** Does he know?
 
 **If she waits:** "Mama. You've got straw in your ear."
 **What it changes:** in scene 5, how she looks at the place where he lay.
@@ -196,8 +206,8 @@ It's fifteen steps to the next door. **You do:** Naama's hand (hold). Hers is fu
 
 **A place to stop.**
 
-⟲ *If it isn't right that she still gathers straw:* she gathers it for the lamb. "Nobody's asked for straw." "HE has."
-⟲ *If the three dark days may not be spoken of like that:* Meryt says, "When I was ill." The rest stays.
+*From:* the hail (Shemos 9:25, 31) · three days of darkness, and light where the children of Israel lived (Shemos 10:22–23).
+*Ours:* the straw on the path, and that Atara talked through the wall.
 
 ---
 
@@ -207,7 +217,7 @@ It's fifteen steps to the next door. **You do:** Naama's hand (hold). Hers is fu
 
 **She wants:** the baby to sleep. And then she wants to hear how it ends, though she's known it all her life.
 
-The baby's back in the bowl. She's rocking it with one foot. Hanan and Naama are up on the roof. Everything's quiet; the lamb is lying in a strip of sun and has gone to sleep on his own legs.
+The baby's back in the bowl. She's rocking it with one foot. Hanan and Hadas are up on the roof. Everything's quiet; the lamb is lying in a strip of sun and has gone to sleep on his own legs.
 
 Between this house and Meryt's there's a wall one brick thick. Low down, one can see a round patch in it, darker than the rest, as big as a basket. Somebody filled it in, a long time ago.
 
@@ -237,7 +247,7 @@ After a while somebody else is sitting next to Atara. Grandpa has come over on h
 > **ATARA:** Shh.
 > **GRANDPA:** Last year it was two.
 
-> 🔊 **NAKHT:** Wasn't she afraid?
+> **NAKHT:** Wasn't she afraid?
 > 🔊 **MERYT:** She said she was only annoyed. He kept the whole row awake.
 
 Grandpa's shoulders are shaking. The baby wakes up, looks around, and starts to scream. All three of them, on both sides of the wall, are silent for a moment.
@@ -248,7 +258,7 @@ Grandpa's shoulders are shaking. The baby wakes up, looks around, and starts to 
 
 And now, because it's quiet, one can hear the rest. They're talking more softly over there. This part comes through in any case; what the player can miss is only how long Meryt takes to answer.
 
-> 🔊 **NAKHT:** Would you do that? If somebody came?
+> **NAKHT:** Would you do that? If somebody came?
 > 🔊 **MERYT:** *(a long time)* Everybody says yes, beforehand.
 
 > 🔊 **NAKHT:** Is it true, what they say about tonight?
@@ -270,7 +280,8 @@ Atara looks at Grandpa. He isn't laughing any more. He has laid his hand flat on
 
 **A place to stop.**
 
-⟲ *If Egyptians may not speak of what's been announced:* the last part ends after "Everybody says yes, beforehand." The bowl, the "Eat", and the hand stay.
+*From:* that it was announced beforehand (Shemos 11:4–6) · boys who were hidden from those who came looking (Sotah 12a, *to be opened*).
+*Ours:* the hole in the wall, the basket, Meryt's grandmother.
 
 ---
 
@@ -280,7 +291,7 @@ Atara looks at Grandpa. He isn't laughing any more. He has laid his hand flat on
 
 **She wants:** not to have to do this.
 
-They've been told to go to their neighbors and ask for things. Silver, gold, clothes. The whole row is at it, and it's dreadful: people who've borrowed salt from each other for thirty years are standing in doorways and don't know what to do with their faces.
+Moshe has had it passed on from house to house: go to your neighbors and ask for things. Silver, gold, clothes. The whole row is at it, and it's dreadful: people who've borrowed salt from each other for thirty years are standing in doorways and don't know what to do with their faces.
 
 > **A MAN:** *(with a mirror)* I said, "Silver." She gave me this. What do I do with it?
 > **HANAN:** Look in it.
@@ -292,20 +303,20 @@ Atara has a bowl of lentils in her hands. She's made too many, by accident. It's
 
 **You do:** carry it. Fifteen steps. She holds the bowl level: hold when it wants to slop, let go when it's calm. It's the same movement as with the straw, only quieter. In front of the door Nakht is sitting, whistling.
 
-> **NAKHT:** You have to wet it first. *(gives Naama the straw)* No. Wetter.
-> **NAAMA:** *(blows; there's only air)* It's broken.
+> **NAKHT:** You have to wet it first. *(gives Hadas the straw)* No. Wetter.
+> **HADAS:** *(blows; there's only air)* It's broken.
 > **NAKHT:** It isn't broken. You are. Keep it.
 
 **Meryt's room.** It's the same as Atara's, the wrong way around. One mat, one pot, a chest. Nothing on the nails.
 
-> 🔊 **MERYT:** *(sees the bowl)* Lentils.
+> **MERYT:** *(sees the bowl)* Lentils.
 > **ATARA:** I made too many.
-> 🔊 **MERYT:** *(tastes)* You did them right.
+> **MERYT:** *(tastes)* You did them right.
 
 And now she ought to say it. **You do:** keep the bowl still. It's in both their hands, and it trembles, and one doesn't know whose hands it is.
 
-> 🔊 **MERYT:** You've come for something.
-> 🔊 **ATARA:** They've told us to ask.
+> **MERYT:** You've come for something.
+> **ATARA:** They've told us to ask.
 > **MERYT:** For what?
 > 🔊 **ATARA:** …Silver. Gold.
 
@@ -334,64 +345,117 @@ It's quiet. Meryt goes to the chest. There's one thing in it. A linen scarf, was
 **If the player lets the bowl slop:** Meryt holds her hands under it. "Give it here, before you water the floor."
 **With the sound off:** the straight faces, and how they go; the one thing in the chest.
 
-**Last picture.** The street. Everyone's carrying something shiny home and looks unhappy. Atara has a rag over her arm. Naama is blowing on a straw, and nothing comes out.
+**Last picture.** The street. Everyone's carrying something shiny home and looks unhappy. The yellow dog is barking at all of it. Atara has a rag over her arm. Hadas is blowing on a straw, and nothing comes out.
 
 **A place to stop.**
 
-⟲ *If it isn't right that she finds asking hard:* she asks at once, plainly; it's Meryt who can't keep a straight face. The rest stays.
+*From:* asking the neighbors, women asking women, for silver, gold and clothes (Shemos 3:22, 11:2, 12:35).
+*Ours:* that it's hard for her, the laughing, the scarf.
 
 ---
 
-## 5. The big bowl
+## 5. Tomorrow
 
-*Evening. The room, one lamp. 5 minutes.*
+*Late afternoon till evening. The room; the open door. 6 minutes.*
 
-**She wants:** everything in one cloth, and shoes on everybody.
+**She wants:** to do this right.
 
-### Dough
+### The rope
 
-**You do:** knead. The wide bowl between her knees, both hands: hold and push, let go and turn. It's slow and it's warm, and the player has the rhythm by now. Naama has flour up to her elbows and one white ear.
+They're all standing in the room, and nobody has sat down. Hanan's by the mat. He has washed. The lamb has the hem of his shirt in his mouth.
 
-> 🔊 **NAAMA:** When does it get big?
-> **ATARA:** It hasn't got time. It has to come the way it is.
-> 🔊 **NAAMA:** Like Papa. *(Hanan is standing in the door, sideways, because he doesn't fit through otherwise.)*
+Hadas is holding the rope. She's looking from one to the other.
+
+> 🔊 **HADAS:** Where's he going?
+
+> 🗨 **To Hadas:** He isn't going to be here tonight · we were told to keep him, and now we were told what for · tonight we're going to eat him, all of us, the whole row.
+
+> *(nothing)* She turns to her father. **HADAS:** Papa?
+> *(one part)* **HADAS:** Where IS he then?
+> *(two)* **HADAS:** What for?
+> *(three)* She says nothing. She winds the rope around her hand once more.
+
+**However far the player has got, it doesn't stay unsaid.** Hanan squats down. He's so big that he's still taller than she is. He's the one who has got up at night for four nights, because the lamb was cold.
+
+> **HANAN:** I'm going to do it. Me, nobody else. I'm quick, and he knows me.
+> 🔊 **HADAS:** Does it hurt?
+> **HANAN:** For a moment. *(he thinks about it)* Yes.
+> 🔊 **HADAS:** Why HIM?
+> **HANAN:** Because it's from him, what goes on the door. So that it says who's in here.
+> **HANAN:** And tonight it goes past. Past this door.
+> 🔊 **HADAS:** And if we just keep him?
+
+He looks at Atara. He hasn't got an answer to that; he has carried bricks all his life. It's Grandpa who has one. He's sitting on his mat with his sandals.
+
+> 🔊 **GRANDPA:** They've said, nothing's to be left till the morning. Not a bit.
+> 🔊 **GRANDPA:** I've been keeping something for tomorrow for thirty years. Look at it.
+
+He holds up the sandals. She looks at them. She looks at the strap that's been chewed.
+
+**You do:** her hand. Atara has put her own hand around the small fist with the rope in it. Hold as long as you like; nobody takes the rope from her. The lamb has begun to eat it.
+
+Then Hadas does what she told her mother this morning. **She lets go.**
+
+She puts her mouth to his ear and says something into it. We don't hear what.
+
+Hanan picks him up, the way he picks up the baby. The lamb looks over his shoulder, quite satisfied. They go out through the back, and the camera stays in the room, with her.
+
+> 🔊 **HADAS:** You should have told me on the first day.
+> 🔊 **ATARA:** Yes.
+> 🔊 **HADAS:** *(after a while)* I'd have named him anyway.
+
+*(It's right that she was told, and one can see it: she's sad, and she isn't alone with it. She leans on her mother with all her weight. Two white hands of flour are on Atara's dress afterward, for the rest of the chapter.)*
+
+**With the sound off:** the rope in the fist; the two hands; the open one; the lamb's face over the big shoulder.
+**If she does nothing:** Hadas lets go by herself, later.
+
+### The door
+
+The light's going red. Hanan's standing in the doorway with a bowl and a bunch of hyssop, dry little stalks tied together.
+
+**What the camera sees.** From inside, at a child's height. His back. He dips the bunch in, and touches the one post, and the other, and reaches up to the beam. He does it as he does everything: slowly, and properly, like somebody who knows about doors. Three dark strokes in the last of the light. He stands there for a moment and looks at them. Along the row other men are standing like that in front of other doors.
+
+Nobody says anything. **You do:** nothing. Pour water over his hands when he comes in; he holds them out.
+
+> **HADAS:** Is that him?
+> **HANAN:** Yes.
+
+She looks at it for a long time. Then she nods, the way one nods to somebody.
+
+### The big bowl
+
+**You do:** knead. The wide bowl between her knees, both hands: hold and push, let go and turn. It's slow and it's warm. Hadas is helping. She has flour up to her elbows and one white ear. A part of it goes flat onto the hot stones, for tonight. The rest stays in the bowl, for the road.
+
+> **HADAS:** When does it get big?
+> 🔊 **ATARA:** It hasn't got time. It has to come the way it is.
 
 *(This is the dough bowl that comes home later. From here to the end it's in her arms.)*
-
-### The place by the stair
-
-The ring's still there. The rope. Under it straw, pressed flat, round, as if somebody had just got up. Nobody has said anything, and nobody's in anybody's way any more.
-
-Naama has seen it. She stands there with her white hands. She doesn't ask. It depends on what she was told this morning:
-
-- *(nothing or one part)* She looks behind the water jar. Then behind the stair. She looks at her mother, and stops looking.
-- *(two or three)* She bends down and puts her hand on the straw, the way one feels whether a bed is still warm.
-
-**You do:** nothing, or go to her. If Atara squats down next to her, Naama leans on her for a moment, with all her weight, and leaves two white hands on her dress. They're still there tomorrow.
-
-Hanan comes in and washes his hands for a long time.
-
-> **HANAN:** I've seen to the door.
-> **ATARA:** Good.
-
-He doesn't say more, and the camera doesn't go outside.
 
 ### One cloth
 
 **You do:** pack. The cloth's on the floor. The bowl has to go; round it there's room for five things or so.
 
-*A cooking pot · the water jar · the lamp · a blanket · Hanan's brick mold · dried figs · lentils · a grinding stone · Naama's stones, nine · a broom · the lamb's rope · the baby's mat*
+*A cooking pot · the water jar · the lamp · a blanket · Hanan's brick mold · dried figs · lentils · a grinding stone · Hadas's stones, nine · a broom · the lamb's rope · the baby's mat · the copper mirror*
 
 > **ATARA:** What do you want with a brick mold?
 > **HANAN:** There'll be walls there.
 > **ATARA:** Where?
 > **HANAN:** Wherever there are people.
 
-> **NAAMA:** The broom.
+> **HADAS:** The broom.
 > **ATARA:** We're not taking the broom.
-> **NAAMA:** Then they'll think we're dirty.
+> **HADAS:** Then they'll think we're dirty.
 
-The rope she puts on the cloth herself, without looking at anybody. The player can take it off again. Naama puts it back, once.
+The rope she puts on the cloth herself, without looking at anybody. The player can take it off again. Hadas puts it back, once, and if it comes off a second time, she ties it around her waist.
+
+**The mirror** has fallen out of Grandpa's bundle. When Atara picks it up, he holds out his hand for it.
+
+> 🔊 **GRANDPA:** Your mother's. She used to come out to the field with it, when I couldn't lift my arms.
+> 🔊 **GRANDPA:** With fish, and warm water. And then she held it up, for both of us. "Look. I'm prettier."
+> **ATARA:** And?
+> **GRANDPA:** She was.
+
+He breathes on it, wipes it, and puts it on the cloth himself. It's the only thing he packs.
 
 Grandpa's bundle isn't touched.
 
@@ -401,7 +465,7 @@ If the corners don't meet, something comes off. Over the dough goes Meryt's scar
 
 ### Shoes
 
-They put on their sandals. Hanan's, as big as boats. Atara's. Naama's, with a strap she can't do and won't have done. Grandpa's sitting on his mat, barefoot, the sandals in his lap.
+They put on their sandals. Hanan's, as big as boats. Atara's. Hadas's, with a strap she can't do and won't have done. Grandpa's sitting on his mat, barefoot, the sandals in his lap.
 
 > 🔊 **ATARA:** Papa.
 > **GRANDPA:** I'm sitting very well.
@@ -410,15 +474,16 @@ They put on their sandals. Hanan's, as big as boats. Atara's. Naama's, with a st
 
 She kneels down in front of him. **You do:** hold out your hand for the sandals. He looks at it. He doesn't give them to you. He puts something in it instead: a fig.
 
-**If she does nothing:** the dough gets done, the family packs around her, and Naama chooses. They have four stones and a broom with them then.
-**With the sound off:** the round hollow in the straw. The white hands on the dress.
+**If she does nothing:** the dough gets done, the family packs around her, and Hadas chooses. They have four stones and a broom with them then.
 
-**Last picture.** The bar goes down in front of the door. It's Hanan who puts it there. It has never been used; one can see that by how clean it is.
+**Last picture.** The bar goes down in front of the door. It's Hanan who puts it there. It has never been used; one can see that by how clean it is. At the foot of the mat there's a round hollow in the straw.
 
 **A place to stop.**
 
-⟲ *If the silence about the lamb isn't right:* Naama asks, "Where's Tomorrow?" and Atara says, "He isn't ours any more," and takes her on her lap. If more has to be said, the rabbi should give us the words.
-⟲ *If "I've seen to the door" is too little or too much:* it's left out, and Hanan only washes his hands.
+*From:* the lamb, killed toward evening, and for everybody at the same time (Shemos 12:6) · hyssop, the two posts and the beam (12:7, 22) · that it's a sign, and the house is passed over (12:13, 23) · nothing left till morning (12:10) · dough that had no time (12:34, 39) · the women who brought fish and warm water out to the field (Sotah 11b) · the mirrors (Rashi on Shemos 38:8, *to be opened*).
+*Ours:* everything they say to each other; that Hanan does it because the lamb knows him.
+
+⟲ *If the strokes on the door may not be seen:* the camera stays on Hadas, who's looking at them.
 
 ---
 
@@ -430,30 +495,48 @@ She kneels down in front of him. **You do:** hold out your hand for the sandals.
 
 ### Feet
 
-**What the camera sees.** The floor, and nothing above the knee. Sandals as big as boats. Atara's. A pair of small ones, one strap loose, hopping from foot to foot. They're eating up there; one can hear that. And between them, on the bare ground, two old bare feet.
+**What the camera sees.** First only the floor. Sandals as big as boats. Atara's. A pair of small ones, one strap loose, hopping from foot to foot. And between them, on the bare ground, two old bare feet.
 
 > 🔊 **GRANDPA:** *(above)* Why do I have to stand?
 > **ATARA:** Everybody's standing.
 > 🔊 **GRANDPA:** I've been standing for eighty years.
 > **HANAN:** Lean on me.
 
-One bare foot rises, and rubs the other. It's cold.
+Then the picture goes slowly up. They're standing around one lamp, with their belts on, each with a stick in one hand, as if the road began in the middle of this room. The bread's flat and has black spots. There are leaves, green and hard. And the meat, from the fire, and it smells good. That's the worst of it.
 
-> 🔊 **NAAMA:** Are we going now?
-> **ATARA:** In the morning.
-> 🔊 **NAAMA:** It's TONIGHT in the morning?
+Hadas has a piece in her hand. She's holding it the way she held the rope.
+
+**You do:** eat. Hold, and Atara takes a bite of the leaves with it. It's so bitter that her eyes run. Hanan too. The baby, who has got hold of one, pulls a face that nobody has ever pulled before. For a moment everybody has to laugh, with tears in their eyes, and one can't tell which are which.
+
+> **HADAS:** Is it supposed to be like that?
+> **ATARA:** Yes.
+> **HADAS:** Why?
+> **GRANDPA:** So that you know how it was.
+
+He's chewing slowly. He says it to the piece of meat rather than to her:
+
+> 🔊 **GRANDPA:** He was good company.
+> **HADAS:** All of him?
+> 🔊 **GRANDPA:** All of him. Nothing for tomorrow.
+
+She eats it. She takes a long time over it.
+
+> **HADAS:** Then there won't be a Tomorrow any more.
+> 🔊 **GRANDPA:** No. *(he hears it himself)* There'll be a morning.
+
+One bare foot rises, and rubs the other.
 
 **You do:** a small foot stops in front of yours. It's the loose strap. Atara bends down (hold). *"I'll do it MYSELF."* The foot goes away again.
 
 ### Can't sleep
 
-Later. Hanan's asleep sitting up, in his sandals, the baby on his chest. Naama's asleep on the bundle. There's still nothing to hear. There's a whole row of houses, and behind each of the doors people are awake and are being quiet.
+Later. Hanan's asleep sitting up, in his sandals, the baby on his chest. Hadas's asleep on the bundle. There's still nothing to hear. There's a whole row of houses, and behind each of the doors people are awake and are being quiet. **Even the dog.** Through the gap under the door one sees him, lying in the middle of the street in the moonlight, his head up, wide awake. He isn't making a sound.
 
-Grandpa's sitting by the wall, at the round patch. He has got Naama's stone, a stick, a little bow with a string, and a splinter of flint.
+Grandpa's sitting by the wall, at the round patch. He has got Hadas's stone, a stick, a little bow with a string, and a splinter of flint.
 
-> 🔊 **ATARA:** What are you doing?
-> 🔊 **GRANDPA:** A weight. For a spindle. For the little one.
-> 🔊 **ATARA:** So you do think we're going.
+> **ATARA:** What are you doing?
+> **GRANDPA:** A weight. For a spindle. For the little one.
+> **ATARA:** So you do think we're going.
 > 🔊 **GRANDPA:** If we go, she'll need one. If we stay, she'll need one.
 
 He gives her the bow. He holds the stone; his hands can still do that. **You do:** drill. Hold, and she draws the bow; let go, and she pushes it back. Slowly. The splinter turns in the stone, and there's fine white dust. It's the same movement as with the dough, and it's the one with which the player will spin in all the other chapters. The rhythm goes on under everything they say.
@@ -465,7 +548,7 @@ He gives her the bow. He holds the stone; his hands can still do that. **You do:
 
 The bow. The bow.
 
-> 🔊 **GRANDPA:** There were a lot of them. I knew every one. I'd have been in the third row.
+> **GRANDPA:** There were a lot of them. I knew every one. I'd have been in the third row.
 > **ATARA:** You never told me that.
 > 🔊 **GRANDPA:** You weren't born yet. If I'd put on the other one, you wouldn't be.
 
@@ -474,19 +557,20 @@ He blows the dust off the stone and looks through where the hole will be. It isn
 > 🔊 **GRANDPA:** Since then I've been saying it. Tomorrow. It's a good word. Nobody can prove you wrong.
 
 **If she does nothing:** he takes the bow himself. It goes much more slowly, and one can hear his breath. After a while Atara's hand takes it from him.
-**With the sound off:** the four pairs of feet and the bare one; the dust in the line of moonlight; his face when he says it.
+**With the sound off:** the feet, the bare ones among them; the faces with the bitter leaves; the dust in the line of moonlight; his face when he says it.
 
 Then he raises his head. **There's a shadow in the line of light under the door. Two feet. And next to them, two smaller ones.**
 
 *(No place to stop here. It goes straight on.)*
 
-⟲ *If the men who left too early may not be spoken of:* he says only, "They said it once before. I had one of them on already." The rest stays.
+*From:* roasted, with flat bread and bitter herbs; belts on, shoes on, a stick in the hand, in haste (Shemos 12:8, 11) · nothing left till morning (12:10) · nobody goes out of the door (12:22) · the dog that doesn't bark (11:7) · the full moon, because it's the fifteenth (12:6, 18) · men who left thirty years too early (Sanhedrin 92b).
+*Ours:* that he had one sandal on.
 
 ---
 
 ## 7a. The knock
 
-*The same night. 6 minutes. This is the version we'd like to play; see 7b.*
+*The same night. 6 minutes. This is the version we play.*
 
 **She wants:** what Meryt wants. That's the trouble.
 
@@ -515,7 +599,7 @@ She doesn't say the thing about the basket. In the silence one can hear her not 
 
 **You do:** hold; it's heavy, and it's the first time. The door opens as wide as a boy. He slips in, sideways. For a moment one sees Meryt in the moonlight, whole: she has put her good dress on.
 
-> 🔊 **ATARA:** And you?
+> **ATARA:** And you?
 > 🔊 **MERYT:** I've got two more at home.
 
 Nakht stands there and doesn't know where to look. There are people asleep everywhere, in their shoes. Grandpa moves over, a little at a time, on his bottom, till there's room beside him at the patch.
@@ -524,7 +608,7 @@ Nakht stands there and doesn't know where to look. There are people asleep every
 > **NAKHT:** I know. You screamed.
 > **GRANDPA:** I did NOT.
 
-The boy laughs before he can stop himself. Grandpa gives him the stone to hold. **You do:** drill, and now it's his hands around it, brown from the field, with bitten nails. He holds it well. He asks what it's for. He says that Naama will never learn to whistle. He leans against the old man, first with his elbow, then altogether.
+The boy laughs before he can stop himself. Grandpa gives him the stone to hold. **You do:** drill, and now it's his hands around it, brown from the field, with bitten nails. He holds it well. He sniffs. *"Is there any left?"* "No," says Grandpa. "There isn't supposed to be." He asks what the stone's for. He says that Hadas will never learn to whistle. He leans against the old man, first with his elbow, then altogether.
 
 **This lasts as long as the player likes to drill.** Nothing pushes. Half a minute, or three.
 
@@ -550,9 +634,9 @@ Both ways lead to the wall.
 
 ---
 
-## 7b. The wall *(instead of 7a, if a rabbi says no; and from here on for both)*
+## 7b. The wall
 
-*In 7b there's no knock and no question. The shadow in the line of light stands there, two feet and two smaller ones. It stands there for a long time. Atara stands on her side. Neither of them says a word, and each knows that the other is there. Then the light's whole again.*
+⟲ *Only if 7a may not be played: there's no knock and no question. The shadow in the line of light stands there, two feet and two smaller ones. It stands there for a long time. Atara stands on her side. Neither of them says a word, and each knows that the other is there. Then the light's whole again. From here on it's the same.*
 
 ### Lentils
 
@@ -578,7 +662,7 @@ Grandpa looks at the stone in his hands.
 
 Then it's quiet over there. That's worse. And from farther down the row, another. And from farther off.
 
-**What the camera sees.** Nothing but this room. Hanan has woken up and is holding his hand over the baby's ear. Naama's asleep. Grandpa lays his palm on the round patch. The camera stays on this hand, and doesn't go through the wall.
+**What the camera sees.** Nothing but this room. Hanan has woken up and is holding his hand over the baby's ear. Hadas's asleep. Grandpa lays his palm on the round patch. The camera stays on this hand, and doesn't go through the wall.
 
 The rest of the sentence is still standing there, pale: **at the end.** The button does something, if one wants it to.
 
@@ -592,7 +676,10 @@ The rest of the sentence is still standing there, pale: **at the end.** The butt
 
 **A place to stop.**
 
-*(In 7a and 7b nobody says why, or that it was right, or that it was wrong. We don't see the boy again and don't see him dead. It isn't said that it was he. Nobody will ask.)*
+*From:* Egyptians who were afraid brought their eldest into the houses of the children of Israel that night, and some were let in (Shemos Rabbah 18:2, *to be opened*) · a great cry, no house without one (Shemos 12:30).
+*Ours:* Meryt, Nakht, that she takes him home again, the lentils, the hole in the stone.
+
+*(Nobody says why, or that it was right, or that it was wrong. We don't see the boy again and don't see him dead. It isn't said that it was he. Nobody will ask.)*
 
 ---
 
@@ -604,7 +691,7 @@ The rest of the sentence is still standing there, pale: **at the end.** The butt
 
 Along the whole row the bars go up, nearly at once. It's the only sound. Doors, open. People, in their shoes, with bundles on their backs and bowls on their shoulders; they're standing on the street, looking at each other, and nobody dares to be the first.
 
-Hanan has the bundle, the baby, and the brick mold. Naama has the lamb's rope around her waist. Atara has the bowl, with the dough in it that isn't any bigger, and the scarf over it.
+Hanan has the bundle, the baby, and the brick mold. Hadas has the lamb's rope around her waist, twice around. Everybody has a stick. Atara has the bowl, with the dough in it that isn't any bigger, and the scarf over it.
 
 > **HANAN:** Atara. They're going.
 
@@ -620,18 +707,21 @@ Inside, Grandpa's sitting on his mat. Barefoot.
 
 Or she can just sit down next to him. Time doesn't run. The street's waiting.
 
-Whatever she does, it isn't that which does it. Naama comes in, *clip, clop*, one strap trailing behind her.
+Whatever she does, it isn't that which does it. Hadas comes in, *clip, clop*, one strap trailing behind her.
 
-> **NAAMA:** It won't.
+> **HADAS:** It won't.
 > **GRANDPA:** Show me.
 
 He bends down. It takes him a while. He pulls the strap tight, twice around, under, through. *"Not so tight."* "It has to be tight." And since he's down there anyway, and has the hang of it now, he does his own. First the left one. He knows how that goes. Then the other.
 
 Nobody says anything. Atara has to look at the wall.
 
-He stands up. He takes a step, and another, out of the door, into the light, in sandals that are thirty years old and new. On the third step a strap tears.
+He stands up. He takes a step, and another, out of the door, into the light, in sandals that are thirty years old and new. On the third step a strap tears. It's the one that's been chewed.
 
 > 🔊 **GRANDPA:** I told you.
+> 🔊 **HADAS:** That was Tomorrow.
+
+It takes him a moment. Then he laughs, without a sound, as yesterday, only that this time his whole face is wet.
 
 He stands there on one leg. Then he looks at Hanan's shoulder, where his bundle is hanging, the one that was ready.
 
@@ -654,26 +744,30 @@ Meryt puts the basket into Atara's arms, on top of the bowl.
 - *If the player said the end of the sentence to the wall:* 🔊 **MERYT:** I heard you. *(It isn't thanks. It's only so that she knows.)*
 - *If not:* she looks at the scarf over the dough. She pulls one corner straight.
 
-> 🔊 **MERYT:** Go.
+> **MERYT:** Go.
 
 *If the player walks past:* the basket's standing on the wall at the end of the row, where she has to come by.
 
 ### The road
+
+> **A MAN:** What are we waiting for up there?
+> **THE WOMAN:** For Yosef. They're bringing him along. Somebody promised him.
+> **GRANDPA:** Good. I'm not the slowest, then.
 
 **You do:** walk with the others. Their pace. It's easy, for once: nobody here wants to stand out, and nobody wants to be alone. If she walks too fast, she's in among strangers, and somebody makes room. If she stands still, a woman takes her by the elbow without a word. It's the one from the stubble.
 
 > **THE WOMAN:** You too?
 > **ATARA:** I woke up.
 
-The sun comes. It's in Naama's eyes. Atara takes the scarf off the bowl, folds it once, and ties it around the girl's head. The dough gets some sun. It's still flat.
+The sun comes. It's in Hadas's eyes. Atara takes the scarf off the bowl, folds it once, and ties it around the girl's head. The dough gets some sun. It's still flat.
 
-> 🔊 **NAAMA:** Why's it crooked? *(she has the stone in her hand, and one eye at the hole)*
+> 🔊 **HADAS:** Why's it crooked? *(she has the stone in her hand, and one eye at the hole)*
 
-> 🗨 **To Naama:** It was dark · and Grandpa's hand slipped · because somebody cried · next door.
+> 🗨 **To Hadas:** It was dark · and Grandpa's hand slipped · because somebody cried · next door.
 
-> *(nothing or one part)* **NAAMA:** You should have lit the lamp.
-> *(two)* **NAAMA:** *(to Grandpa)* Doesn't matter. It's still nearly round.
-> *(three)* **NAAMA:** Who?
+> *(nothing or one part)* **HADAS:** You should have lit the lamp.
+> *(two)* **HADAS:** *(to Grandpa)* Doesn't matter. It's still nearly round.
+> *(three)* **HADAS:** Who?
 > *(four)* She walks on for a bit. She's got the straw in her other hand.
 
 **If she waits:** "Mama. There's a hole in it and it's crooked."
@@ -682,7 +776,7 @@ The sun comes. It's in Naama's eyes. Atara takes the scarf off the bowl, folds i
 
 The edge of the fields. Everybody stops there for a moment, without anyone having said so. Behind them the row, seven doors, very small. It's nothing to be homesick for. Somebody's homesick already.
 
-Naama wets the straw. She blows. Air. She wets it again, more. She blows.
+Hadas wets the straw. She blows. Air. She wets it again, more. She blows.
 
 **It whistles.**
 
@@ -696,7 +790,7 @@ Grandpa has pushed the stick into the stone. He crouches down, in his rope, on a
 
 **You do:** a small hand puts it down, twists, and lets go. It limps. *Tk, t-tk.*
 
-> **NAAMA:** It's broken.
+> **HADAS:** It's broken.
 > 🔊 **GRANDPA:** It's going, isn't it?
 
 **Last picture.** The stone, turning, on trodden earth, with bits of straw that tremble every time it comes past. People's feet go by behind it, one after the other, all in sandals. The straw goes, the earth gets smooth and has flowers on it, plastic ones.
@@ -707,24 +801,23 @@ Grandpa has pushed the stick into the stone. He crouches down, in his rope, on a
 
 **With the sound off:** he does up the second sandal; she turns around with the straw; the rest is walking.
 
-⟲ *If Meryt may not stand there in the morning:* the basket's standing on the end of the wall by itself.
-⟲ *If something's missing here that must not be (staffs, girded clothes, how the dough is carried):* the rabbi tells us, and it goes in as a picture, not as a line.
+*From:* nobody out before morning (Shemos 12:22) · leaving in the sight of everybody (Bamidbar 33:3) · dough on their shoulders, tied in their clothes (Shemos 12:34) · Yosef's bones and the promise (Shemos 13:19; Sotah 13a, *to be opened*).
+*Ours:* the sandals, the rope, the basket, the whistle.
 
 ---
 
 # Afterward, on one page
 
-> Atara, her father, Naama, Hanan, Meryt and Nakht are made up. So is the row of houses with one wall between them.
-> The night is told in the book of Shemos, chapter 12. That's where the shoes are, and the dough that had no time.
-> That an old man was afraid of hoping isn't written there. That some men once left thirty years too early is told in the Talmud (Sanhedrin 92b).
-> A midrash tells of Egyptians who brought their eldest into Jewish houses that night. We've made our own story of it. *(Only with 7a.)*
-> Historians don't agree on when it was, or how. We haven't tried to settle it.
+> Atara, her father, Hadas, Hanan, Meryt and Nakht are made up. So is the row of houses with one wall between them, and so is a lamb called Tomorrow.
+> The night is told in the book of Shemos, chapter 12. That's where the lamb is, the door, the shoes, the bitter leaves, and the dough that had no time.
+> That some men had left thirty years too early is told in the Gemara (Sanhedrin 92b). That Egyptians brought their eldest into Jewish houses that night is told in a midrash (Shemos Rabbah 18:2). What we made of it is ours.
+> *Where this comes from →* (every scene, with its places)
 
 ---
 
 # What comes home
 
-- **The headscarf:** Meryt gives it to her in scene 4. In 5 it goes over the dough. In 8 Atara ties it around Naama's head, and that's how it leaves Egypt.
+- **The headscarf:** Meryt gives it to her in scene 4. In 5 it goes over the dough. In 8 Atara ties it around Hadas's head, and that's how it leaves Egypt.
 - **The dough bowl:** in 1 she lifts the baby out of it, in 5 she kneads in it, in 8 it's in her arms.
 
 At home, later: *"That's not a rag!"* (`1-the-way-in.md`). The scarf lies over the bowl there, too.
@@ -735,9 +828,10 @@ At home, later: *"That's not a rag!"* (`1-the-way-in.md`). The scarf lies over t
 |---|---|---|
 | 1 | nothing that counts | the player learns to hold and to let go |
 | 2 | how much straw she loses, and whether Meryt catches her | what Meryt says at her door |
-| 2 | what Naama hears about the lamb | how she stands at the empty place (5) |
+| 2 and 5 | what Hadas hears about the lamb, and when | what she says about it. By evening she knows all of it in any case |
 | 3 | whether she holds her breath | "You didn't say no." |
 | 4 | what Meryt hears about coming back | what she does with the scarf |
+| 5 | how long she holds the hand with the rope | nothing hurries. Hadas lets go herself |
 | 5 | five things | what they have with them on the road |
 | 7a | the door, and how much she says | whether Nakht held the stone. He's home in the end either way |
 | 7 | the end of the sentence | "I heard you." |

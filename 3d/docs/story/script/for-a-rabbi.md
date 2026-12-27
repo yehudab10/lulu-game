@@ -8,27 +8,29 @@ For each question: what the scene does now, and what we'd do if the answer is no
 
 # First: Egypt, the last day and the last night
 
-A family, and an Egyptian neighbor on the other side of the wall. Moshe and Aharon aren't seen, heard or named; people say "they". Nobody says a verse or a blessing. No plague is shown. We don't go past the edge of the fields; there's no sea.
+A family, and an Egyptian neighbor on the other side of the wall. The owner of the game wants what is written in the Torah, the Gemara and the midrash to be shown where it helps the story, plainly and seriously, and always with its source for players to look up. Moshe is spoken of and never seen. Hashem has no voice. Nobody says a verse or a blessing. No plague is shown as an effect, and nobody is seen dying. We don't go past the edge of the fields; there's no sea.
 
 **1. The lamb.**
-*Now:* he's in the house for four days. The little girl has given him a name and loves him. By evening he's gone, his place in the straw is empty, and nobody says a word about it. We don't show anything, and the player has no part in it.
-*If the silence isn't right:* the mother says, "He isn't ours any more," and takes the girl on her lap. If more has to be said, please give us the words.
+*Now:* he's in the house for four days, tied by the bed. The little girl calls him Tomorrow and loves him. On the last afternoon she asks where he's going, and her parents tell her the truth: that he'll be eaten tonight, that his blood goes on the door, and that the house will be passed over. "Why him?" The father says, "Because it's from him, what goes on the door. So that it says who's in here." The grandfather says, "Nothing's to be left till the morning." She lets go of the rope herself. The father carries him out. The killing isn't shown.
+*Question:* is what they tell the child right, and is anything in it wrong or missing?
 *If he may not have a name:* they call him "the lamb".
-*If he may not be in it at all:* he's left out.
 
 **2. The door.**
-*Now:* the husband comes in and says, "I've seen to the door," and washes his hands. One sees neither the doorposts nor blood.
-*If no:* the sentence is left out.
+*Now:* one sees from inside, from behind, how the father dips a bunch of hyssop into a bowl and touches the two posts and the beam. Nobody speaks. The player has no part in it.
+*Question:* from inside or from outside? With a bowl, or from the threshold?
+*If it may not be seen:* one sees only the girl, looking.
 
 **3. The meal.**
-*Now:* one sees only feet in sandals, and hears that they're eating standing up. What they eat isn't named. An old man grumbles about having to stand.
-*If something must be named or the grumbling isn't right:* we change it.
+*Now:* they stand, with belts, shoes and sticks. One sees roasted meat, flat bread and bitter leaves. The player lets the mother take a bite of the leaves. Everybody's eyes run, and they have to laugh. The old man grumbles about having to stand, and is barefoot because he doesn't believe it yet. No blessing is heard.
+*Question:* is it right that no blessing is heard, or should one see that something was said? May the player do the eating?
+*If no:* one only watches.
 
 **4. The neighbor's knock.** This is the most important one.
-*Now:* before midnight the Egyptian neighbor asks whether her eldest son may sit in their house. Eighty years ago her grandmother saved the old man of this family. The player can talk to her through the door and can also open it. If it's opened, the boy sits there for a while, and then his mother takes him home again, because she can't bear not to see him. Later one hears a cry through the wall. One doesn't see the boy again, and nobody says that anything was right or wrong. We've heard that a midrash (Shemos Rabbah 18) tells of Egyptians who brought their firstborn into Jewish houses.
+*Now:* before midnight the Egyptian neighbor asks whether her eldest son may sit in their house. Eighty years ago her grandmother saved the old man of this family. The player can talk to her through the door and can also open it. If it's opened, the boy sits there for a while, and then his mother takes him home again, because she can't bear not to see him. Later one hears a cry through the wall. One doesn't see the boy again, and nobody says that anything was right or wrong. The midrash (Shemos Rabbah 18:2, as we've been told; it's still to be read in the original) tells of Egyptians who brought their firstborn into Jewish houses. While he's there the boy asks if there's any meat left, and the old man says, "No. There isn't supposed to be."
 *If the door may not open:* they only talk through it.
 *If she may not ask:* she only stands outside for a while, and both women know it. Then she goes home. The cry stays.
 *If the cry may not be there either:* it gets quiet, and one sees only the hand on the wall.
+*Question:* the boy comes in through a door that was to stay shut. Nobody goes out. Is that right? He goes home before midnight.
 
 **5. The three dark days.**
 *Now:* the neighbor says, "When it was dark, those three days, you talked to me through the wall." It's a kindness between two women.
@@ -39,8 +41,9 @@ A family, and an Egyptian neighbor on the other side of the wall. Moshe and Ahar
 *If she may not find it hard:* she asks plainly, and it's the neighbor who starts to laugh.
 
 **7. The old man who doesn't believe it.**
-*Now:* he says, "They say," and "Wake me when it's tomorrow." Thirty years ago he nearly went with the men who left too early (Sanhedrin 92b) and stayed at home. In the end he puts on his sandals and goes.
+*Now:* when he hears that Moshe says it's tonight, he says, "Moshe. We're the same age. He got the river, I got the wall," and "Wake me when it's tomorrow." It's meant fondly. Thirty years ago he nearly went with the men who left too early (Sanhedrin 92b) and stayed at home. In the end he puts on his sandals and goes.
 *If those men may not be used:* he says only that people had said it once before.
+*If he may not speak of Moshe like that:* he says only, "They say."
 *If he may not doubt at all:* he's only tired and old, and has trouble with his feet.
 
 **8. Work that has already stopped.**
@@ -51,7 +54,11 @@ A family, and an Egyptian neighbor on the other side of the wall. Moshe and Ahar
 *Now:* nobody opens the door before first light. They carry unrisen dough in a bowl, with bundles on their shoulders and shoes on their feet.
 *Question:* is something missing that must not be missing (staffs, belts, the way the dough was carried)?
 
-**10. The neighbor in the morning.**
+**10. The mirror, and Yosef.**
+*Now:* the old man remembers how his wife came out to the field with fish, warm water and a mirror, and said, "Look. I'm prettier." And in the morning somebody asks what they're waiting for: "For Yosef. They're bringing him along. Somebody promised him."
+*If no:* either can be left out.
+
+**11. The neighbor in the morning.**
 *Now:* she stands at her door, gives them the basket for the baby, and says, "Go." She isn't angry and she doesn't bless them.
 *If no:* the basket stands on the wall by itself.
 
