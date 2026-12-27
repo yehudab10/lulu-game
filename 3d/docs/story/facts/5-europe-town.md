@@ -1,0 +1,67 @@
+# Chapter 5: which town? **Antwerp, Belgium.**
+
+Marks as in the other files: **[C]** certain · **[L]** likely · **[D]** disputed. Numbers in (brackets) are the sources at the end.
+
+**Why Antwerp**
+
+1. **The family is plausible, exactly as asked.** Around 35,000 Jews before the war, most of them from Eastern Europe and without Belgian papers, living close together around the Central Station; the Orthodox were strong there. [C] (1) A boy of such a family remembers a kosher home, a father who kept Shabbos, and a yeshiva that taught in Flemish and **in Yiddish**. [C, his testimony] (2) So yes: a Yiddish-speaking, observant mother and a girl of five.
+2. **Such a handing over really happened, more than once, in 1942.** That boy's mother placed him and his baby sister herself. [C] (2) Others went to nuns, to a café owner's rooms, to a grocer. [C] (3, 5)
+3. **No ghetto wall.** Jews lived among neighbors until the end, so the chapter can stay in streets, stairwells and kitchens, as the brief's rule 8 demands. [C]
+4. **The town itself is the question.** In Antwerp the mayor and the police helped, more than elsewhere in Belgium; some policemen refused and some warned people. [C] (1) A larger share of its Jews was deported than in Brussels: 56 to 67 percent, depending on who counts and how, against about 45 for the country. [D] (1, 4)
+
+**Not the others.** *Poland:* by 1942 that's a ghetto and a wall. *Hungary:* the deportations came in 1944. *Amsterdam:* very good testimony, but most families there had been Dutch for centuries. *Paris:* possible, Yiddish-speaking too; I weighed it only briefly.
+
+## Month by month
+
+| When | What | What they knew |
+|---|---|---|
+| 1938–39 | Refugees from Germany arrive; leaflets against Jews in the letterboxes. (1) | Many wait for papers to America. |
+| 10 May 1940 | Germany invades. Families flee toward France and many come back. (1, 2) | "Normal" for some months. (2) |
+| 23 Oct 1940 | No more kosher slaughter. (1) | The first law reaches the kitchen. |
+| Oct–Dec 1940 | Everyone from 15 up must register as a Jew; shops marked; teachers and officials dismissed. (1) | Nearly all register. The list is used later. |
+| Dec 1940 – Feb 1941 | About 3,000 Jews and other foreigners sent to Limburg, many with children; later let go. (1, 4) | **"They came back that time."** |
+| Mon 14 Apr 1941 (Pesach) | After a propaganda film a crowd burns two synagogues and wrecks a rabbi's house. (1) | |
+| 29 July 1941 | Identity cards stamped. (1) | |
+| 29 Aug 1941 | Indoors from 8 at night to 7 in the morning. (1) | |
+| 1 Dec 1941 | Jewish children out of the ordinary schools. (1) | |
+| Spring 1942 | Men sent to work in northern France; diamond trade closed. (1) | Postcards come: "I'm all right." (2) |
+| June 1942 | **The star, from the age of six.** Given out at schools from 11 June. (1) | **A girl of five doesn't wear one. Her mother does.** |
+| Mid-July 1942 | No parks, no cinemas, trams only on the platform. Orders to report for "work" at the barracks in Mechelen. (1) | Work in the East, it says. Most don't go. |
+| 22–23 July | First arrests, at the station. (1) | |
+| 4 Aug | First train from Mechelen to Auschwitz. (1) | Nobody knows where it goes. |
+| Night of 13–14 Aug, and all night 15 Aug (Shabbos) | Streets closed off, whole families taken; the local police help. (1) | **Now they take children.** |
+| **Thu 27 Aug** | A raid is called off: policemen have warned people. (1) | One night in which everybody knows. |
+| Fri night 28 Aug | As punishment the police must do it themselves. Some refuse, some look away, most obey. (1) | |
+| 11–12 Sept (**Rosh Hashana**) | People taken off the street. (1, 4) | |
+| 22–25 Sept | Taken while collecting ration cards. (1) | You can't eat without being caught. |
+| Sept 1943 | Belgian Jews too; the town is declared "free of Jews". (1) | |
+| Sept 1944 | Liberation. | |
+
+**Did they know?** At first, hardly: the boy above says they'd heard of labor camps, not of the other kind. [C, his memory] (2) An underground paper is said to have written in August 1942 that the deported were being killed. [L, summary only] (6) **A mother that summer knew that whole families were taken and that nobody wrote back.** She didn't need to know more.
+
+## What it rules out in the plot
+
+- **A network that comes to fetch the child, in Antwerp.** The Jewish rescue committee had a real branch there only at the end of 1943. (1) In the summer of 1942 it's **a person**: a customer, a neighbor's cousin, a priest somebody knows.
+- **The child speaking.** Her language is Yiddish. A woman who took such children by train gave them candy so that they wouldn't talk. [C] (7) So the girl goes silent, and gets a new name.
+- **The mother passing as a Fleming**, by her accent; and traveling: she needs to be back by 8 and take off the star, which is a crime.
+- **Money and luck left out.** Families often paid for a child's keep, and some children were put out when the money stopped. [C] (3)
+- **Both at one address, unless we say why.** Whole families were harder to hide than one child.
+- **"Mechelen" or a truck seen by the player.** Rule 8.
+- **A mother who comes back**, as a surprise. Of some 25,600 people put on the trains about 1,250 lived. (1) And any hint that she'd have lived had she chosen otherwise.
+- **An easy way home.** Afterward some children didn't want to leave the people who'd hidden them. Others were fetched to Jewish homes; there was an Orthodox one in Antwerp. [C] (3; for the home, summary only) From there to a relative in Brooklyn: plausible. That boy's father had brothers and sisters in America.
+
+**About "Thursday"** (it's in the arc): 27 August 1942, the night of the warning, was a Thursday. Use it or not, but whoever knows Antwerp will notice.
+
+**The sum:** a girl who was five in 1942 is 89 now.
+
+## What I read, and what I couldn't
+
+1. *Antwerp Commemorates*, the city's own site: [the persecution](https://www.antwerpcommemorates.be/themes/jodenvervolging-in-antwerpen), [timeline](https://www.antwerpcommemorates.be/timeline). Read. The source of nearly every date. Its own pages differ by a day here and there.
+2. Interview with Daniel Goldsmith (born 1931), Gratz College, 1995, [transcript](https://s3.amazonaws.com/cw8ta1dld.gratz-archive.fs.live/hoha/pdf/GoldsmithDaniel20220902.pdf). First third read. **He weeps at the station. Nothing of his is to be used.**
+3. A master's thesis on Belgium's hidden children, University of North Texas, which quotes dozens of testimonies. [PDF](https://digital.library.unt.edu/ark:/67531/metadc5468/m2/1/high_res_d/thesis.pdf) Searched, not read through.
+4. D. Styven and V. Vanden Daelen, "The 'Antwerp specificity'", *Belgisch Tijdschrift voor Nieuwste Geschiedenis* 54:1 (2024), pp. 8–39. [PDF](https://repository.uantwerpen.be/docman/irua/4470c7motoM32) Searched.
+5. Two short memoirs of people hidden as small children: Regina Sluszny and Sam Lauber. Read in part.
+6. On the underground paper *De Vrijschutter*: **summary only.** Must be checked before anyone in the story knows it.
+7. A doctoral dissertation, University of North Texas, on child rescue in Western Europe, quoting Andrée Geulen. [PDF](https://digital.library.unt.edu/ark:/67531/metadc149581/m2/1/high_res_d/dissertation.pdf) Searched.
+
+**Not read, and it matters:** the voices of the **mothers**. Those who gave a child away and were killed left almost nothing; I found none for Antwerp. Nor could I hear the USC Shoah Foundation's or Yad Vashem's recordings, or read Lieven Saerens's big book on Antwerp or Sylvain Brachfeld's collections of the children's own accounts. **The museum at Kazerne Dossin in Mechelen is whom to ask:** they'd know a historian of this town, and they'd be the ones hurt if we got it wrong.
