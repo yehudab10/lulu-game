@@ -323,7 +323,7 @@ function acctReg() {
       config: fast ? { writeGapMs: 30, checkGapMs: 0 } : {},
       homeSech: (pid) => { const r = homesStore && homesStore.byOwner(pid)[0]; return r ? r.sech : null; },
       extra: (pid) => (appsNow ? appsNow.extra(pid) : null), badgeOf: (pid) => (appsNow ? appsNow.badgeOf(pid) : ""),
-      onDelete: (pid) => { if (appsAiNow) appsAiNow.releaseAll(pid); if (appsNow) appsNow.releaseAll(pid); if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (ideasNow) ideasNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
+      onDelete: (pid) => { if (appsAiNow) appsAiNow.releaseAll(pid); if (appsNow) appsNow.releaseAll(pid); if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (ideasNow) ideasNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (moonNow) moonNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
       onReport: (dst, src, now) => { if (petNamesNow) petNamesNow.reported(dst, src, now); } });
   });
   return acctP;
@@ -619,6 +619,34 @@ function handleFarmPens(req, res, pathname) {
   req.on("data", (c) => { raw += c; if (raw.length > 1024) req.destroy(); });
   req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
 }
+// --- 🌙 one moon (moon.mjs — the SAME code the worker runs, on node:sqlite) ---------------------------------------------
+// Dev / test only: MOON=1 switches it on, also in this relay's /world/config (production: world.mjs › WORLD.moon, 0 until it's deployed);
+// MOON_CFG='{"putGapMs":0}' changes the knobs; the clock is the accounts' (/acct/_clock). The production worker has none of these.
+let moonP = null, moonNow = null;
+function moonReg() {
+  if (!moonP) moonP = acctReg().then((A) => Promise.all([import("./moon.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:");
+    if (!q || !A) return null;
+    moonNow = m.createMoon(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid),
+      friendsOf: (pid) => A.friendsOf(pid), blocked: (x, y) => A.blocked(x, y), on: () => !!w.WORLD.moon,
+      config: Object.assign(process.env.ACCT_FAST === "1" ? { putGapMs: 30, ipGapMs: 0, readGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.MOON_CFG || "{}"); } catch (e) { return {}; } })()) });
+    return moonNow;
+  }));
+  return moonP;
+}
+if (process.env.MOON) import("./world.mjs").then((w) => { w.WORLD.moon = process.env.MOON === "1" ? 1 : 0; });
+function handleMoon(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  const run = (body) => {
+    moonReg().then((M) => (M ? M.handle(pathname, req.method, body, boardClientIp(req), qs) : { status: 404, body: { error: "no moon here" } }))
+      .then((r) => sendBoard(res, r.status, r.body)).catch((e) => sendBoard(res, 500, { error: String(e && e.message) }));
+  };
+  if (req.method === "GET") { run({}); return; }
+  let raw = "";
+  req.on("data", (c) => { raw += c; if (raw.length > 1024) req.destroy(); });
+  req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
+}
 // --- 🐾 typed pet names (petnames.mjs — the SAME code the worker runs, on node:sqlite) ---------------------------------
 // Dev / test only: PETNAMES_OFF=1 starts with the kill switch off; PETNAMES_CFG='{"changeGapMs":0}' changes the knobs; the
 // clock is the accounts' (/acct/_clock or /plaques/_clock). The production worker has none of these.
@@ -707,6 +735,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/notes/")) { handleNotes(req, res, pathname); return; }
   if (pathname.startsWith("/civic/")) { handleCivic(req, res, pathname); return; }
   if (pathname.startsWith("/pets/")) { handlePetNames(req, res, pathname); return; }
+  if (pathname.startsWith("/moon/")) { handleMoon(req, res, pathname); return; }
   if (pathname.startsWith("/farm/")) { handleFarmPens(req, res, pathname); return; }
   res.writeHead(426);
   res.end("expected websocket upgrade");

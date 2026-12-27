@@ -39,7 +39,7 @@ export const WORK = {
     flight: { e: "🚀", n: "A flight", go: "Go to the tower", say: { none: ["Mr. Vayter called. From the hallway, he said, because the antenna still doesn't work. You had a nice ride. I pay for the ride.", "You went up, you came down, and the antenna is where it was. It's the short pay. The view was the rest."], well: "Mr. Vayter called. Nobody ever hears from Mr. Vayter. He said: \"The girl fixed it.\"", okay: "It works. It crackles, but it works. He likes a little crackle.", bad: "He gets one station, and it's you apologizing. Next time, both hands." } },
 };
 Object.assign(JOB, { notHoses: ["Not the hoses now. She's going up. You don't stand under a kettle.", "Leave the hoses, she's still warm. There's other work, there's always other work."], clockIn2: "Good, you're here. We're almost ready. We've been almost ready since Tuesday.", yardNo: "You're on brooms? Good. First floors, then hoses, then me. I'm worth it." });
-export const SEATS = { up: "Go up. That's my seat", rest: "Nothing goes up today, sweetheart. Go home, set the table, sleep. It'll still be up there." };
+export const SEATS = { up: "Go up. That's my seat", kept: "Back to the rocket. Your seat is still yours.", keptOn: "Back to the rocket.", rest: "Nothing goes up today, sweetheart. Go home, set the table, sleep. It'll still be up there." };
 /** The download isn't here yet, or didn't come: somebody says so, and she can ask again. */
 export const WAIT = ["One second, sweetheart, I put it down somewhere. Come back in a minute.", "They're still bringing it from the truck. Come back in a minute."];
 /** What she can ask Reb Zev, and the tower with her own. */
