@@ -106,7 +106,7 @@ function put(w, r, mine) {
             const go = p => (tn.active && tn.id === w.town ? true : w.far ? tn.enter({ town: w.town, at: p, speed: 0, quiet: true }) : tn.warp({ town: w.town, exitS: w.exitS, at: p, speed: 0, quiet: true }));
             // (its streets have their own place in the world only once it's the town she's in: in by the front, then to her spot)
             go(undefined); if (!(tn.active && tn.id === w.town)) return false; const q = toWorld(at.lx, at.lz, {}); x = q.x; z = q.z; h = at.lh + PL.ROT;
-            if (!at.car || !mine) { const c = mine && tn.curbSpot, near = { x, z }, k = c && (tn.curbSpot({ near, minD: 0, maxD: 60, len: 6, closest: true }) || tn.curbSpot({ near, minD: 0, maxD: 200, len: 6, closest: true, edge: true })); if (k) { car.place(k.x, k.z, k.h); car.s = k.s; car.d = k.d; } else mine = false; }
+            if (!at.car || !mine) { const c = mine && tn.curbSpot, near = { x, z }, k = c && (tn.curbSpot({ near, minD: 5, maxD: 60, len: 6, closest: true }) || tn.curbSpot({ near, minD: 5, maxD: 200, len: 6, closest: true, edge: true })); if (k) { car.place(k.x, k.z, k.h); car.s = k.s; car.d = k.d; } else mine = false; }
             else { const n = ctx.world.road.nearest(x, z, null, {}), c = ctx.world.road.point(n.s, n.d >= 0 ? 1.75 : -1.75, {}); car.place(c.x, c.z, n.d >= 0 ? n.h : n.h + Math.PI); car.s = n.s; car.d = n.d >= 0 ? 1.75 : -1.75; }
         } else {
             if (tn && tn.active) tn.leave("reset"); const hw = ctx.world.highway, s = at.ls < 60 ? at.ls + LAP : at.ls, p = hw.point(s, at.d, {}), side = at.d < 0 ? -1 : 1, d = at.car ? side * 1.75 : side * 8, c = hw.point(s, d, {});

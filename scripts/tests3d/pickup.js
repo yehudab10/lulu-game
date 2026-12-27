@@ -19,7 +19,7 @@ module.exports = {
     const inTown = async (id, lx, lz) => {
       if (await g(`ctx.state !== "footRun" && ctx.state !== "playing"`)) await play("start");
       await g(`ctx.town.load("${id}").then(() => true)`); await g(`(() => { if (ctx.foot.active) ctx.foot.end("test"); L3.setState("playing"); const d = ctx.town.towns["${id}"]; if (d.attach) ctx.town.warp({ town: "${id}", exitS: ctx.town.exitOf("${id}", 0) }); else ctx.town.enter({ town: "${id}", speed: 0 }); return ctx.foot.start("droveOff", { noIntro: true, drivable: true, line: "" }); })()`);
-      await t.until(`__lulu3d.state === "footRun"`, "on foot there"); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); await t.frames(10);
+      await t.until(`__lulu3d.state === "footRun"`, "on foot there"); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ${D}.P.used = 0, true)`); await t.frames(10);      // (each part its own: the last one's refresh was a moment ago)
       const q = await g(`(() => { const p = ctx.foot.pos, ok = (x, z) => !ctx.unstuck.normal(x, z, "foot"); for (let r = 9; r < 60; r += 3) for (let a = 0; a < 6.2; a += 0.5) { const x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; if (ok(x, z)) { p.set(x, 0, z); return true; } } return false; })()`); t.check(`${id}: a clean spot to stand on`, q); await t.frames(5);
     };
 
@@ -43,11 +43,11 @@ module.exports = {
       await inTown("lakewood"); await again("home"); await play("the tile", "#screenCard #playHome"); const b = await at(); t.check("🏠 Start at home: home, on her feet", b.home && b.town === "midwood", JSON.stringify(b)); await g(`(${D}.mark(), true)`); t.check("…and at home there is no mark", await g(`${D}.read() === null`));
     });
     await step("road", async () => {
-      await g(`(L3.startRun({ mode: "cruise", quick: true, s: 5200 }), true)`); await t.until(`__lulu3d.state === "playing"`, "driving", 60000); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); await t.frames(20); const a = await at(); await again("road"); const T1 = await title(); t.check("on the road: PLAY says so", /on the road/.test(T1.sub), JSON.stringify(T1));
+      await g(`(L3.startRun({ mode: "cruise", quick: true, s: 5200 }), ctx.pickup.debug.P.used = 0, true)`); await t.until(`__lulu3d.state === "playing"`, "driving", 60000); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); await t.frames(20); const a = await at(); await again("road"); const T1 = await title(); t.check("on the road: PLAY says so", /on the road/.test(T1.sub), JSON.stringify(T1));
       await play("road"); await t.frames(5); const b = await at(); t.check("she sits in her car at that metre", b.st === "playing" && !b.town && Math.abs(b.s - a.s) < 30, JSON.stringify({ a, b }));
     });
     await step("space", async () => {
-      await play("space 0").catch(() => 0); await g(`(L3.startRun({ mode: "cruise", quick: true, s: 10280 }), true)`); await t.until(`__lulu3d.state === "playing"`, "at the site", 60000); await t.until(`window.__lulu3d.ctx ? true : true`); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.space.debug.Ways.debug.stand(0, 60), true)`); await t.frames(20);
+      await play("space 0").catch(() => 0); await g(`(L3.startRun({ mode: "cruise", quick: true, s: 10280 }), ctx.pickup.debug.P.used = 0, true)`); await t.until(`__lulu3d.state === "playing"`, "at the site", 60000); await t.until(`window.__lulu3d.ctx ? true : true`); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.space.debug.Ways.debug.stand(0, 60), true)`); await t.frames(20);
       await g(`(ctx.space.debug.Ways.debug.S.tk = { way: "rich", role: "guest" }, true)`); const m = await g(`(${D}.mark(), ${D}.read())`); t.check("with a seat in her pocket at the site, the mark says so", m && m.big === "space", JSON.stringify(m));
       await again("space"); const T1 = await title(); t.check("PLAY: back to the rocket, the seat is still hers", /rocket/.test(T1.sub) && /seat/.test(T1.sub) && T1.home, JSON.stringify(T1)); await play("space"); await t.frames(20);
       const b = await g(`(() => { const f = ctx.space.frame(ctx.car.s), q = f.to(ctx.foot.pos.x, ctx.foot.pos.z), w = ctx.space.debug.Ways.debug.PLACES.tower; return { d: Math.round(Math.hypot(q.x - w.x, q.z - w.z)), tk: ctx.space.ways.ticket }; })()`); t.check("she's by the tower and the seat waits", b.d < 20 && b.tk && b.tk.way === "rich", JSON.stringify(b)); await t.shot("space");
