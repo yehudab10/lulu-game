@@ -28,7 +28,7 @@ vec2 slope(vec2 uv) { vec2 size = vec2(textureSize(uWave, int(uLod))), st = uv *
     vec2 s = g0.y * (g0.x * textureLod(uWave, h0, uLod).xy + g1.x * textureLod(uWave, vec2(h1.x, h0.y), uLod).xy) + g1.y * (g0.x * textureLod(uWave, vec2(h0.x, h1.y), uLod).xy + g1.x * textureLod(uWave, h1, uLod).xy); return (s - uGet.y) * uGet.x; }
 void main() { vec2 t = (position.xy + .5 * uCells + .5) / uCells, d = clamp(-slope(t) * uDeep.x, -uDeep.y, uDeep.y); vOld = t * uRes; gl_Position = vec4((t + d) * 2. - 1., 0., 1.); }`;
 const NET = `precision highp float; varying vec2 vOld; uniform vec2 uMask; void main() { vec2 a = dFdx(vOld), b = dFdy(vOld); gl_FragColor = vec4(uMask * min(abs(a.x * b.y - a.y * b.x), 12.) / 6., 0., 0.); }`;
-export const F = { uWave: { value: null }, uFoam: { value: null }, uNet: { value: null }, uNetOn: { value: 0 }, /* how the wave tile is read: value = (what lies there - y) * x */ uGet: { value: new THREE.Vector2(1, 0) } };
+export const F = { uWave: { value: null }, uFoam: { value: null }, uNet: { value: null }, uNetOn: { value: 0 }, /* 0 = everything … 1 = the plain water for a phone that can't keep up (plain.js) */ uPlain: { value: 0 }, /* how the wave tile is read: value = (what lies there - y) * x */ uGet: { value: new THREE.Vector2(1, 0) } };
 /** for whoever reads them */
 export const FLOW = `uniform sampler2D uWave, uFoam, uNet; uniform vec2 uGet;
 vec4 wv(vec2 p) { return (texture2D(uWave, p) - uGet.y) * uGet.x; }

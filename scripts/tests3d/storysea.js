@@ -36,9 +36,9 @@ module.exports = {
     // the opening: whoever does nothing is taken along, all the way through, into the next scene
     await K.open("&map=sea&scene=opening", null);
     if (await up("opening")) {
-      await K.step(30, -1); await cost("opening, on the shore");
+      await K.step(30, -1); await cost("opening, on the shore", 120000);
       await K.until(`/getting wet/.test(__story.talk.asideText)`, "opening: after a while Noa says it", 30);
-      await K.until(`${sea}.T > 4`, "opening: they take her along, and it begins", 60); const seen = await K.L(`(async () => { const L = [__story.G.sea.phase]; for (let n = 0; n < 1300 && ${sea}.T < 37; n += 6) { await __story.step(6, -1); const p = __story.G.sea.phase; if (L.at(-1) !== p) L.push(p); } return L.join(); })()`); t.check("opening: its phases can be read (sound)", seen === "sinks,rises,light,stands", seen); await cost("opening, the walls stand");
+      await K.until(`${sea}.wade.taken`, "opening: they take her along", 30); await K.until(`__story.G.sea.phase === "comes" && ${sea}.T > 1`, "opening: it comes, from far out", 60); await cost("opening, it comes", 120000); await K.until(`${sea}.T > 4`, "opening: and is nearly there", 20); const seen = await K.L(`(async () => { const L = [__story.G.sea.phase]; for (let n = 0; n < 1300 && ${sea}.T < 37; n += 6) { await __story.step(6, -1); const p = __story.G.sea.phase; if (L.at(-1) !== p) L.push(p); } return L.join(); })()`); t.check("opening: its phases can be read (sound)", seen === "comes,sinks,rises,light,stands", seen); await cost("opening, the walls stand", 120000);
       await K.until(`__story.at === "sea/walls" && __story.fade < .05`, "opening → walls, without a finger", 40); await K.step(10, -1);
       t.check("walls: she is dry, has her hands free and can walk", await K.L(`(() => { const h = __story.G.her, a = h.p.actor; return !h.led && !h.posed && !a.held && a.p.mesh.material.uniforms.uWet.value === 0 && __story.G.walking; })()`));
     }
@@ -47,12 +47,22 @@ module.exports = {
     if (await up("opening")) {
       await K.until(`${sea}.wade.stage === "stands"`, "opening: Grandpa stands in it to his knees", 25); const s0 = await K.L(`${sea}.wade.s`); await stick(0, -1); await K.step(240, -1); t.check("opening: the thumb walks her in", await K.L(`${sea}.wade.s`) - s0 > 4);
       await stick(0, 1); const s1 = await K.L(`${sea}.wade.s`); await K.step(60, -1); t.check("opening: she can turn back, and he stays", await K.L(`${sea}.wade.s`) < s1 - .4 && await K.L(`__story.G.folk.get("grandpa").z`) > -10); await stick(0, -1); await K.step(75, -1); await stick(0, 0);
-      await K.L("(__btn(0, 1), 0)"); await K.until(`${sea}.wade.held`, "opening: holding is his hand, and she gets to it", 12); const h0 = await K.L(`${sea}.wade.s`); await K.step(300, -1); t.check("opening: whoever holds it isn't carried back", await K.L(`${sea}.wade.s`) > h0 - .2, `${h0} → ${await K.L(`${sea}.wade.s`)}`); await K.L("(__btn(0, 0), 0)"); const f0 = await K.L(`${sea}.wade.s`); await K.step(330, -1); t.check("opening: without it a swell carries her back", await K.L(`${sea}.wade.s`) < f0 - .25, `${f0} → ${await K.L(`${sea}.wade.s`)}`);
-      await stick(0, -1); await K.until(`${sea}.T > 4`, "opening: one more step, and it begins", 40); await stick(0, 0);
+      await K.L("(__btn(0, 1), 0)"); await K.until(`${sea}.wade.held`, "opening: holding is his hand, and she gets to it", 12); const h0 = await K.L(`${sea}.wade.s`); await K.step(300, -1); t.check("opening: whoever holds it isn't carried back", await K.L(`${sea}.wade.s`) > h0 - .2, `${h0} → ${await K.L(`${sea}.wade.s`)}`); await K.L("(__btn(0, 0), 0)");
+      await K.until(`${sea}.T > 4`, "opening: it comes by itself", 60); const own = await K.L(`({ T: ${sea}.T, t: ${sea}.t, begins: ${sea}.begins })`); t.check("opening: nothing she does brings it on or holds it up", Math.abs(own.t - own.begins - (own.T + 8)) < .1, JSON.stringify(own)); await K.until(`${sea}.T > 26`, "opening: the water goes down", 40); t.check("opening: wherever she stood, by then she is with the others, on the ground", await K.L(`${sea}.wade.s > -.6 && __story.G.her.y < .05`), await K.L(`[${sea}.wade.s, __story.G.her.y].join()`));
     }
 
     for (const s of ["dark", "morning"]) { await K.open(`&map=sea&scene=${s}`, null); if (await up(s)) { await K.step(20, -1); await cost(s); } }
+    await K.open("&map=sea&scene=opening", null);
+    if (await up("opening")) {
+      await K.until(`${sea}.wade.stage === "stands"`, "opening: he stands there again", 25); await stick(0, -1); await K.step(200, -1); await stick(0, 0); const f0 = await K.L(`${sea}.wade.s`); let f1 = f0; for (let i = 0; i < 12 && f1 > f0 - .25; i++) { await K.step(30, -1); f1 = await K.L(`${sea}.wade.s`); } t.check("opening: without his hand a swell carries her back", f1 < f0 - .25, `${f0} → ${f1}`);
+    }
+    // the plain water, for a phone that can't keep up: it comes up, and nothing breaks
+    await K.open("&map=sea&scene=walls&plain=1", null); if (await up("walls")) { await K.step(20, -1); t.check("plain: it is on", await K.L(`${sea}.plain.on`)); await cost("walls, the plain water", 120000); }
     // leaving, in the middle of it, with the basket on her head
     await K.open("&map=sea&scene=opening", null); if (await up("opening")) { await stick(0, -1); await K.step(200, -1); await stick(0, 0); await K.step(1, 0); await K.L(`(__story.go("graya"), 0)`); await K.until(`__story.at.startsWith("graya") && __story.fade < 1`, "away", 60); t.check("nothing is left behind", await K.L(`__story.T.swept.length + __story.T.left`) === 0 && !(await K.L(`__story.T.trouble || ""`)), await K.L(`JSON.stringify([__story.T.swept, __story.T.left, __story.T.trouble])`)); }
+    // the middle level has a limit of its own
+    await p.addInitScript(() => { Object.defineProperty(navigator, "hardwareConcurrency", { configurable: true, value: 8 }); try { const s = JSON.parse(localStorage.lulu3dSave || "{}"); s.settings = { ...s.settings, quality: "medium" }; localStorage.lulu3dSave = JSON.stringify(s); } catch { } });
+    await K.open("&map=sea&scene=walls", null); if (await up("walls")) { await K.step(20, -1); await cost("medium, walls", 300000); }
+    await K.open("&map=sea&scene=opening", null); if (await up("opening")) { await K.until(`${sea}.T > 1`, "medium, opening: it comes", 80); await cost("medium, opening, it comes", 300000); await K.until(`${sea}.T > 37`, "medium, opening: they stand", 80); await cost("medium, opening, the walls stand", 300000); }
   },
 };
