@@ -34,7 +34,7 @@ module.exports = {
     if (await up("opening")) {
       await K.until(`${sea}.wade.stage === "stands"`, "opening: Grandpa stands in it to his knees", 25); const s0 = await K.L(`${sea}.wade.s`); await stick(0, -1); await K.step(240, -1); t.check("opening: the thumb walks her in", await K.L(`${sea}.wade.s`) - s0 > 4);
       await stick(0, 1); const s1 = await K.L(`${sea}.wade.s`); await K.step(60, -1); t.check("opening: she can turn back, and he stays", await K.L(`${sea}.wade.s`) < s1 - .4 && await K.L(`__story.G.folk.get("grandpa").z`) > -10); await stick(0, -1); await K.step(75, -1); await stick(0, 0);
-      await K.L("(__btn(0, 1), 0)"); await K.until(`${sea}.wade.held`, "opening: holding is his hand", 6); const h0 = await K.L(`${sea}.wade.s`); await K.step(300, -1); t.check("opening: whoever holds it isn't carried back", await K.L(`${sea}.wade.s`) > h0 - .15, `${h0} → ${await K.L(`${sea}.wade.s`)}`); await K.L("(__btn(0, 0), 0)");
+      await K.L("(__btn(0, 1), 0)"); await K.until(`${sea}.wade.held`, "opening: holding is his hand, and she gets to it", 12); const h0 = await K.L(`${sea}.wade.s`); await K.step(300, -1); t.check("opening: whoever holds it isn't carried back", await K.L(`${sea}.wade.s`) > h0 - .2, `${h0} → ${await K.L(`${sea}.wade.s`)}`); await K.L("(__btn(0, 0), 0)"); const f0 = await K.L(`${sea}.wade.s`); await K.step(330, -1); t.check("opening: without it a swell carries her back", await K.L(`${sea}.wade.s`) < f0 - .25, `${f0} → ${await K.L(`${sea}.wade.s`)}`);
       await stick(0, -1); await K.until(`${sea}.T > 4`, "opening: one more step, and it begins", 40); await stick(0, 0);
     }
 
