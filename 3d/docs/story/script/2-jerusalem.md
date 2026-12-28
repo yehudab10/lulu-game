@@ -37,7 +37,7 @@ The stone turns on the plastic flowers. This time the thumb was on the crooked s
 
 ## 1. Bread
 
-*Before sunrise, the third day of Sukkos, Chol HaMoed. The bakery: a counter, a table, a round clay oven in the floor, open on top. 4 minutes.*
+*Before sunrise, the fourth day of Sukkos, Chol HaMoed. The bakery: a counter, a table, a round clay oven in the floor, open on top. 4 minutes.*
 
 **She wants:** to do the oven herself.
 
@@ -68,10 +68,10 @@ He sings while he works. It's a song everybody knows, and there are three notes 
 
 ### Up with the bread
 
-> 🔊 **FATHER:** It's the third day, and they've eaten up the flour for five.
+> 🔊 **FATHER:** It's the fourth day, and they've eaten up the flour for five.
 > **MOTHER:** Take it up to the sukkah while it's hot.
 
-**You do:** the stairs, outside, along the wall, with the basket. The whole roof is one sukkah: cloths and mats for walls, branches overhead, bundles, sleeping children, a pair of feet from every corner. It's still gray. On the side toward the mountain the cloth is rolled up. And nobody turns around for the bread. That's odd. They're all standing. They're all looking one way, and nobody says a word.
+**You do:** the stairs, outside, along the wall, with the basket. The whole roof is one sukkah: three walls of mats, tied tight at the top and bottom, branches overhead, bundles, sleeping children, a pair of feet from every corner. It's still gray. The fourth side, toward the mountain, is open. And nobody turns around for the bread. That's odd. They're all standing. They're all looking one way, and nobody says a word.
 
 She squeezes through between legs. *(She's eight; the camera's at her height. One sees skirts, elbows, sky.)* Then she's at the front, at the open side. Leaves hang into the top of the picture.
 
@@ -93,7 +93,7 @@ Yose, on Father's arm, stretches out a fat white hand toward it, and wants to ha
 
 **A place to stop.**
 
-*From:* Jerusalem full of guests on the three festivals, and that nobody ever said "It's too tight for me here" (Avos 5:5) · that the column of smoke stood straight (Avos 5:5) · one shutter open and one shut, selling for the festival (Moed Katan 12b, 13b).
+*From:* white and gold at sunrise, so that one has to look away (Josephus, War V.5.6) · Jerusalem full of guests on the three festivals, and that nobody ever said "It's too tight for me here" (Avos 5:5) · that the column of smoke stood straight (Avos 5:5) · one shutter open and one shut, selling for the festival (Moed Katan 12b, 13b).
 *Ours:* the bakery, the family, the song, the pebbles.
 
 ---
@@ -266,7 +266,7 @@ It stays dark.
 
 *(Don't stop here. One breath, and on.)*
 
-*From:* that this was in every night of Chol HaMoed, and the two trumpets at cockcrow (Sukkah 51a–b) · spinning blue thread for one's own tzitzis in the middle days (Moed Katan 19a) · sleeping in the sukkah (Sukkah 26a, 28a) · sukkos on roofs (Nechemiah 8:16) · that one heard it as far as Yericho (Tamid 3:8) · the lamps, the young Kohanim with the jugs of oil, and that there wasn't a courtyard in Jerusalem that wasn't lit (Sukkah 5:2–3) · that a woman could sort wheat by it, and that they didn't sleep but dozed on each other's shoulders (Sukkah 53a).
+*From:* that this was in every night of Chol HaMoed, not on Shabbos or Yom Tov, and everybody came to see and hear (Rambam, Lulav 8:12–14), and the two trumpets at cockcrow (Sukkah 51a–b) · spinning blue thread for one's own tzitzis in the middle days (Moed Katan 19a) · sleeping in the sukkah (Sukkah 26a, 28a) · sukkos on roofs (Nechemiah 8:16) · that one heard it as far as Yericho (Tamid 3:8) · the lamps, the young Kohanim with the jugs of oil, and that there wasn't a courtyard in Jerusalem that wasn't lit (Sukkah 5:2–3) · that a woman could sort wheat by it, and that they didn't sleep but dozed on each other's shoulders (Sukkah 53a).
 *Ours:* the singing from the roofs; that Elazar could see the courtyards; the clasp around two girls.
 
 ⟲ *If the music may not be heard:* only the clapping from the roofs.
@@ -278,7 +278,7 @@ It stays dark.
 
 ## 5. The same door
 
-*Summer. The same courtyard, the same shop. 3½ minutes.*
+*Summer, early in the week. The same courtyard, the same shop. 3½ minutes.*
 
 **She wants:** Yose to believe that she has eaten.
 
@@ -320,7 +320,7 @@ Every day she makes a mush out of a pinch of it, cold. No fire, no bread. Bread 
 
 **A place to stop.**
 
-*From:* that a closed door told them there was food inside; that people ate grain unground and hid in the innermost room (Josephus, War V.10) · going out at night for herbs (V.11.1).
+*From:* that people ate grain unground, in the innermost room (Josephus, War V.10.2); that a shut door told them there was food inside (V.10.3) · going out at night for herbs (V.11.1).
 *Ours:* the family.
 
 ---
@@ -347,7 +347,7 @@ The step. She lays her hand on it for a moment. *(No word there. Whoever wants t
 
 She has nothing. He knows that. He only wanted to have said it.
 
-**From the steps one sees it.** By day, through the dust of the town, a bit gray: still there. She looks at it briefly, as one looks whether somebody's still breathing.
+**From the steps one sees it.** By day, through the dust of the town, a bit gray: still there. Only the thin line of smoke is missing. Since three weeks ago nothing goes up from it any more. She looks for it, briefly, as one looks whether somebody's still breathing. *(No word about it. Whoever looked in scene 1 sees it.)*
 
 Far off, dull, at regular intervals, as it's been for weeks: a thud. Dust trickles from a wall. Nobody looks up any more.
 
@@ -363,7 +363,7 @@ It's quiet behind the door. Nobody knows what to think of that.
 
 **Last picture.** Her own street from below. The bakery, its door open a hand's breadth. Across from it the other door, just the same. Between them nine steps. In nine years nobody has said a word across them.
 
-*From:* that those who still looked well were searched (Josephus, War V.10.3) · the silence over the town (V.12.3) · Rabban Yochanan ben Zakkai, carried out as if dead, and what he asked for, told as a rumor (Gittin 56a–b) · which party burned the stores of grain (V.1.4; Gittin 56a): *nobody here talks about it any more, but it's why there's nothing.*
+*From:* that those who still looked well were searched (Josephus, War V.10.2) · that the daily offering had stopped on the seventeenth of Tammuz (Taanis 26b; War VI.2.1) · the silence over the town (V.12.3) · Rabban Yochanan ben Zakkai, carried out as if dead, and what he asked for, told as a rumor (Gittin 56a–b) · which party burned the stores of grain (V.1.4; Gittin 56a): *nobody here talks about it any more, but it's why there's nothing.*
 *Ours:* the way, and whoever is met on it.
 
 ---
@@ -419,7 +419,7 @@ He puts the lid on. He puts the stone back, and steps on it, so that it doesn't 
 
 **A place to stop.**
 
-*From:* armed men who searched the houses for food (Josephus, War V.10.3) · that Jews in the town fought Jews, in three parties (V.1; Gittin 56a).
+*From:* armed men who searched the houses for food (Josephus, War V.10.2–3) · that Jews in the town fought Jews, in three parties (V.1; Gittin 56a).
 *Ours:* Elazar. *He belongs to none of the parties by name.*
 
 ⟲ *If he may not be a Kohen here:* in the first half he's a boy who was allowed to hold the ladder.
@@ -581,11 +581,11 @@ She goes down again. Yose has kept her piece for her.
 **With the sound off:** the same light on the same wall; and then the same picture from the same roof. One needs nothing else.
 **If she does nothing:** Mother does it all, very slowly, sitting down in between, and Shappira holds her up.
 
-**Last picture.** From above, from where one sees every courtyard. They're all lit. In one of them there are people sitting around a bowl of salt, and over it a very thin line of smoke goes straight up, among all the smoke.
+**Last picture.** From above, from where one sees every courtyard. They're all lit. In one of them there are people sitting around a bowl of salt, and over it a very thin line of smoke goes straight up, as if somebody had drawn it with a ruler, among all the smoke.
 
 **A place to stop.**
 
-*From:* that it was set on fire on the ninth of Av toward dark, as Shabbos went out, and burned all through the tenth (Taanis 29a). *Josephus tells it differently: the gates from the eighth on, the House on the tenth by day (War VI.4).* · that from afar one thought the whole town was burning, and the cry that the hills gave back (Josephus, War VI.5.1).
+*From:* that it was set on fire on the ninth of Av toward dark, and burned all through the tenth; a baraisa adds that it was Motzaei Shabbos (Taanis 29a). *Josephus tells it differently: the gates from the eighth on, the House on the tenth by day (War VI.4).* · that from afar one thought the whole town was burning, and the cry that the hills gave back (Josephus, War VI.5.1).
 *Ours:* the bread; the ash; the silence afterward.
 
 ⟲ *If she may not bake on this night, or if they may not eat:* it's the next night. It's still burning. Everything else stays.
@@ -670,7 +670,7 @@ He hums. All three notes. Somebody ought to tell him some time.
 
 It gets light. It's the hour when two trumpets always used to come. They're both listening for it, without knowing. The sun's coming up. And both of them get to their feet, and turn around, without thinking, as everybody does every morning.
 
-**One sees only their two faces.** And how they stop.
+**One sees only their two faces,** and the light of the fire on them. It's still burning. And how they stop.
 
 > 🔊 **YOSE:** It was always there.
 

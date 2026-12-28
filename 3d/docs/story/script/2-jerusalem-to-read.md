@@ -10,7 +10,7 @@ Ima's kitchen. Lulu turns the stone. The plastic flowers under it turn white, an
 
 "He put himself," says a girl.
 
-**You are Shappira.** You're eight. Your father's a baker in the lower town of Jerusalem, and it's the third day of Sukkos. There are nineteen people in the sukkah on your roof.
+**You are Shappira.** You're eight. Your father's a baker in the lower town of Jerusalem, and it's the fourth day of Sukkos. There are nineteen people in the sukkah on your roof.
 
 "Seventeen," says Mother.
 
@@ -20,7 +20,7 @@ Father sings while he bakes, and there are three notes in his song that he has n
 
 You slap loaves onto the hot wall of the oven, hold them, and let go. **Miriam** from the Galil is hanging over the edge of the roof. She comes every year. The two of you have a game with five pebbles that you've never finished. You're both winning.
 
-Then you take the hot bread up to the guests. They're all standing there in silence, turned one way. You squeeze through to the front. The sun's just coming up, and there it is, over the roofs, under the hanging branches, white and gold, the whole of it: the Beis Hamikdash.
+Then you take the hot bread up to the guests. They're all standing there in silence, turned one way. You squeeze through to the front. The sun's just coming up, and there it is, over the roofs, under the hanging branches, white and gold, the whole of it: the Beis Hamikdash. A thin line of smoke goes straight up from it.
 
 "You see this every DAY?" asks Miriam.
 
@@ -85,6 +85,8 @@ Nobody bakes any more. Bread can be smelled as far as the gate, and there are me
 "Well?" somebody calls from outside.
 
 "Empty," says Elazar. He puts the lid back on.
+
+By day one still sees it from the steps, through the dust. Only the thin line of smoke is missing.
 
 A few nights later there's a knocking from below, in the cistern. It's Shimon from across the way. He's old now. He knows a way out, under the street, through the drain. The Romans have built a wall around the whole town, but there's a hollow under it. It's only good for two; a third one's feet would stick out. Miriam's sitting next to him. She came at Pesach and couldn't get out again.
 

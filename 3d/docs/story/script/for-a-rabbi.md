@@ -71,7 +71,7 @@ He does it on the inside, following Rashi on 12:13.
 A baker's family in the lower town, first on Sukkos in a good year, then nine years later in the last summer. The Beis Hamikdash is seen, always from outside and from afar, from the roof of their house. Never inside, no avodah, no vessels, no Kohen Gadol.
 
 **1. Bread on the night of the burning.** This is the most important one.
-*Now:* it's the night after the ninth of Av, after nightfall. There's a famine. The whole town smells of fire, so it's the only night on which nobody can smell bread. The daughter bakes one loaf from the last wheat, and they eat it.
+*Now:* it's the night after the ninth of Av, after nightfall. There's a famine. The whole town smells of fire, so it's the only night on which nobody can smell bread. The daughter bakes one loaf from the last wheat, and they eat it. It's Motzaei Shabbos; one doesn't see havdalah.
 *If no:* it's the next night, while it's still burning. *If not then either:* she gives them the wheat, unbaked, and there's no bread.
 
 **2. Showing it.**
@@ -82,31 +82,35 @@ A baker's family in the lower town, first on Sukkos in a good year, then nine ye
 *Now:* we follow Taanis 29a: set on fire on the ninth toward dark, as Shabbos went out. The page of sources says that Josephus tells it differently.
 *Question:* is that right?
 
-**4. Chol HaMoed.**
+**4. The daily offering.**
+*Now:* on the first morning a thin, straight line of smoke goes up. In the siege it's missing, because the offering had stopped on the seventeenth of Tammuz. Nobody says anything about it.
+*If no:* one never sees smoke.
+
+**5. Chol HaMoed.**
 *Now:* the baker bakes and sells for the festival, with one shutter open and one shut. The mother spins blue thread for her husband's tzitzis (Moed Katan 19a). In the evening they sort wheat by the light, following the Gemara (Sukkah 53a), a sieve full, for the next day's bread. The girls play with pebbles.
 *If sorting wheat isn't right for them:* one sees that one could do it: they let the grains run through their fingers.
 
-**5. The sukkah.**
+**6. The sukkah.**
 *Now:* the whole roof is one, with the guests in it. The father lays his bread aside until he's up there. The men doze in it; women and children sit along the open side.
 *Question:* is something wrong with that?
 
-**6. The joy at night.**
+**7. The joy at night.**
 *Now:* one sees the light, and hears flutes and voices from afar. On the roofs the men sing and everybody claps. No woman sings.
 *If no:* only the light.
 
-**7. A young Kohen who later searches for food.**
+**8. A young Kohen who later searches for food.**
 *Now:* as a boy he carries oil for the lamps. In the siege he belongs to the armed men who search houses. He finds the family's wheat and says, "Empty."
 *If he may not be a Kohen:* as a boy he only held the ladder.
 
-**8. The two Shimons.**
+**9. The two Shimons.**
 *Now:* a loaf goes to the wrong Shimon, whom nobody talks to. It's meant to remind one of Kamtza and Bar Kamtza; nobody says so.
 *If no:* the other man has another name.
 
-**9. Rabban Yochanan ben Zakkai.**
+**10. Rabban Yochanan ben Zakkai.**
 *Now:* two women talk about it behind a door: he had himself carried out as if he were dead; he could have asked for anything, and he asked for a school.
 *If no:* it's left out.
 
-**10. Somebody stays behind.**
+**11. Somebody stays behind.**
 *Now:* the way out is only good for two. The little brother goes, and either his sister or her friend. The other one stays with the mother, who can't walk. The player decides. The story doesn't call it right or wrong.
 *If the player may not decide that:* the friend decides it herself.
 
