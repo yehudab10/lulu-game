@@ -46,18 +46,27 @@ void main() {
     vec2 tilt = lean + round_ * .55 + sway * .16 + (rough * .10) * ky; vec3 n = normalize(N + S * tilt.x + B * tilt.y); if (dot(n, V) > -.02) n = normalize(n - V * (dot(n, V) + .02));
     float cosv = clamp(-dot(n, V), 0., 1.), F = .02 + .98 * pow(1. - cosv, 5.); vec3 r = refract(V, n, .752); vec3 q0 = vec3(q, 0.), rr = vec3(dot(r, S), dot(r, B), max(-dot(r, N), .25)), go = rr / rr.z;
     /* the light on its way through it */
-    float up = reach(q.x, q.y); vec3 col = vec3(0.); float e0 = came(vec3(q, 0.)), j = h3 * .9;
-    for (int i = 0; i < STEPS; i++) { float d = i == 0 ? .35 + j : i == 1 ? 2.6 + j * 1.6 : i == 2 ? 5.2 + j : i == 3 ? 1.2 + j : 8. + float(i) * 2.; vec3 p = q0 + go * d; float l = d / rr.z; col += beams(p, min(d * .55, 3.5)) * drink(e0 + l * 1.15) * (i == 0 ? .50 : .85); }
-    /* the backs of the blocks, a good metre in: one sees the joints of the next ones through them */ vec2 id2, ed2, sg2, sz2; laid(ql + go.xy * 1.5 + 40., .37, id2, ed2, sg2, sz2); float in2 = max((1. - smoothstep(.0, .05 + wx * 3., ed2.x)) * kx, (1. - smoothstep(.0, .045 + wy * 2., ed2.y)) * ky); col *= .88 + .24 * hash(id2 + 5.); col += in2 * (col * .55 + uFire * drink(e0 + 2.) * .008 * up) * crook.b * 1.6;
-    col *= uFire * up * (2.6 / float(STEPS)) * (.80 + .40 * h1); col += uDeepC * (exp(-q.y / 45.) + .05) * (.75 + .5 * h2) * (.6 + .8 * sway.x + .4);
-#ifndef VAULT
+    
+#ifdef VAULT
+    float up = reach(q.x, 0.);
+#else
+    float up = reach(q.x, q.y);
+#endif
+    vec3 col = vec3(0.); float e0 = came(vec3(q, 0.)), j = h3 * .9;
+    for (int i = 0; i < STEPS; i++) { float d = i == 0 ? .35 + j : i == 1 ? 2.6 + j * 1.6 : i == 2 ? 5.2 + j : i == 3 ? 1.2 + j : 8. + float(i) * 2.; vec3 p = q0 + go * d; float l = d / rr.z; col += beams(p, min(d * .55, 3.5)) * drink(e0 + l * 1.15) * (i == 0 ? .50 : i == 1 ? .85 : .14); }
+    /* the backs of the blocks, a good metre in: one sees the joints of the next ones through them */ vec2 id2, ed2, sg2, sz2; laid(ql + go.xy * 1.5 + 40., .37, id2, ed2, sg2, sz2); float in2 = max((1. - smoothstep(.0, .05 + wx * 3., ed2.x)) * kx, (1. - smoothstep(.0, .045 + wy * 2., ed2.y)) * ky); col *= .88 + .24 * hash(id2 + 5.); col += in2 * (col * .55 + uFire * drink(e0 + 2.) * .008 * up) * smoothstep(.35, .75, texture2D(uN, q * .13 + .6).r) * .8;
+#ifdef VAULT
+    /* under the sea: what one sees above is where the light comes in, a net that never rests, bright overhead and lost toward the sides; behind them, where the fire is, it's a wide glow */
+    { float hi = 15., uw = max(r.y, .10), l = (hi - vW.y) / uw; vec2 P = vW.xz + r.xz / uw * (hi - vW.y), sw = (vec2(textureLod(uN, P * .021 + uTime * .010, 1.).r, textureLod(uN, P * .023 - uTime * .008, 1.).r) - .5) * 5.; float lod = clamp(log2(l * .16), 0., 4.), n1 = textureLod(uN, (P + sw) * .052 + vec2(uTime * .009, uTime * .006), lod).g, n2 = textureLod(uN, (P.yx - sw) * .039 + vec2(-uTime * .007, uTime * .005), lod).g, net = min(n1, n2) * 2.6 + n1 * n2 * 1.6 + .10;
+      float big = textureLod(uN, P * .012 + uTime * .004, 1.).r, back_ = pow(max(dot(r, normalize(uKeyDir + vec3(0., .35, 0.))), 0.), 5.), open_ = smoothstep(.02, .75, r.y); col = col * (1. - open_) * .8 + drink(3. + l * .42 + (1. - big) * 7. - 6. * back_) * mix(net, net * net * 1.5, .32) * open_ * (.10 + 1.9 * big * big) * (.70 + 2.0 * back_) * 1.05; }
+#endif
+    col *= uFire * up * 1.3 * (.80 + .40 * h1); col += uDeepC * (exp(-q.y / 45.) + .05) * (.75 + .5 * h2) * (.6 + .8 * sway.x + .4);
     /* what is on the other side: the next way, its light over the ground, and whoever walks there */
-    { vec3 d0 = vec3(dot(V, S), dot(V, B), max(-dot(V, N), .02)); float th = q0.z + thin(q.x); vec2 p2 = q + d0.xy / d0.z * (th + 3.); float path = min(th / d0.z, 40.); vec3 lost = drink(1. + min(path, 24.) * .20); vec2 far_ = q + lean * 5. + d0.xy / d0.z * (th + 5.);
+    if (vU > .5) { vec3 d0 = vec3(dot(V, S), dot(V, B), max(-dot(V, N), .02)); float th = q0.z + thin(q.x); vec2 p2 = q + d0.xy / d0.z * (th + 3.); float path = min(th / d0.z, 40.); vec3 lost = drink(1. + min(path, 24.) * .20); vec2 far_ = q + lean * 5. + d0.xy / d0.z * (th + 5.);
       /* their other wall, with the same light in it; their ground, warm; a little brightness lying over it */
-      vec2 w2 = q + lean * 6. + d0.xy / d0.z * (th + 9.), g0 = q + d0.xy * (-(q.y + .0) / min(d0.y, -.012)); float under_ = step(w2.y, 0.) * step(d0.y, -.012); vec3 glow = mix(shine(w2.x, max(w2.y, 0.)) * vec3(.10, .42, .46), uFire * .050 * reach(q.x, 0.) * (.5 + 1.2 * texture2D(uN, vec2(g0.x * .05, 1. / (.2 - d0.y))).r), under_) + uFire * .020 * reach(w2.x, 0.) * exp(-abs(w2.y) / 1.3);
+      vec2 w2 = q + lean * 6. + d0.xy / d0.z * (th + 9.), g0 = q + d0.xy * (-(q.y + .0) / min(d0.y, -.012)); float under_ = step(w2.y, 0.) * step(d0.y, -.012); vec3 glow = mix(shine(w2.x, max(w2.y, 0.)) * vec3(.08, .34, .36), uFire * .050 * reach(q.x, 0.) * (.5 + 1.2 * texture2D(uN, vec2(g0.x * .05, 1. / (.2 - d0.y))).r), under_) + uFire * .020 * reach(w2.x, 0.) * exp(-abs(w2.y) / 1.3);
       float see = 1. - smoothstep(11., 44., path); col = mix(col, col * .5, see * exp(-max(far_.y, 0.) / 5.)) + glow * lost * see;
       if (uThruOn > .5) { vec2 uv = gl_FragCoord.xy / uScreen + (lean * .55 + sway * .30 + round_ * .35 + rough * .06) * vec2(uScreen.y / uScreen.x, 1.) / (vD + 5.); float bl = clamp(log2(path * .13) + 1.6 * smoothstep(16., 60., vD), 0., 4.); vec4 t = textureLod(uThru, uv, bl); if (bl < 1.2) t = mix(textureLod(uThru, uv + vec2(.0016, .001), bl), t, .6); col = col * (1. - .7 * t.a * see) + t.rgb * (.18 + t.rgb) * lost * 2.6 * see; } }
-#endif
     /* its face: what is mirrored in it, the joints, the light caught on an edge */
     vec3 M = reflect(V, n); vec3 mir; { float a = max(dot(M, N), .05), l = 2. * HALF / a, h = q.y + M.y * l; mir = h > 0. ? shine(q.x + dot(M, S) * min(l, 60.), h) * exp(-min(l, 80.) / 60.) : uFire * .055 * reach(q.x, 0.); mir += uGlow * pow(max(dot(M, uGlowDir), 0.), 6.) * .9; }
     col = mix(col, mir, F); col += uKey * pow(max(dot(M, uKeyDir), 0.), 60.) * .55 * up;
