@@ -1,0 +1,67 @@
+"""Chapter 2's music.   python music.py outdir [name …] [--keep]   Every theme is one family: C F G A, rising. The family has it dancing, the mountain has it large; when the mountain burns the A sinks to A flat and the E to E flat, and that is the story's old tune (EGYPT.md)."""
+from band import *
+C3,D3,E3,F3,G3,A3,Bb3,C4,D4,Eb4,E4,F4,G4,Ab4,A4,Bb4,C5,D5,E5,F5,G5,A5,Bb5,C6=48,50,52,53,55,57,58,60,62,63,64,65,67,68,69,70,72,74,76,77,79,81,82,84; F2,G2,A2,Bb2,C2,D2=41,43,45,46,36,38; R=None; P={}
+def strum(s,ch,t,beat,db,vel=.5,inst='guitar',pan=-.25,up=False):
+    for i,m in enumerate(ch[::-1] if up else ch): s.play(inst,m,t+i*.016,beat,db,pan,.3,vel*(1-.06*i),loose=.004)
+def oom(s,t0,beat,prog,db_b=-9,db_c=-14,from_=0,pizz=True,drum=0,seed=2):      # bass and the after-beat, 4 to the bar; drum 0..2
+    r=np.random.default_rng(seed)
+    for i,(b,b2,ch) in enumerate(prog):
+        t=t0+i*4*beat
+        if pizz: s.play('cello-pizz',b,t,beat*1.5,db_b,.15,.3,.8); s.play('cello-pizz',b2,t+2*beat,beat*1.5,db_b-1.5,.15,.3,.7)
+        for q in(1,3): strum(s,ch,t+q*beat,beat*.7,db_c,.5+.08*(q==1))
+        if drum:
+            for q,v in((0,1.),(1.5,.45),(2,.8),(3,.5),(3.5,.35)):
+                if q in(1.5,3.5) and drum<2 and r.uniform()<.5: continue
+                s.play('frame',60 if v>.6 else 63,t+q*beat,.3,-17,.35,.35,v)
+            if drum>1:
+                for q in(1,3): s.play('tamb',60,t+q*beat,.2,-27,.45,.4,.6)
+F_=(F3,A3,C4); Cc=(E3,G3,C4); Bb_=(F3,Bb3,D4); Dm=(F3,A3,D4); Gm=(G3,Bb3,D4)
+FAM_A=[(C4,1),(F4,1),(G4,.5),(A4,1.5), (G4,.5),(F4,.5),(E4,1),(C4,2), (F4,1),(A4,1),(Bb4,.5),(A4,.5),(G4,1), (F4,1),(D4,.5),(E4,.5),(C4,2)]
+FAM_A2=[(C4,1),(F4,1),(G4,.5),(A4,1.5), (G4,.5),(A4,.5),(Bb4,1),(C5,2), (D5,1),(C5,.5),(Bb4,.5),(A4,1),(G4,1), (F4,1.5),(E4,.5),(F4,2)]
+FAM_B=[(A4,1),(C5,1),(C5,.5),(Bb4,.5),(A4,1), (G4,1),(Bb4,1),(Bb4,.5),(A4,.5),(G4,1), (F4,1),(A4,1),(G4,.5),(F4,.5),(E4,1), (D4,1),(R,3)]
+CH_A=[(F2,C3,F_),(C3,G2,Cc),(Bb2,F2,Bb_),(C3,G2,Cc)]; CH_A2=[(F2,C3,F_),(C3,E3,Cc),(Bb2,D3,Bb_),(C3,F2,F_)]; CH_B=[(F2,A2,F_),(G2,C3,Gm),(D2+12,A2,Dm),(G2,G2,Gm)]
+def family(full=False):
+    b=60/106; s=Score(39.6,3,cello_pizz=7.5,recorder=5,frame=7,tamb=10,bassoon=10,viola_pizz=4,guitar=-1); t=.25; bar=4*b
+    oom(s,t,b,CH_A,-10,-15); s.line('guitar',FAM_A,t,b,-4,-.05,.3,.85)                                   # one instrument, at the counter
+    t+=4*bar; oom(s,t,b,CH_A2,-9,-15,drum=1); s.line('guitar',FAM_A2,t,b,-7,-.05,.3,.8); s.line('recorder',FAM_A2,t,b,-13,.2,.4,.75,shift=12,hold=.9)
+    t+=4*bar; oom(s,t,b,CH_B[:3],-9,-15,drum=2); s.line('recorder',FAM_B,t,b,-10,.2,.4,.85,shift=12,hold=.88); s.line('viola-pizz',[(C5,2),(A4,2),(Bb4,2),(G4,2),(A4,2),(F4,2)],t,b,-15,.4,.35,.6)
+    u=t+3*bar; s.play('cello-pizz',43,u,b,-8,.15,.3,.85); strum(s,Gm,u+b,b*.6,-14,.5)                    # everybody waits. Father comes in late, and too low
+    s.line('bassoon',[(R,2.35),(C3,.45),(C3,.35),(E3,.6)],u,b,-13,.1,.3,.8,hold=.8,loose=.02)
+    t+=4*bar; oom(s,t,b,CH_A2,-8,-14,drum=2); s.line('guitar',FAM_A2,t,b,-6,-.05,.3,.9); s.line('recorder',FAM_A2,t,b,-11.5,.2,.4,.85,shift=12,hold=.9); s.line('harp',[(F4,.5),(A4,.5),(C5,.5),(F5,2.5), (E4,.5),(G4,.5),(C5,.5),(E5,2.5), (Bb3,.5),(F4,.5),(Bb4,.5),(D5,2.5), (C4,1),(G4,1),((F4,A4,C5,F5),2)],t,b,-14,-.45,.45,.6)
+    return s.out(1.1,.9,loudness=-19)
+P['family']=family
+def roll(s,ch,t,db,vel=.6,gap=.055,secs=5,pan=-.35):
+    for i,m in enumerate(ch): s.play('harp',m,t+i*gap,secs,db,pan+.05*i,.55,vel*(.85+.03*i),loose=.004)
+def pad(s,ch,t,secs,db,vel=.5,wet=.6,att=.9,parts=(('cello',0),('viola',12))):
+    for i,m in enumerate(ch): inst='cello' if m<57 else 'viola'; s.play(inst,m,t,secs,db-(0 if i==0 else 1.5),(-.3 if inst=='cello' else .3)+.08*i,wet,vel,attack=att,release=1.3)
+def mountain():
+    s=Score(43.5,4,trumpet=6,timpani=8,cello=-3,viola=-2,horn=6,flute=2,harp=1)
+    # still blue: the ground, a harp, one drum very far off
+    pad(s,(F2,C3),0.1,8.4,-13,.40,att=2.2)
+    for t,ch in((.8,(F2,C3,F3,C4)),(4.3,(F2,C3,G3,C4,F4))): roll(s,ch,t,-9,.5,.12)
+    s.play('timp-roll',41,4.9,3.2,-24,0,.6,.35,attack=1.5,release=.8)
+    # the light runs along it: a flute has the rising notes, and everybody waits for it
+    s.line('flute',[(C5,1.5),(F5,1.5),(G5,1),(A5,3.6)],6.2,1.,-9.5,.12,.6,.7,hold=.99,attack=.05,release=.35)
+    pad(s,(F2,C3,A3),8.3,4.2,-12.5,.5); roll(s,(F3,A3,C4,F4,A4),8.7,-10,.55,.07)
+    s.line('flute',[(G5,1),(F5,1),(E5,1.4),(C5,2.2)],13.8,1.,-9.5,.12,.6,.7,hold=.99,attack=.05,release=.4)
+    pad(s,(Bb2,F3,D4),12.5,2.8,-12,.55,att=.6); roll(s,(Bb2,F3,Bb3,D4,F4),13.8,-10,.55,.07); pad(s,(C3,G3,E4),15.2,4.2,-11.5,.6,att=.6); roll(s,(C3,G3,C4,E4,G4),15.8,-9,.6,.07)
+    # …the breath is held
+    s.add(note('cymbal',60,6,.9)[:int(5*SR)],15.0,-23,.1,.6)
+    s.play('timp-roll',36,17.2,2.3,-15,0,.55,.7,attack=1.6,release=.12)
+    T=20.35                                                  # and there it is
+    B=1.02; s.play('timpani',41,T,3,-9,0,.55,1.); s.add(note('crash',60,6,.8),T,-19,0,.6); roll(s,(F2,C3,F3,A3,C4,F4,A4,C5),T,-8,.85,.035,6)
+    pad(s,(29,F2,C3,A3,F4),T,5.2,-10,.85,att=.08)
+    s.line('trumpet',[(C4,.75),(C4,.25),(F4,1),(G4,1),(A4,3)],T-B*1.0,B,-10.5,.22,.6,.8,hold=.97,attack=.03,release=.25); s.line('trumpet',[(R,1),(C4,1),(E4,1),(F4,3)],T-B,B,-13.5,.35,.6,.75,hold=.97,attack=.03,release=.25)
+    s.line('flute',[(R,1),(F5,1),(G5,1),(A5,3)],T-B,B,-12,-.1,.6,.8,attack=.04)
+    t=T+5*B; pad(s,(Bb2,F3,D4,Bb4),t,4.2,-10,.8,att=.25); roll(s,(Bb2,F3,Bb3,D4,F4,Bb4),t,-9,.75,.04); s.play('timpani',34,t,2.5,-12,0,.5,.8); s.line('trumpet',[(D5,2),(C5,1),(Bb4,1)],t,B,-11,.22,.6,.8,hold=.98,attack=.03); s.line('horn',[(F3,2),(G3,2)],t,B,-13,-.3,.6,.7,attack=.1); s.line('flute',[(D5+12-12,2),(C5,1),(Bb4,1)],t,B,-13,-.1,.6,.7,attack=.04)
+    t+=4*B; pad(s,(C3,G3,E4,C5),t,4.2,-10,.8,att=.25); roll(s,(C3,G3,C4,E4,G4,C5),t,-9,.75,.04); s.play('timpani',36,t,2.5,-12,0,.5,.8); s.line('trumpet',[(A4,1.5),(G4,.5),(G4,2)],t,B,-11,.22,.6,.78,hold=.98,attack=.03); s.line('flute',[(C5,1.5),(E5,.5),(G5,2)],t,B,-13,-.1,.6,.7,attack=.04)
+    t+=4*B; pad(s,(29,F2,C3,A3,F4),t,6.2,-10.5,.8,att=.25); roll(s,(F2,C3,F3,A3,C4,F4,A4,C5,F5),t,-8.5,.75,.06,7); s.play('timpani',41,t,3,-11,0,.55,.85); s.line('trumpet',[(F4,4.6)],t,B,-12,.22,.6,.7,attack=.05,release=1.2); s.line('flute',[(A5,5.2)],t,B,-13,-.1,.6,.6,attack=.1,release=1.4)
+    return s.out(3.2,1.25,hi=7000,loudness=-18)
+P['mountain']=mountain
+IDS['cymbal']=[['375537',60]]; IDS['crash']=[['x',60]]
+_g=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'band-cym.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'band-cym.json')) else {}; IDS.update(_g)
+def save(d,k,x):
+    os.makedirs(d,exist_ok=True); w=f'{d}/{k}.wav'; sf.write(w,np.clip(x,-1,1),SR,subtype='PCM_16'); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ar','44100','-b:a','160k',f'{d}/{k}.mp3'],check=True); print(k,'%.1f s peak %.1f LUFS %.1f'%(len(x)/SR,20*np.log10(np.abs(x).max()),pl.Meter(SR).integrated_loudness(x))); '--keep' in sys.argv or os.remove(w)
+if __name__=='__main__':
+    import subprocess
+    for k in [a for a in sys.argv[2:] if a!='--keep'] or list(P): save(sys.argv[1],k,P[k]())

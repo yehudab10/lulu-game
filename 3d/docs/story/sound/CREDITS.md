@@ -91,6 +91,12 @@ FSD50K: E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra. The collection as a c
 
 The awl going through, the air of the street and of the room, the flame, the two echoes. `make/foley.py`, `make/kit.py`.
 
+## The band (chapter 2's music), all CC0 1.0
+
+- **Versilian Studios Chamber Orchestra 2: Community Edition**, single notes from freesound.org (uploaded by Samulis), out of FSD50K, only clips marked CC0: flute, violas, cellos, violins, bassoon, trumpet, horn, kettledrums, cymbals, tambourine. The numbers are in `make/band.json` and `make/band-cym.json` (`freesound.org/s/<number>`).
+- **Headless tambourine** (the frame drum), cabled_mess: 352284, 352286, 352290, 352293.
+- **FreePats** (freepats.zenvoid.org), each marked CC0 1.0 on its page and in its archive: Spanish Classical Guitar (2019-06-18, by roberto@zenvoid.org), Concert Harp (2020-07-02, from Versilian's community library, played by K. Smith), Recorder (2020-12-05, played by Eugene Vlaskin).
+
 ## Voices and music
 
 - `corner-takes.mp4`, `kitchen/` and Noa in chapter 1: voices, and the tune in both films, made with Suno on the owner's account (`takes/README.md` on `ci/story-voicetakes`). No person's voice. *Terms:* made and downloaded on a paid Pro plan. By Suno's help page (help.suno.com/en/articles/2416769) and its note on the terms (suno.com/blog/suno-updates-tos), both seen on 2026-12-27 only as a search summary, a paying subscriber has the commercial rights to what was made and downloaded while subscribed, also after the plan ends. Games aren't named there in particular. What a machine made may not be protected by copyright: others might be allowed to use it too.
