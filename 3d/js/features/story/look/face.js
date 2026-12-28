@@ -1,6 +1,7 @@
 // THE FACE. Small moves of the skin that add up; a mood is only a mix of them. The eyes come first: they jump, the lids go with them, the head follows later.
 import { hear, open, HZ } from "./voice.js";
 import * as THREE from "three";
+import { softSmile } from "./smile.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a);
 export const MOODS = {
     // tilt / nod: what the head does with it (radians); gulp: swallows now and then; away: the eyes leave. The mouth does the least: a feeling sits in the lids, the cheeks and the inner ends of the brows.
@@ -14,7 +15,7 @@ const V = { a: [.12, { jaw: .52, lower: .1 }], e: [.10, { jaw: .28, wide_: .35, 
 const LET = { a: "a", e: "e", i: "i", y: "i", o: "o", u: "u", w: "u", m: "m", b: "m", p: "m", f: "f", v: "f", l: "l", n: "l", s: "s", z: "s", c: "s", x: "s", j: "s", r: "r", t: "t", d: "t", k: "t", g: "t", q: "t", h: "_" };
 export class Face {
     constructor(p) {
-        this.p = p; const g = p.g, m = p.meta; this.pos = g.attributes.pos4; this.dn = g.attributes.dn4; this.uv = g.attributes.uv; this.base = this.pos.array.slice(); this.w = {}; for (const k in p.mv) this.w[k] = 0; this.last = {}; this.sum = new Float32Array(m.n * 3); this.sumN = new Float32Array(m.n * 3); const S = new Set(); for (const k in p.mv) for (const i of p.mv[k].i) S.add(i); this.touch = Uint16Array.from(S); this.mood = {}; this.moodW = {}; this.fx = {}; this.blinkT = rnd(1, 4); this.blink = 0; this.eye = { x: 0, y: 0, tx: 0, ty: 0 }; this.dart = 1; this.say_ = null; this.energy = 0; this.cur = {};
+        softSmile(p); this.p = p; const g = p.g, m = p.meta; this.pos = g.attributes.pos4; this.dn = g.attributes.dn4; this.uv = g.attributes.uv; this.base = this.pos.array.slice(); this.w = {}; for (const k in p.mv) this.w[k] = 0; this.last = {}; this.sum = new Float32Array(m.n * 3); this.sumN = new Float32Array(m.n * 3); const S = new Set(); for (const k in p.mv) for (const i of p.mv[k].i) S.add(i); this.touch = Uint16Array.from(S); this.mood = {}; this.moodW = {}; this.fx = {}; this.blinkT = rnd(1, 4); this.blink = 0; this.eye = { x: 0, y: 0, tx: 0, ty: 0 }; this.dart = 1; this.say_ = null; this.energy = 0; this.cur = {};
         const Q = m.q; this.balls = ["L", "R"].map((s, k) => { const [a, n] = m.parts["eye" + s], c = [m.eye[0] * (k ? -1 : 1) + m.J.eye[0], m.eye[1] + m.J.eye[1], m.eye[2] + m.J.eye[2]], d = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) d[i * 3 + j] = (this.base[(a + i) * 4 + j] / Q - c[j]) / m.eyeR; return { a, n, d }; }); const r = m.rects.eye; this.er = [.5 + (r[0] + 3) / 2048, (r[1] + 3) / 1024, (r[2] - r[0] - 6) / 2048, (r[3] - r[1] - 6) / 1024];
         // the picture is painted on first by a full update
         this.lids = ["L", "R"].map(s => { const on = m.lash[s]; return on.map(i => [this.base[i * 4] / Q, this.base[i * 4 + 1] / Q]); }); this.dirty = true;
