@@ -1,16 +1,19 @@
 # Chapter 1 · Egypt, the second pass
 
+**Lines frozen, 2026-12-28.**
 *Same scenes, same places, same people, same choices. What changes is what they say, and what stands on the glass. `1-egypt.md` stays the script for what one sees and does; where the two disagree, this page counts. By the rules of `../2-jerusalem-round-two.md`.*
 
 **For the engine session:** everything is in [`1-egypt-v2.patch`](1-egypt-v2.patch), made against `3d/js/features/story/egypt/script.js` as it is in main and on ci/story-engine (0b20e7d2c and later): `git apply 3d/docs/story/script/1-egypt-v2.patch`. The stage's own checker (`check.js`) finds nothing wrong in it.
-**For the sound session:** the list below, scene by scene. Of 232 lines 64 stay, 143 are changed, 25 are new, 9 are gone. **So nearly everything is spoken again,** and Lulu needs a voice (10 lines). Noa's good take can only be kept for the lines that aren't listed. Whatever isn't in the list stays word for word.
+**For the sound session:** the list below, scene by scene. The first pass had 216 spoken lines. 64 stay, 142 are changed, 25 are new, 10 are gone. **So nearly everything is spoken again,** and Lulu needs a voice (10 lines), the same as in Jerusalem. Noa's good take can only be kept for the lines that aren't listed. Whatever isn't in the list stays word for word.
 
 ## What was wrong
 
-Three readers who knew nothing got only what one sees, hears and reads: one the chapter as built, one my first pass, one the second. A fourth got only the talk, and judged nothing but how it sounds. They were machines, not people, and all of them knew the story of leaving Egypt; that they said so where it helped them is the best one can do here. A real person still has to.
+Four readers who knew nothing got only what one sees, hears and reads: one the chapter as built, the others my three passes, one after the other. A fifth got only the talk, and judged nothing but how it sounds. They were machines, not people, and all of them knew the story of leaving Egypt; that they said so where it helped them is the best one can do here. A real person still has to.
 
 The first one couldn't say, from the game alone: that these people were slaves · what "tonight" is · who Moshe is · that Meryt is Egyptian · that the lamb is going to be killed (Atara knew, the player didn't) · what Meryt is asking her · that somebody is going to die that night, and who · what the blood is for · that Paser is dead.
-The last one could say all of it but one thing: why Meryt's boy can't be saved by our door. That's one more sentence since then, and nobody has read that last version cold.
+The last one could say all of it. They also found what the others had missed: some things were only said if the player says a lot. Whoever says little believed Paser would have lived if he'd stayed; and Uri answered a question nobody had asked. So now everybody hears "I know your door's only for your people." and "We have to kill him, Noa." After these last changes nobody has read it cold again.
+
+What the last reader still didn't know, and what stays that way: who Yosef is, why the oldest child, where their own land lies. "Where this comes from" in the ❚❚ menu tells it.
 
 ## What a player understands after each scene
 
@@ -36,8 +39,10 @@ Ten lines, at the start of 1 and 2, when Meryt first appears, before the neighbo
 - `noon`: Noa asks for help with her strap; between her sandal and his own he says a line.
 - `step`: first he says he's outside, then the strap breaks.
 - `meryt`: whoever walks past her hears it, too: "I have to bury Paser." So nobody leaves without knowing.
-- `road`: two more lines about where they're going. The last answer about the stone has a line now instead of silence.
+- `road`: two more lines about where they're going; one of the woman's lines is gone. The last answer about the stone has a line now instead of silence.
 - `lentils`: the ninth piece is "and the salt", the tenth "only at the end."; the cry still comes after the ninth. **The silence after it stays as it is. No word there.**
+- `knock`: **an old mistake is out:** whoever opened the door heard Meryt say "Go back to sleep" first. Meryt has a new line before she asks.
+- `awake`: Grandpa's last line is gone; he holds the stone up and says nothing.
 - `cast` has `lulu`: a name for the glass, nobody one sees.
 
 ## Music and sounds
@@ -83,7 +88,7 @@ What Atara says herself (hold, let go) has no voice; the lentils have theirs.
 | `cloth` | button | Push, and let go | Knead (hold, let go) |
 | `cloth` | goal | One cloth. What comes along? | Pack. Not everything fits. |
 | `awake` | button | Hold, and let go | Rock him (hold, let go) |
-| `knock` | tell | I can't come out · nobody's allowed out before morning · you can bring him in · I don't think it helps. | I can't come out · nobody's allowed out till morning · you can bring him in · but that door's only for us. I don't think it'll help him. |
+| `knock` | tell | I can't come out · nobody's allowed out before morning · you can bring him in · I don't think it helps. | I can't come out · nobody's allowed out till morning · you can bring him in · but I don't think it'll help him. |
 | `knock` | again | It's cold for him. | He's cold out here. |
 | `knock` | or | Lift the bar | Let him in |
 | `lentils` | button | Hold, and let go | Rock him (hold, let go) |
@@ -216,10 +221,10 @@ What Atara says herself (hold, let go) has no voice; the lentils have theirs.
 |---|---|---|
 | Noa | Where IS he then? | So where's he going to sleep? |
 | Noa | What for? | WHY? |
-| Uri | I'm going to do it. Me, nobody else. I'm quick, and he knows me. | I'll do it. I'm quick, and he knows me. |
+| Uri | I'm going to do it. Me, nobody else. I'm quick, and he knows me. | We have to kill him, Noa. I'll do it. I'm quick, and he knows me. |
 | Uri | For a moment. | For a second. |
 | Noa | Why HIM? | But why HIM? |
-| Uri | Because it's from him, what goes on the door. So that WE know who's in here. | We need his blood for our door. Then nobody in here dies tonight. |
+| Uri | Because it's from him, what goes on the door. So that WE know who's in here. | We need his blood for our door. Then none of us dies tonight. |
 | Noa | And if we just keep him? | Can't we just keep him? |
 | Grandpa | They've said, nothing's to be left till the morning. Not a bit. | No, sweetheart. We can't. |
 | Noa | You should have told me on the first day. | You should've told me the first day. |
@@ -281,7 +286,7 @@ What Atara says herself (hold, let go) has no voice; the lentils have theirs.
 | Grandpa | There were a lot of them. I knew every one. I'd have been in the third row. | They got killed on the way. I knew them. |
 | Atara | You never told me that. | Papa. You never said. |
 | Grandpa | You weren't born yet. If I'd put on the other one, you wouldn't be. | You weren't born yet. If I'd gone, you wouldn't be here. |
-| Grandpa | Since then I've been saying it. Tomorrow. It's a good word. Nobody can prove you wrong. | So now you know why I don't put them on. |
+| Grandpa | Since then I've been saying it. Tomorrow. It's a good word. Nobody can prove you wrong. | **gone** |
 
 ### `knock`
 
@@ -290,8 +295,9 @@ What Atara says herself (hold, let go) has no voice; the lentils have theirs.
 | Meryt | Atara. | Atara. It's me. I've got Paser with me. |
 | Meryt | I'm not going to stay long. | You heard what they're saying about tonight. |
 | Meryt | You've heard what they say. I didn't believe the other things either. | I didn't believe the other things either. And they all happened. |
-| Meryt | He could sit by the wall. He's very quiet. He wouldn't be in the way. | Could he sit with you? He's very quiet. He won't be in the way. |
-| Meryt | I've woken you. Go back to sleep. | I woke you up. I'm sorry. Go back to sleep. |
+| Meryt | He could sit by the wall. He's very quiet. He wouldn't be in the way. | I know your door's only for your people. |
+| Meryt | I've woken you. Go back to sleep. | But could he sit with you? He's very quiet. He won't be in the way. |
+| Meryt | *new* | I woke you up. I'm sorry. Go back to sleep. |
 | Grandpa | I came through there. I was smaller. | I came through that wall once. I was smaller. |
 | Paser | Is there any left? | Is there any meat left? |
 | Grandpa | No. There isn't supposed to be. | No. We had to finish it. |
@@ -351,11 +357,10 @@ What Atara says herself (hold, let go) has no voice; the lentils have theirs.
 | A man | *new* | Then why's everybody stopping? |
 | A woman | You too? | They're bringing Yosef's coffin. He made us promise to take him home. |
 | Grandpa | Good. I'm not the slowest, then. | Good. So I'm not the slowest. |
-| A woman | Don't let it rest, or it'll rise. | Look at my hands! No straw! |
-| A woman | *new* | Keep kneading! It's not allowed to rise. |
+| A woman | Don't let it rest, or it'll rise. | Keep kneading, or it'll rise on you! |
 | Noa | There's a bit missing. | There's a piece missing. |
 | Noa | It isn't in the middle any more. | The hole's not in the middle any more. |
-| Noa | You should have looked for the piece. | You should've looked for the piece. |
+| Noa | You should have looked for the piece. | A piece broke off. You should've looked for it. |
 | Atara | I woke up. | **gone** |
 | Noa | Doesn't matter. It's still nearly round. | **gone** |
 | Noa | *new* | Why was she screaming? |
@@ -372,5 +377,5 @@ What Atara says herself (hold, let go) has no voice; the lentils have theirs.
 ## Checked
 
 - **Facts:** the facts session went through seventeen of the sentences that are now said outright. Two needed a small change and have it: the order of the plagues, and that *all* who left early were killed.
-- **Played** by a script with the controller: from start to end, once saying everything, once saying nothing and not opening the door, with no trouble; and once walking past Meryt. 29½ minutes for a player who reads at a normal pace and never gets lost; the old one took 27. Most of the difference is in 1 and 2.
+- **Played** by a script with the controller: from start to end, saying nothing (31½ minutes) and, just before the last few changes, saying everything (29½; the old one took 27); the knock once more with the door opened; and once walking past Meryt. No trouble. The game's own tests `storyegypt`, `storynight`, `storynightlook`, `storyreal` and `storytomorrow` ask for old words and need the new ones.
 - **Not checked:** how it sounds, how it looks with the new lines, and what a person says who doesn't know the story.
