@@ -73,3 +73,11 @@
 | Atara mourning the army, or lecturing the man who cheers | Atara cheering. She misses one neighbor |
 | Any word of the song; a woman or girl singing | Ending on the stone alone, without the timbrels |
 | Wet clothes that cling; strangers pressed together | Dry people after water up to the chin |
+
+## The opening's clock
+
+Built in rough form (`sea/rise.js`, `sea/front.js`). It begins 27 seconds after the scene does, whatever anybody does; the player can neither bring it on nor hold it up. T is its clock, in seconds: **-8** it begins, 90 m out, where the first heads are · **6** it reaches the family (somebody at the knees: 8, on the beach: 9) · **12.5** the ground is bare · **23** the first wall stands, 24 m high · **18 – 40** the higher water behind it rises · **24 – 36** the light of the fire comes along the walls, and the eye goes round the family · **48** on to the walls. These times are not final: the sound is fitted to them after the polish.
+
+## Looking back, under the sea
+
+Built (`sea/lookback.js`, the toy `{ play: "back" }`, in the trial script's `vault`): a few steps in, Noa stands still and turns round. Atara sees that she does and looks where she looks: the mouth, the gold in the water, the strip of night, everybody who is still coming. Noa stands beside her and takes her hand. No line, no goal, no held picture: the view is only drawn round softly, and whoever turns it himself keeps it. With the thumb forward (after some 5 seconds), or after 15, they turn again and go on. In the story it belongs after 8.3, when the baby is quiet and Noa has her seeds.

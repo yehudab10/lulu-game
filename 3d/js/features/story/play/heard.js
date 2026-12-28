@@ -6,7 +6,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) 
 /** what goes round, and after how many seconds (each file has .35 s of itself before and behind the round) */
 export const LOOPS = { "crust-burns": 4, "stone-whirr": 1.6, "guard-torch": 5, blaze: 6, stream: 6 }; const IN = 0.17;
 /** a name → its takes (single files: themselves) */
-export const TAKES = Object.fromEntries([["creak-left", 3], ["creak-right", 3], ["creak-deep", 2], ["rung", 4], ["jug-slosh", 4], ["jug-drip", 3], ["jug-spill", 3], ["wetted", 2], ["crust-tick", 6], ["crust-done", 2], ["smoke-puff", 2], ["loaf-good", 2], ["loaf-black", 2], ["loaf-raw", 2], ["bread-down", 3], ["stone-throw", 2], ["stone-palm", 3], ["stone-got", 3], ["stones-hand", 3], ["stone-away", 2], ["stone-drop", 2], ["stone-plop", 2],
+export const TAKES = Object.fromEntries([["creak-left", 3], ["creak-right", 3], ["creak-deep", 2], ["rung", 4], ["jug-slosh", 4], ["jug-drip", 3], ["jug-spill", 3], ["wetted", 2], ["crust-tick", 6], ["crust-done", 2], ["smoke-puff", 2], ["loaf-good", 2], ["loaf-black", 2], ["loaf-raw", 2], ["bread-down", 3], ["stone-throw", 2], ["stone-palm", 3], ["stone-got", 3], ["stones-hand", 3], ["stone-away", 2], ["stone-drop", 2], ["stone-plop", 1],
     ["snore", 6], ["row-turns", 2], ["straw-in", 2], ["straw-step", 3], ["roof-land", 2], ["step-plaster-bare", 5], ["step-stone-bare", 5], ["gravel", 6], ["gravel-down", 2], ["beam-cracks", 2], ["breath-scared", 2], ["grit", 2], ["step-boot", 5], ["hop", 3], ["hop-sits", 2]].map(([n, k]) => [n, takes(n, k)]));
 const files = L => [...new Set(L.flatMap(n => TAKES[n] || [n]))];
 /** what each game fetches (files of the chapter's sound folder) */
