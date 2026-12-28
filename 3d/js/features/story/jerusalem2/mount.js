@@ -36,7 +36,7 @@ export const mount = {
     },
     gold: {
         voice: "v2-gold", piece: "mount", light: "hillgold", her: [141.25, 2.6, 0, 0, 1.6], people: { miriam: [141.6, 4.9, 200, 0, 1.5], father: [143.6, 4.4, 250, 0, 0.7] }, cam: { from: [147.6, 2.2, -2.8], at: [140.6, 2.2, 3.4], fov: 46, up: { from: [148.4, 2.4, -3.6], fov: 56 } },
-        beats: [{ wait: 2.6 }, { pose: "her", as: "crouch" }, { pose: "miriam", as: "crouch" }, { cam: GOLD, secs: 0 }, { wait: 1.8 }, { say: ["her", "Miriam, look, I can see my teeth!"] }, { cam: GOLD2, secs: 0 }, { say: ["miriam", "Is that real gold?"] }, { face: "father", to: "miriam" }, { cam: { from: [141.35, 2.75, 2.9], at: [143.5, 1.95, 4.35], fov: 42, up: { from: [141.2, 2.8, 2.7], fov: 54 } }, secs: 0 }, { say: ["father", "Yes, it's from the Beis Hamikdash. For Yom Tov they take it down, so people can look at it."] }, { wait: 1.4 }, { fade: "out", secs: 0.8 }, { to: "gate" }],
+        beats: [{ wait: 2.6 }, { pose: "her", as: "crouch" }, { pose: "miriam", as: "crouch" }, { cam: GOLD, secs: 0 }, { wait: 1.8 }, { say: ["her", "Miriam, look, I can see my teeth!"] }, { cam: GOLD2, secs: 0 }, { say: ["miriam", "Is that real gold?"] }, { face: "father", to: "miriam" }, { cam: { from: [141.35, 2.75, 2.9], at: [143.5, 1.45, 4.35], fov: 42, up: { from: [141.2, 2.8, 2.7], at: [143.5, 1.95, 4.35], fov: 54 } }, secs: 0 }, { say: ["father", "Yes, it's from the Beis Hamikdash. For Yom Tov they take it down, so people can look at it."] }, { wait: 1.4 }, { fade: "out", secs: 0.8 }, { to: "gate" }],
     },
     gate: {
         voice: "v2-gate", sounds: ["trumpet"], piece: "mount", light: "hillday", her: [81.6, 0.3, 270, 0, G], people: { miriam: [81.9, 1.25, 270, 0, G], mother: [82.2, -0.7, 270, 0, G], father: [81.2, -1.5, 270, 0, G] }, set: { set_bow: 0 }, cam: { from: [129.9, 4.45, 0], at: [34.16, 25.95, 0], fov: 52, hide: ["her", "miriam", "mother", "father"], up: { fov: 50 } },
@@ -71,7 +71,7 @@ export const mount = {
             { cam: OVER, secs: 0 }, { clap: 12, t: "Clap along", most: 40 }, { fade: "out", secs: 1 }, { to: "oil" }],
     },
     oil: {
-        voice: "v2-oil", piece: "night", light: "hillnight", her: [121.7, 11.6, 250, 0, G], people: { miriam: [122.5, 11.2, 250, 0, G], elazar: [119.9, 11.0, 75, 0, G] }, set: { set_lamps: 4, set_dance: 1, set_boys: 1, set_elazar: 0 }, cam: { from: [122.4, 4.35, 9.0], at: [120.8, 4.1, 11.4], fov: 46, up: { from: [122.8, 4.4, 8.2], fov: 66 } },
+        voice: "v2-oil", piece: "night", light: "hillnight", her: [121.7, 11.6, 250, 0, G], people: { miriam: [122.5, 11.2, 250, 0, G], elazar: [119.9, 11.0, 75, 0, G] }, set: { set_lamps: 4, set_dance: 1, set_boys: 1, set_elazar: 0 }, cam: { from: [122.4, 4.35, 9.0], at: [120.8, 4.1, 11.4], fov: 46, up: { from: [122.6, 4.4, 6.8], at: [121.25, 3.95, 11.1], fov: 70 } },
         beats: [{ wait: 1.2 }, { say: ["elazar", "Did you see me? Did you SEE me?"] }, { say: ["her", "You stopped in the middle!"] }, { say: ["elazar", "My foot slipped! But when I got to the top I could see your house!"] }, { say: ["elazar", "Everything's lit up out there. Go out and look!"] }, { wait: 0.8 }, { fade: "out", secs: 1 }, { to: "city" }],
     },
     city: {
