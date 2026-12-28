@@ -49,7 +49,7 @@ PEOPLE['ximena']['clothes']['bands'] = {}; PEOPLE['ximena']['tints']['hair'] = '
 PEOPLE['orohand'] = copy.deepcopy(PEOPLE['oro']); PEOPLE['orohand'].update(size=dict(hand=(760, 570), sleeve=(520, 330), bodice=(200, 120)), fine=3400); PEOPLE['orohand']['clothes'] = dict(bodice={}, sleeve=PEOPLE['oro']['clothes'].get('sleeve', {})); PEOPLE['orohand']['look']['scar'] = 1
 # ---- chapter 1, Egypt (script/1-egypt.md). Coarse undyed linen, bare arms, bare feet; one region, one people's faces on both sides of the wall
 def tunic(hem=22., full=1.55, waist=104., **k): return dict(skirt=dict(hem=hem, full=full, waist=waist), gown=dict(waist=waist, **k), belt=dict(tall=1.9, y=waist))          # one wide piece, folded at the shoulders, sewn down the sides, a sash (facts/1-egypt-town.md, 3)
-PEOPLE['grandpa'] = dict(body=dict(tall=164., shoulder=15.6, chest=.94, bust=0, waist=1.02, hips=.90, limb=.86, belly=.35), barefoot=1, barearm=17.5, tints=dict(main='#a8977a', second='#7d6a50', linen='#c9bda0', leather='#a8946c', hair='#d8d2c6'), clothes=dict(tunic(32.), lcap=dict(side=-5., bag=.95, seed=3)))
+PEOPLE['grandpa'] = dict(body=dict(tall=164., shoulder=15.6, chest=.94, bust=0, waist=1.02, hips=.90, limb=.86, belly=.35), barefoot=1, barearm=17.5, tints=dict(main='#a8977a', second='#7d6a50', linen='#c9bda0', leather='#a8946c', hair='#d8d2c6'), clothes=dict(tunic(13.), lcap=dict(side=-5., bag=.95, seed=3)))
 on('grandpa', 22.8, dict(tone='nile', hair='#cfc8bb', grey=1., iris='#3f2a1c', brows=1.55, tired=.5, blush=.42, years=1.15, scalp=.9, hairline=7.4, bald=1, beard=.97), sex=1, age=80, weight=-.35, muscle=-.5, mix=(.62, .24, .14), parts={'nose/nose-scale-depth-decr': .45, 'nose/nose-hump-decr': .55, 'nose/nose-point-up': .30, 'nose/nose-scale-vert-decr': .30, 'nose/nose-volume-decr': .25, 'forehead/forehead-trans-forward': .35, 'head/head-age-incr': .62, 'mouth/mouth-angles-up': .55, 'cheek/l-cheek-volume-decr': .35, 'cheek/l-cheek-bones-incr': .5, 'ears/l-ear-wing-incr': .45, 'ears/l-ear-scale-incr': .45, 'ears/l-ear-lobe-incr': .4, 'eyes/l-eye-bag-incr': .45, 'eyes/l-eye-eyefold-down': .25, 'eyes/l-eye-scale-incr': .30})
 PEOPLE['grandpa']['mh'].update(hair=.7, hairline=7.4, bald=1, beard=2.0, lash=.8)
 # Hadas, 6: has a stone, has opinions. Two short braids, a dress that will fit her next year too
@@ -78,7 +78,7 @@ PEOPLE['neighbor'] = dict(body=dict(tall=156., shoulder=15.8, chest=1.06, bust=1
 on('neighbor', 21.9, dict(tone='nile2', hair='#4a4038', grey=.35, iris='#35231a', brows=1.1, tired=.75, blush=.45, scalp=.95, hairline=6.4, years=.55), sex=0, age=50., weight=.45, muscle=.15, mix=(.60, .27, .13), parts={'nose/nose-scale-depth-decr': .30, 'nose/nose-hump-decr': .40, 'nose/nose-point-up': .20, 'head/head-round': .45, 'cheek/l-cheek-volume-incr': .35, 'mouth/mouth-angles-up': .15, 'chin/chin-width-incr': .1})
 PEOPLE['neighbor']['mh'].update(hair=.35, hairline=6.4, lash=.7, neck=.84, wide=.50)
 # her husband, 55: sits at the board with them that night. Thin, slow to speak, a short gray beard; a strip of linen wound close
-PEOPLE['neighborman'] = dict(body=dict(tall=171., shoulder=17.4, chest=1.02, bust=0, waist=1.08, hips=.92, limb=1.0, belly=.25), barefoot=1, barearm=17.5, tints=dict(main='#a08a68', second='#77654c', linen='#cbbd9c', leather='#8a7248', hair='#8d857a'), clothes=dict(tunic(36., 1.5), wrap=dict(front=33., low=20., behind=10., turns=2.0, bulk=.7, seed=9)))
+PEOPLE['neighborman'] = dict(body=dict(tall=171., shoulder=17.4, chest=1.02, bust=0, waist=1.08, hips=.92, limb=1.0, belly=.25), barefoot=1, barearm=17.5, tints=dict(main='#a08a68', second='#77654c', linen='#cbbd9c', leather='#8a7248', hair='#8d857a'), clothes=dict(tunic(16., 1.55), wrap=dict(front=33., low=20., behind=10., turns=2.0, bulk=.7, seed=9)))
 on('neighborman', 23.0, dict(tone='nile2', hair='#5a4e44', grey=.65, iris='#35231a', brows=1.3, tired=.65, blush=.32, scalp=.93, hairline=7.2, back=.6, beard=.8, years=.75), sex=1, age=60., weight=-.30, muscle=0., mix=(.60, .27, .13), parts={'nose/nose-scale-depth-decr': .45, 'nose/nose-hump-decr': .50, 'nose/nose-point-up': .25, 'nose/nose-volume-decr': .2, 'head/head-oval': .3, 'cheek/l-cheek-volume-decr': .25, 'mouth/mouth-angles-up': .1, 'eyes/l-eye-eyefold-down': .15})
 PEOPLE['neighborman']['mh'].update(hair=.75, hairline=7.2, back=.6, beard=1.05, lash=.7)
 # two from another row, on the road in the morning: they walk beside Atara and talk. She, 30, carries nothing; he, 38
@@ -94,6 +94,7 @@ on('baby', 12.6, dict(tone='nilechild', hair='#2b1e17', iris='#35231a', brows=.4
 PEOPLE['baby']['mh'].update(hair=.18, hairline=7.6, lash=.6)
 # undyed linen, all of it; and every Jewish man and boy has his head covered, plainly (the owner, 27 December): Grandpa a small old cap, Chanan a cloth wound round, the baby a little cap
 for w in ('grandpa', 'hadas', 'atara', 'chanan', 'meryt', 'senbi', 'baby', 'neighbor', 'neighborman', 'roadwoman', 'roadman'): PEOPLE[w]['undyed'] = 1
+for w in ('grandpa', 'hadas', 'atara', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman'): PEOPLE[w]['down'] = 2 if w in ('chanan', 'senbi') else 1          # they sit on the ground or kneel: the leg has to go on under the robe
 # their hands at the drill, from a foot away: the picture spent on the hands
 for w, sk in (('grandpa', (330, 170)), ('atara', (330, 170))): PEOPLE[w + 'hand'] = copy.deepcopy(PEOPLE[w]); PEOPLE[w + 'hand'].update(size=dict(hand=(760, 540), gown=(660, 250), skirt=sk, belt=(300, 24), shoe=(200, 170), veil=(200, 160), tie=(200, 24), lcap=(200, 100)), fine=3400)
 if __name__ == '__main__':
@@ -101,3 +102,5 @@ if __name__ == '__main__':
     if 'mesh' not in sys.argv: P.build(who, D, out, style, detail=1.25)
     if not bare: P.build(who + '_m', D, out, style, detail=.78, su=3, sv=6, only=True, hands=420); P.build(who + '_s', D, out, style, detail=.40, su=6, sv=12, only=True, hands=190, small=True)
     if 'mesh' not in sys.argv and not bare: import shade; shade.finish(out, who)          # folds, and the body's own shadow
+    if 'mesh' not in sys.argv and not bare:
+        import lap; who in lap.WHO and lap.make(who, out)          # the robe of whoever sits or kneels
