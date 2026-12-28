@@ -5,13 +5,12 @@ import { lookFor } from "../look/engine.js";
 import { U } from "../look/light.js";
 import { freeUnder } from "../ledger.js";
 import { again } from "../net.js";
-import { grayPerson } from "../figure.js";
 import { somebody } from "./folk.js";
 import { THINGS, loaf } from "./things.js";
 const OVEN = [1.35, 0.02, -3.45], LAMP = [9.95, 0.17, -3.45];          // (the two lamps the house was baked with: the embers, the clay lamp on the paving)
 const DARK = { at: OVEN, k: 0, reach: 1, flicker: 0, flame: false }, HILL = [0.66, 0.17, -0.73];
 /** who has a real body already (the look session's files, assets/story/people); everybody else stands there as a gray figure in the room's light. young: scenes of the good year, old: nine years later */
-const PEOPLE = { young: { her: "shappira" }, old: { grown: "shappira17" } }, GAITS = { shappira: "child", shappira17: "plain" };
+const PEOPLE = { young: { her: "shappira", father: "father", mother: "mother", miriam: "miriam" }, old: { grown: "shappira17" } }, GAITS = { shappira: "child", miriam: "child", father: "man", mother: "plain", shappira17: "plain" };
 /** open: which of the two bakes ("good": door and shutter open; "shut") · indoor: the color behind the gaps, null = the sky */
 const SETS = {
     // before sunrise: the only light is in the floor, and a little blue where the door is
@@ -98,7 +97,7 @@ const LINE = { shut: "#fff6e2", jar: "#6f84bd", dark: "#4c5670", embers: "#7a5a3
 export async function real(gray, set) {
     if (OUTSIDE[set]) return outside(gray, set, (await again(() => import("../look/town.js"))).LIGHT);
     const S = SETS[set], CAST = S.open === "good" ? PEOPLE.young : PEOPLE.old, home = gray.pieces.home; let now = null, wash = null, sets = null, glow = null;
-    const K = lookFor({ cast: CAST, gaits: GAITS, surf: "surf/jerusalem", things: "things/egypt", stand: grayPerson, thing: id => THINGS[id](), ...S });
+    const K = lookFor({ cast: CAST, gaits: GAITS, surf: "surf/jerusalem", things: "things/egypt", stand: somebody, thing: id => THINGS[id](), ...S });
     const room = K.place(`jerusalem/home/bakery_${S.open}`, { files: home.files, *more(a) {
         const root = new THREE.Group(), r = yield* home.build({ ...a, piece: { root } }); wash = root.getObjectByName("wash").material.uniforms.k; const ash = root.getObjectByName("ash"); if (ash) a.piece.root.add(ash); freeUnder(root);          // (places, walls and what the facts do are the gray house's; what one sees isn't)
         sets = small(); if (S.above) { const w = town(a.models.town.json.sets.above.parts, a.models.town.json.blocks.filter(b => b.piece === "home" && b.kind === "house")); a.piece.root.add(w); K.dress(w); } for (const k in sets) { a.piece.root.add(sets[k]); K.dress(sets[k]); } return { ...r, update(dt, G) { r.update(dt, G); now = G; } };

@@ -27,7 +27,9 @@ const STAND = [["woman", 0.35, 10.72, 1.0, 10.9], ["oldwoman", 0.95, 10.78, 0.3,
 /** Somebody of the script who has no face of his own and says nothing: one of these figures, in the stage's words for a person (figure.js). What he's given lies on his shoulder. */
 export const SILENT = { laddered: { kind: "man_carry", tints: { main: "#8f8a7a" } }, seeker: { kind: "youth_carry", tints: { main: "#a87f58", second: "#574a63" } }, follower: { kind: "man_cloth", tints: { main: "#6f6759", second: "#4a4238" } },
     // (one of the parties' men, sixteen, asleep on the queen's step: nothing on him says which)
-    soldier: { kind: "youth", sit: "youth_sit", tints: { main: "#6b6152", second: "#4a4238" } } };
+    soldier: { kind: "youth", sit: "youth_sit", tints: { main: "#6b6152", second: "#4a4238" } },
+    // (guests in the good year: on the roof, and in the line at the counter)
+    g1: { kind: "man", sit: "youth_sit", tints: { main: "#a09078" } }, g2: { kind: "man_cloth", sit: "youth_sit", tints: { main: "#8d8a76", second: "#d8cbb0" } }, g3: { kind: "woman", tints: { main: "#97826c" } }, g4: { kind: "youth", tints: { main: "#7f8890" } }, g5: { kind: "oldman_cloth", tints: { main: "#a3937f", second: "#cfc09a" } }, g6: { kind: "woman_cloak", tints: { main: "#8a7a6a" } }, g7: { kind: "man", tints: { main: "#90866f" } } };
 export function single({ kind, sit = null, tints }, { h = 1.7 } = {}) {
     const obj = new THREE.Group(), own = new THREE.Group(); let f = null, C = null, gone = false, held = null, sp = 0, sits = false; obj.userData.standIn = true; const as = k => { C.clear(); f = C.add(k, { seed: 3 + h, size: 1, tints }); f.led = true; f.lean = k === sit ? 0 : 0.03; }; load({ max: 1 }).then(c => { if (gone) return c.dispose(); C = c; as(sits ? sit : kind); own.add(c.obj); }).catch(e => console.warn("[story] somebody:", e));
     return { obj, posed: "stand", get flat() { return false; }, pose(n) { this.posed = n; const s = !!sit && /^(sit|floor)$/.test(n); if (s !== sits) { sits = s; if (C) as(s ? sit : kind); } }, talk() { }, look() { }, get held() { return held; },
