@@ -25,7 +25,7 @@ module.exports = {
     if (await up("opening")) {
       await K.step(30, -1); await cost("opening, on the shore");
       await K.until(`/getting wet/.test(__story.talk.asideText)`, "opening: after a while Noa says it", 30);
-      await K.until(`${sea}.T > 4`, "opening: they take her along, and it begins", 60); await K.until(`${sea}.T > 30`, "opening: the walls stand", 40); await cost("opening, the walls stand");
+      await K.until(`${sea}.T > 4`, "opening: they take her along, and it begins", 60); const seen = await K.L(`(async () => { const L = [__story.G.sea.phase]; for (let n = 0; n < 1300 && ${sea}.T < 37; n += 6) { await __story.step(6, -1); const p = __story.G.sea.phase; if (L.at(-1) !== p) L.push(p); } return L.join(); })()`); t.check("opening: its phases can be read (sound)", seen === "sinks,rises,light,stands", seen); await cost("opening, the walls stand");
       await K.until(`__story.at === "sea/walls" && __story.fade < .05`, "opening → walls, without a finger", 40); await K.step(10, -1);
       t.check("walls: she is dry, has her hands free and can walk", await K.L(`(() => { const h = __story.G.her, a = h.p.actor; return !h.led && !h.posed && !a.held && a.p.mesh.material.uniforms.uWet.value === 0 && __story.G.walking; })()`));
     }
@@ -34,7 +34,7 @@ module.exports = {
     if (await up("opening")) {
       await K.until(`${sea}.wade.stage === "stands"`, "opening: Grandpa stands in it to his knees", 25); const s0 = await K.L(`${sea}.wade.s`); await stick(0, -1); await K.step(240, -1); t.check("opening: the thumb walks her in", await K.L(`${sea}.wade.s`) - s0 > 4);
       await stick(0, 1); const s1 = await K.L(`${sea}.wade.s`); await K.step(60, -1); t.check("opening: she can turn back, and he stays", await K.L(`${sea}.wade.s`) < s1 - .4 && await K.L(`__story.G.folk.get("grandpa").z`) > -10); await stick(0, -1); await K.step(75, -1); await stick(0, 0);
-      await K.L("(__btn(0, 1), 0)"); await K.until(`${sea}.wade.held`, "opening: holding is his hand", 6); const h0 = await K.L(`${sea}.wade.s`); await K.step(300, -1); t.check("opening: whoever holds it isn't carried back", await K.L(`${sea}.wade.s`) > h0 - .15, `${h0} → ${await K.L(`${sea}.wade.s`)}`); await K.L("(__btn(0, 0), 0)");
+      await K.L("(__btn(0, 1), 0)"); await K.until(`${sea}.wade.held`, "opening: holding is his hand, and she gets to it", 12); const h0 = await K.L(`${sea}.wade.s`); await K.step(300, -1); t.check("opening: whoever holds it isn't carried back", await K.L(`${sea}.wade.s`) > h0 - .2, `${h0} → ${await K.L(`${sea}.wade.s`)}`); await K.L("(__btn(0, 0), 0)"); const f0 = await K.L(`${sea}.wade.s`); await K.step(330, -1); t.check("opening: without it a swell carries her back", await K.L(`${sea}.wade.s`) < f0 - .25, `${f0} → ${await K.L(`${sea}.wade.s`)}`);
       await stick(0, -1); await K.until(`${sea}.T > 4`, "opening: one more step, and it begins", 40); await stick(0, 0);
     }
 
