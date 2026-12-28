@@ -16,7 +16,7 @@ const piece = (id, sets = [], hide = []) => { const p = tablePiece(FILE, id, { g
 const lamp = (at, i, range = 5) => [{ at, color: "#ffb566", i, range, flicker: 0.25 }];
 export default {
     id: "jerusalemwalk", folder: "jerusalemwalk", title: "Yerushalayim, in gray", script,
-    pieces: { home: piece("home", ["always", "salt", "good"]), roof: piece("roof", ["sukkah"]), way: piece("way", ["wash"]), under: piece("under"), bank: piece("bank"), field: piece("field"), ...Object.fromEntries(FRAMES.map(c => [`cam_${c.id}`, piece(c.piece, c.sets, c.hide)])) },
+    pieces: { home: piece("home", ["always", "salt", "good"]), roof: piece("roof", ["sukkah"]), way: piece("way", ["doors", "guests"]), under: piece("under"), bank: piece("bank"), field: piece("field"), ...Object.fromEntries(FRAMES.map(c => [`cam_${c.id}`, piece(c.piece, c.sets, c.hide)])) },
     lights: {
         morning: { sky: "#e6cfae", fog: [60, 220], hemi: ["#d8cbb6", "#8b7650", 0.95], sun: ["#ffd09a", 2.3, [14, 5, 3]] },
         oven: { sky: "#59627c", fog: [40, 160], hemi: ["#8d8a88", "#4a3a2a", 0.7], sun: ["#a9b4d6", 0.4, [9, 6, 3]], lamps: lamp([1.35, 0.7, -3.4], 5, 6), exposure: 1.15 },
