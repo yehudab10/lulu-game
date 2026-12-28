@@ -86,3 +86,25 @@ How close together: **silent.** From 300 meters all of it is a fine dark line, a
 5. The step to the lower cells. The southern shoulder of the Ulam.
 6. The rail; on it a fine rough line of iron.
 7. "Work" can also be seen in this: a House that's repaired and whitened every year. No scaffold, no people.
+
+---
+
+# As painted: for the page "Where this comes from"
+
+Looked at: `ci/gfx-hill` at d994126a, sunrise and burning. It agrees with the above.
+
+> The Beis Hamikdash is painted, seen from afar, from the back and the south, and its measures are deliberately not exact.
+
+| In the picture | From |
+|---|---|
+| wide in front, narrow behind; the shoulder in the south | Middos 4:7 |
+| the step, where it becomes narrower | Josephus, War V.5.5. Others reckon the side cells lower |
+| white; stones in rows, one out and one in; a breath of green and blue | War V.5.6; Bava Basra 4a and Sukkah 51b with Rashi |
+| rail, and iron points against the birds | Middos 4:6; the points after R' Shemaya and War V.5.6; others: a blade |
+| the faint ledges on the front part | **one opinion:** Rambam, Beis HaBechirah 4 |
+| the straight column of smoke at sunrise; none in the siege | Avos 5:5; Taanis 26b |
+| no gold on Sukkos | Pesachim 57a |
+| burning after nightfall | Taanis 29a |
+| **ours** | the height of the rows, the joints, how far the rows stand out, where the colors lie, the shadow under the rail, the soot, the red on the walls |
+
+**Changed on purpose:** length x 0.90, width behind x 1.10, width of the Ulam x 0.92, height x 0.94, the height where it narrows x 0.88. Nobody should "correct" them.
