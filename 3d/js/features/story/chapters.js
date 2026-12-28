@@ -7,6 +7,7 @@ export const MAPS = {
     jerusalem: () => import("./jerusalem/chapter.js"),  // chapter 2, being built, gray (nothing leads there yet: &map=jerusalem)
     jerusalem2: () => import("./jerusalem2/chapter.js"), // chapter 2 told a second time, being built beside the first (&map=jerusalem2)
     toys: () => import("./toys/chapter.js"),            // the toys of Jerusalem, gray, each by itself: no story (&map=toys&scene=ladder)
+    toysegypt: () => import("./toysegypt/chapter.js"),  // the toys of Egypt, gray, each by itself: no story (&map=toysegypt&scene=hand)
     sea: () => import("./sea/chapter.js"),              // the splitting of the sea, a trial of how it looks (&map=sea&scene=walls): no story yet
     graya: () => import("./graya/chapter.js"),          // gray test chapter A: every verb, living documentation
     grayb: () => import("./grayb/chapter.js"),          // gray test chapter B: many maps, a held camera, a crowd
