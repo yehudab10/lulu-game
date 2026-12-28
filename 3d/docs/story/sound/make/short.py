@@ -14,7 +14,7 @@ def pieces(x,sr):      # what lies between pauses of .16 s and more
     return [(max(0,a*h-int(.03*sr)),b*h+int(.05*sr)) for a,b in o if b-a>8]
 R=[]
 for name,j in JOBS.items():
-    x,sr=sf.read(f"takes/je/{j['take']}.wav"); P=m.create_voice_clone_prompt(ref_audio=(x,sr),ref_text=' ... '.join(TXT[j['voice']]))
+    x,sr=sf.read(f"{os.environ.get('TAKES','takes/je')}/{j['take']}.wav"); P=m.create_voice_clone_prompt(ref_audio=(x,sr),ref_text=' ... '.join(TXT[j['voice']]))
     for s in SEEDS:
         T=j['texts']; torch.manual_seed(900+s); o,sr=m.generate_voice_clone(text=[t for t,_ in T],language=['English']*len(T),voice_clone_prompt=P*len(T),max_new_tokens=75)
         for i,(x,(t,k)) in enumerate(zip(o,T)):

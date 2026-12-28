@@ -3,8 +3,8 @@ python jerusalem-lines.py lines.json outdir     lines.json = node scripts/story/
 `her` is a child until "goat … lamps" and grown from "door" on. In "morning" whoever got away says the line: her or Miriam (miri-<the same hash>)."""
 import sys,os,glob,json,time,re,difflib
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); CHILD={'flour','bread','roof','shutter','errand','street','wrong','goat','yard','lamps','cockcrow'}
-def voice(l): return 'grown' if l['who']=='her' and l['scene'] not in CHILD else l['who']
-def more(L): return L+[dict(l,who='miri',id='miri-'+l['id'].split('-')[1]) for l in L if l['scene']=='morning' and l['who']=='her']
+def voice(l): return 'grown' if l['who']=='her' and l['scene'] not in CHILD and not os.environ.get('VOICES') else l['who']      # (VOICES, CAST, TAKES: another chapter's people)
+def more(L): return L+[dict(l,who='miri',id='miri-'+l['id'].split('-')[1]) for l in L if not os.environ.get('VOICES') and l['scene']=='morning' and l['who']=='her']
 def say(t): t=re.sub(r"\b[A-Z]{2,}\b",lambda m: m[0].lower(),t.replace('…',' ').replace('Shappira','Shapeera').replace('Pesach','Paysach')); return re.sub(r'\s+',' ',t).strip()
 NUM={'2':'two','6':'six','19':'nineteen','17':'seventeen','to':'two','too':'two'}
 n=lambda s: [NUM.get(w,w) for w in _n(s)]
@@ -12,9 +12,9 @@ _n=lambda s: re.sub(r"[^a-z0-9' ]",' ',s.lower().replace('passover','paysach').r
 def near(t,h): a,b=n(t),n(h); return max(difflib.SequenceMatcher(None,a,b).ratio(),difflib.SequenceMatcher(None,''.join(a),''.join(b)).ratio())
 if __name__=='__main__':
     import torch,soundfile as sf,librosa,numpy as np; from importlib import import_module; from qwen_tts import Qwen3TTSModel; from faster_whisper import WhisperModel
-    TXT=import_module('jerusalem-voices').TXT; torch.set_num_threads(4); D=sys.argv[2]; os.makedirs(D,exist_ok=True); CAST=json.load(open(H+'/jerusalem-cast.json'))
+    TXT=import_module(os.environ.get('VOICES','jerusalem-voices')).TXT; torch.set_num_threads(4); D=sys.argv[2]; os.makedirs(D,exist_ok=True); CAST=json.load(open(H+'/'+os.environ.get('CAST','jerusalem-cast.json')))
     W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=4); m=Qwen3TTSModel.from_pretrained(glob.glob('hf/hub/models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/snapshots/*')[0],device_map='cpu',dtype=torch.bfloat16)
-    def prompt(w): x,sr=sf.read(f'takes/je/{CAST[w]}.wav'); return m.create_voice_clone_prompt(ref_audio=(x,sr),ref_text=' ... '.join(TXT[w]))
+    def prompt(w): x,sr=sf.read(f"{os.environ.get('TAKES','takes/je')}/{CAST[w]}.wav"); return m.create_voice_clone_prompt(ref_audio=(x,sr),ref_text=' ... '.join(TXT[{'her':'lulu'}.get(w,w) if 'lulu' in TXT else w]))
     def hears(x,sr,t): s,_=W.transcribe(librosa.resample(x.astype('f'),orig_sr=sr,target_sr=16000),language='en'); h=' '.join(q.text for q in s).strip(); return near(t,h),h
     log=D+'/heard.json'; best=json.load(open(log)) if os.path.exists(log) else {}; L={}
     for l in more(json.load(open(sys.argv[1]))): L.setdefault(f"{voice(l)}__{l['id']}",l)

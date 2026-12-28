@@ -43,6 +43,7 @@ A serious game inside the game. One small thing has been passed from mother to d
 10. **People read it before players do.** The owner first; then, before it goes public, a historian and a rabbi, whom the owner asks. An agent is not that reader and says so.
 11. **Heads are covered where it's accurate for that time and place, and only there** (the owner, 2026-12-28); see `facts/head-coverings.md`.
 12. **What we show comes from the sources** (the owner, 2026-12-27/28): Torah, Gemara, Midrash and the Mefarshim (Rashi, Ramban, Ibn Ezra, Chizkuni, Sforno, Ohr HaChaim, Kli Yakar and so on); for the later chapters also what Jews of the time wrote themselves (chronicles, responsa, letters, kinnos). Opened, not remembered; with the exact place; where opinions differ, it says so. The page "Where this comes from" lists them scene by scene, and what is ours beside them. Names are names of that time and place.
+13. **Who speaks, and what plays** (the owner, 2026-12-28: "for the storyline, the music and speech is pretty good on your end, so I think you could, just use that for the entire storyline for speech"): all speech and all music of the six chapters are made here, free, the way chapter 2 was; no more Suno takes for the story. The words are always on the screen; nobody's own voice is copied, nobody gets an accent, and no blessing, Shema or psalm comes out of a machine. How: `sound/SOUND.md`.
 
 It should also be good: funny where people are funny, warm, and playable with two thumbs. A lesson is not a game.
 
