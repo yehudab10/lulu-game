@@ -10,7 +10,7 @@ Ima's kitchen. Lulu turns the stone. The plastic flowers under it turn white, an
 
 "He put himself," says a girl.
 
-**You are Shappira.** You're eight. Your father's a baker in the lower town of Jerusalem, and it's Sukkos. There are nineteen people on your roof.
+**You are Shappira.** You're eight. Your father's a baker in the lower town of Jerusalem, and it's the third day of Sukkos. There are nineteen people in the sukkah on your roof.
 
 "Seventeen," says Mother.
 
@@ -20,7 +20,7 @@ Father sings while he bakes, and there are three notes in his song that he has n
 
 You slap loaves onto the hot wall of the oven, hold them, and let go. **Miriam** from the Galil is hanging over the edge of the roof. She comes every year. The two of you have a game with five pebbles that you've never finished. You're both winning.
 
-Then you take the hot bread up to the guests. They're all standing there in silence, turned one way. You squeeze through to the front. The sun's just coming up, and there it is, over the roofs, white and gold, the whole of it: the Beis Hamikdash.
+Then you take the hot bread up to the guests. They're all standing there in silence, turned one way. You squeeze through to the front. The sun's just coming up, and there it is, over the roofs, under the hanging branches, white and gold, the whole of it: the Beis Hamikdash.
 
 "You see this every DAY?" asks Miriam.
 
@@ -56,7 +56,7 @@ Mother has the sieve ready. By this light one can sort wheat. The grains run thr
 
 **Elisha** from around the corner comes running. He's thirteen and a Kohen, and this year he was allowed to carry the oil up the ladder. His arms shine up to the elbows. "One sees everything from up there," he says. "Every courtyard." He pulls you all up to the roof. There it is again, from the same spot, in the middle of the night, every edge of it a line of gold. This time you really look.
 
-Everybody claps and sings from roof to roof. Nobody goes to bed. People fall asleep on each other's shoulders. Mother puts her cloak around you and Miriam and fastens it with a bronze clasp.
+The men sing from roof to roof, and everybody claps. Nobody goes to bed. People fall asleep on each other's shoulders. Mother puts her cloak around you and Miriam and fastens it with a bronze clasp.
 
 "Tomorrow," says Miriam, about the pebbles. "No. Next year."
 
@@ -120,7 +120,7 @@ Then there's a hand on the door. Elisha's standing there, alone. His arms are bl
 
 You break the bread. To whom, and how much, is up to you. The stone has fallen into the embers. On one side it's black now, for good.
 
-Only then do you go up the stairs. The roof's empty. You stop at the same spot at the edge. It's the picture from that first morning, line for line, and it's burning. On all the roofs people are standing, turned one way, as they did every morning. There's no music, and nothing to press. Then you lower your head, and one after another they all do.
+Only then do you go up the stairs. The roof's bare, with no sukkah and no guests. You stop at the same spot at the edge. It's the picture from that first morning, line for line, and it's burning. On all the roofs people are standing, turned one way, as they did every morning. There's no music, and nothing to press. Then you lower your head, and one after another they all do.
 
 You go down again. Yose has kept your piece for you.
 

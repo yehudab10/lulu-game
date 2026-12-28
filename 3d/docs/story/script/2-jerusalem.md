@@ -12,7 +12,7 @@
 - **Elisha**, 13, later 22, a Kohen, from around the corner. This year he's allowed to carry oil up the ladders for the first time.
 - **Shimon the potter**, Father's friend. And **Shimon from across the way**, who mends drains and cisterns. Nobody on the street talks to him. Nobody knows why any more.
 
-*All Jewish men and boys have their heads covered, always. Women cover their hair. It isn't talked about.*
+*All Jewish men and boys have their heads covered, always, Yose too as soon as he can walk. Women cover their hair. It isn't talked about.*
 
 ## How to read this
 
@@ -50,10 +50,10 @@ It's warm and tight and everybody's in the way. The oven glows from below. On th
 **You do:** bake. Father slaps a flat round of dough onto your cushion. Lean in, press it onto the hot wall of the oven, **hold; let go,** and it stays. The next one. When a loaf puffs up and gets brown spots, it wants to come off, and it's only patient for a moment. Six loaves. One that falls in goes to Yose.
 
 > 🔊 **SHAPPIRA:** That one's burned.
-> 🔊 **FATHER:** That one's got character. *(puts salt on it, breaks it, eats half, gives her the other half)*
+> 🔊 **FATHER:** That one's got character. *(puts salt on it, breaks it, gives her half, and lays his own half aside for upstairs)*
 > 🔊 **FATHER:** Bread without salt is just a warm stone.
 
-He sings while he works. It's a song everybody knows, and there are three notes in it that he has never got right. From the roof somebody sings along, correctly, as a hint. He doesn't take hints.
+He sings while he works. It's a song everybody knows, and there are three notes in it that he has never got right. From the roof a man sings along, correctly, as a hint. He doesn't take hints.
 
 > **MOTHER:** That woman paid for two and you gave her five.
 > 🔊 **FATHER:** She's got five children.
@@ -68,11 +68,12 @@ He sings while he works. It's a song everybody knows, and there are three notes 
 
 ### Up with the bread
 
-> **MOTHER:** Take it up while it's hot.
+> 🔊 **FATHER:** It's the third day, and they've eaten up the flour for five.
+> **MOTHER:** Take it up to the sukkah while it's hot.
 
-**You do:** the stairs, outside, along the wall, with the basket. It's gray up there, and there's a crowd: mats, bundles, the hut of leaves, children. And nobody turns around for the bread. That's odd. They're all standing. They're all looking one way, and nobody says a word.
+**You do:** the stairs, outside, along the wall, with the basket. The whole roof is one sukkah: cloths and mats for walls, branches overhead, bundles, sleeping children, a pair of feet from every corner. It's still gray. On the side toward the mountain the cloth is rolled up. And nobody turns around for the bread. That's odd. They're all standing. They're all looking one way, and nobody says a word.
 
-She squeezes through between legs. *(She's eight; the camera's at her height. One sees skirts, elbows, sky.)* Then she's at the front, at the edge.
+She squeezes through between legs. *(She's eight; the camera's at her height. One sees skirts, elbows, sky.)* Then she's at the front, at the open side. Leaves hang into the top of the picture.
 
 **What the camera sees.** The sun comes up. Over the roofs, over the great wall, there it stands. The whole of it, white, and gold, so that one has to screw up one's eyes. A thin line of smoke goes straight up from it, as if somebody had drawn it with a ruler.
 
@@ -236,9 +237,11 @@ They all go up, with the sieve and the sacks and the sleeping baby. It's the sam
 > **SHAPPIRA:** Which one was yours?
 > 🔊 **ELISHA:** *(points; it could be any of them)* That one.
 
+The branches of the sukkah hang into the picture, black against all that light.
+
 **You do:** look, again. And this time she really does.
 
-Father claps the flour off his hands and starts the song. All three notes, wrong. Nobody minds any more. **You do:** clap along. There's no right and wrong in it, only sooner and later. From roof to roof they take it up, till one can't say any longer where it comes from.
+Father claps the flour off his hands and starts the song. All three notes, wrong. Nobody minds any more. **You do:** clap along. There's no right and wrong in it, only sooner and later. From roof to roof the men take it up, and everybody claps, till one can't say any longer where it comes from.
 
 > 🔊 **MIRIAM:** Don't go to sleep.
 > 🔊 **SHAPPIRA:** I'm not asleep. You are.
@@ -265,7 +268,7 @@ It stays dark.
 *Ours:* that Elisha could see them; the clasp around two girls.
 
 ⟲ *If the music may not be heard:* only the clapping from the roofs.
-⟲ *If women's singing is a question:* nobody sings but Father; the others clap.
+*(No woman and no girl sings or hums in this chapter; they clap.)*
 
 ---
 
@@ -556,9 +559,9 @@ She gets the stone out of the embers with a stick. It's black on one side, and i
 
 Then she goes up the stairs. Outside, along the wall, as she did with the basket.
 
-There's nobody on the roof. The mats are gone long ago. She walks across it and has to squeeze past no one. At the edge she stops: at the same spot.
+There's nobody on the roof. No branches, no cloths; four holes for the poles. She walks across it and has to squeeze past no one. At the edge she stops: at the same spot.
 
-**What the camera sees.** It's the picture from that first morning. The same roofs, the same great wall, the same height; only that the camera has grown with her. The player knows every line of it.
+**What the camera sees.** It's the picture from that first morning. The same roofs, the same great wall, the same height; only that the camera has grown with her, and that no leaves hang into it. The player knows every line of it.
 
 It's burning.
 
