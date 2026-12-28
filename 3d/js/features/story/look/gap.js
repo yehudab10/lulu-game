@@ -17,7 +17,7 @@ export async function makeGap(L, ready) {
         /** Her hand: comes through as far as the wrist and lies on the lower edge. */
         hand() { if (on) return; on = true; a.arm("R", "reach", { slow: 0.7, grip: 0.18, thumb: 0.12, elbow: [-0.4, -1, 0.1], q: a.handTurn("R", [0, -0.12, 1], [0, -1, -0.1]), to: () => V(0.10 - 0.228 * out.k, GAP[1] - 0.020, GAP[2]) }); },
         /** (his, a hand's breadth away, flat on the wall) */
-        beside(o) { near = true; o.arm("R", "reach", { slow: 0.5, grip: 0.04, thumb: 0.05, elbow: [-0.7, -0.6, -0.1], q: o.handTurn("R", [0.12, 0.99, 0.02], [0, -0.02, 1]), to: () => V(-0.128, GAP[1] - 0.005, GAP[2] - 0.165) }); },
+        beside(o) { near = true; /* (he sits side-on, his face to us: the hand nearer to the wall) */ const w = o.obj.rotation.y; o.arm("L", "reach", { slow: 0.5, grip: 0.04, thumb: 0.05, elbow: [0.4, -1, -0.3], q: o.handTurn("L", [-0.10 * Math.cos(w), 1, -0.10 * Math.sin(w)], [Math.cos(w), 0, Math.sin(w)]), to: () => V(-0.146, GAP[1] - 0.005, GAP[2] - 0.165) }); },
         draw() { const dt = Math.min(0.2, gone); gone = 0; if (near) flat = Math.min(1, flat + dt * 0.7); his.material.uniforms.k.value = 0.62 * flat; hers.material.uniforms.k.value = 0.7 * out.k; a.hidden = !on; a.obj.visible = on; u.uLit.value = 1 - 0.75 * out.k; },
         dispose() { root.removeFromParent(); g.dispose(); m.material.dispose(); for (const t of [his, hers]) { t.geometry.dispose(); t.material.dispose(); } },
     };
