@@ -45,3 +45,10 @@ export function cradle(a, baby, s = "L", { rock = 1 } = {}) {
     const stop = every(a, dt => { t += dt; const w = rock * Math.sin(t * 1.5); a.obj.updateMatrixWorld(); P.set(g * (-.335 + .010 * w) * k, (1.045 + .006 * Math.sin(t * 3)) * k, .225 * k); a.obj.localToWorld(P); baby.obj.position.copy(P); baby.obj.quaternion.copy(a.obj.quaternion).multiply(q); });
     return { out() { stop(); a.arm("both", "hang"); } };
 }
+/** a one-year-old on somebody's arm (s): he sits on the forearm against the chest and looks where they look, or at what he likes. const c = onArm(father, yose1); … c.out() leaves him where he is */
+export function onArm(a, baby, s = "L") {
+    const g = s === "L" ? 1 : -1, k = a.k, P = v(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(.04, -g * .55, -g * .06)); let t = 0; baby.little("held"); baby.led = true;
+    a.arm(s, "own", { slow: .8, at: v(g * .02 * k, 1.00 * k, .40 * k), grip: .30, thumb: .15, elbow: [g * .9, -1, -.1], q: a.handTurn(s, [-g, .12, -.10], [0, .25, -1]) });
+    const stop = every(a, dt => { t += dt; a.obj.updateMatrixWorld(); P.set(g * (.150 + .004 * Math.sin(t * 1.1)) * k, (.975 + .004 * Math.sin(t * 1.55)) * k, .195 * k); a.obj.localToWorld(P); baby.obj.position.copy(P); baby.obj.quaternion.copy(a.obj.quaternion).multiply(q); });
+    return { out() { stop(); a.arm(s, "hang"); } };
+}

@@ -26,10 +26,11 @@ void main() {
 }`;
 const FRAG = `
 precision highp float; ${COMMON}
-uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir;
+uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet, uFlour; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir;
 void main() {
     vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv); vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = dot(tn.xyz * 2. - 1., tn.xyz * 2. - 1.) > .1 ? tn.a : .04, matt = smoothstep(.02, .14, gloss); bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
-    alb *= uTint[vSlot]; if (eye) ao = 1. - vDn.w; else if (cloth && vMir == 0.) ao *= 1. - vDn.w; vec3 N = normalize(vN); if (abs(vMir) > .5) { vec3 t = tn.xyz * 2. - 1.; t.x *= sign(vMir); if (dot(t, t) > .1) N = normalize(vM * (t + vDn.xyz)); }
+    alb *= uTint[vSlot]; if (uFlour > 0. && !eye) { float f = clamp((.70 + .26 * normalize(vN).y + (vnoise(vUv * vec2(26., 13.)) - .5) * .85 + (vnoise(vUv * vec2(70., 35.) + 7.) - .5) * .30) * uFlour, 0., 1.); f = skin || vSlot == 5 ? uFlour * clamp(.36 + .24 * (1. - smoothstep(.0, .10, dot(alb, vec3(.33)))) + .28 * normalize(vN).y + (vnoise(vUv * vec2(20., 10.)) - .5) * .42, .10, .80) : smoothstep(.12, .92, f); alb = mix(alb, vec3(.86, .775, .65), f * .92); gloss *= 1. - f; }          /* flour: thickest on what looks up */
+    if (eye) ao = 1. - vDn.w; else if (cloth && vMir == 0.) ao *= 1. - vDn.w; vec3 N = normalize(vN); if (abs(vMir) > .5) { vec3 t = tn.xyz * 2. - 1.; t.x *= sign(vMir); if (dot(t, t) > .1) N = normalize(vM * (t + vDn.xyz)); }
     if (cloth && !gl_FrontFacing) { ao *= .55; alb *= .62; }          /* the inside of a sleeve is dark */
     vec3 V = normalize(cameraPosition - vW); if (!gl_FrontFacing && !skin && !eye && dot(N, V) < -.05) N = -N;      /* the inside of a cloth; a fold no wider than a thread keeps its light */
     vec2 ey = vec2(0.); float iris = 0., er = 9.; vec3 Nc = N; if (eye) { ey = ((vUv - uEye.xy) / uEye.zw - .5) * vec2(4.6, -4.6); er = length(ey); iris = 1. - smoothstep(.93, 1.05, er); alb *= mix(vec3(.74, .66, .62), vec3(1.25), iris); alb *= 1. - .55 * iris * smoothstep(.72, .98, er); Nc = normalize(N + vM * vec3(ey, 0.) * .42 * smoothstep(1.35, .8, er)); }      /* the white of an eye is never white; the iris has a dark rim */
@@ -49,7 +50,7 @@ void main() {
 }`;
 export function personMaterial(c, n, tints = {}, defines = {}) {
     const t = SLOTS.map(s => new THREE.Color(tints[s] || "#ffffff")); if (tints) for (const i of [1, 2, 3, 4]) { const c = t[i], l = c.r * .3 + c.g * .59 + c.b * .11; c.lerp(new THREE.Color(l, l, l), .12).multiplyScalar(1.7); }          // (the cloth's own picture is a tone round .8)
-    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 }, uFloor: { value: 0 }, uPr: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(i === 2 ? .95 : i === 3 ? .5 : .75, .4, 0, 0)) }, uSeen: { value: new THREE.Vector2(1, 1) }, uFilm: { value: new THREE.Matrix3() }, uDeep: { value: .6 }, uEye: { value: new THREE.Vector4(-9, -9, 1, 1) } } });
+    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 }, uFlour: { value: 0 }, uFloor: { value: 0 }, uPr: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(i === 2 ? .95 : i === 3 ? .5 : .75, .4, 0, 0)) }, uSeen: { value: new THREE.Vector2(1, 1) }, uFilm: { value: new THREE.Matrix3() }, uDeep: { value: .6 }, uEye: { value: new THREE.Vector4(-9, -9, 1, 1) } } });
 }
 export async function readPerson(url) {
     const b = await (await need(url + ".person")).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base = 8 + n, arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, base + o, len); };
@@ -117,6 +118,8 @@ export class Person {
             P[o] += (dx * bb[0] + dy * bb[1] + dz * bb[2]) * l * q; P[o + 1] += (dx * bb[4] + dy * bb[5] + dz * bb[6]) * l1 * q; P[o + 2] += (dx * bb[8] + dy * bb[9] + dz * bb[10]) * l2 * q;
         }
     }
+    /** white with flour, 0…1 (Yose in the first picture, a baker's apron) */
+    flour(k = 1) { this.mesh.material.uniforms.uFlour.value = k; if (this.robes) for (const n in this.robes) if (this.robes[n].material !== this.mesh.material) this.robes[n].material.uniforms.uFlour.value = k; return this; }
     /** as a cameraman would: the lamp that matters most to them is swung round them until it stands at least FILM.side degrees off the lens and FILM.high up. Only for people; the room keeps its true lamp. Call it once a frame, before drawing */
     film(cam) {
         const M = this.mesh.material.uniforms.uFilm.value; if (this.plainLight) return M.identity(); const h = _h.setFromMatrixPosition(this.bones.head.matrixWorld); let best = -1, k = 0; for (let i = 0; i < 4; i++) { const l = U.uLampP.value[i], C = U.uLampC.value[i], s = (C.r + C.g + C.b) / (1 + ((l.x - h.x) ** 2 + (l.y - h.y) ** 2 + (l.z - h.z) ** 2) * 1.6); if (s > k) { k = s; best = i; } }

@@ -2,8 +2,9 @@
 import { registerHooks } from "node:module"; import fs from "node:fs"; import path from "node:path"; import { pathToFileURL, fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "../.."), T = pathToFileURL(path.join(ROOT, "vendor/three/build/three.module.min.js")).href; registerHooks({ resolve: (s, c, n) => s === "three" ? { url: T, shortCircuit: true } : n(s, c) });
 const THREE = await import("three"), { Actor } = await import(pathToFileURL(path.join(ROOT, "js/features/story/look/moves.js")).href);
+function meta0() { const b = fs.readFileSync(process.argv[2]); return JSON.parse(b.toString("utf8", 8, 8 + b.readUInt32LE(4))); }
 /** the ways of being down there. One set of numbers for everybody: a robe is made once for each */
-export const DOWN = { kneel: a => { a.kneel = 1; }, heels: a => a.onHeels(), wide: a => a.onHeels(true, true), floor: a => a.sitOn(.055), bench: a => a.sitOn(.40), lie: a => { a.lying = true; } };
+export const DOWN = { kneel: a => { a.kneel = 1; }, heels: a => a.onHeels(), wide: a => a.onHeels(true, true), floor: a => a.sitOn(.055), bench: a => a.sitOn(.40), lie: a => { a.lying = true; }, ...(meta0().J.air ? { sits: a => a.little("sits"), held: a => a.little("held") } : {}) };
 const b = fs.readFileSync(process.argv[2]), n0 = b.readUInt32LE(4), meta = JSON.parse(b.toString("utf8", 8, 8 + n0)), pos = new Int16Array(new Uint8Array(b.subarray(8 + n0 + meta.buf.pos[0], 8 + n0 + meta.buf.pos[0] + meta.buf.pos[1] * 2)).buffer), J = ["hips", "legL", "legR", "shinL", "shinR", "footL", "footR", "spine", "chest"], out = {}, r = x => +x.toFixed(4);
 /** the bare bones of this figure with the game's own will in them, standing quite still */
 function body(names) {

@@ -4,6 +4,7 @@ picture: 2048 × 1024. Left half = the head, right half = everything else. Colou
 import numpy as np, json, struct, os, sys, hashlib
 from sdf import *
 import braid as BR, locks as LK, body as B, cloth as C, head as H, hand as HD, wear as W, skin as K, face_paint as FP, face_rig as R, over as O
+import small          # (a one-year-old's joints)
 from paint import *
 from scipy.ndimage import grey_closing
 HALF = 1024; TAU = 2 * np.pi
@@ -259,13 +260,13 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         sh = W.shoe(J, k); Xs, Ts = C.solid(sh, (0, 0, -10), (18, 13, 16), .6); Xs, Ts = decimated(Xs, Ts, (90 if small else 220) / len(Ts)); Ns = grad(sh, Xs.astype(F), .1); sc = np.tile(np.array([.8, .8, .8], F), (*rs('shoe'), 1)); sc *= (1 + .16 * noise(*rs('shoe'), 26, rng))[..., None]; put('shoe', sc, gloss=.45)
         for s, sg in (('L', 1), ('R', -1)): bi, bw = blend(len(Xs), [(ix['foot' + s], np.ones(len(Xs)))]); M.add('shoe' + s, Xs * [sg, 1, 1], Ns * [sg, 1, 1], rectuv('shoe', np.stack([Xs[:, 0] / 18, (Xs[:, 2] + 10) / 26], -1)), Ts if sg > 0 else Ts[:, ::-1], bi, bw, SLOT['leather'], 0)
     if spec.get('barefoot'):
-        FT = MD.foot({q: m_[q] for q in ('sex', 'age', 'weight', 'muscle', 'mix') if q in m_}, J, k, up=(47. if spec['down'] == 2 else 36.) if spec.get('down') else min(36., (wo.get('skirt') or {}).get('hem', 30.) + (16. if (wo.get('skirt') or {}).get('hem', 30.) > 15 else 8.))); Xs, Ts, Ns, wf = MD.lightfoot(FT, 260 if small else 900 * detail); lo_, hi_ = FT.X.min(0), FT.X.max(0)
+        FT = MD.foot({q: m_[q] for q in ('sex', 'age', 'weight', 'muscle', 'mix') if q in m_}, {**J, **{q: (J[q][0], J[q][1] - J.get('air', 0), J[q][2]) for q in ('knee', 'ankle', 'toe', 'leg')}}, k, up=40.2 if J.get('air') else (47. if spec['down'] == 2 else 36.) if spec.get('down') else min(36., (wo.get('skirt') or {}).get('hem', 30.) + (16. if (wo.get('skirt') or {}).get('hem', 30.) > 15 else 8.))); Xs, Ts, Ns, wf = MD.lightfoot(FT, 260 if small else 900 * detail); lo_, hi_ = FT.X.min(0), FT.X.max(0)
         if spec.get('down') == 2 and 'skirt' in wo: h0 = wo['skirt'].get('hem', 2.) * k; Xs = Xs.copy(); zc = (J['leg'][2] + J['ankle'][2]) / 2; Xs[:, 2] += 1.9 * k * step(h0 - 1.5 * k, h0 + 4. * k, Xs[:, 1]) * step(.5 * k, -4. * k, Xs[:, 2] - zc)          # above the hem the calf steps back a little, or it looks through the cloth when he rests on that leg
         if not only: fc, fa = MD.paintfoot(FT, *rs('shoe'), skin * .97, red, rng, years=L.get('years', 0)); put('shoe', fc, gloss=.22)
         tp = Ns[Ts].mean(1)[:, 1] > .25
         for s, sg in (('L', 1), ('R', -1)):
             for ht, tr in ((1, Ts[tp]), (0, Ts[~tp])):
-                u, inv = np.unique(tr, return_inverse=True); T = inv.reshape(-1, 3); T = T if sg > 0 else T[:, ::-1]; uu_, vv_, aa_, hh_ = MD.footuv(Xs[u], Ns[u], lo_, hi_); uu = np.stack([uu_ * .5, vv_], -1) if ht else np.stack([.5 + aa_ * .5, hh_], -1); bi, bw = blend(len(u), [(ix[n + s], wf[n][u]) for n in ('foot', 'shin')]); M.add('foot' + s + str(ht), Xs[u] * [sg, 1, 1], Ns[u] * [sg, 1, 1], rectuv('shoe', np.clip(uu, 0, 1)), T, bi, bw, SLOT['skin'], 0)
+                u, inv = np.unique(tr, return_inverse=True); T = inv.reshape(-1, 3); T = T if sg > 0 else T[:, ::-1]; uu_, vv_, aa_, hh_ = MD.footuv(Xs[u], Ns[u], lo_, hi_); uu = np.stack([uu_ * .5, vv_], -1) if ht else np.stack([.5 + aa_ * .5, hh_], -1); bi, bw = blend(len(u), [(ix[n + s], wf[n][u]) for n in ('foot', 'shin')]); M.add('foot' + s + str(ht), Xs[u] * [sg, 1, 1] + [0, J.get('air', 0), 0], Ns[u] * [sg, 1, 1], rectuv('shoe', np.clip(uu, 0, 1)), T, bi, bw, SLOT['skin'], 0)
     elif not spec.get('nofeet'): shoes()
     # ---- ears, for whoever shows them
     if L.get('ears') and not m_:
