@@ -4,14 +4,15 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 F = np.float32; step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 unit = lambda q: q / (np.linalg.norm(q, axis=-1, keepdims=True) + 1e-9)
+PAINTED = {}          # who → how much hair the painter put where (their head's own picture)
 # how somebody's hair is: tufts (close, on a phone, far away) · length, width, how far it stands off (cm) · mess = how little they agree about the way · curl = how much a tip turns back
 KIND = dict(short=dict(n=(360, 140, 34), L=2.2, w=.80, lift=.42, mess=.55, curl=.5), curly=dict(n=(400, 160, 36), L=1.65, w=.86, lift=.62, mess=1.3, curl=1.1), tousled=dict(n=(340, 140, 36), L=3.0, w=.84, lift=.72, mess=.75, curl=.55), thin=dict(n=(210, 84, 24), L=2.7, w=.50, lift=.42, mess=.45, curl=.35), wisps=dict(n=(90, 34, 0), L=3.0, w=.26, lift=.55, mess=.55, curl=-.25, edge=1),
     combed=dict(n=(230, 96, 24), L=4.4, w=.78, lift=.09, mess=.10, curl=0., to=(0, -4.6, -7.4)))          # drawn back: long strands that lie close and run to where the braid begins
-def tufts(X, N, uv, T, a, k, level, seed=3, kind='short', whorl=(1.1, 9.6, -5.0), deep=None, grows=None, **o):
+def tufts(X, N, uv, T, a, k, level, seed=3, kind='short', whorl=(1.1, 9.6, -5.0), deep=None, grows=None, ban=None, ears=None, **o):
     """X, N, uv, T = the head as it is; a = how much hair grows at each corner (0…1). → X, N, uv, T, root of each corner"""
     p = {**KIND[kind], **o}; n = p['n'][level]
     if not n: return None
-    r = np.random.default_rng(seed); A, B, C_ = X[T[:, 0]], X[T[:, 1]], X[T[:, 2]]; m = a[T].mean(1); m = np.where((m > .12) & (m < .75), 1., 0.) * (np.abs((A + B + C_)[:, 0] / 3) > 2.2 * k) if p.get('edge') else np.where(m > .55, 1., 0.); ar = np.linalg.norm(np.cross(B - A, C_ - A), axis=1) * m; big = (p['n'][0] / n) ** .33          # (fewer of them are bigger)
+    r = np.random.default_rng(seed); A, B, C_ = X[T[:, 0]], X[T[:, 1]], X[T[:, 2]]; m = a[T].mean(1); m = np.where((m > .12) & (m < .75), 1., 0.) * (np.abs((A + B + C_)[:, 0] / 3) > 2.2 * k) if p.get('edge') else np.where(m > .55, 1., 0.); m = m * ~ban[T].any(1) if ban is not None and (p.get('edge') or p.get('to')) else m; ar = np.linalg.norm(np.cross(B - A, C_ - A), axis=1) * m; big = (p['n'][0] / n) ** .33          # (fewer of them are bigger)
     i = r.choice(len(T), n * 12, p=ar / ar.sum()); q = r.uniform(0, 1, (len(i), 2)); f = q.sum(1) > 1; q[f] = 1 - q[f]; w = np.stack([1 - q.sum(1), q[:, 0], q[:, 1]], -1); P = np.einsum('ij,ijk->ik', w, X[T[i]]); pick = [0]; d = np.linalg.norm(P - P[0], axis=1)
     for _ in range(n - 1): j = int(d.argmax()); pick.append(j); d = np.minimum(d, np.linalg.norm(P - P[j], axis=1))          # (evenly, as hair grows)
     P, w, i = P[pick], w[pick], i[pick]; Nn = unit(np.einsum('ij,ijk->ik', w, N[T[i]])); Uv = np.einsum('ij,ijk->ik', w, uv[T[i]])
@@ -20,6 +21,8 @@ def tufts(X, N, uv, T, a, k, level, seed=3, kind='short', whorl=(1.1, 9.6, -5.0)
     if grows is not None:          # a tip that would lie on bare skin turns round, back into the hair (but for a boy's fringe)
         from scipy.spatial import cKDTree; tr = cKDTree(X); bareskin = lambda t_, q: grows[tr.query(P + t_ * p['L'] * k * big * q)[1]] < .6; f = bareskin(t, .95) & ((r.uniform(0, 1, n) < .6) | (kind != 'tousled')) & (not p.get('to')); t[f] = -t[f]; f = bareskin(t, .95) & (kind != 'tousled') & (not p.get('to')); t[f] = unit(np.array([0, 1., -1.])[None] - Nn[f] * (np.array([0, 1., -1.]) @ Nn[f].T)[:, None]); s = np.cross(Nn, t)
         if not p.get('edge'): sure = (grows[tr.query(P)[1]] > .85) & (grows[tr.query(P + t * p['L'] * k * big * .5)[1]] > .45) & (not p.get('to') or (grows[tr.query(P + t * p['L'] * k * big * .9)[1]] > .5)); P, Nn, Uv, t, s = P[sure], Nn[sure], Uv[sure], t[sure], s[sure]; n = len(P)          # (none by itself on a bare forehead)
+    if ears is not None and ears.any():          # none runs across an ear
+        from scipy.spatial import cKDTree; te = cKDTree(X[ears]); ok = np.min([te.query(P + t * p['L'] * k * big * q)[0] for q in (0., .25, .5, .75, 1.05)], 0) > .50 * k; P, Nn, Uv, t, s = P[ok], Nn[ok], Uv[ok], t[ok], s[ok]; n = len(P)
     L = p['L'] * k * big * r.uniform(.7, 1.25, n)[:, None]; wd = p['w'] * k * big * r.uniform(.75, 1.2, n)[:, None] / 2; li = p['lift'] * k * r.uniform(.5, 1.35, n)[:, None]; side = r.normal(0, .22, n)[:, None] * p['curl'] * L; short = np.minimum(1, np.linalg.norm(np.array(p['to']) * k - P, axis=1)[:, None] / (L * 1.1)) if p.get('to') else step(-3.5 * k, .5 * k, P[:, 1])[:, None] * .45 + .55; L = L * short; li = li * short          # (shorter toward the nape)
     c = [P - Nn * .16 * k, P + t * L * .52 + Nn * li + s * side * .35, P + t * L * (1 - .22 * p['curl']) + Nn * li * (.55 - .5 * p['curl'] + .3 * r.uniform(-1, 1, n)[:, None]) + s * side]; wide = [.62, .92, 0.]; ridge = [.10, .30, 0.]; V = []; M_ = []
     for j in (0, 1): V += [c[j] - s * wd * wide[j], c[j] + Nn * wd * ridge[j] * 1.6, c[j] + s * wd * wide[j]]; M_ += [unit(Nn - s * .55), unit(Nn + t * (.15 if j else -.25)), unit(Nn + s * .55)]

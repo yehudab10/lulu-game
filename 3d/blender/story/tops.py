@@ -5,7 +5,7 @@ import sys, os, json, subprocess, hashlib, inspect, numpy as np, bpy, person as 
 from sdf import *
 from scipy.ndimage import gaussian_filter
 from scipy.interpolate import CubicSpline
-HERE = os.path.dirname(os.path.abspath(__file__)); WHO = ('atara', 'atarahand', 'grandpa', 'grandpahand', 'hadas', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman', 'roadwoman', 'roadman'); FRAMES, REST, HOLDS = 14, 50, .8; HOLD = ('hang', 'front', 'high', 'far', 'up')
+HERE = os.path.dirname(os.path.abspath(__file__)); WHO = ('atara', 'atarahand', 'grandpa', 'grandpahand', 'hadas', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman', 'roadwoman', 'roadman', 'shappira', 'shappira17', 'shappirahand', 'shappira17hand'); FRAMES, REST, HOLDS = 14, 50, .8; HOLD = ('hang', 'front', 'high', 'far', 'up')
 class _Got(Exception): pass
 def pattern(BP, J, a):
     """the cut of the blouse, its seams and pins, as over.gown lays them out (it's called, and stopped before it falls)"""
