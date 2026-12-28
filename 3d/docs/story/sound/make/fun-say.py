@@ -16,6 +16,10 @@ def ear():      # who is it: ECAPA, trained on real people's voices (Apache 2.0)
     from speechbrain.inference.speaker import EncoderClassifier; p=glob.glob('hf/hub/models--speechbrain--spkrec-ecapa-voxceleb/snapshots/*')[0]; m=EncoderClassifier.from_hparams(source=p,savedir='hf/ecapa',overrides=dict(pretrained_path=p))
     def e(x,sr): y=librosa.resample(np.asarray(x,'f'),orig_sr=sr,target_sr=16000) if sr!=16000 else np.asarray(x,'f'); v=m.encode_batch(torch.tensor(y)[None])[0,0].numpy(); return v/np.linalg.norm(v)
     return e
+def known(v):      # who the player knows: the middle of this person's lines in the game, and between which pitches they speak (same.json from fun-same.py game)
+    R=[r for r in (json.load(open('same.json')) if os.path.exists('same.json') else {}).values() if r['kind']=='game' and r['voice']==v and r['secs']>=1.2]
+    if len(R)<3: return None
+    e=np.mean([r['e'] for r in R],0); return e/np.linalg.norm(e),float(np.percentile([r['hz'] for r in R if r['hz']],10)),float(np.percentile([r['hz'] for r in R if r['hz']],90))
 def shorter(m,front=75):      # the decoder turns the whole model take into sound again before each line, a third of the time for a short one; six seconds of run-up give the same sound (38 dB under)
     st=m.model.speech_tokenizer; f=st.decode; st.R=[0]
     def g(L,*a,**k):
@@ -27,14 +31,14 @@ if __name__=='__main__':
     t0=time.time(); m=Qwen3TTSModel.from_pretrained(glob.glob('hf/hub/models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/snapshots/*')[0],device_map='cpu',dtype=torch.bfloat16); W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=TH); E=ear(); m.model.speech_tokenizer.model.to(torch.float32); st=shorter(m); print('loaded in %d s'%(time.time()-t0),flush=True)
     torch.set_num_threads(TH); tm=0.; ts=0.
     for s in range(1,N+1):
-        Q={}; [Q.setdefault((j['voice'],j.get('take') or 'plain'),[]).append(j) for j in jobs if (f"{j['name']}~{s}" not in best if keep else j['name'] not in best or (best[j['name']]['s']<s and (best[j['name']]['ok']<.93 or not .45<best[j['name']]['pace']<1.45)))]
+        Q={}; [Q.setdefault((j['voice'],j.get('take') or 'plain'),[]).append(j) for j in jobs if (f"{j['name']}~{s}" not in best if keep else j['name'] not in best or (best[j['name']]['s']<s and (best[j['name']]['ok']<.93 or best[j['name']]['like']<j.get('least',.55) or best[j['name']].get('off',0)>2.5 or not .45<best[j['name']]['pace']<1.45)))]
         for (v,mood),K in Q.items():
-            x,sr,t=ref(v,mood); P=m.create_voice_clone_prompt(ref_audio=(x,sr),ref_text=t); a,b,_=ref(v,'plain'); e0=E(a,b)
+            x,sr,t=ref(v,mood); P=m.create_voice_clone_prompt(ref_audio=(x,sr),ref_text=t); a,b,_=ref(v,'plain'); e0=E(a,b); K_=known(v)
             for i in range(0,len(K),B):
                 k=K[i:i+B]; t1=time.time(); st.R=[int(P[0].ref_code.shape[0])]*len(k); torch.manual_seed(1000*s+i); o,sr=m.generate_voice_clone(text=[j.get('said') or V.say(j['text']) for j in k],language=['English']*len(k),voice_clone_prompt=P*len(k),max_new_tokens=int(opt.get('most',160))); dt=time.time()-t1; tm+=dt; ts+=sum(map(len,o))/sr
                 for j,y in zip(k,o):
-                    w=j.get('want',j['text']); h=' '.join(q.text for q in W.transcribe(np.pad(librosa.resample(y.astype('f'),orig_sr=sr,target_sr=16000),4000),language='en')[0]).strip(); ok=J.near(re.sub('Shappira','Shapira',w),re.sub('Shap[eir]+a','Shapira',h)); p,sw=V.hz(y,sr); on=np.where(np.abs(y)>np.abs(y).max()*.03)[0]; d=(on[-1]-on[0])/sr; pace=d/(.25+.058*len(w)); like=float(E(y,sr)@e0)
-                    sc=ok*4-2*abs(np.log(max(pace,.05)/(.85 if mood!='quiet' else 1.05)))+(.18*min(sw,5) if mood=='lively' else 0)+3*like; r=dict(ok=round(ok,2),pace=round(pace,2),swing=round(sw,1),hz=round(p),like=round(like,2),secs=round(d,2),s=s,sc=round(sc,2),voice=v,take=mood,heard=h); n=f"{j['name']}~{s}" if keep else j['name']; q=best.get(n)
+                    w=j.get('want',j['text']); h=' '.join(q.text for q in W.transcribe(np.pad(librosa.resample(y.astype('f'),orig_sr=sr,target_sr=16000),4000),language='en')[0]).strip(); ok=J.near(re.sub('Shappira','Shapira',w),re.sub('Shap[eir]+a','Shapira',h)); p,sw=V.hz(y,sr); on=np.where(np.abs(y)>np.abs(y).max()*.03)[0]; d=(on[-1]-on[0])/sr; pace=d/(.25+.058*len(w)); ev=E(y,sr); like=float(ev@(K_[0] if K_ else e0)); off=0 if not K_ or not p else max(0,12*np.log2(K_[1]/p),12*np.log2(p/K_[2]))      # half steps outside of where they usually speak
+                    sc=ok*4-2*abs(np.log(max(pace,.05)/(.85 if mood!='quiet' else 1.05)))+(.18*min(sw,5) if mood=='lively' else 0)+4*like-.25*off; r=dict(off=round(off,1),ok=round(ok,2),pace=round(pace,2),swing=round(sw,1),hz=round(p),like=round(like,2),secs=round(d,2),s=s,sc=round(sc,2),voice=v,take=mood,heard=h); n=f"{j['name']}~{s}" if keep else j['name']; q=best.get(n)
                     if not q or sc>q['sc']: sf.write(f'{D}/{n}.wav',V.whisper_(y,sr) if j.get('whisper') else y,sr); best[n]=r
                     else: q['s']=s
                     print(' ',n,r,flush=True)

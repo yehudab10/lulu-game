@@ -1,0 +1,258 @@
+[
+{
+"name": "shappira_stop-talking",
+"voice": "her",
+"take": "lively",
+"text": "Stop TALKING!"
+},
+{
+"name": "shappira_which-shimon",
+"voice": "her",
+"text": "Which Shimon?"
+},
+{
+"name": "miriam_i-win",
+"voice": "miriam",
+"take": "lively",
+"text": "So I win."
+},
+{
+"name": "miriam_your-turn",
+"voice": "miriam",
+"text": "It's still your turn."
+},
+{
+"name": "elazar_falling",
+"voice": "elazar",
+"take": "lively",
+"text": "I'm not washing, I'm falling!"
+},
+{
+"name": "elazar_fine",
+"voice": "elazar",
+"take": "lively",
+"text": "I'm FINE!"
+},
+{
+"name": "abba_character",
+"voice": "father",
+"take": "lively",
+"text": "Look at this one! This one's got character."
+},
+{
+"name": "abba_coming",
+"voice": "father",
+"take": "lively",
+"text": "Whoever's coming is coming!"
+},
+{
+"name": "ima_washing",
+"voice": "mother",
+"take": "lively",
+"text": "No washing on Chol HaMoed!",
+"said": "No washing on Khol Ha-mo-ed!"
+},
+{
+"name": "yose_character",
+"voice": "yose",
+"text": "That one's got character."
+},
+{
+"name": "yose_gets-wet",
+"voice": "yose",
+"text": "With the part where Abba gets wet."
+},
+{
+"name": "shimon_waved",
+"voice": "shimon",
+"text": "You waved, too."
+},
+{
+"name": "atara_was-that-you",
+"voice": "e_her",
+"text": "Was that YOU?"
+},
+{
+"name": "atara_wall",
+"voice": "e_her",
+"text": "Monday. In the wall. Was that you?"
+},
+{
+"name": "noa_baby",
+"voice": "e_hadas",
+"take": "lively",
+"text": "You were a BABY."
+},
+{
+"name": "noa_sandals",
+"voice": "e_hadas",
+"text": "You owe me two sandals."
+},
+{
+"name": "grandpa_hid",
+"voice": "e_grandpa",
+"text": "Three months I hid, and nobody found me."
+},
+{
+"name": "grandpa_cheating",
+"voice": "e_grandpa",
+"text": "The lamb helped you. That's cheating."
+},
+{
+"name": "uri_scratch",
+"voice": "e_chanan",
+"take": "lively",
+"text": "Not one scratch, Noa! He can't have ONE scratch!"
+},
+{
+"name": "uri_you-can",
+"voice": "e_chanan",
+"text": "You can have a scratch."
+},
+{
+"name": "meryt_one-left",
+"voice": "e_meryt",
+"take": "lively",
+"text": "There's one LEFT? Get it OUT of here!"
+},
+{
+"name": "meryt_onion",
+"voice": "e_meryt",
+"text": "Something came through my wall. It was an onion."
+},
+{
+"name": "paser_sticky",
+"voice": "e_senbi",
+"text": "That's not Noa. Noa's hand's all sticky."
+},
+{
+"name": "paser_grandmother",
+"voice": "e_senbi",
+"text": "You grab like my grandmother."
+},
+{
+"name": "paser_too-early",
+"voice": "e_senbi",
+"take": "lively",
+"text": "Noa always grabs too early."
+},
+{
+"name": "shappira_that-fair",
+"voice": "her",
+"take": "lively",
+"text": "That's not FAIR!"
+},
+{
+"name": "shappira_egg",
+"voice": "her",
+"take": "plain",
+"text": "You're older. White hen, black hen. Whose egg is this?"
+},
+{
+"name": "miriam_left",
+"voice": "miriam",
+"take": "plain",
+"text": "Left hand now. That's the rule."
+},
+{
+"name": "miriam_galil",
+"voice": "miriam",
+"take": "plain",
+"text": "In the Galil that's only half."
+},
+{
+"name": "miriam_ate-it",
+"voice": "miriam",
+"take": "lively",
+"text": "He ATE it!"
+},
+{
+"name": "elazar_cousin",
+"voice": "elazar",
+"take": "plain",
+"text": "My cousin did it last year."
+},
+{
+"name": "elazar_all-the-way",
+"voice": "elazar",
+"take": "plain",
+"text": "So he's all the way up there,"
+},
+{
+"name": "elazar_shoo",
+"voice": "elazar",
+"take": "lively",
+"text": "And he goes: Shoo! SHOO!"
+},
+{
+"name": "elazar_black-ones",
+"voice": "elazar",
+"take": "plain",
+"text": "What black ones?"
+},
+{
+"name": "abba_later",
+"voice": "father",
+"take": "plain",
+"text": "Leave it. I'll need it later."
+},
+{
+"name": "abba_goat",
+"voice": "father",
+"take": "lively",
+"text": "A goat! I KNEW it was a goat!"
+},
+{
+"name": "ima_sandals",
+"voice": "mother",
+"take": "plain",
+"text": "He can't find his sandals. You've got time."
+},
+{
+"name": "ima_its-done",
+"voice": "mother",
+"take": "quiet",
+"text": "When it goes wrong, it's done.",
+"whisper": true
+},
+{
+"name": "yose_now",
+"voice": "yose",
+"take": "quiet",
+"text": "NOW. Come on!",
+"whisper": true
+},
+{
+"name": "shappira17_not-cheating",
+"voice": "grown",
+"take": "quiet",
+"text": "You're not even cheating.",
+"whisper": true
+},
+{
+"name": "miriam18_a-minute",
+"voice": "miri",
+"take": "quiet",
+"text": "Give me a minute.",
+"whisper": true
+},
+{
+"name": "miriam18_eyes",
+"voice": "miri",
+"take": "quiet",
+"text": "Look at me. Not at the stones.",
+"whisper": true
+},
+{
+"name": "shimon60_waved",
+"voice": "oldshimon",
+"take": "plain",
+"text": "And you waved."
+},
+{
+"name": "shimon_only-thing",
+"voice": "shimon",
+"take": "plain",
+"text": "It was the only thing anybody ever brought me."
+}
+]

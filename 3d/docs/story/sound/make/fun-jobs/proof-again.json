@@ -1,0 +1,44 @@
+[
+{
+"name": "elazar_cousin",
+"voice": "elazar",
+"take": "lively",
+"text": "My cousin did it last year."
+},
+{
+"name": "elazar_all-the-way",
+"voice": "elazar",
+"take": "lively",
+"text": "So he's all the way up there,"
+},
+{
+"name": "elazar_black-ones",
+"voice": "elazar",
+"take": "lively",
+"text": "What black ones?"
+},
+{
+"name": "elazar_fine",
+"voice": "elazar",
+"take": "lively",
+"text": "I'm FINE!"
+},
+{
+"name": "shimon_waved",
+"voice": "shimon",
+"take": "plain",
+"text": "You waved, too."
+},
+{
+"name": "miriam_ate-it",
+"voice": "miriam",
+"take": "lively",
+"text": "He ATE it!"
+},
+{
+"name": "paser_too-early",
+"voice": "e_senbi",
+"take": "plain",
+"text": "Noa always grabs too early."
+}
+]
