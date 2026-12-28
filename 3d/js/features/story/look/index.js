@@ -25,7 +25,7 @@ export const TIERS = {
 };
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** small ones: their own body throws their shadow, no second one is fetched for it */
-const LIGHT = new Set(["yose1", "maid", "oldman"]);
+const LIGHT = new Set(["yose1", "maid", "oldman", "kohen", "torchman", "levi"]);
 export async function makeLook(renderer, { tier = "medium", base = "assets/story/", width = innerWidth, height = innerHeight, ratio = devicePixelRatio, fov = 38, scene = null, own = true, surf = "surf/surf", things = "things/things", late = false, /* nothing over the finished picture: for places that bring their own */ flat = false } = {}) {
     LATE.on = late;
     const T = flat ? { ...TIERS[tier], post: false, dof: false } : TIERS[tier], S = scene || new THREE.Scene(), cam0 = new THREE.PerspectiveCamera(fov, width / height, .08, 260), pr = Math.min(T.ratio, ratio), keep = { ratio: renderer.getPixelRatio(), cs: renderer.outputColorSpace, auto: renderer.autoClear, tone: renderer.toneMapping, size: renderer.getSize(new THREE.Vector2()) }; if (own) { renderer.setPixelRatio(pr); renderer.setSize(width, height, false); } const buf = renderer.getDrawingBufferSize(new THREE.Vector2()), pw = own ? width * pr | 0 : buf.x, ph = own ? height * pr | 0 : buf.y; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping;
