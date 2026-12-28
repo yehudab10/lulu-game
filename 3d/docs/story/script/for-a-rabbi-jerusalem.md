@@ -4,7 +4,7 @@
 
 **1. May it be shown?**
 We'd like to show the Beis Hamikdash as this family sees it from their roof: from outside only, about 300 meters away, its back and its long side. Never the inside, no avodah, no vessels, no Kohen Gadol. The measures follow Middos as well as we understand it.
-Shulchan Aruch, Yoreh De'ah 141:8, says that one may not make a house in the form of the Heichal with its measures. *Does that apply to a picture on a screen, or to a model that exists only in a computer? Would it help if only the side that one sees were made, or if the measures were deliberately not exact?*
+Shulchan Aruch, Yoreh De'ah 141:8, says that one may not make a house in the form of the Heichal, by the measure of its height, length and width, nor a porch like the Ulam or a courtyard like the Azarah (from Rosh Hashana 24a, Avodah Zarah 43a). *Does that apply to a picture on a screen, or to a model that exists only in a computer?* We've seen that the Shach there (33) allows it when it's changed a little. *Is it enough if we change the measures slightly, or make only the side that one sees?*
 *If it may not be shown:* one sees only the light, and the faces of the people looking at it.
 
 **2. May it be shown burning?**
@@ -12,15 +12,17 @@ From the same roof, at night, from far away, for about twenty seconds, in comple
 *If not:* one sees only the faces.
 
 **3. May she bake bread on that night, and may they eat it?**
-This is the heart of the story. For months nobody has been able to bake, because hungry armed men would have smelled the bread. On this night the whole town smells of fire, so it's the only night on which nobody can smell it. After nightfall, as Shabbos goes out, the daughter bakes one loaf from the last of the wheat, and shares it with her little brother, her mother and the neighbors. They're starving. Nobody is glad. One doesn't see havdalah.
+This is the heart of the story. For months nobody has been able to bake, because hungry armed men would have smelled the bread. On this night the whole town smells of fire, so it's the only night on which nobody can smell it. A baraisa there says that it was Motzaei Shabbos; so nothing is done before nightfall. Then the daughter bakes one loaf from the last of the wheat, and shares it with her little brother, her mother and the neighbors. They're starving. Nobody is glad. One doesn't see havdalah.
 *Is there something in this that's wrong or that hurts? If so:* it could be the next night, while it's still burning. Or there's no bread.
 
 **4. The joy on Sukkos.**
-In the good year one sees the light of the Simchas Beis HaShoeva fall into the family's courtyard, and hears flutes and voices from afar. They sort wheat by that light, because the Gemara says a woman could (Sukkah 53a). On the roofs men sing and everybody claps. No woman sings.
-*Is that a worthy way to show it? May they really sort wheat in Chol HaMoed, a sieve full for the next day's bread, or should they only let the grains run through their fingers?*
+In the good year one sees the light of the Simchas Beis HaShoeva fall into the family's courtyard, and hears flutes and voices from afar. The Gemara says that a woman could sort wheat by that light (Sukkah 53a), and Tosafos explain that she only could have. So our mother holds up one grain and says, "One could sort by this." "Then why don't we?" asks the girl. "It isn't ours, that light." They've sorted by a small lamp before.
+Nine years later, in the night of the burning, there's a light over the courtyard again. The girl says, "It isn't ours, that light." The mother says, "No. Sort." They're starving.
+On the roofs men sing and everybody claps. No woman sings.
+*Is that a worthy way to show the joy? Is the second scene right? And may they sort a sieve full of wheat in Chol HaMoed, by their own lamp, for the next day's bread?*
 
 **5. Two people who aren't simply good or bad.**
-A young Kohen carries oil for the lamps as a boy. In the siege he's one of the armed men who search houses for food. He finds this family's wheat, and says to the others, "Empty."
+A young Kohen of sixteen carries oil for the lamps. In the siege he's one of the armed men who search houses for food. He finds this family's wheat, and says to the others, "Empty."
 And there's a neighbor called Shimon with whom nobody on the street speaks; nobody remembers why. Once a loaf went to him by mistake, instead of to another Shimon. It's meant to make one think of Kamtza and Bar Kamtza, without anybody saying so.
 *May we tell it like that?*
 

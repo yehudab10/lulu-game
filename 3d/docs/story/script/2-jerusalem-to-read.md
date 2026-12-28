@@ -48,15 +48,21 @@ It was the wrong Shimon. "What did he ever do to you, anyway?" asks Mother. Fath
 
 You go. You hold the button and tell him as much as you can. He understands in any case. He cuts the loaf through the middle, quite exactly, and gives you one half. "Tell him it was only half a mistake."
 
-**That night** you're all sitting in the dark courtyard. "Now," says Miriam. "Look at the wall."
-
-And light comes over the roofs, as if somebody were pouring it. It runs down the stones, golden, and finds the cistern and the sacks and your feet. Up on the mountain they've lit the lamps.
-
-Mother has the sieve ready. By this light one can sort wheat. The grains run through your fingers. "You can tell by sight or by touch," she says. "By sight's quicker."
+**That night** you're sitting in the dark courtyard with Mother and the big sieve, by a small clay lamp, sorting wheat for tomorrow. The grains run through your fingers. "You can tell by sight or by touch," she says. "By sight's quicker."
 
 "Why learn the other one, then?"
 
 "Because."
+
+"Now," says Miriam. "Look at the wall."
+
+And light comes over the roofs, as if somebody were pouring it. It runs down the stones, golden, and finds the cistern and the sacks and your feet. Up on the mountain they've lit the lamps.
+
+Mother holds one single grain up between two fingers. "Look at that," she says. "One could sort by this."
+
+"Then why don't we?"
+
+"It isn't ours, that light."
 
 **Elazar** from around the corner comes running. He's sixteen and a Kohen, and this year he was allowed to carry the oil up the ladder. His arms shine up to the elbows. "One sees everything from up there," he says. "Every courtyard." He pulls you all up to the roof. There it is again, from the same spot, in the middle of the night, dark against a sky like day, and one edge is a line of gold. This time you really look.
 
@@ -118,7 +124,11 @@ Mother comes to the door, holding on to the wall. She's a baker's wife. She draw
 
 "The whole town smells of fire," she says. "You could bake."
 
-You sort the wheat, all that's left. By sight. One can see every grain. You knead one loaf. You press it onto the hot wall and hold it and let go. Yose's humming Father's song in front of the oven, with the three wrong notes. He doesn't know they're wrong.
+You sit down with the sieve. All that's left. One can see every grain. But your hand lies still. "It isn't ours, that light," you say.
+
+"No," says Mother. And after a while, "Sort."
+
+You sort by sight. You knead one loaf. You press it onto the hot wall and hold it and let go. Yose's humming Father's song in front of the oven, with the three wrong notes. He doesn't know they're wrong.
 
 "Is it Sukkos?" asks Mother.
 
@@ -156,4 +166,4 @@ You turn the stone. It limps, and now it flickers as well. Light, dark. Light, d
 
 **What one sees:** the Beis Hamikdash, from this family's roof and as it's described in the sources: at sunrise, by lamplight, and burning, from afar. **What one never sees:** the inside, the avodah, a soldier's face. Anybody dying. There's no speech about it, and nobody says whose fault it was.
 
-**What's true:** that in those nights there wasn't a courtyard in Jerusalem that wasn't lit is in the Mishnah. That a woman could sort wheat by that light is in the Gemara. That Jews fought Jews in the town and burned the grain is in the Gemara, too. The bakery, both Shimons and the bread in that night are ours.
+**What's true:** that in those nights there wasn't a courtyard in Jerusalem that wasn't lit is in the Mishnah. That a woman could sort wheat by that light is in the Gemara, and Tosafos say that she only could have, because it wasn't hers to use. That Jews fought Jews in the town and burned the grain is in the Gemara, too. The bakery, both Shimons and the bread in that night are ours.

@@ -206,7 +206,15 @@ Father takes the half loaf and turns it around, and looks at the cut. He opens h
 
 **She wants:** nobody to go to sleep. Ever.
 
-It gets dark, as it does every evening. The courtyard is a well with a bit of sky on top. The cistern, the steps to the roof, sacks. People talk softly. Miriam's sitting next to her.
+It gets dark, as it does every evening. The courtyard is a well with a bit of sky on top. The cistern, the steps to the roof, sacks. Mother has the big sieve on her lap and a small clay lamp beside her: flour for tomorrow's bread, nineteen people.
+
+**You do:** sort wheat. The grains run through her fingers in the little light. A small stone, a grain of something else, a bit of straw: pick it out, let the good ones run. Hold and they stop; let go and they run on. It's beautiful, and one could do it for hours. *(It should feel that way. The player needs it again.)*
+
+> **MOTHER:** You can tell by sight or you can tell by touch. By sight's quicker.
+> 🔊 **SHAPPIRA:** Why learn the other one, then?
+> **MOTHER:** Because.
+
+People talk softly. Miriam's sitting next to her.
 
 > 🔊 **MIRIAM:** Now. Look at the wall. Not up. At the WALL.
 
@@ -216,15 +224,13 @@ Up on the mountain they've lit the lamps. One doesn't see them from here. One do
 
 And music, far off: flutes, cymbals, a lot of people.
 
-Mother has the big sieve on her lap already, and a sack beside her. She's the only one who's been waiting for the light for practical reasons.
+One can see every pore in the stones. Beside it the little lamp looks like nothing. Mother takes one single grain out of the sieve and holds it up between two fingers.
 
-> **MOTHER:** Well? One can see. Come here.
+> **MOTHER:** Look at that. One could sort by this.
+> 🔊 **SHAPPIRA:** Then why don't we?
+> 🔊 **MOTHER:** It isn't ours, that light.
 
-**You do:** sort wheat. The grains run through her fingers in the gold light. A little stone, a grain of something else, a bit of straw: pick it out, let the good ones run. Hold and they stop; let go and they run on. It's beautiful, and one could do it for hours. *(It should feel that way. The player needs it again.)*
-
-> **MOTHER:** You can tell by sight or you can tell by touch. By sight's quicker.
-> 🔊 **SHAPPIRA:** Why learn the other one, then?
-> **MOTHER:** Because.
+She puts the grain back, and pushes the sieve away. For tonight that's enough.
 
 Mother spins while she watches, a thin blue thread, for Father's tzitzis; that's allowed in these days. The stone limps. Yose is asleep on a sack, with his mouth open and flour in his ears.
 
@@ -270,7 +276,7 @@ It stays dark.
 
 *(Don't stop here. One breath, and on.)*
 
-*From:* that this was in every night of Chol HaMoed, not on Shabbos or Yom Tov, and everybody came to see and hear (Rambam, Lulav 8:12–14), and the two trumpets at cockcrow (Sukkah 51a–b) · spinning blue thread for one's own tzitzis in the middle days (Moed Katan 19a) · sleeping in the sukkah (Sukkah 26a, 28a) · sukkos on roofs (Nechemiah 8:16) · that one heard it as far as Yericho (Tamid 3:8) · the lamps, the young Kohanim with the jugs of oil, and that there wasn't a courtyard in Jerusalem that wasn't lit (Sukkah 5:2–3) · that a woman could sort wheat by it, and that they didn't sleep but dozed on each other's shoulders (Sukkah 53a).
+*From:* that this was in every night of Chol HaMoed, not on Shabbos or Yom Tov, and everybody came to see and hear (Rambam, Lulav 8:12–14), and the two trumpets at cockcrow (Sukkah 51a–b) · spinning blue thread for one's own tzitzis in the middle days (Moed Katan 19a) · sleeping in the sukkah (Sukkah 26a, 28a) · sukkos on roofs (Nechemiah 8:16) · that one heard it as far as Yericho (Tamid 3:8) · the lamps, the young Kohanim with the jugs of oil, and that there wasn't a courtyard in Jerusalem that wasn't lit (Sukkah 5:2–3) · that a woman could sort wheat by it (Sukkah 53a); that she only could have, because the light belonged to the Beis Hamikdash (Tosafos there) · that they didn't sleep but dozed on each other's shoulders (Sukkah 53a).
 *Ours:* the singing from the roofs; that Elazar could see the courtyards; the clasp around two girls.
 
 ⟲ *If the music may not be heard:* only the clapping from the roofs.
@@ -526,7 +532,12 @@ Shappira turns around to her.
 
 Neither of them says anything else about it. There isn't anything else.
 
-**You do:** sort the wheat. All of it that's left; two handfuls, in the big sieve, on her knees in the courtyard, in the golden light. **By sight.** One can see every grain. It's the same light, the same sieve, and the grains run just the way they did. *"By sight's quicker."*
+**You do:** sort the wheat. All of it that's left; two handfuls, in the big sieve, on her knees in the courtyard, in the golden light. **By sight.** One can see every grain. It's the same light, the same sieve, and the grains run just the way they did.
+
+But first her hand lies still on the wheat.
+
+> 🔊 **SHAPPIRA:** It isn't ours, that light.
+> 🔊 **MOTHER:** No. *(after a while)* Sort.
 
 Grind it: two stones, around, around. Water from the cistern. Dough, as big as a fist, and one kneads it as if it were for nineteen people.
 
@@ -702,7 +713,7 @@ The stone. She has it in her fist. There's no wool; she just puts it on the flat
 
 > Shappira, her family, Miriam, Elazar and both Shimons are made up.
 > In those nights on Sukkos the lamps on the mountain were so bright that there wasn't a courtyard in Jerusalem that wasn't lit. The Mishnah says so (Sukkah 5:3).
-> In that light, says the Gemara, a woman could sort wheat (Sukkah 53a).
+> In that light, says the Gemara, a woman could sort wheat (Sukkah 53a). Tosafos say that she only could have: the light wasn't hers to use.
 > Nine years later the Romans took the town. Before they broke through, Jews had fought Jews in it and burned the grain. Both the Gemara and Josephus tell it.
 > The Beis Hamikdash burned on the ninth and tenth of Av. Many people died, many were sold as slaves, and some were let go. We don't show a number.
 > Bread baked in that night: that's ours. We don't know of any.

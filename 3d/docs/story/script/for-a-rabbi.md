@@ -92,8 +92,8 @@ A baker's family, first on Sukkos in a good year, then nine years later in the l
 *If no:* one never sees smoke.
 
 **5. Chol HaMoed.**
-*Now:* the baker bakes and sells for the festival, with one shutter open and one shut. The mother spins blue thread for her husband's tzitzis (Moed Katan 19a). In the evening they sort wheat by the light, following the Gemara (Sukkah 53a), a sieve full, for the next day's bread. The girls play with pebbles.
-*If sorting wheat isn't right for them:* one sees that one could do it: they let the grains run through their fingers.
+*Now:* the baker bakes and sells for the festival, with one shutter open and one shut. The mother spins blue thread for her husband's tzitzis (Moed Katan 19a). In the evening they sort a sieve full of wheat for the next day's bread, by a small lamp. When the great light comes, the mother says that one could sort by it, and that it isn't theirs (Sukkah 53a, with Tosafos). In the night of the burning they do. The girls play with pebbles.
+*If sorting isn't right in Chol HaMoed:* the sieve stands ready, and they only talk about it.
 
 **6. The sukkah.**
 *Now:* the whole roof is one, with the guests in it. The father lays his bread aside until he's up there. The men doze in it; women and children sit along the open side.
