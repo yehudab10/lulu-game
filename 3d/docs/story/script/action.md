@@ -59,7 +59,7 @@ Then, as written, Noa asks, and Atara has to tell her that Paser died.
 
 - **The knack:** step on one sleeper and they all turn over, and the gaps move. For Miriam too.
 - **Miriam cheats:** she yells "Now!" when she's already running. When she's losing, her foot hurts, and whoever stops to help has lost.
-- **Goes wrong:** into a blanket on a line ("Good morning!"), into somebody's lunch. **They never touch the sukkah:** no wall, no branch, no decoration.
+- **Goes wrong:** into a blanket put up as a screen between two sleepers ("Good morning!"), never a washing line, into somebody's lunch. **They never touch the sukkah:** no wall, no branch, no decoration.
 
 **Swallows the sleepers toy.** One run on the straight way, more if one likes. Every roof has its edge, and one can't get off it.
 **Cost:** dressing two roofs, about a day. **Cheaper:** our roof, stairs, yard and back.
