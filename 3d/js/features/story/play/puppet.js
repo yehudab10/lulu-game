@@ -6,14 +6,14 @@
 import * as THREE from "three";
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), ONE = V(1, 1, 1);
 /** the doll's faces in the look's moods; a string that begins with "!" is one of grimace.js; "ha" laughs out loud (laugh.js) */
-const FACES = { grin: "happy:.55 almostLaughing:.45", laugh: "ha", shout: "triumphant:.8", oh: "asking:.9 awe:.5", cross: "outraged:.75", shut: "laughShut:.55", squint: "stubborn:.7 asking:.2", tongue: "!tongue", cheeks: "!cheeks", crossed: "!cross", lids: "!lids", pig: "!pig", holding: "!holding", gloat: "gloating", innocent: "innocent", sour: "itches:.45 stubborn:.4", sad: "asking:.5 grief:.45", dark: "afraid:.5" };
+const FACES = { grin: "happy:.55 almostLaughing:.45", laugh: "ha", shout: "triumphant:.8", oh: "asking:.9 awe:.5", cross: "outraged:.75", shut: "laughShut:.55", squint: "stubborn:.7 asking:.2", tongue: "!tongue", cheeks: "!cheeks", crossed: "!cross", holding: "!holding", gloat: "gloating", innocent: "innocent", sour: "itches:.45 stubborn:.4", sad: "asking:.5 grief:.45", dark: "afraid:.5" };
 const mix = s => Object.fromEntries(s.split(" ").map(q => { const [k, w] = q.split(":"); return [k, w ? +w : 1]; }));
 let fun = null; /** the faces and the laughing, fetched while the game before it is still going on or it's dark */
 export const funReady = () => fun || (fun = Promise.all([import("../look/grimace.js"), import("../look/laugh.js")]).then(([g, l]) => (fun.it = { ...g, ...l })).catch(() => null));
 funReady.it = () => fun && fun.it;
 /** p = what the stage has of somebody (G.her.p, G.folk.get(id).p). base: how they feel when nothing happens */
 export function puppet(p, { base = "content:.4", close = false } = {}) {
-    if (p.now || !p.actor || !p.actor.rig) return p; if (p.strings) return p.strings;
+    if (p.now || !p.actor || !p.actor.rig) { p.elbow = p.elbow || {}; return p; } if (p.strings) return p.strings;
     const a = p.actor, k = a.k, now = { hip: 0.86, lean: 0, side: 0, twist: 0, handL: [0.25, -0.02, 0.06], handR: [0.25, -0.02, 0.06], footL: [0.09, 0, 0], footR: [0.09, 0, 0] }, body = { rotation: { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } }, position: V() }, world = { L: null, R: null, l: null, r: null }, at = { L: V(), R: V() }, pt = { L: V(), R: V() }, mode = { L: "", R: "" }, SIDE = { L: ["R", -1], R: ["L", 1] }, tipped = V();
     let free = false, prone = 0, face = "plain", left = 0, out = null, grim = null, wasFoot = false, on = false, jolt = null; if (fun && fun.it && close) fun.it.funny(a);
     const calm = () => { if (grim) grim.out(); grim = null; if (out) out.out(); out = null; a.feel(mix(me.base)); };

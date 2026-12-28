@@ -11,7 +11,7 @@ module.exports = {
     // ── from the flour to the field ──
     // (the shortest way: he touches nothing he needn't. How long it is = the bot's own clock, and for every line the time it takes to read it)
     const clock = [], tick = async s => clock.push([s, ...JSON.parse(await K.L(`JSON.stringify([__story.T.time, __bot.log.filter(l => l.length === 2).reduce((n, l) => n + 0.7 + l[1].length * 0.055, 0)])`))]), said = async l => K.L(`__bot.log.some(q => ${JSON.stringify(l)}.some(x => String(q[1]).includes(x)))`); await tick(order[0][0]);
-    for (const s of order[0].slice(1)) { if (!await K.play(`__story.at === "jerusalem2/${s}"`, `on to ${s}`, 300, { pick: 0, tell: 4 })) return fine("no trouble as far as that"); await tick(s); }
+    for (const s of order[0].slice(1)) { if (!await K.play(`__story.at === "jerusalem2/${s}"`, `on to ${s}`, 300, { pick: 0, tell: 4, avoid: "Help Abba bake" })) return fine("no trouble as far as that"); await tick(s); }
     const D = clock.map((c, i) => [c[0], i + 1 < clock.length ? clock[i + 1][1] - c[1] + clock[i + 1][2] - c[2] : 0]), whole = D.reduce((n, d) => n + d[1], 0); console.log(`    the shortest way: ${(whole / 60).toFixed(1)} min · ` + D.map(d => `${d[0]} ${Math.round(d[1])}`).join(" · "));
     t.check("whoever leaves everything alone hears what's for them: he fell twice, and it's still her turn", await said(["He fell in your yard today"]) && await said(["It's still your turn"]) && !await said(["Who's holding his ladder?", "And nobody got wet!", "You said he never stops talking", "And you waved"]), await K.L(`JSON.stringify(__story.G.facts)`));
     t.check("the cloak went to Miriam: it's she who's out here", await K.L(`__story.G.who`) === "miri", await K.L(`__story.G.who`));

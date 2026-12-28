@@ -13,7 +13,7 @@ export function makeOven({ song = SONG["song-father"], dough = 9, lead = 1.2, ea
     return Object.assign(S, {
         /** in: { edge: she pressed now, y: the thumb down } → what happened now: [["round"], ["sour", which], ["stop"], ["goes on"], ["take", how, slot], ["on", slot], ["empty"], ["leave"], ["end"]] */
         step(dt, { edge = false, y = 0 } = {}) {
-            const E = []; if (S.phase === "over") return E; S.t += dt; S.idle = edge ? 0 : S.idle + dt; S.alone = S.idle > own; S.off = y > 0.6 ? S.off + dt : 0; if (S.off > 0.55) { S.phase = "over"; return [["leave"]]; }
+            const E = []; if (S.phase === "over") return E; S.t += dt; S.idle = edge ? 0 : S.idle + dt; S.alone = S.idle > own; if (S.idle > own + 16) S.dough = 0; /* (whoever only looks on has seen it: what hangs there is still taken off, and then it's done) */ S.off = y > 0.6 ? S.off + dt : 0; if (S.off > 0.55) { S.phase = "over"; return [["leave"]]; }
             for (const l of S.wall) { l.t += dt; if (l.due !== null) l.due += dt; }
             // he sings (or he's talking)
             if (S.stopped > 0) { if ((S.stopped -= dt) <= 0) { S.stopped = 0; E.push(["goes on"]); } } else {
