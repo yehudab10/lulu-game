@@ -112,3 +112,16 @@ export function torchHand(a, things, { s = "R", fire = null, first = 0, every: o
     return { torch: m, out() { stop(); m.removeFromParent(); fire && fire.out(first); a.arm(s, "hang"); } };
 }
 const TAU_ = Math.PI * 2;
+const both = (a, x, y, z, f, p, o = {}) => { for (const [s, g] of [["L", 1], ["R", -1]]) a.arm(s, "own", { slow: .7, at: v(g * x * a.k, (y + (g > 0 ? .012 : 0)) * a.k, z * a.k), grip: .2, thumb: .2, elbow: [g * .8, -1, -.3], q: a.handTurn(s, [g * f[0], f[1], f[2]], [g * p[0], p[1], p[2]]), ...o }); };
+/** leans on a rail: both hands on it. y = its top above their feet, z = how far ahead of them (metres). They look down over it (a.lookAt is yours). → { out } */
+export function atRail(a, { y = 1.05, z = .36 } = {}) { const k = a.k; both(a, .20, Math.min(y / k + .035, 1.44), Math.max(.27, z / k - .055), [-.25, -.22, 1], [0, -1, -.1], { grip: .42, thumb: .3 }); a.lean = .12; return { out() { a.arm("both", "hang"); a.lean = 0; } }; }
+/** claps, in time: tempo a minute, or c.hit() for each clap you count yourself (then tempo 0). c.on = false: she holds her hands together and listens. → { tempo, on, hit, out } */
+export function clap(a, { tempo = 92, on = true, high = 1.16, onClap } = {}) {
+    let t = a.s % 1, w = on ? 1 : 0, kick = 0, was = 0; both(a, .035, high, .30, [-.10, .75, .60], [-1, .05, 0]); const H = a.arms, c = { tempo, on, hit() { kick = 1; }, out() { stop(); a.arm("both", "hang"); } };
+    const stop = every(a, dt => { t += dt * c.tempo / 60; kick = Math.max(0, kick - dt * 3.4); w += ((c.on ? 1 : 0) - w) * (1 - Math.exp(-dt * 4)); const f = t % 1, open = Math.max(c.tempo ? (f < .14 ? 0 : Math.sin((f - .14) / .86 * Math.PI) ** .8) : 0, kick > .02 && kick < .9 ? Math.sin(kick * Math.PI) : 0) * w; if (c.tempo && was > f && c.on) onClap && onClap(); was = f; const d = .030 + .085 * open + .012 * (1 - w); if (H.L.at) H.L.at.set((d + .006) * a.k, (high + .02 * open + .012) * a.k, .30 * a.k); if (H.R.at) H.R.at.set(-d * a.k, (high - .02 * open) * a.k, .305 * a.k); }); return c;
+}
+/** both arms up in the air, for joy; they move a little to the beat. (Held the way the sleeves have fallen for real: tops.py › "up". Anywhere between that and the next way they'd crumple) */
+export function cheer(a, { tempo = 92 } = {}) {
+    let t = a.s % 1; const S = a.sh.map(x => x * .01), l = a.rig.arm.L, u = [.17, .93, .315], f = [-.26, .85, .458], at = [0, 1, 2].map(i => S[i] + u[i] * l.l0 + f[i] * l.l1), k = a.k; for (const [s, g] of [["L", 1], ["R", -1]]) a.arm(s, "own", { slow: .8, at: v(g * at[0], at[1], at[2]), grip: .15, thumb: .15, elbow: [g, .15, -.25], q: a.handTurn(s, [-g * .10, .97, .20], [-g * .55, -.05, .80]) }); a.lean = -.05;
+    const stop = every(a, dt => { t += dt * tempo / 60; const b = Math.sin(t * Math.PI); for (const [s, g] of [["L", 1], ["R", -1]]) if (a.arms[s].at) a.arms[s].at.set(g * at[0] + .018 * b * k, at[1] - .012 * k * (1 - Math.abs(b)), at[2] + .010 * b * g * k); a.heave = -.014 * (1 - Math.abs(b)); }); return { out() { stop(); a.lean = a.heave = 0; a.arm("both", "hang"); } };
+}

@@ -1,0 +1,5 @@
+{"kohen": ["kohen", "hang", 640], "kohen_wood": ["kohen", "carry", 640],
+ "levi_kinnor": ["levi", "kinnor", 640], "levi_nevel": ["father", "nevel", 640], "levi_chalil": ["elazar25", "chalil", 620], "levi_cymbal": ["levi", "cymbal", 620], "levi_trumpet": ["father", "trumpet", 620],
+ "dancer_torch": ["torchman", "torch", 640], "dancer_torch2": ["shimonold", "torch", 640], "dancer_up": ["oldman", "cheer", 620], "man_clap": ["father", "clap", 620], "man_up": ["elazar25", "cheer", 620],
+ "woman_rail": ["mother", "rail", 640], "woman_clap": ["mama", "clap", 640], "oldwoman_rail": ["neighbor", "rail", 620], "girl_rail": ["miriam18", "rail", 620], "girl_clap": ["shappira", "clap", 600], "child_rail": ["miriam", "rail", 600],
+ "boy_ladder1": ["elazaroil", "ladder&at=8.5", 640], "boy_ladder2": ["elazaroil", "ladder&at=9.5", 640]}

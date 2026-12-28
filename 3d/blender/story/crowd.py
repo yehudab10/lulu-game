@@ -18,23 +18,28 @@ def read(p):
     return m, dict(X=g('pos').reshape(N, 4)[:, :3] / m['q'], K=g('pos').reshape(N, 4)[:, 3].astype(int), N=g('nrm').reshape(N, 4)[:, :3] / 127., uv=g('uv').reshape(N, 2) / 65535., bi=g('bi').reshape(N, 4).astype(int), bw=g('bw').reshape(N, 4) / 255., T=g('idx').reshape(-1, 3).astype(int))
 def rotz(t): c, s = np.cos(t), np.sin(t); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
 def rotx(t): c, s = np.cos(t), np.sin(t); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-def make(who, tris, src, cloth=False):
+def make(who, tris, src, cloth=False, posed=None):
     m, D = read(f'{src}/{who}_s'); J = m['J']; k = m['k']; X, N = D['X'].copy(), D['N'].copy(); names = [b[0] for b in m['bones']]; W = np.zeros((len(X), len(names))); np.add.at(W, (np.arange(len(X))[:, None], D['bi']), D['bw'])
     # ---- arms down, a little bent
     a, e = np.array(J['arm']), np.array(J['elbow']); t = np.arctan2(e[0] - a[0], -(e[1] - a[1])) - np.radians(7)
-    for s, sg in (('L', 1), ('R', -1)):
+    for s, sg in (('L', 1), ('R', -1)) if posed is None else ():
         up = [i for i, n in enumerate(names) if n in ('arm' + s, 'sla' + s)]; lo = [i for i, n in enumerate(names) if n.endswith(s) and n[:3] in ('for', 'slf', 'han', 'ind', 'mid', 'rin', 'lit', 'thu')]; R1 = rotz(-t * sg); pa, pe = a * [sg, 1, 1], e * [sg, 1, 1]; e2 = pa + R1 @ (pe - pa); R2 = rotx(-.42) @ R1
         wu, wl = W[:, up].sum(1)[:, None], W[:, lo].sum(1)[:, None]; X0 = X.copy(); X = X * (1 - wu - wl) + (pa + (X0 - pa) @ R1.T) * wu + (e2 + (X0 - pe) @ R2.T) * wl; N = N * (1 - wu - wl) + N @ R1.T * wu + N @ R2.T * wl
+    if posed is not None:          # (crowd_mount.py: they stand as they stood on the bench, in the middle of what they do)
+        X = posed.copy(); Tf = D['T']; fn_ = np.cross(X[Tf[:, 1]] - X[Tf[:, 0]], X[Tf[:, 2]] - X[Tf[:, 0]]); _, same = np.unique(np.round(X * 25).astype(int), axis=0, return_inverse=True); same = same.ravel(); A_ = np.zeros((same.max() + 1, 3)); [np.add.at(A_, same[Tf[:, i]], fn_) for i in range(3)]; Ni = A_[same]; bad = np.linalg.norm(Ni, axis=1) < 1e-6; Ni /= np.linalg.norm(Ni, axis=1)[:, None] + 1e-9; N = np.where(bad[:, None], N, Ni)
+        if cloth or 'hat' in m['parts'] or 'veil' in m['parts']:          # the head under its cloth: well under it, or thinning brings the forehead through
+            e0 = np.mean([X[m['parts'][q][0]:sum(m['parts'][q][:2])].mean(0) for q in ('eyeL', 'eyeR')], 0); i0, c0 = m['parts']['head'][:2]; q = X[i0:i0 + c0]; mid = np.array([e0[0], e0[1], q[:, 2].mean()]); w_ = np.clip((q[:, 1] - e0[1] - 3.2 * k) / (2.2 * k), 0, 1)[:, None]; X[i0:i0 + c0] = q + (mid - q) * .30 * w_
     # ---- the picture, melted: a color for every corner of the full shape, darker where it's closed in
     c = np.asarray(Image.open(f'{src}/{who}_c.webp').convert('RGB'), np.float32) / 255.; o = np.asarray(Image.open(f'{src}/{who}_ca.webp').convert('L').resize((c.shape[1], c.shape[0])), np.float32) / 255.; soft = np.stack([gaussian_filter(c[..., q], 5) for q in range(3)], -1); os_ = gaussian_filter(o, 4); h, w = o.shape
     px, py = np.clip((D['uv'][:, 0] * w).astype(int), 0, w - 1), np.clip((D['uv'][:, 1] * h).astype(int), 0, h - 1); col = soft[py, px]; ao = os_[py, px]; part = np.zeros(len(X), int); drop = np.zeros(len(X), bool); hd = m['parts']['head']; near = np.arange(len(X)) < hd[1]; col[near] = (c[py, px] * .5 + soft[py, px] * .5)[near]
+    if posed is not None: q = col[near]; b_ = np.median(q[q.mean(1) > np.percentile(q.mean(1), 45)], 0); beard = q.mean(1) < b_.mean() * .45; q = q + (b_ - q) * np.where(beard, .08, .42)[:, None]; col[near] = q; ao[near] = np.maximum(ao[near], .86)          # (a face of forty corners: what was soft shade on the real one would be a scowl)
     for i, (n, (i0, cnt, *_)) in enumerate(m['parts'].items()):
         part[i0:i0 + cnt] = i
-        if n in DROP or n.startswith(('eye', 'uparm')) or (n in ('kerchief', 'ktail', 'ktail2') and not cloth) or (n == 'locks' and cloth) or (n.startswith('puff') and who in ('orocloak', 'vellida')): drop[i0:i0 + cnt] = True
+        if n in DROP or n.startswith(('eye', 'uparm') if posed is None else ('eye',)) or (n in ('kerchief', 'ktail', 'ktail2') and not cloth) or (n == 'locks' and cloth) or (n.startswith('puff') and who in ('orocloak', 'vellida')): drop[i0:i0 + cnt] = True
         if n in ('skirt', 'apron') and who == 'orocloak': drop[i0:i0 + cnt] = (X[i0:i0 + cnt, 2] < 3.) & (X[i0:i0 + cnt, 1] > 32.)
         if n == 'veil' and who == 'orocloak': q = X[i0:i0 + cnt]; drop[i0:i0 + cnt] = (q[:, 2] < 7.); q -= (q - [0, m['J']['eye'][1], 0]) * .07                       # (only the rim shows out of the hood)
-        if n.startswith(('foot', 'shoe')) and 'gown' in m['parts'] and 'skirt' in m['parts']: a0, a1 = m['parts']['skirt'][:2]; drop[i0:i0 + cnt] = X[i0:i0 + cnt, 1] > X[a0:a0 + a1, 1].min() + 5          # (the leg ends inside the robe)
-    T = D['T'][~drop[D['T']].all(1)]; bare = 'slaL' in names and 'gown' in m['parts']; limb = [i for i, n in enumerate(m['parts']) if n.startswith(('hand', 'foot', 'belt', 'locks', 'kerchief', 'ktail'))] if bare else []
+        if n.startswith(('foot', 'shoe')) and 'gown' in m['parts'] and 'skirt' in m['parts'] and not (posed is not None and who == 'elazaroil'): a0, a1 = m['parts']['skirt'][:2]; drop[i0:i0 + cnt] = X[i0:i0 + cnt, 1] > X[a0:a0 + a1, 1].min() + 5          # (the leg ends inside the robe)
+    T = D['T'][~drop[D['T']].all(1)]; bare = 'slaL' in names and 'gown' in m['parts']; limb = [i for i, n in enumerate(m['parts']) if n.startswith(('hand', 'uparm', 'foot', 'belt', 'locks', 'kerchief', 'ktail'))] if bare else []
     # ---- one layer under another goes a finger deeper, or thinning brings it through
     over = [i for i, n in enumerate(m['parts']) if n in ('mantle', 'shawl', 'cloak')]
     if over:
@@ -46,9 +51,9 @@ def make(who, tris, src, cloth=False):
             if h_ is not None: X[i] -= o_ * (3.4 if h_ < 6 else 1.5); drop[i] = h_ < 5.5 and part[i] != 0
         T = T[~drop[T].all(1)]
     if bare:          # an arm inside a sleeve isn't there
-        gi = list(m['parts']).index('gown'); bo = BVHTree.FromPolygons(X.tolist(), T[part[T[:, 0]] == gi].tolist()); arm_ = [i for i, n in enumerate(m['parts']) if n.startswith('hand')]; ax_ = {s: (X[W[:, names.index('arm' + s)] > .5].mean(0), X[W[:, names.index('hand' + s)] > .5].mean(0)) for s in 'LR'}
+        gi = list(m['parts']).index('gown'); bo = BVHTree.FromPolygons(X.tolist(), T[part[T[:, 0]] == gi].tolist()); arm_ = [i for i, n in enumerate(m['parts']) if n.startswith(('hand', 'uparm'))]; ax_ = {s: (X[W[:, names.index('arm' + s)] > .5].mean(0), X[W[:, names.index('hand' + s)] > .5].mean(0)) for s in 'LR'}
         for i in np.nonzero(np.isin(part, arm_))[0]:
-            p0, p1 = ax_['L' if X[i, 0] > 0 else 'R']; u_ = (p1 - p0) / np.linalg.norm(p1 - p0); d_ = X[i] - p0; d_ = d_ - u_ * (d_ @ u_); d_ /= np.linalg.norm(d_) + 1e-6; h1, h2 = (bo.ray_cast(Vector(X[i] + s_ * d_ * .5 - d_ * (1.5 if s_ > 0 else 0)), Vector(s_ * d_), 12)[0] for s_ in (1, -1)); drop[i] = (h1 is not None and h2 is not None) or W[i, names.index('arm' + ('L' if X[i, 0] > 0 else 'R'))] > .45; X[i] -= d_ * (.8 if h1 is not None else 0)
+            p0, p1 = ax_['L' if X[i, 0] > 0 else 'R']; u_ = (p1 - p0) / np.linalg.norm(p1 - p0); d_ = X[i] - p0; d_ = d_ - u_ * (d_ @ u_); d_ /= np.linalg.norm(d_) + 1e-6; h1, h2 = (bo.ray_cast(Vector(X[i] + s_ * d_ * .5 - d_ * (1.5 if s_ > 0 else 0)), Vector(s_ * d_), 12)[0] for s_ in (1, -1)); drop[i] = (h1 is not None and h2 is not None) or posed is None and W[i, names.index('arm' + ('L' if X[i, 0] > 0 else 'R'))] > .45; X[i] -= d_ * (.8 if h1 is not None else 0)
         T = T[~(drop[T].any(1) & np.isin(part[T[:, 0]], arm_))]
     # ---- what nobody can see goes
     bv = BVHTree.FromPolygons(X.tolist(), T.tolist()); g = np.arange(56) + .5; ph = np.arccos(1 - 2 * g / 56); th = np.pi * (1 + 5 ** .5) * g; dirs = np.stack([np.cos(th) * np.sin(ph), np.cos(ph), np.sin(th) * np.sin(ph)], -1); dirs = dirs[dirs[:, 1] > -.35]; cen = X[T].mean(1); fn = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); fn /= np.linalg.norm(fn, axis=1)[:, None] + 1e-9; seen = np.zeros(len(T), int)
@@ -70,6 +75,7 @@ def make(who, tris, src, cloth=False):
     if who == 'orocloak': q = np.isin(lead, [i for i, n in enumerate(m['parts']) if n in ('skirt', 'apron')]); Mv[q, :2] *= .5; h_ = (lead == 0) & ((P[:, 1] > J['eye'][1] + 4.6) | (P[:, 2] < J['eye'][2] + 3.) & (P[:, 1] > J['eye'][1] - 8)); Kn = Kn.copy(); Kn[h_] = 3; Cn[h_] = .86; An[h_] = np.maximum(An[h_], .75)          # (under the hood she has her kerchief on: painted, there's no room for cloth)
     # ---- two dark eyes, or a face at twelve metres is an egg
     ex, _, ez = m['eye']; ey = J['eye'][1]; E = []; r = .95
+    if posed is not None: return P, Nn, Cn, An, Kn, Mv, Tn, dict(k=k, hip=J['leg'][1], knee=J['knee'][1], arm=J['arm'], tints=m['tints']), (m, X, T)
     for sg in (1, -1):
         c0 = np.array([ex * sg, ey, 12.]); h_ = bv.ray_cast(Vector(c0 + [0, .1, 4]), Vector((0, 0, -1)), 30)[0]; z = (h_[2] if h_ else ez + 1) + .30; b = len(P); P = np.concatenate([P, [[ex * sg - r * 1.25, ey - .1, z - .25], [ex * sg, ey - r * .55, z], [ex * sg + r * 1.25, ey - .1, z - .25], [ex * sg, ey + r * .55, z]]]); Tn = np.concatenate([Tn, [[b, b + 1, b + 2], [b, b + 2, b + 3]]]); Nn = np.concatenate([Nn, [[0, 0, 1.]] * 4]); Cn = np.concatenate([Cn, [[.17, .12, .10]] * 4]); An = np.append(An, [1.] * 4); Kn = np.append(Kn, [7] * 4); Mv = np.concatenate([Mv, np.zeros((4, 4))])
     red = [i for i, n in enumerate(m['parts']) if n == 'patch']
