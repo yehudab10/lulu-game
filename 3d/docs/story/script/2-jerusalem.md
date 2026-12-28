@@ -1,6 +1,6 @@
 # Chapter 2 · Jerusalem
 
-*Ten scenes, about 35 minutes. Built from the owner's yes (2026-12-28). Not public before a rabbi has read it. The facts session has opened the sources (`facts/2-jerusalem.md`).*
+*Ten scenes, 26 minutes for somebody who never gets lost, so probably about 30 to 35. Built from the owner's yes (2026-12-28). Not public before a rabbi has read it. The facts session has opened the sources (`facts/2-jerusalem.md`).*
 
 ## The people
 
@@ -108,7 +108,8 @@ Yose, on Father's arm, stretches out a fat white hand toward it, and wants to ha
 
 **She wants:** to be back before Miriam finds somebody else to play with.
 
-> 🔊 **FATHER:** The three round ones to the big house. And the honey loaf to Shimon. Straight there.
+> 🔊 **FATHER:** The three round ones to the big house.
+> 🔊 **FATHER:** And the honey loaf to Shimon. Straight there.
 > 🔊 **SHAPPIRA:** To Shimon. Straight there.
 
 The basket on her head, one hand up. The street is so full that one can't fall over. People with green branches, people with children on their shoulders, a man with a ladder, a man who's looking for the man with the ladder. Little huts of leaves on every roof, one leaning against the next.
@@ -157,7 +158,9 @@ He looks at the loaf. He looks over at the bakery. He takes it with both hands, 
 
 **She wants:** for it not to have been her.
 
-Shimon the potter is leaning on the counter, eating olives, and asks if there wasn't going to be a honey loaf.
+Shimon the potter is leaning on the counter, eating olives.
+
+> **THE POTTER:** Wasn't there going to be a honey loaf?
 
 Father looks at the empty basket. At her. Through the shutter, across the street. He goes red up to his ears.
 
@@ -240,14 +243,15 @@ Mother spins, with her eyes shut and by touch, as she does in the dark: a thin b
 > **MIRIAM:** All of it?
 > 🔊 **ELAZAR:** One. One lamp. The ladder's THIS high. You mustn't look down.
 > **SHAPPIRA:** Did you look down?
-> 🔊 **ELAZAR:** One sees everything. Every courtyard. I saw you. You looked like ants with a sieve.
+> 🔊 **ELAZAR:** One sees everything. Every courtyard.
+> 🔊 **ELAZAR:** I saw you. You looked like ants with a sieve.
 
 > 🔊 **ELAZAR:** Come UP! You can't see anything from down here!
 
 They all go up, with the sieve and the sacks and the sleeping baby. It's the same spot at the edge as in the morning. **There it is again.** The lamps themselves are hidden behind the long hall in front of it; one sees only what they do. The sky over there is like day, the House stands dark in front of it, and one edge is a line of gold. Every wall in the town that faces it is lit. Below them roof after roof, and in every courtyard light, as in a honeycomb.
 
 > **SHAPPIRA:** Which one was yours?
-> 🔊 **ELAZAR:** *(points a little to the right of the House, at a hall behind which one sees nothing)* That one.
+> 🔊 **ELAZAR:** *(points a little to the right of the House, at a hall behind which one sees nothing)* That one. You can't see it from here.
 
 The branches of the sukkah hang into the picture, black against all that light.
 
@@ -304,12 +308,13 @@ The roof is empty.
 
 Behind the shop, on the mats: Mother. She's as small as a girl. She's spinning, there's nothing on the stick but a bit of blue thread, and the stone limps. And **Yose**, ten, all eyes.
 
-> 🔊 **YOSE:** Did he come?
+> 🔊 **YOSE:** Did Father come?
 > 🔊 **SHAPPIRA:** Not yet.
+> 🔊 **MOTHER:** He only went to look for herbs.
 
-*(Father went out through a hole in the wall in the spring, at night, to look for herbs. He sang, very softly, so that she'd stop being afraid. All three notes.)*
+*(That was in the spring. He went out at night, through a hole in the wall. He sang, very softly, so that she'd stop being afraid. All three notes.)*
 
-> **MOTHER:** Give him mine. I'm not hungry.
+> 🔊 **MOTHER:** Give Yose mine. I'm not hungry.
 
 She says it every day. Behind the oven, under a loose stone, is the jar. In the jar is wheat: one handful, two.
 
@@ -446,23 +451,28 @@ He puts the lid on. He puts the stone back, and steps on it, so that it doesn't 
 
 Shimon from across the way has knocked on the wall of the cistern, from below. He's old now. He mended the drains under this town for forty years. He stands in his cellar with a lamp the size of a thumbnail, and next to him, on the floor, somebody's sitting with her knees drawn up.
 
-It's **Miriam**. She came at Pesach, alone. In the Galil there's nobody left to come. They'd slept on the roof every year; she didn't know where else one goes. Then the gates were shut. Whoever isn't from this street gets asked what she lives on; so she's down here, and nobody across the way was told.
+It's **Miriam**.
 
-> 🔊 **SHIMON:** There's a drain under this house. It goes down to the big one.
-> **SHIMON:** The big one runs under the street, as far as the pool.
+> 🔊 **SHAPPIRA:** Miriam?
+> 🔊 **MIRIAM:** I came for Pesach. Then they shut the gates.
+> **SHIMON:** Up there somebody would have asked what she lives on.
+
+She came at Pesach, alone. In the Galil there's nobody left to come. They'd slept on the roof every year; she didn't know where else one goes. She's been down here ever since, and nobody across the way was told.
+
+> 🔊 **SHIMON:** There's a drain under this house. It goes down to the pool.
 > 🔊 **SHIMON:** Then there's a grating. And I've got the grating.
 
 He holds out his hand. A piece of iron, sawn through. He's needed all summer for it.
 
-> **SHIMON:** They've built a wall around all of us. You know that. Down by the pool it crosses the stream.
-> 🔊 **SHIMON:** There's a hollow under it. One lies in there till he's gone by, and then one's outside.
+> 🔊 **SHIMON:** The Romans have built a wall around all of us. There's a hollow under it.
+> 🔊 **SHIMON:** One lies in there till the guard's gone by. Then one's outside.
 > 🔊 **SHIMON:** It's good for two. A third one's feet stick out. I've lain in it.
 > 🔊 **SHAPPIRA:** And you?
 > 🔊 **SHIMON:** I'm the one who shuts it behind them.
 
 **You do:** listen, down in the drain. There's a stone gutter, one can stand in it bent over. One lays one's ear to the wall. Water, a little. Rats. And after a time, above: steps. They go away. They come back. Count along: it's always the same. Forty there, forty back.
 
-> **SHIMON:** That's one of ours, up in the lane. The one outside, by the wall, does forty, too. I've counted.
+> **SHIMON:** That one's ours, up in the lane. The one outside does forty, too.
 
 > 🔊 **SHAPPIRA:** Why me? We never even…
 
@@ -576,6 +586,11 @@ He isn't talking to her. He looks at his arms.
 
 Then he smells it. He looks at the loaf. He doesn't move. He's come without the others, and he hasn't come for that, and he can't look away.
 
+> 🔊 **SHAPPIRA:** How many are we?
+> 🔊 **MOTHER:** Six.
+
+*(She adds up, as she always did. She has counted whoever is standing at the door, and the two across the way.)*
+
 **You do:** break the bread, standing, there in the shop. It's as big as two hands. Salt, out of the white stone bowl. There are Yose, Mother, Miriam and Shimon across the way, Elazar at the door, herself. Hold, and break off a piece; put it in a hand. **As many as you like, and as big as you like.** Whoever isn't given anything won't ask. What's left goes in the cloth, for the road.
 
 - *If Elazar gets a piece:* he takes it with both hands, and turns away to eat it.
@@ -628,6 +643,7 @@ She goes down again. Yose has kept her piece for her.
 Nine steps across the street. She takes them with Mother on her arm, and it's the longest way in the whole chapter. Shimon's door is open.
 
 > **SHIMON:** It'll never be better than tonight. They're all looking the other way.
+> **SHIMON:** It's cold down there. Whoever goes with him takes the cloak.
 
 The lid. The hole. Yose has the cloth with the bread, tied to his stomach.
 
@@ -685,6 +701,8 @@ Still dark. There used to be olive trees here; one sees the stumps. As far as on
 > 🔊 **YOSE:** Why does it smell like that?
 
 > 🗨 **To Yose:** It's from tonight · it was the only night one could bake · because everything smelled of fire · Mama thought of it.
+
+*(If the player is Miriam, the last part is: "your mother thought of it.")*
 
 > *(nothing or one part)* 🔊 **YOSE:** It smells of Father.
 > *(more)* He stops chewing. Then he breaks off a piece and holds it out to her. "You haven't eaten," he says. "I always knew."

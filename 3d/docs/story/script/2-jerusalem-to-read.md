@@ -80,7 +80,7 @@ A line of daylight. It comes from the door, which stands open a hand's breadth, 
 
 The Romans are outside the wall. Father went out in the spring to look for herbs. He sang very softly, so that you wouldn't be afraid. **Yose**, who was once in the flour, is ten.
 
-"Give him mine," says Mother every day. "I'm not hungry."
+"Did Father come?" asks Yose. "He only went to look for herbs," says Mother. "Give Yose mine," she says every day. "I'm not hungry."
 
 Under a loose stone behind the oven are the last two handfuls of wheat. You sort them, without a light, because light means that somebody's at home. By touch.
 
@@ -98,7 +98,7 @@ Nobody bakes any more. Bread can be smelled as far as the gate, and there are me
 
 By day one still sees it from the steps, through the dust. Only the thin line of smoke is missing.
 
-A few nights later there's a knocking from below, in the cistern. It's Shimon from across the way. He's old now. He knows a way out, under the street, through the drain. The Romans have built a wall around the whole town, but there's a hollow under it. It's only good for two; a third one's feet would stick out. Miriam's sitting next to him. She came at Pesach and couldn't get out again.
+A few nights later there's a knocking from below, in the cistern. It's Shimon from across the way. He's old now. He knows a way out, under the street, through the drain. The Romans have built a wall around the whole town, but there's a hollow under it. It's only good for two; a third one's feet would stick out. Miriam's sitting next to him. She came for Pesach, and then the gates were shut. She's been down here ever since, and you didn't know.
 
 "Why me?" you ask. "We never even…"
 
