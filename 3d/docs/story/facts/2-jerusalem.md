@@ -105,6 +105,7 @@ So a bakery at work, and lamps in the night after it, fit **the fourth day** in 
 
 ## Clothes and the rest
 
+- The tear, Father's mantle and tzitzis, Mother's cloak: see `2-jerusalem-clothes.md`.
 - **Heads:** men sometimes covered, sometimes not; women always; boys never. (Nedarim 30b) See `head-coverings.md`.
 - A woman fastened her cloak over a stone, a nut or a coin. (Shabbos 6:7) A simple bronze clasp is possible. [L]
 - Girls' hair at 8 and at 17: nothing exact found. A girl marrying for the first time went to her wedding with her hair loose (Kesubos 2:1). A married woman doesn't go out with it uncovered, and doesn't spin out in the market either (Kesubos 7:6). So loose or braided for a girl of 17 is [L], and Mother spins at home.
