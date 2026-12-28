@@ -1,6 +1,6 @@
 # Chapter 2 in gray, played through
 
-*28 December, `ci/story-engine` 3e89428fc. Not a person's hands: a script played it with the controller, four times from start to end. It read every line at a normal pace, walked straight to where it was meant to go, and didn't think. I read the lines with their times, and looked at a picture every eight seconds. The sound I haven't heard. What a real first player feels, this can't say.*
+*28 December, `ci/story-engine` 3e89428fc. Not a person's hands: a script played it with the controller, four times from start to end. It read every line at a normal pace, walked straight to where it was meant to go, and didn't think. I read the lines with their times, and for the first run looked at a picture every eight seconds, on a phone lying on its side. Upright I haven't looked at it. The sound I haven't heard. What a real first player feels, this can't say.*
 
 ## How long
 
@@ -51,7 +51,7 @@ Everything else that is spoken in 3e89428fc stays word for word. I played it onc
 ## For the engine, not the words
 
 1. **Scene 5, two walks without a word.** After the four things, and again on the way to the jar, there's only a small ring in front of a dark wall. My player ran against the wall both times until the hand came after half a minute. Goals: "To Mother and Yose." and "The loose stone, behind the oven." And the camera should look toward the door, not at the wall.
-2. **Scene 6, the slow walk is too long:** nearly 90 seconds of holding down the lane, then 20 more. The first part is good. After the look through the gap, cut the second part by half; the four leaves can stay.
+2. **Scene 6, the slow walk is too long:** 90 seconds down the lane, ten of them the look through the gap, then 20 more to the big house. The first part is good. After the look through the gap, cut the second part by half; the four leaves can stay.
 3. **Scene 4, falling asleep goes too fast.** Whoever keeps holding, as "(hold)" says, is asleep after 5 seconds and has seen one picture of three. Either holding on opens her eyes again by itself, or they shut half as fast the first time.
 4. **Scene 9, sharing:** no single piece bigger than about a third, so that everybody's name comes up before the loaf is gone.
 5. **Scene 8, listening:** "Above: One. Two. Three…" reads as if the guard were counting aloud. Shappira is counting: her name there. And three pieces instead of four; it's 27 seconds now.
