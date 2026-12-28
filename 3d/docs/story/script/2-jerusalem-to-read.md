@@ -124,7 +124,7 @@ Mother comes to the door, holding on to the wall. She takes hold of the neck of 
 
 "The whole town smells of fire," she says. "You could bake."
 
-You sit down with the sieve. All that's left. One can see every grain. But your hand lies still. "It isn't ours, that light," you say.
+You sit down with the sieve, turned a little away. All that's left. The light comes over the wall by itself, and one can see every grain. But your hand lies still. "It isn't ours, that light," you say.
 
 "No," says Mother. And after a while, "Sort."
 

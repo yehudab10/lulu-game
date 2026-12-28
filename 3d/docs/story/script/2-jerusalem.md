@@ -534,7 +534,7 @@ Neither of them says anything else about it. There isn't anything else.
 
 **You do:** sort the wheat. All of it that's left; two handfuls, in the sieve, on the ground in the courtyard, in the golden light. **By sight.** One can see every grain. It's the same light, the same sieve, and the grains run just the way they did.
 
-She has sat down with her back to it. It comes over the wall by itself and falls on the sieve; she doesn't hold it up to it. And her hand lies still on the wheat.
+She has sat down turned a little away from it. The light comes over the wall by itself and falls on the sieve; she doesn't hold the sieve up to it. And her hand lies still on the wheat.
 
 > 🔊 **SHAPPIRA:** It isn't ours, that light.
 > 🔊 **MOTHER:** No. *(after a while)* Sort.
@@ -606,7 +606,7 @@ She goes down again. Yose has kept her piece for her.
 **A place to stop.**
 
 *From:* that it was set on fire on the ninth of Av toward dark, and burned all through the tenth; a baraisa adds that it was Motzaei Shabbos (Taanis 29a). *Josephus tells it differently: the gates from the eighth on, the House on the tenth by day (War VI.4).* · that from afar one thought the whole town was burning, and the cry that the hills gave back (Josephus, War VI.5.1).
-· that seeing by such a light isn't me'ilah, and yet one shouldn't use it (Pesachim 26a, with Rashi); that danger to life goes before nearly everything (Yoma 82a–83a) · men covering their heads in mourning (Moed Katan 15a); tearing one's garment over the Mikdash (26a); sitting on the ground (Eichah 2:10) · that in the night of the tenth one ate only "to bring the soul back" (Tur, Orach Chaim 558).
+· that danger to life goes before nearly everything (Yoma 82a–83a) · men covering their heads in mourning (Moed Katan 15a); tearing one's garment over the Mikdash (26a); sitting on the ground (Eichah 2:10) · that in the night of the tenth one ate only "to bring the soul back" (Tur, Orach Chaim 558).
 *Ours:* the bread; the ash; the silence afterward.
 
 ⟲ *If she may not bake on this night, or if they may not eat:* it's the next night. It's still burning. Everything else stays.
