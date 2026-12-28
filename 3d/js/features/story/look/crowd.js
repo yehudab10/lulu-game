@@ -22,7 +22,7 @@ const VERT = `${LIGHT} ${MOVE} varying vec3 vW, vN, vA, vL, vK; varying float vD
 #ifdef FOLDS
 varying vec4 vO;
 #endif
-uniform float uShod, uSkinRim;
+uniform float uShod, uSkinRim, uSoak;
 #ifdef FOLDS
 uniform float uFaces;          /* (how light a face and a hand are out there) */
 #endif
@@ -36,7 +36,7 @@ void main() {
 #ifdef FOLDS
     if (k == 0) t *= uFaces;
 #endif
-    vA = col4.rgb * col4.rgb * (col4.rgb * .3 + .7) * t; float ao = mix(.35, 1., col4.a);
+    vA = col4.rgb * col4.rgb * (col4.rgb * .3 + .7) * t; /* (wet up to there, metres in the world: cloth goes dark) */ if (uSoak > 0. && k != 0) vA *= mix(1., .42, smoothstep(.10, -.10, p.y - uSoak)); float ao = mix(.35, 1., col4.a);
     vec3 L = (around(n) * air.x * 1.2 + (uLampC[0] * air.z + uLampC[1] * air.w) * .30 + uFill) * ao; for (int i = 0; i < 4; i++) { vec3 q = uLampP[i].xyz - p; float d = length(q), R = uLampP[i].w; if (d > R * 2.) continue; L += uLampC[i] * smoothstep(-.2, 1., dot(n, q / d)) / (1. + d * d * 1.6) * smoothstep(R * 2., R * .3, d) * (i < 2 ? min(1., (i == 0 ? air.z : air.w) * 3.) : 1.); } vL = L; vK = uKey * smoothstep(-.12, 1., dot(n, uKeyDir)) * smoothstep(0., .5, ao);
     vec4 mv = viewMatrix * vec4(p, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const FRAG = `precision highp float; ${COMMON} varying vec3 vW, vN, vA, vL, vK; varying float vD, vRim;
@@ -61,7 +61,7 @@ void main() { vec3 n = normalize(vN + vec3(0., 1e-5, 0.));
 export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, shod = false } = {}) {
     const b = await (await need(url)).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, 8 + n + o, len); };
     const rows = new Float32Array(max * ROW * 4), tex = new THREE.DataTexture(rows, ROW, max, THREE.RGBAFormat, THREE.FloatType), rowsU = { value: tex }, all = [], g = new THREE.BufferGeometry(); tex.needsUpdate = true;
-    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, uRows: rowsU, uFaces: { value: 1.9 }, uShod: { value: shod ? 1 : 0 }, /* (how much of the light from behind their skin takes: in an eye's hollow it looked like fire) */ uSkinRim: { value: meta.rim ?? 1 } } }), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.userData.noShadow = !shadow;
+    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, uRows: rowsU, uFaces: { value: 1.9 }, uSoak: { value: 0 }, uShod: { value: shod ? 1 : 0 }, /* (how much of the light from behind their skin takes: in an eye's hollow it looked like fire) */ uSkinRim: { value: meta.rim ?? 1 } } }), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.userData.noShadow = !shadow;
     if (shadow) mesh.userData.depth = new THREE.ShaderMaterial({ vertexShader: `uniform float uTime; ${MOVE} void main() { move(); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`, fragmentShader: "void main() { gl_FragColor = vec4(1.); }", side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2, uniforms: { uRows: rowsU, uTime: U.uTime } });
     // the dark under their feet: always there, or they float
     const q = new THREE.BufferGeometry(), Q = new Float32Array(max * 12), I = []; for (let i = 0; i < max; i++) { [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, z], j) => Q.set([x, i, z], (i * 4 + j) * 3)); I.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2); } q.setAttribute("position", new THREE.BufferAttribute(Q, 3)); q.setIndex(I);

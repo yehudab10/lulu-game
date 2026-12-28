@@ -14,3 +14,6 @@ export function solids(s0 = -30, s1 = 200, step = 6) { const L = []; for (let s 
 /** here and there the water between two ways is thin, and there the neighbors come close (every 42 m, first at s = 15) */
 export const thin = s => WATER - 3.3 * Math.pow(0.5 + 0.5 * Math.cos(((s - 15) / 42) * 2 * Math.PI), 5);
 export const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+/** scene `opening`: the shore. Where the water's edge is (s = -SH), how deep it is where the bottom is level (DEEP = to the chin), and how high the ground is there */
+export const SH = 12, DEEP = 1.35;
+export const bottom = s => { if (s >= 0) return 0; const x = -s / SH; return x < 1 ? DEEP * x * x * (1.6 - 0.6 * x) : DEEP + 0.55 * (1 - Math.exp(-(-s - SH) * 0.2864)); };
