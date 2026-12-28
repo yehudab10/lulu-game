@@ -96,11 +96,18 @@ PEOPLE['boy']['look']['curl'] = .5; PEOPLE['boy']['mh'].update(hair=.8, hairline
 PEOPLE['baby'] = dict(nofeet=1, hands=.02, body=dict(tall=62., reach=.35, arm=5., shoulder=9., chest=.7, bust=0, waist=.8, hips=.7, limb=.7), tints=dict(main='#cfc3a6', linen='#d6cbb0', leather='#cfc3a6', hair='#2b1e17'), clothes=dict(swaddle={}, lcap=dict(front=31., low=15., behind=2., bag=.18, roll=.05, off=.13, seed=7)))
 on('baby', 12.6, dict(tone='nilechild', hair='#2b1e17', iris='#35231a', brows=.45, tired=0, blush=.7, scalp=.75, hairline=7.6, curl=1.3), neck=.70, wide=.40, sex=0, age=1.6, weight=.15, mix=(.62, .24, .14), parts={'cheek/l-cheek-volume-incr': .15, 'head/head-round': .3, 'eyes/l-eye-scale-incr': .2, 'nose/nose-point-up': .2})
 PEOPLE['baby']['mh'].update(hair=.18, hairline=7.6, lash=.6)
-# undyed linen, all of it; and every Jewish man and boy has his head covered, plainly (the owner, 27 December): Grandpa a small old cap, Chanan a cloth wound round, the baby a little cap
+# heads as the pictures of that time have them (facts/head-coverings.md, the owner, 28 December: only where it's accurate): bare indoors and at night, their own hair, and a white cloth tied at the nape for the sun, person.head("cloth"). Who's Jewish and who isn't can't be told from a head
+CLOTH = lambda n: dict(kerchief=dict(seed=n), ktail=dict(seed=n, L=11., turn=.20), ktail2=dict(seed=n + 5, L=8., turn=-.32, w=1.7))
+for w, kd, cl in (('grandpa', dict(kind='thin'), 3), ('chanan', dict(kind='curly'), 1), ('neighborman', dict(kind='short'), 4), ('roadman', dict(kind='curly', L=1.4, mess=1.0), 6), ('senbi', dict(kind='tousled'), 0), ('boy', dict(kind='tousled', seed=8), 0), ('hadas', dict(kind='wisps'), 0), ('meryt', dict(kind='wisps', seed=5), 0), ('baby', None, 0)):
+    [PEOPLE[w]['clothes'].pop(q, None) for q in ('lcap', 'wrap')]
+    if kd: PEOPLE[w]['locks'] = kd
+    if cl: PEOPLE[w]['clothes'].update(CLOTH(cl))
+PEOPLE['chanan']['mh'].update(beard=.45); PEOPLE['chanan']['look'].update(beard=.80)          # a thin beard
+# undyed linen, all of it
 for w in ('grandpa', 'hadas', 'atara', 'chanan', 'meryt', 'senbi', 'baby', 'neighbor', 'neighborman', 'roadwoman', 'roadman'): PEOPLE[w]['undyed'] = 1
 for w in ('grandpa', 'hadas', 'atara', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman'): PEOPLE[w]['down'] = 2 if w in ('chanan', 'senbi') else 1          # they sit on the ground or kneel: the leg has to go on under the robe
 # their hands at the drill, from a foot away: the picture spent on the hands
-for w, sk in (('grandpa', (330, 170)), ('atara', (330, 170))): PEOPLE[w + 'hand'] = copy.deepcopy(PEOPLE[w]); PEOPLE[w + 'hand'].update(size=dict(hand=(760, 540), gown=(660, 250), skirt=sk, belt=(300, 24), shoe=(200, 170), veil=(200, 160), tie=(200, 24), lcap=(200, 100)), fine=3400)
+for w, sk in (('grandpa', (330, 170)), ('atara', (330, 170))): PEOPLE[w + 'hand'] = copy.deepcopy(PEOPLE[w]); PEOPLE[w + 'hand'].update(locks=dict(PEOPLE[w].get('locks', dict(kind='wisps')), n=(60, 40, 20) if 'locks' in PEOPLE[w] else (0, 0, 0)), size=dict(hand=(760, 540), gown=(660, 250), skirt=sk, belt=(300, 24), shoe=(200, 170), veil=(200, 160), tie=(200, 24), lcap=(200, 100)), fine=3400)
 # two men for the street in Spain (only their far shapes are used: crowd.py): a plain felt cap, a plain linen cap. Every man in that street has his head covered; Anton and Gil themselves stay bare-headed
 for w, src_, hat in (('streetman', 'anton', dict(cap=dict(slot='second'))), ('streetclerk', 'gil', dict(lcap=dict(front=31., low=13., behind=2., side=0., bag=.25, seed=6)))): PEOPLE[w] = copy.deepcopy(PEOPLE[src_]); PEOPLE[w]['clothes'].update(hat)
 if __name__ == '__main__':

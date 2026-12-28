@@ -10,15 +10,15 @@ from scipy.ndimage import gaussian_filter
 TY = dict(int16=np.int16, int8=np.int8, uint16=np.uint16, uint8=np.uint8)
 # who they're made from · how many triangles · what's left out. No figure is a sign of anything: the same bodies and faces serve everybody in the street
 KINDS = dict(wife=('sol', 620), cloak=('orocloak', 560), old=('vellida', 600), man=('mose', 640), villager=('streetman', 620), clerk=('streetclerk', 620), girl=('luna', 560), maid=('ximena', 600))
-# those who went out of Egypt, by night and in the morning: undyed linen, bare feet, every man and boy with his head covered (python crowd.py <people> <out> egypt → crowd_egypt.crowd)
-EGYPT = dict(woman=('roadwoman', 680), man=('roadman', 680), oldwoman=('neighbor', 680), oldman=('neighborman', 680), youth=('chanan', 660), boy=('boy', 600), girl=('hadas', 600))
+# those who went out of Egypt, by night and in the morning: undyed linen, bare feet, their own hair or a cloth against the sun (python crowd.py <people> <out> egypt → crowd_egypt.crowd)
+EGYPT = dict(woman=('roadwoman', 680), man=('roadman', 680), oldwoman=('neighbor', 680), oldman=('neighborman', 680), youth=('chanan', 660), boy=('boy', 600), girl=('hadas', 600), man_cloth=('roadman', 680), oldman_cloth=('neighborman', 680), youth_cloth=('chanan', 660))          # (…_cloth: the white cloth tied at the nape, for whoever minds the sun)
 DROP = ('lashes', 'teethes', 'handLb', 'handRb')
 def read(p):
     b = open(p + '.person', 'rb').read(); n = struct.unpack_from('<I', b, 4)[0]; m = json.loads(b[8:8 + n]); g = lambda k: np.frombuffer(b, TY[m['buf'][k][2]], m['buf'][k][1], 8 + n + m['buf'][k][0]); N = m['n']
     return m, dict(X=g('pos').reshape(N, 4)[:, :3] / m['q'], K=g('pos').reshape(N, 4)[:, 3].astype(int), N=g('nrm').reshape(N, 4)[:, :3] / 127., uv=g('uv').reshape(N, 2) / 65535., bi=g('bi').reshape(N, 4).astype(int), bw=g('bw').reshape(N, 4) / 255., T=g('idx').reshape(-1, 3).astype(int))
 def rotz(t): c, s = np.cos(t), np.sin(t); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
 def rotx(t): c, s = np.cos(t), np.sin(t); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-def make(who, tris, src):
+def make(who, tris, src, cloth=False):
     m, D = read(f'{src}/{who}_s'); J = m['J']; k = m['k']; X, N = D['X'].copy(), D['N'].copy(); names = [b[0] for b in m['bones']]; W = np.zeros((len(X), len(names))); np.add.at(W, (np.arange(len(X))[:, None], D['bi']), D['bw'])
     # ---- arms down, a little bent
     a, e = np.array(J['arm']), np.array(J['elbow']); t = np.arctan2(e[0] - a[0], -(e[1] - a[1])) - np.radians(7)
@@ -30,11 +30,11 @@ def make(who, tris, src):
     px, py = np.clip((D['uv'][:, 0] * w).astype(int), 0, w - 1), np.clip((D['uv'][:, 1] * h).astype(int), 0, h - 1); col = soft[py, px]; ao = os_[py, px]; part = np.zeros(len(X), int); drop = np.zeros(len(X), bool); hd = m['parts']['head']; near = np.arange(len(X)) < hd[1]; col[near] = (c[py, px] * .5 + soft[py, px] * .5)[near]
     for i, (n, (i0, cnt, *_)) in enumerate(m['parts'].items()):
         part[i0:i0 + cnt] = i
-        if n in DROP or n.startswith(('eye', 'uparm')) or (n.startswith('puff') and who in ('orocloak', 'vellida')): drop[i0:i0 + cnt] = True
+        if n in DROP or n.startswith(('eye', 'uparm')) or (n in ('kerchief', 'ktail', 'ktail2') and not cloth) or (n == 'locks' and cloth) or (n.startswith('puff') and who in ('orocloak', 'vellida')): drop[i0:i0 + cnt] = True
         if n in ('skirt', 'apron') and who == 'orocloak': drop[i0:i0 + cnt] = (X[i0:i0 + cnt, 2] < 3.) & (X[i0:i0 + cnt, 1] > 32.)
         if n == 'veil' and who == 'orocloak': q = X[i0:i0 + cnt]; drop[i0:i0 + cnt] = (q[:, 2] < 7.); q -= (q - [0, m['J']['eye'][1], 0]) * .07                       # (only the rim shows out of the hood)
         if n.startswith(('foot', 'shoe')) and 'gown' in m['parts'] and 'skirt' in m['parts']: a0, a1 = m['parts']['skirt'][:2]; drop[i0:i0 + cnt] = X[i0:i0 + cnt, 1] > X[a0:a0 + a1, 1].min() + 5          # (the leg ends inside the robe)
-    T = D['T'][~drop[D['T']].all(1)]; bare = 'slaL' in names and 'gown' in m['parts']; limb = [i for i, n in enumerate(m['parts']) if n.startswith(('hand', 'foot', 'belt'))] if bare else []
+    T = D['T'][~drop[D['T']].all(1)]; bare = 'slaL' in names and 'gown' in m['parts']; limb = [i for i, n in enumerate(m['parts']) if n.startswith(('hand', 'foot', 'belt', 'locks', 'kerchief', 'ktail'))] if bare else []
     # ---- one layer under another goes a finger deeper, or thinning brings it through
     over = [i for i, n in enumerate(m['parts']) if n in ('mantle', 'shawl', 'cloak')]
     if over:
@@ -79,5 +79,5 @@ if __name__ == '__main__':
     src, out = sys.argv[1:3]; egypt = 'egypt' in sys.argv[3:]; name = 'crowd_egypt' if egypt else 'crowd'; os.makedirs(out, exist_ok=True); parts, meta = [], dict(kinds={}, buf={}); meta.update(dict(cloth=['#c9ba98', '#b8a27c', '#a58f6c', '#d2c6a8', '#94805f', '#bfae8c', '#86745a'], hair=['#1f1611', '#2a1d15', '#241a14']) if egypt else {}); tot = []
     def put(name, A): meta['buf'][name] = [sum(map(len, parts)), int(A.size), A.dtype.name]; b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4))
     for kind, (who, n) in (EGYPT if egypt else KINDS).items():
-        P, N, Cc, A, K, Mv, T, q = make(who, n, src); p4 = np.zeros((len(P), 4), np.int16); p4[:, :3] = np.round(P * 100); p4[:, 3] = K; n4 = np.zeros((len(P), 4), np.int8); n4[:, :3] = np.round(N * 127); c4 = np.concatenate([Cc, A[:, None]], 1); put(kind + '_p', p4); put(kind + '_n', n4); put(kind + '_c', np.round(np.clip(c4, 0, 1) * 255).astype(np.uint8)); put(kind + '_m', np.round(np.clip(Mv, 0, 1) * 255).astype(np.uint8)); put(kind + '_i', T.astype(np.uint16).ravel()); meta['kinds'][kind] = dict(n=len(P), t=len(T), **q)
+        P, N, Cc, A, K, Mv, T, q = make(who, n, src, kind.endswith('_cloth')); p4 = np.zeros((len(P), 4), np.int16); p4[:, :3] = np.round(P * 100); p4[:, 3] = K; n4 = np.zeros((len(P), 4), np.int8); n4[:, :3] = np.round(N * 127); c4 = np.concatenate([Cc, A[:, None]], 1); put(kind + '_p', p4); put(kind + '_n', n4); put(kind + '_c', np.round(np.clip(c4, 0, 1) * 255).astype(np.uint8)); put(kind + '_m', np.round(np.clip(Mv, 0, 1) * 255).astype(np.uint8)); put(kind + '_i', T.astype(np.uint16).ravel()); meta['kinds'][kind] = dict(n=len(P), t=len(T), **q)
     h = json.dumps(meta, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(out + f'/{name}.crowd', 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + b''.join(parts)); print('KB', os.path.getsize(out + f'/{name}.crowd') // 1024)

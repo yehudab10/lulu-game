@@ -19,7 +19,8 @@ def bake(path):
     m, A = _read(path); X = A('pos').reshape(-1, 4)[:, :3] / m['q']; N8 = A('nrm').reshape(-1, 4)[:, :3]; I = A('idx').reshape(-1, 3).astype(int)
     bi, bw = A('bi').reshape(-1, 4), A('bw').reshape(-1, 4); names = [q[0] for q in m['bones']]; top = np.array(names)[bi[np.arange(len(bi)), bw.argmax(1)]]
     arm = lambda s: np.array([t.endswith(s) and not t.startswith(('leg', 'shin', 'foot', 'clav')) and t[:2] not in ('sk',) and t not in ('hips',) for t in top])
-    g = np.where(arm('L'), 1, np.where(arm('R'), 2, 0)); N, T, B = frame(N8); H = np.zeros((len(X), AZ)); tg = np.array([np.bincount(g[t], minlength=3).argmax() for t in I])
+    g = np.where(arm('L'), 1, np.where(arm('R'), 2, 0)); N, T, B = frame(N8); H = np.zeros((len(X), AZ)); tg = np.array([np.bincount(g[t], minlength=3).argmax() for t in I]); [tg.__setitem__((I[:, 0] >= m['parts'][q][0]) & (I[:, 0] < m['parts'][q][0] + m['parts'][q][1]), 9) for q in m.get('headcloth', {}).get('on', [])]          # (a cloth that may not be there throws no shadow)
+   
     rng = np.random.default_rng(4)
     for k in range(3):              # an arm shades itself, not the breast behind it: it won't stay where it hangs in the pattern
         v = np.nonzero(g == k)[0]; t = I[tg == k]
