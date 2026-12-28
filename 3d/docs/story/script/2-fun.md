@@ -37,7 +37,7 @@
 
 **Where and when:** at home, after `boy`, before `rail`. They've eaten; in an hour everybody goes up again. Courtyard, shop, stairs, roof, the lane as far as Shimon's door. All built. Elazar has asked: "Your father's still got that ladder?"
 
-**To poke at, in any order:** the ladder · the stones, with Miriam on the step · the oven · the sleepers · Yose with a live grasshopper, one jump ahead of him (once it lies still, and Shappira holds a eulogy; then it hops) · a guest from Athens who tries riddles on children and always loses ("Which cheese is from the white goat?" "You're older. Which egg's from the black hen?") · Shimon in the opening of his own small sukkah by his door, making half a honey loaf last. Wave, and he looks behind him to see whom she means.
+**To poke at, in any order:** the ladder · the stones, with Miriam on the step · the oven · the sleepers · Yose with a live grasshopper, one jump ahead of him (once it lies still, and Shappira holds a eulogy. Ima: "No eulogies on Chol HaMoed!" Then it hops) · a guest from Athens who tries riddles on children and always loses ("Which cheese is from the white goat?" "You're older. Which egg's from the black hen?") · Shimon in the opening of his own small sukkah by his door, making half a honey loaf last. Wave, and he looks behind him to see whom she means.
 
 **Time to go:** Abba at the door, Yose on his shoulders: "Whoever's coming is coming!" Ima: "He can't find his sandals. You've got time." Called again now and then, never the same. The sun doesn't move. She goes when she likes.
 

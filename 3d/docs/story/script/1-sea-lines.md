@@ -2,17 +2,22 @@
 
 *For the sound session, the engine and the owner. What happens and how it's played: [`1-sea.md`](1-sea.md). Facts: [`../facts/1-the-sea.md`](../facts/1-the-sea.md). What she did on Monday: [`1-fun.md`](1-fun.md), [`action.md`](action.md).*
 
-## Changed since 45f8857ef (the source check)
+## Changed since ab070da19 (the check of the new lines)
 
-**No words, no new recordings.** Only what one sees:
+| | |
+|---|---|
+| **Speak again** (new words) | 4.1 · 7.5 · 7.8 |
+| **New** | nothing |
+| **Out** | nothing (7.3 and 10.13 still wait for the ear) |
+| **Same words, said differently** | 10.3 (he stops because he's out of breath) |
+| **Same words, played differently** | 2.4 (he steps in her way and doesn't touch her) · **5, from the knees on: the sea opens far out and comes to us** · 7.4 (no blocks and no joints in the wall any more) · 8.3 (juice for the baby, the seeds for Noa) · the stone at the end (it spins on a flat rock) · 10.13 (one stroke, quiet, the men draw breath, black; the hundreds only in the black) |
+| **On the glass** | "Six days on the road." instead of "A week later." |
 
-- **9:** small flags against the red glow; they go one after another. The flags are already there in 1, over the horizon.
-- **Between 10.2 and 10.3:** the grown-ups look along the shore at something. Only their faces are seen, and Uri turns Noa round.
-- **10.3:** the man has seen it, too. Nobody looks at him as if he were wrong to cheer.
+*Before that, since 45f8857ef: the small flags in 1 and 9, and the grown-ups' faces between 10.2 and 10.3.*
 
 ---
 
-- **80 recordings, 431 words.** One playing hears 77 of them at most, about 410 words: not quite three minutes of talk in eight and a half. Nothing at all is said from the belt-deep water till the mud, nor from the way out till the beach.
+- **80 recordings, 432 words.** One playing hears 77 of them at most, about 410 words: not quite three minutes of talk in eight and a half. Nothing at all is said from the belt-deep water till the mud, nor from the way out till the beach.
 - Lines marked **°** go first if it's still too much talk.
 - **CAPITALS** = loud or heavy. "…" = a pause that's played.
 - If the player is standing and looking, nobody starts talking. A line waits for the end of the look, or is dropped. No line comes twice.
@@ -21,7 +26,7 @@
 
 ## Who they are, for somebody who reads this cold
 
-They haven't slept, and they've walked for a week. Nobody here knows how it ends. Nobody plays it as if they were in a famous story.
+They haven't slept, and they've been walking for six days. Nobody here knows how it ends. Nobody plays it as if they were in a famous story.
 
 1. **Atara (28):** short of breath and short of words. By the water at the end she talks low and ordinary, the way one talks through a wall at night. **Not to herself: to somebody, and she leaves room for the answer.**
 2. **Grandpa (80):** grumbles when things are bad. The worse it gets, the more everyday he sounds.
@@ -64,7 +69,7 @@ One hears one person after the other, whoever she's being pushed past. What the 
 | 2.1 | WOMAN WITH THE RING | You TOLD us to go! You said PLEASE! | first, at the horizon | shout, really indignant |
 | 2.2 | WOMAN WITH THE RING | Is it the ring? TAKE it! Take the RING! | a little later, behind Atara | shout, tugging at her finger |
 | 2.3 | MAN WITH THE MIRROR | I've got a stick! Who else has a stick? | she's pushed past him | loud; the second half is already smaller |
-| 2.4 | HUSBAND | Come back with us. That neighbor of yours, she'd let you in. | he has Atara by the sleeve | quick, low, meaning well |
+| 2.4 | HUSBAND | Come back with us. That neighbor of yours, she'd let you in. | he steps in Atara's way, with both hands up. **He doesn't touch her** | quick, low, meaning well |
 | 2.5 | WOMAN | Go, then. But my bundle stays here. | to him, after 2.4 | flat |
 | 2.6 | NOA | Mama, you're squashing my hand. | the player holds | complaining |
 | 2.7 | ATARA | Good. | after 2.6 | doesn't look down |
@@ -75,7 +80,7 @@ One hears one person after the other, whoever she's being pushed past. What the 
 | 2.12 | ATARA | And? | after 2.11 | breath, sits down next to him or nearly |
 | 2.13 | GRANDPA | Cold. | after 2.12 | |
 
-*2.4: she looks at him and gives no answer. He takes his hand off her sleeve by himself.*
+*2.4: she looks at him and gives no answer. He steps aside by himself.*
 
 ### 3. The dark behind them
 
@@ -90,7 +95,7 @@ At least twenty seconds without a word. Then once, and only when the player move
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| 4.1 | HUSBAND | He says tomorrow! | word comes down the row | shouting against the wind, passing it on |
+| 4.1 | HUSBAND | Moshe says tomorrow! | word comes down the row. From here on everybody knows who "he" is | shouting against the wind, passing it on |
 | 4.2 | GRANDPA | Don't look at me. I didn't say it. | the whole family has turned round to him | innocent |
 
 ### 5. Nobody goes
@@ -125,7 +130,11 @@ At least twenty seconds without a word. Then once, and only when the player move
 | 5.15 | NOA | Papa. You're getting shorter. | the water's at his belt | from above, interested |
 | 5.16 | URI | I know. | after 5.15 | low |
 
-**5.16 is the last word.** From the belt to the chin, the water going down, the walls going up: breath, and then not even that. No "Oh", no "Look", no name. The next voice is Grandpa's, about his feet.
+**5.16 is the last word.**
+
+**It doesn't open for us.** Even before Grandpa gets up, one sees heads far out in the dark, small, and then only the tops of them: others have been walking for a long time, up to the nose. Nobody says who. Out there the water begins to sink, and the sinking comes toward us, slowly, past one head after another. If Atara has gone on, it reaches her at the chin; if she's standing at the knees next to Grandpa, it reaches her there. It comes in any case, and no step of hers sets it off.
+
+From the belt on, the water going down, the walls going up: breath, and then not even that. No "Oh", no "Look", no name. The next voice is Grandpa's, about his feet.
 
 ### 6. Mud
 
@@ -154,11 +163,11 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 | 7.1 | NOA | Mama. There's people in there. | the first shadow walks behind the glass | whisper |
 | 7.2 | WOMAN WITH THE RING | That's my sister. | she has stopped; one sees her from behind | hardly any voice |
 | 7.3 | WOMAN WITH THE RING | …That's my POT. | a good while after 7.2 | whisper; she's looked for it for a week. **Stays or goes by ear, once it's spoken** |
-| 7.4 | NOA | What are you looking for? | Uri's palm is going along the blocks | whisper |
-| 7.5 | URI | The crooked one. There's always one. | after 7.4 | doesn't turn round. **Not a joke** |
+| 7.4 | NOA | What are you looking for? | Uri's palm is going along the wall, very slowly | whisper |
+| 7.5 | URI | The crack. There's always one. | after 7.4 | doesn't turn round. A bricklayer's sentence, **not a joke** |
 | 7.6 | NOA | He can't grab me. I win. | her hand on the child's hand. **Did:** played the hand in the wall more than once | whisper; checks that it's true |
 | 7.7 | NOA | Did you find it? | the family walks on; Uri comes last | whisper |
-| 7.8 | URI | Not yet. | after 7.7, looking back | honest |
+| 7.8 | URI | No. …There isn't one. | after 7.7. He takes his hand off the wall | low. After "No" he has to get used to it |
 
 *No line: Grandpa and the mirror; Noa and the whistle. The child behind the glass laughs, and she sees by herself that it can't hear her.*
 
@@ -169,11 +178,11 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 | 8.1 | ATARA | Shh. It's a ceiling. You know ceilings. | the baby screams | into the basket, out of breath |
 | 8.2 | GRANDPA | All right. Maybe I screamed a LITTLE. | he screams on | with a finger in his ear |
 
-*Her hand, the pomegranate, quiet. Ten seconds, only sucking. Nobody asks where it's from.*
+*Her hand, the pomegranate, quiet. She squeezes it over her finger, and he sucks the juice off; he gets no seeds. Ten seconds, only sucking. Nobody asks where it's from.*
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| 8.3 | NOA | Can I have some? | she has watched the chin get red | whisper; to nobody's surprise |
+| 8.3 | NOA | Can I have some? | she has watched the chin get red | whisper; to nobody's surprise. Atara puts the open half into her hands: the seeds are hers |
 
 ### 9. Up and out
 
@@ -194,7 +203,7 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| 10.3 | MAN WITH THE MIRROR | HA! Come and count my bricks NOW! | he has seen it, too. He runs down to the edge | shout, wild with relief. It goes out over the water and nothing comes back; he stops by himself. Nobody looks at him as if he were wrong: he isn't |
+| 10.3 | MAN WITH THE MIRROR | HA! Come and count my bricks NOW! | he has seen it, too. He runs down to the edge | shout, wild with relief. It goes out over the water and nothing comes back. Then he's out of breath, bends over with his hands on his knees, and that's all. Nobody shames him, nobody looks at him as if he were wrong: he isn't |
 
 **Atara and Meryt.** She has sat down by the water, the basket next to her. The button is the one from the lentils: hold and she says the next thing, let go and it's quiet. Nothing hurries.
 
@@ -218,7 +227,7 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| have it | GRANDPA | Come here. Let's see if it still works. | Noa brings him the chipped stone | |
+| have it | GRANDPA | Come here. Let's see if it still works. | Noa brings him the chipped stone. He looks for a flat rock first, not the sand | |
 | have it | NOA | It's broken. | it limps, *tk, t-tk* | |
 | have it | GRANDPA | So what? Look at it go. | after that | |
 | 10.12 | NOA | Grandpa. Nobody said you have to stand. | the stone's still turning; the baby has lifted his head, and Grandpa gets up by himself | looking up at him, puzzled |
@@ -229,7 +238,7 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 |---|---|---|---|---|
 | 10.13 | HUSBAND | …That's not a sieve. | his wife has untied the bundle | very quiet. **Stays or goes by ear, once it's spoken** |
 
-*She hits it, once. Then there's one farther along, then hundreds. Far off a great many men draw breath. Black.*
+*She strikes it once, softly, to try it, and is startled herself. Quiet. Far off a great many men draw breath. **Black.** Only in the black, the timbrels: one farther along, then hundreds. No voice.*
 
 ### 11. Lulu's kitchen
 
@@ -250,7 +259,7 @@ One telling has one of each pair, so she hears 77 lines at most.
 
 ## On the glass, without a voice
 
-"A week later." · Buttons: *Open your hand (hold)* · *Noa's hand (hold)* · *Hold the cloth (hold)* · *His hand (hold)* · *Pull (hold)* · *Reach in (hold)* · *Hold her (hold)* · *Talk (hold, let go)*. **No goal anywhere, and in 5 nothing at all** until her foot is in the water.
+"Six days on the road." · Buttons: *Open your hand (hold)* · *Noa's hand (hold)* · *Hold the cloth (hold)* · *His hand (hold)* · *Pull (hold)* · *Reach in (hold)* · *Hold her (hold)* · *Talk (hold, let go)*. **No goal anywhere, and in 5 nothing at all** until her foot is in the water.
 
 ## What I changed against the samples in the outline
 
@@ -273,9 +282,11 @@ The samples were only samples. Its picks, its scenes and its order hold.
 - **"You told us to go":** the Egyptians pressed them to leave, Shemos 12:33. The "please" is from our own morning (`1-egypt-v2.md`, `bread`).
 - **"Like Paser's house":** the Mechilta compares that night with the three days of darkness, by the same pasuk (Beshalach 5:5, on Shemos 10:23). Light on our side: also Targum Yonasan 14:20.
 - **"Tomorrow":** Mechilta, Beshalach 3 ("When?" "Tomorrow").
-- **Binyamin or Yehuda:** Sotah 36b–37a. Both are shouted, nobody settles it, nobody is named.
+- **Binyamin or Yehuda:** Sotah 36b–37a. Both are shouted, nobody settles it, nobody is named, and nobody says which tribe ours is. That the water opens out there and not for us: for the same reason.
 - **Mud:** Shemos Rabbah 24:1. **Cup, jug, jar:** Mechilta, Beshalach 5:18. **The hand and the pomegranate:** Shemos Rabbah 21:10.
-- **People seen through the walls; laid like stones; the vault:** facts page, 4.
+- **People seen through the walls; the vault:** facts page, 4. **The walls:** the Rambam says the water stood in many pieces, like stones set on one another (on Avos 5:4). We show great, slow swells and no blocks: that's ours. So Uri looks for a crack.
 - **"What if they came up, too?":** Arachin 15a. **What the grown-ups see:** the Torah says they saw the Egyptians dead on the shore (Shemos 14:30). We look away, because children play this. **The flags:** Mechilta, Beshalach 3: their signal flags were taken, and they didn't know what to do. **"Count my bricks":** the daily number, Shemos 5:18–19. **He stands up:** Sotah 11b, facts page. He doesn't say what he sees, and neither do we.
+- **Atara and Meryt:** "Don't loathe an Egyptian, for you were a stranger in his land" (Devarim 23:8, opened; the talk is ours).
+- **First the men, then the timbrels:** Shemos 15:1, 15:20.
 - **The bundle:** Rashi on 15:20: the women had brought timbrels from Egypt. They went out and answered (15:20–21); we don't voice it. *Ours:* that her husband took it for a sieve.
 - **Ours:** everything they say. The cousin who can't swim, the sister with the pot, the ceiling, and all of the talk with Meryt.

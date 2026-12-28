@@ -5,7 +5,7 @@ For the new end of Egypt. Every place was opened. **Pick** = what I'd build wher
 
 ## In short
 
-A week after the door. Sea in front, chariots behind. A cloud comes between, black on their side, bright on ours. The wind blows all night. Then they walk, slowly, between walls of clear hard water, with fire shining through and neighbors walking on the other side of the glass. At daybreak the water goes back, and it's quiet.
+Six days after the door. Sea in front, chariots behind. A cloud comes between, black on their side, bright on ours. The wind blows all night. Then they walk, slowly, between walls of clear hard water, with fire shining through and neighbors walking on the other side of the glass. At daybreak the water goes back, and it's quiet.
 
 ## 1. The days before
 
@@ -73,8 +73,9 @@ So the bowl holds **flat bread** now. *No carts found: donkeys and backs.*
 | It smelled like a bed of spices | Mech. Shirah 6:19 |
 
 - **How high?** Also "300 mil" (TY 14:22); one copy reads 600 *mil*, and a little further on it's 1,600 mil (Midrash Vayosha 7:3). *Pick: 600 amos, tops lost in the dark.*
+- **Of what?** The Rambam: not one sheet but many pieces, as if they were stones set on one another. The Midrash Vayosha: waves raised up and standing. *Pick: great, slow swells, no blocks and no joints, because it should look like water. That's ours, and the sources page says so.*
 - **Wall or vault?** *Pick: both. Open sky first, then one stretch under water.*
-- **Who was first?** *Pick: don't settle it. Two neighbors shout two versions down the row.*
+- **Who was first?** *Pick: don't settle it. Two neighbors shout two versions down the row. Far out one sees heads up to the nose; the water opens there first and comes to our family. It never opens for them.*
 
 ## 5. Behind them, from afar
 
@@ -105,7 +106,7 @@ So the bowl holds **flat bread** now. *No carts found: donkeys and backs.*
 
 - **Hashem:** no figure, face, hand or voice, and no line quoted as His. No angels.
 - **Moshe, Aharon, Miriam, Nachshon:** never seen or heard, not even a back or a raised staff. Word comes down the row: "He says walk."
-- **The song:** not sung, spoken or shown as text. No woman or girl sings or hums. *Pick:* silence; wind dropping; the baby; one timbrel, then hundreds; a far, wordless mass of men's voices, and the scene ends **before** the first word. *This is our rule, not history:* all the women went out with timbrels and dances, and Miriam answered them (15:20–21). The sources page says so: "The women answered. We don't voice it."
+- **The song:** not sung, spoken or shown as text. No woman or girl sings or hums. *Pick:* silence; wind dropping; the baby; one timbrel, struck once; far off the men draw breath, and it's black **before** the first word. The hundreds of timbrels come in the black: first the men (15:1), then the women (15:20). *This is our rule, not history:* all the women went out with timbrels and dances, and Miriam answered them (15:20–21). The sources page says so: "The women answered. We don't voice it."
 - **Cloud and fire:** light and weather only. No shape, no music of their own. Nobody touches or jokes about them. People go quiet.
 - **What Grandpa recognized:** we see him stand up. He doesn't say.
 - **Yosef's coffin** went along (13:19) and the sea fled before it (Midrash Tehillim 114:4). So it's far ahead: heard of, never seen.
@@ -118,17 +119,17 @@ So the bowl holds **flat bread** now. *No carts found: donkeys and backs.*
 4. **The cloud between:** one half night, one half day.
 5. **The jug:** before anyone sees the sea open, the water in Noa's cup parts.
 6. **Up to the noses:** far ahead, only heads. Then shoulders. Then knees.
-7. **The wall:** 290 m of water, laid like stones. Uri puts his palm on it.
+7. **The wall:** 290 m of standing water, in huge, slow swells. Uri puts his palm on it.
 8. **As one man:** the whole horizon moves, and Noa's hands are full of pretty stones.
 9. **A meadow in the sea:** grass, a sweet spring, donkeys drinking.
-10. **The quiet:** flat water, first sun, the baby lifts his head. Then a timbrel out of a bundle.
+10. **The quiet:** flat water, first sun, the baby lifts his head. Then a timbrel out of a bundle, one stroke.
 
 **What a mother can do:**
 - **Reach into the wall** for the crying baby (SR 21:10). It answers the hand in Meryt's wall.
 - **Fill the jug** at the sweet spring before the rest freezes (MdRashbi 14:15; Mech. Vayassa 1:9).
 - **Bring them through** wind and mortar: Noa's hand, Grandpa's arm, the donkey (ground: SR 24:1; the rest ours). Slow is right.
 
-Fruit and water are for the baby and the thirsty. Never a prize, never counted.
+Fruit and water are for the baby (juice only, no seeds) and the thirsty. Never a prize, never counted.
 
 ## 9. Mistakes from films
 
@@ -137,7 +138,7 @@ Broad daylight · one canyon with waterfalls for walls · running in panic · fi
 ## 10. Small links (ours, unless a place is given)
 
 - **Meryt:** all water split that night, so her jar did too. On the shore someone cheers, and he's right to; Atara, who has her scarf, is only thinking of one neighbor.
-- **Uri:** he knows bricks. "Who LAID this?"
+- **Uri:** he knows walls. He looks for the crack, and there isn't one.
 - **Grandpa:** he told those who left early "tomorrow". Now the crowd is told "tomorrow" (Mech. 3:22), and he's the one who won't wait.
 - **The stone:** it spins best on the sea's hard floor. Among all the shore stones, Noa keeps the chipped one.
 
