@@ -88,6 +88,10 @@ PEOPLE['roadwoman']['mh'].update(hair=.35, hairline=6.2, lash=.9, neck=.84, wide
 PEOPLE['roadman'] = dict(body=dict(tall=176., shoulder=18.2, chest=1.08, bust=0, waist=1.06, hips=.94, limb=1.06, belly=.1), barefoot=1, barearm=17.5, tints=dict(main='#b59b74', second='#77654c', linen='#d2c6a8', leather='#8a7248', hair='#2a1d15'), clothes=dict(tunic(40., 1.5), lcap=dict(front=30., low=17., behind=7., side=2., bag=.45, seed=11)))
 on('roadman', 23.2, dict(tone='nile', hair='#2a1d15', iris='#3f2a1a', brows=1.2, tired=.4, blush=.4, scalp=.95, hairline=6.8, back=.4, beard=.7, years=.3), sex=1, age=38., weight=.05, muscle=.2, mix=(.66, .22, .12), parts={'nose/nose-scale-depth-decr': .40, 'nose/nose-hump-decr': .45, 'nose/nose-point-up': .20, 'nose/nose-volume-decr': .15, 'head/head-square': .25, 'mouth/mouth-angles-up': .2, 'chin/chin-width-incr': .15})
 PEOPLE['roadman']['look']['curl'] = .3; PEOPLE['roadman']['mh'].update(hair=.8, hairline=6.8, back=.4, beard=.8, lash=.8)
+# a boy of eight for the crowd that leaves (only his far shape is used: crowd.py)
+PEOPLE['boy'] = dict(hands=.96, body=dict(tall=126., reach=.95, shoulder=13.4, chest=.92, bust=0, waist=1.04, hips=.86, limb=.86), head=1.04, barefoot=1, barearm=14.0, tints=dict(main='#b5976e', second='#8a7456', linen='#cfc3a6', leather='#8a7248', hair='#1f1611'), clothes=dict(tunic(36., 1.5), lcap=dict(front=30., low=16., behind=6., side=1., bag=.3, seed=4)))
+on('boy', 20.4, dict(tone='nile3', hair='#1f1611', iris='#35231a', brows=.9, tired=0, blush=.5, scalp=.95, hairline=6.6, back=.35), neck=.74, wide=.38, sex=1, age=8.5, weight=0., mix=(.62, .25, .13), parts={'head/head-round': .3, 'eyes/l-eye-scale-incr': .3, 'nose/nose-point-up': .2, 'mouth/mouth-angles-up': .3})
+PEOPLE['boy']['look']['curl'] = .5; PEOPLE['boy']['mh'].update(hair=.8, hairline=6.6, back=.35, lash=.9); PEOPLE['boy']['undyed'] = 1
 # the baby, wound in linen: asleep more often than anybody else in this story
 PEOPLE['baby'] = dict(nofeet=1, hands=.02, body=dict(tall=62., reach=.35, arm=5., shoulder=9., chest=.7, bust=0, waist=.8, hips=.7, limb=.7), tints=dict(main='#cfc3a6', linen='#d6cbb0', leather='#cfc3a6', hair='#2b1e17'), clothes=dict(swaddle={}, lcap=dict(front=31., low=15., behind=2., bag=.18, roll=.05, off=.13, seed=7)))
 on('baby', 12.6, dict(tone='nilechild', hair='#2b1e17', iris='#35231a', brows=.45, tired=0, blush=.7, scalp=.75, hairline=7.6, curl=1.3), neck=.70, wide=.40, sex=0, age=1.6, weight=.15, mix=(.62, .24, .14), parts={'cheek/l-cheek-volume-incr': .15, 'head/head-round': .3, 'eyes/l-eye-scale-incr': .2, 'nose/nose-point-up': .2})
@@ -104,3 +108,4 @@ if __name__ == '__main__':
     if 'mesh' not in sys.argv and not bare: import shade; shade.finish(out, who)          # folds, and the body's own shadow
     if 'mesh' not in sys.argv and not bare:
         import lap; who in lap.WHO and lap.make(who, out)          # the robe of whoever sits or kneels
+        import tops; who in tops.WHO and tops.make(who, out)          # and the blouse over arms that are held somewhere

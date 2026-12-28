@@ -82,8 +82,74 @@ def heap(S):
     """what's left of it, put down at Meryt's door"""
     r = np.random.default_rng(9); n = 210; q = np.sqrt(r.uniform(0, 1, n)); a = r.normal(0, .34, n) + .1; h = .20 * (1 - q ** 1.6) * r.uniform(.15, 1, n); t = r.uniform(0, 6.28, n); c = np.stack([q * .30 * np.cos(t), .008 + h, q * .20 * np.sin(t)], -1); d = np.stack([np.cos(a), r.normal(0, .10, n) - .12 * q, np.sin(a)], -1); L = r.uniform(.16, .36, n)[:, None]; stalks(S, np.maximum(c - d * L, [-9, .004, -9]), np.maximum(c + d * L, [-9, .004, -9]), .0034, '#ffdc98', .05, 6)
 def whistle(S): S.cyl((0, 0, .035), .0021, .085, 'straw', '#ffdc98', turn=(90, 0, 0), n=6, rough=0, bevel=0)          # one stalk, the fifth
-EGYPT = ('armful', 'bunch', 'heap', 'whistle', 'sandals', 'claylamp', 'pebble', 'drillstick', 'capstone', 'bow', 'cord', 'coil', 'hole')
-ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole, armful=armful, bunch=bunch, heap=heap, whistle=whistle)
+def _smooth(r, th, k, seed): q = np.random.default_rng(seed); return sum(q.normal() * np.cos(i * th + q.uniform(0, 6.28)) / i for i in range(1, k)) * r
+def matzah(S, seed=1, R=.118):
+    """round as a hand makes it, a finger's breadth thin, pressed flat with the fingers, blistered and spotted by the fire (painted in PAINT). The origin is the middle of its underside"""
+    r = np.random.default_rng(seed); nt = 48; th = np.linspace(0, 2 * np.pi, nt, endpoint=False); edge = R * (1 + _smooth(.035, th, 7, seed)); P = [(r.uniform(0, 6.28), R * .92 * np.sqrt(r.uniform()), r.uniform(.006, .016), r.choice([-.0016, .0024, .0030, -.0012])) for _ in range(46)]
+    def top(x, z, e): h = .0072 + .0011 * np.sin(x * 60 + seed) * np.cos(z * 52); h = h + sum(a * np.exp(-((x - d * np.cos(t)) ** 2 + (z - d * np.sin(t)) ** 2) / (2 * (w * .6) ** 2)) for t, d, w, a in P); return h * np.sqrt(np.clip(1 - e ** 7, .02, 1))
+    bend = lambda x, z: .20 * (x * np.cos(seed) + z * np.sin(seed)) ** 2 + .0010 * np.sin(np.arctan2(z, x) * 3 + seed) * np.hypot(x, z) / R; X, F_ = [], []
+    from scipy.spatial import Delaunay
+    m = 430; i = np.arange(m); e = np.concatenate([.965 * np.sqrt((i + .5) / m), np.ones(nt)]); t = np.concatenate([i * 2.399963, th]); rr = np.interp(t % (2 * np.pi), np.r_[th, 2 * np.pi], np.r_[edge, edge[0]]) * e; x, z = rr * np.cos(t), rr * np.sin(t); D = Delaunay(np.stack([x, z], -1)).simplices; c = (x[D[:, 1]] - x[D[:, 0]]) * (z[D[:, 2]] - z[D[:, 0]]) - (z[D[:, 1]] - z[D[:, 0]]) * (x[D[:, 2]] - x[D[:, 0]]); D = np.where((c > 0)[:, None], D[:, ::-1], D); low = np.r_[m:m + nt]          # corners as a sunflower has them: no rings, no spokes
+    X = list(zip(x, bend(x, z) + np.array([top(p, q_, w) for p, q_, w in zip(x, z, e)]), z)) + list(zip(x[low] * .985, bend(x[low], z[low]) + .0006, z[low])) + [(0, .0, 0)]; F_ = D.tolist() + [[m + j, m + nt + j, m + nt + (j + 1) % nt, m + (j + 1) % nt][::-1] for j in range(nt)] + [[m + 2 * nt, m + nt + j, m + nt + (j + 1) % nt] for j in range(nt)]; S.mesh(np.array(X), F_, 'iron', '#e9c792', rough=0, smooth=True)
+def matzah2(S): matzah(S, 5, .108)
+def matzahbit(S):
+    """a piece broken off, for a hand"""
+    r = np.random.default_rng(4); th = np.array([0, .55, 1.1, 1.7, 2.3, 2.9, 3.5, 4.1, 4.8, 5.5]); e = np.array([.042, .040, .044, .038, .027, .033, .024, .030, .026, .036]); x, z = e * np.cos(th), e * np.sin(th); n = len(th); X = [(0, .0085, 0)] + [(a * .55, .0095 + r.uniform(-.001, .001), b * .55) for a, b in zip(x, z)] + [(a, .0062, b) for a, b in zip(x, z)] + [(a * .97, .0005, b * .97) for a, b in zip(x, z)] + [(0, 0, 0)]; F_ = [[0, 1 + (j + 1) % n, 1 + j] for j in range(n)]
+    for a in (1, 1 + n): F_ += [[a + j, a + (j + 1) % n, a + n + (j + 1) % n, a + n + j] for j in range(n)]
+    F_ += [[1 + 3 * n, 1 + 2 * n + j, 1 + 2 * n + (j + 1) % n] for j in range(n)]; S.mesh(np.array(X), F_, 'iron', '#e9c792', rough=0, smooth=True)
+def bitter(S):
+    """a bunch of wild lettuce and chicory, long toothed leaves with a pale rib, lying as it was put down; the stalks at the origin, the leaves toward +z"""
+    r = np.random.default_rng(12)
+    for i in range(17):
+        a, L, w, h = r.normal(0, .34), r.uniform(.13, .21), r.uniform(.014, .024), r.uniform(.004, .034); m = 11; t = np.linspace(0, 1, m); d = np.array([np.sin(a), 0, np.cos(a)]); sd = np.array([np.cos(a), 0, -np.sin(a)]); roll = r.normal(0, .5); up = np.array([0, 1., 0]); s2 = sd * np.cos(roll) + up * np.sin(roll); n2 = np.cross(d, s2); n2 *= np.sign(n2[1]); mid = np.outer(t * L, d) + np.outer(h * np.sin(t * 2.6) + .004 + .012 * np.sin(t * 7 + i) * t, up) + np.outer(.016 * np.sin(t * 3 + i) * t, sd) + r.uniform(-.012, .012) * sd
+        wd = w * (np.sin(np.clip(t * 1.04, 0, 1) * np.pi) ** .55 * (.35 + .75 * t) * (1 + .30 * (np.arange(m) % 2 * 2 - 1) * (t > .15)) + .10); X = np.concatenate([mid - s2 * wd[:, None] + n2 * wd[:, None] * .35, mid - s2 * .0016, mid + n2 * .0012, mid + s2 * .0016, mid + s2 * wd[:, None] + n2 * wd[:, None] * .35]); X[:, 1] = np.maximum(X[:, 1], .002); g = lambda c, j: c * m + j
+        for cs, tint in (((0, 3), ('#7f9a55', '#6d8a4b', '#93a862')[i % 3]), ((1, 2), '#dfe0b4')): F_ = [[g(c, j), g(c, j + 1), g(c + 1, j + 1), g(c + 1, j)] for c in cs for j in range(m - 1)]; S.mesh(X, F_ + [], 'iron', tint, rough=0, smooth=True)
+def board(S):
+    """what they eat on: three old planks on two bars, a hand and a half above the floor. The top at 25 cm, 92 × 68, the origin on the floor under its middle"""
+    r = np.random.default_rng(6); x0 = -.34
+    for i, w in enumerate((.225, .242, .213)):
+        n, m = 13, 5; u = np.linspace(-.5, .5, n); L = (.90, .93, .905)[i]; X = []
+        for face in (0, 1):
+            for b in np.linspace(0, 1, m):
+                z = u * L; zz = x0 + .002 + (w - .004) * b + .004 * np.sin(u * 5 + i * 2) * (b - .5) * (1 if 0 < i < 2 else .4); rnd = .012 * np.maximum(0, np.abs(u) * 2 - .93) / .07 * (abs(b - .5) * 2) ** 4; y = (.25 + .0016 * np.sin(z * 23 + i * 3 + b * 4) + .0012 * np.sin(z * 61 + b * 9) - (.0035 if b in (0, 1) else 0) - (.003 if True else 0) * (np.abs(u) > .49)) if face == 0 else 0 * z + .222; X.append(np.stack([z * (1 - rnd), y, zz], -1))
+        X = np.concatenate(X); g = lambda f, b, j: (f * m + b) * n + j; F_ = [[g(0, b, j), g(0, b + 1, j), g(0, b + 1, j + 1), g(0, b, j + 1)] for b in range(m - 1) for j in range(n - 1)] + [[g(1, b, j), g(1, b, j + 1), g(1, b + 1, j + 1), g(1, b + 1, j)] for b in range(m - 1) for j in range(n - 1)]
+        for b in (0, m - 1): F_ += [[g(0, b, j), g(0, b, j + 1), g(1, b, j + 1), g(1, b, j)][:: 1 if b == 0 else -1] for j in range(n - 1)]
+        for j in (0, n - 1): F_ += [[g(0, b, j), g(0, b + 1, j), g(1, b + 1, j), g(1, b, j)][:: -1 if j == 0 else 1] for b in range(m - 1)]
+        S.mesh(X, F_, 'wood', ('#c9ab86', '#b99a76', '#d0b38f')[i], rough=0, smooth=False); x0 += w
+    for x in (-.30, .30): S.box((x, .205, 0), (.055, .034, .60), 'wood', '#77583a', bevel=.004); [tube(S, [(x + r.uniform(-.004, .004), .19, z), (x * 1.02, .10, z * 1.03), (x * 1.05, 0, z * 1.07)], [.021, .023, .020], 'plaster', '#7d6044', 8) for z in (-.23, .23)]
+def dish(S):
+    """clay, with its lid on: nobody has to see what's in it"""
+    S.lathe((0, 0, 0), [(.0, .004), (.052, .0), (.056, .006), (.098, .038), (.112, .066), (.116, .072), (.111, .074), (.104, .066), (.0, .060)], 'clay', '#8f7560', n=26, rough=0); S.lathe((0, .071, 0), [(.106, .0), (.110, .004), (.098, .016), (.062, .031), (.024, .038), (.018, .043), (.021, .052), (.016, .058), (0, .060)], 'clay', '#846b57', n=26, rough=0)
+def saucer(S): S.lathe((0, 0, 0), [(0, .003), (.050, 0), (.058, .004), (.092, .022), (.099, .027), (.094, .029), (.056, .011), (0, .009)], 'clay', '#a58d76', n=24, rough=0)
+def silvercup(S): S.lathe((0, 0, 0), [(0, .002), (.017, 0), (.020, .003), (.024, .020), (.031, .052), (.036, .084), (.0375, .096), (.0355, .097), (.029, .056), (.020, .020), (0, .014)], 'iron', '#d5dade', n=30, rough=0)
+def staff(S, seed=2, L=1.34):
+    """a walking stick cut from a tree by the canal: not straight, three knots, the bark worn off where the hand is. It stands on the origin"""
+    r = np.random.default_rng(seed); y = np.linspace(0, L, 24); u = y / L; a, b = r.uniform(0, 6.28, 2); kn = np.array([.27, .52, .81]) + r.uniform(-.05, .05, 3); R = .0125 + .0022 * u + sum(.0034 * np.exp(-((u - q) / .012) ** 2) for q in kn) + .003 * np.exp(-((u - 1) / .03) ** 2); R[0] *= .75; tube(S, np.stack([.011 * np.sin(u * 5.2 + a) - .011 * np.sin(a), y, .010 * np.sin(u * 4.1 + b) - .010 * np.sin(b)], -1), R, 'plaster', '#8d6f4d' if seed == 2 else '#775c42', 8); [tube(S, [(.008 * np.cos(q * 40), q * L - .004, .008 * np.sin(q * 40)), (.021 * np.cos(q * 40), q * L + .010, .021 * np.sin(q * 40))], [.0062, .0046], 'plaster', '#c9ab80', 6) for q in kn[:2]]
+def staff2(S): staff(S, 9, 1.25)
+def hyssop(S):
+    """a handful of hyssop, bound with a stalk; the hand is at the origin, the leaves above"""
+    r = np.random.default_rng(21); n = 15; stalk, leaf = [], []
+    for i in range(n):
+        a, q = i * 2.4, np.sqrt((i + .5) / n); b = np.array([.009 * q * np.cos(a), -.05 - .02 * r.uniform(), .009 * q * np.sin(a)]); m = np.array([.010 * q * np.cos(a), .02, .010 * q * np.sin(a)]); e = np.array([.052 * q * np.cos(a), .20 - .05 * q + r.uniform(-.02, .02), .052 * q * np.sin(a)]); c = (m + e) / 2 + [0, .012, 0]; tube(S, [b, m, c, e], [.0016, .0016, .0013, .0008], 'straw', '#a08f5c', 4)
+        for j in range(15): t = .12 + .88 * j / 14; p = m * (1 - t) ** 2 + 2 * c * t * (1 - t) + e * t * t; w = r.uniform(0, 6.28); d = np.array([np.cos(w), .75, np.sin(w)]); d /= np.linalg.norm(d); s_ = np.cross(d, [0, 1, 0]); s_ /= np.linalg.norm(s_); L = r.uniform(.013, .021) * (1.15 - .4 * t); leaf += [(p, p + d * L * .5 + s_ * L * .24, p + d * L, p + d * L * .5 - s_ * L * .24)]
+    X = np.array(leaf).reshape(-1, 3); k = len(leaf)
+    for c, tint in enumerate(('#7d9160', '#93a377', '#6b8052')): f = [[4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3] for i in range(c, k, 3)]; ix = np.array(f).ravel(); S.mesh(X[ix], np.arange(len(ix)).reshape(-1, 4).tolist(), 'iron', tint, rough=0, smooth=False)
+    q = np.linspace(0, 3 * 2 * np.pi, 34); tube(S, np.stack([.0125 * np.cos(q), .022 + .0016 * q / 2, .0125 * np.sin(q)], -1), .0016, 'straw', '#cdb880', 4)
+def doughcloth(S):
+    """the kneading bowl's dough, tied in a cloth, for a shoulder: heavy, it hangs a little. The origin is where it lies on her; the knot is on top"""
+    def f(p):
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]; d = np.sqrt((x / 13.5) ** 2 + ((y - 8.2 + .012 * x * x) / 8.6) ** 2 + (z / 11.) ** 2) - 1; a = np.arctan2(z, x); h = np.clip((y - 6) / 12, 0, 1); d = d * 9 + .55 * np.sin(a * 9 + np.sin(a * 3) * 2) * h * h; nk = np.sqrt(x ** 2 + z ** 2) - (1.9 + .5 * np.sin(a * 7)) + .25 * np.abs(y - 17.8); nk = np.maximum(nk, np.maximum(y - 19.6, 15 - y)); ear = lambda s: np.sqrt(((x - s * (y - 17) * 1.15) / 2.0) ** 2 + (z / (.9 + .4 * np.sin(y)) ) ** 2 + ((y - 21.5) / 4.6) ** 2) * 1.2 - 1.2; e = np.minimum(ear(1), ear(-1)); k = 1.6; m = np.minimum(nk, e); q = np.clip(.5 + .5 * (m - d) / k, 0, 1); return (m * (1 - q) + d * q - k * q * (1 - q)).astype(np.float32)
+    fromsdf(S, f, (-16, -3, -13), (16, 28, 13), .75, .01, 'iron', '#cdbf9e', ratio=.22)
+    S.lathe((0, .164, 0), [(.021, 0), (.027, .003), (.027, .009), (.021, .012)], 'iron', '#b9a985', n=14, rough=0)
+def _spots(P, C, seed=0):
+    """what the fire did to it: brown where it stood up, darker spots, pale where the fingers were"""
+    r = np.random.default_rng(31); n = lambda f, a, b: np.sin(P[:, 0] * f + a + 2.1 * np.sin(P[:, 2] * f * .7 + b)) * np.cos(P[:, 2] * f * 1.1 + b + 1.7 * np.sin(P[:, 0] * f * .6 + a)); v_ = n(95, 1, 2) * .5 + n(210, 4, 1) * .5; h = P[:, 1] * 100; t = np.clip((v_ - .28) / .42, 0, 1) * np.clip((h - .35) / .5, .25, 1); d = np.clip((n(150, 2.2, 5) - .62) / .25, 0, 1) * np.clip((h - .45) / .35, 0, 1); C = C * (1 - .10 * np.clip(-v_, 0, 1)[:, None]); C = C * (1 - t[:, None] * .55) + np.array([.52, .27, .09]) * t[:, None] * .55; rim = np.clip((np.hypot(P[:, 0], P[:, 2]) - .100) / .016, 0, 1) * (P[:, 1] < .0068); C = C * (1 - .38 * rim[:, None]); return C * (1 - d[:, None] * .72) + np.array([.16, .075, .035]) * d[:, None] * .72
+def _silver(P, C):
+    """silver shows the room: dark and light standing beside each other, as a painter puts it"""
+    a = np.arctan2(P[:, 2], P[:, 0]); l = .5 + .5 * np.cos(a * 2 + 1.1); l = np.clip((l - .30) / .5, 0, 1); l = l * l * (3 - 2 * l); r = np.hypot(P[:, 0], P[:, 2]); C = C * (.34 + .66 * l)[:, None] * np.where(l > .5, 1., 1)[:, None]; rim = np.clip((P[:, 1] - .090) / .004, 0, 1)[:, None]; return C * (1 - rim) + np.array([.93, .94, .95]) * rim
+PAINT = dict(silvercup=_silver, matzah=_spots, matzah2=_spots, matzahbit=_spots)
+EGYPT = ('matzah', 'matzah2', 'matzahbit', 'bitter', 'board', 'dish', 'saucer', 'silvercup', 'staff', 'staff2', 'hyssop', 'doughcloth', 'armful', 'bunch', 'heap', 'whistle', 'sandals', 'claylamp', 'pebble', 'drillstick', 'capstone', 'bow', 'cord', 'coil', 'hole')
+ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole, armful=armful, bunch=bunch, heap=heap, whistle=whistle, matzah=matzah, matzah2=matzah2, matzahbit=matzahbit, bitter=bitter, board=board, dish=dish, saucer=saucer, silvercup=silvercup, staff=staff, staff2=staff2, hyssop=hyssop, doughcloth=doughcloth)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); parts = []; meta = dict(tiles=W.TILES, things={})
     def put(A): o = sum(map(len, parts)); b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4)); return [o, int(A.size), A.dtype.name]
@@ -92,5 +158,5 @@ if __name__ == '__main__':
         if (only and name not in only) or (not only and name in ('boot',) + EGYPT): continue
         S = W.Set(2); fn(S); 
         for o in S.o: o['rough'] = min(o['rough'], .0015); o['bevel'] = min(o['bevel'], .002)
-        S.gather(); a = np.concatenate([np.round(S.P.reshape(-1, 3) * 10000), np.round(S.N.reshape(-1, 3) * 127), np.repeat(S.K, 3)[:, None], np.round(np.clip(np.repeat(S.C, 3, 0), 0, 1) * 255)], 1).astype(np.int64); u, inv = np.unique(a, axis=0, return_inverse=True); p4 = np.zeros((len(u), 4), np.int16); p4[:, :3] = u[:, :3]; p4[:, 3] = u[:, 6]; n4 = np.zeros((len(u), 4), np.int8); n4[:, :3] = u[:, 3:6]; c4 = np.zeros((len(u), 4), np.uint8); c4[:, :3] = u[:, 7:10]; meta['things'][name] = dict(pos=put(p4), nrm=put(n4), col=put(c4), idx=put(inv.astype(np.uint16).ravel())); print(name, len(u), len(inv) // 3)
+        S.gather(); C_ = np.repeat(S.C, 3, 0); C_ = PAINT[name](S.P.reshape(-1, 3), C_) if name in PAINT else C_; a = np.concatenate([np.round(S.P.reshape(-1, 3) * 10000), np.round(S.N.reshape(-1, 3) * 127), np.repeat(S.K, 3)[:, None], np.round(np.clip(C_, 0, 1) * 255)], 1).astype(np.int64); u, inv = np.unique(a, axis=0, return_inverse=True); p4 = np.zeros((len(u), 4), np.int16); p4[:, :3] = u[:, :3]; p4[:, 3] = u[:, 6]; n4 = np.zeros((len(u), 4), np.int8); n4[:, :3] = u[:, 3:6]; c4 = np.zeros((len(u), 4), np.uint8); c4[:, :3] = u[:, 7:10]; meta['things'][name] = dict(pos=put(p4), nrm=put(n4), col=put(c4), idx=put(inv.astype(np.uint16).ravel())); print(name, len(u), len(inv) // 3)
     h = json.dumps(meta, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(out + '/' + (sys.argv[2] if len(sys.argv) > 2 else 'things.things'), 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + b''.join(parts))

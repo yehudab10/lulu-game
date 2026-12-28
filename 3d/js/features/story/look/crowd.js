@@ -1,6 +1,6 @@
 // A STREET FULL OF PEOPLE: up to 250 figures of 400 to 650 triangles in ONE draw (one more for the dark under their feet). No skeleton: a row of numbers each, read by the vertex shader.
 //   const c = await L.crowd({ max: 40 });  const w = c.add("wife", { x, z, ry, tints: { main: "#6b4a3a" } });  w.walk([[x, z], [x, z]], { speed: 1.1, loop: true });  w.stand({ face: ry });
-// Kinds: wife cloak old man villager clerk girl maid. The same bodies and faces for everybody; `patch: true` (kind cloak) sews the red patch on. Made by 3d/blender/story/crowd.py.
+// Kinds: wife cloak old man villager clerk girl maid. The same bodies and faces for everybody; `patch: true` (kind cloak) sews the red patch on. L.crowd({ file: "crowd_egypt" }): those who went out of Egypt: woman man oldwoman oldman boy girl. Made by 3d/blender/story/crowd.py.
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON, LIGHT } from "./glsl.js";
@@ -42,7 +42,7 @@ export async function loadCrowd(url, { max = 40, defines = {}, shadow = true } =
     }
     const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
     class Figure {
-        constructor(kind, o) { const s = this.s = o.seed ?? all.length * 3.7 + 1, m = meta.kinds[kind], pick = (a, k) => a[Math.floor(rnd(s + k) * a.length)], T = o.tints || {}; Object.assign(this, { kind, x: o.x || 0, y: o.y || 0, z: o.z || 0, ry: o.ry || 0, size: (o.size || 1) * (.95 + .09 * rnd(s + 5)), ph: rnd(s), amp: 0, sp: 0, lean: kind === "old" ? .10 : .02 * rnd(s + 6), hands: 0, wants: o.ry || 0, path: null, patch: !!o.patch, main: col(T.main || pick(CLOTH, 1)), second: col(T.second || pick(CLOTH, 2)), hair: col(T.hair || pick(HAIR, 3)), skin: col("#ffffff", 1).multiplyScalar(.84 + .24 * rnd(s + 4)) }); this.leg = m.hip * .01 * this.size; }
+        constructor(kind, o) { const s = this.s = o.seed ?? all.length * 3.7 + 1, m = meta.kinds[kind], pick = (a, k) => a[Math.floor(rnd(s + k) * a.length)], T = o.tints || {}; Object.assign(this, { kind, x: o.x || 0, y: o.y || 0, z: o.z || 0, ry: o.ry || 0, size: (o.size || 1) * (.95 + .09 * rnd(s + 5)), ph: rnd(s), amp: 0, sp: 0, lean: kind.startsWith("old") ? .10 : .02 * rnd(s + 6), hands: 0, wants: o.ry || 0, path: null, patch: !!o.patch, main: col(T.main || pick(meta.cloth || CLOTH, 1)), second: col(T.second || pick(meta.cloth || CLOTH, 2)), hair: col(T.hair || pick(meta.hair || HAIR, 3)), skin: col("#ffffff", 1).multiplyScalar(.84 + .24 * rnd(s + 4)) }); this.leg = m.hip * .01 * this.size; }
         /** along the points, on and on (loop: back to the first; there and back: loop "turn") */
         walk(path, { speed = 1.1, loop = false } = {}) { this.path = path; this.at = 0; this.speed = speed; this.loop = loop; return this; }
         stand({ face } = {}) { this.path = null; if (face !== undefined) this.wants = face; return this; }

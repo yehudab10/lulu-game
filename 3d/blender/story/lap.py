@@ -6,7 +6,7 @@ from sdf import *
 from scipy.ndimage import gaussian_filter
 HERE = os.path.dirname(os.path.abspath(__file__)); BONES = ('hips', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR')
 SAME = dict(atarahand='atara', grandpahand='grandpa')          # (the same body, its picture spent on the hands)
-WHO = dict(atara=('kneel', 'heels'), hadas=('kneel', 'floor'), grandpa=('bench', 'heels', 'wide'), chanan=('heels', 'kneel'), meryt=('heels', 'kneel'), senbi=('kneel', 'heels'), neighbor=('heels', 'kneel'), neighborman=('heels',))
+WHO = dict(atara=('kneel', 'heels'), hadas=('kneel', 'floor', 'bench'), grandpa=('bench', 'heels', 'wide'), chanan=('heels', 'kneel'), meryt=('heels', 'kneel'), senbi=('kneel', 'heels'), neighbor=('heels', 'kneel'), neighborman=('heels',))
 half = lambda X: X[np.unique(np.append(np.arange(0, len(X) - 1, 2), len(X) - 1))][:, ::2]; FRAMES, REST = 5, 50                       # how slowly they get down (frames a step), how long the cloth may settle
 STICK = dict(heels=(6., 14.), wide=(6., 14.), floor=(6., 14.))          # how the cloth holds on to the legs and to the ground
 def tube(a, b, ra, rb, n=14, m=5):

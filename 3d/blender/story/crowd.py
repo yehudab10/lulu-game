@@ -10,6 +10,8 @@ from scipy.ndimage import gaussian_filter
 TY = dict(int16=np.int16, int8=np.int8, uint16=np.uint16, uint8=np.uint8)
 # who they're made from · how many triangles · what's left out. No figure is a sign of anything: the same bodies and faces serve everybody in the street
 KINDS = dict(wife=('sol', 620), cloak=('orocloak', 560), old=('vellida', 600), man=('mose', 640), villager=('anton', 620), clerk=('gil', 620), girl=('luna', 560), maid=('ximena', 600))
+# those who went out of Egypt, by night and in the morning: undyed linen, bare feet, every man and boy with his head covered (python crowd.py <people> <out> egypt → crowd_egypt.crowd)
+EGYPT = dict(woman=('roadwoman', 680), man=('roadman', 680), oldwoman=('neighbor', 680), oldman=('neighborman', 680), youth=('chanan', 660), boy=('boy', 600), girl=('hadas', 600))
 DROP = ('lashes', 'teethes', 'handLb', 'handRb')
 def read(p):
     b = open(p + '.person', 'rb').read(); n = struct.unpack_from('<I', b, 4)[0]; m = json.loads(b[8:8 + n]); g = lambda k: np.frombuffer(b, TY[m['buf'][k][2]], m['buf'][k][1], 8 + n + m['buf'][k][0]); N = m['n']
@@ -21,17 +23,18 @@ def make(who, tris, src):
     # ---- arms down, a little bent
     a, e = np.array(J['arm']), np.array(J['elbow']); t = np.arctan2(e[0] - a[0], -(e[1] - a[1])) - np.radians(7)
     for s, sg in (('L', 1), ('R', -1)):
-        up = [i for i, n in enumerate(names) if n in ('arm' + s,)]; lo = [i for i, n in enumerate(names) if n.endswith(s) and n[:3] in ('for', 'han', 'ind', 'mid', 'rin', 'lit', 'thu')]; R1 = rotz(-t * sg); pa, pe = a * [sg, 1, 1], e * [sg, 1, 1]; e2 = pa + R1 @ (pe - pa); R2 = rotx(-.42) @ R1
+        up = [i for i, n in enumerate(names) if n in ('arm' + s, 'sla' + s)]; lo = [i for i, n in enumerate(names) if n.endswith(s) and n[:3] in ('for', 'slf', 'han', 'ind', 'mid', 'rin', 'lit', 'thu')]; R1 = rotz(-t * sg); pa, pe = a * [sg, 1, 1], e * [sg, 1, 1]; e2 = pa + R1 @ (pe - pa); R2 = rotx(-.42) @ R1
         wu, wl = W[:, up].sum(1)[:, None], W[:, lo].sum(1)[:, None]; X0 = X.copy(); X = X * (1 - wu - wl) + (pa + (X0 - pa) @ R1.T) * wu + (e2 + (X0 - pe) @ R2.T) * wl; N = N * (1 - wu - wl) + N @ R1.T * wu + N @ R2.T * wl
     # ---- the picture, melted: a color for every corner of the full shape, darker where it's closed in
     c = np.asarray(Image.open(f'{src}/{who}_c.webp').convert('RGB'), np.float32) / 255.; o = np.asarray(Image.open(f'{src}/{who}_ca.webp').convert('L').resize((c.shape[1], c.shape[0])), np.float32) / 255.; soft = np.stack([gaussian_filter(c[..., q], 5) for q in range(3)], -1); os_ = gaussian_filter(o, 4); h, w = o.shape
     px, py = np.clip((D['uv'][:, 0] * w).astype(int), 0, w - 1), np.clip((D['uv'][:, 1] * h).astype(int), 0, h - 1); col = soft[py, px]; ao = os_[py, px]; part = np.zeros(len(X), int); drop = np.zeros(len(X), bool); hd = m['parts']['head']; near = np.arange(len(X)) < hd[1]; col[near] = (c[py, px] * .5 + soft[py, px] * .5)[near]
     for i, (n, (i0, cnt, *_)) in enumerate(m['parts'].items()):
         part[i0:i0 + cnt] = i
-        if n in DROP or n.startswith('eye') or (n.startswith('puff') and who in ('orocloak', 'vellida')): drop[i0:i0 + cnt] = True
+        if n in DROP or n.startswith(('eye', 'uparm')) or (n.startswith('puff') and who in ('orocloak', 'vellida')): drop[i0:i0 + cnt] = True
         if n in ('skirt', 'apron') and who == 'orocloak': drop[i0:i0 + cnt] = (X[i0:i0 + cnt, 2] < 3.) & (X[i0:i0 + cnt, 1] > 32.)
         if n == 'veil' and who == 'orocloak': q = X[i0:i0 + cnt]; drop[i0:i0 + cnt] = (q[:, 2] < 7.); q -= (q - [0, m['J']['eye'][1], 0]) * .07                       # (only the rim shows out of the hood)
-    T = D['T'][~drop[D['T']].all(1)]
+        if n.startswith(('foot', 'shoe')) and 'sla' + 'L' in names and 'skirt' in m['parts']: a0, a1 = m['parts']['skirt'][:2]; drop[i0:i0 + cnt] = X[i0:i0 + cnt, 1] > X[a0:a0 + a1, 1].min() + 5          # (the leg ends inside the robe)
+    T = D['T'][~drop[D['T']].all(1)]; bare = 'slaL' in names; limb = [i for i, n in enumerate(m['parts']) if n.startswith(('hand', 'foot', 'belt'))] if bare else []
     # ---- one layer under another goes a finger deeper, or thinning brings it through
     over = [i for i, n in enumerate(m['parts']) if n in ('mantle', 'shawl', 'cloak')]
     if over:
@@ -42,6 +45,11 @@ def make(who, tris, src):
             h_ = bo.ray_cast(Vector(X[i] - d_ * 2.5), Vector(d_), 14)[3]
             if h_ is not None: X[i] -= o_ * (3.4 if h_ < 6 else 1.5); drop[i] = h_ < 5.5 and part[i] != 0
         T = T[~drop[T].all(1)]
+    if bare:          # an arm inside a sleeve isn't there
+        gi = list(m['parts']).index('gown'); bo = BVHTree.FromPolygons(X.tolist(), T[part[T[:, 0]] == gi].tolist()); arm_ = [i for i, n in enumerate(m['parts']) if n.startswith('hand')]; ax_ = {s: (X[W[:, names.index('arm' + s)] > .5].mean(0), X[W[:, names.index('hand' + s)] > .5].mean(0)) for s in 'LR'}
+        for i in np.nonzero(np.isin(part, arm_))[0]:
+            p0, p1 = ax_['L' if X[i, 0] > 0 else 'R']; u_ = (p1 - p0) / np.linalg.norm(p1 - p0); d_ = X[i] - p0; d_ = d_ - u_ * (d_ @ u_); d_ /= np.linalg.norm(d_) + 1e-6; h1, h2 = (bo.ray_cast(Vector(X[i] + s_ * d_ * .5 - d_ * (1.5 if s_ > 0 else 0)), Vector(s_ * d_), 12)[0] for s_ in (1, -1)); drop[i] = (h1 is not None and h2 is not None) or W[i, names.index('arm' + ('L' if X[i, 0] > 0 else 'R'))] > .45; X[i] -= d_ * (.8 if h1 is not None else 0)
+        T = T[~(drop[T].any(1) & np.isin(part[T[:, 0]], arm_))]
     # ---- what nobody can see goes
     bv = BVHTree.FromPolygons(X.tolist(), T.tolist()); g = np.arange(56) + .5; ph = np.arccos(1 - 2 * g / 56); th = np.pi * (1 + 5 ** .5) * g; dirs = np.stack([np.cos(th) * np.sin(ph), np.cos(ph), np.sin(th) * np.sin(ph)], -1); dirs = dirs[dirs[:, 1] > -.35]; cen = X[T].mean(1); fn = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); fn /= np.linalg.norm(fn, axis=1)[:, None] + 1e-9; seen = np.zeros(len(T), int)
     for i in range(len(T)):
@@ -52,13 +60,13 @@ def make(who, tris, src):
     # ---- fewer triangles: the face keeps some, the cloth the outline
     C.reset(); us = np.unique(T); re_ = np.full(len(X), -1); re_[us] = np.arange(len(us)); key = np.round(X[us] * 20).astype(int); kp = np.concatenate([key, part[us][:, None]], 1); _, fi, inv = np.unique(kp, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); src_ = us[fi]; T2 = inv[re_[T]]; T2 = T2[(T2[:, 0] != T2[:, 1]) & (T2[:, 1] != T2[:, 2]) & (T2[:, 0] != T2[:, 2])]
     ob = C.obj('o', np.stack([X[src_][:, 0], -X[src_][:, 2], X[src_][:, 1]], -1) * .01, T2); vg = ob.vertex_groups.new(name='k'); hn = [names.index(q) for q in ('head',)]
-    for i, v in enumerate(src_): vg.add([i], float(.75 * W[v, hn].sum() * (part[v] == 0) + (.95 if part[v] in over and W[v, hn].sum() > .3 else .15)), 'REPLACE')
+    for i, v in enumerate(src_): vg.add([i], float(.75 * W[v, hn].sum() * (part[v] == 0) + (.95 if part[v] in over and W[v, hn].sum() > .3 else .62 if part[v] in limb else .15)), 'REPLACE')
     d = ob.modifiers.new('d', 'DECIMATE'); d.ratio = min(1., tris / len(T2)); d.vertex_group = 'k'; d.invert_vertex_group = True; d.vertex_group_factor = .7; d.use_collapse_triangulate = True; bpy.context.view_layer.update(); me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); P = np.array([v.co for v in me.vertices]) * 100; P = np.stack([P[:, 0], P[:, 2], -P[:, 1]], -1); me.calc_loop_triangles(); Tn = np.array([list(q.vertices) for q in me.loop_triangles])
     # ---- every corner asks the full shape: which way, which color, what moves it
     idx = src_; tr = cKDTree(X[idx]); dd, ii = tr.query(P, k=6); wt = 1 / (dd + .15) ** 2; lead = part[idx][ii[:, 0]]; wt *= part[idx][ii] == lead[:, None]; wt /= wt.sum(1)[:, None]; av = lambda A: (A[idx][ii] * wt[..., None]).sum(1); Nn = av(N); Nn /= np.linalg.norm(Nn, axis=1)[:, None] + 1e-9; Cn = av(col); An = av(ao[:, None])[:, 0]; Kn = D['K'][idx][ii[:, 0]]
     g_ = lambda f: np.array([i for i, n in enumerate(names) if f(n)]); legs = []
     for s, sg in (('L', 1), ('R', -1)): sk = np.array([max(0., np.sin(i * np.pi / 4) * sg) * .62 + .19 for i in range(8)]); w_ = W[:, g_(lambda n: n in ('leg' + s, 'shin' + s, 'foot' + s))].sum(1) + sum(W[:, names.index(f'sk{i}{q}')] * sk[i] * (.55 if q == 'a' else 1.) for i in range(8) for q in 'ab'); legs.append(w_)
-    arms = [W[:, g_(lambda n: n.endswith(s) and n[:3] in ('arm', 'for', 'han', 'ind', 'mid', 'rin', 'lit', 'thu'))].sum(1) for s in 'LR']; Mv = av(np.stack(legs + arms, -1))
+    arms = [W[:, g_(lambda n: n.endswith(s) and n[:3] in ('arm', 'sla', 'slf', 'for', 'han', 'ind', 'mid', 'rin', 'lit', 'thu'))].sum(1) for s in 'LR']; Mv = av(np.stack(legs + arms, -1))
     if who == 'orocloak': q = np.isin(lead, [i for i, n in enumerate(m['parts']) if n in ('skirt', 'apron')]); Mv[q, :2] *= .5
     # ---- two dark eyes, or a face at twelve metres is an egg
     ex, _, ez = m['eye']; ey = J['eye'][1]; E = []; r = .95
@@ -68,8 +76,8 @@ def make(who, tris, src):
     if red: q = lead == red[0]; Kn[:len(q)][q] = 6                                         # the patch: slot 6, drawn only on whoever wears it
     print(who, 'triangles', len(Tn), 'corners', len(P), 'hidden before', int((seen < 3).sum())); return P, Nn, Cn, An, Kn, Mv, Tn, dict(k=k, hip=J['leg'][1], knee=J['knee'][1], arm=J['arm'], tints=m['tints'])
 if __name__ == '__main__':
-    src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); parts, meta = [], dict(kinds={}, buf={}); tot = []
+    src, out = sys.argv[1:3]; egypt = 'egypt' in sys.argv[3:]; name = 'crowd_egypt' if egypt else 'crowd'; os.makedirs(out, exist_ok=True); parts, meta = [], dict(kinds={}, buf={}); meta.update(dict(cloth=['#c9ba98', '#b8a27c', '#a58f6c', '#d2c6a8', '#94805f', '#bfae8c', '#86745a'], hair=['#1f1611', '#2a1d15', '#241a14']) if egypt else {}); tot = []
     def put(name, A): meta['buf'][name] = [sum(map(len, parts)), int(A.size), A.dtype.name]; b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4))
-    for kind, (who, n) in KINDS.items():
+    for kind, (who, n) in (EGYPT if egypt else KINDS).items():
         P, N, Cc, A, K, Mv, T, q = make(who, n, src); p4 = np.zeros((len(P), 4), np.int16); p4[:, :3] = np.round(P * 100); p4[:, 3] = K; n4 = np.zeros((len(P), 4), np.int8); n4[:, :3] = np.round(N * 127); c4 = np.concatenate([Cc, A[:, None]], 1); put(kind + '_p', p4); put(kind + '_n', n4); put(kind + '_c', np.round(np.clip(c4, 0, 1) * 255).astype(np.uint8)); put(kind + '_m', np.round(np.clip(Mv, 0, 1) * 255).astype(np.uint8)); put(kind + '_i', T.astype(np.uint16).ravel()); meta['kinds'][kind] = dict(n=len(P), t=len(T), **q)
-    h = json.dumps(meta, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(out + '/crowd.crowd', 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + b''.join(parts)); print('KB', os.path.getsize(out + '/crowd.crowd') // 1024)
+    h = json.dumps(meta, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(out + f'/{name}.crowd', 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + b''.join(parts)); print('KB', os.path.getsize(out + f'/{name}.crowd') // 1024)
