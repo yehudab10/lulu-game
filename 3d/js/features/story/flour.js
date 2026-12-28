@@ -41,10 +41,10 @@ export function makeSort({ n = 4, own = 9, seed = 5, easy = () => false } = {}) 
     });
 }
 /** Her eyes want to shut. Hold, and they open once more; each time a little less. Whoever does nothing falls asleep. */
-export function makeDrowse({ times = 7, own = 5 } = {}) {
-    const S = { open: 1, most: 1, up: 0, shut: 0, was: false, held: 0, t: 0 };
+export function makeDrowse({ times = 7 } = {}) {
+    const S = { open: 1, most: 1, up: 0, shut: 0, was: false, held: 0, t: 0, own: 0 };
     return Object.assign(S, { /** → "up" (once more) | "end" | null */ step(dt, down) {
-        let e = null; S.t += dt; if (down && !S.was && (S.open < S.most - 0.08 || S.t > 2)) { S.t = 0; S.up++; S.most = Math.max(0, 1 - S.up / times); e = "up"; } S.was = down; S.held = down ? S.held + dt : 0; const lift = down && S.held < 2.2;          // (held on and on: they shut all the same)
+        let e = null; S.t += dt; /* (whoever just goes on holding, as the word says: her eyes open again by themselves, three times) */ const again = down && S.was && S.open < 0.12 && S.own < 3; if (again) { S.own++; S.held = 0; } if (again || down && !S.was && (S.open < S.most - 0.08 || S.t > 2)) { S.t = 0; S.up++; S.most = Math.max(0, 1 - S.up / times); e = "up"; } S.was = down; S.held = down ? S.held + dt : 0; const lift = down && S.held < 2.2;          // (held on and on: they shut all the same)
         S.open = lift ? Math.min(S.most, S.open + dt * 1.6) : Math.max(0, S.open - dt * (0.16 + 0.05 * S.up)); S.shut = S.open <= 0.02 ? S.shut + dt : 0; return S.shut > 1.6 ? "end" : e;
     } });
 }
@@ -69,11 +69,11 @@ export function makeFlour(G, { hold, sound, talk, facts, name, line, input }) {
         },
         /** { still: secs, of: "spindle", t }: hold, and she breathes evenly; the trembling is in her hands. Let go and the stick knocks against the table once; nobody looks round. It passes by itself, whatever she does. Fact `knocks`. */
         async still(b) { let t = 0, k = 0.6, gap = 9, was = false; const o = () => obj(b.of), base = o() && o().rotation.z; await G.until(dt => { t += dt; gap += dt; k += ((hold.down ? 0.06 : 1) - k) * Math.min(1, dt * (hold.down ? 3 : 1.6)); const q = o(); if (q) q.rotation.z = base + Math.sin(t * 31) * 0.05 * k + Math.sin(t * 47) * 0.03 * k; if (was && !hold.down && gap > 2.5) { gap = 0; facts.knocks = (facts.knocks || 0) + 1; sound.one("stick-knocks", 0.5); } was = hold.down; if (t < b.still - 1 && !hold.down) G.offer("use", b.t || "Keep still (hold)", null); else G.unoffer("use"); return t >= b.still; }); G.unoffer("use"); const q = o(); if (q) q.rotation.z = base; },
-        /** { share: "loaf", to: [{ who, t, id }], wait }: one loaf and some people. For each in turn: hold, and a piece breaks off, the longer the bigger; let go, and it's in that hand. Nothing pressed for a moment: the next one; nobody asks.
+        /** { share: "loaf", to: [{ who, t, id }], wait }: one loaf (no piece bigger than a third of it) and some people. For each in turn: hold, and a piece breaks off, the longer the bigger; let go, and it's in that hand. Nothing pressed for a moment: the next one; nobody asks.
          *  Facts gave_<id> (in hundredths of the loaf), left. */
         async share(b) {
             let left = 1; for (const r of b.to) { const f = r.who === "her" ? G.her : r.who && G.folk.get(r.who), o = obj(b.share); let k = 0, t = 0, was = false; if (f && f !== G.her) G.turnTo(r.who); hold.release();
-                await G.until(dt => { t += dt; if (hold.down && left > 0.02) { k = Math.min(left, 0.5, Math.max(0.06, k + dt * 0.11)); was = true; } if (o && o.userData.share) o.userData.share(left - k, k); if (left > 0.02) G.offer("use", r.t, null); return was ? !hold.down || k >= Math.min(left, 0.5) : t > (b.wait || 5) || left <= 0.02; });
+                await G.until(dt => { t += dt; if (hold.down && left > 0.02) { k = Math.min(left, 0.34, Math.max(0.06, k + dt * 0.11)); was = true; } if (o && o.userData.share) o.userData.share(left - k, k); if (left > 0.02) G.offer("use", r.t, null); return was ? !hold.down || k >= Math.min(left, 0.34) : t > (b.wait || 5) || left <= 0.02; });
                 G.unoffer("use"); left = Math.max(0, left - k); facts["gave_" + r.id] = Math.round(k * 100); if (k) { sound.one("bread-break", 0.5); await G.sleep(0.9); } }
             facts.left = Math.round(left * 100);
         },
