@@ -11,6 +11,8 @@ const LIGHT = {
     night: { sky: [.026, .034, .078], sun: [0, 0, 0], lamp: [2.9, 1.45, .46], fire: [0, 0, 0], haze: [.20, .11, .06, .16] },
     siege: { sky: [.66, .60, .47], sun: [.62, .50, .33], lamp: [0, 0, 0], fire: [0, 0, 0], haze: [.52, .45, .32, .46], dir: [-.72, .42, .55] },
     steps: { sky: [.66, .60, .47], sun: [.75, .60, .40], lamp: [0, 0, 0], fire: [0, 0, 0], haze: [.52, .45, .32, .40], dir: [-.72, .42, .55] },
+    // (an afternoon of Sukkos, over the roofs; the sun where town.js has it)
+    day: { sky: [.50, .54, .64], sun: [2.7, 2.1, 1.35], lamp: [0, 0, 0], fire: [0, 0, 0], haze: [.70, .68, .64, .26], dir: [.80, .44, .41] },
     burning: { sky: [.020, .011, .020], sun: [0, 0, 0], lamp: [0, 0, 0], fire: [1.02, .33, .105], haze: [.13, .040, .015, .17] },
 };
 const VERT = `attribute vec4 light, kind; varying vec4 vL; varying vec3 vN, vP; varying vec2 vU; flat varying vec2 vK; void main() { vL = light * light; vL.zw *= 2.5; vP = position * SC + vec3(MID); vN = normal; vU = uv / 50.; vK = vec2(kind.x, kind.y / 255.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;

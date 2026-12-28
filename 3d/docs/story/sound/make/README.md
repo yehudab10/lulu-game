@@ -11,3 +11,28 @@ python kitchen.py $TAKES kitchen                  # the kitchen's files and its 
 ```
 
 `foley.py` puts the noises, `mix.py` the rooms and stems, `voice.py` and `kit.py` are the small tools, `cast.py` the descriptions of the free voices. No file of the look is changed: `patch.js` opens two doors in the corner's script while it is served.
+
+`play.py` makes the sounds of Jerusalem's games (`../PLAY.md`): `CC0=folder python play.py outdir [name …]`. `beds-forward.py` took the crowd that ran backwards out of `bed-street`, `bed-yard`, `bed-feast` and laid one under them that runs forwards; whoever makes these three anew with `jerusalem.py` runs it after that.
+
+# How to speak a new line (from 2026-12-28 on)
+
+```
+bash setup.sh /a/big/empty/folder          # 3 minutes, 13 GB: Python 3.12 (uv), the models, the kept takes as wav, run.sh. Nothing of it belongs in the repo
+cd /a/big/empty/folder
+./run.sh fun-say.py lines jobs.json out/lines seeds=2     # jobs = [{"name","voice","take":"plain|lively|quiet","text","said"?,"whisper"?}]
+./run.sh fun-say.py feels feels.json out/feels seeds=3    # laughs, screams: every try is kept, the best is picked by number
+./run.sh fun-kind.py out/feels/*.wav                      # is it a laugh, a shout, a whisper; is any of it singing?
+./run.sh fun-same.py game same.json                       # the voices in the game now (je.json, eg.json = node scripts/story/check.mjs jerusalem2|egypt2 --lines)
+./run.sh fun-same.py new out/lines same.json              # the new ones, through the same room and mp3
+./run.sh fun-same.py table same.json                      # like, words, pitch, speed
+```
+
+- **The kept takes (20 MB) live on `ci/story-sound` only**, in `takes/`; `setup.sh` fetches them. A line must come from its person's take, or the person changes. Paser has three (`egypt/senbi`, `moods/e_senbi_lively`, `_quiet`), as everybody has.
+- `voice` = the names of `v2-lines.py`: her (8), grown (17), miriam, miri, father, mother, mama (41), yose, shimon, oldshimon, elazar (16), tall (25), potter, roofman; in Egypt e_her, e_hadas (Noa), e_grandpa, e_chanan (Uri), e_meryt, e_senbi (Paser).
+- **Memory:** the model takes 6 GB as bfloat16. As float32 it's a quarter faster and takes 12: on a shared 15 GB machine it was killed. Shrinking it to 8 bits: killed while converting. Only the last step (codes into sound) runs as float32.
+- **`sox: not found`, `flash-attn`, `pad_token_id`** in the output mean nothing.
+- **Never two at a time.** Two threads and `nice` are in `run.sh`.
+
+**What the proof showed (2026-12-28; numbers only, nobody listened):** 44 lines, every word understood but for "Chol HaMoed". Speed: 17 s of machine time a spoken second when the machine is ours, 31 and up to 55 when others run tests on it. **Elazar at 16 must come from `lively` for everything:** `plain` puts him at 130 Hz, in the game he's at 260. **Paser, Uri, Noa: `lively` or `plain`, all right.** `whisper` can't be checked for likeness (there's no pitch left). A shout: right words, higher, but by the sound of it still talking, not shouting. Laughs written as "Hihihi" are read out; take recordings (CC0, FSD50K, `fun-kind.py` tells which are laughs). `fun-jobs/` = the lists that were spoken. `fun-say.py` scores against `same.json` (the person in the game) when it is there: measure the game first. That scoring, `fun-voices.py` (the Athenian, the uncle) and `setup.sh` as a whole haven't been run yet.
+
+**From the page to the game:** `fun-jobs.py lines.md jobs` (who speaks what from which take) → `fun-say.py lines jobs/<block>.json out/fun seeds=3` (goes on where it stopped) → `fun-pack.py lines.md je3.json out/fun,out/pick pack origin/ci/story-fun` (lays the new lines behind the old ones as whole mp3 frames; the old ones aren't encoded again) → `fun-heard.py je3.json pack old` (cuts each new piece out the way the game does and lets a recognizer hear it). `je3.json` = `node scripts/story/check.mjs jerusalem2 --lines` on the builder's branch; copy only from the first `[` on. A line in no scene yet is packed for `home`. On a crowded machine one thread (`THREADS=1`) is much faster than two.

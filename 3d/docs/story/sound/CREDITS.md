@@ -76,7 +76,7 @@ The stone, the whistle on the straw, the air and the tune's string are computed 
 | 394732 | inhale | inseedee | the breath drawn in |
 | 406646 | Blowing Out Candle_softer | tlcolbe | the lamp blown out |
 | 418853 | clean wet gulps | Wizage | a swallow |
-| 360702 | Large_crowd_far_away_stereo | eguobyte | the street, the courtyard: played backwards, so that there's no word in it |
+| 846900 | [Pantheon busy crowd interior 2026](https://freesound.org/people/sambrewster/sounds/846900/) (CC0, seen 2026-12-28) | sambrewster | the street, the courtyard, the feast: many people, forwards, four stretches of it over each other (`make/beds-forward.py`; until then 360702, Large_crowd_far_away_stereo by eguobyte, ran backwards there) |
 | 388594 | Kinder Shaker 17 | totalcult | wheat; salt |
 | 386214 | Steel - Angle iron drop small | ldezem | the grating set down |
 | 391752 | METAL SFX & FOLEY, Metal scrapes on sand paper | Alexbuk | the grating lifted out |
@@ -84,6 +84,21 @@ The stone, the whistle on the straw, the air and the tune's string are computed 
 | 422756, 422762, 422758 | Footsteps_Stone_2, _4; Footsteps_Gravel_4 | KieranKeegan | the guard's steps |
 
 Fire, clasp, pebbles, knocks, the blow far off and the string are computed (`make/jerusalem.py`).
+
+## The round of fun: laughs and breaths, all CC0 1.0 too
+
+Real people laughing, cut short and brought a little nearer to the pitch of whoever laughs in the story (`make/fun-laughs.py`). Nobody sings or hums in them.
+
+| Number | Name there | By | What it is here |
+|---|---|---|---|
+| 240324 | girl laughing.wav | squashy555 | Shappira: `laugh-her-1`, `-2` |
+| 343984, 252218 | giggle10.wav; cute giggle.wav | Reitanna | Miriam: `laugh-miriam-1`, `-2` |
+| 119459 | Male Laughter.wav | Eneasz | Elazar: `laugh-elazar-1`, `-2` |
+| 401214 | Man laughs extensively (stuxer).mp3 | stuxer | Abba: `laugh-father-1`, `-2` |
+| 207327, 260774 | something to make me feel better.wav; Baby laughs.wav | djgriffin; iccleste | Yose at one: `giggle-yose-1`, `-2`, `-3` |
+| 184616, 135387 | Young Female Child Laughing; child laughing.wav | kim.headlee; ashjenx | Noa (Egypt): `laugh-hadas-1`, `-2` |
+| 343920 | running pant.wav | Reitanna | the girls out of breath, inside their lines |
+| 65621 | Inhale_10115b.wav | otherthings | Elazar out of breath, inside his line |
 
 FSD50K: E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra. The collection as a collection is CC BY 4.0.
 

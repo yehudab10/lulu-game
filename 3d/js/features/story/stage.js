@@ -48,7 +48,7 @@ function put(map) {
     const loader = makeLoader({ renderer, scene, camera: camera.cam, chapter, sound }), folk = new Map(), things = new Map(); let near = null, sceneV = null, dead = false, walking = false, offered = null, people = null, crowd = null, shot = null, shownIn = "";
     const person = spec => { const p = chapter.person ? chapter.person(spec, { THREE, models: people ? people.models : {}, G }) : grayPerson(spec); scene.add(p.obj); return p; };
     const G = {
-        THREE, scene, chapter, light: (id, s) => { const d = (chapter.lights || {})[id]; if (!d) return slip(new Error(`no light "${id}"`)); light.set(id, d, s); G.lightIs = id; if (chapter.light) chapter.light(id, s); }, camera, folk, things, herLook: herLook(), home: {}, carry: [], set: S.set, facts: (S.facts[chapter.id] = S.facts[chapter.id] || {}), mark: null, glint: null, stir: null, seen: 0, used: false, solids: [], spots: {},
+        THREE, scene, chapter, light: (id, s) => { const d = (chapter.lights || {})[id]; if (!d) return slip(new Error(`no light "${id}"`)); light.set(id, d, s); G.lightIs = id; if (chapter.light) chapter.light(id, s); }, /** toward another light, as far as q, while somebody says so (light.js › toward) */ glow(id, q, ls) { const d = (chapter.lights || {})[id]; if (!d) return; light.toward(id, d, q, ls); if (chapter.glow) chapter.glow(id, q, ls); }, camera, folk, things, herLook: herLook(), home: {}, carry: [], set: S.set, facts: (S.facts[chapter.id] = S.facts[chapter.id] || {}), mark: null, glint: null, stir: null, seen: 0, used: false, solids: [], spots: {},
         // ── time: every wait is counted on the stage's clock, stands still in a pause and ends with the map ──
         until: fn => new Promise((res, rej) => { if (dead) return rej(GONE); waits.add({ fn, res, rej }); }), sleep: s => { let t = 0; return G.until(dt => (t += dt) >= s); }, read: () => (dead ? Promise.reject(GONE) : Promise.resolve()),
         fade(v, s = 1) { fadeTo = v; fadeV = s; if (!(s > 0)) fadeAt = v; return G.until(() => fadeAt === fadeTo); }, fadeNow(v) { fadeAt = fadeTo = v; },
@@ -160,7 +160,10 @@ async function begin(chapter) {
 }
 
 /** Take the map that is up down, whole. → is the page as it was before it? */
+/* close-ups somebody walked away from that are still fetching: on a slow machine that outlasts the next map as well, and what they bring by then is theirs, not its */
+let trail = 0;
 function strike(loose = false) {
+    loose = loose || trail > 0;
     if (!cur) return true; const id = cur.id, C = cur; cur = null; try { C.end(); } catch (e) { console.error("[story] end of", id, e); } plain(); const r = ledger.close(id); renderer.renderLists.dispose(); (loose ? T.loose : T.swept).push(...r.swept.map(s => `${id}: ${s}`)); T.left += r.left; if (r.swept.length && !loose) console.warn(`[story] ${id} left ${r.swept.length} thing(s) behind (freed now): ${r.swept.slice(0, 5).join(", ")}`);
     const m = renderer.info.memory; T.after = { geo: m.geometries, tex: m.textures, prog: renderer.info.programs ? renderer.info.programs.length : 0 }; return !r.left && m.textures <= 3 && m.geometries <= 3;
 }
@@ -171,7 +174,7 @@ let bound = null;          // (the map she is on her way to)
 async function go(id, stood = null) {
     if (busy) { after = [id, stood]; return; } busy = true;
     try {
-        if (!MAPS[id]) throw new Error(`no map "${id}"`); if (!stood) { S.at = { map: id }; write(); } fadeAt = fadeTo = 1; paint(); bound = id; const loose = !!(cur && cur.close) && await cur.close.quit(), clean = strike(loose); if (!clean && T.maps.length) return again("something of the last map is still here");
+        if (!MAPS[id]) throw new Error(`no map "${id}"`); if (!stood) { S.at = { map: id }; write(); } fadeAt = fadeTo = 1; paint(); bound = id; const near = cur && cur.close, loose = !!near && await near.quit(); if (loose) { trail++; near.done.finally(() => trail--); } const clean = strike(loose); if (!clean && T.maps.length) return again("something of the last map is still here");
         // (spots that come with a file are only known once it's there: then the check leaves them out)
         const m = await insist(MAPS[id]), as = m.default, sc = stood && as.script.scenes[stood.scene] ? stood.scene : S.done[id] && as.script.again || as.script.first, chapter = as.real && isReal(as, sc) ? await as.real.make(as, isReal(as, sc)) : as; if (TEST) { const own = Object.values(chapter.pieces).every(p => p.spots || p === chapter.pieces.people), spots = own ? Object.assign({}, ...Object.values(chapter.pieces).map(p => p.spots || {})) : null, bad = check(chapter.script, spots); if (bad.length) slip(new Error(`${id}: ${bad.join(" | ")}`)); }
         ledger.open(id); T.maps.push(id); sound.alias(chapter.sounds); const C = cur = put(chapter), scenes = chapter.script.scenes, run = makeRun(C.G), ok = stood && scenes[stood.scene] && stood.her && stood.i <= scenes[stood.scene].beats.length; if (!stood) { for (const k of Object.keys(C.G.facts)) delete C.G.facts[k]; C.G.spin.thread.length = 0; C.G.facts.thread = C.G.spin.thread; } if (!ok && stood && stood.carry) C.G.carry = stood.carry.filter(k => k in chapter.script.things);
@@ -227,6 +230,7 @@ function loop(now) { requestAnimationFrame(loop); const ms = now - last; last = 
 
 export function open() {
     dress(); sound.enable(S.set.sound && GAME.sound); sound.voicesOn(S.set.voices); bindTouch(); input.foot = false; const dev = () => body.classList.toggle("dev-touch", input.device === "touch"); dev(); input.onDeviceChange = dev; size(); renderer.setClearColor(0, 1);
+    input.stick2d = true;          // (whoever walks here walks up and down the picture as well: the knob on the glass goes along with the thumb)
     addEventListener("resize", () => { size(); still = 0; if (cur) cur.turned(); if (cur && cur.close) cur.close.turned(innerWidth / innerHeight); }); document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); }); for (const e of ["pointerdown", "touchend", "keydown", "click"]) addEventListener(e, () => sound.wake(), { capture: true, passive: true });
     $("pauseBtn").addEventListener("click", () => (menu.open ? menu.back() : pause())); let pressed = 0; const press = () => cur && !paused && cur.G.press();      // (a finger: the moment it's down, a browser may make no click of a tap beside a thumb on the stick)
     hand.addEventListener("pointerdown", e => { if (e.pointerType === "touch") { pressed = performance.now(); press(); } }); hand.addEventListener("click", () => { if (performance.now() - pressed > 700) press(); });

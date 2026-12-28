@@ -11,7 +11,9 @@ Both chapters were told a second time, are fully voiced and are live behind the 
 | Chapter | Address on lulu.boats/3d/story.html | Script | Code |
 |---|---|---|---|
 | Egypt, about 30 min | `?story=1&map=egypt2&fresh=1` | `script/1-egypt-v2.md` over `script/1-egypt.md` | `3d/js/features/story/egypt2/` |
-| Jerusalem, about 38 min | `?story=1&map=jerusalem2&fresh=1` | `script/2-jerusalem-v2.md` | `3d/js/features/story/jerusalem2/` |
+| Jerusalem, about 44 min | `?story=1&map=jerusalem2&fresh=1` | `script/2-jerusalem-v2.md` | `3d/js/features/story/jerusalem2/` |
+
+**What this round has put in so far (2026-12-28).** Jerusalem: the frame (`home`, `bed` and the lines that remember), and really in the places: holding the ladder, the oven, the five stones, the race over the roof, the round in the cellar, the stream bed under the torch. All with voices (the extra lines of stones, stream bed and home are still being spoken) and sounds. The shortest way got 3:42 longer. Still to come: the open stretch (the man from Athens, the grasshopper, the uncle, sandals, calls), better sleepers on the roof. Egypt: only gray trials (`&map=toysegypt`: hand, handnight, lamb, crowd). The white stone of awe is a gray trial, too (`&map=toys&scene=stone`), and the hanging hail (`&map=toysegypt&scene=hail`; for the real one: cut the bank short before it runs out between the fields, because the sea has that picture; `toysegypt/out.js` asks for `step-earth-bare`, which exists only numbered -1 to -5: use `sound.vary`); the sea's water is on `ci/story-fun-water`.
 
 `&scene=<name>` starts at a scene. The first tellings (`egypt`, `jerusalem`) stay until the owner says the second ones are better.
 
@@ -65,6 +67,16 @@ After the good part of a chapter the player can name each main person, say one f
 3. **Gray first.** Each toy as a rough version in the engine. The test: does somebody do it a third time without being asked? If not, it goes. Four that are fun beat ten that are there.
 4. **Then really built, Jerusalem first:** look, voices, sound, tests. The owner gets the link and plays before Egypt follows.
 5. **A cold player at the end** who has read nothing: who are these people, whom do you like, why, where did you want to stay?
+
+## The sea: which water (decided 2026-12-28)
+
+Two makers built the `walls` scene separately; the owner asked for the best and for the weaker one to be stopped and told why.
+
+- **Goes on: `ci/story-fun-water`** (from zero; wave code ported from Ultra Water, MIT, notice in `sea/NOTICES.md`). A real night, deep water, wet ground that mirrors people and walls, people seen behind the water.
+- **Not taken as a whole: `ci/story-fun-look`** (head 6725a441c). Lost on even gold flecks, light on the clothes that looked like cracks, a pixelated crest. Don't merge the branch itself again.
+- **Its maker brings its strengths into the winner** (owner, same day: "have the first version agent work on what was good on version 1 and integrate it into version 2"): the big calm hollow, the streaks along the curl, the rounded white lip, the calm light. Branch `ci/story-fun-wave`, files `sea/swell.js` and `sea/flow.js` only; everything else in `sea/` is `ci/story-fun-water`.
+- **The water is held:** slow and heavy, one broad glow that follows the fire, no flicker. Look at a strip of 6 frames a second, not only at a still.
+- **How high:** the front wave is 20 to 30 m, so that its crest can be seen on an upright phone; higher water rises behind it. The sources' height (about 290 m) stands on "Where this comes from", with one honest sentence that ours in front is lower.
 
 ## Hand-over, the technical part
 
