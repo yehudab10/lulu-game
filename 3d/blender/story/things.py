@@ -150,6 +150,13 @@ def oiljug(S):
     S.lathe((0, -.19, 0), [(0, 0), (.050, .001), (.062, .008), (.085, .032), (.108, .063), (.126, .096), (.138, .130), (.1445, .160), (.1455, .186), (.140, .213), (.128, .238), (.110, .262), (.088, .283), (.066, .298), (.052, .311), (.0465, .325), (.045, .345), (.056, .366), (.066, .374), (.064, .382), (.050, .378), (.037, .352), (.036, .318)], 'clay', '#b89a78', n=36)
     S.lathe((0, .152, 0), [(.0385, 0), (.0, .0012)], 'clay', '#3a2a12', n=16)
     for g in (1, -1): _handle(S, (g * .049, .150, 0), (g * .112, .062, 0), (g * .052, .018, 0), .0105, '#b49674')
+def logs(S):
+    """split wood for two arms, held before the breast: six pieces, bark on the outside. They lie across (x); the arms go under them at the origin"""
+    r = np.random.default_rng(8)
+    for i, (y, z) in enumerate([(.045, -.050), (.043, .035), (.050, .118), (.118, -.008), (.122, .075), (.188, .035)]):
+        n = 7; a = np.sort(r.uniform(0, 2 * np.pi, n) * .25 + np.arange(n) / n * 2 * np.pi); rad = .043 + r.uniform(-.008, .008, n); L = r.uniform(.25, .30); o = r.uniform(-.03, .03); V = []
+        for x in (-L, -L * .3, L * .35, L): b = r.uniform(-.006, .006, 2); V += [(x + o, y + b[0] + rad[j] * np.sin(a[j]) * r.uniform(.95, 1.05), z + b[1] + rad[j] * np.cos(a[j]) * r.uniform(.95, 1.05)) for j in range(n)]
+        Q = [[c * n + j, c * n + (j + 1) % n, (c + 1) * n + (j + 1) % n, (c + 1) * n + j] for c in range(3) for j in range(n)]; V = np.array(V); S.mesh(V, [q[::-1] for q in Q if (q[0] % n) < 4], 'plaster', '#6f5640', rough=0, smooth=False); S.mesh(V, [q[::-1] for q in Q if (q[0] % n) >= 4], 'plaster', '#c29a68', rough=0, smooth=False); S.mesh(V, [list(range(n)), [3 * n + j for j in range(n)][::-1]], 'plaster', '#d2ad7c', rough=0, smooth=False)
 def torch(S):
     """a stick as long as a forearm and a half, its head wound with flax and pitch; the hand is at the origin, the fire (the place's own) begins at y = .40"""
     S.cyl((0, .10, 0), .0135, .50, 'plaster', '#8a6742', r2=.0165, n=9); S.lathe((0, .30, 0), [(.0165, 0), (.026, .010), (.031, .030), (.033, .062), (.030, .092), (.020, .108), (0, .112)], 'straw', '#2a211b', n=14); q = np.linspace(0, 4.5 * 2 * np.pi, 46); tube(S, np.stack([(.0275 + .006 * np.sin(q / 9)) * np.cos(q), .308 + .0033 * q, (.0275 + .006 * np.sin(q / 9)) * np.sin(q)], -1), .0026, 'straw', '#4a3826', 5)
@@ -189,8 +196,8 @@ def _metal(P, C):
     a = np.arctan2(P[:, 2], P[:, 0]) + P[:, 1] * 9; l = .5 + .5 * np.cos(a * 3 + .7); l = l * l * (3 - 2 * l); m = (C[:, 0] > .3)[:, None]; return np.where(m, np.clip(C * (.50 + .75 * l)[:, None], 0, 1), C)
 PAINT = dict(cymbal=_metal, silvercup=_silver, matzah=_spots, matzah2=_spots, matzahbit=_spots)
 EGYPT = ('matzah', 'matzah2', 'matzahbit', 'bitter', 'board', 'dish', 'saucer', 'silvercup', 'staff', 'staff2', 'hyssop', 'doughcloth', 'armful', 'bunch', 'heap', 'whistle', 'sandals', 'claylamp', 'pebble', 'drillstick', 'capstone', 'bow', 'cord', 'coil', 'hole')
-MOUNT = ('oiljug', 'torch', 'kinnor', 'nevel', 'chalil', 'cymbal', 'trumpet')
-ALL = dict(oiljug=oiljug, torch=torch, kinnor=kinnor, nevel=nevel, chalil=chalil, cymbal=cymbal, trumpet=trumpet, cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole, armful=armful, bunch=bunch, heap=heap, whistle=whistle, matzah=matzah, matzah2=matzah2, matzahbit=matzahbit, bitter=bitter, board=board, dish=dish, saucer=saucer, silvercup=silvercup, staff=staff, staff2=staff2, hyssop=hyssop, doughcloth=doughcloth)
+MOUNT = ('oiljug', 'logs', 'torch', 'kinnor', 'nevel', 'chalil', 'cymbal', 'trumpet')
+ALL = dict(oiljug=oiljug, logs=logs, torch=torch, kinnor=kinnor, nevel=nevel, chalil=chalil, cymbal=cymbal, trumpet=trumpet, cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole, armful=armful, bunch=bunch, heap=heap, whistle=whistle, matzah=matzah, matzah2=matzah2, matzahbit=matzahbit, bitter=bitter, board=board, dish=dish, saucer=saucer, silvercup=silvercup, staff=staff, staff2=staff2, hyssop=hyssop, doughcloth=doughcloth)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); parts = []; meta = dict(tiles=W.TILES, things={})
     def put(A): o = sum(map(len, parts)); b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4)); return [o, int(A.size), A.dtype.name]

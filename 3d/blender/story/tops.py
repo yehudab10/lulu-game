@@ -5,7 +5,7 @@ import sys, os, json, subprocess, hashlib, inspect, numpy as np, bpy, person as 
 from sdf import *
 from scipy.ndimage import gaussian_filter
 from scipy.interpolate import CubicSpline
-HERE = os.path.dirname(os.path.abspath(__file__)); WHO = ('atara', 'atarahand', 'grandpa', 'grandpahand', 'hadas', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman', 'roadwoman', 'roadman', 'mother', 'father', 'miriam', 'yose', 'yose1', 'maid', 'oldman', 'someman', 'somewoman', 'elazar', 'elazaroil', 'elazar25', 'mama', 'miriam18', 'shimon', 'shimonold', 'shimonpots', 'shappira', 'shappira17', 'shappirahand', 'shappira17hand'); FRAMES, REST, HOLDS = 14, 50, .8; HOLD = ('hang', 'stick', 'front', 'high', 'far', 'up', 'head')
+HERE = os.path.dirname(os.path.abspath(__file__)); WHO = ('atara', 'atarahand', 'grandpa', 'grandpahand', 'hadas', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman', 'roadwoman', 'roadman', 'mother', 'father', 'miriam', 'yose', 'yose1', 'maid', 'oldman', 'someman', 'somewoman', 'elazar', 'elazaroil', 'torchman', 'levi', 'elazar25', 'mama', 'miriam18', 'shimon', 'shimonold', 'shimonpots', 'shappira', 'shappira17', 'shappirahand', 'shappira17hand'); FRAMES, REST, HOLDS = 14, 50, .8; HOLD = ('hang', 'stick', 'front', 'high', 'far', 'up', 'head')
 class _Got(Exception): pass
 def pattern(BP, J, a):
     """the cut of the blouse, its seams and pins, as over.gown lays them out (it's called, and stopped before it falls)"""
@@ -49,7 +49,7 @@ def make(who, out, poses=HOLD):
         T = lambda b: mat(step_[b]) @ np.block([[np.eye(3), -at[b][:, None]], [np.zeros((1, 3)), 1]]); C0 = np.linalg.inv(T('chest')); return {b: C0 @ T(b) for b in step_}
     arms = lambda M: (lambda p: (np.concatenate([q[0] for q in p]), np.concatenate([q[1] + i * len(p[0][0]) for i, q in enumerate(p)])))([L.tube(P1[0], P1[1], *r_) for P1, r_ in [((( (M['arm' + s] @ [*at['arm' + s], 1])[:3]), (M['fore' + s] @ [*at['fore' + s], 1])[:3]), (4.7 * k * limb, 3.8 * k * limb)) for s in 'LR'] + [(((M['fore' + s] @ [*at['fore' + s], 1])[:3], (M['hand' + s] @ [*at['hand' + s], 1])[:3]), (3.7 * k * limb, 2.7 * k)) for s in 'LR']])
     res = {}
-    for pose in [q for q in poses if not spec.get('light') or q in ('hang', 'front', 'far')]:          # (light: three ways are enough)
+    for pose in [q for q in poses if (q in spec['holds'] if spec.get('holds') else not spec.get('light') or q in ('hang', 'front', 'far'))]:          # (light: three ways are enough)
         key = [body, 'from rest', pose, way[pose]['path'], pc[0], hashlib.md5((inspect.getsource(fall) + inspect.getsource(L.tube) + str((FRAMES, REST, HOLDS))).encode()).hexdigest()]
         def run():
             flat, _, _, pins, _, _ = pattern(BP, J, a); n1, n2, n3 = 15, 15, 12; H_ = n1 + 2 * n2 + n3 + n1; ids = np.arange(nv * nu).reshape(nv, nu); last = ids[-1].copy()
