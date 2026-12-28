@@ -20,4 +20,4 @@
 
 | File | From | License |
 |---|---|---|
-| | | |
+| `3d/assets/story/sea/sand_c.webp`, `sand_n.webp` (414 KB): the ground of the sea | [Coast Sand 04](https://polyhaven.com/a/coast_sand_04), Rob Tuytel and Dario Barresi, Poly Haven | CC0 |
