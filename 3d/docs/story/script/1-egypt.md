@@ -1,5 +1,7 @@
 # Chapter 1 · Egypt
 
+**What they say, and what's on the glass, is in [`1-egypt-v2.md`](1-egypt-v2.md) since 2026-12-28. What one sees and does stays here.**
+
 *Eight scenes, about 33 minutes; that's the most it may take (the talking is about 13 of them). Players begin here. It can be built and played behind the switch; it isn't public before a rabbi has read it.*
 
 ## The people
