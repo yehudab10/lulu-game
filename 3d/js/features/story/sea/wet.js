@@ -1,0 +1,35 @@
+// features/story/sea/wet.js — THE GROUND BETWEEN THE WALLS: wet sand and small stones, the bottom of the sea an hour ago. Water stands in its hollows and mirrors walls and sky; the light that has come through the walls runs over it in nets; along both edges the foam laps at it.
+// Sand and stones: "Coast Sand 04", Poly Haven, CC0 (NOTICES.md): color, slope and height; the water lies where the height is low.
+import * as THREE from "three";
+import { U } from "../look/light.js";
+import { COMMON } from "../look/glsl.js";
+import { W, sheet } from "./glass.js";
+import { F, FLOW } from "./flow.js";
+import { SHAPE, GLOW, G_ } from "./swell.js";
+import { at, heading, HALF } from "./way.js";
+import { need } from "../net.js";
+const BASE = new URL("../../../../assets/story/sea/", import.meta.url).href;
+/** the light on whatever stands or lies between the walls: nets that wander, 0 … about 3 */
+export const NETS = `float nets(vec3 w) { vec2 p = w.xz + w.y * vec2(.35, .5); float a = texture2D(uNet, p / 4.7 + vec2(uTime * .013, uTime * .021)).r, b = texture2D(uNet, vec2(p.y, -p.x) / 7.9 + vec2(-uTime * .015, uTime * .011)).g; return min(a, b * 1.35) * 9.; }`;
+const VERT = `attribute vec3 way, nrmW, alongW; varying vec3 vW, vS; varying vec2 vQ; varying float vD; void main() { vW = position; vS = alongW; vQ = vec2(way.x, way.z); vec4 mv = viewMatrix * vec4(vW, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+const FRAG = `precision highp float; ${COMMON} ${FLOW} ${SHAPE} ${GLOW} ${NETS} uniform sampler2D uSandC, uSandN; varying vec3 vW, vS; varying vec2 vQ; varying float vD;
+void main() {
+    vec3 V = normalize(vW - cameraPosition), S = normalize(vS), O = outward(vQ.x); vec2 q = vQ; float s = q.x, u = q.y, near_ = 1. / (1. + vD * .10);
+    vec2 p1 = q / 3.4, p2 = mat2(.80, .60, -.60, .80) * q / 7.7 + .31; vec4 h1 = texture2D(uSandN, p1), h2 = texture2D(uSandN, p2); float big = wvL(q / 23. + .2, 2.).b, high = h1.b * .55 + h2.b * .45 + big * .10; vec3 sand = mix(texture2D(uSandC, p1).rgb, texture2D(uSandC, p2).rgb, .45); sand *= sand;
+    vec2 bump = (h1.xy - .5) * 1.5 + mat2(.80, -.60, .60, .80) * (h2.xy - .5) * 1.1;
+    /* water in the hollows; toward the walls there's more of it, and it comes and goes */ float edge = HALF - abs(u), lap = wvL(vec2(s / 9. + sign(u) * .3, uTime * .030), 2.).b, film = smoothstep(1.9 + 1.2 * lap, .2, edge), level = .475 + .09 * lap * exp(-edge * .5) + .22 * film + .05 * big, pud = smoothstep(-.035, .030, level - high);
+    vec4 rip = wv(q / 2.6 + vec2(uTime * .03, 0.)); vec2 slope = mix(bump * .55, rip.xy * .0045 * (1. + 5. * film), pud) * mix(.35, 1., near_); vec3 n = normalize(vec3(0., 1., 0.) + S * slope.x + O * slope.y);
+    /* dark because it's wet; under the water a little darker still */ vec3 alb = sand * vec3(1.0, .90, .74) * mix(.62, .34, pud) * (.85 + .3 * big);
+    float net_ = nets(vW), sideA = exp(-max(HALF - u, 0.) / 4.), sideB = exp(-max(HALF + u, 0.) / 4.); vec3 through = glow(2.6 + .5 * edge) * (.35 + .75 * net_) * (.35 + .9 * (sideA + sideB)) * .75;
+    float key = max(dot(n, uKeyDir), 0.) * keyShade(vW, vec3(0., 1., 0.)); vec3 E = uKey * key * (.35 + .5 * net_) + around(n) * .55 + through; vec3 col = alb * E;
+    /* mirrored: the walls as high as the ray goes, then the sky */ vec3 M = reflect(V, n); M.y = max(abs(M.y), .02); vec2 P = vW.xz + vec2(RW, 0.), D = M.xz; float dd = max(dot(D, D), 1e-4), pd = dot(P, D), pp = dot(P, P), t = (-pd + sqrt(max(pd * pd - dd * (pp - (RW + HALF) * (RW + HALF)), 0.))) / dd, g = 1.; { float i_ = pd * pd - dd * (pp - (RW - HALF) * (RW - HALF)); if (i_ > 0.) { float t2 = (-pd - sqrt(i_)) / dd; if (t2 > 0. && t2 < t) { t = t2; g = -1.; } } }
+    vec2 hit = P + D * t; float hs = atan(hit.y, hit.x) * RW, hy = M.y * t; vec3 mir = mix(wallAt(hs, hy, g, 1.), around(M) * 1.2, smoothstep(topAt(hs, g) - 1., topAt(hs, g) + 1.5, hy)); mir += uGlow * pow(max(dot(M, uGlowDir), 0.), 8.);
+    float Fr = .02 + .98 * pow(1. - clamp(-dot(n, V), 0., 1.), 5.), gloss = mix(.32, 1., pud); col = mix(col, mir * 1.15, clamp(Fr * gloss * 1.25 + .045 * pud, 0., 1.)); { vec3 H = normalize(uKeyDir - V); col += uKey * pow(max(dot(n, H), 0.), mix(70., 500., pud)) * mix(.10, 1.2, pud) * .5; }
+    /* the lace that the walls leave on it */ float fo = clamp(1.15 * exp(-max(edge - .15, 0.) / (.55 + .45 * lap)) , 0., 1.); if (fo > .02) { vec4 t0 = texture2D(uFoam, (q + vec2(uTime * .05, sign(u) * uTime * .04)) * .16), t1 = texture2D(uFoam, q * .061 + .4); float pat = t0.r * .6 + t1.r * .4, cover = smoothstep(1.02 - fo, 1.30 - fo, pat) * sqrt(fo); vec3 lit = uKey * .30 * (.5 + .5 * t0.g) + around(vec3(0., 1., 0.)) * 1.3 + glow(2.) * .7; col = mix(col, vec3(.80, .88, .86) * lit * .62, cover * .9); }
+    col *= mix(.72, 1., smoothstep(0., 1.2, edge)); gl_FragColor = vec4(develop(haze(max(col, 0.), vW, vD)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; }`;
+async function picture(name) { const b = await (await need(BASE + name)).blob(), i = await createImageBitmap(b, { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }), t = new THREE.Texture(i); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; return t; }
+export async function makeWet({ from, to, defines = {} }) {
+    const [c, n] = await Promise.all([picture("sand_c.webp"), picture("sand_n.webp")]), L = []; for (let s = from; s < to + .1; s += 3) { const a = heading(s), t = [Math.sin(a), 0, Math.cos(a)]; L.push([-HALF - 3, 0, HALF + 3].map(u => { const [x, z] = at(s, u); return { p: [x, 0, z], n: [0, 1, 0], t, way: [s, 0, u] }; })); }
+    const geo = sheet(L), mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines, side: THREE.DoubleSide, uniforms: { ...U, ...W, ...F, ...G_, uSandC: { value: c }, uSandN: { value: n } } }), mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.userData.noShadow = true; mesh.name = "wet";
+    return { mesh, dispose() { geo.dispose(); mat.dispose(); for (const t of [c, n]) { t.dispose(); t.image.close && t.image.close(); } mesh.removeFromParent(); } };
+}

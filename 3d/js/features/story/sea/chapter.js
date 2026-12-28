@@ -10,6 +10,8 @@ import { SKY } from "../look/sky.js";
 import script from "./script.js";
 /** The moments. colours are light, not paint (look/light.js) */
 const MOMENTS = {
+    // between the walls: a blue night above, the fire behind them low and warm
+    sea_walls: { up: ["#1d3358", .62], low: ["#2b4c66", .50], ground: ["#2c3a38", .30], glow: ["#ff9a4c", .26], glowDir: [0, .3, -1], fill: ["#5a86a0", .06], key: ["#ffb070", 1.55], keyDir: [0, .34, -1], fog: ["#123244", .20], fogD: .0060, expo: 1.35, lift: [.003, .008, .016], gain: [1.01, 1, 1], sat: 1.05, con: 1.10 },
     sea_way: { up: ["#16262e", .8], low: ["#2a4a4a", .42], ground: ["#5a4630", .30], glow: ["#ffa45c", .30], glowDir: [0, .3, -1], fill: ["#5a7a78", .05], key: ["#ffbd84", 1.5], keyDir: [0, .34, -1], fog: ["#1c2a24", .16], fogD: .0085, expo: 1.35, lift: [.004, .010, .014], gain: [1.02, 1, .98], sat: 1.04, con: 1.10 },
     // in the water: the night before them; the fire is far behind and finds only their hair
     sea_in: { up: ["#26394c", .85], low: ["#1c3036", .34], ground: ["#20242a", .20], glow: ["#ffa45c", .16], glowDir: [0, .3, -1], fill: ["#5a7488", .06], key: ["#ffc79c", .15], keyDir: [0, .34, -1], fog: ["#0e171c", .16], fogD: .0085, expo: 1.35, lift: [.004, .010, .016], gain: [1, 1, 1], sat: 1.0, con: 1.10 },
@@ -17,8 +19,8 @@ const MOMENTS = {
     sea_dark: { up: ["#22323f", .85], low: ["#2c3438", .42], ground: ["#5a4630", .35], glow: ["#ffa860", .13], glowDir: [.45, .42, 1], fill: ["#5a6a70", .06], key: ["#ffc68e", 1.45], keyDir: [.45, .42, 1], fog: ["#141a1c", .16], fogD: .006, expo: 1.3, lift: [.004, .008, .012], gain: [1.02, 1, .98], sat: 1.03, con: 1.10 },
     sea_dawn: { up: ["#6f92b8", .95], low: ["#f2c79e", .95], ground: ["#8a7660", .40], glow: ["#ffab66", .68], glowDir: [-.16, .04, 1], fill: ["#8fa8bc", .06], key: ["#ffc890", 2.1], keyDir: [-.16, .16, 1], fog: ["#dcc0a4", .60], fogD: .0030, expo: 1.0, lift: [.010, .014, .020], gain: [1.01, 1, .99], sat: 1.02, con: 1.05 },
 };
-const WATER = { sea_way: { fire: ["#ffbf7c", 3.7], deep: ["#1a4c40", .045] } };
-const K = lookFor({ cast: { her: "atara", hadas: "hadas", grandpa: "grandpa", uri: "chanan" }, moments: MOMENTS, lights: { way: { a: "sea_way" }, vault: { a: "sea_way" }, opening: { a: "sea_in", b: "sea_way", t: 0 }, morning: { a: "sea_dawn" }, dark: { a: "sea_dark" } }, things: null });
+const WATER = { sea_walls: { fire: ["#ffffff", 1], deep: ["#1a4c40", .045] }, sea_way: { fire: ["#ffbf7c", 3.7], deep: ["#1a4c40", .045] } };
+const K = lookFor({ cast: { her: "atara", hadas: "hadas", grandpa: "grandpa", uri: "chanan" }, moments: MOMENTS, lights: { way: { a: "sea_walls" }, vault: { a: "sea_way" }, opening: { a: "sea_in", b: "sea_way", t: 0 }, morning: { a: "sea_dawn" }, dark: { a: "sea_dark" } }, things: null });
 let was = 0, lit = -1; const tier = () => (K.look ? K.look.tier : "low");
 const sea = { files: [], *build(a) { while (!K.look) yield; return yield* walls(a, tier()); } };
 const deep = { files: [], *build(a) { while (!K.look) yield; return yield* rise(a, tier()); } };
