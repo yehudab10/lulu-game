@@ -218,7 +218,7 @@ People talk softly. Miriam's sitting next to her.
 
 > 🔊 **MIRIAM:** Now. Look at the wall. Not up. At the WALL.
 
-**What the camera sees.** The wall of the courtyard, rough, dark gray. Then it isn't dark gray. Light comes over the edge of the roofs, not all at once: as if somebody were pouring it. It runs down the stones, it finds the cistern, the sacks, their feet. It's golden, and it moves a little. Everybody goes "ah", quite softly, as they do every year.
+**What the camera sees.** The wall of the shop, from the courtyard: rough, dark gray. Then it isn't dark gray. Light comes over the edge of the roofs, not all at once: as if somebody were pouring it. It runs down the stones, from the top, and from the wall it comes back and finds the cistern, the sacks, their faces. It's golden, and it moves a little. Everybody goes "ah", quite softly, as they do every year.
 
 Up on the mountain they've lit the lamps. One doesn't see them from here. One doesn't need to.
 
@@ -244,10 +244,10 @@ Mother spins, with her eyes shut and by touch, as she does in the dark: a thin b
 
 > 🔊 **ELAZAR:** Come UP! You can't see anything from down here!
 
-They all go up, with the sieve and the sacks and the sleeping baby. It's the same spot at the edge as in the morning. **There it is again.** The lamps themselves are hidden behind the great hall; one sees only what they do. The sky over there is like day, the House stands dark in front of it, and one edge is a line of gold. Every wall in the town that faces it is lit. Below them roof after roof, and in every courtyard light, as in a honeycomb.
+They all go up, with the sieve and the sacks and the sleeping baby. It's the same spot at the edge as in the morning. **There it is again.** The lamps themselves are hidden behind the long hall in front of it; one sees only what they do. The sky over there is like day, the House stands dark in front of it, and one edge is a line of gold. Every wall in the town that faces it is lit. Below them roof after roof, and in every courtyard light, as in a honeycomb.
 
 > **SHAPPIRA:** Which one was yours?
-> 🔊 **ELAZAR:** *(points at the great hall, behind which one sees nothing)* That one.
+> 🔊 **ELAZAR:** *(points a little to the right of the House, at a hall behind which one sees nothing)* That one.
 
 The branches of the sukkah hang into the picture, black against all that light.
 
@@ -497,11 +497,11 @@ that the Romans had built a wall around the whole town, with guards at night (V.
 
 It's hot. There's no wind. She's in the courtyard, by the cistern. Three stars; Shabbos is over. It gets dark, as it does every evening.
 
-**What the camera sees.** The wall of the courtyard, rough, dark gray.
+**What the camera sees.** The wall of the shop, from the courtyard: rough, dark gray.
 
 Then it isn't dark gray.
 
-Light comes over the edge of the roofs, not all at once, as if somebody were pouring it. It runs down the stones. It finds the cistern, the empty sacks, her feet. It's golden, and it moves.
+Light comes over the edge of the roofs, not all at once, as if somebody were pouring it. It runs down the stones, from the top, and comes back from the wall and finds the cistern, the empty sacks, her hands. It's golden, and it moves.
 
 It's exactly the same picture. The player has seen it. **For the length of a breath it's beautiful.**
 

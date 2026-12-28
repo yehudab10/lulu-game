@@ -56,7 +56,7 @@ You go. You hold the button and tell him as much as you can. He understands in a
 
 "Now," says Miriam. "Look at the wall."
 
-And light comes over the roofs, as if somebody were pouring it. It runs down the stones, golden, and finds the cistern and the sacks and your feet. Up on the mountain they've lit the lamps.
+And light comes over the roofs, as if somebody were pouring it. It runs down the wall, golden, and comes back from it and finds the cistern and the sacks and your faces. Up on the mountain they've lit the lamps.
 
 Mother holds one single grain up between two fingers. "Look at that," she says. "One could sort by this."
 
@@ -112,7 +112,7 @@ A few nights later there's a knocking from below, in the cistern. It's Shimon fr
 
 He thinks about it for a long time. "I never had a goat."
 
-**As Shabbos goes out** you're standing in the courtyard. It gets dark. And light comes over the roofs, as if somebody were pouring it. It runs down the wall, golden, and finds the cistern and the empty sacks and your feet.
+**As Shabbos goes out** you're standing in the courtyard. It gets dark. And light comes over the roofs, as if somebody were pouring it. It runs down the wall, golden, and comes back from it and finds the cistern and the empty sacks and your hands.
 
 "Shappira!" calls Yose. "They've lit the lamps!"
 
