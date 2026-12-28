@@ -122,6 +122,10 @@ The people in the street are our own made voices (`make/street-talk.py`); wicker
 - **Headless tambourine** (the frame drum), cabled_mess: 352284, 352286, 352290, 352293.
 - **FreePats** (freepats.zenvoid.org), each marked CC0 1.0 on its page and in its archive: Spanish Classical Guitar (2019-06-18, by roberto@zenvoid.org), Concert Harp (2020-07-02, from Versilian's community library, played by K. Smith), Recorder (2020-12-05, played by Eugene Vlaskin).
 
+## The two recordings for Jerusalem
+
+`jerusalem-lamps-full` (1:46) and `jerusalem-street-full` (3:08), instrumental, made with Suno on the owner's account and downloaded on 2026-12-28 (branch `ci/story-music`; terms as below). In the game only cut and compressed pieces of them. What one hears around them (flames, clapping, feet, crickets, wind, blows, larks) is ours, out of CC0 recordings (`make/suno.py`); the crickets: 395207 cricketsDSC741.wav, AGC66.
+
 ## Voices and music
 
 - `corner-takes.mp4`, `kitchen/` and Noa in chapter 1: voices, and the tune in both films, made with Suno on the owner's account (`takes/README.md` on `ci/story-voicetakes`). No person's voice. *Terms:* made and downloaded on a paid Pro plan. By Suno's help page (help.suno.com/en/articles/2416769) and its note on the terms (suno.com/blog/suno-updates-tos), both seen on 2026-12-27 only as a search summary, a paying subscriber has the commercial rights to what was made and downloaded while subscribed, also after the plan ends. Games aren't named there in particular. What a machine made may not be protected by copyright: others might be allowed to use it too.

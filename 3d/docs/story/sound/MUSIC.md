@@ -15,9 +15,8 @@ So Father wasn't wrong at all: he's still singing it the way it was on the mount
 |---|---|---|
 | The family (warm, a little funny) | the bakery, the street, half a mistake | **sample**: `compare/jerusalem-family.mp3`, 40 s. At 0:26 everybody waits, and Father comes in late and too low |
 | The mountain | going up by day, the look from the roof | **sample**: `compare/jerusalem-mountain.mp3`, 43 s. Still dark; the flute has the rising notes; at 0:18 the breath is held; at 0:20 the light |
-| The night of the lamps | harps, flutes, drums, dancing | to come |
-| The siege | low, few notes, uneasy | to come |
-| The fire | the mountain's theme, broken | to come |
-| The field at dawn | one recorder, the old tune | to come |
+| The night of the lamps | **sample**: `compare/jerusalem-lamps-sample.mp3`, 61 s | the owner's recording A, with ours around it: first far off, as from the roof at home, with crickets; from 0:09 one is there: torches, people, and clapping and feet on the drum's own strokes |
+| The siege, then the field | **sample**: `compare/jerusalem-siege-field-sample.mp3`, 61 s | the owner's recording B: dry wind, a loose shutter, three blows against the wall, tired steps, no bird; from 0:28 the field: grass, one lark, then the others |
+| The fire | to come | the mountain's four notes, sunk (above), if the owner wants music there at all |
 
 **Measured, not heard:** every note of the tunes lies on top of what accompanies it, and the instruments are in tune with each other to within a few hundredths of a half step. Whether it moves anybody, only a person can say.
