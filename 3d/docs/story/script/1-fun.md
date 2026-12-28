@@ -60,10 +60,11 @@
 ## Where it comes from (all opened now, unless marked)
 
 - **The day:** they left on a Thursday (Shabbos 87b), so the lamb came on Shabbos the tenth (Tosafos there; Tur 430). Hence Monday the twelfth: no play on that Shabbos.
-- **Not a scratch:** without a blemish (Shemos 12:5), and looked over for four days (Rashi on 12:6). He's set aside: nobody rides him, dresses him up or uses him.
-- **Three months hidden:** Moshe was (Shemos 2:2); mothers hid children in holes (Shir HaShirim Rabbah 2:15; Sotah 12a). That Grandpa was: ours.
+- **Not a scratch:** without a blemish (Shemos 12:5), and looked over for four days (Rashi on 12:6). Uri is more careful than he has to be: a cut in the flesh isn't called a blemish (Bechoros 41a). He's set aside: nobody rides him, dresses him up or uses him.
+- **Three months hidden:** Moshe was (Shemos 2:2); mothers hid children in holes (Shir HaShirim Rabbah 2:15; taken into the ground, Sotah 11b). The crying baby brought along to make the hidden one answer: Sotah 12a. That Grandpa was: ours.
 - **The frog:** they were to stay in the river only (Shemos 8:5–7), so Paser got it there.
 - **The onion:** Bamidbar 11:5. **The dog:** Shemos 11:7; Chizkuni: at night dogs bark.
-- **The hand that night:** nobody goes out of the door (12:22). His comes in to us, before midnight, and nothing is handed out.
+- **The hand that night:** nobody goes out of the door (12:22), and nothing of the lamb goes out of the house (12:46). For that, windows and the thickness of the wall count as inside (Mishnah Pesachim 7:12; Rambam, Korban Pesach 9:1). So the two hands meet **inside** the hole, before midnight, and nothing is handed out.
+- **Paser knows something:** on that Shabbos the firstborn asked what the lambs were for, were told, and went to their fathers, who wouldn't listen (Tosafos, Shabbos 87b). Hence "My father says it's nothing." That Paser was one of them: ours.
 - **Ours:** the brick, all three games. For hiding and for "which hand?" I found no old source.
 - **Thrown out:** the clay creature. Rashi on 12:6: that week they were told to take their hands off idols. A little animal made of bits looks like one.

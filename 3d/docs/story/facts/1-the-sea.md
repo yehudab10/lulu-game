@@ -14,13 +14,13 @@ A week after the door. Sea in front, chariots behind. A cloud comes between, bla
 | They walked by day behind a cloud, by night behind a fire | 13:21 |
 | Clouds all round; one ahead leveled the hills and swept the road | Mech. 1:21 |
 | A shofar, and they **turned back**. Some tore their hair | 14:2; Mech. 2:3 |
-| Camp: two tall square rocks "with open eyes", sea in front, wild beasts in the desert | Mech. 2:1, 2:7 |
+| Camp: two tall square rocks "with open eyes", sea in front, wild beasts in the desert | Mech. 2:1, 2:7; that they were two: Rashi 14:2 |
 | They were **gathering pearls and fine stones on the shore** when Egypt came | TY 14:9 |
 | Pursued on days 5 and 6; into the sea on the night of the 7th | Rashi 14:5 |
 
 *The weekday is disputed (Mech. 2:3; Seder Olam 5). Pick: name none.*
 
-**Egypt, seen and heard:** 600 picked chariots and all the rest (14:7), coming "as one man" (Rashi 14:10). Armor clattering, boots, trumpets (Mech. 3:22). Horses in gold and silver (Rashi 15:22). *Dust: ours.*
+**Egypt, seen and heard:** 600 picked chariots and all the rest (14:7), coming "as one man" (Rashi 14:10). Armor clattering, boots, shouting, and flags for giving orders; when those were taken, they no longer knew what to do (Mech. 3:22). *Trumpets are only in the English translation.* Horses in gold and silver (Rashi 15:22). *Dust: ours.*
 
 ## 2. The people
 
@@ -41,7 +41,7 @@ So the bowl holds **flat bread** now. *No carts found: donkeys and backs.*
 | What | Source |
 |---|---|
 | The cloud moved behind them: half dark, half light | 14:19–20; TY |
-| It caught arrows and stones | Mech. 5:5 |
+| The angel and the cloud caught arrows and stones (we show only the cloud) | Mech. 5:5 |
 | On the dark side whoever sat couldn't stand; they saw Israel in light, eating and glad | Mech. 5:5–6 |
 | Strong east wind, all night | 14:21 |
 | It blew on while they crossed | Ibn Ezra 14:21 |
@@ -57,21 +57,22 @@ So the bowl holds **flat bread** now. *No carts found: donkeys and backs.*
 | Each tribe wanted to be first and Binyamin jumped; or nobody did, until Nachshon | Sotah 36b–37a |
 | The water reached their **noses** before it opened | SR 21:10 |
 | First steps like wet mortar: "In Egypt mud, in the sea mud" | SR 24:1 |
-| Then hard and dry | Rambam, Avos 5:4 |
+| Then hard and dry: the floor itself (Rambam); or only the top third of the sea split, and they walked on the rest, frozen (Chizkuni) | Rambam, Avos 5:4; Chizkuni 14:21 |
 | No climbing down or up | Chizkuni 14:21 |
 | **Twelve ways**, walls between, and they saw each other | Pirkei deRabbi Eliezer 42; TY 14:21 |
 | Curved like a bow | Rambam there |
 | Out on the same side they went in | Tosafos, Arachin 15a |
-| Like glass; the fire shone through | MdRashbi 14:16; Bartenura, Avos 5:4 |
+| Like glass, so that they saw each other | MdRashbi 14:15 |
+| The fire shone through | Bartenura, Avos 5:4 |
 | Not one sheet: many pieces, **like stones set on one another**; "like bricks" (said of the floor) | Rambam there; Bartenura there |
 | Waves raised **600 amos** (290 m), frozen below, with **windows**; they walked "as in their own house" | Midrash Vayosha 7:2 |
 | Water overhead too, like a vault | Mech. 5:1; Rambam there |
 | Towers, open squares, grass where animals grazed | Midrash Tehillim 114:3 |
-| Sweet water from the salt; what was left froze again | Bartenura there; MdRashbi 14:16 |
+| Sweet water from the salt; what was left froze again | Bartenura there; MdRashbi 14:15 |
 | **A mother with a crying child put out her hand and took an apple or pomegranate from the sea** | SR 21:10 |
 | It smelled like a bed of spices | Mech. Shirah 6:19 |
 
-- **How high?** Also "300 mil" (TY 14:22), and one copy reads 600 *mil*. *Pick: 600 amos, tops lost in the dark.*
+- **How high?** Also "300 mil" (TY 14:22); one copy reads 600 *mil*, and a little further on it's 1,600 mil (Midrash Vayosha 7:3). *Pick: 600 amos, tops lost in the dark.*
 - **Wall or vault?** *Pick: both. Open sky first, then one stretch under water.*
 - **Who was first?** *Pick: don't settle it. Two neighbors shout two versions down the row.*
 
@@ -83,7 +84,7 @@ So the bowl holds **flat bread** now. *No carts found: donkeys and backs.*
 | At daybreak the water came back | 14:27 |
 | As the last of Israel came up, the last of Egypt went down | SR 22:2 |
 
-*Pick: a red glow, thunder, far shouting. Then one long roar, then nothing. No drowning seen, no horses hurt.* Pharaoh's own end is disputed (Mech. 7:6): leave it out.
+*Pick: a red glow, thunder, far shouting; the small flags against the glow, going one after another (Mech. 3:22). Then one long roar, then nothing. No drowning seen, no horses hurt.* Pharaoh's own end is disputed (Mech. 7:6): leave it out.
 
 ## 6. The far shore
 
@@ -91,20 +92,20 @@ So the bowl holds **flat bread** now. *No carts found: donkeys and backs.*
 |---|---|
 | Morning, 21 Nisan, the seventh day of Pesach | Rashi 14:5 |
 | Fear first: "maybe they came up elsewhere, as we did" | Arachin 15a |
-| The angels weren't let sing: people were drowning | Megillah 10b; Sanhedrin 39b |
+| The angels weren't let sing: people were drowning | Megillah 10b; Sanhedrin 39b. **Only the angels:** Israel sang. Never use it against the man who cheers |
 | The baby on the lap lifted its head; the one nursing let go | Sotah 30b |
 | Children once hidden from Pharaoh were first to recognize | Sotah 11b |
 | **The women had brought timbrels from Egypt**, sure they'd need them | Rashi 15:20 |
 | Water carried from between the walls ran out after three days | Mech. Vayassa 1:9 |
 
-- **Bodies:** washed ashore (Arachin 15a), or never cast up, because the earth took them (Ibn Ezra 14:30). *Pick: Ibn Ezra. An empty beach.*
+- **The dead:** the Torah says Israel saw them on the shore (14:30). The sea threw them out so that Israel would see and stop being afraid (Rashi 14:30; Arachin 15a; Pesachim 118b); first thrown out, then taken by the earth (Ramban 15:12); or never thrown out, and Israel stood on the shore and saw them drown (Ibn Ezra 14:30). *Pick: we don't show it, and we don't say there was nothing. The grown-ups look along the shore, we see their faces, Uri turns Noa round. On the sources page: "The Torah says they saw. We look away, because children play this."*
 - **Spoils** (Rashi 15:22): leave out.
 
 ## 7. Not shown, not voiced
 
 - **Hashem:** no figure, face, hand or voice, and no line quoted as His. No angels.
 - **Moshe, Aharon, Miriam, Nachshon:** never seen or heard, not even a back or a raised staff. Word comes down the row: "He says walk."
-- **The song:** not sung, spoken or shown as text. No woman or girl sings or hums. *Pick:* silence; wind dropping; the baby; one timbrel, then hundreds; a far, wordless mass of men's voices, and the scene ends **before** the first word.
+- **The song:** not sung, spoken or shown as text. No woman or girl sings or hums. *Pick:* silence; wind dropping; the baby; one timbrel, then hundreds; a far, wordless mass of men's voices, and the scene ends **before** the first word. *This is our rule, not history:* all the women went out with timbrels and dances, and Miriam answered them (15:20–21). The sources page says so: "The women answered. We don't voice it."
 - **Cloud and fire:** light and weather only. No shape, no music of their own. Nobody touches or jokes about them. People go quiet.
 - **What Grandpa recognized:** we see him stand up. He doesn't say.
 - **Yosef's coffin** went along (13:19) and the sea fled before it (Midrash Tehillim 114:4). So it's far ahead: heard of, never seen.
@@ -124,20 +125,20 @@ So the bowl holds **flat bread** now. *No carts found: donkeys and backs.*
 
 **What a mother can do:**
 - **Reach into the wall** for the crying baby (SR 21:10). It answers the hand in Meryt's wall.
-- **Fill the jug** at the sweet spring before the rest freezes (MdRashbi 14:16; Mech. Vayassa 1:9).
+- **Fill the jug** at the sweet spring before the rest freezes (MdRashbi 14:15; Mech. Vayassa 1:9).
 - **Bring them through** wind and mortar: Noa's hand, Grandpa's arm, the donkey (ground: SR 24:1; the rest ours). Slow is right.
 
 Fruit and water are for the baby and the thirsty. Never a prize, never counted.
 
 ## 9. Mistakes from films
 
-Broad daylight · one canyon with waterfalls for walls · running in panic · fish (no source) · chariots at our heels · Moshe on a rock in the middle · bodies · cheering at the drowning.
+Broad daylight · one canyon with waterfalls for walls · running in panic · fish in the walls (no source) · chariots at our heels · Moshe on a rock in the middle · bodies · a whole crowd cheering at the drowning.
 
 ## 10. Small links (ours, unless a place is given)
 
-- **Meryt:** all water split that night, so her jar did too. On the shore someone cheers; Atara, who has her scarf, doesn't.
+- **Meryt:** all water split that night, so her jar did too. On the shore someone cheers, and he's right to; Atara, who has her scarf, is only thinking of one neighbor.
 - **Uri:** he knows bricks. "Who LAID this?"
 - **Grandpa:** he told those who left early "tomorrow". Now the crowd is told "tomorrow" (Mech. 3:22), and he's the one who won't wait.
 - **The stone:** it spins best on the sea's hard floor. Among all the shore stones, Noa keeps the chipped one.
 
-*Looked for, not found: dust, carts, fish, a marble floor.*
+*Looked for, not found: dust, carts, trumpets, a marble floor, fish to be seen in the walls (the fish of the sea do speak in Pesachim 118b).*
