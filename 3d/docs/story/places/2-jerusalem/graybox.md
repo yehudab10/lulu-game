@@ -28,7 +28,7 @@ A camera may also `hide` blocks (only `steps` does).
 
 ## What stands on the hill
 
-`hill_house` (piece `roof`) and `house` (set `hill_way`) are **a plain block of round numbers. It is not to measure, on purpose:** far smaller than the real one and set far nearer, so that it looks right from the roof and only from there. The wall and the royal hall are at a third for the same reason. Nobody can walk there. The true measures stay in [measures.md](measures.md), for learning. What goes in the block's place later is a picture from afar, two sides, no front, no doors, nothing inside ([questions.md](questions.md)).
+`hill_card` (piece `roof`) and `card` (set `hill_way`) are **a blank flat card. There is no shape of the Beis Hamikdash in the game's files, and none is to be made.** A painted picture hangs on the card later: what it shows, and by how much its measures are changed, is in [view.md](view.md). The wall and the royal hall behind the roof are boxes at a third of their size, a third as far. Nobody can walk there. The true measures stay in [measures.md](measures.md), for learning.
 
 ## Where the box differs from the town
 
