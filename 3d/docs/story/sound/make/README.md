@@ -11,3 +11,5 @@ python kitchen.py $TAKES kitchen                  # the kitchen's files and its 
 ```
 
 `foley.py` puts the noises, `mix.py` the rooms and stems, `voice.py` and `kit.py` are the small tools, `cast.py` the descriptions of the free voices. No file of the look is changed: `patch.js` opens two doors in the corner's script while it is served.
+
+`play.py` makes the sounds of Jerusalem's games (`../PLAY.md`): `CC0=folder python play.py outdir [name …]`. `beds-forward.py` took the crowd that ran backwards out of `bed-street`, `bed-yard`, `bed-feast` and laid one under them that runs forwards; whoever makes these three anew with `jerusalem.py` runs it after that.

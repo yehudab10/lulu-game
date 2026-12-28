@@ -76,7 +76,7 @@ The stone, the whistle on the straw, the air and the tune's string are computed 
 | 394732 | inhale | inseedee | the breath drawn in |
 | 406646 | Blowing Out Candle_softer | tlcolbe | the lamp blown out |
 | 418853 | clean wet gulps | Wizage | a swallow |
-| 360702 | Large_crowd_far_away_stereo | eguobyte | the street, the courtyard: played backwards, so that there's no word in it |
+| 846900 | [Pantheon busy crowd interior 2026](https://freesound.org/people/sambrewster/sounds/846900/) (CC0, seen 2026-12-28) | sambrewster | the street, the courtyard, the feast: many people, forwards, four stretches of it over each other (`make/beds-forward.py`; until then 360702, Large_crowd_far_away_stereo by eguobyte, ran backwards there) |
 | 388594 | Kinder Shaker 17 | totalcult | wheat; salt |
 | 386214 | Steel - Angle iron drop small | ldezem | the grating set down |
 | 391752 | METAL SFX & FOLEY, Metal scrapes on sand paper | Alexbuk | the grating lifted out |
