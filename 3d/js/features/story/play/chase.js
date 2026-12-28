@@ -1,4 +1,4 @@
-// features/story/toys/chase.js — RUNNING, gray and for anybody: a way with a width, somebody who runs, jumps and stumbles on it, somebody else who runs too, and a picture that goes along behind. It knows nothing of roofs (roofs.js), lambs or crowds:
+// features/story/play/chase.js — RUNNING, gray and for anybody: a way with a width, somebody who runs, jumps and stumbles on it, somebody else who runs too, and a picture that goes along behind. It knows nothing of roofs (roofs.js), lambs or crowds:
 // who uses it says where the way goes, what lies on it, and what the other one wants. The thumb: up = run (as hard as it's pushed), sideways = sideways; the button: hold = she gathers herself, let go = jump, the longer the farther.
 // makeWay and makeRunner are sums (they know nothing of the page); follow() is the camera.
 /** pts: [x, y, z, half the width there, how round the corner is (m, 0.6)] → { L, at(s, u, out) → { x, y, z, h (heading, rad, 0 = +z), w, up (climb per metre) }, near(x, z, y) → s }. s = metres along the ground, u = to her right */
