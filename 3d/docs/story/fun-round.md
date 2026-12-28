@@ -80,3 +80,8 @@ After the good part of a chapter the player can name each main person, say one f
 ## Open with the owner
 
 Which of three voices Lulu gets (1 is in for now), which voices are weak, whether the second tellings replace the first, and a yes or no to Spain.
+
+## Added by the owner while it was running (2026-12-28)
+
+- **Playable action:** "I'm wondering if you can even have some more action scenes that are playable." → `script/action.md`. In the good part wild and funny; in the dark only danger the story has already, short, never a game, never a weapon, nobody dies so that she can try again.
+- **Egypt goes on to the sea** (asked whether it should, with the cost named: a new place, and longer than the five minutes): "Yeah sure. U can delegate agents to work on different parts such as accuracy from Jewish sources, graphics, sound, etc. I want to make it really immersive and awe. If we can have crazy scenes that'd be great." → facts `facts/1-the-sea.md`. The five minutes still hold for everything else. Built after the rest of Egypt's round; its facts and its water are tried out earlier.
