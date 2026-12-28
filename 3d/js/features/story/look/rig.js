@@ -26,17 +26,28 @@ export class Rig {
         for (const s of ["L", "R"]) {
             const c = B["clav" + s]; loc(S.hand[s], c); loc(S.elbow[s], c, true); this.arm[s].solve(T, P); const h = B["hand" + s]; if (S.handQ[s]) { c.updateMatrixWorld(true); const q = B["fore" + s].getWorldQuaternion(qa).invert(); this.p.obj.getWorldQuaternion(qb); h.quaternion.copy(q.multiply(qb).multiply(S.handQ[s])); } else h.quaternion.set(0, 0, 0, 1);
             const sg = s === "L" ? 1 : -1, g = S.grip[s], sp = S.spread[s]; FN.forEach((f, i) => { const w = 1 + (i - 1.5) * .10, each = S.each && S.each[s], g = each ? each[i] : S.grip[s]; B[f + "1" + s].quaternion.setFromEuler(E.set(-(i - 1.4) * .10 * sp, 0, -sg * (g * 1.45 * w - .12), "ZYX")); B[f + "2" + s].quaternion.setFromEuler(E.set(0, 0, -sg * (g * 2.0 * w - .12), "ZYX")); }); const th = S.thumb[s]; B["thumb1" + s].quaternion.setFromEuler(E.set(th * .30, -sg * th * .95, -sg * th * .10, "YXZ")); B["thumb2" + s].quaternion.setFromEuler(E.set(th * .35, -sg * th * .75, -sg * th * .15, "YXZ"));
+            if (B["sla" + s]) this.sleeve(s, sg, dt);
             const f = S.foot[s], an = B["foot" + s].userData.at; T.set(f.x, f.y + an.y, f.z + an.z).applyMatrix4(inv); B.hips.worldToLocal(T); P.copy(S.knee[s]).transformDirection(inv).transformDirection(m4b.copy(B.hips.matrixWorld).invert()); this.leg[s].solve(T, P); this.leg[s].b.updateMatrixWorld(true); const q = B["shin" + s].getWorldQuaternion(qa).invert(); this.p.obj.getWorldQuaternion(qb); B["foot" + s].quaternion.copy(q.multiply(qb)).multiply(qc.setFromEuler(E.set(S.footR[s].x, S.footR[s].y, S.footR[s].z, "YXZ")));
         }
-        this.cloth(dt);
+        this.cloth(dt); this.p.tops && this.p.tops();
+    }
+    /** a wide sleeve: it goes where the arm points, but its loose side hangs toward the ground, whichever way the arm is turned; up a raised arm it slides back a little */
+    sleeve(s, sg, dt) {
+        const B = this.B, O = _m1.copy(this.p.obj.matrixWorld).invert(), A = this.sl || (this.sl = {}), T = A[s] || (A[s] = { at: [v(), v(), v()], p: [null, null], r: [Q(), Q()] }); B["clav" + s].updateMatrixWorld(true);
+        ["arm", "fore", "hand"].forEach((n, i) => T.at[i].setFromMatrixPosition(B[n + s].matrixWorld).applyMatrix4(O));
+        for (let i = 0; i < 2; i++) {
+            const b = B[(i ? "slf" : "sla") + s], d = _v1.copy(T.at[i + 1]).sub(T.at[i]).normalize(), up = Math.max(0, d.y); if (Math.abs(this.p.obj.rotation.x) > 1.2) _v2.set(-sg * .2, -.35, Math.sign(this.p.obj.rotation.x)); else _v2.set(-sg * (.45 + .3 * up), -1, -.25 * up); _v2.addScaledVector(d, -_v2.dot(d)).normalize(); if (!T.p[i]) { T.p[i] = _v2.clone(); const r0 = v().copy(B[(i ? "hand" : "fore") + s].userData.at).sub(B[(i ? "fore" : "arm") + s].userData.at).normalize(), n0 = v(-sg * .45, -1, 0); n0.addScaledVector(r0, -n0.dot(r0)).normalize(); T.r[i].setFromRotationMatrix(m4.makeBasis(r0, n0, _x.crossVectors(r0, n0))).invert(); b.matrixAutoUpdate = false; }
+            const q = T.p[i]; if (this.first) q.copy(_v2); else q.lerp(_v2, 1 - Math.exp(-dt * 9)); q.addScaledVector(d, -q.dot(d)).normalize(); const long = i ? 1 - .42 * up : 1 - .10 * up; qa.setFromRotationMatrix(m4.makeBasis(d, q, _x.crossVectors(d, q))); _m2.makeRotationFromQuaternion(qa); _m3.makeScale(long, 1, 1); _m4.makeRotationFromQuaternion(T.r[i]); b.matrix.copy(_m2).multiply(_m3).multiply(_m4).setPosition(T.at[i]); b.matrixWorldNeedsUpdate = true;
+        }
     }
     /** the skirt goes where the legs push it, and comes after; the veil lags behind the head */
     cloth(dt) {
         const B = this.B, k = this.k, pr = {}, w = this.p.obj.position, dtv = Math.max(dt, .001), vel = this.vel || (this.vel = v()), ry = this.p.obj.rotation.y; if (this.first) { this.lastP = w.clone(); this.lastR = ry; } const mv = _v1.copy(w).sub(this.lastP).divideScalar(dtv); this.lastP.copy(w); const tr = clamp((ry - this.lastR) / dtv, -4, 4); this.lastR = ry; mv.applyAxisAngle(_v2.set(0, 1, 0), -ry); vel.lerp(mv.clampLength(0, 3), 1 - Math.exp(-dt * 6));
         for (const s of ["L", "R"]) for (const [n, b] of [["k", "shin"], ["f", "foot"]]) { const o = B[b + s], r = o.userData.at, q = pr[n + s] = pr[n + s] || v(); o.getWorldPosition(q); this.p.obj.worldToLocal(q); q.x -= r.x; q.z -= r.z; q.y = r.x; }
+        const room = (this.p.meta.hemOut || 0) * k;          // a narrow dress hangs close behind the calves: it gives way a little more
         for (let i = 0; i < 8; i++) {
             const a = i * Math.PI / 4, sx = Math.sin(a), cz = Math.cos(a), st = this.sk[i]; for (const [n, key, lag] of [["k", "a", 1], ["f", "b", 1.35]]) {
-                let dx = 0, dz = 0, W = 0; for (const s of ["L", "R"]) { const q = pr[n + s], side = s === "L" ? 1 : -1, near = Math.max(.02, .5 + .62 * side * sx), out = q.x * sx + q.z * cz, g = near * near * (out > 0 ? 1.25 : .42); dx += q.x * g; dz += q.z * g; W += near * near; } dx /= W; dz /= W; dx -= vel.x * .055 * lag + tr * cz * .03 * lag; dz -= vel.z * .055 * lag - tr * sx * .03 * lag;
+                let dx = 0, dz = 0, W = 0; for (const s of ["L", "R"]) { const q = pr[n + s], side = s === "L" ? 1 : -1, near = Math.max(.02, .5 + .62 * side * sx), out = q.x * sx + q.z * cz, g = near * near * (out > 0 ? 1.25 : .42); dx += q.x * g; dz += q.z * g; W += near * near; } dx /= W; dz /= W; dx -= vel.x * .055 * lag + tr * cz * .03 * lag; dz -= vel.z * .055 * lag - tr * sx * .03 * lag; if (room) { const o = key === "a" ? room * .45 : room; dx += sx * o * 1.3; dz += cz * o * (cz < .3 ? 1.75 : .4); }
                 const p = st[key], V = st["v" + key]; if (this.first) p.set(dx, 0, dz); else for (let h = 0; h < 2; h++) { const e = dt / 2; V.x += ((dx - p.x) * 95 - V.x * 13) * e; V.z += ((dz - p.z) * 95 - V.z * 13) * e; p.x += V.x * e; p.z += V.z * e; }
             }
             const len = .36 * k; B[`sk${i}a`].quaternion.setFromEuler(E.set(-Math.atan2(st.a.z, len) * .8, 0, Math.atan2(st.a.x, len) * .8, "XYZ")); B[`sk${i}b`].quaternion.setFromEuler(E.set(-Math.atan2(st.b.z - st.a.z * 1.5, len), 0, Math.atan2(st.b.x - st.a.x * 1.5, len), "XYZ"));

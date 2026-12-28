@@ -1,6 +1,6 @@
 # Chapter 2 · Jerusalem
 
-*Ten scenes, 26 minutes for somebody who never gets lost, so probably about 30 to 35. Built from the owner's yes (2026-12-28). Not public before a rabbi has read it. The facts session has opened the sources (`facts/2-jerusalem.md`).*
+*Ten scenes, 26 minutes for somebody who never gets lost, so probably about 30 to 35. **The first telling, built and played on 2026-12-28. `2-jerusalem-v2.md` replaces it.** The facts session has opened the sources (`facts/2-jerusalem.md`).*
 
 ## The people
 

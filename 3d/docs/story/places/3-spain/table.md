@@ -29,7 +29,7 @@ Metres. x east, z south, y up; Oro's house stands at x -53, z -14. `rot`: degree
 | `syn` | THE NEW GREAT SYNAGOGUE, from outside | -26.2 | 3.6 | -1.72 | 14.4 x 9.6 | 8.5 | 1 | S | 0 | K |
 | `oven` | THE COMMON OVEN | -45.87 | -13.81 | -2.94 | 8.2 x 7.8 | 4.0 | 1 | N | 177.4 | L |
 | `field` | THE SYNAGOGUE OF THE FIELD, from outside | -60.8 | -14.4 | -4.04 | 8 x 7.4 | 5.2 | 1 | N | 177.4 | L |
-| `w1` | Room against the wall | 29 | 19.58 | -0.16 | 8.5 x 4.2 | 3.0 | 1 | N | 180 | K |
+| `w1` | Room against the wall | 29 | 19.58 | -0.89 | 8.5 x 4.2 | 3.0 | 1 | N | 180 | K |
 | `w2` | Wool store | 19.5 | 19.03 | -0.54 | 8 x 4.2 | 3.0 | 1 | N | 180 | L |
 | `w3` | Room against the wall | 10 | 18.46 | -0.86 | 8 x 4.2 | 3.0 | 1 | N | 180 | L |
 | `w4` | Room against the wall | 0.5 | 17.51 | -0.89 | 8.5 x 4.2 | 3.0 | 1 | N | 180 | L |
