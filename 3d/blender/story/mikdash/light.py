@@ -88,9 +88,10 @@ def _lamps(P, N, lamps, V0, E1, E2, FN, alb, idx, nodes, blo, bhi, rays, eps):
     out = np.zeros((len(P), len(lamps)))
     for i in prange(len(P)): out[i] = _onelamp(P[i], N[i], i, lamps, V0, E1, E2, FN, alb, idx, nodes, blo, bhi, rays, eps)
     return out
-def bake_lamps(P, N, T, alb, lamps, rays=48, eps=.02):
+def bake_lamps(P, N, T, alb, lamps, rays=48, eps=.02, only=None):
     """[n, how many lamps]: what each fire [x, y, z, radius] throws on each corner, its way over other walls once included (times its strength = light)"""
     P, N = P.astype(np.float64), N.astype(np.float64); V0, V1, V2 = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; lo, hi = np.minimum(np.minimum(V0, V1), V2), np.maximum(np.maximum(V0, V1), V2); idx = np.arange(len(T)); m = 2 * len(T) + 4; nodes, blo, bhi = np.zeros((m, 3), np.int64), np.zeros((m, 3)), np.zeros((m, 3)); _build(lo, hi, (lo + hi) / 2, idx, nodes, blo, bhi); fn = np.cross(V1 - V0, V2 - V0); fn /= np.linalg.norm(fn, axis=1)[:, None] + 1e-12
+    if only is not None: out = np.zeros((len(P), len(lamps))); out[only] = _lamps(P[only], N[only], np.asarray(lamps, float), V0, V1 - V0, V2 - V0, fn, alb.astype(np.float64), idx, nodes, blo, bhi, rays, eps); return out
     return _lamps(P, N, np.asarray(lamps, float), V0, V1 - V0, V2 - V0, fn, alb.astype(np.float64), idx, nodes, blo, bhi, rays, eps)
 @njit(parallel=True, cache=True)
 def _seen(P, N, d, V0, E1, E2, idx, nodes, blo, bhi, eps):

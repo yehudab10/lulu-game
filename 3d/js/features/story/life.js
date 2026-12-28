@@ -5,8 +5,8 @@
 const GAP = 1.1, NEAR = 7, LOW = new Set(["sit", "floor", "kneel", "crouch", "heels", "bench"]);
 /** every kind a scene can want (its files are fetched with the scene) */
 export function lifeOf(chapter, s) {
-    const N = new Set((s.life || []).map(l => l[0])), made = chapter.made || {}, R = chapter.rustle; let moves = false;
-    const walk = x => { if (Array.isArray(x)) return x.forEach(walk); if (!x || typeof x !== "object") return; for (const k of ["carry", "take", "give", "drop", "put"]) if (made[x[k]]) made[x[k]].forEach(n => n && N.add(n)); if (x.share && made[x.share]) made[x.share].forEach(n => n && N.add(n)); if (x.pose) moves = true; Object.values(x).forEach(walk); };
+    const N = new Set([...(s.life || []).map(l => l[0]), ...(chapter.made ? ["tk", "cloth"] : [])]), made = chapter.made || {}, R = chapter.rustle; let moves = false;
+    const walk = x => { if (Array.isArray(x)) return x.forEach(walk); if (!x || typeof x !== "object") return; for (const k of ["carry", "take", "give", "drop", "put"]) if (made[x[k]]) made[x[k]].forEach(n => n && N.add(n)); if (x.share && made[x.share]) made[x.share].forEach(n => n && N.add(n)); if (typeof x.sound === "string") N.add(x.sound); if (x.pose) moves = true; Object.values(x).forEach(walk); };
     walk(s.beats); if (R && moves) for (const k of Object.values(R)) N.add(k); return [...N].filter(k => (chapter.sounds || {})[k]);
 }
 export function makeLife({ chapter, G, sound, talk, dark, rnd = Math.random }) {

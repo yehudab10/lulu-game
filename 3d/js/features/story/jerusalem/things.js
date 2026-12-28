@@ -15,7 +15,7 @@ export const THINGS = {
     /** The stone with its hole, one piece of its edge gone. */
     stone: () => set(M(pebble(), K("stone", "#cfc6b4")), M(new THREE.CylinderGeometry(0.0075, 0.0075, 0.04, 12), "#1c1613")),
     /** The jug with the oil: a round belly, a neck, one handle. Its middle is its origin (it lies on a shoulder). */
-    jug: () => { const p = [[0.001, -0.17], [0.075, -0.165], [0.125, -0.10], [0.14, -0.02], [0.125, 0.06], [0.08, 0.115], [0.045, 0.14], [0.042, 0.19], [0.056, 0.205]].map(q => new THREE.Vector2(...q)), h = M(new THREE.TorusGeometry(0.055, 0.010, 7, 18, Math.PI), K("clay", "#a8683f"), 0.085, 0.135, 0); h.rotation.z = -Math.PI / 2; return set(M(new THREE.LatheGeometry(p, 30), K("clay", "#b06f45", { side: THREE.DoubleSide })), h); },
+    jug: () => { const p = [[0.001, -0.17], [0.075, -0.165], [0.125, -0.10], [0.14, -0.02], [0.125, 0.06], [0.08, 0.115], [0.045, 0.14], [0.042, 0.19], [0.056, 0.205]].map(q => new THREE.Vector2(q[0] * 0.86, q[1] * 0.86)), h = M(new THREE.TorusGeometry(0.047, 0.010, 7, 18, Math.PI), K("clay", "#744b30"), 0.073, 0.116, 0); h.rotation.z = -Math.PI / 2; return set(M(new THREE.LatheGeometry(p, 30), K("clay", "#7d5236", { side: THREE.DoubleSide })), h); },
     /** Two pairs of sandals, one on the other: soles and straps. */
     sandals: () => { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const s = M(new THREE.CapsuleGeometry(0.036, 0.115, 3, 10).rotateX(Math.PI / 2).scale(1, 0.17, 1), K("wood", i > 1 ? "#5e4128" : "#6e4c2e"), (i % 2 - 0.5) * 0.085, 0.012 + (i > 1 ? 0.028 : 0), 0.01 * (i > 1)); g.add(s); const t = M(new THREE.TorusGeometry(0.034, 0.0045, 5, 14, Math.PI), K("wool", "#4b3320"), s.position.x, s.position.y, 0.03); g.add(t); } return g; },
     /** Flour on the table, thin; a circle in it, not quite round. */
@@ -83,6 +83,8 @@ export const THINGS = {
     // (a door a hand's breadth open: behind it two women talk)
     ajar: () => { const leaf = new THREE.Group(); leaf.add(M(new THREE.BoxGeometry(0.86, 1.86, 0.05), "#7a5c3a", 0.43, 0.94, 0)); leaf.position.set(-0.45, 0, 0.05); leaf.rotation.y = -0.38; return set(M(new THREE.BoxGeometry(0.9, 1.9, 0.02), "#0d0a08", 0, 0.95, 0), M(new THREE.BoxGeometry(1.16, 0.14, 0.12), "#8d7a58", 0, 1.97, 0.04), ...[-1, 1].map(s => M(new THREE.BoxGeometry(0.13, 1.9, 0.12), "#8d7a58", s * 0.515, 0.95, 0.04)), leaf); },
     tied: () => { const o = M(new THREE.SphereGeometry(0.12, 24, 16), K("linen", "#cdbf9f"), 0, 0.08, 0); o.scale.y = 0.75; return set(o, M(new THREE.ConeGeometry(0.045, 0.08, 9), K("linen", "#bdae8c"), 0, 0.19, 0)); },
+    /** the same, when those under it are bigger */
+    cloakwide: () => { const g = THINGS.cloak(); g.scale.set(1.24, 1.24, 1.5); return g; },
     /** Mother's cloak, folded over the arms, the clasp on it. */
     folded: () => set(M(new THREE.CapsuleGeometry(0.05, 0.32, 5, 14).rotateZ(Math.PI / 2).scale(1, 0.75, 2.9), K("wool", "#6e4c36")), M(new THREE.TorusGeometry(0.03, 0.009, 6, 14).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#8a6030", metalness: 0.6, roughness: 0.35 }), 0.08, 0.042, 0.05)),
     /** The backs of people on the neighbor's roof, over its edge. */

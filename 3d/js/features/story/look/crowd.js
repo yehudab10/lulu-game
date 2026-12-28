@@ -16,20 +16,27 @@ void move() {
     bendX(p, n, j.y, .0, 1.5 * A * max(C, 0.) * low, w.x * low); bendX(p, n, j.y, .0, 1.5 * A * max(-C, 0.) * low, w.y * low);          /* the knee gives as the leg comes forward */
     bendX(p, n, j.x, .0, -A * S, w.x); bendX(p, n, j.x, .0, A * S, w.y); bendX(p, n, j.z, -.01, A * .75 * S - r5.w, w.z); bendX(p, n, j.z, -.01, -A * .75 * S - r5.w, w.w);
     float up = smoothstep(.5, 1.3, p.y); float bow = clamp(r1.w - 2., 0., 1.); bendX(p, n, .9, 0., (r1.w > 1.99 ? 0. : r1.w) + bow * 1.72, up); /* (lean over 2: bowed down to the ground, 2 = not yet, 3 = quite: on their knees, the face to the floor) */ if (bow > 0.) { float leg = min(p.y, .9); p.y += leg * (mix(1., .46, bow) - 1.); p.z -= .40 * bow * (1. - smoothstep(.2, .9, leg)); } float br = sin(uTime * 1.3 + who * 2.1); p.x += (br * .006 * (1. - min(A * 5., 1.)) + S * A * .035) * up; p.y += -abs(S) * A * .10 + .015 * A; p *= r1.x;
-    float c = cos(r0.w), s = sin(r0.w); p = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c) + r0.xyz; n = normalize(vec3(n.x * c + n.z * s, n.y, -n.x * s + n.z * c));
+    float c = cos(r0.w), s = sin(r0.w); p = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c) + r0.xyz; n = normalize(vec3(n.x * c + n.z * s, n.y + 1e-5, -n.x * s + n.z * c)); /* (a thin stick may have corners that look nowhere) */
 }`;
 const VERT = `${LIGHT} ${MOVE} varying vec3 vW, vN, vA, vL, vK; varying float vD, vRim;
 #ifdef FOLDS
 varying vec4 vO;
 #endif
 uniform float uShod, uSkinRim;
+#ifdef FOLDS
+uniform float uFaces;          /* (how light a face and a hand are out there) */
+#endif
 void main() {
     move(); int k = int(pos4.w + .5);
 #ifdef FOLDS
     vO = vec4(pos4.xyz / 10000., (k == 1 || k == 2 || k == 3) ? 1. : 0.); vO.y += who * 1.7;
 #endif
     vec4 r2 = row(2), r3 = row(3), r4 = row(4), air = row(6); if (k == 6 && r2.w < .5) p = r0.xyz - vec3(0., 9., 0.); vW = p; vN = n; vRim = k == 0 || k == 7 ? uSkinRim : 1.;
-    vec3 t = k == 1 ? r2.rgb : k == 2 ? r3.rgb : k == 3 ? vec3(1.25, 1.17, 1.02) : k == 4 ? vec3(.16, .09, .055) * 1.7 : k == 5 ? r4.rgb : k == 0 ? r5.rgb : vec3(1.); /* (shod: bare in the file, sandals here) */ if (k == 0) t = mix(t, vec3(.07, .036, .018), uShod * (1. - smoothstep(520., 800., pos4.y))); vA = col4.rgb * col4.rgb * (col4.rgb * .3 + .7) * t; float ao = mix(.35, 1., col4.a);
+    vec3 t = k == 1 ? r2.rgb : k == 2 ? r3.rgb : k == 3 ? vec3(1.25, 1.17, 1.02) : k == 4 ? vec3(.16, .09, .055) * 1.7 : k == 5 ? r4.rgb : k == 0 ? r5.rgb : vec3(1.); /* (shod: bare in the file, sandals here) */ if (k == 0) t = mix(t, vec3(.07, .036, .018), uShod * (1. - smoothstep(520., 800., pos4.y))); 
+#ifdef FOLDS
+    if (k == 0) t *= uFaces;
+#endif
+    vA = col4.rgb * col4.rgb * (col4.rgb * .3 + .7) * t; float ao = mix(.35, 1., col4.a);
     vec3 L = (around(n) * air.x * 1.2 + (uLampC[0] * air.z + uLampC[1] * air.w) * .30 + uFill) * ao; for (int i = 0; i < 4; i++) { vec3 q = uLampP[i].xyz - p; float d = length(q), R = uLampP[i].w; if (d > R * 2.) continue; L += uLampC[i] * smoothstep(-.2, 1., dot(n, q / d)) / (1. + d * d * 1.6) * smoothstep(R * 2., R * .3, d) * (i < 2 ? min(1., (i == 0 ? air.z : air.w) * 3.) : 1.); } vL = L; vK = uKey * smoothstep(-.12, 1., dot(n, uKeyDir)) * smoothstep(0., .5, ao);
     vec4 mv = viewMatrix * vec4(p, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const FRAG = `precision highp float; ${COMMON} varying vec3 vW, vN, vA, vL, vK; varying float vD, vRim;
@@ -38,7 +45,7 @@ varying vec4 vO;
 /* cloth: folds that fall from the shoulders and from the sash, no two alike */
 float fold(vec3 o) { float a = atan(o.x, o.z), w = vnoise(vec2(a * 1.6 + 4., o.y * 1.3)) * 1.6; return vnoise(vec2(a * 4.2 + w, o.y * .9 + 3.)) * .66 + vnoise(vec2(a * 9. + w * 2., o.y * 1.9)) * .34; }
 #endif
-void main() { vec3 n = normalize(vN);
+void main() { vec3 n = normalize(vN + vec3(0., 1e-5, 0.));
 #ifdef FOLDS
     float shade = 1.; if (vO.w > .9 && vD < 14.) { float k = smoothstep(14., 7., vD), f = fold(vO.xyz); vec3 dx = dFdx(vW), dy = dFdy(vW), g0 = cross(dy, n), g1 = cross(n, dx); float det = dot(dx, g0); vec3 g = (g0 * dFdx(f) + g1 * dFdy(f)) * sign(det) / max(abs(det), 1e-7); g /= 1. + length(g) * .09; n = normalize(n - g * .055 * k); shade = mix(1., .74 + .46 * f, k); } if (!gl_FrontFacing) shade *= .55;
 #endif
@@ -48,13 +55,13 @@ void main() { vec3 n = normalize(vN);
 #endif
         + vK * keyShade(vW, n)
 #ifdef FOLDS
-        * (vO.w > .9 ? clamp(.5 + dot(n, uKeyDir) * .75, 0., 1.35) / max(.5 + dot(normalize(vN), uKeyDir) * .75, .25) * shade : 1.)
+        * (vO.w > .9 ? clamp(.5 + dot(n, uKeyDir) * .75, 0., 1.35) / max(.5 + dot(normalize(vN + vec3(0., 1e-5, 0.)), uKeyDir) * .75, .25) * shade : 1.)
 #endif
-        ; /* a low sun behind them finds every edge: hair, a shoulder, the rim of a sleeve */ { vec3 V = normalize(cameraPosition - vW); float s = max(dot(-V, uKeyDir), 0.), e = 1. - abs(dot(n, V)); if (s > .3) L += vRim * uKey * (e * e * e * 1.15 + .05) * smoothstep(.3, 1., s) * mix(.35, 1., keyShade(vW, n)); } float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; gl_FragColor = vec4(develop(haze(vA * L, vW, vD)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; }`;
+        ; /* a low sun behind them finds every edge: hair, a shoulder, the rim of a sleeve */ { vec3 V = normalize(cameraPosition - vW); float s = max(dot(-V, uKeyDir), 0.), e = 1. - abs(dot(n, V)); if (s > .3) L += vRim * uKey * (e * e * e * 1.15 + .05) * smoothstep(.3, 1., s) * mix(.35, 1., keyShade(vW, n)); } float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; gl_FragColor = vec4(develop(max(haze(vA * L, vW, vD), 0.)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain * (uMountRaw > .5 ? 0. : 1.); /* (light that isn't developed yet gets no grain: it would go below nothing) */ }`;
 export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, shod = false } = {}) {
     const b = await (await need(url)).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, 8 + n + o, len); };
     const rows = new Float32Array(max * ROW * 4), tex = new THREE.DataTexture(rows, ROW, max, THREE.RGBAFormat, THREE.FloatType), rowsU = { value: tex }, all = [], g = new THREE.BufferGeometry(); tex.needsUpdate = true;
-    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, uRows: rowsU, uShod: { value: shod ? 1 : 0 }, /* (how much of the light from behind their skin takes: in an eye's hollow it looked like fire) */ uSkinRim: { value: meta.rim ?? 1 } } }), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.userData.noShadow = !shadow;
+    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, uRows: rowsU, uFaces: { value: 1.9 }, uShod: { value: shod ? 1 : 0 }, /* (how much of the light from behind their skin takes: in an eye's hollow it looked like fire) */ uSkinRim: { value: meta.rim ?? 1 } } }), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.userData.noShadow = !shadow;
     if (shadow) mesh.userData.depth = new THREE.ShaderMaterial({ vertexShader: `uniform float uTime; ${MOVE} void main() { move(); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`, fragmentShader: "void main() { gl_FragColor = vec4(1.); }", side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2, uniforms: { uRows: rowsU, uTime: U.uTime } });
     // the dark under their feet: always there, or they float
     const q = new THREE.BufferGeometry(), Q = new Float32Array(max * 12), I = []; for (let i = 0; i < max; i++) { [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, z], j) => Q.set([x, i, z], (i * 4 + j) * 3)); I.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2); } q.setAttribute("position", new THREE.BufferAttribute(Q, 3)); q.setIndex(I);
@@ -83,6 +90,8 @@ export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, sh
     }
     const _p = new THREE.Vector3();
     return { obj, all, mesh, kinds: Object.keys(meta.kinds), about: k => meta.kinds[k], /** how high somebody's shoulder is */ shoulder: k => meta.kinds[k].arm[1] * .01,
+        /** where what somebody holds up is at this moment ([x, y, z] in his own measure): the same way his right arm goes in MOVE */
+        held(a, [x, y, z], out) { const m = meta.kinds[a.kind], A = a.amp, S = Math.sin(a.ph * TAU), bend = (y0, z0, w) => { const c = Math.cos(w), s = Math.sin(w), d = y - y0, e = z - z0; y = d * c - e * s + y0; z = d * s + e * c + z0; }; bend(m.arm[1] * .01, -.01, -A * .75 * S - a.hands); bend(.9, 0, a.lean); x += S * A * .035; y += .015 * A - Math.abs(S) * A * .10; const c = Math.cos(a.ry), s = Math.sin(a.ry), k = a.size; return out.set(a.x + (x * c + z * s) * k, a.y + y * k, a.z + (z * c - x * s) * k); },
         clear() { all.length = 0; dirty = true; },
         add(kind, o = {}) { if (all.length >= max) return null; const f = new Figure(kind, o); all.push(f); dirty = true; return f; },
         /** here = the place whose air they stand in (its light) */

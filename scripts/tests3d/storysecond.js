@@ -4,7 +4,7 @@ module.exports = {
   name: "storysecond", viewport: { width: 844, height: 390 }, query: "&story=1", save3d: { settings: { quality: "low" } },
   async run(t) {
     const K = require("../lib/story.js")(t), open = async s => { await K.open(`&map=jerusalem2&scene=${s}`, null); await K.bot(); await K.L(`(__bot.menu = false, 1)`); };
-    const fine = async l => t.check(l, await K.L(`!__story.T.trouble && !__story.T.err && !__story.T.over.length && !__story.T.slips.length`), await K.L(`JSON.stringify([__story.T.trouble, String(__story.T.err || ""), __story.T.over, __story.T.slips.map(String)])`));
+    const fine = async l => t.check(l, await K.L(`!__story.T.trouble && !__story.T.err && !__story.T.over.length && !__story.T.slips.length`), await K.L(`JSON.stringify([__story.T.trouble, String(__story.T.err || ""), __story.T.over, __story.T.slips.map(String), __story.T.most])`));
     // the way through it, as the script itself says it (a scene that's added later is played, too)
     const order = JSON.parse(await (async () => { await open("flour"); return K.L(`import("/3d/js/features/story/jerusalem2/script.js").then(m => { const S = m.default.scenes, L = []; let s = m.default.first; while (s && !L.includes(s)) { L.push(s); const f = JSON.stringify(S[s].beats).match(/"to":"([a-z0-9]+)"\\}\\]$/); s = f && f[1]; } return JSON.stringify([L, Object.keys(S)]); })`); })());
     t.check("one way through, and every scene lies on it", order[0].length === order[1].length && order[0][order[0].length - 1] === "morning", JSON.stringify([order[0], order[1].filter(s => !order[0].includes(s))]));

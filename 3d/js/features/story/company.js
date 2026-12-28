@@ -10,7 +10,7 @@ export function makeCompany({ G, talk, name, lineId }) {
         chat(L, g = 0.8) { if (!L) { list = []; hush(); return; } list.push(...L); gap = g; rest = Math.min(rest, 0.4); },
         end() { this.along(null); this.chat(null); rest = 0; },
         step(dt) {
-            if (list.length || by) { if (talk.open) { hush(); rest = 0.6; } else if (!talk.asideText) { hush(); rest -= dt; if (rest <= 0 && list.length) { const [w, t] = list.shift(); talk.aside(name(w), t, lineId(w, t)); by = w; said.add(t); G.speaks(w, true); if (w !== "her" && G.folk.has(w)) G.turnTo(w); rest = gap; } } }
+            if (list.length || by) { if (talk.open) { hush(); rest = 0.6; } else if (!talk.asideText) { hush(); rest -= dt; if (rest <= 0 && list.length) { const [w, t] = list.shift(); talk.aside(name(w), t, lineId(w, t)); by = w; said.add(t); G.speaks(w, true); if (w !== "her" && G.folk.has(w)) G.turnTo(w); if (G.act) G.act.line(G.sceneIs, w, t); rest = gap; } } }
             const f = who && G.folk.get(who); if (!f) return; const h = G.her, last = trail[trail.length - 1]; if (!last || Math.hypot(h.x - last[0], h.z - last[1]) > 0.12) trail.push([h.x, h.z]); f.walks = !f.to; if (f.to) return;          // (the script has something else for her just now)
             // (she keeps about a step behind, a little to one side; the side is the one she's on)
             const d = Math.hypot(h.x - f.x, h.z - f.z), far = d > 7; while (trail.length > 1 && Math.hypot(trail[0][0] - f.x, trail[0][1] - f.z) < 0.75) trail.shift(); let v = 0; if (d > 1.15 && trail.length) {
