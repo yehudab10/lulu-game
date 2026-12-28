@@ -160,7 +160,7 @@ Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM
 - `play/puppet.js`: the same strings for the gray doll and a real person (`free` + `now` = all of them by the numbers, `world.L/R` = a hand on a point, `trunk`, `prone`, `face`, `wetter`). `K.real` says which of the two. Where the look has a move of its own (`look/onladder.js`, `romp.js`, `lowdown.js`), it moves the real one, and the strings only the doll.
 - `play/house.js`: the baker's roof as the games need it (`rooftop`, `overhead`), out of `makeTown("day", …, { lift })`: `lift` raises it over the home piece.
 - No lamp in a game: what gets brighter is the scene's own light, `G.glow(id, 0…1, [{ at, k }])`.
-- `play/home.js`: the free afternoon. Nobody says what there is to do. Whoever stands still for 16 s is called; the light shows the way to the door; 9 s later it goes on by itself.
+- `play/home.js`: the free afternoon. Nobody says what there is to do. Whoever stands still for 12 s is called; the light shows the way to the door; 7 s later it goes on by itself.
 - Whoever does nothing gets through every one of them; `storysecond` plays the whole chapter both ways and prints how long the shortest way takes.
 - A one-line answer years later hangs on what she did herself: `held_ladder`, `wet_most`, `burned`, `character`, `waved`, `rule` (only if she threw), `bed_knee`.
 - `{ bake: "loaves", hum: "hum-yose" }`: somebody hums over the loaf, and it's done on the third wrong note.

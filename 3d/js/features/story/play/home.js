@@ -1,6 +1,6 @@
 // features/story/play/home.js — THE AFTERNOON AT HOME (3d/docs/story/script/2-fun-lines.md, 2). Nothing to do, for as long as she likes: she walks about, and whoever has something going on lets her in. No list, no count, no goal on the glass.
 // The street door ends it. Whoever stands still for a while is called by Abba, and a while later they go; whoever plays on is called now and then, and nothing comes of it.
-const DOOR = [1.5, -0.55], IDLE = 16, LAST = 9, CALLS = 150;
+const DOOR = [1.5, -0.55], IDLE = 12, LAST = 7, CALLS = 150;
 export async function playHome(G, b, X, toys) {
     const { THREE } = G, root = new THREE.Group(); G.piece.root.add(root); const { kit } = await import("./kit.js"), facts = X.facts; let K = kit(G, X, root); G.playing(false); await K.ready();
     // who has something going on, where, and what the button says
