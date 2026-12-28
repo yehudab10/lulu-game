@@ -109,3 +109,14 @@ The same band as in Jerusalem (`MUSIC.md`), and one tune: the old one, in C mino
 - **New for the second telling:** `baby-wakes` (3), `cheese-knock` (2; as hard as a brick, in the clear, it's a joke) · `straw-bit` (5) · `metal-tap` (4), `neighbor` (6), `neighbor-far` (4) · `chest-lid` (2), `chest-shut` (2) · `spoon-pot` (3; Meryt through the wall: play it at 0.3 and dull) · `rope-run` (3); for his feet going away play `step-earth-bare` softer each time, six steps · `twigs` (4) · `sandal-shift` (4; six people eating on their feet) · `bundle` (3), `strap` (3), `sheep` (3), `cart` (2).
 - **The same things as in Jerusalem:** cloth-move, -sit, -stand, -cloak, clay-up, -down, bowl-down, bread-take, -down, stone-take, -put, wood-down, sack, jar-water, basket-up, -down, door-open, -close, dough-knead, sparrow.
 - At night, in `knock` and `lentils`, none of this plays by itself. The rule stands: nothing new there.
+
+## The voices of the second telling (28 December)
+
+`3d/assets/story/egypt/voice/v2-<scene>`, 20 scenes, 227 lines, 3.4 MB, all made here (`make/egypt-v2.py`, `make/v2-lines.py`), the lines in the order of the script. **This replaces the section "Voices" above for `egypt2`.** The first telling keeps its files.
+
+- Six people have three moods out of their own voice: lively, plain, quiet. Meryt at the door is plain, not sad: practical, as the script asks.
+- **Noa is our own voice** (`noaa_14`, the light one of `compare/noa.mp3`), about 310 Hz, between 270 and 350 by mood. Every one of her lines is understood. The old take can't say the new lines; if the owner wants another Noa, she's spoken again by herself.
+- Paser is higher than before (about 255 Hz), so that one can't take him for his mother.
+- Lulu as in Jerusalem, a stand-in until the owner has chosen.
+- **The lentils:** `lentils2-4` "let them soak", `lentils2-9` "and the salt", `lentils2-10` "only at the end."; the others stay `lentils-1` to `-8`. Same voice, pitch and level.
+- By recognizer every line is understood, but for a name ("Meryt…" heard as "Merit").
