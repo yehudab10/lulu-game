@@ -76,10 +76,7 @@
 
 ## Wishes for the wave
 
-`sea/swell.js` belongs to whoever makes the wave. These lines were tried in a copy (stills looking ahead, sideways and back, from 62 m to 150 m along the way) and taken out again. All of them only change something where the walls close to a vault (`shut`):
+`sea/swell.js` belongs to whoever makes the wave. These lines were tried in a copy (stills ahead, sideways and back, from 62 m to 150 m along the way) and taken out again. All of them only change something where the walls close to a vault (`shut`):
 
-- **Ribs along the vault when one looks back.** It's the mirror: at a flat angle the vault mirrors the bright mouth, with hard edges. `col = mix(col, mir, Fr);` → `Fr * (1. - .92 * smoothstep(.0, .35, shut))`. (Found by leaving out one term after the other: mirror, foam, glint, the clamp of the normal.)
-- **White cobwebs overhead.** `a.a * a.a * .16, .75)` → `a.a / (1.2 + a.a) * .24, .75)`, and `(.14 * a.a +` → `(.14 * mix(a.a, a.a / (.7 + a.a), shut) +`: the net of light stays, soft.
-- **Threads and veins that go on into the vault.** Threads: `(1. - shut)` → `(1. - smoothstep(.0, .3, shut))`. Veins: `mix(vein, .25, over)` → `mix(vein, .25, max(over, .85 * smoothstep(.0, .5, shut)))`.
-- **The foot of the vault is milky.** In `deepAt`: `mix(4.4, 17., …)` → `mix(7., 19., …)`. Whoever walks behind it can still be seen.
-- **Glint inside the vault.** `(1. - .6 * shut)` → `(1. - .92 * smoothstep(.0, .35, shut))`.
+- **Ribs along the vault when one looks back to the mouth.** It's the mirror: at a flat angle the vault mirrors the bright mouth, with hard edges. `col = mix(col, mir, Fr);` → `col = mix(col, mir, Fr * (1. - .92 * smoothstep(.0, .35, shut)));` (Found by leaving out one term after the other: mirror, foam, glint, the clamp of the normal. Only without the mirror are they gone.)
+- **The foot of the vault is milky when one looks at it from the side.** In `deepAt`: `mix(4.4, 17., …)` → `mix(7., 19., …)`. Whoever walks behind it can still be seen.
