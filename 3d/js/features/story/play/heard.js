@@ -16,7 +16,7 @@ export const NEEDS = {
     stones: files(["stone-throw", "stone-whirr", "stone-palm", "stone-got", "stones-hand", "stone-away", "stone-drop", "stone-plop", "stone-tock"]),
     race: files(["snore", "row-turns", "blanket", "straw-in", "straw-step", "lunch", "roof-land", "well-slap", "step-plaster-bare", "step-stone-bare"]),
     bed: files(["step-boot", "smoke-puff", "guard-torch", "beam-cracks", "caves-in", "blaze", "stream", "gravel", "gravel-down", "gravel-up", "breath-scared", "grit", "knee"]),
-    wave: files(["cloth-move"]), hopper: files(["hop", "hop-sits", "hop-sings", "stone-palm", "cloth-move"]), /* not in a game yet: the uncle under the branches, the drain that runs over */ grasshopper: files(["hop", "hop-sits", "hop-sings"]), sleepers: files(["snore", "row-turns"]), drain: ["drain-surge"],
+    wave: [], hopper: files(["hop", "hop-sits", "hop-sings", "stone-palm"]), /* not in a game yet: the uncle under the branches, the drain that runs over */ grasshopper: files(["hop", "hop-sits", "hop-sings"]), sleepers: files(["snore", "row-turns"]), drain: ["drain-surge"],
 };
 /* (the afternoon has every game in it: each one's sounds come when she walks up to it, pantry()) */ NEEDS.roofs = NEEDS.race;
 const inside = b => (Array.isArray(b) ? b.flatMap(inside) : b && typeof b === "object" ? [...(typeof b.play === "string" ? [b.play] : []), ...Object.values(b).flatMap(inside)] : []);
