@@ -5,13 +5,16 @@ export const FROM = [
     { after: "bread", title: "1. Flour", from: [
         "At the festivals Jerusalem was so full that people slept everywhere. And still nobody ever said there was no room for them (Avos 5:5).",
         "You didn't pay for your bed. Houses in Jerusalem weren't rented out, because the city belonged to everybody. Your hosts got the hides of your offerings instead (Yoma 12a; Megillah 26a).",
-        "It's the middle of the festival. Then you may grind flour if the festival needs it (Moed Katan 12b).",
+        "It's the middle of the festival. Then you may grind flour for it (Moed Katan 12b), even if you still have bread, because warm bread is better (Orach Chaim 533:1). You may even build an oven, if it dries in time to bake in (Rambam, Yom Tov 8:13).",
+        "Bread is eaten in the sukkah. Outside you may have a bite, about as much as an egg, but not a meal (Sukkah 26a; Orach Chaim 639:2). That's why the black loaves have to go upstairs.",
+        "Giving children nuts, and selling for less than the others: the Sages thought well of a shopkeeper who does that (Bava Metzia 4:12).",
         "An oven was a clay pot sunk into the floor, open on top. You stuck the bread on the inside wall. Ovens sunk into the floor were dug up in Jerusalem, in a house that burned in the year 70.",
         "The white bowl is stone. Stone can't become tamei, so people loved it. Stone cups and bowls are found all over the city.",
         "Shimon was the most common man's name around Jerusalem. Among the women it was Miriam and Shelamtzion, Ima's name, with its short forms. We know it from names scratched on stone boxes in graves.",
     ], ours: "The family, the bakery, the song with its three wrong notes, the game with the pebbles." },
     { after: "roof", title: "2. The roof", from: [
         "People built their sukkah on the roof (Nechemiah 8:16). Two whole walls and a bit of a third are enough, so one side may stay open (Sukkah 6b).",
+        "Nobody slept outside the sukkah, not even for a nap (Sukkah 26a). So the whole roof is lying there in the afternoon.",
         "From far away the Beis Hamikdash looked like a mountain covered with snow (Josephus, War V.5.6).",
         "The smoke went up straight as a pillar, and no wind could bend it (Avos 5:5).",
         "The front looks east. This family lives in the west, so they only ever see the back and one side.",
@@ -61,11 +64,19 @@ export const FROM = [
         "The Kohen's sash: some say white, some say with blue, purple and red (Yoma 12a–b). Ours has colors, as Josephus describes it (Antiquities III.7.2).",
         "How long is an amah? That's argued over, too. We took 48 centimeters.",
     ], ours: "The pattern of the floor, the porches and what we had to fill in where nobody says anything. You never see inside: Shappira couldn't either." },
-    { after: "race", title: "The afternoon at home", from: [
-        "During Sukkos you sleep only in the sukkah. Even a nap outside isn't allowed (Sukkah 26a). So the guests sleep on the roof, in the middle of the day too.",
-        "A small bite you may eat outside (Sukkah 26a). So Elazar gets his bread by the oven, but only a bite of it, and the potter carries his lunch upstairs.",
-        "In the middle of the festival nobody does laundry (Mishnah Moed Katan 3:1–2). That's why Ima calls it out when he hangs there, dripping.",
-    ], ours: "The ladder in the courtyard and everything Elazar tells on it, all of Miriam's rules, and the race." },
+    { after: "home", title: "The afternoon", from: [
+        "In the middle of the festival you don't do laundry (Moed Katan 3:2). You may get wet, though.",
+        "Rain on Sukkos was a bad sign. It was like a servant who comes to pour a drink for his master and gets the jug in his face (Sukkah 2:9; Taanis 1:1).",
+        "A visitor from Athens who tries riddles on people in Jerusalem and always loses: the midrash has many of these (Eichah Rabbah 1:5–13). The cheese and the eggs, the salt, the mortar and the thread of sand are from there.",
+        "Children did play with a live grasshopper. Rabbi Yehudah says so, and if it dies, the child holds a eulogy for it (Shabbos 9:7; 90b). Real eulogies aren't held in the middle of the festival (Orach Chaim 547:1).",
+        "No sheep or goats were raised in the settled land, only out in the desert, where Elazar's uncle lives. And no hens in Jerusalem (Bava Kama 79b).",
+        "Girls threw a ball from hand to hand (Koheles Rabbah 12:11), and women rolled nuts (Eruvin 104a).",
+        "Which boy still counts as too small to go up? Beis Shammai say: one who can't ride there on his father's shoulders (Chagigah 1:1).",
+        "Did they cover their heads? Men sometimes did and sometimes didn't, women always, and boys never, says the Gemara (Nedarim 30b). What religious men and boys do today grew later: \"Cover your head, so that the fear of Heaven will be on you\" (Shabbos 156b).",
+    ], ours: "Elazar's practicing, his stories, all of Miriam's rules for the five stones, and that the man from Athens sleeps on our roof." },
+    { after: "race", title: "Over the roof", from: [
+        "Sukkos stood on the roofs (Nechemiah 8:16), and every roof has to have an edge so that nobody falls off (Devarim 22:8). What belongs to a sukkah isn't used for anything else all week (Orach Chaim 638).",
+    ], ours: "The race." },
     { after: "city", title: "6. The ladder", from: [
         "Whoever hadn't seen these nights had never seen real joy in his life, says the Mishnah (Sukkah 5:1).",
         "Golden lamps fifty amos high, and four ladders to each. Up went young Kohanim with jugs of oil (Sukkah 5:2; 52b). By our reckoning each jug held ten liters or more.",
@@ -76,7 +87,7 @@ export const FROM = [
         "The women stood above on wooden galleries, the men below (Sukkah 51b).",
         "There wasn't a courtyard in Jerusalem that wasn't lit up (Sukkah 5:3).",
         "The tassels on the men's cloaks have some blue in them. How many of the threads were blue is argued over (Menachos 38a; Rambam, Tzitzis 1:6), so you can't count them here.",
-    ], ours: "Elazar, his fear, and that his foot slips. What the lampstands looked like, how high the galleries were, and the tune: nobody knows how it went." },
+    ], ours: "Elazar, his fear, that his foot slips, and that he's sixteen. The Mishnah only says young ones, and Rashi: young men. What the lampstands looked like, how high the galleries were, and the tune: nobody knows how it went." },
     { after: "yard", title: "7. Our own lamp", from: [
         "The light was so strong that a woman could sort wheat by it (Sukkah 53a). Tosafos there say that she could have, but didn't: the oil belonged to the Beis Hamikdash.",
         "And if the light just falls into your courtyard at home? Rashi says you may not use it on purpose. Tosafos say you may, as long as you don't go nearer to get more of it (both on Pesachim 26a). Ima does what Rashi says and lights her own lamp.",
@@ -105,7 +116,7 @@ export const FROM = [
         "The Romans built a wall of their own round the whole city. It took them three days (War V.12.2).",
         "Rabban Yochanan ben Zakkai got out. Two of his students carried him, as if he were dead (Gittin 56a).",
         "The Gemara asks why it all happened, though people learned Torah and did mitzvos. Because they hated each other for no reason (Yoma 9b).",
-    ], ours: "Shimon's cellar, the last iron bar, the hole and the room for two. We know of nobody who got out this way." },
+    ], ours: "The round with the stones, Shimon's cellar, the last iron bar, the hole and the room for two. We know of nobody who got out this way." },
     { after: "ground", title: "12. The night you could bake", from: [
         "Toward evening on the ninth of Av the Romans set the Beis Hamikdash on fire, and it burned all through the tenth (Taanis 29a). Josephus says it was the tenth, by day (War VI.4.5). We follow the Gemara.",
         "The Gemara also has it that Shabbos had just gone out (Taanis 29a).",
@@ -128,5 +139,7 @@ export const FROM = [
         "For miles around there wasn't a tree left. The Romans had cut them all down (War VI.1.1).",
         "The Roman commander told Rabban Yochanan ben Zakkai to ask for something. He asked for Yavneh and its scholars (Gittin 56b). Later the scholars really did sit there.",
         "Stones like Ima's were really used for spinning. They've been found all over the country, and some are no bigger than half a walnut.",
-    ], ours: "Yose, the field, and that a stone could stay in one family for so long. What became of the others isn't written anywhere, so we don't say it either." },
+        "All night long Roman soldiers walked round the city from one post to the next; there were thirteen (War V.12.2).",
+        "By then the spring of Shiloach was running strongly again, says Josephus (War V.9.4). That's why there's water in the drain in the middle of summer.",
+    ], ours: "The way through the stream bed, the hollow under the wall, Yose, the field, and that a stone could stay in one family for so long. What became of the others isn't written anywhere, so we don't say it either." },
 ];

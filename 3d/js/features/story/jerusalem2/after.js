@@ -10,7 +10,7 @@ const MA = { from: [10.6, 1.25, -2.7], at: [8.3, 1.0, -3.8], fov: 40, up: { from
 const SHE = { from: [3.75, 1.05, 1.75], at: [2.5, 0.72, 2.5], fov: 40, hide: ["miri"], up: { from: [3.85, 1.1, 1.65], fov: 50 } }, OLD = { from: [1.9, 1.3, 2.35], at: [2.7, 1.25, 0.8], fov: 42, hide: ["her", "miri"], up: { from: [1.75, 1.3, 2.5], fov: 52 } };
 /** what she tells him about the ladder: the first piece hangs on what there was in the yard that day */
 const LADDER = first => ({ tell: [first, "he was so scared that he stopped in the middle", "and then he did it", "and the whole city was as bright as day."], to: "yose", id: "ladder", then: [[{ say: ["yose", "Fine, I'll tell it. Elazar went up the ladder, and he was so scared that he stopped."] }], [], [], [], []] });
-const BED = { from: [0, 2.35, 14.6], at: [0, 1.4, 8.6], fov: 52, up: { from: [0, 2.6, 14.9], at: [0, 1.2, 8.6], fov: 60 } };
+const BED = { from: [0, 2.3, 12.6], at: [0, 1.3, 6.6], fov: 52, up: { from: [0, 2.45, 12.7], at: [0, 1.0, 6.7], fov: 60 } };
 const LID = { from: [5.55, 1.6, 4.5], at: [3.0, 0.4, 7.6], fov: 56, up: { from: [5.6, 1.7, 4.45], at: [3.1, 0.4, 7.5], fov: 60 } }, WHO = { fact: "chose_cloak", is: "miriam", then: "miri", else: "grown" }, SIEGE = { set_good: 0, set_shut: 1 };
 export const after = {
     // ── 8. The jar ──
