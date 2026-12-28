@@ -76,7 +76,7 @@
 
 ## The opening's clock
 
-Built in rough form (`sea/rise.js`, `sea/front.js`). It begins 27 seconds after the scene does, whatever anybody does; the player can neither bring it on nor hold it up. T is its clock, in seconds: **-8** it begins, 90 m out, where the first heads are · **6** it reaches the family (somebody at the knees: 8, on the beach: 9) · **12.5** the ground is bare · **23** the first wall stands, 24 m high · **18 – 40** the higher water behind it rises · **24 – 36** the light of the fire comes along the walls, and the eye goes round the family · **48** on to the walls. These times are not final: the sound is fitted to them after the polish.
+Built in rough form (`sea/rise.js`, `sea/front.js`). It begins 27 seconds after the scene does, whatever anybody does; the player can neither bring it on nor hold it up. T is its clock, in seconds: **-8** it begins, 70 m out, where the first heads are: a line of light on the sea · **6** it reaches the family (somebody at the knees: 8, on the beach: 9) · **10** the ground is bare · **24** the first wall stands, 24 m high · **18 – 40** the higher water behind it rises · **24 – 36** the light of the fire comes along the walls, and the eye goes round the family · **48** on to the walls. It has to read as opening, not as a flood: the water sinks along one line, draws back from it to the left and to the right, and stands up only where it has gone; no crest falls toward them, and none rolls over before it stands. The eye looks along the way, a little above the heads, and comes down among them as the water goes. These times are not final: the sound is fitted to them after the polish.
 
 ## Looking back, under the sea
 
