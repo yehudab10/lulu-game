@@ -9,6 +9,7 @@
 | **[questions.md](questions.md)** | ten questions about halachah, what was decided, and what is not drawn in any case |
 | **[graybox.md](graybox.md)** | the gray box: pieces, sets, what is on the hill (a blank card), where it differs from the town |
 | [house.md](house.md) | the bakery, Shimon's, the lane; what changes between the two halves; how cheap it can be |
+| [people.md](people.md) | clothes, heads, faces; what changes from scene to scene |
 | [sources.md](sources.md) | what I read, how far, and what nobody has opened yet |
 
 ![Har HaBayis from above](plan.png)
