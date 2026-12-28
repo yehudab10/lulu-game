@@ -21,7 +21,7 @@ const SIEGE = [["blow", 14, 30, 0.5], ["settle", { after: "blow", in: 0.6 }, 0, 
 /** per scene: which music it begins with (null = none), what happens by itself, whose feet are not like others', another bed */
 export const scenes = {
     flour: { music: "family", life: HOUSE }, bread: { music: "family", life: HOUSE }, roof: { music: "mountain", life: [["sparrow", 2, 5, 0.4], ["swifts", 6, 10, 0.4], ["dove", 8, 15, 0.4], ["wings", 20, 40, 0.4]] },
-    errand: { music: "family", life: STREET }, street: { music: "family", life: STREET }, wrong: { music: "family", life: STREET }, goat: { music: "family", life: STREET },
+    errand: { music: "family", life: STREET }, street: { music: "family", life: STREET }, wrong: { music: "family", life: STREET }, /* (the longest file of voices; from inside the shop one hears less of the street, and it stays inside the 20 MB) */ goat: { music: "family", life: STREET.filter(l => !["swifts", "cart", "mason"].includes(l[0])) },
     up: { music: null, bed: "mount" }, court: { music: "mountaintop", bed: "mount", life: PIGEONS }, round: { music: "mountaintop", bed: "mount", life: PIGEONS }, gold: { music: "mountaintop", bed: "mount", life: PIGEONS }, gate: { music: "mountaintop", bed: "mount" }, boy: { music: "mountaintop", bed: "mount" },
     rail: { music: null, bed: "night" }, lamps: { music: "lamps", bed: "torches" }, oil: { music: "lamps", bed: "torches" }, city: { music: "farlamps", bed: "night" },
     yard: { music: "farlamps", life: NIGHT },
