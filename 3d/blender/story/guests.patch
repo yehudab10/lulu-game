@@ -1,6 +1,6 @@
 diff -u -r a/3d/blender/story/lap.py b/3d/blender/story/lap.py
---- a/3d/blender/story/lap.py	2026-12-28 23:20:18.399509879 +0000
-+++ b/3d/blender/story/lap.py	2026-12-28 23:20:18.404434042 +0000
+--- a/3d/blender/story/lap.py	2026-12-28 23:31:32.272855978 +0000
++++ b/3d/blender/story/lap.py	2026-12-28 23:31:32.274535441 +0000
 @@ -6,7 +6,7 @@
  from scipy.ndimage import gaussian_filter
  HERE = os.path.dirname(os.path.abspath(__file__)); BONES = ('hips', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR')
@@ -46,8 +46,8 @@ diff -u -r a/3d/blender/story/lap.py b/3d/blender/story/lap.py
          for q, a in acc.items(): a = np.concatenate(a); b = a.tobytes(); m['buf'][q] = [off, int(a.size), a.dtype.name]; b += b'\0' * (-len(b) % 4); parts.append(b); off += len(b)
          m['n'] = n0; os.makedirs(out + '/laps', exist_ok=True); SH._write(f'{out}/laps/{who}{tail}.laps', m, b''.join(parts)); print(who + tail, ' '.join(res), 'corners', n0, 'triangles', i0 // 3, os.path.getsize(f'{out}/laps/{who}{tail}.laps') // 1024, 'KB')
 diff -u -r a/3d/blender/story/make.py b/3d/blender/story/make.py
---- a/3d/blender/story/make.py	2026-12-28 23:20:18.415410042 +0000
-+++ b/3d/blender/story/make.py	2026-12-28 23:20:18.422078888 +0000
+--- a/3d/blender/story/make.py	2026-12-28 23:31:32.276120674 +0000
++++ b/3d/blender/story/make.py	2026-12-28 23:31:32.277802649 +0000
 @@ -163,6 +163,14 @@
  PEOPLE['somewoman'] = dict(copy.deepcopy(PEOPLE['mother']), light=1, body=dict(tall=157., shoulder=16.0, chest=1.10, bust=1.05, waist=1.18, hips=1.12, limb=1.08, belly=.5), bands=dict(color='#6a2f2a', x=6.8), tints=dict(main='#c98f5e', second='#6d5a45', linen='#e6d9b8', leather='#6b4a38', hair='#2a1b14')); PEOPLE['somewoman']['clothes'].update(tunic(4., 1.7))
  on('somewoman', 21.9, dict(tone='zion3', hair='#2a1b14', iris='#3f281a', brows=1.05, tired=.15, blush=.50, scalp=.96, hairline=6.2, years=.15), neck=.86, wide=.52, sex=0, age=42., weight=.55, mix=(.60, .27, .13), parts={'nose/nose-scale-depth-decr': .40, 'nose/nose-hump-decr': .5, 'nose/nose-point-up': .28, 'head/head-round': .45, 'cheek/l-cheek-volume-incr': .30, 'mouth/mouth-angles-up': .45, 'eyes/l-eye-scale-incr': .20})
@@ -59,13 +59,13 @@ diff -u -r a/3d/blender/story/make.py b/3d/blender/story/make.py
 +PEOPLE['uncle'] = dict(light=1, body=dict(tall=185., shoulder=20.8, chest=1.30, bust=0, waist=1.38, hips=1.06, limb=1.28, belly=1.0), barefoot=1, barearm=17.5, bands=dict(color='#7a3a2a', x=7.6), tints=dict(main='#cdb98f', second='#7a3a2a', linen='#c9b083', leather='#5d4a38', hair='#2a1c14'), clothes=dict(tunic(30., 1.55), kerchief=dict(style='wound', seed=21), ktail=dict(seed=21, L=11., turn=-.2)))
 +on('uncle', 24.2, dict(ELAl, tone='zion3', hair='#2a1c14', grey=.18, brows=1.6, tired=.30, blush=.85, scalp=.95, hairline=7.0, back=.5, beard=.98, years=.60, curl=.6), sex=1, age=49., weight=.65, muscle=.45, mix=(.64, .24, .12), parts={**ELAp, 'head/head-oval': .10, 'head/head-square': .30, 'cheek/l-cheek-volume-incr': .40, 'mouth/mouth-angles-up': .50, 'chin/chin-width-incr': .20, 'nose/nose-volume-incr': .15})
 +for w in ('athenian', 'uncle'): PEOPLE[w].update(talk=1, holds=('hang', 'front', 'high', 'far'))          # (light pictures, but the whole face: they have lines, and one stands beside them)
-+PEOPLE['athenian']['mh'].update(hair=.95, hairline=7.4, back=.7, beard=.85, lash=.8); PEOPLE['athenian'].update(down=2, locks=dict(kind='curly', seed=52, L=1.75, w=.66, n=(420, 200, 40), lift=.26, mess=.95, curl=.75)); PEOPLE['uncle']['mh'].update(hair=1.0, hairline=7.0, back=.5, beard=1.75, lash=.8); PEOPLE['uncle'].update(down=2, locks=dict(kind='tousled', seed=33, n=(360, 160, 36), mess=1.0))
++PEOPLE['athenian']['mh'].update(hair=.95, hairline=7.4, back=.7, beard=.85, lash=.8); PEOPLE['athenian'].update(down=2, locks=dict(kind='curly', seed=52, L=1.75, w=.66, n=(420, 200, 40), lift=.26, mess=.95, curl=.75)); PEOPLE['uncle']['mh'].update(hair=1.0, hairline=7.0, back=.5, beard=1.75, lash=.8); PEOPLE['uncle'].update(down=2, locks=dict(kind='tousled', seed=33, L=2.5, w=.70, n=(400, 190, 40), lift=.34, mess=.85, curl=.7))
  for w in ('maid', 'somewoman'): PEOPLE[w]['softveil'] = PEOPLE[w]['down'] = 1
  for w, hq, lk in (('elazar', dict(hair=.85, hairline=6.4, back=.2, beard=.05), dict(kind='short', seed=12, L=2.2, w=.9, curl=.8, mess=.9)), ('elazar25', dict(hair=.9, hairline=6.7, back=.2, beard=.75), dict(kind='curly', seed=13)), ('shimon', dict(hair=.7, hairline=7.2, back=.7, beard=.8), dict(kind='short', seed=21, lift=.16, curl=.25, mess=.35, w=.95)), ('shimonold', dict(hair=.55, hairline=7.6, back=1.0, beard=1.4), None), ('shimonpots', dict(hair=.95, hairline=7.0, back=.5, beard=1.35), dict(kind='curly', seed=16, n=(330, 150, 34)))): PEOPLE[w]['mh'].update(hq, lash=.8); PEOPLE[w].update(down=2, locks=lk)
  PEOPLE['shimonpots']['stain'] = ['#8c4a32', .88]; PEOPLE['mama']['down'] = PEOPLE['miriam18']['down'] = PEOPLE['mother']['down'] = 1; PEOPLE['mama']['softveil'] = PEOPLE['miriam18']['softveil'] = 1
 diff -u -r a/3d/blender/story/person.py b/3d/blender/story/person.py
---- a/3d/blender/story/person.py	2026-12-28 23:20:18.424481659 +0000
-+++ b/3d/blender/story/person.py	2026-12-28 23:20:18.431225667 +0000
+--- a/3d/blender/story/person.py	2026-12-28 23:31:32.279501711 +0000
++++ b/3d/blender/story/person.py	2026-12-28 23:31:32.281001288 +0000
 @@ -398,7 +398,7 @@
              c_n = np.array([0, p_[1] - 3.0, -1.5]); d_ = p_ - c_n; L_n = np.linalg.norm(d_); d_ /= L_n; h_ = bv.ray_cast(Vector(c_n.tolist()), Vector(d_.tolist()), L_n + 1.0)
              if h_[0] is not None: M.v['X'][i] = c_n + d_ * max(h_[3] - (1.3 if only else .8), 1.)
@@ -76,8 +76,8 @@ diff -u -r a/3d/blender/story/person.py b/3d/blender/story/person.py
          for q in ('bodice', 'sleeve', 'hat', 'gown', 'skirt', 'belt', 'veil', 'tie', 'lcap', 'wrap', 'swaddle', 'kerchief', 'ktail', 'ktail2'):
              if q in RECT: x0, y0, x1, y1 = RECT[q]; a = PX[y0:y1, HALF + x0:HALF + x1, :3]; a[...] = a.mean(-1, keepdims=True) * [1.015, 1., .975] * .82 + a * .18
 diff -u -r a/3d/blender/story/tops.py b/3d/blender/story/tops.py
---- a/3d/blender/story/tops.py	2026-12-28 23:20:18.436244169 +0000
-+++ b/3d/blender/story/tops.py	2026-12-28 23:20:18.440784632 +0000
+--- a/3d/blender/story/tops.py	2026-12-28 23:31:32.282824889 +0000
++++ b/3d/blender/story/tops.py	2026-12-28 23:31:32.285225625 +0000
 @@ -5,7 +5,7 @@
  from sdf import *
  from scipy.ndimage import gaussian_filter
@@ -88,8 +88,8 @@ diff -u -r a/3d/blender/story/tops.py b/3d/blender/story/tops.py
  def pattern(BP, J, a):
      """the cut of the blouse, its seams and pins, as over.gown lays them out (it's called, and stopped before it falls)"""
 diff -u -r a/3d/blender/story/wrap.py b/3d/blender/story/wrap.py
---- a/3d/blender/story/wrap.py	2026-12-28 23:20:18.447061805 +0000
-+++ b/3d/blender/story/wrap.py	2026-12-28 23:20:18.452680238 +0000
+--- a/3d/blender/story/wrap.py	2026-12-28 23:31:32.288252818 +0000
++++ b/3d/blender/story/wrap.py	2026-12-28 23:31:32.290134735 +0000
 @@ -27,7 +27,11 @@
      top = [(0, (8, 98, 19)), (30, (7, 124, 15)), (47, (8, 139, 4)), (58, (8, 139, -9)), (76, (3, 130, -15)), (98, (-13, 118, -14)), (118, (-21, 112, -1)), (138, (-11, 116, 14)), (158, (2, 126, 15)), (172, (7, 137, 9)), (184, (8, 141, -6)), (200, (9, 126, -17)), (232, (9, 97, -21))]
      lo_ = [(0, (30, 96, 17)), (30, (27, 121, 12)), (47, (24, 135, 3)), (58, (25, 132, -8))]; Pt = along([a for a, _ in top], [ch(p) for _, p in top])
