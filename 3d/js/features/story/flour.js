@@ -29,11 +29,11 @@ export function makeToss({ most = 2 } = {}) {
 }
 /** Wheat through her fingers: it runs, hold and it stops, let go and it runs on. Now and then something that isn't wheat: hold while it is under the thumb and it's out. What gets past comes round again. n = how many until it's enough. */
 export function makeSort({ n = 4, own = 9, seed = 5, easy = () => false } = {}) {
-    let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, S = { n, got: 0, past: 0, flow: 1, run: 0, p: -0.35, kind: 0, on: 0, idle: 0, stop: 0, out: 9, /** something's under the thumb */ get under() { return S.p > 0.36 && S.p < 0.68; } };
+    let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, S = { n, got: 0, past: 0, flow: 1, run: 0, p: -0.35, kind: 0, on: 0, idle: 0, held: 0, stop: 0, out: 9, /** something's under the thumb */ get under() { return S.p > 0.36 && S.p < 0.68; } };
     return Object.assign(S, {
         /** → "under" (it has just come under the thumb) | "out" | "past" | "end" | null */
         step(dt, down, edge) {
-            let e = null; S.idle = down ? 0 : S.idle + dt; S.out += dt; const alone = S.idle > own, stop = down || alone && S.under && S.p > 0.5; S.flow += ((stop ? 0 : 1) - S.flow) * Math.min(1, dt * 14); S.run += S.flow * dt; S.stop = stop ? S.stop + dt : 0;
+            let e = null; S.idle = down ? 0 : S.idle + dt; S.held = down ? S.held + dt : 0; S.out += dt; /* (held on and on with nothing under the thumb: it runs on by itself, and stops at the next stone) */ const alone = S.idle > own, stop = down && (S.under || S.held < 2.5) || alone && S.under && S.p > 0.5; S.flow += ((stop ? 0 : 1) - S.flow) * Math.min(1, dt * 14); S.run += S.flow * dt; S.stop = stop ? S.stop + dt : 0;
             const was = S.under; S.p += S.flow * dt * (easy() ? 0.24 : 0.34); if (S.under && !was) e = "under";
             if (S.under && (S.stop > 0.28 || edge)) { /* (a tap is as good as a hold) */ S.got++; S.out = 0; S.p = -0.25 - rnd() * 0.5; S.kind = Math.floor(rnd() * 3); return S.got >= S.n ? "end" : "out"; }
             if (S.p > 1) { S.past++; S.p = -0.2 - rnd() * 0.3; e = "past"; } return e;
