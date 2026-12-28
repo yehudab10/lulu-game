@@ -4,7 +4,7 @@
 
 | | What was read | Could it retell the story? | Hardest | "Written" lines it complained about most |
 |---|---|---|---|---|
-| **Before** | the chapter as built | Mostly. It worked out the city and the siege from its own knowledge; the game never names the city or the year, and it never found out who Elazar is to them or what happened to the father | the goodbye ("That limping thing?": "completely lost"), the cellar, the empty street | "Bread without salt is just a warm stone." · "I know who I am." · "It isn't ours, that light." · everybody says "one sees", "one could" |
+| **Before** | the chapter as built | Mostly. It worked out the city and the siege from its own knowledge; the game never names the city or the year, and it never found out who Elazar is to the family | the goodbye ("That limping thing?": "completely lost"), the cellar, the empty street | "Bread without salt is just a warm stone." · "I know who I am." · "It isn't ours, that light." · everybody says "one sees", "one could" |
 | **1** | first draft | Yes, whole | the cellar, going up, the night of the fire | "Tell people it was in a queen's house." · "before I change my mind" · "Next time it won't be me." |
 | **2** | second version | Yes, whole | the cellar, the courts, the jump of nine years | "only half a mistake" · "…All of them." · "It smells like Sukkos." |
 | **2, by ear** | the same, only the talk | not asked | – | 15 lines that had to change, most of them after the jump of nine years |
