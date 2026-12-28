@@ -13,6 +13,8 @@
 - **Paser**, 10, her eldest. Can whistle on a straw.
 - **Tomorrow**, a lamb. Three months old, white, all legs. He's been in the house four days, tied to the foot of Noa's mat, and eats everything, straps above all. Noa named him: Grandpa has always said that tomorrow's coming, and then somebody came.
 
+*Heads (`facts/head-coverings.md`): men and boys are bareheaded, indoors and at night. In the sun, at the straw and on the road, some have a white cloth, tied behind.*
+
 ## How to read this
 
 > 🗨 is a sentence she says herself: **hold** and she speaks, **let go** and she stops there.

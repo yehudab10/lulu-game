@@ -12,6 +12,8 @@
 - **Elazar**, 16, later 25, a Kohen, from around the corner. This year he's allowed to carry oil up the ladders for the first time.
 - **Shimon the potter**, Father's friend. And **Shimon from across the way**, who mends drains and cisterns. Nobody on the street talks to him. Nobody knows why any more.
 
+*Heads (`facts/head-coverings.md`): grown men sometimes covered, sometimes not; boys never; married women always. It isn't talked about.*
+
 ## How to read this
 
 🗨 = she says it herself: hold, and let go where she should stop. 🔊 = for a good voice (about 78 lines; at most three people to a group: Shappira as a child, Father, Miriam · Shappira grown, Yose, Mother · Shappira grown, Shimon, Elazar). ⟲ = what we do if a rabbi says no.
@@ -575,7 +577,7 @@ There's nobody on the roof. No branches, no cloths; four holes for the poles. Sh
 
 It's burning. There's no sun this time, and no lamps. The light comes from the House itself.
 
-One sees it from afar, whole, and quite clearly. Nothing falls. Nobody's to be seen up there. On all the roofs, down to the street and beyond, people are standing, hundreds, turned one way, as they did every morning. It's quite silent. An old man sits down, as if somebody had taken the bones out of him.
+One sees it from afar, whole, and quite clearly. Nothing falls. Nobody's to be seen up there. On all the roofs, down to the street and beyond, people are standing, hundreds, turned one way, as they did every morning. It's quite silent. An old man sits down, as if somebody had taken the bones out of him. Here and there, and then everywhere, the men draw their cloaks up over their heads, as one does when somebody has died.
 
 *(No button. No music. No word. There's a sound like wind, very far off. It lasts about twenty seconds, and it's her that ends it, not the player: she lowers her head. Then one after another the others do, from roof to roof, until nobody's looking any more.)*
 
@@ -589,6 +591,7 @@ She goes down again. Yose has kept her piece for her.
 **A place to stop.**
 
 *From:* that it was set on fire on the ninth of Av toward dark, and burned all through the tenth; a baraisa adds that it was Motzaei Shabbos (Taanis 29a). *Josephus tells it differently: the gates from the eighth on, the House on the tenth by day (War VI.4).* · that from afar one thought the whole town was burning, and the cry that the hills gave back (Josephus, War VI.5.1).
+· men covering their heads in mourning (Moed Katan 15a).
 *Ours:* the bread; the ash; the silence afterward.
 
 ⟲ *If she may not bake on this night, or if they may not eat:* it's the next night. It's still burning. Everything else stays.

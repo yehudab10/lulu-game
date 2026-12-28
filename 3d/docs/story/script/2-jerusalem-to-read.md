@@ -128,7 +128,7 @@ Then the door opens farther. Elazar's standing there, alone. His arms are black 
 
 You break the bread. To whom, and how much, is up to you. The stone has fallen into the embers. On one side it's black now, for good.
 
-Only then do you go up the stairs. The roof's bare, with no sukkah and no guests. You stop at the same spot at the edge. It's the picture from that first morning, line for line, and it's burning. This time the light comes from the House itself. On all the roofs people are standing, turned one way, as they did every morning. There's no music, and nothing to press. Then you lower your head, and one after another they all do.
+Only then do you go up the stairs. The roof's bare, with no sukkah and no guests. You stop at the same spot at the edge. It's the picture from that first morning, line for line, and it's burning. This time the light comes from the House itself. On all the roofs people are standing, turned one way, as they did every morning. The men draw their cloaks over their heads. There's no music, and nothing to press. Then you lower your head, and one after another they all do.
 
 You go down again. Yose has kept your piece for you.
 
