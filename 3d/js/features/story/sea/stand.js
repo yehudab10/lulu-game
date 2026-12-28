@@ -9,7 +9,7 @@ import { at, back, heading, solids, spot, toFire, HALF, FROM, UNDER, TO, NEXT, H
 import { rows, walkers, longShadows, makeThru, beside } from "./folk.js";
 import { AT, LEVEL } from "./walls.js";
 import { O, bake, pictures, wave, groundMaterial, spray } from "./water.js";
-const FINE = { low: { tile: 256, ns: 84, nv: 60, far: [44, 26], spray: { mist: 170, foot: 130, drops: 60 } }, medium: { tile: 512, ns: 190, nv: 120, far: [120, 60], spray: { mist: 900, foot: 1100, drops: 700 } }, high: { tile: 512, ns: 230, nv: 150, far: [150, 70], spray: { mist: 1300, foot: 900, drops: 800 } } };
+const FINE = { low: { tile: 256, ns: 84, nv: 60, far: [44, 26], spray: { mist: 300, foot: 130, drops: 60 } }, medium: { tile: 512, ns: 190, nv: 120, far: [120, 60], spray: { mist: 1500, foot: 1100, drops: 700 } }, high: { tile: 512, ns: 230, nv: 150, far: [150, 70], spray: { mist: 2000, foot: 900, drops: 800 } } };
 export function* stand({ piece, low }, tier) {
     const T = LEVEL[tier], Q = FINE[tier], root = piece.root, tile = noiseTile(); W.uN.value = tile; yield; const defines = low ? {} : { SHADOWED: 1 }, own_ = [], put = o => { root.add(o); own_.push(o); return o; }, far = { ns: Q.far[0], nv: Q.far[1] };
     for (const g of [1, -1]) { put(wave(g, { ns: Q.ns, nv: Q.nv, curl: .85 })); put(wave(g, { off: HALF + 40, tall: [56, 9], curl: 1.5, far: .7, span: 120, ...far })); yield; } put(wave(1, { off: HALF + 105, tall: [120, 17], curl: 2.2, far: .95, span: 190, ...far })); put(wave(1, { off: HALF + 300, tall: [HIGH, 30], curl: 3.5, far: 1.1, span: 420, ...far }));
