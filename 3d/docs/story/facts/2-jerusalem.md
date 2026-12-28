@@ -80,7 +80,7 @@ So a bakery at work, and lamps in the night after it, fit **the fourth day** in 
 
 - At sunrise the gold on the front flashed so that one had to look away; from afar the House looked like a mountain covered with snow, since what wasn't gold was very white. (War V.5.6) The front faces **east**: from the lower town, to the south, one sees it from the side.
 - The wind never bent the column of smoke. (Avos 5:5)
-- "Kerias hagever", the hour of the two trumpets: a rooster, or the crier. No chickens were kept in the city, so a rooster belongs outside it.
+- "Kerias hagever", the hour of the two trumpets: a rooster, or the crier (Yoma 20b). No chickens were kept in the city, so a rooster belongs outside it.
 
 ## A sukkah in the city
 
