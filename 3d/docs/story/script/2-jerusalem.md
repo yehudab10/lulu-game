@@ -1,0 +1,664 @@
+# Chapter 2 · Jerusalem
+
+*Ten scenes, about 35 minutes. For the owner to read first; nothing is built from it before he says yes, and nothing is public before a rabbi has read it. The sources at each scene are being opened by the facts session; until it has answered, they're marked (?).*
+
+## The people
+
+- **Shappira**, 8 in the first half, 17 in the second. You are her. The name means beautiful. She's always too fast with a basket. She wants everybody to stay up with her; later she wants one boy to eat.
+- **Father**, the baker. Big, floury, sings, always the same three notes wrong. Can't add up, on purpose.
+- **Mother.** Small, exact. She adds up. She spins; the stone is hers.
+- **Yose**, her brother, one year old, later ten.
+- **Miriam**, 9, later 18, from the Galil. Every Sukkos her family sleeps on the baker's roof. The two girls have a game with five pebbles that they've never finished.
+- **Elisha**, 13, later 22, a Kohen, from around the corner. This year he's allowed to carry oil up the ladders for the first time.
+- **Shimon the potter**, Father's friend. And **Shimon from across the way**, who mends drains and cisterns. Nobody on the street talks to him. Nobody knows why any more.
+
+*All Jewish men and boys have their heads covered, always. Women cover their hair. It isn't talked about.*
+
+## How to read this
+
+🗨 = she says it herself: hold, and let go where she should stop. 🔊 = for a good voice (72 lines; at most three people to a group: Shappira as a child, Father, Miriam · Shappira grown, Yose, Mother · Shappira grown, Shimon, Elisha). ⟲ = what we do if a rabbi says no.
+
+**The Beis Hamikdash** is never entered, and never fills the picture. One sees it as people in the lower town did: as light. Nobody says a verse or a blessing aloud. No soldier comes near the camera. Nobody is killed on the screen.
+
+---
+
+# The good year
+
+## From Ima's kitchen
+
+The stone turns on the plastic flowers. This time the thumb was on the crooked side, where the piece is missing, and there's nothing black on it yet.
+
+**What the camera sees.** The flowers turn white, and it's flour. A thin layer of it on a stone table, and the turning stone draws a fine line in it, a circle, not quite round. A small fat hand comes down, flat, in the middle of everything. Flour flies. When it has settled there's a baby sitting on the table, white from top to toe, very pleased, with the stone in his fist.
+
+> 🔊 **FATHER:** Who's put the baby in the flour?
+> 🔊 **SHAPPIRA:** He put himself.
+
+---
+
+## 1. Bread
+
+*Before sunrise, one of the middle days of Sukkos. The bakery: a counter, a table, a round clay oven in the floor, open on top. 4 minutes.*
+
+**She wants:** to do the oven herself.
+
+It's warm and tight and everybody's in the way. The oven glows from below. On the counter stands a small bowl of white stone, with salt in it. Through the back door one sees the courtyard, and in it, over the edge of the roof, feet. A lot of feet.
+
+> **SHAPPIRA:** There are nineteen people on our roof.
+> **MOTHER:** Seventeen.
+> 🔊 **FATHER:** Two came late. They only wanted to ask the way.
+
+**You do:** bake. Father slaps a flat round of dough onto your cushion. Lean in, press it onto the hot wall of the oven, **hold; let go,** and it stays. The next one. When a loaf puffs up and gets brown spots, it wants to come off, and it's only patient for a moment. Six loaves. One that falls in goes to Yose.
+
+> 🔊 **SHAPPIRA:** That one's burned.
+> 🔊 **FATHER:** That one's got character. *(puts salt on it, breaks it, eats half, gives her the other half)*
+> 🔊 **FATHER:** Bread without salt is just a warm stone.
+
+He sings while he works. It's a song everybody knows, and there are three notes in it that he has never got right. From the roof somebody sings along, correctly, as a hint. He doesn't take hints.
+
+> **MOTHER:** That woman paid for two and you gave her five.
+> 🔊 **FATHER:** She's got five children.
+> **MOTHER:** She's got two.
+> 🔊 **FATHER:** She looked like five.
+
+**Miriam** hangs upside down over the edge of the roof, her braids pointing at the ground.
+
+> 🔊 **MIRIAM:** Shappira! I've still got the stones! It's your turn since last year!
+
+**You do:** in between, one throw. Five pebbles on the step; throw one up, pick up as many as you can before it comes down. She gets two. Miriam says it was one and a half. They were both winning when it stopped last year, and they're both winning now.
+
+**If she does nothing:** Father does the loaves and she hands him the dough.
+**With the sound off:** the baby in the flour, the feet along the edge of the roof, Father's mouth and somebody up there holding their ears.
+
+**Last picture.** The shutter goes up. Outside it's gray, and there's already a line around the corner. Father looks at it as if it were a present.
+
+**A place to stop.**
+
+*From:* Jerusalem full of guests on the three festivals, and that nobody ever said "It's too tight for me here" (Avos 5:5) (?) · what's allowed to a baker in the middle days (Moed Katan) (?).
+*Ours:* the bakery, the family, the song, the pebbles.
+
+---
+
+## 2. Two Shimons
+
+*The same morning. The street, the steps, the big house. 4 minutes.*
+
+**She wants:** to be back before Miriam finds somebody else to play with.
+
+> 🔊 **FATHER:** The three round ones to the big house. And the honey loaf to Shimon. Straight there.
+> 🔊 **SHAPPIRA:** To Shimon. Straight there.
+
+The basket on her head, one hand up. The street is so full that one can't fall over. People with green branches, people with children on their shoulders, a man with a ladder, a man who's looking for the man with the ladder. Little huts of leaves on every roof, one leaning against the next.
+
+**You do:** walk with a basket on your head. She sways, the basket sways a little later. Hold, and her hand steadies it; let go, and she's faster. In a crowd like this somebody always has a hand free: if it tips, a stranger sets it straight without stopping.
+
+> **A MAN:** Whose is she?
+> **A WOMAN:** The baker's. The one who can't count.
+
+**The big house.** A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was a boy then. He still sends the best three.
+
+A **maid** takes the bread. Shappira needs both hands for the basket; she puts what she's holding on the step. It's Mother's stone. She took it from Yose, so that he wouldn't eat it.
+
+She's halfway down the street when somebody comes running behind her, in very good shoes.
+
+> 🔊 **THE MAID:** You! Child! You left this in the queen's house!
+
+*(And that's all there is to it. For two thousand years somebody in this family will say that the stone is from a queen's house in Jerusalem. It's true.)*
+
+**And the honey loaf.** Around the corner lives Shimon the potter. But the crowd is pushing the other way, up their own street, and there, right across from the bakery, a door is just opening. A gray, narrow man with wet sleeves, a rope over his shoulder. Nobody has ever sent her there. Nobody has ever told her why not.
+
+> 🔊 **SHAPPIRA:** Are you Shimon?
+> 🔊 **SHIMON:** …Yes.
+> 🔊 **SHAPPIRA:** This is from my father.
+
+He looks at the loaf. He looks over at the bakery. He takes it with both hands, the way one takes something out of the water. He tries to say something. It's been a while.
+
+> 🔊 **SHIMON:** From him?
+> **SHAPPIRA:** There's honey in it.
+
+**If she waits:** the crowd takes her along; it always comes past his door.
+**With the sound off:** his hands.
+
+**Last picture.** From behind her: she runs. Across the street the door hasn't been shut yet. He's still standing there with the loaf.
+
+*(No place to stop. It goes straight on.)*
+
+*From:* Queen Helena's family and their palace in the lower town (Josephus, War V.6.1) · that she bought food in the famine (Josephus, Antiquities XX) (?).
+*Ours:* everything that happens on the way.
+
+---
+
+## 3. Half a mistake
+
+*Ten minutes later. The bakery, the street, the door across from it. 2½ minutes.*
+
+**She wants:** for it not to have been her.
+
+Shimon the potter is leaning on the counter, eating olives, and asks if there wasn't going to be a honey loaf.
+
+Father looks at the empty basket. At her. Through the shutter, across the street. He goes red up to his cap.
+
+> 🔊 **FATHER:** To HIM?
+> 🔊 **SHAPPIRA:** You said Shimon.
+> **MOTHER:** What did he ever do to you, anyway?
+> 🔊 **FATHER:** *(thinks; one can see him looking for it)* …It was something with a wall.
+> **THE POTTER:** It was a goat.
+> 🔊 **FATHER:** Go over and say it was a mistake.
+
+He doesn't like saying it. He says it to the oven.
+
+**You do:** go across the street. It's nine steps. The door is still open. He has laid a cloth on the table and put the loaf in the middle of it, and a chair in front, and he isn't sitting on it.
+
+> 🗨 **To Shimon:** It was a mistake · it was for the other Shimon · but you can keep it · I'd like you to keep it.
+
+> *(nothing)* He looks at her face. That's enough for him.
+> *(one or two parts)* 🔊 **SHIMON:** Yes. I thought so.
+> *(three)* 🔊 **SHIMON:** Did he say that? *(she looks at the floor)*
+> *(all of it)* 🔊 **SHIMON:** You would. *(It's not quite a smile.)*
+
+He takes a knife and cuts the loaf through the middle, so exactly that one could weigh it. He gives her one half.
+
+> 🔊 **SHIMON:** Tell him it was only half a mistake.
+
+**If she waits:** "Have you lost something again?"
+
+Father takes the half loaf and turns it around, and looks at the cut. He opens his mouth to say something across the street. Then a customer comes.
+
+**Last picture.** Two shutters, across from each other. In each of them half a loaf.
+
+**A place to stop.**
+
+*From:* a message that went to the wrong man, and what it can lead to (Gittin 55b). *We don't name it; whoever knows it will hear it.*
+*Ours:* the two Shimons, the loaf.
+
+⟲ *If it's too close to Kamtza and Bar Kamtza:* the other man isn't called Shimon; she simply gives it to the wrong door.
+
+---
+
+## 4. The light
+
+*That night. The courtyard, the roof. 5 minutes.*
+
+**She wants:** nobody to go to sleep. Ever.
+
+It gets dark, as it does every evening. The courtyard is a well with a bit of sky on top. The cistern, the steps to the roof, sacks. People talk softly. Miriam's sitting next to her.
+
+> 🔊 **MIRIAM:** Now. Look at the wall. Not up. At the WALL.
+
+**What the camera sees.** The wall of the courtyard, rough, dark gray. Then it isn't dark gray. Light comes over the edge of the roofs, not all at once: as if somebody were pouring it. It runs down the stones, it finds the cistern, the sacks, their feet. It's golden, and it moves a little. Everybody goes "ah", quite softly, as they do every year.
+
+Up on the mountain they've lit the lamps. One doesn't see them from here. One doesn't need to.
+
+And music, far off: flutes, cymbals, a lot of people.
+
+Mother has the big sieve on her lap already, and a sack beside her. She's the only one who's been waiting for the light for practical reasons.
+
+> **MOTHER:** Well? One can see. Come here.
+
+**You do:** sort wheat. The grains run through her fingers in the gold light. A little stone, a grain of something else, a bit of straw: pick it out, let the good ones run. Hold and they stop; let go and they run on. It's beautiful, and one could do it for hours. *(It should feel that way. The player needs it again.)*
+
+> **MOTHER:** You can tell by sight or you can tell by touch. By sight's quicker.
+> 🔊 **SHAPPIRA:** Why learn the other one, then?
+> **MOTHER:** Because.
+
+Mother spins while she watches, and the stone limps. Yose is asleep on a sack, with his mouth open and flour in his ears.
+
+**Elisha** comes running into the courtyard without knocking. He's thirteen, he's all arms, and the arms shine with oil up to the elbows.
+
+> 🔊 **ELISHA:** Did you see it? Did you SEE it? That was me!
+> **MIRIAM:** All of it?
+> 🔊 **ELISHA:** One. One lamp. The ladder's THIS high. You mustn't look down.
+> **SHAPPIRA:** Did you look down?
+> 🔊 **ELISHA:** One sees everything. Every courtyard. I saw you. You looked like ants with a sieve.
+
+Father claps the flour off his hands and starts the song. All three notes, wrong. Nobody minds any more. **You do:** clap along. There's no right and wrong in it, only sooner and later. From roof to roof they take it up, till one can't say any longer where it comes from.
+
+> 🔊 **MIRIAM:** Don't go to sleep.
+> 🔊 **SHAPPIRA:** I'm not asleep. You are.
+
+People lean on each other. A stranger is asleep on Father's shoulder, and Father doesn't move for an hour. Mother fastens her cloak with the bronze clasp and puts it around both girls. *Click.*
+
+The pebbles lie between them. It's Miriam's turn.
+
+> 🔊 **MIRIAM:** Tomorrow. *(yawns)* No. Next year. I want to be awake for it.
+> 🔊 **SHAPPIRA:** You only say that because I'm winning.
+
+**You do:** keep her eyes open. The picture gets narrow, from above and below. Hold, and she gets them open once more: the light on the wall, Father's shoulder, Miriam's face. As often as you like. Each time there's a little less light.
+
+**If she does nothing:** she falls asleep, and somebody carries her.
+**With the sound off:** the light coming down the wall; that's the scene.
+
+**Last picture.** Toward morning. The lamps go out, one after the other; one sees it on the wall, step by step. Then the courtyard is gray. Then, because they've left us standing there, it's dark.
+
+It stays dark.
+
+*(Don't stop here. One breath, and on.)*
+
+*From:* the lamps, the young Kohanim with the jugs of oil, and that there wasn't a courtyard in Jerusalem that wasn't lit (Sukkah 5:2–3) (?) · that a woman could sort wheat by it, and that they didn't sleep but dozed on each other's shoulders (Sukkah 53a) (?).
+*Ours:* that Elisha could see them; the clasp around two girls.
+
+⟲ *If the music may not be heard:* only the clapping from the roofs.
+⟲ *If women's singing is a question:* nobody sings but Father; the others clap.
+
+---
+
+# Nine years later
+
+## 5. The same door
+
+*Summer. The same courtyard, the same shop. 3½ minutes.*
+
+**She wants:** Yose to believe that she has eaten.
+
+**What the camera sees.** The dark, still the same dark. Then a line of day, white, straight as a knife: the shutter's nailed up, and there's a crack in it. In the line of light is a hand. It's the player's. It's bigger, and one sees the bones in it.
+
+The counter. The table with no flour on it; it's been wiped, and wiped again, and then somebody licked the crack. The oven, cold. The bowl of white stone. **There's still salt in it.** There's always been enough salt.
+
+**You do:** go through the rooms. Nobody has told the player what year it is. One can touch things; there's no word for them. The cushion for the loaves. Five pebbles on the step.
+
+The roof is empty.
+
+Behind the shop, on the mats: Mother. She's as small as a girl. She's spinning, there's nothing on the stick, and the stone limps. And **Yose**, ten, all eyes.
+
+> 🔊 **YOSE:** Did he come?
+> 🔊 **SHAPPIRA:** Not yet.
+
+*(Father went out through a hole in the wall in the spring, at night, to look for herbs. He sang, very softly, so that she'd stop being afraid. All three notes.)*
+
+> **MOTHER:** Give him mine. I'm not hungry.
+
+She says it every day. Behind the oven, under a loose stone, is the jar. In the jar is wheat: one handful, two.
+
+**You do:** sort it. In the dark; nobody lights a lamp, light means there's somebody at home. **By touch.** The grains go through under the thumb. Smooth, smooth, smooth, and then something rough: a stone. It's the same movement as in the gold light, and one can't see a thing. *(The phone gives a small tick at the stones. With the sound off a dot flickers where the thumb is.)*
+
+Every day she makes a mush out of a pinch of it, cold. No fire, no bread. A door that's shut says that there's food behind it. And bread can be smelled as far as the gate.
+
+> 🔊 **YOSE:** And you?
+
+> 🗨 **To Yose:** I've eaten · this morning · before you were awake · bread.
+
+> *(nothing)* He pushes the bowl into the middle.
+> *(one or two)* 🔊 **YOSE:** What? What did you eat?
+> *(three)* He looks at her for a while and then he eats, fast.
+> *(all of it)* 🔊 **YOSE:** Liar. *(But he laughs. It's such a big lie.)*
+
+**If she waits:** "You always look at the bowl when you lie."
+
+**Last picture.** The line of light has moved on to the wall. It's thin, and one grain is lying in it.
+
+**A place to stop.**
+
+*From:* that a closed door told them there was food inside; that people ate grain unground and hid in the innermost room (Josephus, War V.10) · going out at night for herbs (V.11.1).
+*Ours:* the family.
+
+---
+
+## 6. The same street
+
+*The next day, toward evening. The street, the steps, the big house. 3 minutes.*
+
+**She wants:** something. Anything. Leaves.
+
+The basket on her head, one hand up. It's empty; she takes it along so as to have a reason.
+
+It's the same way as before, and the player knows it. The corner where the man with the ladder was. The steps. There's nobody on them. It's so quiet that one hears her sandals.
+
+**You do:** walk like somebody who hasn't eaten. It isn't difficult; only that she had half a pinch more than others today, and people see such things. Slowly. By the wall. When somebody comes toward her: look at the ground. If the player walks at her old pace, a head turns behind a shutter, and one goes after her for a while. He's quite thin. He doesn't want to do anything to her. He only wants to see where she goes.
+
+**The big house.** The gate stands open. The tree has no bark any more. A soldier of one of the parties sits on the step and is asleep with his mouth open; he's about sixteen.
+
+The step. She lays her hand on it for a moment. *(No word there. Whoever wants to can do it.)*
+
+> **AN OLD MAN:** *(who's sitting against the wall)* The baker's. You're the baker's.
+> **SHAPPIRA:** Yes.
+> **AN OLD MAN:** He gave me five once. I'd paid for two.
+
+She has nothing. He knows that. He only wanted to have said it.
+
+Far off, dull, at regular intervals, as it's been for weeks: a thud. Dust trickles from a wall. Nobody looks up any more.
+
+> **A WOMAN'S VOICE:** *(behind a shutter)* They say someone had himself carried out in a coffin. A rabbi.
+> **ANOTHER:** Dead?
+> **THE FIRST:** That's the point.
+
+It's the only thing that anybody has laughed at all day, and it isn't a laugh.
+
+**What can go differently.** By the wall, behind the steps, there's a bit of green, purslane, four little leaves. If the player walks slowly and close, she finds it. If not, Yose finds it the next day.
+
+**Last picture.** Her own street from below. The bakery, nailed up. Across from it the other door, shut too. Between them nine steps. In nine years nobody has said a word across them.
+
+*From:* that those who still looked well were searched (Josephus, War V.10.3) · the silence over the town (V.12.3) · Rabban Yochanan ben Zakkai in the coffin, told as a rumor (Gittin 56a) · which party burned the stores of grain (V.1.4; Gittin 56a): *nobody here talks about it any more, but it's why there's nothing.*
+*Ours:* the way, and whoever is met on it.
+
+---
+
+## 7. Elisha
+
+*That night. The shop. 3 minutes.*
+
+**She wants:** her face not to say anything.
+
+Not a knock. A hand flat against the door, twice. That's how they do it.
+
+Three men, no lamp, a cloth around their heads. Two stay outside. The third comes in and stands in the middle of the shop, and doesn't look around. He doesn't have to. He knows where everything is.
+
+He's twenty-two, and he's all bones, and they're too long for him.
+
+> 🔊 **SHAPPIRA:** Elisha.
+> 🔊 **ELISHA:** I know who I am.
+
+**You do:** keep still. Hold, and she breathes evenly. The trembling is in her hands; she has the stick with the stone in them, Mother's, because one has to hold something. It limps. He's looking at it.
+
+> 🔊 **ELISHA:** What do you live on?
+> 🔊 **SHAPPIRA:** Salt.
+
+He goes to the oven. He holds his hand in it: cold. He bends down, and draws in air through his nose, slowly, as one drinks.
+
+> 🔊 **ELISHA:** It still smells of it. After four months.
+
+And then he kneels down and lifts up the loose stone. Of course. He sat on it as a boy, with half a honey loaf.
+
+He takes the lid off the jar. He looks into it for a long time. One hears him swallow.
+
+*(The player can do nothing here. If she lets go, Shappira's stick knocks against the table, and he doesn't look around.)*
+
+> **A VOICE FROM OUTSIDE:** Well?
+
+> 🔊 **ELISHA:** *(still looking into it)* Empty.
+
+He puts the lid on. He puts the stone back, and steps on it, so that it doesn't wobble. At the door he stops. Yose is standing there in his shirt.
+
+> 🔊 **ELISHA:** Is that the one who was in the flour?
+
+> 🔊 **YOSE:** *(when he's gone)* Who was that?
+
+> 🗨 **To Yose:** He used to live around the corner · he carried the oil up to the lamps once · tonight he was looking for bread · and he found it.
+
+> *(all of it)* **YOSE:** Then why's he gone?
+
+**If she waits:** "He knew where the stone was."
+**With the sound off:** his hand in the oven; his eyes over the jar.
+
+**Last picture.** Her hands. The stick's lying on the floor. She's holding one hand with the other.
+
+**A place to stop.**
+
+*From:* armed men who searched the houses for food (Josephus, War V.10.3) · that Jews in the town fought Jews, in three parties (V.1; Gittin 56a).
+*Ours:* Elisha. *He belongs to none of the parties by name.*
+
+⟲ *If he may not be a Kohen here:* in the first half he's a boy who was allowed to hold the ladder.
+
+---
+
+## 8. Three who know
+
+*Two nights later. Across the street; under it. 3½ minutes.*
+
+**She wants:** not to have heard it.
+
+Shimon from across the way has knocked on the wall of the cistern, from below. He's old now. He mended the drains under this town for forty years. He stands in his cellar with a lamp the size of a thumbnail, and next to him, on the floor, somebody's sitting with her knees drawn up.
+
+It's **Miriam**. She came at Pesach, alone. In the Galil there's nobody left to come. They'd slept on the roof every year; she didn't know where else one goes. Then the gates were shut.
+
+> 🔊 **SHIMON:** There's a drain under the street. It goes down to the pool. Then there's a grating, and I've got the grating.
+
+He holds out his hand. A piece of iron, sawn through. He's needed all summer for it.
+
+> 🔊 **SHIMON:** Outside there's one who walks up and down. There's a hole in the bank to lie in till he's gone by.
+> 🔊 **SHIMON:** It's good for two. A third one's feet stick out. I've lain in it.
+> 🔊 **SHAPPIRA:** And you?
+> 🔊 **SHIMON:** I'm the one who shuts it behind them.
+
+**You do:** listen, down in the drain. There's a stone gutter, one can stand in it bent over. One lays one's ear to the wall. Water, a little. Rats. And after a time, above: steps. They go away. They come back. Count along: it's always the same. Forty there, forty back.
+
+> 🔊 **SHAPPIRA:** Why me? We never even…
+
+> 🔊 **SHIMON:** You brought me a loaf once.
+
+> 🗨 **To Shimon:** That was a mistake · I told you so back then · you gave back half.
+
+> *(whatever she says)* 🔊 **SHIMON:** I know. It was the only thing anybody ever brought me.
+> 🔊 **SHIMON:** What was it about, with your father? He never told me.
+> 🔊 **SHAPPIRA:** Something with a wall. Or a goat.
+> 🔊 **SHIMON:** *(thinks about it for a long time)* I never had a goat.
+
+Nobody laughs for a moment. Then Miriam does, with her hand over her mouth, and then all three, without a sound, and hold on to the wall.
+
+Then it's quiet. Two. Yose is one of the two; nobody has said it, and nobody has to. They look at each other, the two girls, for exactly as long as one can.
+
+> **MIRIAM:** You go with him. He's your brother.
+> **SHAPPIRA:** We'll see.
+
+**If she waits:** Shimon: "It doesn't have to be tonight."
+**Last picture.** Three faces, a thumbnail of light. He blows it out.
+
+**A place to stop.**
+
+*From:* people who hid in the drain under the street (excavated in Jerusalem) (?) · guests who had come for Pesach and were shut in (Josephus, War VI.9.3) (?).
+*Ours:* the grating, the hole in the bank, the forty steps.
+
+---
+
+## 9. The night one could bake
+
+*The next evening. The courtyard, the shop. 6 minutes.*
+
+**She wants:** to give him bread. Once. Real bread.
+
+It's hot. There's no wind. She's in the courtyard, by the cistern. It gets dark, as it does every evening.
+
+**What the camera sees.** The wall of the courtyard, rough, dark gray.
+
+Then it isn't dark gray.
+
+Light comes over the edge of the roofs, not all at once, as if somebody were pouring it. It runs down the stones. It finds the cistern, the empty sacks, her feet. It's golden, and it moves.
+
+It's exactly the same picture. The player has seen it. **For the length of a breath it's beautiful.**
+
+> 🔊 **YOSE:** Shappira! They've lit the lamps!
+
+He's standing in the door. He was one year old then; he only knows it from being told. His whole face is gold.
+
+She doesn't answer. There's no music. Something's falling on the stones, softly, gray, like flour.
+
+> 🗨 **To Yose:** Come inside · that's not the lamps · it's burning · all of it.
+
+> *(nothing or one part)* He goes on looking up. Then he begins to understand it from the faces.
+> *(two or more)* He puts his hand in hers. He hasn't done that for years.
+
+On the roofs round about people are standing. **One sees only them.** They're all turned the same way. Nobody screams here. An old man sits down, on the edge, as if somebody had taken the bones out of him. Then one after the other they lower their heads, and in the end nobody's looking any more.
+
+It's a silence with a roar in it, very far away.
+
+*(This lasts as long as it lasts. The button does nothing. Nobody has to press anything.)*
+
+### Smoke
+
+Mother has come to the door, holding on to the wall. She has a look at the light. She draws in air. One sees it in her face first: she's a baker's wife.
+
+> 🔊 **MOTHER:** The whole town smells of fire.
+
+Shappira turns around to her.
+
+> 🔊 **MOTHER:** You could bake.
+
+Neither of them says anything else about it. There isn't anything else.
+
+**You do:** sort the wheat. All of it that's left; two handfuls, in the big sieve, on her knees in the courtyard, in the golden light. **By sight.** One can see every grain. It's the same light, the same sieve, and the grains run just the way they did. *"By sight's quicker."*
+
+Grind it: two stones, around, around. Water from the cistern. Dough, as big as a fist, and one kneads it as if it were for nineteen people.
+
+Fire in the oven. After four months it takes a while to believe in it. Out of the chimney comes smoke. Nobody turns his head. There's smoke everywhere.
+
+**You do:** one loaf. Lean in. Press it on to the hot wall. Hold. **Let go.**
+
+Yose has squatted down in front of the oven. He's humming. It's Father's song, and he hums it as he learned it. All three notes. He doesn't know that they're wrong.
+
+And then it smells of bread.
+
+*(One can't smell anything on a phone. One sees Mother shut her eyes. One sees Yose stop humming.)*
+
+> 🔊 **MOTHER:** Is it Sukkos?
+> 🔊 **SHAPPIRA:** Yes, Mama.
+
+### The knock
+
+A hand against the door. Flat, twice.
+
+She has the hot loaf in her hands already. The stick with the stone was in her apron; it slips out, and falls into the oven, into the embers. She lets it lie.
+
+It's **Elisha**. He's alone. He isn't standing right, he's leaning on the doorpost. His arms are black with soot, up to the elbows.
+
+> 🔊 **ELISHA:** I wanted to go up. There wasn't any ladder.
+
+He isn't talking to her. He looks at his arms.
+
+> 🔊 **ELISHA:** One sees everything from up there. Every courtyard.
+
+Then he smells it. He looks at the loaf. He doesn't move. He's come without the others, and he hasn't come for that, and he can't look away.
+
+**You do:** break the bread. It's as big as two hands. Salt, out of the white stone bowl. There are Yose, Mother, Miriam and Shimon across the way, Elisha at the door, herself. Hold, and break off a piece; put it in a hand. **As many as you like, and as big as you like.** Whoever isn't given anything won't ask. What's left goes in the cloth, for the road.
+
+- *If Elisha gets a piece:* he takes it with both hands, and turns away to eat it.
+- *If he doesn't:* he nods. He'd have done the same. He pulls the door shut behind him from outside, and all that night nobody else comes to this door.
+- *If she doesn't take any herself:* Yose sees it. "You've eaten," he says. "Bread. I know."
+
+She gets the stone out of the embers with a stick. It's black on one side, and it doesn't come off. She burns her fingers on it, and doesn't let go.
+
+**With the sound off:** the same light on the same wall. One needs nothing else.
+**If she does nothing:** Mother does it all, very slowly, sitting down in between, and Shappira holds her up.
+
+**Last picture.** From above, from very high up, from where one sees every courtyard. They're all lit. In one of them there's a woman with a sieve, a boy, and a very thin line of smoke among all the smoke.
+
+**A place to stop.**
+
+*From:* that the Beis Hamikdash burned on the ninth of Av, toward evening, and through the tenth (Taanis 29a; Josephus, War VI.4) (?) · the cries and the light over the town (Josephus, War VI.5.1) (?).
+*Ours:* the bread.
+
+⟲ *If she may not bake on this night, or if they may not eat:* it's the next night. It's still burning. Everything else stays.
+⟲ *If the same picture for both lights isn't right:* the light in the second half is red, and doesn't move down the wall.
+
+---
+
+## 10. Down
+
+*Toward morning. The cellar across the street, the drain, the bank. 4 minutes.*
+
+**She wants:** both. All three. All six.
+
+Nine steps across the street. She takes them with Mother on her arm, and it's the longest way in the whole chapter. Shimon's door is open.
+
+> **SHIMON:** It'll never be better than tonight. They're all looking the other way.
+
+The lid. The hole. Yose has the cloth with the bread, tied to his stomach.
+
+Somebody has to go with him. Somebody has to stay with Mother, who can't walk to the cistern. There are two who can do one thing or the other, and they've known each other since they were four, and always on the same roof.
+
+> **MIRIAM:** Go on. I've got nobody waiting for me out there anyway.
+> 🔊 **SHAPPIRA:** That's a reason for going.
+
+**You do:** Mother's cloak, with the bronze clasp. You have it in your hands. It's meant for whoever goes; it's cold, down there, in the water. **Put it around Miriam, or around yourself.** Mother doesn't say anything. She's looking at the clasp. Time doesn't run. The steps overhead go forty there, and forty back, as often as one likes.
+
+### If Shappira goes
+
+Mother does up the clasp. Her fingers can still do that. *Click.*
+
+> 🔊 **MOTHER:** I'm not hungry. *(It's the only way she knows to say it.)*
+
+Miriam sits down on the floor next to her and takes her hand, as if she'd always sat there. She has the five pebbles out already.
+
+> 🔊 **MIRIAM:** Whose turn was it?
+> 🔊 **SHAPPIRA:** Yours. *(at the hole)* You were winning. I always knew.
+> 🔊 **MIRIAM:** I know you did.
+
+**Last picture in here.** The lid, from below. The light gets narrower: Shimon's face, the lamp, his thumb. Then none.
+
+### If Miriam goes
+
+Shappira does up the clasp on her. *Click.* She puts the stone into her hand, black side up.
+
+> 🔊 **SHAPPIRA:** It's from a queen's house. You can tell people that.
+> 🔊 **MIRIAM:** That limping thing?
+
+She already has one foot in the hole.
+
+> 🔊 **MIRIAM:** Next year. It's my turn.
+> 🔊 **SHAPPIRA:** You only say that because I'm winning.
+
+*(As with Oro and Luna: no cut. We're close on the hands. The next press closes Miriam's fingers. **From here on the player is Miriam.** Yose turns around once, and somebody is holding the lamp up for him, so that he can see her. Then the lid.)*
+
+### Outside
+
+The drain. Bent over, one hand on the wall, the other on a small shoulder in front. **You do:** walk; hold his shoulder. The grating. Outside, the bank, the hole. They lie in it, face down. Two fit exactly.
+
+Steps. Forty. **Hold your breath.** They stop.
+
+> **A VOICE:** *(in another language, tired, to himself; it's a song)*
+
+He's about as old as Elisha. He's looking up at the hill, like everyone. He's humming something from home, and he gets it wrong. Then he goes on. Forty.
+
+**Last picture of the town:** none. They run, and it's light behind them, and one sees only their shadows, long, in front of them on the ground. Neither of them turns around.
+
+### A field
+
+Dark now. Stubble. A wall to sit behind. Yose unties the cloth. What's in it is what the player left. He eats. He doesn't eat fast.
+
+> 🔊 **YOSE:** Why does it smell like that?
+
+> 🗨 **To Yose:** It's from tonight · it was the only night one could bake · because everything smelled of fire · Mama thought of it.
+
+> *(nothing or one part)* 🔊 **YOSE:** It smells of Father.
+> *(more)* He stops chewing. Then he breaks off a piece and holds it out to her. "You haven't eaten," he says. "I always knew."
+
+*(If the player is Miriam, he says: "She hasn't eaten. She never did. I always knew.")*
+
+He hums. All three notes. Somebody ought to tell him some time.
+
+The stone. She has it in her fist. There's no wool; she just puts it on the flat top of the wall, and turns it.
+
+**You do:** twist, and let go. It limps. And now there's something new: one side is black. It flickers as it turns. Light, dark. Light, dark.
+
+> 🔊 **YOSE:** It's burned.
+> **SHAPPIRA** *(or MIRIAM)*: It doesn't come off.
+
+**Last picture.** Light, dark, light, dark, slower. The wall under it is a table. There are flowers on it.
+
+*Tk.*
+
+*From:* that people got out of the town, and in what danger (Josephus, War V.11, V.13) · captivity for those who stayed (VI.9).
+*Ours:* who goes.
+
+⟲ *If someone may not simply stay behind:* Miriam and Shappira draw lots with the pebbles, and one doesn't see who won before the lid closes.
+
+---
+
+# Afterward, on one page
+
+> Shappira, her family, Miriam, Elisha and both Shimons are made up.
+> In those nights on Sukkos the lamps on the mountain were so bright that there wasn't a courtyard in Jerusalem that wasn't lit. The Mishnah says so (Sukkah 5:3).
+> Nine years later the Romans took the town. Before they broke through, Jews had fought Jews in it and burned the grain. Both the Gemara and Josephus tell it.
+> The Beis Hamikdash burned on the ninth and tenth of Av. Many people died, and many were sold as slaves. We don't know how many, and we don't show a number.
+> The Gemara asks why it happened, and says: because people hated each other for no reason (Yoma 9b).
+> *Where this comes from →*
+
+---
+
+# What comes home
+
+- **The bronze clasp:** in 4 Mother fastens her cloak with it around two girls; in 10 it goes out with whoever goes.
+- **The stone salt bowl:** it's on the counter in 1, 5 and 9. It doesn't go along; at home there's simply one like it. *"That's for salt. What else would it be for?"*
+- **On the stone:** the black side.
+
+# What she decides, and what follows
+
+| Where | What | What follows |
+|---|---|---|
+| 3 | how much she tells Shimon | how he remembers it (8) |
+| 5, 7 | what she tells Yose | what he already knows in the field (10). He always knew |
+| 6 | how she walks | whether she finds the four leaves |
+| 9 | who gets bread, and how much | what's in the cloth; nobody reproaches her |
+| 10 | around whom she puts the cloak | who stays with Mother, who takes the stone. In either case a child is called Shappira one day |
+| 10 | what Yose hears about the bread | what he does with the last piece |
+
+**What always happens:** the town falls. Yose gets out. The stone gets out. Mother doesn't. What became of whoever stayed isn't told; they didn't know either.
+
+**What nobody says:** that it was the fault of one of them. Or that one loaf more would have changed anything.
