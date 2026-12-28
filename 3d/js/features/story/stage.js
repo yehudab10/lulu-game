@@ -101,7 +101,7 @@ function put(map) {
     let sceneIs = "", buzz = 0; if (!Array.isArray(G.facts.thread)) G.facts.thread = [];
     G.spin = makeSpin({ thread: G.facts.thread, gentle: () => S.set.gentle, own: () => S.set.spins, feel(k) { if (k === "shake") { if ((buzz -= 1) <= 0) { buzz = 6; rumble(0.12, 0.35, 90); if (navigator.vibrate && input.device === "touch") navigator.vibrate(25); } return; } if (k === "wind") { sound.one("cloth", 0.25); return; } rumble(0.3, 0.6, k === "knot" ? 60 : 160, true); if (navigator.vibrate && input.device === "touch") navigator.vibrate(k === "knot" ? 30 : 70); if (k === "knot" || k === "lump") sound.one("step", 0.5); } }); const nobody = { obj: new THREE.Group(), pose() { }, talk() { }, look() { }, hold() { }, update() { }, dispose() { } }; let herP = nobody;      // (she is made with the first scene: her model comes with the map)
     G.her = { p: herP, x: 0, y: 0, z: 0, face: 0, speed: 0, posed: null, put(x, z, f) { this.x = x; this.z = z; this.face = f; this.speed = 0; seat(this); }, pose(n) { this.posed = n === "stand" ? null : n; } };
-    function me(id) { G.who = id; G.her.tall = ((id === "her" ? script.her : script.cast[id]) || {}).h || 1.65; }
+    function me(id) { G.who = sound.me = id; G.her.tall = ((id === "her" ? script.her : script.cast[id]) || {}).h || 1.65; }
     /** Where a thing lies when a scene opens: a spot, or { if: { fact: value }, at, else } (left out = it isn't there). */
     const where = a => (a && typeof a === "object" && !Array.isArray(a) ? Object.entries(a.if).every(([k, v]) => (G.facts[k] ?? 0) === Number(v)) ? a.at : a.else : a);
     function seat(f) { const o = f.p.obj; f.y = G.y(f.x, f.z, f.y); o.position.set(f.x, f.y, f.z); o.rotation.y = f.h ?? f.face; }
