@@ -12,7 +12,7 @@ const stick = (long, r0, r1, seed, n = 9) => { const h = 14, g = new THREE.Cylin
 /** Two poles, eleven rungs let into them and tied with cord. Its foot is at 0, it goes straight up; whoever leans it on a wall turns it. One draw for the wood, one for the cords */
 export function makeLadderThing({ long = 3.75, wide = .23, first = .32, rung = .30, n = 11 } = {}) {
     const wood = [], cord = [], G = new THREE.Group(); for (const s of [-1, 1]) { const g = stick(long, .034, .027, s + 3); g.translate(s * wide, 0, 0); wood.push(g); }
-    for (let i = 0; i < n; i++) { const w = wide * 2 + .11, g = stick(w, .0185, .017, i + 11, 7), y = first + i * rung; g.translate(0, -w / 2, 0); g.rotateZ(Math.PI / 2); g.translate(0, y, .006); wood.push(g); for (const s of [-1, 1]) for (let j = 0; j < 3; j++) { const c = new THREE.TorusGeometry(.037, .0048, 5, 12); c.scale(1, 1, 1.25); c.rotateX(Math.PI / 2 + (j - 1) * .55); c.rotateY(s * .3); c.translate(s * wide, y + (j - 1) * .010, .003); cord.push(c); } }
+    for (let i = 0; i < n; i++) { const w = wide * 2 + .11, g = stick(w, .0185, .017, i + 11, 7), y = first + i * rung; g.translate(0, -w / 2, 0); g.rotateZ(Math.PI / 2); g.translate(0, y, .006); wood.push(g); for (const s of [-1, 1]) for (let j = 0; j < 3; j++) { const c = new THREE.TorusGeometry(.037, .0048, 4, 8); c.scale(1, 1, 1.25); c.rotateX(Math.PI / 2 + (j - 1) * .55); c.rotateY(s * .3); c.translate(s * wide, y + (j - 1) * .010, .003); cord.push(c); } }
     G.add(mesh(mergeGeometries(wood), made("#9a7448", "wood"), "wood"), mesh(mergeGeometries(cord), made("#b79a6a", "wool"), "cord")); return G;
 }
 const LV = `varying vec3 vW, vN; varying float vD, vE; attribute float edge;

@@ -19,12 +19,12 @@ export const LIGHT = {
     day: { dir: [.80, .44, .41], key: [3.0, 2.32, 1.42], up: [.295, .305, .335], low: [.30, .265, .235], back: [.20, .145, .085], haze: [.74, .72, .67], thick: .0042, win: [.085, .062, .046] },
     dust: { dir: [-.88, .42, .22], key: [2.0, 1.42, .74], up: [.265, .255, .235], low: [.265, .225, .16], back: [.17, .125, .07], haze: [.58, .47, .305], thick: .0085, win: [.05, .045, .04] },
 };
-const VERT = `attribute vec4 mat; varying vec3 vW, vN; varying vec2 vU; varying vec4 vM;
+const VERT = `attribute vec4 mat; varying vec3 vW, vN; varying vec2 vU; varying vec4 vM; uniform float uLift;
 #ifdef LIT
 #include <common>
 #include <shadowmap_pars_vertex>
 #endif
-void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = mat3(modelMatrix) * normal; vU = uv; vM = mat; gl_Position = projectionMatrix * viewMatrix * w;
+void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz - vec3(0., uLift, 0.); vN = mat3(modelMatrix) * normal; vU = uv; vM = mat; gl_Position = projectionMatrix * viewMatrix * w;
 #ifdef LIT
     vec3 transformedNormal = normalMatrix * normal; vec4 worldPosition = w;
 #include <shadowmap_vertex>
@@ -39,7 +39,7 @@ const FRAG = `precision highp float;
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 #endif
-varying vec3 vW, vN; varying vec2 vU; varying vec4 vM; uniform vec3 uDir, uKeyC, uUp, uLow, uBack, uHaze, uWin; uniform float uOwn, uThick, uK, uSun, uTime, uGrain;
+varying vec3 vW, vN; varying vec2 vU; varying vec4 vM; uniform vec3 uDir, uKeyC, uUp, uLow, uBack, uHaze, uWin; uniform float uOwn, uThick, uK, uSun, uTime, uGrain, uLift;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
 #ifdef LOW
@@ -102,10 +102,10 @@ void main() {
 #else
         c = uWin * .25 * step(uWin.r, .1);
 #endif
-    float d = length(vW - cameraPosition), hz = 1. - exp(-max(d - 9., 0.) * uThick * (1. + .6 * smoothstep(3., -7., vW.y))); c = mix(c, uHaze * (uSun > 0. ? mix(.55, 1., smoothstep(0., .4, uK)) : mix(.45, 1., amt)), hz);
+    float d = length(vW + vec3(0., uLift, 0.) - cameraPosition), hz = 1. - exp(-max(d - 9., 0.) * uThick * (1. + .6 * smoothstep(3., -7., vW.y))); c = mix(c, uHaze * (uSun > 0. ? mix(.55, 1., smoothstep(0., .4, uK)) : mix(.45, 1., amt)), hz);
     gl_FragColor = vec4(pow(max(c, 0.) / (1. + .30 * c), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain, 1.);
 }`;
-export function makeTown(kind, blocks, { low = false, own = null, street = null, feast = kind === "sunrise" || kind === "night" || kind === "day" } = {}) {
+export function makeTown(kind, blocks, { low = false, own = null, street = null, /* the whole of it stands so much higher than the table says: the roof seen from its own courtyard (play/house.js) */ lift = 0, feast = kind === "sunrise" || kind === "night" || kind === "day" } = {}) {
     const P = LIGHT[kind]; if (!P) throw new Error(`town: no light "${kind}"`); const obj = new THREE.Group(), trash = []; obj.name = "town";
     const book = () => ({ p: [], n: [], u: [], m: [], i: [] }), town = book(), huts = book(), away = book(), awayHuts = book();          // (away: what isn't there while one looks up to the hill from the lane)
     // one surface: corners a b c d going round, seen from outside; uv in metres; mat for all four or for each
@@ -140,7 +140,7 @@ export function makeTown(kind, blocks, { low = false, own = null, street = null,
     if (street) lane({ quad, box, house, rnd, near: town, far: away, leaf: huts, leafFar: awayHuts }, { blocks, ...street }, feast); else for (const b of blocks) { if (b.id === "hill_wall" || b.id === "wall") wall(b); else if (b.id === "hill_hall") wall(b, 1.6); else if (/^roofs\d/.test(b.id) && kind !== "steps") house(b, +b.id.slice(5)); }
     if (kind !== "steps" && !street) quad(town, [[-70, -8.98, 24], [70, -8.98, 24], [70, -8.98, -170], [-70, -8.98, -170]], [[0, 0], [140, 0], [140, 194], [0, 194]], [2, .4, .55, 0]);
     if (own) bakersRoof({ quad, box, frame, stone: town, leaf: huts, rnd }, blocks, own.sets, own.stairs, feast);
-    const v3 = a => ({ value: new THREE.Vector3(...a) }), u = { uDir: { value: new THREE.Vector3(...P.dir).normalize() }, uKeyC: v3(P.key), uUp: v3(P.up), uLow: v3(P.low), uBack: v3(P.back), uHaze: v3(P.haze), uWin: v3(P.win), uThick: { value: P.thick }, uOwn: { value: own ? 1 : 0 }, uFeast: { value: feast ? 1 : 0 }, uFeet: { value: Array.from({ length: 14 }, () => new THREE.Vector3()) }, uK: { value: 1 }, uSun: { value: kind === "sunrise" ? 1 : 0 }, uTime: U.uTime, uGrain: U.uGrain }; const lit = street && !low; let sun = null;
+    const v3 = a => ({ value: new THREE.Vector3(...a) }), u = { uDir: { value: new THREE.Vector3(...P.dir).normalize() }, uKeyC: v3(P.key), uUp: v3(P.up), uLow: v3(P.low), uBack: v3(P.back), uHaze: v3(P.haze), uWin: v3(P.win), uThick: { value: P.thick }, uOwn: { value: own ? 1 : 0 }, uFeast: { value: feast ? 1 : 0 }, uFeet: { value: Array.from({ length: 14 }, () => new THREE.Vector3()) }, uK: { value: 1 }, uLift: { value: lift }, uSun: { value: kind === "sunrise" ? 1 : 0 }, uTime: U.uTime, uGrain: U.uGrain }; const lit = street && !low; let sun = null;
     if (street) { sun = sunMap(low ? 1024 : 2048, P.dir, [new THREE.Vector3(-26, -12, -60), new THREE.Vector3(62, 15, 42)]); Object.assign(u, { uSunMap: { value: sun.texture }, uSunM: { value: sun.matrix }, uSunPx: { value: sun.px }, uDusty: { value: feast ? 0 : 1 } }, lit ? THREE.UniformsUtils.clone(THREE.UniformsLib.lights) : {}); trash.push(sun); }
     const make = (B, side) => { if (!B.i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute("mat", new THREE.Float32BufferAttribute(B.m, 4)); g.setIndex(B.i); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { ...(low ? { LOW: 1 } : {}), ...(street ? { STREET: 1 } : {}), ...(lit ? { LIT: 1 } : {}) }, lights: !!lit, uniforms: u, vertexShader: VERT, fragmentShader: FRAG.replace("ROOF_LIGHT_HERE", street ? "" : ROOF_LIGHT).replace("STREET_LIGHT_HERE", street ? STREET_LIGHT : ""), side })); m.receiveShadow = !!lit; m.userData.noShadow = true; trash.push(g, m.material); obj.add(m); return m; };
     const a = make(town, THREE.FrontSide), h = make(huts, THREE.DoubleSide); if (a) a.name = "town_stone"; if (h) { h.name = "town_sukkos"; h.visible = feast; }
