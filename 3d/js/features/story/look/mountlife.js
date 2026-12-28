@@ -10,7 +10,7 @@ export function dayPeople(T) {
 }
 /** by night: the ring of dancers round T.dance, their torches (fires of the mount), what flies through the air */
 export function nightPeople(t, T, m) {
-    const D = T.dance, N = 9, R = D.r * .72, F = m.fires, base = m.flames; let i = base;
+    const D = T.dance, N = 9, R = D.r * .72, F = m.fires, base = m.flames; let i = base; m.dance = [D.x, D.y, D.z];
     for (let k = 0; k < N; k++) { const kind = ["dancer", "dancer2", "dancer3"][k % 3], fi = i++; t.one(kind, D.x, D.y, D.z, 0, { led: true, size: 1, move(p, s) { const a = TAU * k / N + s * .34, hop = Math.abs(Math.sin(s * 3.1 + k * 1.3)); p.x = D.x + Math.cos(a) * R * (1 + .06 * Math.sin(s * 1.7 + k)); p.z = D.z + Math.sin(a) * R * (1 + .06 * Math.sin(s * 1.7 + k)); p.y = D.y + hop * .16; p.ry = -a + .35 * Math.sin(s * 1.1 + k) + (k % 2 ? Math.PI : 0); p.sp = .5; const c = Math.cos(p.ry), e = Math.sin(p.ry), q = t.about(kind).torch; F.set(fi, p.x + q[0] * c + q[2] * e, p.y + q[1] - .05, p.z - q[0] * e + q[2] * c, .34); } }); }
     /* in the middle an old man with eight: one in each hand, five or six in the air, and none touches another (Sukkah 53a) */ t.one("dancer3", D.x, D.y, D.z, Math.PI / 2, { led: true, size: 1, move(p, s) { p.ry = Math.PI / 2 + .3 * Math.sin(s * .7); p.y = D.y; } });
     const fly = []; for (let k = 0; k < 8; k++) { const fi = i++; fly.push(s => { const q = s * .55 + k / 8, u = q % 1, side = (Math.floor(q) + k) % 2 ? 1 : -1; F.set(fi, D.x + .15, D.y + 1.75 + 10 * u * (1 - u), D.z + side * (.5 - u), .30); }); }
