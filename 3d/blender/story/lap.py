@@ -6,7 +6,7 @@ from sdf import *
 from scipy.ndimage import gaussian_filter
 HERE = os.path.dirname(os.path.abspath(__file__)); BONES = ('hips', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR')
 SAME = dict(atarahand='atara', grandpahand='grandpa', shappirahand='shappira', shappira17hand='shappira17')          # (the same body, its picture spent on the hands)
-WHO = dict(atara=('kneel', 'heels', 'lie'), hadas=('kneel', 'floor', 'bench', 'lie'), grandpa=('bench', 'heels', 'wide', 'lie'), chanan=('heels', 'kneel', 'lie'), meryt=('heels', 'kneel'), senbi=('kneel', 'heels'), neighbor=('heels', 'kneel', 'lie'), neighborman=('heels', 'lie'), mother=('kneel', 'heels', 'bench', 'lie'), father=('heels', 'kneel', 'bench'), miriam=('kneel', 'heels', 'bench'), yose=('heels', 'kneel', 'bench'), elazar=('bench', 'heels'), elazar25=('heels', 'bench', 'kneel'), mama=('kneel', 'heels', 'bench', 'lie'), miriam18=('kneel', 'heels', 'bench', 'lie'), shimon=('heels', 'bench'), shimonold=('heels', 'bench'), shimonpots=('bench', 'heels'), yose1=('sits', 'held'), shappira=('kneel', 'heels', 'bench'), shappira17=('kneel', 'heels', 'bench', 'lie'))
+WHO = dict(atara=('kneel', 'heels', 'lie'), hadas=('kneel', 'floor', 'bench', 'lie'), grandpa=('bench', 'heels', 'wide', 'lie'), chanan=('heels', 'kneel', 'lie'), meryt=('heels', 'kneel'), senbi=('kneel', 'heels'), neighbor=('heels', 'kneel', 'lie'), neighborman=('heels', 'lie'), mother=('kneel', 'heels', 'bench', 'lie'), father=('heels', 'kneel', 'bench'), miriam=('kneel', 'heels', 'bench'), yose=('heels', 'kneel', 'bench'), elazar=('bench', 'heels'), elazar25=('heels', 'bench', 'kneel'), mama=('kneel', 'heels', 'bench', 'lie'), miriam18=('kneel', 'heels', 'bench', 'lie'), shimon=('heels', 'bench'), shimonold=('heels', 'bench'), shimonpots=('bench', 'heels'), yose1=('sits', 'held'), oldman=('heels',), maid=('heels',), somewoman=('heels',), someman=('heels',), shappira=('kneel', 'heels', 'bench'), shappira17=('kneel', 'heels', 'bench', 'lie'))
 half = lambda X: X[np.unique(np.append(np.arange(0, len(X) - 1, 2), len(X) - 1))][:, ::2]; FRAMES, REST, BACK = 5, 50, .125                       # how slowly they get down (frames a step), how long the cloth may settle
 STICK = dict(heels=(6., 14.), wide=(6., 14.), floor=(6., 14.), lie=(12., 1.))          # how the cloth holds on to the legs and to the ground
 def tube(a, b, ra, rb, n=14, m=5):
@@ -79,6 +79,21 @@ def shaded(X, N, T, extra):
     for a in range(SH.AZ):
         for e in range(SH.EL): el = np.arcsin((e + .5) / SH.EL); az = (a + r.uniform(-.35, .35, len(X))) * 2 * np.pi / SH.AZ; d = Nf * np.sin(el) + (Tf * np.cos(az)[:, None] + Bf * np.sin(az)[:, None]) * np.cos(el); hz[:, a] += (R.intersects_first(X + Nf * .3 + d * .12, d) >= 0) / SH.EL
     return ao, np.round(np.clip(hz, 0, 1) * 255).astype(np.uint8)
+def clear(X, pts, room):
+    """the cloth fell over plain tubes, the leg one sees is thicker at the calf: where it would look through, the robe steps out, and its neighbours half as far"""
+    from scipy.spatial import cKDTree; P0, N0 = pts; t = cKDTree(P0); soft = lambda D: np.stack([gaussian_filter(D[..., c], (1.2, 1.2), mode=('nearest', 'wrap')) for c in range(3)], -1)
+    for turn in range(3):
+        d, i = t.query(X, k=5); n = N0[i].mean(-2); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-6; sd = ((X - P0[i].mean(-2)) * n).sum(-1); D = n * np.where(d[..., 0] < 5., np.clip(room - sd, 0, 3.5), 0)[..., None]; s_ = soft(D); X = X + np.where(np.abs(D) > np.abs(s_), D, s_)
+    return X
+def bare(p, D, n=12):
+    """the shins and feet as they are in this pose: many points on the skin, and which way is out"""
+    m, b = SH._open(p); arr = lambda q: np.frombuffer(b, m['buf'][q][2], m['buf'][q][1], m['buf'][q][0]); X = arr('pos').reshape(-1, 4)[:, :3] / m['q']; bi = arr('bi').reshape(-1, 4); bw = arr('bw').reshape(-1, 4) / 255.; T = arr('idx').reshape(-1, 3); own = np.zeros(len(X), bool)
+    for q, r in m['parts'].items():
+        if q.startswith('foot'): own[r[0]:r[0] + r[1]] = True
+    T = T[own[T].all(1)]
+    if not len(T): return None
+    A = np.stack([(lambda M: np.c_[M[:3, :3], M[:3, 3] * 100 - M[:3, :3] @ np.array(at)])(D[b_]) if b_ in D else np.eye(4)[:3] for b_, _, at in m['bones']]); Y = np.einsum('ij,ijkl,il->ik', bw, A[bi], np.c_[X, np.ones(len(X))]); P0 = Y[T]; N = np.cross(P0[:, 1] - P0[:, 0], P0[:, 2] - P0[:, 0]); ok = np.linalg.norm(N, axis=1) > 1e-4; P0, N = P0[ok], N[ok] / np.linalg.norm(N[ok], axis=1)[:, None]; w = np.random.default_rng(4).dirichlet((1, 1, 1), n)
+    return np.einsum('sv,tvk->tsk', w, P0).reshape(-1, 3), np.repeat(N, n, 0)
 def make(who, out, poses=None):
     import make as MK; spec = MK.PEOPLE[who]; BP = spec.get('body', {}); f = B.body(BP); fna = B.body(BP, arms=False); J = dict(f.J); k = J['k']; meta, _ = SH.read(f'{out}/{who}_m.person'); bn = {b: np.array(c) for b, _, c in meta['bones']}; J['hips0'] = bn['hips']; pc = P.pieces(spec)
     X0 = P.cached('skirt', *pc['skirt']); sk = {**P.DEF['skirt'], **spec['clothes']['skirt']}; rest = rest_of(J, k, fna, X0, **{q: w for q, w in sk.items() if q in ('waist', 'hem', 'full')}); W_ = json.loads(subprocess.run(['node', HERE + '/poses.mjs', f'{out}/{who}_m.person'], capture_output=True, text=True).stdout); order = [b[0] for b in meta['bones']]; ix = {b: i for i, b in enumerate(order)}; fat = float(np.clip(BP.get('limb', 1.), .85, 1.15)); res = {}
@@ -87,7 +102,7 @@ def make(who, out, poses=None):
         key = [who, pose, path, STICK.get(pose), hashlib.md5((inspect.getsource(drape) + inspect.getsource(legs) + inspect.getsource(tube) + str((FRAMES, REST))).encode()).hexdigest(), pc['skirt'][0]]
         def run():          # (half the threads: a quarter of the time, and linen this coarse has no smaller folds)
             Hs = [np.array(p['hips'], float).reshape(4, 4).T for p in path]; return drape(half(X0) + [0, up_, 0], half(rest), Hs, [lying(path[-1], J, k, fna, fat)] * len(path) if pose == 'lie' else [legs(p, J, k, fna, fat) for p in path], REST, stick=STICK.get(pose, (2.5, 2.)), back=pose == 'lie')
-        X = P.cached('lap', key, run) - [0, up_, 0]; X = np.stack([gaussian_filter(X[..., c], (.8, .8), mode=('nearest', 'wrap')) for c in range(3)], -1); X[..., 1] = np.maximum(X[..., 1], .25 if pose not in ('lie', 'held') else -60); X[..., 2] = np.maximum(X[..., 2], -9.7) if pose == 'lie' else X[..., 2]; res[pose] = X
+        X = P.cached('lap', key, run) - [0, up_, 0]; X = np.stack([gaussian_filter(X[..., c], (.8, .8), mode=('nearest', 'wrap')) for c in range(3)], -1); X[..., 1] = np.maximum(X[..., 1], .25 if pose not in ('lie', 'held') else -60); X[..., 2] = np.maximum(X[..., 2], -9.7) if pose == 'lie' else X[..., 2]; pts = bare(f'{out}/{who}.person', {b: np.array(q, float).reshape(4, 4).T for b, q in W_[pose]['down'].items()}) if pose != 'lie' else None; X = clear(X, pts, .7 * k) if pts else X; X[..., 1] = np.maximum(X[..., 1], .25) if pose not in ('lie', 'held') else X[..., 1]; res[pose] = X
     for tail, su, sv in (('_c', 1, 1), ('', 2, 2)):
         parts, m = [], dict(q=P.Q, buf={}, poses={}); acc = {q: [] for q in ('pos', 'nrm', 'uv', 'bi', 'bw', 'hz', 'open', 'idx')}; n0 = i0 = 0
         for pose, X in res.items():
