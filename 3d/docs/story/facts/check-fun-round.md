@@ -150,7 +150,7 @@ Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md
 
 1. **The jug has a parable.** One leaves the sukkah when rain would spoil the porridge; it's like a servant who comes to pour for his master and gets the jug in his face (Mishnah Sukkah 2:9). That's Elazar, the ladder and the potter's lunch. The potter, dripping, holding his bowl, needs no line.
 2. **Yose on Abba's shoulders.** "Which child is too small? One who can't ride up to Har HaBayis on his father's shoulders" (Mishnah Chagigah 1:1). It's already our picture for "time to go"; now it has a source.
-3. **A funeral for the grasshopper.** Rabbi Yehudah isn't worried that a child will eat it: if it dies, he holds a eulogy for it (Shabbos 90b). Shappira, very solemn, for ten seconds. Then it hops.
+3. **A funeral for the grasshopper.** Rabbi Yehudah isn't worried that a child will eat it: if it dies, he holds a eulogy for it (Shabbos 90b). Shappira, very solemn, for ten seconds. Then it hops. *(But no eulogies on Chol HaMoed: see F7.)*
 4. **The baker's piece.** A baker takes one part in 48 as challah (Mishnah Challah 2:7), and it goes to a Kohen. A quiet reason why a Kohen's boy knows this oven. Never the burned loaf and never a joke: it's holy and eaten in purity.
 5. **The firstborn asked.** That Shabbos they came, were told, and went to their fathers and to Pharaoh, who wouldn't listen (Tosafos, Shabbos 87b). One line of Paser's through the wall on Monday: "My father says it's nothing."
 6. **Two lambs, truly.** The Mishnah has a whole case about a group whose lamb got lost, and then there are two (Pesachim 9:9). It's a later law, but it makes our mix-up a real worry and not only a gag.
@@ -161,20 +161,25 @@ Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md
 
 # F. The new lines: Egypt and the sea
 
-*Second round. Read: `script/1-fun-lines.md` and `script/1-sea-lines.md`. Opened in Hebrew or Aramaic again unless it says otherwise.*
+*Second round. Read: `script/1-fun-lines.md` and `script/1-sea-lines.md`. Opened in Hebrew or Aramaic again unless it says otherwise. The state is ab070da19, with part A and B already worked in. That's done well: laundry, the bread, the rain, the shore, the desert uncle, the flags and Paser's father are all right now, and I have nothing left to say about them.*
 
 ## F1. Change
 
 | # | Line | Verdict | Why | Change |
 |---|---|---|---|---|
 | F1 | **Sea 5, the water opens at Atara's last step**, with only Grandpa and the family seen going in | **the big one** | It makes our family the ones the sea opened for. The Gemara gives that step to Binyamin or Nachshon (Sotah 37a). | Before she's in to the belt, one sees heads far ahead, already in up to the nose. The sinking starts **out there** and comes toward us; her step is only when it arrives. If she stands still, it comes all the same. |
-| F2 | **10.2** "We'd hear them." On the empty beach nobody sees anything | **against the pasuk** (A6) | "Israel saw" (14:30). Rashi there: just so they'd stop asking 10.1. | 10.1 is excellent, it's nearly Arachin 15a. Then the woman looks along the shore: "**They didn't. …Turn her round.**" Uri turns Noa's head to him. We see only faces. |
-| F3 | **T3** Noa's arm "in the wall **up to the shoulder**" | **wrong picture** | A six-year-old's arm is longer than a wall is thick. It would be in the room where he's lying dead. | Up to the elbow. Her hand lies **inside** the hole. |
-| F4 | **10.13 and the end:** her timbrel, hundreds of timbrels, and only then the men draw breath | **order turned round** | 15:1 the men, 15:20 the women after them. So also Tehillim 68:26 as SR 23:7 reads it: singers first, then those who play, among girls with timbrels. | She strikes it **once**, to try it, and is startled. Quiet. Far off the men draw breath. Black. The hundreds come in the black. |
-| F5 | **2.4** the husband "has Atara by the sleeve" | **will be stumbled over** | A strange man holds a married woman by her clothes. | He steps in her way, or catches the strap of the basket. The line stays. |
-| F6 | **4.1, 5.1** "He says tomorrow!" "He says walk." | **can be misheard** | Without a name a child may think Hashem is being quoted. We give Him no words. | The first time by name: "**Moshe says tomorrow!**" After that "he" is clear. |
-| F7 | **8.3** Noa: "Can I have some?" | **small** | No law stands against it. But seeds and a baby don't go together, and a child will copy it. | The baby gets juice squeezed onto a finger or cloth; the seeds go to Noa. |
-| F8 | "**A week later**" on the glass | **a day or two too many** | Out on the 15th; this evening is the 20th (Rashi 14:5: chased on days five and six, into the sea on the night of the seventh). | "Six days on the road." 1.3 "walking all week" can stay, he's grumbling. |
+| F2 | **10.13 and the end:** her timbrel, hundreds of timbrels, and only then the men draw breath | **order turned round** | 15:1 the men, 15:20 the women after them. So also Tehillim 68:26 as SR 23:7 reads it: singers first, then those who play, among girls with timbrels. | She strikes it **once**, to try it, and is startled. Quiet. Far off the men draw breath. Black. The hundreds come in the black. |
+| F3 | **2.4** the husband "has Atara by the sleeve" | **will be stumbled over** | A strange man holds a married woman by her clothes. | He steps in her way, or catches the strap of the basket. The line stays. |
+| F4 | **4.1, 5.1** "He says tomorrow!" "He says walk." | **can be misheard** | Without a name a child may think Hashem is being quoted. We give Him no words. | The first time by name: "**Moshe says tomorrow!**" After that "he" is clear. |
+| F5 | **8.3** Noa: "Can I have some?" | **small** | No law stands against it. But seeds and a baby don't go together, and a child will copy it. | The baby gets juice squeezed onto a finger or cloth; the seeds go to Noa. |
+| F6 | "**A week later**" on the glass | **a day or two too many** | Out on the 15th; this evening is the 20th (Rashi 14:5: chased on days five and six, into the sea on the night of the seventh). | "Six days on the road." 1.3 "walking all week" can stay, he's grumbling. |
+
+**And two in the changed Jerusalem lines (`2-fun-lines.md`)**
+
+| # | Line | Verdict | Why | Change |
+|---|---|---|---|---|
+| F7 | **H31** the grasshopper's eulogy | **my own find, and I missed something** | Eulogies aren't held on Chol HaMoed (SA 547:1). Over a grasshopper it's a game and breaks nothing, but a teacher will think of it at once. | Use it: after H31, Ima, without looking up: "**No eulogies on Chol HaMoed!**" It has the shape of L13. Then it hops. |
+| F8 | **R6** and the race: "blankets on a line" | **looks like laundry** | An hour after "No laundry on Chol HaMoed!" there's a line full of cloth. | Hung up as screens between the sleepers, dry, thick, one by one. Not a washing line. |
 
 ## F2. Tone: where a teacher or parent may stop
 
@@ -183,9 +188,10 @@ Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md
 | **10.3** "HA! Come and count my bricks NOW!" | **Keep.** The daily number is 5:18–19. He isn't wrong: Israel is about to sing. Against "don't rejoice when your enemy falls" (Mishlei 24:17) the Gemara lets Mordechai answer that this was said of Israel (Megillah 16a). And a midrash gives another reason why the angels had to be silent that night: Israel itself was still in danger (SR 23:7). But he has to stop because he's crying or out of breath, **not** because the silence shames him. Nobody looks at him. |
 | **10.4 to 10.11** Atara talks to Meryt | **Keep, it's the best thing in it.** She mourns no army. It has a pasuk: don't loathe an Egyptian, you were a stranger in his land (Devarim 23:8). Rashi: even though they threw your boys into the river, they took you in when times were hard. Put that on the page. |
 | **Paser, a boy one loves**, and dead in the morning | **Keep, and explain nothing.** A teacher will know Rashi on 11:5 and 12:29: the others were struck, too, because they made Israel work or were glad of its pain. Meryt and Paser are ours and did neither, so no line may ask "why him?" as a charge, or answer it. The sentence for the page is in G. |
-| **T3, R1, R5** | Right: she doesn't know, nobody hints, no joke. |
+| **W29, T3, R1, R6** | **Right.** "My father says it's nothing" is Tosafos, Shabbos 87b, in a child's mouth. Nobody explains it, nobody jokes afterward. |
+| **10.1, 10.2 and the faces** | **Right now.** 10.1 is nearly word for word the fear in Arachin 15a, and what they then see is the answer (Rashi 14:30). |
 | **5.3 to 5.7** Binyamin, Yehuda, "Since when can he swim?" "…He can't." | **Keep.** Both opinions (Sotah 36b–37a), nobody's name, and the joke turns into fear by itself. The people round us are of our own tribe, because each had its own way (PRE 42). So don't let anybody say which tribe we are, and 5.3 to 5.5 are shouted about people farther along. |
-| **5.8 to 5.12** Grandpa walks in | **Keep, with F1.** "He said walk" is the whole of 14:15. Grumpy is right. A hero would be wrong. |
+| **5.8 to 5.12** Grandpa walks in | **Keep, with row F1.** "He said walk" is the whole of 14:15. Grumpy is right. A hero would be wrong. |
 | **6.1** "Mud. I put my sandals on for MUD." | **Better than the sample.** In SR 24:1 it's a complaint, and here it is one. |
 | **7.3** "…That's my POT." | **I'd cut it.** It's funny, and it breaks the one picture that needs silence. The sister alone is enough. |
 | **7.5, 7.8** the crooked block; "Not yet." | **Doubtful.** It can sound as if there must be a flaw in it. "Not yet" keeps looking. I'd let him end it: "**No.** …There isn't one." |
@@ -194,8 +200,8 @@ Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md
 | **T2** "There's not a scratch on him." | **Keep.** He's proud that it's whole (12:5). No smile. |
 | **The lamb's out** (L1 to L18) | **Keep.** The fun is on Monday, about Uri; on Wednesday there's none. The lamb is never the joke, and nobody laughs at the korban. |
 | **L11** "…Good afternoon", through her teeth | **Keep.** Tur 430. She isn't laughed at either. |
-| **F2, F13, F14** Grandpa promises, loses, says "Tomorrow" | **Keep M8, always, if she won.** One shouldn't promise a child something and not give it, because that teaches lying (Sukkah 46b). He does pay, two days later: "I lost. Fair and square." That turns a slip into a lesson. |
-| **F4** "I'm too old to cheat." · **1.2** "It just lies there." | Fond, not rude. Fine. |
+| **Lines F2, F13, F14 (Egypt)** Grandpa promises, loses, says "Tomorrow" | **Keep M8, always, if she won.** One shouldn't promise a child something and not give it, because that teaches lying (Sukkah 46b). He does pay, two days later: "I lost. Fair and square." That turns a slip into a lesson. |
+| **Line F4 (Egypt)** "I'm too old to cheat." · **1.2** "It just lies there." | Fond, not rude. Fine. |
 | **C1 to C9**, the round in the cellar | It's in the days of Av, when one is less merry (Mishnah Taanis 4:6). Whispered and short: fine. No laughing out loud. |
 
 ## F3. The sources they name
@@ -206,7 +212,7 @@ Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md
 | "That's how it STARTED!" one frog | Sanhedrin 67b; Rashi 8:2 | right; one opinion there says it whistled for the others |
 | Frogs in houses, beds, dough; then only in the river | 7:28–29; 8:5 | right |
 | Onions | Bamidbar 11:5 | right |
-| Through her teeth | Tur 430 | right; what the firstborn heard is still missing (B7), so say "ours" for Paser and Meryt not knowing on Monday |
+| Through her teeth | Tur 430 | right |
 | Six months without work | Rosh Hashanah 11a | right |
 | Food through the wall on Monday | 12:15; Pesachim 96b | no trouble: chametz was only forbidden from the 15th, and in Egypt for one day |
 | The hand that night | Mishnah Pesachim 7:12; 12:22 | right, inside the wall |
@@ -246,15 +252,13 @@ Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md
     "Israel left on a Thursday (Shabbos 87b; another opinion there says Friday). So the lamb came into the house on Shabbos, the tenth (Tosafos there; Tur, Orach Chaim 430), and Monday is the twelfth.",
     "A lamb without a blemish (Shemos 12:5), looked over for four days (Rashi on 12:6). Uri is more careful than he'd have to be: a scratch isn't a blemish (Bechoros 41a).",
     "The neighbors saw the lambs, and it set their teeth on edge, but they couldn't say a word (Tur, Orach Chaim 430).",
+    "On that Shabbos the firstborn of Egypt asked what the lambs were for, and they were told. They went to their fathers and to Pharaoh, and nobody listened (Tosafos, Shabbos 87b).",
     "The frogs came into the houses, the beds and the dough, and afterward stayed only in the river (Shemos 7:28–29, 8:7). It began with a single one, says a midrash (Sanhedrin 67b).",
     "Mothers hid their little boys in holes (Shir HaShirim Rabbah 2:15). Moshe was hidden for three months (Shemos 2:2).",
     "Onions: people still talked about them in the desert (Bamidbar 11:5).",
     "Did men and boys cover their heads? In Egypt we don't know of it. The pictures from that time show most men at work bareheaded, and a white cloth where the chaff flies.",
-], ours: "The loose brick, all three games, the chase, and that Grandpa was one of the hidden boys. A midrash tells that the firstborn of Egypt had already asked on Shabbos what the lambs were for, and were told (Tosafos, Shabbos 87b). That Paser hasn't heard is ours." },
+], ours: "The loose brick, all three games, the chase, that Grandpa was one of the hidden boys, and that Paser was one of the firstborn who asked." },
 ```
-
-**Change, "3. Asking":** add
-`"The firstborn heard what was coming, went to their fathers and to Pharaoh, and nobody listened to them (Tosafos, Shabbos 87b)."`
 
 **Change, "6. Everybody stands":** instead of "Nobody goes out of the door (12:22)."
 `"Nobody goes out of the door (Shemos 12:22). The thickness of the wall still counts as inside, says the Mishnah about the lamb's meat (Pesachim 7:12). That's why the two hands meet in the wall."`
@@ -335,8 +339,8 @@ add
     "In the middle of the festival you don't do laundry (Moed Katan 3:2). You may get wet, though.",
     "Rain on Sukkos was a bad sign. It was like a servant who comes to pour a drink for his master and gets the jug in his face (Sukkah 2:9; Taanis 1:1).",
     "A visitor from Athens who tries riddles on people in Jerusalem and always loses: the midrash has many of these (Eichah Rabbah 1:5–13). The cheese and the eggs, the salt, the mortar and the thread of sand are from there.",
-    "Children did play with a live grasshopper. Rabbi Yehudah says so, and if it dies, the child holds a eulogy for it (Shabbos 9:7; 90b).",
-    "No sheep or goats were raised in the settled land, only out in the desert, and no hens in Jerusalem (Bava Kama 79b).",
+    "Children did play with a live grasshopper. Rabbi Yehudah says so, and if it dies, the child holds a eulogy for it (Shabbos 9:7; 90b). Real eulogies aren't held in the middle of the festival (Orach Chaim 547:1).",
+    "No sheep or goats were raised in the settled land, only out in the desert, and no hens in Jerusalem (Bava Kama 79b). Elazar's uncle lives out there.",
     "Girls threw a ball from hand to hand (Koheles Rabbah 12:11), and women rolled nuts (Eruvin 104a).",
     "Which boy still counts as too small to go up? Beis Shammai say: one who can't ride there on his father's shoulders (Chagigah 1:1).",
     "Did they cover their heads? Men sometimes did and sometimes didn't, women always, and boys never, says the Gemara (Nedarim 30b). What religious men and boys do today grew later: \"Cover your head, so that the fear of Heaven will be on you\" (Shabbos 156b).",
