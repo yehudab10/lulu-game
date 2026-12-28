@@ -12,7 +12,7 @@
 
 A small round piece of limestone with a hole in it, the size of a walnut cut in half. It is the weight of a hand spindle: it keeps the stick turning while wool becomes thread. For thousands of years almost every house had one, until machines did it. It isn't holy, it isn't worth anything, and nobody has ever stolen it. That is how it's still here.
 
-It is also a bad one. Whoever made the hole missed the middle, so it limps: *tk, t-tk*. Every woman who had it complained, and every one learned to spin with the limp.
+It is also a bad one. The hole isn't in the middle, so it limps: *tk, t-tk*. Every woman who had it complained, and every one learned to spin with the limp.
 
 At home in Midwood it hangs on the cord of Ima's kitchen shade. When there's a wind it knocks on the window frame. Nobody hears it any more.
 
@@ -22,7 +22,7 @@ Every chapter but one leaves a mark on the stone. When Lulu picks it up the mark
 
 | | She | She wants | The choice that can't be made well | Mark |
 |---|---|---|---|---|
-| 1 Egypt | **Atara** hauls straw | her old father to put on his sandals. He's been told "tomorrow" before | the grandmother of the woman next door once saved Atara's father, when he was a baby. Tonight that woman is at the door with her own eldest boy | the hole, made in the dark |
+| 1 Egypt | **Atara** gathers straw | her old father to put on his sandals. He's been told "tomorrow" before | the grandmother of the woman next door once saved Atara's father, when he was a baby. Tonight that woman is at the door with her own eldest boy | the hole, and the piece that's missing at one side |
 | 2 Jerusalem | **Shappira**, a baker's daughter | to feed her brother without the street smelling bread | there's a way out for two, and three of them know about it | one side burned black |
 | 3 Spain | **Oro**, a shoemaker's wife | everybody she loves at one table | what to tell her mother, on the last night | a knife scrape |
 | 4 Kishinev | **Golda** sells buttons and eggs | to get four people across one courtyard | the door that opens isn't the one that promised, and it opens for two | a groove, from a cord |

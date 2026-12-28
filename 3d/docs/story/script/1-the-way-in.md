@@ -12,6 +12,8 @@ The kitchen in here is the story's own copy of Ima's kitchen. Nothing that happe
 
 **A Sunday night in the fall. Ima's kitchen, every light on.** The painters come tomorrow at eight. Everything has to come off the walls. Ima is on a chair, on the phone. Abba stands behind the fridge. Dina is under the table with a flashlight. Bubbe is at the table peeling potatoes for tomorrow, when nobody will be able to use the kitchen. The radio is on, the clock is loud, the fridge hums, somebody is honking on Avenue M.
 
+Abba wears a kippah.
+
 The game is as it always is: quick, noisy, funny. The player walks about with Lulu and gets things put in her hands.
 
 > **IMA** *(phone)*: No, white. WHITE. What do you mean, which white?
@@ -109,6 +111,8 @@ The player lifts the hand.
 *(Chapter 3, scene 1 begins with the same movement: the stone on its stick now, turning. She already knows how.)*
 
 **If she can't make it spin:** every try runs a bit longer than the one before, whatever she does. By the fifth it goes by itself. If she puts the controller down, Lulu's finger pushes it.
+
+*(That's the way into chapter 3. **The first time it goes to Egypt:** the flowers turn into trodden earth and straw, the stone falls over and has no hole yet, and a lamb's nose takes it away. The picture and the first line are in `1-egypt.md`.)*
 
 ## 4. Which chapter?
 

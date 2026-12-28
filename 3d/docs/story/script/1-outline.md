@@ -1,6 +1,6 @@
 # Chapter 1 · Atara
 
-*An outline, about two pages. Players begin here. No script until the owner and a rabbi have seen it.*
+*The outline it began with. The script is `1-egypt.md`; where the two differ, the script is right.*
 
 **Where and when.** Egypt, the last day and the last night, up to first light. A row of mud-brick houses where slaves live wall to wall with poor Egyptians. No Pharaoh is named, no date shown, no pyramids. Moshe and Aharon aren't seen or heard. One hears of them as neighbors do: "They were with the king again." "And?" "And now we get no straw."
 
