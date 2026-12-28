@@ -10,13 +10,13 @@ export async function playHome(G, b, X, toys) {
         { at: [1.95, -3.0], near: 1.1, t: "Help Abba bake", play: "oven", o: {}, hush: true },
     ];
     const settle = () => { G.camera.turn(G.her.face); G.shot(null, 0.8); G.walk(true); };
-    let idle = 0, all = 0, called = 0, since = 0, end = false, x0 = G.her.x, z0 = G.her.z, picked = null; settle();
+    /* (the light goes ahead of her: through the yard door, past the table, to the street) */ const on = () => { const { x, z } = G.her; return x > 7.1 ? [6.5, -4.0] : x > 2.7 && z < -2.4 ? [2.4, -4.1] : DOOR; }; let shown = false, idle = 0, all = 0, called = 0, since = 0, end = false, x0 = G.her.x, z0 = G.her.z, picked = null; settle();
     while (!end) {
         picked = null; await G.until(dt => {
             K.step(dt); all += dt; since += dt; const moved = Math.hypot(G.her.x - x0, G.her.z - z0) > 0.05 || X.hold.down || Math.hypot(X.input.moveX, X.input.moveY) > 0.2; x0 = G.her.x; z0 = G.her.z; idle = moved ? 0 : idle + dt;
             const n = WHAT.map(w => ({ w, q: Math.hypot(G.her.x - w.at[0], G.her.z - w.at[1]) })).filter(n => n.q < n.w.near).sort((p, q) => p.q - q.q)[0]; if (n) G.offer("use", n.w.t, () => { picked = n.w; }); else G.unoffer("use");
             // (Abba stands at the door, in thought already up there)
-            if (!called && idle > IDLE || called && since > CALLS) { called++; since = 0; K.say(called % 2 ? "H28" : "H30", "happy:.7"); if (called === 1 && idle > IDLE) G.mark = DOOR; } else if (called === 1 && idle > 3.2 && since > 3.2 && since - dt <= 3.2) K.say("H29", null); if (called && idle > IDLE + LAST) end = true;
+            if (!called && idle > IDLE || called && since > CALLS) { called++; since = 0; K.say(called % 2 ? "H28" : "H30", "happy:.7"); if (called === 1 && idle > IDLE) shown = true; } else if (called === 1 && idle > 3.2 && since > 3.2 && since - dt <= 3.2) K.say("H29", null); if (shown) G.mark = on(); if (called && idle > IDLE + LAST) end = true;
             if (Math.hypot(G.her.x - DOOR[0], G.her.z - DOOR[1]) < 0.95) end = true; return end || picked;
         });
         G.unoffer("use"); G.mark = null; if (!picked) break;
