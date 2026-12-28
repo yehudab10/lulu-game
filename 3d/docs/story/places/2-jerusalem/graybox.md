@@ -20,6 +20,7 @@ Metres; x east (down the lane), z south, y up. Same form as Egypt's.
 | `salt` / `eat` | 1 to 9 / 9 | the bowl on the counter; later on the ground of the courtyard, with the bread |
 | `good` | 1 to 4 | bread, dough, the shutter as a shelf, the glow |
 | `shut` | 5 to 9 | shutters down, a ceiling, the door a hand's breadth open and its line of light |
+| `morning` | 5 | the back door a crack open, its thin line of sun, one grain |
 | `sukkah` / `holes` | 1 and 4 / 9 | the sukkah on the roof; later only the holes of its poles |
 | `wash` | 2 | washing, huts of leaves on the roofs |
 | `hill_way` | 6 | only for the camera `steps`: the far wall and the block |
@@ -31,7 +32,7 @@ A camera may also `hide` blocks (only `steps` does).
 
 ## What stands on the hill
 
-`hill_card` (piece `roof`) and `card` (set `hill_way`) are **a blank flat card. There is no shape of the Beis Hamikdash in the game's files, and none is to be made.** A painted picture hangs on the card later: what it shows, and by how much its measures are changed, is in [view.md](view.md). The wall and the royal hall behind the roof are boxes at a third of their size, a third as far. Nobody can walk there. The true measures stay in [measures.md](measures.md), for learning.
+`hill_card` (piece `roof`) and `card` (set `hill_way`) are **a blank flat card. There is no shape of the Beis Hamikdash in the game's files, and none is to be made.** A painted picture hangs on the card later: what it shows, and by how much its measures are changed, is in [view.md](view.md), its outline in [outline.json](outline.json). The wall and the royal hall behind the roof are boxes at a third of their size, a third as far. Nobody can walk there. The true measures stay in [measures.md](measures.md), for learning.
 
 ## Where the box differs from the town
 

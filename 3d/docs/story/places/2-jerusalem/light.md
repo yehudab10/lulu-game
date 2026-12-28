@@ -14,14 +14,14 @@ Hours are sun hours, 12 = the sun due south. The lane runs west to east, downhil
 | 4 | 18:36 | sun 7° below; **no moon yet** | really dark, one clay lamp. Then the light comes |
 | 4 roof | 20:00 | the moon has just risen in the east | it may stand low, to the right of the House. Smaller than the light beside it |
 | 4 end | 4:50 | moon 51°, southwest | the lamps go out and it isn't pitch dark: gray moonlight, then the script's black |
-| 5 | morning to noon | 29° to 78° | see below, "the line" |
+| 5 | 7:30 | 29°, due east | see below, "the line" |
 | 6 | 17:00 | 22°, in the west | **behind her on the way out, in her face on the way home**, dusty |
 | 7 | 22:00 | the moon is just going down | hardly any light: the open back door is a little less black than the wall |
 | 9 | from 19:25 | half to three-quarter moon, 32° up in the south | it's there all through the scene, white and small. **Leave it out of the picture;** the golden light is far stronger |
 | 10 | 2:30 | **the moon has set at midnight** | Shimon: "It'll never be better than tonight." It's true, and nobody has to say why |
 | 10 field | 4:10, 5:20 | 12° below; 1.5° up in the east-northeast | an hour of gray, then the sun from one side and the fire from the other |
 
-**The line (scene 5).** The front door looks south. In August the sun is so high at noon that it reaches **half a metre** into the shop, never farther. So the white line is mostly the bright lane itself, seen through the gap, and its shine on the floor. It may be painted a little longer than true. For the last picture, the line on the wall with one grain in it, there's a better one: **the back door looks east, and at half past seven the sun really comes 3.7 m in through its crack.**
+**The line (scene 5).** The front door looks south. In August the sun is so high at noon that it reaches **half a metre** into the shop, never farther. So the white line is mostly the bright lane itself, seen through the gap, and its shine on the floor. It may be painted a little longer than true. It is early morning. The last picture is a second line: **the back door looks east, and at half past seven the sun really comes 3.7 m in through its crack,** thin, along the floor, with one grain in it (set `morning`, camera `grain`).
 
 ## The nine pictures
 
