@@ -739,7 +739,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **SHAPPIRA:** Not now, Miriam.
 > **SHIMON:** It doesn't have to be tonight.
 
-*From:* people hid in the drain under the street (the excavations) · guests shut in at Pesach (War VI.9.3) · the Roman wall round the city, with guards (V.12.2) · Rabban Yochanan ben Zakkai got out, and Yavneh (Gittin 56a–b). *Ours:* the way out. Nobody is known to have got out like this.
+*From:* people hid in the drain under the street (the excavations) · guests shut in at Pesach (War VI.9.3) · the Roman wall round the city, with guards (V.12.2) · Rabban Yochanan ben Zakkai got out, and Yavneh (Gittin 56a–b). *Ours:* the way out, with its last iron bar, the hole and the room for two. Nobody is known to have got out like this.
 
 ---
 
@@ -781,6 +781,8 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **IMA:** There's still wheat in the jar.
 > **SHAPPIRA:** Ima…
 > **IMA:** Your brother's starving. Get the sieve.
+
+*(Never cut this line or "But our lamp's empty": together they're the reason why they may use that light.)*
 
 👁 The sieve on the ground, all the wheat that's left, in the golden light from the fire.
 
