@@ -160,7 +160,10 @@ async function begin(chapter) {
 }
 
 /** Take the map that is up down, whole. → is the page as it was before it? */
+/* close-ups somebody walked away from that are still fetching: on a slow machine that outlasts the next map as well, and what they bring by then is theirs, not its */
+let trail = 0;
 function strike(loose = false) {
+    loose = loose || trail > 0;
     if (!cur) return true; const id = cur.id, C = cur; cur = null; try { C.end(); } catch (e) { console.error("[story] end of", id, e); } plain(); const r = ledger.close(id); renderer.renderLists.dispose(); (loose ? T.loose : T.swept).push(...r.swept.map(s => `${id}: ${s}`)); T.left += r.left; if (r.swept.length && !loose) console.warn(`[story] ${id} left ${r.swept.length} thing(s) behind (freed now): ${r.swept.slice(0, 5).join(", ")}`);
     const m = renderer.info.memory; T.after = { geo: m.geometries, tex: m.textures, prog: renderer.info.programs ? renderer.info.programs.length : 0 }; return !r.left && m.textures <= 3 && m.geometries <= 3;
 }
@@ -171,7 +174,7 @@ let bound = null;          // (the map she is on her way to)
 async function go(id, stood = null) {
     if (busy) { after = [id, stood]; return; } busy = true;
     try {
-        if (!MAPS[id]) throw new Error(`no map "${id}"`); if (!stood) { S.at = { map: id }; write(); } fadeAt = fadeTo = 1; paint(); bound = id; const loose = !!(cur && cur.close) && await cur.close.quit(), clean = strike(loose); if (!clean && T.maps.length) return again("something of the last map is still here");
+        if (!MAPS[id]) throw new Error(`no map "${id}"`); if (!stood) { S.at = { map: id }; write(); } fadeAt = fadeTo = 1; paint(); bound = id; const near = cur && cur.close, loose = !!near && await near.quit(); if (loose) { trail++; near.done.finally(() => trail--); } const clean = strike(loose); if (!clean && T.maps.length) return again("something of the last map is still here");
         // (spots that come with a file are only known once it's there: then the check leaves them out)
         const m = await insist(MAPS[id]), as = m.default, sc = stood && as.script.scenes[stood.scene] ? stood.scene : S.done[id] && as.script.again || as.script.first, chapter = as.real && isReal(as, sc) ? await as.real.make(as, isReal(as, sc)) : as; if (TEST) { const own = Object.values(chapter.pieces).every(p => p.spots || p === chapter.pieces.people), spots = own ? Object.assign({}, ...Object.values(chapter.pieces).map(p => p.spots || {})) : null, bad = check(chapter.script, spots); if (bad.length) slip(new Error(`${id}: ${bad.join(" | ")}`)); }
         ledger.open(id); T.maps.push(id); sound.alias(chapter.sounds); const C = cur = put(chapter), scenes = chapter.script.scenes, run = makeRun(C.G), ok = stood && scenes[stood.scene] && stood.her && stood.i <= scenes[stood.scene].beats.length; if (!stood) { for (const k of Object.keys(C.G.facts)) delete C.G.facts[k]; C.G.spin.thread.length = 0; C.G.facts.thread = C.G.spin.thread; } if (!ok && stood && stood.carry) C.G.carry = stood.carry.filter(k => k in chapter.script.things);
