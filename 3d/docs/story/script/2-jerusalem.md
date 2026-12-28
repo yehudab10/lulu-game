@@ -399,11 +399,13 @@ Shimon from across the way has knocked on the wall of the cistern, from below. H
 
 It's **Miriam**. She came at Pesach, alone. In the Galil there's nobody left to come. They'd slept on the roof every year; she didn't know where else one goes. Then the gates were shut.
 
-> 🔊 **SHIMON:** There's a drain under the street. It goes down to the pool. Then there's a grating, and I've got the grating.
+> 🔊 **SHIMON:** There's a drain under the street. It goes down to the pool.
+> 🔊 **SHIMON:** Then there's a grating. And I've got the grating.
 
 He holds out his hand. A piece of iron, sawn through. He's needed all summer for it.
 
-> 🔊 **SHIMON:** Outside there's one who walks up and down. There's a hole in the bank to lie in till he's gone by.
+> 🔊 **SHIMON:** Outside there's one who walks up and down.
+> 🔊 **SHIMON:** There's a hole in the bank. One lies in it till he's gone by.
 > 🔊 **SHIMON:** It's good for two. A third one's feet stick out. I've lain in it.
 > 🔊 **SHAPPIRA:** And you?
 > 🔊 **SHIMON:** I'm the one who shuts it behind them.

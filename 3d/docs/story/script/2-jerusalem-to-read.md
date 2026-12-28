@@ -1,0 +1,146 @@
+# Jerusalem
+
+*The second chapter, to read on a phone. About eight minutes. It takes about 35 minutes to play. Nothing of it has been built. The facts are still being checked.*
+
+## The good year
+
+Ima's kitchen. Lulu turns the stone. The plastic flowers under it turn white, and it's flour. A small fat hand comes down in the middle of it. A baby's sitting on the table, white from top to toe.
+
+"Who's put the baby in the flour?" asks a man's voice.
+
+"He put himself," says a girl.
+
+**You are Shappira.** You're eight. Your father's a baker in the lower town of Jerusalem, and it's Sukkos. There are nineteen people on your roof.
+
+"Seventeen," says Mother.
+
+"Two came late," says Father. "They only wanted to ask the way."
+
+Father sings while he bakes, and there are three notes in his song that he has never got right. He gives a woman five loaves who has paid for two. "She's got five children," he says. "She's got two," says Mother. "She looked like five."
+
+You slap loaves onto the hot wall of the oven, hold them, and let go. **Miriam** from the Galil is hanging over the edge of the roof. She comes every year. The two of you have a game with five pebbles that you've never finished. You're both winning.
+
+Then Father says, "The honey loaf goes to Shimon. Straight there."
+
+First you take bread to the big house that a queen from far away once built. You put Mother's stone on the step, because you need both hands, and forget it. Somebody comes running after you. "You left this in the queen's house!" That's all there is to it. For two thousand years your family will say that the stone's from a queen's house in Jerusalem. It's true.
+
+And then the crowd pushes you up your own street, and right across from the bakery a door opens. A gray, narrow man, who mends drains. Nobody on the street talks to him.
+
+"Are you Shimon?"
+
+"…Yes."
+
+"This is from my father."
+
+He takes the loaf with both hands. He tries to say something. It's been a while.
+
+It was the wrong Shimon. "What did he ever do to you, anyway?" asks Mother. Father thinks about it for a long time. "It was something with a wall." Somebody else says it was a goat. "Go over and say it was a mistake."
+
+You go. You hold the button and tell him as much as you can. He understands in any case. He cuts the loaf through the middle, quite exactly, and gives you one half. "Tell him it was only half a mistake."
+
+**That night** you're all sitting in the dark courtyard. "Now," says Miriam. "Look at the wall."
+
+And light comes over the roofs, as if somebody were pouring it. It runs down the stones, golden, and finds the cistern and the sacks and your feet. Up on the mountain they've lit the lamps. One doesn't see them from here. One doesn't need to.
+
+Mother has the sieve ready. By this light one can sort wheat. The grains run through your fingers. "You can tell by sight or by touch," she says. "By sight's quicker."
+
+"Why learn the other one, then?"
+
+"Because."
+
+**Elisha** from around the corner comes running. He's thirteen and a Kohen, and this year he was allowed to carry the oil up the ladder. His arms shine up to the elbows. "One sees everything from up there," he says. "Every courtyard."
+
+Everybody claps and sings from roof to roof. Nobody goes to bed. People fall asleep on each other's shoulders. Mother puts her cloak around you and Miriam and fastens it with a bronze clasp.
+
+"Tomorrow," says Miriam, about the pebbles. "No. Next year."
+
+You keep your eyes open as long as you can. Toward morning the lamps go out, one after the other. The wall gets gray. Then it's dark.
+
+It stays dark.
+
+## Nine years later
+
+A crack in a nailed-up shutter. The same shop. The table has been wiped clean, down to the last speck of flour. In the stone bowl there's still salt.
+
+The Romans are outside the wall. Father went out in the spring to look for herbs. He sang very softly, so that you wouldn't be afraid. **Yose**, who was once in the flour, is ten.
+
+"Give him mine," says Mother every day. "I'm not hungry."
+
+Under a loose stone behind the oven are the last two handfuls of wheat. You sort them, without a light, because light means that somebody's at home. By touch.
+
+"And you?" asks Yose.
+
+"I've eaten," you say, as far as you can. "This morning. Bread."
+
+"Liar," says Yose. But he laughs. It's such a big lie.
+
+Nobody bakes any more. Bread can be smelled as far as the gate, and there are men in the town who go through the houses and look for food. They're Jews, too. One night they come to you, and the one who comes in is Elisha. He's twenty-two and all bones. He holds his hand in the cold oven and smells it. He knows where the loose stone is. He takes the lid off the jar and looks into it for a long time.
+
+"Well?" somebody calls from outside.
+
+"Empty," says Elisha. He puts the lid back on.
+
+Two nights later there's a knocking from below, in the cistern. It's Shimon from across the way. He's old now. He knows a way out, under the street, through the drain. But it's only good for two; a third one's feet would stick out of the hiding place. Miriam's sitting next to him. She came at Pesach and couldn't get out again.
+
+"Why me?" you ask. "We never even…"
+
+"You brought me a loaf once."
+
+"That was a mistake."
+
+"I know," says Shimon. "It was the only thing anybody ever brought me." And then he asks what it was about, back then, with your father.
+
+"Something with a wall. Or a goat."
+
+He thinks about it for a long time. "I never had a goat."
+
+**The next evening** you're standing in the courtyard. It gets dark. And light comes over the roofs, as if somebody were pouring it. It runs down the wall, golden, and finds the cistern and the empty sacks and your feet.
+
+"Shappira!" calls Yose. "They've lit the lamps!"
+
+It's not the lamps.
+
+One doesn't see it burn. One sees the people on the roofs, all turned the same way. And then how they lower their heads, one after the other. There's no music.
+
+Mother comes to the door, holding on to the wall. She's a baker's wife. She draws in air.
+
+"The whole town smells of fire," she says. "You could bake."
+
+You sort the wheat, all that's left. By sight. One can see every grain. You knead one loaf. You press it onto the hot wall and hold it and let go. Yose's humming Father's song in front of the oven, with the three wrong notes. He doesn't know they're wrong.
+
+"Is it Sukkos?" asks Mother.
+
+"Yes, Mama."
+
+Then there's a hand on the door. Elisha's standing there, alone. His arms are black with soot up to the elbows. "I wanted to go up," he says. "There wasn't any ladder."
+
+You break the bread. To whom, and how much, is up to you. The stone has fallen into the embers. On one side it's black now, for good.
+
+**Before morning,** in Shimon's cellar. Yose has to go. Somebody has to go with him, and somebody has to stay with Mother, who can't walk any more. You're holding her cloak, with the bronze clasp. You can put it around Miriam or around yourself.
+
+If you go, Miriam sits down next to Mother and takes out the pebbles. "You were winning," you tell her. "I always knew."
+
+If you give Miriam the cloak, you put the stone in her hand, too. "It's from a queen's house. You can tell people that." "Next year," says Miriam. "It's my turn." And from there on you are Miriam.
+
+Then the drain, and the bank, and the hole that's just big enough for two. Nobody turns around.
+
+A field, in the dark. Yose unties the cloth and eats. "Why does it smell like that?" he asks. You tell him, as far as you can.
+
+He breaks off a piece and holds it out to you. "You haven't eaten," he says. "I always knew."
+
+You turn the stone. It limps, and now it flickers as well. Light, dark. Light, dark.
+
+*Tk.* Ima's table.
+
+---
+
+**What Lulu finds at home:** a plain bronze clasp, in the drawer with the rubber bands. And next to it a small stone bowl. "That's for salt," says Bubbe. "What else would it be for?"
+
+**What one never sees:** the Beis Hamikdash from inside, or burning. A soldier's face. Anybody dying. There's no speech about it, and nobody says whose fault it was.
+
+**What's true:** that in those nights there wasn't a courtyard in Jerusalem that wasn't lit is in the Mishnah. That a woman could sort wheat by that light is in the Gemara. That Jews fought Jews in the town and burned the grain is in the Gemara, too. The bakery, both Shimons and the bread in that night are ours.
+
+**Three questions for you:**
+1. She bakes on the night when the Beis Hamikdash burns, because it's the only night on which nobody can smell bread. It's the heart of the chapter. Is it all right for you, and shall we ask a rabbi about it first of all?
+2. The same light on the same wall, twice: first as joy, then not. Is that strong, or too much?
+3. Elisha, who carried the oil up as a boy, later searches houses for food. Do you want him like that?
