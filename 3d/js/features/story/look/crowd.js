@@ -58,7 +58,7 @@ export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, sh
     }
     const _p = new THREE.Vector3();
     return { obj, all, mesh, kinds: Object.keys(meta.kinds), /** how high somebody's shoulder is */ shoulder: k => meta.kinds[k].arm[1] * .01,
-        /** where somebody's torch burns, in the world (kinds with a torch: crowd_mount), or null. Give it to fire.js */
+        /** where somebody's torch burns, in the world (kinds with a torch: crowd_posed), or null. Give it to fire.js */
         tip(f, out = new THREE.Vector3()) { const m = meta.kinds[f.kind]; if (!m.tip) return null; const j = m.arm[1] * .01, a = -f.hands, y = m.tip[1] - j, z = m.tip[2] + .01, Y = j + y * Math.cos(a) - z * Math.sin(a), Z = -.01 + y * Math.sin(a) + z * Math.cos(a), x = m.tip[0], c = Math.cos(f.ry), n = Math.sin(f.ry), k = f.size; return out.set(f.x + (x * c + Z * n) * k, f.y + Y * k, f.z + (-x * n + Z * c) * k); },
         clear() { all.length = 0; dirty = true; },
         add(kind, o = {}) { if (all.length >= max) return null; const f = new Figure(kind, o); all.push(f); dirty = true; return f; },
