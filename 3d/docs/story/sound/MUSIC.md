@@ -34,11 +34,10 @@ All at -20 LUFS (the siege -21, the far lamps -22), 44.1 kHz stereo, 96k, in `3d
 | `music-siege` | 60.65 | none | G minor | hunger, the thin street, the search. Strings only, with holes of 1.4 to 2.6 seconds: they belong to the wind |
 | `music-after` | 49.2 | none | G minor | the cellar; after the fire |
 | `music-field` | 55.9 | `[15.80, 55.90]` | G minor | the field; hopeful from 15.8 |
-
-
-F major and D minor share all their notes; D minor to G minor is one step on. The jump between the good year and the siege is a cut to silence anyway: let that be one of the two or three.
 | `music-fire` | 65.5 | none | F minor | scene 12, from the moment Ima tears her dress: the mountain's theme, two notes sunk, two seconds a beat, mostly its one long low note. Not in 13: that's silence 2, with `bed-fire-far` and the wind |
 | `music-family-slow` | 49.8 | none | F major | scene 14: the family's tune on one string, so slow that one hardly knows it |
 | `music-dawn` | 40.1 | none | F major | scene 15: the same tune on one low flute. The script asks for this one; `music-field` (recording B) is the other possibility |
+
+F major and D minor share all their notes; D minor to G minor is one step on. The jump between the good year and the siege is a cut to silence anyway: let that be one of the two or three.
 
 New beds: `bed-mount` (thousands, far and near, bare feet, wind), `bed-torches`, `bed-night-town` (crickets, a few people far away), `bed-dry-wind` (siege, outdoors), `bed-fire-far`, `bed-grass`. And `lark-1` to `-3`.
