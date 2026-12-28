@@ -27,7 +27,7 @@ The thing they stand in front of. It faces **east**, so at sunrise the light is 
 - **The golden vine**, on poles over the inner doorway. Whoever wanted to give something hung on a leaf, a grape or a cluster of gold. (Middos 3:8) Clusters as tall as a man. (War V.5.4) It hangs *inside*, in the shade, and glimmers.
 - **Queen Helena's golden lamp** over the doorway. When the sun came up, **sparks flew from it, and all Jerusalem knew it was time for Shema.** (Yoma 37a–b) The same queen whose house they deliver bread to.
 - Golden chains from the ceiling. (Middos 3:8)
-- **The curtain** before the inner doorway: Babylonian work, blue, white, scarlet and purple, the sky embroidered on it, without the figures. (War V.5.4) The Gemara also counts one for the inner doorway and one for the Ulam's opening. (Kesubos 106a) **Pick: the inner one closed, the outer one drawn aside.** Then the player sees deep into the porch, and the curtain itself is the reason one never sees farther. The door behind it, 20 x 10, is gold. (Middos 4:1; War V.5.4)
+- **The curtain** before the inner doorway: Babylonian work, blue, white, scarlet and purple, the sky embroidered on it, without the figures. (War V.5.4) The Gemara also counts one for the inner doorway and one for the Ulam's opening. (Kesubos 106a) **Pick: the inner one closed, the outer one drawn aside.** Then the player sees deep into the porch, and the curtain is the reason one never sees farther. *From Nikanor's gate the altar hides it (part 5).* The door behind it, 20 x 10, is gold. (Middos 4:1; War V.5.4)
 
 ### Pillars on the front?
 
@@ -50,6 +50,8 @@ Read in J. Bourgel, *Harvard Theological Review* 2024 (opened), and S. Fine and 
 - **On these days willow branches stood round it, eleven amos long, their tops bent over it.** (Sukkah 45a) So in this week it's green. Hardly anybody ever paints that.
 - The fire always burns; **the smoke goes straight up**, and no wind bends it. (Avos 5:5)
 - Kohanim barefoot, in white linen. The Levi'im on the steps of their platform, at least twelve, with nine lyres or more, two harps or more, one cymbal. (Arachin 2:3, 2:5–6) **On all eight days of the festival a flute played before the altar, of reed, because it sounds sweeter than copper.** (Arachin 2:3)
+
+- **Where it stands, north to south:** wall, 60½, altar 32, ramp 30, 12½, wall = 135. (Rambam, Beis HaBechirah 5:15–16 in the usual count) So its middle is 9 amos **south** of the axis; toward the north it reaches only 7 past the axis, and nearly the whole opening (10 to each side) stands behind it. Middos 5:2 gives 62 for altar and ramp together and leaves the rest open. *Others: exactly in the middle (Rabbi Yehudah, Yoma 16a–b); wholly in the north (Zevachim 58a–b).* Pick the Rambam.
 
 **Not shown:** the slaughtering place on the north side, blood, animals being killed. The fire, the smoke, the branches and white figures on the ramp are enough. No Kohen Gadol, no face of a Kohen at the altar.
 
@@ -101,7 +103,9 @@ From Middos, with the steps as the Rambam adds them up (6 + 7½ + 2½ + 6 = 22) 
 | In the women's court, all the way back | the upper two thirds stand over the wall. Through the gate: the altar, and behind it the lower part of the opening |
 | **In Nikanor's gate** | all of it at once, 76 amos away, 36 m; the top 54 degrees up. The altar with its smoke in front, white stone, and the gold shining out of the opening |
 
-**So the building hides itself, and that's the scene:** the side, huge, over a wall → through the gate, court and people → closer to the steps, and it *disappears* → up fifteen steps → **and there it is.** Nobody has to explain anything. *(If the wall between is lower than I reckon, more is seen; the sources don't give it exactly.)*
+**So the building hides itself, and that's the scene:** the side, huge, over a wall → through the gate, court and people → closer to the steps, and it *disappears* → up fifteen steps → **and there it is.** Nobody has to explain anything. **What the altar hides** (reckoned: hearth 9 above the floor): from Nikanor's gate one sees the opening of the porch only from about half its height upward, and inside it the gold wall, the vine and the lamp **above** the inner doorway; the doorway with its curtain is behind the altar. From the men's strip still less. From the very back of the women's court, through the gate, one sees the upper half of the curtain, small and far away. *Corrected: I'd said the curtain is seen from the gate.*
+
+*(If the wall between is lower than I reckon, more is seen; the sources don't give it exactly.)*
 
 The camera should look **up** there, with a man small beneath it. A standing man is a thirtieth of the height.
 
@@ -116,6 +120,12 @@ The camera should look **up** there, with a man small beneath it. A standing man
 
 **Sunrise and just after.** The front faces the sun, the lamp throws sparks, the gate opens, the jug comes up from the Shiloach. One can put them close together in a story; that they fall into the same quarter of an hour is **ours**.
 
+## The Chulda gates, more exactly
+
+- Two gates about **70 m apart** (Wikipedia, "Southern Wall"); another page says 80. The passage behind the western one is given as **82 m long and 13 m wide as it is today**; it was lengthened when the mosque was built, so in the story it was shorter. (Wikipedia, "The Double Gate" and "Huldah Gates") Distance from the southwest corner: **not found**; about 100 m is what I remember too. With 281 m for the whole wall it leaves some 110 m in the east, so it can be right. [L]
+- **Who used which?** The Mishnah: both, "for going in and going out" (Middos 1:3). Nobody opened for this page gives one to the Kohanim; that's a modern opinion.
+- **"In on the right, round, and out on the left"** (Middos 2:2). Rambam: through whatever gate one comes in, one turns right. Bartenura: in through Chulda, round, and out in the north. Tosafos Yom Tov objects: the northern gate wasn't used at all, and the two southern ones served for both. (all in Tosafos Yom Tov on 2:2) So in and out by the south is well founded. That it was the right and the left *opening of one gate*: nobody says so, **ours**; nothing speaks against it.
+
 ## Not found, not opened
 
-The length of the passage; the height of the women's court's walls; what was carved on the front; whether the outer curtain was drawn by day. The Mazar and Ben-Dov excavation books aren't open.
+The length of the passage in those days; the height of the women's court's walls; what was carved on the front; whether the outer curtain was drawn by day. The Mazar and Ben-Dov excavation books aren't open.
