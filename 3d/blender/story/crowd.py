@@ -9,7 +9,7 @@ from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter
 TY = dict(int16=np.int16, int8=np.int8, uint16=np.uint16, uint8=np.uint8)
 # who they're made from · how many triangles · what's left out. No figure is a sign of anything: the same bodies and faces serve everybody in the street
-KINDS = dict(wife=('sol', 620), cloak=('orocloak', 560), old=('vellida', 600), man=('mose', 640), villager=('anton', 620), clerk=('gil', 620), girl=('luna', 560), maid=('ximena', 600))
+KINDS = dict(wife=('sol', 620), cloak=('orocloak', 560), old=('vellida', 600), man=('mose', 640), villager=('streetman', 620), clerk=('streetclerk', 620), girl=('luna', 560), maid=('ximena', 600))
 # those who went out of Egypt, by night and in the morning: undyed linen, bare feet, every man and boy with his head covered (python crowd.py <people> <out> egypt → crowd_egypt.crowd)
 EGYPT = dict(woman=('roadwoman', 680), man=('roadman', 680), oldwoman=('neighbor', 680), oldman=('neighborman', 680), youth=('chanan', 660), boy=('boy', 600), girl=('hadas', 600))
 DROP = ('lashes', 'teethes', 'handLb', 'handRb')
@@ -33,8 +33,8 @@ def make(who, tris, src):
         if n in DROP or n.startswith(('eye', 'uparm')) or (n.startswith('puff') and who in ('orocloak', 'vellida')): drop[i0:i0 + cnt] = True
         if n in ('skirt', 'apron') and who == 'orocloak': drop[i0:i0 + cnt] = (X[i0:i0 + cnt, 2] < 3.) & (X[i0:i0 + cnt, 1] > 32.)
         if n == 'veil' and who == 'orocloak': q = X[i0:i0 + cnt]; drop[i0:i0 + cnt] = (q[:, 2] < 7.); q -= (q - [0, m['J']['eye'][1], 0]) * .07                       # (only the rim shows out of the hood)
-        if n.startswith(('foot', 'shoe')) and 'sla' + 'L' in names and 'skirt' in m['parts']: a0, a1 = m['parts']['skirt'][:2]; drop[i0:i0 + cnt] = X[i0:i0 + cnt, 1] > X[a0:a0 + a1, 1].min() + 5          # (the leg ends inside the robe)
-    T = D['T'][~drop[D['T']].all(1)]; bare = 'slaL' in names; limb = [i for i, n in enumerate(m['parts']) if n.startswith(('hand', 'foot', 'belt'))] if bare else []
+        if n.startswith(('foot', 'shoe')) and 'gown' in m['parts'] and 'skirt' in m['parts']: a0, a1 = m['parts']['skirt'][:2]; drop[i0:i0 + cnt] = X[i0:i0 + cnt, 1] > X[a0:a0 + a1, 1].min() + 5          # (the leg ends inside the robe)
+    T = D['T'][~drop[D['T']].all(1)]; bare = 'slaL' in names and 'gown' in m['parts']; limb = [i for i, n in enumerate(m['parts']) if n.startswith(('hand', 'foot', 'belt'))] if bare else []
     # ---- one layer under another goes a finger deeper, or thinning brings it through
     over = [i for i, n in enumerate(m['parts']) if n in ('mantle', 'shawl', 'cloak')]
     if over:
@@ -67,7 +67,7 @@ def make(who, tris, src):
     g_ = lambda f: np.array([i for i, n in enumerate(names) if f(n)]); legs = []
     for s, sg in (('L', 1), ('R', -1)): sk = np.array([max(0., np.sin(i * np.pi / 4) * sg) * .62 + .19 for i in range(8)]); w_ = W[:, g_(lambda n: n in ('leg' + s, 'shin' + s, 'foot' + s))].sum(1) + sum(W[:, names.index(f'sk{i}{q}')] * sk[i] * (.55 if q == 'a' else 1.) for i in range(8) for q in 'ab'); legs.append(w_)
     arms = [W[:, g_(lambda n: n.endswith(s) and n[:3] in ('arm', 'sla', 'slf', 'for', 'han', 'ind', 'mid', 'rin', 'lit', 'thu'))].sum(1) for s in 'LR']; Mv = av(np.stack(legs + arms, -1))
-    if who == 'orocloak': q = np.isin(lead, [i for i, n in enumerate(m['parts']) if n in ('skirt', 'apron')]); Mv[q, :2] *= .5
+    if who == 'orocloak': q = np.isin(lead, [i for i, n in enumerate(m['parts']) if n in ('skirt', 'apron')]); Mv[q, :2] *= .5; h_ = (lead == 0) & ((P[:, 1] > J['eye'][1] + 4.6) | (P[:, 2] < J['eye'][2] + 3.) & (P[:, 1] > J['eye'][1] - 8)); Kn = Kn.copy(); Kn[h_] = 3; Cn[h_] = .86; An[h_] = np.maximum(An[h_], .75)          # (under the hood she has her kerchief on: painted, there's no room for cloth)
     # ---- two dark eyes, or a face at twelve metres is an egg
     ex, _, ez = m['eye']; ey = J['eye'][1]; E = []; r = .95
     for sg in (1, -1):
