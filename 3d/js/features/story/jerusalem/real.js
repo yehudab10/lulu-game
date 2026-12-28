@@ -10,7 +10,12 @@ import { THINGS, loaf } from "./things.js";
 const OVEN = [1.35, 0.02, -3.45], LAMP = [9.95, 0.17, -3.45];          // (the two lamps the house was baked with: the embers, the clay lamp on the paving)
 const DARK = { at: OVEN, k: 0, reach: 1, flicker: 0, flame: false }, HILL = [0.66, 0.17, -0.73];
 /** who has a real body already (the look session's files, assets/story/people); everybody else stands there as a gray figure in the room's light. young: scenes of the good year, old: nine years later */
-const PEOPLE = { young: { her: "shappira", father: "father", mother: "mother", miriam: "miriam", elazar: "elazar" }, old: { grown: "shappira17", yose: "yose", mama: "mama", miri: "miriam18" } }, GAITS = { shappira: "child", miriam: "child", father: "man", mother: "plain", yose: "child", elazar: "man", mama: "plain", miriam18: "plain", shappira17: "plain" };
+export const PEOPLE = { young: { her: "shappira", father: "father", mother: "mother", miriam: "miriam", elazar: "elazar" }, old: { grown: "shappira17", yose: "yose", mama: "mama", miri: "miriam18" } }, GAITS = { shappira: "child", miriam: "child", father: "man", mother: "plain", yose: "child", elazar: "man", mama: "plain", miriam18: "plain", shappira17: "plain" };
+/** Of these people, those who are in the scenes of this set: nobody else is fetched (0.4 to 0.8 MB each, and room on the card). Who is only heard, or hidden from a picture, isn't in it. */
+export function inSet(script, scenes, set, people) {
+    const out = new Set(["her"]), walk = q => { if (typeof q === "string") out.add(q); else if (Array.isArray(q)) q.forEach(walk); else if (q && typeof q === "object") for (const k in q) { if (k === "say" || k === "hide") continue; out.add(k); walk(q[k]); } };
+    for (const id in scenes) if (scenes[id] === set) walk(script.scenes[id]); return Object.fromEntries(Object.entries(people).filter(([k]) => out.has(k)));
+}
 /** open: which of the two bakes ("good": door and shutter open; "shut") · indoor: the color behind the gaps, null = the sky */
 const SETS = {
     // before sunrise: the only light is in the floor, and a little blue where the door is
@@ -67,7 +72,7 @@ const OUTSIDE = {
 const here = (script, piece) => ({ ...script, scenes: Object.fromEntries(Object.entries(script.scenes).map(([k, q]) => [k, q.next && q.next !== piece ? { ...q, next: undefined } : q])) });
 function outside(gray, set, LIGHT) {
     const S = OUTSIDE[set], moments = {}, lights = {}; for (const k in S.lights) { const f = S.lights[k], g = { lamps: [], exposure: 1, ...gray.lights[k] }; moments["jo_" + k] = f ? f(LIGHT) : own(g); lights[k] = { a: "jo_" + k, span: 9, behind: g.sky, lamps: glowing(g) }; }
-    const K = lookFor({ cast: S.good ? PEOPLE.young : PEOPLE.old, gaits: GAITS, surf: "surf/jerusalem", things: "things/egypt", stand: somebody, thing: id => THINGS[id](), indoor: "#808080", flat: true, moments, lights });
+    const K = lookFor({ cast: inSet(gray.script, gray.real.scenes, set, S.good ? PEOPLE.young : PEOPLE.old), gaits: GAITS, surf: "surf/jerusalem", things: null, stand: somebody, thing: id => THINGS[id](), indoor: "#808080", flat: true, moments, lights });
     // (the stage's own lights stay: the places below ground are lit by them; and the background goes on being the stage's sky)
     return { ...gray, isReal: set, script: here(gray.script, S.piece), pieces: { people: K.people(), [S.piece]: K.plain(gray.pieces[S.piece], { lamps: 0.35 }) }, start: K.start, light: id => { const bg = K.renderer && K.renderer.s.background; K.light(id); if (bg && K.look) K.renderer.s.background = bg; },
         person: (spec, x) => { const p = K.person(spec, x), a = p.actor; if (a && a.p.head) a.p.head((S.cloth || []).includes(spec.id) ? "cloth" : null); if (a && p.shoes) p.shoes(!!S.shod); return p; }, thing: (id, d) => K.thing(id, d), crowd: d => { const c = gray.crowd(d); K.dress(c.obj); return c; }, draw(r, s, c) { if (K.look) K.look.dust.visible = false; r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; K.draw(r, s, c); }, end: K.end, look: K };
@@ -96,8 +101,8 @@ function town(parts, near) {
 const LINE = { shut: "#fff6e2", jar: "#6f84bd", dark: "#4c5670", embers: "#7a5a3c", room: "#4a4038" };
 export async function real(gray, set) {
     if (OUTSIDE[set]) return outside(gray, set, (await again(() => import("../look/town.js"))).LIGHT);
-    const S = SETS[set], CAST = S.open === "good" ? PEOPLE.young : PEOPLE.old, home = gray.pieces.home; let now = null, wash = null, sets = null, glow = null;
-    const K = lookFor({ cast: CAST, gaits: GAITS, surf: "surf/jerusalem", things: "things/egypt", stand: somebody, thing: id => THINGS[id](), ...S });
+    const S = SETS[set], CAST = inSet(gray.script, gray.real.scenes, set, S.open === "good" ? PEOPLE.young : PEOPLE.old), home = gray.pieces.home; let now = null, wash = null, sets = null, glow = null;
+    const K = lookFor({ cast: CAST, gaits: GAITS, surf: "surf/jerusalem", things: null, stand: somebody, thing: id => THINGS[id](), ...S });
     const room = K.place(`jerusalem/home/bakery_${S.open}`, { files: home.files, *more(a) {
         const root = new THREE.Group(), r = yield* home.build({ ...a, piece: { root } }); wash = root.getObjectByName("wash").material.uniforms.k; const ash = root.getObjectByName("ash"); if (ash) a.piece.root.add(ash); freeUnder(root);          // (places, walls and what the facts do are the gray house's; what one sees isn't)
         sets = small(); if (S.above) { const w = town(a.models.town.json.sets.above.parts, a.models.town.json.blocks.filter(b => b.piece === "home" && b.kind === "house")); a.piece.root.add(w); K.dress(w); } for (const k in sets) { a.piece.root.add(sets[k]); K.dress(sets[k]); } return { ...r, update(dt, G) { r.update(dt, G); now = G; } };
