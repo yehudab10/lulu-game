@@ -10,13 +10,13 @@ const c01 = x => Math.max(0, Math.min(1, x)), ease = x => (x = c01(x), x * x * (
 export const comes = s => s > 0 ? HERE - (HERE - START) * Math.min(1, s / OUT) ** .75 : HERE - s / 4.5;
 /** where it is */
 export const frontAt = T => T >= HERE ? -(T - HERE) * 4.5 : T <= START ? OUT : OUT * ((HERE - T) / (HERE - START)) ** (1 / .75);
-export const lane = (T, s = 0) => { const a = T - comes(s); return DEEP + .34 * Math.exp(-(((a + .5) / .7) ** 2)) * c01((T - START) / 3) + (-.16 - DEEP) * ease(a / SINK); };
+export const lane = (T, s = 0) => { const a = T - comes(s); return DEEP + .16 * Math.exp(-(((a + .5) / .7) ** 2)) * c01((T - START) / 3) + (-.16 - DEEP) * ease(a / SINK); };
 export const grown = (T, s) => ease((T - comes(s)) / GROW) ** .9 * ease((s + SH - 1) / 8);
 export const crest = (T, s) => DEEP + (TALL_ - DEEP) * grown(T, s);
 /** the same for the shaders; uRise.x = T */
 export const FRONT = `uniform vec3 uRise; const float SEA_ = ${f(DEEP)};
 float comes(float s) { return s > 0. ? ${f(HERE)} - ${f(HERE - START)} * pow(min(1., s / ${f(OUT)}), .75) : ${f(HERE)} - s / 4.5; }
-float laneY(float s) { float a = uRise.x - comes(s), k = (a + .5) / .7; return ${f(DEEP)} + .34 * exp(-k * k) * clamp((uRise.x - ${f(START)}) / 3., 0., 1.) - ${f(DEEP + .16)} * smoothstep(0., ${f(SINK)}, a); }
+float laneY(float s) { float a = uRise.x - comes(s), k = (a + .5) / .7; return ${f(DEEP)} + .16 * exp(-k * k) * clamp((uRise.x - ${f(START)}) / 3., 0., 1.) - ${f(DEEP + .16)} * smoothstep(0., ${f(SINK)}, a); }
 float grownAt(float s) { return pow(smoothstep(0., ${f(GROW)}, uRise.x - comes(s)), .9) * smoothstep(${f(1 - SH)}, ${f(9 - SH)}, s); }
 float bottomAt(float s) { float x = -s / ${f(SH)}; return s >= 0. ? 0. : x < 1. ? ${f(DEEP)} * x * x * (1.6 - .6 * x) : ${f(DEEP)} + .55 * (1. - exp((s + ${f(SH)}) * .2864)); }
 `;
