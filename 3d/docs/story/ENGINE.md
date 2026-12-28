@@ -184,3 +184,7 @@ A chapter's `from: [{ after: "wall", title, from: [...], ours }]` is a page of t
 
 ## Not there yet
 Recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, the story's place in the 💾 code.
+
+## Jerusalem in its real look
+
+`jerusalem/real.js` › SETS: `oven`, `yard` (the good year), `siege`, `lit` (nine years later); which scene has which: `chapter.js` › `real.scenes`. The baker's house is one baked place in two states, `assets/story/jerusalem/home/bakery_good|shut`, made by `3d/blender/story/bakery.py` (it needs `world.py`, `sdf.py`, `things.py`, `paint.py` from the look session's branch beside it; surfaces: the book `surf/jerusalem`, made by `bakery.py surf`). When the table changes a wall of `home`, bake again. `uFall` (look/light.js) lets a baked glow come down a wall. A piece may have `waitFor(G)`: the scene opens when that is done (12 s at most). Test: `storybakery`.

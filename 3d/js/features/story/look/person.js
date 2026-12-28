@@ -28,7 +28,7 @@ const FRAG = `
 precision highp float; ${COMMON}
 uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir;
 void main() {
-    vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv); vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = tn.a; bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
+    vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv); vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = dot(tn.xyz * 2. - 1., tn.xyz * 2. - 1.) > .1 ? tn.a : .04, matt = smoothstep(.02, .14, gloss); bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
     alb *= uTint[vSlot]; if (eye) ao = 1. - vDn.w; else if (cloth && vMir == 0.) ao *= 1. - vDn.w; vec3 N = normalize(vN); if (abs(vMir) > .5) { vec3 t = tn.xyz * 2. - 1.; t.x *= sign(vMir); if (dot(t, t) > .1) N = normalize(vM * (t + vDn.xyz)); }
     if (cloth && !gl_FrontFacing) { ao *= .55; alb *= .62; }          /* the inside of a sleeve is dark */
     vec3 V = normalize(cameraPosition - vW); if (!gl_FrontFacing && !skin && !eye && dot(N, V) < -.05) N = -N;      /* the inside of a cloth; a fold no wider than a thread keeps its light */
@@ -42,7 +42,7 @@ void main() {
         vec3 k = skin ? vec3(smoothstep(-.38, .95, d + bump), smoothstep(-.16, .98, d + bump), smoothstep(-.08, 1., d + bump)) : vec3(smoothstep(-.15, 1., d + bump)); L += uLampC[i] * k * at * sh; S += uLampC[i] * pow(max(dot(N, normalize(q + V)), 0.), pw) * sk * at * sh; }
     { float y = dot(L, vec3(.3, .55, .15)); if (skin) L = mix(vec3(y), L, .74) / (1. + mix(.34, .13, uDeep) * y); else L /= 1. + .16 * y; }      /* the eye gets used to a lamp: a lit face keeps its shape and its own colour */
     if (cloth) { float f = pow(1. - nv, 3.); L += sky0 * f * .6 * ao; }
-    vec3 c = alb * L + S * (eye ? 1. : ao); if (skin) { float f = pow(1. - nv, 4.); c += sky0 * f * .16 * ao; } if (eye) c += sky0 * (.012 + .10 * pow(1. - nv, 3.)) * ao;
+    vec3 c = alb * L + S * (eye ? 1. : ao * matt);          /* (hair is dull: its gloss is nearly none) */ if (skin) { float f = pow(1. - nv, 4.); c += sky0 * f * .16 * ao * matt; } if (eye) c += sky0 * (.012 + .10 * pow(1. - nv, 3.)) * ao;
     if (eye) for (int i = 0; i < 2; i++) { vec3 q = uFilm * (uLampP[i].xyz - vW); float D = length(q); q /= D; float at = 1. / (1. + D * D * 1.6), see = .25 + .75 * (i == 0 ? vSelf.y : vSelf.z); vec2 l2 = (transpose(vM) * q).xy;      /* it lights up on the side away from the lamp, and has one catch-light */
         c += alb * uLampC[i] * at * see * iris * smoothstep(.36, .60, er) * smoothstep(.0, .9, dot(ey, -normalize(l2 + vec2(0., .001)))) * 1.1; c += uLampC[i] * min(at * 3., .75) * see * smoothstep(.985, .993, dot(Nc, normalize(q + V))) * smoothstep(1.12, .9, er) * 1.4; }
     c = haze(c, vW, vD); gl_FragColor = vec4(develop(c), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain;
