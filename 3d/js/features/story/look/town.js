@@ -1,9 +1,11 @@
 // WHAT STANDS IN FRONT OF THE HILL: the great wall with its half pillars, the royal hall, and the roofs of the town between, real and in stone. Made from the places session's table (the blocks hill_wall, hill_hall, roofs1…17:
 // whoever moves them there moves them here), in the same light and the same finished colors as the painted picture behind it (hill.js).
 //   const town = makeTown("sunrise" | "night" | "siege" | "burning" | "steps", blocks, { low, feast }); scene.add(town.obj); town.light(0…1); town.dispose()
+// own: { sets, stairs } adds the baker's own roof (roof.js), on which she stands; feet([[x, z, size], …]) = who else does.
 // One draw for all of it, one more for the neighbors' sukkos (feast: only on Sukkos). Nobody walks here. The wall stands at a third of its size, a third as far (the table): so do its stones.
 import * as THREE from "three";
 import { U } from "./light.js";
+import { bakersRoof, ROOF_LIGHT } from "./roof.js";
 const KINDS = ["sunrise", "night", "siege", "burning", "steps"], rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 /* linear light, not paint. key: where the strong light comes from (x east, y up, z south), its color · up, low: the sky over it and around it · back: what the ground throws up · haze: the air between, how thick · lamp: windows at night */
 const LIGHT = {
@@ -15,7 +17,7 @@ const LIGHT = {
 };
 const VERT = `attribute vec4 mat; varying vec3 vW, vN; varying vec2 vU; varying vec4 vM; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = mat3(modelMatrix) * normal; vU = uv; vM = mat; gl_Position = projectionMatrix * viewMatrix * w; }`;
 /* mat: x = what it is (0 stone of the great wall, 1 a house's wall, 2 a roof's floor, 3 an edge's top, 4 mats, 5 branches, 6 an opening), y = a number of its own, z = shade in the corners, w = how far under a roof's edge or a ledge */
-const FRAG = `precision highp float; varying vec3 vW, vN; varying vec2 vU; varying vec4 vM; uniform vec3 uDir, uKeyC, uUp, uLow, uBack, uHaze, uWin; uniform float uThick, uK, uSun, uTime, uGrain;
+const FRAG = `precision highp float; varying vec3 vW, vN; varying vec2 vU; varying vec4 vM; uniform vec3 uDir, uKeyC, uUp, uLow, uBack, uHaze, uWin; uniform float uOwn, uThick, uK, uSun, uTime, uGrain;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
 #ifdef LOW
@@ -23,26 +25,30 @@ float fb(vec2 p) { return ns(p) * .7 + ns(p * 3.1 + 7.) * .3; }
 #else
 float fb(vec2 p) { return ns(p) * .55 + ns(p * 2.3 + 7.) * .29 + ns(p * 5.1 + 3.) * .16; }
 #endif
+ROOF_LIGHT_HERE
 /* rows of cut stone: x how deep the joint, y a number for each stone, z how far up in its row */
 vec3 rows(vec2 u, float hgt, float len, float jt) { float y = u.y / hgt, r = floor(y), l = len * (.7 + 1.1 * hash(vec2(r, 3.7))), a = u.x / l + 17. * hash(vec2(r, 1.3)), c = floor(a), dx = min(fract(a), 1. - fract(a)) * l, dy = min(fract(y), 1. - fract(y)) * hgt, px = max(fwidth(u.x), fwidth(u.y)) * .8, w = jt + px; return vec3((1. - smoothstep(w * .45, w * 1.15, min(dx, dy))) * jt / w, hash(vec2(c, r)), fract(y)); }
 void main() {
-    vec3 n = normalize(vN), alb; float t = floor(vM.x + .5), ao = 1. - vM.z, j = 0., glow = 0.;
-    if (t > 8.5) { t = 0.; } if (t > 7.5) { /* branches laid across each other, with gaps one hardly sees through */ vec2 a = vU * 1.; float s1 = ns(vec2(a.x * 3. + a.y * 1.2, a.y * 16. - a.x * 3.) + vM.y * 40.), s2 = ns(vec2(a.y * 3.4 - a.x, a.x * 15. + a.y * 4.) + vM.y * 70.), s = max(s1, s2); if (s < .40) discard; alb = mix(vec3(.045, .060, .026), vec3(.165, .175, .070), smoothstep(.40, .95, s)) * (.7 + .5 * ns(a * 2.)); } else if (t < .5 || t > 6.5) { /* long stones, a flat rim round each */ if (t > 6.5) { float pit = vM.y * 10., e = abs(fract(vU.x / pit) - .5) * pit - .16 * pit; ao *= mix(1. - .80 * exp(-max(e, 0.) / (.15 * pit)), 1., step(e, -.0)) * (1. - .55 * exp(vM.w / .30)); } vec3 r = rows(vU, .40, 1.25, .026); alb = vec3(.56, .455, .315) * (vM.x > 8.5 ? 1.22 : 1.) * (.87 + .22 * r.y) * (.88 + .24 * fb(vU * 1.7)); alb = mix(alb, vec3(.42, .36, .29), .5 * smoothstep(.55, .85, fb(vU * vec2(.35, .10) + 5.))); j = r.x; alb *= 1. + .10 * smoothstep(.75, .97, r.z) - .08 * smoothstep(.2, .0, r.z); }
+    vec3 n = normalize(vN), alb; if (!gl_FrontFacing) n = -n; float t = floor(vM.x + .5), ao = 1. - vM.z, j = 0., glow = 0.;
+    if (t > 8.5 && t < 9.5) { t = 0.; } if (t > 7.5 && t < 8.5) { /* branches laid across each other, with gaps one hardly sees through */ vec2 a = vU * 1.; float s1 = ns(vec2(a.x * 3. + a.y * 1.2, a.y * 16. - a.x * 3.) + vM.y * 40.), s2 = ns(vec2(a.y * 3.4 - a.x, a.x * 15. + a.y * 4.) + vM.y * 70.), s = max(s1, s2); if (s < .40) discard; float fi = max(ns(vec2(a.x * 13. + a.y * 4., a.y * 66. - a.x * 9.)), ns(vec2(a.y * 14. - a.x * 5., a.x * 61. + a.y * 14.))); alb = mix(vec3(.040, .054, .023), vec3(.180, .190, .074), smoothstep(.40, .95, s) * .55 + .45 * smoothstep(.35, .95, fi)) * (.62 + .55 * ns(a * 2.)) * mix(1., .45 + .75 * fi, .8); } else if (t < .5 || (t > 6.5 && t < 7.5)) { /* long stones, a flat rim round each */ if (t > 6.5) { float pit = vM.y * 10., e = abs(fract(vU.x / pit) - .5) * pit - .16 * pit; ao *= mix(1. - .80 * exp(-max(e, 0.) / (.15 * pit)), 1., step(e, -.0)) * (1. - .55 * exp(vM.w / .30)); } vec3 r = rows(vU, .40, 1.25, .026); alb = vec3(.56, .455, .315) * (vM.x > 8.5 ? 1.22 : 1.) * (.87 + .22 * r.y) * (.88 + .24 * fb(vU * 1.7)); alb = mix(alb, vec3(.42, .36, .29), .5 * smoothstep(.55, .85, fb(vU * vec2(.35, .10) + 5.))); j = r.x; alb *= 1. + .10 * smoothstep(.75, .97, r.z) - .08 * smoothstep(.2, .0, r.z); }
     else if (t < 1.5) { /* a house: field stones under old plaster, that has come off here and there */ float s = vM.y * 40., off = smoothstep(.50, .70, fb(vU * .75 + s)); vec3 r = rows(vU + s, .17, .27, .012); vec3 pl = mix(vec3(.60, .52, .40), vec3(.68, .56, .42), hash(vec2(s, 1.))) * (.88 + .24 * fb(vU * 1.3 + s)); alb = mix(pl, vec3(.50, .43, .33) * (.80 + .32 * r.y), off * .8); j = r.x * mix(.05, .75, off); alb *= 1. - .22 * smoothstep(.45, .9, ns(vec2(vU.x * 2.2 + s, vU.y * .25))) * smoothstep(-2.4, .2, vM.w); }
     else if (t < 2.5) { /* lime and clay, rolled flat after every rain */ alb = vec3(.63, .555, .43) * (.84 + .30 * fb(vU * .8 + vM.y * 30.)) * (.95 + .09 * ns(vec2(vU.x * .5, vU.y * 7.))); alb = mix(alb, vec3(.44, .37, .28), .45 * smoothstep(.58, .8, fb(vU * .45 + vM.y * 11.))); }
     else if (t < 3.5) alb = vec3(.70, .61, .47) * (.85 + .28 * fb(vU * 2.));
     else if (t < 4.5) { float w = sin(vU.x * 95.) * sin(vU.y * 60. + 3.14 * step(0., sin(vU.x * 95.))); alb = vec3(.55, .43, .25) * (.82 + .10 * w / (1. + 60. * fwidth(vU.x)) + .25 * ns(vU * 3.)); }
     else if (t < 5.5) alb = mix(vec3(.060, .082, .034), vec3(.150, .165, .066), ns(vU * 6. + vM.y * 9.)) * (.7 + .6 * ns(vU * 17.));
+    else if (t > 9.5 && t < 10.5) alb = vec3(.30, .20, .12) * (.62 + .5 * ns(vec2(vU.x * 60., vU.y * 3. + vM.y * 30.)) + .2 * vM.y); else if (t > 10.5) { float s = vM.y * 5.; vec3 a = s < 1. ? vec3(.46, .36, .23) : s < 2. ? vec3(.30, .17, .11) : s < 3. ? vec3(.52, .47, .37) : s < 4. ? vec3(.20, .215, .24) : vec3(.40, .29, .13); alb = a * (.72 + .5 * ns(vec2(vU.x * 26., vU.y * 5. + s))) * (.85 + .2 * step(.5, fract(vU.y * 5.)) * step(3., s)); }
     else { alb = vec3(.05); glow = step(.62, vM.y) * (.55 + .45 * vM.y); }
     alb *= 1. - .50 * j;
     // the light: from there, over the edge of the town, first on what is highest (sunrise); from the hill (night, fire): it lies on the roofs and on whatever looks that way
     float ndl = dot(n, uDir), hi = uSun > 0. ? smoothstep(-1.4, 1.4, vW.y - mix(7., -4.5, uK) + 1.2 * (fb(vW.xz * .16) - .5)) : 1., amt = uSun > 0. ? smoothstep(.0, .35, uK) : uK, key = max(ndl, 0.) * hi * (t < 1.5 || t > 3.5 ? 1. : 1.15) * (t > 6.5 && t < 7.5 ? .9 : 1.); vec3 L = mix(uLow, uUp, .5 + .5 * n.y) + uBack * max(.35 - n.y * .5, 0.);
     if (uSun > 0.) L *= mix(.62, 1., smoothstep(0., .45, uK)); L *= mix(.34, 1., ao) * mix(1., .70, smoothstep(-.5, .0, vM.w) * step(t, 1.5) * step(-.001, .5 - abs(n.y)));
-    vec3 c = alb * (L * 1.55 + uKeyC * key * amt * mix(.55, 1., ao)); c += uKeyC * alb * .055 * amt * (1. - vM.z); if (glow > 0.) c = uWin * glow * (.9 + .1 * sin(uTime * 1.3 + vM.y * 50.)); else if (t > 5.5 && t < 6.5) c = uWin * .25 * step(uWin.r, .1);
+    if (uOwn > .5 && within(vW)) { float s = through(vW + n * .02, uDir); amt *= t > 4.5 && t < 5.5 ? 1. : s; L *= open_(vW) * (n.y > .5 && vW.y < .06 ? feet(vW) : 1.); }
+    vec3 c = alb * (L * 1.55 + uKeyC * key * amt * mix(.55, 1., ao)); c += uKeyC * alb * .055 * amt * (1. - vM.z); if (t > 3.5 && t < 5.5) c += alb * uKeyC * max(-ndl, 0.) * hi * (t < 4.5 ? .30 : .55) * (uSun > 0. ? smoothstep(.0, .35, uK) : uK);          /* (straw and leaves let light through) */
+    if (glow > 0.) c = uWin * glow * (.9 + .1 * sin(uTime * 1.3 + vM.y * 50.)); else if (t > 5.5 && t < 6.5) c = uWin * .25 * step(uWin.r, .1);
     float d = length(vW - cameraPosition), hz = 1. - exp(-max(d - 9., 0.) * uThick * (1. + .6 * smoothstep(3., -7., vW.y))); c = mix(c, uHaze * (uSun > 0. ? mix(.55, 1., smoothstep(0., .4, uK)) : mix(.45, 1., amt)), hz);
     gl_FragColor = vec4(pow(max(c, 0.) / (1. + .30 * c), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain, 1.);
 }`;
-export function makeTown(kind, blocks, { low = false, feast = kind === "sunrise" || kind === "night" } = {}) {
+export function makeTown(kind, blocks, { low = false, own = null, feast = kind === "sunrise" || kind === "night" } = {}) {
     const P = LIGHT[kind]; if (!P) throw new Error(`town: no light "${kind}"`); const obj = new THREE.Group(), trash = []; obj.name = "town";
     const book = () => ({ p: [], n: [], u: [], m: [], i: [] }), town = book(), huts = book();
     // one surface: corners a b c d going round, seen from outside; uv in metres; mat for all four or for each
@@ -75,8 +81,9 @@ export function makeTown(kind, blocks, { low = false, feast = kind === "sunrise"
     };
     for (const b of blocks) { if (b.id === "hill_wall" || b.id === "wall") wall(b); else if (b.id === "hill_hall") wall(b, 1.6); else if (/^roofs\d/.test(b.id) && kind !== "steps") house(b, +b.id.slice(5)); }
     if (kind !== "steps") quad(town, [[-70, -8.98, 24], [70, -8.98, 24], [70, -8.98, -170], [-70, -8.98, -170]], [[0, 0], [140, 0], [140, 194], [0, 194]], [2, .4, .55, 0]);
-    const v3 = a => ({ value: new THREE.Vector3(...a) }), u = { uDir: { value: new THREE.Vector3(...P.dir).normalize() }, uKeyC: v3(P.key), uUp: v3(P.up), uLow: v3(P.low), uBack: v3(P.back), uHaze: v3(P.haze), uWin: v3(P.win), uThick: { value: P.thick }, uK: { value: 1 }, uSun: { value: kind === "sunrise" ? 1 : 0 }, uTime: U.uTime, uGrain: U.uGrain };
-    const make = (B, side) => { if (!B.i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute("mat", new THREE.Float32BufferAttribute(B.m, 4)); g.setIndex(B.i); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: low ? { LOW: 1 } : {}, uniforms: u, vertexShader: VERT, fragmentShader: FRAG, side })); m.userData.noShadow = true; trash.push(g, m.material); obj.add(m); return m; };
+    if (own) bakersRoof({ quad, box, frame, stone: town, leaf: huts, rnd }, blocks, own.sets, own.stairs, feast);
+    const v3 = a => ({ value: new THREE.Vector3(...a) }), u = { uDir: { value: new THREE.Vector3(...P.dir).normalize() }, uKeyC: v3(P.key), uUp: v3(P.up), uLow: v3(P.low), uBack: v3(P.back), uHaze: v3(P.haze), uWin: v3(P.win), uThick: { value: P.thick }, uOwn: { value: own ? 1 : 0 }, uFeast: { value: feast ? 1 : 0 }, uFeet: { value: Array.from({ length: 14 }, () => new THREE.Vector3()) }, uK: { value: 1 }, uSun: { value: kind === "sunrise" ? 1 : 0 }, uTime: U.uTime, uGrain: U.uGrain };
+    const make = (B, side) => { if (!B.i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute("mat", new THREE.Float32BufferAttribute(B.m, 4)); g.setIndex(B.i); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: low ? { LOW: 1 } : {}, uniforms: u, vertexShader: VERT, fragmentShader: FRAG.replace("ROOF_LIGHT_HERE", ROOF_LIGHT), side })); m.userData.noShadow = true; trash.push(g, m.material); obj.add(m); return m; };
     const a = make(town, THREE.FrontSide), h = make(huts, THREE.DoubleSide); if (a) a.name = "town_stone"; if (h) { h.name = "town_sukkos"; h.visible = feast; }
-    return { obj, kind, triangles: (town.i.length + (feast ? huts.i.length : 0)) / 3, /** as in hill.js: how far the light has come */ light(k) { u.uK.value = Math.max(0, Math.min(1, k)); return this; }, dispose() { obj.removeFromParent(); trash.forEach(t => t.dispose()); } };
+    return { obj, kind, triangles: (town.i.length + (feast ? huts.i.length : 0)) / 3, /** as in hill.js: how far the light has come */ light(k) { u.uK.value = Math.max(0, Math.min(1, k)); return this; }, feet(l) { u.uFeet.value.forEach((v, i) => l[i] ? v.set(...l[i]) : v.set(0, 0, 0)); }, dispose() { obj.removeFromParent(); trash.forEach(t => t.dispose()); } };
 }
