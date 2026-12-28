@@ -3,7 +3,7 @@
 import * as THREE from "three";
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 /** something of its own every frame, beside whatever else that person's onUpdate does */
-function every(a, fn) { const was = a.onUpdate, f = dt => { if (was) was.call(a, dt); if (!f.off) fn(dt); }; a.onUpdate = f; return () => { f.off = true; if (a.onUpdate === f) a.onUpdate = was; }; }
+export function every(a, fn) { const was = a.onUpdate, f = dt => { if (was) was.call(a, dt); if (!f.off) fn(dt); }; a.onUpdate = f; return () => { f.off = true; if (a.onUpdate === f) a.onUpdate = was; }; }
 const wait = (a, s, fn) => new Promise(r => { let t = 0; const stop = every(a, dt => { t += dt; if (fn) fn(Math.min(1, t / s), dt); if (t >= s) { stop(); r(); } }); });
 /** looks away before the answer: to the side and down, the eyes first; then back to whoever it was */
 export async function away(a, secs = 1.2, { side = 0, down = .5 } = {}) { const g = side || (Math.sin(a.t * 7.3) > 0 ? 1 : -1); a.aside = { x: g * .62, y: -down, w: 0, to: 1 }; await wait(a, secs); if (a.aside) a.aside.to = 0; }
