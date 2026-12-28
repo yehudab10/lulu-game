@@ -3,6 +3,7 @@ python study.py <out dir> [plain|pillars]  -> front_<version>.bin   x = toward w
 import sys, os, json, struct, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from light import bake
+SPARE = 1           # (4: a quarter of the leaves, twice as large: for whoever stands far off)
 FINE = 1.          # (a bigger number cuts everything coarser)
 A = .48 * .975; rng = np.random.default_rng(5)
 MAT = dict(white=0, blue=1, green=2, pave=3, gold=4, cedar=5, iron=6, cloth=7, plaster=8, dark=9, copper=10, goldplate=11, lime=12, willow=13, wood=14, red=15)
@@ -51,7 +52,7 @@ def _willows(m, a, cx, cz):
             if side == 1 and abs(q) < 9: continue
             q += rng.normal(0, .15); o = np.array([[1, 0], [0, 1], [-1, 0], [0, -1]][side], float); t = np.array([-o[1], o[0]]); b = np.array([cx, 0, cz]) + a * np.array([o[0] * 15.7 + t[0] * q, 1, o[1] * 15.7 + t[1] * q]); H = (10.4 + rng.normal(0, .5)) * a; inn = -np.array([o[0], 0, o[1]]); tt = np.array([t[0], 0, t[1]]); sw = rng.normal(0, .12); pt = lambda u: b + np.array([0, 1, 0]) * H * (u - .16 * u ** 4) + inn * (.55 * u + 1.35 * u ** 5) + tt * sw * u * 3
             for u in np.linspace(0, .8, 5): p0, p1 = pt(u), pt(u + .2); m.add([p0 - tt * .012, p0 + tt * .012, p1 + tt * .009, p1 - tt * .009], (o[0], .2, o[1]), np.zeros((4, 2)), (MAT['wood'], .5), [[0, 1, 2], [0, 2, 3]])
-            for k in range(42): u = .12 + .88 * (k + rng.random()) / 42; p = pt(u); d = np.array([rng.normal(0, .5), .25 - 1.3 * u + rng.normal(0, .25), rng.normal(0, .5)]) + np.array([o[0], 0, o[1]]) * .25; d /= np.linalg.norm(d); s = np.cross(d, (o[0] + .1, .3, o[1])); s /= np.linalg.norm(s) + 1e-9; l = .36 + .14 * rng.random(); nn = np.cross(s, d); m.add([p, p + d * l * .5 + s * .037, p + d * l, p + d * l * .5 - s * .037], nn * np.sign(nn[1] + .01), np.zeros((4, 2)), (MAT['willow'], rng.random()), [[0, 1, 2], [0, 2, 3]])
+            for k in range(42 // SPARE): u = .12 + .88 * (k + rng.random()) / (42 // SPARE); p = pt(u); d = np.array([rng.normal(0, .5), .25 - 1.3 * u + rng.normal(0, .25), rng.normal(0, .5)]) + np.array([o[0], 0, o[1]]) * .25; d /= np.linalg.norm(d); s = np.cross(d, (o[0] + .1, .3, o[1])); s /= np.linalg.norm(s) + 1e-9; l = (.36 + .14 * rng.random()) * SPARE ** .5; nn = np.cross(s, d); m.add([p, p + d * l * .5 + s * .037 * SPARE ** .5, p + d * l, p + d * l * .5 - s * .037 * SPARE ** .5], nn * np.sign(nn[1] + .01), np.zeros((4, 2)), (MAT['willow'], rng.random()), [[0, 1, 2], [0, 2, 3]])
 def gate(m, XI, XG, fl):
     """the step up between Israel's strip and the Kohanim's court with the Levi'im's platform (Middos 2:6: one amah and three times half of one), and the dark gateway of Nikanor, 10 wide and 20 high, its copper doors standing open (Middos 2:3)"""
     a = A; Z = 67.5 * a; W_ = MAT['white']; m.box(XI - .5, XI + 1.6 * a, fl, fl + 1.5 * a, -Z, Z, W_, 'et', 1.6)
@@ -76,10 +77,10 @@ def vine(m, a, H0):
     bx = -16 * a; dh = H0 + 20 * a; vx = bx + 1.5; py = [dh + 2.2, dh + 5.6]
     for z in (-3.6, 0, 3.6): m.turned((vx - .35, H0 * 0 + dh + .9, z), [(.12, 0), (.12, 6.2)], MAT['gold'], 8, -180, 180)
     for y in py: m.add(*(lambda t: (np.array([[vx - .35 + .07 * np.cos(q), y + .07 * np.sin(q), z] for z in (-5.2, 5.2) for q in t]), np.array([[np.cos(q), np.sin(q), 0] for _ in (0, 1) for q in t]), np.zeros((16, 2)), (MAT['gold'], .5), [[k, (k + 1) % 8, 8 + (k + 1) % 8] for k in range(8)] + [[k, 8 + (k + 1) % 8, 8 + k] for k in range(8)]))(np.arange(8) / 8 * 2 * np.pi))
-    for s_ in range(460):
-        t = rng.random(); row = s_ % 2; z = -5.4 + 10.8 * t; y = py[row] + .55 * np.sin(z * 1.3 + row * 2) + rng.normal(0, .34); d = np.array([.5 + .5 * rng.random(), rng.normal(-.25, .5), rng.normal(0, .8)]); leaf(m, np.array([vx + .1 + .35 * rng.random(), y, z]), d, (1, .25, 0), .42 + .26 * rng.random(), .21 + .09 * rng.random(), MAT['gold'])
+    for s_ in range(460 // SPARE):
+        t = rng.random(); row = s_ % 2; z = -5.4 + 10.8 * t; y = py[row] + .55 * np.sin(z * 1.3 + row * 2) + rng.normal(0, .34); d = np.array([.5 + .5 * rng.random(), rng.normal(-.25, .5), rng.normal(0, .8)]); leaf(m, np.array([vx + .1 + .35 * rng.random(), y, z]), d, (1, .25, 0), (.42 + .26 * rng.random()) * SPARE ** .5, (.21 + .09 * rng.random()) * SPARE ** .5, MAT['gold'])
     for z, y, k in ((-4.1, py[0], 1.), (-2.0, py[1], .9), (.2, py[0] + .1, 1.15), (2.2, py[1], .95), (4.2, py[0], 1.)):
-        for q in range(34): h = (q / 34) ** .8; r = .34 * (1 - h) ** .7 * k; an = q * 2.4; ball(m, (vx + .35 + np.cos(an) * r, y - .35 - h * 1.5 * k, z + np.sin(an) * r), .12 * k, MAT['gold'], 5, 3)
+        for q in range(34 // SPARE): h = (q * SPARE / 34) ** .8; r = .34 * (1 - h) ** .7 * k; an = q * 2.4; ball(m, (vx + .35 + np.cos(an) * r, y - .35 - h * 1.5 * k, z + np.sin(an) * r), .12 * k * SPARE ** .5, MAT['gold'], 5, 3)
     # ---- the lamp that Queen Helene gave, over the door: sparks came off it at sunrise (Yoma 37b)
     m.turned((bx + .5, dh + 1.05, 0), [(.02, -.22), (.30, -.16), (.42, -.02), (.44, .05), (.36, .10), (.05, .14)], MAT['gold'], 18, -180, 180)
     return m

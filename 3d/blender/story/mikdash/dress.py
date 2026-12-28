@@ -31,7 +31,7 @@ def load():
 def refine(V, N, U, step):
     """cut every edge longer than step(middle) in two, until none is left: neighbours agree, since the rule asks only the edge"""
     keep = [[], [], []]
-    for _ in range(14):
+    for _ in range(60):
         e = [np.linalg.norm(V[:, (i + 1) % 3] - V[:, i], axis=1) / step((V[:, (i + 1) % 3] + V[:, i]) / 2) for i in range(3)]; e = np.stack(e, 1); L = np.argmax(e, 1); big = e.max(1) > 1
         [k.append(q[~big]) for k, q in zip(keep, (V, N, U))]
         if not big.any(): break
@@ -44,9 +44,9 @@ def main(when, out):
     zone = lambda V: 'near' if (np.abs(V[..., 2]).max() < 45 and V[..., 0].min() > -30 and V[..., 0].max() < 150) else 'far'
     for place, mat, sh, V, N, U in src:
         V, N, U = (q.reshape(-1, 3, q.shape[1]) for q in (V, N, U))
-        if place == ('plates' if night else 'lamps') or place == 'front' or (place, mat) in (('azarah', 'copper'), ('azarah', 'plaster')): continue
+        if place == 'city' or (night and place == 'plates') or place == 'front' or (place, mat) in (('azarah', 'copper'), ('azarah', 'plaster')): continue
         if night and (place in ('town', 'passage') or (place == 'court' and sh != '' )): continue
-        k = 'goldplate' if (place, mat) in (('azarah', 'gold'), ('women', 'gold')) or sh == 'plate' else KIND[mat]
+        k = 'goldplate' if (place, mat) in (('azarah', 'gold'), ('women', 'gold')) else KIND[mat]
         if (place, mat) == ('house', 'step'): U = np.stack([V[..., 2], V[..., 1] + V[..., 0]], -1)
         c = V.reshape(-1, 3).mean(0); name = place
         if place == 'court':          # the great court in quarters, or nothing of it ever falls out of the picture
@@ -55,15 +55,15 @@ def main(when, out):
         soup.setdefault(name, []).append((V, N, U, MAT[k], float(abs(hash((mat, sh, int(c[0] * 3), int(c[2] * 3)))) % 97) / 97 if sh else .31))
     def own(m, name, f, seed=None):
         P, N, U, K, T = (np.concatenate(q) for q in (m.P, m.N, m.U, m.K, m.T)); P, N = f(P), N; soup.setdefault(name, []).append((P[T], N[T], U[T], K[T[:, 0], 0].astype(int), K[T[:, 0], 1]))
-    st.FINE = 1.8; UF = FRONTX(src); toF = lambda P: P * [X / A, Y / A, Z / A] + [UF, KOH, 0]; own(st.build(True, 'front', (19, 41)), 'front', toF); own(st.vine(M(), A, 6 * A), 'vine', toF)
+    st.FINE = 1.8; UF = FRONTX(src); toF = lambda P: P * [X / A, Y / A, Z / A] + [UF, KOH, 0]; own(st.build(True, 'front', (19, 41)), 'front', toF); own(st.vine(M(), A, 6 * A), 'vine', toF); st.SPARE = 4; own(st.vine(M(), A, 6 * A), 'vine_far', toF); st.SPARE = 1
     toA = lambda P: (P - [38 * A, 0, -3.5 * A]) * [X / A, Y / A, Z / A] + [X * 111, KOH, Z * 9]
-    m = M(); st.altar(m, False, True); own(m, 'altar', toA); m = M(); st.altar(m, True, False); own(m, 'willows', toA)
+    m = M(); st.altar(m, False, True); own(m, 'altar', toA); m = M(); st.altar(m, True, False); own(m, 'willows', toA); st.SPARE = 4; m = M(); st.altar(m, True, False); own(m, 'willows_far', toA); st.SPARE = 1
     AZE, AZT = GATE(src); m = M(); st.doors(m, 0, YIS, AZT - .15 - Z * 9.75, A, Z * 5, Y * 20, Z * 9.75); own(m, 'doors', lambda P: P); m = M(); m.quad((AZE - .5, YIS + Y * 20 - .02, -Z * 5), (AZT - AZE + .5, 0, 0), (0, 0, Z * 10), MAT['cedar'], .8); own(m, 'doors', lambda P: P)
     # ---- cut fine, near her way finer
-    way = np.array([[12, 300], [12, 250], [16, 200], [16, 140], [60, 90], [165, 85], [160, 0], [130, 0], [72, 0], [36, 0]], float)
+    way = np.array([[12, 300], [12, 250], [16, 215], [16, 180], [60, 95], [165, 85], [160, 0], [130, 0], [72, 0], [36, 0]], float)
     def dist(p): d = np.full(len(p), 1e9); q = p[:, [0, 2]]; [np.minimum(d, np.linalg.norm(q - (a + np.clip(((q - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)[:, None] * (b - a)), axis=1), out=d) for a, b in zip(way, way[1:])]; return d
-    step = (lambda p: np.where((p[:, 0] > 70) & (p[:, 0] < 136) & (np.abs(p[:, 2]) < 34), np.where(p[:, 1] < 7, 2.6, 4.2), np.where((p[:, 0] > 28) & (p[:, 0] < 72) & (np.abs(p[:, 2]) < 34), 5., 18.))) if night else (lambda p: np.where((p[:, 0] > 26) & (p[:, 0] < 136) & (np.abs(p[:, 2]) < 34) & (p[:, 1] > .1), 5., np.clip(4.5 + .16 * np.maximum(dist(p) - 6, 0), 4.5, 22.)))
-    fine = ('vine', 'willows', 'doors', 'altar', 'front'); P, N, U, K, piece = [], [], [], [], []; names = []
+    step = (lambda p: np.where((p[:, 0] > 70) & (p[:, 0] < 136) & (np.abs(p[:, 2]) < 34), np.where(p[:, 1] < 7, 2.6, 4.2), np.where((p[:, 0] > 28) & (p[:, 0] < 72) & (np.abs(p[:, 2]) < 34), 5., 18.))) if night else (lambda p: np.where((p[:, 0] > 26) & (p[:, 0] < 136) & (np.abs(p[:, 2]) < 34) & (p[:, 1] > .1), 6.5, np.clip(4.5 + .16 * np.maximum(dist(p) - 6, 0), 4.5, 22.)))
+    fine = ('vine', 'willows', 'vine_far', 'willows_far', 'doors', 'altar', 'front'); P, N, U, K, piece = [], [], [], [], []; names = []
     for name, L in soup.items():
         for V, n, u, k, s in L:
             if name not in fine and len(V): c0 = len(V); small = np.linalg.norm(V.max(1) - V.min(1), axis=1).max() < 1.2 or (0 < s < 1 and s != .31); V, n, u = (V, n, u) if small else refine(V, n, u, step)
@@ -78,9 +78,9 @@ def main(when, out):
     Q = json.load(open(SRC + 'mount.json')); E = []; r = np.random.default_rng(2)
     for z in Q['zones']:
         if z.get('kind') == 'round': E += [[z['x'] + q * np.cos(a), z['y0'] + (z['y'] - z['y0']) * (1 - max(0, q - z['r0']) / (z['r1'] - z['r0'])), q * np.sin(a)] for q in (1.5, 4, 6) for a in (-1.2, -.4, .4, 1.2)]; continue
-        if night and not (z['id'].startswith(('women', 'gateway', 'way'))): continue
+        if night and not (z['id'].startswith(('women', 'gateway', 'way', 'gallery'))): continue
         w, d = z['x1'] - z['x0'], z['z1'] - z['z0']; n = int(np.clip(w * d / 160, 6, 130)); x, y = z['x0'] + w * r.random(n), z['z0'] + d * r.random(n); f = 0 * x if 'y1' not in z else (x - z['x0']) / w if z.get('axis') == 'x' else (y - z['z0']) / d; h = z['y'] + (z.get('y1', z['y']) - z['y']) * f if z.get('kind') != 'pyramid' else np.where((np.abs(y) > z['z1']) | (x < z['x0']) | (x > z['x1']), z['y0'], z['y']); E += list(np.stack([x, h, y], 1))
-    E = np.array([e for e in E]); E = np.concatenate([E + [0, 1.2, 0], E[::3] + [0, 1.9, 0], [c['from'] for c in Q['cams'] if c['night'] == night], [c['up']['from'] for c in Q['cams'] if c['night'] == night]] + ([[[NSE - 1., NAS + Y * 10 + h, z] for h in (1.1, 1.6) for z in np.arange(-12, 13, 3.)], [[x, NAS + Y * 10 + 1.3, s * 29.5] for s in (1, -1) for x in np.arange(92, 116, 4.)]] if night else [])); fl = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); fl *= np.sign((fl * N[:, 0]).sum(1))[:, None]; thin = np.isin(piece, ('vine', 'willows')); see = eyes(P, fl, E) | thin
+    E = np.array([e for e in E]); E = np.concatenate([E + [0, 1.2, 0], E[::3] + [0, 1.9, 0], [c['from'] for c in Q['cams'] if c['night'] == night], [c['up']['from'] for c in Q['cams'] if c['night'] == night]] + ([[[NSE - 1., NAS + Y * 10 + h, z] for h in (1.1, 1.6) for z in np.arange(-12, 13, 3.)], [[x, NAS + Y * 10 + 1.3, s * 29.5] for s in (1, -1) for x in np.arange(92, 116, 4.)]] if night else [])); fl = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); fl *= np.sign((fl * N[:, 0]).sum(1))[:, None]; thin = np.isin(piece, ('vine', 'willows', 'vine_far', 'willows_far')); see = eyes(P, fl, E) | thin
     for _ in range(2):          # (a few places to stand are a few: what touches seen stone with two corners, in the same plane, stays too, or there'd be holes)
         k3 = np.concatenate([np.round(P.reshape(-1, 3) * 50), np.repeat(np.round(fl / (np.linalg.norm(fl, axis=1)[:, None] + 1e-9) * 10), 3, 0)], 1).astype(np.int64); _, vi = np.unique(k3, axis=0, return_inverse=True); vi = vi.reshape(-1, 3); hit = np.zeros(vi.max() + 1, bool); hit[vi[see].ravel()] = True; see = see | (hit[vi].sum(1) >= 2)
     print(len(E), 'eyes, of', len(P), 'triangles seen', int(see.sum()), flush=True); P, N, U, K, piece = (q[see] for q in (P, N, U, K, piece))
@@ -89,7 +89,7 @@ def main(when, out):
     alb = np.array([ALB[int(i)] for i in range(18)])[K1[T[:, 0], 0].astype(int)]; print(when, 'triangles', len(T), 'corners', len(P1), {n: int((G1[T[:, 0]] == i).sum()) for i, n in enumerate(order)}, flush=True); rays = int(os.environ.get('RAYS', 64)); at = json.load(open(SRC + 'mount.json'))['at']
     if night: lamps = [[*np.add(at[f'at__flame{i}'], [0, .9, 0]), 1.9] for i in (1, 2, 3, 4)]; L = bake_lamps(P1, N1, T, alb, lamps, rays) * 400; L = np.where(P1[:, :1] < 68, L * 5, L); top = 6.; sun = dict(dir=st.SUN, color=[0, 0, 0], up=[.010, .018, .050], low=[.026, .036, .075])          # (the House over the wall five times as bright as the lamps alone would make it: there were lamps enough in its court, and it is what one looks at)
     else:
-        lamps = [[x, NAS * 0 - 12.4 + 3.2 + (230 - min(z, 230)) * .075, z, .25] for z in (238, 216, 194, 172) for x in (4.6, 19.4)]; sun = dict(dir=st.SUN, color=[3.9, 3.05, 2.05], up=[.12, .25, .62], low=[.66, .74, .84]); L = bake(P1, N1, T, alb, sun['dir'], sun['color'], sun['up'], sun['low'], rays); inn = (P1[:, 1] < -1) & (P1[:, 2] > 135) & (P1[:, 2] < 250) & (P1[:, 0] > 2) & (P1[:, 0] < 22)
+        lamps = [[x, s['y'] + 3.1, s['z'] - 3.5, .25] for s in Q['solids'] if s['id'].startswith('pass_pillar') for x in (4.6, 19.4)]; sun = dict(dir=st.SUN, color=[3.9, 3.05, 2.05], up=[.12, .25, .62], low=[.66, .74, .84]); L = bake(P1, N1, T, alb, sun['dir'], sun['color'], sun['up'], sun['low'], rays); inn = (P1[:, 1] < -1) & (P1[:, 2] > 184) & (P1[:, 2] < 250) & (P1[:, 0] > 2) & (P1[:, 0] < 22)
         if inn.any(): q = bake_lamps(P1, N1, T, alb, lamps, 16); L[inn] += (q[inn].sum(1)[:, None]) * [2.6, 1.25, .42]
         L = np.concatenate([L, seen(P1, N1, T, sun['dir'])[:, None]], 1); top = 3.
     q8 = lambda v: np.round(np.sqrt(np.clip(v, 0, 1)) * 255).astype(np.uint8); L8 = q8(L / top); L8 = L8 if night else np.concatenate([L8[:, :3], np.round(L[:, 3:] * 255).astype(np.uint8)], 1)

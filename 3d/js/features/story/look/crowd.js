@@ -37,7 +37,7 @@ export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, sh
     const col = (h, k = 1.7) => { const c = new THREE.Color(h), l = c.r * .3 + c.g * .59 + c.b * .11; return c.lerp(new THREE.Color(l, l, l), .12).multiplyScalar(k); };
     let dirty = false, turn = 0; const obj = new THREE.Group(); obj.add(mesh, dark);
     function build() {          // one shape for everybody who's here
-        dirty = false; let nv = 0, nt = 0; for (const a of all) { nv += meta.kinds[a.kind].n; nt += meta.kinds[a.kind].t * 3; } const P = new Int16Array(nv * 4), N = new Int8Array(nv * 4), C = new Uint8Array(nv * 4), M = new Uint8Array(nv * 4), W = new Uint8Array(nv), X = new (nv > 65535 ? Uint32Array : Uint16Array)(nt); let v = 0, t = 0;
+        dirty = false; let nv = 0, nt = 0; for (const a of all) { nv += meta.kinds[a.kind].n; nt += meta.kinds[a.kind].t * 3; } const P = new Int16Array(nv * 4), N = new Int8Array(nv * 4), C = new Uint8Array(nv * 4), M = new Uint8Array(nv * 4), W = new (all.length > 255 ? Uint16Array : Uint8Array)(nv), X = new (nv > 65535 ? Uint32Array : Uint16Array)(nt); let v = 0, t = 0;
         all.forEach((a, i) => { const k = a.kind, m = meta.kinds[k]; P.set(arr(k + "_p"), v * 4); N.set(arr(k + "_n"), v * 4); C.set(arr(k + "_c"), v * 4); M.set(arr(k + "_m"), v * 4); W.fill(i, v, v + m.n); const s = arr(k + "_i"); for (let j = 0; j < s.length; j++) X[t + j] = s[j] + v; v += m.n; t += s.length; a.i = i; a.air = false; });
         g.dispose(); for (const [k, A, s, no] of [["pos4", P, 4, false], ["nrm4", N, 4, true], ["col4", C, 4, true], ["mov4", M, 4, true], ["who", W, 1, false]]) g.setAttribute(k, new THREE.BufferAttribute(A, s, no)); g.setIndex(new THREE.BufferAttribute(X, 1)); g.attributes.position = g.attributes.pos4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e3); mesh.visible = dark.visible = all.length > 0; q.setDrawRange(0, all.length * 6);
     }
@@ -57,7 +57,7 @@ export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, sh
         gone() { const i = all.indexOf(this); if (i >= 0) { all.splice(i, 1); dirty = true; } }
     }
     const _p = new THREE.Vector3();
-    return { obj, all, mesh, kinds: Object.keys(meta.kinds), /** how high somebody's shoulder is */ shoulder: k => meta.kinds[k].arm[1] * .01,
+    return { obj, all, mesh, kinds: Object.keys(meta.kinds), about: k => meta.kinds[k], /** how high somebody's shoulder is */ shoulder: k => meta.kinds[k].arm[1] * .01,
         clear() { all.length = 0; dirty = true; },
         add(kind, o = {}) { if (all.length >= max) return null; const f = new Figure(kind, o); all.push(f); dirty = true; return f; },
         /** here = the place whose air they stand in (its light) */
