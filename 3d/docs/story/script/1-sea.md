@@ -73,3 +73,7 @@
 | Atara mourning the army, or lecturing the man who cheers | Atara cheering. She misses one neighbor |
 | Any word of the song; a woman or girl singing | Ending on the stone alone, without the timbrels |
 | Wet clothes that cling; strangers pressed together | Dry people after water up to the chin |
+
+## Looking back, under the sea
+
+Built (`sea/lookback.js`, the toy `{ play: "back" }`, in the trial script's `vault`): a few steps in, Noa stands still and turns round. Atara sees that she does and looks where she looks: the mouth, the gold in the water, the strip of night, everybody who is still coming. No line, no goal, no held picture: the view is only drawn round softly, and whoever turns it himself keeps it. With the thumb forward (after some 5 seconds), or after 15, they turn again and go on. In the story it belongs after 8.3, when the baby is quiet and Noa has her seeds.
