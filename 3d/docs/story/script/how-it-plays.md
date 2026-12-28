@@ -105,7 +105,7 @@ No arrows, no "press ✕ to". Each thing is done once where it can't matter, bef
 | **Pack** | Ima's kitchen, things off the wall and into a box | the cloth on the floor |
 | **Carry, hold a hand** | Luna and a jug, from the well | down the slope at dusk with everything |
 
-*(This is for chapter 3 alone, as the trial. When the story starts in Egypt, the first, easy time for each thing moves there: see `1-outline.md`.)*
+*(This is for chapter 3 alone, as the trial. When the story starts in Egypt, the first, easy time for each thing moves there: see `1-egypt.md`: letting go with the lamb and the straw, listening at the wall, the slow rhythm with the drill, the dough and the baby's bowl.)*
 
 If the player hasn't pressed anything for a while, Oro's own hand starts the movement, and the player finishes it.
 

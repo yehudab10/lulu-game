@@ -5,5 +5,7 @@ export const MAPS = {
     egypt: () => import("./egypt/chapter.js"),          // chapter 1, being built: gray rooms, the script's words
     graya: () => import("./graya/chapter.js"),          // gray test chapter A: every verb, living documentation
     grayb: () => import("./grayb/chapter.js"),          // gray test chapter B: many maps, a held camera, a crowd
+    egyptwalk: () => import("./egyptwalk/chapter.js"),  // the measures of chapter 1, gray, to walk through and to look through its cameras: no story
+    jerusalemwalk: () => import("./jerusalemwalk/chapter.js"), // the measures of chapter 2, gray, to walk through and to look through its cameras: no story
     segovia: () => import("./segovia/chapter.js"),      // the measures of chapter 3, gray, to walk through: no story
 };

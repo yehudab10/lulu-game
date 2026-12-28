@@ -2,6 +2,8 @@
 
 A first idea of each place, so that the script knows what it can lean on. **No research has been done for these places yet** (only for the pieces that last). What stands here is from the facts files, the outlines, and general knowledge (marked *memory*). Nothing may be built from it before it has its own sources.
 
+**In every chapter:** heads are covered where it's accurate for that time and place, and only there (the owner, 28 December); see `facts/head-coverings.md`.
+
 ## What comes home with her
 
 ![five pieces](keep.svg)
@@ -9,6 +11,8 @@ A first idea of each place, so that the script knows what it can lean on. **No r
 One piece a chapter that can be worn or kept long afterward (the owner's wish), each described where it belongs, Segovia's in [3-people.md](3-spain/3-people.md). None from Europe, nothing holy, no mark, nothing from somebody who was killed: **so each should be in the hands of the one who lived when the chapter ends** (Oro's belt is around Luna from scene 7 on). Decided on 27 December: headscarf, clasp, belt, cardigan, coat.
 
 ## 1 · Egypt, the row
+
+**Now worked out in [`1-egypt/`](1-egypt/README.md);** where this half page differs, that folder counts.
 
 ![Egypt](mood-1-egypt.svg)
 
@@ -23,6 +27,8 @@ One piece a chapter that can be worn or kept long afterward (the owner's wish), 
 **One piece that lasts:** Atara's headscarf. Undyed linen, washed soft, cream going gray; **straight along the forehead, a deep half circle behind**, about 65 x 50 cm, a narrow band over the brow whose ends are tied at the nape; one darn. *L.* The cut is that of three real kerchiefs of about 1330 BCE in the Metropolitan Museum: [09.184.217](https://www.metmuseum.org/art/collection/search/548833) (40 x 53 cm, blue, child's size; I looked at its picture) and [09.184.218](https://www.metmuseum.org/art/collection/search/548834) (51 x 66 cm, for a grown person; from a summary). They come from a king's burial store, **so I take the cut and nothing else**; that a poor woman's was the same, only coarser, is a guess. Dyed linen was a rarity: hers has no color. The knot at the nape is ours.
 
 ## 2 · Jerusalem, 70
+
+**Now worked out in [`2-jerusalem/`](2-jerusalem/README.md);** where this half page differs, that folder counts.
 
 ![Jerusalem](mood-2-jerusalem.svg)
 
