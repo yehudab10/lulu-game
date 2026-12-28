@@ -1,0 +1,12 @@
+// Story Mode, Jerusalem: what stands before the hill (features/story/look/town.js): the great wall, the royal hall and the roofs, made from the places session's table, cheap, a rail round every roof, sukkos only on Sukkos; and in the real scenes nothing of the gray boxes is left there.
+module.exports = {
+  name: "storytown", fast: false, viewport: { width: 480, height: 270 }, query: "&story=1", save3d: { settings: { quality: "low" } },
+  async run(t) {
+    const K = require("../lib/story.js")(t), J = e => K.L(`JSON.stringify(${e})`).then(JSON.parse); const see = `(() => { let town = null, hill = null, sukkos = null, out = [], names = {}; __story.cur.scene.traverse(o => { names[o.name] = 1; if (o.name === "town") town = o; if (o.name === "hill") hill = o; if (o.name === "town_sukkos") sukkos = o.visible; }); if (!town) return { town: 0 }; let tri = 0, bad = 0; town.traverse(o => { if (!o.isMesh || !o.visible) return; tri += o.geometry.index.count / 3; const p = o.geometry.attributes.position.array, n = o.geometry.attributes.normal.array; for (let i = 0; i < p.length; i++) if (!Number.isFinite(p[i]) || !Number.isFinite(n[i])) bad++; }); return { town: 1, hill: !!hill, sukkos, tri, bad, meshes: town.children.filter(o => o.visible).length, card: !!names.card && (() => { let v = false; __story.cur.scene.traverse(o => { if (o.name === "card") v = o.visible; }); return v; })() }; })()`;
+    for (const [scene, feast] of [["roof", true], ["lamps", true], ["burning", false]]) {
+      await K.open(`&map=jerusalem&scene=${scene}&look=low`, null); await K.bot(); await K.L(`(__bot.menu = false, 1)`); await K.until(`__story.at === "jerusalem/${scene}" && __story.fade < 0.1`, scene, 40); await t.page.waitForFunction(`(() => { let a = 0; __story.cur.scene.traverse(o => { if (o.name === "town" || o.name === "hill") a++; }); return a === 2; })()`, null, { timeout: 20000 }).catch(() => 0);
+      if (scene !== "roof") await K.step(200, -1); await K.step(3, -1); await K.L(`(__story.cur.draw(), 1)`); await K.shot(scene); const s = await J(see); t.check(`${scene}: the hill and the town stand there, two meshes at most, few triangles`, s.town && s.hill && !s.card && s.meshes <= 2 && s.tri > 1500 && s.tri < 8000 && s.bad === 0, JSON.stringify(s)); t.check(`${scene}: sukkos on the roofs ${feast ? "" : "only on Sukkos"}`, !!s.sukkos === feast, String(s.sukkos));
+    }
+    t.check("no trouble", await K.L(`!__story.T.trouble && !__story.T.err`), await K.L(`JSON.stringify([__story.T.trouble, String(__story.T.err || "")])`));
+  },
+};

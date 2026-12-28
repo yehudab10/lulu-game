@@ -1,16 +1,10 @@
 """Chapter 2's lines, each in the voice of a take that was chosen (jerusalem-cast.json: who → take). A line is tried again, up to four times, until a recognizer hears its words and it isn't oddly long or short.
 python jerusalem-lines.py lines.json outdir     lines.json = node scripts/story/check.mjs --lines jerusalem   → outdir/<voice>__<id>.wav, heard.json
-`her` is a child until "goat … lamps" and grown from "door" on. In "morning" whoever got away says the line: her or Miriam (miri-<id>)."""
+`her` is a child until "goat … lamps" and grown from "door" on. In "morning" whoever got away says the line: her or Miriam (miri-<the same hash>)."""
 import sys,os,glob,json,time,re,difflib
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); CHILD={'flour','bread','roof','shutter','errand','street','wrong','goat','yard','lamps','cockcrow'}
 def voice(l): return 'grown' if l['who']=='her' and l['scene'] not in CHILD else l['who']
-def line_id(who,t):
-    h=2166136261
-    for c in f'{who}|{t}': h=((h^ord(c))*16777619)&0xffffffff
-    d='0123456789abcdefghijklmnopqrstuvwxyz'; o=''
-    while h: h,r=divmod(h,36); o=d[r]+o
-    return f'{who}-{o}'
-def more(L): return L+[dict(l,who='miri',id=line_id('miri',l['text'])) for l in L if l['scene']=='morning' and l['who']=='her']
+def more(L): return L+[dict(l,who='miri',id='miri-'+l['id'].split('-')[1]) for l in L if l['scene']=='morning' and l['who']=='her']
 def say(t): t=re.sub(r"\b[A-Z]{2,}\b",lambda m: m[0].lower(),t.replace('…',' ').replace('Shappira','Shapeera').replace('Pesach','Paysach')); return re.sub(r'\s+',' ',t).strip()
 n=lambda s: re.sub(r"[^a-z' ]",' ',s.lower().replace('passover','paysach').replace('pesach','paysach')).split()
 def near(t,h): a,b=n(t),n(h); return max(difflib.SequenceMatcher(None,a,b).ratio(),difflib.SequenceMatcher(None,''.join(a),''.join(b)).ratio())
