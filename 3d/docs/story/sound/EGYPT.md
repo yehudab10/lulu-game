@@ -85,7 +85,7 @@ A new or changed line: `make/egypt-lines.py` speaks it in the same voice and che
 
 ## The music (28 December, for the text of `script/1-egypt-v2.md`)
 
-The same band as in Jerusalem (`MUSIC.md`), and one tune: the old one, in C minor. It begins on one string, and on the last road it's played by everybody. `make/music-egypt.py`; 44.1 kHz stereo 96k, -20 to -25 LUFS, `seam: 1.5`, in `3d/assets/story/egypt/sound/`.
+The same band as in Jerusalem (`MUSIC.md`), and one tune: the old one, in C minor. It begins on one string, and on the last road it's played by everybody. `make/music-egypt.py`; 32 kHz stereo, 56 to 64k, 2.2 MB together, -20 to -25 LUFS, `seam: 1.5`, in `3d/assets/story/egypt/sound/`.
 
 | File | Length | Scenes |
 |---|---|---|
