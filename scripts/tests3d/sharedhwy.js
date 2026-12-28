@@ -39,7 +39,8 @@ module.exports = {
 };
 
 const PLACE = (s, d) => `(() => { const p = ctx.world.road.point(${s}, ${d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${s}; ctx.car.d = ${d}; ctx.car.vx = ctx.car.vz = 0; ctx.car.vF = 0; return true; })()`;
-const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, true)`;
+// (no law, no bumps — and no job by phone: it rings at random, and left ringing it's TAKEN; its result card then stood over the road)
+const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.hustle && ctx.hustle.hold(9000), ctx.G.invT = 999, true)`;
 // her car stays put (an autopilot at 0: no input needed on a slow page)
 const PARK = `(ctx.banter && (ctx.banter.autopilot = { d: ctx.car.d, speed: 0 }), true)`;
 const LIVE = `(() => { const T = ctx.party._debug.traffic; return [...T.cars.values()].map(c => ({ key: c.data.party, s: c.s, d: c.d, at: c.data.at, held: !!c.data.held, u: c.data.u, v: c.data.v, dir: c.dir })); })()`;
