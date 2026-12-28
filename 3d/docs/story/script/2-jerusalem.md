@@ -288,11 +288,11 @@ It stays dark.
 
 ## 5. The same door
 
-*Summer, early in the week. The same courtyard, the same shop. 3½ minutes.*
+*Summer, early in the week, early in the morning. The same courtyard, the same shop. 3½ minutes.*
 
 **She wants:** Yose to believe that she has eaten.
 
-**What the camera sees.** The dark, still the same dark. Then a line of day, white, straight as a knife. It comes from the door. **The door's standing open, a hand's breadth, on purpose.** A door that's shut says that there's food behind it. In the line of light is a hand. It's the player's. It's bigger, and one sees the bones in it.
+**What the camera sees.** The dark, still the same dark. Then a line of day, white, straight as a knife. It comes from the front door. **The door's standing open, a hand's breadth, on purpose.** A door that's shut says that there's food behind it. In the line of light is a hand. It's the player's. It's bigger, and one sees the bones in it.
 
 The counter. The table with no flour on it; it's been wiped, and wiped again, and then somebody licked the crack. The oven, cold. The bowl of white stone. **There's still salt in it.** There's always been enough salt.
 
@@ -328,7 +328,7 @@ Every day she makes a mush out of a pinch of it, cold. No fire, no bread. Bread 
 
 **If she waits:** "You always look at the bowl when you lie."
 
-**Last picture.** The line of light has moved on to the wall. It's thin, and one grain is lying in it.
+**Last picture.** The sun has come over the courtyard wall. Through the crack of the back door there's a second line now, thin, a long way into the shop. One grain is lying in it, on the floor.
 
 **A place to stop.**
 
