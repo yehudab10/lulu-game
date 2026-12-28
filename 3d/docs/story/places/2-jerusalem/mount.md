@@ -11,12 +11,12 @@ By [facts/going-up.md](../../facts/going-up.md). Angles are worked out for a gir
 
 | | Where | What one sees |
 |---|---|---|
-| 1 | basins, the broad stairs from the lower town, the gold plates of the front on their right side | the great wall, two gates, the royal hall. **Of the House nothing** |
+| 1 | basins, the broad stairs from the lower town | the great wall, two gates, the royal hall. **Of the House nothing** |
 | 2 | in by the right, through the dark | pillars, bare feet, a light at the end |
 | 3 | the last stairs | the sky, and in it only the rim of the roof; it comes up while one climbs |
 | 4 | **out in the south** | the long white side, over a wall: 19 degrees up, and it grows with every step toward it |
 | 5 | to the right and round, like everybody (Middos 2:2) | the front turns toward them slowly |
-| 6 | twelve steps | gate behind gate, and in the last one the curtain |
+| 6 | twelve steps; on them lie the gold plates of the front | gate behind gate, and in the last one the curtain |
 | 7 | the women's court, all the way back | over the wall the upper part (29 degrees; the wall 15), through the gate the opening |
 | 8 | at the fifteen steps | **it's gone:** the wall reaches up 64 degrees, the House only 49 |
 | 9 | **in Nikanor's gate** | all of it at once, 36 m away, the top 53 degrees up |
@@ -38,7 +38,7 @@ She stops in the gateway: it isn't the Azarah (Pesachim 85b).
 | Courts, steps, gates, walls of the House, opening and beams, altar | Middos 2 to 5 |
 | Walls 25 above the Azarah, halls, royal hall, soreg with its stones, towers at Nikanor | Josephus, War V.5, Antiquities XV.11 |
 | **Four half pillars, a flat roof** | the coins of Bar Kochba; chosen by the owner. Middos and Josephus have none |
-| White front, gold plates on the steps | Tosefta Menachos 13:4, Pesachim 57a. They lay on the steps of Har HaBayis; that it was the broad stairs and the twelve: ours |
+| White front, gold plates on the steps | Tosefta Menachos 13:4, Pesachim 57a. They lay on the steps of Har HaBayis; that it was these twelve: ours |
 | Lampstands 50 high, four bowls, four ladders; galleries on three sides | Sukkah 51a to 52b. How many stands (four), how high the galleries (10), the stairs up to them, that all of it stands there by day too: ours |
 | Broad stairs, 30 steps, 64 m | found; Ritmeyer |
 | **Ours, because nobody says** | how long the dark passage is (45 m here; today it is 82, lengthened for the mosque) and where it comes out · that one goes in by the right and out by the left opening of the *same* gate · how high the women's court's walls are (20) · where the three gates in the south stand · spacing of the pillars · porches in the women's court |
