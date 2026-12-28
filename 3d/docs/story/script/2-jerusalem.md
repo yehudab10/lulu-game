@@ -16,9 +16,9 @@
 
 ## How to read this
 
-🗨 = she says it herself: hold, and let go where she should stop. 🔊 = for a good voice (72 lines; at most three people to a group: Shappira as a child, Father, Miriam · Shappira grown, Yose, Mother · Shappira grown, Shimon, Elisha). ⟲ = what we do if a rabbi says no.
+🗨 = she says it herself: hold, and let go where she should stop. 🔊 = for a good voice (about 78 lines; at most three people to a group: Shappira as a child, Father, Miriam · Shappira grown, Yose, Mother · Shappira grown, Shimon, Elisha). ⟲ = what we do if a rabbi says no.
 
-**The Beis Hamikdash** is never entered, and never fills the picture. One sees it as people in the lower town did: as light. Nobody says a verse or a blessing aloud. No soldier comes near the camera. Nobody is killed on the screen.
+**The Beis Hamikdash** is really seen (the owner's wish), always from outside and from where this family lives: from the roof at sunrise (1) and by lamplight (4), from the steps by day (6), and burning, from the same spot on the roof (9). Pictures 1 and 9 are the same, line for line. **What can be seen from there, and how it looked, comes from the places session's measured plan;** what stands here is only what it means to them. Never: inside, avodah, vessels, a Kohen Gadol. Nobody says a verse or a blessing aloud. No soldier comes near the camera. Nobody is killed on the screen.
 
 ---
 
@@ -66,8 +66,27 @@ He sings while he works. It's a song everybody knows, and there are three notes 
 
 **You do:** in between, one throw. Five pebbles on the step; throw one up, pick up as many as you can before it comes down. She gets two. Miriam says it was one and a half. They were both winning when it stopped last year, and they're both winning now.
 
-**If she does nothing:** Father does the loaves and she hands him the dough.
-**With the sound off:** the baby in the flour, the feet along the edge of the roof, Father's mouth and somebody up there holding their ears.
+### Up with the bread
+
+> **MOTHER:** Take it up while it's hot.
+
+**You do:** the stairs, outside, along the wall, with the basket. It's gray up there, and there's a crowd: mats, bundles, the hut of leaves, children. And nobody turns around for the bread. That's odd. They're all standing. They're all looking one way, and nobody says a word.
+
+She squeezes through between legs. *(She's eight; the camera's at her height. One sees skirts, elbows, sky.)* Then she's at the front, at the edge.
+
+**What the camera sees.** The sun comes up. Over the roofs, over the great wall, there it stands. The whole of it, white, and gold, so that one has to screw up one's eyes. A thin line of smoke goes straight up from it, as if somebody had drawn it with a ruler.
+
+**You do:** look. As long as you like; the picture can be moved a little. There's nothing to press.
+
+An old man next to her is crying. He's walked for six days.
+
+> 🔊 **MIRIAM:** You see this every DAY?
+> 🔊 **SHAPPIRA:** It's always there. *(holds out the basket)* Who's for bread?
+
+Yose, on Father's arm, stretches out a fat white hand toward it, and wants to have it.
+
+**If she does nothing:** Father does the loaves and she hands him the dough. On the roof it stays morning until she turns around.
+**With the sound off:** the baby in the flour; the backs of all those people; the sun on it.
 
 **Last picture.** The shutter goes up. Outside it's gray, and there's already a line around the corner. Father looks at it as if it were a present.
 
@@ -94,7 +113,7 @@ The basket on her head, one hand up. The street is so full that one can't fall o
 > **A MAN:** Whose is she?
 > **A WOMAN:** The baker's. The one who can't count.
 
-**The big house.** A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was a boy then. He still sends the best three.
+**The big house.** Here the street's quite close to the great wall. It stands over the town like the end of the world, and its stones are longer than the bakery. People have hung their washing up below it. A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was a boy then. He still sends the best three.
 
 A **maid** takes the bread. Shappira needs both hands for the basket; she puts what she's holding on the step. It's Mother's stone. She took it from Yose, so that he wouldn't eat it.
 
@@ -176,7 +195,7 @@ Father takes the half loaf and turns it around, and looks at the cut. He opens h
 
 ## 4. The light
 
-*That night. The courtyard, the roof. 5 minutes.*
+*That night. The courtyard, then the roof. 5 minutes.*
 
 **She wants:** nobody to go to sleep. Ever.
 
@@ -210,6 +229,15 @@ Mother spins while she watches, and the stone limps. Yose is asleep on a sack, w
 > **SHAPPIRA:** Did you look down?
 > 🔊 **ELISHA:** One sees everything. Every courtyard. I saw you. You looked like ants with a sieve.
 
+> 🔊 **ELISHA:** Come UP! You can't see anything from down here!
+
+They all go up, with the sieve and the sacks and the sleeping baby. It's the same spot at the edge as in the morning. **There it is again,** and it's night, and it's bright. The lamps themselves are hidden behind the walls; one sees only what they do: every edge of it has a line of gold. Below it the town, roof after roof, and in every courtyard light, as in a honeycomb.
+
+> **SHAPPIRA:** Which one was yours?
+> 🔊 **ELISHA:** *(points; it could be any of them)* That one.
+
+**You do:** look, again. And this time she really does.
+
 Father claps the flour off his hands and starts the song. All three notes, wrong. Nobody minds any more. **You do:** clap along. There's no right and wrong in it, only sooner and later. From roof to roof they take it up, till one can't say any longer where it comes from.
 
 > 🔊 **MIRIAM:** Don't go to sleep.
@@ -225,9 +253,9 @@ The pebbles lie between them. It's Miriam's turn.
 **You do:** keep her eyes open. The picture gets narrow, from above and below. Hold, and she gets them open once more: the light on the wall, Father's shoulder, Miriam's face. As often as you like. Each time there's a little less light.
 
 **If she does nothing:** she falls asleep, and somebody carries her.
-**With the sound off:** the light coming down the wall; that's the scene.
+**With the sound off:** the light coming down the wall, and then it, from the roof; that's the scene.
 
-**Last picture.** Toward morning. The lamps go out, one after the other; one sees it on the wall, step by step. Then the courtyard is gray. Then, because they've left us standing there, it's dark.
+**Last picture.** Toward morning. The lamps go out, one after the other; one sees it on the wall, step by step. Then the courtyard down there is gray. Then, because they've left us standing there, it's dark.
 
 It stays dark.
 
@@ -313,6 +341,8 @@ The step. She lays her hand on it for a moment. *(No word there. Whoever wants t
 > **AN OLD MAN:** He gave me five once. I'd paid for two.
 
 She has nothing. He knows that. He only wanted to have said it.
+
+**From the steps one sees it.** By day, through the dust of the town, a bit gray: still there. She looks at it briefly, as one looks whether somebody's still breathing.
 
 Far off, dull, at regular intervals, as it's been for weeks: a thud. Dust trickles from a wall. Nobody looks up any more.
 
@@ -467,11 +497,7 @@ She doesn't answer. There's no music. Something's falling on the stones, softly,
 > *(nothing or one part)* He goes on looking up. Then he begins to understand it from the faces.
 > *(two or more)* He puts his hand in hers. He hasn't done that for years.
 
-On the roofs round about people are standing. **One sees only them.** They're all turned the same way. Nobody screams here. An old man sits down, on the edge, as if somebody had taken the bones out of him. Then one after the other they lower their heads, and in the end nobody's looking any more.
-
-It's a silence with a roar in it, very far away.
-
-*(This lasts as long as it lasts. The button does nothing. Nobody has to press anything.)*
+From down here one doesn't see it. One sees the light on the wall, and over the edge of the neighboring roof the backs of people. They're all turned the same way. She doesn't go up. Not yet.
 
 ### Smoke
 
@@ -526,10 +552,26 @@ Then he smells it. He looks at the loaf. He doesn't move. He's come without the 
 
 She gets the stone out of the embers with a stick. It's black on one side, and it doesn't come off. She burns her fingers on it, and doesn't let go.
 
-**With the sound off:** the same light on the same wall. One needs nothing else.
+### Up
+
+Then she goes up the stairs. Outside, along the wall, as she did with the basket.
+
+There's nobody on the roof. The mats are gone long ago. She walks across it and has to squeeze past no one. At the edge she stops: at the same spot.
+
+**What the camera sees.** It's the picture from that first morning. The same roofs, the same great wall, the same height; only that the camera has grown with her. The player knows every line of it.
+
+It's burning.
+
+One sees it from afar, whole, and quite clearly. Nothing falls. Nobody's to be seen up there. On all the roofs of the lower town people are standing, hundreds, turned one way, as they did every morning. Nobody screams here. An old man sits down, as if somebody had taken the bones out of him.
+
+*(No button. No music. No word. There's a sound like wind, very far off. It lasts about twenty seconds, and it's her that ends it, not the player: she lowers her head. Then one after another the others do, from roof to roof, until nobody's looking any more.)*
+
+She goes down again. Yose has kept her piece for her.
+
+**With the sound off:** the same light on the same wall; and then the same picture from the same roof. One needs nothing else.
 **If she does nothing:** Mother does it all, very slowly, sitting down in between, and Shappira holds her up.
 
-**Last picture.** From above, from very high up, from where one sees every courtyard. They're all lit. In one of them there's a woman with a sieve, a boy, and a very thin line of smoke among all the smoke.
+**Last picture.** From above, from where one sees every courtyard. They're all lit. In one of them there are people sitting around a bowl of salt, and over it a very thin line of smoke goes straight up, among all the smoke.
 
 **A place to stop.**
 
@@ -537,7 +579,8 @@ She gets the stone out of the embers with a stick. It's black on one side, and i
 *Ours:* the bread.
 
 ⟲ *If she may not bake on this night, or if they may not eat:* it's the next night. It's still burning. Everything else stays.
-⟲ *If the same picture for both lights isn't right:* the light in the second half is red, and doesn't move down the wall.
+⟲ *If it may not be shown burning:* she goes up, and one sees only her face, and the people on the roofs.
+⟲ *If it may not be shown at all:* the same in scenes 1, 4 and 6; one sees faces and light.
 
 ---
 
@@ -598,11 +641,11 @@ Steps. Forty. **Hold your breath.** They stop.
 
 He's about as old as Elisha. He's looking up at the hill, like everyone. He's humming something from home, and he gets it wrong. Then he goes on. Forty.
 
-**Last picture of the town:** none. They run, and it's light behind them, and one sees only their shadows, long, in front of them on the ground. Neither of them turns around.
+**Last picture of the town:** none. They run, and it's light behind them, and one sees only their shadows, long, in front of them on the ground. Neither of them turns around. Not yet.
 
 ### A field
 
-Dark now. Stubble. A wall to sit behind. Yose unties the cloth. What's in it is what the player left. He eats. He doesn't eat fast.
+Still dark. Bare ground, a wall to sit behind. Yose unties the cloth. What's in it is what the player left. He eats. He doesn't eat fast.
 
 > 🔊 **YOSE:** Why does it smell like that?
 
@@ -614,6 +657,12 @@ Dark now. Stubble. A wall to sit behind. Yose unties the cloth. What's in it is 
 *(If the player is Miriam, he says: "She hasn't eaten. She never did. I always knew.")*
 
 He hums. All three notes. Somebody ought to tell him some time.
+
+It gets light. The sun's coming up. And both of them get to their feet, and turn around, without thinking, as everybody does every morning.
+
+**One sees only their two faces.** And how they stop.
+
+> 🔊 **YOSE:** It was always there.
 
 The stone. She has it in her fist. There's no wool; she just puts it on the flat top of the wall, and turns it.
 

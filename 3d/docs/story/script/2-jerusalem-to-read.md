@@ -20,6 +20,12 @@ Father sings while he bakes, and there are three notes in his song that he has n
 
 You slap loaves onto the hot wall of the oven, hold them, and let go. **Miriam** from the Galil is hanging over the edge of the roof. She comes every year. The two of you have a game with five pebbles that you've never finished. You're both winning.
 
+Then you take the hot bread up to the guests. They're all standing there in silence, turned one way. You squeeze through to the front. The sun's just coming up, and there it is, over the roofs, white and gold, the whole of it: the Beis Hamikdash.
+
+"You see this every DAY?" asks Miriam.
+
+"It's always there," you say. "Who's for bread?"
+
 Then Father says, "The honey loaf goes to Shimon. Straight there."
 
 First you take bread to the big house that a queen from far away once built. You put Mother's stone on the step, because you need both hands, and forget it. Somebody comes running after you. "You left this in the queen's house!" That's all there is to it. For two thousand years your family will say that the stone's from a queen's house in Jerusalem. It's true.
@@ -40,7 +46,7 @@ You go. You hold the button and tell him as much as you can. He understands in a
 
 **That night** you're all sitting in the dark courtyard. "Now," says Miriam. "Look at the wall."
 
-And light comes over the roofs, as if somebody were pouring it. It runs down the stones, golden, and finds the cistern and the sacks and your feet. Up on the mountain they've lit the lamps. One doesn't see them from here. One doesn't need to.
+And light comes over the roofs, as if somebody were pouring it. It runs down the stones, golden, and finds the cistern and the sacks and your feet. Up on the mountain they've lit the lamps.
 
 Mother has the sieve ready. By this light one can sort wheat. The grains run through your fingers. "You can tell by sight or by touch," she says. "By sight's quicker."
 
@@ -48,7 +54,7 @@ Mother has the sieve ready. By this light one can sort wheat. The grains run thr
 
 "Because."
 
-**Elisha** from around the corner comes running. He's thirteen and a Kohen, and this year he was allowed to carry the oil up the ladder. His arms shine up to the elbows. "One sees everything from up there," he says. "Every courtyard."
+**Elisha** from around the corner comes running. He's thirteen and a Kohen, and this year he was allowed to carry the oil up the ladder. His arms shine up to the elbows. "One sees everything from up there," he says. "Every courtyard." He pulls you all up to the roof. There it is again, from the same spot, in the middle of the night, every edge of it a line of gold. This time you really look.
 
 Everybody claps and sings from roof to roof. Nobody goes to bed. People fall asleep on each other's shoulders. Mother puts her cloak around you and Miriam and fastens it with a bronze clasp.
 
@@ -100,8 +106,6 @@ He thinks about it for a long time. "I never had a goat."
 
 It's not the lamps.
 
-One doesn't see it burn. One sees the people on the roofs, all turned the same way. And then how they lower their heads, one after the other. There's no music.
-
 Mother comes to the door, holding on to the wall. She's a baker's wife. She draws in air.
 
 "The whole town smells of fire," she says. "You could bake."
@@ -116,6 +120,10 @@ Then there's a hand on the door. Elisha's standing there, alone. His arms are bl
 
 You break the bread. To whom, and how much, is up to you. The stone has fallen into the embers. On one side it's black now, for good.
 
+Only then do you go up the stairs. The roof's empty. You stop at the same spot at the edge. It's the picture from that first morning, line for line, and it's burning. On all the roofs people are standing, turned one way, as they did every morning. There's no music, and nothing to press. Then you lower your head, and one after another they all do.
+
+You go down again. Yose has kept your piece for you.
+
 **Before morning,** in Shimon's cellar. Yose has to go. Somebody has to go with him, and somebody has to stay with Mother, who can't walk any more. You're holding her cloak, with the bronze clasp. You can put it around Miriam or around yourself.
 
 If you go, Miriam sits down next to Mother and takes out the pebbles. "You were winning," you tell her. "I always knew."
@@ -128,6 +136,8 @@ A field, in the dark. Yose unties the cloth and eats. "Why does it smell like th
 
 He breaks off a piece and holds it out to you. "You haven't eaten," he says. "I always knew."
 
+The sun comes up. You both get to your feet and turn around, as everybody does every morning. One sees only your faces. "It was always there," says Yose.
+
 You turn the stone. It limps, and now it flickers as well. Light, dark. Light, dark.
 
 *Tk.* Ima's table.
@@ -136,11 +146,11 @@ You turn the stone. It limps, and now it flickers as well. Light, dark. Light, d
 
 **What Lulu finds at home:** a plain bronze clasp, in the drawer with the rubber bands. And next to it a small stone bowl. "That's for salt," says Bubbe. "What else would it be for?"
 
-**What one never sees:** the Beis Hamikdash from inside, or burning. A soldier's face. Anybody dying. There's no speech about it, and nobody says whose fault it was.
+**What one sees:** the Beis Hamikdash, from this family's roof and as it's described in the sources: at sunrise, by lamplight, and burning, from afar. **What one never sees:** the inside, the avodah, a soldier's face. Anybody dying. There's no speech about it, and nobody says whose fault it was.
 
 **What's true:** that in those nights there wasn't a courtyard in Jerusalem that wasn't lit is in the Mishnah. That a woman could sort wheat by that light is in the Gemara. That Jews fought Jews in the town and burned the grain is in the Gemara, too. The bakery, both Shimons and the bread in that night are ours.
 
 **Three questions for you:**
 1. She bakes on the night when the Beis Hamikdash burns, because it's the only night on which nobody can smell bread. It's the heart of the chapter. Is it all right for you, and shall we ask a rabbi about it first of all?
-2. The same light on the same wall, twice: first as joy, then not. Is that strong, or too much?
+2. You wanted it to be really seen. One sees it only from outside, from the roof: it's always there, and nobody looks any more, until it burns. Or do you want her to go up once, too?
 3. Elisha, who carried the oil up as a boy, later searches houses for food. Do you want him like that?

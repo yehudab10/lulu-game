@@ -12,10 +12,10 @@
 
 | | What happens | What the player does |
 |---|---|---|
-| 1 · Bread | Before sunrise. Nineteen guests on the roof, one baby in the flour. Father sings, wrongly | slap flat loaves onto the hot wall of the oven, and get them off in time |
+| 1 · Bread | Before sunrise. Nineteen guests on the roof, one baby in the flour. Father sings, wrongly. Then up with the hot bread, and the sun comes. **All the guests are standing there in silence, turned one way, and one sees it: the Beis Hamikdash, the whole of it, white and gold.** "You see this every DAY?" asks Miriam. "It's always there," says Shappira, and hands out bread | slap flat loaves onto the hot wall of the oven, and get them off in time; then look, as long as you like |
 | 2 · Two Shimons | "Take the honey bread to Shimon." The street's so full that one can't fall over. She gets there. It's the wrong one. He stands in his door with the bread in his hands and can't speak | carry a basket on her head through the crowd; deliver at the big house of the queen, too, and forget the stone there |
 | 3 · The mistake | Father is ashamed: the other Shimon is waiting. "Go and say it was a mistake" | tell him, and stop where you like. He understands in any case, and gives back exactly half |
-| 4 · The light | Night. The lamps are lit on the mountain; one sees only the light coming down over the roofs, into every courtyard. They sort wheat, because one can. Elisha has oil on his sleeves up to the elbow. Nobody sleeps; people doze on each other's shoulders. "Next year," says Miriam | sort wheat, by sight; clap along; stay awake |
+| 4 · The light | Night. First only the dark courtyard, and then light, coming down over the roofs. They sort wheat, because one can. Elisha has oil on his arms up to the elbow: "That was me!" He pulls them all up to the roof. **There it is again, from the same place, lit by the lamps.** Nobody sleeps; people doze on each other's shoulders. "Next year," says Miriam | sort wheat, by sight; clap along; stay awake |
 
 The lamps go out toward morning, one after the other. The courtyard gets dark. **It stays dark.**
 
@@ -24,13 +24,17 @@ The lamps go out toward morning, one after the other. The courtyard gets dark. *
 | | What happens | What the player does |
 |---|---|---|
 | 5 · The same door | The shutters are nailed up. Father went out for herbs in the spring. Mother says she isn't hungry. There's one handful of wheat left | sort it again, in the dark, with her fingertips |
-| 6 · The street | The same way as before, with an empty basket. Nobody may look as if they'd eaten | walk slowly; look at nobody. It's the same street, and one knows every door |
+| 6 · The street | The same way as before, with an empty basket. Nobody may look as if they'd eaten. From the steps one sees it by day, through the dust: it's still there | walk slowly; look at nobody. It's the same street, and one knows every door |
 | 7 · Elisha | He's 22, and one of those who search houses for food. He was up the ladder once with the oil. He looks at the oven. He knows this house by its smell | keep your face still. Tell your brother, "I've eaten" |
 | 8 · Three | The Shimon from across the way knows a way out, under the street. It's good for two, for one night. Now three know of it: he, Shappira, and Miriam, who came for Pesach and couldn't get home any more | listen. Decide nothing yet; one can't bear it |
-| 9 · The night one could bake | **A light comes into the courtyard, over the roofs, as on Sukkos.** For a moment Yose is glad. The whole town smells of fire. It's the only night on which nobody can smell bread. She sorts the wheat, because one can see it, and bakes | sort, by sight. Knead. Slap the one loaf onto the wall. No music |
+| 9 · The night one could bake | **A light comes into the courtyard, over the roofs, as on Sukkos.** For a moment Yose is glad. The whole town smells of fire. It's the only night on which nobody can smell bread. She sorts the wheat, because one can see it, and bakes. Elisha comes, his arms black with soot up to the elbows. **And only then she goes up the stairs to the roof. The same place, the same picture as on that first morning, every line of it, and it's burning.** On all the roofs people are standing, turned one way. She stands there too. Then she goes down again, to the bread | sort, by sight. Knead. Slap the one loaf onto the wall. On the roof: nothing. No button, no music, no word |
 | 10 · Down | Shimon's cellar. Yose has to go. Who goes with him? | a hand, and letting it go, or not |
 
-**What we don't show:** the Beis Hamikdash is a light on walls, both times. One doesn't see it burn. One sees faces turned in one direction, and then everyone looking at the ground.
+**The Beis Hamikdash is really seen** (the owner's wish), four times, always from outside and always from where this family lives: at sunrise, by lamplight, by day through the dust, burning. The first and the last are the same picture from the same spot on the roof, so that the player knows every line of it. The places session is measuring it from Middos and the other descriptions, and says what can be seen from a roof in the lower town. **Never:** inside, avodah, vessels, a Kohen Gadol, a soldier, somebody dying, the collapse as a spectacle.
+
+**No scene inside,** on Har HaBayis or in the Ezras Nashim. I've thought about it and would leave it out. This is the story of people who live below it: it's always there, and they hardly look any more. That's exactly what hurts later. Elisha brings the inside home to them, as a boy tells it. Besides, a baker's daughter who goes up there raises many questions (taharah, where women stood, what one may show), and it would take five minutes from the street they need to love. In scene 2 one comes quite close: at the queen's house the great wall stands over the town, with stones as long as a house. *(If the owner wants to go up all the same: the balcony of the Ezras Nashim on a night of the Simchas Beis HaShoeva, with her mother, looking down; as an extra scene between 3 and 4, and only after a rabbi has said yes.)*
+
+**The empty place on the hill isn't shown either.** In the field, at sunrise, Shappira and Yose both turn around, as everybody does every morning. One sees only their faces, and how they stop.
 
 ## The choice that can't be made well
 
@@ -49,9 +53,10 @@ A field in the dark, outside. Yose eats. "Why does it smell like that?" She can 
 ## For a rabbi
 
 1. **The bread in scene 9.** She bakes, and they eat, on the night when the Beis Hamikdash burns: the ninth or tenth of Av, in a famine. May it be shown? It's the heart of the chapter. *If not:* she bakes the night after, while it's still burning.
-2. A baker working in Chol HaMoed for the guests; sorting wheat then; what one may not do.
-3. The Simchas Beis HaShoeva as light and distant music only: is that respectful, or too little? One doesn't see it from inside. Women clapping in a courtyard.
-4. A young Kohen who later searches houses for food.
-5. The two Shimons remind one of Kamtza and Bar Kamtza. Is that all right without naming them?
-6. Leaving the city, and someone staying behind.
-7. Rabban Yochanan ben Zakkai: only a rumor, "they say someone was carried out in a coffin."
+2. **Showing it at all,** from outside and from afar; and showing it burning, from afar, in silence.
+3. A baker working in Chol HaMoed for the guests; sorting wheat then; what one may not do.
+4. The Simchas Beis HaShoeva as light, a view from a roof, and distant music. Women clapping on a roof.
+5. A young Kohen who later searches houses for food.
+6. The two Shimons remind one of Kamtza and Bar Kamtza. Is that all right without naming them?
+7. Leaving the city, and someone staying behind.
+8. Rabban Yochanan ben Zakkai: only a rumor, "they say someone was carried out in a coffin."
