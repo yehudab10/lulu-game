@@ -53,6 +53,12 @@ def make(who, out, poses=HOLD):
             for M in ways: Z = X0.copy(); q = hold > 0; [Z.__setitem__(q & (X0[:, 0] * g > 0), (X0 + ((h4 @ M['arm' + s].T)[:, :3] - X0) * up_[:, None])[q & (X0[:, 0] * g > 0)]) for s, g in (('L', 1), ('R', -1))]; held.append(Z)
             return fall(flat, X0, quads, np.maximum(pins, hold), still, [arms(M) for M in ways], held)[iv]
         Qh = P.cached('top', key, run); Qh = np.stack([gaussian_filter(Qh[..., c], (.5, .5), mode=('nearest', 'wrap')) for c in range(3)], -1); ri = np.unique(np.r_[np.arange(0, nv, 2), nv - 1]); Qw = np.concatenate([Qh[:, -4:], Qh, Qh[:, :4]], 1); Qw[-4:] = np.stack([gaussian_filter(Qw[-4:, :, c], (0, 1.1), mode='nearest') for c in range(3)], -1); res[pose] = CubicSpline(np.arange(-8, nu + 8, 2), CubicSpline(ri, Qw, axis=0)(np.arange(nv)), axis=1)(np.arange(nu))
+        if spec.get('roomy') and pose in ('hang', 'front'):          # (arm lowered) a thin arm in a wide sleeve: where the cloth lies on it, the skin mustn't look through between two corners
+            M = skin(way[pose]['down']); Q = res[pose]; out_ = step(J['arm'][0] - 9., J['arm'][0] - 4., np.abs(R[..., 0]))
+            for s, g in (('L', 1), ('R', -1)):
+                for u_, v_, r0, r1 in (('arm', 'fore', 4.7, 4.1), ('fore', 'hand', 4.1, 3.2)):
+                    A0, A1 = [(M[b_ + s] @ [*at[b_ + s], 1])[:3] for b_ in (u_, v_)]; d_ = A1 - A0; tt = np.clip(((Q - A0) @ d_) / (d_ @ d_), 0, 1); e_ = Q - A0 - tt[..., None] * d_; r = np.linalg.norm(e_, axis=-1); want = (r0 + (r1 - r0) * tt) * k * limb + spec['roomy']; Q = Q + e_ / (r[..., None] + 1e-6) * (np.maximum(want - r, 0) * out_ * (R[..., 0] * g > 0))[..., None]
+            res[pose] = Q
     for tail in ('', '_m', '_s'):
         p = f'{out}/{who}{tail}.person'; m, b = SH._open(p); arr = lambda q: np.frombuffer(b, m['buf'][q][2], m['buf'][q][1], m['buf'][q][0]); i0, n = m['parts']['gown'][:2]; X = arr('pos').reshape(-1, 4)[i0:i0 + n, :3] / m['q']; N = arr('nrm').reshape(-1, 4)[i0:i0 + n, :3] / 127.; bi = arr('bi').reshape(-1, 4)[i0:i0 + n]; bw = arr('bw').reshape(-1, 4)[i0:i0 + n] / 255.; uv = arr('uv').reshape(-1, 2)[i0:i0 + n]
         su, sv = next((s_, t_) for s_ in range(1, 13) for t_ in range(1, 13) if P.sheet(R, True, s_, t_)[0].shape[0] == n and np.abs(P.sheet(R, True, s_, t_)[0] - X).max() < .02); N0 = P.sheet(R, True, su, sv)[1]; fl = np.sign((N0 * N).sum()); m['tops'] = {}; cut = min([m['buf'][q][0] for q in m['buf'] if q.startswith('g_')] or [len(b)]); b = b[:cut]; [m['buf'].pop(q) for q in list(m['buf']) if q.startswith('g_')]
