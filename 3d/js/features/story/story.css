@@ -83,7 +83,7 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 #enough { position: fixed; z-index: 3; left: calc(14px + var(--l)); top: calc(10px + var(--u)); min-height: 48px; min-width: 96px; padding: 8px 14px; font: inherit; font-size: calc(16px * var(--t)); color: #f4efe6; background: rgba(30, 26, 20, .5); border: 1.5px solid rgba(217, 185, 138, .45); border-radius: 24px; cursor: pointer; }
 #enough[hidden] { display: none; }
 #enough kbd { font: 600 .85em system-ui, sans-serif; border: 1.5px solid #b9a98e; border-radius: 5px; padding: 1px 6px; margin-right: 7px; }
-.toy #hand { right: auto; left: calc(14px + var(--l)); top: calc(112px + var(--u)); transform: none; min-height: 40px; }
+.toy #hand { right: auto; left: calc(14px + var(--l)); top: calc(112px + var(--u)); bottom: auto; transform: none; min-height: 40px; }
 @media (orientation: landscape) { .toy #talk.aside { left: 24% !important; right: 24% !important; top: calc(14px + var(--u)); } .toy #goal { right: 78%; } .toy #hand { top: calc(84px + var(--u)); } }
 #thumb { position: fixed; width: 44px; height: 56px; margin: -28px 0 0 -22px; pointer-events: none; z-index: 4; opacity: .7; transform: translateY(-7px) scale(1.12); transition: transform .22s, opacity .22s; }
 #thumb.down { transform: none; opacity: 1; }
