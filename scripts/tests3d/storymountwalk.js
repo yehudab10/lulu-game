@@ -4,7 +4,7 @@ const lib = require("../lib/story.js");
 module.exports = {
   name: "storymountwalk", fast: false, viewport: { width: 844, height: 390 }, query: "&story=1", save3d: { settings: { quality: "low" } },
   async run(t) {
-    const K = lib(t), rows = []; await K.open("", null); const only = process.env.MOUNT_ONLY;
+    const K = lib(t), rows = [], mem = []; await K.open("", null); const only = process.env.MOUNT_ONLY;
     if (!only) for (const s of ["up", "gold", "gallery"]) {
       await K.L(`(__story.go("mountwalk", { map: "mountwalk", scene: "${s}" }), 1)`); if (!await K.until(`__story.at === "mountwalk/${s}" && __story.fade < 0.5`, `${s} opens`, 60)) continue;
       const helped = () => K.L(`__bot.log.filter(l => /Take me there/.test(l[2] || "")).length`), n = await helped();
@@ -15,8 +15,8 @@ module.exports = {
     for (const [w, h, side] of [[844, 390, "side"], [390, 844, "up"]]) {
       await t.page.setViewportSize({ width: w, height: h });
       for (const s of see) { await K.L(`(__story.go("mountwalk", { map: "mountwalk", scene: "${s}" }), 1)`); if (!await K.until(`__story.at === "mountwalk/${s}" && __story.fade < 0.05`, `${s} opens (${side})`, 60)) continue; await K.step(6, -1); await K.step(1);
-        const r = await K.L(`(() => { __story.cur.draw(); const i = __story.renderer.info.render, c = __story.cur.camera; return [i.calls, i.triangles, c.held]; })()`); rows.push([s, side, ...r]); t.check(`${s} ${side}: the camera is held`, r[2]); await K.shot(`${s}-${side}`); }
+        const r = await K.L(`(() => { __story.cur.draw(); const i = __story.renderer.info.render, c = __story.cur.camera; return [i.calls, i.triangles, c.held]; })()`); rows.push([s, side, ...r]); t.check(`${s} ${side}: the camera is held`, r[2]); if (side === "side") { const m = await K.L(`(() => { const m = __story.ledger.sum("mountwalk"); return [m.tex, m.geo]; })()`); mem.push([s, ...m]); } await K.shot(`${s}-${side}`); }
     }
-    t.check("inside the budget", rows.every(r => r[2] <= 120 && r[3] < 150000), JSON.stringify(rows.sort((a, b) => b[2] - a[2])[0])); t.check("nothing left behind, no trouble", await K.L(`!__story.T.trouble && !__story.T.swept.length && !__story.T.left && !__story.T.err`), await K.L(`[__story.T.trouble, __story.T.err, __story.T.swept.slice(0, 4)].join()`));
+    t.check("inside the budget", rows.every(r => r[2] <= 120 && r[3] < 150000), JSON.stringify(rows.sort((a, b) => b[2] - a[2])[0])); t.check("memory: 90 MB of pictures, 30 MB of shapes", mem.every(m => m[1] <= 90 && m[2] <= 30), JSON.stringify(mem.sort((a, b) => b[1] + b[2] - a[1] - a[2])[0])); t.check("nothing left behind, no trouble", await K.L(`!__story.T.trouble && !__story.T.swept.length && !__story.T.left && !__story.T.err`), await K.L(`[__story.T.trouble, __story.T.err, __story.T.swept.slice(0, 4)].join()`));
   },
 };
