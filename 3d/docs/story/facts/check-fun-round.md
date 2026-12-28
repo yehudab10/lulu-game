@@ -2,6 +2,8 @@
 
 *By somebody who wrote none of it. Every place was opened in Hebrew or Aramaic (Sefaria), Josephus in Whiston's English, unless it says **not opened**. Nothing was changed in the other files.*
 
+**Parts F and G** (the new lines for Egypt and the sea; the rows for the sources pages) came in a second round.
+
 Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md`, and every row of `facts/1-the-sea.md`.
 *Mech.* = Mechilta, Beshalach · *SR* = Shemos Rabbah · *TY* = Targum Yonasan · *SA* = Shulchan Aruch, Orach Chaim · *PRE* = Pirkei deRabbi Eliezer · *MdRashbi* = Mechilta deRashbi. Bare numbers: Shemos.
 
@@ -30,7 +32,7 @@ Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md
 | B6 | "Nobody uses him", and he's the partner in two games | 12:6 with Rashi | **doubtful** | He's set aside and watched. I found nothing on playing with him. | Say "nobody rides him, dresses him or works him". See the list for a rabbi. |
 | B7 | The Egyptians "can't say a word" | Tur 430; Tosafos, Shabbos 87b | right, **one thing missing** | Teeth on edge and not allowed to speak: Tur. But on that Shabbos the firstborn came and asked what the lamb was for, were **told**, and it came to a fight. | On Monday, Paser, a firstborn, may already have heard. Give him one line, or put "ours: that Paser doesn't know" on the page. |
 | B8 | The hand in the wall that night: "nobody goes out"; "his comes in to us" | 12:22, 12:46; Mishnah Pesachim 7:12; Rambam, Korban Pesach 9:1 | right, **better source** | For the lamb's meat, windows and the thickness of the wall count as inside; the doorway and beyond don't. | Cite it. Hands meet **inside** the hole. In the morning Noa's arm lies in the wall, not through it, and nothing suggests she's touching him. |
-| B9 | Mothers hid children in holes (Shir HaShirim Rabbah 2:15; Sotah 12a) | there; Sotah 11b | **one place off** | 2:15: yes. Sotah 12a is the crying baby brought along to make the hidden one answer. Taken into the ground: Sotah 11b. | Cite 2:15 and 11b for the holes, 12a for the trick. |
+| B9 | Mothers hid children in holes (Shir HaShirim Rabbah 2:15; Sotah 12a) | there; Sotah 11b | **one place off** | 2:15: yes. Sotah 12a is the crying baby brought along to make the hidden one answer. In Sotah 11b the ground itself takes the babies in; nobody hides them. | Cite 2:15 for the holes, 12a for the trick, 11b for neither. |
 | B10 | "By way of the roofs", for the race | Berachos 35b | **inexact** | It's a reproach: they carried crops in over the roofs to get out of maaser. | "It shows only that one could." Or drop it; Nechemiah 8:16 and Devarim 22:8 are enough. |
 | B11 | Into a leaf wall; a plank to the next roof (`action` 4) | SA 638:1–2 | **take care** | The sukkah's walls, branches and hangings aren't used for anything else all week. | The wall wobbles and stays whole; nobody pulls off a branch or eats a decoration. The plank is just a plank. |
 | B12 | The uncle's goat (L31–L38); "Whose egg?" with hens (H4) | Bava Kama 79b; 82b | **will be noticed** | No sheep or goats raised in settled Eretz Yisrael, only in the wilds or shortly before a festival. No hens in Jerusalem, and Kohanim keep none anywhere in the land. Elazar is a Kohen. | The uncle lives out by the Judean desert (one word). The eggs came from outside; no hen is seen or heard. |
@@ -154,3 +156,207 @@ Checked: `script/2-fun.md`, `2-fun-lines.md`, `1-fun.md`, `action.md`, `1-sea.md
 6. **Two lambs, truly.** The Mishnah has a whole case about a group whose lamb got lost, and then there are two (Pesachim 9:9). It's a later law, but it makes our mix-up a real worry and not only a gag.
 7. **An orchard of pomegranates.** "Your going out is an orchard of pomegranates": Israel left Egypt as full of good things as one (PRE 42, on Shir HaShirim 4:13). So the fruit in the wall has a second root.
 8. **Signal flags.** The Egyptians' flags for giving orders were taken, and they no longer knew what to do (Mech. 3:22). Far off, seen once from the shore: one flag after another goes down in the dark. No body, no scream.
+
+---
+
+# F. The new lines: Egypt and the sea
+
+*Second round. Read: `script/1-fun-lines.md` and `script/1-sea-lines.md`. Opened in Hebrew or Aramaic again unless it says otherwise.*
+
+## F1. Change
+
+| # | Line | Verdict | Why | Change |
+|---|---|---|---|---|
+| F1 | **Sea 5, the water opens at Atara's last step**, with only Grandpa and the family seen going in | **the big one** | It makes our family the ones the sea opened for. The Gemara gives that step to Binyamin or Nachshon (Sotah 37a). | Before she's in to the belt, one sees heads far ahead, already in up to the nose. The sinking starts **out there** and comes toward us; her step is only when it arrives. If she stands still, it comes all the same. |
+| F2 | **10.2** "We'd hear them." On the empty beach nobody sees anything | **against the pasuk** (A6) | "Israel saw" (14:30). Rashi there: just so they'd stop asking 10.1. | 10.1 is excellent, it's nearly Arachin 15a. Then the woman looks along the shore: "**They didn't. …Turn her round.**" Uri turns Noa's head to him. We see only faces. |
+| F3 | **T3** Noa's arm "in the wall **up to the shoulder**" | **wrong picture** | A six-year-old's arm is longer than a wall is thick. It would be in the room where he's lying dead. | Up to the elbow. Her hand lies **inside** the hole. |
+| F4 | **10.13 and the end:** her timbrel, hundreds of timbrels, and only then the men draw breath | **order turned round** | 15:1 the men, 15:20 the women after them. So also Tehillim 68:26 as SR 23:7 reads it: singers first, then those who play, among girls with timbrels. | She strikes it **once**, to try it, and is startled. Quiet. Far off the men draw breath. Black. The hundreds come in the black. |
+| F5 | **2.4** the husband "has Atara by the sleeve" | **will be stumbled over** | A strange man holds a married woman by her clothes. | He steps in her way, or catches the strap of the basket. The line stays. |
+| F6 | **4.1, 5.1** "He says tomorrow!" "He says walk." | **can be misheard** | Without a name a child may think Hashem is being quoted. We give Him no words. | The first time by name: "**Moshe says tomorrow!**" After that "he" is clear. |
+| F7 | **8.3** Noa: "Can I have some?" | **small** | No law stands against it. But seeds and a baby don't go together, and a child will copy it. | The baby gets juice squeezed onto a finger or cloth; the seeds go to Noa. |
+| F8 | "**A week later**" on the glass | **a day or two too many** | Out on the 15th; this evening is the 20th (Rashi 14:5: chased on days five and six, into the sea on the night of the seventh). | "Six days on the road." 1.3 "walking all week" can stay, he's grumbling. |
+
+## F2. Tone: where a teacher or parent may stop
+
+| Line | What I think |
+|---|---|
+| **10.3** "HA! Come and count my bricks NOW!" | **Keep.** The daily number is 5:18–19. He isn't wrong: Israel is about to sing. Against "don't rejoice when your enemy falls" (Mishlei 24:17) the Gemara lets Mordechai answer that this was said of Israel (Megillah 16a). And a midrash gives another reason why the angels had to be silent that night: Israel itself was still in danger (SR 23:7). But he has to stop because he's crying or out of breath, **not** because the silence shames him. Nobody looks at him. |
+| **10.4 to 10.11** Atara talks to Meryt | **Keep, it's the best thing in it.** She mourns no army. It has a pasuk: don't loathe an Egyptian, you were a stranger in his land (Devarim 23:8). Rashi: even though they threw your boys into the river, they took you in when times were hard. Put that on the page. |
+| **Paser, a boy one loves**, and dead in the morning | **Keep, and explain nothing.** A teacher will know Rashi on 11:5 and 12:29: the others were struck, too, because they made Israel work or were glad of its pain. Meryt and Paser are ours and did neither, so no line may ask "why him?" as a charge, or answer it. The sentence for the page is in G. |
+| **T3, R1, R5** | Right: she doesn't know, nobody hints, no joke. |
+| **5.3 to 5.7** Binyamin, Yehuda, "Since when can he swim?" "…He can't." | **Keep.** Both opinions (Sotah 36b–37a), nobody's name, and the joke turns into fear by itself. The people round us are of our own tribe, because each had its own way (PRE 42). So don't let anybody say which tribe we are, and 5.3 to 5.5 are shouted about people farther along. |
+| **5.8 to 5.12** Grandpa walks in | **Keep, with F1.** "He said walk" is the whole of 14:15. Grumpy is right. A hero would be wrong. |
+| **6.1** "Mud. I put my sandals on for MUD." | **Better than the sample.** In SR 24:1 it's a complaint, and here it is one. |
+| **7.3** "…That's my POT." | **I'd cut it.** It's funny, and it breaks the one picture that needs silence. The sister alone is enough. |
+| **7.5, 7.8** the crooked block; "Not yet." | **Doubtful.** It can sound as if there must be a flaw in it. "Not yet" keeps looking. I'd let him end it: "**No.** …There isn't one." |
+| **10.12** "Nobody said you have to stand." | **Keep.** The hidden children knew Him first (Sotah 11b; Rashi: "I have seen Him before"). It says so without saying it. |
+| **2.1 to 2.7** the four crowds | **Keep.** Going back is 14:12. Leaving out the ones who want to drown themselves is right for children. People who pray and aren't heard: 14:10. |
+| **T2** "There's not a scratch on him." | **Keep.** He's proud that it's whole (12:5). No smile. |
+| **The lamb's out** (L1 to L18) | **Keep.** The fun is on Monday, about Uri; on Wednesday there's none. The lamb is never the joke, and nobody laughs at the korban. |
+| **L11** "…Good afternoon", through her teeth | **Keep.** Tur 430. She isn't laughed at either. |
+| **F2, F13, F14** Grandpa promises, loses, says "Tomorrow" | **Keep M8, always, if she won.** One shouldn't promise a child something and not give it, because that teaches lying (Sukkah 46b). He does pay, two days later: "I lost. Fair and square." That turns a slip into a lesson. |
+| **F4** "I'm too old to cheat." · **1.2** "It just lies there." | Fond, not rude. Fine. |
+| **C1 to C9**, the round in the cellar | It's in the days of Av, when one is less merry (Mishnah Taanis 4:6). Whispered and short: fine. No laughing out loud. |
+
+## F3. The sources they name
+
+| Claim | Place | Verdict |
+|---|---|---|
+| The day after tomorrow | 12:3, 6, 8 | right: Monday the 12th, Wednesday the 14th |
+| "That's how it STARTED!" one frog | Sanhedrin 67b; Rashi 8:2 | right; one opinion there says it whistled for the others |
+| Frogs in houses, beds, dough; then only in the river | 7:28–29; 8:5 | right |
+| Onions | Bamidbar 11:5 | right |
+| Through her teeth | Tur 430 | right; what the firstborn heard is still missing (B7), so say "ours" for Paser and Meryt not knowing on Monday |
+| Six months without work | Rosh Hashanah 11a | right |
+| Food through the wall on Monday | 12:15; Pesachim 96b | no trouble: chametz was only forbidden from the 15th, and in Egypt for one day |
+| The hand that night | Mishnah Pesachim 7:12; 12:22 | right, inside the wall |
+| Stones on the shore | TY 14:9 | right |
+| Three of the four groups | Yerushalmi Taanis 2:5 | right |
+| "You told us to go" | 12:33 | right |
+| "Like Paser's house" | Mech. 5:5, on 10:23 | right |
+| "Tomorrow" | Mech. 3:22 | right |
+| Cup, jug, jar | Mech. 5:18 | right: cup and jug are named there. That it stays split while they walk is ours |
+| The hand and the pomegranate | SR 21:10 | right |
+| "What if they came up, too?" | Arachin 15a; Rashi 14:30 | right |
+| "Count my bricks" | 5:18–19 | right |
+| He stands up | Sotah 11b | right |
+| Timbrels brought along | Rashi 15:20; Mech. Shirah 10 | right |
+
+## F4. Toys on Yom Tov, as far as it touches us
+
+- **Ball:** the Shulchan Aruch forbids it on Shabbos and Yom Tov; the Rema permits it, and that's the custom (SA 308:45; 518:1).
+- **Nuts, and games on the bare ground:** forbidden, because one might smooth the earth; on a table allowed. And one doesn't stop women and children (SA 338:5; Mishnah Berurah 308:158, 338:20).
+- **Mishnah Berurah 518:9:** some call it no Yom Tov joy for grown-ups, but a children's game: let them.
+- **What that means:** no game of ours falls on a Yom Tov or Shabbos on which those laws applied. Monday is a weekday, the good day in Jerusalem is Chol HaMoed, the cellar is a weekday.
+- **The one place it touches:** the stone on the shore, the morning of the 21st. It's before the Torah was given, and it's one old man and a child. **Let it spin on something flat** (the rock from 1.2, or Uri's brick mold), not on the sand. Then it's allowed even by today's rule, and nobody has to explain anything.
+- **Later books on toys** (Shemiras Shabbos and others): **not opened**, and not needed for this.
+
+---
+
+# G. "Where this comes from": the rows, ready to use
+
+*For `egypt2/from.js`, `jerusalem2/from.js` and a new sea part, in their own form. `after` = the scene as it's called now; where a name isn't settled it says so. The old rows not named here stay; I didn't check them again.*
+
+## Egypt
+
+**New, after `monday`: "1. Monday"** (these five move here from "1. Tomorrow": the lamb kept four days, tied to the bed, boys who weren't to live, Moshe, no more forced work. "The names" comes after `monday`, too)
+
+```js
+{ after: "monday", title: "1. Monday", from: [
+    "Israel left on a Thursday (Shabbos 87b; another opinion there says Friday). So the lamb came into the house on Shabbos, the tenth (Tosafos there; Tur, Orach Chaim 430), and Monday is the twelfth.",
+    "A lamb without a blemish (Shemos 12:5), looked over for four days (Rashi on 12:6). Uri is more careful than he'd have to be: a scratch isn't a blemish (Bechoros 41a).",
+    "The neighbors saw the lambs, and it set their teeth on edge, but they couldn't say a word (Tur, Orach Chaim 430).",
+    "The frogs came into the houses, the beds and the dough, and afterward stayed only in the river (Shemos 7:28–29, 8:7). It began with a single one, says a midrash (Sanhedrin 67b).",
+    "Mothers hid their little boys in holes (Shir HaShirim Rabbah 2:15). Moshe was hidden for three months (Shemos 2:2).",
+    "Onions: people still talked about them in the desert (Bamidbar 11:5).",
+    "Did men and boys cover their heads? In Egypt we don't know of it. The pictures from that time show most men at work bareheaded, and a white cloth where the chaff flies.",
+], ours: "The loose brick, all three games, the chase, and that Grandpa was one of the hidden boys. A midrash tells that the firstborn of Egypt had already asked on Shabbos what the lambs were for, and were told (Tosafos, Shabbos 87b). That Paser hasn't heard is ours." },
+```
+
+**Change, "3. Asking":** add
+`"The firstborn heard what was coming, went to their fathers and to Pharaoh, and nobody listened to them (Tosafos, Shabbos 87b)."`
+
+**Change, "6. Everybody stands":** instead of "Nobody goes out of the door (12:22)."
+`"Nobody goes out of the door (Shemos 12:22). The thickness of the wall still counts as inside, says the Mishnah about the lamb's meat (Pesachim 7:12). That's why the two hands meet in the wall."`
+and `ours: "That he had one sandal on, and the hand in the wall."`
+
+**Change, "7. The knock":** add
+`"Rashi says why other families were struck, too: they had made Israel work, or were glad when it suffered (on Shemos 11:5 and 12:29). Meryt and Paser are made up, and they did neither. Why it hit him as well, our story doesn't say, because we don't know."`
+
+**Change, "8. Out"** (now after `road`; `last` moves behind the sea): add
+`"Whole families, old and young, with flocks and herds (Shemos 10:9, 12:38)."`
+and `ours: "The sandals, the rope, the basket, the whistle, and that Noa runs back."`
+
+## The sea, new
+
+*Scene names as in the trial (`sea/script.js`: dark, opening, walls, vault, morning). `shore` and `mud` don't exist yet.*
+
+```js
+{ after: "shore", title: "9. The shore", from: [
+    "For two days Pharaoh came after them, and in the night of the seventh day they went into the sea (Rashi on Shemos 14:5).",
+    "They were picking up pearls and precious stones on the shore when Egypt came (Targum Yonasan 14:9).",
+    "Six hundred chosen chariots, and all the others (Shemos 14:7).",
+    "Some wanted to go back, some to fight, some to shout at them (Yerushalmi Taanis 2:5). A fourth group had given up altogether; we leave them out. And they prayed (Shemos 14:10).",
+], ours: "The man with the stick, the woman with the ring, the neighbor with his sieve. Grandpa's cold feet." },
+{ after: "dark", title: "10. Dark and light", from: [
+    "The cloud moved between the two camps: dark over there, light over here (Shemos 14:19–20).",
+    "Whoever sat in the dark could see the others in the light, eating and drinking (Mechilta, Beshalach 5:5).",
+    "Moshe said they'd be helped. \"When?\" they asked. \"Tomorrow\" (Mechilta, Beshalach 3:22).",
+    "A strong east wind, all night long (Shemos 14:21).",
+], ours: "What Noa says about Paser's house. But the Mechilta, too, thinks of the three days of darkness here." },
+{ after: "opening", title: "11. Into the water", from: [
+    "Who went first? One opinion: the tribe of Binyamin jumped in. Another: nobody wanted to, until Nachshon from Yehuda jumped (Sotah 36b–37a). We let both be shouted and don't decide.",
+    "The water came up to their noses, and only then did it open (Shemos Rabbah 21:10).",
+    "At first the ground was like wet clay, and some complained: mud in Egypt, and now mud here (Shemos Rabbah 24:1).",
+    "All the water in the world split, even in jars and cups (Mechilta, Beshalach 5:18).",
+], ours: "Grandpa, his sandal, and Noa's cup, which stays split as long as they're walking." },
+{ after: "walls", title: "12. The people in the glass", from: [
+    "Twelve ways, one for each tribe, and they could see each other through the walls (Pirkei deRabbi Eliezer 42; Targum Yonasan 14:21).",
+    "The walls were clear as glass (Mechilta deRashbi 14:15), and the fire lit the way (Bartenura on Avos 5:4).",
+    "The water stood in pieces, like stones laid on each other, and the ground was hard (Rambam on Avos 5:4).",
+    "How high? Six hundred amos, or sixteen hundred mil (Midrash Vayosha 7), or three hundred mil (Targum Yonasan 14:22). We took the smallest number, and that's nearly three hundred meters.",
+    "Where was the fire? In front of them, says Rashi (14:20). Behind them and high up, so that it lit their way, says the Ramban (14:19). We follow the Ramban.",
+    "The mirrors of the women were dear (Rashi on Shemos 38:8).",
+], ours: "The child behind the glass, the sister, and that Uri looks for a crooked block." },
+{ after: "vault", title: "13. The hand in the wall", from: [
+    "In one place the water closed above them, like a roof (Mechilta, Beshalach 5:1; Rambam on Avos 5:4).",
+    "A mother walked through the sea with a crying child, put out her hand and took an apple or a pomegranate out of the water, and it was quiet (Shemos Rabbah 21:10).",
+    "Israel's going out was like an orchard of pomegranates (Pirkei deRabbi Eliezer 42, on Shir HaShirim 4:13).",
+], ours: "That this mother is Atara." },
+{ after: "morning", title: "14. The quiet", from: [
+    "Toward morning the water went back (Shemos 14:27).",
+    "\"Maybe they came up somewhere else, as we did\": that was the first fear (Arachin 15a).",
+    "The Torah says that Israel saw the Egyptians dead on the shore (Shemos 14:30). We look away here, because children are watching too.",
+    "May one be glad? Israel sang. When the angels wanted to sing, they weren't allowed to: people He had made were drowning (Megillah 10b). The Gemara tells both.",
+    "\"Don't loathe an Egyptian, for you were a stranger in his land\" (Devarim 23:8). Even though they had thrown the boys into the river, says Rashi: they had once taken Israel in.",
+    "The children who'd been hidden from Pharaoh were the first to recognize Him at the sea (Sotah 11b).",
+    "The women had brought timbrels from Egypt. They were sure there'd be a miracle to play them for (Rashi on Shemos 15:20).",
+    "First Moshe and the men sang, then Miriam and all the women went out with timbrels, and she said the song to them (Shemos 15:1, 20–21, with Rashi). We stop before the first word. The song isn't ours to act out.",
+], ours: "Everything Atara says to Meryt, the sieve, and the stone. Nobody knows who came out of the sea with a chipped spindle stone." },
+```
+
+*And `last`, Lulu's kitchen: no row of its own.*
+
+## Jerusalem
+
+**Change, "1. Flour"** (after `bread`): instead of the row about grinding
+`"It's the middle of the festival. Then you may grind flour for it (Moed Katan 12b), even if you still have bread, because warm bread is better (Orach Chaim 533:1). You may even build an oven, if it dries in time to bake in (Rambam, Yom Tov 8:13)."`
+add
+`"Bread is eaten in the sukkah. Outside you may have a bite, about as much as an egg, but not a meal (Sukkah 26a; Orach Chaim 639:2). That's why the black loaves have to go upstairs."`
+`"Giving children nuts, and selling for less than the others: the Sages thought well of a shopkeeper who does that (Bava Metzia 4:12)."`
+
+**Change, "2. The roof":** add
+`"Nobody slept outside the sukkah, not even for a nap (Sukkah 26a). So the whole roof is lying there in the afternoon."`
+
+**New, after `home`: "The afternoon at home"**
+
+```js
+{ after: "home", title: "The afternoon", from: [
+    "In the middle of the festival you don't do laundry (Moed Katan 3:2). You may get wet, though.",
+    "Rain on Sukkos was a bad sign. It was like a servant who comes to pour a drink for his master and gets the jug in his face (Sukkah 2:9; Taanis 1:1).",
+    "A visitor from Athens who tries riddles on people in Jerusalem and always loses: the midrash has many of these (Eichah Rabbah 1:5–13). The cheese and the eggs, the salt, the mortar and the thread of sand are from there.",
+    "Children did play with a live grasshopper. Rabbi Yehudah says so, and if it dies, the child holds a eulogy for it (Shabbos 9:7; 90b).",
+    "No sheep or goats were raised in the settled land, only out in the desert, and no hens in Jerusalem (Bava Kama 79b).",
+    "Girls threw a ball from hand to hand (Koheles Rabbah 12:11), and women rolled nuts (Eruvin 104a).",
+    "Which boy still counts as too small to go up? Beis Shammai say: one who can't ride there on his father's shoulders (Chagigah 1:1).",
+    "Did they cover their heads? Men sometimes did and sometimes didn't, women always, and boys never, says the Gemara (Nedarim 30b). What religious men and boys do today grew later: \"Cover your head, so that the fear of Heaven will be on you\" (Shabbos 156b).",
+], ours: "Elazar's practicing, his stories, all of Miriam's rules for the five stones, and that the man from Athens sleeps on our roof." },
+```
+
+**New, after `race`** (or as two more rows of "The afternoon")
+`"Sukkos stood on the roofs (Nechemiah 8:16), and every roof has to have an edge so that nobody falls off (Devarim 22:8). What belongs to a sukkah isn't used for anything else all week (Orach Chaim 638)."` · ours: `"The race."`
+
+**Change, "6. The ladder":** `ours` begins
+`"Elazar, his fear, that his foot slips, and that he's sixteen. The Mishnah only says young ones, and Rashi: young men."`
+
+**Change, "11. The cellar":** `ours` begins
+`"The round with the stones, Shimon's cellar, …"`
+
+**Change, "15. Out"** (after `morning`): add
+`"All night long Roman soldiers walked round the city from one post to the next; there were thirteen (War V.12.2)."`
+`"By then the spring of Shiloach was running strongly again, says Josephus (War V.9.4). That's why there's water in the drain in the middle of summer."`
+and `ours` begins `"The way through the stream bed, the hollow under the wall, Yose, the field, …"`
+
+## One sentence for both chapters, if there's only room for one
+
+"Did men and boys cover their heads? In Egypt we don't know of it; in Jerusalem men sometimes did and sometimes didn't, and boys never (Nedarim 30b); what we do today grew from there."
