@@ -45,7 +45,8 @@ for f in FURN:
     if f["h"]: hblk("oro_" + f["id"], "stair" if f["id"] == "stairs" else "prop", f["x"], f["z"], f["w"], f["d"], f["h"], f["fl"], 0 if f["fl"] == 0 else 2.85, name=f["n"])
 hblk("oro_stairhole", "stair", -1.98, -.6, .75, 2.4, .02, 1, 2.85, name="the hole in the floor where the stair comes up")
 # the hill
-blk("bridge_l", "wall", -73.4, 50.2, .25, 9, .7, 0, "hill", src="osm", mark="K"); blk("bridge_r", "wall", -70.6, 50.2, .25, 9, .7, 0, "hill", src="osm", mark="K")
+blk("bridge_l", "wall", -73.4, 50.4, .25, 8.6, .7, 0, "hill", y=-20.95, src="osm", mark="K"); blk("bridge_r", "wall", -70.6, 50.4, .25, 8.6, .7, 0, "hill", y=-20.95, src="osm", mark="K")
+for n_, x, z, w, d, t in DECKS: blk(n_, "deck", x, z, w, d, .4, 0, "hill", y=t - .4, name="walk on its top, y + h")
 for i in range(16): x, z = -105 + (i % 8) * 5.4 + (i // 8) * 2.6, 84.5 + (i // 8) * 7; blk(f"stone{i+1}", "prop", x, z, 2.1, .8, .28, 8, "hill", mark="L")
 blk("burial_edge", "keepout", -86, 88, 48, 20, 0, 0, "hill", mark="K", name="nobody walks between the graves; Vellida sits at its east edge")
 for i, (x, z) in enumerate(((-101, 101), (-81, 103))): blk(f"cave{i+1}", "wall", x, z, 5, 4, 2.2, 0, "hill", mark="K", name="cave in the rock, about 1.55 m high in the middle, lower at the sides, round: she stoops; square opening 0.8 x 0.9 to the north, a small ramp before it")
@@ -64,15 +65,28 @@ flat("table_es", "prop", 9, 0, 1.8, .8, .75, 90, P_); flat("table_pt", "prop", -
 for i, (x, z, w) in enumerate(((4, -11, 3), (-4.5, -9, 2.4), (5, 12, 2.6), (-5, 12, 3.2), (13, -9, 2))): flat(f"boulder{i+1}", "wall", x, z, w, w * .8, 1.4, 20 * i, P_)
 flat("fence", "wall", -17, 0, .2, 30, 1.6, 0, P_); flat("bed", "ground", 0, 0, 6, 40, -.5, 0, P_, name="stones, a hand of water in the middle meter"); flat("grass", "ground", 13, 8, 7, 6, .6, 0, P_, name="tall dry grass: here the stone is thrown")
 # spots. facing in degrees, 0 = looks south, 90 = east
+deck_at = lambda x, z: next((t for n_, a, b, w, d, t in DECKS if abs(x - a) <= w / 2 and abs(z - b) <= d / 2), None)
 for a in (("oro_door", -53.9, -18.6, 180, "quarter", "Oro in the doorway, spinning", "1"), ("vellida_bench", -51.3, -18.95, 180, "quarter", "Vellida on the bench", "1 3 4"), ("luna_dust", -52.4, -20.2, 0, "quarter", "Luna in the dust", "1"), ("reina_door", -53.3, -22.3, 0, "quarter", "Reina's doorway", "1 3 4"),
           ("gil_gate", -69.4, -23.2, 54, "quarter", "Gil with the key", "1 7"), ("crowd_gate", -65.5, -20.8, 270, "quarter", "the crowd that listens to Gil", "1"), ("two_men", -52.6, -8.3, 0, "quarter", "two men under the window", "6"), ("skins", -54.9, -9.4, 0, "quarter", "the two full skins", "6"),
           ("egate", 73.5, -15.1, 90, "quarter", "out of the quarter", "3"), ("goose", 104, -23.5, 220, "uphill", "the woman with the goose", "3"), ("fire1", 119.4, -62.5, 0, "uphill", "San Juan's fire", "3"), ("sol_street", 114.6, -54.4, 270, "uphill", "Sol's street door", "3"),
-          ("andres_out", -86.2, -21.8, 220, "quarter", "out of the town gate", "7"), ("bridge", -72, 50, 0, "hill", "on the bridge", "8 9"), ("vellida_yuce", -59.8, 87.5, 270, "hill", "Vellida beside her husband's grave, at the edge", "8 9"), ("camp", -66, 71, 0, "hill", "their place in the field", "8 9"), ("clean_water", -2, 75.6, 180, "hill", "water above the tanneries", "8"), ("sol_stones", -61, 54.5, 0, "hill", "Sol on the stepping stones", "9")): spot(*a)
+          ("andres_out", -86.2, -21.8, 220, "quarter", "out of the town gate", "7"), ("bridge", -72, 50, 0, "hill", "on the bridge", "8 9", -20.95), ("vellida_yuce", -59.8, 87.5, 270, "hill", "Vellida beside her husband's grave, at the edge", "8 9"), ("camp", -66, 71, 0, "hill", "their place in the field", "8 9"), ("clean_water", -2, 75.6, 180, "hill", "water above the tanneries", "8"), ("sol_stones", -61, 54.5, 0, "hill", "Sol on the stepping stones", "9", -21.12)): spot(*a)
 for id_, x, z, f, w, s in (("oro_listen_boards", 1.2, -1.0, 180, "ear on the boards", "2"), ("oro_window", 1.3, 3.2, 0, "at the window", "2 5 6"), ("oro_ladders", -2.0, 2.9, 270, "in front of the three ladders", "5 7"), ("oro_cloth", -.4, .2, 0, "the cloth on the floor", "5")): X, Z = house_world(x, z); spot(id_, X, Z, f, "house", w, s, y=Y0 + 2.85)
 for id_, x, z, f, w, s in (("mose_stool", 1.5, -1.8, 180, "Mosé at the bench", "2"), ("second_stool", .8, -1.9, 180, "the second stool", "2"), ("casa", .1, 1.5, 0, "the donkey", "4 5")): X, Z = house_world(x, z); spot(id_, X, Z, f, "house", w, s, y=Y0)
 for a in (("sol_oro", .2, .1, 90, "sol", "Oro in Sol's kitchen", "3"), ("sol_marina", -1.0, .3, 90, "sol", "Doña Marina comes in", "3"), ("road_oro", 0, 0, 270, "road", "Oro in the line", "10"), ("road_jug", 10, 3.4, 180, "road", "the woman with the jug", "10"), ("border_oro", 10.6, 0, 270, "border", "in front of the clerk", "11"), ("border_grass", 13, 8, 0, "border", "where the stone lies", "11"), ("border_step", 0, 0, 270, "border", "the step", "11"), ("border_flat", -5.2, 5, 90, "border", "the flat stone", "11")): spot(*a, y=0)
 PIECES = [dict(id="quarter", what="the street, the lane, the gates", scenes="1 3 4 6 7", next=["house", "uphill", "hill"]), dict(id="house", what="Oro's house, both floors", scenes="2 4 5 6 7", next=["quarter"]), dict(id="uphill", what="from the east gate to San Martín", scenes="3", next=["sol", "quarter"]),
           dict(id="sol", what="Sol's kitchen", scenes="3", next=["uphill"], own_zero=True), dict(id="hill", what="slope, stream, field; the town is a picture", scenes="8 9", next=["road"]), dict(id="road", what="the road west", scenes="10", next=["border"], own_zero=True), dict(id="border", what="the river and two tables", scenes="11", next=[], own_zero=True)]
+# ── the ground of each piece: heights on a grid, rows from z0 southward, each row from x0 eastward. Same zero as the piece's boxes
+AREA = dict(quarter=(-95, 100, -50, 35), uphill=(70, 135, -95, 10), hill=(-130, 40, -35, 125)); STEP = 2.5
+def grid(p):
+    if p == "house": return dict(flat=round(Y0, 2), floors=[round(Y0, 2), round(Y0 + 2.85, 2)])
+    if p not in AREA: return dict(flat=0)
+    x0, x1, z0, z1 = AREA[p]; nx, nz = int((x1 - x0) / STEP) + 1, int((z1 - z0) / STEP) + 1
+    return dict(x0=x0, z0=z0, step=STEP, nx=nx, nz=nz, y=[[round(ground(x0 + i * STEP, z0 + j * STEP), 2) for i in range(nx)] for j in range(nz)])
+def on_grid(g, x, z):
+    if "flat" in g: return g["flat"]
+    i, j = (x - g["x0"]) / g["step"], (z - g["z0"]) / g["step"]; a, b = min(int(i), g["nx"] - 2), min(int(j), g["nz"] - 2); f, h = i - a, j - b; assert 0 <= a and 0 <= b and f <= 1 and h <= 1, (x, z); Y = g["y"]
+    return (Y[b][a] * (1 - f) + Y[b][a + 1] * f) * (1 - h) + (Y[b + 1][a] * (1 - f) + Y[b + 1][a + 1] * f) * h
+WAY = lambda k: "hill" if k in ("road", "fieldpath", "bank", "stones") else "uphill" if k == "uphill" else "quarter"
 # ── the walk: can somebody 0.7 m wide get from Oro's door to every open spot of the town and the hill?
 def box(b): return dict(x=b["x"], z=b["z"], w=b["w"], d=b["d"], rot=b["turn"])
 def walk(pieces, start, goals, r=.35, s=.25, closed=(), opened=()):
@@ -101,7 +115,21 @@ if __name__ == "__main__":
     print("night, the quarter locked:", f"{night:.0f} m2, outside spots reached: {out_}"); assert night < 1900 and not out_
     a, _, _, _ = walk({"quarter"}, start, {"andres_out": G({"quarter"})["andres_out"]}); print("July 31, out through both gates:", a); assert a["andres_out"]
     a, area, _, _ = walk({"hill"}, (-78, 36), G({"hill"})); print("hill:", [k for k, v in a.items() if not v] or "every spot reached")
-    json.dump(dict(about="Chapter 3, gray box as boxes. Metres; x east, z south, y up; turn = degrees around y, 0: front looks south. y = foot of the block. THE GROUND ISN'T FLAT in quarter, uphill and hill: heights every 5 m in 3-spain/plan.json > ground; sol, road, border are flat with their own zero. kind keepout / ground is not a solid. src osm: shape after OpenStreetMap data, see CREDITS.md. Made by 3-spain/blocks.py.",
+    for p in PIECES: p["ground"] = grid(p["id"])
+    GR = {p["id"]: p["ground"] for p in PIECES}; far = max((abs(on_grid(GR[p["piece"]], p["x"], p["z"]) - p["y"]), p["id"]) for p in SP if p["piece"] in AREA and deck_at(p["x"], p["z"]) is None); worst = (0, "")
+    steep = (0, "")
+    for k, (l, *_ ) in LINES.items():
+        last = None
+        for (a, b), (c, d) in zip(l, l[1:]):
+            n = max(1, int(math.hypot(c - a, d - b) / .1))
+            for t in range(n):
+                x, z = lerp(a, c, t / n), lerp(b, d, t / n); D = deck_at(x, z); g = on_grid(GR[WAY(k)], x, z); y = max(D, g) if D is not None else g
+                if D is None and seg_dist(x, z, STREAM)[0] > 5: worst = max(worst, (abs(g - ground(x, z)), f"{k} at {x:.0f}, {z:.0f}"))
+                if last is not None: steep = max(steep, (abs(y - last), f"{k} at {x:.1f}, {z:.1f}"))
+                last = y
+    print(f"grid against the true ground: spots at most {far[0]:.2f} m off ({far[1]}), ways {worst[0]:.2f} m ({worst[1]})")
+    print(f"highest step on any way: {steep[0]:.2f} m ({steep[1]})"); assert far[0] < .35 and worst[0] < .5 and steep[0] < .35
+    json.dump(dict(about="Chapter 3, gray box as boxes. Metres; x east, z south, y up; turn = degrees around y, 0: front looks south. y = foot of the block. THE GROUND ISN'T FLAT in quarter, uphill and hill: each piece has its own 'ground': a grid (x0, z0, step, nx, nz, y rows from north to south) or flat; sol, road, border have their own zero. kind keepout / ground is not a solid; deck is walked on at y + h, not a wall. src osm: shape after OpenStreetMap data, see CREDITS.md. Made by 3-spain/blocks.py.",
                    credit="Street layout after map data © OpenStreetMap contributors (ODbL). Ground heights after SRTM (NASA / USGS).", pieces=PIECES, blocks=BL, spots=SP,
-                   ways=[dict(id=k, pts=v[0], w=v[1], src="osm" if k in OSM else "ours", piece="hill" if k in ("road", "fieldpath", "bank", "stones") else "uphill" if k == "uphill" else "quarter") for k, v in LINES.items()]), open(os.path.join(HERE, "..", "ch3-graybox.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+                   ways=[dict(id=k, pts=v[0], w=v[1], src="osm" if k in OSM else "ours", piece=WAY(k)) for k, v in LINES.items()]), open(os.path.join(HERE, "..", "ch3-graybox.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print(len(BL), "blocks", len(SP), "spots")

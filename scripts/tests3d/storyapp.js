@@ -2,7 +2,7 @@
 // the pack (scripts/pack.js), the worker (sw.js, sw-version.js). And the other way round: the story's code can't reach the game's save, law, friends or voice, because it never loads them.
 const fs = require("fs"), path = require("path"), os = require("os"), { spawnSync } = require("child_process"), ROOT = path.resolve(__dirname, "../.."), JS = path.join(ROOT, "3d/js"), ST = /(^|\/)story(\.html$|\/)/;
 const walk = (d, o = []) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p, o); else o.push(p); } return o; }, rel = f => path.relative(ROOT, f).split(path.sep).join("/");
-const imports = f => { const s = fs.readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, ""), out = []; for (const m of s.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)(["'])([^"']+)\1/g)) out.push(m[2]); return out; };
+const imports = f => { const s = fs.readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, ""), out = []; for (const m of s.matchAll(/(?:(?<!["'])\bfrom\s*|\bimport\s*\(?\s*)(["'])([^"']+)\1/g)) out.push(m[2]); return out; };
 module.exports = {
   name: "storyapp", fast: true, query: "", save2d: { totalCoins: 5, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
   async run(t) {
