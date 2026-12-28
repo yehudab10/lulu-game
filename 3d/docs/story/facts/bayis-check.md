@@ -39,6 +39,19 @@ The bakery stands on the **western slope, opposite Robinson's Arch**. The reason
 - Queen Helena's palace was in the lower town (VI.6.3): a longer way with the basket, downhill.
 - The Romans on the mountain are about 300 meters away that night. Nobody who lives there would stand on a roof with a lamp. They have none.
 
+## What was marked "not opened" or "from memory" there
+
+| Their line | What I found | Read? |
+|---|---|---|
+| Azarah to the edge: 250, 213, 115, 100 | Tosafos Yom Tov on Middos 2:1, twice "for example" (*derech mashal*). Right | opened |
+| 22 amos | Tosafos Yom Tov on 2:4, from the Rambam. Right | opened |
+| The cells 15 to 18 high | Tosafos Yom Tov on 4:4: "18 or 15 amos". And on 4:3: the three rows **didn't reach the height of the Heichal**, so that its windows were above their roofs | opened |
+| Were the lowest six amos seen? | The Rosh on Middos 4:6 argues for yes: why else count them in the height of the building; it's solid without a hollow, above the ground | opened. For the "yes" now R' Shemaya, the Rosh and Tosafos Yom Tov |
+| The Ulam in front | The Raavad objects to the Rambam: the Ulam had only its eastern wall, and its width is counted with the House. That may change how thick the front part looks from the side | only as the Tosafos Yom Tov brings it |
+| The amah in Menachos 98a | The passage about the two rods is there, as in Keilim 17:9 | opened |
+| 48 cm; 57.6 cm | Rav Chaim Naeh 48; Chazon Ish 57.6 (Orach Chaim 39:11); Aruch HaShulchan 54 (Yoreh De'ah 201:3) | search summaries only; nothing better was open |
+| 500 x 500 hallowed, the mountain larger | Piskei Tosafos, Middos 5, quoted so in the Talmudic Micropedia | search summary only |
+
 ## Not checked
 
-The metres of the standing walls, the heights above the sea, the angle of the sun; the commentators on Middos (Bartenura, Tosafos Yom Tov, Tiferes Yisrael); Yerushalmi Sukkah 5; Menachos 98a. I haven't opened those.
+The metres of the standing walls, the heights above the sea, the angle of the sun; Shiltei HaGiborim and Tiferes Yisrael; Yerushalmi Sukkah 5; the Rambam's drawing.
