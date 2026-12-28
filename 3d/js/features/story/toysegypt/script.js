@@ -7,6 +7,6 @@ export default {
     things: {},
     scenes: {
         hand: { piece: "row", light: "room", bed: "house", her: [-0.45, -4.02, 340], people: { hadas: [-0.55, -4.55, 10], lamb: [-1.5, -4.1, 60], senbi: [1.4, -3.6, 270], meryt: [2.6, -2.4, 200] }, sounds: ["lamb-1", "lamb-2", "lamb-3", "bed-room", "stone-breaks", "scratch"], cam: { from: [-1.75, 1.0, -2.45], at: [-0.28, 0.6, -3.8], fov: 52 }, beats: [{ play: "hand" }, ...after("hand", true)] },
-        handnight: { piece: "row", light: "asleep", bed: "night", her: [-0.45, -4.02, 340], people: { hadas: [-0.75, -4.75, 100, "lie"], senbi: [1.4, -3.6, 270], meryt: [2.6, -2.4, 200] }, sounds: ["bed-night", "scratch"], cam: { from: [-1.6, 0.9, -2.6], at: [-0.28, 0.52, -3.75], fov: 46 }, beats: [{ play: "handnight" }, ...after("handnight")] },
+        handnight: { piece: "row", light: "asleep", bed: "night", her: [-0.45, -4.02, 340], people: { hadas: [-0.75, -4.75, 100, "lie"], senbi: [1.4, -3.6, 270], meryt: [2.6, -2.4, 200] }, sounds: ["bed-night", "scratch", "breath"], cam: { from: [-1.6, 0.9, -2.6], at: [-0.28, 0.52, -3.75], fov: 46 }, beats: [{ play: "handnight" }, ...after("handnight")] },
     },
 };
