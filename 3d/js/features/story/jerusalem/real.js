@@ -21,7 +21,7 @@ export function inSet(script, scenes, set, people) {
 /** open: which of the two bakes ("good": door and shutter open; "shut") · indoor: the color behind the gaps, null = the sky */
 const SETS = {
     // before sunrise: the only light is in the floor, and a little blue where the door is
-    oven: { open: "good", indoor: "#4d5a86",
+    oven: { open: "good", littles: { baby: ["yose1", 1], babe: ["yose1", 0] }, indoor: "#4d5a86",
         moments: { je_oven: { up: ["#8f9fd6", 1.0], low: ["#7480ab", 0.62], ground: ["#6a5444", 0.4], glow: ["#000000", 0], glowDir: HILL, key: ["#000000", 0], keyDir: [0, 1, 0], fill: ["#c99468", 0.16], fog: ["#7a5a48", 0.14], fogD: 0.008, expo: 1.42, lift: [0.007, 0.006, 0.012], gain: [1.02, 1, 0.98], sat: 0.98, con: 1.05 } },
         lights: { oven: { a: "je_oven", fit: 0.9, lamps: [{ at: OVEN, color: "#ff8a3e", k: 8, reach: 9, flicker: 0.5, flame: false, shadow: true }, { at: LAMP, k: 0, reach: 1, flicker: 0, flame: false }, { at: [4.4, 1.9, -2.2], color: "#ffcf9c", k: 3.2, reach: 5, flicker: 0.1, flame: false }], aim: [2.4, 0.9, -3.3], from: [1.35, 0.42, -3.45] } } },
     // morning: the shutter is up, the lane is bright, and what comes in is white; the oven goes on glowing in its corner
@@ -29,7 +29,7 @@ const SETS = {
         moments: { je_day: { up: ["#a9bfdf", 1.15], low: ["#d9ccb2", 0.95], ground: ["#b8a27e", 0.65], glow: ["#000000", 0], glowDir: HILL, key: ["#ffe0b0", 3.1], keyDir: [0.72, 0.5, 0.48], fill: ["#d8c4a4", 0.16], fog: ["#cfc6b4", 0.5], fogD: 0.005, expo: 1.08, lift: [0.006, 0.006, 0.009], gain: [1.02, 1, 0.98], sat: 1, con: 1.05 } },
         lights: { opening: { a: "je_day", fit: 0.8, day: 2.8, span: 9, lamps: [{ at: OVEN, color: "#ff8a3e", k: 3.4, reach: 8, flicker: 0.5, flame: false }, { ...DARK, at: LAMP }, { at: [4.3, 1.9, -2.3], color: "#ffe6c4", k: 5.2, reach: 7, flicker: 0, flame: false }, { at: [3.7, 1.9, 6.2], color: "#ffe2bc", k: 4.6, reach: 6, flicker: 0, flame: false }] } } },
     // the night of the lamps: one clay lamp on the ground, and then the light comes down the wall
-    yard: { open: "good", indoor: null, fall: true,
+    yard: { littles: { babe: ["yose1", 0] }, open: "good", indoor: null, fall: true,
         moments: { je_yard: { up: ["#33467c", 0.50], low: ["#28365e", 0.36], ground: ["#33292a", 0.3], glow: ["#ffac52", 1.5], glowDir: HILL, key: ["#8ea6e8", 0.10], keyDir: [-0.3, 0.75, 0.55], fill: ["#8fa0cc", 0.12], fog: ["#182038", 0.3], fogD: 0.01, expo: 1.42, lift: [0.006, 0.007, 0.018], gain: [1.02, 1, 0.98], sat: 0.98, con: 1.05 },
             je_ashen: { up: ["#9aa4b8", 0.62], low: ["#828a9c", 0.42], ground: ["#5a544e", 0.3], glow: ["#ffb057", 2.0], glowDir: HILL, key: ["#aab6d0", 0.25], keyDir: [-0.45, 0.7, 0.5], fill: ["#a4acc0", 0.12], fog: ["#6c7484", 0.3], fogD: 0.01, expo: 1.25, lift: [0.006, 0.007, 0.014], gain: [1, 1, 1], sat: 0.85, con: 1.04 } },
         lights: Object.fromEntries([["night", 1], ["glow", 1], ["ashen", 0]].map(([k, on]) => [k, { a: k === "ashen" ? "je_ashen" : "je_yard", fit: 0.8, lamps: [DARK, on ? { at: LAMP, color: "#ffb25e", k: 2.6, reach: 4.5, flicker: 0.6 } : { ...DARK, at: LAMP }] }])) },
