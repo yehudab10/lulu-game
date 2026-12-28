@@ -86,7 +86,7 @@ Rabbi Yehoshua ben Chananya joins the two halves: a young Levi who doesn't sleep
 ## Clothes and the rest
 
 - A woman fastened her cloak over a stone, a nut or a coin. (Shabbos 6:7) A simple bronze clasp is possible. [L]
-- Girls' hair at 8 and at 17: nothing exact found. Married women covered it. (Kesubos 7:6, known, not opened again)
+- Girls' hair at 8 and at 17: nothing exact found. A girl marrying for the first time went to her wedding with her hair loose (Kesubos 2:1). A married woman doesn't go out with it uncovered, and doesn't spin out in the market either (Kesubos 7:6). So loose or braided for a girl of 17 is [L], and Mother spins at home.
 - Festival dances of the girls, in borrowed white: 15 Av and Yom Kippur, not Sukkos. (Taanis 26b)
 - **Queen Helena** and her sons had become Jews. In a famine (about 46–48) she had grain bought in Alexandria and dried figs in Cyprus and shared it out. [C] (Antiquities XX.2.5) Munbaz gave away his treasures in years of hunger: "My fathers stored below, I store above." (Bava Basra 11a) Her palace stood in the lower town. (War VI.6.3) Men of the family fought against Rome in 66 and were still in the city in 70. (War II.19.2, VI.6.4) That she herself was dead by 61 is [L].
 
