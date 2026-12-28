@@ -16,7 +16,7 @@ void move() {
     bendX(p, n, j.y, .0, 1.5 * A * max(C, 0.) * low, w.x * low); bendX(p, n, j.y, .0, 1.5 * A * max(-C, 0.) * low, w.y * low);          /* the knee gives as the leg comes forward */
     bendX(p, n, j.x, .0, -A * S, w.x); bendX(p, n, j.x, .0, A * S, w.y); bendX(p, n, j.z, -.01, A * .75 * S - r5.w, w.z); bendX(p, n, j.z, -.01, -A * .75 * S - r5.w, w.w);
     float up = smoothstep(.5, 1.3, p.y); float bow = clamp(r1.w - 2., 0., 1.); bendX(p, n, .9, 0., (r1.w > 1.99 ? 0. : r1.w) + bow * 1.72, up); /* (lean over 2: bowed down to the ground, 2 = not yet, 3 = quite: on their knees, the face to the floor) */ if (bow > 0.) { float leg = min(p.y, .9); p.y += leg * (mix(1., .46, bow) - 1.); p.z -= .40 * bow * (1. - smoothstep(.2, .9, leg)); } float br = sin(uTime * 1.3 + who * 2.1); p.x += (br * .006 * (1. - min(A * 5., 1.)) + S * A * .035) * up; p.y += -abs(S) * A * .10 + .015 * A; p *= r1.x;
-    float c = cos(r0.w), s = sin(r0.w); p = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c) + r0.xyz; n = normalize(vec3(n.x * c + n.z * s, n.y, -n.x * s + n.z * c));
+    float c = cos(r0.w), s = sin(r0.w); p = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c) + r0.xyz; n = normalize(vec3(n.x * c + n.z * s, n.y + 1e-5, -n.x * s + n.z * c)); /* (a thin stick may have corners that look nowhere) */
 }`;
 const VERT = `${LIGHT} ${MOVE} varying vec3 vW, vN, vA, vL, vK; varying float vD, vRim;
 #ifdef FOLDS
@@ -45,7 +45,7 @@ varying vec4 vO;
 /* cloth: folds that fall from the shoulders and from the sash, no two alike */
 float fold(vec3 o) { float a = atan(o.x, o.z), w = vnoise(vec2(a * 1.6 + 4., o.y * 1.3)) * 1.6; return vnoise(vec2(a * 4.2 + w, o.y * .9 + 3.)) * .66 + vnoise(vec2(a * 9. + w * 2., o.y * 1.9)) * .34; }
 #endif
-void main() { vec3 n = normalize(vN);
+void main() { vec3 n = normalize(vN + vec3(0., 1e-5, 0.));
 #ifdef FOLDS
     float shade = 1.; if (vO.w > .9 && vD < 14.) { float k = smoothstep(14., 7., vD), f = fold(vO.xyz); vec3 dx = dFdx(vW), dy = dFdy(vW), g0 = cross(dy, n), g1 = cross(n, dx); float det = dot(dx, g0); vec3 g = (g0 * dFdx(f) + g1 * dFdy(f)) * sign(det) / max(abs(det), 1e-7); g /= 1. + length(g) * .09; n = normalize(n - g * .055 * k); shade = mix(1., .74 + .46 * f, k); } if (!gl_FrontFacing) shade *= .55;
 #endif
@@ -55,9 +55,9 @@ void main() { vec3 n = normalize(vN);
 #endif
         + vK * keyShade(vW, n)
 #ifdef FOLDS
-        * (vO.w > .9 ? clamp(.5 + dot(n, uKeyDir) * .75, 0., 1.35) / max(.5 + dot(normalize(vN), uKeyDir) * .75, .25) * shade : 1.)
+        * (vO.w > .9 ? clamp(.5 + dot(n, uKeyDir) * .75, 0., 1.35) / max(.5 + dot(normalize(vN + vec3(0., 1e-5, 0.)), uKeyDir) * .75, .25) * shade : 1.)
 #endif
-        ; /* a low sun behind them finds every edge: hair, a shoulder, the rim of a sleeve */ { vec3 V = normalize(cameraPosition - vW); float s = max(dot(-V, uKeyDir), 0.), e = 1. - abs(dot(n, V)); if (s > .3) L += vRim * uKey * (e * e * e * 1.15 + .05) * smoothstep(.3, 1., s) * mix(.35, 1., keyShade(vW, n)); } float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; gl_FragColor = vec4(develop(haze(vA * L, vW, vD)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; }`;
+        ; /* a low sun behind them finds every edge: hair, a shoulder, the rim of a sleeve */ { vec3 V = normalize(cameraPosition - vW); float s = max(dot(-V, uKeyDir), 0.), e = 1. - abs(dot(n, V)); if (s > .3) L += vRim * uKey * (e * e * e * 1.15 + .05) * smoothstep(.3, 1., s) * mix(.35, 1., keyShade(vW, n)); } float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; gl_FragColor = vec4(develop(max(haze(vA * L, vW, vD), 0.)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain * (uMountRaw > .5 ? 0. : 1.); /* (light that isn't developed yet gets no grain: it would go below nothing) */ }`;
 export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, shod = false } = {}) {
     const b = await (await need(url)).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, 8 + n + o, len); };
     const rows = new Float32Array(max * ROW * 4), tex = new THREE.DataTexture(rows, ROW, max, THREE.RGBAFormat, THREE.FloatType), rowsU = { value: tex }, all = [], g = new THREE.BufferGeometry(); tex.needsUpdate = true;
