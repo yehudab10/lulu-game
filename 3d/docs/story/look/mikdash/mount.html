@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Har HaBayis, stone and light</title><style>html,body{margin:0;height:100%;background:#222;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../../../vendor/three/build/three.module.min.js"}}</script>
+<script type="module">
+// ?cam=<one of mount.json's cameras>&low=1&empty=1 — the real mountain (3d/blender/story/mikdash/dress.py makes its files; &data= a folder with other ones)
+import * as THREE from "three"; import { loadMount } from "../../../../js/features/story/look/mount.js";
+const q = new URLSearchParams(location.search), A = "../../../../assets/story/mountwalk/", low = !!q.get("low"), up = innerHeight > innerWidth, r = new THREE.WebGLRenderer({ antialias: low }); r.setPixelRatio(low ? 1.25 : 2); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false; r.info.autoReset = false; document.body.append(r.domElement);
+const tex = n => new THREE.TextureLoader().loadAsync("./" + n).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = low ? 2 : 8; return t; }), T = await (await fetch(A + "mount.json")).json(), C = T.cams.find(c => c.id === (q.get("cam") || "nikanor")), c = up ? C.up : C, m = await loadMount((q.get("data") || A) + (C.night ? "mount_night.bin" : "mount_day.bin"), { low, marble: await Promise.all([tex("marble_c.webp"), tex("marble_n.webp")]) }), S = new THREE.Scene(); S.add(m.obj);
+const cam = new THREE.PerspectiveCamera(+(q.get("fov") || c.fov), innerWidth / innerHeight, .12, 1400), from = q.get("from") ? q.get("from").split(",").map(Number) : c.from, at = q.get("at") ? q.get("at").split(",").map(Number) : c.at; cam.position.set(...from); cam.lookAt(...at); if (q.get("e")) m.u.uExpo.value = +q.get("e");
+if (!q.get("empty")) { const { peopleOf } = await import("./mount-people.js").catch(() => ({})); if (peopleOf) await peopleOf(m, S, T, C, q); }
+window.__set = (k, t = 3) => { r.info.reset(); m.update(t); m.render(r, S, cam); return [r.info.render.calls, r.info.render.triangles]; }; __set(1); __set(1); window.__ready = 1; if (!q.get("still")) (function go(t) { __set(1, t / 1000); requestAnimationFrame(go); })(0);
+</script>

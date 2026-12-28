@@ -92,3 +92,26 @@ def bake_lamps(P, N, T, alb, lamps, rays=48, eps=.02):
     """[n, how many lamps]: what each fire [x, y, z, radius] throws on each corner, its way over other walls once included (times its strength = light)"""
     P, N = P.astype(np.float64), N.astype(np.float64); V0, V1, V2 = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; lo, hi = np.minimum(np.minimum(V0, V1), V2), np.maximum(np.maximum(V0, V1), V2); idx = np.arange(len(T)); m = 2 * len(T) + 4; nodes, blo, bhi = np.zeros((m, 3), np.int64), np.zeros((m, 3)), np.zeros((m, 3)); _build(lo, hi, (lo + hi) / 2, idx, nodes, blo, bhi); fn = np.cross(V1 - V0, V2 - V0); fn /= np.linalg.norm(fn, axis=1)[:, None] + 1e-12
     return _lamps(P, N, np.asarray(lamps, float), V0, V1 - V0, V2 - V0, fn, alb.astype(np.float64), idx, nodes, blo, bhi, rays, eps)
+@njit(parallel=True, cache=True)
+def _seen(P, N, d, V0, E1, E2, idx, nodes, blo, bhi, eps):
+    out = np.zeros(len(P))
+    for i in prange(len(P)): out[i] = 0. if (N[i] * d).sum() <= 0 else 1. if _hit(P[i] + N[i] * eps, d, 1e3, V0, E1, E2, idx, nodes, blo, bhi, True)[1] < 0 else 0.
+    return out
+def seen(P, N, T, sun, eps=.05):
+    """whether the sun reaches each corner (for what lies outside the shadow map)"""
+    P, N = P.astype(np.float64), N.astype(np.float64); V0, V1, V2 = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; lo, hi = np.minimum(np.minimum(V0, V1), V2), np.maximum(np.maximum(V0, V1), V2); idx = np.arange(len(T)); m = 2 * len(T) + 4; nodes, blo, bhi = np.zeros((m, 3), np.int64), np.zeros((m, 3)), np.zeros((m, 3)); _build(lo, hi, (lo + hi) / 2, idx, nodes, blo, bhi); d = np.asarray(sun, float); return _seen(P, N, d / np.linalg.norm(d), V0, V1 - V0, V2 - V0, idx, nodes, blo, bhi, eps)
+@njit(parallel=True, cache=True)
+def _eyes(C, FN, E, V0, E1, E2, idx, nodes, blo, bhi):
+    out = np.zeros(len(C), np.bool_)
+    for i in prange(len(C)):
+        for k in range(len(E)):
+            hit = False
+            for s in range(4):
+                b = (1 / 3, 1 / 3) if s == 0 else (.1, .8) if s == 1 else (.8, .1) if s == 2 else (.1, .1); q = V0[i] + E1[i] * b[0] + E2[i] * b[1]; d = E[k] - q; l = math.sqrt((d * d).sum()); d = d / l; g = (d * FN[i]).sum()
+                if g < .002: continue
+                if _hit(q + FN[i] * .01, d, l - .02, V0, E1, E2, idx, nodes, blo, bhi, True)[1] < 0: hit = True; break
+            if hit: out[i] = True; break
+    return out
+def eyes(V, N, E):
+    """which triangles [n, 3, 3] anybody sees who stands at one of the places E"""
+    V = V.astype(float); V0, V1, V2 = V[:, 0], V[:, 1], V[:, 2]; lo, hi = V.min(1), V.max(1); idx = np.arange(len(V)); m = 2 * len(V) + 4; nodes, blo, bhi = np.zeros((m, 3), np.int64), np.zeros((m, 3)), np.zeros((m, 3)); _build(lo, hi, (lo + hi) / 2, idx, nodes, blo, bhi); return _eyes(V0, N / (np.linalg.norm(N, axis=1)[:, None] + 1e-9), np.asarray(E, float), V0, V1 - V0, V2 - V0, idx, nodes, blo, bhi)
