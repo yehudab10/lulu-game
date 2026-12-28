@@ -8,7 +8,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), run = (t, a, b) 
 const line = (t, L) => { if (t <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (t < L[i][0]) return mix(L[i - 1][1], L[i][1], run(t, L[i - 1][0], L[i][0])); return L.at(-1)[1]; };
 const takes = (n, k) => Array.from({ length: k }, (_, i) => `${n}-${i + 1}`);
 /** what goes round, and after how many seconds. Each file has a third of a second of itself before and behind the round, so that it has no seam even where a browser doesn't take off the silence an .mp3 begins with */
-export const LOOPS = { "sea-wind": 11, "sea-waves": 10, "sea-chin": 9, "sea-drain": 6.5, "sea-deep": 9, "sea-press": 7, "sea-steps": 10, "sea-murmur": 8, "sea-beyond": 8, "sea-under": 8, "sea-quiet": 10.5, "timbrel-one": 4.8, "timbrel-tens": 4.8, "timbrel-hundreds": 9.6 };
+export const LOOPS = { "sea-wind": 11, "sea-waves": 10, "sea-chin": 9, "sea-drain": 6.5, "sea-deep": 9, "sea-tear": 7, "sea-steps": 10, "sea-murmur": 8, "sea-beyond": 8, "sea-under": 8, "sea-quiet": 10.5, "timbrel-one": 4.8, "timbrel-tens": 4.8, "timbrel-hundreds": 9.6 };
 const IN = 0.17;
 /** the kinds with several takes (chapter.sounds) */
 export const sounds = Object.fromEntries([["breath-in", 3], ["breath-out", 3], ["wade", 5], ["wade-deep", 4], ["swell", 2], ["drops", 4], ["course", 3], ["drip-wide", 4], ["donkey-steps", 2], ["donkey-nose", 3], ["drip-under", 3], ["groan", 3], ["thunder-far", 2], ["flap", 3]].map(([n, k]) => [n, takes(n, k)]));
@@ -17,7 +17,7 @@ export const steps = { hard: takes("step-hard", 5), mud: takes("step-mud", 4) },
 /** what each scene fetches */
 export const NEEDS = {
     dark: ["sea-wind", "sea-waves", "sea-murmur", "flap"],
-    opening: ["sea-wind", "sea-waves", "sea-chin", "sea-drain", "sea-deep", "sea-press", "sea-steps", "sea-murmur", "sea-beyond", "breath-in", "breath-out", "wade", "wade-deep", "swell", "drops", "course", "drip-wide", "donkey-nose"],
+    opening: ["sea-wind", "sea-waves", "sea-chin", "sea-drain", "sea-deep", "sea-tear", "sea-steps", "sea-murmur", "sea-beyond", "breath-in", "breath-out", "wade", "wade-deep", "swell", "drops", "course", "drip-wide", "donkey-nose"],
     walls: ["sea-wind", "sea-steps", "sea-murmur", "sea-beyond", "sea-under", "drip-wide", "donkey-steps", "donkey-nose"],
     vault: ["sea-wind", "sea-steps", "sea-murmur", "sea-beyond", "sea-under", "drip-under", "groan", "donkey-nose", "thunder-far", "roar"],
     morning: ["sea-quiet", "timbrel-one", "timbrel-tens", "timbrel-hundreds", "men-breath"],
@@ -36,7 +36,7 @@ export const SCORE = {
     /** the wind, for hours; and the shouting that stops, row by row, till everybody looks the same way */
     dark: q => ({ loops: { "sea-wind": [0.62 * q.gust, 6000], "sea-waves": [0.24, 1500], "sea-murmur": [line(q.t, [[0, 0.75], [5, 0.7], [16, 0.07]]), 3000] }, now: [every(q, "flap", 4, 10, 0.4)] }),
     opening(q) {
-        const { T, t } = q, d = clamp(q.depth / DEEP), ear = run(d, 0.72, 0.97), shut = run(T, 13, 23.5), N = [], b = q.b;
+        const { T, t } = q, d = clamp(q.depth / DEEP), ear = run(d, 0.72, 0.97), /* (it goes quiet first: so the rise needn't be loud) */ shut = run(T, 7.5, 16), N = [], b = q.b;
         const L = {
             /* the wind: loud on the shore; at the chin the water is louder; the walls shut it out; and much later one hears it again, a long way up */
             "sea-wind": [T > 26 ? 0.045 + 0.13 * run(T, 34, 40) : 0.50 * q.gust * mix(1, 0.42, ear) * (1 - shut), T > 26 ? 800 : mix(mix(6000, 1500, ear), 260, shut)],
@@ -45,7 +45,7 @@ export const SCORE = {
             /* down: it draws back, on both sides and out along the way, and goes on doing it */
             "sea-drain": [line(T, [[5.8, 0], [8.2, 0.50], [11, 0.54], [14, 0.32], [18, 0.10], [21, 0]]), line(T, [[7, 4200], [12, 2300], [19, 600]])],
             /* up: twenty seconds of something that has nearly no sound, only weight; what else there is gets duller under it */
-            "sea-deep": [line(T, [[10.5, 0], [14, 0.17], [18.5, 0.42], [23.5, 0.68], [26.2, 0.52], [29.6, 0]]), line(T, [[11, 420], [23, 1500], [28, 500]]), mix(0.86, 1.02, run(T, 11, 24))], "sea-press": [line(T, [[11.5, 0], [16, 0.22], [23, 0.58], [26, 0.26], [29, 0]]), line(T, [[12, 1100], [22, 1900], [28, 500]])],
+            "sea-deep": [line(T, [[10.5, 0], [14, 0.17], [18.5, 0.42], [23.5, 0.68], [26.2, 0.52], [29.6, 0]]), line(T, [[11, 420], [23, 1500], [28, 500]]), mix(0.86, 1.02, run(T, 11, 24))], "sea-tear": [line(T, [[10.5, 0], [14, 0.12], [18.5, 0.42], [23.5, 1.05], [26, 0.62], [29.6, 0]]), line(T, [[11, 700], [23.5, 3200], [28, 500]])],
             /* and the people, when they can walk again: first ours, then through the wall the others */
             "sea-steps": [0.60 * run(T, 34.6, 40), 5000], "sea-beyond": [0.42 * run(T, 36.5, 42), 1200],
         };

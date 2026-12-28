@@ -1,6 +1,6 @@
 # Whose recordings the sea is made of
 
-*44 recordings from freesound.org, each marked there **CC0 1.0** (public domain, no name asked for: http://creativecommons.org/publicdomain/zero/1.0/) on the day in the last column, read on its own page. We name them anyway. Used was the public listening file of each (.mp3), cut, filtered, laid over each other. The rest is computed.*
+*43 recordings from freesound.org, each marked there **CC0 1.0** (public domain, no name asked for: http://creativecommons.org/publicdomain/zero/1.0/) on the day in the last column, read on its own page. We name them anyway. Used was the public listening file of each (.mp3), cut, filtered, laid over each other. The rest is computed.*
 
 | Recording | By | License seen |
 |---|---|---|
@@ -14,7 +14,6 @@
 | [Distant Waterfall - From Lookout](https://freesound.org/people/Yoyodaman234/sounds/348827/) | Yoyodaman234 | 2026-12-28 |
 | [Ice cracking_northern87](https://freesound.org/people/northern87/sounds/369982/) | northern87 | 2026-12-28 |
 | [TIZ BENDIR.wav](https://freesound.org/people/bassdream/sounds/381444/) | bassdream | 2026-12-28 |
-| [Crowd Murmuring](https://freesound.org/people/DigestContent/sounds/444900/) | DigestContent | 2026-12-28 |
 | [mountain wind heavy strong gusts Swiss Alps.flac](https://freesound.org/people/kyles/sounds/454092/) | kyles | 2026-12-28 |
 | [Tiny waves lapping #1.m4a](https://freesound.org/people/guyburns/sounds/464798/) | guyburns | 2026-12-28 |
 | [Tiny waves lapping #2.m4a](https://freesound.org/people/guyburns/sounds/464799/) | guyburns | 2026-12-28 |

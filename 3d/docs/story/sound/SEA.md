@@ -1,6 +1,6 @@
 # The sound of the sea
 
-*69 files, 1262 KB, 237 s; `3d/assets/story/sea/sound/`. Made by [`make/sea.py`](make/sea.py) out of recordings anybody may use ([`CREDITS-SEA.md`](CREDITS-SEA.md)). When they play is in `3d/js/features/story/sea/heard.js`, which reads `G.sea` (rise.js, walls.js): the picture leads. T is the second of the opening's clock; if that clock changes, only the numbers in `heard.js › SCORE.opening` change.*
+*69 files, 1269 KB, 237 s; `3d/assets/story/sea/sound/`. Made by [`make/sea.py`](make/sea.py) out of recordings anybody may use ([`CREDITS-SEA.md`](CREDITS-SEA.md)). When they play is in `3d/js/features/story/sea/heard.js`, which reads `G.sea` (rise.js, walls.js): the picture leads. T is the second of the opening's clock; if that clock changes, only the numbers in `heard.js › SCORE.opening` change.*
 
 **Rules it keeps:** no music in the dark, between the walls, in the quiet. Nothing may seem to be a voice, least of all from above: what is deep has no pitch, no slide and no rhythm of a word. Thunder and the roar are only behind them. No scream is in the roar, on purpose. No voice of a woman or girl with the drums; no song: men draw breath, and it goes black.
 
@@ -13,15 +13,8 @@
 | `sea-chin` | 9.0 round | -30 | -6 | 57 | water right under the chin; from about 1 m deep, gone at T 9 |
 | `sea-drain` | 6.5 round | -31 | -15 | 36 | it draws back, T 6–21, duller and duller |
 | `sea-deep` | 9.0 round | -25 | -9 | 57 | the rise: T 10.5–29.6, loudest at 23.5. No pitch, no slide |
-| `sea-press` | 7.0 round | -32 | -17 | 38 | the pressure over it: T 11.5–29 |
-| `sea-steps` | 10.0 round | -31 | -14 | 63 | hundreds, hard wet ground; T 34.6 on, `walls`, duller in `vault` |
-| `sea-murmur` | 8.0 round | -33 | -19 | 43 | many people, no word (played backwards). `dark`: it stops, row by row; `walls`, `vault` |
 | `sea-beyond` | 8.0 round | -33 | -14 | 34 | the next tribe's steps through the wall; louder where the wall is thin (`way.js › thin`) |
 | `sea-under` | 8.0 round | -32 | -17 | 34 | under the vault: close and dull |
-| `sea-quiet` | 10.5 round | -36 | -8 | 66 | `morning`: flat water at the sand |
-| `timbrel-one` | 4.8 round | -27 | -11 | 33 | one drum, skin only |
-| `timbrel-tens` | 4.8 round | -26 | -6 | 33 | tens, from 5.5 s after the first |
-| `timbrel-hundreds` | 9.6 round | -23 | -3 | 71 | hundreds, from 10 s after the first; all stop together at 21.6 s |
 | `breath-in-1` | 1.6 | -31 | -18 | 8 | hers; from hip-deep on, nearer and quicker with the depth; the held one at T 4.7 |
 | `breath-in-2` | 1.6 | -31 | -15 | 8 | ″ |
 | `breath-in-3` | 1.9 | -31 | -17 | 10 | ″ |
@@ -77,3 +70,10 @@
 | `flap-1` | 1.3 | -33 | -13 | 7 | cloth in the wind; `dark` |
 | `flap-2` | 1.3 | -33 | -14 | 7 | ″ |
 | `flap-3` | 1.4 | -33 | -12 | 7 | ″ |
+| `sea-tear` | 7.0 round | -28 | -11 | 46 | the water tears and heaves: T 10.5–29.6, loudest at 23.5, all between 200 Hz and 2 kHz so that a phone has it too |
+| `sea-steps` | 10.0 round | -31 | -13 | 63 | some fifty people on wet sand, seven of them near; T 34.6 on, `walls`, duller in `vault` |
+| `timbrel-one` | 4.8 round | -27 | -9 | 33 | one drum, skin only |
+| `timbrel-tens` | 4.8 round | -26 | -7 | 33 | tens, from 5.5 s after the first |
+| `timbrel-hundreds` | 9.6 round | -23 | -3 | 71 | hundreds, from 10 s after the first; all stop together at 21.6 s |
+| `sea-murmur` | 8.0 round | -33 | -19 | 43 | a hall full of people, four stretches of it laid over each other, a little lower or higher, forwards; no word to be made out. `dark`: it stops, row by row; `walls`, `vault` |
+| `sea-quiet` | 10.5 round | -36 | -8 | 66 | `morning`: flat water at the sand |

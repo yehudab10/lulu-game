@@ -75,8 +75,10 @@ def drops(n=4):      # out of sleeves and hems, onto wet ground
 def deep(L=9.):
     a=noise(L,[[26,-14],[40,0],[70,0],[110,-5],[170,-12]],31)*slow(L,31,3,2.5); b=noise(L,[[110,-14],[160,-2],[250,0],[360,-5],[520,-15]],32)*slow(L,32,4,3.5); c=noise(L,[[320,-12],[480,0],[720,-3],[1100,-14],[1800,-32]],33)*slow(L,33,5,4)
     m=ring(bp(speed(f(702903,1,7),.42),60,520),L,3.); g=ring(bp(speed(f(348827,4,12),.55),160,900),L,3.); return a*1.0+b*.62+unit(even(m,1.,.6))*.55+unit(g)*.30+c*.17
-def press(L=7.):      # the sheets of water themselves, going up on both sides; far more air than splash
-    a=ring(bp(f(348827,5,15),260,2600),L,2.); b=ring(bp(f(727857,4,14),220,2200),L,2.); return rbp(unit(a)*slow(L,41,4,3)*.8+unit(b)*slow(L,42,3,4)*.7,260,1900)
+def tear(L=7.):      # the water itself, close by, on both sides: it runs, it tears, it heaves. All of it between 200 Hz and 2 kHz, where a phone still has a voice; no tone in it anywhere
+    a=ring(bp(speed(f(803187,14,27),.8),220,2400),L,2.); b=ring(bp(f(575902,14,25),240,2200),L,2.); c=ring(bp(f(855795,28,39),300,2600),L,2.); r=R(43); t=np.zeros(S(L))
+    for _ in range(230): m=S(r.uniform(.03,.16)); lo=r.uniform(260,900); y=bp(r.standard_normal(m+S(.05)),lo,lo*2.2)[:m]; lay(t,unit(y)*np.linspace(0,1,m)**2.2*np.r_[np.ones(m-S(.008)),np.linspace(1,0,S(.008))],r.uniform(0,L),r.lognormal(-1.2,.7))      # (one seam gives: it comes on, and is through)
+    h=noise(L,[[190,-12],[300,0],[620,-2],[1100,-10],[2200,-26]],44)*slow(L,44,3,6); return rbp(.8*unit(even(a,.8,.6))+.8*unit(even(b,1.,.5))+.6*unit(even(c,.8,.6))+.75*unit(t)+.8*unit(h),200,2300)
 def course(seed):      # a course of it has set: tons, without a blow. It comes on in a tenth of a second and is felt more than heard
     r=R(seed); n=S(1.5); t=np.arange(n)/SR; u=np.clip(t/.09,0,1)**2*np.exp(-np.maximum(t-.09,0)*5.5); x=bp(r.standard_normal(n),48,150)*u*1.4+bp(r.standard_normal(n),150,420)*u**1.3*1.0+bp(r.standard_normal(n),420,900)*u**2*.45; c=bp(speed(f(369982,[24.9,18.7,13.8][seed%3],[25.5,19.3,14.4][seed%3]),.4),200,1300); return fade(tail(unit(x)+at_(1.5,(unit(fade(c,.08,.7)),.07,-15)),W,.5,.9),.03,.9)
 # ---- 4. between the walls
@@ -90,6 +92,10 @@ def feet():      # hard wet ground, sandals and bare soles
         x=bp(f(i),90,4200); q=onsets(x,.2,.25)[1:16]
         for a in q: y=x[max(0,a-S(.008)):a+S(.16)]; o.append(fade(y/max(np.abs(y).max(),1e-6),.004,.09))
     return o
+def soft():      # the same feet on wet sand: the click before the sole taken off, and under it a little of the mud
+    x=bp(f(488068),90,1500); M=[fade(x[S(a):S(a+.24)],.02,.14) for a in(.16,1.95,3.45,5.05)]; M=[m/np.abs(m).max() for m in M]; o=[]
+    for i,y in enumerate(feet()): z=np.zeros(S(.26)); y=bp(np.r_[y,np.zeros(S(.05))],90,1500); y=y*np.clip(np.arange(len(y))/S(.022),0,1); z[:len(y)]+=y[:len(z)]/np.abs(y).max(); z+=.7*M[i%4][:len(z)] if len(M[0])>=len(z) else np.pad(.7*M[i%4],(0,len(z)-len(M[i%4]))); o.append(fade(z,.02,.08))
+    return o
 def walkers_(L,n,seed,near,far,hush,F):      # n people, each at their own pace and distance; whoever is far off has lost their top
     r=R(seed); o=np.zeros(S(L)); bands=[np.zeros(S(L)) for _ in range(4)]
     for _ in range(n):
@@ -98,12 +104,12 @@ def walkers_(L,n,seed,near,far,hush,F):      # n people, each at their own pace 
             y=speed(mine[j%3],q*r.uniform(.96,1.04)); lay(bands[b],y,t0+j*p+r.normal(0,.018),(near/d)**.85*dB(r.uniform(-5,1)))
     for b,h in zip(bands,(5200,3200,1900,1100)): o+=rbp(b,80,h*hush)
     return o
-def steps(L=10.):      # a crowd is a few one can tell apart, and behind them so many that one can't
-    F=feet(); x=unit(walkers_(L,150,51,9.,70.,1.,F))+.95*unit(walkers_(L,9,54,2.6,6.,1.,F)); r=R(52); h=hoof(); 
+def steps(L=10.):      # seven one can tell apart, and forty-six behind them. Wet sand: the foot comes down soft, without a click; more of them, and it crackled
+    F=soft(); x=.62*unit(walkers_(L,46,51,10.,60.,.55,F))+unit(walkers_(L,7,54,3.,6.,.6,F)); r=R(52); h=hoof(); 
     for t in(1.1,6.3): [lay(x,rbp(speed(h,k),90,2600)/np.abs(h).max(),t+d,1.7) for d,k in((0,1.),(1.02,.96))]
     cloth=ring(bp(f(701647,1,13),500,3200),L,1.2); return unit(x+rconv(x,W)*.55)+.05*unit(cloth)*slow(L,53,5,4)
-def murmur(L=8.):      # a great many, low, under a high place. Turned round in time and laid over itself: nobody can say a word in it
-    a=bp(f(846900,9,28),170,1500); a=a[::-1]; x=.9*unit(ring(a,L,2.5))+.7*unit(ring(speed(a[S(5):],.88),L,2.5)); n=bp(f(444900,.5,16),190,1900)[::-1]; q=sum(unit(ring(speed(n[S(a):],k),L,2.)) for a,k in((0,.80),(2.4,.72),(4.1,.86)))/3; x=unit(x)+.62*q; return rbp(even(x+rconv(x,W)*.4,1.,.35),170,1500)
+def murmur(L=8.):      # a great many, low, under a high place: four stretches of one hall full of people, each a little lower or higher than it was, laid over each other and far off, until no word is left in it. Forwards: turned round it would be uncanny
+    x=sum(g*unit(ring(speed(bp(f(846900,a,a+13),170,1500),k),L,2.5)) for a,k,g in((4,.94,1.),(21,.88,.9),(56,1.03,.8),(92,.84,.8))); return rbp(even(x+rconv(x,W)*.4,1.,.35),170,1600)
 def beyond(L=8.):      # the others, through five meters of it: the blow of the foot comes through, the foot doesn't
     F=feet(); x=unit(walkers_(L,70,61,9.,40.,1.,F))+1.1*unit(walkers_(L,6,63,3.,6.,1.,F)); r=R(62); h=hoof(); h=h/np.abs(h).max(); [lay(x,speed(h,k),t,2.2) for t,k in((.6,1.),(1.6,.97),(4.9,.9),(5.9,.92))]; x=x+rconv(x,W)*.8; lo=rbp(x,95,300,3); hi=rbp(x,300,640,2); return unit(lo)+.55*unit(hi)
 def hoof(): return bp(f(813383,.15,1.12),80,3000)
@@ -126,14 +132,14 @@ def roar(n=11.):      # the sea closes, far off, once: it comes up like any wave
 # ---- 7. the quiet
 def quiet(L=10.5):      # flat water at the edge of the sand: something so small that one hears how quiet it is
     r=R(81); o=np.zeros(S(L)); P=laps(14,81); 
-    for i,t in enumerate((.7,1.05,2.9,4.6,4.95,5.2,7.1,8.8,9.2)): lay(o,rbp(speed(P[i],1.25),420,4800,1),t,r.uniform(.25,.8))
+    for i,t in enumerate((.7,1.5,2.9,4.6,5.3,7.1,8.9)): y=rbp(speed(P[i],1.25),420,3600,1); lay(o,np.tanh(unit(y)*.5),t,r.uniform(.45,.8))      # (all of one size: one that sticks out is one that one waits for)
     a=ring(bp(f(872755,2.2,14),500,5200),L,.9); return unit(np.tanh(unit(o)*.25))*.26+.30*unit(rbp(a,600,4200))+.12*noise(L,[[120,-8],[300,0],[900,-6],[2500,-20]],82)*slow(L,82,3,3)
 DOUM=lambda: [bp(f(140291,.14,1.0),70,5000),bp(f(381444,.0,.42),70,5000),bp(f(88592,0,.9),75,5000),bp(f(345635,0,.9),60,5000)]
 TEK=lambda: [bp(f(140291,2.02,2.5),150,6500),bp(f(381444,.46,.66),150,6500),bp(f(381444,1.18,1.5),150,6500)]
 BEAT=.6; BAR=8*BEAT/2      # 2.4 s: doum · tek tek · doum tek · — skins only, no jingles, nobody sings
 PAT=((0,'d',1.),(.75,'t',.45),(1.0,'t',.75),(2.0,'d',.85),(2.5,'d',.5),(3.0,'t',.8),(3.5,'t',.35))
 def timbrel(L,n,seed,near,far,k):      # n women, each with her own drum, not one exactly with the other
-    r=R(seed); skin=lambda x,k: bp(x,None,170)*k+bp(x,170,None); D=[fade(peak(skin(x,.30)),.001,.12) for x in DOUM()]; T=[fade(peak(skin(x,.5)),.001,.10) for x in TEK()]      # (on a phone the lowest note of a drum isn't there: what lies over it carries it)
+    r=R(seed); skin=lambda x,k: bp(x,None,170)*k+bp(x,170,None)+1.6*bp(x,380,3800); D=[fade(peak(skin(x,.17)),.001,.12) for x in DOUM()]; T=[fade(peak(skin(x,.5)),.001,.10) for x in TEK()]      # (on a phone the lowest note of a drum isn't there: what lies over it carries it)
     B=[np.zeros(S(L)) for _ in range(3)]; bars=int(round(L/BAR))
     for i in range(n):
         d=near if n==1 else near*(far/near)**r.uniform(0,1); q=1. if n==1 else r.uniform(.86,1.2); a,b=D[i%len(D)],T[i%len(T)]; off=0 if n==1 else r.normal(0,.022)+d/343*.35; lazy=r.uniform(0,.35) if n>1 else 0; j=0 if d<near*3 else 1 if d<near*9 else 2
@@ -152,7 +158,7 @@ def mud():      # it holds the sandal, and lets go
     x=bp(f(488068),70,4200); y=bp(f(207142),300,5000); return [fade(at_(.62,(peak(x[S(a):S(a+.34)]),0,0),(peak(speed(y[S(b):S(b+.26)],.8)),.20,-7)),.01,.16) for a,b in((.16,1.95),(1.95,5.45),(3.45,7.75),(5.05,8.55))]
 def hard(): F=feet(); return [tail(x,W[:S(.8)],.4,.35) for x in(F[0],F[3],F[6],F[8],F[10])]
 # name: (what, loudness in LUFS as it lies in the file (one loudness for all takes), a loop?, kbit)
-E={'sea-wind':(wind,-30,1,48),'sea-waves':(waves,-30,1,48),'sea-chin':(chin,-30,1,48),'sea-drain':(drain,-31,1,40),'sea-deep':(deep,-25,1,48),'sea-press':(press,-32,1,40),'sea-steps':(steps,-31,1,48),'sea-murmur':(murmur,-33,1,40),'sea-beyond':(beyond,-33,1,32),'sea-under':(under,-32,1,32),'sea-quiet':(quiet,-36,1,48),
+E={'sea-wind':(wind,-30,1,48),'sea-waves':(waves,-30,1,48),'sea-chin':(chin,-30,1,48),'sea-drain':(drain,-31,1,40),'sea-deep':(deep,-25,1,48),'sea-tear':(tear,-28,1,48),'sea-steps':(steps,-31,1,48),'sea-murmur':(murmur,-33,1,40),'sea-beyond':(beyond,-33,1,32),'sea-under':(under,-32,1,32),'sea-quiet':(quiet,-36,1,48),
  'timbrel-one':(lambda: timbrel(BAR*2,1,101,2,2,.12),-27,1,48),'timbrel-tens':(lambda: timbrel(BAR*2,34,102,4,30,.3),-26,1,48),'timbrel-hundreds':(lambda: timbrel(BAR*4,300,103,6,150,.5),-23,1,56),
  'breath-in':(lambda: breaths(IN),-31,0,40),'breath-out':(lambda: breaths(OUT),-33,0,40),'wade':(wade,-28,0,48),'wade-deep':(wadedeep,-29,0,48),'swell':(swell,-30,0,40),'drops':(drops,-36,0,48),'course':(lambda:[course(i) for i in range(3)],-30,0,32),
  'drip-wide':(lambda: drip(W,.85,5200,4,1.9),-36,0,40),'donkey-steps':(donkeysteps,-34,0,40),'donkey-nose':(donkeynose,-37,0,40),'drip-under':(lambda: drip(V,1.2,2600,3,1.),-36,0,32),'groan':(lambda:[groan(i) for i in range(3)],-31,0,32),
