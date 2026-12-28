@@ -2,6 +2,7 @@
 // to: "egypt" = the second way in (script/1-egypt.md, "From Ima's kitchen"): the flowers turn into trodden earth, the stone falls over and has no hole, a lamb's nose comes: on("nose"), on("sniff"), on("pushes"), on("takes"), on("gone")
 //   const w = await makeWayIn(renderer, { tier, base });  w.spin();  w.frame(dt);  w.on = (what, how) => …;  w.turns  w.deep  w.down()  w.lift()  w.dispose();
 // Every spin runs longer than the one before, whatever she does; the fifth doesn't stop. on("tk", loudness) each time an edge touches the table, on("falls"), on("runs") when it goes by itself, on("there") when it's all wood and lamplight.
+import { need } from "../net.js";
 import * as THREE from "three";
 import { makeLook } from "./index.js";
 import { U, lampList } from "./light.js";
@@ -51,7 +52,7 @@ export const RUNS = [2.2, 3.6, 5.4, 7.6];
 export async function makeWayIn(renderer, { tier = "medium", base = "assets/story/", people = true, to = "spain", ...rest } = {}) {
     const egypt = to === "egypt", THERE = egypt ? DAWN : LAMP, wood = egypt ? "../ground/earth" : "table_b";
     const L = await makeLook(renderer, { tier, base, ...rest }), S = L.scene, at = base + "wayin/"; L.sky.visible = false; S.background = new THREE.Color("#050507"); const small = { low: 1 / 3, medium: 2 / 3 }[tier] || 1, P = f => picture(at + f, { size: small, plain: true });
-    const got = await Promise.allSettled([fetch(at + "stone.stone").then(r => r.arrayBuffer()), picture(at + "stone_c", { size: 1, plain: true }), picture(at + "stone_n", { size: 1, plain: true }), P("table_a_c"), P("table_a_n"), P(wood + "_c"), P(wood + "_n")]), lost = got.find(g => g.status === "rejected"); if (lost) { got.forEach(g => g.value && g.value.dispose && g.value.dispose()); await L.dispose(); throw lost.reason; } const [sb, sC, sN, aC, aN, bC, bN] = got.map(g => g.value);
+    const got = await Promise.allSettled([need(at + "stone.stone").then(r => r.arrayBuffer()), picture(at + "stone_c", { size: 1, plain: true }), picture(at + "stone_n", { size: 1, plain: true }), P("table_a_c"), P("table_a_n"), P(wood + "_c"), P(wood + "_n")]), lost = got.find(g => g.status === "rejected"); if (lost) { got.forEach(g => g.value && g.value.dispose && g.value.dispose()); await L.dispose(); throw lost.reason; } const [sb, sC, sN, aC, aN, bC, bN] = got.map(g => g.value);
     const own = [sC, sN, aC, aN, bC, bN]; for (const t of own.slice(2)) { t.anisotropy = 4; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.needsUpdate = true; }
     // ---- the table: 72 × 54 cm of it is painted, round that it goes on mirrored (an upright phone sees farther)
     const TW = 1.08, TD = 1.08, tg = new THREE.PlaneGeometry(TW, TD).rotateX(-Math.PI / 2), uDeep = { value: 0 }, uStone = { value: new THREE.Vector4(0, 0, 0, 0) }, tm = new THREE.ShaderMaterial({ vertexShader: TV, fragmentShader: TF, defines: L.T.soft ? { SOFT: 1 } : {}, uniforms: { ...U, aC: { value: aC }, aN: { value: aN }, bC: { value: bC }, bN: { value: bN }, uDeep, uStone, uPool: { value: egypt ? .45 : 1 }, uTilt: { value: v(0, 0, 0) } } }), table = new THREE.Mesh(tg, tm); { const uv = tg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - .5) * TW / .72 + .5, (uv.getY(i) - .5) * TD / .54 + .5); } table.position.set(0, TOP, .02); S.add(table); table.userData.noShadow = true;

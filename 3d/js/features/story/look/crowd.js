@@ -1,6 +1,7 @@
 // A STREET FULL OF PEOPLE: up to 250 figures of 400 to 650 triangles in ONE draw (one more for the dark under their feet). No skeleton: a row of numbers each, read by the vertex shader.
 //   const c = await L.crowd({ max: 40 });  const w = c.add("wife", { x, z, ry, tints: { main: "#6b4a3a" } });  w.walk([[x, z], [x, z]], { speed: 1.1, loop: true });  w.stand({ face: ry });
 // Kinds: wife cloak old man villager clerk girl maid. The same bodies and faces for everybody; `patch: true` (kind cloak) sews the red patch on. Made by 3d/blender/story/crowd.py.
+import { need } from "../net.js";
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON, LIGHT } from "./glsl.js";
@@ -24,9 +25,9 @@ void main() {
     vec3 L = (around(n) * air.x * 1.2 + (uLampC[0] * air.z + uLampC[1] * air.w) * .30 + uFill) * ao; for (int i = 0; i < 4; i++) { vec3 q = uLampP[i].xyz - p; float d = length(q), R = uLampP[i].w; if (d > R * 2.) continue; L += uLampC[i] * smoothstep(-.2, 1., dot(n, q / d)) / (1. + d * d * 1.6) * smoothstep(R * 2., R * .3, d) * (i < 2 ? min(1., (i == 0 ? air.z : air.w) * 3.) : 1.); } vL = L; vK = uKey * smoothstep(-.12, 1., dot(n, uKeyDir)) * smoothstep(0., .5, ao);
     vec4 mv = viewMatrix * vec4(p, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const FRAG = `precision highp float; ${COMMON} varying vec3 vW, vN, vA, vL, vK; varying float vD;
-void main() { vec3 n = normalize(vN), L = vL + vK * keyShade(vW, n); float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; gl_FragColor = vec4(develop(haze(vA * L, vW, vD)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; }`;
+void main() { vec3 n = normalize(vN), L = vL + vK * keyShade(vW, n); /* a low sun behind them finds every edge: hair, a shoulder, the rim of a sleeve */ { vec3 V = normalize(cameraPosition - vW); float s = max(dot(-V, uKeyDir), 0.), e = 1. - abs(dot(n, V)); if (s > .3) L += uKey * (e * e * e * 1.15 + .05) * smoothstep(.3, 1., s) * mix(.35, 1., keyShade(vW, n)); } float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; gl_FragColor = vec4(develop(haze(vA * L, vW, vD)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; }`;
 export async function loadCrowd(url, { max = 40, defines = {}, shadow = true } = {}) {
-    const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, 8 + n + o, len); };
+    const b = await (await need(url)).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, 8 + n + o, len); };
     const rows = new Float32Array(max * ROW * 4), tex = new THREE.DataTexture(rows, ROW, max, THREE.RGBAFormat, THREE.FloatType), rowsU = { value: tex }, all = [], g = new THREE.BufferGeometry(); tex.needsUpdate = true;
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, uRows: rowsU } }), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.userData.noShadow = !shadow;
     if (shadow) mesh.userData.depth = new THREE.ShaderMaterial({ vertexShader: `uniform float uTime; ${MOVE} void main() { move(); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`, fragmentShader: "void main() { gl_FragColor = vec4(1.); }", side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2, uniforms: { uRows: rowsU, uTime: U.uTime } });
@@ -46,7 +47,9 @@ export async function loadCrowd(url, { max = 40, defines = {}, shadow = true } =
         /** along the points, on and on (loop: back to the first; there and back: loop "turn") */
         walk(path, { speed = 1.1, loop = false } = {}) { this.path = path; this.at = 0; this.speed = speed; this.loop = loop; return this; }
         stand({ face } = {}) { this.path = null; if (face !== undefined) this.wants = face; return this; }
+        /** led: somebody else moves it (x, z, ry, sp); here only the legs go */
         step(dt) {
+            if (this.led) { this.amp = Math.min(.44, .10 + this.sp * .27) * Math.min(1, this.sp * 5); if (this.amp > .01) this.ph = (this.ph + dt * this.sp / (4 * this.leg * Math.sin(this.amp))) % 1; return; }
             let want = 0; if (this.path) { const [tx, tz] = this.path[this.at], dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz); if (d < .25) { if (++this.at >= this.path.length) { if (this.loop === "turn") this.path = [...this.path].reverse(), this.at = 1; else if (this.loop) this.at = 0; else this.path = null; } } else { this.wants = Math.atan2(dx, dz); want = this.speed; } }
             let a = (this.wants - this.ry) % TAU; if (a > Math.PI) a -= TAU; if (a < -Math.PI) a += TAU; this.ry += a * Math.min(1, dt * 4); if (Math.abs(a) > .9) want *= .35; this.sp += (want - this.sp) * Math.min(1, dt * 4); this.x += Math.sin(this.ry) * this.sp * dt; this.z += Math.cos(this.ry) * this.sp * dt;
             this.amp = Math.min(.44, .10 + this.sp * .27) * Math.min(1, this.sp * 5); if (this.amp > .01) this.ph = (this.ph + dt * this.sp / (4 * this.leg * Math.sin(this.amp))) % 1;
@@ -55,6 +58,7 @@ export async function loadCrowd(url, { max = 40, defines = {}, shadow = true } =
     }
     const _p = new THREE.Vector3();
     return { obj, all, mesh, kinds: Object.keys(meta.kinds),
+        clear() { all.length = 0; dirty = true; },
         add(kind, o = {}) { if (all.length >= max) return null; const f = new Figure(kind, o); all.push(f); dirty = true; return f; },
         /** here = the place whose air they stand in (its light) */
         update(dt, here) {

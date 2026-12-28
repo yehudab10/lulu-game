@@ -1,0 +1,21 @@
+// features/story/egypt/brush.js — what a bunch of hyssop leaves on a doorpost: uneven strokes, thick where they begin, dry and broken where they end, a run or two below. Dark, not bright: it has been drying since the afternoon.
+//   const m = brushed(parts); m.count = 0 … 3 (how many of the strokes are there); parts: the table's boxes (x, y, z, w, h, d), in the order they were made
+import * as THREE from "three";
+export function brushed(parts, seed = 5, [wet, dry] = ["#3d1b13", "#2b120c"]) {
+    let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, layers = [{ color: wet, V: [], I: [], end: [0] }, { color: dry, V: [], I: [], end: [0] }];
+    for (const b of parts) {
+        const dims = [["x", b.w], ["y", b.h], ["z", b.d]].sort((p, q) => q[1] - p[1]), [L, W] = dims, T = dims[2], O = { x: b.x, y: (b.y || 0) + b.h / 2, z: b.z }, up = L[0] === "y", flat = T[0] === "y", lean = (rnd() < 0.5 ? -1 : 1) * (0.25 + 0.3 * rnd()), bend = (rnd() - 0.5) * 0.9;
+        // a ribbon along the stroke: u = 0…1 from where the brush was set down (the top; for the beam, the left), v = across, in widths
+        const at = (u, v, lift) => { const p = { ...O }; p[L[0]] += (up ? 0.5 - u : u - 0.5) * L[1]; p[W[0]] += (v + lean * (u - 0.4) + bend * (u - 0.4) * (u - 0.4)) * W[1]; p[T[0]] += lift; return [p.x, p.y, p.z]; };
+        const ribbon = (q, pts, lift) => { for (const sd of [1, -1]) { const n0 = q.V.length / 3; pts.forEach(([u, a, c]) => { q.V.push(...at(u, a, sd * lift), ...at(u, c, sd * lift)); }); for (let i = 1; i < pts.length; i++) { const k = n0 + i * 2; q.I.push(k - 2, k - 1, k, k, k - 1, k + 1); } } };
+        const N = 13, body = Array.from({ length: 12 }, (_, i) => { const u = 0.02 + i / 11 * 0.72, e = 0.36 - 0.14 * u + 0.05 * Math.sin(i * 2.1 + s % 7); return [u, -e - 0.06 * rnd(), e + 0.06 * rnd()]; }); ribbon(layers[0], body, 0.0034);
+        for (let i = 0; i < N; i++) { const v = (i / (N - 1) - 0.5) * (1.0 + 0.25 * rnd()), mid = 1 - Math.abs(v), to = 0.66 + 0.36 * mid + 0.30 * (rnd() - 0.5), w = 0.028 + 0.03 * rnd(), q = layers[i % 3 === 1 ? 1 : 0], bow = (rnd() - 0.5) * 0.10; let u = -0.05 + 0.13 * rnd();
+            while (u < to) { const dry = Math.max(0, u - 0.55) * 1.6, l = u < 0.5 ? 0.5 : 0.07 + 0.12 * rnd(), e = Math.min(to, u + l), P = []; for (let k = 0; k <= 4; k++) { const t = k / 4, uu = u + (e - u) * t, th = w * (1 - 0.5 * dry) * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.8))), c = v + bow * uu * uu; P.push([uu, c - th, c + th]); } ribbon(q, P, 0.0038 + 0.0003 * (i % 2)); u = e + (rnd() < dry ? 0.03 + 0.06 * rnd() : 0.001); } }
+        // runs: straight down, whatever way the brush went; they end in a drop
+        if (!flat) for (const [k, len] of (up ? [[-0.12, 0.05 + 0.03 * rnd()]] : [[-0.28, 0.035], [0.02, 0.055]])) { const q = layers[1], x0 = { ...O }; if (up) { x0[W[0]] += k * W[1]; x0.y -= L[1] * 0.40; } else { x0[L[0]] += k * L[1]; x0.y -= W[1] * 0.36; } const side = up ? W[0] : L[0]; for (const sd of [1, -1]) { const n0 = q.V.length / 3, R = [[0, 0.0045], [0.5, 0.0028], [0.86, 0.0026], [0.93, 0.0048], [0.98, 0.0042], [1, 0.001]]; for (const [t, h] of R) for (const g of [-1, 1]) { const p = { ...x0 }; p.y -= t * len; p[side] += g * h + 0.002 * Math.sin(t * 5 + k * 9); p[T[0]] += sd * 0.0044; q.V.push(p.x, p.y, p.z); } for (let i = 1; i < R.length; i++) { const a = n0 + i * 2; q.I.push(a - 2, a - 1, a, a, a - 1, a + 1); } } }
+        for (const q of layers) q.end.push(q.I.length);
+    }
+    const root = new THREE.Group(), one = new THREE.Matrix4(); root.name = "strokes"; let n = 0;
+    const meshes = layers.map(q => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(q.V, 3)); g.setIndex(q.I); g.computeVertexNormals(); const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: q.color, roughness: 0.8, side: THREE.DoubleSide }), 1); m.setMatrixAt(0, one); m.frustumCulled = false; root.add(m); return m; });
+    Object.defineProperty(root, "count", { get: () => n, set(v) { n = v; meshes.forEach((m, i) => { m.visible = v > 0; m.geometry.setDrawRange(0, layers[i].end[v]); }); } }); root.count = 0; root.userData.n = parts.length; return root;
+}

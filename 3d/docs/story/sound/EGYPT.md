@@ -1,5 +1,7 @@
 # Chapter 1: what one hears
 
+*(Noa was called Hadas until 2026-12-28, and Uri Chanan. In the files their ids are still `hadas` and `chanan`. Uri is said OO-ree.)*
+
 Files: `3d/assets/story/egypt/sound/*.mp3` (mono, 32 kHz, 1.1 MB together). A chapter lists what a piece needs in `files: ["sound/drill-1.mp3", …]` and calls it by the same name: `{ sound: "sound/drill-1.mp3" }`, `beds: { night: { file: "sound/bed-night.mp3", vol: 0.8 } }`. Decoded, a second is 128 KB: **load each scene's own, not all of them** (all together would be 21 MB, over the budget of 20).
 
 The rule for the whole chapter: it gets quieter from scene to scene. In the morning there are birds, a dog, straw, a lamb's feet. At night there's a wooden bowl, rocked with a foot. (After the script of 2026-12-27, de45d5836: the drill is in the afternoon now, and nobody works that night.)
@@ -67,13 +69,13 @@ The story's tune with everything taken away that later people added: one gut str
 |---|---|---|
 | Atara | warm, low, a little husky, practical | about 200 Hz |
 | Grandpa | thin, dry, slow; sentences that fall | about 100 Hz |
-| Chanan | deep, soft, a little sleepy | about 105 Hz |
+| Uri | deep, soft, a little sleepy | about 105 Hz |
 | Meryt | dry, slightly hoarse, quick | about 220 Hz |
 | Senbi, 10 | quiet, a little shy | higher than Meryt |
-| Hadas, 6 | the good take: clear, serious | about 285 Hz |
+| Noa, 6 | the good take: clear, serious | about 285 Hz |
 | the woman in the field | low, plain | about 215 Hz |
 
-**Hadas has the good take** (`takes/egypt-home.mp3` on `ci/story-goodtakes`, cut with `make/egypt-hadas.py`): all 37 lines. Three are swallowed, as a small child does, with the words on the screen: *"I'd have named him anyway."* (a recognizer hears "the name…"), *"When does it get big?"* (the end), *"That was Tomorrow."* ("…was Tomorrow"). When another take is made anyway, these three go into it. The free girl can't fill in: she measures like another person (0.91 where the same voice gives 0.97).
+**Noa has the good take** (`takes/egypt-home.mp3` on `ci/story-goodtakes`, cut with `make/egypt-hadas.py`): all 37 lines. Three are swallowed, as a small child does, with the words on the screen: *"I'd have named him anyway."* (a recognizer hears "the name…"), *"When does it get big?"* (the end), *"That was Tomorrow."* ("…was Tomorrow"). When another take is made anyway, these three go into it. The free girl can't fill in: she measures like another person (0.91 where the same voice gives 0.97).
 
 **Everybody else is free.** Meryt too: her good take gets too many lines wrong ("They were three legs", "He never washed a big bowl", "The forehand"), and nobody changes their voice in the middle of a chapter. Indoors everyone has a little of the mud room on them, out of doors nobody.
 
