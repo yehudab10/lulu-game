@@ -4,9 +4,11 @@ export const MAPS = {
     home: () => import("./home/chapter.js"),            // her house in Midwood: the way in (the script's; gray until then)
     egypt: () => import("./egypt/chapter.js"),          // chapter 1, being built: gray rooms, the script's words
     jerusalem: () => import("./jerusalem/chapter.js"),  // chapter 2, being built, gray (nothing leads there yet: &map=jerusalem)
+    jerusalem2: () => import("./jerusalem2/chapter.js"), // chapter 2 told a second time, being built beside the first (&map=jerusalem2)
     graya: () => import("./graya/chapter.js"),          // gray test chapter A: every verb, living documentation
     grayb: () => import("./grayb/chapter.js"),          // gray test chapter B: many maps, a held camera, a crowd
     egyptwalk: () => import("./egyptwalk/chapter.js"),  // the measures of chapter 1, gray, to walk through and to look through its cameras: no story
+    mountwalk: () => import("./mountwalk/chapter.js"), // Har HaBayis in gray, to walk up to and to look at, from outside (places/2-jerusalem/mount.md): no story
     jerusalemwalk: () => import("./jerusalemwalk/chapter.js"), // the measures of chapter 2, gray, to walk through and to look through its cameras: no story
     segovia: () => import("./segovia/chapter.js"),      // the measures of chapter 3, gray, to walk through: no story
 };

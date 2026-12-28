@@ -1,5 +1,7 @@
 # What had to be decided about the Beis Hamikdash
 
+> **Since round two (28 December) these questions hold nothing up** ([round two](../../2-jerusalem-round-two.md)): the owner takes the lenient approach. They stay as a page of questions. No rabbi has approved anything.
+
 **Where this stands (28 December):** the owner has no rabbi to ask and wants us to follow what the poskim have written. The facts session has opened them ([showing-the-mikdash.md](../../facts/showing-the-mikdash.md); not a ruling). **Decided: a flat painted picture seen from afar, all measures changed on purpose, no shape of it in the game** ([view.md](view.md)). Under each question stands what the drawings do **for now**. "Not opened" = I know it only from somebody else's note or from memory.
 
 1. **May it be drawn and modeled at all?** One may not make a house in the form of the Heichal, a porch in the form of the Ulam or a courtyard in the form of the Azarah (Avodah Zarah 43a; Rambam, Beis HaBechirah 7:10; Shulchan Aruch, Yoreh De'ah 141:8: "with the measure of its height, length and width"). The notes to the Rambam understand that a small model is allowed. Does a drawing, or a shape on a screen that nobody can enter, fall under this at all? *Answered as far as we can: a drawing, says the Ritva, is allowed (Avodah Zarah 43a, Rosh Hashana 24a), and changed measures too, say Rashi, the Beis Yosef and the Shach. One strict opinion, known only from a summary, forbids even that kind of model. We do both: painted, and changed.*

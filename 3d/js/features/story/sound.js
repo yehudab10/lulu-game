@@ -1,7 +1,7 @@
 // features/story/sound.js — what is heard: one bed under a scene (made in code, or a file of the chapter), and single sounds (a knock, a door, steps). A chapter's bed:
 // { kind: "wind" | "room" | "fire" | "murmur" | "rain", vol } or { file: "x.mp3", vol }. No sound is ever the only way something is said.
 import { makeMusic } from "./music.js";
-const own = new Set(); let MU = null, tune = null, tuneAB = null; let AL = {}; let LINES = null, said = null, talks = true, turnV = 0, still = false, AC = null, master = null, on = true, bed = null, noise = null; const files = new Map(), LAY = new Map(), LAST = new Map();      // name → AudioBuffer, this map's
+const own = new Set(), DUCK = 0.63; let MU = null, tune = null, tuneAB = null; let AL = {}; let LINES = null, said = null, talks = true, turnV = 0, still = false, AC = null, master = null, on = true, bed = null, noise = null; const files = new Map(), LAY = new Map(), LAST = new Map();      // name → AudioBuffer, this map's
 const F = { wind: [320, 0.6, 0.13, 0.5], room: [150, 0.4, 0.08, 0.1], fire: [900, 0.7, 0.05, 2.4], murmur: [420, 2.2, 0.16, 1.3], rain: [2400, 0.3, 0.09, 0.2] };
 function brown() { if (noise) return noise; const n = AC.sampleRate * 4, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = (v + 0.04 * (Math.random() * 2 - 1)) / 1.02; d[i] = v * 3.2; } for (let i = 0; i < 2000; i++) d[i] = d[i] * i / 2000 + d[n - 2000 + i] * (1 - i / 2000); return (noise = b); }
 export const sound = {
@@ -15,13 +15,13 @@ export const sound = {
     keep(name, buf) { files.set(name, buf); }, async decode(name, ab) { try { const C = window.OfflineAudioContext; if (!C) return; files.set(name, await new C(1, 1, 32000).decodeAudioData(ab)); } catch (e) { console.warn("[story] sound", name, e); } },
     mb() { let n = 0; for (const b of files.values()) n += b.length * b.numberOfChannels * 4; return +(n / 1048576 + (MU ? MU.mb() : 0)).toFixed(2); },
     /** The music of a chapter (music.js): what is to play now ({ file, vol, loop, seam } or null), and its file when it has come. The same piece goes on where it is. */
-    music(id, d, secs = 4) { if (id && tune && tune.id === id) { tune.d = d; if (MU && MU.id === id) MU.play(id, d, secs); return false; } tune = id ? { id, d, secs } : null; tuneAB = null; if (MU && (!id || !MU.has(id))) MU.play(null, null, secs); else if (MU) { MU.play(id, d, secs); return false; } return !!id; },
+    music(id, d, secs = 4) { if (id && tune && tune.id === id) { tune.d = d; if (MU && MU.id === id) MU.play(id, d, secs); return !tuneAB && !(MU && MU.has(id)); /* (asked for, but its file never came: another look took over) */ } tune = id ? { id, d, secs } : null; tuneAB = null; if (MU && (!id || !MU.has(id))) MU.play(null, null, secs); else if (MU) { MU.play(id, d, secs); return false; } return !!id; },
     tuneIs(id, ab) { if (!tune || tune.id !== id || !ab) return; tuneAB = ab; if (!AC) return; if (!MU) MU = makeMusic(AC, master); if (MU.keep(id, ab)) MU.play(id, tune.d, tune.secs); }, get tune() { return tune && tune.id; }, get tunes() { return MU ? MU.playing : []; }, get isLow() { return !!MU && MU.low; },
     bed(id, d, secs = 1.5) {
         if (!AC) { this._want = d ? [id, d, secs] : null; bed = d ? { id } : null; return; } const t = AC.currentTime; if (bed && bed.g) { const o = bed; o.g.gain.setTargetAtTime(0, t, secs / 3); setTimeout(() => { try { for (const s of o.src) s.stop(); o.g.disconnect(); } catch (e) { /* gone */ } }, secs * 1000 + 400); }
         bed = null; if (!d) return; const g = AC.createGain(), src = []; g.gain.value = 0; g.connect(master); const s = AC.createBufferSource(); s.loop = true; src.push(s);
         if (d.file) { const b = files.get(d.file); if (!b) return; s.buffer = b; s.connect(g); } else { const [hz, q, amp, wob] = F[d.kind] || F.room, f = AC.createBiquadFilter(), l = AC.createOscillator(), lg = AC.createGain(); s.buffer = brown(); f.type = d.kind === "room" ? "lowpass" : "bandpass"; f.frequency.value = hz; f.Q.value = q; l.frequency.value = wob; lg.gain.value = hz * 0.25; l.connect(lg); lg.connect(f.frequency); l.start(); src.push(l); s.connect(f); const a = AC.createGain(); a.gain.value = amp * 6; f.connect(a); a.connect(g); }
-        s.start(); g.gain.setTargetAtTime(d.vol ?? 0.6, t, secs / 3); bed = { id, g, src, vol: d.vol ?? 0.6 };
+        s.start(); g.gain.setTargetAtTime((d.vol ?? 0.6) * (said ? DUCK : 1), t, secs / 3); bed = { id, g, src, vol: d.vol ?? 0.6 };
     },
     /** Small noises of a room, each on its own, so that each can stop: { kind, vol, hz } or { tick: seconds, hz }. */
     layer(id, d) {
@@ -30,12 +30,15 @@ export const sound = {
         const g = AC.createGain(), v = AC.createOscillator(), src = [v]; g.gain.value = 0; g.connect(master); v.type = d.wave || "sine"; v.frequency.value = d.hz || 98; v.connect(g); if (d.tune) { let i = 0; L.t = setInterval(() => { v.frequency.setTargetAtTime(d.tune[i++ % d.tune.length], AC.currentTime, 0.02); }, (d.beat || 0.28) * 1000); } v.start(); g.gain.setTargetAtTime(d.vol ?? 0.03, AC.currentTime, 0.2); L.g = g; L.src = src;
     },
     /** The crowd closes over her (1) or there is a hole in the noise with her in it (0). */
-    near(k) { if (AC && bed && bed.g && Math.abs((bed.k ?? 1) - k) > 0.03) { bed.k = k; bed.g.gain.setTargetAtTime(bed.vol * (0.15 + 0.85 * k), AC.currentTime, 0.2); } },
+    near(k) { if (AC && bed && bed.g && Math.abs((bed.k ?? 1) - k) > 0.03) { bed.k = k; bed.g.gain.setTargetAtTime(bed.vol * (0.15 + 0.85 * k) * (said ? DUCK : 1), AC.currentTime, 0.2); } },
+    /** A voice begins or is over: the bed steps back 4 dB, the music 8 (music.js). */
+    under(v) { if (MU) MU.under(v); if (AC && bed && bed.g) bed.g.gain.setTargetAtTime(bed.vol * (0.15 + 0.85 * (bed.k ?? 1)) * (v ? DUCK : 1), AC.currentTime, v ? 0.1 : 0.25); },
     /** One of several takes of the same sound: never the same one twice running, and each time a little higher or lower, louder or softer, as nothing sounds exactly alike twice. */
-    vary(list, vol = 0.6) { const L = list.filter(k => files.has(k)); if (!L.length || !AC || !on) return; const key = list[0]; let k = L[Math.floor(Math.random() * L.length)]; if (L.length > 1 && LAST.get(key) === k) k = L[(L.indexOf(k) + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length]; LAST.set(key, k); this.heard = [k, ...this.heard].slice(0, 12); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = files.get(k); s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = vol * (0.85 + Math.random() * 0.3); s.connect(g); g.connect(master); s.start(); }, heard: [],
+    vary(list, vol = 0.6, pan = 0) { const L = list.filter(k => files.has(k)); if (!L.length || !AC || !on) return; const key = list[0]; let k = L[Math.floor(Math.random() * L.length)]; if (L.length > 1 && LAST.get(key) === k) k = L[(L.indexOf(k) + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length]; LAST.set(key, k); this.heard = [k, ...this.heard].slice(0, 12); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = files.get(k); s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = vol * (0.85 + Math.random() * 0.3); s.connect(g); if (pan && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(master); } else g.connect(master); s.start(); }, heard: [],
+    /** Are there several takes of it here? */ many(name) { return Array.isArray(AL[name]) && AL[name].filter(k => files.has(k)).length > 1; },
     /** One sound: a file of the chapter by name, or knock · door · step · cloth. */
-    one(name, vol = 0.6) {
-        const L = [].concat(AL[name] || []).filter(k => files.has(k)); if (L.length > 1) return this.vary(L, vol); if (L.length) name = L[0];
+    one(name, vol = 0.6, pan = 0) {
+        const L = [].concat(AL[name] || []).filter(k => files.has(k)); if (L.length > 1 || L.length && pan) return this.vary(L, vol, pan); if (L.length) name = L[0];
         if (!AC || !on) return; const t = AC.currentTime, hit = (at, hz, len, amp, q = 1.5) => { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = brown(); f.type = "bandpass"; f.frequency.value = hz; f.Q.value = q; g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(amp * vol, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + at + len); s.connect(f); f.connect(g); g.connect(master); s.start(t + at, Math.random() * 3); s.stop(t + at + len + 0.05); };
         const b = files.get(name); if (b) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(master); s.start(); return; }
         if (name === "knock") for (const k of [0, 0.24, 0.5]) { hit(k, 170, 0.13, 9, 3); hit(k, 620, 0.05, 2); } else if (name === "door") { hit(0, 240, 0.5, 2.2, 5); hit(0.45, 120, 0.25, 8); } else if (name === "cry") {      // (one voice, through a wall: a stand-in until somebody has recorded it)
@@ -50,8 +53,8 @@ export const sound = {
     get voiced() { return !!LINES; }, get speaking() { return said ? said.id : null; },
     /** Say that line (and stop the one before); null = be quiet. → how long it is, 0 = it has no voice. */
     speak(id) {
-        if (said) { const { s, g } = said; said = null; if (MU) MU.under(false); try { g.gain.setTargetAtTime(0, AC.currentTime, 0.03); s.stop(AC.currentTime + 0.15); } catch (e) { /* over already */ } }
-        const p = this.piece(id), b = files.get("(voice)"); if (!p || !b || !AC || !on || !talks || !(p[1] > p[0])) return 0; const s = AC.createBufferSource(), g = AC.createGain(), me = said = { id, s, g }; s.buffer = b; s.connect(g); g.connect(master); s.start(0, p[0], p[1] - p[0]); if (MU) MU.under(true); s.onended = () => { if (said === me) { said = null; if (MU) MU.under(false); } }; return p[1] - p[0];
+        if (said) { const { s, g } = said; said = null; this.under(false); try { g.gain.setTargetAtTime(0, AC.currentTime, 0.03); s.stop(AC.currentTime + 0.15); } catch (e) { /* over already */ } }
+        const p = this.piece(id), b = files.get("(voice)"); if (!p || !b || !AC || !on || !talks || !(p[1] > p[0])) return 0; const s = AC.createBufferSource(), g = AC.createGain(), me = said = { id, s, g }; s.buffer = b; s.connect(g); g.connect(master); s.start(0, p[0], p[1] - p[0]); this.under(true); s.onended = () => { if (said === me) { said = null; this.under(false); } }; return p[1] - p[0];
     },
     // ── a scene's own sounds: only this scene's are kept (decoded a second is 128 KB). alias: { tk: "stone-falls", rasp: ["drill-1", "drill-3"] } = what is played for a built-in name when it is there ──
     scene(names) { const N = new Set((names || []).flatMap(k => (Array.isArray(AL[k]) ? AL[k] : k)));          /* (several takes of one name: chapter.sounds) */ for (const k of [...own]) if (!N.has(k)) { files.delete(k); own.delete(k); } return [...N].filter(k => !own.has(k)); },

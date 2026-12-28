@@ -1,16 +1,18 @@
 // features/story/jerusalemwalk/chapter.js — NOT chapter 2: its measures, gray, to walk through and to look through its cameras (`&map=jerusalemwalk`). From the places session's table (3d/docs/story/places/2-jerusalem/plan.py makes graybox.json and frames.js).
-// On the hill hangs a blank flat card: later a painted picture, never a shape (2-jerusalem/view.md).
+// On the hill stands the light version of the House (mountwalk/far.glb), no card any more.
 import * as THREE from "three";
 import { tablePiece } from "../table.js";
 import FRAMES from "./frames.js";
 import script from "./script.js";
 const FILE = "graybox.json", GROUND = { home: "#c9b78f", roof: "#b7a47c", way: "#bfae86", under: "#6f675a", bank: "#a08e6c", field: "#9a8a66" };
 /** One piece of the table, with what lies on its floor, the sets this picture needs (only drawn) and without what it hides. */
-const piece = (id, sets = [], hide = []) => { const p = tablePiece(FILE, id, { ground: GROUND[id] });
-    return { ...p, *build(a) {
-        const T = a.models.graybox.json, B = T.blocks.filter(b => !hide.some(h => b.id.startsWith(h))), r = yield* p.build({ ...a, models: { ...a.models, graybox: { json: { ...T, blocks: B } } } }); yield;
-        const mine = B.filter(b => b.piece === id), parts = [...mine.filter(b => b.kind === "ground").map(b => ({ ...b, color: "#a8875c" })), ...sets.flatMap(s => T.sets[s].parts)], M = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 1 }), Math.max(1, parts.length)), o = new THREE.Object3D(), c = new THREE.Color(); M.count = parts.length;
+const piece = (id, sets = [], hide = []) => { const p = tablePiece(FILE, id, { ground: GROUND[id] }), FAR = id === "roof" || sets.includes("hill_way") ? ["../mountwalk/far.glb", "../mountwalk/farplace.json"] : [];
+    return { ...p, files: [...p.files, ...FAR], *build(a) {
+        const T = a.models.graybox.json, B = T.blocks.filter(b => b.id !== "hill_card" && !hide.some(h => b.id.startsWith(h))), r = yield* p.build({ ...a, models: { ...a.models, graybox: { json: { ...T, blocks: B } } } }); yield;
+        const mine = B.filter(b => b.piece === id), parts = [...mine.filter(b => b.kind === "ground").map(b => ({ ...b, color: "#a8875c" })), ...sets.flatMap(s => T.sets[s].parts.filter(q => s !== "hill_way" || q.id !== "card"))], M = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 1 }), Math.max(1, parts.length)), o = new THREE.Object3D(), c = new THREE.Color(); M.count = parts.length;
         parts.forEach((b, i) => { o.position.set(b.x, (b.y || 0) + b.h / 2, b.z); o.rotation.y = (b.turn || 0) * Math.PI / 180; o.scale.set(b.w, b.h, b.d); o.updateMatrix(); M.setMatrixAt(i, o.matrix); M.setColorAt(i, c.set(b.color)); }); M.castShadow = M.receiveShadow = true; M.frustumCulled = false; a.piece.root.add(M);
+        // the House, far off: the light version of the one she walks up to (2-jerusalem/mount.md), at a third of the size, a third as far
+        const at = id === "roof" ? "roof" : sets.includes("hill_way") ? "steps" : null; if (at) { const w = a.models.farplace.json[at], g = a.models.far.clone(); g.position.set(...w.position); g.rotation.y = w.turn * Math.PI / 180; g.scale.setScalar(w.scale); a.piece.root.add(g); }
         return { ...r, solids: [...r.solids, ...mine.filter(b => b.solid).map(b => ({ ...b }))] };
     } }; };
 const lamp = (at, i, range = 5) => [{ at, color: "#ffb566", i, range, flicker: 0.25 }];
@@ -32,5 +34,5 @@ export default {
         out: { sky: "#2a2436", fog: [30, 140], hemi: ["#8f8398", "#5a4a3e", 1.1], sun: ["#ff9a55", 1.4, [-7, 6, 9]], exposure: 1.5 },
         first: { sky: "#c7a994", fog: [40, 160], hemi: ["#bfae9f", "#6f5d48", 1.0], sun: ["#ffb888", 1.5, [-12, 4, -3]] },
     },
-    beds: { wind: { kind: "wind", vol: 0.4 } }, truth: { title: "Yerushalayim, in gray", text: ["Only the measures of a place, to walk through. The bakery and the lane are invented; the great wall is as long as the one that stands. What stands on the hill is only a blank card, on purpose."] },
+    beds: { wind: { kind: "wind", vol: 0.4 } }, truth: { title: "Yerushalayim, in gray", text: ["Only the measures of a place, to walk through. The bakery and the lane are invented; the great wall is as long as the one that stands. The measures of the House on the hill are changed a little on purpose."] },
 };
