@@ -38,3 +38,10 @@ export function spin(a, spindle, scene = a.obj.parent) {
         R.set(dn.x - .05 * k * (1 - near), dn.y + .02 * k * tw - .02 * k * (1 - near), dn.z - .02 * k * (1 - near)); a.arms.R.grip = .30 + .25 * near + .15 * tw; a.arms.R.thumb = .35 + .4 * near; a.palm("L", A); const sway = (1 - near) * .010 * Math.sin(t * 2.3); B.copy(A).add(_y.set(sway, -drop - .12, sway * .6)); spindle.position.copy(B); spindle.rotation.set(sway * 2, ang, 0); const p = g.attributes.position; p.setXYZ(0, A.x, A.y, A.z); p.setXYZ(1, B.x, B.y + .11, B.z); p.needsUpdate = true; });
     return { get speed() { return w; }, out() { stop(); line.removeFromParent(); g.dispose(); line.material.dispose(); spindle.removeFromParent(); a.arm("both", "hang"); } };
 }
+/** a baby in both arms, its head in the bend of one of them (s). Rocks a little by itself. const c = cradle(atara, baby); … c.out() leaves it where it is */
+export function cradle(a, baby, s = "L", { rock = 1 } = {}) {
+    const g = s === "L" ? 1 : -1, o = s === "L" ? "R" : "L", k = a.k, q1 = new THREE.Quaternion().setFromAxisAngle(v(0, 0, 1), -g * Math.PI / 2 * .90), q2 = new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), -1.05), q = q2.multiply(q1), P = v(); let t = 0;
+    a.arm(s, "own", { slow: .8, at: v(-.05 * g, .955, .30), grip: .28, thumb: .2, elbow: [g * .9, -.8, -.1], q: a.handTurn(s, [-g, .02, .10], [0, .85, -.50]) }).arm(o, "own", { slow: .8, at: v(-.10 * g, 1.035, .375), grip: .22, thumb: .15, elbow: [-g * .8, -.6, -.1], q: a.handTurn(o, [g * .9, .10, -.10], [0, -.25, -1]) });
+    const stop = every(a, dt => { t += dt; const w = rock * Math.sin(t * 1.5); a.obj.updateMatrixWorld(); P.set(g * (-.335 + .010 * w) * k, (1.045 + .006 * Math.sin(t * 3)) * k, .225 * k); a.obj.localToWorld(P); baby.obj.position.copy(P); baby.obj.quaternion.copy(a.obj.quaternion).multiply(q); });
+    return { out() { stop(); a.arm("both", "hang"); } };
+}

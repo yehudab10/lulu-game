@@ -1,6 +1,7 @@
 // PICTURES THAT STAY SMALL ON THE CARD: 1 byte a pixel instead of 4, no decoder to download. A worker joins colour + "how open" (two small .webp), makes the smaller
 // sizes and packs every 4 × 4 block for this chip: ETC2 (every iPhone and Android since 2014) or DXT5 (computers). The block packers are the game's own (artblock/squeeze.js);
 // they are copied, not imported, because the story loads nothing from outside its folder. No format, no worker → the plain picture.
+import { need } from "../net.js";
 import * as THREE from "three";
 /* c8 ignore start — runs inside the worker */
 function workerCode() {
@@ -64,12 +65,24 @@ const busy = new Map(); let queue = Promise.resolve();
 function packed(base, size, layers, a, b, kind) {
     const key = new URL(base, location.href).href + `?${kind}-${size}-${layers}-${a.size}-${b.size}`; if (busy.has(key)) return busy.get(key); const p = (async () => { const k = await kept(key); if (k && k.kind === kind) { PACK.kept++; return k.mips; } const t0 = performance.now(), r = await (queue = queue.catch(() => 0).then(() => ask({ a, b, kind, size, layers }))); PACK.ms.push(Math.round(performance.now() - t0)); const copy = r.mips.map(m => ({ ...m, data: m.data.slice() })); keep(key, kind, copy); return r.mips; })(); busy.set(key, p); p.finally(() => busy.delete(key)); return p;
 }
-const blob = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.blob(); }, pair = base => Promise.all([blob(base + ".webp"), blob(base + "a.webp")]);
+const blob = async u => (await need(u)).blob(), pair = base => Promise.all([blob(base + ".webp"), blob(base + "a.webp")]);
 /** done ahead of time, while she's busy somewhere else: nothing goes to the card, the result waits in the store */
 export async function prepare(bases, { size = 1, layers = 1 } = {}) { if (!PACK.kind) return; for (const u of bases) { const [a, b] = await pair(u); await packed(u, size, layers, a, b, PACK.kind).catch(() => 0); } }
+/* WHAT CAN COME A MOMENT LATER: how a fold or a wall is rough isn't needed to stand in the doorway. A picture asked for with late: true is a smooth one of a single point at first, and is only fetched when somebody says so (release) */
+let open; const door = new Promise(r => open = r);
+/** the first picture of the story stands: now the rest may come */
+export const release = () => open();
+/** something that can wait until then */
+export const later = fn => (LATE.on ? door.then(fn) : fn());
+/** on: this look lets its rough pictures come late (makeLook({ late: true })) */
+export const LATE = { on: false };
+/** whoever shows a picture gets each better one that comes for it: set(new) */
+export function follow(t, gone, set) { if (t.userData.better) t.userData.better.then(b => { if (!b) return; if (gone()) return b.dispose(); set(b); t.dispose(); follow(b, gone, set); }); }
+const smooth = (layers, repeat) => { const d = new Uint8Array(4 * layers); for (let i = 0; i < layers; i++) d.set([128, 128, layers > 1 ? 255 : 128, 96], i * 4);         /* a wall: straight out of it · a person: nothing, and person.js takes the body's own shape */ const t = layers > 1 ? new THREE.DataArrayTexture(d, 1, 1, layers) : new THREE.DataTexture(d, 1, 1, THREE.RGBAFormat); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t; };
 /** base + ".webp" (colour) and base + "a.webp" (the fourth number) → one texture. layers > 1: a book of square pages, one under the other.
  *  Nobody waits for the packing: if it isn't in the store yet, a plain picture of a quarter the size stands in and the packed one takes its place when it's ready (t.userData.better = a promise of it). */
-export async function picture(base, { size = 1, layers = 1, repeat = false, plain = false } = {}) {
+export async function picture(base, { size = 1, layers = 1, repeat = false, plain = false, late = false } = {}) {
+    if (late && LATE.on && !plain) { const t = smooth(layers, repeat); let gone = false; t.addEventListener("dispose", () => gone = true); t.userData.better = door.then(() => gone ? null : picture(base, { size, layers, repeat })).catch(() => null); return t; }
     const [a, b] = await pair(base), dress = t => { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; PACK.bytes += t.userData.bytes; t.addEventListener("dispose", () => PACK.bytes -= t.userData.bytes); return t; };
     const flat = async s => { const r = await ask({ a, b, kind: null, size: s, layers }), d = new Uint8Array(r.raw.buffer), t = layers > 1 ? new THREE.DataArrayTexture(d, r.w, r.h / layers, layers) : new THREE.DataTexture(d, r.w, r.h, THREE.RGBAFormat); t.generateMipmaps = true; t.userData.bytes = d.length * 4 / 3; return dress(t); }, tight = (m, kind) => { const F = kind === "etc" ? THREE.RGBA_ETC2_EAC_Format : THREE.RGBA_S3TC_DXT5_Format, t = layers > 1 ? new THREE.CompressedArrayTexture(m, m[0].width, m[0].height, layers, F) : new THREE.CompressedTexture(m, m[0].width, m[0].height, F); t.userData.bytes = m.reduce((s, q) => s + q.data.length, 0); return dress(t); };
     const kind = PACK.kind; if (!kind || plain) return flat(size); const key = new URL(base, location.href).href + `?${kind}-${size}-${layers}-${a.size}-${b.size}`, k = await kept(key); if (k) { PACK.kept++; return tight(k.mips, kind); }

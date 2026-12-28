@@ -41,11 +41,16 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 #stickBase { position: absolute; left: calc(26px + var(--l)); bottom: calc(26px + var(--d)); width: 120px; height: 120px; border-radius: 50%; background: rgba(244, 239, 230, .12); border: 2px solid rgba(244, 239, 230, .35); }
 #stickKnob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgba(244, 239, 230, .55); }
 #menu { position: fixed; inset: 0; background: rgba(0, 0, 0, .72); display: grid; place-items: center; z-index: 6; }
-#menuCard { width: min(420px, calc(100% - 32px)); max-height: calc(100% - 24px - var(--u) - var(--d)); overflow: auto; display: grid; gap: 10px; touch-action: pan-y; }
+#menuCard { width: min(420px, calc(100% - 32px)); max-height: calc(100% - 24px - var(--u) - var(--d)); overflow: hidden; display: flex; flex-direction: column; gap: 10px; touch-action: pan-y; }
+/* (a long text scrolls by itself: the buttons under it are always there) */
+#menuCard .text, #menuCard .rows { display: grid; gap: 10px; overflow: auto; min-height: 0; flex: 0 1 auto; align-content: start; }
+#menuCard .rows { flex-shrink: 1; }
+#menuCard.told .rows { flex-shrink: 0; max-height: 70%; }
+#menuCard h1 { flex: none; }
 #menuCard h1 { font: 400 1.5em Charter, "Iowan Old Style", Georgia, serif; margin: 0 0 4px; }
 #menuCard p { margin: 0; color: #cfc6b5; font-size: .9em; white-space: pre-line; }
 #menuCard a { color: #f0d9b0; }
-@media (max-height: 420px) { #menuCard { gap: 6px; } #menuCard h1 { font-size: 1.15em; } #menuCard button { min-height: 44px; padding: 7px 14px; } #talk { padding: 10px 18px 12px; bottom: calc(10px + var(--d)); } }
+@media (max-height: 420px) { #menuCard, #menuCard .text, #menuCard .rows { gap: 6px; } #menuCard.told { width: min(620px, calc(100% - 32px)); } #menuCard:not(.told) { width: min(680px, calc(100% - 120px)); } #menuCard:not(.told) .rows { grid-template-columns: 1fr 1fr; } #menuCard.told.two .rows { grid-template-columns: 1fr 1fr; } #menuCard h1 { font-size: 1.15em; } #menuCard button { min-height: 44px; padding: 7px 14px; } #talk { padding: 10px 18px 12px; bottom: calc(10px + var(--d)); } }
 @media (prefers-reduced-motion: reduce) { #veil i { animation: none !important; } }
 #talk.tell p { font-size: 1.12em; line-height: 1.6; }
 #talk.tell span { opacity: .34; transition: opacity .18s; }
