@@ -34,7 +34,17 @@ def tufts(X, N, uv, T, a, k, level, seed=3, kind='short', whorl=(1.1, 9.6, -5.0)
     g = np.cross(V2[T2[:, 1]] - V2[T2[:, 0]], V2[T2[:, 2]] - V2[T2[:, 0]]); fl = (g * N2[T2[:, 0]]).sum(1) < 0; T2[fl] = T2[fl][:, ::-1]; return V2, N2, np.repeat(Uv, 7, 0), T2, np.repeat(P, 7, 0)
 def low(c, front=30., side=13., nape=-33.): """where the cloth ends, in degrees up from the eyes: straight across the forehead, over the ears, down to the nape"""; return np.where(c > 0, side + (front - side) * np.clip(c, 0, 1) ** .8, side + (nape - side) * step(.12, .80, -c))
 def under(P, k, room=-6.): """is this point of the head under the cloth"""; q = P - np.array([0, 1.0, -.4]); h = np.hypot(q[:, 0], q[:, 2]); return np.degrees(np.arctan2(q[:, 1], h)) > low(q[:, 2] / (h + 1e-6)) + room
-def kerchief(fhs, J, k=1., seed=2, nu=120, nv=48, off=.62):
+def wound(fhs, J, k=1., seed=2, nu=144, nv=72, bulk=.80, front=31., side=17., nape=-4.):
+    """a square laid over the crown, close to the skull, and its folded edge wound twice round: the second round slants over the first, crosses it over the left temple, and is tucked in"""
+    th = np.linspace(0, 2 * np.pi, nu, endpoint=False)[None] + np.pi; s = np.linspace(0, 1, nv)[:, None]; c = np.cos(th); lo = np.where(c > 0, side + (front - side) * np.clip(c, 0, 1), side + (nape - side) * step(.05, 1., -c)); wide = np.where(c > 0, 26. - 3 * c, 26.) + 0 * s; z = np.clip((s - .30) / .70, 0, 1); hi = lo + wide
+    el = np.radians(np.where(s < .30, 89.5 + (hi - 89.5) * (s / .30), hi + (lo - hi) * z)); D = np.stack([np.cos(el) * np.sin(th), np.sin(el) + 0 * th, np.cos(el) * np.cos(th)], -1); o = np.array([0, 1.0, -.4]); q = np.full(D[..., 0].size, 3., F)
+    for _ in range(60): q += -fhs((o + D.reshape(-1, 3) * q[:, None]).astype(F)) * .8
+    q = gaussian_filter(q.reshape(nv, nu), (1.4, 2.), mode=('nearest', 'wrap')); a, b = np.random.default_rng(seed).uniform(0, 6, 2); roll = lambda u: np.clip(1 - np.abs(2 * u - 1) ** 3.5, 0, 1) ** .6 * ((u > 0) & (u < 1))
+    m1 = .66 + .05 * np.sin(th + a); m2 = .46 + .20 * np.sin(th - .9) + .02 * np.sin(4 * th + b); r1 = roll((z - m1) / .36 + .5); r2 = roll((z - m2) / .40 + .5)          # the middle of each round, from the band's upper edge (0) to its lower (1)
+    h = np.maximum(r1 * bulk, r2 * (bulk * (.55 + .85 * r1))); fold = .10 * np.sin(z * 34 + 2 * np.sin(2 * th + a)) * np.minimum(1, r1 + r2) * (.5 + .5 * np.sin(3 * th + b)); crown = (.10 * np.sin(5 * th + 8 * s + a) + .07 * np.sin(9 * th - 5 * s + b)) * np.sin(np.clip(s / .32, 0, 1) * np.pi)
+    return o + D * (q + .40 + h + fold + crown)[..., None] + np.array(J['eye'])
+def kerchief(fhs, J, k=1., seed=2, nu=120, nv=48, off=.62, style=None, **o_):
+    if style == 'wound': return wound(fhs, J, k, seed, **o_)
     th = np.linspace(0, 2 * np.pi, nu, endpoint=False)[None] + np.pi; s = np.linspace(0, 1, nv)[:, None]; c = np.cos(th); el = np.radians(89.5 + (low(c) - 89.5) * s); D = np.stack([np.cos(el) * np.sin(th), np.sin(el) + 0 * th, np.cos(el) * np.cos(th)], -1); o = np.array([0, 1.0, -.4]); q = np.full(D[..., 0].size, 3., F)
     for _ in range(60): q += -fhs((o + D.reshape(-1, 3) * q[:, None]).astype(F)) * .8
     q = gaussian_filter(q.reshape(nv, nu), (1.4, 2.), mode=('nearest', 'wrap')); a, b, d = np.random.default_rng(seed).uniform(0, 6, 3); back = step(.0, .9, -c); pull = back * step(.45, 1., s)          # folds run to the knot
