@@ -20,6 +20,7 @@ Metres; x east (down the lane), z south, y up. Same form as Egypt's.
 | `salt` / `eat` | 1 to 9 / 9 | the bowl on the counter; later on the ground of the courtyard, with the bread |
 | `good` | 1 to 4 | bread, dough, the shutter as a shelf, the glow |
 | `shut` | 5 to 9 | shutters down, a ceiling, the door a hand's breadth open and its line of light |
+| `morning` | 5 | the back door a crack open, its thin line of sun, one grain |
 | `sukkah` / `holes` | 1 and 4 / 9 | the sukkah on the roof; later only the holes of its poles |
 | `wash` | 2 | washing, huts of leaves on the roofs |
 | `hill_way` | 6 | only for the camera `steps`: the far wall and the block |
