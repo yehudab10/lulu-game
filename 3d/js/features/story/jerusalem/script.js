@@ -76,7 +76,7 @@ export default {
         },
         // ── 4. The light ──
         yard: {
-            voice: true, sounds: ["wheat", "wheat-stone", "stone-falls", "ah", "bed-yard"], piece: "home", next: "roof", light: "night", bed: "yard", her: "sieve_her", people: { mother: ["sieve_mother", "floor"], miriam: ["sieve_miriam", "floor"] }, set: { set_good: 1, set_shut: 0, glow_full: 0 }, things: { sieve: "sieve_at", lamp: "yard_lamp", babe: "on_sack" }, cam: { from: [10.55, 1.0, -3.55], at: [9.62, 0.3, -4.08], fov: 40, up: { from: [10.6, 1.15, -3.5], fov: 48 } },
+            voice: true, sounds: ["wheat", "wheat-stone", "stone-falls", "ah", "bed-yard"], piece: "home", next: "roof", light: "night", bed: "yard", her: "sieve_her", people: { mother: ["sieve_mother", "floor"], miriam: ["sieve_miriam", "floor"] }, set: { set_good: 1, set_shut: 0, glow_full: 0 }, things: { sieve: "sieve_at", lamp: "yard_lamp", babe: "on_sack" }, cam: { from: [10.75, 1.12, -3.45], at: [9.62, 0.52, -4.1], fov: 40, up: { from: [10.85, 1.3, -3.35], at: [9.52, 0.42, -3.96], fov: 62 } },
             beats: [
                 { pose: "her", as: "floor" }, { wait: 1 }, { sort: "sieve", by: "sight", n: 3 }, { say: ["mother", "You can tell by sight or you can tell by touch. By sight's quicker."] }, { say: ["her", "Why learn the other one, then?"] }, { say: ["mother", "Because."] }, { sort: "sieve", by: "sight", n: 3, seed: 11 }, { quiet: true },
                 { say: ["miriam", "Now. Look at the wall. Not up. At the WALL."] }, { cam: { from: [12.05, 1.5, -2.4], at: [7.6, 1.45, -4.6], fov: 50, up: { from: [12.15, 1.55, -1.9], at: [8.4, 1.3, -4.4], fov: 56 } }, secs: 1.6 }, { wait: 1.2 }, { sound: "ah" }, { light: "glow", secs: 7 }, { wait: 6 }, { wait: 5 },
