@@ -116,7 +116,7 @@ function town(parts, near) {
     const M = { lane: ["#5a4632", "plaster"], roof: ["#8f7b5c", "plaster"], wall: ["#a08a68", "plaster"], gold: ["#e8a04c", ""], floor: ["#a55a22", ""] }; for (const k in geo) { let i = 0; const P = [], N = []; for (const b of geo[k]) { const q = b.toNonIndexed(); P.push(...q.attributes.position.array); N.push(...q.attributes.normal.array); b.dispose(); q.dispose(); i++; } if (!i) continue; const f = new THREE.BufferGeometry(); f.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); f.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); const lit = k === "gold" || k === "floor", m = new THREE.Mesh(f, lit ? new THREE.MeshBasicMaterial({ color: M[k][0] }) : new THREE.MeshStandardMaterial({ color: M[k][0] })); m.material.userData.skin = M[k][1]; m.castShadow = !lit; g.add(m); }
     return g;
 }
-const LINE = { shut: "#fff6e2", jar: "#6f84bd", dark: "#4c5670", embers: "#7a5a3c", room: "#4a4038" };
+const LINE = { shut: "#fff6e2", jar: "#39415a", dark: "#4c5670", embers: "#7a5a3c", room: "#4a4038" };
 export async function real(gray, set) {
     if (HILLS[set]) return onTheMount(gray, set);
     if (OUTSIDE[set]) return outside(gray, set, (await again(() => import("../look/town.js"))).LIGHT);
