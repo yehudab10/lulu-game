@@ -7,6 +7,7 @@ export const MAPS = {
     graya: () => import("./graya/chapter.js"),          // gray test chapter A: every verb, living documentation
     grayb: () => import("./grayb/chapter.js"),          // gray test chapter B: many maps, a held camera, a crowd
     egyptwalk: () => import("./egyptwalk/chapter.js"),  // the measures of chapter 1, gray, to walk through and to look through its cameras: no story
+    mountwalk: () => import("./mountwalk/chapter.js"), // Har HaBayis in gray, to walk up to and to look at, from outside (places/2-jerusalem/mount.md): no story
     jerusalemwalk: () => import("./jerusalemwalk/chapter.js"), // the measures of chapter 2, gray, to walk through and to look through its cameras: no story
     segovia: () => import("./segovia/chapter.js"),      // the measures of chapter 3, gray, to walk through: no story
 };

@@ -1,5 +1,7 @@
 # What one sees from the baker's roof
 
+> **Since round two (28 December) the House is a real place in 3D** ([mount.md](mount.md)). What stands below about a flat card, an outline and measures 6 to 12 % off no longer holds. Where the house has to stand, the angles and the light still do.
+
 Four times the same spot, line for line (script, scenes 1, 4, 6 and 9), and a fifth for ourselves. Made by [`view.py`](view.py) from the measures in [`bayis.py`](bayis.py), on the real ground. **The House, the walls and the light are worked out; the houses of the town in between are only a guess.** These pictures show what is where, not the finished look.
 
 | | |
