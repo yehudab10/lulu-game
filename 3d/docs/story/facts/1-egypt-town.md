@@ -98,13 +98,15 @@ Dough that hasn't risen, in its bowl, tied into their clothes, on the shoulder (
 
 **Atara: yes, with one thing to know.** It means "crown". One woman in Tanach has it: the second wife of Yerachmeel, great-grandson of Yehuda, mother of Onam (Divrei HaYamim I 2:26, read). She'd have lived in Egypt, generations before our night. Few players know her. The Yerushalmi says something unkind about that marriage (*memory*: Sanhedrin 2:3; the rabbi will know). Being named for an ancestor is natural.
 
+*(Chosen since: **Noa** for the little one, **Uri** for the husband; checked in `names-and-stone.md`.)*
+
 | Who | Suggestion | Why |
 |---|---|---|
 | the little one, 6 | **Menachema**, at home **Chemi** | "comfort". Really written down as the name of a Semitic servant woman in Egypt, about 1740 BCE (21). Nobody in the Chumash |
 | the father, 80 | **Yakar** | "dear, precious". A Hebrew word, no person in Tanach known to me [O]. His mother nearly lost him |
 | the husband | **Chanan** | "he was kind". Only lesser people in Tanach (*memory*) |
 | the baby | **Tal**, or simply "the baby" | "dew" [O] |
-| Meryt's boy | **Senbi** (the script's choice; see `1-egypt-sources.md`) or **Paser**. Kasa sounds like the donkey in chapter 3. | |
+| Meryt's boy | **Paser** | Certain for these very years. (Senbi is 250 years or more too old: `names-and-stone.md`. Kasa sounds like the donkey in chapter 3.) |
 | Meryt | stays | "beloved", very common then |
 
 **Not to use:** Shifra and Puah (also real names in Egypt, but everyone knows the midwives) · Azuvah, Chelah, Naarah (the Gemara says they're Miriam, Sotah 12a) · Tov, Tuvya (names of Moshe, same page) · Shlomis (Vayikra 24) · Shuselach, Ezer, Elad, Zavad (the ones who left too early and were killed, Sanhedrin 92b) · Basya. For the boy: **Huy** (very common, and an obscenity in Russian; half of Brooklyn would hear it) · **Nakht** (sounds like Yiddish "night") · **Khay** (sounds like *chai*, "alive"; too much) · **Ipuy** (children will laugh) · anything with Amun, Ra or Ptah in it.

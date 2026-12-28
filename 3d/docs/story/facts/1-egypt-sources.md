@@ -82,6 +82,29 @@ For the "From:" lines under the scenes. **Every place here was opened,** the Heb
 
 ---
 
+# Ten things from the Mefarshim that would make a scene richer
+
+All opened in Hebrew. No new scene in any of them. The first two are worth the most.
+
+| # | Scene | Source | What it says | What it could do | Others |
+|---|---|---|---|---|---|
+| 1 | 8 | **Ohr HaChaim on Shemos 12:39** | Why did they carry the dough on their shoulders, when they had room elsewhere? **So that they'd go on working it: dough that's being worked doesn't rise** | While she walks, the player's hand keeps pressing the bowl: hold, let go. Whoever stops, a neighbor nudges her: "Don't let it rest." | Rashi on 12:34: it was the leftover matzah and herbs, and they carried it out of love. Ramban on 12:39: they baked it on the way because leaven was forbidden |
+| 2 | 7a, 7b | **Ohr HaChaim on 11:7** | Where all are of Israel, no dog barks. **If an Egyptian were among them, it would:** hiding the firstborn there wouldn't help. He names Shemos Rabbah 18:2 for it | When the boy comes in, the yellow dog gets up and growls, once, low. When he's gone home, it lies down. Nobody explains it | Bechor Shor on 11:7: it only means that nothing at all will frighten them. Daas Zekenim there: dogs howl when the angel of death is in town, and that night not even they did |
+| 3 | 1 | **Sforno on 12:2** | "This month is yours": from now on the months are yours, to do with as you like; **in slavery your days weren't your own** | Uri in the doorway with his mold: "What does one do with a day?" | Bechor Shor on 12:2: so that you'll always count from the hour you were freed |
+| 4 | 8 | **Chizkuni on 12:33** | If one of Israel says, "Wait till I've given back what you lent me", the Egyptian says, "Keep it all, and go" | The woman with the thin gold ring wants to give it back. "Keep it! Go!" | |
+| 5 | 3 | **Bechor Shor on 11:2** | People said: lend me your silver and gold and your good clothes, so that I'll look nice among my friends at the feast | One woman in the lane actually says it, with a straight face | **Lent or given?** Chizkuni on 3:22: a full gift, and for the feast. Kli Yakar on 11:2: wages for all the years of work |
+| 6 | 5 | **Chizkuni on 12:8** | Roasted over the fire so that **the smell goes into the Egyptians' noses** | "There's smoke, and a smell." Next door Meryt closes a shutter. She doesn't slam it | Ohr HaChaim on 12:8: roasted, because that's how free people eat |
+| 7 | 2 | **Chizkuni on 10:23** | It says "in their dwellings", not "in Goshen": even when one of Israel was **in an Egyptian's house, there was light with him** | It makes "You had light, over there" / "You never said so" much heavier: Atara could have gone over. Perhaps only one look | He gives it in the name of the Sages |
+| 8 | 7b | **Sforno on 11:6** | Such a cry one knows from war. This was **a night of peace** in Egypt | Just before it the lane is an ordinary quiet night: somebody coughs, a pot is set down. No music | |
+| 9 | 5 | **Sforno on 12:4** | The neighbor to share with is the nearest **Hebrew**, even if many Egyptians live in the houses between | Exactly why the family comes from the end of the row and not from next door. Good for "From:" | |
+| 10 | 6 | **Sforno on 12:11** | Belts on means trust: they got ready for the road **while they were still in the prison** | Grandpa looks at the belts: "All dressed up, and the door's shut." | Kli Yakar and the Mechilta there explain the haste differently |
+
+Also useful: **Bechor Shor on 12:39** says they'd known they would leave, but thought they'd be given time to bake and get food ready. That's the script's "Nobody had told them it would be before the bread", with a source.
+
+**Read for this:** Sforno, Bechor Shor, Daas Zekenim, Chizkuni on 10–13; Ohr HaChaim and Kli Yakar on 11–12; Ramban on 12. **Not opened:** Ibn Ezra (only pieces), Kli Yakar on 10, Ohr HaChaim on 10. The texts are the free online editions; a rabbi should look at a printed one.
+
+---
+
 # Last look (`11cd780a`)
 
 All ten points below are worked in, and every "From:" line is right. Two small things: the neighbors have to have **joined the lamb before it was slaughtered** (Rashi on 12:4, after Pesachim 89a), so "that was settled when it was fetched", not a surprise at sunset; and with a second family in the room, **each family sleeps by itself**, not "everybody leaning on each other".
