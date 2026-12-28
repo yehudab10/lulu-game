@@ -12,8 +12,6 @@
 - **Elazar**, 16, later 25, a Kohen, from around the corner. This year he's allowed to carry oil up the ladders for the first time.
 - **Shimon the potter**, Father's friend. And **Shimon from across the way**, who mends drains and cisterns. Nobody on the street talks to him. Nobody knows why any more.
 
-*All Jewish men and boys have their heads covered, always, Yose too as soon as he can walk. Women cover their hair. It isn't talked about.*
-
 ## How to read this
 
 🗨 = she says it herself: hold, and let go where she should stop. 🔊 = for a good voice (about 78 lines; at most three people to a group: Shappira as a child, Father, Miriam · Shappira grown, Yose, Mother · Shappira grown, Shimon, Elazar). ⟲ = what we do if a rabbi says no.
@@ -84,7 +82,9 @@ She squeezes through between legs. *(She's eight; the camera's at her height. On
 An old man next to her is crying. He's walked for six days.
 
 > 🔊 **MIRIAM:** You see this every DAY?
-> 🔊 **SHAPPIRA:** It's always there. *(holds out the basket)* Who's for bread?
+> 🔊 **SHAPPIRA:** It's always there.
+> **MIRIAM:** Where's the front?
+> 🔊 **SHAPPIRA:** On the other side. We only know it from behind. *(holds out the basket)* Who's for bread?
 
 Yose, on Father's arm, stretches out a fat white hand toward it, and wants to have it.
 
@@ -157,7 +157,7 @@ He looks at the loaf. He looks over at the bakery. He takes it with both hands, 
 
 Shimon the potter is leaning on the counter, eating olives, and asks if there wasn't going to be a honey loaf.
 
-Father looks at the empty basket. At her. Through the shutter, across the street. He goes red up to his cap.
+Father looks at the empty basket. At her. Through the shutter, across the street. He goes red up to his ears.
 
 > 🔊 **FATHER:** To HIM?
 > 🔊 **SHAPPIRA:** You said Shimon.

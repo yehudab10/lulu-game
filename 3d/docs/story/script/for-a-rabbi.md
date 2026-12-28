@@ -70,6 +70,10 @@ He does it on the inside, following Rashi on 12:13.
 
 A baker's family, first on Sukkos in a good year, then nine years later in the last summer. The Beis Hamikdash is seen, always from outside and from afar, from the roof of their house. Never inside, no avodah, no vessels, no Kohen Gadol.
 
+*(The questions that decide something are also on a page of their own: `for-a-rabbi-jerusalem.md`.)*
+
+**0. May there be a picture of it at all?** Shulchan Aruch, Yoreh De'ah 141:8, says that one may not make a house in the form of the Heichal, with its measures. Does that apply to a picture, or to a model that exists only in a computer?
+
 **1. Bread on the night of the burning.** This is the most important one.
 *Now:* it's the night after the ninth of Av, after nightfall. There's a famine. The whole town smells of fire, so it's the only night on which nobody can smell bread. The daughter bakes one loaf from the last wheat, and they eat it. It's Motzaei Shabbos; one doesn't see havdalah.
 *If no:* it's the next night, while it's still burning. *If not then either:* she gives them the wheat, unbaked, and there's no bread.

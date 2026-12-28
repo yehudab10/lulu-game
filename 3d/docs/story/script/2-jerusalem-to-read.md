@@ -24,7 +24,11 @@ Then you take the hot bread up to the guests. They're all standing there in sile
 
 "You see this every DAY?" asks Miriam.
 
-"It's always there," you say. "Who's for bread?"
+"It's always there," you say.
+
+"Where's the front?"
+
+"On the other side. We only know it from behind," you say, the way one speaks of a neighbor. "Who's for bread?"
 
 Then Father says, "The honey loaf goes to Shimon. Straight there."
 
@@ -153,8 +157,3 @@ You turn the stone. It limps, and now it flickers as well. Light, dark. Light, d
 **What one sees:** the Beis Hamikdash, from this family's roof and as it's described in the sources: at sunrise, by lamplight, and burning, from afar. **What one never sees:** the inside, the avodah, a soldier's face. Anybody dying. There's no speech about it, and nobody says whose fault it was.
 
 **What's true:** that in those nights there wasn't a courtyard in Jerusalem that wasn't lit is in the Mishnah. That a woman could sort wheat by that light is in the Gemara. That Jews fought Jews in the town and burned the grain is in the Gemara, too. The bakery, both Shimons and the bread in that night are ours.
-
-**Three questions for you:**
-1. She bakes on the night when the Beis Hamikdash burns, because it's the only night on which nobody can smell bread. It's the heart of the chapter. Is it all right for you, and shall we ask a rabbi about it first of all?
-2. You wanted it to be really seen. One sees it only from outside, from the roof: it's always there, and nobody looks any more, until it burns. Or do you want her to go up once, too?
-3. Elazar, who carried the oil up as a boy, later searches houses for food. Do you want him like that?
