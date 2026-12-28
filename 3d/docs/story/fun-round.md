@@ -90,3 +90,14 @@ Which of three voices Lulu gets (1 is in for now), which voices are weak, whethe
 **About the sea, after seeing the trial (2026-12-28):** "I don't know if I'm happy with the C texture, graphics, and animation. […] I'm wondering if you could steal some water, texture tips, either open source or even not open source. Just look at what prompts people are using online, see what tools they're using that are free for you to use, and just, make it much more better and beautiful."
 
 What follows from it: no blocks or joints in the water. It has to read as water at first sight: swells, foam, spray, light through thin crests, wet ground. Code only from projects whose license allows it, with the notice kept; from everything else only the idea. Two agents make the same picture (`ci/story-fun-look`, `ci/story-fun-water`); the better one makes the whole sea.
+
+**More danger and more awe (2026-12-28):** "Can we have more interactive violent or Godly interactive scenes? Ofc sourced"
+
+The coordinator's pick (sources opened that day: Shemos 9:18-26 with Rashi and Shemos Rabbah 12:4; Rashi 14:19; Shemos 14:24-25; Josephus, War V.6.3 and VI.5.3; Yoma 39b):
+1. **Egypt, the hail with fire in it.** Whoever is outside dies; whoever feared the word brought people and animals in. She gets a neighbor, a boy and a cow in while the sky closes. The ice stops at the edge of Goshen.
+2. **The sea, the arrows.** Arrows and stones come out of the dark, and the cloud takes them.
+3. **The sea, the wheels.** The chariots come after them, and the wheels come off.
+4. **Jerusalem, "The stone is coming!"** The watchmen see the white stone and shout; whoever hears it throws himself down. Then the Romans blacken the stones.
+5. **Jerusalem, the armies in the clouds,** before sunset, over the city; and the heavy gate that opened by itself.
+
+Rules for all of them: the player runs, holds, pulls, hides, saves; never hits or kills. Danger is real, but no blood and no bodies. What Hashem does is never a power, a button or a reward: she only lives under it. No voice, hand or figure for Him, none for Moshe or an angel. Not used: the keys thrown up to heaven (Taanis 29a), because that is the first Beis Hamikdash and ends in the fire. For these scenes the way through may get about two minutes longer in each chapter.
