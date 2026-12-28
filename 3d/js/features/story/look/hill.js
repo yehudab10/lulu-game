@@ -1,12 +1,12 @@
 // THE HILL, SEEN FROM THE BAKER'S ROOF (and once from the steps in the lane): one flat picture far behind the roofs. PAINTED, NEVER BUILT: no shape of the Beis Hamikdash is in the game's files, its measures are changed on purpose,
 // only its back and its southern side are there, and nobody up there (docs/story/facts/showing-the-mikdash.md, places/2-jerusalem/view.md). Don't make anything here that one could walk round.
 //   const hill = await makeHill("sunrise" | "night" | "siege" | "burning" | "steps", { base }); scene.add(hill.obj); hill.light(0…1) = how far the light has come (sunrise, night, burning) · hill.draw() before each picture · hill.dispose()
-// One draw: the painting lies in its sky, and glow, smoke and the thread of smoke are light over it. Behind it is a sheet about 210 m wide that fades into the stage's own sky at its rim.
+// One draw: the painting lies in its sky, and glow, smoke and the thread of smoke are light over it. Behind it is a sheet as large as the whole sky on that side, always behind everything else, however far that is; it fades into the stage's own sky at its rim.
 import * as THREE from "three";
 import { U } from "./light.js";
 import { picture } from "./pack.js";
 /** where the card stands on the stage (outline.json › card) */
-const PLACE = { roof: { at: [72.89, -89.32], bottom: 4, turn: -39.5 }, steps: { at: [75.779, -68.502], bottom: 4, turn: -36 } }, CARD = [26, 19.5], KINDS = ["sunrise", "night", "siege", "burning", "steps"], X = [-92, 118], Y = [-4, 88];
+const PLACE = { roof: { at: [72.89, -89.32], bottom: 4, turn: -39.5 }, steps: { at: [75.779, -68.502], bottom: 4, turn: -36 } }, CARD = [26, 19.5], KINDS = ["sunrise", "night", "siege", "burning", "steps"], X = [-1400, 1400], Y = [-400, 1200];
 const FRAG = `precision highp float; varying vec2 q; uniform sampler2D uPic, uVeil, uWhen; uniform float uTime, uK, uGrain; uniform vec2 uWall;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 c(float r, float g, float b) { return pow(vec3(r, g, b) / 255., vec3(2.2)); }
@@ -40,16 +40,16 @@ void main() {
     RIDGE(c(191., 178., 148.))
     col = mix(col, max(P, 0.), cover); col = mix(col, c(207., 192., 160.), clamp((.30 + .5 * n) * exp(-abs(p.y - wall) / 3.4), 0., 1.));
 #endif
-    vec2 e2 = smoothstep(vec2(${X[0]}., ${Y[0]}.), vec2(${X[0] + 16}., ${Y[0] + 2}.), q) * smoothstep(vec2(${X[1]}., ${Y[1]}.), vec2(${X[1] - 16}., ${Y[1] - 14}.), q); col = max(col, 0.); col = pow(col / (1. + .30 * col), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy + fract(T) * 61.) - .5) * uGrain; gl_FragColor = vec4(col, e2.x * e2.y);
+    vec2 e2 = smoothstep(vec2(${X[0]}., ${Y[0]}.), vec2(${X[0] + 300}., ${Y[0] + 100}.), q) * smoothstep(vec2(${X[1]}., ${Y[1]}.), vec2(${X[1] - 300}., ${Y[1] - 300}.), q); col = max(col, 0.); col = pow(col / (1. + .30 * col), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy + fract(T) * 61.) - .5) * uGrain; gl_FragColor = vec4(col, e2.x * e2.y);
 }`;
 /** ridge: the line of the hills behind it, 16 heights from the left rim of the sheet to the right (null = none is seen) */
 export async function makeHill(kind, { base = "assets/story/", ridge = null, size = 1, at = null } = {}) {
     const n = KINDS.indexOf(kind); if (n < 0) throw new Error(`hill: no picture "${kind}"`); const steps = kind === "steps", S = PLACE[steps ? "steps" : "roof"], dir = base + "jerusalem/hill/", [pic, veil, when] = await Promise.all([picture(dir + kind, { size }), picture(dir + "veil", { size: 1, repeat: true }), n === 0 ? picture(dir + "when", { size: 1 }) : null]);
     const u = { uPic: { value: pic }, uVeil: { value: veil }, uWhen: { value: when }, uTime: U.uTime, uGrain: U.uGrain, uK: { value: 1 }, uWall: { value: new THREE.Vector2(...(steps ? [6.47, 0.1141] : [4.25, 0.0491])) }, uRidge: { value: ridge || new Array(16).fill(-9) } };
     const line = ridge ? `{ float rx = clamp((q.x - (${X[0]}.)) / ${X[1] - X[0]}. * 15., 0., 14.999); int ri = int(rx); float ry = 0., ra = 0., rb = 0.; for (int i = 0; i < 15; i++) if (i == ri) { ra = uRidge[i]; rb = uRidge[i + 1]; } ry = mix(ra, rb, smoothstep(0., 1., fract(rx))) + .16 * (texture2D(uVeil, vec2(q.x * .03, .2)).b - .5); col = mix(col, C, smoothstep(-.06, .06, ry - q.y)); }` : "";
-    const g = new THREE.PlaneGeometry(X[1] - X[0], Y[1] - Y[0]).translate((X[0] + X[1]) / 2 - CARD[0] / 2, (Y[0] + Y[1]) / 2, 0), m = new THREE.ShaderMaterial({ defines: { KIND: n === 4 ? 2 : n }, uniforms: u, transparent: true, depthWrite: false, vertexShader: `varying vec2 q; void main() { q = position.xy + vec2(${CARD[0] / 2}., 0.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: (ridge ? "uniform float uRidge[16];\n" : "") + `#define RIDGE(C) ${line}\n` + FRAG }), obj = new THREE.Mesh(g, m);
+    const g = new THREE.PlaneGeometry(X[1] - X[0], Y[1] - Y[0]).translate((X[0] + X[1]) / 2 - CARD[0] / 2, (Y[0] + Y[1]) / 2, 0), m = new THREE.ShaderMaterial({ defines: { KIND: n === 4 ? 2 : n }, uniforms: u, transparent: true, depthWrite: false, vertexShader: `varying vec2 q; void main() { q = position.xy + vec2(${CARD[0] / 2}., 0.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w * .99998; /* (no far plane cuts it, no wall lies behind it) */ }`, fragmentShader: (ridge ? "uniform float uRidge[16];\n" : "") + `#define RIDGE(C) ${line}\n` + FRAG }), obj = new THREE.Mesh(g, m);
     m.fragmentShader = m.fragmentShader.replace(/^([\s\S]*?)(precision highp float; varying vec2 q; uniform sampler2D uPic, uVeil, uWhen; [^\n]*)/, (_, a, b) => `${b}\n${a}`);          // (the precision has to come first)
-    obj.name = "hill"; obj.userData.noShadow = true; obj.renderOrder = 11; const P = at || S; obj.position.set(P.at[0], P.bottom, P.at[1]); obj.rotation.y = P.turn * Math.PI / 180; let gone = false;
+    obj.name = "hill"; obj.frustumCulled = false; obj.userData.noShadow = true; obj.renderOrder = 11; const P = at || S; obj.position.set(P.at[0], P.bottom, P.at[1]); obj.rotation.y = P.turn * Math.PI / 180; let gone = false;
     const better = (t, k, set) => t && t.userData.better && t.userData.better.then(b => { if (!b) return; if (gone) return b.dispose(); u[k].value = b; t.dispose(); }); better(pic, "uPic"); better(veil, "uVeil"); better(when, "uWhen");
     return { obj, kind, u, /** 0 = before the light, 1 = all of it. Sunrise: 0 → 1 in about half a minute; night and burning: with the light on the courtyard's wall */ light(k) { u.uK.value = Math.max(0, Math.min(1, k)); return this; }, get bytes() { return [u.uPic, u.uVeil, u.uWhen].reduce((s, t) => s + (t.value ? t.value.userData.bytes || 0 : 0), 0); }, dispose() { gone = true; obj.removeFromParent(); g.dispose(); m.dispose(); for (const k of ["uPic", "uVeil", "uWhen"]) if (u[k].value) u[k].value.dispose(); } };
 }
