@@ -15,9 +15,9 @@
 **4. The wind (0:30).** *First:* the baby asleep in Meryt's basket, its cloth flapping. Hours. Hold = keep the cloth over him. Word comes down the row: "Tomorrow, he says." Grandpa: "I know that one. That one's mine."
 
 **5. Nobody goes (1:15).** *First:* black water, close, with waves. "He says walk." Into THAT? Nobody moves. One neighbor yells that Binyamin has jumped, another says no, Yehuda. **No goal, no prompt.** Then Grandpa gets up, walks in to his knees, and holds out his hand behind him, without looking.
-- Thumb = walk in. Hold = his hand, and stand fast when a wave comes. She can stop or turn back; nobody scolds her, and Grandpa stays where he is. If she waits very long, Noa says: "Grandpa's getting wet."
+- Thumb = walk in. Hold = his hand, and stand fast when a wave comes. She can stop or turn back; nobody scolds her, and Grandpa stays where he is. If she waits very long, Noa says: "Grandpa's getting wet." Then Uri goes in with Noa on his shoulders, and the family takes her along. Nobody gets stuck, nobody scolds.
 - Knees, belt, shoulders. The basket's on her head, Noa on Uri's shoulders. It does not open. Chin. One hears only breath.
-- One more step. **And the water goes down.** Shoulders, belt, knees, gone. No bang.
+- One more step. **And the water goes down.** Shoulders, belt, knees, gone. No bang. Then, in the same unbroken move, it stands up on both sides and goes on rising till the dark swallows the top. One sees it from below, among the people. Quiet, no music.
 
 **6. Mud (0:40).** *First:* their feet. "In Egypt mud, and here mud," says Grandpa. Uri has trodden mud for bricks all his life and knows how one walks in it. She puts her feet in his prints, Grandpa on her arm. Grandpa sticks; hold = pull, and Uri levers him out with the brick mold, sandal and all. Then Noa: "Mama, what's wrong with my cup?" The water in it stands in two halves. Down the row: "Mine too!" Atara looks back. Meryt's jar too, then.
 
@@ -53,7 +53,7 @@
 |---|---|---|
 | **Places** | shore by night; one way with walls that can change; the shore again by morning | the ceiling in 8: do the pomegranate at the open wall |
 | **Crowd** | hundreds near, thousands as shapes; one row behind glass | the four crowds: two are enough |
-| **Water** | one surface that sinks; no splitting to be seen | |
+| **Water** | one surface that sinks and then stands up on both sides, in one move | |
 | **Faces** | looking up, holding breath | |
 | **Sounds** | trembling ground, wind, breath at the waterline, steps between glass, one roar, the quiet, timbrels | music, except at the very end |
 
