@@ -123,7 +123,7 @@ So a bakery at work, and lamps in the night after it, fit **the fourth day** in 
 | before the siege | Jews fight Jews in three parties; **the stores of grain burn** | Gittin 56a; War V.1 |
 | Pesach | the city full of people from everywhere; then the army closes the ring | War V.3, VI.9.3 |
 | early summer | a wall round the whole city in three days, 39 furlongs, 13 forts, watches at night; now no more herbs either | War V.12.2, V.13.7 |
-| 17 Tammuz | the daily offering stops, and with it the smoke that used to go up every morning | Taanis 26b (Mishnah: five things on that day); War VI.2.1, the same day |
+| 17 Tammuz | the daily offering stops, and with it the smoke that used to go up every morning | Taanis 26b (Mishnah: five things on that day); War VI.2.1, the same day. *Why it stopped:* the Mishnah doesn't say; Rashi there: the government forbade it; Josephus: nobody left to bring it. **"No animals left" is in neither** |
 | late Tammuz | the Antonia next to Har HaBayis is torn down, the porches at that corner burn | War VI.2.1, VI.2.9 |
 | 8 Av | the gates of the courts are set on fire; the porches burn that day and the next | War VI.4.1–2 |
 | **9 Av, toward dark** | the House is lit, and burns all through the 10th (till sunset, Tosafos Rosh Hashana 18b); Rabbi Yochanan: I'd have set the fast on the 10th | Taanis 29a |
