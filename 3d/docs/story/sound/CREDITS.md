@@ -85,6 +85,21 @@ The stone, the whistle on the straw, the air and the tune's string are computed 
 
 Fire, clasp, pebbles, knocks, the blow far off and the string are computed (`make/jerusalem.py`).
 
+## The round of fun: laughs and breaths, all CC0 1.0 too
+
+Real people laughing, cut short and brought a little nearer to the pitch of whoever laughs in the story (`make/fun-laughs.py`). Nobody sings or hums in them.
+
+| Number | Name there | By | What it is here |
+|---|---|---|---|
+| 240324 | girl laughing.wav | squashy555 | Shappira: `laugh-her-1`, `-2` |
+| 343984, 252218 | giggle10.wav; cute giggle.wav | Reitanna | Miriam: `laugh-miriam-1`, `-2` |
+| 119459 | Male Laughter.wav | Eneasz | Elazar: `laugh-elazar-1`, `-2` |
+| 401214 | Man laughs extensively (stuxer).mp3 | stuxer | Abba: `laugh-father-1`, `-2` |
+| 207327, 260774 | something to make me feel better.wav; Baby laughs.wav | djgriffin; iccleste | Yose at one: `giggle-yose-1`, `-2`, `-3` |
+| 184616, 135387 | Young Female Child Laughing; child laughing.wav | kim.headlee; ashjenx | Noa (Egypt): `laugh-hadas-1`, `-2` |
+| 343920 | running pant.wav | Reitanna | the girls out of breath, inside their lines |
+| 65621 | Inhale_10115b.wav | otherthings | Elazar out of breath, inside his line |
+
 FSD50K: E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra. The collection as a collection is CC BY 4.0.
 
 ## Computed here
