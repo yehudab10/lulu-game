@@ -1,0 +1,840 @@
+{
+ "about": "Flat outlines for the painted pictures. Card points in metres of the stage, 0,0 = the card's lower left corner as one sees it, x right, y up. Every measure is changed on purpose; not to be turned into a shape. Made by outline.py.",
+ "places": [
+  {
+   "place": "roof",
+   "camera": "spot",
+   "pictures": [
+    "sunrise",
+    "night",
+    "siege",
+    "burning"
+   ],
+   "card": {
+    "w": 26,
+    "h": 19.5,
+    "bottom": 4,
+    "center": [
+     72.89,
+     -89.32
+    ],
+    "turn": -39.5,
+    "distance": 105.2
+   },
+   "pixels": {
+    "w": 1024,
+    "h": 768,
+    "per_metre": 39.3846
+   },
+   "paint_order": [
+    {
+     "name": "ulam_back_north",
+     "what": "the Ulam's back, its northern end, beyond the House",
+     "corners": [
+      [
+       10.093,
+       -1.93
+      ],
+      [
+       13.019,
+       -1.914
+      ],
+      [
+       13.019,
+       11.584
+      ],
+      [
+       10.093,
+       11.193
+      ]
+     ],
+     "rows": 19
+    },
+    {
+     "name": "ulam_rail_north",
+     "what": "the rail over it",
+     "corners": [
+      [
+       10.093,
+       11.193
+      ],
+      [
+       13.019,
+       11.584
+      ],
+      [
+       13.019,
+       12.146
+      ],
+      [
+       10.093,
+       11.74
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "ulam_flank",
+     "what": "the Ulam's flank, looking south",
+     "corners": [
+      [
+       20.217,
+       -1.874
+      ],
+      [
+       21.707,
+       -1.884
+      ],
+      [
+       21.707,
+       12.314
+      ],
+      [
+       20.217,
+       12.544
+      ]
+     ],
+     "rows": 19
+    },
+    {
+     "name": "ulam_rail_flank",
+     "what": "its rail",
+     "corners": [
+      [
+       20.217,
+       12.544
+      ],
+      [
+       21.707,
+       12.314
+      ],
+      [
+       21.707,
+       12.906
+      ],
+      [
+       20.217,
+       13.144
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "ulam_back",
+     "what": "the Ulam's back, its southern end: here it's wider than the House",
+     "corners": [
+      [
+       16.885,
+       -1.893
+      ],
+      [
+       20.217,
+       -1.874
+      ],
+      [
+       20.217,
+       12.544
+      ],
+      [
+       16.885,
+       12.099
+      ]
+     ],
+     "rows": 19
+    },
+    {
+     "name": "ulam_rail_back",
+     "what": "its rail",
+     "corners": [
+      [
+       16.885,
+       12.099
+      ],
+      [
+       20.217,
+       12.544
+      ],
+      [
+       20.217,
+       13.144
+      ],
+      [
+       16.885,
+       12.682
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "side_high",
+     "what": "the House above, its southern side",
+     "corners": [
+      [
+       9.451,
+       6.941
+      ],
+      [
+       16.885,
+       6.294
+      ],
+      [
+       16.885,
+       12.099
+      ],
+      [
+       9.451,
+       13.174
+      ]
+     ],
+     "rows": 8
+    },
+    {
+     "name": "rail_side",
+     "what": "its rail",
+     "corners": [
+      [
+       9.451,
+       13.174
+      ],
+      [
+       16.885,
+       12.099
+      ],
+      [
+       16.885,
+       12.682
+      ],
+      [
+       9.451,
+       13.8
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "back_high",
+     "what": "the House above, its back",
+     "corners": [
+      [
+       5.591,
+       6.584
+      ],
+      [
+       9.451,
+       6.941
+      ],
+      [
+       9.451,
+       13.174
+      ],
+      [
+       5.591,
+       12.581
+      ]
+     ],
+     "rows": 8
+    },
+    {
+     "name": "rail_back",
+     "what": "its rail",
+     "corners": [
+      [
+       5.591,
+       12.581
+      ],
+      [
+       9.451,
+       13.174
+      ],
+      [
+       9.451,
+       13.8
+      ],
+      [
+       5.591,
+       13.183
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "side_low",
+     "what": "the House below, its southern side",
+     "corners": [
+      [
+       10.671,
+       -1.825
+      ],
+      [
+       19.318,
+       -1.879
+      ],
+      [
+       19.318,
+       6.489
+      ],
+      [
+       10.671,
+       7.278
+      ]
+     ],
+     "rows": 11
+    },
+    {
+     "name": "back_low",
+     "what": "the House below, its back",
+     "corners": [
+      [
+       2.228,
+       -1.88
+      ],
+      [
+       10.671,
+       -1.825
+      ],
+      [
+       10.671,
+       7.278
+      ],
+      [
+       2.228,
+       6.479
+      ]
+     ],
+     "rows": 11
+    }
+   ],
+   "wall_top": [
+    [
+     0,
+     2.954
+    ],
+    [
+     2,
+     3.053
+    ],
+    [
+     4,
+     3.151
+    ],
+    [
+     6,
+     3.25
+    ],
+    [
+     8,
+     3.348
+    ],
+    [
+     10,
+     3.445
+    ],
+    [
+     12,
+     3.544
+    ],
+    [
+     14,
+     3.642
+    ],
+    [
+     16,
+     3.74
+    ],
+    [
+     18,
+     3.839
+    ],
+    [
+     20,
+     3.937
+    ],
+    [
+     22,
+     4.035
+    ],
+    [
+     24,
+     4.133
+    ],
+    [
+     26,
+     4.231
+    ]
+   ],
+   "paint_down_to": "1 m below wall_top, no farther; the great wall of the stage covers that",
+   "smoke_thread": {
+    "x": 19.802,
+    "leans": 0,
+    "only": "sunrise",
+    "note": "behind everything painted: paint it first; it goes straight up out of the card, the stage carries it on"
+   },
+   "light_night": {
+    "center": [
+     28.122,
+     2.533
+    ],
+    "note": "behind the hall, may lie beside the card: the stage draws the glow, the picture only its edge light"
+   },
+   "light_burning": {
+    "center": [
+     11.786,
+     12.9
+    ],
+    "note": "over the House, a soft glow; the stage draws smoke and flicker over the picture"
+   },
+   "frame_sideways": [
+    [
+     -53.464,
+     -25.898
+    ],
+    [
+     82.764,
+     -26.235
+    ],
+    [
+     86.078,
+     39.008
+    ],
+    [
+     -56.682,
+     38.391
+    ]
+   ],
+   "frame_upright": [
+    [
+     -4.338,
+     -29.639
+    ],
+    [
+     32.736,
+     -29.745
+    ],
+    [
+     34.734,
+     56.039
+    ],
+    [
+     -6.32,
+     55.788
+    ]
+   ]
+  },
+  {
+   "place": "steps",
+   "camera": "steps",
+   "pictures": [
+    "siege, dusty, toward evening"
+   ],
+   "card": {
+    "w": 26.0,
+    "h": 19.5,
+    "bottom": 4,
+    "center": [
+     75.779,
+     -68.502
+    ],
+    "turn": -36,
+    "distance": 100.0
+   },
+   "pixels": {
+    "w": 1024,
+    "h": 768,
+    "per_metre": 39.3846
+   },
+   "paint_order": [
+    {
+     "name": "ulam_back_north",
+     "what": "the Ulam's back, its northern end, beyond the House",
+     "corners": [
+      [
+       11.7,
+       -2.856
+      ],
+      [
+       14.441,
+       -2.78
+      ],
+      [
+       14.441,
+       10.509
+      ],
+      [
+       11.7,
+       10.031
+      ]
+     ],
+     "rows": 19
+    },
+    {
+     "name": "ulam_rail_north",
+     "what": "the rail over it",
+     "corners": [
+      [
+       11.7,
+       10.031
+      ],
+      [
+       14.441,
+       10.509
+      ],
+      [
+       14.441,
+       11.063
+      ],
+      [
+       11.7,
+       10.568
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "ulam_flank",
+     "what": "the Ulam's flank, looking south",
+     "corners": [
+      [
+       21.249,
+       -2.592
+      ],
+      [
+       22.803,
+       -2.632
+      ],
+      [
+       22.803,
+       11.444
+      ],
+      [
+       21.249,
+       11.697
+      ]
+     ],
+     "rows": 19
+    },
+    {
+     "name": "ulam_rail_flank",
+     "what": "its rail",
+     "corners": [
+      [
+       21.249,
+       11.697
+      ],
+      [
+       22.803,
+       11.444
+      ],
+      [
+       22.803,
+       12.03
+      ],
+      [
+       21.249,
+       12.293
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "ulam_back",
+     "what": "the Ulam's back, its southern end: here it's wider than the House",
+     "corners": [
+      [
+       18.087,
+       -2.679
+      ],
+      [
+       21.249,
+       -2.592
+      ],
+      [
+       21.249,
+       11.697
+      ],
+      [
+       18.087,
+       11.146
+      ]
+     ],
+     "rows": 19
+    },
+    {
+     "name": "ulam_rail_back",
+     "what": "its rail",
+     "corners": [
+      [
+       18.087,
+       11.146
+      ],
+      [
+       21.249,
+       11.697
+      ],
+      [
+       21.249,
+       12.293
+      ],
+      [
+       18.087,
+       11.722
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "side_high",
+     "what": "the House above, its southern side",
+     "corners": [
+      [
+       10.397,
+       6.178
+      ],
+      [
+       18.087,
+       5.41
+      ],
+      [
+       18.087,
+       11.146
+      ],
+      [
+       10.397,
+       12.325
+      ]
+     ],
+     "rows": 8
+    },
+    {
+     "name": "rail_side",
+     "what": "its rail",
+     "corners": [
+      [
+       10.397,
+       12.325
+      ],
+      [
+       18.087,
+       11.146
+      ],
+      [
+       18.087,
+       11.722
+      ],
+      [
+       10.397,
+       12.942
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "back_high",
+     "what": "the House above, its back",
+     "corners": [
+      [
+       6.819,
+       5.703
+      ],
+      [
+       10.397,
+       6.178
+      ],
+      [
+       10.397,
+       12.325
+      ],
+      [
+       6.819,
+       11.596
+      ]
+     ],
+     "rows": 8
+    },
+    {
+     "name": "rail_back",
+     "what": "its rail",
+     "corners": [
+      [
+       6.819,
+       11.596
+      ],
+      [
+       10.397,
+       12.325
+      ],
+      [
+       10.397,
+       12.942
+      ],
+      [
+       6.819,
+       12.188
+      ]
+     ],
+     "rows": 1
+    },
+    {
+     "name": "side_low",
+     "what": "the House below, its southern side",
+     "corners": [
+      [
+       11.409,
+       -2.386
+      ],
+      [
+       20.393,
+       -2.615
+      ],
+      [
+       20.393,
+       5.672
+      ],
+      [
+       11.409,
+       6.611
+      ]
+     ],
+     "rows": 11
+    },
+    {
+     "name": "back_low",
+     "what": "the House below, its back",
+     "corners": [
+      [
+       3.601,
+       -2.645
+      ],
+      [
+       11.409,
+       -2.386
+      ],
+      [
+       11.409,
+       6.611
+      ],
+      [
+       3.601,
+       5.549
+      ]
+     ],
+     "rows": 11
+    }
+   ],
+   "wall_top": [
+    [
+     0,
+     5.172
+    ],
+    [
+     2,
+     5.4
+    ],
+    [
+     4,
+     5.628
+    ],
+    [
+     6,
+     5.857
+    ],
+    [
+     8,
+     6.085
+    ],
+    [
+     10,
+     6.313
+    ],
+    [
+     12,
+     6.541
+    ],
+    [
+     14,
+     6.77
+    ],
+    [
+     16,
+     6.998
+    ],
+    [
+     18,
+     7.226
+    ],
+    [
+     20,
+     7.455
+    ],
+    [
+     22,
+     7.683
+    ],
+    [
+     24,
+     7.911
+    ],
+    [
+     26,
+     8.139
+    ]
+   ],
+   "paint_down_to": "1 m below wall_top, no farther; the great wall of the stage covers that",
+   "smoke_thread": {
+    "x": 21.276,
+    "leans": 0,
+    "only": "sunrise",
+    "note": "behind everything painted: paint it first; it goes straight up out of the card, the stage carries it on"
+   },
+   "light_night": {
+    "center": [
+     29.9,
+     1.414
+    ],
+    "note": "behind the hall, may lie beside the card: the stage draws the glow, the picture only its edge light"
+   },
+   "light_burning": {
+    "center": [
+     12.999,
+     11.917
+    ],
+    "note": "over the House, a soft glow; the stage draws smoke and flicker over the picture"
+   },
+   "frame_sideways": [
+    [
+     -66.078,
+     -41.769
+    ],
+    [
+     91.16,
+     -41.606
+    ],
+    [
+     91.16,
+     31.026
+    ],
+    [
+     -66.078,
+     31.189
+    ]
+   ],
+   "frame_upright": [
+    [
+     -6.51,
+     -42.622
+    ],
+    [
+     31.922,
+     -42.581
+    ],
+    [
+     32.671,
+     42.635
+    ],
+    [
+     -7.261,
+     42.69
+    ]
+   ]
+  }
+ ]
+}

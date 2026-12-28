@@ -36,7 +36,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
         async lamb(o = {}) { const { loadLamb } = await import("./lamb.js"), a = await loadLamb(base + (o.url || "people/lamb"), { size: T.tex, defines, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once, ...o }); S.add(a.obj); L.beasts.push(a); return a; },
         async things() { return L._t || (L._t = await loadThings(base + things + ".things", surfaces(base + surf, T.surf), { defines })); },
         /** a street full of people in one draw (crowd.js) */
-        async crowd({ max = 40, shadow = tier === "high", file = "crowd" } = {}) { const c = await loadCrowd(base + `people/${file}.crowd`, { max, defines, shadow }); S.add(c.obj); crowds.push(c); return c; },
+        async crowd({ max = 40, shadow = tier === "high", file = "crowd", shod = false } = {}) { const c = await loadCrowd(base + `people/${file}.crowd`, { max, defines, shadow, shod }); S.add(c.obj); crowds.push(c); return c; },
         /** over a hearth, out of a chimney, from a pinched wick (smoke.js) */
         smoke(at, o) { return smoke.userData.add(at, o); },
         lamp(at, o) { const l = lamp(at, o); lamps.push(l); return l; },

@@ -14,6 +14,7 @@ export const FROM = [
         "Boys who weren't to live (Shemos 1:22).",
         "Moshe, eighty years old (Shemos 7:7), and the river (Shemos 2:3).",
         "No more forced work since the fall (Rosh Hashana 11a).",
+        "That a slave's days aren't his own, and from now on they're yours (Sforno on 12:2).",
     ], ours: "The family, the lamb's name, the wall and the basket, the bundle." },
     { after: "straw", title: "2. Straw", from: [
         "The hail, and that there was none where Israel lived (Shemos 9:25–26, 31).",
@@ -32,6 +33,7 @@ export const FROM = [
     { after: "shoes", title: "5. Tomorrow", from: [
         "The lamb, from after midday on, and for everybody at the same time (Shemos 12:6, with Rashi).",
         "Eaten in one house, with a neighbor if there are too few, and settled beforehand (12:4, 46, with Rashi).",
+        "That one shares with the nearest Hebrew neighbor, even with Egyptians living in between (Sforno on 12:4).",
         "Hyssop, the two posts and the beam (12:7, 22), from the inside (Rashi on 12:13).",
         "That it's a sign, and the house is passed over (12:13, 23; \"for you\", says Rashi).",
         "Nothing left till morning (12:10).",
@@ -46,15 +48,18 @@ export const FROM = [
         "The full moon, because it's the fifteenth (12:6, 18).",
         "Men who left thirty years too early (Sanhedrin 92b, with Rashi).",
         "Eaten together with a neighbor (12:4).",
+        "That getting ready for the road while still in the prison is trust (Sforno on 12:11).",
     ], ours: "That he had one sandal on." },
     { after: "lentils", title: "7. The knock", from: [
         "Egyptians who were afraid brought their eldest to a Jew that night and asked him to let the boy sleep there; it didn't help (Shemos Rabbah 18:2).",
+        "That it was a night of peace until then (Sforno on 11:6).",
         "A great cry, no house without one (Shemos 11:6, 12:30).",
         "No dog against the children of Israel (11:7), though dogs bark after midnight (Chizkuni there).",
     ], ours: "Meryt, Paser, that she takes him home again before midnight, the lentils, the stone." },
     { after: "last", title: "8. Out", from: [
         "Nobody out before morning (Shemos 12:22).",
-        "The Egyptians, urging them to go (12:33).",
+        "The Egyptians, urging them to go (12:33). \"Keep it all, and go\" (Chizkuni there).",
+        "That they kept working the dough on their shoulders so that it wouldn't rise (Ohr HaChaim on 12:39).",
         "Dough that had no time, on their shoulders, tied in their clothes, with what was left of the flat bread (12:34, 39, with Rashi).",
         "Leaving only by day (Berachos 9a), by one opinion from noon on (Mechilta on 12:6), in the sight of everybody, while others were burying (Bamidbar 33:3–4).",
         "The dog, at people with sticks (Chizkuni on 11:7).",

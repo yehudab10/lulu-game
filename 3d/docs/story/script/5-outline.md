@@ -6,6 +6,8 @@
 
 **Who she is.** Perel, about 30, Golda's daughter, brought here as a child because here it was safe. She speaks Yiddish, and Flemish with an accent anyone can hear. She sews coats at home. Golda died the year before Sheindel was born. In the spring of 1942 Perel's husband is sent away to work in France, and no word comes. **What she wants, before anything happens:** to get out of the house on time. Sheindel wants to tie her shoes herself. At three she can't at all, at five very nearly. It's the only quarrel they have, and they have it every morning.
 
+*Her husband and all the Jewish men and boys have their heads covered: a hat outdoors, a cap at home. It isn't talked about.*
+
 ## The scenes
 
 | | What happens | What her hands do |
