@@ -61,9 +61,9 @@ The story's own tune (`EGYPT.md`), on the same single string, in the step of a w
 
 | | Pitch | |
 |---|---|---|
-| Shappira, 8 | 290 Hz | husky, dry, quick |
+| Shappira, 8 | 267 Hz | husky, dry, quick |
 | Shappira, 17 | 225 Hz | the same voice, grown: the child was made out of a low first take, younger in pitch and throat (`make/age.py`) |
-| Miriam, 9 / 18 | 290 / 228 Hz | brighter, further forward, with a smile |
+| Miriam, 9 / 18 | 333 / 228 Hz | brighter, further forward, with a smile |
 | Yose, 10 | 262 Hz | clear, thin, serious |
 | Father | 135 Hz | round, always about to laugh |
 | Mother / nine years later | 169 / 167 Hz | cool and spare; then hardly any breath |
@@ -72,12 +72,14 @@ The story's own tune (`EGYPT.md`), on the same single string, in the step of a w
 | Elazar, 16 / 25 | 183 / 111 Hz | tripping over his words; then flat and empty |
 | the others | | one line to three each |
 
-**Is it the same person?** Measured with a speaker model, everybody's common part taken off (1 = the same recording, 0 = strangers): Miriam 0.23, Shappira 0.23, Mother 0.14, Shimon 0.29, Elazar 0.15. Lines of one voice among themselves are 0.32 to 0.81. The two Shimons: 0.05, strangers. The two girls with each other: 0.22 as children, 0.13 grown; as children they are the pair one could mix up.
+**Is it the same person?** Measured with a speaker model, everybody's common part taken off (1 = the same recording, 0 = strangers): Miriam 0.24, Shappira 0.26, Mother 0.14, Shimon 0.29, Elazar 0.15. Lines of one voice among themselves are 0.32 to 0.81. The two Shimons: 0.05, strangers. The two girls with each other as children: 0.17, and nearly four half steps apart in pitch (before the second round 0.22 and the same pitch).
 
 Nobody's voice changes within a scene. `her` is the child up to "lamps" and grown from "door" on. "It doesn't come off." exists twice, as `her-…` and `miri-…` with the same hash.
 
-**Words:** a recognizer understands all but three as written: "Is it Sukkos?" (it hears "sugos"), "It was a goat." (once "a go"), "Six." only as a figure. Shappira is said sha-PEE-ra. Level: -18 LUFS, at night 2 to 4 dB lower; indoors a little of the room, in the cellar more.
+**Words:** a recognizer understands every line in the finished files. It misses only what sounds the same ("does forty, too" / "42", "who's is she") and once hears "you" for "he" ("They say he could've asked …"). Shappira is said sha-PEE-ra. Level: -18 LUFS, at night 2 to 4 dB lower; indoors a little of the room, in the cellar more.
 
-**The weakest, by a measure of speech quality:** Shappira grown and Mother in the siege, above all on the shortest lines: "Sort.", "I'm not hungry.", "Six.", "Salt.", "Yours.", "You only say that because I'm winning." These two carry the second half. If good takes are ever made for this chapter, then for them first.
+**The second round** (`make/short.py`): short lines spoken with up to seven seeds, alone and inside a longer sentence, and cut out at the pauses. A new one was only taken where it measured clearly better, or was understood where the old one wasn't: "Is it Sukkos?" (now heard word for word), "It was a goat.", "Sort.", "Six.", "Salt.", "Yours.", "That's a reason for going.", "You only say that because I'm winning." "I'm not hungry." stayed the old one.
+
+**Still the weakest, by a measure of speech quality:** "I'm not hungry." and "Sort." (Mother in the siege), then "Yours." and "That limping thing?". Shappira grown and Mother in the siege have come up from 2.7 to 2.8 of 5; the best voices here have 3.3.
 
 A changed line: `make/jerusalem-lines.py` speaks it in the same voice and checks it (models in `make/takes/jerusalem`), `make/pack.py jerusalem …` packs the scenes.
