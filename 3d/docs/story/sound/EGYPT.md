@@ -82,3 +82,21 @@ The story's tune with everything taken away that later people added: one gut str
 **Everybody else is free.** Meryt too: her good take gets too many lines wrong ("They were three legs", "He never washed a big bowl", "The forehand"), and nobody changes their voice in the middle of a chapter. Indoors everyone has a little of the mud room on them, out of doors nobody.
 
 A new or changed line: `make/egypt-lines.py` speaks it in the same voice and checks it, `make/pack.py egypt …` packs the scenes. About 15 seconds a line and try.
+
+## The music (28 December, for the text of `script/1-egypt-v2.md`)
+
+The same band as in Jerusalem (`MUSIC.md`), and one tune: the old one, in C minor. It begins on one string, and on the last road it's played by everybody. `make/music-egypt.py`; 44.1 kHz stereo 96k, -20 to -25 LUFS, `seam: 1.5`, in `3d/assets/story/egypt/sound/`.
+
+| File | Length | Scenes |
+|---|---|---|
+| `music-morning` | 47 | `tomorrow`: one string, quick and small |
+| `music-straw` | 46 | `straw`, till "Those three days in the dark"; `asked` after they laugh; `strokes`, `cloth`, `shoes` from the mirror to the bar on the door |
+| `music-street` | 43.7 | `street`: with a hand drum |
+| `music-low` | 33.5 | `wall`: one low note, gone before "Is it true, about tonight?" |
+| `music-night` | 33.9 | `awake`: one string, very slow, under Grandpa's story |
+| none | | `asking`, `rope`, `meal`, **`knock`, `lentils`** |
+| `music-heart` | 22.1 | `bread`, `noon`: a drum like a heart, no tune |
+| `music-out` | 61, loop `[21.84, 60.78]` | `step`: on one string, all of it for the first time; `road`: wide, everybody. In `meryt` it stops |
+| `music-last` | 24.3 | after the whistle: only the string is left |
+
+`tune-in` and `tune-out` (computed) aren't needed any more.

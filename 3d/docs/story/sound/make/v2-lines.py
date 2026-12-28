@@ -24,7 +24,7 @@ def models():
 CAST=json.load(open(H+'/jerusalem-cast.json'))|json.load(open(H+'/v2-cast.json')); TX=import_module('jerusalem-voices').TXT|import_module('v2-voices').TXT
 def plain(v): return (f'takes/je/{CAST[v]}.wav',' ... '.join(TX[v])) if os.path.exists(f'takes/je/{CAST[v]}.wav') else (f'takes/v2/{CAST[v]}.wav',(' ' if CAST[v].startswith('lulu') else ' ... ').join(TX[CAST[v].split('_')[0] if v=='lulu' else v]))
 SEEDL=["What? No! That's not true at all! Who told you that?","Ha! Look at that! I can't believe it! Come here, quick!"]; SEEDQ=["I know. It's all right. Don't say anything now.","Shh. Come here. Sit down next to me for a minute."]
-def moods(names,n=5):
+def moods(names,n=4):
     import numpy as np,torch,soundfile as sf; m,W=models(); os.makedirs('takes/v2m',exist_ok=True); R=json.load(open('takes/v2m/moods.json')) if os.path.exists('takes/v2m/moods.json') else {}
     emb=lambda x,sr: (lambda e:e/np.linalg.norm(e))(m.create_voice_clone_prompt(ref_audio=(x,sr),x_vector_only_mode=True)[0].ref_spk_embedding.float().flatten().numpy())
     for v in names:
@@ -33,7 +33,7 @@ def moods(names,n=5):
             c=[]; T=L*n; torch.manual_seed(31 if mood=='lively' else 32); o,sr=m.generate_voice_clone(text=T,language=['English']*len(T),voice_clone_prompt=P*len(T),max_new_tokens=80)
             for t_,y in zip(T,o):
                 h,s=hz(y,sr); ok=J.near(t_,' '.join(q.text for q in W.transcribe(__import__('librosa').resample(y.astype('f'),orig_sr=sr,target_sr=16000),language='en')[0])); d=len(y)/sr; sim=float(emb(y,sr)@e0); up=12*np.log2(max(h,1)/max(h0,1)); rate=len(t_)/d
-                sc=(s+.25*max(-2,min(up,5))+.10*rate if mood=='lively' else -s*.6-.25*max(-6,min(up,6))-.06*rate)-6*max(0,.96-sim)*10-(9 if ok<.85 else 0); c.append((sc,round(h),round(s,1),round(d,1),round(sim,3),t_,y))
+                sc=(s+.25*max(-2,min(up,5))+.10*rate if mood=='lively' else -s*.6-.25*max(-6,min(up,6))-.06*rate)-6*max(0,.975-sim)*10-(9 if ok<.85 else 0)-1.2*max(0,abs(up)-4.5); c.append((sc,round(h),round(s,1),round(d,1),round(sim,3),t_,y))
             b=max(c,key=lambda q:q[0]); sf.write(f'takes/v2m/{v}_{mood}.wav',b[6],sr); R[f'{v}_{mood}']=b[5]; json.dump(R,open('takes/v2m/moods.json','w')); print(v,mood,'plain %d Hz →'%h0,b[1],'Hz, swing',b[2],'like',b[4],flush=True)
 def whisper_(x,sr):      # breath in place of most of the voice
     import numpy as np,pyworld as pw; x=x.astype('d'); f0,t=pw.harvest(x,sr); sp=pw.cheaptrick(x,f0,t,sr); ap=pw.d4c(x,f0,t,sr); y=pw.synthesize(np.zeros_like(f0),sp,np.ones_like(ap),sr)[:len(x)]; z=pw.synthesize(f0,sp,ap,sr)[:len(x)]; n=min(len(y),len(z)); y=np.concatenate([[0],np.diff(y[:n])])*.8+y[:n]*.6; y*=np.sqrt((z[:n]**2).mean()/max((y**2).mean(),1e-9)); return .85*y+.28*z[:n]
