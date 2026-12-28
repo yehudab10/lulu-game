@@ -10,7 +10,7 @@ import { THINGS, loaf } from "./things.js";
 const OVEN = [1.35, 0.02, -3.45], LAMP = [9.95, 0.17, -3.45];          // (the two lamps the house was baked with: the embers, the clay lamp on the paving)
 const DARK = { at: OVEN, k: 0, reach: 1, flicker: 0, flame: false }, HILL = [0.66, 0.17, -0.73];
 /** who has a real body already (the look session's files, assets/story/people); everybody else stands there as a gray figure in the room's light. young: scenes of the good year, old: nine years later */
-const PEOPLE = { young: { her: "shappira", father: "father", mother: "mother", miriam: "miriam" }, old: { grown: "shappira17" } }, GAITS = { shappira: "child", miriam: "child", father: "man", mother: "plain", shappira17: "plain" };
+const PEOPLE = { young: { her: "shappira", father: "father", mother: "mother", miriam: "miriam" }, old: { grown: "shappira17", yose: "yose" } }, GAITS = { shappira: "child", miriam: "child", father: "man", mother: "plain", yose: "child", shappira17: "plain" };
 /** open: which of the two bakes ("good": door and shutter open; "shut") · indoor: the color behind the gaps, null = the sky */
 const SETS = {
     // before sunrise: the only light is in the floor, and a little blue where the door is
@@ -60,7 +60,7 @@ const OUTSIDE = {
     lane: { piece: "way", good: true, shod: true, lights: { day: L => like(L.day, { up: 1.7, fill: 0.2 }) } },
     dust: { piece: "way", shod: true, /* (a girl of that age has a cloth over her head outside: places/2-jerusalem/people.md) */ cloth: ["grown"], lights: { dust: L => like(L.dust, { up: 1.35, fill: 0.15 }) } },
     below: { piece: "under", lights: { cellar: 0, drain: 0, out0: 0, lidl: 0 } },
-    hollow: { piece: "bank", lights: { out: 0 } },          // (no scene uses it yet: the real bodies can't lie propped up, pose `prone`)
+    hollow: { piece: "bank", lights: { out: 0 } },
     field: { piece: "field", lights: { field: 0, first: 0 } },
 };
 /** The script as this look can show it: the next scene's piece is fetched ahead only when it belongs to the same look */
