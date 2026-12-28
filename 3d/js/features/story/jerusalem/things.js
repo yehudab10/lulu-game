@@ -38,6 +38,12 @@ export const THINGS = {
     lamp: () => set(M(new THREE.CylinderGeometry(0.05, 0.035, 0.03, 14), "#a5713f", 0, 0.015, 0), M(new THREE.ConeGeometry(0.009, 0.034, 7), new THREE.MeshBasicMaterial({ color: "#ffd28a" }), 0.045, 0.048, 0)),
     /** Mother's cloak round two girls, and the bronze clasp. */
     cloak: () => { const c = M(new THREE.SphereGeometry(0.42, 18, 10, 0, 6.3, 0, 1.5), V("#7d6a5a", { side: THREE.DoubleSide }), 0, 0.12, 0); c.scale.set(1.15, 1.25, 0.8); return set(c, M(new THREE.TorusGeometry(0.03, 0.009, 6, 14), new THREE.MeshStandardMaterial({ color: "#b5813f", metalness: 0.6, roughness: 0.35 }), 0, 0.42, 0.32)); },
+    /** One grain in the line of light. */
+    grain: () => { const o = M(new THREE.SphereGeometry(0.012, 8, 6), "#e2c37e", 0, 0.006, 0); o.scale.set(1.8, 0.8, 0.9); return o; },
+    mush: () => set(M(new THREE.LatheGeometry([[0, 0.004], [0.06, 0.004], [0.095, 0.04], [0.1, 0.052], [0.085, 0.05], [0.05, 0.015], [0, 0.014]].map(p => new THREE.Vector2(...p)), 20), V("#a5713f", { side: THREE.DoubleSide })), M(new THREE.CylinderGeometry(0.055, 0.05, 0.012, 16), "#cdb98a", 0, 0.02, 0)),
+    cushion: () => { const o = M(new THREE.CylinderGeometry(0.16, 0.17, 0.055, 18), "#8a7456", 0, 0.03, 0); return o; },
+    leaves: () => { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const o = M(new THREE.SphereGeometry(0.022, 8, 6), "#6f8a4a", Math.cos(i * 1.6) * 0.03, 0.03, Math.sin(i * 1.6) * 0.03); o.scale.set(1.3, 0.3, 0.8); o.rotation.y = -i * 1.6; g.add(o); } return g; },
+    empty: () => { const g = THINGS.onhead(), b = g.children[0]; b.children.slice(2).forEach(o => { o.geometry.dispose(); o.material.dispose(); o.removeFromParent(); }); return g; },
     /** Five on the step. userData.toss(S): makeToss's sums: one goes up, the hand picks up two. */
     pebbles: () => { const AT = [[-0.2, 0], [-0.1, 0.06], [0, 0], [0.1, 0.06], [0.2, 0]], P = AT.map(([x, z], i) => M(pebble(0.026), ["#8f8a80", "#a59f92", "#7d776c", "#b3a894", "#8a8276"][i], x, 0.013, z)), g = set(...P); g.userData.toss = S => { P[2].position.y = 0.013 + (S.phase === "hand" ? 0.14 * S.k : S.phase === "air" ? 0.14 + S.y : S.phase === "done" ? 0.14 : 0); P[2].rotation.x = S.t * 9; P.filter((o, i) => i !== 2).forEach((o, i) => { o.visible = i >= S.got; }); }; return g; },
     /** Miriam over the edge of the roof, her braids pointing at the ground. */
