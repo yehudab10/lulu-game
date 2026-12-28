@@ -2,7 +2,7 @@
 
 *For the sound session, the engine and the owner. What happens and how it's played: [`1-sea.md`](1-sea.md). Facts: [`../facts/1-the-sea.md`](../facts/1-the-sea.md). What she did on Monday: [`1-fun.md`](1-fun.md), [`action.md`](action.md).*
 
-- **81 recordings, 453 words.** One playing hears 77 of them at most, about 420 words: not quite three minutes of talk in eight and a half. Nothing at all is said from the belt-deep water till the mud, nor from the way out till the empty beach.
+- **80 recordings, 431 words.** One playing hears 77 of them at most, about 410 words: not quite three minutes of talk in eight and a half. Nothing at all is said from the belt-deep water till the mud, nor from the way out till the empty beach.
 - Lines marked **°** go first if it's still too much talk.
 - **CAPITALS** = loud or heavy. "…" = a pause that's played.
 - If the player is standing and looking, nobody starts talking. A line waits for the end of the look, or is dropped. No line comes twice.
@@ -36,13 +36,14 @@ They haven't slept, and they've walked for a week. Nobody here knows how it ends
 | 1.5 | WOMAN | That's for after. | after 1.4 | pulls it away, dry |
 | 1.6 | HUSBAND | It's a sieve. All week I've been carrying a SIEVE. | after 1.5 | to Uri, man to man |
 | 1.7 | NOA | Mama? I'm not doing that. | the stones on the rock begin to tremble | hands in the air; she thinks she'll be blamed |
+| 1.8 | GRANDPA | That's horses. | he has sat up | quiet; he knows the sound |
 
-*Heads come up. The horizon. Nobody says what it is.*
+*Heads come up. The horizon. Nobody says anything else about it.*
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| 1.8a | NOA | We could hide. …Not Mama. Mama's bad at it. | **did:** Mama hid with the lamb on Monday | fast, working it out |
-| 1.8b | NOA | We could hide. …Where do we hide? | **didn't** | looks round the flat beach |
+| 1.9a | NOA | We could hide. …Not Mama. Mama's bad at it. | **did:** Mama hid with the lamb on Monday | fast, working it out |
+| 1.9b | NOA | We could hide. …Where do we hide? | **didn't** | looks round the flat beach |
 
 ### 2. Where's Grandpa?
 
@@ -142,7 +143,7 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 |---|---|---|---|---|
 | 7.1 | NOA | Mama. There's people in there. | the first shadow walks behind the glass | whisper |
 | 7.2 | WOMAN WITH THE RING | That's my sister. | she has stopped; one sees her from behind | hardly any voice |
-| 7.3 | WOMAN WITH THE RING | …That's my POT. | a good while after 7.2 | whisper; she's looked for it for a week |
+| 7.3 | WOMAN WITH THE RING | …That's my POT. | a good while after 7.2 | whisper; she's looked for it for a week. **Stays or goes by ear, once it's spoken** |
 | 7.4 | NOA | What are you looking for? | Uri's palm is going along the blocks | whisper |
 | 7.5 | URI | The crooked one. There's always one. | after 7.4 | doesn't turn round. **Not a joke** |
 | 7.6 | NOA | He can't grab me. I win. | her hand on the child's hand. **Did:** played the hand in the wall more than once | whisper; checks that it's true |
@@ -183,37 +184,40 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| 10.3 | MAN WITH THE MIRROR | HA! Come and count my bricks NOW! | he runs down to the edge | shout, wild with relief |
+| 10.3 | MAN WITH THE MIRROR | HA! Come and count my bricks NOW! | he runs down to the edge | shout, wild with relief. It goes out over the water and nothing comes back; he stops by himself |
 
 **Atara and Meryt.** She has sat down by the water, the basket next to her. The button is the one from the lentils: hold and she says the next thing, let go and it's quiet. Nothing hurries.
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| 10.4 | ATARA | Meryt. Are you awake? | by herself, or the first press | low, close; exactly how Meryt asked it that night. Then five seconds |
-| 10.5 | MAN WITH THE MIRROR | Who's she talking to? | behind her, during those five seconds | he's still panting |
-| 10.6 | NOA | Meryt. They always do that. | after 10.5 | explains it to him. He goes away, and one doesn't hear him again |
-| 10.7 | ATARA | We had light again, on our side. I'm telling you this time. | 2nd press | she's been meaning to say it all night |
-| 10.8° | ATARA | Did your jar do it, too? | 3rd | really asks; waits |
-| 10.9a | ATARA | I put my hand in a wall again. …Nobody grabbed it. | 4th. **Did:** Meryt grabbed her on Monday | it's supposed to be funny, and the second half isn't |
-| 10.9b | ATARA | I put my hand in a wall again. …It wasn't an onion. | 4th. **Didn't** | a small laugh through the nose |
-| 10.10 | ATARA | Noa got it to whistle. He was right. It has to be wetter. | 5th | begins as good news. After "wetter" she can't go on |
-| 10.11 | ATARA | Wash them. | 6th | what one says when one doesn't know what to say |
-| 10.12 | ATARA | Till the water's clear. | 7th | slower. She's looking at it |
+| 10.4 | ATARA | Meryt. Are you awake? | by herself, or the first press | low, close; exactly how Meryt asked it that night. Then five seconds of nothing |
+| 10.5 | ATARA | We had light again, on our side. I'm telling you this time. | 2nd press | she's been meaning to say it all night |
+| 10.6° | ATARA | Did your jar do it, too? | 3rd | really asks; waits |
+| 10.7 | ATARA | Noa got it to whistle. He was right. It has to be wetter. | 4th | begins as good news. After "wetter" she can't go on |
+| 10.8 | ATARA | Wash them. | 5th | what one says when one doesn't know what to say |
+| 10.9 | ATARA | Till the water's clear. | 6th | slower. She's looking at it |
 
-*The button does nothing any more. The water lies there.* If the player presses nothing at all: 10.4, 10.5, 10.6, a long quiet, 10.11, 10.12.
+*The button does nothing any more. The water lies there. A long quiet. Noa has sat down against her.*
+
+| No. | Who | Line | When | How |
+|---|---|---|---|---|
+| 10.10 | NOA | What does Meryt say? | after the quiet | low; she takes it for granted that somebody's there |
+| 10.11 | ATARA | Nothing. She never does. | after 10.10 | fond, nearly a smile. **Not sad** |
+
+*If the player presses nothing at all:* 10.4, a long quiet, 10.8 to 10.11.
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
 | have it | GRANDPA | Come here. Let's see if it still works. | Noa brings him the chipped stone | |
 | have it | NOA | It's broken. | it limps, *tk, t-tk* | |
 | have it | GRANDPA | So what? Look at it go. | after that | |
-| 10.13 | NOA | Grandpa. Nobody said you have to stand. | the stone's still turning; the baby has lifted his head, and Grandpa gets up by himself | looking up at him, puzzled |
+| 10.12 | NOA | Grandpa. Nobody said you have to stand. | the stone's still turning; the baby has lifted his head, and Grandpa gets up by himself | looking up at him, puzzled |
 
 *He doesn't answer. He isn't looking at her. A long time.*
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| 10.14 | HUSBAND | …That's not a sieve. | his wife has untied the bundle | very quiet |
+| 10.13 | HUSBAND | …That's not a sieve. | his wife has untied the bundle | very quiet. **Stays or goes by ear, once it's spoken** |
 
 *She hits it, once. Then there's one farther along, then hundreds. Far off a great many men draw breath. Black.*
 
@@ -225,9 +229,9 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 
 | From | Did it | Didn't |
 |---|---|---|
-| **The hand in the wall** | 7.6 Noa in the glass; 10.9a Atara to Meryt | no line in 7; 10.9b (Meryt told her at the straw: "Something came through my wall. It was an onion.") |
+| **The hand in the wall** | 7.6, Noa in the glass | no line |
 | **Which hand?** | 5.11, if she waits long enough | only 5.10 |
-| **Hiding** | 1.8a | 1.8b |
+| **Hiding** | 1.9a | 1.9b |
 | **The lamb / "Not one scratch!"** | 5.13a, 5.14a | 5.13b |
 | **Packing** (not a toy) | 6.7, if she asked about the mold | no line |
 | **Noa's hand in the street** | badly, so the sandal's gone: 6.6b | 6.6a |
@@ -249,7 +253,7 @@ The samples were only samples. Its picks, its scenes and its order hold.
 | "Mama, what's wrong with my cup?" | 6.8 | "doing it too" tells it without saying what "it" is, and Atara can ask Meryt with the same words |
 | "You had a good neighbor, didn't you?" | 2.4 | "she'd let you in" is said to somebody who has stood behind that door |
 | the man cheers, no words | 10.3 | he's been counted all his life. One can't be angry with him |
-| "It's for after" | plus 1.6, 10.14 | so that we've met the bundle before it's opened, and somebody's surprised |
+| "It's for after" | plus 1.6, 10.13 | so that we've met the bundle before it's opened, and somebody's surprised |
 
 ## Where this comes from
 
