@@ -94,6 +94,7 @@ So a bakery at work, and lamps in the night after it, fit **the fourth day** in 
 ## A baker's house
 
 - **Chol HaMoed:** grinding for the moed is allowed (Moed Katan 12b). Sellers of fruit, clothes and vessels sell quietly, for the moed (13b). A shop straight on the street: **open one shutter, close the other** (13b). Before the last day one decorates the market with fruit (13b). On selling *bread* by name I found nothing; that it's allowed as food for the moed is [L].
+- **Washing in Chol HaMoed:** forbidden as a rule. Allowed: hand towels, bath towels, the cloths of barbers; someone who has only one garment (Moed Katan 14a, 18a–b). The Shulchan Aruch adds small children's clothes (Orach Chaim 534:1); linen would be allowed, but isn't washed by custom (534:2). The Rama: in public only at the river; elsewhere quietly. So washing on a line over the street is the wrong picture, even if it's towels.
 - **Spinning in Chol HaMoed: only techeles for one's own tzitzis**, with a stone or with a spindle. (Moed Katan 18b–19a) Ordinary spinning, no.
 - **Yom Tov:** bake only what's needed, but a woman may fill the whole oven, because bread bakes better in a full one. (Beitza 17a)
 - Whoever started his dough for the festival crowd, when everyone was trusted: may he go on with it afterward? Rabbi Yehudah yes, the Sages no. (Chagigah 26a) Exactly a baker's worry.
