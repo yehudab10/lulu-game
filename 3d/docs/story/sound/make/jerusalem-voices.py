@@ -3,17 +3,17 @@ python jerusalem-voices.py seed[,seed…] who …   → takes/je/<who>_<seed>.wa
 import sys,time,os,glob
 A="Plain American English, understated film acting, natural, close, never a storyteller."
 SH="a slightly husky, low-lying voice with a dry edge, quick and blunt, words bitten off short"; MI="a bright, clear, forward voice with a smile in it, light and a little nasal, sentences that go up"
-YO="clear unbroken voice, thin, serious"; EL="a light tenor with a crack in it, open and breathy, tripping over his own words"
+EL="a light tenor with a crack in it, open and breathy, tripping over his own words"
 MO="a cool, even alto, spare, tired, every sentence short and falling"; SN="a narrow, dusty, hesitant baritone, dry in the throat, with long pauses, as if he hadn't spoken to anybody in days"
 WHO=dict(
- her=f"A girl of eight with {SH}. Matter-of-fact, not cute, not acting. {A}", grown=f"A young woman of seventeen with {SH}. Hungry and tired, quiet, no self-pity. {A}",
+ her=f"A little girl of eight, a small child's high voice, a little husky, with a dry edge, quick and blunt, words bitten off short. Matter-of-fact, not cute, not acting. {A}", grown=f"A young woman of seventeen with {SH}. Hungry and tired, quiet, no self-pity. {A}",
  miriam=f"A girl of nine with {MI}. Cheeky, warm, not cute. {A}", miri=f"A young woman of eighteen with {MI}. Whispering-quiet, thin with hunger, still teasing. {A}",
- yose=f"A boy of ten with a {YO} voice. Quiet, watchful, hungry; he says true things plainly. {A}",
+ yose=f"A little boy of nine, a small child's high, clear, thin, unbroken treble voice. Serious and quiet; he says true things plainly. {A}",
  father=f"A big, floury, warm-hearted baker of thirty-five with a round, booming chest voice, always about to laugh, in no hurry. {A}",
  mother=f"A woman of thirty with {MO}; kind underneath. {A}", mama=f"A woman of forty, very weak, with {MO}; almost no breath left, slow. {A}",
  shimon=f"A gray man of forty-five with {SN}. {A}", oldshimon=f"A man of sixty with {SN}. Low, kept down so nobody hears; a dry humor deep under it. {A}",
  potter=f"A stout, cheerful potter of forty with a high, fat, nasal, chatty tenor voice, mouth half full. {A}",
- elazar=f"A boy of sixteen with {EL}, out of breath, overjoyed. {A}", tall=f"A young man of twenty-five with {EL}; now flat, hoarse, emptied out, very slow. {A}",
+ elazar=f"A young man of sixteen, his voice newly broken, with {EL}. Out of breath, overjoyed, loud. {A}", tall=f"A young man of twenty-five with {EL}; now flat, hoarse, emptied out, very slow. {A}",
  maid=f"A young servant woman of twenty, high, out of breath, scandalized. {A}", oldman=f"A man of seventy-five, high, cracked, thin old voice, slow and gentle. {A}",
  voice1=f"A man of fifty waiting in a street, low, rough, worn out, talking under his breath to the man beside him. {A}", voice2=f"A man of thirty, thin, sharp, skeptical voice, half whispering. {A}", two2=f"A man of forty, gravelly, short of breath, impatient. {A}",
  someman=f"A man of fifty in a street, broad, friendly, loud voice. {A}", somewoman=f"A woman of fifty in a street, deep, amused, mocking voice. {A}")

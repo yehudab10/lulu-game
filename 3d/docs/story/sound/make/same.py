@@ -9,7 +9,8 @@ for f in sorted(glob.glob(D+'/*.wav')):
     if k in R: continue
     x,sr=sf.read(f); y=librosa.resample(x,orig_sr=sr,target_sr=16000); p,_,_=librosa.pyin(y,fmin=60,fmax=500,sr=16000,hop_length=320); v=m.create_voice_clone_prompt(ref_audio=(x,sr),x_vector_only_mode=True)[0].ref_spk_embedding.float().flatten().numpy(); s,_=W.transcribe(y.astype('f'),language='en'); h=' '.join(q.text for q in s); w=k.rsplit('_',1)[0]
     R[k]=dict(e=[round(float(a),5) for a in v/np.linalg.norm(v)],hz=round(float(np.nanmedian(p))),secs=round(len(x)/sr,1),ok=round(difflib.SequenceMatcher(None,n(' '.join(T[w])),n(h)).ratio(),2),heard=h.strip()); json.dump(R,open(J,'w'),ensure_ascii=False)
-E=lambda k: np.array(R[k]['e'])
+MID=np.mean([v['e'] for v in R.values()],0)      # (all voices lie close together: what they have in common is taken off first)
+def E(k): v=np.array(R[k]['e'])-MID; return v/np.linalg.norm(v)
 for k in R: print(k.ljust(14),R[k]['hz'],'Hz',R[k]['secs'],'s words',R[k]['ok'],'' if R[k]['ok']>.93 else R[k]['heard'])
 def pairs(a,b):
     q=sorted(((round(float(E(i)@E(j)),2),i,j) for i in R for j in R if i.rsplit('_',1)[0]==a and j.rsplit('_',1)[0]==b),reverse=True); print(a,'~',b,q[:5],'…',q[-1][0] if q else '')
