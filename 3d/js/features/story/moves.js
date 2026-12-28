@@ -23,12 +23,12 @@ export function makeMoves(G, { script, beats, name, thingName, facts }) {
         async listen(b) {
             let ear = b.ear ?? 0.5, breath = 1, good = 0, t0 = 0; G.stick(true); await G.sleep(0.3);
             let breathed = 0; for (const L of b.listen) {
-                if (L.move) for (const [w, at, pose] of L.move) G.stand(w, at, pose); if (L.say) { talk.heard(null); G.speaks(L.who, true); talk.aside(name(L.who), L.t, lineId(L.who, L.t)); await G.until(() => !talk.asideText); G.speaks(L.who, false); continue; }
+                if (L.move) for (const [w, at, pose] of L.move) G.stand(w, at, pose); if (L.say) { talk.heard(null); G.speaks(L.who, true); (G.act && G.act.line(G.sceneIs, L.who, L.t), talk.aside(name(L.who), L.t, lineId(L.who, L.t))); await G.until(() => !talk.asideText); G.speaks(L.who, false); continue; }
                 const long = 2.6 + L.t.length * 0.075; let t = 0, best = through(L.t, 0); const words = L.t.split(" ");
                 await G.until(dt => {
                     t += dt; t0 += dt; ear = Math.max(0, Math.min(1, ear + input.moveX * dt * 0.45)); const held = hold.down && breath > 0; if (held) breathed += dt; breath = Math.max(0, Math.min(1, breath + (held ? -dt / 5 : dt / 3))); const noise = Math.max(0, Math.sin(t0 * 0.9) * 1.6 - 0.75);
                     const c = clarity(ear, L.at ?? 0.5, (0.22 + (L.must ? t * 0.05 : 0)) * easy(), noise, held), now = through(L.t, c); best = best.map((x, i) => x || now[i]); talk.heard(name(L.who), words, best, ear, noise > 0.2 && !held); return t > long && (!L.must || best.every(Boolean)) && (best.every(Boolean) ? t > long * 0.7 : true); });
-                if (best.filter(Boolean).length > words.length * 0.7) good++; if (L.id) facts["heard_" + L.id] = best.every(Boolean) ? 1 : 0; await G.sleep(0.5);
+                if (G.act) G.act.line(G.sceneIs, L.who, L.t);      /* (what it does to the faces on this side, once it's been understood) */ if (best.filter(Boolean).length > words.length * 0.7) good++; if (L.id) facts["heard_" + L.id] = best.every(Boolean) ? 1 : 0; await G.sleep(0.5);
             }
             talk.heard(null); G.stick(false); facts["heard_" + b.id] = good; facts["breath_" + b.id] = breathed > t0 * 0.4 ? 1 : 0;
         },
@@ -46,7 +46,7 @@ export function makeMoves(G, { script, beats, name, thingName, facts }) {
             const [cx, cz] = G.at(b.on), on = [], big = id => script.things[id].big || 1, slot = i => [cx - 0.36 + (i % 4) * 0.24, cz - 0.55 + Math.floor(i / 4) * 0.24, 0, 0.05], lay = () => on.forEach((id, i) => G.drop(id, slot(i))); const queue = [], spoke = new Set(); let backIn = 0, backs = 0, alone = 0, off = false; const top = () => (b.back && on.includes(b.back) && backs < 2 ? b.back : on[on.length - 1]); const put = id => { if (b.says && b.says[id] && !spoke.has(id)) { spoke.add(id); queue.push(...b.says[id]); } }; let tied = false, still = 0, tie = 0, tight = false; talk.goal(b.goal || ""); G.walk(true);
             for (const id of b.bundle) { const t = G.things.get(id); if (t && facts["in_" + id]) on.push(id); } lay();
             await G.until(dt => {
-                if (queue.length && !talk.asideText) { const [w, t] = queue.shift(); talk.aside(name(w), t, lineId(w, t)); } if (G.her.speed > 0.1) off = false; alone = G.her.speed > 0.05 || hold.long ? 0 : alone + dt; if (b.alone && alone > 45) { for (const id of b.alone) if (!on.includes(id) && G.things.has(id)) on.push(id); if (backIn > 0 && !on.includes(b.back)) on.push(b.back); G.carry = G.carry.filter(id => !on.includes(id)); lay(); return true; }
+                if (queue.length && !talk.asideText) { const [w, t] = queue.shift(); (G.act && G.act.line(G.sceneIs, w, t), talk.aside(name(w), t, lineId(w, t))); } if (G.her.speed > 0.1) off = false; alone = G.her.speed > 0.05 || hold.long ? 0 : alone + dt; if (b.alone && alone > 45) { for (const id of b.alone) if (!on.includes(id) && G.things.has(id)) on.push(id); if (backIn > 0 && !on.includes(b.back)) on.push(b.back); G.carry = G.carry.filter(id => !on.includes(id)); lay(); return true; }
                 if (backIn > 0 && (backIn -= dt) <= 0 && !on.includes(b.back)) { G.carry = G.carry.filter(x => x !== b.back); G.drop(b.back, slot(on.length)); on.push(b.back); sound.one("cloth"); }
                 const her = G.her, at = Math.hypot(her.x - cx, her.z - cz) < 1.15, hand = G.carry.filter(x => b.bundle.includes(x)), last = hand[hand.length - 1]; still = her.speed < 0.05 ? still + dt : 0;
                 const loose = b.bundle.filter(id => !on.includes(id) && !G.carry.includes(id) && G.things.has(id)).map(id => { const p = G.at(G.things.get(id).at); return { id, q: Math.hypot(her.x - p[0], her.z - p[1]) }; }).filter(t => t.q < 1.1).sort((p, q) => p.q - q.q)[0];

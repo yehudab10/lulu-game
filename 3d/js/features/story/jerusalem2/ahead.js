@@ -235,14 +235,16 @@ export default {
    "people/shimonold_n.webp",
    "people/shimonold_na.webp",
    "people/laps/shappira17.laps",
-   "people/laps/mama.laps",
    "people/laps/yose.laps",
-   "people/laps/elazar25.laps",
+   "people/laps/mama.laps",
    "people/laps/miriam18.laps",
    "people/laps/shimonold.laps",
+   "people/laps/elazar25.laps",
    "jerusalem/home/bakery_shut.set",
    "jerusalem/home/bakery_shut_l.webp",
    "jerusalem/home/bakery_shut_la.webp",
+   "jerusalem/voice/v2-door.mp3",
+   "jerusalem/voice/v2-door.json",
    "jerusalem/sound/stone-lifted.mp3",
    "jerusalem/sound/bed-still.mp3",
    "jerusalem/sound/blow-1.mp3",
@@ -273,6 +275,8 @@ export default {
    "people/oldman_n.webp",
    "people/oldman_na.webp",
    "people/laps/oldman.laps",
+   "jerusalem/voice/v2-thin.mp3",
+   "jerusalem/voice/v2-thin.json",
    "jerusalem/sound/bed-dry-wind.mp3",
    "jerusalem/sound/step-weak-1.mp3",
    "jerusalem/sound/step-weak-2.mp3",
@@ -285,6 +289,8 @@ export default {
    "jerusalem/sound/music-siege.mp3"
   ],
   "thin": [
+   "jerusalem/voice/v2-elazar.mp3",
+   "jerusalem/voice/v2-elazar.json",
    "jerusalem/sound/door-open-1.mp3",
    "jerusalem/sound/door-open-2.mp3",
    "jerusalem/sound/door-open-3.mp3",
@@ -292,7 +298,13 @@ export default {
    "jerusalem/sound/stick-knocks.mp3",
    "jerusalem/sound/swallow.mp3"
   ],
+  "elazar": [
+   "jerusalem/voice/v2-knocking.mp3",
+   "jerusalem/voice/v2-knocking.json"
+  ],
   "knocking": [
+   "jerusalem/voice/v2-three.mp3",
+   "jerusalem/voice/v2-three.json",
    "jerusalem/sound/step-wet-1.mp3",
    "jerusalem/sound/step-wet-2.mp3",
    "jerusalem/sound/step-wet-3.mp3",
@@ -301,6 +313,8 @@ export default {
    "jerusalem/sound/music-after.mp3"
   ],
   "three": [
+   "jerusalem/voice/v2-again.mp3",
+   "jerusalem/voice/v2-again.json",
    "jerusalem/sound/cloth-torn.mp3",
    "jerusalem/sound/water-pour.mp3",
    "jerusalem/sound/grind.mp3",
@@ -312,6 +326,8 @@ export default {
    "jerusalem/sound/fall-far-2.mp3"
   ],
   "again": [
+   "jerusalem/voice/v2-loaf.mp3",
+   "jerusalem/voice/v2-loaf.json",
    "jerusalem/sound/fire-takes.mp3",
    "jerusalem/sound/hum-yose.mp3",
    "jerusalem/sound/bread-break.mp3",
@@ -323,6 +339,8 @@ export default {
    "jerusalem/sound/bed-fire-far.mp3"
   ],
   "burning": [
+   "jerusalem/voice/v2-lid.mp3",
+   "jerusalem/voice/v2-lid.json",
    "jerusalem/sound/lid.mp3",
    "jerusalem/sound/sack-1.mp3",
    "jerusalem/sound/sack-2.mp3",
@@ -331,10 +349,14 @@ export default {
   ],
   "lid": [
    "people/laps/shappira17_cloak.laps",
+   "jerusalem/voice/v2-below.mp3",
+   "jerusalem/voice/v2-below.json",
    "jerusalem/sound/grating.mp3",
    "jerusalem/sound/bed-drain.mp3"
   ],
   "below": [
+   "jerusalem/voice/v2-hollow.mp3",
+   "jerusalem/voice/v2-hollow.json",
    "jerusalem/sound/steps-above.mp3",
    "jerusalem/sound/steps-stop.mp3",
    "jerusalem/sound/steps-away.mp3",
@@ -351,9 +373,15 @@ export default {
    "jerusalem/sound/step-boot-5.mp3"
   ],
   "hollow": [
+   "jerusalem/voice/v2-field.mp3",
+   "jerusalem/voice/v2-field.json",
    "jerusalem/sound/running.mp3",
    "jerusalem/sound/bed-grass.mp3",
    "jerusalem/sound/music-dawn.mp3"
+  ],
+  "field": [
+   "jerusalem/voice/v2-morning.mp3",
+   "jerusalem/voice/v2-morning.json"
   ]
  },
  "medium": {
@@ -602,14 +630,16 @@ export default {
    "people/shimonold_n.webp",
    "people/shimonold_na.webp",
    "people/laps/shappira17.laps",
-   "people/laps/yose.laps",
    "people/laps/elazar25.laps",
+   "people/laps/yose.laps",
    "people/laps/shimonold.laps",
    "people/laps/miriam18.laps",
    "people/laps/mama.laps",
    "jerusalem/home/bakery_shut.set",
    "jerusalem/home/bakery_shut_l.webp",
    "jerusalem/home/bakery_shut_la.webp",
+   "jerusalem/voice/v2-door.mp3",
+   "jerusalem/voice/v2-door.json",
    "jerusalem/sound/stone-lifted.mp3",
    "jerusalem/sound/bed-still.mp3",
    "jerusalem/sound/blow-1.mp3",
@@ -640,6 +670,8 @@ export default {
    "people/oldman_n.webp",
    "people/oldman_na.webp",
    "people/laps/oldman.laps",
+   "jerusalem/voice/v2-thin.mp3",
+   "jerusalem/voice/v2-thin.json",
    "jerusalem/sound/bed-dry-wind.mp3",
    "jerusalem/sound/step-weak-1.mp3",
    "jerusalem/sound/step-weak-2.mp3",
@@ -652,6 +684,8 @@ export default {
    "jerusalem/sound/music-siege.mp3"
   ],
   "thin": [
+   "jerusalem/voice/v2-elazar.mp3",
+   "jerusalem/voice/v2-elazar.json",
    "jerusalem/sound/door-open-1.mp3",
    "jerusalem/sound/door-open-2.mp3",
    "jerusalem/sound/door-open-3.mp3",
@@ -659,7 +693,13 @@ export default {
    "jerusalem/sound/stick-knocks.mp3",
    "jerusalem/sound/swallow.mp3"
   ],
+  "elazar": [
+   "jerusalem/voice/v2-knocking.mp3",
+   "jerusalem/voice/v2-knocking.json"
+  ],
   "knocking": [
+   "jerusalem/voice/v2-three.mp3",
+   "jerusalem/voice/v2-three.json",
    "jerusalem/sound/step-wet-1.mp3",
    "jerusalem/sound/step-wet-2.mp3",
    "jerusalem/sound/step-wet-3.mp3",
@@ -668,6 +708,8 @@ export default {
    "jerusalem/sound/music-after.mp3"
   ],
   "three": [
+   "jerusalem/voice/v2-again.mp3",
+   "jerusalem/voice/v2-again.json",
    "jerusalem/sound/cloth-torn.mp3",
    "jerusalem/sound/water-pour.mp3",
    "jerusalem/sound/grind.mp3",
@@ -679,6 +721,8 @@ export default {
    "jerusalem/sound/fall-far-2.mp3"
   ],
   "again": [
+   "jerusalem/voice/v2-loaf.mp3",
+   "jerusalem/voice/v2-loaf.json",
    "jerusalem/sound/fire-takes.mp3",
    "jerusalem/sound/hum-yose.mp3",
    "jerusalem/sound/bread-break.mp3",
@@ -690,6 +734,8 @@ export default {
    "jerusalem/sound/bed-fire-far.mp3"
   ],
   "burning": [
+   "jerusalem/voice/v2-lid.mp3",
+   "jerusalem/voice/v2-lid.json",
    "jerusalem/sound/lid.mp3",
    "jerusalem/sound/sack-1.mp3",
    "jerusalem/sound/sack-2.mp3",
@@ -698,10 +744,14 @@ export default {
   ],
   "lid": [
    "people/laps/shappira17_cloak.laps",
+   "jerusalem/voice/v2-below.mp3",
+   "jerusalem/voice/v2-below.json",
    "jerusalem/sound/grating.mp3",
    "jerusalem/sound/bed-drain.mp3"
   ],
   "below": [
+   "jerusalem/voice/v2-hollow.mp3",
+   "jerusalem/voice/v2-hollow.json",
    "jerusalem/sound/steps-above.mp3",
    "jerusalem/sound/steps-stop.mp3",
    "jerusalem/sound/steps-away.mp3",
@@ -718,9 +768,15 @@ export default {
    "jerusalem/sound/step-boot-5.mp3"
   ],
   "hollow": [
+   "jerusalem/voice/v2-field.mp3",
+   "jerusalem/voice/v2-field.json",
    "jerusalem/sound/running.mp3",
    "jerusalem/sound/bed-grass.mp3",
    "jerusalem/sound/music-dawn.mp3"
+  ],
+  "field": [
+   "jerusalem/voice/v2-morning.mp3",
+   "jerusalem/voice/v2-morning.json"
   ]
  }
 };
