@@ -8,7 +8,7 @@
 |---|---|
 | **Speak again** (new words) | 4.1 · 7.5 · 7.8 |
 | **New** | nothing |
-| **Out** | nothing (7.3 and 10.13 still wait for the ear) |
+| **Out** | 7.3 (10.13 still waits for the ear) |
 | **Same words, said differently** | 10.3 (he stops because he's out of breath) |
 | **Same words, played differently** | 2.4 (he steps in her way and doesn't touch her) · **5, from the knees on: the sea opens far out and comes to us** · 7.4 (no blocks and no joints in the wall any more) · 8.3 (juice for the baby, the seeds for Noa) · the stone at the end (it spins on a flat rock) · 10.13 (one stroke, quiet, the men draw breath, black; the hundreds only in the black) |
 | **On the glass** | "Six days on the road." instead of "A week later." |
@@ -162,7 +162,7 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 |---|---|---|---|---|
 | 7.1 | NOA | Mama. There's people in there. | the first shadow walks behind the glass | whisper |
 | 7.2 | WOMAN WITH THE RING | That's my sister. | she has stopped; one sees her from behind | hardly any voice |
-| 7.3 | WOMAN WITH THE RING | …That's my POT. | a good while after 7.2 | whisper; she's looked for it for a week. **Stays or goes by ear, once it's spoken** |
+| ~~7.3~~ | WOMAN WITH THE RING | ~~…That's my POT.~~ | **out** (coordinator, with the writer and the checker): 7.8 needs the silence around it | don't speak it |
 | 7.4 | NOA | What are you looking for? | Uri's palm is going along the wall, very slowly | whisper |
 | 7.5 | URI | The crack. There's always one. | after 7.4 | doesn't turn round. A bricklayer's sentence, **not a joke** |
 | 7.6 | NOA | He can't grab me. I win. | her hand on the child's hand. **Did:** played the hand in the wall more than once | whisper; checks that it's true |
