@@ -60,7 +60,7 @@ Rabbi Yehoshua ben Chananya joins the two halves: a young Levi who doesn't sleep
 - A cloth over the door: as long as it hangs there, guests may come in. (Bava Basra 93b; Eichah Rabbah 4)
 - No kilns because of the smoke, no rubbish heaps, no chickens, no gardens but old rose gardens, nothing jutting out over the street. (Bava Kama 82b; Tosefta Negaim 6:2) Streets were swept every day. (Bava Metzia 26a)
 - Shops: a market where they locked up and **laid the key in the window above the door** (Eruvin 101a).
-- With the lulav in his hand a man of Jerusalem went from his house, to shul, to the sick, to mourners. (Sukkah 41b; Tosefta 2:12) Some bound it with gold thread. (Sukkah 36b) On the seventh day the children let go of their lulavim and ate their esrogim. (Sukkah 45a)
+- With the lulav in his hand a man of Jerusalem went from his house, to shul, to the sick, to mourners. (Sukkah 41b; Tosefta 2:12) In the morning, says the Rambam (Lulav 7); into the beis midrash he didn't take it, but sent it home. **For which days isn't said.** While the Beis Hamikdash stood, the lulav was taken there on all seven days, elsewhere on the first only (Mishnah Sukkah 3:12). Is the city "elsewhere"? Rashi (41a) and Bartenura: yes, so only the first day. The Rambam's commentary there: no, it's like the Mikdash. **On Chol HaMoed, then, what's right for everybody is a man on his way up to Har HaBayis with it, or coming down.** Not on Shabbos (42b). Some bound it with gold thread. (Sukkah 36b) On the seventh day the children let go of their lulavim and ate their esrogim. (Sukkah 45a)
 - A great crowd: Agrippa had the kidneys of the Pesach lambs counted, 1.2 million, and no lamb for fewer than ten people. [T] (Pesachim 64b) Josephus gives 256,500 lambs. (War VI.9.3) Historians believe neither number. [D]
 - Smell and sound: ketores as far as Yericho; a bride in Jerusalem needed no perfume (Yoma 39b); the great gate, Gevini the crier, the shofar (Tamid 3:8).
 
@@ -94,6 +94,7 @@ So a bakery at work, and lamps in the night after it, fit **the fourth day** in 
 ## A baker's house
 
 - **Chol HaMoed:** grinding for the moed is allowed (Moed Katan 12b). Sellers of fruit, clothes and vessels sell quietly, for the moed (13b). A shop straight on the street: **open one shutter, close the other** (13b). Before the last day one decorates the market with fruit (13b). On selling *bread* by name I found nothing; that it's allowed as food for the moed is [L].
+- **Washing in Chol HaMoed:** forbidden as a rule. Allowed: hand towels, bath towels, the cloths of barbers; someone who has only one garment (Moed Katan 14a, 18a–b). The Shulchan Aruch adds small children's clothes (Orach Chaim 534:1); linen would be allowed, but isn't washed by custom (534:2). The Rama: in public only at the river; elsewhere quietly. So washing on a line over the street is the wrong picture, even if it's towels.
 - **Spinning in Chol HaMoed: only techeles for one's own tzitzis**, with a stone or with a spindle. (Moed Katan 18b–19a) Ordinary spinning, no.
 - **Yom Tov:** bake only what's needed, but a woman may fill the whole oven, because bread bakes better in a full one. (Beitza 17a)
 - Whoever started his dough for the festival crowd, when everyone was trusted: may he go on with it afterward? Rabbi Yehudah yes, the Sages no. (Chagigah 26a) Exactly a baker's worry.
@@ -104,6 +105,7 @@ So a bakery at work, and lamps in the night after it, fit **the fourth day** in 
 
 ## Clothes and the rest
 
+- The tear, Father's mantle and tzitzis, Mother's cloak: see `2-jerusalem-clothes.md`.
 - **Heads:** men sometimes covered, sometimes not; women always; boys never. (Nedarim 30b) See `head-coverings.md`.
 - A woman fastened her cloak over a stone, a nut or a coin. (Shabbos 6:7) A simple bronze clasp is possible. [L]
 - Girls' hair at 8 and at 17: nothing exact found. A girl marrying for the first time went to her wedding with her hair loose (Kesubos 2:1). A married woman doesn't go out with it uncovered, and doesn't spin out in the market either (Kesubos 7:6). So loose or braided for a girl of 17 is [L], and Mother spins at home.

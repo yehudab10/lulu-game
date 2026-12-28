@@ -4,6 +4,7 @@
 
 | Read | What is in it |
 |---|---|
+| **[mount.md](mount.md)** | **new, round two:** Har HaBayis and the House in 3D, from outside, to walk up to (`&map=mountwalk`). It beats what older pages here say about a painted card |
 | **[view.md](view.md)** | the most important picture of the chapter: from the roof, four times the same; where the house has to stand; what one sees and what one never sees |
 | **[measures.md](measures.md)** | Bayis Sheni from outside, every part: amos, metres, who says so, who says otherwise, what we draw |
 | **[questions.md](questions.md)** | ten questions about halachah, what was decided, and what is not drawn in any case |
