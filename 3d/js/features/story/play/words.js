@@ -21,7 +21,7 @@ export const WORDS = {
         O20: ["father", "Pay me after Yom Tov."], O21: ["father", "Who ate the black ones?"], O22: ["elazar", "What black ones?"], O23: ["father", "Go, go! I'll burn the rest!"], O24: ["father", "Good. I ran out of song."],
     },
     stones: {
-        S1: ["miriam", "Left hand now. That's the rule."], S4: ["miriam", "Look at ME. Not at the stones."], S5: ["miriam", "Now with your eyes shut."], S6: ["miriam", "You're peeking. I can SEE you."], S7: ["miriam", "Yose plays too."], S8: ["miriam", "He ATE it!"],
+        S1: ["miriam", "Left hand now. That's the rule."], S2: ["her", "Since when?"], S3: ["miriam", "In the Galil? Always."], S4: ["miriam", "Look at ME. Not at the stones."], S5: ["miriam", "Now with your eyes shut."], S6: ["miriam", "You're peeking. I can SEE you."], S7: ["miriam", "Yose plays too."], S8: ["miriam", "He ATE it!"],
         S9: ["her", "Yose! Spit! …Ugh, it's WET."], S10: ["her", "Ow! That was my HEAD."], S11: ["miriam", "OW! You did that on PURPOSE!"], S12: ["miriam", "That was my GOOD one!"], S13: ["mother", "We DRINK that water!"],
         S14: ["miriam", "HA! My turn!"], S15: ["miriam", "Watch. You'll learn something."], S16: ["miriam", "I sneezed. It doesn't count."], S17: ["her", "You did NOT sneeze!"], S18: ["miriam", "…Achoo."],
         S19: ["miriam", "In the Galil that's only half."], S20: ["miriam", "That's going to the MOON."], S21: ["miriam", "Three? THREE? Calm down."], S22: ["miriam", "So I win."], S23: ["miriam", "It's still your turn."],
@@ -36,7 +36,7 @@ export const WORDS = {
         H29: ["mother", "He can't find his sandals. You've got time."], H30: ["father", "I'm going without you! …In a minute."], M1: ["uncle", "You're the one who burns them?"],
     },
     race: {
-        R3: ["miriam", "NOW!"], R4: ["her", "That's not FAIR!"], R5: ["uncle", "OW. That was my hand."], R6: ["roofman", "Good MORNING!"], R7: ["miriam", "Ow, my foot! Wait! …NOW!"], R8: ["miriam", "He's heavy, isn't he?"], R9: ["miriam", "Short way!"], R10: ["her", "Sorry! Sorry, uncle!"], R11: ["her", "Hup!"],
+        R2: ["miriam", "Last one down carries Yose!"], R3: ["miriam", "NOW!"], R4: ["her", "That's not FAIR!"], R5: ["uncle", "OW. That was my hand."], R6: ["roofman", "Good MORNING!"], R7: ["miriam", "Ow, my foot! Wait! …NOW!"], R8: ["miriam", "He's heavy, isn't he?"], R9: ["miriam", "Short way!"], R10: ["her", "Sorry! Sorry, uncle!"], R11: ["her", "Hup!"],
     },
     bed: {
         B1: ["her", "Down!"], B2: ["yose", "Now?"], B3: ["her", "Not yet."], B4: ["yose", "NOW. Come on!"],
