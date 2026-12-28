@@ -1,5 +1,5 @@
 // Story Mode, Egypt in its real look: at the line that matters nobody turns their back to the camera. (Since "face" turns the whole body, a picture made before that could have lost a face.) For each line: who, and how far their head may be turned away.
-const LINES = { asking: [["In the middle\\.$", "grandpa"], ["In the middle\\.$", "hadas"]], rope: [["nobody else", "chanan"], ["it.s from him", "chanan"], ["just keep him", "hadas"], ["thirty years", "grandpa"]], asked: [["You did them right", "meryt"], ["still WANT", "meryt"], ["Clothes would do", "her"]], meal: [["good company", "grandpa"], ["All of him\\?", "hadas"]] };
+const LINES = { straw: [["When it was dark", "meryt"]], asking: [["In the middle\\.$", "grandpa"], ["In the middle\\.$", "hadas"]], rope: [["nobody else", "chanan"], ["it.s from him", "chanan"], ["just keep him", "hadas"], ["thirty years", "grandpa"]], asked: [["You did them right", "meryt"], ["still WANT", "meryt"], ["Clothes would do", "her"]], meal: [["good company", "grandpa"], ["All of him\\?", "hadas"]] };
 module.exports = {
   name: "storyfaces", fast: false, viewport: { width: 480, height: 270 }, query: "&story=1", save3d: { settings: { quality: "low" } },
   async run(t) {
