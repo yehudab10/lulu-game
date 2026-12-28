@@ -11,7 +11,7 @@ After the owner's decision (`../2-jerusalem-round-two.md`): where the sources we
 | Walking there in shoes | **no** | Berachos 54a. All barefoot |
 | Men's strip of the Azarah | **yes, but** seen from the gate; Father goes in, she doesn't | Tosefta Arachin 2:1 |
 | The inside of the Heichal | **no** | story: she could never see it; the curtain is closed |
-| Gold, vine, lamp, the curtain from outside | **yes** | visitors saw them (Middos 3:8; War V.5.4) |
+| Gold, vine, lamp, the curtain from outside | **yes** | visitors saw them (Middos 3:8; War V.5.4). On Sukkos the outside gold is down and lies on the steps (Pesachim 57a; Tosefta Menachos 13:4) |
 | The Menorah with seven branches, the Shulchan | **no** | the strictest of all, even inexact (Yoreh De'ah 141:8); and nobody outside saw them |
 | The great lampstands of the festival | **yes, but** four bowls, never seven branches | Sukkah 51a; so nobody takes them for the Menorah |
 | The altar with fire, smoke, willows | **yes, but** from the gate | it isn't in the list of the Gemara; everybody saw it |

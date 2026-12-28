@@ -16,17 +16,33 @@ The thing they stand in front of. It faces **east**, so at sunrise the light is 
 | **The opening of the Ulam: 40 high, 20 wide (19 x 10 m), and no doors** | Middos 3:7, 2:3 | this |
 | Josephus: 70 high, 25 wide, no doors, "the openness of heaven" | War V.5.4 | not both. If the opening looks small, go a little toward his |
 | Above it **five carved beams, each longer than the one below** (22 to 30 amos), a course of stone between them | Middos 3:7 | yes. The only ornament on the front that has a measure |
-| **Gold: the whole front covered with heavy plates.** At sunrise one had to look away | War V.5.4, V.5.6 | yes |
-| The Gemara: the *whole* Heichal was covered with gold plates an amah square, as thick as a gold dinar. **For the festivals they were taken down and laid out on the steps of Har HaBayis**, so that the people coming up could see how fine the work was | Pesachim 57a | front gold, sides and back bare white stone. And the plates of the sides lie on the steps, where people bend down and look. That joins the two; the joining is **ours** |
+| **Gold, all year:** the whole front covered with heavy plates. At sunrise one had to look away | War V.5.4, V.5.6 | on other days |
+| **Gold, on Sukkos: taken down.** "The face of the whole Ulam", 100 by 100, was covered with plates an amah square, as thick as a gold dinar; before the festival they were taken off and laid on the steps of Har HaBayis, so that the people could see how fine the work was, and **after the festival they were put back** | Tosefta Menachos 13:4 says *the front*; Pesachim 57a says the whole Heichal | **bare white front, and the gold lies on the steps** *(corrected: I first kept the front gold)* |
 | White wherever it wasn't gold, "like a mountain covered with snow" | War V.5.6 | yes |
 | Marble in rows, one out and one in, **like the waves of the sea**; white, green, and by some blue | Bava Basra 4a, Sukkah 51b, Rashi there | on the sides. White first, the colors faint, moving when one walks past |
 | Rail on the roof with sharp points | Middos 4:6; War V.5.6 | a fine line |
 
 **Through the opening, inside the porch** (it's 11 deep, and one looks in without going in):
+- **The wall round the inner doorway is gold too** (War V.5.4), and so is the door; the Gemara takes down only the outside. So the gold glows out of the dark opening, in a white wall.
 - **The golden vine**, on poles over the inner doorway. Whoever wanted to give something hung on a leaf, a grape or a cluster of gold. (Middos 3:8) Clusters as tall as a man. (War V.5.4) It hangs *inside*, in the shade, and glimmers.
 - **Queen Helena's golden lamp** over the doorway. When the sun came up, **sparks flew from it, and all Jerusalem knew it was time for Shema.** (Yoma 37a–b) The same queen whose house they deliver bread to.
 - Golden chains from the ceiling. (Middos 3:8)
 - **The curtain** before the inner doorway: Babylonian work, blue, white, scarlet and purple, the sky embroidered on it, without the figures. (War V.5.4) The Gemara also counts one for the inner doorway and one for the Ulam's opening. (Kesubos 106a) **Pick: the inner one closed, the outer one drawn aside.** Then the player sees deep into the porch, and the curtain itself is the reason one never sees farther. The door behind it, 20 x 10, is gold. (Middos 4:1; War V.5.4)
+
+### Pillars on the front?
+
+| | |
+|---|---|
+| **Middos, Josephus** | not a word about pillars on the front. Middos gives the opening and the five beams; Josephus loves pillars everywhere else and is silent here. That's a weak sign against them, not a proof |
+| What stands against them | the Rambam alone: bands running round the walls of the Ulam, from bottom to top (Beis HaBechirah 4). And whole plates over the whole face: easier on a flat wall |
+| **The coins** of Bar Kochba (132–135) | a front with **four fluted pillars** and a flat roof; on the back, lulav and esrog. "Almost unanimously" taken for the Beis Hamikdash. Others: a shul, the Mishkan, the Kodesh HaKodashim |
+| True picture or a sign? | disputed. Avi-Yonah: Herod's building. Meshorer, Jacobson: schematic; Jacobson thinks of a Roman coin as its model. It was struck some 60 years after the fire |
+| Dura Europos (3rd century) | a similar front, nearly 200 years later. Not evidence of its own |
+| The model in Jerusalem | Avi-Yonah took the pillars from the coin |
+
+Read in J. Bourgel, *Harvard Theological Review* 2024 (opened), and S. Fine and P. Schertz in *Jewish Action* (opened); the authors they name weren't opened.
+
+**So: possible, not certain; nothing speaks clearly against it. Pick: four shallow half pillars**, two on each side of the opening, white like the wall, flat roof. The beams above the opening are 30 amos long, so the inner pair stands at least 15 from the middle. On the sources page: "The four pillars are from a Jewish coin made some sixty years later; the Mishnah and Josephus don't mention them." *Marked: L that the coin means this building, O that the pillars looked like this.*
 
 ## 2. In front of it: the altar
 
@@ -83,7 +99,7 @@ From Middos, with the steps as the Rambam adds them up (6 + 7½ + 2½ + 6 = 22) 
 | In the east, close to the outer wall | only the top third over the wall; and a thin line through the gates, if they're open |
 | **In the women's court, near the steps** | nothing but the wall and the gate. The House is hidden |
 | In the women's court, all the way back | the upper two thirds stand over the wall. Through the gate: the altar, and behind it the lower part of the opening |
-| **In Nikanor's gate** | all of it at once, 76 amos away, 36 m; the top 54 degrees up. The altar with its smoke in front, the dark opening above it, the gold |
+| **In Nikanor's gate** | all of it at once, 76 amos away, 36 m; the top 54 degrees up. The altar with its smoke in front, white stone, and the gold shining out of the opening |
 
 **So the building hides itself, and that's the scene:** the side, huge, over a wall → through the gate, court and people → closer to the steps, and it *disappears* → up fifteen steps → **and there it is.** Nobody has to explain anything. *(If the wall between is lower than I reckon, more is seen; the sources don't give it exactly.)*
 

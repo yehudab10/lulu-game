@@ -5,7 +5,7 @@ Mishnah Sukkah 5:1–4 is quoted by the page of the Gemara, 51a–53b. The place
 
 ## In short
 
-It's in the **women's court**, 65 x 65 m, under the open sky. Lampstands as high as an eight-story house. Men with torches below, women above on wooden galleries, Levi'im on the fifteen steps with every instrument there is, Nikanor's gate above them, and behind it the white-and-gold House, lit from the front. It goes on all night. At cockcrow two trumpets walk down through the middle of it, out toward the sunrise.
+It's in the **women's court**, 65 x 65 m, under the open sky. Lampstands as high as an eight-story house. Men with torches below, women above on wooden galleries, Levi'im on the fifteen steps with every instrument there is, Nikanor's gate above them, and behind it the white House, lit from the front, with gold in its opening. It goes on all night. At cockcrow two trumpets walk down through the middle of it, out toward the sunrise.
 
 ## 1. The place
 
