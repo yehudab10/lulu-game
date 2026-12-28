@@ -28,6 +28,8 @@ One piece a chapter that can be worn or kept long afterward (the owner's wish), 
 
 ## 2 · Jerusalem, 70
 
+**Now worked out in [`2-jerusalem/`](2-jerusalem/README.md);** where this half page differs, that folder counts.
+
 ![Jerusalem](mood-2-jerusalem.svg)
 
 **The place:** a baker's house in the lower town: street, shop, a courtyard with cistern and steps down, a back room, and under the street the drain where people hid (its excavation is reported; read only in the news, says the facts file). **Size:** 40 x 40 m and a tunnel. Everything of pale limestone. Cups and tables of **stone**, everywhere (certain).

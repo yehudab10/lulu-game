@@ -24,6 +24,8 @@ The places of Story Mode: maps, houses, things, clothes, light, sound. Kept by `
 
 ![the row](1-egypt/plan.png)
 
+**Chapter 2, Yerushalayim** is in [`2-jerusalem/`](2-jerusalem/README.md): a plan, nothing built. The Beis Hamikdash from outside with all its measures, the view from the baker's roof, the bakery, and the questions for a rabbi.
+
 **Marks:** **K** known (a document, or the thing stands) · **L** likely (how such places were) · **O** ours (made up for the story). If a mark is missing, take it as O.
 
 All drawings are our own. Everything is made by the small scripts beside them (`plan.py` → `draw.py`, `clothes.py`, `graybox.py`, `light.py`): change a number in `plan.py`, run them again, and plan, table, gray box and pictures agree.
