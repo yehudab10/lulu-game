@@ -46,7 +46,31 @@ def sample_street():
     lay(s,rms(bp(np.resize(loop(f(411846,.5,9.9)),int(34*SR)),350,4200),-35),28,61,0,0,4,4); lay(s,peak(bp(f(244357,1,15),2300,8000),-24),34,48,8,.4,2.5,3,.3); lay(s,peak(bp(f(244357,2,14),2300,8000),-26),49,60,8,.1,2,3,.3); some(s,'sparrow',46,58,1.2,2.6,10,.2); some(s,'swifts',50,58,4,6,9,.2)
     for j in range(9): one(s,'step-field',30.5+j*.66,-16,-.5+.1*j,.05)
     return s.out(1.3,.6,loudness=-18,peak_db=-2)
+cutout=lambda x,a,b,i=.04,o=.5: (lambda y,u: y*np.clip(np.minimum(u/i,(len(y)/SR-u)/o),0,1)[:,None])(x[int(a*SR):int(b*SR)].copy(),np.arange(int(b*SR)-int(a*SR))/SR)
+def around(x,seam=1.5): return np.concatenate([x,x[:int(seam*SR)]])      # goes round (ENGINE.md › Music)
+def chain(x,parts,gaps):
+    o=[]
+    for (a,b),g in zip(parts,gaps): o+=[cutout(x,a,b),np.zeros((int(g*SR),2))]
+    return np.concatenate(o)
+level=lambda x,l=-20: (lambda y: np.tanh(y/.8)*.8 if np.abs(y).max()>.8 else y)(x*10**((l-pl.Meter(SR).integrated_loudness(x))/20))
+def lamps_near():      # the dance, everybody clapping; goes round from one dance to the same dance again: loop [40.60, 92.51]
+    x=two('lamps'); T=hits(x.mean(1)); N=93.9; s=Score(N,1); stereo(s,x[:int(N*SR)],0,-3); dancers(s,[t for t in T if 18<t<N-.2],0,db=-13,first=1); return level(s.out(1.2,.6,peak_db=-1.5))
+def lamps_far(): x=two('lamps'); y=cutout(x,0.,18.45,.02,.6); s=Score(18.6,1); z=np.stack([bp(y[:,c],240,1300) for c in(0,1)],1); s.dry[:len(z)]+=z*.6; s.send[:len(z)]+=z*.5; return around(level(s.out(2.2,1.2),-22))
+def siege(): return around(level(chain(two('street'),((108.4,122.6),(0.05,9.2),(26.6,33.1),(50.7,60.7),(74.9,84.0)),(2.2,1.6,2.4,1.4,2.6)),-21))      # only the strings; the holes between belong to the wind
+def after(): return around(level(cutout(two('street'),60.7,108.4,.05,.6)))
+def field(): return level(np.concatenate([cutout(two('street'),122.9,177.3,.05,.6),cutout(two('street'),138.7,140.2,.0001,.0001)]))      # loop [15.80, 55.90]
+# ---- what lies under them in the game (18 s, no seam)
+BEDS={'bed-torches':B_(lambda n: rms(torches(n,3),-40)+rms(J.talk(n,91,2,14,24)[1],-43)+rms(J.talk(n,91,2,14,24)[2],-45)),'bed-night-town':B_(lambda n: rms(bp(np.resize(loop(f(395207)),int(n*SR)),2200,8000),-50)+rms(J.talk(n,92,1,5,14)[2],-52)+E.air(n,60,420,-54)),
+ 'bed-dry-wind':B_(lambda n: rms(bp(np.resize(loop(f(411846,.5,9.9)),int(n*SR)),160,1700),-42)*(1+.4*np.sin(2*np.pi*np.arange(int(n*SR))/SR/6))+E.air(n,50,350,-52)),'bed-grass':B_(lambda n: rms(bp(np.resize(loop(f(411846,.5,9.9)),int(n*SR)),350,4200),-47)+E.air(n,60,420,-54)),
+ 'bed-fire-far':B_(lambda n: rms(bp(np.resize(loop(f(387924,2,19)),int(n*SR)),45,340),-37)*(1+.35*np.sin(2*np.pi*np.arange(int(n*SR))/SR/9))+rms(bp(np.resize(loop(f(411846,.5,9.9)),int(n*SR)),160,900),-46)),
+ 'bed-mount':B_(lambda n: rms(J.talk(n,93,1,16,60)[2],-41)+rms(J.talk(n,93,1,16,60)[1],-47)+bp(many(n),70,900)*.35+rms(bp(np.resize(loop(f(411846,.5,9.9)),int(n*SR)),200,1500),-49))}
+LARK={'lark':[norm(fade(bp(f(244357,a,a+4.),2300,8000),.6,1.2),-26) for a in(1,6,11)]}
+G={'music-lamps':lamps_near,'music-lamps-far':lamps_far,'music-siege':siege,'music-after':after,'music-field':field}
 def write(d,k,x,kb='160k'): os.makedirs(d,exist_ok=True); w=f'{d}/{k}.wav'; sf.write(w,np.clip(x,-1,1),SR,subtype='PCM_16'); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ar','44100','-b:a',kb,f'{d}/{k}.mp3'],check=True); print(k,'%.2f s LUFS %.1f'%(len(x)/SR,pl.Meter(SR).integrated_loudness(x)))
 if __name__=='__main__':
+    if sys.argv[1]=='game': [write(sys.argv[2],k,g(),'96k') for k,g in G.items() if len(sys.argv)<4 or k in sys.argv[3:]]
+    if sys.argv[1]=='beds':
+        for k,g in BEDS.items(): E.rng=np.random.default_rng(sum(map(ord,k))); E.save(sys.argv[2],k,g())
+        Q.files(sys.argv[2],LARK)
     if sys.argv[1]=='sample-lamps': write(sys.argv[2],'jerusalem-lamps-sample',sample_lamps())
     if sys.argv[1]=='sample-street': write(sys.argv[2],'jerusalem-siege-field-sample',sample_street())

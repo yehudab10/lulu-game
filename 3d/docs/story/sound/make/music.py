@@ -55,8 +55,7 @@ def roll(s,ch,t,db,vel=.6,gap=.055,secs=5,pan=-.35):
     for i,m in enumerate(ch): s.play('harp',m,t+i*gap,secs,db,pan+.05*i,.55,vel*(.85+.03*i),loose=.004)
 def pad(s,ch,t,secs,db,vel=.5,wet=.6,att=.9,parts=(('cello',0),('viola',12))):
     for i,m in enumerate(ch): inst='cello' if m<57 else 'viola'; s.play(inst,m,t,secs,db-(0 if i==0 else 1.5),(-.3 if inst=='cello' else .3)+.08*i,wet,vel,attack=att,release=1.3)
-def mountain():
-    s=Score(43.5,4,trumpet=6,timpani=8,cello=-3,viola=-2,horn=6,flute=2,harp=1)
+def intro(s):
     # still blue: the ground, a harp, one drum very far off
     pad(s,(F2,C3),0.1,8.4,-13,.40,att=2.2)
     for t,ch in((.8,(F2,C3,F3,C4)),(4.3,(F2,C3,G3,C4,F4))): roll(s,ch,t,-9,.5,.12)
@@ -69,7 +68,7 @@ def mountain():
     # …the breath is held
     s.add(note('cymbal',60,6,.9)[:int(5*SR)],15.0,-23,.1,.6)
     s.play('timp-roll',36,17.2,2.3,-15,0,.55,.7,attack=1.6,release=.12)
-    T=20.35                                                  # and there it is
+def full(s,T):
     B=1.02; s.play('timpani',41,T,3,-9,0,.55,1.); s.add(note('crash',60,6,.8),T,-19,0,.6); roll(s,(F2,C3,F3,A3,C4,F4,A4,C5),T,-8,.85,.035,6)
     pad(s,(29,F2,C3,A3,F4),T,5.2,-10,.85,att=.08)
     s.line('trumpet',[(C4,.75),(C4,.25),(F4,1),(G4,1),(A4,3)],T-B*1.0,B,-10.5,.22,.6,.8,hold=.97,attack=.03,release=.25); s.line('trumpet',[(R,1),(C4,1),(E4,1),(F4,3)],T-B,B,-13.5,.35,.6,.75,hold=.97,attack=.03,release=.25)
@@ -77,8 +76,21 @@ def mountain():
     t=T+5*B; pad(s,(Bb2,F3,D4,Bb4),t,4.2,-10,.8,att=.25); roll(s,(Bb2,F3,Bb3,D4,F4,Bb4),t,-9,.75,.04); s.play('timpani',34,t,2.5,-12,0,.5,.8); s.line('trumpet',[(D5,2),(C5,1),(Bb4,1)],t,B,-11,.22,.6,.8,hold=.98,attack=.03); s.line('horn',[(F3,2),(G3,2)],t,B,-13,-.3,.6,.7,attack=.1); s.line('flute',[(D5+12-12,2),(C5,1),(Bb4,1)],t,B,-13,-.1,.6,.7,attack=.04)
     t+=4*B; pad(s,(C3,G3,E4,C5),t,4.2,-10,.8,att=.25); roll(s,(C3,G3,C4,E4,G4,C5),t,-9,.75,.04); s.play('timpani',36,t,2.5,-12,0,.5,.8); s.line('trumpet',[(A4,1.5),(G4,.5),(G4,2)],t,B,-11,.22,.6,.78,hold=.98,attack=.03); s.line('flute',[(C5,1.5),(E5,.5),(G5,2)],t,B,-13,-.1,.6,.7,attack=.04)
     t+=4*B; pad(s,(29,F2,C3,A3,F4),t,6.2,-10.5,.8,att=.25); roll(s,(F2,C3,F3,A3,C4,F4,A4,C5,F5),t,-8.5,.75,.06,7); s.play('timpani',41,t,3,-11,0,.55,.85); s.line('trumpet',[(F4,4.6)],t,B,-12,.22,.6,.7,attack=.05,release=1.2); s.line('flute',[(A5,5.2)],t,B,-13,-.1,.6,.6,attack=.1,release=1.4)
+def mountain():
+    s=Score(43.5,4,trumpet=6,timpani=8,cello=-3,viola=-2,horn=6,flute=2,harp=1); intro(s); full(s,20.35)
     return s.out(3.2,1.25,hi=7000,loudness=-18)
 P['mountain']=mountain
+def mountain_loop():     # as the sample, and then it stays, wide and quieter, going round: loop [from, to] is printed
+    B=1.02; s=Score(132,4,trumpet=6,timpani=8,cello=-3,viola=-2,horn=6,flute=2,harp=1); intro(s)
+    T=20.35; full(s,T); a=T+13*B+5.4; 
+    def round_(t):     # 32 slow beats: harp and low strings; the flute, then the horn, then both; the trumpets only far away
+        for i,(bass,ch,ro) in enumerate((((F2),(F2,C3,A3),(F3,A3,C4,F4)),((D2+12-12),(D2,A2,F3),(D3,A3,D4,F4)),((Bb2-12),(34,F2,D3),(Bb2,F3,Bb3,D4)),((C2),(C2,G2,E3),(C3,G3,C4,E4)))*2):
+            u=t+i*4*B; pad(s,ch,u,4.6*B,-14,.55,att=.8); roll(s,ro,u+.02,-11,.6,.10,5); roll(s,ro[1:]+(ro[1]+12,),u+2*B,-14,.5,.12,4,pan=.25)
+        s.line('flute',[(C5,1.5),(F5,1.5),(G5,1),(A5,4), (F5,1),(G5,1),(F5,1),(D5,3),(E5,2)],t,B,-13,.12,.65,.6,hold=.99,attack=.06,release=.4)
+        s.line('horn',[(F3,2),(G3,2),(A3,4),(F3,2),(D3+12-12,2),(G3,2),(E3,2)],t+16*B,B,-15,-.3,.65,.6,hold=.99,attack=.12,release=.5); s.line('flute',[(R,8),(A5,1.5),(G5,.5),(F5,2),(E5,2),(C5,2)],t+16*B,B,-15,.12,.65,.55,hold=.99,attack=.06,release=.4)
+        s.line('trumpet',[(R,4),(C4,.75),(C4,.25),(F4,3)],t+16*B,B,-27,.6,1.2,.45,attack=.05,release=.5)
+    L=32*B; st=s.r.bit_generator.state; q=s.rr; round_(a); s.r.bit_generator.state=st; s.rr=q; round_(a+L); lo=a+9*B; hi=lo+L; print('music-mountain loop [%.2f, %.2f]'%(lo,hi+1.5)); return s.out(3.2,1.25,hi=7000,loudness=-20)[:int((hi+1.5+.2)*SR)]
+P['music-mountain']=mountain_loop
 IDS['cymbal']=[['375537',60]]; IDS['crash']=[['x',60]]
 _g=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'band-cym.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'band-cym.json')) else {}; IDS.update(_g)
 def save(d,k,x):

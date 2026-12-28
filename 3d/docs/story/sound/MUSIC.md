@@ -20,3 +20,23 @@ So Father wasn't wrong at all: he's still singing it the way it was on the mount
 | The fire | to come | the mountain's four notes, sunk (above), if the owner wants music there at all |
 
 **Measured, not heard:** every note of the tunes lies on top of what accompanies it, and the instruments are in tune with each other to within a few hundredths of a half step. Whether it moves anybody, only a person can say.
+
+## For the engine
+
+All at -20 LUFS (the siege -21, the far lamps -22), 44.1 kHz stereo, 96k, in `3d/assets/story/jerusalem/sound/`. `seam: 1.5` everywhere. Checked by doing what `music.js` does: the last 1.5 seconds of each round are the same music as the first.
+
+| File | Length | `loop` | Key | Where |
+|---|---|---|---|---|
+| `music-family` | 73.95 | none | F major | bakery, street, half a mistake, the courtyard till it gets dark |
+| `music-mountain` | 82.5 | `[48.19, 82.33]` | F major | going up; the look from the roof. The opening plays once: **at 20.35 the light**, so the picture opens there. Held breath from 18 |
+| `music-lamps` | 93.9 | `[40.60, 92.51]` | D minor | at the lamps themselves, clapping in it. The dance begins at 18.9 |
+| `music-lamps-far` | 20.1 | none | D minor | the same from the roof at home, after the visit |
+| `music-siege` | 60.65 | none | G minor | hunger, the thin street, the search. Strings only, with holes of 1.4 to 2.6 seconds: they belong to the wind |
+| `music-after` | 49.2 | none | G minor | the cellar; after the fire |
+| `music-field` | 55.9 | `[15.80, 55.90]` | G minor | the field; hopeful from 15.8 |
+
+F major and D minor share all their notes; D minor to G minor is one step on. The jump between the good year and the siege is a cut to silence anyway: let that be one of the two or three.
+
+**The fire has no music** until the owner says otherwise: `bed-fire-far` and the wind.
+
+New beds: `bed-mount` (thousands, far and near, bare feet, wind), `bed-torches`, `bed-night-town` (crickets, a few people far away), `bed-dry-wind` (siege, outdoors), `bed-fire-far`, `bed-grass`. And `lark-1` to `-3`.
