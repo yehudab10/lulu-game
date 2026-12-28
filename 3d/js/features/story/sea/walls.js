@@ -8,7 +8,7 @@ import { rows, walkers, beside, longShadows, makeThru } from "./folk.js";
 import { makeFlow, F } from "./flow.js";
 import { makeWalls } from "./swell.js";
 import { makeBehind } from "./behind.js";
-import { makeWet, makeTwin, NETS } from "./wet.js";
+import { makeWet, makeTwin } from "./wet.js";
 import { makeMist } from "./mist.js";
 import { coarse } from "./coarse.js";
 export const AT = new URL("../../../../assets/story/people/", import.meta.url).href, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -18,7 +18,7 @@ export const HEIGHTS = [0, .6, 2, 4, 7, 12, 20, 34, 60, 110, 180, HIGH];
 /** the open part of the way (swell.js, wet.js, mist.js) */
 const SEA = { low: { step: .66, rows: 42, cells: 24, mist: { drops: 420, veils: 150, splash: 80 } }, medium: { step: .40, rows: 72, cells: 64, mist: { drops: 1500, veils: 420, splash: 260 } }, high: { step: .30, rows: 96, cells: 64, mist: { drops: 2400, veils: 600, splash: 360 } } };
 /** the light that runs over the sand runs over the people too: their far light is broken by the same nets */
-const netted = m => { if (!m || m.userData.netted || !m.fragmentShader || m.uniforms.uFoam || !/keyShade\(vW/.test(m.fragmentShader)) return; m.userData.netted = true; m.uniforms.uNet = F.uNet; m.uniforms.uNetOn = F.uNetOn; m.fragmentShader = m.fragmentShader.replace(/keyShade\(vW/g, "keyNet(vW").replace(/void main\(\)/, `uniform sampler2D uNet; uniform float uNetOn; ${NETS} float keyNet(vec3 w, vec3 n) { float k = keyShade(w, n); return uNetOn > .5 ? k * (.40 + 1.05 * nets(w)) : k; }\nvoid main()`); m.needsUpdate = true; };
+const netted = m => { if (!m || m.userData.netted || !m.fragmentShader || m.uniforms.uFoam || !/keyShade\(vW/.test(m.fragmentShader)) return; m.userData.netted = true; m.uniforms.uNet = F.uNet; m.uniforms.uNetOn = F.uNetOn; m.fragmentShader = m.fragmentShader.replace(/keyShade\(vW/g, "keyNet(vW").replace(/void main\(\)/, `uniform sampler2D uNet; uniform float uNetOn; /* (on cloth the net would be hard slanting patches that jump as they walk: here it is only a soft coming and going) */ float netsOn(vec3 w) { vec2 p = w.xz + w.y * vec2(.35, .5); return (texture2D(uNet, p / 5.6 + vec2(uTime * .007, uTime * .011), 3.).r + texture2D(uNet, vec2(p.y, -p.x) / 8.6 + vec2(-uTime * .008, uTime * .006), 3.).g) * 4.; } float keyNet(vec3 w, vec3 n) { float k = keyShade(w, n); return uNetOn > .5 ? k * (.60 + .55 * min(netsOn(w), 1.8)) : k; }\nvoid main()`); m.needsUpdate = true; };
 /** one wall: g = 1 the outer one, -1 the inner one */
 export const wall = (g, s0, s1, hs = HEIGHTS) => { const L = []; for (let s = s0; s < s1 + .01; s += 3) { const a = heading(s), n = [-g * Math.cos(a), 0, g * Math.sin(a)], t = [Math.sin(a), 0, Math.cos(a)], [x, z] = at(s, g * HALF); L.push(hs.map(h => ({ p: [x, h, z], n, t, way: [s, h, 1] }))); } return sheet(L); };
 export function* walls({ piece }, tier) { const low = tier === "low";
