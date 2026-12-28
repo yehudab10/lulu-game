@@ -48,7 +48,7 @@ It was the wrong Shimon. "What did he ever do to you, anyway?" asks Mother. Fath
 
 You go. You hold the button and tell him as much as you can. He understands in any case. He cuts the loaf through the middle, quite exactly, and gives you one half. "Tell him it was only half a mistake."
 
-**That night** you're sitting in the dark courtyard with Mother and the big sieve, by a small clay lamp, sorting wheat for tomorrow. The grains run through your fingers. "You can tell by sight or by touch," she says. "By sight's quicker."
+**That night** you're sitting in the dark courtyard with Mother and the sieve, by a small clay lamp, sorting wheat for tomorrow. The grains run through your fingers. "You can tell by sight or by touch," she says. "By sight's quicker."
 
 "Why learn the other one, then?"
 
@@ -120,7 +120,7 @@ From all the roofs comes a cry, hoarse, and the hills give it back. Then it's qu
 
 It's not the lamps.
 
-Mother comes to the door, holding on to the wall. She's a baker's wife. She draws in air.
+Mother comes to the door, holding on to the wall. She takes hold of the neck of her dress and tears it, a hand's breadth. Then she draws in air. She's a baker's wife.
 
 "The whole town smells of fire," she says. "You could bake."
 
@@ -136,7 +136,7 @@ You sort by sight. You knead one loaf. You press it onto the hot wall and hold i
 
 Then the door opens farther. Elazar's standing there, alone. His arms are black with soot up to the elbows. "I wanted to go up," he says. "There wasn't any ladder."
 
-You break the bread. To whom, and how much, is up to you. The stone has fallen into the embers. On one side it's black now, for good.
+You sit on the ground, on the bare stones, and break the bread. To whom, and how much, is up to you. The stone has fallen into the embers. On one side it's black now, for good.
 
 Only then do you go up the stairs. The roof's bare, with no sukkah and no guests. You stop at the same spot at the edge. It's the picture from that first morning, line for line, and it's burning. This time the light comes from the House itself. On all the roofs people are standing, turned one way, as they did every morning. The men draw their cloaks over their heads. There's no music, and nothing to press. Then you lower your head, and one after another they all do.
 

@@ -206,7 +206,7 @@ Father takes the half loaf and turns it around, and looks at the cut. He opens h
 
 **She wants:** nobody to go to sleep. Ever.
 
-It gets dark, as it does every evening. The courtyard is a well with a bit of sky on top. The cistern, the steps to the roof, sacks. Mother has the big sieve on her lap and a small clay lamp beside her: flour for tomorrow's bread, nineteen people.
+It gets dark, as it does every evening. The courtyard is a well with a bit of sky on top. The cistern, the steps to the roof, sacks. Mother has a sieve on her lap and a small clay lamp beside her: flour for tomorrow's bread, nineteen people.
 
 **You do:** sort wheat. The grains run through her fingers in the little light. A small stone, a grain of something else, a bit of straw: pick it out, let the good ones run. Hold and they stop; let go and they run on. It's beautiful, and one could do it for hours. *(It should feel that way. The player needs it again.)*
 
@@ -522,7 +522,7 @@ From down here one doesn't see it. One sees the light on the wall, and over the 
 
 ### Smoke
 
-Mother has come to the door, holding on to the wall. She has a look at the light. She draws in air. One sees it in her face first: she's a baker's wife.
+Mother has come to the door, holding on to the wall. She has a look at the light. She takes hold of the neck of her dress with both hands and tears it, a hand's breadth. One hears the cloth. She doesn't say anything. Then she draws in air. One sees it in her face first: she's a baker's wife.
 
 > 🔊 **MOTHER:** The whole town smells of fire.
 
@@ -532,7 +532,7 @@ Shappira turns around to her.
 
 Neither of them says anything else about it. There isn't anything else.
 
-**You do:** sort the wheat. All of it that's left; two handfuls, in the big sieve, on her knees in the courtyard, in the golden light. **By sight.** One can see every grain. It's the same light, the same sieve, and the grains run just the way they did.
+**You do:** sort the wheat. All of it that's left; two handfuls, in the sieve, on the ground in the courtyard, in the golden light. **By sight.** One can see every grain. It's the same light, the same sieve, and the grains run just the way they did.
 
 But first her hand lies still on the wheat.
 
@@ -570,6 +570,8 @@ He isn't talking to her. He looks at his arms.
 
 Then he smells it. He looks at the loaf. He doesn't move. He's come without the others, and he hasn't come for that, and he can't look away.
 
+They sit on the ground in the courtyard; nobody has thought of the table. Three of them on the bare stones, and it isn't a meal.
+
 **You do:** break the bread. It's as big as two hands. Salt, out of the white stone bowl. There are Yose, Mother, Miriam and Shimon across the way, Elazar at the door, herself. Hold, and break off a piece; put it in a hand. **As many as you like, and as big as you like.** Whoever isn't given anything won't ask. What's left goes in the cloth, for the road.
 
 - *If Elazar gets a piece:* he takes it with both hands, and turns away to eat it.
@@ -590,7 +592,7 @@ It's burning. There's no sun this time, and no lamps. The light comes from the H
 
 One sees it from afar, whole, and quite clearly. Nothing falls. Nobody's to be seen up there. On all the roofs, down to the street and beyond, people are standing, hundreds, turned one way, as they did every morning. It's quite silent. An old man sits down, as if somebody had taken the bones out of him. Here and there, and then everywhere, the men draw their cloaks up over their heads, as one does when somebody has died.
 
-*(No button. No music. No word. There's a sound like wind, very far off. It lasts about twenty seconds, and it's her that ends it, not the player: she lowers her head. Then one after another the others do, from roof to roof, until nobody's looking any more.)*
+*(No button. No music. No word. There's a sound like wind, very far off. It lasts about twenty seconds, and it's her that ends it, not the player: she lowers her head. Then one after another the others do, from roof to roof, until nobody's looking any more. Before she goes, her hands are at the neck of her dress, and one hears the cloth, once.)*
 
 She goes down again. Yose has kept her piece for her.
 
@@ -602,7 +604,7 @@ She goes down again. Yose has kept her piece for her.
 **A place to stop.**
 
 *From:* that it was set on fire on the ninth of Av toward dark, and burned all through the tenth; a baraisa adds that it was Motzaei Shabbos (Taanis 29a). *Josephus tells it differently: the gates from the eighth on, the House on the tenth by day (War VI.4).* · that from afar one thought the whole town was burning, and the cry that the hills gave back (Josephus, War VI.5.1).
-· men covering their heads in mourning (Moed Katan 15a).
+· men covering their heads in mourning (Moed Katan 15a); tearing one's garment over the Mikdash (26a); sitting on the ground (Eichah 2:10) · that in the night of the tenth one ate only "to bring the soul back" (Tur, Orach Chaim 558).
 *Ours:* the bread; the ash; the silence afterward.
 
 ⟲ *If she may not bake on this night, or if they may not eat:* it's the next night. It's still burning. Everything else stays.
@@ -717,6 +719,7 @@ The stone. She has it in her fist. There's no wool; she just puts it on the flat
 > Nine years later the Romans took the town. Before they broke through, Jews had fought Jews in it and burned the grain. Both the Gemara and Josephus tell it.
 > The Beis Hamikdash burned on the ninth and tenth of Av. Many people died, many were sold as slaves, and some were let go. We don't show a number.
 > Bread baked in that night: that's ours. We don't know of any.
+> The Beis Hamikdash is painted here as it was seen from afar, and its measures are deliberately not exact.
 > The Gemara asks why it happened, and says: because people hated each other for no reason (Yoma 9b).
 > *Where this comes from →*
 
