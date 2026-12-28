@@ -16,12 +16,13 @@ const piece = (id, sets = [], hide = []) => { const p = tablePiece(FILE, id, { g
 const lamp = (at, i, range = 5) => [{ at, color: "#ffb566", i, range, flicker: 0.25 }];
 export default {
     id: "jerusalemwalk", folder: "jerusalemwalk", title: "Yerushalayim, in gray", script,
-    pieces: { home: piece("home", ["always", "good"]), roof: piece("roof", ["sukkah"]), way: piece("way", ["wash"]), under: piece("under"), bank: piece("bank"), field: piece("field"), ...Object.fromEntries(FRAMES.map(c => [`cam_${c.id}`, piece(c.piece, c.sets, c.hide)])) },
+    pieces: { home: piece("home", ["always", "salt", "good"]), roof: piece("roof", ["sukkah"]), way: piece("way", ["wash"]), under: piece("under"), bank: piece("bank"), field: piece("field"), ...Object.fromEntries(FRAMES.map(c => [`cam_${c.id}`, piece(c.piece, c.sets, c.hide)])) },
     lights: {
         morning: { sky: "#e6cfae", fog: [60, 220], hemi: ["#d8cbb6", "#8b7650", 0.95], sun: ["#ffd09a", 2.3, [14, 5, 3]] },
         oven: { sky: "#59627c", fog: [40, 160], hemi: ["#8d8a88", "#4a3a2a", 0.7], sun: ["#a9b4d6", 0.4, [9, 6, 3]], lamps: lamp([1.35, 0.7, -3.4], 5, 6), exposure: 1.15 },
         day: { sky: "#d5dcd8", fog: [70, 240], hemi: ["#ebe3d0", "#a08c62", 1.0], sun: ["#fff0d2", 2.5, [5, 12, 6]] },
         glow: { sky: "#33406a", fog: [50, 220], hemi: ["#6c7296", "#4a3c2c", 0.75], sun: ["#ffbe6a", 2.6, [12, 3.4, -9]], exposure: 1.1 },
+        above: { sky: "#0d1428", fog: [60, 160], hemi: ["#8a86a0", "#5a4a3a", 1.0], sun: ["#ffb45e", 1.2, [9, 5, -9]], exposure: 1.25 },
         dust: { sky: "#c9bfa6", fog: [40, 190], hemi: ["#d2c6aa", "#8a7750", 0.95], sun: ["#f0d9b0", 1.6, [-10, 7, 5]] },
         shut: { sky: "#e9e2cc", fog: [40, 160], hemi: ["#a89a84", "#54452f", 1.0], sun: ["#000000", 0, [0, 1, 0]], exposure: 1.3 },
         night: { sky: "#141b30", fog: [40, 160], hemi: ["#56607f", "#2a221c", 0.7], sun: ["#b9c8ee", 0.7, [-4, 12, 8]], lamps: lamp([2.6, 1.2, -2.2], 2.5, 6), exposure: 1.45 },
