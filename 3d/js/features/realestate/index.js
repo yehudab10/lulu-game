@@ -659,6 +659,8 @@ ctx.realestate = {
     keyOf(x, z) { const T = ctx.town; if (!T || !T.plan) return null; const L = T.plan.local(x, z, {}); return `${T.def.id}:${Math.round(L.x)}:${Math.round(L.z)}`; },
     /** Is this door spoken for by real estate (hers / for sale)? → "mine" | "listed" | null — features/homes can skip it. */
     claims(id) { const r = lookup(id); return registry.mine(id) ? "mine" : r && W.listed.includes(r) ? "listed" : null; },
+    /** Is she at a FOR SALE sign: in its ✋'s reach, and nearer to it than to that door's step `ap`? (features/homes: a house for sale keeps its family, whose door reaches over the sign) */
+    atSign(p, ap) { const d = Math.hypot(ap.x - p.x, ap.z - p.z); return !!canAct() && W.listed.some(r => { const s = Math.hypot(r.sign.x - p.x, r.sign.z - p.z); return s < signSpot.r && s < d; }); },
     // ── for city hall (ci/cityhall, wave 2): a per-home list of BILLS anything can add a line to. Real estate never
     //    charges them itself; whoever adds a bill decides how it's paid (and must use a two-press confirm). ──
     bills: id => (S.bills[id] || []).slice(),

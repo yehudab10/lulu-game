@@ -237,6 +237,7 @@ const doorSpot = {
             if (d < bd) { bd = d; nearHome = h; best = a; }
         }
         if (nearHome && !lived(nearHome)) nearHome = null;      // (real estate / her own house: their ✋, not ours)
+        if (nearHome && ctx.realestate && ctx.realestate.atSign && ctx.realestate.atSign(f, nearHome.ap)) nearHome = null;      // (at the FOR SALE sign, 2.4 m from the family's own step: the realtor, not the door)
         if (nearHome && ctx.interiors && ctx.interiors.home && ctx.interiors.home.warm) ctx.interiors.home.warm();     // (at a door: its inside loads now)
         return nearHome ? best : null;
     },
