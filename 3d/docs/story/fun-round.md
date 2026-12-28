@@ -85,3 +85,21 @@ Which of three voices Lulu gets (1 is in for now), which voices are weak, whethe
 
 - **Playable action:** "I'm wondering if you can even have some more action scenes that are playable." → `script/action.md`. In the good part wild and funny; in the dark only danger the story has already, short, never a game, never a weapon, nobody dies so that she can try again.
 - **Egypt goes on to the sea** (asked whether it should, with the cost named: a new place, and longer than the five minutes): "Yeah sure. U can delegate agents to work on different parts such as accuracy from Jewish sources, graphics, sound, etc. I want to make it really immersive and awe. If we can have crazy scenes that'd be great." → facts `facts/1-the-sea.md`. The five minutes still hold for everything else. Built after the rest of Egypt's round; its facts and its water are tried out earlier.
+- **A swarm, and only the best stays** (while Jerusalem was being built): "Swarm with agents for best quality and terminate the ones that produce less then ideal results and let them know about this." → rivals on the same job where taste decides, an independent checker for the sources, and every agent is told. Judged is what one sees, hears and plays. Saying honestly what's weak never counts against anybody; hiding it does.
+
+**About the sea, after seeing the trial (2026-12-28):** "I don't know if I'm happy with the C texture, graphics, and animation. […] I'm wondering if you could steal some water, texture tips, either open source or even not open source. Just look at what prompts people are using online, see what tools they're using that are free for you to use, and just, make it much more better and beautiful."
+
+What follows from it: no blocks or joints in the water. It has to read as water at first sight: swells, foam, spray, light through thin crests, wet ground. Code only from projects whose license allows it, with the notice kept; from everything else only the idea. Two agents make the same picture (`ci/story-fun-look`, `ci/story-fun-water`); the better one makes the whole sea.
+
+**More danger and more awe (2026-12-28):** "Can we have more interactive violent or Godly interactive scenes? Ofc sourced"
+
+The coordinator's pick (sources opened that day: Shemos 9:18-26 with Rashi and Shemos Rabbah 12:4; Rashi 14:19; Shemos 14:24-25; Josephus, War V.6.3 and VI.5.3; Yoma 39b):
+1. **Egypt, the hail with fire in it.** Whoever is outside dies; whoever feared the word brought people and animals in. The ice stops at the edge of Goshen. **Changed the same day:** the owner asked whether it's written anywhere that Jews went over to save Egyptians. It isn't, as far as we know, so nobody of ours goes over or saves an Egyptian. An Egyptian who feared the word brings her own in (9:20); our people see it from the dry side (9:26).
+2. **The sea, the arrows.** Arrows and stones come out of the dark, and the cloud takes them.
+3. **The sea, the wheels.** The chariots come after them, and the wheels come off.
+4. **Jerusalem, "The stone is coming!"** The watchmen see the white stone and shout; whoever hears it throws himself down. Then the Romans blacken the stones.
+5. **Jerusalem, the armies in the clouds,** before sunset, over the city; and the heavy gate that opened by itself.
+
+Rules for all of them: the player runs, holds, pulls, hides, saves; never hits or kills. Danger is real, but no blood and no bodies. What Hashem does is never a power, a button or a reward: she only lives under it. No voice, hand or figure for Him, none for Moshe or an angel. Not used: the keys thrown up to heaven (Taanis 29a), because that is the first Beis Hamikdash and ends in the fire. For these scenes the way through may get about two minutes longer in each chapter.
+
+The plan: `script/awe.md`. Order in gray: the stone (by whoever makes the sounds), then the hail. The arrows stay short, for the look at the family from out of the dark. The wheels are decided in gray; Grandpa sitting down stays in any case. The clouds come last: they need two new sizes of people and a voice.

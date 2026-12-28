@@ -26,6 +26,9 @@ const V = `varying vec3 vW, vN, vI, vO, vNo; varying float vD; void main() { mat
 #ifdef USE_INSTANCING_COLOR
     vI = instanceColor;
 #endif
+#ifdef USE_COLOR
+    vI *= color;          /* (stripes woven into a blanket: blankets.js) */
+#endif
     vec4 w = M * vec4(position, 1.); vW = w.xyz; vN = mat3(M) * normal; vec4 m = viewMatrix * w; vD = -m.z; gl_Position = projectionMatrix * m; }`;
 const F = `precision highp float; ${COMMON} uniform vec3 uCol; uniform float uSee, uRaw; uniform int uSkin; uniform vec4 uPr[6]; uniform vec2 uSeen; varying vec3 vW, vN, vI, vO, vNo; varying float vD;${SKIN}
 void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float g = vnoise(vW.xz * 34. + vW.y * 27.) * .5 + vnoise(vW.xy * 90. + vW.z * 61.) * .5; vec3 alb = uCol * vI, N; if (uSkin == 0) { alb *= .86 + .28 * g; N = normalize(n + (g - .5) * .16); } else { vec4 k = skin(vO, normalize(vNo), uCol * vI); alb *= k.rgb; k.a *= smoothstep(6., 1.2, vD); vec3 dx = dFdx(vW), dy = dFdy(vW), r1 = cross(dy, n), r2 = cross(n, dx); float d = dot(dx, r1); vec3 gr = (dFdx(k.a) * r1 + dFdy(k.a) * r2) * sign(d); N = normalize(abs(d) * n - clamp(gr, -abs(d) * 1.1, abs(d) * 1.1)); } vec3 n2 = N * N; vec4 pr = n2.x * uPr[N.x > 0. ? 0 : 1] + n2.y * uPr[N.y > 0. ? 2 : 3] + n2.z * uPr[N.z > 0. ? 4 : 5]; vec3 L = around(N) * pr.x * 1.2 + uGlow * pr.y * .6 + (uLampC[0] * pr.z + uLampC[1] * pr.w) * .3 + uFill * .7;
@@ -40,7 +43,7 @@ export function lit(u, place, p) { const q = place.at(p); q.forEach((v, i) => u.
 /** → { obj, light(place) }: every ordinary material under obj becomes one of these. */
 export function dress(obj, defines = {}) {
     const u = light6(), M = new Map(), D = depth();
-    obj.traverse(o => { if (!o.isMesh || o.userData.place || o.userData.thing || o.material.isShaderMaterial) return; const a = o.material; let m = M.get(a); if (!m) { m = new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: F, side: a.side, transparent: !!a.transparent, defines, uniforms: { ...U, ...u, uCol: { value: a.isMeshBasicMaterial ? a.color.clone() : a.color.clone().multiplyScalar(0.62) }, uSkin: { value: Math.max(0, SKINS.indexOf(a.userData.skin || "")) }, uSee: { value: a.opacity ?? 1 }, uRaw: { value: a.isMeshBasicMaterial ? 1 : 0 } } }); m.color = a.color.clone(); /* (a thing may go on changing its color: bread, wheat) */ M.set(a, m); a.dispose(); } o.material = m; o.userData.depth = D; if (!o.castShadow) o.userData.noShadow = true; });
+    obj.traverse(o => { if (!o.isMesh || o.userData.place || o.userData.thing || o.material.isShaderMaterial) return; const a = o.material; let m = M.get(a); if (!m) { m = new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: F, side: a.side, transparent: !!a.transparent, vertexColors: !!a.vertexColors, defines, uniforms: { ...U, ...u, uCol: { value: a.isMeshBasicMaterial ? a.color.clone() : a.color.clone().multiplyScalar(0.62) }, uSkin: { value: Math.max(0, SKINS.indexOf(a.userData.skin || "")) }, uSee: { value: a.opacity ?? 1 }, uRaw: { value: a.isMeshBasicMaterial ? 1 : 0 } } }); m.color = a.color.clone(); /* (a thing may go on changing its color: bread, wheat) */ M.set(a, m); a.dispose(); } o.material = m; o.userData.depth = D; if (!o.castShadow) o.userData.noShadow = true; });
     return { obj, u, light(place, h = 0.1) { for (const m of M.values()) m.uniforms.uCol.value.copy(m.color).multiplyScalar(m.uniforms.uRaw.value ? 1 : 0.62); obj.getWorldPosition(P); P.y += h; lit(u, place, P); }, dispose() { D.dispose(); for (const m of M.values()) m.dispose(); } };
 }
 /** Some of a baked place as things of their own (a bowl that is lifted, a bundle that is opened): boxes = { bowl: [[x0, y0, z0], [x1, y1, z1]], … } in the place's own metres. Its light stays the one it was baked in. */

@@ -3,7 +3,7 @@
 import { input } from "../../input.js";
 const K = new Set(), F = new Set(); let latch = false, was = false, hit = false;      // (hit: it went down since the last step, even if it is up again already: a slow phone draws ten times a second, a tap is shorter)
 addEventListener("keydown", e => { if (/^(Space|Enter|NumpadEnter|KeyE)$/.test(e.code)) { K.add(e.code); if (!e.repeat) hit = true; } }); addEventListener("keyup", e => K.delete(e.code)); addEventListener("blur", () => { K.clear(); F.clear(); });
-addEventListener("pointerdown", e => { if (e.target.closest && !e.target.closest("#stickZone, #pauseBtn, #menu, #opts, a")) { F.add(e.pointerId); hit = true; } }, { capture: true, passive: true }); for (const n of ["pointerup", "pointercancel"]) addEventListener(n, e => F.delete(e.pointerId), { capture: true, passive: true });
+addEventListener("pointerdown", e => { if (e.target.closest && !e.target.closest("#stickZone, #pauseBtn, #enough, #menu, #opts, a")) { F.add(e.pointerId); hit = true; } }, { capture: true, passive: true }); for (const n of ["pointerup", "pointercancel"]) addEventListener(n, e => F.delete(e.pointerId), { capture: true, passive: true });
 document.addEventListener("visibilitychange", () => { if (document.hidden) { K.clear(); F.clear(); latch = hit = false; } });
 export const hold = {
     down: false, edge: false, /** s this press has lasted · is it a hold and no tap: only that says "I am here", a wait that ends by itself never starts over for taps (test storythumb) */ for: 0, long: false,

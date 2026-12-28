@@ -23,7 +23,7 @@ export function makeWade({ wave }) {
     const lift = s => { const d = DEEP - bottom(s); return .07 * clamp((d - 1.1) * 5) + clamp((d - .85) * 2.4) * Math.max(0, swellAt(s) + .4 * wave(...at(s, 0), t)); };
     Object.assign(st, {
         /** (for pictures and tests: everybody already stands in it, to the chin) */ jump() { st.s = CHIN; gs = 0; gu = -.33; us = .3; uu = .95; uGo = true; hand = true; st.stage = "stands"; st.done = st.jumped = true; },
-        soak(y) { for (const m of mats) m.uniforms.uWet.value = y; },
+        soak(y) { for (const m of mats) m.uniforms.uSoak.value = y; },
         step(dt, G, T) {
             t += dt; const her = G.her, gp = G.folk.get("grandpa"), uri = G.folk.get("uri"), noa = G.folk.get("hadas"), I = st.tools; if (st.over || !her.p.actor || !gp || !uri) return;
             if (!lit) { /* (once: what each of them does with their hands) */ lit = dress(load, {}); her.pose("walk"); her.p.pose("walk"); her.p.hold(load); her.p.actor.arm("R", "hang"); her.p.actor.arm("L", "own", { at: V(.185, 1.66 * her.p.actor.k, .07), grip: .35, thumb: .3, elbow: [.8, -.9, .7] }); gp.p.pose("floor"); for (const f of [her, gp, uri, noa]) if (f && f.p.actor) mats.add(f.p.actor.p.mesh.material);

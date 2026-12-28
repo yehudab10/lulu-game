@@ -2,7 +2,20 @@
 
 *For the sound session, the engine and the owner. Numbers like 6.05 are in [`2-lines-v2.md`](2-lines-v2.md); L, O, S and so on are new. What every toy does: [`2-fun.md`](2-fun.md), [`action.md`](action.md).*
 
-- **172 recordings, 784 words.** Lines marked **°** go first if that's too many: without them it's 152.
+## Changed since ab070da19 (the check of the new lines)
+
+| | |
+|---|---|
+| **New** | H33 (Ima, right after H31) |
+| **Out** | H32 |
+| **Same words, played differently** | H31 · R6 (the blankets hang one by one as screens between the sleepers, not on a line) |
+| **Speak again** | nothing |
+
+**Before that, since 942a7d5f6:** speak again L13, L14, L31, L32 · new H31 · said differently L47, O1, O13, O14, O22, H20 · played differently L53, O14, O21, H3, H15 to H20, H28, R6, the drain.
+
+---
+
+- **174 recordings, 795 words.** Lines marked **°** go first if that's too many: without them it's 154.
 - A line in a toy has one row on a phone: at most 32 characters. **CAPITALS** = loud or heavy. "…" = a pause.
 - **Never the same line twice in a row.** Where a reaction has several, they take turns. If somebody's still talking, the smaller line is dropped, not queued. Elazar's story is the only thing that waits and goes on.
 - HER in the stream bed is recorded twice, by Shappira (17) and by Miriam (18).
@@ -39,8 +52,8 @@
 | L10 | ELAZAR | Can I just say one thing? | the same | small, polite |
 | L11° | ELAZAR | My foot's asleep. | the same | worried, to his foot |
 | L12 | SHAPPIRA | ELAZAR! | he slips | scream; must sound like his L44 |
-| L13 | IMA | No washing on Chol HaMoed! | he hangs there, first time | calling, dry |
-| L14 | ELAZAR | I'm not washing, I'm falling! | after L13 | insulted, out of breath |
+| L13 | IMA | No laundry on Chol HaMoed! | he hangs there, first time | calling, dry |
+| L14 | ELAZAR | I'm not laundry, I'm falling! | after L13 | insulted, out of breath |
 | L15 | ELAZAR | I'm fine! Where was I? | he hangs there | cheerful, kicking |
 | L16 | ELAZAR | Don't tell my mother. | he hangs there | low, quick |
 | L17 | ELAZAR | That's her! EXACTLY like that! | he slips in story 3, after L12 | delighted, hanging |
@@ -69,8 +82,8 @@
 
 | No. | Who | Line | Arm | How |
 |---|---|---|---|---|
-| L31 | ELAZAR | You know my uncle's goat? |  | chatting |
-| L32 | ELAZAR | She climbed a ladder once! | ← small | still amazed |
+| L31 | ELAZAR | You know my uncle in the desert? |  | chatting |
+| L32 | ELAZAR | His goat climbed a ladder once! | ← small | still amazed |
 | L33 | ELAZAR | And they all yell: Get DOWN! | → BIG | shout, several people at once |
 | L34 | ELAZAR | So she got down. | ← BIG, a dive | quick |
 | L35 | ELAZAR | Right into the soup. | → small | quiet |
@@ -95,13 +108,13 @@
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
 | L46 | ABBA | I'm dry! I'm dry. …I'm not dry. | first | cheerful, then finds out |
-| L47 | ABBA | Is it raining? | then, may repeat | looking up, hopeful |
+| L47 | ABBA | Is it raining? | then, may repeat | alarmed, looking up; then he sees Elazar, and it's only that |
 | L48 | THE POTTER | My LUNCH! | first; may repeat | heartbroken |
 | L49 | THE POTTER | I was just taking it UP! | then | protesting, to everybody |
 | L50 | THE POTTER | It's all right. It's soup now. | then | looking into the bowl |
 | L51 | SHAPPIRA | That's COLD! | first | squeal |
 | L52° | SHAPPIRA | In my EAR! | then | shaking her head |
-| L53 | THE UNCLE | Is it morning? | first | out of a deep sleep |
+| L53 | THE UNCLE | Is it morning? | first; he's asleep on the roof, under the branches, right at the edge | out of a deep sleep |
 | L54 | THE UNCLE | I was dreaming about the sea. | then | slow, a bit sorry it's over |
 
 If she does nothing, he climbs by himself, spills a little everywhere, and asks L5 again. The potter is on his way up to the sukkah with his bowl and only stopped to look; he never sits down to eat it here.
@@ -110,7 +123,7 @@ If she does nothing, he climbs by himself, spills a little everywhere, and asks 
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| O1 | ELAZAR | It's me tonight, with the oil. Did I tell you? | `bread`, before the oven | mouth full |
+| O1 | ELAZAR | It's me tonight, with the oil. Did I tell you? | `bread`, before the oven | chewing his one bite |
 | O2 | IMA | Three times since yesterday. | after O1 | not looking up |
 | O3 | IMA | When it goes wrong, it's done. | before the first loaf, after 1.24 | whisper, close, to Shappira |
 | O4 | IMA | Don't tell him. | after O3 | whisper, amused |
@@ -122,16 +135,16 @@ If she does nothing, he climbs by himself, spills a little everywhere, and asks 
 | O10 | ABBA | This one's got character. | the first black one | admiring |
 | O11 | ABBA | Elazar! Another one! | black ones after that | calling, happy |
 | O12 | ELAZAR | Leave it. Leave it… | a loaf begins to smoke and she hasn't moved | whisper, hoping |
-| O13 | ELAZAR | I like them like this. | he gets one | mouth full |
-| O14 | ABBA | One bite! The rest upstairs! | Elazar gets his second loaf (it's Sukkos) | strict, not really |
+| O13 | ELAZAR | I like them like this. | he gets one | chewing; one bite, no more |
+| O14 | ABBA | One bite! The rest upstairs! | Elazar gets his second loaf | **he means it**: it's Sukkos. Elazar goes up with them under his arm and is back at once, empty-handed |
 | O15 | SHAPPIRA | It's stuck to my arm! | too early, 1 | squeal |
 | O16 | SHAPPIRA | Yose, don't eat your hat. | too early, 2 | laughing |
 | O17 | SHAPPIRA | Abba. It's in your beard. | too early, 3 | trying not to laugh |
 | O18 | ABBA | Leave it. I'll need it later. | after O17 | dignified |
 | O19 | ABBA | Four? Take six. | to somebody in the shop; the song stops | generous |
 | O20° | ABBA | Pay me after Yom Tov. | the same | waving it off |
-| O21 | ABBA | Who ate the black ones? | the dough's gone | puzzled |
-| O22 | ELAZAR | What black ones? | after O21 | mouth very full |
+| O21 | ABBA | Who ate the black ones? | the dough's gone, and Elazar comes **down** the stairs again | puzzled |
+| O22 | ELAZAR | What black ones? | after O21 | innocent; mouth empty, crumbs all over his face |
 | O23 | ABBA | Go, go! I'll burn the rest! | she leaves | cheerful |
 | O24 | ABBA | Good. I ran out of song. | she comes back | relieved |
 
@@ -187,12 +200,14 @@ New scene `home` (piece `home`, afternoon), between `boy` and the race. No goal 
 | H12 | SHAPPIRA | Yose, it's ALIVE! | the grasshopper, 1st jump | squeal |
 | H13° | SHAPPIRA | Got it! …No. | 2nd jump | looking into her hands |
 | H14 | SHAPPIRA | Don't move. It's on your head. | 3rd jump; after that Yose only giggles | whisper |
+| H31 | SHAPPIRA | He was small. He jumped a lot. | after H14: it lies in Yose's hand and doesn't move. All three bow their heads | a eulogy, dead serious. A short quiet before H33 |
+| H33 | IMA | No eulogies on Chol HaMoed! | after H31, without looking up. **Then it hops**; nobody says anything more | exactly the tone of L13, on purpose |
 | H15 | ABBA | Who are you waving at? | she waves to Shimon, 1st time | from the shop |
 | H16 | SHAPPIRA | Nobody. | after H15 | too quick |
 | H17 | ABBA | …Is he waving back? | 2nd time | low, not turning round |
-| H18 | THE POTTER | Half a loaf! I waited since yesterday, and I get half. | 1st time | to anybody |
+| H18 | THE POTTER | Half a loaf! I waited since yesterday, and I get half. | 1st time; it's wrapped, under his arm, on the way up | to anybody |
 | H19 | THE POTTER | I've been thinking. Maybe it was a donkey. | 2nd time | serious |
-| H20 | THE POTTER | No. Goat. | 3rd time, may repeat | chewing |
+| H20 | THE POTTER | No. Goat. | 3rd time, may repeat | he has thought it through |
 | H21 | THE UNCLE | Is this Shimon's roof? | on the roof, 1st time | half asleep, to the man beside him |
 | H22 | SHAPPIRA | Which Shimon? | after H21 | interested |
 | H23 | THE UNCLE | …Don't tell your father. | after H22 | whisper, wide awake |
@@ -200,13 +215,15 @@ New scene `home` (piece `home`, afternoon), between `boy` and the race. No goal 
 | H25 | IMA | Have you seen your father's sandals? | she goes to Ima | under the table |
 | H26 | SHAPPIRA | Yose's got them on. | after H25 | as if everybody knew |
 | H27° | IMA | …Don't tell him yet. | after H26 | sitting down for once |
-| H28 | ABBA | Whoever's coming is coming! | time to go, 1st call; and from the 3rd on, from farther off | at the door, one bare foot |
+| H28 | ABBA | Whoever's coming is coming! | time to go, 1st call; and from the 3rd on, from farther off | at the door, barefoot, Yose on his shoulders. Yose's got the sandals on |
 | H29 | IMA | He can't find his sandals. You've got time. | after H28 | calling |
 | H30° | ABBA | I'm going without you! …In a minute. | 2nd call | threat, then not |
 
-- **Yose's grasshopper:** she holds a hand over it, and it's gone. He's one: he shrieks and giggles, he has no words. After H14 it sits on whoever's closest, every time somebody else.
-- **Shimon:** he's in his doorway, making half a honey loaf last. First wave: he looks behind him to see whom she means. Second: he lifts his hand a little. Third: he lifts the bread. He has no line, they don't talk.
-- **After H27** Yose shuffles through the picture in a man's sandals until one leaves.
+- **Yose's grasshopper:** she holds a hand over it, and it's gone. He's one: he shrieks and giggles, he has no words. After H33 it sits on whoever's closest, every time somebody else. It never gets near his mouth.
+- **H33 and L13** are the same joke twice, so they must be far apart: if L13 was said less than a minute ago, the grasshopper goes on jumping for a while first.
+- **The Athenian's cheese:** he holds it up and takes it away again. Nobody in the family touches or tastes it. The eggs are only in the riddle; no hen is seen or heard anywhere in the city.
+- **Shimon:** he's sitting in the opening of his own small sukkah by his door, making half a honey loaf last. First wave: he looks behind him to see whom she means. Second: he lifts his hand a little. Third: he lifts the bread. He has no line, they don't talk.
+- **After H27** Yose shuffles through the picture in a man's sandals until Abba picks him up.
 - **Leaving** = going to the door. Then Ima: R1.
 
 ## 3. The race and the stream bed
@@ -220,11 +237,11 @@ New scene `home` (piece `home`, afternoon), between `boy` and the race. No goal 
 | R3 | MIRIAM | NOW! | she's already running | shout |
 | R4 | SHAPPIRA | That's not FAIR! | after R3 | out of breath |
 | R5 | THE UNCLE | OW. That was my hand. | she steps on one; the whole roof turns over | not awake |
-| R6 | THE MAN UPSTAIRS | Good MORNING! | through his leaf wall | pleased, a visitor |
+| R6 | THE MAN UPSTAIRS | Good MORNING! | she runs into the blanket he's put up as a screen beside his mat, and stands in front of him | pleased, a visitor |
 | R7° | MIRIAM | Ow, my foot! Wait! …NOW! | she's losing | pitiful, then gone |
 | R8 | MIRIAM | He's heavy, isn't he? | she won | panting, delighted |
 
-Whoever loses has Yose on their back as they come into the yard. R5 comes once a run; then only grunts, and the whole roof turning over.
+Whoever loses has Yose on their back as they come into the yard. R5 comes once a run; then only grunts, and the whole roof turning over. **The girls run past the sukkah and never touch it:** what they run into are thick, dry blankets, put up one by one as screens between the sleepers. It must not look like washing. Whoever sleeps lies under the branches.
 
 **The stream bed** (`below`, `bed`, `hollow`, `field`; no jokes, no music)
 
@@ -234,6 +251,8 @@ Whoever loses has Yose on their back as they come into the yard. R5 comes once a
 | B2 | YOSE | Now? | they're lying flat | whisper, into her sleeve |
 | B3 | HER | Not yet. | after B2 | whisper |
 | B4 | YOSE | NOW. Come on! | after the third time down | whisper; he's the one who pulls |
+
+The surges in the drain: the spring runs over. Never rain, it's Av.
 
 What's there stays: "It's cold." "I know. Keep walking." · "Don't move. He's coming." · "Now. Run!" After a hard fall Yose limps in `morning`. **Nobody says anything about it.** B4 is the first time he's the one who says when.
 
@@ -329,8 +348,15 @@ That's close to the limit. If the clock says more, the second throw goes (−0:1
 
 *Opened for this page.*
 
+*What the check changed is in [`check-fun-round.md`](../facts/check-fun-round.md).*
+
 - **The Athenian:** Eichah Rabbah 1:9 (cheese of a white and a black goat; eggs of a white and a black hen), 1:7 (food to be full and have some left: salt), 1:8 (a broken mortar to sew; thread out of sand). In 1:7 and 1:9 it's a child who answers, in 1:8 a tailor. That he sleeps on our roof is ours.
 - **The grasshopper:** Mishnah Shabbos 9:7: one keeps a live one for a child to play with. Rabbi Yehudah says it there about the kind one doesn't eat.
-- **One bite:** a small bite may be eaten outside the sukkah, a nap not (Sukkah 26a; Mishnah 2:5). So Elazar gets one bite, the potter is only passing, and everybody sleeps on the roof.
-- **No washing:** Moed Katan 13b–14a (step 1).
+- **The grasshopper's funeral:** the Gemara asks whether the child won't eat it when it dies. No: the child will hold a eulogy for it (Shabbos 90b, for Rabbi Yehudah's opinion). Real eulogies aren't held on Chol HaMoed (Shulchan Aruch, Orach Chaim 547:1, opened).
+- **One bite:** a small bite may be eaten outside the sukkah, a meal and a nap not (Sukkah 26a; Mishnah 2:4–5; Rambam, Sukkah 6:6). So Elazar gets one bite and carries the black loaves up, the potter only passes through, Shimon sits in his own sukkah, and everybody sleeps under the branches.
+- **Laundry:** what isn't done that week is washing clothes, not washing oneself (Mishnah Moed Katan 3:1–2). So nobody wrings anything out or hangs it up.
+- **"Is it raining?":** rain on Sukkos is a bad sign (Mishnah Taanis 1:1; Sukkah 2:9). That's why Abba is alarmed.
+- **The goat:** goats weren't raised in the settled country, only in the wilds (Bava Kama 79b); so the uncle lives out by the desert. No hens in Jerusalem: 82b.
+- **Yose on Abba's shoulders:** a child who can ride up to Har HaBayis on his father's shoulders is old enough to come along, says Beis Shammai (Mishnah Chagigah 1:1).
+- **The drain:** the spring ran strongly again during the siege (Josephus, War V.9.4). That it runs over: ours.
 - **Ours:** the stories, the song, all of Miriam's rules. Nobody in the Galil is known to have had them.

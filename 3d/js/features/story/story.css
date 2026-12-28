@@ -73,6 +73,18 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 @media (orientation: portrait) { .dev-touch.lean #talk { right: calc(14px + var(--r)); width: calc(100% - 28px); bottom: calc(180px + var(--d)); } }
 #gap { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 55% 60% at 50% 55%, rgba(255, 244, 220, .16) 30%, rgba(0, 0, 0, .62) 100%); }
 .lean #hand { z-index: 3; bottom: auto !important; top: calc(72px + var(--u)); }
+/* while she plays with somebody (stage.js, playing): their words in one line at the top, the way out in the corner across from the pause button; nothing lies over the hands, the stones or her feet */
+.toy #talk.aside { left: calc(14px + var(--l)) !important; right: calc(14px + var(--r)) !important; transform: none; width: auto !important; top: calc(66px + var(--u)); bottom: auto !important; display: flex; align-items: baseline; gap: 8px; padding: 7px 14px 8px; font-size: calc(18px * var(--t)); background: rgba(12, 10, 8, .5); }
+.toy #talk.aside[hidden] { display: none; }
+.toy #talk.aside b { flex: none; margin: 0; }
+.toy #talk.aside p { flex: 1; min-width: 0; white-space: nowrap; }
+.toy #talk.aside.two p { white-space: normal; }
+.toy #goal { right: calc(76px + var(--r)); font-size: calc(16px * var(--t)); }
+#enough { position: fixed; z-index: 3; left: calc(14px + var(--l)); top: calc(10px + var(--u)); min-height: 48px; min-width: 96px; padding: 8px 14px; font: inherit; font-size: calc(16px * var(--t)); color: #f4efe6; background: rgba(30, 26, 20, .5); border: 1.5px solid rgba(217, 185, 138, .45); border-radius: 24px; cursor: pointer; }
+#enough[hidden] { display: none; }
+#enough kbd { font: 600 .85em system-ui, sans-serif; border: 1.5px solid #b9a98e; border-radius: 5px; padding: 1px 6px; margin-right: 7px; }
+.toy #hand { right: auto; left: calc(14px + var(--l)); top: calc(112px + var(--u)); bottom: auto; transform: none; min-height: 40px; }
+@media (orientation: landscape) { .toy #talk.aside { left: 24% !important; right: 24% !important; top: calc(14px + var(--u)); } .toy #goal { right: 78%; } .toy #hand { top: calc(84px + var(--u)); } }
 #thumb { position: fixed; width: 44px; height: 56px; margin: -28px 0 0 -22px; pointer-events: none; z-index: 4; opacity: .7; transform: translateY(-7px) scale(1.12); transition: transform .22s, opacity .22s; }
 #thumb.down { transform: none; opacity: 1; }
 #thumb svg { display: block; overflow: visible; }
