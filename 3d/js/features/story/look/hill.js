@@ -4,7 +4,7 @@
 // One draw: the painting lies in its sky, and glow, smoke and the thread of smoke are light over it. Behind it is a sheet as large as the whole sky on that side, always behind everything else, however far that is; it fades into the stage's own sky at its rim.
 import * as THREE from "three";
 import { U } from "./light.js";
-import { picture } from "./pack.js";
+import { picture, prepare } from "./pack.js";
 /** where the card stands on the stage (outline.json › card) */
 const PLACE = { roof: { at: [72.89, -89.32], bottom: 4, turn: -39.5 }, steps: { at: [75.779, -68.502], bottom: 4, turn: -36 } }, CARD = [26, 19.5], KINDS = ["sunrise", "night", "siege", "burning", "steps"], X = [-1400, 1400], Y = [-400, 1200];
 const FRAG = `precision highp float; varying vec2 q; uniform sampler2D uPic, uVeil, uWhen; uniform float uTime, uK, uGrain; uniform vec2 uWall;
@@ -38,10 +38,12 @@ void main() {
 #else                  /* by day, through the dust. The thread of smoke isn't there any more */
     float g = clamp(h / 40., 0., 1.), n = texture2D(uVeil, vec2(p.x * .0095 + T * .0016, p.y * .02)).b - .5; col = mix(c(211., 197., 164.), c(169., 176., 176.), g) * (1. + .12 * n);
     RIDGE(c(191., 178., 148.))
-    col = mix(col, max(P, 0.), cover); col = mix(col, c(207., 192., 160.), clamp((.30 + .5 * n) * exp(-abs(p.y - wall) / 3.4), 0., 1.));
+    P = pow(max(P, 0.) * 1.9, vec3(1.5)) * .47 * vec3(1.02, 1., .97); col = mix(col, P, cover); col = mix(col, c(207., 192., 160.), clamp((.30 + .5 * n) * exp(-abs(p.y - wall) / 3.4), 0., 1.));
 #endif
     vec2 e2 = smoothstep(vec2(${X[0]}., ${Y[0]}.), vec2(${X[0] + 300}., ${Y[0] + 100}.), q) * smoothstep(vec2(${X[1]}., ${Y[1]}.), vec2(${X[1] - 300}., ${Y[1] - 300}.), q); col = max(col, 0.); col = pow(col / (1. + .30 * col), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy + fract(T) * 61.) - .5) * uGrain; gl_FragColor = vec4(col, e2.x * e2.y);
 }`;
+/** Call it one scene earlier: the files are fetched and packed, so that the picture is there when the scene opens. */
+export const prepareHill = (kind, { base = "assets/story/", size = 1 } = {}) => { const dir = base + "jerusalem/hill/"; return prepare([dir + kind], { size }).then(() => prepare(kind === "sunrise" ? [dir + "veil", dir + "when"] : [dir + "veil"], { size: 1 })).then(() => Promise.all([kind, "veil"].flatMap(n => [n + ".webp", n + "a.webp"]).map(f => fetch(dir + f).then(r => r.blob())))).catch(() => 0); };
 /** ridge: the line of the hills behind it, 16 heights from the left rim of the sheet to the right (null = none is seen) */
 export async function makeHill(kind, { base = "assets/story/", ridge = null, size = 1, at = null } = {}) {
     const n = KINDS.indexOf(kind); if (n < 0) throw new Error(`hill: no picture "${kind}"`); const steps = kind === "steps", S = PLACE[steps ? "steps" : "roof"], dir = base + "jerusalem/hill/", [pic, veil, when] = await Promise.all([picture(dir + kind, { size }), picture(dir + "veil", { size: 1, repeat: true }), n === 0 ? picture(dir + "when", { size: 1 }) : null]);
