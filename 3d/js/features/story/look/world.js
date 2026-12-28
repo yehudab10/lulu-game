@@ -13,7 +13,7 @@ uniform sampler2DArray surfC, surfN; varying vec3 vW, vN; varying vec4 vC; varyi
 #ifdef THING
 uniform vec4 uPr[6]; uniform vec2 uSeen; varying vec3 vP, vNp;
 #else
-uniform sampler2D lightMap; uniform vec4 uTop; uniform float uLampFit; varying vec2 vL;
+uniform sampler2D lightMap; uniform vec4 uTop; uniform float uLampFit; uniform vec2 uFall; varying vec2 vL;
 #endif
 void main() {
     vec3 n = normalize(vN), T, B; vec2 p;
@@ -31,7 +31,7 @@ void main() {
 #else
     /* big slow stains, so two metres never look like the next two */
     float big = vnoise(p * .55 + 7.) * .6 + vnoise(p * 1.7) * .4; alb *= .80 + .40 * big; float foot = smoothstep(.55, .0, vW.y + .25 * (vnoise(p * 2.3) - .5)) * step(a.y, .6); alb = mix(alb, alb * vec3(.62, .60, .56), foot * .7);
-    vec4 m = texture2D(lightMap, vL), l = m * m * uTop; vec3 fo = folk(vW, n); l.rg *= fo.x; L = around(N) * l.r * 1.05 * mix(.62, 1.06, cav); { float d0 = max(dot(n, uGlowDir) * .5 + .5, .15), d = max(dot(N, uGlowDir) * .5 + .5, 0.); L += uGlow * l.g * min(d / d0, 1.8) * mix(.7, 1.05, cav); }
+    vec4 m = texture2D(lightMap, vL), l = m * m * uTop; vec3 fo = folk(vW, n); l.rg *= fo.x; l.g *= uFall.y * smoothstep(uFall.x - .12, uFall.x + .75, vW.y + .10 * sin(vW.z * 3.1) + .05 * sin(vW.z * 9.7 + vW.x * 4.)); L = around(N) * l.r * 1.05 * mix(.62, 1.06, cav); { float d0 = max(dot(n, uGlowDir) * .5 + .5, .15), d = max(dot(N, uGlowDir) * .5 + .5, 0.); L += uGlow * l.g * min(d / d0, 1.8) * mix(.7, 1.05, cav); }
 #ifdef SUN
     /* (the sun's own layer: baked, so a door's shadow is as sharp from the road as from a step away; only people are added as they walk) */
     { float d0 = max(dot(n, uKeyDir), .05), d = max(dot(N, uKeyDir), 0.), sh = keyShade(vW, n) * fo.y; vec3 k = uKey * l.b * mix(.16, 1., sh); L += k * mix(1., clamp(d / d0, .25, 2.6), .8) * mix(.72, 1.04, cav); S += k * pow(max(dot(N, normalize(uKeyDir + V)), 0.), mix(8., 70., gloss)) * gloss * .22; }
