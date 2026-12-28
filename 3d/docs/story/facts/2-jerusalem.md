@@ -26,7 +26,7 @@ Everything with a place was opened for this file, except the few things listed u
 |---|---|
 | Whoever hasn't seen it never saw joy in his life | Mishnah Sukkah 5:1 (51a) |
 | It began when the first day of Yom Tov was over; then every night of Chol HaMoed. Not on Shabbos or Yom Tov | Sukkah 51a; Rambam, Lulav 8:12–13 |
-| Golden lamps with four bowls each, four ladders to each, four young Kohanim with jugs of oil | 5:2 (51a) |
+| Golden lamps with four bowls each, four ladders to each, four young Kohanim with jugs of oil ("yeladim"; Rashi: young men) | 5:2 (51a) |
 | 30 log each, 120 together; the lamps 50 amos high; the climb was marveled at | 52b |
 | Wicks from the Kohanim's worn-out trousers and belts | 5:3 (51a) |
 | **There wasn't a courtyard in Jerusalem that wasn't lit** | 5:3 (51a) |
@@ -64,10 +64,29 @@ Rabbi Yehoshua ben Chananya joins the two halves: a young Levi who doesn't sleep
 - A great crowd: Agrippa had the kidneys of the Pesach lambs counted, 1.2 million, and no lamb for fewer than ten people. [T] (Pesachim 64b) Josephus gives 256,500 lambs. (War VI.9.3) Historians believe neither number. [D]
 - Smell and sound: ketores as far as Yericho; a bride in Jerusalem needed no perfume (Yoma 39b); the great gate, Gevini the crier, the shofar (Tamid 3:8).
 
+## Which day of Sukkos
+
+Today's calendar reckoned back; the real months could be a day off.
+
+| | 1st day | 3rd | 4th | Shabbos in between |
+|---|---|---|---|---|
+| 60 | Monday | Wednesday | Thursday | 6th day |
+| 61 | Thursday | **Shabbos** | Sunday | 3rd day |
+| 62 | Thursday | **Shabbos** | Sunday | 3rd day |
+
+So a bakery at work, and lamps in the night after it, fit **the fourth day** in all three years.
+
+## The view
+
+- At sunrise the gold on the front flashed so that one had to look away; from afar the House looked like a mountain covered with snow, since what wasn't gold was very white. (War V.5.6) The front faces **east**: from the lower town, to the south, one sees it from the side.
+- The wind never bent the column of smoke. (Avos 5:5)
+- "Kerias hagever", the hour of the two trumpets: a rooster, or the crier. No chickens were kept in the city, so a rooster belongs outside it.
+
 ## A sukkah in the city
 
 - On roofs, in courtyards, in the squares. (Nechemiah 8:16) Of anything that grows (Sukkah 36b–37a, against Rabbi Yehudah).
 - **The people of Jerusalem let their beds down out of the windows, put schach over them and slept under it.** (Tosefta Sukkah 2:2) For a narrow street there's nothing better.
+- Two whole walls and a bit of a third are enough (Sukkah 6b), so one side may be open. Walls that an ordinary wind blows over don't count (23a): mats or cloths tied tight, top and bottom.
 - Free: women, small children. A boy who no longer needs his mother is obliged. Shammai opened the ceiling over his newborn grandson. (Sukkah 28a)
 - Queen Helena's sukkah, more than 20 amos high; the elders went in and out. In Lod. (Sukkah 2b)
 - **What a frum player sees at once:** a man may *eat* something small outside the sukkah, less than a kebeitzah, but not a piece of bread like half a loaf; and he may not even nap outside it. (Sukkah 26a–b)
@@ -101,9 +120,10 @@ Rabbi Yehoshua ben Chananya joins the two halves: a young Levi who doesn't sleep
 | before the siege | Jews fight Jews in three parties; **the stores of grain burn** | Gittin 56a; War V.1 |
 | Pesach | the city full of people from everywhere; then the army closes the ring | War V.3, VI.9.3 |
 | early summer | a wall round the whole city in three days, 39 furlongs, 13 forts, watches at night; now no more herbs either | War V.12.2, V.13.7 |
-| 17 Tammuz | the daily offering stops | Taanis 26b (Mishnah: five things on that day) |
+| 17 Tammuz | the daily offering stops, and with it the smoke that used to go up every morning | Taanis 26b (Mishnah: five things on that day); War VI.2.1, the same day |
+| late Tammuz | the Antonia next to Har HaBayis is torn down, the porches at that corner burn | War VI.2.1, VI.2.9 |
 | 8 Av | the gates of the courts are set on fire; the porches burn that day and the next | War VI.4.1–2 |
-| **9 Av, toward dark** | the House is lit, and burns all through the 10th; Rabbi Yochanan: I'd have set the fast on the 10th | Taanis 29a |
+| **9 Av, toward dark** | the House is lit, and burns all through the 10th (till sunset, Tosafos Rosh Hashana 18b); Rabbi Yochanan: I'd have set the fast on the 10th | Taanis 29a |
 | 10 Av, by day | the House is lit | War VI.4.5 |
 | some days later | the lower town burns "as far as Siloam", with Queen Helena's palace | War VI.6.3, VI.7.2 |
 | 8 Elul | the upper town falls | War VI.8.4–10.1 |
@@ -123,6 +143,10 @@ Only this, and only from Josephus, who stood outside (War VI.5.1):
 **Not found:** ash falling in the lower town, the wind on that night, the smell. Reasonable, and ours.
 
 Not for the game: what happened inside, what Titus did there (Gittin 56b), the killing.
+
+## Who was in the lower town that night
+
+- Shimon bar Giora's people held it. (War V.6.1) On the 10th the fighters driven off Har HaBayis pushed their way out into the city. (VI.5.1) **The Romans weren't in it yet**: they drove the others out and set it on fire some days later. (VI.6.3, VI.7.2) So a lane where a few armed men run past is right, one with soldiers isn't.
 
 ## Hunger
 
