@@ -11,14 +11,14 @@ export async function makeGap(L, ready) {
     // (a hand on a wall darkens it all around: without that it hangs in the air)
     const shade = (y, z, h, w) => { const g2 = new THREE.PlaneGeometry(w, h).rotateY(-Math.PI / 2), t = new THREE.Mesh(g2, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { k: { value: 0 } }, vertexShader: "varying vec2 q; void main() { q = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "precision mediump float; varying vec2 q; uniform float k; void main() { float r = length(q); if (r > 1.) discard; r = 1. - r; gl_FragColor = vec4(.035, .018, .008, k * r * r * (3. - 2. * r)); }" })); t.position.set(GAP[0] - 0.001, y, z); t.userData.noShadow = true; t.renderOrder = 6; root.add(t); return t; };
     const his = shade(GAP[1] + 0.07, GAP[2] - 0.155, 0.27, 0.19), hers = shade(GAP[1] - 0.065, GAP[2] + 0.005, 0.13, 0.17); let flat = 0, near = false;
-    const a = ready.get("meryt"), V = (x, y, z) => new THREE.Vector3(x, y, z), out = { k: 0 }; let on = false, gone = 0; a.led = true; a.obj.position.set(0.44, -0.20, GAP[2] + 0.085); a.obj.rotation.y = -Math.PI / 2; a.kneel = 1; a.lean = 0.95; ready.get("atara").onUpdate = dt => { gone += dt; };
+    const a = ready.get("meryt"), V = (x, y, z) => new THREE.Vector3(x, y, z), out = { k: 0 }; let on = false, gone = 0; a.led = true; a.obj.position.set(0.44, -0.20, GAP[2] + 0.085); a.obj.rotation.y = -Math.PI / 2; a.kneel = 1; a.lean = 0.95; ready.get("atara").onUpdate = dt => { gone += dt; if (on) { out.k = Math.min(1, out.k + dt * 0.45); a.update(dt); } };
     return {
         things: {}, over: a, get out() { return out.k; },
         /** Her hand: comes through as far as the wrist and lies on the lower edge. */
         hand() { if (on) return; on = true; a.arm("R", "reach", { slow: 0.7, grip: 0.18, thumb: 0.12, elbow: [-0.4, -1, 0.1], q: a.handTurn("R", [0, -0.12, 1], [0, -1, -0.1]), to: () => V(0.10 - 0.228 * out.k, GAP[1] - 0.020, GAP[2]) }); },
         /** (his, a hand's breadth away, flat on the wall) */
         beside(o) { near = true; o.arm("R", "reach", { slow: 0.5, grip: 0.04, thumb: 0.05, elbow: [-0.7, -0.6, -0.1], q: o.handTurn("R", [0.12, 0.99, 0.02], [0, -0.02, 1]), to: () => V(-0.140, GAP[1] - 0.005, GAP[2] - 0.165) }); },
-        draw() { const dt = Math.min(0.2, gone); gone = 0; if (on) out.k = Math.min(1, out.k + dt * 0.45); if (near) flat = Math.min(1, flat + dt * 0.7); his.material.uniforms.k.value = 0.62 * flat; hers.material.uniforms.k.value = 0.7 * out.k; a.hidden = !on; a.obj.visible = on; if (on) a.update(Math.max(dt, 1 / 60)); u.uLit.value = 1 - 0.75 * out.k; },
+        draw() { const dt = Math.min(0.2, gone); gone = 0; if (near) flat = Math.min(1, flat + dt * 0.7); his.material.uniforms.k.value = 0.62 * flat; hers.material.uniforms.k.value = 0.7 * out.k; a.hidden = !on; a.obj.visible = on; u.uLit.value = 1 - 0.75 * out.k; },
         dispose() { root.removeFromParent(); g.dispose(); m.material.dispose(); for (const t of [his, hers]) { t.geometry.dispose(); t.material.dispose(); } },
     };
 }
