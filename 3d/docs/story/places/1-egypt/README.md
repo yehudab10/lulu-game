@@ -20,7 +20,7 @@ One row of seven mud-brick houses, two of them with an inside, a field of broken
 
 | Scene | Place |
 |---|---|
-| 1 | Atara's room: the lamb by Hadas's mat, the bowl, the bundle, Chanan in the back door |
+| 1 | Atara's room: the lamb by Noa's mat, the bowl, the bundle, Uri in the back door |
 | 2 | the stubble; Meryt's black strip beyond the low bank; home the long way, around the row's east end |
 | 3 | THE WALL at the patch, both sides (`dollhouse`: the wall cut open, she left, Meryt right) |
 | 4 | the drill by THE WALL; eight long steps from door to door; Meryt's chest |

@@ -22,9 +22,9 @@ One room each, the same room twice, the second one mirrored; between them THE WA
 | Atara's | Size | | Meryt's |
 |---|---|---|---|
 | **THE BOWL**, wood, wide, one crack sewn with cord | 80 x 55 x 22 cm | goes on the road in her arms | a dish, 26 cm |
-| **THE BUNDLE**, thirty years tied: linen gone gray, a knot like a fist | 50 cm | Hadas's chair | **THE CHEST**, plain boards, 70 x 45 x 42 cm; one thing in it |
-| Grandpa's bench of mud brick, his mat on it (such benches were found (1)) · Hadas's mat · the mats of the others | 1.8 x 0.72 x 0.35 · 1.25 x 0.65 | reeds, edges worn | the one mat, 1.5 x 1.3 |
-| the lamb's straw at the foot of Hadas's mat, the rope tied to the mat | 85 cm | from scene 5 on **a round hollow, and nobody in it** | |
+| **THE BUNDLE**, thirty years tied: linen gone gray, a knot like a fist | 50 cm | Noa's chair | **THE CHEST**, plain boards, 70 x 45 x 42 cm; one thing in it |
+| Grandpa's bench of mud brick, his mat on it (such benches were found (1)) · Noa's mat · the mats of the others | 1.8 x 0.72 x 0.35 · 1.25 x 0.65 | reeds, edges worn | the one mat, 1.5 x 1.3 |
+| the lamb's straw at the foot of Noa's mat, the rope tied to the mat | 85 cm | from scene 5 on **a round hollow, and nobody in it** | |
 | grinding stone on a mud block | 50 x 60 x 38 cm | | the same, clean and dry |
 | water jar behind the stair, red clay | 75 cm | | the same |
 | a nail for the brick mold | 1.6 m up | | nails, and nothing on them |
@@ -40,7 +40,7 @@ From inside, at a child's height, against the red sky (`door_in`); from the alle
 
 ## The meal in scene 6
 
-A low board, 85 x 60 x 22 cm, on a mat in the middle of the room; the other mats are rolled up. Six people stand round it (Atara, Chanan, Grandpa, Hadas, the woman from the stubble and her husband) with 80 cm each: room for a staff in one hand and a piece of bread in the other. On it the lamp, three flat breads with black spots, a bunch of green leaves, and the meat **as pieces in their hands and in a dish, never the animal**.
+A low board, 85 x 60 x 22 cm, on a mat in the middle of the room; the other mats are rolled up. Six people stand round it (Atara, Uri, Grandpa, Noa, the woman from the stubble and her husband) with 80 cm each: room for a staff in one hand and a piece of bread in the other. On it the lamp, three flat breads with black spots, a bunch of green leaves, and the meat **as pieces in their hands and in a dish, never the animal**.
 
 ## Nobody gets stuck
 

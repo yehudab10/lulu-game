@@ -17,12 +17,12 @@ Made by `look_room.py` from the table, in the coordinates of `3d/blender/story/h
 | Thing | x' | z' | wide x deep x high |
 |---|--:|--:|---|
 | stairs: mud stair to the roof along the west wall, eleven steps, foot to the south | 1.9 | 2.67 | 0.75 x 3.0 x 2.55 |
-| mat_hadas: Hadas's mat, her head to the north | 0.93 | 3.32 | 0.65 x 1.25 x 0.04 |
+| mat_hadas: Noa's mat, her head to the north | 0.93 | 3.32 | 0.65 x 1.25 x 0.04 |
 | lambstraw: the lamb's straw at the foot of her mat; the rope is tied to the mat, 1.5 m. From scene 5: a round hollow in it | 0.83 | 2.17 | 0.85 x 0.85 x 0.05 |
 | bowl: THE BOWL: wide, wood, for dough; the baby sleeps in it (morning, and again in scene 6). At noon by the patch | -0.17 | 0.47 | 0.8 x 0.55 x 0.22 |
 | hearth: a low clay ring in the floor, stepped over; flat stones in it. Near the patch: the stone falls on its edge (scene 7) | -1.02 | 2.92 | 0.6 x 0.6 x 0.08 |
 | mat_grandpa: Grandpa's bench of mud brick with his mat on it, along the back wall: he lies and sits on it | -1.27 | 4.85 | 1.8 x 0.72 x 0.35 |
-| bundle: THE BUNDLE: thirty years old, Hadas's chair, everyone walks around it | -1.92 | 3.67 | 0.5 x 0.5 x 0.45 |
+| bundle: THE BUNDLE: thirty years old, Noa's chair, everyone walks around it | -1.92 | 3.67 | 0.5 x 0.5 x 0.45 |
 | mats: the mats of the others; rolled up when they eat | -1.17 | -0.93 | 1.5 x 1.2 x 0.04 |
 | jar: the water jar, behind the stair | 1.88 | 4.72 | 0.5 x 0.5 x 0.75 |
 | quern: grinding stone on a mud block, under the window's edge | -1.95 | -1.51 | 0.5 x 0.6 x 0.38 |
@@ -69,15 +69,15 @@ Made by `look_room.py` from the table, in the coordinates of `3d/blender/story/h
 | Spot | Scene | x' | z' | turn' | who |
 |---|---|--:|--:|--:|---|
 | lamb | 1 | 0.18 | 1.07 | 270 | Tomorrow, the lamb, with the stone in his mouth |
-| hadas_lamb | 1 | -0.62 | 1.12 | 90 | Hadas in front of him, both hands out |
+| hadas_lamb | 1 | -0.62 | 1.12 | 90 | Noa in front of him, both hands out |
 | atara_lamb | 1 | -0.02 | 0.12 | 0 | Atara's hand comes in from the side |
 | grandpa_mat | 1 | -1.27 | 4.82 | 270 | Grandpa on his back, sandals on his chest |
 | bowl_morning | 1 8 | -0.17 | -0.13 | 0 | at the bowl: the baby in it (1), the dough (8) |
-| chanan_door | 1 | 0.93 | 5.02 | 0 | Chanan in the back door, the mold under his arm |
+| chanan_door | 1 | 0.93 | 5.02 | 0 | Uri in the back door, the mold under his arm |
 | atara_chanan | 1 | -0.07 | 4.12 | 45 | Atara behind him |
 | bundle_atara | 1 | -1.27 | 3.62 | 270 | Atara at the bundle |
-| hadas_bundle | 1 6 | -1.92 | 3.67 | 90 | Hadas on it: her chair, and her bed in scene 6 |
-| lamb_mat | 1 2 | 0.83 | 2.17 | 270 | the lamb tied to the foot of Hadas's mat, looking after them |
+| hadas_bundle | 1 6 | -1.92 | 3.67 | 90 | Noa on it: her chair, and her bed in scene 6 |
+| lamb_mat | 1 2 | 0.83 | 2.17 | 270 | the lamb tied to the foot of Noa's mat, looking after them |
 | bowl_noon | 3 | -1.02 | 0.52 | 180 | THE BOWL at noon, within reach of her foot |
 | ear | 3 7 | -1.87 | 1.37 | 270 | Atara against THE WALL at the patch |
 | grandpa_ear | 3 | -1.87 | 2.12 | 270 | Grandpa, when he has got there |
@@ -85,19 +85,19 @@ Made by `look_room.py` from the table, in the coordinates of `3d/blender/story/h
 | lamb_noon | 3 | -0.42 | -1.38 | 270 | the lamb in a strip of sun |
 | drill_grandpa | 4 | -1.82 | 2.12 | 90 | Grandpa holds the stone, back to THE WALL |
 | drill_atara | 4 | -1.02 | 2.07 | 270 | Atara with the bow |
-| drill_hadas | 4 | -1.32 | 1.22 | 315 | Hadas on her stomach, her nose almost in the dust |
-| rope_hadas | 5 | 0.23 | 2.07 | 40 | Hadas with the rope in her fist |
+| drill_hadas | 4 | -1.32 | 1.22 | 315 | Noa on her stomach, her nose almost in the dust |
+| rope_hadas | 5 | 0.23 | 2.07 | 40 | Noa with the rope in her fist |
 | rope_atara | 5 | -0.37 | 2.47 | 130 | Atara's hand around it |
-| rope_chanan | 5 | 0.83 | 2.97 | 215 | Chanan squats down; then out at the back with the lamb |
-| door_hadas | 5 | -0.02 | -0.23 | 145 | Hadas behind him, looking |
+| rope_chanan | 5 | 0.83 | 2.97 | 215 | Uri squats down; then out at the back with the lamb |
+| door_hadas | 5 | -0.02 | -0.23 | 145 | Noa behind him, looking |
 | bread | 5 | -0.42 | 2.52 | 280 | kneading a small lump, onto the hot stones |
 | cloth | 5 | 0.03 | 0.37 | 180 | the cloth on the floor |
 | pack_atara | 5 | 0.78 | 1.12 | 200 | Atara packing |
 | grandpa_sits | 5 8 | -1.12 | 4.47 | 180 | Grandpa sitting on the edge of the bench, the sandals in his lap (the pose brings its own seat height) |
-| sandals_atara | 5 8 | -1.02 | 3.52 | 0 | Atara kneeling in front of him; in 8 Hadas and her strap |
-| meal1 | 6 | 0.63 | 0.77 | 270 | round the board: Chanan |
+| sandals_atara | 5 8 | -1.02 | 3.52 | 0 | Atara kneeling in front of him; in 8 Noa and her strap |
+| meal1 | 6 | 0.63 | 0.77 | 270 | round the board: Uri |
 | meal2 | 6 | 0.13 | 1.57 | 215 | Atara |
-| meal3 | 6 | -0.87 | 1.57 | 145 | Hadas |
+| meal3 | 6 | -0.87 | 1.57 | 145 | Noa |
 | meal4 | 6 | -1.37 | 0.77 | 90 | Grandpa, leaning; barefoot |
 | meal5 | 6 | -0.87 | -0.03 | 35 | the woman from the stubble |
 | meal6 | 6 | 0.13 | -0.03 | 325 | her husband |
@@ -106,6 +106,6 @@ Made by `look_room.py` from the table, in the coordinates of `3d/blender/story/h
 | night_bowl | 6 7 | -1.12 | 0.52 | 270 | THE BOWL, the baby in it, eyes open |
 | guest_woman_night | 6 7 | -0.82 | -0.93 | 0 | the two guests asleep on the mats by the window, in a corner of their own |
 | guest_man_night | 6 7 | -1.42 | -0.78 | 0 | her husband |
-| chanan_night | 6 7 | 0.63 | 4.37 | 270 | Chanan asleep sitting up, his back to the back door |
+| chanan_night | 6 7 | 0.63 | 4.37 | 270 | Uri asleep sitting up, his back to the back door |
 | knock_in | 7 | 1.03 | -1.18 | 180 | Atara behind the front door |
 | senbi_inside | 7 | -1.87 | 1.37 | 90 | Senbi beside Grandpa, at the patch, if she lifts the bar |

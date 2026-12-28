@@ -6,7 +6,7 @@ const look = (light, her, people, cam, pose, piece = "row") => ({ piece, light, 
 const ROUND = { chanan: "meal1", hadas: "meal3", grandpa: "meal4", woman: "meal5", man: "meal6" };
 const script = {
     first: "inside", her: { name: "Atara", color: "#b5a68a" },
-    cast: { grandpa: { name: "Grandpa", color: "#a79c8a" }, hadas: { name: "Hadas", color: "#c2a878", h: 1.12 }, chanan: { name: "Chanan", color: "#8f8368", h: 1.76 }, meryt: { name: "Meryt", color: "#9a8f86" }, senbi: { name: "Senbi", color: "#8d9087", h: 1.36 }, lamb: { name: "Tomorrow", color: "#ece6d8", h: 0.5 }, woman: { name: "A woman", color: "#a3947c" }, man: { name: "A man", color: "#94866a", h: 1.72 }, man2: { name: "A man", color: "#877a62", h: 1.7 }, man3: { name: "A man", color: "#a0906f", h: 1.74 }, woman2: { name: "A woman", color: "#8d8270" } },
+    cast: { grandpa: { name: "Grandpa", color: "#a79c8a" }, hadas: { name: "Noa", color: "#c2a878", h: 1.12 }, chanan: { name: "Uri", color: "#8f8368", h: 1.76 }, meryt: { name: "Meryt", color: "#9a8f86" }, senbi: { name: "Senbi", color: "#8d9087", h: 1.36 }, lamb: { name: "Tomorrow", color: "#ece6d8", h: 0.5 }, woman: { name: "A woman", color: "#a3947c" }, man: { name: "A man", color: "#94866a", h: 1.72 }, man2: { name: "A man", color: "#877a62", h: 1.7 }, man3: { name: "A man", color: "#a0906f", h: 1.74 }, woman2: { name: "A woman", color: "#8d8270" } },
     things: {},
     scenes: {
         inside: walk("row", "early", "atara_lamb", ["bowl_morning", "bundle_atara", "lamb_mat", "atara_chanan", "straw_start"], "field"),
