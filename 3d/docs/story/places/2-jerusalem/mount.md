@@ -54,7 +54,7 @@ The ground, walls, spots and cameras are in `mount.json`; `mountwalk/ground.js` 
 ## For the engine
 
 - **Files:** `shapes.glb` = everything, for the day and for the stairs by night; `court.glb` = the women's court, the Azarah and the House alone, for the night of the lamps (0.34 MB); `far.glb`.
-- **The crowd**, in `mount.json`: `throng: [{ id, x0, z0, x1, z1, y, n, face, night }]`: how many when it's full, which way they look; `y` null = by the ground (stairs). `aisles: [[x, z, x, z, half the width]]` = nobody stands there; that's her way. `dance` = the free round in the middle by night. Nobody in a `solid`. In all about 5,600 by day, 1,400 by night.
+- **The crowd**, in `mount.json`: `throng: [{ id, x0, z0, x1, z1, y, n, face, night }]`: how many when it's full, which way they look; `y` null = by the ground (stairs). `aisles: [[x, z, x, z, half the width]]` = nobody stands there; that's her way. `dance` = the free round in the middle by night. Nobody in a `solid`. In all about 6,300 by day, 1,250 by night.
 - `ladders: [{ lamp, foot, top }]`, sixteen of them, for whoever climbs. Elazar's: the second.
 - The stage's camera has to see 500 m, and in the gate she looks up 55 degrees.
 
