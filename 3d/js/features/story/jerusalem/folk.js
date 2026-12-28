@@ -1,0 +1,34 @@
+// features/story/jerusalem/folk.js — THE PEOPLE OF JERUSALEM'S STREETS, those without a name: the feast in the lane and on the big street, and those on the roofs in the night of the ninth, turned to the mountain, the men with their mantles
+// drawn over their heads (Moed Katan 15a). One draw (look/crowd.js; made by 3d/blender/story/crowd_jerusalem.py from places/2-jerusalem/clothes.png). Married women covered, grown men some, boys never; nobody can tell by it who is who.
+//   const c = folk({ n, path, speed, wide, y, low }) → what a chapter's crowd is for the stage: { obj, n, eye, near, update, dispose } · const r = onRoofs(blocks, { low, hide }) → { obj, update, dispose }
+import * as THREE from "three";
+import { again } from "../net.js";
+import { U, moment } from "../look/light.js";
+const FILE = new URL("../../../../assets/story/people/crowd_jerusalem.crowd", import.meta.url).href, rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// who walks there, in this order, again and again: families, not a parade
+const FEAST = [["woman"], ["man_mantle"], ["girl", 0.98], ["oldman_mantle"], ["woman_cloak"], ["boy", 0.95], ["man_cloth"], ["woman"], ["youth"], ["man_cloth_mantle"], ["oldwoman"], ["girl", 1.1], ["man"], ["woman"], ["oldman_cloth"], ["boy", 0.85], ["woman_cloak"], ["man_mantle"], ["woman"], ["oldman"]];
+const NIGHT = [["man_hood"], ["oldman_hood"], ["woman_night"], ["man_hood"], ["man_hood"], ["woman_night"], ["man_hood"], ["boy", 0.95], ["oldman_hood"], ["woman_night"], ["man_hood"]];
+/** The light they stand in, as the streets around them are painted (look/town.js › LIGHT). */
+const AIR = {
+    day: { up: ["#a9bcdc", 0.86], low: ["#d8c6a6", 0.72], ground: ["#c0a67c", 0.62], glow: ["#000000", 0], glowDir: [0.8, 0.44, 0.41], key: ["#ffdca6", 3.0], keyDir: [0.80, 0.44, 0.41], fill: ["#d8c0a0", 0.12], fog: ["#cfc9bd", 0.62], fogD: 0.0045, expo: 1.0, lift: [0.006, 0.006, 0.009], gain: [1.02, 1, 0.98], sat: 1.02, con: 1.04 },
+    dust: { up: ["#a8a498", 0.72], low: ["#b8a27a", 0.62], ground: ["#a08a62", 0.5], glow: ["#000000", 0], glowDir: [-0.88, 0.42, 0.22], key: ["#ffd08a", 2.2], keyDir: [-0.88, 0.42, 0.22], fill: ["#c8b088", 0.10], fog: ["#c0a878", 0.55], fogD: 0.0085, expo: 1.0, lift: [0.006, 0.006, 0.006], gain: [1.02, 1, 0.96], sat: 0.9, con: 1.04 },
+    burning: { up: ["#2a1626", 0.30], low: ["#3a1c1c", 0.26], ground: ["#2a1810", 0.16], glow: ["#ff7a30", 0.34], glowDir: [0.60, 0.24, -0.76], key: ["#ff8a40", 1.5], keyDir: [0.60, 0.24, -0.76], fill: ["#7a4630", 0.05], fog: ["#5a2414", 0.22], fogD: 0.0036, expo: 1.1, lift: [0.006, 0.004, 0.006], gain: [1.02, 1, 0.98], sat: 1, con: 1.05 },
+};
+/** Who stands in the street's light: its colors, and the shadow of its houses. sun = town.sun or null */
+export function airOf(kind, sun) { moment(AIR[kind]); U.uLampC.value.forEach(c => c.set(0, 0, 0)); U.uTread.value.x = 0; U.uShadowOn.value = 0; if (sun) { U.uShadow.value = sun.texture; U.uShadowM.value.copy(sun.clip); U.uShadowPx.value = sun.px; U.uShadowOn.value = 1; } }
+const load = o => again(() => import("../look/crowd.js")).then(m => m.loadCrowd(FILE, { shadow: false, shod: true, ...o }));
+export function folk({ n = 40, path, speed = 0.7, wide = 2.4, seed = 7, y: ground = () => 0, low = false }) {
+    n = low ? Math.min(n, 30) : n; const obj = new THREE.Group(), legs = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1])), all = legs.reduce((a, b) => a + b, 0); let C = null, gone = false, eye = null;
+    // each has a place in the stream; a child goes close behind the one before
+    const W = Array.from({ length: n }, (_, i) => { const [kind, size = 1] = FEAST[(i + seed) % FEAST.length], child = kind === "boy" || kind === "girl"; return { kind, size, s: (i - (child ? 0.35 : 0) + 0.5 * rnd(i + seed)) / n * all, off: ((i * 0.618 + 0.2 * rnd(i * 3)) % 1 - 0.5) * wide, v: 0.90 + 0.18 * rnd(i * 5 + seed), f: null }; });
+    const at = w => { let s = w.s, k = 0; while (k < legs.length - 1 && s > legs[k]) s -= legs[k++]; const a = path[k], b = path[k + 1], q = s / legs[k], dx = (b[0] - a[0]) / legs[k], dz = (b[1] - a[1]) / legs[k]; return [a[0] + (b[0] - a[0]) * q - dz * w.off, a[1] + (b[1] - a[1]) * q + dx * w.off, dx, dz]; };
+    const put = first => { for (const w of W) { const f = w.f; if (!f) continue; const [x, z, dx, dz] = at(w), h = Math.atan2(dx, dz); let d = h - f.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); f.ry = first ? h : f.ry + d * 0.08; f.x = x; f.z = z; f.y = ground(x, z, 0); /* (whoever would stand in the lens isn't there) */ if (eye && Math.hypot(x - eye.x, z - eye.z) < 1.7) f.y = -60; f.sp = speed * w.v; } };
+    load({ max: n }).then(c => { if (gone) return c.dispose(); C = c; obj.add(c.obj); W.forEach((w, i) => { w.f = c.add(w.kind, { size: w.size, seed: i * 2.37 + seed }); w.f.led = true; w.f.ph = rnd(i * 9); }); put(true); c.update(0); }).catch(e => console.warn("[story] the crowd:", e));
+    return { obj, n, /** (not before they are there) */ get ready() { return !!C; }, eye(p) { eye = p; if (C) { put(true); C.update(0); } }, near(x, z) { let best = null; for (const w of W) { const [wx, wz, dx, dz] = at(w), d = Math.hypot(wx - x, wz - z); if (!best || d < best.d) best = { d, dx, dz }; } return best; }, update(dt) { for (const w of W) w.s = (w.s + speed * w.v * dt) % all; if (C) { put(); C.update(dt); } }, dispose() { gone = true; obj.removeFromParent(); if (C) C.dispose(); } };
+}
+/** Two or three to a group, no rows; somebody leans on somebody. All turned one way. */
+export function onRoofs(blocks, { low = false, toward = [0.62, -0.78] } = {}) {
+    const obj = new THREE.Group(), R = blocks.filter(b => /^roofs\d/.test(b.id)), max = low ? 40 : 64, face = Math.atan2(toward[0], toward[1]); let C = null, gone = false; obj.name = "roofs"; obj.visible = false;
+    load({ max }).then(c => { if (gone) return c.dispose(); C = c; obj.add(c.obj); let i = 0; for (let g = 0; i < max && g < 90; g++) { const b = R[(g * 5) % R.length], t = (b.turn || 0) * Math.PI / 180, u = (rnd(g * 3 + 1) - 0.5) * (b.w - 1.6), v = (rnd(g * 7 + 2) - 0.75) * (b.d - 1.4) * 0.6, m = 1 + Math.floor(rnd(g * 11) * 2.7); for (let k = 0; k < m && i < max; k++, i++) { const a = u + (k - (m - 1) / 2) * (0.46 + 0.16 * rnd(i)), e = v + (rnd(i * 5) - 0.5) * 0.5, [kind, size = 1] = NIGHT[i % NIGHT.length], f = c.add(kind, { size, seed: i * 1.9 + 3, x: b.x + a * Math.cos(t) + e * Math.sin(t), z: b.z - a * Math.sin(t) + e * Math.cos(t), y: b.y + b.h, ry: face + (rnd(i * 3) - 0.5) * 0.35 }); f.stand({ face: f.ry }); if (kind !== "boy") f.lean = 0.02 + 0.10 * rnd(i * 13); } } c.update(0); }).catch(e => console.warn("[story] on the roofs:", e));
+    return { obj, update(dt) { if (C && obj.visible) C.update(dt); }, dispose() { gone = true; obj.removeFromParent(); if (C) C.dispose(); } };
+}
