@@ -361,6 +361,8 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
     signs, map pins, HUD icons, button glyphs are drawn (SVG / a canvas texture / a model) in the game's style. The
     shared icon set is `3d/js/core/icons.js` (branch `ci/icons`; style page `3d/docs/ui-style.md`) — use it once it's
     on main; until then draw yours to that page. Emoji stay only inside characters' chat lines and jokes.
+    **Look first, then build** (owner 2026-12-28): before a bigger piece of graphics work, see how others do it well now and
+    which free tools and textures help. CC0 textures, licensed code only; how + the list: `3d/docs/story/free-graphics.md`.
     (b) **Show, don't write.** No paragraphs on screen. A card says one short line and shows the thing; a rule is
     learnt by doing it; a state is a picture / a colour / a motion on the thing itself, not a sentence about it.
     (c) **Nothing pops, nothing stands like a post.** Panels and prompts ease in and out, buttons answer a press,

@@ -2,20 +2,24 @@
 
 *For the sound session, the engine and the owner. What every toy does: [`1-fun.md`](1-fun.md), [`action.md`](action.md). Everything that isn't mentioned here stays word for word as it is in [`1-egypt-v2.md`](1-egypt-v2.md) and in `egypt2/script.js`.*
 
-## Changed since 45f8857ef
+## Changed since 402e9aaca (the check of `awe.md`)
 
-*Numbers stay as they were; new lines have the next free number.*
+*Four lines we already have said more than the sources carry, or no longer fit the hail. They are **changed recordings**, C1 to C4.*
 
-| | |
-|---|---|
-| **New** | W29 (Paser), W30 (Noa), between W15 and W16 |
-| **Out** | F11, R5 |
-| **Same words, played differently** | R6 (comes as soon as she has her) · R7 to R9 (much later on the road, after a long walk without a word) · T3 (her hand in the hole, not her whole arm) · the hand that night (the hands meet inside the wall) |
-| **Speak again** | nothing |
+| No. | Who | Line | Instead of | How |
+|---|---|---|---|---|
+| C1 | LULU | Frogs. Hail. Three days of dark. Everywhere but where we lived. | "Everywhere but in our houses." (`straw`) | as before |
+| C2 | ATARA | I know. I'm the one who picked it up. Everybody else chased us off. | "I know. I'm the one who picked it up." (`straw`, after "My mother used to drop straw here on purpose…") | the second half is a plain fact, no reproach |
+| C3 | MERYT | We had frogs in the bread. We had hail on the barley. And now you want my SILVER? | "We had hail." (`asked`) | as before |
+| C4 | MERYT | With the hail I brought him in. And he was fine. | "I didn't believe the other things either. And they all happened." (`knock`, after "You heard what they're saying about tonight.") | quick, practical; she's giving a reason. No tears |
+
+**On the sources page,** at `wall`, under "Ours", said in full: "That two families pushed their babies through the wall to each other. We found no Egyptian who hid one of ours, apart from Pharaoh's daughter." At `straw`: "That one kind woman dropped straw. What's written is that they were beaten in the fields (Lekach Tov 5:12)." At `knock`: "Egyptians who were afraid brought their firstborn to one of Israel that night, and it didn't help (Shemos Rabbah 18:2)."
+
+**Before that, since 45f8857ef:** new W29, W30 · out F11, R5 · played differently R6, R7 to R9, T3, the hand that night.
 
 ---
 
-- **119 recordings, 546 words.** Paser has 17 of them (one playing hears 16 at most) and Meryt 5. Whoever skips everything hears about 45 of the new lines.
+- **119 new recordings, 546 words,** and the four changed ones above (54 words). Paser has 17 of them (one playing hears 16 at most) and Meryt 5. Whoever skips everything hears about 45 of the new lines.
 - Lines marked **°** go first if that's too many.
 - A line in a toy has one row on a phone: at most 32 characters. **CAPITALS** = loud or heavy. "…" = a pause.
 - **Never the same line twice in a row.** Two reactions take turns. If somebody's still talking, the smaller line is dropped, not queued.
@@ -253,7 +257,8 @@ The Egyptians who push aren't cheerful and aren't cruel: they're burying their c
 | | "Again?" · "Yes." · "And when they came to us?" · "Back again. Sssst." · "Wasn't she scared?" · "She said she was too tired. That baby kept the whole street up." | **out** |
 | | "You didn't say no." | **always** now; there's no breath to hold any more |
 | `noon` | "Well. Now that I'm down here anyway." | only if M8 doesn't come |
-| `knock` | everything | word for word |
+| `straw`, `asked` | one line in each, two in `straw` | **changes:** C1 to C3 |
+| `knock` | "I didn't believe the other things either. And they all happened." | **changes:** C4. Everything else word for word |
 | `last` | "Come here. Let's see if it still works." to Lulu's sentence | **moves** behind the sea |
 
 **Against the samples in [`1-fun.md`](1-fun.md):** "Something came through my wall. It was an onion." is now the frog (M4), because the frog's there whether she plays or not. "Not one scratch" has moved from the hiding to the chase, so everybody hears it. Noa's line on the road about her mother's hiding is out: it comes at the sea (1.9), where it counts.
