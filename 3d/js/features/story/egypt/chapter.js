@@ -1,4 +1,5 @@
 // features/story/egypt/chapter.js — CHAPTER 1, Atara (3d/docs/story/script/1-egypt.md, on ci/story-script). Being built: played from its first line to its last, in gray: gray boxes for the room, gray people, the script's own words. What comes from the places and look sessions takes the place of these, piece by piece.
+import { again } from "../net.js";
 import { brushed } from "./brush.js";
 import * as THREE from "three";
 import { tablePiece } from "../table.js";
@@ -29,7 +30,7 @@ export default {
     id: "egypt", folder: "egypt", title: "Atara", from: FROM, opening: "A room, before it is light.", script,
     soon: { title: "What is told, and what is ours", text: ["Atara, her father, Hadas, Chanan, Meryt and Senbi are made up. So is the row of houses with one wall between them, and so is a lamb called Tomorrow.", "The night is told in the book of Shemos, chapter 12. That's where the lamb is, the door, the shoes, the bitter leaves, and the dough that had no time.", "That some men had left thirty years too early is told in the Gemara (Sanhedrin 92b, with Rashi). That Egyptians brought their eldest into Jewish houses that night, and that it didn't help them, is told in a midrash (Shemos Rabbah 18:2). What we made of it is ours."] },
     // the scenes that have their real look already (real.js); all the others are gray, and the story goes from one to the other by itself
-    real: { scenes: { tomorrow: "dawn", straw: "field", asking: "drill", street: "day", asked: "day", wall: "wall", rope: "late", strokes: "evening", cloth: "evening", shoes: "evening", meal: "supper", awake: "night", knock: "night", lentils: "night", bread: "bread", noon: "morning", step: "morning", meryt: "morning", road: "morning", last: "morning" }, make: async (gray, set) => (await import("./real.js")).real(gray, set, { spots: ALSO, solids: walls }) },
+    real: { scenes: { tomorrow: "dawn", straw: "field", asking: "drill", street: "day", asked: "day", wall: "wall", rope: "late", strokes: "evening", cloth: "evening", shoes: "evening", meal: "supper", awake: "night", knock: "night", lentils: "night", bread: "bread", noon: "morning", step: "morning", meryt: "morning", road: "morning", last: "morning" }, make: async (gray, set) => (await again(() => import("./real.js"))).real(gray, set, { spots: ALSO, solids: walls }) },
     // One piece: the alley, both houses inside, the path, the stubble, where the road begins (assets/story/egypt/row.json is the places session's table; copy it again when theirs changes).
     pieces: { row: row() },
     lights: {

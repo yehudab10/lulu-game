@@ -1,6 +1,7 @@
 // PICTURES THAT STAY SMALL ON THE CARD: 1 byte a pixel instead of 4, no decoder to download. A worker joins colour + "how open" (two small .webp), makes the smaller
 // sizes and packs every 4 × 4 block for this chip: ETC2 (every iPhone and Android since 2014) or DXT5 (computers). The block packers are the game's own (artblock/squeeze.js);
 // they are copied, not imported, because the story loads nothing from outside its folder. No format, no worker → the plain picture.
+import { need } from "../net.js";
 import * as THREE from "three";
 /* c8 ignore start — runs inside the worker */
 function workerCode() {
@@ -64,7 +65,7 @@ const busy = new Map(); let queue = Promise.resolve();
 function packed(base, size, layers, a, b, kind) {
     const key = new URL(base, location.href).href + `?${kind}-${size}-${layers}-${a.size}-${b.size}`; if (busy.has(key)) return busy.get(key); const p = (async () => { const k = await kept(key); if (k && k.kind === kind) { PACK.kept++; return k.mips; } const t0 = performance.now(), r = await (queue = queue.catch(() => 0).then(() => ask({ a, b, kind, size, layers }))); PACK.ms.push(Math.round(performance.now() - t0)); const copy = r.mips.map(m => ({ ...m, data: m.data.slice() })); keep(key, kind, copy); return r.mips; })(); busy.set(key, p); p.finally(() => busy.delete(key)); return p;
 }
-const blob = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.blob(); }, pair = base => Promise.all([blob(base + ".webp"), blob(base + "a.webp")]);
+const blob = async u => (await need(u)).blob(), pair = base => Promise.all([blob(base + ".webp"), blob(base + "a.webp")]);
 /** done ahead of time, while she's busy somewhere else: nothing goes to the card, the result waits in the store */
 export async function prepare(bases, { size = 1, layers = 1 } = {}) { if (!PACK.kind) return; for (const u of bases) { const [a, b] = await pair(u); await packed(u, size, layers, a, b, PACK.kind).catch(() => 0); } }
 /* WHAT CAN COME A MOMENT LATER: how a fold or a wall is rough isn't needed to stand in the doorway. A picture asked for with late: true is a smooth one of a single point at first, and is only fetched when somebody says so (release) */

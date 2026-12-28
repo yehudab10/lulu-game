@@ -1,6 +1,7 @@
 // A STREET FULL OF PEOPLE: up to 250 figures of 400 to 650 triangles in ONE draw (one more for the dark under their feet). No skeleton: a row of numbers each, read by the vertex shader.
 //   const c = await L.crowd({ max: 40 });  const w = c.add("wife", { x, z, ry, tints: { main: "#6b4a3a" } });  w.walk([[x, z], [x, z]], { speed: 1.1, loop: true });  w.stand({ face: ry });
 // Kinds: wife cloak old man villager clerk girl maid. The same bodies and faces for everybody; `patch: true` (kind cloak) sews the red patch on. Made by 3d/blender/story/crowd.py.
+import { need } from "../net.js";
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON, LIGHT } from "./glsl.js";
@@ -26,7 +27,7 @@ void main() {
 const FRAG = `precision highp float; ${COMMON} varying vec3 vW, vN, vA, vL, vK; varying float vD;
 void main() { vec3 n = normalize(vN), L = vL + vK * keyShade(vW, n); /* a low sun behind them finds every edge: hair, a shoulder, the rim of a sleeve */ { vec3 V = normalize(cameraPosition - vW); float s = max(dot(-V, uKeyDir), 0.), e = 1. - abs(dot(n, V)); if (s > .3) L += uKey * (e * e * e * 1.15 + .05) * smoothstep(.3, 1., s) * mix(.35, 1., keyShade(vW, n)); } float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; gl_FragColor = vec4(develop(haze(vA * L, vW, vD)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; }`;
 export async function loadCrowd(url, { max = 40, defines = {}, shadow = true } = {}) {
-    const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, 8 + n + o, len); };
+    const b = await (await need(url)).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, 8 + n + o, len); };
     const rows = new Float32Array(max * ROW * 4), tex = new THREE.DataTexture(rows, ROW, max, THREE.RGBAFormat, THREE.FloatType), rowsU = { value: tex }, all = [], g = new THREE.BufferGeometry(); tex.needsUpdate = true;
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, uRows: rowsU } }), mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.userData.noShadow = !shadow;
     if (shadow) mesh.userData.depth = new THREE.ShaderMaterial({ vertexShader: `uniform float uTime; ${MOVE} void main() { move(); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`, fragmentShader: "void main() { gl_FragColor = vec4(1.); }", side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2, uniforms: { uRows: rowsU, uTime: U.uTime } });

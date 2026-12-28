@@ -1,5 +1,6 @@
 // features/story/stage.js — 📖 THE STAGE: one renderer, one map at a time. A map is put up from its chapter.js, played by run.js, and taken down whole before the next one is asked for.
 // What a chapter may use is `G` below (3d/docs/story/ENGINE.md). Nothing of the open world is on this page: no coins, no law, no friends, no clock of its own that runs on.
+import { again as insist } from "./net.js";
 import * as THREE from "three";
 import { input, updateInput, bindTouch, rumble } from "../../input.js";
 import { ledger } from "./ledger.js";
@@ -159,7 +160,7 @@ async function go(id, stood = null) {
     try {
         if (!MAPS[id]) throw new Error(`no map "${id}"`); if (!stood) { S.at = { map: id }; write(); } fadeAt = fadeTo = 1; paint(); const loose = !!(cur && cur.close) && await cur.close.quit(), clean = strike(loose); if (!clean && T.maps.length) return again("something of the last map is still here");
         // (spots that come with a file are only known once it's there: then the check leaves them out)
-        const m = await MAPS[id](), as = m.default, sc = stood && as.script.scenes[stood.scene] ? stood.scene : S.done[id] && as.script.again || as.script.first, chapter = as.real && isReal(as, sc) ? await as.real.make(as, isReal(as, sc)) : as; if (TEST) { const own = Object.values(chapter.pieces).every(p => p.spots || p === chapter.pieces.people), spots = own ? Object.assign({}, ...Object.values(chapter.pieces).map(p => p.spots || {})) : null, bad = check(chapter.script, spots); if (bad.length) slip(new Error(`${id}: ${bad.join(" | ")}`)); }
+        const m = await insist(MAPS[id]), as = m.default, sc = stood && as.script.scenes[stood.scene] ? stood.scene : S.done[id] && as.script.again || as.script.first, chapter = as.real && isReal(as, sc) ? await as.real.make(as, isReal(as, sc)) : as; if (TEST) { const own = Object.values(chapter.pieces).every(p => p.spots || p === chapter.pieces.people), spots = own ? Object.assign({}, ...Object.values(chapter.pieces).map(p => p.spots || {})) : null, bad = check(chapter.script, spots); if (bad.length) slip(new Error(`${id}: ${bad.join(" | ")}`)); }
         ledger.open(id); T.maps.push(id); sound.alias(chapter.sounds); const C = cur = put(chapter), scenes = chapter.script.scenes, run = makeRun(C.G), ok = stood && scenes[stood.scene] && stood.her && stood.i <= scenes[stood.scene].beats.length; if (!stood) { for (const k of Object.keys(C.G.facts)) delete C.G.facts[k]; C.G.spin.thread.length = 0; C.G.facts.thread = C.G.spin.thread; }
         busy = false; (ok ? run.play(stood.scene, stood.i, stood) : run.play(stood && scenes[stood.scene] ? stood.scene : S.done[id] && chapter.script.again || chapter.script.first)).then(r => over(C, chapter, r)).catch(e => { if (e !== GONE && cur === C) trouble(e); });
     } catch (e) { trouble(e); } finally { busy = false; if (after) { const a = after; after = null; go(...a); } }

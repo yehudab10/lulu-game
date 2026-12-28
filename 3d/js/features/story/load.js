@@ -1,6 +1,7 @@
 // features/story/load.js — A MAP IN PIECES. A piece = a street, a room: its files, what is built from them, its walls and its named spots. The next one comes while she's busy with this one:
 // fetched, opened and built a few ms a frame, its pictures sent one a frame, its shaders built beside the game and each thing drawn once in one hidden pixel (a driver finishes a shader
 // only at its first draw: the freeze at the first drive), so the door opens on something that is ready. Never two maps: features/story/stage.js frees the old one first.
+import { ask, need } from "./net.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { freeUnder } from "./ledger.js";
@@ -8,12 +9,12 @@ const SLICE = 5, nap = () => new Promise(r => (nap.q.push(r)));      // (ms a fr
 nap.q = [];
 export const frameNaps = () => { const q = nap.q; nap.q = []; for (const r of q) r(); };
 const BASE = new URL("../../../assets/story/", import.meta.url).href;
-async function get(url, alive) { for (let n = 0; ; n++) { try { const r = await fetch(url); if (!r.ok) throw Object.assign(new Error(`${r.status} ${url}`), { gone: r.status === 404 }); return await r.arrayBuffer(); } catch (e) { if (n >= 3 || e.gone || !alive()) throw e; await new Promise(r => setTimeout(r, 700 * 2 ** n)); } } }
+const get = async (url, alive) => (await need(url, alive)).arrayBuffer();
 
 /** The sounds of a scene: `sounds: ["straw-1", …]` → assets/story/<folder>/sound/<name>.mp3. A missing one is the built-in one, or silence. */
-export const fetchSound = (folder, name) => fetch(`${BASE}${folder}/sound/${name}.mp3`).then(r => r.ok ? r.arrayBuffer() : null, () => null);
+export const fetchSound = (folder, name) => ask(`${BASE}${folder}/sound/${name}.mp3`).then(r => r.ok ? r.arrayBuffer() : null, () => null);
 /** The voices of a scene: `voice: true` → assets/story/<folder>/voice/<scene>.mp3 and .json. Never waited for longer than a moment, never missed. */
-export async function fetchVoice(folder, name, alive) { try { const at = `${BASE}${folder}/voice/${name}`, [ab, map] = await Promise.all([fetch(at + ".mp3").then(r => r.ok ? r.arrayBuffer() : null), fetch(at + ".json").then(r => r.ok ? r.json() : null)]); return alive() && ab && map ? [ab, map] : null; } catch (e) { return null; } }
+export async function fetchVoice(folder, name, alive) { try { const at = `${BASE}${folder}/voice/${name}`, [ab, map] = await Promise.all([ask(at + ".mp3").then(r => r.ok ? r.arrayBuffer() : null), ask(at + ".json").then(r => r.ok ? r.json() : null)]); return alive() && ab && map ? [ab, map] : null; } catch (e) { return null; } }
 
 export function makeLoader({ renderer, scene, camera, chapter, sound }) {
     const pieces = new Map(), making = new Set(), gl = new GLTFLoader(), stats = { worst: 0, bytes: 0, log: [] }; let dead = false; const alive = () => !dead;
