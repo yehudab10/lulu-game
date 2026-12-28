@@ -56,8 +56,8 @@ const own = (g, k = 1) => ({ up: [g.hemi[0], g.hemi[2] * 0.62 * k], low: [g.hemi
 const OUTSIDE = {
     top: { piece: "roof", good: true, lights: { blue: L => like(L.sunrise, { key: 0.12, up: 1.5 }), sunrise: L => like(L.sunrise), ...Object.fromEntries([["lamps", 1], ["lamps2", 0.75], ["lamps3", 0.5], ["lamps4", 0.3]].map(([k, q]) => [k, L => like(L.night, { key: 0.5 + 1.4 * q, up: 2.4 })])) } },
     fire: { piece: "roof", lights: { burning: L => like(L.burning, { key: 1.6, up: 4 }) } },
-    lane: { piece: "way", good: true, lights: { day: L => like(L.day, { up: 1.7, fill: 0.2 }) } },
-    dust: { piece: "way", lights: { dust: L => like(L.dust, { up: 1.35, fill: 0.15 }) } },
+    lane: { piece: "way", good: true, shod: true, lights: { day: L => like(L.day, { up: 1.7, fill: 0.2 }) } },
+    dust: { piece: "way", shod: true, /* (a girl of that age has a cloth over her head outside: places/2-jerusalem/people.md) */ cloth: ["grown"], lights: { dust: L => like(L.dust, { up: 1.35, fill: 0.15 }) } },
     below: { piece: "under", lights: { cellar: 0, drain: 0, out0: 0, lidl: 0 } },
     hollow: { piece: "bank", lights: { out: 0 } },          // (no scene uses it yet: the real bodies can't lie propped up, pose `prone`)
     field: { piece: "field", lights: { field: 0, first: 0 } },
@@ -67,7 +67,7 @@ function outside(gray, set, LIGHT) {
     const K = lookFor({ cast: S.good ? PEOPLE.young : PEOPLE.old, gaits: GAITS, surf: "surf/jerusalem", things: "things/egypt", stand: grayPerson, thing: id => THINGS[id](), indoor: "#808080", flat: true, moments, lights });
     // (the stage's own lights stay: the places below ground are lit by them; and the background goes on being the stage's sky)
     return { ...gray, isReal: set, pieces: { people: K.people(), [S.piece]: K.plain(gray.pieces[S.piece], { lamps: 0.35 }) }, start: K.start, light: id => { const bg = K.renderer && K.renderer.s.background; K.light(id); if (bg && K.look) K.renderer.s.background = bg; },
-        person: K.person, thing: (id, d) => K.thing(id, d), crowd: d => { const c = gray.crowd(d); K.dress(c.obj); return c; }, draw(r, s, c) { if (K.look) K.look.dust.visible = false; r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; K.draw(r, s, c); }, end: K.end, look: K };
+        person: (spec, x) => { const p = K.person(spec, x), a = p.actor; if (a && a.p.head) a.p.head((S.cloth || []).includes(spec.id) ? "cloth" : null); if (a && p.shoes) p.shoes(!!S.shod); return p; }, thing: (id, d) => K.thing(id, d), crowd: d => { const c = gray.crowd(d); K.dress(c.obj); return c; }, draw(r, s, c) { if (K.look) K.look.dust.visible = false; r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; K.draw(r, s, c); }, end: K.end, look: K };
 }
 /** Loaves and salt, in place of the table's little boxes: { id: [set, object] } */
 function small() {
