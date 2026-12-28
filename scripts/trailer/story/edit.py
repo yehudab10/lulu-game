@@ -8,7 +8,7 @@ CUT = [(0, 6.6, "table", 14, 1, dict(fin=1.0)), (6.6, 10.4, "stone", 20, 1.3, {}
 CUT += [(72 + i, 73 + i, f"f-{n}/face", 18 if n == "oro" else 13, 1, dict(hit=.8, punch=1)) for i, n in enumerate(("atara", "hadas", "mother", "yose", "shappira17", "vellida", "luna", "oro"))] + [(80, 82.2, "f-lulu/face", 11, 1, dict(hit=.8, punch=1, fout=.5)), (82.2, END, "end/stone", 0, 1, dict(fin=1.2, fout=1.0))]
 # (from, to, words, kind)
 T = [(10.7, 11.9, "It didn’t.", "say"), (12.9, 16, "EGYPT|over three thousand years ago", "place"), (41, 45.6, "JERUSALEM|", "place"), (51.2, 55.6, "|nine years later", "place"), (56.8, 61.7, "SPAIN|1492", "place"), (62.6, 65.4, "KISHINEV|1903", "place"), (68.7, 71.6, "1942", "year"), (88, 95, "STORY MODE", "name"), (88, 95, "LULU’S ROAD TRIP", "over"), (89.6, 95, "one stone · six women · three thousand years", "under"), (91.3, 95, "COMING SOON  ·  LULU.BOATS", "when"), (91.3, 95, "drawn from the Torah, the Gemara, the Midrash, and the people who were there", "from")]
-VO = [("l1", 1.7), ("b1", 5.6), ("b2", 13.1), ("b3", 22.5), ("b4", 41.2), ("b5", 53.0), ("b6", 57.4), ("b7", 82.9), ("l2", 92.6)]
+VO = [("l1", 1.7), ("b1", 5.6), ("b2", 13.1), ("b3", 22.5), ("b4", 41.2), ("b5", 53.0), ("b6", 57.4), ("b7", 81.0), ("l2", 92.6)]
 # ── sound ──
 def mean(x, k): c = np.cumsum(np.concatenate([np.zeros(k // 2 + 1), x, np.zeros(k - k // 2)])); return (c[k:] - c[:-k])[:len(x)] / k
 def sound():

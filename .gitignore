@@ -28,3 +28,4 @@ __pycache__/
 trailer/*-ticking*.mp4
 scripts/trailer/origin.json
 scripts/trailer/work.json
+trailer/lulu-story-trailer*.mp4
