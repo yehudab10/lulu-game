@@ -61,4 +61,20 @@ Everything else that is spoken in 3e89428fc stays word for word. I played it onc
 
 **The silences:** right as they are, above all before "I never had a goat", after "It isn't ours, that light" and on the roof (23 seconds without a button).
 
-**Can't be judged yet:** both pictures from the roof. The card on the hill is blank, so whether one misses the line of smoke in scene 6 has to wait for the painting.
+## Played again, with the changes and the painted hill
+
+*`ci/story-engine` ded0bae38, the same evening. Twice, by the same script: Miriam's ending lying on its side, Shappira's upright. 24½ minutes each.*
+
+**The words are right.** All 15 changes are in, Miriam's own sentence, too. The lines stay frozen.
+
+**The hill works.** At sunrise a thin line of smoke goes straight up; from the steps in scene 6 it's gone, quietly, and nobody points at it. The burning is the first picture again, line for line. Nothing falls, nobody is up there.
+
+**Still open:**
+
+1. **Sharing: my number was wrong.** With a third as the biggest piece the loaf is gone after three, and Elazar's name still doesn't come up. There are five: nobody more than 24 of 100, then there's always something left for the last.
+2. **The way to the loose stone.** The goal is written now, but my player still ran against the same dark wall for half a minute: the door is behind the edge of the picture on the left. She should walk that bit by herself.
+3. **The blank card is still seen for some seconds before the painting comes** (sunrise, lamps, burning). It may be that my player is simply faster than the loading. But on a slow phone it would be the same, and here of all places: the painting has to be there before the scene begins.
+4. In scene 4, lying on its side, one sees the left edge of the painted sky.
+5. Upright, in the cellar (8), Shappira isn't in the picture; only Shimon and half of Miriam.
+
+"Down." in the hollow was only the goal fading out. Not a mistake.
