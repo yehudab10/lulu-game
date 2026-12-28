@@ -10,6 +10,10 @@ def f(x,sr,lo=None,hi=None,n=2):
 def world(x,sr,pitch=1.,tract=1.,lift=0.):      # lift: more swing around the middle pitch
     f0,t=pw.harvest(x,sr,f0_floor=60,f0_ceil=700); sp=pw.cheaptrick(x,f0,t,sr); ap=pw.d4c(x,f0,t,sr); n=sp.shape[1]; q=np.minimum(np.arange(n)/tract,n-1); w=lambda S:np.exp(np.stack([np.interp(q,np.arange(n),r) for r in np.log(np.maximum(S,1e-16))]))
     v=f0>0; m=np.median(f0[v]) if v.any() else 1; g=np.where(v,m*(np.maximum(f0,1)/m)**(1+lift),0); return pw.synthesize(g*pitch,w(sp).copy(order='C'),np.clip(w(ap),0,1).copy(order='C'),sr)[:len(x)]
+def scream(x,sr,pitch,top,long=1.9):      # a name yelled across a yard: the last syllable drawn out, up and then down again; `pitch` = middle in Hz, `top` = half steps at the highest point
+    x=x.astype('d'); f0,t=pw.harvest(x,sr,f0_floor=100,f0_ceil=700); sp=pw.cheaptrick(x,f0,t,sr); ap=pw.d4c(x,f0,t,sr); v=np.where(f0>0)[0]; a,b=v[0],v[-1]; k=a+int((b-a)*.55); n=len(f0)
+    old=np.concatenate([np.arange(0,k),np.linspace(k,b-(b-k)*.25,int((b-k)*.75*long)),np.arange(int(b-(b-k)*.25),n)]); i=np.clip(np.round(old).astype(int),0,n-1); m=np.linspace(0,1,len(i)); c=pitch*2**((top*np.sin(np.pi*np.clip(m*1.15,0,1))**1.0-1.5+.25*np.sin(2*np.pi*5.5*np.arange(len(i))*.005)*0)/12)
+    g=np.where(f0[i]>0,c,0); y=pw.synthesize(g,sp[i].copy(order='C'),ap[i].copy(order='C'),sr); return press(y,sr,2.6)
 def press(x,sr,k=3):      # louder in the middle, even, like somebody shouting
     e=np.sqrt(np.convolve(x**2,np.ones(int(.02*sr))/int(.02*sr),'same'))+1e-4; y=x*(e/e.max())**(1/k-1); return np.where(e>e.max()*.02,y,x)
 def bend(how,x,sr):

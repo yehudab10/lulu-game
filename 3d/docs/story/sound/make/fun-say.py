@@ -22,6 +22,9 @@ def known(v):      # who the player knows: the middle of this person's lines in 
     R=[r for r in (json.load(open('same.json')) if os.path.exists('same.json') else {}).values() if r['kind']=='game' and r['voice']==v and r['secs']>=1.2]
     if len(R)<3: return None
     e=np.mean([r['e'] for r in R],0); return e/np.linalg.norm(e),float(np.percentile([r['hz'] for r in R if r['hz']],10)),float(np.percentile([r['hz'] for r in R if r['hz']],90))
+LOW={'father','shimon','oldshimon','tall','uncle','athenian','roofman','potter','oldman','e_grandpa','e_chanan'}
+def tone(x,sr,v):      # like v2-lines.hz, but a shout isn't taken for its own undertone: nobody but the men goes under 100 Hz
+    g,q,_=librosa.pyin(librosa.resample(x.astype('f'),orig_sr=sr,target_sr=16000),fmin=60 if v in LOW else 105,fmax=600,sr=16000,hop_length=320); g=g[q]; return (float(np.median(g)),float(np.std(12*np.log2(g/np.median(g))))) if len(g)>4 else (0.,0.)
 def weak(b,j): return b['ok']<.93 or b['like']<j.get('least',.42 if b['secs']<1 else .5 if b['secs']<1.6 else .58) or b.get('off',0)>j.get('off',2.) or not .45<b['pace']<1.5      # speak it again?
 def shorter(m,front=75):      # the decoder turns the whole model take into sound again before each line, a third of the time for a short one; six seconds of run-up give the same sound (38 dB under)
     st=m.model.speech_tokenizer; f=st.decode; st.R=[0]
@@ -29,6 +32,11 @@ def shorter(m,front=75):      # the decoder turns the whole model take into soun
         c=[max(0,r-front) for r in st.R] if len(st.R)==len(L) else [0]*len(L); w,sr=f([{'audio_codes':q['audio_codes'][n:]} for q,n in zip(L,c)],*a,**k); return [np.concatenate([np.zeros(n*1920,'f'),x]) for x,n in zip(w,c)],sr
     st.decode=g; return st
 if __name__=='__main__':
+    if sys.argv[1]=='again':
+        D=sys.argv[2]; B=json.load(open(D+'/heard.json'))
+        for n,r in B.items():
+            K_=known(r['voice']); x,sr=sf.read(f'{D}/{n}.wav'); p,sw=tone(x,sr,r['voice']); off=0 if not K_ or not p else max(0,12*np.log2(K_[1]/p),12*np.log2(p/K_[2])); r['sc']=round(r['sc']+.25*(r.get('off',0)-off),2); print(n,r['hz'],'->',round(p),r.get('off'),'->',round(off,1)); r.update(hz=round(p),swing=round(sw,1),off=round(off,1))
+        json.dump(B,open(D+'/heard.json','w'),ensure_ascii=False,indent=0); sys.exit()
     from qwen_tts import Qwen3TTSModel; from faster_whisper import WhisperModel
     keep=sys.argv[1]=='feels'; jobs=json.load(open(sys.argv[2])); D=sys.argv[3]; opt=dict(a.split('=') for a in sys.argv[4:]); N=int(opt.get('seeds',3)); B=int(opt.get('batch',4)); os.makedirs(D,exist_ok=True); log=D+'/heard.json'; best=json.load(open(log)) if os.path.exists(log) else {}
     t0=time.time(); m=Qwen3TTSModel.from_pretrained(glob.glob('hf/hub/models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/snapshots/*')[0],device_map='cpu',dtype=torch.bfloat16); W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=TH); E=ear(); m.model.speech_tokenizer.model.to(torch.float32); st=shorter(m); print('loaded in %d s'%(time.time()-t0),flush=True)
@@ -40,7 +48,7 @@ if __name__=='__main__':
             for i in range(0,len(K),B):
                 k=K[i:i+B]; t1=time.time(); st.R=[int(P[0].ref_code.shape[0])]*len(k); torch.manual_seed(1000*s+i); o,sr=m.generate_voice_clone(text=[j.get('said') or V.say(j['text']) for j in k],language=['English']*len(k),voice_clone_prompt=P*len(k),max_new_tokens=int(opt.get('most',160))); dt=time.time()-t1; tm+=dt; ts+=sum(map(len,o))/sr
                 for j,y in zip(k,o):
-                    w=j.get('want',j['text']); h=' '.join(q.text for q in W.transcribe(np.pad(librosa.resample(y.astype('f'),orig_sr=sr,target_sr=16000),4000),language='en')[0]).strip(); ok=J.near(re.sub('Shappira','Shapira',w),re.sub('Shap[eir]+a','Shapira',h)); p,sw=V.hz(y,sr); on=np.where(np.abs(y)>np.abs(y).max()*.03)[0]; d=(on[-1]-on[0])/sr; pace=d/(.25+.058*len(w)); ev=E(y,sr); like=float(ev@(K_[0] if K_ else e0)); off=0 if not K_ or not p else max(0,12*np.log2(K_[1]/p),12*np.log2(p/K_[2]))      # half steps outside of where they usually speak
+                    w=j.get('want',j['text']); h=' '.join(q.text for q in W.transcribe(np.pad(librosa.resample(y.astype('f'),orig_sr=sr,target_sr=16000),4000),language='en')[0]).strip(); ok=J.near(re.sub('Shappira','Shapira',w),re.sub('Shap[eir]+a','Shapira',h)); p,sw=tone(y,sr,v); on=np.where(np.abs(y)>np.abs(y).max()*.03)[0]; d=(on[-1]-on[0])/sr; pace=d/(.25+.058*len(w)); ev=E(y,sr); like=float(ev@(K_[0] if K_ else e0)); off=0 if not K_ or not p else max(0,12*np.log2(K_[1]/p),12*np.log2(p/K_[2]))      # half steps outside of where they usually speak
                     sc=ok*4-2*abs(np.log(max(pace,.05)/(.85 if mood!='quiet' else 1.05)))+(.18*min(sw,5) if mood=='lively' else 0)+4*like-.25*off; r=dict(off=round(off,1),ok=round(ok,2),pace=round(pace,2),swing=round(sw,1),hz=round(p),like=round(like,2),secs=round(d,2),s=s,sc=round(sc,2),voice=v,take=mood,heard=h); n=f"{j['name']}~{s}" if keep else j['name']; q=best.get(n)
                     if not q or sc>q['sc']: sf.write(f'{D}/{n}.wav',V.whisper_(y,sr) if j.get('whisper') else y,sr); best[n]=r
                     else: q['s']=s

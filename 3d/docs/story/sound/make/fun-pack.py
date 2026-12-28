@@ -6,6 +6,7 @@ import numpy as np,soundfile as sf; from voice import *; from importlib import i
 ROOM=room(.34,4.,3000,12,.5)[:,0]; CELLAR=room(.62,3.2,2400,13,.6)[:,0]; DRAIN=room(1.0,2.2,1900,14,.7)[:,0]; COURT=street(5)[:,0]; OPEN=room(1.3,26,3000,31,.9)[:,0]
 IR={**{s:(OPEN,.12) for s in('rail','oil','boy','race')},'home':(COURT,.12),**{s:(ROOM,.22) for s in('bread','elazar','loaf','door')},'three':(CELLAR,.25),'below':(DRAIN,.35)}; LOW={'door':-1,'elazar':-2,'three':-3,'loaf':-2,'below':-4,'bed':-5}
 GAME=dict(grown='her',miri='miri',uncle='uncle',athenian='athenian'); AIR=dict(her='breath-girl',miriam='breath-girl',elazar='breath-boy')
+SCREAM=dict(L12=(430,5,1.9),L44=(400,5,1.9),L44b=(440,7,2.6))      # he imitates his mother: high for him; Shappira sounds just like it. The second one is worse
 def lid(who,t):
     h=2166136261
     for c in who+'|'+t: h=((h^ord(c))*16777619)&0xffffffff
@@ -30,7 +31,8 @@ def gasp(x,v):      # real breaths where the line pauses: one before it, one ins
     return np.concatenate([fade(o[0],.03,.08),x])
 def ready(f,j,s):
     x=trim(load(f)); x=tight(x,1.2 if '…' in j['text'] else .7)
-    if j.get('shout'): r=48000; y=BD.world(x,r,1.05); y=BD.press(y,r,2.2); x=y/np.abs(y).max()*.7
+    if j['name'].split('_')[0] in SCREAM: y=BD.scream(x,SR,*SCREAM[j['name'].split('_')[0]]); x=y/np.abs(y).max()*.7
+    elif j.get('shout'): r=48000; y=BD.world(x,r,1.05); y=BD.press(y,r,2.2); x=y/np.abs(y).max()*.7
     if j['name'].split('_')[0] in JB.BREATH: x=gasp(x,j['voice'])
     x=fade(bp(x,75,None),.015,.07); lu=loud(x); ir,w=IR.get(s,(None,0)); ir,w=(COURT,.45) if j.get('shout') and s in('home','race') else (ir,w)
     if ir is not None: y=np.concatenate([x,np.zeros(int((.10 if ir is ROOM else .3)*SR))]); x=fade(y+fftconvolve(y,ir)[:len(y)]*w,.004,.12)
