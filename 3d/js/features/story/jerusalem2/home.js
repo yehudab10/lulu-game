@@ -10,7 +10,7 @@ export const home = {
     },
     // ── up over the roof and down again ──
     race: {
-        voice: "v2-race", sounds: ["stone-falls", "breath-in", "bed-yard"], piece: "home", next: "home", light: "day", bed: "yard", her: [9.0, -4.0, 200], people: { miriam: [8.1, -5.1, 180] }, set: { set_good: 1, set_shut: 0 }, cam: { from: [10.6, 1.5, -2.3], at: [8.3, 1.1, -5.3], fov: 50, up: { from: [10.7, 1.6, -1.9], fov: 58 } },
-        beats: [{ wait: 0.6 }, { say: ["miriam", "Last one down carries Yose!"] }, { play: "race" }, { quiet: true }, { wait: 1 }, { fade: "out", secs: 0.9 }, { to: "rail" }],
+        voice: "v2-race", sounds: ["stone-falls", "breath-in", "bed-yard"], piece: "home", next: "home", light: "day", bed: "yard", her: [8.02, -3.0, 190], people: { miriam: [7.84, -3.9, 15], uncle: [4.8, -6.95, 0, 3.2], roofman: [0.8, -3.72, 40, 3.2], potter: [6.62, -3.7, 215, 3.2] }, set: { set_good: 1, set_shut: 0 }, cam: { from: [10.6, 1.5, -2.3], at: [8.3, 1.1, -5.3], fov: 50, up: { from: [10.7, 1.6, -1.9], fov: 58 } },
+        beats: [{ drop: "baby", at: [10.95, -1.35, 215] }, { wait: 0.6 }, { say: ["miriam", "Last one down carries Yose!"] }, { play: "race" }, { quiet: true }, { wait: 1 }, { fade: "out", secs: 0.9 }, { to: "rail" }],
     },
 };
