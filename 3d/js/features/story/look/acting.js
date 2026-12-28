@@ -24,6 +24,7 @@ export function acting(G, table = {}) {
     }
     const feel = (f, m) => { const a = f && f.p.actor; if (!a || !a.feel) return; a.feel(m); const q = a.face && a.face.mood; if (q && q.squint > .55 && !(m.laughing > .5)) q.squint = .55; /* (glad, but one still sees out of the eyes) */ }, base = id => mix(((table[at] || {}).base || {})[id] || "");
     return {
+        /** how a line is said, for whoever moves the faces themselves (play/kit.js) */ mood(s, text) { const r = row(s, text); return r && r[1] || null; },
         scene(s) { at = s; prev = other = null; for (const [id, f] of all()) if (id in ((table[s] || {}).base || {})) feel(f, base(id)); },
         line(s, who, text) {
             if (s !== at) this.scene(s); const f = fig(who), r = row(s, text), do_ = (r && r[3]) || {}, here = (table[s] || {}).base || {}; if (prev !== who) { other = prev; prev = who; }

@@ -1,4 +1,4 @@
-// features/story/toys/roofs.js — OVER THE ROOF WITH MIRIAM, gray (3d/docs/story/script/action.md, scene 4; the cheaper way round: our roof, the stairs, the yard and back). "Last one down carries Yose!" From the cistern up the stairs, over the
+// features/story/play/roofs.js — OVER THE ROOF WITH MIRIAM, gray (3d/docs/story/script/action.md, scene 4; the cheaper way round: our roof, the stairs, the yard and back). "Last one down carries Yose!" From the cistern up the stairs, over the
 // guests asleep up there, round the leaf wall, past somebody's lunch, down again to the cistern. The running itself is chase.js.
 // The knack: there's a gap in every row, and one can jump. Tread on one, and they ALL turn over: the gaps are somewhere else, for Miriam too. And she cheats: "Now!" when she's already running; a foot that hurts, and whoever stops for it has lost;
 // and she jumps off the stairs into the straw, which anybody can do who has seen it once.

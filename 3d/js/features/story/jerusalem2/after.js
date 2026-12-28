@@ -132,7 +132,7 @@ export const after = {
     },
     // (out of the grating, across the open stream bed: two hands, and a light that comes up; no joke, no music)
     bed: {
-        voice: "v2-bed", sounds: ["fall-far", "breath-in", "stone-falls", "bed-nobody"], piece: "bank", next: "field", light: "out", bed: "nobody", as: WHO, her: "bank_out", people: { yose: [0.42, 10.7, 180], guard: [-9, 0, 90, 0, 2.9] }, cam: BED,
+        voice: "v2-bed", sounds: ["fall-far", "fire-near", "steps-stop", "steps-away", "breath-in", "stone-falls", "bed-nobody"], piece: "bank", next: "field", light: "bed", bed: "nobody", as: WHO, her: "bank_out", people: { yose: [0.42, 10.7, 180], guard: [-9, 0, 90, 0, 2.9] }, cam: BED,
         beats: [{ wait: 1.2 }, { play: "bed" }, { fade: "out", secs: 0.5 }, { to: "hollow" }],
     },
     hollow: {

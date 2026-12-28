@@ -1,4 +1,4 @@
-// features/story/toys/ladder.js — ELAZAR'S LADDER, gray (3d/docs/story/script/2-fun.md, toy 1). He goes up with Ima's jug on his shoulder, full of water, and tells a story with his free hand; she holds the ladder from below.
+// features/story/play/ladder.js — ELAZAR'S LADDER, gray (3d/docs/story/script/2-fun.md, toy 1). He goes up with Ima's jug on his shoulder, full of water, and tells a story with his free hand; she holds the ladder from below.
 // The sums (makeLadder) know nothing of the page; playLadder(G, b, X) puts them in the courtyard. Thumb = lean against it, hold = "Go!", let go = "Stop!", the thumb pulled down for a moment = she lets go and leaves.
 /** What he tells: words, and now and then his arm. [seconds of telling, which way (1 right, -1 left, 0 none), how hard, what he says from here on] */
 export const STORIES = [
