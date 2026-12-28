@@ -1,0 +1,21 @@
+{
+ "about": "far.glb goes into the pieces `roof` and `way` (for the camera `steps`) of ch2-graybox.json with this position, turn (degrees round y) and scale. Made by mount.py",
+ "roof": {
+  "position": [
+   69.433,
+   -0.433,
+   -91.633
+  ],
+  "turn": 5.7,
+  "scale": 0.33333
+ },
+ "steps": {
+  "position": [
+   74.0,
+   -1.123,
+   -70.933
+  ],
+  "turn": 5.7,
+  "scale": 0.33333
+ }
+}
