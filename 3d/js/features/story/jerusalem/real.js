@@ -133,7 +133,7 @@ export async function real(gray, set) {
     if (HILLS[set]) return onTheMount(gray, set);
     if (OUTSIDE[set]) return outside(gray, set, (await again(() => import("../look/town.js"))).LIGHT);
     const S = SETS[set], CAST = inSet(gray.script, gray.real.scenes, set, S.open === "good" ? PEOPLE.young : PEOPLE.old), home = gray.pieces.home; let now = null, wash = null, sets = null, glow = null;
-    const K = lookFor({ cast: CAST, gaits: GAITS, dyes: DYES, surf: "surf/jerusalem", things: null, stand: somebody, thing: id => THINGS[id](), ...S });
+    const K = lookFor({ cast: CAST, gaits: GAITS, dyes: DYES, surf: "surf/jerusalem", things: null, stand: somebody, thing: id => THINGS[id](), ...S, .../* (the afternoon at home: Yose is there) */ (gray.id === "jerusalem2" && set === "day" ? { littles: { baby: ["yose1", 0], babe: ["yose1", 0] } } : {}) });
     const room = K.place(`jerusalem/home/bakery_${S.open}`, { files: home.files, *more(a) {
         const root = new THREE.Group(), r = yield* home.build({ ...a, piece: { root } }); wash = root.getObjectByName("wash").material.uniforms.k; const ash = root.getObjectByName("ash"); if (ash) a.piece.root.add(ash); freeUnder(root);          // (places, walls and what the facts do are the gray house's; what one sees isn't)
         sets = small(); if (S.above) { const w = town(a.models.town.json.sets.above.parts, a.models.town.json.blocks.filter(b => b.piece === "home" && b.kind === "house")); a.piece.root.add(w); K.dress(w); } for (const k in sets) { a.piece.root.add(sets[k]); K.dress(sets[k]); } return { ...r, update(dt, G) { r.update(dt, G); now = G; } };
