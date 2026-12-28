@@ -3,7 +3,7 @@ import json, math, sys, os
 import numpy as np, cv2
 from numba import njit
 HERE = os.path.dirname(os.path.abspath(__file__)); KIND = sys.argv[1] if len(sys.argv) > 1 else "sunrise"; FILE = next(p for p in (os.path.join(HERE, "outline.json"), os.path.join(HERE, "../../../docs/story/places/2-jerusalem/outline.json")) if os.path.exists(p))
-PL = json.load(open(FILE))["places"][1 if KIND == "steps" else 0]; W, H, SS = PL["pixels"]["w"], PL["pixels"]["h"], 2; X0, X1, Y0, Y1 = 0, PL["card"]["w"], 0, PL["card"]["h"]; w, h = W * SS, H * SS; PX = w / X1; FINE = 2.; SUB = 4
+PL = json.load(open(FILE))["places"][1 if KIND == "steps" else 0]; W, H, SS = PL["pixels"]["w"], PL["pixels"]["h"], 2; X0, X1, Y0, Y1 = 0, PL["card"]["w"], 0, PL["card"]["h"]; w, h = W * SS, H * SS; PX = w / X1; FINE = 1.; SUB = 2; WINDOWS = 4          # (rows and joints are ours; windows: Menachos 86b, Tosafos Yom Tov 4:3: high in the southern wall, wide outside and narrow inside; how many is ours, 0 = none)
 WIDE = dict(back_low=15.4, side_low=13.6, back_high=7, side_high=11.8, ulam_back=5.7, ulam_back_north=5.7, ulam_flank=2.9)          # how many bands' heights a surface is wide: only for the joints
 NAME = dict(ulam_flank="ulam side", ulam_back="ulam back", ulam_back_north="ulam north", side_high="side high", back_high="back high", side_low="side low", back_low="back low"); O, ORDER = {}, []; RAILS = {}
 for f_ in PL["paint_order"]:
@@ -11,8 +11,8 @@ for f_ in PL["paint_order"]:
     else: ORDER.append(NAME[f_["name"]]); O[ORDER[-1]] = dict(quad=f_["corners"], wide=WIDE[f_["name"]] * SUB, rows=f_["rows"] * SUB)
 SOUTH = {"ulam side", "side high", "side low"}
 # (the rail belongs to the wall under it: a parapet of stone, and on it a fine row of points)
-RO = dict(ulam_rail_north="ulam north", ulam_rail_flank="ulam side", ulam_rail_back="ulam back", rail_side="side high", rail_back="back high"); RAILH = 3
-for k_, q_ in RAILS.items(): O[RO[k_]]["quad"] = O[RO[k_]]["quad"][:2] + [[a + (b - a) * .72 for a, b in zip(q_[1], q_[2])], [a + (b - a) * .72 for a, b in zip(q_[0], q_[3])]]; O[RO[k_]]["rows"] += RAILH
+RO = dict(ulam_rail_north="ulam north", ulam_rail_flank="ulam side", ulam_rail_back="ulam back", rail_side="side high", rail_back="back high"); RAILH = 1
+for k_, q_ in RAILS.items(): O[RO[k_]]["quad"] = O[RO[k_]]["quad"][:2] + [[a + (b - a) * .75 for a, b in zip(q_[1], q_[2])], [a + (b - a) * .75 for a, b in zip(q_[0], q_[3])]]; O[RO[k_]]["rows"] += RAILH
 px = lambda p: [(p[0] - X0) * PX, (Y1 - p[1]) * PX]
 yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); mx = xx / PX + X0; my = Y1 - yy / PX
 def noise(shape, cell, seed, oct=4, aniso=(1, 1)):
@@ -28,33 +28,44 @@ for i, n in enumerate(ORDER):
     d = M[2, 0] * xx + M[2, 1] * yy + M[2, 2]; uu = (M[0, 0] * xx + M[0, 1] * yy + M[0, 2]) / d; vv = (M[1, 0] * xx + M[1, 1] * yy + M[1, 2]) / d; face[m] = i; U[m] = uu[m]; V_[m] = vv[m]
     t0 = math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]); t1 = math.atan2(q[2][1] - q[3][1], q[2][0] - q[3][0]); ANG[m] = (t0 + (t1 - t0) * np.clip(vv / b, 0, 1))[m]
 wide = np.array([O[n]["wide"] for n in ORDER] + [1], np.float32)[face]; rows = np.array([O[n]["rows"] for n in ORDER] + [1], np.float32)[face]; HOUSE = face >= 0; IS = lambda n: face == ORDER.index(n); south = np.isin(face, [ORDER.index(n) for n in SOUTH]); TOP = rows - V_                       # rows below the top
-# ── the stone: rows of white, blue-gray, white, greenish, one a little out, one a little in; joints; every stone its own tone ──
-R = np.floor(V_).astype(int); fv = V_ - R; stone = np.zeros((h, w), np.float32); joint = np.zeros((h, w), np.float32); rng = np.random.default_rng(4)
+# ── the stone. Rows of three marbles, "one row out, one row in, like the waves of the sea" (Bava Basra 4a, Sukkah 51b); in each row stones of different lengths; joints; every stone its own tone, vein and polish; what rain and years do ──
+R = np.floor(V_).astype(int); fv = V_ - R; BND = R // SUB; fb = (V_ - BND * SUB) / SUB; ULAM = IS("ulam side") | IS("ulam back"); uf = np.mod(V_ / SUB / .8, 1); out_ = np.where(ULAM, uf > .25, BND % 2 == 0); fb = np.where(ULAM, np.where(uf > .25, (uf - .25) / .75, uf / .25), fb); stone = np.zeros((h, w), np.float32); st2 = np.zeros((h, w), np.float32); st3 = np.zeros((h, w), np.float32); dj = np.full((h, w), 9., np.float32)
 for i, n in enumerate(ORDER):
-    m = face == i
+    m = face == i; 
     for r in range(O[n]["rows"] + 1):
         k = m & (R == r)
         if not k.any(): continue
-        rr = np.random.default_rng(i * 100 + r); c = np.concatenate([[-1.], np.cumsum(rr.uniform(.9, 2.7, 80)) - 1 + rr.uniform(0, 1)]); u = U[k]; j = np.clip(np.searchsorted(c, u) - 1, 0, len(c) - 2); d = np.minimum(u - c[j], c[j + 1] - u); joint[k] = np.clip(1 - d / .07, 0, 1); stone[k] = rr.random(100)[j]
-BAND = np.stack([C("#f3eee3"), C("#e6e9ec"), C("#f3eee3"), C("#e7ebe3")]); alb = BAND[(R // SUB) % 4] * (1 + (stone[..., None] - .5) * .11)
-vein = noise((h, w), 26, 7, 5, (3, 1)); big = noise((h, w), 240, 9, 4); alb = alb * (1 + .05 * vein[..., None] + .05 * big[..., None]); out_ = (R // SUB) % 2 == 0
-bed = np.clip(1 - np.minimum(fv, 1 - fv) / .06, 0, 1); lip = np.where(R % SUB == SUB - 1, sm(.80, .97, fv), 0) * out_; under = np.where(R % SUB == SUB - 1, sm(.75, 1., fv), 0) * ~out_                       # (the row that stands out catches light on its upper edge and shades the one under it)
-alb *= (1 - .27 * np.maximum(joint * .7, bed) - .16 * under)[..., None]; alb[~HOUSE] = 0
-capped = ~(IS("side low") | IS("back low")); railline = np.clip(1 - np.abs(TOP - np.where(capped, RAILH, 1.6)) / .28, 0, 1); alb *= (1 - .24 * railline)[..., None]
+        rr = np.random.default_rng(i * 100 + r); c = np.concatenate([[-1.], np.cumsum(rr.uniform(1.1, 2.2, 60) * rr.choice([1, 1, 1.7, 2.8], 60)) - 1.3 + rr.uniform(0, 1.6)]); u = U[k]; j = np.clip(np.searchsorted(c, u) - 1, 0, len(c) - 2); dj[k] = np.minimum(u - c[j], c[j + 1] - u); a = rr.random((3, 100)); stone[k], st2[k], st3[k] = a[0][j], a[1][j], a[2][j]
+db = np.minimum(fv, 1 - fv); joint = np.clip(1 - dj / .045, 0, 1); bed = np.clip(1 - db / .045, 0, 1); gr = np.maximum(joint, bed)
+grain = noise((h, w), 9, 7, 4, (1.6, 1)); vein = noise((h, w), 60, 8, 6, (2.6, 1)); veins = np.exp(-(noise((h, w), 70, 18, 6, (1.4, 1)) / .035) ** 2); big = noise((h, w), 260, 9, 4)
+tint = np.where((st2 > .80)[..., None], C("#e3e8de"), np.where((st2 < .15)[..., None], C("#e4e9ee"), C("#f5f1e8"))); alb = tint * (1 + (stone[..., None] - .5) * .17) * (1 + (st3[..., None] - .5) * np.array([.05, 0, -.07], np.float32)); alb *= (1 + .05 * vein + .05 * big + .035 * grain - .10 * veins * (st3 > .45))[..., None]
+# (how far a place stands out of the wall: rows, stones, grooves, dents)
+streak = np.clip(noise((h, w), 34, 61, 4, (1, 7)) * 1.6, -.2, 1); HGT = np.where(out_, 1., 0) * 1.9 + (st3 - .5) * .55 - 1.5 * gr + .22 * grain; HGT = cv2.GaussianBlur(HGT.astype(np.float32), (0, 0), .8); gy, gx = np.gradient(HGT); inside = cv2.erode(HOUSE.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+for i in range(len(ORDER)): e_ = cv2.erode((face == i).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; gx[(face == i) & ~e_] = 0; gy[(face == i) & ~e_] = 0
+relief = lambda lx, ly, k: np.clip(1 + k * (gx * lx + gy * ly), .35, 1.9)[..., None]          # light from there: whatever turns to it is brighter
+TOP = rows - V_; capped = ~(IS("side low") | IS("back low")); WHITE = KIND in ("sunrise", "night"); pt = np.where(capped, RAILH, -.4); overhang = np.exp(-np.maximum(TOP - pt, 0) / .55) * (TOP > pt) * capped; lipl = np.clip(1 - np.abs(TOP - pt + .10) / .14, 0, 1) * capped
+under = np.where(~out_, sm(.60, 1., fb), 0)          # (the row above stands out and shades this one's upper part)
+rain = np.exp(-np.maximum(TOP - pt, 0) / 5.) * np.clip(streak, 0, 1) * (.35 if WHITE else 1.); alb *= (1 - .26 * gr - .17 * under - .34 * overhang - .20 * rain + .10 * lipl)[..., None] * (1 - rain[..., None] * np.array([0, .03, .07], np.float32)); alb[~HOUSE] = 0; lip = np.where(out_, sm(.86, 1., fb), 0); railline = overhang
+win = np.zeros((h, w), np.float32); WK = np.zeros((h, w), np.int8); WX, WY = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
+for k in range(WINDOWS):
+    a_ = (U - O["side high"]["wide"] * (.13 + .235 * k)) / (.46 * SUB); b_ = (V_ - (O["side high"]["rows"] - RAILH) * .66) / (.98 * SUB); m = IS("side high") & (np.maximum(np.abs(a_), np.abs(b_)) < 1); WK[m] = k + 1; WX[m] = a_[m]; WY[m] = b_[m]
+rw = np.maximum(np.abs(WX), np.abs(WY)); HOLE = (WK > 0) & (np.abs(WX) < .34) & (np.abs(WY) < .66); REV = (WK > 0) & ~HOLE; sideR = REV & ((np.abs(WX) - .34) / .66 > (np.abs(WY) - .66) / .34); alb[REV] = (C("#efe9dc") * np.where(sideR, np.where(WX > 0, .62, .95), np.where(WY > 0, .42, 1.05))[..., None])[REV]; alb[HOLE] = C("#2a2a30"); gx[WK > 0] = 0; gy[WK > 0] = 0
 near = lambda n, d: np.clip(1 - d, 0, 1) * IS(n)                 # shade in the corners
-corner = .45 * near("side high", (wide - U) / 9) + .35 * near("ulam back", U / 7) + .35 * near("side high", V_ / 9) + .35 * near("back high", V_ / 9)
+corner = .45 * near("side high", (wide - U) / 4.5) + .35 * near("ulam back", U / 3.5) + .35 * near("side high", V_ / 4.5) + .35 * near("back high", V_ / 4.5)
 wobble = noise((h, w), 60, 31, 3)
+WSH = (WK > 0)
 def sunlit(az, el):          # where the light reaches when it comes so many degrees past the wall, so high (only strips of shadow on flat surfaces)
-    t = math.tan(math.radians(max(az, .5))); lit = np.zeros((h, w), np.float32); up = math.tan(math.radians(max(el, .1))) / math.cos(math.radians(az)); fl = sm(0, 1.4, V_ - 24 * (1 - el / 15) - 2)
+    t = math.tan(math.radians(max(az, .5))); lit = np.zeros((h, w), np.float32); up = math.tan(math.radians(max(el, .1))) / math.cos(math.radians(az)); fl = sm(0, 1.4, V_ - 12 * (1 - el / 15) - 1)
     lit = np.where(IS("ulam side"), 1, lit)
-    d = wide - U; ext = 3.4 * FINE / t; s = (d - ext) + .16 * wobble; lit = np.where(IS("side low"), sm(-.35, .35, s), lit)                    # (the Ulam's shadow on the lower wall)
-    ext = 11.4 * FINE / t; s = np.maximum(d - ext, (V_ - (rows - d * up)) * .8) + .16 * wobble; lit = np.where(IS("side high"), sm(-.35, .35, s), lit)
+    d = wide - U; ext = 3.4 * FINE / t; s = (d - ext) + .06 * wobble; lit = np.where(IS("side low"), sm(-.16, .16, s), lit)                    # (the Ulam's shadow on the lower wall)
+    ext = 11.4 * FINE / t; s = np.maximum(d - ext, (V_ - (rows - d * up)) * .8) + .06 * wobble; lit = np.where(IS("side high"), sm(-.16, .16, s), lit)
     return lit * np.where(IS("side low") | IS("ulam side"), fl, 1)
 def when():      # 0 = the light never gets there; otherwise the later, the darker
     a = np.zeros((h, w), np.float32)
     for k in range(48): t = k / 47; L = sunlit(6 + 19 * t, 1 + 14 * t); a = np.maximum(a, L * (1 - .8 * t))
     return a
 glowup = lambda n, s: IS(n) * np.exp(-V_ / s / FINE)          # light that wells up from behind the lower roofs
+mix_ = lambda a, b, k: a * (1 - k) + b * k
 def scene(kind):
     N1 = noise((h, w), 420, 21, 5, (2.2, 1)); N2 = noise((h, w), 160, 22, 5, (3, 1)); y = (Y1 - my) / (Y1 - Y0); x = (mx - X0) / (X1 - X0); A = alb; ao = (1 - corner)[..., None]
     rel = V_ / rows
@@ -62,13 +73,28 @@ def scene(kind):
         L = sunlit(25, 15)[..., None]; low = np.exp(-np.maximum(my - 3, 0) / 4.)[..., None]
         shade = C("#8d9bc4") * (.62 + .30 * rel)[..., None] + C("#c79ab0") * (.10 + .10 * (1 - x))[..., None] * .8 + C("#ffbf8a") * .26 * low
         shade = shade * (1 + .10 * N1[..., None]); sun = C("#ffe2b4") * (1.14 + .16 * rel + .05 * N1)[..., None] * (np.where(IS("ulam side"), 1.22, 1) * (1 + .10 * lip - .05 * joint))[..., None] + C("#ff9d62") * .16 * low
-        return A * (shade * ao * (1 - .25 * L) + sun * L), L[..., 0]
+        glint = np.where(st2 > .80, 1.12, 1.)[..., None]; return A * (shade * 1.42 * ao * (1 - .25 * L) * relief(-.25, -.9, .30) + sun * 1.02 * L * relief(1., -.45, .62) * glint), L[..., 0]
+    if kind == "night":
+        # the lamps stand behind the hall, low, to the right: they reach only what looks that way, and one edge
+        g = np.exp(-np.hypot(mx - 28, (my - 3) * .8) / 9.)[..., None]; amb = C("#2c3564") * (.34 + .26 * (1 - rel) + .10 * south)[..., None] * (1 + .15 * N1[..., None]); air = C("#d9853a") * .30 * g + C("#c9803c") * .05 * np.exp(-np.maximum(my - 3, 0) / 3.)[..., None]
+        fl = IS("ulam side")[..., None] * C("#ffb45e") * (.26 + .55 * np.clip(1 - (21.71 - mx) / 1.6, 0, 1) ** 2)[..., None] * (1.25 - .55 * rel)[..., None]; rimr = np.exp(-(21.70 - mx) / .10)[..., None] * IS("ulam side")[..., None] * C("#ffd28a") * 1.9 * (1.15 - .45 * rel)[..., None]
+        sk = ((IS("side low") | IS("side high")) * np.clip((mx - 9) / 11, 0, 1) * .10)[..., None] * C("#ffb45e") * (1 - .8 * corner)[..., None]; top_ = np.exp(-TOP / .8)[..., None] * C("#e79a4c") * (.10 + .30 * np.clip((mx - 5) / 16, 0, 1))[..., None]
+        return A * (amb * ao + air + fl + rimr + sk + top_), None
+    if kind in ("siege", "steps"):
+        # by day, through the dust of the town: still there, a bit gray
+        w_ = kind == "steps"; sun = C("#ffe3b0" if w_ else "#fff1d2"); west = np.where(south, .30 if w_ else .74, .86 if w_ else .30); L = west[..., None] * sun; sky_ = C("#b9bdc0") * .42 + C("#d8c39a") * .22 * np.exp(-np.maximum(my - 4, 0) / 5)[..., None]
+        sh = IS("side high") * sm(9.5, 7.5, wide - U) * .0; col = A * (sky_ * ao + L * (1 - .55 * corner)[..., None] * (1 + .05 * N1)[..., None] * (1 + .06 * lip)[..., None]) * (1 - .10 * np.clip(N2 + .2, 0, 1) * np.exp(-TOP / 14))[..., None]; dust = C("#c9b78f" if w_ else "#c2b596") * (.62 if w_ else .60)
+        k = np.clip((.40 if w_ else .44) + .30 * np.exp(-np.maximum(my - 4, 0) / 3.2) + .07 * N1, 0, .85)[..., None]; return mix_(col * .80, dust, k), None
     if kind == "burning":
         # the light is its own: it wells up behind the upper edges, more here, less there, and runs down the walls; the smoke above throws it back, dull and red
-        d = TOP / FINE; run = noise((1, w), 330, 41, 4)[0][None, :] * .5 + .5; run = np.repeat(sm(.22, .80, run), h, 0); fine = noise((1, w), 70, 43, 3)[0][None, :]; lo_ = (IS("side low") | IS("back low")); wideg = np.exp(-((mx - 12.5) / 7.5) ** 2) * .55 + .45; N3 = noise((h, w), 300, 77, 4, (1.6, 1)); run = np.clip(run * .75 + .25 * (N3 * .5 + .5) * 1.6, 0, 1) * np.where(IS("ulam side") | IS("ulam back"), .75, 1); fl = np.clip(.8 + .8 * N2, .15, 1.6)
-        edge = np.exp(-d / (.35 + 1.5 * run)) * np.clip(.10 + 1.15 * run + .45 * fine, .05, 1.5) * np.where(lo_, .7, 1); fall = np.exp(-d / 9.) * np.clip(.55 + .30 * run + .7 * N3, .1, 1.4) * wideg; led = (glowup("side high", 6.5) + glowup("back high", 5.)) * np.clip(.62 + .8 * N3 + .2 * run, .12, 1.5) * wideg; amb = C("#5c2530") * (.62 + .36 * south + .25 * rel)[..., None]
-        warm = C("#ff6a2a") * ((.50 * fall * np.where(south, 1., .8) * fl + 1.15 * led))[..., None] + C("#ffb257") * (1.7 * edge * fl + .85 * led ** 2)[..., None] + C("#ffe3a8") * (1.1 * edge ** 3)[..., None]
-        soot = np.clip(np.exp(-np.maximum(d - 1.2 - 2.5 * N2, 0) / 5.) * .62 * (d > .8) * (1 - .5 * run) + .22 * N1, 0, .8); return A * (1 - soot)[..., None] * (amb + warm) * (1 - .55 * corner)[..., None], None
+        d = TOP * 2.0; line = lambda c, sd: noise((1, w), c, sd, 3)[0][None, :] * .5 + .5; lo_ = IS("side low") | IS("back low"); far = IS("ulam side") | IS("ulam back"); X_ = lambda a, b: np.exp(-((mx - a) / b) ** 2)
+        # strong in three places, nearly gone in between; what shines is behind and inside, one sees only what comes over the edge
+        run = np.where(lo_, 1.0 * X_(8.9, 1.5) + .8 * X_(15.6, 1.2) + .22 * X_(4.2, .8), 1.05 * X_(7.2, .9) + .95 * X_(12.6, 1.7) + .55 * X_(18.4, .8) + .12 * X_(10., .6)) * (.55 + .9 * line(46, 43)) * np.where(far, .8, 1); fl = np.clip(.85 + .7 * N2, .2, 1.6); N3 = noise((h, w), 260, 77, 4, (1.6, 1)); tongue = np.clip(.55 + .62 * noise((h, w), 110, 79, 3, (1.5, 1)), .1, 1.2)
+        edge = np.exp(-d / (.35 + 1.0 * run)) * run * (.5 + .8 * tongue); fall = np.exp(-d / (3 + 9 * run)) * (.16 + 1.0 * run); led = IS("side high") * np.exp(-V_ / 6.5) * (1.0 * X_(12.6, 2.2) + .28) + IS("back high") * np.exp(-V_ / 5.5) * (.95 * X_(8.4, 1.3) + .20) + IS("ulam back") * np.exp(-np.maximum(V_ - 15, 0) / 8.) * (V_ > 14) * .45 * X_(17.2, 1.2); led = led * (.45 + .75 * tongue) * fl
+        amb = C("#6d3340") * (.42 + .30 * south + .30 * rel)[..., None]; warm = C("#ff6a2a") * ((.55 * fall * np.where(south, 1., .85) * fl + 1.15 * led))[..., None] + C("#ffb257") * (1.5 * edge * fl + .80 * led ** 2)[..., None] + C("#ffe3a8") * (.9 * edge ** 2)[..., None]
+        soot = np.clip(np.exp(-np.maximum(d - .6, 0) / (5 + 9 * run)) * (d > .5) * np.clip(cv2.GaussianBlur(noise((h, w), 34, 81, 5, (1, 7)), (0, 0), 3) * 1.25 + .12 + .55 * run, 0, 1) * .85 + .16 * N1, 0, .86); gl_ = np.array([0, .16, .80, .07, .42, .3])[WK]; below = sum(np.exp(-((U - O["side high"]["wide"] * (.13 + .235 * k)) / (.45 * SUB)) ** 2) * np.where(V_ > (O["side high"]["rows"] - RAILH) * .66, np.exp(-np.abs(V_ - (O["side high"]["rows"] - RAILH) * .66) / 3.2), np.exp(-np.abs(V_ - (O["side high"]["rows"] - RAILH) * .66) / 1.4)) * g_ for k, g_ in enumerate((.5, 1, .35, .8)[:WINDOWS])) * IS("side high") * (WK == 0) if WINDOWS else 0; soot = np.clip(soot + .75 * below * np.clip(.6 + 1.2 * tongue - .6, .3, 1), 0, .9)
+        flow = np.clip(.75 - .75 * WY + .5 * grain, .08, 1.7); fire = C("#ff5a1e") * (1.25 * gl_ * flow)[..., None] + C("#ffb060") * (.85 * gl_ ** 2 * flow ** 2)[..., None]; A = np.where(HOLE[..., None], 0, A) ; warm = warm + np.where(REV[..., None], C("#ff7a30") * (1.1 * gl_ * np.clip(1.5 - rw, 0, 1) * flow)[..., None], 0)
+        return np.where(HOLE[..., None], fire + C("#2a0d0a") * .5, 0) + A * (1 - soot)[..., None] * (amb * relief(-.2, -.9, .45) + warm * relief(0, .9, .55)) * (1 - .45 * corner)[..., None], None
 @njit(cache=True)
 def strokes(img, src, face, P, brist):
     H_, W_, _ = img.shape
@@ -96,13 +122,13 @@ def points(img, a, dark):
     c = np.zeros((h, w), np.float32)
     for k, q in RAILS.items():
         if k == "ulam_rail_north": continue
-        lo = [[p + (t - p) * .70 for p, t in zip(q[0], q[3])], [p + (t - p) * .70 for p, t in zip(q[1], q[2])]]; n = max(4, int(math.dist(px(q[0]), px(q[1])) / 7.5))
+        lo = [[p + (t - p) * .74 for p, t in zip(q[0], q[3])], [p + (t - p) * .74 for p, t in zip(q[1], q[2])]]; n = max(4, int(math.dist(px(q[0]), px(q[1])) / 15))
         for i in range(n):
-            t = (i + .5) / n; b = px([lo[0][z] + (lo[1][z] - lo[0][z]) * t for z in (0, 1)]); e = px([q[3][z] + (q[2][z] - q[3][z]) * t for z in (0, 1)]); cv2.fillConvexPoly(c, np.int32([[b[0] - 1.5, b[1]], [b[0] + 1.5, b[1]], [e[0], e[1]]]) , 1., lineType=cv2.LINE_AA) if False else cv2.line(c, (round(b[0] * 16), round(b[1] * 16)), (round(e[0] * 16), round(e[1] * 16)), .85, 2, cv2.LINE_AA, 4)
+            t = (i + .5) / n; b = px([lo[0][z] + (lo[1][z] - lo[0][z]) * t for z in (0, 1)]); e = px([q[3][z] + (q[2][z] - q[3][z]) * t for z in (0, 1)]); cv2.fillConvexPoly(c, np.int32(np.round(np.array([[b[0] - 3.1, b[1] + 2], [b[0] + 3.1, b[1] + 2], [e[0] + .5, e[1]], [e[0] - .5, e[1]]]) * 16)), 1., cv2.LINE_AA, 4)
     c = np.clip(c, 0, 1) * ~HOUSE; return img * (1 - c[..., None]) + dark * c[..., None], np.maximum(a, c)
 wx = [p[0] for p in PL["wall_top"]]; wy = [p[1] for p in PL["wall_top"]]; CUT = sm(-.15, .15, my - (np.interp(mx, wx, wy) - .8)).astype(np.float32)
 if __name__ == "__main__":
-    kind = KIND; col, L = scene(kind); col = np.clip(col, 0, 6).astype(np.float32); img = brush(col, [(60, 17, 5, .92, 0), (30, 8, 5, .85, .03), (15, 4, 6, .8, .10), (8, 2.0, 9, .8, .09)]); img = img * .74 + col * .26
+    kind = KIND; col, L = scene(kind); col = np.clip(np.where(HOUSE[..., None], col, 0), 0, 6).astype(np.float32); img = brush(col, [(46, 12, 5, .92, 0), (24, 6, 6, .85, .03), (12, 3.2, 8, .8, .06), (7, 1.8, 9, .8, .07)]); img = img * .42 + col * .58; img = np.where(cv2.dilate(WSH.astype(np.uint8), np.ones((3, 3), np.uint8))[..., None] > 0, col, img)
     img, a = points(img, HOUSE.astype(np.float32), dict(sunrise=C("#6d6a80"), burning=C("#3a1412"), night=C("#1a1620"), siege=C("#6f685a"), steps=C("#6f685a"))[kind]); a = a * CUT; spread = cv2.GaussianBlur(img * a[..., None], (0, 0), 3) / (cv2.GaussianBlur(a, (0, 0), 3)[..., None] + 1e-4); img = np.where(a[..., None] > .5, img, spread)
-    np.save(sys.argv[2] + ".npy", cv2.resize(np.dstack([img, a]), (W, H), interpolation=cv2.INTER_AREA))
+    np.save(sys.argv[2] + ".npy", cv2.resize(np.dstack([img, a]), (W * 3 // 2, H * 3 // 2), interpolation=cv2.INTER_AREA))
     if kind == "sunrise": cv2.imwrite(sys.argv[2] + "-when.png", cv2.resize((when() * 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_AREA))
