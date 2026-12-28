@@ -47,4 +47,5 @@ export const WORDS = {
     },
 };
 /** The lists a game takes along (the round in the cellar has its own words, the same stones) */
-export const wordsOf = b => WORDS[b.soft && b.play === "stones" ? "cellar" : b.play] || {};
+/** what may be heard in one of them (the afternoon at home has the three others in it) */
+export const wordsOf = b => (b.play === "home" ? Object.assign({}, WORDS.ladder, WORDS.stones, WORDS.oven, WORDS.home) : WORDS[b.soft && b.play === "stones" ? "cellar" : b.play] || {});
