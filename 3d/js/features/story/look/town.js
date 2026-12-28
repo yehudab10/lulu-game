@@ -9,7 +9,7 @@ import { bakersRoof, ROOF_LIGHT } from "./roof.js";
 import { lane, STREET_LIGHT, sunMap, skyDome } from "./street.js";
 const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 /* linear light, not paint. key: where the strong light comes from (x east, y up, z south), its color · up, low: the sky over it and around it · back: what the ground throws up · haze: the air between, how thick · lamp: windows at night */
-const LIGHT = {
+export const LIGHT = {
     sunrise: { dir: [.975, .16, .14], key: [2.30, 1.52, .84], up: [.235, .27, .42], low: [.285, .215, .20], back: [.16, .105, .07], haze: [.60, .42, .33], thick: .0036, win: [.03, .03, .045] },
     night: { dir: [.70, .17, -.69], key: [.50, .29, .11], up: [.016, .020, .050], low: [.024, .019, .030], back: [.014, .009, .008], haze: [.052, .034, .042], thick: .0034, win: [.42, .19, .055] },
     siege: { dir: [-.35, .80, .48], key: [.92, .78, .54], up: [.33, .33, .32], low: [.36, .32, .24], back: [.20, .165, .11], haze: [.50, .42, .285], thick: .0062, win: [.05, .045, .04] },
