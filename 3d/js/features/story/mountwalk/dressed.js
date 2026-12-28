@@ -13,11 +13,18 @@ async function dress(night, low, T, gone) {
 }
 /** what the story decides on the mount: set_bow (everybody down to the ground), set_lamps 0 to 4 (how many of the four stands burn), set_dance, set_boys (are they up?), set_elazar 0 to 1 (how far up his ladder is he; he goes on while she holds her breath). Without those facts: everything as in the walk */
 function told(all, dt, G) {
-    const f = G.facts, { m, t } = all, S = all.S || (all.S = { lamps: null, dance: null, boys: 0, e: 0 }); if ("set_bow" in f && !!f.set_bow !== S.bow) t.bow((S.bow = !!f.set_bow) ? 1 : 0, 1.3); if (!t.boys) return;
+    const f = G.facts, { m, t } = all, S = all.S || (all.S = { lamps: null, dance: null, boys: 0, e: 0 }); if ("set_bow" in f && !!f.set_bow !== S.bow) t.bow((S.bow = !!f.set_bow) ? 1 : 0, 1.3); t.bowing(dt); if (!t.boys) return;
     if ("set_lamps" in f) { const n = f.set_lamps; if (S.lamps == null) { S.lamps = n; for (let i = 0; i < 4; i++) m.light(ORDER[i], i < n ? 1 : 0); } else if (S.lamps !== n) { S.lamps += Math.sign(n - S.lamps) * Math.min(Math.abs(n - S.lamps), dt / 1.6); for (let i = 0; i < 4; i++) m.light(ORDER[i], Math.max(0, Math.min(1, S.lamps - i))); } }
     if ("set_dance" in f && !!f.set_dance !== S.dance) t.dance(S.dance = !!f.set_dance);
     if ("set_boys" in f) { const u = f.set_boys; S.boys = S.has ? S.boys + Math.sign(u - S.boys) * Math.min(Math.abs(u - S.boys), dt / 26) : u; const e = +f.set_elazar || 0; S.e = S.has ? S.e + Math.max(-dt * 0.5, Math.min(e - S.e, dt / 24 * (G.breath || 1))) : e; S.has = true; for (const b of t.boys) b.at(b.k === HIS ? S.e : Math.min(b.f0 + .04, S.boys * (1 + b.f0 * .5))); }
     G.climbed = S.e;
+}
+/** Nobody of the thousands stands where one of the story's own people stands, and in a held picture nobody stands between the camera and them. Whoever she walks up to steps aside. */
+function room(all, G) {
+    const t = all.t, c = G.camera.cam, e = c.position, held = G.camera.held, own = [G.her, ...G.folk.values()].filter(f => f.p.obj && f.p.obj.visible); c.getWorldDirection(D); const L = Math.hypot(D.x, D.z) || 1, ux = D.x / L, uz = D.z / L, key = held ? [e.x, e.y, e.z, ux, uz, ...own.flatMap(f => [f.x, f.z])].map(v => v.toFixed(1)).join() : "free";
+    if (!held) for (const p of t.all) { const x = p.x - G.her.x, z = p.z - G.her.z, d = Math.hypot(x, z); if (d < .85 && Math.abs(p.y - G.her.y) < 1.2 && !p.move && p.F) { const k = Math.min(.05, .85 - d) / (d || 1); p.x += x * k; p.z += z * k; p.F.x = p.x; p.F.z = p.z; } }
+    if (key === all.room) return; all.room = key; const wide = Math.tan(c.fov * Math.PI / 360) * c.aspect * 1.08; let far = 1.8, any = false; for (const f of own) { const x = f.x - e.x, z = f.z - e.z, a = x * ux + z * uz, b = Math.abs(x * uz - z * ux); if (a > 0 && a < 10 && b < .4 + a * wide && Math.abs(f.y + 1 - e.y) < 4) far = Math.max(far, a + .25); }
+    for (const p of t.all) { if (p.move || p.ladder != null) continue; let h = false; if (Math.abs(p.y + 1.2 - e.y) < 5) { const x = p.x - e.x, z = p.z - e.z, a = x * ux + z * uz; h = held && a > -.4 && a < far && Math.abs(x * uz - z * ux) < .5 + a * wide; if (!h) h = own.some(f => Math.abs(f.x - p.x) < .6 && Math.abs(f.z - p.z) < .6 && Math.abs(f.y - p.y) < 1); } if (t.boys && !h) { const b = all.foot; h = b && Math.hypot(p.x - b[0], p.z - b[2]) < 2.4 || b && Math.abs(p.z - b[2] - (p.x - b[0]) * .155) < 1.1 && p.x > b[0] && p.x < b[0] + 12 && p.y < 4; } if (!!p.away !== h) { p.away = h; any = true; } } if (any) t.again = true;
 }
 /** which stand is lit first (his), and his ladder in mount.json › ladders */
 const ORDER = [0, 1, 2, 3], HIS = 1;
@@ -29,7 +36,7 @@ function makeFeet(sun) {
 }
 export const dressed = (night, { files = ["mount.json"] } = {}) => ({ files, *build({ piece: P, models, low }) {
     const T = models.mount.json, ground = standing(T.zones), spots = {}; let all = null, err = null, dead = false; dress(night, low, T, () => dead).then(q => { all = q; }, e => { err = e; }); P.dispose = () => { dead = true; if (all) all.dispose(); };
-    while (!all && !err) yield; if (err) throw err; const feet = makeFeet(night ? null : all.m.head.sun.dir); P.root.add(all.m.obj, all.C.obj, feet.obj); P.root.userData.mount = all; for (const s of T.spots) spots[s.id] = [s.x, s.z, s.facing, .05, s.y]; return { solids: T.solids, spots, height: ground, sight: SIGHT, skyward: SKY, dispose: P.dispose, update(dt, G) { told(all, dt, G); feet.step(G, ground); } };
+    while (!all && !err) yield; if (err) throw err; const feet = makeFeet(night ? null : all.m.head.sun.dir); P.root.add(all.m.obj, all.C.obj, feet.obj); all.foot = night && T.ladders ? T.ladders[HIS].foot : null; for (const b of all.t.boys || []) if (b.k === HIS) { b.p.whole = true; b.p.tints = { ...b.p.tints, main: "#f2ead6" }; } P.root.userData.mount = all; for (const s of T.spots) spots[s.id] = [s.x, s.z, s.facing, .05, s.y]; return { solids: T.solids, spots, height: ground, sight: SIGHT, skyward: SKY, dispose: P.dispose, update(dt, G) { told(all, dt, G); room(all, G); feet.step(G, ground); } };
 } });
 export function drawMount(r, scene, cam) {
     if (cam.far < 1000) { cam.near = .12; cam.far = 1400; cam.updateProjectionMatrix(); } const root = scene.children.find(o => o.visible && o.userData.mount), q = root && root.userData.mount; if (!q) return r.render(scene, cam);

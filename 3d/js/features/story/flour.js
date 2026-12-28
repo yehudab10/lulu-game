@@ -100,10 +100,10 @@ export function makeFlour(G, { hold, sound, talk, facts, name, line, input }) {
             });
             talk.goal("");
         },
-        /** { roam: 20, near: "miriam", rest: 6, most: 40, goal }: she walks about as she likes, with nothing to do. After so many seconds it goes on: when she's beside somebody, or has stood still for `rest`, at the latest after `most`. */
+        /** { roam: 20, near: "miriam", calm: 6, most: 40, goal }: she walks about as she likes, with nothing to do. After so many seconds it goes on: when she's beside somebody, or has stood still for `calm`, at the latest after `most`. */
         async roam(b) {
             let t = 0, idle = 0; const h = G.her; G.walk(true); talk.goal(b.goal || "");
-            await G.until(dt => { t += dt; idle = h.speed > 0.1 || Math.abs(input.lookDX || 0) + Math.abs(input.lookX || 0) > 0.001 ? 0 : idle + dt; if (t > (b.most || 60)) return true; if (t < b.roam) return false; if (b.rest && idle > b.rest) return true; const f = b.near && G.folk.get(b.near); return !!f && Math.hypot(f.x - h.x, f.z - h.z) < 1.7; });
+            await G.until(dt => { t += dt; idle = h.speed > 0.1 || Math.abs(input.lookDX || 0) + Math.abs(input.lookX || 0) > 0.001 ? 0 : idle + dt; if (t > (b.most || 60)) return true; if (t < b.roam) return false; if (b.calm && idle > b.calm) return true; const f = b.near && G.folk.get(b.near); return !!f && Math.hypot(f.x - h.x, f.z - h.z) < 1.7; });
             talk.goal(""); G.walk(false);
         },
         async gaze(b) { let t = 0, x = 0, y = 0, gone = false; await G.until(dt => { t += dt; const wx = Math.max(-1, Math.min(1, x + input.moveX * dt * 0.7 + (input.lookDX || 0) * 0.8 + input.lookX * dt * 0.7)), wy = Math.max(-1, Math.min(1, y - input.moveY * dt * 0.7)); x = wx; y = wy; G.camera.lean(x * (b.wide || 0.12), y * (b.wide || 0.12) * 0.5); if (t > (b.after ?? 8)) G.offer("use", b.gaze, () => { gone = true; }); return gone; }); G.unoffer("use"); let k = 1; await G.until(dt => { k = Math.max(0, k - dt * 1.4); G.camera.lean(x * k * (b.wide || 0.12), y * k * (b.wide || 0.12) * 0.5); return k <= 0; }); },
