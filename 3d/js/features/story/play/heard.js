@@ -43,7 +43,7 @@ export const EARS = {
             step(dt, S) {
                 hush -= dt; deep -= dt; wait -= dt; const k = Math.abs(at(S)), side = Math.sign(S.a) || 1, out = S.w * side; if (S.phase !== "climb" || S.up < 0.01 && !S.going) return;
                 if (k > 0.74 && out > 0 && deep <= 0) { deep = 1.3; wait = 0.3; M.say("creak-deep", 1, { pan: side * 0.85, rate: side > 0 ? 1.25 : 0.85 }); }
-                else if (k > 0.05 && wait <= 0 && (out > -0.05 || k > 0.4)) { const q = clamp((k - 0.05) / 0.65); wait = mix(0.46, 0.15, q ** 0.7); M.say(side > 0 ? "creak-right" : "creak-left", mix(0.14, 1, q ** 0.8) * (side > 0 ? 1.25 : 1), { pan: side * mix(0.6, 1, q), rate: 1 + 0.22 * q }); }
+                else if (k > 0.05 && wait <= 0 && (out > -0.05 || k > 0.4)) { const q = clamp((k - 0.05) / 0.65); wait = mix(0.46, 0.15, q ** 0.7); M.say(side > 0 ? "creak-right" : "creak-left", mix(0.14, 1, q ** 0.8), { pan: side * mix(0.6, 1, q), rate: 1 + 0.22 * q }); }
                 const f = Math.floor(S.foot); if (f !== foot && S.going) { foot = f; M.say("rung", 0.38, { pan: at(S) * 0.4, take: f % 4 }); }        // (his feet, one rung after the other)
                 if (Math.sign(S.sv) !== Math.sign(sv) && S.rim > 0.3 && S.water > 0.05 && hush <= 0) { hush = 0.22; M.say("jug-slosh", clamp(S.rim) ** 1.5 * 0.9, { pan: Math.sign(S.tip) * 0.5, rate: mix(1.15, 0.9, S.water) }); } sv = S.sv;
             },

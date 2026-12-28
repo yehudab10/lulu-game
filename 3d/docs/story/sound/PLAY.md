@@ -21,7 +21,7 @@ Players made of sums that get nothing but what is said to the mouth (name, how l
 | Game | deaf | by ear | with eyes |
 |---|--:|--:|--:|
 | ladder, first round: gets up | 0 % | 97 % (one speaker: 90 %) | 100 % |
-| ladder, third round | 0 % | 47 % (43 %) | 100 % |
+| ladder, third round | 0 % | 47 % (one speaker: 43 %) | 100 % |
 | oven, of 12 loaves: good / black | 2 / 2 | 9.6 / 0 | |
 | stones, eyes shut: caught | 23 % | 96 % | |
 | race: rows trodden on, of 4 | 1.9 | **1.4** | 0.35 |
