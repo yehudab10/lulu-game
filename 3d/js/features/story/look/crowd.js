@@ -83,6 +83,8 @@ export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, sh
     }
     const _p = new THREE.Vector3();
     return { obj, all, mesh, kinds: Object.keys(meta.kinds), about: k => meta.kinds[k], /** how high somebody's shoulder is */ shoulder: k => meta.kinds[k].arm[1] * .01,
+        /** where what somebody holds up is at this moment ([x, y, z] in his own measure): the same way his right arm goes in MOVE */
+        held(a, [x, y, z], out) { const m = meta.kinds[a.kind], A = a.amp, S = Math.sin(a.ph * TAU), bend = (y0, z0, w) => { const c = Math.cos(w), s = Math.sin(w), d = y - y0, e = z - z0; y = d * c - e * s + y0; z = d * s + e * c + z0; }; bend(m.arm[1] * .01, -.01, -A * .75 * S - a.hands); bend(.9, 0, a.lean); x += S * A * .035; y += .015 * A - Math.abs(S) * A * .10; const c = Math.cos(a.ry), s = Math.sin(a.ry), k = a.size; return out.set(a.x + (x * c + z * s) * k, a.y + y * k, a.z + (z * c - x * s) * k); },
         clear() { all.length = 0; dirty = true; },
         add(kind, o = {}) { if (all.length >= max) return null; const f = new Figure(kind, o); all.push(f); dirty = true; return f; },
         /** here = the place whose air they stand in (its light) */

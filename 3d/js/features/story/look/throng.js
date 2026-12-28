@@ -18,7 +18,7 @@ export function makeThrong(C, T, { night = false, low = false, ground, more = []
             /* most of them look where one looks: at the House; by night at the dancers */ const to = night && !/levites/.test(q.id) ? [T.dance.x, T.dance.z] : null, wild = set === GROUPS ? 1.1 : .5, ry = set === LEVI ? Math.PI / 2 + (rnd(s) - .5) * .5 : (to ? Math.atan2(to[0] - x, to[1] - z) : rnd(s + 1) < .72 ? Math.atan2(front[0] - x, front[1] - z) : q.face * Math.PI / 180) + (rnd(s) - .5) * wild; s += 2; const c = Math.cos(ry), e = Math.sin(ry);
             for (const [k, a, b, t] of G) { const px = x + a * c + b * e, pz = z - a * e + b * c; one(k, px, q.y == null ? ground(px, pz, from) : y, pz, ry + t); n--; } } }
     for (const m of more) one(m.kind, m.x, m.y, m.z, m.ry, m); const LIM = low ? night ? [6, 7, 16, 15, 46, 32, 600, 28] : [5, 7, 14, 18, 34, 36, 310, 24] : night ? [8, 9, 28, 24, 80, 48, 1100, 38] : [11, 8.5, 26, 24, 60, 52, 640, 70]; let ax = 1e9, az = 0, bx = 0, bz = 0, led = [];
-    return { all, one, about: C.about, get led() { return led; }, near: 0,
+    return { all, one, about: C.about, /** where his torch burns now (null: he isn't drawn) */ torch: (p, out) => p.F && C.all.includes(p.F) ? C.held(p.F, C.about(p.kind).torch, out) : null, get led() { return led; }, near: 0,
         /** eye {x,y,z}, look {x,z}: whoever is there, in the measure in which one sees him */
         follow(eye, look, force) {
             if (!force && Math.hypot(eye.x - ax, eye.z - az) < 4.5 && look.x * bx + look.z * bz > .80) return false; ax = eye.x; az = eye.z; bx = look.x; bz = look.z; const L = [];
