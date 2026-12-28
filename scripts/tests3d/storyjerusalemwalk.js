@@ -1,5 +1,5 @@
 // 📖 YERUSHALAYIM IN GRAY (map `jerusalemwalk`: the places session's table, 3d/docs/story/places/2-jerusalem/): she walks all six places from spot to spot, the bakery, the roof, the lane down to the great wall, the drain, the bank, the field, and never needs carrying;
-// every camera of the table holds, on its side and upright (with --shots: a picture of each). Inside the budget, nothing left behind. The block on the hill has no measures, on purpose.
+// every camera of the table holds, on its side and upright (with --shots: a picture of each). Inside the budget, nothing left behind. On the hill hangs a blank card, on purpose: a painted picture later, never a shape.
 const lib = require("../lib/story.js");
 module.exports = {
   name: "storyjerusalemwalk", fast: false, viewport: { width: 844, height: 390 }, query: "&story=1", save3d: { settings: { quality: "low" } },
