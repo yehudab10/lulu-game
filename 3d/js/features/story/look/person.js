@@ -18,21 +18,33 @@ float hzAt(int i) { i = i & 7; return i < 4 ? hz0[i] : hz1[i - 4]; }
 float hzSee(vec3 l, vec3 n, vec3 t, vec3 b, float s) { float el = clamp(dot(l, n), -1., 1.), a = atan(dot(l, b), dot(l, t)) * 1.2732395, f = floor(a); int i = int(f) + 8; float h = mix(hzAt(i), hzAt(i + 1), a - f); return mix(1., smoothstep(h - s, h + s, el), clamp(h * 7., 0., 1.)); }
 void main() {
     vec3 transformed = pos4.xyz / 15000.; vL = transformed; vSlot = int(pos4.w + .5); vMir = nrm4.w; vUv = uv;
+#ifdef STILL
+    mat4 sm = mat4(1.); vec4 w = modelMatrix * vec4(transformed, 1.); mat3 m = mat3(modelMatrix);          /* (whoever's shape is worked out before it gets here: palm.js. How much of each light reaches a corner is worked out there, too) */
+#else
     #include <skinbase_vertex>
     mat4 sm = bindMatrixInverse * (skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW) * bindMatrix; vec4 w = modelMatrix * sm * vec4(transformed, 1.); mat3 m = mat3(modelMatrix) * mat3(sm);
+#endif
     if (vSlot >= 1 && vSlot <= 3) { float under = uFloor + .012 - w.y; if (under > 0.) { vec2 o = w.xz - modelMatrix[3].xz; w.xz += normalize(o + 1e-4) * under * .55; w.y = uFloor + .012 + .02 * fract(under * 7.); } }   /* cloth lies down on the ground, it doesn't go through */
+#ifdef STILL
+    vSelf = 1. - hz0;
+#else
     { vec3 n = normalize(nrm4.xyz), u = abs(nrm4.y) < .8937 ? vec3(0., 1., 0.) : vec3(1., 0., 0.), t = normalize(cross(u, n)), b = cross(n, t); mat3 im = transpose(m); vSelf.x = hzSee(normalize(im * uKeyDir), n, t, b, .16); for (int i = 0; i < 3; i++) vSelf[i + 1] = uLampP[i].y < -50. ? 1. : hzSee(normalize(im * (uFilm * (uLampP[i].xyz - w.xyz))), n, t, b, .22); }
+#endif
     vM = m; vN = m * (nrm4.xyz + dn4.xyz); vDn = dn4; vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv;
 }`;
 const FRAG = `
 precision highp float; ${COMMON}
-uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet, uFlour, uOil, uTear; uniform vec4 uTearAt; uniform vec4 uStain, uHand; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir; varying vec3 vL; uniform vec4 uFace;
+uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uBump, uWet, uFlour, uOil, uTear; uniform vec4 uTearAt; uniform vec4 uStain, uHand; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir; varying vec3 vL; uniform vec4 uFace;
 void main() {
     vec4 own = vSelf; vec3 nS = normalize(vN);
 #ifdef OVER
     if (!gl_FrontFacing) { own = max(own, vec4(.62)); nS = -nS; }          /* (what hangs free has light on its inside too; how it shades itself was reckoned for the outside) */
 #endif
-    vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv); vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = dot(tn.xyz * 2. - 1., tn.xyz * 2. - 1.) > .1 ? tn.a : .04, matt = smoothstep(.02, .14, gloss); bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
+    vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv);
+#ifdef STILL
+    float hN = tn.r, hX = texture2D(mapN, vUv + dFdx(vUv)).r - hN, hY = texture2D(mapN, vUv + dFdy(vUv)).r - hN; tc.a = tn.b; tn = vec4(.5, .5, 1., tn.g);
+#endif
+    vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = dot(tn.xyz * 2. - 1., tn.xyz * 2. - 1.) > .1 ? tn.a : .04, matt = smoothstep(.02, .14, gloss); bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
     alb *= uTint[vSlot]; if (uFlour > 0. && !eye) {          /* flour, as it gets on somebody: the hair dusted unevenly, one cheek, the tip of the nose, four fingers across the forehead, both hands; the rest is himself */
         vec3 q = (vL - uFace.xyz) / uFace.w; float n1 = vnoise(vL.xy * 95. + vL.z * 40.) - .5, n2 = vnoise(vL.xz * 310. + vL.y * 200.) - .5, f = 0.;
         if (vSlot == 5 || skin && q.y > -.75) { float hair = vSlot == 5 ? 1. : smoothstep(.10, .04, dot(alb, vec3(.33))) * smoothstep(.10, .22, q.y + .4 * max(0., -q.z)); f = hair * smoothstep(-.10, .34, n1 * 1.3 + n2 * .35 + .30 * normalize(vN).y);
@@ -56,6 +68,10 @@ void main() {
 #else
     if (cloth && !gl_FrontFacing) { ao *= .55; alb *= .62; }          /* the inside of a sleeve is dark */
 #endif
+    
+#ifdef STILL
+    if (vMir == 0.) { ao *= 1. - vDn.w; vec3 sx = dFdx(vW), sy = dFdy(vW), r1 = cross(sy, N), r2 = cross(N, sx); float dt = dot(sx, r1); vec3 g = sign(dt) * (hX * r1 + hY * r2) * uBump; N = normalize(abs(dt) * N - g * (gl_FrontFacing ? 1. : -1.)); nS = N; }
+#endif
     vec3 V = normalize(cameraPosition - vW); if (!gl_FrontFacing && !skin && !eye && dot(N, V) < -.05) N = -N;      /* the inside of a cloth; a fold no wider than a thread keeps its light */
     vec2 ey = vec2(0.); float iris = 0., er = 9.; vec3 Nc = N; if (eye) { ey = ((vUv - uEye.xy) / uEye.zw - .5) * vec2(4.6, -4.6); er = length(ey); iris = 1. - smoothstep(.93, 1.05, er); alb *= mix(vec3(.74, .66, .62), vec3(1.25), iris); alb *= 1. - .55 * iris * smoothstep(.72, .98, er); Nc = normalize(N + vM * vec3(ey, 0.) * .42 * smoothstep(1.35, .8, er)); }      /* the white of an eye is never white; the iris has a dark rim */
     float nv = clamp(dot(N, V), 0., 1.);
@@ -74,7 +90,7 @@ void main() {
 }`;
 export function personMaterial(c, n, tints = {}, defines = {}) {
     const t = SLOTS.map(s => new THREE.Color(tints[s] || "#ffffff")); if (tints) for (const i of [1, 2, 3, 4]) { const c = t[i], l = c.r * .3 + c.g * .59 + c.b * .11; c.lerp(new THREE.Color(l, l, l), .12).multiplyScalar(1.7); }          // (the cloth's own picture is a tone round .8)
-    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 }, uFlour: { value: 0 }, uOil: { value: 0 }, uTear: { value: 0 }, uTearAt: { value: new THREE.Vector4(0, 1.3, .04, .08) }, uFace: { value: new THREE.Vector4(0, 1.5, 0, .22) }, uStain: { value: new THREE.Vector4(0, 0, 0, 0) }, uHand: { value: new THREE.Vector4(0, 0, 1, 1) }, uFloor: { value: 0 }, uPr: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(i === 2 ? .95 : i === 3 ? .5 : .75, .4, 0, 0)) }, uSeen: { value: new THREE.Vector2(1, 1) }, uFilm: { value: new THREE.Matrix3() }, uDeep: { value: .6 }, uEye: { value: new THREE.Vector4(-9, -9, 1, 1) } } });
+    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 }, uBump: { value: .0016 }, uFlour: { value: 0 }, uOil: { value: 0 }, uTear: { value: 0 }, uTearAt: { value: new THREE.Vector4(0, 1.3, .04, .08) }, uFace: { value: new THREE.Vector4(0, 1.5, 0, .22) }, uStain: { value: new THREE.Vector4(0, 0, 0, 0) }, uHand: { value: new THREE.Vector4(0, 0, 1, 1) }, uFloor: { value: 0 }, uPr: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(i === 2 ? .95 : i === 3 ? .5 : .75, .4, 0, 0)) }, uSeen: { value: new THREE.Vector2(1, 1) }, uFilm: { value: new THREE.Matrix3() }, uDeep: { value: .6 }, uEye: { value: new THREE.Vector4(-9, -9, 1, 1) } } });
 }
 export async function readPerson(url) {
     const b = await (await need(url + ".person")).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base = 8 + n, arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, base + o, len); };

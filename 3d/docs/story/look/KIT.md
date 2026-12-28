@@ -144,3 +144,15 @@ A pose nobody has a robe for bends the standing skirt, as before.
 **A hem close behind the calves** gives way a little (`hemOut`, `rig.js › cloth`).
 **Nine years later** (`mama`, `miriam18`; jerusalem-nine-years.jpg): Mother at 40, thinner, no bands, her cloth always on; Miriam at 18, one braid, her cloth is `head("cloth")`, off by itself. Both: `kneel`, `heels`, `bench`, `lie`.
 **On the belly** (bench `laps.html?who=yose,miriam&pose=prone,over&gap=.42`): the stage tips the body forward, `obj.rotation.x = +90°`, `obj.position.y = .10 × a.k`; the rest comes by itself: propped on both forearms, chest and head up, feet flat, sleeves falling to the ground. `a.over = "R"` (or `"L"`) lays that arm over whoever lies there, 42 cm away; `null` takes it back. Both arms must be on `hang` for it.
+
+## The round of fun (28 December)
+The bench: `docs/story/look/fun.html?do=…` (live; the moves are listed in `fun.js › DO`, each one is also the example of how to call it). Strips of upright pictures: `shoot.js`.
+**Her own hand, close up** (`look/palm.js`, files `people/<who>.palm` + `_palm_c` + `_palm_h`, who = `shappira` or `shappira17`, 100 KB each; the shape is MakeHuman's CC0 hand, the lines, the nails and the colors are ours: `blender/story/closehand.py`). It isn't part of a person: hide her own body while it is there.
+```js
+const h = await makePalm(L, "shappira", { side: "R" }), P = makePebbles(), g = groundShade(renderer, () => [h.mesh, h.sleeve, ...P.all]);   // P.stones[0…3] + the red one [4], P.ima = Ima's
+scene.add(h.obj, g.obj, ...P.all);  g.obj.position = the middle of the game, on the ground
+h.to(at, { fingers: [0, .05, -1], palm: [0, 1, .16] });          // every frame: the middle of her palm, where the fingers point, where the palm looks (0,1,0 up · 0,-1,0 down)
+h.pose("open" | "dish" | "shut" | "sweep" | "flat" | "rest", { speed: 1 });   h.take(stone);   h.give(stone | null);   h.elbow.set(x, y, z);
+h.update(dt);  g.draw();                                          // g.draw() before the picture
+```
+`take` from wherever the stone is: it drops into the hollow, the others make room, the fingers close only as far as the stones let them. `give` leaves it where it is, the rest is the game's. Camera that makes it large enough on a phone: half a metre over the ground (`from [0, .52, .20]`, `at [0, .05, -.03]`, fov 38). One whole turn, throw to catch: `fun.js › play`.
