@@ -127,7 +127,7 @@ def roar(n=11.):      # the sea closes, far off, once: it comes up like any wave
 def quiet(L=10.5):      # flat water at the edge of the sand: something so small that one hears how quiet it is
     r=R(81); o=np.zeros(S(L)); P=laps(14,81); 
     for i,t in enumerate((.7,1.05,2.9,4.6,4.95,5.2,7.1,8.8,9.2)): lay(o,rbp(speed(P[i],1.25),420,4800,1),t,r.uniform(.25,.8))
-    a=ring(bp(f(872755,2.2,14),500,5200),L,.9); return unit(np.tanh(unit(o)*.25))*.55+.30*unit(rbp(a,600,4200))+.12*noise(L,[[120,-8],[300,0],[900,-6],[2500,-20]],82)*slow(L,82,3,3)
+    a=ring(bp(f(872755,2.2,14),500,5200),L,.9); return unit(np.tanh(unit(o)*.25))*.26+.30*unit(rbp(a,600,4200))+.12*noise(L,[[120,-8],[300,0],[900,-6],[2500,-20]],82)*slow(L,82,3,3)
 DOUM=lambda: [bp(f(140291,.14,1.0),70,5000),bp(f(381444,.0,.42),70,5000),bp(f(88592,0,.9),75,5000),bp(f(345635,0,.9),60,5000)]
 TEK=lambda: [bp(f(140291,2.02,2.5),150,6500),bp(f(381444,.46,.66),150,6500),bp(f(381444,1.18,1.5),150,6500)]
 BEAT=.6; BAR=8*BEAT/2      # 2.4 s: doum · tek tek · doum tek · — skins only, no jingles, nobody sings

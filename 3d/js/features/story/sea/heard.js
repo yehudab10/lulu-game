@@ -30,28 +30,28 @@ const at = (q, T) => q.T0 < T && q.T >= T && q.T0 > 0;
 function way(q) {
     const v = run(q.s, UNDER - 6, UNDER + 12), close = clamp((5 - thin(q.s)) / 4) * (1 - v), N = [], hushed = q.after === null ? 1 : line(q.after, [[0, 1], [3, 0.55], [9, 0.10], [17, 0.10], [24, 0.6]]);
     if (v < 0.5) N.push(every(q, "drip-wide", 5, 12, 0.5), every(q, "donkey-steps", 12, 22, 0.45, 0.8), every(q, "donkey-nose", 13, 27, 0.4, 0.8)); else N.push(every(q, "drip-under", 3.5, 9, 0.5), every(q, "groan", 8, 16, 0.75 * hushed, 0.5), every(q, "donkey-nose", 16, 30, 0.3, 0.8));
-    return { loops: { "sea-steps": [mix(0.62, 0.78, v) * hushed, mix(6000, 1300, v)], "sea-murmur": [mix(0.34, 0.24, v) * hushed, mix(3000, 750, v)], "sea-beyond": [0.24 + 0.62 * close - 0.24 * v, 1200], "sea-wind": [0.20 * (1 - v), 800], "sea-under": [0.8 * v, 2000] }, now: N };
+    return { loops: { "sea-steps": [mix(0.62, 0.78, v) * hushed, mix(6000, 1300, v)], "sea-murmur": [mix(0.34, 0.24, v) * hushed, mix(3000, 750, v)], "sea-beyond": [0.24 + 0.62 * close - 0.24 * v, 1200], "sea-wind": [0.20 * (1 - v), 800], "sea-under": [0.8 * v * mix(0.25, 1, hushed), 2000] }, now: N };
 }
 export const SCORE = {
     /** the wind, for hours; and the shouting that stops, row by row, till everybody looks the same way */
-    dark: q => ({ loops: { "sea-wind": [0.85 * q.gust, 6000], "sea-waves": [0.34, 1500], "sea-murmur": [line(q.t, [[0, 0.75], [5, 0.7], [16, 0.07]]), 3000] }, now: [every(q, "flap", 4, 10, 0.4)] }),
+    dark: q => ({ loops: { "sea-wind": [0.62 * q.gust, 6000], "sea-waves": [0.24, 1500], "sea-murmur": [line(q.t, [[0, 0.75], [5, 0.7], [16, 0.07]]), 3000] }, now: [every(q, "flap", 4, 10, 0.4)] }),
     opening(q) {
         const { T, t } = q, d = clamp(q.depth / DEEP), ear = run(d, 0.72, 0.97), shut = run(T, 13, 23.5), N = [], b = q.b;
         const L = {
             /* the wind: loud on the shore; at the chin the water is louder; the walls shut it out; and much later one hears it again, a long way up */
-            "sea-wind": [T > 30 ? 0.18 * run(T, 34, 40) : 0.80 * q.gust * mix(1, 0.42, ear) * (1 - shut), T > 30 ? 800 : mix(mix(6000, 1500, ear), 260, shut)],
-            "sea-waves": [(T > 0 ? 0.62 * (1 - run(T, 6, 12.5)) : mix(0.55, 0.62, d)) * mix(1, 0.6, ear), T > 6 ? mix(4500, 700, run(T, 6, 12)) : 4500],
-            "sea-chin": [0.95 * ear * (1 - run(T, 6.2, 9)), 5000], "sea-murmur": [T > 30 ? 0.26 * run(T, 38, 44) : 0.5 * (1 - run(q.s, -13, -5)) * (T > 0 ? 0 : 1), 2600],
+            "sea-wind": [T > 26 ? 0.045 + 0.13 * run(T, 34, 40) : 0.50 * q.gust * mix(1, 0.42, ear) * (1 - shut), T > 26 ? 800 : mix(mix(6000, 1500, ear), 260, shut)],
+            "sea-waves": [(T > 0 ? 0.42 * (1 - run(T, 6, 12.5)) : mix(0.34, 0.42, d)) * mix(1, 0.6, ear), T > 6 ? mix(4500, 700, run(T, 6, 12)) : 4500],
+            "sea-chin": [0.72 * ear * (1 - run(T, 6.2, 9)), 5000], "sea-murmur": [T > 30 ? 0.26 * run(T, 38, 44) : 0.5 * (1 - run(q.s, -13, -5)) * (T > 0 ? 0 : 1), 2600],
             /* down: it draws back, on both sides and out along the way, and goes on doing it */
-            "sea-drain": [line(T, [[5.8, 0], [8.2, 0.62], [11, 0.66], [14, 0.40], [18, 0.12], [21, 0]]), line(T, [[7, 4200], [12, 2300], [19, 600]])],
+            "sea-drain": [line(T, [[5.8, 0], [8.2, 0.50], [11, 0.54], [14, 0.32], [18, 0.10], [21, 0]]), line(T, [[7, 4200], [12, 2300], [19, 600]])],
             /* up: twenty seconds of something that has nearly no sound, only weight; what else there is gets duller under it */
-            "sea-deep": [line(T, [[10.5, 0], [14, 0.24], [18.5, 0.62], [23.5, 1], [26.2, 0.78], [29.6, 0]]), line(T, [[11, 420], [23, 1500], [28, 500]]), mix(0.86, 1.02, run(T, 11, 24))], "sea-press": [line(T, [[11.5, 0], [16, 0.42], [23, 0.78], [26, 0.42], [29, 0]]), line(T, [[12, 1100], [22, 1900], [28, 500]])],
+            "sea-deep": [line(T, [[10.5, 0], [14, 0.17], [18.5, 0.42], [23.5, 0.68], [26.2, 0.52], [29.6, 0]]), line(T, [[11, 420], [23, 1500], [28, 500]]), mix(0.86, 1.02, run(T, 11, 24))], "sea-press": [line(T, [[11.5, 0], [16, 0.22], [23, 0.58], [26, 0.26], [29, 0]]), line(T, [[12, 1100], [22, 1900], [28, 500]])],
             /* and the people, when they can walk again: first ours, then through the wall the others */
             "sea-steps": [0.60 * run(T, 34.6, 40), 5000], "sea-beyond": [0.42 * run(T, 36.5, 42), 1200],
         };
         // her breath: the deeper, the nearer and the quicker; with the one more step she takes it and holds it. She lets it go when the water is at her belt
         if (T <= 0 && d > 0.5 && t > b.next) { b.out = !b.out; b.next = t + (b.out ? mix(1.9, 1.35, ear) : mix(1.5, 1.1, ear)); N.push([b.out ? "breath-out" : "breath-in", mix(0.18, 1, ear) * (b.out ? 0.9 : 1), 0]); }
-        if (at(q, 4.72)) N.push(["breath-in", 1.15, 0]); if (at(q, 9.4)) N.push(["breath-out", 1.0, 0]); if (at(q, 14.2)) N.push(["breath-in", 0.45, 0]); if (at(q, 16.0)) N.push(["breath-out", 0.35, 0]);
+        if (at(q, 4.72) && !(b.out === false && b.next - t > 0.5)) N.push(["breath-in", 1.15, 0]); if (at(q, 9.4)) N.push(["breath-out", 1.0, 0]); if (at(q, 14.2)) N.push(["breath-in", 0.45, 0]); if (at(q, 16.0)) N.push(["breath-out", 0.35, 0]);
         // legs in the water, hers first; and somebody else's, round about
         if (T < 9) { for (const [k, w, p] of [["her", 0.62, 0], ["grandpa", 0.36, -0.35], ["uri", 0.34, 0.5]]) { const o = q.who[k]; if (o === undefined) continue; const l = q.legs[k] || (q.legs[k] = { s: o, d: 0.3 }); l.d += Math.abs(o - l.s); l.s = o; if (l.d > 0.62) { l.d = 0; const z = DEEP - bottom(o); if (z > 0.06) N.push(z < 0.5 ? ["wade", w * mix(0.5, 1, clamp(z * 3)), p] : ["wade-deep", w * mix(1, 0.45, clamp((z - 0.8) * 2)), p]); } } if (T <= 0 && q.s > -9) N.push(every(q, "wade-deep", 2.2, 5, 0.16, 0.9)); }
         // a swell comes over her
@@ -60,8 +60,8 @@ export const SCORE = {
         if (T > 7.6 && T < 27 && q.rnd() < q.dt * line(T, [[7.6, 1], [10, 6], [14, 3.5], [20, 1.1], [27, 0.2]])) N.push(["drops", line(T, [[8, 0.75], [20, 0.4], [27, 0.2]]) * mix(0.35, 1, q.rnd() ** 2), q.rnd() * 1.6 - 0.8]);
         // course by course it sets
         [[19.4, 0.40, -0.5], [21.5, 0.55, 0.5], [23.3, 0.70, -0.35], [24.9, 0.62, 0.45], [26.4, 0.45, -0.6], [27.9, 0.28, 0.6]].forEach(([a, v, p]) => { if (at(q, a)) N.push(["course", v, p]); });
-        // and then it's done, and quieter than before: one breath, one drop, and how long the drop goes on
-        if (at(q, 30.4)) N.push(["breath-out", 0.42, 0]); if (at(q, 32.0)) N.push(["drip-wide", 0.62, 0.4]); if (at(q, 34.1)) N.push(["drip-wide", 0.40, -0.55]); if (T > 36) N.push(every(q, "drip-wide", 4, 9, 0.4)); if (at(q, 39.5)) N.push(["donkey-nose", 0.5, 0.45]);
+        // and then it's done, and quieter than before, but not dead: air, a long way up. One drop, and how long it goes on; and somebody breathes again
+        if (at(q, 31.6)) N.push(["drip-wide", 0.62, 0.4]); if (at(q, 33.2)) N.push(["breath-out", 0.34, 0]); if (at(q, 35.0)) N.push(["drip-wide", 0.40, -0.55]); if (T > 36) N.push(every(q, "drip-wide", 4, 9, 0.4)); if (at(q, 39.5)) N.push(["donkey-nose", 0.5, 0.45]);
         return { loops: L, now: N };
     },
     walls: way,
