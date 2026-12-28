@@ -2,11 +2,17 @@
 import json, math, sys, os
 import numpy as np, cv2
 from numba import njit
-HERE = os.path.dirname(os.path.abspath(__file__)); W, H, SS = 1024, 740, 2; X0, X1, Y0, Y1 = -12.5, 10.5, 1.4, 18.02      # the picture's window on the card, in metres of the stage
-w, h = W * SS, H * SS; PX = w / (X1 - X0)
-O = json.load(open(os.path.join(HERE, "outline.json"))); FINE = 1.7
-for f_ in O.values(): f_["wide"] *= FINE; f_["rows"] = round(f_["rows"] * FINE)
-ORDER = ["ulam side", "side high", "back high", "ulam back", "side low", "back low"]; SOUTH = {"ulam side", "side high", "side low"}
+HERE = os.path.dirname(os.path.abspath(__file__)); KIND = sys.argv[1] if len(sys.argv) > 1 else "sunrise"; FILE = next(p for p in (os.path.join(HERE, "outline.json"), os.path.join(HERE, "../../../docs/story/places/2-jerusalem/outline.json")) if os.path.exists(p))
+PL = json.load(open(FILE))["places"][1 if KIND == "steps" else 0]; W, H, SS = PL["pixels"]["w"], PL["pixels"]["h"], 2; X0, X1, Y0, Y1 = 0, PL["card"]["w"], 0, PL["card"]["h"]; w, h = W * SS, H * SS; PX = w / X1; FINE = 2.; SUB = 4
+WIDE = dict(back_low=15.4, side_low=13.6, back_high=7, side_high=11.8, ulam_back=5.7, ulam_back_north=5.7, ulam_flank=2.9)          # how many bands' heights a surface is wide: only for the joints
+NAME = dict(ulam_flank="ulam side", ulam_back="ulam back", ulam_back_north="ulam north", side_high="side high", back_high="back high", side_low="side low", back_low="back low"); O, ORDER = {}, []; RAILS = {}
+for f_ in PL["paint_order"]:
+    if "rail" in f_["name"]: RAILS[f_["name"]] = f_["corners"]
+    else: ORDER.append(NAME[f_["name"]]); O[ORDER[-1]] = dict(quad=f_["corners"], wide=WIDE[f_["name"]] * SUB, rows=f_["rows"] * SUB)
+SOUTH = {"ulam side", "side high", "side low"}
+# (the rail belongs to the wall under it: a parapet of stone, and on it a fine row of points)
+RO = dict(ulam_rail_north="ulam north", ulam_rail_flank="ulam side", ulam_rail_back="ulam back", rail_side="side high", rail_back="back high"); RAILH = 3
+for k_, q_ in RAILS.items(): O[RO[k_]]["quad"] = O[RO[k_]]["quad"][:2] + [[a + (b - a) * .72 for a, b in zip(q_[1], q_[2])], [a + (b - a) * .72 for a, b in zip(q_[0], q_[3])]]; O[RO[k_]]["rows"] += RAILH
 px = lambda p: [(p[0] - X0) * PX, (Y1 - p[1]) * PX]
 yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); mx = xx / PX + X0; my = Y1 - yy / PX
 def noise(shape, cell, seed, oct=4, aniso=(1, 1)):
@@ -30,13 +36,12 @@ for i, n in enumerate(ORDER):
         k = m & (R == r)
         if not k.any(): continue
         rr = np.random.default_rng(i * 100 + r); c = np.concatenate([[-1.], np.cumsum(rr.uniform(.9, 2.7, 80)) - 1 + rr.uniform(0, 1)]); u = U[k]; j = np.clip(np.searchsorted(c, u) - 1, 0, len(c) - 2); d = np.minimum(u - c[j], c[j + 1] - u); joint[k] = np.clip(1 - d / .07, 0, 1); stone[k] = rr.random(100)[j]
-BAND = np.stack([C("#f3eee3"), C("#e6e9ec"), C("#f3eee3"), C("#e7ebe3")]); alb = BAND[(R // 3) % 4] * (1 + (stone[..., None] - .5) * .11)
-vein = noise((h, w), 26, 7, 5, (3, 1)); big = noise((h, w), 240, 9, 4); alb = alb * (1 + .05 * vein[..., None] + .05 * big[..., None]); out_ = (R // 3) % 2 == 0
-bed = np.clip(1 - np.minimum(fv, 1 - fv) / .06, 0, 1); lip = np.where(R % 3 == 2, sm(.80, .97, fv), 0) * out_; under = np.where(R % 3 == 2, sm(.75, 1., fv), 0) * ~out_                       # (the row that stands out catches light on its upper edge and shades the one under it)
+BAND = np.stack([C("#f3eee3"), C("#e6e9ec"), C("#f3eee3"), C("#e7ebe3")]); alb = BAND[(R // SUB) % 4] * (1 + (stone[..., None] - .5) * .11)
+vein = noise((h, w), 26, 7, 5, (3, 1)); big = noise((h, w), 240, 9, 4); alb = alb * (1 + .05 * vein[..., None] + .05 * big[..., None]); out_ = (R // SUB) % 2 == 0
+bed = np.clip(1 - np.minimum(fv, 1 - fv) / .06, 0, 1); lip = np.where(R % SUB == SUB - 1, sm(.80, .97, fv), 0) * out_; under = np.where(R % SUB == SUB - 1, sm(.75, 1., fv), 0) * ~out_                       # (the row that stands out catches light on its upper edge and shades the one under it)
 alb *= (1 - .27 * np.maximum(joint * .7, bed) - .16 * under)[..., None]; alb[~HOUSE] = 0
-rail = (TOP < 2.1); railline = np.clip(1 - np.abs(TOP - 2.2) / .22, 0, 1); alb *= (1 - .25 * railline)[..., None]
+capped = ~(IS("side low") | IS("back low")); railline = np.clip(1 - np.abs(TOP - np.where(capped, RAILH, 1.6)) / .28, 0, 1); alb *= (1 - .24 * railline)[..., None]
 near = lambda n, d: np.clip(1 - d, 0, 1) * IS(n)                 # shade in the corners
-comb = (np.mod(U, .9) < .22) & (TOP < .55); alb *= (1 - .45 * comb)[..., None]
 corner = .45 * near("side high", (wide - U) / 9) + .35 * near("ulam back", U / 7) + .35 * near("side high", V_ / 9) + .35 * near("back high", V_ / 9)
 wobble = noise((h, w), 60, 31, 3)
 def sunlit(az, el):          # where the light reaches when it comes so many degrees past the wall, so high (only strips of shadow on flat surfaces)
@@ -54,14 +59,14 @@ def scene(kind):
     N1 = noise((h, w), 420, 21, 5, (2.2, 1)); N2 = noise((h, w), 160, 22, 5, (3, 1)); y = (Y1 - my) / (Y1 - Y0); x = (mx - X0) / (X1 - X0); A = alb; ao = (1 - corner)[..., None]
     rel = V_ / rows
     if kind == "sunrise":
-        L = sunlit(25, 15)[..., None]; low = np.exp(-np.maximum(my - 3, 0) / 4.5)[..., None]
+        L = sunlit(25, 15)[..., None]; low = np.exp(-np.maximum(my - 3, 0) / 4.)[..., None]
         shade = C("#8d9bc4") * (.62 + .30 * rel)[..., None] + C("#c79ab0") * (.10 + .10 * (1 - x))[..., None] * .8 + C("#ffbf8a") * .26 * low
-        shade = shade * (1 + .10 * N1[..., None]); sun = C("#ffdca6") * (1.02 + .16 * rel + .05 * N1)[..., None] * (np.where(IS("ulam side"), 1.22, 1) * (1 + .10 * lip - .05 * joint))[..., None] + C("#ff9d62") * .16 * low
+        shade = shade * (1 + .10 * N1[..., None]); sun = C("#ffe2b4") * (1.14 + .16 * rel + .05 * N1)[..., None] * (np.where(IS("ulam side"), 1.22, 1) * (1 + .10 * lip - .05 * joint))[..., None] + C("#ff9d62") * .16 * low
         return A * (shade * ao * (1 - .25 * L) + sun * L), L[..., 0]
     if kind == "burning":
         # the light is its own: it wells up behind the upper edges, more here, less there, and runs down the walls; the smoke above throws it back, dull and red
-        d = TOP / FINE; run = noise((1, w), 330, 41, 4)[0][None, :] * .5 + .5; run = np.repeat(sm(.12, .88, run), h, 0); wideg = np.exp(-((mx - .2) / 7.5) ** 2) * .55 + .45; N3 = noise((h, w), 300, 77, 4, (1.6, 1)); run = np.clip(run * .75 + .25 * (N3 * .5 + .5) * 1.6, 0, 1) * np.where(IS("ulam side") | IS("ulam back"), .75, 1); fl = np.clip(.8 + .8 * N2, .15, 1.6)
-        edge = np.exp(-d / (.5 + 1.1 * run)) * (.35 + .9 * run); fall = np.exp(-d / 9.) * np.clip(.55 + .30 * run + .7 * N3, .1, 1.4) * wideg; led = (glowup("side high", 6.5) + glowup("back high", 5.)) * np.clip(.62 + .8 * N3 + .2 * run, .12, 1.5) * wideg; amb = C("#5c2530") * (.62 + .36 * south + .25 * rel)[..., None]
+        d = TOP / FINE; run = noise((1, w), 330, 41, 4)[0][None, :] * .5 + .5; run = np.repeat(sm(.22, .80, run), h, 0); fine = noise((1, w), 70, 43, 3)[0][None, :]; lo_ = (IS("side low") | IS("back low")); wideg = np.exp(-((mx - 12.5) / 7.5) ** 2) * .55 + .45; N3 = noise((h, w), 300, 77, 4, (1.6, 1)); run = np.clip(run * .75 + .25 * (N3 * .5 + .5) * 1.6, 0, 1) * np.where(IS("ulam side") | IS("ulam back"), .75, 1); fl = np.clip(.8 + .8 * N2, .15, 1.6)
+        edge = np.exp(-d / (.35 + 1.5 * run)) * np.clip(.10 + 1.15 * run + .45 * fine, .05, 1.5) * np.where(lo_, .7, 1); fall = np.exp(-d / 9.) * np.clip(.55 + .30 * run + .7 * N3, .1, 1.4) * wideg; led = (glowup("side high", 6.5) + glowup("back high", 5.)) * np.clip(.62 + .8 * N3 + .2 * run, .12, 1.5) * wideg; amb = C("#5c2530") * (.62 + .36 * south + .25 * rel)[..., None]
         warm = C("#ff6a2a") * ((.50 * fall * np.where(south, 1., .8) * fl + 1.15 * led))[..., None] + C("#ffb257") * (1.7 * edge * fl + .85 * led ** 2)[..., None] + C("#ffe3a8") * (1.1 * edge ** 3)[..., None]
         soot = np.clip(np.exp(-np.maximum(d - 1.2 - 2.5 * N2, 0) / 5.) * .62 * (d > .8) * (1 - .5 * run) + .22 * N1, 0, .8); return A * (1 - soot)[..., None] * (amb + warm) * (1 - .55 * corner)[..., None], None
 @njit(cache=True)
@@ -86,9 +91,18 @@ def brush(src, layers, seed=1, wob=.05):
         if thr: e = np.abs(img[ys, xs] - bl[ys, xs]).mean(1) / (bl[ys, xs].mean(1) + .05); g = e > thr; ys, xs = ys[g], xs[g]
         c = bl[ys, xs] * (1 + r.normal(0, .035, (len(ys), 1)) + r.normal(0, .035, (len(ys), 1)) * np.array([[1, .1, -1]])); P = np.column_stack([xs, ys, ANG[ys, xs] + r.normal(0, wob, len(ys)), L * r.uniform(.6, 1.3, len(ys)), B * r.uniform(.7, 1.2, len(ys)), c, np.full(len(ys), op), face[ys, xs], r.integers(0, 64, len(ys))]).astype(np.float64); strokes(img, src, face, P, brist)
     return img
-def finish(img, kind):
-    a = HOUSE.astype(np.float32); return img, a
+def points(img, a, dark):
+    """the row of points on the rail: thin, close together, dark; from afar a soft dark hem"""
+    c = np.zeros((h, w), np.float32)
+    for k, q in RAILS.items():
+        if k == "ulam_rail_north": continue
+        lo = [[p + (t - p) * .70 for p, t in zip(q[0], q[3])], [p + (t - p) * .70 for p, t in zip(q[1], q[2])]]; n = max(4, int(math.dist(px(q[0]), px(q[1])) / 7.5))
+        for i in range(n):
+            t = (i + .5) / n; b = px([lo[0][z] + (lo[1][z] - lo[0][z]) * t for z in (0, 1)]); e = px([q[3][z] + (q[2][z] - q[3][z]) * t for z in (0, 1)]); cv2.fillConvexPoly(c, np.int32([[b[0] - 1.5, b[1]], [b[0] + 1.5, b[1]], [e[0], e[1]]]) , 1., lineType=cv2.LINE_AA) if False else cv2.line(c, (round(b[0] * 16), round(b[1] * 16)), (round(e[0] * 16), round(e[1] * 16)), .85, 2, cv2.LINE_AA, 4)
+    c = np.clip(c, 0, 1) * ~HOUSE; return img * (1 - c[..., None]) + dark * c[..., None], np.maximum(a, c)
+wx = [p[0] for p in PL["wall_top"]]; wy = [p[1] for p in PL["wall_top"]]; CUT = sm(-.15, .15, my - (np.interp(mx, wx, wy) - .8)).astype(np.float32)
 if __name__ == "__main__":
-    kind = sys.argv[1]; col, L = scene(kind); col = np.clip(col, 0, 6).astype(np.float32); img = brush(col, [(60, 17, 5, .92, 0), (30, 8, 5, .85, .03), (15, 4, 6, .8, .10), (8, 2.0, 9, .8, .09)]); img = img * .74 + col * .26
-    np.save(sys.argv[2] + ".npy", cv2.resize(np.dstack([img, HOUSE.astype(np.float32)]), (W, H), interpolation=cv2.INTER_AREA))
+    kind = KIND; col, L = scene(kind); col = np.clip(col, 0, 6).astype(np.float32); img = brush(col, [(60, 17, 5, .92, 0), (30, 8, 5, .85, .03), (15, 4, 6, .8, .10), (8, 2.0, 9, .8, .09)]); img = img * .74 + col * .26
+    img, a = points(img, HOUSE.astype(np.float32), dict(sunrise=C("#6d6a80"), burning=C("#3a1412"), night=C("#1a1620"), siege=C("#6f685a"), steps=C("#6f685a"))[kind]); a = a * CUT; spread = cv2.GaussianBlur(img * a[..., None], (0, 0), 3) / (cv2.GaussianBlur(a, (0, 0), 3)[..., None] + 1e-4); img = np.where(a[..., None] > .5, img, spread)
+    np.save(sys.argv[2] + ".npy", cv2.resize(np.dstack([img, a]), (W, H), interpolation=cv2.INTER_AREA))
     if kind == "sunrise": cv2.imwrite(sys.argv[2] + "-when.png", cv2.resize((when() * 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_AREA))

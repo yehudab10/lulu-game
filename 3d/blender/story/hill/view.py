@@ -2,7 +2,7 @@
 import sys,math,numpy as np,cv2
 import os; os.environ.setdefault("X","1")
 kind,out,fov,FW,FH=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]); rng=np.random.default_rng(3)
-X0,X1,Y0,Y1=-12.5,10.5,1.4,18.02; D=105
+X0,X1,Y0,Y1=0,26,0,19.5; D=105.2
 def noise(shape,cell,seed,oct=5,an=(1,1)):
     r=np.random.default_rng(seed); o=np.zeros(shape,np.float32);a=1;t=0
     for k in range(oct):
@@ -16,7 +16,7 @@ tex=np.load(f"p-{kind}.npy"); tw=tex.shape[1]; sx=(mx-X0)/(X1-X0)*tw; sy=(Y1-my)
 pyr=tex.copy(); pyr[...,:3]*=pyr[...,3:]; k=tw/(X1-X0)/u
 if k>1: pyr=cv2.GaussianBlur(pyr,(0,0),k*.42)
 T=cv2.remap(pyr,sx-.5,sy-.5,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); A=T[...,3:]
-wall=3.35+(mx+11)*.047; ridge=5.6+.7*np.sin(mx*.045+1.2)+.35*np.sin(mx*.13+.5)-.0016*(mx-5)**2+.10*noise(S,4*u,8,3)
+mx=mx-12.7; my=my+1.3; wall=4.25+(mx+12.7)*.0491; ridge=6.4+.7*np.sin(mx*.045+1.2)+.35*np.sin(mx*.13+.5)-.0016*(mx-5)**2+.10*noise(S,4*u,8,3)
 hgt=(my-3)
 if kind=="sunrise":
     g=np.clip(hgt/34,0,1)[...,None]; s=np.exp(-((mx-62)/52)**2)[...,None]; sky=mix(C("#f2c39c"),C("#c3b4c4"),sm(0,.38,g)); sky=mix(sky,C("#7f95bd"),sm(.25,1.1,g)); sky=sky+C("#ffb066")*s*np.exp(-np.maximum(hgt,0)/10)[...,None]*.9
@@ -27,20 +27,20 @@ img=sky; soft=.5/u
 img=mix(img,far*(1+.06*noise(S,3*u,9,4)[...,None]),sm(-soft,soft,ridge-my)[...,None])
 if kind=="sunrise":
     haze=np.exp(-np.abs(my-wall)/2.2)[...,None]; img=mix(img,C("#e8c2a6"),.45*haze)
-    n=noise(S,2.2*u,12,4,(1,3)); c0=7.35+.10*n*np.clip((my-15)/6,0,2)+.02*(my-15); wdt=.26+.012*(my-13); sk=np.exp(-((mx-c0)/wdt)**2)*sm(12.5,15,my)*np.exp(-np.maximum(my-26,0)/16)*(.75+.3*n); img=mix(img,mix(C("#8f8790"),C("#ffdcb4"),sm(-.2,.2,mx-c0)[...,None]),.62*sk[...,None])
+    n=noise(S,2.2*u,12,4,(1,3)); c0=7.10+.10*n*np.clip((my-15)/6,0,2)+.02*(my-15); wdt=.26+.012*(my-13); sk=np.exp(-((mx-c0)/wdt)**2)*sm(11,14.2,my)*np.exp(-np.maximum(my-26,0)/16)*(.75+.3*n); img=mix(img,mix(C("#8f8790"),C("#ffdcb4"),sm(-.2,.2,mx-c0)[...,None]),.62*sk[...,None])
 else:
     # the glow behind it, and the smoke that carries it
     lean=np.maximum(my-10,0)*.20
     w1=noise(S,15*u,15,4); w2=noise(S,15*u,16,4); q0=noise((FH+400,FW+400),11*u,14,7,(1.,1.25)); q=cv2.remap(q0,xx+200+w1*3.2*u-lean*u*.6,yy+200+w2*3.2*u,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); q=np.clip(q*1.5,-1,1); q2=cv2.remap(q0,xx+200+w1*3.2*u-lean*u*.6+.55*u,yy+200+w2*3.2*u-.9*u,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); rim=np.clip((q-np.clip(q2*1.5,-1,1))*1.8,-1,1)
-    c=np.exp(-((mx-1-lean)/(9+np.maximum(my-10,0)*.55))**2)*sm(3,12,my); den=np.clip(c*(.95+1.25*q+.35*w1),0,1)**1.1; fg=np.exp(-(((mx-1-lean*.6)/15)**2+((my-13)/9)**2)); fg2=np.exp(-(((mx-1-lean)/24)**2+((my-20)/20)**2))
+    c=np.exp(-((mx-1-lean)/(9+np.maximum(my-10,0)*.55))**2)*sm(3,12,my); den=np.clip(c*(.95+1.25*q+.35*w1),0,1)**1.1; fg=np.exp(-(((mx-1-lean*.6)/15)**2+((my-11.5)/8)**2)); fg2=np.exp(-(((mx-1-lean)/24)**2+((my-20)/20)**2))
     img=img+C("#ff6a26")*.55*fg[...,None]+C("#b2331a")*.22*fg2[...,None]
-    bright=np.exp(-np.maximum(my-13,0)/9)*np.clip(.62+.55*q-.75*rim,.06,1.7)*np.exp(-np.clip(-8.5-mx,0,None)/3.)*(1-.55*sm(-6.5,-9,mx)*sm(16,12,my)); smoke=C("#1c1013")+C("#ff7a34")*.80*bright[...,None]*(1-.35*den[...,None])+C("#ffd08a")*.35*(bright**4)[...,None]; img=mix(img,smoke,.88*den[...,None])
+    bright=np.exp(-np.maximum(my-11.5,0)/9)*np.clip(.62+.55*q-.75*rim,.06,.95)*np.exp(-np.clip(-8.5-mx,0,None)/3.)*(1-.55*sm(-6.5,-9,mx)*sm(16,12,my)); smoke=C("#1c1013")+C("#ff7a34")*.80*bright[...,None]*(1-.35*den[...,None])+C("#ffd08a")*.35*(bright**4)[...,None]; img=mix(img,smoke,.88*den[...,None])
 img=img*(1-A)+T[...,:3]
 if kind=="burning":
     e=cv2.GaussianBlur(np.clip(T[...,:3]-.55,0,None),(0,0),.55*u)+.8*cv2.GaussianBlur(np.clip(T[...,:3]-.4,0,None),(0,0),2.2*u); img=img+e*1.1
     img=mix(img,C("#7a2c18"),.25*(np.exp(-((my-4.2)/1.6)**2)*np.exp(-((mx+1)/16)**2))[...,None])
 else:
-    e=cv2.GaussianBlur(np.clip(T[...,:3]-.62,0,None),(0,0),.8*u)+.5*cv2.GaussianBlur(np.clip(T[...,:3]-.62,0,None),(0,0),3*u); img=img+e*.55; ed=np.exp(-((mx-9.02)/.10)**2)*sm(4,7,my)*sm(16.1,15.6,my); eg=np.exp(-((mx-9.02)/1.3)**2)*np.exp(-((my-13)/4.5)**2); img=img+C("#fff0cc")*(1.6*ed+.35*eg)[...,None]
+    e=cv2.GaussianBlur(np.clip(T[...,:3]-.62,0,None),(0,0),.8*u)+.5*cv2.GaussianBlur(np.clip(T[...,:3]-.62,0,None),(0,0),3*u); img=img+e*.55; ed=np.exp(-((mx-9.0)/.09)**2)*sm(5,8,my)*sm(14.1,13.7,my); eg=np.exp(-((mx-9.0)/1.2)**2)*np.exp(-((my-11.5)/3.6)**2); img=img+C("#fff0cc")*(1.6*ed+.35*eg)[...,None]
     img=mix(img,C("#e2bda6"),.30*np.exp(-np.maximum(my-wall,0)/2.4)[...,None])
 # the wall and a few roofs: stand-ins
 wa=sm(-soft,soft,wall-my)[...,None]; dp=(wall-my); cr=np.floor(dp/.42); stn=noise(S,1.2*u,30,3,(3,1)); pil=(np.mod(mx+dp*0,1.72+mx*.004)<.45)&(dp>.75)&(dp<4.4); base=mix(ws,wl,(.45+.25*sm(-12,14,mx)+.18*pil+.12*(dp<.6))[...,None])*(1+.10*stn[...,None])*(1-.10*(np.mod(dp,.42)<.05))[...,None]
