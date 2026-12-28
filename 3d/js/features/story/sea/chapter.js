@@ -11,7 +11,7 @@ import script from "./script.js";
 /** The moments. colours are light, not paint (look/light.js) */
 const MOMENTS = {
     // between the walls: a blue night above, the fire behind them low and warm
-    sea_walls: { up: ["#1d3358", .62], low: ["#2b4c66", .50], ground: ["#2c3a38", .30], glow: ["#ff9a4c", .26], glowDir: [0, .3, -1], fill: ["#5a86a0", .06], key: ["#ffb070", 1.55], keyDir: [0, .34, -1], fog: ["#123244", .20], fogD: .0060, expo: 1.35, lift: [.003, .008, .016], gain: [1.01, 1, 1], sat: 1.05, con: 1.10 },
+    sea_walls: { up: ["#173450", .60], low: ["#2f6a78", .62], ground: ["#2c4a48", .34], glow: ["#ff9a4c", .26], glowDir: [0, .3, -1], fill: ["#5a86a0", .06], key: ["#ffb070", 1.30], keyDir: [0, .34, -1], fog: ["#123244", .20], fogD: .0060, expo: 1.35, lift: [.003, .008, .016], gain: [1.01, 1, 1], sat: 1.05, con: 1.10 },
     sea_way: { up: ["#16262e", .8], low: ["#2a4a4a", .42], ground: ["#5a4630", .30], glow: ["#ffa45c", .30], glowDir: [0, .3, -1], fill: ["#5a7a78", .05], key: ["#ffbd84", 1.5], keyDir: [0, .34, -1], fog: ["#1c2a24", .16], fogD: .0085, expo: 1.35, lift: [.004, .010, .014], gain: [1.02, 1, .98], sat: 1.04, con: 1.10 },
     // in the water: the night before them; the fire is far behind and finds only their hair
     sea_in: { up: ["#26394c", .85], low: ["#1c3036", .34], ground: ["#20242a", .20], glow: ["#ffa45c", .16], glowDir: [0, .3, -1], fill: ["#5a7488", .06], key: ["#ffc79c", .15], keyDir: [0, .34, -1], fog: ["#0e171c", .16], fogD: .0085, expo: 1.35, lift: [.004, .010, .016], gain: [1, 1, 1], sat: 1.0, con: 1.10 },
