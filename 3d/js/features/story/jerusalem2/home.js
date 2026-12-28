@@ -3,14 +3,14 @@
 export const home = {
     // ── the afternoon ──  (no goal on the glass; whoever wants to go goes to the door)
     home: {
-        voice: "v2-home", sounds: ["slap", "peel", "tk", "pebble", "pick", "cloth", "water", "claps-roofs", "song-father", "stone-falls", "bed-yard"], piece: "home", next: "home", light: "day", bed: "yard", her: [9.9, -4.1, 60], people: { mother: [9.6, -7.2, 20], miriam: [10.7, -4.39, 180], elazar: [8.75, -2.35, 80], father: [4.4, -1.75, 0], potter: [8.3, -1.1, 100], roofman: [1.37, -3.9, 0, 3.3] }, set: { set_good: 1, set_shut: 0, glow_full: 0 }, cam: { from: [12.1, 1.6, -3.4], at: [9.5, 1.05, -5.6], fov: 48, up: { from: [12.1, 1.75, -2.9], fov: 60 } },
+        voice: "v2-home", sounds: ["slap", "peel", "tk", "pebble", "pick", "cloth", "water", "claps-roofs", "song-father", "stone-falls", "bed-yard", "laugh-her", "laugh-elazar", "laugh-miriam", "giggle-yose"], piece: "home", next: "home", light: "day", bed: "yard", her: [9.9, -4.1, 60], people: { mother: [9.6, -7.2, 20], miriam: [10.7, -4.39, 180], elazar: [8.75, -2.35, 80], father: [4.4, -1.75, 0], potter: [8.3, -1.1, 100], roofman: [1.37, -3.9, 0, 3.3] }, set: { set_good: 1, set_shut: 0, glow_full: 0 }, cam: { from: [12.1, 1.6, -3.4], at: [9.5, 1.05, -5.6], fov: 48, up: { from: [12.1, 1.75, -2.9], fov: 60 } },
         beats: [
             { drop: "baby", at: "yard_yose" }, { pose: "miriam", as: "floor" }, { face: "her", to: "mother" }, { wait: 1.2 }, { say: ["mother", "Nobody's sleeping tonight. So lie down now, all of you. One hour."] }, { quiet: true }, { cam: "free", secs: 1.4, look: "yard_yose" }, { play: "home" }, { quiet: true },
             { place: "mother", at: [2.95, -1.35, 300] }, { face: "her", to: "mother" }, { cam: { from: [0.75, 1.5, -2.7], at: [2.5, 1.2, -0.9], fov: 46, up: { from: [0.6, 1.55, -3.0], fov: 56 } }, secs: 0 }, { say: ["mother", "Somebody wake up the roof. NICELY."] }, { fade: "out", secs: 0.4 }, { to: "race" }],
     },
     // ── up over the roof and down again ──
     race: {
-        voice: "v2-race", sounds: ["stone-falls", "breath-in", "bed-yard"], piece: "home", next: "home", light: "day", bed: "yard", her: [8.02, -3.0, 190], people: { miriam: [7.84, -3.9, 15], uncle: [4.8, -6.95, 0, 3.2], roofman: [0.8, -3.72, 40, 3.2], potter: [6.62, -3.7, 215, 3.2] }, set: { set_good: 1, set_shut: 0 }, cam: { from: [10.6, 1.5, -2.3], at: [8.3, 1.1, -5.3], fov: 50, up: { from: [10.7, 1.6, -1.9], fov: 58 } },
+        voice: "v2-race", sounds: ["stone-falls", "breath-in", "bed-yard", "laugh-her", "laugh-miriam", "giggle-yose"], piece: "home", next: "home", light: "day", bed: "yard", her: [8.02, -3.0, 190], people: { miriam: [7.84, -3.9, 15], uncle: [4.8, -6.95, 0, 3.2], roofman: [0.8, -3.72, 40, 3.2], potter: [6.62, -3.7, 215, 3.2] }, set: { set_good: 1, set_shut: 0 }, cam: { from: [10.6, 1.5, -2.3], at: [8.3, 1.1, -5.3], fov: 50, up: { from: [10.7, 1.6, -1.9], fov: 58 } },
         beats: [{ drop: "baby", at: [10.95, -1.35, 215] }, { wait: 0.6 }, { say: ["miriam", "Last one down carries Yose!"] }, { play: "race" }, { quiet: true }, { wait: 1 }, { fade: "out", secs: 0.9 }, { to: "rail" }],
     },
 };
