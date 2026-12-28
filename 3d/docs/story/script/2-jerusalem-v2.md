@@ -1,6 +1,6 @@
 # Chapter 2 · Jerusalem, told a second time
 
-*Fifteen scenes, about 35 minutes. This replaces `2-jerusalem.md`. What the player understands after each scene is in `2-outline-v2.md`; the way up follows `facts/going-up.md`.*
+*Fifteen scenes, about 38 minutes by my count (nobody has played it yet; if it's too long, the first to go are the pebbles in 1, the sorting by touch in 7 and the grinding in 12). This replaces `2-jerusalem.md`. What the player understands after each scene is in `2-outline-v2.md`; the way up follows `facts/going-up.md`.*
 
 ## The people
 
@@ -20,7 +20,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 | | |
 |---|---|
 | `>` **NAME:** | spoken, with a voice. All of them are voiced |
-| 🎙 | Lulu tells it, in her own voice, over the picture. Four times in the whole chapter |
+| 🎙 | Lulu tells it, in her own voice, over the picture. Three times: at the start, at the jump, and at the very end |
 | 🗨 | she says it herself: hold, and let go where she should stop. No voice. The answers after it depend on how far she got |
 | 👁 | what one sees |
 | ▶ | what the player does. **Bold = these words are on the glass** |
@@ -39,14 +39,14 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 The turning stone on Ima's flowered tablecloth. The flowers turn white, and it's flour on a table. A fat little hand comes down in the middle of it. Flour flies.
 
-> 🎙 **LULU:** So now I'm eight, and my name's Shappira. My father's a baker.
+> 🎙 **LULU:** This time I'm eight years old, and my name's Shappira. My father's a baker.
 > 🎙 **LULU:** We live in Yerushalayim, right across from the Beis Hamikdash. And it's Sukkos.
 
 👁 A warm little bakery, still dark outside. A round oven in the floor, glowing. A big man with flour in his beard, a small quick woman, a girl of eight. On the table sits a baby, white from top to toe, with a small round stone in his fist.
 
 > **ABBA:** Who put the baby in the flour?
 > **SHAPPIRA:** Nobody. He climbed in.
-> **IMA:** Shappira, take that stone away from him, he'll swallow it. I need it for my spinning.
+> **IMA:** Shappira, take that stone away from him, he'll swallow it. That's from my spindle.
 > **SHAPPIRA:** Yose, give it. Give! …Ow! He bit me!
 
 👁 She sticks the stone in her belt.
@@ -67,28 +67,25 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **IMA:** He's got two children.
 > **ABBA:** He looked like he had five.
 
-> **SHAPPIRA:** This one's burned.
-> **ABBA:** It's not burned, it's crispy. Give it here, I'll eat it.
-
-👁 He breaks it, dips it in the white stone bowl of salt on the counter, and gives her half.
-
 > **SHAPPIRA:** Abba, it's tonight, right? You said when I'm eight, I can go up at night and see the lamps.
 > **ABBA:** When did I say that?
 > **SHAPPIRA:** When I was seven!
-> **IMA:** You did say it.
-> **ABBA:** So then she's going.
+> **ABBA:** Well, if I said it, you're going.
+
+> **ABBA:** Elazar came by again, from around the corner. He's carrying the oil up to the lamps tonight.
+> **IMA:** I know. He's sixteen, it's his first time, and he's told the whole street.
 
 ♪ Abba sings to himself: a tune on a string, and three notes in it are wrong.
 
 > **A MAN ON THE ROOF:** Chananyah! It goes UP there!
 > **ABBA:** That's what I did!
-> **IMA:** The same three notes. Every day, the same three.
+> **IMA:** You sing those three notes wrong every single day.
 
 👁 The back door is open to a small courtyard. Over the edge of the roof hangs a girl's head, upside down, with two braids.
 
 > **MIRIAM:** Shappira! Did they say yes?
-> **SHAPPIRA:** They said yes!
-> **MIRIAM:** Me too! Come here, I've still got our stones. It's your turn. From last year!
+> **SHAPPIRA:** Miriam! They said yes!
+> **MIRIAM:** Mine too! Come here, I've still got our stones. It's your turn. From last year!
 
 ▶ **One throw (hold, let go).** Five pebbles on the step; throw one up, grab as many as she can.
 
@@ -114,7 +111,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **SHAPPIRA:** Bread! It's still hot! …Why's nobody taking any?
 > **MIRIAM:** Shh. Come to the front. Look.
 
-▶ **Go to the front.**
+▶ **Go and stand next to Miriam.**
 
 ♪ The mountain's theme, for the first time, and very soft: one long low note, then a flute. The family's tune stops for it.
 
@@ -161,14 +158,11 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 > **MIRIAM:** How does it stay on your head?
 > **SHAPPIRA:** Don't talk to me, I'll drop it!
-> **A WOMAN:** Whose girls are those?
-> **A MAN:** The one with the basket is the baker's. He gave me three loaves too many yesterday.
-> **A WOMAN:** He gives everybody too many.
 
 👁 A gate with stone balls on it, a courtyard with a tree, the great wall high above.
 
 > **MIRIAM:** Who lives HERE?
-> **SHAPPIRA:** A queen. She's dead now, but her family still lives here.
+> **SHAPPIRA:** Queen Helena. She's dead now, but her family still lives here.
 > **MIRIAM:** A real queen?
 > **SHAPPIRA:** From far away. She became Jewish and moved here.
 > **SHAPPIRA:** And one year there was nothing to eat, and she bought food for the whole city.
@@ -183,7 +177,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 👁 Their own street again. She stops, not at the bakery but at a narrow door right across from it.
 
 > **MIRIAM:** Who's this Shimon?
-> **SHAPPIRA:** He lives across from us. We don't talk to him.
+> **SHAPPIRA:** He cleans the drains. He lives right across from us. We don't talk to him.
 > **MIRIAM:** Why not?
 > **SHAPPIRA:** I don't know. We just don't.
 > **MIRIAM:** So why's your father sending him a honey loaf?
@@ -257,7 +251,6 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 👁 Back in the shop. She holds out the half loaf.
 
 > **SHAPPIRA:** He gave half of it back. He says it was only half a mistake.
-> **THE POTTER:** He gave it BACK?
 > **IMA:** Chananyah, go over and say thank you.
 
 👁 Abba looks across at the open door. He takes one step. Then he wipes his hands.
@@ -272,25 +265,27 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 `NEW` · *The same morning. The broad steps, the passage, the great court, the women's court, the gateway of Nikanor. 5 minutes.*
 
-♪ Nothing but the crowd and bare feet, until the end of the passage.
+♪ No music, only the crowd and bare feet, until the end of the passage.
 
 👁 The foot of a very broad flight of steps. Above it the great wall, and a dark gate in it. Crowds going up, all barefoot. People washing their feet at stone basins.
 
 > **IMA:** Sandals off, girls. Nobody wears shoes up there. Give them to me.
-> **SHAPPIRA:** The water's freezing!
 > **IMA:** Chananyah, have you got money on you? You can't take money up.
 > **ABBA:** When have I ever got money on me?
 > **IMA:** …That's true.
 
 ▶ **Up the steps.** Some are narrow and some are deep.
 
-> **SHAPPIRA:** Why are the steps all different?
-> **ABBA:** So that nobody runs. Shappira! Don't run!
+👁 On the steps, to one side, lie big square plates of gold, next to each other, shining. People bend down to look at them. Shappira bends down too and sees her own face.
+
+> **SHAPPIRA:** Miriam, look, I can see my teeth!
+> **MIRIAM:** Is that real gold?
+> **ABBA:** It's from the wall up there. For Yom Tov they take it down, so people can see it up close.
 
 👁 Through the gate. It's dark and cool inside, small lamps, pillars, a slope going up. All one hears is bare feet.
 
-> **MIRIAM:** Shappira? I can't see anything.
-> **SHAPPIRA:** Give me your hand. There's light up there.
+> **MIRIAM:** *(whispers)* Shappira? I can't see anything.
+> **SHAPPIRA:** *(whispers)* Give me your hand. There's light up there.
 
 ▶ **Hold Miriam's hand, and walk to the light.** She sets the pace. It gets brighter.
 
@@ -305,15 +300,13 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **MIRIAM:** You said it was across the street.
 > **SHAPPIRA:** I didn't know it was like THIS!
 
-> **ABBA:** This way. Everybody walks round to the right.
-
-▶ **Go with the others, to the right.** The white side is on their left hand the whole way.
+▶ **Go round to the right, with everybody else.** The white side is on their left hand the whole way.
 
 👁 Everybody's walking one way. One man is coming toward them, alone, the other way. People stop as he passes and talk to him.
 
 > **SHAPPIRA:** That man's going the wrong way.
-> **IMA:** Somebody in his family died. People in mourning walk round the other way.
-> **IMA:** Then everybody can see it, and they stop and say something kind to him.
+> **IMA:** Somebody in his family died. That's why he walks the other way.
+> **IMA:** So everybody can see it, and they stop and say something kind to him.
 
 👁 Abba gives Yose to Ima. He goes over to the man, puts a hand on his shoulder, says a few words we can't hear, and comes back.
 
@@ -325,38 +318,30 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 > **ABBA:** After Yom Tov. After Yom Tov I'll go over and talk to him.
 
-👁 Round the corner, through a gate, into a square court open to the sky. Women, men, children. In it stand lampstands as high as towers, with ladders on them. In front of us a high wall, and fifteen round steps up to a great bronze gate. The white building has disappeared behind the wall.
+👁 Through a gate into another court, square, open to the sky, with high walls. In it stand lampstands as high as towers, with ladders on them. At the far end fifteen round steps go up to a great bronze gate. The white building has disappeared behind the wall.
 
 > **MIRIAM:** Where did it go?
-> **IMA:** It's behind the wall. Go up the steps, all the way, and then look.
-> **ABBA:** I have to go in further, with the men. Ima's staying with you.
+> **IMA:** It's behind that wall. Abba goes in with the men now.
+> **IMA:** We go up those steps, and then we look.
 
 ▶ **Up the fifteen steps.**
 
-👁 With every step more of it comes up over the wall. At the top, in the open gate, there's all of it at once: a front of gold and white, as wide as it's high, so high that she has to put her head right back. In the middle an opening as tall as a house, dark, with something gold glimmering inside. In front of it the altar, with green willow branches all round, and the smoke. White figures, far off and very small.
+👁 At the top, in the open gate, there it is, all of it at once: a white front, as wide as it's high, so high that she has to put her head right back. In the middle an opening as tall as a house, dark, and deep inside it gold glows. In front of it the altar, with green willow branches all round, and the smoke. White figures, far off and very small.
 
-▶ Look. She can move her head, and take a few steps along the gateway. **No words, no goal, for as long as she likes.** *(At least 30 seconds. The music is full here.)*
+▶ Look. She can move her head, and take a few steps along the gateway. **No words, no goal, for as long as she likes.** *(At least 30 seconds. The music is full here. Nobody explains anything.)*
 
-> **SHAPPIRA:** Ima. That gold lamp over the door. Is that from the queen?
-> **IMA:** Yes. She gave it.
-> **SHAPPIRA:** OUR queen? I bring her bread!
-> **IMA:** Shh. I know.
+👁 A trumpet, once. All the people bow down at the same moment, thousands of them, like one person. For a second Shappira is the only one still standing. She sees over all their backs, to the white wall and the smoke. Then Ima's hand pulls her down by the sleeve.
 
-👁 A trumpet, once. All the people bow down at the same moment, thousands of them, like one person. For a second Shappira is the only one still standing. She sees over all their backs, to the gold and the smoke. Then Ima's hand pulls her down by the sleeve.
+👁 They get up again. Everybody's standing shoulder to shoulder.
 
-> **IMA:** Down, Shappira.
-
-👁 They get up again.
-
-> **MIRIAM:** We were all squashed together. How did everybody have room?
-> **IMA:** I don't know. There always is.
+> **MIRIAM:** We're all squashed. How did everybody have room to lie down?
+> **IMA:** I don't know. It's like that every time.
 
 👁 Back down in the square court. A tall boy of sixteen, all arms, comes running through the crowd.
 
 > **SHAPPIRA:** Elazar!
 > **ELAZAR:** You came! Did you see the lamps? I'm carrying the oil up there tonight! Me!
-> **MIRIAM:** We know. You told the whole street.
-> **ELAZAR:** It's the first time they're letting me. See that ladder? All the way to the top.
+> **ELAZAR:** See that ladder? All the way to the top.
 
 ▶ Look up the ladder. **Look up.**
 
@@ -366,14 +351,14 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **ELAZAR:** Why would you SAY that?
 > **SHAPPIRA:** Are you scared?
 > **ELAZAR:** No! …A bit. Don't tell anybody.
-> **SHAPPIRA:** We'll be up there with the women tonight. We'll watch you the whole time.
+> **SHAPPIRA:** We'll be here tonight, up there with the women. We'll watch you the whole time.
 > **ELAZAR:** That makes it worse!
 
-*If she does nothing:* Miriam pulls her along by the hand; every stretch goes on by itself.
+*If she does nothing:* Miriam pulls her along by the hand; every stretch goes on by itself. **The bow has no button.**
 
-*From:* shoes, money, dust on one's feet (Berachos 9:5) · right round, and mourners left, and what they're asked (Middos 2:2) · the fifteen steps and the bronze gate (Middos 2:3, 2:5) · the front, the opening, the vine, the lamp of Queen Helena (Middos 3:7–8; Yoma 37b; War V.5.4) · willows round the altar (Sukkah 45a) · standing close and bowing with room (Yoma 21a) · the blast, and the people bow (Tamid 7:3) · the flute before the altar (Arachin 2:3). *Ours:* that Abba goes over; the basins; where the sandals wait.
+*From:* shoes, money, dust on one's feet (Berachos 9:5) · the gold plates laid out on the steps for the festival (Tosefta Menachos 13:4; Pesachim 57a) · right round, and mourners left, and what they're asked (Middos 2:2) · the fifteen steps and the bronze gate (Middos 2:3, 2:5) · the front, the opening, the gold inside (Middos 3:7–8; War V.5.4) · willows round the altar (Sukkah 45a) · standing close and bowing with room (Yoma 21a) · the blast, and the people bow (Tamid 7:3) · the flute before the altar (Arachin 2:3) · a girl in the gateway (Pesachim 85b; Sotah 1:5). *Ours:* that Abba goes over; the basins; where the sandals wait; her face in the gold.
 
-*For places and engine:* sandals go from a foot into Ima's hands. **No rows and no heaps of sandals anywhere** (BRIEF, rule 8). No blood, no animals, no face of a Kohen at the altar.
+*For places and engine:* sandals go from a foot into Ima's hands. **No rows and no heaps of sandals anywhere** (BRIEF, rule 8). No blood, no animals, no face of a Kohen at the altar. The front is bare white on this day.
 
 ---
 
@@ -381,7 +366,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 `NEW` · *That night. The women's gallery over the square court. 4 minutes.*
 
-♪ Very quiet: a drum like a heartbeat.
+♪ One long, low note, very quiet, held under everything till the lamp catches. No drum.
 
 👁 The same square court at night, from above, from a wooden balcony full of women and girls. It's almost dark. Below stand thousands of men, a few small lights. The four great lampstands are black against the sky. At the foot of each one stands a boy with a jug.
 
@@ -403,8 +388,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 ▶ **Hold your breath (hold).** He climbs while she holds. Halfway his foot slips, and he stops.
 
 > **SHAPPIRA:** He's halfway. …He slipped! He stopped.
-> **MIRIAM:** Did he drop it?
-> **SHAPPIRA:** No. He's holding on. …He's going again.
+> **SHAPPIRA:** He's holding on. …He's going again.
 
 ▶ **Hold your breath (hold).** To the top.
 
@@ -412,7 +396,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 He pours. A flame, small; then the whole bowl catches, and then the next, and the next. The light runs down over the walls and all the faces, and the white building behind the wall comes out of the dark, gold.
 
-♪ All at once: harps, lyres, cymbals, flutes. The players stand on the fifteen steps. The men begin to dance, with torches in their hands.
+♪ All at once: harps, lyres, cymbals, flutes. The players stand on the fifteen steps. Old men with white beards begin to dance, with torches in their hands. Everybody else watches and claps.
 
 > **MIRIAM:** That old man's throwing torches in the air! Look! Six, seven… EIGHT!
 > **SHAPPIRA:** And he's catching them!
@@ -425,9 +409,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 > **ELAZAR:** Did you see me? Did you SEE me?
 > **SHAPPIRA:** You stopped in the middle!
-> **ELAZAR:** My foot slipped! And then I looked down.
-> **MIRIAM:** You're not supposed to look down.
-> **ELAZAR:** I KNOW that. But when I got to the top I could see your house!
+> **ELAZAR:** My foot slipped! But when I got to the top I could see your house!
 > **ELAZAR:** The whole city's lit up. Every courtyard. Go out and look!
 
 👁 The broad steps outside, at night. Below them the city, every roof and every courtyard full of golden light, all the way down the hill. Abba, with Yose asleep on his shoulder.
@@ -455,14 +437,12 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **IMA:** Nineteen people want bread tomorrow. Help me clean the wheat, and then bed.
 > **SHAPPIRA:** Ima, why did you light a lamp? It's bright as day!
 > **IMA:** That light comes from the lamps up there. That oil belongs to the Beis Hamikdash.
-> **IMA:** We don't use it for our wheat. For work we've got our own lamp.
-> **SHAPPIRA:** But it's shining on us anyway.
-> **IMA:** So look at it. Looking's fine.
+> **IMA:** You can look at it all you want. But for our work we use our own lamp.
 
 ▶ **Let the wheat run. Stop when you see a stone (hold).**
 
 > **MIRIAM:** I bet I could do that with my eyes shut.
-> **IMA:** You can. Use your fingers. Wheat's smooth and a stone's rough.
+> **IMA:** You can, you know. Use your fingers. You'll feel it when it's a stone.
 > **SHAPPIRA:** Me first! I'm shutting my eyes.
 
 ▶ **Now with your eyes shut. Stop when you feel a stone (hold).**
@@ -474,7 +454,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 The girls lie down on sacks. Ima puts her cloak over both of them and fastens it with a bronze clasp. *Click.* From the roof comes Abba's song, with the three wrong notes. The five pebbles lie between the girls.
 
-> **MIRIAM:** We didn't finish our game.
+> **MIRIAM:** We're going home after Yom Tov, and we didn't finish our game.
 > **SHAPPIRA:** We'll finish it next year. I'm winning.
 > **MIRIAM:** You are not!
 > **MIRIAM:** …Shappira? Are you asleep?
@@ -497,15 +477,15 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 `CHANGED` · *Summer. The same house. 3½ minutes.*
 
-> 🎙 **LULU:** Nine years later. I'm seventeen. There's a war, and the Romans are all around the city.
-> 🎙 **LULU:** Nobody can get out, and there's almost nothing left to eat.
+> 🎙 **LULU:** Nine years later. I'm seventeen. There's a war with the Romans.
+> 🎙 **LULU:** Their army's all around the city. Nobody can get out, and there's almost nothing to eat.
 
 ♪ The siege: one low string, with long gaps. The family's tune isn't in it.
 
 👁 The same bakery. The oven's cold, the table's bare, the shutters are down. The door to the street stands open a hand's breadth; that's the only light. Shappira, seventeen, thin. A boy of ten comes to the door.
 
 > **YOSE:** Should I shut the door?
-> **SHAPPIRA:** No, leave it open. If it's shut, they think we're hiding food.
+> **SHAPPIRA:** No, leave it open. If it's shut, the fighters think we're hiding food.
 > **YOSE:** Is Abba back?
 > **SHAPPIRA:** No, Yose. Not today.
 
@@ -515,21 +495,27 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 > **IMA:** He only went out to look for herbs.
 > **YOSE:** That was in the spring, Ima.
-> **SHAPPIRA:** Yose. Stop.
+> **SHAPPIRA:** Yose. Don't.
 > **YOSE:** Other people climbed over the wall too, and they came back.
 > **SHAPPIRA:** Some of them.
 > **IMA:** Give Yose my food today. I'm not hungry.
-> **SHAPPIRA:** You said that yesterday, Ima.
 
 > **YOSE:** Can't you bake bread? Just one? A little one?
-> **SHAPPIRA:** If I light the oven, the whole street smells it. Then the fighters come and take everything.
-> **YOSE:** I know. I was just asking.
+> **SHAPPIRA:** If I light the oven, the whole street smells it. Then the fighters come and take it.
+> **YOSE:** But they're Jews. They're supposed to fight the Romans.
+> **SHAPPIRA:** They're hungry too.
+> **YOSE:** Abba said there was enough grain in the city for years.
+> **SHAPPIRA:** There was. Then the fighters fought each other, and burned each other's grain.
+> **YOSE:** They burned FOOD?
+> **SHAPPIRA:** Yes.
+> **YOSE:** That's so stupid.
+> **SHAPPIRA:** Yes. It is.
 
 ▶ **Get the wheat. It's behind the oven, under the loose stone.**
 
 👁 Behind the oven she lifts a loose stone out of the floor. Under it is a jar, with a little wheat at the bottom.
 
-> **SHAPPIRA:** Two handfuls. That's all that's left.
+> **SHAPPIRA:** *(to herself)* Two handfuls. That's all that's left.
 
 ▶ **Clean the wheat in the dark. Stop when you feel a stone (hold).**
 
@@ -546,9 +532,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 He eats. *(After "You're such a liar" he laughs first.)*
 
-> **YOSE:** Tell me about the lamps again.
-> **SHAPPIRA:** I've told you a hundred times.
-> **YOSE:** Tell me the part with the ladder.
+> **YOSE:** Tell me about the lamps again. The part with the ladder.
 
 🗨 **To Yose:** Elazar from around the corner had to carry the oil up · he was so scared that he stopped in the middle · and then he did it · and the whole city was as bright as day.
 
@@ -558,21 +542,19 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **YOSE:** Where's Elazar now?
 > **SHAPPIRA:** I don't know. I haven't seen him since the war started.
 
-*From:* grain eaten raw, in the innermost room (War V.10.2) · a shut door meant food (V.10.3) · going out at night for herbs (V.11.1). *Ours:* the family.
+*From:* grain eaten raw, in the innermost room (War V.10.2) · a shut door meant food (V.10.3) · going out at night for herbs (V.11.1) · Jews burned the stores of Jerusalem (Gittin 56a; War V.1.4). *Ours:* the family.
 
 ---
 
 ## 9. The street
 
-`CHANGED` · *The next day. The street. 2½ minutes.*
+`CHANGED` · *The next day. The street. 2 minutes.*
 
 ♪ The same low string, further away. Wind. Far off, dull, again and again: a thud.
 
 👁 The bakery door. Shappira with an empty basket, a cloth pulled far over her forehead.
 
-> **SHAPPIRA:** I'm going to look for something green. If anyone comes, we've got nothing. All right?
-> **YOSE:** We don't have anything.
-> **SHAPPIRA:** Good. Just like that.
+> **SHAPPIRA:** I'm going to look for something green to eat. If anyone comes, we've got nothing.
 
 👁 The same street that was so full. It's empty. Doors ajar, dust.
 
@@ -591,14 +573,9 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 A thud. Dust falls from the wall.
 
-> **THE OLD MAN:** That's the Romans, at the wall. All day long.
-> **THE OLD MAN:** Look up there. No smoke. Nearly three weeks now. They've got nothing left to bring.
+> **THE OLD MAN:** Those Romans. All day long they're banging on that wall.
+> **THE OLD MAN:** And look up there. No smoke. Three weeks now. They've got no animals left to bring.
 > **SHAPPIRA:** I know. I look every morning.
-
-> **THE OLD MAN:** I used to work at the storehouses. We had enough grain in there for years.
-> **SHAPPIRA:** I remember when it burned. We could smell it at home. It smelled like bread.
-> **THE OLD MAN:** And it wasn't the Romans. It was our own people, fighting each other.
-> **THE OLD MAN:** One side burned the other side's grain. Now nobody's got any.
 
 > **THE OLD MAN:** There's something green growing behind the step. I can't bend down. You take it.
 > **SHAPPIRA:** Don't you want it?
@@ -610,7 +587,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 She breaks off one and puts it in his hand. Then she goes back up the empty street.
 
-*From:* people who still looked well were searched (War V.10.2) · the daily offering stopped on 17 Tammuz (Taanis 26b) · Jews burned the stores of Jerusalem (Gittin 56a; War V.1.4). *Ours:* the old man.
+*From:* people who still looked well were searched (War V.10.2) · the daily offering stopped on 17 Tammuz (Taanis 26b) · none left to bring (Taanis 26b). *Ours:* the old man.
 
 ---
 
@@ -643,7 +620,8 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 He goes behind the oven. He looks at the floor.
 
-> **ELAZAR:** I used to sit here when I was a boy. Your father always gave me something. This stone was loose then, too.
+> **ELAZAR:** When I was a boy I used to sit right here, and your father gave me bread.
+> **ELAZAR:** This stone was always loose.
 
 ▶ **Keep still (hold).** He kneels, lifts the stone, takes out the jar, and looks into it.
 
@@ -657,11 +635,11 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 He puts the jar back, and the stone on top. He comes close to her and talks very low.
 
-> **ELAZAR:** Hide it somewhere else. Next time it won't be me.
+> **ELAZAR:** Hide it somewhere else. They'll come back, and maybe I won't be with them.
 
 👁 Yose is standing in the door to the back room.
 
-> **ELAZAR:** Is that Yose? …He was sitting in the flour.
+> **ELAZAR:** Is that Yose? Last time I saw him he was sitting in the flour.
 
 👁 He goes. The steps go away down the street.
 
@@ -681,50 +659,47 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 ## 11. The cellar
 
-`CHANGED` · *A few nights later. Across the street. 4½ minutes.*
-
-> 🎙 **LULU:** Shimon from across the street. We hadn't talked to him since the honey loaf.
+`CHANGED` · *A few nights later. Across the street. 4 minutes.*
 
 ♪ The low string, warmer: one more string joins it when Miriam's there.
 
-👁 Night. The street between the two doors. In the door across from the bakery stands Shimon, old now, and waves to her.
+👁 Night. Shappira and Yose at the bakery door. In the door across the street stands Shimon, old now, and waves.
 
-> **SHIMON:** Shappira. Come over here a minute. Quick, before somebody sees you.
+> **YOSE:** Why's Shimon waving at us? We don't talk to him.
+> **SHAPPIRA:** I know. Stay here.
 
 ▶ **Go across to Shimon.**
 
-👁 His room, a lid in the floor, a ladder down. A small stone cellar, a tiny lamp. Somebody's sitting on the ground: a young woman with a braid.
+> **SHIMON:** Come in, quick, before somebody sees you. There's somebody here you know.
 
-> **SHIMON:** Mind your head. There's somebody down here you know.
+👁 His room, a lid in the floor, a ladder down. A small stone cellar, a tiny lamp. A young woman with a braid is sitting on the ground.
+
 > **SHAPPIRA:** …Miriam? MIRIAM! What are you doing here?
 > **MIRIAM:** I came for Pesach, like every year. Then the Romans closed the roads.
 > **SHAPPIRA:** That's four months ago! Why didn't you come to us?
-> **MIRIAM:** I did. I stood at your door, and I heard your mother tell Yose there wasn't enough.
-> **MIRIAM:** So I went away again. I didn't want to be one more.
-> **SHIMON:** She was sitting on my step. So I said, come in.
+> **MIRIAM:** I did. I stood at your door, and I heard your mother say there wasn't enough food.
+> **MIRIAM:** So I went away again. And Shimon found me on his step.
+> **SHIMON:** She made me promise not to tell you.
 > **SHAPPIRA:** And your parents?
 > **MIRIAM:** The Romans came to the Galil first. There's only me now.
 
-👁 Shappira sits down on the ground next to her and holds on to her. Shimon waits. Then he pulls a flat stone aside; under it it's black, and one hears water.
+👁 Shappira sits down on the ground next to her and holds on to her. Shimon waits. Then he pulls a flat stone aside. Under it it's black, and one hears water.
 
-> **SHIMON:** Listen, you two. I cleaned the drains here for forty years. This one runs under the whole city.
-> **SHIMON:** It comes out down in the valley. There were iron bars at the end. I've sawed through them.
+> **SHIMON:** This is one of my drains. It goes under the whole city and comes out in the valley.
 > **SHAPPIRA:** So we can get OUT?
-> **SHIMON:** Two of you can.
+> **MIRIAM:** Two of us can.
 > **SHAPPIRA:** Why only two?
-> **SHIMON:** The Romans have built a wall down there, all around us, with guards. There's a hole under it.
-> **SHIMON:** You have to lie in the hole till the guard's gone past. There's room for two. I tried it.
-> **MIRIAM:** Then two go, and the next night another two.
-> **SHIMON:** In the morning they'll see that the bars are gone, and they'll block it up. It works once.
-> **SHAPPIRA:** Can't we just go out by the gate?
-> **SHIMON:** Our own fighters are at the gate. They don't let anybody out alive.
-> **SHIMON:** Rabban Yochanan ben Zakkai got out last year. His students carried him out as if he was dead.
-> **MIRIAM:** Where is he now?
-> **SHIMON:** In Yavneh. He's teaching there, and people are coming to him. That's where you should go.
-> **SHAPPIRA:** And you? Why don't you go?
-> **SHIMON:** On these knees? I'll be the one who closes the floor behind you.
+> **MIRIAM:** The Romans have a wall down there, with guards. You have to hide in a hole under it.
+> **SHIMON:** I've been in it. Two people fit.
+> **SHAPPIRA:** So two go tonight, and two go tomorrow.
+> **SHIMON:** No. I had to cut through the bars. In the morning they'll see it and block it up.
+> **SHIMON:** It'll only work one time.
+> **SHAPPIRA:** And where do we go then?
+> **SHIMON:** To Yavneh. Rabban Yochanan ben Zakkai got out last year. He's there, with a lot of people.
+> **SHAPPIRA:** And you?
+> **SHIMON:** On these knees? No. I'll close the floor after you.
 
-> **SHAPPIRA:** Why are you telling us? We never even talked to you.
+> **SHAPPIRA:** Why are you doing this for us? We never even talked to you.
 > **SHIMON:** You brought me a honey loaf.
 
 🗨 **To Shimon:** That was a mistake · it was for the potter · I told you so.
@@ -736,7 +711,8 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 Nobody says anything for a moment.
 
-> **SHIMON:** I saw him go, in the spring, that night. I knew about this drain already. I could've told him.
+> **SHIMON:** I saw him that night in the spring, when he left. He was going to climb over the wall.
+> **SHIMON:** I could've told him about the drain.
 > **SHIMON:** But we weren't talking.
 
 👁 A longer quiet. Water.
@@ -753,7 +729,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **SHAPPIRA:** Not now, Miriam. I can't think about that now.
 > **SHIMON:** It doesn't have to be tonight.
 
-*From:* people hid in the drain under the street (the excavations) · guests shut in at Pesach (War VI.9.3) · the Roman wall round the city, with guards (V.12.2) · Rabban Yochanan carried out as if dead, and Yavneh (Gittin 56a–b). *Ours:* the way out. Nobody is known to have got out like this.
+*From:* people hid in the drain under the street (the excavations) · guests shut in at Pesach (War VI.9.3) · the Roman wall round the city, with guards (V.12.2) · Rabban Yochanan ben Zakkai got out, and Yavneh (Gittin 56a–b). *Ours:* the way out. Nobody is known to have got out like this.
 
 ---
 
@@ -761,11 +737,14 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 `CHANGED` · *The end of that week. The courtyard, then the shop. 6 minutes.*
 
-> 🎙 **LULU:** It was the end of that week. Shabbos was over. It was dark already.
-
 ♪ Nothing at first but night air.
 
-👁 The courtyard wall, the same picture as on the night of the lamps. Dark gray. Then golden light comes down it from the top, and moves. Shappira and Yose stand in it.
+👁 The courtyard, almost dark. Three stars. Ima, Shappira and Yose sit on the ground.
+
+> **IMA:** Shabbos is over. You can light the lamp.
+> **SHAPPIRA:** There's no oil left, Ima.
+
+👁 The courtyard wall, the same picture as on the night of the lamps. Dark gray. Then golden light comes down it from the top, and moves. Yose jumps up.
 
 > **YOSE:** Shappira! Look! The lamps! They've lit the lamps!
 
@@ -776,11 +755,12 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > *(nothing or one part)* **YOSE:** Why's everybody screaming? …It's not the lamps, is it.
 > *(two or three)* He takes her hand.
 
-👁 Ima stands in the back door, holding on to the wall.
+> **IMA:** It's the Beis Hamikdash. The Romans set it on fire.
 
-> **IMA:** It's the Beis Hamikdash. They've set it on fire.
+👁 She stands up, holding on to the wall. She takes the neck of her dress in both hands and tears it, a hand's breadth. One hears the cloth.
 
-👁 She takes the neck of her dress in both hands and tears it, a hand's breadth. One hears the cloth.
+> **YOSE:** Ima! Your dress!
+> **IMA:** You do that when somebody dies.
 
 ♪ The night of the fire: the mountain's theme, very low and slow, only the long note of it.
 
@@ -794,8 +774,9 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 The sieve on the ground, all the wheat that's left, in the golden light from the fire.
 
-> **SHAPPIRA:** You always said we don't use that light for our wheat.
-> **IMA:** I know what I said. He has to eat. Clean the wheat.
+👁 Shappira looks at the light on the wheat. She looks at Ima.
+
+> **IMA:** I know. But we've got no oil, and he has to eat.
 
 ▶ **Let the wheat run. Stop when you see a stone (hold).**
 ▶ **Grind it (hold, let go).** Two stones.
@@ -809,17 +790,19 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 Ima, sitting against the wall, shuts her eyes.
 
+> **IMA:** It smells like Sukkos.
+
 > **IMA:** How many are we?
 > **SHAPPIRA:** You, me and Yose. And Shimon and Miriam, across the street. Five.
 
-👁 The door opens. Shappira jumps up with the hot loaf in her hands. The spinning stick falls out of her belt, into the oven, stone and all.
+👁 The door opens. Shappira jumps up with the hot loaf in her hands. Something small falls out of her belt, into the oven.
 
-> **SHAPPIRA:** There's nothing here! Go away!
+> **YOSE:** Ima's stone! It fell in the fire!
+> **SHAPPIRA:** Leave it! …Who's there? We've got nothing!
 > **ELAZAR:** It's me. I'm alone. I didn't come for food.
 
 👁 He's leaning on the doorpost. His arms are black up to the elbows.
 
-> **SHAPPIRA:** Elazar. Your arms.
 > **ELAZAR:** We were carrying water. All of us, the whole time. It didn't help.
 > **YOSE:** Are you the one who went up the ladder?
 > **ELAZAR:** …Yes. That was me.
@@ -837,9 +820,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 He goes out and pulls the door nearly shut behind him.
 
-> **YOSE:** Shappira! Ima's stone! It fell in the fire!
-
-▶ **Get the stone out (hold).** With a stick, out of the embers.
+▶ **Get Ima's stone out of the fire (hold).** With a stick, out of the embers.
 
 > **YOSE:** It's all black on one side.
 
@@ -878,7 +859,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 👁 Shimon's room. The lid in the floor is open. Ima sits against the wall; they've carried her across. Yose has a cloth with bread tied round his middle. Miriam, Shappira, Shimon with his little lamp.
 
 > **SHIMON:** It has to be now. The guards are all looking at the fire. It won't be like this again.
-> **IMA:** Yose, come here. You're going with Shimon's drain, out of the city.
+> **IMA:** Yose, come here. You're going down there, and out of the city.
 > **YOSE:** And you?
 > **IMA:** I can't even walk to the cistern. I'm staying here.
 > **YOSE:** Then I'm staying too.
@@ -889,9 +870,9 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 > **MIRIAM:** Shappira's going with you. She's your sister.
 > **SHAPPIRA:** You go. You've been in this cellar for four months.
-> **MIRIAM:** And your mother?
-> **SHAPPIRA:** That's why. I'm staying with her.
-> **MIRIAM:** I can stay with her. I've known her since I was four.
+> **MIRIAM:** And who stays with your mother?
+> **SHAPPIRA:** I do.
+> **MIRIAM:** I can do that. I've known her since I was four.
 > **SHAPPIRA:** Ima. Say something.
 > **IMA:** Don't ask me that. I can't choose that.
 
@@ -905,13 +886,15 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 Ima does up the clasp for her. *Click.*
 
-> **IMA:** Have you got the bread? Make him chew it slowly.
+> **IMA:** Have you got the bread? And my stone?
+> **SHAPPIRA:** Yes, Ima.
+> **IMA:** Make him chew it slowly.
 > **SHAPPIRA:** Ima…
-> **IMA:** Go on. Go, before I change my mind.
+> **IMA:** Go on. Go. Quick.
 
 👁 Miriam sits down on the ground next to Ima and takes her hand.
 
-> **MIRIAM:** I'm not leaving her. I promise.
+> **MIRIAM:** I'm staying right here with her. I promise.
 > **SHAPPIRA:** We never finished our game.
 > **MIRIAM:** I was winning.
 > **SHAPPIRA:** You were. The whole time.
@@ -927,7 +910,9 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 She puts the stone into Miriam's hand, the black side up.
 
-> **SHAPPIRA:** That's Ima's stone. Take it. Tell people it was in a queen's house.
+> **SHAPPIRA:** That's from Ima's spindle. Don't lose it.
+> **MIRIAM:** That's the one you left at the queen's house.
+> **SHAPPIRA:** So don't do what I did.
 > **MIRIAM:** We never finished our game.
 > **SHAPPIRA:** You were winning. The whole time.
 
@@ -986,8 +971,8 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 👁 He breaks the bread in two and holds out the bigger half.
 
-> **YOSE:** *(Shappira)* Here. And don't say you ate already. You never did. I always knew.
-> **YOSE:** *(Miriam)* Here. And don't say you ate already. Shappira always said that, and she never did.
+> **YOSE:** *(Shappira)* Here. And don't say you ate already. I know you didn't.
+> **YOSE:** *(Miriam)* Here. And don't say you ate already. Shappira always says that.
 
 👁 They eat. He hums Abba's song, with the three wrong notes.
 
@@ -997,21 +982,24 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **YOSE:** Where are we going?
 > **HER:** To Yavneh. Shimon says there are people there.
 
-👁 It's getting light. Both of them stand up and turn round to look back, the way they did every morning. We see only their two faces, and the light of the fire on them.
+👁 It's getting light. Both of them stand up and turn round to look back at the city. We see only their two faces, and the light of the fire on them.
 
 ◌ **Silence 3.** About eight seconds.
 
 > **YOSE:** Where's everybody going to go now? For Sukkos?
 > **HER:** I don't know, Yose.
 
-👁 She takes the stone out of her belt. One side is black. She rubs it with her thumb.
+👁 She takes a small stone out of her belt. One side is black.
 
-> **HER:** It doesn't come off.
+> **YOSE:** Is that Ima's stone? Let me see.
+> **HER:** It got burned in the oven. It doesn't come off.
 > **YOSE:** Does it still spin?
 
 ▶ **Turn the stone.** On the flat top of the wall. It wobbles and turns: light, dark, light, dark.
 
-👁 The wall under it turns into a table. There are flowers on it. Ima's plastic tablecloth, in Midwood. *Tk.*
+👁 The wall under it turns into a table. There are flowers on it. A plastic tablecloth, in a kitchen today. *Tk.* A finger rubs the black side.
+
+> 🎙 **LULU:** I always thought that was dirt.
 
 *From:* the wall round the city (War V.12.2) · the trees cut down far around (VI.1.1) · Yavneh (Gittin 56b). *Ours:* who goes.
 
@@ -1060,12 +1048,12 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 | yard | **7** | `CHANGED` The light is already there. Elazar isn't here any more. `sort` twice, by sight and by touch |
 | lamps | 6 and 7 | `GONE` as a scene; `drowse` and the clasp move to the courtyard |
 | cockcrow | end of **7** | `CHANGED` Only the light going out on the wall. No rooster, no text |
-| door | **8** | `CHANGED` No list of things to touch. Straight to Ima. Then the jar, the bowl, and the second `tell`, about the ladder |
+| door | **8** | `CHANGED` No list of things to touch. Straight to Ima. The burned grain is told here, by Yose's questions. Then the jar, the bowl, and the second `tell`, about the ladder |
 | thin | **9** | `CHANGED` Only the lane down to the steps. The old man sits there now, by the gap; the leaves are next to him. The queen's house and the two voices are gone |
 | elazar | **10** | `CHANGED` The words, `still` twice. The shade in front of the door can go |
 | knocking | – | `GONE` Shimon waves from his door |
 | three | **11** | `CHANGED` The words; the lid and the way down are seen. No `listen` in the drain |
-| again, loaf | **12** | `CHANGED` The words. Ima is at the door from the start. **The bread has five shares as built.** Elazar stays outside the door |
+| again, loaf | **12** | `CHANGED` The words. Ima sits with them from the start. **The bread has five shares as built.** Elazar stays outside the door |
 | ground | end of **12** | `AS BUILT`, shorter |
 | burning | **13** | `AS BUILT`, with the House in 3D |
 | after | – | `GONE` |
@@ -1074,6 +1062,6 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 | below, hollow | **15** | `CHANGED` A few words. The note about the guard's tune is gone; he doesn't sing |
 | field, morning | **15** | `CHANGED` The words, both ways. The `tell` is about who's coming, not about the smell |
 
-**All spoken lines are new** except a handful, so all voices are spoken again. **Lulu needs a voice:** seven lines.
+**All spoken lines are new** except a handful, so all voices are spoken again. **Lulu needs a voice:** five lines.
 
 **Music:** the family (1, 3, 4, 7; slow in 14; a flute in 15) · the mountain (2, 5, 6; its low note in 12) · the siege (8, 9, 11). **Silence** three times: the dark after 7, the roof in 13, the two faces in 15.
