@@ -72,7 +72,7 @@ def work(src, out, name, amount=1.):
         t = N[s] * 2 - 1; t = t / (np.linalg.norm(t, axis=2)[..., None] + 1e-6) - G * 1.15; N[s] = t / np.linalg.norm(t, axis=2)[..., None] * .5 + .5
         cav = np.clip((H - blur(H, 9, mode=('nearest', 'wrap'))) / (.16 * amount), -1.6, 1.3); O[s] *= 1 + .30 * np.minimum(cav, 0); lum = 1 + .10 * np.maximum(cav, 0) + .16 * np.minimum(cav, 0); C[s] *= lum[..., None] * (1 + np.array([-.03, 0, .035]) * np.maximum(-cav, 0)[..., None])
     q8 = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); ca = Image.open(f'{src}/{name}_ca.webp').size
-    q8(C).save(f'{out}/{name}_c.webp', quality=90, method=5); q8(N).save(f'{out}/{name}_n.webp', quality=90, method=5); q8(np.clip(O, .02, 1)).resize(ca).save(f'{out}/{name}_ca.webp', quality=80, method=5)
+    q8(C).save(f'{out}/{name}_c.webp', quality=90, method=5); q8(N).save(f'{out}/{name}_n.webp', quality=80, method=6); q8(np.clip(O, .02, 1)).resize(ca).save(f'{out}/{name}_ca.webp', quality=80, method=5)
 def finish(d, who):
     """→ folded once, its own shadow in all its files"""
     m, b = _open(f'{d}/{who}.person')
