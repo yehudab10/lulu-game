@@ -1,0 +1,82 @@
+# Story Mode: the round of fun and love
+
+The owner, 2026-12-28: **"I'm thinking we need more funness involved. It seems like we don't have enough in the story levels to make the player really fall in love with their characters and time period."**
+
+This page is the brief for that round. Where an older page disagrees with it, this one wins. `BRIEF.md` (tone, sources) and `2-jerusalem-round-two.md` (plain talk, the lenient approach) still hold.
+
+## Where things stand
+
+Both chapters were told a second time, are fully voiced and are live behind the switch (players don't see Story Mode):
+
+| Chapter | Address on lulu.boats/3d/story.html | Script | Code |
+|---|---|---|---|
+| Egypt, about 30 min | `?story=1&map=egypt2&fresh=1` | `script/1-egypt-v2.md` over `script/1-egypt.md` | `3d/js/features/story/egypt2/` |
+| Jerusalem, about 38 min | `?story=1&map=jerusalem2&fresh=1` | `script/2-jerusalem-v2.md` | `3d/js/features/story/jerusalem2/` |
+
+`&scene=<name>` starts at a scene. The first tellings (`egypt`, `jerusalem`) stay until the owner says the second ones are better.
+
+## What's wrong (from the scripts, scene by scene; check it by playing)
+
+1. **She watches people more than she does things with them.** Most of what the player does is "go there" or "hold the button". The five stones with Miriam, the only game between two people in Jerusalem's good year, is ONE throw.
+2. **Nothing is there just because it's nice.** Every action moves the plot on. There's no time to be in the place and poke at it, except the long looks at the Beis Hamikdash.
+3. **Nobody is anyone's friend yet when it gets dark.** We're told that Elazar is sweet and funny. Nine years later he searches her house for bread, and it only hurts if the player has laughed with him first.
+4. **The time is shown, not lived in.** What did children play, how does one haggle, what's it like to have seventeen strangers on the roof?
+
+## What we want
+
+After the good part of a chapter the player can name each main person, say one funny thing about them, and would have liked to stay longer.
+
+1. **Love comes from doing something together, by choice, more than once.** Not from a line that says how dear somebody is.
+2. **Every main person has ONE thing that's theirs**, which the player does with them: real play, with a knack to it, funny when it fails, a little better each time.
+3. **The same thing comes back in the dark, changed.** That's why it's there. She throws the five stones again in the cellar; she bakes one loaf with the hands that learned on forty. Nobody points it out.
+4. **One open stretch in each chapter's good part:** a small place (a street, a yard, a roof) with a handful of people and things, in any order, or none of them. No list, no counter, no clock. A line somebody calls tells her when to move on, and she can stay.
+5. **People remember.** What she did with them turns up in what they say later: two or three lines per person that depend on it, and a good line for when she did nothing.
+6. **Funny.** Families tease. Things go wrong in the good time: burnt loaves, a lamb in the bed, a baby in the flour.
+
+## Things to start from (ideas, not a list to tick off; better ones win)
+
+**Jerusalem, the good year (Sukkos).**
+- *Miriam:* the five stones as a proper game with rounds; she gloats and bends the rules. A race over the roofs from sukkah to sukkah.
+- *Elazar:* dares. He teaches her to juggle with figs, badly, on the day before the night of the torches. He talks too much and falls off something.
+- *Yose, one year old:* he crawls off with whatever he can swallow; she gets one thing into his head (a word, a clap, a face). Nine years later he still does it.
+- *Abba:* the morning rush. Loaves on the wall, off before they burn, people calling, his song with the three wrong notes.
+- *The street:* people from everywhere, their goods, their odd questions; haggling where the other one enjoys it too.
+
+**Egypt, before the evening** (the lamb has been in the house for days; the script starts on the last one).
+- *Noa and the lamb:* it gets loose, it eats things, it sleeps in the wrong bed. Hide and seek with a child who can't keep quiet.
+- *Meryt and Paser:* the loose brick in the wall between the two houses. Things go back and forth through it: a fig, a joke, a made-up creature Paser and Noa add to in turns. Then comes the knock.
+- *Grandpa:* he bets on everything, and cheats.
+- *Uri:* something he's proud of and bad at.
+
+## What stays out
+
+- Coins, scores, stars, collections, counters, a list of goals, a second button. One button and a thumb, as in `script/how-it-plays.md`; new moves are new uses of them.
+- **No play once the dark starts.** The rope, the meal, the knock, the hunger, the fire and the going out stay as they are, but for the one quiet moment where a game comes back.
+- **Nothing holy is a game:** not the Avodah, the lamps, the lulav, a brachah, the blood on the door. Beside them people may be as funny as people are.
+- Nobody is laughed at for being poor, a slave, a Jew or an Egyptian.
+- No longer chapters: the straight way through grows by five minutes at most. The rest is by choice.
+- **Chapter 5 isn't touched, and nothing here is a model for it.** Chapters 3 and 4: ideas on paper only. Nobody builds Spain before the owner says yes.
+- What people play, sell, eat and say comes from the sources (BRIEF rule 12), with the exact place, and gets its lines on "Where this comes from". What we made up is marked as ours.
+
+## How to work
+
+1. **Play both chapters whole first**, on a phone-shaped screen, before reading about them. Write down where you smiled and where you were bored.
+2. **One page per chapter** (`script/1-fun.md`, `script/2-fun.md`): who, their one thing, where it returns, which existing step it uses, what comes out to make room. The facts are checked now, not later.
+3. **Gray first.** Each toy as a rough version in the engine. The test: does somebody do it a third time without being asked? If not, it goes. Four that are fun beat ten that are there.
+4. **Then really built, Jerusalem first:** look, voices, sound, tests. The owner gets the link and plays before Egypt follows.
+5. **A cold player at the end** who has read nothing: who are these people, whom do you like, why, where did you want to stay?
+
+## Hand-over, the technical part
+
+- **Steps:** `ENGINE.md`. `{ tasks: [...] }` (things in any order), `toss`, `bake`, `sort`, `rock`, `clap`, `still`, `share`; what she did is a fact the later lines can ask for. New steps go beside them.
+- **People and how they move:** `look/KIT.md`, `look/DIRECTION.md`, `look/STATE.md`; tools on `ci/story-look`. Every line has a face, somebody it's said to, and one hand at most.
+- **Voices and music are made by us, free** (`sound/SOUND.md`, `EGYPT.md`, `JERUSALEM.md`, `EFFECTS.md`). The recipes and the first take of every voice are on **`ci/story-sound`** under `3d/docs/story/sound/make/` (`v2-cast.json`, `v2-voices.py`, `takes/`): a new line must come from the same take, or the person changes. No Suno, no paid service, no copy of a real voice, no put-on accents; no woman or girl sings or hums; no brachah, tefillah or pasuk by a machine voice.
+- **Facts not merged yet:** newer versions of `facts/2-jerusalem.md` and `facts/bayis-outside.md` are on `ci/story-facts`.
+- **Limits (LOW):** 120 draws and 150,000 triangles, 90 MB of pictures, 4 MB until the first picture, about 30 MB for a chapter, 20 MB of sound held at once (Jerusalem stood at 27.8 MB before the second half of its voices, so measure first).
+- **Every scene upright (390x844) and sideways:** whoever talks is in the picture. The first picture takes about 20 s at 1.5 Mbit/s; don't make it longer.
+- **Tests:** every `scripts/tests3d/story*.js` with `core,platform,pack`; `storysecond` and `storyegyptsecond` play a chapter to the end both ways, and must also do so when she skips every new thing.
+- **The switch stays off:** `3d/js/features/webdoor/gate.js › STORY = false`. Website only, nothing in the iPhone app (test `storyapp`), no What's-new note. The dedication page stays hidden and untouched.
+
+## Open with the owner
+
+Which of three voices Lulu gets (1 is in for now), which voices are weak, whether the second tellings replace the first, and a yes or no to Spain.

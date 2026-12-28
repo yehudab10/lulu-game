@@ -83,3 +83,12 @@ Nobody's voice changes within a scene. `her` is the child up to "lamps" and grow
 **Still the weakest, by a measure of speech quality:** "I'm not hungry." and "Sort." (Mother in the siege), then "Yours." and "That limping thing?". Shappira grown and Mother in the siege have come up from 2.7 to 2.8 of 5; the best voices here have 3.3.
 
 A changed line: `make/jerusalem-lines.py` speaks it in the same voice and checks it (models in `make/takes/jerusalem`), `make/pack.py jerusalem …` packs the scenes.
+
+## The second telling (28 December)
+
+`3d/assets/story/jerusalem/voice/v2-<scene>`, 30 scenes, all 388 pieces of the writer's list, 6.6 MB (`make/v2-voices.py`, `v2-lines.py`, `v2-pack.py`). **This replaces the section "Voices" above for `jerusalem2`;** the effects are in `EFFECTS.md`, the music in `MUSIC.md`.
+
+- Every main person has three moods out of their own voice (lively, plain, quiet), chosen by the writer's mood for each line. Shappira at eight: 304, 254 and 205 Hz.
+- Where the writer says "whispering", most of the voice is taken out and breath put in its place.
+- What `her` says in scene 15 is there twice, as Shappira (`her-`) and as Miriam (`miri-`).
+- One person can be spoken again without touching the rest: `v2-lines.py lines.md outdir 1-15 <voice> again=1`, then `v2-pack.py`.

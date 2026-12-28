@@ -1,5 +1,7 @@
 # Showing the Beis Hamikdash on a screen: what's written
 
+> **Since round two** (`../2-jerusalem-round-two.md`): the lenient view, a real place in 3D, 2–3 % off. What follows from it: `what-we-may-show.md`. The careful steps and the painted picture below are the older plan; the sources stay as they are.
+
 **Not a ruling.** Who says what, and where. "Opened" = the text itself was read for this page. "Second-hand" = only a summary was read.
 What's meant here: from outside, from afar, in a story, on a phone or computer.
 
