@@ -54,6 +54,8 @@ void main() {
         else f = smoothstep(.16, .74, .52 + .30 * normalize(vN).y + n1 * .85 + n2 * .22);
         f *= clamp(uFlour, 0., 1.); alb = mix(alb, vec3(.86, .79, .67), f * .92); gloss *= 1. - f; }          /* flour: thickest on what looks up */
     if (skin && (uStain.a > 0. || uOil > 0.)) { vec2 h = (vUv - uHand.xy) / uHand.zw; if (h.x > 0. && h.y > 0. && h.x < 1. && h.y < 1.) { float up = smoothstep(-.02, .30, h.y + (vnoise(vUv * vec2(120., 60.)) - .5) * .16), f = clamp(up * (.92 + (vnoise(vUv * vec2(90., 45.)) - .5) * .36 + (vnoise(vUv * vec2(520., 260.)) - .5) * .22) * uStain.a, 0., 1.); alb = mix(alb, uStain.rgb * (.55 + .9 * dot(tc.rgb, vec3(.33))), f); gloss = mix(gloss, .06, f * .8); gloss = max(gloss, up * uOil); } }          /* what sticks to working hands, up to the elbow */
+    if (uWet > 0. && !eye) {          /* water out of a jug: the hair first, then the shoulders, then it runs down in stripes (wet()) */
+        float dn = (uFace.y + .10 - vL.y) / (uFace.y * .95), st = vnoise(vec2(atan(vL.x, vL.z - uFace.z * .3) * 9., vL.y * 2.2)) * .55 + vnoise(vL.xy * 24. + vL.z * 17.) * .45, f = smoothstep(.0, .16, uWet * 1.8 - dn * 1.15 + (st - .50) * .60); alb *= mix(vec3(1.), skin ? vec3(.93, .90, .89) : vSlot == 5 ? vec3(.42) : vec3(.40, .42, .47), f); gloss = mix(gloss, skin || vSlot == 5 ? .62 : .34, f * (skin ? .55 + .45 * st : 1.)); matt = mix(matt, 1., f * (cloth ? .45 : 1.)); }
     if (eye) ao = 1. - vDn.w; else if (cloth && vMir == 0.) ao *= 1. - vDn.w; vec3 N = normalize(vN); if (abs(vMir) > .5) { vec3 t = tn.xyz * 2. - 1.; t.x *= sign(vMir); if (dot(t, t) > .1) N = normalize(vM * (t + vDn.xyz)); }
     if (uTear > 0. && vSlot == 1 && vL.z > uTearAt.z) {          /* torn at the neck, by hand (tear()): a ragged slit from the edge down, opened a little; whole linen under it, never skin */
         float dy = (uTearAt.y - vL.y) / uTearAt.w, t = dy / max(uTear, .01), x = vL.x - uTearAt.x - (vnoise(vec2(vL.y * 46., 5.)) - .5) * .010 - (vnoise(vec2(vL.y * 130., 8.)) - .5) * .0036, sd = sign(x), w = .0104 * uTear * pow(clamp(1. - t, 0., 1.), .72) * (.85 + .30 * vnoise(vec2(vL.y * 120., 20. + sd))), e = w - abs(x);
@@ -182,6 +184,8 @@ export class Person {
     }
     /** what sticks to both hands, up to the elbow: hands("#e9dfca") flour or dough, "#8a4128" clay, "#1c1816" soot; k = how much; oil 0…1 = they shine. hands(null) = washed */
     hands(color, k = .85, oil = 0) { const u = this.mesh.material.uniforms; if (!this.meta.rects || !this.meta.rects.hand) return this; const c = new THREE.Color(color || "#000"); u.uStain.value.set(c.r, c.g, c.b, color ? k : 0); u.uOil.value = oil; return this; }
+    /** wet, 0…1: hair and clothes get darker and shine, from the head down. wet(0) = dry again */
+    wet(k = 1) { this.mesh.material.uniforms.uWet.value = Math.max(0, Math.min(1, k)); return this; }
     /** white with flour, 0…1 (Yose in the first picture, a baker's apron) */
     flour(k = 1) { this.mesh.material.uniforms.uFlour.value = k; if (this.robes) for (const n in this.robes) if (this.robes[n].material !== this.mesh.material) this.robes[n].material.uniforms.uFlour.value = k; return this; }
     /** as a cameraman would: the lamp that matters most to them is swung round them until it stands at least FILM.side degrees off the lens and FILM.high up. Only for people; the room keeps its true lamp. Call it once a frame, before drawing */
