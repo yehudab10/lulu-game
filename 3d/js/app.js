@@ -1,6 +1,7 @@
 // Lulu's Road Trip 3D — the game: renderer, boot + main loop. Loaded by
 // main.js once WebGL is known to work. Game rules live in core/ (driving,
 // screens, camera…) and features/ (journey, law, garage, on foot, Dina…).
+import { readShadows } from "./core/shadowread.js";
 import { stepTweens } from "./core/tween.js";
 import "./core/anim.js";              // (ctx.anim: one-line prop animation on top of core/tween.js)
 import * as THREE from "three";
@@ -60,6 +61,7 @@ installCull(renderer, () => ctx.scene, () => ctx.lights && ctx.lights.sun);     
 const rawRender = renderer.render;
 ctx.rawRender = (s, c) => rawRender.call(renderer, s, c);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+readShadows(renderer);               // (the sun's shadow read by the chip, four reads a pixel instead of 16 — core/shadowread.js)
 installShadowProxies(renderer);      // (MEDIUM / HIGH: a car casts its shadow in one draw — lod.js › shadow proxies)
 installOneDraw(renderer);            // (her car's many parts in one draw — core/onedraw.js)
 compileForPicture();                 // (shaders made ahead: for the target the picture is drawn into)

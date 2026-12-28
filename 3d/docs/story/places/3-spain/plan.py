@@ -59,9 +59,10 @@ def ground(x, z):
     zs = at_x(STREET, max(-79, min(76, x)))
     inn = street_y(x) - 0.03 * max(0, z - zs) + 0.04 * max(0, zs - z - 12)
     # the lane to the postern goes down in steps
-    if 36.4 < x < 39.6 and z > -6: inn = lerp(inn, -2.2, smooth((z + 6) / 26))
+    if (36.4 < x < 41.8 or 34 < x <= 36.4 and z < 11) and z > -6: inn = lerp(inn, -2.2, smooth((z + 6) / 26))
+    elif 24 < x <= 36.4 and z > 11: inn = lerp(inn, -2.2, smooth((z + 6) / 26) * smooth((x - 24) / 12.4))      # the lane slopes down to meet it
     if x > 76: inn += 5.5 * smooth(max((x - 76) / 46, 0)) * smooth((40 - z) / 70)      # uphill, out of the quarter
-    if -72 < x < -43: inn -= .9 * smooth((z + 16.5) / 7)              # Oro's house: the lane lies 0.9 lower than the street
+    if -76 < x < -38: inn -= .9 * smooth((z + 16.5) / 7) * smooth((x + 76) / 7) * smooth((-38 - x) / 7)              # Oro's house: the lane lies 0.9 lower than the street
     o = outside(x, z)
     if o <= 1.25: return inn
     gate = math.exp(-(math.hypot(x + 85, z + 23.5) / 15) ** 2)
@@ -204,6 +205,8 @@ def closing():
     run(LANE, 1.45, lambda x, z: x > -66); run(UPHILL, 2.9, lambda x, z: x > 77 and z > -49); run(UPHILL, -2.9, lambda x, z: x > 77 and z > -49); run(ALMUZARA, 2.2, lambda x, z: z < -28.8); run(ALMUZARA, -2.2, lambda x, z: z < -28.8)
     run(SOL, 1.45, lambda x, z: z < 12); run(SOL, -1.45, lambda x, z: z < 12); run(CULDESAC, 1.1, lambda x, z: z < -16); run(CULDESAC, -1.1, lambda x, z: z < -16)
     return [[(round(x, 2), round(z, 2)) for x, z in l] for l in out + JOINTS]
+# where she walks over the ground, not on it: x, z, w, d, height of its top
+DECKS = [("bridge_deck", -72, 50.4, 3, 8.6, -20.95), ("bridge_step1", -72, 55.05, 3, .7, -21.12), ("bridge_step2", -72, 55.75, 3, .7, -21.28), ("ford_deck", -61.65, 53.8, 2.2, 6.4, -21.12)]
 # ── checks ───────────────────────────────────────────────────────────────
 def corners(b, grow=0.0):
     r = math.radians(b["rot"]); w, d = b["w"] / 2 + grow, b["d"] / 2 + grow
@@ -271,7 +274,7 @@ if __name__ == "__main__":
     xs = list(range(-130, 136, 5)); zs = list(range(-90, 126, 5))
     json.dump(dict(about="see plan.py; metres, x east, z south, y up; mark K known / L likely / O ours",
                    lines={k: dict(pts=v[0], w=v[1], name=v[2], mark=v[3], src="osm" if k in OSM else "ours") for k, v in LINES.items()}, wall=dict(src="osm", pts=FULLWALL, thick=2.5, top=WALLTOP, merlon=1.1, note="9 m and more outside; inside only about 3 m above the lane, plus merlons"),
-                   stream=STREAM, buildings=B, gates=GATES, towers=TOWERS, things=THINGS, open=OPEN, house=HOUSE, rooms=ROOMS, doors=DOORS, furniture=FURN, solkitchen=SOLK, window=WIN, listen=LISTEN, closing=closing(), seen=SEEN,
+                   stream=STREAM, buildings=B, gates=GATES, towers=TOWERS, things=THINGS, open=OPEN, house=HOUSE, rooms=ROOMS, doors=DOORS, furniture=FURN, solkitchen=SOLK, window=WIN, decks=DECKS, listen=LISTEN, closing=closing(), seen=SEEN,
                    ground=dict(x0=-130, z0=-90, step=5, nx=len(xs), nz=len(zs), y=[[round(ground(x, z), 2) for x in xs] for z in zs])), open(os.path.join(HERE, "plan.json"), "w"), ensure_ascii=False)
     FACE = lambda r: ["S", "SE", "E", "NE", "N", "NW", "W", "SW"][int(((r % 360) + 22.5) // 45) % 8]
     t = ["| id | what | x | z | y | wide x deep | eaves | floors | front looks | rot | mark |", "|---|---|--:|--:|--:|---|--:|--:|---|--:|---|"]

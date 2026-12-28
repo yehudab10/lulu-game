@@ -176,10 +176,10 @@ y = gy(-28.5, -21.4); cyl(k, -28.5, -21.4, .22, y, y + 2.6, WOOD, 7); k.make()
 k = Mesh("mulberry"); 
 bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=2.1); bmesh.ops.translate(bm, verts=bm.verts, vec=V(-28.5, y + 3.8, -21.4)); me = bpy.data.meshes.new("mulberry"); bm.to_mesh(me); me.materials.append(GREEN); COLL.objects.link(bpy.data.objects.new("mulberry", me))
 k = Mesh("ash"); y = gy(-46, 68); cyl(k, -46, 68, .28, y - .3, y + 3, WOOD, 7); cyl(k, -46, 68, 2.4, y + 2.6, y + 6.8, GREEN, 8); k.make()
-k = Mesh("bridge"); yb = gy(-72, 45.5) + .5
-k.box(-72, 50.2, 3, 9, yb - .5, yb, WALLM); [k.box(-72 + s * 1.4, 50.2, .25, 9, yb, yb + .7, WALLM) for s in (-1, 1)]; k.make()
+k = Mesh("bridge"); yb = -20.95
+[k.box(x, z, w, d, t - .5, t, WALLM) for n_, x, z, w, d, t in P["decks"][:3]]; [k.box(-72 + s * 1.4, 50.4, .25, 8.6, yb, yb + .7, WALLM) for s in (-1, 1)]; k.make()
 k = Mesh("ford")
-for i in range(7): z = 51.2 + i * .9; cyl(k, -61.9 + i * .18, z, .33, -23, max(gy(-61.5, 49.5), gy(-61, 58.5)) + .12, WALLM, 7)
+for i in range(7): z = 51.2 + i * .9; cyl(k, -61.9 + i * .18, z, .33, -23, -21.12, WALLM, 7)
 k.make()
 k = Mesh("wool"); 
 for i in range(6): x, z = -27 + i * 3.1, 45.6 + (i % 2) * 4; k.box(x, z, 2.3, 3.4, gy(x, z), gy(x, z) + .3, MARK["O"])

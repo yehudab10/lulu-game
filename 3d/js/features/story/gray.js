@@ -8,7 +8,9 @@ export function* grayPiece({ ground = "#8d877c", size = [40, 40], boxes = [], co
     const root = new THREE.Group(), g = new THREE.Mesh(plane, new THREE.MeshStandardMaterial({ color: ground, roughness: 1 })); g.receiveShadow = true; root.add(g); yield;
     const M = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.95 }), Math.max(1, boxes.length)), o = new THREE.Object3D(), c = new THREE.Color(); M.count = boxes.length; M.castShadow = M.receiveShadow = true;
     for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; o.position.set(b.x, (b.y || 0) + b.h / 2, b.z); o.rotation.y = (b.turn || 0) * RAD; o.scale.set(b.w, b.h, b.d); o.updateMatrix(); M.setMatrixAt(i, o.matrix); M.setColorAt(i, c.set(b.color || color)); if (i % 40 === 39) yield; }
-    M.frustumCulled = false; root.add(M); return { parts: root, solids: boxes.filter(b => !b.ghost), ...(H ? { height: H } : {}) };
+    M.frustumCulled = false; root.add(M);
+    /** Blocks (by id, or how their ids begin) that aren't drawn in this shot; they are still walls. null = all are. */
+    M.name = "blocks"; M.userData.hide = ids => { boxes.forEach((b, i) => { const off = ids && b.id && ids.some(q => b.id.startsWith(q)); o.position.set(b.x, (b.y || 0) + b.h / 2, b.z); o.rotation.y = (b.turn || 0) * RAD; o.scale.set(b.w, b.h, b.d); if (off) o.scale.setScalar(0); o.updateMatrix(); M.setMatrixAt(i, o.matrix); }); M.instanceMatrix.needsUpdate = true; }; return { parts: root, solids: boxes.filter(b => !b.ghost), ...(H ? { height: H } : {}) };
 }
 /** A room: four walls (1 = the side with a door gap: n e s w), 2.6 m high. */
 export function walls(x, z, w, d, door = {}, h = 2.6, t = 0.2) {

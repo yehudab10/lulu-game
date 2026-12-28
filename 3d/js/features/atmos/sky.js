@@ -69,27 +69,27 @@ function makePal() {
         cl: new THREE.Color(1, 1, 1), ce: new THREE.Color(1, 1, 1), cei: 0.35, w: 0, night: 0, el: 50, az: -120 };
 }
 const base = makePal(), tod = makePal(), out = makePal();
-const SIG = [0, 0, 0, 0, 0, 0];
+const mine = makePal();      // what we wrote last tick, value for value
 const NUMS = ["near", "far", "hi", "si", "cei", "w", "night", "el"], PAL7 = ["top", "mid", "bottom", "fog", "hs", "hg", "sc"], PAL5 = ["top", "mid", "bottom", "fog", "hs"], SKY3 = ["top", "mid", "bottom"];
-let sig = null;          // the numbers we wrote last tick (to tell whether the journey rewrote its base since)
+let wrote = false;       // (is `mine` what lies there now, unless somebody wrote since?)
 
+/** The world's own daylight, under the hour and the weather. Whoever owns it (journey/env.js) writes it whole, most frames; between two of its frames OUR numbers lie there, dimmed by the rain. So only what
+ *  isn't ours any more is taken, value for value, and a fog that was changed alone is somebody's nearer fog for one picture (app.js, the train seen from outside): never a new day. Taking everything as soon as
+ *  one number differed dimmed the dimmed light again, every frame: at noon, where the hour adds nothing of its own, rain or snow went to black (test: skybase). */
 function readBase() {
-    const u = ctx.world.sky.material.uniforms, L = ctx.lights, F = ctx.scene.fog;
-    if (sig && L.hemi.intensity === sig[0] && L.sun.intensity === sig[1] && (!F || F.far === sig[2]) &&
-        u.top.value.r === sig[3] && L.sunOffset.x === sig[4] && u.bottom.value.g === sig[5]) return;   // still ours → keep the base
-    base.top.copy(u.top.value); base.mid.copy(u.mid.value); base.bottom.copy(u.bottom.value);
-    if (F) { base.fog.copy(F.color); base.near = F.near; base.far = F.far; }
-    base.hs.copy(L.hemi.color); base.hg.copy(L.hemi.groundColor); base.hi = L.hemi.intensity;
-    base.sc.copy(L.sun.color); base.si = L.sun.intensity; base.off.copy(L.sunOffset);
+    const u = ctx.world.sky.material.uniforms, L = ctx.lights, F = ctx.scene.fog, all = !wrote; let any = all;
+    const c = (k, now) => { if (all || !now.equals(mine[k])) { base[k].copy(now); any = true; } }, n = (k, now) => { if (all || now !== mine[k]) { base[k] = now; any = true; } };
+    c("top", u.top.value); c("mid", u.mid.value); c("bottom", u.bottom.value); c("hs", L.hemi.color); c("hg", L.hemi.groundColor); n("hi", L.hemi.intensity); c("sc", L.sun.color); n("si", L.sun.intensity); c("off", L.sunOffset);
+    if (F && any) { c("fog", F.color); n("near", F.near); n("far", F.far); }
 }
-function write(p) {
+/** indoor: she's in a road tunnel (features/landmarks) */
+function write(p, indoor = S.indoor) {
     const u = ctx.world.sky.material.uniforms, L = ctx.lights, F = ctx.scene.fog;
     u.top.value.copy(p.top); u.mid.value.copy(p.mid); u.bottom.value.copy(p.bottom);
     if (F) { F.color.copy(p.fog); F.near = p.near; F.far = p.far; }
-    L.hemi.color.copy(p.hs); L.hemi.groundColor.copy(p.hg); L.hemi.intensity = p.hi * (1 - S.indoor * 0.45);      // (S.indoor: she's in a road tunnel — features/landmarks)
-    L.sun.color.copy(p.sc); L.sun.intensity = p.si * (1 - S.indoor); L.sunOffset.copy(p.off);
-    SIG[0] = L.hemi.intensity; SIG[1] = L.sun.intensity; SIG[2] = F ? F.far : 0; SIG[3] = u.top.value.r; SIG[4] = L.sunOffset.x; SIG[5] = u.bottom.value.g;
-    sig = SIG;
+    L.hemi.color.copy(p.hs); L.hemi.groundColor.copy(p.hg); L.hemi.intensity = p.hi * (1 - indoor * 0.45);
+    L.sun.color.copy(p.sc); L.sun.intensity = p.si * (1 - indoor); L.sunOffset.copy(p.off);
+    for (const k of PAL7) mine[k].copy(p[k]); mine.off.copy(p.off); mine.near = p.near; mine.far = p.far; mine.hi = L.hemi.intensity; mine.si = L.sun.intensity; wrote = true;
 }
 
 function evalDay(t, p) {
@@ -131,7 +131,7 @@ export function skyTick() {
     V2.copy(S.moonDir); if (V2.y < 0.45) { V2.y = 0.45; V2.normalize(); }
     S.lightDir.copy(V2).lerp(V1, S.day).normalize();
     S.night = Math.max(S.w * S.todNight + (1 - S.w) * S.baseNight, S.baseNight);
-    if (!cruise) { if (sig) skyRestore(); return; }   // Story & co.: the journey owns the light — we only read it
+    if (!cruise) { if (wrote) skyRestore(); return; }   // Story & co.: the journey owns the light — we only read it
 
     // blend: base → day cycle (w) → weather → lightning
     const w = S.w;
@@ -164,10 +164,10 @@ export function skyTick() {
 
 /** Put the base palette back (once) when we stop writing. */
 export function skyRestore() {
-    if (!sig || !ctx.world) return;
+    if (!wrote || !ctx.world) return;
     readBase();
-    write(base);
-    sig = null;
+    write(base, 0);
+    wrote = false;
 }
 
 // ── visuals: sky shell (sun, halo, sunset band, moon, lightning) ─────────
@@ -447,7 +447,7 @@ export function skyHide() {
 export function skyInfo() {
     return { sun: shell ? shell.material.uniforms.uSun.value : 0, moon: shell ? shell.material.uniforms.uMoon.value : 0,
         stars: stars && stars.visible ? stars.material.uniforms.uAlpha.value : 0, rainbow: bow && bow.visible ? bow.material.uniforms.uAlpha.value : 0,
-        clouds: clouds && clouds.visible ? clouds.userData.cover : 0, sunEl: tod.el, writing: !!sig,
+        clouds: clouds && clouds.visible ? clouds.userData.cover : 0, sunEl: tod.el, writing: wrote,
         objects: shell ? [shell, stars, clouds, bow].filter(o => o.parent).length : 0 };
 }
 export { tod as todPalette, base as basePalette };

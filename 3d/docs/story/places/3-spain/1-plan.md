@@ -78,7 +78,7 @@ The path goes **around** the graves, never between them, and the field is closed
 
 `blocks.py` makes it **and walks it**: somebody 0.7 m wide reaches every spot in the town and on the hill; nobody gets out of the world; with the gates locked at night the quarter is shut; on July 31 one gets out through both gates.
 
-**The ground isn't flat.** The street falls 8 m from the east gate to Gil's, and the stream lies 17 m below the lane. Flat ground would lose the view from the window (scenes 2, 5, 8). Every box has its foot height; the ground itself is in `plan.json › ground`, every 5 m. Sol's kitchen, the road and the border are flat.
+**The ground isn't flat.** The street falls 8 m from the east gate to Gil's, and the stream lies 17 m below the lane. Flat ground would lose the view from the window (scenes 2, 5, 8). Every box has its foot height, and every piece in the JSON has its own `ground`: a grid of heights every 2.5 m, or `flat`. Sol's kitchen, the road and the border are flat. The bridge and the stepping stones are `deck` boxes: she walks on their top. Checked: along every way no step is higher than 28 cm, and the grid is at most 37 cm off where a way is steep (`graybox.glb` is drawn on the coarser 5 m grid; the JSON is the one to trust).
 
 **Where the real measures don't fit the camera:** the covered passage is 2.2 m wide and the blind alley 2.0 m: fine. The postern is 1.5 m, but shut. Oro's room is 4.8 x 7.1 m under 2.5 m: the camera has to stand in a corner, or the roof (`oro_roof`) is hidden.
 
