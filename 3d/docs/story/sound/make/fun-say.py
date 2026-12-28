@@ -8,8 +8,10 @@ import numpy as np,soundfile as sf,librosa,torch; from importlib import import_m
 TH=int(os.environ.get('THREADS','2')); torch.set_num_threads(TH)
 V=import_module('v2-lines'); jer=V.plain; G=import_module('egypt-v2'); J=V.J
 def take(v,mood):
+    new=json.load(open('takes/fun/fun.json')) if os.path.exists('takes/fun/fun.json') else {}
+    if mood in(None,'plain') and v in new: mood=v
     if mood in('lively','quiet'): R=json.load(open('takes/v2m/moods.json')); return f'takes/v2m/{v}_{mood}.wav',R[f'{v}_{mood}']
-    if mood not in(None,'plain'): return f'takes/fun/{mood}.wav',json.load(open('takes/fun/fun.json'))[mood]
+    if mood not in(None,'plain'): return f'takes/fun/{mood}.wav',new[mood]
     return G.plain(v) if v.startswith('e_') else jer(v)
 def ref(v,mood): f,t=take(v,mood); x,sr=sf.read(f); return x,sr,t
 def ear():      # who is it: ECAPA, trained on real people's voices (Apache 2.0)
@@ -20,6 +22,7 @@ def known(v):      # who the player knows: the middle of this person's lines in 
     R=[r for r in (json.load(open('same.json')) if os.path.exists('same.json') else {}).values() if r['kind']=='game' and r['voice']==v and r['secs']>=1.2]
     if len(R)<3: return None
     e=np.mean([r['e'] for r in R],0); return e/np.linalg.norm(e),float(np.percentile([r['hz'] for r in R if r['hz']],10)),float(np.percentile([r['hz'] for r in R if r['hz']],90))
+def weak(b,j): return b['ok']<.93 or b['like']<j.get('least',.42 if b['secs']<1 else .5 if b['secs']<1.6 else .58) or b.get('off',0)>j.get('off',2.) or not .45<b['pace']<1.5      # speak it again?
 def shorter(m,front=75):      # the decoder turns the whole model take into sound again before each line, a third of the time for a short one; six seconds of run-up give the same sound (38 dB under)
     st=m.model.speech_tokenizer; f=st.decode; st.R=[0]
     def g(L,*a,**k):
@@ -31,7 +34,7 @@ if __name__=='__main__':
     t0=time.time(); m=Qwen3TTSModel.from_pretrained(glob.glob('hf/hub/models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/snapshots/*')[0],device_map='cpu',dtype=torch.bfloat16); W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=TH); E=ear(); m.model.speech_tokenizer.model.to(torch.float32); st=shorter(m); print('loaded in %d s'%(time.time()-t0),flush=True)
     torch.set_num_threads(TH); tm=0.; ts=0.
     for s in range(1,N+1):
-        Q={}; [Q.setdefault((j['voice'],j.get('take') or 'plain'),[]).append(j) for j in jobs if (f"{j['name']}~{s}" not in best if keep else j['name'] not in best or (best[j['name']]['s']<s and (best[j['name']]['ok']<.93 or best[j['name']]['like']<j.get('least',.55) or best[j['name']].get('off',0)>2.5 or not .45<best[j['name']]['pace']<1.45)))]
+        Q={}; [Q.setdefault((j['voice'],j.get('take') or 'plain'),[]).append(j) for j in jobs if (f"{j['name']}~{s}" not in best if keep else j['name'] not in best or (best[j['name']]['s']<s and weak(best[j['name']],j)))]
         for (v,mood),K in Q.items():
             x,sr,t=ref(v,mood); P=m.create_voice_clone_prompt(ref_audio=(x,sr),ref_text=t); a,b,_=ref(v,'plain'); e0=E(a,b); K_=known(v)
             for i in range(0,len(K),B):
