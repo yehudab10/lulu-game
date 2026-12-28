@@ -9,7 +9,7 @@ const b = fs.readFileSync(process.argv[2]), n0 = b.readUInt32LE(4), meta = JSON.
 /** the bare bones of this figure with the game's own will in them, standing quite still */
 function body(names) {
     const bones = {}, list = meta.bones.map(([n, , at]) => { const o = new THREE.Bone(); o.name = n; o.userData.at = new THREE.Vector3(...at).multiplyScalar(.01); return bones[n] = o; }), obj = new THREE.Group(); meta.bones.forEach(([, par], i) => { const o = list[i]; o.position.copy(o.userData.at); if (par >= 0) { o.position.sub(list[par].userData.at); list[par].add(o); } o.userData.rest = o.position.clone(); }); obj.add(list[0]); obj.updateMatrixWorld(true);
-    const p = { meta, bones, obj, mv: {}, mesh: { geometry: null }, g: { attributes: { pos4: { array: pos }, dn4: { array: new Int8Array(meta.n * 4) }, uv: { array: new Uint16Array(meta.n * 2) } } } }, a = new Actor(p, { seed: 1 }); a.face = { update() {}, look() {}, moodW: {}, energy: 0 }; a.breath = 0; const up = a.update.bind(a); a.update = dt => { a.wt = a.wtT = 0; a.wtNext = 99; up(dt); };
+    const p = { meta, bones, obj, mv: {}, mesh: { geometry: null }, g: { attributes: { pos4: { array: pos }, dn4: { array: new Int8Array(meta.n * 4) }, uv: { array: new Uint16Array(meta.n * 2) } } } }, a = new Actor(p, { seed: 1 }); a.face = { update() {}, look() {}, feel() {}, moodW: {}, energy: 0 }; a.breath = 0; const up = a.update.bind(a); a.update = dt => { a.wt = a.wtT = 0; a.wtNext = 99; up(dt); };
     return { a, snap: () => { obj.updateMatrixWorld(true); const q = {}; for (const j of names) q[j] = bones[j].matrixWorld.toArray().map(r); return q; } };
 }
 /** steps of equal length, not of equal time: a knee that hurries goes through the cloth */

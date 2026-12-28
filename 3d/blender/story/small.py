@@ -7,5 +7,5 @@ def joints(P=None):
     if not f: return J
     k = J['k']; hy = J['leg'][1]
     for q in ('knee', 'ankle', 'toe'): x, y, z = J[q]; J[q] = (x, hy - (hy - y) * f, z)
-    J['toe'] = (J['toe'][0], J['ankle'][1] - 5.0 * k, J['toe'][2] * .9); J['air'] = J['ankle'][1] - 7.6 * k; return J
+    J['toe'] = (J['toe'][0], J['ankle'][1] - 5.0 * k, J['toe'][2] * .9); J['eye'] = (0, J['eye'][1] - 3.2 * k, J['eye'][2] + .8 * k); J['head'] = (0, J['head'][1] - 2.4 * k, J['head'][2]); J['air'] = J['ankle'][1] - 7.6 * k; return J
 B.joints = joints
