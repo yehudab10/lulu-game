@@ -59,7 +59,7 @@ The thing they stand in front of. It faces **east**, so at sunrise the light is 
 
 **7. The soreg:** a low stone fence, 10 tefachim (Middos 2:3); Josephus: 3 amos, finely made, with small pillars and writing in Greek and Latin that no stranger may go farther. (War V.5.2) Behind it twelve steps. (Middos 2:3) *Josephus: fourteen. Pick twelve.*
 
-**8. The women's court**, 135 x 135 (65 x 65 m), open to the sky, small open yards in the four corners. (Middos 2:5) Everybody comes in here, men and women. Whoever is a woman or a child stops here. Tall boxes for coins stand here (known from Shekalim 6; not reopened for this page).
+**8. The women's court**, 135 x 135 (65 x 65 m), open to the sky, small open yards in the four corners. (Middos 2:5) Everybody comes in here, men and women. Whoever is a woman or a child stops here. Thirteen boxes for coins stood in the Mikdash, each with its writing (Shekalim 6:5); that they stood here isn't said there.
 
 **9. The fifteen steps**, round like half a threshing floor, up to **Nikanor's gate**. (Middos 2:5) All gates were gilded, but this one was left in its bronze, because a wonder had happened to it, or because the bronze shone like gold. (Middos 2:3) Josephus: 50 high, doors of 40, richer than all the others. (War V.5.3) *Pick 20 x 10 for the opening (Middos 2:3), with towers beside it as he has them.*
 
