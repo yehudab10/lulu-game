@@ -17,7 +17,7 @@
 
 ## Who they are here
 
-1. **Noa (6)** thinks out loud. She isn't proud that it's not going to hail on us; she's noticed.
+1. **Noa (6)** thinks out loud. She isn't proud that it never comes to our side; she's noticed.
 2. **Meryt** is in a hurry and won't have it talked about. She doesn't say that she believes it.
 3. **The man with the hoe:** a neighbor in good spirits. Not wicked, not stupid. Nobody plays him as if he knew.
 4. **Shappira (17)** counts leaves, not stones. **Yose (10)** is good at this, and enjoys being good at something.
@@ -37,7 +37,7 @@
 | A4 | MAN WITH THE HOE | This time tomorrow, they said! There isn't a cloud in the sky! | Meryt goes past him | cheerful, across the field |
 | A5 | MERYT | What does it cost me? | after A4, without stopping | short; she won't discuss it |
 | A6 | PASER | Noa! Aren't you coming in? | on the path, going past the two of them | out of breath, really asking |
-| A7 | NOA | It's not going to hail on US. | after A6 | as one says where one lives |
+| A7 | NOA | It never comes to OUR side. | after A6 | as one says where one lives; she's noticed, she isn't boasting |
 
 *Atara hears it. Meryt hears it, too, and looks at Atara, once. The door shuts. Noa balances along the bank, and stops.*
 
@@ -122,6 +122,6 @@
 *The page [`awe.md`](awe.md) has all of it. Only what the lines add:*
 
 - **"This time tomorrow, they said":** Shemos 9:18. He heard it, and didn't set his heart to it (9:21). **"What does it cost me?":** ours. The pasuk says of some that they feared the word (9:20); of her we say only that she did it.
-- **"It's not going to hail on US":** ours. In the pasuk it's only said afterward (9:26). At the wild animals and the cattle they'd been told beforehand that Goshen would be spared (8:18, 9:4), and Noa goes by that.
+- **"It never comes to OUR side":** ours. She goes by what she has seen so far, not by a promise for this day. In the pasuk it's only said afterward (9:26). At the wild animals and the cattle they'd been told beforehand that Goshen would be spared (8:18, 9:4), and Noa goes by that.
 - **The shout:** Josephus, War V.6.3. Everything else the watchman says is ours. **Three months:** from the weeks before 7 Iyar to about the start of Av.
 - **Herbs:** people went out for them (War V.10.3, V.13.7). That children picked behind the wall: ours.

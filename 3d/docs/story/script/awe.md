@@ -55,7 +55,7 @@
 
 - **The bank.** On both sides the same green barley, in the same wind. **Our row is at work in its own,** bent over, weeding. Nobody has come to watch.
 - **Over there Meryt** is hauling her donkey home by the rope, all by herself, with Paser pushing from behind. A neighbor of hers leans on his hoe. "This time tomorrow, they said! There isn't a cloud in the sky!" So he was told, too. Meryt, without stopping: "What does it cost me?" She gets them over the path and into her house, on our side of the edge. Atara watches. **She doesn't help, call or warn anybody.**
-- **Paser,** going past: "Aren't you coming in?" Noa: "It's not going to hail on US." Atara hears that, and so does Meryt.
+- **Paser,** going past: "Aren't you coming in?" Noa: "It never comes to OUR side." Atara hears that, and so does Meryt.
 - **Noa** goes on thinking about it, along the top of the bank. **Thumb = along beside her. Hold = her hand.** She stops, one foot on each side. "…Will it hail on THIS foot?"
 - **The light touches the scratch.** Nothing. The man over there spreads his arms: well? Then the birds stop, and our people straighten up.
 - **Thunder,** and it doesn't leave off again till the end. It comes over the fields like a wall, white. Nobody can hear a word any more. Hold = Noa, off the bank and into her arm.
