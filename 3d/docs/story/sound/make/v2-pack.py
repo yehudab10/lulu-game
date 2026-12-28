@@ -28,7 +28,7 @@ for s,L in S.items():
         for t in {t['voice']:t for t in q if t['scene']==q[0]['scene']}.values():
             f=f"{src}/{t['no']}_{t['voice']}.wav"; k=i if t['who']!='HER' or t['voice']!='miri' else 'miri-'+i.split('-',1)[1]
             if not os.path.exists(f): no.append(t['no']+' '+t['voice']); continue
-            x=trim(load(f)); x,c_=tight(x,.75 if '…' in t['text'] else .42); CUT+=c_; x=fade(bp(x,75,None),.02,.07); lu=loud(x)
+            x=trim(load(f)); x,c_=tight(x,1.4 if '…' in t['text'] else .9); CUT+=c_; x=fade(bp(x,75,None),.02,.07); lu=loud(x)
             if s in IR: ir,w=IR[s]; y=np.concatenate([x,np.zeros(int((.10 if ir is ROOM else .25)*SR))]); x=fade(y+fftconvolve(y,ir)[:len(y)]*w,.004,.12)
             x=x*10**((-18+LOW.get(s,0)+(-4 if t['whisper'] else 0)-lu)/20); x=x*min(1,.79/np.abs(x).max()); d=len(x)/SR; m[k]=[round(at,3),round(at+d,3)]; o+=[x,np.zeros(int(.05*SR))]; at+=d+.05
     if not m: continue
