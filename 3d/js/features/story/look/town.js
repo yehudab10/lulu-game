@@ -93,6 +93,9 @@ void main() {
     if (t < 1.5 || (t > 11.5 && t < 12.5) || (t > 14.5 && t < 15.5)) { vec2 g = vec2(.055, .045); float rough = t < .5 ? .45 : t < 1.5 ? 1. : .5; float px = max(fwidth(vU.x), fwidth(vU.y)), n1 = 1. - smoothstep(.002, .010, px), n2 = 1. - smoothstep(.006, .03, px); key *= clamp(1. + rough * (.50 * (ns(vU * 8.) - ns((vU + g) * 8.)) + .75 * n2 * (ns(vU * 27.) - ns((vU + g * .32) * 27.)) + 1.1 * n1 * (ns(vU * 80.) - ns((vU + g * .11) * 80.))) + .9 * lump, .3, 1.7); }
 #endif
     vec3 c = alb * (L * 1.55 + uKeyC * key * amt * mix(.55, 1., ao)); c += uKeyC * alb * .055 * amt * (1. - vM.z); if (t > 3.5 && t < 5.5) c += alb * uKeyC * max(-ndl, 0.) * hi * (t < 4.5 ? .30 : .55) * (uSun > 0. ? smoothstep(.0, .35, uK) : uK);          /* (straw and leaves let light through) */
+#ifdef STREET
+    if (t > 23.5) { /* (the cloth over a door: the light comes through it, and one line of sun lies across it) */ float b = vU.y + vU.x * .55; c = alb * (L * 1.45 + uKeyC * (.10 + .55 * max(key * amt, smoothstep(.62, .70, b) * (1. - smoothstep(.90, .98, b))))); }
+#endif
     if (glow > 0.) c = uWin * glow * (.9 + .1 * sin(uTime * 1.3 + vM.y * 50.)); else if (t > 5.5 && t < 6.5)
 #ifdef STREET
         c = uWin * vec3(1.3, .95, .68) * (.35 + .5 * ns(vU * 2.) + .8 * smoothstep(.5, .0, fract(vU.y * .5)));

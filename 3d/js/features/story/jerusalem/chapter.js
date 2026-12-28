@@ -77,7 +77,7 @@ export default {
         lidl: { sky: "#0c0a08", fog: [4, 30], hemi: ["#4a4036", "#1c1713", 0.7], sun: ["#000000", 0, [0, 1, 0]], lamps: [{ at: [0.6, 2.75, 1.65], color: "#ffb566", i: 3, range: 4, flicker: 0.2 }], exposure: 1.5 },
         out: { sky: "#2a2436", fog: [30, 140], hemi: ["#8f8398", "#5a4a3e", 1.1], sun: ["#ff9a55", 1.4, [-7, 6, 9]], exposure: 1.5 },
         field: { sky: "#3a3644", fog: [40, 170], hemi: ["#8d8696", "#5d5046", 1.0], sun: ["#ff9a55", 0.8, [4, 3, -9]], exposure: 1.4 },
-        first: { sky: "#c7a994", fog: [40, 160], hemi: ["#bfae9f", "#6f5d48", 1.0], sun: ["#ff9a5c", 1.7, [3, 3, -10]], lamps: [{ at: [-4.5, 1.8, 0.2], color: "#ffd9b8", i: 3, range: 7 }], exposure: 1.15 },
+        first: { sky: "#c7a994", fog: [40, 160], hemi: ["#bfae9f", "#6f5d48", 1.0], sun: ["#ffa468", 2.3, [9, 2.3, -5.5]], lamps: [{ at: [-4.5, 1.8, 0.2], color: "#ffd9b8", i: 3, range: 7 }], exposure: 1.15 },
         dust: { sky: "#c9bfa6", fog: [40, 190], hemi: ["#d2c6aa", "#8a7750", 1.3], sun: ["#f0d9b0", 1.6, [-12, 5.7, 3]] },
         day: { sky: "#d5dcd8", fog: [70, 240], hemi: ["#ebe3d0", "#b39c74", 2.1], sun: ["#fff0d2", 2.5, [11, 6, 5.6]] },
     },
