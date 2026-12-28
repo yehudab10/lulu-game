@@ -13,7 +13,7 @@ function spectrum(seed = 5) {
     const e = Math.sqrt(L.reduce((s, w) => s + w.z * w.z * .1115, 0)); for (const w of L) w.z *= .42 / e; return L;
 }
 const WAVE = `precision highp float; varying vec2 v; uniform vec4 uW[${N}]; uniform float uT; uniform vec2 uPut;
-void main() { vec4 o = vec4(0.); for (int i = 0; i < ${N}; i++) { vec4 w = uW[i]; float k = length(w.xy), f = 6.283185 * dot(w.xy, v) - uT * 1.02 * sqrt(k) + w.w, s = sin(f), c = cos(f), e = w.z * exp(s - 1.), K = 6.283185 * k; o += vec4(e * c * 6.283185 * w.xy, e - w.z * .4658, -e * (c * c - s) * K * K * .0016); } gl_FragColor = o * uPut.x + uPut.y; }`;
+void main() { vec4 o = vec4(0.); for (int i = 0; i < ${N}; i++) { vec4 w = uW[i]; float k = length(w.xy), f = 6.283185 * dot(w.xy, v) - uT * 1.45 * sqrt(k) + w.w, s = sin(f), c = cos(f), e = w.z * exp(s - 1.), K = 6.283185 * k; o += vec4(e * c * 6.283185 * w.xy, e - w.z * .4658, -e * (c * c - s) * K * K * .0016); } gl_FragColor = o * uPut.x + uPut.y; }`;
 const FOAM = `precision highp float; varying vec2 v;
 vec2 hash22(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
 vec2 voronoi(vec2 p, float period) { vec2 i = floor(p), f = fract(p); float f1 = 8., f2 = 8.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y); float d = length(g + hash22(mod(i + g, period)) - f); if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d; } return vec2(f1, f2); }
