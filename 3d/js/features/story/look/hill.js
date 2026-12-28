@@ -1,12 +1,12 @@
 // THE HILL, SEEN FROM THE BAKER'S ROOF (and once from the steps in the lane): one flat picture far behind the roofs. PAINTED, NEVER BUILT: no shape of the Beis Hamikdash is in the game's files, its measures are changed on purpose,
 // only its back and its southern side are there, and nobody up there (docs/story/facts/showing-the-mikdash.md, places/2-jerusalem/view.md). Don't make anything here that one could walk round.
 //   const hill = await makeHill("sunrise" | "night" | "siege" | "burning" | "steps", { base }); scene.add(hill.obj); hill.light(0…1) = how far the light has come (sunrise, night, burning) · hill.draw() before each picture · hill.dispose()
-// One draw: the painting lies in its sky, and glow, smoke and the thread of smoke are light over it. Behind it is a sheet about 170 m wide that fades into the stage's own sky at its rim.
+// One draw: the painting lies in its sky, and glow, smoke and the thread of smoke are light over it. Behind it is a sheet about 210 m wide that fades into the stage's own sky at its rim.
 import * as THREE from "three";
 import { U } from "./light.js";
 import { picture } from "./pack.js";
 /** where the card stands on the stage (outline.json › card) */
-const PLACE = { roof: { at: [72.89, -89.32], bottom: 4, turn: -39.5 }, steps: { at: [75.779, -68.502], bottom: 4, turn: -36 } }, CARD = [26, 19.5], KINDS = ["sunrise", "night", "siege", "burning", "steps"], X = [-92, 118], Y = [-4, 66];
+const PLACE = { roof: { at: [72.89, -89.32], bottom: 4, turn: -39.5 }, steps: { at: [75.779, -68.502], bottom: 4, turn: -36 } }, CARD = [26, 19.5], KINDS = ["sunrise", "night", "siege", "burning", "steps"], X = [-92, 118], Y = [-4, 88];
 const FRAG = `precision highp float; varying vec2 q; uniform sampler2D uPic, uVeil, uWhen; uniform float uTime, uK, uGrain; uniform vec2 uWall;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 c(float r, float g, float b) { return pow(vec3(r, g, b) / 255., vec3(2.2)); }
