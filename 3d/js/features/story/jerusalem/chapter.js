@@ -65,7 +65,7 @@ export default {
         dust: { sky: "#c9bfa6", fog: [40, 190], hemi: ["#d2c6aa", "#8a7750", 0.95], sun: ["#f0d9b0", 1.6, [-10, 7, 5]] },
         day: { sky: "#d5dcd8", fog: [70, 240], hemi: ["#ebe3d0", "#a08c62", 1.0], sun: ["#fff0d2", 2.5, [5, 12, 6]] },
     },
-    beds: { oven: { kind: "fire", vol: 0.35 }, roof: { kind: "wind", vol: 0.25 }, street: { kind: "murmur", vol: 0.5 }, yard: { kind: "wind", vol: 0.12 }, feast: { kind: "murmur", vol: 0.25 }, still: { kind: "room", vol: 0.1 }, nobody: { kind: "wind", vol: 0.12 }, farwind: { kind: "wind", vol: 0.3 } },
+    beds: { "bakery": { file: "bed-bakery", vol: 0.8 }, "drain": { file: "bed-drain", vol: 0.8 }, "farwind": { file: "bed-farwind", vol: 0.8 }, "feast": { file: "bed-feast", vol: 0.8 }, "nobody": { file: "bed-nobody", vol: 0.8 }, "oven": { file: "bed-oven", vol: 0.8 }, "roof": { file: "bed-roof", vol: 0.8 }, "still": { file: "bed-still", vol: 0.8 }, "street": { file: "bed-street", vol: 0.7 }, "yard": { file: "bed-yard", vol: 0.8 } }, sounds: { tk: "stone-falls" },
     person: spec => grayPerson(spec), crowd: d => grayCrowd({ ...d, caps: 0.5 }),          // (some heads covered, some not: facts/head-coverings.md)
     thing: id => THINGS[id](),
 };
