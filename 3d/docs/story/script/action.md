@@ -15,16 +15,14 @@ With the toys: **Jerusalem about +2:25, Egypt about +0:35, without the sea.** Th
 
 ## 1. Across the stream bed
 
-Today she holds her breath, and the run is two shadows. Now she takes Yose through it herself.
-
 - **The drain (0:20).** Her hand on his shoulder. The water comes in surges: hold = stand fast, thumb = walk on. Walk into a surge, and he slips and hangs on to her belt.
 - **The stream bed (0:35).** New: ten open meters to the hollow under the Roman wall, a few rocks. The guard walks his round on top. Behind them the city burns, and whenever something falls in, the whole bed gets bright. **Thumb = run, Yose by the hand. Hold = down flat, her arm over him.** Go when it's dark *and* his back is turned.
 - **The hollow (0:15).** As now: the steps stop right above them.
 - **The run (0:10).** "Now. Run!" is there already. She runs herself, over the bare field, till they're only shadows.
 
 **Bad at it:** he stops and holds a torch out over the edge, and they lie there until he's had enough. The second time Yose comes down hard on his knee. He says nothing; in the morning he limps. After the third the fire sinks for a long while, and Yose pulls *her* up.
-**Comes back:** "Now!" is Miriam's word from the race (4). There it always came too early. Here it has to be right.
-**Comes out:** the walk in the drain that goes by itself, the four seconds of shadows.
+**Comes back:** "Now!" is Miriam's word from the race (4). There it always came too early.
+**Comes out:** the walk in the drain, the four seconds of shadows.
 
 ## 2. The lamb's out!
 
@@ -41,7 +39,7 @@ The last round of Hiding: Noa has hidden the lamb behind the door, and the door'
 
 ## 3. Noa's hand
 
-**Kept small on purpose: the sea comes after it.** One street, one child, faces close by. No view over the crowd, no big music. The thousands are for the sea.
+**Kept small on purpose: the sea comes after it.** One street, one child, faces close by. No view over the crowd, no big music.
 
 Everybody's leaving, and the Egyptians push: go, go! Atara has the dough on her shoulder and Noa by the hand.
 
@@ -57,7 +55,7 @@ Then, as written, Noa asks, and Atara has to tell her that Paser died.
 
 ## 4. Over the roofs with Miriam
 
-"Last one down carries Yose!" Up the stairs, over our napping guests, across a plank to the neighbors', around, down into the yard. **Thumb = run. Hold and let go = jump,** longer is farther.
+"Last one down carries Yose!" Up the stairs, over our napping guests, across a plank to the neighbors', around, down into the yard. **Thumb = run. Hold and let go = jump.**
 
 - **The knack:** step on one sleeper and they all turn over, and the gaps move. For Miriam too.
 - **Miriam cheats:** she yells "Now!" when she's already running. When she's losing, her foot hurts, and whoever stops to help has lost.
