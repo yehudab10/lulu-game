@@ -16,7 +16,7 @@ def table(p):
             v=VOICE.get(w) or (AGED[w][0] if a and a<AGED[w][2] else AGED[w][1]); wh='whisper' in mood or 'whisper' in when or 'mumbl' in mood; i,j=[(m.start() if (m:=re.search(r,mood)) else 99) for r in(LIVELY,QUIET)]
             o.append(dict(no=no,scene=int(no.split('.')[0]),who=who,voice=v,when=when,text=t,mood=mood,m='quiet' if wh or j<i else 'lively' if i<99 or t.count('!') else 'plain',whisper=wh))
     return o
-def say(t): t=J.say(t); t=t.replace('Beis Hamikdash','Base Ha-mikdash').replace('Sukkos','Sukkus').replace('korbanos','korbonnis').replace('Yom Tov','Yom Tov'); return re.sub(r'^\W+','',t)
+def say(t): t=J.say(t); t=t.replace('Beis Hamikdash','Base Ha-mikdash').replace('Sukkos','Sukkus').replace('korbanos','korbonnis').replace('Elazar','Ellazar').replace('Yose has','Yosay has').replace('Yom Tov','Yom Tov'); return re.sub(r'^\W+','',t)
 def hz(x,sr): import librosa,numpy as np; g,v,_=librosa.pyin(librosa.resample(x.astype('f'),orig_sr=sr,target_sr=16000),fmin=60,fmax=600,sr=16000,hop_length=320); g=g[v]; return (float(np.median(g)),float(np.std(12*np.log2(g/np.median(g))))) if len(g)>4 else (0.,0.)
 def models():
     import torch; from qwen_tts import Qwen3TTSModel; from faster_whisper import WhisperModel; torch.set_num_threads(4)
