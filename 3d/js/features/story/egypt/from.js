@@ -1,6 +1,13 @@
-// features/story/egypt/from.js — "Where this comes from" (❚❚ menu): what is told in the sources and what is ours, scene by scene, each only once it has been played. The words of the script (docs/story/script/1-egypt.md); numbers checked in docs/story/facts/1-egypt-sources.md. No quotations.
+// features/story/egypt/from.js — "Where this comes from" (❚❚ menu): what is told in the sources and what is ours, scene by scene, each only once it has been played. The words of the script (docs/story/script/1-egypt.md); numbers checked in docs/story/facts/1-egypt-sources.md, the names in names-and-stone.md. No quotations.
 // after = the last piece of that scene: then its page is there.
 export const FROM = [
+    { after: "tomorrow", title: "The names", from: [
+        "Atara, from a family that came down to Egypt (Divrei Hayamim I 2:26; 2:9; Bereishis 46:12).",
+        "Uri (Shemos 31:2).",
+        "Noa (Bamidbar 26:33).",
+        "That Israel kept their names in Egypt: a midrash (Vayikra Rabbah 32:5).",
+        "Meryt and Senbi are Egyptian names.",
+    ], ours: "That these people had them. The Atara, Uri and Noa of the Tanach are others, who only share the name." },
     { after: "tomorrow", title: "1. Tomorrow", from: [
         "A lamb for every house, kept four days (Shemos 12:3–6).",
         "Tied to the bed (Tur, Orach Chaim 430).",
