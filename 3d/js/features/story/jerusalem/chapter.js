@@ -16,7 +16,7 @@ const ALSO = {
     roof: { up_here: [5.7, -4.9, 190], squeeze1: [5.0, -6.6, 175], squeeze2: [6.0, -6.7, 185], squeeze3: [4.1, -6.9, 170], night_her: [6.15, -7.95, 150], night_miriam: [6.6, -7.75, 210], night_pebbles: [6.35, -7.55, 0, 0.0], night_cloak: [6.375, -7.85, 156, 0.0], sleep1: [2.4, -3.2, 90], sleep2: [2.5, -2.05, 110], sleep3: [2.35, -4.55, 75], night_elazar: [5.3, -8.2, 145], night_mother: [5.35, -7.8, 95], roof_yose: [4.15, -8.15, 150, 1.12] },
     way: { lane1: [6, 12.2, 90], lane2: [14, 11.8, 90], lane3: [22, 12.1, 90], lane4: [30, 11.9, 90], ajar_at: [44.02, -21.15, 90, 0], step_at: [44.45, -13.0, 20, 0.2], maid_runs: [47.0, -4.0, 0], maid_there: [47.3, 2.9, 0], pushed: [38, 12.1, 270], pushed2: [24, 11.9, 270], asks: [10.2, 11.0, 200], answers: [11.0, 11.1, 250], low1: [27.5, 12.1, 90], gate_down: [47.6, -3.6, 185], voices_at: [45.0, -20.5, 260], old_near: [46.0, -8.6, 260] },
     under: { flame_at: [2.62, 1.15, 0, 0.55], back_her: [1.75, 2.45, 60] },
-    bank: { hum: [0, 0.2, 90], lie_her: [0.25, 0.35, 0], lie_yose: [-0.18, 0.4, 0] }, field: { stone_wall: [-1.0, 0.34, 0, 0.82], bread_yose: [-1.6, 1.6, 0, 0.3] },
+    bank: { hum: [0, 0.2, 90], lie_her: [0.25, 0.35, 0], lie_yose: [-0.18, 0.4, 0] }, field: { cloak_by_her: [-0.42, 1.5, 55, 0.05], stone_wall: [-1.0, 0.34, 0, 0.82], bread_yose: [-1.6, 1.6, 0, 0.3] },
 };
 /** What isn't drawn as the table's box: the oven (its own thing, open on top), the blank card on the hill, the dough (the flour lies there). They are still in the way. */
 const OWN = /^(oven|hill_card|hill_wall|hill_hall|roofs\d+)$/, SKIP = /^(pebble\d|dough|glow|card)$/;

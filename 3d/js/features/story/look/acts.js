@@ -52,3 +52,12 @@ export function onArm(a, baby, s = "L") {
     const stop = every(a, dt => { t += dt; a.obj.updateMatrixWorld(); P.set(g * (.150 + .004 * Math.sin(t * 1.1)) * k, (.975 + .004 * Math.sin(t * 1.55)) * k, .195 * k); a.obj.localToWorld(P); baby.obj.position.copy(P); baby.obj.quaternion.copy(a.obj.quaternion).multiply(q); });
     return { out() { stop(); a.arm(s, "hang"); } };
 }
+/** she takes hold of the neck of her dress with both hands and tears it, a hand's breadth (person.js › tear). It has three times: the hands go up (.9 s), they hold on (hold), the cloth gives (.7 s). await rend(mama, { onRip: () => sound }).done; the tear stays, the hands go down by themselves */
+export function rend(a, { hold = .7, long = .085, side = 0, onRip } = {}) {
+    const k = a.k, p = a.p.tear(0, { long, side }), n = p.neckAt || { y: 1.32 * k, z: 0 }, H = {}; let t = 0, ripped = false, end; const done = new Promise(r => { end = r; }), z = a.p.meta.J.neck[2] * .01 + .135 * k;
+    for (const [s, g] of [["L", 1], ["R", -1]]) { H[s] = v(side + g * .046 * k, n.y - .115 * k, z); a.arm(s, "own", { slow: .85, at: H[s], grip: .92, thumb: .85, elbow: [g * .9, -1, .15], q: a.handTurn(s, [-g * .45, .85, -.15], [-g * .25, -.15, -1]) }); }
+    const stop = every(a, dt => { t += dt; const u = Math.min(1, Math.max(0, (t - .9 - hold) / .7)), e = u * u * (3 - 2 * u); if (u > 0 && !ripped) { ripped = true; onRip && onRip(); } a.p.tear(e, { long, side });
+        for (const [s, g] of [["L", 1], ["R", -1]]) H[s].set(side + g * (.046 + .050 * e) * k, n.y - (.115 + .022 * e) * k, z + .012 * e * k); for (const s of ["L", "R"]) a.arms[s].at && a.arms[s].at.copy(H[s]);
+        if (t > .9 + hold + 1.5) { stop(); a.arm("both", "hang"); end(); } });
+    return { done };
+}
