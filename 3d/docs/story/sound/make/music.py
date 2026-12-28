@@ -30,6 +30,27 @@ def family(full=False):
     t+=4*bar; oom(s,t,b,CH_A2,-8,-14,drum=2); s.line('guitar',FAM_A2,t,b,-6,-.05,.3,.9); s.line('recorder',FAM_A2,t,b,-11.5,.2,.4,.85,shift=12,hold=.9); s.line('harp',[(F4,.5),(A4,.5),(C5,.5),(F5,2.5), (E4,.5),(G4,.5),(C5,.5),(E5,2.5), (Bb3,.5),(F4,.5),(Bb4,.5),(D5,2.5), (C4,1),(G4,1),((F4,A4,C5,F5),2)],t,b,-14,-.45,.45,.6)
     return s.out(1.1,.9,loudness=-19)
 P['family']=family
+def ring(o,L,seam=1.5):       # goes round: what rings on after the end belongs to the beginning; then the first seconds once more, for the engine to lay over
+    n=int(L*SR); y=o[:n].copy(); t=o[n:]; 
+    while len(t): m=min(n,len(t)); y[:m]+=t[:m]; t=t[m:]
+    return np.concatenate([y,y[:int(seam*SR)]])
+def family_loop():     # 32 bars, 72 seconds, in F
+    b=60/106; bar=4*b; L=32*bar; s=Score(L+6,3,cello_pizz=7.5,recorder=5,frame=7,tamb=10,bassoon=10,viola_pizz=4,guitar=-1); t=.02
+    def late(u):
+        s.play('cello-pizz',43,u,b,-8,.15,.3,.85); strum(s,Gm,u+b,b*.6,-14,.5); s.line('bassoon',[(R,2.35),(C3,.45),(C3,.35),(E3,.6)],u,b,-13,.1,.3,.8,hold=.8,loose=.02)
+    oom(s,t,b,CH_A,-10,-15,drum=1); s.line('guitar',FAM_A,t,b,-4,-.05,.3,.85); t+=4*bar
+    oom(s,t,b,CH_A2,-9,-15,drum=1,seed=4); s.line('guitar',FAM_A2,t,b,-7,-.05,.3,.8); s.line('recorder',FAM_A2,t,b,-13,.2,.4,.75,shift=12,hold=.9); t+=4*bar
+    oom(s,t,b,CH_B[:3],-9,-15,drum=2,seed=5); s.line('recorder',FAM_B,t,b,-10,.2,.4,.85,shift=12,hold=.88); s.line('viola-pizz',[(C5,2),(A4,2),(Bb4,2),(G4,2),(A4,2),(F4,2)],t,b,-15,.4,.35,.6); late(t+3*bar); t+=4*bar
+    H=[(F4,.5),(A4,.5),(C5,.5),(F5,2.5), (E4,.5),(G4,.5),(C5,.5),(E5,2.5), (Bb3,.5),(F4,.5),(Bb4,.5),(D5,2.5), (C4,1),(G4,1),((F4,A4,C5,F5),2)]
+    oom(s,t,b,CH_A2,-8,-14,drum=2,seed=6); s.line('guitar',FAM_A2,t,b,-6,-.05,.3,.9); s.line('recorder',FAM_A2,t,b,-11.5,.2,.4,.85,shift=12,hold=.9); s.line('harp',H,t,b,-14,-.45,.45,.6); t+=4*bar
+    # the shop empties for a moment: the harp has it, slower in the bass, the low strings hum along
+    for i,(q,ch) in enumerate(((F2,F_),(C3,Cc),(Bb2,Bb_),(C3,Cc))): s.play('cello-pizz',q,t+i*bar,b*3,-11,.15,.35,.7); s.play('viola',ch[2],t+i*bar,bar*.98,-19,.35,.5,.45,attack=.35,release=.5); s.play('cello',ch[0],t+i*bar,bar*.98,-19,-.3,.5,.45,attack=.35,release=.5)
+    s.line('harp',FAM_A,t,b,-9,-.3,.45,.7,shift=12); t+=4*bar
+    oom(s,t,b,CH_A2,-10,-16,drum=1,seed=7); s.line('harp',FAM_A2,t,b,-10,-.3,.45,.7,shift=12); s.line('guitar',[(A3,2),(C4,2),(Bb3,2),(G3,2),(Bb3,2),(D4,2),(C4,2),(A3,2)],t,b,-10,-.05,.3,.65); t+=4*bar
+    oom(s,t,b,CH_B[:3],-9,-14,drum=2,seed=8); s.line('guitar',FAM_B,t,b,-6,-.05,.3,.9); s.line('recorder',[(F4,2),(A4,2),(D5,1),(C5,1),(Bb4,2),(A4,2),(C5,2)],t,b,-14,.2,.4,.65,shift=12,hold=.95); late(t+3*bar); t+=4*bar
+    oom(s,t,b,CH_A2,-8,-14,drum=2,seed=9); s.line('guitar',FAM_A2,t,b,-6,-.05,.3,.9); s.line('recorder',FAM_A2,t,b,-11.5,.2,.4,.85,shift=12,hold=.9); s.line('harp',H,t,b,-14,-.45,.45,.6); t+=4*bar
+    return ring(s.out(1.1,.9,loudness=-20),L)
+P['music-family']=family_loop
 def roll(s,ch,t,db,vel=.6,gap=.055,secs=5,pan=-.35):
     for i,m in enumerate(ch): s.play('harp',m,t+i*gap,secs,db,pan+.05*i,.55,vel*(.85+.03*i),loose=.004)
 def pad(s,ch,t,secs,db,vel=.5,wet=.6,att=.9,parts=(('cello',0),('viola',12))):
@@ -61,7 +82,7 @@ P['mountain']=mountain
 IDS['cymbal']=[['375537',60]]; IDS['crash']=[['x',60]]
 _g=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'band-cym.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'band-cym.json')) else {}; IDS.update(_g)
 def save(d,k,x):
-    os.makedirs(d,exist_ok=True); w=f'{d}/{k}.wav'; sf.write(w,np.clip(x,-1,1),SR,subtype='PCM_16'); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ar','44100','-b:a','160k',f'{d}/{k}.mp3'],check=True); print(k,'%.1f s peak %.1f LUFS %.1f'%(len(x)/SR,20*np.log10(np.abs(x).max()),pl.Meter(SR).integrated_loudness(x))); '--keep' in sys.argv or os.remove(w)
+    os.makedirs(d,exist_ok=True); w=f'{d}/{k}.wav'; sf.write(w,np.clip(x,-1,1),SR,subtype='PCM_16'); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ar','44100','-b:a','96k' if k.startswith('music-') else '160k',f'{d}/{k}.mp3'],check=True); print(k,'%.1f s peak %.1f LUFS %.1f'%(len(x)/SR,20*np.log10(np.abs(x).max()),pl.Meter(SR).integrated_loudness(x))); '--keep' in sys.argv or os.remove(w)
 if __name__=='__main__':
     import subprocess
     for k in [a for a in sys.argv[2:] if a!='--keep'] or list(P): save(sys.argv[1],k,P[k]())

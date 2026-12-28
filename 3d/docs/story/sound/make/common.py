@@ -72,6 +72,18 @@ S['siege']=lambda: {
  'fire-near': [norm(layer((fade(bp(f(a,b,b+1.6),300,9000),.2,.5),0,0),(fade(flame(1.55,510+b),.2,.5),0,-8)),-22) for a,b in((410404,3),(400407,3),(400407,7),(410404,13))], 'fire-far': [norm(fade(bp(f(387924,b,b+3.2),60,420),1.0,1.4),-24) for b in(3,9,15)],
  'fall-far': [norm(fade(far(layer((hit(50,500,70,520+i,60,1.),.1,0),(crackle(1.4,45,523+i),.05,-10),(soft(1.6,200,1800,526+i,.12),.1,-12)),50,1100,0,1.6,1.8)[:int(3*SR)],.02,1.),-19) for i in range(2)]}
 def tail(x): e=np.sqrt((x[:len(x)//480*480].reshape(-1,480)**2).mean(1)); on=np.where(e>e.max()*10**(-38/20))[0]; n=min(len(x),(on[-1]+2)*480); return fade(x[:n],.0005,min(.06,n/SR/4))
+# ---- the same as single files, by the engine's names (steps.js, sound.js › vary): <name>-1.mp3 …
+def hitfirst(x,ln=.33): i=int(np.argmax(np.abs(x)>np.abs(x).max()*.25)); x=x[max(0,i-int(.003*SR)):][:int(ln*SR)]; return fade(x,.001,.06)
+def singles():
+    a=S['steps'](); h=lambda x,k: inside(x,k,shop)[:len(x)+int(.1*SR)]; g=a['step-gravel']; d=a['step-dust']
+    return {'step-stone':a['step-stone'][:5],'step-stone-bare':a['step-stone-bare'][:5],'step-earth':[h(x,.25) for x in a['step-roof'][:2]+d[:3]],'step-earth-bare':[h(bp(x,60,1700),.25) for x in a['step-stone-bare'][1:6]],
+     'step-plaster':a['step-roof'][:5],'step-plaster-bare':[bp(x,70,1500) for x in a['step-stone-bare'][:5]],'step-wet':a['step-drain'][:5],'step-field':[layer((x,0,0),(g[i],.01,-6)) for i,x in enumerate(d[3:8])],'step-weak':a['step-weak'][:5],'step-boot':a['step-boot'][:5]}
+def files(d,F,ln=None,db=None):
+    os.makedirs(d,exist_ok=True); tot=0
+    for n,L in F.items():
+        for i,x in enumerate(L,1): x=tail(x); x=hitfirst(x) if n.startswith('step-') and n not in('step-weak',) else x; x=norm(x,db) if db else x; w=f'{d}/{n}-{i}.wav'; sf.write(w,x,SR,subtype='PCM_16'); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','32000','-c:a','libmp3lame','-q:a','4',w[:-3]+'mp3'],check=True); os.remove(w); tot+=len(x)/SR
+        print(n,len(L),'files, %.2f s each'%(sum(len(tail(x)) for x in L)/len(L)/SR))
+    print('%.1f s = %.2f MB decoded'%(tot,tot*.125))
 def sheet(d,k):
     E.rng=np.random.default_rng(sum(map(ord,k))); M_=S[k](); o=[np.zeros(int(.05*SR))]; t=.05; m={}
     for n,L in M_.items():
@@ -79,4 +91,8 @@ def sheet(d,k):
     os.makedirs(d,exist_ok=True); w=f'{d}/{k}.wav'; sf.write(w,np.clip(np.concatenate(o),-1,1),SR,subtype='PCM_16'); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','32000','-c:a','libmp3lame','-q:a','3',f'{d}/{k}.mp3'],check=True); '--keep' in sys.argv or os.remove(w); json.dump(m,open(f'{d}/{k}.json','w'),separators=(',',':')); print(k,'%.1f s = %.1f MB decoded, %d KB,'%(t,t*.125,os.path.getsize(f'{d}/{k}.mp3')//1024),len(M_),'kinds,',sum(map(len,M_.values())),'sounds')
 if __name__=='__main__':
     import json
+    if '--steps' in sys.argv: files(sys.argv[1],singles(),db=-13); sys.exit()
+    if '--files' in sys.argv:
+        for k in('house','town','siege'): E.rng=np.random.default_rng(sum(map(ord,k))); files(sys.argv[1],S[k]())
+        sys.exit()
     for k in [a for a in sys.argv[2:] if a!='--keep'] or list(S): sheet(sys.argv[1],k)

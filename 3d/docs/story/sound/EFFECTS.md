@@ -13,33 +13,24 @@
 
 ## What there is now
 
-`3d/assets/story/common/`: four sheets for all chapters, 940 KB together. A sheet is one mp3 and a json `{ "step-stone": [[from, to], …] }`, the format of the voices. 199 sounds of 54 kinds. **By material, not by event.** `make/common.py`.
+In `3d/assets/story/jerusalem/sound/`, by the engine's names, several takes of each: `<name>-1.mp3`, `-2`, … (`make/common.py`). By material, not by event, so Egypt can have the same ones.
 
-| Sheet | Decoded | Kinds (how many of each) |
-|---|---|---|
-| `steps` | 2.3 MB | step-stone 8, step-stone-bare 6, step-room 6, step-dust 8, step-gravel 7, step-roof 6, step-stair 6, step-weak 6, step-boot 6, step-drain 6 |
-| `house` | 5.7 MB | cloth-move, -sit, -stand, -cloak · basket-up, -down · clay-up, -down · bowl-down · bread-take, -down · stone-take, -put · wood-down · sack · jar-water · leaves · dough-slap, -knead · loaf-peel · embers · sieve · door-open, -close · shutter |
-| `town` | 4.7 MB | voice-near 7, voice-far 4 · sparrow, swifts, starlings, dove, wings · goat-far, hoof, cart, mason |
-| `siege` | 5.5 MB | blow 5, settle 3 · gust, draught, shutter-loose · fire-near, fire-far, fall-far |
+| | Kinds (how many takes) |
+|---|---|
+| steps, 5 each, dry, the hit at the start | step-stone, step-stone-bare, step-earth, step-earth-bare, step-plaster, step-plaster-bare, step-wet, step-field; besides these step-weak (the hungry: a foot that isn't lifted any more) and step-boot (the guard) |
+| the house | cloth-move 6, cloth-sit 3, cloth-stand 3, cloth-cloak 3 · basket-up 3, basket-down 3 · clay-up 2, clay-down 3 · bowl-down 3 · bread-take 3, bread-down 3 · stone-take 3, stone-put 4 · wood-down 3 · sack 3 · jar-water 3 · leaves 4 · dough-slap 5, dough-knead 4 · loaf-peel 4 · embers 3 · sieve 4 · door-open 3, door-close 3 · shutter 2 |
+| the town | voice-near 7, voice-far 4 · sparrow 4, swifts 2, starlings 2, dove 2, wings 1 · goat-far 2, hoof 1, cart 1, mason 1 |
+| siege, fire | blow 5, settle 3 · gust 3, draught 2, shutter-loose 2 · fire-near 4, fire-far 3, fall-far 2 |
 
-Only what a scene needs at the same time: `steps` always, then `house` + `town` in the good year, `house` + `siege` later: 12.7 to 13.5 MB with a scene's voices and bed on top. If that's too much for the budget of 20, decode at 24 kHz or ask me to split them.
+**For the names the script already calls** (`sounds` in `chapter.js`): loaf-on = dough-slap-1…5 · loaf-off = loaf-peel-1…4 · loaf-falls = embers-1…3 · wheat = sieve-1…4 · grind stays · door-slow = door-open-1…3 · shutter-creak = shutter-1…2 · thud-far = blow-1…5 · tk = stone-put-1…4 · cloth = cloth-move-1…6.
 
-New beds in `jerusalem/sound/`: `bed-street`, `bed-feast`, `bed-bakery`. The street is now some fifty single people at three distances. One hears talk and hardly a word (a recognizer still makes out one sentence in 18 seconds); the sentences one can understand are in `voice-near` and never come in a loop.
+Weight decoded: a kind has 0.1 to 0.6 MB; the voices, the birds' and the wind's a bit more (blow 0.6, gust 1.1, voice-near 1.3 MB).
+
+New beds: `bed-street`, `bed-feast`, `bed-bakery`. The street is now some fifty single people at three distances. One hears talk and hardly a word (a recognizer still makes out one sentence in 18 seconds); the sentences one can understand are in `voice-near` and never come in a loop.
 
 ## What the engine has to do
 
-1. **Steps.** On every footfall of `her` and of the one or two people nearest: `step(kind, volume, pan)`. The kind comes from the ground and the shoe:
-
-| Where | Good year | Siege |
-|---|---|---|
-| the bakery | step-room | **step-stone-bare**, Mother: step-weak |
-| courtyard, lane, big street | step-stone | step-stone; Shappira alone in "thin": step-weak |
-| stairs to the roof, down the lane | step-stair | step-stair |
-| the roof | step-roof | step-roof |
-| cellar, drain | – | step-drain |
-| the bank, the field | – | step-dust, at the wall step-gravel; the guard: step-boot |
-
-   Volume 0.5 for her, others by distance (1 / (1 + d / 3)). Never the same one twice running; pitch between 0.96 and 1.04. When there's no footfall in a figure, take the way walked: 0.62 m a step for a child, 0.72 for a grown person, 0.45 for `step-weak`.
+1. **Steps.** There since fcc690fed. Grounds: the bakery `earth` (Mother and Shappira barefoot in the siege: `earth-bare`), courtyard, lanes and the big street `stone`, the roof `plaster`, cellar and drain `wet`, bank and field `field`. In "thin", where she can hardly walk: step-weak. The guard above: step-boot.
 2. **Things have a material.** `things.basket.made = "basket"` and so on: basket, clay, bowl, bread, stone, wood, cloth, sack, jar, leaves. `take`, `give` → `<made>-up` or `-take`; `drop`, `put` → `<made>-down` or `-put`; if the kind isn't there: `cloth-move`.
 3. **People move.** `pose` sit, floor, kneel, crouch → `cloth-sit`; stand → `cloth-stand`; any other pose of somebody close to the camera → `cloth-move` at 0.4.
 4. **The verbs.** `bake`: on = dough-slap, off = loaf-peel, fallen = embers. `sort`: `sieve` in place of `wheat`, about every 1.1 seconds while the grains run. `rock` with dough: dough-knead. `creep`: step-weak.
