@@ -61,6 +61,11 @@ export const FROM = [
         "The Kohen's sash: some say white, some say with blue, purple and red (Yoma 12a–b). Ours has colors, as Josephus describes it (Antiquities III.7.2).",
         "How long is an amah? That's argued over, too. We took 48 centimeters.",
     ], ours: "The pattern of the floor, the porches and what we had to fill in where nobody says anything. You never see inside: Shappira couldn't either." },
+    { after: "race", title: "The afternoon at home", from: [
+        "During Sukkos you sleep only in the sukkah. Even a nap outside isn't allowed (Sukkah 26a). So the guests sleep on the roof, in the middle of the day too.",
+        "A small bite you may eat outside (Sukkah 26a). So Elazar gets his bread by the oven, but only a bite of it, and the potter carries his lunch upstairs.",
+        "In the middle of the festival you don't do your washing (Moed Katan 13b–14a). That's why Ima calls it out when he hangs over the cistern.",
+    ], ours: "The ladder in the courtyard and everything Elazar tells on it, all of Miriam's rules, and the race." },
     { after: "city", title: "6. The ladder", from: [
         "Whoever hadn't seen these nights had never seen real joy in his life, says the Mishnah (Sukkah 5:1).",
         "Golden lamps fifty amos high, and four ladders to each. Up went young Kohanim with jugs of oil (Sukkah 5:2; 52b). By our reckoning each jug held ten liters or more.",

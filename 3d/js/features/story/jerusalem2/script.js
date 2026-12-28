@@ -4,11 +4,12 @@ import first from "../jerusalem/script.js";
 import { good } from "./good.js";
 import { after } from "./after.js";
 import { mount } from "./mount.js";
+import { home } from "./home.js";
 import { heard } from "./heard.js";
 const { father, mother, mama, miriam, ...rest } = first.cast;
 export default {
     first: "flour", her: first.her,
     cast: { ...rest, father: { ...father, name: "Abba" }, mother: { ...mother, name: "Ima" }, mama: { ...mama, name: "Ima" }, miriam: { ...miriam, hang: 3.2 }, lulu: { name: "Lulu" }, roofman: { name: "A man on the roof" }, two2: { ...first.cast.two2, name: "A man outside" }, rail1: { name: "A woman", h: 1.6 }, rail2: { name: "A woman", h: 1.58 }, mourner: { name: "A man", color: "#6f6a5e", h: 1.72 }, oldman: { ...first.cast.oldman, name: "The old man" } },
     things: { ...first.things, leaf: { name: "a leaf" }, sandals: { name: "the sandals" }, jug: { name: "the jug" }, cloakwide: { name: "the cloak" } },
-    scenes: heard({ ...good, ...mount, ...after }),
+    scenes: heard({ ...good, ...mount, ...home, ...after }),
 };
