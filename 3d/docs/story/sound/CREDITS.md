@@ -23,6 +23,7 @@ From freesound.org, taken out of the research collection FSD50K, where each clip
 | Number | Name there | By | What it is here |
 |---|---|---|---|
 | 95556 | lotion hand  | makemebad | the dough |
+| 51161 | Plate | RutgerMuller | the pot, far off |
 | 159645 | CHAIR,_WOODEN_SQUEAKS2 | rightpurdy | the bowl rocking |
 | 170015 | one bark of a poodle dog | fabiopx | the yellow dog |
 | 182509 | Lamb and Mother | swiftoid | the lamb |
@@ -55,6 +56,7 @@ From freesound.org, taken out of the research collection FSD50K, where each clip
 | 421791 | Walking through leaves | markbolden | straw, the mat |
 | 423488 | pouring water 1 | swordofkings128 | water |
 | 431781 | Chim Sẻ | SieuAmThanh | sparrows |
+| 432380 | Dry cough | Fedor_Ogon | the cough, far off |
 
 The stone, the whistle on the straw, the air and the tune's string are computed (`make/egypt.py`).
 

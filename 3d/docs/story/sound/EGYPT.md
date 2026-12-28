@@ -35,6 +35,8 @@ The rule for the whole chapter: it gets quieter from scene to scene. In the morn
 | `drill-1` `-2` `-3` `drill-through` | 4 | the afternoon: hold = 1 or 3, let go = 2, about a second each; then it's through, a small dry click. **When the stone turns for the first time it makes no sound at all** |
 | `cry` `cry-next` `cry-far` `stone-breaks` | 7b | see below |
 | `breath` `scratch` | 7a | held for a long time, behind a board; one finger on the door, she doesn't knock any more |
+| `cough-far` `pot-far` | 7b, under "an onion, whole / don't stir / not too much fire" | far off somebody coughs once; a clay pot is set down. Play them at 0.3, then nothing more until the cry: the most ordinary night there is |
+| `dough-cloth` | 8, on the road | a hand presses the dough through the scarf, four times, once every two steps |
 | `door-one` `doors-many` | 8 | seven bars and doors, nearly at once |
 | `sandal-loose` | 6, 8 | *clip, clop*, the strap trailing |
 | `whistle-air` `whistle` | 4, 8 | only air; and then it whistles |
@@ -61,7 +63,7 @@ The story's tune with everything taken away that later people added: one gut str
 
 **The good ones** (when the owner has read the script): `egypt-takes.md`.
 
-**The free ones, for the first try:** `3d/assets/story/egypt/voice/`, the whole chapter as it stands (20 scenes, 212 lines, 3.3 MB). A recognizer understands nearly every one; "Yosef", "a weight" and "Four's a lot" only by their sense. Behind the wall and behind the door Meryt is dull and quieter; at night everybody speaks 2 to 4 dB lower. What a player says herself, held word by word, has no voice.
+**The free ones, for the first try:** `3d/assets/story/egypt/voice/`, the whole chapter as it stands (20 scenes, 216 lines, 3.4 MB). A recognizer understands nearly every one; "Yosef", "a weight" and "Four's a lot" only by their sense. Behind the wall and behind the door Meryt is dull and quieter; at night everybody speaks 2 to 4 dB lower. What a player says herself, held word by word, has no voice.
 
 **The lentils** are ten sounds, `sound/lentils-1` to `-10`, hers, low, about a second and a half each: one for every piece of the sentence, when its words appear. The tenth, "at the end", only if the player says it. Piece nine must have ended before the cry begins.
 

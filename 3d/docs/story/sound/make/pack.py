@@ -1,7 +1,9 @@
 """One file a scene out of single lines (<id>.wav), in the engine's format (ENGINE.md › Voices).   python pack.py chapter folder-with-the-lines outdir [who=dB …]"""
 import sys,os,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from voice import *
 ch,src,out=sys.argv[1:4]; MORE={k:float(v) for k,v in (a.split('=') for a in sys.argv[4:])}; ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../..'); os.makedirs(out,exist_ok=True)
-L=json.loads(subprocess.run(['node',ROOT+'/scripts/story/check.mjs','--lines',ch],capture_output=True,text=True,check=True).stdout); scenes={}
+L=json.loads(subprocess.run(['node',ROOT+'/scripts/story/check.mjs','--lines',ch],capture_output=True,text=True,check=True).stdout)
+if os.environ.get('NEW'): L+=[l for l in json.load(open(os.environ['NEW'])) if l['id'] not in {q['id'] for q in L}]      # lines that are written but not in the chapter yet: [{scene, who, text, id}]
+scenes={}
 for l in L: scenes.setdefault(l['scene'],{}).setdefault(l['id'],l)
 # who is heard through a wall or a board, in which scene: dull, a little of the other room, quieter
 BEHIND={'egypt/wall':('meryt','senbi'),'egypt/lentils':('meryt',),'egypt/knock':('meryt',)}

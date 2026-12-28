@@ -127,6 +127,14 @@ def morning(n):      # voices from house to house, hoarse, hurrying; no word rea
     return st(o)+air(n,60,500,-54)+bp(mud_steps(n,.38,-30,21),90,1500)+rms(wide(n),-54)
 P['bed-morning']=B_(morning)
 P['breath']=lambda: inside(bp(at(2.2,(peak(fade(bp(f(429321,1.05,1.45),250,5000),.08,.15),-6),0,0),(peak(fade(bp(f(318084,2.05,3.1),250,4500),.08,.4),0),.75,0)),None,900,2)*10**(-20/20),.3)     # held for a long time, on the other side of a board
+# the most ordinary night there is: far off somebody coughs once, somebody puts a pot down
+P['cough-far']=lambda: house(fade(speed(f(432380,.90,1.38),.96),.01,.12),160,800,-24)
+P['pot-far']=lambda: house(at(.5,(peak(fade(bp(speed(f(51161,.175,.30),.62),120,2600),.001,.09),-3),0,0),(peak(fade(bp(speed(f(51161,.31,.42),.7),120,2200),.001,.08),-3),.17,-12)),150,1000,-24)
+def dough_cloth():  # on the road: she presses the dough through the scarf, once every two steps
+    c=lambda: peak(fade(bp(speed(f(381656,6.3,6.75),rng.uniform(.75,.9)),260,2600),.08,.18),-23)
+    def push(): n=int(.42*SR); w=bp(rng.standard_normal(n),70,520)*np.sin(np.pi*np.linspace(0,1,n)**.7)**1.6; q=bp(speed(f(95556,2.75,3.05),rng.uniform(.6,.7)),120,1300)[:n]; q=np.pad(q,(0,n-len(q))); return peak(fade(w/np.abs(w).max()+.7*q/np.abs(q).max(),.05,.16),-17)
+    return at(5.2,*[(x,.1+i*1.12+d,db) for i,db in enumerate((0,-1,.5,-2)) for x,d in((push(),0),(c(),.05))])
+P['dough-cloth']=dough_cloth
 def scratch():      # one finger on wood, twice; she doesn't knock any more
     x=f(323496,.4,1.6); o=[]
     for t,d,db in((0,.20,0),(.27,.16,-3),(1.05,.24,-2)): i=int(rng.uniform(0,.6)*SR); o.append((peak(fade(bp(speed(x[i:i+int(d*SR)],.8),280,2100),.02,.06),-17),t,db))

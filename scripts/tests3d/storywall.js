@@ -1,4 +1,4 @@
-// Story Mode, Egypt: the voices in the wall in the real look (egypt/real.js › SETS.wall, look/gap.js). By day, from one side: Meryt and Senbi are voices, she is seen only as far as her wrist, and only at the end; his hand lies beside hers and doesn't touch it; no strokes.
+// Story Mode, Egypt: the voices in the wall in the real look (egypt/real.js › SETS.wall, look/gap.js). By day, from one side: Meryt and Paser are voices, she is seen only as far as her wrist, and only at the end; his hand lies beside hers and doesn't touch it; no strokes.
 module.exports = {
   name: "storywall", fast: false, viewport: { width: 480, height: 270 }, query: "&story=1", save3d: { settings: { quality: "low" } },
   async run(t) {
