@@ -18,21 +18,33 @@ float hzAt(int i) { i = i & 7; return i < 4 ? hz0[i] : hz1[i - 4]; }
 float hzSee(vec3 l, vec3 n, vec3 t, vec3 b, float s) { float el = clamp(dot(l, n), -1., 1.), a = atan(dot(l, b), dot(l, t)) * 1.2732395, f = floor(a); int i = int(f) + 8; float h = mix(hzAt(i), hzAt(i + 1), a - f); return mix(1., smoothstep(h - s, h + s, el), clamp(h * 7., 0., 1.)); }
 void main() {
     vec3 transformed = pos4.xyz / 15000.; vL = transformed; vSlot = int(pos4.w + .5); vMir = nrm4.w; vUv = uv;
+#ifdef STILL
+    mat4 sm = mat4(1.); vec4 w = modelMatrix * vec4(transformed, 1.); mat3 m = mat3(modelMatrix);          /* (whoever's shape is worked out before it gets here: palm.js. How much of each light reaches a corner is worked out there, too) */
+#else
     #include <skinbase_vertex>
     mat4 sm = bindMatrixInverse * (skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW) * bindMatrix; vec4 w = modelMatrix * sm * vec4(transformed, 1.); mat3 m = mat3(modelMatrix) * mat3(sm);
+#endif
     if (vSlot >= 1 && vSlot <= 3) { float under = uFloor + .012 - w.y; if (under > 0.) { vec2 o = w.xz - modelMatrix[3].xz; w.xz += normalize(o + 1e-4) * under * .55; w.y = uFloor + .012 + .02 * fract(under * 7.); } }   /* cloth lies down on the ground, it doesn't go through */
+#ifdef STILL
+    vSelf = 1. - hz0;
+#else
     { vec3 n = normalize(nrm4.xyz), u = abs(nrm4.y) < .8937 ? vec3(0., 1., 0.) : vec3(1., 0., 0.), t = normalize(cross(u, n)), b = cross(n, t); mat3 im = transpose(m); vSelf.x = hzSee(normalize(im * uKeyDir), n, t, b, .16); for (int i = 0; i < 3; i++) vSelf[i + 1] = uLampP[i].y < -50. ? 1. : hzSee(normalize(im * (uFilm * (uLampP[i].xyz - w.xyz))), n, t, b, .22); }
+#endif
     vM = m; vN = m * (nrm4.xyz + dn4.xyz); vDn = dn4; vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv;
 }`;
 const FRAG = `
 precision highp float; ${COMMON}
-uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet, uFlour, uOil, uTear; uniform vec4 uTearAt; uniform vec4 uStain, uHand; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir; varying vec3 vL; uniform vec4 uFace;
+uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uBump, uWet, uSoak, uFlour, uOil, uTear; uniform vec4 uTearAt; uniform vec4 uStain, uHand; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir; varying vec3 vL; uniform vec4 uFace;
 void main() {
     vec4 own = vSelf; vec3 nS = normalize(vN);
 #ifdef OVER
     if (!gl_FrontFacing) { own = max(own, vec4(.62)); nS = -nS; }          /* (what hangs free has light on its inside too; how it shades itself was reckoned for the outside) */
 #endif
-    vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv); vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = dot(tn.xyz * 2. - 1., tn.xyz * 2. - 1.) > .1 ? tn.a : .04, matt = smoothstep(.02, .14, gloss); bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
+    vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv);
+#ifdef STILL
+    float hN = tn.r, hX = texture2D(mapN, vUv + dFdx(vUv)).r - hN, hY = texture2D(mapN, vUv + dFdy(vUv)).r - hN; tc.a = tn.b; tn = vec4(.5, .5, 1., tn.g);
+#endif
+    vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = dot(tn.xyz * 2. - 1., tn.xyz * 2. - 1.) > .1 ? tn.a : .04, matt = smoothstep(.02, .14, gloss); bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
     alb *= uTint[vSlot]; if (uFlour > 0. && !eye) {          /* flour, as it gets on somebody: the hair dusted unevenly, one cheek, the tip of the nose, four fingers across the forehead, both hands; the rest is himself */
         vec3 q = (vL - uFace.xyz) / uFace.w; float n1 = vnoise(vL.xy * 95. + vL.z * 40.) - .5, n2 = vnoise(vL.xz * 310. + vL.y * 200.) - .5, f = 0.;
         if (vSlot == 5 || skin && q.y > -.75) { float hair = vSlot == 5 ? 1. : smoothstep(.10, .04, dot(alb, vec3(.33))) * smoothstep(.10, .22, q.y + .4 * max(0., -q.z)); f = hair * smoothstep(-.10, .34, n1 * 1.3 + n2 * .35 + .30 * normalize(vN).y);
@@ -42,6 +54,9 @@ void main() {
         else f = smoothstep(.16, .74, .52 + .30 * normalize(vN).y + n1 * .85 + n2 * .22);
         f *= clamp(uFlour, 0., 1.); alb = mix(alb, vec3(.86, .79, .67), f * .92); gloss *= 1. - f; }          /* flour: thickest on what looks up */
     if (skin && (uStain.a > 0. || uOil > 0.)) { vec2 h = (vUv - uHand.xy) / uHand.zw; if (h.x > 0. && h.y > 0. && h.x < 1. && h.y < 1.) { float up = smoothstep(-.02, .30, h.y + (vnoise(vUv * vec2(120., 60.)) - .5) * .16), f = clamp(up * (.92 + (vnoise(vUv * vec2(90., 45.)) - .5) * .36 + (vnoise(vUv * vec2(520., 260.)) - .5) * .22) * uStain.a, 0., 1.); alb = mix(alb, uStain.rgb * (.55 + .9 * dot(tc.rgb, vec3(.33))), f); gloss = mix(gloss, .06, f * .8); gloss = max(gloss, up * uOil); } }          /* what sticks to working hands, up to the elbow */
+    if (uWet > 0. && !eye) {          /* water out of a jug: the hair first, then the shoulders, then it runs down in stripes (wet()) */
+        float dn = (uFace.y + .10 - vL.y) / (uFace.y * .95), st = vnoise(vec2(atan(vL.x, vL.z - uFace.z * .3) * 9., vL.y * 2.2)) * .55 + vnoise(vL.xy * 24. + vL.z * 17.) * .45, f = smoothstep(.0, .16, uWet * 1.8 - dn * 1.15 + (st - .50) * .60); alb *= mix(vec3(1.), skin ? vec3(.93, .90, .89) : vSlot == 5 ? vec3(.42) : vec3(.40, .42, .47), f); gloss = mix(gloss, skin || vSlot == 5 ? .62 : .34, f * (skin ? .55 + .45 * st : 1.)); matt = mix(matt, 1., f * (cloth ? .45 : 1.)); }
+    if (uSoak > -90. && uSoak != 0. && !eye) {          /* wet up to there (metres, in the world): cloth goes dark and shines a little, hair and skin only shine; the edge has crept up unevenly */ float w = smoothstep(.05, -.05, vW.y - uSoak - (vnoise(vL.xz * 14. + vL.y * 3.) - .5) * .16); if (vSlot != 0) alb = mix(alb, alb * alb * .55 + alb * .22, w); gloss = mix(gloss, max(gloss, vSlot == 0 ? .30 : .42), w); matt = max(matt, w); }
     if (eye) ao = 1. - vDn.w; else if (cloth && vMir == 0.) ao *= 1. - vDn.w; vec3 N = normalize(vN); if (abs(vMir) > .5) { vec3 t = tn.xyz * 2. - 1.; t.x *= sign(vMir); if (dot(t, t) > .1) N = normalize(vM * (t + vDn.xyz)); }
     if (uTear > 0. && vSlot == 1 && vL.z > uTearAt.z) {          /* torn at the neck, by hand (tear()): a ragged slit from the edge down, opened a little; whole linen under it, never skin */
         float dy = (uTearAt.y - vL.y) / uTearAt.w, t = dy / max(uTear, .01), x = vL.x - uTearAt.x - (vnoise(vec2(vL.y * 46., 5.)) - .5) * .010 - (vnoise(vec2(vL.y * 130., 8.)) - .5) * .0036, sd = sign(x), w = .0104 * uTear * pow(clamp(1. - t, 0., 1.), .72) * (.85 + .30 * vnoise(vec2(vL.y * 120., 20. + sd))), e = w - abs(x);
@@ -55,6 +70,10 @@ void main() {
     if (cloth && !gl_FrontFacing) { ao = mix(ao, 1., .40) * .80; alb *= .82; }
 #else
     if (cloth && !gl_FrontFacing) { ao *= .55; alb *= .62; }          /* the inside of a sleeve is dark */
+#endif
+    
+#ifdef STILL
+    if (vMir == 0.) { ao *= 1. - vDn.w; vec3 sx = dFdx(vW), sy = dFdy(vW), r1 = cross(sy, N), r2 = cross(N, sx); float dt = dot(sx, r1); vec3 g = sign(dt) * (hX * r1 + hY * r2) * uBump; N = normalize(abs(dt) * N - g * (gl_FrontFacing ? 1. : -1.)); nS = N; }
 #endif
     vec3 V = normalize(cameraPosition - vW); if (!gl_FrontFacing && !skin && !eye && dot(N, V) < -.05) N = -N;      /* the inside of a cloth; a fold no wider than a thread keeps its light */
     vec2 ey = vec2(0.); float iris = 0., er = 9.; vec3 Nc = N; if (eye) { ey = ((vUv - uEye.xy) / uEye.zw - .5) * vec2(4.6, -4.6); er = length(ey); iris = 1. - smoothstep(.93, 1.05, er); alb *= mix(vec3(.74, .66, .62), vec3(1.25), iris); alb *= 1. - .55 * iris * smoothstep(.72, .98, er); Nc = normalize(N + vM * vec3(ey, 0.) * .42 * smoothstep(1.35, .8, er)); }      /* the white of an eye is never white; the iris has a dark rim */
@@ -74,7 +93,7 @@ void main() {
 }`;
 export function personMaterial(c, n, tints = {}, defines = {}) {
     const t = SLOTS.map(s => new THREE.Color(tints[s] || "#ffffff")); if (tints) for (const i of [1, 2, 3, 4]) { const c = t[i], l = c.r * .3 + c.g * .59 + c.b * .11; c.lerp(new THREE.Color(l, l, l), .12).multiplyScalar(1.7); }          // (the cloth's own picture is a tone round .8)
-    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 }, uFlour: { value: 0 }, uOil: { value: 0 }, uTear: { value: 0 }, uTearAt: { value: new THREE.Vector4(0, 1.3, .04, .08) }, uFace: { value: new THREE.Vector4(0, 1.5, 0, .22) }, uStain: { value: new THREE.Vector4(0, 0, 0, 0) }, uHand: { value: new THREE.Vector4(0, 0, 1, 1) }, uFloor: { value: 0 }, uPr: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(i === 2 ? .95 : i === 3 ? .5 : .75, .4, 0, 0)) }, uSeen: { value: new THREE.Vector2(1, 1) }, uFilm: { value: new THREE.Matrix3() }, uDeep: { value: .6 }, uEye: { value: new THREE.Vector4(-9, -9, 1, 1) } } });
+    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 }, uSoak: { value: 0 }, uBump: { value: .0016 }, uFlour: { value: 0 }, uOil: { value: 0 }, uTear: { value: 0 }, uTearAt: { value: new THREE.Vector4(0, 1.3, .04, .08) }, uFace: { value: new THREE.Vector4(0, 1.5, 0, .22) }, uStain: { value: new THREE.Vector4(0, 0, 0, 0) }, uHand: { value: new THREE.Vector4(0, 0, 1, 1) }, uFloor: { value: 0 }, uPr: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(i === 2 ? .95 : i === 3 ? .5 : .75, .4, 0, 0)) }, uSeen: { value: new THREE.Vector2(1, 1) }, uFilm: { value: new THREE.Matrix3() }, uDeep: { value: .6 }, uEye: { value: new THREE.Vector4(-9, -9, 1, 1) } } });
 }
 export async function readPerson(url) {
     const b = await (await need(url + ".person")).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base = 8 + n, arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, base + o, len); };
@@ -122,14 +141,21 @@ export class Person {
         for (const pose in m.poses) { const P = m.poses[pose], g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setAttribute("hz0", new THREE.InterleavedBufferAttribute(h, 4, 0, true)); g.setAttribute("hz1", new THREE.InterleavedBufferAttribute(h, 4, 4, true)); g.attributes.position = g.attributes.pos4; g.setIndex(new THREE.BufferAttribute(idx.slice(P.at, P.at + P.n), 1)); g.boundingSphere = this.g.boundingSphere; g.boundingBox = this.g.boundingBox; const o = new THREE.SkinnedMesh(g, mat); o.bind(new THREE.Skeleton(list, list.map((q, i) => P.bind[q.name] ? new THREE.Matrix4().fromArray(P.bind[q.name]).invert() : this.mesh.skeleton.boneInverses[i].clone())), new THREE.Matrix4()); o.boundingSphere = g.boundingSphere; o.computeBoundingSphere = () => {}; o.visible = false; o.name = pose + "+"; this.obj.add(o); out[pose] = o; }
         return out;
     }
+    /** whoever lies under a blanket (blankets.js) is drawn down to the belt only: nothing can stick through it */
+    half(on) { this.halved = on; this.dressed = false; this.wear(null); this.dressed = false; return this; }
+    /** parts that aren't drawn, by the beginning of their name ("handL": a close-up hand is there instead, inthewall.js). null = all of them again */
+    without(part) { this.sans = part; const w = this.dressed ? this.wore : null; this.dressed = false; this.wear(w); return this; }
     /** which one is on (null = the skirt of somebody who stands). → is it on? */
     wear(pose) {
+        if (this.halved) pose = null;
         this.wearOver(pose);
-        const o = this.robes && this.robes[pose] || null; if (o === (this.robe || null) && this.dressed) return !!o; this.dressed = true; if (this.robe) this.robe.visible = false; this.robe = o; if (o) o.visible = true;
+        const o = this.robes && this.robes[pose] || null; if (o === (this.robe || null) && this.dressed) return !!o; this.dressed = true; this.wore = pose; if (this.robe) this.robe.visible = false; this.robe = o; if (o) o.visible = true;
         for (const [g, m] of [[this.g, this.meta], [this.caster && this.caster.geometry, this.shMeta]]) {
             if (!g || !m || !m.parts.skirt) continue; const u = g.userData, P = g.attributes.pos4; if (!u.full) { u.full = g.index; const [a, n] = m.parts.skirt, I = u.full.array, bare = []; for (let i = 0; i < I.length; i += 3) if (!(I[i] >= a && I[i] < a + n) && !(m.parts.apron && I[i] >= m.parts.apron[0] && I[i] < m.parts.apron[0] + m.parts.apron[1])) bare.push(I[i], I[i + 1], I[i + 2]); u.bare = new THREE.BufferAttribute(new I.constructor(bare), 1); { const feet = Object.keys(m.parts).filter(k => /^(foot|shoe)/.test(k)).map(k => m.parts[k]), top = m.q * m.k * 15, hid = []; for (let i = 0; i < bare.length; i += 3) { const v0 = bare[i]; if (!(feet.some(([f, c]) => v0 >= f && v0 < f + c) && Math.max(P.getY(v0), P.getY(bare[i + 1]), P.getY(bare[i + 2])) > top)) hid.push(v0, bare[i + 1], bare[i + 2]); } u.toes = new THREE.BufferAttribute(new I.constructor(hid), 1); }          /* on the heels only the feet look out */
                 /* a bare leg goes on up to the knee, but thinner: the robe lies close there */ { const feet = Object.keys(m.parts).filter(k => /^(foot|shoe)/.test(k)).map(k => m.parts[k]), I0 = u.full.array, keep = []; let hem = 1e9; for (let i = a; i < a + n; i++) hem = Math.min(hem, P.getY(i)); hem += m.q * m.k * 4; for (let i = 0; i < I0.length; i += 3) { const v0 = I0[i]; if (!(feet.some(([f, c]) => v0 >= f && v0 < f + c) && Math.min(P.getY(v0), P.getY(I0[i + 1]), P.getY(I0[i + 2])) > hem)) keep.push(v0, I0[i + 1], I0[i + 2]); } u.full = new THREE.BufferAttribute(new I0.constructor(keep), 1); }          /* (who stands: the leg ends a hand above the hem, or a knee looks through the cloth) */ u.leg = []; const K = m.J.knee, N = m.J.ankle; for (const k in m.parts) if (/^(foot|shoe)/.test(k)) { const [f, c] = m.parts[k]; for (let i = f; i < f + c; i++) { const x = P.getX(i) / m.q, y = P.getY(i) / m.q, z = P.getZ(i) / m.q, t = Math.min(1, Math.max(0, (y - K[1] + 27 * m.k) / (13 * m.k))); if (t <= 0) continue; const q = (y - N[1]) / (K[1] - N[1]), cx = Math.sign(x) * (N[0] + (K[0] - N[0]) * q), cz = N[2] + (K[2] - N[2]) * q, w = t * t * (3 - 2 * t); u.leg.push([i, P.getX(i), P.getZ(i), (cx - x) * w * m.q, (cz - z) * w * m.q]); } } }
-            g.setIndex(!o ? u.full : (pose === "heels" || pose === "wide") && !o.userData.short ? u.toes : u.bare); const thin = o ? pose === "floor" || o.userData.short ? .22 : .74 : 0; for (const [i, x0, z0, dx, dz] of u.leg) { P.setX(i, Math.round(x0 + dx * thin)); P.setZ(i, Math.round(z0 + dz * thin)); } P.needsUpdate = true; }
+            const H = u.halves || (u.halves = {}); if (this.halved && !H[this.halved]) { /* true: down to the belt · "feet": the feet, too, but no more of the leg than looks out of a blanket · "under": and no more of him than head and shoulders */ const mode = this.halved, names = re => Object.keys(m.parts).filter(k => re.test(k)).map(k => m.parts[k]), in_ = (L, i) => L.some(([a, n]) => i >= a && i < a + n), off = names(mode === true ? /^(foot|shoe|skirt|belt|apron)/ : mode === "under" ? /^(skirt|belt|apron|hand|uparm)/ : /^(skirt|belt|apron)/), low = mode === true ? [] : names(/^(foot|shoe)/), hi = 15 * m.q, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, gone = mode === "under" ? m.bones.map(([n]) => /^(sl[af]|arm|fore|hand|thumb|index|middle|ring|little)/.test(n)) : null, I = u.full.array, keep = [];
+                const gown = names(/^(gown|middle)/), top = (m.J.arm[1] - 5) * m.q, arm = i => { let w = 0, t = 0; for (let j = 0; j < 4; j++) { const x = sw.getComponent(i, j); t += x; if (gone[si.getComponent(i, j)]) w += x; } return w > .5 * t; }; for (let i = 0; i < I.length; i += 3) { const T = [I[i], I[i + 1], I[i + 2]]; if (in_(off, T[0]) || in_(low, T[0]) && T.some(q => P.getY(q) > hi) || gone && (T.some(arm) || in_(gown, T[0]) && T.some(q => P.getY(q) < top))) continue; keep.push(...T); } H[mode] = new THREE.BufferAttribute(new I.constructor(keep), 1); }
+            g.setIndex(this.halved ? H[this.halved] : !o ? u.full : (pose === "heels" || pose === "wide") && !o.userData.short ? u.toes : u.bare); if (this.sans) { const by = u.sans || (u.sans = new Map()), I = g.index, key = this.sans; let e = by.get(I); if (!e || e.key !== key) { const off = Object.keys(m.parts).filter(k => k.startsWith(key)).map(k => m.parts[k]), keep = []; for (let i = 0; i < I.count; i += 3) if (!off.some(([a, n]) => I.array[i] >= a && I.array[i] < a + n)) keep.push(I.array[i], I.array[i + 1], I.array[i + 2]); by.set(I, e = { key, at: new THREE.BufferAttribute(new I.array.constructor(keep), 1) }); } g.setIndex(e.at); } const thin = o ? pose === "floor" || o.userData.short ? .22 : .74 : 0; for (const [i, x0, z0, dx, dz] of u.leg) { P.setX(i, Math.round(x0 + dx * thin)); P.setZ(i, Math.round(z0 + dz * thin)); } P.needsUpdate = true; }
         return !!o;
     }
     /** THE BLOUSE OVER ARMS THAT ARE HELD SOMEWHERE (blender/story/tops.py): it has fallen, for real, over arms held forward, high and straight up. How near each arm is to each of those says how much of each; call it when the arms are where they are */
@@ -166,6 +192,8 @@ export class Person {
     }
     /** what sticks to both hands, up to the elbow: hands("#e9dfca") flour or dough, "#8a4128" clay, "#1c1816" soot; k = how much; oil 0…1 = they shine. hands(null) = washed */
     hands(color, k = .85, oil = 0) { const u = this.mesh.material.uniforms; if (!this.meta.rects || !this.meta.rects.hand) return this; const c = new THREE.Color(color || "#000"); u.uStain.value.set(c.r, c.g, c.b, color ? k : 0); u.uOil.value = oil; return this; }
+    /** wet, 0…1: hair and clothes get darker and shine, from the head down. wet(0) = dry again */
+    wet(k = 1) { this.mesh.material.uniforms.uWet.value = Math.max(0, Math.min(1, k)); return this; }
     /** white with flour, 0…1 (Yose in the first picture, a baker's apron) */
     flour(k = 1) { this.mesh.material.uniforms.uFlour.value = k; if (this.robes) for (const n in this.robes) if (this.robes[n].material !== this.mesh.material) this.robes[n].material.uniforms.uFlour.value = k; return this; }
     /** as a cameraman would: the lamp that matters most to them is swung round them until it stands at least FILM.side degrees off the lens and FILM.high up. Only for people; the room keeps its true lamp. Call it once a frame, before drawing */
