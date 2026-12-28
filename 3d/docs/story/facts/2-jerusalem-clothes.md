@@ -45,10 +45,34 @@ Asked by the graphics lead. **K** = known, **L** = likely, **O** = ours. "Opened
 ## 3. Mother's cloak
 
 - **Wool: L.** Four corners, a rectangle like his: L. In colour more often than a man's: L (the Jewish Women's Archive article).
-- **No tzitzis on hers: L, and what I'd show.** Not quite undisputed: a baraisa obliges women, R. Shimon exempts them, and Rav Yehudah in Bavel later put them on his wife's garment (Menachos 43a). The Rambam follows R. Shimon (3:9–10).
+- **No tzitzis on hers: L, and what I'd show.** Not quite undisputed: a baraisa obliges women, R. Shimon exempts them, and Rav Yehudah in Bavel later put them on his wife's garment (Menachos 43a). The Rambam follows R. Shimon (3:10; other editions count 3:9).
 - **The pin: L that something held it, O that it's a bronze ring with a pin.** The Mishnah has a woman fastening her cloak over a stone, a nut or a coin (Shabbos 6:7). No brooch of a Jewish woman of the time found by me. The nut or pebble under the cloth, with a cord round it, has the better source and is a nice small thing to see.
 - **The pin goes through the cloak only,** not into the linen beneath: wool and linen fastened together are kilayim, and how much fastening counts is argued over (Kilayim 9:9–10). Worn loosely one over the other: that's how I'd model it.
 - **So that nobody takes hers for his:** over *both* shoulders, closed at the breast, drawn up over the head outdoors; his over the left shoulder and under the right arm, bareheaded or not. A dyed colour for hers, off-white for his. No tassels, no fringe and no blue at her corners. O
+
+## For the page "Where this comes from"
+
+Text for the engine, in the form of `from.js`. Every place named was opened.
+
+**9. The tear** (after scene 9). *From:*
+- That one tears one's garment over the Beis Hamikdash and over Yerushalayim, said of someone who sees them in ruins (Moed Katan 26a).
+- At the neck, in front, and not at the hem or the sides; a handbreadth to begin with (Moed Katan 26b; Yoreh De'ah 340:2–3).
+- By hand and standing, and that it's never properly mended (Orach Chaim 561:4).
+- That a woman tears the inner garment first, turns that tear to her back, and then tears the outer one, so that she stays covered (Moed Katan 22b with Rashi, about a death).
+- That a child's garment is torn for him by others (Moed Katan 14b, about a death).
+
+*Ours:* That Mother and Shappira tear while it's still burning, and where each of them stands. The middle of the neck: we found nothing about the side. The inner tear isn't shown; nor the rest of the halacha, which goes on until the heart is bare.
+
+**4. Father's mantle** (after scene 4). *From:*
+- Tassels at the four corners, with a blue thread (Bamidbar 15:38; Devarim 22:12).
+- Near the corner, but not at its very edge (Menachos 42a); a third of it wound and two thirds loose (Menachos 39a).
+- How many of the threads were blue is disputed (Rambam, Tzitzis 1:6, and the Raavad there; Rashi and Tosafos, Menachos 38a). The picture shows some blue, and no number.
+- Wool, because in Yerushalayim people didn't put the blue thread on linen (Menachos 40a).
+- That it may be worn at night (Rambam, Tzitzis 3:8).
+- That about women there are two opinions (Menachos 43a); Mother's cloak has none.
+- A woman's cloak fastened over a stone, a nut or a coin (Shabbos 6:7).
+
+*Ours:* How long the tassels are, the colors, how the cloth is wrapped, and the bronze clasp.
 
 ## Not opened
 
