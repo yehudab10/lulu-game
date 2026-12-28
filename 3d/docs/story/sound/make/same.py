@@ -1,6 +1,6 @@
 """Which takes sound like one person at two ages, and which two people can't be mixed up: a speaker embedding (cosine), the pitch, and whether a recognizer understands every word.   python same.py takes/je   → takes/je/same.json"""
 import sys,glob,os,json,re,difflib,warnings; warnings.filterwarnings('ignore'); import numpy as np,torch,soundfile as sf,librosa
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from importlib import import_module; T=import_module('jerusalem-voices').TXT
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from importlib import import_module; T=import_module(os.environ.get('VOICES','jerusalem-voices')).TXT
 from qwen_tts import Qwen3TTSModel; from faster_whisper import WhisperModel; torch.set_num_threads(4)
 m=Qwen3TTSModel.from_pretrained(glob.glob('hf/hub/models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/snapshots/*')[0],device_map='cpu',dtype=torch.bfloat16); W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=4)
 D=sys.argv[1]; J=f'{D}/same.json'; R=json.load(open(J)) if os.path.exists(J) else {}; n=lambda s: re.sub(r"[^a-z' ]",' ',s.lower()).split()

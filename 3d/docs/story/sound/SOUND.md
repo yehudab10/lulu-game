@@ -2,6 +2,10 @@
 
 **Decided (the owner, 2026-12-27, after hearing the shoemaker's corner):** the people speak, all of it, and the plucked string is the story's music.
 
+**Decided (the owner, 2026-12-28):** "for the storyline, the music and speech is pretty good on your end, so I think you could, just use that for the entire storyline for speech." **So all speech and all music of the six chapters are made here, free, the way chapter 2 was (`JERUSALEM.md`). No more Suno takes for the story.** Where this page still speaks of takes and downloads, it's how it was before; `egypt-takes.md` is history, not a plan.
+
+Still from Suno, until the owner has compared by ear: the kitchen's voices and Noa in chapter 1 (`compare/`). And one thing that stays, said openly: the story's tune, as notes, was first written down from a Suno piece (`the-thread.mp3`). Every string one hears in Egypt and Jerusalem is computed here, but the melody is that one.
+
 The same 41 seconds twice, everything alike except who speaks:
 
 - **`corner-takes.mp4`**: the voices, the tune and the balance the owner heard, now with the street, her steps, the awl and the thread, the stool, a shutter.
@@ -43,36 +47,23 @@ Listen to these places: *"There. I'll look and see people"* (0:32), the tender l
 
 And in all of them the stone: *tk, t-tk*. It's the only sound that goes through the whole story, and it's never pointed out.
 
-## Who has which voice (a proposal)
+## Who has which voice
 
-**Free** = made on our own machine, as many lines as we like. **Take** = the other kind; six downloads are left.
+Every voice is made on our own machine from a written description, as many lines as we like. Each chapter has its table: `EGYPT.md`, `JERUSALEM.md`. Spain, a proposal:
 
-| | Voice | From |
-|---|---|---|
-| **Oro**, 31 | low for a woman, warm, holds back; 205 to 230 Hz | take (or free: Oro a) |
-| **Mosé**, 36 | deep, a little rough, slow, dry; 70 to 90 Hz | take (or free: Mosé b) |
-| **Vellida**, 66 | thin and quick, dry, never sentimental; a different woman from Bubbe | take |
-| **Sol**, 28 | Oro's sister: near to her voice, lighter, more careful | take, the same one as Oro's if it can be |
-| **Antón**, 50 | broad, cheerful, out of breath; higher than Mosé, so one can tell them apart in the dark | take |
-| **Reina** | loud, fast, from the front of the mouth | take if there's room, else free |
-| Gil, the customer, Doña Marina, Fray Martín, Ximena, the guard, the clerks, the dry voice, people on the street (44 lines) | one each; nobody gets an accent, neither the good nor the bad | free |
-| **Luna**, 7 (29 lines) | the owner decides | (none yet) |
-| **Ima, Abba, Bubbe, Lulu, Dina** | as in the kitchen's takes; Bubbe's voice is kept for her in chapter 6 too | takes, there already |
+| | Voice |
+|---|---|
+| **Oro**, 31 | low for a woman, warm, holds back; 205 to 230 Hz (`make/takes/oro_a_3`) |
+| **Mosé**, 36 | deep, a little rough, slow, dry; 70 to 90 Hz (`make/takes/mose_b_1`) |
+| **Vellida**, 66 | thin and quick, dry, never sentimental; a different woman from Bubbe |
+| **Sol**, 28 | Oro's sister: made from Oro's own voice, lighter, more careful |
+| **Antón**, 50 | broad, cheerful, out of breath; higher than Mosé, so one can tell them apart in the dark |
+| **Reina** | loud, fast, from the front of the mouth |
+| **Luna**, 7 | a child, made the way Shappira was: out of her mother's voice, younger |
+| Gil, the customer, Doña Marina, Fray Martín, Ximena, the guard, the clerks, people on the street | one each; nobody gets an accent, neither the good nor the bad |
+| **Ima, Abba, Bubbe, Lulu, Dina** | the kitchen; Bubbe's voice is kept for her in chapter 6 too |
 
-### Spain in as few takes as possible
-
-286 lines, about 2,100 words, by today's script (nothing is recorded before the owner's yes). The kitchen's take has about 230 words in 150 seconds, and **words are the limit, not lines**: six such takes hold about 1,400, the five main people and Reina have about 1,680. So either the takes may run to about 3 minutes, or Reina and the shortest lines are made free.
-
-| Take | Who, which scenes | Lines | Words |
-|---|---|---|---|
-| 1 | Vellida 1, 3 to 8 | 32 | 248 |
-| 2 | Vellida 9 to 11 | 27 | 302 |
-| 3 | Oro 1 to 4 (with Reina's 14 lines if it may be longer: 45, 343) | 31 | 213 |
-| 4 | Oro 5 to 11, Mosé 2 (their talk at night) | 35 | 289 |
-| 5 | Sol, all | 28 | 224 |
-| 6 | Mosé 4 to 11, Antón, all | 45 | 270 |
-
-Vellida, Oro and Mosé are each in two takes: that only works if the tool keeps a voice from one take to the next. Try that first with ten lines. If it doesn't, each of them has to fit into one take, and Sol goes free. No line of this script is a prayer. The rabbi's "sing" is told by Reina, and what they sing isn't heard with words.
+**The same person at two ages:** one voice, made younger or older in pitch and throat (`make/age.py`), then measured (`make/same.py`). **Very short lines** come out weakest: several seeds, alone and inside a longer sentence, and the best is cut out (`make/short.py`). No line that is a prayer is ever made.
 
 ## The kitchen
 
@@ -144,9 +135,8 @@ With the look's own `look/voice.js`: the loudness opens the jaw, the text gives 
 
 ## What a new or changed line costs
 
-- **A take:** one of six downloads, whether it's one line or forty-five. So: only when the script is final, and all at once.
-- **A free voice:** no money and a few minutes of machine time a line, several tries included; cutting and checking go by themselves. The voice is kept as one take in `make/takes/`, so a line made next month still sounds like Mosé.
-- **Both:** somebody with ears has to listen to all of it once. An agent can't.
+- **A line:** no money and a few minutes of machine time a line, several tries included; cutting and checking go by themselves. The voice is kept as one take in `make/takes/`, so a line made next month still sounds like Mosé.
+- Somebody with ears has to listen to all of it once. An agent can't.
 
 ## What is still weak
 

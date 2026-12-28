@@ -1,5 +1,7 @@
 # Chapter 1: the lines for the good takes
 
+**History, not a plan.** Since 2026-12-28 the owner wants the story's speech made here; no more takes are made for it (`SOUND.md`).
+
 79 lines (🔊 in `script/1-egypt.md`, de45d5836), each once, in two takes. **Nothing is recorded before the owner has read the script and the facts are checked.** After any change in the script this list is made anew.
 
 For both: *Quiet, close, real people in one small room, talking to each other and not to an audience. No music, no narrator, no accent, room to breathe between the lines: at least a second and a half.* Atara is said ah-TAH-rah, Noa NO-ah, Meryt MEH-rit, Paser PAH-ser.

@@ -1,7 +1,7 @@
 """Very short lines come out badly alone. Here each is spoken alone and inside longer sentences, with several seeds; the piece is cut out at the pauses, and everything is measured: words, pitch against the voice's own, speech quality.   python short.py jobs.json outdir   jobs = {name: {voice, take, hz, want, texts: [[text, which piece], …]}}"""
 import sys,json,glob,os,re,warnings; warnings.filterwarnings('ignore'); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode=True
 import numpy as np,torch,soundfile as sf,librosa; from importlib import import_module; from qwen_tts import Qwen3TTSModel; from faster_whisper import WhisperModel; from speechmos import dnsmos
-TXT=import_module('jerusalem-voices').TXT; J=import_module('jerusalem-lines'); torch.set_num_threads(2); JOBS=json.load(open(sys.argv[1])); D=sys.argv[2]; SEEDS=range(1,int(sys.argv[3])+1)
+TXT=import_module(os.environ.get('VOICES','jerusalem-voices')).TXT; J=import_module('jerusalem-lines'); torch.set_num_threads(2); JOBS=json.load(open(sys.argv[1])); D=sys.argv[2]; SEEDS=range(1,int(sys.argv[3])+1)
 m=Qwen3TTSModel.from_pretrained(glob.glob('hf/hub/models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/snapshots/*')[0],device_map='cpu',dtype=torch.bfloat16); W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=2)
 def pieces(x,sr):      # what lies between pauses of .16 s and more
     h=int(.01*sr); e=20*np.log10(np.sqrt((x[:len(x)//h*h].reshape(-1,h)**2).mean(1))+1e-7); on=e>e.max()-38; o=[]; a=None; q=0
