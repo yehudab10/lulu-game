@@ -118,7 +118,7 @@ The basket on her head, one hand up. The street is so full that one can't fall o
 > **A MAN:** Whose is she?
 > **A WOMAN:** The baker's. The one who can't count.
 
-**The big house.** Here the street's quite close to the great wall. It stands over the town like the end of the world, and its stones are longer than the bakery. People have hung their washing up below it. A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was young then, and carried sacks from the carts till he dropped. He still sends the best three.
+**The big house.** Down the steps, and then along the big street, a good way: down there it runs quite close to the great wall. It stands over the town like the end of the world, and its stones are longer than the bakery. People have hung their washing up below it. A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was young then, and carried sacks from the carts till he dropped. He still sends the best three.
 
 A **maid** takes the bread. Shappira needs both hands for the basket; she puts what she's holding on the step. It's Mother's stone. She took it from Yose, so that he wouldn't eat it.
 
@@ -146,7 +146,7 @@ He looks at the loaf. He looks over at the bakery. He takes it with both hands, 
 
 *(No place to stop. It goes straight on.)*
 
-*From:* Queen Helena's family and their palace in the lower town (Josephus, War V.6.1) · that she bought food in the famine (Josephus, Antiquities XX.2.5).
+*From:* Queen Helena's palace in the lower town (Josephus, War V.6.1, VI.6.3); a big house found there may be it, nobody knows · that she bought food in the famine (Josephus, Antiquities XX.2.5).
 *Ours:* everything that happens on the way.
 
 ---
@@ -534,10 +534,12 @@ Neither of them says anything else about it. There isn't anything else.
 
 **You do:** sort the wheat. All of it that's left; two handfuls, in the sieve, on the ground in the courtyard, in the golden light. **By sight.** One can see every grain. It's the same light, the same sieve, and the grains run just the way they did.
 
-But first her hand lies still on the wheat.
+She has sat down with her back to it. It comes over the wall by itself and falls on the sieve; she doesn't hold it up to it. And her hand lies still on the wheat.
 
 > 🔊 **SHAPPIRA:** It isn't ours, that light.
 > 🔊 **MOTHER:** No. *(after a while)* Sort.
+
+*(Nobody says why.)*
 
 Grind it: two stones, around, around. Water from the cistern. Dough, as big as a fist, and one kneads it as if it were for nineteen people.
 
@@ -604,7 +606,7 @@ She goes down again. Yose has kept her piece for her.
 **A place to stop.**
 
 *From:* that it was set on fire on the ninth of Av toward dark, and burned all through the tenth; a baraisa adds that it was Motzaei Shabbos (Taanis 29a). *Josephus tells it differently: the gates from the eighth on, the House on the tenth by day (War VI.4).* · that from afar one thought the whole town was burning, and the cry that the hills gave back (Josephus, War VI.5.1).
-· men covering their heads in mourning (Moed Katan 15a); tearing one's garment over the Mikdash (26a); sitting on the ground (Eichah 2:10) · that in the night of the tenth one ate only "to bring the soul back" (Tur, Orach Chaim 558).
+· that seeing by such a light isn't me'ilah, and yet one shouldn't use it (Pesachim 26a, with Rashi); that danger to life goes before nearly everything (Yoma 82a–83a) · men covering their heads in mourning (Moed Katan 15a); tearing one's garment over the Mikdash (26a); sitting on the ground (Eichah 2:10) · that in the night of the tenth one ate only "to bring the soul back" (Tur, Orach Chaim 558).
 *Ours:* the bread; the ash; the silence afterward.
 
 ⟲ *If she may not bake on this night, or if they may not eat:* it's the next night. It's still burning. Everything else stays.
@@ -715,7 +717,7 @@ The stone. She has it in her fist. There's no wool; she just puts it on the flat
 
 > Shappira, her family, Miriam, Elazar and both Shimons are made up.
 > In those nights on Sukkos the lamps on the mountain were so bright that there wasn't a courtyard in Jerusalem that wasn't lit. The Mishnah says so (Sukkah 5:3).
-> In that light, says the Gemara, a woman could sort wheat (Sukkah 53a). Tosafos say that she only could have: the light wasn't hers to use.
+> In that light, says the Gemara, a woman could sort wheat (Sukkah 53a). Tosafos there say that she only could have: the light wasn't hers to use.
 > Nine years later the Romans took the town. Before they broke through, Jews had fought Jews in it and burned the grain. Both the Gemara and Josephus tell it.
 > The Beis Hamikdash burned on the ninth and tenth of Av. Many people died, many were sold as slaves, and some were let go. We don't show a number.
 > Bread baked in that night: that's ours. We don't know of any.
