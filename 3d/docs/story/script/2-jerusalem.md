@@ -1,6 +1,6 @@
 # Chapter 2 · Jerusalem
 
-*Ten scenes, about 35 minutes. For the owner to read first; nothing is built from it before he says yes, and nothing is public before a rabbi has read it. The facts session has opened the sources (`facts/2-jerusalem.md`).*
+*Ten scenes, about 35 minutes. Built from the owner's yes (2026-12-28). Not public before a rabbi has read it. The facts session has opened the sources (`facts/2-jerusalem.md`).*
 
 ## The people
 
