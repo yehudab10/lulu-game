@@ -128,9 +128,9 @@ def build(pillars, only=None, at=(17.5, 44), steps=True):
         for z in cz:
             m.box(-.1, r + .55, b0, b0 + .55, z - r - .5, z + r + .5, MAT['white'], 'esnt', 1.4); m.turned((0, b0 + .55, z), [(r + .42, 0), (r + .46, .16), (r + .40, .34), (r + .16, .42), (r + .12, .55), (r + .28, .66), (r + .26, .84), (r + .04, .98)], MAT['white'], 26)
             m.turned((0, b0 + 1.5, z), [(r * (1 - .13 * t ** 1.6), t * (sh - b0 - 1.5)) for t in np.linspace(0, 1, 9)], MAT['white'], 30); y = sh
-            m.turned((0, y - .25, z), [(r * .90, 0), (r * .98, .10), (r * .90, .22)], MAT['gold'], 26); m.turned((0, y, z), [(r * .86, 0), (r * .88, .8), (r * 1.0, 1.7), (r * 1.28, 2.45), (r * 1.34, 2.6)], MAT['gold'], 26)
-            for row, (n, h, l, w) in enumerate(((13, .02, 1.05, .21), (13, .70, 1.25, .21), (9, 1.42, 1.5, .20))):
-                for q in range(n): an = np.radians(-84 + 168 * (q + .5 * (row % 2) + .25) / n); o = np.array([np.cos(an), 0, -np.sin(an)]); leaf(m, np.array([0, y + h, z]) + o * r * (.88 + .10 * row), o * .28 + np.array([0, 1., 0]), o, l, w * 1.5, MAT['gold'], .45)
+            m.turned((0, y - .25, z), [(r * .90, 0), (r * .98, .10), (r * .90, .22)], MAT['gold'], 26); m.turned((0, y, z), [(r * .86, 0), (r * .90, .45), (r * .94, .95), (r * 1.0, 1.5), (r * 1.10, 1.98), (r * 1.26, 2.38), (r * 1.36, 2.6)], MAT['gold'], 30); m.K[-1][:, 1] = .97; m.U[-1] = np.stack([np.tile(np.linspace(-6.5, 6.5, 31), 7), np.repeat([0, .45, .95, 1.5, 1.98, 2.38, 2.6], 31)], 1)          # (its leaves are cut in the shader: gold with seed > .95, u counts leaves)
+            for row, (h, k_) in enumerate(((.92, .95), (1.72, 1.06))):          # the tips of the leaves curl out of it
+                for q in range(-6, 7): an = np.radians((q + .5 * row) * 180 / 13); o = np.array([np.cos(an), 0, -np.sin(an)]); c_ = np.array([0, y + h, z]) + o * r * k_; leaf(m, c_, o * .75 + np.array([0, .55, 0]), o * -.4 + np.array([0, 1., 0]), .56, .21, MAT['gold'], -.60)
             m.box(-.1, r * 1.38, y + 2.6, y + 3.0, z - r * 1.38, z + r * 1.38, MAT['white'], 'esntb', 1.4)
         y = sh + 3.0
         for h, o, t in ((.9, r * .92, 'white'), (.9, r * .99, 'white'), (.28, r * 1.16, 'gold'), (1.55, r * .95, 'blue'), (.3, r * 1.12, 'white')): m.box(-.1, o, y, y + h, -W - o * .25, W + o * .25, MAT[t], 'esntb', 1.5); y += h
