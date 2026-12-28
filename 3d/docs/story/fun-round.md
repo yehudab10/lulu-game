@@ -94,7 +94,7 @@ What follows from it: no blocks or joints in the water. It has to read as water 
 **More danger and more awe (2026-12-28):** "Can we have more interactive violent or Godly interactive scenes? Ofc sourced"
 
 The coordinator's pick (sources opened that day: Shemos 9:18-26 with Rashi and Shemos Rabbah 12:4; Rashi 14:19; Shemos 14:24-25; Josephus, War V.6.3 and VI.5.3; Yoma 39b):
-1. **Egypt, the hail with fire in it.** Whoever is outside dies; whoever feared the word brought people and animals in. She gets a neighbor, a boy and a cow in while the sky closes. The ice stops at the edge of Goshen.
+1. **Egypt, the hail with fire in it.** Whoever is outside dies; whoever feared the word brought people and animals in. The ice stops at the edge of Goshen. **Changed the same day:** the owner asked whether it's written anywhere that Jews went over to save Egyptians. It isn't, as far as we know, so nobody of ours goes over or saves an Egyptian. An Egyptian who feared the word brings her own in (9:20); our people see it from the dry side (9:26).
 2. **The sea, the arrows.** Arrows and stones come out of the dark, and the cloud takes them.
 3. **The sea, the wheels.** The chariots come after them, and the wheels come off.
 4. **Jerusalem, "The stone is coming!"** The watchmen see the white stone and shout; whoever hears it throws himself down. Then the Romans blacken the stones.
