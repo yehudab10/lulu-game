@@ -13,7 +13,7 @@ ROUTE_ = [(16, 185), (30, 130), (55, 95), (165, 50), (165, 0), (136, 0)]; far_of
 def pillar(x, z): put("pillar_far" if far_off(x, z) else "pillar", "court", x, 0, z)
 shape("post", "fence", lambda: (box("_", "fence", -.13, .13, -.13, .13, 0, .84, "b"),))
 LEAN, RUNG, WIDE = 14, .30, .44      # the ladders: degrees from upright, rungs so far apart along the ladder, between the middles of the rails (the look session: so hands and feet fit)
-LTOP = lambda: (.62, Y(50) - 1.3); LFOOT = lambda: .62 + (Y(50) - 1.3) * math.tan(math.radians(LEAN))
+TOP_R, TOP_Y = 1.9, Y(50) - .3; LFOOT = lambda: TOP_R + TOP_Y * math.tan(math.radians(LEAN))      # they end between two bowls, 30 cm under the rims, leaning on an arm of the stand
 def _lamp():
     H = Y(50); lathe("gold", [(1.5, 0), (1.5, .35), (.9, .8), (.34, 1.6), (.30, H * .5), (.42, H * .5 + .2), (.28, H * .5 + .5), (.24, H - 2.2), (.6, H - 1.9), (.18, H - 1.5)], 12)
     for i in range(4):
@@ -21,10 +21,11 @@ def _lamp():
         for k in range(n0, len(g[0])): g[0][k] = g[0][k] + np.array((cx, 0, cz))
         for s in (-1, 1): p, q = np.array((.0, H - 1.5, 0)), np.array((cx, H - 1.1, cz)); w = np.array((-math.sin(a), 0, math.cos(a))) * .08 * s; tri(("_", "gold"), (p + w, q + w, q + w * 0 + (0, .16, 0))); tri(("_", "gold"), (p + w, q + (0, .16, 0), p + (0, .16, 0)))
         b = math.tau * i / 4; ux, uz = math.cos(b), math.sin(b)      # a ladder on each side
-        lo0, hi0, sv = np.array((LFOOT() * ux, 0, LFOOT() * uz)), np.array((.62 * ux, H - 1.3, .62 * uz)), np.array((-uz, 0, ux)); up = (hi0 - lo0) / np.linalg.norm(hi0 - lo0); n_ = np.cross(sv, up)
-        def stick(a, b, rad, sides):      # a thin stick from a to b, open at its ends
+        lo0, hi0, sv = np.array((LFOOT() * ux, 0, LFOOT() * uz)), np.array((TOP_R * ux, TOP_Y, TOP_R * uz)), np.array((-uz, 0, ux)); up = (hi0 - lo0) / np.linalg.norm(hi0 - lo0); n_ = np.cross(sv, up)
+        def stick(a, b, rad, sides, m="wood"):      # a thin stick from a to b, open at its ends
             ax = (b - a) / np.linalg.norm(b - a); p = n_ if abs(ax @ n_) < .9 else sv; w = np.cross(ax, p); C = [p * math.cos(math.tau * k / sides) * rad + w * math.sin(math.tau * k / sides) * rad for k in range(sides)]
-            for k in range(sides): c, d = C[k], C[(k + 1) % sides]; [tri(("_", "wood"), t, n=c + d) for t in ((a + c, a + d, b + d), (a + c, b + d, b + c))]
+            for k in range(sides): c, d = C[k], C[(k + 1) % sides]; [tri(("_", m), t, n=c + d) for t in ((a + c, a + d, b + d), (a + c, b + d, b + c))]
+        g_ = np.array((TOP_R * ux, TOP_Y - .3, TOP_R * uz)); stick(np.array((0, H - 1.7, 0)), g_, .045, 4, "gold"); stick(g_ - sv * .32, g_ + sv * .32, .035, 4, "gold")
         for q in (-1, 1): stick(lo0 + sv * WIDE / 2 * q, hi0 + sv * WIDE / 2 * q + up * .35, .035, 4)
         for k in range(1, int(np.linalg.norm(hi0 - lo0) / RUNG) + 1): c = lo0 + up * RUNG * k; stick(c - sv * WIDE / 2, c + sv * WIDE / 2, .016, 3)
 shape("lampstand", "gold", _lamp)
@@ -177,8 +178,8 @@ def rail(x0, x1, z0, z1, u, sides="nesw"):
 rail(UB, UF, -uw, uw, TOPH); rail(W2, UB, -UP, UP, TOPH, "nsw"); box("house", "white", UB, UF, -uw, uw, Y(TOPH), Y(TOPH) + .02, "bnesw"); box("house", "white", W2, UB, -UP, UP, Y(TOPH), Y(TOPH) + .02, "bnesw")
 box("house", "dark", X(8), X(8) + X(4), UP, UP + .1, Y(LOW_), Y(LOW_ + 8), "bn")      # the door of the upper chamber, in the south, over the roofs of the cells (4:5)
 # ═ BY NIGHT: four lampstands of 50 amos with four ladders each (Sukkah 5:2, 52b), a balcony for the women on three sides (Middos 2:5) ═
-LAMPS = [(xm + 1.4 + a * 5.5, b * 9.5) for a in (-1, 1) for b in (-1, 1)]      # (in the wide middle between the four yards: room for the ladders' feet, for the dancers and for the way from gate to gate. Where they stood: O)
-for i, (x, z) in enumerate(LAMPS): put("lampstand", "lamps", x, NASHIM, z, 45); EMPTY[f"at__flame{i+1}"] = (x, NASHIM + Y(50) + .2, z); solid(f"lampstand{i}", x - 1.6, x + 1.6, z - 1.6, z + 1.6, NASHIM, NASHIM + 24)
+LAMPS = [(xm + 1.4 + a * 5.7, b * 11.5) for a in (-1, 1) for b in (-1, 1)]      # (in the wide middle between the four yards: room for the ladders' feet, for the dancers and for the way from gate to gate. Where they stood: O)
+for i, (x, z) in enumerate(LAMPS): put("lampstand", "lamps", x, NASHIM, z, 30 if i in (0, 3) else 60); EMPTY[f"at__flame{i+1}"] = (x, NASHIM + Y(50) + .2, z); solid(f"lampstand{i}", x - 1.6, x + 1.6, z - 1.6, z + 1.6, NASHIM, NASHIM + 24)
 bh, bd = NASHIM + Y(10), 3.6; arm = HW - yz
 def balcony(a, b, c, d, side):      # boards on beams out of the wall (Sukkah 51b, Rashi); 10 amos up: O
     box("lamps", "cedar", a, b, c, d, bh - .35, bh, ""); lx = b - a > d - c; L = max(b - a, d - c); n = round(L / 3.2); e = dict(n=c, s=d, w=a, e=b)[side]
@@ -198,7 +199,7 @@ sx = NSE - bd
 for k in (-1, 1): a, b = sorted((k * (arm - 1.75), k * (arm - .1))); stairs("lamps", sx - 6.2, sx, a, b, NASHIM, bh, 20, "e", "wood"); floor(f"gallery_stair{k}", sx - 6.2, sx, a, b, NASHIM, bh, "x"); solid(f"stair_side{k}", sx - 4.2, sx, *sorted((k * (arm - 1.75), k * (arm - 1.95))), NASHIM, bh + 1)
 floor("gallery_e", sx, NSE, -arm, arm, bh); solid("rail_e", sx - .12, sx + .08, -arm + 1.8, arm - 1.8, bh, bh + 1.1)
 for k in (-1, 1): a, b = sorted((k * (HW - bd), k * HW)); floor(f"gallery{k}", xm - X(27.5), xm + X(27.5), a, b, bh); solid(f"rail{k}", xm - X(27.5), xm + X(27.5), *sorted((k * (HW - bd) - .1, k * (HW - bd) + .1)), bh, bh + 1.1)
-lad = lambda k: math.radians(45 + 90 * (k - 1)); LADDERS = [dict(lamp=i + 1, foot=[round(x + LFOOT() * math.cos(lad(k)), 2), round(NASHIM, 2), round(z + LFOOT() * math.sin(lad(k)), 2)], top=[round(x + .62 * math.cos(lad(k)), 2), round(NASHIM + Y(50) - 1.3, 2), round(z + .62 * math.sin(lad(k)), 2)]) for i, (x, z) in enumerate(LAMPS) for k in range(4)]      # the second one, toward the middle and the east, is Elazar's: one sees it from the gallery
+lad = lambda i, k: math.radians((60 + 90 * (k - 1)) if i in (0, 3) else (30 + 90 * (k - 1))); LADDERS = [dict(lamp=i + 1, foot=[round(x + LFOOT() * math.cos(lad(i, k)), 2), round(NASHIM, 2), round(z + LFOOT() * math.sin(lad(i, k)), 2)], top=[round(x + TOP_R * math.cos(lad(i, k)), 2), round(NASHIM + TOP_Y, 2), round(z + TOP_R * math.sin(lad(i, k)), 2)]) for i, (x, z) in enumerate(LAMPS) for k in range(4)]      # the second one, toward the middle and the east, is Elazar's: one sees it from the gallery
 for i, q in enumerate(LADDERS): solid(f"ladder{i}", q["foot"][0] - .3, q["foot"][0] + .3, q["foot"][2] - .3, q["foot"][2] + .3, NASHIM, NASHIM + 2)
 # the town below, only roofs and courtyards, falling to the south: O. By night a light stands in every courtyard (Sukkah 5:3)
 def _house():
@@ -228,7 +229,7 @@ cam("nikanor_free", "one step on: nothing in between any more", (AZE + .4, YIS +
 cam("night", "the women's court by night, from the eastern gallery, over the rail", (129.75, 9.3, 1.2), (80, 14.5, 0), 62, ua=(80, 18, 0), ufov=61, by=1)
 cam("gold", "she bends down to the gold plates on the twelve steps", (bx1 + 2.7, NASHIM * .5 + .75, 1.7), (bx1 + 1.0, NASHIM * .62, 5.6), 50, ufov=46)
 cam("ladder_day", "up a ladder, all the way to the top", (LADDERS[1]["foot"][0] + 2.6, NASHIM + 1.2, LADDERS[1]["foot"][2] + 3.4), (LAMPS[0][0], NASHIM + 15, LAMPS[0][1]), 66, ufov=62)
-cam("ladder_night", "from the gallery: Elazar on his ladder, the second", (129.75, 9.3, 1.2), (LAMPS[0][0] + 2.6, NASHIM + 11.5, LAMPS[0][1] + 2.6), 40, ufov=40, by=1)
+cam("ladder_night", "from the gallery: Elazar on his ladder, the second", (129.75, 9.3, 1.2), (LAMPS[0][0] + 2.2, NASHIM + 11.5, LAMPS[0][1] + 3.6), 40, ufov=40, by=1)
 cam("city", "out on the broad stairs by night: every roof, every courtyard, all the way down the hill", (GX - 20, SILL + 2.0, SOUTH + 6), (-250, 1, 370), 44, ua=(-250, 4, 380), ufov=44, by=1)
 cam("night_low", "among the people, up at the lampstands and the fifteen steps", (NSE - 12, NASHIM + 1.4, 5), (wx0, NASHIM + 14, -2), 60, ufov=58, by=1)
 # ═ the crowd: areas, and ways left free ═ y null = by the ground (stairs). n = how many when it's full
@@ -273,8 +274,12 @@ def finish():
     lim = lambda x, y_, z, yt: math.degrees(math.atan2(yt - y_, x)); eye = 1.25
     print(f"House: front {2*uw:.1f} x {Y(116)-KOH:.1f} m over its court; top {Y(116):.1f} over the great court. In the gate: {AZE-UF:.1f} m from the front, top {lim(AZE+T*.5-UF, YIS+eye, 0, Y(116)):.0f} degrees up. From the back of the women's court: top {lim(NSE-5-UF, NASHIM+eye, 0, Y(116)):.0f}, wall {lim(NSE-5-AZE-T, NASHIM+eye, 0, TOPN+.7):.0f}. At the steps: top {lim(wx0+Z(13.5)+1.2-UF, NASHIM+eye, 0, Y(116)):.0f}, wall {lim(Z(13.5)+1.2, NASHIM+eye, 0, TOPN+.7):.0f}. Coming out: top {lim(OUT_Z-3-uw, eye, 0, Y(116)):.0f}, on the last stair {lim(FOOT_Z-uw, FOOT_Y+eye, 0, Y(116)):.0f} against the edge {lim(FOOT_Z-OUT_Z, FOOT_Y+eye, 0, 0):.0f}")
     ey = YIS + eye; ex = AZE + T * .5; edge = max((KOH + Y(9) - ey) / (ex - A1 + X(3)), (KOH + Y(9) - ey) / (ex - A0 - X(2))); see = ey + edge * (ex - UF); print(f"In the gate, over the altar: one sees the opening from {(see - HEI) / Y(40) * 100:.0f} % of its height up; of the inner doorway (20 of 40 amos high, 16 farther) from {(ey + edge * (ex - UB) - HEI) / Y(20) * 100:.0f} % up; north of the altar, from amah 7 to 10, all of it")
+    a_ = 1.25 / math.sqrt(2); beyond = TOP_R - .3 * math.tan(math.radians(LEAN)) - a_; d0 = math.hypot(a_, beyond); print(f"Elazar pours: the nearest point of the rim, at its height, lies {a_ * (1 - .95 / d0) * 100:.0f} cm to the side of the ladder's middle and {beyond * (1 - .95 / d0) * 100:.0f} cm beyond it; 50 cm to the side it's {(beyond - math.sqrt(.95 ** 2 - (a_ - .5) ** 2)) * 100:.0f} cm beyond")
+    for q in LADDERS:      # their feet: off her way, out of the dancers' ring, not in a wall, not in each other
+        x, _, z = q["foot"]; hit = [b["id"] for b in SOL if abs(x - b["x"]) < b["w"] / 2 + .25 and abs(z - b["z"]) < b["d"] / 2 + .25 and b["y"] < NASHIM + 1 and b["y"] + b["h"] > NASHIM + .2 and b["id"] != f"ladder{LADDERS.index(q)}"]
+        if abs(z) < 2.3 or math.hypot(x - DANCE["x"], z) < DANCE["r"] or hit: bad.append(f"ladder {LADDERS.index(q)} at {x} {z}: {hit or 'in the way'}")
     size = write_glb(os.path.join(OUTDIR, "shapes.glb")); print("\n".join(bad) or "she walks from the plaza to Nikanor's gate, always on ground, through no wall")
-    json.dump(dict(about="The mount: ground, walls to bump into, spots, cameras. Metres, x east, z south, y up, 0,0,0 = the great court's floor under the Kodesh HaKodashim. Measures changed on purpose. Made by 2-jerusalem/mount.py", zones=ZONES, solids=SOL, throng=THRONG, aisles=AISLES, dance=DANCE, ladders=LADDERS, ladder=dict(lean=LEAN, rung=RUNG, wide=WIDE, bowls="1.25 m from the middle of the stand, toward x+, z+, x-, z-"), spots=SP, cams=CAMS, at={k: [round(q, 2) for q in v] for k, v in EMPTY.items()}, colors=COLOR), open(os.path.join(OUTDIR, "mount.json"), "w"), separators=(",", ":"))
+    json.dump(dict(about="The mount: ground, walls to bump into, spots, cameras. Metres, x east, z south, y up, 0,0,0 = the great court's floor under the Kodesh HaKodashim. Measures changed on purpose. Made by 2-jerusalem/mount.py", zones=ZONES, solids=SOL, throng=THRONG, aisles=AISLES, dance=DANCE, ladders=LADDERS, ladder=dict(lean=LEAN, rung=RUNG, wide=WIDE, bowls=[[[round(x + 1.25 * math.cos(lad(i, k) + math.pi / 4), 2), round(NASHIM + Y(50), 2), round(z + 1.25 * math.sin(lad(i, k) + math.pi / 4), 2)] for k in range(4)] for i, (x, z) in enumerate(LAMPS)], bowl_radius=.95), spots=SP, cams=CAMS, at={k: [round(q, 2) for q in v] for k, v in EMPTY.items()}, colors=COLOR), open(os.path.join(OUTDIR, "mount.json"), "w"), separators=(",", ":"))
     os.makedirs(JSDIR, exist_ok=True); open(os.path.join(JSDIR, "cams.js"), "w").write("// Made by 3d/docs/story/places/2-jerusalem/mount.py: don't edit.\nexport default " + json.dumps(CAMS, separators=(",", ":")).replace("},{\"id", "},\n    {\"id") + ";\n")
     print("court:", court()); print("far:", far()); print(len(ZONES), "floors", len(SOL), "solids", len(SP), "spots", len(CAMS), "cams", size)
 def far():
