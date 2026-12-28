@@ -71,7 +71,8 @@ After the good part of a chapter the player can name each main person, say one f
 Two makers built the `walls` scene separately; the owner asked for the best and for the weaker one to be stopped and told why.
 
 - **Goes on: `ci/story-fun-water`** (from zero; wave code ported from Ultra Water, MIT, notice in `sea/NOTICES.md`). A real night, deep water, wet ground that mirrors people and walls, people seen behind the water.
-- **Stopped: `ci/story-fun-look`** (head 6725a441c). Lost on even gold flecks, light on the clothes that looked like cracks, a pixelated crest. Its big calm hollow, the streaks along the curl, the rounded white lip and the calm light are taken over; don't merge the branch itself again.
+- **Not taken as a whole: `ci/story-fun-look`** (head 6725a441c). Lost on even gold flecks, light on the clothes that looked like cracks, a pixelated crest. Don't merge the branch itself again.
+- **Its maker brings its strengths into the winner** (owner, same day: "have the first version agent work on what was good on version 1 and integrate it into version 2"): the big calm hollow, the streaks along the curl, the rounded white lip, the calm light. Branch `ci/story-fun-wave`, files `sea/swell.js` and `sea/flow.js` only; everything else in `sea/` is `ci/story-fun-water`.
 - **The water is held:** slow and heavy, one broad glow that follows the fire, no flicker. Look at a strip of 6 frames a second, not only at a still.
 - **How high:** the front wave is 20 to 30 m, so that its crest can be seen on an upright phone; higher water rises behind it. The sources' height (about 290 m) stands on "Where this comes from", with one honest sentence that ours in front is lower.
 
