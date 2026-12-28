@@ -86,7 +86,7 @@ export const good = {
             { sound: "bread-cut" }, { wait: 0.9 }, { hidden: "honey" }, { drop: "half1", at: "loaf_l" }, { drop: "half2", at: "loaf_r" }, { wait: 1.2 }, { carry: "half1" }, { say: ["shimon", "Here. Half for the potter, and half for me. Tell your father it's all right."] }, { fade: "out", secs: 0.7 },
             // (back in the shop)
             { place: "her", at: "her_shop" }, { cam: SHOP, secs: 0 }, { fade: "in", secs: 0.6 }, { quiet: true }, { say: ["her", "He gave half of it back! He kept the other half."] }, { say: ["mother", "Chananyah, go over and say thank you."] }, { face: "father", to: "shimon_door" }, { cam: { from: [5.6, 1.5, -3.6], at: [4.0, 1.35, 0.4], fov: 44, hide: ["her"], up: { from: [5.7, 1.55, -4.0], fov: 52 } }, secs: 0 }, { wait: 1.2 }, { walk: "father", to: [4.2, -1.45, 340], speed: 0.6 }, { wait: 1.8 }, { face: "father", to: "her" }, { wait: 0.6 },
-            { say: ["father", "…We'll be late. Everybody get ready! We're going up!"] }, { hidden: "half1" }, { fade: "out", secs: 1 }, { to: "yard" }],
+            { say: ["father", "…We'll be late. Everybody get ready! We're going up!"] }, { hidden: "half1" }, { fade: "out", secs: 1 }, { to: "up" }],
     },
     // ── 7. Our own lamp ──  (5, going up, and 6, the ladder, come between, when the mount is there)
     yard: {

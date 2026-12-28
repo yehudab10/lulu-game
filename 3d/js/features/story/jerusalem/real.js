@@ -16,7 +16,7 @@ const DYES = { shimonold: { main: "#6e5f52" } };
 /** seen from some metres away only: the potter through the window, the maid at the big house. The coarse body, without the picture of its folds */
 const FAR = ["shimonpots", "maid"];
 /** What their day has left on them, scene by scene (places/2-jerusalem/people.md): hands up to the elbow [color, how much, oil]: flour, oil from the lamps, soot; heads: a cloth wound round the head */
-const FLOUR = ["#e9dfca", 0.8], OIL = ["#000", 0, 0.9], HANDS = { flour: { her: FLOUR }, bread: { her: FLOUR }, yard: { elazar: OIL }, lamps: { elazar: OIL }, loaf: { tall: ["#1c1816", 0.92] } }, HEADS = { elazar: { tall: "cloth" }, thin: { grown: "cloth", oldman: "cloth" } };
+const FLOUR = ["#e9dfca", 0.8], OIL = ["#000", 0, 0.9], HANDS = { flour: { her: FLOUR }, bread: { her: FLOUR }, yard: { elazar: OIL }, lamps: { elazar: OIL }, loaf: { tall: ["#1c1816", 0.92] }, oil: { elazar: OIL } }, HEADS = { elazar: { tall: "cloth" }, thin: { grown: "cloth", oldman: "cloth" } };
 // (scene 9: Mother tears her dress in the courtyard, Shappira hers on the roof; Miriam's is torn when one sees her again. It stays so to the end; Yose's shirt stays whole.) Over it: Father's mantle in the sukkah, Mother's cloak on whoever goes
 const LAST = ["after", "nine", "lid", "below", "hollow", "field", "morning"], TORN = { mama: ["loaf", "ground", ...LAST], grown: LAST, miri: LAST }, GOES = { grown: "cloak", miri: "cloak" }, OVER = { lamps: { father: "mantle" }, below: GOES, hollow: GOES, field: GOES, morning: GOES };
 const worn = (scene, id, p, facts = {}) => { const a = p.actor; if (!a || !a.p) return p; const h = (HANDS[scene] || {})[id]; if (a.p.hands && (h || a.stained)) { a.p.hands(...(h || [null])); a.stained = !!h; }          /* (the potter's clay is his own) */ if (a.p.head) a.p.head((HEADS[scene] || {})[id] || null); const torn = (TORN[id] || []).includes(scene) || !!facts["torn_" + id]; if (a.p.tear && (torn || a.torn)) { a.p.tear(torn ? 1 : 0); a.torn = torn; } const over = (OVER[scene] || {})[id] || null; if (a.p.over && (over || a.p.overName)) a.p.over(over); return p; };
@@ -77,6 +77,15 @@ const OUTSIDE = {
     hollow: { piece: "bank", lights: { out: 0 } },
     field: { piece: "field", lights: { field: 0, first: 0 } },
 };
+/** HAR HABAYIS (jerusalem2/mount.js, scenes 5 and 6): the place, its light, its thousands and its picture are look/mount.js; the few with a name stand in it, in the same light. */
+const HILLS = { hill: { piece: "mount", night: false, lights: ["hillday", "hillgold", "hilldark"], shod: ["up"], littles: { babe: ["yose1", 0] } }, hillnight: { piece: "night", night: true, lights: ["hillnight"], shod: [], littles: { babe: ["yose1", 0] } } };
+async function onTheMount(gray, set) {
+    const S = HILLS[set], { dressed, drawMount } = await again(() => import("../mountwalk/dressed.js")), moments = {}, lights = {}; for (const k of S.lights) { const g = { lamps: [], exposure: 1, ...gray.lights[k] }; moments["jo_" + k] = own(g); lights[k] = { a: "jo_" + k, span: 9, behind: g.sky, lamps: S.night ? [{ at: [94.6, 5, -2.6], color: "#ffb766", k: 5, reach: 5, flicker: 0.12, flame: false }] : glowing(g, 0.6) }; }
+    const K = lookFor({ cast: inSet(gray.script, gray.real.scenes, set, { ...PEOPLE.young, ...(S.night ? { elazar: "elazaroil" } : {}) }), gaits: GAITS, dyes: DYES, surf: "surf/jerusalem", things: null, littles: S.littles, stand: somebody, thing: id => THINGS[id](), indoor: "#808080", flat: true, moments, lights }), dark = () => K.lightIs === "hilldark"; let lit = null;
+    const paint = (s, c) => { const root = s.children.find(o => o.visible && o.userData.mount), q = root && root.userData.mount; if (q && lit !== K.lightIs + root.id) { lit = K.lightIs + root.id; if (!dark()) q.m.moment(); } /* (a small light goes up with Elazar, so that one finds him) */ if (S.night && q && K.lit && K.lit[0]) { const e = c.position, l = K.lit[0], n = K.look.people ? K.look.people.filter(p => p.obj.visible && p.obj.position.distanceTo(e) < 5.5) : [], o = !n.length && q.up && q.up.a.obj.position; /* (and close by: somebody next to them holds a lamp) */ if (o) l.p.set(o.x + 1.5, o.y + 1.9, o.z + 1.3); else if (n.length) { const m = n.reduce((a, p) => a.add(p.obj.position), new THREE.Vector3()).multiplyScalar(1 / n.length); l.p.set(m.x + (e.x - m.x) * 0.62, e.y + 0.35, m.z + (e.z - m.z) * 0.62); } else l.p.set(0, -99, 0); } s.background = null; drawMount(K.renderer.r, s, c); };
+    return { ...gray, isReal: set, script: here(gray.script, S.piece), pieces: { people: K.people(undefined, { far: FAR }), [S.piece]: K.plain(dressed(S.night, { files: ["../mountwalk/mount.json"] }), { lamps: S.night ? 1 : 0 }) }, start: K.start, light: K.light,
+        person: (spec, x) => { const p = K.person(spec, x), at = x && x.G && x.G.sceneIs; if (p.actor && p.shoes) p.shoes(S.shod.includes(at)); return worn(at, spec.id, p, x && x.G && x.G.facts); }, thing: (id, d) => K.thing(id, d), crowd: null, draw(r, s, c) { if (K.look) { for (const o of ["sky", "dust", "smoke", "flames"]) if (K.look[o]) K.look[o].visible = false; K.look.paint = paint; } r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; K.draw(r, s, c); }, end: K.end, look: K };
+}
 /** The script as this look can show it: the next scene's piece is fetched ahead only when it belongs to the same look */
 const here = (script, piece) => ({ ...script, scenes: Object.fromEntries(Object.entries(script.scenes).map(([k, q]) => [k, q.next && q.next !== piece ? { ...q, next: undefined } : q])) });
 function outside(gray, set, LIGHT) {
@@ -109,6 +118,7 @@ function town(parts, near) {
 }
 const LINE = { shut: "#fff6e2", jar: "#6f84bd", dark: "#4c5670", embers: "#7a5a3c", room: "#4a4038" };
 export async function real(gray, set) {
+    if (HILLS[set]) return onTheMount(gray, set);
     if (OUTSIDE[set]) return outside(gray, set, (await again(() => import("../look/town.js"))).LIGHT);
     const S = SETS[set], CAST = inSet(gray.script, gray.real.scenes, set, S.open === "good" ? PEOPLE.young : PEOPLE.old), home = gray.pieces.home; let now = null, wash = null, sets = null, glow = null;
     const K = lookFor({ cast: CAST, gaits: GAITS, dyes: DYES, surf: "surf/jerusalem", things: null, stand: somebody, thing: id => THINGS[id](), ...S });

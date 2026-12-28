@@ -1,0 +1,22 @@
+// Story Mode, chapter 2 told the second time, scenes 5 and 6 (features/story/jerusalem2/mount.js on ../mountwalk/dressed.js): on Har HaBayis among thousands. What only these scenes have: nobody of the thousands stands between a held camera
+// and the family; everybody bows at the same moment and gets up again, and those who serve don't; from the gallery one finds Elazar, he climbs faster while she holds her breath, and nobody has to; the four lampstands are lit one after another.
+module.exports = {
+  name: "storygoingup", viewport: { width: 844, height: 390 }, query: "&story=1", save3d: { settings: { quality: "low" } },
+  async run(t) {
+    const K = require("../lib/story.js")(t), J = async e => JSON.parse(await K.L(e)), open = async s => { await K.open(`&map=jerusalem2&scene=${s}`, null); await K.bot(); await K.L(`(__bot.menu = false, 1)`); }, M = `__story.G.piece.root.userData.mount`;
+    // ── by day ──
+    await open("up"); await K.play(`/Sandals off/.test(__story.talk.text)`, "at the foot of the steps", 60); await K.step(6, 1); await K.shot("foot");
+    const R = await J(`(() => { const G = __story.G, c = G.camera.cam.position, q = ${M}, own = [G.her, ...G.folk.values()], far = Math.max(...own.map(f => Math.hypot(f.x - c.x, f.z - c.z))), d = own.map(f => [f.x - c.x, f.z - c.z]); let n = 0, between = 0; for (const p of q.t.all) { if (!p.F || p.away || p.hide) continue; n++; for (const [x, z] of d) { const L = Math.hypot(x, z), a = ((p.x - c.x) * x + (p.z - c.z) * z) / L, b = Math.abs((p.x - c.x) * z - (p.z - c.z) * x) / L; if (Math.abs(p.y - G.her.y) < 2 && a > 0 && a < L - 0.3 && b < 0.3) between++; } } return JSON.stringify([n, between, q.t.all.length]); })()`);
+    t.check("thousands are there, some hundred are drawn, and nobody stands before the family", R[2] > 2000 && R[0] > 100 && R[1] === 0, JSON.stringify(R));
+    await K.play(`!__story.G.her.p.shod && /money on you/.test(__story.talk.text)`, "sandals off", 60);
+    await open("gate"); await K.play(`__story.G.facts.set_bow === 1`, "a trumpet", 260); await K.step(60, 20); const B = await J(`(() => { const t = ${M}.t, L = t.all.filter(p => p.F); return JSON.stringify([t.bowed, L.filter(p => p.F.lean > 2.9).length, L.filter(p => /^(kohen|levi)/.test(p.kind) && p.F.lean > 2).length, L.length]); })()`); await K.shot("bow");
+    t.check("everybody down to the ground at once; those who serve go on serving", B[0] === 1 && B[1] > 20 && B[2] === 0, JSON.stringify(B)); await K.play(`/squashed/.test(__story.talk.text)`, "up again", 60); await K.step(30, 10); t.check("and they stand again", await K.L(`${M}.t.bowed === 0 && ${M}.t.all.every(p => !p.F || p.F.lean < 2)`));
+    // ── by night ──
+    await open("rail"); await K.play(`/There he is/.test(__story.talk.text)`, "Elazar, whether one looks for him or not", 90); await K.shot("found"); t.check("it's dark, nobody has lit anything", await K.L(`${M}.m.lit.every(v => v === 0)`), await K.L(`JSON.stringify(${M}.m.lit)`));
+    await K.play(`/^Hold your breath/.test(__story.G.offered || "")`, "hold your breath", 90); const climb = down => J(`(async () => { const a = __story.G.climbed; for (let i = 0; i < 90; i++) { __btn(0, ${down}); await __story.step(1, -1); } __btn(0, 0); return JSON.stringify(__story.G.climbed - a); })()`); const lazy = await climb(0), held = await climb(1);
+    t.check("he goes on without her, too, and faster when she holds her breath", lazy > 0.01 && held > lazy * 1.8, JSON.stringify([lazy, held])); await K.play(`/halfway/.test(__story.talk.text)`, "halfway", 60); await K.step(4, 1); await K.shot("halfway");
+    await K.play(`__story.at === "jerusalem2/lamps" && __story.fade < 0.1`, "at the top", 120); const L = await J(`(async () => { const all = []; for (let i = 0; i < 260; i++) { await __story.step(1, -1); all.push(${M}.m.lit.map(v => +v.toFixed(2))); } return JSON.stringify(all.filter((_, i) => i % 26 === 25)); })()`);
+    t.check("the four of them catch one after another, his first", L.some(v => v[0] > 0.2 && v[3] === 0) && L.every(v => v[0] >= v[1] && v[1] >= v[2] && v[2] >= v[3]) && L[L.length - 1].every(v => v === 1), JSON.stringify(L)); await K.play(`/EIGHT/.test(__story.talk.text)`, "eight torches", 60); await K.shot("torches");
+    t.check("no trouble, inside the budget", await K.L(`!__story.T.trouble && !__story.T.err && !__story.T.over.length && !__story.T.slips.length`), await K.L(`JSON.stringify([__story.T.trouble, String(__story.T.err || ""), __story.T.over, __story.T.slips.map(String), __story.T.most])`));
+  },
+};

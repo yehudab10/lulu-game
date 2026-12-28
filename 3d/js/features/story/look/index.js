@@ -25,7 +25,7 @@ export const TIERS = {
 };
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** small ones: their own body throws their shadow, no second one is fetched for it */
-const LIGHT = new Set(["yose1", "maid", "oldman"]);
+const LIGHT = new Set(["yose1", "maid", "oldman", "kohen", "torchman", "levi"]);
 export async function makeLook(renderer, { tier = "medium", base = "assets/story/", width = innerWidth, height = innerHeight, ratio = devicePixelRatio, fov = 38, scene = null, own = true, surf = "surf/surf", things = "things/things", late = false, /* nothing over the finished picture: for places that bring their own */ flat = false } = {}) {
     LATE.on = late;
     const T = flat ? { ...TIERS[tier], post: false, dof: false } : TIERS[tier], S = scene || new THREE.Scene(), cam0 = new THREE.PerspectiveCamera(fov, width / height, .08, 260), pr = Math.min(T.ratio, ratio), keep = { ratio: renderer.getPixelRatio(), cs: renderer.outputColorSpace, auto: renderer.autoClear, tone: renderer.toneMapping, size: renderer.getSize(new THREE.Vector2()) }; if (own) { renderer.setPixelRatio(pr); renderer.setSize(width, height, false); } const buf = renderer.getDrawingBufferSize(new THREE.Vector2()), pw = own ? width * pr | 0 : buf.x, ph = own ? height * pr | 0 : buf.y; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping;
@@ -50,6 +50,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
         /** the picture alone (somebody else moves the people). here = the place whose air they stand in */
         draw(here, dry, dt = 1 / 30) {
             const cam = L.camera, c = focus; if (!own) { const p = people.find(a => a.obj.visible); if (L.center) focus.copy(L.center); else if (p) focus.copy(p.obj.position); tick(dt); } if (here) for (const a of [...people, ...L.beasts]) if (a.obj.visible) a.p.lightAt(here, dt || 1, a.isLamb ? .4 : 1.1); for (const c of crowds) c.update(dry ? 0 : dt, here); caps(people); S.updateMatrixWorld(); cam.updateMatrixWorld(); for (const a of [...people, ...L.beasts]) if (a.obj.visible) a.p.film(cam); flames.userData.sync(); dust.userData.sync(cam); smoke.userData.sync(dry ? 0 : dt, cam);
+            /* (a place with a sun and a picture of its own, look/mount.js: it draws everybody) */ if (L.paint) { if (!dry) L.paint(S, cam); return; }
             const l = L.shadowLamp || lampList[0]; if (T.once) { if (stale) { const all = [...people, ...L.beasts]; /* (whoever the camera has sent out of the picture stays out) */ const were = all.map(a => a.obj.visible); all.forEach(a => a.obj.visible = false); sh.render(S, v(0, 0, 0), { span: 9 }); all.forEach((a, i) => a.obj.visible = were[i] && !a.hidden); stale = false; } U.uLampShadowOn.value = 0; } else sh.render(S, c, { span: L.span || span, far: true, lamp: T.lampShadow && l && l.on > .02 ? L.shadowFrom || l.p : null, lampAt: L.lampAt || v(c.x, .9, c.z) }); if (dry) return;
             if (post) { post.u.focus.value.z = T.dof ? L.blur : 0; post.render(S, cam); } else { renderer.setRenderTarget(null); renderer.clear(); renderer.render(S, cam); }
         },
