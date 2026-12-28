@@ -2,10 +2,11 @@
 ids.json = node scripts/story/check.mjs jerusalem2 --lines  → outdir/v2-<scene>.mp3 + .json"""
 import sys,os,json,subprocess,collections; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode=True; from voice import *; from importlib import import_module; V=import_module('v2-lines')
 ids,md,src,out=sys.argv[1:5]; only=sys.argv[5:]; os.makedirs(out,exist_ok=True); T=V.table(md); by=collections.defaultdict(list); [by[V.J.n(t['text']).__repr__()].append(t) for t in T]
-NUMS=dict(flour=1,bread=1,roof=2,errand=3,street=3,wrong=3,goat=4,yard=7,door=8,thin=9,elazar=10,knocking=11,three=11,again=12,loaf=12,lid=14,below=15,hollow=15,field=15,morning=15)
+NUMS=dict(up=5,court=5,round=5,gold=5,gate=5,boy=5,rail=6,lamps=6,oil=6,city=6,flour=1,bread=1,roof=2,errand=3,street=3,wrong=3,goat=4,yard=7,door=8,thin=9,elazar=10,knocking=11,three=11,again=12,loaf=12,lid=14,below=15,hollow=15,field=15,morning=15)
 WHO=dict(her='SHAPPIRA',miriam='MIRIAM',miri='MIRIAM',father='ABBA',mother='IMA',mama='IMA',yose='YOSE',shimon='SHIMON',oldshimon='SHIMON',potter='THE POTTER',elazar='ELAZAR',tall='ELAZAR',oldman='THE OLD MAN',lulu='LULU',maid='THE MAID',roofman='A MAN ON THE ROOF',two2='A MAN OUTSIDE')
 ROOM=room(.34,4.,3000,12,.5)[:,0]; CELLAR=room(.62,3.2,2400,13,.6)[:,0]; DRAIN=room(1.0,2.2,1900,14,.7)[:,0]; COURT=street(5)[:,0]
-IR={**{s:(ROOM,.22) for s in('flour','bread','errand','goat','door','elazar','again','loaf')},'three':(CELLAR,.25),'lid':(CELLAR,.16),'below':(DRAIN,.35),'yard':(COURT,.12),'street':(COURT,.10),'wrong':(COURT,.10)}; LOW={'door':-1,'elazar':-2,'knocking':-3,'three':-3,'again':-2,'loaf':-2,'lid':-3,'below':-4,'hollow':-5,'field':-2,'yard':-1}
+OPEN=room(1.3,26,3000,31,.9)[:,0]
+IR={**{s:(OPEN,.12) for s in('court','round','gold','gate','boy','rail','lamps','oil')},'up':(DRAIN,.10),**{s:(ROOM,.22) for s in('flour','bread','errand','goat','door','elazar','again','loaf')},'three':(CELLAR,.25),'lid':(CELLAR,.16),'below':(DRAIN,.35),'yard':(COURT,.12),'street':(COURT,.10),'wrong':(COURT,.10)}; LOW={'door':-1,'elazar':-2,'knocking':-3,'three':-3,'again':-2,'loaf':-2,'lid':-3,'below':-4,'hollow':-5,'field':-2,'yard':-1}
 def trim(x): e=env(x,100); d=20*np.log10(e+1e-6); on=np.where(d>max(d.max()-40,np.percentile(d,8)+7))[0]; return x[max(0,on[0]*480-int(.06*SR)):min(len(x),(on[-1]+1)*480+int(.14*SR))]
 S=collections.OrderedDict(); [S.setdefault(l['scene'],collections.OrderedDict()).setdefault(l['id'],l) for l in json.load(open(ids))]; tot=0
 for s,L in S.items():
