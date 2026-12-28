@@ -63,7 +63,7 @@ void main() {
     /* a few pieces are set a hand deeper, and here and there one is crooked (Uri looks for it) */
     float sunk = step(.90, h3) * min(kx, ky) * smoothstep(40., 18., vD), skew = step(.955, h2) * min(kx, ky); vec2 lead = vec2(dot(V, S), dot(V, B)) / max(-dot(V, N), .12) * .16, past = ed - lead * sg; float reveal = sunk * max(smoothstep(.0, -.03, past.x), smoothstep(.0, -.03, past.y)); lean = mix(lean, (vec2(h1, h3) - .5) * vec2(.9, .5), skew);
     float wedge = skew * smoothstep(.02 + fwidth(q.y), .0, ed.y - .15 * (sg.x < 0. ? ed.x : sz.x - ed.x) / sz.x) * step(0., sg.y);
-    vec2 tilt = lean + round_ * .55 + sway * .16 + (rough * .10) * ky; vec3 n = normalize(N + S * tilt.x + B * tilt.y); if (dot(n, V) > -.02) n = normalize(n - V * (dot(n, V) + .02));
+    /* (seen along the wall, an edge that turns away would mirror nothing but the dark) */ round_ *= smoothstep(.06, .62, -dot(N, V)); vec2 tilt = lean + round_ * .55 + sway * .16 + (rough * .10) * ky; vec3 n = normalize(N + S * tilt.x + B * tilt.y); if (dot(n, V) > -.02) n = normalize(n - V * (dot(n, V) + .02));
     float cosv = clamp(-dot(n, V), 0., 1.), F = .02 + .98 * pow(1. - cosv, 5.); vec3 r = refract(V, n, .752); vec3 q0 = vec3(q, 0.), rr = vec3(dot(r, S), dot(r, B), max(-dot(r, N), .25)), go = rr / rr.z;
     /* the light on its way through it */
     
@@ -99,8 +99,8 @@ void main() {
     col = mix(col, mir, F); col += uKey * pow(max(dot(M, uKeyDir), 0.), 60.) * .55 * up;
     /* THE JOINTS: nothing lies between the pieces. One edge bends the light toward us and is a thread of brightness, the other bends it away and is only a little deeper green; from close by both are as wide as a finger and soft, and they come and go */
     { vec2 w2 = max(vec2(.016), vec2(fwidth(q.x), fwidth(q.y)) * 1.1), e2 = max(vec2(.075, .060), w2 * 2.); vec2 thread = (1. - smoothstep(vec2(0.), w2, ed)) * vec2(kx, ky), soft_ = (1. - smoothstep(vec2(0.), e2, ed)) * vec2(kx, ky); float seen = smoothstep(.30, .62, texture2D(uN, q * vec2(.071, .093) + .2).r), sideX = dot(S * sg.x, uKeyDir) > 0. ? 1. : 0., lit = max(soft_.x * sideX, soft_.y * step(0., sg.y)), dim = max(soft_.x * (1. - sideX), soft_.y * step(sg.y, 0.));
-      vec3 inner = uFire * drink(2.5 + e0 * .45) * up; col *= 1. - .20 * dim * (.4 + .6 * seen); col += (col * .55 + inner * .030) * lit * (.25 + .75 * seen); col += (col * .5 + inner * .055 * (.3 + h2)) * max(thread.x, thread.y) * seen * (.35 + .65 * lit);
-      /* the side of a piece that is set deeper: one looks into its thickness */ col = mix(col, col * .55 + inner * .085 * (.5 + h1), reveal * .8); col += inner * .11 * wedge; col = max(col, inner * .020 * max(soft_.x, soft_.y)); }
+      vec3 inner = uFire * drink(2.5 + e0 * .45) * up; col *= 1. - .10 * dim * (.4 + .6 * seen); col += (col * .55 + inner * .030) * lit * (.25 + .75 * seen); col += (col * .5 + inner * .055 * (.3 + h2)) * max(thread.x, thread.y) * seen * (.35 + .65 * lit);
+      /* the side of a piece that is set deeper: one looks into its thickness */ col = mix(col, max(col * .85, vec3(.004, .020, .018)) + inner * .17 * (.6 + h1), reveal * .85); col += inner * .11 * wedge; { float m_ = max(thread.x, thread.y) * (.15 + .85 * seen); col = max(col, mix(col, uFire * drink(9.) * .040 * (.4 + 1.1 * seen) * (.35 + .65 * up), m_)); } }
     /* where it stands on the ground it's dark and wet */ col *= mix(.45, 1., smoothstep(0., .5, q.y)) ;
     gl_FragColor = vec4(develop(haze(max(col, 0.), vW, vD)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; }`;
 /** the sea before it stands: black waves, close to the eye; what is left of it on the way grows shallow and clear */
