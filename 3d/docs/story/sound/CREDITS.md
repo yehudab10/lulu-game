@@ -98,6 +98,8 @@ The awl going through, the air of the street and of the room, the flame, the two
 
 - Chapter 2's voices: Qwen3-TTS 1.7B VoiceDesign and Base (Apache 2.0), from written descriptions (`make/jerusalem-voices.py`); some made younger, older, higher or lower with the WORLD vocoder (pyworld, MIT). No recording of a person was used as a model for them.
 
+- `compare/` (ours), the new kitchen lines and the three samples for the open game: Qwen3-TTS as above (`make/family-voices.py`, `make/open-voices.py`), no recording as a model. The tune: `make/tune.py`, computed; its melody was written down from the Suno piece `the-thread.mp3`.
+
 ## Picture
 
 The scene of `look/corner.html`, drawn again by the look's own code with mouths that follow the voices. Its credits: `3d/blender/story/base/CREDITS.md`.

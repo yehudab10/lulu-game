@@ -2,9 +2,9 @@
 
 *28 December. The owner about the open game: "maybe for occasional things… stuff that matter more. Like only necessary things really. Or maybe things that would sound better than the current Suno sounds." So this is short on purpose. **Nothing goes into the game before the owner has heard the samples.***
 
-How it would work: the words stay on the screen; a line is fetched only where it's needed (today one file with all 60 lines, 1.3 MB, is loaded at the first tap); no voice for the mother in trailers; no put-on accents; nobody's real voice; nothing in Dina's mode; sound off = as now. No new pop-up anywhere.
+How it would work: the words stay on the screen; a line is fetched only where it's needed (today one file with all 62 lines, 1.3 MB, is loaded at the first tap); no voice for the mother in trailers; no put-on accents; nobody's real voice; nothing in Dina's mode; sound off = as now. No new pop-up anywhere.
 
-How the present lines were measured: all 60 of `assets/voice/lines.mp3`, one by one, with the measure for speech quality the story uses (1 to 5; the story's good lines have 3 to 3.4), and with a recognizer. **By measure, not by ear.** Some of them are roughened on purpose (megaphone, telephone, loudspeaker), and the measure takes that for bad quality; the words that aren't understood count more.
+How the present lines were measured: all 62 of `assets/voice/lines.mp3`, one by one, with the measure for speech quality the story uses (1 to 5; the story's good lines have 3 to 3.4), and with a recognizer. **By measure, not by ear.** Some of them are roughened on purpose (megaphone, telephone, loudspeaker), and the measure takes that for bad quality; the words that aren't understood count more.
 
 ## Present lines ours would beat
 
@@ -29,4 +29,8 @@ Nine, not ten: I found no tenth that's necessary. **The music I'd leave alone.**
 
 ## Three samples
 
-`3d/docs/next/voices-open-game/`: `1-car.mp3` (now, then ours), `5-judge.mp3`, `6-rocket.mp3`.
+In `3d/docs/next/voices-open-game/`, voices made from a written description (`story/sound/make/open-voices.py`):
+
+- `1-car.mp3`, 23 seconds: the five present lines, a small *tk*, then ours (from 0:13). By measure 3.5, the present ones 1.4 to 1.7.
+- `5-judge.mp3`, 14 seconds: today's "Not guilty.", then the three verdicts (from 0:03). Dry, fed up, a woman's low voice; a man's is as easy if that fits the figure better.
+- `6-rocket.mp3`, 17 seconds: the count and the sentence. In the game each number would sit on its own second.
