@@ -11,8 +11,8 @@ for k, q in Q.items():
     r, w = rgb * a[..., None], a.copy()
     for s in (2, 4, 8, 16, 32, 64): b = cv2.GaussianBlur(rgb * a[..., None], (0, 0), s); c = cv2.GaussianBlur(a, (0, 0), s)[..., None]; r = np.where(w[..., None] < .5, b / (c + 1e-5), r); w = np.where(c[..., 0] > .02, 1, w)
     keep = np.where(a[..., None] > .5, rgb, r); put(k, (keep / (1 + .30 * keep)) ** (1 / 2.2), a, q)
-w = cv2.imread(os.path.join(src, "p-sunrise-when.png"), 0)
-if w is not None: w = cv2.resize(w, (512, 384), interpolation=cv2.INTER_AREA) / 255.; put("when", np.dstack([w] * 3), np.ones_like(w), 80, 10)
+w = cv2.imread(os.path.join(src, "p-sunrise-when.png"))
+if w is not None: w = cv2.resize(w, (1024, 768), interpolation=cv2.INTER_AREA)[..., ::-1] / 255.; put("when", w[..., ::-1], np.ones(w.shape[:2]), 90, 10)          # red = how much sun, green = when
 def tile(n, c, seed, oct=6):      # noise that repeats
     r = np.random.default_rng(seed); o = np.zeros((n, n)); a = 1; t = 0
     for k in range(oct):

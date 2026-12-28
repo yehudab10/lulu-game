@@ -21,8 +21,8 @@ void main() {
     RIDGE(c(165., 143., 168.) * .9 * mix(.62, 1., k) + c(255., 185., 138.) * .18 * s)
     col = mix(col, c(232., 194., 166.) * mix(.6, 1., k), .42 * exp(-abs(p.y - wall) / 2.2));
     float n = texture2D(uVeil, vec2(p.x * .06, p.y * .035 - T * .012)).b - .5, cx = 7.10 + .16 * n * clamp((p.y - 15.) / 9., 0., 1.6), wd = .24 + .011 * max(p.y - 13., 0.), th = exp(-pow((p.x - cx) / wd, 2.)) * smoothstep(11., 14.2, p.y) * exp(-max(p.y - 24., 0.) / 17.) * (.78 + .5 * n); col = mix(col, mix(c(143., 135., 144.), c(255., 220., 180.), smoothstep(-.22, .22, p.x - cx) * k), .64 * th);          /* the thread of smoke: straight up, and no wind moves it */
-    float w = texture2D(uWhen, vec2(q.x / 26., 1. - q.y / 19.5)).r, a = 1. - .8 * uK, lit = smoothstep(a - .05, a + .05, w) * step(.004, uK) * step(.08, w); P = mix(P * mix(vec3(.80, .84, .92), vec3(1.), k), P, lit); P *= mix(mix(vec3(1.), vec3(.24, .30, .56), smoothstep(.10, .22, w)), vec3(1.), lit);
-    float late = smoothstep(.55, 1., uK), e = p.x - 9.0; col = mix(col, P, cover); col += c(255., 240., 204.) * late * (1.6 * exp(-pow(e / .09, 2.)) * smoothstep(5., 8., p.y) * smoothstep(14.1, 13.7, p.y) + (.34 + .03 * sin(T * .7)) * exp(-pow(e / 1.2, 2.)) * exp(-pow((p.y - 11.5) / 3.6, 2.))); col += spill(.62) * .30 * lit; col = mix(col, c(226., 189., 166.) * mix(.6, 1., k), .26 * exp(-max(p.y - wall, 0.) / 2.4));
+    vec2 w = texture2D(uWhen, vec2(q.x / 26., 1. - q.y / 19.5)).rg * step(0., q.x) * step(q.x, 26.); float lit = smoothstep(w.g - .035, w.g + .035, uK * 1.08 - .04) * step(.004, uK); P /= mix(vec3(1.), mix(vec3(4.2, 3.35, 1.8), vec3(1.), lit), w.r); P *= mix(vec3(.80, .84, .92), vec3(1.), k);
+    float late = smoothstep(.55, 1., uK), e = p.x - 9.0; col = mix(col, P, cover); col += c(255., 240., 204.) * late * (1.6 * exp(-pow(e / .09, 2.)) * smoothstep(5., 8., p.y) * smoothstep(14.1, 13.7, p.y) + (.34 + .03 * sin(T * .7)) * exp(-pow(e / 1.2, 2.)) * exp(-pow((p.y - 11.5) / 3.6, 2.))); col += spill(.62) * .30 * smoothstep(.2, .9, uK); col = mix(col, c(226., 189., 166.) * mix(.6, 1., k), .26 * exp(-max(p.y - wall, 0.) / 2.4));
 #elif KIND == 1        /* a clear night, and in one place it's like day: the lamps stand behind the hall */
     float g = clamp(h / 44., 0., 1.), b = uK * (1. + .035 * sin(T * .9) + .025 * sin(T * 2.3 + 1.)); vec2 o = vec2(p.x - 15.4, p.y - 4.5); float n = texture2D(uVeil, p * vec2(.012, .017) + vec2(T * .002, -T * .003)).b - .5; o *= 1. + .16 * n; float g1 = exp(-length(o / vec2(8.5, 6.5))), g2 = exp(-length(o / vec2(24., 15.)));
     col = mix(c(30., 38., 78.), c(8., 12., 30.), g); vec2 sp = q * 1.15, i = floor(sp); float r = hash(i); col += vec3(.8, .85, 1.) * step(.90, r) * (.25 + .75 * hash(i + 3.)) * smoothstep(.13, .0, length(fract(sp) - .5 - .35 * (vec2(hash(i + 7.), hash(i + 13.)) - .5))) * smoothstep(6., 16., p.y) * (1. - min(g2 * b * 2.2, 1.)); col += c(255., 196., 116.) * 2.1 * g1 * b + c(214., 112., 48.) * .30 * g2 * b;
@@ -38,7 +38,7 @@ void main() {
 #else                  /* by day, through the dust. The thread of smoke isn't there any more */
     float g = clamp(h / 40., 0., 1.), n = texture2D(uVeil, vec2(p.x * .0095 + T * .0016, p.y * .02)).b - .5; col = mix(c(211., 197., 164.), c(169., 176., 176.), g) * (1. + .12 * n);
     RIDGE(c(191., 178., 148.))
-    P = mix(vec3(.42, .38, .30), P, 1.55); col = mix(col, max(P, 0.), cover); col = mix(col, c(207., 192., 160.), clamp((.30 + .5 * n) * exp(-abs(p.y - wall) / 3.4), 0., 1.));
+    col = mix(col, max(P, 0.), cover); col = mix(col, c(207., 192., 160.), clamp((.30 + .5 * n) * exp(-abs(p.y - wall) / 3.4), 0., 1.));
 #endif
     vec2 e2 = smoothstep(vec2(${X[0]}., ${Y[0]}.), vec2(${X[0] + 16}., ${Y[0] + 2}.), q) * smoothstep(vec2(${X[1]}., ${Y[1]}.), vec2(${X[1] - 16}., ${Y[1] - 14}.), q); col = max(col, 0.); col = pow(col / (1. + .30 * col), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy + fract(T) * 61.) - .5) * uGrain; gl_FragColor = vec4(col, e2.x * e2.y);
 }`;
