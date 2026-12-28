@@ -1,5 +1,5 @@
 """THE PEOPLE ON HAR HABAYIS (docs/story/facts/people-on-the-mount.md): those of crowd_jerusalem.py, barefoot, and alive: heads tilted back, somebody pointing, two who talk, a father with a child on his shoulders, lulavim, hands clapping, dancers with torches, Levi'im with lyres, pipes and cymbals, Kohanim at work.
-python crowd_mount.py <people dir> <out dir>   -> crowd_mount.crowd (the same file as the others, for look/crowd.js)"""
+python crowd_mount.py <people dir> <out dir>   -> crowd_mount.crowd (the same file as the others, for look/crowd.js). Needs crowd_posed.crowd there (crowd_posed.py)"""
 import os, sys, json, struct, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import crowd_jerusalem as J
 st = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
@@ -98,6 +98,7 @@ if __name__ == '__main__':
         return f
     do('kohen', 'kohen', robe(False)); do('kohen_carry', 'kohen', robe(True), right=(34, -6, 70), left=(34, -6, 70)); do('kohen_up', 'kohen', robe(True), look=8, right=(112, 10, 20), left=(28, 4, 60)); do('kohen_bend', 'kohen', robe(True), bow=34, right=(46, 0, 20), left=(40, 0, 24))
     for kd in ('man_cloth_mantle', 'man_cloth', 'oldman_mantle', 'woman', 'woman_cloak', 'oldwoman', 'girl', 'boy', 'youth'): do(kd, kd)
+    import crowd_posed; crowd_posed.into(made, J, src)          # (whoever holds something is melted down from the real bodies in the middle of the act: the hands are on the strings)
     for n in list(made): A, q, kind = made[n]; b = J.KINDS[kind][2] is None and kind != 'kohen'; made[n + '~'] = (lighter(A, q['k'], 8.5, b), q, kind); made[n + '~~'] = (lighter(A, q['k'], 14.5, b), q, kind)
     for n, src_, w in (('man', 'man_cloth', 0), ('mantle', 'man_cloth_mantle', 1), ('woman', 'woman', 2), ('cloak', 'woman_cloak', 3), ('child', 'girl', 4), ('robe', 'kohen', 5), ('man_lift', 'man_cloth', 0), ('mantle_lift', 'man_cloth_mantle', 1), ('woman_lift', 'woman', 2), ('child_lift', 'girl', 4)):          # those a hundred metres off: a dress, shoulders, a head
         q = made[src_][1]; k = q['k']; sh, hem = q['arm'][1], (3 if w in (2, 3) else 5 if w == 5 else 12 if w == 4 else 39) * k; o = J.Shape(); m = 6; an = np.arange(m) / m * 2 * np.pi + .52; H = sh + 31 * k; ring = lambda y, rx, rz, z=0: np.stack([np.sin(an) * rx * k, np.full(m, y), np.cos(an) * rz * k + z * k], -1); mid = q['hip'] + 12 * k

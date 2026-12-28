@@ -83,6 +83,8 @@ export const THINGS = {
     // (a door a hand's breadth open: behind it two women talk)
     ajar: () => { const leaf = new THREE.Group(); leaf.add(M(new THREE.BoxGeometry(0.86, 1.86, 0.05), "#7a5c3a", 0.43, 0.94, 0)); leaf.position.set(-0.45, 0, 0.05); leaf.rotation.y = -0.38; return set(M(new THREE.BoxGeometry(0.9, 1.9, 0.02), "#0d0a08", 0, 0.95, 0), M(new THREE.BoxGeometry(1.16, 0.14, 0.12), "#8d7a58", 0, 1.97, 0.04), ...[-1, 1].map(s => M(new THREE.BoxGeometry(0.13, 1.9, 0.12), "#8d7a58", s * 0.515, 0.95, 0.04)), leaf); },
     tied: () => { const o = M(new THREE.SphereGeometry(0.12, 24, 16), K("linen", "#cdbf9f"), 0, 0.08, 0); o.scale.y = 0.75; return set(o, M(new THREE.ConeGeometry(0.045, 0.08, 9), K("linen", "#bdae8c"), 0, 0.19, 0)); },
+    /** the same, when those under it are bigger */
+    cloakwide: () => { const g = THINGS.cloak(); g.scale.set(1.24, 1.24, 1.5); return g; },
     /** Mother's cloak, folded over the arms, the clasp on it. */
     folded: () => set(M(new THREE.CapsuleGeometry(0.05, 0.32, 5, 14).rotateZ(Math.PI / 2).scale(1, 0.75, 2.9), K("wool", "#6e4c36")), M(new THREE.TorusGeometry(0.03, 0.009, 6, 14).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#8a6030", metalness: 0.6, roughness: 0.35 }), 0.08, 0.042, 0.05)),
     /** The backs of people on the neighbor's roof, over its edge. */
