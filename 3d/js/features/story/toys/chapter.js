@@ -5,8 +5,8 @@ import script from "./script.js";
 import { doll } from "./doll.js";
 export default {
     id: "toys", folder: "jerusalem", title: "The toys, gray", script,
-    pieces: { home: first.pieces.home, under: first.pieces.under }, lights: { ...first.lights, yardday: { ...first.lights.day, sun: ["#fff0d2", 2.6, [9, 11, 2]] }, ovenday: { ...first.lights.oven, hemi: ["#d8cab4", "#8a7256", 1.35] } }, beds: first.beds, steps: { earth: ["step-earth-1", "step-earth-2"], stone: ["step-stone-1", "step-stone-2"] }, floors: first.floors,
+    pieces: { home: first.pieces.home, under: first.pieces.under, bank: first.pieces.bank }, lights: { ...first.lights, yardday: { ...first.lights.day, sun: ["#fff0d2", 2.6, [9, 11, 2]] }, bed: { sky: "#15121d", fog: [16, 60], hemi: ["#6d6c8c", "#33291f", 0.75], sun: ["#8c90c0", 0.35, [-5, 8, -4]], exposure: 1.45 }, ovenday: { ...first.lights.oven, hemi: ["#d8cab4", "#8a7256", 1.35] } }, beds: first.beds, steps: { earth: ["step-earth-1", "step-earth-2"], stone: ["step-stone-1", "step-stone-2"] }, floors: first.floors,
     sounds: { ...first.sounds, water: ["jar-water-1", "jar-water-2", "jar-water-3"], slap: ["dough-slap-1", "dough-slap-2", "dough-slap-3"], peel: ["loaf-peel-1", "loaf-peel-2", "loaf-peel-3"], pebble: ["stone-put-1", "stone-put-2", "stone-put-3", "stone-put-4"], pick: ["stone-take-1", "stone-take-2", "stone-take-3"] },
-    toys: { ladder: () => import("./ladder.js").then(m => m.playLadder), oven: () => import("./oven.js").then(m => m.playOven), stones: () => import("./stones.js").then(m => m.playStones) },
+    toys: { ladder: () => import("./ladder.js").then(m => m.playLadder), oven: () => import("./oven.js").then(m => m.playOven), stones: () => import("./stones.js").then(m => m.playStones), bed: () => import("./bed.js").then(m => m.playBed) },
     person: spec => doll(spec), thing: first.thing,
 };
