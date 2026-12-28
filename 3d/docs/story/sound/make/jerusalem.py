@@ -127,11 +127,22 @@ P['cry-town']=cry_town
 # ---- what lies under a scene (18 s, joined to itself)
 people=lambda n,lo,hi,db: rms(bp(np.resize(loop(f(360702)[::-1]),int(n*SR)),lo,hi,2),db)      # (backwards: a crowd stays a crowd, and there is no word in it in any language)
 P['bed-oven']=B_(lambda n: rms(flame(n,61),-47)+crackle(n,5,62,-31)+air(n,50,350,-58))
-P['bed-bakery']=B_(lambda n: rms(flame(n,61),-48)+crackle(n,5,62,-32)+people(n,160,520,-50)+bp(mud_steps(n,1.3,-34,63),70,420)+at(n,(sparrows(8,3,-42,64),6,0)))
-P['bed-street']=B_(lambda n: people(n,220,1700,-37)+bp(many(n),120,2200)*.35+sparrows(n,6,-38,65)+air(n,60,500,-54))
+P['bed-bakery']=B_(lambda n: rms(flame(n,61),-48)+crackle(n,5,62,-32)+bp(rms(talk(n,63,2,7,5)[1],-45),150,620)+bp(mud_steps(n,1.3,-32,63),70,420)+at(n,(sparrows(8,3,-42,64),6,0)))      # (above it nineteen people on the roof, through the beams)
+WALLA=sorted(__import__('glob').glob(os.environ.get('WALLA','takes/walla')+'/*'))      # (street-talk.py: single people, ordinary sentences)
+@__import__('functools').lru_cache(None)
+def saying(p): x=load(p); e=np.abs(x); on=np.where(e>e.max()*.02)[0]; return x[on[0]:on[-1]]
+def talk(n,seed,near,mid,farr):      # a full street isn't one noise: single people, each somewhere, with holes between them; the farther, the duller and the more echo
+    r=R(seed); N_=int(n*SR); L=[np.zeros(N_) for _ in range(3)]
+    for k,(m,lo,hi) in enumerate(((near,190,1050),(mid,220,850),(farr,260,650))):
+        for z in range(m):
+            q=saying(WALLA[int(r.integers(len(WALLA)))]); q=fade(bp(speed(q,r.uniform(.88,1.12)),lo,hi,1 if k==0 else 2),.03,.12); q=q/np.sqrt((q**2).mean())*r.uniform(.3,1)**1.3; t=int((z+r.uniform(0,.9))/m*N_); L[k][(t+np.arange(len(q)))%N_]+=q
+    ir=street(6)[:,0]; h=lambda x: fftconvolve(np.tile(x,2),ir)[N_:2*N_]; q=[L[0]+.35*h(L[0]),.5*L[1]+.8*h(L[1]),h(L[2])]; return [x/x.std() for x in q]
+def street_bed(n):
+    a,b,c=talk(n,65,7,16,30); return rms(a,-43)+rms(b,-42)+rms(c,-46)+people(n,200,800,-57)+bp(many(n),120,2200)*.5+sparrows(n,5,-37,65)+air(n,60,500,-56)
+P['bed-street']=B_(street_bed)
 P['bed-roof']=B_(lambda n: rms(bp(np.resize(loop(f(411846,.5,9.9)),int(n*SR)),220,2400),-50)+sparrows(n,8,-37,66)+air(n,60,420,-54)+at(n,(house(f(432380,.90,1.38),160,800,-40),11.,0)))
 P['bed-yard']=B_(lambda n: air(n,50,380,-54)+people(n,170,600,-52)+crackle(n,1.2,67,-46))
-P['bed-feast']=B_(lambda n: people(n,180,1100,-43)+air(n,60,420,-52)+at(n,*[(hand(k,R(k)),t,-46) for k,t in enumerate(np.sort(R(68).uniform(.5,n-1,14)))]))
+P['bed-feast']=B_(lambda n: rms(talk(n,68,2,8,24)[1],-49)+rms(talk(n,68,2,8,24)[2],-49)+people(n,180,800,-56)+air(n,60,420,-54)+at(n,*[(hand(k,R(k)),t,-44) for k,t in enumerate(np.sort(R(68).uniform(.5,n-1,14)))]))
 P['bed-still']=B_(lambda n: air(n,45,320,-57))
 P['bed-nobody']=B_(lambda n: rms(bp(np.resize(loop(f(411846,.5,9.9)),int(n*SR)),200,1500),-50)*(1+.4*np.sin(2*np.pi*np.arange(int(n*SR))/SR/9))+air(n,50,350,-50))
 P['bed-farwind']=B_(lambda n: rms(bp(brown(int(n*SR),R(69)),110,520),-42)*(1+.35*np.sin(2*np.pi*np.arange(int(n*SR))/SR/9)+.2*np.sin(2*np.pi*np.arange(int(n*SR))/SR/6)))

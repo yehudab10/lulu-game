@@ -91,6 +91,31 @@ FSD50K: E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra. The collection as a c
 
 The awl going through, the air of the street and of the room, the flame, the two echoes. `make/foley.py`, `make/kit.py`.
 
+## The sheets for all chapters (`3d/assets/story/common/`), CC0 1.0 too
+
+(besides those named above that are used again)
+
+| Number | Name there | By |
+|---|---|---|
+| 153277 | Beating wings of a pigeon | gerardcatala |
+| 182904 | kitchen window 15 - 3.2.11.wav | toiletrolltube |
+| 182915 | kitchen window 6 - 3.2.11.wav | toiletrolltube |
+| 182923 | living room window 11 - 3.2.11.wav | toiletrolltube |
+| 200333 | Baby goat bleating | jsbarrett |
+| 223125 | starlings2.wav | keweldog |
+| 271038 | Cooing Doves | FairhavenCollection |
+| 273102 | paving_01c_barefeet_run.wav | sturmankin |
+| 273104 | paving_04c_sandals_run.wav | sturmankin |
+| 278930 | soil_17c_boots_run.wav | sturmankin |
+| 387924 | Fire -massive no cracking.wav | Aegersum |
+| 389692 | Tiny Hammer on Stone.wav | meggiepie |
+| 396429 | ClothingEquip.mp3 | SoundEffEcks |
+| 400407 | oheň_v_lese_v_noci-flame_in_night_in_woods.wav | speedyrce |
+| 410404 | Fire.000924_0418.wav | AlexanderChe |
+| 411070 | Crumpling Leaves | Hjkloom11 |
+
+The people in the street are our own made voices (`make/street-talk.py`); wicker, clay, blows, embers and grit are computed.
+
 ## The band (chapter 2's music), all CC0 1.0
 
 - **Versilian Studios Chamber Orchestra 2: Community Edition**, single notes from freesound.org (uploaded by Samulis), out of FSD50K, only clips marked CC0: flute, violas, cellos, violins, bassoon, trumpet, horn, kettledrums, cymbals, tambourine. The numbers are in `make/band.json` and `make/band-cym.json` (`freesound.org/s/<number>`).
