@@ -82,9 +82,10 @@ def plan(S, K, L, look):
     H_ = look.get('hairline', 6.7) * k; a = np.zeros((h, w), F)
     if look.get('scalp', 0):
         dr = look.get('drawn', 0); ph = tress(p, dr); K['tress'] = ph; bd = .05 * np.sin(z * .45 + y * .3 + ph * 3); fine, lock = strand(ph, 420, 3, bd), strand(ph, 76, 4, bd * 1.5); rag = .30 * fine + .34 * lock + .25 * strand(ph, 21, 5)
+        rag = rag + look.get('streaks', 0) * (z < 0) * (1.5 * lock + .8 * fine) * step(-2.5 * k, -5.5 * k, y)          # (an uneven edge at the neck)
         a = hairs(x, y, z, k, look.get('hairline', 6.7) + rag, look.get('back', 0), look.get('round', 0), look.get('bald', 0)); thin = hairs(x, y, z, k, look.get('hairline', 6.7) + 1.3 + rag, look.get('back', 0), look.get('round', 0), look.get('bald', 0)); a = np.clip(a * (.62 + .38 * thin + .25 * fine * (1 - thin)), 0, 1)
         a = a * (1 - ear)
-        sheen = np.exp(-((y - (9.2 if dr else 8.4) * k - .5 * lock) / (1.5 * k)) ** 2) * step(-6, 0, z); st = 1 + .20 * fine + .26 * lock + .30 * sheen * (1 + .5 * fine); m((hexc(look['under']) * (1 + (st - 1) * .25)[..., None]) if look.get('under') else hair * st[..., None], a * look['scalp'])          # (under: an inner cap of linen, no hair)
+        sheen = np.exp(-((y - (9.2 if dr else 8.4) * k - .5 * lock) / (1.5 * k)) ** 2) * step(-6, 0, z); st = 1 + .20 * fine + .26 * lock + .30 * sheen * (1 + .5 * fine); sk_ = look.get('streaks', 0); st = st * (1 + sk_ * (.55 * strand(ph, 34, 6, bd) + .40 * strand(ph, 110, 7, bd * 1.3) - .10)) if sk_ else st; m((hexc(look['under']) * (1 + (st - 1) * .25)[..., None]) if look.get('under') else hair * st[..., None], a * look['scalp'])          # (under: an inner cap of linen, no hair)
         if dr == 2: m(base * [.93, .86, .80], .62 * a * np.exp(-((p[..., 0] + .10 * np.sin(z * .9)) / .13) ** 2) * step(2, 5, y) * step(-5, -2, z)); m(hair * .55, .35 * a * np.exp(-((np.abs(p[..., 0]) - .30) / .16) ** 2) * step(2, 5, y))
     if look.get('beard'):
         ph = tress(p, False); bf, bl = strand(ph, 380, 8, .06 * np.sin(y * .9 + ph * 4)), strand(ph, 70, 9, .08 * np.sin(y * .6)); y_ = y; y = y + (.32 * bf + .38 * bl) * (.22 + .78 * step(L['mouthW'] * .95, L['mouthW'] * 1.6, x))
