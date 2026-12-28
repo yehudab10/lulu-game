@@ -36,7 +36,7 @@ The rule for the whole chapter: it gets quieter from scene to scene. In the morn
 | `cry` `cry-next` `cry-far` `stone-breaks` | 7b | see below |
 | `breath` `scratch` | 7a | held for a long time, behind a board; one finger on the door, she doesn't knock any more |
 | `cough-far` `pot-far` | 7b, under "an onion, whole / don't stir / not too much fire" | far off somebody coughs once; a clay pot is set down. Play them at 0.3, then nothing more until the cry: the most ordinary night there is |
-| `dough-cloth-1` `dough-cloth-2` | 8, on the road | hand down, hand off: the dough through the cloth, each time the player presses |
+| `dough-cloth-1` `-2` | 8, on the road | through the scarf: her hand goes down, her hand comes off. The player sets the rhythm |
 | `door-one` `doors-many` | 8 | seven bars and doors, nearly at once |
 | `sandal-loose` | 6, 8 | *clip, clop*, the strap trailing |
 | `whistle-air` `whistle` | 4, 8 | only air; and then it whistles |
@@ -82,3 +82,30 @@ The story's tune with everything taken away that later people added: one gut str
 **Everybody else is free.** Meryt too: her good take gets too many lines wrong ("They were three legs", "He never washed a big bowl", "The forehand"), and nobody changes their voice in the middle of a chapter. Indoors everyone has a little of the mud room on them, out of doors nobody.
 
 A new or changed line: `make/egypt-lines.py` speaks it in the same voice and checks it, `make/pack.py egypt …` packs the scenes. About 15 seconds a line and try.
+
+## The music (28 December, for the text of `script/1-egypt-v2.md`)
+
+The same band as in Jerusalem (`MUSIC.md`), and one tune: the old one, in C minor. It begins on one string, and on the last road it's played by everybody. `make/music-egypt.py`; 32 kHz stereo, 56 to 64k, 2.2 MB together, -20 to -25 LUFS, `seam: 1.5`, in `3d/assets/story/egypt/sound/`.
+
+| File | Length | Scenes |
+|---|---|---|
+| `music-morning` | 48.4 | `tomorrow`: one string, quick and small |
+| `music-straw` | 45.8 | `straw`, till "Those three days in the dark"; `asked` after they laugh; `strokes`, `cloth`, `shoes` from the mirror to the bar on the door |
+| `music-street` | 43.7 | `street`: with a hand drum |
+| `music-low` | 33.5 | `wall`: one low note, gone before "Is it true, about tonight?" |
+| `music-night` | 33.9 | `awake`: one string, very slow, under Grandpa's story |
+| none | | `asking`, `rope`, `meal`, **`knock`, `lentils`** |
+| `music-heart` | 22.1 | `bread`, `noon`: a drum like a heart, no tune |
+| `music-out` | 61, loop `[21.84, 60.78]` | `step`: on one string, all of it for the first time; `road`: wide, everybody. In `meryt` it stops |
+| `music-last` | 24.3 | after the whistle: only the string is left |
+
+`tune-in` and `tune-out` (computed) aren't needed any more.
+
+## Several takes, steps, and what was missing (`make/egypt-takes.py`)
+
+`<name>-1.mp3`, `-2`, … in `3d/assets/story/egypt/sound/`; how many is in brackets.
+
+- **Steps** (5 each): `step-earth`, `step-earth-bare` (the room, the street), `step-straw`, `step-straw-bare` (the field), `step-sand` (the road), `step-boot`.
+- **New for the second telling:** `baby-wakes` (3), `cheese-knock` (2; as hard as a brick, in the clear, it's a joke) · `straw-bit` (5) · `metal-tap` (4), `neighbor` (6), `neighbor-far` (4) · `chest-lid` (2), `chest-shut` (2) · `spoon-pot` (3; Meryt through the wall: play it at 0.3 and dull) · `rope-run` (3); for his feet going away play `step-earth-bare` softer each time, six steps · `twigs` (4) · `sandal-shift` (4; six people eating on their feet) · `bundle` (3), `strap` (3), `sheep` (3), `cart` (2).
+- **The same things as in Jerusalem:** cloth-move, -sit, -stand, -cloak, clay-up, -down, bowl-down, bread-take, -down, stone-take, -put, wood-down, sack, jar-water, basket-up, -down, door-open, -close, dough-knead, sparrow.
+- At night, in `knock` and `lentils`, none of this plays by itself. The rule stands: nothing new there.

@@ -2,9 +2,10 @@
 // `&map=jerusalem2`. The first telling stays playable until this one is whole.
 import first from "../jerusalem/chapter.js";
 import script from "./script.js";
+import { FROM } from "./from.js";
 import { gray, lights } from "../mountwalk/chapter.js";
 import { music, sounds, made, rustle, steps, beds } from "./heard.js";
 export default {
-    ...first, id: "jerusalem2", script, pieces: { ...first.pieces, mount: gray(false, "../mountwalk/"), night: gray(true, "../mountwalk/") }, lights: { ...first.lights, hillday: lights.morning, hillgold: lights.gold, hilldark: lights.dark, hillnight: lights.night }, music, made, rustle, steps, sounds: { ...first.sounds, ...sounds }, beds: { ...first.beds, ...beds },
+    ...first, id: "jerusalem2", script, from: FROM, ahead: () => import("./ahead.js"), pieces: { ...first.pieces, mount: gray(false, "../mountwalk/"), night: gray(true, "../mountwalk/") }, lights: { ...first.lights, hillday: lights.morning, hillgold: lights.gold, hilldark: lights.dark, hillnight: lights.night }, music, made, rustle, steps, sounds: { ...first.sounds, ...sounds }, beds: { ...first.beds, ...beds },
     real: { ...first.real, scenes: { ...first.real.scenes, knocking: "siege", ...Object.fromEntries(["up", "court", "round", "gold", "gate", "boy"].map(k => [k, "hill"])), ...Object.fromEntries(["rail", "lamps", "oil", "city"].map(k => [k, "hillnight"])) } },
 };

@@ -6,6 +6,7 @@ import { tablePiece } from "../table.js";
 import { grayPerson } from "../figure.js";
 import { lamb } from "./lamb.js";
 import { THINGS } from "./things.js";
+import { music, sounds, made, rustle, steps, floors } from "./heard.js";
 import script from "./script.js";
 import { FROM } from "./from.js";
 const LIES = [[/patch/, "#7d5a3c"], [/lambstraw/, "#dcc06a"], [/hearth/, "#4f3c2c"], [/strip/, "#6b5a45"], [/./, "#d8c188"]], ALSO = {      // (places of ours: where things of the first scene lie, and the way home from the field)
@@ -49,7 +50,8 @@ export default {
         morning: { sky: "#e6e2d2", fog: [40, 120], hemi: ["#d8c8aa", "#8a7250", 1.15], sun: ["#fff0d0", 1.8, [9, 11, -4]], exposure: 1.05 },
     },
     // (made by the sound session: 3d/docs/story/sound/EGYPT.md. After the lamb is gone: never "house" again, only "plain")
-    sounds: { tk: "stone-falls", gather: ["straw-1", "straw-2", "straw-3"], strawdrop: "straw-drop", rasp: ["drill-1", "drill-3"], raspback: "drill-2", through: "drill-through", tug: "lamb-tug", rockon: "bowl-rock", rockoff: "bowl-rock-back" },
+    music, made, rustle, steps, floors,
+    sounds: { gather: ["straw-1", "straw-2", "straw-3"], strawdrop: "straw-drop", rasp: ["drill-1", "drill-3"], raspback: "drill-2", through: "drill-through", tug: "lamb-tug", rockon: "bowl-rock", rockoff: "bowl-rock-back", ...sounds },
     beds: { wind: { file: "bed-stubble", vol: 0.8 }, alley: { file: "bed-alley", vol: 0.7 }, house: { file: "bed-room", vol: 0.85 }, plain: { kind: "room", vol: 0.3 }, morning: { file: "bed-morning", vol: 0.8 }, road: { file: "bed-feet", vol: 0.8 }, night: { file: "bed-night", vol: 0.8 }, still: { kind: "room", vol: 0 } },
     person: spec => (spec.id === "lamb" ? lamb() : grayPerson(spec)),
     thing: id => THINGS[id](),

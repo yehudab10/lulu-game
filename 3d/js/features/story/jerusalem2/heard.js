@@ -6,7 +6,7 @@ export const music = {
     siege: { file: "music-siege", vol: 0.34, seam: 1.5 }, after: { file: "music-after", vol: 0.32, seam: 1.5 }, fire: { file: "music-fire", vol: 0.36, seam: 1.5 }, dawn: { file: "music-dawn", vol: 0.36, seam: 1.5 },
 };
 const kinds = T([["cloth-move", 6], ["cloth-sit", 3], ["cloth-stand", 3], ["cloth-cloak", 3], ["basket-up", 3], ["basket-down", 3], ["clay-up", 2], ["clay-down", 3], ["bowl-down", 3], ["bread-take", 3], ["bread-down", 3], ["stone-take", 3], ["stone-put", 4], ["wood-down", 3], ["sack", 3], ["leaves", 4],
-    ["voice-near", 7], ["voice-far", 4], ["sparrow", 4], ["swifts", 2], ["dove", 2], ["wings", 1], ["goat-far", 2], ["hoof", 1], ["cart", 1], ["mason", 1], ["blow", 5], ["settle", 3], ["gust", 3], ["draught", 2], ["shutter-loose", 2], ["fire-far", 3], ["fall-far", 2]]);
+    ["voice-near", 7], ["voice-far", 4], ["sparrow", 4], ["swifts", 2], ["dove", 2], ["wings", 1], ["goat-far", 2], ["hoof", 1], ["cart", 1], ["mason", 1], ["blow", 5], ["settle", 3], ["gust", 3], ["draught", 2], ["shutter-loose", 2], ["fire-far", 3], ["fall-far", 2], ["bow-down", 2], ["bow-up", 2]]);
 /** the names the script calls, and their takes */
 export const sounds = { ...kinds, "loaf-on": takes("dough-slap", 5), "loaf-off": takes("loaf-peel", 4), "loaf-falls": takes("embers", 3), "dough-1": takes("dough-knead", 4), "dough-2": takes("dough-knead", 4), wheat: takes("sieve", 4), "door-slow": takes("door-open", 3), "shutter-creak": takes("shutter", 2), "thud-far": takes("blow", 5), tk: takes("stone-put", 4), cloth: takes("cloth-move", 6) };
 /** a thing: [taken or handed on, put down] */

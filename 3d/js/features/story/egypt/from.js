@@ -18,11 +18,13 @@ export const FROM = [
     ], ours: "The family, the lamb's name, the wall and the basket, the bundle." },
     { after: "straw", title: "2. Straw", from: [
         "The hail, and that there was none where Israel lived (Shemos 9:25–26, 31).",
+        "The frogs, in the houses and in the dough (Shemos 7:28–29).",
         "Three days of darkness, and light where the children of Israel lived (Shemos 10:22–23).",
     ], ours: "The straw on the path, and that Atara talked through the wall." },
     { after: "asked", title: "3. Asking", from: [
         "That they were asked, \"Please\" (Berachos 9a), and that by one opinion Israel took the things against its own will (Berachos 9b).",
         "That the neighbors knew what the lamb was for, and sheep were holy to them (Tur, Orach Chaim 430; Shemos 8:22).",
+        "That they had worked for so long without pay, as a claim made later (Sanhedrin 91a).",
         "Asking the neighbors, women asking women, for silver, gold and clothes (Shemos 3:22, 11:2, 12:35).",
     ], ours: "That it's hard for her, the laughing, the scarf." },
     { after: "wall", title: "4. The wall", from: [
