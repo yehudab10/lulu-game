@@ -25,7 +25,7 @@ module.exports = {
     if (await up("opening")) {
       await K.step(30, -1); await cost("opening, on the shore");
       await K.until(`/getting wet/.test(__story.talk.asideText)`, "opening: after a while Noa says it", 30);
-      await K.until(`${sea}.T > 4`, "opening: they take her along, and it begins", 60); await K.until(`${sea}.T > 30`, "opening: the walls stand", 40); await cost("opening, the walls stand");
+      await K.until(`${sea}.T > 4`, "opening: they take her along, and it begins", 60); const seen = await K.L(`(async () => { const L = [__story.G.sea.phase]; for (let n = 0; n < 1300 && ${sea}.T < 37; n += 6) { await __story.step(6, -1); const p = __story.G.sea.phase; if (L.at(-1) !== p) L.push(p); } return L.join(); })()`); t.check("opening: its phases can be read (sound)", seen === "sinks,rises,light,stands", seen); await cost("opening, the walls stand");
       await K.until(`__story.at === "sea/walls" && __story.fade < .05`, "opening → walls, without a finger", 40); await K.step(10, -1);
       t.check("walls: she is dry, has her hands free and can walk", await K.L(`(() => { const h = __story.G.her, a = h.p.actor; return !h.led && !h.posed && !a.held && a.p.mesh.material.uniforms.uWet.value === 0 && __story.G.walking; })()`));
     }
