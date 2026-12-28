@@ -29,7 +29,7 @@ Hours are sun hours, 12 = the sun due south. The lane runs west to east, downhil
 The only light is in the floor. It hits people from below: chins, palms, the underside of the dough. Embers `#FF7A2A`, on the plaster `#D98A55`, blue `#5A5F7C` where the door is.
 
 **2 · The street (2)** ![2](light-2-the-street.jpg)
-Morning, everybody in color. Stone in sun `#CDBB95`, in shade `#8F836C`. The only green in the chapter's streets is what they carry.
+Morning, everybody in color. Stone in sun `#CDBB95`, in shade `#8F836C`. The only green in the chapter's streets is what they carry. Over every second door hangs a cloth: guests may come in.
 
 **3 · The wall (4)** ![3](light-3-the-wall.jpg)
 **The picture the chapter hangs on.** The light comes from the northeast over the low outer wall. In the game it starts at the top edge and takes about six seconds to run down, to a metre above the ground; that lowest metre stays in the shadow of the outer wall. So the people get it **from the wall, not from the sky.** Gold `#FFB45E` on the plaster, `#C67A35` coming back, night `#0D1428` above. It breathes slowly, never flickers like a torch. The clay lamp on the ground is still burning and looks like nothing.
@@ -38,7 +38,7 @@ Morning, everybody in color. Stone in sun `#CDBB95`, in shade `#8F836C`. The onl
 No warm color anywhere. Plaster `#6F6A58`, the gap nearly white. The oven is the same oven, cold.
 
 **5 · Nobody (6)** ![5](light-5-nobody.jpg)
-The same camera as picture 2, to the centimetre. No branches, no colors, long shadows, dust `#CFC0A0` in the air instead of blue.
+The same camera as picture 2, to the centimetre. No branches, no colors, no cloth over any door, long shadows, dust `#CFC0A0` in the air instead of blue.
 
 **6 · The jar (7)** ![6](light-6-the-jar.jpg)
 Everything blue-gray `#46527A`, lifted far above the truth: by the true light one would see nothing at all. The open door on the left is the only bright thing. He's a back.

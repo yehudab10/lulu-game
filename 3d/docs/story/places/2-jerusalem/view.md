@@ -1,5 +1,7 @@
 # What one sees from the baker's roof
 
+> **Since round two (28 December) the House is a real place in 3D** ([mount.md](mount.md)). What stands below about a flat card, an outline and measures 6 to 12 % off no longer holds. Where the house has to stand, the angles and the light still do.
+
 Four times the same spot, line for line (script, scenes 1, 4, 6 and 9), and a fifth for ourselves. Made by [`view.py`](view.py) from the measures in [`bayis.py`](bayis.py), on the real ground. **The House, the walls and the light are worked out; the houses of the town in between are only a guess.** These pictures show what is where, not the finished look.
 
 | | |
@@ -34,6 +36,7 @@ North is 0, east is 90.
 | the House: its western back and its southern side | 34 to 45 | to 9.6° | 290 to 360 m |
 | the line of smoke | 44, just behind the right end of the House | straight up | 350 m |
 | the lamps of the Ezras Nashim | 46 to 51 | 3°: just hidden | 390 m |
+| Har HaZeisim and the hills north of it | 25 to 80 | 2° to 3°: **behind the great wall,** whose top is at 3° and more here. Only at the far left edge (4 to 9) a strip of hill may show. If the house stood 6 m higher, one would see the ridge ([`ridge.py`](ridge.py), SRTM) | 1 to 2 km |
 | the royal hall | 83 to 95 | to 12° | 130 m and more |
 | the sun when it rises on Sukkos | 92 to 99 | | |
 | the Antonia, the north end of the western wall | about 5 | | 475 m |
