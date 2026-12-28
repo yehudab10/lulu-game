@@ -2,7 +2,7 @@
 export default [{"id":"oven","piece":"home","scene":"1","from":[3.0,1.75,-1.55],"at":[1.4,0.55,-3.3],"fov":46,"up":{"from":[4.5,1.95,-0.72],"at":[1.6,0.7,-2.85],"fov":46},"sees":["bake_father","bake_her",[1.35,0.33,-3.45]],"sets":["always","salt","good"]},
     {"id":"spot","piece":"roof","scene":"1 4 6 9","from":[6.1,1.5,-8.0],"at":[12.4,2.25,-15.5],"fov":34,"up":{"from":[6.1,1.5,-8.0],"at":[12.4,2.75,-15.5],"fov":34},"sees":[[72.9,12,-89.3],[40,3,-60]],"sets":["sukkah"]},
     {"id":"guests","piece":"roof","scene":"1","from":[4.6,1.45,-4.4],"at":[4.9,1.2,-8.6],"fov":48,"up":{"from":[4.9,1.5,-3.6],"at":[5.3,1.25,-8.4],"fov":48},"sees":["roof_father","roof_old","roof_g1"],"sets":["sukkah"]},
-    {"id":"crowd","piece":"way","scene":"2","from":[-3.5,2.1,12.3],"at":[12,-0.84,12],"fov":40,"up":{"from":[-4.5,2.2,12.2],"at":[12,-1.04,12],"fov":48},"sees":["ladder","seeker"],"sets":["wash"]},
+    {"id":"crowd","piece":"way","scene":"2","from":[-3.5,2.1,12.3],"at":[12,-0.84,12],"fov":40,"up":{"from":[-4.5,2.2,12.2],"at":[12,-1.04,12],"fov":48},"sees":["ladder","seeker"],"sets":["doors","guests"]},
     {"id":"gate","piece":"way","scene":"2 6","from":[50.6,-5.29,-8.4],"at":[44.4,-5.16,-13.6],"fov":46,"up":{"from":[51.2,-5.29,-8.2],"at":[44.6,-4.67,-13.4],"fov":50},"sees":["queen_gate","queen_maid","queen_soldier"]},
     {"id":"great_wall","piece":"way","scene":"2","from":[46.0,-5.92,1.0],"at":[54.5,0.7,-16],"fov":58,"up":{"from":[46.4,-5.95,2.0],"at":[54.0,2.2,-16],"fov":58},"sees":[[56,5.2,-16],"mid"]},
     {"id":"shutters","piece":"home","scene":"3","from":[4.55,1.55,-3.2],"at":[4.1,1.35,3.6],"fov":40,"up":{"from":[4.5,1.6,-3.9],"at":[4.1,1.35,3.6],"fov":44},"sees":["shutter_shimon","shutter_father"],"sets":["always","salt","good"]},

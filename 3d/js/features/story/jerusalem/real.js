@@ -1,0 +1,59 @@
+// features/story/jerusalem/real.js — the scenes of chapter 2 that have their real look, set by set: the baker's house as it was built and baked (3d/blender/story/bakery.py, the table's own measures), in the look's light; the same script,
+// the same spots, the same walls to bump into. Who and what nobody has made yet stands there as a gray figure in that light. A scene is real when its name is in chapter.js › real.scenes, with the name of its SET.
+import * as THREE from "three";
+import { lookFor } from "../look/engine.js";
+import { U } from "../look/light.js";
+import { freeUnder } from "../ledger.js";
+import { grayPerson } from "../figure.js";
+import { THINGS } from "./things.js";
+const OVEN = [1.35, 0.02, -3.45], LAMP = [9.95, 0.17, -3.45];          // (the two lamps the house was baked with: the embers, the clay lamp on the paving)
+const DARK = { at: OVEN, k: 0, reach: 1, flicker: 0, flame: false }, HILL = [0.66, 0.17, -0.73];
+/** open: which of the two bakes ("good": door and shutter open; "shut") · indoor: the color behind the gaps, null = the sky */
+const SETS = {
+    // before sunrise: the only light is in the floor, and a little blue where the door is
+    oven: { open: "good", indoor: "#4d5a86",
+        moments: { je_oven: { up: ["#8f9fd6", 1.0], low: ["#7480ab", 0.62], ground: ["#6a5444", 0.4], glow: ["#000000", 0], glowDir: HILL, key: ["#000000", 0], keyDir: [0, 1, 0], fill: ["#c99468", 0.16], fog: ["#7a5a48", 0.14], fogD: 0.008, expo: 1.42, lift: [0.007, 0.006, 0.012], gain: [1.02, 1, 0.98], sat: 0.98, con: 1.05 } },
+        lights: { oven: { a: "je_oven", fit: 0.9, lamps: [{ at: OVEN, color: "#ff8a3e", k: 8, reach: 9, flicker: 0.5, flame: false, shadow: true }, { at: LAMP, k: 0, reach: 1, flicker: 0, flame: false }, { at: [4.4, 1.9, -2.2], color: "#ffcf9c", k: 3.2, reach: 5, flicker: 0.1, flame: false }], aim: [2.4, 0.9, -3.3], from: [1.35, 0.42, -3.45] } } },
+    // the night of the lamps: one clay lamp on the ground, and then the light comes down the wall
+    yard: { open: "good", indoor: null, fall: true,
+        moments: { je_yard: { up: ["#33467c", 0.50], low: ["#28365e", 0.36], ground: ["#33292a", 0.3], glow: ["#ffac52", 1.5], glowDir: HILL, key: ["#8ea6e8", 0.10], keyDir: [-0.3, 0.75, 0.55], fill: ["#8fa0cc", 0.12], fog: ["#182038", 0.3], fogD: 0.01, expo: 1.42, lift: [0.006, 0.007, 0.018], gain: [1.02, 1, 0.98], sat: 0.98, con: 1.05 },
+            je_ashen: { up: ["#9aa4b8", 0.62], low: ["#828a9c", 0.42], ground: ["#5a544e", 0.3], glow: ["#ffb057", 2.0], glowDir: HILL, key: ["#aab6d0", 0.25], keyDir: [-0.45, 0.7, 0.5], fill: ["#a4acc0", 0.12], fog: ["#6c7484", 0.3], fogD: 0.01, expo: 1.25, lift: [0.006, 0.007, 0.014], gain: [1, 1, 1], sat: 0.85, con: 1.04 } },
+        lights: Object.fromEntries([["night", 1], ["glow", 1], ["ashen", 0]].map(([k, on]) => [k, { a: k === "ashen" ? "je_ashen" : "je_yard", fit: 0.8, lamps: [DARK, on ? { at: LAMP, color: "#ffb25e", k: 2.6, reach: 4.5, flicker: 0.6 } : { ...DARK, at: LAMP }] }])) },
+    // nine years later: the same house, wiped and cold. No warm color, and light only through the crack of the door; at night a blue that's lifted far above the truth; in one night the embers once more
+    siege: { open: "shut", indoor: null, still: true,
+        moments: {
+            je_dark: { up: ["#6c7690", 0.9], low: ["#5c647a", 0.6], ground: ["#4a4a4c", 0.4], glow: ["#000000", 0], glowDir: HILL, key: ["#000000", 0], keyDir: [0, 1, 0], fill: ["#8088a0", 0.13], fog: ["#3a3e48", 0.15], fogD: 0.01, expo: 1.3, lift: [0.008, 0.008, 0.011], gain: [1, 1, 1], sat: 0.7, con: 1.04 },
+            je_shut: { up: ["#f2ead6", 2.6], low: ["#cfc8b6", 1.5], ground: ["#a59a84", 0.9], glow: ["#000000", 0], glowDir: HILL, key: ["#000000", 0], keyDir: [0, 1, 0], fill: ["#a8a698", 0.13], fog: ["#8c8878", 0.2], fogD: 0.01, expo: 1.28, lift: [0.007, 0.007, 0.008], gain: [1, 1, 0.99], sat: 0.72, con: 1.06 },
+            je_jar: { up: ["#8aa0dc", 1.0], low: ["#6c80b8", 0.66], ground: ["#4a5068", 0.4], glow: ["#000000", 0], glowDir: HILL, key: ["#93a8e4", 0.35], keyDir: [0.62, 0.6, 0.5], fill: ["#7f92cc", 0.17], fog: ["#2c3758", 0.2], fogD: 0.012, expo: 1.5, lift: [0.007, 0.009, 0.018], gain: [1, 1, 1], sat: 0.85, con: 1.05 },
+            je_embers: { up: ["#7a5f4c", 0.62], low: ["#6a5242", 0.42], ground: ["#54402f", 0.3], glow: ["#ffa94e", 1.3], glowDir: HILL, key: ["#000000", 0], keyDir: [0, 1, 0], fill: ["#c08a5c", 0.13], fog: ["#5c4230", 0.18], fogD: 0.01, expo: 1.4, lift: [0.007, 0.006, 0.01], gain: [1.02, 1, 0.98], sat: 0.96, con: 1.06 },
+            je_room: { up: ["#5a5a70", 0.5], low: ["#544c50", 0.34], ground: ["#463a32", 0.3], glow: ["#000000", 0], glowDir: HILL, key: ["#000000", 0], keyDir: [0, 1, 0], fill: ["#b08a66", 0.13], fog: ["#3a2e2a", 0.18], fogD: 0.01, expo: 1.45, lift: [0.007, 0.006, 0.01], gain: [1.02, 1, 0.98], sat: 0.95, con: 1.05 } },
+        lights: {
+            dark: { a: "je_dark", day: 5, lamps: [DARK, { ...DARK, at: LAMP }, { at: [4.6, 2.2, -2.6], color: "#8c96b4", k: 1.6, reach: 6, flicker: 0, flame: false }] },
+            shut: { a: "je_shut", day: 7, lamps: [DARK, { ...DARK, at: LAMP }, { at: [1.95, 1.3, -1.0], color: "#fff2d4", k: 3.4, reach: 5, flicker: 0, flame: false }, { at: [4.4, 2.3, -3.2], color: "#cfcab8", k: 1.3, reach: 6, flicker: 0, flame: false }] },
+            jar: { a: "je_jar", day: 2.2, lamps: [DARK, { ...DARK, at: LAMP }, { at: [1.9, 1.7, -0.9], color: "#a9bcf0", k: 4.2, reach: 7, flicker: 0, flame: false }, { at: [6.4, 1.7, -3.9], color: "#9fb2ea", k: 3.4, reach: 6, flicker: 0, flame: false }] },
+            embers: { a: "je_embers", fit: 0.9, day: 3, lamps: [{ at: OVEN, color: "#ff8038", k: 5.4, reach: 8, flicker: 0.5, flame: false, shadow: true }, { ...DARK, at: LAMP }, { at: [6.3, 1.7, -3.9], color: "#ffb35c", k: 3.0, reach: 5, flicker: 0.1, flame: false }, { at: [3.9, 2.0, -2.9], color: "#d99a66", k: 1.4, reach: 5, flicker: 0, flame: false }], aim: [2.4, 0.9, -3.3], from: [1.35, 0.42, -3.45] },
+            room: { a: "je_room", day: 3, lamps: [DARK, { ...DARK, at: LAMP }, { at: [3.62, 0.79, 5.95], color: "#ffb25e", k: 5.0, reach: 6, flicker: 0.4 }, { at: [3.2, 1.9, 7.4], color: "#ffb468", k: 1.6, reach: 5, flicker: 0, flame: false }] } } },
+    // the same wall, the same light, line for line as in the night of the lamps. No lamp, no sieve at first, and nobody has lit it
+    lit: { open: "shut", like: "yard" },
+};
+SETS.lit = { ...SETS.yard, ...SETS.lit, lights: Object.fromEntries(Object.entries(SETS.yard.lights).map(([k, l]) => [k, { ...l, lamps: [DARK, { ...DARK, at: LAMP }] }])) };
+/** Loaves and salt, in place of the table's little boxes: { id: [set, object] } */
+function small() {
+    const M = (g, c) => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c })); m.castShadow = true; return m; }, out = {}, put = (set, o, x, y, z) => { (out[set] = out[set] || new THREE.Group()).add(o); o.position.set(x, y, z); return o; };
+    for (let i = 0; i < 5; i++) { const o = M(new THREE.SphereGeometry(0.14, 22, 12), ["#b98a52", "#c2935a", "#ad7d47", "#bd8f58", "#b4844c"][i]); o.scale.set(1, 0.30, 0.95); o.rotation.y = i * 1.3; put("good", o, 3.24 + i * 0.36, 0.985, -1.015 + 0.012 * Math.sin(i * 4)); }
+    const salt = M(new THREE.SphereGeometry(0.085, 20, 10), "#f2f0ea"); salt.scale.y = 0.35; put("salt", salt, 5.35, 0.99, -1.02); const s2 = M(new THREE.SphereGeometry(0.085, 20, 10), "#f2f0ea"); s2.scale.y = 0.35; put("eat", s2, 10.05, 0.05, -4.62);
+    // the line: the bright lane through the crack of the door, and its shine on the floor (its color is the hour's: LINE)
+    const L = (g, o = 1) => new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: o < 1, opacity: o })); put("shut", L(new THREE.PlaneGeometry(0.10, 2.04).rotateY(Math.PI)), 1.945, 1.03, -0.36); put("shut", L(new THREE.PlaneGeometry(0.12, 3.0).rotateX(-Math.PI / 2), 0.55), 1.95, 0.02, -1.95); return out;
+}
+const LINE = { shut: "#fff6e2", jar: "#6f84bd", dark: "#4c5670", embers: "#7a5a3c", room: "#4a4038" };
+export function real(gray, set) {
+    const S = SETS[set], home = gray.pieces.home; let now = null, wash = null, sets = null, glow = null;
+    const K = lookFor({ cast: {}, surf: "surf/jerusalem", things: "things/egypt", stand: grayPerson, thing: id => THINGS[id](), ...S });
+    const room = K.place(`jerusalem/home/bakery_${S.open}`, { files: home.files, *more(a) {
+        const root = new THREE.Group(), r = yield* home.build({ ...a, piece: { root } }); wash = root.getObjectByName("wash").material.uniforms.k; const ash = root.getObjectByName("ash"); if (ash) a.piece.root.add(ash); freeUnder(root);          // (places, walls and what the facts do are the gray house's; what one sees isn't)
+        sets = small(); for (const k in sets) { a.piece.root.add(sets[k]); K.dress(sets[k]); } return { ...r, update(dt, G) { r.update(dt, G); now = G; } };
+    } });
+    /** the light on the courtyard wall: from the top edge down, in six seconds, to a metre above the ground; and what falls on people grows with it */
+    const sync = () => { if (K.look && (S.fall || S.still)) K.look.dust.visible = false; /* (out of doors, and nobody has raised any) */ if (now) for (const k in sets) sets[k].visible = !!(now.facts["set_" + k] ?? (k === "salt" ? 1 : 0)); if (sets && sets.shut.visible) for (const m of sets.shut.children) m.material.color.set(LINE[K.lightIs] || "#5a5248"); if (!S.fall) { U.uFall.value.set(-99, 1); return; } const k = wash ? wash.value : 0, g = Math.max(0.0001, k * k * (3 - 2 * k)); if (!glow || glow.id !== K.lightIs) glow = { id: K.lightIs, c: new THREE.Color(...[S.moments[S.lights[K.lightIs || "night"].a].glow].map(([h, n]) => new THREE.Color(h).multiplyScalar(n)).flatMap(c => [c.r, c.g, c.b])) }; U.uGlow.value.copy(glow.c).multiplyScalar(g); U.uFall.value.set(4.4 - 5.4 * k, k > 0 ? 1 / g : 0); };
+    return { ...gray, isReal: set, pieces: { people: K.people(), home: room }, lights: { ...gray.lights, ...K.lights }, start: K.start, light: K.light, person: (spec, x) => { now = x && x.G || now; return K.person(spec, x); }, thing: (id, d) => { const g = K.thing(id, d); if (id === "loaves") { /* (the ring is the house's own, and a little narrower) */ g.children[4].visible = false; g.children[3].position.y = -0.42; g.scale.setScalar(0.8); } return g; }, draw: (r, s, c) => { sync(); if (S.still && K.lit && K.lit.length) { /* (the last lamp is the one that lets one see: it goes along into the back room) */ const l = K.lit[K.lit.length - 1], w = c.position; if (!l.at0) { l.at0 = l.p.clone(); l.k0 = l.k; } const back = w.x < 7 && w.z < -5.45 && K.lightIs !== "room"; l.k = l.k0 * (back ? 3.4 : 1); if (back) l.p.set(3.4, 2.1, -7.0); else l.p.copy(l.at0); } K.draw(r, s, c); }, end() { U.uFall.value.set(-99, 1); K.end(); }, look: K };
+}
