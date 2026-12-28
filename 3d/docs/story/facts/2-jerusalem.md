@@ -32,7 +32,7 @@ Everything with a place was opened for this file, except the few things listed u
 | **There wasn't a courtyard in Jerusalem that wasn't lit** | 5:3 (51a) |
 | Why so far: high lamps on a high mountain, over the low eastern wall | Rashi 51a |
 | **A woman sorted wheat by that light** | 53a |
-| May one use that light? Sound, sight and smell aren't me'ilah; or: she *could* have, it was so strong | Tosafos 53a |
+| **May one use that light?** It burns with hekdesh oil. Yerushalmi: sound, sight and smell aren't me'ilah. Tosafos object: not me'ilah, but still forbidden? And answer: she didn't really sort, she *could have*, it was so bright. Pesachim itself has a view that it's forbidden only for those who stand inside | Tosafos 53a; Pesachim 26a |
 | Pious men and men of deeds danced with torches; Levi'im with harps, lyres, cymbals, trumpets on the fifteen steps | 5:4 (51a–b) |
 | At cockcrow two Kohanim blew tekiah, teruah, tekiah | 5:4 (51b) |
 | Rabban Shimon ben Gamliel: eight torches, and none touched another | 53a; Tosefta Sukkah 4:3 |
@@ -213,6 +213,14 @@ They agree on more: civil strife, burned grain, the hunger, the rich brought low
 
 - **The Burned House**, upper town: soot, ovens sunk into the floor, stone tables, mortars, weights; coins, the latest from 69. Also a spear and part of a young woman's arm: not to be shown. [C] (Avigad, as above)
 - No bakery of that time in Jerusalem found by me. The shop is ours.
+
+# May one make a picture of the Beis Hamikdash?
+
+- **"One may not make a house in the form of the Heichal, a porch in the form of the Ulam, a courtyard like the Azarah, a table like the Shulchan, a menorah like the Menorah."** (Rosh Hashana 24a; Avodah Zarah 43a; Rambam, Beis HaBechirah 7)
+- Shulchan Aruch, Yoreh De'ah 141:8 adds: "by the measure of its height, length and width". **Shach (33): if it's changed a little, it's allowed.**
+- Pischei Teshuvah (13), from Beis Ephraim: the First and the Second Beis Hamikdash both.
+- Nothing opened there speaks of a painting or a screen. That's the rabbi's question.
+- The measures: Middos, the Heichal 4:6-7 (100 by 100 amos, 100 high).
 
 # What would hurt or anger people
 
