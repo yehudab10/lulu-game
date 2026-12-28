@@ -6,7 +6,7 @@ export const FROM = [
         "Uri (Shemos 31:2).",
         "Noa (Bamidbar 26:33).",
         "That Israel kept their names in Egypt: a midrash (Vayikra Rabbah 32:5).",
-        "Meryt and Senbi are Egyptian names.",
+        "Meryt and Paser are Egyptian names of about that time.",
     ], ours: "That these people had them. The Atara, Uri and Noa of the Tanach are others, who only share the name." },
     { after: "tomorrow", title: "1. Tomorrow", from: [
         "A lamb for every house, kept four days (Shemos 12:3–6).",
@@ -51,7 +51,7 @@ export const FROM = [
         "Egyptians who were afraid brought their eldest to a Jew that night and asked him to let the boy sleep there; it didn't help (Shemos Rabbah 18:2).",
         "A great cry, no house without one (Shemos 11:6, 12:30).",
         "No dog against the children of Israel (11:7), though dogs bark after midnight (Chizkuni there).",
-    ], ours: "Meryt, Senbi, that she takes him home again before midnight, the lentils, the stone." },
+    ], ours: "Meryt, Paser, that she takes him home again before midnight, the lentils, the stone." },
     { after: "last", title: "8. Out", from: [
         "Nobody out before morning (Shemos 12:22).",
         "The Egyptians, urging them to go (12:33).",
