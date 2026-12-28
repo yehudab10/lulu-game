@@ -69,6 +69,14 @@ export function makeFlour(G, { hold, sound, talk, facts, name, line, input }) {
         },
         /** { still: secs, of: "spindle", t }: hold, and she breathes evenly; the trembling is in her hands. Let go and the stick knocks against the table once; nobody looks round. It passes by itself, whatever she does. Fact `knocks`. */
         async still(b) { let t = 0, k = 0.6, gap = 9, was = false; const o = () => obj(b.of), base = o() && o().rotation.z; await G.until(dt => { t += dt; gap += dt; k += ((hold.down ? 0.06 : 1) - k) * Math.min(1, dt * (hold.down ? 3 : 1.6)); const q = o(); if (q) q.rotation.z = base + Math.sin(t * 31) * 0.05 * k + Math.sin(t * 47) * 0.03 * k; if (was && !hold.down && gap > 2.5) { gap = 0; facts.knocks = (facts.knocks || 0) + 1; sound.one("stick-knocks", 0.5); } was = hold.down; if (t < b.still - 1 && !hold.down) G.offer("use", b.t || "Keep still (hold)", null); else G.unoffer("use"); return t >= b.still; }); G.unoffer("use"); const q = o(); if (q) q.rotation.z = base; },
+        /** { share: "loaf", to: [{ who, t, id }], wait }: one loaf and some people. For each in turn: hold, and a piece breaks off, the longer the bigger; let go, and it's in that hand. Nothing pressed for a moment: the next one; nobody asks.
+         *  Facts gave_<id> (in hundredths of the loaf), left. */
+        async share(b) {
+            let left = 1; for (const r of b.to) { const f = r.who === "her" ? G.her : r.who && G.folk.get(r.who), o = obj(b.share); let k = 0, t = 0, was = false; if (f && f !== G.her) G.turnTo(r.who); hold.release();
+                await G.until(dt => { t += dt; if (hold.down && left > 0.02) { k = Math.min(left, 0.5, Math.max(0.06, k + dt * 0.11)); was = true; } if (o && o.userData.share) o.userData.share(left - k, k); if (left > 0.02) G.offer("use", r.t, null); return was ? !hold.down || k >= Math.min(left, 0.5) : t > (b.wait || 5) || left <= 0.02; });
+                G.unoffer("use"); left = Math.max(0, left - k); facts["gave_" + r.id] = Math.round(k * 100); if (k) { sound.one("bread-break", 0.5); await G.sleep(0.9); } }
+            facts.left = Math.round(left * 100);
+        },
         /** { clap: 10, t }: along with the others. No right and wrong, only sooner and later; from roof to roof they take it up. */
         async clap(b) { let n = 0, t = 0, own = 0; const N = b.clap || 10; await G.until(dt => { t += dt; own += dt; if (hold.edge || own > 2.1) { n++; own = hold.edge ? -0.6 : 0; sound.one("clap", 0.6); G.clapped = n; if (n > 2) sound.one("claps-roofs", Math.min(0.7, 0.12 * (n - 2))); } G.offer("use", b.t || "Clap along", null); return n >= N || t > (b.most || 30); }); G.unoffer("use"); facts.claps = n; },
         /** { drowse: [cameras], lights: [light ids] }: each time she gets them open once more she sees the next of these, and there's a little less light. */
