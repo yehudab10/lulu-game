@@ -55,7 +55,7 @@ The ground, walls, spots and cameras are in `mount.json`; `mountwalk/ground.js` 
 
 - **Files:** `shapes.glb` = everything, for the day and for the stairs by night; `court.glb` = the women's court, the Azarah and the House alone, for the night of the lamps (0.34 MB); `far.glb`.
 - **The crowd**, in `mount.json`: `throng: [{ id, x0, z0, x1, z1, y, n, face, night }]`: how many when it's full, which way they look; `y` null = by the ground (stairs). `aisles: [[x, z, x, z, half the width]]` = nobody stands there; that's her way. `dance` = the free round in the middle by night. Nobody in a `solid`. In all about 6,300 by day, 1,250 by night.
-- `ladders: [{ lamp, foot, top }]`, sixteen of them, for whoever climbs. Elazar's: the second. They lean 14 degrees, a rung every 30 cm, 44 cm wide, and end between two bowls, 30 cm under the rims (`ladder`: also where each bowl is). The four stands stand 11.4 m by 23 m apart and are turned so that no foot is in the dancers' ring, on her way or in a wall, and none covers the front of the House. Where the stands stood: ours.
+- `ladders: [{ lamp, foot, top }]`, sixteen of them, for whoever climbs. Elazar's: the second. They lean 14 degrees, a rung every 30 cm, 44 cm wide, and end between two bowls, 30 cm under the rims (`ladder`: also where each bowl is). The four stands (the far pair 17.6 m apart, the near pair 23) are turned so that no foot is in the dancers' ring, on her way or in a wall, and none covers the front of the House. Where the stands stood: ours.
 - The stage's camera has to see 500 m, and in the gate she looks up 55 degrees.
 
 ## Far off
