@@ -1,6 +1,6 @@
 # Chapter 1: what one hears
 
-*(Noa was called Hadas until 2026-12-28, and Uri Chanan. In the files their ids are still `hadas` and `chanan`. Uri is said OO-ree.)*
+*(Until 2026-12-28 Noa was called Hadas, Uri Chanan and Paser Senbi. In the files their ids are still `hadas`, `chanan` and `senbi`. Uri is said OO-ree, Paser PAH-ser.)*
 
 Files: `3d/assets/story/egypt/sound/*.mp3` (mono, 32 kHz, 1.1 MB together). A chapter lists what a piece needs in `files: ["sound/drill-1.mp3", …]` and calls it by the same name: `{ sound: "sound/drill-1.mp3" }`, `beds: { night: { file: "sound/bed-night.mp3", vol: 0.8 } }`. Decoded, a second is 128 KB: **load each scene's own, not all of them** (all together would be 21 MB, over the budget of 20).
 
@@ -71,7 +71,7 @@ The story's tune with everything taken away that later people added: one gut str
 | Grandpa | thin, dry, slow; sentences that fall | about 100 Hz |
 | Uri | deep, soft, a little sleepy | about 105 Hz |
 | Meryt | dry, slightly hoarse, quick | about 220 Hz |
-| Senbi, 10 | quiet, a little shy | higher than Meryt |
+| Paser, 10 | quiet, a little shy | higher than Meryt |
 | Noa, 6 | the good take: clear, serious | about 285 Hz |
 | the woman in the field | low, plain | about 215 Hz |
 
