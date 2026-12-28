@@ -67,12 +67,12 @@ export function makeMoves(G, { script, beats, name, thingName, facts }) {
         },
         /** { hand: "luna", wants: [spots], id }: from now on the button takes her hand. { hand: false } = it's over. Steps each frame through G.child. */
         hand(b) {
-            if (!b.hand) { const c = G.child; if (c) { G.child = null; G.halt(c.f); facts["lost_" + c.id] = c.lost; } return; } const f = G.folk.get(b.hand); let apart = 0, off = null, back = 0;
-            const C = { f, who: b.hand, wants: b.wants || [], id: b.id || b.hand, lost: 0, held: false, def: { hand: b.hand, wants: b.wants, id: b.id },
+            if (!b.hand) { const c = G.child; if (c) { G.child = null; c.clasp(false); G.halt(c.f); facts["lost_" + c.id] = c.lost; } return; } const f = G.folk.get(b.hand); let apart = 0, off = null, back = 0;
+            const C = { f, who: b.hand, wants: b.wants || [], id: b.id || b.hand, lost: 0, held: false, /* (real people really hold hands: she with her left, the child with the right) */ clasp(on) { if (on === !!C.was) return; C.was = on; const p = G.her.p, q = f.p; if (p.clasp) p.clasp(on ? q : null, "L"); if (q.clasp) q.clasp(on ? p : null, "R"); }, def: { hand: b.hand, wants: b.wants, id: b.id },
                 step(dt) {
                     const her = G.her, q = Math.hypot(f.x - her.x, f.z - her.z), near = q < 1.7; C.held = hold.down && near && !G.offered; if (C.held) { apart = 0; off = null; back = 0; } else apart += dt;
                     let x, z, v; if (C.held) { const a = her.face + Math.PI / 2; x = her.x + Math.sin(a) * 0.45; z = her.z + Math.cos(a) * 0.45; v = 2.4; } else if (off) { [x, z] = off; v = 1.3; back += dt; if (q > 6 && !C.lost) C.lost = 1; if (back > 9 || (near && apart > 2.5 && back > 3)) { off = null; apart = 0; } } else { x = her.x - Math.sin(her.face) * 0.9; z = her.z - Math.cos(her.face) * 0.9; v = apart > 3 ? 0.8 : 1.7; if (apart > 5) { const w = C.wants.map(s => G.at(s)).filter(p => Math.hypot(p[0] - f.x, p[1] - f.z) < 9)[0]; if (w) { off = w; back = 0; } else if (apart > 9) apart = 0; } }
-                    const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz); if (d > (C.held ? 0.05 : 0.7)) { const s = Math.min(d, v * dt); f.x += dx / d * s; f.z += dz / d * s; f.h += Math.atan2(Math.sin(Math.atan2(dx, dz) - f.h), Math.cos(Math.atan2(dx, dz) - f.h)) * Math.min(1, dt * 8); f.pace = v; } else f.pace = 0; if (C.held && her.speed > 0.1) f.h = her.face; f.pose(f.pace > 0.1 ? "walk" : "stand");
+                    const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz); if (d > (C.held ? 0.05 : 0.7)) { const s = Math.min(d, v * dt); f.x += dx / d * s; f.z += dz / d * s; f.h += Math.atan2(Math.sin(Math.atan2(dx, dz) - f.h), Math.cos(Math.atan2(dx, dz) - f.h)) * Math.min(1, dt * 8); f.pace = v; } else f.pace = 0; if (C.held && her.speed > 0.1) f.h = her.face; f.pose(f.pace > 0.1 ? "walk" : "stand"); C.clasp(C.held && Math.hypot(f.x - her.x, f.z - her.z) < 0.8);
                 } };
             G.child = C;
         },

@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON } from "./glsl.js";
-import { picture } from "./pack.js";
+import { picture, follow } from "./pack.js";
 const TYPES = { int16: Int16Array, int8: Int8Array, uint16: Uint16Array, uint8: Uint8Array, uint32: Uint32Array, float32: Float32Array };
 const VERT = `attribute vec4 pos4, nrm4, col4; varying vec3 vW, vN; varying vec4 vC; varying vec2 vL; varying float vD; flat varying int vK;
 void main() { vec4 w = modelMatrix * vec4(pos4.xyz / 1000., 1.); vW = w.xyz; vN = mat3(modelMatrix) * nrm4.xyz; vC = col4; vK = int(pos4.w + .5); vL = vec2(uv.x, 1. - uv.y); vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
@@ -59,8 +59,8 @@ let book = null, open = null;
 export const dropSurfaces = () => { if (open) open.dispose(); else if (book) book.then(b => b.dispose()); };
 /** the painted surfaces, once for all places */
 export async function surfaces(url, size = 1, plain = false) {
-    const one = u => picture(u, { size, layers: 8, repeat: true, plain });
-    return book || (book = Promise.all([one(url + "_c"), one(url + "_n")]).then(([c, n]) => { const B = { c, n, users: new Set(), use(u) { B.users.add(u); u.surfC.value = B.c; u.surfN.value = B.n; }, dispose() { B.gone = true; B.c.dispose(); B.n.dispose(); B.users.clear(); book = open = null; } }; open = B; for (const [k, t] of [["c", c], ["n", n]]) if (t.userData.better) t.userData.better.then(b => { if (!b) return; if (B.gone) return b.dispose(); B[k] = b; B.users.forEach(u => B.use(u)); t.dispose(); }); return B; }));
+    const one = u => picture(u, { size, layers: 8, repeat: true, plain, late: u.endsWith("_n") });
+    return book || (book = Promise.all([one(url + "_c"), one(url + "_n")]).then(([c, n]) => { const B = { c, n, users: new Set(), use(u) { B.users.add(u); u.surfC.value = B.c; u.surfN.value = B.n; }, dispose() { B.gone = true; B.c.dispose(); B.n.dispose(); B.users.clear(); book = open = null; } }; open = B; for (const [k, t] of [["c", c], ["n", n]]) follow(t, () => B.gone, b => { B[k] = b; B.users.forEach(u => B.use(u)); }); return B; }));
 }
 export async function loadPlace(url, surf, { defines, light = 1 } = {}) {
     const [b, bk, lm] = await Promise.all([fetch(url + ".set").then(r => r.arrayBuffer()), surf, picture(url + "_l", { size: light, plain: true })]), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base = 8 + n, arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, base + o, len).slice(); };

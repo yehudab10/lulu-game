@@ -1,0 +1,16 @@
+// Story Mode, Egypt's straw field in its real look (features/story/egypt/real.js › field, look/field.js): the stubble grows round the camera, whoever bows picks up with both hands, the straw is in her arms and gets more and less,
+// two walk home hand in hand, nobody gray is there, and it all goes away without leaving anything on the card.
+module.exports = {
+  name: "storyfield", fast: false, viewport: { width: 480, height: 270 }, query: "&story=1", save3d: { settings: { quality: "low" } },
+  async run(t) {
+    const K = require("../lib/story.js")(t), J = e => K.L(`JSON.stringify(${e})`).then(JSON.parse); await K.open("&map=egypt&scene=straw&look=low", null); await K.bot(); await K.L(`(__bot.menu = false, 1)`); await K.until(`__story.at === "egypt/straw" && __story.fade < 0.1`, "sunrise", 40); await K.step(20); await K.L(`(__story.cur.draw(), 1)`); await K.shot("sunrise");
+    const see = await J(`(() => { const G = __story.G; let f = null, gray = 0; __story.cur.scene.traverse(o => { if (o.name === "field" && o.parent) f = o; if (o.userData.standIn) gray++; }); return { real: G.chapter.isReal, stalks: f ? f.children.reduce((s, m) => s + (m.userData.stalks || 0), 0) : 0, gray, folk: [...G.folk.keys()] }; })()`);
+    t.check("the field is real: stalks, and nobody gray", see.real === "field" && see.stalks > 3000 && see.gray === 0 && see.folk.length === 4, JSON.stringify(see));
+    await K.play(`__story.G.folk.get("woman").posed === "bow"`, "the woman picks up", 60); await K.step(45, -1); const low = await K.L(`(() => { const a = __story.G.folk.get("woman").p.actor, y = a.palm("R").y; return +y.toFixed(2); })()`); t.check("her hand is down among the stalks", low < 0.5, String(low));
+    await K.play(`__story.G.carry.includes("armful")`, "the first armful", 200); const arm = `(() => { const o = __story.G.things.get("armful").obj; return { mine: o.parent.parent === __story.G.her.p.obj, n: o.geometry.drawRange.count }; })()`, a1 = await J(arm); await K.play(`__story.G.losing`, "on the way home", 260); const a2 = await J(arm); await K.shot("home");
+    t.check("the straw is in her arms and has got more", a1.mine && a2.mine && a2.n > a1.n * 2, JSON.stringify([a1, a2]));
+    await K.play(`__story.G.child`, "by the hand", 400); await K.L(`(async () => { __btn(0, 1); for (let i = 0; i < 90; i++) await __story.step(1, -1); })()`); const d = await J(`(() => { const G = __story.G, a = G.her.p.actor.palm("L"), b = G.folk.get("hadas").p.actor.palm("R"); return [G.child.held, +a.distanceTo(b).toFixed(2)]; })()`); await K.L(`(__story.cur.draw(), 1)`); await K.shot("hands"); await K.L(`(__btn(0, 0), 1)`);
+    t.check("held: her hand and Hadas's hand meet", d[0] && d[1] < 0.12, JSON.stringify(d));
+    await K.play(`__story.at === "egypt/asking" && __story.fade < 0.1`, "home, the drilling", 300); t.check("no trouble, inside the budget, nothing left behind", await K.L(`!__story.T.trouble && !__story.T.err && !__story.T.over.length && __story.T.swept.length + __story.T.left`) === 0, await K.L(`JSON.stringify([__story.T.trouble, String(__story.T.err || ""), __story.T.over, __story.T.swept, __story.T.left, __story.T.most])`)); console.log("    " + await K.L(`JSON.stringify(__story.T.most)`));
+  },
+};
