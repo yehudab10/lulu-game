@@ -11,7 +11,7 @@ import { SKY } from "../look/sky.js";
 import script from "./script.js";
 /** The moments. colours are light, not paint (look/light.js) */
 const MOMENTS = {
-    sea_way: { up: ["#16262e", .8], low: ["#2a4a4a", .42], ground: ["#5a4630", .30], glow: ["#ffa45c", .30], glowDir: [0, .3, -1], fill: ["#5a7a78", .05], key: ["#ffbd84", 1.5], keyDir: [0, .34, -1], fog: ["#1c2a24", .16], fogD: .0085, expo: 1.35, lift: [.004, .010, .014], gain: [1.02, 1, .98], sat: 1.04, con: 1.10 },
+    sea_way: { up: ["#16262e", .8], low: ["#2a4a4a", .42], ground: ["#5a4630", .30], glow: ["#ffa45c", .30], glowDir: [0, .3, -1], fill: ["#5a7a78", .05], key: ["#ffc896", 1.38], keyDir: [0, .34, -1], fog: ["#1c2a24", .16], fogD: .0085, expo: 1.35, lift: [.004, .010, .014], gain: [1.02, 1, .98], sat: 1.04, con: 1.10 },
     // in the water: the night before them; the fire is far behind and finds only their hair
     sea_in: { up: ["#26394c", .85], low: ["#1c3036", .34], ground: ["#20242a", .20], glow: ["#ffa45c", .16], glowDir: [0, .3, -1], fill: ["#5a7488", .06], key: ["#ffc79c", .15], keyDir: [0, .34, -1], fog: ["#0e171c", .16], fogD: .0085, expo: 1.35, lift: [.004, .010, .016], gain: [1, 1, 1], sat: 1.0, con: 1.10 },
     // the night before: light on this side, from over the water, and none at all on the other
