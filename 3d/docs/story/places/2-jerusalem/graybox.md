@@ -22,7 +22,8 @@ Metres; x east (down the lane), z south, y up. Same form as Egypt's.
 | `shut` | 5 to 9 | shutters down, a ceiling, the door a hand's breadth open and its line of light |
 | `morning` | 5 | the back door a crack open, its thin line of sun, one grain |
 | `sukkah` / `holes` | 1 and 4 / 9 | the sukkah on the roof; later only the holes of its poles |
-| `wash` | 2 | washing, huts of leaves on the roofs |
+| `doors` | 2, 6 | the neighbors' doors along the lane |
+| `guests` | 2 | a cloth over every second door: guests may come in (Bava Basra 93b); huts of leaves on the roofs. **No washing: it's Chol HaMoed.** In scene 6 no cloth is left |
 | `hill_way` | 6 | only for the camera `steps`: the far wall and the block |
 | `stone` | 10 | the stone on the field wall |
 | `lid_up`, `shadows` | 10 | the cellar's ceiling with its hole; the two long shadows |

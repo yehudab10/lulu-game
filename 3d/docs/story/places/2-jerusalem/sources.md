@@ -1,6 +1,6 @@
 # Sources for Yerushalayim
 
-**What I read, where, and how far.** All pictures here are ours, made from numbers. I looked at no model and no reconstruction to draw from; published ones are for checking later. Map and heights: © OpenStreetMap contributors (walls, the rock); SRTM, NASA, public domain (hills).
+**What I read, where, and how far.** All pictures here are ours, made from numbers. I looked at no model and no reconstruction to draw from; published ones are for checking later. Map and heights: © OpenStreetMap contributors (walls, the rock); SRTM, NASA, public domain (hills; the ridge from the 1" tile N31E035 in the public Terrain Tiles bucket).
 
 **The Beis Hamikdash**
 1. **Mishnah Middos,** all five chapters, English (J. Kulp) with the Hebrew beside it: [Sefaria](https://www.sefaria.org/Mishnah_Middot). Read in full.
