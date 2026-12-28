@@ -14,6 +14,7 @@ KINDS = dict(woman=('woman', 3, None), oldwoman=('oldwoman', 3, None), woman_clo
     man=('man', 39, None), oldman=('oldman', 37, None), youth=('youth', 40, None), man_cloth=('man_cloth', 39, None), oldman_cloth=('oldman_cloth', 37, None), boy=('boy', 38, None),
     man_mantle=('man', 39, 'mantle'), man_cloth_mantle=('man_cloth', 39, 'mantle'), oldman_mantle=('oldman_cloth', 37, 'mantle'),
     man_hood=('man', 39, 'hood'), oldman_hood=('oldman', 37, 'hood'), woman_night=('woman', 3, 'cloak'),
+    man_carry=('oldman', 37, None), youth_carry=('youth', 40, None),          # (one hand up at what lies on his shoulder)
     man_lulav=('man', 39, 'mantle'), man_cloth_lulav=('man_cloth', 39, 'mantle'))          # (…_lulav: on his way up to Har HaBayis, a closed palm branch upright in the right hand, myrtle and willow low on it)
 class Shape:
     def __init__(s): s.P, s.S, s.C, s.M, s.T, s.N = [], [], [], [], [], []; s.n = 0
@@ -31,7 +32,7 @@ def grid(R, close=True):          # rings [rows, cols, 3] -> corners, triangles 
         for j in range(c if close else c - 1): a, b = i * c + j, i * c + (j + 1) % c; T += [[a, b, b + c], [a, b + c, a + c]]
     return R.reshape(-1, 3), np.array(T)
 lerp = lambda x, X, Y: np.interp(x, X, Y)
-def make(who, hem, over, src, lulav=False):
+def make(who, hem, over, src, lulav=False, carry=False):
     q = src[who]; m = q['q']; k = m['k']; hip, knee, arm = m['hip'], m['knee'], np.array(m['arm']); H = q['P'][:, 1].max(); female = who in ('woman', 'oldwoman', 'girl'); child = who in ('girl', 'boy'); sh = arm[1]; o = Shape(); neck = sh + 6.5 * k; P, S, C, M = q['P'].copy(), q['S'], q['C'], q['M']
     # ---- what stays of the body: head, forearms, shins and feet (nothing one can't see)
     side = np.where(M[:, 2] > .5, 1, np.where(M[:, 3] > .5, -1, 0)); elbow = sh - (sh - hip) * .60; keep = (S != 1) & (S != 4); body = (S == 0) & (side == 0) & (P[:, 1] < sh - 1) & (P[:, 1] > hem * k + 9 * k); keep &= ~body; keep &= ~((side != 0) & (P[:, 1] > elbow + 9 * k) & (P[:, 1] < sh + 9 * k) & (S == 0)); keep &= ~((S == 0) & (side == 0) & (P[:, 1] <= hem * k + 9 * k) & (P[:, 1] > hem * k + 7 * k) & female)
@@ -42,7 +43,7 @@ def make(who, hem, over, src, lulav=False):
     T = q['T'][keep[q['T']].all(1)]; us = np.unique(T); re = np.full(len(P), -1); re[us] = np.arange(len(us)); hang = M[us].copy()
     if over in ('mantle', 'hood'): hang[:, 2] *= .3
     X_, N_ = P[us].copy(), q['N'][us].copy(); grip = None
-    if lulav:          # the right forearm comes up, the hand before the breast
+    if lulav or carry:          # the right forearm comes up, the hand before the breast
         r = side[us] == -1; low_ = r; e_ = X_[r & (X_[:, 1] > np.percentile(X_[r][:, 1], 80))].mean(0); t_ = np.radians(-104); R_ = np.array([[1, 0, 0], [0, np.cos(t_), -np.sin(t_)], [0, np.sin(t_), np.cos(t_)]]); X_[low_] = e_ + (X_[low_] - e_) @ R_.T; N_[low_] = N_[low_] @ R_.T; far = low_ & (X_[:, 2] > np.percentile(X_[low_][:, 2], 55)); grip = X_[far].mean(0); hang[r, 3] *= .08
     o.add(X_, S[us], C[us], hang, re[T], N_)
     if who.startswith('oldman'):          # (in Egypt their dress was longer: the shins are the other man's)
@@ -51,7 +52,7 @@ def make(who, hem, over, src, lulav=False):
     nc = 16; an = np.arange(nc) / nc * 2 * np.pi; ys = np.array([hem, (hem + 74) / 2 if female else 58, 78, 96, 101, 106, 118, 129.5, 137., 141.]) * k * (sh / k / 131.); w = 1. if not child else .92
     rx = lerp(ys / ys[-1], [0, .25, .56, .68, .716, .75, .84, .918, .97, 1.], [24, 22, 19.4, 16.4, 15.4, 17.0, 18.6, 17.9, 14.2, 9.6] if female else [23.5, 23, 20.6, 17.6, 16.4, 18.4, 20.4, 19.8, 15.8, 10.4]) * k * w; rz = lerp(ys / ys[-1], [0, .25, .56, .68, .716, .75, .84, .918, .97, 1.], [17, 15.6, 14.6, 12.4, 11.6, 13.2, 14.2, 12., 9.6, 7.6] if female else [16, 15.8, 14.4, 12.6, 11.6, 13.4, 14.2, 12.4, 10., 7.8]) * k * w
     if m['hip'] and who.startswith('old'): rx = rx * 1.03; rz = rz * 1.05
-    if over in ('hood', 'cloak'): rx = np.where(ys > 120 * k * sh / k / 131., rx * .84, rx); rz = np.where(ys > 120 * k * sh / k / 131., rz * .86, rz)
+    if over in ('hood', 'cloak'): rx = np.where(ys > 120 * k * sh / k / 131., rx * .74, rx); rz = np.where(ys > 120 * k * sh / k / 131., rz * .78, rz)
     R = np.zeros((len(ys) + 1, nc, 3)); fold = lambda y, a: 1 + .055 * np.clip((ys[4] - y) / ys[4], 0, 1) * np.sin(a * 5 + .6) + .02 * np.sin(a * 3 + 1.) * (y < ys[4])
     for i, y in enumerate(ys): e = 2 / 2.35; R[i] = np.stack([np.sign(np.sin(an)) * np.abs(np.sin(an)) ** e * rx[i] * fold(y, an), np.full(nc, y), np.sign(np.cos(an)) * np.abs(np.cos(an)) ** e * rz[i] * fold(y, an) - .6 * k], -1)
     R[-1] = np.stack([np.sin(an) * 6.9 * k, np.full(nc, neck - 1.2 * k), np.cos(an) * 6.4 * k + .2 * k], -1); X, Tt = grid(R)
@@ -66,7 +67,7 @@ def make(who, hem, over, src, lulav=False):
     for sg in arms:
         j = P[(side == sg) & (S == 0)]; fore = j[np.abs(j[:, 1] - elbow) < 9 * k]; c1 = fore.mean(0) if len(fore) else np.array([sg * (arm[0] + 6 * k), elbow, 0.]); c0 = np.array([sg * (arm[0] - 1.5 * k), sh + 1.5 * k, arm[2]]); ns = 9; a = np.arange(ns) / ns * 2 * np.pi; Q = []
         for t, r1, r2 in ((-.02, 6.6, 5.6), (.30, 8.0, 7.2), (.66, 8.6, 8.2), (1.02, 8.9, 8.8)): c = c0 + (c1 - c0) * t + np.array([sg * .5 * k, 0, 0]); Q.append(np.stack([c[0] + np.sin(a) * r1 * k * w * .92, np.full(ns, c[1]) - (np.sin(a) * sg) * 3.6 * k * (1 - t) - np.abs(np.sin(a * 2)) * .8 * k * t, c[2] + np.cos(a) * r2 * k * w * .95], -1))
-        Xa, Ta = grid(np.stack(Q[::-1])); W = np.zeros((len(Xa), 4)); W[:, 2 if sg > 0 else 3] = np.repeat([.95, .85, .62, .25], ns) * (.08 if lulav else 1); o.add(Xa, 1, tone(Xa, .82), W, Ta)
+        Xa, Ta = grid(np.stack(Q[::-1])); W = np.zeros((len(Xa), 4)); W[:, 2 if sg > 0 else 3] = np.repeat([.95, .85, .62, .25], ns) * (.08 if (lulav or carry) and sg < 0 else 1); o.add(Xa, 1, tone(Xa, .82), W, Ta)
     # ---- two bands, from the shoulders to the hem, before and behind
     if who not in ('oldman',) and over != 'hood':
         for face in (1, -1):
@@ -115,6 +116,6 @@ if __name__ == '__main__':
     src, out = sys.argv[1:3]; _, K = load(src + '/crowd_egypt.crowd'); parts, meta = [], dict(kinds={}, buf={}, cloth=CLOTH['men'], hair=['#1f1611', '#2a1d15', '#241a14', '#33251b'])
     def put(name, A): meta['buf'][name] = [sum(map(len, parts)), int(A.size), A.dtype.name]; b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4))
     for kind, (who, hem, over) in KINDS.items():
-        P, S, C, M, T, N, q = make(who, hem, over, K, 'lulav' in kind); p4 = np.zeros((len(P), 4), np.int16); p4[:, :3] = np.round(P * 100); p4[:, 3] = S; n4 = np.zeros((len(P), 4), np.int8); n4[:, :3] = np.round(N * 127); u8 = lambda A: np.round(np.clip(A, 0, 1) * 255).astype(np.uint8)
+        P, S, C, M, T, N, q = make(who, hem, over, K, 'lulav' in kind, 'carry' in kind); p4 = np.zeros((len(P), 4), np.int16); p4[:, :3] = np.round(P * 100); p4[:, 3] = S; n4 = np.zeros((len(P), 4), np.int8); n4[:, :3] = np.round(N * 127); u8 = lambda A: np.round(np.clip(A, 0, 1) * 255).astype(np.uint8)
         put(kind + '_p', p4); put(kind + '_n', n4); put(kind + '_c', u8(C)); put(kind + '_m', u8(M)); put(kind + '_i', T.astype(np.uint16)); women = who in ('woman', 'oldwoman', 'girl'); meta['kinds'][kind] = dict(n=len(P), t=len(T), **q, main=CLOTH['women' if women else 'men'], second=CLOTH['night' if over == 'hood' or kind == 'woman_night' else 'cloak' if over == 'cloak' else 'mantle' if over else 'bands'])
     h = json.dumps(meta, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(out + '/crowd_jerusalem.crowd', 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + b''.join(parts)); print('KB', os.path.getsize(out + '/crowd_jerusalem.crowd') // 1024)
