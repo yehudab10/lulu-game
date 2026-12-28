@@ -298,6 +298,8 @@ The counter. The table with no flour on it; it's been wiped, and wiped again, an
 
 **You do:** go through the rooms. Nobody has told the player what year it is. One can touch things; there's no word for them. The cushion for the loaves. Five pebbles on the step.
 
+The way from the lane into the courtyard has no gate any more; it was firewood in the spring. Whoever likes can look in. There's a cistern, and nothing.
+
 The roof is empty.
 
 Behind the shop, on the mats: Mother. She's as small as a girl. She's spinning, there's nothing on the stick but a bit of blue thread, and the stone limps. And **Yose**, ten, all eyes.
@@ -347,6 +349,8 @@ It's the same way as before, and the player knows it. The corner where the man w
 
 **You do:** walk like somebody who hasn't eaten. It isn't difficult; only that she had half a pinch more than others today, and people see such things. Slowly. By the wall. When somebody comes toward her: look at the ground. If the player walks at her old pace, a head turns behind a shutter, and one goes after her for a while. He's quite thin. He doesn't want to do anything to her. He only wants to see where she goes.
 
+**From the steps one sees it,** a little way down, through a gap in the row of houses. By day, through the dust of the town, a bit gray: still there. Only the thin line of smoke is missing. Since three weeks ago nothing goes up from it any more. She looks for it, briefly, as one looks whether somebody's still breathing. *(No word about it. Whoever looked in scene 1 sees it. Farther down the houses close again, and there's only the great wall.)*
+
 **The big house.** The gate stands open. The tree has no bark any more. A soldier of one of the parties sits on the step and is asleep with his mouth open; he's about sixteen.
 
 The step. She lays her hand on it for a moment. *(No word there. Whoever wants to can do it.)*
@@ -356,8 +360,6 @@ The step. She lays her hand on it for a moment. *(No word there. Whoever wants t
 > **AN OLD MAN:** He gave me five once. I'd paid for two.
 
 She has nothing. He knows that. He only wanted to have said it.
-
-**From the steps one sees it.** By day, through the dust of the town, a bit gray: still there. Only the thin line of smoke is missing. Since three weeks ago nothing goes up from it any more. She looks for it, briefly, as one looks whether somebody's still breathing. *(No word about it. Whoever looked in scene 1 sees it.)*
 
 Far off, dull, at regular intervals, as it's been for weeks: a thud. Dust trickles from a wall. Nobody looks up any more.
 
@@ -412,7 +414,7 @@ He takes the lid off the jar. He looks into it for a long time. One hears him sw
 
 > 🔊 **ELAZAR:** *(still looking into it)* Empty.
 
-He puts the lid on. He puts the stone back, and steps on it, so that it doesn't wobble. At the door he stops. Yose is standing there in his shirt.
+He puts the lid on. He puts the stone back, and steps on it, so that it doesn't wobble. At the door he stops and turns around. At the back of the shop, in the other door, Yose is standing in his shirt.
 
 > 🔊 **ELAZAR:** Is that the one who was in the flour?
 
@@ -444,7 +446,7 @@ He puts the lid on. He puts the stone back, and steps on it, so that it doesn't 
 
 Shimon from across the way has knocked on the wall of the cistern, from below. He's old now. He mended the drains under this town for forty years. He stands in his cellar with a lamp the size of a thumbnail, and next to him, on the floor, somebody's sitting with her knees drawn up.
 
-It's **Miriam**. She came at Pesach, alone. In the Galil there's nobody left to come. They'd slept on the roof every year; she didn't know where else one goes. Then the gates were shut.
+It's **Miriam**. She came at Pesach, alone. In the Galil there's nobody left to come. They'd slept on the roof every year; she didn't know where else one goes. Then the gates were shut. Whoever isn't from this street gets asked what she lives on; so she's down here, and nobody across the way was told.
 
 > 🔊 **SHIMON:** There's a drain under this house. It goes down to the big one.
 > **SHIMON:** The big one runs under the street, as far as the pool.
@@ -459,6 +461,8 @@ He holds out his hand. A piece of iron, sawn through. He's needed all summer for
 > 🔊 **SHIMON:** I'm the one who shuts it behind them.
 
 **You do:** listen, down in the drain. There's a stone gutter, one can stand in it bent over. One lays one's ear to the wall. Water, a little. Rats. And after a time, above: steps. They go away. They come back. Count along: it's always the same. Forty there, forty back.
+
+> **SHIMON:** That's one of ours, up in the lane. The one outside, by the wall, does forty, too. I've counted.
 
 > 🔊 **SHAPPIRA:** Why me? We never even…
 
@@ -534,7 +538,7 @@ Neither of them says anything else about it. There isn't anything else.
 
 **You do:** sort the wheat. All of it that's left; two handfuls, in the sieve, on the ground in the courtyard, in the golden light. **By sight.** One can see every grain. It's the same light, the same sieve, and the grains run just the way they did.
 
-She has sat down turned a little away from it. The light comes over the wall by itself and falls on the sieve; she doesn't hold the sieve up to it. And her hand lies still on the wheat.
+She has sat down turned a little away from it. The light comes over the wall by itself, and back from the stones, and falls on the sieve; she doesn't hold the sieve up to it. And her hand lies still on the wheat.
 
 > 🔊 **SHAPPIRA:** It isn't ours, that light.
 > 🔊 **MOTHER:** No. *(after a while)* Sort.
@@ -543,7 +547,7 @@ She has sat down turned a little away from it. The light comes over the wall by 
 
 Grind it: two stones, around, around. Water from the cistern. Dough, as big as a fist, and one kneads it as if it were for nineteen people.
 
-Fire in the oven. After four months it takes a while to believe in it. Out of the chimney comes smoke. Nobody turns his head. There's smoke everywhere.
+Fire in the oven. After four months it takes a while to believe in it. The smoke finds its way out by the back door and over the wall of the courtyard. Nobody turns his head. There's smoke everywhere.
 
 **You do:** one loaf. Lean in. Press it on to the hot wall. Hold. **Let go.**
 
@@ -572,15 +576,15 @@ He isn't talking to her. He looks at his arms.
 
 Then he smells it. He looks at the loaf. He doesn't move. He's come without the others, and he hasn't come for that, and he can't look away.
 
-They sit on the ground in the courtyard; nobody has thought of the table. Three of them on the bare stones, and it isn't a meal.
-
-**You do:** break the bread. It's as big as two hands. Salt, out of the white stone bowl. There are Yose, Mother, Miriam and Shimon across the way, Elazar at the door, herself. Hold, and break off a piece; put it in a hand. **As many as you like, and as big as you like.** Whoever isn't given anything won't ask. What's left goes in the cloth, for the road.
+**You do:** break the bread, standing, there in the shop. It's as big as two hands. Salt, out of the white stone bowl. There are Yose, Mother, Miriam and Shimon across the way, Elazar at the door, herself. Hold, and break off a piece; put it in a hand. **As many as you like, and as big as you like.** Whoever isn't given anything won't ask. What's left goes in the cloth, for the road.
 
 - *If Elazar gets a piece:* he takes it with both hands, and turns away to eat it.
 - *If he doesn't:* he nods. He'd have done the same. He pulls the door to, a hand's breadth, exactly as it has to be, and all that night nobody else comes to this door.
 - *If she doesn't take any herself:* Yose sees it. "You've eaten," he says. "Bread. I know."
 
 She gets the stone out of the embers with a stick. It's black on one side, and it doesn't come off. She burns her fingers on it, and doesn't let go.
+
+Then they take what's theirs out into the courtyard, and the salt, and sit on the ground; nobody has thought of the table. They sit on the bare stones, and it isn't a meal.
 
 ### Up
 

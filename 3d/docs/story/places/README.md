@@ -24,7 +24,7 @@ The places of Story Mode: maps, houses, things, clothes, light, sound. Kept by `
 
 ![the row](1-egypt/plan.png)
 
-**Chapter 2, Yerushalayim** is in [`2-jerusalem/`](2-jerusalem/README.md): the Beis Hamikdash from outside with all its measures (to learn from, not to build), the view from the baker's roof, the bakery, the questions about halachah. The gray box is [ch2-graybox.json](ch2-graybox.json), to walk through as `&map=jerusalemwalk`; on its hill stands only a plain block, on purpose ([graybox.md](2-jerusalem/graybox.md)).
+**Chapter 2, Yerushalayim** is in [`2-jerusalem/`](2-jerusalem/README.md): the Beis Hamikdash from outside with all its measures (to learn from, not to build), the view from the baker's roof, the bakery, the questions about halachah. The gray box is [ch2-graybox.json](ch2-graybox.json), to walk through as `&map=jerusalemwalk`; on its hill hangs only a blank card, on purpose ([graybox.md](2-jerusalem/graybox.md)).
 
 **Marks:** **K** known (a document, or the thing stands) · **L** likely (how such places were) · **O** ours (made up for the story). If a mark is missing, take it as O.
 

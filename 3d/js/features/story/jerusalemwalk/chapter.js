@@ -1,5 +1,5 @@
 // features/story/jerusalemwalk/chapter.js — NOT chapter 2: its measures, gray, to walk through and to look through its cameras (`&map=jerusalemwalk`). From the places session's table (3d/docs/story/places/2-jerusalem/plan.py makes graybox.json and frames.js).
-// What stands on the hill is a plain block of round numbers, on purpose (2-jerusalem/questions.md, 1).
+// On the hill hangs a blank flat card: later a painted picture, never a shape (2-jerusalem/view.md).
 import * as THREE from "three";
 import { tablePiece } from "../table.js";
 import FRAMES from "./frames.js";
@@ -31,5 +31,5 @@ export default {
         out: { sky: "#2a2436", fog: [30, 140], hemi: ["#8f8398", "#5a4a3e", 1.1], sun: ["#ff9a55", 1.4, [-7, 6, 9]], exposure: 1.5 },
         first: { sky: "#c7a994", fog: [40, 160], hemi: ["#bfae9f", "#6f5d48", 1.0], sun: ["#ffb888", 1.5, [-12, 4, -3]] },
     },
-    beds: { wind: { kind: "wind", vol: 0.4 } }, truth: { title: "Yerushalayim, in gray", text: ["Only the measures of a place, to walk through. The bakery and the lane are invented; the great wall is as long as the one that stands. What stands on the hill is only a block, on purpose."] },
+    beds: { wind: { kind: "wind", vol: 0.4 } }, truth: { title: "Yerushalayim, in gray", text: ["Only the measures of a place, to walk through. The bakery and the lane are invented; the great wall is as long as the one that stands. What stands on the hill is only a blank card, on purpose."] },
 };
