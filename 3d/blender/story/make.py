@@ -98,7 +98,7 @@ on('baby', 12.6, dict(tone='nilechild', hair='#2b1e17', iris='#35231a', brows=.4
 PEOPLE['baby']['mh'].update(hair=.18, hairline=7.6, lash=.6)
 # heads as the pictures of that time have them (facts/head-coverings.md, the owner, 28 December: only where it's accurate): bare indoors and at night, their own hair, and a white cloth tied at the nape for the sun, person.head("cloth"). Who's Jewish and who isn't can't be told from a head
 CLOTH = lambda n: dict(kerchief=dict(seed=n), ktail=dict(seed=n, L=11., turn=.20), ktail2=dict(seed=n + 5, L=8., turn=-.32, w=1.7))
-for w, kd, cl in (('grandpa', dict(kind='thin'), 3), ('chanan', dict(kind='curly'), 1), ('neighborman', dict(kind='short'), 4), ('roadman', dict(kind='curly', L=1.4, mess=1.0), 6), ('senbi', dict(kind='tousled'), 0), ('boy', dict(kind='tousled', seed=8), 0), ('hadas', dict(kind='wisps'), 0), ('meryt', dict(kind='wisps', seed=5), 0), ('baby', None, 0)):
+for w, kd, cl in (('grandpa', dict(kind='thin'), 3), ('chanan', dict(kind='curly'), 1), ('neighborman', dict(kind='short'), 4), ('roadman', dict(kind='curly', L=1.4, mess=1.0), 6), ('senbi', dict(kind='tousled'), 0), ('boy', dict(kind='tousled', seed=8), 0), ('hadas', [dict(kind='combed'), dict(kind='wisps')], 0), ('meryt', [dict(kind='combed', seed=6), dict(kind='wisps', seed=5)], 0), ('baby', None, 0)):
     [PEOPLE[w]['clothes'].pop(q, None) for q in ('lcap', 'wrap')]
     if kd: PEOPLE[w]['locks'] = kd
     if cl: PEOPLE[w]['clothes'].update(CLOTH(cl))
