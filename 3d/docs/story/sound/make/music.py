@@ -91,6 +91,30 @@ def mountain_loop():     # as the sample, and then it stays, wide and quieter, g
         s.line('trumpet',[(R,4),(C4,.75),(C4,.25),(F4,3)],t+16*B,B,-27,.6,1.2,.45,attack=.05,release=.5)
     L=32*B; st=s.r.bit_generator.state; q=s.rr; round_(a); s.r.bit_generator.state=st; s.rr=q; round_(a+L); lo=a+9*B; hi=lo+L; print('music-mountain loop [%.2f, %.2f]'%(lo,hi+1.5)); return s.out(3.2,1.25,hi=7000,loudness=-20)[:int((hi+1.5+.2)*SR)]
 P['music-mountain']=mountain_loop
+def fire():      # the mountain's theme with two notes sunk (A flat, E flat), very low and slow: mostly the one long note under it. Goes round, 64 seconds
+    B=2.0; L=32*B; s=Score(L*2+12,5,cello=2,horn=3,timpani=6)
+    def once(t):
+        for i,(ch,db) in enumerate((((29,36),-9),((29,36),-9),((29,36,44),-10),((29,36),-9),((25,32,41),-10),((29,36),-9),((34,41),-10),((29,36),-9))): pad(s,ch,t+i*4*B,4.7*B,db,.45,att=2.2,wet=.7)
+        s.line('cello',[(C3,2),(F3,2),(G3,2),(Ab4-12,6),(R,4)],t+2*B,B,-11,-.15,.7,.5,hold=1.02,attack=.5,release=1.2)
+        s.line('horn',[(Ab4-12,3),(G3,2),(Eb4-12,3),(C3,6)],t+17*B,B,-15,.2,.9,.4,hold=1.0,attack=.6,release=1.4)
+        for q in(0,16): s.play('timp-roll',36,t+q*B+.3,5.5,-30,0,.8,.35,attack=2.5,release=2.)
+        s.play('harp',Eb4,t+12*B,5,-21,-.4,.9,.35); s.play('harp',C4,t+13*B,5,-22,-.4,.9,.35)
+    st=s.r.bit_generator.state; q=s.rr; once(0); s.r.bit_generator.state=st; s.rr=q; once(L); o=s.out(4.2,1.2,hi=3500,loudness=-22); a=int(8*SR); return o[a:a+int((L+1.5)*SR)]
+P['music-fire']=fire
+FSLOW=[(C4,2),(F4,2),(G4,1),(A4,4),(R,1), (G4,1),(F4,1),(E4,2),(C4,4),(R,2), (F4,2),(A4,2),(Bb4,1),(A4,1),(G4,3),(R,1), (F4,2),(D4,1),(E4,1),(C4,5),(R,3)]
+def family_slow():      # one string, so slow that one hardly knows it. 42 beats at 1.15 s
+    b=1.15; n=sum(q for _,q in FSLOW); L=n*b; s=Score(L*2+8,6)
+    for t in(0,L): r0=s.r.bit_generator.state if t==0 else r0; s.r.bit_generator.state=r0; s.rr=0; s.line('guitar',FSLOW,t+.4,b,-6,0,.55,.62,hold=2.2,release=1.5)
+    o=s.out(2.4,1.,loudness=-23); return ringcut(o,L)
+def ringcut(o,L,seam=1.5): a=int(L*SR); y=np.concatenate([o[a:2*a],o[a:a+int(seam*SR)]]); return y      # the second round: what rings on from the first is in it
+P['music-family-slow']=family_slow
+def dawn():      # the field: the family's tune on one low flute, a lyre under it now and then
+    b=.92; n=sum(q for _,q in FSLOW); L=n*b; s=Score(L*2+8,7,flute=0)
+    for t in(0,L):
+        r0=s.r.bit_generator.state if t==0 else r0; s.r.bit_generator.state=r0; s.rr=0; s.line('flute',FSLOW,t+.4,b,-8,.1,.6,.55,hold=.97,attack=.07,release=.45); u=0
+        for ch in((F2+12,C4),(C3,G3),(F3-12+12,C4),(C3,G3)): s.play('guitar',ch[0],t+.4+u*b,5,-13,-.25,.5,.45); s.play('guitar',ch[1],t+.4+(u+.12)*b,5,-15,-.25,.5,.4); u+=n/4
+    return ringcut(s.out(2.0,1.,loudness=-21),L)
+P['music-dawn']=dawn
 IDS['cymbal']=[['375537',60]]; IDS['crash']=[['x',60]]
 _g=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'band-cym.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'band-cym.json')) else {}; IDS.update(_g)
 def save(d,k,x):

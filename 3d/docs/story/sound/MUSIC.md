@@ -17,7 +17,7 @@ So Father wasn't wrong at all: he's still singing it the way it was on the mount
 | The mountain | going up by day, the look from the roof | **sample**: `compare/jerusalem-mountain.mp3`, 43 s. Still dark; the flute has the rising notes; at 0:18 the breath is held; at 0:20 the light |
 | The night of the lamps | **sample**: `compare/jerusalem-lamps-sample.mp3`, 61 s | the owner's recording A, with ours around it: first far off, as from the roof at home, with crickets; from 0:09 one is there: torches, people, and clapping and feet on the drum's own strokes |
 | The siege, then the field | **sample**: `compare/jerusalem-siege-field-sample.mp3`, 61 s | the owner's recording B: dry wind, a loose shutter, three blows against the wall, tired steps, no bird; from 0:28 the field: grass, one lark, then the others |
-| The fire | to come | the mountain's four notes, sunk (above), if the owner wants music there at all |
+| The fire | made: `music-fire` | the mountain's four notes, sunk (above) |
 
 **Measured, not heard:** every note of the tunes lies on top of what accompanies it, and the instruments are in tune with each other to within a few hundredths of a half step. Whether it moves anybody, only a person can say.
 
@@ -35,8 +35,10 @@ All at -20 LUFS (the siege -21, the far lamps -22), 44.1 kHz stereo, 96k, in `3d
 | `music-after` | 49.2 | none | G minor | the cellar; after the fire |
 | `music-field` | 55.9 | `[15.80, 55.90]` | G minor | the field; hopeful from 15.8 |
 
-F major and D minor share all their notes; D minor to G minor is one step on. The jump between the good year and the siege is a cut to silence anyway: let that be one of the two or three.
 
-**The fire has no music** until the owner says otherwise: `bed-fire-far` and the wind.
+F major and D minor share all their notes; D minor to G minor is one step on. The jump between the good year and the siege is a cut to silence anyway: let that be one of the two or three.
+| `music-fire` | 65.5 | none | F minor | scene 12, from the moment Ima tears her dress: the mountain's theme, two notes sunk, two seconds a beat, mostly its one long low note. Not in 13: that's silence 2, with `bed-fire-far` and the wind |
+| `music-family-slow` | 49.8 | none | F major | scene 14: the family's tune on one string, so slow that one hardly knows it |
+| `music-dawn` | 40.1 | none | F major | scene 15: the same tune on one low flute. The script asks for this one; `music-field` (recording B) is the other possibility |
 
 New beds: `bed-mount` (thousands, far and near, bare feet, wind), `bed-torches`, `bed-night-town` (crickets, a few people far away), `bed-dry-wind` (siege, outdoors), `bed-fire-far`, `bed-grass`. And `lark-1` to `-3`.
