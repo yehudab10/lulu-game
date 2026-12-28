@@ -1,22 +1,22 @@
 # Chapter 2 · Jerusalem
 
-*Ten scenes, about 35 minutes. For the owner to read first; nothing is built from it before he says yes, and nothing is public before a rabbi has read it. The sources at each scene are being opened by the facts session; until it has answered, they're marked (?).*
+*Ten scenes, about 35 minutes. For the owner to read first; nothing is built from it before he says yes, and nothing is public before a rabbi has read it. The facts session has opened the sources (`facts/2-jerusalem.md`).*
 
 ## The people
 
 - **Shappira**, 8 in the first half, 17 in the second. You are her. The name means beautiful. She's always too fast with a basket. She wants everybody to stay up with her; later she wants one boy to eat.
-- **Father**, the baker. Big, floury, sings, always the same three notes wrong. Can't add up, on purpose.
-- **Mother.** Small, exact. She adds up. She spins; the stone is hers.
+- **Father**, Chananyah the baker. Big, floury, sings, always the same three notes wrong. Can't add up, on purpose.
+- **Mother**, Shelamtzion. Small, exact. She adds up. She spins; the stone is hers.
 - **Yose**, her brother, one year old, later ten.
 - **Miriam**, 9, later 18, from the Galil. Every Sukkos her family sleeps on the baker's roof. The two girls have a game with five pebbles that they've never finished.
-- **Elisha**, 13, later 22, a Kohen, from around the corner. This year he's allowed to carry oil up the ladders for the first time.
+- **Elazar**, 16, later 25, a Kohen, from around the corner. This year he's allowed to carry oil up the ladders for the first time.
 - **Shimon the potter**, Father's friend. And **Shimon from across the way**, who mends drains and cisterns. Nobody on the street talks to him. Nobody knows why any more.
 
 *All Jewish men and boys have their heads covered, always, Yose too as soon as he can walk. Women cover their hair. It isn't talked about.*
 
 ## How to read this
 
-🗨 = she says it herself: hold, and let go where she should stop. 🔊 = for a good voice (about 78 lines; at most three people to a group: Shappira as a child, Father, Miriam · Shappira grown, Yose, Mother · Shappira grown, Shimon, Elisha). ⟲ = what we do if a rabbi says no.
+🗨 = she says it herself: hold, and let go where she should stop. 🔊 = for a good voice (about 78 lines; at most three people to a group: Shappira as a child, Father, Miriam · Shappira grown, Yose, Mother · Shappira grown, Shimon, Elazar). ⟲ = what we do if a rabbi says no.
 
 **The Beis Hamikdash** is really seen (the owner's wish), always from outside and from where this family lives: from the roof at sunrise (1) and by lamplight (4), from the steps by day (6), and burning, from the same spot on the roof (9). Pictures 1 and 9 are the same, line for line. **What can be seen from there, and how it looked, comes from the places session's measured plan;** what stands here is only what it means to them. Never: inside, avodah, vessels, a Kohen Gadol. Nobody says a verse or a blessing aloud. No soldier comes near the camera. Nobody is killed on the screen.
 
@@ -37,7 +37,7 @@ The stone turns on the plastic flowers. This time the thumb was on the crooked s
 
 ## 1. Bread
 
-*Before sunrise, one of the middle days of Sukkos. The bakery: a counter, a table, a round clay oven in the floor, open on top. 4 minutes.*
+*Before sunrise, the third day of Sukkos, Chol HaMoed. The bakery: a counter, a table, a round clay oven in the floor, open on top. 4 minutes.*
 
 **She wants:** to do the oven herself.
 
@@ -89,11 +89,11 @@ Yose, on Father's arm, stretches out a fat white hand toward it, and wants to ha
 **If she does nothing:** Father does the loaves and she hands him the dough. On the roof it stays morning until she turns around.
 **With the sound off:** the baby in the flour; the backs of all those people; the sun on it.
 
-**Last picture.** The shutter goes up. Outside it's gray, and there's already a line around the corner. Father looks at it as if it were a present.
+**Last picture.** One shutter goes up. The other stays down, because it's Chol HaMoed, and one bakes only for the festival. Outside there's already a line around the corner. Father looks at it as if it were a present.
 
 **A place to stop.**
 
-*From:* Jerusalem full of guests on the three festivals, and that nobody ever said "It's too tight for me here" (Avos 5:5) (?) · what's allowed to a baker in the middle days (Moed Katan) (?).
+*From:* Jerusalem full of guests on the three festivals, and that nobody ever said "It's too tight for me here" (Avos 5:5) · that the column of smoke stood straight (Avos 5:5) · one shutter open and one shut, selling for the festival (Moed Katan 12b, 13b).
 *Ours:* the bakery, the family, the song, the pebbles.
 
 ---
@@ -114,7 +114,7 @@ The basket on her head, one hand up. The street is so full that one can't fall o
 > **A MAN:** Whose is she?
 > **A WOMAN:** The baker's. The one who can't count.
 
-**The big house.** Here the street's quite close to the great wall. It stands over the town like the end of the world, and its stones are longer than the bakery. People have hung their washing up below it. A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was a boy then. He still sends the best three.
+**The big house.** Here the street's quite close to the great wall. It stands over the town like the end of the world, and its stones are longer than the bakery. People have hung their washing up below it. A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was young then, and carried sacks from the carts till he dropped. He still sends the best three.
 
 A **maid** takes the bread. Shappira needs both hands for the basket; she puts what she's holding on the step. It's Mother's stone. She took it from Yose, so that he wouldn't eat it.
 
@@ -142,7 +142,7 @@ He looks at the loaf. He looks over at the bakery. He takes it with both hands, 
 
 *(No place to stop. It goes straight on.)*
 
-*From:* Queen Helena's family and their palace in the lower town (Josephus, War V.6.1) · that she bought food in the famine (Josephus, Antiquities XX) (?).
+*From:* Queen Helena's family and their palace in the lower town (Josephus, War V.6.1) · that she bought food in the famine (Josephus, Antiquities XX.2.5).
 *Ours:* everything that happens on the way.
 
 ---
@@ -162,6 +162,8 @@ Father looks at the empty basket. At her. Through the shutter, across the street
 > **MOTHER:** What did he ever do to you, anyway?
 > 🔊 **FATHER:** *(thinks; one can see him looking for it)* …It was something with a wall.
 > **THE POTTER:** It was a goat.
+> **MOTHER:** Nobody's allowed to keep a goat here.
+> 🔊 **FATHER:** There you are, then.
 > 🔊 **FATHER:** Go over and say it was a mistake.
 
 He doesn't like saying it. He says it to the oven.
@@ -220,22 +222,22 @@ Mother has the big sieve on her lap already, and a sack beside her. She's the on
 > 🔊 **SHAPPIRA:** Why learn the other one, then?
 > **MOTHER:** Because.
 
-Mother spins while she watches, and the stone limps. Yose is asleep on a sack, with his mouth open and flour in his ears.
+Mother spins while she watches, a thin blue thread, for Father's tzitzis; that's allowed in these days. The stone limps. Yose is asleep on a sack, with his mouth open and flour in his ears.
 
-**Elisha** comes running into the courtyard without knocking. He's thirteen, he's all arms, and the arms shine with oil up to the elbows.
+**Elazar** comes running into the courtyard without knocking. He's sixteen, he's all arms, and the arms shine with oil up to the elbows.
 
-> 🔊 **ELISHA:** Did you see it? Did you SEE it? That was me!
+> 🔊 **ELAZAR:** Did you see it? Did you SEE it? That was me!
 > **MIRIAM:** All of it?
-> 🔊 **ELISHA:** One. One lamp. The ladder's THIS high. You mustn't look down.
+> 🔊 **ELAZAR:** One. One lamp. The ladder's THIS high. You mustn't look down.
 > **SHAPPIRA:** Did you look down?
-> 🔊 **ELISHA:** One sees everything. Every courtyard. I saw you. You looked like ants with a sieve.
+> 🔊 **ELAZAR:** One sees everything. Every courtyard. I saw you. You looked like ants with a sieve.
 
-> 🔊 **ELISHA:** Come UP! You can't see anything from down here!
+> 🔊 **ELAZAR:** Come UP! You can't see anything from down here!
 
 They all go up, with the sieve and the sacks and the sleeping baby. It's the same spot at the edge as in the morning. **There it is again,** and it's night, and it's bright. The lamps themselves are hidden behind the walls; one sees only what they do: every edge of it has a line of gold. Below it the town, roof after roof, and in every courtyard light, as in a honeycomb.
 
 > **SHAPPIRA:** Which one was yours?
-> 🔊 **ELISHA:** *(points; it could be any of them)* That one.
+> 🔊 **ELAZAR:** *(points; it could be any of them)* That one.
 
 The branches of the sukkah hang into the picture, black against all that light.
 
@@ -246,7 +248,7 @@ Father claps the flour off his hands and starts the song. All three notes, wrong
 > 🔊 **MIRIAM:** Don't go to sleep.
 > 🔊 **SHAPPIRA:** I'm not asleep. You are.
 
-People lean on each other. A stranger is asleep on Father's shoulder, and Father doesn't move for an hour. Mother fastens her cloak with the bronze clasp and puts it around both girls. *Click.*
+In there, under the branches, the men lean on each other. A stranger is asleep on Father's shoulder, and Father doesn't move for an hour. The women and children sit out here, along the open side. Mother fastens her cloak with the bronze clasp and puts it around both girls. *Click.*
 
 The pebbles lie between them. It's Miriam's turn.
 
@@ -258,14 +260,14 @@ The pebbles lie between them. It's Miriam's turn.
 **If she does nothing:** she falls asleep, and somebody carries her.
 **With the sound off:** the light coming down the wall, and then it, from the roof; that's the scene.
 
-**Last picture.** Toward morning. The lamps go out, one after the other; one sees it on the wall, step by step. Then the courtyard down there is gray. Then, because they've left us standing there, it's dark.
+**Last picture.** Toward morning. A cock crows somewhere outside the town, and up there two trumpets answer: long, broken, long. The lamps go out, one after the other; one sees it on the wall, step by step. Then the courtyard down there is gray. Then, because they've left us standing there, it's dark.
 
 It stays dark.
 
 *(Don't stop here. One breath, and on.)*
 
-*From:* the lamps, the young Kohanim with the jugs of oil, and that there wasn't a courtyard in Jerusalem that wasn't lit (Sukkah 5:2–3) (?) · that a woman could sort wheat by it, and that they didn't sleep but dozed on each other's shoulders (Sukkah 53a) (?).
-*Ours:* that Elisha could see them; the clasp around two girls.
+*From:* that this was in every night of Chol HaMoed, and the two trumpets at cockcrow (Sukkah 51a–b) · spinning blue thread for one's own tzitzis in the middle days (Moed Katan 19a) · sleeping in the sukkah (Sukkah 26a, 28a) · sukkos on roofs (Nechemiah 8:16) · that one heard it as far as Yericho (Tamid 3:8) · the lamps, the young Kohanim with the jugs of oil, and that there wasn't a courtyard in Jerusalem that wasn't lit (Sukkah 5:2–3) · that a woman could sort wheat by it, and that they didn't sleep but dozed on each other's shoulders (Sukkah 53a).
+*Ours:* the singing from the roofs; that Elazar could see the courtyards; the clasp around two girls.
 
 ⟲ *If the music may not be heard:* only the clapping from the roofs.
 *(No woman and no girl sings or hums in this chapter; they clap.)*
@@ -280,7 +282,7 @@ It stays dark.
 
 **She wants:** Yose to believe that she has eaten.
 
-**What the camera sees.** The dark, still the same dark. Then a line of day, white, straight as a knife: the shutter's nailed up, and there's a crack in it. In the line of light is a hand. It's the player's. It's bigger, and one sees the bones in it.
+**What the camera sees.** The dark, still the same dark. Then a line of day, white, straight as a knife. It comes from the door. **The door's standing open, a hand's breadth, on purpose.** A door that's shut says that there's food behind it. In the line of light is a hand. It's the player's. It's bigger, and one sees the bones in it.
 
 The counter. The table with no flour on it; it's been wiped, and wiped again, and then somebody licked the crack. The oven, cold. The bowl of white stone. **There's still salt in it.** There's always been enough salt.
 
@@ -288,7 +290,7 @@ The counter. The table with no flour on it; it's been wiped, and wiped again, an
 
 The roof is empty.
 
-Behind the shop, on the mats: Mother. She's as small as a girl. She's spinning, there's nothing on the stick, and the stone limps. And **Yose**, ten, all eyes.
+Behind the shop, on the mats: Mother. She's as small as a girl. She's spinning, there's nothing on the stick but a bit of blue thread, and the stone limps. And **Yose**, ten, all eyes.
 
 > 🔊 **YOSE:** Did he come?
 > 🔊 **SHAPPIRA:** Not yet.
@@ -301,7 +303,7 @@ She says it every day. Behind the oven, under a loose stone, is the jar. In the 
 
 **You do:** sort it. In the dark; nobody lights a lamp, light means there's somebody at home. **By touch.** The grains go through under the thumb. Smooth, smooth, smooth, and then something rough: a stone. It's the same movement as in the gold light, and one can't see a thing. *(The phone gives a small tick at the stones. With the sound off a dot flickers where the thumb is.)*
 
-Every day she makes a mush out of a pinch of it, cold. No fire, no bread. A door that's shut says that there's food behind it. And bread can be smelled as far as the gate.
+Every day she makes a mush out of a pinch of it, cold. No fire, no bread. Bread can be smelled as far as the gate.
 
 > 🔊 **YOSE:** And you?
 
@@ -349,44 +351,46 @@ She has nothing. He knows that. He only wanted to have said it.
 
 Far off, dull, at regular intervals, as it's been for weeks: a thud. Dust trickles from a wall. Nobody looks up any more.
 
-> **A WOMAN'S VOICE:** *(behind a shutter)* They say someone had himself carried out in a coffin. A rabbi.
-> **ANOTHER:** Dead?
-> **THE FIRST:** That's the point.
+> **A WOMAN'S VOICE:** *(behind a door that's ajar)* They say last year a rabbi had himself carried out, as if he were dead.
+> **ANOTHER:** And?
+> **THE FIRST:** They say he could've asked for something out there. Anything.
+> **ANOTHER:** And what did he ask for?
+> **THE FIRST:** A school.
 
-It's the only thing that anybody has laughed at all day, and it isn't a laugh.
+It's quiet behind the door. Nobody knows what to think of that.
 
 **What can go differently.** By the wall, behind the steps, there's a bit of green, purslane, four little leaves. If the player walks slowly and close, she finds it. If not, Yose finds it the next day.
 
-**Last picture.** Her own street from below. The bakery, nailed up. Across from it the other door, shut too. Between them nine steps. In nine years nobody has said a word across them.
+**Last picture.** Her own street from below. The bakery, its door open a hand's breadth. Across from it the other door, just the same. Between them nine steps. In nine years nobody has said a word across them.
 
-*From:* that those who still looked well were searched (Josephus, War V.10.3) · the silence over the town (V.12.3) · Rabban Yochanan ben Zakkai in the coffin, told as a rumor (Gittin 56a) · which party burned the stores of grain (V.1.4; Gittin 56a): *nobody here talks about it any more, but it's why there's nothing.*
+*From:* that those who still looked well were searched (Josephus, War V.10.3) · the silence over the town (V.12.3) · Rabban Yochanan ben Zakkai, carried out as if dead, and what he asked for, told as a rumor (Gittin 56a–b) · which party burned the stores of grain (V.1.4; Gittin 56a): *nobody here talks about it any more, but it's why there's nothing.*
 *Ours:* the way, and whoever is met on it.
 
 ---
 
-## 7. Elisha
+## 7. Elazar
 
 *That night. The shop. 3 minutes.*
 
 **She wants:** her face not to say anything.
 
-Not a knock. A hand flat against the door, twice. That's how they do it.
+The door has been open a hand's breadth all day. Now it opens farther. Nobody knocks. That's how they do it.
 
 Three men, no lamp, a cloth around their heads. Two stay outside. The third comes in and stands in the middle of the shop, and doesn't look around. He doesn't have to. He knows where everything is.
 
-He's twenty-two, and he's all bones, and they're too long for him.
+He's twenty-five, and he's all bones, and they're too long for him.
 
-> 🔊 **SHAPPIRA:** Elisha.
-> 🔊 **ELISHA:** I know who I am.
+> 🔊 **SHAPPIRA:** Elazar.
+> 🔊 **ELAZAR:** I know who I am.
 
 **You do:** keep still. Hold, and she breathes evenly. The trembling is in her hands; she has the stick with the stone in them, Mother's, because one has to hold something. It limps. He's looking at it.
 
-> 🔊 **ELISHA:** What do you live on?
+> 🔊 **ELAZAR:** What do you live on?
 > 🔊 **SHAPPIRA:** Salt.
 
 He goes to the oven. He holds his hand in it: cold. He bends down, and draws in air through his nose, slowly, as one drinks.
 
-> 🔊 **ELISHA:** It still smells of it. After four months.
+> 🔊 **ELAZAR:** It still smells of it. After four months.
 
 And then he kneels down and lifts up the loose stone. Of course. He sat on it as a boy, with half a honey loaf.
 
@@ -396,11 +400,11 @@ He takes the lid off the jar. He looks into it for a long time. One hears him sw
 
 > **A VOICE FROM OUTSIDE:** Well?
 
-> 🔊 **ELISHA:** *(still looking into it)* Empty.
+> 🔊 **ELAZAR:** *(still looking into it)* Empty.
 
 He puts the lid on. He puts the stone back, and steps on it, so that it doesn't wobble. At the door he stops. Yose is standing there in his shirt.
 
-> 🔊 **ELISHA:** Is that the one who was in the flour?
+> 🔊 **ELAZAR:** Is that the one who was in the flour?
 
 > 🔊 **YOSE:** *(when he's gone)* Who was that?
 
@@ -416,7 +420,7 @@ He puts the lid on. He puts the stone back, and steps on it, so that it doesn't 
 **A place to stop.**
 
 *From:* armed men who searched the houses for food (Josephus, War V.10.3) · that Jews in the town fought Jews, in three parties (V.1; Gittin 56a).
-*Ours:* Elisha. *He belongs to none of the parties by name.*
+*Ours:* Elazar. *He belongs to none of the parties by name.*
 
 ⟲ *If he may not be a Kohen here:* in the first half he's a boy who was allowed to hold the ladder.
 
@@ -424,7 +428,7 @@ He puts the lid on. He puts the stone back, and steps on it, so that it doesn't 
 
 ## 8. Three who know
 
-*Two nights later. Across the street; under it. 3½ minutes.*
+*A few nights later, in the middle of the week. Across the street; under it. 3½ minutes.*
 
 **She wants:** not to have heard it.
 
@@ -437,8 +441,8 @@ It's **Miriam**. She came at Pesach, alone. In the Galil there's nobody left to 
 
 He holds out his hand. A piece of iron, sawn through. He's needed all summer for it.
 
-> 🔊 **SHIMON:** Outside there's one who walks up and down.
-> 🔊 **SHIMON:** There's a hole in the bank. One lies in it till he's gone by.
+> **SHIMON:** They've built a wall around all of us. You know that. Down by the pool it crosses the stream.
+> 🔊 **SHIMON:** There's a hollow under it. One lies in there till he's gone by, and then one's outside.
 > 🔊 **SHIMON:** It's good for two. A third one's feet stick out. I've lain in it.
 > 🔊 **SHAPPIRA:** And you?
 > 🔊 **SHIMON:** I'm the one who shuts it behind them.
@@ -468,18 +472,19 @@ Then it's quiet. Two. Yose is one of the two; nobody has said it, and nobody has
 
 **A place to stop.**
 
-*From:* people who hid in the drain under the street (excavated in Jerusalem) (?) · guests who had come for Pesach and were shut in (Josephus, War VI.9.3) (?).
-*Ours:* the grating, the hole in the bank, the forty steps.
+*From:* people who hid in the drain under the street (excavated in Jerusalem) · guests who had come for Pesach and were shut in (Josephus, War VI.9.3).
+that the Romans had built a wall around the whole town, with guards at night (V.12.2).
+*Ours:* the grating, the hollow, the forty steps, and that it could be done at all: nobody is recorded as having got out this way.
 
 ---
 
 ## 9. The night one could bake
 
-*The next evening. The courtyard, the shop. 6 minutes.*
+*At the end of that week. The courtyard, the shop, the roof. 6 minutes.*
 
 **She wants:** to give him bread. Once. Real bread.
 
-It's hot. There's no wind. She's in the courtyard, by the cistern. It gets dark, as it does every evening.
+It's hot. There's no wind. She's in the courtyard, by the cistern. Three stars; Shabbos is over. It gets dark, as it does every evening.
 
 **What the camera sees.** The wall of the courtyard, rough, dark gray.
 
@@ -492,6 +497,8 @@ It's exactly the same picture. The player has seen it. **For the length of a bre
 > 🔊 **YOSE:** Shappira! They've lit the lamps!
 
 He's standing in the door. He was one year old then; he only knows it from being told. His whole face is gold.
+
+And then, from all the roofs at once, a cry. It's hoarse; they've got hardly any voice left. It goes through the whole town, and the hills give it back. And after that nothing. It's never been so quiet.
 
 She doesn't answer. There's no music. Something's falling on the stones, softly, gray, like flour.
 
@@ -531,26 +538,26 @@ And then it smells of bread.
 > 🔊 **MOTHER:** Is it Sukkos?
 > 🔊 **SHAPPIRA:** Yes, Mama.
 
-### The knock
+### The door
 
-A hand against the door. Flat, twice.
+The door opens farther. Nobody has knocked.
 
 She has the hot loaf in her hands already. The stick with the stone was in her apron; it slips out, and falls into the oven, into the embers. She lets it lie.
 
-It's **Elisha**. He's alone. He isn't standing right, he's leaning on the doorpost. His arms are black with soot, up to the elbows.
+It's **Elazar**. He's alone. He isn't standing right, he's leaning on the doorpost. His arms are black with soot, up to the elbows.
 
-> 🔊 **ELISHA:** I wanted to go up. There wasn't any ladder.
+> 🔊 **ELAZAR:** I wanted to go up. There wasn't any ladder.
 
 He isn't talking to her. He looks at his arms.
 
-> 🔊 **ELISHA:** One sees everything from up there. Every courtyard.
+> 🔊 **ELAZAR:** One sees everything from up there. Every courtyard.
 
 Then he smells it. He looks at the loaf. He doesn't move. He's come without the others, and he hasn't come for that, and he can't look away.
 
-**You do:** break the bread. It's as big as two hands. Salt, out of the white stone bowl. There are Yose, Mother, Miriam and Shimon across the way, Elisha at the door, herself. Hold, and break off a piece; put it in a hand. **As many as you like, and as big as you like.** Whoever isn't given anything won't ask. What's left goes in the cloth, for the road.
+**You do:** break the bread. It's as big as two hands. Salt, out of the white stone bowl. There are Yose, Mother, Miriam and Shimon across the way, Elazar at the door, herself. Hold, and break off a piece; put it in a hand. **As many as you like, and as big as you like.** Whoever isn't given anything won't ask. What's left goes in the cloth, for the road.
 
-- *If Elisha gets a piece:* he takes it with both hands, and turns away to eat it.
-- *If he doesn't:* he nods. He'd have done the same. He pulls the door shut behind him from outside, and all that night nobody else comes to this door.
+- *If Elazar gets a piece:* he takes it with both hands, and turns away to eat it.
+- *If he doesn't:* he nods. He'd have done the same. He pulls the door to, a hand's breadth, exactly as it has to be, and all that night nobody else comes to this door.
 - *If she doesn't take any herself:* Yose sees it. "You've eaten," he says. "Bread. I know."
 
 She gets the stone out of the embers with a stick. It's black on one side, and it doesn't come off. She burns her fingers on it, and doesn't let go.
@@ -565,7 +572,7 @@ There's nobody on the roof. No branches, no cloths; four holes for the poles. Sh
 
 It's burning.
 
-One sees it from afar, whole, and quite clearly. Nothing falls. Nobody's to be seen up there. On all the roofs of the lower town people are standing, hundreds, turned one way, as they did every morning. Nobody screams here. An old man sits down, as if somebody had taken the bones out of him.
+One sees it from afar, whole, and quite clearly. Nothing falls. Nobody's to be seen up there. On all the roofs of the lower town people are standing, hundreds, turned one way, as they did every morning. It's quite silent. An old man sits down, as if somebody had taken the bones out of him.
 
 *(No button. No music. No word. There's a sound like wind, very far off. It lasts about twenty seconds, and it's her that ends it, not the player: she lowers her head. Then one after another the others do, from roof to roof, until nobody's looking any more.)*
 
@@ -578,8 +585,8 @@ She goes down again. Yose has kept her piece for her.
 
 **A place to stop.**
 
-*From:* that the Beis Hamikdash burned on the ninth of Av, toward evening, and through the tenth (Taanis 29a; Josephus, War VI.4) (?) · the cries and the light over the town (Josephus, War VI.5.1) (?).
-*Ours:* the bread.
+*From:* that it was set on fire on the ninth of Av toward dark, as Shabbos went out, and burned all through the tenth (Taanis 29a). *Josephus tells it differently: the gates from the eighth on, the House on the tenth by day (War VI.4).* · that from afar one thought the whole town was burning, and the cry that the hills gave back (Josephus, War VI.5.1).
+*Ours:* the bread; the ash; the silence afterward.
 
 ⟲ *If she may not bake on this night, or if they may not eat:* it's the next night. It's still burning. Everything else stays.
 ⟲ *If it may not be shown burning:* she goes up, and one sees only her face, and the people on the roofs.
@@ -636,19 +643,19 @@ She already has one foot in the hole.
 
 ### Outside
 
-The drain. Bent over, one hand on the wall, the other on a small shoulder in front. **You do:** walk; hold his shoulder. The grating. Outside, the bank, the hole. They lie in it, face down. Two fit exactly.
+The drain. Bent over, one hand on the wall, the other on a small shoulder in front. **You do:** walk; hold his shoulder. The grating. Outside, the stream bed, dry, and across it the Roman wall. At the bottom of it there's the hollow. They lie in it, face down. Two fit exactly.
 
 Steps. Forty. **Hold your breath.** They stop.
 
 > **A VOICE:** *(in another language, tired, to himself; it's a song)*
 
-He's about as old as Elisha. He's looking up at the hill, like everyone. He's humming something from home, and he gets it wrong. Then he goes on. Forty.
+He's about as old as Elazar. He's looking up at the hill, like everyone. He's humming something from home, and he gets it wrong. Then he goes on. Forty. They crawl through under it.
 
 **Last picture of the town:** none. They run, and it's light behind them, and one sees only their shadows, long, in front of them on the ground. Neither of them turns around. Not yet.
 
 ### A field
 
-Still dark. Bare ground, a wall to sit behind. Yose unties the cloth. What's in it is what the player left. He eats. He doesn't eat fast.
+Still dark. There used to be olive trees here; one sees the stumps. As far as one can see there isn't a tree. The rest of a field wall, to sit behind. Yose unties the cloth. What's in it is what the player left. He eats. He doesn't eat fast.
 
 > 🔊 **YOSE:** Why does it smell like that?
 
@@ -661,7 +668,7 @@ Still dark. Bare ground, a wall to sit behind. Yose unties the cloth. What's in 
 
 He hums. All three notes. Somebody ought to tell him some time.
 
-It gets light. The sun's coming up. And both of them get to their feet, and turn around, without thinking, as everybody does every morning.
+It gets light. It's the hour when two trumpets always used to come. They're both listening for it, without knowing. The sun's coming up. And both of them get to their feet, and turn around, without thinking, as everybody does every morning.
 
 **One sees only their two faces.** And how they stop.
 
@@ -678,7 +685,7 @@ The stone. She has it in her fist. There's no wool; she just puts it on the flat
 
 *Tk.*
 
-*From:* that people got out of the town, and in what danger (Josephus, War V.11, V.13) · captivity for those who stayed (VI.9).
+*From:* the wall around the town (Josephus, War V.12.2) · all the trees cut down, far around (VI.1.1) · captivity for those who stayed, and that many of the townspeople were let go in the end (VI.8.2, VI.9).
 *Ours:* who goes.
 
 ⟲ *If someone may not simply stay behind:* Miriam and Shappira draw lots with the pebbles, and one doesn't see who won before the lid closes.
@@ -687,10 +694,12 @@ The stone. She has it in her fist. There's no wool; she just puts it on the flat
 
 # Afterward, on one page
 
-> Shappira, her family, Miriam, Elisha and both Shimons are made up.
+> Shappira, her family, Miriam, Elazar and both Shimons are made up.
 > In those nights on Sukkos the lamps on the mountain were so bright that there wasn't a courtyard in Jerusalem that wasn't lit. The Mishnah says so (Sukkah 5:3).
+> In that light, says the Gemara, a woman could sort wheat (Sukkah 53a).
 > Nine years later the Romans took the town. Before they broke through, Jews had fought Jews in it and burned the grain. Both the Gemara and Josephus tell it.
-> The Beis Hamikdash burned on the ninth and tenth of Av. Many people died, and many were sold as slaves. We don't know how many, and we don't show a number.
+> The Beis Hamikdash burned on the ninth and tenth of Av. Many people died, many were sold as slaves, and some were let go. We don't show a number.
+> Bread baked in that night: that's ours. We don't know of any.
 > The Gemara asks why it happened, and says: because people hated each other for no reason (Yoma 9b).
 > *Where this comes from →*
 

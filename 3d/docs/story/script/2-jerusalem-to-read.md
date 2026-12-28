@@ -1,6 +1,6 @@
 # Jerusalem
 
-*The second chapter, to read on a phone. About eight minutes. It takes about 35 minutes to play. Nothing of it has been built. The facts are still being checked.*
+*The second chapter, to read on a phone. About eight minutes. It takes about 35 minutes to play. Nothing of it has been built. The sources have been opened and checked; a rabbi hasn't seen it yet.*
 
 ## The good year
 
@@ -40,7 +40,7 @@ And then the crowd pushes you up your own street, and right across from the bake
 
 He takes the loaf with both hands. He tries to say something. It's been a while.
 
-It was the wrong Shimon. "What did he ever do to you, anyway?" asks Mother. Father thinks about it for a long time. "It was something with a wall." Somebody else says it was a goat. "Go over and say it was a mistake."
+It was the wrong Shimon. "What did he ever do to you, anyway?" asks Mother. Father thinks about it for a long time. "It was something with a wall." Somebody else says it was a goat. "Nobody's allowed to keep a goat here," says Mother. "Go over and say it was a mistake."
 
 You go. You hold the button and tell him as much as you can. He understands in any case. He cuts the loaf through the middle, quite exactly, and gives you one half. "Tell him it was only half a mistake."
 
@@ -54,19 +54,19 @@ Mother has the sieve ready. By this light one can sort wheat. The grains run thr
 
 "Because."
 
-**Elisha** from around the corner comes running. He's thirteen and a Kohen, and this year he was allowed to carry the oil up the ladder. His arms shine up to the elbows. "One sees everything from up there," he says. "Every courtyard." He pulls you all up to the roof. There it is again, from the same spot, in the middle of the night, every edge of it a line of gold. This time you really look.
+**Elazar** from around the corner comes running. He's sixteen and a Kohen, and this year he was allowed to carry the oil up the ladder. His arms shine up to the elbows. "One sees everything from up there," he says. "Every courtyard." He pulls you all up to the roof. There it is again, from the same spot, in the middle of the night, every edge of it a line of gold. This time you really look.
 
 The men sing from roof to roof, and everybody claps. Nobody goes to bed. People fall asleep on each other's shoulders. Mother puts her cloak around you and Miriam and fastens it with a bronze clasp.
 
 "Tomorrow," says Miriam, about the pebbles. "No. Next year."
 
-You keep your eyes open as long as you can. Toward morning the lamps go out, one after the other. The wall gets gray. Then it's dark.
+You keep your eyes open as long as you can. Toward morning two trumpets sound from up there, and the lamps go out, one after the other. The wall gets gray. Then it's dark.
 
 It stays dark.
 
 ## Nine years later
 
-A crack in a nailed-up shutter. The same shop. The table has been wiped clean, down to the last speck of flour. In the stone bowl there's still salt.
+A line of daylight. It comes from the door, which stands open a hand's breadth, on purpose: a shut door says that there's food behind it. The same shop. The table has been wiped clean, down to the last speck of flour. In the stone bowl there's still salt.
 
 The Romans are outside the wall. Father went out in the spring to look for herbs. He sang very softly, so that you wouldn't be afraid. **Yose**, who was once in the flour, is ten.
 
@@ -80,13 +80,13 @@ Under a loose stone behind the oven are the last two handfuls of wheat. You sort
 
 "Liar," says Yose. But he laughs. It's such a big lie.
 
-Nobody bakes any more. Bread can be smelled as far as the gate, and there are men in the town who go through the houses and look for food. They're Jews, too. One night they come to you, and the one who comes in is Elisha. He's twenty-two and all bones. He holds his hand in the cold oven and smells it. He knows where the loose stone is. He takes the lid off the jar and looks into it for a long time.
+Nobody bakes any more. Bread can be smelled as far as the gate, and there are men in the town who go through the houses and look for food. They're Jews, too. One night they come to you, and the one who comes in is Elazar. He's twenty-five and all bones. He holds his hand in the cold oven and smells it. He knows where the loose stone is. He takes the lid off the jar and looks into it for a long time.
 
 "Well?" somebody calls from outside.
 
-"Empty," says Elisha. He puts the lid back on.
+"Empty," says Elazar. He puts the lid back on.
 
-Two nights later there's a knocking from below, in the cistern. It's Shimon from across the way. He's old now. He knows a way out, under the street, through the drain. But it's only good for two; a third one's feet would stick out of the hiding place. Miriam's sitting next to him. She came at Pesach and couldn't get out again.
+A few nights later there's a knocking from below, in the cistern. It's Shimon from across the way. He's old now. He knows a way out, under the street, through the drain. The Romans have built a wall around the whole town, but there's a hollow under it. It's only good for two; a third one's feet would stick out. Miriam's sitting next to him. She came at Pesach and couldn't get out again.
 
 "Why me?" you ask. "We never even…"
 
@@ -100,9 +100,11 @@ Two nights later there's a knocking from below, in the cistern. It's Shimon from
 
 He thinks about it for a long time. "I never had a goat."
 
-**The next evening** you're standing in the courtyard. It gets dark. And light comes over the roofs, as if somebody were pouring it. It runs down the wall, golden, and finds the cistern and the empty sacks and your feet.
+**As Shabbos goes out** you're standing in the courtyard. It gets dark. And light comes over the roofs, as if somebody were pouring it. It runs down the wall, golden, and finds the cistern and the empty sacks and your feet.
 
 "Shappira!" calls Yose. "They've lit the lamps!"
+
+From all the roofs comes a cry, hoarse, and the hills give it back. Then it's quieter than it has ever been.
 
 It's not the lamps.
 
@@ -116,7 +118,7 @@ You sort the wheat, all that's left. By sight. One can see every grain. You knea
 
 "Yes, Mama."
 
-Then there's a hand on the door. Elisha's standing there, alone. His arms are black with soot up to the elbows. "I wanted to go up," he says. "There wasn't any ladder."
+Then the door opens farther. Elazar's standing there, alone. His arms are black with soot up to the elbows. "I wanted to go up," he says. "There wasn't any ladder."
 
 You break the bread. To whom, and how much, is up to you. The stone has fallen into the embers. On one side it's black now, for good.
 
@@ -130,13 +132,13 @@ If you go, Miriam sits down next to Mother and takes out the pebbles. "You were 
 
 If you give Miriam the cloak, you put the stone in her hand, too. "It's from a queen's house. You can tell people that." "Next year," says Miriam. "It's my turn." And from there on you are Miriam.
 
-Then the drain, and the bank, and the hole that's just big enough for two. Nobody turns around.
+Then the drain, and the wall, and the hollow that's just big enough for two. Nobody turns around.
 
-A field, in the dark. Yose unties the cloth and eats. "Why does it smell like that?" he asks. You tell him, as far as you can.
+A field, in the dark. There used to be olive trees here. Yose unties the cloth and eats. "Why does it smell like that?" he asks. You tell him, as far as you can.
 
 He breaks off a piece and holds it out to you. "You haven't eaten," he says. "I always knew."
 
-The sun comes up. You both get to your feet and turn around, as everybody does every morning. One sees only your faces. "It was always there," says Yose.
+It's the hour of the trumpets. It's quiet. The sun comes up. You both get to your feet and turn around, as everybody does every morning. One sees only your faces. "It was always there," says Yose.
 
 You turn the stone. It limps, and now it flickers as well. Light, dark. Light, dark.
 
@@ -153,4 +155,4 @@ You turn the stone. It limps, and now it flickers as well. Light, dark. Light, d
 **Three questions for you:**
 1. She bakes on the night when the Beis Hamikdash burns, because it's the only night on which nobody can smell bread. It's the heart of the chapter. Is it all right for you, and shall we ask a rabbi about it first of all?
 2. You wanted it to be really seen. One sees it only from outside, from the roof: it's always there, and nobody looks any more, until it burns. Or do you want her to go up once, too?
-3. Elisha, who carried the oil up as a boy, later searches houses for food. Do you want him like that?
+3. Elazar, who carried the oil up as a boy, later searches houses for food. Do you want him like that?
