@@ -1,4 +1,4 @@
-// features/story/egypt/heard.js — WHAT CHAPTER 1 SOUNDS LIKE (docs/story/sound/EGYPT.md; engine: music.js, steps.js, life.js). Tables only; the files lie in assets/story/egypt/sound/.
+// features/story/egypt2/heard.js — WHAT CHAPTER 1 SOUNDS LIKE (docs/story/sound/EGYPT.md; engine: music.js, steps.js, life.js). Tables only; the files lie in assets/story/egypt/sound/.
 // It gets quieter from scene to scene. In the night of the tenth, in `knock` and `lentils`, there's no music, and nothing happens by itself: nothing may be added there.
 const takes = (n, k) => Array.from({ length: k }, (_, i) => `${n}-${i + 1}`), T = L => Object.fromEntries(L.map(([n, k]) => [n, takes(n, k)]));
 export const music = {
