@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON } from "./glsl.js";
 /** What a thing is made of: material.userData.skin = one of these. Painted and roughened by a formula in the thing's own metres, so it goes along when the thing changes its size or its color (dough that browns, a loaf that gets smaller). No pictures. */
-export const SKINS = ["", "bread", "basket", "wood", "clay", "linen", "stone", "wool"];
+export const SKINS = ["", "bread", "basket", "wood", "clay", "linen", "stone", "wool", "plaster"];
 const SKIN = `
 float n3(vec3 p) { return vnoise(p.xz + p.y * vec2(.71, 1.37)) * .5 + vnoise(p.zy * 1.13 + p.x * vec2(1.21, .43)) * .5; }
 /* → rgb = what the color is multiplied by, a = how high it stands (metres) */
@@ -16,6 +16,7 @@ vec4 skin(vec3 p, vec3 no, vec3 col) {
     if (uSkin == 5) { float w = sin(p.x * 1500.) * sin(p.z * 1500. + p.y * 1500.), s = n3(p * 16.); return vec4(vec3(.86 + .22 * s + .05 * w), .006 * s + .0002 * w); }
     if (uSkin == 6) { float a = n3(p * 60.), b = n3(p * 210.), pit = smoothstep(.70, .82, n3(p * 130. + 5.)); return vec4(vec3(.76 + .32 * a + .14 * b - .28 * pit), .0010 * a + .0004 * b - .0012 * pit); }
     if (uSkin == 7) { float a = n3(p * 420.), f = n3(p * 13.); return vec4(vec3(.72 + .30 * a + .22 * f), .0009 * a + .010 * f); }
+    if (uSkin == 8) { float a = n3(p * .9), b = n3(p * 3.7), c = n3(p * 17.); return vec4(vec3(.60 + .42 * a + .26 * b + .10 * c) * mix(vec3(1.), vec3(1.08, .97, .84), b), .05 * b + .010 * c); }          // (walls and roofs, a house wide)
     return vec4(1., 1., 1., 0.);
 }`;
 const V = `varying vec3 vW, vN, vI, vO, vNo; varying float vD; void main() { mat4 M = modelMatrix; vI = vec3(1.); vO = position; vNo = normal;
