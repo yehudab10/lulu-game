@@ -68,14 +68,15 @@ He does it on the inside, following Rashi on 12:13.
 
 # Then: Jerusalem
 
-A baker's family in the lower town, first on Sukkos in a good year, then nine years later in the last summer. The Beis Hamikdash is seen, always from outside and from afar, from the roof of their house. Never inside, no avodah, no vessels, no Kohen Gadol.
+A baker's family, first on Sukkos in a good year, then nine years later in the last summer. The Beis Hamikdash is seen, always from outside and from afar, from the roof of their house. Never inside, no avodah, no vessels, no Kohen Gadol.
 
 **1. Bread on the night of the burning.** This is the most important one.
 *Now:* it's the night after the ninth of Av, after nightfall. There's a famine. The whole town smells of fire, so it's the only night on which nobody can smell bread. The daughter bakes one loaf from the last wheat, and they eat it. It's Motzaei Shabbos; one doesn't see havdalah.
 *If no:* it's the next night, while it's still burning. *If not then either:* she gives them the wheat, unbaked, and there's no bread.
 
 **2. Showing it.**
-*Now:* it's seen at sunrise, lit by the lamps of the Simchas Beis HaShoeva, by day in the siege, and burning: from afar, in silence, about twenty seconds. Nothing falls, and one sees no people there.
+*Now:* from the southwest, about 300 meters away: its back and its long side. It's seen at sunrise, lit by the lamps of the Simchas Beis HaShoeva, by day in the siege, and burning: from afar, in silence, about twenty seconds. Nothing falls, and one sees no people there.
+*Question:* the outer walls are shown as white stone, with gold only at the edge toward the front. Bava Basra 4a and Pesachim 57a seem to differ on that. Which should we follow?
 *If it may not be shown burning:* one sees only the faces of the people on the roofs. *If not at all:* only light and faces, all the way through.
 
 **3. Which evening.**

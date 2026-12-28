@@ -37,7 +37,7 @@ The stone turns on the plastic flowers. This time the thumb was on the crooked s
 
 ## 1. Bread
 
-*Before sunrise, the fourth day of Sukkos, Chol HaMoed. The bakery: a counter, a table, a round clay oven in the floor, open on top. 4 minutes.*
+*Before sunrise, the fourth day of Sukkos, Chol HaMoed. The bakery, halfway up the slope between the big street and the upper town: a counter, a table, a round clay oven in the floor, open on top. 4 minutes.*
 
 **She wants:** to do the oven herself.
 
@@ -75,7 +75,9 @@ He sings while he works. It's a song everybody knows, and there are three notes 
 
 She squeezes through between legs. *(She's eight; the camera's at her height. One sees skirts, elbows, sky.)* Then she's at the front, at the open side. Leaves hang into the top of the picture.
 
-**What the camera sees.** The sun comes up. Over the roofs, over the great wall, there it stands. The whole of it, white, and gold, so that one has to screw up one's eyes. A thin line of smoke goes straight up from it, as if somebody had drawn it with a ruler.
+**What the camera sees.** Below them the roofs go down the slope to the street. On the other side of it the great wall, and above the wall, the House. They see its back and its long side; the front looks the other way, toward the sun. It's still blue. Then the sun comes up, off to the right, and the light runs along the whole side of it: **white, and one edge so bright that one can't look at it.** Behind it a thin line of smoke goes straight up, as if somebody had drawn it with a ruler.
+
+*(The view, the sizes and the light: the places session's plan, `places/2-jerusalem/`.)*
 
 **You do:** look. As long as you like; the picture can be moved a little. There's nothing to press.
 
@@ -93,7 +95,7 @@ Yose, on Father's arm, stretches out a fat white hand toward it, and wants to ha
 
 **A place to stop.**
 
-*From:* white and gold at sunrise, so that one has to look away (Josephus, War V.5.6) · Jerusalem full of guests on the three festivals, and that nobody ever said "It's too tight for me here" (Avos 5:5) · that the column of smoke stood straight (Avos 5:5) · one shutter open and one shut, selling for the festival (Moed Katan 12b, 13b).
+*From:* that at sunrise one had to look away, and that it looked white from afar (Josephus, War V.5.6; he describes it from the front) · Jerusalem full of guests on the three festivals, and that nobody ever said "It's too tight for me here" (Avos 5:5) · that the column of smoke stood straight (Avos 5:5) · one shutter open and one shut, selling for the festival (Moed Katan 12b, 13b).
 *Ours:* the bakery, the family, the song, the pebbles.
 
 ---
@@ -234,10 +236,10 @@ Mother spins while she watches, a thin blue thread, for Father's tzitzis; that's
 
 > 🔊 **ELAZAR:** Come UP! You can't see anything from down here!
 
-They all go up, with the sieve and the sacks and the sleeping baby. It's the same spot at the edge as in the morning. **There it is again,** and it's night, and it's bright. The lamps themselves are hidden behind the walls; one sees only what they do: every edge of it has a line of gold. Below it the town, roof after roof, and in every courtyard light, as in a honeycomb.
+They all go up, with the sieve and the sacks and the sleeping baby. It's the same spot at the edge as in the morning. **There it is again.** The lamps themselves are hidden behind the great hall; one sees only what they do. The sky over there is like day, the House stands dark in front of it, and one edge is a line of gold. Every wall in the town that faces it is lit. Below them roof after roof, and in every courtyard light, as in a honeycomb.
 
 > **SHAPPIRA:** Which one was yours?
-> 🔊 **ELAZAR:** *(points; it could be any of them)* That one.
+> 🔊 **ELAZAR:** *(points at the great hall, behind which one sees nothing)* That one.
 
 The branches of the sukkah hang into the picture, black against all that light.
 
@@ -436,7 +438,8 @@ Shimon from across the way has knocked on the wall of the cistern, from below. H
 
 It's **Miriam**. She came at Pesach, alone. In the Galil there's nobody left to come. They'd slept on the roof every year; she didn't know where else one goes. Then the gates were shut.
 
-> 🔊 **SHIMON:** There's a drain under the street. It goes down to the pool.
+> 🔊 **SHIMON:** There's a drain under this house. It goes down to the big one.
+> **SHIMON:** The big one runs under the street, as far as the pool.
 > 🔊 **SHIMON:** Then there's a grating. And I've got the grating.
 
 He holds out his hand. A piece of iron, sawn through. He's needed all summer for it.
@@ -474,7 +477,7 @@ Then it's quiet. Two. Yose is one of the two; nobody has said it, and nobody has
 
 *From:* people who hid in the drain under the street (excavated in Jerusalem) · guests who had come for Pesach and were shut in (Josephus, War VI.9.3).
 that the Romans had built a wall around the whole town, with guards at night (V.12.2).
-*Ours:* the grating, the hollow, the forty steps, and that it could be done at all: nobody is recorded as having got out this way.
+*Ours:* the drain under the house, the grating, the hollow, the forty steps, and that it could be done at all: nobody is recorded as having got out this way.
 
 ---
 
@@ -568,11 +571,11 @@ Then she goes up the stairs. Outside, along the wall, as she did with the basket
 
 There's nobody on the roof. No branches, no cloths; four holes for the poles. She walks across it and has to squeeze past no one. At the edge she stops: at the same spot.
 
-**What the camera sees.** It's the picture from that first morning. The same roofs, the same great wall, the same height; only that the camera has grown with her, and that no leaves hang into it. The player knows every line of it.
+**What the camera sees.** It's the picture from that first morning. The same roofs, the same great wall, the same back and the same long side; only that the camera has grown with her, and that no leaves hang into it. The player knows every line of it.
 
-It's burning.
+It's burning. There's no sun this time, and no lamps. The light comes from the House itself.
 
-One sees it from afar, whole, and quite clearly. Nothing falls. Nobody's to be seen up there. On all the roofs of the lower town people are standing, hundreds, turned one way, as they did every morning. It's quite silent. An old man sits down, as if somebody had taken the bones out of him.
+One sees it from afar, whole, and quite clearly. Nothing falls. Nobody's to be seen up there. On all the roofs, down to the street and beyond, people are standing, hundreds, turned one way, as they did every morning. It's quite silent. An old man sits down, as if somebody had taken the bones out of him.
 
 *(No button. No music. No word. There's a sound like wind, very far off. It lasts about twenty seconds, and it's her that ends it, not the player: she lowers her head. Then one after another the others do, from roof to roof, until nobody's looking any more.)*
 
