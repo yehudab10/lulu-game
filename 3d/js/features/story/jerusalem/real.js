@@ -77,6 +77,15 @@ const OUTSIDE = {
     hollow: { piece: "bank", lights: { out: 0 } },
     field: { piece: "field", lights: { field: 0, first: 0 } },
 };
+/** HAR HABAYIS (jerusalem2/mount.js, scenes 5 and 6): the place, its light, its thousands and its picture are look/mount.js; the few with a name stand in it, in the same light. */
+const HILLS = { hill: { piece: "mount", night: false, lights: ["hillday", "hillgold", "hilldark"], shod: ["up"], littles: { babe: ["yose1", 0] } }, hillnight: { piece: "night", night: true, lights: ["hillnight"], shod: [], littles: { babe: ["yose1", 0] } } };
+async function onTheMount(gray, set) {
+    const S = HILLS[set], { dressed, drawMount } = await again(() => import("../mountwalk/dressed.js")), moments = {}, lights = {}; for (const k of S.lights) { const g = { lamps: [], exposure: 1, ...gray.lights[k] }; moments["jo_" + k] = own(g); lights[k] = { a: "jo_" + k, span: 9, behind: g.sky, lamps: glowing(g, 0.6) }; }
+    const K = lookFor({ cast: inSet(gray.script, gray.real.scenes, set, PEOPLE.young), gaits: GAITS, dyes: DYES, surf: "surf/jerusalem", things: null, littles: S.littles, stand: somebody, thing: id => THINGS[id](), indoor: "#808080", flat: true, moments, lights }), dark = () => K.lightIs === "hilldark"; let lit = null;
+    const paint = (s, c) => { const root = s.children.find(o => o.visible && o.userData.mount), q = root && root.userData.mount; if (q && lit !== K.lightIs + root.id) { lit = K.lightIs + root.id; if (!dark()) q.m.moment(); } s.background = null; drawMount(K.renderer.r, s, c); };
+    return { ...gray, isReal: set, script: here(gray.script, S.piece), pieces: { people: K.people(undefined, { far: FAR }), [S.piece]: K.plain(dressed(S.night, { files: ["../mountwalk/mount.json"] }), { lamps: 0 }) }, start: K.start, light: K.light,
+        person: (spec, x) => { const p = K.person(spec, x), at = x && x.G && x.G.sceneIs; if (p.actor && p.shoes) p.shoes(S.shod.includes(at)); return worn(at, spec.id, p, x && x.G && x.G.facts); }, thing: (id, d) => K.thing(id, d), crowd: null, draw(r, s, c) { if (K.look) { for (const o of ["sky", "dust", "smoke", "flames"]) if (K.look[o]) K.look[o].visible = false; K.look.paint = paint; } r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; K.draw(r, s, c); }, end: K.end, look: K };
+}
 /** The script as this look can show it: the next scene's piece is fetched ahead only when it belongs to the same look */
 const here = (script, piece) => ({ ...script, scenes: Object.fromEntries(Object.entries(script.scenes).map(([k, q]) => [k, q.next && q.next !== piece ? { ...q, next: undefined } : q])) });
 function outside(gray, set, LIGHT) {
@@ -109,6 +118,7 @@ function town(parts, near) {
 }
 const LINE = { shut: "#fff6e2", jar: "#6f84bd", dark: "#4c5670", embers: "#7a5a3c", room: "#4a4038" };
 export async function real(gray, set) {
+    if (HILLS[set]) return onTheMount(gray, set);
     if (OUTSIDE[set]) return outside(gray, set, (await again(() => import("../look/town.js"))).LIGHT);
     const S = SETS[set], CAST = inSet(gray.script, gray.real.scenes, set, S.open === "good" ? PEOPLE.young : PEOPLE.old), home = gray.pieces.home; let now = null, wash = null, sets = null, glow = null;
     const K = lookFor({ cast: CAST, gaits: GAITS, dyes: DYES, surf: "surf/jerusalem", things: null, stand: somebody, thing: id => THINGS[id](), ...S });

@@ -17,6 +17,7 @@ KINDS = dict(woman=('woman', 3, None), oldwoman=('oldwoman', 3, None), woman_clo
     man_carry=('oldman', 37, None), youth_carry=('youth', 40, None),          # (one hand up at what lies on his shoulder)
     youth_sit=('youth', 40, None),          # (asleep on a step, his head on his chest)
     oldman_sit=('oldman', 37, None),
+    kohen=('man_cloth', 5, None),          # (at his work: a long white tunic, a wide sash, a white cloth wound round his head, barefoot)
     man_lulav=('man', 39, 'mantle'), man_cloth_lulav=('man_cloth', 39, 'mantle'))          # (…_lulav: on his way up to Har HaBayis, a closed palm branch upright in the right hand, myrtle and willow low on it)
 class Shape:
     def __init__(s): s.P, s.S, s.C, s.M, s.T, s.N = [], [], [], [], [], []; s.n = 0
@@ -69,7 +70,7 @@ def make(who, hem, over, src, lulav=False, carry=False):
     o.add(X, 1, tone(X), leg(X), Tt)
     # ---- the sash
     if over != 'hood':
-        sash = np.stack([np.stack([np.sin(an) * (np.interp(y, ys, rx) + .9 * k), np.full(nc, y), np.cos(an) * (np.interp(y, ys, rz) + .9 * k) - .6 * k], -1) for y in (ys[4] - 2.1 * k, ys[4] + 2.1 * k)]); Xs, Ts = grid(sash); o.add(Xs, 2 if female else 7, [.78, .78, .78, .8] if female else [.50, .40, .30, .8], leg(Xs), Ts)
+        sash = np.stack([np.stack([np.sin(an) * (np.interp(y, ys, rx) + .9 * k), np.full(nc, y), np.cos(an) * (np.interp(y, ys, rz) + .9 * k) - .6 * k], -1) for y in (ys[4] - 2.1 * k, ys[4] + 2.1 * k)]); Xs, Ts = grid(sash); o.add(Xs, 2 if female or who == 'man_cloth' and hem < 9 else 7, [.78, .78, .78, .8] if female else [.50, .40, .30, .8], leg(Xs), Ts)
     # ---- sleeves: the same wide sheet, falling over the upper arm to the elbow
     arms = [1, -1] if over is None or over == 'cloak' else [-1] if over == 'mantle' else []
     for sg in arms:
@@ -77,7 +78,7 @@ def make(who, hem, over, src, lulav=False, carry=False):
         for t, r1, r2 in ((-.02, 6.6, 5.6), (.30, 8.0, 7.2), (.66, 8.6, 8.2), (1.02, 8.9, 8.8)): c = c0 + (c1 - c0) * t + np.array([sg * .5 * k, 0, 0]); Q.append(np.stack([c[0] + np.sin(a) * r1 * k * w * .92, np.full(ns, c[1]) - (np.sin(a) * sg) * 3.6 * k * (1 - t) - np.abs(np.sin(a * 2)) * .8 * k * t, c[2] + np.cos(a) * r2 * k * w * .95], -1))
         Xa, Ta = grid(np.stack(Q[::-1])); W = np.zeros((len(Xa), 4)); W[:, 2 if sg > 0 else 3] = np.repeat([.95, .85, .62, .25], ns) * (.08 if (lulav or carry) and sg < 0 else 1); o.add(Xa, 1, tone(Xa, .82), W, Ta)
     # ---- two bands, from the shoulders to the hem, before and behind
-    if who not in ('oldman',) and over != 'hood':
+    if who not in ('oldman',) and over != 'hood' and (female or hem > 9):
         for face in (1, -1):
             for sg in (1, -1):
                 if over == 'mantle' and sg == 1: continue

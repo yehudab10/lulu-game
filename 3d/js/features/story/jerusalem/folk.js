@@ -30,6 +30,8 @@ export const SILENT = { laddered: { kind: "man_carry", tints: { main: "#8f8a7a" 
     soldier: { kind: "youth", sit: "youth_sit", tints: { main: "#6b6152", second: "#4a4238" } },
     // (guests in the good year: on the roof, and in the line at the counter)
     g1: { kind: "man", sit: "youth_sit", tints: { main: "#a09078" } }, g2: { kind: "man_cloth", sit: "youth_sit", tints: { main: "#8d8a76", second: "#d8cbb0" } }, g3: { kind: "woman", tints: { main: "#97826c" } }, g4: { kind: "youth", tints: { main: "#7f8890" } }, g5: { kind: "oldman_cloth", tints: { main: "#a3937f", second: "#cfc09a" } }, g6: { kind: "woman_cloak", tints: { main: "#8a7a6a" } }, g7: { kind: "man", tints: { main: "#90866f" } },
+    // (on Har HaBayis, going round the other way)
+    mourner: { kind: "man_cloth", tints: { main: "#77705f", second: "#4c4438" } },
     // (those with a line or two, seen from some metres away: their mouths don't move)
     old: { kind: "oldman_cloth", tints: { main: "#9a9284", second: "#e6dcc6" } }, maid: { kind: "woman", tints: { main: "#7a8aa0" } }, someman: { kind: "man_cloth", tints: { main: "#8f8a78", second: "#d8cbb0" } }, somewoman: { kind: "woman_cloak", tints: { main: "#a08a80" } }, oldman: { kind: "oldman", sit: "oldman_sit", tints: { main: "#8c867a", second: "#5a544a" } },
     two1: { kind: "man_cloth", tints: { main: "#4d4b47", second: "#5d5548" } }, two2: { kind: "man_cloth", tints: { main: "#55504a", second: "#3a3630" } } };

@@ -2,7 +2,7 @@
 const takes = (n, k) => Array.from({ length: k }, (_, i) => `${n}-${i + 1}`), T = L => Object.fromEntries(L.map(([n, k]) => [n, takes(n, k)]));
 /** the music, all at one loudness; the same piece goes on from scene to scene */
 export const music = {
-    family: { file: "music-family", vol: 0.34, seam: 1.5 }, mountain: { file: "music-mountain", vol: 0.42, seam: 1.5, loop: [48.19, 82.33] }, farlamps: { file: "music-lamps-far", vol: 0.32, seam: 1.5 }, slow: { file: "music-family-slow", vol: 0.32, seam: 1.5 },
+    family: { file: "music-family", vol: 0.34, seam: 1.5 }, mountain: { file: "music-mountain", vol: 0.42, seam: 1.5, start: 0, loop: [48.19, 82.33] }, /* (out into the light: the breath is held at 18, the light at 20.35) */ mountaintop: { file: "music-mountain", vol: 0.5, seam: 1.5, start: 17.8, loop: [48.19, 82.33] }, /* (at the lamps themselves: the dance begins at 18.9) */ lamps: { file: "music-lamps", vol: 0.5, seam: 1.5, start: 18.6, loop: [40.60, 92.51] }, farlamps: { file: "music-lamps-far", vol: 0.32, seam: 1.5 }, slow: { file: "music-family-slow", vol: 0.32, seam: 1.5 },
     siege: { file: "music-siege", vol: 0.34, seam: 1.5 }, after: { file: "music-after", vol: 0.32, seam: 1.5 }, fire: { file: "music-fire", vol: 0.36, seam: 1.5 }, dawn: { file: "music-dawn", vol: 0.36, seam: 1.5 },
 };
 const kinds = T([["cloth-move", 6], ["cloth-sit", 3], ["cloth-stand", 3], ["cloth-cloak", 3], ["basket-up", 3], ["basket-down", 3], ["clay-up", 2], ["clay-down", 3], ["bowl-down", 3], ["bread-take", 3], ["bread-down", 3], ["stone-take", 3], ["stone-put", 4], ["wood-down", 3], ["sack", 3], ["leaves", 4],
@@ -15,13 +15,16 @@ export const made = { basket, onhead: basket, empty: basket, sieve: basket, hone
 export const rustle = { sit: "cloth-sit", stand: "cloth-stand", move: "cloth-move" };
 /** feet. weak = the hungry, who don't lift them any more; boot = the guard on the wall */
 export const steps = { ...Object.fromEntries(["stone", "stone-bare", "earth", "earth-bare", "plaster", "plaster-bare", "wet", "field", "weak", "boot"].map(k => [k, takes("step-" + k, 5)])) };
-export const beds = { night: { file: "bed-night-town", vol: 0.6 }, drywind: { file: "bed-dry-wind", vol: 0.7 }, firefar: { file: "bed-fire-far", vol: 0.7 }, grass: { file: "bed-grass", vol: 0.6 } };
-const HOUSE = [["sparrow", 3, 6, 0.4], ["voice-far", 6, 12, 0.35]], STREET = [["voice-near", 2.5, 5, 0.5], ["voice-far", 3, 6, 0.4], ["sparrow", 4, 8, 0.45], ["swifts", 8, 14, 0.4], ["leaves", 5, 9, 0.3], ["goat-far", 14, 26, 0.4], ["hoof", 14, 26, 0.4], ["cart", 18, 30, 0.35], ["mason", 18, 32, 0.35]], NIGHT = [["voice-far", 5, 10, 0.35], ["leaves", 7, 13, 0.3]];
+export const beds = { mount: { file: "bed-mount", vol: 0.6 }, torches: { file: "bed-torches", vol: 0.6 }, night: { file: "bed-night-town", vol: 0.6 }, drywind: { file: "bed-dry-wind", vol: 0.7 }, firefar: { file: "bed-fire-far", vol: 0.7 }, grass: { file: "bed-grass", vol: 0.6 } };
+const PIGEONS = [["dove", 6, 14, 0.35], ["wings", 12, 26, 0.35]], HOUSE = [["sparrow", 3, 6, 0.4], ["voice-far", 6, 12, 0.35]], STREET = [["voice-near", 2.5, 5, 0.5], ["voice-far", 3, 6, 0.4], ["sparrow", 4, 8, 0.45], ["swifts", 8, 14, 0.4], ["leaves", 5, 9, 0.3], ["goat-far", 14, 26, 0.4], ["hoof", 14, 26, 0.4], ["cart", 18, 30, 0.35], ["mason", 18, 32, 0.35]], NIGHT = [["voice-far", 5, 10, 0.35], ["leaves", 7, 13, 0.3]];
 const SIEGE = [["blow", 14, 30, 0.5], ["settle", { after: "blow", in: 0.6 }, 0, 0.35], ["draught", 10, 20, 0.35], ["shutter-loose", 20, 45, 0.3]], FIRE = [["fire-far", 5, 10, 0.4], ["fall-far", 20, 40, 0.4], ["gust", 12, 25, 0.35]];
 /** per scene: which music it begins with (null = none), what happens by itself, whose feet are not like others', another bed */
 export const scenes = {
     flour: { music: "family", life: HOUSE }, bread: { music: "family", life: HOUSE }, roof: { music: "mountain", life: [["sparrow", 2, 5, 0.4], ["swifts", 6, 10, 0.4], ["dove", 8, 15, 0.4], ["wings", 20, 40, 0.4]] },
-    errand: { music: "family", life: STREET }, street: { music: "family", life: STREET }, wrong: { music: "family", life: STREET }, goat: { music: "family", life: STREET }, yard: { music: "farlamps", life: NIGHT },
+    errand: { music: "family", life: STREET }, street: { music: "family", life: STREET }, wrong: { music: "family", life: STREET }, goat: { music: "family", life: STREET },
+    up: { music: null, bed: "mount" }, court: { music: "mountaintop", bed: "mount", life: PIGEONS }, round: { music: "mountaintop", bed: "mount", life: PIGEONS }, gold: { music: "mountaintop", bed: "mount", life: PIGEONS }, gate: { music: "mountaintop", bed: "mount" }, boy: { music: "mountaintop", bed: "mount" },
+    rail: { music: null, bed: "night" }, lamps: { music: "lamps", bed: "torches" }, oil: { music: "lamps", bed: "torches" }, city: { music: "farlamps", bed: "night" },
+    yard: { music: "farlamps", life: NIGHT },
     door: { music: "siege", life: SIEGE }, thin: { music: "siege", bed: "drywind", feet: { her: "weak" }, life: [["gust", 6, 12, 0.4], ["blow", 9, 18, 0.6], ["settle", { after: "blow", in: 0.6 }, 0, 0.4], ["shutter-loose", 12, 25, 0.35]] },
     elazar: { music: null, life: SIEGE }, knocking: { music: null, life: SIEGE }, three: { music: "after", life: SIEGE }, again: { music: null, life: FIRE }, loaf: { music: "fire", life: FIRE }, ground: { music: "fire", life: FIRE }, burning: { music: null, bed: "firefar" },
     lid: { music: "slow", life: SIEGE }, below: { music: null, life: [["draught", 8, 16, 0.35]] }, hollow: { music: null, feet: { guard: "boot" }, life: [["draught", 8, 16, 0.3]] }, field: { music: "dawn", bed: "grass", life: [["gust", 8, 15, 0.3]] }, morning: { music: null, bed: "grass", life: [["gust", 8, 15, 0.3]] },

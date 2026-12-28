@@ -14,6 +14,8 @@ const pebble = (r = 0.036) => { const g = new THREE.SphereGeometry(r, 18, 12); g
 export const THINGS = {
     /** The stone with its hole, one piece of its edge gone. */
     stone: () => set(M(pebble(), K("stone", "#cfc6b4")), M(new THREE.CylinderGeometry(0.0075, 0.0075, 0.04, 12), "#1c1613")),
+    /** Two pairs of sandals, one on the other: soles and straps. */
+    sandals: () => { const g = set(); for (let i = 0; i < 4; i++) { const s = M(new THREE.CapsuleGeometry(0.036, 0.115, 3, 10).rotateX(Math.PI / 2).scale(1, 0.17, 1), K("wood", i > 1 ? "#5e4128" : "#6e4c2e"), (i % 2 - 0.5) * 0.085, 0.012 + (i > 1 ? 0.028 : 0), 0.01 * (i > 1)); g.add(s); const t = M(new THREE.TorusGeometry(0.034, 0.0045, 5, 14, Math.PI), K("wool", "#4b3320"), s.position.x, s.position.y, 0.03); g.add(t); } return g; },
     /** Flour on the table, thin; a circle in it, not quite round. */
     flour: () => { const d = M(new THREE.CircleGeometry(0.42, 40).rotateX(-Math.PI / 2), K("bread", "#f6f1e4")), r = M(new THREE.TorusGeometry(0.13, 0.004, 5, 50).rotateX(-Math.PI / 2), "#b9a98c", 0.2, 0.002, 0.14); r.scale.set(1, 1, 0.94); d.castShadow = r.castShadow = false; return set(d, r); },
     /** Yose, one year old, white from top to toe. */

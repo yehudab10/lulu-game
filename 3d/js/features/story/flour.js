@@ -68,7 +68,7 @@ export function makeFlour(G, { hold, sound, talk, facts, name, line, input }) {
             G.slow = 1; G.mark = null; G.unoffer("use"); talk.goal(""); G.walk(false); G.halt(h); const f = b.by && G.folk.get(b.by); if (f) G.halt(f);
         },
         /** { still: secs, of: "spindle", t }: hold, and she breathes evenly; the trembling is in her hands. Let go and the stick knocks against the table once; nobody looks round. It passes by itself, whatever she does. Fact `knocks`. */
-        async still(b) { let t = 0, k = 0.6, gap = 9, was = false; const o = () => obj(b.of), base = o() && o().rotation.z; await G.until(dt => { t += dt; gap += dt; k += ((hold.down ? 0.06 : 1) - k) * Math.min(1, dt * (hold.down ? 3 : 1.6)); const q = o(); if (q) q.rotation.z = base + Math.sin(t * 31) * 0.05 * k + Math.sin(t * 47) * 0.03 * k; if (was && !hold.down && gap > 2.5) { gap = 0; facts.knocks = (facts.knocks || 0) + 1; sound.one("stick-knocks", 0.5); } was = hold.down; if (t < b.still - 1 && !hold.down) G.offer("use", b.t || "Keep still (hold)", null); else G.unoffer("use"); return t >= b.still; }); G.unoffer("use"); const q = o(); if (q) q.rotation.z = base; },
+        async still(b) { const breath = v => { G.breath = v; }; let t = 0, k = 0.6, gap = 9, was = false; const o = () => obj(b.of), base = o() && o().rotation.z; await G.until(dt => { t += dt; gap += dt; k += ((hold.down ? 0.06 : 1) - k) * Math.min(1, dt * (hold.down ? 3 : 1.6)); const q = o(); if (q) q.rotation.z = base + Math.sin(t * 31) * 0.05 * k + Math.sin(t * 47) * 0.03 * k; breath(hold.down ? 1 : 0.4); if (b.of && was && !hold.down && gap > 2.5) { gap = 0; facts.knocks = (facts.knocks || 0) + 1; sound.one("stick-knocks", 0.5); } was = hold.down; if (t < b.still - 1 && !hold.down) G.offer("use", b.t || "Keep still (hold)", null); else G.unoffer("use"); return t >= b.still || b.climb && G.climbed >= b.climb - 0.01; }); G.breath = 1; G.unoffer("use"); const q = o(); if (q) q.rotation.z = base; },
         /** { share: "loaf", to: [{ who, t, id }], wait }: one loaf (no piece bigger than a quarter of it: there are five) and some people. For each in turn: hold, and a piece breaks off, the longer the bigger; let go, and it's in that hand. Nothing pressed for a moment: the next one; nobody asks.
          *  Facts gave_<id> (in hundredths of the loaf), left. */
         async share(b) {
@@ -90,6 +90,22 @@ export function makeFlour(G, { hold, sound, talk, facts, name, line, input }) {
         },
         async toss(b) { const S = makeToss(); let after = 0; await G.until(dt => { const r = S.step(dt, hold.down, hold.edge), o = obj(b.toss); if (o && o.userData.toss) o.userData.toss(S); if (S.phase === "lies") G.offer("use", b.t || "One throw", null); else if (S.phase === "air") G.offer("use", b.pick || "Quick!", null); else G.unoffer("use"); if (r === "up") sound.one("pebble-up", 0.5); else if (r === "pick" || r === "end") sound.one("tk", 0.5); if (S.phase === "done") after += dt; return after > 0.6; }); G.unoffer("use"); },
         /** { gaze: "Turn around", after: 8 }: there is nothing to press. The picture gives a little with the stick or a finger; only after a while a word says how one leaves, and it stays until she does. */
+        /** { find: [x, y, z], t, within: 0.24, most: 22 }: from a held picture she moves her look about till what she's looking for is in the middle; whoever doesn't find it is led there. */
+        async find(b) {
+            const C = G.camera.cam, v = C.position.clone(), W = b.wide || 1, IN = b.within || 0.24; let x = 0, y = 0, t = 0, on = 0; talk.goal(b.t || "");
+            await G.until(dt => {
+                t += dt; const lead = t > (b.most || 22); v.set(...b.find).project(C); const ahead = v.z < 1, px = ahead ? v.x : 9, py = ahead ? v.y : 0;
+                x += input.moveX * dt * 0.45 - (input.lookDX || 0) * 0.8 + input.lookX * dt * 0.45 + (lead ? Math.sign(px) * dt * 0.16 : 0); y += input.moveY * dt * -0.3 - (input.lookDY || 0) * 0.5 + (lead ? Math.sign(py) * dt * 0.08 : 0); x = Math.max(-W, Math.min(W, x)); y = Math.max(-0.35, Math.min(0.5, y)); G.camera.lean(x, y);
+                on = Math.abs(px) < IN && Math.abs(py) < IN * 2 ? on + dt : 0; return on > 0.5;
+            });
+            talk.goal("");
+        },
+        /** { roam: 20, near: "miriam", rest: 6, most: 40, goal }: she walks about as she likes, with nothing to do. After so many seconds it goes on: when she's beside somebody, or has stood still for `rest`, at the latest after `most`. */
+        async roam(b) {
+            let t = 0, idle = 0; const h = G.her; G.walk(true); talk.goal(b.goal || "");
+            await G.until(dt => { t += dt; idle = h.speed > 0.1 || Math.abs(input.lookDX || 0) + Math.abs(input.lookX || 0) > 0.001 ? 0 : idle + dt; if (t > (b.most || 60)) return true; if (t < b.roam) return false; if (b.rest && idle > b.rest) return true; const f = b.near && G.folk.get(b.near); return !!f && Math.hypot(f.x - h.x, f.z - h.z) < 1.7; });
+            talk.goal(""); G.walk(false);
+        },
         async gaze(b) { let t = 0, x = 0, y = 0, gone = false; await G.until(dt => { t += dt; const wx = Math.max(-1, Math.min(1, x + input.moveX * dt * 0.7 + (input.lookDX || 0) * 0.8 + input.lookX * dt * 0.7)), wy = Math.max(-1, Math.min(1, y - input.moveY * dt * 0.7)); x = wx; y = wy; G.camera.lean(x * (b.wide || 0.12), y * (b.wide || 0.12) * 0.5); if (t > (b.after ?? 8)) G.offer("use", b.gaze, () => { gone = true; }); return gone; }); G.unoffer("use"); let k = 1; await G.until(dt => { k = Math.max(0, k - dt * 1.4); G.camera.lean(x * k * (b.wide || 0.12), y * k * (b.wide || 0.12) * 0.5); return k <= 0; }); },
     };
 }

@@ -8,6 +8,7 @@ export const U = {
     uKeyDir: { value: V(-.5, .6, .5).normalize() }, uKey: { value: C("#ffb27a") }, uShadowM: { value: new THREE.Matrix4() }, uShadow: { value: null }, uShadowOn: { value: 0 }, uShadowPx: { value: 1 / 1024 },
     uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -99, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => C(0)) }, uLampM: { value: new THREE.Matrix4() }, uLampShadow: { value: null }, uLampShadowOn: { value: 0 },
     uTread: { value: new THREE.Vector4(0, .9, 1.5, .5) }, uTreadC: { value: C("#ffbf82") },      // (what many feet have raised: glsl.js › dusty. 0 = none)
+    uPicRaw: { value: 0 }, uLook: { value: 1 },          // (1: light as it is, the picture is developed later, all at once; -1: with the film of Har HaBayis: look/mount.js)
     uFall: { value: new THREE.Vector2(-99, 1) },          // (a light that comes down a wall: the places see the glow only above height x, times y)
     uFill: { value: C("#000000") }, uFog: { value: C("#56607f") }, uFogD: { value: new THREE.Vector3(.012, 0, 0) }, uExpo: { value: 1 }, uLift: { value: V(0, 0, 0) }, uGain: { value: V(1, 1, 1) }, uSat: { value: 1 }, uContrast: { value: 1 }, uGrain: { value: .02 }, uVig: { value: 0 }, uScreen: { value: new THREE.Vector2(844, 390) }, uCapA: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uCapB: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -98, 0, 0)) },
 };
