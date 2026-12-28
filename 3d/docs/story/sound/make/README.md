@@ -11,3 +11,22 @@ python kitchen.py $TAKES kitchen                  # the kitchen's files and its 
 ```
 
 `foley.py` puts the noises, `mix.py` the rooms and stems, `voice.py` and `kit.py` are the small tools, `cast.py` the descriptions of the free voices. No file of the look is changed: `patch.js` opens two doors in the corner's script while it is served.
+
+# How to speak a new line (from 2026-12-28 on)
+
+```
+bash setup.sh /a/big/empty/folder          # 3 minutes, 13 GB: Python 3.12 (uv), the models, the kept takes as wav, run.sh. Nothing of it belongs in the repo
+cd /a/big/empty/folder
+./run.sh fun-say.py lines jobs.json out/lines seeds=2     # jobs = [{"name","voice","take":"plain|lively|quiet","text","said"?,"whisper"?}]
+./run.sh fun-say.py feels feels.json out/feels seeds=3    # laughs, screams: every try is kept, the best is picked by number
+./run.sh fun-kind.py out/feels/*.wav                      # is it a laugh, a shout, a whisper; is any of it singing?
+./run.sh fun-same.py game same.json                       # the voices in the game now (je.json, eg.json = node scripts/story/check.mjs jerusalem2|egypt2 --lines)
+./run.sh fun-same.py new out/lines same.json              # the new ones, through the same room and mp3
+./run.sh fun-same.py table same.json                      # like, words, pitch, speed
+```
+
+- **The kept takes (20 MB) live on `ci/story-sound` only**, in `takes/`; `setup.sh` fetches them. A line must come from its person's take, or the person changes. Paser has three (`egypt/senbi`, `moods/e_senbi_lively`, `_quiet`), as everybody has.
+- `voice` = the names of `v2-lines.py`: her (8), grown (17), miriam, miri, father, mother, mama (41), yose, shimon, oldshimon, elazar (16), tall (25), potter, roofman; in Egypt e_her, e_hadas (Noa), e_grandpa, e_chanan (Uri), e_meryt, e_senbi (Paser).
+- **Memory:** the model takes 6 GB as bfloat16. As float32 it's a quarter faster and takes 12: on a shared 15 GB machine it was killed. Shrinking it to 8 bits: killed while converting. Only the last step (codes into sound) runs as float32.
+- **`sox: not found`, `flash-attn`, `pad_token_id`** in the output mean nothing.
+- **Never two at a time.** Two threads and `nice` are in `run.sh`.
