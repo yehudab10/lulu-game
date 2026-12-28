@@ -4,11 +4,11 @@
 export const FROM = [
     { after: "bread", title: "1. Flour", from: [
         "At the festivals Jerusalem was so full that people slept everywhere. And still nobody ever said there was no room for them (Avos 5:5).",
-        "You didn't pay for your bed. Houses in Jerusalem weren't rented out, because the city belonged to everybody (Yoma 12a; Megillah 26a).",
+        "You didn't pay for your bed. Houses in Jerusalem weren't rented out, because the city belonged to everybody. Your hosts got the hides of your offerings instead (Yoma 12a; Megillah 26a).",
         "It's the middle of the festival. Then you may grind flour if the festival needs it (Moed Katan 12b).",
         "An oven was a clay pot sunk into the floor, open on top. You stuck the bread on the inside wall. Ovens sunk into the floor were dug up in Jerusalem, in a house that burned in the year 70.",
         "The white bowl is stone. Stone can't become tamei, so people loved it. Stone cups and bowls are found all over the city.",
-        "Shimon was the most common man's name in Jerusalem, and Shelamtzion, Ima's name, the most common woman's. We know it from names scratched on stone boxes in graves.",
+        "Shimon was the most common man's name around Jerusalem. Among the women it was Miriam and Shelamtzion, Ima's name, with its short forms. We know it from names scratched on stone boxes in graves.",
     ], ours: "The family, the bakery, the song with its three wrong notes, the game with the pebbles." },
     { after: "roof", title: "2. The roof", from: [
         "People built their sukkah on the roof (Nechemiah 8:16). Two whole walls and a bit of a third are enough, so one side may stay open (Sukkah 6b).",
@@ -29,16 +29,17 @@ export const FROM = [
     { after: "round", title: "5. Going up", from: [
         "Nobody goes up there with shoes, with a stick, with a money belt or with dust on their feet (Berachos 9:5).",
         "The wide stairs are still there today: a narrow step, a deep one, a narrow one. People say it's so that nobody runs. We found no old source for that.",
-        "Behind the gate you walk up under the ground, and then you come out into the light. Part of that passage is still there, too. How long it was then, nobody knows.",
+        "Behind the gate you walk up under the ground, and then you come out into the light. Part of that passage is still there, too. How long it was then, we didn't find out.",
         "Everybody walks round to the right. Whoever is in mourning walks the other way, and strangers ask what happened and comfort him (Middos 2:2).",
         "Where did you go out again? One opinion says in the north. Another says the gate in the north wasn't used, and you left in the south, where you came in (Tosafos Yom Tov on Middos 2:2). We follow the second.",
-        "When is a child old enough to go up? Beis Hillel say: when he can hold his father's hand and walk (Chagigah 2a).",
+        "When does a boy have to start going up? Beis Hillel say: when he can hold his father's hand and walk up (Chagigah 2a).",
     ], ours: "The stone basins, where the sandals wait, how long the dark is, and that Abba goes over to the man." },
     { after: "gold", title: "5. The gold on the steps", from: [
         "Most of the year the front was covered with gold. At sunrise you had to look away (Josephus, War V.5.6).",
         "Before a festival the gold plates came down and lay on the steps, so that everybody could see how fine the work was (Tosefta Menachos 13:4; Pesachim 57a). That's why the front is white today.",
         "Was the whole building covered, or only the front? The Gemara says all of it, the Tosefta speaks of the front. During the festival it makes no difference.",
-        "Under the gold: rows of marble, one a little further out, one a little further in, like waves of the sea (Bava Basra 4a; Sukkah 51b).",
+        "The walls: rows of marble, one a little further out, one a little further in, like waves of the sea. Herod wanted to cover them with gold, and the scholars told him to leave them as they were (Bava Basra 4a; Sukkah 51b).",
+        "How that goes together with the gold plates, nobody says.",
         "Twelve steps go up here (Middos 2:3). Josephus counts fourteen. We follow the Mishnah.",
     ], ours: "That it's these steps the gold lay on, and that Shappira can see her teeth in it." },
     { after: "gate", title: "5. What you see from the gate", from: [
@@ -49,15 +50,15 @@ export const FROM = [
         "On Sukkos tall willow branches stood round the altar and bent over it (Sukkah 45a).",
         "All the gates were covered with gold, only this one stayed bronze (Middos 2:3).",
         "People stood pressed together, and when they bowed there was room for everybody (Yoma 21a).",
-        "Women didn't go further than their court (Tosefta Arachin 2:1; War V.5.2). But the gateway didn't count as part of the court behind it (Pesachim 85b), so we let Shappira stand there and look.",
+        "Women didn't go further than their court, except with an offering of their own (Tosefta Arachin 2:1; War V.5.2). But the gateway didn't count as part of the court behind it (Pesachim 85b), so we let Shappira stand there and look.",
     ], ours: "That Ima takes the girls up to the gate, and how high the walls of the women's court are. Nobody tells us." },
     { after: "gate", title: "How we built it", from: [
         "The plan is from the Mishnah (Middos). Much of the look is from Josephus, who was a Kohen and had stood in it himself. Where they differ, we mostly follow the Mishnah.",
         "All its main measures are a little off, by two or three percent, on purpose.",
-        "Why? You may not build a house in the form of the Beis Hamikdash (Rosh Hashana 24a). Changed a little is allowed, writes the Shach (Yoreh De'ah 141:33). Nobody we found writes about games; that part is our own reading.",
+        "Why? You may not build a house in the form of the Beis Hamikdash (Rosh Hashana 24a). Changed a little is allowed, writes the Shach (Yoreh De'ah 141:33). How little is enough, he doesn't say. Nobody we found writes about games; that part is our own reading.",
         "The four pillars on the front: the Mishnah and Josephus don't mention any. They're on a Jewish coin made about sixty years after the fire. Some say the coin shows what it looked like, others say it's only a sign for it. We put them in.",
         "The altar: did it stand a little to the south, in the middle, or in the north? All three have been said (Rambam, Beis HaBechirah 5; Yoma 16a; Zevachim 58a). We follow the Rambam.",
-        "The Kohen's sash: some say white, some say with blue, purple and red (Yoma 12a–b). Ours has colors, as Josephus describes it.",
+        "The Kohen's sash: some say white, some say with blue, purple and red (Yoma 12a–b). Ours has colors, as Josephus describes it (Antiquities III.7.2).",
         "How long is an amah? That's argued over, too. We took 48 centimeters.",
     ], ours: "The pattern of the floor, the porches and what we had to fill in where nobody says anything. You never see inside: Shappira couldn't either." },
     { after: "city", title: "6. The ladder", from: [
@@ -65,7 +66,7 @@ export const FROM = [
         "Golden lamps fifty amos high, and four ladders to each. Up went young Kohanim with jugs of oil (Sukkah 5:2; 52b). By our reckoning each jug held ten liters or more.",
         "The wicks were torn from the Kohanim's old trousers and belts (Sukkah 5:3).",
         "How many lampstands were there? More than one. The number isn't said. We made four.",
-        "It wasn't the young who danced. It was the great scholars, the old men, and everybody else came to watch (Rambam, Lulav 8:14).",
+        "Not everybody danced. It was the great scholars, the old and the pious, and everybody else, men and women, came to watch (Rambam, Lulav 8:14).",
         "The man with eight torches is real: Rabban Shimon ben Gamliel. He threw them all, and no torch ever touched another (Sukkah 53a).",
         "The women stood above on wooden galleries, the men below (Sukkah 51b).",
         "There wasn't a courtyard in Jerusalem that wasn't lit up (Sukkah 5:3).",
@@ -80,7 +81,7 @@ export const FROM = [
     { after: "door", title: "8. The jar", from: [
         "A door that was shut meant there was food behind it (Josephus, War V.10.3). So it's safer to leave it open.",
         "People ate their grain raw, in the innermost room (War V.10.2).",
-        "At night some went out of the city to look for herbs (War V.10–11). Many were caught.",
+        "At night some went out of the city to look for something to eat. The Romans caught many of them (War V.11.1).",
         "There was grain for years, and Jews burned it.",
         "Who, and why? The Gemara says the fighters did it to force everybody to fight, and speaks of enough for twenty-one years (Gittin 56a). Josephus says two parties burned each other's (War V.1.4). Yose hears it the way Josephus tells it.",
     ], ours: "The family, the jar, the loose stone, and what became of Abba. We don't know it either." },
@@ -90,23 +91,24 @@ export const FROM = [
     ], ours: "The old man, the four leaves, and the one she gives him back." },
     { after: "elazar", title: "10. Elazar", from: [
         "Armed men went through the houses and took the food (War V.10.2–3).",
-        "While the Romans stood outside, Jews fought Jews inside, in three parties (War V.1).",
+        "Jews fought Jews inside the city, first in three parties, and in the last months in two (War V.1, V.3.1).",
     ], ours: "Elazar. We don't say which party he belongs to, and that he says it's empty is our story." },
     { after: "three", title: "11. The cellar", from: [
-        "Under the street there really is a drain, high enough to walk in. Cooking pots and a lamp from those years were found in it. The people who dug it up think somebody hid there.",
+        "Under the street there really is a drain. Cooking pots and a lamp from those years were found in it. The people who dug it up think that somebody may have hidden there.",
         "People who had come for Pesach were shut in when the Romans closed the ring (War VI.9.3).",
         "The Galil had fallen three years before.",
         "The Romans built a wall of their own round the whole city. It took them three days (War V.12.2).",
-        "Rabban Yochanan ben Zakkai got out: two of his students carried him through the gate as if he were dead. He asked the Roman commander for Yavneh and its scholars (Gittin 56a–b).",
+        "Rabban Yochanan ben Zakkai got out. Two of his students carried him, as if he were dead (Gittin 56a).",
         "The Gemara asks why it all happened, though people learned Torah and did mitzvos. Because they hated each other for no reason (Yoma 9b).",
     ], ours: "Shimon's cellar, the last iron bar, the hole and the room for two. We know of nobody who got out this way." },
     { after: "ground", title: "12. The night you could bake", from: [
-        "Toward evening on the ninth of Av they set the Beis Hamikdash on fire, and it burned all through the tenth (Taanis 29a). Josephus says it was the tenth, by day (War VI.4.5). We follow the Gemara.",
+        "Toward evening on the ninth of Av the Romans set the Beis Hamikdash on fire, and it burned all through the tenth (Taanis 29a). Josephus says it was the tenth, by day (War VI.4.5). We follow the Gemara.",
         "The Gemara also has it that Shabbos had just gone out (Taanis 29a).",
         "When the people in the city saw the fire they cried out with the last of their strength, and the hills gave it back (War VI.5.1).",
         "You tear your clothes over the Beis Hamikdash, too, not only when somebody dies (Moed Katan 26a).",
-        "Somebody who's starving is given food, even on Yom Kippur (Yoma 83a). That's why they may bake, and why they may use this light.",
-        "On the night after the ninth you eat only as much as you need to keep going (Tur, Orach Chaim 558). They sit on the ground, as people in mourning do (Eichah 2:10).",
+        "Somebody who's starving is given food, even on Yom Kippur (Yoma 83a). That's what Ima goes by.",
+        "The Tur writes that on the night after the ninth one should eat only as much as one needs to keep going (Orach Chaim 558).",
+        "They sit on the ground, as people in mourning do (Eichah 2:10).",
     ], ours: "The bread. We don't know that anybody baked that night. The ash in the courtyard, the water Elazar ran for, and the stone in the fire are ours, too." },
     { after: "burning", title: "13. The roof", from: [
         "From far away it looked as if the whole city were burning (War VI.5.1).",
@@ -119,7 +121,7 @@ export const FROM = [
     ], ours: "Who goes and who stays. You decided that." },
     { after: "morning", title: "15. Out", from: [
         "For miles around there wasn't a tree left. The Romans had cut them all down (War VI.1.1).",
-        "Yavneh is a real place, and Rabban Yochanan ben Zakkai got what he asked for: it was left standing, with its scholars (Gittin 56b).",
+        "The Roman commander told Rabban Yochanan ben Zakkai to ask for something. He asked for Yavneh and its scholars (Gittin 56b). Later the scholars really did sit there.",
         "Stones like Ima's were really used for spinning. They've been found all over the country, and some are no bigger than half a walnut.",
     ], ours: "Yose, the field, and that a stone could stay in one family for so long. What became of the others isn't written anywhere, so we don't say it either." },
 ];
