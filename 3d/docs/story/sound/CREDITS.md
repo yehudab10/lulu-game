@@ -60,6 +60,31 @@ From freesound.org, taken out of the research collection FSD50K, where each clip
 
 The stone, the whistle on the straw, the air and the tune's string are computed (`make/egypt.py`).
 
+## Chapter 2, Jerusalem: recordings, all CC0 1.0 too
+
+(besides those named above that are used again: cloth, doors, feet on earth, scraped stone, wind in reeds, water, sparrows, the cough)
+
+| Number | Name there | By | What it is here |
+|---|---|---|---|
+| 172624 | RippingCloth2 | FrogPrince79 | the cloth that is torn; the crust pulled apart |
+| 262660, 432910, 417594, 411021, 395375 | clap-bathroom-01; clap; Clap; Clapping; Hands | rhythmpeople; Kyanite_; mendihola; nekomimi07; sergiovasquez | the clapping: hers, and from the roofs |
+| 268018 | Rooster - single cry | luckylittleraven | the cock outside the town |
+| 272223 | bread slice serrated knife cut and rip | spanrucker | the honey loaf cut in half |
+| 406336 | crunch crispy breadbun | Slowmote | the loaf coming off the wall of the oven |
+| 405755 | sizzle2-water-into-hot-pan | davidh4976 | the stone out of the embers |
+| 334061, 340985, 409853 | satisfiedSigh; Exhale; Exhalacion cansada | garynoden; SoundsAreGr8; Pipe98x | the courtyard's "ah" (men, breathing out) |
+| 394732 | inhale | inseedee | the breath drawn in |
+| 406646 | Blowing Out Candle_softer | tlcolbe | the lamp blown out |
+| 418853 | clean wet gulps | Wizage | a swallow |
+| 360702 | Large_crowd_far_away_stereo | eguobyte | the street, the courtyard: played backwards, so that there's no word in it |
+| 388594 | Kinder Shaker 17 | totalcult | wheat; salt |
+| 386214 | Steel - Angle iron drop small | ldezem | the grating set down |
+| 391752 | METAL SFX & FOLEY, Metal scrapes on sand paper | Alexbuk | the grating lifted out |
+| 392668 | Ambience INT water drip dropping cave grotto | corkob | drops in the drain |
+| 422756, 422762, 422758 | Footsteps_Stone_2, _4; Footsteps_Gravel_4 | KieranKeegan | the guard's steps |
+
+Fire, clasp, pebbles, knocks, the blow far off and the string are computed (`make/jerusalem.py`).
+
 FSD50K: E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra. The collection as a collection is CC BY 4.0.
 
 ## Computed here
