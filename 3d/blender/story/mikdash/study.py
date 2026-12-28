@@ -4,8 +4,9 @@ import sys, os, json, struct, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from light import bake
 A = .48 * .975; rng = np.random.default_rng(5)
-MAT = dict(white=0, blue=1, green=2, pave=3, gold=4, cedar=5, iron=6, cloth=7, plaster=8, dark=9, copper=10, goldplate=11)
-ALB = {0: (.80, .77, .71), 1: (.66, .70, .73), 2: (.66, .71, .63), 3: (.70, .64, .54), 4: (.85, .60, .24), 5: (.34, .20, .11), 6: (.08, .08, .08), 7: (.16, .08, .16), 8: (.80, .74, .64), 9: (.03, .025, .02), 10: (.6, .4, .25), 11: (.85, .60, .24)}
+MAT = dict(white=0, blue=1, green=2, pave=3, gold=4, cedar=5, iron=6, cloth=7, plaster=8, dark=9, copper=10, goldplate=11, lime=12, willow=13, wood=14, red=15)
+ALB = {0: (.80, .77, .71), 1: (.66, .70, .73), 2: (.66, .71, .63), 3: (.70, .64, .54), 4: (.85, .60, .24), 5: (.34, .20, .11), 6: (.08, .08, .08), 7: (.16, .08, .16), 8: (.80, .74, .64), 9: (.03, .025, .02), 10: (.6, .4, .25), 11: (.85, .60, .24), 12: (.80, .77, .71), 13: (.22, .30, .10), 14: (.22, .14, .08), 15: (.35, .06, .04)}
+SUN = [.55, .52, .655]          # low and from the side, so that the relief throws long shadows (ours: at that hour the real one stands higher)
 class M:
     def __init__(s): s.P, s.N, s.U, s.K, s.T, s.n = [], [], [], [], [], 0
     def add(s, P, N, U, k, T): P = np.asarray(P, float); n = len(P); s.P.append(P); s.N.append(np.broadcast_to(N, (n, 3)).astype(float)); s.U.append(np.asarray(U, float)); s.K.append(np.broadcast_to(k, (n, 2)).astype(float)); s.T.append(np.asarray(T, int) + s.n); s.n += n
@@ -29,15 +30,48 @@ def leaf(m, c, d, up, l, w, mat, curl=.35):
     for t, q in zip(T, W): p = c + d * l * t + up * l * curl * (t - t * t * 1.6); n = up - d * curl * (1 - 3.2 * t); n /= np.linalg.norm(n); P += [p - s * q - up * q * .22, p + s * q - up * q * .22]; N += [n - s * .35, n + s * .35]
     N = np.array(N); N /= np.linalg.norm(N, axis=1)[:, None]; T_ = [[2 * i, 2 * i + 1, 2 * i + 3] for i in range(4)] + [[2 * i, 2 * i + 3, 2 * i + 2] for i in range(4)]; m.add(P, N, np.zeros((10, 2)), (mat, rng.random()), T_)
 def ball(m, c, r, mat, n=6, k=4): a = np.linspace(0, np.pi, k + 1); m.turned(np.asarray(c) - [0, 0, 0], np.stack([np.sin(a) * r, -np.cos(a) * r], 1), mat, n, -180, 180)
+def altar(m):
+    """Middos 3:1, 3:3-4, 5:2: 32 square at the foot, 10 high with its horns, whitewashed fresh for the festival, a red line round the middle, the way up from the south; 22 from the Ulam, 48 from the northern wall. Willows eleven amos long round it, their tops bent over it (Sukkah 45a)"""
+    a = A; cx, cz = 38 * a, -3.5 * a; L = MAT['lime']; sq = lambda h, y0, y1: m.box(cx - h * a, cx + h * a, y0 * a, y1 * a, cz - h * a, cz + h * a, L, 'eswnt', .9)
+    sq(16, 0, 1); sq(15, 1, 6); sq(14, 6, 9); m.box(cx - 15 * a - .012, cx + 15 * a + .012, 4.85 * a, 5.15 * a, cz - 15 * a - .012, cz + 15 * a + .012, MAT['red'], 'eswn', .9, .77)
+    for i in (1, -1):
+        for j in (1, -1): x0, x1 = sorted((cx + i * 14 * a, cx + i * 13 * a)); z0, z1 = sorted((cz + j * 14 * a, cz + j * 13 * a)); m.box(x0, x1, 9 * a, 10 * a, z0, z1, L, 'eswnt', .9)
+    zt, ze, h, w = cz + 14 * a, cz + 46 * a, 9 * a, 8 * a; n = np.array([0, ze - zt, h]); n /= np.linalg.norm(n); m.quad((cx - w, 0, ze), (2 * w, 0, 0), (0, h, zt - ze), L, .9)
+    for sg in (1, -1):          # the sides of the ramp
+        k = 24; T = np.linspace(0, 1, k + 1); P = np.concatenate([np.stack([cx + sg * w + 0 * T, 0 * T, ze + (zt - ze) * T], 1), np.stack([cx + sg * w + 0 * T, h * T, ze + (zt - ze) * T], 1)]); m.add(P, (sg, 0, 0), np.stack([P[:, 2], P[:, 1]], 1), (L, .3), [[i, i + 1, i + k + 2] for i in range(k)] + [[i, i + k + 2, i + k + 1] for i in range(k)])
+    for q in range(26): an = rng.random() * 3.14; o = rng.normal(0, 1.5, 2); d = np.array([np.cos(an), 0, np.sin(an)]) * 1.5; s = np.cross(d, (0, 1, 0)); s /= np.linalg.norm(s); y = 9 * a + .12 + .13 * (q // 5); c = np.array([cx + o[0], y, cz + o[1]]); m.quad(c - d - s * .1, d * 2, s * .2, MAT['wood'], 1.) ; m.quad(c - d - s * .1 - [0, .14, 0], d * 2, (0, .14, 0), MAT['wood'], 1.); m.quad(c + d + s * .1 - [0, .14, 0], -d * 2, (0, .14, 0), MAT['wood'], 1.)
+    for side in range(4):          # the willows
+        for q in np.arange(-14.4, 14.5, .72):
+            if side == 1 and abs(q) < 9: continue
+            q += rng.normal(0, .15); o = np.array([[1, 0], [0, 1], [-1, 0], [0, -1]][side], float); t = np.array([-o[1], o[0]]); b = np.array([cx, 0, cz]) + a * np.array([o[0] * 15.7 + t[0] * q, 1, o[1] * 15.7 + t[1] * q]); H = (10.4 + rng.normal(0, .5)) * a; inn = -np.array([o[0], 0, o[1]]); tt = np.array([t[0], 0, t[1]]); sw = rng.normal(0, .12); pt = lambda u: b + np.array([0, 1, 0]) * H * (u - .16 * u ** 4) + inn * (.55 * u + 1.35 * u ** 5) + tt * sw * u * 3
+            for u in np.linspace(0, .94, 7): p0, p1 = pt(u), pt(u + .06 / .4 * .94); m.add([p0 - tt * .012, p0 + tt * .012, p1 + tt * .009, p1 - tt * .009], (o[0], .2, o[1]), np.zeros((4, 2)), (MAT['wood'], .5), [[0, 1, 2], [0, 2, 3]])
+            for k in range(64): u = .12 + .88 * (k + rng.random()) / 64; p = pt(u); d = np.array([rng.normal(0, .5), .25 - 1.3 * u + rng.normal(0, .25), rng.normal(0, .5)]) + np.array([o[0], 0, o[1]]) * .25; d /= np.linalg.norm(d); s = np.cross(d, (o[0] + .1, .3, o[1])); s /= np.linalg.norm(s) + 1e-9; l = .30 + .12 * rng.random(); nn = np.cross(s, d); m.add([p, p + d * l * .5 + s * .030, p + d * l, p + d * l * .5 - s * .030], nn * np.sign(nn[1] + .01), np.zeros((4, 2)), (MAT['willow'], rng.random()), [[0, 1, 2], [0, 2, 3]])
+def ros(m, c, sg):
+    """a round flower of beaten copper on a door"""
+    prof = [(.46, 0), (.44, .05), (.36, .06), (.33, .03), (.16, .035), (.13, .09), (.02, .12)]; an = np.linspace(0, 2 * np.pi, 25); P, N = [], []
+    for k, (r, d) in enumerate(prof):
+        r0, d0 = prof[max(k - 1, 0)]; r1, d1 = prof[min(k + 1, 6)]; n = np.array([d1 - d0, -(r1 - r0)]); n /= np.linalg.norm(n)
+        for q in an: P.append([c[0] + np.cos(q) * r * (1 + .06 * np.cos(q * 8) * (k in (0, 1, 2))), c[1] + np.sin(q) * r, c[2] - sg * d]); N.append([np.cos(q) * n[0], np.sin(q) * n[0], -sg * n[1]])
+    m.add(P, np.array(N), np.array(P)[:, :2], (MAT['copper'], .4), [t[::-sg] for k in range(6) for i in range(24) for t in ([k * 25 + i, k * 25 + i + 1, k * 25 + i + 26], [k * 25 + i, k * 25 + i + 26, k * 25 + i + 25])])
+def gate(m, XI, XG, fl):
+    """the step up between Israel's strip and the Kohanim's court with the Levi'im's platform (Middos 2:6: one amah and three times half of one), and the dark gateway of Nikanor, 10 wide and 20 high, its copper doors standing open (Middos 2:3)"""
+    a = A; Z = 67.5 * a; W_ = MAT['white']; m.box(XI - .5, XI + 1.6 * a, fl, fl + 1.5 * a, -Z, Z, W_, 'et', 1.6)
+    for i in range(3): m.box(XI - .5, XI + (1.0 - i * .5) * a, fl + (1. + i * .5) * a, fl + (1.5 + i * .5) * a, -Z, Z, W_, 'et', 1.6)
+    dz, h, dp = 5 * a, 20 * a, 17 * a; top = fl + h
+    for sg in (1, -1): m.quad((XG + dp, fl, dz) if sg > 0 else (XG, fl, -dz), (-dp if sg > 0 else dp, 0, 0), (0, h, 0), W_, .9, (0, 0), .31); z0, z1 = sorted((sg * dz, sg * Z)); m.box(XG, XG + 2, fl, 20.5 * a, z0, z1, W_, 'ewt', 1.6)
+    m.quad((XG, top, -dz), (dp, 0, 0), (0, 0, 2 * dz), MAT['cedar'], .9); m.quad((XG, top, -dz), (0, 0, 2 * dz), (0, 20.5 * a - top, 0), W_, 1.5)
+    for sg in (1, -1):          # the leaves, folded back against the walls, with their nails and frames
+        z = sg * (dz - .16); x0 = XG + .55; L_ = 4.7 * a; m.box(x0, x0 + L_, fl + .03, top - .12, *sorted((z, sg * dz)), MAT['copper'], 'ewsn', .5)
+        for r in range(6): y = fl + .25 + r * (h - .5) / 6; zz = sorted((z + sg * .02, z - sg * .05)); [m.box(x0 + .12 + j * (L_ - .1) / 2, x0 + (j + 1) * (L_ - .1) / 2, y, y + .10, *zz, MAT['copper'], 'ewsntb', .5) for j in (0, 1)]; [m.box(x0 + .12 + j * (L_ - .22) / 2, x0 + .22 + j * (L_ - .22) / 2, y, y + (h - .5) / 6, *zz, MAT['copper'], 'ewsntb', .5) for j in (0, 1, 2)]; [ros(m, (x0 + .17 + (j + .5) * (L_ - .2) / 2, y + .05 + (h - .5) / 12, z), sg) for j in (0, 1)]
 def build(pillars):
-    m = M(); a = A; W, H0, H1, Hp = 50 * a, 6 * a, 96 * a, 99 * a; oz, oy = 10 * a, 46 * a; crs = 2.5 * a; top = 84 * a if pillars else H1; wave = [0, 1, 0, 2]
+    m = M(); a = A; W, H0, H1, Hp = 50 * a, 6 * a, 96 * a, 99 * a; oz, oy = 10 * a, 46 * a; crs = 5 * a; top = 84 * a if pillars else H1; wave = [0, 1, 0, 2]
     # ---- the front: one row out, one row in (Bava Basra 4a), white with a breath of blue and green; the opening of the Ulam, 20 x 40, no doors
     ys = np.arange(H0, H1 + .01, crs)
     for i, y in enumerate(ys[:-1]):
-        y1 = min(y + crs, H1); out = .10 if i % 2 == 0 else 0.; mt = MAT['white'] if out else [MAT['blue'], MAT['green']][(i // 2) % 2]; rim = 11 * a if y < oy - .01 else 0.
-        for z0, z1 in ([(-W, -oz), (oz, W)] if y < oy - .01 else [(-W, W)]): m.quad((out, y, z1), (0, 0, z0 - z1), (0, y1 - y, 0), mt, 1.5, (-z1 + i * 1.37, 0), i * .137 % 1)
+        y1 = min(y + crs, H1); out = .15 if i % 2 == 0 else 0.; ch = .045 if out else 0.; mt = MAT['white'] if out else [MAT['blue'], MAT['green']][(i // 2) % 2]; rim = 11 * a if y < oy - .01 else 0.
+        for z0, z1 in ([(-W, -oz), (oz, W)] if y < oy - .01 else [(-W, W)]): m.quad((out, y + ch, z1), (0, 0, z0 - z1), (0, y1 - y - 2 * ch, 0), mt, 1.2, (-z1 + i * 1.37, ch), i * .137 % 1)
         if out:          # the row that stands out has an edge above and below, and turns into the reveal
-            for z0, z1 in ([(-W, -oz), (oz, W)] if y < oy - .01 else [(-W, W)]): m.quad((0, y1, z1), (.10, 0, 0), (0, 0, z0 - z1), MAT['white'], 1.5); m.quad((0, y, z0), (.10, 0, 0), (0, 0, z1 - z0), MAT['white'], 1.5)
+            for z0, z1 in ([(-W, -oz), (oz, W)] if y < oy - .01 else [(-W, W)]): m.quad((0, y1, z1), (out - ch, 0, 0), (0, 0, z0 - z1), MAT['white'], 1.2); m.quad((0, y, z0), (out - ch, 0, 0), (0, 0, z1 - z0), MAT['white'], 1.2); m.quad((out, y1 - ch, z1), (0, 0, z0 - z1), (-ch, ch, 0), MAT['white'], 1.2, (-z1, 0), .4); m.quad((out - ch, y, z1), (0, 0, z0 - z1), (ch, ch, 0), MAT['white'], 1.2, (-z1, 0), .4)          # (a soft edge, that catches a line of light)
         if rim:
             for sg in (1, -1): d = out; o = (d, y, oz) if sg > 0 else (-5 * a, y, -oz); m.quad(o if sg < 0 else (d, y, oz), (-(5 * a + d), 0, 0) if sg > 0 else (5 * a + d, 0, 0), (0, y1 - y, 0), mt, 1.2, (i * 1.37, 0), i * .137 % 1)
         for sg in (1, -1): m.quad((-11 * a, y, W) if sg > 0 else (out, y, -W), (11 * a + out, 0, 0) if sg > 0 else (-11 * a - out, 0, 0), (0, y1 - y, 0), mt, 2., (i * 1.37, 0), i * .137 % 1)
@@ -88,13 +122,14 @@ def build(pillars):
         y += .42
         for h, o in ((.34, r * 1.62), (.30, r * 1.78)): m.box(-.1, o, y, y + h, -W - o * .55, W + o * .55, MAT['white'], 'esntb', 1.6); y += h
     # ---- the court before it, its walls on both sides (25 amos inside: War V.5.2), and halls in front of them
-    m.quad((0, 0, 75), (95, 0, 0), (0, 0, -150), MAT['pave'], 2.2); h = 25 * a; ZZ = 67.5 * a
+    XI = 65 * a; XG = 76 * a; fl = -2.5 * a; m.quad((0, 0, 75), (XI, 0, 0), (0, 0, -150), MAT['pave'], 1.6); m.quad((XI, fl, 75), (60, 0, 0), (0, 0, -150), MAT['pave'], 2.2); altar(m); gate(m, XI, XG, fl)
+    h = 25 * a; ZZ = 67.5 * a
     for sg in (1, -1):
-        zz = sg * ZZ; m.quad((60, 0, -ZZ) if sg < 0 else (-26, 0, ZZ), (-86, 0, 0) if sg < 0 else (86, 0, 0), (0, h, 0), MAT['white'], 2.5) if 0 else m.quad((-26, 0, zz) if sg < 0 else (60, 0, zz), (86, 0, 0) if sg < 0 else (-86, 0, 0), (0, h, 0), MAT['white'], 2.5); z0, z1 = sorted((zz, zz - sg * 4.2)); m.box(-26, 60, 7.0, 7.7, z0, z1, MAT['white'], 'esnt', 2.4); m.quad((-26, 7.0, z0), (86, 0, 0), (0, 0, z1 - z0), MAT['cedar'], 2.4)
-        for x in np.arange(-24, 60, 4.6): c = (x, 0, zz - sg * 3.7); m.turned(c, [(.52, 0), (.55, .16), (.44, .3), (.38, .42), (.36, 3.2), (.325, 6.1), (.40, 6.2), (.36, 6.3), (.56, 6.8)], MAT['white'], 14, -180, 180); m.box(x - .62, x + .62, 6.8, 7.0, c[2] - .62, c[2] + .62, MAT['white'], 'ewsnb', 2.)
+        zz = sg * ZZ; m.quad((60, 0, -ZZ) if sg < 0 else (-26, 0, ZZ), (-86, 0, 0) if sg < 0 else (86, 0, 0), (0, h, 0), MAT['white'], 2.5) if 0 else m.quad((-26, 0, zz) if sg < 0 else (XG, 0, zz), (XG + 26, 0, 0) if sg < 0 else (-XG - 26, 0, 0), (0, h, 0), MAT['white'], 2.5); z0, z1 = sorted((zz, zz - sg * 4.2)); m.box(-26, XG, 7.0, 7.7, z0, z1, MAT['white'], 'esnt', 2.4); m.quad((-26, 7.0, z0), (XG + 26, 0, 0), (0, 0, z1 - z0), MAT['cedar'], 2.4)
+        for x in np.arange(-24, XG, 4.6): c = (x, 0, zz - sg * 3.7); m.turned(c, [(.52, 0), (.55, .16), (.44, .3), (.38, .42), (.36, 3.2), (.325, 6.1), (.40, 6.2), (.36, 6.3), (.56, 6.8)], MAT['white'], 14, -180, 180); m.box(x - .62, x + .62, 6.8, 7.0, c[2] - .62, c[2] + .62, MAT['white'], 'ewsnb', 2.)
     # ---- the House behind, narrower (70 wide), going back
     m.box(-95 * a, -11 * a, 0, H1, -35 * a, 35 * a, MAT['white'], 'snt', 3.); return m
 if __name__ == '__main__':
     out = sys.argv[1]; ver = sys.argv[2] if len(sys.argv) > 2 else 'plain'; m = build(ver == 'pillars'); P, N, U, K, T = (np.concatenate(q) for q in (m.P, m.N, m.U, m.K, m.T)); print(ver, 'triangles', len(T), 'corners', len(P)); mat = K[:, 0].astype(int); alb = np.array([ALB[i] for i in mat[T[:, 0]]])
-    sun = dict(dir=[.56, .50, .66], color=[3.7, 3.05, 2.2], up=[.13, .27, .66], low=[.62, .74, .88]); t = __import__('time').time(); L = bake(P, N, T, alb, sun['dir'], sun['color'], sun['up'], sun['low'], int(os.environ.get('RAYS', 96))); print('light', round(__import__('time').time() - t, 1), 's', L.mean(0).round(3), L.max().round(2))
+    sun = dict(dir=SUN, color=[3.9, 3.05, 2.05], up=[.12, .25, .62], low=[.66, .74, .84]); t = __import__('time').time(); L = bake(P, N, T, alb, sun['dir'], sun['color'], sun['up'], sun['low'], int(os.environ.get('RAYS', 96))); print('light', round(__import__('time').time() - t, 1), 's', L.mean(0).round(3), L.max().round(2))
     buf = [P.astype(np.float32), N.astype(np.float32), U.astype(np.float32), K.astype(np.float32), L.astype(np.float32), T.astype(np.uint32)]; h = json.dumps(dict(n=len(P), t=len(T), sun=sun, mats=MAT)).encode(); h += b' ' * (-len(h) % 4); open(f'{out}/front_{ver}.bin', 'wb').write(struct.pack('<I', len(h)) + h + b''.join(b.tobytes() for b in buf))

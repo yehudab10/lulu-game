@@ -63,3 +63,32 @@ def bake(P, N, T, alb, sun, sunc, up, low, rays=128, eps=.02):
     P, N = P.astype(np.float64), N.astype(np.float64); V0, V1, V2 = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; lo, hi = np.minimum(np.minimum(V0, V1), V2), np.maximum(np.maximum(V0, V1), V2); idx = np.arange(len(T)); m = 2 * len(T) + 4; nodes, blo, bhi = np.zeros((m, 3), np.int64), np.zeros((m, 3)), np.zeros((m, 3)); _build(lo, hi, (lo + hi) / 2, idx, nodes, blo, bhi)
     fn = np.cross(V1 - V0, V2 - V0); fn /= np.linalg.norm(fn, axis=1)[:, None] + 1e-12; sun = np.array(sun, float); sun /= np.linalg.norm(sun); f = lambda a: np.array(a, float)
     return _bake(P, N, V0, V1 - V0, V2 - V0, fn, alb.astype(np.float64), idx, nodes, blo, bhi, sun, f(sunc), f(up), f(low), (f(up) + f(low)) * .42, rays, eps)
+@njit(cache=True)
+def _direct(p, n, lp, lr, j, V0, E1, E2, idx, nodes, blo, bhi, eps, m):
+    s = 0.; o = p + n * eps
+    for q in range(m):
+        z = 1 - 2 * (q + .5) / m; r = math.sqrt(1 - z * z); a = q * 2.399963 + j; d = np.array([lp[0] + lr * r * math.cos(a), lp[1] + lr * z * 1.6, lp[2] + lr * r * math.sin(a)]) - o; l = math.sqrt((d * d).sum()); d = d / l; c = (d * n).sum()
+        if c > 0 and _hit(o, d, l - .02, V0, E1, E2, idx, nodes, blo, bhi, True)[1] < 0: s += c / (l * l)
+    return s / m
+@njit(cache=True)
+def _onelamp(p, n, i, lamps, V0, E1, E2, FN, alb, idx, nodes, blo, bhi, rays, eps):
+    k_ = len(lamps); out = np.zeros(k_); ph = (i * .7548776662) % 1 * 6.2832
+    for k in range(k_): out[k] = _direct(p, n, lamps[k, :3], lamps[k, 3], ph, V0, E1, E2, idx, nodes, blo, bhi, eps, 12)
+    a = np.array([1., 0., 0.]) if abs(n[1]) > .9 else np.array([0., 1., 0.]); t = np.cross(a, n); t = t / math.sqrt((t * t).sum()); b = np.cross(n, t); o = p + n * eps
+    for r in range(rays):
+        z = math.sqrt(1 - (r + .5) / rays); s = math.sqrt(1 - z * z); an = r * 2.399963 + ph; d = t * (math.cos(an) * s) + b * (math.sin(an) * s) + n * z; w, h = _hit(o, d, 300., V0, E1, E2, idx, nodes, blo, bhi, False)
+        if h < 0: continue
+        fn = FN[h].copy()
+        if (fn * d).sum() > 0: fn = -fn
+        q = o + d * w + fn * eps; g = alb[h].mean()
+        for k in range(k_): out[k] += 1.35 * g * _direct(q, fn, lamps[k, :3], lamps[k, 3], ph + r, V0, E1, E2, idx, nodes, blo, bhi, eps, 1) / rays
+    return out
+@njit(parallel=True, cache=True)
+def _lamps(P, N, lamps, V0, E1, E2, FN, alb, idx, nodes, blo, bhi, rays, eps):
+    out = np.zeros((len(P), len(lamps)))
+    for i in prange(len(P)): out[i] = _onelamp(P[i], N[i], i, lamps, V0, E1, E2, FN, alb, idx, nodes, blo, bhi, rays, eps)
+    return out
+def bake_lamps(P, N, T, alb, lamps, rays=48, eps=.02):
+    """[n, how many lamps]: what each fire [x, y, z, radius] throws on each corner, its way over other walls once included (times its strength = light)"""
+    P, N = P.astype(np.float64), N.astype(np.float64); V0, V1, V2 = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; lo, hi = np.minimum(np.minimum(V0, V1), V2), np.maximum(np.maximum(V0, V1), V2); idx = np.arange(len(T)); m = 2 * len(T) + 4; nodes, blo, bhi = np.zeros((m, 3), np.int64), np.zeros((m, 3)), np.zeros((m, 3)); _build(lo, hi, (lo + hi) / 2, idx, nodes, blo, bhi); fn = np.cross(V1 - V0, V2 - V0); fn /= np.linalg.norm(fn, axis=1)[:, None] + 1e-12
+    return _lamps(P, N, np.asarray(lamps, float), V0, V1 - V0, V2 - V0, fn, alb.astype(np.float64), idx, nodes, blo, bhi, rays, eps)
