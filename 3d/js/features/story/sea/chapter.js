@@ -4,7 +4,7 @@ import { U } from "../look/light.js";
 import { walls } from "./walls.js";
 import { rise } from "./rise.js";
 import { wade, dry } from "./wade.js";
-import { morning } from "./morning.js";
+import { morning, see } from "./morning.js";
 import { W } from "./glass.js";
 import { SKY } from "../look/sky.js";
 import script from "./script.js";
@@ -29,6 +29,6 @@ export default {
     draw(r, scene, cam) {
         const root = scene.children.find(o => o.visible && o.userData.sea), own = root && root.userData.sea; if (!K.look || !own || !own.G) return K.draw(r, scene, cam); const now = performance.now(), dt = /[?&]test\b/.test(location.search) ? 1 / 30 : Math.min(.05, (now - was) / 1000 || 0); was = now; K.look.camera = cam; if (own.lit != null && Math.abs(own.lit - lit) > .004) K.look.moment("sea_in", "sea_way", lit = own.lit), SKY.uStars.value = .5; own.sync(r, cam, own.G, dt); K.look.draw(own.place, false, dt);
     },
-    toys: { wade: () => wade, dry: () => dry },
+    toys: { wade: () => wade, dry: () => dry, see: () => see },
     beds: { wind: { kind: "wind", vol: 0.5 } }, truth: { title: "The sea", text: ["A trial of how it could look. Where each thing comes from: 3d/docs/story/facts/1-the-sea.md. The family is invented."] },
 };
