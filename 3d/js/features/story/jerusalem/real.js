@@ -4,7 +4,9 @@ import * as THREE from "three";
 import { lookFor } from "../look/engine.js";
 import { U } from "../look/light.js";
 import { freeUnder } from "../ledger.js";
+import { again } from "../net.js";
 import { grayPerson } from "../figure.js";
+import { somebody } from "./folk.js";
 import { THINGS, loaf } from "./things.js";
 const OVEN = [1.35, 0.02, -3.45], LAMP = [9.95, 0.17, -3.45];          // (the two lamps the house was baked with: the embers, the clay lamp on the paving)
 const DARK = { at: OVEN, k: 0, reach: 1, flicker: 0, flame: false }, HILL = [0.66, 0.17, -0.73];
@@ -47,6 +49,28 @@ const SETS = {
         lights: { abovel: { a: "je_above", fit: 0.8, span: 16, lamps: [DARK, { ...DARK, at: LAMP }, { at: [11.4, 2.6, -5.4], color: "#ffa858", k: 5, reach: 7, flicker: 0.05, flame: false }], aim: [10, 0, -5] } } },
 };
 SETS.lit = { ...SETS.yard, ...SETS.lit, lights: Object.fromEntries(Object.entries(SETS.yard.lights).map(([k, l]) => [k, { ...l, lamps: [DARK, { ...DARK, at: LAMP }] }])) };
+/** Outside the house the places are the graphics session's (look/town.js, look/below.js): they bring their own stone and their own finished colors. Here is only the same light once more, for whoever walks in them.
+ *  piece: which of the gray map's pieces · from: its light → LIGHT's row in look/town.js, or its own numbers */
+const lin = c => [new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace), 1], like = (L, { up = 1, key = 1, fill = 0.08, sat = 1, expo = 1.25 } = {}) => ({ up: lin(L.up.map(x => x * up)), low: lin(L.low.map(x => x * up)), ground: lin(L.back.map(x => x * up)), glow: ["#000000", 0], glowDir: [0, 1, 0], key: lin(L.key.map(x => x * key)), keyDir: L.dir, fill: lin(L.low.map(x => x * fill)), fog: lin(L.haze), fogD: L.thick, expo, lift: [0.004, 0.004, 0.006], gain: [1, 1, 1], sat, con: 1.02 });
+const glowing = (gray, k = 1.1) => gray.lamps.map(l => ({ at: l.at, color: l.color, k: l.i * k, reach: l.range, flicker: l.flicker || 0, flame: false }));
+const own = (g, k = 1) => ({ up: [g.hemi[0], g.hemi[2] * 0.62 * k], low: [g.hemi[0], g.hemi[2] * 0.42 * k], ground: [g.hemi[1], g.hemi[2] * 0.5 * k], glow: ["#000000", 0], glowDir: [0, 1, 0], key: [g.sun[0], g.sun[1] * 1.1], keyDir: g.sun[2], fill: [g.hemi[0], 0.05], fog: [g.sky, 0.3], fogD: 0.004, expo: g.exposure, lift: [0.004, 0.004, 0.006], gain: [1, 1, 1], sat: 1, con: 1.04 });
+const OUTSIDE = {
+    top: { piece: "roof", good: true, lights: { blue: L => like(L.sunrise, { key: 0.12, up: 1.5 }), sunrise: L => like(L.sunrise), ...Object.fromEntries([["lamps", 1], ["lamps2", 0.75], ["lamps3", 0.5], ["lamps4", 0.3]].map(([k, q]) => [k, L => like(L.night, { key: 0.5 + 1.4 * q, up: 2.4 })])) } },
+    fire: { piece: "roof", lights: { burning: L => like(L.burning, { key: 1.6, up: 4 }) } },
+    lane: { piece: "way", good: true, lights: { day: L => like(L.day, { up: 1.7, fill: 0.2 }) } },
+    dust: { piece: "way", lights: { dust: L => like(L.dust, { up: 1.35, fill: 0.15 }) } },
+    below: { piece: "under", lights: { cellar: 0, drain: 0, out0: 0, lidl: 0 } },
+    hollow: { piece: "bank", lights: { out: 0 } },          // (no scene uses it yet: the real bodies can't lie propped up, pose `prone`)
+    field: { piece: "field", lights: { field: 0, first: 0 } },
+};
+function outside(gray, set, LIGHT) {
+    const S = OUTSIDE[set], moments = {}, lights = {}; for (const k in S.lights) { const f = S.lights[k], g = { lamps: [], exposure: 1, ...gray.lights[k] }; moments["jo_" + k] = f ? f(LIGHT) : own(g); lights[k] = { a: "jo_" + k, span: 9, behind: g.sky, lamps: glowing(g) }; }
+    const K = lookFor({ cast: S.good ? PEOPLE.young : PEOPLE.old, gaits: GAITS, surf: "surf/jerusalem", things: "things/egypt", stand: somebody, thing: id => THINGS[id](), indoor: "#808080", flat: true, moments, lights });
+    // (the stage's own lights stay: the places below ground are lit by them; and the background goes on being the stage's sky)
+    return { ...gray, isReal: set, pieces: { people: K.people(), [S.piece]: K.plain(gray.pieces[S.piece], { lamps: 0.35 }) }, start: K.start, light: id => { const bg = K.renderer && K.renderer.s.background; K.light(id); if (bg && K.look) K.renderer.s.background = bg; },
+        // (the ground isn't at 0 out here: a long dress has to know where it ends, look/person.js › uFloor)
+        person: (spec, x) => { const p = K.person(spec, x), u = p.actor && p.actor.p && p.actor.p.mesh.material.uniforms.uFloor; if (u) { const step = p.update; p.update = dt => { u.value = p.obj.position.y; step(dt); }; } return p; }, thing: (id, d) => K.thing(id, d), crowd: d => { const c = gray.crowd(d); K.dress(c.obj); return c; }, draw(r, s, c) { if (K.look) K.look.dust.visible = false; r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; K.draw(r, s, c); }, end: K.end, look: K };
+}
 /** Loaves and salt, in place of the table's little boxes: { id: [set, object] } */
 function small() {
     const M = (g, c, skin = "") => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c })); m.material.userData.skin = skin; m.castShadow = true; return m; }, out = {}, put = (set, o, x, y, z) => { (out[set] = out[set] || new THREE.Group()).add(o); o.position.set(x, y, z); return o; };
@@ -69,7 +93,8 @@ function town(parts, near) {
     return g;
 }
 const LINE = { shut: "#fff6e2", jar: "#6f84bd", dark: "#4c5670", embers: "#7a5a3c", room: "#4a4038" };
-export function real(gray, set) {
+export async function real(gray, set) {
+    if (OUTSIDE[set]) return outside(gray, set, (await again(() => import("../look/town.js"))).LIGHT);
     const S = SETS[set], CAST = S.open === "good" ? PEOPLE.young : PEOPLE.old, home = gray.pieces.home; let now = null, wash = null, sets = null, glow = null;
     const K = lookFor({ cast: CAST, gaits: GAITS, surf: "surf/jerusalem", things: "things/egypt", stand: grayPerson, thing: id => THINGS[id](), ...S });
     const room = K.place(`jerusalem/home/bakery_${S.open}`, { files: home.files, *more(a) {
