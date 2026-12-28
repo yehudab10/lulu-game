@@ -6,12 +6,16 @@ st = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 
 def turn(P, N, w, o, ax, deg):
     """everything with weight w turned round the line through o along ax (x: forward and back, z: sideways)"""
     a = np.radians(deg) * w; c, s = np.cos(a), np.sin(a); d = P - o; i, j = dict(x=(1, 2), z=(0, 1), y=(2, 0))[ax]; Q, R = d.copy(), N.copy(); Q[:, i], Q[:, j] = d[:, i] * c - d[:, j] * s, d[:, i] * s + d[:, j] * c; R[:, i], R[:, j] = N[:, i] * c - N[:, j] * s, N[:, i] * s + N[:, j] * c; return Q + o, R
-def pose(P, N, M, q, look=0, tilt=0, back=0, bow=0, right=None, left=None, twist=0):
+def pose(P, N, M, q, look=0, tilt=0, back=0, bow=0, right=None, left=None, twist=0, steps=None):
     """look: the head back (degrees); tilt: to the side; right, left = (forward and up, out to the side, how much the elbow bends)"""
     P, N, M = P.copy(), N.copy(), M.copy(); sh, hip, k = q['arm'][1], q['hip'], q['k']; y0 = P[:, 1].copy(); el = sh - (sh - hip) * .60
     for col, sg, a in ((3, -1, right), (2, 1, left)):
         if a is None: continue
         w = np.clip(M[:, col] * 1.08, 0, 1) * (y0 < sh + 4 * k); j = np.array([sg * (q['arm'][0] - 1 * k), sh - 1.5 * k, q['arm'][2]]); f = w * st(y0, el + 5 * k, el - 3 * k); P, N = turn(P, N, f, np.array([0, el, j[2]]), 'x', -a[2]); P, N = turn(P, N, w, j, 'x', -a[0]); P, N = turn(P, N, w, j, 'z', sg * a[1]); M[:, col] *= .10
+    if steps:          # (thigh forward and up, knee bent) for the left leg and the right: the dress goes with the higher one
+        lo = st(y0, hip + 4 * k, hip - 6 * k) * (np.maximum(M[:, 2], M[:, 3]) < .3) * (y0 < hip + 6 * k); sd = np.clip(.5 + P[:, 0] / (9 * k), 0, 1); kn = q['knee']; own_ = (M[:, 0] + M[:, 1]) > .1
+        for w0, (th, kb) in ((sd, steps[0]), (1 - sd, steps[1])): w = lo * w0; P, N = turn(P, N, w * st(y0, kn + 5 * k, kn - 5 * k), np.array([0, kn, 0]), 'x', kb); P, N = turn(P, N, w, np.array([0, hip, 0]), 'x', -th)
+        M[:, :2] = 0
     arm = np.maximum(M[:, 2], M[:, 3]) if right is None and left is None else 0 * y0
     if look or tilt: h = st(y0, sh + 3 * k, sh + 12 * k) * (arm < .3) * (P[:, 1] > sh); P, N = turn(P, N, h, np.array([0, sh + 5 * k, 0]), 'x', -look); P, N = turn(P, N, h, np.array([0, sh + 5 * k, 0]), 'z', tilt)
     if twist: P, N = turn(P, N, st(y0, sh + 3 * k, sh + 12 * k), np.array([0., 0, 0]), 'y', twist)
@@ -64,8 +68,8 @@ if __name__ == '__main__':
     # by night: dancers, the torch in the right hand (its flame: `torch` in the table, from the ground up)
     def torch(o, P1, B, q): h = R(B, P1, q); k = q['k']; e = h + np.array([-3, 34, 5.]) * k; tube(o, h - np.array([-1.2, 13, 2.]) * k, e, 1.3 * k, 2.0 * k, WOOD, 6); tube(o, e, e + np.array([-.6, 7, 1]) * k, 3.0 * k, 3.4 * k, [.16, .10, .06, 1], 6); q['torch'] = [round(float(v) / 100, 3) for v in e + np.array([-.6, 8, 1]) * k]
     do('dancer', 'oldman_cloth', torch, look=16, back=5, right=(150, 16, 14), left=(72, 40, 40)); do('dancer2', 'man_cloth', torch, look=10, back=2, tilt=8, right=(136, 26, 20), left=(34, 48, 60)); do('dancer3', 'oldman_cloth', torch, look=22, bow=6, right=(158, 6, 6), left=(150, 20, 16))
-    def jug(o, P1, B, q): k = q['k']; h = L(B, P1, q); c = h + np.array([4, -6, 2.]) * k; n = 9; an = np.arange(n) / n * 2 * np.pi; X, T = J.grid(np.stack([np.stack([c[0] + np.sin(an) * r * k, np.full(n, c[1] + y * k), c[2] + np.cos(an) * r * k], -1) for y, r in ((-16, 5), (-6, 13.5), (4, 13), (12, 6), (17, 5.2), (20, 7))])); o.add(X, 7, [.55, .33, .20, 1], [0, 0, 0, 0], T)
-    do('youth_climb', 'youth', jug, look=26, right=(150, 6, 30), left=(40, 10, 92))
+    def jug(o, P1, B, q): k = q['k']; c = np.array([13.5 * k, q['arm'][1] + 13 * k, 1. * k]); n = 9; an = np.arange(n) / n * 2 * np.pi; X, T = J.grid(np.stack([np.stack([c[0] + np.sin(an) * r * k, np.full(n, c[1] + y * k), c[2] + np.cos(an) * r * k], -1) for y, r in ((-16, 5), (-6, 13.5), (4, 13), (12, 6), (17, 5.2), (20, 7))])); o.add(X, 7, [.55, .33, .20, 1], [0, 0, 0, 0], T)
+    do('youth_climb', 'youth', jug, look=20, right=(128, -4, 22), left=(96, 26, 96), steps=((62, 74), (8, 14)))
     # the Levi'im
     def harp(big):
         def f(o, P1, B, q): k = q['k']; sh = q['arm'][1]; lyre(o, np.array([5 * k, sh - 34 * k, 21 * k]), k, big)
@@ -102,7 +106,8 @@ if __name__ == '__main__':
         X, T = J.grid(np.stack([ring(sh + 4 * k, 5, 5), ring(sh + 17 * k, 8, 9.4), ring(H - 2 * k, 4.4, 5.4, -1)])); f = np.repeat(np.cos(an)[None] > .3, 3, 0).ravel() & (X[:, 1] < sh + 20 * k); o.add(X, np.where(f, 0, 5 if w == 4 else 3), side, [0, 0, 0, 0], T)
         if w < 2: X, T = J.grid(np.stack([ring(1, 11, 7), ring(hem + 2 * k, 13, 8)])); o.add(X, 0, [.62, .62, .62, .7], [0, 0, 0, 0], T)
         made['far_' + n] = (o.done(), q, src_)
-    parts, meta = [], dict(kinds={}, buf={}, rim=.12, cloth=J.CLOTH['men'], hair=['#1f1611', '#2a1d15', '#241a14', '#33251b'])
+        o = J.Shape(); m = 4; an = np.arange(m) / m * 2 * np.pi + .785; X, T = J.grid(np.stack([ring((3 if w in (2, 3, 5) else 14) * k, 20, 15), ring(sh - 6 * k, 23, 14), ring(sh + 6 * k, 7, 6)])); o.add(X, 2 if w in (1, 3) else 1, side, [0, 0, 0, 0], T); X, T = J.grid(np.stack([ring(sh + 5 * k, 7, 8), ring(H - 5 * k, 7, 9), ring(H, 1, 1)])); o.add(X, np.where(np.repeat(np.cos(an)[None] > 0, 3, 0).ravel() & (X[:, 1] < sh + 9 * k), 0, 3 if w != 4 else 5), side, [0, 0, 0, 0], T[:12]); made['far_' + n + '_'] = (o.done(), q, src_)
+    parts, meta = [], dict(kinds={}, buf={}, rim=.12, cloth=J.CLOTH['men'], hair=['#1f1611', '#2a1d15', '#3a281c', '#4d3524', '#241a14', '#6a4a30', '#33251b', '#8a8078'])
     def put(name, A): meta['buf'][name] = [sum(map(len, parts)), int(A.size), A.dtype.name]; b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4))
     for name, ((P, S, C, M, T, N), q, kind) in made.items():
         p4 = np.zeros((len(P), 4), np.int16); p4[:, :3] = np.round(P * 100); p4[:, 3] = S; n4 = np.zeros((len(P), 4), np.int8); n4[:, :3] = np.round(N * 127); u8 = lambda A: np.round(np.clip(A, 0, 1) * 255).astype(np.uint8); put(name + '_p', p4); put(name + '_n', n4); put(name + '_c', u8(C)); put(name + '_m', u8(M)); put(name + '_i', T.astype(np.uint16)); who, hem, over = J.KINDS[kind]; w = who in ('woman', 'oldwoman', 'girl'); meta['kinds'][name] = dict(n=len(P), t=len(T), **q, main=['#f6f2e8'] if kind == 'kohen' else J.CLOTH['women' if w else 'men'], second=J.CLOTH['cloak' if over == 'cloak' else 'mantle' if over else 'bands'])

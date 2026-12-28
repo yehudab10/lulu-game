@@ -4,6 +4,8 @@ import * as THREE from "three";
 import { standing } from "./ground.js";
 import { people } from "./people.js";
 import script from "./script.js";
+import { dressed, drawMount } from "./dressed.js";
+const GRAY = /[?&]gray\b/.test(location.search);          // (&gray: the bare shapes, to measure by)
 const piece = night => ({ files: ["shapes.glb", "mount.json"], *build({ piece: P, models }) {
     const T = models.mount.json, ground = standing(T.zones), spots = {}; yield; const glb = models.shapes; for (const m of [...glb.children]) { const place = m.name.split("__")[0]; if (!night && place === "city") glb.remove(m); }
     glb.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; if (/dark|cloth/.test(m.name)) m.castShadow = false; } }); glb.traverse(m => { if (m.isMesh && /yard_light/.test(m.name)) { m.material = new THREE.MeshBasicMaterial({ color: "#ffbe66" }); m.castShadow = false; } }); P.root.add(glb); yield; const solids = T.solids; P.root.add(people(T, night, night ? 0.4 : 0.12, ground, solids)); yield;
@@ -13,9 +15,9 @@ const piece = night => ({ files: ["shapes.glb", "mount.json"], *build({ piece: P
     for (const s of T.spots) spots[s.id] = [s.x, s.z, s.facing, 0.05, s.y]; return { solids, spots, height: ground };
 } });
 export default {
-    id: "mountwalk", folder: "mountwalk", title: "Har HaBayis, in gray", script, pieces: { mount: piece(false), night: piece(true) },
+    id: "mountwalk", folder: "mountwalk", title: "Har HaBayis, in gray", script, pieces: GRAY ? { mount: piece(false), night: piece(true) } : { mount: dressed(false), night: dressed(true) },
     /** (one sees half a kilometre here; the stage's camera ends at 160 m) */
-    draw(r, s, c) { if (c.far < 1000) { c.near = 0.12; c.far = 1400; c.updateProjectionMatrix(); } r.render(s, c); },
+    draw(r, s, c) { if (!GRAY) return drawMount(r, s, c); if (c.far < 1000) { c.near = 0.12; c.far = 1400; c.updateProjectionMatrix(); } r.render(s, c); },
     lights: {
         morning: { sky: "#b9cfe2", fog: [260, 1500], hemi: ["#cfdcec", "#b39f7a", 1.05], sun: ["#ffe3b4", 3.1, [14, 9, 6]] },
         dark: { sky: "#e9f0f4", fog: [60, 900], hemi: ["#6d675f", "#40372c", 0.75], sun: ["#ffe3b4", 2.4, [14, 9, 6]], lamps: [{ at: [18.5, -8.6, 238], color: "#ffb566", i: 8, range: 14, flicker: 0.25 }, { at: [18.5, -7, 218], color: "#ffb566", i: 6, range: 14, flicker: 0.25 }], exposure: 1.25 },
