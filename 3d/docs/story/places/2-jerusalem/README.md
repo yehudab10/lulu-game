@@ -6,9 +6,12 @@
 |---|---|
 | **[view.md](view.md)** | the most important picture of the chapter: from the roof, four times the same; where the house has to stand; what one sees and what one never sees |
 | **[measures.md](measures.md)** | Bayis Sheni from outside, every part: amos, metres, who says so, who says otherwise, what we draw |
-| **[questions.md](questions.md)** | ten questions about halachah, the precautions we keep, and what is not drawn in any case |
-| **[graybox.md](graybox.md)** | the gray box: pieces, sets, what stands on the hill (no measures), where it differs from the town |
+| **[questions.md](questions.md)** | ten questions about halachah, what was decided, and what is not drawn in any case |
+| **[graybox.md](graybox.md)** | the gray box: pieces, sets, what is on the hill (a blank card), where it differs from the town |
+| **[light.md](light.md)** | the true sun and moon of those days, nine pictures with their colors |
+| [sound-and-budget.md](sound-and-budget.md) | what one hears; what an old phone has to carry |
 | [house.md](house.md) | the bakery, Shimon's, the lane; what changes between the two halves; how cheap it can be |
+| [people.md](people.md) | clothes, heads, faces; what changes from scene to scene |
 | [sources.md](sources.md) | what I read, how far, and what nobody has opened yet |
 
 ![Har HaBayis from above](plan.png)
