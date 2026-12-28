@@ -1,0 +1,17 @@
+// node scripts/story/ahead.mjs <chapter> [low,medium]   what does each scene ask for first? → features/story/<chapter>/ahead.js, the table of ahead.js: in every scene the files the NEXT one will need. Run it again when places, people, sounds or voices of the chapter have changed.
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { pathToFileURL } from "url";
+const { chromium } = createRequire(import.meta.url)("playwright"), ROOT = path.resolve(import.meta.dirname, "../.."), [, , id, tiers = "low,medium"] = process.argv, TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".mp3": "audio/mpeg" };
+const script = (await import(pathToFileURL(`${ROOT}/3d/js/features/story/${id}/script.js`).href)).default, order = []; for (let s = script.first; s && !order.includes(s);) { order.push(s); s = (JSON.stringify(script.scenes[s].beats).match(/"to":"([a-z0-9]+)"\}\]$/) || [])[1]; }
+let asked = []; const srv = http.createServer((q, s) => { const u = decodeURIComponent(q.url.split("?")[0]), f = path.join(ROOT, u); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); } asked.push(u); s.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(s); }); await new Promise(r => srv.listen(0, "127.0.0.1", r));
+const out = {}, b = await chromium.launch();
+for (const tier of tiers.split(",")) {
+    const c = await b.newContext({ viewport: { width: 844, height: 390 } }), p = await c.newPage(), seen = new Set(), T = out[tier] = {}; await c.addInitScript(q => { localStorage.lulu3dSave = JSON.stringify({ settings: { quality: q } }); localStorage.lulu3dStory = JSON.stringify({ v: 1, set: { knows: { words: 1 } } }); Object.defineProperty(navigator, "connection", { value: { saveData: true } }); }, tier);
+    await p.goto(`http://127.0.0.1:${srv.address().port}/3d/story.html?test&story=1&map=${id}&scene=${order[0]}&look=${tier}`); await p.waitForFunction(() => window.__story); await p.keyboard.press("ArrowUp");
+    for (let i = 0; i < order.length; i++) {
+        const s = order[i]; if (i) await p.evaluate(([m, s]) => { __story.go(m, { map: m, scene: s, i: 0, carry: [] }); }, [id, s]); for (let k = 0; k < 4000 && !await p.evaluate(async a => { await __story.step(2, -1); return __story.at === a && __story.fade < 0.05; }, `${id}/${s}`); k++) await new Promise(r => setTimeout(r, 10));
+        await p.evaluate(async () => { for (let i = 0; i < 40; i++) { await __story.step(1, i % 20 ? -1 : 0); await new Promise(r => setTimeout(r, 15)); } }); await new Promise(r => setTimeout(r, 400));
+        const L = [...new Set(asked)].filter(u => u.startsWith("/3d/assets/story/") && !seen.has(u)).map(u => u.slice(17)); asked = []; L.forEach(u => seen.add("/3d/assets/story/" + u)); if (i && L.length) T[order[i - 1]] = L;
+    } await c.close();
+}
+await b.close(); srv.close(); fs.writeFileSync(`${ROOT}/3d/js/features/story/${id}/ahead.js`, `// features/story/${id}/ahead.js — made by scripts/story/ahead.mjs ${id}: don't edit, run it again. In each scene the files the next one asks for.\nexport default ${JSON.stringify(out, null, 1)};\n`);
+for (const t in out) console.log(t, Object.entries(out[t]).map(([k, L]) => `${k} ${L.length}`).join(" · "));

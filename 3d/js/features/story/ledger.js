@@ -8,9 +8,9 @@ const kind = x => x.isBufferGeometry ? "geo" : x.isTexture ? "tex" : x.isMateria
 function bytes(x) {
     if (x.isBufferGeometry) { let n = x.index ? x.index.array.byteLength : 0; for (const k in x.attributes) { const a = x.attributes[k]; n += (a.data ? a.data.array : a.array).byteLength; } return n; }
     if (x.isInstancedMesh) return x.instanceMatrix.array.byteLength + (x.instanceColor ? x.instanceColor.array.byteLength : 0);
-    if (x.isRenderTarget) return x.width * x.height * 4 * Math.max(1, x.samples) + (x.depthBuffer ? x.width * x.height * 4 : 0);
+    if (x.isRenderTarget) return x.width * x.height * (x.texture && x.texture.format === THREE.RedFormat ? 1 : 4) * Math.max(1, x.samples) + (x.depthBuffer && !x.depthTexture ? x.width * x.height * 4 : 0);          /* (a depth picture of its own is counted as one) */
     if (!x.isTexture) return 0; if (x.isCompressedTexture) return x.mipmaps.reduce((a, m) => a + m.data.byteLength, 0);
-    const im = [].concat(x.image || [])[0] || {}, f = x.type === THREE.HalfFloatType ? 8 : x.type === THREE.FloatType ? 16 : 4; return (im.width || 0) * (im.height || 0) * f * (x.generateMipmaps ? 1.333 : 1) * (x.isCubeTexture ? 6 : 1);
+    const im = [].concat(x.image || [])[0] || {}, f = x.format === THREE.RedFormat ? 1 : x.isDepthTexture && x.type === THREE.UnsignedShortType ? 2 : x.type === THREE.HalfFloatType ? 8 : x.type === THREE.FloatType ? 16 : 4; return (im.width || 0) * (im.height || 0) * f * (x.generateMipmaps ? 1.333 : 1) * (x.isCubeTexture ? 6 : 1);
 }
 // (three.js keeps two materials of its own for shadows, one set for the page)
 const own = x => (x.isMeshDepthMaterial || x.isMeshDistanceMaterial) && !x.name;

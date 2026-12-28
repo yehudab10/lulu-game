@@ -1,0 +1,2 @@
+// features/story/mountwalk/sky.js — how far one sees on the mount (half a kilometre), and where one looks up (camera.js): out of the dark in the south; at the fifteen steps, where the wall hides it; in Nikanor's gate.
+export const SIGHT = [0.12, 1400], SKY = [{ in: [0, 140, 40, 186], y: [-1, 1], up: 0.8, draw: 0.35, toward: [6, 0] }, { in: [71, -8, 90, 8], up: 0.95, draw: 0.45, toward: [30, 0] }, { in: [60, -8, 71, 8], up: 0.98, draw: 0.52, toward: [20, 0] }];
