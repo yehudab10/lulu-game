@@ -89,8 +89,8 @@ The same band as in Jerusalem (`MUSIC.md`), and one tune: the old one, in C mino
 
 | File | Length | Scenes |
 |---|---|---|
-| `music-morning` | 47 | `tomorrow`: one string, quick and small |
-| `music-straw` | 46 | `straw`, till "Those three days in the dark"; `asked` after they laugh; `strokes`, `cloth`, `shoes` from the mirror to the bar on the door |
+| `music-morning` | 48.4 | `tomorrow`: one string, quick and small |
+| `music-straw` | 45.8 | `straw`, till "Those three days in the dark"; `asked` after they laugh; `strokes`, `cloth`, `shoes` from the mirror to the bar on the door |
 | `music-street` | 43.7 | `street`: with a hand drum |
 | `music-low` | 33.5 | `wall`: one low note, gone before "Is it true, about tonight?" |
 | `music-night` | 33.9 | `awake`: one string, very slow, under Grandpa's story |
@@ -100,3 +100,12 @@ The same band as in Jerusalem (`MUSIC.md`), and one tune: the old one, in C mino
 | `music-last` | 24.3 | after the whistle: only the string is left |
 
 `tune-in` and `tune-out` (computed) aren't needed any more.
+
+## Several takes, steps, and what was missing (`make/egypt-takes.py`)
+
+`<name>-1.mp3`, `-2`, … in `3d/assets/story/egypt/sound/`; how many is in brackets.
+
+- **Steps** (5 each): `step-earth`, `step-earth-bare` (the room, the street), `step-straw`, `step-straw-bare` (the field), `step-sand` (the road), `step-boot`.
+- **New for the second telling:** `baby-wakes` (3), `cheese-knock` (2; as hard as a brick, in the clear, it's a joke) · `straw-bit` (5) · `metal-tap` (4), `neighbor` (6), `neighbor-far` (4) · `chest-lid` (2), `chest-shut` (2) · `spoon-pot` (3; Meryt through the wall: play it at 0.3 and dull) · `rope-run` (3); for his feet going away play `step-earth-bare` softer each time, six steps · `twigs` (4) · `sandal-shift` (4; six people eating on their feet) · `bundle` (3), `strap` (3), `sheep` (3), `cart` (2).
+- **The same things as in Jerusalem:** cloth-move, -sit, -stand, -cloak, clay-up, -down, bowl-down, bread-take, -down, stone-take, -put, wood-down, sack, jar-water, basket-up, -down, door-open, -close, dough-knead, sparrow.
+- At night, in `knock` and `lentils`, none of this plays by itself. The rule stands: nothing new there.

@@ -116,6 +116,16 @@ The awl going through, the air of the street and of the room, the flame, the two
 
 The people in the street are our own made voices (`make/street-talk.py`); wicker, clay, blows, embers and grit are computed.
 
+## Chapter 1, several takes, CC0 1.0 too
+
+| Number | Name there | By |
+|---|---|---|
+| 395562 | Jogging in a forest.MP3 | SoundsForHim |
+| 414541 | Sheep Baa | emilyws |
+| 416643 | Baby Gibberish 23.wav | FunWithSound |
+| 416644 | Baby Gibberish 6.wav | FunWithSound |
+| 416676 | Baby Gibberish 3.wav | FunWithSound |
+
 ## The band (chapter 2's music), all CC0 1.0
 
 - **Versilian Studios Chamber Orchestra 2: Community Edition**, single notes from freesound.org (uploaded by Samulis), out of FSD50K, only clips marked CC0: flute, violas, cellos, violins, bassoon, trumpet, horn, kettledrums, cymbals, tambourine. The numbers are in `make/band.json` and `make/band-cym.json` (`freesound.org/s/<number>`).
