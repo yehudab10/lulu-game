@@ -112,14 +112,14 @@ Yose, on Father's arm, stretches out a fat white hand toward it, and wants to ha
 > 🔊 **FATHER:** And the honey loaf to Shimon. Straight there.
 > 🔊 **SHAPPIRA:** To Shimon. Straight there.
 
-The basket on her head, one hand up. The street is so full that one can't fall over. People with green branches, people with children on their shoulders, a man with a ladder, a man who's looking for the man with the ladder. Little huts of leaves on every roof, one leaning against the next.
+The basket on her head, one hand up. The street is so full that one can't fall over. People with green branches, people with children on their shoulders, a man with a ladder, a man who's looking for the man with the ladder. Little huts of leaves on every roof, one leaning against the next. Over every second door hangs a cloth. That means: come in, there's room.
 
 **You do:** walk with a basket on your head. She sways, the basket sways a little later. Hold, and her hand steadies it; let go, and she's faster. In a crowd like this somebody always has a hand free: if it tips, a stranger sets it straight without stopping.
 
 > **A MAN:** Whose is she?
 > **A WOMAN:** The baker's. The one who can't count.
 
-**The big house.** Down the steps, and then along the big street, a good way: down there it runs quite close to the great wall. It stands over the town like the end of the world, and its stones are longer than the bakery. People have hung their washing up below it. A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was young then, and carried sacks from the carts till he dropped. He still sends the best three.
+**The big house.** Down the steps, and then along the big street, a good way: down there it runs quite close to the great wall. It stands over the town like the end of the world, and its stones are longer than the bakery. A gate, stone balls, a courtyard inside with a tree. A queen from far away had it built, who had become a Jew; she's dead now, her people still live there. Everybody in the lower town knows one thing about her: in the hungry year she sent ships and bought grain and figs, for everyone. Father was young then, and carried sacks from the carts till he dropped. He still sends the best three.
 
 A **maid** takes the bread. Shappira needs both hands for the basket; she puts what she's holding on the step. It's Mother's stone. She took it from Yose, so that he wouldn't eat it.
 
@@ -147,7 +147,7 @@ He looks at the loaf. He looks over at the bakery. He takes it with both hands, 
 
 *(No place to stop. It goes straight on.)*
 
-*From:* Queen Helena's palace in the lower town (Josephus, War V.6.1, VI.6.3); a big house found there may be it, nobody knows · that she bought food in the famine (Josephus, Antiquities XX.2.5).
+*From:* Queen Helena's palace in the lower town (Josephus, War V.6.1, VI.6.3); a big house found there may be it, nobody knows · that she bought food in the famine (Josephus, Antiquities XX.2.5) · the cloth over the door as a sign for guests (Bava Basra 93b).
 *Ours:* everything that happens on the way.
 
 ---
@@ -350,7 +350,7 @@ Every day she makes a mush out of a pinch of it, cold. No fire, no bread. Bread 
 
 The basket on her head, one hand up. It's empty; she takes it along so as to have a reason.
 
-It's the same way as before, and the player knows it. The corner where the man with the ladder was. The steps. There's nobody on them. It's so quiet that one hears her sandals.
+It's the same way as before, and the player knows it. The corner where the man with the ladder was. The steps. There's nobody on them. *(No cloth hangs over any door. No word about it.)* It's so quiet that one hears her sandals.
 
 **You do:** walk like somebody who hasn't eaten. It isn't difficult; only that she had half a pinch more than others today, and people see such things. Slowly. By the wall. When somebody comes toward her: look at the ground. If the player walks at her old pace, a head turns behind a shutter, and one goes after her for a while. He's quite thin. He doesn't want to do anything to her. He only wants to see where she goes.
 
