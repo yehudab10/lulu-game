@@ -115,7 +115,7 @@ void main() { vec3 F = (vW - uFr) * uFs;
     } else if (k == 12) { /* limewash over rough stones that no iron touched, new for the festival */ vec2 q = vU * 1.25; vec2 i = floor(q), f = fract(q); float d1 = 9., d2 = 9., id = 0.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(hs(i + g + s * 9.), hs(i + g + 7. + s * 9.)); float e = length((g + o - f) * vec2(.8, 1.2)); if (e < d1) { d2 = d1; d1 = e; id = hs(i + g); } else d2 = min(d2, e); } float e = d2 - d1; vec2 b = vec2(dFdx(e), 0.) * 0.; float w = no(vU * 5.), w2 = no(vU * vec2(9., 1.4) + 5.); alb = vec3(.86, .83, .77) * (.88 + .12 * id) * (.90 + .12 * w) * mix(vec3(.80, .74, .66), vec3(1.), smoothstep(.0, .13, e)) * (1. - .10 * w2); n = normalize(n + (T * (no(vU * 2.6) - .5) + B * (no(vU * 2.6 + 4.) - .5)) * .45); rough = .9; F0 = vec3(.03);
     } else if (k == 13) { alb = mix(vec3(.10, .17, .045), vec3(.30, .36, .14), s); rough = .45; thin = .35; } else if (k == 16) { /* the great wall: every stone with its flat rim, no mortar */ const float CH = 1.12; float r = floor(vU.y / CH), Lw = 1.7 + 2.6 * hs(vec2(r, 3.)), a0 = vU.x / Lw + 5. * hs(vec2(r, 9.)), id = hs(vec2(floor(a0), r)); vec2 q = vec2(min(fract(a0), 1. - fract(a0)) * Lw, min(fract(vU.y / CH), 1. - fract(vU.y / CH)) * CH), sg = vec2(fract(a0) < .5 ? -1. : 1., fract(vU.y / CH) < .5 ? -1. : 1.); float e = min(q.x, q.y), j = (1. - smoothstep(.004, .012 + px, e)) * .012 / (.012 + px * .7), rim = smoothstep(.085, .10, e), st = (1. - smoothstep(.0, .022, abs(e - .092))) * (1. - smoothstep(.01, .04, px)); vec2 q2 = vU * .16 + id * 7.; vec3 m = texture2D(uMarC, q2).rgb, l = texture2D(uMarN, q2).rgb; vec2 b = (l.xy - .5) * .7 * (.4 + .6 * rim) + (q.x < q.y ? vec2(sg.x, 0.) : vec2(0., sg.y)) * st * .55 + vec2(no(vU * 7.) - .5, no(vU * 7. + 5.) - .5) * .20 * rim * (1. - smoothstep(.01, .06, px)); alb = m * m * vec3(1.02, .88, .66) * (.78 + .30 * id) * (1. - .6 * j) * mix(.96, 1.04, rim) * mix(vec3(1.), vec3(.80, .70, .54), .5 * no(vec2(vU.x * .5, vU.y * .12) + 3.)); n = normalize(n + T * b.x + B * b.y); rough = .82; occ = 1. - .5 * j; thin = .05;
     } else if (k == 17) { /* roof tiles in rows */ float r = fract(vU.x / .32), h = .5 + .5 * cos(r * 6.283); vec2 c2 = floor(vU / vec2(.32, .55)); alb = mix(vec3(.30, .13, .07), vec3(.50, .24, .13), hs(c2)) * (.55 + .55 * h) * (1. - .4 * smoothstep(.10, .02, fract(vU.y / .55))); n = normalize(n + T * sin(r * 6.283) * .6); rough = .85;
-    } else if (k == 15) { alb = vec3(.36, .035, .02) * (.8 + .4 * no(vU * 6.)); rough = .9; } else if (k == 14) { alb = vec3(.13, .08, .045) * (.7 + .5 * no(vU * vec2(3., 40.))); rough = .8;
+    } else if (k == 19) { alb = vec3(.62, .52, .38) * (.7 + .5 * s) * (.8 + .3 * no(vU * .8)); rough = .95; } else if (k == 18) { alb = vec3(.6, .4, .2); rough = 1.; } else if (k == 15) { alb = vec3(.36, .035, .02) * (.8 + .4 * no(vU * 6.)); rough = .9; } else if (k == 14) { alb = vec3(.13, .08, .045) * (.7 + .5 * no(vU * vec2(3., 40.))); rough = .8;
     } else if (k == 8) { alb = vec3(.80, .74, .62) * (.9 + .15 * no(vU * 1.3)); rough = .8;
 #ifdef PACKED
         if (vW.y < -.5) { /* the carved ceiling of the passage: rounds of vines, still there today */ vec2 q = (fract(vW.xz / 2.67) - .5) * 1.7; float e = .02 + px, h0 = relief(q), r = length(q); vec2 sl = vec2(h0 - relief(q + vec2(e, 0.)), h0 - relief(q + vec2(0., e))) / e; alb *= .62 + 7. * h0; float bd = max(abs(q.x), abs(q.y)); alb *= 1. - .35 * smoothstep(.80, .83, bd); n = normalize(n + (T * sl.x + B * sl.y) * .5); }
@@ -126,7 +126,11 @@ void main() { vec3 F = (vW - uFr) * uFs;
 #ifdef PACKED
         /* the open court: laid with stones of many kinds (War V.5.2): a net of darker bands, in every field a square of red, gray-blue or honey */ { bool out_ = vW.y < 1.5; vec2 g = vW.xz / (out_ ? 7.2 : 4.8), ce = floor(g), l2 = abs(fract(g) - .5); float m = max(l2.x, l2.y), dia = l2.x + l2.y, id2 = hs(ce + 3.), w = fwidth(g.x) + fwidth(g.y); vec3 kind_ = id2 < .33 ? vec3(.86, .60, .48) : id2 < .62 ? vec3(.62, .70, .78) : id2 < .8 ? vec3(.92, .76, .50) : vec3(.95, .92, .86); float in2 = smoothstep(.36 + w, .36 - w, dia), ring = smoothstep(w, -w, abs(dia - .40) - .022); alb *= mix(vec3(1.), kind_, in2 * .62) * mix(vec3(1.), vec3(.50, .46, .44), ring * .7) * mix(vec3(1.), vec3(.78, .72, .66), smoothstep(.455 - w, .455 + w, m) * .8); if (out_) alb *= vec3(.93, .88, .80); }
 #endif
-        } vec3 c = alb * (1. - metal) * (BASE * occ + uSunC * (nl * sh * (1. - thin) + thin * sh * .5)); vec3 e = env(F, R, rough); if (metal > .5) { /* (gold makes its own color of a blue sky) */ float le = dot(e, vec3(.3, .5, .2)); e = mix(e, vec3(le) * vec3(1.12, 1., .82), .78) * 1.05;
+        } vec3 c = alb * (1. - metal) * (BASE * occ + uSunC * (nl * sh * (1. - thin) + thin * sh * .5)); vec3 e = env(F, R, rough);
+#ifdef PACKED
+    if (vW.y < -.3 && vW.z > 196. && vW.z < 247.) e = mix(vec3(.10, .055, .025), e, smoothstep(206., 196., vW.z)); /* (down there no sky) */
+#endif
+    if (metal > .5) { /* (gold makes its own color of a blue sky) */ float le = dot(e, vec3(.3, .5, .2)); e = mix(e, vec3(le) * vec3(1.12, 1., .82), .78) * 1.05;
 #ifdef NIGHT
         e = vec3(le) * vec3(1.55, .95, .50) + uFire * .05;
 #endif
@@ -140,6 +144,12 @@ void main() { vec3 F = (vW - uFr) * uFs;
     /* (the eye stands in the dark and looks into the day) */ 
 #ifdef NIGHT
     for (int i = 0; i < 4; i++) { vec3 q = uLamp[i] - vW; float d2 = dot(q, q); q /= sqrt(d2); float nl2 = max(dot(n, q), 0.), nh2 = max(dot(n, normalize(q + V)), 0.); if (metal > .5) c += F0 * uFire * uFl[i] * (380. / d2) * smoothstep(.0, .06, vL4[i]) * (.35 * pow(nh2, 6.) + 1.6 * pow(nh2, 40.) + 6. * pow(nh2, 300.)); else c += F0 * uFire * uFl[i] * (380. / d2) * nl2 * smoothstep(.0, .06, vL4[i]) * ggx(nh2, max(a, .06)) * .12; }
+#endif
+    
+#ifdef NIGHT
+    /* the town: no courtyard that wasn't lit (Sukkah 5:3). Every yard has its glow on the walls round it; from above, over the wall, comes the light of the great lamps */
+    if (k == 18) { /* a lamp in the middle, its light on the ground round it, a tree or a sukkah that stands before it */ vec2 q = vU + vec2(s - .5, .3 * sin(s * 50.)); float r = length(q), fl = 1. + .22 * sin(uT * (2. + 3. * s) + s * 60.), dark_ = smoothstep(.35, .55, no(vU * 1.1 + s * 40.)); c = uFire * fl * (.16 + (.55 + 1.1 * s) * exp(-r * r * .42) * mix(.35, 1., dark_) + 3.4 * exp(-r * r * 26.)); } else if (k == 19) { vec3 up_ = normalize(vec3(101., 26., 0.) - vW); c = alb * (uFire * (.85 * exp(-vU.y * .55) * (.5 + s) + .42 * max(dot(n, up_), 0.)) + uUp * (1.8 + n.y)); }
+    else if (vW.z > 240.) c += alb * (1. - metal) * uFire * .10 * (1. + n.y);
 #endif
     float D = length(vW - cameraPosition); vec3 hz = mix(uLow, sky(normalize(vW - cameraPosition) + vec3(0., .1, 0.)), .5) * .92; c = mix(c, hz, 1. - exp(-max(D - 12., 0.) * .0014 - max(F.y - 8., 0.) * .0048)); ${END}
 }`;
