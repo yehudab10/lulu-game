@@ -12,7 +12,7 @@ export function makeLevel({ rnd = Math.random, easy = () => false } = {}) {
     });
 }
 /** swings = how many good ones until he sleeps. Without a press her foot does it. */
-export function makeRock({ swings = 6 } = {}) {
+export function makeRock({ swings = 6, idle = 4 } = {}) {
     const S = { x: 0, v: 0, n: 0, idle: 0, done: false }; let was = false, t = 0;
-    return Object.assign(S, { step(dt, down) { t += dt; S.idle = down ? 0 : S.idle + dt; const own = S.idle > 4, d = own ? (S.idle - 4) % 1.8 < 0.9 : down; S.v += ((d ? 1 : -1) * 0.9 - S.x) * 9 * dt - S.v * 2.6 * dt; S.x += S.v * dt; if (d !== was) { if (t > 0.35 && t < 2.6) S.n++; t = 0; was = d; } S.n += dt * 0.3;      /* (whoever only taps: he gets there too, a little later) */ if (S.n >= swings) S.done = true; return S.done; } });
+    return Object.assign(S, { step(dt, down) { t += dt; S.idle = down ? 0 : S.idle + dt; const own = S.idle > idle, d = own ? (S.idle - idle) % 1.8 < 0.9 : down; S.v += ((d ? 1 : -1) * 0.9 - S.x) * 9 * dt - S.v * 2.6 * dt; S.x += S.v * dt; if (d !== was) { if (t > 0.35 && t < 2.6) S.n++; t = 0; was = d; } S.n += dt * 0.3;      /* (whoever only taps: he gets there too, a little later) */ if (S.n >= swings) S.done = true; return S.done; } });
 }
