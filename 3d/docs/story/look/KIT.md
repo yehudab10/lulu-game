@@ -59,6 +59,16 @@ Turns run 2.8, 4.3, 6.1, 8.3 s whatever she does; the fifth goes on until `down(
 ## A light
 A moment is a row in `light.js › MOMENTS` (dusk late night noon): sky above and near the horizon, ground, glow and where it stands, one far light, haze, and the grade. `L.moment("dusk", "night", t)` glides. Smoke: `L.smoke([x, y, z], { kind: "hearth" | "chimney" | "wick", k: 1, wind: [.2, 0, .1] })`, one draw for all; `.on = 0` lets it thin out, a wick stops by itself. Warm light, cool shadow, nothing black. If a face can't be read at phone size, raise `fill`, not `expo`.
 
+## Acting: what a face does with a line
+The script says the words. `look/acting.js` says how they're said, and `look/acting_<chapter>.js` is a table of it: `[ "how the line begins", "asking:.6 tender:.3", to whom, { the others: "listening >elazar" } ]`. Small amounts; two feelings at once are better than one strong one (`almostLaughing:.35 grief:.45` for "You were not!" at a farewell).
+- To whom: somebody's id, a thing's id, `"down"`, `"away"`, `"out"` (far off, over the other's head), a point, or a function of `G` that finds one. Nothing = whoever spoke before.
+- The look goes into the other's EYES, wherever they are. A fixed 1.50 m over the ground makes everybody look over the heads of children and of whoever sits: that was the fault one saw most in the whole of chapter 2.
+- The body follows only when a neck wouldn't reach, no more than it must, and never so far that somebody turns their back on the camera.
+- A line without a row still gets the right look and the scene's `base` mood. An unknown id is no error.
+- For the engine: `const A = acting(G, table)` once; `A.scene(id)` when everybody stands; `A.line(id, who, text)` right after `G.turnTo` (say, tell with its first part, chat). It sets only `actor.feel`, `actor.lookAt` and the way somebody faces.
+- Before and after: `jerusalem-acting.jpg` (each pair: left before). `acting-engine.patch` = the engine's few lines, until they are in.
+- Hands: who talks leads with one hand, now this one, now that, and about a third of the sentences need none. Both held out is a beggar.
+
 ## Before you say it's good
 A face at arm's length · hands · feet on the ground · somebody turning · all three levels · by lamplight and by day · at 844 × 390. `node 3d/docs/story/look/measure.js` for the counts.
 
