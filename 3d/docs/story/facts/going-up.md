@@ -23,7 +23,7 @@ The thing they stand in front of. It faces **east**, so at sunrise the light is 
 | Rail on the roof with sharp points | Middos 4:6; War V.5.6 | a fine line |
 
 **Through the opening, inside the porch** (it's 11 deep, and one looks in without going in):
-- **The wall round the inner doorway is gold too** (War V.5.4), and so is the door; the Gemara takes down only the outside. So the gold glows out of the dark opening, in a white wall.
+- **The wall round the inner doorway is gold too** (War V.5.4), and so is the door; the Tosefta speaks only of the front being taken down, so this gold stays [L]. So the gold glows out of the dark opening, in a white wall.
 - **The golden vine**, on poles over the inner doorway. Whoever wanted to give something hung on a leaf, a grape or a cluster of gold. (Middos 3:8) Clusters as tall as a man. (War V.5.4) It hangs *inside*, in the shade, and glimmers.
 - **Queen Helena's golden lamp** over the doorway. When the sun came up, **sparks flew from it, and all Jerusalem knew it was time for Shema.** (Yoma 37a–b) The same queen whose house they deliver bread to.
 - Golden chains from the ceiling. (Middos 3:8)
