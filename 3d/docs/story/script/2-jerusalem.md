@@ -232,7 +232,7 @@ One can see every pore in the stones. Beside it the little lamp looks like nothi
 
 She puts the grain back, and pushes the sieve away. For tonight that's enough.
 
-Mother spins while she watches, a thin blue thread, for Father's tzitzis; that's allowed in these days. The stone limps. Yose is asleep on a sack, with his mouth open and flour in his ears.
+Mother spins, with her eyes shut and by touch, as she does in the dark: a thin blue thread, for Father's tzitzis; that's allowed in these days. The stone limps. Yose is asleep on a sack, with his mouth open and flour in his ears.
 
 **Elazar** comes running into the courtyard without knocking. He's sixteen, he's all arms, and the arms shine with oil up to the elbows.
 
