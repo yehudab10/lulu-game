@@ -1,0 +1,14 @@
+// Story Mode, chapter 2: the sums of what her hands do (features/story/flour.js): bread on the wall of the oven, one throw of the pebbles. Whoever presses well, badly or not at all: it always comes to its end.
+module.exports = {
+  name: "storyflour", viewport: { width: 480, height: 270 },
+  async run(t) {
+    const p = t.page, bake = (how, o = {}) => p.evaluate(async ([how, o]) => { const { makeBake } = await import("/3d/js/features/story/flour.js"), S = makeBake(o), dt = 1 / 30, ev = []; let down = false, was = false, T = 0; for (; T < 400; T += dt) { down = (0, eval)(how)(S, T, down); const r = S.step(dt, down, down && !was); was = down; if (r) ev.push(r); if (r === "end") break; } return { ev, off: S.off, fell: S.fell, T: +T.toFixed(1), left: S.left }; }, [how, o]);
+    const good = await bake(`(S, T, d) => (S.ready ? !d : S.lean < 0.95)`), n = (e, k) => e.ev.filter(x => x === k).length; t.check("bread: held till it touches, let go, taken when it's done: six loaves, none falls", good.off === 6 && good.fell === 0 && n(good, "on") === 6, JSON.stringify(good));
+    const none = await bake(`() => false`); t.check("whoever does nothing: Father does it", none.off + none.fell === 6 && none.fell === 0 && none.T < 90, JSON.stringify(none));
+    const on = await bake(`() => true`); t.check("whoever only holds on: her hand comes away by itself; what nobody takes falls in, and that's a loaf, too", on.off + on.fell === 6 && on.fell > 0 && on.T < 120, JSON.stringify(on));
+    const taps = await bake(`(S, T) => T % 0.5 < 0.1`); t.check("whoever only taps gets through, too", taps.off + taps.fell === 6 && taps.T < 200, JSON.stringify(taps));
+    const early = await p.evaluate(async () => { const { makeBake } = await import("/3d/js/features/story/flour.js"), S = makeBake({ n: 2 }); for (let i = 0; i < 12; i++) S.step(1 / 30, true, i === 0); for (let i = 0; i < 60; i++) S.step(1 / 30, false, false); return [S.left, S.wall.length, S.lean]; }); t.check("let go before the wall: nothing is lost, she comes back up", early[0] === 2 && early[1] === 0 && early[2] === 0, JSON.stringify(early));
+    const toss = how => p.evaluate(async how => { const { makeToss } = await import("/3d/js/features/story/flour.js"), S = makeToss(), ev = []; let down = false, was = false, T = 0; for (; T < 40; T += 1 / 30) { down = (0, eval)(how)(S, T, down); const r = S.step(1 / 30, down, down && !was); was = down; if (r) ev.push(r); if (r === "end") break; } return { ev: ev.join(), got: S.got, T: +T.toFixed(1) }; }, how);
+    const a = await toss(`(S, T, d) => (S.phase === "air" ? !d : T < 0.7)`), b = await toss(`() => false`), c = await toss(`() => true`); t.check("the pebbles: two, whatever she does; quick fingers pick them up one by one", a.got === 2 && /up,pick/.test(a.ev) && b.got === 2 && c.got === 2 && b.T < 20 && c.T < 20, JSON.stringify([a, b, c]));
+  },
+};

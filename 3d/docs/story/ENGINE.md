@@ -83,6 +83,7 @@ export default {
 | `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` / `at?` (with a seat, `at` takes her onto it: `go` ends *near* a place) · `place` / `at` · `gone` | other people, or `"her"`. A place may have a person's name: whoever is put there under her own name goes to the place |
 | `cam: { from, at, to?, secs?, fov?, up?: { … } }` (`up` = what is different on an upright phone) or `"free"` with `look: "spot"` (which way she and the camera are turned when it lets go: always say it) · `light` · `bed` · `sound` · `crowd` · `fade` · `wait` | the stage |
 | `set` · `if` / `then` / `else` (a value, or `[from, to]`) · `to: "scene"` · `next: "piece"` · `map: "id"` · `end: true` | the way on |
+| `{ bake: "loaves", n: 6, words }` · `{ toss: "pebbles" }` · `{ gaze: "Turn around", after: 8 }` | chapter 2 (`flour.js`, test `storyflour`): bread on the wall of an oven: hold till it touches, let go, take it off when it's done (`userData.bake(S, dt)`; words count every loaf twice, on and off; facts `baked`, `fell`) · one throw of five pebbles (`userData.toss(S)`) · a long look at a held picture: nothing to press, the picture gives a little, and only after a while a word says how one leaves |
 | `quiet: true` | **a moment to save at.** A scene's start is one by itself. Only in a scene's own list. Put one after everything she wouldn't want to do twice |
 
 `node scripts/story/check.mjs <id>` says whether a script is whole (names, scenes nobody reaches, scenes without a way on, lines too long). The page checks the spots too, in `?test`.
