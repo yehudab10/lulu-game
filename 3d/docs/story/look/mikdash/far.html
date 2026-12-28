@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>The House from afar</title><style>html,body{margin:0;height:100%;background:#222;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../../../vendor/three/build/three.module.min.js"}}</script>
+<script type="module">
+// ?kind=sunrise|night|siege|burning|steps&k=0…1&fov=17&low=1 — look/farhouse.js before the sky of look/hill.js, without the town
+import * as THREE from "three"; import { makeHill } from "../../../../js/features/story/look/hill.js"; import { makeFarHouse } from "../../../../js/features/story/look/farhouse.js"; import { U } from "../../../../js/features/story/look/light.js";
+const q = new URLSearchParams(location.search), kind = q.get("kind") || "sunrise", steps = kind === "steps", low = !!q.get("low"), base = "../../../../assets/story/", r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(low ? 1 : 2); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.LinearSRGBColorSpace; document.body.append(r.domElement);
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(+(q.get("fov") || (steps ? 40 : 17)), innerWidth / innerHeight, .1, 160), [h, f] = await Promise.all([makeHill(kind, { base, bare: true, size: low ? .5 : 1 }), makeFarHouse(kind, { base, low })]); S.add(h.obj, f.obj); cam.position.set(...(steps ? [17, -1.29, 12.4] : [6.1, 1.5, -8])); cam.lookAt(...(steps ? [23.5, -1.29 + +(q.get("up") || .6), 3.4] : [12.4, 2.25, -15.5]));
+window.__set = (k = 1, t = 20) => { U.uTime.value = t; h.light(k); f.light(k); r.render(S, cam); return [r.info.render.calls, r.info.render.triangles, h.bytes]; }; __set(+(q.get("k") || 1)); window.__ready = 1; if (!q.get("still")) (function go(t) { __set(+(q.get("k") || 1), t / 1000); requestAnimationFrame(go); })(0);
+</script>

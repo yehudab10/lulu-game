@@ -1,5 +1,5 @@
-// THE HILL, SEEN FROM THE BAKER'S ROOF (and once from the steps in the lane): one flat picture far behind the roofs. PAINTED, NEVER BUILT: no shape of the Beis Hamikdash is in the game's files, its measures are changed on purpose,
-// only its back and its southern side are there, and nobody up there (docs/story/facts/showing-the-mikdash.md, places/2-jerusalem/view.md). Don't make anything here that one could walk round.
+// THE SKY OVER THE HILL, seen from the baker's roof (and once from the steps in the lane): dawn, night, dust, fire, with their glow and their smoke. The House itself stands before it as a real shape (look/farhouse.js); call this with { bare: true }.
+// Without `bare` it still shows the first version, a flat painted picture of the House (docs/story/look/hill/hill.html); the game doesn't use that any more.
 //   const hill = await makeHill("sunrise" | "night" | "siege" | "burning" | "steps", { base }); scene.add(hill.obj); hill.light(0…1) = how far the light has come (sunrise, night, burning) · hill.draw() before each picture · hill.dispose()
 // One draw: the painting lies in its sky, and glow, smoke and the thread of smoke are light over it. Behind it is a sheet as large as the whole sky on that side, always behind everything else, however far that is; it fades into the stage's own sky at its rim.
 import * as THREE from "three";
@@ -7,10 +7,10 @@ import { U } from "./light.js";
 import { picture, prepare } from "./pack.js";
 /** where the card stands on the stage (outline.json › card) */
 const PLACE = { roof: { at: [72.89, -89.32], bottom: 4, turn: -39.5 }, steps: { at: [75.779, -68.502], bottom: 4, turn: -36 } }, CARD = [26, 19.5], KINDS = ["sunrise", "night", "siege", "burning", "steps"], X = [-1400, 1400], Y = [-400, 1200];
-const FRAG = `precision highp float; varying vec2 q; uniform sampler2D uPic, uVeil, uWhen; uniform float uTime, uK, uGrain; uniform vec2 uWall;
+const FRAG = `precision highp float; varying vec2 q; uniform sampler2D uPic, uVeil, uWhen; uniform float uTime, uK, uGrain, uCard; uniform vec2 uWall;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 c(float r, float g, float b) { return pow(vec3(r, g, b) / 255., vec3(2.2)); }
-vec4 pic(float lod) { vec4 t = textureLod(uPic, vec2(q.x / 26., 1. - q.y / 19.5), lod); vec2 e = step(vec2(0.), q) * step(q, vec2(26., 19.5)); vec3 p = pow(t.rgb, vec3(2.2)); return vec4(p / max(1. - .30 * p, .2), t.a * e.x * e.y); }
+vec4 pic(float lod) { vec4 t = textureLod(uPic, vec2(q.x / 26., 1. - q.y / 19.5), lod); vec2 e = step(vec2(0.), q) * step(q, vec2(26., 19.5)); vec3 p = pow(t.rgb, vec3(2.2)); return vec4(p / max(1. - .30 * p, .2), t.a * e.x * e.y * uCard); }
 /* the painting's own light, spilling over its edges: its small sizes */
 vec3 spill(float over) { vec3 s = vec3(0.); for (int i = 0; i < 3; i++) { vec4 t = pic(4.2 + 1.1 * float(i)); s += max(t.rgb - over, 0.) * t.a * (.62 - .17 * float(i)); } return s; }
 void main() {
@@ -42,12 +42,13 @@ void main() {
 #endif
     vec2 e2 = smoothstep(vec2(${X[0]}., ${Y[0]}.), vec2(${X[0] + 300}., ${Y[0] + 100}.), q) * smoothstep(vec2(${X[1]}., ${Y[1]}.), vec2(${X[1] - 300}., ${Y[1] - 300}.), q); col = max(col, 0.); col = pow(col / (1. + .30 * col), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy + fract(T) * 61.) - .5) * uGrain; gl_FragColor = vec4(col, e2.x * e2.y);
 }`;
+const NONE = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; };
 /** Call it one scene earlier: the files are fetched and packed, so that the picture is there when the scene opens. */
-export const prepareHill = (kind, { base = "assets/story/", size = 1 } = {}) => { const dir = base + "jerusalem/hill/"; return prepare([dir + kind], { size }).then(() => prepare(kind === "sunrise" ? [dir + "veil", dir + "when"] : [dir + "veil"], { size: 1 })).then(() => Promise.all([kind, "veil"].flatMap(n => [n + ".webp", n + "a.webp"]).map(f => fetch(dir + f).then(r => r.blob())))).catch(() => 0); };
+export const prepareHill = (kind, { base = "assets/story/", size = 1, bare = false } = {}) => { const dir = base + "jerusalem/hill/"; if (bare) return prepare([dir + "veil"], { size: 1 }).then(() => Promise.all([dir + "veil.webp", dir + "veila.webp", base + "mountwalk/mount_far.bin"].map(f => fetch(f).then(r => r.blob())))).catch(() => 0); return prepare([dir + kind], { size }).then(() => prepare(kind === "sunrise" ? [dir + "veil", dir + "when"] : [dir + "veil"], { size: 1 })).then(() => Promise.all([kind, "veil"].flatMap(n => [n + ".webp", n + "a.webp"]).map(f => fetch(dir + f).then(r => r.blob())))).catch(() => 0); };
 /** ridge: the line of the hills behind it, 16 heights from the left rim of the sheet to the right (null = none is seen) */
-export async function makeHill(kind, { base = "assets/story/", ridge = null, size = 1, at = null } = {}) {
-    const n = KINDS.indexOf(kind); if (n < 0) throw new Error(`hill: no picture "${kind}"`); const steps = kind === "steps", S = PLACE[steps ? "steps" : "roof"], dir = base + "jerusalem/hill/", [pic, veil, when] = await Promise.all([picture(dir + kind, { size }), picture(dir + "veil", { size: 1, repeat: true }), n === 0 ? picture(dir + "when", { size: 1 }) : null]);
-    const u = { uPic: { value: pic }, uVeil: { value: veil }, uWhen: { value: when }, uTime: U.uTime, uGrain: U.uGrain, uK: { value: 1 }, uWall: { value: new THREE.Vector2(...(steps ? [6.47, 0.1141] : [4.25, 0.0491])) }, uRidge: { value: ridge || new Array(16).fill(-9) } };
+export async function makeHill(kind, { base = "assets/story/", ridge = null, size = 1, at = null, bare = false } = {}) {          // bare: only the sky, its glow and its smoke; the House itself is look/farhouse.js
+    const n = KINDS.indexOf(kind); if (n < 0) throw new Error(`hill: no picture "${kind}"`); const steps = kind === "steps", S = PLACE[steps ? "steps" : "roof"], dir = base + "jerusalem/hill/", [pic, veil, when] = await Promise.all([bare ? NONE() : picture(dir + kind, { size }), picture(dir + "veil", { size: 1, repeat: true }), n === 0 ? bare ? NONE() : picture(dir + "when", { size: 1 }) : null]);
+    const u = { uPic: { value: pic }, uVeil: { value: veil }, uWhen: { value: when }, uTime: U.uTime, uGrain: U.uGrain, uK: { value: 1 }, uCard: { value: bare ? 0 : 1 }, uWall: { value: new THREE.Vector2(...(steps ? [6.47, 0.1141] : [4.25, 0.0491])) }, uRidge: { value: ridge || new Array(16).fill(-9) } };
     const line = ridge ? `{ float rx = clamp((q.x - (${X[0]}.)) / ${X[1] - X[0]}. * 15., 0., 14.999); int ri = int(rx); float ry = 0., ra = 0., rb = 0.; for (int i = 0; i < 15; i++) if (i == ri) { ra = uRidge[i]; rb = uRidge[i + 1]; } ry = mix(ra, rb, smoothstep(0., 1., fract(rx))) + .16 * (texture2D(uVeil, vec2(q.x * .03, .2)).b - .5); col = mix(col, C, smoothstep(-.06, .06, ry - q.y)); }` : "";
     const g = new THREE.PlaneGeometry(X[1] - X[0], Y[1] - Y[0]).translate((X[0] + X[1]) / 2 - CARD[0] / 2, (Y[0] + Y[1]) / 2, 0), m = new THREE.ShaderMaterial({ defines: { KIND: n === 4 ? 2 : n }, uniforms: u, transparent: true, depthWrite: false, vertexShader: `varying vec2 q; void main() { q = position.xy + vec2(${CARD[0] / 2}., 0.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w * .99998; /* (no far plane cuts it, no wall lies behind it) */ }`, fragmentShader: (ridge ? "uniform float uRidge[16];\n" : "") + `#define RIDGE(C) ${line}\n` + FRAG }), obj = new THREE.Mesh(g, m);
     m.fragmentShader = m.fragmentShader.replace(/^([\s\S]*?)(precision highp float; varying vec2 q; uniform sampler2D uPic, uVeil, uWhen; [^\n]*)/, (_, a, b) => `${b}\n${a}`);          // (the precision has to come first)
