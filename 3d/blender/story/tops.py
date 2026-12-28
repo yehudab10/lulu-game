@@ -5,7 +5,7 @@ import sys, os, json, subprocess, hashlib, inspect, numpy as np, bpy, person as 
 from sdf import *
 from scipy.ndimage import gaussian_filter
 from scipy.interpolate import CubicSpline
-HERE = os.path.dirname(os.path.abspath(__file__)); WHO = ('atara', 'atarahand', 'grandpa', 'grandpahand', 'hadas', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman', 'roadwoman', 'roadman'); FRAMES, REST, HOLDS = 14, 50, .8; HOLD = ('front', 'high', 'far', 'up')
+HERE = os.path.dirname(os.path.abspath(__file__)); WHO = ('atara', 'atarahand', 'grandpa', 'grandpahand', 'hadas', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman', 'roadwoman', 'roadman'); FRAMES, REST, HOLDS = 14, 50, .8; HOLD = ('hang', 'front', 'high', 'far', 'up')
 class _Got(Exception): pass
 def pattern(BP, J, a):
     """the cut of the blouse, its seams and pins, as over.gown lays them out (it's called, and stopped before it falls)"""
@@ -58,7 +58,7 @@ def make(who, out, poses=HOLD):
         su, sv = next((s_, t_) for s_ in range(1, 13) for t_ in range(1, 13) if P.sheet(R, True, s_, t_)[0].shape[0] == n and np.abs(P.sheet(R, True, s_, t_)[0] - X).max() < .02); N0 = P.sheet(R, True, su, sv)[1]; fl = np.sign((N0 * N).sum()); m['tops'] = {}; cut = min([m['buf'][q][0] for q in m['buf'] if q.startswith('g_')] or [len(b)]); b = b[:cut]; [m['buf'].pop(q) for q in list(m['buf']) if q.startswith('g_')]
         for pose, Q in res.items():
             Y_, NY, _, _ = P.sheet(Q, True, su, sv); NY = NY * fl; M = skin(way[pose]['down']); I4 = np.eye(4); A = np.stack([M.get(b_, I4) for b_ in names]); Mv = np.einsum('ij,ijkl->ikl', bw, A[bi]); D = np.einsum('ijk,ik->ij', np.linalg.inv(Mv), np.c_[Y_, np.ones(n)])[:, :3] - X; Nr = np.einsum('ikj,ik->ij', Mv[:, :3, :3], NY); Nr /= np.linalg.norm(Nr, axis=1)[:, None] + 1e-6
-            far = np.linalg.norm(D, axis=1); D *= np.minimum(1, 26 / np.maximum(far, 1e-6))[:, None]; w = step(1.2 * k, 7. * k, np.abs(X[:, 0]))[:, None]; D = D * w; dn = (Nr - N) * w; q = np.concatenate([np.round(D * 100), np.round(np.clip(dn, -2, 2) * 100)], 1).astype(np.int16).tobytes(); b = b + b'\0' * (-len(b) % 4); m['buf']['g_' + pose] = [len(b), n * 6, 'int16']; b += q
+            far = np.linalg.norm(D, axis=1); D *= np.minimum(1, 26 / np.maximum(far, 1e-6))[:, None]; w = (step(1.2 * k, 7. * k, np.abs(X[:, 0])) * np.maximum(step(8.6 * k, 13. * k, np.hypot(X[:, 0], X[:, 2] + 1.2)), step(131 * k, 126 * k, X[:, 1])))[:, None]; D = D * w; dn = (Nr - N) * w; q = np.concatenate([np.round(D * 100), np.round(np.clip(dn, -2, 2) * 100)], 1).astype(np.int16).tobytes(); b = b + b'\0' * (-len(b) % 4); m['buf']['g_' + pose] = [len(b), n * 6, 'int16']; b += q
             d = lambda u_, v_: (lambda e: [round(float(z), 4) for z in e / np.linalg.norm(e)])((M[v_] @ [*at[v_], 1])[:3] - (M[u_] @ [*at[u_], 1])[:3]); m['tops'][pose] = dict(arm=d('armL', 'foreL'), fore=d('foreL', 'handL'))
         SH._write(p, m, b); print(who + tail, 'blouse', ' '.join(res), f'{su}x{sv}', len(b) // 1024, 'KB', 'mean', {q: round(float(np.abs(res[q] - R).mean()), 1) for q in res})
 if __name__ == '__main__': make(sys.argv[1], sys.argv[2], tuple(sys.argv[3:]) or HOLD)

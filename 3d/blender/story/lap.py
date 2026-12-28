@@ -6,9 +6,9 @@ from sdf import *
 from scipy.ndimage import gaussian_filter
 HERE = os.path.dirname(os.path.abspath(__file__)); BONES = ('hips', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR')
 SAME = dict(atarahand='atara', grandpahand='grandpa')          # (the same body, its picture spent on the hands)
-WHO = dict(atara=('kneel', 'heels'), hadas=('kneel', 'floor', 'bench'), grandpa=('bench', 'heels', 'wide'), chanan=('heels', 'kneel'), meryt=('heels', 'kneel'), senbi=('kneel', 'heels'), neighbor=('heels', 'kneel'), neighborman=('heels',))
-half = lambda X: X[np.unique(np.append(np.arange(0, len(X) - 1, 2), len(X) - 1))][:, ::2]; FRAMES, REST = 5, 50                       # how slowly they get down (frames a step), how long the cloth may settle
-STICK = dict(heels=(6., 14.), wide=(6., 14.), floor=(6., 14.))          # how the cloth holds on to the legs and to the ground
+WHO = dict(atara=('kneel', 'heels', 'lie'), hadas=('kneel', 'floor', 'bench', 'lie'), grandpa=('bench', 'heels', 'wide', 'lie'), chanan=('heels', 'kneel', 'lie'), meryt=('heels', 'kneel'), senbi=('kneel', 'heels'), neighbor=('heels', 'kneel', 'lie'), neighborman=('heels', 'lie'))
+half = lambda X: X[np.unique(np.append(np.arange(0, len(X) - 1, 2), len(X) - 1))][:, ::2]; FRAMES, REST, BACK = 5, 50, .125                       # how slowly they get down (frames a step), how long the cloth may settle
+STICK = dict(heels=(6., 14.), wide=(6., 14.), floor=(6., 14.), lie=(12., 1.))          # how the cloth holds on to the legs and to the ground
 def tube(a, b, ra, rb, n=14, m=5):
     """a limb: closed, round at both ends, always the same corners"""
     d = b - a; L = np.linalg.norm(d) + 1e-6; d = d / L; u = np.cross(d, [0, 0, 1.]) if abs(d[2]) < .8 else np.cross(d, [1., 0, 0]); u /= np.linalg.norm(u); w = np.cross(d, u); th = np.linspace(0, 2 * np.pi, n, endpoint=False); R = []
@@ -29,9 +29,19 @@ def legs(M, J, k, fna, fat):
     ring = [W.onbody(fna, y * k, np.linspace(0, 2 * np.pi, 16, endpoint=False), -.5, -1.2) for y in (92, 96, 100, 104, 108, 114, 120)]; hp = np.array(J['leg']) * [0, 1, 0] + [0, 5.0 * k, 0]; Q = np.concatenate([[ring[0].mean(0)], *ring, [ring[-1].mean(0)]]); m = 16; t = [[0, 1 + (i + 1) % m, 1 + i] for i in range(m)]
     for j in range(len(ring) - 1): t += [q for i in range(m) for q in ([1 + j * m + i, 1 + j * m + (i + 1) % m, 1 + (j + 1) * m + (i + 1) % m], [1 + j * m + i, 1 + (j + 1) * m + (i + 1) % m, 1 + (j + 1) * m + i])]
     e = 1 + (len(ring) - 1) * m; t += [[e + i, e + (i + 1) % m, e + m] for i in range(m)]; put((np.stack([p('hips', q - J['hips0']) for q in Q]), np.array(t))); return np.concatenate(X), np.concatenate(T)
-def drape(X0, rest, path, colliders, frames, mass=.34, bend=.55, selfc=True, stick=(2.5, 2.)):
+def lying(M, J, k, fna, fat):
+    """the same legs for somebody on his back, in one piece: two that touch each other confuse the cloth, and between them it only sinks a little"""
+    at = {b: np.array(M[b], float).reshape(4, 4).T for b in BONES}; p = lambda b, q: at[b][:3, :3] @ np.asarray(q, float) + at[b][:3, 3] * 100; G = []
+    for s in 'LR': G += [(p('leg' + s, (0, -1.5 * k, -.6 * k)), p('shin' + s, (0, 0, 0)), 8.0 * k * fat, 5.9 * k * fat), (p('shin' + s, (0, 0, 0)), p('foot' + s, (0, 2 * k, 0)), 5.7 * k * fat, 4.2 * k), (p('foot' + s, (0, -4. * k, -2. * k)), p('foot' + s, (0, -5.5 * k, 9. * k)), 3.4 * k, 2.8 * k)]
+    def f(q):
+        d = np.maximum(fna(q) + .3, 88 * k - q[:, 1])
+        for a, b, ra, rb in G: t = np.clip(((q - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); e = np.linalg.norm(q - a - t[:, None] * (b - a), axis=1) - (ra + (rb - ra) * t); h = np.clip(.5 + .5 * (e - d) / 5., 0, 1); d = e * (1 - h) + d * h - 5. * h * (1 - h)
+        return d.astype(np.float32)
+    return C.solid(f, (-34, -4, -24), (34, 124, 30), 1.5)
+def drape(X0, rest, path, colliders, frames, mass=.34, bend=.55, selfc=True, stick=(2.5, 2.), back=False):
+    bend, frames = (.4, frames) if back else (bend, frames)
     """X0 (rows × round) hangs from the hips; path = the hips' own way (4 × 4 each); colliders = [(X, T)] for every step"""
-    S = .01; Y = lambda X: np.stack([X[:, 0], -X[:, 2], X[:, 1]], -1) * S; C.reset(); sc = bpy.context.scene; nv, nu = X0.shape[:2]; n = len(path); end = (n - 1) * FRAMES + 1; sc.frame_start = 1; sc.frame_end = end + frames; sc.gravity = (0, 0, -9.81)
+    S = .01; Y = lambda X: np.stack([X[:, 0], -X[:, 2], X[:, 1]], -1) * S; C.reset(); sc = bpy.context.scene; nv, nu = X0.shape[:2]; n = len(path); end = (n - 1) * FRAMES + 1; sc.frame_start = 1; sc.frame_end = end + frames; sc.gravity = (0, 4., 0) if back else (0, 0, -9.81)          # (back: who lies on his back falls toward his own back)
     c = C.obj('col', Y(colliders[0][0]), colliders[0][1]); c.shape_key_add(name='Basis')
     for i, (X, _) in enumerate(colliders):
         q = c.shape_key_add(name=f's{i}'); q.data.foreach_set('co', Y(X).astype(np.float32).ravel()); q.slider_max = 1
@@ -41,14 +51,17 @@ def drape(X0, rest, path, colliders, frames, mass=.34, bend=.55, selfc=True, sti
     for f in fc:
         for kp in f.keyframe_points: kp.interpolation = 'LINEAR'
     fl = C.obj('floor', np.array([[-3, -3, .004], [3, -3, .004], [3, 3, .004], [-3, 3, .004], [-3, -3, -.3], [3, -3, -.3], [3, 3, -.3], [-3, 3, -.3]]), [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]])
-    for o, th, fr in ((c, .005, stick[0]), (fl, .003, stick[1])): o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = th; o.collision.cloth_friction = fr
+    if back: fl.data.vertices.foreach_set('co', np.array([[-3, BACK, -3], [-3, BACK, 3], [3, BACK, 3], [3, BACK, -3], [-3, .5, -3], [-3, .5, 3], [3, .5, 3], [3, .5, -3]], np.float32).ravel()); fl.data.update(); fl.location[1] = .24; fl.keyframe_insert('location', frame=1); fl.location[1] = 0.; fl.keyframe_insert('location', frame=60)          # (the ground comes up from behind her: the skirt of somebody who stands is already deeper than that)
+    for o, th, fr in ((c, .005, stick[0]), (fl, .003, stick[1])): o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = th; o.collision.cloth_friction = fr; o.collision.use_culling = not back
     o = C.obj('cloth', Y(X0.reshape(-1, 3)), C.grid(nu, nv, True)); o.shape_key_add(name='Basis'); q = o.shape_key_add(name='rest'); q.data.foreach_set('co', Y(rest.reshape(-1, 3)).astype(np.float32).ravel()); q.value = 0.
     g = o.vertex_groups.new(name='pin'); w = np.zeros((nv, nu)); w[0] = 1; w[1] = .7; [g.add([int(i)], float(w.ravel()[i]), 'REPLACE') for i in np.nonzero(w.ravel() > 0)[0]]; hg = o.vertex_groups.new(name='all'); hg.add(list(range(nv * nu)), 1., 'REPLACE'); lead = o.vertex_groups.new(name='lead'); lead.add([int(i) for i in np.nonzero(w.ravel() > 0)[0]], 1., 'REPLACE')
     em = bpy.data.objects.new('hip', None); sc.collection.objects.link(em); from mathutils import Matrix; R = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]]); base = R @ path[0] @ R.T; em.rotation_mode = 'QUATERNION'
     for i, M in enumerate(path): m_ = Matrix((R @ M @ R.T).tolist()); em.location = m_.to_translation(); em.rotation_quaternion = m_.to_quaternion(); em.keyframe_insert('location', frame=1 + i * FRAMES); em.keyframe_insert('rotation_quaternion', frame=1 + i * FRAMES)
     h = o.modifiers.new('hook', 'HOOK'); h.object = em; h.vertex_group = 'lead'; h.matrix_inverse = Matrix(base.tolist()).inverted()
     m = o.modifiers.new('cloth', 'CLOTH'); s = m.settings; s.quality = 8; s.mass = mass; s.air_damping = 1.6; s.tension_stiffness = s.compression_stiffness = 16; s.shear_stiffness = 5; s.bending_stiffness = bend; s.tension_damping = s.compression_damping = 9; s.bending_damping = .9; s.vertex_group_mass = 'pin'; s.pin_stiffness = 1; s.rest_shape_key = o.data.shape_keys.key_blocks['rest']
-    cs = m.collision_settings; cs.use_collision = True; cs.distance_min = .006; cs.collision_quality = 4; cs.use_self_collision = selfc; cs.self_distance_min = .005; m.point_cache.frame_start = 1; m.point_cache.frame_end = sc.frame_end
+    cs = m.collision_settings; cs.use_collision = True; cs.distance_min = .006; cs.collision_quality = 4; cs.use_self_collision = selfc; cs.self_distance_min = .005
+    if back: s.quality, cs.collision_quality, s.air_damping = 9, 5, 2.          # (a shin is thin, and the cloth comes from above: slowly, or it goes through)
+    m.point_cache.frame_start = 1; m.point_cache.frame_end = sc.frame_end
     import time; t0 = time.time()
     for fr in range(1, sc.frame_end + 1):
         sc.frame_set(fr)
@@ -72,14 +85,14 @@ def make(who, out, poses=None):
     for pose in poses or WHO[who]:
         path = W_[pose]['path']; key = [who, pose, path, STICK.get(pose), hashlib.md5((inspect.getsource(drape) + inspect.getsource(legs) + inspect.getsource(tube) + str((FRAMES, REST))).encode()).hexdigest(), pc['skirt'][0]]
         def run():          # (half the threads: a quarter of the time, and linen this coarse has no smaller folds)
-            Hs = [np.array(p['hips'], float).reshape(4, 4).T for p in path]; return drape(half(X0), half(rest), Hs, [legs(p, J, k, fna, fat) for p in path], REST, stick=STICK.get(pose, (2.5, 2.)))
-        X = P.cached('lap', key, run); X = np.stack([gaussian_filter(X[..., c], (.8, .8), mode=('nearest', 'wrap')) for c in range(3)], -1); X[..., 1] = np.maximum(X[..., 1], .25); res[pose] = X
+            Hs = [np.array(p['hips'], float).reshape(4, 4).T for p in path]; return drape(half(X0), half(rest), Hs, [lying(path[-1], J, k, fna, fat)] * len(path) if pose == 'lie' else [legs(p, J, k, fna, fat) for p in path], REST, stick=STICK.get(pose, (2.5, 2.)), back=pose == 'lie')
+        X = P.cached('lap', key, run); X = np.stack([gaussian_filter(X[..., c], (.8, .8), mode=('nearest', 'wrap')) for c in range(3)], -1); X[..., 1] = np.maximum(X[..., 1], .25 if pose != 'lie' else -20); X[..., 2] = np.maximum(X[..., 2], -9.7) if pose == 'lie' else X[..., 2]; res[pose] = X
     for tail, su, sv in (('_c', 1, 1), ('', 2, 2)):
         parts, m = [], dict(q=P.Q, buf={}, poses={}); acc = {q: [] for q in ('pos', 'nrm', 'uv', 'bi', 'bw', 'hz', 'open', 'idx')}; n0 = i0 = 0
         for pose, X in res.items():
             Xs = half(X0); _, N0, _, T0 = P.sheet(Xs, True, su, sv); T1, N1 = P.outward(P.sheet(Xs, True, su, sv)[0], N0, T0, np.array([0, X0[..., 1].mean(), -1.])); flipT, flipN = (T1[0] != T0[0]).any(), np.sign((N1 * N0).sum()); Xl, N, uv, T = P.sheet(X, True, su, sv); T = T[:, ::-1] if flipT else T; N = N * flipN
-            D = {b: np.array(q, float).reshape(4, 4).T for b, q in W_[pose]['down'].items()}; at = lambda b: D[b][:3, 3] * 100; tb = tube(at('hips') + [0, 16 * k, 0], at('chest') + [0, 24 * k, 0], 9.5 * k, 12.5 * k); E = np.concatenate([[[-300, 0, -300], [300, 0, -300], [300, 0, 300], [-300, 0, 300]], tb[0]]); F_ = np.concatenate([[[0, 2, 1], [0, 3, 2]], tb[1] + 4]); ao, hz = shaded(Xl, N, T, (E, F_))
-            seg = lambda p, a, b: np.linalg.norm(p - (a + np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)[:, None] * (b - a)), axis=1); top = step(.16, .04, uv[:, 1]); d = [(ix['hips'], seg(Xl, at('hips') - [0, 6 * k, 0], at('hips') + [0, 4 * k, 0]) * 1.15)] + [(ix[a + s], seg(Xl, at(a + s), at(b + s))) for s in 'LR' for a, b in (('leg', 'shin'), ('shin', 'foot'))]; w = np.stack([1 / np.maximum(q, 2.) ** 3 for _, q in d], -1); low = step(9 * k, 2 * k, Xl[:, 1]) * .85; w = w / w.sum(1)[:, None] * ((1 - top) * (1 - low))[:, None]; bi, bw = P.blend(len(Xl), [(ix['hips'], top), (ix['root'], (1 - top) * low)] + [(b, w[:, i]) for i, (b, _) in enumerate(d)])
+            D = {b: np.array(q, float).reshape(4, 4).T for b, q in W_[pose]['down'].items()}; at = lambda b: D[b][:3, 3] * 100; tb = tube(at('hips') + [0, 16 * k, 0], at('chest') + [0, 24 * k, 0], 9.5 * k, 12.5 * k); E = np.concatenate([[[-300, 0, -300], [300, 0, -300], [300, 0, 300], [-300, 0, 300]] if pose != 'lie' else [[-300, -300, -10], [-300, 300, -10], [300, 300, -10], [300, -300, -10]], tb[0]]); F_ = np.concatenate([[[0, 2, 1], [0, 3, 2]], tb[1] + 4]); ao, hz = shaded(Xl, N, T, (E, F_))
+            seg = lambda p, a, b: np.linalg.norm(p - (a + np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)[:, None] * (b - a)), axis=1); top = step(.16, .04, uv[:, 1]); d = [(ix['hips'], seg(Xl, at('hips') - [0, 6 * k, 0], at('hips') + [0, 4 * k, 0]) * 1.15)] + [(ix[a + s], seg(Xl, at(a + s), at(b + s))) for s in 'LR' for a, b in (('leg', 'shin'), ('shin', 'foot'))]; w = np.stack([1 / np.maximum(q, 2.) ** 3 for _, q in d], -1); low = step(9 * k, 2 * k, Xl[:, 1]) * (.85 if pose != 'lie' else 0); w = w / w.sum(1)[:, None] * ((1 - top) * (1 - low))[:, None]; bi, bw = P.blend(len(Xl), [(ix['hips'], top), (ix['root'], (1 - top) * low)] + [(b, w[:, i]) for i, (b, _) in enumerate(d)])
             tri = lambda x: 1 - np.abs((x % 2) - 1); rc = meta['rects']['gown']; u = .30 + .08 * (tri(uv[:, 0] * 6) * 2 - 1); v_ = .60 + .24 * tri(uv[:, 1] * 2.2); q3 = 3; UV = np.stack([.5 + (rc[0] + q3 + u * (rc[2] - rc[0] - 6)) / P.HALF / 2, (rc[1] + q3 + v_ * (rc[3] - rc[1] - 6)) / P.HALF], -1)
             p4 = np.zeros((len(Xl), 4), np.int16); p4[:, :3] = np.round(Xl * P.Q); p4[:, 3] = 1; n4 = np.zeros((len(Xl), 4), np.int8); n4[:, :3] = np.round(N / np.linalg.norm(N, axis=1)[:, None] * 127); wi = np.floor(bw * 255 + .5).astype(int); wi[:, 0] += 255 - wi.sum(1); op = np.zeros((len(Xl), 4), np.int8); op[:, 3] = np.round(np.clip(1 - ao, 0, 1) * 127)
             for q, a in (('pos', p4), ('nrm', n4), ('uv', np.round(np.clip(UV, 0, 1) * 65535).astype(np.uint16)), ('bi', bi.astype(np.uint8)), ('bw', wi.astype(np.uint8)), ('hz', hz), ('open', op)): acc[q].append(a.ravel())
