@@ -65,8 +65,8 @@ The script says the words. `look/acting.js` says how they're said, and `look/act
 - The look goes into the other's EYES, wherever they are. A fixed 1.50 m over the ground makes everybody look over the heads of children and of whoever sits: that was the fault one saw most in the whole of chapter 2.
 - The body follows only when a neck wouldn't reach, no more than it must, and never so far that somebody turns their back on the camera.
 - A line without a row still gets the right look and the scene's `base` mood. An unknown id is no error.
-- For the engine: `const A = acting(G, table)` once; `A.scene(id)` when everybody stands; `A.line(id, who, text)` right after `G.turnTo` (say, tell with its first part, chat). It sets only `actor.feel`, `actor.lookAt` and the way somebody faces.
-- Before and after: `jerusalem-acting.jpg` (each pair: left before). `acting-engine.patch` = the engine's few lines, until they are in.
+- For the engine: `const A = acting(G, table)` once; `A.scene(id)` when everybody stands; `A.line(id, who, text)` right after `G.turnTo` (say, tell with its first part, chat, and the lines spoken while something is done); of what's heard through a wall when it has been understood, so that one sees what it does to those who listen. It sets only `actor.feel`, `actor.lookAt` and the way somebody faces.
+- Before and after: `jerusalem-acting.jpg`, `egypt-acting.jpg` (each pair: left before). `acting-engine.patch` = the engine's few lines, until they are in.
 - Hands: who talks leads with one hand, now this one, now that, and about a third of the sentences need none. Both held out is a beggar.
 
 ## Before you say it's good
