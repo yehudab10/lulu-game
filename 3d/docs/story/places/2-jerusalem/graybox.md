@@ -32,7 +32,7 @@ A camera may also `hide` blocks (only `steps` does).
 
 ## What stands on the hill
 
-`hill_card` (piece `roof`) and `card` (set `hill_way`) are **a blank flat card. There is no shape of the Beis Hamikdash in the game's files, and none is to be made.** A painted picture hangs on the card later: what it shows, and by how much its measures are changed, is in [view.md](view.md). The wall and the royal hall behind the roof are boxes at a third of their size, a third as far. Nobody can walk there. The true measures stay in [measures.md](measures.md), for learning.
+`hill_card` (piece `roof`) and `card` (set `hill_way`) are **a blank flat card. There is no shape of the Beis Hamikdash in the game's files, and none is to be made.** A painted picture hangs on the card later: what it shows, and by how much its measures are changed, is in [view.md](view.md), its outline in [outline.json](outline.json). The wall and the royal hall behind the roof are boxes at a third of their size, a third as far. Nobody can walk there. The true measures stay in [measures.md](measures.md), for learning.
 
 ## Where the box differs from the town
 

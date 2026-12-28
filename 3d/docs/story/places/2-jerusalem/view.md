@@ -63,5 +63,11 @@ Decided on 28 December, after [facts/showing-the-mikdash.md](../../facts/showing
 - **Only the back and the southern side.** No front, no door, no inside, no floor of the Azarah, no keilim.
 - **The roof's camera hardly moves:** at most about 20 cm to a side, or one sees that it's flat. The card is about 105 m away, the nearest roofs 10.
 - **Smoke, glow and flicker lie over it as light:** one strip for the smoke of the morning; for the burning one soft glow and one sheet of smoke. No separate little flames on the edge, as my fourth picture still has them.
-- On a phone held upright the frame is narrower (34 degrees), so the card fills about half its width.
+- On a phone held upright the frame is narrower, so the card fills about two thirds of its width and the House about half.
+
+### The outline to paint on
+
+![outline](outline.png)
+
+[`outline.json`](outline.json), made by `outline.py`: only flat points on the card, every measure already changed by the table above. Each card is 26 x 19.5 m on the stage, 1024 x 768 pixels, with nothing (transparent) where the sky is. Surfaces are listed in the order of painting; paint down to 1 m below the line of the great wall. The place where the thread of smoke rises and the centers of the two lights are in it too. All phones show the whole card, upright and sideways, so one picture serves both.
 - **Cheap:** 1 draw and about 0.4 MB a picture, and only one is loaded at a time. The great wall, the halls and the town are boxes; near, only the bakery's own roof is real. The branches are cards.
