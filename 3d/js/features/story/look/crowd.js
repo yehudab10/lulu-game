@@ -4,7 +4,7 @@
 import { need } from "../net.js";
 import * as THREE from "three";
 import { U } from "./light.js";
-import { COMMON, LIGHT } from "./glsl.js";
+import { COMMON, NETS, LIGHT } from "./glsl.js";
 const TYPES = { int16: Int16Array, int8: Int8Array, uint16: Uint16Array, uint8: Uint8Array }, ROW = 8, TAU = Math.PI * 2;
 /** what was cheap to dye: undyed, brown, gray, madder, weld, woad, moss, oak gall */
 export const CLOTH = ["#9c8a6c", "#6e5a45", "#7c7468", "#7d4a38", "#8f5a3e", "#94793c", "#4f6272", "#5d6b7c", "#5e6645", "#453d38"], HAIR = ["#2e211a", "#3b281c", "#54402f", "#6b4a2e", "#8c8279"];
@@ -40,6 +40,7 @@ void main() {
     vec3 L = (around(n) * air.x * 1.2 + (uLampC[0] * air.z + uLampC[1] * air.w) * .30 + uFill) * ao; for (int i = 0; i < 4; i++) { vec3 q = uLampP[i].xyz - p; float d = length(q), R = uLampP[i].w; if (d > R * 2.) continue; L += uLampC[i] * smoothstep(-.2, 1., dot(n, q / d)) / (1. + d * d * 1.6) * smoothstep(R * 2., R * .3, d) * (i < 2 ? min(1., (i == 0 ? air.z : air.w) * 3.) : 1.); } vL = L; vK = uKey * smoothstep(-.12, 1., dot(n, uKeyDir)) * smoothstep(0., .5, ao);
     vec4 mv = viewMatrix * vec4(p, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const FRAG = `precision highp float; ${COMMON} varying vec3 vW, vN, vA, vL, vK; varying float vD, vRim;
+${NETS}
 #ifdef FOLDS
 varying vec4 vO;
 /* cloth: folds that fall from the shoulders and from the sash, no two alike */
@@ -57,7 +58,7 @@ void main() { vec3 n = normalize(vN + vec3(0., 1e-5, 0.));
 #ifdef FOLDS
         * (vO.w > .9 ? clamp(.5 + dot(n, uKeyDir) * .75, 0., 1.35) / max(.5 + dot(normalize(vN + vec3(0., 1e-5, 0.)), uKeyDir) * .75, .25) * shade : 1.)
 #endif
-        ; /* a low sun behind them finds every edge: hair, a shoulder, the rim of a sleeve */ { vec3 V = normalize(cameraPosition - vW); float s = max(dot(-V, uKeyDir), 0.), e = 1. - abs(dot(n, V)); if (s > .3) L += vRim * uKey * (e * e * e * 1.15 + .05) * smoothstep(.3, 1., s) * mix(.35, 1., keyShade(vW, n)); } float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; gl_FragColor = vec4(develop(max(haze(vA * L, vW, vD), 0.)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain * (uMountRaw > .5 ? 0. : 1.); /* (light that isn't developed yet gets no grain: it would go below nothing) */ }`;
+        ; /* a low sun behind them finds every edge: hair, a shoulder, the rim of a sleeve */ { vec3 V = normalize(cameraPosition - vW); float s = max(dot(-V, uKeyDir), 0.), e = 1. - abs(dot(n, V)); if (s > .3) L += vRim * uKey * (e * e * e * 1.15 + .05) * smoothstep(.3, 1., s) * mix(.35, 1., keyShade(vW, n)); } float y = dot(L, vec3(.3, .55, .15)); L /= 1. + .16 * y; L += netsOn(vW, n); gl_FragColor = vec4(develop(max(haze(vA * L, vW, vD), 0.)), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain * (uMountRaw > .5 ? 0. : 1.); /* (light that isn't developed yet gets no grain: it would go below nothing) */ }`;
 export async function loadCrowd(url, { max = 40, defines = {}, shadow = true, shod = false } = {}) {
     const b = await (await need(url)).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, 8 + n + o, len); };
     const rows = new Float32Array(max * ROW * 4), tex = new THREE.DataTexture(rows, ROW, max, THREE.RGBAFormat, THREE.FloatType), rowsU = { value: tex }, all = [], g = new THREE.BufferGeometry(); tex.needsUpdate = true;

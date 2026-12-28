@@ -2,6 +2,7 @@
 import { lookFor } from "../look/engine.js";
 import { U } from "../look/light.js";
 import { walls } from "./walls.js";
+import { stand } from "./stand.js";
 import { rise } from "./rise.js";
 import { wade, dry } from "./wade.js";
 import { morning, see } from "./morning.js";
@@ -21,10 +22,11 @@ const WATER = { sea_way: { fire: ["#ffbf7c", 3.7], deep: ["#1a4c40", .045] } };
 const K = lookFor({ cast: { her: "atara", hadas: "hadas", grandpa: "grandpa", uri: "chanan" }, moments: MOMENTS, lights: { way: { a: "sea_way" }, vault: { a: "sea_way" }, opening: { a: "sea_in", b: "sea_way", t: 0 }, morning: { a: "sea_dawn" }, dark: { a: "sea_dark" } }, things: null });
 let was = 0, lit = -1; const tier = () => (K.look ? K.look.tier : "low");
 const sea = { files: [], *build(a) { while (!K.look) yield; return yield* walls(a, tier()); } };
+const wall = { files: [], *build(a) { while (!K.look) yield; return yield* stand(a, tier()); } };
 const deep = { files: [], *build(a) { while (!K.look) yield; return yield* rise(a, tier()); } };
 const beach = { files: [], *build(a) { while (!K.look) yield; return yield* morning(a, tier()); } }, camp = { files: [], *build(a) { while (!K.look) yield; return yield* morning(a, tier(), true); } };
 export default {
-    id: "sea", folder: "sea", title: "The sea (a trial)", script, pieces: { people: K.people(), way: sea, deep, beach, camp }, lights: K.lights, person: K.person, thing: K.thing, start: (r, s) => { was = 0; lit = -1; K.start(r, s); }, end() { K.end(); SKY.uStars.value = 0; SKY.uCloud.value = .55; },
+    id: "sea", folder: "sea", title: "The sea (a trial)", script, pieces: { people: K.people(), way: sea, wall, deep, beach, camp }, lights: K.lights, person: K.person, thing: K.thing, start: (r, s) => { was = 0; lit = -1; K.start(r, s); }, end() { K.end(); SKY.uStars.value = 0; SKY.uCloud.value = .55; },
     light(id) { K.light(id); lit = -1; { const day = id === "morning"; SKY.uStars.value = day ? 0 : .5; SKY.uCloud.value = day ? .12 : -1.5; } const w = WATER[(K.lights[id].look || {}).b || (K.lights[id].look || {}).a]; if (w) { W.uFire.value.set(w.fire[0]).multiplyScalar(w.fire[1]); W.uDeepC.value.set(w.deep[0]).multiplyScalar(w.deep[1]); } },
     draw(r, scene, cam) {
         const root = scene.children.find(o => o.visible && o.userData.sea), own = root && root.userData.sea; if (!K.look || !own || !own.G) return K.draw(r, scene, cam); const now = performance.now(), dt = /[?&]test\b/.test(location.search) ? 1 / 30 : Math.min(.05, (now - was) / 1000 || 0); was = now; K.look.camera = cam; if (own.lit != null && Math.abs(own.lit - lit) > .004) K.look.moment("sea_in", "sea_way", lit = own.lit), SKY.uStars.value = .5; own.sync(r, cam, own.G, dt); K.look.draw(own.place, false, dt);

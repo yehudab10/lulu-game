@@ -3,7 +3,7 @@
 import { ask, need } from "../net.js";
 import * as THREE from "three";
 import { U } from "./light.js";
-import { COMMON } from "./glsl.js";
+import { COMMON, NETS } from "./glsl.js";
 import { picture, follow } from "./pack.js";
 const TYPES = { int16: Int16Array, int8: Int8Array, uint16: Uint16Array, uint8: Uint8Array };
 export const SLOTS = ["skin", "main", "second", "linen", "leather", "hair", "eye", "fixed"];
@@ -26,7 +26,7 @@ void main() {
 }`;
 const FRAG = `
 precision highp float; ${COMMON}
-uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet, uFlour, uOil, uTear; uniform vec4 uTearAt; uniform vec4 uStain, uHand; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir; varying vec3 vL; uniform vec4 uFace;
+${NETS} uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet, uFlour, uOil, uTear; uniform vec4 uTearAt; uniform vec4 uStain, uHand; uniform vec4 uPr[6]; uniform vec2 uSeen; uniform mat3 uFilm; uniform float uDeep; uniform vec4 uEye; varying vec4 vSelf; varying vec3 vW, vN; varying vec4 vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir; varying vec3 vL; uniform vec4 uFace;
 void main() {
     vec4 own = vSelf; vec3 nS = normalize(vN);
 #ifdef OVER
@@ -68,7 +68,7 @@ void main() {
         vec3 k = skin ? mix(vec3(smoothstep(-.16, .98, d + bump)), vec3(smoothstep(-.38, .95, d + bump), smoothstep(-.16, .98, d + bump), smoothstep(-.08, 1., d + bump)), matt) : vec3(smoothstep(-.15, 1., d + bump)); L += uLampC[i] * k * at * sh; S += uLampC[i] * pow(max(dot(N, normalize(q + V)), 0.), pw) * sk * at * sh; }
     { float y = dot(L, vec3(.3, .55, .15)); if (skin) L = mix(vec3(y), L, .74) / (1. + mix(.34, .13, uDeep) * y); else L /= 1. + .16 * y; }      /* the eye gets used to a lamp: a lit face keeps its shape and its own colour */
     if (cloth) { float f = pow(1. - nv, 3.); L += sky0 * f * .6 * ao; }
-    vec3 c = alb * L + S * (eye ? 1. : ao * matt);          /* (hair is dull: its gloss is nearly none) */ if (skin) { float f = pow(1. - nv, 4.); c += sky0 * f * .16 * ao * matt; } if (eye) c += sky0 * (.012 + .10 * pow(1. - nv, 3.)) * ao;
+    L += netsOn(vW, N) * max(ao, .25); vec3 c = alb * L + S * (eye ? 1. : ao * matt);          /* (hair is dull: its gloss is nearly none) */ if (skin) { float f = pow(1. - nv, 4.); c += sky0 * f * .16 * ao * matt; } if (eye) c += sky0 * (.012 + .10 * pow(1. - nv, 3.)) * ao;
     if (eye) for (int i = 0; i < 2; i++) { vec3 q = uFilm * (uLampP[i].xyz - vW); float D = length(q); q /= D; float at = 1. / (1. + D * D * 1.6), see = .25 + .75 * (i == 0 ? own.y : own.z); vec2 l2 = (transpose(vM) * q).xy;      /* it lights up on the side away from the lamp, and has one catch-light */
         c += alb * uLampC[i] * at * see * iris * smoothstep(.36, .60, er) * smoothstep(.0, .9, dot(ey, -normalize(l2 + vec2(0., .001)))) * 1.1; c += uLampC[i] * min(at * 3., .75) * see * smoothstep(.985, .993, dot(Nc, normalize(q + V))) * smoothstep(1.12, .9, er) * 1.4; }
     c = haze(c, vW, vD); gl_FragColor = vec4(develop(c), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain;

@@ -61,3 +61,6 @@ vec3 develop(vec3 c) { if (uMountRaw > .5) return c * 1.5; if (uMountRaw < -.5) 
 
 /** for a vertex shader: only the light, nothing that needs a pixel */
 export const COMMON = ALL, LIGHT = ALL.slice(0, ALL.indexOf("float tap("));
+/** light that has come through moving water, on whoever stands beside it */
+export const NETS = `uniform sampler2D uNetT; uniform float uNets; vec3 netsOn(vec3 w, vec3 n) { if (uNets <= 0.) return vec3(0.); vec2 p = vec2(w.x + w.z * .55 + w.y * .30, w.z - w.x * .45 + w.y * .85) * .30; float a = texture2D(uNetT, p + vec2(uTime * .031, uTime * .022)).g, b = texture2D(uNetT, p.yx * 1.31 + vec2(-uTime * .027, uTime * .035)).g; return vec3(.40, 1., .90) * uNets * (.10 + 3.4 * pow(min(a, b) * 1.5 + a * b * 1.5, 1.2)) * (.55 + .45 * n.y); }
+`;
