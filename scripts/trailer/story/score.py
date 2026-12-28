@@ -68,6 +68,8 @@ def groove(a, beats, g=1.0, big=True, fr=True):      # the stone's limp, on skin
         b = a + 2 * i; skin(b, 0.95 * g, 47 if big else 60, pan=-.1); skin(b + 0.62, 0.42 * g, 70, 1.0, .8, .25); skin(b + 0.84, 0.72 * g, 58, 1.4, 1, .1); skin(b + 1.5, 0.35 * g, 82, .9, .7, -.35)
         if fr:
             for k in range(8): frame(b + k * 0.25, g * (0.42 if k % 4 == 0 else 0.20 + 0.1 * R.random()), k % 3 != 0, .45 if k % 2 else -.45)
+def cello(line, beat, g=.3):      # (Jerusalem has no reed and no flute)
+    for m, b, *_ in line: strings([m - 12], beat, b * .98, (.55, .8, .6), .10, .30, .8, g=g * .42, players=3, vib=1.3); beat += b
 D2, Eb2, F2s, G2, A2, Bb2, C3, D3, Eb3, F3s, G3, A3, Bb3, C4, D4, Eb4, F4s, G4, A4, Bb4, C5, D5, Eb5, F5s, G5, A5, Bb5, C6, D6 = 38, 39, 42, 43, 45, 46, 48, 50, 51, 54, 55, 57, 58, 60, 62, 63, 66, 67, 69, 70, 72, 74, 75, 78, 79, 81, 82, 84, 86
 if __name__ == "__main__":
     # ── 0–12: a kitchen, a stone, a small lie ──
@@ -93,10 +95,10 @@ if __name__ == "__main__":
     # ── 40–46: Jerusalem, a good year. The light comes down the wall ──
     strings([D3, A3, D4, F4s], 40, 6.2, (.15, .5, .62, .45), 1.2, 1.4, .8, g=.075); strings([A5, D6], 41, 5, (0, .32, .25), 2.0, 1.4, .8, g=.022); skin(40, .5, 42, 2.8, .2)
     for i, m in enumerate((D4, A4, D5, F5s, A5, F5s, D5, A4, Bb4, D5, G5, D5, D4, A4, F5s, A5)): pluck(m, 40.4 + i * .33, .30 - .006 * i, 2.4, -.4 + .05 * i, .75)
-    reed([(D5, 1.2), (Eb5, .3), (D5, .5), (C5, .5), (Bb4, .5), (A4, 2.0)], 43.0, .17)
+    cello([(D5, 1.2), (Eb5, .3), (D5, .5), (C5, .5), (Bb4, .5), (A4, 2.0)], 43.0, .17)
     # ── 46–56: every courtyard; and the roofs ──
     strings([D3, A3, D4], 46, 4, (.4, .45), .4, .5, .7, g=.07); strings([Bb2, F3s, D4, Bb4], 50, 3, (.4, .7), .4, .4, .8, g=.075); strings([A2, Eb3, C4, A4], 53, 3.2, (.7, .3), .3, 1.0, .8, g=.075); strings([D2], 46, 10, (.4, .6, .4), 1, 1, .5, g=.08)
-    boom(50, .85); [skin(b, g_, 38, 3.0, .35) for b, g_ in ((46, .6), (48, .5), (52, .65), (54, .55))]; brass([D2, A2], 50, 2.6, .55, .5, .6, g=.16); reed([(D5, 1.2, .2), (C5, .3), (Bb4, .5), (A4, 1.5), (Bb4, .25), (A4, .25), (G4, .5), (F4s, 1.2), (Eb4, .6), (D4, 2.0)], 48.2, .30)
+    boom(50, .85); [skin(b, g_, 38, 3.0, .35) for b, g_ in ((46, .6), (48, .5), (52, .65), (54, .55))]; brass([D2, A2], 50, 2.6, .55, .5, .6, g=.16); cello([(D5, 1.2, .2), (C5, .3), (Bb4, .5), (A4, 1.5), (Bb4, .25), (A4, .25), (G4, .5), (F4s, 1.2), (Eb4, .6), (D4, 2.0)], 48.2, .30)
     # ── 56–62: Castile, over the last hill ──
     skin(56, .9, 44); groove(56, 6, .62, fr=False); strings([G2, D3, G3, Bb3], 56, 3, (.5, .7), .2, .3, g=.075); strings([Eb3, Bb3, G3], 59, 1.5, (.7, .75), .1, .2, g=.075); strings([D3, F3s, A3, C4], 60.5, 1.5, (.75, .95), .1, .15, g=.08)
     for i in range(24): spic([G2, D3, G2, Bb2][i % 4] if i < 12 else [Eb2, Bb2][i % 2] if i < 18 else [D2, D3][i % 2], 56 + i * .25, .6)

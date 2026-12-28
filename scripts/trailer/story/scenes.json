@@ -181,7 +181,10 @@
     -7
    ],
    "fov": 40
-  }
+  },
+  "hide": [
+   "mama"
+  ]
  },
  "bread": {
   "map": "egypt",
