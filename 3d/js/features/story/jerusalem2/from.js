@@ -64,7 +64,7 @@ export const FROM = [
     { after: "race", title: "The afternoon at home", from: [
         "During Sukkos you sleep only in the sukkah. Even a nap outside isn't allowed (Sukkah 26a). So the guests sleep on the roof, in the middle of the day too.",
         "A small bite you may eat outside (Sukkah 26a). So Elazar gets his bread by the oven, but only a bite of it, and the potter carries his lunch upstairs.",
-        "In the middle of the festival you don't do your washing (Moed Katan 13b–14a). That's why Ima calls it out when he hangs over the cistern.",
+        "In the middle of the festival nobody does laundry (Mishnah Moed Katan 3:1–2). That's why Ima calls it out when he hangs there, dripping.",
     ], ours: "The ladder in the courtyard and everything Elazar tells on it, all of Miriam's rules, and the race." },
     { after: "city", title: "6. The ladder", from: [
         "Whoever hadn't seen these nights had never seen real joy in his life, says the Mishnah (Sukkah 5:1).",
