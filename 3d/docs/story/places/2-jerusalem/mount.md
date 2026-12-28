@@ -53,6 +53,10 @@ The ground, walls, spots and cameras are in `mount.json`; `mountwalk/ground.js` 
 - The stage's camera ends at 160 m; here one sees 500. The walk map sets it itself (`draw` in its chapter.js).
 - **The free camera looks up only 20 degrees. In the gate she has to be able to look up 55.**
 
+## Far off
+
+`far.glb`: the same House and the walls round the courts, 270 triangles, 7 draws, for the baker's roof, the steps of the lane and the burning. `farplace.json` says where it goes in the pieces `roof` and `way` of the chapter's table, at a third of the size and a third as far. In `&map=jerusalemwalk` it already stands there instead of the card. Empty objects: `at__smoke`, `at__fire`, `at__lamps`. **The outline and the card (`outline.json`, `hill_card`) are no longer needed.**
+
 ## What it weighs
 
-48,000 triangles and at most 52 draws, 0.5 MB (0.12 zipped). The dearest picture with 470 gray people: 58 draws, 127,500 triangles, inside 120 and 150,000. **That leaves the real people little:** 34,000 of mine are the pillars round the court; far ones can become flat first. A light version for the roof, the lane and the burning comes next.
+38,000 triangles, at most 55 draws, 0.5 MB (0.12 zipped). Pillars more than 100 m from her way are four-sided. The dearest picture with 470 gray people: 61 draws, 117,000 triangles; the limits are 120 and 150,000.

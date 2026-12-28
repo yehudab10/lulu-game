@@ -8,6 +8,9 @@ TER, RUN, SOR = Z(10), Z(6), Z(6) + 3.0                     # the Cheil 10 wide,
 # ── shapes that repeat ──
 def col(h, r, n, cap): return lambda: (lathe("column", [(r, .3), (r * .86, h - 1.3 * cap)], n), box("_", "column", -r * 1.3, r * 1.3, -r * 1.3, r * 1.3, 0, .3, "b"), lathe("capital", [(r * .86, h - 1.3 * cap), (r * 1.35, h - .22 * cap)], n), box("_", "capital", -r * 1.45, r * 1.45, -r * 1.45, r * 1.45, h - .22 * cap, h, "t"))
 shape("pillar", "column", col(12.0, .55, 7, 1.1)); shape("pillar_big", "column", col(15.0, .78, 10, 1.6)); shape("pillar_dark", "column", col(1.0, .62, 10, .12))
+shape("pillar_far", "column", lambda: (box("_", "column", -.48, .48, -.48, .48, 0, 10.7, "tb"), box("_", "capital", -.78, .78, -.78, .78, 10.7, 12, "t")))      # the same from far off: more than 100 m from where she walks
+ROUTE_ = [(16, 140), (55, 95), (165, 50), (165, 0), (136, 0)]; far_off = lambda x, z: min(math.dist((x, z), q) for q in ROUTE_) > 100
+def pillar(x, z): put("pillar_far" if far_off(x, z) else "pillar", "court", x, 0, z)
 shape("post", "fence", lambda: (box("_", "fence", -.13, .13, -.13, .13, 0, .84, "b"),))
 def _lamp():
     H = Y(50); lathe("gold", [(1.5, 0), (1.5, .35), (.9, .8), (.34, 1.6), (.30, H * .5), (.42, H * .5 + .2), (.28, H * .5 + .5), (.24, H - 2.2), (.6, H - 1.9), (.18, H - 1.5)], 12)
@@ -69,11 +72,11 @@ k = 0
 for i in range(82):
     z = SOUTH - 38 - i * 5.3
     if z < NORTH + D_: break
-    for q in (D_ - .6, D_ - 7.2): put("pillar", "court", EAST - q, 0, z); put("pillar", "court", west(z) + q, 0, z); solid(f"pe{k}", EAST - q - .6, EAST - q + .6, z - .6, z + .6, 0, 12); k += 1
+    for q in (D_ - .6, D_ - 7.2): pillar(EAST - q, z); pillar(west(z) + q, z); solid(f"pe{k}", EAST - q - .6, EAST - q + .6, z - .6, z + .6, 0, 12); k += 1
 for i in range(58):
     x = EAST - D_ + .6 - i * 5.3
     if x < west(NORTH) + D_: break
-    for q in (D_ - .6, D_ - 7.2): put("pillar", "court", x, 0, NORTH + q)
+    for q in (D_ - .6, D_ - 7.2): pillar(x, NORTH + q)
 # the royal hall in the south: 162 pillars in four rows, the fourth in the wall; 9, 13.5 and 9 m; the middle twice as high (Antiquities XV.11.5)
 R0, R1, R2, R3 = SOUTH - 34, SOUTH - 24.2, SOUTH - 10.4, SOUTH - 1.0
 for i in range(40):
@@ -226,7 +229,18 @@ def finish():
     size = write_glb(os.path.join(OUTDIR, "shapes.glb")); print("\n".join(bad) or "she walks from the plaza to Nikanor's gate, always on ground, through no wall")
     json.dump(dict(about="The mount: ground, walls to bump into, spots, cameras. Metres, x east, z south, y up, 0,0,0 = the great court's floor under the Kodesh HaKodashim. Measures changed on purpose. Made by 2-jerusalem/mount.py", zones=ZONES, solids=SOL, spots=SP, cams=CAMS, at={k: [round(q, 2) for q in v] for k, v in EMPTY.items()}, colors=COLOR), open(os.path.join(OUTDIR, "mount.json"), "w"), separators=(",", ":"))
     os.makedirs(JSDIR, exist_ok=True); open(os.path.join(JSDIR, "cams.js"), "w").write("// Made by 3d/docs/story/places/2-jerusalem/mount.py: don't edit.\nexport default " + json.dumps(CAMS, separators=(",", ":")).replace("},{\"id", "},\n    {\"id") + ";\n")
-    print(len(ZONES), "floors", len(SOL), "solids", len(SP), "spots", len(CAMS), "cams", size)
+    print("far:", far()); print(len(ZONES), "floors", len(SOL), "solids", len(SP), "spots", len(CAMS), "cams", size)
+def far():
+    """THE LIGHT VERSION, for the baker's roof, the steps of the lane and the burning: only what stands over the great wall there, in the same measures and axes as the big one. farplace.json says where it goes in those pieces: at a third of the size, a third as far"""
+    global G, INST, EMPTY; keep = G, INST, EMPTY; G, INST = {}, {}; EMPTY = dict(at__smoke=EMPTY["at__smoke"], at__fire=((W2 + UF) / 2, Y(118), 0), at__lamps=(xm, NASHIM + Y(50), 0))
+    box("far", "white", AZW - T, NSE + T, -HW - T, HW + T, 0, TOPS, "b"); box("far", "white", AZW - T, AZE + T, -HW - T, HW + T, TOPS, TOPZ + .7, "b")
+    rows("far", WE, UB, -hw, hw, 40, LOW_, "nsw", h=6); rows("far", W2, UB, -UP, UP, LOW_, TOPH, "nsw", h=6); rows("far", UB, UF, -uw, uw, 40, TOPH, "nsw", h=6); box("far", "front", UF, UF + .02, -uw, uw, Y(40), Y(TOPH), "tbwns")
+    box("far", "white", WE, UB, -hw, hw, Y(LOW_), Y(LOW_) + .05, "bnesw")
+    for a, b, c, d in ((UB, UF, -uw, uw), (W2, UB, -UP, UP)): box("far", "white", a, b, c, d, Y(TOPH), Y(TOPH + 3), "b"); box("far", "iron", a + .1, b - .1, c + .1, d - .1, Y(TOPH + 3), Y(TOPH + 3.7), "b")
+    box("far", "dark", X(8), X(12), UP, UP + .1, Y(LOW_), Y(LOW_ + 8), "bn")
+    size = write_glb(os.path.join(OUTDIR, "far.glb")); G, INST, EMPTY = keep; hx, hy, hz = HOUSE; P = {}
+    for id, (ox, oy, oz), eye in (("roof", (6.1, 1.5, -8.3), (hx, hy, hz + 4.7)), ("steps", (17, -1.29, 12.4), (hx + 19, hy, hz - 1.6))): P[id] = dict(position=[round(ox - eye[0] / 3, 3), round(oy + (COURT - eye[2]) / 3, 3), round(oz + eye[1] / 3, 3)], turn=round(90 - AXIS, 2), scale=round(1 / 3, 5))
+    json.dump(dict(about="far.glb goes into the pieces `roof` and `way` (for the camera `steps`) of ch2-graybox.json with this position, turn (degrees round y) and scale. Made by mount.py", **P), open(os.path.join(OUTDIR, "farplace.json"), "w"), indent=1); return size
 def write_glb(path):
     os.makedirs(os.path.dirname(path), exist_ok=True); J = dict(asset=dict(version="2.0", generator="mount.py"), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[], buffers=[{}], extensionsUsed=["KHR_mesh_quantization", "EXT_mesh_gpu_instancing"], extensionsRequired=["KHR_mesh_quantization"]); blob = bytearray(); mats = {}
     srgb = lambda h: [round((v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4), 4) for v in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))] + [1]
