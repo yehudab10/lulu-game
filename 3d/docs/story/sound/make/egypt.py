@@ -130,11 +130,10 @@ P['breath']=lambda: inside(bp(at(2.2,(peak(fade(bp(f(429321,1.05,1.45),250,5000)
 # the most ordinary night there is: far off somebody coughs once, somebody puts a pot down
 P['cough-far']=lambda: house(fade(speed(f(432380,.90,1.38),.96),.01,.12),160,800,-24)
 P['pot-far']=lambda: house(at(.5,(peak(fade(bp(speed(f(51161,.175,.30),.62),120,2600),.001,.09),-3),0,0),(peak(fade(bp(speed(f(51161,.31,.42),.7),120,2200),.001,.08),-3),.17,-12)),150,1000,-24)
-def dough_cloth():  # on the road: she presses the dough through the scarf, once every two steps
-    c=lambda: peak(fade(bp(speed(f(381656,6.3,6.75),rng.uniform(.75,.9)),260,2600),.08,.18),-23)
-    def push(): n=int(.42*SR); w=bp(rng.standard_normal(n),70,520)*np.sin(np.pi*np.linspace(0,1,n)**.7)**1.6; q=bp(speed(f(95556,2.75,3.05),rng.uniform(.6,.7)),120,1300)[:n]; q=np.pad(q,(0,n-len(q))); return peak(fade(w/np.abs(w).max()+.7*q/np.abs(q).max(),.05,.16),-17)
-    return at(5.2,*[(x,.1+i*1.12+d,db) for i,db in enumerate((0,-1,.5,-2)) for x,d in((push(),0),(c(),.05))])
-P['dough-cloth']=dough_cloth
+def dough_cloth(down):      # through the scarf: the hand goes down into it, slow and soft; it comes off, lighter, with the cloth
+    n=int((.44 if down else .32)*SR); u=np.linspace(0,1,n); fit=lambda x: np.pad(x[:n],(0,max(0,n-len(x)))); q=fit(bp(speed(f(95556,2.75,3.05) if down else f(95556,1.65,1.95),.68),120,1300)); c=fit(bp(speed(f(381656,6.3,6.75) if down else f(381656,6.55,6.95),.95),260,2600)); w=bp(rng.standard_normal(n),70,520)*np.sin(np.pi*u**.6)**1.5
+    q,c,w=(x/np.abs(x).max() for x in(q,c,w)); return peak(fade(w+.7*q+.40*c if down else .25*w+.35*q+.8*c,.03,.12),-16 if down else -21)
+P['dough-cloth-1']=lambda: dough_cloth(True); P['dough-cloth-2']=lambda: dough_cloth(False)
 def scratch():      # one finger on wood, twice; she doesn't knock any more
     x=f(323496,.4,1.6); o=[]
     for t,d,db in((0,.20,0),(.27,.16,-3),(1.05,.24,-2)): i=int(rng.uniform(0,.6)*SR); o.append((peak(fade(bp(speed(x[i:i+int(d*SR)],.8),280,2100),.02,.06),-17),t,db))
