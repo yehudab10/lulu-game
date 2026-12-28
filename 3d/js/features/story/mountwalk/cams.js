@@ -11,4 +11,8 @@ export default [{"id":"plaza","what":"from below: stairs, wall, two gates, the r
     {"id":"nikanor","what":"IN THE GATE","from":[73.06,8.14,0],"at":[34.16,25.64,0],"fov":64,"up":{"from":[73.06,8.14,0],"at":[34.16,25.64,0],"fov":62},"night":false},
     {"id":"nikanor_free","what":"one step on: nothing in between any more","from":[70.13,8.09,0],"at":[34.16,27.64,0],"fov":66,"up":{"from":[70.13,8.09,0],"at":[34.16,27.64,0],"fov":64},"night":false},
     {"id":"night","what":"the women's court by night, from the eastern gallery","from":[131.91,9.32,1.5],"at":[72.06,16.95,0],"fov":58,"up":{"from":[131.91,9.32,1.5],"at":[72.06,16.95,0],"fov":58},"night":true},
+    {"id":"gold","what":"she bends down to the gold plates","from":[22.2,-14.11,262.79],"at":[25.4,-14.82,260.57],"fov":48,"up":{"from":[22.2,-14.11,262.79],"at":[25.4,-14.82,260.57],"fov":48},"night":false},
+    {"id":"ladder_day","what":"up a ladder, all the way to the top","from":[95.73,4.15,-1.12],"at":[93.13,17.95,-7.92],"fov":66,"up":{"from":[95.73,4.15,-1.12],"at":[93.13,17.95,-7.92],"fov":62},"night":false},
+    {"id":"ladder_night","what":"from the gallery: a boy on his ladder","from":[131.91,9.32,1.5],"at":[93.13,16.95,7.92],"fov":34,"up":{"from":[131.91,9.32,1.5],"at":[93.13,16.95,7.92],"fov":40},"night":true},
+    {"id":"city","what":"out on the broad stairs by night: every roof, every courtyard, all the way down the hill","from":[-8.0,-10.4,253.5],"at":[-250,1,370],"fov":44,"up":{"from":[-8.0,-10.4,253.5],"at":[-250,4,380],"fov":44},"night":true},
     {"id":"night_low","what":"among the people, up at the lampstands and the fifteen steps","from":[120.91,4.35,5],"at":[72.06,16.95,-2],"fov":60,"up":{"from":[120.91,4.35,5],"at":[72.06,16.95,-2],"fov":58},"night":true}];
