@@ -16,6 +16,7 @@ KINDS = dict(woman=('woman', 3, None), oldwoman=('oldwoman', 3, None), woman_clo
     man_hood=('man', 39, 'hood'), oldman_hood=('oldman', 37, 'hood'), woman_night=('woman', 3, 'cloak'),
     man_carry=('oldman', 37, None), youth_carry=('youth', 40, None),          # (one hand up at what lies on his shoulder)
     youth_sit=('youth', 40, None),          # (asleep on a step, his head on his chest)
+    oldman_sit=('oldman', 37, None),
     man_lulav=('man', 39, 'mantle'), man_cloth_lulav=('man_cloth', 39, 'mantle'))          # (…_lulav: on his way up to Har HaBayis, a closed palm branch upright in the right hand, myrtle and willow low on it)
 class Shape:
     def __init__(s): s.P, s.S, s.C, s.M, s.T, s.N = [], [], [], [], [], []; s.n = 0

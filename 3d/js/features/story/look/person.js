@@ -100,7 +100,21 @@ export class Person {
         for (const [g, m] of [[this.g, this.meta], [this.caster && this.caster.geometry, this.shMeta]]) {
             const T = g && g.userData.tops; if (!T) continue; const [i0, n] = m.parts.gown, P = g.attributes.pos4, N = g.attributes.dn4, p = P.array, a = N.array, k = m.q / 100, u = g.userData, b = u.flat || (u.flat = p.slice(i0 * 4, (i0 + n) * 4)), K = T.length;
             for (let i = 0; i < n; i++) { const w = b[i * 4] > 0 ? W.L : W.R, j = i * 6, o = (i0 + i) * 4; let x = 0, y = 0, z = 0, nx = 0, ny = 0, nz = 0; for (let q = 0; q < K; q++) { const d = T[q].d, v = w[q]; x += d[j] * v; y += d[j + 1] * v; z += d[j + 2] * v; nx += d[j + 3] * v; ny += d[j + 4] * v; nz += d[j + 5] * v; } p[o] = b[i * 4] + x * k; p[o + 1] = b[i * 4 + 1] + y * k; p[o + 2] = b[i * 4 + 2] + z * k; a[o] = Math.max(-127, Math.min(127, nx * 1.27)); a[o + 1] = Math.max(-127, Math.min(127, ny * 1.27)); a[o + 2] = Math.max(-127, Math.min(127, nz * 1.27)); }
+            this.clear(g, m, i0, n);
             P.needsUpdate = N.needsUpdate = true;          // (no ranges: the face writes into the same two)
+        }
+    }
+    /** between two of those ways of holding them the cloth would lie in the arm: whatever of a sleeve is nearer to the arm than the skin is pushed out to just above it */
+    clear(g, m, i0, n) {
+        const R = m.armR; if (!R) return; const B = this.bones, P = g.attributes.pos4.array, u = g.userData, bi = g.attributes.skinIndex.array, bw = g.attributes.skinWeight.array, q = m.q * 100, x0 = m.J.arm[0] * .01;
+        const Z = u.sleeve || (u.sleeve = (() => { const l = []; for (let i = 0; i < n; i++) { const e = Math.min(1, Math.max(0, (Math.abs(u.flat[i * 4]) / q - x0 + .07) / .05)); if (e > 0) l.push([i0 + i, e, u.flat[i * 4] > 0 ? 0 : 1]); } return l; })());
+        this.obj.updateMatrixWorld(true); const names = m.bones, M = this.cM || (this.cM = names.map(() => new THREE.Matrix4())); names.forEach(([b], i) => { const o = B[b]; M[i].copy(o.matrixWorld).multiply(_m.makeTranslation(-o.userData.at.x, -o.userData.at.y, -o.userData.at.z)); });
+        const J = ["L", "R"].map(s => ["arm", "fore", "hand"].map(b => new THREE.Vector3().setFromMatrixPosition(B[b + s].matrixWorld)));
+        for (const [v, e, s] of Z) {
+            const o = v * 4, x = P[o] / q, y = P[o + 1] / q, z = P[o + 2] / q; let wx = 0, wy = 0, wz = 0, best = 0, bb = null; for (let j = 0; j < 4; j++) { const w = bw[o + j] / 255; if (!w) continue; const a = M[bi[o + j]].elements; wx += w * (a[0] * x + a[4] * y + a[8] * z + a[12]); wy += w * (a[1] * x + a[5] * y + a[9] * z + a[13]); wz += w * (a[2] * x + a[6] * y + a[10] * z + a[14]); if (w > best) { best = w; bb = a; } }
+            let dx = 0, dy = 0, dz = 0; for (let turn = 0; turn < 2; turn++) for (let k = 0; k < 2; k++) { const A = J[s][k], C = J[s][k + 1], ax = C.x - A.x, ay = C.y - A.y, az = C.z - A.z, t = Math.min(1, Math.max(0, ((wx + dx - A.x) * ax + (wy + dy - A.y) * ay + (wz + dz - A.z) * az) / (ax * ax + ay * ay + az * az))), r = R[k], i = Math.min(r.length - 2, Math.floor(t * (r.length - 1))), f = t * (r.length - 1) - i, want = r[i] + (r[i + 1] - r[i]) * f + .011, ex = wx + dx - A.x - ax * t, ey = wy + dy - A.y - ay * t, ez = wz + dz - A.z - az * t, d = Math.hypot(ex, ey, ez); if (d < want) { const h = (want - d) / (d + 1e-5); dx += ex * h; dy += ey * h; dz += ez * h; } }
+            if (!(dx || dy || dz)) continue; dx *= e; dy *= e; dz *= e; const l = 1 / (bb[0] ** 2 + bb[1] ** 2 + bb[2] ** 2), l1 = 1 / (bb[4] ** 2 + bb[5] ** 2 + bb[6] ** 2), l2 = 1 / (bb[8] ** 2 + bb[9] ** 2 + bb[10] ** 2);
+            P[o] += (dx * bb[0] + dy * bb[1] + dz * bb[2]) * l * q; P[o + 1] += (dx * bb[4] + dy * bb[5] + dz * bb[6]) * l1 * q; P[o + 2] += (dx * bb[8] + dy * bb[9] + dz * bb[10]) * l2 * q;
         }
     }
     /** as a cameraman would: the lamp that matters most to them is swung round them until it stands at least FILM.side degrees off the lens and FILM.high up. Only for people; the room keeps its true lamp. Call it once a frame, before drawing */
