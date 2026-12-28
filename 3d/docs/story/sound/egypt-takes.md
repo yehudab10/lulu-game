@@ -2,7 +2,7 @@
 
 79 lines (🔊 in `script/1-egypt.md`, de45d5836), each once, in two takes. **Nothing is recorded before the owner has read the script and the facts are checked.** After any change in the script this list is made anew.
 
-For both: *Quiet, close, real people in one small room, talking to each other and not to an audience. No music, no narrator, no accent, room to breathe between the lines: at least a second and a half.* Atara is said ah-TAH-rah, Noa NO-ah, Uri OO-ree, Meryt MEH-rit, Senbi SEN-bee.
+For both: *Quiet, close, real people in one small room, talking to each other and not to an audience. No music, no narrator, no accent, room to breathe between the lines: at least a second and a half.* Atara is said ah-TAH-rah, Noa NO-ah, Meryt MEH-rit, Senbi SEN-bee.
 
 Each person speaks in a block of their own, in the order of the story: that keeps the voice the same and is easy to cut. The words in brackets are not spoken.
 
