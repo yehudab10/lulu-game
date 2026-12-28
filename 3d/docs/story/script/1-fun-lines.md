@@ -2,7 +2,7 @@
 
 *For the sound session, the engine and the owner. What every toy does: [`1-fun.md`](1-fun.md), [`action.md`](action.md). Everything that isn't mentioned here stays word for word as it is in [`1-egypt-v2.md`](1-egypt-v2.md) and in `egypt2/script.js`.*
 
-- **119 recordings, 545 words.** Paser has 16 of them (one playing hears 15 at most) and Meryt 5. Whoever skips everything hears about 35.
+- **119 recordings, 545 words.** Paser has 16 of them (one playing hears 15 at most) and Meryt 5. Whoever skips everything hears about 45 of the new lines.
 - Lines marked **°** go first if that's too many.
 - A line in a toy has one row on a phone: at most 32 characters. **CAPITALS** = loud or heavy. "…" = a pause.
 - **Never the same line twice in a row.** Two reactions take turns. If somebody's still talking, the smaller line is dropped, not queued.
