@@ -43,14 +43,14 @@ export const EARS = {
             step(dt, S) {
                 hush -= dt; deep -= dt; wait -= dt; const k = Math.abs(at(S)), side = Math.sign(S.a) || 1, out = S.w * side; if (S.phase !== "climb" || S.up < 0.01 && !S.going) return;
                 if (k > 0.74 && out > 0 && deep <= 0) { deep = 1.3; wait = 0.3; M.say("creak-deep", 1, { pan: side * 0.85, rate: side > 0 ? 1.25 : 0.85 }); }
-                else if (k > 0.05 && wait <= 0 && (out > -0.05 || k > 0.4)) { const q = clamp((k - 0.05) / 0.65); wait = mix(0.46, 0.15, q ** 0.7); M.say(side > 0 ? "creak-right" : "creak-left", mix(0.14, 1, q ** 0.8), { pan: side * mix(0.6, 1, q), rate: 1 + 0.22 * q }); }
+                else if (k > 0.05 && wait <= 0 && (out > -0.05 || k > 0.4)) { const q = clamp((k - 0.05) / 0.65); wait = mix(0.46, 0.15, q ** 0.7); M.say(side > 0 ? "creak-right" : "creak-left", mix(0.14, 1, q ** 0.8) * (side > 0 ? 1.25 : 1), { pan: side * mix(0.6, 1, q), rate: 1 + 0.22 * q }); }
                 const f = Math.floor(S.foot); if (f !== foot && S.going) { foot = f; M.say("rung", 0.38, { pan: at(S) * 0.4, take: f % 4 }); }        // (his feet, one rung after the other)
                 if (Math.sign(S.sv) !== Math.sign(sv) && S.rim > 0.3 && S.water > 0.05 && hush <= 0) { hush = 0.22; M.say("jug-slosh", clamp(S.rim) ** 1.5 * 0.9, { pan: Math.sign(S.tip) * 0.5, rate: mix(1.15, 0.9, S.water) }); } sv = S.sv;
             },
             on(name, vol, E, S) {
                 const side = (S && S.side || 1) * 0.6; if (name === "cloth") { if (E.includes("swing")) return THROUGH; if (E.includes("bow")) { M.say("jug-gush", 0.75, { pan: 0.2, in: 0.25 }); M.say("row-turns", 0.6, { pan: 0.3, in: 0.7 }); return THROUGH; } return M.say("wetted", 0.8, { pan: side * 0.7 }); }
                 if (name === "tk") return E.includes("stop") ? (M.say("rung", 0.7), wait = Math.min(wait, 0.12), undefined) : M.say("rung", 0.45); if (name === "door") { M.say("ladder-slips", 1, { pan: side * 0.6 }); M.say("jug-gush", 0.95 * clamp(0.35 + (S.last || 0)), { pan: side, in: 0.28 }); return; }
-                if (name === "water") { if (E.includes("end")) return THROUGH; if (S.phase === "left") return M.say("jug-gush", 0.8, { pan: -0.2, hz: 2600 }); /* (behind her back, when she has gone) */ if (S.phase !== "climb") return; /* (the whole jug: that has been heard) */ const g = Math.max(0, vol - 0.25) / 3; return M.say("jug-spill", clamp(0.3 + g * 4), { pan: side, take: g > 0.11 ? 2 : g > 0.05 ? 1 : 0 }); } return THROUGH;
+                if (name === "water") { if (E.includes("end")) return THROUGH; if (S.phase === "left") return M.say("jug-gush", 0.8, { pan: -0.2, hz: 2600 }); /* (behind her back, when she has gone) */ if (S.phase !== "climb") return; /* (the whole jug: that has been heard) */ const g = Math.max(0, vol - 0.25) / 3; return M.say("jug-spill", clamp(0.45 + g * 5), { pan: side, take: g > 0.11 ? 2 : g > 0.05 ? 1 : 0 }); } return THROUGH;
             },
             more(E, S) { if (E.includes("drip")) M.say("jug-drip", 0.8, { pan: (S.side || 1) * 0.6 }); },
         };
@@ -102,7 +102,7 @@ export const EARS = {
         const torch = M.loop("guard-torch"), blaze = M.loop("blaze"), stream = M.loop("stream"); let feet = false, boot = 0.3, foot = 0, his = 0, breath = 0, was = 0, n = 0;
         return {
             step(dt, S) {
-                const up = p => clamp((S.gx - S.x) / 2.2, -1, 1) * p, inn = S.phase === "in"; stream.to(inn ? 0.1 : 0.55, { hz: 5000 }); torch.to(inn ? 0 : Math.max(S.look, S.phase === "seen" ? 1 : 0) * (S.phase === "seen" ? 1 : 0.8), { pan: up(0.9), tc: 0.08 }); blaze.to(inn ? 0.12 : 0.06 + 0.94 * S.glow, { hz: mix(900, 7000, S.glow), tc: 0.07 });
+                const up = p => clamp((S.gx - S.x) / 2.2, -1, 1) * p, inn = S.phase === "in"; stream.to(inn ? 0.1 : 0.55, { hz: 5000 }); torch.to(inn ? 0 : Math.max(S.look, S.phase === "seen" ? 1 : 0) * (S.phase === "seen" ? 1.8 : 1.5), { pan: up(0.9), tc: 0.08 }); blaze.to(inn ? 0.12 : 0.06 + 1.24 * S.glow, { hz: mix(900, 7000, S.glow), tc: 0.07 });
                 if (!S.look && !S.tell && S.phase === "bed") { if ((boot -= dt) <= 0) { boot = 0.60; M.say("step-boot", 1.15, { pan: up(1), take: n++ % 5 }); } } else boot = 0.35;
                 const v = Math.hypot(S.v, S.vx || 0); if (S.flat < 0.15 && v > 0.1 && !inn) { foot += v * dt; his += v * dt * 1.45; if (foot > (S.knee && n % 2 ? 0.30 : 0.42)) { foot = 0; if (!feet) M.say("gravel", 0.42, { rate: 0.95 }); } if (his > 0.42) { his = 0; if (!feet) M.say("gravel", S.knee ? 0.30 : 0.20, { rate: 1.25, pan: 0.25 }); } }
                 /* her breath: when somebody might see her it comes fast; flat on the ground she holds it, and lets it go when it's over */ const bad = S.look > 0.3 || S.glow > 0.35 || S.tell; breath -= dt; if (S.phase === "bed" && !bad && breath <= 0 && (was || S.heat > 0.15 || S.seen)) { breath = rnd(2.2, 3.2) + S.d * 0.05; M.say("breath-scared", was ? 0.75 : 0.45); was = 0; } if (S.heat > 0.3 && breath <= 0 && S.phase === "bed") { breath = 1.4; M.say("breath-scared", 0.4 + 0.6 * S.heat, { rate: 1.08 }); } if (bad && S.flat > 0.6) was = 1;
