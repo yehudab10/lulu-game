@@ -51,7 +51,7 @@ export function makeDrowse({ times = 7 } = {}) {
 export function makeFlour(G, { hold, sound, talk, facts, name, line, input }) {
     const obj = id => { const t = G.things.get(id); return t && t.obj; };
     /** Words that come under her work: [[after how many, who, line]] (bread: every loaf counts twice, once on, once off) */
-    const says = (b, said, n) => { for (const [q, w, t] of b.words || []) if (n >= q && !said.has(t) && !talk.asideText) { said.add(t); talk.aside(name(w), t, line(w, t)); return; } };
+    const says = (b, said, n) => { for (const [q, w, t] of b.words || []) if (n >= q && !said.has(t) && !talk.asideText) { said.add(t); if (G.act) G.act.line(G.sceneIs, w, t); talk.aside(name(w), t, line(w, t)); return; } };
     let lids = null; const lid = v => { if (!lids) { lids = document.createElement("div"); lids.id = "lids"; lids.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:1"; lids.innerHTML = "<i></i><i></i>"; [...lids.children].forEach((o, i) => { o.style.cssText = `position:absolute;left:-10%;width:120%;height:62%;background:#000;filter:blur(14px);${i ? "bottom" : "top"}:-6%`; }); document.body.append(lids); } lids.hidden = v >= 1; [...lids.children].forEach((o, i) => { o.style.transform = `translateY(${(i ? 1 : -1) * v * 100}%)`; }); };
     return {
         /** (a beat broke off: nothing of it stays on the glass) */ clear() { if (lids) lid(1); G.sorting = null; G.slow = 1; },

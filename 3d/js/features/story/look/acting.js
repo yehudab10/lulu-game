@@ -9,7 +9,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), wrap = a => Math.atan2(Math.s
 export const mix = s => Object.fromEntries((s || "").trim().split(/\s+/).filter(Boolean).map(q => { const [k, w] = q.split(":"); return [k, w === undefined ? 1 : +w]; }));
 const add = (a, b, k = 1) => { const o = { ...a }; for (const q in b) o[q] = Math.max(o[q] || 0, b[q] * k); return o; }, STILL = new Set(["stand", "floor", "kneel", "reach", "palm", "hold_up", "sit", null, undefined]);
 export function acting(G, table = {}) {
-    let at = null, prev = null, other = null; const fig = id => id === "her" ? G.her : G.folk.get(id), all = () => [["her", G.her], ...G.folk], row = (s, text) => { const S = table[s]; return S && (S.lines || []).find(r => text.startsWith(r[0])); };
+    let at = null, prev = null, other = null; const fig = id => id === "her" ? G.her : G.folk.get(id), all = () => [["her", G.her], ...G.folk], row = (s, text) => { const S = table[s]; return S && (S.lines || []).reduce((b, r) => text.startsWith(r[0]) && (!b || r[0].length > b[0].length) ? r : b, null); };
     /** the place of somebody's eyes, now */
     const eyes = f => { const a = f.p.actor; if (a && a.rig && a.rig.B) return () => a.rig.B.head.getWorldPosition(V()).add(V(0, .06 * a.k, 0)); return () => V(f.x, (f.y || 0) + 1.5, f.z); };
     function aim(f, to) {
@@ -28,7 +28,7 @@ export function acting(G, table = {}) {
         line(s, who, text) {
             if (s !== at) this.scene(s); const f = fig(who), r = row(s, text), do_ = (r && r[3]) || {}, here = (table[s] || {}).base || {}; if (prev !== who) { other = prev; prev = who; }
             const to = r && r[2] || (other && fig(other) ? other : who !== "her" ? "her" : Object.keys(here).find(k => k !== "her" && fig(k)));
-            for (const [id, g] of all()) { if (g === f) continue; const o = do_[id]; if (o !== undefined) { const [m, l] = o.split(">"); feel(g, m.trim() ? mix(m) : base(id)); look(g, l ? l.trim() : f && who); } else if (f && (id in here || id === to)) { feel(g, id === to ? add(base(id), { listening: 1 }, .6) : base(id)); look(g, who); } }
+            for (const [id, g] of all()) { if (g === f) continue; const o = do_[id]; if (o !== undefined) { const [m, l] = o.split(">"); feel(g, m.trim() ? mix(m) : base(id)); look(g, l ? l.trim() : f && who); } else if (base(id).asleep) feel(g, base(id)); /* (who sleeps doesn't hear it) */ else if (f && (id in here || id === to)) { feel(g, id === to ? add(base(id), { listening: 1 }, .6) : base(id)); look(g, who); } }
             if (f) { feel(f, r && r[1] ? mix(r[1]) : base(who)); look(f, to); }
         },
     };

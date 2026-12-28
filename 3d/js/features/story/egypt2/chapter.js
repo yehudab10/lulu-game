@@ -4,4 +4,5 @@ import first from "../egypt/chapter.js";
 import script from "./script.js";
 import { FROM } from "./from.js";
 import { music, sounds, made, rustle, steps, floors } from "./heard.js";
-export default { ...first, id: "egypt2", script, from: FROM, music, made, rustle, steps, floors, sounds: { ...first.sounds, ...sounds } };
+import acting from "../look/acting_egypt2.js";
+export default { ...first, acting, id: "egypt2", script, from: FROM, music, made, rustle, steps, floors, sounds: { ...first.sounds, ...sounds } };
