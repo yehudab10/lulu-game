@@ -45,6 +45,8 @@ export default {
 
 **What somebody has on** (`jerusalem/real.js › worn`; test `storyclothes`): tables by scene: HANDS (flour, oil, soot), HEADS (a cloth), TORN, OVER (`mantle`, `cloak`: files of their own, fetched when asked for). Beats: `{ tear: "her" }` = both hands at the neck, a hand's breadth, the sound `cloth-torn`, only standing; fact `torn_<who>`. `{ wear: "miri", as: "cloak" }` (without `as` = off). Under a cloak a carried thing is held with one hand, close.
 
+**How far, and up** (`camera.js`; test `storyskyward`): what a piece's `build` returns may hold `sight: [near, far]` (else 0.08 and 160 m) and `skyward: [{ in: [x0, z0, x1, z1], y?: [from, to], up: 0.98, draw: 0.52, toward: [x, z] }]`: where she stands there, the free camera can look up as far as `up` (radians, by hand), and if nobody touches it the look is drawn up to `draw` gently, and turned to `toward` when she stands still. A hand on it always wins. Elsewhere it's 0.35.
+
 **Several takes** (`sound.js › vary`): `sounds: { "door-slow": ["door-slow-1", "door-slow-2", "door-slow-3"] }` in `chapter.js`; scenes and beats go on saying `door-slow`. Never the same take twice running, each time a little higher or lower.
 
 **Footsteps** (`steps.js`; test `storysteps`): `steps: { stone: ["step-stone-1", …], "stone-bare": […] }` and `floors: { home: ["earth", { in: [x0, z0, x1, z1], is: "stone" }] }` in `chapter.js`. One step for each foot that comes down, of everybody with a name, softer farther off; `-bare` when they have no shoes on. The files of a piece's grounds are fetched with each of its scenes by themselves.

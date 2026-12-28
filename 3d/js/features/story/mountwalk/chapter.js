@@ -15,18 +15,18 @@ function people(list, ground, solids, cams) {
         const kid = rnd(s++) < 0.2; o.position.set(x, ground(x, z, y + 3), z); o.rotation.y = (face + (rnd(s++) - 0.5) * 70) * Math.PI / 180; o.scale.setScalar(kid ? 0.72 : 0.94 + rnd(s++) * 0.12); o.updateMatrix(); M.setMatrixAt(i, o.matrix); M.setColorAt(i++, c.set(["#b4714e", "#7f93a3", "#6f8a6a", "#c08a4a", "#d3c6a4", "#e4d8ba", "#efe6cf", "#9d9482"][(rnd(s++) * 8) | 0])); }
     M.castShadow = true; M.name = "people"; return M;
 }
+/** where one looks up (camera.js): out of the dark in the south; at the fifteen steps, where the wall hides it; in Nikanor's gate */
+const SKY = [{ in: [0, 100, 40, 142], y: [-1, 1], up: 0.8, draw: 0.35, toward: [6, 0] }, { in: [71, -8, 90, 8], up: 0.95, draw: 0.45, toward: [30, 0] }, { in: [60, -8, 71, 8], up: 0.98, draw: 0.52, toward: [20, 0] }];
 const piece = night => ({ files: ["shapes.glb", "mount.json"], *build({ piece: P, models }) {
     const T = models.mount.json, ground = standing(T.zones), spots = {}; yield; const glb = models.shapes; for (const m of [...glb.children]) { const place = m.name.split("__")[0]; if (night ? place === "plates" : place === "lamps") glb.remove(m); }
     glb.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; if (/dark|cloth/.test(m.name)) m.castShadow = false; } }); P.root.add(glb); yield; const solids = T.solids.filter(s => !(night ? /^plates/ : /^lampstand/).test(s.id)); P.root.add(people(night ? NIGHT : DAY, ground, solids, T.cams)); yield;
     // the smoke of the altar goes straight up, and no wind bends it (Avos 5:5); by night the bowls
     if (!night) { const h = 90, s = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.5, h, 10, 1, true).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ color: "#f3eee6", transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })); s.position.set(...T.at.at__smoke); P.root.add(s); }
     else for (let i = 1; i < 5; i++) for (let k = 0; k < 4; k++) { const a = Math.PI / 2 * (k + 0.5), f = new THREE.Mesh(new THREE.SphereGeometry(0.62, 8, 6).scale(1, 1.7, 1), new THREE.MeshBasicMaterial({ color: "#ffd27a" })), p = T.at["at__flame" + i]; f.position.set(p[0] + 1.25 * Math.cos(a), p[1] + 0.6, p[2] + 1.25 * Math.sin(a)); P.root.add(f); }
-    for (const s of T.spots) spots[s.id] = [s.x, s.z, s.facing, 0.05, s.y]; return { solids, spots, height: ground };
+    for (const s of T.spots) spots[s.id] = [s.x, s.z, s.facing, 0.05, s.y]; return { solids, spots, height: ground, /* one sees half a kilometre here */ sight: [0.12, 1400], skyward: SKY };
 } });
 export default {
     id: "mountwalk", folder: "mountwalk", title: "Har HaBayis, in gray", script, pieces: { mount: piece(false), night: piece(true) },
-    /** (one sees half a kilometre here; the stage's camera ends at 160 m) */
-    draw(r, s, c) { if (c.far < 1000) { c.near = 0.12; c.far = 1400; c.updateProjectionMatrix(); } r.render(s, c); },
     lights: {
         morning: { sky: "#b9cfe2", fog: [260, 1500], hemi: ["#cfdcec", "#b39f7a", 1.05], sun: ["#ffe3b4", 3.1, [14, 9, 6]] },
         dark: { sky: "#e9f0f4", fog: [60, 900], hemi: ["#6d675f", "#40372c", 0.75], sun: ["#ffe3b4", 2.4, [14, 9, 6]], lamps: [{ at: [18.5, -8.6, 236], color: "#ffb566", i: 8, range: 14, flicker: 0.25 }, { at: [18.5, -7, 212], color: "#ffb566", i: 6, range: 14, flicker: 0.25 }], exposure: 1.25 },
