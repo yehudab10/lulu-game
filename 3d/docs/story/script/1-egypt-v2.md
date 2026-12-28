@@ -13,7 +13,7 @@ Four readers who knew nothing got only what one sees, hears and reads: one the c
 The first one couldn't say, from the game alone: that these people were slaves · what "tonight" is · who Moshe is · that Meryt is Egyptian · that the lamb is going to be killed (Atara knew, the player didn't) · what Meryt is asking her · that somebody is going to die that night, and who · what the blood is for · that Paser is dead.
 The last one could say all of it. They also found what the others had missed: some things were only said if the player says a lot. Whoever says little believed Paser would have lived if he'd stayed; and Uri answered a question nobody had asked. So now everybody hears "I know your door's only for your people." and "We have to kill him, Noa." After these last changes nobody has read it cold again.
 
-What the last reader still didn't know, and what stays that way: who Yosef is, why the oldest child, where their own land lies. "Where this comes from" in the ❚❚ menu tells it.
+What the last reader still didn't know, and what stays that way: who Yosef is, why the oldest child, where their own land lies. "Where this comes from" in the ❚❚ menu says where one can read it.
 
 ## What a player understands after each scene
 
@@ -44,6 +44,11 @@ Ten lines, at the start of 1 and 2, when Meryt first appears, before the neighbo
 - `knock`: **an old mistake is out:** whoever opened the door heard Meryt say "Go back to sleep" first. Meryt has a new line before she asks.
 - `awake`: Grandpa's last line is gone; he holds the stone up and says nothing.
 - `cast` has `lulu`: a name for the glass, nobody one sees.
+
+## "Where this comes from": two lines more
+
+- Scene 2: "The frogs, in the houses and in the dough (Shemos 7:28–29)."
+- Scene 3: "That they had worked for so long without pay, as a claim made later (Sanhedrin 91a)."
 
 ## Music and sounds
 
