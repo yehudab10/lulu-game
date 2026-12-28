@@ -35,8 +35,10 @@ export class Face {
         for (const q in sh) if (q !== "jaw") v[q] = sh[q] * Math.min(1, .35 + k); const shut = (sh.press || 0) > .3 ? .25 : 1; v.jaw = shut * k * (.20 + .75 * (sh.jaw ?? .25)) * 1.05; return v;
     }
     get talking() { return !!this.say_; }
+    /** her cheek lies flat on a wall (inthewall.js), 0 … 1. Straight away, whatever the mood */
+    flatten(s, x) { (this.flat || (this.flat = {}))["flat" + s] = x; }
     update(dt) {
-        const w = {}, M = this.moodW, k = 1 - Math.exp(-dt * (this.quick || 4.5)); for (const q of new Set([...Object.keys(M), ...Object.keys(this.mood)])) { M[q] = (M[q] || 0) + ((this.mood[q] || 0) - (M[q] || 0)) * k; if (this.w[q] !== undefined) w[q] = M[q]; }
+        const w = {}, M = this.moodW, k = 1 - Math.exp(-dt * (this.quick || 4.5)); for (const q of new Set([...Object.keys(M), ...Object.keys(this.mood)])) { M[q] = (M[q] || 0) + ((this.mood[q] || 0) - (M[q] || 0)) * k; if (this.w[q] !== undefined) w[q] = M[q]; } if (this.flat) for (const q in this.flat) if (this.w[q] !== undefined) w[q] = this.flat[q];
         // speech: the next shape is already on its way
         let vis = {}; if (this.say_ && this.say_.voice) vis = this.voiced(this.say_, dt); else if (this.say_) { const s = this.say_; s.t += dt; while (s.i < s.L.length && s.t > s.L[s.i][0]) { s.t -= s.L[s.i][0]; s.i++; } if (s.i >= s.L.length) this.say_ = null; else { vis = { ...s.L[s.i][1] }; const n = s.L[s.i + 1]; if (n) for (const q in n[1]) vis[q] = (vis[q] || 0) * .65 + n[1][q] * .35; } } const kv = 1 - Math.exp(-dt * 20); for (const q of new Set([...Object.keys(this.fx), ...Object.keys(vis)])) { this.fx[q] = (this.fx[q] || 0) + ((vis[q] || 0) - (this.fx[q] || 0)) * kv; w[q] = (w[q] || 0) + this.fx[q] * .85; } this.energy += ((this.say_ ? 1 : 0) - this.energy) * k; if (this.say_) w.press = Math.max((M.press || 0) * .4, this.fx.press || 0);
         // eyes: hold, then jump

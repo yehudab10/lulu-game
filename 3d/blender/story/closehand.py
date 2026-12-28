@@ -9,7 +9,11 @@ from scipy.ndimage import gaussian_filter, distance_transform_edt
 F = np.float32; NAME = dict(thumb=1, index=2, middle=3, ring=4, little=5); SIZE = 1024
 WHO = dict(shappira=dict(m=dict(age=8.0, sex=0, weight=.05, mix=(.66, .22, .12)), long=13.4, fore=20.5, seed=3, years=0., dust=.35, parts={'armslegs/l-hand-fingers-diameter-decr': .15}),
            shappira17=dict(m=dict(age=18.0, sex=0, weight=-.40, muscle=.05, mix=(.66, .22, .12)), long=17.0, fore=24.5, seed=5, years=.35, dust=.75, parts={}))
-hexc = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); SKIN, DEEP, RED = hexc('#b98862'), hexc('#805038'), hexc('#a5554a')
+hexc = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); TONE = dict(zion=('#b98862', '#805038', '#a5554a'), nile=('#a8754f', '#70442e', '#94493a'), nile2=('#99684a', '#643d2a', '#8a4335'), nile3=('#8c5c3f', '#593624', '#803d2f')); SKIN, DEEP, RED = map(hexc, TONE['zion'])
+# the hands in the wall (Egypt): Atara's (29, she works), Paser's (10), and his mother's, who burnt herself on a pot
+WHO.update(atara=dict(m=dict(age=29., sex=0, weight=-.15, muscle=.1, mix=(.62, .24, .14)), long=17.4, fore=24.0, seed=11, years=.45, dust=.45, tone='nile', parts={}),
+           senbi=dict(m=dict(age=9.5, sex=1, weight=-.1, mix=(.55, .32, .13)), long=14.2, fore=20.0, seed=17, years=0., dust=.75, tone='nile2', parts={}),
+           meryt=dict(m=dict(age=34., sex=0, weight=-.40, muscle=.1, mix=(.55, .32, .13)), long=17.8, fore=24.6, seed=23, years=.75, dust=.30, tone='nile3', burn=1, parts={}))
 unit = lambda q: q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-9)
 def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def weights(n):
@@ -18,7 +22,8 @@ def weights(n):
         for j in (1, 2, 3): R[f + str(j)] = g(f'finger{i}-{j}')
     return R
 def build(who, out):
-    S = WHO[who]; B = mh.base(); X = mh.shape({**S['m'], 'parts': S['parts']}); n = len(X); W = weights(n); at = lambda g: X[np.unique(B.F[B.G == g])].mean(0)
+    global SKIN, DEEP, RED
+    S = WHO[who]; SKIN, DEEP, RED = map(hexc, TONE[S.get('tone', 'zion')]); B = mh.base(); X = mh.shape({**S['m'], 'parts': S['parts']}); n = len(X); W = weights(n); at = lambda g: X[np.unique(B.F[B.G == g])].mean(0)
     J = {f: np.array([at(f'joint-l-finger-{i}-{j}') for j in (1, 2, 3, 4)]) for f, i in NAME.items()}; w0, el = at('joint-l-hand'), at('joint-l-elbow')
     # her own frame: the hand hangs, the palm looks to −x
     y = w0 - J['middle'][0]; y /= np.linalg.norm(y); z = J['index'][0] - J['little'][0]; z -= y * (z @ y); z /= np.linalg.norm(z); R = np.stack([np.cross(y, z), y, z]); L = np.linalg.norm(J['middle'][0] - w0) + np.linalg.norm(np.diff(J['middle'], axis=0), axis=1).sum(); s = S['long'] / L
@@ -105,6 +110,8 @@ def paint(S, J, P, N, W, hit):
     vein = np.zeros(sh)                                                           # what runs under the skin of the inner wrist and the back: hardly there
     for pts in ([(Z(.75), 6 * k), (Z(.62), 2.5 * k), (Z(.55), -1.0 * k)], [(Z(.2), 7 * k), (Z(.36), 3 * k), (Z(.5), .8 * k), (Z(.42), -1.4 * k)], [(Z(.9), 9 * k), (Z(.75), 6 * k)]): d_ = cKDTree(spline(pts)).query((X2 + w_ * 1.6).reshape(-1, 2), workers=2)[0].reshape(sh); vein = np.maximum(vein, np.exp(-(d_ / (.13 * k)) ** 2) * palm)
     mix(np.array([.47, .47, .44]), .16 * vein)
+    if S.get('burn'):          # from the rim of a pot, a few days old, dry and brown: a crooked streak across the back of the hand below the first two fingers, dark and tight, red round it, pale where new skin comes from the edge
+        q = J['index'][0] * .62 + J['middle'][0] * .38 + [0, 1.9 * k, 0]; D = P - q; a_ = .42; u = D[..., 2] * np.cos(a_) + D[..., 1] * np.sin(a_); v_ = -D[..., 2] * np.sin(a_) + D[..., 1] * np.cos(a_) + .10 * u * u / k; r = np.hypot(u / (2.1 * k), v_ / (.46 * k)) + .34 * noise(P, 2.6 / k, 31) + .08 * fine; b = smooth(.15, .55, N[..., 0]) * (np.abs(D[..., 0]) < 2.4 * k); mix(np.array([.58, .30, .23]), .50 * b * smooth(1.95, .85, r)); mix(np.array([.66, .45, .36]), .30 * b * np.exp(-((r - 1.0) / .16) ** 2)); core = b * smooth(1.02, .62, r); mix(np.array([.40, .235, .17]), .74 * core); mix(np.array([.52, .33, .25]), .55 * core * np.clip(noise(P, 5. / k, 33), 0, 1)); h += .30 * b * np.exp(-((r - .98) / .13) ** 2) - .20 * core + .16 * core * noise(P, 6. / k, 35, 2); gl = gl + (.62 - gl) * core * .8; lines *= 1 - core
     d = noise(P, 1.7 / k, 12) * .6 + noise(P, 6. / k, 13, 2) * .5; mix(np.array([.70, .60, .46]), S['dust'] * np.clip(.18 + .55 * d, 0, .6) * (.35 + .65 * palm)); mix(DEEP * .7, S['dust'] * .16 * groove)          # the ground she plays on
     col *= (1 + .035 * fine + .02 * noise(P, 30. / k, 21, 1))[..., None]; ao = np.clip(1 - .24 * groove - .18 * soft - .10 * lines, 0, 1); gl = gl - .10 * np.clip(d, 0, 1) * S['dust']; return np.clip(col, 0, 1), np.clip(.62 + .30 * h, 0, 1), ao, np.clip(gl, 0, 1)
 if __name__ == '__main__':
