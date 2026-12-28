@@ -2,7 +2,8 @@
 // `&map=jerusalem2`. The first telling stays playable until this one is whole.
 import first from "../jerusalem/chapter.js";
 import script from "./script.js";
+import { music, sounds, made, rustle, steps, beds } from "./heard.js";
 export default {
-    ...first, id: "jerusalem2", script,
+    ...first, id: "jerusalem2", script, music, made, rustle, steps, sounds: { ...first.sounds, ...sounds }, beds: { ...first.beds, ...beds },
     real: { ...first.real, scenes: { ...first.real.scenes, knocking: "siege" } },
 };

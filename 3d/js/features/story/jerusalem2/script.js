@@ -3,10 +3,11 @@
 import first from "../jerusalem/script.js";
 import { good } from "./good.js";
 import { after } from "./after.js";
+import { heard } from "./heard.js";
 const { father, mother, mama, miriam, ...rest } = first.cast;
 export default {
     first: "flour", her: first.her,
     cast: { ...rest, father: { ...father, name: "Abba" }, mother: { ...mother, name: "Ima" }, mama: { ...mama, name: "Ima" }, miriam: { ...miriam, hang: 3.2 }, lulu: { name: "Lulu" }, roofman: { name: "A man on the roof" }, two2: { ...first.cast.two2, name: "A man outside" }, oldman: { ...first.cast.oldman, name: "The old man" } },
     things: { ...first.things, leaf: { name: "a leaf" } },
-    scenes: { ...good, ...after },
+    scenes: heard({ ...good, ...after }),
 };
