@@ -340,7 +340,7 @@ add
     "Rain on Sukkos was a bad sign. It was like a servant who comes to pour a drink for his master and gets the jug in his face (Sukkah 2:9; Taanis 1:1).",
     "A visitor from Athens who tries riddles on people in Jerusalem and always loses: the midrash has many of these (Eichah Rabbah 1:5–13). The cheese and the eggs, the salt, the mortar and the thread of sand are from there.",
     "Children did play with a live grasshopper. Rabbi Yehudah says so, and if it dies, the child holds a eulogy for it (Shabbos 9:7; 90b). Real eulogies aren't held in the middle of the festival (Orach Chaim 547:1).",
-    "No sheep or goats were raised in the settled land, only out in the desert, and no hens in Jerusalem (Bava Kama 79b). Elazar's uncle lives out there.",
+    "No sheep or goats were raised in the settled land, only out in the desert, where Elazar's uncle lives. And no hens in Jerusalem (Bava Kama 79b).",
     "Girls threw a ball from hand to hand (Koheles Rabbah 12:11), and women rolled nuts (Eruvin 104a).",
     "Which boy still counts as too small to go up? Beis Shammai say: one who can't ride there on his father's shoulders (Chagigah 1:1).",
     "Did they cover their heads? Men sometimes did and sometimes didn't, women always, and boys never, says the Gemara (Nedarim 30b). What religious men and boys do today grew later: \"Cover your head, so that the fear of Heaven will be on you\" (Shabbos 156b).",
