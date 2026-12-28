@@ -41,7 +41,12 @@ A serious game inside the game. One small thing has been passed from mother to d
 8. **Chapter 5 has extra lines:** no camp, train, ghetto wall, gas, oven or selection as a playable place; no counting; shoes, clothes, bags and hair never empty, left behind, alone in a picture, in rows or in a heap (a shoe is always on a foot or in a hand, here and in the way chapter 5 is echoed at home); no choice that suggests that whoever was clever or brave enough lived (survival was mostly chance, and the chapter lets that be felt); no real survivor's or victim's name for an invented person; nothing that can be won. First ONE page of outline, which the owner reads; the full script only after their yes; built last. It is read by a historian of that country, a rabbi and, if one is willing, a survivor or a survivor's child before it goes public.
 9. **What is true is true.** Every fact shown is in the facts file with its source. What is invented (our family) says so at the end of a chapter, with where to read more.
 10. **People read it before players do.** The owner first; then, before it goes public, a historian and a rabbi, whom the owner asks. An agent is not that reader and says so.
+<<<<<<< HEAD
 11. **Every Jewish man and boy has his head covered, in every chapter** (the owner, 2026-12-27: "nothing crazy, just enough that it looks like they're somewhat religious"). Plainly, and as people of that place wore it. In Egypt a small linen cap or a wound cloth. It isn't talked about.
+=======
+11. **Every Jewish man and boy has his head covered, in every chapter** (the owner, 2026-12-27: "nothing crazy, just enough that it looks like they're somewhat religious"). Plainly, seen as a covering from every side, and as people of that place wore it. In Egypt a small linen cap or a wound cloth. It isn't talked about.
+12. **What we show comes from the sources** (the owner, 2026-12-27/28): Torah, Gemara, Midrash and the Mefarshim (Rashi, Ramban, Ibn Ezra, Chizkuni, Sforno, Ohr HaChaim, Kli Yakar and so on); for the later chapters also what Jews of the time wrote themselves (chronicles, responsa, letters, kinnos). Opened, not remembered; with the exact place; where opinions differ, it says so. The page "Where this comes from" lists them scene by scene, and what is ours beside them. Names are names of that time and place.
+>>>>>>> origin/main
 
 It should also be good: funny where people are funny, warm, and playable with two thumbs. A lesson is not a game.
 

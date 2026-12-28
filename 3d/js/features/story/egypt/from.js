@@ -1,6 +1,13 @@
-// features/story/egypt/from.js — "Where this comes from" (❚❚ menu): what is told in the sources and what is ours, scene by scene, each only once it has been played. The words of the script (docs/story/script/1-egypt.md); numbers checked in docs/story/facts/1-egypt-sources.md. No quotations.
+// features/story/egypt/from.js — "Where this comes from" (❚❚ menu): what is told in the sources and what is ours, scene by scene, each only once it has been played. The words of the script (docs/story/script/1-egypt.md); numbers checked in docs/story/facts/1-egypt-sources.md, the names in names-and-stone.md. No quotations.
 // after = the last piece of that scene: then its page is there.
 export const FROM = [
+    { after: "tomorrow", title: "The names", from: [
+        "Atara, from a family that came down to Egypt (Divrei Hayamim I 2:26; 2:9; Bereishis 46:12).",
+        "Uri (Shemos 31:2).",
+        "Noa (Bamidbar 26:33).",
+        "That Israel kept their names in Egypt: a midrash (Vayikra Rabbah 32:5).",
+        "Meryt and Paser are Egyptian names of about that time.",
+    ], ours: "That these people had them. The Atara, Uri and Noa of the Tanach are others, who only share the name." },
     { after: "tomorrow", title: "1. Tomorrow", from: [
         "A lamb for every house, kept four days (Shemos 12:3–6).",
         "Tied to the bed (Tur, Orach Chaim 430).",
@@ -30,7 +37,7 @@ export const FROM = [
         "Nothing left till morning (12:10).",
         "The women who brought fish and warm water out to the field (Sotah 11b).",
         "The mirrors (Rashi on Shemos 38:8).",
-    ], ours: "Everything they say to each other; that Chanan does it because the lamb knows him." },
+    ], ours: "Everything they say to each other; that Uri does it because the lamb knows him." },
     { after: "awake", title: "6. Everybody stands", from: [
         "An old man who can't eat even an olive's worth isn't counted in (Rashi on Shemos 12:4).",
         "Roasted, with flat bread and bitter herbs; belts on, shoes on, a stick in the hand, in haste (Shemos 12:8, 11).",
@@ -44,7 +51,7 @@ export const FROM = [
         "Egyptians who were afraid brought their eldest to a Jew that night and asked him to let the boy sleep there; it didn't help (Shemos Rabbah 18:2).",
         "A great cry, no house without one (Shemos 11:6, 12:30).",
         "No dog against the children of Israel (11:7), though dogs bark after midnight (Chizkuni there).",
-    ], ours: "Meryt, Senbi, that she takes him home again before midnight, the lentils, the stone." },
+    ], ours: "Meryt, Paser, that she takes him home again before midnight, the lentils, the stone." },
     { after: "last", title: "8. Out", from: [
         "Nobody out before morning (Shemos 12:22).",
         "The Egyptians, urging them to go (12:33).",
