@@ -2,7 +2,20 @@
 
 *For the sound session, the engine and the owner. What every toy does: [`1-fun.md`](1-fun.md), [`action.md`](action.md). Everything that isn't mentioned here stays word for word as it is in [`1-egypt-v2.md`](1-egypt-v2.md) and in `egypt2/script.js`.*
 
-- **119 recordings, 545 words.** Paser has 16 of them (one playing hears 15 at most) and Meryt 5. Whoever skips everything hears about 45 of the new lines.
+## Changed since 45f8857ef
+
+*Numbers stay as they were; new lines have the next free number.*
+
+| | |
+|---|---|
+| **New** | W29 (Paser), W30 (Noa), between W15 and W16 |
+| **Out** | F11, R5 |
+| **Same words, played differently** | R6 (comes as soon as she has her) · R7 to R9 (much later on the road, after a long walk without a word) · T3 (her hand in the hole, not her whole arm) · the hand that night (the hands meet inside the wall) |
+| **Speak again** | nothing |
+
+---
+
+- **119 recordings, 546 words.** Paser has 17 of them (one playing hears 16 at most) and Meryt 5. Whoever skips everything hears about 45 of the new lines.
 - Lines marked **°** go first if that's too many.
 - A line in a toy has one row on a phone: at most 32 characters. **CAPITALS** = loud or heavy. "…" = a pause.
 - **Never the same line twice in a row.** Two reactions take turns. If somebody's still talking, the smaller line is dropped, not queued.
@@ -40,6 +53,8 @@
 | W13 | NOA | Pull, Mama! PULL! | `caught`, she isn't pressing | shout |
 | W14 | PASER | I was scratching my nose. | `bluffed` | innocent |
 | W15 | PASER | He's LICKING me! …No, let him. | `wet`, the lamb's found his arm | squeal, then it's rather nice |
+| W29 | PASER | My father says it's nothing. | the 2nd time she's got his arm: he isn't pulling. His hand is on the lamb's head | he has asked what the lamb's for. As if it had nothing to do with him |
+| W30 | NOA | WHAT'S nothing? | after W29 | he doesn't answer; his arm's gone (`slips`) |
 | W16 | ATARA | What's in my EAR? | `ear` | |
 | W17 | PASER | Straw. | after W16 | helpful |
 | W18 | PASER | …Are you still there? | she does nothing for a while | smaller; he doesn't want it to be over |
@@ -59,6 +74,7 @@
 | W27 | NOA | Whose hand was that? | the brick's back in | |
 | W28 | ATARA | Nobody's. | after W27 | rubbing her arm. She's still smiling |
 
+- **W29** is quiet on purpose, in the middle of the fun, and nobody explains it. On Wednesday one hears through the wall what it was about.
 - **For the engine:** the first catch has to hold until W11 is said (about 4 s, now 2.4). `bye` needs about 5 s for W24 to W26 before the `brick`.
 - Crust, fig, stick, `early`, `lunge`, `half`: no line. He giggles, or one hears him breathe. If he said something every time, one would stop listening to him.
 - W22, W23 and W25 are what everybody should remember who has played this. If only one thing in the whole toy can be polished, it's this end.
@@ -77,11 +93,12 @@
 | F8 | GRANDPA | Now he doesn't know anything. | there's straw in the other fist | content, to the lamb |
 | F9 | ATARA | They're both EMPTY! | in neither | outraged |
 | F10 | GRANDPA | That was practice. | after F9 | not a flicker |
-| F11 | GRANDPA | …Best of three. | right, 1st | |
 | F12 | GRANDPA | The lamb told you. | right, 2nd | insulted, to the lamb |
 | F13 | NOA | SANDALS, Grandpa! | right, 3rd | triumph |
 | F14 | GRANDPA | Sure. Tomorrow. | after F13; the lamb gets up and comes | lies down again |
 | F15 | GRANDPA | Hurry up. My arms are eighty. | she does nothing | fists sinking |
+
+*Right for the first time: no line. He looks at the stone in his open hand, shuts both fists, and is much faster from now on.*
 
 ### Hiding
 
@@ -171,13 +188,13 @@ It comes at the end of the day, when she goes in to make supper (D15). Once on t
 |---|---|---|---|---|
 | T1 | LULU | This is the day. Moshe says it's tonight. | `tomorrow` begins | quieter than on Monday |
 | T2 | URI | There's not a scratch on him. | `rope`, before he picks the lamb up | to everybody; nobody has asked |
-| T3 | NOA | He's not playing. | `bread`, first light: she's lying on the floor, her arm in the wall up to the shoulder | puzzled, a bit cross. **Atara doesn't answer** |
+| T3 | NOA | He's not playing. | `bread`, first light: she's lying on the floor, her hand in the hole; it's in the wall, not through it, and she isn't touching anything | puzzled, a bit cross. **Atara doesn't answer** |
 
 **Without words:**
 
 - **`rope`:** Atara crouches and holds her hand out, as on Monday. He comes at once.
 - **`cloth`:** Noa's gone. She's under the same basket. No giggle; the end of the rope is sticking out. Hold = a hand under the edge, until a small one takes it.
-- **The hand that night** (after `awake`, before the knock): the brick scrapes. His hand comes in, open. Hold, and he doesn't grab. He holds on as long as she does. He has nothing in it for her. When she lets go, it stays there a moment longer. No line, no whisper, no name, on either side; no music.
+- **The hand that night** (after `awake`, before the knock): the brick scrapes. His hand is in the hole, open. Hold, and hers goes in, too; they meet **inside the wall**, his never comes out on our side. He doesn't grab. He holds on as long as she does. He has nothing in it for her. When she lets go, it stays there a moment longer. No line, no whisper, no name, on either side; no music.
 
 **The crowd, and Noa's hand** (start of `road`; 45 seconds, no jokes)
 
@@ -187,12 +204,13 @@ It comes at the end of the day, when she goes in to make supper (D15). Once on t
 | R2 | ATARA | Noa! …NOA! | after R1 | the second one is another voice |
 | R3 | ATARA | Let me through. Let me THROUGH! | she's pushed back | |
 | R4° | A STRANGER | Is this one yours? | she can't get through: he carries Noa back | in a hurry, not unkind |
-| R5 | NOA | It wasn't him. | Atara has her | out of breath. She thinks he's still at home |
-| R6 | ATARA | Hold on to my belt. | after R5 | no voice left; ties the end round her wrist |
+| R6 | ATARA | Hold on to my belt. | she has her. Behind them a strange boy goes by with a straw in his mouth; Noa looks after him and says nothing | no voice left; ties the end round her wrist |
 
 *Then Grandpa, who has waited: "Good. So I'm not the slowest." (have it). If she did badly, he's in one sandal, the left. Nobody mentions it.*
 
-**Two fists** (`road`, after "But he was teaching me to whistle." and a long bit of walking)
+The Egyptians who push aren't cheerful and aren't cruel: they're burying their children today (Bamidbar 33:4).
+
+**Two fists** (`road`, much later. After "But he was teaching me to whistle." they walk for a long time, at least half a minute, and nobody says a word)
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
@@ -254,8 +272,8 @@ Whoever skips everything. Seconds are guesses, measured against the times in [`f
 | `rope`, `cloth` | the hand held out; the basket | +0:20 |
 | after `awake` | his hand | +0:25 |
 | `bread` | T3 | +0:08 |
-| `road` | the crowd +0:30 (it replaces "Go with the others"), two fists +0:12 | +0:42 |
-| | **together** | **+0:42** |
+| `road` | the crowd +0:30 (it replaces "Go with the others"), the long walk without a word and the two fists +0:25 | +0:55 |
+| | **together** | **+0:55** |
 
 If the clock says more than a minute, the fists on Monday go off the straight way first (−0:20): Grandpa then only calls F1 after her as she passes.
 
@@ -268,5 +286,7 @@ If the clock says more than a minute, the fists on Monday go off the straight wa
 - **The day after tomorrow:** they knew the day beforehand: the lamb from the tenth, eaten on the night after the fourteenth (Shemos 12:3, 6, 8; opened). Monday the twelfth: `1-fun.md`.
 - **"That's how it STARTED!":** the frogs went into the houses, the beds and the dough, and afterward stayed only in the river (Shemos 7:28–29, 8:5). And it did start with one: "at first it was one frog" (Sanhedrin 67b; Rashi on 8:2). All opened.
 - **The onions:** Bamidbar 11:5 (opened). **"Good afternoon", through her teeth:** they weren't able to say a word (Tur, Orach Chaim 430; see `action.md`).
+- **"My father says it's nothing.":** the firstborn asked on Shabbos what the lambs were for, were told, and went to their fathers, who wouldn't listen (Tosafos, Shabbos 87b). That Paser was one of them: ours.
+- **Hands inside the wall:** the thickness of a wall counts as inside (Mishnah Pesachim 7:12; opened). See `1-fun.md`.
 - **"Three months":** `1-fun.md`. **Six months without work:** Rosh Hashanah 11a (`1-egypt.md`).
 - **Ours:** everything they say; the frog that's the nice one, the brick bed, the broom, the man with too many onions.

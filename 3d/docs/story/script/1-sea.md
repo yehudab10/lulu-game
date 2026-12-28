@@ -6,7 +6,7 @@
 
 ## Scene by scene
 
-**1. Pretty stones (0:55).** *First:* Noa's two hands, full of wet, shiny stones. "A week later." A beach, evening, flat bread, Grandpa with his feet up. Noa puts stones in Atara's palm: hold = open your hand, and see which one spins. A neighbor guards a bundle. "What's in there?" "It's for after." Then the stones on the ground begin to tremble. Behind the camp the whole horizon is moving. Noa drops them all but the chipped one.
+**1. Pretty stones (0:55).** *First:* Noa's two hands, full of wet, shiny stones. "A week later." A beach, evening, flat bread, Grandpa with his feet up. Noa puts stones in Atara's palm: hold = open your hand, and see which one spins. A neighbor guards a bundle. "What's in there?" "It's for after." Then the stones on the ground begin to tremble. Behind the camp the whole horizon is moving, with small flags over it that go up and down. Noa drops them all but the chipped one.
 
 **2. Where's Grandpa? (0:50).** *First:* backs. Four crowds, shouting: back to Egypt, fight, scream at them, into the water. Thumb = through, hold = Noa's hand. People pull at Atara. "Come back with us. You had a good neighbor, didn't you?" Grandpa is sitting at the very edge, feet in the sea. "I'm only seeing how cold it is."
 
@@ -29,10 +29,10 @@
 
 **8. Under the water (0:55).** *First:* the way goes in under the sea; firelight runs over the ceiling. It's narrow, and the baby screams. **Hold = her hand into the wall.** She feels around, as she did behind the brick. A pomegranate. Red juice on a tiny chin, and it's quiet. Nobody explains.
 
-**9. Up and out (0:30).** *First:* a gray strip, morning. Far behind, a red glow, thunder, shouting. Hold = Noa's face against her. A long roar. Then nothing.
+**9. Up and out (0:30).** *First:* a gray strip, morning. Far behind, a red glow, thunder, shouting. The small flags stand black against the glow, the ones that gave the orders. One goes, then the next one, then all of them. Nothing else is seen. Hold = Noa's face against her. A long roar. Then nothing.
 
-**10. THE QUIET (1:15, or longer).** *First:* flat, clear water, first sun, an empty beach. Everybody stares at it: maybe they came up somewhere else. Nobody comes.
-- A man cheers. **Atara sits down by the water and talks to Meryt, as she did in the dark.** The player says it: "Wash them • till the water's clear." She doesn't get any further.
+**10. THE QUIET (1:15, or longer).** *First:* flat, clear water, first sun. Everybody stares at it: maybe they came up somewhere else. Nobody comes. Then one of the grown-ups looks along the shore, far off, and stops; then another. **We see only their faces, never what they see.** Uri turns Noa round by the shoulders, and the picture turns with her, back to the water.
+- A man cheers. He's right to, and nobody looks at him as if he weren't. **Atara sits down by the water and talks to Meryt, as she did in the dark.** The player says it: "Wash them • till the water's clear." She doesn't get any further.
 - Noa brings Grandpa the chipped stone. "It's broken." · "So what? Look at it go."
 - It's still spinning when the baby lifts his head out of the basket. Then Grandpa stands up. By himself. ("Why do I have to stand?") He was one of the babies they hid. He doesn't say what he sees.
 - "For after": the neighbor unties her bundle. A timbrel. One, then hundreds, then, far off, a great many men drawing breath. **Black, before the first word.**
@@ -45,7 +45,7 @@
 - **`last`:** stays up to the whistle and Noa's hand. The spinning stone and Lulu's sentence move to the end. −0:35.
 - **The dough** is flat bread by now, baked at the first stop.
 - **Net: about +8 minutes.** "A week later" is a place to stop and come back.
-- **The first telling** ends as before. New sources go on "Where this comes from".
+- **The first telling** ends as before. New sources go on "Where this comes from". Two sentences stand there word for word: **"The Torah says they saw the Egyptians dead on the shore (Shemos 14:30). We look away, because children play this."** And: **"The women went out with timbrels and answered (15:20–21). We don't voice it."**
 
 ## What it asks for
 
@@ -67,7 +67,7 @@
 | Something *gives* her the fruit | A fruit just lying there. She takes it out of the water |
 | "Look up!", a swell of music | Walls one only sees in passing |
 | Uri or Grandpa joking about the wall | Uri not looking. He's a bricklayer |
-| The army going down, one scream | A roar like any wave |
+| The army going down, one scream; anybody dead on the shore, even far off | A roar like any wave; acting as if there were nothing to see |
 | Atara mourning the army, or lecturing the man who cheers | Atara cheering. She misses one neighbor |
 | Any word of the song; a woman or girl singing | Ending on the stone alone, without the timbrels |
 | Wet clothes that cling; strangers pressed together | Dry people after water up to the chin |

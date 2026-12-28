@@ -2,7 +2,17 @@
 
 *For the sound session, the engine and the owner. What happens and how it's played: [`1-sea.md`](1-sea.md). Facts: [`../facts/1-the-sea.md`](../facts/1-the-sea.md). What she did on Monday: [`1-fun.md`](1-fun.md), [`action.md`](action.md).*
 
-- **80 recordings, 431 words.** One playing hears 77 of them at most, about 410 words: not quite three minutes of talk in eight and a half. Nothing at all is said from the belt-deep water till the mud, nor from the way out till the empty beach.
+## Changed since 45f8857ef (the source check)
+
+**No words, no new recordings.** Only what one sees:
+
+- **9:** small flags against the red glow; they go one after another. The flags are already there in 1, over the horizon.
+- **Between 10.2 and 10.3:** the grown-ups look along the shore at something. Only their faces are seen, and Uri turns Noa round.
+- **10.3:** the man has seen it, too. Nobody looks at him as if he were wrong to cheer.
+
+---
+
+- **80 recordings, 431 words.** One playing hears 77 of them at most, about 410 words: not quite three minutes of talk in eight and a half. Nothing at all is said from the belt-deep water till the mud, nor from the way out till the beach.
 - Lines marked **°** go first if it's still too much talk.
 - **CAPITALS** = loud or heavy. "…" = a pause that's played.
 - If the player is standing and looking, nobody starts talking. A line waits for the end of the look, or is dropped. No line comes twice.
@@ -171,7 +181,7 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 |---|---|---|---|---|
 | 9.1 | HUSBAND | Don't stop! There's people behind us! | they come out into the gray, and everybody wants to stand still | hoarse, waving them on |
 
-*The red glow, the thunder, Noa's face in her dress, the roar, and nothing after it: no word. Nobody asks.*
+*The red glow, the small flags against it, and how they go, one after another. The thunder, Noa's face in Atara's dress, the roar, and nothing after it: no word. Nobody asks.*
 
 ### 10. The quiet
 
@@ -180,11 +190,11 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 | 10.1 | HUSBAND | What if they came up, too? Farther down? | they've been staring for a long time | low |
 | 10.2 | WOMAN | We'd hear them. | after 10.1 | low |
 
-*Now everybody listens. One hears how quiet it is.*
+*Now everybody listens. One hears how quiet it is. Then one of the grown-ups looks along the shore, and stops, and another. We see their faces, never what they see. Uri turns Noa round. No word: no "Don't look", no gasp.*
 
 | No. | Who | Line | When | How |
 |---|---|---|---|---|
-| 10.3 | MAN WITH THE MIRROR | HA! Come and count my bricks NOW! | he runs down to the edge | shout, wild with relief. It goes out over the water and nothing comes back; he stops by himself |
+| 10.3 | MAN WITH THE MIRROR | HA! Come and count my bricks NOW! | he has seen it, too. He runs down to the edge | shout, wild with relief. It goes out over the water and nothing comes back; he stops by himself. Nobody looks at him as if he were wrong: he isn't |
 
 **Atara and Meryt.** She has sat down by the water, the basket next to her. The button is the one from the lentils: hold and she says the next thing, let go and it's quiet. Nothing hurries.
 
@@ -266,6 +276,6 @@ The samples were only samples. Its picks, its scenes and its order hold.
 - **Binyamin or Yehuda:** Sotah 36b–37a. Both are shouted, nobody settles it, nobody is named.
 - **Mud:** Shemos Rabbah 24:1. **Cup, jug, jar:** Mechilta, Beshalach 5:18. **The hand and the pomegranate:** Shemos Rabbah 21:10.
 - **People seen through the walls; laid like stones; the vault:** facts page, 4.
-- **"What if they came up, too?":** Arachin 15a. **"Count my bricks":** the daily number, Shemos 5:18–19. **He stands up:** Sotah 11b, facts page. He doesn't say what he sees, and neither do we.
-- **The bundle:** Rashi on 15:20: the women had brought timbrels from Egypt. *Ours:* that her husband took it for a sieve.
+- **"What if they came up, too?":** Arachin 15a. **What the grown-ups see:** the Torah says they saw the Egyptians dead on the shore (Shemos 14:30). We look away, because children play this. **The flags:** Mechilta, Beshalach 3: their signal flags were taken, and they didn't know what to do. **"Count my bricks":** the daily number, Shemos 5:18–19. **He stands up:** Sotah 11b, facts page. He doesn't say what he sees, and neither do we.
+- **The bundle:** Rashi on 15:20: the women had brought timbrels from Egypt. They went out and answered (15:20–21); we don't voice it. *Ours:* that her husband took it for a sieve.
 - **Ours:** everything they say. The cousin who can't swim, the sister with the pot, the ceiling, and all of the talk with Meryt.
