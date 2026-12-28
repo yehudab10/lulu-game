@@ -2,7 +2,7 @@
 
 A first idea of each place, so that the script knows what it can lean on. **No research has been done for these places yet** (only for the pieces that last). What stands here is from the facts files, the outlines, and general knowledge (marked *memory*). Nothing may be built from it before it has its own sources.
 
-**In every chapter:** all Jewish men and boys have their heads covered, plainly, in the way of their place and time (the owner's wish).
+**In every chapter:** heads are covered where it's accurate for that time and place, and only there (the owner, 28 December); see `facts/head-coverings.md`.
 
 ## What comes home with her
 
