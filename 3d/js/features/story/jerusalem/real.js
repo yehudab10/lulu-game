@@ -5,7 +5,7 @@ import { lookFor } from "../look/engine.js";
 import { U } from "../look/light.js";
 import { freeUnder } from "../ledger.js";
 import { grayPerson } from "../figure.js";
-import { THINGS } from "./things.js";
+import { THINGS, loaf } from "./things.js";
 const OVEN = [1.35, 0.02, -3.45], LAMP = [9.95, 0.17, -3.45];          // (the two lamps the house was baked with: the embers, the clay lamp on the paving)
 const DARK = { at: OVEN, k: 0, reach: 1, flicker: 0, flame: false }, HILL = [0.66, 0.17, -0.73];
 /** open: which of the two bakes ("good": door and shutter open; "shut") · indoor: the color behind the gaps, null = the sky */
@@ -43,8 +43,8 @@ const SETS = {
 SETS.lit = { ...SETS.yard, ...SETS.lit, lights: Object.fromEntries(Object.entries(SETS.yard.lights).map(([k, l]) => [k, { ...l, lamps: [DARK, { ...DARK, at: LAMP }] }])) };
 /** Loaves and salt, in place of the table's little boxes: { id: [set, object] } */
 function small() {
-    const M = (g, c) => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c })); m.castShadow = true; return m; }, out = {}, put = (set, o, x, y, z) => { (out[set] = out[set] || new THREE.Group()).add(o); o.position.set(x, y, z); return o; };
-    for (let i = 0; i < 5; i++) { const o = M(new THREE.SphereGeometry(0.14, 22, 12), ["#b98a52", "#c2935a", "#ad7d47", "#bd8f58", "#b4844c"][i]); o.scale.set(1, 0.30, 0.95); o.rotation.y = i * 1.3; put("good", o, 3.24 + i * 0.36, 0.985, -1.015 + 0.012 * Math.sin(i * 4)); }
+    const M = (g, c, skin = "") => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c })); m.material.userData.skin = skin; m.castShadow = true; return m; }, out = {}, put = (set, o, x, y, z) => { (out[set] = out[set] || new THREE.Group()).add(o); o.position.set(x, y, z); return o; };
+    for (let i = 0; i < 5; i++) { const o = M(loaf(0.145, 0.055, i * 2 + 1), ["#b98a52", "#c2935a", "#ad7d47", "#bd8f58", "#b4844c"][i], "bread"); o.rotation.y = i * 1.3; put("good", o, 3.24 + i * 0.36, 0.966, -1.015 + 0.012 * Math.sin(i * 4)); }
     const salt = M(new THREE.SphereGeometry(0.085, 20, 10), "#f2f0ea"); salt.scale.y = 0.35; put("salt", salt, 5.35, 0.99, -1.02); const s2 = M(new THREE.SphereGeometry(0.085, 20, 10), "#f2f0ea"); s2.scale.y = 0.35; put("eat", s2, 10.05, 0.05, -4.62);
     // the line: the bright lane through the crack of the door, and its shine on the floor (its color is the hour's: LINE)
     const L = (g, o = 1) => new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: o < 1, opacity: o })); put("shut", L(new THREE.PlaneGeometry(0.10, 2.04).rotateY(Math.PI)), 1.945, 1.03, -0.36); put("shut", L(new THREE.PlaneGeometry(0.12, 3.0).rotateX(-Math.PI / 2), 0.55), 1.95, 0.02, -1.95); return out;
