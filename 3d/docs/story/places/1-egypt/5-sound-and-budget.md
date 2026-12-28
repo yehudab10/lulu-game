@@ -6,7 +6,7 @@ Everything here is **O**, made from what stands in the place. Nobody can know ho
 |---|---|
 | 1 | breathing of five people, a lamb chewing; a rooster **doesn't** crow (whether they had chickens isn't settled) |
 | 2 | straw: dry, light, all around; far off three women, each alone; one whistle on a stalk |
-| 3 | THE WALL takes the high notes away: voices from Meryt's side are low and close, without an echo. Under them Senbi chewing |
+| 3 | THE WALL takes the high notes away: voices from Meryt's side are low and close, without an echo. Under them Paser chewing |
 | 4 | the drill, a dry breath in two strokes, and then the stone turning on earth: nearly nothing. In the street everybody talks too politely |
 | 5 | hyssop on wood: three short brushes, like a broom. Then water over hands |
 | 6 | sandals on earth. Later the bowl rocking. **No dog** |

@@ -108,4 +108,4 @@ Made by `look_room.py` from the table, in the coordinates of `3d/blender/story/h
 | guest_man_night | 6 7 | -1.42 | -0.78 | 0 | her husband |
 | chanan_night | 6 7 | 0.63 | 4.37 | 270 | Uri asleep sitting up, his back to the back door |
 | knock_in | 7 | 1.03 | -1.18 | 180 | Atara behind the front door |
-| senbi_inside | 7 | -1.87 | 1.37 | 90 | Senbi beside Grandpa, at the patch, if she lifts the bar |
+| senbi_inside | 7 | -1.87 | 1.37 | 90 | Paser beside Grandpa, at the patch, if she lifts the bar |
