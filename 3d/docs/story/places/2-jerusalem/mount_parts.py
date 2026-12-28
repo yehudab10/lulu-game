@@ -2,14 +2,14 @@
 T = Z(5); AZW, AZE, NSE, WE, UB, UF = X(AZ_W), X(AZ_E), X(NS_E), X(W_END), X(HE_E), X(E_END); HW = Z(67.5)                       # UB, UF: back and front of the Ulam
 TOPZ, TOPN, TOPS = Y(16 + 25), Y(13.5 + 25), Y(6 + 20)      # walls: round the Azarah (25 inside: War V.5.2) · between the courts · round the women's court (O: not given)
 SOUTH, NORTH, EAST = 247.5, -235.5, 191.4; west = lambda z: cSW[0] + (cNW[0] - cSW[0]) * (SOUTH - z) / (SOUTH - NORTH)          # the south wall is set square to the axis (it's 4 degrees off)
-PLAZA, SILL = -19.0, -12.4; GX = 12.0                       # the foot of the broad stairs, the gate's sill (L) · the western gate, about 100 m from the southwest corner (from memory; to check)
-OUT_Z, FOOT_Z, FOOT_Y, PW = 140.0, 158.0, -7.0, 8.0         # the passage: where its stair comes out, where it begins, how deep; half its width. LENGTH NOT KNOWN: ours
+PLAZA, SILL = -19.0, -12.4; GX = 12.0                       # the foot of the broad stairs, the gate's sill (L) · the western gate, about 100 m from the southwest corner (L: no source found)
+OUT_Z, FOOT_Z, FOOT_Y, PW = 185.0, 203.0, -7.0, 8.0         # the passage: where its stair comes out, where it begins, how deep; half its width. LENGTH NOT KNOWN: ours, 45 m of dark (today 82 x 13 m, but it was lengthened for the mosque: facts/going-up.md)
 TER, RUN, SOR = Z(10), Z(6), Z(6) + 3.0                     # the Cheil 10 wide, twelve steps of half an amah, the soreg 3 m before them
 # ── shapes that repeat ──
 def col(h, r, n, cap): return lambda: (lathe("column", [(r, .3), (r * .86, h - 1.3 * cap)], n), box("_", "column", -r * 1.3, r * 1.3, -r * 1.3, r * 1.3, 0, .3, "b"), lathe("capital", [(r * .86, h - 1.3 * cap), (r * 1.35, h - .22 * cap)], n), box("_", "capital", -r * 1.45, r * 1.45, -r * 1.45, r * 1.45, h - .22 * cap, h, "t"))
 shape("pillar", "column", col(12.0, .55, 7, 1.1)); shape("pillar_big", "column", col(15.0, .78, 10, 1.6)); shape("pillar_dark", "column", col(1.0, .62, 10, .12))
 shape("pillar_far", "column", lambda: (box("_", "column", -.48, .48, -.48, .48, 0, 10.7, "tb"), box("_", "capital", -.78, .78, -.78, .78, 10.7, 12, "t")))      # the same from far off: more than 100 m from where she walks
-ROUTE_ = [(16, 140), (55, 95), (165, 50), (165, 0), (136, 0)]; far_off = lambda x, z: min(math.dist((x, z), q) for q in ROUTE_) > 100
+ROUTE_ = [(16, 185), (30, 130), (55, 95), (165, 50), (165, 0), (136, 0)]; far_off = lambda x, z: min(math.dist((x, z), q) for q in ROUTE_) > 100
 def pillar(x, z): put("pillar_far" if far_off(x, z) else "pillar", "court", x, 0, z)
 shape("post", "fence", lambda: (box("_", "fence", -.13, .13, -.13, .13, 0, .84, "b"),))
 def _lamp():
@@ -43,7 +43,7 @@ solid_wall("south_wall", -88, 190, SOUTH - 4.6, SOUTH, -30, 0, GAPS); solid("gat
 W_ = [(west(SOUTH), SOUTH), (west(NORTH), NORTH), (EAST, NORTH), (EAST, SOUTH)]
 for (a, b), (c, d) in zip(W_, W_[1:]): L = math.dist((a, b), (c, d)); q = [(a, -45, b), (c, -45, d), (c, 14.4, d), (a, 14.4, b)]; w = [(0, -45), (L, -45), (L, 14.4), (0, 14.4)]; n = np.cross(np.array(q[1]) - q[0], np.array(q[2]) - q[0]); out = np.array(((a + c) / 2 - 40, 0, (b + d) / 2)); q, w = (q, w) if n @ out > 0 else (q[::-1], w[::-1]); [tri(("town", "wall_big"), [q[i] for i in I], uv=[w[i] for i in I]) for I in ((0, 1, 2), (0, 2, 3))]
 # ═ THE DARK: in by the right, out by the left (Middos 2:2) ═
-x0, x1, zi = GX - PW, GX + PW, SOUTH - 4.6; ZV = 230.0; CEIL = -1.0
+x0, x1, zi = GX - PW, GX + PW, SOUTH - 4.6; ZV = 236.0; CEIL = -1.0
 def slab(place, m, pts, to=None):      # `to`: a direction its face looks (else as the corners run)
     if to is not None and np.cross(np.array(pts[1], float) - pts[0], np.array(pts[2], float) - pts[0]) @ np.array(to) < 0: pts = pts[::-1]
     tri((place, m), pts[:3]); tri((place, m), (pts[0], pts[2], pts[3]))
@@ -53,10 +53,10 @@ for x_, f in ((x0, 1), (x1, -1)):
     q = [(x_, SILL, zi), (x_, SILL, ZV), (x_, CEIL, ZV), (x_, CEIL, zi)]; r = [(x_, SILL, ZV), (x_, SILL, FOOT_Z), (x_, CEIL, FOOT_Z), (x_, CEIL, ZV)]; s = [(x_, FOOT_Y - .1, FOOT_Z), (x_, FOOT_Y - .1, OUT_Z), (x_, 0, OUT_Z), (x_, 0, FOOT_Z)]
     for p in (q, r, s): slab("passage", "wall_big", p, (f, 0, 0))
     solid("side" + ("w" if f > 0 else "e"), x_ - (1 if f > 0 else 0), x_ + (0 if f > 0 else 1), OUT_Z + .2, SOUTH, -14, 1.05)
-slab("passage", "plaster", [(x0, CEIL, zi), (x0, CEIL, FOOT_Z), (x1, CEIL, FOOT_Z), (x1, CEIL, zi)], (0, -1, 0)); box("passage", "wall_big", x0, x1, FOOT_Z, FOOT_Z + .8, CEIL, 0, "bt")
+slab("passage", "plaster", [(x0, CEIL, zi), (x0, CEIL, FOOT_Z), (x1, CEIL, FOOT_Z), (x1, CEIL, zi)], (0, -1, 0)); box("passage", "wall_big", x0, x1, FOOT_Z, FOOT_Z + .8, -3.3, 0, "t")      # a low lintel: from inside one sees light, and not yet what stands in it
 floor("vestibule", x0, x1, ZV, SOUTH, SILL); floor("ramp", x0, x1, FOOT_Z, ZV, FOOT_Y, SILL, "z"); floor("stair_out", x0, x1, OUT_Z, FOOT_Z, 0, FOOT_Y, "z")
 fy = lambda z: SILL if z >= ZV else SILL + (FOOT_Y - SILL) * (ZV - z) / (ZV - FOOT_Z)
-for i in range(11): z = 237 - i * 7.4; yb = fy(z); put("pillar_dark", "passage", GX, yb, z, 0, (1.15, CEIL - yb, 1.15)); solid(f"pass_pillar{i}", GX - .7, GX + .7, z - .7, z + .7, yb, CEIL)
+for i in range(5): z = 238 - i * 7.0; yb = fy(z); put("pillar_dark", "passage", GX, yb, z, 0, (1.15, CEIL - yb, 1.15)); solid(f"pass_pillar{i}", GX - .7, GX + .7, z - .7, z + .7, yb, CEIL)
 box("passage", "white", GX - .2, GX + .2, OUT_Z + 1.5, FOOT_Z, FOOT_Y, FOOT_Y + .2, "b"); [box("passage", "white", GX - .2, GX + .2, OUT_Z + 1.5 + i * 1.65, OUT_Z + 1.5 + (i + 1) * 1.65, -7 + .1, -7 * (OUT_Z + 1.5 + i * 1.65 - OUT_Z) / 18 + .75, "b") for i in range(10)]; solid("stair_rail", GX - .2, GX + .2, OUT_Z + 1.5, FOOT_Z, -8, .8)
 for a, b, c, d in ((x0 - .5, x0, OUT_Z, FOOT_Z + 1.3), (x1, x1 + .5, OUT_Z, FOOT_Z + 1.3), (x0, x1, FOOT_Z + .8, FOOT_Z + 1.3)): box("court", "white", a, b, c, d, 0, 1.05, "b"); solid(f"parapet{int(a*2)}{int(c)}", a, b, c, d, 0, 1.05)
 # ═ THE GREAT COURT ═
@@ -137,7 +137,7 @@ D1 = AZE - X(11)
 slab("azarah", "marble", [(D1, YIS, -HW), (D1, YIS, HW), (AZE, YIS, HW), (AZE, YIS, -HW)], (0, 1, 0)); slab("azarah", "marble", [(AZE, YIS, -g5), (AZE, YIS, g5), (AZE + T, YIS, g5), (AZE + T, YIS, -g5)], (0, 1, 0))
 h_ = [1, .5, .5, .5]; y_, x_ = YIS, D1
 for h in h_: box("azarah", "marble", AZW, x_, -HW, HW, y_, y_ + Y(h), "bwns"); y_ += Y(h); x_ -= X(.5)
-A0, A1, S0_, S1_ = X(95), X(127), -7, 25      # the altar: 22 amos from the Ulam (5:1); its ramp ends 12.5 from the southern wall: 62 + 12.5 + 60.5 = 135 (5:2; the 12.5 by the Rambam, from memory: to check). So it stands a little south of the axis
+A0, A1, S0_, S1_ = X(95), X(127), -7, 25      # the altar: 22 amos from the Ulam (5:1); its ramp ends 12.5 from the southern wall: 62 + 12.5 + 60.5 = 135 (5:2; the 12.5: Rambam, Beis HaBechirah 5:15-16. Others put it in the middle or in the north: Yoma 16a, Zevachim 58a). So it stands a little south of the axis
 for ins, u0, u1 in ((0, 0, 1), (1, 1, 6), (2, 6, 9)): box("azarah", "plaster", A0 + X(ins), A1 - X(ins), Z(S0_ + ins), Z(S1_ - ins), KOH + Y(u0), KOH + Y(u1), "b")
 for a in (A0 + X(2), A1 - X(3)): [box("azarah", "plaster", a, a + X(1), Z(b), Z(b + 1), KOH + Y(9), KOH + Y(10), "b") for b in (S0_ + 2, S1_ - 3)]
 rx0, rx1, rz0, rz1 = (A0 + A1) / 2 - X(8), (A0 + A1) / 2 + X(8), Z(S1_ - 1), Z(S1_ + 30)      # its ramp, from the south
@@ -186,12 +186,12 @@ for s in (-1, 1):
         for k in range(4): put("plate", "plates", bx1 + .12 + k * .68, NASHIM + .09 - k * .68 * NASHIM / RUN + .02 * (i % 3), s * (3.6 + i * .53 + .05 * (k % 2)), 0)
     solid(f"plates{s}", bx1, bx1 + RUN, *sorted((s * 3.3, s * 27)), 0, NASHIM + .3)
 # ═ spots and cameras ═
-for a in (("plaza", GX + 3, 300, 180, "from the lower town, before the broad stairs"), ("sandals", GX + 5, SOUTH + 27, 180, "at the foot: shoes off (Berachos 54a)"), ("broad_top", GX + 4.2, SOUTH + 5, 180, "before the gate"), ("gate_in", GX + 4.2, SOUTH - 2, 180, "in by the right"), ("dark", GX + 4.2, 215, 180, "in the dark, under the royal hall"), ("stair_foot", GX + 4.2, FOOT_Z + 2, 180, "the light, up there"), ("out", GX + 4.2, OUT_Z - 3, 180, "OUT: the long side, over a wall"), ("near", 55, 95, 200, "toward the right, like everybody (Middos 2:2)"), ("corner", sx1 + 12, sz + 10, 215, "round the corner"), ("east", sx1 + 10, 0, 270, "before the east side"), ("soreg", sx1, 0, 270, "through the soreg"), ("east_gate", NSE + 1.2, 0, 270, "in the gate of the women's court"), ("women_back", NSE - 5, 0, 270, "the court, all the way back: the upper part stands over the wall"), ("women_mid", xm, 0, 270, "in the middle"), ("steps_foot", wx0 + Z(13.5) + 1.2, 0, 270, "at the fifteen steps: NOW IT'S HIDDEN"), ("nikanor", AZE + T * .5, 0, 270, "IN THE GATE: all of it at once"), ("balcony", NSE - 1.5, 2.5, 270, "the eastern gallery, by night: straight ahead the dancers, the fifteen steps, the gate, the House")): spot(*a)
+for a in (("plaza", GX + 3, 300, 180, "from the lower town, before the broad stairs"), ("sandals", GX + 5, SOUTH + 27, 180, "at the foot: shoes off (Berachos 54a)"), ("broad_top", GX + 4.2, SOUTH + 5, 180, "before the gate"), ("gate_in", GX + 4.2, SOUTH - 2, 180, "in by the right"), ("dark", GX + 4.2, 224, 180, "in the dark, under the royal hall"), ("stair_foot", GX + 4.2, FOOT_Z + 2, 180, "the light, up there"), ("out", GX + 4.2, OUT_Z - 3, 180, "OUT: the long side, over a wall"), ("near", 55, 95, 200, "toward the right, like everybody (Middos 2:2)"), ("corner", sx1 + 12, sz + 10, 215, "round the corner"), ("east", sx1 + 10, 0, 270, "before the east side"), ("soreg", sx1, 0, 270, "through the soreg"), ("east_gate", NSE + 1.2, 0, 270, "in the gate of the women's court"), ("women_back", NSE - 5, 0, 270, "the court, all the way back: the upper part stands over the wall"), ("women_mid", xm, 0, 270, "in the middle"), ("steps_foot", wx0 + Z(13.5) + 1.2, 0, 270, "at the fifteen steps: NOW IT'S HIDDEN"), ("nikanor", AZE + T * .5, 0, 270, "IN THE GATE: all of it at once"), ("balcony", NSE - 1.5, 2.5, 270, "the eastern gallery, by night: straight ahead the dancers, the fifteen steps, the gate, the House")): spot(*a)
 def cam(id, what, f, a, fov, uf=None, ua=None, ufov=None, by=None): CAMS.append(dict(id=id, what=what, **{"from": [round(q, 2) for q in f]}, at=[round(q, 2) for q in a], fov=fov, up={"from": [round(q, 2) for q in (uf or f)], "at": [round(q, 2) for q in (ua or a)], "fov": ufov or fov}, night=bool(by)))
 cam("plaza", "from below: stairs, wall, two gates, the royal hall. Of the House nothing", (GX + 2, PLAZA + 1.5, 306), (GX, -4, SOUTH), 52)
-cam("dark", "in the passage: two rows of dark, the light at its end", (GX + 5, fy(226) + 1.5, 226), (GX + 3.4, fy(190) + 2.4, 190), 46)
+cam("dark", "in the passage: two rows of dark, the light at its end", (GX + 5, fy(240) + 1.5, 241), (GX + 3.6, fy(208) + 2.6, 208), 46)
 cam("stair", "on the last stairs: a piece of sky, and its roof edge just comes up", (GX + 4.4, FOOT_Y + 1.5, FOOT_Z + 3), (GX + 4, 4, OUT_Z - 10), 54)
-cam("out", "OUT INTO THE LIGHT", (GX + 5, 1.25, OUT_Z + .5), (GX + 8, 24, 0), 42, ua=(GX + 3, 25, 0), ufov=42)
+cam("out", "OUT INTO THE LIGHT", (GX + 5, 1.25, OUT_Z + .5), (GX + 10, 27, 0), 32, ua=(GX + 3, 28, 0), ufov=30)
 cam("near", "nearer: its side, huge over the wall", (66, 1.3, 84), (22, 25, 6), 54, ufov=50)
 cam("corner", "round the corner the front turns toward them", (sx1 + 22, 1.4, sz + 40), (UF + 10, 22, 0), 38, ufov=40)
 cam("east", "from the east: gate behind gate", (sx1 + 26, 1.5, 0), (UF, 26, 0), 40, ufov=44)
@@ -226,6 +226,7 @@ def finish():
     at["balcony"]["y"] = round(bh, 2)
     lim = lambda x, y_, z, yt: math.degrees(math.atan2(yt - y_, x)); eye = 1.25
     print(f"House: front {2*uw:.1f} x {Y(116)-KOH:.1f} m over its court; top {Y(116):.1f} over the great court. In the gate: {AZE-UF:.1f} m from the front, top {lim(AZE+T*.5-UF, YIS+eye, 0, Y(116)):.0f} degrees up. From the back of the women's court: top {lim(NSE-5-UF, NASHIM+eye, 0, Y(116)):.0f}, wall {lim(NSE-5-AZE-T, NASHIM+eye, 0, TOPN+.7):.0f}. At the steps: top {lim(wx0+Z(13.5)+1.2-UF, NASHIM+eye, 0, Y(116)):.0f}, wall {lim(Z(13.5)+1.2, NASHIM+eye, 0, TOPN+.7):.0f}. Coming out: top {lim(OUT_Z-3-uw, eye, 0, Y(116)):.0f}, on the last stair {lim(FOOT_Z-uw, FOOT_Y+eye, 0, Y(116)):.0f} against the edge {lim(FOOT_Z-OUT_Z, FOOT_Y+eye, 0, 0):.0f}")
+    ey = YIS + eye; ex = AZE + T * .5; edge = max((KOH + Y(9) - ey) / (ex - A1 + X(3)), (KOH + Y(9) - ey) / (ex - A0 - X(2))); see = ey + edge * (ex - UF); print(f"In the gate, over the altar: one sees the opening from {(see - HEI) / Y(40) * 100:.0f} % of its height up; of the inner doorway (20 of 40 amos high, 16 farther) from {(ey + edge * (ex - UB) - HEI) / Y(20) * 100:.0f} % up; north of the altar, from amah 7 to 10, all of it")
     size = write_glb(os.path.join(OUTDIR, "shapes.glb")); print("\n".join(bad) or "she walks from the plaza to Nikanor's gate, always on ground, through no wall")
     json.dump(dict(about="The mount: ground, walls to bump into, spots, cameras. Metres, x east, z south, y up, 0,0,0 = the great court's floor under the Kodesh HaKodashim. Measures changed on purpose. Made by 2-jerusalem/mount.py", zones=ZONES, solids=SOL, spots=SP, cams=CAMS, at={k: [round(q, 2) for q in v] for k, v in EMPTY.items()}, colors=COLOR), open(os.path.join(OUTDIR, "mount.json"), "w"), separators=(",", ":"))
     os.makedirs(JSDIR, exist_ok=True); open(os.path.join(JSDIR, "cams.js"), "w").write("// Made by 3d/docs/story/places/2-jerusalem/mount.py: don't edit.\nexport default " + json.dumps(CAMS, separators=(",", ":")).replace("},{\"id", "},\n    {\"id") + ";\n")

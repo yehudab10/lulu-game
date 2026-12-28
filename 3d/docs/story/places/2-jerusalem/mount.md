@@ -13,8 +13,8 @@ By [facts/going-up.md](../../facts/going-up.md). Angles are worked out for a gir
 |---|---|---|
 | 1 | the broad stairs from the lower town | the great wall, two gates, the royal hall. **Of the House nothing** |
 | 2 | in by the right, through the dark | pillars, bare feet, a light at the end |
-| 3 | the last stairs | the sky, and in it the edge of the roof |
-| 4 | **out in the south** | the long white side, huge over a wall: 26 degrees up |
+| 3 | the last stairs | the sky, and in it only the rim of the roof; it comes up while one climbs |
+| 4 | **out in the south** | the long white side, over a wall: 19 degrees up, and it grows with every step toward it |
 | 5 | to the right and round, like everybody (Middos 2:2) | the front turns toward them slowly |
 | 6 | twelve steps; on them lie the gold plates of the front | gate behind gate, and in the last one the curtain |
 | 7 | the women's court, all the way back | over the wall the upper part (29 degrees; the wall 15), through the gate the opening |
@@ -22,6 +22,7 @@ By [facts/going-up.md](../../facts/going-up.md). Angles are worked out for a gir
 | 9 | **in Nikanor's gate** | all of it at once, 36 m away, the top 53 degrees up |
 | 10 | by night, on the eastern gallery | lampstands, dancers, the fifteen steps, the gate, the House over it |
 
+**From the gate one sees the opening only from half its height up:** the altar stands before it. The curtain and the inner doorway are hidden from there; from the back of the women's court one sees the curtain through the gate.
 She stops in the gateway: it isn't the Azarah (Pesachim 85b).
 
 ## Measures
@@ -39,8 +40,9 @@ She stops in the gateway: it isn't the Azarah (Pesachim 85b).
 | White front, gold plates on the steps | Tosefta Menachos 13:4, Pesachim 57a. On *these* steps: ours |
 | Lampstands 50 high, four bowls, four ladders; galleries on three sides | Sukkah 51a to 52b. How many stands (four), how high the galleries (10): ours |
 | Broad stairs, 30 steps, 64 m | found; Ritmeyer |
-| **Ours, because nobody says** | how long the dark passage is (107 m here) and where it comes out · how high the women's court's walls are (20) · where the three gates in the south stand · spacing of the pillars · porches in the women's court · the altar's exact place: its ramp ends 12.5 from the southern wall, *from memory of the Rambam, to check* |
-| From memory, to check | the western gate about 100 m from the southwest corner |
+| **Ours, because nobody says** | how long the dark passage is (45 m here; today it is 82, lengthened for the mosque) and where it comes out · that one goes in by the right and out by the left opening of the *same* gate · how high the women's court's walls are (20) · where the three gates in the south stand · spacing of the pillars · porches in the women's court |
+| The altar's place | 9 amos south of the middle: Rambam, Beis HaBechirah 5:15-16. Others: in the middle, or in the north (Yoma 16a, Zevachim 58a) |
+| Likely, no source found | the western gate about 100 m from the southwest corner |
 | **Not there** | anything inside the Heichal (a dark surface, a curtain before it) · the slaughtering place · the menorah, the table, the inner altar |
 
 ## For the graphics session

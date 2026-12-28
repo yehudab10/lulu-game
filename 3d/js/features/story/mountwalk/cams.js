@@ -1,8 +1,8 @@
 // Made by 3d/docs/story/places/2-jerusalem/mount.py: don't edit.
 export default [{"id":"plaza","what":"from below: stairs, wall, two gates, the royal hall. Of the House nothing","from":[14.0,-17.5,306],"at":[12.0,-4,247.5],"fov":52,"up":{"from":[14.0,-17.5,306],"at":[12.0,-4,247.5],"fov":52},"night":false},
-    {"id":"dark","what":"in the passage: two rows of dark, the light at its end","from":[17.0,-10.6,226],"at":[15.4,-7.0,190],"fov":46,"up":{"from":[17.0,-10.6,226],"at":[15.4,-7.0,190],"fov":46},"night":false},
-    {"id":"stair","what":"on the last stairs: a piece of sky, and its roof edge just comes up","from":[16.4,-5.5,161.0],"at":[16.0,4,130.0],"fov":54,"up":{"from":[16.4,-5.5,161.0],"at":[16.0,4,130.0],"fov":54},"night":false},
-    {"id":"out","what":"OUT INTO THE LIGHT","from":[17.0,1.25,140.5],"at":[20.0,24,0],"fov":42,"up":{"from":[17.0,1.25,140.5],"at":[15.0,25,0],"fov":42},"night":false},
+    {"id":"dark","what":"in the passage: two rows of dark, the light at its end","from":[17.0,-10.9,241],"at":[15.6,-5.22,208],"fov":46,"up":{"from":[17.0,-10.9,241],"at":[15.6,-5.22,208],"fov":46},"night":false},
+    {"id":"stair","what":"on the last stairs: a piece of sky, and its roof edge just comes up","from":[16.4,-5.5,206.0],"at":[16.0,4,175.0],"fov":54,"up":{"from":[16.4,-5.5,206.0],"at":[16.0,4,175.0],"fov":54},"night":false},
+    {"id":"out","what":"OUT INTO THE LIGHT","from":[17.0,1.25,185.5],"at":[22.0,27,0],"fov":32,"up":{"from":[17.0,1.25,185.5],"at":[15.0,28,0],"fov":30},"night":false},
     {"id":"near","what":"nearer: its side, huge over the wall","from":[66,1.3,84],"at":[22,25,6],"fov":54,"up":{"from":[66,1.3,84],"at":[22,25,6],"fov":50},"night":false},
     {"id":"corner","what":"round the corner the front turns toward them","from":[167.69,1.4,84.21],"at":[44.16,22,0],"fov":38,"up":{"from":[167.69,1.4,84.21],"at":[44.16,22,0],"fov":40},"night":false},
     {"id":"east","what":"from the east: gate behind gate","from":[171.69,1.5,0],"at":[34.16,26,0],"fov":40,"up":{"from":[171.69,1.5,0],"at":[34.16,26,0],"fov":44},"night":false},
