@@ -13,7 +13,7 @@ import { loadCrowd } from "./crowd.js";
 import { makeSmoke } from "./smoke.js";
 import { makeDust } from "./dust.js";
 import { Actor } from "./moves.js";
-import { setPack, PACK, prepare, LATE } from "./pack.js";
+import { setPack, PACK, prepare, LATE, later } from "./pack.js";
 /** what a chapter will need, packed ahead of time (call it from the room before): prepareLook(renderer, { tier, base, people: ["oro", …] }) */
 export async function prepareLook(renderer, { tier = "medium", base = "assets/story/", people = [], surf = "surf/surf" } = {}) { const T = TIERS[tier]; setPack(renderer, T.pack); await prepare([base + surf + "_c", base + surf + "_n"], { size: T.surf, layers: 8 }); await prepare(people.flatMap(p => [`${base}people/${p}_c`, `${base}people/${p}_n`]), { size: T.tex }); }
 export { PACK, moment, MOMENTS, lamp, lampList, Actor, U };
@@ -31,7 +31,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
     const L = {
         tier, T, base, surf, scene: S, camera: cam0, people, places, sky, post, focus, blur: 0, shadowLamp: null, shadowFrom: null, beasts: [],
         async place(id, { at = [0, 0, 0] } = {}) { const p = await loadPlace(base + id, surfaces(base + surf, T.surf), { defines, light: 1 }); p.mesh.position.set(...at); p.mesh.updateMatrixWorld(); S.add(p.mesh); places.push(p); stale = true; return p; },
-        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far || o.small ? .5 : 1), defines, tints: o.tints, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once && (tier === "high" ? "_m" : "_s") }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); return a; },
+        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far || o.small ? .5 : 1), defines, tints: o.tints, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once && (tier === "high" ? "_m" : "_s") }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); if (o.laps !== false && !o.small && !o.far) { if (o.laps) await p.laps(); else later(() => p.gone || p.laps()); }          /* (what they wear when they sit: on its way before anybody sits) */ return a; },
         /** Tomorrow, or another small animal (lamb.js): it takes the light of the place like the people do */
         async lamb(o = {}) { const { loadLamb } = await import("./lamb.js"), a = await loadLamb(base + (o.url || "people/lamb"), { size: T.tex, defines, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once, ...o }); S.add(a.obj); L.beasts.push(a); return a; },
         async things() { return L._t || (L._t = await loadThings(base + things + ".things", surfaces(base + surf, T.surf), { defines })); },

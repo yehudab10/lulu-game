@@ -71,6 +71,8 @@ export async function prepare(bases, { size = 1, layers = 1 } = {}) { if (!PACK.
 let open; const door = new Promise(r => open = r);
 /** the first picture of the story stands: now the rest may come */
 export const release = () => open();
+/** something that can wait until then */
+export const later = fn => (LATE.on ? door.then(fn) : fn());
 /** on: this look lets its rough pictures come late (makeLook({ late: true })) */
 export const LATE = { on: false };
 /** whoever shows a picture gets each better one that comes for it: set(new) */
