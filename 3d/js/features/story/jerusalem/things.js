@@ -44,6 +44,12 @@ export const THINGS = {
     cushion: () => { const o = M(new THREE.CylinderGeometry(0.16, 0.17, 0.055, 18), "#8a7456", 0, 0.03, 0); return o; },
     leaves: () => { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const o = M(new THREE.SphereGeometry(0.022, 8, 6), "#6f8a4a", Math.cos(i * 1.6) * 0.03, 0.03, Math.sin(i * 1.6) * 0.03); o.scale.set(1.3, 0.3, 0.8); o.rotation.y = -i * 1.6; g.add(o); } return g; },
     empty: () => { const g = THINGS.onhead(), b = g.children[0]; b.children.slice(2).forEach(o => { o.geometry.dispose(); o.material.dispose(); o.removeFromParent(); }); return g; },
+    /** Mother's stick with the stone, a bit of blue thread on it. */
+    spindle: () => { const g = set(M(new THREE.CylinderGeometry(0.007, 0.005, 0.3, 7), "#8d6b45", 0, 0.05, 0), M(pebble(), "#cfc6b4", 0, -0.06, 0), M(new THREE.CylinderGeometry(0.012, 0.014, 0.07, 9), "#4a6a9c", 0, 0.02, 0)); g.userData.held = [0, 0, 0]; return g; },
+    /** The jar without its lid: a handful, two. */
+    jar: () => set(M(new THREE.LatheGeometry([[0.05, 0], [0.1, 0.06], [0.11, 0.14], [0.07, 0.2], [0.075, 0.22]].map(p => new THREE.Vector2(...p)), 18), V("#a5623f", { side: THREE.DoubleSide })), M(new THREE.CircleGeometry(0.095, 18).rotateX(-Math.PI / 2), "#d9b56a", 0, 0.07, 0), M(new THREE.CylinderGeometry(0.08, 0.08, 0.015, 16), "#8f5436", 0.2, 0.008, 0.05)),
+    iron: () => M(new THREE.CylinderGeometry(0.014, 0.014, 0.34, 8).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#5b5550", metalness: 0.5, roughness: 0.6 })),
+    flame: () => set(M(new THREE.CylinderGeometry(0.03, 0.022, 0.02, 12), "#a5713f", 0, 0, 0), M(new THREE.ConeGeometry(0.008, 0.026, 7), new THREE.MeshBasicMaterial({ color: "#ffd28a" }), 0.02, 0.022, 0)),
     /** Five on the step. userData.toss(S): makeToss's sums: one goes up, the hand picks up two. */
     pebbles: () => { const AT = [[-0.2, 0], [-0.1, 0.06], [0, 0], [0.1, 0.06], [0.2, 0]], P = AT.map(([x, z], i) => M(pebble(0.026), ["#8f8a80", "#a59f92", "#7d776c", "#b3a894", "#8a8276"][i], x, 0.013, z)), g = set(...P); g.userData.toss = S => { P[2].position.y = 0.013 + (S.phase === "hand" ? 0.14 * S.k : S.phase === "air" ? 0.14 + S.y : S.phase === "done" ? 0.14 : 0); P[2].rotation.x = S.t * 9; P.filter((o, i) => i !== 2).forEach((o, i) => { o.visible = i >= S.got; }); }; return g; },
     /** Miriam over the edge of the roof, her braids pointing at the ground. */
