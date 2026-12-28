@@ -1,0 +1,8 @@
+// features/story/toys/strip.js — the strip behind the wall, gray: weeds, open ground, the wall on the left and ahead, a tower where it turns, houses far on the right. She looks toward -z. For toys/stone.js.
+export const strip = { files: [], *build({ THREE, piece }) {
+    const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }), box = (w, h, d, c, x, y, z, t = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), c); o.position.set(x, y + h / 2, z); o.rotation.y = t; o.castShadow = o.receiveShadow = true; piece.root.add(o); return o; }, wall = M("#b3a286"), dark = M("#9c8b70"), house = M("#c4b492"), earth = M("#a48f6d"), weed = M("#87905a");
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(160, 160).rotateX(-Math.PI / 2), earth); g.receiveShadow = true; piece.root.add(g); const s = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 15).rotateX(-Math.PI / 2), weed); s.position.set(0, 0.012, -6); s.receiveShadow = true; piece.root.add(s); yield;
+    box(1.2, 4.6, 44, wall, -3.7, 0, -4); box(46, 4.6, 1.2, wall, 19, 0, -25.6); box(3.2, 7.2, 3.2, dark, -2.9, 0, -24.4); for (let i = 0; i < 13; i++) box(1.2, 0.5, 0.9, wall, -3.7, 4.6, -22 + i * 3); for (let i = 0; i < 12; i++) box(0.9, 0.5, 1.2, wall, 0.4 + i * 2.6, 4.6, -25.6); for (const x of [-4.3, -1.5]) box(0.35, 0.55, 3.2, dark, x, 7.2, -24.4); yield;
+    [[13, 4, 5, -20, 0.2], [17, 5.4, 6, -12, -0.1], [12.5, 3.4, 5, -5, 0.1], [20, 4.4, 6, -19, 0.3]].forEach(([x, h, w, z, t]) => box(w, h, w, house, x, 0, z, t)); for (let i = 0; i < 16; i++) box(0.25 + (i % 4) * 0.12, 0.14 + (i % 3) * 0.08, 0.3, dark, 2.4 + (i * 1.73) % 6, 0, -1 - (i * 2.9) % 20, i);
+    return { solids: [], spots: {}, sight: [0.08, 400] };
+} };
