@@ -45,7 +45,7 @@ export default {
             beats: [{ wait: 0.8 }, { say: ["father", "The three round ones to the big house."] }, { say: ["father", "And the honey loaf to Shimon. Straight there."] }, { say: ["her", "To Shimon. Straight there."] }, { carry: "onhead" }, { hidden: "stone" }, { walk: "her", to: "aisle", speed: 1.4, wait: false }, { wait: 0.7 }, { to: "street" }],
         },
         street: {
-            sounds: ["shutter-creak", "stone-falls", "bed-street"], piece: "way", next: "home", light: "day", bed: "street", her: "way_top", people: { laddered: "ladder", seeker: "seeker", someman: "asks", somewoman: "answers" }, set: { set_wash: 1, set_hill_way: 0 }, crowd: { n: 46, path: [[-7, 12.7], [10, 12.6], [30, 12.7], [45, 12.5]], speed: 0.8, wide: 0.9 }, cam: { from: [-3.5, 2.1, 12.3], at: [12, -0.84, 12], fov: 40, up: { from: [-4.5, 2.2, 12.2], at: [12, -1.04, 12], fov: 48 } },
+            sounds: ["shutter-creak", "stone-falls", "bed-street"], piece: "way", next: "home", light: "day", bed: "street", her: "way_top", people: { laddered: "ladder", seeker: "seeker", someman: "asks", somewoman: "answers" }, set: { set_doors: 1, set_guests: 1, set_hill_way: 0 }, crowd: { n: 46, path: [[-7, 12.7], [10, 12.6], [30, 12.7], [45, 12.5]], speed: 0.8, wide: 0.9 }, cam: { from: [-3.5, 2.1, 12.3], at: [12, -0.84, 12], fov: 40, up: { from: [-4.5, 2.2, 12.2], at: [12, -1.04, 12], fov: 48 } },
             beats: [
                 { give: "ladder", to: "laddered" }, { give: "twigs", to: "seeker" }, { wait: 2 }, { cam: "free", secs: 1.2, look: "lane1" }, { level: "onhead", along: ["lane1", "lane2", "lane3"], id: "basket", speed: 1.2, t: "A hand on it (hold)", words: [[8, "someman", "Whose is she?"], [10.5, "somewoman", "The baker's. The one who can't count."]] },
                 // (down in the big street: it stands over the town like the end of the world)
@@ -111,7 +111,7 @@ export default {
         },
         // ── 6. The same street ──
         thin: {
-            sounds: ["thud-far", "bed-nobody"], piece: "way", next: "home", light: "dust", bed: "nobody", as: "grown", her: [3, 12, 90], people: { follower: [-3.5, 13.3, 90] }, set: { set_wash: 0, set_hill_way: 0 }, things: { leaves: "purslane" }, cam: { from: [-3.5, 2.1, 12.3], at: [12, -0.84, 12], fov: 40, up: { from: [-4.5, 2.2, 12.2], at: [12, -1.04, 12], fov: 48 } },
+            sounds: ["thud-far", "bed-nobody"], piece: "way", next: "home", light: "dust", bed: "nobody", as: "grown", her: [3, 12, 90], people: { follower: [-3.5, 13.3, 90] }, set: { set_doors: 1, set_guests: 0, set_hill_way: 0 }, things: { leaves: "purslane" }, cam: { from: [-3.5, 2.1, 12.3], at: [12, -0.84, 12], fov: 40, up: { from: [-4.5, 2.2, 12.2], at: [12, -1.04, 12], fov: 48 } },
             beats: [
                 { carry: "empty" }, { wait: 3 }, { cam: "free", secs: 1.4, look: "lane1" }, { creep: "steps_look", goal: "Down the street.", by: "follower", id: "street" },
                 { set: { set_hill_way: 1 } }, { cam: { from: [17, -1.29, 12.4], at: [23.5, -1.29, 3.4], fov: 40, hide: ["mount_", "arch", "pier", "queen_", "tree", "wn4", "wn5", "wn6", "her", "follower"], up: { at: [23.5, -0.79, 3.4], fov: 36 } }, secs: 1.6 }, { wait: 5.5 }, { place: "her", at: [20.5, 12.2, 90] }, { cam: "free", secs: 1.2, look: "low1" }, { set: { set_hill_way: 0 } }, { quiet: true },
