@@ -324,7 +324,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 
 ▶ **Up the fifteen steps.**
 
-👁 At the top, in the open gate, there it is, all of it at once: a white front, as wide as it's high, so high that she has to put her head right back. In the middle an opening as tall as a house, dark, and deep inside it gold glows. In front of it the altar, with green willow branches all round, and the smoke. White figures, far off and very small.
+👁 At the top, in the open gate, there it is, all of it at once: a white front, as wide as it's high, so high that she has to put her head right back. In the middle an opening as tall as a house, dark, and in its upper part, deep inside, gold glows. In front of it, over the lower half, the altar, with green willow branches all round, and the smoke. White figures, far off and very small.
 
 ▶ Look. She can move her head, and take a few steps along the gateway. **No words, no goal, for as long as she likes.** *(At least 30 seconds. The music is full here. Nobody explains anything.)*
 
@@ -412,7 +412,7 @@ On the glass the parents are called **Abba** and **Ima**, as in the lines. Nobod
 > **ELAZAR:** My foot slipped! But when I got to the top I could see your house!
 > **ELAZAR:** Everything's lit up out there. Go out and look!
 
-👁 The broad steps outside, at night. Below them the city, every roof and every courtyard full of golden light, all the way down the hill. Abba, with Yose asleep on his shoulder.
+👁 The broad steps outside, at night. Across the valley the hill they live on, courtyard above courtyard, every roof and every wall full of golden light. Abba, with Yose asleep on his shoulder.
 
 ▶ Look, as long as she likes.
 
