@@ -5,12 +5,12 @@ import { U } from "../look/light.js";
 import { glassMaterial, floorMaterial, noiseTile, sheet, W } from "./glass.js";
 import { at, back, heading, solids, spot, toFire, HALF, HIGH, FROM, UNDER, TO, CROWN, SPRING, NEXT, WATER, thin } from "./way.js";
 import { rows, walkers, longShadows, makeThru } from "./folk.js";
-const AT = new URL("../../../../assets/story/people/", import.meta.url).href, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const AT = new URL("../../../../assets/story/people/", import.meta.url).href, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** what each level pays for */
 export const LEVEL = { low: { steps: 2, ahead: 40, over: 42, thru: .6 }, medium: { steps: 3, ahead: 64, over: 56, thru: .6 }, high: { steps: 4, ahead: 80, over: 64, thru: .6 } };
-const HEIGHTS = [0, .6, 2, 4, 7, 12, 20, 34, 60, 110, 180, HIGH];
+export const HEIGHTS = [0, .6, 2, 4, 7, 12, 20, 34, 60, 110, 180, HIGH];
 /** one wall: g = 1 the outer one, -1 the inner one */
-const wall = (g, s0, s1, hs = HEIGHTS) => { const L = []; for (let s = s0; s < s1 + .01; s += 3) { const a = heading(s), n = [-g * Math.cos(a), 0, g * Math.sin(a)], t = [Math.sin(a), 0, Math.cos(a)], [x, z] = at(s, g * HALF); L.push(hs.map(h => ({ p: [x, h, z], n, t, way: [s, h, 1] }))); } return sheet(L); };
+export const wall = (g, s0, s1, hs = HEIGHTS) => { const L = []; for (let s = s0; s < s1 + .01; s += 3) { const a = heading(s), n = [-g * Math.cos(a), 0, g * Math.sin(a)], t = [Math.sin(a), 0, Math.cos(a)], [x, z] = at(s, g * HALF); L.push(hs.map(h => ({ p: [x, h, z], n, t, way: [s, h, 1] }))); } return sheet(L); };
 /** the section of the vault: up one side, over, down the other. → [u, h, arc length from the ground] */
 const ARCH = (() => { const L = [], n = 22; let q = 0, last = null; const put = (u, h) => { if (last) q += Math.hypot(u - last[0], h - last[1]); L.push([u, h, q]); last = [u, h]; }; put(-HALF, 0); put(-HALF, 1); put(-HALF, SPRING * .7); for (let i = 0; i <= n; i++) { const a = Math.PI * (1 - i / n); put(Math.cos(a) * HALF, SPRING + Math.sin(a) * (CROWN - SPRING)); } put(HALF, SPRING * .7); put(HALF, 1); put(HALF, 0); return L; })();
 export function* walls({ piece, low }, tier) {
