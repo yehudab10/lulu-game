@@ -230,6 +230,7 @@ function loop(now) { requestAnimationFrame(loop); const ms = now - last; last = 
 
 export function open() {
     dress(); sound.enable(S.set.sound && GAME.sound); sound.voicesOn(S.set.voices); bindTouch(); input.foot = false; const dev = () => body.classList.toggle("dev-touch", input.device === "touch"); dev(); input.onDeviceChange = dev; size(); renderer.setClearColor(0, 1);
+    input.stick2d = true;          // (whoever walks here walks up and down the picture as well: the knob on the glass goes along with the thumb)
     addEventListener("resize", () => { size(); still = 0; if (cur) cur.turned(); if (cur && cur.close) cur.close.turned(innerWidth / innerHeight); }); document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); }); for (const e of ["pointerdown", "touchend", "keydown", "click"]) addEventListener(e, () => sound.wake(), { capture: true, passive: true });
     $("pauseBtn").addEventListener("click", () => (menu.open ? menu.back() : pause())); let pressed = 0; const press = () => cur && !paused && cur.G.press();      // (a finger: the moment it's down, a browser may make no click of a tap beside a thumb on the stick)
     hand.addEventListener("pointerdown", e => { if (e.pointerType === "touch") { pressed = performance.now(); press(); } }); hand.addEventListener("click", () => { if (performance.now() - pressed > 700) press(); });
