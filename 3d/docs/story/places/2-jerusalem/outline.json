@@ -48,7 +48,42 @@
        11.193
       ]
      ],
-     "rows": 19
+     "rows": 19,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.0625,
+       "seen": "hidden by the great wall"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.4792,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.5312,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.9479,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_rail_north",
@@ -71,7 +106,27 @@
        11.74
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_flank",
@@ -94,7 +149,42 @@
        12.544
       ]
      ],
-     "rows": 19
+     "rows": 19,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.0625,
+       "seen": "hidden by the great wall"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.4792,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.5312,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.9479,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_rail_flank",
@@ -117,7 +207,27 @@
        13.144
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_back",
@@ -140,7 +250,42 @@
        12.099
       ]
      ],
-     "rows": 19
+     "rows": 19,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.0625,
+       "seen": "hidden by the great wall"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.4792,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.5312,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.9479,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_rail_back",
@@ -163,7 +308,27 @@
        12.682
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "side_high",
@@ -186,7 +351,21 @@
        13.174
       ]
      ],
-     "rows": 8
+     "rows": 8,
+     "middos_4_6": [
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.8745,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "rail_side",
@@ -209,7 +388,27 @@
        13.8
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "back_high",
@@ -232,7 +431,21 @@
        12.581
       ]
      ],
-     "rows": 8
+     "rows": 8,
+     "middos_4_6": [
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.8745,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "rail_back",
@@ -255,7 +468,27 @@
        13.183
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "side_low",
@@ -278,7 +511,30 @@
        7.278
       ]
      ],
-     "rows": 11
+     "rows": 11,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.1068,
+       "seen": "hidden by the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.8189,
+       "seen": "above the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.908,
+       "seen": "above the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      }
+     ]
     },
     {
      "name": "back_low",
@@ -301,7 +557,30 @@
        6.479
       ]
      ],
-     "rows": 11
+     "rows": 11,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.1068,
+       "seen": "hidden by the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.8189,
+       "seen": "above the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.908,
+       "seen": "above the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      }
+     ]
     }
    ],
    "wall_top": [
@@ -937,7 +1216,42 @@
        10.031
       ]
      ],
-     "rows": 19
+     "rows": 19,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.0625,
+       "seen": "hidden by the great wall"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.4792,
+       "seen": "hidden by the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.5312,
+       "seen": "hidden by the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.9479,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_rail_north",
@@ -960,7 +1274,27 @@
        10.568
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_flank",
@@ -983,7 +1317,42 @@
        11.697
       ]
      ],
-     "rows": 19
+     "rows": 19,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.0625,
+       "seen": "hidden by the great wall"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.4792,
+       "seen": "hidden by the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.5312,
+       "seen": "hidden by the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.9479,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_rail_flank",
@@ -1006,7 +1375,27 @@
        12.293
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_back",
@@ -1029,7 +1418,42 @@
        11.146
       ]
      ],
-     "rows": 19
+     "rows": 19,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.0625,
+       "seen": "hidden by the great wall"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.4792,
+       "seen": "hidden by the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.5312,
+       "seen": "hidden by the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.9479,
+       "seen": "above the great wall",
+       "note": "the Mishnah counts this for the building as a whole; whether the Ulam was divided like that isn't said: leave it out"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "ulam_rail_back",
@@ -1052,7 +1476,27 @@
        11.722
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "side_high",
@@ -1075,7 +1519,21 @@
        12.325
       ]
      ],
-     "rows": 8
+     "rows": 8,
+     "middos_4_6": [
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.8745,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "rail_side",
@@ -1098,7 +1556,27 @@
        12.942
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "back_high",
@@ -1121,7 +1599,21 @@
        11.596
       ]
      ],
-     "rows": 8
+     "rows": 8,
+     "middos_4_6": [
+      {
+       "level": "upper_ceiling_from",
+       "what": "the upper chamber's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.8745,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "rail_back",
@@ -1144,7 +1636,27 @@
        12.188
       ]
      ],
-     "rows": 1
+     "rows": 1,
+     "middos_4_6": [
+      {
+       "level": "parapet_from",
+       "what": "... and ends: the parapet begins",
+       "at": 0.0,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "raven_from",
+       "what": "the parapet ends, the raven guard begins",
+       "at": 0.75,
+       "seen": "above the great wall"
+      },
+      {
+       "level": "top",
+       "what": "its top",
+       "at": 1.0,
+       "seen": "above the great wall"
+      }
+     ]
     },
     {
      "name": "side_low",
@@ -1167,7 +1679,30 @@
        6.611
       ]
      ],
-     "rows": 11
+     "rows": 11,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.1068,
+       "seen": "hidden by the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.8189,
+       "seen": "hidden by the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.908,
+       "seen": "hidden by the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      }
+     ]
     },
     {
      "name": "back_low",
@@ -1190,7 +1725,30 @@
        5.549
       ]
      ],
-     "rows": 11
+     "rows": 11,
+     "middos_4_6": [
+      {
+       "level": "base_top",
+       "what": "top of the solid base",
+       "at": 0.1068,
+       "seen": "hidden by the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      },
+      {
+       "level": "ceiling_from",
+       "what": "the House's ceiling begins (1 + 2 + 1 + 1)",
+       "at": 0.8189,
+       "seen": "hidden by the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      },
+      {
+       "level": "ceiling_to",
+       "what": "... and ends: floor of the upper chamber",
+       "at": 0.908,
+       "seen": "hidden by the great wall",
+       "note": "don't draw it here: this surface is the outer wall of the little chambers, not of the House"
+      }
+     ]
     }
    ],
    "wall_top": [
@@ -1770,5 +2328,6 @@
     ]
    ]
   }
- ]
+ ],
+ "about_rows": "`rows` (bands of stone) is OURS: the sources tell of courses like waves, one out and one in (Sukkah 51b, Bava Basra 4a), not how many. `middos_4_6`: fractions of the surface's height, from its lower edge up, after the changed measures. They are the House's own divisions from bottom to top. The Mishnah doesn't say that any of them was marked on the outside; only that parapet and raven guard stand on top."
 }
