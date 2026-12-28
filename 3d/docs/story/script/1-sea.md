@@ -74,9 +74,6 @@
 | Any word of the song; a woman or girl singing | Ending on the stone alone, without the timbrels |
 | Wet clothes that cling; strangers pressed together | Dry people after water up to the chin |
 
-## Wishes for the wave
+## Looking back, under the sea
 
-`sea/swell.js` belongs to whoever makes the wave. These lines were tried in a copy (stills ahead, sideways and back, from 62 m to 150 m along the way) and taken out again. All of them only change something where the walls close to a vault (`shut`):
-
-- **Ribs along the vault when one looks back to the mouth.** It's the mirror: at a flat angle the vault mirrors the bright mouth, with hard edges. `col = mix(col, mir, Fr);` → `col = mix(col, mir, Fr * (1. - .92 * smoothstep(.0, .35, shut)));` (Found by leaving out one term after the other: mirror, foam, glint, the clamp of the normal. Only without the mirror are they gone.)
-- **The foot of the vault is milky when one looks at it from the side.** In `deepAt`: `mix(4.4, 17., …)` → `mix(7., 19., …)`. Whoever walks behind it can still be seen.
+Built (`sea/lookback.js`, the toy `{ play: "back" }`, in the trial script's `vault`): a few steps in, Noa stands still and turns round. Atara sees that she does and looks where she looks: the mouth, the gold in the water, the strip of night, everybody who is still coming. No line, no goal, no held picture: the view is only drawn round softly, and whoever turns it himself keeps it. With the thumb forward (after some 5 seconds), or after 15, they turn again and go on. In the story it belongs after 8.3, when the baby is quiet and Noa has her seeds.

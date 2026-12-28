@@ -18,6 +18,9 @@ module.exports = {
       await K.L(`(() => { const a = 92 / 90; __story.G.her.put(-90 + 90 * Math.cos(a), 90 * Math.sin(a), -a); })()`); await K.step(5, -1);
       const steer = async (secs, done) => K.L(`(async () => { const S = __story; for (let n = 0; n < ${secs * 30}; n += 3) { if (${done}) return true; const G = S.G; if (G) { const h = G.her, a = Math.atan2(h.z, h.x + 90) + .06, x = -90 + 90 * Math.cos(a), z = 90 * Math.sin(a), y = G.camera.yaw - Math.atan2(x - h.x, z - h.z); __pad.axes[0] = Math.sin(y); __pad.axes[1] = -Math.cos(y); } await S.step(3, -1); if (n % 90 === 0) await new Promise(r => setTimeout(r, 1)); } return false; })()`);
       t.check("walls → vault, on her own feet", await steer(40, `S.at === "sea/vault" && S.fade < .05`), await K.L("__story.at")); await stick(0, 0); await K.step(20, -1); await cost("vault", 125000);
+      // a few steps in Noa stands still and looks back, and Atara looks where she looks. Then they go on, and the way is hers again
+      const round = `Math.cos(__story.G.camera.yaw + Math.atan2(__story.G.her.z, __story.G.her.x + 90))`; await steer(20, `!S.G.walking`); await stick(0, 0); await K.until(`${round} < -.75`, "vault: Noa looks back, and one sees what she sees", 14); await K.step(30, -1); await cost("vault, looking back", 125000);
+      await stick(0, -1); await K.until(`__story.G.walking && ${round} > .85`, "vault: with the thumb forward they turn again and go on", 16); await stick(0, 0);
     }
 
     // nobody walks into the wall: with the thumb held against it, a long way, on both sides; and what the wave itself does down there, read from its own shape
