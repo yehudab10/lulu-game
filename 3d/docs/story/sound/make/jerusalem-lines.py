@@ -6,7 +6,9 @@ H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); CHILD={'flou
 def voice(l): return 'grown' if l['who']=='her' and l['scene'] not in CHILD else l['who']
 def more(L): return L+[dict(l,who='miri',id='miri-'+l['id'].split('-')[1]) for l in L if l['scene']=='morning' and l['who']=='her']
 def say(t): t=re.sub(r"\b[A-Z]{2,}\b",lambda m: m[0].lower(),t.replace('…',' ').replace('Shappira','Shapeera').replace('Pesach','Paysach')); return re.sub(r'\s+',' ',t).strip()
-n=lambda s: re.sub(r"[^a-z' ]",' ',s.lower().replace('passover','paysach').replace('pesach','paysach')).split()
+NUM={'2':'two','6':'six','19':'nineteen','17':'seventeen','to':'two','too':'two'}
+n=lambda s: [NUM.get(w,w) for w in _n(s)]
+_n=lambda s: re.sub(r"[^a-z0-9' ]",' ',s.lower().replace('passover','paysach').replace('pesach','paysach')).split()
 def near(t,h): a,b=n(t),n(h); return max(difflib.SequenceMatcher(None,a,b).ratio(),difflib.SequenceMatcher(None,''.join(a),''.join(b)).ratio())
 if __name__=='__main__':
     import torch,soundfile as sf,librosa,numpy as np; from importlib import import_module; from qwen_tts import Qwen3TTSModel; from faster_whisper import WhisperModel
