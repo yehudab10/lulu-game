@@ -65,7 +65,7 @@
 - **Into that silence,** when the player has stood still for a while, or at the end of the bank: Noa, low: "Did the man go in?" Atara looks. "…I don't know." The ice is still hanging there. The stalk in her hand is black. Wednesday.
 
 **Bad at it:** let go, and Noa climbs back up with her hand out. Uri lifts her down by the collar. Nobody gets past the bank, and nobody reaches into the ice.
-**What it does to people we love:** Meryt didn't have to believe it. She got her boy in to be safe, and it helped. On the last night she does the same again and brings him to our door: "With the hail I brought him in. And he was fine." (`knock`, instead of "I didn't believe the other things either.") And "It's not going to hail on US" is still standing between the two women on Wednesday: "It wasn't dark on your side, was it?"
+**What it does to people we love:** Meryt didn't have to believe it. She got her boy in to be safe, and it helped. On the last night she does the same again and brings him to our door: "With the hail I brought him in. And he was fine." (`knock`, instead of "I didn't believe the other things either.") And "It never comes to OUR side" is still standing between the two women on Wednesday: "It wasn't dark on your side, was it?"
 **Words:** see `awe-lines.md`. *Comes out:* one of the three places for straw, a third of the way home (−0:30).
 
 **Does it grip without a rescue?** Now it does, I think: a blue sky, a mark on a wall, a child with one foot in the wrong place, the noise, and then the stillness. **Try the stillness first in gray:** a field of hanging lights, and walking along it. If nobody stops walking there, throw the scene out. Don't add a chase.
