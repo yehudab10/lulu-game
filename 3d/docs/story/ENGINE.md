@@ -162,6 +162,12 @@ Egypt's night (`egypt/real.js › SETS.night`, `look/night.js`; test `storynight
 **The hand at the wall** (`SETS.wall`, `look/gap.js`; test `storywall`; look/egypt-wall.jpg): by day, seen from one side only. Meryt and Paser are `unseen`; at the very end she kneels behind the wall and one hand comes through the gap as far as the wrist. Grandpa lays his flat on the wall a hand's breadth beside it; the two never touch (a man and a woman who aren't married). A hand that lies on something needs its own soft dark patch (`shade`), or it hangs in the air. The gap's colours are the picture's own, not lit. `low` in a set = how high somebody sits in the pose `floor`.
 In CAMS: `door`, `eye` and `swap: [[what the gray camera looks at, the other camera]]` change a gray camera wherever it comes in a scene, also inside an answer.
 
+## The hill in Jerusalem
+What one sees from the baker's roof (`look/hill.js`, `assets/story/jerusalem/hill`; test `storyhill`; bench `3d/docs/story/look/hill/hill.html?kind=sunrise`). **Painted, never built:** no shape of the Beis Hamikdash is in the game's files and none is to be made; its measures are changed on purpose (places/2-jerusalem/outline.json), don't correct them.
+`makeHill("sunrise" | "night" | "siege" | "burning" | "steps", { base, size })` → `{ obj, light(0…1), dispose }`: one draw, a flat sheet that stands where `hill_card` stands and fills the frame of the cameras `spot` and `steps`, with its own sky, glow and smoke. `light` = how far the light has come: at sunrise it walks along the southern wall (about half a minute); at night and in the burning it's the same number that runs down the courtyard's wall. Load only the one that's needed.
+While she looks, the camera comes closer with its field of view alone (34 → about 17), the same in scenes 1 and 9: a flat picture bears that, but not a step to the side of more than about 20 cm.
+The paintings are made by `3d/blender/story/hill/paint.py` (one picture) and `pack.py` (all files). What is from a source and what is ours: docs/story/facts/bayis-outside.md, and the notes in paint.py. No windows, no doors, no gold, nobody up there, no flames.
+
 ## A thumb that only taps
 A wait that ends by itself must not start over with every press: ask `hold.long` (this press has lasted 0.35 s), not `hold.down`. Test `storythumb` taps through the whole of Egypt without holding or walking once.
 
