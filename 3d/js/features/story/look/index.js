@@ -25,7 +25,7 @@ export const TIERS = {
 };
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** small ones: their own body throws their shadow, no second one is fetched for it */
-const LIGHT = new Set(["yose1"]);
+const LIGHT = new Set(["yose1", "maid", "oldman"]);
 export async function makeLook(renderer, { tier = "medium", base = "assets/story/", width = innerWidth, height = innerHeight, ratio = devicePixelRatio, fov = 38, scene = null, own = true, surf = "surf/surf", things = "things/things", late = false, /* nothing over the finished picture: for places that bring their own */ flat = false } = {}) {
     LATE.on = late;
     const T = flat ? { ...TIERS[tier], post: false, dof: false } : TIERS[tier], S = scene || new THREE.Scene(), cam0 = new THREE.PerspectiveCamera(fov, width / height, .08, 260), pr = Math.min(T.ratio, ratio), keep = { ratio: renderer.getPixelRatio(), cs: renderer.outputColorSpace, auto: renderer.autoClear, tone: renderer.toneMapping, size: renderer.getSize(new THREE.Vector2()) }; if (own) { renderer.setPixelRatio(pr); renderer.setSize(width, height, false); } const buf = renderer.getDrawingBufferSize(new THREE.Vector2()), pw = own ? width * pr | 0 : buf.x, ph = own ? height * pr | 0 : buf.y; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping;
@@ -33,7 +33,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
     const L = {
         tier, T, base, surf, scene: S, camera: cam0, people, places, sky, dust, post, focus, blur: 0, shadowLamp: null, shadowFrom: null, beasts: [],
         async place(id, { at = [0, 0, 0] } = {}) { const p = await loadPlace(base + id, surfaces(base + surf, T.surf), { defines, light: 1 }); p.mesh.position.set(...at); p.mesh.updateMatrixWorld(); S.add(p.mesh); places.push(p); stale = true; return p; },
-        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far || o.small ? .5 : 1), defines, tints: o.tints, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once && (LIGHT.has(id) ? false : tier === "high" ? "_m" : "_s") }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); if (o.laps !== false && !o.small && !o.far) { if (o.laps) await p.laps(); else later(() => p.gone || p.laps()); }          /* (what they wear when they sit: on its way before anybody sits) */ return a; },
+        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far || o.small ? .5 : 1), defines, tints: o.tints, smooth: !!o.smooth, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once && (LIGHT.has(id) ? false : tier === "high" ? "_m" : "_s") }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); if (o.laps !== false && !o.small && !o.far) { if (o.laps) await p.laps(); else later(() => p.gone || p.laps()); }          /* (what they wear when they sit: on its way before anybody sits) */ return a; },
         /** Tomorrow, or another small animal (lamb.js): it takes the light of the place like the people do */
         async lamb(o = {}) { const { loadLamb } = await import("./lamb.js"), a = await loadLamb(base + (o.url || "people/lamb"), { size: T.tex, defines, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once, ...o }); S.add(a.obj); L.beasts.push(a); return a; },
         async things() { return L._t || (L._t = await loadThings(base + things + ".things", surfaces(base + surf, T.surf), { defines })); },

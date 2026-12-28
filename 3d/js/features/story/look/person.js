@@ -4,7 +4,7 @@ import { ask, need } from "../net.js";
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON } from "./glsl.js";
-import { picture, follow } from "./pack.js";
+import { picture, follow, smooth as evenly } from "./pack.js";
 const TYPES = { int16: Int16Array, int8: Int8Array, uint16: Uint16Array, uint8: Uint8Array };
 export const SLOTS = ["skin", "main", "second", "linen", "leather", "hair", "eye", "fixed"];
 
@@ -68,8 +68,8 @@ export async function readPerson(url) {
     if (meta.buf.tuck_i) g.userData.tuck = { i: arr("tuck_i").slice(), p: arr("tuck_p").slice() }; if (meta.tops) g.userData.tops = Object.keys(meta.tops).map(k => ({ ...meta.tops[k], d: arr("g_" + k).slice() })); return { meta, g, mv };
 }
 /** mesh: "" (close), "_m" (a phone), "_s" (far away: no hands to speak of, a face that only blinks); they wear the same pictures */
-export async function loadPerson(url, { size = 1, tints, defines, mesh = "", plain = false, shadow = false } = {}) {
-    const [{ meta, g, mv }, c, n, sh] = await Promise.all([readPerson(url + mesh), picture(url + "_c", { size, plain }), picture(url + "_n", { size, plain, late: true }), shadow && mesh !== "_s" ? readPerson(url + (shadow === true ? "_s" : shadow)) : null]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; p.lapsAt = plain ? null : url.replace(/hand$/, "").replace(/([^/]+)$/, "laps/$1") + (mesh === "" ? "_c" : ""); if (sh) { p.shMeta = sh.meta; const m = p.caster = new THREE.SkinnedMesh(sh.g, p.mesh.material); m.bind(p.mesh.skeleton, new THREE.Matrix4()); m.boundingSphere = sh.g.boundingSphere; m.visible = false; m.userData.caster = p.mesh; p.obj.add(m); } const U_ = p.mesh.material.uniforms; ["mapC", "mapN"].forEach((k, i) => { follow(p.maps[i], () => p.gone, b => { U_[k].value = b; p.maps[i] = b; }); }); if (meta.laps) p.wear(null); if (meta.headcloth) p.head(null); return p;
+export async function loadPerson(url, { size = 1, tints, defines, mesh = "", plain = false, shadow = false, /* no picture of how rough the cloth is: nobody sees it from over there */ smooth = false } = {}) {
+    const [{ meta, g, mv }, c, n, sh] = await Promise.all([readPerson(url + mesh), picture(url + "_c", { size, plain }), smooth ? evenly(1) : picture(url + "_n", { size, plain, late: true }), shadow && mesh !== "_s" ? readPerson(url + (shadow === true ? "_s" : shadow)) : null]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; p.lapsAt = plain ? null : url.replace(/hand$/, "").replace(/([^/]+)$/, "laps/$1") + (mesh === "" ? "_c" : ""); if (sh) { p.shMeta = sh.meta; const m = p.caster = new THREE.SkinnedMesh(sh.g, p.mesh.material); m.bind(p.mesh.skeleton, new THREE.Matrix4()); m.boundingSphere = sh.g.boundingSphere; m.visible = false; m.userData.caster = p.mesh; p.obj.add(m); } const U_ = p.mesh.material.uniforms; ["mapC", "mapN"].forEach((k, i) => { follow(p.maps[i], () => p.gone, b => { U_[k].value = b; p.maps[i] = b; }); }); if (meta.laps) p.wear(null); if (meta.headcloth) p.head(null); return p;
 }
 const _p = new THREE.Vector3(), _h = new THREE.Vector3(), _a = new THREE.Vector3(), _c = new THREE.Vector3(), _x = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), D2R = Math.PI / 180;
 export const FILM = { side: 66, high: 26, face: 68, near: 26 };
