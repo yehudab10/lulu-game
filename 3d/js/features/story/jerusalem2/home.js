@@ -10,7 +10,7 @@ export const home = {
     },
     // ── up over the roof and down again ──
     race: {
-        voice: "v2-race", sounds: ["stone-falls", "breath-in", "bed-yard", "laugh-her", "laugh-miriam", "giggle-yose"], piece: "home", next: "home", light: "day", bed: "yard", her: [8.02, -3.0, 190], people: { miriam: [7.84, -3.9, 15], uncle: [4.8, -6.95, 0, 3.354], roofman: [0.8, -3.72, 40, 3.354], potter: [6.62, -3.7, 215, 3.354] }, set: { set_good: 1, set_shut: 0 }, cam: { from: [10.6, 1.5, -2.3], at: [8.3, 1.1, -5.3], fov: 50, up: { from: [10.7, 1.6, -1.9], fov: 58 } },
+        voice: "v2-race", sounds: ["stone-falls", "breath-in", "bed-yard", "laugh-her", "laugh-miriam", "giggle-yose"], piece: "home", next: "home", light: "day", bed: "yard", her: [8.02, -3.0, 165], people: { miriam: [8.3, -4.0, 20], uncle: [4.8, -6.95, 0, 3.354], roofman: [0.8, -3.72, 40, 3.354], potter: [6.62, -3.7, 215, 3.354] }, set: { set_good: 1, set_shut: 0 }, cam: { from: [10.3, 1.55, -0.9], at: [8.05, 1.15, -4.4], fov: 46, up: { from: [9.95, 1.6, -0.75], at: [8.05, 1.35, -4.3], fov: 62 } },
         beats: [{ drop: "baby", at: [10.95, -1.35, 215] }, { wait: 0.6 }, { say: ["miriam", "Last one down carries Yose!"] }, { play: "race" }, { quiet: true }, { wait: 1 }, { fade: "out", secs: 0.9 }, { to: "rail" }],
     },
 };
