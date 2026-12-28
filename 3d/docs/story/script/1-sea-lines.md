@@ -111,7 +111,7 @@ At least twenty seconds without a word. Then once, and only when the player move
 | 5.12 | GRANDPA | Take your time. | she's gone in and turns back | through his teeth; it's freezing |
 | 5.13a | URI | Not one scratch, Noa. | he puts her on his shoulders. **Did:** heard this about the lamb | the way he said it on Monday, only low |
 | 5.14a | NOA | You said I can have one. | after 5.13a | he should keep his word |
-| 5.13b | URI | Not my eyes, Noa. Hold on to my ears. | the same. **Didn't** | calm, can't see a thing |
+| 5.13b | URI | Not my eyes, Noa. Hold on to my ears. | the same. Only if the chase on Monday isn't built after all: with it, everybody has heard 5.13a's sentence | calm, can't see a thing |
 | 5.15 | NOA | Papa. You're getting shorter. | the water's at his belt | from above, interested |
 | 5.16 | URI | I know. | after 5.15 | low |
 
@@ -232,7 +232,7 @@ Twenty seconds of nothing first. Everybody whispers here without having been tol
 | **The hand in the wall** | 7.6, Noa in the glass | no line |
 | **Which hand?** | 5.11, if she waits long enough | only 5.10 |
 | **Hiding** | 1.9a | 1.9b |
-| **The lamb / "Not one scratch!"** | 5.13a, 5.14a | 5.13b |
+| **The lamb / "Not one scratch!"** | 5.13a, 5.14a: always, since the chase is on the straight way ([`1-fun-lines.md`](1-fun-lines.md), L3 to L5) | 5.13b, only without the chase |
 | **Packing** (not a toy) | 6.7, if she asked about the mold | no line |
 | **Noa's hand in the street** | badly, so the sandal's gone: 6.6b | 6.6a |
 
