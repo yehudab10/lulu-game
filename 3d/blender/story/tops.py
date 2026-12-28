@@ -33,6 +33,14 @@ def fall(rest, start, quads, pins, still, moving, held, bend=1.2, mass=.36):
     cs = m.collision_settings; cs.use_collision = True; cs.distance_min = .004; cs.collision_quality = 4; cs.use_self_collision = False; m.point_cache.frame_start = 1; m.point_cache.frame_end = sc.frame_end
     for fr in range(1, sc.frame_end + 1): sc.frame_set(fr)
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); X = np.zeros(len(e.data.vertices) * 3, np.float32); e.data.vertices.foreach_get('co', X); X = X.reshape(-1, 3) / S; return np.stack([X[:, 0], X[:, 2], -X[:, 1]], -1)
+def thick(m, b, names, at, n=6):
+    """how thick the bare arm is, from the shoulder to the elbow and from there to the wrist (metres): person.js keeps the sleeve off it, however it's held"""
+    arr = lambda q: np.frombuffer(b, m['buf'][q][2], m['buf'][q][1], m['buf'][q][0]); X = arr('pos').reshape(-1, 4)[:, :3] / m['q']; own = [X[r[0]:r[0] + r[1]] for q, r in m['parts'].items() if q in ('uparmL', 'handLb', 'handLp')]
+    if not own: return None
+    X = np.concatenate(own); out = []
+    for u, v in (('armL', 'foreL'), ('foreL', 'handL')):
+        a, d = at[u], at[v] - at[u]; t = ((X - a) @ d) / (d @ d); r = np.linalg.norm(X - a - t[:, None] * d, axis=1); ok = (r < 9) & (t > -.05) & (t < 1.05); c = np.linspace(0, 1, n); R = np.array([np.percentile(r[ok & (np.abs(t - q) < .14)], 85) if (ok & (np.abs(t - q) < .14)).sum() > 3 else np.nan for q in c]); g = ~np.isnan(R); out.append(np.interp(c, c[g], R[g]))
+    out[0][-1] = out[1][0] = max(out[0][-1], out[1][0]); return [[round(float(q) * .01, 4) for q in r] for r in out]
 def make(who, out, poses=HOLD):
     import make as MK; body = L.SAME.get(who, who); spec = MK.PEOPLE[who]; BP = spec.get('body', {}); f = B.body(BP); fna = B.body(BP, arms=False); J = f.J; k = J['k']; limb = BP.get('limb', 1.); a = {**P.DEF.get('gown', {}), **spec['clothes']['gown']}; pc = P.pieces(spec)['gown']; G = P.cached('gown', *pc); R = G[..., :3]; nv, nu = R.shape[:2]
     way = json.loads(subprocess.run(['node', HERE + '/poses.mjs', f'{out}/{who}_m.person'], capture_output=True, text=True).stdout)['arms']; mat = lambda q: np.array(q, float).reshape(4, 4).T * [[1, 1, 1, 100], [1, 1, 1, 100], [1, 1, 1, 100], [1, 1, 1, 1]]
@@ -53,15 +61,10 @@ def make(who, out, poses=HOLD):
             for M in ways: Z = X0.copy(); q = hold > 0; [Z.__setitem__(q & (X0[:, 0] * g > 0), (X0 + ((h4 @ M['arm' + s].T)[:, :3] - X0) * up_[:, None])[q & (X0[:, 0] * g > 0)]) for s, g in (('L', 1), ('R', -1))]; held.append(Z)
             return fall(flat, X0, quads, np.maximum(pins, hold), still, [arms(M) for M in ways], held)[iv]
         Qh = P.cached('top', key, run); Qh = np.stack([gaussian_filter(Qh[..., c], (.5, .5), mode=('nearest', 'wrap')) for c in range(3)], -1); ri = np.unique(np.r_[np.arange(0, nv, 2), nv - 1]); Qw = np.concatenate([Qh[:, -4:], Qh, Qh[:, :4]], 1); Qw[-4:] = np.stack([gaussian_filter(Qw[-4:, :, c], (0, 1.1), mode='nearest') for c in range(3)], -1); res[pose] = CubicSpline(np.arange(-8, nu + 8, 2), CubicSpline(ri, Qw, axis=0)(np.arange(nv)), axis=1)(np.arange(nu))
-        if spec.get('roomy') and pose in ('hang', 'front'):          # (arm lowered) a thin arm in a wide sleeve: where the cloth lies on it, the skin mustn't look through between two corners
-            M = skin(way[pose]['down']); Q = res[pose]; out_ = step(J['arm'][0] - 9., J['arm'][0] - 4., np.abs(R[..., 0]))
-            for s, g in (('L', 1), ('R', -1)):
-                for u_, v_, r0, r1 in (('arm', 'fore', 4.7, 4.1), ('fore', 'hand', 4.1, 3.2)):
-                    A0, A1 = [(M[b_ + s] @ [*at[b_ + s], 1])[:3] for b_ in (u_, v_)]; d_ = A1 - A0; tt = np.clip(((Q - A0) @ d_) / (d_ @ d_), 0, 1); e_ = Q - A0 - tt[..., None] * d_; r = np.linalg.norm(e_, axis=-1); want = (r0 + (r1 - r0) * tt) * k * limb + spec['roomy']; Q = Q + e_ / (r[..., None] + 1e-6) * (np.maximum(want - r, 0) * out_ * (R[..., 0] * g > 0))[..., None]
-            res[pose] = Q
+    TH = thick(*SH._open(f'{out}/{who}.person'), names, at) if spec.get('barearm') else None
     for tail in ('', '_m', '_s'):
         p = f'{out}/{who}{tail}.person'; m, b = SH._open(p); arr = lambda q: np.frombuffer(b, m['buf'][q][2], m['buf'][q][1], m['buf'][q][0]); i0, n = m['parts']['gown'][:2]; X = arr('pos').reshape(-1, 4)[i0:i0 + n, :3] / m['q']; N = arr('nrm').reshape(-1, 4)[i0:i0 + n, :3] / 127.; bi = arr('bi').reshape(-1, 4)[i0:i0 + n]; bw = arr('bw').reshape(-1, 4)[i0:i0 + n] / 255.; uv = arr('uv').reshape(-1, 2)[i0:i0 + n]
-        su, sv = next((s_, t_) for s_ in range(1, 13) for t_ in range(1, 13) if P.sheet(R, True, s_, t_)[0].shape[0] == n and np.abs(P.sheet(R, True, s_, t_)[0] - X).max() < .02); N0 = P.sheet(R, True, su, sv)[1]; fl = np.sign((N0 * N).sum()); m['tops'] = {}; cut = min([m['buf'][q][0] for q in m['buf'] if q.startswith('g_')] or [len(b)]); b = b[:cut]; [m['buf'].pop(q) for q in list(m['buf']) if q.startswith('g_')]
+        su, sv = next((s_, t_) for s_ in range(1, 13) for t_ in range(1, 13) if P.sheet(R, True, s_, t_)[0].shape[0] == n and np.abs(P.sheet(R, True, s_, t_)[0] - X).max() < .02); N0 = P.sheet(R, True, su, sv)[1]; fl = np.sign((N0 * N).sum()); m['tops'] = {}; m.pop('armR', None); m.update(armR=TH) if TH else None; cut = min([m['buf'][q][0] for q in m['buf'] if q.startswith('g_')] or [len(b)]); b = b[:cut]; [m['buf'].pop(q) for q in list(m['buf']) if q.startswith('g_')]
         for pose, Q in res.items():
             Y_, NY, _, _ = P.sheet(Q, True, su, sv); NY = NY * fl; M = skin(way[pose]['down']); I4 = np.eye(4); A = np.stack([M.get(b_, I4) for b_ in names]); Mv = np.einsum('ij,ijkl->ikl', bw, A[bi]); D = np.einsum('ijk,ik->ij', np.linalg.inv(Mv), np.c_[Y_, np.ones(n)])[:, :3] - X; Nr = np.einsum('ikj,ik->ij', Mv[:, :3, :3], NY); Nr /= np.linalg.norm(Nr, axis=1)[:, None] + 1e-6
             far = np.linalg.norm(D, axis=1); D *= np.minimum(1, 26 / np.maximum(far, 1e-6))[:, None]; w = (step(1.2 * k, 7. * k, np.abs(X[:, 0])) * np.maximum(step(8.6 * k, 13. * k, np.hypot(X[:, 0], X[:, 2] + 1.2)), step(131 * k, 126 * k, X[:, 1])))[:, None]; D = D * w; dn = (Nr - N) * w; q = np.concatenate([np.round(D * 100), np.round(np.clip(dn, -2, 2) * 100)], 1).astype(np.int16).tobytes(); b = b + b'\0' * (-len(b) % 4); m['buf']['g_' + pose] = [len(b), n * 6, 'int16']; b += q
