@@ -1,5 +1,5 @@
 // THE HOUSE FROM AFAR, in place of the painted picture: from the baker's roof and from the steps in the lane. The same House she walks up to (3d/blender/story/mikdash/dress.py far), a third of the size and a third as far (farplace.json); its back and southern side, nobody up there.
-// Behind it stays the sky of look/hill.js with its glow and smoke (makeHill(kind, { bare: true })).
+// Behind it stays the sky of look/hill.js with its glow and smoke.
 //   const f = await makeFarHouse("sunrise" | "night" | "siege" | "burning" | "steps", { base, low }); scene.add(f.obj); f.light(0…1); f.dispose()
 // Burning: tall slow fires out of the roof and between the walls, sparks, the stones red from below. Terrible, and without anybody in it.
 import * as THREE from "three";
@@ -11,7 +11,7 @@ const LIGHT = {
     night: { sky: [.026, .034, .078], sun: [0, 0, 0], lamp: [2.9, 1.45, .46], fire: [0, 0, 0], haze: [.20, .11, .06, .16] },
     siege: { sky: [.66, .60, .47], sun: [.62, .50, .33], lamp: [0, 0, 0], fire: [0, 0, 0], haze: [.52, .45, .32, .46], dir: [-.72, .42, .55] },
     steps: { sky: [.66, .60, .47], sun: [.75, .60, .40], lamp: [0, 0, 0], fire: [0, 0, 0], haze: [.52, .45, .32, .40], dir: [-.72, .42, .55] },
-    burning: { sky: [.020, .011, .020], sun: [0, 0, 0], lamp: [0, 0, 0], fire: [.40, .052, .006], haze: [.15, .028, .010, .20] },
+    burning: { sky: [.020, .011, .020], sun: [0, 0, 0], lamp: [0, 0, 0], fire: [1.02, .33, .105], haze: [.13, .040, .015, .17] },
 };
 const VERT = `attribute vec4 light, kind; varying vec4 vL; varying vec3 vN, vP; varying vec2 vU; flat varying vec2 vK; void main() { vL = light * light; vL.zw *= 2.5; vP = position * SC + vec3(MID); vN = normal; vU = uv / 50.; vK = vec2(kind.x, kind.y / 255.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const FRAG = `precision highp float; varying vec4 vL; varying vec3 vN, vP; varying vec2 vU; flat varying vec2 vK; uniform vec3 uSky, uSun, uLamp_, uFire_, uDir; uniform vec4 uHaze_; uniform float uK, uTime, uGrain;
@@ -26,7 +26,7 @@ void main() { int k = int(vK.x + .5); vec3 n = normalize(vN); if (!gl_FrontFacin
 #endif
     L += uLamp_ * vL.z * uK * (1. + .05 * sin(uTime * 5.1) + .04 * sin(uTime * 8.3 + 1.));
 #ifdef BURNING
-    float T = uTime, f = .62 + .75 * no(vec2(al * .07 + T * .35, vP.y * .06 - T * .8)) + .22 * sin(T * 1.9 + al * .1) * no(vec2(T * .9, al * .05)); L += uFire_ * pow(vL.w, 1.7) * 1.5 * f * uK; /* soot, where it has come out */ float so = smoothstep(.42, .75, no(vec2(al * .16, vP.y * .05 + 4.))) * smoothstep(6., 30., vP.y); a *= mix(1., .30, so * .85); if (k == 5 && vP.y > 34.) L += vec3(9., 1.9, .25) * (.6 + .6 * no(vec2(T * 1.3, 2.))) * uK;
+    float T = uTime, f = .62 + .75 * no(vec2(al * .07 + T * .35, vP.y * .06 - T * .8)) + .22 * sin(T * 1.9 + al * .1) * no(vec2(T * .9, al * .05)); /* from below and from the roof; what is baked only breaks it up */ float up_ = 1.25 * exp(-max(vP.y - 14., 0.) / 13.) + .75 * exp(-max(57. - vP.y, 0.) / 5.) + .16; L += uFire_ * up_ * (.35 + .65 * min(vL.w * 1.1, 1.)) * f * 1.35 * uK; float jo = abs(fract((vP.y - 10.82) / 2.46 + .5) - .5) * 2.46; a = mix(a, vec3(.84, .80, .73), .6) * mix(1., .80, (1. - smoothstep(.05, .12 + px, jo)) * step(vP.y, 58.)); /* soot, where it has come out */ float so = smoothstep(.42, .75, no(vec2(al * .16, vP.y * .05 + 4.))) * smoothstep(6., 30., vP.y); a *= mix(1., .55, so * .8); if (k == 5 && vP.y > 34.) L += vec3(9., 1.9, .25) * (.6 + .6 * no(vec2(T * 1.3, 2.))) * uK;
 #endif
     vec3 c = a * L; if (k == 4 || k == 11) c += vec3(1., .7, .3) * uSun * vL.y * .5; float h = uHaze_.w * (1. + .9 * exp(-max(vP.y - 10., 0.) / 9.)); c = mix(c, uHaze_.rgb * mix(.45, 1., uK), min(h, .75)); c = pow(c / (1. + .30 * c), vec3(1. / 2.2)) + (hs(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; gl_FragColor = vec4(c, 1.); }`;
 const FIRE_V = `uniform vec4 uA, uB; varying vec2 v; varying float vW; void main() { vW = length(uB.xz - uA.xz); v = vec2(position.x * vW, position.y * uA.w); gl_Position = projectionMatrix * modelViewMatrix * vec4(mix(uA.x, uB.x, position.x), uA.y + v.y, mix(uA.z, uB.z, position.x), 1.); }`;
@@ -41,7 +41,7 @@ float fb(vec2 p) { float a = .5, s = 0.; for (int i = 0; i <
 ; i++) { s += a * no(p); p = p * mat2(1.6, 1.2, -1.2, 1.6) + 5.1; a *= .5; } return s; }
 void main() { float t = uTime, sd = uB.y, y = v.y / uA.w; vec2 p = vec2(v.x * .19 + sd * 9., v.y * .088 - t * .27); vec2 w = vec2(no(p * 1.5 + 3.), no(p * 1.5 + 17.)) - .5; p += w * vec2(.75, .55); float d = fb(p * vec2(1.9, 1.5)), ed = smoothstep(0., .16, v.x / vW) * smoothstep(1., .84, v.x / vW), pro = (no(vec2(v.x * .085 + sd, t * .11)) - .5) * .75, b = (d - .47) * 2.5 + pro + .52 * uB.w - y * 1.75 - (1. - ed) * .9; b *= smoothstep(0., .4, uK + .1);
     float I = smoothstep(-.02, .95, b); vec3 c = vec3(.62, .060, .006) * I * 1.4 + vec3(1., .27, .030) * I * I * 1.05 + vec3(1., .66, .26) * pow(I, 6.) * .75; float a = smoothstep(-.02, .32, b) * .94;
-    /* what doesn't burn goes up black */ float s2 = smoothstep(-1.1, -.10, b + (d - .5) * .9) * smoothstep(1., .5, y) * (1. - a) * .80; vec3 sm = vec3(.030, .012, .010) + vec3(.30, .055, .012) * exp(-y * 3.) * d; float al = a + s2; c = (c * a + sm * s2) / max(al, .001); c = pow(c / (1. + .30 * c), vec3(1. / 2.2)); gl_FragColor = vec4(c * al, al) * smoothstep(0., .25, uK); }`;
+    /* what doesn't burn goes up black */ float s2 = smoothstep(-1.1, -.10, b + (d - .5) * .9) * smoothstep(1., .5, y) * (1. - a) * .62; vec3 sm = vec3(.030, .012, .010) + vec3(.30, .055, .012) * exp(-y * 3.) * d; float al = a + s2; c = (c * a + sm * s2) / max(al, .001); c = pow(c / (1. + .30 * c), vec3(1. / 2.2)); gl_FragColor = vec4(c * al, al) * smoothstep(0., .25, uK); }`;
 export async function makeFarHouse(kind, { base = "assets/story/", low = false } = {}) {
     const P = LIGHT[kind], buf = await (await need(base + "mountwalk/mount_far.bin")).arrayBuffer(), n = new DataView(buf).getUint32(0, true), M = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), g = new THREE.BufferGeometry(), obj = new THREE.Group(); let o = 4 + n; const put = (k, T, s, b, no) => { g.setAttribute(k, new THREE.BufferAttribute(new T(buf, o, M.n * s), s, no)); o += M.n * s * b; };
     put("position", Int16Array, 4, 2, true); put("normal", Int8Array, 4, 1, true); put("kind", Uint8Array, 4, 1, false); put("uv", Int16Array, 2, 2, false); put("light", Uint8Array, 4, 1, true); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o, M.t * 3), 1)); const v = a => ({ value: new THREE.Vector3(...a) }), w = M.place[kind === "steps" ? "steps" : "roof"], burning = kind === "burning";

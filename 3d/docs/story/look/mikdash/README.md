@@ -28,7 +28,7 @@ A piece brings its ground, walls and spots from `mount.json`, its stones, and it
 
 ## From afar
 
-`python 3d/blender/story/mikdash/dress.py far` makes `mount_far.bin` (226 KB, 9,100 triangles): the back and the southern side as the baker's roof and the steps in the lane see them, with four lights apart (sky, rising sun, lamps, fire). `look/farhouse.js` draws it before the sky of `look/hill.js` (`{ bare: true }`). Page: `far.html?kind=sunrise|night|siege|burning|steps&k=0…1`. **The fire** is five walls of flame, metres high and slow; the stone stays nearly dark. Nobody is in it and nothing falls.
+`python 3d/blender/story/mikdash/dress.py far` makes `mount_far.bin` (226 KB, 9,100 triangles): the back and the southern side as the baker's roof and the steps in the lane see them, with four lights apart (sky, rising sun, lamps, fire). `look/farhouse.js` draws it before the sky of `look/hill.js`. Page: `far.html?kind=sunrise|night|siege|burning|steps&k=0…1`. **The fire** is five walls of flame, metres high and slow; the stone stays nearly dark. Nobody is in it and nothing falls.
 
 The town by night on the other hill is `mikdash/city.py`: houses, lanes and courtyards of ours on the ground of the places session.
 

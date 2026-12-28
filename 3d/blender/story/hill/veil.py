@@ -1,18 +1,8 @@
-"""The painted pictures → what the game loads: python3 pack.py <folder of p-*.npy> <out folder>. Color and "how open" apart (look/pack.js), the light's way at sunrise, and a tile of smoke."""
+"""A tile of smoke that repeats, for the sky of look/hill.js: python3 veil.py <out folder>  (assets/story/jerusalem/hill)"""
 import sys, os, numpy as np, cv2
-src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); Q = {"sunrise": 88, "night": 88, "siege": 88, "burning": 88, "steps": 86}
+out = sys.argv[1]
 def put(n, rgb, a, q, qa=80):
     cv2.imwrite(os.path.join(out, n + ".webp"), (np.clip(rgb, 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q]); cv2.imwrite(os.path.join(out, n + "a.webp"), cv2.cvtColor((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, qa])
-for k, q in Q.items():
-    f = os.path.join(src, f"p-{k}.npy")
-    if not os.path.exists(f): continue
-    t = np.load(f); rgb, a = np.maximum(t[..., :3], 0), t[..., 3]
-    # (the color goes on beyond the edge, or a dark hem comes with every smaller size)
-    r, w = rgb * a[..., None], a.copy()
-    for s in (2, 4, 8, 16, 32, 64): b = cv2.GaussianBlur(rgb * a[..., None], (0, 0), s); c = cv2.GaussianBlur(a, (0, 0), s)[..., None]; r = np.where(w[..., None] < .5, b / (c + 1e-5), r); w = np.where(c[..., 0] > .02, 1, w)
-    keep = np.where(a[..., None] > .5, rgb, r); put(k, (keep / (1 + .30 * keep)) ** (1 / 2.2), a, q)
-w = cv2.imread(os.path.join(src, "p-sunrise-when.png"))
-if w is not None: w = cv2.resize(w, (1024, 768), interpolation=cv2.INTER_AREA)[..., ::-1] / 255.; put("when", w[..., ::-1], np.ones(w.shape[:2]), 90, 10)          # red = how much sun, green = when
 def tile(n, c, seed, oct=6):      # noise that repeats
     r = np.random.default_rng(seed); o = np.zeros((n, n)); a = 1; t = 0
     for k in range(oct):
