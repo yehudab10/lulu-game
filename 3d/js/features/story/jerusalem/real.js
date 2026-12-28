@@ -16,7 +16,7 @@ const DYES = { shimonold: { main: "#6e5f52" } };
 /** seen from some metres away only: the potter through the window, the maid at the big house. The coarse body, without the picture of its folds */
 const FAR = ["shimonpots", "maid"];
 /** What their day has left on them, scene by scene (places/2-jerusalem/people.md): hands up to the elbow [color, how much, oil]: flour, oil from the lamps, soot; heads: a cloth wound round the head */
-const FLOUR = ["#e9dfca", 0.8], OIL = ["#000", 0, 0.9], HANDS = { flour: { her: FLOUR }, bread: { her: FLOUR }, yard: { elazar: OIL }, lamps: { elazar: OIL }, loaf: { tall: ["#1c1816", 0.92] } }, HEADS = { elazar: { tall: "cloth" }, thin: { grown: "cloth" } };
+const FLOUR = ["#e9dfca", 0.8], OIL = ["#000", 0, 0.9], HANDS = { flour: { her: FLOUR }, bread: { her: FLOUR }, yard: { elazar: OIL }, lamps: { elazar: OIL }, loaf: { tall: ["#1c1816", 0.92] } }, HEADS = { elazar: { tall: "cloth" }, thin: { grown: "cloth", oldman: "cloth" } };
 const worn = (scene, id, p) => { const a = p.actor; if (!a || !a.p) return p; const h = (HANDS[scene] || {})[id]; if (a.p.hands && (h || a.stained)) { a.p.hands(...(h || [null])); a.stained = !!h; }          /* (the potter's clay is his own) */ if (a.p.head) a.p.head((HEADS[scene] || {})[id] || null); return p; };
 /** Of these people, those who are in the scenes of this set: nobody else is fetched (0.4 to 0.8 MB each, and room on the card). Who is only heard, or hidden from a picture, isn't in it. */
 export function inSet(script, scenes, set, people) {
