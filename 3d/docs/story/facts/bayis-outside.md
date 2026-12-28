@@ -2,7 +2,7 @@
 
 For the painted picture: the **back (west)** and the **southern side**. All opened, unless it says so. Amos are for proportion; the picture itself keeps its measures **not exact** (`showing-the-mikdash.md`). TY = Tosafos Yom Tov, Yachin = Tiferes Yisrael.
 
-**In one line:** pale stone in shallow steps, high up a few deep dark openings, a rail with iron points, a door on the roof of the cells in the south, and very little ornament. Most else is silent.
+**In one line:** pale stone in shallow steps, a rail with iron points, a door on the roof of the cells in the south, and very little ornament. Most else is silent.
 
 ## 1. Openings
 
@@ -11,6 +11,8 @@ For the painted picture: the **back (west)** and the **southern side**. All open
 | The House had windows: "windows wide and closed" | Melachim I 6:4, of the First House | the verse |
 | **Narrow inside, wide outside**, to send light out into the world | Menachos 86b, with Rashi | the Gemara. So from outside: a wide, deep opening that narrows into the dark |
 | They were **above the roofs of the cells** | TY on Middos 4:3 | he says it as a matter of course; only he |
+| **At what height? It hangs on the cells.** The room of the House reaches from 6 to 46 amos, the upper chamber stands above that, from 50 (Middos 4:6). TY reckons the cells at 15 or 18, so his windows sit between there and 46. **With a step at 60 (Josephus) there's no wall of the House left above it: every opening there would belong to the upper chamber, of which nobody says that it had windows** | my reckoning from the two | so one can't take the step from Josephus and the windows from TY. One or the other |
+| Josephus has one window: a golden one, on the **north** side, to the rooms round the House | War VI.4.5 | not on our sides |
 | How many, how large, how far apart, on which sides | – | **silent.** In the south above the cells: likely. In the west, behind the Kodesh HaKodashim: nobody says so; leave them out there |
 | Cells, a window outside | TY 4:3 asks where they had light from, and looks for it from above or from the passage. Yachin 4:5 supposes windows in the cells, in the north | the Mishnah is silent. **None on our two sides** is safest |
 | **The door of the upper chamber: in the south wall** | Middos 4:5; Rambam, Beis HaBechirah 4 | the Mishnah. One came up on the roofs of the cells, round by the west, and along the south to it. How far along: not said |
@@ -79,7 +81,7 @@ How close together: **silent.** From 300 meters all of it is a fine dark line, a
 
 1. Rows about 5 amos high, every other one a little farther out: thin shadow lines when the light comes from the side. No carved ornament.
 2. White first; the green and the blue only as a breath, not as stripes.
-3. Three to five openings high in the southern wall, above the cells: wide, deep, dark. **Number and place are ours.** None in the west.
+3. **With the step at 60: no windows on our two sides.** With low cells, as TY reckons them: a few in the southern wall, between a third and just under half of the whole height, wide, deep, dark; their number is ours. None in the west. *(Corrected: this said "high in the southern wall", which mixed the two.)*
 4. One doorway in the southern wall just above the roof of the cells, dark. Where along the wall: ours.
 5. The step to the lower cells. The southern shoulder of the Ulam.
 6. The rail; on it a fine rough line of iron.
