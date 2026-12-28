@@ -106,8 +106,8 @@ def _eyes(C, FN, E, V0, E1, E2, idx, nodes, blo, bhi):
     for i in prange(len(C)):
         for k in range(len(E)):
             hit = False
-            for s in range(4):
-                b = (1 / 3, 1 / 3) if s == 0 else (.1, .8) if s == 1 else (.8, .1) if s == 2 else (.1, .1); q = V0[i] + E1[i] * b[0] + E2[i] * b[1]; d = E[k] - q; l = math.sqrt((d * d).sum()); d = d / l; g = (d * FN[i]).sum()
+            for s in range(10):          # (its middle, and close to every corner and edge: of a tread only a narrow strip is free)
+                b = (1 / 3, 1 / 3) if s == 0 else (.1, .8) if s == 1 else (.8, .1) if s == 2 else (.1, .1) if s == 3 else (.5, .01) if s == 4 else (.01, .5) if s == 5 else (.494, .494) if s == 6 else (.01, .01) if s == 7 else (.98, .01) if s == 8 else (.01, .98); q = V0[i] + E1[i] * b[0] + E2[i] * b[1]; d = E[k] - q; l = math.sqrt((d * d).sum()); d = d / l; g = (d * FN[i]).sum()
                 if g < .002: continue
                 if _hit(q + FN[i] * .01, d, l - .02, V0, E1, E2, idx, nodes, blo, bhi, True)[1] < 0: hit = True; break
             if hit: out[i] = True; break

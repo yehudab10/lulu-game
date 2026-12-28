@@ -49,8 +49,8 @@ vec3 print(vec3 c) { /* four blocks: ink, slate, clay, paper — the change from
     c *= uExpo; float l = pow(dot(c, vec3(.3, .55, .15)), .5) * 1.12, warm = clamp((c.r - c.b) / (c.r + c.b + .02) * 1.5 - .15, 0., 1.); vec2 p = gl_FragCoord.xy / uShadowPx * .0009765; float a = fract((p.x * .5 + p.y + 5. * vnoise(p * .035)) / 4.6), h = abs(a - .5) * 2.; h = (h - .5) * .30 + (vnoise(p * .33) - .5) * .06; l += h * step(.02, l);
     vec3 ink = vec3(.075, .075, .115), sl = mix(vec3(.20, .23, .34), vec3(.34, .20, .17), warm), cl = mix(vec3(.47, .49, .56), vec3(.74, .46, .28), warm), pa = mix(vec3(.80, .78, .72), vec3(.97, .80, .53), warm); float e = .035; return mix(mix(mix(ink, sl, smoothstep(.17 - e, .17 + e, l)), cl, smoothstep(.40 - e, .40 + e, l)), pa, smoothstep(.70 - e, .70 + e, l)); }
 #endif
-uniform float uRaw, uLook; vec3 film_(vec3 x) { x = max(x, 0.); return clamp((x * (2.30 * x + .05)) / (x * (2.18 * x + .60) + .12), 0., 1.); }
-vec3 develop(vec3 c) { if (uRaw > .5) return c * 1.5; if (uRaw < -.5) { c *= .69 * uLook; float l = dot(c, vec3(.3, .55, .15)); c = mix(film_(c), c / max(l, 1e-4) * film_(vec3(l)), .55); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
+uniform float uMountRaw, uMountLook; vec3 mountFilm(vec3 x) { x = max(x, 0.); return clamp((x * (2.30 * x + .05)) / (x * (2.18 * x + .60) + .12), 0., 1.); }
+vec3 develop(vec3 c) { if (uMountRaw > .5) return c * 1.5; if (uMountRaw < -.5) { c *= .69 * uMountLook; float l = dot(c, vec3(.3, .55, .15)); c = mix(mountFilm(c), c / max(l, 1e-4) * mountFilm(vec3(l)), .55); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
 #ifdef BLOCK
     return print(c);
 #endif

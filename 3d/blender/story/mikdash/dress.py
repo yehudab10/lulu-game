@@ -67,7 +67,11 @@ def main(when, out):
     fine = ('city', 'vine', 'willows', 'vine_far', 'willows_far', 'doors', 'altar', 'front'); P, N, U, K, piece = [], [], [], [], []; names = []
     for name, L in soup.items():
         for V, n, u, k, s in L:
-            if name not in fine and len(V): c0 = len(V); small = np.linalg.norm(V.max(1) - V.min(1), axis=1).max() < 1.2 or (0 < s < 1 and s != .31); far_ = np.abs(V[:, :, 2]).min(1) > 33.2 if name == 'women' and k == MAT['white'] and V[:, :, 1].max() < 7 else np.zeros(len(V), bool); one = refine(V[~far_], n[~far_], u[~far_], step) if not small else (V, n, u); V, n, u = one if small or not far_.any() else [np.concatenate([a_, b_[far_]]) for a_, b_ in zip(one, (V, n, u))]          # (the stairs outside, at the side gates, stay as they are)
+            if name == 'women' and k == MAT['white'] and len(V):          # (the twelve steps all round are twelve slabs lying on one another: of each only a strip is seen)
+                big = np.linalg.norm(V.max(1) - V.min(1), axis=1) > 60; up = big & (n[:, 0, 1] > .9); m = M()
+                for y in np.unique(V[up][:, 0, 1].round(3)): q = V[up & (np.abs(V[:, 0, 1] - y) < .002)].reshape(-1, 3); x0, z0, x1, z1 = q[:, 0].min(), q[:, 2].min(), q[:, 0].max(), q[:, 2].max(); w = .3; F1 = st.FINE; st.FINE = 1; [m.quad(o, a_, b_, k, 11., (o[0] + o[2], 0), .31) for o, a_, b_ in (((x0, y, z1), (x1 - x0, 0, 0), (0, 0, -w)), ((x0, y, z0 + w), (x1 - x0, 0, 0), (0, 0, -w)), ((x0, y, z1), (w, 0, 0), (0, 0, z0 - z1)), ((x1 - w, y, z1), (w, 0, 0), (0, 0, z0 - z1)))]; st.FINE = F1
+                if up.any(): P_, N_, U_, T_ = (np.concatenate(q) for q in (m.P, m.N, m.U, m.T)); r_ = refine(V[big & ~up], n[big & ~up], u[big & ~up], lambda p: np.full(len(p), 11.)); V, n, u = V[~big], n[~big], u[~big]; [Q.append(q) for Q, q in ((P, np.concatenate([P_[T_], r_[0]])), (N, np.concatenate([N_[T_], r_[1]])), (U, np.concatenate([U_[T_], r_[2]])))]; nn_ = len(P[-1]); K.append(np.tile([k, .31], (nn_, 1))); piece.append(np.array(['rim'] * nn_, dtype=object))
+            if name not in fine and len(V): c0 = len(V); small = np.linalg.norm(V.max(1) - V.min(1), axis=1).max() < 1.2 or (0 < s < 1 and s != .31); far_ = (np.abs(V[:, :, 2]).min(1) > 33.2) & (np.linalg.norm(V.max(1) - V.min(1), axis=1) < 9) if name == 'women' and k == MAT['white'] and V[:, :, 1].max() < 7 else np.zeros(len(V), bool); one = refine(V[~far_], n[~far_], u[~far_], step) if not small else (V, n, u); V, n, u = one if small or not far_.any() else [np.concatenate([a_, b_[far_]]) for a_, b_ in zip(one, (V, n, u))]          # (the stairs outside, at the side gates, stay as they are)
             k = np.broadcast_to(k, len(V)); s = np.broadcast_to(s, len(V)); c = V.mean(1)
             sub = np.array([name] * len(V), dtype=object)
             if name == 'court': sub = np.array(['court_' + ('e' if x > 95 else 'w' if x < -50 else 'm') + ('h' if z > 172 else 's' if z > 60 else 'n' if z < -60 else 'm') for x, z in zip(c[:, 0], c[:, 2])], dtype=object)
@@ -79,6 +83,9 @@ def main(when, out):
     # ---- what nobody sees who walks there falls away
     Q = json.load(open(SRC + 'mount.json')); E = []; r = np.random.default_rng(2)
     for z in Q['zones']:
+        if z.get('kind') == 'pyramid' and not night:          # (all round on its twelve steps, or treads are missing)
+            for t in (.15, .5, .85, 1.):
+                q, h = z['run'] * (1 - t), z['y0'] + (z['y'] - z['y0']) * t; X0, X1, Z0, Z1 = z['x0'] - q, z['x1'] + q, z['z0'] - q, z['z1'] + q; E += [[X1, h, v] for v in np.arange(Z0, Z1, 4.)] + [[u, h, w] for u in np.arange(X0, X1, 7.) for w in (Z0, Z1)] + [[X0, h, v] for v in np.arange(Z0, Z1, 9.)]
         if z.get('kind') == 'round': E += [[z['x'] + q * np.cos(a), z['y0'] + (z['y'] - z['y0']) * (1 - max(0, q - z['r0']) / (z['r1'] - z['r0'])), q * np.sin(a)] for q in (1.5, 4, 6) for a in (-1.2, -.4, .4, 1.2)]; continue
         if night and not (z['id'].startswith(('women', 'gateway', 'way', 'gallery', 'broad', 'before'))): continue
         w, d = z['x1'] - z['x0'], z['z1'] - z['z0']; n = int(np.clip(w * d / 160, 6, 130)); x, y = z['x0'] + w * r.random(n), z['z0'] + d * r.random(n); f = 0 * x if 'y1' not in z else (x - z['x0']) / w if z.get('axis') == 'x' else (y - z['z0']) / d; h = z['y'] + (z.get('y1', z['y']) - z['y']) * f if z.get('kind') != 'pyramid' else np.where((np.abs(y) > z['z1']) | (x < z['x0']) | (x > z['x1']), z['y0'], z['y']); E += list(np.stack([x, h, y], 1))
