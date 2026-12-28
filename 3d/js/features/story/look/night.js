@@ -12,15 +12,18 @@ export function otherLamp(p) {
 }
 const DOOR = { x0: -3.9, x1: -2.9, z: -0.36, hinge: [-3.89, -0.27] }, MOON = new THREE.Color("#93b6f8"), GRAY = new THREE.Color("#ccd0d4");
 const V = `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
-export async function makeNight(L, ready, K) {
-    const root = new THREE.Group(), u = { uFeet: { value: [new THREE.Vector4(-3.55, 0.105, 0, 0), new THREE.Vector4(-3.12, 0.07, 0, 0)] }, uOpen: { value: 0 }, uWho: { value: 0 }, uMoon: { value: MOON.clone() }, uSeen: { value: 1 } }, trash = []; L.scene.add(root);
-    // ── the moon on the floor: a strip under the door, soft, longer where the planks gap; feet take their part away; open, a long wedge with somebody's shadow in it
+/** Light that comes in at the door, on the floor: a strip under it, soft, longer where the planks gap; feet take their part away; open, a long wedge with somebody's shadow in it. u: uFeet, uOpen, uWho, uMoon (its color) */
+function doorLight(u) {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.6).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, ...u }, vertexShader: V, fragmentShader: `precision highp float; ${COMMON} varying vec3 vW; uniform vec4 uFeet[2]; uniform float uOpen, uWho; uniform vec3 uMoon;
         float body(vec2 q) { float legs = smoothstep(.19, .12, abs(q.x)) * step(q.y, 1.32), sh = smoothstep(.23, .17, abs(q.x)) * smoothstep(.86, .94, q.y) * smoothstep(1.40, 1.30, q.y), h = smoothstep(.135, .10, length((q - vec2(0., 1.52)) * vec2(1., .86))); return max(max(legs, sh), h); }
         void main() { float d = ${DOOR.z.toFixed(2)} - vW.z, x = vW.x; if (d < 0.) discard; float in_ = smoothstep(${DOOR.x0.toFixed(2)}, ${(DOOR.x0 + .05).toFixed(2)}, x) * smoothstep(${DOOR.x1.toFixed(2)}, ${(DOOR.x1 - .05).toFixed(2)}, x), n = vnoise(vec2(x * 30., d * 9.)), gr = .75 + .5 * vnoise(vW.xz * 46.);
             float strip = in_ * exp(-d * 5.) * (.8 + .4 * n); for (int i = 0; i < 2; i++) { vec4 f = uFeet[i]; float a = 0.; for (int k = 0; k < 2; k++) a = max(a, smoothstep(f.y * (.62 + d * .9), f.y * (.30 - d * .1), abs(x - f.x - (k == 0 ? -1. : 1.) * f.y * .95))); strip *= 1. - f.z * a * .97; }
             /* the moon stands high over the street: through an open door it reaches three metres in */ float w = .62 * uOpen, u0 = x - (${(DOOR.x1 - .02).toFixed(2)} - w) + d * .16, wedge = smoothstep(0., .05 + d * .05, u0) * smoothstep(w, w - .05 - d * .05, u0) * smoothstep(3.1, 1.2, d) * step(.01, uOpen); vec2 q = vec2(u0 - w * .52, d / 1.55); wedge *= 1. - uWho * body(q * vec2(1., 1.)) * .92;
-            gl_FragColor = vec4(uMoon * uExpo * gr * (strip * 1.05 + wedge * .42), 1.); }` })); floor.position.set(-3.0, 0.006, -2.6); floor.renderOrder = 6; floor.userData.noShadow = true; floor.name = "moonfloor"; root.add(floor); trash.push(floor);
+            gl_FragColor = vec4(uMoon * uExpo * gr * (strip * 1.05 + wedge * .42), 1.); }` })); floor.position.set(-3.0, 0.006, -2.6); floor.renderOrder = 6; floor.userData.noShadow = true; floor.name = "moonfloor"; return floor;
+}
+export async function makeNight(L, ready, K) {
+    const root = new THREE.Group(), u = { uFeet: { value: [new THREE.Vector4(-3.55, 0.105, 0, 0), new THREE.Vector4(-3.12, 0.07, 0, 0)] }, uOpen: { value: 0 }, uWho: { value: 0 }, uMoon: { value: MOON.clone() }, uSeen: { value: 1 } }, trash = []; L.scene.add(root);
+    const floor = doorLight(u); root.add(floor); trash.push(floor);
     // ── the street, as far as one can see it with an eye at the floor: earth in the moon, the low wall across, the dog of the house asleep. It lies quiet all night.
     const street = new THREE.Group(); street.name = "nightstreet"; root.add(street); const mat = new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, vertexShader: `varying vec3 vW, vN; varying vec3 vC; attribute vec3 color; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vC = color; gl_Position = projectionMatrix * viewMatrix * w; }`,
         fragmentShader: `precision highp float; ${COMMON} varying vec3 vW, vN, vC; uniform vec3 uMoon; void main() { vec3 n = normalize(vN), M = normalize(vec3(.42, .72, -.30)); float g = .72 + .4 * vnoise(vW.xz * 7.) + .25 * vnoise(vW.xz * 31. + vW.y * 23.), sh = 1.; /* the row's own shadow lies on half of the street; the dog's under it */ if (n.y > .9 && vW.y < .02) { float edge = smoothstep(1.55, 1.75, vW.z + .06 * vnoise(vW.xx * 5.)); sh = max(.14, edge); g *= .80 + .34 * vnoise(vW.xz * vec2(9., 60.)) + .22 * vnoise(vW.xz * vec2(150., 190.)); }
@@ -47,4 +50,17 @@ export async function makeNight(L, ready, K) {
         },
         dispose() { root.removeFromParent(); for (const t of trash) { t.geometry && t.geometry.dispose(); t.material && t.material.dispose(); } },
     }; return night;
+}
+/** THE FIRST LIGHT: the same door the morning after. The gray strip under it gets lighter and warmer as long as the work on the floor goes on (step(0…1)); only when it is light does the leaf open (open()). Nobody opens before. */
+export async function makeFirstLight(L, ready, K) {
+    const root = new THREE.Group(), u = { uFeet: { value: [new THREE.Vector4(-3.55, 0.1, 0, 0), new THREE.Vector4(-3.12, 0.07, 0, 0)] }, uOpen: { value: 0 }, uWho: { value: 0 }, uMoon: { value: GRAY.clone() } }, floor = doorLight(u), SUN = new THREE.Color("#ffdcae"), DIM = new THREE.Color("#a9b2c0"); L.scene.add(root); root.add(floor); let gone = 0, leaf = null, light = 0, want = 0, opening = false, top = null; ready.get("hadas").onUpdate = dt => { gone += dt; };
+    return {
+        u, things: {}, step(k) { want = Math.max(want, k); }, open() { want = 1; opening = true; }, get light() { return light; },
+        draw(p) {
+            const dt = Math.min(1, gone); gone = 0; light += Math.max(0, Math.min(dt * 0.22, want - light)); if (opening && light > 0.97) u.uOpen.value = Math.min(1, u.uOpen.value + dt * 0.75); const e = u.uOpen.value, o = e * e * (3 - 2 * e);
+            if (!leaf && p) p.piece.root.traverse(m => { if (m.name === "leaf_front") leaf = m.parent; }); if (leaf) leaf.rotation.y = -o * 1.15; u.uMoon.value.copy(DIM).lerp(GRAY, Math.min(1, light * 2)).lerp(SUN, Math.max(0, light * 1.6 - 0.6)).multiplyScalar(0.55 + 0.85 * light);
+            if (p) { const q = p.mesh.material.uniforms.uTop.value; if (top == null) top = q.x; q.x = top * (0.6 + 0.6 * light + 0.8 * o); } const l = K.lit || []; if (l[0]) l[0].k = 1.4 * light + 9 * o; if (l[2]) l[2].k = 2.6 + 2.4 * light + 1.8 * o; if (l[3]) l[3].k = 1.5 * (1 - 0.7 * light);          // (the door · the room · what's left of the night's lamp)
+        },
+        dispose() { root.removeFromParent(); floor.geometry.dispose(); floor.material.dispose(); },
+    };
 }
