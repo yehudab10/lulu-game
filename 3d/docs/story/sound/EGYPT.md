@@ -36,7 +36,7 @@ The rule for the whole chapter: it gets quieter from scene to scene. In the morn
 | `cry` `cry-next` `cry-far` `stone-breaks` | 7b | see below |
 | `breath` `scratch` | 7a | held for a long time, behind a board; one finger on the door, she doesn't knock any more |
 | `cough-far` `pot-far` | 7b, under "an onion, whole / don't stir / not too much fire" | far off somebody coughs once; a clay pot is set down. Play them at 0.3, then nothing more until the cry: the most ordinary night there is |
-| `dough-1` `dough-2` | 8, on the road | hand down, hand off: the dough through the cloth, as the player presses (one recording of four presses, `dough-cloth`, is on ci/story-sound) |
+| `dough-cloth-1` `dough-cloth-2` | 8, on the road | hand down, hand off: the dough through the cloth, each time the player presses |
 | `door-one` `doors-many` | 8 | seven bars and doors, nearly at once |
 | `sandal-loose` | 6, 8 | *clip, clop*, the strap trailing |
 | `whistle-air` `whistle` | 4, 8 | only air; and then it whistles |
