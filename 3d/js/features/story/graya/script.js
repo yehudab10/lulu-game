@@ -22,7 +22,7 @@ export default {
                 { say: ["mother", "He's coming down. Behind something, now."] }, { gone: "mother" },
                 { hide: { spots: ["cart", "barrels"], by: { guard: { path: ["mid", "near", "mid", "far"], see: 9, cone: 0.7, speed: 1.6, look: 0.8 } }, secs: 70 }, goal: "Keep out of his sight until he has passed.",
                     unseen: [{ think: "He looked right past me." }, { set: { seen: false } }], found: [{ walk: "guard", to: "her", speed: 1.8 }, { face: "her", to: "guard" }, { say: ["guard", "You. Where's your mother?"] }, { choose: [{ t: "“At home.”", id: "lie" }, { t: "“I don't know.”", id: "unsure" }], id: "guard" }, { say: ["guard", "Go on, then. I didn't see you."] }, { set: { seen: true } }, { walk: "guard", to: "far", speed: 1.8 }] },
-                { quiet: true }, { light: "noon", secs: 4 }, { place: "mother", at: "end" }, { go: "gate", goal: "Walk to the gate at the end of the street.", near: 2 }, { if: { seen: true }, then: [{ say: ["mother", "He saw you. I watched it. And he let you go."] }], else: [{ say: ["mother", "I counted to two hundred. Then I stopped counting."] }] }, { fade: "out", secs: 1.5 }, { map: "grayb" }],
+                { quiet: true }, { music: null }, { light: "noon", secs: 4 }, { place: "mother", at: "end" }, { go: "gate", goal: "Walk to the gate at the end of the street.", near: 2 }, { if: { seen: true }, then: [{ say: ["mother", "He saw you. I watched it. And he let you go."] }], else: [{ say: ["mother", "I counted to two hundred. Then I stopped counting."] }] }, { fade: "out", secs: 1.5 }, { map: "grayb" }],
         },
     },
 };
