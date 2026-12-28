@@ -50,6 +50,12 @@ module.exports = {
       await K.L("(__btn(0, 1), 0)"); await K.until(`${sea}.wade.held`, "opening: holding is his hand, and she gets to it", 12); const h0 = await K.L(`${sea}.wade.s`); await K.step(300, -1); t.check("opening: whoever holds it isn't carried back", await K.L(`${sea}.wade.s`) > h0 - .2, `${h0} → ${await K.L(`${sea}.wade.s`)}`); await K.L("(__btn(0, 0), 0)");
       await K.until(`${sea}.T > 4`, "opening: it comes by itself", 60); const own = await K.L(`({ T: ${sea}.T, t: ${sea}.t, begins: ${sea}.begins })`); t.check("opening: nothing she does brings it on or holds it up", Math.abs(own.t - own.begins - (own.T + 8)) < .1, JSON.stringify(own)); await K.until(`${sea}.T > 26`, "opening: the water goes down", 40); t.check("opening: wherever she stood, by then she is with the others, on the ground", await K.L(`${sea}.wade.s > -.6 && __story.G.her.y < .05`), await K.L(`[${sea}.wade.s, __story.G.her.y].join()`));
     }
+    // … still at the knees when it comes, and she never went in: the others come too, all of them
+    await K.open("&map=sea&scene=opening", null);
+    if (await up("opening")) {
+      await K.until(`${sea}.wade.stage === "stands"`, "opening: he stands there", 25); await K.L(`(${sea}.wade.idle = 0, ${sea}.T = -1, ${sea}.go = true, 0)`); await K.until(`${sea}.T > 29`, "opening: it opens with her at the knees", 60);
+      const where = await K.L(`["grandpa", "uri"].map(k => { const f = __story.G.folk.get(k), h = __story.G.her; return +Math.hypot(f.x - h.x, f.z - h.z).toFixed(2); })`); t.check("opening: still at the knees, and all of them end up side by side", where.every(d => d < 1.6), JSON.stringify(where));
+    }
 
     for (const s of ["dark", "morning"]) { await K.open(`&map=sea&scene=${s}`, null); if (await up(s)) { await K.step(20, -1); await cost(s); } }
     await K.open("&map=sea&scene=opening", null);
