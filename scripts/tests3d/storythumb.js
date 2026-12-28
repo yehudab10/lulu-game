@@ -12,5 +12,8 @@ module.exports = {
     await K.open("&map=egypt&scene=rope&gray=1", null); await K.bot(); await K.L(`(__bot.menu = false, __bot.tell = 0, 1)`);
     const s = await K.L(`(async () => { for (let i = 0; i < 1500 && !__story.talk.telling; i++) { __btn(0, i % 12 < 4 ? 1 : 0); await __story.step(1, -1); } __btn(0, 0); const t0 = __story.T.time; let i = 0; for (; i < 2400 && __story.talk.telling; i++) { __btn(0, i % 75 < 30 ? 1 : 0); await __story.step(1, -1); } __btn(0, 0); return +(i / 30).toFixed(1); })()`);
     t.check("holding for a second now and then gets a sentence said, too", s > 2 && s < 20, s + " s");
+    // somebody who presses long and lets go, on and on in a rhythm, isn't held for ever by the hand round the rope
+    await K.open("&map=egypt&scene=rope&gray=1", null); await K.bot(); await K.L(`(__bot.menu = false, 1)`); await K.play(`!!__story.G && __story.G.things.has("fist")`, "the hand round the rope", 160); await K.L(`(__btn(0, 0), 1)`);
+    const r = await K.L(`(async () => { let i = 0; for (; i < 1800 && __story.G && __story.G.things.has("fist"); i++) { __btn(0, i % 45 < 22 ? 1 : 0); await __story.step(1, -1); } __btn(0, 0); return +(i / 30).toFixed(1); })()`); t.check("pressing in a rhythm lets go, too", r > 3 && r < 20, r + " s");
   },
 };

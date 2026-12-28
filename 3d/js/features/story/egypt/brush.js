@@ -1,8 +1,8 @@
 // features/story/egypt/brush.js — what a bunch of hyssop leaves on a doorpost: uneven strokes, thick where they begin, dry and broken where they end, a run or two below. Dark, not bright: it has been drying since the afternoon.
 //   const m = brushed(parts); m.count = 0 … 3 (how many of the strokes are there); parts: the table's boxes (x, y, z, w, h, d), in the order they were made
 import * as THREE from "three";
-export function brushed(parts, seed = 5) {
-    let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, layers = [{ color: "#3d1b13", V: [], I: [], end: [0] }, { color: "#2b120c", V: [], I: [], end: [0] }];
+export function brushed(parts, seed = 5, [wet, dry] = ["#3d1b13", "#2b120c"]) {
+    let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, layers = [{ color: wet, V: [], I: [], end: [0] }, { color: dry, V: [], I: [], end: [0] }];
     for (const b of parts) {
         const dims = [["x", b.w], ["y", b.h], ["z", b.d]].sort((p, q) => q[1] - p[1]), [L, W] = dims, T = dims[2], O = { x: b.x, y: (b.y || 0) + b.h / 2, z: b.z }, up = L[0] === "y", flat = T[0] === "y", lean = (rnd() < 0.5 ? -1 : 1) * (0.25 + 0.3 * rnd()), bend = (rnd() - 0.5) * 0.9;
         // a ribbon along the stroke: u = 0…1 from where the brush was set down (the top; for the beam, the left), v = across, in widths

@@ -1,4 +1,5 @@
 // THE STONE: a spindle weight of pale limestone, the same one through the whole story (states: blender/story/wayin.py › STATE). loadStone(base + "things/new", L) → { mesh, uRot, dispose }
+import { need } from "../net.js";
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON } from "./glsl.js";
@@ -16,4 +17,4 @@ export function makeStone(sb, sC, sN, { soft = false, top = 0, scale = 1 } = {})
     stone.userData.depth = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 });
     return { mesh: stone, uRot, uBase: sm.uniforms.uBase, dispose() { sg.dispose(); sm.dispose(); stone.userData.depth.dispose(); stone.removeFromParent(); } };
 }
-export async function loadStone(url, { soft, top, scale } = {}) { const [b, c, n] = await Promise.all([fetch(url + ".stone").then(r => r.arrayBuffer()), picture(url + "_c", { size: 1, plain: true }), picture(url + "_n", { size: 1, plain: true })]), s = makeStone(b, c, n, { soft, top, scale }), d = s.dispose; s.dispose = () => { d(); c.dispose(); n.dispose(); }; return s; }
+export async function loadStone(url, { soft, top, scale } = {}) { const [b, c, n] = await Promise.all([need(url + ".stone").then(r => r.arrayBuffer()), picture(url + "_c", { size: 1, plain: true }), picture(url + "_n", { size: 1, plain: true })]), s = makeStone(b, c, n, { soft, top, scale }), d = s.dispose; s.dispose = () => { d(); c.dispose(); n.dispose(); }; return s; }

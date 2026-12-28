@@ -13,7 +13,7 @@ import { loadCrowd } from "./crowd.js";
 import { makeSmoke } from "./smoke.js";
 import { makeDust } from "./dust.js";
 import { Actor } from "./moves.js";
-import { setPack, PACK, prepare, LATE } from "./pack.js";
+import { setPack, PACK, prepare, LATE, later } from "./pack.js";
 /** what a chapter will need, packed ahead of time (call it from the room before): prepareLook(renderer, { tier, base, people: ["oro", …] }) */
 export async function prepareLook(renderer, { tier = "medium", base = "assets/story/", people = [], surf = "surf/surf" } = {}) { const T = TIERS[tier]; setPack(renderer, T.pack); await prepare([base + surf + "_c", base + surf + "_n"], { size: T.surf, layers: 8 }); await prepare(people.flatMap(p => [`${base}people/${p}_c`, `${base}people/${p}_n`]), { size: T.tex }); }
 export { PACK, moment, MOMENTS, lamp, lampList, Actor, U };
@@ -31,7 +31,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
     const L = {
         tier, T, base, surf, scene: S, camera: cam0, people, places, sky, post, focus, blur: 0, shadowLamp: null, shadowFrom: null, beasts: [],
         async place(id, { at = [0, 0, 0] } = {}) { const p = await loadPlace(base + id, surfaces(base + surf, T.surf), { defines, light: 1 }); p.mesh.position.set(...at); p.mesh.updateMatrixWorld(); S.add(p.mesh); places.push(p); stale = true; return p; },
-        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far || o.small ? .5 : 1), defines, tints: o.tints, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once && (tier === "high" ? "_m" : "_s") }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); if (o.laps !== false && !o.small && !o.far) { const l = p.laps(); if (o.laps) await l; }          /* (what they wear when they sit: on its way before anybody sits) */ return a; },
+        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far || o.small ? .5 : 1), defines, tints: o.tints, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once && (tier === "high" ? "_m" : "_s") }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); if (o.laps !== false && !o.small && !o.far) { if (o.laps) await p.laps(); else later(() => p.gone || p.laps()); }          /* (what they wear when they sit: on its way before anybody sits) */ return a; },
         /** Tomorrow, or another small animal (lamb.js): it takes the light of the place like the people do */
         async lamb(o = {}) { const { loadLamb } = await import("./lamb.js"), a = await loadLamb(base + (o.url || "people/lamb"), { size: T.tex, defines, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once, ...o }); S.add(a.obj); L.beasts.push(a); return a; },
         async things() { return L._t || (L._t = await loadThings(base + things + ".things", surfaces(base + surf, T.surf), { defines })); },
@@ -48,7 +48,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
         /** the picture alone (somebody else moves the people). here = the place whose air they stand in */
         draw(here, dry, dt = 1 / 30) {
             const cam = L.camera, c = focus; if (!own) { const p = people.find(a => a.obj.visible); if (L.center) focus.copy(L.center); else if (p) focus.copy(p.obj.position); tick(dt); } if (here) for (const a of [...people, ...L.beasts]) if (a.obj.visible) a.p.lightAt(here, dt || 1, a.isLamb ? .4 : 1.1); for (const c of crowds) c.update(dry ? 0 : dt, here); caps(people); S.updateMatrixWorld(); cam.updateMatrixWorld(); for (const a of [...people, ...L.beasts]) if (a.obj.visible) a.p.film(cam); flames.userData.sync(); dust.userData.sync(cam); smoke.userData.sync(dry ? 0 : dt, cam);
-            const l = L.shadowLamp || lampList[0]; if (T.once) { if (stale) { const all = [...people, ...L.beasts]; all.forEach(a => a.obj.visible = false); sh.render(S, v(0, 0, 0), { span: 9 }); all.forEach(a => a.obj.visible = !a.hidden); stale = false; } U.uLampShadowOn.value = 0; } else sh.render(S, c, { span: L.span || span, far: true, lamp: T.lampShadow && l && l.on > .02 ? L.shadowFrom || l.p : null, lampAt: L.lampAt || v(c.x, .9, c.z) }); if (dry) return;
+            const l = L.shadowLamp || lampList[0]; if (T.once) { if (stale) { const all = [...people, ...L.beasts]; /* (whoever the camera has sent out of the picture stays out) */ const were = all.map(a => a.obj.visible); all.forEach(a => a.obj.visible = false); sh.render(S, v(0, 0, 0), { span: 9 }); all.forEach((a, i) => a.obj.visible = were[i] && !a.hidden); stale = false; } U.uLampShadowOn.value = 0; } else sh.render(S, c, { span: L.span || span, far: true, lamp: T.lampShadow && l && l.on > .02 ? L.shadowFrom || l.p : null, lampAt: L.lampAt || v(c.x, .9, c.z) }); if (dry) return;
             if (post) { post.u.focus.value.z = T.dof ? L.blur : 0; post.render(S, cam); } else { renderer.setRenderTarget(null); renderer.clear(); renderer.render(S, cam); }
         },
         info() { return { ...renderer.info.render, programs: renderer.info.programs.length, ...renderer.info.memory, pictures: +(PACK.bytes / 1048576).toFixed(1) }; },
