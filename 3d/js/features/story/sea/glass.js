@@ -22,7 +22,7 @@ vec2 wayOf(vec2 xz) { vec2 q = xz + vec2(RW, 0.); return vec2(atan(q.y, q.x) * R
 /* what is left of the light after l metres of water: gold at first, then, soon, the green of deep glass; what lies between the two is dim, or it would be the color of mud */
 vec3 drink(float l) { float k = smoothstep(1.5, 11., l); return mix(vec3(1.), vec3(.045, .66, .98), k) * exp(-l * .036) * (1. - 1.2 * k * (1. - k)); }
 /* how thick the water is there (way.js › thin) */
-float thin(float s) { return THICK - 3.3 * pow(.5 + .5 * cos((s - 15.) * .1496), 5.); }
+float thin(float s) { return THICK - 4.0 * pow(.5 + .5 * cos((s - 15.) * .1496), 5.); }
 /* how much light there is at all: it comes from behind and from above them, and the heights lose themselves */
 float reach(float s, float h) { return (.03 + .97 * (1. - smoothstep(uFront.x - uFront.y, uFront.x, s + h * .22))) * (exp(-h / 19.) + .085 * exp(-h / 75.)) * (.16 + .84 * exp(-max(s - uCamS + 6., 0.) / 46.)); }
 /* light going by at p = (along, high, across): long slanting beams that come down from behind, and veins in them that wander */
