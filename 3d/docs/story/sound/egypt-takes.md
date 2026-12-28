@@ -2,7 +2,7 @@
 
 79 lines (🔊 in `script/1-egypt.md`, de45d5836), each once, in two takes. **Nothing is recorded before the owner has read the script and the facts are checked.** After any change in the script this list is made anew.
 
-For both: *Quiet, close, real people in one small room, talking to each other and not to an audience. No music, no narrator, no accent, room to breathe between the lines: at least a second and a half.* Atara is said ah-TAH-rah, Hadas ha-DAHSS, Meryt MEH-rit, Senbi SEN-bee.
+For both: *Quiet, close, real people in one small room, talking to each other and not to an audience. No music, no narrator, no accent, room to breathe between the lines: at least a second and a half.* Atara is said ah-TAH-rah, Noa NO-ah, Uri OO-ree, Meryt MEH-rit, Senbi SEN-bee.
 
 Each person speaks in a block of their own, in the order of the story: that keeps the voice the same and is easy to cut. The words in brackets are not spoken.
 
@@ -37,7 +37,7 @@ Each person speaks in a block of their own, in the order of the story: that keep
 25. Come here. Now we'll see what it can do.  *[8]*
 26. It's going, isn't it?  *[8]*
 
-**Hadas**: a girl of six, clear and serious; she explains things to grown-ups; not cute, not acting.
+**Noa**: a girl of six, clear and serious; she explains things to grown-ups; not cute, not acting.
 
 1. Mama! Tomorrow's eating my stone!  *[0]*
 2. Tomorrow's in the bowl.  *[1]*
@@ -111,7 +111,7 @@ At the kitchen's pace 170 seconds are about 260 words. These go to the free voic
 - **Take A:** "Come here. Now we'll see what it can do." · "Look at that. In the middle." · "Tomorrow's in the bowl." · "They've said, nothing's to be left till the morning. Not a bit." · "That one's been ready for thirty years. I don't know what you're all running around for."
 - **Take B:** "Eat." · "Where are you going?" · "Clothes would do." · "Are you coming back?" · "Like that. Exactly like that." · "I've got two more at home." · "My mother always lost straw on this path. When you were small, and they counted yours." · "He could sit by the wall. He's very quiet. He wouldn't be in the way."
 
-**If there's room in take A after all**, these two, now free ones, deserve it most: Hadas, "You have to let go, Mama. He only wants it if you want it." *[1]*, and Grandpa, "That's what your mother would've said. That's why I didn't wake her." *[8]*
+**If there's room in take A after all**, these two, now free ones, deserve it most: Noa, "You have to let go, Mama. He only wants it if you want it." *[1]*, and Grandpa, "That's what your mother would've said. That's why I didn't wake her." *[8]*
 
 ## Say these with care
 

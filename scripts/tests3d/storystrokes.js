@@ -1,5 +1,5 @@
 // Story Mode, Egypt: the strokes on the door in the real look (features/story/egypt/real.js › painting), seen from behind: he bends to the pot, his hand goes to the posts and the beam, one after the other, inside; no lamb, nobody sees into the pot.
-// Switched off (strokes_seen), only Hadas is in the picture, looking, and neither he nor a stroke nor the pot.
+// Switched off (strokes_seen), only Noa is in the picture, looking, and neither he nor a stroke nor the pot.
 module.exports = {
   name: "storystrokes", fast: false, viewport: { width: 480, height: 270 }, query: "&story=1", save3d: { settings: { quality: "low" } },
   async run(t) {
@@ -10,6 +10,6 @@ module.exports = {
     for (const q of [0, 1, 2]) { await K.play(`${up(q)} && ${["__story.G.folk.get('chanan').x < -3.38", "__story.G.folk.get('chanan').h > 0.3", "__story.G.folk.get('chanan').posed === 'up'"][q]}`, "stroke " + (q + 1), 40); await K.step(40, -1); await draw(); at.push(await J(see)); await K.shot("stroke" + q); }
     t.check("one post, the other post, the beam; what's done is there, inside", at[0].hand[0] < -3.7 && at[1].hand[0] > -3.1 && at[2].hand[1] > 1.65 && at.map(a => a.marks).join() === "0,1,2" && at.every(a => a.seen), JSON.stringify(at.map(a => [a.hand, a.marks])));
     await K.play(`/Is that him/.test(__story.talk.text)`, "is that him", 90); await draw(); const end = await J(see); await K.shot("him"); t.check("three strokes, and the pot is gone", end.marks === 3 && end.pot === 0, JSON.stringify(end)); await K.play(`__story.at === "egypt/cloth" && __story.fade < 0.1`, "the dough", 60); t.check("no trouble, inside the budget, nothing left behind", await K.L(`!__story.T.trouble && !__story.T.err && !__story.T.over.length && __story.T.swept.length + __story.T.left`) === 0, await K.L(`JSON.stringify([__story.T.trouble, String(__story.T.err || ""), __story.T.over, __story.T.swept, __story.T.left])`));
-    await K.open("&map=egypt&scene=strokes&look=low&off=strokes_seen", null); await K.bot(); await K.L(`(__bot.menu = false, 1)`); await K.until(`__story.at === "egypt/strokes" && __story.fade < 0.1`, "her face", 40); let bad = 0; for (let i = 0; i < 12; i++) { await K.step(15, -1); await draw(); const s = await J(see); if (s.him || s.seen) bad++; } await K.shot("only-her"); t.check("switched off: only Hadas, looking", bad === 0 && await K.L(`__story.G.folk.get("hadas").p.obj.visible`), String(bad));
+    await K.open("&map=egypt&scene=strokes&look=low&off=strokes_seen", null); await K.bot(); await K.L(`(__bot.menu = false, 1)`); await K.until(`__story.at === "egypt/strokes" && __story.fade < 0.1`, "her face", 40); let bad = 0; for (let i = 0; i < 12; i++) { await K.step(15, -1); await draw(); const s = await J(see); if (s.him || s.seen) bad++; } await K.shot("only-her"); t.check("switched off: only Noa, looking", bad === 0 && await K.L(`__story.G.folk.get("hadas").p.obj.visible`), String(bad));
   },
 };

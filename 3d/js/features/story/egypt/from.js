@@ -30,7 +30,7 @@ export const FROM = [
         "Nothing left till morning (12:10).",
         "The women who brought fish and warm water out to the field (Sotah 11b).",
         "The mirrors (Rashi on Shemos 38:8).",
-    ], ours: "Everything they say to each other; that Chanan does it because the lamb knows him." },
+    ], ours: "Everything they say to each other; that Uri does it because the lamb knows him." },
     { after: "awake", title: "6. Everybody stands", from: [
         "An old man who can't eat even an olive's worth isn't counted in (Rashi on Shemos 12:4).",
         "Roasted, with flat bread and bitter herbs; belts on, shoes on, a stick in the hand, in haste (Shemos 12:8, 11).",

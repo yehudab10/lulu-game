@@ -67,12 +67,12 @@ The story's tune with everything taken away that later people added: one gut str
 |---|---|---|
 | Atara | warm, low, a little husky, practical | about 200 Hz |
 | Grandpa | thin, dry, slow; sentences that fall | about 100 Hz |
-| Chanan | deep, soft, a little sleepy | about 105 Hz |
+| Uri | deep, soft, a little sleepy | about 105 Hz |
 | Meryt | dry, slightly hoarse, quick | about 220 Hz |
 | Senbi, 10 | quiet, a little shy | higher than Meryt |
-| Hadas, 6 | clear, serious | about 310 Hz |
+| Noa, 6 | clear, serious | about 310 Hz |
 | the woman in the field | low, plain | about 215 Hz |
 
-**Hadas is the weakest, as expected:** the measuring tool finds her the least natural of all, and a child is where one hears a machine first. If she disturbs, take her lines out of the three `.json` files: she's still there in writing, and nothing else changes. That's for the owner to decide.
+**Noa is the weakest, as expected:** the measuring tool finds her the least natural of all, and a child is where one hears a machine first. If she disturbs, take her lines out of the three `.json` files: she's still there in writing, and nothing else changes. That's for the owner to decide.
 
 A new or changed line: `make/egypt-lines.py` speaks it in the same voice and checks it, `make/pack.py egypt …` packs the scenes. About 15 seconds a line and try.
