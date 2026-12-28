@@ -1,5 +1,7 @@
 # The Beis Hamikdash from the baker's roof: what's on the two sides one sees
 
+> **Since round two** (`../2-jerusalem-round-two.md`): the lenient view, a real place in 3D, 2–3 % off. What follows from it: `what-we-may-show.md`. The careful steps and the painted picture below are the older plan; the sources stay as they are.
+
 For the painted picture: the **back (west)** and the **southern side**. All opened, unless it says so. Amos are for proportion; the picture itself keeps its measures **not exact** (`showing-the-mikdash.md`). TY = Tosafos Yom Tov, Yachin = Tiferes Yisrael.
 
 **In one line:** pale stone in shallow steps, a rail with iron points, a door on the roof of the cells in the south, and very little ornament. Most else is silent.
