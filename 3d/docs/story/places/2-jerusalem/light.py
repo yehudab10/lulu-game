@@ -65,10 +65,10 @@ def field(): p("stand_her", **SHAP2, face=168, shawl="#75594d"); p("stand_yose",
 # name: camera, piece, sets, hidden, (day, hour, body) or None, power, colour, sky (top, horizon, power), exposure, people, oven's glow, sacks full, an extra "sun" (alt, az, power, colour, softness)
 GOLD = (13, 47, 2.6, "#ffa640", .10)
 M = {"1-the-oven": ("oven", "home", ["always", "good"], (), (sky.SUKKOS, 5.2, "moon"), .05, "#b9c9ea", ("#1d2a4c", "#5a5f7c", .5), 1.7, oven, 3, 1, None),
-     "2-the-street": ("crowd", "way", ["wash"], (), (sky.SUKKOS, 8.2, "sun"), 4, "#ffe2b4", ("#6f97bd", "#e8dcc2", 1.0), .75, crowd, 0, 1, None),
+     "2-the-street": ("crowd", "way", ["doors", "guests"], (), (sky.SUKKOS, 8.2, "sun"), 4, "#ffe2b4", ("#6f97bd", "#e8dcc2", 1.0), .75, crowd, 0, 1, None),
      "3-the-wall": ("wall", "home", ["always"], (), None, 0, "#ffffff", ("#0d1428", "#4b3a2c", .12), 2.3, lambda: wall(1), 0, 1, GOLD),
      "4-the-line": ("line", "home", ["always", "shut"], (), (sky.AV9 - 5, 11.0, "sun"), 5, "#fff2d8", ("#93a9b8", "#efe6d2", 2.6), 4.5, line, 0, .4, None),
-     "5-nobody": ("crowd", "way", [], (), (sky.AV9 - 4, 17.0, "sun"), 3, "#f3cf9a", ("#a59f92", "#cfc0a0", .8), .6, empty, 0, 1, None),
+     "5-nobody": ("crowd", "way", ["doors"], (), (sky.AV9 - 4, 17.0, "sun"), 3, "#f3cf9a", ("#a59f92", "#cfc0a0", .8), .6, empty, 0, 1, None),
      "6-the-jar": ("jar", "home", ["always"], (), None, 0, "#ffffff", ("#3a4a78", "#5a6690", 2.2), 5.6, jar, 0, .4, None),
      "7-three": ("three", "under", [], (), None, 0, "#ffffff", ("#000000", "#000000", 0), 2.2, three, 0, 1, None),
      "8-the-same-wall": ("wall", "home", ["always"], (), (sky.AV9, 19.7, "moon"), .03, "#b9c9ea", ("#0d1428", "#4b3a2c", .12), 2.3, lambda: wall(0), 0, .25, GOLD),
