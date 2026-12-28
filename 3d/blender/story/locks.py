@@ -24,7 +24,11 @@ def tufts(X, N, uv, T, a, k, level, seed=3, kind='short', whorl=(1.1, 9.6, -5.0)
     if ears is not None and ears.any():          # none runs across an ear
         from scipy.spatial import cKDTree; te = cKDTree(X[ears]); ok = np.min([te.query(P + t * p['L'] * k * big * q)[0] for q in (0., .25, .5, .75, 1.05)], 0) > .50 * k; P, Nn, Uv, t, s = P[ok], Nn[ok], Uv[ok], t[ok], s[ok]; n = len(P)
     L = p['L'] * k * big * r.uniform(.7, 1.25, n)[:, None]; wd = p['w'] * k * big * r.uniform(.75, 1.2, n)[:, None] / 2; li = p['lift'] * k * r.uniform(.5, 1.35, n)[:, None]; side = r.normal(0, .22, n)[:, None] * p['curl'] * L; short = np.minimum(1, np.linalg.norm(np.array(p['to']) * k - P, axis=1)[:, None] / (L * 1.1)) if p.get('to') else step(-3.5 * k, .5 * k, P[:, 1])[:, None] * .45 + .55; L = L * short; li = li * short          # (shorter toward the nape)
-    c = [P - Nn * .16 * k, P + t * L * .52 + Nn * li + s * side * .35, P + t * L * (1 - .22 * p['curl']) + Nn * li * (.55 - .5 * p['curl'] + .3 * r.uniform(-1, 1, n)[:, None]) + s * side]; wide = [.62, .92, 0.]; ridge = [.10, .30, 0.]; V = []; M_ = []
+    c = [P - Nn * .16 * k, P + t * L * .52 + Nn * li + s * side * .35, P + t * L * (1 - .22 * p['curl']) + Nn * li * (.55 - .5 * p['curl'] + .3 * r.uniform(-1, 1, n)[:, None]) + s * side]
+    if p.get('to') or kind == 'thin':          # they lie along the head: a straight strand on a round head stands off like a quill
+        from scipy.spatial import cKDTree; tx = cKDTree(X)
+        for j, h_ in ((1, .13), (2, .03)): dq, iq = tx.query(c[j], k=4); wq = 1 / (dq + .05) ** 2; wq /= wq.sum(1)[:, None]; Pq, Nq = (X[iq] * wq[..., None]).sum(1), unit((N[iq] * wq[..., None]).sum(1)); c[j] = c[j] + Nq * (h_ * k + (0 if kind != 'thin' else .10 * k) - ((c[j] - Pq) * Nq).sum(1)[:, None])
+    wide = [.62, .92, 0.]; ridge = [.10, .30, 0.]; V = []; M_ = []
     for j in (0, 1): V += [c[j] - s * wd * wide[j], c[j] + Nn * wd * ridge[j] * 1.6, c[j] + s * wd * wide[j]]; M_ += [unit(Nn - s * .55), unit(Nn + t * (.15 if j else -.25)), unit(Nn + s * .55)]
     V.append(c[2]); M_.append(unit(Nn * .8 + t * .5)); V = np.stack(V, 1); M_ = np.stack(M_, 1); q = np.array([[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4], [3, 4, 6], [4, 5, 6]]); T2 = (np.arange(n)[:, None, None] * 7 + q[None]).reshape(-1, 3); V2, N2 = V.reshape(-1, 3), M_.reshape(-1, 3)
     g = np.cross(V2[T2[:, 1]] - V2[T2[:, 0]], V2[T2[:, 2]] - V2[T2[:, 0]]); fl = (g * N2[T2[:, 0]]).sum(1) < 0; T2[fl] = T2[fl][:, ::-1]; return V2, N2, np.repeat(Uv, 7, 0), T2, np.repeat(P, 7, 0)

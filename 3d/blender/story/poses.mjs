@@ -15,11 +15,11 @@ function body(names) {
 function even(way, names, N) { const far = [0]; for (let i = 1; i < way.length; i++) far.push(far[i - 1] + Math.max(...names.map(j => Math.hypot(...[12, 13, 14].map(c => way[i][j][c] - way[i - 1][j][c]))))); const path = []; for (let q = 0; q < N; q++) { const d = far.at(-1) * q / (N - 1), i = far.findIndex(x => x >= d - 1e-9); path.push(way[Math.max(0, i)]); } return path; }
 for (const [name, go] of Object.entries(DOWN)) { const { a, snap } = body(J); for (let i = 0; i < 60; i++) a.update(1 / 30); const way = [snap()]; go(a); for (let i = 0; i < 120; i++) { a.update(1 / 30); way.push(snap()); } out[name] = { path: even(way, J, 22), down: way.at(-1) }; }
 // arms: from where they were when the blouse was cut (the body's own rest) to each of the ways of holding them
-export const HOLD = { hang: null, stick: [.31, .90, .20], front: [.13, .98, .31], high: [.13, 1.42, .34], far: [.16, 1.40, .52], up: [.15, 1.78, .20] };
+export const HOLD = { hang: null, stick: [.31, .90, .20], front: [.13, .98, .31], high: [.13, 1.42, .34], far: [.16, 1.40, .52], up: [.15, 1.78, .20], head: [.24, 1.70, .04] };
 if (meta.bones.some(q => q[0] === "slaL")) {
     const AJ = ["chest", ...["L", "R"].flatMap(s => ["clav", "arm", "fore", "hand", "sla", "slf"].map(n => n + s))]; out.arms = {};
     for (const [name, h] of Object.entries(HOLD)) {
-        const { a, snap } = body(AJ), k = meta.k, w = meta.J.wrist, e = [["L", 1], ["R", -1]]; for (const [s, g] of e) a.arm(s, "own", { at: new THREE.Vector3(g * w[0] * .01, w[1] * .01, w[2] * .01), slow: .1, elbow: [g * 1, .2, -.6] }); for (let i = 0; i < 90; i++) a.update(1 / 30); const way = [snap()]; for (const [s, g] of e) if (!h) a.arm(s, "hang"); else a.arm(s, "own", { at: new THREE.Vector3(g * h[0] * k, h[1] * k, h[2] * k), slow: 1.6, ...(name === "stick" ? { elbow: [g, -.5, -.5] } : {}) }); for (let i = 0; i < 110; i++) { a.update(1 / 30); way.push(snap()); } out.arms[name] = { path: even(way, AJ, 20), down: way.at(-1) };
+        const { a, snap } = body(AJ), k = meta.k, w = meta.J.wrist, e = [["L", 1], ["R", -1]]; for (const [s, g] of e) a.arm(s, "own", { at: new THREE.Vector3(g * w[0] * .01, w[1] * .01, w[2] * .01), slow: .1, elbow: [g * 1, .2, -.6] }); for (let i = 0; i < 90; i++) a.update(1 / 30); const way = [snap()]; for (const [s, g] of e) if (!h) a.arm(s, "hang"); else a.arm(s, "own", { at: new THREE.Vector3(g * h[0] * k, h[1] * k, h[2] * k), slow: 1.6, ...(name === "stick" ? { elbow: [g, -.5, -.5] } : name === "head" ? { elbow: [g, -.1, .1] } : {}) }); for (let i = 0; i < 110; i++) { a.update(1 / 30); way.push(snap()); } out.arms[name] = { path: even(way, AJ, 20), down: way.at(-1) };
     }
 }
 process.stdout.write(JSON.stringify(out));

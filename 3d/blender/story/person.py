@@ -148,6 +148,10 @@ def ao_bake(objs, size=1024, spp=24):
     for o in os_: o.select_set(True)
     bpy.context.view_layer.objects.active = os_[0]; bpy.ops.object.bake(type='AO', margin=4); a = np.array(img.pixels[:], F).reshape(size, size, 4)[::-1, :, 0]; return a
 
+def soften(G, spec):
+    """a cloth that falls on the shoulders: worn linen has few, wide folds behind, not a row of narrow pleats that cut through each other"""
+    if 'veil' not in G or not spec.get('softveil'): return
+    X = G['veil'][..., :3].copy(); nv, nu = X.shape[:2]; r = np.linspace(0, 1, nv)[:, None, None]; S1 = np.stack([gaussian_filter(X[..., c], (1.5, 5.5), mode='nearest') for c in range(3)], -1); S9 = np.stack([gaussian_filter(X[..., c], (3., 10.), mode='nearest') for c in range(3)], -1); S1 = S1 + (S9 - S1) * step(.45, .85, r); w = step(.10, .45, r) * step(0, .10, np.minimum(np.linspace(0, 1, nu), np.linspace(1, 0, nu)))[None, :, None]; Y = X * (1 - w) + S1 * w; f_ = np.stack([gaussian_filter(X[..., c] - S1[..., c], (3., 2.6), mode='nearest') for c in range(3)], -1); Y = Y + f_ * w * .55; d = Y - np.array([0, 0, -1.]); d[..., 1] = 0; d /= np.linalg.norm(d, axis=-1, keepdims=True) + 1e-6; Y = Y + d * w * .45; vs = {**DEF['veil'], **spec['clothes']['veil']}; sc = np.abs(np.linspace(-.5, .5, nu) * vs.get('wide', 92.)); e_ = np.exp(-((sc - vs.get('hold', 23.) - 1.) / 5.) ** 2)[None, :, None] * step(.34, .12, r); S2 = np.stack([gaussian_filter(Y[..., c], (1.2, 5.), mode='nearest') for c in range(3)], -1); G['veil'] = Y * (1 - e_) + S2 * e_          # (no corner where the edge leaves the cheek)
 DEF = dict(skirt=dict(nu=160, nv=64, frames=45, full=2.9, hem=3.0), veil=dict(nu=110, nv=92, frames=55), hair=dict(nu=120, nv=64, frames=50, wide=66., long=44., front=5.6, hold=12.5, lift=.75, back=.75, bend=1.3, mass=.22, wavy=.35), cloak={})
 def pieces(spec):
     """the slow pieces, each by itself (name → what makes it); `prepare` runs those that aren't in the cache side by side"""
@@ -265,7 +269,7 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         eh, ew = rs('ear'); ec = np.tile(skin * .5 + red * .5 * 1.05, (eh, ew, 1)) * (1 + .06 * noise(eh, ew, 20, rng))[..., None]; put('ear', ec, gloss=.32); from scipy.interpolate import griddata; uu = np.stack([(Xe[:, 2] + 3.2) / 5.6, (2.6 - Xe[:, 1]) / 7.8], -1); side = Ne[:, 0] > 0; gy, gx = np.mgrid[0:1:eh * 1j, 0:1:ew * 1j]; PX[RECT['ear'][1]:RECT['ear'][3], HALF + RECT['ear'][0]:HALF + RECT['ear'][2], 3] = np.nan_to_num(griddata(uu[side], oc[side], (gx, gy), method='linear', fill_value=.6), nan=.6)
         for s, sg in (('L', 1), ('R', -1)): bi, bw = blend(len(Xe), [(ix['head'], np.ones(len(Xe)))]); M.add('ear' + s, Xe * [sg, 1, 1] * hs + E0, Ne * [sg, 1, 1], rectuv('ear', uu), Te if sg > 0 else Te[:, ::-1], bi, bw, SLOT['skin'], 0)
     # ---- clothes
-    bare = spec.get('bare'); G = {n: cached(n, key_, fn) for n, (key_, fn) in ({} if bare else pieces(spec)).items()}; heavy = []; Wo = {n: G[n][..., 3:] for n in ('shawl', 'mantle', 'gown') if n in G}; shut = {}
+    bare = spec.get('bare'); G = {n: cached(n, key_, fn) for n, (key_, fn) in ({} if bare else pieces(spec)).items()}; heavy = []; soften(G, spec); Wo = {n: G[n][..., 3:] for n in ('shawl', 'mantle', 'gown') if n in G}; shut = {}
     if 'mantle' in G: p_, puv = O.patch(G['mantle']); shut = dict(mantle=G['mantle'][..., 7:10], patch=p_[..., 3:]); G['patch'] = p_[..., :3]
     G.update({n: G[n][..., :3] for n in Wo})
     if ('shawl' in G or 'mantle' in G) and 'veil' in G:                                                     # the headcloth's ends lie under the shawl
@@ -343,6 +347,16 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         for i in range(a0, a0 + an):
             p_, d_ = M.v['X'][i], M.v['N'][i]; h_ = bv.ray_cast(Vector((p_ - d_ * .5).tolist()), Vector(d_.tolist()), 4.)
             if h_[0] is not None: M.v['X'][i] = p_ - d_ * max(1.3 if only else .75, (2.1 if only else 1.3) - max(h_[3] - .5, 0))
+    M.tuck = None; loose = [q for q in ('kerchief', 'veil') if m_ and q in M.part and (q == 'kerchief' or q in spec.get('onoff', ()))]          # a cloth that goes on and off: what of the head would look through it steps back while it's on (person.head)
+    if loose:
+        from mathutils.bvhtree import BVHTree; from mathutils import Vector
+        i0, n_ = M.part[loose[0]][:2]; T_ = M.t[(M.t >= i0).all(1) & (M.t < i0 + n_).all(1)]; bv = BVHTree.FromPolygons(M.v['X'].tolist(), T_.tolist()); a0, an = M.part['head'][:2]; ti, tp = [], []; cen = E0 + [0, 0, -1.]
+        for i in range(a0, a0 + an):
+            p_ = M.v['X'][i]
+            if p_[1] < E0[1] + Lm['chinY'] * .75 or p_[2] > E0[2] + 6.5: continue
+            d_ = p_ - [cen[0], p_[1] * .75 + cen[1] * .25, cen[2]]; L_ = np.linalg.norm(d_); d_ /= L_; h_ = bv.ray_cast(Vector((p_ - d_ * L_ * .92).tolist()), Vector(d_.tolist()), L_ * .92 + 2.2)
+            if h_[0] is not None and h_[3] - L_ * .92 < 1.1: ti.append(i); tp.append(p_ - d_ * (L_ * .92 + 1.1 - h_[3]))
+        if ti: M.tuck = (np.array(ti), np.array(tp))
     if m_ and 'gown' in M.part:                                                            # and no neck comes through the tunic it stands in
         from mathutils.bvhtree import BVHTree; from mathutils import Vector
         i0, n_ = M.part['gown'][:2]; T_ = M.t[(M.t >= i0).all(1) & (M.t < i0 + n_).all(1)]; bv = BVHTree.FromPolygons(M.v['X'].tolist(), T_.tolist()); a0, an = M.part['head'][:2]
@@ -366,6 +380,7 @@ def save(path, M, bones, moves, meta):
     def put(name, A): meta['buf'][name] = [sum(map(len, parts)), A.size, A.dtype.name]; b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4))
     P4 = np.zeros((n, 4), np.int16); P4[:, :3] = np.round(V['X'] * Q); P4[:, 3] = V['K']; put('pos', P4); N4 = np.zeros((n, 4), np.int8); N4[:, :3] = np.round(V['N'] / np.linalg.norm(V['N'], axis=1)[:, None] * 127); N4[:, 3] = V['M'] * 127; put('nrm', N4); put('uv', np.round(np.clip(V['UV'], 0, 1) * 65535).astype(np.uint16)); put('bi', V['BI'].astype(np.uint8)); w = np.floor(V['BW'] * 255 + .5).astype(int); w[:, 0] += 255 - w.sum(1); put('bw', w.astype(np.uint8)); put('idx', M.t.astype(np.uint16).ravel())
     for k_, (i, D, dn) in moves.items(): a = np.zeros((len(i), 6), np.int16); a[:, :3] = np.round(D[i] * Q); a[:, 3:] = np.round(dn[i] * 127); put('m_' + k_, i.astype(np.uint16)); put('d_' + k_, a)
+    if getattr(M, 'tuck', None): put('tuck_i', M.tuck[0].astype(np.uint16)); put('tuck_p', np.round(M.tuck[1] * Q).astype(np.int16).ravel())
     h = json.dumps(meta, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(path + '.person', 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + b''.join(parts))
 
 if __name__ == '__main__':
