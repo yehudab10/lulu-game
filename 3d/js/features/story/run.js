@@ -132,11 +132,13 @@ export function makeRun(G) {
         else if (b.if) return beats((holds(b.if) ? b.then : b.else) || [], id); else if (b.to) return go(b.to); else if (b.next) G.ahead(b.next); else if (b.quiet) G.quiet(id, i + 1); else if (b.map) return go(["map", b.map]); else if (b.end) return go(["end"]);
         return null;
     }
-    async function beats(B, id, from = 0) { for (let i = from; i < B.length; i++) { const r = await beat(B[i], i, id); if (r) return r; } return null; }
+    async function beats(B, id, from = 0) { for (let i = from; i < B.length; i++) { let r = null; try { r = await beat(B[i], i, id); } catch (e) { if (G.over(e)) throw e; G.slip(e); tidy(); } if (r) return r; } return null; }
+    /** A beat that broke off is left out: what it had begun is put away, and the next one comes. */
+    function tidy() { G.walk(false); for (const k of ["use", "or"]) G.unoffer(k); G.stick(false); G.mark = G.glint = G.losing = null; G.her.led = 0; talk.goal(""); talk.saying(null); hold.release(); }
     return {
         /** The whole chapter from a scene (and a beat of it) on → ["map", id] | ["end"] */
         async play(id, i = 0, stood = null) {
-            for (;;) { const s = script.scenes[id]; if (!s) throw new Error(`no scene "${id}"`); await G.setScene(id, s, stood); if (!stood || !i) { i = 0; G.quiet(id, 0); } const r = await beats(s.beats, id, i); stood = null; i = 0; if (!r) throw new Error(`scene "${id}" has no way on`); if (Array.isArray(r[TO])) return r[TO]; await G.fade(1, 0.8); if (G.other && G.other(r[TO])) { facts["been_" + id] = 1; return ["scene", r[TO]]; } id = r[TO]; }
+            for (;;) { const s = script.scenes[id]; if (!s) throw new Error(`no scene "${id}"`); await G.setScene(id, s, stood); if (!stood || !i) { i = 0; G.quiet(id, 0); } const r = await beats(s.beats, id, i); stood = null; i = 0; if (!r) { G.slip(new Error(`scene "${id}" has no way on`)); const all = Object.keys(script.scenes), n = all[all.indexOf(id) + 1]; if (!n) return ["end"]; id = n; continue; } if (Array.isArray(r[TO])) return r[TO]; await G.fade(1, 0.8); if (G.other && G.other(r[TO])) { facts["been_" + id] = 1; return ["scene", r[TO]]; } id = r[TO]; }
         },
     };
 }
