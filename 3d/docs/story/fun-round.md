@@ -101,3 +101,5 @@ The coordinator's pick (sources opened that day: Shemos 9:18-26 with Rashi and S
 5. **Jerusalem, the armies in the clouds,** before sunset, over the city; and the heavy gate that opened by itself.
 
 Rules for all of them: the player runs, holds, pulls, hides, saves; never hits or kills. Danger is real, but no blood and no bodies. What Hashem does is never a power, a button or a reward: she only lives under it. No voice, hand or figure for Him, none for Moshe or an angel. Not used: the keys thrown up to heaven (Taanis 29a), because that is the first Beis Hamikdash and ends in the fire. For these scenes the way through may get about two minutes longer in each chapter.
+
+The plan: `script/awe.md`. Order in gray: the stone (by whoever makes the sounds), then the hail. The arrows stay short, for the look at the family from out of the dark. The wheels are decided in gray; Grandpa sitting down stays in any case. The clouds come last: they need two new sizes of people and a voice.
