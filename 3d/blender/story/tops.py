@@ -5,7 +5,7 @@ import sys, os, json, subprocess, hashlib, inspect, numpy as np, bpy, person as 
 from sdf import *
 from scipy.ndimage import gaussian_filter
 from scipy.interpolate import CubicSpline
-HERE = os.path.dirname(os.path.abspath(__file__)); WHO = ('atara', 'atarahand', 'grandpa', 'grandpahand', 'hadas', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman', 'roadwoman', 'roadman', 'mother', 'father', 'miriam', 'yose', 'yose1', 'maid', 'oldman', 'someman', 'somewoman', 'elazar', 'elazar25', 'mama', 'miriam18', 'shimon', 'shimonold', 'shimonpots', 'shappira', 'shappira17', 'shappirahand', 'shappira17hand'); FRAMES, REST, HOLDS = 14, 50, .8; HOLD = ('hang', 'stick', 'front', 'high', 'far', 'up', 'head')
+HERE = os.path.dirname(os.path.abspath(__file__)); WHO = ('atara', 'atarahand', 'grandpa', 'grandpahand', 'hadas', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman', 'roadwoman', 'roadman', 'mother', 'father', 'miriam', 'yose', 'yose1', 'maid', 'oldman', 'someman', 'somewoman', 'elazar', 'elazaroil', 'elazar25', 'mama', 'miriam18', 'shimon', 'shimonold', 'shimonpots', 'shappira', 'shappira17', 'shappirahand', 'shappira17hand'); FRAMES, REST, HOLDS = 14, 50, .8; HOLD = ('hang', 'stick', 'front', 'high', 'far', 'up', 'head')
 class _Got(Exception): pass
 def pattern(BP, J, a):
     """the cut of the blouse, its seams and pins, as over.gown lays them out (it's called, and stopped before it falls)"""
@@ -60,7 +60,8 @@ def make(who, out, poses=HOLD):
             ax, ay = np.abs(flat[:, 0]) / k, 138 - flat[:, 1] / k; sh = J['arm'][0] / k; up_ = step(sh - 2, sh + 5, ax); hold = HOLDS * step(sh, sh + 6, ax) * step(sh + 30, sh + 24, ax) * step(7., 3.5, ay); h4 = np.c_[X0, np.ones(len(X0))]; held = []
             for M in ways: Z = X0.copy(); q = hold > 0; [Z.__setitem__(q & (X0[:, 0] * g > 0), (X0 + ((h4 @ M['arm' + s].T)[:, :3] - X0) * up_[:, None])[q & (X0[:, 0] * g > 0)]) for s, g in (('L', 1), ('R', -1))]; held.append(Z)
             return fall(flat, X0, quads, np.maximum(pins, hold), still, [arms(M) for M in ways], held)[iv]
-        Qh = P.cached('top', key, run); Qh = np.stack([gaussian_filter(Qh[..., c], (.5, .5), mode=('nearest', 'wrap')) for c in range(3)], -1); ri = np.unique(np.r_[np.arange(0, nv, 2), nv - 1]); Qw = np.concatenate([Qh[:, -4:], Qh, Qh[:, :4]], 1); Qw[-4:] = np.stack([gaussian_filter(Qw[-4:, :, c], (0, 1.1), mode='nearest') for c in range(3)], -1); res[pose] = CubicSpline(np.arange(-8, nu + 8, 2), CubicSpline(ri, Qw, axis=0)(np.arange(nv)), axis=1)(np.arange(nu))
+        Qh = P.cached('top', key, run); Qh = np.stack([gaussian_filter(Qh[..., c], (.5, .5), mode=('nearest', 'wrap')) for c in range(3)], -1); ri = np.unique(np.r_[np.arange(0, nv, 2), nv - 1]); Qw = np.concatenate([Qh[:, -4:], Qh, Qh[:, :4]], 1); Qw[-4:] = np.stack([gaussian_filter(Qw[-4:, :, c], (0, 1.1), mode='nearest') for c in range(3)], -1); res[pose] = CubicSpline(np.arange(-8, nu + 8, 2), CubicSpline(ri, Qw, axis=0)(np.arange(nv)), axis=1)(np.arange(nu)); res[pose] = P.sewn(res[pose])
+    R = P.sewn(R)          # (as in the file: person.py)
     TH = thick(*SH._open(f'{out}/{who}.person'), names, at) if spec.get('barearm') else None
     for tail in ('', '_m', '_s'):
         p = f'{out}/{who}{tail}.person'; m, b = SH._open(p); arr = lambda q: np.frombuffer(b, m['buf'][q][2], m['buf'][q][1], m['buf'][q][0]); i0, n = m['parts']['gown'][:2]; X = arr('pos').reshape(-1, 4)[i0:i0 + n, :3] / m['q']; N = arr('nrm').reshape(-1, 4)[i0:i0 + n, :3] / 127.; bi = arr('bi').reshape(-1, 4)[i0:i0 + n]; bw = arr('bw').reshape(-1, 4)[i0:i0 + n] / 255.; uv = arr('uv').reshape(-1, 2)[i0:i0 + n]

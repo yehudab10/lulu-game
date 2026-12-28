@@ -168,6 +168,8 @@ for w, hq, lk in (('elazar', dict(hair=.85, hairline=6.4, back=.2, beard=.05), d
 PEOPLE['shimonpots']['stain'] = ['#8c4a32', .88]; PEOPLE['mama']['down'] = PEOPLE['miriam18']['down'] = PEOPLE['mother']['down'] = 1; PEOPLE['mama']['softveil'] = PEOPLE['miriam18']['softveil'] = 1
 for w in ('mother', 'shappira17'): PEOPLE[w]['softveil'] = 1
 for w, se in (('shappira', 3), ('shappira17', 5), ('miriam', 7), ('miriam18', 9)): PEOPLE[w]['mh'].update(hair=.60, hairline=PEOPLE[w]['look']['hairline'], drawn=2, round=.05, back=-.35, lash=.95); PEOPLE[w].update(down=1, locks=[dict(kind='combed', seed=se, n=(110, 84, 22)), dict(kind='wisps', seed=se + 1, n=(30, 18, 0))])
+# ... and in the night of the lamps, for the ladder (facts/people-on-the-mount.md, 2): his own dress hitched up to the knee over a sash tied tight, the sleeves short, both arms bare
+PEOPLE['elazaroil'] = dict(copy.deepcopy(PEOPLE['elazar']), armup=.98, climbs=1, clothes=dict(skirt=dict(hem=47., full=1.50, waist=104.), gown=dict(waist=104., reach=32., open_=7.5, quarter=24.), belt=dict(tall=3.4, y=104.)))
 # undyed linen, all of it
 for w in ('grandpa', 'hadas', 'atara', 'chanan', 'meryt', 'senbi', 'baby', 'neighbor', 'neighborman', 'roadwoman', 'roadman'): PEOPLE[w]['undyed'] = 1
 for w in ('grandpa', 'hadas', 'atara', 'chanan', 'meryt', 'senbi', 'neighbor', 'neighborman'): PEOPLE[w]['down'] = 2 if w in ('chanan', 'senbi') else 1          # they sit on the ground or kneel: the leg has to go on under the robe

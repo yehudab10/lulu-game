@@ -141,21 +141,62 @@ def doughcloth(S):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]; d = np.sqrt((x / 13.5) ** 2 + ((y - 8.2 + .012 * x * x) / 8.6) ** 2 + (z / 11.) ** 2) - 1; a = np.arctan2(z, x); h = np.clip((y - 6) / 12, 0, 1); d = d * 9 + .55 * np.sin(a * 9 + np.sin(a * 3) * 2) * h * h; nk = np.sqrt(x ** 2 + z ** 2) - (1.9 + .5 * np.sin(a * 7)) + .25 * np.abs(y - 17.8); nk = np.maximum(nk, np.maximum(y - 19.6, 15 - y)); ear = lambda s: np.sqrt(((x - s * (y - 17) * 1.15) / 2.0) ** 2 + (z / (.9 + .4 * np.sin(y)) ) ** 2 + ((y - 21.5) / 4.6) ** 2) * 1.2 - 1.2; e = np.minimum(ear(1), ear(-1)); k = 1.6; m = np.minimum(nk, e); q = np.clip(.5 + .5 * (m - d) / k, 0, 1); return (m * (1 - q) + d * q - k * q * (1 - q)).astype(np.float32)
     fromsdf(S, f, (-16, -3, -13), (16, 28, 13), .75, .01, 'iron', '#cdbf9e', ratio=.22)
     S.lathe((0, .164, 0), [(.021, 0), (.027, .003), (.027, .009), (.021, .012)], 'iron', '#b9a985', n=14, rough=0)
+# ---------- for the mount (facts/people-on-the-mount.md): the jug with the oil, a torch, what the Levi'im play
+def _handle(S, a, b, out, r, tint, tile='clay', n=7):
+    """from a to b, standing out: a clay handle is a rope of clay, pressed on at both ends"""
+    a, b, out = [np.array(q, float) for q in (a, b, out)]; t = np.linspace(0, 1, 9)[:, None]; tube(S, a * (1 - t) + b * t + out * 4 * t * (1 - t) * np.array([1.]), [r * 1.35, r * 1.1] + [r] * 5 + [r * 1.1, r * 1.35], tile, tint, n)
+def oiljug(S):
+    """thirty log, some ten litres: pot-bellied, two handles at the neck; the outside dark with oil below the lip. Its middle is the origin"""
+    S.lathe((0, -.19, 0), [(0, 0), (.050, .001), (.062, .008), (.085, .032), (.108, .063), (.126, .096), (.138, .130), (.1445, .160), (.1455, .186), (.140, .213), (.128, .238), (.110, .262), (.088, .283), (.066, .298), (.052, .311), (.0465, .325), (.045, .345), (.056, .366), (.066, .374), (.064, .382), (.050, .378), (.037, .352), (.036, .318)], 'clay', '#b89a78', n=36)
+    S.lathe((0, .152, 0), [(.0385, 0), (.0, .0012)], 'clay', '#3a2a12', n=16)
+    for g in (1, -1): _handle(S, (g * .049, .150, 0), (g * .112, .062, 0), (g * .052, .018, 0), .0105, '#b49674')
+def torch(S):
+    """a stick as long as a forearm and a half, its head wound with flax and pitch; the hand is at the origin, the fire (the place's own) begins at y = .40"""
+    S.cyl((0, .10, 0), .0135, .50, 'plaster', '#8a6742', r2=.0165, n=9); S.lathe((0, .30, 0), [(.0165, 0), (.026, .010), (.031, .030), (.033, .062), (.030, .092), (.020, .108), (0, .112)], 'straw', '#2a211b', n=14); q = np.linspace(0, 4.5 * 2 * np.pi, 46); tube(S, np.stack([(.0275 + .006 * np.sin(q / 9)) * np.cos(q), .308 + .0033 * q, (.0275 + .006 * np.sin(q / 9)) * np.sin(q)], -1), .0026, 'straw', '#4a3826', 5)
+def _lyre(S, box, arms, bar, strings, tint, gut='#e6dcc0'):
+    """a sound box, two arms, a crossbar, strings from the foot over a bridge to the bar"""
+    f, lo, hi = box; fromsdf(S, f, lo, hi, .8, .01, 'plaster', tint, ratio=.30)
+    for g in (1, -1): P = np.array(arms) * [g, 1, 1]; t = np.linspace(0, 1, 14); k = np.linspace(0, 1, len(P)); from scipy.interpolate import PchipInterpolator; tube(S, PchipInterpolator(k, P, axis=0)(t), np.linspace(.0165, .0105, 14), 'plaster', tint, 8)
+    w, y, z = bar; S.cyl((0, y, z), .0105, 2 * w, 'plaster', '#5d3f28', n=9, turn=(0, 0, 90)); n, w0, w1, y0, yb, zf = strings; S.cyl((0, y0, zf - .003), .0045, 2 * w0 + .02, 'plaster', '#5d3f28', n=6, turn=(0, 0, 90)); S.cyl((0, yb, zf + .002), .0050, 2 * w0 + .03, 'plaster', '#5d3f28', n=6, turn=(0, 0, 90))
+    for i in range(n):
+        u = -1 + 2 * i / (n - 1); tube(S, np.array([[u * w0, y0, zf + .002], [u * (w0 + .1 * (w1 - w0)), yb, zf + .008], [u * w1, y, z + .0105]]), .0011, 'straw', gut, 3); S.cyl((u * w1, y, z), .0142, .0075, 'clay', '#3f2b1e', n=7, turn=(0, 0, 90))
+def kinnor(S):
+    """the smaller lyre: ten strings. A flat box with round shoulders, the arms go up and out a little. Its middle is the origin, the strings look ahead (+z)"""
+    f = lambda p: np.maximum(np.sqrt(np.maximum(np.abs(p[:, 0]) - 8.5 - .05 * (p[:, 1] + 11), 0) ** 2 + np.maximum(np.abs(p[:, 1] + 11) - 4.5, 0) ** 2) - 4.5, np.abs(p[:, 2]) - 2.7 + .012 * (p[:, 0] ** 2) * .35); _lyre(S, (f, (-18, -22, -5), (18, 1, 5)), [(.105, -.055, 0), (.128, .04, .002), (.142, .14, .004), (.150, .235, .002)], (.185, .225, .004), (10, .046, .105, -.165, -.115, .030), '#9a6a3e')
+def nevel(S):
+    """the larger one: twelve thicker strings, deeper in tone; the box is round like a jar"""
+    f = lambda p: np.maximum(np.sqrt((p[:, 0] / (15.5 + .22 * (p[:, 1] + 16))) ** 2 + ((p[:, 1] + 14.5) / 14.) ** 2) * 14. - 14., np.sqrt((p[:, 2] / 6.2) ** 2 + ((p[:, 1] + 14.5) / 17.) ** 2) * 6. - 6.) ; _lyre(S, (f, (-22, -32, -9), (22, 3, 9)), [(.115, -.060, 0), (.168, .05, .004), (.176, .19, .006), (.158, .335, .002)], (.205, .325, .004), (12, .060, .120, -.235, -.160, .060), '#7d4f2e', '#d8c9a2')
+def chalil(S):
+    """two pipes of reed, a hand on each: the mouth is at the origin, they go away from it (−y) and a little apart"""
+    for g in (1, -1):
+        d = np.array([g * .13, -1., .0]); d /= np.linalg.norm(d); a = np.array([g * .006, 0, 0]); P = a + d * np.linspace(0, .36, 9)[:, None]; tube(S, P, [.0030, .0042, .0062] + [.0072] * 6, 'plaster', '#c2a262', 9)
+        for q in (.07, .20): c = a + d * q; tube(S, np.stack([c - d * .004, c + d * .004]), .0086, 'straw', '#6d5230', 9)
+        for j in range(5): c = a + d * (.15 + .032 * j) + np.array([0, 0, .0066]); S.cyl(tuple(c), .0026, .0022, 'straw', '#2a1d10', n=6, turn=(90, 0, 0))
+def cymbal(S):
+    """one of two: bronze, broad, a boss in the middle, a loop of leather for the hand behind it. The hand is at the origin, it strikes toward +y"""
+    S.lathe((0, .012, 0), [(0, .018), (.022, .017), (.034, .010), (.046, .003), (.092, .008), (.128, .020), (.131, .019), (.128, .017), (.092, .005), (.046, 0), (.034, .006), (.022, .013), (0, .014)], 'iron', '#c89a4a', n=36, rough=0); q = np.linspace(0, np.pi, 10); tube(S, np.stack([.030 * np.cos(q), .018 - .034 * np.sin(q), 0 * q], -1), .0034, 'clay', '#5a3a24', 6)
+def trumpet(S):
+    """silver, straight, a narrow tube that opens at the end (Bamidbar 10:2 has the silver). The mouth is at the origin, it goes ahead (+z)"""
+    S.lathe((0, 0, 0), [(.0105, 0), (.0105, .004), (.0065, .010), (.0068, .30), (.0085, .40), (.0135, .455), (.026, .495), (.042, .520), (.043, .522), (.040, .519), (.024, .492), (.010, .44), (.005, .30)], 'iron', '#d5d8da', n=18, turn=(90, 0, 0), rough=0)
 def _spots(P, C, seed=0):
     """what the fire did to it: brown where it stood up, darker spots, pale where the fingers were"""
     r = np.random.default_rng(31); n = lambda f, a, b: np.sin(P[:, 0] * f + a + 2.1 * np.sin(P[:, 2] * f * .7 + b)) * np.cos(P[:, 2] * f * 1.1 + b + 1.7 * np.sin(P[:, 0] * f * .6 + a)); v_ = n(95, 1, 2) * .5 + n(210, 4, 1) * .5; h = P[:, 1] * 100; t = np.clip((v_ - .28) / .42, 0, 1) * np.clip((h - .35) / .5, .25, 1); d = np.clip((n(150, 2.2, 5) - .62) / .25, 0, 1) * np.clip((h - .45) / .35, 0, 1); C = C * (1 - .10 * np.clip(-v_, 0, 1)[:, None]); C = C * (1 - t[:, None] * .55) + np.array([.52, .27, .09]) * t[:, None] * .55; rim = np.clip((np.hypot(P[:, 0], P[:, 2]) - .100) / .016, 0, 1) * (P[:, 1] < .0068); C = C * (1 - .38 * rim[:, None]); return C * (1 - d[:, None] * .72) + np.array([.16, .075, .035]) * d[:, None] * .72
 def _silver(P, C):
     """silver shows the room: dark and light standing beside each other, as a painter puts it"""
     a = np.arctan2(P[:, 2], P[:, 0]); l = .5 + .5 * np.cos(a * 2 + 1.1); l = np.clip((l - .30) / .5, 0, 1); l = l * l * (3 - 2 * l); r = np.hypot(P[:, 0], P[:, 2]); C = C * (.34 + .66 * l)[:, None] * np.where(l > .5, 1., 1)[:, None]; rim = np.clip((P[:, 1] - .090) / .004, 0, 1)[:, None]; return C * (1 - rim) + np.array([.93, .94, .95]) * rim
-PAINT = dict(silvercup=_silver, matzah=_spots, matzah2=_spots, matzahbit=_spots)
+def _metal(P, C):
+    """polished bronze or silver out of doors: bands of dark and light across it"""
+    a = np.arctan2(P[:, 2], P[:, 0]) + P[:, 1] * 9; l = .5 + .5 * np.cos(a * 3 + .7); l = l * l * (3 - 2 * l); m = (C[:, 0] > .3)[:, None]; return np.where(m, np.clip(C * (.50 + .75 * l)[:, None], 0, 1), C)
+PAINT = dict(cymbal=_metal, silvercup=_silver, matzah=_spots, matzah2=_spots, matzahbit=_spots)
 EGYPT = ('matzah', 'matzah2', 'matzahbit', 'bitter', 'board', 'dish', 'saucer', 'silvercup', 'staff', 'staff2', 'hyssop', 'doughcloth', 'armful', 'bunch', 'heap', 'whistle', 'sandals', 'claylamp', 'pebble', 'drillstick', 'capstone', 'bow', 'cord', 'coil', 'hole')
-ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole, armful=armful, bunch=bunch, heap=heap, whistle=whistle, matzah=matzah, matzah2=matzah2, matzahbit=matzahbit, bitter=bitter, board=board, dish=dish, saucer=saucer, silvercup=silvercup, staff=staff, staff2=staff2, hyssop=hyssop, doughcloth=doughcloth)
+MOUNT = ('oiljug', 'torch', 'kinnor', 'nevel', 'chalil', 'cymbal', 'trumpet')
+ALL = dict(oiljug=oiljug, torch=torch, kinnor=kinnor, nevel=nevel, chalil=chalil, cymbal=cymbal, trumpet=trumpet, cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole, armful=armful, bunch=bunch, heap=heap, whistle=whistle, matzah=matzah, matzah2=matzah2, matzahbit=matzahbit, bitter=bitter, board=board, dish=dish, saucer=saucer, silvercup=silvercup, staff=staff, staff2=staff2, hyssop=hyssop, doughcloth=doughcloth)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); parts = []; meta = dict(tiles=W.TILES, things={})
     def put(A): o = sum(map(len, parts)); b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4)); return [o, int(A.size), A.dtype.name]
-    only = list(EGYPT) if sys.argv[3:] == ['egypt'] else sys.argv[3:]                                                                  # (the boot has a file of its own: python things.py <wayin dir> boot.things boot; Egypt too: <things dir> egypt.things egypt)
+    only = list(EGYPT) if sys.argv[3:] == ['egypt'] else list(MOUNT) if sys.argv[3:] == ['mount'] else sys.argv[3:]                                                                  # (the boot has a file of its own: python things.py <wayin dir> boot.things boot; Egypt too: <things dir> egypt.things egypt)
     for name, fn in ALL.items():
-        if (only and name not in only) or (not only and name in ('boot',) + EGYPT): continue
+        if (only and name not in only) or (not only and name in ('boot',) + EGYPT + MOUNT): continue
         S = W.Set(2); fn(S); 
         for o in S.o: o['rough'] = min(o['rough'], .0015); o['bevel'] = min(o['bevel'], .002)
         S.gather(); C_ = np.repeat(S.C, 3, 0); C_ = PAINT[name](S.P.reshape(-1, 3), C_) if name in PAINT else C_; a = np.concatenate([np.round(S.P.reshape(-1, 3) * 10000), np.round(S.N.reshape(-1, 3) * 127), np.repeat(S.K, 3)[:, None], np.round(np.clip(C_, 0, 1) * 255)], 1).astype(np.int64); u, inv = np.unique(a, axis=0, return_inverse=True); p4 = np.zeros((len(u), 4), np.int16); p4[:, :3] = u[:, :3]; p4[:, 3] = u[:, 6]; n4 = np.zeros((len(u), 4), np.int8); n4[:, :3] = u[:, 3:6]; c4 = np.zeros((len(u), 4), np.uint8); c4[:, :3] = u[:, 7:10]; meta['things'][name] = dict(pos=put(p4), nrm=put(n4), col=put(c4), idx=put(inv.astype(np.uint16).ravel())); print(name, len(u), len(inv) // 3)

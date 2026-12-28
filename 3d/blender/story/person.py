@@ -156,6 +156,17 @@ def round_(H, k):
     for f, J in H.J.items():
         for j in range(len(J)): J[j][1] = (-7. + (J[j][1] / k + 7.) * .80) * k if J[j][1] < -7. * k else J[j][1]
     n = np.cross(H.X[H.T[:, 1]] - H.X[H.T[:, 0]], H.X[H.T[:, 2]] - H.X[H.T[:, 0]]); N = np.zeros_like(H.X); [np.add.at(N, H.T[:, i], n) for i in range(3)]; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; H.N = N * np.sign((N * H.N).sum(1))[:, None]; H.bv = BVHTree.FromPolygons(H.X.tolist(), H.T.tolist())
+def sewn(X):
+    """front and back share the seam down her side while the blouse falls, but the smoothing afterwards draws each to its own cloth, some 4 cm apart: a slit under the arm, open as soon as it's raised. Sewn again: over.py › gown has the numbers of the columns"""
+    n1, n2, n3 = 15, 15, 12; H_ = n1 + 2 * n2 + n3 + n1; X = X.copy(); nu = X.shape[1]
+    if nu != 2 * H_: return X
+    i = np.arange(n1, n1 + n2 + 1)
+    for p, q in ((i, H_ - i), (nu - i, (nu - (H_ - i)) % nu)): m = (X[-1, p, :3] + X[-1, q, :3]) * .30 + (X[-2, p, :3] + X[-2, q, :3]) * .20; X[-1, p, :3] = m; X[-1, q, :3] = m
+    # and the seam lies far back: before it one strip 14 cm wide without a fold. The threads move up to it, evenly
+    r0 = X.shape[0] - 15; w = np.zeros(nu); w[i] = np.minimum(1, np.minimum(np.arange(n2 + 1) + 1, n2 + 1 - np.arange(n2 + 1)) / 4.); w = np.maximum.reduce([w, w[(H_ - np.arange(nu)) % nu], w[(nu - np.arange(nu)) % nu], w[(nu - (H_ - np.arange(nu))) % nu]])
+    for c in np.nonzero(w)[0]:
+        Q_ = X[r0:, c, :3].copy(); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q_, axis=0), axis=1))]; t = np.linspace(0, 1, len(Q_)); t = d[-1] * (t + (d / d[-1] - t) * (1 - t) ** 2); Y = np.stack([np.interp(t, d, Q_[:, a_]) for a_ in range(3)], -1); X[r0:, c, :3] = Q_ + (Y - Q_) * w[c]
+    return X
 def soften(G, spec):
     """a cloth that falls on the shoulders: worn linen has few, wide folds behind, not a row of narrow pleats that cut through each other"""
     if 'veil' not in G or not spec.get('softveil'): return
@@ -252,7 +263,7 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
             u, inv = np.unique(tr, return_inverse=True); T = inv.reshape(-1, 3); T = T if sg > 0 else T[:, ::-1]; tp_ = HD_.top if m_ else 2.6; uu = np.stack([(Xh[u, 2] / k + 6) / 14 * .5 + (0 if bk else .5), (tp_ - Xh[u, 1] / k) / (18.4 + tp_)], -1); bi, bw = blend(len(u), [(ix[n + s], wt[i, u]) for i, (n, _, _) in enumerate(segs)]); M.add('hand' + s + ('b' if bk else 'p'), XX[u] * [sg, 1, 1], NN[u] * [sg, 1, 1], rectuv('hand', uu), T, bi, bw, SLOT['skin'], 0)
     if spec.get('barearm') and m_:                                                        # the arm goes on up into the sleeve: it grows out of the forearm's own edge (the same corners, light and paint: no line), over the elbow, two thirds up
         ed = np.sort(np.concatenate([Th[:, [0, 1]], Th[:, [1, 2]], Th[:, [2, 0]]]), 1); ow = np.tile(np.arange(len(Th)), 3); ue, ie, ce = np.unique(ed, axis=0, return_inverse=True, return_counts=True); rim = ce[ie.ravel()] == 1; rim &= Xh[ed].min(1)[:, 1] > (HD_.top - 6.) * k; de = np.concatenate([Th[:, [0, 1]], Th[:, [1, 2]], Th[:, [2, 0]]])[rim]; ow = ow[rim]
-        p0, p1, p2 = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; ax_ = (p1 - p2) / np.linalg.norm(p1 - p2); ax2 = (p0 - p1) / np.linalg.norm(p0 - p1); lv = np.unique(de); c0 = XX[lv].mean(0); L2 = max((p1 - c0) @ ax_, 2. * k); L1 = np.linalg.norm(p1 - p0) * .72; dd_ = np.array([0, L2 + L1 * .15, L1 + L2]) if small else np.array([0, max(1.2 * k, L2 - 3.2 * k), max(2. * k, L2 - .8 * k), L2 + 1.6 * k, L2 + 4. * k, L1 + L2]); nr = len(dd_); off = XX[lv] - c0; al = off @ ax_; flat_ = off - al[:, None] * ax_; rad0 = np.linalg.norm(flat_, axis=1); rm = rad0.mean(); el_ = c0 + ax_ * L2
+        p0, p1, p2 = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; ax_ = (p1 - p2) / np.linalg.norm(p1 - p2); ax2 = (p0 - p1) / np.linalg.norm(p0 - p1); lv = np.unique(de); c0 = XX[lv].mean(0); L2 = max((p1 - c0) @ ax_, 2. * k); L1 = np.linalg.norm(p1 - p0) * spec.get('armup', .72); dd_ = np.array([0, L2 + L1 * .15, L1 + L2]) if small else np.array([0, max(1.2 * k, L2 - 3.2 * k), max(2. * k, L2 - .8 * k), L2 + 1.6 * k, L2 + 4. * k, L1 + L2]); nr = len(dd_); off = XX[lv] - c0; al = off @ ax_; flat_ = off - al[:, None] * ax_; rad0 = np.linalg.norm(flat_, axis=1); rm = rad0.mean(); el_ = c0 + ax_ * L2
         cr = np.cross(ax_, ax2); sn, cs = np.linalg.norm(cr), ax_ @ ax2; cr = cr / (sn + 1e-9); turn_ = lambda q, a: q * np.cos(a) + np.cross(cr, q) * np.sin(a) + cr * (q @ cr)[:, None] * (1 - np.cos(a)); full = np.arctan2(sn, cs); RX, RN = [], []; n0_ = NN[lv]
         for d in dd_:
             t = float(step(L2 - 3.5 * k, L2 + 3.5 * k, np.array(d))); c = c0 + ax_ * d if d < L2 else el_ + ax2 * (d - L2); r_ = rad0 + (rm * np.interp(d, [0, L2, L2 + L1 * .5, L1 + L2], [1., 1.05, 1.14, 1.20]) - rad0) * min(1., d / (5. * k)); o_ = turn_(flat_ / rad0[:, None], full * t); RX.append(c + o_ * r_[:, None] + ax_ * (al * max(0., 1 - d / (3. * k)))[:, None]); u0 = max(0., 1 - d / (4. * k)); nn_ = o_ * (1 - u0) + n0_ * u0; RN.append(nn_ / np.linalg.norm(nn_, axis=1)[:, None])
@@ -271,6 +282,7 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
     if spec.get('barefoot'):
         FT = MD.foot({q: m_[q] for q in ('sex', 'age', 'weight', 'muscle', 'mix') if q in m_}, {**J, **{q: (J[q][0], J[q][1] - J.get('air', 0), J[q][2]) for q in ('knee', 'ankle', 'toe', 'leg')}}, k, up=40.2 if J.get('air') else (47. if spec['down'] == 2 else 36.) if spec.get('down') else min(36., (wo.get('skirt') or {}).get('hem', 30.) + (16. if (wo.get('skirt') or {}).get('hem', 30.) > 15 else 8.))); Xs, Ts, Ns, wf = MD.lightfoot(FT, 260 if small else 900 * detail); lo_, hi_ = FT.X.min(0), FT.X.max(0)
         if spec.get('down') == 2 and 'skirt' in wo: h0 = wo['skirt'].get('hem', 2.) * k; Xs = Xs.copy(); zc = (J['leg'][2] + J['ankle'][2]) / 2; Xs[:, 2] += 1.9 * k * step(h0 - 1.5 * k, h0 + 4. * k, Xs[:, 1]) * step(.5 * k, -4. * k, Xs[:, 2] - zc)          # above the hem the calf steps back a little, or it looks through the cloth when he rests on that leg
+        if spec.get('climbs'): h0 = wo['skirt'].get('hem', 2.) * k; zc = (J['leg'][2] + J['ankle'][2]) / 2; q_ = (1 - .50 * step(h0 - 11. * k, h0 - 1. * k, Xs[:, 1]))[:, None]; c_k = np.array([Xs[Xs[:, 1] > h0 - 9. * k][:, 0].mean(), zc]); Xs = Xs.copy(); Xs[:, [0, 2]] = c_k + (Xs[:, [0, 2]] - c_k) * q_          # a bent knee goes up under the hem: it has to have room there
         if not only: fc, fa = MD.paintfoot(FT, *rs('shoe'), skin * .97, red, rng, years=L.get('years', 0)); put('shoe', fc, gloss=.22)
         tp = Ns[Ts].mean(1)[:, 1] > .25
         for s, sg in (('L', 1), ('R', -1)):
@@ -284,7 +296,7 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         eh, ew = rs('ear'); ec = np.tile(skin * .5 + red * .5 * 1.05, (eh, ew, 1)) * (1 + .06 * noise(eh, ew, 20, rng))[..., None]; put('ear', ec, gloss=.32); from scipy.interpolate import griddata; uu = np.stack([(Xe[:, 2] + 3.2) / 5.6, (2.6 - Xe[:, 1]) / 7.8], -1); side = Ne[:, 0] > 0; gy, gx = np.mgrid[0:1:eh * 1j, 0:1:ew * 1j]; PX[RECT['ear'][1]:RECT['ear'][3], HALF + RECT['ear'][0]:HALF + RECT['ear'][2], 3] = np.nan_to_num(griddata(uu[side], oc[side], (gx, gy), method='linear', fill_value=.6), nan=.6)
         for s, sg in (('L', 1), ('R', -1)): bi, bw = blend(len(Xe), [(ix['head'], np.ones(len(Xe)))]); M.add('ear' + s, Xe * [sg, 1, 1] * hs + E0, Ne * [sg, 1, 1], rectuv('ear', uu), Te if sg > 0 else Te[:, ::-1], bi, bw, SLOT['skin'], 0)
     # ---- clothes
-    bare = spec.get('bare'); G = {n: cached(n, key_, fn) for n, (key_, fn) in ({} if bare else pieces(spec)).items()}; heavy = []; soften(G, spec); Wo = {n: G[n][..., 3:] for n in ('shawl', 'mantle', 'gown') if n in G}; shut = {}
+    bare = spec.get('bare'); G = {n: cached(n, key_, fn) for n, (key_, fn) in ({} if bare else pieces(spec)).items()}; heavy = []; 'gown' in G and G.update(gown=sewn(G['gown'])); soften(G, spec); Wo = {n: G[n][..., 3:] for n in ('shawl', 'mantle', 'gown') if n in G}; shut = {}
     if 'mantle' in G: p_, puv = O.patch(G['mantle']); shut = dict(mantle=G['mantle'][..., 7:10], patch=p_[..., 3:]); G['patch'] = p_[..., :3]
     G.update({n: G[n][..., :3] for n in Wo})
     if ('shawl' in G or 'mantle' in G) and 'veil' in G:                                                     # the headcloth's ends lie under the shawl

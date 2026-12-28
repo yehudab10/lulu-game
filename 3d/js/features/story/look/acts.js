@@ -61,3 +61,21 @@ export function rend(a, { hold = .7, long = .085, side = 0, onRip } = {}) {
         if (t > .9 + hold + 1.5) { stop(); a.arm("both", "hang"); end(); } });
     return { done };
 }
+/** up a ladder (or down: speed < 0) with one hand, the other arm round a jug on the shoulder. base: where the ladder's foot stands (between its rails), yaw: the way he looks when he climbs, lean: how far the ladder leans (radians from upright), rung: metres from rung to rung, wide: between the rails.
+ *  const c = climb(elazar, { base: [0, 0, 0], yaw: 0, jug: things.make("oiljug", elazar), to: 14 }); c.onStep = rung => sound; await c.done; … c.speed = 0 stops him where he is; c.out() gives him his legs back */
+export function climb(a, { base = [0, 0, 0], yaw = 0, lean = .24, rung = .30, wide = .44, from = 0, to = 12, speed = 1.05, carry = "L", jug = null } = {}) {
+    const k = a.k, B = v(...base), g = carry === "L" ? 1 : -1, free = g > 0 ? "R" : "L", d = .335 * k, up = v(Math.sin(yaw) * Math.sin(lean), Math.cos(lean), Math.cos(yaw) * Math.sin(lean)), back = v(-Math.sin(yaw) * Math.cos(lean), Math.sin(lean), -Math.cos(yaw) * Math.cos(lean)), J = a.p.meta.J, sx = J.arm[0] * .01, sy = J.arm[1] * .01, G = v(), W = v(); let q = from, end, h = 0, last = Math.floor(from), over = false;
+    const done = new Promise(r => { end = r; }), frac = x => x - Math.floor(x), body = x => { const f = frac(x); return Math.floor(x) + (f < .55 ? .22 * ease(f / .55) : .22 + .78 * ease((f - .55) / .45)); }; a.obj.rotation.order = "YXZ"; a.led = true; a.target = null; a.lean = .06;
+    /* a foot stands on every second rung; while the other leg pushes it goes two up, round the rung between */
+    const foot = (x, off) => { const u = (x - off) / 2, c = Math.floor(u), f = u - c, w = f < .30 ? ease(f / .30) : 1; return { at: 2 * c + off + 2 * w, air: f < .30 ? Math.sin(f / .30 * Math.PI) : 0 }; };
+    a.footing = S => {
+        const b = body(q); for (const [s, sg, off] of [["L", 1, 0], ["R", -1, 1]]) { const f = foot(Math.max(0, q), off), y = Math.max(f.at, 0) * rung - b * rung, on = f.at > .02 ? 1 : 0; S.foot[s].set(sg * (.078 + .012 * f.air) * k, y - .030 * on + .03 * f.air, on * (d - .040 * k) - .075 * f.air * k); S.footR[s].set(-lean * .7 + .30 * f.air + (y < .1 ? .16 * (1 - y / .1) : 0), sg * .16, 0); S.knee[s].set(sg * -.06, .10, 1); }
+        S.thick = 1.05; return .62; };
+    a.arm(carry, "own", { slow: .8, at: v(g * (sx + .150 * k), sy + .235 * k, .105 * k), grip: .42, thumb: .3, elbow: [g * .9, -.35, .75], q: a.handTurn(carry, [-g * .30, .80, .25], [-g * .92, -.25, -.25]) });
+    a.arm(free, "own", { slow: .4, at: G, grip: .86, thumb: .8, elbow: [-g * .85, -.8, -.25], q: a.handTurn(free, [g * .42, .42, .80], [g * .85, -.12, .35]) });
+    if (jug) { const c = a.rig.B.chest, o = c.userData.at; c.add(jug); jug.position.set(g * (sx + .070 * k) - o.x, sy + .245 * k - o.y, -.015 * k - o.z); jug.rotation.set(-.06, g * .5, g * .10); }
+    const place = () => { a.obj.position.copy(B).addScaledVector(up, body(q) * rung + .012).addScaledVector(back, d); a.obj.rotation.set(lean, yaw, 0);
+        /* the free hand slides from hold to hold on the rail: it lets go only while both feet stand */ const u = q / 2 + .02, c = Math.floor(u * 2), f = u * 2 - c, w = f < .80 ? 0 : ease((f - .80) / .20), hold = (c + w) * rung + 1.16 * k + .10; G.set(-g * (wide / 2 + .030), Math.max(.85 * k, hold - body(q) * rung), d - .085 - .045 * Math.sin(w * Math.PI)); a.wtT = Math.floor(q) % 2 ? -1 : 1; a.wtNext = 9; };
+    const c = { speed, done, jug, get at() { return q; }, set at(x) { q = x; last = Math.floor(x); place(); }, onStep: null, out() { stop(); a.footing = null; a.rig.S.thick = 0; a.led = false; a.lean = 0; a.obj.rotation.order = "XYZ"; a.obj.rotation.set(0, yaw, 0); a.arm("both", "hang"); if (jug) jug.removeFromParent(); } };
+    const stop = every(a, dt => { h += dt; const f = frac(q), sp = c.speed * (.72 + .5 * Math.sin(f * Math.PI)); if (sp) { q += sp * dt; if (Math.floor(q) !== last) { last = Math.floor(q); c.onStep && c.onStep(last); } if (!over && (c.speed > 0 ? q >= to : q <= from)) { q = c.speed > 0 ? to : from; c.speed = 0; over = true; end(); } } place(); }); place(); a.rig.first = true; return c;
+}
