@@ -216,9 +216,9 @@ cam("corner", "round the corner the front turns toward them", (sx1 + 22, 1.4, sz
 cam("east", "from the east: gate behind gate", (sx1 + 26, 1.5, 0), (UF, 26, 0), 40, ufov=44)
 cam("women_back", "the women's court from its back: over the wall the upper part, and through the gate the opening", (NSE - 3, NASHIM + 1.5, 0), (UF, NASHIM + 23, 0), 52, ufov=50)
 cam("steps_foot", "at the steps: wall and gate, and nothing over them", (wx0 + Z(13.5) + 6, NASHIM + 1.4, 0), (AZE, YIS + 7, 0), 58, ufov=56)
-cam("nikanor", "IN THE GATE", (AZE + T + 1.0, YIS + 1.5, 0), (UF, YIS + 19, 0), 64, ufov=62)
+cam("nikanor", "IN THE GATE: it frames the whole House, with a strip of sky (the graphics session's point)", (75.4, 7.85, .35), (34.16, 27.4, .1), 64, ufov=59.4)      # (an upright phone multiplies by 1.28: 76)
 cam("nikanor_free", "one step on: nothing in between any more", (AZE + .4, YIS + 1.45, 0), (UF, YIS + 21, 0), 66, ufov=64)
-cam("night", "the women's court by night, from the eastern gallery", (NSE - 1.0, bh + 1.45, 1.5), (wx0, NASHIM + 14, 0), 58, ufov=58, by=1)
+cam("night", "the women's court by night, from the eastern gallery, over the rail", (129.75, 9.3, 1.2), (80, 14.5, 0), 62, ua=(80, 18, 0), ufov=61, by=1)
 cam("gold", "she bends down to the gold plates on the twelve steps", (bx1 + 2.7, NASHIM * .5 + .75, 1.7), (bx1 + 1.0, NASHIM * .62, 5.6), 50, ufov=46)
 cam("ladder_day", "up a ladder, all the way to the top", (LADDERS[1]["foot"][0] + 2.6, NASHIM + 1.2, LADDERS[1]["foot"][2] + 3.4), (LAMPS[0][0], NASHIM + 15, LAMPS[0][1]), 66, ufov=62)
 cam("ladder_night", "from the gallery: a boy on his ladder", (NSE - 1.0, bh + 1.45, 1.5), (LAMPS[1][0], NASHIM + 14, LAMPS[1][1]), 34, ufov=40, by=1)
@@ -229,7 +229,9 @@ THRONG = []
 def throng(id, x0, x1, z0, z1, n, face, y=None, night=False): THRONG.append(dict(id=id, x0=round(min(x0, x1), 1), z0=round(min(z0, z1), 1), x1=round(max(x0, x1), 1), z1=round(max(z0, z1), 1), y=None if y is None else round(y, 2), n=n, face=face, **(dict(night=True) if night else {})))
 throng("plaza", -30, 60, SOUTH + 26, 316, 500, 180, PLAZA); throng("stairs_w", GX - 31, GX, z1, SOUTH + 24, 260, 180); throng("stairs_e", GX + 7, GX + 31, z1, SOUTH + 24, 200, 180)
 throng("dark", GX + 1.2, GX + PW - .6, FOOT_Z, SOUTH - 6, 40, 180); throng("dark_out", GX - PW + .6, GX - 1.2, FOOT_Z, SOUTH - 6, 40, 0)
-throng("south_a", -70, 20, sz + 4, OUT_Z - 3, 900, 90, 0); throng("south_b", 20, 130, sz + 4, OUT_Z - 3, 1500, 90, 0); throng("royal", -60, 170, OUT_Z + 22, SOUTH - 6, 500, 90, 0); throng("southeast", 130, EAST - D_ - 1, sz + 4, 150, 500, 180, 0); throng("east", sx1 + 2.5, EAST - D_ - 1, -sz, sz + 4, 500, 270, 0); throng("gold", bx1 + RUN + .4, sx1 - .6, -25, 25, 70, 270, 0); throng("porch_e", EAST - D_ + 1, EAST - 2, -80, 180, 250, 270, 0)
+throng("south_a", -70, 20, sz + 4, OUT_Z - 3, 900, 90, 0)
+for i, (cx, cz, k) in enumerate(((11, 153, 8), (9, 140, 14), (19, 141, 12), (2, 158, 14), (-8, 150, 18), (27, 160, 12), (33, 149, 20), (5, 141, 22), (-20, 143, 16), (22, 136, 16), (47, 152, 14), (-3, 130, 24), (44, 134, 22), (-30, 128, 20), (14, 127, 18), (-14, 120, 22), (60, 140, 16))): throng(f"clump{i}", cx - 2.6, cx + 2.6, cz - 1.8, cz + 1.8, k, (180, 200, 170, 90, 160)[i % 5], 0)      # 20 to 60 m before her when she comes out: people stand together and look up; by them one sees how big it is
+throng("south_b", 20, 130, sz + 4, OUT_Z - 3, 1500, 90, 0); throng("royal", -60, 170, OUT_Z + 22, SOUTH - 6, 500, 90, 0); throng("southeast", 130, EAST - D_ - 1, sz + 4, 150, 500, 180, 0); throng("east", sx1 + 2.5, EAST - D_ - 1, -sz, sz + 4, 500, 270, 0); throng("gold", bx1 + RUN + .4, sx1 - .6, -25, 25, 70, 270, 0); throng("porch_e", EAST - D_ + 1, EAST - 2, -80, 180, 250, 270, 0)
 throng("women", wx0 + 8.5, NSE - 4.5, -arm + .5, arm - .5, 420, 270, NASHIM); [throng(f"women{k}", xm - X(26), xm + X(26), *sorted((k * (arm + .5), k * (HW - 1))), 160, 270, NASHIM) for k in (-1, 1)]; throng("israel", AZE - X(10.5), AZE - 1.4, -HW + 2, HW - 2, 420, 270, YIS)
 throng("men_night", wx0 + 8.5, NSE - 5, -arm + .5, arm - .5, 520, 270, NASHIM, True); [throng(f"men_night{k}", xm - X(26), xm + X(26), *sorted((k * (arm + .5), k * (HW - bd - .5))), 220, 180 if k > 0 else 0, NASHIM, True) for k in (-1, 1)]; throng("gallery_e", sx + .5, NSE - .4, -arm + .6, arm - .6, 70, 270, bh, True); [throng(f"gallery{k}", xm - X(27), xm + X(27), *sorted((k * (HW - bd + .5), k * (HW - .4))), 90, 180 if k > 0 else 0, bh, True) for k in (-1, 1)]
 throng("levites", wx0 + .4, wx0 + 6, -5.5, 5.5, 36, 90, None, True)
