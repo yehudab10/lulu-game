@@ -48,6 +48,7 @@ const SETS = {
         lights: { abovel: { a: "je_above", fit: 0.8, span: 16, lamps: [DARK, { ...DARK, at: LAMP }, { at: [11.4, 2.6, -5.4], color: "#ffa858", k: 5, reach: 7, flicker: 0.05, flame: false }], aim: [10, 0, -5] } } },
 };
 SETS.lit = { ...SETS.yard, ...SETS.lit, lights: Object.fromEntries(Object.entries(SETS.yard.lights).map(([k, l]) => [k, { ...l, lamps: [DARK, { ...DARK, at: LAMP }] }])) };
+SETS.day.lights.day = { ...SETS.day.lights.opening };          // (the same morning, seen from the lane)
 /** Outside the house the places are the graphics session's (look/town.js, look/below.js): they bring their own stone and their own finished colors. Here is only the same light once more, for whoever walks in them.
  *  piece: which of the gray map's pieces · from: its light → LIGHT's row in look/town.js, or its own numbers */
 const lin = c => [new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace), 1], like = (L, { up = 1, key = 1, fill = 0.08, sat = 1, expo = 1.25 } = {}) => ({ up: lin(L.up.map(x => x * up)), low: lin(L.low.map(x => x * up)), ground: lin(L.back.map(x => x * up)), glow: ["#000000", 0], glowDir: [0, 1, 0], key: lin(L.key.map(x => x * key)), keyDir: L.dir, fill: lin(L.low.map(x => x * fill)), fog: lin(L.haze), fogD: L.thick, expo, lift: [0.004, 0.004, 0.006], gain: [1, 1, 1], sat, con: 1.02 });
