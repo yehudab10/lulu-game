@@ -78,3 +78,5 @@ Everything else that is spoken in 3e89428fc stays word for word. I played it onc
 5. Upright, in the cellar (8), Shappira isn't in the picture; only Shimon and half of Miriam.
 
 "Down." in the hollow was only the goal fading out. Not a mistake.
+
+**And once more, at 0b20e7d2c:** the loaf reaches everybody, the painting is there from the first moment, she finds the loose stone, the edge of the sky is gone. Only in the cellar, upright, after the listening, Shappira is still outside the picture.
