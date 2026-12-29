@@ -206,3 +206,16 @@ def write(path, name, bones, face, body, extras):
     g["buffers"][0]["byteLength"] = len(buf); j = json.dumps(g, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4)
     with open(path, "wb") as f: f.write(struct.pack("<III", 0x46546C67, 2, 20 + len(j) + 8 + len(buf)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(buf), 0x004E4942) + buf)
     print(f"{path}: {len(j) + len(buf) + 28} bytes, face {len(face.V)} v {len(face.T)} t, body {len(body.V)} v {len(body.T)} t, {len(bones)} bones, {len(tn)} expressions")
+def still(path, name, m):
+    """a thing without bones: one mesh"""
+    buf = bytearray(); views, acc = [], []
+    def put(a, ct, ty, target, norm=False, stride=0, mm=False):
+        while len(buf) % 4: buf.append(0)
+        b = a.tobytes(); views.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(b), "target": target, **({"byteStride": stride} if stride else {})}); buf.extend(b); acc.append({"bufferView": len(views) - 1, "componentType": ct, "count": len(a), "type": ty, **({"normalized": True} if norm else {}), **({"min": a.min(0).tolist(), "max": a.max(0).tolist()} if mm else {})}); return len(acc) - 1
+    n8 = np.zeros((len(m.V), 4), np.int8); n8[:, :3] = np.round(m.N * 127); c16 = np.full((len(m.V), 4), 65535, np.uint16); c16[:, :3] = np.round(np.clip(m.K, 0, 1) * 65535)
+    at = {"POSITION": put(m.V.astype(np.float32), 5126, "VEC3", 34962, mm=True), "NORMAL": put(n8, 5120, "VEC3", 34962, True, 4), "COLOR_0": put(c16, 5123, "VEC4", 34962, True), "TEXCOORD_0": put(m.S.astype(np.float32), 5126, "VEC2", 34962)}; ix = put(m.T.astype(np.uint16).ravel(), 5123, "SCALAR", 34963)
+    while len(buf) % 4: buf.append(0)
+    g = {"asset": {"version": "2.0", "generator": "3d/blender/fivemin"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": name, "mesh": 0}], "materials": [{"name": "Folk", "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": .4}}], "meshes": [{"name": name, "primitives": [{"attributes": at, "indices": ix, "material": 0}]}], "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
+    j = json.dumps(g, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4)
+    with open(path, "wb") as f: f.write(struct.pack("<III", 0x46546C67, 2, 20 + len(j) + 8 + len(buf)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(buf), 0x004E4942) + buf)
+    print(f"{path}: {len(j) + len(buf) + 28} bytes, {len(m.V)} v {len(m.T)} t")
