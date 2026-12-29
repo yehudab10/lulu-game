@@ -18,7 +18,7 @@ export const DAY = { start: 12180, light: 15080, board: 14660, phone: 15330, pla
 const wave = (a, n, k = 1) => i => a + Math.sin(i / n * Math.PI * 2) * k;
 /** Seven rows (data.js › COINS["1.1"] says what each coin is worth): a straight one in her lane, one in a bend, one on the wrong side, a slalom, two under Bubbe's voice, and the long curve. */
 export const ROWS = [
-    { id: "row1", from: 12740, n: 8, gap: 8, d: () => 1.75 }, { id: "row2", from: 13424, n: 8, gap: 12, d: i => 3.4 - 2.1 * Math.sin((i + 0.5) / 8 * Math.PI) }, { id: "row3", from: 14010, n: 8, gap: 9, d: () => -1.75 },
+    { id: "row1", from: 12740, n: 8, gap: 8, d: () => 1.75 }, { id: "row2", from: 13424, n: 8, gap: 12, d: i => 2.9 - 1.7 * Math.sin((i + 0.5) / 8 * Math.PI) }, { id: "row3", from: 14010, n: 8, gap: 9, d: () => -2.6 },
     { id: "slalom", from: 14290, n: 12, gap: 11, d: wave(2.6, 6, 1.9) }, { id: "talk1", from: 15760, n: 8, gap: 9, d: () => 1.75 }, { id: "talk2", from: 17080, n: 8, gap: 10, d: i => 1.75 + 3.4 * (i / 7) * (i / 7) * (3 - 2 * i / 7) },
     { id: "long", from: 17940, n: 56, gap: 12.5, d: i => 3.4 - 2.2 * Math.sin(Math.min(1, i / 40) * Math.PI) + 0.5 * Math.sin(i * 0.4) },
 ];
@@ -30,7 +30,7 @@ function gild() {
     const u = ctx.world.sky.material.uniforms, L = ctx.lights, F = ctx.scene.fog, k = 0.86; was = { top: u.top.value.clone(), mid: u.mid.value.clone(), bottom: u.bottom.value.clone(), fog: F && F.color.clone(), sun: L.sun.color.clone(), si: L.sun.intensity, hs: L.hemi.color.clone(), hg: L.hemi.groundColor.clone(), hi: L.hemi.intensity };
     const soft = !!(ctx.gfx && ctx.gfx.bloom); for (const n of ["top", "mid", "bottom"]) u[n].value.lerp(C[soft ? n : n + "2"], k);      // (without the bloom pass the sky goes to the screen as it is, with no film curve over it)
     if (F) F.color.lerp(C.fog, k); L.sun.color.lerp(C.sun, k); L.sun.intensity *= 1.22; L.hemi.color.lerp(C.hs, 0.6); L.hemi.groundColor.lerp(C.hg, 0.6); L.hemi.intensity *= 0.86;
-    if (!shell) ctx.scene.traverse(o => { if (o.isMesh && o.material && o.material.uniforms && o.material.uniforms.uGlowCol) shell = o.material.uniforms; }); if (shell && !soft) shell.uSunCol.value.lerp(C.glow, 0.6); if (shell) shell.uGlowCol.value.copy(C.glow).multiplyScalar(soft ? 0.5 : 0.1); if (!puffs && ctx.world.clouds) ctx.world.clouds.traverse(o => { if (!puffs && o.isMesh) puffs = o.material; }); if (!sea) ctx.scene.traverse(o => { if (o.isMesh && o.material && o.material.name === "journeyOcean") sea = o.material; }); if (sea && !sea.userData.sm) { sea.userData.sm = [sea.color.clone(), sea.emissive.clone(), sea.emissiveIntensity]; sea.color.set("#bfe9e4"); sea.emissive.set("#0d6f86"); sea.emissiveIntensity = 0.55; } if (puffs) { puffs.color.copy(C.cloud); puffs.emissive.copy(C.cloudGlow); }
+    if (!shell) ctx.scene.traverse(o => { if (o.isMesh && o.material && o.material.uniforms && o.material.uniforms.uGlowCol) shell = o.material.uniforms; }); if (shell && !soft) { shell.uSunCol.value.lerp(C.glow, 0.6); shell.uSun.value *= 0.6; } if (shell) shell.uGlowCol.value.copy(C.glow).multiplyScalar(soft ? 0.5 : 0.1); if (!puffs && ctx.world.clouds) ctx.world.clouds.traverse(o => { if (!puffs && o.isMesh) puffs = o.material; }); if (!sea) ctx.scene.traverse(o => { if (o.isMesh && o.material && o.material.name === "journeyOcean") sea = o.material; }); if (sea && !sea.userData.sm) { sea.userData.sm = [sea.color.clone(), sea.emissive.clone(), sea.emissiveIntensity]; sea.color.set("#bfe9e4"); sea.emissive.set("#0d6f86"); sea.emissiveIntensity = 0.55; } if (puffs) { puffs.color.copy(C.cloud); puffs.emissive.copy(C.cloudGlow); }
 }
 export function ungild() { if (!was) return; const u = ctx.world.sky.material.uniforms, L = ctx.lights, F = ctx.scene.fog; for (const n of ["top", "mid", "bottom"]) u[n].value.copy(was[n]); if (F && was.fog) F.color.copy(was.fog); L.sun.color.copy(was.sun); L.sun.intensity = was.si; L.hemi.color.copy(was.hs); L.hemi.groundColor.copy(was.hg); L.hemi.intensity = was.hi; was = null; }
 const road = () => ctx.world.highway, lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), cl = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -65,24 +65,35 @@ function glitter() {
 /** Where the water begins (journey/env.js keeps it with each stretch of road). */
 const shore = s => { try { return shoreFor(s); } catch (e) { return 999; } };
 
+/** SOUND › the places in 1.1 that want a real one (sound.js). Everything here is a stand-in; the coins' is in rows.js › ring. */
+const SND = {
+    radio: () => { A.setMusic("../luludriving.mp3"); A.setMusicMuffle(0.55); },         // black: a radio through a car door
+    open: () => A.setMusicMuffle(0.12),                                                  // the light comes, the music with it
+    minivan: () => { tone(392, 0.5, "square", 0.05); tone(494, 0.5, "square", 0.04); },  // somebody behind her, fed up
+    phone: () => { A.duckMusic(0.12); for (const w of [0, 0.42, 1.3, 1.72]) { tone(1318, 0.3, "sine", 0.05, 0, w); tone(1046, 0.3, "sine", 0.05, 0, w + 0.14); } },
+    pickup: () => noise(0.05, 0.05, 1500), hangup: () => { tone(880, 0.1, "sine", 0.05); tone(660, 0.14, "sine", 0.05, 0, 0.12); A.duckMusic(0.45); },
+};
 export function makeDay() {
     const car = ctx.car, R = makeRows("1.1", ROWS); D = { t: 0, shot: 0, awake: false, R, auto: true, idle: 0, coast: 0, wind: 0, gas: false, honked: -9, tooted: false, waves: 0, back: 0, maxS: DAY.start, ending: 0, wash: null, glit: glitter(), d: dina(), call: false };
-    const g = D.d.g; g.position.set(-0.03, 1.17, -1.12); car.tilt.add(g); D.bench = P.box(0.78, 0.36, 0.14, "#f3ead6", -0.12, 1.12, -1.5); car.tilt.add(D.bench); A.setMusic("../luludriving.mp3"); A.setMusicMuffle(0.55); talk.setNumber(() => R.rows.row2.missed);
+    const g = D.d.g; g.position.set(-0.03, 1.17, -1.12); car.tilt.add(g); D.bench = P.box(0.78, 0.36, 0.14, "#f3ead6", -0.12, 1.12, -1.5); car.tilt.add(D.bench); SND.radio(); talk.setNumber(() => R.rows.row2.missed);
     if (ctx.traffic) Object.assign(ctx.traffic.config, { enabled: true, ours: 2, oncoming: 2 });
+    D.ow = ctx.openworld; ctx.openworld = { riding: true, hopOut() { } };      // (nobody gets out on this road: nightroad.js does the same)
     return D.api = {
         /** Black: tires, a radio. Then the light, and the car's already rolling. */
         wake: () => new Promise(res => { D.res = res; }),
-        D, rows: R.rows, tick, controls, view, honk() { D.honked = D.t; if (car.s > DAY.board - 60) D.tooted = true; }, gild, dispose,
+        D, rows: R.rows, tick, controls, view, honk() { D.honked = D.t; if (ctx.car.s > DAY.board - 60) D.tooted = true; }, gild, dispose,
     };
 }
-function dispose() { if (!D) return; const d = D; D = null; ungild(); if (sea && sea.userData.sm) { sea.color.copy(sea.userData.sm[0]); sea.emissive.copy(sea.userData.sm[1]); sea.emissiveIntensity = sea.userData.sm[2]; sea.userData.sm = null; } sea = null; d.glit.removeFromParent(); d.glit.geometry.dispose(); d.glit.material.dispose(); d.R.dispose(); d.d.g.removeFromParent(); d.bench.removeFromParent(); if (d.wash) d.wash.removeFromParent(); A.setMusicMuffle(0); A.setMusic(null); talk.setNumber(() => 0); A.sfxHorn(false); if (ctx.traffic) Object.assign(ctx.traffic.config, { ours: 5, oncoming: 3 }); }
+/** The controls fade while the picture is being shown, not driven. */
+const film = on => document.body.classList.toggle("sm-film", on);
+function dispose() { if (!D) return; const d = D; D = null; ungild(); ctx.openworld = d.ow; film(false); if (sea && sea.userData.sm) { sea.color.copy(sea.userData.sm[0]); sea.emissive.copy(sea.userData.sm[1]); sea.emissiveIntensity = sea.userData.sm[2]; sea.userData.sm = null; } sea = null; d.glit.removeFromParent(); d.glit.geometry.dispose(); d.glit.material.dispose(); d.R.dispose(); d.d.g.removeFromParent(); d.bench.removeFromParent(); if (d.wash) d.wash.removeFromParent(); A.setMusicMuffle(0); A.setMusic(null); talk.setNumber(() => 0); A.sfxHorn(false); if (ctx.traffic) Object.assign(ctx.traffic.config, { ours: 5, oncoming: 3 }); }
 const turn = (to, secs = 2) => { D.d.to = to; D.d.toT = secs; }, lean = (k, secs = 2) => { D.d.leanTo = k; D.d.leanT = secs; };
 
 function tick(dt) {
-    const car = ctx.car, s = car.s, d = D.d; D.t += dt; D.R.tick(dt); D.glit.go(s, D.t); D.maxS = Math.max(D.maxS, s);
+    const car = ctx.car, s = car.s, d = D.d; D.t += dt; film(D.shot < DAY.shot - 1.2 || !!D.ending); D.R.tick(dt); D.glit.go(s, D.t); D.maxS = Math.max(D.maxS, s);
     // the sun sinks while she drives
     if ((D.sky = (D.sky || 0) - dt) <= 0) { D.sky = 0.25; ctx.atmos.debug.time(lerp(DAY.sun[0], DAY.sun[1], cl((s - DAY.start) / (DAY.end - DAY.start), 0, 1))); }
-    if (D.res && D.t > 2.3) { const f = D.res; D.res = null; D.awake = true; D.fadeIn && D.fadeIn(); A.setMusicMuffle(0.12); f(); }
+    if (D.res && D.t > 2.3) { const f = D.res; D.res = null; D.awake = true; D.fadeIn && D.fadeIn(); SND.open(); f(); }
     // Dina: turns to things, leans forward between the seats, holds on to the dish
     if (d.toT > 0 && (d.toT -= dt) <= 0) d.to = 0; if (d.leanT > 0 && (d.leanT -= dt) <= 0) d.leanTo = 0; d.yaw = lerp(d.yaw, d.to, 1 - Math.exp(-dt * 6)); d.lean = lerp(d.lean, d.leanTo, 1 - Math.exp(-dt * 7)); const me = talk.speaking() === "dina";
     d.g.rotation.y = d.yaw; d.g.position.set(-0.03, 1.17 + d.lean * 0.12 + Math.abs(Math.sin(D.t * 9)) * d.bounce * 0.07, -1.12 + d.lean * 0.4); d.g.rotation.z = cl((car.latAcc || 0) * 0.018, -0.16, 0.16); d.bounce = Math.max(0, d.bounce - dt * 0.6); d.p.update(dt, { sit: true, talk: me || (talk.speaking() === "both"), wave: d.phone.visible || D.waves > 0 && D.waves < 3.4, cheer: d.bounce > 0.4 }); if (d.phone.visible) { d.phone.rotation.set(-0.12, Math.sin(D.t * 2.1) * 0.1, Math.sin(D.t * 1.7) * 0.05); d.phone.position.y = 0.9 + Math.sin(D.t * 2.6) * 0.02; }
@@ -95,13 +106,13 @@ function tick(dt) {
     // the others keep to the right lane, and nobody comes where the coins lie on the wrong side
     if (ctx.traffic) for (const c of [...ctx.traffic.cars]) { if (c.dir > 0 && c.d < 4 && c.d > 0) c.d = 5.25; if (c.dir < 0 && c.s > 13900 && c.s < 14330 || c.s > 17840 && Math.abs(c.s - s) > 70) ctx.traffic.remove(c); }
     // nothing at all: the car coasts, a minivan honks, Dina says so; after half a minute it drives itself, gently
-    if (D.gas || D.shot < DAY.shot) { D.coast = 0; } else if (car.speed < 9 || D.selfT) { D.coast += dt; if (D.coast > 4 && !D.said1 && talk.idle()) { D.said1 = 1; tone(392, 0.5, "square", 0.05); tone(494, 0.5, "square", 0.04); talk.say("pressgas"); } if (D.coast > 30) D.selfT = 1; } if (D.gas) { D.selfT = 0; if (car.speed > 12) D.said1 = 0; }
+    if (D.gas || D.shot < DAY.shot) { D.coast = 0; } else if (car.speed < 9 || D.selfT) { D.coast += dt; if (D.coast > 4 && !D.said1 && talk.idle()) { D.said1 = 1; SND.minivan(); talk.say("pressgas"); } if (D.coast > 30) D.selfT = 1; } if (D.gas) { D.selfT = 0; if (car.speed > 12) D.said1 = 0; }
     // the long way round is long: she comes out where she turned
     const rev = Math.cos(car.h - road().at(s, {}).h) < -0.3 && car.speed > 5; D.back = rev ? D.back + dt : 0; if (D.back > 1.6 && !D.saidLong) { D.saidLong = 1; talk.say("longway"); } if (s < D.maxS - DAY.far && !D.round) { D.round = 1; D.roundTrip(D.maxS - 30, () => { D.round = 0; D.saidLong = 0; D.back = 0; }); }
 }
 function controls(ctl, dt) {
     D.gas = ctl.throttle > 0.05 || ctl.brake > 0.05; const hands = D.gas || Math.abs(ctl.steer) > 0.1; if (hands && D.shot > 2.2) D.auto = false;
-    if (D.auto || D.selfT || D.ending) { const q = autoDrive(dt, 1.75, D.ending ? 30 : D.selfT ? 19 : 29); if (D.auto || D.selfT || D.ending) { ctl.throttle = Math.max(ctl.throttle, q.throttle * (D.auto || D.ending ? 1.6 : 1)); ctl.brake = q.brake; } if (Math.abs(ctl.steer) < 0.1 || D.ending) { ctl.steer = q.steer; ctl.fine = false; } if (D.auto && D.shot >= DAY.shot + 1.2) D.auto = false; }
+    if (D.auto || D.selfT || D.ending) { const q = autoDrive(dt, 1.75, D.ending ? 30 : D.selfT ? 19 : 29); if (D.auto || D.selfT || D.ending) { ctl.throttle = Math.max(ctl.throttle, q.throttle * (D.auto || D.ending ? 1.6 : 1)); ctl.brake = q.brake; } if (Math.abs(ctl.steer) < 0.1 || D.ending) { ctl.steer = q.steer; ctl.fine = false; } if (D.auto && D.shot >= DAY.shot && (D.own = (D.own || 0) + dt) > 1.2) D.auto = false; }
     if (!D.ending) D.R.pull(ctl); if (D.round) { ctl.throttle = 0; ctl.brake = 0.4; }
 }
 const _e = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
@@ -109,7 +120,7 @@ const _e = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quatern
 function view(dt, cam) {
     const car = ctx.car, tall = cam.aspect < 1, fx = Math.sin(car.h), fz = Math.cos(car.h), rx = -fz, rz = fx;
     if (D.awake && D.shot < DAY.shot) {
-        D.shot += dt; const t = D.shot, k = ease(cl((t - 3.1) / 2.6, 0, 1)), a = lerp(0.06, Math.PI, k), r = lerp(tall ? 5.2 : 4.4, tall ? 7.6 : 6.6, k), y = lerp(2.0, 2.9, k), back = ease(cl((t - 5.0) / 1.4, 0, 1)); _e.set(car.pos.x + (fx * Math.cos(a) + rx * Math.sin(a)) * r, y, car.pos.z + (fz * Math.cos(a) + rz * Math.sin(a)) * r); _l.set(car.pos.x - fx * lerp(0.7, -4, k), lerp(tall ? 1.35 : 1.5, 1.1, k), car.pos.z - fz * lerp(0.7, -4, k));
+        D.shot += dt; const t = D.shot, k = ease(cl((t - 3.1) / 2.6, 0, 1)), a = lerp(0.06, Math.PI, k), r = lerp(tall ? 5.2 : 4.4, tall ? 7.6 : 6.6, k) + (tall ? 3.4 : 0.6) * Math.sin(k * Math.PI), y = lerp(2.0, 2.9, k), back = ease(cl((t - 5.0) / 1.4, 0, 1)); _e.set(car.pos.x + (fx * Math.cos(a) + rx * Math.sin(a)) * r, y, car.pos.z + (fz * Math.cos(a) + rz * Math.sin(a)) * r); _l.set(car.pos.x - fx * lerp(0.7, -4, k), lerp(tall ? 1.35 : 1.5, 1.1, k), car.pos.z - fz * lerp(0.7, -4, k));
         _q.setFromRotationMatrix(_m.lookAt(_e, _l, UP)); cam.position.lerpVectors(_e, cam.position, back); cam.quaternion.slerpQuaternions(_q, cam.quaternion.clone(), back); cam.updateMatrixWorld(); return;
     }
     if (D.ending) { D.ending += dt; const k = ease(cl(D.ending / 3.2, 0, 1)); cam.position.y += k * 5.5; cam.position.x -= fx * k * 3; cam.position.z -= fz * k * 3; _q.setFromAxisAngle(_e.set(1, 0, 0), -k * 0.13); cam.quaternion.multiply(_q); cam.updateMatrixWorld(); }
@@ -117,14 +128,14 @@ function view(dt, cam) {
 /** What the chapter asks (stage.js › COND) and wants done (ACT), up here in the sun. */
 export const COND = {
     row1: () => !D || D.R.rows.row1.over, row2over: () => !D || D.R.rows.row2.over, row2all: () => !!D && !D.R.rows.row2.missed, row3near: () => !D || ctx.car.s > ROWS[2].from - 175, row3over: () => !D || D.R.rows.row3.over, row3took: () => !!D && D.R.rows.row3.got > 0,
-    light: () => !D || ctx.car.s > DAY.board + 60, tooted: () => !D || D.tooted, phone: () => !D || ctx.car.s > DAY.phone, longcurve: () => !D || ctx.car.s > ROWS[6].from + 30, home: () => !D || ctx.car.s > DAY.end,
+    light: () => !D || ctx.car.s > DAY.board + 15, tooted: () => !D || D.tooted, phone: () => !D || ctx.car.s > DAY.phone, longcurve: () => !D || ctx.car.s > ROWS[6].from + 30, home: () => !D || ctx.car.s > DAY.end,
 };
 export const ACT = {
     wake: () => (D ? D.api.wake() : 0), map: () => { D.d.phone.visible = true; lean(1, 9); }, mapoff: () => { D.d.phone.visible = false; lean(0, 0); },
     horn: () => { if (!D.tooted) H.prompt(glyph("honk")); lean(0.7, 3); }, dinahonks: () => new Promise(res => { lean(1.9, 1.2); setTimeout(() => { A.sfxHorn(true); setTimeout(() => A.sfxHorn(false), 650); if (D) D.tooted = true; res(); }, ctx.TEST ? 0 : 450); }),
     waves: () => { H.prompt(""); D.waves = 0.01; turn(-1.9, 6.5); },
-    ring: () => new Promise(res => { A.duckMusic(0.12); D.call = true; for (const w of [0, 0.42, 1.3, 1.72]) { tone(1318, 0.3, "sine", 0.05, 0, w); tone(1046, 0.3, "sine", 0.05, 0, w + 0.14); } let t = D.t; D.ringing = () => { if (D.t - t > 2.1) { D.ringing = null; noise(0.05, 0.05, 1500); res(); } }; }),
-    mirror: () => { lean(0.9, 2.4); }, hangup: () => { tone(880, 0.1, "sine", 0.05); tone(660, 0.14, "sine", 0.05, 0, 0.12); A.duckMusic(0.45); if (D) D.call = false; },
+    ring: () => new Promise(res => { D.call = true; SND.phone(); let t = D.t; D.ringing = () => { if (D.t - t > 2.1) { D.ringing = null; SND.pickup(); res(); } }; }),
+    mirror: () => { lean(0.9, 2.4); }, hangup: () => { SND.hangup(); if (D) D.call = false; },
 };
 export const later = () => { if (D && D.ringing) D.ringing(); };
 export const finish = () => { if (D) D.ending = 0.01; };

@@ -9,7 +9,7 @@ import { COINS } from "./data.js";
 import { pick, balance } from "./purse.js";
 
 /** How near she has to come (m) · how long a coin flies to her (s) · how much of the wheel a row takes (0…1), how far ahead it looks (m) · what each one adds to her speed, up to where (m/s). */
-export const FEEL = { reach: 2.35, fly: 0.34, pull: 0.62, ahead: 15, push: 0.45, top: 39 };
+export const FEEL = { reach: 2.5, fly: 0.34, pull: 0.62, ahead: 15, push: 0.45, top: 39 };
 const PENTA = [0, 2, 4, 7, 9], hz = n => 392 * Math.pow(2, (PENTA[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)) / 12);
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _to = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -24,6 +24,7 @@ export function makeRows(beat, list) {
     const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: 1 } }, vertexShader: "attribute float k; uniform float px; varying float a; void main(){ a = k; vec4 m = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * m; gl_PointSize = px * k * 0.34 / max(0.5, -m.z); }", fragmentShader: "varying float a; void main(){ vec2 p = abs(gl_PointCoord - 0.5) * 2.0; float s = max(0.0, 1.0 - length(p)); float x = max(0.0, 1.0 - p.x * 7.0) * (1.0 - p.y) + max(0.0, 1.0 - p.y * 7.0) * (1.0 - p.x); gl_FragColor = vec4(vec3(1.0, 0.72, 0.22) * s * 1.2 + vec3(1.0, 0.9, 0.6) * x, 1.0) * min(1.0, a * 1.6); }" })); sparks.frustumCulled = false; ctx.scene.add(sparks);
     function spark(c, n, w = 1) { const car = ctx.car, vx = Math.sin(car.h) * car.speed, vz = Math.cos(car.h) * car.speed; for (let i = 0; i < n; i++) { const j = si++ % SN, a = Math.random() * 6.28, q = (1.4 + Math.random() * 2.6) * w; sp[j * 3] = c.x; sp[j * 3 + 1] = 1.15; sp[j * 3 + 2] = c.z; sv[j] = [vx * 0.82 + Math.cos(a) * q, 1.2 + Math.random() * 3.2 * w, vz * 0.82 + Math.sin(a) * q, 0, 0.45 + Math.random() * 0.5 * w]; } }
     function sparkle(dt) { for (let i = 0; i < SN; i++) { const v = sv[i]; if (v[3] >= (v[4] || 0)) { sk[i] = 0; continue; } v[3] += dt; v[1] -= 6.5 * dt; sp[i * 3] += v[0] * dt; sp[i * 3 + 1] = Math.max(0.06, sp[i * 3 + 1] + v[1] * dt); sp[i * 3 + 2] += v[2] * dt; sk[i] = Math.max(0, 1 - v[3] / v[4]); } sg.attributes.position.needsUpdate = sg.attributes.k.needsUpdate = true; sparks.material.uniforms.px.value = ctx.renderer.domElement.height / Math.tan((ctx.camera.fov || 60) * Math.PI / 360) / 2; }
+    /** SOUND › a coin (sound.js): its place in the row is the note, the last of a whole row a chord. */
     function ring(c) {
         const n = (c.i % 8) + Math.floor(c.i / 8), f = hz(n), v = c.v > 1 ? 1.25 : 1; tone(f, 0.42, "triangle", 0.085 * v); tone(f * 2.004, 0.6, "sine", 0.05 * v); tone(f * 4.02, 0.14, "sine", 0.018); if (c.v > 1) tone(f * 1.5, 0.5, "sine", 0.045, 0, 0.05);
         rumble(0, 0.22, 36); if (c.i === c.R.n - 1 && !c.R.missed) { [0, 2, 4, 5].forEach((k, j) => tone(hz(n + k) , 1.3, "sine", 0.045, 0, 0.09 + j * 0.055)); rumble(0.25, 0.4, 160); }
