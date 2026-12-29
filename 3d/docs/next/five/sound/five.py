@@ -204,14 +204,18 @@ def chairunder():      # heard through her door: dragged, set, and pushed home u
     return tail(at_(1.2,(nrm(cut(776164,2.25,.72,90,2300,1.05,.08,.15)),0,-3),(nrm(cut(398752,.42,.22,90,1900,.9,.004,.12)),.76,0),(thud(150,.12,34,80,.3),.94,-9)),hall,.16,.2)
 def dooropens(): return tail(at_(1.,(nrm(cut(156001,.58,.75,140,6000,1.,.01,.25)),0,0)),yard,.14,.25)
 def doorshuts(): return tail(at_(.9,(nrm(cut(156001,2.92,.75,80,5000,1.,.004,.3)),0,0)),yard,.16,.25)
-def stepsup():      # 84, and in a hurry: up the stairs, away from the door. What comes through is mostly floor, and one stair that creaks
-    x=speed(bp(f(210592,3.65,7.5),45,900),1.35); x=nrm(x)*np.interp(T(len(x)/SR),[0,.4,2.9],[1,.9,.25]); return tail(at_(3.2,(x,0,0),(nrm(blow(795500,4.4,4.9,.3,90,1100,1.,.15)),.62,-11),(nrm(blow(795500,7.,7.5,.3,90,900,1.,.15)),1.55,-15)),hall,.35,.4)
+def stepsup():      # slippers on a stair carpet, 84 and in a hurry: a scuff and a soft give, never a blow (the scene is about a knock); one stair creaks, and a hand comes along on the banister
+    o=[]
+    for j,(at,a,g) in enumerate(((0,3.1,0),(.40,5.9,-3),(.74,8.9,-1),(1.20,3.1,-4),(1.74,5.9,-3),(2.10,8.9,-7),(2.58,3.1,-7),(2.94,5.9,-11))):
+        t=T(.28); x=bp(f(701647,a,a+.3)[:S(.28)],180,2300-150*j); e=np.sqrt(np.convolve(x*x,np.ones(480)/480,'same'))+.15*np.sqrt((x*x).mean()); x=x/e*np.interp(t,[0,.035,.09,.17,.28],[0,1,.45,.3,0])      # (the cloth without its own edges)
+        o+=[(nrm(x),at,g-1),(nrm(thud(62+3*(j%3),.26,17,300+j,0)*np.minimum(1,T(.26)/.03)),at+.01,g-6)]      # what gives under the foot
+    b=bp(f(540972,2.42,3.5),300,1500); b=nrm(b/np.maximum(.2*np.max(np.abs(b)),np.abs(b)).clip(1e-6)*np.hanning(len(b)))
+    return tail(at_(3.6,*o,(nrm(fade(speed(bp(f(677152,7.08,7.62),180,2200),.85),.06,.2)),1.28,-5),(b,.35,-20),(b,1.9,-23)),hall,.25,.4)
 def tin(j): return modes(tuple((h*(1+.03*j),g,d) for h,g,d in((205,1.,17),(372,.8,21),(598,.5,27),(921,.25,36))),.3)+.5*bp(noi(.3,250,1700,95+j)*np.exp(-T(.3)*55),200,1700)
-def rainpipe():      # it takes his weight: old joints creak (a dry hinge, heard through sheet metal), the brackets knock, and it goes on till somebody holds it
+def rainpipe():      # it takes his weight: old joints creak (a dry hinge, heard through sheet metal). Nothing in it knocks, there's enough of that at the doors
     tube=modes(((205,1.,60),(372,.8,75),(598,.6,90),(921,.4,120)),.12)
     def y(a,b,k): c=nrm(fade(speed(bp(f(677152,a,b),160,5200),k),.03,.15)); w=nrm(np.convolve(c,tube)); w[:len(c)]+=.9*c; return nrm(w)
-    r=[(nrm(tin(j)),t,g) for j,(t,g) in enumerate(((.03,-9),(1.22,-11),(1.36,-16),(2.45,-14)))]
-    return tail(at_(3.2,(y(7.08,7.62,.86),.04,0),(y(5.1,5.5,.82),1.25,-3),(y(7.08,7.5,.95),2.1,-7),*r),yard,.16,.3)
+    return tail(at_(3.2,(fade(y(7.08,7.62,.80),.12,.2),0,0),(fade(y(5.1,5.5,.72),.10,.15),.78,-4),(fade(y(7.08,7.62,.92),.10,.2),1.45,-2),(fade(y(5.1,5.5,.62),.12,.2),2.25,-7)),yard,.16,.3)
 def pipeheld(): return tail(at_(.5,(nrm(tin(1)*np.exp(-T(.3)*25)),0,-2),(nrm(tin(3)*np.exp(-T(.3)*45)),.09,-9),(thud(180,.1,42,81,.4),.01,-3)),yard,.12,.2)
 def hedown(): return tail(at_(.7,(nrm(cut(464489,.25,.3,90,2600,1.05,.003,.18)),0,0),(nrm(cut(464489,.25,.24,110,2400,1.18,.003,.15)),.11,-5)),yard,.12,.2)
 def glasses(): return fade(at_(.75,(nrm(cut(679118,.04,.27,700,7000,1.,.006,.08)),0,-4),(nrm(cut(457397,.32,.18,900,6500,.95,.003,.10)),.38,-3)),.003,.1)

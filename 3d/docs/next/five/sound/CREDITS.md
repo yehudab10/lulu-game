@@ -12,7 +12,6 @@ Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the
 | [183994](https://freesound.org/people/qubodup/sounds/183994/) | Light Switch On Off.flac | qubodup | `stove-light` | 2026-12-29 |
 | [188194](https://freesound.org/people/SpliceSound/sounds/188194/) | Heavy metal light switch, flipping.wav | SpliceSound | `bulb-seat`, `hook`, `lamp-joint` | 2026-12-29 |
 | [200272](https://freesound.org/people/jmbphilmes/sounds/200272/) | Rain heavy 2 (rural) | jmbphilmes | `rain-ground` | 2026-12-29 |
-| [210592](https://freesound.org/people/Yuval/sounds/210592/) | neighbour's footsteps | Yuval | `steps-up` | 2026-12-29 |
 | [216605](https://freesound.org/people/martian/sounds/216605/) | heavy metal trolley rolling rumbling | martian | `lamp-turn` | 2026-12-29 |
 | [218335](https://freesound.org/people/SpliceSound/sounds/218335/) | Cereal bowl, pick up, put down on countertop table.wav | SpliceSound | `bowl` | 2026-12-29 |
 | [231438](https://freesound.org/people/6polnic/sounds/231438/) | hamp rope creaks | 6polnic | `creak`, `hook`, `pull` | 2026-12-29 |
@@ -59,7 +58,7 @@ Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the
 | [534023](https://freesound.org/people/Fission9/sounds/534023/) | Thunderclap | Fission9 | `thunder-roll` | 2026-12-29 |
 | [535870](https://freesound.org/people/Nox_Sound/sounds/535870/) | Ambiance_Rain_Inside_Car_Close_Roof_Loop_Stereo.wav | Nox_Sound | `rain-roof` | 2026-12-29 |
 | [538016](https://freesound.org/people/Canardo55/sounds/538016/) | Herring Gull 1.wav | Canardo55 | `gull-call` | 2026-12-29 |
-| [540972](https://freesound.org/people/polyn/sounds/540972/) | wipe and scrub.wav | polyn | `rub` | 2026-12-29 |
+| [540972](https://freesound.org/people/polyn/sounds/540972/) | wipe and scrub.wav | polyn | `rub`, `steps-up` | 2026-12-29 |
 | [541292](https://freesound.org/people/OwlStorm/sounds/541292/) | Windscreen Wipers in the Rain Loop (3) | OwlStorm | `wipers` | 2026-12-29 |
 | [547838](https://freesound.org/people/Frozentape/sounds/547838/) | Curtain Rail Draw Fast.wav | Frozentape | `curtain` | 2026-12-29 |
 | [547862](https://freesound.org/people/gear_clinkz/sounds/547862/) | Rope under tension.WAV | gear_clinkz | `creak` | 2026-12-29 |
@@ -85,11 +84,11 @@ Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the
 | [667654](https://freesound.org/people/DeltaCode/sounds/667654/) | wooden-crate-impact2.wav | DeltaCode | `knock` | 2026-12-29 |
 | [667655](https://freesound.org/people/DeltaCode/sounds/667655/) | wooden-crate-impact1.wav | DeltaCode | `knock` | 2026-12-29 |
 | [668606](https://freesound.org/people/EricsSoundschmiede/sounds/668606/) | stone_rock_mono_falling.wav | EricsSoundschmiede | `kick` | 2026-12-28 |
-| [677152](https://freesound.org/people/Specttrix/sounds/677152/) | Chair Creak.wav | Specttrix | `creak`, `rain-pipe`, `stair-third` | 2026-12-28 |
+| [677152](https://freesound.org/people/Specttrix/sounds/677152/) | Chair Creak.wav | Specttrix | `creak`, `rain-pipe`, `stair-third`, `steps-up` | 2026-12-28 |
 | [679118](https://freesound.org/people/JHazen/sounds/679118/) | glasses on.wav | JHazen | `glasses` | 2026-12-29 |
 | [679357](https://freesound.org/people/JohanHauskater/sounds/679357/) | rain_on_car_roof_inside.flac | JohanHauskater | `rain-roof` | 2026-12-29 |
 | [693244](https://freesound.org/people/pointnemoprod/sounds/693244/) | steps on squeeky wooden attic ladder.wav | pointnemoprod | `creak` | 2026-12-28 |
-| [701647](https://freesound.org/people/IENBA/sounds/701647/) | Fabric Flapping | IENBA | `dish-tug`, `shoulder`, `slippers`, `wipe` | 2026-12-28 |
+| [701647](https://freesound.org/people/IENBA/sounds/701647/) | Fabric Flapping | IENBA | `dish-tug`, `shoulder`, `slippers`, `steps-up`, `wipe` | 2026-12-28 |
 | [717845](https://freesound.org/people/TRP/sounds/717845/) | 230405 Thunder DRY rolling distant low rumbles, roof, EM272s, Toronto 7am | TRP | `thunder-far` | 2026-12-28 |
 | [717907](https://freesound.org/people/TRP/sounds/717907/) | 230713 Thunder, close crack crash big, mixpre6 AT875r EM272s, Stratford ON 2am | TRP | `thunder-near` | 2026-12-29 |
 | [744123](https://freesound.org/people/ChemiCatz/sounds/744123/) | bag_strap_buckle | ChemiCatz | `strap` | 2026-12-29 |
@@ -98,7 +97,7 @@ Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the
 | [774256](https://freesound.org/people/loganzsound/sounds/774256/) | phone_hang_up | loganzsound | `hang-up` | 2026-12-29 |
 | [776164](https://freesound.org/people/soundandmelodies/sounds/776164/) | SFX-Kitchen Chair, Wood | soundandmelodies | `chair-under` | 2026-12-29 |
 | [792375](https://freesound.org/people/hz37/sounds/792375/) | Dragging a crate | hz37 | `crate-slide` | 2026-12-29 |
-| [795500](https://freesound.org/people/Pushy8922/sounds/795500/) | Pushy 8922 - creaking wooden stairs | Pushy8922 | `stair-third`, `stair`, `steps-up` | 2026-12-29 |
+| [795500](https://freesound.org/people/Pushy8922/sounds/795500/) | Pushy 8922 - creaking wooden stairs | Pushy8922 | `stair-third`, `stair` | 2026-12-29 |
 | [801335](https://freesound.org/people/TSP-Talk/sounds/801335/) | Garden_Sprinkler_Zoom_F3_RodeNTG5_48kHz_32float_250424_001_Tr2_ | TSP-Talk | `street-day` | 2026-12-29 |
 | [803187](https://freesound.org/people/letaidye/sounds/803187/) | Waves on Wet Stones | letaidye | `wave-road` | 2026-12-28 |
 | [820118](https://freesound.org/people/SoundsCoolio/sounds/820118/) | Old-Timey Saloon Sign | SoundsCoolio | `box-trunk`, `pulley` | 2026-12-28 |
