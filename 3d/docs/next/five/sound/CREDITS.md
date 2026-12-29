@@ -149,3 +149,21 @@ Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the
 | [869858](https://freesound.org/people/MainQND/sounds/869858/) | Window Slide Open and Close | MainQND | `booth-window` | 2026-12-29 |
 | [874659](https://freesound.org/people/KoimeMatsuchiya/sounds/874659/) | Japanese Aluminum Sliding Window - Opening and Closing | KoimeMatsuchiya | `booth-window` | 2026-12-29 |
 | [876000](https://freesound.org/people/SignatureSoundsOrg/sounds/876000/) | Storm_Boelo_Heavy_Wind_Gusts_3 | SignatureSoundsOrg | `gust`, `wind-low` | 2026-12-28 |
+
+## The band (chapter 3, `assets/fivemin/sound/ring/`)
+
+**The tune is ours** (`band/tune.py`): A, B, a verse, a line for the clarinet and the men's own tune, written for this scene in the mode such tunes are in. No sacred text, no known song, no known recording; nobody sings. It was checked against nothing but memory: if it reminds somebody of a tune they know, say so.
+
+Every note is a real one, recorded singly; `band/get.py` fetches them, `band/measure.py` tunes them, `band/band.py` plays them.
+
+| Whose | What | Licence, and where it says so |
+|---|---|---|
+| **VSCO 2 Community Edition**, Versilian Studios ([source](https://github.com/sgossner/VSCO-2-CE), state `52ceb823`) | clarinet, solo violin, violins, violas, cellos, piccolo, plucked bass, trumpet, trombone, tuba | CC0 1.0, `LICENSE` there, seen 2026-12-29 |
+| **Versilian Community Sample Library** ([source](https://github.com/sgossner/VCSL), state `7f9e4b50`) | upright piano, tenor saxophone, bass drum, snare, hi-hat, cymbals, tambourines, cajon, hands | CC0 1.0, `LICENSE` there, seen 2026-12-29 |
+| **Button Accordion HN**, FreePats ([page](https://freepats.zenvoid.org/Organ/accordion.html), state `d70d1645`): a Hohner, recorded by Jeff Stauffer, made into a sound bank by michael02022 | accordion | CC0 1.0, on the page and in `LICENSE.txt`, seen 2026-12-29 |
+
+| Freesound | Name there | By | For | Seen |
+|---|---|---|---|---|
+| [784295](https://freesound.org/people/dilly_deelin/sounds/784295/) | Stomp | dilly_deelin | the dancers' shoes in `ring/feet`, `ring/men`, `ring/end` | 2026-12-29 |
+| [464125](https://freesound.org/people/takeabeat/sounds/464125/) | Stomping on wood | takeabeat | the dancers' shoes in `ring/feet`, `ring/men`, `ring/end` | 2026-12-29 |
+| [792076](https://freesound.org/people/HyperFoley/sounds/792076/) | walking on wood | HyperFoley | the dancers' shoes in `ring/feet`, `ring/men`, `ring/end` | 2026-12-29 |
