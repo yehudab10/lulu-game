@@ -6,7 +6,7 @@ import numpy as np,soundfile as sf; from voice import *; from importlib import i
 ROOM=room(.34,4.,3000,12,.5)[:,0]; CELLAR=room(.62,3.2,2400,13,.6)[:,0]; DRAIN=room(1.0,2.2,1900,14,.7)[:,0]; COURT=street(5)[:,0]; OPEN=room(1.3,26,3000,31,.9)[:,0]
 IR={**{s:(OPEN,.12) for s in('rail','oil','boy','race')},'home':(COURT,.12),**{s:(ROOM,.22) for s in('bread','elazar','loaf','door')},'three':(CELLAR,.25),'below':(DRAIN,.35)}; LOW={'door':-1,'elazar':-2,'three':-3,'loaf':-2,'below':-4,'bed':-5}
 GAME=dict(grown='her',miri='miri',uncle='uncle',athenian='athenian'); AIR=dict(her='breath-girl',miriam='breath-girl',elazar='breath-boy')
-SCREAM=dict(L12=(430,5,1.9),L44=(400,5,1.9),L44b=(440,7,2.6))      # he imitates his mother: high for him; Shappira sounds just like it. The second one is worse
+SCREAM=dict(L12=(400,5,1.9),L44=(400,5,1.9),L44b=(440,7,2.6))      # he imitates his mother: high for him; Shappira sounds just like it. The second one is worse
 def lid(who,t):
     h=2166136261
     for c in who+'|'+t: h=((h^ord(c))*16777619)&0xffffffff
