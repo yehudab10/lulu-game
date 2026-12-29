@@ -3,7 +3,7 @@
 `js/features/fivemin/sound.js` holds it all. Put in one line per place; the simple tones and noises that stand there now go out (named in brackets). `X` = `import * as X from "./sound.js"`.
 Nothing here has been heard by its maker. It was measured. If something sounds wrong to you, it is.
 
-**Fetching.** `X.load("day" | "home" | "block" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
+**Fetching.** `X.load("day" | "home" | "block" | "second" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
 
 ## The storm: `storm.js`, `nightroad.js`, `tower.js`
 
@@ -100,6 +100,7 @@ The scenes don't call these themselves: they say `cue("dish.brake")` and `ears.j
 | `garage.lift` `garage.shuffle` `garage.setdown` `garage.trunk` | the big box with the glass in it: up, a hand's width over concrete, down; and it comes to lie on the trunk and the car goes down on its springs (there's no lid) |
 | `kitchen.*` | the first of them turns the place into `"kitchen"`: fridge a little nearer, clock, rain far off. `stove` is knob, sparks and a small flame that burns on until the scene ends (or `E.stove(false)`). `spoon` has four takes |
 | `doors.*` (2.4) | the place `"block"`, fetched on its own: `fetchHome("block")` in `need`, then `const snd = ears("block")`, `snd.update({ t })` every frame, `snd.stop()` at the end. The bed is noon after the rain: birds, one gutter still dripping. `doors.knock` is **one** knuckle and `doors.rub` **one** stroke, as the scene calls them; `doors.curtain` gets 0 (beside her) to 1 (the corner); the pipe complains until `doors.hold` |
+| `second.*` (2.5) | street and bed of `"dish"`; its own six files are the place `"second"`, fetched on top of `"home"`: `fetchHome("second")` in `need`. `second.window` starts with the slide and lands 0.33 s later; `second.blind` is 0.75 s and ends on the sill; `second.hush` lets the street hold its breath (a trace of it stays) under the car's small engine and its valves, until the scene's `stop()` |
 
 ## Mirel's tune
 

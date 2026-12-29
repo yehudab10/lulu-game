@@ -7,7 +7,7 @@ import { synth } from "../interiors/fx.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
 const BASE = new URL("../../../assets/fivemin/sound/", import.meta.url).href, IN = 0.17;      // (a file that goes round has .35 s of itself before and behind the round)
 /** what goes round, and after how many seconds */
-export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, stove: 6, "room-night": 10, clock: 8 };
+export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, stove: 6, "room-night": 10, clock: 8 };
 /** what there are several of (never the same one twice in a row) */
 export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4 };
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
@@ -17,6 +17,7 @@ export const NEEDS = {
     home: ["foil", "room-night", "clock", "rain-glass", "wind-howl", "thunder-far", "ring-night", "line", "hang-up", "stair", "stair-third", "slippers", "front-door", "rain-ground", "rain-umbrella", "crate-slide", "strap", "door-shut",
         "street-day", "coin", "brake-soft", "dish-give", "dish-tug", "door-hurry", "earring", "light-pass", "door-fall", "key-fob", "car-unlock", "relay", "box-lift", "box-down", "box-shuffle", "box-trunk", "shoulder", "stove-light", "stove", "chair-out", "bowl", "spoon"],
     block: ["street-noon", "curtain", "cat-asks", "knuckle", "chair-under", "door-opens", "door-shuts", "steps-up", "rain-pipe", "pipe-held", "he-lands", "glasses", "rub"],
+    second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut"],      // (2.1, townout.js › ears: borrowed for now)
@@ -222,11 +223,11 @@ const HOME = {
     block:   { room: 0,    clock: 0,    glass: 0,    out: 0,    howl: 0,    day: 0, noon: 1 },
 };
 export function home() {
-    const M = mouth(); let at = "room", th = 9, um = 0, on = 0, step = 0, pane = 0, fire = 0, miss = 0, pipe = null;
+    const M = mouth(); let at = "room", th = 9, um = 0, on = 0, step = 0, pane = 0, fire = 0, miss = 0, pipe = null, hush = 0;
     return {
         M, at(p) { if (HOME[p]) at = p; },
         /** every frame */
-        update(dt) { M.tick(); const G = HOME[at], less = (miss -= dt) > 0 ? 0.16 : 1; M.to("room-night", G.room * less, { tc: 0.5 }); M.to("clock", G.clock, { tc: 0.4 }); M.to("rain-glass", G.glass * (1 - pane) * less, { tc: 0.3, wide: 1 }); M.to("street-day", G.day, { tc: 0.6, wide: 1 }); M.to("street-noon", G.noon || 0, { tc: 0.6, wide: 1 }); M.to("stove", at === "kitchen" ? fire : 0, { tc: 0.6, pan: 0.3 }); M.to("rain-ground", Math.max(G.out, pane * 0.9), { tc: 0.3, wide: 1, hz: at === "garage" ? 3200 : 15000 }); M.to("rain-umbrella", um, { tc: 0.2 }); M.to("wind-howl", (G.howl + pane * 0.1) * less, { tc: 0.6 }); M.to("line", on, { tc: 0.08 }); if (at !== "dish" && (th -= dt) < 0) { th = rnd(14, 24); this.thunder(); } },
+        update(dt) { M.tick(); const G = HOME[at], less = (miss -= dt) > 0 ? 0.16 : 1; M.to("room-night", G.room * less, { tc: 0.5 }); M.to("clock", G.clock, { tc: 0.4 }); M.to("rain-glass", G.glass * (1 - pane) * less, { tc: 0.3, wide: 1 }); M.to("street-day", hush ? G.day * 0.09 : G.day, { tc: hush ? 0.35 : 0.6, wide: 1 }); M.to("engine-idle", hush, { tc: 0.5 }); M.to("street-noon", G.noon || 0, { tc: 0.6, wide: 1 }); M.to("stove", at === "kitchen" ? fire : 0, { tc: 0.6, pan: 0.3 }); M.to("rain-ground", Math.max(G.out, pane * 0.9), { tc: 0.3, wide: 1, hz: at === "garage" ? 3200 : 15000 }); M.to("rain-umbrella", um, { tc: 0.2 }); M.to("wind-howl", (G.howl + pane * 0.1) * less, { tc: 0.6 }); M.to("line", on, { tc: 0.08 }); if (at !== "dish" && (th -= dt) < 0) { th = rnd(14, 24); this.thunder(); } },
         thunder(late = 0, vol = 0.8) { M.play("thunder-far", { late, vol, pan: rnd(-0.5, 0.5), hz: at === "street" ? 15000 : 260 }); },
         foil() { M.play("foil"); },
         /** her phone in the dark; the ring gives back { end() } for when she picks it up */
@@ -255,6 +256,9 @@ export function home() {
         /** one curtain; d 0 beside her … 1 at the corner */ curtain(d = 0) { M.play("curtain", { vol: mix(0.9, 0.2, d), hz: mix(12000, 2400, d), pan: mix(-0.7, -0.1, d), rate: rnd(0.93, 1.08) }); }, cat() { M.play("cat-asks", { pan: 0.2 }); },
         /** one knuckle on wood (three of them are a knock) */ knuckle() { M.play("knuckle", { rate: rnd(0.98, 1.02) }); }, wedge() { M.play("chair-under"); }, opens() { M.play("door-opens"); }, shuts() { M.play("door-shuts"); }, steps() { M.play("steps-up", { late: 0.15 }); },
         /** the rain pipe goes on complaining until it's held */ pipe() { pipe = M.play("rain-pipe"); }, hold() { if (pipe) pipe.end(0.12); pipe = null; M.play("pipe-held"); }, lands() { M.play("he-lands"); }, glasses() { M.play("glasses"); }, /** one stroke of the sleeve */ rub() { M.play("rub", { rate: rnd(0.96, 1.04) }); },
+        // the second dish (2.5)
+        /** the kugel on the kerb and in the road */ drop() { M.play("dish-falls"); }, /** the window: called as it starts to slide (0.34 s) */ sash() { M.play("sash", { pan: -0.35 }); }, /** 0.75 s, down to the sill */ blind() { M.play("blind", { pan: -0.35 }); }, fingers() { M.play("slats-part", { pan: -0.35 }); }, letgo() { M.play("slats-back", { pan: -0.35 }); },
+        /** the street holds its breath and there's only the car, ticking over */ hush() { hush = 1; },
         slide() { M.play("crate-slide"); }, strap() { M.play("strap"); }, stop() { M.stop(0.8); },
     };
 }

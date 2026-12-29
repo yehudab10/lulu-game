@@ -224,6 +224,19 @@ def rub():      # one stroke of the sleeve; the glass squeaks a little, more as 
     for j,(a,h) in enumerate(((.10,1900.),(.47,2150.),(2.42,2020.),(3.02,2300.))):
         x=unit(bp(f(540972,a,a+.24),900,4200)); t=T(.24)[:len(x)]; e=np.interp(t,[0,.02,.15,.24],[0,1,.7,0]); q=np.sin(2*np.pi*(h*t+h*.35*t*t)+1.2*np.sin(2*np.pi*61*t))*np.interp(t,[0,.05,.12,.2,.24],[0,0,1,.3,0]); o.append(fade((x+(.35+.12*j)*q)*e,.004,.05))
     return o
+# ═══ 8 · THE SECOND DISH ═══
+def dishfalls():      # glass full of kugel, in foil: the edge of the kerb, then the road. Heavy, and it holds
+    return tail(at_(1.1,(thud(78,.32,16,85,.3),0,0),(nrm(cut(718308,.48,.34,110,2600,.72,.004,.2)),.002,-3),(nrm(bp(f(465451,8.3,8.8),70,1600)*np.exp(-T(.5)*9)[:len(bp(f(465451,8.3,8.8),70,1600))]),0,-5),(modes(((1190.,1.,20),(2410.,.35,32)),.35),.004,-24),(nrm(cut(846261,0.55,.4,900,5200,.95,.01,.2)),.05,-14),(thud(92,.2,24,86,.3),.17,-9),(nrm(cut(718308,.60,.22,140,2600,.76,.004,.14)),.172,-11)),yard,.14,.25)
+def sash(): return tail(at_(1.1,(nrm(cut(565086,13.24,.36,120,4200,1.,.05,.03)),0,-9),(nrm(blow(565086,13.5,13.75,.45,70,3600,.95,.2)),.335,0)),yard,.12,.25)
+def blind():      # lets itself down in three quarters of a second, and the rail finds the sill
+    x=nrm(cut(119111,5.55,1.05,350,6500,1.25,.05,.10)); k=len(x); x=x*np.interp(T(k/SR),[0,.2,.7,.84],[.5,.8,1,.3])[:k]; return tail(at_(1.2,(x,0,0),(nrm(cut(145386,1.725,.2,200,4500,1.,.003,.1)),.75,-3)),near,.08,.12)
+def fingers(): return tail(at_(.7,(nrm(cut(450041,5.12,.42,450,4800,1.,.05,.15)),0,0)),near,.06,.10)
+def slatsback(): return tail(at_(.6,(nrm(blow(450041,7.2,7.6,.32,300,4600,1.,.14)),0,0)),near,.08,.12)
+def idling(L=6.):      # the car stands and ticks over: a small engine, and its valves, not quite even
+    x=rec(369053,2,L,75,900,k=.4); y=np.zeros(S(L)); q=R(87); n=58
+    for j in range(n):
+        c=noi(.02,1500,4200,400+j%9)*np.exp(-T(.02)*260)*(.6+.4*q.random())*(1. if j%2 else .7); i=S(j*L/n+.004*q.random()); m=min(len(c),len(y)-i); y[i:i+m]+=c[:m]
+    return x+.14*unit(bp(y,900,3200))
 # name: (what, LUFS in the file, a loop?, kbit)
 E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
  'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
@@ -233,7 +246,8 @@ E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her
  'room-night':(roomnight,-37,1,40),'clock':(clock,-36,1,40),'stair':(stair,-27,0,48),'stair-third':(thirdstair,-23,0,48),'ring-night':(ringnight,-23,0,48),'front-door':(frontdoor,-25,0,40),'crate-slide':(slide,-24,0,48),'slippers':(slippers,-31,0,40),
  'street-day':(streetday,-36,1,48),'brake-soft':(brakesoft,-28,0,40),'dish-give':(dishgive,-27,0,48),'door-hurry':(doorhurry,-25,0,48),'earring':(earring,-37,0,40),'light-pass':(lightpass,-36,0,40),'door-fall':(doorfall,-22,0,48),'key-fob':(keyfob,-31,0,40),'car-unlock':(carunlock,-25,0,40),'relay':(relay,-34,0,40),
  'box-lift':(boxlift,-26,0,48),'box-down':(boxdown,-22,0,48),'box-shuffle':(boxshuffle,-28,0,40),'box-trunk':(boxtrunk,-20,0,48),'shoulder':(shoulder,-36,0,40),'stove-light':(stovelight,-28,0,48),'stove':(stoveburns,-38,1,40),'chair-out':(chairout,-29,0,48),'bowl':(bowldown,-28,0,48),'spoon':(spoon,-33,0,48),
- 'street-noon':(streetnoon,-36,1,48),'dish-tug':(dishtug,-30,0,48),'curtain':(curtain,-29,0,48),'cat-asks':(catasks,-29,0,48),'knuckle':(knuckle,-25,0,48),'chair-under':(chairunder,-28,0,48),'door-opens':(dooropens,-28,0,48),'door-shuts':(doorshuts,-24,0,48),'steps-up':(stepsup,-29,0,40),'rain-pipe':(rainpipe,-26,0,48),'pipe-held':(pipeheld,-26,0,40),'he-lands':(hedown,-26,0,40),'glasses':(glasses,-33,0,48),'rub':(rub,-35,0,40)}
+ 'street-noon':(streetnoon,-36,1,48),'dish-tug':(dishtug,-30,0,48),'curtain':(curtain,-29,0,48),'cat-asks':(catasks,-29,0,48),'knuckle':(knuckle,-25,0,48),'chair-under':(chairunder,-28,0,48),'door-opens':(dooropens,-28,0,48),'door-shuts':(doorshuts,-24,0,48),'steps-up':(stepsup,-29,0,40),'rain-pipe':(rainpipe,-26,0,48),'pipe-held':(pipeheld,-26,0,40),'he-lands':(hedown,-26,0,40),'glasses':(glasses,-33,0,48),'rub':(rub,-35,0,40),
+ 'dish-falls':(dishfalls,-20,0,56),'sash':(sash,-25,0,48),'blind':(blind,-28,0,48),'slats-part':(fingers,-37,0,48),'slats-back':(slatsback,-33,0,48),'engine-idle':(idling,-33,1,48)}
 if __name__=='__main__':
     d=_a[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
     for n in _a[2:] or list(E):

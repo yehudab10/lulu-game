@@ -2,7 +2,7 @@
 import * as X from "./sound.js";
 let cur = null, ring = null;
 /** One scene ahead. */
-export const fetchHome = (place = "home") => { X.load(place); };      // ("block": 2.4)
+export const fetchHome = (place = "home") => { X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home")
 /** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block". Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
 export function ears(place) {
     const E = X.home(); let t = null; E.at(place); if (place === "garage") E.umbrella(true); cur = E; ring = null;
@@ -23,6 +23,7 @@ const IS = {
     // (doors.knock is one knuckle, doors.rub one stroke; doors.curtain says how far up the street, 0 to 1)
     "doors.curtain": ["curtain-1", (E, d) => E.curtain(d)], "doors.cat": ["cat-asks", E => E.cat()], "doors.knock": ["knuckle-1", E => E.knuckle()], "doors.chair": ["chair-under", E => E.wedge()], "doors.open": ["door-opens", E => E.opens()], "doors.shut": ["door-shuts", E => E.shuts()], "doors.steps": ["steps-up", E => E.steps()],
     "doors.pipe": ["rain-pipe", E => E.pipe()], "doors.hold": ["pipe-held", E => E.hold()], "doors.down": ["he-lands", E => E.lands()], "doors.glasses": ["glasses", E => E.glasses()], "doors.rub": ["rub-1", E => E.rub()],
+    "second.drop": ["dish-falls", E => E.drop()], "second.window": ["sash", E => E.sash()], "second.blind": ["blind", E => E.blind()], "second.fingers": ["slats-part", E => E.fingers()], "second.letgo": ["slats-back", E => E.letgo()], "second.hush": ["engine-idle", E => E.hush()],
 };
 /** True: it has been heard. */
 export function hear(name, ...a) { const s = IS[name]; if (!cur || !s || !X.has(s[0])) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true; }
