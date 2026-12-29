@@ -47,9 +47,9 @@ function drawRows(town) {
 }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _e = new THREE.Vector3(), _c = {}, _f = {}, _l = {}, _n = {};
 function fill(cam) {
-    toLocal(cam.position.x, cam.position.z, _c); cam.getWorldDirection(_v); toLocal(cam.position.x + _v.x, cam.position.z + _v.z, _n); const fx = _n.x - _c.x, fz = _n.z - _c.z, l = Math.hypot(fx, fz) || 1, low = ctx.gfx && ctx.gfx.tier === "low", far = low ? 85 : 125; const L = [];
+    toLocal(cam.position.x, cam.position.z, _c); cam.getWorldDirection(_v); toLocal(cam.position.x + _v.x, cam.position.z + _v.z, _n); const fx = _n.x - _c.x, fz = _n.z - _c.z, l = Math.hypot(fx, fz) || 1, low = ctx.gfx && ctx.gfx.tier === "low", far = T.plain ? 55 : low ? 85 : 125; const L = [];
     for (const c of T.cars) { if (c.hole === T.at_) continue; const dx = c.x - _c.x, dz = c.z - _c.z, d = Math.hypot(dx, dz); if (d > far || (dx * fx + dz * fz) / l < -3.5) continue; c.d = d; L.push(c); } L.sort((a, b) => a.d - b.d); near.count = hero.count = 0;
-    for (const c of L) { const m = !low && c.d < 12 && hero.count < HERO ? hero : near; if (m.count >= (m === hero ? HERO : CAP)) break; const i = m.count++; m.setMatrixAt(i, _m.compose(_p.set(c.x, 0, c.z), _q.setFromAxisAngle(UP, c.rot), _s)); m.setColorAt(i, c.color); setShapeAt(m, i, c.shape); }
+    for (const c of L) { const m = !low && !T.plain && c.d < 12 && hero.count < HERO ? hero : near; if (m.count >= (m === hero ? HERO : CAP)) break; const i = m.count++; m.setMatrixAt(i, _m.compose(_p.set(c.x, 0, c.z), _q.setFromAxisAngle(UP, c.rot), _s)); m.setColorAt(i, c.color); setShapeAt(m, i, c.shape); }
     for (const m of [near, hero]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.geometry.attributes.ishape.needsUpdate = true; } T.drawn = L.length;
 }
 /** Solid, each of them (once per town: they stay in its list, switched off when she leaves). */

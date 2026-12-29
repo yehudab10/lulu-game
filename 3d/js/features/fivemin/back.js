@@ -23,7 +23,7 @@ export const SB = { top: 13, near: 6.5, idle: 4, far: 235, long: 130 };
 const LU = [-238.5, 103.75], UP = [-238.35, 102.3], RED = [-238.1, 104.9];
 const SHOT = {
     // the two of them look up
-    sbcome: { t: [[-239.1, 1.62, 108.1], [-239.32, 1.0, 102.8], 54], w: [[-238.5, 1.5, 106.4], [-239.7, 1.0, 102.7], 38] },
+    sbcome: { t: [[-239.1, 1.62, 108.1], [-239.32, 1.0, 102.8], 54], w: [[-239.1, 1.48, 105.75], [-240.1, 1.0, 102.7], 38] },
     sbher: { t: [[-238.35, 1.26, 104.45], [-240.3, 1.0, 102.95], 44], w: [[-238.95, 1.26, 104.75], [-240.25, 1.0, 102.72], 36] },
     // she's up, and down again: there has to be room for it
     sbup: { t: [[-238.75, 1.40, 105.1], [-240.1, 1.10, 102.85], 52], w: [[-238.7, 1.38, 105.2], [-240.1, 1.10, 102.65], 38] },
@@ -38,7 +38,7 @@ const SHOT = {
     sbhands: { t: [[-238.35, 1.36, 103.6], [-240.35, 0.96, 102.25], 44], w: [[-238.35, 1.36, 103.6], [-240.3, 0.98, 102.35], 32] },
 };
 /** The street is ours again: whoever was playing in it goes, the car stands at the hydrant, the two sit there. */
-function set() {
+export function set() {
     let n = N(), T = K.now(); if (!n) { if (T.guest) { T.guest.dispose(); T.guest = null; } n = B.take({ mirel: "bench", nobody: true }); } if (n.first) { const f = n.first; n.first = null; f(); } Object.assign(n.shots, SHOT); if (n.malka) { n.malka.obj.visible = false; } n.L.feel("calm"); n.her.room(true, true); n.her.look(null); return n;
 }
 const stand = (f, at, to) => B.stand(f, at, to);
@@ -46,7 +46,7 @@ const stand = (f, at, to) => B.stand(f, at, to);
 const by = p => Math.abs(p.x - PK.lane) < 3 && p.z > PK.g - 13 && p.z < PK.g + 9;
 /** In at the kerb, from where she is: nose first, or, if she's too far along, back into it. */
 function inn(n, p) { const back = p.z > PK.car - 6; n.rail = back ? new Rail([[p.x, p.z], [PK.lane + 0.2, Math.max(p.z + 0.6, PK.car + 5.9), 1], [PK.row, PK.car]], p.h, 0) : new Rail([[p.x, p.z], [PK.lane - 0.5, p.z + (PK.car - p.z) * 0.45], [PK.row, PK.car]], p.h, 0); n.rs = 0; n.sb = "in"; n.asked = false; H.prompt(""); film(n, true); B.shot("sbwait"); }
-const film = (n, on) => { n.film = on; if (!on) { n.pic = n.cam = null; if (ctx.cam) ctx.cam.snap(); } document.body.classList.toggle("sm-film", on); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "0" : ""; };
+export const film = (n, on) => { n.film = on; if (!on) { n.pic = n.cam = null; if (ctx.cam) ctx.cam.snap(); } document.body.classList.toggle("sm-film", on); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "0" : ""; };
 /** Her wheel, once round. */
 function drives(ctl, dt) {
     const n = N(), c = ctx.car, p = K.at({}); if (n.sb === "in") { const l = n.rail.len - n.rs, v = Math.max(0.35, Math.min(n.rv || 4, l * 0.95 + 0.2)); n.rv = Math.min(4.2, Math.max(2.2, n.rv || c.speed)); n.rs = carOn(n.rail, n.rs, v, ctl, dt); if (n.rs >= n.rail.len - 0.02) { n.sb = "still"; c.vx = c.vz = 0; c.jolt && c.jolt(0, 0.35); cue("park.still", () => { }); } return true; }

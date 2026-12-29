@@ -59,6 +59,7 @@ const plays = {
     fiddle: () => { const g = new THREE.Group(), w = "#9a4a22", b = (r, z, s = 1) => { const q = P.cyl(r, r, 0.045, w, 0, 0, z, 18); q.scale.x = s; return q; }; g.add(b(0.092, 0.05), b(0.068, 0.17), P.box(0.030, 0.022, 0.26, "#2a1a14", 0, 0.024, 0.36), P.box(0.05, 0.03, 0.05, "#2a1a14", 0, 0.01, 0.50)); g.bow = P.box(0.010, 0.010, 0.62, "#e8d5b0"); g.add(g.bow); return g; },
     bass: () => { const g = new THREE.Group(), w = "#8a4420", b = (r, y, h) => { const q = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), P.M(w, { roughness: 0.4 })); q.scale.set(1, h, 0.42); q.position.y = y; return q; }; g.add(b(0.31, 0.42, 1.0), b(0.23, 0.86, 0.95), P.box(0.055, 0.86, 0.05, "#2a1a14", 0, 1.36, 0.05), P.box(0.08, 0.16, 0.08, "#2a1a14", 0, 1.84, 0.03)); for (let i = 0; i < 4; i++) g.add(P.box(0.005, 1.35, 0.005, "#f1e6c8", -0.018 + i * 0.012, 1.08, 0.150)); return g; },
 };
+const M_ = () => N.M; export const left = () => !!N && !!N.left;
 function news(what) { N.log.push([+N.t.toFixed(1), what]); }
 const once = (k, f) => { if (!N.done.has(k)) { N.done.add(k); f && f(); return true; } return false; }, said = id => talk.log.indexOf(id, N.log0) >= 0, phase = k => { N.phase = k; N.ht = 0; news(k); };
 const go = (dt, to, v) => { const da = wrap(to - N.h); N.w = lerp(N.w, cl(da * 4.4, -GO.turn, GO.turn), tau(dt, 12)); N.h = wrap(N.h + N.w * dt); N.v = lerp(N.v, v, tau(dt, 5)); N.p.x += Math.sin(N.h) * N.v * dt; N.p.z += Math.cos(N.h) * N.v * dt; };
@@ -79,6 +80,7 @@ const PH = {
     /** An empty floor, and everybody looks at their plates. */
     free(dt, st, use) {
         const p = N.p, K = N.knee, d = Math.hypot(p.x - K.x, p.z - K.z); if (st) { go(dt, st.a, GO.v * st.l * (d < 1.6 ? 0.5 : 1)); edge(); } else if (N.kn && d < 2.2) go(dt, Math.atan2(K.x - p.x, K.z - p.z), 0); else if (N.bridal) { const to = [K.x + 0.9, K.z - 0.7]; go(dt, Math.atan2(to[0] - p.x, to[1] - p.z), Math.hypot(to[0] - p.x, to[1] - p.z) > 0.4 ? 2.3 : 0); } else N.v = lerp(N.v, 0, tau(dt, 8)); { const dx = p.x - K.x, dz = p.z - K.z, q = Math.hypot(dx, dz); if (q < 0.72) { p.x = K.x + dx / q * 0.72; p.z = K.z + dz / q * 0.72; } }
+        if (!M_() && st && p.x < -10.2 && Math.sin(N.h) < -0.5) { if ((N.door = (N.door || 0) + dt) > 0.35) N.left = true; } else N.door = 0;          // (back out by the door she came in at)
         const M = N.M, md = M ? Math.hypot(p.x - M.obj.position.x, p.z - M.obj.position.z) : 9; if (M && md < 1.9) { N.near = { folk: M, x: M.obj.position.x, z: M.obj.position.z }; once("watching", () => { talk.say("imwatching"); news("watching"); }); } else N.near = d < 2.3 ? K : null;
         if (d < 2.0) { N.held += dt; once("knee", () => { N.kn = true; talk.say("badknee"); K.folk.pose("nono", 0.25); news("knee"); }); if (N.kn && said("badknee") && talk.idle()) { N.wait = (N.wait || 0) + dt * (use ? 6 : 1); if (N.wait > GO.hold * 0.6) once("one", () => { talk.say("allrightone"); K.folk.pose("allright", 0.3); }); } if (said("allrightone") && !K.in) { join(K); phase("chain"); } } else { N.held = 0; N.wait = Math.max(0, (N.wait || 0) - dt); }
         // nobody does anything: the bride does

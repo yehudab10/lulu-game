@@ -22,11 +22,13 @@ export function look(i, men = false) {
 /** part: 0 body and skirt, 1 head, 2 left arm, 3 right arm, 4 left leg, 5 right leg, 6 hangs from the head (a ponytail, a scarf's ends) */
 const HEAD = 1.42;
 class Build {
-    constructor(tiny) { this.tiny = tiny; this.p = []; this.n = []; this.k = []; this.ix = []; }
+    /** kind: only what this kind of hair (or hat) needs; any: a shadow, one kind does for all */
+    constructor(tiny, kind = -1, any = false) { this.tiny = tiny; this.kind = kind; this.any = any; this.p = []; this.n = []; this.k = []; this.ix = []; }
     v(x, y, z, nx, ny, nz, part, slot, style, w) { const l = Math.hypot(nx, ny, nz) || 1; this.p.push(x, y, z); this.n.push(nx / l, ny / l, nz / l); this.k.push(part, slot, style, w); return this.p.length / 3 - 1; }
+    not(style) { return this.kind >= 0 && style >= 0 && style < 8 && style !== this.kind; }
     /** Turned on a lathe: rows [y, half width, half depth, z forward, weight, slot?] from the bottom up. */
     lathe(rows, seg, part, slot, style = -1, o = {}) {
-        if (this.tiny) seg = Math.min(seg, 5);
+        if (this.not(style)) return this; if (this.any) style = -1; if (this.tiny) seg = Math.min(seg, 5);
         const id = []; rows.forEach((r, j) => {
             const a = rows[Math.max(0, j - 1)], b = rows[Math.min(rows.length - 1, j + 1)], dy = b[0] - a[0], dr = (b[1] + b[2] - a[1] - a[2]) / 2, line = [];
             for (let i = 0; i <= seg; i++) { const t = i / seg * TAU, c = Math.sin(t), s = Math.cos(t), f = o.wave ? 1 + o.wave * (r[4] || 0) * Math.cos(t * o.folds) : 1; line.push(this.v((o.x || 0) + c * r[1] * f, r[0], (r[3] || 0) + s * r[2] * f, c * (r[2] || 0.01) * dy, -dr * 0.5 * (r[1] + r[2]), s * (r[1] || 0.01) * dy, part, r[5] ?? slot, style, r[4] || 0)); } id.push(line);
@@ -34,9 +36,11 @@ class Build {
         for (let j = 0; j < id.length - 1; j++) for (let i = 0; i < seg; i++) this.ix.push(id[j][i], id[j][i + 1], id[j + 1][i], id[j][i + 1], id[j + 1][i + 1], id[j + 1][i]); return this;
     }
     ball(x, y, z, rx, ry, rz, seg, rows, part, slot, style = -1, w = 0, o = {}) {
-        if (this.tiny) { seg = Math.min(seg, 5); rows = Math.min(rows, 3); } const id = [], t0 = o.from || 0, t1 = o.to ?? 1; for (let j = 0; j <= rows; j++) { const a = Math.PI * (t0 + (t1 - t0) * j / rows), line = []; for (let i = 0; i <= seg; i++) { const t = i / seg * TAU, nx = Math.sin(a) * Math.sin(t), ny = -Math.cos(a), nz = Math.sin(a) * Math.cos(t); line.push(this.v(x + nx * rx, y + ny * ry, z + nz * rz, nx / rx, ny / ry, nz / rz, part, slot, style, typeof w === "function" ? w(ny) : w)); } id.push(line); }
+        if (this.not(style)) return this; if (this.any) style = -1; if (this.tiny) { seg = Math.min(seg, 5); rows = Math.min(rows, 3); } if (o.seg) { seg = o.seg; rows = o.rows; } const id = [], t0 = o.from || 0, t1 = o.to ?? 1; for (let j = 0; j <= rows; j++) { const a = Math.PI * (t0 + (t1 - t0) * j / rows), line = []; for (let i = 0; i <= seg; i++) { const t = i / seg * TAU, nx = Math.sin(a) * Math.sin(t), ny = -Math.cos(a), nz = Math.sin(a) * Math.cos(t); line.push(this.v(x + nx * rx, y + ny * ry, z + nz * rz, nx / rx, ny / ry, nz / rz, part, slot, style, typeof w === "function" ? w(ny) : w)); } id.push(line); }
         for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) this.ix.push(id[j][i], id[j][i + 1], id[j + 1][i], id[j][i + 1], id[j + 1][i + 1], id[j + 1][i]); return this;
     }
+    /** Two triangles, facing front. */
+    dot(x, y, z, w, h, part, slot) { const q = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([a, c]) => this.v(x + a, y + c, z, 0, 0, 1, part, slot, -1, 0)); this.ix.push(q[0], q[1], q[2], q[0], q[2], q[3]); return this; }
     /** Along a limb: x, y across it, z along it beyond its end, w: how far down it is. rows [u, radius, slot] */
     limb(rows, seg, part) {
         if (this.tiny) { seg = 3; rows = [rows[0], rows[rows.length - 2]]; }
@@ -47,8 +51,8 @@ class Build {
         const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute("aK", new THREE.Float32BufferAttribute(this.k, 4)); g.setIndex(this.ix); return g; }
 }
 const S = SLOT;
-function woman(fine, tiny) {
-    const b = new Build(tiny), q = fine ? 1 : 0, sg = fine ? 16 : 7;
+function woman(fine, tiny, kind, any) {
+    const b = new Build(tiny, kind, any), q = fine ? 1 : 0, sg = fine ? 16 : 7;
     // skirt, bodice, neck
     b.lathe(fine ? [[0.33, 0.29, 0.27, 0, 1, S.trim], [0.36, 0.292, 0.272, 0, 1, S.trim], [0.37, 0.288, 0.268, 0, 1], [0.55, 0.245, 0.225, 0, 0.68], [0.75, 0.195, 0.170, 0, 0.32], [0.88, 0.158, 0.130, 0, 0.1], [0.95, 0.128, 0.100, 0, 0]] : [[0.33, 0.29, 0.27, 0, 1], [0.68, 0.215, 0.19, 0, 0.45], [0.95, 0.128, 0.1, 0, 0]], sg, 0, S.cloth, -1, fine ? { wave: 0.07, folds: 6 } : {});
     b.lathe(fine ? [[0.94, 0.130, 0.102, 0, 0, S.trim], [0.975, 0.130, 0.102, 0, 0, S.trim], [0.98, 0.128, 0.100, 0, 0], [1.08, 0.147, 0.118, 0.008, 0], [1.17, 0.160, 0.122, 0.010, 0], [1.25, 0.158, 0.105, 0, 0], [1.295, 0.115, 0.082, 0, 0], [1.30, 0.098, 0.078, 0.004, 0, S.trim], [1.33, 0.058, 0.056, 0.006, 0, S.trim]] : [[0.95, 0.128, 0.1, 0, 0], [1.16, 0.160, 0.12, 0, 0], [1.26, 0.150, 0.1, 0, 0], [1.325, 0.05, 0.05, 0, 0]], sg, 0, S.top);
@@ -71,16 +75,16 @@ function woman(fine, tiny) {
 function legs(b, fine, r, slot, up) {
     for (const p of [4, 5]) {
         b.limb(fine ? [[up, r * 1.25, slot], [0.72, r * 1.2, slot], [0.86, r * 0.95, slot], [0.97, r * 0.8, slot]] : [[up, r * 1.2, slot], [0.97, r * 0.85, slot]], fine ? 7 : 3, p);
-        b.ball(0, 0.036, 0.045, 0.047, 0.038, 0.105, fine ? 8 : 5, fine ? 5 : 3, p, S.shoe, -1, 2);          // (w 2: a shoe, in the foot's own metres)
+        b.ball(0, 0.036, 0.045, 0.047, 0.038, 0.105, fine ? 8 : 5, fine ? 5 : 3, p, S.shoe, -1, 2, b.tiny ? { seg: 3, rows: 2 } : {});          // (w 2: a shoe, in the foot's own metres)
     }
 }
 function head(b, fine) {
-    b.ball(0, 1.525, 0, 0.148, 0.152, 0.140, fine ? 16 : 7, fine ? 11 : 5, 1, S.skin); if (!fine) { if (!b.tiny) { for (const s of [-1, 1]) b.ball(s * 0.056, 1.538, 0.124, 0.022, 0.030, 0.014, 4, 2, 1, S.dark); b.ball(0, 1.462, 0.126, 0.040, 0.016, 0.014, 4, 2, 1, S.lip); } return; }
+    b.ball(0, 1.525, 0, 0.148, 0.152, 0.140, fine ? 16 : 7, fine ? 11 : 5, 1, S.skin); if (!fine) { if (b.tiny) { if (!b.any) for (const s of [-1, 1]) b.dot(s * 0.057, 1.536, 0.140, 0.024, 0.034, 1, S.dark); return; } if (!b.tiny) { for (const s of [-1, 1]) b.ball(s * 0.056, 1.538, 0.124, 0.022, 0.030, 0.014, 4, 2, 1, S.dark); b.ball(0, 1.462, 0.126, 0.040, 0.016, 0.014, 4, 2, 1, S.lip); } return; }
     for (const s of [-1, 1]) { b.ball(s * 0.056, 1.540, 0.119, 0.030, 0.036, 0.016, 8, 5, 1, S.white); b.ball(s * 0.054, 1.538, 0.131, 0.019, 0.026, 0.009, 7, 4, 1, S.dark); b.ball(s * 0.054 + 0.006, 1.548, 0.139, 0.005, 0.007, 0.004, 4, 3, 1, S.white); b.ball(s * 0.056, 1.600, 0.126, 0.028, 0.006, 0.010, 5, 3, 1, S.hair); b.ball(s * 0.090, 1.490, 0.106, 0.026, 0.017, 0.012, 6, 4, 1, S.lip, -1, 0.5); b.ball(s * 0.145, 1.525, -0.004, 0.018, 0.032, 0.024, 5, 4, 1, S.skin); }
     b.ball(0, 1.510, 0.146, 0.016, 0.014, 0.016, 6, 4, 1, S.skin); b.ball(0, 1.462, 0.124, 0.044, 0.024, 0.018, 10, 5, 1, S.lip); b.ball(0, 1.471, 0.134, 0.034, 0.010, 0.012, 8, 4, 1, S.white);
 }
-function man(fine, tiny) {
-    const b = new Build(tiny), sg = fine ? 14 : 7;
+function man(fine, tiny, kind, any) {
+    const b = new Build(tiny, kind, any), sg = fine ? 14 : 7;
     b.lathe(fine ? [[0.70, 0.170, 0.125, 0, 0.12], [0.84, 0.172, 0.128, 0, 0.05], [1.00, 0.162, 0.122, 0, 0], [1.15, 0.186, 0.130, 0.004, 0], [1.26, 0.190, 0.115, 0, 0], [1.31, 0.120, 0.085, 0, 0], [1.335, 0.060, 0.058, 0, 0]] : [[0.70, 0.170, 0.125, 0, 0.12], [1.0, 0.162, 0.122, 0, 0], [1.24, 0.19, 0.12, 0, 0], [1.335, 0.055, 0.055, 0, 0]], sg, 0, S.cloth);
     b.ball(0, 1.17, 0.098, 0.050, 0.130, 0.040, fine ? 8 : 4, fine ? 5 : 3, 0, S.shirt); if (fine) { b.ball(0, 1.15, 0.134, 0.016, 0.115, 0.010, 5, 5, 0, S.trim); b.lathe([[1.31, 0.052, 0.052, 0.004, 0], [1.355, 0.050, 0.050, 0.008, 0]], 8, 0, S.shirt); b.lathe([[1.34, 0.047, 0.047, 0.004, 0], [1.42, 0.046, 0.046, 0.012, 0]], 8, 0, S.skin); }
     for (const p of [2, 3]) b.limb(fine ? [[0, 0.070, S.cloth, -0.02], [0.14, 0.066, S.cloth], [0.5, 0.054, S.cloth], [0.86, 0.049, S.cloth], [0.87, 0.043, S.shirt], [0.91, 0.043, S.shirt], [0.915, 0.032, S.skin], [1, 0.046, S.skin, 0.01], [1, 0.036, S.skin, 0.05], [1, 0.004, S.skin, 0.068]] : [[0, 0.066, S.cloth], [0.5, 0.053, S.cloth], [0.88, 0.047, S.cloth], [0.9, 0.04, S.skin], [1, 0.044, S.skin, 0.03], [1, 0.004, S.skin, 0.06]], fine ? 8 : 4, p);
@@ -127,12 +131,14 @@ const patch = (m, U, depth) => { m.onBeforeCompile = sh => { Object.assign(sh.un
 
 const NAMES = ["iA", "iB", "iC", "iD", "iE", "iF"], _s = new THREE.Sphere(), _f = new THREE.Frustum(), _m = new THREE.Matrix4();
 export class Crowd {
-    /** n: how many at most; near: how many of them close enough to have a face; shadow: the near ones throw a real one. */
-    constructor({ n = 400, near = 24, men = false, shadow = true } = {}) {
+    /** n: how many at most; near: how many of them close enough to have a face; shadow: the near ones throw a real one. close, simple: metres; nobody farther off has a face, and beyond that they're drawn simpler still. */
+    constructor({ n = 400, near = 24, men = false, shadow = true, close = 26, simple = 30 } = {}) {
         this.n = n; this.men = men; this.nearN = near; this.group = new THREE.Group(); this.group.name = "rgCrowd"; this.U = { uPal: { value: PAL.map(c => new THREE.Color(c)) }, uCyc: { value: 0.45 }, uMen: { value: men ? 1 : 0 }, uGlow: { value: men ? 0.72 : 0.56 }, uWarm: { value: new THREE.Color("#ffcf9a") } };
         const mat = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), this.U), dep = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), this.U, true); this.mats = [mat, dep];
         const mk = (g, c, sh) => { g.instanceCount = 0; for (const k of NAMES) { const a = new THREE.InstancedBufferAttribute(new Float32Array(c * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.castShadow = sh; m.customDepthMaterial = dep; m.userData.shared = true; m.renderOrder = 2; m.userData.cap = c; this.group.add(m); return m; };
-        this.near = mk(men ? man(true) : woman(true), Math.max(1, near), shadow); this.far = mk(men ? man(false) : woman(false), n, false); this.near.name = "rgNear"; this.far.name = "rgFar"; this.tiny = mk(men ? man(false, true) : woman(false, true), n, false); this.tiny.name = "rgTiny";
+        const fig = men ? man : woman, four = (name, fine, tiny, c) => [0, 1, 2, 3].map(k => { const m = mk(fig(fine, tiny, k), c, false); m.name = name; return m; }); this.near = four("rgNear", true, false, Math.max(1, near)); this.far = four("rgFar", false, false, n); this.tiny = four("rgTiny", false, true, n); this.close = close; this.simple = simple;
+        // the shadows of the near ones are the simple figure's: it's drawn when the light looks, and not when we do
+        if (shadow) { const m = this.shade = mk(fig(false, true, 0, true), Math.max(1, near), true); m.name = "rgShade"; m.onBeforeShadow = () => { m.geometry.instanceCount = this.shades; }; m.onAfterShadow = () => { m.geometry.instanceCount = 0; }; } this.shades = 0;
         // under everybody a soft dark spot; in every hand that has one, a light
         const spot = new THREE.InstancedBufferGeometry(); spot.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3)); spot.setIndex([0, 2, 1, 0, 3, 2]); this.spotA = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.spotA.setUsage(THREE.DynamicDrawUsage); spot.setAttribute("iA", this.spotA);
         const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { k: { value: 0.42 } }, vertexShader: "attribute vec4 iA; varying vec2 v; void main() { v = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(iA.xyz + vec3(position.x * iA.w, 0.0, position.z * iA.w), 1.0); }", fragmentShader: "varying vec2 v; uniform float k; void main() { float d = 1.0 - min(1.0, length(v)); gl_FragColor = vec4(0.0, 0.0, 0.02, k * d * d * (3.0 - 2.0 * d)); }" });
@@ -149,8 +155,9 @@ export class Crowd {
         a[12] = L.a; a[13] = L.b; a[14] = L.c; a[15] = L.s; a[16] = v; a[17] = o.twist || 0; a[18] = o.tilt || 0; a[19] = k; a[20] = lit; a[21] = o.spin || 0; a[22] = (o.turn || 0) + (o.cut ? 10 : 0); a[23] = L.d; this.list.push(r);
     }
     end() {
-        const l = this.list; l.sort((a, b) => a.d - b.d); const nn = Math.min(this.nearN, l.length); let k = 0; while (k < nn && l[k].d < 26 * 26) k++; const fill = (m, from, to) => { const g = m.geometry; NAMES.forEach((q, j) => { const A = g.attributes[q], a = A.array; for (let i = from; i < to; i++) { const r = l[i].a, o = (i - from) * 4; a[o] = r[j * 4]; a[o + 1] = r[j * 4 + 1]; a[o + 2] = r[j * 4 + 2]; a[o + 3] = r[j * 4 + 3]; } A.needsUpdate = true; }); g.instanceCount = to - from; m.visible = to > from; };
-        fill(this.near, 0, k); let e = k; while (e < l.length && l[e].d < 30 * 30) e++; fill(this.far, k, e); fill(this.tiny, e, l.length); this.spots.geometry.instanceCount = this.spotN; this.spotA.needsUpdate = true; this.glows.geometry.setDrawRange(0, this.glowN); this.glows.visible = this.glowN > 0; this.glowP.needsUpdate = this.glowK.needsUpdate = true; this.drawn = [k, e - k, l.length - e];
+        const l = this.list, c2 = this.close ** 2, s2 = this.simple ** 2; l.sort((a, b) => a.d - b.d); const nn = Math.min(this.nearN, l.length); let k = 0; while (k < nn && l[k].d < c2) k++; const row = (g, i, r) => { const o = i * 4; NAMES.forEach((q, j) => { const a = g.attributes[q].array, f = j * 4; a[o] = r[f]; a[o + 1] = r[f + 1]; a[o + 2] = r[f + 2]; a[o + 3] = r[f + 3]; }); }, sent = (g, c) => { for (const q of NAMES) { const A = g.attributes[q]; A.clearUpdateRanges(); A.addUpdateRange(0, c * 4); A.needsUpdate = true; } };
+        const fill = (M, from, to) => { const c = [0, 0, 0, 0]; for (let i = from; i < to; i++) { const r = l[i].a, s = r[15] & 3; row(M[s].geometry, c[s]++, r); } M.forEach((m, s) => { m.geometry.instanceCount = c[s]; m.visible = c[s] > 0; if (c[s]) sent(m.geometry, c[s]); }); };
+        fill(this.near, 0, k); let e = k; while (e < l.length && l[e].d < s2) e++; fill(this.far, k, e); fill(this.tiny, e, l.length); if (this.shade) { this.shades = Math.min(k, this.nearN); for (let i = 0; i < this.shades; i++) row(this.shade.geometry, i, l[i].a); this.shade.visible = this.shades > 0; if (this.shades) sent(this.shade.geometry, this.shades); } this.spots.geometry.instanceCount = this.spotN; this.spotA.needsUpdate = true; this.glows.geometry.setDrawRange(0, this.glowN); this.glows.visible = this.glowN > 0; this.glowP.needsUpdate = this.glowK.needsUpdate = true; this.drawn = [k, e - k, l.length - e];
     }
-    dispose() { this.group.removeFromParent(); for (const m of [this.near, this.far, this.tiny, this.spots, this.glows]) m.geometry.dispose(); for (const m of this.mats) m.dispose(); }
+    dispose() { this.group.removeFromParent(); for (const m of [...this.near, ...this.far, ...this.tiny, ...(this.shade ? [this.shade] : []), this.spots, this.glows]) m.geometry.dispose(); for (const m of this.mats) m.dispose(); }
 }

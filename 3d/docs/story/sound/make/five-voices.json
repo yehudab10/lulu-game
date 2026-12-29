@@ -1,0 +1,142 @@
+{
+"brake": {
+"mark": "vrxxxk",
+"said": "Brake before the curve. Not in it.",
+"secs": 2.74,
+"seed": 1,
+"where": "car"
+},
+"braking": {
+"mark": "1ogh403",
+"said": "I'm braking!",
+"secs": 0.73,
+"seed": 1,
+"where": "car"
+},
+"bulb": {
+"mark": "qyadrn",
+"said": "A light bulb. For the lighthouse. It was in my Bubbe's garage.",
+"secs": 4.45,
+"seed": 1,
+"where": "car"
+},
+"checkagain": {
+"mark": "en807f",
+"said": "Well, check again.",
+"secs": 0.98,
+"seed": 1,
+"where": "car"
+},
+"dropit": {
+"mark": "1jfdsw4",
+"said": "So drop it off. The road comes around anyway.",
+"secs": 3.0,
+"seed": 9,
+"where": "car"
+},
+"dry": {
+"mark": "1j3cd9k",
+"said": "Here, it's dry. I'm Lulu.",
+"secs": 2.84,
+"seed": 9,
+"where": "car"
+},
+"garage": {
+"mark": "1w2q0lk",
+"said": "In her garage.",
+"secs": 0.93,
+"seed": 1,
+"where": "car"
+},
+"init": {
+"mark": "oo0sl",
+"said": "You're in it. You always brake in it.",
+"secs": 2.43,
+"seed": 1,
+"where": "car"
+},
+"inthis": {
+"mark": "11ko119",
+"said": "In this? I just have to drop something off first.",
+"secs": 2.66,
+"seed": 1,
+"where": "car"
+},
+"justgot": {
+"mark": "1i2ep1d",
+"said": "You just got in the car!",
+"secs": 1.2,
+"seed": 1,
+"where": "car"
+},
+"mybubbe": {
+"mark": "191as36",
+"said": "My Bubbe. She makes them for everybody.",
+"secs": 2.85,
+"seed": 9,
+"where": "car"
+},
+"okay": {
+"mark": "1awbk99",
+"said": "Are you okay? It's one in the morning!",
+"secs": 2.65,
+"seed": 9,
+"where": "car"
+},
+"sticks": {
+"mark": "196pr3v",
+"said": "When you put it in, it sticks. Push, then left.",
+"secs": 3.44,
+"seed": 1,
+"where": "car"
+},
+"stitch": {
+"mark": "1b8jpbq",
+"said": "She drops a stitch. Look. Every ninth one.",
+"secs": 3.36,
+"seed": 9,
+"where": "car"
+},
+"stuff": {
+"mark": "1bky1lj",
+"said": "I know. I don't know. She has a lot of stuff in there.",
+"secs": 3.88,
+"seed": 1,
+"where": "car"
+},
+"walking": {
+"mark": "1cu8r47",
+"said": "I'm walking to Midwood.",
+"secs": 1.28,
+"seed": 9,
+"where": "car"
+},
+"watchroad": {
+"mark": "1sl0beh",
+"said": "The bulb. Watch the road, please.",
+"secs": 2.45,
+"seed": 3,
+"where": "car"
+},
+"whatbox": {
+"mark": "1hkcfsj",
+"said": "What's in the box?",
+"secs": 1.15,
+"seed": 2,
+"where": "car"
+},
+"whenwhat": {
+"mark": "b7xf97",
+"said": "When I put what in?",
+"secs": 1.05,
+"seed": 2,
+"where": "car"
+},
+"whomade": {
+"mark": "yulg1g",
+"said": "Mearil. Who made this?",
+"secs": 2.0,
+"seed": 4,
+"where": "car"
+}
+}
