@@ -55,7 +55,7 @@ ROWS = [(.215, .236, .222, .220, -.006, .014), (.226, .240, .226, .224, -.006, .
 def house(m):
     tw = torsow(J); n = 26; fo = (6, .9); robe = lambda v, k: ROBE * (.88 + .14 * S(.2, .9, v[:, 1]))[:, None]; V, T = fix(*grid(shell(ROWS, n, fo))); m.add(V, T, robe, tw, "house", kind=FLOWERS); s = surfof(ROWS, fo)
     V, T = fix(*grid(shell([(.215, .236, .222, .220, -.006, .014), (.217, .220, .206, .204, -.006, .014), (.33, .205, .196, .194, -.004, .01)], n, fo))); m.add(V, T[:, ::-1], ROBE * .45, tw, "house")
-    sleeves(m, J, robe, [.060, .072, .066, .062, .066, .068], "indoors", to=.70, cuff=(.030, .008, C("#ecd9ee")), kind=FLOWERS, ck2=PLAIN, lining="#3d2450")
+    sleeves(m, J, robe, [.060, .072, .066, .062, .066, .068], "indoors", to=.70, n=16, cuff=(.030, .008, C("#ecd9ee")), kind=FLOWERS, ck2=PLAIN, lining="#57336f")
     # a white collar with round ends
     for g in (1, -1): P = [[(lambda r, y, a: np.array([math.sin(a) * r * 1.12, y, .0 + math.cos(a) * r]))(r, y - .020 * S(1.2, 0, a), g * a) for r, y in ((.062, .955), (.074, .972), (.104, .950), (.118, .930))] for a in (.10, .35, .8, 1.4, 2.0, 2.6, math.pi)]; V, T = fix(*grid(P, False), (0, .90, 0)); m.add(V, T, "#f3e6f2", {"chest": .8, "neck": .2}, "indoors")
     # the apron: a bib, a skirt with a ruffle, a pocket, a bow behind

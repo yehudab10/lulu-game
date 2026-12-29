@@ -1,4 +1,4 @@
-// features/fivemin/folk.js — WHAT THE STORY'S PEOPLE CAN DO: one skeleton, a face, hands. Who they are and how each of them stands is people.js; how they're made is 3d/blender/fivemin/.
+// features/fivemin/acting.js — WHAT THE STORY'S PEOPLE CAN DO: one skeleton, a face, hands. Who they are and how each of them stands is people.js; how they're made is 3d/blender/fivemin/.
 // Two draws a person: the face (its expressions are morph targets) and the rest (what somebody wears or holds is a choice of triangles in one mesh: wear()).
 import * as THREE from "three";
 import * as SK from "three/addons/utils/SkeletonUtils.js";
@@ -9,18 +9,18 @@ const V = THREE.Vector3, Q = THREE.Quaternion, clamp = (x, a = 0, b = 1) => Math
 // One material for everybody. The vertex says what it is: hair, wool, a flowered housecoat, terry cloth, gold, patent leather, an eye, skin (kit.py: PLAIN …).
 const mats = new Map();
 function material(style) {
-    const key = JSON.stringify(style || 0); if (mats.has(key)) return mats.get(key); const S = Object.assign({ petal: "#f3d6e6", petal2: "#f0b83c", grid: 12.7324 }, style);
+    const key = JSON.stringify(style || 0); if (mats.has(key)) return mats.get(key); const S = Object.assign({ petal: "#f3d6e6", petal2: "#f0b83c", grid: 12.7324, hair: "" }, style);
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }); m.name = "Folk";
     m.onBeforeCompile = s => {
-        s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) };
+        s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) }; const hc = new THREE.Color(S.hair || "#ffffff"); s.uniforms.uHair = { value: S.hair ? hc.multiplyScalar(1.61) : hc };          // (hair that takes a colour is drawn in a grey of 0.62)
         s.vertexShader = "attribute vec2 stuff;varying vec2 vStuff;varying vec3 vRest;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvStuff=stuff;vRest=position;");
-        s.fragmentShader = `varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2;
+        s.fragmentShader = `varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2,uHair;
 float fh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
 ` + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
-int kd=int(vStuff.y+.5);
+int kd=int(vStuff.y+.5);if(kd==1||kd==11)diffuseColor.rgb*=uHair;
 vec2 cl=vStuff.x>.5&&kd!=1?vec2(vRest.z,(vRest.y-abs(vRest.x))*.72):vec2(atan(vRest.x,vRest.z+.02)*.2,vRest.y);
-if(kd==1){float w=fwidth(vStuff.x)*260.;float a=fn(vec2(vStuff.x*150.,3.)),b=fn(vec2(vStuff.x*430.,9.));diffuseColor.rgb*=1.+((a-.5)*.75+(b-.5)*.40)*(1.-smoothstep(.6,2.6,w));}
+if(kd==1){float w=fwidth(vStuff.x)*260.;float a=fn(vec2(vStuff.x*150.,3.)),b=fn(vec2(vStuff.x*430.,9.));diffuseColor.rgb*=1.+((a-.5)*${S.hair ? ".42" : ".75"}+(b-.5)*${S.hair ? ".30" : ".40"})*(1.-smoothstep(.6,2.6,w));${S.hair ? "float c=fn(vec2(vStuff.x*34.,5.));diffuseColor.rgb*=.80+.42*c;" : ""}}
 else if(kd==2){float w=fwidth(cl.y)*420.;float t=sin((cl.x+cl.y)*760.+sin(cl.x*190.)*3.);diffuseColor.rgb*=1.+(t*.055+(fn(cl*330.)-.5)*.16)*(1.-smoothstep(.5,2.2,w))+(fn(cl*26.)-.5)*.07;}
 else if(kd==3){vec2 g=cl*${S.grid.toFixed(4)};g.x+=mod(floor(g.y),2.)*.5;vec2 i=floor(g),f=fract(g)-.5;f-=(vec2(fh(i),fh(i+7.))-.5)*.34;float r=length(f),a=atan(f.y,f.x)+fh(i+3.)*6.;float p=.205+.075*cos(a*5.),e=fwidth(g.y)*.8;vec3 c=mix(uP1,uP1*vec3(1.,.72,.86),step(.5,fh(i+11.)));
  float sh=clamp(dot(diffuseColor.rgb,vec3(.4))*4.5,.25,1.);diffuseColor.rgb=mix(diffuseColor.rgb,c*sh,1.-smoothstep(p-e,p+e,r));diffuseColor.rgb=mix(diffuseColor.rgb,uP2*sh,1.-smoothstep(.075-e,.075+e,r));}
@@ -41,11 +41,13 @@ export const MOODS = {
     laugh: { laugh: 1, squint: 0.6, blink: 0.30, browL: 0.5, browR: 0.5, head: [-0.16, 0, 0.05] }, angry: { mad: 1, squint: 0.45, frown: 0.7, press: 0.3, head: [0.07, 0, 0] }, polite: { smile: 0.42, press: 0.4, heavy: 0.3, browL: 0.75, browR: 0.75, mad: 0.18, head: [-0.08, 0, 0.05] },
     sad: { sad: 1, heavy: 0.45, frown: 0.55, head: [0.13, 0, 0.05] }, shut: { heavy: 0.32, press: 0.85, sad: 0.35, frown: 0.25, head: [0.09, 0.05, 0] }, surprised: { wide: 1, browL: 1, browR: 1, oo: 0.75, head: [-0.06, 0, 0] }, doubt: { browL: 1, heavy: 0.3, squint: 0.3, smirk: 0.55, mad: 0.2, head: [0, 0.03, 0.09] },
     awe: { wide: 0.7, browL: 0.7, browR: 0.7, sad: 0.35, open: 0.28, head: [-0.06, 0, 0] }, afraid: { wide: 0.9, sad: 1, ee: 0.35, head: [-0.02, 0, 0] }, asleep: { blink: 1, open: 0.12, sad: 0.12 }, tired: { heavy: 0.75, sad: 0.4, frown: 0.2 }, tender: { smile: 0.35, sad: 0.6, heavy: 0.2, squint: 0.25, head: [0.03, 0, 0.1] },
+    strain: { mad: 0.75, squint: 0.95, blink: 0.22, ee: 0.95, sad: 0.25, head: [0.05, 0, 0.04] }, breath: { open: 0.55, sad: 0.55, heavy: 0.28, browL: 0.15, browR: 0.15, head: [-0.02, 0, 0] }, spent: { heavy: 0.66, sad: 0.62, frown: 0.30, open: 0.10, head: [0.10, 0, 0.05] }, scared: { wide: 1, sad: 0.95, browL: 0.35, browR: 0.35, ee: 0.30, open: 0.12, head: [-0.03, 0, 0] },
+    knows: { wide: 0.50, browL: 0.30, browR: 0.30, sad: 0.42, press: 0.10, open: 0.05, head: [0.02, 0, 0.02] },
 };
 const SAYS = [{ open: 0.75 }, { ee: 0.75 }, { oo: 0.9 }, { open: 0.4, ee: 0.35 }, { press: 0.8 }, { open: 0.95 }, { oo: 0.45, open: 0.3 }, { ee: 0.45 }], MOUTH = ["smile", "laugh", "open", "oo", "ee", "press", "smirk", "frown"];
 class Face {
-    constructor(mesh, eager) { this.m = mesh; this.D = mesh.morphTargetDictionary; this.W = mesh.morphTargetInfluences; this.w = {}; this.mood = {}; this.head = new V(); this.hd = new V(); this.t = rnd(0, 50); this.blinkT = rnd(0.8, 3); this.bl = 0; this.talk = 0; this.syl = 0; this.v = {}; this.vt = {}; this.eye = [0, 0]; this.eager = eager || 1; this.beat = 0; this.stress = 0; }
-    feel(name, k = 1) { const M = typeof name === "string" ? MOODS[name] || {} : name; this.name = name; this.mood = {}; for (const q in M) if (q !== "head") this.mood[q] = M[q] * k; const h = M.head || [0, 0, 0]; this.hd.set(h[0], h[1], h[2]).multiplyScalar(k); }
+    constructor(mesh, eager, moods) { this.m = mesh; this.own = moods || {}; this.D = mesh.morphTargetDictionary; this.W = mesh.morphTargetInfluences; this.w = {}; this.mood = {}; this.head = new V(); this.hd = new V(); this.t = rnd(0, 50); this.blinkT = rnd(0.8, 3); this.bl = 0; this.talk = 0; this.syl = 0; this.v = {}; this.vt = {}; this.eye = [0, 0]; this.eager = eager || 1; this.beat = 0; this.stress = 0; }
+    feel(name, k = 1) { const M = typeof name === "string" ? this.own[name] || MOODS[name] || {} : name; this.name = name; this.mood = {}; for (const q in M) if (q !== "head") this.mood[q] = M[q] * k; const h = M.head || [0, 0, 0]; this.hd.set(h[0], h[1], h[2]).multiplyScalar(k); }
     update(dt, talk) {
         this.t += dt; const k = 1 - Math.exp(-dt * 8), W = {}; for (const q in this.D) { this.w[q] = lerp(this.w[q] || 0, this.mood[q] || 0, k); W[q] = this.w[q]; } this.head.lerp(this.hd, 1 - Math.exp(-dt * 5));
         // (words: a new shape every seventh of a second, a breath between phrases; no two alike)
@@ -76,7 +78,7 @@ export class Folk {
         const b = this.bodyMesh, q = b.geometry; this.full = q.index; const own = new THREE.BufferGeometry(); for (const k in q.attributes) own.setAttribute(k, q.attributes[k]); own.boundingSphere = new THREE.Sphere(new V(0, 0.8, 0), 1.6); b.geometry = own; this.own = own;
         for (const n in this.B) { const o = this.B[n]; this.G[n] = { q: new Q(), p: new V(), l: new Q(), from: new Q(), rest: o.position.clone(), up: o.parent && o.parent.isBone ? o.parent.name : null }; this.names.push(n); } this.names = []; const go = o => { this.names.push(o.name); for (const c of o.children) if (c.isBone) go(c); }; go(this.B.root);
         this.at0 = {}; { const w = n => { const G = this.G[n]; return G.up ? w(G.up).clone().add(G.rest) : G.rest.clone(); }; for (const n of this.names) this.at0[n] = w(n); } this.len = { up: this.at0.armL.distanceTo(this.at0.foreL), fo: this.at0.foreL.distanceTo(this.at0.handL), th: this.at0.thighL.distanceTo(this.at0.shinL), sh: this.at0.shinL.distanceTo(this.at0.footL) };
-        this.face_ = new Face(this.faceMesh, def.eager); this.u = 1; this.secs = 0.5; this.hip = new V(); this.hip0 = new V(); this.bag = { p: new V(), q: new Q(), p0: new V(), q0: new Q(), sw: new V(), v: new V(), was: new V() }; this.ph = 0; this.spd = 0; this.w = 0; this.gy = 0; this.gp = 0; this.target = null; this.jump = 0; this.dart = [0, 0]; this.hairQ = [0, 0, 0, 0]; this.lastP = new V(); this.acc = new V(); this.lastV = new V(); this.sway = [0, 0]; this.vel = new V(); this.cur = null; this.act_ = null; this.sock = {};
+        this.face_ = new Face(this.faceMesh, def.eager, def.moods); this.u = 1; this.secs = 0.5; this.hip = new V(); this.hip0 = new V(); this.bag = { p: new V(), q: new Q(), p0: new V(), q0: new Q(), sw: new V(), v: new V(), was: new V() }; this.ph = 0; this.spd = 0; this.w = 0; this.gy = 0; this.gp = 0; this.target = null; this.jump = 0; this.dart = [0, 0]; this.hairQ = [0, 0, 0, 0]; this.lastP = new V(); this.acc = new V(); this.lastV = new V(); this.sway = [0, 0]; this.vel = new V(); this.cur = null; this.act_ = null; this.sock = {};
         this.wear(this.info.wear); this.pose(def.still, 0); this.feel(def.mood || "calm"); this.update(0, {});
     }
     /** { coat: true, apron: false, bag: … }: what she has on and holds. What isn't named stays as it was. */
@@ -95,7 +97,10 @@ export class Folk {
     face(x, z, dt = 1, rate = 6) { const o = this.obj; let d = Math.atan2(x - o.position.x, z - o.position.z) - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y += d * Math.min(1, dt * rate); }
     pose5(sit) { this.act_ = null; this.pose(sit ? this.def.seat : this.def.still, 0); this.update(0, { sit }); }
     get limbs() { return { Head: this.B.head, Body: this.B.chest }; }
+    get bones() { const B = this.B; return { Hips: B.hips, Spine: B.spine, Chest: B.chest, Neck: B.neck, Head: B.head, HandL: B.handL, HandR: B.handR, FootL: B.footL, FootR: B.footR }; }
     get sitting() { return !!(this.cur && this.cur.sit); }
+    /** H: { x, y, z: a point of the world, w: how much (0 … 1), left } — the palm goes there (hand, hand2: as the game's other Lulu has it, features/lulu/person.js) */
+    reached(S, H) { const s = H.left ? "L" : "R", a = S[s], v = _a.set(H.x, H.y, H.z); this.obj.updateWorldMatrix(true, false); this.obj.worldToLocal(v); if (a.in) { delete a.in; } const c = this.at0["arm" + s], d = _b.set(v.x - c.x, v.y - c.y, v.z - c.z).normalize(), p = 0.055 * this.info.hs; for (let i = 0; i < 3; i++) a.h[i] = lerp(a.h[i], [v.x, v.y, v.z][i] - [d.x, d.y, d.z][i] * p, H.w); if (H.w > 0.4) { a.e = [H.left ? 0.8 : -0.8, -1, -0.3]; delete a.f; delete a.p; } if (H.g !== undefined) a.g = H.g; }
     fk(n) { const g = this.G[n], u = g.up && this.G[g.up]; if (!u) { g.q.copy(g.l); g.p.copy(g.rest); } else { g.p.copy(g.rest).applyQuaternion(u.q).add(u.p); g.q.copy(u.q).multiply(g.l); } return g; }
     /** local turn of n so that its turn in her own space is q */
     toward(n, q) { const g = this.G[n], u = this.G[g.up]; g.l.copy(u.q).invert().multiply(q); this.fk(n); }
@@ -109,6 +114,7 @@ export class Folk {
             const own = now === D.still || now === D.seat || now === "walk" || now === "wave"; if (o.sit !== undefined && !!o.sit !== this.sitting) this.pose(o.sit ? D.seat : D.still, 0.5); else if (own && !this.sitting) { const to = o.wave && D.poses.wave ? "wave" : walk > 0.15 && D.poses.walk ? "walk" : D.still; if (to !== now) this.pose(to, 0.4); } }
          this.spd = lerp(this.spd, walk, 1 - Math.exp(-dt * 10)); const w = this.w = this.sitting ? 0 : ease(this.spd / 0.35), run = ease((this.spd - 1.9) / 1.2); if (this.u < 1) this.u = Math.min(1, this.u + dt / this.secs);
         const P = this.cur, br = Math.sin(t * 1.75), S = { hips: [0, 0, 0], turn: [0, 0, 0], spine: [0, 0, 0], chest: [0, 0, 0], neck: [0, 0, 0], head: [0, 0, 0], L: Object.assign({}, ARM.L), R: Object.assign({}, ARM.R), fL: null, fR: null }; for (const k of ["hips", "turn", "spine", "chest", "neck", "head", "fL", "fR"]) if (P[k]) S[k] = P[k].slice(); if (P.L) { S.L = Object.assign({}, P.L); S.L.h = P.L.h.slice(); } if (P.R) { S.R = Object.assign({}, P.R); S.R.h = P.R.h.slice(); } S.bag = P.bag; if (P.live) P.live(S, this.pt, this);
+        if (this.hand && this.hand.w > 0) this.reached(S, this.hand); if (this.hand2 && this.hand2.w > 0) this.reached(S, this.hand2);
         // breathing, weight that goes from foot to foot, a talker's nods
         S.chest[0] -= br * 0.012; S.L.h[1] += br * 0.002; S.R.h[1] += br * 0.002; const st = F.talk; S.head[0] += (Math.sin(t * 5.1) * 0.02 + F.stress * 0.07) * st; S.head[2] += Math.sin(t * 2.3) * 0.028 * st; S.head[1] += Math.sin(t * 1.7) * 0.035 * st; if (!this.sitting && !P.stiff) { const q = Math.sin(t * 0.55); S.hips[0] += q * 0.006 * (1 - w); S.turn[2] += q * 0.012 * (1 - w); S.chest[2] -= q * 0.014 * (1 - w); }
         S.head[0] += F.head.x; S.head[1] += F.head.y; S.head[2] += F.head.z;
@@ -136,8 +142,10 @@ export class Folk {
         const f1 = lerp(sw[0], me * 0.98, sit), b1 = lerp(sw[1], me * 0.93, sit), f2 = lerp(sw[0] * 0.72 - w * 0.02, sm + 0.02, sit), b2 = lerp(sw[1] * 0.75, me * 0.8, sit); set("skF1", [-f1 - ht, 0, 0]); set("skF2", [f1 - f2, 0, 0]); set("skB1", [-b1 - ht, 0, 0]); set("skB2", [b1 - b2, 0, 0]);
         // (the turns as they are, eased from the pose before)
         const k = ease(this.u); for (const n of this.names) { const b = this.B[n]; if (n === "bag" || n === "root") continue; if (this.u < 1) b.quaternion.slerpQuaternions(G[n].from, G[n].l, k); else b.quaternion.copy(G[n].l); }
-        this.hang(dt, S, k); F.update(dt, o.talk && this.talkT > 0.12);
+        this.hang(dt, S, k); if (this.after) this.after(dt, o, w, run); F.update(dt, o.talk && this.talkT > 0.12);
     }
+    /** where the bones really are now (on the way from one pose to the next, too), in her own metres: this.W[name] = { p, q } */
+    world() { const W = this.W || (this.W = {}); for (const n of this.names) { const b = this.B[n], g = W[n] || (W[n] = { p: new V(), q: new Q() }), u = this.G[n].up && W[this.G[n].up]; if (!u) { g.p.copy(b.position); g.q.copy(b.quaternion); } else { g.p.copy(b.position).applyQuaternion(u.q).add(u.p); g.q.copy(u.q).multiply(b.quaternion); } } return W; }
     /** The bag: over the forearm, in the hand, on the lap; it swings. */
     hang(dt, S, k) {
         const b = this.bag, a = S.bag || "armL", G = this.G; if (!this.B.bag) return; const p = _a, q = _q, s = a[a.length - 1]; let free = true;
