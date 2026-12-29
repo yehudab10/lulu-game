@@ -349,7 +349,7 @@ export const SCENES = {
         caught: { "*": "caterer" },
         guest: ["Straighten that! ...thank you. You have an eye.", "The kallah's cousin is coming. The NICE one."],
         treat: "a stuffed mushroom from the caterer's tray (shh)",
-        ambient: { mom: ["Centerpieces CENTRED!", "Who invited the Weisses? ...fine. Two more chairs."], bubbe: ["Seven brachos and seventy salads."], "*kid": ["Can I pop a balloon? Just ONE?"] },
+        ambient: { mom: ["Centerpieces CENTERED!", "Who invited the Weisses? ...fine. Two more chairs."], bubbe: ["Seven brachos and seventy salads."], "*kid": ["Can I pop a balloon? Just ONE?"] },
         stage(S) {
             if (S.has("mom")) S.place("mom", S.A.tableSide, { path: [S.A.tableSide, S.A.tableSide2] });
             if (S.has("bubbe")) S.place("bubbe", S.A.tableSide2, { pose: { talk: true } });
