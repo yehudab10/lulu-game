@@ -26,7 +26,7 @@ export const QUEST_UNLOCK = 0;
 //   scope "week" → accumulates across every run this week (questAdd)
 // desc3d / unit: how the 3D screen words & counts it (distances in mi / m).
 export const QUEST_POOL = [
-    { id: "chain6",      icon: "😤", title: "Daredevil",           desc: "Hit a 6 close-call chain in one run",    target: 6,     reward: 150, scope: "run" },
+    { id: "chain6",      icon: "😤", title: "Daredevil",           desc: "Get 6 close calls in a row in one run",    target: 6,     reward: 150, scope: "run" },
     { id: "runCoins250", icon: "🪙", title: "Coin Vacuum",         desc: "Collect 250 coins in a single run",      target: 250,   reward: 150, scope: "run" },
     { id: "dist25k",     icon: "🛣️", title: "Road Warrior",        desc: "Drive 25,000 distance in one run",       target: 25000, reward: 125, scope: "run", unit: "dist",
       desc3d: `Drive ${distStr(25000)} in one run` },
@@ -35,10 +35,10 @@ export const QUEST_POOL = [
       desc3d: "Park 3 times at a rest area's 🅿️ Parking Challenge this week" },
     { id: "uncles3",     icon: "👨", title: "Family Reunion",      desc: "Greet 3 uncles this week",               target: 3,     reward: 175, scope: "week" },
     { id: "missiles8",   icon: "🚀", title: "Demolition Diva",     desc: "Destroy 8 cars with missiles this week", target: 8,     reward: 150, scope: "week" },
-    { id: "honks10",     icon: "📣", title: "Make Some Noise",     desc: "Honk-scare 10 cars this week",           target: 10,    reward: 100, scope: "week" },
+    { id: "honks10",     icon: "📣", title: "Make Some Noise",     desc: "Scare 10 cars with your horn this week",           target: 10,    reward: 100, scope: "week" },
     { id: "heshy2",      icon: "🏊", title: "Pool Patrol",         desc: "Find Heshy 2 times this week",           target: 2,     reward: 125, scope: "week" },
     { id: "tolls4",      icon: "🎫", title: "Toll Collector",      desc: "Pass 4 toll booths this week",           target: 4,     reward: 100, scope: "week" },
-    { id: "avigail3",    icon: "💜", title: "Frenemies",           desc: "Share the road with Avigail 3 times",    target: 3,     reward: 125, scope: "week" },
+    { id: "avigail3",    icon: "💜", title: "Frenemies",           desc: "Catch up with Avigail on the road 3 times",    target: 3,     reward: 125, scope: "week" },
     { id: "footDist",    icon: "🚶", title: "Stretch Those Legs",  desc: "Walk 3,000 on foot this week",           target: 3000,  reward: 125, scope: "week", unit: "dist",
       desc3d: `Walk ${distStr(3000, false)} on foot this week` },
 ];

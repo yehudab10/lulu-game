@@ -76,12 +76,12 @@ module.exports = {
       t.check("impounded: her car's behind the fence and she's on foot", await impound());
       await t.frames(10);
       const chip = await t.L(`(document.querySelector(".impound-chip") || {}).textContent || ""`);
-      t.check("the objective line (its lowest slot) says where to get it back", /impounded/i.test(chip) && /City Hall|precinct/i.test(chip), chip);
+      t.check("the objective line (its lowest slot) says where to get it back", /police have your car/i.test(chip) && /City Hall|precinct/i.test(chip), chip);
       await toGate();
       t.check("✋ at the gate: YOUR CAR (IMPOUNDED)", /YOUR CAR/i.test(await promptText()), await promptText());
       const c0 = await coins();
       await press(`ctx.dialogOpen`);
-      await answer(/Pay the release/, `L3.state === "footRun" && !ctx.impound.held && ctx.foot.ownCar === "parked"`);
+      await answer(/get my car back/, `L3.state === "footRun" && !ctx.impound.held && ctx.foot.ownCar === "parked"`);
       await outAtKerb("the gate's window");
       t.check(`paid the first-time price once (${c0} → ${await coins()}: 60)`, c0 - (await coins()) === 60);
       t.check("🎞️ the lot's gate rolled open for her (and shuts behind): its vertices were found + moved", await t.L(`import("./js/features/impound/breakin.js").then(m => (m.BR.rolled || 0) >= 1 && !!m.BR.gate && m.BR.gate.some(q => q.idx.length > 0))`));
@@ -133,7 +133,7 @@ module.exports = {
       const keep = await coins();
       await t.L(`import("./js/core/save.js").then(m => m.wallet.spend(m.wallet.coins - 10))`);
       await toGate(); await press(`ctx.dialogOpen`);
-      await answer(/Pay the release/);
+      await answer(/get my car back/);
       await t.frames(6);
       const txt = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`);
       t.check("can't afford it: told so (it'll be home by tomorrow), nothing taken", (await coins()) === 10 && await g(`${D}.log.some(e => e.ev === "broke")`) && /You need/i.test(txt), txt.slice(0, 120));

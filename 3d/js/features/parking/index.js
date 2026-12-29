@@ -496,7 +496,7 @@ function buildLevel() {
     S.auto = null;
     S.inZoneT = 0; S.touched = false; S.perfect = true; S.failHit = null; S.result = null; S.stars = 0; S.bonus = 0;
     S.selfPark = null; S.autoUsed = false;
-    if (!S.autoTip && ctx.dealers && ctx.dealers.has && ctx.dealers.has("selfpark")) { S.autoTip = true; H.toast("🅿️ This car can park itself: ❚❚ › Let the car park itself (★, no bonus)", "", { key: "parkAutoTip" }); }
+    if (!S.autoTip && ctx.dealers && ctx.dealers.has && ctx.dealers.has("selfpark")) { S.autoTip = true; H.toast("🅿️ This car can park itself. Pause and pick it. You get ★ and no bonus", "", { key: "parkAutoTip" }); }
     S.hitCd = 0; S.flashT = 0; S.inZone = false; S.timeLeft = cfg.timeLimit; S.angry = null;
     S.introTitle = `Level ${S.level} · ${LOT.LEVEL_NAMES[Math.min(S.level - 1, 9)]}`;
     let d = `${cfg.numCameras} 📹 · ${Math.floor(cfg.timeLimit)}s`;

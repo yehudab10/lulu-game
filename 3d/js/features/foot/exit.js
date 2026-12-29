@@ -139,9 +139,9 @@ function relabel(m) {
     const want = m === "bail" ? "bail" : "out";
     if (EX.label === want) return;
     EX.label = want;
-    el.innerHTML = want === "bail" ? `🤸<small>BAIL</small>` : `🚪<small>GET OUT</small>`;
+    el.innerHTML = want === "bail" ? `🤸<small>JUMP OUT</small>` : `🚪<small>GET OUT</small>`;
     el.classList.toggle("bail", want === "bail");
-    el.setAttribute("aria-label", want === "bail" ? "Bail out" : "Get out");
+    el.setAttribute("aria-label", want === "bail" ? "Jump out" : "Get out");
 }
 /** Called from foot's boot: the button (foot owns it — the old 🚶‍♀️ WALK and streets' ✋ BAIL are this one now). */
 export function addExitButton() {
@@ -150,7 +150,7 @@ export function addExitButton() {
     EX.label = "";
     relabel("out");
     // the button guide (every device): hold △ / Y / X · hold E · the button
-    setControlRow("bail", "Get out · bail out at speed", "radio");
+    setControlRow("bail", "Get out · jump out when it's moving", "radio");
     return EX.el;
 }
 // glyphs for the guide + prompts

@@ -61,23 +61,23 @@ export const AID = {
 
 export const L = {
     // the chip on the objective line (the lowest priority)
-    chip: "🚗 Your car is impounded", chipSub: "City Hall or {where} · {fee} 💰",
+    chip: "🚗 The police have your car", chipSub: "Get it back: City Hall or {where} · {fee} 💰",
     panelHint: "…or there's a loose panel in the fence",
     chipReady: "🚗 Release slip ✓", chipReadySub: "go to the impound gate",
     // the gate
-    gateLabel: "🚗 YOUR CAR (IMPOUNDED)", gateReady: "🧾 SHOW THE RELEASE — get your car",
+    gateLabel: "🚗 YOUR CAR (IMPOUNDED)", gateReady: "🧾 SHOW THE SLIP — get your car",
     gateWho: "THE IMPOUND WINDOW", gateEmoji: "🪟",
-    gateAsk: "Name? …{car}. Yeah, it's here. Release fee's {fee}. Or get it stamped at City Hall, same price, longer line.",
-    gatePay: "💰 Pay the release — {fee}", gateCityHall: "🏛️ I'll go to City Hall", gateLeave: "👋 Not now",
+    gateAsk: "Name? …{car}. Yeah, it's here. {fee} coins and you can have it back. Or pay at City Hall, same price, longer line.",
+    gatePay: "💰 Pay {fee}, get my car back", gateCityHall: "🏛️ I'll go to City Hall", gateLeave: "👋 Not now",
     broke: "You need {fee} coins and you have {have}. Don't worry — it'll be back at your house by tomorrow. We're not monsters. We're a tow yard.",
     paid: "Stamped, signed, copied in triplicate. Here's your car. Try not to see us again.",
     rolled: "*the gate rattles open — your car rolls out to the curb*",
     // City Hall's Permits window
-    winOpt: "🚗 Vehicle release — {fee} (in triplicate)", winAsk: "A vehicle release. Form VR-7, in triplicate. {fee} coins. Sign here, here, and… here.",
+    winOpt: "🚗 Get my car back — {fee} (three copies)", winAsk: "You want your car back. Form VR-7, three copies. {fee} coins. Sign here, here, and… here.",
     winYes: "✍️ Sign ×3 — pay {fee}", winNo: "✖ Not now",
     winDone: "*STAMP* *STAMP* *STAMP*. Take this to the impound gate. Don't lose it, we don't have a form for that.",
     // 📞 Contacts › City Hall
-    phoneRow: "Release my impounded car", phoneSub: "{fee} coins · tap twice", phoneArm: "Tap again to pay {fee}", phoneDone: "🧾 Release slip ready — show it at the impound gate",
+    phoneRow: "Get my car back from the impound", phoneSub: "{fee} coins · tap twice", phoneArm: "Tap again to pay {fee}", phoneDone: "🧾 Release slip ready — show it at the impound gate",
     // the break-in
     panel: "🔩 THE LOOSE FENCE PANEL — sneak in", panelShort: "SNEAK", panelAwake: "🔦 Bruno's EXTRA awake today…",
     in: ["(okay. quiet. QUIET.)", "(it's not stealing if it's yours. Right?)"],

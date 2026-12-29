@@ -84,7 +84,7 @@ module.exports = {
     await drive(20);
     await keep(20);
     b = await btn();
-    t.check("touch, 20 m/s in her own car, not wanted: 🤸 BAIL shows", b.ok && /BAIL/.test(b.label), JSON.stringify(b));
+    t.check("touch, 20 m/s in her own car, not wanted: 🤸 JUMP OUT shows", b.ok && /JUMP OUT/.test(b.label), JSON.stringify(b));
     t.check("…in the same place as GET OUT (one button, one place)", b.ok && home.ok && b.x === home.x && b.y === home.y, `${home.x},${home.y} → ${b.x},${b.y}`);
     await press();
     if (await outOk("touch, fast: BAIL → the dive")) t.check("…it was the dive (bailout)", await g(`ctx.foot.debug.F.reason === "bailout"`));
@@ -103,7 +103,7 @@ module.exports = {
       await g(`(ctx.law.hold(0), ctx.law.startChase("test", { heat: 2 }), true)`);
       await t.frames(3);
       b = await btn();
-      t.check("touch, wanted + slow: the button shows BAIL", b.ok && /BAIL/.test(b.label), JSON.stringify(b) + " chasing=" + await g(`ctx.law.chasing`));
+      t.check("touch, wanted + slow: the button shows JUMP OUT", b.ok && /JUMP OUT/.test(b.label), JSON.stringify(b) + " chasing=" + await g(`ctx.law.chasing`));
       await press();
       await outOk("touch, wanted: out (the dive)");
       await g(`(ctx.law.clearHeat && ctx.law.clearHeat(""), ctx.law.hold(99999), true)`);

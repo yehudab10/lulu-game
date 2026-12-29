@@ -76,7 +76,7 @@ export async function spawnParkedRoller(opts = {}) {
             const near = ahead > -6 && ahead < 45 && ctx.state === "playing" && !D.active;
             nearRoller = near;
             if (!touchBtn) touchBtn = addTouchButton({ id: "re_roller", emoji: "🚜", label: "HOP IN", action: "interact", visible: () => nearRoller && ctx.state === "playing" });
-            if (near) H.prompt(`🚜 Drive into the steamroller — or ${glyph("interact")} — to commandeer it!`);
+            if (near) H.prompt(`🚜 Drive into the steamroller — or ${glyph("interact")} — to take it over!`);
             else if (E.prompted) H.prompt("");
             E.prompted = near;
             if (near && (dist < 4.4 || (input.pressed.interact && dist < 14))) {
