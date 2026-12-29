@@ -27,7 +27,7 @@ const V3 = THREE.Vector3, PK = K.PK, G = PK.ground, AT = B.AT, face = B.face, N 
 export const SI = { mid: [-240.4, 102.6], lu: [-238.5, 103.75], spot: [-222.9, 40.4, -Math.PI / 2], sky: { soon: 0.30, cake: 0.455, party: 0.545 }, five: 300, from3: 120, over: { her: 101.90, M: 102.58, L: 103.22 }, back: { her: 102.15, M: 103.05 } };
 const SHOT = {
     // C, D, E: from beside her shoulder; closer; past Mirel at Lulu
-    sicome: { t: [[-239.1, 1.62, 108.1], [-239.32, 1.0, 102.8], 54], w: [[-239.1, 1.48, 105.75], [-240.1, 1.0, 102.7], 38] },
+    sicome: { t: [[-239.1, 1.62, 108.1], [-239.62, 1.05, 102.8], 61], w: [[-239.1, 1.48, 105.75], [-240.1, 1.0, 102.7], 38] },
     siher: { t: [[-238.35, 1.26, 104.45], [-240.3, 1.0, 102.95], 44], w: [[-238.75, 1.24, 104.6], [-240.35, 1.0, 102.8], 34] },
     simid: { t: [[-237.75, 1.28, 101.0], [-240.3, 1.02, 102.6], 42], w: [[-237.9, 1.24, 101.2], [-240.35, 1.0, 102.6], 34] },
     silu: { t: [[-240.0, 1.26, 101.75], [-238.45, 1.42, 103.7], 46], w: [[-240.2, 1.24, 101.7], [-238.35, 1.36, 103.6], 36] },
@@ -140,14 +140,15 @@ async function into(lap) {
     B.shot("silap"); cue("bench.door", () => A.sfxCarDoor("shut")); if (!lap) { B.luluIn(); await B.wait(1.0); return; } M.look(face(L)); B.go(L, [[-236.6, 104.95], [-235.4, 105.05], [-234.5, 103.2], [-234.45, 101.9]], 2.6); await B.wait(2.0); n.out = false; n.front = false; B.luluIn(); L.look(face(M)); cue("bench.door", () => A.sfxCarDoor("shut")); await B.wait(1.1); M.look(null); L.look(null); await B.wait(0.5);
 }
 const root = f => N().T.town.root.add(f.obj);
-const past = t => () => { const n = N(); return !!n && !!n.si && n.si.t >= t; }, link = k => () => facts().link === k, MARK = [0, 7, 21, 36, 62, 90, 104, 122, 146, 183, 216, 240, 297];
+const past = t => () => { const n = N(); return !!n && !!n.si && n.si.t >= t; }, link = k => () => facts().link === k, MARK = [0, 7, 21, 36, 62, 92, 104, 122, 146, 183, 216, 240, 297];
 export const COND = { sistays: () => { const n = N(), up = !!(n && n.si && n.si.up) || !B.COND.bcstays(); if (n && n.si) n.si.up = false; return !up; }, sifoot: () => !!facts().foot, silsheets: link("sheets"), silchase: link("chase"), silgetz: link("getz"), silhundred: link("hundred") };
 for (const t of MARK) { COND["si" + t] = past(t); COND["sipast" + t] = () => past(t)() || !!N() && !!N().si && N().si.past >= t; }
 /** One stretch of the five minutes: it begins at second t; whoever had got up in between doesn't hear it again. */
 const at = (t, next, steps) => ["if", "sipast" + next, [], [["until", "si" + t], ["do", "sisaid", next], ...steps]], see = (k, ...a) => ["go", "sisee", k, ...a];
+/** Between two blocks nobody talks for fifteen to twenty-five seconds; what's answered is answered then. */
 const MIN12 = [at(0, 7, [see("over"), "moveover"]), at(7, 21, [see("row"), "writingit"]), at(21, 36, [see("bird"), 3.2, "mypigeon", 0.4, "apigeon", 1.4, "everyday", 0.3, "knowsbread"]), at(36, 62, [see("off"), see("birdon"), see("row"), 5, see("slip"), 8.5, see("row")]),
-    at(62, 90, [see("horses"), 1.2, "horses", 0.4, "neverhorses", 1.0, "bucket", 5.5, "brownone", 1.4, "weresix"]), at(90, 104, [see("off")]), at(104, 122, [see("row"), see("bus")])];
-const MIN35 = [at(122, 146, [see("thin"), 0.8, "gotthin", 1.0, see("them"), "knoweachother", 0.7, "everybodythin", 1.6, "notthin", 2.0, see("off")]), at(146, 183, [see("back"), 14, see("row")]), at(183, 216, [see("candy"), 0.8, "takecandy", 0.3, "whatkind", 0.5, "honeykind", see("takes")]), at(216, 240, [see("shoe"), 5.4, "neverdoes", 0.5, "hascrumbs", 2.5, see("off")]), at(240, 297, [see("long")]),
+    at(62, 92, [see("horses"), 1.2, "horses", 0.4, "neverhorses", 1.0, "bucket", 2, see("off"), 7, see("row")]), at(92, 104, ["brownone", 1.4, "weresix"]), at(104, 122, [see("row"), see("bus")])];
+const MIN35 = [at(122, 146, [see("thin"), 0.8, "gotthin", 1.0, see("them"), "knoweachother", 3.0, see("off"), 5, see("back")]), at(146, 183, [see("thin"), 0.8, "everybodythin", 1.6, "notthin", 2.0, see("off"), 9, see("row")]), at(183, 216, [see("candy"), 0.8, "takecandy", 0.3, "whatkind", 0.5, "honeykind", see("takes")]), at(216, 240, [see("shoe"), 5.4, "neverdoes", 0.5, "hascrumbs", 2.5, see("off")]), at(240, 297, [see("long")]),
     ["until", "si297"], see("done"), 0.6, "isthatfive", 0.4, "thatsfive", 1.4, "thoughtlonger", 1.2, see("ends"), 1.6];
 const to = [["if", "silsheets", [["beat", "sheets"]]], ["if", "silchase", [["beat", "chase"]]], ["beat", "getz"]];
 /** Nothing said for a while: she sits down. */
