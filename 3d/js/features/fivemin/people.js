@@ -35,7 +35,7 @@ const IN_LAP = { L: { h: [0.082, 0.640, 0.185], e: [1, -0.2, -0.6], f: [-0.82, -
 const MIREL = {
     name: "Mirel", still: "stand", seat: "sit", mood: "proud", eager: 1,
     // polite: a smile that isn't one, only the mouth does it. blank: nothing on her face at all
-    moods: { polite: { smile: 0.62, press: 0.35, heavy: 0.16, browL: 0.30, browR: 0.30, head: [-0.03, 0, 0.03] }, blank: { heavy: 0.10, head: [0, 0, 0] } }, step: { stride: 0.46, lift: 0.035, bob: 0.008, sway: 0.016, roll: 0.035, wide: 0.026, out: 0.16, long: 0.35 },
+    moods: { polite: { smile: 0.62, press: 0.35, heavy: 0.16, browL: 0.30, browR: 0.30, head: [-0.03, 0, 0.03] }, blank: { heavy: 0.10, head: [0, 0, 0] }, nineteen: { smile: 1, open: 0.16, wide: 0.55, browL: 0.65, browR: 0.65, head: [-0.05, 0, 0.03] } }, step: { stride: 0.46, lift: 0.035, bob: 0.008, sway: 0.016, roll: 0.035, wide: 0.026, out: 0.16, long: 0.35 },
     poses: {
         stand: { ...BACK, ...FEET, turn: [0, 0.10, 0.02], hips: [-0.012, 0, 0], L: ON_ARM, R: { h: [-0.02, 0.815, 0.225], e: [-0.9, -0.5, -0.4], f: [0.85, -0.15, 0.25], p: [0.1, -0.8, -0.55], g: 0.35 } },
         // (on the white line, in the beam: one hand up, flat. It isn't a request.)
@@ -112,7 +112,15 @@ export function mirel() {
 }
 
 // ── at the bench, when the whole wedding comes by (chapter 3): in the chain, and one round in the middle, as if she were nineteen. Her bag has Lulu by then (wear({ bag: false })).
-{ const { chain, hop, holdout, dance, cheer, clap } = dances({ x: 0.128, y: 0.985, h: 0.715, l: 0.350 }); Object.assign(MIREL.poses, { chain, hop, holdout, cheer, clap, dance: { ...dance, head: [-0.16, 0, 0] } }); }
+{ const { chain, hop, holdout, dance, cheer, clap } = dances({ x: 0.128, y: 0.985, h: 0.715, l: 0.350 }); Object.assign(MIREL.poses, { chain, hop, holdout, cheer, clap, dance: { ...dance, head: [-0.16, 0, 0] },
+    // both her hands held out, somebody has them (.hand, .hand2: the bride's); her feet go on dancing
+    hands: { ...dance, chest: [-0.03, 0, 0], head: [-0.17, 0, 0], L: { h: [0.115, 0.925, 0.300], e: [1, -0.7, -0.3], f: [-0.05, 0.12, 0.98], p: [0, -0.98, 0.12], g: 0.30, th: 0.3 }, R: { h: [-0.115, 0.925, 0.300], e: [-1, -0.7, -0.3], f: [0.05, 0.12, 0.98], p: [0, -0.98, 0.12], g: 0.30, th: 0.3 }, live(S, t, p) { const l = [...S.L.f], r = [...S.R.f]; dance.live(S, t, p); S.L.f = l; S.R.f = r; S.head[1] -= 0.07 * sin(t * 3.2); } },
+    // back on the bench, out of breath, a hand flat on her chest; she's still laughing. No bag: Lulu has it
+    benchPuff: { ...BENCH, ...IN_LAP, spine: [-0.03, 0, 0], chest: [0.02, 0, 0], head: [-0.15, 0, 0.05], R: { h: [0.012, 0.812, 0.098], e: [-1, -0.8, 0.1], f: [0.93, 0.32, -0.04], p: [0.02, -0.10, -1], g: 0.05, th: 0.15 }, live(S, t) { const b = sin(t * 7.0), k = 0.35 + 0.65 * Math.exp(-t * 0.16); S.chest[0] -= 0.055 * b * k; S.head[0] += 0.040 * b * k; S.R.h[2] += 0.010 * b * k; S.R.h[1] += 0.006 * b * k; S.L.h[1] += 0.003 * b * k; } },
+    // "Hold my bag." Out in front of her, both hands on its handles; then lulu.carry(m.giveBag())
+    givebag: { ...BACK, ...FEET, spine: [0.13, 0, 0], chest: [0.15, 0, 0], head: [-0.24, 0, 0.03], bag: [0, 0.832, 0.322, 0, 0, 0], L: { h: [0.050, 0.850, 0.315], e: [1, -0.4, -0.4], f: [-0.72, -0.05, 0.62], p: [-0.30, -0.92, -0.2], g: 0.80, th: 0.7 }, R: { h: [-0.050, 0.850, 0.315], e: [-1, -0.4, -0.4], f: [0.72, -0.05, 0.62], p: [0.30, -0.92, -0.2], g: 0.80, th: 0.7 }, live(S, t) { const a = 0.010 * Math.max(0, sin(t * 4)); S.L.h[2] += a; S.R.h[2] += a; S.bag = [0, 0.832, 0.322 + a, 0, 0, 0]; } } });
+    // a small arm goes up; the other hand stays where it was (benchRainWave: from benchRain, the bag beside her)
+    const WAVE = { h: [-0.262, 1.055, 0.130], e: [-1, -0.6, 0], f: [-0.08, 1, 0.05], p: [0, 0, 1], g: 0.08 }, waves = (S, t) => { const a = sin(t * 7.5); S.R.h[0] += 0.030 * a; S.R.f[0] = -0.08 + 0.32 * a; }, P = MIREL.poses; P.benchWave = { ...P.bench, R: WAVE, live: waves }; P.benchRainWave = { ...P.benchRain, R: WAVE, live: waves }; }
 
 // ───────────── BUBBE ─────────────
 // Round and quick; her hands are never empty for long, and when somebody looks at her too closely one of them goes to her ear.
@@ -225,9 +233,9 @@ const LULU = {
     hop: { ...D.hop, spine: [0.02, 0.16, 0], chest: [0.00, 0.20, 0], R: UP, L: { ...D.chain.L, h: [0.285, 1.085, -0.385] } }, cheer: D.cheer, clap: D.clap, dance: D.dance,
     // "Come!" Her left hand out behind her, to whoever's next; she looks there
     holdout: { ...L0, ...SIDES, hips: [0.020, -0.012, 0], turn: [0, 0.14, 0.02], spine: [0.03, 0.18, -0.03], chest: [0.03, 0.22, -0.03], neck: [0.02, 0.20, 0], head: [-0.07, 0.42, 0.04], fL: [0.110, 0, -0.030, 0.55, 0], fR: [-0.085, 0, 0.070, 0.05, 0], L: { h: [0.530, 1.130, -0.190], e: [0.4, -1, 0.1], f: [0.85, 0.05, -0.50], p: [0.10, 0.96, 0.10], g: 0.10, th: 0.1 }, live(S, t) { const a = sin(t * 5.2); S.L.h[1] += 0.012 * a; S.L.g += 0.12 * Math.max(0, a); } },
-    // somebody else's handbag, by its handles, a little away from her (.carry(mirel.giveBag()))
+    // somebody else's handbag, by its handles, a little away from her (.carry(mirel.giveBag())); holdbag: the same under another name
     bag: { ...L0, hips: [0, 0, -0.012], spine: [-0.02, 0, 0], chest: [0.02, 0, 0], neck: [0.05, 0, 0], head: [0.10, 0, 0.07], fL: [0.062, 0, 0.010, -0.10, 0], fR: [-0.062, 0, 0, 0.12, 0], L: { h: [0.052, 1.045, 0.300], e: [1, -0.3, -0.5], f: [-0.72, -0.05, 0.62], p: [-0.30, -0.92, -0.2], g: 0.82, th: 0.7 }, R: { h: [-0.052, 1.045, 0.300], e: [-1, -0.3, -0.5], f: [0.72, -0.05, 0.62], p: [0.30, -0.92, -0.2], g: 0.82, th: 0.7 }, live(S, t) { const q = t % 5, a = q > 3.2 && q < 4.3 ? sin((q - 3.2) / 1.1 * PI) : 0; S.head[0] -= 0.13 * a; S.head[1] += 0.45 * a; S.L.h[1] += 0.010 * a; S.R.h[1] += 0.010 * a; } },
-}); }
+}); LULU.poses.holdbag = LULU.poses.bag; }
 /** She comes as the player has her (the regular save: clothes, jewelry, hairdo, hair colour). lulu({ outfit, hair, color }): as you say.
  *  .dress({ top: id … }) · .hairdo("bouncy") · update(dt, { wind: 6 }) or .wind = 6: metres a second from in front, or [x, y, z] · .drive(car): into the driver's seat, .steer = -1 … 1 · .hand = { x, y, z, w, left }: a hand to a point of the world (.hand2: the other one)
  *  .confetti(): eleven pale bits in her hair, in whichever she wears; confetti(false): out · .carry(thing): an Object3D whose origin is the middle between her two hands, carry(null): put down (it stays where it was) */
