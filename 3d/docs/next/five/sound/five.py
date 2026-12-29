@@ -390,6 +390,115 @@ def polish(L=np.pi*2/9*10):      # a wet sleeve on a small clasp, round and roun
     for j in range(10):
         for h in(0,1): lay(r,woolstroke(A[(j*3+h*2)%4]+.02*(j%2),.31-.03*h,380,2900-500*h),j*p+h*p/2,(1.,.62)[h]*(1,.85,.95,.8,1.)[j%5])
     return r
+# ═══ 13 · THE WEDDING ═══  (people, at last: recorded ones, never a word one could make out, and nobody sings)
+big=room(1.1,5.,3600,57,1.6)[:,0]
+HEYS={'w':[(639864,.12,.52,1.25),(235020,.13,.46,1.),(235019,.11,.43,1.),(639864,.12,.52,1.42),(527740,.04,.55,1.34)],'m':[(527740,.04,.62,1.),(57204,.03,.45,1.),(527740,.04,.60,1.12)]}
+def hey(who,n,seed,wide):      # n of them, on the beat as people are on the beat. Whole groups of men; women one by one, put together
+    r=R(seed); o=np.zeros(S(1.1))
+    for j in range(n):
+        L=HEYS[who[j%len(who)]]; i,a,b,k=L[int(r.integers(len(L)))]; x=nrm(fade(speed(bp(f(i,a,b),160,8000),k*r.uniform(.93,1.08)),.015,.10)); e=np.convolve(np.abs(x),np.ones(320)/320,'same'); on=int(np.argmax(e>e.max()*.5)); at=max(0,S(.12+abs(r.normal(0,wide)))-on); m=min(len(x),len(o)-at); o[at:at+m]+=x[:m]*(1. if j<3 else r.uniform(.12,.42))      # (three one hears, and the rest behind them: all equally loud, and it's a gust of wind)
+    return np.tanh(o/np.abs(o).max()*1.1)
+def heys(who,n,seed,wide,ir,k): return [tail(hey(who,n,seed+j,wide),ir,k,.7) for j in(0,1,2)]
+def cheers(L,ir=yard,k=.18): return [fade(tail(nrm(np.tanh(unit(sum(np.resize(unit(bp(f(i,a,a+n+.01),170,7500)),S(n))*g for i,a,g in Q))*.5))*np.interp(T(n),[0,.06,n*.35,n],[.4,1,.85,0]),ir,k,.6),.02,.5) for n,Q in L]
+def cheer(): return cheers(((1.9,((184416,.98,1.),(848423,1.45,.5))),(2.0,((479889,8.35,1.),(184416,9.65,.7))),(2.0,((380400,.25,1.),(848423,4.05,.5))),(1.8,((184416,1.6,.8),(400590,.4,.7)))),hall,.22)
+def cheerbig(): return cheers(((3.6,((736924,.05,1.),(675102,11.1,.7),(184416,1.,.6))),(3.8,((763829,1.05,1.),(675102,14.3,.7),(184416,9.6,.5))),(3.6,((264377,.1,1.),(736924,8.0,.6),(763828,.85,.7)))),yard,.35)
+def laughs(): return [tail(fade(nrm(np.tanh(unit(bp(f(i,a,b),180,6500))*.5)),.03,.7),ir,.15,.4) for i,a,b,ir in((337795,.05,2.15,near),(767470,1.,3.2,yard),(438419,3.2,5.6,near),(337795,2.7,4.3,near))]
+def kids(): return [tail(fade(nrm(np.tanh(unit(bp(f(i,a,b),250,7000))*.5)),.05,.6),yard,.2,.4) for i,a,b in((642516,8.6,10.6),(675111,13.3,15.0),(642516,16.8,18.6))]
+def whistles():      # two fingers in the mouth, short, upwards: once, twice, three times. (Never the long one that goes up and then down)
+    x=bp(f(675816),700,6500); A=[(.12,.56),(2.45,2.80),(8.98,9.40),(11.27,11.52)]; g=lambda j,k=1.: nrm(fade(speed(x[S(A[j][0]):S(A[j][1])],k),.02,.05)); return [tail(at_(1.2,*Q),big,.22,.8) for Q in(((g(0),0,0),),((g(3),0,-2),(g(1),.24,0)),((g(3,1.05),0,-3),(g(3),.21,-2),(g(2,1.04),.42,0)))]
+def full(L=12.):      # a hall with everybody in it before the music starts: four stretches of two real wedding halls and a banquet, one over the other, each a little lower or higher than it was. That many talk that nobody says anything
+    P=[(451596,1,1.,1.),(451596,24,.93,.9),(133819,2,1.05,.7),(133819,25,.97,.7),(675177,.2,.95,.45),(480724,20,1.04,.5)]; o=np.zeros(S(L))
+    for j,(i,a,k,g) in enumerate(P): x=bp(speed(f(i,a,a+(L+2.5)*k+.3),k),150,5200); L_=len(x)/SR; o+=g*np.roll(unit(even(ring(x,L,2.) if L_>L+2 else np.resize(ring(x,L_-2.1,2.),S(L)),1.,.7)),S(j*2.3))
+    return rconv(o,big[:S(1.2)])*.5+o
+def outside(L=11.):      # the same people on a street, in the night, while they dance: further off, wider, now and then somebody laughs
+    P=[(834339,1,1.,1.),(834339,20,.94,.9),(741283,2,1.03,.6),(741283,22,.95,.6),(767470,.5,1.,.35)]; o=np.zeros(S(L))
+    for j,(i,a,k,g) in enumerate(P): x=bp(speed(f(i,a,a+(L+2.5)*k+.3),k),170,3400); L_=len(x)/SR; o+=g*np.roll(unit(even(ring(x,L,2.) if L_>L+2 else np.resize(ring(x,L_-2.1,2.),S(L)),1.,.7)),S(j*1.7))
+    return o+.5*rconv(o,yard[:S(.8)])
+def goodnights():      # the end of the street, long after: a few of them say good night, somebody laughs, a car door, and again, further off. One hears that they're being said, not what
+    far_=lambda x,hi: bp(x,190,hi); a=lambda i,s,n,k: nrm(np.tanh(unit(speed(f(i,s,s+n),k))*.5)*np.hanning(int(S(n)/k)+4)[:len(speed(f(i,s,s+n),k))]**.4)
+    o=at_(11.5,(far_(a(480768,.6,2.4,.97),1150),.3,-1),(far_(a(486183,3.,2.2,1.),1000),2.9,-3),(far_(a(767470,4.2,2.0,.95),950),5.0,-6),(far_(nrm(blow(486692,7.8,8.3,.7,55,4200,1.,.4)),700),6.6,-9),(far_(nrm(blow(486692,7.8,8.3,.7,55,4200,.94,.4)),650),7.3,-10),(far_(a(480768,5.,2.6,1.03),800),7.9,-8)); return fade(tail(o,yard,.9,.9)+0,.2,1.5)
+# ═══ 14 · WHAT ELSE THERE IS AT IT ═══  (clap1 … : VCSL › Claps, solo)
+def ringhand():      # one hand into another, in passing: a palm on a palm, close and small
+    return [tail(at_(.30,(nrm(blow(f'clap{i}',0,.3,.16,260,7000,k,.08)),0,0),(thud(210*k,.08,60,1400+i,.1),0,-13)),near,.08,.12) for i,k in((1,1.10),(2,1.02),(3,1.16),(1,1.24))]
+def stamps(): return [tail(at_(.45,(nrm(blow(464125,a,a+.5,.26,55,5200,k)),0,0),(thud(84*k,.2,24,1410+j,.1),0,-4)),hall,.10,.25) for j,(a,k) in enumerate(((.0,.95),(1.,1.02),(2.,.9)))]      # her own two feet at once, on whatever there is
+def allstamp():      # and four hundred times that, one after the other, from her to the last one: .9 s, and it goes away
+    o=[]
+    for j in(0,1):
+        r=R(1420+j); x=np.zeros(S(1.9)); L=stamps()
+        for q in range(90): u=q/90; y=bp(L[int(r.integers(3))],60,6000*(1-.8*u)); lay_=S(.02+.85*u+abs(r.normal(0,.02))); y=speed(y,r.uniform(.85,1.2)); m=min(len(y),len(x)-lay_); x[lay_:lay_+m]+=y[:m]*(1-.75*u)*r.uniform(.4,1)
+        o.append(fade(tail(np.tanh(x/np.abs(x).max()*2),big,.35,.6),.002,.5))
+    return o
+def answer():      # everybody, at the same moment: one blow
+    o=[]
+    for j in(0,1):
+        r=R(1430+j); x=np.zeros(S(.9)); L=stamps()
+        for q in range(70): y=speed(L[int(r.integers(3))],r.uniform(.75,1.15)); i=S(.02+abs(r.normal(0,.022))); m=min(len(y),len(x)-i); x[i:i+m]+=y[:m]*r.uniform(.3,1)
+        o.append(fade(tail(np.tanh(x/np.abs(x).max()*2.2)+at_(.9,(thud(47,.6,9,1440+j,0),.02,-6)),big,.4,.9),.002,.7))
+    return o
+def sheet():      # wet washing in the face, once, and one is through: it gives, it wraps, it's behind one
+    a=bp(f(637534,1.05,2.1),90,6500); b=bp(f(701647,4.0,4.7),300,5500); return tail(at_(1.5,(nrm(fade(a,.05,.4)),0,0),(nrm(b*np.hanning(len(b))),.34,-6),(nrm(cut(163164,.42,.5,140,4200,.95,.06,.2)),.55,-9)),yard,.12,.2)
+def poppers():      # paper out of a tube, and how it comes down
+    o=[]
+    for j,(i,a,k) in enumerate(((26349,.03,1.),(458398,0,.88))): t=T(1.6); r=R(1450+j); fl=np.zeros(S(1.6)); [lay(fl,noi(.012,2200,8000,int(r.integers(9e5)))*np.hanning(S(.012)),.12+r.beta(1.4,2.6)*1.3,r.uniform(.2,1)) for _ in range(170)]; o.append(fade(tail(at_(1.6,(nrm(fade(speed(bp(f(i),110,7500)[S(a):S(a+.34)],k),.001,.15)),0,0),(nrm(fl)*np.interp(t,[0,.1,.4,1.6],[0,.5,1,0]),0,-19)),yard,.3,.4),.001,.4))
+    return o
+def pushed(): return [fade(tail(nrm(np.tanh(unit(bp(speed(f(i,a,a+n),k),90,3200))*.6)),hall,.18,.3),.04,.25) for i,a,n,k in((791970,.65,.75,.92),(791970,8.15,.65,.95),(791970,11.25,.85,.98),(364988,.05,.7,1.))]      # chairs out of the way, by somebody's hip
+def ringdoors():      # both wings at once: the bar, the wood, and outside there's a street
+    a=blow(453969,.35,.6,.75,55,6500,1.,.3); b=blow(637479,.02,.2,.9,60,6000,.92,.4); c=blow(389811,0,3.,1.2,45,3500,.95,.6); return tail(at_(2.0,(nrm(a),0,-2),(nrm(b),.05,-5),(nrm(c),.10,-1),(thud(58,.5,10,1460,.05),.11,-6)),big,.4,1.)
+def flashes(): return [fade(tail(at_(1.0,(nrm(cut(456988,0.,.22,160,7000,.88,.001,.08)),0,0)),near,.12,.2),.001,.4),fade(tail(at_(1.0,(nrm(cut(456988,0.,.22,160,8000,1.,.001,.08)),0,0)),near,.12,.2),.001,.4)]      # a shutter and a pop. (No whistling afterwards)
+def beeps():      # three cars held up by it, who have decided to join in: short, on the beat, and each in one of the tune's own chords
+    return [fade(tail(honk(H,((0,d),),.5,br,.62,.03,.010,lo,hi,.001,seed=1470+j),yard,.35,.45),.003,.35) for j,(H,d,br,lo,hi) in enumerate(((((293.7,1.),(370.,.8)),.15,1900,280,5200),(((392.,1.),(466.2,.8)),.13,2400,340,5600),(((220.,1.),(293.7,.9)),.17,1400,200,4300)))]
+def elevated(L=9.):      # the train over the avenue: one doesn't hear an engine, one hears iron
+    x=bp(f(413387,12,12+L+.2),45,5200)[:S(L)]; return fade(unit(even(x,1.,.5))*np.interp(T(L)[:len(x)],[0,2.6,5.4,9.],[.04,1.,.85,0]),.4,2.2)
+def applause():      # when it's over: a few pairs of hands, and they stop one by one
+    a=bp(f(347034,.3,5.8),180,7000); return fade(tail(nrm(np.tanh(unit(a)*.6))*np.interp(T(len(a)/SR),[0,.3,2.2,5.5],[.4,1,.7,0]),hall,.2,.5),.03,.8)
+def busheld():      # a bus that can't go on, with its door open: it idles, and everybody in it finds it funny
+    n=6.5; x=bp(f(454420,14,14+n+.1),45,3200)[:S(n)]; return fade(tail(at_(n,(nrm(unit(x)*np.interp(T(n),[0,1.2,4.6,n],[.3,1,.9,0])),0,-4),(nrm(np.tanh(unit(bp(f(438419,3.2,5.8),260,2600))*.6)),1.1,-7),(nrm(np.tanh(unit(bp(f(767470,1.,3.4),260,2400))*.6)),2.7,-9)),yard,.25,.4),.3,1.4)
+def foilbag():      # a net bag of chocolate coins changes hands: thin foil on foil, soft inside. Nothing rings
+    g=lambda i,a,n,lo,hi: (lambda x: nrm(np.tanh(unit(x)*.6)*np.hanning(len(x))**.5))(bp(f(i,a,a+n),lo,hi)); return tail(at_(1.5,(g(443064,10.2,.75,400,5200),.03,0),(g(443064,12.4,.40,400,4600),.66,-5),(thud(120,.15,30,1481,.1),.66,-12)),hall,.10,.2)
+def cakedown():      # something heavy and soft on a board, onto cloth: one is glad to have it out of one's arms
+    return tail(at_(.9,(thud(74,.35,15,1482,.15),0,0),(nrm(blow(465451,.9,1.2,.3,120,2600,.9,.15)),.0,-8),(nrm(cut(163164,.42,.4,140,3000,.9,.05,.2)),.10,-14)),near,.12,.2)
+# ═══ 15 · THE ROAD, BY DAY ═══  (3.2 to 3.6; the accordion: band/band.py car)
+def startsup():      # somebody leaves: the lamps, the starter, it catches and ticks over; at 3.0 it goes
+    a=nrm(cut(362942,8.75,1.5,60,4200,1.,.03,.6)); n=6.2; t=T(n); x=bp(f(369053,2,12),52,1900); x=bend(x,((0,1.12),(.4,1.),(2.,1.),(2.8,1.35),(4.,1.6),(6.,1.5)))[:S(n)]; far_=np.clip((t-2.2)/3.6,0,1)**1.3
+    y=unit(x)*np.interp(t,[0,.25,1.9,2.8,4.,6.2],[0,.6,.5,1.,.6,.04]); return fade(tail(at_(n+1.2,(nrm(cut(384701,.015,.15,400,6000,1.05,.002,.08)),0,-9),(a,.35,-6),(nrm((1-far_)*y+far_*bp(y,60,700)),1.15,-2)),yard,.22,.4),.002,1.2)
+def fitshere():      # it stands: the motor gives one last shake, and in it a hand goes to the brake. Then half a second of nothing (sound.js keeps the trees down)
+    return tail(at_(1.2,(nrm(engineoff()),0,0),(nrm(cut(384701,.22,.12,300,4000,.8,.004,.08)),.24,-15)),near,.05,.06)
+def foilcoin():      # one gold coin on one note of the tune: a finger on foil, and a small round bell under it. Two of them, for the low notes and the high ones
+    return [fade(tail(at_(.9,(modes(((hz(m),1.,9.5),(hz(m)*2.004,.42,10),(hz(m)*3.01,.10,17),(hz(m)*5.4,.04,30)),.85),0,0),(nrm(cut(716438,a,.09,1500,8000,1.,.002,.06)),0,-15)),near,.08,.12),.001,.25) for m,a in((78,3.15),(84,5.65))]
+def oldtruck(L=9.): return unit(even(ring(bp(f(438085,14,14+L+1.5),42,2600),L,1.5),1.,.5))*(1+.10*np.sin(2*np.pi*np.round(3.1*L)/L*T(L)))      # Getz's: old, and it doesn't run on all of them
+def potholed():      # both axles, everything on the shelves, and the back door, which was never shut. Then gold in foil, on the road: it doesn't ring, it patters
+    r=R(1501); L=[(thud(52,.4,14,1502,.3),0,0),(thud(60,.35,16,1503,.3),.24,-3),(nrm(blow(411884,1.0,1.9,.8,120,5200,.92,.5)),.03,-3),(nrm(blow(411884,2.9,3.9,.8,120,4600,1.06,.5)),.31,-6),(nrm(blow(465451,8.3,8.8,.35,90,3600,.9,.18)),.12,-7)]
+    for i in range(22): L.append((nrm(blow(465451,3.4,3.8,.07,900,7000,r.uniform(1.6,2.4),.05)),.42+i*.055+r.uniform(0,.05),-19-i*.45+r.uniform(-3,2)))
+    return fade(tail(at_(2.4,*L),yard,.25,.5),.001,.5)
+def coughs():      # it has had enough: three coughs, further and further apart, a shudder, and steam
+    x=bp(f(827934,3.3,7.),48,4200); n=len(x)/SR; h=fade(noi(3.2,1800,9000,1511),.5,2.2)*np.interp(T(3.2),[0,.6,3.2],[.2,1,.15]); return fade(tail(at_(5.4,(nrm(np.tanh(unit(x)*.6))*np.interp(T(n)[:len(x)],[0,2.6,n],[1,.8,0]),0,0),(nrm(bp(f(508281,.2,1.1),160,4000)),2.7,-14),(nrm(h),2.2,-17)),yard,.22,.45),.02,1.)
+def truckbeep(): return fade(tail(honk(((370.,1.),(311.1,.85)),((0,.11),(.20,.13)),.55,1700,.6,.10,.012,220,4200,.002,.4,seed=1521),yard,.35,.45),.003,.35)      # twice, short, not angry: somebody's on the road
+def woundup():      # a hand, a spring: four turns, and it sets off
+    return fade(tail(at_(1.9,(nrm(bp(f(795489,.28,1.12),500,7500)),0,0),(nrm(blow(468081,1.,1.6,.12,900,8000,1.,.06)),1.2,-11),(nrm(blow(468081,1.4,2.,.12,900,8000,.96,.06)),1.6,-12)),near,.08,.1),.005,.1)
+def ticking(L=8.):      # and it isn't loud. Five to the second, not quite even, as they are
+    o=np.zeros(S(L)); r=R(1531); a=[nrm(cut(468081,q,.10,900,8000,k,.001,.05)) for q,k in((onset(468081,1.,1.5),1.),(onset(468081,1.6,2.1),.93))]
+    for i in range(int(L*5)): x=a[i%2]*(1 if i%2 else .75)*r.uniform(.8,1.1); j=S(i/5+(.012 if i%2 else 0)+abs(r.normal(0,.002))); m=min(len(x),len(o)-j); o[j:j+m]+=x[:m]
+    return o
+def fiveover():      # a little hammer between two little bells. It runs down by itself
+    x=bp(f(468081,10.15,13.6),500,8500); return fade(tail(nrm(np.tanh(unit(x)*.7))*np.interp(T(len(x)/SR),[0,.05,.9,2.2,3.45],[1,1,.7,0,0]),near,.10,.15),.002,.5)
+def boxin():      # a carton on the back seat: springs, and what's in it slides once
+    return [tail(at_(1.1,(nrm(blow(465451,a,a+.5,.35,80,3200,k,.18)),0,0),(thud(76*k,.3,18,1541+j,.1),0,-4),(nrm(cut(716438,b,.30,700,5000,.9,.04,.2)),.10,-15)),near,.10,.14) for j,(a,k,b) in enumerate(((8.3,.85,3.1),(5.9,.92,5.6)))]
+def towerin():      # the cake: eleven storeys, very slowly, and nobody breathes. A board, the sugar roses, and a hand that lets go
+    return tail(at_(1.5,(nrm(blow(465451,.9,1.2,.3,90,2200,.8,.16)),0,0),(thud(64,.4,13,1551,.08),0,-3),(nrm(np.hanning(S(.5))*bp(f(716438,8.2,8.7),900,5000)),.22,-20),(nrm(cut(163164,.42,.4,140,3000,.9,.05,.2)),.55,-14)),near,.10,.14)
+def leaning():      # it's thinking about it: paper lace on paper lace, and wood under it that gives
+    return [fade(tail(at_(.9,(nrm(np.hanning(S(.6))*speed(bp(f(864763,a,a+.75),200,4200),k)[:S(.6)]),0,0),(nrm(np.hanning(S(.35))*bp(f(716438,b,b+.35),1200,5500)),.18,-12)),near,.10,.12),.03,.2) for a,b,k in((5.6,3.2,.8),(10.2,5.5,.88),(15.0,9.,.76))]
+def getsin():      # somebody with an accordion: the seat goes down, the bellows sigh, the door
+    r=R(1561); n=.9; w=noi(n,240,1500,1562)*np.interp(T(n),[0,.25,.6,.9],[0,1,.6,0]); return fade(tail(at_(2.2,(nrm(cut(163164,.42,.5,110,2600,.85,.05,.25)),0,-5),(nrm(w),.25,-12),(nrm(bp(doorshut(),110,3800,1)),1.15,-3)),near,.12,.18),.02,.4)
+def busanswers():      # long, and in two notes; behind it a street
+    return fade(tail(honk(((233.1,1.),(293.7,.9),(349.2,.45)),((0,.18),(.30,.98)),1.2,1500,.7,.03,.03,150,3800,.002,.1,seed=1571),yard,.45,.6),.003,.6)
+def busgoes():      # the air lets go, it pulls itself together, and it's off
+    n=8.; x=bp(f(607820,2.6,2.6+n+.1),42,4500)[:S(n)]; return fade(tail(unit(x)*np.interp(T(n),[0,.6,3.5,n],[.7,1.,.8,.04]),yard,.25,.4),.03,2.)
+def steeldoor():      # a kitchen door flies open and hits the wall
+    return fade(tail(at_(1.8,(nrm(blow(453969,.35,.6,.75,70,6500,1.,.3)),0,-2),(nrm(blow(411884,1.0,1.9,.9,90,5200,.85,.6)),.22,0),(thud(66,.4,14,1581,.1),.22,-5)),hall,.30,.6),.001,.5)
+def kitchenday(L=9.):      # behind it: a fan, pans, plates; nobody one would hear speak
+    fan=noi(L+1.,90,900,1591); fan=ring(fan,L,1.); return unit(fan)*.8+(lambda x: (x[:S(L)]+.6*np.roll(bp(x,300,2600),S(3.7))[:S(L)])*.9)(tail(rec(709057,10.5,L,250,6000,xf=1.,win=.9,k=.6),hall,.5,0))
+def bitten():      # chocolate, and it's a real one: the foil, then teeth
+    return fade(tail(at_(.9,(nrm(np.hanning(S(.3))*bp(f(707340,1.2,1.5),1200,8000)),0,-13),(nrm(blow(707340,7.3,7.9,.22,250,6500,1.,.1)),.22,0)),near,.05,.06),.01,.1)
 # name: (what, LUFS in the file, a loop?, kbit)
 E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
  'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
@@ -406,6 +515,12 @@ E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her
  'leaves':(leaves,-37,1,48),'horn-dent':(horndent,-23,0,48),'horn-park':(hornpark,-20,0,48),'park-back':(parkback,-27,0,48),'kerb':(kerbkiss,-30,0,40),'engine-off':(engineoff,-28,0,40),'one-bird':(onebird,-28,0,56),
  'booth-window':(boothwindow,-31,0,48),'torch':(torch,-33,0,48),'sleeve':(sleeve,-41,0,40),'step-her':(stepher,-36,0,40),'step-lulu':(steplulu,-34,0,40),
  'flat-steps':(flatsteps,-34,0,48),'belt':(belt,-31,0,48),'handbag':(handbag,-34,0,40),'bench-sit':(benchsit,-31,0,48),'car-pulls':(carpulls,-30,0,48),'rain-canopy':(raincanopy,-29,1,48),'rain-bench':(rainbench,-30,1,56),
+ 'hey':(lambda: heys('wwm',6,1301,.013,hall,.2),-24,0,48),'hey-men':(lambda: heys('mmmmw',7,1311,.014,yard,.25),-23,0,48),'hey-all':(lambda: heys('mwwm',22,1321,.020,big,.28),-20,0,56),'cheer':(cheer,-25,0,48),'cheer-all':(cheerbig,-20,0,56),'laugh':(laughs,-29,0,48),'kids':(kids,-28,0,48),'whistle':(whistles,-27,0,48),
+ 'starts-up':(startsup,-29,0,48),'fits':(fitshere,-29,0,40),'foil-coin':(foilcoin,-25,0,48),'truck-old':(oldtruck,-29,1,40),'pothole':(potholed,-22,0,56),'truck-dies':(coughs,-25,0,48),'truck-beep':(truckbeep,-24,0,48),'timer-wind':(woundup,-31,0,40),'timer-tick':(ticking,-46,1,40),'timer-ring':(fiveover,-26,0,48),
+ 'box-in':(boxin,-28,0,40),'tower-in':(towerin,-32,0,40),'tower-lean':(leaning,-35,0,40),'gets-in':(getsin,-29,0,48),'bus-answers':(busanswers,-23,0,48),'bus-goes':(busgoes,-27,0,48),'steel-door':(steeldoor,-22,0,56),'kitchen-day':(kitchenday,-34,1,40),'bite':(bitten,-34,0,40),
+ 'ring-hand':(ringhand,-27,0,40),'stamp':(stamps,-24,0,40),'stamp-run':(allstamp,-23,0,48),'stamp-all':(answer,-19,0,56),'sheet':(sheet,-24,0,48),'popper':(poppers,-22,0,48),'pushed':(pushed,-31,0,40),'ring-doors':(ringdoors,-20,0,56),'flash':(flashes,-27,0,48),'beep':(beeps,-25,0,48),'train':(elevated,-25,0,48),'applause':(applause,-30,0,48),
+ 'bus-held':(busheld,-30,0,40),'foil-bag':(foilbag,-34,0,40),'cake-down':(cakedown,-29,0,40),
+ 'room-full':(full,-30,1,56),'street-full':(outside,-33,1,48),'good-nights':(goodnights,-38,0,40),
  'pat':(pat,-42,0,40),'wet-coat':(wetcoat,-33,0,48),'choc-foil':(chocfoil,-38,0,48),'wool-brush':(woolbrush,-38,0,40),'polish':(polish,-41,1,40)}
 if __name__=='__main__':
     d=_a[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
