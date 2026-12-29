@@ -45,3 +45,4 @@ module.exports = (name, parts) => ({
     t.check("nothing went wrong on the way", t.errors.length === errors0, t.errors.slice(errors0, errors0 + 2).join(" | "));
   },
 });
+module.exports.HANDS = HANDS;      // (five/third.js dances with them)
