@@ -201,7 +201,7 @@ export const JOB = {
         lines: ["Psst. It's Shmulik. From a payphone. Don't ask which one.", "The banks off the next exit? The guard naps 2:15 to 2:45. Every day.",
             "Walk in with something FESTIVE, walk out with the bags. Let it ring and the tip's yours."] },
     caseLines: ["The guard naps from 2:15 to 2:45. It says so ON THE SIGN.", "The vault's on a timer. The timer's a kitchen timer.", "The silent alarm is Bubbe's old hearing aid. It whistles.", "Teller window three: 'BACK IN 5 MIN.' Since 2009."],
-    planAsk: "📝 Bank cased! Pull a cartoon heist? (totally optional — sirens, stars, the works)",
+    planAsk: "📝 You've seen it all. Want to rob the bank, cartoon style? You don't have to. There will be sirens.",
     // how the banks are about her today — her own words, after the casing (job.js › bankHeat)
     calm: ["Nobody's thinking about bank robbers today. Except me.", "Sleepy guard, sleepy street. The getaway's clear both ways. I checked."],
     hot: ["There's a cop at every bank door since last time. One star more, easily. I should give it a few days.", "They doubled the guard. The second one is AWAKE. Better next week."],

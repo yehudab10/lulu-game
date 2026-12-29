@@ -134,7 +134,7 @@ export const ENVELOPE = {
     walk: 1.15, path: 38,           // his walk to his car along the sidewalk
     reach: 1.8,
     charge: "GRAND LARCENY (THE ENVELOPE)",
-    btn: "💼 Lift the fat envelope",
+    btn: "💼 Grab the fat envelope",
     who: "a man with the payroll",
     spotted: ["*that envelope is FAT* …payday at the warehouse.", "Bank. Suit. Envelope the size of a brick."],
     ok: ["*the envelope* {n} 🔥. Oh. Oh my.", "Got it. {n} hot. Walk. Do NOT skip."],
@@ -183,7 +183,7 @@ export const ATM = {
     keyPrice: 120,                   // Velvel's "service key" (clean coins; snaps in the lock after one go)
     charge: "ATM BURGLARY (THE SERVICE HATCH)",
     btn: "🏧 The service hatch",
-    opts: ["👀 Case it", "🔑 The service key", "🪛 Pry the hatch (loud)", "↩️ Not now"],
+    opts: ["👀 Look around first", "🔑 Use the service key", "🪛 Pry the hatch (loud)", "↩️ Not now"],
     keyRow: "🔑 A \"service key\" for an ATM ({price} 💰 — it snaps after one go)",
     keyVelvel: ["*from a coffee can* For the maintenance man. You're the maintenance man now. Congratulations.", "Turn it like you mean it. Then it snaps. They all snap. Don't ask me why."],
     noKey: ["No key. A hairpin won't do this one.", "Velvel sells a 'service key'. Velvel sells everything."],
@@ -219,7 +219,7 @@ export const TRUCK = {
     charge: "ARMORED CAR ROBBERY (A SACK)",
     name: "SCHLEPPER ARMORED",
     btn: "🚚 The truck's back door",
-    opts: ["👀 Case it", "🤫 A sack while he's inside", "📝 A note to the guard", "↩️ Not now"],
+    opts: ["👀 Look around first", "🤫 Grab a sack while he's inside", "📝 Hand the guard a note", "↩️ Not now"],
     spotted: ["*an armoured truck at the bank* …SCHLEPPER ARMORED. That's a lot of schlepping.", "The money truck. On a Tuesday. Of COURSE on a Tuesday."],
     caseIn: ["He's inside with a sack. Six, seven seconds each trip. I counted.", "In, out, in. He hums. He hums the SAME song."],
     caseOut: ["He's right there. With the sacks. And the whistle.", "Not now — he's at the door, counting sacks."],
@@ -251,7 +251,7 @@ export const CAGE = {
     forget: 0.02,                   // the casino forgets slowly (security keeps her photo): − this alert a real day
     charge: "CASINO CAGE ROBBERY (COUNT NIGHT)",
     btn: "🚪 Try the cage's side door",
-    opts: ["👀 Case the cage", "🤫 The count cart (side door)", "🗣️ \"Gaming Commission. Surprise audit.\"", "🃏 Feivel owes the Don", "↩️ Not now"],
+    opts: ["👀 Look around first", "🤫 Sneak in to the money cart", "🗣️ \"Gaming Commission. Surprise audit.\"", "🃏 Ask Feivel. He owes the Don", "↩️ Not now"],
     fatL: ["*through the bars* …stacks. Count night. They're counting it ALL.", "The count cart's out. It's piled like a wedding cake."],
     thinL: ["Change for the slots. Not tonight — the count's another night.", "A float and Mr. Weintraub's crossword. Count night is when it's fat."],
     watched: ["…and a NEW guard by the cage since last time. He doesn't blink.", "…the eye in the sky has a little friend now. Pointed at the cage."],
@@ -266,7 +266,7 @@ export const CAGE = {
     ok: ["{n} 🔥. The house… did NOT win.", "{n} hot. Walk past the slots. Don't touch the slots."],
     eyeL: ["…the eye in the sky saw her face. It never blinks.", "…a camera in the ceiling. It's going to be a very good picture."],
     // 🎰 hot money into chips at the cage (the house edge; the eye in the sky may call it in)
-    chips: { rate: 0.85, eye: 0.3, row: "🎰 Chips for the hot money ({n} → {back} clean, if the eye looks away)",
+    chips: { rate: 0.85, eye: 0.3, row: "🎰 Turn the hot money into chips ({n} → {back} clean, if nobody notices)",
         ok: ["*counts it into chips, then the chips into clean coins* Thank you for playing.", "Chips. Cash out. Lovely evening. Next."],
         no: ["*a phone on the cage's wall rings* …These bills are marked, sweetheart. Evidence.", "*Mr. Weintraub holds a bill to the light* …MARKED. Security!"],
         charge: "MONEY LAUNDERING (CASINO CHIPS)" },
@@ -417,8 +417,8 @@ export const LINES = {
         paper: ["GIVE ME", "THE TILL.", "(Please.)"], duck: "DUCK!", ducked: ["Missed me!", "*ducks* HA!"], clang: ["*CLANG* …my napkin holder.", "*CLANG* Oy, my wrist."],
         lineNote: ["…Is this a robbery? I only want a slice.", "Can he do mine first?", "She said please. That's more than most."],
     },
-    tillBtn: "🧾 Eye the till",
-    caseBtn: "👀 Case the till",
+    tillBtn: "🧾 Look at the till",
+    caseBtn: "👀 Look at the till first",
     case: {
         // {till} = coins in it now, {who} = the keeper, {mood} = how alert he is
         full: ["The till's fat. Dinner rush paid {who}'s rent today.", "The drawer barely shuts. {till}-ish in there."],
@@ -489,7 +489,7 @@ export const LINES = {
     },
     hot: {
         velvelRow: "🧺 Wash the hot money ({n} → {back})",
-        velvel: ["No questions. My cousin has a laundromat. It's a real laundromat. Mostly.", "Hot? I'll cool it. Sixty on the coin. Don't argue, I have a wrench."],
+        velvel: ["No questions. My cousin has a laundromat. It's a real laundromat. Mostly.", "Hot? I'll cool it. Sixty for every hundred. Don't argue, I have a wrench."],
         seized: "🔥 The hot money's evidence now. Gone.",
         claw: "⚖️ The hot money's evidence now — and the court wants {n} more back. Restitution.",
         seenIn: "👗 They're looking for these clothes. Change at a closet and they're looking for somebody else.",
@@ -560,9 +560,9 @@ export const FAM = {
     refuseMax: 2,                   // refusals before the nephews come for the purse
     tip: 1.3,                       // the Capo's tip: the take × this (the family's cut from it)
     crew: 0.12,                     // Big Moishe + Little Moishe: − this from the job's risk
-    opts: ["🐟 Pay the Don's share ({owe} hot)", "🐟 Pay — and let the Don fence the rest ({n} → {back})", "🙅 \"What share?\""],
+    opts: ["🐟 Pay the Don's share ({owe} hot)", "🐟 Pay, and let the Don wash the rest ({n} → {back})", "🙅 \"What share?\""],
     paid: ["*takes the herring tin back* Pleasure doing business. The Don says hello.", "*counts it into the tin* Smart. See? Easy."],
-    fenced: ["*the tin, then an envelope* Clean as a whistle. The Don's whistle.", "Seventy on the coin. Don't spend it all on rugelach."],
+    fenced: ["*the tin, then an envelope* Clean as a whistle. The Don's whistle.", "Seventy for every hundred. Don't spend it all on rugelach."],
     refused: ["*sighs* Wrong answer. The Don will remember. He remembers EVERYTHING.", "No share? Okay. Okay. *writes something in a tiny notebook*"],
     nephews: ["Benny and Mottel, the Don's nephews: \"With interest.\" *they empty her hot purse* *BONK*", "\"You were warned. Twice.\" *Mottel takes the purse, Benny takes the bow off her hair*"],
     planBtn: "📞 Take the job",

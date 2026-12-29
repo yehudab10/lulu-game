@@ -33,7 +33,7 @@ module.exports = {
     if (await g(`!!(ctx.playershops && ctx.playershops.debug && ctx.playershops.debug.HR)`)) {
       await lose();
       let [r, seen] = await hurry(0);
-      t.check(`⚖️ the appeal: the clerk's "try again" with a way round (${(seen[0] && seen[0][2] || []).join(" · ")})`, r === "wait" && /wait/.test(seen[0][2][0]) && /expedite/.test(seen[0][2][1]) && /envelope/.test(seen[0][2][2]));
+      t.check(`⚖️ the appeal: the clerk's "try again" with a way round (${(seen[0] && seen[0][2] || []).join(" · ")})`, r === "wait" && /wait/.test(seen[0][2][0]) && /sooner/.test(seen[0][2][1]) && /envelope/.test(seen[0][2][2]));
       t.check("…‹ I'll wait: nothing spent", await coins() === c0);
       [r] = await hurry(1);
       t.check("📨 expedite: exactly 60, back on the docket", r === "fee" && await coins() === c0 - 60 && await g(`!!${P}.S.met.hearing.filed`));

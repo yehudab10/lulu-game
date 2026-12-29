@@ -42,7 +42,7 @@ module.exports = {
     };
     const way = async re => {
       await g(`(() => { const rt = ${RT}, h = rt.hots.find(x => x.id === "robTill"); rt.lulu.obj.position.set(h.x, 0, h.z + 0.3); return true; })()`); await t.frames(5);
-      const near = await g(`${RT}.near && ${RT}.near.id`); await t.tap(0); await waitOpt(`/Case the till/`, "the till's menu"); if (PICS) await snap("menu"); await pickOpt(re); return near;
+      const near = await g(`${RT}.near && ${RT}.near.id`); await t.tap(0); await waitOpt(`/Look at the till/`, "the till's menu"); if (PICS) await snap("menu"); await pickOpt(re); return near;
     };
     const force = (o) => g(`(Object.assign(${RB}.RB.force, ${JSON.stringify(o)}), true)`);
     const bub = re => t.L(`[...document.querySelectorAll("[class*=bub]")].some(b => ${re}.test(b.textContent))`);

@@ -134,8 +134,8 @@ const days = n => `${n} day${n === 1 ? "" : "s"}`;
 export async function appealDesk(rt, who) {
     const t = T(); if (!t) return;
     const S_ = { person: who, emoji: "🖋️", color: "#6a1b9a" }, need = SHORTEN.appeal.sessions, plan = PLAN.rows("yossel") || [];
-    const opts = t.appealWork >= need ? [`📮 File the appeal · ${SHORTEN.appeal.stamps} 💰 in stamps`, "💬 Talk to Yossel", ...plan, "Not now"] : [`📚 Work on my appeal (${t.appealWork}/${need})`, "💬 Talk to Yossel", ...plan, "Not now"];
-    const i = await rt.choose(who.name, t.appealWork >= need ? "The brief's ready. File it?" : "The law library. Cases, codes, one typewriter. It sticks on the E.", opts, S_);
+    const opts = t.appealWork >= need ? [`📮 Send the appeal · ${SHORTEN.appeal.stamps} 💰 in stamps`, "💬 Talk to Yossel", ...plan, "Not now"] : [`📚 Work on my appeal (${t.appealWork}/${need})`, "💬 Talk to Yossel", ...plan, "Not now"];
+    const i = await rt.choose(who.name, t.appealWork >= need ? "The papers are ready. Ask the judge for less time?" : "The law library. Cases, codes, one typewriter. It sticks on the E.", opts, S_);
     if (i === 1) { await rt.say(who.name, pick(INMATES.yossel.lines), S_); t.talked = t.talked || {}; if (t.talked.yossel !== t.day) { t.talked.yossel = t.day; await bond(rt, "yossel", 1, "talk"); } return; }
     if (i > 1 && i < 2 + plan.length) return PLAN.run && PLAN.run(rt, "yossel", S_, i - 2);
     if (i !== 0) return;
@@ -156,7 +156,7 @@ export async function appealDesk(rt, who) {
 export async function lawyerPhone(rt) {
     const t = T(); if (!t) return;
     const fee = R.lawyerFee(t);
-    const i = await rt.choose("The phone", `Call your lawyer? A motion to cut your time. ${t.lawyer ? "He remembers you. His price went up." : "He bills from the first ring."}`, [`📞 Call · ${fee} 💰`, "Not now"], { emoji: "📞" });
+    const i = await rt.choose("The phone", `Call your lawyer? He can ask the judge for less time. ${t.lawyer ? "He remembers you. His price went up." : "He bills from the first ring."}`, [`📞 Call · ${fee} 💰`, "Not now"], { emoji: "📞" });
     if (i !== 0) return;
     if (!rt.pay(fee)) return rt.say("Your lawyer's office", `"He'll call back when there's a retainer." (${fee} 💰) *click*`, { emoji: "📞" });
     const r = R.lawyerMotion(t, roll("lawyer")); saveSoon(); chipShow(true);

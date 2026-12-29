@@ -31,7 +31,7 @@ export async function mendy() {
             if (a === "drill") { if (Object.keys(LS.stay).length) { await tell("You still have the last one down there. I count three. Get them UP first."); continue; } if (!R.drillOk(LS)) { await tell(DR.need); continue; } await tell(LS.drills ? DR.again : DR.pitch[0]); const j = await choose(MENDY.short, DR.pitch[1], [DR.yes, DR.no], o); if (j !== 0) continue; then = "drill"; return; }
             if (a === "drip") { if (!pay(n => R.fixDrip(SV, n), "fixed")) { await tell(fill(next("poor"), { n: fmt(PRICE.drip) })); continue; } await tell(fill(L.fixed, { n: PRICE.drip })); continue; }
             if (a === "man") {
-                await tell(L.pfReal[0]); const j = await choose(MENDY.short, `Plot four is ${fmt(PRICE.real)} on top. For you. For the shame.`, [`Take plot four · ${fmt(PRICE.real)} 💰`, "I'll keep mine, man and all"], o); if (j !== 0) continue;
+                await tell(L.pfReal[0]); const j = await choose(MENDY.short, `Plot four costs you ${fmt(PRICE.real)} more. A price for you. For the shame.`, [`Take plot four · ${fmt(PRICE.real)} 💰`, "I'll keep mine, man and all"], o); if (j !== 0) continue;
                 if (!pay(n => R.pfeffer(SV, "real", n), "moved")) { await tell(fill(next("poor"), { n: fmt(PRICE.real) })); continue; } await tell(L.pfReal[1]); then = "home"; return;
             }
             if (a === "parts") { await parts(tell, o); continue; }

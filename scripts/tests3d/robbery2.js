@@ -68,7 +68,7 @@ module.exports = {
       await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "robTill"); rt.lulu.obj.position.set(h.x, 0, h.z + 0.35); return true; })()`);
       await t.frames(6);
       await g(`(() => { const rt = __interiors.room; rt.use(rt.hots.find(x => x.id === "robTill")); return true; })()`);
-      t.check("✋ the same till menu (case · sneak · talk · note · not now)", await waitOpt(`/Case the till/`, "the menu") && (await opts()).length === 5);
+      t.check("✋ the same till menu (case · sneak · talk · note · not now)", await waitOpt(`/Look at the till/`, "the menu") && (await opts()).length === 5);
       await pic("bakery-menu");
       await g(`(${RB}.RB.force.roll = false, true)`);
       await pickOpt(`/back to turn/`); await t.until(`!!__interiors.room.mode && __interiors.room.data.robTill.want === 1`, "the play", 8000); await W.fists(t);

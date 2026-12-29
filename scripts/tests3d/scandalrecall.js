@@ -128,8 +128,8 @@ async function body(t) {
   const pet = got ? await B.game(`JSON.parse(JSON.stringify(${RC}.petitions()[0]))`) : null;
   t.check(`B: ONE petition — the mayor's username + her headline (${JSON.stringify(pet)})`, !!pet && pet.n === nameA && pet.h === head.slice(0, 120) && pet.town === "midwood");
   await B.game(`(ctx.phone.openPhone("messages"), true)`); await B.frames(30);
-  const row = await B.L(`[...document.querySelectorAll("#lpApp .lp-row")].filter(b => /Recall Mayor/.test(b.textContent)).length`).catch(() => 0);
-  t.check(`B: 📱 Messages shows the "Recall Mayor …?" row (${row})`, row >= 1);
+  const row = await B.L(`[...document.querySelectorAll("#lpApp .lp-row")].filter(b => /Vote Mayor/.test(b.textContent)).length`).catch(() => 0);
+  t.check(`B: 📱 Messages shows the "Vote Mayor … out?" row (${row})`, row >= 1);
   await B.game(`(ctx.phone.openPhone("messages", { pin: "recall" }), true)`); await B.frames(30);
   const btn = await B.L(`!!document.querySelector("[data-rc]")`);
   t.check("B: inside, one button: ✍️ Sign the petition", btn);

@@ -198,7 +198,7 @@ export const LINES = {
     solid: "There's a paper with it.",
     shaky: "Only a rumor so far.",
     opts: {
-        tip: (fee, solid) => `📰 Give it to Yenta Kvetchman · ${fee} if it checks out${solid ? "" : " · a rumor might not"}`,
+        tip: (fee, solid) => `📰 Give it to Yenta Kvetchman · ${fee} if it's true${solid ? "" : " · a rumor might not be"}`,
         rival: (o, fee, odds) => `💸 Sell it to ${o.rival} · ${fee} · ${odds}`,
         hush: (o, fee, odds) => `🤫 Ask ${o.short} for something to keep quiet · ${fee} · ${odds}`,
         keep: "🤐 Keep it to yourself",
@@ -234,7 +234,7 @@ export const RECALL = {
     checkMin: 5,                 // the mayor's game asks the relay whether she's still in office this often while it runs
     keepH: 48,                   // a voter's petition row stays this many real hours after she last saw the note
     lines: {
-        row: n => `📜 Recall Mayor ${n}?`,
+        row: n => `📜 Vote Mayor ${n} out?`,
         sub: h => h,
         sorry: "She said sorry on KVETCH.",
         amends: "She paid into the Kugel Fund.",
@@ -247,12 +247,12 @@ export const RECALL = {
         later: "The clerk's window is jammed. Try again in a minute.",
         // the mayor hears it coming (a person, never a pop-up)
         secTold: (s, t) => `${s}: "There's a petition going round ${t}. With your name on top. Not the good kind of top."`,
-        yentaTold: t => `Yenta Kvetchman: "Voters in ${t} are passing a recall petition around. Any comment for page one?"`,
-        herRow: t => `📜 A recall petition is going round ${t}.`,
+        yentaTold: t => `Yenta Kvetchman: "Voters in ${t} are signing a paper to get rid of you. Any comment for page one?"`,
+        herRow: t => `📜 People in ${t} are signing to vote you out.`,
         herWay: "Say sorry or make it right before enough people sign.",
         // done
         deputyTold: (d, t) => `${d}: "The petition had enough names. I'm running ${t} for now. Your plant's in a box by the door."`,
-        street: (n, d) => `Did you hear? They recalled Mayor ${n}. ${d} runs things now. He cut a ribbon already.`,
+        street: (n, d) => `Did you hear? They voted Mayor ${n} out. ${d} runs things now. He cut a ribbon already.`,
         deputy: "Deputy Mayor Gold",
     },
 };

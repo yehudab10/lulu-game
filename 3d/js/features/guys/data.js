@@ -82,7 +82,7 @@ export const SAY = {
 /** …and the guy himself, when it wasn't his door. */
 export const VIA = ["I'm not the guy. I'm the guy who has the guy. Talk to {v}.", "Not me. {v}. Don't say I sent you. Say {v}'s OTHER friend sent you.", "For that you need {v}. {v} doesn't know it yet."];
 /** She drops a name: the question, and the ways to say it. */
-export const DROP = { ask: "You could say a name.", row: n => `"${n} sent me."`, no: "‹ Say nothing" };
+export const DROP = { ask: "Do you want to say who sent you?", row: n => `"${n} sent me."`, no: "‹ Say nothing" };
 
 /** He calls. */
 export const RING = {

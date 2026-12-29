@@ -94,7 +94,7 @@ export const DEPOT = { name: "Feldman's Wholesale Depot", emoji: "📦", who: "M
  *  own (same prices, car limit, per-visit limit) — without a shop they wait in her car. Never on Shabbos / Yom Tov. */
 export const RESALE = {
     fee: 30, spot: 0.4, more: 0.2, max: 0.9, ban: 7,
-    opts: { ok: "‹ Okay, okay", cert: n => `🧾 Show him a resale certificate (Shmerel's) · ${n} 💰` },
+    opts: { ok: "‹ Okay, okay", cert: n => `🧾 Show him Shmerel's fake shop license · ${n} 💰` },
     show: "*you slide Shmerel's certificate across the counter. It is still warm from the laminator.*",
     ok: "…'Lulu's Fine Goods, Est. Tuesday.' Hm. Fine. A license is a license. What'll it be?",
     spotted: ["This certificate is for a shop called 'A SHOP'. The stamp is a BOTTLE CAP. Out. And don't come back for a week.", "Shmerel. SHMEREL made this. I can smell the pickles on it. Banned, young lady. A week."],
@@ -105,8 +105,8 @@ export const RESALE = {
 export const APPEAL = {
     fee: 60, env: 20, report: 0.35, more: 0.15, max: 0.85,
     who: "The court clerk", emoji: "🗂️", color: "#4E342E",
-    opts: { wait: "‹ I'll wait", fee: n => `📨 Pay to expedite · ${n} 💰`, env: n => `✉️ Slip the clerk an envelope · ${n} 💰` },
-    feeOk: "Expedited. Stamped, filed, back on the docket. The court thanks you for your… urgency.",
+    opts: { wait: "‹ I'll wait", fee: n => `📨 Pay to go sooner · ${n} 💰`, env: n => `✉️ Slip the clerk an envelope · ${n} 💰` },
+    feeOk: "Done. Stamped, filed, back on the list. The court thanks you for your… urgency.",
     envOk: "*the envelope vanishes into a drawer* …Would you look at that. A slot opened up. Courtroom 2B.",
     envNo: "An ENVELOPE? To a court officer? I'm writing this down. In PEN.",
     charge: "BRIBING A COURT OFFICIAL",
