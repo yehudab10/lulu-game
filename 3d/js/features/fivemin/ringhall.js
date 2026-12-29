@@ -40,7 +40,8 @@ export function enter(id) {
     { const a = 2.36, x = 6.9, z = -4.3; N.bubby = put(FOLK.benchBubby(), x, z, a + PI + 0.25); N.bubby.dine(); N.bseat = [x, z]; }
     // the band: the accordion, and three with something in their hands
     { const y = R.stage[4], z = R.stage[1]; N.acc = put(FOLK.accordion(), -0.4, z + 0.1, 0, y); N.men = [["clarinet", 0, 1.35, 5], ["fiddle", 1, -2.05, 8], ["bass", 2, 2.75, 12]].map(([k, i, x, n]) => { const f = put(FOLK.gent(i), x, z + 0.05, x > 0 ? -0.15 : 0.15, y), g = plays[k](); sc.add(g); g.traverse(o => { if (o.isMesh) { o.castShadow = true; S.set.own(o.geometry, o.material); } }); return { k, f, g, n, u: 0 }; }); }
-    if (withher() && !still) { N.M = FOLK.mirel(); N.M.wear({ coat: false, bag: true }); knit(N.M); put(N.M, -8.0, 3.7, 1.9); N.M.pose("stand", 0); }
+    if (withher() && !still) { N.M = FOLK.mirel(); N.M.wear({ coat: false, bag: true }); knit(N.M); put(N.M, -8.8, 0.8, 1.2);          // (not behind the cake)
+         N.M.pose("stand", 0); }
     N.crowd = new Crowd({ n: 40, near: low ? 6 : 20, shadow: !low }); N.lads = new Crowd({ n: 12, near: 4, men: true, shadow: false }); sc.add(N.crowd.group, N.lads.group); N.more = Array.from({ length: GO.most - 14 }, (_, i) => { const u = (i * 2.399 + 0.4) % (2 * PI), a = Math.abs(u - PI) < 0.65 ? u + (u < PI ? -0.75 : 0.75) : u, [x, z] = on(a, 1.34); return { name: "m" + i, a, x, z: Math.max(-6.2, z), h: a + PI, ox: 0, oz: 0, w: 0, in: false, look: i }; });
     if (still) last(); else { if (N.M && facts().rg) goingOn(facts().rg); N.th.lay([[-14, 0, 2.2]]); for (let x = -13.6; x < N.p.x; x += 0.3) N.th.go(x, 0, lerp(2.2, N.p.z, cl((x + 12) / 2))); N.band.at("hall"); N.band.hands(0); S.dusk(0); }
     A.setMusic(null); setState("smRing");
@@ -74,8 +75,8 @@ function goingOn(n) { N.lin = 1; N.loose = true; N.lw = 0; N.A = 0; N.spin = 2.3
 function news(what) { N.log.push([+N.t.toFixed(1), what]); }
 const once = (k, f) => { if (!N.done.has(k)) { N.done.add(k); f && f(); return true; } return false; }, said = id => talk.log.indexOf(id, N.log0) >= 0, phase = k => { N.phase = k; N.ht = 0; news(k); };
 const go = (dt, to, v) => { const da = wrap(to - N.h); N.w = lerp(N.w, cl(da * 4.4, -GO.turn, GO.turn), tau(dt, 12)); N.h = wrap(N.h + N.w * dt); N.v = lerp(N.v, v, tau(dt, 5)); N.p.x += Math.sin(N.h) * N.v * dt; N.p.z += Math.cos(N.h) * N.v * dt; };
-/** She stays on the floor: along its edge, never into a table. */
-function edge(k = 1) { const p = N.p, a = R.floor[0] * k, b = R.floor[1] * k, q = Math.hypot(p.x / a, p.z / b); if (q > 1 && !(p.x < -5 && Math.abs(p.z - 2.4) < 1.5)) { p.x /= q; p.z /= q; } if (p.x < -10.6 && N.phase !== "out") p.x = -10.6; }
+/** She stays on the floor: along its edge, never into a table. Whoever heads for the door comes round the tables to it. */
+function edge(k = 1) { const p = N.p, a = R.floor[0] * k, b = R.floor[1] * k, q = Math.hypot(p.x / a, p.z / b); if (q > 1 && !(p.x < -5 && Math.abs(p.z - 2.4) < 1.5)) { p.x /= q; p.z /= q; if (p.x < -3 && !N.M && N.v > 0.5 && Math.abs(wrap(N.h - Math.atan2(-10.5 - p.x, 2.2 - p.z))) < (N.loose ? 1.0 : 0.6)) { const e = Math.atan2(p.x / a, p.z / b), w = Math.atan2(-5.4 / a, 2.4 / b), d = cl(wrap(w - e), -0.4, 0.4) * N.v * 0.02; p.x = Math.sin(e + d) * a; p.z = Math.cos(e + d) * b; } } if (p.x < -10.6 && N.phase !== "out") p.x = -10.6; }
 /** the stick, as one sees the room */
 const stick = () => { const x = input.moveX || 0, y = -(input.moveY || 0), l = Math.min(1, Math.hypot(x, y)); return l > 0.25 ? { l, a: Math.atan2(x, -y) } : null; };
 /** by itself: round the floor, a little inside the hands that are held out */
