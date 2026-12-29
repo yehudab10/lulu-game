@@ -12,7 +12,7 @@ import { ensureModels, models, registerModels, cloneWithColors } from "../../mod
 import { SKINS } from "../../car.js";
 import * as talk from "./talk.js";
 import { fade } from "./stage.js";
-import { cue } from "./night.js";
+import { cue, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import { NOISE, END, skyOf, rainOf, boltOf, flick } from "./storm.js";
@@ -125,7 +125,8 @@ function tick(dt, Pr) {
     const Z = G.car - 1.5, on = N.phase === "straps" || N.phase === "bye" || N.phase === "in"; if (N.phase === "tip") { const a = ease(N.u / 0.45), b = ease((N.u - 0.45) / 0.55); T.position.set(0, lerp(a * 0.34, 0.98, b), lerp(N.z + a * 0.12, Z, b)); T.rotation.set(-0.5 * a * (1 - b), 0, 0); } else if (on) { if (N.drop > 0) N.drop -= dt; T.position.set(0, 0.98, Z); T.rotation.set(0, 0, 0); N.S.car.position.y = N.drop > 0 ? -Math.sin(N.drop * 18) * 0.035 : 0; } else { const w = N.phase === "haul" ? N.v / HAUL.v : N.alone ? 0.4 : 0; T.position.set(Math.sin(N.z * 7.5) * 0.02 * w, 0.03 + Math.abs(Math.sin(N.z * 7.5)) * 0.07 * w, N.z); T.rotation.set(0, Math.sin(N.z * 7.5) * 0.035 * w, Math.cos(N.z * 7.5) * 0.03 * w); }
     if (N.phase === "in" && N.away == null && N.ht > 0) S.car.position.y = 0;
     people(dt, lw, bw); if (!N) return; if (N.phase === "in") leave(dt); else view(dt); S.update(dt); if (!N) return;
-    HUD.prompt(ctx.paused || N.phase === "in" ? "" : N.near ? glyph("interact") : N.phase === "talk" && N.idle > 2.2 && N.idle < 3.6 ? glyph("move") : "");
+    if (N.near && !ctx.paused && N.phase !== "in") promptAt(glyph("interact"), N.phase === "bye" ? _a.set(-0.95, 1.05, G.car + 0.2) : _a.copy(N.T.position).add(_b.set(N.phase === "straps" ? -0.62 : N.phase === "talk" ? 0.3 : -0.5, N.phase === "straps" ? 0.75 : 0.3, N.phase === "straps" ? (N.n ? 0.25 : -0.2) : 0.42)), S.set.camera, 0);
+    else HUD.prompt(ctx.paused || N.phase === "in" ? "" : N.near ? glyph("interact") : N.phase === "talk" && N.idle > 2.2 && N.idle < 3.6 ? glyph("move") : "");
 }
 function people(dt, lw, bw) {
     const S = N.S, L = N.L, B = N.B, T = N.T, who = talk.speaking(), z = T.position.z, ph = N.phase, Z = G.car - 1.5, on = ph === "straps" || ph === "bye" || ph === "in";

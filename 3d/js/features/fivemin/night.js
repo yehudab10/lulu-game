@@ -29,6 +29,9 @@ const CHAT = { fraidy: ["frgo", "frwhat", "frweather"], bathrobe: ["cat"], leibi
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** A PLACE FOR A SOUND: `home.…`. Whoever makes the story's sounds answers to these names (ctx.five.cue = (name, …) => true); until then something small stands in. */
 export function cue(name, rest, ...a) { if (hear(name, ...a)) return; if (rest) rest(); }
+/** The prompt goes to the thing itself: what the hand is for is what it hangs on (world point v; dy: pixels below it). */
+export function promptAt(html, v, cam, dy = 30) { HUD.prompt(html); if (!html) return; const el = document.querySelector("#hud .prompt, .prompt"); if (!el) return; el.style.transform = "none"; el.style.animation = "none"; const r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || 1) || 1; _pr.copy(v).project(cam); const w = innerWidth, h = innerHeight, x = Math.max(r.width / 2 + 10, Math.min(w - r.width / 2 - 10, (_pr.x + 1) / 2 * w)), y = Math.max(90, Math.min(h * 0.8, (1 - _pr.y) / 2 * h + dy)); el.style.transform = `translate(${((x - r.left - r.width / 2) / k).toFixed(1)}px,${((y - r.top - r.height / 2) / k).toFixed(1)}px)`; }
+const _pr = new THREE.Vector3();
 let N = null;
 export const night = { get on() { return !!N; }, get st() { return N; } };
 
