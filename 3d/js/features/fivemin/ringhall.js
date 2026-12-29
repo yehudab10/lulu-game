@@ -59,7 +59,6 @@ const plays = {
     fiddle: () => { const g = new THREE.Group(), w = "#9a4a22", b = (r, z, s = 1) => { const q = P.cyl(r, r, 0.045, w, 0, 0, z, 18); q.scale.x = s; return q; }; g.add(b(0.092, 0.05), b(0.068, 0.17), P.box(0.030, 0.022, 0.26, "#2a1a14", 0, 0.024, 0.36), P.box(0.05, 0.03, 0.05, "#2a1a14", 0, 0.01, 0.50)); g.bow = P.box(0.010, 0.010, 0.62, "#e8d5b0"); g.add(g.bow); return g; },
     bass: () => { const g = new THREE.Group(), w = "#8a4420", b = (r, y, h) => { const q = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), P.M(w, { roughness: 0.4 })); q.scale.set(1, h, 0.42); q.position.y = y; return q; }; g.add(b(0.31, 0.42, 1.0), b(0.23, 0.86, 0.95), P.box(0.055, 0.86, 0.05, "#2a1a14", 0, 1.36, 0.05), P.box(0.08, 0.16, 0.08, "#2a1a14", 0, 1.84, 0.03)); for (let i = 0; i < 4; i++) g.add(P.box(0.005, 1.35, 0.005, "#f1e6c8", -0.018 + i * 0.012, 1.08, 0.150)); return g; },
 };
-export const now = () => N;
 const M_ = () => N.M; export const left = () => !!N && !!N.left;
 function news(what) { N.log.push([+N.t.toFixed(1), what]); }
 const once = (k, f) => { if (!N.done.has(k)) { N.done.add(k); f && f(); return true; } return false; }, said = id => talk.log.indexOf(id, N.log0) >= 0, phase = k => { N.phase = k; N.ht = 0; news(k); };
