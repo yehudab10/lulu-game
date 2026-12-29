@@ -3,7 +3,7 @@
 const DRIVE = `(() => { const L3 = window.__lulu3d, ctx = L3.ctx, P = window.__pad; if (window.__drv) return; window.__drv = { on: false, d: -1.9, v: 27, stopAt: null, steer: null };
   const p = {}, wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }, cl = (x, a) => Math.max(-a, Math.min(a, x));
   const loop = () => { const D = window.__drv, c = ctx.car; if (D.on && L3.state === "playing") { const n = ctx.world.highway.nearest(c.pos.x, c.pos.z, c.s, {}); const h = ctx.world.highway.at(n.s - 9, p).h + Math.PI - cl((n.d - D.d) * 0.05, 0.4); P.axes[0] = cl(wrap(c.h - h) * 3.2, 1);
-      let v = D.v; if (D.stopAt != null) { const g = n.s - D.stopAt; v = g < 0.5 ? 0 : Math.min(D.v, Math.sqrt(2 * 7 * g)); } const e = v - c.vF; __btn(7, v > 0.4 && e > 0 ? Math.min(1, 0.25 + e * 0.3) : 0); __btn(6, e < -1 || v === 0 && c.vF > 0.3 ? Math.min(1, -e * 0.25 + 0.2) : 0); }
+      let v = D.v; if (D.mirel) D.stopAt = ctx.five.stage.world.ms + D.mirel; if (D.stopAt != null) { const g = n.s - D.stopAt; v = g < 0.5 ? 0 : Math.min(D.v, Math.sqrt(2 * 7 * g)); } const e = v - c.vF; __btn(7, v > 0.4 && e > 0 ? Math.min(1, 0.25 + e * 0.3) : 0); __btn(6, e < -1 || v === 0 && c.vF > 0.3 ? Math.min(1, -e * 0.25 + 0.2) : 0); }
     requestAnimationFrame(loop); }; loop(); })()`;
 module.exports = {
   name: "fivemin", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "blue", luluHair: "#222222" }, save3d: { settings: { quality: "low" } },
@@ -19,7 +19,7 @@ module.exports = {
     const open = async () => { await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); const ok = await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "its own page opens", 120000); await t.L(DRIVE); return ok; };
     const said = () => g(`${F}.talk.log.join(" ")`), beat = () => g(`${F}.S.beat`), drv = o => t.L(`Object.assign(window.__drv, ${JSON.stringify(o)})`);
     if (!await open()) return;
-    const page = await t.L("document.title + ' ' + document.body.innerText"); t.check("nothing gives the name away before the bench", !/five|minutes/i.test(page), page.slice(0, 90)); await t.shot("0-title");
+    const page = await t.L("document.title + ' ' + document.body.innerText"); t.check("nothing gives the name away before the bench", !/five|minutes/i.test(page), page.slice(0, 90));
 
     /** The tower, from the bottom step to the light. `lazy`: wrong tries first. */
     const climb = async lazy => {
@@ -57,12 +57,12 @@ module.exports = {
     };
 
     if (want("play") || want("reload")) {
-      await t.shot("0-title"); await t.click(/begin/i); await t.until(`__lulu3d.state === "playing"`, "it begins on the road", 20000);
-      const w = await g(`({ n: ctx.atmos.night, w: ctx.atmos.weather, coins: [...ctx.world.activeChunks()].reduce((a, c) => a + c.coins.length, 0), cars: ctx.traffic.cars.length, load: !!${F}.stage.world.load })`); t.check("night, rain, no coins, nobody on the road, the bulb on the trunk", w.n === 1 && w.w === "rain" && !w.coins && !w.cars && w.load, JSON.stringify(w)); await t.frames(20); await t.shot("1-road");
-      await drv({ on: true, stopAt: 17575, d: -4.6 }); if (process.env.DBG) for (let i = 0; i < 12; i++) { await t.frames(60); console.log(JSON.stringify(await g(`[ctx.car.s, ctx.car.d, ctx.car.vF, ctx.car.h, __pad.axes[0], __pad.buttons[7].value, __pad.buttons[6].value, L3.state, ctx.paused, ${F}.stage.world.ms, ${F}.talk.log.join()]`))); } if (!await t.until(`${F_()}.S.beat === "hitch"`, "somebody on the white line; Lulu stops", 90000)) return; await t.shot("2-mirel"); await t.L("(__btn(6, 0), __btn(7, 0), window.__drv.on = false)");
-      if (!await t.until(`${F_()}.S.beat === "ride"`, "they talk and she gets in", 60000)) return; await t.frames(60); await t.shot("3-ride");
+      await t.frames(60); await t.shot("0-title"); await t.click(/begin/i); await t.until(`__lulu3d.state === "playing"`, "it begins on the road", 20000);
+      const w = await g(`({ n: ctx.atmos.night, w: ctx.atmos.weather, coins: [...ctx.world.activeChunks()].reduce((a, c) => a + (c.coinMesh && c.coinMesh.visible ? c.coins.length : 0), 0), cars: ctx.traffic.cars.length, load: !!${F}.stage.world.load })`); t.check("night, rain, no coins, nobody on the road, the bulb on the trunk", w.n === 1 && w.w === "rain" && !w.coins && !w.cars && w.load, JSON.stringify(w)); await t.frames(20); await t.shot("1-road");
+      await drv({ on: true, mirel: 16, d: -4.6 }); if (!await t.until(`${F_()}.S.beat === "hitch"`, "somebody on the white line; Lulu stops", 90000)) return; await t.shot("2-mirel"); await t.L("(__btn(6, 0), __btn(7, 0), window.__drv.on = false)");
+      if (!await t.until(`${F_()}.S.beat === "ride"`, "they talk and she gets in", 60000)) { console.log(JSON.stringify(await g(`[${F}.S, ${F}.talk.log.join(), ${F}.stage.world.mode, ctx.car.s, ${F}.stage.world.ms, ${F}.stage.world.hold, (${F}.stage.world.path||[]).length, ctx.car.speed, ctx.paused, ${F}.run && ${F}.run.waits.size]`))); await t.shot("2-stuck"); return; } await t.frames(60); await t.shot("3-ride");
       if (want("reload")) { await t.page.reload(); await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "a reload in the middle", 120000); await t.L(DRIVE); await t.click(/go on/i); await t.until(`__lulu3d.state === "playing"`, "Go on: the same beat again", 20000); t.check("…with Mirel in the car and the bulb behind", await g(`${F}.stage.world.mode === "car" && !!${F}.stage.world.load && ${F}.S.beat === "ride"`)); }
-      await drv({ on: true, stopAt: null, d: -1.9, v: 30 }); await t.until(`__lulu3d.ctx.car.s < 15600`, "the board that faces Midwood", 120000); await t.shot("3-board"); await drv({ stopAt: 15070, d: -2.2, v: 24 }); await t.until(`__lulu3d.ctx.car.s < 15075 && __lulu3d.ctx.car.speed < 0.5`, "she stops at the light", 60000);
+      await drv({ on: true, mirel: 0, stopAt: null, d: -1.9, v: 30 }); await t.until(`__lulu3d.ctx.car.s < 15600`, "the board that faces Midwood", 120000); await t.shot("3-board"); await drv({ stopAt: 15070, d: -2.2, v: 24 }); await t.until(`__lulu3d.ctx.car.s < 15075 && __lulu3d.ctx.car.speed < 0.5`, "she stops at the light", 60000);
       const s1 = await said(); await t.until(`${F_()}.talk.log.includes("watchroad")`, "everything is said before the tower", 40000); console.log("    said on arrival: " + s1.split(" ").slice(-3)); await drv({ on: false }); await t.L("(__btn(6, 0), __btn(7, 0), __pad.axes[0] = 0)"); await t.shot("3-arrived");
       await g("ctx.foot.exitCar()"); await t.until(`__lulu3d.state === "footRun"`, "out", 9000); await t.until(`${F_()}.S.beat === "foot"`, "the tower's beat", 9000); await toFoot(); if (!await intoTower() || !await climb(true)) return; await ending();
       t.check("each line once, in order", /huh honkat|huh oneam/.test(await said()) || want("reload"), (await said()).slice(0, 200));
