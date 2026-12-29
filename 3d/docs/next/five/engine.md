@@ -18,7 +18,7 @@
 
 **So: the page.** `features/fivemin/cast.js` lists who is in it. A chapter adds a line for what it plays with (City Hall: +0.5 MB of source). A second lock, `quiet.js`, lets only named features start anything by themselves.
 
-Not loaded: friends, voice, other players, police, regular calls, events, shops, Israel, Dina's mode, Shabbos, seasons. The story has its own Tuesday in March, whatever today is. What still talks is the small talk of the loaded features: Ima calls from the porch, Lulu remarks on the storm. I silence those one by one.
+Not loaded: friends, voice, other players, police, regular calls, events, shops, Israel, Dina's mode, Shabbos, seasons. The story has its own late-spring weekdays, whatever today is. What still talks is the small talk of the loaded features: Ima calls from the porch, Lulu remarks on the storm. I silence those one by one.
 
 ## 2. A chapter is data
 
@@ -83,7 +83,7 @@ A chapter is a list of beats. Every spoken line is in one lines file, so words c
 4. **Many rooms.** Each costs one to two days until it looks finished. Old Feldstein's flat could be played at its door.
 5. **Two stagings of one big scene.** Different lines are cheap, different stagings aren't. `came` should mostly change words. The two endings are worth their price.
 
-**The way there.** From Midwood the lighthouse is **11.5 km ahead or 4.5 km back**, and the ramp leads ahead: about 5 minutes at 85 mph against 2. I'll build the short way: that night the road ahead is under water, a barrier with a lamp stands there, and she drives back round. That's also the side the hand-painted board faces, and Mirel's "It's a circle. There's another way?" fits.
+**The way there.** From Midwood the lighthouse is **11.5 km ahead or 4.5 km back**, and the ramp leads ahead: about 5 minutes at 85 mph against 2. I'll build the short way: that night a big tree lies across the road ahead, with a barrier and a lamp, and she drives back round. That's also the side the hand-painted board faces, and Mirel's "It's a circle. There's another way?" fits.
 
 **The sea** SEA_HERE The story starts Midwood one lap further on (exit at metre 19,600 instead of 3,600). From there the whole way back past the light has its sea, and so has the bright drive in 1.1. Whoever insists on a full circle at night is set back a lap where nobody can see it.
 
