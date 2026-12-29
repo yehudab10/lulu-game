@@ -4,6 +4,7 @@ import * as kitchen from "./kitchen.js";
 import * as puddle from "./puddle.js";
 import * as doors from "./doors.js";
 import * as second from "./second.js";
+import * as parking from "./parking.js";
 /** How far it goes for now: after this beat it ends, quietly (index.js › over). The ones behind it can be played by name (tests), and whoever has got this far goes on from here once it says a later one. null = to the end of the chapter. */
 export const UPTO = "ima";      // (2.3 is missing: 2.3 and 2.4 open together)
 export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
@@ -20,11 +21,12 @@ export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     ...doors.BEATS,
     // 2.5 · the second dish
     second.BEAT,
-    // 2.6 · Ocean Parkway
+    // 2.6 · here you can always park
+    parking.BEAT,
 ] };
-export const COND = { ...out.COND, ...puddle.COND, ...kitchen.COND, ...doors.COND, ...second.COND };
-export const ACT = { ...out.ACT, ...puddle.ACT, ...kitchen.ACT, ...doors.ACT, ...second.ACT };
+export const COND = { ...out.COND, ...puddle.COND, ...kitchen.COND, ...doors.COND, ...second.COND, ...parking.COND };
+export const ACT = { ...out.ACT, ...puddle.ACT, ...kitchen.ACT, ...doors.ACT, ...second.ACT, ...parking.ACT };
 /** Places in the regular world a beat can be set in: from: { place: … } (stage.js › setup) */
-export const PLACES = { town: out, puddle };
+export const PLACES = { town: out, puddle, parkway: parking };
 /** Rooms of their own: from: { set: … } */
 export const SETS = { kitchen, ...doors.SETS, second };

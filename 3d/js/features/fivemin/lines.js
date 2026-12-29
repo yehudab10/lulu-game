@@ -229,7 +229,15 @@ export const SAY = {
     dontknow: ["bubbe", "I don't know this woman."],
     myearrings: ["mirel", "She's wearing my earrings."],
     goaround: ["mirel", "No, go back. Go around."],
-    // 2.6 Ocean Parkway
+    // 2.6 here you can always park
+    sheknows: ["lulu", "She knows you. She obviously knows you."],
+    makearight: ["mirel", "Make a right."],
+    goingback: ["lulu", "I'm going back there. I'm going to ask her."],
+    herlunch: ["mirel", "Not now. Let her have her lunch."],
+    sitdown: ["mirel", "I'd like to sit down. On something that doesn't move."],
+    canpark: ["mirel", "There. You can always park there."],
+    neverspot: ["lulu", "I never get a spot here. NEVER. Not once!"],
+    passedagain: ["mirel", "There. By the bench. You passed it again."],
 };
 /** What the hand says it does. */
 export const DO = { strap: "Undo the strap", hook: "Hook it on", old: "Take out the old one" };
