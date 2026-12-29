@@ -343,6 +343,10 @@ export const TALES = [
     // 🧂 📄 (ci/il-sea)
     e("onpaperKeys", "onpaper:keys", () => true, 2, "got the keys to a flat from a contractor, on a weekday", {
         street: ["You got KEYS? From a contractor? Actual keys? Show me. No, show me SLOWLY."], ima: ["My daughter has an apartment in Tel Aviv! On the sixth floor! I told the whole bakery. How many bedrooms? For guests. For me."] }),
+    // 🏢 (features/apartments: whoever could buy the cheapest one and has no home of her own hears of it, once)
+    e("parkwayArms", "apartments:cheap", () => true, 2, "should look at the building on Ocean Parkway", {
+        ima: ["The Parkway Arms has apartments from {n}. With an elevator! I'm not saying move out. I'm saying I looked."], street: ["You still live with your mother? The Parkway Arms has little apartments from {n}. And an elevator. Just saying."],
+        any: ["The Parkway Arms on Ocean Parkway has little apartments from {n} coins. My cousin looked at one. He's still looking."] }, { v: x => ({ n: gelt(x.n) }) }),
     e("onpaperGone", "onpaper:gone", () => true, 1, "bought an apartment from a man who never came back", {
         street: ["The contractor went to a meeting? My brother-in-law is ALSO waiting for that meeting."], ima: ["He took his CHAIR? Lulu. When they take the chair, it's over."] }),
     e("deadseaEyes", "deadsea:sting", x => x.ev === "out", 1, "got the Dead Sea in {her} eyes", {

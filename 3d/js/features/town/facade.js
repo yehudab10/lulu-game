@@ -34,7 +34,7 @@ export function facadeTier(tier) { FAC.on.value = OFF || tier === "low" ? 0 : 1;
 
 // ── which surface a model part is ─────────────────────────────────────────
 const SIDING_KEYS = /^(town_duplex|town_townhouses|house)$/;
-const BRICK_KEYS = /^(town_mw_rowhouse|town_mw_apts|town_mw_store|town_mw_bakery)$/;
+const BRICK_KEYS = /^(town_mw_rowhouse|town_mw_apts|town_mw_store|town_mw_bakery|apt_tower)$/;
 const STUCCO_KEYS = /^(town_shop|town_pizza)$/;
 const brickish = c => c.r > 0.32 && c.r < 0.82 && c.r > c.g * 1.35 && c.r > c.b * 1.4;
 /** → a FC class (0 = plain) for material `name` of model `key`, tinted `col` (THREE.Color). */
