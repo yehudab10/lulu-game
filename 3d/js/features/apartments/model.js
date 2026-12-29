@@ -28,7 +28,7 @@ const COLS = Array.from({ length: 12 }, (_, i) => -10.45 + i * 1.9), SIDES = [-5
 function build() {
     const G = new THREE.Group(); G.name = "ParkwayArms"; const B = bag(), { hw, hd, base } = SIZE;
     const wall = mat("Walls", "#AD6049"), stone = mat("Limestone", "#D9CFBC"), win = mat("Window", "#8FB8CC", { roughness: 0.3 }), iron = mat("Iron", "#2C3033"),
-        glass = mat("GlassDoor", "#3E4A52", { roughness: 0.15 }), awn = mat("Canopy", "#1B4A35"), brass = mat("AptBrass", "#C9A24A"), ac = mat("ACUnit", "#D5D8DA"), wood = mat("TankWood", "#6D4C41"), cone = mat("TankRoof", "#3E2723"), tar = mat("AptTar", "#5C5A57");
+        glass = mat("ShopWindow", "#9DB9C4", { roughness: 0.2 }), globe = mat("Globe", "#FFF1CC"), awn = mat("Canopy", "#1B4A35"), brass = mat("AptBrass", "#C9A24A"), ac = mat("ACUnit", "#D5D8DA"), wood = mat("TankWood", "#6D4C41"), cone = mat("TankRoof", "#3E2723"), tar = mat("AptTar", "#5C5A57");
     const F = floorList(), H = roofOf(F.length), up = SIZE.sill + SIZE.win[1] / 2;
     // the body: brick over a limestone foot; brick piers that run all the way up; a stone course every few floors
     B.box(wall, hw * 2, H, hd * 2, 0, H / 2, 0); B.box(stone, hw * 2 + 0.2, base - 0.5, hd * 2 + 0.2, 0, (base - 0.5) / 2, 0); B.box(stone, hw * 2 + 0.5, 0.28, hd * 2 + 0.5, 0, base - 0.4, 0);
@@ -50,7 +50,7 @@ function build() {
     // the fire escape: a landing a floor, its rail, the ladder down
     for (const f of F.slice(1)) { const y = heightOf(f) + 0.35, z = hd + 0.62, x = 7.6, s = storey(f) % 2 ? 1 : -1; B.box(iron, 4.3, 0.07, 1.0, x, y, z); B.box(iron, 4.3, 0.05, 0.05, x, y + 0.85, z + 0.48); for (const e of [-1, 0, 1]) B.box(iron, 0.05, 0.85, 0.05, x + e * 2.1, y + 0.43, z + 0.48); B.box(iron, 0.42, 3.0, 0.05, x + s * 0.4, y - 1.4, z - 0.1, 0, s * 0.45); }
     // the door: brass and glass, two lamps, the awning on its posts over a runner
-    B.box(stone, 5.0, 3.5, 0.4, 0, 1.75, hd + 0.2); B.box(brass, 2.9, 2.75, 0.1, 0, 1.4, hd + 0.42); for (const s of [-1, 1]) { B.box(glass, 1.22, 2.3, 0.06, s * 0.66, 1.45, hd + 0.47); B.box(brass, 0.05, 0.7, 0.08, s * 0.13, 1.3, hd + 0.54); B.box(iron, 0.26, 0.5, 0.26, s * 2.0, 2.35, hd + 0.52); }
+    B.box(stone, 5.0, 3.5, 0.4, 0, 1.75, hd + 0.2); B.box(brass, 2.9, 2.75, 0.1, 0, 1.4, hd + 0.42); for (const s of [-1, 1]) { B.pane(glass, 1.22, 2.3, s * 0.66, 1.45, hd + 0.49); B.box(brass, 0.05, 0.7, 0.08, s * 0.13, 1.3, hd + 0.54); B.box(iron, 0.12, 0.12, 0.3, s * 2.0, 2.3, hd + 0.52); B.box(globe, 0.28, 0.4, 0.28, s * 2.0, 2.55, hd + 0.62); }
     B.box(awn, 3.6, 0.12, 2.9, 0, 3.42, hd + 1.7, 0.05); B.box(awn, 3.6, 0.62, 0.08, 0, 3.1, hd + 3.12); for (const s of [-1, 1]) { B.box(awn, 0.08, 0.4, 2.8, s * 1.78, 3.2, hd + 1.7); B.box(brass, 0.08, 3.0, 0.08, s * 1.7, 1.5, hd + 3.0); }
     B.box(mat("AptRunner", "#7C2430"), 2.2, 0.03, 3.2, 0, 0.03, hd + 1.9);
     // the roof: the elevator's shed, the water tower, and the penthouse with its hedge
