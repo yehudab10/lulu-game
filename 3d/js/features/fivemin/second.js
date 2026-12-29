@@ -12,6 +12,7 @@ import { cue, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import * as D from "./dish.js";
+import { fetchHome } from "./ears.js";
 
 /** Where the car comes to stand (her side of it under the window), how far from the kerb · metres a second: by itself, at most, at the window · seconds: until Lulu reaches out by herself; only the engine; until the car goes by itself; until it's black. */
 export const SEC = { stop: 56.42, at: -1.75, start: 1.6, roll: 4.1, most: 6.6, creep: 1.1, alone: 3.4, quiet: 4, goes: 6, dark: 2.8 };
@@ -19,7 +20,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k)
 const V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3(), _q = new THREE.Quaternion();
 let N = null;
 export const second = { get on() { return !!N; }, get st() { return N; } };
-export const need = () => Promise.all([D.need(), F.mirelReady()]);
+export const need = () => { fetchHome("second"); return Promise.all([D.need(), F.mirelReady()]); };
 
 // ── what 1.2 didn't need: a window that shuts, a blind, a dish that has fallen ──
 /** The lower half of the window: k = 0 up (as always), 1 down. */
@@ -87,11 +88,12 @@ function tick(dt, Pr) {
         tx = SEC.at; want = d > 0.05 ? Math.min(SEC.creep, 0.18 + d * 0.8) : 0; if (N.took == null) { if (N.ht > 0.55 && d < 1.9) { N.near = "dish"; if (use || N.ht > SEC.alone && d < 0.6) { N.took = N.t; N.near = null; } } } else if (N.t - N.took > 0.42) { N.phase = "held"; N.ht = 0; N.hot = true; cue("dish.foil", () => noise(0.12, 0.04, 3200)); rumble(0.25, 0.4, 130); }
     } else if (ph === "held") {      // she pulls. It doesn't come
         want = d > 0.4 ? 0.7 : 0; tx = SEC.at; if (N.tug > 0) { N.tug += dt / 0.8; if (N.tug >= 1) N.tug = 0; } else if (N.ht > 0.35 && !N.hello) { N.near = "dish"; if (use) { N.tug = 0.001; N.near = null; cue("dish.tug", () => noise(0.1, 0.05, 1900), 1); rumble(0.12, 0.25, 120); } }
-    } else if (ph === "road") { want = 0; if (N.hush != null && N.t - N.hush > SEC.quiet) { N.free = true; if (gas > 0.3 || N.t - N.hush > SEC.quiet + SEC.goes) { N.phase = "off"; N.ht = 0; } } }
+    } else if (ph === "road") { want = 0; if (N.hush != null && N.t - N.hush > SEC.quiet) { if (!N.free) { N.free = true; S.snd.stop(); } if (gas > 0.3 || N.t - N.hush > SEC.quiet + SEC.goes) { N.phase = "off"; N.ht = 0; } } }
     else { want = N.ht < 1.1 ? 1.1 : lerp(4.2, 7, gas); tx = -0.7; if (N.z > SEC.stop + 9 && !N.black) { N.black = true; const n = N; N.dk = N.t; n.wait = true; } if (N.wait && N.t - N.dk > SEC.dark) { N.wait = false; fade(1, 1.6).then(() => { if (N) N.gone = true; }); } }
     N.v = lerp(N.v, want, tau(dt, want < N.v ? 3.4 : 1.6)); if (want === 0 && N.v < 0.06) N.v = 0; N.z += N.v * dt;
     if (tx == null) N.vx = lerp(N.vx, -sx * (1.2 + N.v * 0.34), tau(dt, 6)); else N.vx = lerp(N.vx, clamp((tx - N.x) * 1.5, -2.2, 2.2) * Math.min(1, N.v / 2), tau(dt, 5)); N.x = clamp(N.x + N.vx * dt, SEC.at - 0.02, 2.3); N.h = lerp(N.h, Math.atan2(N.vx, Math.max(2.5, N.v)) * 0.9, tau(dt, 8));
-    S.car.position.set(N.x, Math.sin(N.t * 11) * 0.004 * Math.min(1, N.v) + Math.sin(N.t * 47) * 0.0012, N.z); S.car.rotation.set(0, N.h, 0); S.body.rotation.z = lerp(S.body.rotation.z, N.vx * 0.012 + (N.lean || 0) * 0.012, tau(dt, 6)); S.car.updateMatrixWorld(true); A.updateEngine(N.v / 24, gas, 0, 0, false, false);
+    S.car.position.set(N.x, Math.sin(N.t * 11) * 0.004 * Math.min(1, N.v) + Math.sin(N.t * 47) * 0.0012, N.z); S.car.rotation.set(0, N.h, 0); S.body.rotation.z = lerp(S.body.rotation.z, N.vx * 0.012 + (N.lean || 0) * 0.012, tau(dt, 6)); S.car.updateMatrixWorld(true); { const far = N.black ? clamp((N.t - N.dk) / 1.6) : 0; A.updateEngine(N.v * (1 - far), far ? 0 : gas, 0, 0, false, (N.hush == null || !!N.free) && far < 1); }      // (one motor at a time: in the four seconds it's the close one of second.hush; then it's gone round the corner)
+   
     bubbe(dt); lulu(dt); mirel(dt); things(dt); view(dt); S.update(dt, N.x, N.z);
     if (N.near && !ctx.paused) { N.B.socket("bag").getWorldPosition(_a); promptAt(glyph("interact"), _a, S.set.camera, 46); } else if (N.free && N.phase === "road" && N.t - N.hush > SEC.quiet + 1 && !ctx.paused) promptAt(glyph("move"), inCar(0, 0.7, 1.4), S.set.camera, 0); else HUD.prompt("");
 }
