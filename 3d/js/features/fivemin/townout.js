@@ -97,7 +97,7 @@ function tick(dt) {
     }, 1.5, whole ? 0.75 : 0.22);
     T.lit = lit; T.ears.town(T, v, dt); T.lulu.steer = c.steerVal || 0; T.lulu.look(null); T.lulu.update(dt, { sit: true, talk: T.W.says === "lulu", wind: v * 0.4 });
     ctx.atmos.headlights(T.beam = lerp(T.beam ?? 1, T.on ? 1 : 0, 1 - Math.exp(-dt * 16)));
-    const go = n => { T.phase = n; T.pt = 0; T.run = 0; }, over = q => T.pt > q[0] && T.run > q[2] || T.pt > q[1];
+    const go = n => { T.phase = n; T.pt = 0; T.run = 0; }, over = q => T.pt > q[0] && T.run > q[2] || T.pt > q[1] + Math.min(35, T.flips * 9);      // (whoever plays with the windows may)
     if (T.phase === "houses" && over(OUT.houses)) go("shops");
     else if (T.phase === "shops" && over(OUT.shops) && (view(p, fx, fz) > 110 || T.pt > OUT.shops[1])) { go("full"); T.off.fill(0); T.ears.full(); }
     else if (T.phase === "full" && T.pt > OUT.full) { go("roll"); T.dir = [Math.round(fx), Math.round(fz)]; const o = T.from = [p.x, p.z]; for (const b of T.rows) b.a = (b.x - o[0]) * T.dir[0] + (b.z - o[1]) * T.dir[1]; T.rows.sort((a, b) => b.a - a.a); T.far = Math.min(270, view(p, fx, fz) + 30); T.n = 0; T.ears.hush(); }
@@ -149,7 +149,7 @@ function ears() {
     };
 }
 export const COND = {
-    dark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && T.near < 120 && T.L.sky > 0.3 && inView() && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 13, T.face.z + T.spot.nz * 13), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.flips > 5 && T.phase === "houses",
+    dark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && T.near < 120 && T.L.sky > 0.3 && inView() && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 13, T.face.z + T.spot.nz * 13), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.dark(),
 };
 function inView() { _v.copy(T.L.win.position).project(ctx.camera); return _v.z < 1 && Math.abs(_v.x) < 0.95 && Math.abs(_v.y) < 1; }
 export const ACT = { tstop: () => { if (T) T.stop = true; } };

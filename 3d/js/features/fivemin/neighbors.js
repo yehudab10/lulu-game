@@ -40,3 +40,6 @@ export function bubbe(set, o = {}) {
     if (!P0.high) { P0.high = { ...P0.umbrella, R: up }; P0.haul = { ...P0.umbrella, spine: [0.16, 0, 0], chest: [0.10, 0, 0], R: up, L: { h: [0.14, 0.655, 0.38], e: [1, -0.5, -0.4], f: [0.35, -0.1, 0.95], p: [0, -0.95, 0], g: 0.35 } }; P0.tug = { ...P0.umbrella, spine: [0.10, 0.1, 0], R: up, L: { h: [0.19, 1.115, 0.33], e: [0.8, -0.9, -0.2], f: [0.2, 0.2, 0.95], p: [0.95, 0, -0.2], g: 0.95 }, live(S, t) { P0.umbrella.live(S, t); S.L.h[2] -= 0.05 * Math.max(0, Math.sin(t * 16)); S.hips[2] -= 0.02 * Math.max(0, Math.sin(t * 16)); } }; P0.earDish = { ...P0.ear, R: { h: [-0.095, 0.680, 0.330], e: [-1, -0.6, -0.4], f: [0.75, 0.05, 0.65], p: [0.1, 0.98, 0], g: 0.12 }, bag: [0.01, 0.725, 0.355] }; }
     if (o.night) b.outside(true); return b;
 }
+/** Mirel, straight out of the rain: { obj, update }. "spoon": at a table, one hand for the soup, the other one stays on the bag. */
+export const mirelReady = () => PP.ready("mirel");
+export function mirel(set) { const m = wet(set, PP.mirel()).soaked(true), P0 = m.def.poses; if (!P0.spoon) P0.spoon = { ...P0.sit, chest: [0.13, 0, 0], head: [-0.06, 0, 0], R: { h: [-0.13, 0.86, 0.30], e: [-1, -0.5, -0.3], f: [0.45, -0.1, 0.8], p: [0.5, -0.6, -0.3], g: 0.8, th: 0.6 } }; return m; }

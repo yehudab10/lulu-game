@@ -162,6 +162,17 @@ export const SAY = {
     cold: ["mirel", "Aren't you cold? Come, get in the car."],
     sorry: ["lulu", "I'm so sorry! I didn't see you!"],
     sawyou: ["mirel", "I saw you. Open the door, I'm wet."],
+    // ── chapter 2 ──
+    // 2.2 Ima
+    couldve: ["lulu", "Ima. You could've gone to bed."],
+    wasresting: ["ima", "I was resting. What time is it? Did you eat?"],
+    thisis: ["lulu", "This is Mirel. She needs someplace to sleep."],
+    givecoat: ["ima", "Sit, sit. Give me the coat, it's soaking."],
+    keepon: ["mirel", "I'll keep it on, thank you. I'm not staying."],
+    barley: ["ima", "All right. Sit. It's barley."],
+    waitsup: ["mirel", "She waits up for you?"],
+    saysresting: ["lulu", "She says she's resting."],
+    getcold: ["ima", "Lulu, sit. You're letting it get cold."],
     // nobody wrote these yet
     ganzgreen: ["bubbe", "She wore green. To a wedding!", "mine"],
     ganzsister: ["bubbe", "She came with her sister. The sister took seconds.", "mine"],
