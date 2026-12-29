@@ -20,13 +20,13 @@ export const LAMP = [-238.6, -45.6];
 /** The bus that can't get through: from x to x, from z to z. there: only on the way home. */
 export const BUS = { x0: 14.3, x1: 25.7, z0: -54.3, z1: -50.4, there: false };
 /** Police horses across the avenue, right behind the ramp: up is the only way on, until she has been over the roofs. */
-export const GATE = { x: -103, shut: true };
+export const GATE = { x: -84.2, shut: true };
 /** How high the ground is at (x, z), for somebody who is about y high now; null: nothing there to stand on. */
 export function boardY(q, t) { const k = cl(t / q.len); return lerp(q.ya, q.yb, k) - (q.sag ? q.sag * 4 * k * (1 - k) : 0); }
 export function ground(x, z, y) {
     let best = null; for (const k in BOARDS) { const q = BOARDS[k], dx = x - q.a[0], dz = z - q.a[1], t = dx * q.ux + dz * q.uz, d = dx * q.uz - dz * q.ux; if (t < -0.4 || t > q.len + 0.4 || Math.abs(d) > q.w / 2 - 0.25) continue; const h = boardY(q, t); if (Math.abs(h - y) < 0.7 && (best == null || h > best)) best = h; }
     for (const k in FLOORS) { const f = FLOORS[k]; if (x < f[0] || x > f[1] || z < f[2] || z > f[3] || Math.abs(f[4] - y) > 0.7) continue; if (best == null || f[4] > best) best = f[4]; }
-    if (GATE.shut && y < 1 && x < GATE.x + 1 && x > GATE.x - 9) return null;
+    if (GATE.shut && y < 1 && x < GATE.x + 0.8 && x > GATE.x - 20) return null;
     return BUS.there && y < 1 && x > BUS.x0 && x < BUS.x1 && z > BUS.z0 && z < BUS.z1 ? null : best;
 }
 export function posts(p, r = 0.35) { for (const [x, z, q, y] of POSTS) { if (Math.abs(p.y - y) > 2) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = q + r; if (d < m) { p.x = x + dx / (d || 1) * m; p.z = z + dz / (d || 1) * m; } } }

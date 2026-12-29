@@ -15,6 +15,7 @@ import { knit } from "./neighbors.js";
 import { mirelTo } from "./stage.js";
 import { facts } from "./state.js";
 import * as talk from "./talk.js";
+import { gather, need as benchNeed } from "./ringbench.js";
 import { lamps } from "./lamps.js";
 import { wx, wz } from "../town/plan.js";
 import { Crowd } from "./ringfolk.js";
@@ -37,7 +38,7 @@ const MEN = { n: 72, v: 4.7, gap: 0.76, in: -54.3, out: -50.6, x0: 29.6, far: 12
 const MALL = [[-226.5, -52], [-228.4, -45], [-233, -40.5], [-238, -37.5], [-240.9, -32], [-241.3, -20], [-239.8, 0], [-241.3, 22], [-239.8, 42], [-241.3, 62], [-239.8, 82], [-240.2, 97]];
 function mall(p) { let b = 0, bd = 1e9; MALL.forEach(([x, z], i) => { const d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; b = i; } }); return MALL[MALL[b][1] <= p.z + 1.5 ? Math.min(MALL.length - 1, b + 1) : b]; }
 let N = null; export const now = () => N; const withher = () => ["with", "back"].includes(facts().came);
-export const need = () => { fetchHome("ring"); return Promise.all([K.need(), people(), FOLK.ready("lulu", "mirel"), ensureModels(["foot_bus", "town_lamp"]).catch(() => { /* they walked */ })]); };
+export const need = () => { fetchHome("ring"); return Promise.all([K.need(), people(), benchNeed(), FOLK.ready("lulu", "mirel"), ensureModels(["foot_bus", "town_lamp"]).catch(() => { /* they walked */ })]); };
 
 export function make(W, o = {}) {
     const p = K.make(W, { sky: "night", weather: ["clear", 1], night: true, clear: pc => Math.abs(pc.z + 55) < 8.5 && pc.x > -262 && pc.x < 140 || pc.x > -234 && pc.x < -219 && pc.z > -62 && pc.z < -28 || pc.x > -3 && pc.x < 14 && pc.z > -92 && pc.z < -58, at: ["Avenue M", 0, 0, 0, -1] });
@@ -57,7 +58,7 @@ export function make(W, o = {}) {
 /** Drawn after the hole in the laundromat's front. keep: whatever has a number already keeps it. */
 function after(o, keep) { o.traverse(m => { if ((m.isMesh || m.isLine || m.isPoints) && !(keep && m.renderOrder)) m.renderOrder = Math.max(2, m.renderOrder); }); }
 /** Something new to see or to do: when, and what (the test measures how long nothing comes). */
-function news(what) { N.log.push([+N.t.toFixed(1), what]); }
+function news(what) { if (what !== "ripple" && what !== "they answer") N.dry = 0; N.log.push([+N.t.toFixed(1), what]); }
 /** She stands at s metres of the way, and the line behind her has come along it. */
 export function place(s) {
     const p = {}; let y = STREET; N.th.lay([[128.25, STREET, -85]]); for (let q = 17; q > 0; q -= 1) N.th.go(128.25, STREET, -67 - q); for (let q = 0; q <= s; q += 0.4) { wayAt(q, p); if (q >= M.cut && q < M.cut + 0.4) { y = STREET; N.th.jump(p.x, y, p.z, PI / 2); continue; } const g = ground(p.x, p.z, y); if (g != null) y = g; N.th.go(p.x, y, p.z); }
@@ -67,15 +68,18 @@ const hands = () => { const n = N.line.count; N.n = n; N.band.hands(N.roofs && n
 
 // ── she ──
 /** The stick: up is on, the way she's running. */
+/** Which way up on the stick is. In a picture that was cut in: still the old way as long as the thumb hasn't let go, so that nobody runs up the Parkway only because the picture looks up it. */
+const eye = () => N.view && N.view.free && N.view.fresh ? N.view.yaw : N.yaw;
 function steer(dt) {
-    GATE.shut = !N.roofs && !N.far;
+    GATE.shut = !N.roofs && !N.far; if (N.view && Math.hypot(input.moveX || 0, input.moveY || 0) < 0.25) N.view.fresh = true;
+    if (N.gone && !N.mir && N.p.z < -43 && N.idle < GO.idle) { N.gone = false; N.north = 0; N.u = M.lamp; }          // (or not, after all)
     const p = N.p, x = input.moveX || 0, y = -(input.moveY || 0), l = Math.min(1, Math.hypot(x, y)); if (l > 0.25 && (!N.view || N.view.free) && !N.snail) N.idle = 0; else N.idle += dt; if (N.lost > 0) { N.lost -= dt; N.idle = 9; }
     if (N.snail) return wind(dt); if (!N.roofs && p.y > 5 && p.x < -150) N.roofs = true; if (!N.far) where(p); else { const a = along(p.x, p.z, N.u, 9); if (a.d > 9) { let b = null; for (let s = M.cut + 1; s < LONG; s += 2) { const q = wayAt(s, {}), d = Math.hypot(q.x - p.x, q.z - p.z); if (!b || d < b.d) b = { s, d }; } N.u = b.s; } else N.u = Math.max(a.s, N.u - (N.idle < 1 ? 9 : 0)); }
-    { const s0 = N.far ? 1e9 : M.cut - 0.3, a = wayAt(Math.min(s0 - 6, N.u + 1), {}), b = wayAt(Math.min(s0, N.u + 13), {}); N.on = Math.atan2(b.x - a.x, b.z - a.z); }
+    { const s0 = N.far ? 1e9 : M.cut - 0.3, a = wayAt(Math.min(s0 - 6, N.u + 1), {}), b = wayAt(Math.min(s0, N.u + 13), {}); N.on = Math.atan2(b.x - a.x, b.z - a.z); if (N.gone) { const q = mall({ x: N.p.x, z: N.p.z + 6 }); N.on = Math.atan2(q[0] - N.p.x, q[1] - N.p.z); } }
     // up the mall?
-    const corner = p.x < -216 && p.y < 1.3 && p.z > -53 && N.roofs; if (corner && !N.gone) { const Y = N.view && N.view.free ? N.view.yaw : N.yaw, a0 = Math.atan2(Math.sin(Y) * y - Math.cos(Y) * x, Math.cos(Y) * y + Math.sin(Y) * x); N.north = l > 0.4 && Math.abs(wrap(a0 + 0.1)) < 0.95 ? (N.north || 0) + dt : Math.max(0, (N.north || 0) - dt * 2); if (p.z > -34) { N.gone = true; N.view = null; news("up the mall"); } } else if (!N.gone) N.north = 0;
-    const g0 = N.gone || N.north > 0.3, w0 = g0 ? mall(p) : null, w = g0 ? { x: w0[0], z: w0[1] } : wayAt(N.u < M.cut ? Math.min(M.cut - 0.05, N.u + 3.6) : N.u + 3.6, {}), way = Math.atan2(w.x - p.x, w.z - p.z), home = N.far && N.u > M.arch ? GO.home : 1; let to = way, fast = GO.self * home;
-    if (N.idle < GO.idle) { const Y = N.view && N.view.free ? N.view.yaw : N.yaw, c = Math.sin(Y), s = Math.cos(Y), dx = c * y - s * x, dz = s * y + c * x; to = Math.atan2(dx, dz); const off = wrap(way - to), pull = g0 ? 0.75 : p.y > 1 ? 0.42 : !N.roofs && p.x < -58 ? 0.65 : 0.22; if (Math.abs(off) < 1.2) to += off * pull; fast = lerp(GO.bend, GO.top * (home > 1 ? 1.15 : 1), l) - (Math.abs(off) > 2 ? 1 : 0); }
+    const corner = p.x < -216 && p.y < 1.3 && p.z > -53 && N.roofs; if (corner && !N.gone) { const Y = eye(), a0 = Math.atan2(Math.sin(Y) * y - Math.cos(Y) * x, Math.cos(Y) * y + Math.sin(Y) * x); N.north = l > 0.4 && Math.abs(wrap(a0 + 0.1)) < 0.95 ? (N.north || 0) + dt : Math.max(0, (N.north || 0) - dt * 2); if (p.z > -34) { N.gone = true; N.view = null; news("up the mall"); } } else if (!N.gone) N.north = 0;
+    const g0 = N.gone || N.north > 0.3, w0 = g0 ? mall(p) : null, w = g0 ? { x: w0[0], z: w0[1] } : wayAt(N.u < M.cut ? Math.min(M.cut - 0.05, N.u + 3.6 * cl(1 - ((N.off || 0) - 1.6) / 2.4)) : N.u + 3.6, {}), way = Math.atan2(w.x - p.x, w.z - p.z), home = N.far && N.u > M.arch ? GO.home : 1; let to = way, fast = GO.self * home;
+    if (N.idle < GO.idle) { const Y = eye(), c = Math.sin(Y), s = Math.cos(Y), dx = c * y - s * x, dz = s * y + c * x; to = Math.atan2(dx, dz); const off = wrap(way - to), pull = g0 ? 0.75 : p.y > 1 ? 0.42 : !N.roofs && p.x < -58 ? 0.65 : 0.22; if (Math.abs(off) < 1.2) to += off * pull; fast = lerp(GO.bend, GO.top * (home > 1 ? 1.15 : 1), l) - (Math.abs(off) > 2 ? 1 : 0); }
     // whoever keeps turning turns wider and wider, and after most of a round it's a snail
     const da = wrap(to - N.h), wide = lerp(1, 0.42, ease(cl((Math.abs(N.spun) - 1.3) / 2))), r = GO.turn * (N.idle < GO.idle ? 1.12 : 1) * wide; N.w = lerp(N.w || 0, cl(da * 4.2, -r, r), tau(dt, 12)); N.h = wrap(N.h + N.w * dt); if (Math.sign(N.w) === Math.sign(N.spun || N.w) && Math.abs(N.w) > 0.7) N.spun += N.w * dt; else N.spun *= Math.exp(-dt * 3); if (Math.abs(N.spun) > SNAIL.after && N.idle < GO.idle && flat(p) && N.t - N.snailT > 4) { snail(Math.sign(N.spun)); return; }
     fast -= Math.min(1.4, Math.abs(N.w) * 0.42); N.v = lerp(N.v, fast, tau(dt, 3.2)); go(N.v * dt, way, dt);
@@ -83,12 +87,13 @@ function steer(dt) {
 /** Along the ground, along walls, never over an edge. */
 function go(d, way, dt) {
     const p = N.p, nx = p.x + Math.sin(N.h) * d, nz = p.z + Math.cos(N.h) * d; let g = ground(nx, nz, p.y); if (g == null && p.y > 0.3 && p.y < 1.5) g = ground(nx, nz, STREET); if (g != null) { p.x = nx; p.z = nz; p.y = lerp(p.y, g, tau(dt, 20)); N.wall = 0; }
-    else { const gx = ground(nx, p.z, p.y), gz = ground(p.x, nz, p.y); if (gx != null) { p.x = nx; p.y = gx; N.h = wrap(N.h + wrap((Math.sin(N.h) > 0 ? PI / 2 : -PI / 2) - N.h) * tau(dt, 7)); } else if (gz != null) { p.z = nz; p.y = gz; N.h = wrap(N.h + wrap((Math.cos(N.h) > 0 ? 0 : PI) - N.h) * tau(dt, 7)); } else N.h = wrap(N.h + wrap(way - N.h) * tau(dt, 6)); if ((N.wall = (N.wall || 0) + dt) > 0.7) { N.lost = 0.8; N.wall = 0; } }
+    else { const gx = ground(nx, p.z, p.y), gz = ground(p.x, nz, p.y); if (gx != null) { p.x = nx; p.y = gx; N.h = wrap(N.h + wrap((Math.sin(N.h) > 0 ? PI / 2 : -PI / 2) - N.h) * tau(dt, 7)); } else if (gz != null) { p.z = nz; p.y = gz; N.h = wrap(N.h + wrap((Math.cos(N.h) > 0 ? 0 : PI) - N.h) * tau(dt, 7)); } else N.h = wrap(N.h + wrap(way - N.h) * tau(dt, 6)); if ((N.wall = (N.wall || 0) + dt) > 0.7) { N.lost = 0.8; N.wall = 0; } N.stuck = (N.stuck || 0) + dt; if (N.stuck > 1.6) { const w = wayAt(N.u, {}), x = w.x - p.x, z = w.z - p.z, l = Math.hypot(x, z) || 1, k = Math.min(l, 4.5 * dt); p.x += x / l * k; p.z += z / l * k; const y = ground(p.x, p.z, p.y); if (y != null) p.y = y; N.h = Math.atan2(x, z); } }
+    if (!N.wall && N.stuck) N.stuck = Math.max(0, N.stuck - dt * 0.5);
     const q = { x: p.x, y: p.y, z: p.z }; posts(q); if (ground(q.x, q.z, p.y) != null) { p.x = q.x; p.z = q.z; } N.th.go(p.x, p.y, p.z);
 }
 /** How far along the way she is, before the cut; also for somebody who has run off it. */
 function where(p) {
-    const most = p.y < 1.5 && N.roofs && !(p.x > -188.6 && p.x < -183.4 && p.z < -65.5) ? M.wash + 0.5 : M.cut - 0.3; if (N.u > most) N.u = most; const a = along(p.x, p.z, N.u, 9); if (a.d < 9) { N.u = Math.max(Math.min(a.s, most), N.u - (N.idle < 1 ? 9 : 0)); return; } let from = 0, to = M.up; if (p.y > 5) { from = M.up; to = M.corner; } else if (N.roofs || p.x < -112) { from = M.corner; to = M.cut - 0.5; if (!N.roofs) N.roofs = true; if (p.x > -168) { N.far = true; N.u = M.bus; men(); return; } }          // (straight on under the roofs, or past the laundromat along the avenue: that's a way home, too)
+    const most = p.y < 1.5 && N.roofs && !(p.x > -188.6 && p.x < -183.4 && p.z < -65.5) ? M.wash + 0.5 : !N.roofs && p.y < 0.5 ? M.up + 0.8 : M.cut - 0.3; if (N.u > most) N.u = most; const a = along(p.x, p.z, N.u, 9); N.off = a.d; if (a.d < 9) { N.u = Math.max(Math.min(a.s, most), N.u - (N.idle < 1 ? 9 : 0)); return; } let from = 0, to = M.up; if (p.y > 5) { from = M.up; to = M.corner; } else if (N.roofs || p.x < -112) { from = M.corner; to = M.cut - 0.5; if (!N.roofs) N.roofs = true; if (p.x > -168) { N.far = true; N.u = M.bus; men(); return; } }          // (straight on under the roofs, or past the laundromat along the avenue: that's a way home, too)
     let b = null; for (let s = from; s < to; s += 2) { const q = wayAt(s, {}), d = Math.hypot(q.x - p.x, q.z - p.z) + (to > M.wash && s < N.u - 12 ? 4 : 0); if (!b || d < b.d) b = { s, d }; } N.u = Math.min(b.s, most);
 }
 const flat = p => p.y < 0.5 && p.z < -46 && (p.x > -216 && p.x < 120) && !(p.x < -74 && p.x > -104 && p.z < -52) && !(N.far && p.x > 8 && p.x < 62) && !(p.z < -62);
@@ -111,7 +116,8 @@ function hop() {
 const stamp = (v = 1) => { if (!hear("ring.stamp", v)) { tone(62, 0.24, "sine", 0.42 * v, 34); noise(0.14, 0.20 * v, 900); noise(0.05, 0.16 * v, 2600, 0.02); } };
 /** Hands held out at the kerb: clapped in passing, a note of the tune each, on the next half beat. */
 function fives(dt) {
-    N.comboT += dt; const p = N.p, s = N.u, d = N.snail ? null : N.line.reach(p, s, GO.reach); if (d) { N.combo = N.comboT < 1.3 ? N.combo + 1 : 0; N.comboT = 0; N.five = 0.22; const wait = N.band.next(0.5) % (BEAT / 2); if (!hear("ring.hand", N.combo, wait)) { noise(0.04, 0.11, 1900, wait); tone(hz(SCALE[N.combo % SCALE.length] + 12), 0.14, "triangle", 0.10, 0, wait); } rumble(0.1, 0.35, 35); } N.near = N.line.near(p, s); if (N.line.order.length !== N.n0) { N.n0 = N.line.order.length; hands(); }
+    N.comboT += dt; const p = N.p, s = N.u, d = N.snail ? null : N.line.reach(p, s, GO.reach + 4.2 * cl(((N.dry = (N.dry || 0) + dt) - 3.5) / 4));          // (whoever keeps to the middle of the road: then they come and get her)
+    if (d) { N.combo = N.comboT < 1.3 ? N.combo + 1 : 0; N.comboT = 0; N.five = 0.22; const wait = N.band.next(0.5) % (BEAT / 2); if (!hear("ring.hand", N.combo, wait)) { noise(0.04, 0.11, 1900, wait); tone(hz(SCALE[N.combo % SCALE.length] + 12), 0.14, "triangle", 0.10, 0, wait); } rumble(0.1, 0.35, 35); } N.near = N.line.near(p, s); if (N.line.order.length !== N.n0) { N.n0 = N.line.order.length; hands(); }
 }
 /** WITH HER ALONG: she has Lulu's hand. Every street she gets a little lighter; on the roofs it's she who pulls. At the lamp post she says it once, and if nobody listens she lets go and walks up the mall by herself. Then everybody goes after her. */
 function along2(dt) {
@@ -140,6 +146,7 @@ function cut() { const q = wayAt(M.cut + 0.3, {}); N.far = true; N.u = M.cut + 0
 function hush() { if (ctx.traffic && ctx.traffic.cars.length && N.t > (N.swept || 0)) { N.swept = N.t + 1.5; ctx.traffic.clear(); } const L = ctx.town.debug.LIFE; for (const p of L.people) { const o = p.p.obj, dx = o.position.x - ctx.car.pos.x, dz = o.position.z - ctx.car.pos.z; if (dx * dx + dz * dz < 70 * 70) o.visible = false; } }
 /** What happens along the way. */
 function story(dt) {
+    if (N.gone && N.p.z > 88) { news("the bench"); N.bench = gather(over()); return; }          // (from here on it's the bench's own scene: ringbench.js)
     const p = N.p, once = (k, f) => { if (!N.once.has(k)) { N.once.add(k); news(k); f && f(); } }; if (p.y > 0.6 && p.x < -80 && p.x > -100) once("boards"); if (p.y > 6 && p.x < -104) once("roof", () => N.band.at("roof")); if (p.y > 6 && p.x < -128 && p.x > -150) once("back", () => { const q = N.band.lift(); N.view = { t: 0, name: "back", sec: 5.4 }; N.litTo = 1; N.back = q.in; }); if (p.y > 5 && p.x < -152 && p.x > -178) once("bridge");
     if (p.y > 1 && p.x < -222) once("down"); if (p.y < 1.2 && p.x < -215 && p.z > -53 && N.roofs) once("mall", () => { N.view = { t: 0, name: "mall", sec: 5.0, free: true, yaw: -0.05 }; }); if (p.y < 2 && p.x < -215) { if (!N.once.has("street")) { N.once.add("street"); N.band.at("street"); } } if (N.u > M.wash - 9 && !N.far && N.roofs && p.y < 1) once("laundromat"); if (!N.gone && !N.far && N.roofs && p.y < 1.2 && N.u > M.lamp + 9 && N.u < M.wash) once("all of them", () => { N.big = N.t + N.band.next(1); });      // (round the lamp post: there they all are, up to the roofs. And they see her)
     if (N.far && p.x > 8) once("bus", () => { N.honk = 0; }); if (N.far && p.x > 34) once("arch"); if (N.far && p.x > 62) once("race"); if (N.far && p.x > 112) once("doors");
@@ -176,7 +183,7 @@ function lads(cam) {
 const _e = new V3(), _l = new V3(), _m = new THREE.Matrix4(), UP = new V3(0, 1, 0), WARM = new THREE.Color("#b79ab0"), WARMG = new THREE.Color("#6a4c44");
 /** On a straight stretch, when nobody steers, it goes to the side and down, so that the line comes into the picture as a curve and one sees faces; as soon as she steers it's behind her again. It stays on the road (that's how far the side goes). */
 function look(dt, cam) {
-    if (N.bench) return N.bench.look(dt, cam); const p = N.p, tall = cam.aspect < 1, busy = N.idle < 0.5 && Math.abs(N.w || 0) > 0.5; N.calm = lerp(N.calm, busy ? 0 : 1, tau(dt, busy ? 2.4 : 0.8)); { const on = N.gone ? N.h : N.on ?? N.h, off = wrap(N.h - on); N.yaw = N.snap ? N.h : wrap(N.yaw + wrap(on + cl(off, -1.6, 1.6) * 0.45 - N.yaw) * tau(dt, 1.5)); }      // (the picture looks where the street goes, and only half where she goes: up on the stick is always onward, and whoever turns round doesn't lose the way)
+    if (N.bench) return N.bench.look(dt, cam); const p = N.p, tall = cam.aspect < 1, busy = N.idle < 0.5 && Math.abs(N.w || 0) > 0.5; N.calm = lerp(N.calm, busy ? 0 : 1, tau(dt, busy ? 2.4 : 0.8)); { const on = N.on ?? N.h, off = wrap(N.h - on); N.yaw = N.snap ? N.h : wrap(N.yaw + wrap(on + cl(off, -1.6, 1.6) * 0.45 - N.yaw) * tau(dt, 1.5)); }      // (the picture looks where the street goes, and only half where she goes: up on the stick is always onward, and whoever turns round doesn't lose the way)
     N.cy = N.snap ? p.y : lerp(N.cy, p.y, tau(dt, 5));
     const m = N.low = lerp(N.low || 0, N.gone ? 1 : 0, tau(dt, 1.3)), up = cl((p.y - 0.4) / 2), k = N.calm * (1 - up * 0.7), D = lerp(tall ? 8.2 : 6.4, tall ? 8.0 : 5.9, k), lx = Math.cos(N.yaw), lz = -Math.sin(N.yaw); let th = lerp(tall ? 0.42 : 0.62, tall ? 0.66 : 1.08, k) * lerp(1, 0.4, m);
     // (how much room there is to her left before the kerb)
