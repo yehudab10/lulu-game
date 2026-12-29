@@ -340,6 +340,19 @@ def engineoff():      # one last shake, and it's off
     n=.42; x=bend(bp(f(369053,3,6),60,1300),((0,1.),(.12,.9),(.42,.3)))[:S(n)]; t=T(n)[:len(x)]; return fade(tail(unit(x)*np.interp(t,[0,.1,.36,.42],[1,.85,.12,0])*(1+.5*np.sin(2*np.pi*(15*t-9*t*t))),near,.08,.08),.01,.06)
 def onebird():      # a cardinal, quite near, over the car: two long ones and then all the rest
     x=bp(f(467956,9.78,12.35),1500,8500); x=x*np.interp(T(len(x)/SR),[0,1.5,2.3,2.57],[1,1,.35,0]); return fade(tail(x,yard,.16,.6),.03,.5)
+# ═══ 11 · EAST 8TH STREET, AT NIGHT ═══
+def boothwindow():      # an old aluminum track, eight metres off: 0.6 s, and it stops where it always stops
+    x=cut(874659,.30,.62,180,4200,1.02,.05,.04)*np.interp(T(S(.62)/SR/1.02)[:len(cut(874659,.30,.62,180,4200,1.02,.05,.04))],[0,.15,.5,.61],[.5,1,.9,.5]); return tail(at_(1.1,(nrm(x),0,0),(nrm(cut(869858,5.52,.14,120,2600,1.,.003,.09)),.58,-5)),yard,.40,.45)
+def torch(): return [tail(at_(.3,(nrm(cut(187335,a,.07,500,7000,.92,.002,.04)),0,0)),yard,.18,.15) for a in(.015,.27)]
+def sleeve():      # there's no knob. There's a sleeve
+    x=bp(f(555307,5.72,6.62),260,3000); return fade(x*np.hanning(len(x))**.8,.08,.2)
+def wetstep(k,lo,hi,wet,A):      # a whole step on asphalt, heel and sole, and at the end the shoe lets go of the wet
+    o=[]
+    for j,a in enumerate(A):
+        q=onset(205817,a,a+.35); s_=nrm(cut(205817,q-.13,.52,lo,hi,k,.06,.16)); b=.5+.17*j; w=bp(f(563154,b,b+.16),900,4200); w=nrm(np.tanh(w/rms(w)*.7)*np.hanning(len(w))); o.append(tail(at_(.6,(s_,0,0),(w,.21,wet)),yard,.12,.15))
+    return o
+def stepher(): return wetstep(1.15,140,7000,-30,(1.85,4.95,6.85))      # small and light
+def steplulu(): return wetstep(.97,60,5200,-29,(.62,3.05,4.28))
 # name: (what, LUFS in the file, a loop?, kbit)
 E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
  'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
@@ -353,7 +366,8 @@ E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her
  'dish-falls':(dishfalls,-20,0,56),'sash':(sash,-25,0,48),'blind':(blind,-28,0,48),'slats-part':(fingers,-37,0,48),'slats-back':(slatsback,-33,0,48),'engine-idle':(idling,-33,1,48),
  'wet-street':(wetave,-37,1,48),'pigeon':(pigeon,-35,0,40),'shutter-up':(shutterup,-36,0,48),'bus-far':(busfar,-37,0,40),'old-street':(oldfeet,-33,1,48),'ball-wall':(ballwall,-34,0,40),'bike-bell':(bikebell,-33,0,48),'water-run':(waterrun,-29,1,48),'splash':(splash,-22,0,48),'splash-high':(splashhigh,-21,0,56),
  'house-lift':(houselift,-25,0,48),'house-steps':(housesteps,-26,0,48),'house-down':(housedown,-22,0,48),'tram-bell':(trambellunder,-26,0,48),'tram-under':(tramunder,-23,0,48),'tram-by':(tramby,-25,0,48),'skates':(skates,-28,0,48),'under':(under,-25,0,48),'horn-here':(hornhere,-20,0,48),'answer':(answers,-22,0,48),'van-waits':(vanwaits,-31,1,40),'van-leaves':(vanleaves,-28,0,48),
- 'leaves':(leaves,-37,1,48),'horn-dent':(horndent,-23,0,48),'horn-park':(hornpark,-20,0,48),'park-back':(parkback,-27,0,48),'kerb':(kerbkiss,-30,0,40),'engine-off':(engineoff,-28,0,40),'one-bird':(onebird,-28,0,56)}
+ 'leaves':(leaves,-37,1,48),'horn-dent':(horndent,-23,0,48),'horn-park':(hornpark,-20,0,48),'park-back':(parkback,-27,0,48),'kerb':(kerbkiss,-30,0,40),'engine-off':(engineoff,-28,0,40),'one-bird':(onebird,-28,0,56),
+ 'booth-window':(boothwindow,-31,0,48),'torch':(torch,-33,0,48),'sleeve':(sleeve,-41,0,40),'step-her':(stepher,-36,0,40),'step-lulu':(steplulu,-34,0,40)}
 if __name__=='__main__':
     d=_a[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
     for n in _a[2:] or list(E):
