@@ -53,6 +53,11 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - The three small Bubbe moments in chapter 1 are played and can't be skipped by accident: without them nobody loves her when it counts.
 - Both long holds (the earring, the cart) forgive a slip and have a "press once" setting.
 
+- **The flood is invented, and it stays that way.** A real storm hit this coast in March 1962 and people died in it. So: "that spring" at most; no month, no weekday, no "three days", nothing that sounds like that storm or like Sandy; the story of today plays in neither March nor late October. Somebody says early on that nobody was hurt.
+- **From `holes.md`, accepted:** Bubbe's highway house ("Out there I've got a big table. Here I've got a window."); the second, hand-painted board facing Midwood with only its last line; nine coins "at your Bubbe's", on Fayge's stretch of the street; "Thirty-eight never stays"; "sixty-odd years", never an exact count; 37, the loop on the map, the clocks and "since 1962" are shown to newcomers as jokes in chapters 1 and 2.
+- **After the ending the coins in the regular game stay as they are** (friends share them). Straight rows only in the story's own copy.
+- **In the regular game** we repair three lines (Zaidy is alive; the hat blew away in 1968) and plant the clues of `holes.md` part 3, not all in one week, once chapter 1 can be played.
+
 ## How we work
 
 Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in this folder, one writer per page:
