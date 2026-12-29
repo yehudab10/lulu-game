@@ -30,7 +30,7 @@ async function over(n) {
 }
 /** She had played as far as there was, and since then there's more: she goes on there. */
 async function further() {
-    if (S.ch || !(S.after || S.done.length)) return false; const [n, id] = S.after || [Math.max(...S.done), null]; let b = null; if (id) { const c = await chapter(n), i = c.beats.findIndex(q => q.id === id); b = i < 0 ? null : c.beats[i + 1]; }
+    if (S.ch || !(S.after || S.done.length)) return false; const [n, id] = S.after || [Math.max(...S.done), null]; let b = null; if (id) { const c = await chapter(n), i = c.beats.findIndex(q => q.id === id), last = c.upto ? c.beats.findIndex(q => q.id === c.upto) : c.beats.length - 1; b = i < 0 || i >= last ? null : c.beats[i + 1]; }
     if (S.ch || !b && n >= OPEN) return false; S.ch = b ? n : n + 1; S.beat = b ? b.id : ""; S.after = null; saveSoon(); return true;
 }
 const door = () => { location.href = new URLSearchParams(location.search).has("storymode") ? "./?storymode=1" : "./"; };

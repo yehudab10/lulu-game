@@ -3,10 +3,12 @@ import * as out from "./townout.js";
 import * as kitchen from "./kitchen.js";
 import * as doors from "./doors.js";
 import * as second from "./second.js";
-export const CH2 = { n: 2, name: "HOME, PLEASE", beats: [
+/** How far it goes for now: after this beat it ends, quietly (index.js › over). The ones behind it can be played by name (tests), and whoever has got this far goes on from here once it says a later one. null = to the end of the chapter. */
+export const UPTO = "ima";      // (2.3 is missing: 2.3 and 2.4 open together)
+export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     // 2.1 · the town goes out
     { id: "townout", from: { place: "town", mirel: "car" }, steps: [
-        ["until", "playsordark"], ["if", "played", ["letthembe"]], ["until", "dark"], 1.2, "blackout", 0.8, "noblackout", ["until", "sees"], "thatones", 0.4, "mymother", ["until", "outhome"], ["do", "tstop"], 6, ["do", "tolast"] ] },
+        ["until", "playsordark"], ["if", "played", ["letthembe"]], ["until", "alldark"], 1.2, "blackout", 0.8, "noblackout", ["until", "sees"], "thatones", 0.4, "mymother", ["until", "outhome"], ["do", "tstop"], 6, ["do", "tolast"] ] },
     // 2.1 · East 8th Street: the parking lot (to come, between the dark and the window)
     // 2.2 · Ima
     kitchen.BEAT,

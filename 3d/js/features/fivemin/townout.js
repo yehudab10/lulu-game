@@ -94,7 +94,7 @@ function tick(dt) {
         const on = T.off[i] > 0 ? 0 : 1; if (on && r2 < 8000) lit++; W[0] = on; W[1] = shops ? on : 1; W[2] = shops ? on : 1; return W;
     }, 1.5, whole ? 0.75 : 0.22);
     T.lit = lit; T.ears.town(T, v, dt); T.lulu.steer = c.steerVal || 0; T.lulu.look(null); T.lulu.update(dt, { sit: true, talk: T.W.says === "lulu", wind: v * 0.4 });
-    ctx.atmos.headlights(T.beam = lerp(T.beam ?? 1, T.on ? 1 : 0, 1 - Math.exp(-dt * 16)));
+    T.beam = lerp(T.beam ?? 1, T.on ? 1 : 0, 1 - Math.exp(-dt * 16)); ctx.atmos.headlights(T.beam, ctx.lights.spot ? 1 : lerp(2.6, 1.2, T.k));      // (a phone on the low setting has no real beam, only the light on the road: more of that)
     const go = n => { T.phase = n; T.pt = 0; T.run = 0; }, over = q => T.pt > q[0] && T.run > q[2] || T.pt > q[1] + Math.min(35, T.flips * 9);      // (whoever plays with the windows may)
     if (T.phase === "houses" && over(OUT.houses)) go("shops");
     else if (T.phase === "shops" && over(OUT.shops) && (view(p, fx, fz) > 110 || T.pt > OUT.shops[1])) { go("full"); T.off.fill(0); T.ears.full(); }
@@ -105,7 +105,7 @@ function tick(dt) {
         while (T.n < T.rows.length && T.rows[T.n].a >= R) { const b = T.rows[T.n++], dx = b.x - p.x, dz = b.z - p.z, r = Math.hypot(dx, dz); for (const i of b.c) T.dead[i] = 1; T.ears.block(r, cl((dx * -fz + dz * fx) / (r + 1), -1, 1)); if (r < 90) rumble(0.12 + (90 - r) * 0.004, 0.1, 120); }
         T.k = lerp(1, 0.55, ease(k)); if (k >= 1) { T.dead.fill(1); go("dark"); T.ears.last(); }
     }
-    if (T.phase === "dark") { T.still = v < 1 ? T.still + dt : 0; T.k = lerp(T.k, 0.2, 1 - Math.exp(-dt * 0.9)); T.L.sky = cl((T.pt - 4.5) / 5); }
+    if (T.phase === "dark") { T.still = v < 1 ? T.still + dt : 0; T.k = lerp(T.k, ctx.lights.spot ? 0.2 : 0.3, 1 - Math.exp(-dt * 0.9)); T.L.sky = cl((T.pt - 4.5) / 5); }
     T.glow.position.set(ctx.camera.position.x, 60, ctx.camera.position.z); T.glow.material.uniforms.k.value = 0.5 * (T.phase === "dark" ? 0 : T.phase === "roll" ? 1 - ease(cl(T.pt / OUT.roll)) : 1);
     { const u = T.glow.material.uniforms.to.value, gx = T.face.x - c.pos.x, gz = T.face.z - c.pos.z, g = Math.hypot(gx, gz) || 1; if (T.L.sky > 0.3 && COND.sees()) T.found = true; T.way = lerp(T.way || 0, T.phase === "dark" && !T.found ? T.L.sky : 0, 1 - Math.exp(-dt * 0.8)); u.set(gx / g, 0, gz / g, 0.62 * T.way); }      // (one side of the sky is a little warmer, over the roofs, until she has seen where from)
     // her mother's window: her light finds it, it nearly goes, and it stays
@@ -152,7 +152,7 @@ function ears() {
     };
 }
 export const COND = {
-    dark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && T.L.sky > 0.3 && (T.near < 25 || T.near < 120 && inView() && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 13, T.face.z + T.spot.nz * 13)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.dark(),
+    alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && T.L.sky > 0.3 && (T.near < 25 || T.near < 120 && inView() && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 13, T.face.z + T.spot.nz * 13)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
 };
 function inView() { _v.copy(T.L.win.position).project(ctx.camera); return _v.z < 1 && Math.abs(_v.x) < 0.95 && Math.abs(_v.y) < 1; }
 export const ACT = { tstop: () => { if (T) T.stop = true; } };
