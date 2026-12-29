@@ -250,6 +250,17 @@ export const SAY = {
     filthy: ["mirel", "Give me your glasses, they're filthy."],
     onemore: ["mirel", "There's one more. She was my best friend."],
     // 2.5 the second dish
+    makeleft: ["mirel", "Make a left. Slow. The one with the steps."],
+    bubbeshouse: ["lulu", "That's my Bubbe's house."],
+    iknowit: ["mirel", "I know."],
+    howknow: ["lulu", "What do you mean, you know?"],
+    fromsweater: ["mirel", "From the sweater. Is my hair all right?"],
+    catchagain: ["bubbe", "Lululeh! CATCH! Slower, it's—"],
+    helloettie: ["mirel", "Hello, Ettie."],
+    thismirel: ["lulu", "Bubbe, this is Mirel, she—"],
+    dontknow: ["bubbe", "I don't know this woman."],
+    myearrings: ["mirel", "She's wearing my earrings."],
+    goaround: ["mirel", "No, go back. Go around."],
     // 2.6 Ocean Parkway
 };
 /** What the hand says it does. */

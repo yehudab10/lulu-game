@@ -3,7 +3,7 @@
 `js/features/fivemin/sound.js` holds it all. Put in one line per place; the simple tones and noises that stand there now go out (named in brackets). `X` = `import * as X from "./sound.js"`.
 Nothing here has been heard by its maker. It was measured. If something sounds wrong to you, it is.
 
-**Fetching.** `X.load("day" | "home" | "block" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
+**Fetching.** `X.load("day" | "home" | "block" | "second" | "puddle" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
 
 ## The storm: `storm.js`, `nightroad.js`, `tower.js`
 
@@ -100,6 +100,25 @@ The scenes don't call these themselves: they say `cue("dish.brake")` and `ears.j
 | `garage.lift` `garage.shuffle` `garage.setdown` `garage.trunk` | the big box with the glass in it: up, a hand's width over concrete, down; and it comes to lie on the trunk and the car goes down on its springs (there's no lid) |
 | `kitchen.*` | the first of them turns the place into `"kitchen"`: fridge a little nearer, clock, rain far off. `stove` is knob, sparks and a small flame that burns on until the scene ends (or `E.stove(false)`). `spoon` has four takes |
 | `doors.*` (2.4) | the place `"block"`, fetched on its own: `fetchHome("block")` in `need`, then `const snd = ears("block")`, `snd.update({ t })` every frame, `snd.stop()` at the end. The bed is noon after the rain: birds, one gutter still dripping. `doors.knock` is **one** knuckle and `doors.rub` **one** stroke, as the scene calls them; `doors.curtain` gets 0 (beside her) to 1 (the corner); the pipe complains until `doors.hold` |
+| `second.*` (2.5) | street and bed of `"dish"`; its own six files are the place `"second"`, fetched on top of `"home"`: `fetchHome("second")` in `need`. `second.window` starts with the slide and lands 0.33 s later; `second.blind` is 0.75 s and ends on the sill; `second.hush` lets the street hold its breath (a trace of it stays) under the car's small engine and its valves, until the scene's `stop()` |
+
+## The street in the puddle (2.3, `puddle.js`)
+
+`fetchHome("puddle")` in `need`; `const snd = ears("puddle")`, every frame `snd.update({ t, k, wet })` (k: how fast, 0 to 1; wet: how much water is under the wheels, 0 to 1), at the end `snd.stop()`. Tires, water and beds are in there. Places: `"puddle"` today and wet, `"old"` 1962, `"dry"` today with birds; `tip` and `back` change them by themselves.
+
+| cue | what's heard |
+|---|---|
+| (bed) `"puddle"` | drains and a drip; every 6 to 13 s a pigeon or a bus far off, once a shutter going up |
+| (bed) `"old"` | a sidewalk full of shoes, a radio in a window (our own band from 1.1, small and dull, wandering past); every 3 to 7 s a ball on a wall or a bicycle bell. **No voices**: no file of ours has any |
+| `puddle.splash` (k, pan) | four takes, never closer than 0.28 s, so it may be called for each wheel |
+| `puddle.high` (pan) | the slow one; the last drop falls after 3.5 s |
+| `puddle.lift` `puddle.steps` `puddle.down` (k) | the bakery. `steps` when it sets off (a = 0.9 in `moving`): eight wobbles, 0.349 s apart, where the picture has them. `down` 0.7 for the laundry is a bit higher |
+| `puddle.bell` `puddle.trolley` | ding, ding, under water; and it passes under the seat, loudest after 2.6 s of 5.4 |
+| `puddle.tip` `puddle.back` | 2.8 s. The street goes dull, water over the ears, a few bubbles; at 1.4 the streets change and the other one comes up clear |
+| `puddle.tram` (pan) `puddle.skates` (pan) | the trolley above ground, 4.4 s, passes after 2; roller skates, 2.8 s, pass after 1.35 |
+| `puddle.horn` | Mirel on Lulu's own two notes: long, short, short (1.45 s) |
+| `puddle.answer` (0 to 5, pan, metres) | small, truck, hoarse, brand-new, lonely (1.1 s later, and not loud), bus. The way it has to come is in it: metres / 340 |
+| `puddle.van` (pan, metres) `puddle.vanoff` | it stands there with its motor on; it turns and leaves, 6 s |
 
 ## Mirel's tune
 

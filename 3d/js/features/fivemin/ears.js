@@ -2,11 +2,11 @@
 import * as X from "./sound.js";
 let cur = null, ring = null;
 /** One scene ahead. */
-export const fetchHome = (place = "home") => { X.load(place); };      // ("block": 2.4)
-/** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block". Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
+export const fetchHome = (place = "home") => { X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3)
+/** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block"; "puddle" "old" "dry" (2.3: update({ t, k: how fast 0…1, wet: water under the wheels 0…1 })). Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
 export function ears(place) {
-    const E = X.home(); let t = null; E.at(place); if (place === "garage") E.umbrella(true); cur = E; ring = null;
-    return { at: p => E.at(p), update(S) { const dt = t == null ? 0 : Math.max(0, S.t - t); t = S.t; E.update(dt); }, thunder(v = 0.5, late = 0) { E.thunder(late, Math.min(1, 0.4 + v)); }, stop() { E.stop(); if (cur === E) cur = null; } };
+    const E = ["puddle", "old", "dry"].includes(place) ? X.puddle() : X.home(); let t = null; E.at(place); if (place === "garage") E.umbrella(true); cur = E; ring = null;
+    return { at: p => E.at(p), update(S) { const dt = t == null ? 0 : Math.max(0, S.t - t); t = S.t; E.update(dt, S); }, thunder(v = 0.5, late = 0) { E.thunder(late, Math.min(1, 0.4 + v)); }, stop() { E.stop(); if (cur === E) cur = null; } };
 }
 // cue: [the file it needs, what to do]
 const IS = {
@@ -23,6 +23,11 @@ const IS = {
     // (doors.knock is one knuckle, doors.rub one stroke; doors.curtain says how far up the street, 0 to 1)
     "doors.curtain": ["curtain-1", (E, d) => E.curtain(d)], "doors.cat": ["cat-asks", E => E.cat()], "doors.knock": ["knuckle-1", E => E.knuckle()], "doors.chair": ["chair-under", E => E.wedge()], "doors.open": ["door-opens", E => E.opens()], "doors.shut": ["door-shuts", E => E.shuts()], "doors.steps": ["steps-up", E => E.steps()],
     "doors.pipe": ["rain-pipe", E => E.pipe()], "doors.hold": ["pipe-held", E => E.hold()], "doors.down": ["he-lands", E => E.lands()], "doors.glasses": ["glasses", E => E.glasses()], "doors.rub": ["rub-1", E => E.rub()],
+    // (2.3. puddle.tram: the trolley above ground; puddle.van stands there, puddle.vanoff leaves)
+    "puddle.splash": ["splash-1", (E, k, pan) => E.splash(k, pan)], "puddle.high": ["splash-high", (E, pan) => E.high(pan)], "puddle.lift": ["house-lift", (E, pan) => E.lift(pan)], "puddle.steps": ["house-steps", (E, pan) => E.steps(pan)], "puddle.down": ["house-down", (E, k, pan) => E.down(k, pan)],
+    "puddle.bell": ["tram-bell", E => E.bell()], "puddle.trolley": ["tram-under", E => E.trolley()], "puddle.tip": ["under", E => E.tip()], "puddle.back": ["under", E => E.back()], "puddle.tram": ["tram-by", (E, pan) => E.tram(pan)], "puddle.skates": ["skates", (E, pan) => E.skates(pan)],
+    "puddle.horn": ["horn-here", E => E.horn()], "puddle.answer": ["answer-1", (E, i, pan, m) => E.answer(i, pan, m)], "puddle.van": ["van-waits", (E, pan, m) => E.van(pan, m)], "puddle.vanoff": ["van-leaves", E => E.vanoff()],
+    "second.drop": ["dish-falls", E => E.drop()], "second.window": ["sash", E => E.sash()], "second.blind": ["blind", E => E.blind()], "second.fingers": ["slats-part", E => E.fingers()], "second.letgo": ["slats-back", E => E.letgo()], "second.hush": ["engine-idle", E => E.hush()],
 };
 /** True: it has been heard. */
-export function hear(name, ...a) { const s = IS[name]; if (!cur || !s || !X.has(s[0])) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true; }
+export function hear(name, ...a) { const s = IS[name]; if (!cur || !s || !X.has(s[0]) || name.startsWith("puddle.") !== !!cur.tip) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true; }

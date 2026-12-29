@@ -224,6 +224,104 @@ def rub():      # one stroke of the sleeve; the glass squeaks a little, more as 
     for j,(a,h) in enumerate(((.10,1900.),(.47,2150.),(2.42,2020.),(3.02,2300.))):
         x=unit(bp(f(540972,a,a+.24),900,4200)); t=T(.24)[:len(x)]; e=np.interp(t,[0,.02,.15,.24],[0,1,.7,0]); q=np.sin(2*np.pi*(h*t+h*.35*t*t)+1.2*np.sin(2*np.pi*61*t))*np.interp(t,[0,.05,.12,.2,.24],[0,0,1,.3,0]); o.append(fade((x+(.35+.12*j)*q)*e,.004,.05))
     return o
+# ═══ 8 · THE SECOND DISH ═══
+def dishfalls():      # glass full of kugel, in foil: the edge of the kerb, then the road. Heavy, and it holds
+    return tail(at_(1.1,(thud(78,.32,16,85,.3),0,0),(nrm(cut(718308,.48,.34,110,2600,.72,.004,.2)),.002,-3),(nrm(bp(f(465451,8.3,8.8),70,1600)*np.exp(-T(.5)*9)[:len(bp(f(465451,8.3,8.8),70,1600))]),0,-5),(modes(((1190.,1.,20),(2410.,.35,32)),.35),.004,-24),(nrm(cut(846261,0.55,.4,900,5200,.95,.01,.2)),.05,-14),(thud(92,.2,24,86,.3),.17,-9),(nrm(cut(718308,.60,.22,140,2600,.76,.004,.14)),.172,-11)),yard,.14,.25)
+def sash(): return tail(at_(1.1,(nrm(cut(565086,13.24,.36,120,4200,1.,.05,.03)),0,-9),(nrm(blow(565086,13.5,13.75,.45,70,3600,.95,.2)),.335,0)),yard,.12,.25)
+def blind():      # lets itself down in three quarters of a second, and the rail finds the sill
+    x=nrm(cut(119111,5.55,1.05,350,6500,1.25,.05,.10)); k=len(x); x=x*np.interp(T(k/SR),[0,.2,.7,.84],[.5,.8,1,.3])[:k]; return tail(at_(1.2,(x,0,0),(nrm(cut(145386,1.725,.2,200,4500,1.,.003,.1)),.75,-3)),near,.08,.12)
+def fingers(): return tail(at_(.7,(nrm(cut(450041,5.12,.42,450,4800,1.,.05,.15)),0,0)),near,.06,.10)
+def slatsback(): return tail(at_(.6,(nrm(blow(450041,7.2,7.6,.32,300,4600,1.,.14)),0,0)),near,.08,.12)
+def idling(L=6.):      # the car stands and ticks over: a small engine, and its valves, not quite even
+    x=rec(369053,2,L,75,900,k=.4); y=np.zeros(S(L)); q=R(87); n=58
+    for j in range(n):
+        c=noi(.02,1500,4200,400+j%9)*np.exp(-T(.02)*260)*(.6+.4*q.random())*(1. if j%2 else .7); i=S(j*L/n+.004*q.random()); m=min(len(c),len(y)-i); y[i:i+m]+=c[:m]
+    return x+.14*unit(bp(y,900,3200))
+# ═══ 9 · THE STREET IN THE PUDDLE ═══
+def wetave(L=20.):      # Avenue J at nine, washed: water still finding the drains, a far-off town. (Pigeons, a shutter, a bus come by on their own: sound.js)
+    d=bp(f(384971,14,14+L+2),350,3000); return .8*rec(481964,8,L,120,2400,k=.5)+.10*unit(ring(d,L,2.))+.30*noise(L,[[200,-30],[600,-8],[1400,0],[3000,-12],[6000,-30]],901)*(1+.35*sea.slow(L,902,5,1.)-.35)
+def pigeon(): return [tail(fade(unit(bp(f(795558,a,a+1.0),260,1100)),.12,.25),yard,.22,.3) for a in(2.3,7.05,10.05)]
+def shutterup():      # somebody opens: up it goes, and clanks at the top
+    x=nrm(speed(bp(f(557377,2,5.4),220,3600),1.12)); return tail(at_(4.,(x*np.interp(T(len(x)/SR),[0,.25,2.6,3.0],[0,1,.8,0]),0,-4),(nrm(blow(734930,3.3,3.7,.5,120,3000,1.,.25)),2.86,0)),yard,.45,.6)
+def busfar(): x=bp(f(110130,8,18),60,700); return fade(tail(unit(x)*np.hanning(len(x)),yard,.6,.4),.6,1.)
+def oldfeet(L=24.):      # a sidewalk with everybody on it, and nobody says a word: fourteen pairs of shoes that come, go by and are gone, each with a walk of its own
+    o=np.zeros(S(L)); q=R(910); src=[(683658,a) for a in(1.,3.4,5.8,8.,10.4,13.)]+[(272380,1.45),(272380,2.0),(272380,2.5),(272380,3.0)]; W_=[nrm(cut(i,max(0,onset(i,a,a+(.9 if i==683658 else .22))-.012),.19,480,4600,1.,.012,.12)) for i,a in src]
+    for w in range(14):
+        c=.44+.17*q.random(); t0=L*w/14+q.random()*1.5; n=6+int(q.random()*7); fs=[W_[int(q.integers(len(W_)))] for _ in range(2)]; near_=.35+.65*q.random(); hi=1500+2600*near_
+        for k in range(n):
+            g=near_*np.sin(np.pi*(k+.5)/n)**1.5*(.8+.4*q.random()); x=bp(speed(fs[k%2],.95+.1*q.random()),420,hi); i=(S((t0+k*c+.02*q.random())%L)+np.arange(len(x)))%S(L); o[i]+=g*x
+    o=np.tanh(o*2.2)*.4; w=rconv(np.r_[o,o],yard)[S(L):2*S(L)]; return .55*(lambda x: unit(np.tanh(x*.4)))(unit(o+.4*w/rms(w)*rms(o)))+.85*(lambda x: unit(np.tanh(x*.45)))(rec(616825,12,L,380,5200,k=.4))+.42*rec(481964,12,L,200,2600,k=.5)
+def ballwall():      # a pink rubber ball: wall, sidewalk, hands; and again. It rings a little, that's how one knows it isn't a door
+    def pock(h,seed): t=T(.2); return nrm(np.sin(2*np.pi*(h*t+h*.05*(1-np.exp(-t*40))))*np.exp(-t*32)+.55*np.sin(2*np.pi*h*2.32*t)*np.exp(-t*50)+.25*np.sin(2*np.pi*h*3.9*t)*np.exp(-t*80)+.12*noi(.2,900,4200,seed)*np.exp(-t*160))
+    out=[]
+    for j,gaps in enumerate(((.0,.95,1.92,2.85),(.0,1.02,1.98))):
+        c=[]
+        for k,t in enumerate(gaps): c+=[(pock(560+12*k,920+k),t,-1-k%2),(pock(455+9*k,930+k),t+.30,-5),(nrm(fade(noi(.05,300,1800,925+k),.012,.03)),t+.62,-15)]
+        out.append(tail(at_(gaps[-1]+1.1,*c),yard,.5,.5))
+    return out
+def bikebell(): return [tail(at_(1.6,*[(modes(((2090*k_,1.,7),(2107*k_,.7,7.5),(4390*k_,.35,14),(6900*k_,.12,25)),1.1),t+u,g-(3 if u else 0)) for t in ts for u,g in((0,0),(.045,-3),(.09,-1),(.135,-4),(.18,-2))]),yard,.25,.4) for k_,ts in((1.,(0,.34)),(.93,(0,)))]
+def waterrun(L=6.):      # the wheels in the wet: a long hiss and what it throws up
+    return .9*rec(174820,40.5,L,500,6500,xf=1.,win=.6,k=.7)+.5*noise(L,[[250,-24],[700,-6],[1800,0],[4200,-6],[8000,-26]],905)*(1+.5*sea.slow(L,906,14,2.)-.5)+.30*(lambda x: unit(np.tanh(x/rms(x)*.6)))(bp(ring(f(563154,.3,.3+L+1.2),L,1.2),500,4200))
+def splash():      # the front wheel goes in and a sheet stands up beside the car; then it comes down
+    o=[]
+    for i,a,n,k in((563021,.40,1.9,1.25),(637974,8.45,1.3,.85),(637974,11.30,1.3,.9),(563021,.55,2.3,1.42)): x=bp(f(i,a,a+n),170,5200); x=speed(x,k); x=np.tanh(x/np.sqrt((x**2).mean())*.5); t=T(len(x)/SR); o.append(tail(fade(x*np.exp(-t*1.5),.05,.5),yard,.10,.25))
+    return o
+def splashhigh():      # the slow one: it stands in the air longer than it should, and then the last drops, one by one
+    n=3.6; x=unit(bp(f(563021,.36,3.96),110,5600))[:S(n)]; e=np.interp(T(n),[0,.06,.5,1.6,3.,3.6],[0,1,.9,.45,.10,0]); o=x*e; q=R(907)
+    for j in range(16): u=1.7+1.75*(j/16)**.8+.05*q.random(); h=900+1300*q.random(); m=T(.07); lay(o,np.sin(2*np.pi*(h*m+h*3.*m*m))*np.exp(-m*55)*np.minimum(1,m/.002),u,.55*(1-.6*j/16))
+    return tail(o,yard,.16,.3)
+def ticktock(j): return modes(tuple((h*(1+.05*(j%3)),g,d) for h,g,d in((310,1.,26),(790,.5,34),(1480,.22,48))),.22)      # a wooden house is a box
+def houselift():      # it takes a breath, gets up off its cellar, and everything on the shelves says so
+    return tail(at_(1.5,(nrm(speed(bp(f(414493,16.05,16.6),250,3600),.8)),.0,-6),(nrm(ticktock(0)),.30,-5),(nrm(cut(562407,.35,.9,350,5200,1.05,.1,.4)),.32,-9),(nrm(ticktock(2)),.52,-8),(nrm(speed(bp(f(414493,1.35,1.85),250,3600),.9)),.62,-12)),yard,.12,.3)
+def housesteps():      # called when it sets off: eight little wobbles, .349 s apart as the picture has them, tins and all
+    c=[]
+    for k in range(8): t=.147+.349*k; c+=[(nrm(ticktock(k%2*2)),t,-1.5*(k%2)-1),(thud(96+14*(k%2),.16,26,930+k,.1),t,-6),(nrm(cut(562407,.42+.12*(k%5),.20,500,5600,1.+.06*(k%2),.01,.12)),t+.03,-13)]
+    return tail(at_(3.1,*c),yard,.12,.3)
+def housedown():      # and sits. One tin takes a little longer
+    return tail(at_(1.7,(thud(74,.3,15,940,.3),0,0),(nrm(ticktock(0)),.0,-4),(nrm(cut(562407,1.02,.55,350,5200,.95,.005,.35)),.03,-8),(nrm(ticktock(1)),.24,-12),*[(modes(((1310.,1.,22),(3020.,.4,34)),.2),.62+.13*k*(1-.09*k),-20-2*k) for k in range(5)]),yard,.14,.3)
+def clang(g=1.): return modes(((620,.35,3.2),(1236,1.,4.),(1251,.6,4.3),(2480,.7,6.5),(3710,.35,9.),(5300,.15,14)),1.5)*g
+def trambellunder():      # ding, ding. Under the road, under water: the edge is off it and it comes from all round
+    x=at_(3.4,(clang(),0,0),(clang(),.42,-1)); return fade(tail(bp(x,150,1700)+.6*bp(np.interp(np.arange(len(x))+22*np.sin(2*np.pi*2.3*T(len(x)/SR)),np.arange(len(x)),x),150,1100),dome,.7,.7),.004,.8)
+def tramunder():      # from behind, under the seat, out in front: iron on iron, with a metre of water on top
+    n=5.4; x=unit(bp(f(616611,3.,3.+n),38,420)); t=T(n)[:len(x)]; e=np.exp(-((t-2.6)/1.25)**2); r=np.zeros(len(x))
+    for j in range(5): lay(r,thud(58,.3,14,950+j,.0),1.3+.52*j,1.); lay(r,thud(52,.3,14,955+j,.0),1.45+.52*j,.8)
+    w=unit(bp(f(208816,8.6,8.6+n),60,700))[:len(x)]; return fade(tail(x*e+.55*r*e/np.max(np.abs(r))*3+.22*w*e,dome,.35,.3),.3,.8)
+def tramby():      # above ground, on the other side, 1950s iron, all windows open: with the bell at the start
+    n=4.4; x=unit(bp(f(616611,4.4,4.4+n),70,3600)); t=T(n)[:len(x)]; e=np.exp(-((t-2.)/.95)**2); r=np.zeros(len(x))
+    for j in range(7): lay(r,at_(.4,(thud(84,.2,24,960+j,.5),0,0),(thud(80,.2,24,970+j,.5),.11,-2)),.75+.38*j,1.)
+    return fade(tail(x*e+1.6*r/np.max(np.abs(r))*e+np.pad(.16*clang()/1.,(S(.25),len(x)))[:len(x)]*4,yard,.22,.3),.25,.9)
+def skates():      # iron wheels on concrete squares: left, right, left, and a click at every joint
+    x=nrm(bp(f(141462,.28,3.05),260,4600)); t=T(len(x)/SR); o=x*np.exp(-((t-1.35)/.95)**2); 
+    for j in range(9): lay(o,fade(noi(.03,300,1600,985+j),.002,.02),.2+.29*j,.10*np.exp(-((.2+.29*j-1.35)/.95)**2))
+    return tail(o,yard,.18,.3)
+def under():      # the car goes over the edge (2.8 s, the streets change at 1.4): water closes over one's ears, a few bubbles, and it lets go again. No rush of anything
+    n=3.0; o=.8*noise(n,[[40,-10],[90,0],[180,-6],[400,-26]],981)*np.interp(T(n),[0,.5,1.2,1.6,2.3,3.],[0,.7,1,1,.25,0]); w=unit(bp(f(208816,1.0,1.0+n),70,600))[:S(n)]; o[:len(w)]+=.45*w*np.interp(T(n)[:len(w)],[0,.4,1.,1.8,2.4,3.],[0,.5,1,.8,.1,0]); q=R(982)
+    for j in range(13): u=.35+1.75*q.random(); h=230+420*q.random(); m=T(.11); lay(o,np.sin(2*np.pi*(h*m+h*2.6*m*m))*np.exp(-m*30)*np.minimum(1,m/.006),u,1.6*(.4+.6*q.random()))
+    for j,u in enumerate((2.22,2.38,2.61)): m=T(.06); lay(o,np.sin(2*np.pi*(1500*m+240*j*m+5200*m*m))*np.exp(-m*60),u,.7-.15*j)      # and out: it runs off the ears
+    return tail(o,hall,.12,.2)
+def honk(H,parts,n,bright=2300.,roll=.75,buzz=.03,att=.014,lo=200,hi=5200,settle=.0011,rough=0.,droop=0.,seed=0):
+    o=np.zeros(S(n)); q=noi(n,8,60,990+seed)
+    for a,b in parts:
+        t=T(b-a+.06); e=np.minimum(1,t/att)*np.interp(t,[0,b-a,b-a+.05],[1,1,0]); i=S(a); d=1-droop*np.clip((t-(b-a)*.7)/(b-a),0,1)
+        for h,g in H:
+            p=2*np.pi*np.cumsum(h*d)/SR-2*np.pi*h*settle*np.exp(-t*60)+(rough*q[i:i+len(t)] if rough else 0); x=sum(np.sin(k*p+k*k*.21)*(1/k**roll)*(1+2.2*np.exp(-((k*h-bright)/650)**2)) for k in range(1,18) if k*h<7000); o[i:i+len(t)]+=g*x*e*(1+buzz*np.sin(2*np.pi*27*t))
+    return bp(o,lo,hi)
+LSS=lambda k=1.,u=0.: ((0,.72*k),((.88+u)*k,(1.08+u)*k),((1.24+u)*k,(1.44+u)*k))      # long, short, short
+def hornhere():      # her own: the pink car's two notes, from the driver's seat. Mirel does it: long, short, short
+    n=1.6; o=np.zeros(S(n)); q_=lambda h,t: np.sign(np.sin(2*np.pi*h*t))
+    for a,b in LSS(): t=T(b-a+.05); e=np.minimum(1,t/.008)*np.interp(t,[0,b-a,b-a+.04],[1,1,0]); i=S(a); o[i:i+len(t)]+=(q_(415.3,t)+q_(523.25,t))*e
+    return fade(tail(bp(o,240,3200),yard,.20,.35),.003,.4)
+def answers():      # six people who heard it
+    return [fade(tail(x,yard,w,.5),.003,.5) for x,w in(
+        (honk(((587.3,1.),),LSS(.80),1.4,2900,.65,.02,.006,420,6000,seed=1),.30),      # small, and quick
+        (honk(((146.8,1.),(185.,.9),(220.,.7)),LSS(1.25,.05),2.1,1300,.72,.01,.035,120,3600,.003,seed=2),.45),      # a truck: air first, then the note
+        (honk(((311.1,1.),(392.,.7)),LSS(1.05),1.8,1700,.50,.45,.02,260,3800,.002,1.1,.03,seed=3),.35),      # hoarse
+        (honk(((415.3,1.),(523.3,.9),(622.3,.8)),LSS(.92),1.6,2500,.85,.0,.005,300,6000,.0003,seed=4),.25),      # brand-new, all three notes in place
+        (honk(((293.7,1.),(370.,.5)),((0,1.05),(1.38,1.62),(1.86,2.14)),2.5,1300,.95,.02,.05,200,2200,.002,.0,.045,seed=5),.70),      # a lonely one: takes its time, sinks a little at the end
+        (honk(((207.7,1.),(261.6,.9)),LSS(1.12,.02),1.9,1100,.62,.04,.03,130,2800,.002,seed=6),.40))]      # a bus
+def vanwaits(L=5.): return rec(637516,6,L,48,1500,xf=1.,win=.6,k=.4)
+def vanleaves():      # into gear, round, and off; it isn't in a hurry
+    n=6.; x=bp(f(637516,14,24),48,2000); x=bend(x,((0,1.),(.5,1.),(1.0,1.42),(1.9,1.18),(2.6,1.55),(4.2,1.35),(8.,1.3)))[:S(n)]; t=T(n)[:len(x)]; w=unit(bp(f(174820,40.5,40.5+n),400,3000))[:len(x)]; d=np.interp(t,[0,.6,1.2,3.,6.],[.8,.9,1.,.5,0]); y=unit(x)*d+.25*w*np.interp(t,[0,1.,2.4,6.],[0,.5,.7,0]); a=np.clip(t/6.,0,1); return fade(tail((1-a)*y+a*bp(y,48,600),yard,.25,.4),.05,1.)
 # name: (what, LUFS in the file, a loop?, kbit)
 E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
  'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
@@ -233,7 +331,10 @@ E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her
  'room-night':(roomnight,-37,1,40),'clock':(clock,-36,1,40),'stair':(stair,-27,0,48),'stair-third':(thirdstair,-23,0,48),'ring-night':(ringnight,-23,0,48),'front-door':(frontdoor,-25,0,40),'crate-slide':(slide,-24,0,48),'slippers':(slippers,-31,0,40),
  'street-day':(streetday,-36,1,48),'brake-soft':(brakesoft,-28,0,40),'dish-give':(dishgive,-27,0,48),'door-hurry':(doorhurry,-25,0,48),'earring':(earring,-37,0,40),'light-pass':(lightpass,-36,0,40),'door-fall':(doorfall,-22,0,48),'key-fob':(keyfob,-31,0,40),'car-unlock':(carunlock,-25,0,40),'relay':(relay,-34,0,40),
  'box-lift':(boxlift,-26,0,48),'box-down':(boxdown,-22,0,48),'box-shuffle':(boxshuffle,-28,0,40),'box-trunk':(boxtrunk,-20,0,48),'shoulder':(shoulder,-36,0,40),'stove-light':(stovelight,-28,0,48),'stove':(stoveburns,-38,1,40),'chair-out':(chairout,-29,0,48),'bowl':(bowldown,-28,0,48),'spoon':(spoon,-33,0,48),
- 'street-noon':(streetnoon,-36,1,48),'dish-tug':(dishtug,-30,0,48),'curtain':(curtain,-29,0,48),'cat-asks':(catasks,-29,0,48),'knuckle':(knuckle,-25,0,48),'chair-under':(chairunder,-28,0,48),'door-opens':(dooropens,-28,0,48),'door-shuts':(doorshuts,-24,0,48),'steps-up':(stepsup,-29,0,40),'rain-pipe':(rainpipe,-26,0,48),'pipe-held':(pipeheld,-26,0,40),'he-lands':(hedown,-26,0,40),'glasses':(glasses,-33,0,48),'rub':(rub,-35,0,40)}
+ 'street-noon':(streetnoon,-36,1,48),'dish-tug':(dishtug,-30,0,48),'curtain':(curtain,-29,0,48),'cat-asks':(catasks,-29,0,48),'knuckle':(knuckle,-25,0,48),'chair-under':(chairunder,-28,0,48),'door-opens':(dooropens,-28,0,48),'door-shuts':(doorshuts,-24,0,48),'steps-up':(stepsup,-29,0,40),'rain-pipe':(rainpipe,-26,0,48),'pipe-held':(pipeheld,-26,0,40),'he-lands':(hedown,-26,0,40),'glasses':(glasses,-33,0,48),'rub':(rub,-35,0,40),
+ 'dish-falls':(dishfalls,-20,0,56),'sash':(sash,-25,0,48),'blind':(blind,-28,0,48),'slats-part':(fingers,-37,0,48),'slats-back':(slatsback,-33,0,48),'engine-idle':(idling,-33,1,48),
+ 'wet-street':(wetave,-37,1,48),'pigeon':(pigeon,-35,0,40),'shutter-up':(shutterup,-36,0,48),'bus-far':(busfar,-37,0,40),'old-street':(oldfeet,-33,1,48),'ball-wall':(ballwall,-34,0,40),'bike-bell':(bikebell,-33,0,48),'water-run':(waterrun,-29,1,48),'splash':(splash,-22,0,48),'splash-high':(splashhigh,-21,0,56),
+ 'house-lift':(houselift,-25,0,48),'house-steps':(housesteps,-26,0,48),'house-down':(housedown,-22,0,48),'tram-bell':(trambellunder,-26,0,48),'tram-under':(tramunder,-23,0,48),'tram-by':(tramby,-25,0,48),'skates':(skates,-28,0,48),'under':(under,-25,0,48),'horn-here':(hornhere,-20,0,48),'answer':(answers,-22,0,48),'van-waits':(vanwaits,-31,1,40),'van-leaves':(vanleaves,-28,0,48)}
 if __name__=='__main__':
     d=_a[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
     for n in _a[2:] or list(E):
