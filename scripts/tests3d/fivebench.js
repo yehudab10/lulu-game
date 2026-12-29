@@ -20,7 +20,7 @@ module.exports = {
       if (!await page("the page once more")) return; t.check("a reload: chapter 3, the bench", await g(`${F}.S.ch + " " + ${F}.S.beat`) === "3 bench");
     }
     if (want("come") && await start(3, "bench", B, "come with me")) {
-      await answer("Come with me.", "come with me"); await t.until(said("noparkcar"), "come with me: she'd rather not", 90000); await answer("Come with me.", "come with me, again"); await t.until(said("askedtwice"), "come with me, again: she comes", 90000); await t.page.waitForTimeout(400); t.check("come with me: written down", await came() === "with"); has("come with me: the lines", await log(), ["mhydrant", "leavecoat", "sithere", "youmove", "eightythree", "comewith", "noparkcar", "comeon", "askedtwice"]);
+      await answer("Come with me.", "come with me"); await t.until(said("noparkcar"), "come with me: she'd rather not", 90000); await answer("Come with me.", "come with me, again"); await t.until(said("askedtwice"), "come with me, again: she comes", 90000); await t.until(`${X}.facts().came === "with"`, "come with me: written down", 30000); has("come with me: the lines", await log(), ["mhydrant", "leavecoat", "sithere", "youmove", "eightythree", "comewith", "noparkcar", "comeon", "askedtwice"]);
     }
     if (want("idle")) {
       if (await start(3, "answer", B, "nobody")) { await t.until(said("thecar"), "nobody: Malka and the car", 90000); await t.until(said("moveover"), "nobody: she sits down, too", 90000); t.check("nobody: Mirel hasn't been left", await came() !== "late" && !(await log()).includes("backinfive")); await t.shot("idle-edge"); }

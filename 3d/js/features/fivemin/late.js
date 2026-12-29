@@ -23,7 +23,7 @@ import { ANSWER } from "./lines.js";
 import { world, mirelTo, fade } from "./stage.js";
 import { wx, wz, wH, toLocal } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PK = K.PK, G = PK.ground;
-const _v = new THREE.Vector3(), _n = {};
+const _v = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _k = new THREE.Quaternion(), _n = {};
 /** The canopy (its middle, how long along the street, from … to across the pavement), where the car stands under it, where Lulu stands, her way round to her own door. Seconds: until she gets in by herself; until the bubby comes by; until the car finds the way by itself. Metres a second on the avenue, on the Parkway, near the light. */
 export const CT = { x: 128.25, long: 4.9, from: -58.5, to: -67.6, high: 2.85, car: [128.2, -59.55], she: [125.35, -63.2], way: [[125.2, -60.4], [125.25, -58.2], [127.5, -57.85]], alone: 7, bubby: 90, self: 104, top: 12.5, row: 8.5, slow: 4.6 };
 let N = null; export const now = () => N;
@@ -55,7 +55,7 @@ const film = on => { document.body.classList.toggle("sm-film", on); const tc = d
 
 // ── out, in, and nothing ──
 function out() { const L = N.L; L.leave(); L.hand = null; ctx.car.showDriver(false); ctx.car.driver.userData.taken = true; B.stand(L, CT.she, [CT.car[0] - 0.4, CT.car[1]]); L.feel(N.phase === "bench" ? "ashamed" : "calm"); N.out = true; }
-function inside() { const L = N.L; ctx.car.showDriver(true); L.go = null; L.drive(ctx.car); L.look(null); N.out = false; cue("late.cardoor", () => A.sfxCarDoor("shut")); N.phase = "car"; N.at = 0; film(false); H.prompt(""); if (ctx.cam) ctx.cam.snap(); }
+function inside() { const L = N.L; ctx.car.showDriver(true); L.go = null; L.drive(ctx.car); L.look(null); N.out = false; cue("late.cardoor", () => A.sfxCarDoor("shut")); N.phase = "car"; N.at = 0; N.stay = 1; shot("stay"); film(false); H.prompt(""); if (ctx.cam) ctx.cam.snap(); }
 const row = p => Math.abs(p.x - PK.lane) < 3 && p.z > -46;
 function tick(dt, T) {
     const p = K.at({}), c = ctx.car, says = talk.speaking(), L = N.L, M = N.M; if (!N.t) waits(); N.t += dt; N.at += dt; CARD.tick(dt); ASK.tick(dt); K.around(p); lightAt(dt); if (N.later) for (const q of [...N.later]) if ((q.t -= dt) <= 0) { N.later.splice(N.later.indexOf(q), 1); q.fn(); if (!N) return; }
@@ -96,7 +96,8 @@ addTouchButton({ id: "smPull", emoji: "✋", label: "\u00a0", action: "interact"
 
 // ── the bench, in the rain ──
 const S = PK.bench[1] + 0.45, SHOT = {
-    out: { t: [[123.5, 2.0, -67.4], [128.2, 0.85, -59.7], 58], w: [[122.9, 1.85, -66.6], [128.3, 0.95, -59.9], 42] },
+    out: { t: [[123.5, 2.0, -67.4], [128.2, 0.85, -59.7], 58], w: [[123.9, 1.85, -66.8], [127.9, 0.95, -59.9], 42] },
+    stay: { t: [[125.75, 1.8, -62.55], [128.15, 0.72, -59.65], 58], w: [[125.6, 1.65, -62.3], [128.0, 0.8, -59.75], 40] },
     in: { t: [[-245.6, 1.6, 92.4], [-238.3, 1.35, 102.0], 60], w: [[-243.9, 1.35, 96.0], [-238.2, 1.35, 102.9], 40] },
     she: { t: [[-237.9, 1.30, 103.95], [-240.4, 1.04, 102.95], 44], w: [[-237.7, 1.28, 104.0], [-240.4, 1.02, 102.85], 32] },
     lulu: { t: [[-240.0, 1.22, 103.75], [-238.35, 1.50, 102.35], 48], w: [[-240.1, 1.22, 103.9], [-238.35, 1.48, 102.45], 36] },
@@ -108,7 +109,12 @@ const S = PK.bench[1] + 0.45, SHOT = {
     back: { t: [[-240.75, 1.5, 99.3], [-237.3, 1.0, 100.95], 56], w: [[-240.6, 1.45, 99.2], [-237.0, 1.0, 101.0], 42] },
     seat: { t: [[-239.1, 1.62, 99.7], [-235.9, 1.02, 100.75], 54], w: [[-238.6, 1.6, 99.6], [-235.8, 1.02, 100.85], 38] },
 };
-function look(dt, cam) { if (N.phase === "out") { if (!N.pic) shot("out"); return pic(dt, cam); } if (N.phase === "car") return; if (N.phase === "in" && !N.pic2) { N.pic2 = true; shot("in"); } pic(dt, cam); }
+function look(dt, cam) { if (N.phase === "out") { if (!N.pic) shot("out"); return pic(dt, cam); } if (N.phase === "car") return staying(dt, cam); if (N.phase === "in" && !N.pic2) { N.pic2 = true; shot("in"); } pic(dt, cam); }
+/** As long as the car stands, the picture stays where it is, at the kerb: the coat is on the seat, and nobody points at it. When she drives off, the camera is behind her again as always. */
+function staying(dt, cam) {
+    if (!(N.stay > 0)) return; if (!N.left && Math.hypot(K.at({}).x - CT.car[0], K.at({}).z - CT.car[1]) > 0.35) N.left = true; if (N.left) N.stay -= dt / 1.7; const k = ease(N.stay); if (N.stay <= 0) return; _p.copy(cam.position); _q.copy(cam.quaternion); const f = cam.fov; pic(dt, cam);
+    cam.position.lerpVectors(_p, cam.position, k); cam.quaternion.slerpQuaternions(_q, _k.copy(cam.quaternion), k); cam.fov = lerp(f, cam.fov, k); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
 const view = { shots: SHOT, pic: null, cam: null };
 function shot(n, sec = 0) { B.aim(view, n, sec); N.pic = n; }
 function pic(dt, cam) { B.picture(view, dt, cam); }
