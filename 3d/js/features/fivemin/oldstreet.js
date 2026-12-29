@@ -55,7 +55,7 @@ export function paint(map, { direct = false, wide = null } = {}) {
 if(uv.x>=0.||uv.y>-1.5||uv.y<-5.5)p.z+=s*wide.x;else if(uv.y>-2.5)p.z*=1.+wide.x/${FRONT.toFixed(1)};else if(uv.y>-3.5)p.z+=s*(wide.x-wide.y);else if(uv.y>-4.5)p.z+=s*max(wide.x,-.5);
 vec4 q=modelViewMatrix*vec4(p,1.);d=-q.z;gl_Position=projectionMatrix*q;
 #ifdef DIRECT
-if(uv.y<-5.5&&d<64.)gl_Position=vec4(2.,2.,2.,1.);          // (over there the simple ones are only for far away: near the road it's people.js' people)
+if(uv.y<-5.5&&d<44.)gl_Position=vec4(2.,2.,2.,1.);          // (over there the simple ones are only for far away: near the road it's people.js' people)
 #endif
 }`,
         fragmentShader: "uniform sampler2D map;uniform vec3 haze;uniform float far;varying vec3 c;varying vec2 u;varying float d;void main(){vec3 k=c;if(u.x>=0.)k*=texture2D(map,u).rgb;k=mix(k,haze,1.-exp(-max(0.,d-14.)*far));\n#ifdef DIRECT\ngl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#else\ngl_FragColor=vec4(sqrt(k),1.);\n#endif\n}" });

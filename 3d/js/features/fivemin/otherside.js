@@ -80,10 +80,10 @@ function rolling(dt) {
 }
 
 // ── everybody's out ──
-const PASS = [[-206, 6.7, -1, 0.9], [-196, -6.6, 1, 0], [-178, 7.4, 1, 0], [-160, -7.4, -1, 1.0], [-112, 6.8, -1, 0.8], [-97, -7.2, 1, 0], [-76, -6.6, 1, 0.9], [-60, 6.9, 1, 0]];      // x, z, which way, how fast
+const PASS = [[-205, 6.5, -1, 0.9], [-203, -6.5, 1, 0], [-193, 7.2, 1, 0], [-186, -6.5, -1, 0.9], [-177, 6.6, 1, 0], [-170, -7.0, 1, 0], [-147, -6.6, 1, 0], [-117, 6.8, 1, 0], [-198, 7.6, 1, 0], [-189, -7.2, 1, 0], [-181, 6.5, -1, 0.8], [-173, -6.4, 1, 0]];      // x, z, which way, how fast
 function folk() {
     const g = new THREE.Group(); g.name = "smFolk62"; O.root.add(g); const all = [], add = (p, x, z, h, o = {}) => { p.obj.position.set(x, 0, z); p.obj.rotation.y = h; g.add(p.obj); P.foot(p.obj); const q = { p, x, z, h, x0: x, ...o }; all.push(q); return q; };
-    PASS.forEach(([x, z, dir, v], i) => add(PP.passer(i), x, z, v ? dir * PI / 2 : z > 0 ? PI : 0, { v: v * dir, near: 26 }));
+    PASS.slice(0, ctx.gfx && ctx.gfx.tier === "low" ? 8 : 12).forEach(([x, z, dir, v], i) => add(PP.passer(i < 8 ? i : (i * 3 + 1) % 8), x, z, v ? dir * PI / 2 : z > 0 ? PI : 0, { v: v * dir, near: 40 }));
     const sk = add(PP.skater(), -160, -5.0, -PI / 2, { skate: true, near: 34, v: -3 }), hu = add(PP.hurry(), -128, 6.4, -PI / 2, { v: -1.6, near: 30 }), ha = add(PP.hatter(), -130.9, -(old.FRONT + SIDE.wide) + 0.95, 0.25, { v: 0, near: 34 }), gi = add(PP.girls(), SIDE.meet + 16, 6.15, -PI / 2, { v: 0, near: 0 });
     return { g, all, sk, hu, ha, gi, show(on) { g.visible = on; }, dispose() { for (const q of all) if (q.p.dispose) q.p.dispose(); g.removeFromParent(); } };
 }
@@ -93,7 +93,7 @@ function people(dt) {
     // the girl on skates and the young man in a hurry come toward her, one on each side
     { const k = F.sk, h = F.hu; if (!k.called && k.x - x < 24) { k.called = 1; k.p.act("call"); hear("puddle.skates", -0.6); } if (!h.hat && h.x - x < 17) { h.hat = 1; h.p.act("hat"); } }
     // the two of them start out when the car is near enough to meet them in the sun at the corner
-    { const g = F.gi; if (!O.met && x > SIDE.meet - 45) { O.met = 1; } if (O.met) g.v = -0.92; }
+    { const g = F.gi; if (!O.met && x > SIDE.meet - 45) { O.met = 1; } if (O.met) g.v = lerp(g.v, O.said && g.x - x < 3.2 ? -0.35 : -0.92, 1 - Math.exp(-dt * 2)); }
     for (const q of F.all) { q.x += (q.v || 0) * dt; const o = q.p.obj; o.position.x = q.x; const d = q.x - x; o.visible = d > -16 && d < see; if (!o.visible) continue; const hello = q === F.gi ? O.said : d < q.near && d > -9; q.p.update(dt, { walk: Math.abs(q.v || 0) / 1.12, skate: q.skate ? q.v : 0, hello: hello ? _h.copy(ctx.car.pos).setY(1.1) : null }); }
 }
 /** How far away the two girls are, ahead of her (m). */
@@ -106,7 +106,7 @@ export function tick(dt) {
 }
 /** Down there the street is hers to drive, between the kerbs; with no hand on anything it goes on by itself, slowly. Tipping, nobody steers. */
 export function controls(ctl, dt) {
-    const T = O.T, c = ctx.car, tipping = !!O.go, hands = Math.abs(ctl.steer) > 0.1 || ctl.throttle > 0.05 || ctl.brake > 0.05; O.idle = hands ? 0 : (O.idle || 0) + dt; const z = T.w_.z, a = T.w_.a, near = O.said && !past(), top = tipping ? 7.5 : near ? (talk.log.includes("driveslower") ? 1.1 : 2.2) : O.met && girls() > 0 ? 5 : SIDE.top, self = tipping || O.idle > 2.5;
+    const T = O.T, c = ctx.car, tipping = !!O.go, hands = Math.abs(ctl.steer) > 0.1 || ctl.throttle > 0.05 || ctl.brake > 0.05; O.idle = hands ? 0 : (O.idle || 0) + dt; const z = T.w_.z, a = T.w_.a, near = O.said && !past(), top = tipping ? 7.5 : near ? (talk.log.includes("driveslower") ? 0.9 : 2.2) : O.met && girls() > 0 ? 5 : SIDE.top, self = tipping || O.idle > 2.5;
     const hold = () => cl(-((1.75 - z) * 0.12 - a) * -2.2, -1, 1);
     if (self) { ctl.steer = hold(); ctl.throttle = c.speed < (tipping ? 7 : near ? top - 0.1 : 5.6) ? 0.5 : 0; ctl.brake = 0; ctl.analog = true; ctl.hold = ctl.fine = false; }
     else { const out = Math.max(0, Math.abs(z) - 1.9); if (out > 0) ctl.steer = lerp(ctl.steer, cl(-((Math.sign(z) * 1.6 - z) * 0.16 - a) * -2.4, -1, 1), cl(out / 0.7)); if (Math.cos(a) < 0.35) ctl.steer = hold(); }
@@ -124,7 +124,7 @@ const keep = o => o === O.T.here || o === O.sky.mesh || o.isLight || o.isCamera 
 hook("prerender", (dt, cam) => {
     if (!O || ctx.state !== "playing") return; cam = cam || ctx.camera; const T = O.T, c = ctx.car, L = ctx.lights;
     if (O.close > 0.002) {       // for the two of them: once, slowly, over Mirel's shoulder
-        const k = ease(O.close), gi = O.folk.gi, tall = cam.aspect < 1; _e.set(T.w_.x - (tall ? 1.7 : 1.9), tall ? 1.85 : 1.72, T.w_.z + 1.3).applyMatrix4(T.here.matrixWorld); _a.set(Math.max(gi.x, T.w_.x - 0.4) - (tall ? 0 : 0.5), 1.42, lerp(gi.z, T.w_.z, tall ? 0.08 : 0.2)).applyMatrix4(T.here.matrixWorld); _m.lookAt(_e, _a, UP); cam.position.lerp(_e, k); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), k); cam.updateMatrixWorld();
+        const k = ease(O.close), gi = O.folk.gi, tall = cam.aspect < 1, by = ease(cl((5 - girls()) / 4)); _e.set(T.w_.x - (tall ? 1.7 : 1.9), tall ? 1.85 : 1.72, T.w_.z + 1.3 + by * 0.9).applyMatrix4(T.here.matrixWorld); _a.set(Math.max(gi.x, T.w_.x - 0.4) - (tall ? 0 : 0.5), 1.42, lerp(gi.z, T.w_.z, tall ? 0.08 : 0.2)).applyMatrix4(T.here.matrixWorld); _m.lookAt(_e, _a, UP); cam.position.lerp(_e, k); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), k); cam.updateMatrixWorld();
     }
     if (O.th) {
         _p.set(0, SIDE.y, 0).applyMatrix4(T.here.matrixWorld); _d.set(1, 0, 0).transformDirection(T.here.matrixWorld); _q.setFromAxisAngle(_d, O.th); _r.makeTranslation(_p.x, _p.y, _p.z).multiply(_m.makeRotationFromQuaternion(_q)).multiply(_m.makeTranslation(-_p.x, -_p.y, -_p.z));

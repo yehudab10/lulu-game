@@ -5,7 +5,7 @@ import * as puddle from "./puddle.js";
 import * as doors from "./doors.js";
 import * as second from "./second.js";
 /** How far it goes for now: after this beat it ends, quietly (index.js › over). The ones behind it can be played by name (tests), and whoever has got this far goes on from here once it says a later one. null = to the end of the chapter. */
-export const UPTO = "ima";      // (2.3 is missing: 2.3 and 2.4 open together)
+export const UPTO = "second";      // (as far as it can be played: 2.6 is missing)
 export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     // 2.1 · the town goes out
     { id: "townout", from: { place: "town", mirel: "car" }, steps: [
