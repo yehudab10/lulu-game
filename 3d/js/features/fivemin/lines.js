@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"] };
+export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#7fc9b4"], cousin: ["COUSIN", "#f2a7b2"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -284,7 +284,7 @@ export const SAY = {
     goaround: ["mirel", "No, go back. Go around."],
     // 2.6 here you can always park
     sheknows: ["lulu", "She knows you. She obviously knows you."],
-    makearight: ["mirel", "Make a left."],
+    makealeft: ["mirel", "Make a left."],
     goingback: ["lulu", "I'm going back there. I'm going to ask her."],
     herlunch: ["mirel", "Not now. Let her have her lunch."],
     sitdown: ["mirel", "I'd like to sit down. On something that doesn't move."],
@@ -382,6 +382,32 @@ export const SAY = {
     // 3.9 the coat
     tookherhome: ["bubby", "You took her home, yes? Good. Good."],
     // 3.10 the bench
+    // 5, B straight back
+    forgetwhat: ["mirel", "What did you forget?"],
+    nothingforgot: ["lulu", "Nothing."],
+    yourkeys: ["mirel", "Is it your keys?"],
+    movedcar: ["lulu", "No, I moved the car. I'm back."],
+    cameback: ["mirel", "You came BACK?"],
+    justsat: ["mirel", "I just sat down! I just got comfortable!"],
+    justcomfy: ["bubby", "She just got comfortable."],
+    goagain: ["lulu", "Do you want me to… should I go away again?"],
+    aroundblock: ["mirel", "Yes. Go around the block. I need a minute."],
+    thenback: ["mirel", "And then come BACK!"],
+    twice: ["mirel", "…Twice."],
+    thispart: ["mirel", "So what happens now? I don't know this part."],
+    // 5, G four hundred at the bench
+    broughtpeople: ["mirel", "You brought people."],
+    ibrought: ["lulu", "I brought people."],
+    havetosit: ["mirel", "I have to sit. One minute."],
+    comecome: ["bride", "Come! Come, come, come!"],
+    holdmybag: ["mirel", "I have my good shoes on. …Hold my bag."],
+    wheremother: ["cousin", "I'm just going to see where my mother is."],
+    cuttingcake: ["aunt", "One minute. They're cutting the cake."],
+    payinside: ["accordion", "I have to go in. They're paying me inside."],
+    comebackfor: ["bride", "Five minutes! We'll come right back for you!"],
+    yourbag: ["lulu", "Here's your bag."],
+    nicepeople: ["mirel", "And they're nice people."],
+    // 3.10 in the rain
     youdanced: ["mirel", "You danced."],
     mireldash: ["lulu", "Mirel—"],
     waskugel: ["mirel", "Was there kugel?"],

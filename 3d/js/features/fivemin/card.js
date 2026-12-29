@@ -1,4 +1,4 @@
-// features/fivemin/card.js — WORDS THAT NOBODY SAYS: the number and the name of a chapter, and, once, the story's own (written only here, and only shown at the bench: ch3.js loads this). They lie on the picture; it goes on underneath. Nothing sounds.
+// features/fivemin/card.js — WORDS THAT NOBODY SAYS: the number and the name of a chapter, small, and, once, the story's own, big (late.js has it: nobody reads it before the bench). They lie on the picture; it goes on underneath. Nothing sounds.
 let el = null, C = null;
 function box() {
     if (el) return el; const st = document.createElement("style");
@@ -11,5 +11,6 @@ function box() {
 /** lines: the words, one line each; big: the title. In, there, out: seconds of the story's time (tick). → resolves when it's gone */
 export function show(lines, { big = false, fade = 0.9, stay = 2.2 } = {}) { const b = box(); b.className = big ? "big" : "small"; b.innerHTML = big ? "<i></i>" : ""; for (const l of lines) { const s = document.createElement("span"); s.textContent = l; b.appendChild(s); } return new Promise(res => { C = { t: 0, fade, stay, res }; }); }
 export function tick(dt) { if (!C) return; C.t += dt; const { t, fade, stay } = C; el.style.opacity = t < fade ? t / fade : t < fade + stay ? 1 : Math.max(0, 1 - (t - fade - stay) / fade); if (t > 2 * fade + stay) { const r = C.res; clear(); r(); } }
+/** "1 · THE BULB": the same for every chapter, over its first picture */
+export const chapter = name => { show([name], { fade: 0.7, stay: 1.7 }); };
 export function clear() { C = null; if (el) { el.style.opacity = 0; el.innerHTML = ""; } }
-export const TITLE = ["BACK IN", "FIVE MINUTES"];

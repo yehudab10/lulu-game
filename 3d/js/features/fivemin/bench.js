@@ -24,6 +24,8 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 export const AT = { malka: [-237.55, 105.75], malkaIn: [-238.05, 111.8], malkaBy: [-237.15, 106.35], door: [-237.18, 102.0], lulu: [-237.55, 103.75], front: [-240.1, 103.05], seat: [-240.4, 103.05], edge: [-240.4, 103.66], wheel: [-234.35, 101.9] };
 let N = null;
 export const now = () => N;
+/** on: whoever takes the street over next (drive.js) leaves the car where it is. */
+export const loose = { on: false };
 const G = PK.ground, root = () => K.now().town.root;
 /** Somebody stands there, looking toward a place on the ground. */
 export function stand(f, [x, z], [tx, tz] = [x, z + 1], y = G) { if (f.obj.parent !== root()) root().add(f.obj); f.obj.position.set(x, y, z); f.obj.rotation.set(0, Math.atan2(tx - x, tz - z), 0); f.obj.visible = true; return f; }
@@ -55,7 +57,7 @@ export function picture(Q, dt, cam) {
     if (p.from && u < 1) { _a.lerpVectors(p.from[0], _a, u); _b.lerpVectors(p.from[1], _b, u); f = lerp(p.from[2], f, u); } Q.cam = Q.cam || [new THREE.Vector3(), new THREE.Vector3(), f]; Q.cam[0].copy(_a); Q.cam[1].copy(_b); Q.cam[2] = f;
     cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m.lookAt(_a, _b, UP)); cam.fov = f; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
-const shot = (name, sec) => aim(N, name, sec), look = (dt, cam) => picture(N, dt, cam);
+export const shot = (name, sec) => aim(N, name, sec), look = (dt, cam) => picture(N, dt, cam);
 
 // ── who's there ──
 /** Malka's pad. */
@@ -71,7 +73,7 @@ export function take(o = {}) {
     if (o.mirel === "bench") { N.first = () => { sits(true); luluOut(); M.wear({ coat: false, bag: true }); COAT.seat({}); T.spot.her.room(true, true); if (!o.nobody) { N.malka = malka(); stand(N.malka, AT.malkaBy, [PK.row, PK.car + 1]); } }; shot("ask"); } T.guest = { tick, look, controls, dispose }; document.body.classList.add("sm-film"); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = "0"; return N;
 }
 function tick(dt) {
-    if (N.first) { const f = N.first; N.first = null; f(); } N.t += dt; const { M, L, her, malka: K_ } = N, says = talk.speaking(), T = N.T, talks = n => says === n; CARD.tick(dt); ASK.tick(dt);
+    if (N.first) { const f = N.first; N.first = null; f(); } N.t += dt; const { M, L, her, malka: K_ } = N, says = talk.speaking(), T = N.T, talks = n => says === n; ASK.tick(dt);
     if (N.out) { M.update(dt, { walk: walk(M, dt), talk: talks("mirel") }); if (N.inn) L.update(dt, { sit: true, talk: talks("lulu"), wind: ctx.car.speed * 0.4 }); else { const w = walk(L, dt); L.update(dt, { walk: w, talk: talks("lulu") }); } }
     else L.update(dt, { sit: true, talk: talks("lulu") });
     if (her.obj.visible) her.update(dt, { talk: talks("bubby") }); if (K_) K_.update(dt, { walk: walk(K_, dt), talk: talks("malka") }); T.ears.update({ t: T.t, v: ctx.car.speed, row: 1, still: 1 });
@@ -92,14 +94,14 @@ export const near = (p, v = 0) => Math.abs(p.x + 239.1) < 6.6 && Math.abs(p.z - 
 /** Mirel on the bench, on her half. */
 export function sits(now = false) { const M = N.M; if (!N.out) leaveCar(); N.sat = true; M.go = null; if (now) stand(M, AT.seat, [AT.seat[0] + 1, AT.seat[1]]); M.pose("bench", now ? 0 : 0.7); }
 /** Both out of the car; hers is empty. */
-function leaveCar() { N.out = true; mirelTo("none"); world.mode = "none"; root().add(N.M.obj); N.M.look(null); N.M.pose5(false); }
-function luluOut() { const L = N.L; if (L.seat) L.leave(); L.steer = 0; L.hand = null; ctx.car.showDriver(false); ctx.car.driver.userData.taken = true; N.inn = false; stand(L, AT.lulu, AT.door); L.feel("calm"); }
-function luluIn() { ctx.car.showDriver(true); N.L.go = null; N.edge = false; N.L.drive(ctx.car); N.inn = true; }
-const face = f => f.B.head, door = (k, sec) => { const D = ctx.carDoors, c = ctx.car.model; if (D && D.has(c, -1)) sec ? D.swing(c, -1, k, sec) : D.set(c, -1, k); };
+export function leaveCar() { N.out = true; mirelTo("none"); world.mode = "none"; root().add(N.M.obj); N.M.look(null); N.M.pose5(false); }
+export function luluOut() { const L = N.L; if (L.seat) L.leave(); L.steer = 0; L.hand = null; ctx.car.showDriver(false); ctx.car.driver.userData.taken = true; N.inn = false; stand(L, AT.lulu, AT.door); L.feel("calm"); }
+export function luluIn() { ctx.car.showDriver(true); N.L.go = null; N.edge = false; N.L.drive(ctx.car); N.inn = true; }
+export const face = f => f.B.head, door = (k, sec) => { const D = ctx.carDoors, c = ctx.car.model; if (D && D.has(c, -1)) sec ? D.swing(c, -1, k, sec) : D.set(c, -1, k); };
 export const ACT = {
     /** Malka comes along the pavement; the picture gets up off the ground, and there she is. */
     bcbegin: async () => { if (!N) { await need(); if (!K.now()) return; take(); } shot("low"); N.name = "low"; },          // (straight on from 2.6: who comes now has to be fetched first; till then its last picture stands)
-    bccard: () => { CARD.show(["3 · A SPOT"], { fade: 0.7, stay: 1.7 }); },
+    bccard: () => { CARD.chapter("3 · A SPOT"); },
     bcmalka: async () => { const K_ = N.malka = malka(); K_.feel("polite"); stand(K_, AT.malkaIn, AT.malka); K_.update(0, {}); N.M.look(face(K_)); N.L.look(face(K_)); cue("bench.steps", () => { }); const p = go(K_, [AT.malka], 1.75, [-236.2, 101.9]); setTimeout_(1.1, () => shot("rise", 2.4)); await p; K_.look(face(N.M)); },
     bcface: () => shot("malka"),
     /** The cut: they're out, the coat goes into the seat. */
@@ -121,15 +123,21 @@ export const ACT = {
     /** Half a second longer than one looks at somebody. */
     bchalf: () => { shot("her"); N.M.look(face(N.L)); N.M.feel("calm"); setTimeout_(1.0, () => N.M.sure()); },
     /** Into the car, and away from the kerb. The two on the bench stay where they are. */
-    bcgo: () => new Promise(res => { const L = N.L; N.M.look(null); N.her.feel("away"); go(L, [[-237.3, 105.6]], 1.6).then(() => 0); setTimeout_(0.5, () => { shot("away"); luluIn(); L.look(null); cue("bench.door", () => A.sfxCarDoor("shut")); N.M.look(ctx.car.obj); let t = 0; const c = ctx.car, s0 = { x: PK.row, z: PK.car }; setTimeout_(0.9, () => { cue("bench.off", () => { }); N.drive = (ctl, dt) => { t += dt; const u = t, z = s0.z + 0.55 * u * u, x = lerp(s0.x, PK.lane, ease((z - s0.z - 0.8) / 7)), z2 = s0.z + 0.55 * (u + 0.05) ** 2, x2 = lerp(s0.x, PK.lane, ease((z2 - s0.z - 0.8) / 7)); const p = K.V(x, 0, z, _c); c.pos.x = p.x; c.pos.z = p.z; c.h = wH(Math.atan2(x2 - x, z2 - z)); c.vx = c.vz = 0; Object.assign(ctl, { throttle: 0.2, brake: 0, hold: false, steer: 0 }); if (t > 5.2 && res) { const r = res; res = null; r(); } return true; }; }); }); }),
+    bcgo: async () => { const L = N.L; facts().sent = 0; N.M.look(null); N.her.feel("away"); go(L, [[-237.3, 105.6]], 1.6); await wait(0.5); shot("away"); L.look(null); N.M.look(ctx.car.obj); await pulls(); },
     /** Up again: the two answers are back. */
     bcstand: async () => { const L = N.L; N.edge = false; L.pose("stand", 0.6); stand(L, [AT.edge[0] + 0.75, AT.edge[1] + 0.1], AT.door); await go(L, [AT.lulu], 1.2, AT.seat); },
     bcwith: () => { facts().came = "with"; }, bclate: () => { facts().came = "late"; },
     bccomes: async () => { const M = N.M; M.look(face(N.L)); await M.rise(1.7); N.sat = false; N.her.look(face(M)); await go(M, [[-238.4, 102.9]], 0.95); },
 };
+/** She's at the wheel, and away from the kerb, up the lane. → after 5.2 s, still rolling */
+export function pulls() {
+    luluIn(); cue("bench.door", () => A.sfxCarDoor("shut")); let t = -0.9, res; const c = ctx.car, z0 = PK.car, X = z => lerp(PK.row, PK.lane, ease((z - z0 - 0.8) / 7)), Z = u => z0 + 0.55 * u * u;
+    N.drive = (ctl, dt) => { const was = t; t += dt; if (t < 0) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); c.vx = c.vz = 0; return true; } if (was < 0) cue("bench.off", () => { }); const z = Z(t), x = X(z), z2 = Z(t + 0.05), x2 = X(z2), p = K.V(x, 0, z, _c); c.pos.x = p.x; c.pos.z = p.z; c.h = wH(Math.atan2(x2 - x, z2 - z)); c.vx = c.vz = 0; N.v = 1.1 * t; Object.assign(ctl, { throttle: 0.2, brake: 0, hold: false, steer: 0 }); if (t > 5.2 && res) { const r = res; res = null; r(); } return true; };
+    return new Promise(r => { res = r; });
+}
 /** Seconds of the story, not of the clock on the wall. */
-const setTimeout_ = (sec, fn) => { const n = N; let t = 0; const old = n.later || []; n.later = old; old.push({ at: sec, fn, step(dt) { t += dt; return t >= sec; } }); if (!n.runs) { n.runs = true; const up = n.T.guest.tick; n.T.guest.tick = (dt, T) => { for (const q of [...n.later]) if (q.step(dt)) { n.later.splice(n.later.indexOf(q), 1); q.fn(); if (N !== n) return; } up(dt, T); }; } };
-const wait = sec => new Promise(r => setTimeout_(sec, r));
+export const setTimeout_ = (sec, fn) => { const n = N; let t = 0; const old = n.later || []; n.later = old; old.push({ at: sec, fn, step(dt) { t += dt; return t >= sec; } }); if (!n.runs) { n.runs = true; const up = n.T.guest.tick; n.T.guest.tick = (dt, T) => { for (const q of [...n.later]) if (q.step(dt)) { n.later.splice(n.later.indexOf(q), 1); q.fn(); if (N !== n) return; } up(dt, T); }; } };
+export const wait = sec => new Promise(r => setTimeout_(sec, r));
 export const COND = { bcanswered: () => !ASK.asking() && !!ASK.last, bccame: () => ASK.last === "with", bcedged: () => ASK.last === "edge", bcback: () => ASK.last === "back",
     /** She stays sitting till a hand moves. */
     bcstays: () => !(input.throttle > 0.4 || Math.abs(input.steer) > 0.6 || input.pressed.confirm || input.pressed.interact) };
