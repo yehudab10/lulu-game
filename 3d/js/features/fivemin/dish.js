@@ -15,11 +15,12 @@ import { coinParts } from "../../world.js";
 import * as talk from "./talk.js";
 import { fade } from "./stage.js";
 import { cue } from "./night.js";
-import * as F from "./midwood.js";
+import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import { pick } from "./purse.js";
 import { makePurse } from "./rows.js";
 import { NOISE, END } from "./storm.js";
+import { ears, fetchHome } from "./ears.js";
 
 registerModels({ smTree: "tree_round", smHydrant: "parking_hydrant" });
 /** The street's lines: the kerbs, the middle of her window (z), its wall (x) · where the car stops · the coins: from z, one every so many metres. */
@@ -29,7 +30,7 @@ export const RIDE = { roll: 4.6, gas: 9, reach: 1.45, grab: 4.2, slippers: 3.9, 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 let N = null;
 export const dish = { get on() { return !!N; }, get st() { return N; } };
-export const need = () => Promise.all([ensureModels(["bubbeHouse", "smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "lulu", ...F.NEED]), F.bubbeReady()]);
+export const need = () => (fetchHome(), Promise.all([ensureModels(["bubbeHouse", "smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "lulu", ...F.NEED]), F.bubbeReady()]));
 
 function pic(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 /** The dish itself: glass, empty; or full, under foil, with a strip of tape on it. */
@@ -72,7 +73,8 @@ void main(){vec3 d=normalize(vP);float up=max(d.y,0.);vec2 q=d.xz/(up+.3);vec3 c
     const cp = coinParts(), coins = []; for (let i = 0; i < 8; i++) coins.push({ i, x: -2.05, y: 0.85, z: ST.row[0] + i * ST.row[1] }); coins.push({ i: 8, x: ST.step[0], y: ST.step[1], z: ST.step[2] }); const cm = new THREE.InstancedMesh(cp.geo, cp.mat, 9); cm.castShadow = !low; cm.frustumCulled = false; set.scene.add(cm);
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink, car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); car.add(body); let seat = null; body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; if (/^Anchor_passenger/.test(o.name || "")) seat = o; if (o.isMesh) o.castShadow = true; }); set.scene.add(car);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s3 = new THREE.Vector3(); let t = 0;
-    return { set, U, car, body, seat, coins, H, update(dt, cx, cz) { t += dt; U.uT.value = t; sky.position.set(cam.position.x, 0, cam.position.z); set.sun.position.set(cx + 13, 11.5, cz - 9); set.sun.target.position.set(cx - 1.5, 0, cz + 1); for (const c of coins) { const k = c.t == null ? 1 : Math.max(0, 1 - c.t / 0.28); if (c.t != null) c.t += dt; m4.compose(v.set(c.x, c.y + Math.sin(t * 2.6 + c.i * 0.6) * 0.06 + (1 - k) * 0.9, c.z), q.setFromEuler(e.set(0, t * 2.4 + c.i * 0.5 + (1 - k) * 9, 0)), s3.setScalar(k)); cm.setMatrixAt(c.i, m4); } cm.instanceMatrix.needsUpdate = true; }, dispose() { cm.dispose(); set.dispose(); } };
+    const snd = ears("dish"), S = { t: 0 };
+    return { set, U, car, body, seat, coins, H, update(dt, cx, cz) { t += dt; S.t = t; snd.update(S); U.uT.value = t; sky.position.set(cam.position.x, 0, cam.position.z); set.sun.position.set(cx + 13, 11.5, cz - 9); set.sun.target.position.set(cx - 1.5, 0, cz + 1); for (const c of coins) { const k = c.t == null ? 1 : Math.max(0, 1 - c.t / 0.28); if (c.t != null) c.t += dt; m4.compose(v.set(c.x, c.y + Math.sin(t * 2.6 + c.i * 0.6) * 0.06 + (1 - k) * 0.9, c.z), q.setFromEuler(e.set(0, t * 2.4 + c.i * 0.5 + (1 - k) * 9, 0)), s3.setScalar(k)); cm.setMatrixAt(c.i, m4); } cm.instanceMatrix.needsUpdate = true; }, dispose() { snd.stop(); cm.dispose(); set.dispose(); } };
 }
 
 export function enter() {
@@ -134,14 +136,14 @@ function people(dt) {
     // the empty dish: on Dina's knees, held out, across, on the sill
     const E = N.E, K = N.K; N.dg.updateWorldMatrix(true, false); if (hold) { const o = ph === "wait" ? ease(N.ht * 2.2) : 0; N.dg.localToWorld(_a.set(0, lerp(0.3, 0.52, o), lerp(0.36, 0.56, o))); E.position.copy(_a); E.rotation.set(0, N.dg.rotation.y + N.h, 0); if (ph === "wait") for (const s of [true, false]) reach(D, E, s ? 0.19 : -0.19, s); } else { const k = clamp((N.t - N.gave) / 0.6, 0, 1), out = N.b.at !== "window"; if (k < 1) { N.B.obj.getWorldPosition(_b); _b.set(N.b.x + (out ? 0.1 : 0.62), out ? 0.95 : 1.12, N.b.z + (out ? 0 : 0)); E.position.lerpVectors(N.from, _b, ease(k)); E.position.y += Math.sin(k * Math.PI) * 0.16; E.rotation.y = lerp(0, Math.PI / 2, k); } else if (!out) { E.position.set(ST.wall + 0.04, 1.04, ST.win + 0.58); E.rotation.y = Math.PI / 2; } else E.visible = false; }
     // the full one: into Lulu's hand and onto the seat, or into Dina's lap
-    if (N.took != null) { const k = clamp((N.t - N.took) / 0.45, 0, 1); if (N.mine) inCar(-0.4, lerp(1.25, 0.92, ease((N.t - N.took - 0.4) * 1.5)), -0.12, _a); else N.dg.localToWorld(_a.set(0, 0.42 + Math.abs(Math.sin(N.t * 13)) * 0.09 * Math.exp(-N.ht * 0.35), 0.38)); K.position.lerpVectors(N.from, _a, ease(k)); K.position.y += Math.sin(k * Math.PI) * 0.14; K.rotation.set(Math.sin(N.t * 11) * 0.05 * Math.exp(-N.ht * 0.5), N.h + (N.mine ? 0 : N.dg.rotation.y), 0); if (N.mine && k < 1 || N.mine && N.ht < 0.9) { N.K.getWorldPosition(_b); L.hand = { x: _b.x + 0.12, y: _b.y + 0.03, z: _b.z, w: 1, left: false, lean: 0.2 }; L.reachOut(); L.hand = null; } if (lap) for (const s of [true, false]) reach(D, K, (s ? 0.2 : -0.2) + Math.sin(N.t * 17 + (s ? 0 : 2)) * 0.03, s); }
+    if (N.took != null) { const k = clamp((N.t - N.took) / 0.45, 0, 1); if (N.mine) inCar(-0.4, lerp(1.25, 0.92, ease((N.t - N.took - 0.4) * 1.5)), -0.12, _a); else N.dg.localToWorld(_a.set(0, 0.27 + Math.abs(Math.sin(N.t * 13)) * 0.09 * Math.exp(-N.ht * 0.35), 0.44)); K.position.lerpVectors(N.from, _a, ease(k)); K.position.y += Math.sin(k * Math.PI) * 0.14; K.rotation.set(Math.sin(N.t * 11) * 0.05 * Math.exp(-N.ht * 0.5), N.h + (N.mine ? 0 : N.dg.rotation.y), 0); if (N.mine && k < 1 || N.mine && N.ht < 0.9) { N.K.getWorldPosition(_b); L.hand = { x: _b.x + 0.12, y: _b.y + 0.03, z: _b.z, w: 1, left: false, lean: 0.2 }; L.reachOut(); L.hand = null; } if (lap) for (const s of [true, false]) reach(D, K, (s ? 0.2 : -0.2) + Math.sin(N.t * 17 + (s ? 0 : 2)) * 0.03, s); }
     void id;
 }
 function reach(p, o, x, left) { _b.set(x, 0.03, -0.02).applyQuaternion(o.quaternion).add(o.position); p.hand = { x: _b.x, y: _b.y, z: _b.z, w: 1, left, lean: 0 }; p.reachOut(); p.hand = null; }
 function view(dt) {
     const c = N.S.set.camera, t9 = tall(), ph = N.phase; let fov, rate = 2.4;
     if (ph === "drive" && !(N.z > ST.stop - 9 && !N.past)) { N.cam.set(N.x * 0.55 + 0.6, t9 ? 3.3 : 2.75, N.z - (t9 ? 7.6 : 6.6)); N.look.set(N.x * 0.55 - (t9 ? 0.9 : 1.1), t9 ? 1.1 : 1.0, N.z + 6); fov = t9 ? 62 : 52; rate = 6; }
-    else if (ph === "drive" || ph === "wait" || ph === "talk") { const e = /earrings|notmine|whosethen/.test(talk.log[talk.log.length - 1] || "") && N.leaned; N.cam.set(t9 ? -0.55 : -0.35, t9 ? 2.0 : 1.9, ST.stop + (t9 ? 3.3 : 2.9)); N.look.set(t9 ? -2.68 : -3.0, t9 ? 1.2 : 1.3, ST.stop - 0.6); fov = t9 ? 67 : 48; if (e) { N.cam.set(t9 ? -2.35 : -2.1, 1.62, ST.win + (t9 ? 2.3 : 1.9)); N.look.set(t9 ? -4.05 : -3.9, 1.42, ST.win); fov = t9 ? 48 : 40; rate = 1.3; } }
+    else if (ph === "drive" || ph === "wait" || ph === "talk") { const e = /earrings|notmine|whosethen/.test(talk.log[talk.log.length - 1] || "") && N.leaned; N.cam.set(t9 ? -0.55 : -0.35, t9 ? 2.0 : 1.9, ST.stop + (t9 ? 3.3 : 2.9)); N.look.set(t9 ? -2.68 : -3.0, t9 ? 1.2 : 1.3, ST.stop - 0.6); fov = t9 ? 67 : 48; if (e) { const b = N.b, o = b.at !== "window", y = o ? -0.3 : 0; N.cam.set(b.x + (t9 ? 2.2 : 2.45), 1.62 + (o ? 0.12 : 0), b.z + (t9 ? 2.3 : 1.9)); N.look.set(b.x + (t9 ? 0.5 : 0.65), 1.42 + y, b.z); fov = t9 ? 48 : 40; rate = 1.3; } }
     else if (ph === "roll") { N.cam.set(t9 ? -2.75 : -2.2, 1.62, N.z + (t9 ? 4.9 : 4.1)); N.look.set(t9 ? -2.62 : -2.6, 0.98, N.z - 0.6); fov = t9 ? 56 : 46; rate = 5; }
     else { N.cam.set(t9 ? -2.0 : -1.8, 1.95, N.z + (t9 ? 5.2 : 4.1)); N.look.set(t9 ? -2.1 : -2.1, 1.05, N.z - 4); fov = t9 ? 60 : 50; rate = 4; if (N.ht > RIDE.away + (N.hers ? 2.2 : 0.6) && !N.black) { N.black = true; fade(1, 1.1).then(() => { if (N) N.gone = true; }); } }
     // (it rides along with the car: only the difference is smoothed)
