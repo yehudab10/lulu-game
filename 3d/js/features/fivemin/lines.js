@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#7fc9b4"], cousin: ["COUSIN", "#f2a7b2"] };
+export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -379,6 +379,19 @@ export const SAY = {
     sayseven: ["mirel", "Say seven."],
     giveithere: ["mirel", "Give it here. I'll hold it."],
     holdingcake: ["mirel", "Slower. Slower. I'm holding a cake."],
+    // 3.7 the ring
+    nobodydances: ["aunt", "Nobody's dancing! You, with the cake. Do something."],
+    badknee: ["knee", "Me? I have a knee."],
+    allrightone: ["knee", "All right. One."],
+    leftbench: ["bubby", "I left the bench. I never leave the bench."],
+    moreofthis: ["bubby", "Is there more of this?"],
+    whoseside: ["aunt", "Are you the bride's side or the groom's?"],
+    thedriver: ["mirel", "The driver's."],
+    imwatching: ["mirel", "Not me. I'm watching."],
+    // 3.8 four hundred
+    everybodyout: ["aunt", "It's too hot in here! Out! Everybody out, go around the block!"],
+    // 3.9 nothing pulls any more
+    taketake: ["getz", "Take, take. Nobody comes."],
     // 3.9 the coat
     tookherhome: ["bubby", "You took her home, yes? Good. Good."],
     // 3.10 the bench
