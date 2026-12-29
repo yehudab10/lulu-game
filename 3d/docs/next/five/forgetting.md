@@ -36,7 +36,7 @@
 
 **The sky hangs on the links and on minutes really played,** never on the real clock. Pause stops it.
 
-**What was cut to get there:** the chase's slalom, the sweeper's water and the drive under the Q (about a minute) · all loading but three things · the ring indoors stops at about twenty women, because it grows outside · the table for ten (section 5) · lines: about a third.
+**What was cut to get there:** the chase's slalom, the sweeper's water and the drive under the Q (about a minute) · all loading but three things · the ring indoors stops at about twenty women, because it grows outside · the table for ten (section 5).
 
 ## 3. Fairness
 
