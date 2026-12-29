@@ -157,6 +157,6 @@ export const BEATS = [
         1.0, ["do", "ctlooks", true], "onthis", "acake", "getthere", "toldhimfive", ["do", "cthands"], "howlongtook", ["if", "ctsix", ["tooksix", "msix"], ["tookfour", 0.5, "mfour"]], 3.2,
         ["if", "cthonked", ["drovebyhonk", 0.8, "abus", 0.4, "iwaved", 1.6], [["if", "ctquiet", ["droveby", 0.8, "didntsee", 0.4, "iwaved", 1.6]]]],
         ["do", "ctclasp"], 2.0, "usedtothink", 1.0, ["do", "ctlooks", true], "nicegirl", ["do", "ctlooks", false], 2.0, "theysaidfive", 1.8, ["do", "cttitle"],
-        ["do", "ctdoor"], "sitfront", "finehere", ["do", "ctback"], ["do", "ctseat"], 0.4, "cityhallplease", 1.6] },
+        ["do", "ctdoor"], "sitfront", "finehere", ["do", "ctback"], ["do", "ctseat"], 0.4, "cityhallplease", 1.6, ["beat", "end"]] },
 ];
 function dispose() { const n = N; N = null; if (!n) return; ASK.drop(); CARD.clear(); COAT.unseat(); film(false); n.lamps.free(); n.x.removeFromParent(); n.x.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); if (n.L.carry) n.L.carry(null); if (n.held) n.held.removeFromParent(); n.L.confetti(false); if (n.bub) { n.bub.own.dispose(); n.bub.obj.removeFromParent(); } const M = n.M; M.wear({ coat: true, bakery: false, bag: true }); M.soaked(false); M.pose5(false); M.obj.removeFromParent(); const D = ctx.carDoors; if (D && D.has(ctx.car.model, -1)) D.set(ctx.car.model, -1, 0); ctx.car.showDriver(true); H.prompt(""); world.mode = "none"; }

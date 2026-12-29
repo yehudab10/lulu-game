@@ -79,6 +79,14 @@ function tick(dt) {
 function controls(ctl, dt) { if (!N) return true; if (N.drive) return N.drive(ctl, dt); Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); const c = ctx.car; c.vx = c.vz = 0; return true; }
 function dispose() { const n = N; N = null; if (!n) return; ASK.drop(); CARD.clear(); COAT.unseat(); if (n.malka) { if (n.malka.own) n.malka.own.dispose(); n.malka.obj.removeFromParent(); } n.M.wear({ coat: true }); n.M.obj.removeFromParent(); ctx.car.showDriver(true); document.body.classList.remove("sm-film"); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; world.mode = "none"; }
 
+/** THE BENCH AS ONE DRIVES BY, for whoever plays in this street between the two scenes. root: the town's; spot: { g } of parking.js. → { tick(dt), bubby(on), wave(): a small arm goes up, dispose() }: Mirel on her half in the green sweater, and beside her the bubby under her umbrella, as long as she's there. */
+export function company(spot, o = {}) {
+    const M = world.mirel || (mirelTo("wait"), world.mirel), her = spot.her; mirelTo("none"); F.knit(M); M.wear({ coat: false, bag: true, bakery: !!o.rain }); M.soaked(!!o.rain); M.pose(o.rain ? "benchRain" : "bench", 0); M.look(null); spot.g.add(M.obj); M.obj.visible = true; M.obj.position.set(AT.seat[0], G, AT.seat[1]); M.obj.rotation.set(0, Math.PI / 2, 0); her.room(true, true); her.obj.visible = o.bubby !== false; let up = 0;
+    return { M, bubby(on) { her.obj.visible = !!on; }, wave() { up = 2.4; M.look(ctx.car.obj); if (M.def.poses.benchWave) M.pose("benchWave", 0.3); }, tick(dt) { if (up > 0 && (up -= dt) <= 0) { M.look(null); M.pose(o.rain ? "benchRain" : "bench", 0.5); } M.update(dt, {}); if (her.obj.visible) her.update(dt, {}); }, dispose() { M.wear({ coat: true, bakery: false, bag: true }); M.soaked(false); M.obj.removeFromParent(); } };
+}
+/** Has she come back to the bench: the car stands beside it, or she does. p: { x, z } in the town's metres, v: how fast */
+export const near = (p, v = 0) => Math.hypot(p.x + 236.4, p.z - PK.bench[1]) < 6 && v < 0.8;
+
 // ── what they do ──
 /** Mirel on the bench, on her half. */
 export function sits(now = false) { const M = N.M; if (!N.out) leaveCar(); N.sat = true; M.go = null; if (now) stand(M, AT.seat, [AT.seat[0] + 1, AT.seat[1]]); M.pose("bench", now ? 0 : 0.7); }
@@ -132,7 +140,7 @@ export const BEATS = [
     { id: "answer", from: { place: "seated", mirel: "car" }, steps: [
         ...TWO, ["if", "bcedged", [["beat", "five"]]],
         ["if", "bccame", ["comewith", "noparkcar", ...TWO, ["if", "bcedged", [["beat", "five"]]], ["if", "bccame", ["comeon", "askedtwice", ["do", "bcwith"], ["do", "bccomes"], ["beat", "withher"]]]]],
-        "backinfive", ["do", "bchalf"], 1.5, "sure", 0.5, ["do", "bcgo"], ["beat", "coat"]] },
+        "backinfive", ["do", "bchalf"], 1.5, "sure", 0.5, ["do", "bcgo"], ["beat", "spot"]] },
     // Five minutes, really five. Between the talk nobody says anything.
     { id: "five", from: { place: "seated", mirel: "car" }, steps: [["do", "bcdown"], 1.0, ["while", "bcstays", [
         "moveover", 9, "writingit", 14, "mypigeon", "apigeon", 1.2, "everyday", "knowsbread", 22,
