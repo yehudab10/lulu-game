@@ -231,6 +231,9 @@ export class Person {
         // vis[0 / 1] = the head's turn / nod now, [2] = a smoothed walking speed, [3] = seconds she still speaks (speak()), [4] = mouth open 0…1
         this.headOwn = false; this.vis = new Float64Array(5);
         this.idleCalm = false;     // true = only the gentlest layer (a shul, the beis medrash — nothing holy as a joke)
+        // (every field update() ever sets is here from the start, in this order: added later, one by one as each person first did a thing, 52 people were
+        //  11 shapes of object, and past four an engine puts every number it reads or writes on them in a box: 140 bytes a person a frame in Chrome 141)
+        this.idleLookT = 0; this.idleLookN = 0; this.idleLookTo = 0; this.idleLookAt = 0; this.idleN = 0; this.idleLast = ""; this.lap = undefined;
     }
 
     /** Turn head + shoulders toward (x, z) for `secs` (parent space; `world` = a world point). */

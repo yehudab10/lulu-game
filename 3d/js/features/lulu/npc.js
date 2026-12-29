@@ -163,7 +163,7 @@ class NpcPerson extends Person {
         obj.scale.setScalar(scale);
         super(obj);
         this.look = false; this.npc = true;
-        this.U = U; this.piv = piv; this.lastPhase = this.phase; this.gone = 0;
+        this.U = U; this.piv = piv; this.lastPhase = this.phase; this.gone = 0; this.shown = false;
         this.neck = (B.nodes.Arm_L.piv.y + B.nodes.Arm_R.piv.y) / 2 + NECK; this.blink = this.phase; this.faceT = -1;
         // (taken out of the scene — sent home for the meeting, walked off: out of the budget at the next look, not 10 s of frames later)
         this.out = false; obj.addEventListener("removed", () => { this.out = true; }); obj.addEventListener("added", () => { this.out = false; });

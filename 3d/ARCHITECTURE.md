@@ -772,7 +772,8 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
 - **Rooms + JFK (step D, first part):** online a room's build — who's in it and where, the interiors engine's dice — runs on
   `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
   walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
-  terminal sees the same people at the same spots. **And what happens after (ci/sharedrooms — ONE ROOM FOR EVERYONE):** a
+  terminal sees the same people at the same spots. (A choice that must be the same whatever this
+  screen has already loaded takes `rt.fixed(key, fn)` in its build: three.js draws from the same dice for every new object's id.) **And what happens after (ci/sharedrooms — ONE ROOM FOR EVERYONE):** a
   public room entered online gets `rt.shareKey` (def id + together/rooms.js' instance, via `setShareInst`); every repeating
   `rt.every` moment fires on the world clock's beat (every (min + max) / 2 s, a per-timer phase) with dice seeded by
   (room, timer, beat) — the same line from the same person, the same kid running past, on every screen (`{ mine: true }`
