@@ -190,6 +190,11 @@ export const SAY = {
     mymother: ["lulu", "That's my mother."],
     // 2.2 Ima
     // 2.3 the street in the puddle
+    fishstore: ["mirel", "Go down to the fish store and make a left."],
+    nofish: ["lulu", "There's no fish store."],
+    phonein: ["mirel", "There's a phone store in it. Make a left."],
+    bakeright: ["mirel", "The bakery's on the right. No. Wait."],
+    bakeleft: ["mirel", "Left. It was on the left."],
     // 2.4 two doors
     didthey: ["lulu", "Did they all just…?"],
     thesun: ["mirel", "It's the sun. It's bad for the furniture."],
