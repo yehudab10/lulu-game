@@ -14,11 +14,11 @@ import { cloneWithColors, models } from "../../models.js";
 import { playHorn } from "../garage/sound.js";
 import { hear } from "./ears.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
-/** by: the way Mirel takes her there: past the lot, up to the shops, down the long street where the van is; each at the latest after so long (s), wherever she is by then. */
-const BY = [["E 8th St", 116, 62], ["Avenue J", -112, 105], ["Coney Island Ave", 163, 175]];
+/** by: the way Mirel takes her there: past the lot, up to the shops, down the long street where the van is; each at the latest after so long (s), wherever she is by then. No van yet at the end of it: once more round the block. */
+const BY = [["E 8th St", 116, 62], ["Avenue J", -112, 55], ["Coney Island Ave", 163, 60]];
 const aim = () => D.goal && D.leg < BY.length ? { street: BY[D.leg][0], along: BY[D.leg][1] } : D.goal;
-const go = leg => { D.leg = leg; const a = aim(); D.home = new Homeward(a.street, a.along); };
-function legs(r) { const b = BY[D.leg]; if (b && (D.t > b[2] || r && r.st.name === b[0] && Math.abs(r.along - b[1]) < 14)) go(D.leg + 1); }
+const go = leg => { D.leg = leg; D.legT = D.t; const a = aim(); D.home = new Homeward(a.street, a.along); };
+function legs(r) { const b = BY[D.leg]; if (b && (D.t - D.legT > b[2] || r && r.st.name === b[0] && Math.abs(r.along - b[1]) < 14)) { const again = D.leg === 2 && !D.vanGone && D.laps < 2; if (again && D.vanOn) return; if (again) D.laps++; go(again ? 1 : D.leg + 1); } }
 /** at: where she comes up; goal: Fraidy's kerb; top: how fast; late: after so long it's whatever house she's next to (s). */
 export const WAY = { street: "Avenue L", at: -238, goal: { street: "E 15th St", along: 200 }, top: 11, self: 7.2, late: 300, pool: 4.6 };
 let D = null, T = null;
@@ -29,7 +29,7 @@ const CARS = [["town_carsvc", "E 8th St", -20, 1], ["town_citybus", "Avenue K", 
 const VOICES = [["beep", 208, 0.6, 4, "lonely"], ["beep", 330, 0.6, 3, "newcar"], ["train", 262, 0.8, 1, "weheard"], ["duck", 262, 0.7, 2, null], ["beep", 262, 0.5, 0, null], ["train", 330, 1.1, 5, null]];
 
 export function begin(T_) {
-    T = T_; D = T.dry = { t: 0, k: 1, home: null, leg: 0, off1: 0, idle: 0, self: false, turned: null, cars: [], sun: 0, lesson: false, answers: 0, asked: 0, heard: 0, wait: null, van: null, look: 0, lookAt: null, pool: null, goal: { ...WAY.goal }, near: 0, pre, q: [], left: 1e9 }; go(0); D.off = on("honk", honked);
+    T = T_; D = T.dry = { t: 0, k: 1, home: null, leg: 0, laps: 0, off1: 0, idle: 0, self: false, turned: null, cars: [], sun: 0, lesson: false, answers: 0, asked: 0, heard: 0, wait: null, van: null, look: 0, lookAt: null, pool: null, goal: { ...WAY.goal }, near: 0, pre, q: [], left: 1e9 }; go(0); D.off = on("honk", honked);
     pool(); room(); for (const [kind, st, along, dir] of CARS) { const s = street(st), p = streetPoint(s, along, 0, {}), w = toWorld(p.x, p.z, {}); try { const c = ctx.town.addDriver(kind, { at: { x: w.x, z: w.z, dir }, speed: 5, cruise: 6.5 }); if (c) D.cars.push(c); } catch (e) { console.error("[story] driver", e); } }
 }
 /** Nobody has parked in front of Fraidy's. */
@@ -86,7 +86,7 @@ export function tick(dt) {
     if (!D) return; D.t += dt; const p = me(), c = ctx.car; for (const e of [...D.q]) if (D.t >= e[0]) { D.q.splice(D.q.indexOf(e), 1); e[1](); }
     // the sun; and what's left of the water
     T.sunny = ease(cl((D.t - 2.4) / 6)); D.k = 1 - 0.62 * ease(cl((D.t - 3.0) / 10)); if (D.pool) { const q = D.pool, d = Math.hypot(q.wx - c.pos.x, q.wz - c.pos.z), near = d < 46 && T.k < 0.5; q.d = d; q.w.mesh.visible = near; q.door.q.visible = near; T.o.root.visible = !near; q.w.u.t.value = T.t; if (near) { const h = T.w_, dx = h.x - q.x, dz = h.z - q.z, r = Math.hypot(dx, dz) || 1; q.door.q.position.set(q.x - dx / r * (WAY.pool - 1.1), 0, q.z - dz / r * (WAY.pool - 1.1)); q.door.q.rotation.y = Math.atan2(dx, dz); } if (d < 24) q.seen += dt; }
-    directions(p); answer(dt); van(dt); if (D.lesson && !D.wait && !D.vanOn && D.t - (D.lastHonk || D.lessonT) > 13 && D.heard < 2 && talk.idle() && !D.near) { D.lastHonk = D.t; mirelHonks(); D.q.push([D.t + 2.2, () => { if (!D.wait) ask(); }]); }      // (she does it for her, and waits for the answer)
+    directions(p); answer(dt); van(dt); if (D.lesson && !D.wait && !D.vanOn && D.t - Math.max(D.lastHonk || 0, D.lessonT) > (D.heard ? 11 : 4.5) && D.heard < 2 && talk.idle() && !D.near) { D.lastHonk = D.t; mirelHonks(); D.q.push([D.t + 2.2, () => { if (!D.wait) ask(); }]); }      // (she does it for her, and waits for the answer)
     goal(p, dt); D.look = lerp(D.look, D.lookAt ? 1 : 0, 1 - Math.exp(-dt * 1.7)); const h = D.hall || (D.hall = ctx.town.spot("cityhall")); const g = D.pool; D.lookAt = g && g.w.mesh.visible && g.d < 23 && g.seen < 5 ? { x: g.wx, y: 0.2, z: g.wz } : h && D.halling && Math.hypot(h.x - c.pos.x, h.z - c.pos.z) < 40 && D.hallT < 7 ? { x: h.x - h.nx * 3, y: 6.2, z: h.z - h.nz * 3 } : null; if (D.halling) D.hallT += dt; if (D.lookAt) D.eye = D.lookAt;
 }
 /** Fraidy's: E 15th; and if she never gets there, the next house she comes to. */
@@ -114,7 +114,7 @@ export function dispose() { if (!D) return; const d = D; vanOff(); D = null; T =
 
 const since = (n, s) => !!D && D[n] != null && D.t - D[n] > s;
 export const COND = {
-    pdlot: () => !!D && (!D.pool || D.pool.seen > 2.6 || D.t > 60), pdhonk: () => !!D && (!!D.honks || D.t > 34), pdlearned: () => !!D && D.t > (D.hers || 0),
+    pdlot: () => !!D && (!D.pool || D.pool.seen > 2.6 || D.t > 60), pdhonk: () => !!D && (!!D.honks || D.t > 25), pdlearned: () => !!D && D.t > (D.hers || 0),
     /** Somebody has answered a few times (or she won't): a long, straight street with nobody on it. */
     pdvan: () => { if (!D || D.wait || !talk.idle()) return false; if (D.heard < 1 && !since("lessonT", 40)) return false; if (!since("lessonT", 9)) return false; const r = road(), h = D.hall; if (!r) return D.t > WAY.late; return r.left > 78 && (D.leg > 1 || D.t > 150) && !(D.near) && !(h && Math.hypot(h.x - ctx.car.pos.x, h.z - ctx.car.pos.z) < 45) || D.t > WAY.late; },
     pdvangone: () => !!D && !!D.vanGone, pdhall: () => { if (!D) return false; const h = D.hall; return !!h && Math.hypot(h.x - ctx.car.pos.x, h.z - ctx.car.pos.z) < 52 || COND.pdnearly(); }, pdishall: () => { const h = D && D.hall; return !!h && Math.hypot(h.x - ctx.car.pos.x, h.z - ctx.car.pos.z) < 60; },

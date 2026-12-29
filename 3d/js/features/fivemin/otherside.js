@@ -8,9 +8,10 @@ import * as PP from "./people.js";
 import { WET } from "./puddle.js";
 import * as P from "./props.js";
 import { hear } from "./ears.js";
+import * as talk from "./talk.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
 /** secs: half a circle; wide: how far the houses stand back when one drives between them (kerb 5.6, fronts 9.0, as in today's street); in / meet / out: where she comes up, meets the two girls, goes back (metres along the old street); top: how fast. */
-export const SIDE = { secs: 2.9, wide: 1.6, in: -222, meet: 0, out: 34, top: 8, slow: 2.9, y: 0.05 };
+export const SIDE = { secs: 2.9, wide: 1.6, in: -222, meet: 0, out: 34, top: 8, y: 0.05 };
 let O = null;
 
 // ── the ground of 1962 ── (its puddles have today in them; the houses on the right throw their shade across, and at every corner the sun comes through)
@@ -46,7 +47,7 @@ function sky() {
     const s = new THREE.Mesh(new THREE.SphereGeometry(320, 24, 16), m); s.name = "smOldSky"; s.frustumCulled = false; s.renderOrder = -1; return { mesh: s, u };
 }
 
-export const need = () => (PP.ready62 ? PP.ready62() : Promise.resolve());
+export const need = () => PP.ready("girls", "skater", "hurry", "hatter", "passer");
 export function make(T) {
     const g = ground(T), k = sky(), half = !!(ctx.renderer && ctx.renderer.extensions.has("EXT_color_buffer_float")), root = new THREE.Group(); root.name = "smOtherSide"; root.visible = false; root.add(g.mesh); T.here.add(root); k.mesh.visible = false; ctx.scene.add(k.mesh);
     O = { T, g, sky: k, root, two: null, side: "today", go: null, th: 0, off: 0, stir: 0, close: 0, t: 0, rt: null, half, cam: new THREE.PerspectiveCamera(), folk: null, met: 0, back: null, hid: [], say: 0 }; O.cam.matrixAutoUpdate = O.cam.matrixWorldAutoUpdate = false; return O;
@@ -79,24 +80,21 @@ function rolling(dt) {
 }
 
 // ── everybody's out ──
-function standin(i, o = {}) { const m = old.person(i, o), obj = new THREE.Group(); obj.add(m.body, m.arm); let t = i; return { obj, update(dt, { walk = 0, hello = null } = {}) { t += dt; m.body.position.y = walk ? Math.abs(Math.sin(t * walk * 3)) * 0.04 : 0; m.arm.rotation.z = hello ? 2.5 + 0.35 * Math.sin(t * 9) : 0.12; }, dispose: m.dispose }; }
-function two62() { const a = standin(0, { hair: "#c8452c", coat: "#f0cf62", skirt: 1 }), b = standin(1, { coat: "#3f7d7a", skirt: 1 }), obj = new THREE.Group(); a.obj.position.x = 0.27; b.obj.position.x = -0.27; obj.add(a.obj, b.obj); return { obj, update(dt, q) { a.update(dt, { walk: q.walk }); b.update(dt, q); }, dispose() { a.dispose(); b.dispose(); } }; }
-const mk = (n, i, o) => { const f = PP[n]; if (!f) return n === "girls" ? two62() : standin(i, o); return n === "passer" ? f(i) : f(); };
-const PASS = [[-207, 6.7, -1, 0.9], [-199, -6.6, 1, 0], [-190, 7.4, 1, 0], [-176, -6.4, -1, 1.0], [-158, 6.8, -1, 0.8], [-146, -7.2, 1, 0], [-114, 6.6, 1, 0.9], [-104, -6.8, 1, 0]];      // x, z, which way, how fast
+const PASS = [[-206, 6.7, -1, 0.9], [-196, -6.6, 1, 0], [-178, 7.4, 1, 0], [-160, -7.4, -1, 1.0], [-112, 6.8, -1, 0.8], [-97, -7.2, 1, 0], [-76, -6.6, 1, 0.9], [-60, 6.9, 1, 0]];      // x, z, which way, how fast
 function folk() {
-    const g = new THREE.Group(); g.name = "smFolk62"; O.root.add(g); const all = [], add = (p, x, z, h, o = {}) => { p.obj.scale.setScalar(1.12); p.obj.position.set(x, 0, z); p.obj.rotation.y = h; g.add(p.obj); P.foot(p.obj); const q = { p, x, z, h, x0: x, ...o }; all.push(q); return q; };
-    PASS.forEach(([x, z, dir, v], i) => add(mk("passer", i, { skirt: i % 2 }), x, z, v ? dir * PI / 2 : z > 0 ? PI : 0, { v: v * dir, near: 26 }));
-    const sk = add(mk("skater", 5, { coat: "#c9382f", skirt: 1 }), SIDE.in - 16, -5.0, PI / 2, { skate: true, near: 60, v: 0 }), hu = add(mk("hurry", 2, { coat: "#3c5f94" }), -172, 6.5, PI / 2, { v: 2.0, near: 24 }), ha = add(mk("hatter", 4, { coat: "#5b4a3a" }), -130.9, -(old.FRONT + SIDE.wide) + 0.95, 0.25, { v: 0, near: 34 }), gi = add(mk("girls"), SIDE.meet + 13, 6.15, -PI / 2, { v: 0, near: 0 });
+    const g = new THREE.Group(); g.name = "smFolk62"; O.root.add(g); const all = [], add = (p, x, z, h, o = {}) => { p.obj.position.set(x, 0, z); p.obj.rotation.y = h; g.add(p.obj); P.foot(p.obj); const q = { p, x, z, h, x0: x, ...o }; all.push(q); return q; };
+    PASS.forEach(([x, z, dir, v], i) => add(PP.passer(i), x, z, v ? dir * PI / 2 : z > 0 ? PI : 0, { v: v * dir, near: 26 }));
+    const sk = add(PP.skater(), -160, -5.0, -PI / 2, { skate: true, near: 34, v: -3 }), hu = add(PP.hurry(), -128, 6.4, -PI / 2, { v: -1.6, near: 30 }), ha = add(PP.hatter(), -130.9, -(old.FRONT + SIDE.wide) + 0.95, 0.25, { v: 0, near: 34 }), gi = add(PP.girls(), SIDE.meet + 16, 6.15, -PI / 2, { v: 0, near: 0 });
     return { g, all, sk, hu, ha, gi, show(on) { g.visible = on; }, dispose() { for (const q of all) if (q.p.dispose) q.p.dispose(); g.removeFromParent(); } };
 }
 const _h = new THREE.Vector3();
 function people(dt) {
     const F = O.folk, T = O.T, on = O.side === "old" || O.side === "between"; if (!F || !on || O.over) return; F.show(true); const x = T.w_.x - O.off, z = T.w_.z, v = ctx.car.speed, see = ctx.gfx && ctx.gfx.tier === "low" ? 48 : 66;
-    // the girl on skates comes up from behind, stays beside the car for a while, and lets it go
-    { const s = F.sk; if (s.x < -146) s.v = lerp(s.v, cl(v + (x + 3.4 - s.x) * 0.55, 1.5, 11), 1 - Math.exp(-dt * 2)); else s.v = lerp(s.v, 1.3, 1 - Math.exp(-dt * 0.9)); }
+    // the girl on skates and the young man in a hurry come toward her, one on each side
+    { const k = F.sk, h = F.hu; if (!k.called && k.x - x < 24) { k.called = 1; k.p.act("call"); hear("puddle.skates", -0.6); } if (!h.hat && h.x - x < 17) { h.hat = 1; h.p.act("hat"); } }
     // the two of them start out when the car is near enough to meet them in the sun at the corner
-    { const g = F.gi; if (!O.met && x > SIDE.meet - 62) { O.met = 1; } if (O.met) g.v = -0.92; }
-    if (!O.skates && F.sk.x > x - 8) { O.skates = 1; hear("puddle.skates", -0.6); } for (const q of F.all) { q.x += (q.v || 0) * dt; const o = q.p.obj; o.position.x = q.x; const d = q.x - x; o.visible = d > -16 && d < see; if (!o.visible) continue; const hello = q === F.gi ? O.said : d < q.near && d > -9; q.p.update(dt, { walk: Math.abs(q.v || 0) / 1.12, skate: q.skate ? q.v : 0, hello: hello ? _h.copy(ctx.car.pos).setY(1.1) : null }); }
+    { const g = F.gi; if (!O.met && x > SIDE.meet - 45) { O.met = 1; } if (O.met) g.v = -0.92; }
+    for (const q of F.all) { q.x += (q.v || 0) * dt; const o = q.p.obj; o.position.x = q.x; const d = q.x - x; o.visible = d > -16 && d < see; if (!o.visible) continue; const hello = q === F.gi ? O.said : d < q.near && d > -9; q.p.update(dt, { walk: Math.abs(q.v || 0) / 1.12, skate: q.skate ? q.v : 0, hello: hello ? _h.copy(ctx.car.pos).setY(1.1) : null }); }
 }
 /** How far away the two girls are, ahead of her (m). */
 export const girls = () => (O && O.folk ? O.folk.gi.x - (O.T.w_.x - O.off) : 1e9);
@@ -104,13 +102,13 @@ export const past = () => !!O && O.side === "old" && girls() < -7;
 
 export function tick(dt) {
     if (!O) return; O.t += dt; rolling(dt); if (!O.go && O.stir > 0) O.stir = Math.max(0, O.stir - dt * 2.4); if (O.two && O.root.visible) { const x = O.T.w_.x - O.off, see = ctx.gfx && ctx.gfx.tier === "low" ? 90 : 135; for (const b of O.T.o.bits) b.visible = Math.abs(b.userData.mid - x) < see; O.two.sync(); } people(dt);
-    O.close = lerp(O.close, O.side === "old" && O.said && !past() ? 1 : 0, 1 - Math.exp(-dt * (past() ? 1.1 : 1.5)));
+    O.close = lerp(O.close, O.side === "old" && O.said && girls() > -0.6 ? 1 : 0, 1 - Math.exp(-dt * 1.2));
 }
 /** Down there the street is hers to drive, between the kerbs; with no hand on anything it goes on by itself, slowly. Tipping, nobody steers. */
 export function controls(ctl, dt) {
-    const T = O.T, c = ctx.car, tipping = !!O.go, hands = Math.abs(ctl.steer) > 0.1 || ctl.throttle > 0.05 || ctl.brake > 0.05; O.idle = hands ? 0 : (O.idle || 0) + dt; const z = T.w_.z, a = T.w_.a, near = O.said && !past(), top = tipping ? 7.5 : near ? SIDE.slow : SIDE.top, self = tipping || O.idle > 2.5;
+    const T = O.T, c = ctx.car, tipping = !!O.go, hands = Math.abs(ctl.steer) > 0.1 || ctl.throttle > 0.05 || ctl.brake > 0.05; O.idle = hands ? 0 : (O.idle || 0) + dt; const z = T.w_.z, a = T.w_.a, near = O.said && !past(), top = tipping ? 7.5 : near ? (talk.log.includes("driveslower") ? 1.1 : 2.2) : O.met && girls() > 0 ? 5 : SIDE.top, self = tipping || O.idle > 2.5;
     const hold = () => cl(-((1.75 - z) * 0.12 - a) * -2.2, -1, 1);
-    if (self) { ctl.steer = hold(); ctl.throttle = c.speed < (tipping ? 7 : near ? SIDE.slow : 5.6) ? 0.5 : 0; ctl.brake = 0; ctl.analog = true; ctl.hold = ctl.fine = false; }
+    if (self) { ctl.steer = hold(); ctl.throttle = c.speed < (tipping ? 7 : near ? top - 0.1 : 5.6) ? 0.5 : 0; ctl.brake = 0; ctl.analog = true; ctl.hold = ctl.fine = false; }
     else { const out = Math.max(0, Math.abs(z) - 1.9); if (out > 0) ctl.steer = lerp(ctl.steer, cl(-((Math.sign(z) * 1.6 - z) * 0.16 - a) * -2.4, -1, 1), cl(out / 0.7)); if (Math.cos(a) < 0.35) ctl.steer = hold(); }
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 0.5) ctl.brake = Math.max(ctl.brake, near ? 0.22 : 0.35); } ctl.boost = ctl.handbrake = false;
 }
@@ -119,18 +117,18 @@ export function controls(ctl, dt) {
 const _m = new THREE.Matrix4(), _r = new THREE.Matrix4(), _p = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _v = new THREE.Vector4(), _w = new THREE.Vector4(), UP = new THREE.Vector3(0, 1, 0), _e = new THREE.Vector3(), _col = new THREE.Color();
 const SUN = new THREE.Color("#ffd49a"), SKYL = new THREE.Color("#a9bfe0"), EARTH = new THREE.Color("#8c6a4c");
 /** Whatever was changed for one frame's picture is put back before anything else looks at it. */
-function undo() { if (!O) return; if (O.back) { const [o, p, q, p1, q1] = O.back; if (o.position.equals(p1) && o.quaternion.equals(q1)) { o.position.copy(p); o.quaternion.copy(q); } O.back = null; } for (const o of O.hid) o.visible = true; O.hid.length = 0; const L = ctx.lights; if (O.lit && L) { L.sun.position.copy(O.lit[0]); L.hemi.position.copy(O.lit[1]); L.hemi.groundColor.copy(O.lit[2]); L.sun.color.copy(O.lit[3]); O.lit = null; } }
+function undo() { if (!O) return; if (O.back) { const [o, p, r, p1] = O.back; if (o.position.equals(p1)) o.position.copy(p); o.rotation.set(r.x, ctx.car.h, r.z); O.back = null; } for (const o of O.hid) o.visible = true; O.hid.length = 0; const L = ctx.lights; if (O.lit && L) { L.sun.position.copy(O.lit[0]); L.hemi.position.copy(O.lit[1]); L.hemi.groundColor.copy(O.lit[2]); L.sun.color.copy(O.lit[3]); O.lit = null; } }
 hook("tick", undo, 1100); hook("prerender", undo, 10000);
 const keep = o => o === O.T.here || o === O.sky.mesh || o.isLight || o.isCamera || o === ctx.lights.sun.target || o === ctx.car.obj || !!(ctx.lights.spot && o === ctx.lights.spot.target);
 /** She turns, and the camera with her; the world stays where it is. */
 hook("prerender", (dt, cam) => {
     if (!O || ctx.state !== "playing") return; cam = cam || ctx.camera; const T = O.T, c = ctx.car, L = ctx.lights;
-    if (O.close > 0.002) {       // nearer and lower, for the two of them
-        const k = ease(O.close), gi = O.folk.gi, tall = cam.aspect < 1; _e.set(T.w_.x - (tall ? 5.4 : 5.0), tall ? 2.35 : 2.0, T.w_.z + (tall ? 0.2 : -0.7)).applyMatrix4(T.here.matrixWorld); _a.set(lerp(T.w_.x + 7, cl(gi.x, T.w_.x - 1, T.w_.x + 12), 0.8), tall ? 1.25 : 1.35, lerp(T.w_.z, 6.15, tall ? 0.5 : 0.52)).applyMatrix4(T.here.matrixWorld); _m.lookAt(_e, _a, UP); cam.position.lerp(_e, k); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), k); cam.updateMatrixWorld();
+    if (O.close > 0.002) {       // for the two of them: once, slowly, over Mirel's shoulder
+        const k = ease(O.close), gi = O.folk.gi, tall = cam.aspect < 1; _e.set(T.w_.x - (tall ? 1.7 : 1.9), tall ? 1.85 : 1.72, T.w_.z + 1.3).applyMatrix4(T.here.matrixWorld); _a.set(Math.max(gi.x, T.w_.x - 0.4) - (tall ? 0 : 0.5), 1.42, lerp(gi.z, T.w_.z, tall ? 0.08 : 0.2)).applyMatrix4(T.here.matrixWorld); _m.lookAt(_e, _a, UP); cam.position.lerp(_e, k); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), k); cam.updateMatrixWorld();
     }
     if (O.th) {
         _p.set(0, SIDE.y, 0).applyMatrix4(T.here.matrixWorld); _d.set(1, 0, 0).transformDirection(T.here.matrixWorld); _q.setFromAxisAngle(_d, O.th); _r.makeTranslation(_p.x, _p.y, _p.z).multiply(_m.makeRotationFromQuaternion(_q)).multiply(_m.makeTranslation(-_p.x, -_p.y, -_p.z));
-        O.back = [c.obj, c.obj.position.clone(), c.obj.quaternion.clone()]; c.obj.position.applyMatrix4(_r); c.obj.quaternion.premultiply(_q); cam.position.applyMatrix4(_r); cam.quaternion.premultiply(_q); cam.updateMatrixWorld(); c.obj.updateMatrixWorld(true); O.back.push(c.obj.position.clone(), c.obj.quaternion.clone());       // (she has moved on by the time "tick" comes: only a car that still stands as it was drawn is put back)
+        O.back = [c.obj, c.obj.position.clone(), c.obj.rotation.clone()]; c.obj.position.applyMatrix4(_r); c.obj.quaternion.premultiply(_q); cam.position.applyMatrix4(_r); cam.quaternion.premultiply(_q); cam.updateMatrixWorld(); c.obj.updateMatrixWorld(true); O.back.push(c.obj.position.clone());       // (she has moved on by the time "tick" comes: only a car that still stands as it was drawn is put back)
     }
     O.sky.mesh.position.setFromMatrixPosition(cam.matrixWorld); O.sky.mesh.rotation.set(O.side === "between" ? PI : 0, 0, 0); O.sky.u.t.value = O.g.u.t.value = T.t; O.sky.u.low.value = O.side === "old" ? 1 : 0;
 }, 40);
@@ -139,7 +137,7 @@ export const under = () => !!O && (O.side === "old" || O.side === "between" && M
 /** How the light is where she is: today cool (puddle.js does that), over there a low warm sun. */
 function light() {
     const L = ctx.lights; if (!L || !under()) return; const s = O.side === "old" ? 1 : -1; O.lit = [L.sun.position.clone(), L.hemi.position.clone(), L.hemi.groundColor.clone(), L.sun.color.clone()];
-    _d.set(-0.42, 0.62, 0.52).transformDirection(O.T.here.matrixWorld); if (s < 0) { _d.y *= -1; _d.sub(_c.set(0, 0, 1).transformDirection(O.T.here.matrixWorld).multiplyScalar(2 * _d.dot(_c))); } L.sun.position.copy(L.sun.target.position).addScaledVector(_d, 60); L.sun.color.copy(SUN); L.sun.intensity = 2.7; L.hemi.position.set(0, s, 0); L.hemi.color.copy(SKYL); L.hemi.groundColor.copy(EARTH); L.hemi.intensity = 1.25;
+    _d.set(-0.42, 0.62, 0.52).transformDirection(O.T.here.matrixWorld); if (s < 0) { _d.y *= -1; _d.sub(_c.set(0, 0, 1).transformDirection(O.T.here.matrixWorld).multiplyScalar(2 * _d.dot(_c))); } L.sun.position.copy(L.sun.target.position).addScaledVector(_d, 60); L.sun.color.copy(SUN); L.sun.intensity = PP.LIGHT62.sun.intensity; L.hemi.position.set(0, s, 0); L.hemi.color.copy(SKYL); L.hemi.groundColor.copy(EARTH); L.hemi.intensity = PP.LIGHT62.sky.intensity;
 }
 /** Today, for the puddles over there: straight through the road while the two are feet to feet; mirrored once the old street stands up. */
 function today(cam, size, fine) {

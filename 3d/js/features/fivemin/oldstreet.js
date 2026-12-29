@@ -52,8 +52,12 @@ export const CLOUDS = "vec3 clouds(vec3 v,vec3 k,float t){vec2 c=v.xz/(abs(v.y)+
 export function paint(map, { direct = false, wide = null } = {}) {
     return new THREE.ShaderMaterial({ uniforms: { map: { value: map }, haze: { value: new THREE.Color("#ffdca6") }, far: { value: 0.0042 }, wide: wide || { value: new THREE.Vector2() } }, vertexColors: true, defines: direct ? { DIRECT: 1 } : {},
         vertexShader: `uniform vec2 wide;varying vec3 c;varying vec2 u;varying float d;void main(){c=color*color;u=uv;vec3 p=position;float s=sign(p.z);
-if(uv.x>=0.||uv.y>-1.5)p.z+=s*wide.x;else if(uv.y>-2.5)p.z*=1.+wide.x/${FRONT.toFixed(1)};else if(uv.y>-3.5)p.z+=s*(wide.x-wide.y);else if(uv.y>-4.5)p.z+=s*max(wide.x,-.5);
-vec4 q=modelViewMatrix*vec4(p,1.);d=-q.z;gl_Position=projectionMatrix*q;}`,
+if(uv.x>=0.||uv.y>-1.5||uv.y<-5.5)p.z+=s*wide.x;else if(uv.y>-2.5)p.z*=1.+wide.x/${FRONT.toFixed(1)};else if(uv.y>-3.5)p.z+=s*(wide.x-wide.y);else if(uv.y>-4.5)p.z+=s*max(wide.x,-.5);
+vec4 q=modelViewMatrix*vec4(p,1.);d=-q.z;gl_Position=projectionMatrix*q;
+#ifdef DIRECT
+if(uv.y<-5.5&&d<64.)gl_Position=vec4(2.,2.,2.,1.);          // (over there the simple ones are only for far away: near the road it's people.js' people)
+#endif
+}`,
         fragmentShader: "uniform sampler2D map;uniform vec3 haze;uniform float far;varying vec3 c;varying vec2 u;varying float d;void main(){vec3 k=c;if(u.x>=0.)k*=texture2D(map,u).rgb;k=mix(k,haze,1.-exp(-max(0.,d-14.)*far));\n#ifdef DIRECT\ngl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#else\ngl_FragColor=vec4(sqrt(k),1.);\n#endif\n}" });
 }
 
@@ -91,13 +95,11 @@ function stuff(h, word) {
 const PEOPLE = [["#b8405e", "#2c2230"], ["#3c6fa5", "#3a2a1c"], ["#e0a63a", "#4b2c1c"], ["#4f8a5e", "#201a1c"], ["#7a4a86", "#5a3520"], ["#d0633a", "#2a2a33"]];
 /** Somebody: a coat or a dress, a head, hair or a hat. Small in the water; close up other people stand in (people.js). */
 function somebody(h, x, z, i, o = {}) {
-    const [coat, hair] = PEOPLE[i % PEOPLE.length], b = h.base.clone(); h.base.multiply(new THREE.Matrix4().makeTranslation(x, o.y || 0, z)).multiply(new THREE.Matrix4().makeRotationY(o.h || 0));
+    const [coat, hair] = PEOPLE[i % PEOPLE.length], b = h.base.clone(), kind = h.kind; h.kind = -6; h.base.multiply(new THREE.Matrix4().makeTranslation(x, o.y || 0, z)).multiply(new THREE.Matrix4().makeRotationY(o.h || 0));
     if (o.skirt ?? i % 2) { h.rod(coat, 0, 0.42, 0, 0.36, 0.72, { n: 7, top: 0.5 }); for (const s of [-0.1, 0.1]) h.rod("#e9b98f", s, 0, 0, 0.06, 0.46, { n: 5 }); } else for (const s of [-0.12, 0.12]) h.box("#3a3a46", s, 0, 0, 0.19, 0.95, 0.22);
     h.rod(coat, 0, 0.95, 0, 0.25, 0.62, { n: 7, top: 0.8 }); for (const s of [-1, 1]) h.rod(coat, s * 0.3, o.up && s > 0 ? 1.35 : 0.85, 0, 0.075, 0.62, { n: 5, r: [0, 0, o.up && s > 0 ? -0.5 : s * 0.14] }); h.rod("#f0c49c", 0, 1.56, 0, 0.19, 0.4, { n: 6 }); h.rod(hair, 0, 1.8, -0.04, 0.23, 0.22, { n: 6, top: 0.7 }); if (!(i % 2)) { h.rod(hair, 0, 1.92, 0, 0.36, 0.05, { n: 9 }); h.rod(hair, 0, 1.95, 0, 0.22, 0.2, { n: 9 }); }
-    h.base.copy(b);
+    h.base.copy(b); h.kind = kind;
 }
-/** One of them by itself, with an arm that can wave (stands in until people.js has the real ones). */
-export function person(i, o = {}) { const m = paint(null, { direct: true }), b = new Heap(), a = new Heap(), [coat, hair] = [o.coat || PEOPLE[i % 6][0], o.hair || PEOPLE[i % 6][1]], keep = PEOPLE[i % 6]; PEOPLE[i % 6] = [coat, hair]; somebody(b, 0, 0, i, { skirt: o.skirt }); PEOPLE[i % 6] = keep; a.rod(coat, 0, -0.62, 0, 0.075, 0.62, { n: 5 }); a.ball("#f0c49c", 0, -0.64, 0, 0.07, 0.08, 0.07); const body = b.mesh(m, "smSomebody"), arm = a.mesh(m, "smArm"); arm.position.set(0.3, 1.45, 0); return { body, arm, dispose() { body.geometry.dispose(); arm.geometry.dispose(); m.dispose(); } }; }
 /** A car as they were: round, two colours, whitewalls. */
 function auto(h, x, z, col, dir = 1) {
     const b = h.base.clone(); h.base.multiply(new THREE.Matrix4().makeTranslation(x, 0, z)).multiply(new THREE.Matrix4().makeRotationY(dir < 0 ? Math.PI : 0)); h.ball(col, 0, 0.72, 0, 2.45, 0.42, 0.95); h.box(col, 0, 0.42, 0, 4.4, 0.42, 1.72); h.ball("#fff3dc", -0.15, 1.2, 0, 1.25, 0.46, 0.74); h.ball("#6d93ab", -0.15, 1.17, 0, 1.3, 0.34, 0.77);
@@ -116,7 +118,7 @@ export function build(rows, { movers = [], poles = [], cars = [], wire = [-200, 
     for (const r of rows) { let u = r.at; for (const [i, [word, w]] of r.shops.entries()) {
         const o = Object.assign({ word, seed: ++n, ends: [...(i ? [] : [r.side > 0 ? 1 : -1]), ...(i < r.shops.length - 1 ? [] : [r.side > 0 ? -1 : 1])], paint: ["TOYS", "BUTTONS", "RADIOS", "LUNCH"][n % 4] }, LOOK[word]), mid = u + w / 2; u += w;
         if (movers.includes(word)) { const q = new Heap(); q.base.makeRotationY(r.side > 0 ? Math.PI : 0); shop(q, w, { ...o, alone: true }); stuff(q, word); const m = q.mesh(still, "smOld" + word); m.position.set(mid, 0, r.side * FRONT); root.add(m); out[word] = m; m.userData.side = r.side; continue; }
-        h.base.copy(lot(mid, r.side)); shop(h, w, o); stuff(h, word); const free = r.side > 0 && Math.abs(mid - 4) < 24; if (n % 3 && !free) somebody(h, (rnd(n) - 0.5) * w * 0.6, 2.4 + rnd(n * 2) * 1.4, n, { h: rnd(n * 5) * 6.2 }); if (n % 4 === 0 && !free) { somebody(h, 1.6, 3.2, n + 1, { h: 1.2 }); somebody(h, 2.3, 3.3, n + 2, { h: -1.6 }); }
+        h.base.copy(lot(mid, r.side)); shop(h, w, o); stuff(h, word); const free = r.side > 0 && mid > -44 && mid < 30; if (n % 3 && !free) somebody(h, (rnd(n) - 0.5) * w * 0.6, 2.4 + rnd(n * 2) * 1.4, n, { h: rnd(n * 5) * 6.2 }); if (n % 4 === 0 && !free) { somebody(h, 1.6, 3.2, n + 1, { h: 1.2 }); somebody(h, 2.3, 3.3, n + 2, { h: -1.6 }); }
         if (ladder && word === ladder) { for (const s of [-0.28, 0.28]) h.rod("#caa46a", 1.9 + s, 0, 1.6, 0.05, 5.4, { n: 5, r: [-0.13, 0, 0] }); for (let i = 0; i < 9; i++) h.box("#caa46a", 1.9, 0.5 + i * 0.55, 1.92 - i * 0.07, 0.6, 0.06, 0.08); somebody(h, 1.9, 1.7, 4, { y: 3.15, h: Math.PI, skirt: 0, up: true }); h.rod("#e9eef0", 2.5, 3.9, 1.6, 0.16, 0.26, { n: 7 }); }
     } }
     // where a street crosses, houses stand a little way down it on both sides
