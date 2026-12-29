@@ -17,7 +17,7 @@ import { facts } from "./state.js";
 import * as talk from "./talk.js";
 import { gather, need as benchNeed } from "./ringbench.js";
 import { lamps } from "./lamps.js";
-import { wx, wz } from "../town/plan.js";
+import { wx, wz, wH } from "../town/plan.js";
 import { Crowd } from "./ringfolk.js";
 import { Line, GROUPS, onlookers, need as people } from "./ringline.js";
 import { Thread, ground, posts, WAY, S, M, LONG, wayAt, along, BOARDS, BUS, GATES, CAR, STREET, LAMP, cl, lerp, ease } from "./ringway.js";
@@ -158,13 +158,13 @@ function tick(dt) {
 }
 /** Her own car stands there, with somebody's coat in it. Up to its door and on, or ✋ beside it, and she lets go. Without a word, and nobody minds. (With Mirel along it only stands there.) */
 function aboard(dt) {
-    if (N.mir || N.gone || N.snail || N.p.x < 131 || N.p.y > 1) { N.board = 0; return false; } const p = N.p, dx = CAR.at[0] - p.x, dz = CAR.at[1] - p.z, d = Math.hypot(dx, dz); if (d > 1.9) { N.board = 0; return false; }
-    N.board = N.idle < 0.3 && Math.cos(N.h - Math.atan2(CAR.x - 0.5 - p.x, CAR.z - p.z)) > 0.5 ? (N.board || 0) + dt : 0; if (!(input.pressed.interact || input.pressed.confirm) && N.board < 0.6) return false; input.pressed.interact = false;
+    if (N.mir || N.gone || N.snail || N.p.x < 131 || N.p.y > 1) { N.board = 0; return false; } const p = N.p, dx = CAR.at[0] - p.x, dz = CAR.at[1] - p.z, d = Math.hypot(dx, dz); if (d > 2.4) { N.board = 0; return false; }
+    N.board = N.idle < 0.3 && Math.cos(N.h - Math.atan2(CAR.x - 0.5 - p.x, CAR.z - p.z)) > 0.3 ? (N.board || 0) + dt : 0; if (!((input.pressed.interact || input.pressed.confirm) && d < 1.9) && N.board < 0.3) return false; input.pressed.interact = false;
     N.car = { t: 0, end: N.far }; facts().rg = 0; news("into the car"); const c = ctx.car, L = N.L; N.car0.visible = false; c.place(wx(CAR.x, CAR.z), wz(CAR.x, CAR.z), wH(-PI / 2)); c.vx = c.vz = c.vF = 0; c.syncObject && c.syncObject(); c.obj.visible = true; COAT.seat({ squashed: true }); L.hand = L.hand2 = null; L.feel("calm"); L.pose("stand", 0); c.showDriver(true); L.drive(c); N.pose = ""; if (!hear("late.cardoor")) A.sfxCarDoor && A.sfxCarDoor("shut"); N.shot = CARSHOT(ctx.camera.aspect < 1); return true;
 }
 /** They dance on without her; whoever was second is the first one now. */
 function drives(dt) {
-    const c = N.car; N.t += dt; c.t += dt; N.band.update(dt); N.idle = 9; if (!(N.far && N.u > LONG - 3)) steer(dt); N.gates.tick(dt, N.p, N.band.beat()); N.set.tick(dt); const me = { x: N.p.x, y: N.p.y, z: N.p.z, h: N.h, on: 0 }; N.line.step(dt, N.th, { ...me, hop: 0, up: 0 }, N.v); N.line.clasp(N.band.beat(), dt); N.L.update(dt, {}); const k = ctx.car; k.vx = k.vz = k.vF = 0; if (N.men) march(N.men, dt);
+    const c = N.car; N.t += dt; c.t += dt; N.band.update(dt); N.idle = 9; { const p = N.p, w = c.t < 0.5 ? null : p.x > 131 && !c.round ? [130.5, -54.6] : (c.round = true, [100, -54.2]); N.v = lerp(N.v, w ? 4.2 : 0, tau(dt, 4)); if (w) { N.h = wrap(N.h + cl(wrap(Math.atan2(w[0] - p.x, w[1] - p.z) - N.h), -3.4 * dt, 3.4 * dt)); p.x += Math.sin(N.h) * N.v * dt; p.z = Math.max(-57.6, p.z + Math.cos(N.h) * N.v * dt); N.th.go(p.x, p.y, p.z); } } N.gates.tick(dt, N.p, N.band.beat()); N.set.tick(dt); const me = { x: N.p.x, y: N.p.y, z: N.p.z, h: N.h, on: 0 }; N.line.step(dt, N.th, { ...me, hop: 0, up: 0 }, N.v); N.line.clasp(N.band.beat(), dt); N.L.update(dt, {}); const k = ctx.car; k.vx = k.vz = k.vF = 0; if (N.men) march(N.men, dt);
     if (c.t > 0.9 && !c.on) { c.on = true; ctx.atmos.headlights(1); } if (c.t > 1.9 && !c.dark) { c.dark = true; N.band.hands(0); fade(1, 0.9); } if (c.t > 2.9) N.left = true; hush();
 }
 export const left = () => !!N && !!N.left;
@@ -228,11 +228,17 @@ function look(dt, cam) {
     // round the lamp post: from across the Parkway, with the boards behind it and everybody coming down them
     { const a = !N.gone && N.roofs && !N.far && p.y < 2 && N.u > M.corner && N.u < M.back + 7 ? 1 : 0; N.turn_ = N.snap ? a : lerp(N.turn_ || 0, a, tau(dt, a ? 3 : 1.1)); if (N.turn_ > 0.01) { const q = ease(N.turn_); _e.lerp(_t.set(tall ? -247 : -247.5, 3.3, tall ? -59 : -57.5), q); _l.lerp(_t.set(lerp(p.x, -234, 0.35), 1.5, lerp(p.z, -50, 0.35)), q); fov = lerp(fov, tall ? 66 : 50, q); } }
     const Q = N.snail; N.above = lerp(N.above || 0, Q ? 1 : 0, tau(dt, Q ? 2.0 : 1.5)); if (Q) N.sc = Q; if (N.above > 0.01 && N.sc) { const q = ease(N.above), C = N.sc.C, r = N.sc.wide; _e.lerp(_t.set(C.x - Math.sin(N.sy ?? (N.sy = N.yaw)) * (r + (tall ? 5.0 : 3.4)), (tall ? 11.5 : 7.8) + r * 0.3, C.z - Math.cos(N.sy) * (r + (tall ? 5.0 : 3.4))), q); _l.lerp(_t.set(C.x, 0.4, C.z), q); } else N.sy = null;
-    const v = N.view; if (v) { const a = (v.at ?? 0) + (1 - (v.at ?? 0)) * ease(cl(v.t / 1.0)), q = a * (1 - ease(cl((v.t - v.sec + 1.1) / 1.1))), S0 = SHOT[v.name](p, tall, v.t); _e.lerp(S0[0], q); _l.lerp(S0[1], q); if (!v.at) _e.y += Math.sin(PI * q) * 1.5; fov = lerp(fov, S0[2], q); }
+    const v = N.view; if (v) { const a = (v.at ?? 0) + (1 - (v.at ?? 0)) * ease(cl(v.t / 1.0)), q = a * (1 - ease(cl((v.t - v.sec + 1.1) / 1.1))), S0 = SHOT[v.name](p, tall, v.t); if (v.on && v.name !== "bridge") swing(p, S0, q, v); else { _e.lerp(S0[0], q); _l.lerp(S0[1], q); } if (!v.at && !v.on) _e.y += Math.sin(PI * q) * 1.5; fov = lerp(fov, S0[2], q); }
     if (N.bump) { const a = N.t - N.bump; if (a < 0.5) _e.y += 0.10 * Math.exp(-a * 9) * Math.sin(a * 46); else N.bump = 0; } N.snap = false; if (N.shot) { const S0 = N.shot; _e.set(...S0[0]); _l.set(...S0[1]); fov = S0[2] || 55; } world(_e.x, _e.y, _e.z, cam.position); world(_l.x, _l.y, _l.z, _w); cam.quaternion.setFromRotationMatrix(_m.lookAt(cam.position, _w, UP)); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); lens(cam); lights(dt);
     const h = ctx.renderer.domElement.height; N.set.beat(N.band.beat(), h); N.women.glows.material.uniforms.h.value = h; crowd(cam); lads(cam);
 }
 const _t = new V3();
+/** From behind her to in front of her: round her, never over her head. Always on round the same side. */
+function swing(p, to, q, v) {
+    const pol = (e, l) => { const x = e.x - p.x, z = e.z - p.z, a = l.x - e.x, b = l.z - e.z, r = Math.hypot(a, b); return [Math.atan2(x, z), Math.hypot(x, z), e.y, Math.atan2(a, b), Math.atan2(l.y - e.y, r), r]; }, A = pol(_e, _l), B = pol(to[0], to[1]), side = (k, d) => { d = wrap(d); const was = v[k]; if (was != null) while (d - was > PI) d -= 2 * PI; if (was != null) while (d - was < -PI) d += 2 * PI; return v[k] = d; };
+    const d0 = side("da", B[0] - A[0]), d1 = side("db", B[3] - A[3]), a = A[0] + d0 * q, y = A[3] + (Math.sign(d1) === Math.sign(d0) || Math.abs(d1) < 1.2 ? d1 : d1 + 2 * PI * Math.sign(d0)) * q, r = lerp(A[1], B[1], q), pi = lerp(A[4], B[4], q), m = lerp(A[5], B[5], q);
+    _e.set(p.x + Math.sin(a) * r, lerp(A[2], B[2], q) + 0.5 * Math.sin(PI * q), p.z + Math.cos(a) * r); _l.set(_e.x + Math.sin(y) * m, _e.y + Math.tan(pi) * m, _e.z + Math.cos(y) * m);
+}
 /** NOTHING BEFORE THE LENS: a street lamp, a sign, a branch that's nearer to it than she is isn't drawn (as if one had stepped round it); at the edge of that it comes and goes in dots. The ground stays. The town's own materials learn it once; everywhere else NEAR is 0. */
 const NEAR = { value: 0 }, RAY = { value: new THREE.Vector4() }, UPY = { value: 0 }, SIZE = { value: new THREE.Vector2(1, 1) }, known = new WeakSet();
 function glass(town, mine) {
@@ -251,7 +257,7 @@ function lights(dt) {
 }
 const _c = new THREE.Color();
 /** back: over the roof, down the boards and along the avenue: her own way, with everybody on it. mall: at the lamp post. burst: they come out between the sheets. */
-const CARSHOT = tall => tall ? [[130.4, 1.75, -55.0], [135.6, 1.0, -60.0], 52] : [[130.9, 1.55, -56.6], [135.5, 1.0, -60.0], 44];
+const CARSHOT = tall => tall ? [[131.2, 2.9, -53.2], [135.6, 0.95, -60.0], 48] : [[131.4, 2.6, -53.8], [135.4, 1.0, -60.0], 40];
 const SHOT = {
     mall: (p, tall, t) => { const k = ease(cl((t - 0.7) / 2.4)); return [new V3(-238.9, 2.35, lerp(-55.5, -52.2, cl(t / 5))), new V3(lerp(-236.8, -240.1, ease(cl(t / 1.8))), 2.35, 20), lerp(tall ? 50 : 36, tall ? 24 : 13, k)]; },
     back: (p, tall) => tall ? [new V3(p.x - 10, p.y + 6.6, p.z - 0.5), new V3(p.x + 16, p.y - 0.4, p.z + 2.6), 66] : [new V3(p.x - 7, p.y + 5.6, p.z + 3.5), new V3(p.x + 20, p.y - 1.5, p.z + 8), 58],
