@@ -1,0 +1,94 @@
+# Story Mode: how it runs
+
+*The builder's page, 2026-12-29. "Measured" means I ran it on the prototype in this branch. Everything else is read from the code or estimated.*
+
+**In short:** Story Mode gets a page of its own, `3d/storymode.html`. It runs the regular game's engine, map, car and Lulu, but loads only the features it names. So the regular game is quiet there because most of it isn't loaded, and her save is safe because the page uses another one. The prototype boots, walks and drives at night in the storm. Expensive: the flood with its hundred cars, chapter 3, and anybody who walks along beside Lulu.
+
+## 1. The big question: a quiet world
+
+**There is no single gate today.** `ctx.enabled(id)` looks like one, but it's only there to hold back random events in tests. About 100 of the 195 features ask it; about 85 (bank, casino, pets, power, stocks, yacht…) never do.
+
+| | A mode inside the regular game | A page of its own (prototype built) |
+|---|---|---|
+| Quiet | about 85 features each need a new question, and every future feature has to remember it | not loaded, so it can't ring, call or appear |
+| Her save | every write needs a guard; forget one and her coins are wrong | another key: `lulu3dSave:storymode` |
+| Loading (measured) | 2,235 requests, 38.9 MB | **353 requests, 11.9 MB** |
+| Work (estimate) | two to three weeks, all over the repo, never quite finished | one line in the page's import map, five in `core/save.js` |
+| Price | nothing when changing over | a page load when changing over, and a second pack before release |
+
+**So: the page.** `features/fivemin/cast.js` lists who is in it. A chapter adds a line for what it plays with (City Hall: +0.5 MB of source). A second lock, `quiet.js`, lets only named features start anything by themselves.
+
+Not loaded: friends, voice, other players, police, regular calls, events, shops, Israel, Dina's mode, Shabbos, seasons. The story has its own Tuesday in March, whatever today is. What still talks is the small talk of the loaded features: Ima calls from the porch, Lulu remarks on the storm. I silence those one by one.
+
+## 2. A chapter is data
+
+A chapter is a list of beats. Every spoken line is in one lines file, so words change without code.
+
+```js
+{ id: "road", place: { s: 14300 }, sky: "storm-night", car: ["bulb"], say: ["huh", "check"], until: { near: "mirel" }, idle: [[25, "headlights"]] }
+```
+
+- **Kinds of beat:** drive to · walk to · say · choose · carry · wait for · hands (a small game). Each says where, which sky, who is there, what ends it, and what the world does if nothing happens.
+- **Every beat can set itself up from nothing.** That's what makes reloading simple. The save holds the chapter, the beat and a few facts (`mirel: "in" | "passed"`, `came: "with" | "back" | "late"`). A reload, a crash and tomorrow all start the same beat again. In a hands game, finished steps count and a half-done push doesn't.
+- **Beats don't lock.** Whoever drives off drives off. If nothing happens, first the world answers (headlights, a light, a figure), then somebody says something, then somebody comes. No list, no arrow, no reminder. The map shows people where they are.
+- **Quit** at any moment: ❚❚, then the title or the regular game. **Story time** runs only while somebody plays; pause stops it.
+- **Reused:** dialogue, phone, interiors, walking, car, sky, lighthouse, people. **New:** the runner. It borrows an idea from the parked story game, no code; that game stays out of the pack and the app.
+
+## 3. What goes in and what comes out
+
+- **In:** her hair, look, clothes and car are *read* from the regular save each time. Nothing is written there.
+- **Out:** the story writes one small note under a third key: chapters done, things earned. In the regular game a single file (`fivemin/door.js`) knows about the story. It shows **Story Mode** on the title when the switch is on, reads the note, and gives each thing once, through the game's own ways. Never coins.
+- **Cost:** coat and lamp are easy. Cart and Mirel as a passenger: one to two days each. The changed signs: half a day.
+- The note stays on the device. Carrying it with an account is a later piece.
+
+## 4. Mirel on the bench, and her coat
+
+- **Three states:** with somebody, alone, gone with Lulu. Plus `came`. The save holds the bench, her state and the story minute she sat down. She's rebuilt from that whenever the bench is near, so a reload can't lose her.
+- **Quit and come back tomorrow:** the same minute, the same light, and nobody mentions it.
+- The benches are in Midwood's data already, and people can sit. Cheap.
+- **Her coat** belongs to the car from chapter 2 on: `car: ["coat"]`. Buckled into the passenger seat, one sleeve flapping with the speed, and it can lie under the cake tower with the sleeve out. Half a day.
+
+## 5. What the story asks of the world
+
+| Need | There already | Cost |
+|---|---|---|
+| Highway without coins, and coins back | taken off and seen (measured) | small |
+| Beam off / on | switched off and seen (measured), without touching the feature | small |
+| Storm at night | yes (measured) | small |
+| Old people in slippers in the street | people yes, slippers and bathrobes no | small, up to 8 at a time |
+| Bubbe on the phone down the stairs | the phone yes; talking while Lulu walks is new | small |
+| The dish through the car window, the second sweater | no | small |
+| Mirel beside Lulu, talking and pointing; Dina in the back | seats yes | small to medium |
+| The player lays coins | town coins are data | small to medium |
+| Bulb on the trunk, straps, the car swings late | places on the car yes | medium |
+| Inside the lighthouse: stairs, her room, lamp room, the bulb | the interiors engine; the rest is new | **medium: most of chapter 1's work** |
+| City Hall at night | hall, clerk, benches | medium |
+| Somebody walks beside Lulu through town | no | medium; fine for a block, shaky across Midwood |
+| Curtains close down a street | no, the houses are one merged mesh | medium, for one street |
+| Flooded loop | no | **large**; one stretch: medium |
+| A hundred cars going round | the road carries about 8 to 16 | **large** as cars, medium as lights |
+
+**For later, planned only:**
+- **The horn, held and tapped.** The input tells them apart (`input.honkHeld`). Reading long, short, short generously, and the street answering, is two to three days.
+- **The long hold** (the earring, the cart). One shared piece: a slip has a second's grace, nothing starts over, and "press once" is a setting. One day.
+- **The truck that drops coins.** Town coins and driving cars exist; a driver with a route who can be chased doesn't. Three to four days, most of them for making the chase fun.
+- **The tower on the seat.** A balance sum from braking and turning, drawn as a leaning stack. One to two days.
+- **The ring.** `foot/wedding.js` has a ballroom, a fiddler, chairs and a hora, but only 16 guests in one ring that turns by itself. Rhythm, reaching for hands and instruments joining in are new: four to six days. Sixty women on a phone means about 16 real ones in front and simple copies behind.
+
+## 6. What I'd advise the story against
+
+1. **A really flooded loop with a hundred real cars.** Play it in the dark: far cars as moving pairs of lights, about six real ones near her, water only on the stretch she drives. It will probably look like more.
+2. **Three equally big hands games in chapter 1.** Make the bulb the big one and the straps short. In the first version the hoist can be a cut.
+3. **Long walks with Mirel.** Drive to the door, walk ten steps.
+4. **Many rooms.** Each costs one to two days until it looks finished. Old Feldstein's flat could be played at its door.
+5. **Two stagings of one big scene.** Different lines are cheap, different stagings aren't. `came` should mostly change words. The two endings are worth their price.
+
+**To settle now: the way there.** From Midwood the lighthouse is **11.5 km ahead or 4.5 km back**, and the ramp leads ahead: about 5 minutes at 85 mph against 2. My proposal: that night the way ahead is under water, a barrier with a lamp stands there, and she drives the other way. Mirel's "It's a circle. There's another way?" then fits even better. Unless told otherwise, I'll build it like that.
+
+By the brief, chapter 1 ends without the title and without "They said five minutes". The page, its address and its loading text say only Story Mode.
+
+## 7. Order, and what's missing before the switch goes on
+
+First chapter 1 in gray, with runner, save, the door on the title and the bench. All of chapter 1 at a finished look is my guess of five to seven days of one builder's work.
+
+Before the switch goes on: a second pack for this page; its place in `copy-web.js`, `sw.js` and the app; its entries in ARCHITECTURE and FEATURES; and a run on a real iPhone, which I can't do here.
