@@ -66,7 +66,7 @@ export function lulu() {
 }
 /** Behind the wheel of a car that's only standing there for the picture (a copy of the game's: its little driver isn't drawn). */
 export function atWheel(L, car) {
-    let d = null; car.traverse(o => { if (!d && o.name === "Driver") d = o; }); L.telephone(false); L.still_ = true; L.pose("drive", 0); L.obj.position.set(0, 0, 0); L.obj.rotation.set(0, 0, 0); L.obj.scale.setScalar(1); L.update(0, { sit: true }); const n = L.world().neck.p; L.obj.position.set(0.38 - n.x, 1.365 - n.y, -0.285 - n.z); if (d) L.obj.position.add(d.position); (d ? d.parent : car).add(L.obj);
+    let d = null; car.traverse(o => { if (!d && o.name === "Driver") d = o; }); L.telephone(false); L.obj.scale.setScalar(1); d.visible = true; L.drive({ driver: d });
 }
 /** Ima, asleep on her arm at the kitchen table. */
 export function ima() { const p = spawnPerson("imaPerson"); p.idleRole = "sleep"; return p; }
