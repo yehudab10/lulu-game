@@ -17,6 +17,7 @@ export const NEEDS = {
     home: ["foil", "room-night", "clock", "rain-glass", "wind-howl", "thunder-far", "ring-night", "line", "hang-up", "stair", "stair-third", "slippers", "front-door", "rain-ground", "rain-umbrella", "crate-slide", "strap", "door-shut"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
+    town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut"],      // (2.1, townout.js › ears: borrowed for now)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
 };
 export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ length: TAKES[n] }, (_, i) => `${n}-${i + 1}`) : [n])))];

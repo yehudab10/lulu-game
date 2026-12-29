@@ -172,6 +172,18 @@ export const SAY = {
     backlight: ["lulu", "Oh, no. I passed it.", "mine"],
     wrongway: ["lulu", "No, wait. It's the other way.", "mine"],
     tree: ["lulu", "Okay. That's a tree.", "mine"],
+    // ═══ chapter 2 ═══
+    // 2.1 the town goes out
+    blackout: ["lulu", "Is it a blackout?"],
+    noblackout: ["mirel", "No."],
+    letthembe: ["mirel", "Let them be. They have to get up in the morning."],
+    thatones: ["mirel", "That one's on."],
+    mymother: ["lulu", "That's my mother."],
+    // 2.2 Ima
+    // 2.3 the street in the puddle
+    // 2.4 two doors
+    // 2.5 the second dish
+    // 2.6 Ocean Parkway
 };
 /** What the hand says it does. */
 export const DO = { strap: "Undo the strap", hook: "Hook it on", old: "Take out the old one" };

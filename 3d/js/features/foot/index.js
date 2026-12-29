@@ -738,7 +738,7 @@ function updateDriveOff(dt, P, controlsOn) {
         return;
     }
     const rides = !!(ctx.openworld && ctx.openworld.riding);      // (in a friend's passenger seat it's "Hop out", openworld/ride.js: this took its place as soon as the friend stopped)
-    const ok = !rides && ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
+    const ok = !rides && !ctx.foot.stay && ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
         (Math.abs(car.d) > 6.4 || atTownKerb(car)) && car.speed < 0.8 && input.throttle < 0.05 &&
         !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());      // (stopped in the 🅿️ START box: that's the challenge)
     driveOff.t = ok ? driveOff.t + dt : 0;

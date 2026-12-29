@@ -46,6 +46,7 @@ function blocked() {
     if (ctx.streets && ctx.streets.jacking) return "jacking";
     if (ctx.openworld && ctx.openworld.riding) return "passenger";      // (a getter: the driver's uid) — 🚪 HOP OUT   // 🚪 HOP OUT
     if (ctx.paused) return "paused";
+    if (ctx.foot.stay) return "stay";                                 // (Story Mode: a drive nobody gets out of)
     if (ctx.car.aloft) return "aloft";                                // (features/roadster: not from up there)
     return null;
 }

@@ -8,6 +8,8 @@ import { spawnPerson } from "../../core/people.js";
 import { worldMaterials } from "../../world.js";
 import { ChunkMerger } from "../../merge.js";
 import { own } from "../journey/env.js";
+import { sfxBump } from "../../audio.js";
+import { rumble } from "../../input.js";
 
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k, RAD = Math.PI / 180;
 const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -112,10 +114,12 @@ function dress(chunk) {
     const M = new ChunkMerger(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), W = ["#80DEEA", "#FFF0A8", "#F8BBD0", "#D9ECC0", "#FFF6EA", "#FFCC90"], F = ["#FFFFFF", "#2f86b8", "#F08A62"]; let any = false;
     if (models.journey_beachhouse) HOUSES.forEach(([s, d], i) => { if (s < s0 || s >= s1) return; any = true; const p = P(s, d); M.add(models.journey_beachhouse, m.compose(v.set(p.x, 0, p.z), q.setFromAxisAngle(UP, p.h - Math.PI / 2 + (rnd(i) - 0.5) * 0.3), one), { Walls: W[i % 6], Roof: F[i % 3] }, { cast: false }); chunk.addCollider({ x: p.x, z: p.z, r: 5.2, kind: "house" }); });
     if (any) for (const h of M.build().meshes) { chunk.add(h); chunk.own(h.geometry); }
-    for (const t of C.trees) if (t.s >= s0 && t.s < s1) { const p = P(t.s, t.d); chunk.addCollider({ x: p.x, z: p.z, r: 0.35, kind: "tree" }); }
+    for (const t of C.trees) if (t.s >= s0 && t.s < s1) { const p = P(t.s, t.d); chunk.addCollider({ x: p.x, z: p.z, r: 0.35, kind: "tree", onHit: bump }); }
     for (let s = s0 + 3; s < s1; s += 6) { const p = P(s, -(24 + 20 * lived(s))); chunk.addCollider({ x: p.x, z: p.z, r: 3.4, kind: "wall" }); }
 }
 const UP = new THREE.Vector3(0, 1, 0);
+/** Against a palm: a bump and nothing else (it costs her nothing here). */
+function bump(hit) { if (hit > 1.2) { sfxBump(cl(hit / 14, 0.12, 0.8)); rumble(cl(hit / 14, 0.15, 0.6), 0.3, 140, true); } return false; }
 
 // ── what lives there ──
 /** Birds on the wet sand: they go up as the car comes, out over the sea. One mesh, wings in the shader. */
