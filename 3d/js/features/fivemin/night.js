@@ -12,7 +12,7 @@ import { shared } from "../../core/save.js";
 import * as talk from "./talk.js";
 import { SAY } from "./lines.js";
 import { fade } from "./stage.js";
-import * as F from "./folk.js";
+import * as F from "./midwood.js";
 import { H, stairY, makeHome, NEED } from "./homeset.js";
 
 /** Seconds: how far apart the light comes, when it comes first, how long one pass takes, how long after the missing one the phone rings, how long it rings before she takes it asleep. */
