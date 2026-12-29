@@ -35,7 +35,7 @@ class Face:
             for q, d in s.skinmorphs(V).items(): D[q] = D.get(q, 0) + d
         return s.m.add(V, T, k.reshape(-1, 3), s.w, "ink", ao, N, D, kind=kind)
     # one eye: white, iris, two lids, lashes. x is outward, so both sides are one drawing
-    def eyes(s, x, y, w, h, iris="#4a2a18", r=(.028, .031), rest=.12, low=.03, lid=None, shadow=None, lash="#2a1712", white="#f4efe6", tilt=.0, bulge=.004, look=(.013, .012), wing=.10, lashw=.0055, crease=.82, old=0.):
+    def eyes(s, x, y, w, h, iris="#4a2a18", r=(.028, .031), rest=.12, low=.03, lid=None, shadow=None, lash="#2a1712", white="#f4efe6", tilt=.0, bulge=.004, look=(.013, .012), wing=.10, lashw=.0055, crease=.82, old=0., sq=.42, wide=-.14, slant=0.):
         lid = s.skin * .93 if lid is None else C(lid); n = 11; ct, st = math.cos(tilt), math.sin(tilt)
         for g in (1, -1):
             loc = lambda a, b: np.stack([g * (x + np.asarray(a) * ct - np.asarray(b) * st), y + np.asarray(a) * st + np.asarray(b) * ct], -1); bul = lambda a, b: bulge * np.clip(1 - (np.asarray(a) / w) ** 2 - (np.asarray(b) / h) ** 2, 0, 1)
@@ -50,35 +50,40 @@ class Face:
             mv = {"lookX": ir(look[0], 0), "lookY": ir(0, look[1])}; s.flat(*ir(0, 0), np.array(cr), True, mv, ao=0, kind=EYE)
             for (sx, sy, sr) in ((-.34, .36, .30), (.34, -.40, .13)):
                 q8 = np.arange(9) * 2 * math.pi / 9
-                def sh(dx, dy): return [loc(g * (r[0] * sx + np.cos(q8) * r[0] * sr * k + dx), r[1] * sy + np.sin(q8) * r[1] * sr * k + dy) for k in (0., 1.)], .0052 + bulge
+                def sh(dx, dy): return [loc(g * (r[0] * sx + np.cos(q8) * r[0] * sr * k + dx), r[1] * sy + np.sin(q8) * r[1] * sr * k + dy) for k in (0., 1.)], .0050 + float(bul(g * r[0] * sx + dx, r[1] * sy + dy))
                 s.flat(*sh(0, 0), "#ffffff", True, {"lookX": sh(look[0], 0), "lookY": sh(0, look[1])}, ao=0, kind=SHINE)
             q = np.linspace(-1, 1, n); cv = (1 - np.abs(q) ** 2.2) ** (1 / 2.2); X_ = q * w * 1.08; ks = np.array([0, .16, .4, .7, 1.])
-            def upper(t):
-                top = h * (crease + .42) * cv + h * .05; e = (h * 1.03 * (1 - t) - h * 1.02 * t) * cv; R, O = [], []
+            tl_ = {"": 0 * q, "sad": slant * h * (.10 * S(-.1, -1, q) - .34 * S(-.3, 1, q)), "mad": slant * h * (-.34 * S(.3, -1, q) + .05 * S(.1, 1, q))}          # (sad: the outer corner of the lid sinks; cross: the inner one)
+            def upper(t, m=""):
+                top = h * (crease + .42) * cv + h * .05; e = (h * 1.03 * (1 - t) - h * 1.02 * t) * cv + tl_[m] * cv; R, O = [], []
                 for k in ks: b = top + (e - top) * k; R.append(loc(X_, b)); O.append((-.0012 if k == 0 else .0100 if k > .3 else .0080) + bul(X_, b) * (k > 0) - .003 * np.abs(q) ** 6)
                 return R, O
             sha = C(shadow) if shadow else lid * .93; kc = [np.tile(s.skin, (n, 1)), np.tile(s.skin * [.80, .70, .66], (n, 1)), np.tile(mix(lid, sha, .45), (n, 1)), np.tile(sha, (n, 1)), np.tile(sha * .92, (n, 1))]
-            s.flat(*upper(rest), np.array(kc), False, {"blink": upper(1.), "wide": upper(-.14), "heavy": upper(.5)}, kind=SKINNY)
-            def lash_(t):
-                e = (h * 1.03 * (1 - t) - h * 1.02 * t) * cv; th = lashw * (.35 + .65 * S(-1, .6, q)); xx = X_ + np.where(q > .9, w * wing, 0); up = np.where(q > .9, h * wing * (1.1 - t * 1.6), 0); return [loc(xx, e - th * .25 + up), loc(xx, e + th + up)], np.stack([.0112 + bul(X_, e), .0118 + bul(X_, e)])
-            s.flat(*lash_(rest), C(lash), False, {"blink": lash_(1.), "wide": lash_(-.14), "heavy": lash_(.5)}, ao=0)
+            s.flat(*upper(rest), np.array(kc), False, {"blink": upper(1.), "wide": upper(wide), "heavy": upper(.5), **({"sad": upper(rest, "sad"), "mad": upper(rest, "mad")} if slant else {})}, kind=SKINNY)
+            def lash_(t, m=""):
+                e = (h * 1.03 * (1 - t) - h * 1.02 * t) * cv + tl_[m] * np.maximum(cv, .55); th = lashw * (.35 + .65 * S(-1, .6, q)); xx = X_ + np.where(q > .9, w * wing, 0); up = np.where(q > .9, h * wing * (1.1 - t * 1.6), 0); return [loc(xx, e - th * .25 + up), loc(xx, e + th + up)], np.stack([.0112 + bul(X_, e), .0118 + bul(X_, e)])
+            s.flat(*lash_(rest), C(lash), False, {"blink": lash_(1.), "wide": lash_(wide), "heavy": lash_(.5), **({"sad": lash_(rest, "sad"), "mad": lash_(rest, "mad")} if slant else {})}, ao=0)
             def lower(t):
                 bot = -h * 1.22 * cv - h * .04; e = (-h * 1.03 * (1 - t) + h * .55 * t) * cv; R, O = [], []
-                for k in (0, .3, .72, 1.): b = bot + (e - bot) * k; R.append(loc(X_, b)); O.append((-.0012 if k == 0 else .0062) + bul(X_, b) * (k > 0) - .003 * np.abs(q) ** 6)
+                for k in (0, .3, .72, 1.): b = bot + (e - bot) * k; R.append(loc(X_, b)); O.append((-.0012 if k == 0 else .0062 + .013 * max(0, t - .2)) + bul(X_, b) * (k > 0) - .003 * np.abs(q) ** 6)
                 return R, O
-            s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))]), False, {"squint": lower(.42)}, kind=SKINNY)
+            s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))]), False, {"squint": lower(sq)}, kind=SKINNY)
         s.eye = (x, y, w, h)
-    def brows(s, pts, th, col, up=.017, mad=(-.018, .004), sad=(.015, -.012), n=9, lift=.0065, off=.0025):
+    def blush(s, x, y, a, b, col, k=.85):
+        """a round pink cheek that goes up with a smile"""
+        an = np.arange(16) * 2 * math.pi / 16
+        for g in (1, -1): s.flat([np.stack([g * (x + np.cos(an) * a * q), y + np.sin(an) * b * q], -1) for q in (0, .55, .78, 1.)], np.array([[.0022], [.0022], [.0016], [.0001]]) + 0 * an, np.array([np.tile(mix(s.skin, col, k * z), (16, 1)) for z in (1, .96, .55, 0)]), True, ao=0, skin=True, kind=SKINNY)
+    def brows(s, pts, th, col, up=.017, mad=(-.018, .004), sad=(.015, -.012), n=9, lift=.0065, off=.0025, kind=PLAIN):
         """pts: inner, …, outer (outward x, v)"""
         col = C(col); L = bend(pts, n); k = np.linspace(0, 1, n); w = np.interp(k, [0, .25, .75, 1], [.75, 1, .7, .12]) * th
         for g, nm in ((1, "L"), (-1, "R")):
             def rows(dy=0., dx=0.): x, y = L[:, 0] + dx, L[:, 1] + dy; return [np.stack([g * x, y + w * q], -1) for q in (-1, -.35, .35, 1)], np.array([[off - .001] * n, [lift] * n, [lift] * n, [off - .001] * n])
-            s.flat(*rows(), np.array([np.tile(col * .7, (n, 1)), np.tile(col, (n, 1)), np.tile(col * 1.15, (n, 1)), np.tile(col * .9, (n, 1))]), False, {"brow" + nm: rows(up * (1 - .35 * k)), "mad": rows(mad[0] * (1 - k) ** 1.3 + mad[1] * k, -.007 * (1 - k)), "sad": rows(sad[0] * (1 - k) ** 1.5 + sad[1] * k)}, ao=0)
+            s.flat(*rows(), np.array([np.tile(col * .7, (n, 1)), np.tile(col, (n, 1)), np.tile(col * 1.15, (n, 1)), np.tile(col * .9, (n, 1))]), False, {"brow" + nm: rows(up * (1 - .35 * k)), "mad": rows(mad[0] * (1 - k) ** 1.3 + mad[1] * k, -.007 * (1 - k)), "sad": rows(sad[0] * (1 - k) ** 1.5 + sad[1] * k)}, ao=0, kind=kind)
     def mouth(s, y, base, lip="#b8323c", inside="#3a0d12", teeth=.010, **exp):
         """base and every expression: w (half), c (corners up), u / l (how far it opens up / down), tu / tl (lips), p (corner shape), o (pushed out), dy, sk (one side higher)"""
         n = 15; x = -np.cos(np.linspace(0, math.pi, n)); lip = C(lip); B = dict(w=.036, c=.0, u=.0, l=.0, tu=.006, tl=.007, p=.6, o=0., dy=0., sk=0., bow=.35, t=1.); B.update(base)
         def sh(e):
-            q = dict(B); q.update(e); r = 1 - x * x; b = y + q["dy"] + q["c"] * np.abs(x) ** 1.8 + q["sk"] * x; U, L = b + (q["u"] + .0004) * r ** q["p"], b - (q["l"] + .0004) * r ** q["p"]; OU = U + (q["tu"] * r ** .55) * (1 - q["bow"] * np.exp(-(x / .17) ** 2)) + .0006; OL = L - q["tl"] * r ** .5 - .0006; X_ = x * q["w"]; o = q["o"]; xo = X_ * 1.05; P = lambda a, b: np.stack([a, b], -1); gap = U - L; te = np.minimum(teeth * q["t"], gap * .5); tg = np.minimum(.012, gap * .45)
+            q = dict(B); q.update(e); r = 1 - x * x; b = y + q["dy"] + q["c"] * np.abs(x) ** 1.8 + q["sk"] * x; U, L = b + (q["u"] + .0004) * r ** q["p"], b - (q["l"] + .0004) * r ** q["p"]; OU = U + (q["tu"] * r ** .55) * (1 - q["bow"] * np.exp(-(x / .17) ** 2)) + .0006; OL = L - q["tl"] * r ** .5 - .0006; X_ = x * q["w"]; o = q["o"]; xo = X_ * 1.012; P = lambda a, b: np.stack([a, b], -1); gap = U - L; te = np.minimum(teeth * q["t"], gap * .5); tg = np.minimum(.012, gap * .45)
             return {"up": ([P(xo, OU), P(X_, U * .45 + OU * .55), P(X_ * .98, U)], np.stack([.0006 + 0 * x, .0085 + o + 0 * x, .0062 + o * .9 + 0 * x])), "lo": ([P(X_ * .98, L), P(X_, L * .5 + OL * .5), P(xo, OL)], np.stack([.0062 + o * .9 + 0 * x, .0092 + o + 0 * x, .0006 + 0 * x])),
                     "in": ([P(X_ * .99, U), P(X_ * .985, U * .5 + L * .5), P(X_ * .99, L)], .0030 + o * .5), "te": ([P(X_ * .95, U - .0002), P(X_ * .93, U - te)], .0026 + .0032 * min(1., gap.max() / .008) + o * .6), "to": ([P(X_ * .80, L + .0002), P(X_ * .74, L + tg * (1 - .8 * x ** 4))], .0044 + o * .55)}
         b0 = sh({}); ex = {k: sh(v) for k, v in exp.items()}; col = {"up": [lip * .8, lip, lip * .5], "lo": [lip * .55, np.minimum(1, lip * 1.22 + .02), lip * .72], "in": [C(inside), C(inside) * 1.2, C(inside) * 1.6], "te": [C("#d9d2c4"), C("#fbf6ea")], "to": [C("#8e2f3a"), C("#c4545c")]}
@@ -120,7 +125,7 @@ def sleeves(m, j, col, R, part, to=1.0, n=10, cuff=None, start=-.05, rings=10, k
     for s, g in (("L", 1), ("R", -1)):
         r = np.interp(np.linspace(0, 1, rings), np.linspace(0, 1, len(R)), R); r = r + wrinkle * np.cos(np.arange(rings) * 2.6) * np.exp(-((t - el) / .07) ** 2) * 1.6; path = [sh + AD * q - np.array([0, 1, 0]) * drop * math.sin(math.pi * max(0, q) / L) + (np.array([-.012, .004, 0]) if i == 0 else 0) for i, q in enumerate(t)]
         P = np.array(path); V, T = tube(path, [(a, a * 1.04) for a in r], n, up=(0, 0, 1), caps=(True, False)); V, T = side(V, T, g); m.add(V, T, col, armw(j, s, g), part, ao, kind=kind, s=lambda v: np.ones(len(v)))
-        a = r[-1]; e = P[-1]; q = [e, e - AD * .004, e - AD * .03]; V, T = grid([[o + (TH * math.cos(z) + PN * math.sin(z)) * b for z in np.arange(n) * 2 * math.pi / n] for o, b in zip(q, (a, a * .86, a * .80))]); V, T = side(V, T, g); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); k = (e - AD * .015) * [g, 1, 1]; T = T[:, ::-1] if (f * (k - V[T].mean(1))).sum() < 0 else T; m.add(V, T, C("#3a2418" if lining is None else lining), armw(j, s, g), part, ao)
+        a = r[-1]; e = P[-1]; q = [e, e - AD * .006, e - AD * (.03 if lining is None else .055)]; V, T = grid([[o + (TH * math.cos(z) + PN * math.sin(z)) * b for z in np.arange(n) * 2 * math.pi / n] for o, b in zip(q, (a, a * .86, a * (.80 if lining is None else .62)))]); V, T = side(V, T, g); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); k = (e - AD * .015) * [g, 1, 1]; T = T[:, ::-1] if (f * (k - V[T].mean(1))).sum() < 0 else T; m.add(V, T, C("#3a2418" if lining is None else lining), armw(j, s, g), part, ao)
         if cuff:
             c0, wide, ck = cuff; z = L * to; o = [z - c0 + .004, z - c0, z - c0 + .004, z - .006, z + .001, z - .004]; b = [a, a + wide * .75, a + wide, a + wide * 1.15, a + wide * .7, a * .9]; V, T = tube([sh + AD * q for q in o[1:5]], [(b[1] * .94, b[1] * .98), (b[2], b[2] * 1.04), (b[3], b[3] * 1.04), (b[4], b[4] * 1.04)], n, up=(0, 0, 1), caps=(True, True)); V, T = side(V, T, g); m.add(V, T, ck, armw(j, s, g), part, crease=50, kind=kind if ck2 is None else ck2)
 def skw(j, top, blend=.07):
