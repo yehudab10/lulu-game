@@ -1,6 +1,6 @@
-# PLAYING HOUSE: the second story
+# MAKE YOURSELF AT HOME: the second story
 
-*Spoilers. An outline, not a script, 2026-12-29. It comes after "Back in Five Minutes" and can be played without it. Quoted lines only show the direction. "Real" = in the regular game today; details in `unused.md`.*
+*Spoilers. An outline, not a script, 2026-12-29. Working title; "Playing House" was the other one, but it hints at the twist. It comes after "Back in Five Minutes" and can be played without it. Quoted lines only show the direction. "Real" = in the regular game today; details in `unused.md`.*
 
 ## In ten lines
 
@@ -31,7 +31,7 @@
 - **The big tow.** Forty trucks lift forty cars at the same moment and drive off in one long column. Lulu runs after Ima's minivan, roof to roof.
 - *Shows:* the seating chart.
 
-**3 · Up.** The way to the Commissioner leads through the Mayor's calendar, and that belongs to his secretary, Mrs. Fein. Wait, pay, or be nice to her; then one favor. In the evenings there's the neighbors' game. Lulu gets three moves: a bus stop, a noisy shop, a row of parked cars. She thinks it's a game, and so does the player.
+**3 · Up.** The way to the Commissioner leads through the Mayor's calendar, and that belongs to his secretary, Mrs. Fein. Wait, pay, or be nice to her; then one favor. In the evenings there's the neighbors' game. Lulu gets three moves: a bus stop, a noisy shop, a row of parked cars. She thinks it's a game, and so does the player. Only the new tall building on Ocean Parkway stands beside the board. "So many doors. One loses track of who's who."
 - *Play:* the calendar, the favor, three moves on the board.
 - **Everything makes way.** Midwood at rush hour, the next morning. Lights turn green, parked cars shuffle together, a hydrant steps aside, and there's a spot at every door she points to.
 - *Shows:* the calendar and the Mayor's favor.
@@ -41,7 +41,7 @@
 - **The other side of the street.** Three in the morning, alternate-side parking. She raises her pen, and every parked car in the city glides out, crosses over and settles again, thousands of them, without a sound. She lets Lulu do one avenue.
 - The sign comes down. Lulu has what she came for and could go home. Mrs. Luxenbaum: "There's one house left. Where does she sleep?"
 
-**5 · Playing House.** The same twelve spots, this time for somebody else. Which couch, which light, which picture where she can see it while she eats? If something's wrong, she stays by the door. If it's right, she comes a step further in.
+**5 · The Last House.** The same twelve spots, this time for somebody else. Which couch, which light, which picture where she can see it while she eats? If something's wrong, she stays by the door. If it's right, she comes a step further in.
 - *Play:* furnishing as a way of knowing somebody. Then next door, with a plate of kugel.
 - **The small street** (dark). Nobody's in. The board is lit: all of Midwood, windows on, tiny cars moving. Lulu opens the front of 271, and it's the picture of her living room the player has had since chapter 1. A little Lulu sits on the couch. In the drawer below lie the little couches the player tried and didn't take. Beside it, a score pad: *Take the cars. Give her the Mayor. Give Platz a friend.* The four come in and are pleased to see her. One of them slides a tiny lamp aside and picks up the telephone, and outside the street goes dark. Then somebody notices a small woman with a pot at Lulu's door.
   > "Whose is that?"
@@ -77,8 +77,12 @@ I'd expect a few more to sit down: it's kind, and one keeps everything. If the p
 
 ## What carries over (once per save, no coins)
 
-- **271 Ocean Parkway,** furnished as the player left it. Others see an ordinary house. Nobody ever offers more than one coin; it's in the deed.
-- **A spot outside her door that is always free.**
+- **A home that's really hers,** and nobody else's (the owner's decision). In the story it's 271 Ocean Parkway for everyone. In the regular game she gets 271 if it's free, otherwise the next free house, otherwise an apartment in the new tall building on Ocean Parkway. Everybody online sees it as hers. Furniture and pictures come along; what has no place there, a yard piece in an apartment, waits in a box. Nobody ever offers more than one coin for any of them; it's in the deed.
+- **Why the address may be another one.** The last morning, on both roads, Mrs. Luxenbaum brings the key, with the real address on the tag:
+  > "It says *a* house, sweetie. It never said which one."
+
+  If it's an apartment, that's the one building the four can't keep track of, so it isn't second best.
+- **A spot outside her door that is always free,** wherever the door is.
 - **The Commissioner in her contacts,** with a favor the size of the Mayor's: in person and grumpy, or by Lulu's own stamp. The same worth on both roads.
 - **One step up in standing,** once.
 
@@ -88,7 +92,7 @@ I'd expect a few more to sit down: it's kind, and one keeps everything. If the p
 
 - **There:** six houses in a row (257 to 281), `decor`, `gallery`, the chart (`gala`), Mrs. Fein (`secretary`), the favor (`power`), Mrs. Luxenbaum (`landlady`), a sign "Deputy Commissioner of Parking Meters" (`secrets`).
 - **New for the story, biggest first:** the board with a small Midwood · fronts that open · a room that somebody reacts to piece by piece · the Commissioner and her car · cars that make way and cross over (one trick for both) · the tow column.
-- **New for carrying over:** `unused.md`, sections 1 and 4 (gifts in the ledger, the house off the server, the one-coin sale, the free spot).
+- **New for carrying over:** `unused.md`, sections 1 and 4 (gifts in the ledger, the one-coin sale, the free spot). Instead of a house kept off the server: a free home found and claimed for her, and the tall building.
 - **Limits built in:** the four have no rite, symbol, oath or leader, only good manners and a game. Everybody may leave at any time, and nobody wants to; that's the dark part. No child is ever on the board or moved by it (Dina: "Where am I?" "You're not in it." "Good.").
 - **Weakest:** the player may see through the board in chapter 3. That's fine if they go on playing anyway. The still camera may annoy people. Try both first, with gray boxes.
 
