@@ -305,3 +305,7 @@ Up to eleven ✋ in each of some 95 rooms pressed once upright and once sideways
 **Left open (27 Dec):** things that are put up for a while or belong to somebody (paper goat posters, beach towels, the crime job's cart) can still be walked through.
 
 **A question, not touched:** on Shabbos and Yom Tov Tuvia tows her car and brings it for money, like any day (`cars/index.js › towTick`, `impound/`). It is written down nowhere whether he rests; the shops, the showroom and the lottery do.
+
+## Open (found by the nightly run of 2026-12-28)
+
+- **137 Minivan Way, Lakewood: the FOR SALE sign can lose to the house's own door.** Sign and front door stand so close that ✋ takes the door, so the realtor doesn't come. It only shows on days when that house is listed (test `lawnshot`). The sign's place: `features/realestate/market.js` (`const sign`); who wins: the score in `features/foot/index.js`, `doorSpot` in `features/homes/index.js`.
