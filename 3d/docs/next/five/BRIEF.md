@@ -22,11 +22,11 @@ In 1962 a flood came. A convoy took Midwood out, there was one seat too few, and
 1. **The bulb.** No coins on the highway, the lighthouse is dark, Midwood's old people stand in the street in slippers. Lulu drives out in a storm to change a bulb the size of a fridge, and picks up an old hitchhiker.
 2. **Home, please.** Mirel directs her by a map of 1962. Old people hide. Bubbe: "I don't know this woman." Mirel: "She's wearing my earrings."
 3. **Five minutes.** Lulu sits her on a bench: "Back in five minutes." The game gets wonderful, and the player forgets her. Night, rain, she's still there. **Now the player did it too.**
-4. **Number 37.** City Hall at night: the machine is held at 37, and a paper with 37 signatures, the last one Bubbe's. The man with 38 had a date with her that Thursday.
+4. **Number 37.** City Hall at night: the machine is held at 37, and 37 numbered tickets without names, the last one in Bubbe's hand. The man with 38 had a date with her that Thursday.
 5. **The trail.** Mirel has gone back. The coins lead to her door. At four in the morning the player lays them for somebody else.
 6. **Big water.** The loop floods, a hundred cars go round in the dark, only her light leads them out. Go yourself, or make the ones who left her finally go?
 
-Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we checked." (`landmarks/data.js`), "BACK IN 5 MINUTES" and NOW SERVING 37 with number 38 waiting (`cityhall/data.js`, `lobby.js`), "Then the road became a loop and we got a trailer" (`places/roadrooms.js`), many things "since 1962", the hitchhiker with the sign "BUBBE'S?" (`roadevents/passengers.js`), coins in rows of eight, some in a slalom, worth two in the oncoming lanes (`js/world.js`), a few trails in the towns' side streets and a double one at the end (`town/build.js`).
+Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we checked." (`landmarks/data.js`), "BACK IN 5 MINUTES" and NOW SERVING 37 with number 38 waiting (`cityhall/data.js`, `lobby.js`), "Then the road became a loop and we got a trailer" (`places/roadrooms.js`), many things "since 1962", the hitchhiker with the sign "BUBBE'S?" (`roadevents/passengers.js`), coins in rows of eight, some in a slalom, worth two in the oncoming lanes (`js/world.js`), a few trails in the towns' side streets (`town/build.js`).
 
 ## Rules
 
@@ -59,6 +59,8 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - **In the regular game** we repair three lines (Zaidy is alive; the hat blew away in 1968) and plant the clues of `holes.md` part 3, not all in one week, once chapter 1 can be played.
 
 - **`story.md` is accepted**, both endings too. The paper in chapter 4 is 37 numbered tickets without names (not signatures). No street trail ends in a double coin; East 15th has nine, the ninth on Bubbe's step. The lamp one keeps: if she drove out, a lamp from the tower; if she stopped, the small one from Mirel's window, which still burns.
+
+- **`engine.md` is accepted:** Story Mode is a page of its own (`3d/storymode.html`) on the same engine, map, car and Lulu, loading only the features it names, with its own save. The regular game keeps one door to it (the title button, the things earned). A hundred cars are lights; water lies only on the stretch she drives; the bulb is chapter 1's one big hands game. On the night of chapter 1 a fallen tree blocks the long way, not water.
 
 ## How we work
 
