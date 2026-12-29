@@ -284,7 +284,7 @@ export const SAY = {
     goaround: ["mirel", "No, go back. Go around."],
     // 2.6 here you can always park
     sheknows: ["lulu", "She knows you. She obviously knows you."],
-    makearight: ["mirel", "Make a right."],
+    makearight: ["mirel", "Make a left."],
     goingback: ["lulu", "I'm going back there. I'm going to ask her."],
     herlunch: ["mirel", "Not now. Let her have her lunch."],
     sitdown: ["mirel", "I'd like to sit down. On something that doesn't move."],
