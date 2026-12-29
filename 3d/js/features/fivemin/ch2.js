@@ -2,6 +2,7 @@
 import * as out from "./townout.js";
 import * as kitchen from "./kitchen.js";
 import * as doors from "./doors.js";
+import * as second from "./second.js";
 export const CH2 = { n: 2, name: "HOME, PLEASE", beats: [
     // 2.1 · the town goes out
     { id: "townout", from: { place: "town", mirel: "car" }, steps: [
@@ -12,11 +13,13 @@ export const CH2 = { n: 2, name: "HOME, PLEASE", beats: [
     // 2.3 · the street in the puddle
     // 2.4 · two doors
     ...doors.BEATS,
-    // 2.5 · the second dish   2.6 · Ocean Parkway
+    // 2.5 · the second dish
+    second.BEAT,
+    // 2.6 · Ocean Parkway
 ] };
-export const COND = { ...out.COND, ...kitchen.COND, ...doors.COND };
-export const ACT = { ...out.ACT, ...kitchen.ACT, ...doors.ACT };
+export const COND = { ...out.COND, ...kitchen.COND, ...doors.COND, ...second.COND };
+export const ACT = { ...out.ACT, ...kitchen.ACT, ...doors.ACT, ...second.ACT };
 /** Places in the regular world a beat can be set in: from: { place: … } (stage.js › setup) */
 export const PLACES = { town: out };
 /** Rooms of their own: from: { set: … } */
-export const SETS = { kitchen, ...doors.SETS };
+export const SETS = { kitchen, ...doors.SETS, second };
