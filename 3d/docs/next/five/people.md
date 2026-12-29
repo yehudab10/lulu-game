@@ -20,7 +20,7 @@ Nobody in the story ever draws up this table. The player may.
 
 ## 1. MIREL, 83
 
-**How she talks.** Short, and first. She doesn't ask, she tells you what you were about to do. When she's really angry she gets more polite. From chapter 4 on she has a phrase for the whole town: **"They got held up."** She says it like a weather report.
+**How she talks.** Short, and first. She doesn't ask, she tells you what you were about to do. When she's really angry she gets more polite.
 
 **Good at.** Lamps, knots, weather, laying a straight line by eye in the dark, telling who is driving by the headlights. "The one with one eye. He visits his mother on Tuesdays. He goes home fast."
 

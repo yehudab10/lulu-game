@@ -114,19 +114,19 @@
 
 ***Hands.*** *Along the string, hand over hand. To do anything else she has to let go: knock, light the phone, turn round. Let go, and the string lies there shining and can be found again.*
 
-***Bigger, once.*** *The next window has a sign too. So does the next. By day there are three. She's passing the ninth. They stand along both sides like houses in a street, their light lies on the wet-looking marble, and as she comes up to each, a lamp goes on under its shutter. As she passes, it says it:* `tapefive`. *Behind her the lamp goes out. (It's chapter 2 the other way round: here every house has a light on, and nobody opens.)*
+***Bigger, once.*** *The next window has a sign too. So does the next. By day there are three. She's passing the ninth. They stand along both sides like houses in a street, their light lies on the wet-looking marble, and as she comes up to each, a lamp goes on behind its shutter, which is open a hand's breadth at the bottom. As she passes, it says it:* `tapefive`. *Behind her the lamp goes out. (It's chapter 2 the other way round: here every house has a light on, and nobody opens.)*
 
 *Knock: it's quiet for a moment. Then the one behind her answers.* `tapefive`
 
 - *At the first knock:* `anybodyin` LULU: "Is anybody in there?"
 
-***Bigger, twice.*** *The hall opens. Windows as far as one can see, left, right, and overhead, hundreds of small yellow signs, like a town at night seen from a hill. All of them at once, not quite together:* `tapefive`. *It rolls away into the distance and comes back. Then silence, and the lamps go out row by row, from far off toward her, till one is left, very close.*
+***Bigger, twice.*** *The hall opens. Windows as far as one can see, left, right, and overhead, hundreds of small yellow signs, like a town at night seen from a hill. All of them at once, not quite together:* `tapefive`. *It rolls away into the distance and comes back. Then silence. Then all the shutters come down at once, hundreds of them, one single bang, and it's black. One has stayed open that hand's breadth, very close, its lamp on.*
 
 *That one speaks with Lulu's voice. It plays back what the player's own Lulu said or did:*
 
 | `came` | The last window |
 |---|---|
-| late | `backinfive`, just as she said it at the bench. The lamp goes out |
+| late | `backinfive`, just as she said it at the bench. Then this shutter comes down too, quietly |
 | back | `backinfive`. Two seconds. A car door. Then Lulu's voice again, out of breath: `imbackhere` LULU: "I'm back." The shutter goes up. A lit little room, a chair, nobody in it. It's the only one in the hall that ever opens |
 | with | `comeon`: "Come on. Come with me." The lamp stays on till she's past |
 
@@ -152,9 +152,9 @@
 *Fraidy shakes out her hand and pours tea.*
 
 - `whatsitfor` LULU: "What's it even FOR?"
-- `stays37` FRAIDY: "So it stays on thirty-seven."
+- `stays37` FRAIDY: "It keeps it on thirty-seven."
 - `ifletgo` LULU: "And if I let go?"
-- `then38` FRAIDY: "Then it's thirty-eight. Then somebody has to serve him."
+- `then38` FRAIDY: "Then it's thirty-eight. Then we have to serve him."
 - `sugar` FRAIDY: "There's sugar in the drawer. Not THAT drawer."
 
 *✋ With the free hand; whichever she takes, it's that one. From here till the tickets are turned over the string doesn't tug. A big plan, rolled up, that opens by itself across the table. An old road in ink. ✋ Run a finger down it: Lakewood, Midwood, along the water, a tiny tower. There the ink ends.*
@@ -169,13 +169,11 @@
 - `whybend` LULU: "Why would anybody bend a ROAD?"
 - `thetrucks` FRAIDY: "The trucks. The trucks couldn't turn around there."
 - `thebusdid` LULU: "You just said the bus did."
-- `alsotraffic` FRAIDY: "And the traffic. There was going to be traffic."
 
 *She stirs her tea. There's no sugar in it. Then low, to the cup:*
 
 - `getout` FRAIDY: "At the end you had to get out."
 - `lighton` FRAIDY: "The light was on the next night. I said, look, she's working. Such a worker."
-- `acold` FRAIDY: "I was going to go out there Sunday. Then I had a cold."
 - `sixtyyears` LULU: "For sixty YEARS?" *(Fraidy blows on her tea.)*
 
 *Under the plan a stack of little numbered tickets, stapled to its corner. ✋ Fan them out: one, two, three. The last is 37.*
@@ -222,7 +220,7 @@
 
 - `hatstore` BUNIM: "I had a hat store. Across the street, there. Well, now it's a bank."
 - `couldsee` BUNIM: "From the register I could see the number. Now I see it from the bed."
-- *(can be left out)* `itcameup` LULU: "And it never came up?" / `in1971` BUNIM: "Once. In 1971. A whole minute." / `whatdidyoudo` LULU: "So what did you do?" / `tiedmyshoe` BUNIM: "I tied my shoe."
+- *(can be left out)* `itcameup` LULU: "And it never came up?" / `in1971` BUNIM: "Once. In 1971. A whole minute." / `whatdidyoudo` LULU: "What did you do?" / `tiedmyshoe` BUNIM: "I tied my shoe."
 - `aboutaletter` BUNIM: "I came in about a letter. I still have it."
 
 *He takes it out. It's been folded so often that it's soft, like cloth. He doesn't need to look.*
@@ -236,7 +234,7 @@
 
 - `redhair` LULU: "Does she have red hair?"
 - `fromabottle` BUNIM: "From a bottle."
-- `sheshere` LULU: "She's HERE. She's outside, in my car!"
+- `sheshere` LULU: "She's HERE! Look! By the street lamp!"
 
 *✋ Last pull; the shoe is tied. He gets up. He goes to the glass door. Out there, under the lamp, the pink car, and a small head in it. He puts his hair straight. He does up the cardigan, one button wrong.*
 
@@ -244,7 +242,7 @@
 - `itswednesday` LULU: "Wednesday."
 - `shesaidthursday` BUNIM: "She said Thursday."
 - `almostthursday` LULU: "It's almost Thursday!"
-- `sotomorrow` BUNIM: "So tomorrow. I'll put on the good shoes."
+- `sotomorrow` BUNIM: "Tomorrow, then. I'll put on the good shoes."
 
 *He goes back and sits down on his cushion, the ticket on his knee.*
 
@@ -287,7 +285,7 @@
 - `eggsonions` LULU: "Eggs. Onions. Mirel."
 - *(She sits down.)* `gottheeggs` BUBBE: "I got the eggs."
 - *(Her hand is at her ear. It pulls.)* `helpme` BUBBE: "Come here, help me. My fingers are no good. Take this out."
-- `youknowher` LULU: "So you do know her."
+- `youknowher` LULU: "You DO know her."
 - `ofcourseiknow` BUBBE: "Of course I know her."
 - `whynobody` LULU: "Why didn't anybody go get her?"
 - *(She turns her face to the wall.)* `knowstory` BUBBE: "You know this story. There was a storm. Your Zaidy had a car."
@@ -303,7 +301,7 @@
 - `didsomebody` BUBBE: "I said, 'Did somebody get Mirel?' And somebody said, 'Yes.'"
 - `whosaidyes` LULU: "Who said yes?"
 - ▸ `theydidnt` BUBBE: "I don't know who. I heard how they said it. They didn't know."
-- `somebodyelse` LULU: "So everybody thought somebody else went."
+- `somebodyelse` LULU: "Everybody thought somebody else went."
 - `zaidygoing` BUBBE: "Your Zaidy was going."
 - *(The clock. The tap.)* ▸ `gaveussoup` BUBBE: "They gave us soup. He has the bowl in his hand."
 - `yourfriend` BUBBE: "And he jumps up. 'Your FRIEND!'"
@@ -325,7 +323,7 @@
 
 *(✋ Lulu holds out the earring.)*
 
-- `giveittoher` LULU: "So come and give it to her. The car's right outside."
+- `giveittoher` LULU: "Come and give it to her. The car's right outside."
 
 *(She gets up. ✋ Hold her coat for her; one sleeve, the other. She takes the earring. She goes to the front door and puts her hand on the lock. Five seconds. The hand stays there.)*
 
@@ -370,9 +368,9 @@
 
 *✋ The window. East 34th, empty, wet. Under the street lamp lies a coin. Then another. Eight, in a row, that weren't there last night. From round the corner something small that needs oil: squeak, squeak.*
 
-*White. End of chapter 4.*
+*The picture goes dark. The squeak goes on for a while, slower, nearer, and stops. End of chapter 4.*
 
-**If nothing:** Ima calls from the kitchen without opening her eyes: `closewindow` IMA: "Is somebody up? It's cold." and Lulu gets up.
+**If nothing:** Ima calls from the kitchen without opening her eyes: `closewindow` IMA: "Who's up? It's cold." and Lulu gets up.
 
 ## 4. What's different for whom
 

@@ -167,9 +167,9 @@
 
 ### 6.5 The turn-off (7:50, 45 s)
 
-*The dry hump where the way to the tower begins. A minibus stands there from Midwood, its engine running. In the windows, close together: Zaidy, Bubbe, Fraidy, Leibish with a cake box on his knees, the bubby, the Bathrobe, Judge Kessler, old Feldstein. Malka is driving. Nobody knows how long they've been standing here. The two hundred metres to the tower are gone; one still sees the white line under the water, and then one doesn't.*
+*The dry hump where the way to the tower begins. A minibus stands there from Midwood, its engine running, **across half of the road**. Malka steps into Lulu's headlights with a flashlight and holds up her hand. Whoever comes has to brake, and stands. In the windows, close together: Zaidy, Bubbe, Fraidy, Leibish with a cake box on his knees, the bubby, the Bathrobe, Judge Kessler, old Feldstein. Malka is driving. Nobody knows how long they've been standing here. The two hundred metres to the tower are gone; one still sees the white line under the water, and then one doesn't.*
 
-*Malka comes to Lulu's window with a flashlight. She has no pad with her.*
+*She comes to the window. She has no pad with her.*
 
 - `undersoon` MALKA: "Two, three minutes and you can't drive that, sweetheart."
 - `towerstood` MALKA: "The tower's fine. It stood the last time."
@@ -179,7 +179,7 @@
 
 - `gooddriver6` BUBBE: "You're a good driver, Lululeh."
 
-*Nobody says anything more. **No menu, no buttons, no clock.** The car does what a car does.*
+*Malka steps aside. Beside the bus there's just room for a car, at walking pace, and then down into the water. Nobody says anything more. **No menu, no clock.** Lulu's car is already standing: to go on, one has to want to. And as always when the car stands, there's the ✋ for turning the engine off.*
 
 | ✋ | |
 |---|---|
@@ -233,11 +233,11 @@
 
 *He climbs down, in slippers, into the water. Then Leibish, the cake box on his head. Then for a long moment nobody. Then Bubbe. After her the Bathrobe, and Fraidy. Old Feldstein ties the rope to Lulu's bumper, and he, the Judge, Malka and the bubby hold on to the other end.*
 
-***Hands.*** *✋ Keep the lights on them. As this morning: they stay by themselves, but every wave lifts the car a little; a nudge, and they're back. If it's dark in front of them, the five stand still. Halfway they stand still anyway, all of them, both hands on the rope.* ***✋ Hello.*** *Long, short, short. They go on.*
+***Hands.*** *✋ Keep the lights on them. As this morning: they stay by themselves, but every wave lifts the car a little; a nudge, and they're back. If it's dark in front of them, the five stand still. Halfway they stand still anyway, all of them, everybody with a hand on the rope.* ***✋ Hello.*** *Long, short, short. They go on.*
 
 *From up there: two small lights that don't move, and in front of them something dark, that does.*
 
-*We go with them. Water to the knee, the rope, Bubbe's coat floating behind her. The door. Zaidy knocks.*
+*We go with them. Water to the ankles, the rope, Bubbe holding up her coat with one hand. The door. Zaidy knocks.*
 
 - `itsmendel6` ZAIDY: "Mirel. It's Mendel. I said five minutes."
 
@@ -269,7 +269,7 @@
 
 *Both take two minutes, both end with Mirel in the front seat and a lamp on the car. The chapter after it is the same, and works after both.*
 
-**Safe:** water to the knee, a rope with four people on it, headlights; the door is 200 m off and never out of sight. Nobody slips.
+**Safe:** in the first build the water comes up **to the ankles**. To the knee only if it then looks funny and not frightening. The road goes under for good when they're all back and nobody's on it any more. A rope with four people on it, headlights; the door is 200 m off and never out of sight. Nobody slips.
 
 ### 6.7 Who has Bunim? (10:35, 2:25)
 
@@ -518,7 +518,7 @@
 **New, biggest first:**
 1. The ring and its unwinding: a hundred cars on one path that changes its shape. Six real cars near Lulu, the rest pairs of lights. From above only lights are drawn
 2. A sheet of water that one drives through, about a hand deep, with coins under it
-3. B: five people on a rope, water to the knee
+3. B: five people on a rope, water to the ankles
 4. The looks into the cars of the ring; the trays
 5. The bus with nine people
 6. The bagel afloat, Tuvia's hook
@@ -537,7 +537,7 @@
 **Not to be cut:** the silence from 1:50 to 5:05, the rise when the ring opens, the bowl, the eight seconds at the pane, "You're a good driver, Lululeh.", Zaidy's "No.", the string on the door handle, "Okay."
 
 **Unsure:**
-- *Do they understand that stopping is an answer?* If testers all drive because the road goes on, the bus stands across half of it, so that one has to slow down in any case. A line of help would spoil it.
-- *Five old people in the water.* On paper it's funny and brave. If it looks frightening, the water goes to the ankle and the way gets shorter.
+- *Do they understand that stopping is an answer?* The car already stands when the question comes (6.5), and doing nothing is an answer too. If testers still all drive, the 40 seconds get shorter. A line of help would spoil it.
+- *Five old people in the water.* On paper it's funny and brave. That's why it starts at the ankles. If it still looks frightening, the way gets shorter.
 - *Running for Bunim* gives the eight something good after road A too. I think they need it. If it lets them off too easily, the bubby's "Don't look at ME!" goes and they run in silence.
 - *Dropped:* that after B the coins lie straight in the story's copy. Nobody would ever see it.

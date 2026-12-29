@@ -177,7 +177,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 
 *Avenue M, under the Q, the Ballroom. The kitchen door flies open, a flash, twenty people in aprons.*
 - *In time (`cake: 4`):* `saidfive` COOK: "She's here! She said five minutes! She's HERE!"
-- *The timer has rung (`cake: 6`):* `saidsix` COOK: "She's here! So it's six! She's HERE!"
+- *The timer has rung (`cake: 6`):* `saidsix` COOK: "She's here! Fine, it's six! She's HERE!"
 
 *They carry in the tower, the boxes, the accordion, and Lulu.*
 
@@ -253,7 +253,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 - `onthis` MIREL: "What was on this?"
 - `acake` LULU: "A cake. I had to get it to the Ballroom."
 - `getthere` MIREL: "Did you get it there?"
-- `toldhimfive` LULU: "Yeah. I told him five minutes."
+- `toldhimfive` LULU: "Yeah. I told him I'd be quick."
 - `howlongtook` MIREL: "How long did it take you?"
 - `tookfour` LULU: "Four." / `mfour` MIREL: "Four." *— late:* `tooksix` LULU: "Six." / `msix` MIREL: "Six. That's not bad."
 
@@ -267,7 +267,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 
 - `usedtothink` MIREL: "I used to think about it a lot. How does a person do that?"
 - `nicegirl` MIREL: "And you're a nice girl."
-- *(She goes on rubbing.)* `theysaidfive` MIREL: **"They said five minutes, too."**
+- `theysaidfive` MIREL: **"They said five minutes, too."**
 
 ***BACK IN FIVE MINUTES***
 
@@ -321,7 +321,7 @@ So there's one road for everybody who has her along: the links of section 4 with
 
 *Round the block, twenty seconds. She's on her feet, hair fixed, handbag on her arm, looking the other way. She doesn't turn round till the car has stopped.*
 
-- `twice` MIREL: "…Twice." *(She gets in the front and wipes the windshield, which was clean.)*
+- `twice` MIREL: "…Twice." *(She gets in the front and puts the handbag on her lap.)*
 - `thispart` MIREL: "So what happens now? I don't know this part." *(The bubby looks at her hands.)*
 
 *Whoever doesn't come back from round the block is in section 4 again, with nothing held against them.*
@@ -342,7 +342,7 @@ So there's one road for everybody who has her along: the links of section 4 with
 *Golden light, or red if she had already passed. Mirel is alone; she has moved to the middle of the bench.*
 
 - `smellchoc` MIREL: "You smell like chocolate."
-- `toldfive` LULU: "There's a cake. I told him five minutes."
+- `toldfive` LULU: "There's a cake. I told him I'd be quick."
 - `sowhyhere` MIREL: "So why are you standing here?"
 
 *She's in the car before Lulu is, and takes the tower on her lap. The timer has run on; it doesn't matter.*
@@ -461,7 +461,7 @@ At 9 or 10 of 10 I'd look for what we're hiding. "She's a character, she'll wait
 
 - Everything hangs on the ring and the chain being really fun. An average chain gives time to think.
 - The drive now passes 15 metres from the bench; before, it only crossed the Parkway far off. It's fairer, and more people will stop. If far too many do, move the bus a little, never the bench.
-- "Five minutes" said twice, once with a clock, may wake somebody up. Test it with "Five minutes" and with "No problem"; with the second, `saidfive` and four lines in 3.10 change.
+- "Five minutes" said twice, once with a clock, may wake somebody up. Test it with "Five minutes" and with "No problem"; with the second, `saidfive` changes too.
 - F is five minutes in which nothing happens. I'd defend it, but nobody has sat through it yet.
 
 ## 10. Why it works
