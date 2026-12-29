@@ -42,6 +42,7 @@ const root = () => K.now().town.root, face = f => f.B.head, along = () => ["with
 const who = (name, make_ = FOLK[name]) => { const f = make_(); root().add(f.obj); P.foot(f.obj); return f; }, pose = (f, ...names) => { for (const n of names) if (f.def.poses[n]) { f.pose(n); return; } };
 const CAST = ["getz", "spot", "accordion", "cook", "aprons"];
 export const need = () => Promise.all([B.need(), COAT.need(), ensureModels(["foot_bus"]), FOLK.ready(...CAST, "lulu", "neighbor")]);
+setTimeout(() => need().catch(() => { }), 5000);          // ("spot" goes on in the bench's street, without a cut and so without a wait: by then it has to be here)
 
 // ── she comes here ──
 function make(W, o = {}) { const p = K.make(W, { sky: "noon", weather: ["clear", 1] }); take(o.at); return p; }
@@ -289,12 +290,12 @@ const SHOTS = {
 };
 function look(dt, cam) { if (!N) return; if (N.film) B.picture(N, dt, cam); else if (N.walk) N.walk.look(dt, cam); N.rows.draw(cam); }
 function dispose() {
-    const n = N; if (!n) return; film(null); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
+    const n = N; if (!n) return; film(null); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut || []) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; if (n.truck) n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
 
 // ── for the script ──
 const enter = (id, f) => () => { if (!N) take(id); if (N.setup) N.setup(); N.scene = id; if (f) return f(); };
 export const ACT = {
-    drspot: () => { if (!N || N.scene) take(N ? "spot" : null); if (N.setup) N.setup(); N.scene = "spot"; }, drgold: enter("gold"), drsheets: enter("sheets"), drchase: enter("chase"),
+    drspot: async () => { await need(); if (!N || N.scene) take(N ? "spot" : null); if (N.setup) N.setup(); N.scene = "spot"; }, drgold: enter("gold"), drsheets: enter("sheets"), drchase: enter("chase"),
     drgetz: enter("getz", () => { if (N.phase !== "film") halts(); }), drminutes: enter("minutes", () => { film(null); busOn(); if (N.getz) { pose(N.getz, "waveon", "stand"); after(5, () => N && N.getz && pose(N.getz, "stand")); } N.to = DR.sky.minutes; go("cake"); }),
     drout: () => out(), drpling: () => first(), drwalk: () => { if (N.phase === "in" && !N.walk) out(); },
     drtalk: () => { film("talk", 1.0); return goes(N.getz, [[-168.3, 221], [-168.75, 217.3]], 2.6, Q90).then(() => { pose(N.getz, "stand"); N.getz.look(face(N.L)); N.L.look(face(N.getz)); }); },

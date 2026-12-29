@@ -17,6 +17,7 @@ module.exports = {
     if (!await page("the story's page")) return;
     if (want("thumb") && await start(3, "answer", B, "back in five minutes")) {
       await answer("Back in five minutes.", "back in five minutes"); await t.until(said("sure"), "back in five minutes: sure", 90000);
+      if (await t.until(said("spotspot"), "back in five minutes: and she looks for a spot", 90000)) await g(`${F}.play("coat")`);          // (what comes in between has its own tests: fivedrive)
       if (await t.until(`${N} && ${N}.at > 1.2`, "the night: under the canopy", 60000)) {
         const w = await thumb("tx_smPull", true); await t.page.waitForTimeout(90); await thumb("tx_smPull", false); t.check("the night: ✋, big enough", w >= 44, String(w)); await t.until(`${N}.phase === "car"`, "the night: she's in", 90000); const n0 = (await log()).length; await t.until(`${N}.at > 8`, "the night: eight seconds", 90000);
         t.check("the night: nobody says anything, nothing asks", (await log()).length === n0 && await t.L(`(() => { const p = document.getElementById("prompt"); return p && p.checkVisibility({ opacityProperty: true }) && p.textContent.trim() ? 1 : 0; })()`) === 0); t.check("the night: the gas is hers", await thumb("tGas", true) >= 44);
