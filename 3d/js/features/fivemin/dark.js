@@ -4,7 +4,7 @@
 // Windows have a number each: while the power of a place sinks they go one after another, in no order anybody could read, and come back the same way.
 import * as THREE from "three";
 const CELL = 7, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const U = { uPow: { value: null }, uPowAt: { value: new THREE.Vector4() }, uPowBox: { value: new THREE.Vector4() }, uPowT: { value: 0 } };
+const U = { uPow: { value: null }, uPowAt: { value: new THREE.Vector4() }, uPowBox: { value: new THREE.Vector4() }, uPowT: { value: 0 }, uNight: { value: 0.5 } };
 let F = null;
 const hash = (i, j) => { const q = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return q - Math.floor(q); };
 const VERT = "varying vec2 vPow;uniform vec4 uPowAt,uPowBox;\n", VERT2 = `
@@ -38,6 +38,15 @@ export function begin(T, at, box = [-345, -365, 250, 352]) {
 }
 /** Something of the story's own hangs on the same switches. */
 export const wire = (m, kind) => patch(m, kind);
+/** How little is left of the green in lawns and trees when nothing shines on them (0…1): a dark day is green, a night isn't. */
+export const night = k => { U.uNight.value = k; };
+function dull(m) {
+    if (m.userData.powOff || !m.isMeshStandardMaterial && !m.isMeshLambertMaterial) return; const prev = m.onBeforeCompile, key = m.customProgramCacheKey, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey");
+    m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.uniforms.uNight = U.uNight; const at = /#include <lights_(physical|lambert)_fragment>/; if (at.test(sh.fragmentShader)) sh.fragmentShader = "uniform float uNight;\n" + sh.fragmentShader.replace(at, q => `{float gq=max(0.,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));diffuseColor.g-=gq*.92*uNight;diffuseColor.rgb*=1.-.72*uNight*smoothstep(.01,.10,gq);}\n` + q); };
+    m.customProgramCacheKey = function () { return (key ? key.call(this) : "") + "|night"; }; m.needsUpdate = true;
+    m.userData.powOff = () => { m.onBeforeCompile = prev; if (own) m.customProgramCacheKey = key; else delete m.customProgramCacheKey; delete m.userData.powOff; m.needsUpdate = true; }; F.mats.push(m);
+}
+export function dullGreens(...roots) { for (const o of roots) o.traverse(q => { if (q.isMesh) for (const m of [].concat(q.material)) if (m) dull(m); }); }
 export function end() { if (!F) return; const f = F; F = null; for (const m of f.mats) if (m.userData.powOff) m.userData.powOff(); U.uPow.value = null; f.tex.dispose(); }
 export const local = (x, z) => { const { at } = F, c = Math.cos(at.rot), s = Math.sin(at.rot), dx = x - at.x, dz = z - at.z; return { x: dx * c - dz * s, z: dx * s + dz * c }; };
 /** want(x, z, i: which one) → [windows, shops, lamps], each 0…1: what should be on at this place (its own metres). Off goes fast, on comes slowly, one window at a time. */

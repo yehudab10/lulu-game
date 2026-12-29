@@ -18,6 +18,9 @@ import * as coast from "./coast.js";
 import * as night from "./night.js";
 import * as garage from "./garage.js";
 import * as dish from "./dish.js";
+import { setSeasonPin, setColdPin } from "../life/common.js";
+import { WIND } from "../life/wind.js";
+import { LEAVES } from "../atmos/life.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 19180, tree: 19640 };
@@ -39,11 +42,16 @@ export function fade(to, sec = 1, col = "#000") {
     veil.style.background = col; const from = +veil.style.opacity || 0; let t = 0; if (sec <= 0) { veil.style.opacity = to; return Promise.resolve(); }
     return new Promise(res => { W.fades = { step(dt) { t += dt; const k = Math.min(1, t / sec); veil.style.opacity = from + (to - from) * k; if (k >= 1) { W.fades = null; res(); } } }; });
 }
+/** From whatever colour the last picture went out in, slowly to black, and a breath there: between two chapters, and after the last scene there is. */
+export function rest(sec = 1.8, still = 1.2) {
+    const from = (veil && getComputedStyle(veil).backgroundColor.match(/\d+/g) || [0, 0, 0]).map(Number), had = veil ? +veil.style.opacity : 0; if (had < 0.99) return fade(1, sec).then(() => rest(0.01, still)); let t = 0;
+    return new Promise(res => { W.fades = { step(dt) { t += dt; const k = Math.max(0, 1 - t / sec); veil.style.background = `rgb(${from.slice(0, 3).map(v => Math.round(v * k)).join(",")})`; if (t >= sec + still) { W.fades = null; res(); } } }; });
+}
 
 // ── things in the world ──
 const put = (id, make, s, d, turn = 0, y = 0) => { drop(id); const g = make(), p = at(s, d); g.position.set(p.x, y, p.z); g.rotation.y = hAt(s) + turn; g.userData.sm = id; scene().add(g); W.things.push(g); return g; };
 const drop = id => { for (const g of W.things.filter(q => q.userData.sm === id)) { g.removeFromParent(); g.traverse(o => { if (o.isMesh && !o.userData.shared) { o.geometry.dispose(); } }); W.things.splice(W.things.indexOf(g), 1); } };
-export function clear() { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil) veil.style.opacity = 0; roadOff(); dayOff(); placeOff(); W.fades = null; W.night = W.on = W.lit = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
+export function clear(veiled = false) { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil && !veiled) veil.style.opacity = 0; roadOff(); dayOff(); placeOff(); W.fades = null; W.night = W.on = W.lit = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
 
 // ── the load on the trunk ──
 function loadOn() { if (W.load) return; const g = W.load = P.load(); g.position.set(0, 0.98, -1.5); ctx.car.tilt.add(g); }
@@ -72,7 +80,7 @@ function mirelTick(dt) {
 
 // ── every frame ──
 hook("tick", dt => {
-    if (!W.on) return; if (ctx.paused) return; const G = ctx.G; W.t += dt;
+    if (!W.on) { if (W.fades) W.fades.step(dt); return; } if (ctx.paused) return; const G = ctx.G; W.t += dt;
     if (G) { G.hearts = G.maxHearts; G.noPullOver = false; } if (W.fades) W.fades.step(dt); mirelTick(dt);
     if (W.road && ctx.state === "playing") {
         const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 14 ? m : null);
@@ -100,7 +108,7 @@ hook("tick", day.ungild, 1000);
 on("honk", () => { W.honk = W.t; if (W.day) W.day.honk(); });
 on("chunk:build", ({ chunk }) => { if (!W.on) return; chunk.coins.length = 0; if (chunk.hearts) for (const h of chunk.hearts) { h.taken = true; if (h.obj) h.obj.visible = false; } });
 /** Nobody else in these pages talks, pops up or drives by at one in the morning. */
-export function hushWorld() { H.setPopupGate(() => true); if (ctx.foot.hushSay) ctx.foot.hushSay(() => W.on); }
+export function hushWorld() { setSeasonPin("summer"); setColdPin(false); LEAVES.on = false; for (const k in WIND.leaves) WIND.leaves[k] = 0; WIND.drift = 0; H.setPopupGate(() => true); if (ctx.foot.hushSay) ctx.foot.hushSay(() => W.on); }
 
 function sky(night) {
     const D = ctx.atmos.debug; W.night = night; D.time(night ? "night" : "golden"); D.freeze(true); D.weather(night ? "rain" : "clear", 1); if (ctx.traffic) { ctx.traffic.config.enabled = !night; if (night) ctx.traffic.clear(); } D.settle();
@@ -128,7 +136,7 @@ export async function setup(f) {
     const mine = W.run; fetchSounds(f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp"); if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); await cast(); if (f.set) await (SETS[f.set] || night).need(); if (f.place) await PLACES[f.place].need(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
     clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
-    sky(W.night); W.stop = W.saw185 = W.saw95 = 0; if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" ? "none" : f.mirel || "none", f.mirelAt || {});
+    sky(W.night); W.stop = W.saw185 = W.saw95 = 0; if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
     if (f.tower) enterTower(f.tower, W); if (f.set) (SETS[f.set] || night).enter(f.set);
     if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); } else { A.setMusic(null); fade(0, 1.1); }
 }

@@ -11,29 +11,43 @@ import * as talk from "./talk.js";
 import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
 borrow();
-const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js").then(m => { stage.extend(m); return m.CH2; }) };      // (a chapter comes when she gets there)
-const OPEN = 1;      // (the last chapter that follows by itself; the next is still being built: begin(2) in a test)
+const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js") };      // (a chapter comes when she gets there)
+const OPEN = 2;      // (the last chapter there is)
+const chapter = async n => { if (!CH[n]) { const m = await LATER[n](); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
 let run = null;
 const api = { get chapter() { return CH[S.ch] || CH1; }, setup: stage.setup, act: stage.act, cond: stage.cond, over };
-/** Play from where she is (or a beat by name). */
-export function play(beat = S.beat) {
-    stop(); const n = S.ch; if (!CH[n] && LATER[n]) return LATER[n]().then(c => { CH[n] = c; if (S.ch === n && !run) play(beat); }, e => { console.error("[story] chapter", n, e); setState("title"); });
+/** Play from where she is (or a beat by name). dark: it's black already, and stays black until the first picture. */
+export function play(beat = S.beat, dark = false) {
+    stop(dark); const n = S.ch; if (!CH[n] && LATER[n]) return chapter(n).then(() => { if (S.ch === n && !run) play(beat, dark); }, e => { console.error("[story] chapter", n, e); setState("title"); });
     const c = CH[S.ch] || CH1; if (!CH[S.ch]) begin(1); run = new Run(c, api); stage.world.run = run; run.play(beat || c.beats[0].id, true);
 }
-function stop() { if (run) run.stop(); run = stage.world.run = null; stage.clear(); }
-function over(n) { if (!S.done.includes(n)) S.done.push(n); S.beat = ""; S.ch = n < OPEN ? n + 1 : 0; saveSoon(); setState("title"); }
+function stop(dark = false) { if (run) run.stop(); run = stage.world.run = null; stage.clear(dark); }
+/** A chapter is over: into the next one, by way of the dark. After the last scene there is: the dark, and then the first page. */
+async function over(n) {
+    const mine = run, more = n < OPEN; if (!S.done.includes(n)) S.done.push(n); S.after = more ? null : [n, mine.beat.id]; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
+    await Promise.all([stage.rest(), more ? chapter(n + 1).catch(() => 0) : 0]); if (run !== mine) return;      // (she went to the first page meanwhile)
+    if (more) return void play("", true); setState("title"); stage.fade(1, 0); stage.fade(0, 1.8);
+}
+/** She had played as far as there was, and since then there's more: she goes on there. */
+async function further() {
+    if (S.ch || !(S.after || S.done.length)) return false; const [n, id] = S.after || [Math.max(...S.done), null]; let b = null; if (id) { const c = await chapter(n), i = c.beats.findIndex(q => q.id === id); b = i < 0 ? null : c.beats[i + 1]; }
+    if (S.ch || !b && n >= OPEN) return false; S.ch = b ? n : n + 1; S.beat = b ? b.id : ""; S.after = null; saveSoon(); return true;
+}
 const door = () => { location.href = new URLSearchParams(location.search).has("storymode") ? "./?storymode=1" : "./"; };
 
 // ── the title: three buttons on a dark road ──
 const T0 = ctx.states.title;
 registerState("title", Object.assign({}, T0, {
     enter() {
-        T0.enter(); H.hideScreen(); const on_ = S.ch > 0 && !!S.beat, B = [];
-        if (on_) B.push({ label: "Go on", action: () => play() }); B.push({ label: on_ ? "From the beginning" : "Begin", cls: on_ ? "alt" : "", action: () => { begin(1); play(); } }); B.push({ label: "Back to the game", cls: "ghost", action: door });
-        H.showScreen(`<h2 class="sm-t">Story Mode</h2>${S.done.length && !on_ ? '<p class="sm-s">That\'s as far as it goes for now.</p>' : ""}`, B, { cls: "sm-title" });
+        T0.enter(); page(); further().then(y => { if (y && ctx.state === "title") page(); }).catch(() => 0);
     },
     exit() { document.body.classList.remove("title-mode"); H.hideScreen(); },
 }));
+function page() {
+    H.hideScreen(); const on_ = S.ch > 1 || S.ch > 0 && !!S.beat, B = [];
+    if (on_) B.push({ label: "Go on", action: () => play() }); B.push({ label: on_ ? "From the beginning" : "Begin", cls: on_ ? "alt" : "", action: () => { begin(1); play(); } }); B.push({ label: "Back to the game", cls: "ghost", action: door });
+    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${S.done.length && !on_ ? '<p class="sm-s">That\'s as far as it goes for now.</p>' : ""}`, B, { cls: "sm-title" });
+}
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });
 on("state", ({ to }) => { if (to === "title") stop(); });
