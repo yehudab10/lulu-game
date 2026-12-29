@@ -305,7 +305,7 @@ ZAIDY: I'm sleeping.
 
 ## 4b. The bench
 
-*Played out in `forgetting.md` up to the moment the car stops. From there, this is the scene.*
+*Played out in `forgetting.md` up to the moment the car stops. From there, this is the scene. (Since 2026-12-29, evening, `forgetting.md` has these lines with their ids, and for chapter 3 the wording there counts. The drive, the couch and the note are only here.)*
 
 ### If the player forgot
 

@@ -79,7 +79,7 @@ The same evening hour on both roads, and Ima downstairs by the bells with the po
 
 ## What carries over (once per save, no coins)
 
-**From chapter 1:** the apartment. When she gets the key, the game picks one nobody owns. Same door, number, furniture and pictures in both worlds; what she changes in one shows in the other. Giving it up pays one coin, and the super keeps the key: "You'll be back." One coin, and she is.
+**From chapter 1:** the apartment. When she gets the key, the game picks one nobody owns. Same door, number, furniture and pictures in both worlds; what she changes in one shows in the other. Without a connection she gets one that's free as far as her own game knows; if it turns out taken, she silently gets the next one, and the super says once: "They changed the numbers on the doors." Giving it up pays one coin, and the super keeps the key: "You'll be back." One coin, and she is.
 
 **From the end,** the same on both roads: a parking spot in front of the building that is always free · the Commissioner in her contacts, with a favor the size of the Mayor's · one step up in standing.
 
@@ -95,7 +95,7 @@ The same evening hour on both roads, and Ima downstairs by the bells with the po
 
 - **There:** `decor`, `gallery`, `gala`, `secretary`, `power`, `landlady`.
 - **New for the story, biggest first:** the board with a small Midwood · the building with every room lit, small and full size · a room that somebody reacts to piece by piece · the Commissioner and her car · cars that make way and cross over · the tow column.
-- **New for carrying over:** the building, its elevator and apartments · claiming a free one in chapter 1, *and what happens there without a connection* · furniture in step both ways · no seizure for staying away · the free spot. The four's floors lie above every apartment that's given out. Two of the twelve spots are a porch and a yard: a balcony, or ten spots.
+- **New for carrying over:** the building, its elevator and apartments · claiming a free one in chapter 1 · furniture in step both ways · no seizure for staying away · the free spot. The four's floors lie above every apartment that's given out. Two of the twelve spots are a porch and a yard: a balcony, or ten spots.
 - **Limits built in:** the four have no rite, symbol, oath or leader, only good manners and a game. Everybody may leave at any time, and nobody wants to; that's the dark part. No child is ever on the board.
 - **Weakest:** players may see through the board in chapter 3, and the still camera may annoy them. Try both first.
 

@@ -553,6 +553,6 @@ LULU: "I never get a spot here. NEVER. Not once!"
 
 *The camera is low, on the kerb side. Between the car and the bench stands something small and red.*
 
-*Cut. End of chapter 2. Chapter 3 begins on the same picture, with Malka's voice (`forgetting.md`, section 2).*
+*Cut. End of chapter 2. Chapter 3 begins on the same picture, with Malka's voice (`forgetting.md`, 3.1).*
 
 **If nothing, or she parks somewhere else:** there is no somewhere else. After three rounds: MIREL: "There. By the bench. You passed it again."

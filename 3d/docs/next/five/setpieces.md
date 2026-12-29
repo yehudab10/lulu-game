@@ -127,7 +127,7 @@ Then the sun comes out and the puddles shrink. The last one lies in the parking 
 
 **For the story.** It's the best three minutes of the game, and that's its job. In chapter 6 a hundred cars will follow her the same way.
 
-**And whoever leads the chain to Ocean Parkway** brings the whole wedding to the bench. Mirel is pulled up and dances one round as if she were nineteen. Then, one after another, very nicely, they have to get back. This could replace the table for ten in `forgetting.md`, section 5; that writer decides. From the Ballroom the Parkway is simply a dark street at the end. No line points to it.
+**And whoever leads the chain to Ocean Parkway** brings the whole wedding to the bench. Mirel is pulled up and dances one round as if she were nineteen. Then, one after another, very nicely, they have to get back. It replaces the table for ten (decided: `forgetting.md`, section 5, G; the chain's route is in 3.8). From the Ballroom the Parkway is simply a dark street at the end. No line points to it.
 
 **Uses.** The Ballroom, Avenue M, the ring from `foot/wedding.js`.
 
