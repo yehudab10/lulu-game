@@ -96,7 +96,7 @@ export function mailCall() {
     try {
         if (hl && hl.on && ((hl.owing | 0) > 0 || (hl.behind | 0) > 0)) {
             from = MAIL.zeitlin;
-            msg = `The bills didn't stop because you did. You owe ${hl.owing | 0} on the statement${hl.behind ? `, ${hl.behind} week${hl.behind > 1 ? "s" : ""} behind` : ""}. I'll pay what I can from your account. Sit tight. — Zeitlin`;
+            msg = `The bills didn't stop because you did. You owe ${hl.owing | 0}${hl.behind ? `, ${hl.behind} week${hl.behind > 1 ? "s" : ""} behind` : ""}. I'll pay what I can from your account. Sit tight. — Zeitlin`;
         } else if (hl && hl.on && hl.keeps && (hl.keeps() || []).length) {
             from = MAIL.zeitlin;
             msg = "Everything you own is still costing what it costs. I'm paying it from your account while you're away. Don't worry. Worry a little. — Zeitlin";
@@ -134,8 +134,8 @@ const days = n => `${n} day${n === 1 ? "" : "s"}`;
 export async function appealDesk(rt, who) {
     const t = T(); if (!t) return;
     const S_ = { person: who, emoji: "🖋️", color: "#6a1b9a" }, need = SHORTEN.appeal.sessions, plan = PLAN.rows("yossel") || [];
-    const opts = t.appealWork >= need ? [`📮 File the appeal · ${SHORTEN.appeal.stamps} 💰 in stamps`, "💬 Talk to Yossel", ...plan, "Not now"] : [`📚 Work on my appeal (${t.appealWork}/${need})`, "💬 Talk to Yossel", ...plan, "Not now"];
-    const i = await rt.choose(who.name, t.appealWork >= need ? "The brief's ready. File it?" : "The law library. Cases, codes, one typewriter. It sticks on the E.", opts, S_);
+    const opts = t.appealWork >= need ? [`📮 Send the appeal · ${SHORTEN.appeal.stamps} 💰 in stamps`, "💬 Talk to Yossel", ...plan, "Not now"] : [`📚 Work on my appeal (${t.appealWork}/${need})`, "💬 Talk to Yossel", ...plan, "Not now"];
+    const i = await rt.choose(who.name, t.appealWork >= need ? "The papers are ready. Ask the judge for less time?" : "The law library. Cases, codes, one typewriter. It sticks on the E.", opts, S_);
     if (i === 1) { await rt.say(who.name, pick(INMATES.yossel.lines), S_); t.talked = t.talked || {}; if (t.talked.yossel !== t.day) { t.talked.yossel = t.day; await bond(rt, "yossel", 1, "talk"); } return; }
     if (i > 1 && i < 2 + plan.length) return PLAN.run && PLAN.run(rt, "yossel", S_, i - 2);
     if (i !== 0) return;
@@ -156,9 +156,9 @@ export async function appealDesk(rt, who) {
 export async function lawyerPhone(rt) {
     const t = T(); if (!t) return;
     const fee = R.lawyerFee(t);
-    const i = await rt.choose("The phone", `Call your lawyer? A motion to cut your time. ${t.lawyer ? "He remembers you. His price went up." : "He bills from the first ring."}`, [`📞 Call · ${fee} 💰`, "Not now"], { emoji: "📞" });
+    const i = await rt.choose("The phone", `Call your lawyer? He can ask the judge for less time. ${t.lawyer ? "He remembers you. His price went up." : "He bills from the first ring."}`, [`📞 Call · ${fee} 💰`, "Not now"], { emoji: "📞" });
     if (i !== 0) return;
-    if (!rt.pay(fee)) return rt.say("Your lawyer's office", `"He'll call back when there's a retainer." (${fee} 💰) *click*`, { emoji: "📞" });
+    if (!rt.pay(fee)) return rt.say("Your lawyer's office", `"He'll call back when he's been paid." (${fee} 💰) *click*`, { emoji: "📞" });
     const r = R.lawyerMotion(t, roll("lawyer")); saveSoon(); chipShow(true);
     note("lawyer", Object.assign({ fee }, r));
     if (r.ok) await rt.say("Your lawyer", `"I filed. They bought it. ${days(r.cut)} off. You're welcome. You'll get my bill. You already got my bill."`, { emoji: "💼", color: "#1565c0" });

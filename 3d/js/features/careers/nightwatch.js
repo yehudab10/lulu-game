@@ -61,7 +61,7 @@ function watchDef() {
         cast: { lulu: { name: "LULU", emoji: "👀", color: "#E91E63", seat: "gallery" } },
         label: "👀 Watch Night Court", models: ["npcWoman", "npcMan", "npcKid"],
         available: () => !!sitting(NW.uid),
-        hearings: [{ title: "the evening docket (watching)", steps: [{ do: step }] }],
+        hearings: [{ title: "tonight's cases (watching)", steps: [{ do: step }] }],
         own: ["judge", "bailiff"],
         setup(H, api) {
             C = H.C; end = false; Q.clear(); NW.stats.watched++;

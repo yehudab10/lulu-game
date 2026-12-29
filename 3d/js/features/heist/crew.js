@@ -590,7 +590,7 @@ function payShare(a) {
         sfx.yay();
         H.banner(`<b>💰 You got away! +${n} coins</b><small>${who || "The whole take is yours."} The bank job goes on your record.</small>`, 4200, { key: "heist:crew", prio: 3 });
         stat("heistCrewClean", 1);
-    } else H.banner(`<b>💰 ${mine[2] === "busted" ? "Caught — no share this time" : mine[2] === "cap" ? "The boss shorts you: “You had your cut today, kid.”" : "The bank job's over"}</b><small>${who || (got ? `${got} of the crew got away.` : "Nobody got away with it.")}</small>`, 3600, { key: "heist:crew", prio: 2 });
+    } else H.banner(`<b>💰 ${mine[2] === "busted" ? "Caught — no share this time" : mine[2] === "cap" ? "Nothing for you: “You had your part today, kid.”" : "The bank job's over"}</b><small>${who || (got ? `${got} of the crew got away.` : "Nobody got away with it.")}</small>`, 3600, { key: "heist:crew", prio: 2 });
     emit("heist:crewPaid", { id, leader, pay: n, got });
     if (C.mine && C.mine.id === id) { C.mine = null; setChip(null); setBeacon(null); }
     if (C.lead && C.lead.id === id) C.lead = null;

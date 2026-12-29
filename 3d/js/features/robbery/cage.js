@@ -98,7 +98,7 @@ export async function menu(rt) {
         const eye = RB.force.eye != null ? !!RB.force.eye : Math.random() < CAGE.eye;
         const got = record({ place: KEY, way: "cage", take, till: true, seen: eye, charge: CAGE.charge, witnesses: eye ? ["cage"] : [] });
         rt.bubble(fill(pick(CAGE.ok), { n: got }), rt.lulu.obj, 2.8);
-        H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+        H.toast(`🔥 +${got} hot money`, "gold", { prio: 3, key: "robHot" });
         if (eye) { await rt.wait(3); if (!rt.disposed) rt.bubble(pick(CAGE.eyeL), rt.lulu.obj, 2.8); }
         return eye ? "ok-seen" : "ok";
     } finally { RB.job = null; }
@@ -128,7 +128,7 @@ export async function viaEntry(rt, E) {
         const whole = Math.round(n * (A.share || 1)), take = Math.round(whole * (1 - (A.cut || 0)));
         const eye = RB.force.eye != null ? !!RB.force.eye : Math.random() < A.eye;
         const got = record({ place: KEY, way: "cage", take, till: true, seen: eye, charge: CAGE.charge, witnesses: eye ? ["cage"] : [] });
-        H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+        H.toast(`🔥 +${got} hot money`, "gold", { prio: 3, key: "robHot" });
         await A.right(got, whole - take);
         if (eye && !rt.disposed) rt.bubble(pick(CAGE.eyeL), rt.lulu.obj, 2.8);
         return eye ? "ok-seen" : "ok";

@@ -84,7 +84,7 @@ const def = defineInterior({
         if (ff) rt.hot({ id: "founder", x: ff.x + 1.1, z: ff.z, r: 1.4, label: "🖼️ Look at the founder's portrait", action: rt => (!inParty() && inTown() ? look(rt, "founder") : rt.say("Lulu", founderLine(), { emoji: "🖼️" })) });
         rt.hot({ id: "bkCam", x: 6.95, z: -3.35, r: 1.1, label: W.lab.camera, enabled: () => !inParty() && inTown(), action: rt => look(rt, "camera") });
         rt.hot({ id: "bkBack", x: 7.15, z: 3.25, r: 1.2, label: W.lab.back, enabled: () => !inParty() && inTown(), action: rt => look(rt, "back") });
-        rt.hot({ id: "vault", spot: "vault", r: 1.6, label: () => inParty() ? vaultLabel() : "🔍 Case the vault", action: caseVault });
+        rt.hot({ id: "vault", spot: "vault", r: 1.6, label: () => inParty() ? vaultLabel() : "🔍 Take a good look at the vault", action: caseVault });
         // the crew job's roles (with friends — crew.js): the talker at the window, the lookout by the guard
         rt.hot({ id: "crewTalk", spot: "window", r: 1.7, label: () => roleLabel("talker"), enabled: () => !!roleLabel("talker"), action: rt => roleAct(rt, "talker") });
         rt.hot({ id: "crewLook", spot: "guardTalk", r: 1.7, label: () => roleLabel("lookout"), enabled: () => !!roleLabel("lookout"), action: rt => roleAct(rt, "lookout") });

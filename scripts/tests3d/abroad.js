@@ -371,7 +371,7 @@ async function body(t) {
     const c0 = await coins();
     await use("tka", "missed: back to Shira");
     await talk(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").some(b => /Standby/.test(b.textContent))`, "missed: sympathy, then a choice", null, 30);
-    t.check("missed: rebook costs a fee / standby is free", (await opts()).some(o => /Rebook · 200/.test(o)));
+    t.check("missed: rebook costs a fee / standby is free", (await opts()).some(o => /next flight · 200/.test(o)));
     await talk(`${idle} && ctx.abroad.status().phase !== "missed"`, "missed: standby", /Standby/, 30);
     t.check("missed: standby costs nothing", (await coins()) === c0 && await g(`ctx.abroad.status().standby`));
     await g(`(ctx.abroad.debug.TK.advance("passport"), ${R}.data.side = "air", true)`);

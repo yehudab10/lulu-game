@@ -159,7 +159,7 @@ module.exports = {
       await t.frames(60);
       const laneInfo = await g(`${LAW}.hideInfo()`);
       t.check("stopped mid-lane while they search: NOT hiding", await g(`ctx.law.searching && ctx.law.hiding === ""`) && laneInfo.why === "lane", JSON.stringify(laneInfo));
-      t.check("…the HUD says 👀 SEARCHING + 'not hidden — park at the kerb or get out of sight'", /SEARCHING/.test(await hud()) && /not hidden/.test(await hud()) && /curb/.test(await hud()), await hud());
+      t.check("…the HUD says 👀 SEARCHING + 'Not hidden here. Park at the curb'", /SEARCHING/.test(await hud()) && /Not hidden here/.test(await hud()) && /curb/.test(await hud()), await hud());
       t.check("…and a toast says so (once)", await g(`${LAW}.L.hint2 === 1`));
       await t.shot("hide-not-in-lane");
       // a cruiser turns onto Clifton Ave 60 m up the street and drives toward her: it sees her
@@ -186,16 +186,16 @@ module.exports = {
       await putUnit("Route 9", 100, -1.75, 0);
       await t.until(`__lulu3d.ctx.law.searching`, "behind the blocks: SEARCHING (kerb test)", 8000);
       // (the red "not hidden" line from where she WAS is still up as she pulls in — it must go once she's tucked away)
-      await t.L(`import("./js/hud.js").then(H => (H.toast("🚫 not hidden — park at the kerb or get out of sight", "red", { key: "law:hint" }), true))`);
+      await t.L(`import("./js/hud.js").then(H => (H.toast("🚫 Not hidden here. Park at the curb", "red", { key: "law:hint" }), true))`);
       await g(`${D}.place("Forest Ave", ${kerb.a}, ${kerb.d}, 0, ${kerb.dir})`);   // …and slips round the block into a parking spot
       const k0 = await g(`ctx.time`);
       await t.until(`__lulu3d.ctx.law.hiding === "town"`, "parked at the kerb out of sight: HIDING", 6000);
       await t.frames(4);
-      t.check("…and the red 'not hidden' line is gone once she's tucked away", await t.L(`![...document.querySelectorAll(".toast")].some(e => /not hidden/.test(e.textContent) && !e.classList.contains("out"))`));
+      t.check("…and the red 'not hidden' line is gone once she's tucked away", await t.L(`![...document.querySelectorAll(".toast")].some(e => /Not hidden here/.test(e.textContent) && !e.classList.contains("out"))`));
       const kerbInfo = await g(`${LAW}.hideInfo()`);
       t.check("parked at the kerb among parked cars, out of sight: ctx.law.hiding = 'town' (kerb)", kerbInfo.kind === "town" && kerbInfo.spot === "kerb", JSON.stringify(kerbInfo));
       await t.frames(3);
-      t.check("the HUD says 🤫 HIDING… + 'stay put'", /HIDING/.test(await hud()) && /stay put/.test(await hud()), await hud());
+      t.check("the HUD says 🤫 HIDING… + 'Stay here'", /HIDING/.test(await hud()) && /Stay here/.test(await hud()), await hud());
       await t.shot("hide-kerb");
       // a cruiser looking down Forest Ave from 55 m (a clear line, but she's one of the parked row): still hidden
       const sv = await g(`(() => { const u = ${unit}; return { x: u.car.x, z: u.car.z, h: u.car.h, s: u.car.s }; })()`);
@@ -236,7 +236,7 @@ module.exports = {
         await g(`(() => { const c = ctx.town.debug.C.hazards[0], F = ctx.foot.debug.F, l = { x: Math.cos(c.h), z: -Math.sin(c.h) }, f = { x: Math.sin(c.h), z: Math.cos(c.h) };
             F.pos.set(c.x + l.x * 1.6 + f.x * 0.6, 0, c.z + l.z * 1.6 + f.z * 0.6); return true; })()`);
         await t.frames(5);
-        t.check("next to the minivan: ✕ JACK", await t.L(`/JACK/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`), await t.L(`(document.querySelector("#slot-bottom .prompt") || {}).textContent || ""`));
+        t.check("next to the minivan: ✕ STEAL", await t.L(`/STEAL/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`), await t.L(`(document.querySelector("#slot-bottom .prompt") || {}).textContent || ""`));
         await t.tap(0);
         t.check("✕ starts the carjack", await g(`ctx.streets.jacking`));
         await t.frames(20);
@@ -385,12 +385,12 @@ module.exports = {
         await t.frames(20);
         const pr = await t.L(`(document.querySelector("#slot-bottom .prompt") || {}).textContent || ""`);
         const still = await g(`window.__jc.speed < 0.5`);
-        if (!(/JACK/.test(pr) && still)) { lastWhy = `${pr} · speed ${(await g(`window.__jc.speed`)).toFixed(1)}`; continue; }
-        t.check(`a town driver who stopped for her waits by the door (try ${tries + 1}): ✕ JACK`, true, pr);
+        if (!(/STEAL/.test(pr) && still)) { lastWhy = `${pr} · speed ${(await g(`window.__jc.speed`)).toFixed(1)}`; continue; }
+        t.check(`a town driver who stopped for her waits by the door (try ${tries + 1}): ✕ STEAL`, true, pr);
         await t.tap(0);
         jacked = await g(`ctx.streets.jacking`);
       }
-      if (!jacked) { t.check("a moving town minivan stops for her and waits by the door: ✕ JACK (4 tries)", false, lastWhy); return; }
+      if (!jacked) { t.check("a moving town minivan stops for her and waits by the door: ✕ STEAL (4 tries)", false, lastWhy); return; }
       if (await t.until(`__lulu3d.state === "playing"`, "…she drives off in it", 30000)) {
         t.check("solo: she jacked a moving town minivan", await g(`ctx.streets.ride && ctx.streets.ride.kind === "town_van" && ctx.town.active`));
         await t.frames(10);

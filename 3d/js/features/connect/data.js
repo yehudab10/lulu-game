@@ -85,7 +85,7 @@ export const ROWS = [
     { id: "deskPaid", who: "desk", where: "police", person: ["deskcop"], cap: { days: 7 }, offer: true,
       when: c => { const T = c.tickets(); return T.some(t => t.stage === "paid") && !T.some(t => t.owed > 0); },
       line: c => `Lulu. Paid every camera ticket you ever got — on time. Do you know how rare that is? The next small fine, I didn't see.`,
-      effect: (c, A) => A.offer({ kind: "waive", where: "police", max: TUNE.fineMax, say: "🚓 waived — Officer Pomerantz didn't see it", wait: "one small fine, waived" }),
+      effect: (c, A) => A.offer({ kind: "waive", where: "police", max: TUNE.fineMax, say: "🚓 No fine. Officer Pomerantz didn't see it", wait: "your next small fine is free" }),
       knows: () => "you pay your tickets — lets a small one slide" },
 
     // ── 👗 the clothes shop: a regular gets the regulars' price ──
@@ -152,9 +152,9 @@ export const ROWS = [
     // ── 🏎️ Sal Mazel: a big win gets around → his haggle opens under the sticker ──
     { id: "salWin", who: "sal", where: "text", cap: { days: 7 }, adult: true, offer: true,
       when: c => !!c.word("bigwin", 2),
-      line: c => `Sal Mazel. My cousin deals blackjack — I hear you're a WINNER. Come by Mazelati: for winners I don't start at the sticker. ${Math.round(TUNE.salPct * 100)} % under, before you open your mouth.`,
-      effect: (c, A) => A.offer({ kind: "open", where: "sal", pct: TUNE.salPct, days: 7, say: "Like I texted: for a winner, I start under the sticker.", wait: `his haggle opens ${Math.round(TUNE.salPct * 100)} % under the sticker` }),
-      knows: () => "heard you're a winner — opens under the sticker" },
+      line: c => `Sal Mazel. My cousin deals blackjack — I hear you're a WINNER. Come by Mazelati: for winners I don't start at the price on the car. I start ${Math.round(TUNE.salPct * 100)} % lower, before you open your mouth.`,
+      effect: (c, A) => A.offer({ kind: "open", where: "sal", pct: TUNE.salPct, days: 7, say: "Like I texted: for a winner, I start lower than the price on the car.", wait: `he starts ${Math.round(TUNE.salPct * 100)} % below the price on the car` }),
+      knows: () => "heard you're a winner. He starts lower for you" },
 
     // ── 🚗 Uncle Refael: she wrecked (or drove off in) his last test car → no test drive today ──
     { id: "refaelWreck", who: "refael", where: "greet:refael", cap: { days: 1 },

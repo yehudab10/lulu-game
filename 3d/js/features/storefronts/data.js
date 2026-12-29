@@ -141,7 +141,7 @@ export const SHOPS = {
     // ════ MIDWOOD — Brooklyn Kollege (the landmark: its own door) ════
     "BROOKLYN KOLLEGE OF KNOWLEDGE": { landmark: "college", sign: ["BROOKLYN KOLLEGE OF KNOWLEDGE", "Est. when the clock was last right"], emoji: "🕓", who: P(WOMAN, "the Registrar", { Top: "#5d4037", Bottom: "#3e2723" }), pal: ["#efebe9", "#a1887f", "#4e342e"],
         hi: ["Registration is open. Registration is always open. Registration has never closed.", "Your transcript? We'll mail it. The mail here is also 4:07.", "Majors: Business, Accounting, Business Accounting, and Talking to the Registrar."],
-        act: { label: "🕓 Ask what time it is", lines: ["'4:07,' says the Registrar. She doesn't look at the clock. She doesn't need to.", "'4:07.' 'Still?' 'Always.' The Registrar smiles like a woman who's made peace with it.", "'It's 4:07,' she says, 'and also, enrolment closes at 4:08. You have one minute. You have always had one minute.'"] },
+        act: { label: "🕓 Ask what time it is", lines: ["'4:07,' says the Registrar. She doesn't look at the clock. She doesn't need to.", "'4:07.' 'Still?' 'Always.' The Registrar smiles like a woman who's made peace with it.", "'It's 4:07,' she says, 'and also, enrollment closes at 4:08. You have one minute. You have always had one minute.'"] },
         hours: "0-4 8-22; 5 8-13", shut: "CLOSED — come back at 4:07" },
 
     // ════ LAKEWOOD ════

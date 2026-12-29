@@ -162,7 +162,7 @@ export const FEIFER = {
     rows: { isle: "\"Somewhere quiet for my money\"", more: "Send more to the island", home: "Bring it home", visit: n => `Go and look at it · ${n}`, boxes: "\"Who are all these mailboxes?\"", loud: "\"WHY ARE WE WHISPERING?\"", no: "Not now" },
     money: "*looks at the door, looks at the window, looks under the desk* We don't say that word. We say… umbrellas.",
     pitch: "I have an island. It's one mailbox and a goat. The mailbox belongs to a company. The company belongs to a piece of paper. The paper is in the mailbox. Do you see? …Nobody sees. That's what you're paying for.",
-    offer: (n, f, b) => `${n} for the paper, the name and the seaplane. Six umbrellas in a hundred to send them, eight in a hundred to bring them back. The goat has expenses.`,
+    offer: (n, f, b) => `${n} for the paper, the name and the seaplane. I keep six of every hundred umbrellas you send, and eight of every hundred you bring back. The goat has expenses.`,
     offerOpts: n => [`Buy an island, sort of · ${n}`, "\"Is this legal?\"", "Not now"],
     legal: "*laughs without any sound for quite a long time* …Where were we.",
     names: ["Definitely Not Lulu Inc.", "Umbrellas & Umbrellas Ltd.", "The Kugel Foundation for Kugel"],

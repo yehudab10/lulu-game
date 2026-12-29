@@ -169,7 +169,7 @@ if (ctx.party && ctx.party.claimKinds) ctx.party.claimKinds("tw", townClaims);
 // …and the yellow school bus on its loop is jackable too (streets' table of rides; town adds the minivan)
 on("boot", () => {
     const R = ctx.streets && ctx.streets.rides;
-    if (R && R.truck && !R.town_bus) R.town_bus = Object.assign({}, R.truck, { model: "roadevents_school_bus", label: "🚌 JACK THE SCHOOL BUS", half: 1.27, fwd: 3.9, len: 1.0, y: [0.7, 2.2] });
+    if (R && R.truck && !R.town_bus) R.town_bus = Object.assign({}, R.truck, { model: "roadevents_school_bus", label: "🚌 STEAL THE SCHOOL BUS", half: 1.27, fwd: 3.9, len: 1.0, y: [0.7, 2.2] });
     const C = ctx.streets && ctx.streets.cams;
     if (C && !C.roadevents_school_bus) C.roadevents_school_bus = { d: 4.2, h: 1.9 };
 });
