@@ -15,7 +15,7 @@ export class Run {
         try {
             while (i < B.length && !this.dead) {
                 const b = this.beat = B[i]; mark(this.ch.n, b.id);
-                if (f) await this.stage.setup(b.from || {}); f = false;
+                if (f || b.cut) await this.stage.setup(b.from || {}); f = false;      // (cut: another day, another place: always from nothing)
                 if (b.enter) await this.stage.act(b.enter, []);
                 const to = await this.steps(b.steps, null);
                 i = to ? B.findIndex(q => q.id === to) : i + 1; if (i < 0) throw new Error("no beat " + to);
