@@ -13,6 +13,7 @@ import { ears, fetchHome } from "./ears.js";
 import { fade } from "./stage.js";
 import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
+import * as FOLK from "./people.js";
 import * as P from "./props.js";
 import { makeStreet, FAR } from "./block.js";
 
@@ -28,7 +29,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k)
 const V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new V3(), UP = new V3(0, 1, 0);
 let N = null;
 export const doors = { get on() { return !!N; }, get st() { return N; } };
-export const need = () => (fetchHome("block"), Promise.all([ensureModels(["smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "smCat"]), F.luluReady(), F.mirelReady(), F.streetReady()]));
+export const need = () => (fetchHome("block"), Promise.all([ensureModels(["smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "smCat"]), F.luluReady(), F.mirelReady(), F.streetReady(), FOLK.ready("skates")]));
 
 // ── the block ──
 /** The boxes a model has in one of its surfaces (window panes, doors): [min, max]. */
@@ -63,9 +64,10 @@ function curtains(S, list) {
     const lay = () => { W.forEach((w, i) => { const half = w.w * lerp(w.open, 0.505, w.k); for (const s of [0, 1]) I.setMatrixAt(i * 2 + s, _m.compose(_a.set(s ? w.x + w.w - half : w.x, w.y, w.z + s * 0.004), _q.identity(), _s.set(half, w.h, 1)).premultiply(w.M)); }); I.instanceMatrix.needsUpdate = true; }; lay();
     return { W, last: Math.max(...W.map(w => w.at)) + 0.5, run(t) { for (const w of W) { const u = t - w.at; w.k = w.late ? ease(u / 0.3) * 0.55 + ease((u - 0.75) / 0.3) * 0.45 : ease(u / 0.32) + Math.sin(clamp((u - 0.3) / 0.4) * Math.PI) * -0.03; } lay(); } };
 }
-function skates(S) {
-    const g = new THREE.Group(); for (const s of [-1, 1]) { const b = new THREE.Group(); b.add(P.box(0.085, 0.10, 0.22, "#8f3b32", 0, 0.0, 0), P.box(0.08, 0.15, 0.10, "#8f3b32", 0, 0.12, -0.06), P.box(0.09, 0.016, 0.25, "#a8a29a", 0, -0.06, 0), P.box(0.012, 0.13, 0.03, "#e9e0cc", 0, 0.1, 0.0)); for (const x of [-1, 1]) for (const z of [-0.08, 0.08]) { const w = P.cyl(0.03, 0.03, 0.025, "#c9b48a", x * 0.045, -0.09, z, 12); w.rotation.z = Math.PI / 2; b.add(w); } b.position.set(s * 0.055, -0.36 - (s > 0 ? 0.09 : 0), 0.06); b.rotation.order = "ZYX"; b.rotation.set(0, Math.PI / 2, -0.95 + s * 0.12); g.add(b); const l = P.cyl(0.005, 0.005, 0.3 + (s > 0 ? 0.09 : 0), "#e9e0cc", s * 0.028, -0.15 - (s > 0 ? 0.045 : 0), 0.02, 5); l.rotation.z = s * 0.16; g.add(l); }
-    g.add(P.cyl(0.008, 0.008, 0.07, "#6b6b6b", 0, 0, 0.0, 6)); g.children[g.children.length - 1].rotation.x = Math.PI / 2; return g;
+/** Hers, the ones she wears in the puddle (sixtytwo.js), on a nail. */
+function skates() {
+    const g = FOLK.skates(); [...g.children].forEach((b, i) => { const s = i ? 1 : -1, more = i ? 0.09 : 0, l = P.cyl(0.005, 0.005, 0.3 + more, "#e9e0cc", s * 0.028, -0.15 - more / 2, 0.02, 5); b.position.set(s * 0.06, -0.29 - more, 0.07); b.rotation.order = "ZYX"; b.rotation.set(0, Math.PI / 2, -0.95 + s * 0.12); l.rotation.z = s * 0.16; g.add(l); });
+    const n = P.cyl(0.008, 0.008, 0.07, "#6b6b6b", 0, 0, 0, 6); n.rotation.x = Math.PI / 2; g.add(n); return g;
 }
 function makeBlock() {
     const S = makeStreet({ clear: 1 }), { set, many, bx, root, low } = S, R = Math.PI / 2, tA = "#cf9474", tB = "#dcc29a"; rowHouse(S, ROW.a, tA, -3.6); rowHouse(S, ROW.b, tB, 6.8); const near = [["smRow", ROW.x, ROW.a, R], ["smRow", ROW.x, ROW.b, R]];
@@ -80,7 +82,7 @@ function makeBlock() {
     const pd = P.M("#8fb0c8", { roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.55, depthWrite: false }); for (const [x, z, a, b] of [[-1.2, 8, 1.5, 3.4], [0.9, 21, 1.2, 2.6], [-2.2, 27, 0.7, 2.0], [-7.4, 19.6, 0.7, 0.45]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 26).rotateX(-Math.PI / 2), pd); m.scale.set(a, 1, b); m.position.set(x, x < -5 ? 0.112 : 0.012, z); m.receiveShadow = true; set.own(m.geometry, pd); set.scene.add(m); }
     // a path in to every stoop; the gap between the two houses
     for (const z of [DOOR.fraidy, DOOR.leibish, 3.2, 8.4, 27.2, 32.4]) bx(1.3, 0.03, 1.4, "#b9b2a4", -5.1, 0.105, z); bx(9.5, 0.03, 3.1, "#a9a294", -9.4, 0.1, 19.4); for (const z of [3.2, 8.4, 27.2, 32.4]) for (let i = 0; i < 4; i++) bx(0.34, 0.19 * (4 - i), 1.4, "#b3a68c", -5.73 + i * 0.3, 0.095 * (4 - i), z);
-    const fr = doorway(S, DOOR.fraidy, "#7a2f3a", "#d8b98a", true), le = doorway(S, DOOR.leibish, "#2f5b4c", "#b9c4a0", false), sk = skates(S); sk.position.set(-7.2, 2.95, 14.44); sk.rotation.y = Math.PI; root.add(sk);
+    const fr = doorway(S, DOOR.fraidy, "#7a2f3a", "#d8b98a", true), le = doorway(S, DOOR.leibish, "#2f5b4c", "#b9c4a0", false), sk = skates(); sk.position.set(-7.2, 2.95, 14.44); sk.rotation.y = Math.PI; root.add(sk);
     // Leibish's window on the side, open, and what holds the rain pipe
     const { win: wx, z: wz, pipe: px, y: wy } = SIDE; for (const s of [-1, 1]) bx(0.1, 1.44, 0.14, "#efe9da", wx + s * 0.55, wy + 0.66, wz - 0.03); bx(1.3, 0.09, 0.24, "#efe9da", wx, wy - 0.05, wz - 0.08); bx(1.2, 0.09, 0.14, "#efe9da", wx, wy + 1.36, wz - 0.03); bx(1.02, 1.36, 0.02, P.M("#2a2622", { roughness: 1 }), wx, wy + 0.66, wz - 0.012); bx(1.02, 0.05, 0.05, "#efe9da", wx, wy + 0.98, wz - 0.05); bx(1.02, 0.3, 0.02, "#7f97a6", wx, wy + 1.16, wz - 0.035);
     for (const y of [1.2, 3.1, 5.0, 6.6]) bx(0.2, 0.05, 0.12, "#6c6f70", px, y, wz - 0.05); bx(4.6, 0.14, 0.2, "#7b7f80", -9.6, 6.98, wz - 0.1);

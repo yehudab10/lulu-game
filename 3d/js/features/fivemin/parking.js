@@ -10,7 +10,7 @@ import { ensureModels, models } from "../../models.js";
 import * as talk from "./talk.js";
 import * as P from "./props.js";
 import * as F from "./neighbors.js";
-import { umbrella } from "./garage.js";
+import * as FOLK from "./people.js";
 import { cue, promptAt } from "./night.js";
 import { Homeward } from "./homeward.js";
 import { hideTagged } from "../town/kit.js";
@@ -22,7 +22,7 @@ export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: 
 const CROSS = [-55, 45, 145, 245], CAP = 64, HERO = 6, PAINT = ["#dfe3e6", "#2b2f36", "#8d949c", "#3e5f86", "#c9ccc8", "#54705a", "#b7a27a", "#6d7f92", "#efe9dc", "#4a4650", "#7c8f8a", "#1f2a3a"], KINDS = ["sedan", "suv", "sedan", "minivan", "wagon", "sedan", "suv", "minivan", "wagon", "sedan"];
 let T = null;
 const D = () => ctx.town.debug, hash = i => { const q = Math.sin(i * 91.7 + 4.1) * 43758.5453; return q - Math.floor(q); };
-export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["smHydrant", "town_mw_bubby", "town_mw_bench"])]);
+export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_mw_bench"]), FOLK.ready("benchBubby", "hydrant")]);
 
 // ── the rows ──
 /** One kerb from crossing to crossing, the same in every block; hole: the cars that stand where the spot is (gone while it's there). */
@@ -57,13 +57,12 @@ function solids(on) { T.cars.forEach((c, i) => { for (const q of T.solid[i]) q.o
 
 // ── the spot: bench, umbrella, somebody under it who isn't surprised, a lamp, and what isn't there yet ──
 export function spotted() {
-    const g = new THREE.Group(), nobody = { own() { } }, [bx, bz] = PK.bench, put = (o, x, y, z, h = 0) => { o.position.set(x, y, z); o.rotation.y = h; g.add(o); return o; }; g.name = "smSpot";
+    const g = new THREE.Group(), [bx, bz] = PK.bench, put = (o, x, y, z, h = 0) => { o.position.set(x, y, z); o.rotation.y = h; g.add(o); return o; }; g.name = "smSpot";
     const bench = put(models.town_mw_bench.clone(true), bx, PK.ground, bz, Math.PI / 2); P.lit(bench, true);
-    const her = new THREE.Group(), b = models.town_mw_bubby.clone(true); her.add(b); b.traverse(o => { if (/^Leg_/.test(o.name)) o.rotation.x = -Math.PI / 2 * 0.96; }); b.position.y = -0.22; put(her, bx - 0.02, PK.ground, bz + 0.42, Math.PI / 2); P.lit(her, true);
-    const um = put(umbrella(nobody, "#e2b13c"), bx + 0.16, 2.02, bz + 0.28); um.rotation.set(0.05, 0.4, -0.1); P.lit(um, true);
+    const her = FOLK.benchBubby(); put(her.obj, bx, PK.ground, bz - 0.45, Math.PI / 2);          // (her handbag is on the other half: chapter 3 begins with that)
     const lamp = new THREE.Group(); lamp.add(P.cyl(0.045, 0.07, 2.9, "#2f3a36", 0, 1.45, 0, 8), P.cyl(0.13, 0.15, 0.16, "#2f3a36", 0, 0.08, 0, 8)); const ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), P.M("#f6efdc", { roughness: 0.4 })); ball.position.y = 3.02; lamp.add(ball); P.lit(lamp, true); put(lamp, bx - 0.15, PK.ground, bz - 1.75);
-    const red = put(models.smHydrant.clone(true), PK.red[0], PK.ground, PK.red[1], Math.PI / 2 + 0.25); red.scale.setScalar(0.9); P.lit(red, true); red.visible = false; red.name = "smRed";
-    return { g, bench, her, um, lamp, red };
+    const red = put(FOLK.hydrant(), PK.red[0], PK.ground, PK.red[1], 0.35); P.lit(red, true); red.visible = false; red.name = "smRed";
+    return { g, bench, her, lamp, red, free() { if (her.own) her.own.dispose(); g.removeFromParent(); } };
 }
 
 // ── somebody small and dented, who's glad to see the car ──
@@ -104,6 +103,7 @@ function people(dt, p) {
     // Lulu's hand goes to the radio, and comes back
     if (T.radio != null) { T.radio += dt; const q = T.radio - 1.1, k = ease(cl(q / 0.7)) * (1 - ease(cl((q - 1.5) / 0.8))); if (k > 0) { ctx.car.obj.updateWorldMatrix(true, false); _v.set(0.06, 0.96, lerp(0.1, 0.33, k)).applyMatrix4(ctx.car.obj.matrixWorld); L.hand = { x: _v.x, y: _v.y, z: _v.z, w: k, left: false }; } else L.hand = null; if (q > 3) T.radio = null; }
     if (T.park) L.look(T.still != null && T.W.mirel && says !== "lulu" && T.still > 4.4 ? T.W.mirel.B.head : null); L.steer = T.park && T.still == null ? T.park.steer : ctx.car.steerVal || 0; if (T.still > 0.9 && !T.glad) { T.glad = true; L.feel("laugh"); }
+    if (Math.abs(p.z - gz()) < 60) { const b = T.spot.her; b.look(T.low > 3.4 ? ctx.car.obj : null); b.update(dt, {}); }      // (she has seen people park before)
     L.update(dt, { sit: true, talk: says === "lulu", wind: ctx.car.speed * 0.4 });
 }
 // ── the horn from the other side, and the answer ──
@@ -168,7 +168,7 @@ const V = (x, y, z, o = new THREE.Vector3()) => o.set(wx(x, z), y, wz(x, z)), _k
 /** Where it stands and what it looks at: beside the row while it goes in; the two of them through the windshield; and then round the nose of the car, down to the kerb. */
 function shots(tall) {
     const z = cz(), s = T.park.s, u = ease(cl((T.park.u || 0) * 1.1));
-    return { in: [[tall ? -232.7 : -231.6, tall ? 5.4 : 4.4, z - (tall ? 11.4 : 10.2) * s], [tall ? lerp(-235.0, -237.0, u) : -235.4, 0.4, z + 1.6 * s], tall ? 56 : 44], face: [[-234.35, 1.72, z + 4.35 * s], [-235.85, 1.2, z + 0.1 * s], tall ? 44 : 32], mid: [[-236.6, 1.35, z + 4.5 * s]], mid2: [[-239.2, 0.92, z + 5.4 * s]], low: [tall ? [-239.2, 0.52, z + 8.6] : [-239.15, 0.58, z + 6.3], tall ? [-238.24, 0.8, z + 0.5] : [-237.9, 0.95, z + 0.4], tall ? 76 : 50] };
+    return { in: [[tall ? -233.4 : -231.6, tall ? 3.1 : 4.4, z - 10.2 * s], [tall ? lerp(-235.0, -238.0, u) : -235.4, tall ? 0.7 : 0.4, z + 1.6 * s], tall ? 60 : 44], face: [[-234.35, 1.72, z + 4.35 * s], [-235.85, 1.2, z + 0.1 * s], tall ? 44 : 32], mid: [[-236.6, 1.35, z + 4.5 * s]], mid2: [[-239.2, 0.92, z + 5.4 * s]], low: [tall ? [-239.2, 0.52, z + 8.6] : [-239.15, 0.58, z + 6.3], tall ? [-238.24, 0.8, z + 0.5] : [-237.9, 0.95, z + 0.4], tall ? 76 : 50] };
 }
 function look(dt, cam) {
     const k = T.park, tall = cam.aspect < 1; { const p = at(_f), on = !k && onRow(p) && p.z > gz() - PK.sees - 6 && p.z < gz() + 8 ? 1 : 0; if (!k && !ctx.paused) T.lift = lerp(T.lift || 0, on, tau(dt, on ? 1.1 : 1.8)); const u = T.lift || 0; if (u > 0.002) { cam.position.y += u * (tall ? 2.3 : 1.7); cam.quaternion.multiply(_q.setFromAxisAngle(_e.set(1, 0, 0), -u * (tall ? 0.13 : 0.12))); cam.updateMatrixWorld(); } }      // (as they come near, the picture rises over the roofs: there's the gap)
@@ -182,7 +182,7 @@ function look(dt, cam) {
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; look(dt, cam); fill(cam); }, 50);
 export function dispose() {
     if (!T) return; const t = T; solids(false); T = null; horn(0); ctx.atmos.headlights(1); t.road(); for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; H.prompt("");
-    near.removeFromParent(); hero.removeFromParent(); t.shade.removeFromParent(); t.shade.geometry.dispose(); t.shade.material.dispose(); t.shade.dispose(); t.spot.g.removeFromParent(); dropCarObject(t.dent.userData.car); t.dent.removeFromParent(); t.town.coinMesh.visible = true;
+    near.removeFromParent(); hero.removeFromParent(); t.shade.removeFromParent(); t.shade.geometry.dispose(); t.shade.material.dispose(); t.shade.dispose(); t.spot.free(); dropCarObject(t.dent.userData.car); t.dent.removeFromParent(); t.town.coinMesh.visible = true;
 }
 export const COND = { pkright: () => !!T && (at().x < PK.right || onRow(at())), pkhonk: () => !!T && at().x < PK.honk, pkanswered: () => !!T && !!T.ans && (T.ans.done || T.ans.t > 2), pksees: () => !!T && onRow(at()) && at().z > gz() - PK.sees, pknot: () => !!T && !T.park, pkparked: () => !!T && T.still > 1.9, pkend: () => !!T && T.low > 6.4 };
 export const ACT = { pktoot: () => { if (T && !T.toot) send(); }, pklow: () => { if (T && T.low == null) T.low = 0; } };
