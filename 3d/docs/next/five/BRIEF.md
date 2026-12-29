@@ -40,6 +40,14 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - **Hinda is a new person.** What is said about anybody who exists (Bubbe, Ima, the judge, Mr. 38) has to fit what the game already says.
 - The feature is built behind a switch, `data.js › SWITCH`, OFF until the owner has played it.
 
+## Decided (coordinator, 2026-12-29)
+
+- **The title stays hidden.** On the title screen and until the bench it's only "Story Mode". BACK IN FIVE MINUTES appears for the first time over the bench at the end of chapter 3. Its card says "A SPOT".
+- **Chapters 1 and 2 never say what Hinda was told in 1962**, nor the words "five minutes" in connection with her. They may show that people hide from her.
+- **No task list anywhere in the story**, from the first minute; the map honestly shows where people are.
+- **Chapter 3 is version A of `forgetting.md`** (the spot, the chocolate coins, the ring). Whoever goes back gets a scene just as good. The story's time only runs while somebody plays.
+- We test the forgetting with people who know nothing. The owner knows the story, so they can judge whether it's fun, not whether one forgets.
+
 ## How we work
 
 Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in this folder, one writer per page:
