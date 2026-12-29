@@ -2,8 +2,8 @@
 import * as X from "./sound.js";
 let cur = null, ring = null, lot = null;
 /** One scene ahead. */
-export const fetchHome = (place = "home") => { X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3, "park": 2.6)
-/** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block"; "puddle" "old" "dry" (2.3: update({ t, k: how fast 0…1, wet: water under the wheels 0…1 })); "parkway" (2.6: update({ t, v, row, still })). Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
+export const fetchHome = (place = "home") => { X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3, "park": 2.6, "bench" and "late" on top of "park": 3)
+/** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block"; "puddle" "old" "dry" (2.3: update({ t, k: how fast 0…1, wet: water under the wheels 0…1 })); "parkway" (2.6: update({ t, v, row, still }); with rain: 1 it's the night of chapter 3). Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
 export function ears(place) {
     const E = ["puddle", "old", "dry"].includes(place) ? X.puddle() : place === "parkway" ? X.parkway() : X.home(); let t = null; E.at(place); if (place === "garage") E.umbrella(true); cur = E; ring = null;
     return { at: p => E.at(p), update(S) { const dt = t == null ? 0 : Math.max(0, S.t - t); t = S.t; E.update(dt, S); }, thunder(v = 0.5, late = 0) { E.thunder(late, Math.min(1, 0.4 + v)); }, stop() { E.stop(); if (cur === E) cur = null; } };
@@ -31,10 +31,14 @@ const IS = {
     "park.toot": ["horn-dent", (E, pan) => E.toot(pan)], "park.answer": ["horn-park", E => E.answer()], "park.turn": ["park-back", (E, s) => E.turn(s)], "park.kerb": ["kerb", E => E.kerb()], "park.still": ["engine-off", E => E.still()], "park.bird": ["one-bird", E => E.bird()],
     // (2.1. lot.torch(false): off; lot.step("mirel" | "lulu", pan, how near); they come with the place "town")
     "lot.window": ["booth-window", (E, pan) => E.window(pan)], "lot.torch": ["torch-1", (E, on) => E.torch(on)], "lot.knob": ["sleeve", E => E.sleeve()], "lot.step": ["step-her-1", (E, who, pan, k) => E.step(who, pan, k)],
+    // (3, by day and at night. late.rain needs nothing: the bed goes by v and still; late.clasp(false) ends it early)
+    "bench.steps": ["flat-steps", E => E.walks()], "bench.belt": ["belt", E => E.belt()], "bench.bag": ["handbag", E => E.bag()], "bench.sit": ["bench-sit", E => E.sits()], "bench.door": ["door-shut", E => E.shuts()], "bench.off": ["car-pulls", E => E.drives()],
+    "late.cardoor": ["door-shut", E => E.shuts()], "late.getout": ["door-shut", E => E.shuts()], "late.rain": ["rain-bench", E => E.rains()], "late.pat": ["pat", E => E.pat()], "late.coat": ["wet-coat", E => E.coat()], "late.foil": ["choc-foil", E => E.foil()], "late.brush": ["wool-brush", E => E.brush()],
+    "late.clasp": ["polish", (E, on) => E.polish(on)], "late.frontdoor": ["door-open", E => E.opens()], "late.backdoor": ["door-open", E => E.opens(true)], "late.belt": ["belt", E => { E.shuts(0.5); E.belt(0.2); }],
     "second.drop": ["dish-falls", E => E.drop()], "second.window": ["sash", E => E.sash()], "second.blind": ["blind", E => E.blind()], "second.fingers": ["slats-part", E => E.fingers()], "second.letgo": ["slats-back", E => E.letgo()], "second.hush": ["engine-idle", E => E.hush()],
 };
 /** True: it has been heard. */
 export function hear(name, ...a) {
     const s = IS[name]; if (name.startsWith("lot.")) { if (!s || !X.has(s[0])) return false; s[1](lot || (lot = X.lot()), ...a); return true; }      // (2.1 has no ears of this kind)
-    if (!cur || !s || !X.has(s[0]) || !cur[name.startsWith("puddle.") ? "tip" : name.startsWith("park.") ? "turn" : "foil"]) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true;
+    if (!cur || !s || !X.has(s[0]) || !cur[name.startsWith("puddle.") ? "tip" : /^(park|bench|late)\./.test(name) ? "turn" : "ring"]) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true;
 }
