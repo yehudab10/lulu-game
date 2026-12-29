@@ -123,7 +123,7 @@ function headHtml(id) {
     if (id === "schlep") {
         return `<div class="dl-ev"><b>⚡ Full Schlep Driving</b> — <i>it drives. You schlep.</i><br>${subLine()}<br>`
             + Object.values(SUB.modes).map(m => `<b>${m.name}</b>: ${m.desc}`).join("<br>")
-            + `<div class="dl-post">In a Tushla on the highway: ❚❚ › ⚡ Let the car drive. 📍 Ping a place and it takes the exit and drives the town's streets to the door. Bubbe + Normal keep to the limit; it earns no bonuses, and hands you the wheel for police, work zones and jobs.<br><b>Tushla is not responsible for Meshuga.</b></div></div>`;
+            + `<div class="dl-post">In a Tushla on the highway, pause and pick ⚡ Let the car drive. 📍 Ping a place and it takes the exit and drives the town's streets to the door. Bubbe + Normal keep to the limit; it earns no bonuses, and hands you the wheel for police, work zones and jobs.<br><b>Tushla is not responsible for Meshuga.</b></div></div>`;
     }
     const sk = SKINS[id], c = EV_CARS[id];
     const rows = STAT_ROWS.map(([lab, key]) => `<div><span class="sp-stat">${lab}</span><span class="sp-bar"><i style="width:${Math.round(evBar(sk[key]) * 100)}%;background:#111"></i></span></div>`).join("");
@@ -205,7 +205,7 @@ function subHere() {
     if (E.armed !== "schlep") { E.armed = "schlep"; cardSay(`Tap again to subscribe: ${SUB.price} 💰 now, ${SUB.days} real days, cancel any time.`); repaint(); return; }
     E.armed = null;
     const r = schlep.subscribe();
-    cardSay(r.ok ? `⚡ Subscribed! ${SUB.days} days. In a Tushla on the highway: ❚❚ › ⚡ Let the car drive.` : "The tablet says no. Calmly.");
+    cardSay(r.ok ? `⚡ Subscribed! ${SUB.days} days. In a Tushla on the highway, pause and pick ⚡ Let the car drive.` : "The tablet says no. Calmly.");
     repaint();
 }
 

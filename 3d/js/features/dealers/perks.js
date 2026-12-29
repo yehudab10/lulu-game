@@ -59,7 +59,7 @@ const hasCruise = () => hasPerk("cruise") || hasPerk("acc");
 export function cruiseOn() {
     const car = ctx.car;
     if (!car || !hasCruise() || ctx.state !== "playing" || (ctx.G && ctx.G.selfDriving)) return false;
-    if (car.speed < 6) { H.toast("⏱️ Get moving first — then set the cruise", "", { key: "cruise" }); return false; }
+    if (car.speed < 6) { H.toast("⏱️ Drive first, then turn on cruise control", "", { key: "cruise" }); return false; }
     CC.on = true; CC.v = car.speed; CC.adaptive = hasPerk("acc"); CC.off = "";
     H.toast(`⏱️ Cruise: ${Math.round(CC.v * MPH)} mph${CC.adaptive ? " · keeping a gap" : ""} — brake to cancel`, "", { key: "cruise" });
     emit("dealers:perk", { k: CC.adaptive ? "acc" : "cruise", mph: Math.round(CC.v * MPH) });

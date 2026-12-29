@@ -34,7 +34,7 @@ export const STOPS = [
     },
     {
         id: "heshy", name: "HESHY'S POOL", nice: "Heshy's pool", icon: "🏊", dist: 74000, reward: 80,
-        task: "Impress Heshy: chain 3 close calls",
+        task: "Impress Heshy: 3 close calls in a row",
         greet: () => "CANNONBAAALL! 💦 ...oh hey Lulu! Towel? Snack? Floatie?",
         greeter: "Heshy", greeterEmoji: "🏊", accent: "#80D8FF", ink: "#0277BD",
         music: "../story-beach.mp3", vibe: "☀️ high summer — pool weather",

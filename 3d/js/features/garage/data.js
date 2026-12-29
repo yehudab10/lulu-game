@@ -41,7 +41,7 @@ export const ITEMS = [
     { id: "pepper",     icon: "🌶️", title: "Pepper Spray",    price: 15,   give: 1, count: "pepperSpray", model: "Item_pepper",
       desc: "Zap an animal (or person!) off the road.", bought: "+1 Pepper Spray! 🌶️" },
     { id: "shield",     icon: "🛡️", title: "Bubble Shield",   price: 50,   give: 1, count: "shields",     model: "Item_shield",
-      desc: "Pops instead of you: absorbs one crash.", bought: "+1 Shield! 🛡️" },
+      desc: "A bubble around the car. It takes one crash for you.", bought: "+1 Shield! 🛡️" },
     { id: "distracted", icon: "📱", title: "Distracted Mode", price: 1000, give: 0, count: null,          model: "Item_phone",
       desc: "On her phone: reversed controls, 2× score.", note: "Solo runs only — disabled in friend rooms.", bought: "Distracted Mode UNLOCKED!" },
 ];

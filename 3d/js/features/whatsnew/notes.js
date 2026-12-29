@@ -614,7 +614,7 @@ export const NOTES = [
     { id: "smoother-walk-ins", date: "2026-12-18", kind: "small", emoji: "⚡", title: "Smoother walk-ins",
         text: "Walking into your house, a shop or a new town no longer freezes the picture for a moment, and the airport terminal stays smooth." },
     { id: "exit-car-always", date: "2026-12-18", kind: "small", emoji: "🚗", title: "Out of the car, anytime",
-        text: "One button gets you out of any car you drive, wherever you stop. Going fast, it turns into BAIL. Hold △ or Y on a controller, E on keys." },
+        text: "One button gets you out of any car you drive, wherever you stop. Going fast, it turns into JUMP OUT. Hold △ or Y on a controller, E on keys." },
     { id: "walk-straight-in", date: "2026-12-18", kind: "small", emoji: "🚪", title: "Just walk in",
         text: "No button needed: walk into the arcade, the lanes, the phone and pet shops, your own house or the airport, and in you go." },
     { id: "arcade-jackpot-top-shelf", date: "2026-12-18", kind: "big", emoji: "🧁", title: "Ring Bubbe's bell",

@@ -279,14 +279,14 @@ function finishJack(jk) {
     emit("streets:carjack", { kind: c.kind, model: R.model, color: ride.color, x: where.x, z: where.z, witnessed: !!seen, driver: jk.victim ? jk.victim.look : null, key: c.data && c.data.party ? c.data.party : null });
     // no blinking "shield" on a car she just took (it's standing still), one card says how it drives
     ctx.G.invT = 0;
-    H.banner(`<b>🚗 CARJACKED!</b><small>${T.RIDE_HINT[c.kind] || ""}${!S.hinted ? ` · ${bailHint()} to bail out` : ""}</small>`, 2800, { key: "streets:ride" });
+    H.banner(`<b>🚗 CARJACKED!</b><small>${T.RIDE_HINT[c.kind] || ""}${!S.hinted ? ` · ${bailHint()} to get out` : ""}</small>`, 2800, { key: "streets:ride" });
     S.hinted = true;
 
     familyText();
 }
 const S = { hinted: false };
 export function bailHint() {
-    if (input.device === "touch") return "🤸 BAIL";
+    if (input.device === "touch") return "🤸 JUMP OUT";
     return glyph("bail");          // hold △ / Y / X · hold E (features/foot/exit.js)
 }
 let famT = -1;
