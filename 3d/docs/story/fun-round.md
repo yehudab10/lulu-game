@@ -9,7 +9,9 @@ This page is the brief for that round. Where an older page disagrees with it, th
 The owner: "I got a different idea. Let's pivot this story mode into its own game. For now u can park it at some slash of Lulu.boats. The new story mode would need to be more integrated with the current open world. Less serious but still beautiful and plot twisty, and dark, I guess it would be single player(?) but things can carry over to the main world such as exclusive items only from story mode. I'm open to ideas"
 
 - **This game** (Egypt, Jerusalem, the sea) is a game of its own now, at **lulu.boats/history** (`history/index.html`; the working title "Lulu, Long Ago" is ours). Nothing in the Road Trip links to it, search engines are asked to leave it out, the iPhone app doesn't have it, and `gate.js › STORY` stays off. Nobody builds on it until the owner says so. Everything below stays true for whoever picks it up; unfinished work is on `ci/story-fun`.
-- **The new story mode** lives in the open world and is another thing: other code, other rules. This folder isn't its brief.
+- **Last landing 2026-12-29.** Everything finished is on main: the race, the ladder, the oven, the five stones, the round in the cellar, the stream bed, the grasshopper, Shimon, the sea that divides, and all 174 lines of this round. Not begun: the man from Athens, the uncle, the sandals. The figures (`look/guests.js`) are there, and the Athenian's six lines are spoken. Five short lines have no voice (race: "Short way!", "Sorry! Sorry, uncle!", "Hup!"; lid: "Who's going with Yose?"; field: "That's exactly how your father sang it."). Where the sea rests: `script/1-sea.md` › "Where it rests". Nobody has listened to the voices with human ears yet, and nobody has measured the sea on a real phone.
+- **The recordings** the voices are made from are only on the branch `ci/story-sound`. Never delete it.
+- **The new Story Mode** is another thing: a mode of its own, single player, other code, other rules: `3d/docs/next/five/BRIEF.md` on `ci/five`.
 
 ## Where things stand
 
