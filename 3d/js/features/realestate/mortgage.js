@@ -281,8 +281,8 @@ async function officer(rt, sayB, chooseB) {
             const j = mine.length === 1 ? 0 : await pickPaged(chooseB, "Which one?", mine.map(L => `🏠 ${L.label} — ${fmtN(L.owed)} left`));
             const L = j >= 0 ? mine[j] : null;
             if (!L || rt.disposed) continue;
-            const opts = [`🏁 Pay it all off — ${fmtN(L.payoff)} 💰 (half the unused fee off)`, "‹ Back"];
-            const k = await chooseB(`${L.label}: ${fmtN(L.owed)} left · ${fmtN(L.per)} a statement${L.due ? ` · ${fmtN(L.due)} due now` : ""}${L.missed ? ` · ${L.missed} behind` : ""}${L.lien ? " · a LIEN stands" : ""}.`, opts);
+            const opts = [`🏁 Pay it all off — ${fmtN(L.payoff)} 💰 (you save part of the fee)`, "‹ Back"];
+            const k = await chooseB(`${L.label}: ${fmtN(L.owed)} left · ${fmtN(L.per)} every 7 days you play${L.due ? ` · ${fmtN(L.due)} due now` : ""}${L.missed ? ` · ${L.missed} behind` : ""}${L.lien ? " · a LIEN on it: no buying or selling homes" : ""}.`, opts);
             if (k === 0 && !rt.disposed) { const n = B.payOff(L.id); await sayB(n ? pick(BANK_LINES.paidOff) : BANK_LINES.broke); }
             continue;
         }

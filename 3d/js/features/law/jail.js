@@ -372,7 +372,7 @@ function cellMenuHtml() {
         <div class="sheet"><b>— CHARGE SHEET —</b>${j.charges.map(c => "• " + c).join("<br>")}</div>
         <div class="law-grid">
             <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : (again ? "🏃 Try again" : "🏃 Escape")}<small>${locked ? "the guard's onto you" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one makes a scene · both pick") : again ? "he's watching — it's harder now" : "pick the lock"}</small></span></button>
-            <button class="btn gold ${canBail ? "" : "locked"}" id="lawBail"><span class="lbl">💰 Bail ${j.bail}<small>${canBail ? "out now · still WANTED" : "can't make bail 😬"}</small></span></button>
+            <button class="btn gold ${canBail ? "" : "locked"}" id="lawBail"><span class="lbl">💰 Bail ${j.bail}<small>${canBail ? "out now · still WANTED" : "not enough coins 😬"}</small></span></button>
             <button class="btn teal" id="lawLawyer"><span class="lbl"><span class="ie" data-e="🤵">${icon("user")}<span class="vh">🤵</span></span> Lawyer<small>${j.abba ? "Abba's around! ❤️" : "retain counsel"}</small></span></button>
             <button class="btn blue" id="lawCourtBtn"><span class="lbl">⚖️ Court<small>face the judge</small></span></button>
         </div>
@@ -413,7 +413,7 @@ function tryEscape() {
 }
 function tryBail() {
     const j = st.j;
-    if (!canAfford(j.bail)) { X.deny(); UI.toast("Can't make bail! 😬", "red"); return; }
+    if (!canAfford(j.bail)) { X.deny(); UI.toast("Not enough coins for bail! 😬", "red"); return; }
     chargeCoins(j.bail);
     X.coins();
     // out on bail = released PENDING trial: the charges stay open, so she's still WANTED till court
@@ -458,7 +458,7 @@ function showLawyers() {
     const j = st.j, tiers = lawyerTiers(j.abba);
     // (ci/cardui2: each lawyer a row — a drawn face on a disc (tinted by how good), the name + the one-line pitch, the fee a
     //  coin chip; the coins she has a pill; the old words stay as hidden text)
-    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Retain a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString("en-US")}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · fees scale with your charge sheet & strikes</span></p>`;
+    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Hire a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString("en-US")}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · more charges, higher price</span></p>`;
     const TINT = ["#c9c1cf", "#4aa8ff", "#ffc62b", "#9b6bff"];
     const btns = tiers.map((t, i) => {
         const fee = lawyerFee(t, j.charges.length), afford = t.free || wallet.coins >= fee;
@@ -474,7 +474,7 @@ function hire(tier, fee) {
     if (!canAfford(fee)) { X.deny(); UI.toast(`Can't afford ${tier.name}! 😬`, "red"); return; }
     chargeCoins(fee);
     X.coins();
-    UI.toast(`🤵 ${tier.name} retained! −${fee}`, "green");
+    UI.toast(`🤵 ${tier.name} hired! −${fee}`, "green");
     goCourt(tier);
 }
 function goCourt(tier) {
@@ -672,7 +672,7 @@ async function escapeScript(f) {
         const inside = leftInside();
         UI.caption("");
         const car = carBack();
-        const out = () => walkOutOf("precinct", { fugitive: true, banner: inside.length ? `🔗 ${crewNames(inside)} didn't make it — ✋ spring her at the door, or bail her at the desk` : banner, car, reason: "jailbreak", side: doorSide() });
+        const out = () => walkOutOf("precinct", { fugitive: true, banner: inside.length ? `🔗 ${crewNames(inside)} didn't make it — ✋ get her out at the door, or pay her bail at the desk` : banner, car, reason: "jailbreak", side: doorSide() });
         if (ctx.dissolve && !ctx.skipping ? ctx.dissolve(out) : out()) { startFugitive(heat); return; }
     }
     // she drives off only in a car that's really hers and in one piece; otherwise she runs for it on foot (in the jumpsuit)

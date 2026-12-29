@@ -47,7 +47,7 @@ export const OPTIONS = {
     massage:   { name: "💆 Massage seats", price: 900, desc: "Stopped for 20 s with a heart missing: +1 ♥. Once a run." },
     fridge:    { name: "🥂 The champagne fridge", price: 400, desc: "It's seltzer. A fizzy sip of nitro, once each time you play, when you stop." },
     concierge: { name: "🛎️ The concierge horn", price: 300, desc: "Honk and the car says something classy." },
-    cruise:    { name: "⏱️ Cruise control", price: 700, desc: "❚❚ › Cruise: it holds your speed while you steer. Brake (or swerve hard) to cancel." },
+    cruise:    { name: "⏱️ Cruise control", price: 700, desc: "Pause and pick Cruise: the car keeps your speed while you steer. Brake to stop it." },
 };
 /** Built-in perks a car comes with (LUX_CARS.perks) that aren't sold as options. */
 export const BUILT_IN = {

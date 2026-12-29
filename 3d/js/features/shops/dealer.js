@@ -257,7 +257,7 @@ export function openLot(k) {
         buttons: [
             { id: "test", label: id => `🔑 Test drive the ${SKINS[id].name}`, visible: id => !owns("car", id) && canTest(), action: id => { closeCard(true); endScript(); startTest(id); } },
             // (features/bank: Refael "knows a guy" — Feivel finances it, at a worse rate; the bank's caps all the same)
-            { id: "finance", label: id => { const q = finQ(id); return q ? `🏦 Feivel can finance it — ${q.down.toLocaleString("en-US")} 💰 down` : ""; }, visible: id => !owns("car", id) && !party() && !!finQ(id), action: id => { closeCard(true); endScript(); financeIt(id); } },
+            { id: "finance", label: id => { const q = finQ(id); return q ? `🏦 Take a loan from Feivel — pay ${q.down.toLocaleString("en-US")} 💰 now` : ""; }, visible: id => !owns("car", id) && !party() && !!finQ(id), action: id => { closeCard(true); endScript(); financeIt(id); } },
             { id: "drive", label: id => `🔑 Drive it off the lot`, visible: id => owns("car", id) && inv.selectedSkin !== id && !party() && !away(id), action: id => { closeCard(true); endScript(); driveOff(id, "owned"); } },
         ],
         onClose: () => { drop(); },

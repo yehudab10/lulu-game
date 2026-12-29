@@ -312,7 +312,7 @@ hook("update", (dt, P, controlsOn) => {
     if (ctx.car.s >= legEnd()) {
         if (hasHeat()) {
             if (ctx.car.s >= (G.jPostponeAt || 0)) {
-                H.toast("🚨 can't stop with heat on you! next chance ahead…", "red");
+                H.toast("🚨 Lose the cops first! You can stop at the next one", "red");
                 G.jPostponeAt = ctx.car.s + 686;
             }
         } else beginArrival();

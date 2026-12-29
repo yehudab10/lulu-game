@@ -40,7 +40,7 @@ function drawSheet(c) {
         g.fillStyle = "#263238"; g.fillRect(10, 232, w - 20, 82);
         g.fillStyle = "#FFD54F"; g.font = "900 11px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.fillText("THE BOARD", w / 2, 246);
         bd.rows.slice(0, 5).forEach((r, k) => { g.textAlign = "left"; g.fillStyle = r.who === "You" ? "#69F0AE" : "#ECEFF1"; g.font = "700 10px Fredoka, Arial, sans-serif"; g.fillText(`${r.who}`, 18 + (k % 2) * (w / 2 - 10), 262 + Math.floor(k / 2) * 16); g.textAlign = "right"; g.fillText("🔔".repeat(Math.min(4, r.n)) || "–", (k % 2 ? w - 16 : w / 2 - 6), 262 + Math.floor(k / 2) * 16); });
-        g.fillStyle = "#9E9E9E"; g.font = "700 9px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.fillText("NPC CALLS · PLAY MONEY · NOT ADVICE · A PARODY", w / 2, h - 12);
+        g.fillStyle = "#9E9E9E"; g.font = "700 9px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.fillText("MADE-UP PEOPLE · PLAY MONEY · NOT ADVICE · A PARODY", w / 2, h - 12);
         if (c.stamp) stamp(g, c.stamp, w / 2 + 10, 200, c.stampC || "#4A148C");
     };
 }

@@ -40,7 +40,7 @@ function desks() {
     if (!W || !W.addDesk) return !!DBG.window;
     if (!DBG.window) { DBG.window = "wallst"; W.addDesk("regulator", { id: "ipoWindow", spot: "counter", r: 1.3, who: WHO.gittel, label: () => (live() && N.NV.on ? "🪟 Window 3 — going public" : null), enabled: () => live() && N.NV.on, action: rt => RO.commission(rt).then(() => saveNow()) }); }
     W.addDesk("regulator", { id: "ipoLawyer", spot: "bench", r: 1.2, who: WHO.lawyer, label: () => (live() && N.NV.on && S.road.audit ? "⚖️ Reb Feivel Lichtig, Esq. — the prospectus" : null), enabled: () => live() && N.NV.on && !!S.road.audit, action: rt => RO.lawyer(rt).then(() => saveNow()) });
-    W.addDesk("exchange", { id: "ipoKessler", x: -3.2, z: 3.4, r: 1.3, who: WHO.uw, label: () => (live() && N.NV.on && (S.road.lawyer || S.listed) ? "🔔 Kessler Brothers — the roadshow + the bell" : null), enabled: () => live() && N.NV.on && !!(S.road.lawyer || S.listed), action: rt => RO.kessler(rt).then(() => saveNow()) });
+    W.addDesk("exchange", { id: "ipoKessler", x: -3.2, z: 3.4, r: 1.3, who: WHO.uw, label: () => (live() && N.NV.on && (S.road.lawyer || S.listed) ? "🔔 Kessler Brothers — sell shares of your shop" : null), enabled: () => live() && N.NV.on && !!(S.road.lawyer || S.listed), action: rt => RO.kessler(rt).then(() => saveNow()) });
     return true;
 }
 // ── the auditor at HER counter (playershops' room hook): only while an audit is booked for this shop ──
@@ -149,14 +149,14 @@ function render(el) {
     let h = `<div class="sk-ph ipo-ph">`;
     if (PV.say) h += `<div class="sk-box"><div class="sk-say">${esc(PV.say)}</div></div>`;
     if (L && L.t && L.state !== "delisted") {
-        h += `<div class="sk-box"><h4>🔔 ${esc(L.t)} — yours</h4><div>${esc(L.price)} a share (offered at ${esc(L.ipo)}) · you hold ${L.own} of 1,000 · the funds still owe you ~${L.left | 0}</div>`;
+        h += `<div class="sk-box"><h4>🔔 ${esc(L.t)} — yours</h4><div>${esc(L.price)} a share (it began at ${esc(L.ipo)}) · you hold ${L.own} of 1,000 · the buyers still owe you ~${L.left | 0}</div>`;
         h += `<div class="sk-btns ipo-wrap">` + [["branch", LINES.mBranch], ["cut", LINES.mCut], ["dividend", LINES.mDiv(100)], ["pump", LINES.mPump], ["hide", LINES.mHide]].map(([k, l]) => `<button class="btn ipo-mv${k === "pump" || k === "hide" ? " ipo-crook" : ""}" data-m="${k}">${PV.pend && PV.pend.m === k ? "Sure? " : ""}${esc(l)}</button>`).join("") + `</div>`;
-        if (L.lockOver) h += `<div class="sk-btns"><button class="btn ipo-sellown">Sell 50 of yours (the funds pay as the shop pays)</button></div>`;
+        if (L.lockOver) h += `<div class="sk-btns"><button class="btn ipo-sellown">Sell 50 of your shares (some coins now, the rest bit by bit)</button></div>`;
         h += `</div>`;
-    } else if (L && L.state === "delisted") h += `<div class="sk-box"><h4>${esc(L.t)}</h4><div>${esc(LINES.delisted[L.why] || "delisted")}</div></div>`;
-    if (m.due > 0) h += `<div class="sk-box"><div>💰 ${m.due} coin${m.due === 1 ? "" : "s"} waiting (escrow, dividends, buy-outs)</div><div class="sk-btns"><button class="btn ipo-collect">Collect</button></div></div>`;
+    } else if (L && L.state === "delisted") h += `<div class="sk-box"><h4>${esc(L.t)}</h4><div>${esc(LINES.delisted[L.why] || "It's off the board.")}</div></div>`;
+    if (m.due > 0) h += `<div class="sk-box"><div>💰 ${m.due} coin${m.due === 1 ? "" : "s"} waiting for you, from shares</div><div class="sk-btns"><button class="btn ipo-collect">Collect</button></div></div>`;
     h += `<div class="sk-box"><h4>📈 Players' shops on the board</h4>`;
-    if (!b.length) h += `<span class="sk-fine">Nobody's gone public yet. Window 3 at the Fairness Commission, Gelt Street.</span>`;
+    if (!b.length) h += `<span class="sk-fine">Nobody sells shares of their shop yet. You can start at window 3 of the Fairness Commission, on Gelt Street.</span>`;
     for (const x of b) {
         const held = ((m.rows || []).find(r => r.t === x.t) || {}).n | 0, pend = PV.pend && PV.pend.t === x.t ? PV.pend : null;
         h += `<div class="sk-row"><span>🔔</span><span class="nm">${esc(x.t)} · ${esc(x.name || x.o + "'s shop")}</span><span>${esc(x.price)}</span>${held ? `<span class="sk-fine">you: ${held}</span>` : ""}</div>`;
@@ -170,13 +170,13 @@ function render(el) {
         if (!PV.pend || PV.pend.t !== t || PV.pend.side !== side || PV.pend.n !== n) { PV.pend = { t, side, n, est: row ? SR.buyCost(row.price, n).paid : 0 }; return again(); }
         PV.pend = null;
         const r = side === "buy" ? await buy(t, n) : await sell(t, n);
-        PV.say = r && r.ok ? `${side === "buy" ? "Bought" : "Sold"} ${r.n || n} ${t} at ${r.price} (${r.paid} coins, fee ${r.fee}).${r.thin ? ` ${LINES.kNo.thin}` : ""}${r.held ? ` ${r.held} of it waits three days on the relay (the Commission reads the tape).` : ""}` : sorry(r);
+        PV.say = r && r.ok ? `${side === "buy" ? "Bought" : "Sold"} ${r.n || n} ${t} at ${r.price} (${r.paid} coins, fee ${r.fee}).${r.thin ? ` ${LINES.kNo.thin}` : ""}${r.held ? ` You get ${r.held} more in three days. The Commission is checking this sale first.` : ""}` : sorry(r);
         await poll(true); again();
     }));
-    el.querySelectorAll(".ipo-mv").forEach(btn => btn.addEventListener("click", async () => { if (!PV.pend || PV.pend.m !== btn.dataset.m) { PV.pend = { m: btn.dataset.m }; return again(); } PV.pend = null; const r = await move(btn.dataset.m, btn.dataset.m === "dividend" ? { coins: 100 } : {}); PV.say = r && r.ok ? "Done. The tape will say what it thinks." : sorry(r); await poll(true); again(); }));
+    el.querySelectorAll(".ipo-mv").forEach(btn => btn.addEventListener("click", async () => { if (!PV.pend || PV.pend.m !== btn.dataset.m) { PV.pend = { m: btn.dataset.m }; return again(); } PV.pend = null; const r = await move(btn.dataset.m, btn.dataset.m === "dividend" ? { coins: 100 } : {}); PV.say = r && r.ok ? "Done. Watch the price to see what people think." : sorry(r); await poll(true); again(); }));
     const c = el.querySelector(".ipo-collect"); if (c) c.addEventListener("click", async () => { c.disabled = true; const r = await collect(); PV.say = r && r.ok ? `+${r.coins} coin${r.coins === 1 ? "" : "s"}.` : "Not now."; await poll(true); again(); });
     const so = el.querySelector(".ipo-sellown"); if (so) so.addEventListener("click", async () => { so.disabled = true; const r = await sell(L.t, 50);          // (a double tap sold a hundred)
-        PV.say = r && r.ok ? `Sold 50 to the funds: ${r.paid} now, ${r.later} as the shop pays.` : sorry(r); await poll(true); again(); });
+        PV.say = r && r.ok ? `Sold 50 shares: ${r.paid} coins now, ${r.later} more bit by bit.` : sorry(r); await poll(true); again(); });
 }
 
 let timer = 0;
