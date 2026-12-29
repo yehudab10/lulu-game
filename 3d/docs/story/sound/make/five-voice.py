@@ -1,0 +1,97 @@
+"""THE LINES OF STORY MODE, SPOKEN: one recording a line of 3d/js/features/fivemin/lines.js. It remembers the words each was made from, so after a change only that line is made again.
+python five-voice.py list [1|2]                 what is missing, changed, or has no line any more (makes nothing)
+python five-voice.py make [1|2] [seeds=3] [batch=4] [only=key,key]     says those (fun-say.py), picks, treats, packs → 3d/assets/fivemin/voice/*.mp3 + js/features/fivemin/voices.js
+python five-voice.py pack [1|2] [only=…]        the same from the takes that are here already (after a change of WHERE, TAKE or loudness)
+python five-voice.py hear out.json [1|2]        reads every packed recording back: words (faster-whisper), loudness, who it is, how fast
+chapter 1: what ch1.js says; 2: all the rest. Run it in the working folder of setup.sh. The takes stay there: five-lines/<key>.<what its words are remembered by>.wav"""
+import sys,os,re,json,glob,subprocess; H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); sys.dont_write_bytecode=True
+import numpy as np,soundfile as sf
+ROOT=os.path.abspath(H+'/../../../../..'); OUT=ROOT+'/3d/assets/fivemin/voice'; JS=ROOT+'/3d/js/features/fivemin/voices.js'; REC=H+'/five-voices.json'; D='five-lines'; SR=24000
+# who speaks with which take (takes/fun/<name>.wav, its words in fun.json; the originals: takes-five/)
+WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5')
+# only for the recording, never on screen: what the machine reads wrong, written the way it's said
+SPELL={}
+# single lines: said (what the machine reads), take (another take of this person), seed (take exactly this one), lu (quieter or louder than the rest), where
+LINE={}
+if os.path.exists(H+'/five-lines.json'): q=json.load(open(H+'/five-lines.json')); SPELL,LINE=q['spell'],q['line']
+def lines(ch): return json.loads(subprocess.run(['node','--no-warnings',H+'/five-lines.mjs']+([ch] if ch else []),check=True,capture_output=True,text=True).stdout)
+def rec(): return json.load(open(REC)) if os.path.exists(REC) else {}
+def said(l):
+    t=LINE.get(l['key'],{}).get('said') or l['text']
+    for a,b in SPELL.items(): t=re.sub(r'\b'+a+r'\b',b,t)
+    if 'said' not in LINE.get(l['key'],{}): t=re.sub(r"\b[A-Z]{2,}\b",lambda m:m[0].lower(),t); t=t[0].upper()+t[1:]; t=re.sub(r'^…\s*','',t); t=re.sub("'([^']+)'",r'"\1"',t) if ", '" in t else t
+    return t[0].upper()+t[1:]
+def where(l):
+    w=LINE.get(l['key'],{}).get('where')
+    if w: return w
+    b,p=l['beat'],l['who']
+    if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'
+    if b in('night','window','street') and p=='bubbe': return 'phone'
+    if b in('night','window') and p in('lulu','ima'): return 'room'
+    if b in('window','street'): return 'street'
+    if b=='garage': return 'garage'
+    if b in('bulb','round'): return 'below'
+    if b in('road','ride','hitch','alone'): return 'car'
+    return 'out'
+def todo(ch,only):
+    R=rec(); return [l for l in lines(ch) if (not only or l['key'] in only) and (only or R.get(l['key'],{}).get('mark')!=l['mark'] or not os.path.exists(f"{OUT}/{l['key']}.mp3"))]
+# ── treating a line ──
+def loud(x):
+    import pyloudnorm as pl
+    try: v=pl.Meter(SR).integrated_loudness(np.pad(x,(0,max(0,int(.45*SR)-len(x)))))
+    except Exception: v=-70
+    return v if np.isfinite(v) else 20*np.log10(np.sqrt((x**2).mean())+1e-9)
+def bp(x,lo,hi,n=2):
+    from scipy.signal import butter,sosfiltfilt
+    s=butter(n,[lo/(SR/2),min(hi,SR/2*.98)/(SR/2)],'band',output='sos'); return sosfiltfilt(s,np.pad(x,2000))[2000:-2000]
+def peak(x,f,g,q=1.2):      # a bump of g dB at f
+    from scipy.signal import lfilter
+    A=10**(g/40); w=2*np.pi*f/SR; a=np.sin(w)/2/q; b=[1+a*A,-2*np.cos(w),1-a*A]; c=[1+a/A,-2*np.cos(w),1-a/A]; return lfilter(np.array(b)/c[0],np.array(c)/c[0],x)
+def limit(x,top=.84):      # the highest peaks give way, 3 ms ahead of time
+    from scipy.ndimage import minimum_filter1d,uniform_filter1d
+    n=int(.003*SR)*2+1; g=np.minimum(1,top/np.maximum(abs(x),1e-9)); return x*uniform_filter1d(minimum_filter1d(g,n*2),n)
+def echo(x,rt,hi,wet,first=.004,seed=4):      # a small room out of noise that dies away; `first`: when its first wall answers
+    from scipy.signal import fftconvolve
+    r=np.random.default_rng(seed); n=int(rt*SR); t=np.arange(n)/SR; h=r.standard_normal(n)*np.exp(-6.9*t/rt); h=bp(np.pad(h,(int(first*SR),0)),160,hi); y=fftconvolve(np.pad(x,(0,len(h))),h)[:len(x)+len(h)]; return np.pad(x,(0,len(h)))+y/np.sqrt((y**2).mean())*np.sqrt((x**2).mean())*wet
+def flat(x,k):      # evens out loud and soft, as a phone does
+    from scipy.ndimage import uniform_filter1d
+    e=np.sqrt(uniform_filter1d(x**2,int(.03*SR)))+1e-4; return x*(e/e.max()+.02)**(-k)
+def treat(x,w,lu=-18.,cut=False):
+    on=np.where(abs(x)>abs(x).max()*.02)[0]; x=x[max(0,on[0]-int(.02*SR)):on[-1]+int((.0 if cut else .1)*SR)].astype(float); x=bp(x,75,11000); a,b=int(.006*SR),int((.012 if cut else .07)*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b)
+    if w in('car','ride'): x=echo(x,.09,3500,.13)
+    elif w=='speaker': x=np.tanh(2.2*flat(bp(x,260,4300),.35)/abs(x).max())/2.2; x=echo(peak(peak(x,900,3),2300,3),.1,3500,.25)
+    elif w=='speaker far': x=echo(x,.45,2600,.9,.02); x=bp(x,260,2600); x=echo(x,.1,3000,.2)
+    elif w=='phone': x=peak(flat(bp(x,320,3500,3),.35),1600,3)
+    elif w=='room': x=echo(x,.28,4500,.14,.007)
+    elif w=='garage': x=echo(x,.55,4200,.24,.009)
+    elif w=='street': x=echo(x,.5,3000,.12,.03)
+    elif w=='below': x=bp(x,180,2300); x=echo(x,1.1,1700,.55,.06)
+    on=np.where(abs(x)>abs(x).max()*.004)[0]; x=x[:on[-1]+1]; b=min(len(x),int((.01 if cut else .03)*SR)); x[-b:]*=np.linspace(1,0,b); x=limit(x*10**((lu-loud(x))/20)); return limit(x*10**((lu-loud(x))/20))
+def pack(L):
+    os.makedirs(OUT,exist_ok=True); R=rec(); heard=json.load(open(D+'/heard.json')) if os.path.exists(D+'/heard.json') else {}
+    for l in L:
+        k=l['key']; o=LINE.get(k,{}); f=f"{D}/{o['file']}" if 'file' in o else f"{D}/{k}.{l['mark']}.wav"
+        if not os.path.exists(f): print('no take for',k); continue
+        x,sr=sf.read(f); assert sr==SR; w=where(l); y=treat(x,w,o.get('lu',-18.),l['text'].endswith('—')); t=f'{D}/_.wav'; sf.write(t,y,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',t,'-ac','1','-ar',str(SR),'-c:a','libmp3lame','-b:a','48k','-map_metadata','-1',f'{OUT}/{k}.mp3'],check=True)
+        h=heard.get(f"{k}.{l['mark']}",{}); R[k]=dict(mark=l['mark'],secs=round(len(y)/SR,2),said=said(l),where=w,seed=h.get('s'))
+    now={l['key'] for l in lines('')}
+    for k in [k for k in R if k not in now]: del R[k]; os.path.exists(f'{OUT}/{k}.mp3') and os.remove(f'{OUT}/{k}.mp3'); print('no such line any more:',k)
+    json.dump(R,open(REC,'w'),indent=0,sort_keys=True); order=[l['key'] for l in lines('') if l['key'] in R]; head=open(JS).read().split('export')[0]
+    open(JS,'w').write(head+'export const VOICES = {\n'+''.join(f'    {json.dumps(k) if "-" in k else k}: ["{R[k]["mark"]}", {R[k]["secs"]}],\n' for k in order)+'};\n'); print(len(order),'recordings,',round(sum(os.path.getsize(f'{OUT}/{k}.mp3') for k in order)/1024),'KB,',round(sum(R[k]['secs'] for k in order)),'s')
+if __name__=='__main__':
+    c=sys.argv[1]; ch=next((a for a in sys.argv[2:] if a in('1','2')),''); opt=dict(a.split('=',1) for a in sys.argv[2:] if '=' in a); only=set(opt['only'].split(',')) if 'only' in opt else None
+    if c=='list':
+        R=rec(); L=lines(ch); T=todo(ch,None); print(len(L),'lines,',len(T),'to make:',' '.join(l['key']+('' if l['key'] not in R else '*') for l in T),'(* its words have changed)'); gone=set(R)-{l['key'] for l in lines('')}; gone and print('no line any more:',*gone)
+    if c=='make':
+        L=todo(ch,only); os.makedirs(D,exist_ok=True); J=[dict(name=f"{l['key']}.{l['mark']}",voice=LINE.get(l['key'],{}).get('take') or WHO[l['who']],text=re.sub('…','',l['text']),said=said(l)) for l in L if 'file' not in LINE.get(l['key'],{})]; json.dump(J,open(D+'/jobs.json','w'),ensure_ascii=False,indent=0)
+        if J: subprocess.run([sys.executable,H+'/fun-say.py','lines',D+'/jobs.json',D,f"seeds={opt.get('seeds',3)}",f"batch={opt.get('batch',4)}"],check=True)
+        pack(L)
+    if c=='pack': pack([l for l in lines(ch) if not only or l['key'] in only])
+    if c=='hear':
+        from faster_whisper import WhisperModel; import librosa; W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=2); O=[]; n=lambda s:re.sub(r"[^a-z0-9' ]",'',re.sub('[-—]',' ',s.lower())).split()
+        for l in lines(ch):
+            f=f"{OUT}/{l['key']}.mp3"
+            if not os.path.exists(f): print('NONE',l['key']); continue
+            x,_=librosa.load(f,sr=SR); h=' '.join(s.text for s in W.transcribe(np.pad(librosa.resample(x,orig_sr=SR,target_sr=16000),4000),language='en',condition_on_previous_text=False)[0]).strip(); O.append(dict(key=l['key'],who=l['who'],text=l['text'],heard=h,same=n(h)==n(l['text']),lufs=round(loud(x),1),secs=round(len(x)/SR,2)))
+            if not O[-1]['same']: print(f"{l['key']:12} {l['who']:8} {l['text']}  →  {h}",flush=True)
+        json.dump(O,open(sys.argv[2],'w'),ensure_ascii=False,indent=0); print(sum(o['same'] for o in O),'of',len(O),'word for word; loudness',min(o['lufs'] for o in O),'to',max(o['lufs'] for o in O))
