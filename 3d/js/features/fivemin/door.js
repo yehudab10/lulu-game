@@ -1,12 +1,11 @@
 // features/fivemin/door.js — THE REGULAR GAME'S ONE DOOR TO STORY MODE (engine.md 3): the switch, the second button on the title, the ledger, and what she brings home. The one file of this folder
-// the regular game imports (scripts/pack.js stops at any other), so it stands on its own: core only, nothing from its neighbors. They read the switch, the coins and the ledger from here (data.js, purse.js).
+// the regular game imports (scripts/pack.js stops at any other), so it stands on its own: core and switch.js, nothing else from its neighbors. They read the switch, the coins and the ledger from here (data.js, purse.js).
 import { ctx, on, addMenuItem } from "../../core/ctx.js";
 import { TILE_FIRST } from "../../core/screens.js";
 import { shared, ownSave, flushShared, saveNow } from "../../core/save.js";
+import { SWITCH, open } from "./switch.js";
+export { SWITCH, open };
 
-/** THE SWITCH: off until the owner has played it. `?storymode=1` opens it for one page (the public word: what the story is called is a secret until the end of chapter 3, so no address, title, loading text or card may say it). */
-export const SWITCH = false;
-export function open() { const q = new URLSearchParams(location.search).get("storymode"); return SWITCH ? q !== "0" : q === "1"; }
 /** The coins of the story, beat by beat: what each one is worth, by its number. A coin pays ONCE per saved game, whoever plays the chapter how often (golden rule 5): the ledger holds
  *  numbers, and only numbers that stand here count. Take none away and move none once players have it; new ones go at the end. */
 const row = (n, v = 1) => Array(n).fill(v);
