@@ -88,6 +88,18 @@ Nothing here has been heard by its maker. It was measured. If something sounds w
 | out | `E.door()`, then `E.at("street")` |
 | the garage | `E.at("garage")`, `E.umbrella(true)` while it's over the crate, `E.slide()` as it goes onto the trunk, `E.strap()` twice, `E.carDoor()` |
 
+The scenes don't call these themselves: they say `cue("dish.brake")` and `ears.js` knows the rest (table `IS`). What the later ones are:
+
+| cue | what's heard |
+|---|---|
+| `dish.street` | nothing to do, the bed belongs to the place `"dish"`: air, leaves, a sprinkler three lawns down |
+| `dish.brake` `dish.coin` (0…8) `dish.give` `dish.door` `dish.earring` | she has stopped: a last bit of gravel and the hand brake; the same rising coins as in 1.1; glass into two hands; Bubbe's door in a hurry; a pearl, almost nothing |
+| `home.light` | the **lighthouse** going over her ceiling, 2.3 s: a breath, no switch |
+| `home.nolight` | the third time it **doesn't** come: rain and house step back for 2.2 s and leave the clock |
+| `home.doorshut` `home.carkey` (metres) `home.beams` | the front door falls shut; the key in her hand and the car answering from over there, twice, no beep; one relay |
+| `garage.lift` `garage.shuffle` `garage.setdown` `garage.trunk` | the big box with the glass in it: up, a hand's width over concrete, down; and it comes to lie on the trunk and the car goes down on its springs (there's no lid) |
+| `kitchen.*` | the first of them turns the place into `"kitchen"`: fridge a little nearer, clock, rain far off. `stove` is knob, sparks and a small flame that burns on until the scene ends (or `E.stove(false)`). `spoon` has four takes |
+
 ## Mirel's tune
 
 Long, short, short, six times, and a long one. It begins and ends on A flat, the lower of the horn's two notes. It's there once, when the windows of Midwood light up: each window its bit. Slower light, slower tune; quicker than one can hear it doesn't go. The notes are `X.TUNE` (MIDI, length), if somebody wants to hum it later: then it's already known.

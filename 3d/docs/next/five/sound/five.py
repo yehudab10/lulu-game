@@ -164,13 +164,43 @@ def ringnight():      # on the night table: it buzzes on the wood, and then it r
 def frontdoor(): return tail(at_(1.3,(nrm(blow(637863,4.9,5.3,.12,250,5000,.7)),0,-5),(nrm(fade(speed(bp(f(557378,3.3,4.1),180,4200),.8),.05,.2)),.16,-6)),hall,.18,.3)
 def slide(): return [tail(fade(speed(bp(f(792375,a,a+n),110,5200),1.),.04,.25),hall,.16,.2) for a,n in((.10,1.12),(1.58,1.1))]
 def slippers(): return [fade((lambda x: unit(x)*np.hanning(len(x)))(bp(f(701647,a,a+.3)[:S(.28)],200,3000)),.02,.08)+1.4*np.pad(thud(120,.15,40,60,.2),(S(.05),S(.08)))[:S(.28)] for a in(3.1,5.9,8.9)]
+# ═══ 6 · BUBBE'S STREET, THE GARAGE, IMA'S KITCHEN ═══
+def streetday(L=12.):      # nobody about: air, leaves, somebody's sprinkler three lawns down
+    return .9*rec(481964,8,L,130,3200,k=.5)+.30*rec(801335,16,L,700,5200,k=.3)+.35*rec(481964,22,L,900,6000,k=.6)
+def brakesoft():      # it's called when she has stopped: the last bit of gravel, the car sits down, and the hand brake
+    x=bp(f(521766,4,4.6),400,4200); return tail(at_(1.2,(nrm(x)*np.interp(T(.6)[:len(x)],[0,.05,.35,.5],[.2,.7,.2,0]),0,-6),(thud(92,.22,20,70,.1),.12,-14),(nrm(cut(439251,1.32,.55,170,4200,.95,.02,.15)),.42,0)),yard,.10,.2)
+def dishgive(): return tail(at_(.9,(nrm(cut(238421,1.85,.75,280,6500,1.,.03,.3)),0,0),(modes(((1180,1.,16),(2630,.5,22),(4100,.2,30)),.4),.16,-9)),yard,.10,.15)
+def doorhurry(): return tail(at_(1.3,(nrm(cut(361476,.62,.42,140,5200,1.05,.004,.15)),0,-5),(nrm(cut(232931,.5,.5,80,3400,1.05,.01,.25)),.52,0)),yard,.18,.25)
+def earring(): return fade(at_(.35,(nrm(cut(660549,.72,.22,1800,9000,.9,.02,.10)),0,-7),(modes(((3150,1.,70),(5240,.5,90)),.12),.06,0),(modes(((2870,1.,80),(4900,.4,95)),.1),.17,-5)),.004,.1)
+def lightpass():      # light makes no sound. This is only the room holding its breath a little as it goes over the ceiling
+    n=2.7; t=T(n); e=np.sin(np.pi*np.clip(t/2.4,0,1))**2; return fade((.8*noi(n,120,420,90)+.35*noi(n,420,1500,91)*e+.9*unit(np.sin(2*np.pi*(82*t-1.5*t*t))))*e,.05,.3)
+def doorfall(): return tail(at_(1.2,(nrm(cut(232931,.5,.6,60,3000,.92,.006,.3)),0,0),(nrm(cut(398752,.29,.3,150,4200,.95,.003,.15)),.02,-6),(thud(66,.4,13,71,.2),.02,-3)),hall,.22,.4)
+def keyfob(): return at_(.3,(nrm(cut(764658,.80,.10,700,7000,1.,.004,.05)),0,-9),(nrm(cut(764658,.93,.12,500,7500,1.,.003,.06)),.09,0))
+def carunlock():      # and the car says where it is: four locks at once, twice
+    x=nrm(blow(68142,.4,.6,.13,110,3200,1.,.07)); return tail(at_(.6,(x,0,0),(x,.19,-3),(thud(96,.12,40,72,.2),0,-6)),yard,.25,.3)
+def relay(): return fade(at_(.25,(nrm(cut(384701,.015,.15,400,6000,1.05,.002,.08)),0,0),(nrm(cut(384701,.22,.12,400,5000,1.1,.004,.08)),.10,-10)),.002,.06)
+def boxlift(): return tail(at_(.9,(nrm(cut(864763,.35,.6,160,4600,.95,.05,.25)),0,0),(nrm(cut(465451,7.5,.5,120,3800,1.,.08,.2)),.12,-4),(modes(((620,1.,9),(1688,.5,13)),.5),.22,-20)),hall,.12,.15)
+def boxdown(): return tail(at_(.9,(nrm(blow(465451,8.3,8.8,.35,70,3600,.85,.18)),0,0),(thud(70,.35,17,73,.2),0,0),(modes(((620,1.,9),(1688,.5,12)),.6),.02,-28)),hall,.16,.25)
+def boxshuffle(): return [tail((lambda x: fade(x*np.interp(np.linspace(0,1,len(x)),[0,.25,.7,1],[.2,1,.7,0]),.02,.1))(speed(bp(f(864763,a,a+.42),130,4600),.9)),hall,.12,.12) for a in(5.6,10.2,15.0)]
+def boxtrunk():      # all of it comes to lie on the car: tin, then springs
+    sp=lambda h,n: fade(np.sin(2*np.pi*(h*T(n)+h*.05*np.sin(2*np.pi*3*T(n))))*np.exp(-T(n)*7),.03,.1); return tail(at_(1.2,(nrm(blow(465450,3.3,3.6,.3,80,3400,.8,.15)),0,-2),(thud(58,.5,10,74,.2),0,0),(modes(((172,1.,13),(291,.7,16),(468,.45,20),(890,.2,28)),.5),.005,-11),(nrm(cut(820118,4.35,.35,500,3400,.75,.05,.18)),.16,-17),(modes(((620,1.,7),(1688,.5,10)),.7),.03,-26)),hall,.14,.25)
+def shoulder(): return [fade((lambda x: unit(x)*np.hanning(len(x)))(bp(f(701647,a,a+.36),180,2600)),.03,.12) for a in(5.4,10.1)]
+def stovelight():      # the knob, the sparks, and it takes
+    return tail(at_(3.6,(nrm(cut(183994,1.42,.10,300,5000,.8,.004,.05)),0,-7),((lambda x: nrm(np.tanh(x/np.max(np.abs(x))*5)))(cut(262582,.10,3.3,130,4600,1.,.02,1.6)),.22,0)),hall,.10,.15)
+def stoveburns(L=6.): return rec(569332,5,L,120,3200,k=.3)
+def chairout():      # two short tries, lifted more than pushed
+    return tail(at_(1.45,(nrm(cut(325278,13.55,.42,110,3200,.95,.06,.16)),0,0),(nrm(cut(325278,16.1,.34,110,3000,.92,.06,.16)),.66,-3),(thud(128,.12,36,75,.3),1.16,-7)),hall,.12,.18)
+def bowldown(): return tail(at_(.7,(nrm(blow(218335,2.1,2.5,.35,120,4800,.95,.2)),0,0),(thud(118,.15,34,76,.2),0,-6)),hall,.10,.18)
+def spoon(): return [tail(at_(.55,(nrm(blow(235573,a,b,.16,500,6500,k,.10)),0,0),(nrm(blow(524221,.0,3.,.10,350,3500,1.1,.05)),.24+.03*j,-9 if j%2 else -13)),hall,.08,.12) for j,(a,b,k) in enumerate(((.4,.62,.92),(3.5,3.75,.96),(5.25,5.45,.90),(8.55,8.8,.94)))]
 # name: (what, LUFS in the file, a loop?, kbit)
 E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
  'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
  'pull':(pull,-23,0,48),'slip':(slip,-23,0,48),'creak':(creak,-26,0,48),'pulley':(pulley,-30,0,40),'knock':(knock,-19,0,48),'kick':(kick,-18,0,48),'glass':(glass,-29,0,48),'hook':(hook,-23,0,48),'strap':(strap,-24,0,48),'gull-call':(gullcall,-23,0,48),'gull-wings':(gullwings,-26,0,40),'gull-sits':(gullsits,-30,0,40),'her-room':(herroom,-30,1,40),'in-bulb':(inbulb,-20,0,48),'ember':(ember,-33,1,40),
  'bulb-unscrew':(unscrew,-25,0,48),'bulb-old-down':(olddown,-24,0,40),'bulb-seat':(seated,-22,0,40),'bulb-push':(push,-23,0,40),'bulb-wrong':(wrong,-25,0,48),'bulb-turn':(turning,-25,0,48),'bulb-click':(click,-17,0,56),'lamp-on':(lampon,-27,0,48),'lamp-hum':(hum,-34,1,40),'lamp-turn':(turn,-24,1,48),'lamp-joint':(joint,-24,0,40),'motor-catch':(motorcatch,-23,0,48),'motor':(motor,-25,1,48),'van-start':(van,-29,0,40),'horn-far':(hornfar,-24,0,48),'horn-van':(hornvan,-23,0,48),'window':(windows,-26,0,48),
  'tires-dry':(tiresdry,-26,1,48),'radio':(goodradio,-26,1,56),'coin':(coin,-24,0,56),'coin-row':(rowall,-25,0,56),'ring-car':(ringcar,-24,0,48),'hang-up':(hangup,-27,0,40),'line':(line,-35,1,40),'laundry':(laundry,-27,1,48),'foil':(foil,-27,0,48),
- 'room-night':(roomnight,-37,1,40),'clock':(clock,-36,1,40),'stair':(stair,-27,0,48),'stair-third':(thirdstair,-23,0,48),'ring-night':(ringnight,-23,0,48),'front-door':(frontdoor,-25,0,40),'crate-slide':(slide,-24,0,48),'slippers':(slippers,-31,0,40)}
+ 'room-night':(roomnight,-37,1,40),'clock':(clock,-36,1,40),'stair':(stair,-27,0,48),'stair-third':(thirdstair,-23,0,48),'ring-night':(ringnight,-23,0,48),'front-door':(frontdoor,-25,0,40),'crate-slide':(slide,-24,0,48),'slippers':(slippers,-31,0,40),
+ 'street-day':(streetday,-36,1,48),'brake-soft':(brakesoft,-28,0,40),'dish-give':(dishgive,-27,0,48),'door-hurry':(doorhurry,-25,0,48),'earring':(earring,-37,0,40),'light-pass':(lightpass,-36,0,40),'door-fall':(doorfall,-22,0,48),'key-fob':(keyfob,-31,0,40),'car-unlock':(carunlock,-25,0,40),'relay':(relay,-34,0,40),
+ 'box-lift':(boxlift,-26,0,48),'box-down':(boxdown,-22,0,48),'box-shuffle':(boxshuffle,-28,0,40),'box-trunk':(boxtrunk,-20,0,48),'shoulder':(shoulder,-36,0,40),'stove-light':(stovelight,-28,0,48),'stove':(stoveburns,-38,1,40),'chair-out':(chairout,-29,0,48),'bowl':(bowldown,-28,0,48),'spoon':(spoon,-33,0,48)}
 if __name__=='__main__':
     d=_a[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
     for n in _a[2:] or list(E):
