@@ -2,7 +2,8 @@
 // One thing pulls the next: a car leaves, a coin lies there, a truck loses more of them, a man with four hundred guests. No list, no arrow, no reminder; no road is closed. She can turn round at any moment (bench.near, asked in ch3.js), and nothing here says so.
 // It plays in 2.6's street (parking.js) as its guest, like the bench. The things: drkit.js · parked cars: drrows.js · lines something drives along: drrail.js · on foot: drwalk.js.
 import * as THREE from "three";
-import { ctx, on } from "../../core/ctx.js";
+import { ctx, on, hook } from "../../core/ctx.js";
+import { COIN_U } from "../../core/coin.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
@@ -118,7 +119,7 @@ function people(dt, s, me) {
     if (N.win) { N.win.look(Math.abs(me.x - DR.gate[0]) < 22 ? ctx.car.obj : null); N.win.update(dt, { talk: s === "driveway" }); }
     if (N.getz) { N.getz.update(dt, { walk: walks(N.getz, dt), talk: s === "getz" }); } if (N.acc) { const a = N.acc, k = tempo(); if (a.on) { N.beat = (N.beat || 0) + dt * k / TUNE.BEAT; plays(); a.f.squeeze = 0.5 + 0.5 * Math.sin(N.beat * Math.PI / 2); } a.f.update(dt, a.on ? { sit: true, talk: s === "accordion" } : { walk: walks(a.f, dt) }); }
     if (N.cooks) for (const f of N.cooks) f.update(dt, { walk: walks(f, dt), talk: s === "cook" && f === N.cooks[0] });
-    N.wash.forEach(q => { const o = q.g, dx = me.x - o.position.x, dz = me.z - o.position.z; if (Math.hypot(dx, dz) > 14 && N.t % 0.2 > dt * 1.5) return; const c = Math.cos(o.rotation.y), k = Math.sin(o.rotation.y), hit = q.tick(dt, { x: dx * c - dz * k, z: dx * k + dz * c, v: me.v }); if (hit) { cue("drive.sheets", () => { }); once("sheets", () => says("notsheets")); } });
+    N.wash.forEach(q => { const o = q.g, dx = me.x - o.position.x, dz = me.z - o.position.z; if (Math.hypot(dx, dz) > 14 && N.t % 0.2 > dt * 1.5) return; const c = Math.cos(o.rotation.y), k = Math.sin(o.rotation.y), hit = q.tick(dt, { x: dx * c - dz * k, z: dx * k + dz * c, v: me.v }); if (hit) cue("drive.sheets", () => { }); if (hit || N.walk && me.x > -209.6 && me.x < -196 && Math.abs(me.z - 14.5) < 6) once("sheets", () => talk.aside("notsheets")); });          // (she sees her coming over the wall)
 }
 /** One step along a way. → metres a second */
 function walks(f, dt) { const g = f.go; if (!g) return 0; const o = f.obj, w = g.way[0], dx = w[0] - o.position.x, dz = w[1] - o.position.z, d = Math.hypot(dx, dz), s = Math.min(d, g.v * dt); if (d > 1e-3) { o.position.x += dx / d * s; o.position.z += dz / d * s; o.rotation.y += wrap(Math.atan2(dx, dz) - o.rotation.y) * tau(dt, 9); } if (d < 0.07) g.way.shift(); if (!g.way.length) { f.go = null; if (g.face != null) o.rotation.y = g.face; g.res(); } return g.v; }
@@ -143,7 +144,7 @@ const PHASE = {
         if (N.hold) return; if (N.walk.x > -213 && !N.by) once("there", () => stands());
         const w = N.walk, d = doorAt(), near = Math.hypot(w.x - d[0], w.z - d[1]) < 1.9; N.ask = near && w.moved > 1.2 ? [p.x, 0.9, p.z] : null; if (N.ask && (pressed() || N.want && w.v > 0)) return inside(); if (w.v || w.still < 0.1) N.idle = 0; else N.idle += dt;
         if (w.hop < 0 && Math.abs(w.x + 210.3) < 0.75 && Math.abs(w.z - 15.35) < 1.8 && Math.abs(Math.sin(w.h)) > 0.4 && w.v > 1) w.hop = 0;
-        if (N.first && me.x < -212 && N.idle > 20 || N.first && N.idle > 26) once("by", () => by()); if (w.x > -183 && w.x < -158 && w.z > -46 && w.z < 42 && !N.by) once("hole", () => { stands(); shows(); });
+        if (N.first && me.x < -212 && N.idle > 20 || N.first && N.idle > 26) once("by", () => by()); if (w.x > -183 && w.x < -158 && w.z > -46 && w.z < 42 && !N.by && (!talk.speaking() || w.x > -172.5)) once("hole", () => { stands(); shows(); });
         if (N.truck.leaving) lost(dt, me); if (N.truck.off && Math.hypot(w.x - DR.stop[0], w.z - DR.stop[1]) < 13) N.caught = true;
     },
     out(dt, p) { if (N.rs >= N.rail_.len - 0.02) { N.rail_ = null; go("after"); } },
@@ -197,17 +198,19 @@ function coins(dt, me) {
 function tone(m, len = 0.35, vol = 0.05) { try { const ac = A.sharedAudio(); if (!ac || ac.state !== "running") return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = "triangle"; o.frequency.value = TUNE.hz(m + 12); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len); o.connect(g).connect(A.sharedOut() || ac.destination); o.start(t); o.stop(t + len); } catch (e) { /* no sound, then */ } }
 
 // ── Getz's truck ──
-function truckOn(pts, v0 = 0) { const t = N.truck; t.rail = new Rail(pts); t.s = 0; t.v = v0; t.g.visible = true; t.off = false; const q = t.rail.at(0, {}); t.g.position.set(q.x, 0, q.z); t.g.rotation.y = q.h; }
+function truckOn(pts, v0 = 0) { const t = N.truck; t.rail = new Rail(pts); t.s = 0; t.v = v0; t.g.visible = true; t.off = false; t.waits = false; const q = t.rail.at(0, {}); t.g.position.set(q.x, 0, q.z); t.g.rotation.y = q.h; }
 /** Double-parked on East 8th, the motor running: from the yards one sees him stand there. */
 function stands() { const t = N.truck; if (t.waits) return; truckOn([[-166.7, -13], [-166.7, 0], DR.hole, [-166.7, 40], [-166.7, 70], [-166.75, 120], DR.stop]); t.s = DR.waits + 13; t.hole = DR.hole[1] + 13; t.waits = true; t.g.position.z = DR.waits; t.door = 0.05; }
 /** WHERE THE COINS COME FROM. Nothing else happens meanwhile: from behind, so close that nobody can miss it, he pulls out, through the hole, the door flies open, eight of them jump out, and he drives on. */
 function shows() {
-    const t = N.truck, q = t.rail.at(t.hole, {}), fx = Math.sin(q.h), fz = Math.cos(q.h), at = (f, l, y) => [q.x + fx * f - fz * l, y, q.z + fz * f + fx * l]; t.show = 0; t.waits = false; if (!t.passes) cue("drive.truck", () => { });
+    const t = N.truck, q = t.rail.at(t.hole, {}), fx = Math.sin(q.h), fz = Math.cos(q.h), side = t.passes ? -2.6 : 0, at = (f, l, y) => { if (l > 0.5) l += side; return [q.x + fx * f - fz * l, y, q.z + fz * f + fx * l]; };          // (he comes past her: there the cars stand on his right, and we stand in the middle of the road)
+    t.show = 0; t.waits = false; talk.drop("notsheets"); talk.quiet(true);          // (nothing else now, not even a word)
+    if (!t.passes) cue("drive.truck", () => { });
     N.shots = { ...SHOTS, hole: { t: [at(-14.5, 0.9, 2.0), at(-3, -0.1, 1.45), 42], w: [at(-13.2, 0.6, 1.9), at(-3, 0, 1.25), 34], to: { t: [at(-9.5, 1.3, 1.9), at(3.5, -0.1, 1.2), 44], w: [at(-9.5, 1.5, 1.8), at(3.5, 0, 1.1), 33] }, sec: 3.8 } };
     N.hold = true; film("hole"); const w = N.walk; if (w && !N.by && w.x < -173.5 && Math.abs(w.z - 10) < 7) w.way = { pts: [[-172.6, Math.max(9.5, Math.min(12, w.z))]], v: 3.4, then: () => { w.h = 0.5; } }; if (w) w.L.look(t.g);
 }
 /** Over: she has seen it. */
-function shown() { const t = N.truck, w = N.walk; t.show = null; t.leaving = true; N.hold = false; film(null); back(); if (w) { const g = t.g.position; w.way = null; w.L.look(null); if (!N.by && w.x < -170 && w.x > -184 && Math.abs(w.z - 10) < 7) { w.x = -170.2; w.z = 10.4; }          // (a step out onto the street, between two parked cars: from there one sees him drive off)
+function shown() { const t = N.truck, w = N.walk; t.show = null; t.leaving = true; N.hold = false; talk.quiet(false); film(null); back(); if (w) { const g = t.g.position; w.way = null; w.L.look(null); if (!N.by && w.x < -170 && w.x > -184 && Math.abs(w.z - 10) < 7) { w.x = -170.2; w.z = 10.4; }          // (a step out onto the street, between two parked cars: from there one sees him drive off)
     w.h = w.cy = Math.atan2(g.x - w.x, g.z - w.z); w.fresh = true; w.own = 1.2; }
     else { const z = Math.max(DR.stop[1] - (t.rail.len - t.s), Math.max(46, K.at({}).z) + DR.gap); t.s = t.rail.len - (DR.stop[1] - z); N.seen = true; } }          // (she's in the car already: he's in front of her when we see her again)
 /** How fast he drives. As long as she's on foot she sees him get away, and farther than the middle of the block he doesn't come; there he stands till she has a car. Then he's in front of her, as fast as she is, and she never quite has him. */
@@ -317,8 +320,9 @@ const SHOTS = {
     door: { t: [[109.6, 2.3, -52.6], [117.5, 1.4, -61.5], 60], w: [[111.4, 2.0, -55.2], [119.2, 1.45, -64], 44] },
 };
 function look(dt, cam) { if (!N) return; if (N.film) B.picture(N, dt, cam); else if (N.walk) N.walk.look(dt, cam); N.rows.draw(cam); }
+hook("prerender", (dt, cam) => { if (!N || !N.film && !N.walk) return; const w = N.walk, c = cam || ctx.camera, to = N.film || !w ? 0.9 : Math.max(0.9, Math.hypot(c.position.x - wx(w.x, w.z), c.position.z - wz(w.x, w.z)) - 1.6); COIN_U.uCoinNear.value.set(to * 0.5, to); }, -60);          // (a coin close to the lens dissolves, core/coin.js, as far as her CAR goes: that stands round the corner, and here the coins are what one is to see)
 function dispose() {
-    const n = N; if (!n) return; film(null); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut || []) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; if (n.truck) n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
+    const n = N; if (!n) return; film(null); talk.quiet(false); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut || []) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; if (n.truck) n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
 
 // ── for the script ──
 const enter = (id, f) => () => { if (!N) take(id); if (N.setup) N.setup(); N.scene = id; if (f) return f(); };
@@ -337,7 +341,7 @@ export const ACT = {
         N.each = () => { const u = N.t - t0, k = ease((u - 0.55) / 0.75), up = Math.sin(Math.PI * cl((u - 0.55) / 0.75)) * 0.07, off = ease((u - 1.55) / 0.5); t.position.set(at.x - 0.34 * (1 - k), at.y + 0.17 * (1 - k) + up, at.z + 0.05 * (1 - k)); t.rotation.set(0, turn, u > 1.4 && u < 6 ? 0.035 * (Math.floor(u * 4) % 2 ? 1 : -1) * Math.exp(-3 * ((u * 4) % 1)) : 0); N.wind = DR.timer * ease(u / 0.95);
             t.updateWorldMatrix(true, false); _v.set(0.055, 0.10, -0.03).applyMatrix4(t.matrixWorld); g.hand = Object.assign(h, { x: _v.x, y: _v.y, z: _v.z, w: 1 - off, left: false, g: 0.45 });
             if (u > 1.28 && !N.set_) { N.set_ = true; rumble(0.08, 0.2, 50); } if (u > 2.2) { N.each = null; g.hand = null; N.wind = null; N.set_ = false; t.position.copy(at); stand(g, -168.35, 217.3, Q90); pose(g, "stand"); } };
-    }, drface: () => { const up = ctx.camera.aspect < 1 && !N.w; film(up ? "over" : "talk", N.film === "bite" && !up ? 0.8 : 0);          // (from anywhere else a cut: the way there goes through his head)
+    }, drface: () => { const up = ctx.camera.aspect < 1; film(up && !N.w ? "over" : "talk", N.film === "bite" && !up ? 0.8 : 0);          // (from anywhere else a cut: the way there goes through his head)
         N.L.look(face(N.getz)); },
     drmusician: async () => { const a = N.acc = { f: who("accordion") }; stand(a.f, -165.3, 225.6, Math.PI); film("load"); await goes(a.f, [[-164.6, 221.4], [-164.7, 216.6]], 2.1, -Q90); rides(); cue("drive.seat", () => A.sfxCarDoor("shut")); },
     drload: i => carries(i), drcarry: () => carries(3), drshut: async () => { const g = N.getz; N.L.look(null); await goes(g, [[-168.9, 218.6], [-168.9, 220.2]], 1.4, Math.PI); g.look(face(N.L)); },
