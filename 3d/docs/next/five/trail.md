@@ -52,10 +52,10 @@
 - *None:* `walkedpast` MIREL: "You walked right past them."
 - `thecoins` LULU: "The coins. The COINS. That's YOU?"
 - `shhsleeping` MIREL: "Shh. People are sleeping."
-- `everynight` LULU *(whispers)*: "Every NIGHT?"
+- `everynight` LULU *(whispers)*: "Every night?"
 - `notfriday` MIREL: "Not Friday night."
 - *Late:* `youjustleft` LULU: "You just LEFT!" / `foldedit` MIREL: "I folded the blanket."
-- *With / back:* `leftanote` LULU: "You left a NOTE." / `supposedup` MIREL: "You weren't supposed to be up."
+- *With / back:* `leftanote` LULU: "You left a note." / `supposedup` MIREL: "You weren't supposed to be up."
 - *Any picked up:* `wantback` LULU: "Do you want them back?"
 - `thisstreet` MIREL: "This street's for you. I wanted to see where the car sleeps."
 - `havework` MIREL: "Come, I have work. You push. My hands are cold."
@@ -72,7 +72,7 @@
 
 *The street sweeper comes toward them, orange lamp turning. In front of each coin he lifts the brush, and behind it he puts it down again. He lifts two fingers. So does Mirel.*
 
-- `thesweeper` LULU: "He KNOWS?"
+- `thesweeper` LULU: "He knows?"
 - `liftsbrush` MIREL: "He lifts the brush. Very nice man."
 - `neverasked` MIREL: "He never asked."
 
@@ -93,7 +93,7 @@
 
 *✋ The cart wants to roll off, slowly; a touch now and then keeps it, and if nobody does, one hears it: squeak. Mirel goes up the steps. She puts the coin down. She straightens up. Her hand goes up to the door.*
 
-*It stays there. Five seconds. One can whisper (✋* `goon` LULU: "Go ON."*), ring the cart, kick it; nothing lights up in there.*
+*It stays there. One can whisper (✋* `goon` LULU: "Go ON."*), ring the cart, kick it; nothing lights up in there.*
 
 *The hand comes down. She comes back.*
 
@@ -142,7 +142,7 @@
 *✋ Run. The squeak turns into one long note, coins bounce out over the flap.*
 
 - `yourerunning` LULU: "You're RUNNING!"
-- `imworking` MIREL: "I'm WORKING!"
+- `imworking` MIREL: "I'm working!"
 
 **If nothing:** Mirel gives the cart a shove from below, it rolls, and Lulu has to go after it.
 
@@ -151,7 +151,7 @@
 *Ocean Parkway, empty, all its lamps on. From here it goes down, to the highway and the sea.*
 
 - `getin` MIREL: "Get in."
-- `inthecart` LULU: "In the CART?"
+- `inthecart` LULU: "In the cart?"
 - `istandback` MIREL: "I stand on the back. You lean."
 
 *✋ Lulu sits in front in the gold, feet over the flap, slippers on. Mirel on the bar behind her, one push with the foot. The lamps come faster.*
@@ -159,7 +159,7 @@
 ***Hands.*** *Lean, one side and the other (stick, thumb, or the phone itself, if that's on). The cart goes in long curves over all the lanes; lean well and it's on two wheels. Coins fly out in the bends and lie down behind them.*
 
 - *First bend:* `leannow` MIREL: "Lean! …The OTHER way!"
-- *On the oncoming side:* `wrongside` LULU: "We're on the wrong SIDE!" / `thetwos` MIREL: "That's where I put the twos!"
+- *On the oncoming side:* `wrongside` LULU: "We're on the wrong side!" / `thetwos` MIREL: "That's where I put the twos!"
 
 *Full speed. A traffic light, red. Mirel puts her heel down. The cart stops exactly at the white line. Nobody anywhere. Quiet.*
 
@@ -293,8 +293,8 @@
 
 - `lastcar` LULU: "The last car. That was my Zaidy."
 - `showingoff` MIREL: "He drove very nicely. He was showing off."
-- `ifyougotin` LULU: "If YOU got in…"
-- `goodseat` MIREL: "It was a good seat. You're from it."
+- `ifyougotin` LULU: "If you got in…"
+- `goodseat` MIREL: "It was a good seat." *(She looks at Lulu, from the slippers up.)* `lookwhatcame` MIREL: "Look what came of it."
 
 **If nothing:** *while cars are still on the road, the young hand brings the light back by itself, and they all get through. Afterwards whoever does nothing has let go; that's one of the three, not a mistake.*
 
@@ -313,7 +313,7 @@
 *Second: rooftops, very small. Midwood.*
 - `theysawyou` LULU: "Did they see you?"
 - `wheresmirel` MIREL: "Somebody says, 'Where's Mirel?' And Ettie says, 'Buffalo.'"
-- `whybuffalo` LULU: "Why BUFFALO?"
+- `whybuffalo` LULU: "Why Buffalo?"
 - `parentsthere` MIREL: "My parents were in Buffalo."
 
 *She's wiping a place that has been clean for a while.*
@@ -338,7 +338,7 @@
 
 *She folds the rag.*
 - `dontyoucome` MIREL: "If it happens again, don't you come for me."
-- `whynotme` LULU: "What? Why NOT?"
+- `whynotme` LULU: "What? Why not?"
 - `anybodycansend` MIREL: "Anybody can send a girl with a car."
 - `wantthem` MIREL: "I want THEM."
 
@@ -383,6 +383,11 @@
 **If somebody writes nothing.** After 15 s Mirel takes the handle and lays a straight row, and another, and a third. Touch anything, and the cart is the player's. If not: three rows, he drives straight through them, ding, eight times, and looks up all the same. `justrows` in 5.6. The purse is offered to everybody.
 
 **Hands that can't draw.** With the "press once" setting: tap a place, and she draws a line to it; tap where she stands, and the flap shuts.
+
+**Whose coins, and where they go** (golden rule 5, coins never repeat):
+- **Lulu's own, up to eight:** each one she lays leaves her purse, really and for good, in the regular game too. Nothing pays them back, not the man, not chapter 6. If she has fewer than eight, she can lay as many as she has; with an empty purse there's no ✋. When the chapter is played again, she can lay none a second time: the ones from the first time lie there already.
+- **The cart's gold** is Mirel's and only gold to look at. Once it lies on the road it can't be picked up, not on foot, not by car, not in 5.4 or 5.6, not in chapter 6 under the water. It never touches the purse.
+- **The eight on East 34th** (5.1) are ordinary coins of the story: they count once per save.
 
 **What's kept for chapter 6:** the cars' line (`wrote`), and whether the last eight are hers (`own`).
 

@@ -13,7 +13,9 @@
 5. **Hold it still** (event 8). The tower, 1962, only lights. It ends when the player lets go. *In chapter 3 they didn't come; here they're the one who waits.*
 6. **"Them."** The bakery, the rolls, Buffalo. "If it happens again, don't you come for me. Anybody can send a girl with a car. *Them.*" Lulu promises. The sea is on the road.
 
-## 6 · BIG WATER (Thursday evening to Friday, 4 am, about 15 minutes)
+## 6 · BIG WATER (Thursday evening to Friday, 4 am, about 16 minutes)
+
+*Written out in `bigwater.md`, 2026-12-29; it counts where it differs. City Hall now comes before the door, so that it ends at four in the morning.*
 
 1. **The water.** The exits are gone. A hundred cars go round in the dark, each behind the next.
 2. **"Five minutes."** Mirel stays at the lamp and says it herself. Second promise.
@@ -40,4 +42,4 @@
 
 **Not needed, so not in 4:** Judge Kessler, old Feldstein, Leibish and his cake, the bubby's "Yes", what Bubbe said at the bakery. If a tester asks about one of them after chapter 4, that's fine; if they ask about all of them, something's wrong.
 
-**Still open:** which nine sit in the bus. Certain: Bubbe, Zaidy, Fraidy, Leibish, the bubby, Kessler, Feldstein, the Bathrobe. One is missing.
+**Settled:** the ninth in the bus is Malka, at the wheel. She isn't one of the 37.

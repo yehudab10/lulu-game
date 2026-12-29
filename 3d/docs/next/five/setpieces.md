@@ -233,6 +233,8 @@ Then she says the rest: the bakery, Buffalo, and what she wants if it happens ag
 
 ## 9 · The ring opens (chapter 6, about 5 minutes, the biggest)
 
+*To build from: `bigwater.md`, 6.3 and 6.6. It counts where it differs: the ring lies where the bus used to turn round, the cars circle because the light does, and the line they make is the one the player drew.*
+
 **First three seconds.** From the last hill: the sea has come over the highway, flat and black from one side to the other, and out in the middle of it a ring of a hundred lights is turning, quite slowly.
 
 It's just past the lighthouse. The road on to Lakewood is under water, so everybody turned round, and then turned round again. Everyone is following the taillights in front. The first car is following the last.

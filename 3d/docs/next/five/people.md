@@ -446,9 +446,11 @@ MIREL: So what happens now? I don't know this part.
 
 ## 4c. The door
 
-*Friday, four in the morning, East 15th Street, on both roads of chapter 6 (the tower can't be reached until the wind turns, so Mirel is on Ima's couch). If the old people went out to her: in the tower nobody said much except "Where's a towel?", and Mirel and Bubbe looked at each other's shoes.*
+*With ids and hands in `bigwater.md`, 6.9; the words are the same.*
 
-*Mirel and Lulu with the cart. Eight coins lie along the kerb. The player holds the cart; the street slopes, and whoever lets go hears the wheel squeak. That's all there is to do. No lines for Lulu.*
+*Friday, four in the morning, East 15th Street, on both roads of chapter 6. They come from City Hall, on foot: Mirel and Bunim in front, Lulu behind them with the cart. Mirel has given Lulu her coat to hold; she's wearing the green sweater, the one Bubbe knitted. If the old people went out to her: in the tower nobody said much except "Where's a towel?", and Mirel and Bubbe looked at each other's shoes.*
+
+*Eight coins lie along the kerb. The cart wants to roll; a touch now and then keeps it, no button is held, and whoever forgets it hears the wheel squeak. That's all there is to do. No lines for Lulu, and none for Bunim, who stands beside the cart and looks at his shoes.*
 
 *(Mirel goes up to the step with the ninth. She stands there. Her hand goes up. In chapter 5 we saw it come down again. No light in the house.)*
 
@@ -494,7 +496,7 @@ BUBBE: No.
 
 *(Nobody moves. The player holds the cart.)*
 
-MIREL: I walked home, you know. The fourth day. You were in the bakery.
+MIREL: I walked home, you know. When it was dry. You were in the bakery.
 
 MIREL: Somebody asked you where I was. I was across the street.
 
@@ -546,7 +548,7 @@ MIREL: Five minutes.
 
 *(She goes in. She still has the ninth coin in her hand. The door closes. In the kitchen a light goes on.)*
 
-*(Lulu sits down on the kerb by the cart. It gets blue, then pink. The first bus. The baker's shutter. The player may leave whenever they like. The light in the kitchen is still on.)*
+*(What comes after it: `bigwater.md`, 6.10, the last minute.)*
 
 ---
 
