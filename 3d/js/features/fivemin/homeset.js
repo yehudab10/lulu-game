@@ -18,6 +18,11 @@ export const H = {
     up: 3.1, ceil: 2.5, room: [2.6, 7.0, -5.25, -0.12], door: [5.95, 0.46], hall: [-0.52, 7.0, -6.5, -5.25], win: [4.65, 1.5, 0.62, 0.68], stair: [-5.3, -1.1, 16, 0.52], low: [-0.95, 5.6, -6.0, 0],
     bed: [5.98, -2.6, 1.0, 2.0], table: [2.75, -1.42], step: 0.3, walk: [9.0, 11.6], kerb: 11.8, far: 20.6, mid: 16.2, lamp: 23, lampAt: -5.2, lampZ: 11.45, lampY: 6.05,
 };
+/** The pot on the stove without its lid (the lid and its knob are the last of the model above 1.13 m, the splashboard behind them isn't): soup in it. */
+function lidOff(st) {
+    st.updateMatrixWorld(true); const inv = st.matrixWorld.clone().invert(), v = new THREE.Vector3(); st.traverse(q => { if (!q.isMesh) return; const g = q.geometry, p = g.attributes.position, m = inv.clone().multiply(q.matrixWorld), ix = g.index ? [...g.index.array] : [...Array(p.count).keys()], keep = []; for (let i = 0; i < ix.length; i += 3) { let lid = true; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(p, ix[i + k]).applyMatrix4(m); if (v.y < 1.135 || Math.hypot(v.x - 0.18, v.z + 0.15) > 0.2) lid = false; } if (!lid) keep.push(ix[i], ix[i + 1], ix[i + 2]); } g.setIndex(keep); });
+    const s = P.cyl(0.155, 0.155, 0.004, "#c98a3a", 0.18, 1.128, -0.15, 22), r = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.009, 6, 26), P.M("#d8453f", { roughness: 0.4 })); r.rotation.x = Math.PI / 2; r.position.set(0.18, 1.146, -0.15); st.add(s, r); for (let i = 0; i < 8; i++) { const a = i * 2.4, q = 0.03 + (i % 4) * 0.03, b = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 5), P.M(i % 3 ? "#f0dcae" : "#e8772e")); b.scale.y = 0.5; b.position.set(0.18 + Math.sin(a) * q, 1.131, -0.15 + Math.cos(a) * q); st.add(b); }
+}
 /** How high the floor is at z on the stairs. */
 export const stairY = z => { const [a, b] = H.stair; return H.up * (1 - Math.max(0, Math.min(1, (z - a) / (b - a)))); };
 
@@ -27,7 +32,8 @@ m*=smoothstep(.018-s*.4,.03+s,abs(q.x))*smoothstep(.018-s*.4,.03+s,abs(q.y-.12))
 float w=sin(q.x*31.+sin(q.y*5.+uT*.6)*1.4)*sin(q.x*17.-uT*.2),v=fract(q.y*1.3+uT*(.32+.2*sin(floor(q.x*22.)*7.))+floor(q.x*22.)*.37);float c=fract(q.x*22.)-.5;return m*(.74+.26*w)*(1.-.5*exp(-c*c*22.)*smoothstep(.70,.95,v)*(1.-smoothstep(.95,1.,v)));}
 `;
 
-export function makeHome() {
+/** o.chair: [x, z, turned] for the chair at the side of the table (2.2 wants it round the corner from the other one); o.bare: no third chair and no dish on the table. */
+export function makeHome(o = {}) {
     const low = gfx.tier === "low", set = makeSet({ light: "night", sky: "#060a14", shadows: false }), cam = set.camera; cam.near = 0.06; cam.far = 600;
     const num = v => ({ value: v }), vec = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) });
     const [wx, wy, ww, wh] = H.win, U = { uT: num(0), uFlash: num(0), uAt: vec(260, 60, -120), uCam: vec(), uWind: vec(3, -25, -2), uFall: vec(), uWin: { value: new THREE.Vector4(wx, H.up + wy, ww, wh) }, uWinZ: num(-0.1), uSd: vec(0, 0.3, -1), uSk: vec(), uLd: vec(), uLk: vec(), uIn: num(1), uMe: { value: new THREE.Vector4(0, 0, 0, 0) }, uCar: { value: new THREE.Vector4(-60, 1, 0, 0) }, uHead: num(0), uWho: { value: Array.from({ length: 10 }, () => new THREE.Vector2(0, -99)) } };
@@ -74,9 +80,9 @@ export function makeHome() {
     // (under the stairs: closed)
     { const s = new THREE.Shape([[sz0, 0], [sz1 - 0.02, 0], [sz0 + run * 9, H.up - 9.9 * rise], [sz0, H.up - 9.9 * rise]].map(q => new THREE.Vector2(...q))), g = new THREE.ShapeGeometry(s); const m = new THREE.Mesh(g, M("#bdae93", 0.9)); m.rotation.y = -Math.PI / 2; m.position.set(sw + 0.012, 0, 0); m.material.side = THREE.DoubleSide; down.add(m); }
     const kit = (n, x, z, ry = 0, k = 1) => { const src = models.smKit && findNodes(models.smKit, "Kit_" + n)[0]; if (!src) return null; const o = src.clone(true); o.traverse(q => { if (q.isMesh) { q.material = q.material.clone(); q.geometry = q.geometry.clone(); } }); o.position.set(x, 0, z); o.rotation.set(0, ry, 0); o.scale.setScalar(k); down.add(o); return o; };
-    const [tx, tz] = H.table; kit("KitchenTable", tx, tz); kit("Chair", tx, tz + 0.86, Math.PI); kit("Chair", tx + 1.0, tz + 0.1, -Math.PI / 2); kit("Chair", tx + 0.2, tz - 0.95, 0.5); kit("Counter", 3.1, lz0 + 0.36); kit("Stove", 4.85, lz0 + 0.38); kit("Fridge", 1.35, lz0 + 0.42); kit("CoatRack", -0.66, -0.45); kit("Picture", 5.52, -1.6, -Math.PI / 2);
+    const [tx, tz] = H.table; kit("KitchenTable", tx, tz); kit("Chair", tx, tz + 0.86, Math.PI); kit("Chair", ...(o.chair || [tx + 1.0, tz + 0.1, -Math.PI / 2])); if (!o.bare) kit("Chair", tx + 0.2, tz - 0.95, 0.5); kit("Counter", 3.1, lz0 + 0.36); { const st = kit("Stove", 4.85, lz0 + 0.38); if (o.bare && st) lidOff(st); } kit("Fridge", 1.35, lz0 + 0.42); kit("CoatRack", -0.66, -0.45); kit("Picture", 5.52, -1.6, -Math.PI / 2);
     // on the table: a glass of tea, a plate, a dish somebody is keeping; over it the lamp
-    down.add(P.cyl(0.04, 0.034, 0.11, new THREE.MeshStandardMaterial({ color: "#b5531c", emissive: "#7a2f08", emissiveIntensity: 0.4, transparent: true, opacity: 0.9, roughness: 0.2 }), tx - 0.4, 0.85, tz - 0.1, 12), P.cyl(0.075, 0.075, 0.012, "#f6efe0", tx - 0.4, 0.795, tz - 0.1, 16), P.cyl(0.13, 0.1, 0.02, "#f6efe0", tx + 0.42, 0.8, tz - 0.12, 18)); bx(down, 0.34, 0.075, 0.24, "#c9d6dc", tx + 0.05, 0.83, tz - 0.3, 0.2); bx(down, 0.35, 0.016, 0.25, "#cfd2d6", tx + 0.05, 0.875, tz - 0.3, 0.2);
+    down.add(P.cyl(0.04, 0.034, 0.11, new THREE.MeshStandardMaterial({ color: "#b5531c", emissive: "#7a2f08", emissiveIntensity: 0.4, transparent: true, opacity: 0.9, roughness: 0.2 }), tx - 0.4, 0.85, tz - 0.1, 12), P.cyl(0.075, 0.075, 0.012, "#f6efe0", tx - 0.4, 0.795, tz - 0.1, 16), P.cyl(0.13, 0.1, 0.02, "#f6efe0", tx + 0.42, 0.8, tz - 0.12, 18)); if (!o.bare) { bx(down, 0.34, 0.075, 0.24, "#c9d6dc", tx + 0.05, 0.83, tz - 0.3, 0.2); bx(down, 0.35, 0.016, 0.25, "#cfd2d6", tx + 0.05, 0.875, tz - 0.3, 0.2); }
     { const s = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.2, 24, 1, true), new THREE.MeshStandardMaterial({ color: "#c98d3a", emissive: "#e08a2e", emissiveIntensity: 0.75, side: THREE.DoubleSide, roughness: 0.6 })); s.position.set(tx, 1.82, tz); add(s, down); down.add(P.cyl(0.008, 0.008, 0.6, "#2a2a2e", tx, 2.2, tz, 5)); const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffe9bd" })); b.position.set(tx, 1.77, tz); add(b, down); }
     // the front door: it opens inward, and the night is behind it
     const door = new THREE.Group(); door.position.set(-0.46, 0, lz1 - 0.02); { const l = P.box(0.92, 2.08, 0.06, M("#c0496f", 0.6), 0.46, 1.04, 0); door.add(l, P.box(0.62, 0.7, 0.075, M("#a83c60", 0.6), 0.46, 0.6, 0), P.box(0.62, 0.34, 0.075, M("#a83c60", 0.6), 0.46, 1.25, 0), P.cyl(0.03, 0.03, 0.14, "#d9b45a", 0.84, 1.02, 0, 10)); door.children[3].rotation.x = Math.PI / 2; const g = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.3), new THREE.MeshBasicMaterial({ color: "#5a4a38" })); g.rotation.y = Math.PI; g.position.set(0.46, 1.72, -0.032); door.add(g); } add(door, down); for (const s of [-1, 1]) bx(down, 0.08, 2.14, 0.12, TRIM, s * 0.52, 1.07, lz1); bx(down, 1.12, 0.08, 0.12, TRIM, 0, 2.14, lz1);
@@ -144,7 +150,7 @@ void main(){float a=pow(h,2.2)*.30*smoothstep(0.,.8,e);a*=.75+.5*vn(vec2(vW.x*3.
     const snd = ears("room");
 
     const S = {
-        set, U, sweepL, inn, up, down, out, door, frame, phone, face, glow, lamp, night, shoes, car, wheel, blink, beams, spot, parked, drape, bed, cover, snd, t: 0, flash: 0, fl: 0, flT: 0, wind: 0.2, windZ: 0, calm: 0.35, next: 1e9, open: 0, lit: 0,
+        set, U, nt: NT, sweepL, inn, up, down, out, door, frame, phone, face, glow, lamp, night, shoes, car, wheel, blink, beams, spot, parked, drape, bed, cover, snd, t: 0, flash: 0, fl: 0, flT: 0, wind: 0.2, windZ: 0, calm: 0.35, next: 1e9, open: 0, lit: 0,
         strike(k = 1, late = 1.1, hold = 0.3) { const x = 190 + Math.random() * 60, z = -40 + Math.random() * 90; U.uAt.value.set(x, 70, z); bolt.make(new THREE.Vector3(x, 160, z), new THREE.Vector3(x + Math.random() * 40, 0, z + 20), 0.7); S.fl = hold; S.flT = 0; S.pow = k; snd.thunder(0.35 * k, late); },
         /** The light of the sea, once over her ceiling: a = where it points (−1 … 1), k = how strong. */
         sweep(a, k) { const f = a * 1.02; U.uSd.value.set(Math.sin(f), 0.34, -Math.cos(f)).normalize(); U.uSk.value.set(1.0, 0.9, 0.7).multiplyScalar(k * 1.15); sweepL.position.set(wx + Math.sin(f) * 2.4, H.up + 1.9, -2.3); sweepL.intensity = 0.55 + k * 1.9; },

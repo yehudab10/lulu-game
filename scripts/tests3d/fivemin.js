@@ -50,9 +50,14 @@ module.exports = {
       await t.until(`${TW}.phase === "ground" && ${TW}.film < 3`, "from outside", 9000); await t.shot("15-light"); await t.until(`${TW}.film <= 0`, "her feet again", 15000); await t.frames(40); await t.shot("16-walk");
       await walkStage("T.S.mirel.obj.position", "over to Mirel", `T.mood !== "wait"`);
       await t.until(`${F_()}.talk.log.includes("never")`, "over to Mirel", 40000); await t.shot("17-talk");
-      await t.until(`${F_()}.talk.log.includes("awhile")`, "they talk, and she gets in", 90000); await t.shot("18-car"); await t.until(`__lulu3d.state === "title"`, "the chapter ends in white", 15000);
+      await t.until(`${F_()}.talk.log.includes("awhile")`, "they talk, and she gets in", 90000); await t.shot("18-car"); await intoTwo();
     };
 
+    /** Chapter 1 is over: white, black, and Midwood at two in the morning. No page in between, nothing to press. */
+    const intoTwo = async () => {
+      await t.L(`(() => { const seen = window.__seen = { title: 0, card: 0, words: "" }; const w = setInterval(() => { if (!window.__seen) return clearInterval(w); if (__lulu3d.state === "title") seen.title++; const c = document.getElementById("screenCard"); if (c && c.offsetParent) seen.card++; if (/five\\s+min/i.test(document.body.innerText)) seen.words = "said"; }, 50); })()`);
+      await t.until(`${F_()}.S.ch === 2 && ${F_()}.stage.world.place && ${F_()}.stage.world.place.T.t > 2`, "chapter 2 begins by itself", 180000); const q = await t.L("window.__seen"); t.check("straight on: no first page, no card, and not that name", !q.title && !q.card && !q.words, JSON.stringify(q)); t.check("it's light again on the screen", await t.L(`+document.getElementById("smVeil").style.opacity < 0.5`)); await t.L("window.__seen = null");
+    };
     if (want("play") || want("reload")) {
       await t.frames(60); await t.shot("0-title"); await t.click(/begin/i); await t.until(`__lulu3d.ctx.five.stage.world.day`, "it begins in the sun", 20000); t.check("with the day", await beat() === "nice"); await g(`${F}.play("road")`); await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.five.stage.world.road`, "and then the night road", 20000);
       const w = await g(`({ n: ctx.atmos.night, w: ctx.atmos.weather, coins: [...ctx.world.activeChunks()].reduce((a, c) => a + (c.coinMesh && c.coinMesh.visible ? c.coins.length : 0), 0), cars: ctx.traffic.cars.length, load: !!${F}.stage.world.load })`); t.check("night, rain, no coins, nobody on the road, the bulb on the trunk", w.n > 0.95 && w.w === "rain" && !w.coins && !w.cars && w.load, JSON.stringify(w)); await t.frames(20); await t.shot("1-road");
@@ -78,8 +83,7 @@ module.exports = {
       await g(`(${F}.begin(1), ${F}.facts().mirel = "passed", ${F}.play("climb"))`); await t.until(`${TW} && ${TW}.phase === "rope"`, "alone, up the rope", 20000); await t.until(`${TW}.phase === "lamp"`, "she does nothing: the wind takes her up", 180000);
       await t.until(`${TW}.near`, "the old bulb", 9000); await t.frames(20); await t.tap(0); await t.until(`${F_()}.talk.log.includes("push")`, "she does nothing: somebody calls", 60000); await t.stick(0, -1); await t.frames(16); await t.stick(-1, 0); await t.until(`${TW}.phase === "round"`, "click", 20000); await t.stick(0, 0);
       await t.until(`${F_()}.talk.log.includes("around")`, "she does nothing: somebody calls again", 60000); await t.stick(1, 0); await t.until(`${TW}.end === 1 && ${TW}.ht > 2.4`, "the other way round: the town, and Mirel out on the road", 90000); await t.stick(0, 0); await t.shot("20-road");
-      await t.until(`${TW}.phase === "ground" && ${TW}.film <= 0`, "down", 30000); await walkStage("T.S.mirel.obj.position", "over to her", `T.mood !== "wait"`); await t.until(`${F_()}.talk.log.includes("sawyou")`, "I saw you", 30000); await t.shot("21-sawyou"); await t.until(`__lulu3d.state === "title"`, "to the end", 120000);
-      await t.frames(60); await t.shot("22-end"); t.check("the chapter is written down as played", await g(`${F}.S.done.includes(1)`));
+      await t.until(`${TW}.phase === "ground" && ${TW}.film <= 0`, "down", 30000); await walkStage("T.S.mirel.obj.position", "over to her", `T.mood !== "wait"`); await t.until(`${F_()}.talk.log.includes("sawyou")`, "I saw you", 30000); await t.shot("21-sawyou"); await intoTwo(); await t.shot("22-end"); t.check("and Mirel is in the car, though she was passed on the road", await g(`${F}.stage.world.mode === "car"`)); t.check("the chapter is written down as played", await g(`${F}.S.done.includes(1)`));
     }
     if (want("past")) {
       await fresh();
@@ -116,6 +120,12 @@ module.exports = {
       await story(4); t.check("and nobody goes on talking over it", await g(`${F}.talk.log.length`) === n0); await t.until(HOME, "back on the road with the stick still held", 40000).catch(() => t.check("back on the road with the stick still held", false)); await press(0, 0, 0); await t.until(HOME, "back on the road", 40000); await t.until(`${F_()}.talk.log.length > ${n0}`, "and the talk goes on", 30000);
       await atSea(12700, 1.75, 0, Math.PI * 0.5); await press(0, 0, 1); await story(5); t.check("in reverse the same", await g(`__sea.over < -0.5 && __sea.off > 8`), await g("JSON.stringify(__sea)")); await t.shot("71-shore-back"); await press(0, 0, 0); await t.until(HOME, "back on the road", 40000);
       await atSea(12700, -1.75, 28, 1.2); await press(0, 1, 0); await story(5); await press(0, 0, 0); await t.until(HOME, "off the dunes too", 40000);
+      // nose against a palm, one on each side, and no hand on anything: it backs off and goes round
+      for (const side of [1, -1]) {
+        const ok = await g(`(() => { const hw = ctx.world.highway, C = ctx.car, o = {}, A = {}, B = {}; let best = null; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (c.kind === "tree") { const n = hw.nearest(c.x, c.z, C.s, o); if (n.d * ${side} > 9 && n.s > C.s + 20 && (!best || n.s < best.s)) best = { c, s: n.s, d: n.d }; }
+          if (!best) return false; const h = hw.at(best.s, {}).h; C.place(best.c.x - Math.sin(h) * 3.4, best.c.z - Math.cos(h) * 3.4, h); C.s = best.s - 3.4; C.d = best.d; C.vx = Math.sin(h) * 6; C.vz = Math.cos(h) * 6; C.vF = 6; ${DAY}.D.maxS = best.s; window.__h0 = ctx.G.hearts; return true; })()`); t.check("a palm on this side", ok); await press(0, 0, 0);
+        await story(1); await t.until(HOME, side > 0 ? "off a palm by the water" : "off a palm in the dunes", 60000); t.check("and it cost her nothing", await g("ctx.G.hearts === __h0"));
+      }
       // …and in the bends: gas and no wheel, in her lane; the wheel is hers the moment she turns it
       await atSea(12200, 1.75, 26); await press(0, 0.6, 0); await story(16); t.check("gas and nothing else: she stays on the road in the bends", await g("__sea.off < 4"), String(await g("__sea.off"))); await press(-0.5, 0.6, 0); await story(0.6); t.check("the wheel is hers", await g(`${DAY}.D.bank.k === 0`)); await press(0, 0, 0);
     }

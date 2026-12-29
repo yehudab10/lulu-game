@@ -18,6 +18,7 @@ export class Run {
                 if (f || b.cut) await this.stage.setup(b.from || {}); f = false;      // (cut: another day, another place: always from nothing)
                 if (b.enter) await this.stage.act(b.enter, []);
                 const to = await this.steps(b.steps, null);
+                if (b.id === this.ch.upto) break;
                 i = to ? B.findIndex(q => q.id === to) : i + 1; if (i < 0) throw new Error("no beat " + to);
             }
             if (!this.dead) this.stage.over(this.ch.n);

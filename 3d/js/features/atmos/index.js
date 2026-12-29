@@ -149,7 +149,7 @@ function lookedTick(st, mode, own, looking, real) {
     if (!vis) { hideAll(); return; }     // an interior set / a menu-only scene: freeze, keep quiet
     weatherTick(S.dt);
     skyTick();
-    S.lightsOn = clamp(Math.max(smooth(0.18, 0.55, S.night), S.rain * 0.8, S.fog * 0.9, S.snow * 0.55, S.indoor * 1.2));
+    S.lightsOn = clamp(Math.max(smooth(0.18, 0.55, S.night), S.rain * 0.8, S.fog * 0.9, S.snow * 0.55, S.indoor * 1.2)) * S.beams;
     if (!shown) { shown = true; lifeShow(); }
     skyVisuals(S.dt);
     lightsTick(S.dt);
@@ -224,6 +224,7 @@ ctx.atmos = {
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
     get wet() { return S.wet; }, get snowCover() { return S.snowCover; },
     /** Inside a road tunnel 0..1 (features/landmarks): the sun dims, the headlights come on. */
+    headlights(k = 1, pool = 1) { S.beams = clamp(k); S.pool = pool; },      // (0 = switched off: Story Mode, chapter 2; 1 = as the hour and the weather want them)
     indoorDim(k) { S.indoor = Math.max(0, Math.min(1, k || 0)); },
     /** 💡 A place's own lamps: a flare + a pool of light each after dark, no draw call of their own (lights.js › addLamps). */
     addLamps,
