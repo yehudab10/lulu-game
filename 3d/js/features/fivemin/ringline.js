@@ -11,6 +11,7 @@ export const GROUPS = [
     { id: "door", x0: 117, x1: 101, z: -47.6, n: 15, rows: 1 }, { id: "shops", x0: 87, x1: 66, z: -62.4, n: 26, rows: 2 }, { id: "tracks", x0: 57, x1: 34, z: -47.6, n: 36, rows: 2 }, { id: "row", x0: 26, x1: 6, z: -62.4, n: 30, rows: 2 }, { id: "side", x0: -4, x1: -30, z: -47.6, n: 44, rows: 2 }, { id: "stoops", x0: -36, x1: -54, z: -62.4, n: 30, rows: 2 },
     { id: "ramp", x0: -61, x1: -72, z: -47.6, n: 22, rows: 2 }, { id: "roof", x0: -103, x1: -146, z: -79.4, y: ROOF, n: 50, rows: 1, auto: true }, { id: "roofedge", x0: -101, x1: -122, z: -68.8, y: ROOF, n: 24, rows: 1, auto: true }, { id: "roof2", x0: -182, x1: -219, z: -79.4, y: ROOF, n: 41, rows: 1, auto: true }, { id: "roof2edge", x0: -214, x1: -186, z: -68.8, y: ROOF, n: 24, rows: 1, auto: true },
     { id: "corner", x0: -213, x1: -199, z: -62.4, n: 16, rows: 2, after: M.back }, { id: "wash", x0: -187.9, x1: -187.9, z: -70.5, dz: -2.2, n: 4, rows: 1, face: PI / 2, after: M.back }, { id: "bus", x0: 13.5, x1: 26.5, z: -55.1, n: 18, rows: 1, face: PI, after: M.cut },
+    { id: "mall", x0: -242.75, x1: -242.75, z: 27, dz: 1.25, n: 9, rows: 1, face: PI / 2, after: M.corner, mall: true }, { id: "mall2", x0: -238.3, x1: -238.3, z: 57, dz: 1.25, n: 9, rows: 1, face: -PI / 2, after: M.corner, mall: true },          // (out of the houses on the Parkway, once the whole wedding is coming up it; never before)
 ];
 export const COUNT = GROUPS.reduce((s, g) => s + g.n, 0);
 /** The windows over the stores: the middle of each house front; three windows each. */
@@ -37,7 +38,7 @@ export class Line {
     out(d) { const i = this.order.indexOf(d); if (i >= 0) { this.order.splice(i, 1); this.faces--; } }
     back(d) { if (this.order.includes(d)) return; d.q = 0; d.out = false; this.order.unshift(d); this.faces++; }
     get count() { return Math.round(this.order.length / this.part); }
-    has(g, s) { return !g.after || s >= g.after; }
+    has(g, s) { return (!g.after || s >= g.after) && (!g.mall || !!this.gone); }
     /** Hands within reach of where she is now. Gives back whoever takes hers in this moment. s: metres of the way. */
     reach(p, s, far, auto = 2.2) {
         let took = null; for (const g of this.groups) { if (!this.has(g, s) || Math.abs((g.y || STREET) - p.y) > 1 || p.x < Math.min(g.x0, g.x1) - 6 || p.x > Math.max(g.x0, g.x1) + 6) continue; for (const d of g.list) { if (d.in || d.asked || d.spot.row) continue; const dx = Math.abs(d.spot.x - p.x), q = Math.hypot(dx, d.spot.z - p.z); if (g.auto ? dx > auto : q > far) continue; this.ask(d); for (const e of g.list) if (e.behind === d) this.ask(e, 0.8); if (!g.auto) took = d; if (!g.seen) { g.seen = true; this.news && this.news(g.id); } } } return took;
@@ -61,7 +62,7 @@ export class Line {
         while (this.asked.length && head - (R + 1) * gap - 0.12 >= this.asked[0].s) { const d = this.asked.shift(); d.in = true; d.q = R; d.t = 0; O.splice(R, 0, d); }
         const p = this._p || (this._p = {}); for (let i = 0; i < O.length; i++) {
             const d = O[i], was = d.q; if (d.q < i) d.q = Math.min(i, d.q + Math.min(0.9 * v / gap, Math.max(4.4, (i - d.q) * 1.1)) * dt); else d.q = Math.max(i, d.q - 2.5 * dt); d.v = Math.max(0.6, v - (dt ? (d.q - was) * gap / dt : 0)); const s = head - (d.q + 1) * gap - 0.12; d.s = s; this.lift(i + 1, d); d.t += dt; if (s < 0) { d.on = 0; d.out = true; continue; } d.out = false; thread.at(s, p);
-            if (d.spot && d.t < 0.55) { const e = ease(d.t / 0.55), S0 = d.spot; if (Math.hypot(S0.x - p.x, S0.z - p.z) > 9) { d.t = 9; } else { d.x = lerp(S0.x, p.x, e); d.y = lerp(S0.y, p.y, e); d.z = lerp(S0.z, p.z, e); d.h = S0.h + wrap(p.h - S0.h) * Math.min(1, e * 1.8); d.on = e > 0.75 ? 1 : 0; continue; } } d.x = p.x; d.y = p.y; d.z = p.z; d.h = p.h; d.on = 1;
+            if (d.spot && d.t < 0.55) { const e = ease(d.t / 0.55), S0 = d.spot; if (Math.hypot(S0.x - p.x, S0.z - p.z) > 12) { d.t = 9; } else { d.x = lerp(S0.x, p.x, e); d.y = lerp(S0.y, p.y, e); d.z = lerp(S0.z, p.z, e); d.h = S0.h + wrap(p.h - S0.h) * Math.min(1, e * 1.8); d.on = e > 0.75 ? 1 : 0; continue; } } d.x = p.x; d.y = p.y; d.z = p.z; d.h = p.h; d.on = 1;
         }
     }
     /** Where hands meet: between one and the next, up and down with the beat, high when the ripple comes by. The faces: each holds on to both. */

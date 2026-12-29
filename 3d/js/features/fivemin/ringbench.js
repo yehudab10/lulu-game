@@ -118,7 +118,7 @@ export const ACT = {
     gbshot: (n, sec) => shot(n, sec || 0),
     gblooks: on => { N.M.look(on ? face(N.L) : null); N.L.look(face(N.M)); },
     /** She was in the chain with them, and now she sits down. */
-    gbsitdown: async () => { const M = N.M; shot("gbmirel"); M.look(null); await B.go(M, [B.AT.front], 1.0, [SEAT[0] + 2, SEAT[1]]); cue("bench.sit", () => { }); await M.settle(1.3); M.obj.position.set(SEAT[0], G, SEAT[1]); N.stand = false; },
+    gbsitdown: async () => { const M = N.M; shot("gbsit"); M.look(null); await B.go(M, [B.AT.front], 1.0, [SEAT[0] + 2, SEAT[1]]); cue("bench.sit", () => { }); await M.settle(1.3); M.obj.position.set(SEAT[0], G, SEAT[1]); N.stand = false; },
     gbbride: async () => { const r = N.folk.bride; B.go(N.L, [[-239.2, 101.35]], 1.3, SEAT); shot("gbbride"); r.look(face(N.M)); await B.go(r, [[-238.85, 103.15]], 1.5, SEAT); r.pose("holdout", 0.3); N.M.look(face(r)); await wait(0.3); },
     /** Up, and the bag goes to Lulu. */
     gbbag: async () => { const M = N.M, L = N.L; M.look(face(L)); B.go(N.folk.bride, [[-238.0, 104.0]], 1.2, C); B.go(L, [[-239.15, 102.0]], 1.2, [-239.3, 103]); shot("gbbag"); await M.rise(1.0); await B.go(M, [[-239.35, 102.95]], 1.0, [-239.15, 102.0]); M.pose("givebag", 0.4); await wait(0.6); bagOver(); cue("late.pat", () => { }); M.pose("stand", 0.4); await wait(0.7); },
@@ -146,6 +146,7 @@ const S = SEAT[1], SHOT = {
     // from across the street, over everybody's heads: one bench
     gbsees: { t: [[-230.6, 6.6, 103.4], [-239.4, 0.4, 102.3], 66], w: [[-231.2, 5.2, 103.4], [-239.4, 0.7, 102.3], 52], to: { t: [[-231.4, 5.8, 103.2], [-239.6, 0.6, 102.5], 58], w: [[-232.0, 4.5, 103.2], [-239.6, 0.8, 102.5], 45] }, sec: 8 },
     gbmirel: { t: [[-238.75, 1.24, 104.35], [-240.36, 1.02, 103.0], 40], w: [[-238.7, 1.22, 104.35], [-240.36, 1.02, 102.9], 30] },
+    gbsit: { t: [[-238.45, 1.34, 106.1], [-239.85, 0.98, 102.9], 50], w: [[-238.4, 1.32, 105.8], [-239.7, 1.0, 102.8], 38] },
     gblulu: { t: [[-240.55, 1.42, 103.95], [-238.7, 1.40, 102.05], 50], w: [[-240.6, 1.42, 104.0], [-238.6, 1.38, 102.1], 38] },
     gbbride: { t: [[-239.35, 1.5, 106.6], [-239.85, 1.05, 102.9], 56], w: [[-239.4, 1.45, 105.9], [-239.6, 1.05, 102.9], 40] },
     gbbag: { t: [[-236.65, 1.42, 102.75], [-239.3, 1.06, 102.55], 56], w: [[-236.9, 1.4, 102.7], [-239.3, 1.1, 102.5], 36] },
