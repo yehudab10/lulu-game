@@ -102,6 +102,10 @@ The scenes don't call these themselves: they say `cue("dish.brake")` and `ears.j
 | `doors.*` (2.4) | the place `"block"`, fetched on its own: `fetchHome("block")` in `need`, then `const snd = ears("block")`, `snd.update({ t })` every frame, `snd.stop()` at the end. The bed is noon after the rain: birds, one gutter still dripping. `doors.knock` is **one** knuckle and `doors.rub` **one** stroke, as the scene calls them; `doors.curtain` gets 0 (beside her) to 1 (the corner); the pipe complains until `doors.hold` |
 | `second.*` (2.5) | street and bed of `"dish"`; its own six files are the place `"second"`, fetched on top of `"home"`: `fetchHome("second")` in `need`. `second.window` starts with the slide and lands 0.33 s later; `second.blind` is 0.75 s and ends on the sill; `second.hush` lets the street hold its breath (a trace of it stays) under the car's small engine and its valves, until the scene's `stop()` |
 
+## East 8th Street (2.1, `eighth.js`)
+
+They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enough. `lot.window` 0.6 s, from the left; `lot.torch` (true on, false off: two clicks that aren't quite the same); `lot.knob` only a sleeve, hardly there, 0.9 s, fullest in the middle; `lot.step` (`"mirel"` or `"lulu"`, pan, how near 0 to 1), one step each, three takes a pair; the foot lands 0.12 s after the call.
+
 ## The street in the puddle (2.3, `puddle.js`)
 
 `fetchHome("puddle")` in `need`; `const snd = ears("puddle")`, every frame `snd.update({ t, k, wet })` (k: how fast, 0 to 1; wet: how much water is under the wheels, 0 to 1), at the end `snd.stop()`. Tires, water and beds are in there. Places: `"puddle"` today and wet, `"old"` 1962, `"dry"` today with birds; `tip` and `back` change them by themselves.
