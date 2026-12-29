@@ -800,7 +800,7 @@ export function notice(charge, opts = {}) {
     L.sus = Math.min(0.95, L.sus + amount * (star && star.k === "critic" ? 1.6 : 1));
     L.susT = ctx.time;
     if (opts.src) opts.src.noticeUntil = ctx.time + 4;
-    H.banner(`<b>${(star && star.line) || opts.warn || pick(WARN_LINES.patrol)}</b><small>${charge.toLowerCase()} · ease off — once more and they chase</small>`, 2400, { key: "law:warn", prio: 2 });
+    H.banner(`<b>${(star && star.line) || opts.warn || pick(WARN_LINES.patrol)}</b><small>${charge.toLowerCase()} · do it again and they chase you</small>`, 2400, { key: "law:warn", prio: 2 });
     X.chirp();
     rumble(0.2, 0.4, 160);
     emit("law:warning", { charge, heat: L.sus });
@@ -820,7 +820,7 @@ export function callIn(charge, opts = {}) {
     const delay = opts.delay != null ? opts.delay : rand(TUNE.boloDelay[0], TUNE.boloDelay[1]);
     L.bolo = { charge: charge || "RECKLESS DRIVING", charges: [charge || "RECKLESS DRIVING"], msg: opts.msg || BOLO_MSG, t: delay, delay,
         phase: "called", unit: null, look: TUNE.boloLook, seeT: 0, desc: rideDesc() };
-    H.banner(`<b>${L.bolo.msg}</b><small>a cruiser's on its way · change cars, hide, or keep clean</small>`, 2600, { key: "law:bolo", prio: 2 });
+    H.banner(`<b>${L.bolo.msg}</b><small>a police car is coming · hide, or switch cars</small>`, 2600, { key: "law:bolo", prio: 2 });
     X.chirp();
     emit("law:bolo", { active: true, charge: L.bolo.charge, delay });
     return "bolo";
@@ -990,8 +990,8 @@ function updateChase(dt, controlsOn) {
     if (ch.searching && !wasSearching) { ch.radio = pick(RADIO.lost); ch.radioT = ctx.time + 3; }      // (📻 the small line under the stars, for a moment)
     if (ch.searching && !wasSearching && L.hint < 1 && ch.t > 2) {
         L.hint++;
-        H.toast(ctx.town && ctx.town.active ? "👀 They lost sight of you — park at the curb between parked cars, or pull off the street, out of sight!"
-            : "👀 They lost sight of you — pull off & stop out of sight, or take an exit!", "pink", { key: "law:hint" });
+        H.toast(ctx.town && ctx.town.active ? "👀 They can't see you now! Park between parked cars, or get off the street."
+            : "👀 They can't see you now! Pull off and stop, or take an exit.", "pink", { key: "law:hint" });
     }
     // stopped somewhere that DOESN'T count (a travel lane, an empty kerb, in plain view): say so, once a run
     const why = ch.searching && !hide ? notHiddenHint() : "";
@@ -1146,7 +1146,7 @@ function updateFugitive(dt, controlsOn) {
     f.t += dt;
     const wl = fugitiveStars(f.t);
     // lay-low fallback: survive long enough clean and the heat dies down
-    if (f.t > 100 && !L.chase) { clearLockup(); endFugitive("😎 Laid low long enough — heat's off."); return; }
+    if (f.t > 100 && !L.chase) { clearLockup(); endFugitive("😎 You hid long enough. They stopped looking."); return; }
     f.saveT -= dt;
     if (f.saveT <= 0) { f.saveT = 1; patchLockup({ fugT: f.t }); }
     if (!ctx.enabled("law") || L.partyHold > ctx.time) return;      // (a 🎉 party race / game: law/index.js partyStandDown)
@@ -1597,7 +1597,7 @@ export function hud() {
     const crew = L.crewHud ? L.crewHud() : null;          // 🔗 partners in crime (crew.js)
     if (!ch && !f && !b && !lost && !fresh && L.sus <= 0.04 && L.radar < 0.02 && !warrants && !crew) { UI.wantedHud(null); return; }
     const info = { stars: 0, tag: "", fug: !!f, blink: false, hint: "", meters: [], crew };
-    if (f) { info.stars = fugitiveStars(f.t); info.tag = "🔒 FUGITIVE"; info.blink = true; info.spot = ch ? 0 : clamp(f.spot / Math.max(0.7, 1.6 - info.stars * 0.2), 0, 1); info.hint = "the jumpsuit gives you away · Paint & Pray / a disguise"; }
+    if (f) { info.stars = fugitiveStars(f.t); info.tag = "🔒 FUGITIVE"; info.blink = true; info.spot = ch ? 0 : clamp(f.spot / Math.max(0.7, 1.6 - info.stars * 0.2), 0, 1); info.hint = "The jumpsuit gives you away. Get paint or a disguise"; }
     if (ch) {
         info.stars = Math.max(info.stars, ch.heat);
         info.search = !!ch.searching;
@@ -1606,16 +1606,16 @@ export function hud() {
         info.bust = ch.bust; info.evade = ch.evade; info.blink = !ch.searching;
         info.evadeLabel = hid ? "SHH…" : "LOSING THEM…";
         // (their radio only where there's nothing she needs to know: whether she's hidden, and why not, always comes first)
-        info.hint = !ch.searching ? "break their line of sight" : hid ? "stay put — they can't see you"
-            : notHiddenHint() || (ch.radioT > ctx.time ? ch.radio : ctx.town && ctx.town.active ? "stay out of sight · park at the curb · pull off the street" : "stay out of sight · pull off & stop · take an exit");
-    } else if (lost) { info.tag = "😎 LOST 'EM"; info.cls = "lost"; info.hint = "keep it clean for a bit"; }
+        info.hint = !ch.searching ? "Get out of their sight" : hid ? "Stay here. They can't see you"
+            : notHiddenHint() || (ch.radioT > ctx.time ? ch.radio : ctx.town && ctx.town.active ? "Hide: park at the curb, or get off the street" : "Hide: pull off and stop, or take an exit");
+    } else if (lost) { info.tag = "😎 LOST 'EM"; info.cls = "lost"; info.hint = "Now follow the rules"; }
     else if (b) {
-        if (b.phase === "called") { info.tag = "📞 REPORTED"; info.meters.push([1 - b.t / (b.delay || 10), "🚓 ON ITS WAY", "#FFB74D"]); info.hint = "switch cars, hide, or keep clean"; }
-        else { info.tag = hiding() ? "🤫 HIDING…" : "🚓 LOOKING FOR YOU"; info.search = true; info.spot = clamp(b.seeT / TUNE.boloSee, 0, 1); info.meters.push([clamp(1 - b.look / TUNE.boloLook, 0, 1), "THEY GIVE UP…", "#69F0AE"]); info.hint = notHiddenHint() || "out of its sight · pull off & stop · new car"; }
+        if (b.phase === "called") { info.tag = "📞 REPORTED"; info.meters.push([1 - b.t / (b.delay || 10), "🚓 ON ITS WAY", "#FFB74D"]); info.hint = "Hide, or switch cars"; }
+        else { info.tag = hiding() ? "🤫 HIDING…" : "🚓 LOOKING FOR YOU"; info.search = true; info.spot = clamp(b.seeT / TUNE.boloSee, 0, 1); info.meters.push([clamp(1 - b.look / TUNE.boloLook, 0, 1), "THEY GIVE UP…", "#69F0AE"]); info.hint = notHiddenHint() || "Get out of sight and stop"; }
         info.cls = "search";
-    } else if (!f && L.sus > 0.04) { info.tag = "⚠️ WARNING"; info.cls = "warn"; info.meters.push([L.sus / TUNE.susWarn, "COOLING OFF…", "#FFD740"]); info.hint = "once more and they chase · drive clean"; }
-    else if (!f && warrants) { info.tag = "⚠️ WANTED"; info.spot = clamp(L.wantedSpot / TUNE.warrantSee, 0, 1); info.hint = "patrols know your car · paint it or switch"; }
-    else if (!f && fresh) { info.tag = "🥸 LOW PROFILE"; info.cls = "lost"; info.hint = "the warrant file's looking for someone else"; }
+    } else if (!f && L.sus > 0.04) { info.tag = "⚠️ WARNING"; info.cls = "warn"; info.meters.push([L.sus / TUNE.susWarn, "COOLING OFF…", "#FFD740"]); info.hint = "Do it again and they chase you"; }
+    else if (!f && warrants) { info.tag = "⚠️ WANTED"; info.spot = clamp(L.wantedSpot / TUNE.warrantSee, 0, 1); info.hint = "They know your car. Paint it or switch"; }
+    else if (!f && fresh) { info.tag = "🥸 LOW PROFILE"; info.cls = "lost"; info.hint = "They don't recognize you now"; }
     info.radar = ch ? 0 : L.radar;
     UI.wantedHud(info);
 }

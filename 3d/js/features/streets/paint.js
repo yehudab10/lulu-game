@@ -191,7 +191,7 @@ function tickGarage(g, dt) {
     // a pursuit in progress and one coming up: point it out once
     if (ctx.law && ctx.law.chasing && !PAINT.hinted.has(g) && g.s - car.s > 120 && g.s - car.s < 700 && ctx.state === "playing") {
         PAINT.hinted.add(g);
-        toast(`🎨 PAINT & PRAY ${Math.round((g.s - car.s) / 10) * 10} m ahead — lose the heat!`, "pink", "streets:pp");
+        toast(`🎨 PAINT & PRAY ${Math.round((g.s - car.s) / 10) * 10} m ahead — the cops lose you!`, "pink", "streets:pp");
     }
     if (ctx.state === "playing") checkEntry(g, car);
     return true;
@@ -239,7 +239,7 @@ registerState("streetsPaint", {
     exit(next) {
         if (!P) return;
         // (told when she has the wheel again: the scene itself shows no banners)
-        if (P.sparkled && next === "playing") H.banner(`<b>🎨 FRESH PAINT — HEAT'S OFF!</b><small>${P.color.name}${P.stars ? ` · ${P.stars}★ shaken` : ""}</small>`, 2400, { key: "streets:paint", prio: 2 });
+        if (P.sparkled && next === "playing") H.banner(`<b>🎨 FRESH PAINT! THEY LOST YOU</b><small>${P.color.name}${P.stars ? ` · ${P.stars}★ shaken` : ""}</small>`, 2400, { key: "streets:paint", prio: 2 });
         if (P.hiss) P.hiss.stop();
         if (P.g.built) { P.g.built.grp.position.set(0, 0, 0); }
         A.duckMusic(0.32);

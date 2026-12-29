@@ -40,7 +40,7 @@ export const L = {
     },
     wreck: "Chaverim towed your wrecked {name} home — no charge, give tzedakah. 🔧 (Abba says it's fine. Mostly.)",
     rowHead: "Your cars out there:", rowBring: "🚛 Bring my {name} home — {fee} 💰", rowArm: "Tap again — {fee} 💰 to bring it home",
-    rowImp: "{name}: at the {town} impound — pay the release on your 📱 Map and I'll bring it to you", rowNone: "All your cars are home or with you. Call me when they're not! 🚛",
+    rowImp: "{name}: at the {town} impound — pay for it on your 📱 Map and I'll bring it to you", rowNone: "All your cars are home or with you. Call me when they're not! 🚛",
     rowBroke: "That's {fee} coins, honey. You've got {have}.",
     delivered: "Your {name} is at Ima's — parked on her street. She says hi. And that it's blocking the recycling. 🚛",
     minivan: ["No car at home… Ima's minivan it is. 🙄", "Ima's minivan. Again. (Bring it back with gas in it!)"],

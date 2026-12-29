@@ -154,7 +154,7 @@ JOB_EXTRAS.push({
         if (!PHOTO.paper[town]) return "";                      // (no paper in this town: nobody to want one — it said "undefined wants photos")
         const open = asks(town).filter(a => !ids.includes(a.id));
         if (!open.length) return "";
-        return `<div class="lp-card"><span class="lp-av">📰</span><span class="lp-tx"><b>${PHOTO.paper[town]} wants photos</b><small>${open.map(a => a.name).join(" · ")} — snap one with 📸 near it. ${PHOTO.pay[0]}–${PHOTO.pay[1]} 💰 each.</small></span></div>`;
+        return `<div class="lp-card"><span class="lp-av">📰</span><span class="lp-tx"><b>${PHOTO.paper[town]} wants photos</b><small>${open.map(a => a.name).join(" · ")}. Stand near one and take its picture with 📸. ${PHOTO.pay[0]}–${PHOTO.pay[1]} 💰 each.</small></span></div>`;
     },
 });
 

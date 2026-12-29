@@ -63,6 +63,21 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 | **JFK** (the airport) · **TKA** (the airline + its hotel) | the airport hotel |
 | a place is called what its sign says, or by the plain word: **Glatt Mahal** / the supermarket, **Gold Star** / the office | a third name |
 
+| **the police / the cops lost you** · **lose the cops** | the heat, shake the heat, heat's off, line of sight, laid low |
+| **JUMP OUT** (of a moving car) · **bail** (only the money that gets you out of a cell) | BAIL for both |
+| **hire** a lawyer · **found guilty** · **your fault / not your fault** | retain, conviction, AT FAULT, deductible |
+| **get your car back** (from the impound) | the release, spring it |
+| **in a row** ("6 close calls in a row") | chain, bank, rack up |
+
+## Understood after one reading (owner 2026-12-29: "just to fix the texts that are maybe too hard to understand")
+
+- The question: does a 12-year-old who never saw this feature know after ONE reading what is meant, and what to do?
+  Yes → leave it, however you'd have written it yourself. It's about understanding, not taste.
+- A hint read while driving or running is ONE thing, in ≤ ~45 characters: "Hide, or switch cars".
+- Say which button by its name, not as a path: "Pause and pick Cruise", never `❚❚ › Cruise`.
+- A law or money word stays only if the sentence explains it ("so the bank put a LIEN on it: you can't sell until …").
+- Somebody who explains a rule or a price says it plainly first; the joke comes after. Pure jokes stay as they are.
+
 ## Checklist before you push text
 
 - Grep the tests for the old words; many tests match visible text with regexes. Update them in the same commit.

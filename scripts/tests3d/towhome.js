@@ -127,7 +127,7 @@ module.exports = {
         await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`); await t.frames(4);
       }
       const chip = await t.L(`(document.querySelector(".impound-chip") || {}).textContent || ""`);
-      t.check("the objective line says the same on foot", /impounded/i.test(chip) && /Tuvia brings it/.test(chip), chip);
+      t.check("the objective line says the same on foot", /police have your car/i.test(chip) && /Tuvia brings it/.test(chip), chip);
       const c0 = await coins();
       // the Map's button: tap, tap (as the phone does it)
       t.check("pay from the Map (two taps) → paid, Tuvia's coming", await g(`ctx.impound.payFor("purple", "map", true)`) === "paid" && await g(`ctx.impound.bringing === "purple"`));

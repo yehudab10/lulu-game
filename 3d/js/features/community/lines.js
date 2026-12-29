@@ -6,9 +6,9 @@
 
 // ── the orgs (phone contacts + vehicle labels) ───────────────────────────
 export const ORGS = {
-    chaverim: { name: "Chaverim", emoji: "🚗", color: "#FFB300", tag: "roadside chesed · lockouts · flats · jumps · gas", call: "CHAVERIM DISPATCH" },
-    hatzalah: { name: "Hatzalah", emoji: "🚑", color: "#E53935", tag: "volunteer EMS · faster than you can hang up", call: "HATZALAH" },
-    shomrim: { name: "Shomrim", emoji: "🔦", color: "#3949AB", tag: "civilian patrol · not police · VERY close to police", call: "SHOMRIM HOTLINE" },
+    chaverim: { name: "Chaverim", emoji: "🚗", color: "#FFB300", tag: "free help with your car · flat tire, no gas, locked out", call: "CHAVERIM DISPATCH" },
+    hatzalah: { name: "Hatzalah", emoji: "🚑", color: "#E53935", tag: "volunteer ambulance · faster than you can hang up", call: "HATZALAH" },
+    shomrim: { name: "Shomrim", emoji: "🔦", color: "#3949AB", tag: "neighborhood patrol · not police · VERY close to police", call: "SHOMRIM HOTLINE" },
     police: { name: "911", emoji: "🚨", color: "#B71C1C", tag: "the real cops. the actual ones.", call: "911" },
     ima: { name: "Ima", emoji: "👩", color: "#E91E63", tag: "she picks up on the first ring. always.", call: "IMA" },
 };
@@ -132,11 +132,11 @@ export const POLICE = {
 
 // ── the Bais Yaakov ──────────────────────────────────────────────────────
 export const BY = {
-    hint: "🎀 Bais Yaakov dismissal — blend into the line to lose the heat",
+    hint: "🎀 School's out! Hide in the girls' line and the cops lose you",
     prompt: "🎀 BLEND IN",
     disguise: "🎀 Navy skirt, light-blue blouse, ponytail. NOBODY will know.",
     title: "🎀 BLEND IN WITH THE BAIS YAAKOV LINE",
-    howTo: "step on the beat · freeze when the menahel looks",
+    howTo: "step on the beat · freeze when the menahel (principal) looks",
     menahel: "MENAHEL",
     look: "👀 THE MENAHEL IS LOOKING — DON'T MOVE",
     lineUp: ["Girls, a STRAIGHT line please!", "Single file! Single! File!", "No running in the line, no giggling in the line, no LINE in the line— wait.", "Who's chewing gum? I can hear gum."],

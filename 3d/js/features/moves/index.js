@@ -67,8 +67,8 @@ on("boot", () => {
     if (!ctx.meta || !ctx.meta.addBadge) return;
     const st = (s, id) => (s.stats && s.stats[id]) || 0, stB = (s, id) => (s.stats && s.stats.best && s.stats.best[id]) || 0;
     const fams = ["drift", "rocket", "slingshot", "nearmiss", "air", "bootleg", "pit", "roll", "slide", "vault"];
-    ctx.meta.addBadge({ id: "movesPurple", icon: "🟣", name: "Purple Reign", desc: "Fire 10 PURPLE drift turbos in 3D", prog: s => [st(s, "movesTurbo3"), 10] });
-    ctx.meta.addBadge({ id: "movesStyle", icon: "🔗", name: "Style Icon", desc: "Bank a ×6 style combo in 3D", prog: s => [stB(s, "movesCombo"), 6] });
+    ctx.meta.addBadge({ id: "movesPurple", icon: "🟣", name: "Purple Reign", desc: "Drift until it turns PURPLE, 10 times in 3D", prog: s => [st(s, "movesTurbo3"), 10] });
+    ctx.meta.addBadge({ id: "movesStyle", icon: "🔗", name: "Style Icon", desc: "Finish a ×6 combo in 3D", prog: s => [stB(s, "movesCombo"), 6] });
     ctx.meta.addBadge({ id: "movesAll", icon: "🎬", name: "Stunt Double", desc: "Pull off all 10 moves (they're listed under Moves in your Scrapbook)", prog: () => [fams.filter(f => (S.n[f] || 0) > 0).length, 10] });
 });
 

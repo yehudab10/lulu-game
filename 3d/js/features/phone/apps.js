@@ -130,7 +130,7 @@ addApp({
         const h = ctx.hustle, job = h.job, why = jobsBlock();
         let html = "";
         const chop = ctx.streets && ctx.streets.chop && ctx.streets.chop.job;
-        if (chop) html += `<div class="lp-card lp-chop"><span class="lp-av">🔧</span><span class="lp-tx"><b>Shmuel's order</b><small>Jack a ${esc(chop.text)} and bring it in. Pays ${chop.pay} coins.</small></span></div>`;
+        if (chop) html += `<div class="lp-card lp-chop"><span class="lp-av">🔧</span><span class="lp-tx"><b>Shmuel's order</b><small>Steal a ${esc(chop.text)} and bring it in. Pays ${chop.pay} coins.</small></span></div>`;
         if (job) {
             const d = job.def || {};
             html += `<div class="lp-card lp-on"><span class="lp-av" style="--c:${d.color || "#FFA000"}">${jobPic(job.id, d.emoji)}</span><span class="lp-tx"><b>On the clock: ${esc(d.name || job.id)}</b><small>${esc(job.intro || d.blurb || "")}</small></span></div>
