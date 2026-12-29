@@ -2,6 +2,8 @@
 import * as street from "./ringstreet.js";
 import * as hall from "./ringhall.js";
 export const need = null;
+/** She has gone out by the door she came in at, by herself. */
+export const left = () => hall.left();
 export const BEATS = [
     { id: "ring", cut: true, early: "party", from: { set: "rghall" }, steps: [["until", "rgout"]] },          // 3.7
     { id: "hundred", cut: true, early: "party", from: { place: "rgstreet" }, steps: [["until", "rgdone"], ["if", "rgup", [["beat", "arrives"]]]] },          // 3.8

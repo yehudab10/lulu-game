@@ -324,7 +324,7 @@ function dispose() {
 const enter = (id, f) => () => { if (!N) take(id); if (N.setup) N.setup(); N.scene = id; if (f) return f(); };
 export const ACT = {
     drspot: async () => { await need(); if (!N || N.scene) take(N ? "spot" : null); if (N.setup) N.setup(); N.scene = "spot"; }, drgold: enter("gold"), drsheets: enter("sheets"), drchase: enter("chase"),
-    drgetz: enter("getz", () => { if (N.phase !== "film") halts(); }), drminutes: enter("minutes", () => { film(null); busOn(); if (N.getz) { pose(N.getz, "waveon", "stand"); after(5, () => N && N.getz && pose(N.getz, "stand")); } N.to = DR.sky.minutes; go("cake"); }),
+    drgetz: enter("getz", () => { if (N.phase !== "film") halts(); }), drminutes: enter("minutes", () => { film(null); busOn(); if (N.getz) { pose(N.getz, "waveon", "stand"); after(5, () => N && N.getz && pose(N.getz, "stand")); } N.to = DR.sky.minutes; go("cake"); /* from the bench: she's on the Parkway already, and the timer has run on */ const f = facts(); if (f.past != null) { put(-244.8, f.past ? 66 : 101, Math.PI); N.clock_ = f.clock; if (f.past && N.bus) { N.bus.g.removeFromParent(); for (const q of N.bus.S) q.off = true; N.bus = null; } delete f.past; delete f.clock; } }),
     drout: () => out(), drpling: () => first(), drwalk: () => { if (N.phase === "in" && !N.walk) out(); },
     drhi: () => { film("hi", 1.2); N.L.look(face(N.getz)); return goes(N.getz, [[-167.1, 222.5]], 2.4, Math.PI).then(() => { pose(N.getz, "stand"); N.getz.look(face(N.L)); }); },
     drtalk: () => { if (N.film !== "bite") film("talk"); return goes(N.getz, [[-168.6, 220.6], [-168.75, 217.3]], 2.8, Q90).then(() => { pose(N.getz, "stand"); N.getz.look(face(N.L)); N.L.look(face(N.getz)); }); },

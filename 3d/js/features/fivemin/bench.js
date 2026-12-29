@@ -151,9 +151,4 @@ export const BEATS = [
         ...TWO, ["if", "bcedged", [["beat", "five"]]],
         ["if", "bccame", ["comewith", "noparkcar", ...TWO, ["if", "bcedged", [["beat", "five"]]], ["if", "bccame", ["comeon", "askedtwice", ["do", "bcwith"], ["do", "bccomes"], ["beat", "withher"]]]]],
         "backinfive", ["do", "bchalf"], 1.5, "sure", 0.5, ["do", "bcgo"], ["beat", "spot"]] },
-    // Five minutes, really five. Between the talk nobody says anything.
-    { id: "five", from: { place: "seated", mirel: "car" }, steps: [["do", "bcdown"], 1.0, ["while", "bcstays", [
-        "moveover", 9, "writingit", 14, "mypigeon", "apigeon", 1.2, "everyday", "knowsbread", 22,
-        "horses", "neverhorses", "bucket", 2.5, "brownone", "weresix", 24, "gotthin", 0.8, "knoweachother", 0.6, "everybodythin", "notthin", 24,
-        "takecandy", "whatkind", "honeykind", 14, "neverdoes", "hascrumbs", 62, "isthatfive", "thatsfive", 1.5, "thoughtlonger", 2.5, "cometoo", ["do", "bcwith"], ["do", "bccomes"], ["beat", "withher"]], [["do", "bcstand"], ["beat", "answer"]]]] },
 ];
