@@ -115,7 +115,7 @@ function place(f) {
 }
 const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson", "fiveMirel"]); await luluReady(); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** Scenes that bring a place of their own: from: { set: … } (night.js has several). */
-const SETS = { garage, dish };
+export const SETS = { garage, dish };
 /** A beat out of nothing: where, which sky, who and what. */
 /** Which sounds are fetched while she is where: the place itself and the one after it; everything else is let go. */
 const HEARD = { day: ["day", "home"], home: ["home", "road"], road: ["road", "tower"], rope: ["tower", "lamp"], lamp: ["lamp", "road"] };
