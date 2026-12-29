@@ -1,0 +1,55 @@
+{
+"machines": 1,
+"seeds": 3,
+"batch": 4,
+"jobs": [
+{
+"name": "mybubbe.191as36",
+"voice": "l5b",
+"text": "My Bubbe. She makes them for everybody.",
+"said": "My Bubbe. She makes them for everybody."
+},
+{
+"name": "stuff.1bky1lj",
+"voice": "l5b",
+"text": "I know. I don't know. She has a lot of stuff in there.",
+"said": "I know. I don't know. She has a lot of stuff in there."
+},
+{
+"name": "bulb.qyadrn",
+"voice": "l5b",
+"text": "A light bulb. For the lighthouse. It was in my Bubbe's garage.",
+"said": "A light bulb. For the lighthouse. It was in my Bubbe's garage."
+},
+{
+"name": "justgot.1i2ep1d",
+"voice": "l5b",
+"text": "You just got in the car!",
+"said": "You just got in the car!"
+},
+{
+"name": "sticks.196pr3v",
+"voice": "m5a",
+"text": "When you put it in, it sticks. Push, then left.",
+"said": "When you put it in, it sticks. Push, then left."
+},
+{
+"name": "init.oo0sl",
+"voice": "m5a",
+"text": "You're in it. You always brake in it.",
+"said": "You're in it. You always brake in it."
+},
+{
+"name": "stitch.1b8jpbq",
+"voice": "m5a",
+"text": "She drops a stitch. Look. Every ninth one.",
+"said": "She drops a stitch. Look. Every ninth one."
+},
+{
+"name": "mybubbe-b.191as36",
+"voice": "l5b",
+"text": "My Bubbe. She makes them for everybody.",
+"said": "My Bubbe! She makes them for everybody."
+}
+]
+}

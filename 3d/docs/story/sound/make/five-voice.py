@@ -92,6 +92,13 @@ if __name__=='__main__':
         L=todo(ch,only); os.makedirs(D,exist_ok=True); N=takes(); v=lambda l:LINE.get(l['key'],{}).get('take') or WHO[l['who']]; no=[l['key'] for l in L if v(l) not in N]; no and print('nobody has a take for',*no); L=[l for l in L if v(l) in N]; J=[dict(name=f"{l['key']}.{l['mark']}",voice=v(l),text=re.sub('…','',l['text']),said=said(l)) for l in L if 'file' not in LINE.get(l['key'],{})]; J.sort(key=lambda j:(j['voice'],len(j['said']))); json.dump(J,open(D+'/jobs.json','w'),ensure_ascii=False,indent=0)
         if J: subprocess.run([sys.executable,H+'/fun-say.py','lines',D+'/jobs.json',D,f"seeds={opt.get('seeds',3)}",f"batch={opt.get('batch',4)}"],check=True)
         pack(L)
+    if c=='share':      # one machine's part of a big round (.github/workflows/five-voices.yml): python five-voice.py share jobs.json out nr of
+        q=json.load(open(sys.argv[2])); nr,of=int(sys.argv[4]),int(sys.argv[5]); takes(); B=[]
+        for v in dict.fromkeys(j['voice'] for j in q['jobs']): K=sorted((j for j in q['jobs'] if j['voice']==v),key=lambda j:len(j['said'])); B+=[K[i:i+q['batch']] for i in range(0,len(K),q['batch'])]
+        B.sort(key=lambda b:-sum(len(j['said']) for j in b)); mine=[[0,[]] for _ in range(of)]
+        for b in B: m=min(mine,key=lambda m:m[0]); m[0]+=max(len(j['said']) for j in b)+12; m[1].append(b)
+        os.makedirs(sys.argv[3],exist_ok=True); json.dump([j for b in mine[nr-1][1] for j in b],open('share.json','w'),ensure_ascii=False)
+        if mine[nr-1][1]: subprocess.run([sys.executable,H+'/fun-say.py','feels','share.json',sys.argv[3],f"seeds={q['seeds']}",f"batch={q['batch']}"],check=True)
     if c=='pack': pack([l for l in lines(ch) if not only or l['key'] in only])
     if c=='hear':
         from faster_whisper import WhisperModel; import librosa; W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=2); O=[]; n=lambda s:re.sub(r"[^a-z0-9' ]",'',re.sub('[-—]',' ',s.lower())).split()
