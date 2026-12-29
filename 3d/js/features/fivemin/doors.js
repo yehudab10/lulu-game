@@ -11,7 +11,7 @@ import { ensureModels, models, registerModels } from "../../models.js";
 import * as talk from "./talk.js";
 import { ears, fetchHome } from "./ears.js";
 import { fade } from "./stage.js";
-import { cue, promptAt } from "./night.js";
+import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import { makeStreet, FAR } from "./block.js";
@@ -124,7 +124,7 @@ function tick(dt, Pr) {
     L.obj.position.copy(N.p); L.obj.rotation.set(0, N.lh, 0); if (kn > 0 && !N.hers) { const u = N.kn, z = DOOR[N.which], w = ease(u / 0.22) * (1 - ease((u - 0.85) / 0.35)); reach(L, _a.set(-7.62 + 0.1 * Math.abs(Math.sin((u - 0.3) * Math.PI / 0.22)), 2.28, z + 0.1), w, false); }
     L.update(dt, { walk: N.v, talk: who === "lulu", mood: N.mood || "calm" }); L.look(N.lt); M.obj.position.copy(N.m); M.obj.rotation.set(0, N.mh, 0); if (N.mode !== "glasses") { const want = kn > 0 && N.hers ? "point" : N.mode === "steps" ? "sit" : null; if (want && M.cur.name !== want) M.pose(want, want === "sit" ? 0 : 0.2); else if (!want && (M.cur.name === "point" || M.cur.name === "sit")) M.pose("stand", 0.35); } M.look(N.mt); M.update(dt, { walk: N.mv, talk: who === "mirel", ...mo });
     if (N.Fr.obj.visible) N.Fr.update(dt, { walk: N.fv || 0, talk: who === "fraidy", look: 0 }); if (N.Le.obj.visible) N.Le.update(dt, { walk: N.lv, talk: who === "leibish", look: N.up || 0, turn: N.ltw || 0 });
-    S.cat.visible = N.shot === "street" || N.shot === "cat"; view(dt); S.update(dt, N.p.x, N.p.z); if (N.near && !ctx.paused) promptAt(glyph("interact"), N.near, S.set.camera, 0); else HUD.prompt(ctx.paused || N.mode !== "street" || talk.speaking() || !N.asked || N.idle < 2.5 || N.idle > PACE.alone ? "" : glyph("move"));
+    S.cat.visible = N.shot === "street" || N.shot === "cat"; view(dt); S.update(dt, N.p.x, N.p.z); if (N.near && !ctx.paused) promptAt(glyph("interact"), N.near, S.set.camera, 0); else HUD.prompt(ctx.paused || N.mode !== "street" || talk.speaking() || !N.asked || N.idle < 2.5 || N.idle > PACE.alone ? "" : moveSign());
 }
 // ── along the houses, the two of them ──
 function street(dt, use, x, y, l) {

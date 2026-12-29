@@ -8,14 +8,14 @@ import * as A from "../../audio.js";
 import { tone, noise } from "../interiors/fx.js";
 import * as talk from "./talk.js";
 import { fade } from "./stage.js";
-import { cue, promptAt } from "./night.js";
+import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import * as D from "./dish.js";
 import { fetchHome } from "./ears.js";
 
-/** Where the car comes to stand (her side of it under the window), how far from the kerb · metres a second: by itself, at most, at the window · seconds: until Lulu reaches out by herself; only the engine; until the car goes by itself; until it's black. */
-export const SEC = { stop: 56.42, at: -1.75, start: 1.6, roll: 4.1, most: 6.6, creep: 1.1, alone: 3.4, quiet: 4, goes: 6, dark: 2.8 };
+/** Where the car comes to stand (her side of it under the window), how far from the kerb · metres a second: by itself, at most, at the window · seconds: until Lulu reaches out by herself; until Bubbe's eyes get to Mirel, and until she's spoken to; only the engine; until the car goes by itself; until it's black. */
+export const SEC = { stop: 56.42, at: -1.75, start: 1.6, roll: 4.1, most: 6.6, creep: 1.1, alone: 3.4, sees: 3.6, hello: 5.8, quiet: 4, goes: 6, dark: 2.8 };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r);
 const V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3(), _q = new THREE.Quaternion();
 let N = null;
@@ -57,6 +57,7 @@ function longer(p, s, k) { const j = p.at1 || (p.at1 = {}); for (const n of ["fo
 /** at: "" · "again" (she drove past: the street once more, from nearer) */
 export function enter() {
     HUD.prompt(""); const S = D.makePlace({ again: true }), sc = S.set.scene, L = F.lulu(), M = F.mirel(S.set).soaked(false), B = F.bubbe(S.set), K = D.theDish(S.set, true); sc.add(B.obj); K.visible = false; F.atWheel(L, S.body); L.rest0 = L.obj.position.clone(); F.knit(M); S.seat.add(M.obj); M.obj.position.set(0, -0.33, 0.02); M.obj.rotation.set(0, 0, 0); M.pose("mirror", 0); M.feel("calm");
+    { const m = B.face_.own; m.glad = { smile: 1, laugh: 0.25, squint: 0.55, browL: 0.45, browR: 0.45, head: [-0.03, 0, 0.05] }; m.sees = { wide: 0.45, browL: 0.35, browR: 0.35, sad: 0.6, frown: 0.45, open: 0.10, head: [0.01, 0, 0] }; }      // (glad: it's all in her face, so that one sees it go)
     const P0 = B.def.poses; if (!P0.out) {      // (out of the window with it, as far as she goes · and the hand at the other ear: the one that's turned to the street)
         const pull = S => { const k = B.pull || 0, a = 0.008 * Math.sin(performance.now() / 260); S.bag = [0, S.bag[1], S.bag[2] + k * 0.06 + a * (1 - Math.abs(k)), S.bag[3]]; for (const s of "LR") S[s].h[2] += k * 0.06 + a * (1 - Math.abs(k)); };
         P0.out = { ...P0.give, turn: [0.42, 0, 0], hips: [0, 0.0, -0.02], spine: [0.32, 0, 0], chest: [0.16, 0, 0], neck: [-0.1, 0, 0], head: [-0.55, 0, 0], L: { ...P0.give.L, h: [0.222, 0.86, 0.66] }, R: { ...P0.give.R, h: [-0.222, 0.86, 0.66] }, bag: [0, 0.84, 0.76, 0.1], stiff: true, live: pull };
@@ -87,7 +88,7 @@ function tick(dt, Pr) {
     } else if (ph === "arm") {      // the car rolls, the dish is there, the hand is free
         tx = SEC.at; want = d > 0.05 ? Math.min(SEC.creep, 0.18 + d * 0.8) : 0; if (N.took == null) { if (N.ht > 0.55 && d < 1.9) { N.near = "dish"; if (use || N.ht > SEC.alone && d < 0.6) { N.took = N.t; N.near = null; } } } else if (N.t - N.took > 0.42) { N.phase = "held"; N.ht = 0; N.hot = true; cue("dish.foil", () => noise(0.12, 0.04, 3200)); rumble(0.25, 0.4, 130); }
     } else if (ph === "held") {      // she pulls. It doesn't come
-        want = d > 0.4 ? 0.7 : 0; tx = SEC.at; if (N.tug > 0) { N.tug += dt / 0.8; if (N.tug >= 1) N.tug = 0; } else if (N.ht > 0.35 && !N.hello) { N.near = "dish"; if (use) { N.tug = 0.001; N.near = null; cue("dish.tug", () => noise(0.1, 0.05, 1900), 1); rumble(0.12, 0.25, 120); } }
+        want = d > 0.4 ? 0.7 : 0; tx = SEC.at; if (N.tug > 0) { N.tug += dt / 0.8; if (N.tug >= 1) N.tug = 0; } else if (N.ht > 0.35 && N.ht < SEC.sees + 0.5) { N.near = "dish"; if (use) { N.tug = 0.001; N.near = null; cue("dish.tug", () => noise(0.1, 0.05, 1900), 1); rumble(0.12, 0.25, 120); } }
     } else if (ph === "road") { want = 0; if (N.hush != null && N.t - N.hush > SEC.quiet) { if (!N.free) { N.free = true; S.snd.stop(); } if (gas > 0.3 || N.t - N.hush > SEC.quiet + SEC.goes) { N.phase = "off"; N.ht = 0; } } }
     else { want = N.ht < 1.1 ? 1.1 : lerp(4.2, 7, gas); tx = -0.7; if (N.z > SEC.stop + 9 && !N.black) { N.black = true; const n = N; N.dk = N.t; n.wait = true; } if (N.wait && N.t - N.dk > SEC.dark) { N.wait = false; fade(1, 1.6).then(() => { if (N) N.gone = true; }); } }
     N.v = lerp(N.v, want, tau(dt, want < N.v ? 3.4 : 1.6)); if (want === 0 && N.v < 0.06) N.v = 0; N.z += N.v * dt;
@@ -95,14 +96,14 @@ function tick(dt, Pr) {
     S.car.position.set(N.x, Math.sin(N.t * 11) * 0.004 * Math.min(1, N.v) + Math.sin(N.t * 47) * 0.0012, N.z); S.car.rotation.set(0, N.h, 0); S.body.rotation.z = lerp(S.body.rotation.z, N.vx * 0.012 + (N.lean || 0) * 0.012, tau(dt, 6)); S.car.updateMatrixWorld(true); { const far = N.black ? clamp((N.t - N.dk) / 1.6) : 0; A.updateEngine(N.v * (1 - far), far ? 0 : gas, 0, 0, false, (N.hush == null || !!N.free) && far < 1); }      // (one motor at a time: in the four seconds it's the close one of second.hush; then it's gone round the corner)
    
     bubbe(dt); lulu(dt); mirel(dt); things(dt); view(dt); S.update(dt, N.x, N.z);
-    if (N.near && !ctx.paused) { N.B.socket("bag").getWorldPosition(_a); promptAt(glyph("interact"), _a, S.set.camera, 46); } else if (N.free && N.phase === "road" && N.t - N.hush > SEC.quiet + 1 && !ctx.paused) promptAt(glyph("move"), inCar(0, 0.7, 1.4), S.set.camera, 0); else HUD.prompt("");
+    if (N.near && !ctx.paused) { N.B.socket("bag").getWorldPosition(_a); promptAt(glyph("interact"), _a, S.set.camera, 46); } else if (N.free && N.phase === "road" && N.t - N.hush > SEC.quiet + 1 && !ctx.paused) promptAt(moveSign(), inCar(0, 0.7, 1.4), S.set.camera, 0); else HUD.prompt("");
 }
 function bubbe(dt) {
     const { B, S } = N, w = S.window, ph = N.phase, who = talk.speaking(), near = N.z > w.z - 30; let pose = "arms", mood = near ? "smile" : "calm", at = null, walk = 0;
     if (ph === "drive") { if (N.z > w.z - 13) { pose = "dish"; mood = "warm"; if (!N.full) { N.full = true; B.wear({ dish: true }); } } at = inCar(0.38, 1.45, -0.1, _c).clone(); }
     else if (ph === "arm") { pose = "out"; mood = "smile"; at = headOf(N.L, _c).clone(); }
-    else if (ph === "held") { pose = "out"; const u = N.ht; mood = u < 0.7 ? "warm" : u < 1.5 ? "calm" : "knows"; at = headOf(u < 0.55 ? N.L : N.M, _c).clone(); }
-    else if (N.shutT == null) { const u = N.t - N.fell; pose = N.hand ? "hers" : u < 0.5 ? "arms" : "stand"; mood = N.hand ? "shut" : "knows"; at = N.hand ? headOf(N.L, _c).clone() : u < 1.1 ? _c.set(-2.9, 0.1, 56).clone() : headOf(N.M, _c).clone(); }
+    else if (ph === "held") { pose = "out"; const u = N.ht; mood = u < SEC.sees ? "glad" : u < SEC.sees + 0.9 ? "calm" : "sees"; at = headOf(u < SEC.sees - 0.15 ? N.L : N.M, _c).clone(); }
+    else if (N.shutT == null) { const u = N.t - N.fell; pose = N.hand ? "hers" : u < 0.5 ? "arms" : "stand"; mood = N.hand ? "shut" : "sees"; at = N.hand ? headOf(N.L, _c).clone() : u < 1.1 ? _c.set(-2.9, 0.1, 56).clone() : headOf(N.M, _c).clone(); }
     else { const u = N.t - N.shutT; pose = u < 2.2 ? "hers" : "blind"; mood = "shut"; if (u < 2.2) { N.bx = lerp(w.x - 0.05, w.x - 0.6, ease(u / 0.7)); walk = u < 0.6 ? 0.5 : 0; at = headOf(N.M, _c).clone(); } else { N.bx = w.x - 0.45; at = headOf(N.M, _c).clone(); } }
     if (ph === "arm" || ph === "held") N.bx = lerp(N.bx, w.x + 0.16, tau(dt, 6)); else if (N.fell != null && N.shutT == null) N.bx = lerp(N.bx, w.x - 0.05, tau(dt, 3.5));
     const k = N.tug > 0 ? Math.sin(Math.PI * clamp(N.tug)) : 0; N.pull = lerp(N.pull, k, tau(dt, 14)); B.pull = N.pull; for (const s of "LR") longer(B, s, lerp(1, 1.22, pose === "out" ? 1 : 0));
@@ -115,7 +116,7 @@ function lulu(dt) {
     longer(L, "R", lerp(1, 1.4, k));
     let at = null, mood = "calm"; if (ph === "drive") { mood = /bubbeshouse|howknow/.test(talk.log[talk.log.length - 1]) && who === "lulu" ? "doubt" : "smile"; at = said("iknowit") && !said("fromsweater") || who === "lulu" && said("howknow") ? headOf(N.M, _c).clone() : N.z > N.S.window.z - 22 ? headOf(N.B, _c).clone() : null; }
     else if (ph === "arm") { mood = "smile"; at = headOf(N.B, _c).clone(); }
-    else if (ph === "held") { mood = N.ht < 0.8 ? "smile" : "doubt"; at = headOf(N.swap && N.t - N.swap < 1.1 ? N.M : N.B, _c).clone(); }
+    else if (ph === "held") { mood = N.ht < 1.6 ? "smile" : "doubt"; at = headOf(N.swap && N.t - N.swap < 1.1 ? N.M : N.B, _c).clone(); }
     else { const u = N.shutT == null ? -1 : N.t - N.shutT; mood = u > 1 ? "late" : who === "lulu" ? "warm" : "doubt"; at = N.t - N.fell < 0.8 ? _c.set(-2.9, 0.1, 56).clone() : said("myearrings") ? headOf(N.M, _c).clone() : headOf(N.B, _c).setX(Math.max(_c.x, N.S.window.x - 0.2)).clone(); if (ph === "off") at = null; }
     if (N.lm !== mood) N.lm = mood; L.look(at);
     if (k > 0.3) { N.B.socket("bag").getWorldPosition(_b); if (N.fell != null) _b.set(-3.0, 1.16, 56.1); const w = ease((k - 0.3) / 0.5) * (N.fell != null ? 1 - ease((N.t - N.fell - 0.35) / 0.5) : 1); if (w > 0.02) { L.hand = { x: _b.x + 0.1, y: _b.y + 0.02, z: _b.z - 0.1, w, left: false }; L.reachOut(); } inCar(0.1, 1.33, -0.42, _b); L.hand = { x: _b.x, y: _b.y, z: _b.z, w: ease(k), left: true }; L.reachOut(); L.hand = null; }
@@ -139,10 +140,13 @@ function view(dt) {
     if (N.phase === "drive") { N.cam.set(N.x * 0.55 + 0.6, t9 ? 3.3 : 2.75, N.z - (t9 ? 7.6 : 6.6)); N.look.set(N.x * 0.55 - (t9 ? 0.9 : 1.1), t9 ? 1.1 : 1.0, N.z + 6); fov = t9 ? 62 : 52; rate = 6; }
     else { const w = N.S.window; const near = t9 ? 2.9 : 2.7, back = ease((N.z - SEC.stop + 3.9) / 3.5); fov = t9 ? 61 : 47;      // (as in 1.2; the car, coming on, pushes it back along the pavement until all three are in it)
         N.cam.set(lerp(t9 ? -2.98 : -2.75, t9 ? -2.72 : -2.6, back), lerp(1.66, t9 ? 2.0 : 1.85, back), w.z + lerp(near, t9 ? 5.2 : 3.9, back)); N.look.set(lerp(t9 ? -3.5 : -3.08, t9 ? -3.03 : -2.85, back), lerp(t9 ? 1.2 : 1.3, t9 ? 0.98 : 1.0, back), w.z - 0.05);
-        if (N.hand) { N.cam.z -= t9 ? 0.85 : 0.5; N.look.x -= t9 ? 0.22 : 0.25; rate = 0.5; } if (N.phase === "off") { N.cam.x = -3.35; rate = 1.7; } }
+// to her face, slowly, for as long as they both hold on to it: there one sees it. When the window is down it goes back again, to the glass, the dish and Mirel
+        const to = N.phase === "arm" ? 0 : N.phase === "held" ? ease((N.ht + 0.2) / 4.2) : 1, bk = N.shutT == null ? 0 : ease((N.t - N.shutT - 0.9) / 4), k = to * (1 - bk);
+        if (bk > 0) { N.cam.z -= (t9 ? 0.85 : 0.5) * bk; N.look.x -= (t9 ? 0.22 : 0.25) * bk; } N.cam.lerp(_a.set(t9 ? -2.2 : -2.25, 1.74, w.z + (t9 ? 1.3 : 1.75)), k); N.look.lerp(_a.set(t9 ? -3.72 : -3.55, t9 ? 1.42 : 1.4, w.z + 0.02), k); fov = lerp(fov, t9 ? 47 : 41, k); if (N.phase !== "arm") rate = 4;
+        if (N.phase === "off") { N.cam.x = -3.35; rate = 1.7; } }
     const oz = N.z - (N.lz == null ? N.z : N.lz); N.lz = N.z; const k = N.snap ? 1 : tau(dt, rate); N.c = N.c || N.cam.clone(); N.l = N.l || N.look.clone(); if (N.phase === "drive") { N.c.z += oz; N.l.z += oz; } N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
 }
-export const COND = { secarm: () => !N || N.phase !== "drive", secheld: () => !N || N.phase !== "arm" && N.phase !== "drive" && N.ht > 1.9, seclies: () => !N || !!N.lies, seclifted: () => !N || !!N.lifted, secgone: () => !N || !!N.gone };
+export const COND = { secarm: () => !N || N.phase !== "drive", secheld: () => !N || N.phase !== "arm" && N.phase !== "drive" && N.ht > SEC.hello, seclies: () => !N || !!N.lies, seclifted: () => !N || !!N.lifted, secgone: () => !N || !!N.gone };
 export const ACT = {
     secturns: () => { if (N) N.turned = N.hello = true; }, secswap: () => { if (N) N.swap = N.t; },
     secdrops: () => { if (!N || N.fell != null) return; N.fell = N.t; N.phase = "road"; N.near = null; N.tug = 0; N.B.socket("bag").getWorldPosition(N.from = new V3()); N.B.wear({ dish: false }); },
