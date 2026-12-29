@@ -99,7 +99,7 @@ on("chunk:build", ({ chunk }) => { if (!W.on) return; chunk.coins.length = 0; if
 export function hushWorld() { H.setPopupGate(() => true); if (ctx.foot.hushSay) ctx.foot.hushSay(() => W.on); }
 
 function sky(night) {
-    const D = ctx.atmos.debug; W.night = night; D.time(night ? "night" : "golden"); D.freeze(true); D.weather(night ? "rain" : "clear", 1); if (ctx.traffic) { ctx.traffic.config.enabled = !night; if (night) ctx.traffic.clear(); }
+    const D = ctx.atmos.debug; W.night = night; D.time(night ? "night" : "golden"); D.freeze(true); D.weather(night ? "rain" : "clear", 1); if (ctx.traffic) { ctx.traffic.config.enabled = !night; if (night) ctx.traffic.clear(); } D.settle();
     for (const ch of ctx.world.activeChunks()) { ch.coins.length = 0; if (ch.coinMesh) ch.coinMesh.visible = false; }
 }
 function dress() { put("board", P.board, AT.board, -11.4, 0); put("tree", P.fallen, AT.tree, 0, Math.PI); }
