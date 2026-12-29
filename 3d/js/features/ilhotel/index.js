@@ -147,6 +147,7 @@ on("boot", () => {
 const until = (fn, ms) => new Promise(res => { const t0 = performance.now(); const k = () => { let ok = false; try { ok = !!fn(); } catch (e) { /* */ } if (ok) return res(true); if (performance.now() - t0 > ms) return res(false); setTimeout(k, 100); }; k(); });
 function bedStart(at, card) {
     if (!OPEN.on || ST.dina() || W.waking) return false;
+    if (!card && ctx.pickup && ctx.pickup.overseas(at)) return false;          // (the page ended under her somewhere else in this town: back there, features/pickup)
     const s = ST.stays.current();
     if (!s || s.town !== at) return false;
     const def = TOWNS[at], P = def && ST.placesOf(def).find(p => p.id === s.place);

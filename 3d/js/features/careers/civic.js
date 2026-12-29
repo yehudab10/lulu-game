@@ -112,11 +112,14 @@ async function post(path, town, body) {
 /** Filing (before the fee): the relay holds her place on the town's one ballot. */
 export async function file(town, slogan, b) {
     await refresh(town);
-    const r = await post("/civic/file", town, { slogan, residence: residence(town), boost: boostOf(b) });
+    const body = { slogan, residence: residence(town), boost: boostOf(b) }, fails = NET.stats.fails; let r = await post("/civic/file", town, body);
+    if (!r && NET.stats.fails > fails) { await new Promise(ok => setTimeout(ok, 1200)); r = await post("/civic/file", town, body); }          // (no answer: once more)
+    // (she's on this town's ballot already, and her own game never filed her: an answer that got lost. That place is hers, now she pays for it)
+    if (r && !r.ok && r.why === "already") { await refresh(town, true); const id = myId(town), s = stateOf(town); if (id && s) r = { ok: true, id, term: s.term }; }
     if (r && r.ok) { NET.me[town] = { at: performance.now(), term: r.term, j: Object.assign({}, (NET.me[town] || {}).j, { ok: true, cand: r.id }) }; refresh(town, true); }
     return r;
 }
-export const unfile = town => post("/civic/unfile", town, {});
+export async function unfile(town) { const fails = NET.stats.fails, r = await post("/civic/unfile", town, {}); if (r || NET.stats.fails === fails) return r; await new Promise(ok => setTimeout(ok, 1200)); return post("/civic/unfile", town, {}); }
 /** Her campaign numbers after a round (≤ one write per 10 min; the newest waits for the next gap). */
 export function effort(town, b) {
     if (!live(town) || !myId(town)) return;

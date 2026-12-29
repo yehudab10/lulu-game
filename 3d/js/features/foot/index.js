@@ -269,6 +269,8 @@ function start(reason = "carWreck", opts = {}) {
     //  kerb in its own frame, had her land 1.8 m along its length, i.e. standing in its seats — ci/qaweekend)
     const ox = -Math.cos(rr.h) * out, oz = Math.sin(rr.h) * out, cx = -Math.cos(h), cz = Math.sin(h), k = cx * ox + cz * oz < 0 ? -1 : 1;
     F.hopTo = new THREE.Vector3(pos.x + cx * k * 1.8, 0.05, pos.z + cz * k * 1.8);
+    // (hard against a wall on that side, the tunnel's say: out over the other one — 1.8 m to the roadside put her inside the tiles)
+    if (F.car && solidAt(F.hopTo, F.car.stub)) { const o = { x: pos.x - cx * k * 1.8, z: pos.z - cz * k * 1.8 }; if (!stepOutBlocked(o.x, o.z, F.car.stub)) F.hopTo.set(o.x, 0.05, o.z); }
     if (!F.car) F.hopFrom.copy(F.hopTo);
     // (her car out past the fence line — it drives the fields to 70 m: the fence lets her walk round it)
     const outD = Math.abs(rd.nearest(F.hopTo.x, F.hopTo.z, near.s, {}).d);
@@ -1280,6 +1282,7 @@ function updateIntro(dt) {
 // ── 🚪 getting out through the door (ci/cardoors) ──
 const DOOR_OUT = new Set(["droveOff", "parked"]);
 const GETOUT = { open: 0.2, rise: 0.12, step: 0.36, shutAt: 0.44, shut: 0.26 };      // s — on her feet + walking at ~0.48 s (as before)
+const solidAt = (p, stub) => !!(ctx.unstuck && ctx.unstuck.normal && ctx.unstuck.normal(p.x, p.z, "foot", { ignore: stub }));
 /** Is (x, z) a bad place to step out to: a wall / a car / something solid, or a lane with a car coming? */
 function stepOutBlocked(x, z, stub) {
     const U = ctx.unstuck;

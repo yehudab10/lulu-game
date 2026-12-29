@@ -60,21 +60,36 @@ export async function probe() {
 /** When the server last heard of a change to a home (id → s). A slow hello asked BEFORE it is answered from before it: the house she had just sold
  *  came back to her as "restored", the one she had just bought was "seized and gone". */
 const changedAt = new Map();
-/** Claim a home on the server before the coins move. → { ok, why, server } (server off / unreachable: ok, queued) */
+// A CLAIM WHOSE ANSWER GOT LOST: the server may have her down as the owner while she hasn't paid yet. S.claiming (saved) keeps the homes that were asked for:
+// till she owns one or lets it go, nobody "restores" it to her, and what the page left behind that way is given back (it came home for nothing at the next hello).
+const ASKED = new Map(), ASK_S = 60;          // id → when this page asked (s); after ASK_S it isn't being signed any more
+const claiming = () => (S.claiming = S.claiming && typeof S.claiming === "object" ? S.claiming : {});
+const settled = id => { ASKED.delete(id); if (claiming()[id]) { delete S.claiming[id]; saveSoon(); } };
+/** Ask, and when the line drops, once more: every one of these answers the same thing twice (claim: "mine" · appeal: "not seized" / "gone"). */
+async function sure(path, body) {
+    let r = null; try { r = await req(path, body); } catch (e) { /* the line */ }
+    if (r && r.st < 500) return r;
+    await new Promise(res => setTimeout(res, 1200)); return req(path, body);
+}
+/** Claim a home on the server before the coins move. → { ok, why, server, queued } (server off / unreachable: ok, queued). Not paid in the end: release(id), whatever it answered. */
 export async function claim(id) {
     const m = me();
     if (!SV.on || !m) return { ok: true, server: false };
+    // (sold and bought back at once: the "I let it go" still waiting to be sent would have taken the new one)
+    for (let k = 0; k < 100 && SV.busy && SV.q[0] && SV.q[0].op === "release" && SV.q[0].id === id; k++) await new Promise(res => setTimeout(res, 100));
+    if (SV.q.some(x => x.op === "release" && x.id === id)) { SV.q = SV.q.filter(x => !(x.op === "release" && x.id === id)); saveQ(); }
+    if (!S.owned[id]) { claiming()[id] = 1; ASKED.set(id, now()); saveSoon(); }
     try {
-        const r = await req("/homes/claim", Object.assign({ h: id }, m));
+        const r = await sure("/homes/claim", Object.assign({ h: id }, m));
         if (r.st === 429) { await new Promise(res => setTimeout(res, 3200)); return claim(id); }
         if (r.st !== 200 || !r.j) return { ok: true, server: false, queued: true };
         if (r.j.l && ctx.player.setLabel) ctx.player.setLabel(r.j.l);
         if (r.j.ok || r.j.why === "mine") { SV.list.set(id, { l: r.j.l, s: r.j.s, z: 0, mine: true }); changedAt.set(id, now()); return { ok: true, server: true }; }
-        return { ok: false, why: r.j.why, by: r.j.l, server: true };
+        settled(id); return { ok: false, why: r.j.why, by: r.j.l, server: true };
     } catch (e) { return { ok: true, server: false, queued: true }; }
 }
 /** Queue a release (sold / foreclosed / double-booked / gone): retried until the server has it. */
-export function release(id) { SV.list.delete(id); if (!SV.q.some(x => x.op === "release" && x.id === id)) SV.q.push({ op: "release", id }); saveQ(); }
+export function release(id) { settled(id); SV.list.delete(id); if (!SV.q.some(x => x.op === "release" && x.id === id)) SV.q.push({ op: "release", id }); saveQ(); }
 function saveQ() { S.svq = SV.q.slice(-40); saveSoon(); }
 async function flush() {
     if (!SV.on || SV.busy || !SV.q.length || now() - SV.qAt < 4) return;
@@ -104,7 +119,7 @@ export async function appeal(id) {
     const m = me();
     if (!SV.on || !m) return { ok: false, why: "offline" };
     try {
-        const r = await req("/homes/appeal", Object.assign({ h: id }, m));
+        const r = await sure("/homes/appeal", Object.assign({ h: id }, m));
         if (r.st === 429) { await new Promise(res => setTimeout(res, 3200)); return appeal(id); }
         return r.j && r.st === 200 ? r.j : { ok: false, why: "offline" };
     } catch (e) { return { ok: false, why: "offline" }; }
@@ -127,9 +142,11 @@ export async function hello() {
 function reconcile(mine, asked) {
     const srv = new Map(mine.map(x => [x.h, x])), old = id => changedAt.get(id) >= asked;       // (old news about this one: the next hello knows)
     let changed = false;
+    for (const id of Object.keys(claiming())) if (S.owned[id]) settled(id);
     for (const [id, x] of srv) {
         const h = S.owned[id];
         if (old(id)) continue;
+        if (!h && claiming()[id]) { if (!(now() - ASKED.get(id) < ASK_S)) release(id); continue; }          // (asked for, never paid: she's signing it this minute, or it goes back)
         if (!h && SV.q.some(q => q.op === "release" && q.id === id)) continue;          // (she let it go; the server hasn't heard yet)
         if (!h && ctx.estate && ctx.estate.away("realestate:owned:" + id)) continue;          // (features/estate: the town thinks she's gone and it's on the auctioneer's list; nobody hands it back)
         if (!h) {
@@ -189,7 +206,7 @@ function shownName(id, l) {
 registry.addSource({
     ownerOf(id) {
         const x = SV.on && SV.list.get(id);
-        if (!x || x.mine || registry.mine(id)) return null;
+        if (!x || x.mine || registry.mine(id) || ASKED.has(id)) return null;
         return { name: x.z ? "the Town Council" : shownName(id, x.l), server: true, seized: !!x.z };
     },
     list() { return SV.on ? [...SV.list.entries()].filter(([id, x]) => !x.mine && !registry.mine(id)).map(([id, x]) => ({ id, name: x.z ? "the Town Council" : shownName(id, x.l), seized: !!x.z, hex: x.z ? "#455A64" : "#90A4AE" })) : []; },

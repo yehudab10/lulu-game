@@ -26,7 +26,7 @@ import { installOneDraw } from "./core/onedraw.js";
 import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
-import { installWarm, warmPass, mayDraw, warmShadows, shadersIn, holdPicture, pictureHeld, warmStats, nextLevelReady } from "./core/warm.js";
+import { installWarm, warmPass, mayDraw, warmShadows, shadersIn, holdPicture, pictureHeld, dropPicture, warmStats, nextLevelReady } from "./core/warm.js";
 import { installCull } from "./core/instcull.js";
 import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
@@ -94,7 +94,7 @@ nightlightInstall(scene);            // (🌙 the night's soft key: in from the 
 /** The graphics tier (core/quality.js) → renderer, shadows, LOD distance, draw distance. */
 function applyGraphics() {
     const T = resolveTier(renderer, platform).T;
-    renderer.setPixelRatio(gfx.pixelRatio * TC.scale);     // (TC.scale: 1, or a test's smaller canvas — core/testclock.js)
+    if (pictureHeld()) resizeSoon(); else renderer.setPixelRatio(gfx.pixelRatio * TC.scale);     // (TC.scale: 1, or a test's smaller canvas — core/testclock.js)
     if (renderer.shadowMap.enabled !== T.shadows) {
         renderer.shadowMap.enabled = T.shadows;
         scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });   // (shadow code in / out of the shaders)
@@ -134,7 +134,13 @@ ctx.drawPicture = (s, c) => (post || renderer).render(s, c);
 ctx.drawCorner = (s, c, px) => (post ? post.corner(s, c, px) : renderer.render(s, c));
 ctx.platform = platform;
 
+/** The canvas gets its new size at the top of the first frame that draws again (applyGfxPending): a new size empties it, and while the last picture is held nothing fills it. */
+function resizeSoon() { if (gfxPending !== "tier") gfxPending = "res"; }
+let sizeW = 0, sizeH = 0;
 function resize() {
+    // (she picked another graphics level under a held picture: later. She turned the phone: the old picture has the wrong shape, so a new one is drawn now)
+    if (pictureHeld()) { if (window.innerWidth === sizeW && window.innerHeight === sizeH) { resizeSoon(); return; } dropPicture(); renderer.setPixelRatio(gfx.pixelRatio * TC.scale); }
+    sizeW = window.innerWidth; sizeH = window.innerHeight;
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     syncAllCameras();
 }

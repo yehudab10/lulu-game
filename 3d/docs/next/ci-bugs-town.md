@@ -302,10 +302,10 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 
 Up to eleven ✋ in each of some 95 rooms pressed once upright and once sideways, the picture measured while somebody talks (400 talks): 71 and 74 came from that. The same at 700 places in the streets of both towns (83 talks). Rooms that need a real way in (the subway, a wedding, the film set, the coach) were not in it.
 
-**Left open (27 Dec):** things that are put up for a while or belong to somebody (paper goat posters, beach towels, the crime job's cart) can still be walked through.
+**Closed (28 Dec, `ci/fix-open`):** what is put up for a while is solid while it stands: the LOST GOAT posters (they hung in the air 1.7 m before the shops; each has a board on two legs now), the crime job's cart, the people on the beach (the towels are walked on), her chairs and poles there. `town/props.js › out / solidProps`; tests `solidthings`, `solidbeach`.
 
 **A question, not touched:** on Shabbos and Yom Tov Tuvia tows her car and brings it for money, like any day (`cars/index.js › towTick`, `impound/`). It is written down nowhere whether he rests; the shops, the showroom and the lottery do.
 
 ## Open (found by the nightly run of 2026-12-28)
 
-- **137 Minivan Way, Lakewood: the FOR SALE sign can lose to the house's own door.** Sign and front door stand so close that ✋ takes the door, so the realtor doesn't come. It only shows on days when that house is listed (test `lawnshot`). The sign's place: `features/realestate/market.js` (`const sign`); who wins: the score in `features/foot/index.js`, `doorSpot` in `features/homes/index.js`.
+- **137 Minivan Way, Lakewood: the FOR SALE sign lost to the house's own door.** Closed 28 Dec (`ci/fix-open`): it was so at every home of both towns, a step to the side of the sign. At the sign the family's door gives way (`realestate › atSign`, `homes › doorSpot`); on the step it's the door. Test `signdoor`.

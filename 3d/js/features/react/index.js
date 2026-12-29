@@ -64,6 +64,8 @@ const party = () => !!(ctx.party && ctx.party.active);
 export const adultOk = () => !!ctx.adult && (!isNative() || !!(ctx.buzz && ctx.buzz.live && ctx.buzz.live()));
 const abroad = () => !!(ctx.region && ctx.region.abroad);
 export const live = () => SWITCH.on && !dina() && !party();
+/** What she can READ about herself in 📱 › 🤝 Who knows you: also while friends are in her group (only the happenings rest then). */
+const readable = () => SWITCH.on && !dina();
 const pickOf = a => a[Math.floor(Math.random() * a.length)];
 
 // ── the played-day clock (only days she plays count — "two days later" means two days she PLAYED) ──
@@ -586,7 +588,7 @@ export function answerText() {
 // ── 📱 › 🤝 Who knows you: one line per group (connect's page asks seenHtml) ──
 /** How each group sees her → [{ group, icon, name, fact, line }] (only groups with a fact at level ≥ 2). */
 export function seen() {
-    if (!live()) return [];
+    if (!readable()) return [];
     const out = [];
     for (const g of Object.keys(GROUPS)) {
         const f = R.strongest(facts(g));
@@ -597,7 +599,7 @@ export function seen() {
 function seenHtml() {
     const L = seen();
     const led = ledgerHtml();
-    const mute = live() && S.mute ? `<button class="btn lp-row rx-unmute"><span class="lp-av">🥯</span><span class="lp-tx"><b>Show the group chat again</b><small>${esc(SO.CHAT.name)} — muted</small></span></button>` : "";
+    const mute = readable() && S.mute ? `<button class="btn lp-row rx-unmute"><span class="lp-av">🥯</span><span class="lp-tx"><b>Show the group chat again</b><small>${esc(SO.CHAT.name)} — muted</small></span></button>` : "";
     if (!L.length && !led && !mute) return "";
     return `<div class="rx-seen">` + L.map(s => `<div class="btn lp-row nonav rx-row" style="pointer-events:none"><span class="lp-av">${s.icon}</span><span class="lp-tx"><b>${esc(s.name)}</b><small>${esc(s.line)}</small></span></div>`).join("") + led + mute + `</div>`;
 }
@@ -637,7 +639,7 @@ export function useFlag(k) { if (!live() || !S.flags["fav:" + k]) return false; 
 /** Did she refuse `who` a call-in lately (their favours are closed)? */
 export const cold = who => live() && (S.cold[who] | 0) > S.played;
 function ledgerHtml() {
-    if (!live()) return "";
+    if (!readable()) return "";
     const L = FV.ledger(S);
     if (!L.theyOwe.length && !L.sheOwes.length) return "";
     let h = `<div class="lp-note rx-ledger">🤝 <b>Favors</b> · who owes you, whom you owe</div>`;
@@ -704,7 +706,8 @@ ctx.react = {
     whoKnows, chat: chatNow, lines: linesNow, learn, favours, ask, useFlag, cold, whereAt,
     /** The ledger → { theyOwe: [[who, n]], sheOwes: [[who, n]] } */
     ledger: () => FV.ledger(S),
-    ledgerShown: () => live() && (Object.keys(S.owe).length > 0 || !!S.mute),
+    get readable() { return readable(); },
+    ledgerShown: () => readable() && (Object.keys(S.owe).length > 0 || !!S.mute),
     person, rels,
     CAST, ROWS, CHAINS, FACTS, GROUPS,
     debug: {
