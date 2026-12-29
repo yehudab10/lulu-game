@@ -58,14 +58,18 @@ module.exports = {
       await drv({ on: true, mirel: 0, stopAt: null, d: -1.9, v: 30 }); await t.until(`__lulu3d.ctx.car.s < 15600`, "the board that faces Midwood", 120000); await t.shot("3-board"); await drv({ stopAt: 15070, d: -2.2, v: 24 }); await t.until(`__lulu3d.ctx.car.s < 15075 && __lulu3d.ctx.car.speed < 0.5`, "she stops at the light", 60000);
       const s1 = await said(); await t.until(`${F_()}.talk.log.includes("watchroad")`, "everything is said before the tower", 40000); console.log("    said on arrival: " + s1.split(" ").slice(-3)); await drv({ on: false }); await t.L("(__btn(6, 0), __btn(7, 0), __pad.axes[0] = 0)"); await t.shot("3-arrived");
       await t.until(`${TW}.phase === "yard"`, "out of the car", 9000); await t.frames(30); await t.shot("3-yard"); if (!await toFoot()) return; if (!await climb(true)) return; await ending();
-      t.check("each line once, in order", /huh okay walking inthis dropit dry/.test(await said()) || want("reload"), (await said()).slice(0, 200));
+      { const l = (await said()).split(" "), twice = l.filter((x, k) => l.indexOf(x) !== k), order = ["stairs", "rope", "hello", "push", "never", "home", "howlong"].map(x => l.indexOf(x)); t.check("no line twice, and in order", !twice.length && order.every((x, k) => x >= 0 && (!k || x > order[k - 1])), twice.length ? "twice: " + twice : l.join(" ")); }
     }
-    if (want("quick")) { await g(`${F}.begin(1)`); await g(`(${F}.facts().mirel = "car", ${F}.play("foot"))`); await t.until(`__lulu3d.state === "smTower"`, "straight to the tower", 20000); await t.frames(30); await t.shot("3-yard"); if (await toFoot()) if (await climb(true)) await ending(); }
+    // each part starts with nothing said and nothing played (they share one page)
+    const fresh = () => g(`(${F}.talk.log.length = 0, ${F}.S.done.length = 0)`);
+    if (want("quick")) { await fresh(); await g(`${F}.begin(1)`); await g(`(${F}.facts().mirel = "car", ${F}.play("foot"))`); await t.until(`__lulu3d.state === "smTower"`, "straight to the tower", 20000); await t.frames(30); await t.shot("3-yard"); if (await toFoot()) if (await climb(true)) await ending(); }
     if (want("idle")) {
+      await fresh();
       await g(`(${F}.begin(1), ${F}.play("ride"))`); await t.until(`${F_()}.talk.log.includes("drivenow")`, "she does nothing: Mirel says something", 90000); t.check("…and nothing else happens to her", (await beat()) === "ride");
       await g(`(${F}.facts().mirel = "car", ${F}.facts().up = 1, ${F}.play("outside"))`); await t.until(`${F_()}.talk.log.includes("cold")`, "at the end Mirel comes over by herself", 90000);
     }
     if (want("alone")) {
+      await fresh();
       // she drove past: up alone, does nothing at all with her hands on the rope and at the light, and finds her out on the road
       await g(`(${F}.begin(1), ${F}.facts().mirel = "passed", ${F}.play("climb"))`); await t.until(`${TW} && ${TW}.phase === "rope"`, "alone, up the rope", 20000); await t.until(`${TW}.phase === "lamp"`, "she does nothing: the wind takes her up", 180000);
       await t.until(`${TW}.near`, "the old bulb", 9000); await t.frames(20); await t.tap(0); await t.until(`${F_()}.talk.log.includes("push")`, "she does nothing: somebody calls", 60000); await t.stick(0, -1); await t.frames(16); await t.stick(-1, 0); await t.until(`${TW}.phase === "round"`, "click", 20000); await t.stick(0, 0);
@@ -74,6 +78,7 @@ module.exports = {
       await t.frames(60); await t.shot("22-end"); t.check("the chapter is written down as played", await g(`${F}.S.done.includes(1)`));
     }
     if (want("past")) {
+      await fresh();
       await g(`${F}.play("road")`); await g(`(${F}.begin(1), ${F}.play("road"))`); await t.until(`__lulu3d.state === "playing"`, "the road again", 20000); await drv({ on: true, stopAt: null, v: 34, d: -1.9 }); await t.until(`${F_()}.S.beat === "alone"`, "she drives past the figure", 90000); t.check("Mirel is left on the road and it goes on", await g(`${F}.facts().mirel === "passed" && !${F}.talk.log.includes("okay")`)); await drv({ on: false }); await t.L("(__btn(6, 0), __btn(7, 0))");
     }
     const after = await t.L("JSON.stringify([localStorage.getItem('luluSaveV2'), localStorage.getItem('lulu3dSave')])"); t.check("her own save wasn't touched", after === before);
