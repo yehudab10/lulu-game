@@ -1,0 +1,60 @@
+// features/fivemin/rows.js — THE STORY'S COINS (chapter 1.1; engine.md 3). The game's own coin, in rows somebody laid on purpose: they ring up a scale, they come to her, and a row takes the car along.
+// Which ones she has is purse.js' business: a coin that can't be written down stays on the road.
+import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
+import { coinParts } from "../../world.js";
+import { rumble } from "../../input.js";
+import { tone } from "../interiors/fx.js";
+import { COINS } from "./data.js";
+import { pick, balance } from "./purse.js";
+
+/** How near she has to come (m) · how long a coin flies to her (s) · how much of the wheel a row takes (0…1), how far ahead it looks (m) · what each one adds to her speed, up to where (m/s). */
+export const FEEL = { reach: 2.35, fly: 0.34, pull: 0.62, ahead: 15, push: 0.45, top: 39 };
+const PENTA = [0, 2, 4, 7, 9], hz = n => 392 * Math.pow(2, (PENTA[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)) / 12);
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _to = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** list: [{ id, from, n, gap, d: i => metres from the middle }], in the order of data.js › COINS[beat]. */
+export function makeRows(beat, list) {
+    const road = ctx.world.highway, coins = [], rows = {}; for (const r of list) { const R = rows[r.id] = { id: r.id, from: r.from, to: r.from + (r.n - 1) * r.gap, n: r.n, got: 0, missed: 0, on: false, over: false }; for (let i = 0; i < r.n; i++) { const s = r.from + i * r.gap, d = r.d(i), p = road.point(s, d, {}); coins.push({ num: coins.length, R, i, s, d, x: p.x, z: p.z, v: COINS[beat][coins.length] || 1, t: -1, wait: 0, gone: false }); } }
+    if (coins.length !== COINS[beat].length) console.error("[story] coins", beat, coins.length, COINS[beat].length);
+    const G = coinParts(), mesh = new THREE.InstancedMesh(G.geo, G.mat, coins.length); mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = 0; ctx.scene.add(mesh);
+    let T = 0, last = null, lastT = -9; const purse = makePurse();
+    function ring(c) {
+        const n = (c.i % 8) + Math.floor(c.i / 8), f = hz(n), v = c.v > 1 ? 1.25 : 1; tone(f, 0.42, "triangle", 0.085 * v); tone(f * 2.004, 0.6, "sine", 0.05 * v); tone(f * 4.02, 0.14, "sine", 0.018); if (c.v > 1) tone(f * 1.5, 0.5, "sine", 0.045, 0, 0.05);
+        rumble(0, 0.22, 36); if (c.i === c.R.n - 1 && !c.R.missed) { [0, 2, 4, 5].forEach((k, j) => tone(hz(n + k) , 1.3, "sine", 0.045, 0, 0.09 + j * 0.055)); rumble(0.25, 0.4, 160); }
+    }
+    function take(c) {
+        const r = pick(beat, c.num); if (!r) { c.wait = T + 1.5; return; }      // (no room to write: it stays where it is)
+        c.t = 0; c.gone = true; c.R.got++; last = c; lastT = T; ring(c); purse.show(r === "new"); const car = ctx.car; if (car.speed > 8 && car.speed < FEEL.top) car.speed = car.speed + FEEL.push;
+        car.fx.burst(c.x, 1.1, c.z, c.v > 1 ? 9 : 6, 2.6, [1, 0.85, 0.3], 0.35, 0.5);
+    }
+    return {
+        coins, rows, mesh, get lastT() { return T - lastT; },
+        tick(dt) {
+            T += dt; const car = ctx.car, P = car.pos, s = car.s; let n = 0; _to.set(P.x, 1.35, P.z);
+            for (const c of coins) {
+                const R = c.R, a = c.s - s; if (!R.on && a < 60 && a > -40) R.on = true;
+                if (!c.gone && T > c.wait && Math.abs(a) < 12) { const dx = c.x - P.x, dz = c.z - P.z, q = FEEL.reach; if (dx * dx + dz * dz < q * q) take(c); }
+                if (!c.gone && !c.lost && a < -7 && a > -60) { c.lost = true; R.missed++; } if (!R.over && c.i === R.n - 1 && a < -9 && a > -400) R.over = true;
+                if (a > 300 || a < -30 && !c.gone || c.t >= FEEL.fly) continue;
+                let k = c.v > 1 ? 1.35 : 1, y = 1.05 + Math.sin(T * 2.6 + c.s) * 0.1, yaw = T * 1.9 + c.s * 0.37; _p.set(c.x, y, c.z);
+                if (c.gone) { c.t += dt; const u = Math.min(1, c.t / FEEL.fly), e = u * u; _p.lerp(_to, e); _p.y += Math.sin(u * Math.PI) * 1.1; yaw += u * 14; k *= (1 + 0.35 * Math.sin(u * Math.PI)) * (1 - e * 0.85); }
+                mesh.setMatrixAt(n++, _m.compose(_p, _q.setFromAxisAngle(UP, yaw), _s.setScalar(k)));
+            }
+            mesh.count = n; mesh.instanceMatrix.needsUpdate = true; purse.tick(dt);
+        },
+        /** The row she's in (or right in front of) leans on the wheel: a gentle hand, less of it the more she steers herself. */
+        pull(ctl) {
+            const car = ctx.car; if (car.speed < 7) return 0; let b = null; for (const c of coins) { const a = c.s - car.s; if (!c.gone && a > 5 && (!b || c.s < b.s)) b = c; if (b && b.s < car.s + FEEL.ahead && c.s > b.s && c.R === b.R && c.s < car.s + FEEL.ahead + 6) b = c; }
+            if (!b || b.s - car.s > 34) return 0; const inIt = last && last.R === b.R && T - lastT < 1.4, side = Math.abs(b.d - car.d); if (!inIt && side > 2.4) return 0;
+            const w = FEEL.pull * (inIt ? 1 : 0.5) * (1 - Math.min(1, Math.abs(ctl.steer)) * 0.75), want = Math.atan2(b.x - car.pos.x, b.z - car.pos.z), to = Math.max(-1, Math.min(1, -wrap(want - car.h) * 3)); ctl.steer = Math.max(-1, Math.min(1, ctl.steer + to * w)); return w;
+        },
+        dispose() { mesh.removeFromParent(); mesh.dispose(); purse.dispose(); },
+    };
+}
+/** What she has, in the corner, only while coins come in: her own wallet and what the story adds. */
+export function makePurse() {
+    let el = null, n = 0, t = 0, shown = -1; const box = () => { if (el) return el; el = document.createElement("div"); el.id = "smPurse"; el.className = "pill"; el.innerHTML = '<span class="coin"></span><b></b>'; el.style.cssText = "position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 14px);z-index:24;opacity:0;transition:opacity .35s;pointer-events:none"; document.body.appendChild(el); n = shown = balance(); return el; };
+    const put = v => { el.lastChild.textContent = Math.round(v).toLocaleString("en-US"); };
+    return { show(more) { box(); if (more) n = balance(); t = 2.6; el.style.opacity = 1; if (shown > n) shown = n; }, tick(dt) { if (!el) return; if ((t -= dt) < 0) el.style.opacity = 0; if (shown < n) shown = Math.min(n, shown + Math.max(6, (n - shown) * 9) * dt); put(shown); }, dispose() { if (el) el.remove(); el = null; } };
+}
