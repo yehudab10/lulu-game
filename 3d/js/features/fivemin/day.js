@@ -3,11 +3,10 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { autoDrive } from "../../core/driving.js";
-import { spawnPerson } from "../../core/people.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { input, glyph } from "../../input.js";
-import { tone } from "../interiors/fx.js";
+import * as PP from "./people.js";
 import * as P from "./props.js";
 import * as talk from "./talk.js";
 import { makeRows } from "./rows.js";
@@ -50,20 +49,27 @@ function laundry() {
     big.position.set(-1.3, 2.7, 0); small.position.set(2.3, 2.7, 0); g.add(big, small); g.cloths = [big, small];
     const who = g.who = P.mirel(); who.obj.position.set(0.5, 0, 0.75); who.obj.rotation.y = Math.PI;  g.add(who.obj); return g;
 }
+/** Dina, behind the seats: what her hands do (HOLD) decides whether the dish is on her knees or beside her. */
+const AIR = 0.85;      // (an open car: how much of the road's wind gets to their hair)
+const HOLD = { dish: 1, show: 1, map: 1, ow: 1 };
 function dina() {
-    const p = spawnPerson("dinaPerson"), g = new THREE.Group(); g.add(p.obj); p.obj.position.y = -0.34; const dish = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: "#dbe9ee", roughness: 0.15, transparent: true, opacity: 0.75 }); for (const [w, h, d, x, y, z] of [[0.4, 0.02, 0.27, 0, 0, 0], [0.4, 0.08, 0.015, 0, 0.04, 0.13], [0.4, 0.08, 0.015, 0, 0.04, -0.13], [0.015, 0.08, 0.27, 0.2, 0.04, 0], [0.015, 0.08, 0.27, -0.2, 0.04, 0]]) dish.add(P.box(w, h, d, glass, x, y, z)); g.add(dish); dish.position.set(0, 0.3, 0.36);
+    const p = PP.dina().ride(ctx.car), side = dishBeside(); ctx.car.driver.parent.add(side); p.wear({ empty: 1 }).pose("dish", 0).feel("smile");
+    // (hers is a phone, and nobody behind the car could read it: this one is held up high, big enough, with the map on both sides)
     // the map: the road is a ring
     const phone = new THREE.Group(), map = canvasTex(160, 256, (c, w, h) => { c.fillStyle = "#3f7d5a"; c.fillRect(0, 0, w, h); c.fillStyle = "#2f7fa6"; c.beginPath(); c.ellipse(w, h * 0.66, 62, 66, 0, 0, 7); c.fill(); c.lineWidth = 40; c.strokeStyle = "#7a4210"; c.beginPath(); c.arc(w / 2, h / 2, 46, 0, 7); c.stroke(); c.lineWidth = 31; c.strokeStyle = "#e09a3a"; c.stroke(); c.fillStyle = "#e91e63"; c.beginPath(); c.arc(w / 2 + 38, h / 2 + 33, 11, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 4; c.stroke(); });
-    phone.add(P.box(0.21, 0.34, 0.018, "#26262c", 0, 0, 0)); for (const s of [1, -1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.185, 0.31), new THREE.MeshBasicMaterial({ map, color: "#9a9a9a" })); q.position.z = s * 0.0105; if (s < 0) q.rotation.y = Math.PI; phone.add(q); } phone.visible = false; phone.position.set(-0.3, 0.9, 0.12); phone.scale.setScalar(1.45); g.add(phone);
-    return { p, g, dish, phone, yaw: 0, to: 0, lean: 0, leanTo: 0, toT: 0, bounce: 0 };
+    phone.add(P.box(0.21, 0.34, 0.018, "#26262c", 0, 0, 0)); for (const s of [1, -1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.185, 0.31), new THREE.MeshBasicMaterial({ map, color: "#9a9a9a" })); q.position.z = s * 0.0105; if (s < 0) q.rotation.y = Math.PI; phone.add(q); } phone.visible = false; phone.scale.setScalar(1.4); ctx.car.driver.parent.add(phone);
+    return { p, side, phone, yaw: 0, to: 0, toT: 0, pose: "dish", secs: 0, map: false };
 }
+/** The same dish on the seat beside her, while she needs both hands. */
+function dishBeside() { const g = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: "#dbe9ee", roughness: 0.15, transparent: true, opacity: 0.75 }); for (const [w, h, d, x, y, z] of [[0.4, 0.02, 0.27, 0, 0, 0], [0.4, 0.08, 0.015, 0, 0.04, 0.13], [0.4, 0.08, 0.015, 0, 0.04, -0.13], [0.015, 0.08, 0.27, 0.2, 0.04, 0], [0.015, 0.08, 0.27, -0.2, 0.04, 0]]) g.add(P.box(w, h, d, glass, x, y, z)); g.position.set(-0.44, 0.93, -1.2); g.rotation.set(0.02, 0.5, 0); g.visible = false; return g; }
+/** pose for `secs`, then the dish (or the map) again */
+function hands(pose, face, secs) { const d = D && D.d; if (!d) return; d.pose = pose; d.secs = secs; const h = !!HOLD[pose]; d.p.wear({ empty: h ? 1 : 0, phone: 0 }).pose(pose, 0.3).feel(face); d.side.visible = !h; d.phone.visible = pose === "show"; }
+const rest = () => (D && D.d.map ? hands("show", "smile", 0) : hands("dish", "smile", 0));
 
-/** Somebody behind her, fed up (the one thing sound.js has no place for yet). */
-const minivan = () => { tone(392, 0.5, "square", 0.05); tone(494, 0.5, "square", 0.04); };
 export function makeDay() {
     const car = ctx.car, R = makeRows("1.1", ROWS); D = { t: 0, shot: 0, awake: false, R, auto: true, idle: 0, coast: 0, wind: 0, gas: false, honked: -9, tooted: false, waves: 0, back: 0, maxS: DAY.start, ending: 0, wash: null, ears: X.day(), d: dina(), call: false }; X.load("day"); R.ears = D.ears; D.ears.radio(0); coast.begin();
     coast.onScare(f => { if (!D) return; const M = D.ears.M; M.play("gull-wings", { take: 1, pan: 0.5, vol: 0.7 }); if (f.s % 3) M.play("gull-call", { take: 2, pan: 0.6, vol: 0.55, late: 0.4 }); });
-    const g = D.d.g; g.position.set(-0.03, 1.17, -1.12); car.tilt.add(g); D.bench = P.box(0.7, 0.2, 0.12, "#d8b79c", -0.05, 1.03, -1.46); car.tilt.add(D.bench); coast.rim(g); coast.rim(D.bench); A.setMusic(null); talk.setNumber(() => R.rows.row2.missed);
+    D.L = P.driver(); for (const o of [D.d.p.obj, D.L.obj]) coast.rim(o); A.setMusic(null); talk.setNumber(() => R.rows.row2.missed);
     if (ctx.traffic) Object.assign(ctx.traffic.config, { enabled: true, ours: 2, oncoming: 2 });
     D.ow = ctx.openworld; ctx.openworld = { riding: true, hopOut() { } };      // (nobody gets out on this road: nightroad.js does the same)
     return D.api = {
@@ -74,8 +80,8 @@ export function makeDay() {
 }
 /** The controls fade while the picture is being shown, not driven. */
 const film = on => document.body.classList.toggle("sm-film", on);
-function dispose() { if (!D) return; const d = D; D = null; ungild(); ctx.openworld = d.ow; film(false); coast.after(); d.ears.stop(); d.R.dispose(); d.d.g.removeFromParent(); d.bench.removeFromParent(); if (d.wash) d.wash.removeFromParent(); A.setMusic(null); talk.setNumber(() => 0); A.sfxHorn(false); if (ctx.traffic) Object.assign(ctx.traffic.config, { ours: 5, oncoming: 3 }); }
-const turn = (to, secs = 2) => { D.d.to = to; D.d.toT = secs; }, lean = (k, secs = 2) => { D.d.leanTo = k; D.d.leanT = secs; };
+function dispose() { if (!D) return; const d = D; D = null; ungild(); ctx.openworld = d.ow; film(false); coast.after(); d.ears.stop(); d.R.dispose(); d.L.free(); d.d.p.obj.removeFromParent(); d.d.side.removeFromParent(); d.d.phone.removeFromParent(); if (d.wash) d.wash.removeFromParent(); A.setMusic(null); talk.setNumber(() => 0); A.sfxHorn(false); if (ctx.traffic) Object.assign(ctx.traffic.config, { ours: 5, oncoming: 3 }); }
+const turn = (to, secs = 2) => { D.d.to = to; D.d.toT = secs; }, lean = (secs = 2) => hands("want", "want", secs);
 
 /** What one hears: tires first, in the black; then the radio; the wash as she comes by it. */
 function sounds() { const car = ctx.car, w = DAY.light - 24 - car.s, near = cl(1 - Math.abs(w) / 95, 0, 1); if (D.t > 0.8 && !D.rad) { D.rad = 1; D.ears.radio(1); } D.ears.update(D.awake ? car.speed : 18, near * near, w > 0 ? 0.5 : 0.85); }
@@ -85,9 +91,11 @@ function tick(dt) {
     if ((D.sky = (D.sky || 0) - dt) <= 0) { D.sky = 0.25; ctx.atmos.debug.time(lerp(DAY.sun[0], DAY.sun[1], cl((s - DAY.start) / (DAY.end - DAY.start), 0, 1))); }
     if (D.res && D.t > 2.3) { const f = D.res; D.res = null; D.awake = true; D.fadeIn && D.fadeIn(); f(); }
     // Dina: turns to things, leans forward between the seats, holds on to the dish
-    if (d.toT > 0 && (d.toT -= dt) <= 0) d.to = 0; if (d.leanT > 0 && (d.leanT -= dt) <= 0) d.leanTo = 0; d.yaw = lerp(d.yaw, d.to, 1 - Math.exp(-dt * 6)); d.lean = lerp(d.lean, d.leanTo, 1 - Math.exp(-dt * 7)); const me = talk.speaking() === "dina";
-    d.g.rotation.y = d.yaw; d.g.position.set(-0.03, 1.17 + d.lean * 0.12 + Math.abs(Math.sin(D.t * 9)) * d.bounce * 0.07, -1.12 + d.lean * 0.4); d.g.rotation.z = cl((car.latAcc || 0) * 0.018, -0.16, 0.16); d.bounce = Math.max(0, d.bounce - dt * 0.6); d.p.update(dt, { sit: true, talk: me || (talk.speaking() === "both"), wave: d.phone.visible || D.waves > 0 && D.waves < 3.4, cheer: d.bounce > 0.4 }); if (d.phone.visible) { d.phone.rotation.set(-0.12, Math.sin(D.t * 2.1) * 0.1, Math.sin(D.t * 1.7) * 0.05); d.phone.position.y = 0.9 + Math.sin(D.t * 2.6) * 0.02; }
-    const l2 = D.R.rows.row2; if (l2.over && !D.cheer) { D.cheer = 1; if (!l2.missed) d.bounce = 1.4; }
+    if (d.toT > 0 && (d.toT -= dt) <= 0) d.to = 0; if (d.secs > 0 && (d.secs -= dt) <= 0) rest(); d.yaw = lerp(d.yaw, d.to, 1 - Math.exp(-dt * 6)); const who = talk.speaking(), v = car.speed, roll = cl((car.latAcc || 0) * 0.014, -0.13, 0.13);
+    if (d.phone.visible) { d.phone.rotation.set(-0.12, Math.sin(D.t * 2.1) * 0.12, Math.sin(D.t * 1.7) * 0.05); d.phone.position.set(-0.36, 1.95 + Math.sin(D.t * 2.6) * 0.02, -0.98); const q = d.phone.localToWorld(_l.set(0.02, -0.15, 0)); d.p.hand = { x: q.x, y: q.y, z: q.z, w: 1, left: false, g: 0.6 }; } else d.p.hand = null;
+    d.p.obj.rotation.set(0, d.yaw, roll); d.p.look(D.waves > 0 && D.waves < 5 && D.wash ? D.wash.who.obj : null); d.p.update(dt, { sit: true, talk: who === "dina" || who === "both", wind: v * AIR });
+    D.L.steer = car.steerVal || 0; D.L.look(D.waves > 0.8 && D.waves < 2.6 && D.wash ? D.wash.who.obj : null); D.L.update(dt, { sit: true, talk: who === "lulu" || who === "both", wind: v * AIR });
+    const l2 = D.R.rows.row2; if (l2.over && !D.cheer) { D.cheer = 1; if (!l2.missed) { hands("cheer", "laugh", 2.4); D.L.act("laugh"); } }
     // the laundry by the little house, and who is behind it
     if (!D.wash && Math.abs(s - DAY.light) < 520) { D.wash = laundry(); ctx.scene.add(D.wash); } if (D.wash) { for (const c of D.wash.cloths) c.blow(D.t); D.wash.who.update(dt, { wave: D.waves > 0 && D.waves < 4.2 }); if (Math.abs(s - DAY.light) > 700) { D.wash.removeFromParent(); D.wash = null; } } if (D.waves > 0) D.waves += dt;
     // balloons over the water, geese over the last curve
@@ -96,7 +104,7 @@ function tick(dt) {
     // the others keep to the right lane, and nobody comes where the coins lie on the wrong side
     if (ctx.traffic) for (const c of [...ctx.traffic.cars]) { if (c.dir > 0 && c.d < 4 && c.d > 0) c.d = 5.25; if (c.dir < 0 && c.s > 13900 && c.s < 14330 || c.s > 17840 && Math.abs(c.s - s) > 70) ctx.traffic.remove(c); }
     // nothing at all: the car coasts, a minivan honks, Dina says so; after half a minute it drives itself, gently
-    if (D.gas || D.shot < DAY.shot) { D.coast = 0; } else if (car.speed < 9 || D.selfT) { D.coast += dt; if (D.coast > 4 && !D.said1 && talk.idle()) { D.said1 = 1; minivan(); talk.say("pressgas"); } if (D.coast > 30) D.selfT = 1; } if (D.gas) { D.selfT = 0; if (car.speed > 12) D.said1 = 0; }
+    if (D.gas || D.shot < DAY.shot) { D.coast = 0; } else if (car.speed < 9 || D.selfT) { D.coast += dt; if (D.coast > 4 && !D.said1 && talk.idle()) { D.said1 = 1; D.ears.van(); talk.say("pressgas"); } if (D.coast > 30) D.selfT = 1; } if (D.gas) { D.selfT = 0; if (car.speed > 12) D.said1 = 0; }
     // the long way round is long: she comes out where she turned
     const rev = Math.cos(car.h - road().at(s, {}).h) < -0.3 && car.speed > 5; D.back = rev ? D.back + dt : 0; if (D.back > 1.6 && !D.saidLong) { D.saidLong = 1; talk.say("longway"); } if (s < D.maxS - DAY.far && !D.round) { D.round = 1; D.roundTrip(D.maxS - 30, () => { D.round = 0; D.saidLong = 0; D.back = 0; }); }
 }
@@ -124,11 +132,11 @@ export const COND = {
     light: () => !D || ctx.car.s > DAY.board + 15, tooted: () => !D || D.tooted, phone: () => !D || ctx.car.s > DAY.phone, longcurve: () => !D || ctx.car.s > ROWS[6].from + 30, home: () => !D || ctx.car.s > DAY.end,
 };
 export const ACT = {
-    wake: () => (D ? D.api.wake() : 0), map: () => { D.d.phone.visible = true; lean(1, 9); }, mapoff: () => { D.d.phone.visible = false; lean(0, 0); },
-    horn: () => { if (!D.tooted) H.prompt(glyph("honk")); lean(0.7, 3); }, dinahonks: () => new Promise(res => { lean(1.9, 1.2); setTimeout(() => { A.sfxHorn(true); setTimeout(() => A.sfxHorn(false), 650); if (D) D.tooted = true; res(); }, ctx.TEST ? 0 : 450); }),
-    waves: () => { H.prompt(""); D.waves = 0.01; turn(-1.9, 6.5); },
+    wake: () => (D ? D.api.wake() : 0), map: () => { D.d.map = true; rest(); }, mapoff: () => { D.d.map = false; rest(); },
+    horn: () => { if (!D.tooted) H.prompt(glyph("honk")); lean(30); }, dinahonks: () => new Promise(res => { hands("honk", "want", 1.5); setTimeout(() => { A.sfxHorn(true); setTimeout(() => A.sfxHorn(false), 650); if (D) D.tooted = true; res(); }, ctx.TEST ? 0 : 450); }),
+    waves: () => { H.prompt(""); D.waves = 0.01; turn(-1.1, 5); hands("cheer", "laugh", 4.4); },
     ring: () => new Promise(res => { D.call = true; D.ears.ring(); let t = D.t; D.ringing = () => { if (D.t - t > 2.1) { D.ringing = null; D.ears.talk(); res(); } }; }),
-    mirror: () => { lean(0.9, 2.4); }, hangup: () => { if (D) { D.ears.hangup(); D.call = false; } },
+    mirror: () => { hands("dish", "doubt", 6); }, hangup: () => { if (D) { D.ears.hangup(); D.call = false; } },
 };
 export const later = () => { if (D && D.ringing) D.ringing(); };
 export const finish = () => { if (D) D.ending = 0.01; };

@@ -13,7 +13,7 @@ export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
 /** what each place fetches */
 export const NEEDS = {
-    day: ["tires-dry", "radio", "coin", "coin-row", "ring-car", "hang-up", "laundry", "gull-wings", "gull-call"],
+    day: ["tires-dry", "radio", "coin", "coin-row", "ring-car", "hang-up", "laundry", "gull-wings", "gull-call", "horn-van"],
     home: ["foil", "room-night", "clock", "rain-glass", "wind-howl", "thunder-far", "ring-night", "line", "hang-up", "stair", "stair-third", "slippers", "front-door", "rain-ground", "rain-umbrella", "crate-slide", "strap", "door-shut"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
@@ -201,6 +201,8 @@ export function day() {
         row() { M.play("coin-row", { vol: 0.8, late: 0.1 }); },
         /** the phone: the radio goes down under it, and stays down while somebody's on it */
         ring() { duck = 0.22; return M.play("ring-car"); }, talk() { duck = 0.16; }, hangup() { M.play("hang-up"); duck = 1; },
+        /** the minivan behind her: two notes, fed up */
+        van() { M.play("horn-van", { vol: 0.9, pan: -0.15 }); },
         stop() { M.stop(0.8); },
     };
 }

@@ -35,7 +35,7 @@ function look(car, hands) {
 }
 /** Every frame, right before she is drawn (index.js › handOffAll). */
 export function driverTick(dt) {
-    const car = ctx.car, R = rigInfo(); if (!car || !car.driver || !R.ok || R.rigid || R.model !== car.model) return; if (D.model !== car.model) { if (!seat(car, style())) return; } if (ctx.view || !car.driver.visible) return;
+    const car = ctx.car, R = rigInfo(); if (!car || !car.driver || car.driver.userData.taken || !R.ok || R.rigid || R.model !== car.model) return;          /* (taken: Story Mode has its own Lulu in that seat) */ if (D.model !== car.model) { if (!seat(car, style())) return; } if (ctx.view || !car.driver.visible) return;
     const hands = carHands(); if ((D.t -= dt) <= 0 || (hands && hands.id) !== D.pose) { D.t = 0.5; D.pose = hands && hands.id; const st = style(); if (st !== D.style && !seat(car, st)) return; hideOld(car); look(car, hands); }
     const p = D.p, A = R.mood; p.update(dt, { sit: true }); p.lastOpts = { talk: A.talk > 0, cheer: !!(A.gL && A.gL.kind === "woo") || !!(A.gR && A.gR.kind === "pump"), mood: ctx.state === "wrecked" ? "oops" : A.gL && A.gL.kind === "up" && A.gR ? "wow" : A.gL || hands ? "smile" : "" };
     p.obj.position.copy(D.off); p.obj.position.y += R.body.position.y - 0.92 + (p.low || 0) - D.low;          /* (her neck stays where the car wants it, seated already or still sitting down when it was measured) */ turn(p.bones.Spine, R.body.quaternion); turn(p.bones.Head, _q.copy(R.head.quaternion)); car.driver.updateWorldMatrix(true, true);

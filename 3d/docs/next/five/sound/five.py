@@ -112,6 +112,13 @@ def hornfar():      # the pink car's own two notes, from below, over water: long
     n=3.2; o=np.zeros(S(n)); q=lambda h,t: np.sign(np.sin(2*np.pi*h*t))
     for a,b in((0,.75),(1.0,1.2),(1.42,1.62)): t=T(b-a+.06); e=np.minimum(1,t/.02)*np.interp(t,[0,b-a,b-a+.05],[1,1,0]); i=S(a); o[i:i+len(t)]+=(q(415.3,t)+q(523.25,t))*e
     o=bp(o,260,1500); return fade(tail(tail(o,yard,.5,.0),W,.35,.6),.004,.8)
+def hornvan():      # a minivan behind her, in the open: two reedy horns a third apart, one short, then one that means it. The metal disc sings on top, and they speak a moment late
+    n=1.9; o=np.zeros(S(n))
+    for a,b in((0,.17),(.34,1.12)):
+        t=T(b-a+.05); e=np.minimum(1,t/.014)*np.interp(t,[0,b-a,b-a+.045],[1,1,0]); i=S(a)
+        for h,g in((349.2,1.),(440.4,.9)):
+            p=2*np.pi*h*(t-.0011*np.exp(-t*60)); x=sum(np.sin(k*p+k*k*.21)*(1/k**.75)*(1+2.2*np.exp(-((k*h-2350)/620)**2)) for k in range(1,15)); o[i:i+len(t)]+=g*x*e*(1+.03*np.sin(2*np.pi*27*t))
+    return fade(tail(bp(o,300,5200),yard,.22,.35),.003,.4)
 # ═══ MIREL'S TUNE ═══ long, short, short, six times, and one long one at the end. Its first and last note are the horn's
 TUNE=[(68,2),(70,1),(72,1),(72,2),(70,1),(68,1),(75,2),(73,1),(72,1),(70,2),(72,1),(73,1),(72,2),(68,1),(65,1),(63,2),(67,1),(70,1),(68,6)]
 def window(m,n=2.6): t=T(n); h=hz(m); r=R(int(m)); return fade((np.sin(2*np.pi*h*t)*np.exp(-t*2.1)+.28*np.sin(2*np.pi*2*h*t+.4)*np.exp(-t*3.4)+.12*np.sin(2*np.pi*3.01*h*t)*np.exp(-t*6)+.10*np.sin(2*np.pi*5.4*h*t)*np.exp(-t*16))*np.minimum(1,t/.006)*(1+.05*np.sin(2*np.pi*4.6*t))+.02*noi(n,h*1.5,h*4,int(m))*np.exp(-t*40),.002,.6)
@@ -161,7 +168,7 @@ def slippers(): return [fade((lambda x: unit(x)*np.hanning(len(x)))(bp(f(701647,
 E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
  'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
  'pull':(pull,-23,0,48),'slip':(slip,-23,0,48),'creak':(creak,-26,0,48),'pulley':(pulley,-30,0,40),'knock':(knock,-19,0,48),'kick':(kick,-18,0,48),'glass':(glass,-29,0,48),'hook':(hook,-23,0,48),'strap':(strap,-24,0,48),'gull-call':(gullcall,-23,0,48),'gull-wings':(gullwings,-26,0,40),'gull-sits':(gullsits,-30,0,40),'her-room':(herroom,-30,1,40),'in-bulb':(inbulb,-20,0,48),'ember':(ember,-33,1,40),
- 'bulb-unscrew':(unscrew,-25,0,48),'bulb-old-down':(olddown,-24,0,40),'bulb-seat':(seated,-22,0,40),'bulb-push':(push,-23,0,40),'bulb-wrong':(wrong,-25,0,48),'bulb-turn':(turning,-25,0,48),'bulb-click':(click,-17,0,56),'lamp-on':(lampon,-27,0,48),'lamp-hum':(hum,-34,1,40),'lamp-turn':(turn,-24,1,48),'lamp-joint':(joint,-24,0,40),'motor-catch':(motorcatch,-23,0,48),'motor':(motor,-25,1,48),'van-start':(van,-29,0,40),'horn-far':(hornfar,-24,0,48),'window':(windows,-26,0,48),
+ 'bulb-unscrew':(unscrew,-25,0,48),'bulb-old-down':(olddown,-24,0,40),'bulb-seat':(seated,-22,0,40),'bulb-push':(push,-23,0,40),'bulb-wrong':(wrong,-25,0,48),'bulb-turn':(turning,-25,0,48),'bulb-click':(click,-17,0,56),'lamp-on':(lampon,-27,0,48),'lamp-hum':(hum,-34,1,40),'lamp-turn':(turn,-24,1,48),'lamp-joint':(joint,-24,0,40),'motor-catch':(motorcatch,-23,0,48),'motor':(motor,-25,1,48),'van-start':(van,-29,0,40),'horn-far':(hornfar,-24,0,48),'horn-van':(hornvan,-23,0,48),'window':(windows,-26,0,48),
  'tires-dry':(tiresdry,-26,1,48),'radio':(goodradio,-26,1,56),'coin':(coin,-24,0,56),'coin-row':(rowall,-25,0,56),'ring-car':(ringcar,-24,0,48),'hang-up':(hangup,-27,0,40),'line':(line,-35,1,40),'laundry':(laundry,-27,1,48),'foil':(foil,-27,0,48),
  'room-night':(roomnight,-37,1,40),'clock':(clock,-36,1,40),'stair':(stair,-27,0,48),'stair-third':(thirdstair,-23,0,48),'ring-night':(ringnight,-23,0,48),'front-door':(frontdoor,-25,0,40),'crate-slide':(slide,-24,0,48),'slippers':(slippers,-31,0,40)}
 if __name__=='__main__':

@@ -3,8 +3,8 @@
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
-import { ctx, hook } from "../../core/ctx.js";
-import { driverTick } from "../lulu/driver.js";
+import { ctx } from "../../core/ctx.js";
+import * as talk from "./talk.js";
 import { rumble } from "../../input.js";
 import * as P from "./props.js";
 import { NOISE, END, skyOf, rainOf, boltOf, flick } from "./storm.js";
@@ -97,7 +97,7 @@ vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(size*projectionMatrix[1][1]
     const spot = new THREE.SpotLight("#ffe6b8", 150, 95, 0.46, 0.8, 1.05), dash = new THREE.PointLight("#ffc98a", 1.5, 3.2, 1.6), warm = new THREE.PointLight("#ffcf96", 0, 9, 1.4); set.scene.add(spot, spot.target); dash.position.set(0, 1.12, 0.75); set.scene.add(warm); set.scene.add(car.obj); car.tilt.add(dash);
     // (nothing of the regular world is out there tonight: nothing to run into that one can't see, and nobody gets out in this — foot/ reads `riding` as "not hers to get out of")
     for (const ch of ctx.world.activeChunks()) ch.colliders.length = 0; const hadOW = ctx.openworld; ctx.openworld = { riding: true, hopOut() { } };
-    const offPose = hook("prerenderView", dt => { const v = ctx.view; if (v !== set.view) return; ctx.view = null; try { driverTick(dt); } finally { ctx.view = v; } }, 50);
+    const lulu = P.driver();
 
     const O = new THREE.Vector3(), a = {}, b = {}, C = new THREE.Vector3(), L = new THREE.Vector3(), T1 = new THREE.Vector3(), T2 = new THREE.Vector3(), lp = hw.point(light, lightD, {}); let i0 = null, dir = -1, snap = true, hit = 0, nextHit = 1.2, headL = null, lean = 0;
     const S = {
@@ -126,6 +126,8 @@ vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(size*projectionMatrix[1][1]
             if ((S.next -= dt) < 0) S.strike(); U.uFlash.value = flick(S, dt); if (bolt.mesh) bolt.mesh.visible = S.flash > 0.45; set.sun.intensity = 0.28 + S.flash * 4.6; set.hemi.intensity = 0.42 + S.flash * 1.7;
             const w = U.uWind.value, fl = U.uFall.value, q = 3 + S.g * 17; w.set(-nx * q, -25, -nz * q); fl.addScaledVector(w, dt); fl.set(fl.x % 40, fl.y % 40, fl.z % 40); w.x -= car.vx * 0.55; w.z -= car.vz * 0.55;      // (…and its streaks lean toward the lens the faster she goes)
             spot.position.set(car.pos.x + fx * 1.9, 0.95, car.pos.z + fz * 1.9); spot.target.position.set(car.pos.x + fx * 26, 0.35, car.pos.z + fz * 26);
+            // (the wind of the road from in front, the gust from the side of the sea, both in her own metres)
+            { const speak = talk.speaking(), side = -nx * fz + nz * fx; lulu.steer = car.steerVal || 0; lulu.look(who && v < 2.2 ? who : null); lulu.update(dt, { sit: true, talk: speak === "lulu" || speak === "both", wind: [side * (1.5 + S.g * 9), S.g * 0.8, -v * 0.3] }); }
             S.lens(dt, who, fx, fz, v);
             const p = cam.position; sky.position.copy(p); U.uCam.value.copy(p); U.uEye.value.copy(p).sub(O); U.uPx.value = ctx.renderer ? ctx.renderer.domElement.height / 2 : innerHeight / 2;
             const dx = lp.x - p.x, dz = lp.z - p.z, D = Math.hypot(dx, dz) || 1; S.v = v; S.sound.nearer(1 - clamp((D - 60) / 1500, 0, 1)); S.sound.update(S); const seen = D < 300 ? D : 300 + (D - 300) * 0.13, at = Math.min(seen, 420), k = at / seen; far.position.set(p.x + dx / D * at, 0, p.z + dz / D * at); far.scale.setScalar(k); win.position.set(far.position.x - dx / D * 5 * k, 12.4 * k, far.position.z - dz / D * 5 * k); win.scale.setScalar(Math.max(6, at * 0.036 * (1 + 0.04 * Math.sin(S.t * 7)))); win.quaternion.copy(cam.quaternion);
@@ -139,7 +141,7 @@ vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(size*projectionMatrix[1][1]
             lean = lerp(lean, S.push * 0.03 + S.g * 0.012 * Math.sin(S.t * 9), soft(3.6)); snap = false; cam.position.copy(S.c); const sh = S.g * 0.025 + Math.min(1, v / 40) * 0.006; cam.position.x += Math.sin(S.t * 31) * sh; cam.position.y += Math.sin(S.t * 37 + 1) * sh; cam.up.set(-hz * lean, 1, hx * lean).normalize(); cam.lookAt(S.l); cam.fov = lerp(t9 ? 66 : 56, t9 ? 62 : 50, m) + Math.min(6, v * 0.13); cam.updateProjectionMatrix();
         },
         cut() { snap = true; },
-        dispose() { S.sound.stop(); offPose(); bolt.dispose(); dash.removeFromParent(); (home || ctx.scene).add(car.obj); ctx.openworld = hadOW; set.dispose(); },
+        dispose() { S.sound.stop(); lulu.free(); bolt.dispose(); dash.removeFromParent(); (home || ctx.scene).add(car.obj); ctx.openworld = hadOW; set.dispose(); },
     };
     return S;
 }

@@ -2,7 +2,7 @@
 
 Everything in `3d/assets/fivemin/sound/` is either computed in `five.py` or made there out of the recordings below. Each of them is **CC0 1.0** (public domain, no name needed; we name them anyway). The licence was read off each page on the day given. A listening program went over every finished file, looking for voices among other things, and found none.
 
-Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the tune is ours too), and the ringing of the big glass in most of the bulb's sounds; `horn-far` is the game's own horn, computed again and put far away.
+Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the tune is ours too), and the ringing of the big glass in most of the bulb's sounds; `horn-far` is the game's own horn, computed again and put far away; `horn-van` is the minivan behind her.
 
 | no. | what | by | in | seen |
 |---|---|---|---|---|

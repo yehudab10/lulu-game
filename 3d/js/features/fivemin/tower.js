@@ -220,7 +220,7 @@ function leave() { T.end = 3; fade(1, 0.45, "#fffaf0").then(() => { if (!T) retu
 // ────────────────────────────── 4 · from outside ──────────────────────────────
 function groundIn() {
     const S = T.S, o = T.lulu.obj, m = S.mirel.obj; T.phase = "ground"; T.hands = null; T.snap = true; T.roll = 0; T.ht = 0; T.film = 6.8; T.spd = 0; T.k = 1; T.a = Math.atan2(S.her[1], S.her[0]) - 2.0; S.calm = 0.8; S.next = 14; S.sound.at("ground"); T.lamp.below(); S.thin(1); S.sheet(false); S.open(null); for (const q of S.top) q.visible = true; S.U.uSeg.value.fill(1); S.seat(false); m.visible = true; T.lampL.intensity = 0; T.head.traverse(q => { q.castShadow = false; });
-    T.lulu.pose("stand", 0); o.removeFromParent(); T.set.add(o); o.scale.setScalar(1); const a = Math.atan2(m.position.z, m.position.x); o.position.set(Math.cos(a) * 7.4, 0.05, Math.sin(a) * 7.4); o.rotation.set(0, Math.PI / 2 - a, 0); T.at = null; T.mood = "wait";
+    T.lulu.pose("stand", 0); o.removeFromParent(); T.set.add(o); o.scale.setScalar(1); const a = Math.atan2(m.position.z, m.position.x); o.position.set(Math.cos(a) * 7.4, 0.004, Math.sin(a) * 7.4); P.foot(o); o.rotation.set(0, Math.PI / 2 - a, 0); T.at = null; T.mood = "wait";
     const w = T.fill = new THREE.PointLight("#ffc98a", 16, 16, 1.5); w.position.set(m.position.x * 0.9 + 1.5, 2.6, m.position.z * 0.93); T.set.add(w); T.own = new THREE.PointLight("#ffcf96", 5, 8, 1.5); T.set.add(T.own); if (W) W.lit = true;
 }
 /** What the chapter asks for down there (stage.js › COND / ACT). */
@@ -231,7 +231,7 @@ export const down = {
     seen: () => !T || T.film <= 0, near: () => !!T && T.film <= 0 && far2(T.lulu.obj.position, T.S.mirel.obj.position) < 3.1,
     comes: () => { T.mood = "comes"; }, turn: () => { if (T.mood === "wait") T.mood = "talk"; },
     /** Both of them into the car. */
-    aboard: async () => { T.mood = "go"; T.ht = 0; await new Promise(res => { T.after = res; }); await fade(1, 0.4); if (!T) return; T.S.far = false; T.S.seat(true); F.atWheel(T.lulu, T.S.car); T.mood = "car"; T.snap = true; T.fill.position.set(DIM.car[0] + 2.2, 2.4, DIM.car[1] + 3); T.fill.intensity = 11; T.S.sound.door(false); await fade(0, 0.5); },
+    aboard: async () => { T.mood = "go"; T.ht = 0; await new Promise(res => { T.after = res; }); await fade(1, 0.4); if (!T) return; T.S.far = false; T.S.seat(true); P.foot(T.lulu.obj, false); F.atWheel(T.lulu, T.S.car); T.mood = "car"; T.snap = true; T.fill.position.set(DIM.car[0] + 2.2, 2.4, DIM.car[1] + 3); T.fill.intensity = 11; T.S.sound.door(false); await fade(0, 0.5); },
 };
 const far2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), stepTo = (o, x, z, v, stop, dt) => { const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d <= stop) return 0; const s = Math.min(d - stop, v * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; turnTo(o, Math.atan2(dx, dz), dt * 7); return v; };
 /** She walks where the stick says, as one sees it; round the tower, the car, the little house. */
