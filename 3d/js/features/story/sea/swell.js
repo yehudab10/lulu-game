@@ -28,14 +28,14 @@ export const SHAPE = `
 #ifdef RISE
 ${FRONT}
 #else
-const float SEA_ = 0.; float grownAt(float s) { return 1.; }
+const float SEA_ = 0.; float grownAt(float s) { return 1.; } float rollAt(float s) { return 1.; } float backAt(float s) { return 0.; }
 #endif
 const float RW = ${f(R)}, HALF = ${f(HALF)}, THICK = ${f(WATER)}, TALL = ${f(TALL)}, UNDER_ = ${f(UNDER)}, FACE = .70;
 vec3 ringAt(float s, float u, float y) { float a = s / RW; return vec3(-RW + (RW + u) * cos(a), y, (RW + u) * sin(a)); }
 vec3 outward(float s) { float a = s / RW; return vec3(cos(a), 0., sin(a)); }
 vec3 onward(float s) { float a = s / RW; return vec3(-sin(a), 0., cos(a)); }
 /* how far the two crests have closed over the way: 0 the open sky … 1 a vault; and how high that is: first like a hall, then low */
-float shutAt(float s) { return smoothstep(UNDER_ - 30., UNDER_ - 3., s); }
+float shutAt(float s) { return smoothstep(UNDER_ - 30., UNDER_ - 3., s) * smoothstep(.85, 1., grownAt(s)); }
 /* where the two lips TOUCH: 0 … 1. Not like a zipper: each comes on in bulges of its own, the last metres quickly, so the sky ends round and not in a needle */
 float meetAt(float s, float g) { float e = UNDER_ - 14. + 1.1 * sin(s * .83 + g * 1.9) + .55 * sin(s * 1.9 - g * 1.1 + uTime * .05); return 1. - pow(clamp((e - s) / 15., 0., 1.), .40); }
 float vaultAt(float s) { return mix(19., ${f(CROWN)}, smoothstep(UNDER_ - 14., UNDER_ + 24., s)); }
@@ -48,8 +48,8 @@ float swell(float s, float q, float g) { float a = sin(s * .190 + q * .150 - uTi
 /* → how far it comes in over the way, how high. v = 0 at the foot … 1 at the tip of the crest; q = metres along the water, w = how far out on the curl, sw = the swell there */
 vec2 shape(float s, float v, float g, out float q, out float w, out float sw) {
     /* one deep hollow that leans over whoever walks below, and a lip that rolls right round: what stands against the sky is its back, not an edge. The inner wall curls less, so that the sky stays open */
-    float K = curlAt(s, g), T = topAt(s, g), shut = shutAt(s), up = clamp(grownAt(s) * 1.35, .015, 1.), r = up * mix(1.8, 2.8, K) * (g > 0. ? 1. : .80), a0 = .30, th = mix(3.20, 4.05, K), Q = T - r * (1. - sin(a0)), x = clamp(v / FACE, 0., 1.); x = mix(x * x, x, .5); w = max(v - FACE, 0.) / (1. - FACE); q = Q * x + w * r * (th - a0);
-    float b = sin(3.14159 * pow(x, 1.12)); vec2 p = vec2(-.45 + up * (-4.3 * b * b + .75 * x * x * x * x * x), Q * x); if (w > 0.) { float a = mix(a0, th, w), rr = r * (1. - .16 * w * w); p += vec2(r * cos(a0) - rr * cos(a) - (r - rr) * .4, rr * sin(a) - r * sin(a0)); }
+    float K = curlAt(s, g), T = topAt(s, g), shut = shutAt(s), up = max(rollAt(s), .015), r = up * mix(1.8, 2.8, K) * (g > 0. ? 1. : .80), a0 = .30, th = mix(3.20, 4.05, K), Q = T - r * (1. - sin(a0)), x = clamp(v / FACE, 0., 1.); x = mix(x * x, x, .5); w = max(v - FACE, 0.) / (1. - FACE); q = Q * x + w * r * (th - a0);
+    float b = sin(3.14159 * pow(x, 1.12)); vec2 p = vec2(-.45 + up * (-4.3 * b * b + .75 * x * x * x * x * x) - backAt(s) * x * x, Q * x); if (w > 0.) { float a = mix(a0, th, w), rr = r * (1. - .16 * w * w); p += vec2(r * cos(a0) - rr * cos(a) - (r - rr) * .4, rr * sin(a) - r * sin(a0)); }
     sw = swell(s, q, g) * smoothstep(1.4, 9., q); p.x += up * sw * .95 * (1. - .65 * w);
     if (shut > 0.) { float meet = meetAt(s, g), still_ = smoothstep(UNDER_ - 23., UNDER_ - 3., s), past = smoothstep(UNDER_ - 13., UNDER_ - 3., s + 1.2 * sin(s * .9)); float H = vaultAt(s), sp = H * .34, k = clamp((v - .3) / .7, 0., 1.), an = k * 1.5708, qv = v < .3 ? v / .3 * sp : sp + an * .5 * (HALF + H - sp); vec2 o = vec2((HALF + .45) * (1. - cos(an)) - .45, v < .3 ? v / .3 * sp : sp + (H - sp) * sin(an)); o += vec2(-cos(an), sin(an)) * (.30 * sw + .25 * sin(s * .31 + uTime * .2) * k) * smoothstep(1., .72, v) * smoothstep(0., .3, v); q = mix(q, qv, shut); 
         /* the lips stay rolled until they have met; then what hangs there smooths out into the vault, and its foam goes last */ float reach_ = mix(.3 + 1.87 * r, HALF, still_); w *= (1. - past) * (1. - .14 * smoothstep(.5, .9, meet)); p = mix(p, o, still_); p.x += (HALF + .45 * (1. - still_) - reach_) * meet * smoothstep(.15, .72, v); p = mix(p, o, smoothstep(.72, 1., meet) * smoothstep(.80, 1., v)); } return p; }
@@ -60,7 +60,11 @@ vec3 placeOf(float s, float v, float g) { float q, w; vec2 p = shape(s, v, g, q,
 `;
 const VERT = `uniform float uTime, uSide, uFrom, uStep; ${FLOW} ${SHAPE} attribute vec2 at2; varying vec3 vW, vN, vP, vS; varying vec4 vQ, vV; varying float vD;
 void main() { float g = uSide, s = uFrom + at2.x * uStep, q, w, sw, v = at2.y; vec2 p = shape(s, v, g, q, w, sw); vW = ringAt(s, g * (HALF - p.x), p.y); float dv = v > .5 ? -.004 : .004; vec3 S = normalize(placeOf(s + .35, v, g) - vW), B = normalize((placeOf(s, v + dv, g) - vW) / dv); vS = S; vP = B; vN = normalize(cross(S, B)) * g;
-    float shut = shutAt(s), free = 1. - shut * smoothstep(.45, .85, v), cl = climb(vec2(s + .5 * sw, q), g) * smoothstep(1.4, 7., q) * free * (1. - .6 * smoothstep(.1, .6, w)); /* the lip is heaped, not smooth */ vec2 lp = vec2(s, q - uTime * .30); float lu = lp.x, lv = lp.y, heap = (.17 * sin(lu * .62 + 1.3 * sin(lv * .55 + lu * .17) + g) + .11 * sin(lu * 1.31 - lv * .62 + 1.5 * sin(lu * .37)) + .06 * sin(lu * 2.25 + lv * 1.1 + 1.9 * sin(lu * .53 + lv * .4))) * smoothstep(.22, .6, w); vW += vN * (cl + .85 * heap); vQ = vec4(s, q, w, sw); vV = vec4(v, shut, topAt(s, g), cl); vec4 mv = viewMatrix * vec4(vW, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+    float shut = shutAt(s), free = 1. - shut * smoothstep(.45, .85, v), cl = climb(vec2(s + .5 * sw, q), g) * smoothstep(1.4, 7., q) * free * (1. - .6 * smoothstep(.1, .6, w)); /* the lip is heaped, not smooth */ vec2 lp = vec2(s, q - uTime * .30); float lu = lp.x, lv = lp.y, heap = (.17 * sin(lu * .62 + 1.3 * sin(lv * .55 + lu * .17) + g) + .11 * sin(lu * 1.31 - lv * .62 + 1.5 * sin(lu * .37)) + .06 * sin(lu * 2.25 + lv * 1.1 + 1.9 * sin(lu * .53 + lv * .4))) * smoothstep(.22, .6, w); vW += vN * (cl + .85 * heap) * rollAt(s);
+#ifdef RISE
+    vW.y -= .6 * (1. - smoothstep(.0, .05, grownAt(s))); /* (where it lies, the sea has it) */
+#endif
+    vQ = vec4(s, q, w, sw); vV = vec4(v, shut, topAt(s, g), cl); vec4 mv = viewMatrix * vec4(vW, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
 /** the colors of light that has come through l metres of water; and how much water is there. For the walls, and for what is mirrored of them */
 export const GLOW = `uniform vec3 uFire; uniform float uDim, uPlain; uniform sampler2D uN;
 vec3 glow(float l) { return uFire * (vec3(.62, .80, .70) * exp(-l * 1.5) + vec3(.17, .80, .74) * exp(-l * .36) * (1. - .75 * exp(-l * 1.1)) * .62 + vec3(.010, .135, .175) * exp(-l * .125) * .66) + vec3(.0012, .0075, .0125); }

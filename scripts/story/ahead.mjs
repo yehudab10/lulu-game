@@ -10,7 +10,7 @@ for (const tier of tiers.split(",")) {
     for (let i = 0; i < order.length; i++) {
         const s = order[i]; if (i) await p.evaluate(([m, s]) => { __story.go(m, { map: m, scene: s, i: 0, carry: [] }); }, [id, s]); for (let k = 0; k < 4000 && !await p.evaluate(async a => { await __story.step(2, -1); return __story.at === a && __story.fade < 0.05; }, `${id}/${s}`); k++) await new Promise(r => setTimeout(r, 10));
         await p.evaluate(async () => { for (let i = 0; i < 40; i++) { await __story.step(1, i % 20 ? -1 : 0); await new Promise(r => setTimeout(r, 15)); } }); await new Promise(r => setTimeout(r, 400));
-        const L = [...new Set(asked)].filter(u => u.startsWith("/3d/assets/story/") && !seen.has(u)).map(u => u.slice(17)); asked = []; L.forEach(u => seen.add("/3d/assets/story/" + u)); if (i && L.length) T[order[i - 1]] = L;
+        const L = [...new Set(asked)].filter(u => u.startsWith("/3d/assets/story/") && !seen.has(u)).map(u => u.slice(17)); asked = []; for (const f of script.scenes[s].ahead || []) if (!seen.has("/3d/assets/story/" + f) && !L.includes(f)) L.push(f); L.forEach(u => seen.add("/3d/assets/story/" + u)); if (i && L.length) T[order[i - 1]] = L;
     } await c.close();
 }
 await b.close(); srv.close(); fs.writeFileSync(`${ROOT}/3d/js/features/story/${id}/ahead.js`, `// features/story/${id}/ahead.js — made by scripts/story/ahead.mjs ${id}: don't edit, run it again. In each scene the files the next one asks for.\nexport default ${JSON.stringify(out, null, 1)};\n`);

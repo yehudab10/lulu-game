@@ -16,9 +16,9 @@ export const NEEDS = {
     stones: files(["stone-throw", "stone-whirr", "stone-palm", "stone-got", "stones-hand", "stone-away", "stone-drop", "stone-plop", "stone-tock"]),
     race: files(["snore", "row-turns", "blanket", "straw-in", "straw-step", "lunch", "roof-land", "well-slap", "step-plaster-bare", "step-stone-bare"]),
     bed: files(["step-boot", "smoke-puff", "guard-torch", "beam-cracks", "caves-in", "blaze", "stream", "gravel", "gravel-down", "gravel-up", "breath-scared", "grit", "knee"]),
-    /* not in a game yet: Yose's grasshopper, the uncle under the branches, the drain that runs over */ grasshopper: files(["hop", "hop-sits", "hop-sings"]), sleepers: files(["snore", "row-turns"]), drain: ["drain-surge"],
+    wave: [], hopper: files(["hop", "hop-sits", "hop-sings", "stone-palm"]), /* not in a game yet: the uncle under the branches, the drain that runs over */ grasshopper: files(["hop", "hop-sits", "hop-sings"]), sleepers: files(["snore", "row-turns"]), drain: ["drain-surge"],
 };
-NEEDS.home = [...new Set([...NEEDS.ladder, ...NEEDS.oven, ...NEEDS.stones])]; NEEDS.roofs = NEEDS.race;
+/* (the afternoon has every game in it: each one's sounds come when she walks up to it, pantry()) */ NEEDS.roofs = NEEDS.race;
 const inside = b => (Array.isArray(b) ? b.flatMap(inside) : b && typeof b === "object" ? [...(typeof b.play === "string" ? [b.play] : []), ...Object.values(b).flatMap(inside)] : []);
 /** the scenes, each with what its games sound like (a scene without a game: as it was) */
 export const withSounds = S => Object.fromEntries(Object.entries(S).map(([k, s]) => { const g = [...new Set(inside(s.beats || s))].filter(p => NEEDS[p]); return [k, g.length ? { ...s, sounds: [...new Set([...(s.sounds || []), ...g.flatMap(p => NEEDS[p])])] } : s]; }));
@@ -123,3 +123,8 @@ export const hear = (id, load) => (!EARS[id] ? load : () => load().then(play => 
     const one = (name, vol = 0.6, pan, rate) => { const r = H.on(name, vol, E, S); return r === THROUGH ? X.sound.one(name, vol, pan, rate) : r; }, page = X.sound, own = Object.prototype.hasOwnProperty.call(page, "vary") ? page.vary : null, vary = page.vary; if (H.foot) page.vary = function (L, vol, pan) { return L && /^step-/.test(L[0]) ? H.foot(L, vol ?? 0.6) : vary.call(page, L, vol, pan); }; const sound = new Proxy(X.sound, { get: (t, k) => { if (k === "one") return one; const v = t[k]; return typeof v === "function" ? v.bind(t) : v; } }); G.ears = M;
     try { return await play(G, b, { ...X, sound }); } finally { M.end(); if (H.foot) { if (own) page.vary = own; else delete page.vary; } if (was) Object.defineProperty(G, "until", was); else delete G.until; if (G.ears === M) G.ears = null; }
 }));
+
+/** a scene with many games in it: what one of them sounds like is fetched when she comes near it, and what the last one had goes. near(id | null) as often as you like; ready(id) → a promise: it's all there, or it has taken long enough */
+export function pantry(sound, folder) {
+    let now = null, mine = new Set(), due = null; return { get has() { return now; }, near(id) { if (!id || id === now || !NEEDS[id]) return due; now = id; const L = NEEDS[id], gone = [...mine].filter(n => !L.includes(n)); sound.drop(gone); mine = new Set(L.filter(n => mine.has(n) || !sound.has(n))); due = import("../load.js").then(m => Promise.all(L.filter(n => !sound.has(n)).map(n => m.fetchSound(folder, n).then(ab => (ab && mine.has(n) ? sound.own(n, ab) : null))))).catch(() => null); return due; }, ready(id, most = 2500) { return Promise.race([Promise.resolve(this.near(id) || due), new Promise(r => setTimeout(r, most))]); } };
+}
