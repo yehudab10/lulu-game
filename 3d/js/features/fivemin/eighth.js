@@ -131,7 +131,7 @@ function shot(tall) {
     if (E.phase === "car") return [[4.6, tall ? 2.7 : 2.3, tall ? 15.6 : 14.4], [1.4, tall ? 0.6 : 0.7, -1], tall ? 58 : 40];
     if (E.phase === "hold") return tall ? [[6.2, 1.65, 11.4], [2.75, 1.0, 8.05], 56] : [[5.5, 1.55, 10.5], [2.6, 1.05, 8.0], 38];
     if (E.phase === "booth") return tall ? [[8.4, 1.9, -1.4], [-1.6, 1.1, -5.2], 64] : [[7.2, 1.75, -1.6], [-2.8, 1.25, -5.1], 34];
-    if (E.phase !== "back" && (E.mat === "door" || !E.mat)) return tall ? [[6.2, 1.9, 5.6], [lerp(M.x, L.x, 0.4), 0.9, lerp(M.z, L.z, 0.4)], 60] : [[5.6, 1.75, 5.3], [lerp(M.x, L.x, 0.4), 0.85, lerp(M.z, L.z, 0.4)], 38];
+    if (E.phase !== "back" && (E.mat === "door" || !E.mat)) return tall ? [[5.0, 2.2, 7.0], [lerp(M.x, L.x, 0.5), 0.85, lerp(M.z, L.z, 0.5)], 60] : [[5.6, 1.75, 5.3], [lerp(M.x, L.x, 0.4), 0.85, lerp(M.z, L.z, 0.4)], 38];
     return tall ? [[3.9, 2.8, 8.2], [mx, 0.7, mz], 62] : [[3.9, 2.2, 6.2], [mx, 0.75, mz], 37];
 }
 export function look(dt, cam) {
