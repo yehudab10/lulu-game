@@ -148,6 +148,8 @@ function cut() { const q = wayAt(M.cut + 0.3, {}); N.far = true; N.u = M.cut + 0
 function hush() { if (ctx.traffic && ctx.traffic.cars.length && N.t > (N.swept || 0)) { N.swept = N.t + 1.5; ctx.traffic.clear(); } const L = ctx.town.debug.LIFE; for (const p of L.people) { const o = p.p.obj, dx = o.position.x - ctx.car.pos.x, dz = o.position.z - ctx.car.pos.z; if (dx * dx + dz * dz < 70 * 70) o.visible = false; } }
 /** What happens along the way. */
 function story(dt) {
+    // (somebody who dawdles where everybody is in the line already: then they come up with something themselves. Paper out of a window, or all of them jump)
+    if (N.dry > 6.6 && !N.snail && !N.view && !N.bench) { const p = N.p, i = N.dull = (N.dull || 0) + 1; if (i % 2 && p.y < 1 && p.z > -64) { N.set.confetti(p.x + Math.sin(N.h) * 5, p.z + Math.cos(N.h) * 5); hear("ring.confetti", 0); news("confetti"); } else { N.big = N.t + N.band.next(1); hear("ring.cheer", 0.8, i % 4 ? 0.4 : -0.4); news("cheer"); } }
     N.line.gone = N.gone; if (N.gone && N.p.z > -18 && !N.once.has("lights")) { N.once.add("lights"); news("lights"); N.litTo = 1; N.big = N.t + N.band.next(1); hear("ring.cheer", 0.8, 0); }
     if (N.gone && N.p.z > 4 && !N.once.has("behind")) { N.once.add("behind"); news("behind"); N.view = { t: 0, name: "behind", sec: 3.8 }; }          // (once from in front: all of them, up the dark Parkway)
     if (N.gone && N.p.z > 88) { news("the bench"); N.bench = gather(over()); if (N.mir) N.mir.f.obj.removeFromParent(); return; }          // (from here on it's the bench's own scene: ringbench.js)
