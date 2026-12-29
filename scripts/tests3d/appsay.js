@@ -24,8 +24,10 @@ module.exports = {
     const g = t.game, D = `ctx.apps.debug`, AI = `${D}.AI.AI`;
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.message || e).slice(0, 240)); } };
     const q = sel => t.L(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? e.textContent : null; })()`), body = () => q("#lpApp");
-    const rect = sel => t.L(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2, b.width, b.height]; })()`);
-    const tap = async sel => { let r = await rect(sel); for (let i = 0; r && i < 30; i++) { await new Promise(z => setTimeout(z, 70)); const n = await rect(sel); if (n && Math.abs(n[0] - r[0]) + Math.abs(n[1] - r[1]) < 0.5) break; r = n; } if (!r) return false;          // (the phone slides in, a page redraws: a thumb waits for that)
+    // where a thumb finds it: [x, y, w, h, still?]. still = nothing it sits in is sliding, and it is really it under the thumb. (Two equal readings
+    // 70 ms apart were not enough: on a machine that drew no picture between them the phone was still coming in, and the tap opened the row beside it)
+    const rect = sel => t.L(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2; let still = true; for (let q = e; q; q = q.parentElement) if (q.getAnimations().some(a => a.playState === "running" && a.effect && a.effect.getComputedTiming().endTime !== Infinity)) still = false; const u = document.elementFromPoint(x, y); return [x, y, b.width, b.height, still && !!u && (u === e || e.contains(u))]; })()`);
+    const tap = async sel => { let r = await rect(sel); for (let i = 0; i < 60; i++) { await new Promise(z => setTimeout(z, 70)); const n = await rect(sel), ok = r && n && n[4] && Math.abs(n[0] - r[0]) + Math.abs(n[1] - r[1]) < 0.5; r = n; if (ok || (!n && i > 4)) break; } if (!r) return false;
       await t.page.touchscreen.tap(r[0], r[1]); await t.frames(2); return r[3] >= 34; };
     const nav = () => g(`(() => { const n = ${D}.NAV; return { page: n.page, tab: n.tab, id: n.id }; })()`), wait = async (js, what, ms = 15000) => t.until(js, what, ms);
     const PG = `window.__lulu3d.ctx.apps.debug`, done = `(${PG}.AI.AI.job === null)`;
