@@ -10,19 +10,20 @@ import { ensureModels, models } from "../../models.js";
 import * as talk from "./talk.js";
 import * as P from "./props.js";
 import * as F from "./neighbors.js";
-import { umbrella } from "./garage.js";
+import * as FOLK from "./people.js";
 import { cue, promptAt } from "./night.js";
+import { ears, fetchHome } from "./ears.js";
 import { Homeward } from "./homeward.js";
 import { hideTagged } from "../town/kit.js";
 import { nearCarsMesh, setShapeAt, nearCarObject, dropCarObject, SHAPES } from "../town/carshape.js";
 import { street, streetPoint, toLocal, wx, wz, wH, lH } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** The town's own metres. The street she comes along, the lane between the rows, the kerb she parks at; g: the middle of the spot, gap: how long it is; the bench, and the small red thing. Speeds in m/s. */
-export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: -231.15, g: 102, gap: 10, car: 101.7, bench: [-240.6, 102.6], red: [-238.1, 104.9], ground: 0.05, loop: 100, right: -88, honk: -146, top: 9.5, calm: 8.5, slow: 5.2, idle: 9, reach: 13, sees: 46 };
+export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: -231.15, g: 102, gap: 10, car: 101.7, bench: [-240.4, 102.6], red: [-238.1, 104.9], ground: 0.05, loop: 100, right: -88, honk: -146, top: 9.5, calm: 8.5, slow: 5.2, idle: 9, reach: 13, sees: 46 };
 const CROSS = [-55, 45, 145, 245], CAP = 64, HERO = 6, PAINT = ["#dfe3e6", "#2b2f36", "#8d949c", "#3e5f86", "#c9ccc8", "#54705a", "#b7a27a", "#6d7f92", "#efe9dc", "#4a4650", "#7c8f8a", "#1f2a3a"], KINDS = ["sedan", "suv", "sedan", "minivan", "wagon", "sedan", "suv", "minivan", "wagon", "sedan"];
 let T = null;
 const D = () => ctx.town.debug, hash = i => { const q = Math.sin(i * 91.7 + 4.1) * 43758.5453; return q - Math.floor(q); };
-export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["smHydrant", "town_mw_bubby", "town_mw_bench"])]);
+export const need = () => (fetchHome("park"), Promise.all([ctx.town.load("midwood"), ensureModels(["town_mw_bench"]), FOLK.ready("benchBubby", "hydrant")]));
 
 // ── the rows ──
 /** One kerb from crossing to crossing, the same in every block; hole: the cars that stand where the spot is (gone while it's there). */
@@ -57,13 +58,12 @@ function solids(on) { T.cars.forEach((c, i) => { for (const q of T.solid[i]) q.o
 
 // ── the spot: bench, umbrella, somebody under it who isn't surprised, a lamp, and what isn't there yet ──
 export function spotted() {
-    const g = new THREE.Group(), nobody = { own() { } }, [bx, bz] = PK.bench, put = (o, x, y, z, h = 0) => { o.position.set(x, y, z); o.rotation.y = h; g.add(o); return o; }; g.name = "smSpot";
+    const g = new THREE.Group(), [bx, bz] = PK.bench, put = (o, x, y, z, h = 0) => { o.position.set(x, y, z); o.rotation.y = h; g.add(o); return o; }; g.name = "smSpot";
     const bench = put(models.town_mw_bench.clone(true), bx, PK.ground, bz, Math.PI / 2); P.lit(bench, true);
-    const her = new THREE.Group(), b = models.town_mw_bubby.clone(true); her.add(b); b.traverse(o => { if (/^Leg_/.test(o.name)) o.rotation.x = -Math.PI / 2 * 0.96; }); b.position.y = -0.22; put(her, bx - 0.02, PK.ground, bz + 0.42, Math.PI / 2); P.lit(her, true);
-    const um = put(umbrella(nobody, "#e2b13c"), bx + 0.16, 2.02, bz + 0.28); um.rotation.set(0.05, 0.4, -0.1); P.lit(um, true);
+    const her = FOLK.benchBubby(); put(her.obj, bx, PK.ground, bz - 0.45, Math.PI / 2);          // (her handbag is on the other half: chapter 3 begins with that)
     const lamp = new THREE.Group(); lamp.add(P.cyl(0.045, 0.07, 2.9, "#2f3a36", 0, 1.45, 0, 8), P.cyl(0.13, 0.15, 0.16, "#2f3a36", 0, 0.08, 0, 8)); const ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), P.M("#f6efdc", { roughness: 0.4 })); ball.position.y = 3.02; lamp.add(ball); P.lit(lamp, true); put(lamp, bx - 0.15, PK.ground, bz - 1.75);
-    const red = put(models.smHydrant.clone(true), PK.red[0], PK.ground, PK.red[1], Math.PI / 2 + 0.25); red.scale.setScalar(0.9); P.lit(red, true); red.visible = false; red.name = "smRed";
-    return { g, bench, her, um, lamp, red };
+    const red = put(FOLK.hydrant(), PK.red[0], PK.ground, PK.red[1], 0.35); P.lit(red, true); red.visible = false; red.name = "smRed";
+    return { g, bench, her, lamp, red, free() { if (her.own) her.own.dispose(); g.removeFromParent(); } };
 }
 
 // ── somebody small and dented, who's glad to see the car ──
@@ -71,12 +71,20 @@ function dented() { const o = nearCarObject("sedan", "#7fb0a6", true), g = new T
 /** Long, short, short: is it down at second t? */
 const LSS = t => t > 0.25 && t < 1.05 || t > 1.25 && t < 1.42 || t > 1.62 && t < 1.8;
 
-export function make(W) {
-    const Q = ctx.atmos.debug; Q.time("noon"); Q.weather("clear", 1); Q.settle(); W.night = false; const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
-    const town = D().S.T; D().place("Avenue M", PK.start, 1.75, PK.calm, -1); if (ctx.cam) ctx.cam.snap(); if (ctx.traffic) { ctx.traffic.config.enabled = false; ctx.traffic.clear(); } town.coinMesh.visible = false; for (const c of town.coins) c.taken = true;
-    T = { W, town, t: 0, cars: rows(), at_: 0, passes: 0, idle: 0, self: false, lulu: P.driver(), toot: null, ans: null, dent: dented(), near: false, park: null, still: null, low: null, radio: 0, home: new Homeward("Avenue M", -150), cam: new THREE.Vector3(), look: new THREE.Vector3(), k: 0 };
-    T.solid = solid(town); drawRows(town); solids(true); T.gone = cleared(town); ctx.atmos.headlights(0); T.road = paved(); T.spot = spotted(); town.root.add(T.spot.g, T.dent); quiet(); if (ctx.foot) ctx.foot.stay = true;
+/** The street, as it stands in 2.6. Whoever else plays here (bench.js, late.js) says what's different: sky, weather: [kind, how much], at: where she comes in: [street, along, d, speed, dir], parked: the car stands in the spot already,
+ *  guest: { tick(dt), look(dt, cam), controls(ctl, dt) → true: that was all, dispose() }: from then on it's theirs. */
+export function make(W, o = {}) {
+    const Q = ctx.atmos.debug, wx_ = o.weather || ["clear", 1]; Q.time(o.sky || "noon"); Q.weather(...wx_); Q.settle(); W.night = !!o.night; const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
+    const town = D().S.T; D().place(...(o.at || ["Avenue M", PK.start, -1.75, PK.calm, -1])); if (ctx.cam) ctx.cam.snap(); if (ctx.traffic) { ctx.traffic.config.enabled = false; ctx.traffic.clear(); } town.coinMesh.visible = false; for (const c of town.coins) c.taken = true;
+    T = { W, town, t: 0, cars: rows(), at_: 0, passes: 0, idle: 0, self: false, lulu: P.driver(), toot: null, ans: null, dent: dented(), ears: ears("parkway"), near: false, park: null, still: null, low: null, radio: 0, home: new Homeward("Avenue M", -150), cam: new THREE.Vector3(), look: new THREE.Vector3(), k: 0 };
+    T.solid = solid(town); drawRows(town); solids(true); T.gone = cleared(town); ctx.atmos.headlights(o.night ? 1 : 0); T.road = paved(); T.spot = spotted(); town.root.add(T.spot.g, T.dent); quiet(); if (ctx.foot) ctx.foot.stay = true; if (o.parked) settle(); if (o.guest) T.guest = o.guest;
     return { T, tick, controls, dispose };
+}
+/** It stands in the spot, and the last picture of 2.6 has been reached. In the spot by the bench itself: whoever drove past found it a hundred metres on, and comes back from there without a picture changing. */
+export function settle() {
+    const c = ctx.car; if (T.at_) { const d = -T.at_ * PK.loop, dx = wx(0, d) - wx(0, 0), dz = wz(0, d) - wz(0, 0); if (ctx.cam) ctx.cam.carry(0, 0, dx, dz, 0); T.at_ = 0; T.spot.g.position.z = 0; solids(true); } const p = at({}); T.way = null; T.near = false; H.prompt("");
+    if (!T.park || T.still == null) T.park = { t: 99, s: 1, x0: p.x, z0: p.z, h0: 0, v0: 0, z1: PK.car + 5.9, steer: 0, d1: 1, u: 1, kiss: true, bird: true }; T.still = Math.max(T.still || 0, 9); T.low = Math.max(T.low || 0, 9); T.radio = null; T.spot.red.visible = true;
+    c.place(wx(PK.row, PK.car), wz(PK.row, PK.car), wH(T.park.s > 0 ? 0 : Math.PI)); c.syncObject && c.syncObject();
 }
 /** The town measures from the middle of the boulevard, and out here on the side road the wheels threw up dust as if on a field: while she's here it counts as a street. → puts it back */
 function paved() { const r = ctx.world.road, was = r.nearest, own = Object.prototype.hasOwnProperty.call(r, "nearest"); r.nearest = function (x, z, h, out) { const o = was.call(this, x, z, h, out), p = toLocal(x, z, {}); if (Math.abs(p.x - PK.lane) < 3.4) o.d = p.x - PK.lane; return o; }; return () => { if (own) r.nearest = was; else delete r.nearest; }; }
@@ -85,10 +93,10 @@ function cleared(town) { const out = []; for (const pc of town.pcars || []) { if
 /** Nobody on a bicycle between the rows, nobody standing where the bench is. */
 function quiet() { const L = D().LIFE; for (const b of L.bikes) b.obj.visible = false; for (const p of L.people) { const q = toLocal(p.p.obj.position.x, p.p.obj.position.z, _n); if (q.x < -229 && q.x > -262 && q.z > -70) p.p.obj.visible = false; } }
 
-const at = (out = _l) => { const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, out); out.h = lH(c.h); return p; };
+export const at = (out = _l) => { const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, out); out.h = lH(c.h); return p; };
 const gz = () => PK.g + T.at_ * PK.loop, cz = () => PK.car + T.at_ * PK.loop, onRow = p => Math.abs(p.x - PK.lane) < 3 && p.z > -46;
 function tick(dt) {
-    T.t += dt; const c = ctx.car, p = at(), t = T.t; quiet(); near.visible = hero.visible = true;
+    T.t += dt; const c = ctx.car, p = at(), t = T.t; quiet(); near.visible = hero.visible = true; if (T.guest) return void T.guest.tick(dt, T);
     // she drives past, and there it is again, a hundred metres on; and when she's well beyond the crossing, the street has no more metres than that
     if (!T.park && onRow(p)) {
         if (p.z > gz() + 13) { T.passes++; T.at_++; T.spot.g.position.z = T.at_ * PK.loop; solids(true); }
@@ -96,7 +104,7 @@ function tick(dt) {
         if (T.passes >= 3 && !T.told && p.z > gz() - PK.sees + 8 && !talk.speaking()) { T.told = true; talk.say("passedagain"); }
     }
     T.near = !T.park && onRow(p) && Math.abs(p.z - gz()) < PK.reach && T.t > 1; if (T.near && (input.pressed.interact || input.pressed.confirm)) { input.pressed.interact = false; begin(); }
-    honking(dt, p); parked(dt); people(dt, p);
+    honking(dt, p); parked(dt); people(dt, p); T.row = lerp(T.row || 0, onRow(p) ? 1 : 0, tau(dt, 1.5)); T.ears.update({ t, v: c.speed, row: T.row, still: cl(((T.still ?? 0) - 0.35) / 0.8) });
     if (T.near && !ctx.paused) { _v.set(wx(PK.row, gz()), 0.5, wz(PK.row, gz())); promptAt(glyph("interact"), _v, ctx.camera, 0); T.asked = true; } else if (T.asked) { T.asked = false; H.prompt(""); }
 }
 function people(dt, p) {
@@ -104,6 +112,7 @@ function people(dt, p) {
     // Lulu's hand goes to the radio, and comes back
     if (T.radio != null) { T.radio += dt; const q = T.radio - 1.1, k = ease(cl(q / 0.7)) * (1 - ease(cl((q - 1.5) / 0.8))); if (k > 0) { ctx.car.obj.updateWorldMatrix(true, false); _v.set(0.06, 0.96, lerp(0.1, 0.33, k)).applyMatrix4(ctx.car.obj.matrixWorld); L.hand = { x: _v.x, y: _v.y, z: _v.z, w: k, left: false }; } else L.hand = null; if (q > 3) T.radio = null; }
     if (T.park) L.look(T.still != null && T.W.mirel && says !== "lulu" && T.still > 4.4 ? T.W.mirel.B.head : null); L.steer = T.park && T.still == null ? T.park.steer : ctx.car.steerVal || 0; if (T.still > 0.9 && !T.glad) { T.glad = true; L.feel("laugh"); }
+    if (Math.abs(p.z - gz()) < 60) { const b = T.spot.her; b.look(T.low > 3.4 ? ctx.car.obj : null); b.update(dt, {}); }      // (she has seen people park before)
     L.update(dt, { sit: true, talk: says === "lulu", wind: ctx.car.speed * 0.4 });
 }
 // ── the horn from the other side, and the answer ──
@@ -116,12 +125,12 @@ function honking(dt, p) {
 }
 let down = 0; const horn = k => { if (k !== down) { down = k; A.sfxHorn(!!k); } };
 /** On the street she's on, ahead of her, on the other side. */
-function send() { const p = at({}), st = Math.abs(p.z + 55) < 8 ? street("Avenue M") : null, dir = 1; if (!st) { T.toot = { t: 99, a: 0, st: street("Avenue M"), dir, d: 0, h: 0, rang: true }; T.ans = { t: 0, done: true }; return; } const a = p.x - 74; T.toot = { t: 0, a, st, dir, d: -streetPoint(st, 0, 1.75, {}).z - 55 > 0 ? 1.75 : -1.75, h: Math.PI / 2 }; if (streetPoint(st, 0, T.toot.d, {}).z > -55) T.toot.d *= -1; }
+function send() { const p = at({}), st = Math.abs(p.z + 55) < 8 ? street("Avenue M") : null, dir = 1; if (!st) { T.toot = { t: 99, a: 0, st: street("Avenue M"), dir, d: 0, h: 0, rang: true }; T.ans = { t: 0, done: true }; return; } const a = p.x - 74; T.toot = { t: 0, a, st, dir, d: -streetPoint(st, 0, 1.75, {}).z - 55 > 0 ? 1.75 : -1.75, h: Math.PI / 2 }; if (streetPoint(st, 0, T.toot.d, {}).z < -55) T.toot.d *= -1; }
 
 // ── it goes in ──
 /** From wherever she is: level with the car in front, and back in one sweep. The path is a curve; the hands on the wheel follow it. */
 function begin() {
-    const p = at({}), s = Math.cos(p.h) >= 0 ? 1 : -1, z1 = cz() + s * 5.9; T.park = { t: 0, s, x0: p.x, z0: p.z, h0: wrap(p.h - (s > 0 ? 0 : Math.PI)), v0: Math.max(1.5, ctx.car.speed), z1, steer: 0, d1: Math.max(0.55, Math.min(2.6, Math.abs(z1 - p.z) / 5.2 + 0.35)) }; T.near = false; H.prompt(""); cue("park.turn", () => { });
+    const p = at({}), s = Math.cos(p.h) >= 0 ? 1 : -1, z1 = cz() + s * 5.9; T.park = { t: 0, s, x0: p.x, z0: p.z, h0: wrap(p.h - (s > 0 ? 0 : Math.PI)), v0: Math.max(1.5, ctx.car.speed), z1, steer: 0, d1: Math.max(0.55, Math.min(2.6, Math.abs(z1 - p.z) / 5.2 + 0.35)) }; T.near = false; H.prompt(""); cue("park.turn", () => { }, T.park.d1);
 }
 const BACK = 2.7;
 function pose(t, o) {
@@ -138,15 +147,15 @@ function parked(dt) {
 function seen(o) { o.getWorldPosition(_v); _v.y += 0.4; _v.project(ctx.camera); return _v.z < 1 && Math.abs(_v.x) < 1.15 && Math.abs(_v.y) < 1.15; }
 
 // ── the wheel ──
-const WAY = [[-20, -53.3], [-221, -53.3], [-226, -52.5], [-230, -50], [-232.7, -46], [PK.lane, -41], [PK.lane, 420]];
+export const WAY = [[-20, -56.75], [-219, -56.75], [-225, -55.9], [-229.6, -53], [-232.4, -48.4], [PK.lane, -42], [PK.lane, 420]];      // (on the right of the yellow lines; the town lies mirrored to Brooklyn, so onto the Parkway it's a left)
 /** Along the way: the hands for this frame. off: a little to the side, if she wants. */
-function follow(ctl, p, v, off = 0) {
+export function follow(ctl, p, v, off = 0) {
     let best = 1e9, i = 0, u = 0; for (let j = 0; j < WAY.length - 1; j++) { const [ax, az] = WAY[j], [bx, bz] = WAY[j + 1], l = Math.hypot(bx - ax, bz - az), q = cl(((p.x - ax) * (bx - ax) + (p.z - az) * (bz - az)) / l, 0, l), d = Math.hypot(ax + (bx - ax) * q / l - p.x, az + (bz - az) * q / l - p.z); if (d < best) { best = d; i = j; u = q; } }
     let left = 4.2 + ctx.car.speed * 0.28, x, z; for (; ;) { const [ax, az] = WAY[i], [bx, bz] = WAY[i + 1], l = Math.hypot(bx - ax, bz - az); if (u + left <= l || i === WAY.length - 2) { x = ax + (bx - ax) * (u + left) / l; z = az + (bz - az) * (u + left) / l; break; } left -= l - u; u = 0; i++; }
     if (x < PK.lane + 0.5) x += off; const da = wrap(Math.atan2(x - p.x, z - p.z) - p.h); ctl.steer = cl(-da * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; ctl.pull = 0; if (v != null) { ctl.throttle = ctx.car.speed < v ? 0.4 : 0; ctl.brake = ctx.car.speed > v + 1 ? 0.35 : 0; ctl.hold = false; ctl.handbrake = false; }
 }
 function controls(ctl, dt) {
-    if (!T) return; const c = ctx.car, p = at(), k = T.park; ctl.boost = false;
+    if (!T) return; const c = ctx.car, p = at(), k = T.park; ctl.boost = false; if (T.guest && T.guest.controls(ctl, dt, T)) return;
     if (k) {
         if (T.still != null) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); c.vx = c.vz = 0; return; }
         const a = pose(k.t, _a); k.t += dt; const b = pose(k.t, _b), d = Math.max(dt, 1e-3); k.u = b.u || 0; c.pos.x = wx(b.x, b.z) - (c.vx = (wx(b.x, b.z) - wx(a.x, a.z)) / d) * dt; c.pos.z = wz(b.x, b.z) - (c.vz = (wz(b.x, b.z) - wz(a.x, a.z)) / d) * dt; c.h = wH(b.h + (k.s > 0 ? 0 : Math.PI));
@@ -164,13 +173,15 @@ function controls(ctl, dt) {
 addTouchButton({ id: "smPark", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(T && T.near) });
 
 // ── the picture ──
-const V = (x, y, z, o = new THREE.Vector3()) => o.set(wx(x, z), y, wz(x, z)), _k = new THREE.Vector3(), _w = new THREE.Vector3();
+/** The town's own metres → the world's. */
+export const V = (x, y, z, o = new THREE.Vector3()) => o.set(wx(x, z), y, wz(x, z)), _k = new THREE.Vector3(), _w = new THREE.Vector3();
 /** Where it stands and what it looks at: beside the row while it goes in; the two of them through the windshield; and then round the nose of the car, down to the kerb. */
 function shots(tall) {
     const z = cz(), s = T.park.s, u = ease(cl((T.park.u || 0) * 1.1));
-    return { in: [[tall ? -232.7 : -231.6, tall ? 5.4 : 4.4, z - (tall ? 11.4 : 10.2) * s], [tall ? lerp(-235.0, -237.0, u) : -235.4, 0.4, z + 1.6 * s], tall ? 56 : 44], face: [[-234.35, 1.72, z + 4.35 * s], [-235.85, 1.2, z + 0.1 * s], tall ? 44 : 32], mid: [[-236.6, 1.35, z + 4.5 * s]], mid2: [[-239.2, 0.92, z + 5.4 * s]], low: [tall ? [-239.2, 0.52, z + 8.6] : [-239.15, 0.58, z + 6.3], tall ? [-238.24, 0.8, z + 0.5] : [-237.9, 0.95, z + 0.4], tall ? 76 : 50] };
+    return { in: [[tall ? -233.4 : -231.6, tall ? 3.1 : 4.4, z - 10.2 * s], [tall ? lerp(-234.7, -237.4, u) : -235.4, tall ? 0.7 : 0.4, z + 1.6 * s], tall ? 62 : 44], face: [[-234.35, 1.72, z + 4.35 * s], [-235.85, 1.2, z + 0.1 * s], tall ? 44 : 32], mid: [[-236.6, 1.35, z + 4.5 * s]], mid2: [[-239.2, 0.92, z + 5.4 * s]], low: [tall ? [-239.2, 0.52, z + 8.6] : [-239.15, 0.58, z + 6.3], tall ? [-238.24, 0.8, z + 0.5] : [-237.9, 0.95, z + 0.4], tall ? 79 : 50] };
 }
 function look(dt, cam) {
+    if (T.guest) return void (ctx.paused || T.guest.look(dt, cam));
     const k = T.park, tall = cam.aspect < 1; { const p = at(_f), on = !k && onRow(p) && p.z > gz() - PK.sees - 6 && p.z < gz() + 8 ? 1 : 0; if (!k && !ctx.paused) T.lift = lerp(T.lift || 0, on, tau(dt, on ? 1.1 : 1.8)); const u = T.lift || 0; if (u > 0.002) { cam.position.y += u * (tall ? 2.3 : 1.7); cam.quaternion.multiply(_q.setFromAxisAngle(_e.set(1, 0, 0), -u * (tall ? 0.13 : 0.12))); cam.updateMatrixWorld(); } }      // (as they come near, the picture rises over the roofs: there's the gap)
     if (!k || ctx.paused) return; const S = shots(tall), a = ease(cl(k.t / 1.1)); let fov = cam.fov;
     const tc = document.getElementById("touch"); if (tc) tc.style.opacity = String(1 - cl(k.t * 2));
@@ -181,8 +192,8 @@ function look(dt, cam) {
 }
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; look(dt, cam); fill(cam); }, 50);
 export function dispose() {
-    if (!T) return; const t = T; solids(false); T = null; horn(0); ctx.atmos.headlights(1); t.road(); for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; H.prompt("");
-    near.removeFromParent(); hero.removeFromParent(); t.shade.removeFromParent(); t.shade.geometry.dispose(); t.shade.material.dispose(); t.shade.dispose(); t.spot.g.removeFromParent(); dropCarObject(t.dent.userData.car); t.dent.removeFromParent(); t.town.coinMesh.visible = true;
+    if (!T) return; const t = T; if (t.guest && t.guest.dispose) t.guest.dispose(); solids(false); T = null; horn(0); ctx.atmos.headlights(1); t.road(); for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.ears.stop(); t.lulu.free(); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; H.prompt("");
+    near.removeFromParent(); hero.removeFromParent(); t.shade.removeFromParent(); t.shade.geometry.dispose(); t.shade.material.dispose(); t.shade.dispose(); t.spot.free(); dropCarObject(t.dent.userData.car); t.dent.removeFromParent(); t.town.coinMesh.visible = true;
 }
 export const COND = { pkright: () => !!T && (at().x < PK.right || onRow(at())), pkhonk: () => !!T && at().x < PK.honk, pkanswered: () => !!T && !!T.ans && (T.ans.done || T.ans.t > 2), pksees: () => !!T && onRow(at()) && at().z > gz() - PK.sees, pknot: () => !!T && !T.park, pkparked: () => !!T && T.still > 1.9, pkend: () => !!T && T.low > 6.4 };
 export const ACT = { pktoot: () => { if (T && !T.toot) send(); }, pklow: () => { if (T && T.low == null) T.low = 0; } };

@@ -41,6 +41,8 @@ if(kd==8)totalEmissiveRadiance+=vec3(.62);else if(kd==7)totalEmissiveRadiance+=d
      mats.set(key, m); return m;
 }
 
+export { material as folkMaterial };          // (for things that belong to them)
+
 // ───────────── faces ─────────────
 /** A mood is a mix of small moves; the eyes and the lids do the most. head: [nod, turn, tilt] it brings along. */
 export const MOODS = {
@@ -81,6 +83,9 @@ function between(o, g, k) {
     const a = g.from, b = g.l; let d = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w; if (!g.way || Math.abs(d) > 0.5) g.way = d < 0 ? -1 : 1; const s = g.way; d = clamp(d * s, -1, 1); if (d > 0.9995) return o.copy(a).slerp(b, k); const t = Math.acos(d), q = Math.sin(t); if (q < 0.02) return o.copy(k < 0.5 ? a : b); const m = Math.sin((1 - k) * t) / q, n = Math.sin(k * t) / q * s; return o.set(a.x * m + b.x * n, a.y * m + b.y * n, a.z * m + b.z * n, a.w * m + b.w * n).normalize();
 }
 
+/** What the card keeps of everybody's bones goes when a scene is over (whoever plays on gets it back with the next picture): it stayed behind, three a visit. */
+const SEEN = new Set();
+export function letGo() { for (const f of SEEN) f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); SEEN.clear(); }
 export class Folk {
     /** g: the loaded .glb's scene; def: { poses, still, walk, moods, eager, style, step } (people.js) */
     constructor(g, def) {
@@ -95,6 +100,12 @@ export class Folk {
     }
     /** { coat: true, apron: false, bag: … }: what she has on and holds. What isn't named stays as it was. */
     wear(o) { this.on = Object.assign({}, this.on, o); const P = this.info.parts, a = this.full.array, r = []; for (const k in P) if (k === "all" || this.on[k]) r.push(P[k]); const n = r.reduce((s, q) => s + q[1], 0), ix = new Uint16Array(n); let i = 0; for (const [s, c] of r) { ix.set(a.subarray(s, s + c), i); i += c; } this.own.setIndex(new THREE.BufferAttribute(ix, 1)); return this; }
+    /** one of her things by itself (a part of the mesh), with its own points and no others: a Mesh, where it is on her */
+    loose(part) {
+        const g = this.bodyMesh.geometry, [s, c] = this.info.parts[part], ix = this.full.array.subarray(s, s + c), at = new Map(), own = new Uint16Array(c); ix.forEach((q, i) => { if (!at.has(q)) at.set(q, at.size); own[i] = at.get(q); }); const o = new THREE.BufferGeometry(), old = [...at.keys()];
+        for (const k of ["position", "normal", "color", "stuff"]) { const a = g.attributes[k], n = a.itemSize, r = new Float32Array(old.length * n); old.forEach((q, i) => { for (let j = 0; j < n; j++) r[i * n + j] = a.getComponent(q, j); }); o.setAttribute(k, new THREE.BufferAttribute(r, n)); }
+        o.setIndex(new THREE.BufferAttribute(own, 1)); const m = new THREE.Mesh(o, this.bodyMesh.material); m.castShadow = m.receiveShadow = true; return m;
+    }
     /** wet through: darker, and it shines */
     soaked(on = true) { const m = material(Object.assign({}, this.def.style, { wet: +on })); this.faceMesh.material = this.bodyMesh.material = m; return this; }
     /** Into a pose (people.js › poses) in `secs`. It stays until the next one. */
@@ -127,7 +138,7 @@ export class Folk {
         const s = this.fk(a).p, l = _a.copy(at).sub(s), d = clamp(l.length(), Math.abs(L1 - L2) + 0.004, (L1 + L2) * 0.9985); l.normalize(); const e = _b.copy(hint); e.addScaledVector(l, -e.dot(l)).normalize(); const ca = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1), sa = Math.sqrt(1 - ca * ca), u = _c.copy(l).multiplyScalar(ca).addScaledVector(e, sa), f = _d.copy(l).multiplyScalar(d).addScaledVector(u, -L1).normalize(), h = _e.crossVectors(e, l).normalize();
         const h1 = h.clone(), f1 = f.clone(); this.toward(a, turn(_q, d1, h0, u, h1)); this.fk(b); this.toward(b, turn(_q, d2, h0, f1, h1)); this.fk(c); return f1;
     }
-    update(dt, o = {}) {
+    update(dt, o = {}) { SEEN.add(this);
         dt = Math.min(dt, 0.1); this.t += dt; this.pt += dt; const G = this.G, D = this.def, t = this.t, F = this.face_; if (this.act_ && (this.act_.t -= dt) <= 0) { const a = this.act_; this.act_ = null; this.pose(a.back, 0.4); F.feel(a.mood || "calm"); } if (o.talk && !this.talked) this.talkT = 0; this.talked = o.talk; this.talkT = (this.talkT || 0) + dt;
         const walk = o.walk || 0, now = this.cur.name; if (!this.act_) {          // (standing, walking, sitting, waving follow from what's asked; any other pose stays until somebody says so)
             const own = now === D.still || now === D.seat || now === "walk" || now === "wave"; if (o.sit !== undefined && !!o.sit !== this.sitting) this.pose(o.sit ? D.seat : D.still, 0.5); else if (own && !this.sitting) { const to = o.wave && D.poses.wave ? "wave" : walk > 0.15 && D.poses.walk ? "walk" : D.still; if (to !== now) this.pose(to, 0.4); } }
@@ -148,7 +159,7 @@ export class Folk {
         G2.on = on; { let d = this.obj.rotation.y - G2.yaw; G2.yaw = this.obj.rotation.y; d = dt > 0 ? Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) / dt : 0; const u = on || this.sitting || P.stiff || d > 12 ? 0 : clamp((d - 0.35) / 0.8); G2.turn = lerp(G2.turn, u, 1 - Math.exp(-dt * (u > G2.turn ? 16 : 6))); G2.tp = G2.turn > 0.02 ? G2.tp + dt * 2.4 : 0; }          // (turning on the spot: small steps, not a turntable)
         const foot = {}; for (const s of "LR") { const g = SIDE[s], k = (this.ph + (s === "L" ? 0 : 0.5)) % 1, fw = ease(G2[s]), a = G2.st * stay / 2, r = this.at0["foot" + s]; let z, y = 0, pt = 0; if (k < stay) { const q = k / stay; z = a - 2 * a * q; pt = q < 0.15 ? -(1 - q / 0.15) * 0.22 : q > 0.68 ? ((q - 0.68) / 0.32) ** 1.5 * 0.55 : 0; } else { const q = (k - stay) / (1 - stay); z = -a + 2 * a * ease(q); y = Math.sin(q * Math.PI) * stp.lift * (1 + run * 1.6); pt = lerp(0.55, -0.22, ease(q * 1.1)) * (1 + run * 0.3); } if (pt > 0) y += Math.sin(pt) * 0.085; else y += Math.sin(-pt) * 0.02;
             const f = this.stands(s, S["f" + s] || [g * 0.07, 0, 0, g * 0.12, 0], P); const hop = on ? 0 : Math.sin(Math.PI * G2[s]) * Math.min(1, Math.abs(z - f[2]) / 0.08) * (0.016 + stp.lift * 0.5), tn = Math.max(0, Math.sin(Math.PI * 2 * G2.tp + (s === "L" ? 0 : Math.PI))) * G2.turn * (0.012 + stp.lift * 0.5); foot[s] = [lerp(f[0], g * (stp.wide || 0.052), fw), r.y + lerp(f[1], y, on ? Math.min(1, fw * 2.5) : fw) + hop + tn, r.z + lerp(f[2], z, fw), lerp(f[3] || 0, g * (stp.out || 0.10), fw), lerp(f[4] || 0, pt, fw) + tn * 3]; }
-        if (w > 0) { const c = this.ph * Math.PI * 2; S.hips[1] += (Math.cos(c * 2 - 0.5) * stp.bob - (stride * stay) ** 2 / 4 / 1.3) * w; S.hips[0] += Math.cos(c - 0.6) * stp.sway * w; S.turn[2] -= Math.cos(c - 0.6) * stp.roll * w; S.turn[1] += -Math.sin(c + 0.8) * 0.09 * w; S.chest[1] += Math.sin(c + 0.8) * 0.13 * w; S.spine[0] += (0.03 + run * 0.13) * w; S.head[0] -= (0.02 + run * 0.1) * w; S.chest[2] += Math.cos(c - 0.6) * stp.roll * 0.8 * w; for (const s of "LR") if (S[s].free) { const a = Math.sin(c + 0.9) * (s === "L" ? -1 : 1); S[s].h[2] += a * (0.085 + run * 0.12) * w; S[s].h[1] += (Math.abs(a) * 0.02 + run * 0.16) * w; S[s].h[0] -= SIDE[s] * run * 0.03 * w; } }
+        if (w > 0) { const c = this.ph * Math.PI * 2; S.hips[1] += (Math.cos(c * 2 - 0.5) * stp.bob - (stride * stay) ** 2 / 4 / 1.3 + (stp.up || 0)) * w; S.hips[0] += Math.cos(c - 0.6) * stp.sway * w; S.turn[2] -= Math.cos(c - 0.6) * stp.roll * w; S.turn[1] += -Math.sin(c + 0.8) * 0.09 * w; S.chest[1] += Math.sin(c + 0.8) * 0.13 * w; S.spine[0] += (0.03 + run * 0.13) * w; S.head[0] -= (0.02 + run * 0.1) * w; S.chest[2] += Math.cos(c - 0.6) * stp.roll * 0.8 * w; for (const s of "LR") if (S[s].free) { const a = Math.sin(c + 0.9) * (s === "L" ? -1 : 1); S[s].h[2] += a * (0.085 + run * 0.12) * w; S[s].h[1] += (Math.abs(a) * 0.02 + run * 0.16) * w; S[s].h[0] -= SIDE[s] * run * 0.03 * w; } }
         // the trunk
         const set = (n, a) => { eul(G[n].l, a); this.fk(n); }; G.root.l.identity(); this.fk("root"); const hip = _b.copy(this.at0.hips).add(_c.set(...S.hips)); if (this.u < 1) hip.lerpVectors(this.hip0, hip, ease(this.u)); this.hip.copy(hip); eul(G.hips.l, S.turn); if (this.u < 1) G.hips.l.copy(between(new Q(), G.hips, ease(this.u))); G.hips.p.copy(hip); G.hips.q.copy(G.hips.l); this.B.hips.position.copy(hip); set("spine", S.spine); set("chest", S.chest); set("neck", S.neck); set("head", S.head);
         // hair that comes a moment later
