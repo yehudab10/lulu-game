@@ -70,7 +70,7 @@ function roundWay() { const p = N.p, a = Math.atan2(p.x / R.floor[0], p.z / R.fl
 
 function tick(dt, Pr) {
     N.t += dt; N.ht += dt; N.band.update(dt); const use = !!(Pr.interact || Pr.confirm), st = stick(); if (st || use) N.idle = 0; else N.idle += dt; if (use) N.lastUse = N.t;
-    const f = N.still ? stillTick : PH[N.phase]; f && f(dt, st, use); if (N && !N.still && N.order.length > 1 && use) up(); people(dt); if (N.S.push && (N.phase === "grow" || N.phase === "middle") && N.S.push(N.C.x, N.C.z, N.Rr, dt)) { if (once("tables")) news("tables"); if (N.t - (N.scr || -9) > 0.55) { N.scr = N.t; if (!hear("ring.chair")) noise(0.18, 0.07, 700); } } N.S.tick(dt); view(dt);
+    const f = N.still ? stillTick : PH[N.phase]; f && f(dt, st, use); if (N && !N.still && N.order.length > 1 && use) up(); people(dt); if (N.S.push && (N.phase === "grow" || N.phase === "middle") && N.S.push(N.C.x, N.C.z, N.Rr, dt)) { if (once("tables")) news("tables"); if (N.t - (N.scr || -9) > 0.55) { N.scr = N.t; if (!hear("ring.chair", N.scrs = (N.scrs || 0) + 1, Math.sin(N.t))) noise(0.18, 0.07, 700); } } N.S.tick(dt); view(dt);
 }
 const PH = {
     in(dt, st) { go(dt, PI / 2 + 0.25, N.ht < 1.9 ? 1.6 : 0); if (N.ht > 0.5) once("cake", () => { if (!hear("ring.bag")) noise(0.12, 0.10, 500); }); if (N.M) { if (N.ht > 1.0) once("whose", () => { talk.say("whoseside"); talk.say("thedriver"); }); } if (N.ht > (N.M ? 1.2 : 0.9)) once("nobody", () => talk.say("nobodydances")); if (N.ht > 2.1 && (said("nobodydances") || N.ht > 6)) phase("free"); },
