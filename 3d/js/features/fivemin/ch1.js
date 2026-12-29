@@ -1,4 +1,4 @@
-// features/fivemin/ch1.js — CHAPTER 1 · THE BULB, as data (run.js reads it; story.md 1.1 and 1.5–1.7; 1.3 is night.js, 1.4 garage.js).
+// features/fivemin/ch1.js — CHAPTER 1 · THE BULB, as data (run.js reads it; story.md 1.1 and 1.5–1.7; 1.2 is dish.js, 1.3 night.js, 1.4 garage.js).
 export const CH1 = { n: 1, name: "THE BULB", beats: [
     // 1.1 · a nice day
     { id: "nice", from: { day: true, car: { s: 12180, d: 1.75, dir: 1 } }, steps: [
@@ -8,7 +8,12 @@ export const CH1 = { n: 1, name: "THE BULB", beats: [
         ["until", "row3near"], "notside", ["until", "row3over"], ["if", "row3took", ["donttell", "telling"], ["wasnt", "looked"]],
         ["until", "light"], "honk", ["go", "horn"], ["until", "tooted", [[4, ["do", "dinahonks"]]]], ["go", "waves"], 0.7, "waved", "where", "byhouse", "laundry", "whose", 0.9, "holddish",
         ["until", "phone"], ["do", "ring"], "driving", "speaker", "thisweek", ["go", "mirror"], 1.0, "whatis", "storm", "hadcar", "lips", "oneseat", "sayears", "ears", "whoisit", "itslulu", 0.4, "mydish", "hasit", ["go", "hangup"],
-        ["until", "longcurve"], 7, "loveroad", "somewhere", ["until", "home"], ["do", "gold"], ["beat", "night"] ] },
+        ["until", "longcurve"], 7, "loveroad", "somewhere", ["until", "home"], ["do", "gold"], ["beat", "dish"] ] },
+    // 1.2 · the dish (dish.js)
+    { id: "dish", cut: true, from: { set: "dish" }, steps: [
+        ["until", "atbubbe"], ["if", "parkedthere", [["until", "gavedish", [[9, ["go", "comesout"], "sitsit"]]]]],
+        ["while", "staying", [0.2, "hereis", "justfinished", "another", "says1962", "recipe", "whyfriday", "bigtable", "soup", "comeafter", "toeverybody", ["go", "leanout"], 0.5, "earrings", ["go", "earhand"], 0.9, "notmine", "whosethen", 0.8, "goingrain", ["go", "rolls"], ["until", "caught"]], [["go", "rolls"], ["until", "caught"]]],
+        ["if", "dinahasit", ["ow"]], ["until", "offhome"], ["beat", "night"] ] },
     // 1.3 · is it on? (night.js)
     { id: "night", cut: true, from: { set: "bed" }, steps: [
         ["until", "ringing"], ["until", "answered"], 0.5, "sleeping", "noyes", "gowindow", "ifwhat", "lightwater", ["until", "atwindow"], ["beat", "window"] ] },

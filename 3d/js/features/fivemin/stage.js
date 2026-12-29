@@ -14,6 +14,7 @@ import { makeRoad, GUST } from "./nightroad.js";
 import * as day from "./day.js";
 import * as night from "./night.js";
 import * as garage from "./garage.js";
+import * as dish from "./dish.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 19180, tree: 19640 };
@@ -111,7 +112,7 @@ function place(f) {
 }
 const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson"]); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** Scenes that bring a place of their own: from: { set: … } (night.js has several). */
-const SETS = { garage };
+const SETS = { garage, dish };
 /** A beat out of nothing: where, which sky, who and what. */
 export async function setup(f) {
     const mine = W.run; await cast(); if (f.set) await (SETS[f.set] || night).need(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
@@ -124,7 +125,7 @@ export async function setup(f) {
 
 // ── questions ──
 export const COND = {
-    ...day.COND, ...night.COND, ...garage.COND,
+    ...day.COND, ...night.COND, ...garage.COND, ...dish.COND,
     moved: () => ctx.car.speed > 4, dark: () => W.t > 0 && ctx.car.s < AT.start - 420,
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
@@ -138,7 +139,7 @@ export const cond = n => { const f = COND[n]; if (!f) throw new Error("no condit
 
 // ── deeds ──
 export const ACT = {
-    ...day.ACT, ...night.ACT, ...garage.ACT,
+    ...day.ACT, ...night.ACT, ...garage.ACT, ...dish.ACT,
     /** Into the sun, all gold; then black. */
     gold: async () => { day.finish(); await fade(0, 1.4); await fade(1, 2.0, "#ffd58a"); await fade(1, 0.7, "#000"); },
     flash: () => { if (W.road) W.road.strike(0.35, 0.6, 0.9); },

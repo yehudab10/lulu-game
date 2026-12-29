@@ -9,7 +9,7 @@ import * as PP from "./people.js";
 
 registerModels({ smBubbe: "homes_bubbe", smBubby: "town_mw_bubby", smZaidy: "cameos_zaidy", smGrandpa: "cameos_grandpa" });
 /** What has to be loaded before anybody here is made. */
-export const NEED = ["smBubbe", "smBubby", "smGrandpa", "imaPerson", "npcWoman", "npcMan", "luluPerson"];
+export const NEED = ["smBubbe", "smBubby", "smGrandpa", "imaPerson", "npcWoman", "npcMan", "luluPerson", "dinaPerson"];
 
 const own = (set, o) => { o.traverse(q => { if (q.isMesh) set.own(q.geometry, ...[].concat(q.material)); }); return o; };
 /** Slippers: a soft sole, a toe cap, now and then a pompon. They go where the feet go. */
@@ -68,10 +68,12 @@ export function leibish(set) {
 /** Neighbours nobody introduces: old, in what they sleep in. */
 const REST = [["smBubby", { Top: "#a9b7c9", Bottom: "#8898ad", Scarf: "#c9c2b0" }, "#b88fa8"], ["smGrandpa", { Top: "#53606e", Bottom: "#b9b2a2" }, "#4a3a2c", "#53606e"], ["smBubbe", { Top: "#b98c6e", Bottom: "#94705a", Apron: "#94705a" }, "#7b8fb8"], ["smGrandpa", { Top: "#c8c0ae", Bottom: "#c8c0ae" }, "#6b5140"], ["smBubby", { Top: "#76906f", Bottom: "#5d7458", Scarf: "#e0d8c6" }, "#d9c27a"]];
 export function neighbour(set, i) { const [k, colors, sl, rb] = REST[i % REST.length], p = small(spawnPerson(k, { colors }), 0.92 + (i * 7 % 5) * 0.02); slippers(set, p, sl); if (rb) robe(set, p, rb, "#c9b98a"); return finish(p, null, 0.2 + (i % 3) * 0.05); }
+/** Dina, 5: { obj, update }. Whoever builds her a figure of her own changes this. */
+export function dina() { return spawnPerson("dinaPerson"); }
 /** Bubbe, at any hour (people.js made her; here are the three things only these scenes ask of her). Needs await bubbeReady(). */
 export const bubbeReady = () => PP.ready("bubbe");
 export function bubbe(set, o = {}) {
     const b = PP.bubbe(), P0 = b.def.poses, up = { ...P0.umbrella.R, h: [-0.235, 1.120, 0.285], e: [-0.8, -1, -0.2], f: [0.15, 0.55, 0.80] }; set.own(b.own);
-    if (!P0.high) { P0.high = { ...P0.umbrella, R: up }; P0.haul = { ...P0.umbrella, spine: [0.16, 0, 0], chest: [0.10, 0, 0], R: up, L: { h: [0.14, 0.655, 0.38], e: [1, -0.5, -0.4], f: [0.35, -0.1, 0.95], p: [0, -0.95, 0], g: 0.35 } }; P0.tug = { ...P0.umbrella, spine: [0.10, 0.1, 0], R: up, L: { h: [0.19, 1.115, 0.33], e: [0.8, -0.9, -0.2], f: [0.2, 0.2, 0.95], p: [0.95, 0, -0.2], g: 0.95 }, live(S, t) { P0.umbrella.live(S, t); S.L.h[2] -= 0.05 * Math.max(0, Math.sin(t * 16)); S.hips[2] -= 0.02 * Math.max(0, Math.sin(t * 16)); } }; for (const k of ["high", "haul", "tug"]) P0[k].name = k; }
+    if (!P0.high) { P0.high = { ...P0.umbrella, R: up }; P0.haul = { ...P0.umbrella, spine: [0.16, 0, 0], chest: [0.10, 0, 0], R: up, L: { h: [0.14, 0.655, 0.38], e: [1, -0.5, -0.4], f: [0.35, -0.1, 0.95], p: [0, -0.95, 0], g: 0.35 } }; P0.tug = { ...P0.umbrella, spine: [0.10, 0.1, 0], R: up, L: { h: [0.19, 1.115, 0.33], e: [0.8, -0.9, -0.2], f: [0.2, 0.2, 0.95], p: [0.95, 0, -0.2], g: 0.95 }, live(S, t) { P0.umbrella.live(S, t); S.L.h[2] -= 0.05 * Math.max(0, Math.sin(t * 16)); S.hips[2] -= 0.02 * Math.max(0, Math.sin(t * 16)); } }; P0.earDish = { ...P0.ear, R: { h: [-0.095, 0.680, 0.330], e: [-1, -0.6, -0.4], f: [0.75, 0.05, 0.65], p: [0.1, 0.98, 0], g: 0.12 }, bag: [0.01, 0.725, 0.355] }; }
     if (o.night) b.outside(true); return b;
 }
