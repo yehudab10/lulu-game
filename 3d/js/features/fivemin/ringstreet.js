@@ -13,6 +13,8 @@ import { tone, noise } from "../interiors/fx.js";
 import { hear, fetchHome } from "./ears.js";
 import { knit } from "./neighbors.js";
 import { mirelTo } from "./stage.js";
+import { facts } from "./state.js";
+import * as talk from "./talk.js";
 import { lamps } from "./lamps.js";
 import { wx, wz } from "../town/plan.js";
 import { Crowd } from "./ringfolk.js";
@@ -34,19 +36,19 @@ const MEN = { n: 72, v: 4.7, gap: 0.76, in: -54.3, out: -50.6, x0: 29.6, far: 12
 /** Up the mall, to the bench: whoever holds the stick that way at the corner. */
 const MALL = [[-226.5, -52], [-228.4, -45], [-233, -40.5], [-238, -37.5], [-240.9, -32], [-241.3, -20], [-239.8, 0], [-241.3, 22], [-239.8, 42], [-241.3, 62], [-239.8, 82], [-240.2, 97]];
 function mall(p) { let b = 0, bd = 1e9; MALL.forEach(([x, z], i) => { const d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; b = i; } }); return MALL[MALL[b][1] <= p.z + 1.5 ? Math.min(MALL.length - 1, b + 1) : b]; }
-let N = null; export const now = () => N;
-export const need = () => { fetchHome("ring"); return Promise.all([K.need(), people(), FOLK.ready("lulu"), ensureModels(["foot_bus", "town_lamp"]).catch(() => { /* they walked */ })]); };
+let N = null; export const now = () => N; const withher = () => ["with", "back"].includes(facts().came);
+export const need = () => { fetchHome("ring"); return Promise.all([K.need(), people(), FOLK.ready("lulu", "mirel"), ensureModels(["foot_bus", "town_lamp"]).catch(() => { /* they walked */ })]); };
 
 export function make(W, o = {}) {
     const p = K.make(W, { sky: "night", weather: ["clear", 1], night: true, clear: pc => Math.abs(pc.z + 55) < 8.5 && pc.x > -262 && pc.x < 140 || pc.x > -234 && pc.x < -219 && pc.z > -62 && pc.z < -28 || pc.x > -3 && pc.x < 14 && pc.z > -92 && pc.z < -58, at: ["Avenue M", 0, 0, 0, -1] });
     const T = K.now(), low = ctx.gfx && ctx.gfx.tier === "low", part = low ? 0.5 : 1; for (const q of T.cars) if (q.z < -23) q.hole = 0; K.solids(true); mirelTo("none"); W.mode = "none"; T.radio = null; T.toot = T.ans = null; const root = new THREE.Group(); root.name = "rg"; T.town.root.add(root);
     N = { W, T, root, t: 0, L: T.lulu, set: wedding(), wash: wash(), lamps: lamps(T.town.root, T.spot), band: MUSIC.get(), th: new Thread(420 * GO.gap + 60), p: new V3(), v: 0, h: PI, u: 0, idle: 9, five: 0, combo: 0, comboT: 9, yaw: 0, snap: true, part, view: null, men: null, once: new Set(), log: [], spun: 0, calm: 0, snail: null, snailT: -9, side: -1 };
-    N.women = new Crowd({ n: Line.size(part) + ARCH.n * 2, near: low ? 8 : 18, shadow: !low }); N.line = new Line({ women: N.women, root, part, gap: GO.gap / part * (low ? 0.62 : 1), first: GO.first, faces: low ? 5 : 8 }); N.line.news = id => news("hands " + id); N.look0 = onlookers(part);
+    N.women = new Crowd({ n: Line.size(part) + ARCH.n * 2, near: low ? 8 : 18, shadow: !low }); N.line = new Line({ women: N.women, root, part, gap: GO.gap / part * (low ? 0.62 : 1), first: GO.first, faces: low ? 5 : 8, mirel: withher() }); N.line.news = id => news("hands " + id); N.look0 = onlookers(part);
     N.lads = new Crowd({ n: Math.round(MEN.n * part) + N.look0.length, near: low ? 6 : 14, men: true, shadow: !low }); root.add(N.set.g, N.wash.g, N.women.group, N.lads.group);
     // (the street lamp in front of the laundromat once more, after the hole in the wall: ringwash.js)
     if (models.town_lamp) for (const l of T.town.lamps) { const a = Math.atan2(l.gx - l.x, l.gz - l.z), x = l.x - Math.sin(a) * 2, z = l.z - Math.cos(a) * 2; if (Math.abs(x + 190) > 26 || Math.abs(z + 55) > 10) continue; const q = models.town_lamp.clone(true); q.position.set(x, 0, z); q.rotation.y = a; q.traverse(m => { if (m.isMesh) m.renderOrder = 2; }); root.add(q); }
     T.spot.her.obj.visible = false; T.spot.red.visible = true; const L = N.L; L.leave(); L.hand = L.hand2 = null; ctx.car.showDriver(false); ctx.car.driver.userData.taken = true; root.add(L.obj); L.obj.visible = true; L.feel("laugh"); L.confetti(true); L.pose("chain", 0); after(L.obj); for (const d of N.line.start) if (d.folk) after(d.folk.obj); after(N.wash.g, true);
-    { if (!W.mirel) { mirelTo("wait"); mirelTo("none"); W.mode = "none"; } const Q = N.M = W.mirel; knit(Q); T.spot.g.add(Q.obj); Q.obj.visible = true; Q.obj.position.set(K.PK.bench[0], 0.05, K.PK.bench[1] + 0.45); Q.obj.rotation.set(0, PI / 2, 0); Q.pose("bench", 0); Q.update(0, {}); }          // (she's where she is. One sees it, or one doesn't)
+    if (withher()) { const d = N.line.start[0]; N.mir = { d, f: d.folk, mode: "line", x: 0, z: 0, y: 0 }; } else { if (!W.mirel) { mirelTo("wait"); mirelTo("none"); W.mode = "none"; } const Q = N.M = W.mirel; knit(Q); T.spot.g.add(Q.obj); Q.obj.visible = true; Q.obj.position.set(K.PK.bench[0], 0.05, K.PK.bench[1] + 0.45); Q.obj.rotation.set(0, PI / 2, 0); Q.pose("bench", 0); Q.update(0, {}); }          // (she's where she is. One sees it, or one doesn't)
     N.hemi = ctx.scene.children.find(q => q.isHemisphereLight); N.pics = 0; const lt = N.lamps.light; N.light0 = [lt.position.clone(), lt.color.clone(), lt.intensity, lt.distance, lt.decay];
     // (a halo is a dot of so many pixels: through a long lens it has to grow with everything else. While one looks up the mall the whole row shines through the leaves, not only the white one)
     for (const q of [N.lamps.g, N.lamps.white]) { const m = q.children.find(c => c.isPoints), size = m.material.size, was = m.onBeforeRender; m.onBeforeRender = (r_, s_, cam) => { const k = Math.min(3, 0.5 / Math.tan(cam.fov * PI / 360)); if (q === N?.lamps.white) { was.call(m, r_, s_, cam); m.material.size *= k; } else { m.material.size = size * k; m.material.depthTest = !(N && N.view && N.view.name === "mall"); } }; }
@@ -59,7 +61,7 @@ function news(what) { N.log.push([+N.t.toFixed(1), what]); }
 /** She stands at s metres of the way, and the line behind her has come along it. */
 export function place(s) {
     const p = {}; let y = STREET; N.th.lay([[128.25, STREET, -85]]); for (let q = 17; q > 0; q -= 1) N.th.go(128.25, STREET, -67 - q); for (let q = 0; q <= s; q += 0.4) { wayAt(q, p); if (q >= M.cut && q < M.cut + 0.4) { y = STREET; N.th.jump(p.x, y, p.z, PI / 2); continue; } const g = ground(p.x, p.z, y); if (g != null) y = g; N.th.go(p.x, y, p.z); }
-    wayAt(s, p); const b = wayAt(s + 1, {}); N.p.set(p.x, y, p.z); N.h = Math.atan2(b.x - p.x, b.z - p.z); N.yaw = N.h; N.u = s; N.v = GO.self; N.snap = true; N.snail = null; N.spun = 0; N.roofs = s > M.over; N.far = s >= M.cut; N.men = null; N.once.clear(); N.view = null; N.idle = 9; BUS.there = N.far; N.litTo = s > M.over && s < M.wash ? 1 : 0; N.lit = N.litTo; if (s > M.up) N.once.add("roof").add("back"); if (s > M.corner) N.once.add("mall"); N.line.head = N.th.head; N.line.reset(s, N.th); hands(); if (N.far) men();
+    wayAt(s, p); const b = wayAt(s + 1, {}); N.p.set(p.x, y, p.z); N.h = Math.atan2(b.x - p.x, b.z - p.z); N.yaw = N.h; N.u = s; N.v = GO.self; N.snap = true; N.snail = null; N.spun = 0; N.roofs = s > M.over; N.far = s >= M.cut; N.men = null; N.once.clear(); N.view = null; N.idle = 9; BUS.there = N.far; N.litTo = s > M.over && s < M.wash ? 1 : 0; N.lit = N.litTo; if (s > M.up) N.once.add("roof").add("back"); if (s > M.corner) N.once.add("mall"); N.line.head = N.th.head; if (N.mir) { N.mir.mode = "line"; N.line.faces = N.mir.faces = N.mir.faces || N.line.faces; } N.line.reset(s, N.th); hands(); if (N.far) men();
 }
 const hands = () => { const n = N.line.count; N.n = n; N.band.hands(N.roofs && n > 150 ? Math.max(400, n) : n); };
 
@@ -109,15 +111,24 @@ const stamp = (v = 1) => { if (!hear("ring.stamp", v)) { tone(62, 0.24, "sine", 
 function fives(dt) {
     N.comboT += dt; const p = N.p, s = N.u, d = N.snail ? null : N.line.reach(p, s, GO.reach); if (d) { N.combo = N.comboT < 1.3 ? N.combo + 1 : 0; N.comboT = 0; N.five = 0.22; const wait = N.band.next(0.5) % (BEAT / 2); if (!hear("ring.hand", N.combo, wait)) { noise(0.04, 0.11, 1900, wait); tone(hz(SCALE[N.combo % SCALE.length] + 12), 0.14, "triangle", 0.10, 0, wait); } rumble(0.1, 0.35, 35); } N.near = N.line.near(p, s); if (N.line.order.length !== N.n0) { N.n0 = N.line.order.length; hands(); }
 }
+/** WITH HER ALONG: she has Lulu's hand. Every street she gets a little lighter; on the roofs it's she who pulls. At the lamp post she says it once, and if nobody listens she lets go and walks up the mall by herself. Then everybody goes after her. */
+function along2(dt) {
+    const m = N.mir, p = N.p, f = m.f; if (p.x < -216 && p.y < 1.3 && N.roofs && !m.said) { m.said = true; talk.say("makealeft"); } if (!N.gone && N.roofs && !N.far && p.y < 1.3 && N.u > M.lamp + 5) { N.gone = true; N.view = null; news("up the mall"); }
+    const mode = N.gone ? "alone" : p.y > 5 ? "front" : "line"; if (mode !== m.mode) { if (m.mode === "line") { m.x = m.d.x; m.z = m.d.z; m.y = m.d.y; m.h = m.d.h; N.line.out(m.d); f.hand = f.hand2 = null; m.d.pose = ""; f.pose("chain", 0.2); } else if (mode === "line") N.line.back(m.d); m.mode = mode; m.link = false; } if (mode === "line") return;
+    // (past Lulu's right side, never through her)
+    const far = mode === "alone" ? 2.7 : 1.12, w = mode === "alone" ? mall({ x: p.x, z: p.z + far * 0.7 }) : null, h = w ? Math.atan2(w[0] - p.x, w[1] - p.z) : N.h, dx = m.x - p.x, dz = m.z - p.z, ahead = dx * Math.sin(h) + dz * Math.cos(h), side = 0.75 * cl((0.6 - ahead) / 0.8), tx = p.x + Math.sin(h) * far - Math.cos(h) * side, tz = p.z + Math.cos(h) * far + Math.sin(h) * side, g = ground(tx, tz, p.y), k = tau(dt, 5); m.x = lerp(m.x + Math.sin(N.h) * N.v * dt, tx, k); m.z = lerp(m.z + Math.cos(N.h) * N.v * dt, tz, k); m.y = lerp(m.y, g ?? p.y, tau(dt, 12)); m.h = m.h + wrap(h - m.h) * tau(dt, 8);
+    const b = N.band.beat(), hop = N.line.lift(0, _l0).hop + 0.10 * Math.max(0, Math.sin(b * PI)); f.obj.position.set(m.x, m.y + hop * 0.8, m.z); f.obj.rotation.set(0, m.h, 0); m.link = mode === "front" && Math.hypot(m.x - p.x, m.z - p.z) < 1.6; if (m.link) { world((m.x + p.x) / 2, (m.y + p.y) / 2 + 0.88 + hop * 0.5, (m.z + p.z) / 2, _w); f.hand2 = { x: _w.x, y: _w.y, z: _w.z, w: 1, left: true }; } else f.hand2 = null; f.hand = null; f.update(dt, { walk: N.v, wind: N.v * 0.5 });
+}
 const _w = new V3(), world = (x, y, z, o = new V3()) => o.set(wx(x, z), y, wz(x, z)), _l0 = {};
 function she(dt) {
     const L = N.L, p = N.p, w = N.line.lift(0, _l0), b = N.band.beat(), o = L.obj; o.position.set(p.x, p.y + w.hop * 0.8, p.z); o.rotation.set(0, N.h, 0); const first = N.line.order[0]; L.hand2 = first && first.link ? N.line.point(N.line.hands[0], L.hand2, true) : null; const pose = w.hop > 0.06 ? "hop" : "chain"; if (N.pose !== pose) L.pose(N.pose = pose, 0.12);
     N.five = Math.max(0, N.five - dt); const d = N.near, c = Math.cos(N.h), s = Math.sin(N.h); let k = 0; if (d) { const dx = d.spot.x - p.x, dz = d.spot.z - p.z, l = Math.hypot(dx, dz) || 1; world(p.x + dx / l * 0.52, p.y + 0.98, p.z + dz / l * 0.52, _w); k = cl((3.4 - l) / 0.8); } if (k <= 0.02) { world(p.x - c * 0.36 - s * 0.06, p.y + 1.56 + 0.07 * Math.sin(b * PI) + w.hop + 0.1 * w.up, p.z + s * 0.36 - c * 0.06, _w); k = 0.95; } const g = N.lh || (N.lh = _w.clone()); g.lerp(_w, tau(dt, 16)); if (g.distanceTo(_w) > 1.2) g.copy(_w); L.hand = { x: g.x, y: g.y, z: g.z, w: k, left: false };
+    if (N.mir && N.mir.link) { const q = N.mir.f.hand2; L.hand = { x: q.x, y: q.y, z: q.z, w: 1, left: false }; g.set(q.x, q.y, q.z); }
     L.look(null); L.update(dt, { walk: N.v, wind: N.v * 0.7 });
 }
 function tick(dt) {
     if (N.bench) return N.bench.tick(dt); N.t += dt; N.band.update(dt); if (input.pressed.interact || input.pressed.confirm) { input.pressed.interact = false; hop(); }
-    steer(dt); if (!N.far && N.p.z < -84.0 && N.p.x < -100 && !N.wash.slapping()) N.wash.slap(cut); fives(dt); story(dt); showers(); N.set.tick(dt); const b = N.band.beat(), me = { x: N.p.x, y: N.p.y, z: N.p.z, h: N.h }; N.line.step(dt, N.th, { ...me, ...N.line.lift(0, _l0) }, N.v); N.line.clasp(b, dt); she(dt); N.wash.tick(dt, N.t, b, N.p, N.u, N.v, N.roofs && N.p.y < 3 && !N.gone, N.men && N.men.lead);
+    steer(dt); if (N.mir) along2(dt); if (!N.far && N.p.z < -84.0 && N.p.x < -100 && !N.wash.slapping()) N.wash.slap(cut); fives(dt); story(dt); showers(); N.set.tick(dt); const b = N.band.beat(), me = { x: N.p.x, y: N.p.y, z: N.p.z, h: N.h }; N.line.step(dt, N.th, { ...me, ...N.line.lift(0, _l0) }, N.v); N.line.clasp(b, dt); she(dt); N.wash.tick(dt, N.t, b, N.p, N.u, N.v, N.roofs && N.p.y < 3 && !N.gone, N.men && N.men.lead);
     if (N.answer && N.t >= N.answer) { N.answer = 0; N.big = N.t + N.band.next(1); } if (N.big && N.t >= N.big) { N.big = 0; N.line.all4(1); stamp(1); rumble(0.9, 0.6, 220); N.bump = N.t; news("they answer"); }
     const c = ctx.car; world(N.p.x, 0, N.p.z, c.pos); c.vx = c.vz = c.vF = 0; c.obj.visible = false; A.updateEngine(0, 0, 0, 0, false, false); N.T.ears.update({ t: N.T.t, v: 0, row: 0, still: 1 }); hush();
 }
@@ -179,7 +190,7 @@ function look(dt, cam) {
 const _t = new V3();
 /** Bulbs, shop windows, four hundred people: the night over this street is warm, and the one real light goes along with her. Up the mall it's blue again, and the light is at the bench. */
 function lights(dt) {
-    const p = N.p, k = N.warm = N.snap || N.warm == null ? 1 : lerp(N.warm, p.x < -216 && p.y < 2 ? (N.gone ? 0 : 0.55) : 1, tau(dt, 1.2)), l = N.lamps.light, h = N.hemi; if (h && ++N.pics === 3) N.hemi0 = [h.color.clone(), h.groundColor.clone(), h.intensity]; if (h && N.hemi0) { h.color.copy(N.hemi0[0]).lerp(WARM, 0.62 * k); h.groundColor.copy(N.hemi0[1]).lerp(WARMG, 0.7 * k); h.intensity = N.hemi0[2] * (1 + 0.55 * k); }
+    const p = N.p, k = N.warm = N.snap || N.warm == null ? 1 : lerp(N.warm, p.x < -216 && p.y < 2 ? (N.gone ? 0.5 * cl((82 - p.z) / 25) : 0.55) : 1, tau(dt, 1.2)), l = N.lamps.light, h = N.hemi; if (h && ++N.pics === 3) N.hemi0 = [h.color.clone(), h.groundColor.clone(), h.intensity]; if (h && N.hemi0) { h.color.copy(N.hemi0[0]).lerp(WARM, 0.62 * k); h.groundColor.copy(N.hemi0[1]).lerp(WARMG, 0.7 * k); h.intensity = N.hemi0[2] * (1 + 0.55 * k); }
     if (k < 0.06) { l.position.set(-240.3, 2.95, 101); l.color.set("#fff1d6"); l.intensity = 4.2 * (1 - k * 16); l.distance = 14; } else { const s = Math.sin(N.yaw), c = Math.cos(N.yaw), in_ = N.in_ || 0; l.position.set(p.x - s * 2.4 + c * 2.6, p.y + lerp(3.3, 2.7, in_), p.z - c * 2.4 - s * 2.6); l.color.set("#ffb56a").lerp(_c.set("#f4fff8"), in_); l.intensity = lerp(13, 9, in_) * k; l.distance = 17; }
 }
 const _c = new THREE.Color();
@@ -190,7 +201,7 @@ const SHOT = {
     burst: (p, tall, t) => [new V3(tall ? 0.5 : -0.6, 1.5, tall ? -80.6 : -80.2), new V3(lerp(-8, -4.5, cl(t / 2)), 1.0, -83.3), tall ? 66 : 54],
 };
 /** Whoever takes over at the bench gets everybody, where they are just now (ringbench.js). */
-export const over = () => ({ W: N.W, root: N.root, women: N.women, folk: Object.fromEntries(N.line.start.filter(d => d.folk).map(d => [d.name, d.folk])), lulu: N.L, line: N.line.list(), band: N.band, tier: ctx.gfx && ctx.gfx.tier });
+export const over = () => ({ mirel: N.mir ? { folk: N.mir.f, x: N.mir.x, y: N.mir.y, z: N.mir.z, h: N.mir.h } : null, W: N.W, root: N.root, women: N.women, folk: Object.fromEntries(N.line.start.filter(d => d.folk).map(d => [d.name, d.folk])), lulu: N.L, line: N.line.list(), band: N.band, tier: ctx.gfx && ctx.gfx.tier });
 function dispose() {
     const n = N; N = null; if (!n) return; if (n.bench && n.bench.dispose) n.bench.dispose(); MUSIC.leave(); n.band.men(0); BUS.there = false; if (n.hemi0) { n.hemi.color.copy(n.hemi0[0]); n.hemi.groundColor.copy(n.hemi0[1]); n.hemi.intensity = n.hemi0[2]; } n.line.dispose(); n.women.dispose(); n.lads.dispose(); n.wash.free(); n.set.free(); n.lamps.free(); n.root.removeFromParent(); input.stick2d = false; document.body.classList.remove("lulu-interior"); ctx.car.obj.visible = true; ctx.car.showDriver(true);
 }
