@@ -304,8 +304,8 @@ export const SELL_LINES = {
 // ── THE GOVERNMENT (stage 5/6; the knobs themselves live on the server: server/homes.mjs CONFIG) ──
 export const COUNCIL = {
     from: "🏛️ The Town Council", fine: "Subject to change if the government decides differently.",
-    seized: (addr, ord, days) => `NOTICE: by order of ${ord} (${days} ${+days === 1 ? "day" : "days"} without a visit = "abandoned kugel"), ${addr} has been taken for the public good and is now a Municipal Kugel Storage Facility. You may contest this at the courthouse. Subject to change if the government decides differently. 🏛️`,
-    lost: addr => `NOTICE: ${addr}, seized under the Abandoned Kugel Ordinance, has been returned to the market. You may still petition the court for compensation. Subject to change if the government decides differently. 🏛️`,
+    seized: (addr, ord, days) => `NOTICE: by order of ${ord} (${days} ${+days === 1 ? "day" : "days"} without a visit = "abandoned kugel"), ${addr} has been taken for the public good and is now a Municipal Kugel Storage Facility. You can fight this at the courthouse. Subject to change if the government decides differently. 🏛️`,
+    lost: addr => `NOTICE: ${addr}, seized under the Abandoned Kugel Ordinance, has been returned to the market. You can still go to court and ask for some money for it. Subject to change if the government decides differently. 🏛️`,
     amended: (ord, date) => `The Council has amended ${ord} (${date}). Please re-read your deed. You won't. Nobody does. 🏛️`,
     taken: by => `Oy — ${by || "someone"} JUST signed for that one. The whole world's buying in this town! Let's find you another.`,
     held: "That one's held by the Town Council right now — the Abandoned Kugel Ordinance. Don't ask. Nobody understands it. Not even the Council.",
@@ -322,7 +322,7 @@ export const SEIZED_SIGN = { lines: ["SEIZED", "Municipal Kugel Storage"], bg: "
 export const COURT = { heldLose: 0.25, lostWin: 0.5, lostWinPay: 0.5, lostLosePay: 0.1 };
 export const COURT_LINES = {
     counsel: { name: "MR. FRUMKIN, FOR THE COUNCIL", emoji: "🏛️", color: "#455A64" },
-    open: addr => `ALL RISE. The Town Council versus Lulu, in the matter of ${addr} and the Abandoned Kugel Ordinance.`,
+    open: addr => `ALL RISE. The Town Council versus Lulu. The Council took ${addr}, because nobody visited it for two weeks. She wants it back, or some money for it.`,
     council: [
         "Your Honor, the Ordinance is crystal clear. Fourteen days. No visit. The kugel is legally ABANDONED.",
         "Section 14, paragraph 'kugel': 'Any property unvisited for a fortnight shall be presumed abandoned, along with its kugel.'",
@@ -334,9 +334,9 @@ export const COURT_LINES = {
         { label: "😭 \"There's a mailbox. With my NAME on it.\"", judge: "A mailbox. With her NAME. Mr. Frumkin, that is very moving." },
     ],
     won: addr => `The court finds for Lulu! ${addr} is returned to her, kugel and all. The Council will pay for the locksmith. *GAVEL*`,
-    lostHeld: (addr, n) => `The Ordinance stands. ${addr} returns to the market. The Council offers a sympathy payment of ${n} coins. It is VERY sympathetic.`,
+    lostHeld: (addr, n) => `The Council wins. ${addr} goes back on the market. The Council offers a sympathy payment of ${n} coins. It is VERY sympathetic.`,
     wonLost: (addr, n) => `The house is already sold to a nice family — but the court finds the Council was HASTY. Compensation: ${n} coins.`,
-    lostLost: (addr, n) => `The Ordinance stands, and ${addr} is gone. ${n} coins, for your trouble. The court is sorry. The Council is not.`,
+    lostLost: (addr, n) => `The Council wins, and ${addr} is gone. ${n} coins, for your trouble. The court is sorry. The Council is not.`,
     fine: "(Subject to change if the government decides differently.)",
     offline: "The court's records are… offline. The clerk says come back when the internet does. Court is adjourned!",
 };

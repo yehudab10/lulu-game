@@ -92,7 +92,7 @@ module.exports = {
       const call = await g(`(() => { const c = ${D}.ROLES.lawyer.calls.find(x => x.id === "bench"); const w = l => l.find(o => o.q === "well").t.replace(/^\\S+\\s/, "").slice(0, 18); return { open: w(c.open), object: w(c.object.opts), close: w(c.opts), okay: c.opts.find(o => o.q === "okay").t.replace(/^\\S+\\s/, "").slice(0, 18) }; })()`);
       await g(`(${LW}.force.case = "bench", ${LW}.force.slow = ${SHOTS ? 4 : 1}, true)`);
       await useHot("clerk");
-      await pickOpt(/My docket \(Fresh Out\)/);
+      await pickOpt(/My cases \(Fresh Out\)/);
       await pickOpt(/Start my shift/);
       if (!await t.until(`__lulu3d.state === "placesHearing"`, "into Courtroom 2B (the hearing scene)", 60000)) return;
       t.check("on shift as a lawyer, her blazer on", await g(`${C}.onShift() === "lawyer" && ctx.clothes.current().top === "lw_blazer" && ctx.clothes.current().acc === "lw_case"`));
@@ -148,7 +148,7 @@ module.exports = {
       // a second case the same day, answered badly: guilty, the bottom of the band — and then no third shift today
       await g(`(${LW}.force.case = "cats", ${LW}.force.slow = ${SHOTS ? 4 : 1}, true)`);
       if (SHOTS) { await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10); }
-      await useHot("clerk"); await pickOpt(/My docket/); await pickOpt(/Start my shift/);
+      await useHot("clerk"); await pickOpt(/My cases/); await pickOpt(/Start my shift/);
       if (!await t.until(`__lulu3d.state === "placesHearing"`, "a second hearing", 60000)) return;
       // (answered badly but for ONE objection: still guilty — and, with --shots, the same beats pictured on a phone on its SIDE,
       //  turned before the hearing so every shot is chosen for sideways)
@@ -176,7 +176,7 @@ module.exports = {
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "settled", 20000);
       t.check(`three bad moments → guilty (${JSON.stringify(await g(`${LW}.last`))}), still paid inside the band, 2 shifts today`, await g(`${LW}.last.v === "bad" && ${D}.ledger().by.lawyer === 2 && ${D}.ledger().coins <= 260`));
       for (let i = 0; i < 20 && await g(`ctx.dialogOpen`); i++) { await advance(); await t.frames(4); }
-      await useHot("clerk"); await pickOpt(/My docket/); await pickOpt(/Start my shift/);
+      await useHot("clerk"); await pickOpt(/My cases/); await pickOpt(/Start my shift/);
       // (ci/limits — golden rule 14, no hard limits: a third shift runs on the gentle slope; the clock-in line says it pays half)
       await t.until(`__lulu3d.ctx.careers.onShift() === "lawyer"`, "a third shift starts", 20000);
       t.check("a third shift the same day runs on the gentle slope (no wall; the clock-in line says it pays half)", (await g(`${C}.onShift()`)) === "lawyer");

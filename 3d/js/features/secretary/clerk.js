@@ -40,7 +40,7 @@ export const CLERK = {
 const S = () => (ctx.secretary && ctx.secretary.debug && ctx.secretary.debug.S) || {};
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const odds = () => Math.min(CLERK.page.cap, CLERK.page.p + CLERK.page.grow * Math.max(0, S().pages | 0));
-const oddsWords = p => (p >= 0.75 ? "3 in 4 it comes out" : p >= 0.5 ? "1 in 2 it comes out" : p >= 0.33 ? "1 in 3 it comes out" : p >= 0.25 ? "1 in 4 it comes out" : "1 in 5 it comes out");
+const oddsWords = p => (p >= 0.75 ? "3 in 4 you get caught" : p >= 0.5 ? "1 in 2 you get caught" : p >= 0.33 ? "1 in 3 you get caught" : p >= 0.25 ? "1 in 4 you get caught" : "1 in 5 you get caught");
 
 /** The clerk's rows (rule 13: she asks). env = { live, holy, roll } from secretary/index.js. */
 export function rows(rt, env) {

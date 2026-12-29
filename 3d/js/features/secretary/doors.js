@@ -31,7 +31,7 @@ function holy() {
 const herName = () => { try { return (ctx.player && ctx.player.name && ctx.player.name()) || "Lulu"; } catch (e) { return "Lulu"; } };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const h01 = k => { let h = 2166136261; for (const c of String(k)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; return (h >>> 0) / 4294967296; };
-const oddsWords = p => (p >= 0.75 ? "3 in 4 it comes out" : p >= 0.5 ? "1 in 2 it comes out" : p >= 0.33 ? "1 in 3 it comes out" : p >= 0.2 ? "1 in 4 it comes out" : "1 in 5 it comes out");
+const oddsWords = p => (p >= 0.75 ? "3 in 4 you get caught" : p >= 0.5 ? "1 in 2 you get caught" : p >= 0.33 ? "1 in 3 you get caught" : p >= 0.2 ? "1 in 4 you get caught" : "1 in 5 you get caught");
 /** …and AUNT FRUMIE, the Don's, is frumie.js. */
 export const DR = { log: [] };
 const log = (ev, d = {}) => { DR.log.push(Object.assign({ ev, t: Date.now() }, d)); if (DR.log.length > 40) DR.log.shift(); };

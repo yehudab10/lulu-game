@@ -79,7 +79,7 @@ export const lobbyDef = defineInterior({
         rt.hot({ id: "portrait", spot: "portrait", r: 1.3, label: "🖼️ Look at the portrait", action: rt => rt.say("Lulu", portraitLine(), { emoji: "🖼️" }) });
         // Courtroom 2B's docket (features/places courts.js — cases are data: Shloime's in Lakewood, others can be added)
         const onDocket = () => caseIn(town) || (town === "lakewood" ? caseById("shloime") : null);
-        rt.hot({ id: "docket", spot: "docket", r: 1.4, label: "📋 Read today's docket", action: rt => {
+        rt.hot({ id: "docket", spot: "docket", r: 1.4, label: "📋 Read today's court cases", action: rt => {
             const c = onDocket();
             return rt.say("Today's docket", (c ? docketText(c) + "\n" : "") + docketLine(), { emoji: "📋", color: "#6D4C41" });
         } });

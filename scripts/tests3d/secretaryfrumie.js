@@ -63,7 +63,7 @@ module.exports = {
     // the honest road: after the Sunday delivery
     const c0 = await coins();
     const o1 = await ask([/see Zalman/, /Wait for the delivery/]);
-    t.check(`🐟 the delivery is free, or the fund with its price and odds (${o1.join(" | ")})`, o1.some(x => /180.*comes out/.test(x)) && (await coins()) === c0 && await g(`${DL}.some(x => x.ev === "book" && x.co === "zalman")`));
+    t.check(`🐟 the delivery is free, or the fund with its price and odds (${o1.join(" | ")})`, o1.some(x => /180.*you get caught/.test(x)) && (await coins()) === c0 && await g(`${DL}.some(x => x.ev === "book" && x.co === "zalman")`));
     await ask([/see Zalman/]);
     t.check("…not yet: you can't rush a herring", said(/rush a herring/));
     await g(`${SD}.days(2)`);

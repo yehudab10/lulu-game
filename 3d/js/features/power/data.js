@@ -133,7 +133,7 @@ export const DINNER = {
         (n, d, P) => `I have eleven more pages. I'll skip to page nine. *He does not skip to page nine.*`,
         (n, d, P) => `…and so, without further ado — the further ado was the last twenty minutes — ${P.room}, "${d}"!`,
     ],
-    room: "*Round tables. A centrepiece nobody can see over. Someone's uncle is already asleep.*",
+    room: "*Round tables. A centerpiece nobody can see over. Someone's uncle is already asleep.*",
     journal: "The dinner journal: a full page, gold border. \"With heartfelt thanks\" — and your name.",
     plaqueWrong: (n, w) => `The plaque goes up. It says ${w}. Everybody claps anyway. The engraver will fix it tomorrow.`,
     fixed: (n) => `The engraver came back. It says ${n} now. He says sorry. Again.`,
@@ -165,18 +165,18 @@ export const DEALS = {
     // (ci/freedom: no rung lock, no weekly lock — what stood in the way is the chance it comes out; rules.js › odds)
     risk: { nobody: 0.25, again: 0.25, crowd: 0.15, cap: 0.9 },
     ticket: { rung: 2, who: "Captain Ostrow", chance: 0.25, cut: 0.4, min: 40, maxOwed: 2000, outIn: [1, 4],
-        charge: "ATTEMPTED BRIBERY (A FIXED TICKET)", row: "🧾 Fix a camera ticket" },
+        charge: "ATTEMPTED BRIBERY (A FIXED TICKET)", row: "🧾 Make a camera ticket disappear" },
     variance: { rung: 3, who: "the mayor's aide", chance: 1 / 3, price: 300, outIn: [1, 4],
-        charge: "ATTEMPTED BRIBERY (A ZONING VARIANCE)", row: "🏠 A variance for my building" },
+        charge: "ATTEMPTED BRIBERY (A ZONING VARIANCE)", row: "🏠 Get my building permit without the forms" },
     inspector: { who: "Inspector Pinchas", chance: 0.2, outIn: [1, 3], finding: 10,
         charge: "ATTEMPTED BRIBERY (THE INSPECTOR'S DONUT FUND)" },
 };
 export const DEAL_LINES = {
-    odds: c => (c >= 0.75 ? "3 in 4 it comes out" : c >= 0.5 ? "1 in 2 it comes out" : c >= 0.33 ? "1 in 3 it comes out" : c >= 0.25 ? "1 in 4 it comes out" : "1 in 5 it comes out"),
+    odds: c => (c >= 0.75 ? "3 in 4 you get caught" : c >= 0.5 ? "1 in 2 you get caught" : c >= 0.33 ? "1 in 3 you get caught" : c >= 0.25 ? "1 in 4 you get caught" : "1 in 5 you get caught"),
     // (ci/freedom: a Nobody may call — they say who they are to her, and the row says the worse odds)
     captainNobody: "Who is this? …Bruck. Ostrow. I don't know you. That's usually good for you. What do you want?",
     aideNobody: "The mayor's office. The mayor doesn't know you. The mayor's AIDE, though — the aide knows everybody's price.",
-    whyRisk: { nobody: "they don't know you", again: "twice in a week", crowd: "too many envelopes out" },
+    whyRisk: { nobody: "they don't know you", again: "twice in a week", crowd: "you've paid too many people" },
     ticketAsk: (owed, env) => `Captain Ostrow, low: "That ${owed}-coin ticket? An envelope — ${env} — for the Policemen's Kugel Fund, and it falls behind a filing cabinet. I'm not promising the cabinet keeps quiet."`,
     ticketDone: env => `The envelope's gone. So's the ticket. (${env} coins — the Kugel Fund thanks you.)`,
     ticketNone: "No camera ticket on file to lose. Drive worse, then call me. Don't drive worse.",
@@ -223,9 +223,9 @@ export const JET = {
 };
 export const JET_LINES = {
     name: "Your jet",
-    tag: "from JFK · on your clock",
+    tag: "from JFK · leaves when you say",
     ask: "Captain Bracha: \"Wheels up whenever you say. What do you need?\"",
-    askAway: "Captain Bracha, at the private gate: \"Home? Fuelled and waiting. Passports out, please.\"",
+    askAway: "Captain Bracha, at the private gate: \"Home? Fueled and waiting. Passports out, please.\"",
     notJfk: "The jet's at JFK's private stand — the gate in the fence past the terminal's east end (arrivals side). Captain Bracha meets you there.",
     gateNoPassport: "No passport, no gate — not even for a jet. City Hall does them.",
     gateOk: "Passport… stamped. File… clean. Enjoy the little towel. Through you go.",

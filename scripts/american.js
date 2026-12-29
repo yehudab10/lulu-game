@@ -12,7 +12,8 @@ const M = { colour: "color", colours: "colors", coloured: "colored", colourful: 
   practised: "practiced", practising: "practicing", recognise: "recognize", recognises: "recognizes", recognised: "recognized", apologise: "apologize", apologises: "apologizes", apologised: "apologized", organise: "organize",
   organised: "organized", realise: "realize", realised: "realized", traveller: "traveler", travellers: "travelers", travelling: "traveling", travelled: "traveled", flavour: "flavor", flavours: "flavors", rumour: "rumor", rumours: "rumors",
   humour: "humor", harbour: "harbor", armour: "armor", vapour: "vapor", parlour: "parlor", defence: "defense", offence: "offense", plough: "plow", fibre: "fiber", pyjamas: "pajamas", moustache: "mustache", maths: "math", postbox: "mailbox",
-  ageing: "aging", enrol: "enroll", jewellery: "jewelry", labelled: "labeled", panelled: "paneled", draught: "draft", draughts: "drafts", draughty: "drafty", skilful: "skillful", grandad: "grandpa", aluminium: "aluminum", whilst: "while" };
+  ageing: "aging", enrol: "enroll", jewellery: "jewelry", labelled: "labeled", panelled: "paneled", draught: "draft", draughts: "drafts", draughty: "drafty", skilful: "skillful", grandad: "grandpa", aluminium: "aluminum", whilst: "while",
+  shovelled: "shoveled", shovelling: "shoveling", labelling: "labeling", jeweller: "jeweler", jewellers: "jewelers", civilisation: "civilization", centrepiece: "centerpiece", centrepieces: "centerpieces", fuelled: "fueled", counsellor: "counselor", counsellors: "counselors" };
 const RX = new RegExp("(?<![\\w$-])(" + Object.keys(M).sort((a, b) => b.length - a.length).join("|") + ")(?![\\w-]|\\.(?=\\w))", "gi");
 const cas = (w, r) => (w === w.toUpperCase() ? r.toUpperCase() : w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r);
 const SKIP = /core[\\/]showit\.js$/;       // (a list of verbs people type both ways)

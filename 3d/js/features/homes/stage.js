@@ -324,7 +324,7 @@ export const CATCH = {
         return true;
     },
     async caterer(rt, r) {
-        rt.bubble(pick(["FINALLY, the caterer! The salads go THERE. Go!", "You're from the caterer? Straighten the centrepieces. ALL of them."]), r.p.obj, 3);
+        rt.bubble(pick(["FINALLY, the caterer! The salads go THERE. Go!", "You're from the caterer? Straighten the centerpieces. ALL of them."]), r.p.obj, 3);
         toGuest(rt, "caterer");
         return true;
     },

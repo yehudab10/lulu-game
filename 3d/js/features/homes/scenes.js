@@ -343,13 +343,13 @@ export const SCENES = {
         when: w => !w.shabbos && !w.friday && !w.quiet && !w.yomtov && between(w.hour, 17, 21) ? 0.6 : 0,
         needs: home => home.cast.includes("mom") || home.cast.includes("bubbe"),
         rooms: { dining: true },
-        heard: ["\"The chosson's family is coming in TEN MINUTES and the centrepieces are CROOKED!\"", "Balloons being blown up by someone who's clearly fainting."],
+        heard: ["\"The chosson's family is coming in TEN MINUTES and the centerpieces are CROOKED!\"", "Balloons being blown up by someone who's clearly fainting."],
         knock: { scene: 4, kvetch: 1 },
         door: { who: ["mom", "bubbe"], lines: [["Are you the CATERER?! ...no? Doesn't matter — put the salads THERE. Go, go!"]], invite: true },
         caught: { "*": "caterer" },
         guest: ["Straighten that! ...thank you. You have an eye.", "The kallah's cousin is coming. The NICE one."],
         treat: "a stuffed mushroom from the caterer's tray (shh)",
-        ambient: { mom: ["Centrepieces CENTRED!", "Who invited the Weisses? ...fine. Two more chairs."], bubbe: ["Seven brachos and seventy salads."], "*kid": ["Can I pop a balloon? Just ONE?"] },
+        ambient: { mom: ["Centerpieces CENTRED!", "Who invited the Weisses? ...fine. Two more chairs."], bubbe: ["Seven brachos and seventy salads."], "*kid": ["Can I pop a balloon? Just ONE?"] },
         stage(S) {
             if (S.has("mom")) S.place("mom", S.A.tableSide, { path: [S.A.tableSide, S.A.tableSide2] });
             if (S.has("bubbe")) S.place("bubbe", S.A.tableSide2, { pose: { talk: true } });

@@ -30,9 +30,9 @@ const inFamily = () => { try { return live() && has("mafia"); } catch (e) { retu
 
 // ── 🤐 / 🗣️ in court ──
 export const TALK = {
-    silent: { label: "🤐 Say nothing", says: "I don't know any herring shop, your honor. I don't even LIKE herring.",
+    silent: { label: "🤐 Say nothing <small>free to try, and the family likes it</small>", says: "I don't know any herring shop, your honor. I don't even LIKE herring.",
         outcomes: [["dismissed", 0.35], ["fine", 0.45], ["jail", 0.2]], sp: 6 },
-    talk: { label: "🗣️ Talk: tell them about the herring shop", says: "Okay! OKAY! It's the Don. Shpilkis Appetizing. The back room. Ask about the lox.",
+    talk: { label: "🗣️ Talk about the family <small>best odds, but the family throws you out</small>", says: "Okay! OKAY! It's the Don. Shpilkis Appetizing. The back room. Ask about the lox.",
         outcomes: [["dismissed", 0.75], ["fine", 0.25]] },
 };
 // (law's courtroom module loads only when it's needed: the rows are hooked in once she's picked up — law:arrest comes first)
@@ -266,7 +266,7 @@ export const FAMILY = {
         const r = FAMILY.rank();
         const kinds = ["tip"].concat(r >= 2 ? ["driver"] : [], r >= 3 ? ["crew"] : []);
         const kind = kinds[Math.floor(R.rng(R.dayKeyOf(now()).length * 31 + r)() * kinds.length)];
-        const L = { tip: "Aunt Frumie, on the phone: \"The jeweller on Avenue J leaves the back door open on Thursdays. You didn't hear it from me. The Don takes a fifth.\"",
+        const L = { tip: "Aunt Frumie, on the phone: \"The jeweler on Avenue J leaves the back door open on Thursdays. You didn't hear it from me. The Don takes a fifth.\"",
             driver: "\"Nephew Mottel drives. He waits round the corner with the engine on. He also brings sandwiches.\"",
             crew: "\"Take Big Moishe and Little Moishe. They don't talk. Little Moishe doesn't even whistle.\"" };
         const line = again ? `Aunt Frumie: "AGAIN today? The precinct's already asking about this morning. Fine — but it's hot out there, bubbele. Very hot." ` + L[kind] : L[kind];

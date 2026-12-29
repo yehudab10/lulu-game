@@ -59,11 +59,11 @@ module.exports = {
     t.check("a player judge who never answers: her hearing didn't wait, back in the world, the case closed", await g(`${PV}.case === null && ${PV}.docket.closed === true`));
 
     // appeal / accept: the ruling, played through
-    for (const [id, want, took] of [["appeal", /Appeal to Judge/, true], ["accept", /Accept the ruling/, false]]) {
+    for (const [id, want, took] of [["appeal", /Let Judge Pfeffer/, true], ["accept", /Accept the ruling/, false]]) {
       if (!await booked(id)) return;
       t.check(`${id}: two strikes on file, a player judge's ruling waiting`, await twoStrikes() && await ruling());
       if (!await toCourt(id)) return;
-      if (!await press(OUT, `${id}: through the ruling and the question, back in the world`, [want, /'s ruling/])) return;
+      if (!await press(OUT, `${id}: through the ruling and the question, back in the world`, [want, /Let Judge (?!Pfeffer)/])) return;
       const log = await g(`(() => { const l = ${PV}.log; return l.slice(l.map(x => x.ev).lastIndexOf("docket")); })()`);      // (this case only: from its docket on)
       t.check(`${id}: her pick at the plea was the player judge's ruling, the question came once, back in the world`,
         log.filter(l => l.ev === "benchPicked").length === 1 && log.filter(l => l.ev === "appeal" && l.took === took).length === 1, JSON.stringify(log));
@@ -75,8 +75,8 @@ module.exports = {
     t.check(`leave: two strikes on file, a player judge's ruling waiting`, await twoStrikes() && await ruling());
     await t.L(`(window.__v = 0, import("./js/core/ctx.js").then(m => (m.on("law:verdict", () => window.__v++), true)))`);
     if (!await toCourt("leave")) return;
-    const asked = `[...document.querySelectorAll("#dialog.open .opt")].some(b => b.style.visibility !== "hidden" && /Appeal to Judge/.test(b.textContent))`;
-    if (!await press(asked, "leave: the appeal question", [/'s ruling/])) return;
+    const asked = `[...document.querySelectorAll("#dialog.open .opt")].some(b => b.style.visibility !== "hidden" && /Let Judge Pfeffer/.test(b.textContent))`;
+    if (!await press(asked, "leave: the appeal question", [/Let Judge (?!Pfeffer)/])) return;
     await g(`(L3.setState("playing"), true)`); await t.frames(30);
     t.check("left mid-question: no verdict, no strike, the question gone, in control", await g(`ctx.state === "playing" && !ctx.dialogOpen`) && (await t.L(`window.__v`)) === 0 && (await strikes()) === 2,
       JSON.stringify({ state: await g(`ctx.state`), v: await t.L(`window.__v`), strikes: await strikes() }));

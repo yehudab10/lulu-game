@@ -81,7 +81,7 @@ module.exports = {
     await g(`(${D}.FORCE.verdict = "jail", ${D}.FORCE.quietCourt = true, ctx.law.arrest(["SECURITIES FRAUD"], { skipCinematic: true }))`);
     await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawCourtBtn")`, "booked: the cell", null, 500);
     await g(`document.querySelector("#lawCourtBtn").click()`);
-    await talk(`__lulu3d.state === "fedBus"`, "a guilty verdict on a federal sheet → the marshals' bus", /Beg|Plead|Invoke|good girl|OBJECT|Dazzle|Lie|Blame|insanity|Tip|Bribe/, 400);
+    await talk(`__lulu3d.state === "fedBus"`, "a guilty verdict on a federal sheet → the marshals' bus", /Beg|Plead|Bubbe|crazy|good girl|OBJECT|Dazzle|Lie|Blame|insanity|Tip|Bribe/, 400);
     t.check("…the term is saved (84 days for a first)", await g(`${F}.serving && ${F}.term.total === 84`), JSON.stringify(await g(`${F}.term`)));
     t.check("…law's lockup is cleared (fedprison owns the term)", !(await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").lockup`)));
     await t.frames(150);
@@ -254,7 +254,7 @@ module.exports = {
     await g(`(${D}.FORCE.verdict = "jail", ctx.law.arrest(["GRAND THEFT AUTO"], { skipCinematic: true }))`);
     await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawCourtBtn")`, "booked again", null, 500);
     await g(`document.querySelector("#lawCourtBtn").click()`);
-    await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "serve"`, "GTA → the town jail", /Beg|Plead|Invoke|good girl|OBJECT|Dazzle|Lie|Blame|insanity|Tip|Bribe/, 400);
+    await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "serve"`, "GTA → the town jail", /Beg|Plead|Bubbe|crazy|good girl|OBJECT|Dazzle|Lie|Blame|insanity|Tip|Bribe/, 400);
     t.check("🚓 an ordinary sheet → the town jail, as before (no federal term)", !(await g(`${F}.serving`)));
   },
 };
