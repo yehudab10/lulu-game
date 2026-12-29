@@ -8,16 +8,19 @@
 import * as THREE from "three";
 import { registerModels, ensureModels, models } from "../../models.js";
 import { ctx } from "../../core/ctx.js";
+import { dances } from "./wedding.js";
 import { Folk, MOODS } from "./acting.js";
 import { Story, preload } from "./lulu.js";
 import { Haired } from "./hair.js";
 export { fraidy, leibish, bathrobe, neighbor, NEIGHBORS } from "./street.js";
 export { girls, mirel62, ettie62, skater, hurry, hatter, passer, PASSERS, skates, LIGHT62 } from "./sixtytwo.js";          // (1962)
 export { malka } from "./malka.js"; export { coatSeat, coatHeld, chocCoin } from "./coats.js";          // (chapter 3)
+export { bride, aunt, knee, cousin, guest, GUESTS } from "./wedding.js";           // (chapter 3: the ring)
+export { getz, spot, accordion, cook, aprons, APRONS, gent } from "./men.js";          // (chapter 3: what drives, and the kitchen)
 export { benchBubby, handbag, hydrant } from "./benchbubby.js";          // (Ocean Parkway)
-registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina", fiveFraidy: "fivemin/fraidy", fiveLeibish: "fivemin/leibish", fiveBathrobe: "fivemin/bathrobe", fiveNeighbors: "fivemin/neighbors", fiveMirel62: "fivemin/mirel62", fiveEttie62: "fivemin/ettie62", fiveFraidy62: "fivemin/fraidy62", fiveLeibish62: "fivemin/leibish62", fiveHatter: "fivemin/hatter", fivePassers: "fivemin/passers", fiveBenchBubby: "fivemin/benchbubby", fiveHydrant: "fivemin/hydrant", fiveCoatseat: "fivemin/coatseat", fiveCoatflat: "fivemin/coatflat", fiveCoatheld: "fivemin/coatheld", fiveMalka: "fivemin/malka" });
+registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina", fiveFraidy: "fivemin/fraidy", fiveLeibish: "fivemin/leibish", fiveBathrobe: "fivemin/bathrobe", fiveNeighbors: "fivemin/neighbors", fiveMirel62: "fivemin/mirel62", fiveEttie62: "fivemin/ettie62", fiveFraidy62: "fivemin/fraidy62", fiveLeibish62: "fivemin/leibish62", fiveHatter: "fivemin/hatter", fivePassers: "fivemin/passers", fiveBenchBubby: "fivemin/benchbubby", fiveHydrant: "fivemin/hydrant", fiveCoatseat: "fivemin/coatseat", fiveCoatflat: "fivemin/coatflat", fiveCoatheld: "fivemin/coatheld", fiveMalka: "fivemin/malka", fiveBride: "fivemin/bride", fiveAunt: "fivemin/aunt", fiveKnee: "fivemin/knee", fiveGuests: "fivemin/guests", fiveMen: "fivemin/men", fiveGetz: "fivemin/getz" });
 const KEY = { mirel: "fiveMirel", bubbe: "fiveBubbe", lulu: "fiveLulu", ima: "fiveIma", dina: "fiveDina", fraidy: "fiveFraidy", leibish: "fiveLeibish", bathrobe: "fiveBathrobe", neighbor: "fiveNeighbors",
-    mirel62: "fiveMirel62", ettie62: "fiveEttie62", girls: ["fiveMirel62", "fiveEttie62"], skater: "fiveFraidy62", skates: "fiveFraidy62", hurry: "fiveLeibish62", hatter: "fiveHatter", passer: "fivePassers", benchBubby: "fiveBenchBubby", handbag: "fiveBenchBubby", hydrant: "fiveHydrant", coatSeat: ["fiveCoatseat", "fiveCoatflat"], coatHeld: "fiveCoatheld", chocCoin: [], malka: "fiveMalka" };
+    mirel62: "fiveMirel62", ettie62: "fiveEttie62", girls: ["fiveMirel62", "fiveEttie62"], skater: "fiveFraidy62", skates: "fiveFraidy62", hurry: "fiveLeibish62", hatter: "fiveHatter", passer: "fivePassers", benchBubby: "fiveBenchBubby", handbag: "fiveBenchBubby", hydrant: "fiveHydrant", coatSeat: ["fiveCoatseat", "fiveCoatflat"], coatHeld: "fiveCoatheld", chocCoin: [], malka: "fiveMalka", bride: "fiveBride", aunt: "fiveAunt", knee: "fiveKnee", cousin: "fiveGuests", guest: "fiveGuests", getz: "fiveGetz", spot: "fiveMen", accordion: "fiveMen", cook: "fiveGuests", aprons: ["fiveGuests", "fiveMen"], gent: "fiveMen" };
 export const ready = (...who) => { if (!who.length) who = Object.keys(KEY); return Promise.all([ensureModels([...new Set(who.flatMap(k => KEY[k]))]), who.includes("lulu") ? preload() : null]); };          // (Lulu: her clothes, too)
 const sin = Math.sin, cos = Math.cos, PI = Math.PI, clamp = x => Math.min(1, Math.max(-1, x)), ease = k => (k = Math.max(0, clamp(k)), k * k * (3 - 2 * k));
 
@@ -73,8 +76,8 @@ const MIREL = {
         benchPat: { ...BENCH, ...IN_LAP, ...BESIDE, spine: [0.03, 0.08, -0.06], chest: [0.05, 0.10, -0.06], head: [-0.03, 0.10, 0], L: { h: [0.335, 0.640, 0.130], e: [0.8, 0.3, -1], f: [0.40, -0.14, 0.88], p: [0, -1, -0.15], g: 0.12 }, live(S, t) { const q = t < 1.5 ? Math.max(0, sin(t * 8.4)) : 0; S.L.h[1] += 0.040 * q; } },
         // something small, off her sleeve; she looks at it (benchCoin). She eats it (benchEat)
         benchTake: { ...BENCH, ...IN_LAP, ...BESIDE, head: [0.14, 0.24, 0], L: { h: [0.150, 0.740, 0.230], e: [1, -0.4, -0.5], f: [-0.70, 0.10, 0.70], p: [-0.25, -0.9, -0.2], g: 0.3 }, R: { h: [0.045, 0.835, 0.245], e: [-1, -0.7, -0.2], f: [0.80, -0.35, 0.30], p: [0.1, -0.7, -0.7], g: 0.85, ix: 0.60, th: 0.9 } },
-        benchCoin: { ...BENCH, ...IN_LAP, ...BESIDE, head: [0.24, -0.12, 0.05], R: { h: [-0.080, 0.815, 0.300], e: [-1, -0.8, -0.1], f: [0.40, 0.75, 0.35], p: [0.45, 0.35, -0.80], g: 0.92, ix: 0.62, th: 0.95 }, live(S, t) { S.R.f[0] += 0.12 * sin(t * 1.7); S.R.h[1] += 0.004 * sin(t * 2.1); } },
-        benchEat: { ...BENCH, ...IN_LAP, ...BESIDE, head: [-0.02, 0, 0.03], R: { in: "head", h: [-0.075, 1.045, 0.262], e: [-1, -0.8, 0], f: [0.62, 0.70, -0.20], p: [0.45, 0.10, -0.88], g: 0.92, ix: 0.62, th: 0.95 }, live(S, t) { const a = t > 0.9 ? ease((t - 0.9) / 0.5) : 0; S.R.h[1] -= 0.16 * a; S.R.h[2] += 0.01 * a; } },
+        benchCoin: { ...BENCH, ...IN_LAP, ...BESIDE, head: [0.24, -0.12, 0.05], R: { h: [-0.080, 0.815, 0.300], e: [-1, -0.8, -0.1], f: [0.40, 0.75, 0.35], p: [0.45, 0.35, -0.80], g: 0.92, ix: 0.62, th: 1.15 }, live(S, t) { S.R.f[0] += 0.12 * sin(t * 1.7); S.R.h[1] += 0.004 * sin(t * 2.1); } },
+        benchEat: { ...BENCH, ...IN_LAP, ...BESIDE, head: [-0.02, 0, 0.03], R: { in: "head", h: [-0.070, 1.066, 0.268], e: [-1, -0.8, 0], f: [0.62, 0.70, -0.20], p: [0.45, 0.10, -0.88], g: 0.92, ix: 0.62, th: 1.15 }, live(S, t) { const a = t > 0.9 ? ease((t - 0.9) / 0.5) : 0; S.R.h[1] -= 0.16 * a; S.R.h[2] += 0.01 * a; } },
         // crumbs, confetti, whatever it is: off with it
         benchBrush: { ...BENCH, ...IN_LAP, ...BESIDE, head: [0.17, 0, 0.02], R: { h: [0.015, 0.870, 0.200], e: [-1, -0.6, -0.2], f: [0.90, -0.25, 0.10], p: [0.05, -0.25, -0.97], g: 0.10 }, live(S, t) { const q = t % 0.62 / 0.62, k = q < 0.55 ? ease(q / 0.55) : 1 - ease((q - 0.55) / 0.45); S.R.h[1] -= 0.10 * k; S.R.h[0] -= 0.035 * k; S.R.h[2] += (q < 0.55 ? 0 : 0.022) * k + 0.018 * k; } },
         brush: { ...BACK, ...FEET, head: [0.12, 0, 0.02], L: ON_ARM, R: { h: [0.015, 0.870, 0.215], e: [-1, -0.6, -0.2], f: [0.90, -0.25, 0.10], p: [0.05, -0.25, -0.97], g: 0.10 }, live(S, t) { const q = t % 0.62 / 0.62, k = q < 0.55 ? ease(q / 0.55) : 1 - ease((q - 0.55) / 0.45); S.R.h[1] -= 0.10 * k; S.R.h[0] -= 0.035 * k; S.R.h[2] += (q < 0.55 ? 0 : 0.022) * k + 0.018 * k; } },
@@ -99,10 +102,17 @@ export function mirel() {
     // (up: her .obj goes the 0.30 m forward with her at the end, down: at the start; what one sees stays where it is)
     m.rise = async (secs = 1.7) => { m.pose("benchLean", secs * 0.42); await wait(secs * 0.45); m.pose("benchUp", secs * 0.50); await wait(secs * 0.52); shift(m, OFF); return m; };
     m.settle = async (secs = 1.6, into = "bench") => { shift(m, -OFF); m.pose("benchLean", secs * 0.55); await wait(secs * 0.56); m.pose(into, secs * 0.42); await wait(secs * 0.44); return m; };
+    // something small and flat between her thumb and her first finger (chocCoin()), for benchTake, benchCoin, benchEat. null: gone
+    m.pinch = o => { if (m.held) m.held.removeFromParent(); m.held = o || null; if (o) { o.position.set(-0.0165, -0.0383, 0.004); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.766, -0.643, 0)); m.B.ixR2.add(o); } return m; };
+    // "Hold my bag." It's off her arm, and an Object3D that hangs from its handles: lulu.carry(m.giveBag()). Back: m.wear({ bag: true })
+    m.giveBag = () => { const o = new THREE.Group(); o.name = "MirelsBag"; o.add(m.loose("bag")); m.wear({ bag: false }); return o; };
     m.sure = () => { m.feel("polite"); smile = 1.9; return m; };
     m.update = (dt, o) => { if (smile > 0 && (smile -= dt) <= 0 && m.face_.name === "polite") m.feel("blank"); update(dt, o); const a = m.after_; if (a && (a[0] -= dt) <= 0) { m.after_ = null; a[1](); } };
     return m;
 }
+
+// ── at the bench, when the whole wedding comes by (chapter 3): in the chain, and one round in the middle, as if she were nineteen. Her bag has Lulu by then (wear({ bag: false })).
+{ const { chain, hop, holdout, dance, cheer, clap } = dances({ x: 0.128, y: 0.985, h: 0.715, l: 0.350 }); Object.assign(MIREL.poses, { chain, hop, holdout, cheer, clap, dance: { ...dance, head: [-0.16, 0, 0] } }); }
 
 // ───────────── BUBBE ─────────────
 // Round and quick; her hands are never empty for long, and when somebody looks at her too closely one of them goes to her ear.
@@ -209,6 +219,15 @@ const LULU = {
     },
     acts: { laugh: { pose: "laugh", face: "laugh", secs: 2.4, in: 0.25 }, laughSit: { pose: "laughSit", face: "laugh", secs: 2.2, in: 0.25 }, gasp: { pose: "gasp", face: "surprised", secs: 1.6, in: 0.18 }, reach: { pose: "reach", secs: 1.2 }, shrug: { pose: "shrug", face: "doubt", secs: 1.5 }, wipe: { pose: "wipe", face: "spent", secs: 1.5 }, knows: { pose: "knows", face: "knows", secs: 5, in: 0.9 }, wave: { pose: "wave", face: "smile", secs: 1.8 } },
 };
+// ── the ring and the four hundred: she runs in front. Her left hand has somebody (.hand2 = { x, y, z, w, left: true }), her right one is up
+{ const D = dances({ x: 0.220, y: 1.300, h: 0.800, l: 0.432 }), UP = { h: [-0.350, 1.600, 0.110], e: [-1, -0.5, -0.1], f: [-0.18, 1, 0.05], p: [0, 0, 1], g: 0.06 }; Object.assign(LULU.poses, {
+    chain: { ...D.chain, spine: [0.02, 0.16, 0], chest: [0.00, 0.20, 0], neck: [-0.06, -0.06, 0], head: [-0.13, -0.14, 0.03], R: UP, L: { ...D.chain.L, h: [0.285, 1.085, -0.385] }, live(S, t, p) { D.chain.live(S, t, p); S.R.h[0] += 0.035 * sin(t * 9); S.R.f[0] += 0.22 * sin(t * 9); } },
+    hop: { ...D.hop, spine: [0.02, 0.16, 0], chest: [0.00, 0.20, 0], R: UP, L: { ...D.chain.L, h: [0.285, 1.085, -0.385] } }, cheer: D.cheer, clap: D.clap, dance: D.dance,
+    // "Come!" Her left hand out behind her, to whoever's next; she looks there
+    holdout: { ...L0, ...SIDES, hips: [0.020, -0.012, 0], turn: [0, 0.14, 0.02], spine: [0.03, 0.18, -0.03], chest: [0.03, 0.22, -0.03], neck: [0.02, 0.20, 0], head: [-0.07, 0.42, 0.04], fL: [0.110, 0, -0.030, 0.55, 0], fR: [-0.085, 0, 0.070, 0.05, 0], L: { h: [0.530, 1.130, -0.190], e: [0.4, -1, 0.1], f: [0.85, 0.05, -0.50], p: [0.10, 0.96, 0.10], g: 0.10, th: 0.1 }, live(S, t) { const a = sin(t * 5.2); S.L.h[1] += 0.012 * a; S.L.g += 0.12 * Math.max(0, a); } },
+    // somebody else's handbag, by its handles, a little away from her (.carry(mirel.giveBag()))
+    bag: { ...L0, hips: [0, 0, -0.012], spine: [-0.02, 0, 0], chest: [0.02, 0, 0], neck: [0.05, 0, 0], head: [0.10, 0, 0.07], fL: [0.062, 0, 0.010, -0.10, 0], fR: [-0.062, 0, 0, 0.12, 0], L: { h: [0.052, 1.045, 0.300], e: [1, -0.3, -0.5], f: [-0.72, -0.05, 0.62], p: [-0.30, -0.92, -0.2], g: 0.82, th: 0.7 }, R: { h: [-0.052, 1.045, 0.300], e: [-1, -0.3, -0.5], f: [0.72, -0.05, 0.62], p: [0.30, -0.92, -0.2], g: 0.82, th: 0.7 }, live(S, t) { const q = t % 5, a = q > 3.2 && q < 4.3 ? sin((q - 3.2) / 1.1 * PI) : 0; S.head[0] -= 0.13 * a; S.head[1] += 0.45 * a; S.L.h[1] += 0.010 * a; S.R.h[1] += 0.010 * a; } },
+}); }
 /** She comes as the player has her (the regular save: clothes, jewelry, hairdo, hair colour). lulu({ outfit, hair, color }): as you say.
  *  .dress({ top: id … }) · .hairdo("bouncy") · update(dt, { wind: 6 }) or .wind = 6: metres a second from in front, or [x, y, z] · .drive(car): into the driver's seat, .steer = -1 … 1 · .hand = { x, y, z, w, left }: a hand to a point of the world (.hand2: the other one)
  *  .confetti(): eleven pale bits in her hair, in whichever she wears; confetti(false): out · .carry(thing): an Object3D whose origin is the middle between her two hands, carry(null): put down (it stays where it was) */
