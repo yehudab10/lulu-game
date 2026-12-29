@@ -275,6 +275,8 @@ LULU: Does Zaidy know?
 
 BUBBE: He thinks he forgot her. All his life he thinks it was him.
 
+BUBBE: In the morning he says to me, "How could I sit down?" I said, "You were tired."
+
 LULU: And you let him?
 
 *(She sits down in the hall, in her coat.)*
@@ -430,7 +432,7 @@ MIREL: I don't know this part. What comes now?
 
 ## 4c. The door
 
-*Friday, four in the morning, East 15th Street, on both roads of chapter 6 (the tower is under water for three days, so Mirel is on Ima's couch). If the old people went out to her: in the tower nobody said much except "Where's a towel?", and Mirel and Bubbe looked at each other's shoes.*
+*Friday, four in the morning, East 15th Street, on both roads of chapter 6 (the tower can't be reached until the wind turns, so Mirel is on Ima's couch). If the old people went out to her: in the tower nobody said much except "Where's a towel?", and Mirel and Bubbe looked at each other's shoes.*
 
 *Mirel and Lulu with the cart. Eight coins lie along the kerb. The player holds the cart; the street slopes, and whoever lets go hears the wheel squeak. That's all there is to do. No lines for Lulu.*
 

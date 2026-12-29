@@ -58,6 +58,8 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - **After the ending the coins in the regular game stay as they are** (friends share them). Straight rows only in the story's own copy.
 - **In the regular game** we repair three lines (Zaidy is alive; the hat blew away in 1968) and plant the clues of `holes.md` part 3, not all in one week, once chapter 1 can be played.
 
+- **`story.md` is accepted**, both endings too. The paper in chapter 4 is 37 numbered tickets without names (not signatures). No street trail ends in a double coin; East 15th has nine, the ninth on Bubbe's step. The lamp one keeps: if she drove out, a lamp from the tower; if she stopped, the small one from Mirel's window, which still burns.
+
 ## How we work
 
 Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in this folder, one writer per page:
