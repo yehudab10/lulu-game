@@ -1,6 +1,6 @@
 # MAKE YOURSELF AT HOME: the second story
 
-*Spoilers. An outline, not a script, 2026-12-29. Working title; "Playing House" was the other one, but it hints at the twist. It comes after "Back in Five Minutes" and can be played without it. "Real" = in the regular game today; details in `unused.md`.*
+*Spoilers. An outline, not a script, 2026-12-29. Working title (the other was "Playing House"). It comes after "Back in Five Minutes" and can be played without it. "Real" = in the regular game today, see `unused.md`.*
 
 ## In ten lines
 
@@ -12,12 +12,12 @@
 6. She meets Commissioner Platz, drives with her at night, and really likes her. The Commissioner lives in her car. Nobody has ever asked her to sit down.
 7. The last house in the row is empty. Lulu furnishes it for her, with everything she has noticed. The Commissioner takes off her shoes.
 8. Then Lulu sees the board by day. Her own house is on it, with a little Lulu inside. The towing was a move. The Mayor was a move. And so was the friend she gave the Commissioner.
-9. The bus stop Lulu moved for fun really did move. She has been playing along for days.
+9. The bus stop Lulu moved for fun really did move.
 10. The Commissioner is about to give the four every curb in Midwood. Lulu can open all the houses, or sit down at the table. Either way she moves out, into the one building that isn't on the board.
 
 ## The chapters
 
-*Six, 10 to 15 minutes each. Bold: the big event, which the regular game can't have. Three things most players skip get used on the way: furnishing and hanging art (1, 5), the seating chart (2), the Mayor's calendar and favor (3).*
+*Six, 10 to 15 minutes each. Bold: the big event. Used on the way, because most players skip them: furnishing and hanging art (1, 5), the seating chart (2), the Mayor's calendar and favor (3).*
 
 **1 · The Key.** There's no room at Ima's for Lulu's lamp (Mirel's, if she has it). Mrs. Luxenbaum (real) has a house. "One coin. When you leave, you get one coin. It's in the deed. This way nobody moves here for the money."
 - *Play:* choose what stands on each of the twelve spots, swap it, hang a picture on any wall.
@@ -30,20 +30,19 @@
 - **Everything makes way.** Midwood at rush hour, the next morning. Lights turn green, parked cars shuffle together, a hydrant steps aside, and there's a spot at every door she points to.
 
 **4 · Commissioner Platz.** Four minutes, standing up. Then: "Get in." She's strict, exact, and funny without knowing it. She eats in the car and slows down outside lit windows.
-- *Play:* drive, listen, notice. Chapter 5 needs what the player notices, and nothing says so.
+- *Play:* drive, listen, notice. Chapter 5 needs it, and nothing says so.
 - **The other side of the street.** Three in the morning, alternate-side parking. She raises her pen, and every parked car in the city glides out, crosses over and settles again, thousands of them, without a sound. She lets Lulu do one avenue.
 - The sign comes down. Lulu has what she came for and could go home. Mrs. Luxenbaum: "There's one house left. Where does she sleep?"
 
 **5 · The Last House.** The same twelve spots, this time for somebody else. Which couch, which light, which picture where she can see it while she eats? If something's wrong, she stays by the door. If it's right, she comes a step further in.
-- *Play:* furnish it. Then next door, with a plate of kugel.
-- **The small street** (dark). Nobody's in. The board is lit: all of Midwood, windows on, tiny cars moving. Lulu opens the front of 271, and it's the picture of her living room the player has had since chapter 1. A little Lulu sits on the couch. In the drawer below lie the little couches the player tried and didn't take. Beside it, a score pad: *Take the cars. Give her the Mayor. Give Platz a friend.* The four come in and are pleased to see her. One of them slides a tiny lamp aside and picks up the telephone, and outside the street goes dark. Then somebody notices a small woman with a pot at Lulu's door.
+- **The small street** (dark). Lulu goes next door with a plate of kugel. Nobody's in. The board is lit: all of Midwood, windows on, tiny cars moving. Lulu opens the front of 271, and it's the picture of her living room the player has had since chapter 1. A little Lulu sits on the couch. In the drawer below lie the little couches the player tried and didn't take. Beside it, a score pad: *Take the cars. Give her the Mayor. Give Platz a friend.* The four come in and are pleased to see her. One of them slides a tiny lamp aside and picks up the telephone, and outside the street goes dark. Then somebody notices a small woman with a pot at Lulu's door.
   > "Whose is that?"
   > "The mother. She comes every evening."
   > "Can't you move her?"
   > "We've tried."
 
 **6 · Your Turn.** Lulu walks to Ima's at night, past what her three moves did: Bubbe on foot, because the bus stops three blocks further now; a dark shop; a man looking for his car. Then the Commissioner's housewarming: every door opens, everyone owes Lulu a favor, and none of it helps.
-- **The choice,** below: the biggest picture of the story.
+- **The choice,** below.
 
 ## The twist, and where it was all along
 
@@ -86,18 +85,18 @@ From her window the six houses are so small one could pick them up.
 - **The Commissioner in her contacts,** with a favor the size of the Mayor's: in person and grumpy, or by Lulu's own stamp. The same worth on both roads.
 - **One step up in standing,** once.
 
-**A home at the end of the first story: no.** That one ends with Lulu staying at somebody else's door: "I'm here." A home would look like a reward for it. The lamp connects the two.
+**A home at the end of the first story: no.** That one ends with Lulu staying at somebody else's door: "I'm here." A home would look like a reward for it.
 
 ## There today, and new
 
 - **There:** the six houses (257 to 281), `decor`, `gallery`, `gala`, `secretary`, `power`, `landlady` (Mrs. Luxenbaum).
 - **New for the story, biggest first:** the board with a small Midwood · fronts that open · a room that somebody reacts to piece by piece · the Commissioner and her car · cars that make way and cross over (one trick for both) · the tow column.
 - **New for carrying over:** the tall building with elevator and apartments, a free one found and claimed for her, gifts in the ledger, the one-coin sale, the free spot (`unused.md`, section 4; its section 1 was about a house).
-- **Limits built in:** the four have no rite, symbol, oath or leader, only good manners and a game. Everybody may leave at any time, and nobody wants to; that's the dark part. No child is ever on the board or moved by it (Dina: "Where am I?" "You're not in it." "Good.").
+- **Limits built in:** the four have no rite, symbol, oath or leader, only good manners and a game. Everybody may leave at any time, and nobody wants to; that's the dark part. No child is ever on the board or moved by it.
 - **Weakest:** players may see through the board in chapter 3 (fine, if they go on playing anyway), and the still camera may annoy them. Try both first, with gray boxes.
 
 ## Two others, in case
 
 **A · The Same Lamp.** Lulu's first house is so much her own that a rich club declares it the fashion. The neighbors copy it, then City Hall. She decides what's beautiful, and enjoys it. One night she comes home, sits down on her couch, and it isn't her house. Ima's kitchen is done over too. *Choice:* say it was all a mistake and be nobody, or say what's beautiful next.
 
-**B · The Understudy.** The Governor of Bridges hates parties, so Lulu is hired to be her in the evenings, with her house, her clothes and her friends. The club notices and likes her better. *Twist, in every portrait on the stairs:* there never was a Governor, only one understudy after another, and each furnished one room. *Choice:* find the next one, or open the door and let everybody see that nobody is in charge.
+**B · The Understudy.** The Governor of Bridges hates parties, so Lulu is hired to be her in the evenings, with her house and her friends. The club likes her better. *Twist, in every portrait on the stairs:* there never was a Governor, only one understudy after another, and each furnished one room. *Choice:* find the next one, or open the door and let everybody see that nobody is in charge.
