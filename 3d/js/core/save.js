@@ -11,8 +11,10 @@
 //    so writing a partial object is safe.
 import { emit } from "./ctx.js";
 
-const KEY3D = "lulu3dSave";
-const KEY2D = "luluSaveV2";
+// (🗼 storymode.html, Story Mode, is this same game with a saved game of its own: window.__luluSave names it, and nothing here can reach the regular one)
+const NS = typeof window !== "undefined" && window.__luluSave ? ":" + window.__luluSave : "";
+const KEY3D = "lulu3dSave" + NS;
+const KEY2D = "luluSaveV2" + NS;
 
 // (a phone that doesn't store — cookies blocked, a full storage: what couldn't be written is kept here and read back from here, until a
 //  write goes through again. Coins she earned were gone a second later, and what she bought cost nothing.)
@@ -47,7 +49,7 @@ save3d.f = save3d.f || {};
 // save3d lives in this tab's memory and is written back whole: a second tab (or yesterday's, still open) would put its own old
 // copy over what she did in this one. So the tab she opened last owns it; an older one writes nothing more, and app.js stops it with
 // a card ("save:elsewhere"). The 2D save needs none of this: every write there reads it first.
-const TAB = "lulu3dTab", ME = Math.random().toString(36).slice(2) + Date.now().toString(36);
+const TAB = "lulu3dTab" + NS, ME = Math.random().toString(36).slice(2) + Date.now().toString(36);
 export const tab = { mine: true };
 let wake = null;          // loaded out of sight: what makes the save hers once she looks
 function lose() { if (!tab.mine) return; tab.mine = false; flushShared(); emit("save:elsewhere"); }
