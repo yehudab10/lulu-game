@@ -272,7 +272,7 @@ const CHORDS = { A: "D D Gm D Cm Cm D7 D D D Gm Gm Gm D7 D D".split(" "), B: "Gm
 function reeds(M) {
     const L = [...notes(TA).map(n => [...n, "A"]), ...notes(TB).map(n => [n[0], n[1], n[2], "B"])]; let at = -1, was = 0, sure = false;
     return { note(m, secs = 0.2) {
-        while (m > 75) m -= 12; const nx = (at + 1) % L.length; if (L[nx][1] === m) { sure = at < 0 || sure || L[at][1] === was; at = nx; } else { sure = false; let k = -1; for (let i = 1; i <= L.length; i++) { const j = (at + i + L.length) % L.length, b = (j + L.length - 1) % L.length; if (L[j][1] === m && L[b][1] === was) { k = j; sure = true; break; } } at = k; if (k < 0) at = L.findIndex(n => n[1] === m); }
+        const nx = (at + 1) % L.length; if (L[nx][1] === m) { sure = at < 0 || sure || L[at][1] === was; at = nx; } else { sure = false; let k = -1; for (let i = 1; i <= L.length; i++) { const j = (at + i + L.length) % L.length, b = (j + L.length - 1) % L.length; if (L[j][1] === m && L[b][1] === was) { k = j; sure = true; break; } } at = k; if (k < 0) at = L.findIndex(n => n[1] === m); }
         was = m; const n = L[at]; if (!n) return; const [t, , len, part] = n, beat = secs / len, lean_ = [1, 0.84, 0.92, 0.84][t % 4] ?? 0.76; M.play(`reed-${m}`, { vol: 0.78 * lean_ * rnd(0.93, 1.05), secs: secs * (len <= 0.5 ? 0.88 : len === 1 ? 0.8 : 0.93), pan: 0.22, late: len >= 2 ? 0.012 : rnd(0, 0.008) });
         if (sure) for (let b = Math.ceil(t); b < t + len; b++) { const h = CHORDS[part][Math.floor(b / 2) % 16], late = (b - t) * beat + rnd(0.002, 0.012); M.play(b % 2 ? `reed-pump-${h}` : `reed-bass-${h}`, { vol: b % 4 ? 0.62 : 0.74, late, pan: 0.3 }); }
     } };
