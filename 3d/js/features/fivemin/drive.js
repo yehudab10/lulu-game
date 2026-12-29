@@ -1,5 +1,7 @@
 // features/fivemin/drive.js — CHAPTER 3, WHAT DRIVES (3.2 to 3.6): a spot, the gold, after it, Getz, five minutes. The road builder's. Names and seams: ch3.js.
 export const need = null;
+/** Where she is on foot, in the town's metres; null while she's at the wheel. */
+export const onfoot = () => null;
 export const BEATS = [
     { id: "spot", early: "straight", steps: [] },          // 3.2
     { id: "gold", early: "straight", steps: [] },          // 3.3 as far as the wall

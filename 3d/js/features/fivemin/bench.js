@@ -85,8 +85,8 @@ export function company(spot, o = {}) {
     const M = world.mirel || (mirelTo("wait"), world.mirel), her = spot.her; mirelTo("none"); F.knit(M); M.wear({ coat: false, bag: true, bakery: !!o.rain }); M.soaked(!!o.rain); M.pose(o.rain ? "benchRain" : "bench", 0); M.look(null); spot.g.add(M.obj); M.obj.visible = true; M.obj.position.set(AT.seat[0], G, AT.seat[1]); M.obj.rotation.set(0, Math.PI / 2, 0); her.room(true, true); her.obj.visible = o.bubby !== false; let up = 0;
     return { M, bubby(on) { her.obj.visible = !!on; }, wave() { up = 2.4; M.look(ctx.car.obj); if (M.def.poses.benchWave) M.pose("benchWave", 0.3); }, tick(dt) { if (up > 0 && (up -= dt) <= 0) { M.look(null); M.pose(o.rain ? "benchRain" : "bench", 0.5); } M.update(dt, {}); if (her.obj.visible) her.update(dt, {}); }, dispose() { M.wear({ coat: true, bakery: false, bag: true }); M.soaked(false); M.obj.removeFromParent(); } };
 }
-/** Has she come back to the bench: the car stands beside it, or she does. p: { x, z } in the town's metres, v: how fast */
-export const near = (p, v = 0) => Math.hypot(p.x + 236.4, p.z - PK.bench[1]) < 6 && v < 0.8;
+/** Has she come back to the bench: the car stands beside it, on the side road or on the main road over the grass, or she does on foot. p: { x, z } in the town's metres, v: how fast */
+export const near = (p, v = 0) => Math.abs(p.x + 239.1) < 6.6 && Math.abs(p.z - PK.bench[1]) < 6 && v < 0.8;
 
 // ── what they do ──
 /** Mirel on the bench, on her half. */

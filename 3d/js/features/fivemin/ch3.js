@@ -8,7 +8,7 @@
 // SEAMS.
 //   answer → spot     Lulu is at the wheel, the car rolls up the side road at about (-233.5, 118), heading 0, with the coat belted into the passenger seat (coat.js: COAT.seat({}) puts it there again out of nothing). Place "seated" is still up; "spot" may simply go on
 //                     in it, or bring its own (cut). bench.company(spot): the two on the bench, for as long as somebody drives by; company.bubby(false) when Getz's timer starts; company.wave() when she honks.
-//   minutes → ring    ring's place is its own (cut). The coat stays in the car with the tower on it: COAT.set({ squashed: true }).
+//   minutes → ring    minutes ends on a white screen (stage.fade(1, …, "#fff")); ring's place is its own (cut) and clears it. The coat stays in the car with the tower on it: COAT.set({ squashed: true }).
 //   still → coat      "coat" is a cut and sets up everything by itself: the dark, wherever one was. Confetti, rain, the photo's sleeve: late.js needs nothing handed over.
 //   hundred → arrives whoever runs on up the Parkway. "arrives" ends with everybody round the bench; "chain" (mine) begins with broughtpeople / havetosit.
 //   early: "<beat>"   on any beat of drive.js or ring.js: she's back at the bench in the middle of it (bench.near: the car stands beside it, or she does) → that beat. The question is asked here, nothing to do in the scenes. What was running is in facts().link, and there it goes on.
@@ -31,7 +31,7 @@ export const CH3 = { n: 3, name: "A SPOT", upto: UPTO, beats: [...bench.BEATS, .
     { id: "withher", from: { place: "seated", mirel: "car" }, steps: drive.BEATS[0].steps.length ? [["beat", "spot"]] : [1.5, ["beat", "end"]] },
     ...ring.ARRIVES, ...EARLY, { id: "end", steps: [] },
 ] };
-const at = () => { const c = ctx.car, f = ctx.foot && ctx.foot.pos, q = toLocal((f || c.pos).x, (f || c.pos).z, {}); return bench.near(q, f ? 0 : c.speed); };
+const at = () => { const c = ctx.car, f = drive.onfoot && drive.onfoot(); return f ? bench.near(f) : bench.near(toLocal(c.pos.x, c.pos.z, {}), c.speed); };          // (drive.onfoot(): { x, z } in the town's metres, null at the wheel)
 const mine = { COND: { bcaway: () => !at(), withher: () => ["with", "back"].includes(facts().came) }, ACT: { bclink: id => { facts().link = id; } } };
 export const COND = { ...bench.COND, ...late.COND, ...drive.COND, ...ring.COND, ...mine.COND };
 export const ACT = { ...bench.ACT, ...late.ACT, ...drive.ACT, ...ring.ACT, ...mine.ACT };
