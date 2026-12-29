@@ -12,6 +12,7 @@ import * as talk from "./talk.js";
 import { facts } from "./state.js";
 import { hear, fetchHome } from "./ears.js";
 import * as FOLK from "./people.js";
+import { knit } from "./neighbors.js";
 import * as P from "./props.js";
 import { room, R } from "./ringroom.js";
 import { Crowd } from "./ringfolk.js";
@@ -38,7 +39,7 @@ export function enter(id) {
     { const a = 2.36, x = 6.9, z = -4.3; N.bubby = put(FOLK.benchBubby(), x, z, a + PI + 0.25); N.bubby.dine(); N.bseat = [x, z]; }
     // the band: the accordion, and three with something in their hands
     { const y = R.stage[4], z = R.stage[1]; N.acc = put(FOLK.accordion(), -0.4, z + 0.1, 0, y); N.men = [["clarinet", 0, 1.35, 5], ["fiddle", 1, -2.05, 8], ["bass", 2, 2.75, 12]].map(([k, i, x, n]) => { const f = put(FOLK.gent(i), x, z + 0.05, x > 0 ? -0.15 : 0.15, y), g = plays[k](); sc.add(g); g.traverse(o => { if (o.isMesh) { o.castShadow = true; S.set.own(o.geometry, o.material); } }); return { k, f, g, n, u: 0 }; }); }
-    if (withher() && !still) { N.M = FOLK.mirel(); N.M.wear({ bag: true }); put(N.M, -8.0, 3.7, 1.9); N.M.pose("stand", 0); }
+    if (withher() && !still) { N.M = FOLK.mirel(); N.M.wear({ coat: false, bag: true }); knit(N.M); put(N.M, -8.0, 3.7, 1.9); N.M.pose("stand", 0); }
     N.crowd = new Crowd({ n: 40, near: low ? 6 : 20, shadow: !low }); N.lads = new Crowd({ n: 12, near: 4, men: true, shadow: false }); sc.add(N.crowd.group, N.lads.group); N.more = Array.from({ length: GO.most - 14 }, (_, i) => { const u = (i * 2.399 + 0.4) % (2 * PI), a = Math.abs(u - PI) < 0.65 ? u + (u < PI ? -0.75 : 0.75) : u, [x, z] = on(a, 1.34); return { name: "m" + i, a, x, z: Math.max(-6.2, z), h: a + PI, ox: 0, oz: 0, w: 0, in: false, look: i }; });
     if (still) last(); else { N.th.lay([[-14, 0, 2.2]]); for (let x = -13.6; x < N.p.x; x += 0.3) N.th.go(x, 0, lerp(2.2, N.p.z, cl((x + 12) / 2))); N.band.at("hall"); N.band.hands(0); S.dusk(0); }
     A.setMusic(null); setState("smRing");
@@ -69,10 +70,10 @@ function roundWay() { const p = N.p, a = Math.atan2(p.x / R.floor[0], p.z / R.fl
 
 function tick(dt, Pr) {
     N.t += dt; N.ht += dt; N.band.update(dt); const use = !!(Pr.interact || Pr.confirm), st = stick(); if (st || use) N.idle = 0; else N.idle += dt; if (use) N.lastUse = N.t;
-    const f = N.still ? stillTick : PH[N.phase]; f && f(dt, st, use); if (N && !N.still && N.order.length > 1 && use) up(); people(dt); if (N.S.push && (N.phase === "grow" || N.phase === "middle") && N.S.push(N.C.x, N.C.z, N.Rr, dt)) { if (once("tables")) news("tables"); if (N.t - (N.scr || -9) > 0.55) { N.scr = N.t; if (!hear("ring.chair")) noise(0.18, 0.07, 700); } } N.S.tick(dt); view(dt);
+    const f = N.still ? stillTick : PH[N.phase]; f && f(dt, st, use); if (N && !N.still && N.order.length > 1 && use) up(); people(dt); if (N.S.push && (N.phase === "grow" || N.phase === "middle") && N.S.push(N.C.x, N.C.z, N.Rr, dt)) { if (once("tables")) news("tables"); if (N.t - (N.scr || -9) > 0.55) { N.scr = N.t; if (!hear("ring.chair", N.scrs = (N.scrs || 0) + 1, Math.sin(N.t))) noise(0.18, 0.07, 700); } } N.S.tick(dt); view(dt);
 }
 const PH = {
-    in(dt, st) { go(dt, PI / 2 + 0.25, N.ht < 1.9 ? 1.6 : 0); if (N.ht > 0.5) once("cake", () => { if (!hear("ring.bag")) noise(0.12, 0.10, 500); }); if (N.M) { if (N.ht > 1.0) once("whose", () => { talk.say("whoseside"); talk.say("thedriver"); }); } if (N.ht > (N.M ? 1.2 : 0.9)) once("nobody", () => talk.say("nobodydances")); if (N.ht > 2.1 && (said("nobodydances") || N.ht > 6)) phase("free"); },
+    in(dt, st) { go(dt, PI / 2 + 0.25, N.ht < 1.9 ? 1.6 : 0); if (N.ht > 0.5) once("cake", () => { if (!hear("ring.cake")) noise(0.12, 0.10, 500); }); if (N.M) { if (N.ht > 1.0) once("whose", () => { talk.say("whoseside"); talk.say("thedriver"); }); } if (N.ht > (N.M ? 1.2 : 0.9)) once("nobody", () => talk.say("nobodydances")); if (N.ht > 2.1 && (said("nobodydances") || N.ht > 6)) phase("free"); },
     /** An empty floor, and everybody looks at their plates. */
     free(dt, st, use) {
         const p = N.p, K = N.knee, d = Math.hypot(p.x - K.x, p.z - K.z); if (st) { go(dt, st.a, GO.v * st.l * (d < 1.6 ? 0.5 : 1)); edge(); } else if (N.kn && d < 2.2) go(dt, Math.atan2(K.x - p.x, K.z - p.z), 0); else if (N.bridal) { const to = [K.x + 0.9, K.z - 0.7]; go(dt, Math.atan2(to[0] - p.x, to[1] - p.z), Math.hypot(to[0] - p.x, to[1] - p.z) > 0.4 ? 2.3 : 0); } else N.v = lerp(N.v, 0, tau(dt, 8)); { const dx = p.x - K.x, dz = p.z - K.z, q = Math.hypot(dx, dz); if (q < 0.72) { p.x = K.x + dx / q * 0.72; p.z = K.z + dz / q * 0.72; } }
