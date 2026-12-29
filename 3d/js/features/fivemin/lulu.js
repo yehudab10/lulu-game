@@ -1,6 +1,6 @@
 // features/fivemin/lulu.js — LULU, AS THE STORY NEEDS HER. Everything everybody here can do (acting.js), and two things of her own:
 //   • HER CLOTHES are the regular game's: the shapes of features/lulu (assets/lulu/*.bin) on this skeleton, so she comes into the story in what the player bought and wears. One draw more.
-//   • HER HAIR hangs: five locks (a tower, if she has the Avigail) on springs, that fall when she bends, swing when she stops and blow when there's wind.
+//   • HER HAIR: five locks (a tower, if she has the Avigail) on springs (hair.js).
 // It only reads the regular save and never writes it. The regular game's Lulu knows nothing of any of this.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
@@ -10,8 +10,8 @@ import { Doll, MAKERS, DEBUG, loadShapes } from "../lulu/doll.js";
 import { lookOf, HAIRS, HAIR } from "../lulu/wardrobe.js";
 import { clothOf } from "../lulu/cloth.js";
 import { getPicture, pictureNow } from "../lulu/newlulu.js";
-import { Folk } from "./acting.js";
-const V = THREE.Vector3, Q = THREE.Quaternion, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), DOWN = new V(0, -1, 0);
+import { Haired } from "./hair.js";
+const V = THREE.Vector3;
 // what she would carry stays at home: in the story her hands are for the story
 const CARRY = { coffee: 1, pocketbook: 1, tote: 1 }, HANDY = /^(nurse|lawyer|bt|bcba|advisor|candidate|fin|corp|reporter)C?$/;
 
@@ -31,13 +31,12 @@ function look5(outfit, hair) {
 // (her jewelry is made to measure over the regular Lulu's head and neck, which aren't in our list: they're put back for the measuring only. Rings stay in the box: these hands have fingers.)
 const ORDER = ["hips", "spine", "chest", "neck", "head", "armL", "foreL", "armR", "foreR", "thighL", "shinL", "footL", "thighR", "shinR", "footR"], PROXY = { Hips: "hips", ThighL: "thighL", ShinL: "shinL", FootL: "footL", ThighR: "thighR", ShinR: "shinR", FootR: "footR", ForeArmL: "foreL", ForeArmR: "foreR" }, TILT = 40 * Math.PI / 180;
 
-export class Story extends Folk {
+export class Story extends Haired {
     constructor(g, def, o = {}) {
         const s = Object.assign(fromSave(), o); super(g, Object.assign({}, def, { style: { hair: s.color } })); this.look_ = s; this.hairdo(s.hair); this.dress(s.outfit); this.wind = 0;
     }
     /** "sheitel" · "bouncy" · "avigail" (one nobody knows is the sheitel) */
     hairdo(h) { h = HAIRS[h] ? h : "sheitel"; this.hair = h; this.wear({ sheitel: h === "sheitel", bouncy: h === "bouncy", avigail: h === "avigail", tower: h === "avigail", shades: h === "sheitel" }); this.locks = Object.entries(this.info.locks).map(([n, [a, b, c]], i) => this.lock(n, a, b, c, { i, k: h === "bouncy" ? 210 : 130, d: h === "bouncy" ? 8 : 6.5, fall: 0.72, soft: h === "bouncy" ? 0.6 : h === "avigail" ? 0.5 : 1 })); if (h === "avigail") this.locks.push(this.lock("hT", [0, 1.80, -0.02], [0, 2.08, -0.02], [0, 2.40, -0.02], { i: 9, k: 260, d: 7, fall: 0, soft: 0.55, up: true })); return this; }
-    lock(n, a, b, c, o) { const J = [a, b, c].map(q => new V(...q)), H = this.at0.head, C = this.at0.chest; return Object.assign(o, { b1: this.B[n + "1"], b2: this.B[n + "2"], a: J[0].clone().sub(H), d1: J[1].clone().sub(J[0]), d2: J[2].clone().sub(J[1]), L1: J[1].distanceTo(J[0]), L2: J[2].distanceTo(J[1]), p1: J[1].clone(), p2: J[2].clone(), v1: new V(), v2: new V(), out: new V(J[0].x, 0, J[0].z - 0.0066).normalize(), c1: J[1].clone().sub(C), c2: J[2].clone().sub(C), new: true }); }
     /** Clothes of the regular game, by their ids ({ top, skirt, tights, shoes, outer, acc }). What isn't loaded yet comes when it's here; until then she has on what she had. */
     dress(outfit = {}) {
         if (!this.doll) this.sew(); const L = look5(outfit, this.hair); this.outfit = outfit; const go = () => { this.wear({ shades: L.up && this.hair === "sheitel", tower: this.hair === "avigail" && L.tower }); Object.assign(this.cl.userData, { hem: L.hem, trousers: L.trousers, knee: L.hem > 0.4 ? L.knee : 0, carries: false }); };
@@ -57,23 +56,6 @@ export class Story extends Folk {
     after(dt, o, w, run) {
         if (!this.doll) return; const W = this.world(); for (const n in PROXY) { this.P[n].position.copy(W[PROXY[n]].p); this.P[n].quaternion.copy(W[PROXY[n]].q); } if (this.drape && this.clothMesh.visible) this.cl.updateWorldMatrix(true, true), this.drape(Math.max(dt, 1e-4)); this.blow(dt, o.wind === undefined ? this.wind : o.wind, W);
     }
-    /** Her hair. wind: metres a second from in front of her, or [x, y, z] the way it blows, in her own metres. */
-    blow(dt, wind, W) {
-        const O = this.obj, H = W.head, C = W.chest, q = _q0, L = this.locks; if (!L) return; O.updateWorldMatrix(true, false); const at = _a.setFromMatrixPosition(O.matrixWorld), S = this.hs || (this.hs = { p: at.clone(), v: new V(), a: new V() }), yaw = _f.set(0, 0, 1).applyQuaternion(H.q), wy = _q2.setFromAxisAngle(UP, Math.atan2(yaw.x, yaw.z)); O.getWorldQuaternion(q).invert();
-        if (dt > 0) { const v = _b.copy(at).sub(S.p).divideScalar(dt); if (v.lengthSq() > 144 || this.still_) v.set(0, 0, 0); v.applyQuaternion(q); S.a.lerp(_c.copy(v).sub(S.v).divideScalar(dt).clampLength(0, 30), 1 - Math.exp(-dt * 20)); S.v.copy(v); } S.p.copy(at); const t = this.t, air = _w; if (Array.isArray(wind)) air.set(...wind); else air.set(0, wind * 0.10, -(wind || 0)); const blow = air.length(); air.addScaledVector(S.v, -1).clampLength(0, 14); const steps = Math.min(6, Math.max(1, Math.ceil(dt * 90))), h = dt / steps;
-        for (const l of L) {
-            const base = _j.copy(l.a).applyQuaternion(H.q).add(H.p), r1 = _r1.copy(l.d1).applyQuaternion(H.q), r2 = _r2.copy(l.d2).applyQuaternion(H.q); if (l.fall) { r1.lerp(_d.copy(l.d1).applyQuaternion(wy), l.fall * 0.7).setLength(l.L1); r2.lerp(_d.copy(l.d2).applyQuaternion(wy), l.fall).setLength(l.L2); }
-            const T1 = r1.add(base), T2 = r2.add(T1), out = _o.copy(l.out).applyQuaternion(C.q), m1 = _m1.copy(l.c1).applyQuaternion(C.q).add(C.p), m2 = _m2.copy(l.c2).applyQuaternion(C.q).add(C.p); if (l.new || dt === 0) { l.p1.copy(T1); l.p2.copy(T2); l.v1.set(0, 0, 0); l.v2.set(0, 0, 0); l.new = false; }
-            for (let i = 0; i < steps && dt > 0; i++) {
-                const gust = blow ? 0.55 + 0.45 * Math.sin(t * 7.1 + l.i * 1.9) + 0.35 * Math.sin(t * 17.3 + l.i * 4.1) + 0.3 * Math.sin(t * 29 + l.i * 2.3) : 1, side = blow ? Math.sin(t * 11 + l.i * 2.7) * 0.35 * blow : 0;
-                for (const [p, v, T, e] of [[l.p1, l.v1, T1, 0.55], [l.p2, l.v2, T2, 1]]) { const k = l.k * (e < 1 ? 1.5 : 1); v.x += ((T.x - p.x) * k - v.x * l.d + (air.x * gust + side) * 2.6 * e * l.soft - S.a.x * 0.75 * e * l.soft) * h; v.y += ((T.y - p.y) * k - v.y * l.d + (air.y * gust + 0.10 * blow * gust) * 2.6 * e * l.soft - S.a.y * 0.5 * e) * h; v.z += ((T.z - p.z) * k - v.z * l.d + air.z * gust * 2.6 * e * l.soft - S.a.z * 0.75 * e * l.soft) * h; p.addScaledVector(v, h); }
-                if (!l.up) for (const [p, v, m] of [[l.p1, l.v1, m1], [l.p2, l.v2, m2]]) { const e = _d.copy(p).sub(m).dot(out); if (e < -0.004) { p.addScaledVector(out, -0.004 - e); const s = v.dot(out); if (s < 0) v.addScaledVector(out, -s); } }          // (it lies on her shoulders and her back, not in them)
-                l.p1.sub(base).setLength(l.L1).add(base); l.p2.sub(l.p1).setLength(l.L2).add(l.p1);
-            }
-            // two turns out of two points
-            const g1 = _d.copy(l.d1).applyQuaternion(H.q).normalize(), g2 = _e.copy(l.d2).applyQuaternion(H.q).normalize(), Q1 = _q3.setFromUnitVectors(g1, _f.copy(l.p1).sub(base).normalize()).multiply(H.q), Q2 = _q4.setFromUnitVectors(g2, _f.copy(l.p2).sub(l.p1).normalize()).multiply(H.q); l.b1.quaternion.copy(_q5.copy(H.q).invert()).multiply(Q1); l.b2.quaternion.copy(_q5.copy(Q1).invert()).multiply(Q2);
-        }
-    }
     /** Put her at the wheel of the game's car (ctx.car): the little one in the seat isn't drawn any more. She goes where the car goes. → her */
     drive(car = ctx.car) { this.leave(); const back = this.seat = []; car.driver.traverse(o => { if (o.isMesh) { back.push([o, o.visible, null]); o.visible = false; } }); for (const h of car.hairs || []) h.traverse(o => { if (o.isMesh) { back.push([o, null, o.layers.mask]); o.layers.disableAll(); } }); this.still_ = true; this.pose("drive", 0); this.update(0, { sit: true }); const n = this.world().neck.p; this.obj.position.set(NECK.x - n.x, NECK.y - n.y, NECK.z - n.z); this.rim = WHEEL.clone().sub(this.obj.position); this.obj.rotation.set(0, 0, 0); car.driver.add(this.obj); this.pose("drive", 0); return this; }
     /** out of the car: she's nobody's child until you add her somewhere, and the little one in the seat is drawn again (car.driver.visible = false for an empty seat) */
@@ -83,7 +65,7 @@ export class Story extends Folk {
 // (from her knees down the middle level is as good as the near one: a third fewer triangles)
 if (!MAKERS.has("mid")) MAKERS.set("mid", { ready: () => true, load: () => null, make: (name, parts, lod, levelOf) => levelOf(name.slice(4), Math.max(1, lod)) });
 const LOW = /^(legs|leggings|petti|aline|flats|sneakers|loafers|sensible|lightup|navypleat|straight|couture|satin|tennis)/, tris = (parts, l) => parts.reduce((n, [s, h]) => { const L = DEBUG.SHAPES.get(s.startsWith("mid:") ? s.slice(4) : l ? s : s + ".near"), M = L && (l || s.startsWith("mid:") ? L.lods[Math.max(0, l - 1)] : L.lods[0]); if (M) for (const b in M.bits) if (!h.includes(b)) n += M.bits[b][1] / 3; return n; }, 0);
-const NONE = {}, NECK = new V(0.38, 1.365, -0.285), WHEEL = new V(0.38, 1.02, 0.20), UP = new V(0, 1, 0), _q0 = new Q(), _q2 = new Q(), _q3 = new Q(), _q4 = new Q(), _q5 = new Q(), [_a, _b, _c, _d, _e, _f, _j, _o, _w, _r1, _r2, _m1, _m2] = Array.from({ length: 13 }, () => new V());
+const NONE = {}, NECK = new V(0.38, 1.365, -0.285), WHEEL = new V(0.38, 1.02, 0.20);
 /** The regular Lulu's sleeves are open at the top, under the collar and her hair. This one's arms come forward and up, and there one would look into the sleeve: the same clothes with those openings closed (the shared shape stays as it is). */
 const shut = new WeakMap();
 function closed(geo) {

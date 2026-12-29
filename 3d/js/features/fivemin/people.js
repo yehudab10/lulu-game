@@ -7,10 +7,12 @@
 // Lulu also: lulu({ outfit, hair, color }) (left out: as in the save) · l.drive(ctx.car), l.steer, l.leave() · l.hand / l.hand2 = { x, y, z, w: 0…1, left } in world metres · update's wind: metres a second from in front, or [x, y, z].
 import * as THREE from "three";
 import { registerModels, ensureModels, models } from "../../models.js";
+import { ctx } from "../../core/ctx.js";
 import { Folk, MOODS } from "./acting.js";
 import { Story, preload } from "./lulu.js";
-registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu" });
-const KEY = { mirel: "fiveMirel", bubbe: "fiveBubbe", lulu: "fiveLulu" };
+import { Haired } from "./hair.js";
+registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina" });
+const KEY = { mirel: "fiveMirel", bubbe: "fiveBubbe", lulu: "fiveLulu", ima: "fiveIma", dina: "fiveDina" };
 export const ready = (...who) => { if (!who.length) who = Object.keys(KEY); return Promise.all([ensureModels(who.map(k => KEY[k])), who.includes("lulu") ? preload() : null]); };          // (Lulu: her clothes, too)
 const sin = Math.sin, cos = Math.cos, PI = Math.PI, clamp = x => Math.min(1, Math.max(-1, x));
 
@@ -105,7 +107,7 @@ export function bubbe() {
 const L0 = { spine: [0.02, 0, 0], chest: [0.03, 0, 0], neck: [0.02, 0, 0], head: [-0.03, 0, 0], fL: [0.075, 0, 0.025, 0.10, 0], fR: [-0.080, 0, -0.015, -0.16, 0] }, SIDES = { L: { h: [0.272, 0.892, 0.045], e: [0.5, -0.1, -1], g: 0.28, free: true }, R: { h: [-0.272, 0.892, 0.045], e: [-0.5, -0.1, -1], g: 0.28, free: true } };
 const L1 = { sit: true, hips: [0, -0.335, 0], spine: [0.03, 0, 0], chest: [0.04, 0, 0], neck: [0.02, 0, 0], head: [-0.05, 0, 0], fL: [0.075, 0, 0.375, 0.05, 0], fR: [-0.075, 0, 0.365, -0.05, 0] }, LAP = { L: { h: [0.110, 0.665, 0.245], e: [1, -0.2, -0.6], f: [-0.55, -0.15, 0.8], p: [-0.1, -1, -0.1], g: 0.25 }, R: { h: [-0.110, 0.665, 0.245], e: [-1, -0.2, -0.6], f: [0.55, -0.15, 0.8], p: [0.1, -1, -0.1], g: 0.25 } };
 const LULU = {
-    name: "Lulu", moods: { spent: { heavy: 0.55, sad: 1, frown: 0.30, open: 0.10, head: [0.10, 0, 0.05] }, strain: { blink: 0.80, squint: 0.6, mad: 1.1, ee: 1, sad: 0.1, head: [0.05, 0, 0.04] }, laugh: { laugh: 1, squint: 0.55, browL: 0.7, browR: 0.7, head: [-0.12, 0, 0.05] }, smile: { smile: 0.9, squint: 0.05, browL: 0.35, browR: 0.35 } }, still: "stand", seat: "sit", mood: "calm", eager: 1.1, step: { stride: 0.62, lift: 0.045, bob: 0.013, sway: 0.016, roll: 0.032, wide: 0.050, out: 0.06 },
+    name: "Lulu", moods: { spent: { heavy: 0.55, sad: 1, frown: 0.30, open: 0.10, head: [0.10, 0, 0.05] }, strain: { blink: 0.80, squint: 0.6, mad: 1.1, ee: 1, sad: 0.1, head: [0.05, 0, 0.04] }, laugh: { laugh: 1, glad: 1, browL: 0.7, browR: 0.7, head: [-0.12, 0, 0.05] }, smile: { smile: 0.9, squint: 0.05, browL: 0.35, browR: 0.35 } }, still: "stand", seat: "sit", mood: "calm", eager: 1.1, step: { stride: 0.62, lift: 0.045, bob: 0.013, sway: 0.016, roll: 0.032, wide: 0.050, out: 0.06 },
     poses: {
         stand: { ...L0, ...SIDES, turn: [0, 0.05, 0.015], hips: [0.008, 0, 0] },
         walk: { ...L0, ...SIDES },
@@ -115,7 +117,7 @@ const LULU = {
         // arms round herself
         cold: { ...L0, spine: [0.08, 0, 0], chest: [0.16, 0, 0], head: [0.02, 0, 0.05], fL: [0.045, 0, 0.02, -0.12, 0], fR: [-0.050, 0, 0, 0.10, 0], L: { h: [-0.105, 1.120, 0.195], e: [1, -0.8, 0.1], f: [-1, 0.22, -0.10], p: [0, -0.1, -1], g: 0.18 }, R: { h: [0.115, 1.075, 0.225], e: [-1, -0.8, 0.1], f: [1, 0.22, -0.18], p: [0, -0.1, -1], g: 0.18 }, live(S, t) { const a = sin(t * 38) * 0.0035 * (0.4 + 0.6 * Math.max(0, sin(t * 1.3))); S.chest[1] += a * 3; S.head[2] += a * 2; S.L.h[1] += 0.010 * sin(t * 2.6); S.R.h[1] -= 0.010 * sin(t * 2.6); } },
         // hands on her knees: a hundred and ninety-nine steps
-        breath: { ...L0, hips: [0, -0.085, -0.130], turn: [0.36, 0, 0], spine: [0.34, 0, 0], chest: [0.24, 0, 0], neck: [-0.10, 0, 0], head: [-0.42, 0, 0], fL: [0.110, 0, 0.09, 0.18, 0], fR: [-0.110, 0, 0.06, -0.18, 0], L: { h: [0.130, 0.570, 0.265], e: [1, 0.3, -0.6], f: [-0.10, -0.85, 0.45], p: [-0.15, -0.35, -0.92], g: 0.25 }, R: { h: [-0.130, 0.565, 0.250], e: [-1, 0.3, -0.6], f: [0.10, -0.85, 0.45], p: [0.15, -0.35, -0.92], g: 0.25 }, live(S, t) { const b = sin(t * 7.2); S.chest[0] -= 0.055 * b; S.spine[0] -= 0.03 * b; S.head[0] += 0.05 * b; S.hips[1] += 0.004 * b; } },
+        breath: { ...L0, hips: [0, -0.150, -0.150], turn: [0.36, 0, 0], spine: [0.34, 0, 0], chest: [0.24, 0, 0], neck: [-0.10, 0, 0], head: [-0.42, 0, 0], fL: [0.110, 0, 0.09, 0.18, 0], fR: [-0.110, 0, 0.06, -0.18, 0], L: { h: [0.128, 0.580, 0.205], e: [1, 0.3, -0.6], f: [-0.10, -0.72, 0.62], p: [-0.10, -0.62, -0.76], g: 0.22 }, R: { h: [-0.128, 0.575, 0.195], e: [-1, 0.3, -0.6], f: [0.10, -0.72, 0.62], p: [0.10, -0.62, -0.76], g: 0.22 }, live(S, t) { const b = sin(t * 7.2); S.chest[0] -= 0.055 * b; S.spine[0] -= 0.03 * b; S.head[0] += 0.05 * b; S.hips[1] += 0.004 * b; } },
         // ── the stairs: one hand on the wall, the other holds her own collar; she looks before she steps
         stairs: { ...L0, turn: [0, 0.30, 0], hips: [-0.02, -0.030, -0.03], spine: [-0.04, 0, 0.03], chest: [0.05, 0.05, 0.04], neck: [0.06, 0, 0], head: [0.10, -0.32, -0.03], fL: [0.070, 0, 0.115, 0.22, 0], fR: [-0.070, 0, -0.070, -0.10, 0], R: { h: [-0.400, 1.180, 0.130], e: [-0.4, -1, -0.3], f: [-0.30, 0.85, 0.40], p: [-0.95, -0.25, 0.1], g: 0.02, th: 0.05 }, L: { h: [0.045, 1.235, 0.185], e: [1, -0.9, 0], f: [-0.85, 0.40, -0.10], p: [-0.1, 0, -1], g: 0.75 }, live(S, t) { const b = sin(t * 5.4); S.chest[0] -= 0.018 * b; S.L.h[1] += 0.003 * b; S.head[1] += 0.10 * sin(t * 0.9); S.R.h[1] += 0.004 * sin(t * 31); S.L.h[0] += 0.0015 * sin(t * 43); } },
         // ── the rope, both hands, all of her behind it. hand over hand while she pulls
@@ -157,6 +159,91 @@ const LULU = {
  *  .dress({ top: id … }) · .hairdo("bouncy") · update(dt, { wind: 6 }) or .wind = 6: metres a second from in front, or [x, y, z] · .drive(car): into the driver's seat, .steer = -1 … 1 · .hand = { x, y, z, w, left }: a hand to a point of the world (.hand2: the other one) */
 export function lulu(o) { return new Story(models.fiveLulu, LULU, o); }
 
+// ───────────── IMA ─────────────
+// At the kitchen table: the chair's seat is at 0.46, the table top at 0.76 and its edge about 0.2 in front of her. She moves slowly and does the next thing; the towel stays on her shoulder.
+const I0 = { spine: [0.05, 0, 0], chest: [0.06, 0, 0], neck: [0.03, 0, 0], head: [-0.05, 0, 0], fL: [0.085, 0, 0.015, 0.16, 0], fR: [-0.085, 0, -0.010, -0.16, 0] }, IS = { L: { h: [0.262, 0.890, 0.060], e: [0.6, -0.1, -1], g: 0.28, free: true }, R: { h: [-0.262, 0.890, 0.060], e: [-0.6, -0.1, -1], g: 0.28, free: true } };
+const I1 = { sit: true, hips: [0, -0.255, 0], spine: [0.07, 0, 0], chest: [0.09, 0, 0], neck: [0.03, 0, 0], head: [-0.06, 0, 0], fL: [0.085, 0, 0.345, 0.08, 0], fR: [-0.085, 0, 0.330, -0.08, 0] }, ON_TABLE = { L: { h: [0.150, 0.800, 0.330], e: [1, -0.4, -0.3], f: [-0.80, -0.02, 0.6], p: [-0.05, -1, 0], g: 0.18 }, R: { h: [-0.165, 0.800, 0.320], e: [-1, -0.4, -0.3], f: [0.80, -0.02, 0.6], p: [0.05, -1, 0], g: 0.18 } };
+const BOWL = { L: { h: [0.125, 1.020, 0.265], e: [1, -0.7, -0.5], f: [-0.62, 0.05, 0.78], p: [-0.62, 0.62, -0.45], g: 0.30, th: 0.2 }, R: { h: [-0.125, 1.020, 0.265], e: [-1, -0.7, -0.5], f: [0.62, 0.05, 0.78], p: [0.62, 0.62, -0.45], g: 0.30, th: 0.2 }, bag: [0, 1.030, 0.335] };
+/** the same pose the other way round */
+const mirror = p => { const v = a => a && [-a[0], a[1], a[2], ...a.slice(3)], r = a => a && [a[0], -a[1], -a[2]], f = a => a && [-a[0], a[1], a[2], -a[3], a[4]], h = a => a && Object.assign({}, a, { h: v(a.h), e: v(a.e) }, a.f ? { f: v(a.f), p: v(a.p) } : 0); return Object.assign({}, p, { hips: v(p.hips), turn: r(p.turn), spine: r(p.spine), chest: r(p.chest), neck: r(p.neck), head: r(p.head), L: h(p.R), R: h(p.L), fL: f(p.fR), fR: f(p.fL) }); };
+// asleep on her arm: her face to her left (asleepR: to her right). A back that goes up and down is all there is to see
+const ASLEEP = { ...I1, stiff: true, table: 0.775, turn: [0.15, 0, 0], spine: [0.33, 0, 0], chest: [0.38, 0, 0], neck: [0.30, 0, 0], head: [-0.488, 1.513, 0.334], L: { h: [0.235, 0.800, 0.520], e: [1, -0.3, 0], f: [-0.62, -0.02, 0.78], p: [0, -1, 0], g: 0.25 }, R: { h: [-0.020, 0.803, 0.480], e: [-1, -0.4, 0], f: [0.86, -0.02, 0.50], p: [0, -1, 0], g: 0.20 }, live(S, t) { const b = sin(t * 1.15); S.chest[0] -= 0.020 * b; S.spine[0] -= 0.012 * b; S.neck[0] += 0.028 * b; } };
+const IMA = {
+    name: "Ima", still: "stand", seat: "sit", mood: "calm", eager: 0.8, style: { hair: "#4a2d26" }, step: { stride: 0.52, lift: 0.030, bob: 0.009, sway: 0.020, roll: 0.040, wide: 0.058, out: 0.14 },
+    moods: { asleep: { blink: 1, sad: 0.35, open: 0.10 }, half: { heavy: 0.92, sad: 0.55, browL: 0.55, browR: 0.30, open: 0.06, head: [0.04, 0, 0.05] }, calm: { sad: 0.22, heavy: 0.10 }, warm: { smile: 0.62, sad: 0.45, squint: 0.10, head: [0.02, 0, 0.07] }, worried: { sad: 0.95, wide: 0.35, browL: 0.25, browR: 0.25, press: 0.35, head: [0.04, 0, 0.05] }, laugh: { laugh: 0.8, glad: 1, browL: 0.5, browR: 0.5, head: [-0.05, 0, 0.05] } },
+    poses: {
+        stand: { ...I0, ...IS }, walk: { ...I0, ...IS },
+        asleep: ASLEEP, asleepR: mirror(ASLEEP),
+        // "I was resting." Up on one arm, the other hand looks for her eyes
+        half: { ...I1, table: 0.775, turn: [0.10, 0, 0], spine: [0.12, 0, 0.06], chest: [0.16, 0.05, 0.05], neck: [0.05, 0, 0], head: [0.02, 0.18, 0.16], L: { h: [0.165, 0.800, 0.400], e: [1, -0.4, 0], f: [-0.88, -0.03, 0.45], p: [-0.03, -1, 0], g: 0.22 }, R: { in: "head", h: [-0.170, 1.500, 0.235], e: [-1, -0.8, 0.1], f: [0.80, 0.58, -0.05], p: [0.20, 0.05, -0.97], g: 0.55, ix: 0.40 }, live(S, t) { const k = Math.max(0, 1 - t / 5); S.R.h[0] += 0.014 * sin(t * 6) * k; S.R.h[1] += 0.008 * cos(t * 6) * k; S.head[0] += 0.05 * Math.max(0, sin(t * 0.9)) ** 3; } },
+        sit: { ...I1, ...ON_TABLE },
+        // her chin on her hand, listening to what isn't being said
+        listen: { ...I1, ...ON_TABLE, turn: [0.08, 0, 0], spine: [0.10, 0, 0], chest: [0.12, 0, 0.04], head: [-0.04, 0, 0.12], R: { in: "head", h: [-0.110, 1.335, 0.165], e: [-1, -1, 0.4], f: [-0.25, 0.92, 0.05], p: [0.50, 0.30, -0.80], g: 0.55 } },
+        // at the stove: round and round. She talks over her shoulder
+        stir: { ...I0, spine: [0.07, 0, 0], chest: [0.12, 0, 0], head: [0.14, 0, 0], L: { h: [0.235, 0.985, 0.200], e: [1, -0.1, -0.7], f: [0.15, -0.45, 0.88], p: [0, -0.9, -0.4], g: 0.15 }, R: { h: [-0.105, 1.190, 0.285], e: [-1, -0.5, -0.3], f: [0.55, -0.20, 0.80], p: [0.80, -0.10, -0.55], g: 0.90, th: 0.8 }, live(S, t) { S.R.h[0] += 0.045 * cos(t * 2.7); S.R.h[2] += 0.040 * sin(t * 2.7); S.chest[1] += 0.03 * cos(t * 2.7); } },
+        // two hands under a full bowl; she watches the soup, not the floor
+        bowl: { ...I0, ...BOWL, chest: [0.09, 0, 0], head: [0.13, 0, 0] },
+        serve: { ...I0, ...BOWL, turn: [0.30, 0, 0], hips: [0, -0.03, -0.09], spine: [0.24, 0, 0], chest: [0.20, 0, 0], head: [-0.24, 0, 0], L: { ...BOWL.L, h: [0.118, 0.835, 0.490] }, R: { ...BOWL.R, h: [-0.118, 0.835, 0.490] }, bag: [0, 0.800, 0.545] },
+        // "Give me the coat, it's soaking."
+        coat: { ...I0, spine: [0.08, 0, 0], chest: [0.09, 0, 0], head: [-0.04, 0, 0.05], L: { h: [0.185, 1.075, 0.330], e: [1, -1, -0.3], f: [-0.10, 0.10, 0.99], p: [-0.30, 0.94, 0], g: 0.12 }, R: { h: [-0.185, 1.075, 0.330], e: [-1, -1, -0.3], f: [0.10, 0.10, 0.99], p: [0.30, 0.94, 0], g: 0.12 }, live(S, t) { const a = Math.max(0, sin(t * 4.2)) * 0.022; S.L.h[1] += a; S.R.h[1] += a; } },
+        // "Sit, sit." Two pats in the air, over a chair
+        sitsit: { ...I0, ...IS, turn: [0, 0.10, 0], spine: [0.08, 0, 0], chest: [0.08, 0.05, 0], head: [-0.02, 0, 0.06], R: { h: [-0.235, 1.010, 0.300], e: [-1, -0.4, -0.5], f: [-0.10, 0.02, 1], p: [0, -1, 0], g: 0.10 }, live(S, t) { S.R.h[1] -= 0.045 * Math.max(0, sin(t * 5.5)); } },
+        // the back of her hand against a wet cheek
+        cheek: { ...I0, ...IS, spine: [0.15, 0, 0], head: [-0.02, 0, 0.10], R: { h: [-0.140, 1.330, 0.385], e: [-1, -0.8, 0], f: [0.15, 0.62, 0.77], p: [0.50, 0.40, -0.75], g: 0.18 } },
+        // drying her hands on the towel, though they're dry
+        dry: { ...I0, chest: [0.10, 0, 0], head: [0.03, 0, 0.04], L: { h: [0.070, 1.005, 0.235], e: [1, -0.5, -0.3], f: [-0.70, 0.35, 0.62], p: [-0.25, -0.05, -0.95], g: 0.55 }, R: { h: [-0.055, 1.020, 0.260], e: [-1, -0.5, -0.3], f: [0.75, 0.30, 0.58], p: [0.20, -0.10, -0.95], g: 0.55 }, live(S, t) { const a = t * 6; S.R.h[0] += 0.022 * cos(a); S.R.h[1] += 0.014 * sin(a); S.L.h[0] -= 0.016 * cos(a + 1); } },
+    },
+    acts: { sitsit: { pose: "sitsit", face: "warm", secs: 1.8 }, coat: { pose: "coat", face: "worried", secs: 2.4 }, cheek: { pose: "cheek", face: "worried", secs: 2.2, in: 0.5 }, dry: { pose: "dry", secs: 2.4 }, serve: { pose: "serve", face: "warm", secs: 1.6, in: 0.5 }, half: { pose: "half", face: "half", secs: 4, in: 0.9 }, halfSit: { pose: "half", face: "half", secs: 4, in: 0.9 } },
+};
+/** wear: { towel } (as she comes) · bowl: with the poses bowl / serve · ladle: with stir · asleep: .pose("asleep", 0).feel("asleep"); waking: .pose("half", 1.2).feel("half") */
+export function ima() { return new Haired(models.fiveIma, IMA, { k: 150, d: 8, fall: 0.72, soft: 0.8 }); }
+
+// ───────────── DINA, 5 ─────────────
+// Nothing about her is ever quite still, except when she wants something: then she's a post.
+const D0 = { spine: [-0.02, 0, 0], chest: [-0.02, 0, 0], neck: [0.02, 0, 0], head: [-0.05, 0, 0], fL: [0.060, 0, 0.015, 0.05, 0], fR: [-0.060, 0, -0.005, -0.05, 0] }, DS = { L: { h: [0.205, 0.600, 0.030], e: [0.7, 0, -1], g: 0.22, free: true }, R: { h: [-0.205, 0.600, 0.030], e: [-0.7, 0, -1], g: 0.22, free: true } };
+const D1 = { sit: true, hips: [0, -0.155, 0], spine: [0.02, 0, 0], chest: [0.02, 0, 0], neck: [0.02, 0, 0], head: [-0.05, 0, 0], fL: [0.062, 0.040, 0.275, 0.08, 0.10], fR: [-0.062, 0.040, 0.275, -0.08, 0.10] }, KICK = (S, t) => { if (S.fL[1] < 0.03) return; S.fL[2] += 0.05 * sin(t * 3.1); S.fR[2] += 0.05 * sin(t * 3.1 + 2.6); }, SEATED = { L: { h: [0.150, 0.500, 0.060], e: [0.8, 0.2, -1], f: [0.10, -0.55, 0.80], p: [0, -0.9, -0.5], g: 0.3 }, R: { h: [-0.150, 0.500, 0.060], e: [-0.8, 0.2, -1], f: [-0.10, -0.55, 0.80], p: [0, -0.9, -0.5], g: 0.3 } };
+const DISHD = { L: { h: [0.198, 0.505, 0.165], e: [1, -0.1, -0.7], f: [-0.10, -0.05, 1], p: [-0.95, 0.10, -0.1], g: 0.30, th: 0.1 }, R: { h: [-0.198, 0.505, 0.165], e: [-1, -0.1, -0.7], f: [0.10, -0.05, 1], p: [0.95, 0.10, -0.1], g: 0.30, th: 0.1 }, bag: [0, 0.462, 0.256] };
+const UPR = { h: [-0.215, 0.800, 0.235], e: [-0.8, -1, -0.2], f: [0.02, 1, -0.05], p: [0.08, 0.05, 1], g: 0.03, th: 0.20 };
+const DINA = {
+    name: "Dina", still: "stand", seat: "sit", mood: "calm", eager: 1.2, style: { hair: "" }, step: { stride: 0.42, lift: 0.045, bob: 0.016, sway: 0.014, roll: 0.040, wide: 0.045, out: 0.02 },
+    moods: { want: { mad: 0.45, wide: 0.35, browL: 0.35, browR: 0.35, press: 1, frown: 0.30, head: [0.08, 0, 0.04] }, please: { sad: 0.95, wide: 0.6, browL: 0.4, browR: 0.4, smile: 0.15, head: [0.06, 0, 0.12] }, ow: { sad: 1, squint: 0.55, ee: 0.75, frown: 0.80, browL: 0.3, browR: 0.3, head: [-0.05, 0, 0] }, smile: { smile: 0.95, browL: 0.35, browR: 0.35 }, laugh: { laugh: 1, glad: 1, browL: 0.6, browR: 0.6, head: [-0.12, 0, 0.05] }, doubt: { browL: 1, mad: 0.25, smirk: 0.5, squint: 0.12, heavy: 0.10, head: [0.02, 0.05, 0.13] }, sulk: { mad: 0.9, frown: 0.9, press: 0.5, heavy: 0.15, head: [0.12, 0, 0] } },
+    poses: {
+        stand: { ...D0, ...DS, live(S, t) { const a = sin(t * 1.9); S.turn[1] += 0.10 * a; S.chest[1] += 0.10 * a; S.head[1] -= 0.12 * a; S.L.h[2] += 0.03 * a; S.R.h[2] -= 0.03 * a; } },
+        walk: { ...D0, ...DS },
+        wave: { ...D0, ...DS, R: { h: [-0.300, 1.040, 0.090], e: [-1, -0.3, 0.1], f: [-0.10, 1, 0.05], p: [0, 0, 1], g: 0.02 }, live(S, t) { const a = sin(t * 12); S.R.h[0] += 0.050 * a; S.R.f[0] = -0.1 + 0.5 * a; S.hips[1] += 0.012 * Math.abs(sin(t * 6)); S.chest[2] += 0.05 * a; } },
+        // ── in the back of the car (ride(car)); feet that don't reach the floor
+        sit: { ...D1, ...SEATED, live: KICK },
+        dish: { ...D1, ...DISHD, live: KICK },
+        // "It goes around. Look. It's a bagel." (wear phone)
+        show: { ...D1, ...DISHD, spine: [0.05, 0, 0], chest: [0.05, 0.14, 0], R: UPR, live(S, t) { S.R.h[0] += 0.010 * sin(t * 2.3); S.R.h[1] += 0.010 * sin(t * 3.1); S.R.p[0] = 0.08 + 0.12 * sin(t * 1.7); } },
+        // looking at it herself, her nose nearly on it
+        map: { ...D1, ...DISHD, chest: [0.12, 0, 0], head: [0.16, -0.10, 0.05], R: { h: [-0.100, 0.690, 0.225], e: [-1, -0.8, -0.2], f: [0.42, 0.72, 0.50], p: [0.10, 0.50, -0.85], g: 0.03, th: 0.20 } },
+        // ── "Ow. Ow. I have it. Ow." One hand under it, the other in the air, and round again
+        ow: { ...D1, ...DISHD, spine: [-0.04, 0, 0], chest: [-0.04, 0, 0], live(S, t, p) { const w = t * 7.5, q = Math.max(0, Math.exp(-t * 0.10)), a = Math.max(0, sin(w)) * q, b = Math.max(0, -sin(w)) * q, j = Math.abs(sin(w)) * 0.050 * q; S.bag = [0, 0.475 + j, 0.256, 0.10 * sin(w * 0.5) * q, 0, 0.13 * sin(w) * q]; S.L.h[1] += j + 0.115 * a + 0.024 * sin(w) * q; S.L.h[0] += 0.060 * a; S.R.h[1] += j + 0.115 * b - 0.024 * sin(w) * q; S.R.h[0] -= 0.060 * b; S.L.g = 0.30 - 0.28 * a; S.R.g = 0.30 - 0.28 * b; S.hips[1] += j * 0.35; S.fL[2] += 0.05 * a; S.fL[1] += 0.05 * a; S.fR[1] += 0.05 * b; S.head[2] += 0.07 * sin(w * 0.5); const m = p.face_; if (m.name === "ow") { const o = Math.sin(w * 0.5) > 0.1; m.mood.oo = o ? 0.95 : 0; m.mood.ee = o ? 0 : 0.75; m.mood.frown = o ? 0 : 0.80; m.mood.squint = o ? 0 : 0.55; } } },
+        // ── what she wants, she wants: both hands on the back of the seat in front, her chin over it
+        want: { ...D1, turn: [0.14, 0, 0], spine: [0.30, 0, 0], chest: [0.16, 0, 0], neck: [-0.05, 0, 0], head: [-0.26, 0, 0], stiff: true, L: { h: [0.195, 0.625, 0.365], e: [1, -0.5, -0.4], f: [-0.10, 0.05, 1], p: [0, -1, 0.05], g: 0.60, th: 0.3 }, R: { h: [-0.195, 0.625, 0.365], e: [-1, -0.5, -0.4], f: [0.10, 0.05, 1], p: [0, -1, 0.05], g: 0.60, th: 0.3 } },
+        // the same on her feet: she has hold of somebody's sleeve, and pulls
+        tug: { ...D0, turn: [0, 0.12, 0], spine: [-0.05, 0, 0], head: [-0.24, 0, 0.08], L: DS.L, R: { h: [-0.070, 0.855, 0.250], e: [-1, -0.8, 0], f: [0.10, 0.55, 0.80], p: [0.30, -0.80, 0.45], g: 0.92, th: 0.8 }, live(S, t) { const q = t % 1.6, a = q < 0.5 ? Math.abs(sin(q * 12.6)) : 0; S.R.h[1] -= 0.035 * a; S.R.h[2] -= 0.030 * a; S.chest[0] -= 0.05 * a; } },
+        // out of the window: "Can I have your earrings?"
+        lean: { ...D1, turn: [0.16, 0, 0], spine: [0.24, 0, 0], chest: [0.10, 0, 0], head: [-0.26, 0, 0.10], L: { h: [0.090, 0.610, 0.255], e: [1, -0.4, -0.3], f: [-0.45, -0.10, 0.88], p: [0, -1, -0.1], g: 0.35 }, R: { h: [-0.110, 0.860, 0.290], e: [-1, -0.8, 0], f: [0.05, 0.62, 0.78], p: [0.35, -0.70, 0.45], g: 0.85, ix: 0.0, th: 0.6 }, live(S, t) { S.R.h[1] += 0.012 * sin(t * 5); } },
+        point: { ...D1, ...SEATED, chest: [0.04, -0.20, 0], R: { h: [-0.265, 0.800, 0.170], e: [-0.6, -1, -0.3], f: [-0.55, 0.12, 0.82], p: [0.2, -0.95, 0], g: 0.92, ix: 0, th: 0.7 }, live(S, t) { S.R.h[1] += 0.016 * Math.abs(sin(t * 6)); S.R.h[2] += 0.012 * Math.abs(sin(t * 6)); } },
+        // between the seats to the horn, because nobody else does it
+        honk: { ...D1, stiff: true, hips: [0.050, -0.265, 0.790], turn: [0.98, 0.10, 0], spine: [0.14, 0.05, 0], chest: [0.08, 0.10, 0], neck: [-0.20, 0, 0], head: [-0.72, 0.10, 0], fL: [0.060, 0.050, 0.400, 0.08, 0.95], fR: [-0.050, 0.050, 0.350, -0.08, 0.95], L: { h: [0.330, 0.375, 1.255], e: [0.6, -1, 0], f: [0.25, -0.20, 0.95], p: [0, -0.35, 0.93], g: 0.05 }, R: { h: [-0.120, 0.180, 1.030], e: [-1, 0, -0.3], f: [0.1, 0, 1], p: [0, -1, 0], g: 0.25 }, live(S, t) { S.L.h[2] += 0.035 * Math.max(0, sin(t * 9)); } },
+        // "Do it again!"
+        cheer: { ...D1, L: { h: [0.262, 0.985, 0.055], e: [1, -0.2, 0.1], f: [0.10, 1, 0], p: [0, 0, 1], g: 0.05 }, R: { h: [-0.262, 0.985, 0.055], e: [-1, -0.2, 0.1], f: [-0.10, 1, 0], p: [0, 0, 1], g: 0.05 }, live(S, t) { const a = Math.abs(sin(t * 7)); S.hips[1] += 0.045 * a; for (const s of "LR") S[s].h[1] += 0.05 * a; S.head[2] += 0.08 * sin(t * 7); KICK(S, t * 2); } },
+        sulk: { ...D1, chest: [0.09, 0, 0], head: [0.05, 0.22, 0], stiff: true, L: { h: [-0.075, 0.635, 0.150], e: [1, -0.7, 0], f: [-0.97, 0.16, 0.05], p: [0, 0, -1], g: 0.4 }, R: { h: [0.080, 0.610, 0.172], e: [-1, -0.7, 0], f: [0.97, 0.16, -0.05], p: [0, 0, -1], g: 0.4 } },
+    },
+    acts: { waveSit: { pose: "cheer", face: "smile", secs: 1.6 }, wave: { pose: "wave", face: "smile", secs: 1.8 }, cheer: { pose: "cheerUp", face: "laugh", secs: 1.8, in: 0.2 }, cheerSit: { pose: "cheer", face: "laugh", secs: 1.8, in: 0.2 }, show: { pose: "showUp", secs: 3 }, showSit: { pose: "show", secs: 3 }, point: { pose: "pointUp", face: "surprised", secs: 1.8 }, pointSit: { pose: "point", face: "surprised", secs: 1.8 }, honkSit: { pose: "honk", face: "want", secs: 1.3, in: 0.25 }, owSit: { pose: "ow", face: "ow", secs: 5, in: 0.1 }, tug: { pose: "tug", face: "want", secs: 3 } },
+};
+// the same on her feet
+for (const n of ["dish", "show", "cheer", "point"]) { const p = DINA.poses[n], up = h => Object.assign({}, h, { h: [h.h[0], h.h[1] + 0.155, h.h[2]] }), q = DINA.poses[n + "Up"] = { ...p, ...D0, hips: [0, 0, 0], chest: p.chest, L: up(p.L), R: up(p.R) }; delete q.sit; if (p.bag) q.bag = [p.bag[0], p.bag[1] + 0.155, p.bag[2]]; }
+/** Everything she does sitting, she can do standing: dishUp, showUp, cheerUp, pointUp. wear: phone (with show, map) · dish: the full one in its foil, empty: the one she brings back (with dish, show, map, ow) · .ride(car): between the seats of the game's car, behind them */
+export function dina() {
+    const d = new Haired(models.fiveDina, DINA, { k: 95, d: 4.6, fall: 0.62, soft: 1.15 }), wear = d.wear.bind(d); let label = null;
+    d.wear = o => { wear(o); if (d.on.dish && !label) { label = note(0.150, 0.062, ["KUGEL", "since 1962"]); label.position.set(0, 0.0915, 0.020); label.rotation.set(-Math.PI / 2, 0, 0.09); d.socket("bag").add(label); } if (label) label.visible = !!d.on.dish; return d; };
+    d.ride = (car = ctx.car) => { d.still_ = true; d.obj.position.set(...RIDE); d.obj.rotation.set(0, 0, 0); (car.driver.parent || car.driver).add(d.obj); d.pose("sit", 0); d.update(0, { sit: true }); return d; }; return d;
+}
+const RIDE = [0, 0.72, -1.12];
 /** A strip of masking tape, written on by hand. */
 function note(w, h, lines) {
     const c = document.createElement("canvas"); c.width = 256; c.height = Math.round(256 * h / w); const g = c.getContext("2d"); g.fillStyle = "#f1e6c4"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#1f3f8a"; g.textAlign = "center"; g.textBaseline = "middle"; g.translate(c.width / 2, c.height / 2); g.rotate(-0.02); g.font = "700 48px 'Bradley Hand','Segoe Print','Comic Sans MS',Fredoka,cursive"; g.fillText(lines[0], 0, -c.height * 0.20); g.font = "600 31px 'Bradley Hand','Segoe Print','Comic Sans MS',Fredoka,cursive"; g.fillText(lines[1], 0, c.height * 0.24);

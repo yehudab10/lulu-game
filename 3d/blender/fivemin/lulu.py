@@ -22,14 +22,14 @@ def hairw(p):
 # ───────────── her face ─────────────
 def head():
     c = HC; e = lambda x, y, z, a, b, d, k=.04: ("e", c + [x, y, z], (a, b, d), k)
-    return Head([e(0, .012, -.006, .203, .206, .194), e(0, -.062, .022, .176, .132, .160, .10), e(0, -.150, .078, .070, .046, .060, .10), e(.088, -.062, .090, .064, .054, .060, .09), e(-.088, -.062, .090, .064, .054, .060, .09), e(0, -.044, .193, .0200, .0185, .0235, .014)])
+    return Head([e(0, .012, -.006, .203, .206, .194), e(0, -.062, .022, .176, .132, .160, .10), e(0, -.150, .078, .070, .046, .060, .10), e(.088, -.062, .090, .064, .054, .060, .09), e(-.088, -.062, .090, .064, .054, .060, .09), e(0, -.044, .212, .0220, .0200, .0285, .012)])
 def face(m):
     H = head(); F = Face(H, HC, SKIN, m); F.cheek = (.100, -.062, MY)
     def paint(p, n):
         x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; k = np.tile(SKIN, (len(p), 1)); f = S(0, .06, z)
         t = np.exp(-(x ** 2 / .016 ** 2 + (y + .046) ** 2 / .014 ** 2)) * S(.18, .20, z); return k * (1 - t[:, None] * .62) + C("#f28c78") * t[:, None] * .62
     F.head((0, -.10, 1.), paint, rings=21, seg=38, back=138)
-    F.eyes(.078, .012, .0440, .0560, iris="#371b0e", r=(.0405, .0515), rest=.13, low=.02, tilt=-.04, wing=.20, lashw=.0068, lash="#1c0f0c", look=(.0090, .0100), bulge=.005, crease=.80, sq=.72, wide=.02, slant=1.)
+    F.eyes(.078, .012, .0440, .0560, iris="#371b0e", r=(.0405, .0515), rest=.13, low=.02, tilt=-.04, wing=.20, lashw=.0068, lash="#1c0f0c", look=(.0090, .0100), bulge=.005, crease=.80, sq=.72, wide=.02, slant=1., glad=True)
     F.blush(.114, -.066, .038, .029, "#f77488")
     F.brows([(.028, .083), (.064, .0965), (.102, .092), (.126, .077)], .0058, "#8b8b8b", up=.015, mad=(-.020, .004), sad=(.017, -.013), lift=.0060, off=.0022, kind=11)
     F.mouth(MY, dict(w=.0265, c=.0050, tu=.0085, tl=.0105, bow=.42), lip="#d8435a", inside="#4a0f1a", teeth=.011,
@@ -39,13 +39,13 @@ def face(m):
 
 # ───────────── her hair (greys: the game gives it the salon's colour) ─────────────
 G = np.array([.62, .62, .62])
-def cap(m, part, lo, k0=1.075, n=26, rows=6, w={"head": 1.}, tone=1.):
-    """close to her head: from the crown down to lo(angle) (metres under HC's height)"""
+def cap(m, part, lo, k0=1.075, n=26, rows=6, w={"head": 1.}, tone=1., back=0.):
+    """close to her head: from the crown down to lo(angle) (metres under HC's height); back: how much lower it lies where other hair covers it"""
     top = HR[1] * k0; P = []; A = np.arange(n) * 2 * math.pi / n
     def r_(y): v = min(1, abs(y / k0) / HR[1]); q = math.sqrt(max(0, 1 - v ** 2.25)); return HR[0] * q * k0, HR[2] * q * k0
     for i in range(rows + 1):
         r = []
-        for a in A: f = lo(math.atan2(math.sin(a), math.cos(a))); t = i / rows * math.acos(max(-1, min(1, f / top))); y = top * math.cos(t); rx, rz = r_(y); r.append(HC + [rx * math.sin(a), y, rz * math.cos(a)])
+        for a in A: f = lo(math.atan2(math.sin(a), math.cos(a))); t = i / rows * math.acos(max(-1, min(1, f / top))); y = top * math.cos(t); rx, rz = r_(y); b = 1 + back * .26 - back * 1.26 * S(.98, 1.35, abs(math.atan2(math.sin(a), math.cos(a)))); r.append(HC + np.array([rx * math.sin(a), y, rz * math.cos(a)]) * b)
         P.append(r)
     V, T = fix(*grid(P, True), HC); m.add(V, T, G * tone, w, part, 1., kind=HAIR, s=lambda v: np.arctan2(v[:, 0], v[:, 2] - HC[2]) * .22)
 def lock(m, part, pts, R, n=8, k=9, s0=0., w=hairw, tone=1., up=None, wave=0.):
@@ -66,7 +66,7 @@ def fringe(m, part):
         P.append(r)
     V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T[:, ::-1] if (f * (V[T].mean(1) - HC)).sum() < 0 else T; SV = np.tile(np.linspace(0, 1, n + 1) * .42, len(ts)); m.add(V, T, np.array(K)[:, None] * G, {"head": 1.}, part, 1., kind=HAIR, s=lambda v: SV)
     sel = [(i, j) for i in (4, 7) for j in range(n + 1)]; Vi = np.array([(V[i * (n + 1) + j] - HC) * [.93, 1, .93] + HC if i == 4 else V[i * (n + 1) + j] for i, j in sel]); Vi, Ti = grid(Vi.reshape(2, -1, 3), False); f = np.cross(Vi[Ti[:, 1]] - Vi[Ti[:, 0]], Vi[Ti[:, 2]] - Vi[Ti[:, 0]]); Ti = Ti[:, ::-1] if (f * (Vi[Ti].mean(1) - HC)).sum() > 0 else Ti; m.add(Vi, Ti, G * .45, {"head": 1.}, part, .4, kind=HAIR, s=lambda v: v[:, 0])          # (its underside)
-def sheitel(m):
+def sheitel(m, front=fringe):
     """long and full: a skin of hair in clumps that end in points, two thick locks in front that lie on her shoulders"""
     part = "sheitel"; nc, per = 11, 4; n = nc * per; a0, a1 = .86, 2 * math.pi - .86; top = HR[1] * 1.105; ys = [.2409, .232, .200, .140, .060, -.030, -.120, -.210, -.290, -.350, -.392]; P, K = [], []
     A = np.linspace(a0, a1, n + 1)
@@ -77,11 +77,11 @@ def sheitel(m):
         P.append(r); K += kk
     V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); o = V[T].mean(1) - HC - [0, -.1, 0]; T = T[:, ::-1] if (f * o * [1, .2, 1]).sum() < 0 else T; SV = np.tile(np.linspace(0, 1, n + 1) * 1.25, len(ys)); m.add(V, T, np.array(K)[:, None] * G, hairw, part, 1., kind=HAIR, s=lambda v: SV)
     i0 = 5 * (n + 1); sel = [(i, j) for i in (5, 7, 9) for j in range(0, n + 1, 2)]; Vi = np.array([(V[i * (n + 1) + j] - HC) * [.93, 1, .93] + HC for i, j in sel]).reshape(3, -1, 3); Vi, Ti = grid(Vi, False); f = np.cross(Vi[Ti[:, 1]] - Vi[Ti[:, 0]], Vi[Ti[:, 2]] - Vi[Ti[:, 0]]); o = Vi[Ti].mean(1) - HC - [0, -.1, 0]; Ti = Ti[:, ::-1] if (f * o * [1, .2, 1]).sum() > 0 else Ti; m.add(Vi, Ti, G * .42, hairw, part, .4, kind=HAIR, s=lambda v: np.arctan2(v[:, 0], v[:, 2]) * .2)          # (what one sees of it from below: dark)
-    cap(m, part, lambda a: .135 - .225 * S(.62, 1.10, abs(a)), 1.075, 26, 5)
+    cap(m, part, lambda a: .135 - .225 * S(.62, 1.10, abs(a)), 1.10, 26, 5, back=.05)
     for g in (1, -1):
         lock(m, part, [HC + [g * x, y, z] for x, y, z in ((.120, .175, .105), (.182, .100, .112), (.207, .010, .108), (.206, -.090, .108), (.190, -.180, .122), (.176, -.265, .148), (.176, -.340, .160), (.180, -.392, .160))], [(.030, .018), (.044, .024), (.050, .030), (.050, .032), (.050, .033), (.050, .030), (.040, .024), (.012, .008)], 9, 12, s0=.2 + g, tone=1.04)
         lock(m, part, [HC + [g * x, y, z] for x, y, z in ((.165, .110, .050), (.214, .010, .052), (.218, -.110, .050), (.206, -.180, .058), (.200, -.235, .066), (.196, -.272, .070))], [(.030, .018), (.046, .026), (.050, .030), (.046, .028), (.034, .022), (.010, .008)], 7, 8, s0=.7 + g, tone=.98)
-    fringe(m, part)
+    front(m, part)
 def curl(m, part, a, y, r, R, i, w=hairw, tone=1., n=8, k=5):
     """one round curl of the cloud: a snail of strands, a little flatter toward her head"""
     o = HC + [math.sin(a) * R, y, math.cos(a) * R * .97]; d = nrm(np.array([math.sin(a), .12 + .5 * (h01(i, 5) - .5), math.cos(a)])); X = nrm(np.cross([0, 1, 0], d)); Y = np.cross(d, X); r = r * (.92 + .16 * h01(i, 3)); P = []
