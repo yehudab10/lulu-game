@@ -13,6 +13,7 @@ import { facts } from "./state.js";
 import { hear, fetchHome } from "./ears.js";
 import * as FOLK from "./people.js";
 import { knit } from "./neighbors.js";
+import { fade } from "./stage.js";
 import * as P from "./props.js";
 import { room, R } from "./ringroom.js";
 import { Crowd } from "./ringfolk.js";
@@ -69,6 +70,7 @@ const stick = () => { const x = input.moveX || 0, y = -(input.moveY || 0), l = M
 function roundWay() { const p = N.p, a = Math.atan2(p.x / R.floor[0], p.z / R.floor[1]) + 0.42, [x, z] = on(a, 0.80); return Math.atan2(x - p.x, z - p.z); }
 
 function tick(dt, Pr) {
+    if (!N.t && !N.still) fade(0, 0.8, "#fff");      // (the last picture was a flash)
     N.t += dt; N.ht += dt; N.band.update(dt); const use = !!(Pr.interact || Pr.confirm), st = stick(); if (st || use) N.idle = 0; else N.idle += dt; if (use) N.lastUse = N.t;
     const f = N.still ? stillTick : PH[N.phase]; f && f(dt, st, use); if (N && !N.still && N.order.length > 1 && use) up(); people(dt); if (N.S.push && (N.phase === "grow" || N.phase === "middle") && N.S.push(N.C.x, N.C.z, N.Rr, dt)) { if (once("tables")) news("tables"); if (N.t - (N.scr || -9) > 0.55) { N.scr = N.t; if (!hear("ring.chair", N.scrs = (N.scrs || 0) + 1, Math.sin(N.t))) noise(0.18, 0.07, 700); } } N.S.tick(dt); view(dt);
 }
