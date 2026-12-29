@@ -410,7 +410,7 @@ export function lightsTick(dt) {
         const beam = lights * (1 - S.baseNight * 0.55) * (S.fp ? 0.75 : 1);
         const fx = Math.sin(car.h), fz = Math.cos(car.h);
         const dh = car.h - ctx.world.road.at(car.s, P0).h;
-        pools.add(car.pos.x + fx * 14.5, car.pos.z + fz * 14.5, car.h, 1, 4.6, 13, WARM_HEAD[0], WARM_HEAD[1], WARM_HEAD[2], beam * 0.44 / (1 + upY * 0.45),   // (ci/nightlight: 0.36 → 0.44, the road ahead reads)
+        pools.add(car.pos.x + fx * 14.5, car.pos.z + fz * 14.5, car.h, 1, 4.6, 13, WARM_HEAD[0], WARM_HEAD[1], WARM_HEAD[2], beam * S.pool * 0.44 / (1 + upY * 0.45),   // (ci/nightlight: 0.36 → 0.44, the road ahead reads)
            
             car.d - Math.sin(dh) * 14.5, dh);
     }

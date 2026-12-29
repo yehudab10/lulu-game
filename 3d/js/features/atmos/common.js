@@ -20,6 +20,7 @@ export const S = {
     baseNight: 0,      // the journey leg's darkness (the Vegas Strip is night)
     night: 0,          // combined darkness 0..1 (drives lamps, windows, stars)
     beams: 1,          // …times this: her own switch (ctx.atmos.headlights)
+    pool: 1,           // the light on the road times this (Story Mode in a blackout, on the low setting)
     lightsOn: 0,       // car headlights 0..1 (night, rain, fog)
     day: 1,            // the sun is up 0..1
     grey: 0,                            // (ci/il-street: an overcast sky with nothing falling — the hush before it snows in Jerusalem)
