@@ -142,7 +142,7 @@ export const L = {
     ],
     row: "💼 Ask about being a broker",
     rowHeld: r => `💼 My broker job (${r})`,
-    needLicence: "To sit in this chair you need the license. The exam's right here: one mock client, I watch. 120 coins a try.",
+    needLicence: "To sit in this chair you need the license. The exam's right here: one pretend client, and I watch. 120 coins a try.",
     examRow: fee => `📜 Take the license exam (${fee} 💰)`,
     examTomorrow: "Twice in an hour? Come back when you've slept on it. I'll still be here. With the mug.",
     examBroke: fee => `The exam is ${fee} coins. The exam does not take IOUs. I asked.`,
@@ -202,7 +202,7 @@ export const VISIT = {
     kumquat: { who: "Tova from Kumquat", cast: "woman", colors: { Top: "#FB8C00", Bottom: "#263238" } },
 };
 export const L2 = {
-    badgeNeed: fee => `The floor needs a badge. The badge costs ${fee}. The badge is plastic. The ${fee} is not.`,
+    badgeNeed: fee => `To work on the trading floor you need a badge. It costs ${fee}. The badge is plastic. The ${fee} is not.`,
     badgeRow: fee => `🪪 Buy a floor badge (${fee} 💰)`,
     badgeBroke: fee => `${fee} coins. The badge office doesn't do layaway. It barely does badges.`,
     badgeGot: "Badge on. You're a Runner. You run. Mostly with coffee. Sometimes with orders.",
@@ -228,8 +228,8 @@ export const L2 = {
     rateWell: "That's what the books say. Filed. In ink. Your name on top.",
     rateOkay: "Defensible. Mushy, but defensible. Filed.",
     rateBad: "Did we read the same books? (He reads them again. Out loud. Slowly.)",
-    judgedRight: (co, r) => `Your ${r} on ${co}: RIGHT. The tape agrees. The boss pretends he knew.`,
-    judgedWrong: (co, r) => `Your ${r} on ${co}: wrong. The tape had other plans. The tape always has other plans.`,
+    judgedRight: (co, r) => `You said ${r} on ${co}, and you were RIGHT. The boss pretends he knew.`,
+    judgedWrong: (co, r) => `You said ${r} on ${co}, and you were wrong. The price had other plans. It always has other plans.`,
 };
 
 // ── LANDING 3: THE FUND (from junior to running one) — NPC investors' money only, never a coin of hers or a player's ──
@@ -258,23 +258,23 @@ export const L3 = {
     fundBroke: seat => `${seat} coins. The seat doesn't recline for less.`,
     fundHired: "Welcome to Chutzpah Capital. You're a Junior. Juniors fetch the coffee and the alpha. Mostly the coffee.",
     fundNot: "Not yet. Do the work, or buy the seat. Mr. Kessler doesn't do 'maybe'. He does 'alpha'.",
-    meetAsk: (boss, nav) => `${boss}: "We're at ${nav}. I want ALPHA. Where do we put the money this week?"`,
+    meetAsk: (boss, nav) => `${boss}: "One share of our fund is worth ${nav}. I want ALPHA. That means: beat everybody else. Where do we put the money this week?"`,
     meetOpts: { pick: (s, t) => `📈 More ${s} (${t}) — the books are good`, spread: "🧺 Spread it around", hot: "🎢 All in on the hot one" },
     meetSay: { well: "The books back it. Fine. That's not alpha, that's homework. I'll take homework.", okay: "Spread around. Safe. Boring. Alpha is never boring. But okay.", bad: "ALL IN? (He likes it. That's the worrying part.)" },
-    redeemHi: (who, nav) => `${who} sits down. "We're at ${nav}. I'd like my money back, please. All of it. By Monday."`,
+    redeemHi: (who, nav) => `${who} sits down. "One share is down to ${nav}. I'd like my money back, please. All of it. By Monday."`,
     redeemOpts: ["💸 Pay him out — and say sorry", "🗣️ 'Stay. It's a dip. Here's why.'", "🙈 'The money's… tied up.'"],
     redeemSay: ["A sorry AND a check? Nobody does both. I might come back.", "A dip. Okay. I'll give it till Pesach. Then I'm a different man.", "Tied UP? Money doesn't have arms. (He leaves. He tells everyone at kiddush. No — at the bakery.)"],
     pitchHi: who => `${who} sits down. "I hear you're the fund to be in. Convince me."`,
     pitchOpts: ["📊 The real numbers — the ups AND the downs", "📈 Just the good months", "💎 'We never lose. Ever.'"],
     pitchSay: ["Downs too? Honest! I'm in. A little. Honesty gets a little.", "Nice months. Where's March? …Fine. I'm in. Less.", "Never? (He's in. All of it. That's a lot of money to never lose.)"],
     letterHead: "DEAR INVESTORS",
-    letterAsk: nav => `The quarterly letter. We're at ${nav}. The first line sets the tone. Which one?`,
+    letterAsk: nav => `Time to write to the people who gave us their money. A share began at 100; now it's ${nav}. How does the letter start?`,
     letterUp: ["📊 'We were up. Here's why, and here's what could go wrong.'", "🎉 'Another great quarter, as always.'", "🚀 'We're up 40 %.' (we're not)"],
     letterDown: ["📊 'We were down. Here's why, and what we're doing.'", "🌧️ 'A tough quarter for everyone.'", "🚀 'We're up 40 %.' (we're not)"],
-    bonusSay: (n, pct) => `Mr. Kessler slides an envelope across. "Up ${pct} % since the last letter, and you said so plainly. ${n} coins. Don't frame it." (Paid like any pay — after a long day, thin.)`,
+    bonusSay: (n, pct) => `Mr. Kessler slides an envelope across. "Up ${pct} % since the last letter, and you said so plainly. ${n} coins. Don't frame it." (Worked a lot today? Then you get less of it.)`,
     letterSay: ["Honest. Mr. Kessler reads it twice. 'Clear,' he says. That's his highest word.", "Mush. Nobody will complain. Nobody will read it either.", "(He reads it. He goes pale. Then he goes quiet. That's worse.)"],
     runIt: "Your name is on the door now. The boss is you. The coffee is still you.",
-    notAdvice: "PLAY MONEY · NPC INVESTORS · NOT ADVICE",
+    notAdvice: "PLAY MONEY · MADE-UP PEOPLE · NOT ADVICE",
 };
 
 // ── LANDING 4: THE REGULATOR — the parody agency's investigator (her cases are NPC cases, never another player) ──
@@ -289,7 +289,7 @@ export const PATTERNS = {
     pump:    { what: "talked it up on KVETCH, then sold", news: (s) => `KVETCH: "${s} to the MOON 🚀" (posted 9:02)`, tell: "posted at 9:02, sold everything at 9:40" },
     churn:   { what: "traded a quiet client's account nine times", news: () => "A retired client's account: 9 trades in 2 days", tell: "nine trades, nine commissions, one client" },
     front:   { what: "bought minutes before his client's big order", news: (s) => `A client's big order: 5,000 ${s} at 11:15`, tell: "bought at 11:12, three minutes before the client" },
-    clean:   { what: "nothing — it's just a busy tape", news: (s) => `A quiet day for ${s}`, tell: "" },
+    clean:   { what: "nothing — it was just a busy day", news: (s) => `A quiet day for ${s}`, tell: "" },
 };
 /** NPC suspects (made-up grown-ups; a case never names a player). */
 export const SUSPECTS = [
@@ -302,19 +302,19 @@ export const SUSPECTS = [
 export const L4 = {
     regRow: "🕵️ Ask about the Fairness Commission",
     regHeld: r => `🕵️ My FC job (${r})`,
-    regNeed: fee => `Inspector Gittel looks up from a stack of files. "You want to be an investigator? Read a tape. Find the funny business. ${fee} coins a try."`,
+    regNeed: fee => `Inspector Gittel looks up from a stack of files. "You want to be an investigator? Here's a list of trades. Tell me who cheated, if anybody did. ${fee} coins a try."`,
     regExamRow: fee => `🔎 Take the exam (${fee} 💰)`,
     regBroke: fee => `${fee} coins. Even the Office has a fee. Especially the Office.`,
-    regTomorrow: "Two misses in an hour. Rest your eyes. The funny business will still be there. It always is.",
+    regTomorrow: "Two misses in an hour. Rest your eyes. The cheaters will still be there. They always are.",
     regPass: "You found it! Welcome to the Fairness Commission. You're a Clerk. Here is your magnifying glass. It's decorative.",
-    regFail: "Mm. The funny business got away. It does that. Come back tomorrow with sharper eyes.",
+    regFail: "Mm. That one got away. They do that. Come back tomorrow with sharper eyes.",
     tapeHead: "CASE FILE",
-    findAsk: "Which line is the funny business?",
-    nothing: "🤷 Nothing here — it's a clean tape",
+    findAsk: "Which line is the cheating?",
+    nothing: "🤷 None of them. Nobody cheated",
     foundWell: "THAT's the one. Gittel circles it in red. Gittel loves a red circle.",
-    foundClean: "Clean tape, clean call. Gittel closes the file. Gently.",
+    foundClean: "Right, nobody cheated. Gittel closes the file. Gently.",
     foundWrong: "That one? That's a man buying lunch money's worth of pizza stock. Gittel sighs.",
-    missed: "Clean? Look again: line {k}. Gittel circles it. In a red you can hear.",
+    missed: "Nobody cheated? Look again: line {k}. Gittel circles it. In a red you can hear.",
     knockHi: who => `The knock. ${who} opens the door. "Can I help you? I'm very busy. With legal things."`,
     knockAsk: "What do you do?",
     knockOpts: ["📜 Serve the subpoena", "🗣️ A warning, this time", "🚪 Say sorry, wrong door"],
@@ -365,24 +365,24 @@ export const FOUND = {
 };
 export const L5 = {
     frontAsk: (c) => `${c.name} wants a big order in. A little voice: buy some yourself first — the price will jump when the order hits.`,
-    frontOpts: ["✍️ Just send his order", "📈 Buy mine first (front-run it)"],
-    churnAsk: (c) => `${c.name} never checks the account. Never. A little voice: trade it a few more times this week. Commissions, commissions.`,
+    frontOpts: ["✍️ Just send his order", "📈 Buy mine first (that's illegal)"],
+    churnAsk: (c) => `${c.name} never checks the account. Never. A little voice: buy and sell a few more times with it this week. You get paid for every trade.`,
     churnOpts: ["🙂 Leave the account alone", "🔁 Trade it a few more times"],
-    pumpAsk: (t) => `Hershel's cousin, on line two: "A little post on KVETCH — '${t} to the moon' — and it flies. You sell into it. Everyone does it."`,
-    pumpOpts: ["🤐 No. Just trade.", "📱 Post it, then sell into it"],
+    pumpAsk: (t) => `Hershel's cousin, on line two: "A little post on KVETCH — '${t} to the moon' — and the price flies. Then you sell. Everyone does it."`,
+    pumpOpts: ["🤐 No. Just trade.", "📱 Post it, then sell (that's illegal)"],
     insiderAsk: (who) => `${who}, lower: "Between us? Next week's number is huge. Nobody knows. Yet."`,
     insiderOpts: ["🤐 Forget I heard it", "📈 Buy before it's out"],
     envelope: "✉️ Take the envelope he slides across",
     envelopeSay: "(He smiles. The file gets thinner. Your pocket gets thicker.)",
     ponziOpt: "🔁 Pay him with the new investors' money",
     ponziKeep: "The new money paid the old money. Again. It works! Until it doesn't. It always doesn't.",
-    ponziAsk: "The new money is paying the old money. Keep it going this week?",
-    ponziOpts: ["🔁 Keep it going (skim a little)", "📉 Wind it down quietly (pay them back)"],
-    ponziWound: n => `Wound down. You paid ${n} back to the marks. Nobody chained anything. Mr. Kessler looks at you differently now.`,
-    washOpt: "🧺 Run the family's 'investment' through the fund",
+    ponziAsk: "You're paying the old investors with the new investors' money. Keep doing it this week?",
+    ponziOpts: ["🔁 Keep going (and take a little for yourself)", "📉 Stop quietly (pay them back)"],
+    ponziWound: n => `It's over. You paid the investors ${n} back. Nobody chained anything. Mr. Kessler looks at you differently now.`,
+    washOpt: "🧺 Hide the family's money in the fund (illegal)",
     washSay: n => `The family's money goes in as "an investor" and comes out clean. ${n} 💰 for you. Nobody asks. Yet.`,
     paid: n => `(Nobody noticed. ${n} coins, quietly. Nobody ever notices. Until somebody does.)`,
-    caught: (who, claw) => `${who} — and the clawback: −${claw} 💰.`,
+    caught: (who, claw) => `Caught by ${who}: −${claw} 💰`,
     banned: d => `Banned from the floor for ${d} ${+d === 1 ? "day" : "days"}. The guard at the door has your picture. It's not a flattering picture.`,
     bannedDesk: "You're banned from the floor this week. Your picture is on the guard's desk. Next to his sandwich.",
     // the crooked way back past the ban (golden rule 14: a person, a price, a risk): Reb Feivel Lichtig, Esq. "has a word"
@@ -394,7 +394,8 @@ export const L5 = {
     shmeerOpts: price => [`✉️ Pay Mr. Shmeer (${price} 💰)`, "🙅 No. Take me to court."],
     shmeerOk: "(The file goes in the wrong drawer. The wrong drawer is very full.)",
     shmeerBad: "(Mr. Shmeer was wearing a wire. Of course he was. Now it's BRIBERY too.)",
-    subpoena: (play) => `📜 A subpoena from the Fairness Commission: "Please come explain your ${play}. Bring your tape. Bring a sandwich. It's a long hearing."`,
+    did: { churn: "nine trades for one client", front: "order just before your client's", pump: "post on KVETCH", insider: "lucky timing", envelope: "envelope", wash: "'investors' in tracksuits", ponzi: "fund that paid itself", boiler: "phone calls" },   // (the plays' ids in words)
+    subpoena: (play) => `📜 A subpoena from the Fairness Commission: "Please come and explain your ${L5.did[play] || play}. Bring your list of trades. Bring a sandwich. It's a long hearing."`,
     pageOne: play => ({ insider: "GELT STREET'S INSIDER — SHE BOUGHT THE DAY BEFORE. Page one. My favorite page.", pump: "'TO THE MOON' — AND THEN SHE SOLD. Page one, with a rocket drawing.", front: "THREE MINUTES AHEAD OF HER OWN CLIENT. Page one.", churn: "NINE TRADES, ONE FISH. A broker's bad week — page one.", ponzi: "THE FUND THAT PAID ITSELF — doors chained on Gelt Street. Page one, a big photo.", wash: "HERRING MONEY IN A HEDGE FUND? Page one.", envelope: "AN INVESTIGATOR'S ENVELOPE — the Commission investigates itself. Page one." })[play] || "Gelt Street, page one.",
 };
 
@@ -447,7 +448,7 @@ export const BOILER = {
     pillNo: "\"Suit yourself. More for me.\" *he drinks two. His left eye starts doing its own thing.*",
     /** the sales board: NPC colleagues (their day's sales are seeded) */
     rivals: ["Tuvia", "Shloimy", "Big Gedalia", "Rivky from Accounts"],
-    contestWin: (n) => `Mr. Shtick slaps a fat envelope on your desk. \"TOP OF THE BOARD! ${n} coins! Spend it on something STUPID.\" (It's paid like any pay — after a long day, thin.)`,
+    contestWin: (n) => `Mr. Shtick slaps a fat envelope on your desk. \"TOP OF THE BOARD! ${n} coins! Spend it on something STUPID.\" (Worked a lot today? Then you get less of it.)`,
     contestLose: (who) => `Top of the board: ${who}. Mr. Shtick gives ${who} the envelope and gives you a look. "Tomorrow, the envelope could be YOURS. Or Gedalia's. Probably Gedalia's."`,
     bonus: 40,
     /** after work: the dinner that costs a week's pay (a sink, never a pay) */

@@ -128,7 +128,7 @@ module.exports = {
         await g(`(() => { ${D}.S().roles.fund.rank = 1; ${D}.ledger().by = {}; ${FD}.F.force.desk = 3; ${FD}.F.force.my = 0; return true; })()`);
         await g(`(window.__cdone = 0, ${FD}.desk().then(() => { window.__cdone = 1; }), true)`);
         for (let i = 0; i < 400 && !(await g(`window.__cdone`)); i++) {
-          if (await g(`ctx.dialogOpen`)) { const n = await g(`[...document.querySelectorAll("#dialog .opt, .dlg-opt, [data-opt]")].length`); const wash = await g(`(() => { const b = [...document.querySelectorAll("button, .opt, [data-opt]")].find(x => /family's 'investment'/.test(x.textContent)); if (b) { b.click(); return true; } return false; })()`); if (!wash) await t.tap(0); }
+          if (await g(`ctx.dialogOpen`)) { const n = await g(`[...document.querySelectorAll("#dialog .opt, .dlg-opt, [data-opt]")].length`); const wash = await g(`(() => { const b = [...document.querySelectorAll("button, .opt, [data-opt]")].find(x => /family's money/.test(x.textContent)); if (b) { b.click(); return true; } return false; })()`); if (!wash) await t.tap(0); }
           await t.frames(3);
         }
         t.check("…ran through the fund (the Bureau's roll on the ledger)", await g(`${FD}.CR.log.some(x => x.play === "wash")`));

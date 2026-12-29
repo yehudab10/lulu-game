@@ -45,7 +45,7 @@ export async function haggle(id) {
     for (let round = 0; round < 12; round++) {
         const opts = [], acts = [];
         opts.push(`✅ Deal — ${fmt(H.offer)} 💰`); acts.push("deal");
-        if (ctx.bank && ctx.bank.loansOn && ctx.bank.loansOn() && ctx.bank.open) { const q0 = ctx.bank.quotes({ lender: "sal", kind: "car", price: H.offer })[0]; if (q0 && q0.ok) { opts.push(`🏦 Finance it — ${fmt(q0.down)} 💰 down`); acts.push("finance"); } }
+        if (ctx.bank && ctx.bank.loansOn && ctx.bank.loansOn() && ctx.bank.open) { const q0 = ctx.bank.quotes({ lender: "sal", kind: "car", price: H.offer })[0]; if (q0 && q0.ok) { opts.push(`🏦 Take a loan — pay ${fmt(q0.down)} 💰 now`); acts.push("finance"); } }
         if (!H.lost) {
             for (const k of HAGGLE.steps) { const c = Math.round(sticker * k); if (c < H.offer) { opts.push(`🤏 How about ${fmt(c)}?`); acts.push(k); } }
             if (floor < H.offer) { opts.push(`💪 ${fmt(floor)}. Final offer.`); acts.push("final"); }
@@ -80,7 +80,7 @@ export async function haggle(id) {
             } else if (!canPay(H.offer, "car")) { await sal(SAL.poor); emit("dealers:haggle", { id, phase: "poor", price: H.offer }); return { ok: false, why: "poor" }; }
             const r = buyCar(id, { price: H.offer, equip: !carsLive(), select: !carsLive(), financed: q ? q.loan : 0 });       // (features/cars on: delivered to the forecourt — deliver.js)
             if (!r.ok) { await sal(SAL.poor); return { ok: false, why: r.why }; }
-            if (q) { ctx.bank.sign(q, { kind: "car", what: id, label: sk.name }); await sal(`Signed, sealed, financed. ${fmt(q.per)} 💰 on each statement, ${q.terms} of them. Welcome to the family.`); }
+            if (q) { ctx.bank.sign(q, { kind: "car", what: id, label: sk.name }); await sal(`Signed and sealed. ${fmt(q.per)} 💰 every 7 days you play, ${q.terms} times. Welcome to the family.`); }
             DS.deals++; DS.saved = (DS.saved || 0) + (sticker - r.price); saveSoon();
             emit("dealers:haggle", { id, phase: "deal", price: r.price, sticker });
             await sal(pick(SAL.deal));
