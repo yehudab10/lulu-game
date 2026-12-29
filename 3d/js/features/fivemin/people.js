@@ -14,7 +14,7 @@ import { Story, preload } from "./lulu.js";
 import { Haired } from "./hair.js";
 export { fraidy, leibish, bathrobe, neighbor, NEIGHBORS } from "./street.js";
 export { girls, mirel62, ettie62, skater, hurry, hatter, passer, PASSERS, skates, LIGHT62 } from "./sixtytwo.js";          // (1962)
-export { malka } from "./malka.js"; export { coatSeat, coatHeld, chocCoin } from "./coats.js";          // (chapter 3)
+export { malka } from "./malka.js"; export { coatSeat, coatHeld, coatArm, chocCoin } from "./coats.js";          // (chapter 3)
 export { bride, aunt, knee, cousin, guest, GUESTS } from "./wedding.js";           // (chapter 3: the ring)
 export { getz, spot, accordion, cook, aprons, APRONS, gent } from "./men.js";          // (chapter 3: what drives, and the kitchen)
 export { benchBubby, handbag, hydrant } from "./benchbubby.js";          // (Ocean Parkway)
@@ -201,6 +201,8 @@ const LULU = {
         hold: { ...L0, L: { h: [0.150, 1.000, 0.270], e: [1, -0.6, -0.5], f: [-0.45, -0.05, 0.88], p: [-0.80, 0.55, -0.2], g: 0.25, th: 0.4 }, R: { h: [-0.150, 1.000, 0.270], e: [-1, -0.6, -0.5], f: [0.45, -0.05, 0.88], p: [0.80, 0.55, -0.2], g: 0.25, th: 0.4 } },
         // ── chapter 3. Somebody's coat by its shoulders, toward them (.carry(coatHeld()): it goes where her hands go)
         holdcoat: { ...L0, hips: [0, -0.012, -0.040], turn: [0.10, 0, 0], spine: [0.06, 0, 0], chest: [0.07, 0, 0], head: [-0.02, 0, 0.03], L: { h: [0.132, 1.030, 0.355], e: [1, -0.5, -0.5], f: [-0.10, 0.10, 0.98], p: [-0.35, -0.90, 0.05], g: 0.72, th: 0.7 }, R: { h: [-0.132, 1.030, 0.355], e: [-1, -0.5, -0.5], f: [0.10, 0.10, 0.98], p: [0.35, -0.90, 0.05], g: 0.72, th: 0.7 }, live(S, t) { const a = 0.006 * sin(t * 1.6); S.L.h[1] += a; S.R.h[1] += a; } },
+        // that coat, folded once, over her left arm, which she keeps before her (coats.js › coatArm); the other one is free, also as she walks
+        coatarm: { ...L0, ...SIDES, head: [0, 0, 0], L: { h: [0.030, 1.020, 0.262], e: [1, -0.5, -0.7], f: [-0.93, 0.05, 0.34], p: [0.20, 0.55, -0.80], g: 0.35, th: 0.3 } },
         // bent down, both arms round the shoulders of somebody who sits (they: 0.50 m in front of her, their shoulders at 0.95)
         wrap: { ...L0, hips: [0, -0.070, -0.160], turn: [0.40, 0, 0], spine: [0.16, 0, -0.05], chest: [0.12, 0, -0.07], neck: [-0.05, 0, 0], head: [-0.22, -0.22, 0.16], fL: [0.085, 0, 0.060, 0.10, 0], fR: [-0.085, 0, -0.080, -0.16, 0], L: { h: [0.235, 0.915, 0.500], e: [1, -0.2, -0.2], f: [-0.45, -0.10, 0.88], p: [-0.88, -0.10, -0.45], g: 0.12 }, R: { h: [-0.235, 0.905, 0.500], e: [-1, -0.2, -0.2], f: [0.45, -0.10, 0.88], p: [0.88, -0.10, -0.45], g: 0.12 }, live(S, t) { const a = 0.008 * sin(t * 1.3); S.L.h[1] += a; S.R.h[1] -= a; } },
         // down on her heels in front of a bench, her hands on her own knees
