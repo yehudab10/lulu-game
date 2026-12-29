@@ -41,7 +41,11 @@ function make(friends, second = false) {
 
     if (second) return void await rest(t, A, B, { sees, drawn, both, name, guests });
     // ── the same train ──
-    await A.until(`[0, 1].some(k => { const o = {}; __cpTrain(k, ${D}.K.now("coaster"), o); return o.in > 15; })`, "a train just in", 120000);          // (both have time to walk up to the same one, on a slow machine too)
+// (her seat is hers all the way round, on the other screen too: from 40 m out she used to be drawn back at the gate. Every second of the round, asked at once)
+    const round = await A.game(`(() => { const K = ${D}.K, O = K.clockInfo.off, was = O.coaster, from = ctx.foot.pos.clone(), who = { getWorldPosition: v => v.copy(from) }, miss = []; let far = 0; for (let s = 0; s < 90; s++) { K.off("coaster", s); const r = ctx.mp.sitSpot(4000, who); if (r) far = Math.max(far, Math.hypot(r.x - from.x, r.z - from.z)); else miss.push(s); } O.coaster = was; return { miss, far: Math.round(far) }; })()`);
+    t.check(`a friend's seat goes with the train the whole way round (${round.far} m out)`, !round.miss.length && round.far > 45, `no seat at second ${round.miss.join()}`);
+    // (both start the moment a train has gone, with the longest wait there is for the next: a page slower than the other missed the same train by a second)
+    await A.until(`[0, 1].every(k => { const o = {}; __cpTrain(k, ${D}.K.now("coaster"), o); return !o.in; }) && [0, 1].some(k => { const o = {}; __cpTrain(k, ${D}.K.now("coaster"), o); return o.t < 3; })`, "a train just gone", 120000);
     await Promise.all([ride(A), ride(B)]);
     if (!await both(`${S}.ride && ${S}.ride.phase === "ride"`, "sits in the train", 90000)) return;
     await both(`${S}.ride && ${S}.ride.rt > 1`, "off they go", 60000);

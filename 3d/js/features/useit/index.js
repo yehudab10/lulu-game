@@ -189,8 +189,8 @@ export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot
 const SEAT_FAR = 40, _sw = new THREE.Vector3();
 function sitSpot(id, who = null) {
     // (seat numbers are used twice: Coney's trees have the coach stop's. A friend under a tree was drawn at the coach stop, 280 m off: a seat counts only
-    //  near where she is, `who`: the group she's drawn in)
-    const W = who && who.getWorldPosition ? who.getWorldPosition(_sw) : null, near = r => !W || Math.hypot(r.x - W.x, r.z - W.z) < SEAT_FAR;
+    //  near where she is, `who`: the group she's drawn in. reach: a seat that rides away from where she got on — the coaster — counts that many m out)
+    const W = who && who.getWorldPosition ? who.getWorldPosition(_sw) : null, near = r => !W || Math.hypot(r.x - W.x, r.z - W.z) < (r.reach || SEAT_FAR);
     for (const fn of U.spots) { try { const r = fn(id, who); if (r && near(r)) return r; } catch (e) { /* its own problem */ } }
     const H = W || ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
     if (id >= 1000 && id < 1100) {          // (Midwood's mall benches: T.benches[id − 1000])
@@ -337,7 +337,7 @@ ctx.useit = {
     get sitting() { return U.sitting; },
     /** Up she gets (the coach she sat waiting for is here). */
     getUp() { if (U.sitting) U.wantUp = true; },
-    /** A moving seat's place on this screen (the bus): fn(id, who) — who: the group that player is drawn in (features/chopper: a seat that goes where she goes) → world { x, y, z, h } | null — ctx.mp.sitSpot asks these first. */
+    /** A moving seat's place on this screen (the bus): fn(id, who) — who: the group that player is drawn in (features/chopper: a seat that goes where she goes) → world { x, y, z, h, reach? } | null — ctx.mp.sitSpot asks these first (reach: how many m from where she got on it may be; 40). */
     spot(fn) { U.spots.push(fn); },
     /** Open ground of ours inside a town block (Lakewood's half-court): fn(x, z) → true there. ctx.useit.onLot(x, z) is
      *  what features/unstuck, the free camera's walls (foot/jump.js) and the QA watchdog ask — "not inside the block". */
