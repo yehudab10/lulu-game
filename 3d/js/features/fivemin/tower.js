@@ -46,7 +46,7 @@ registerState("smTower", {
     exit() { if (!T) return; removeEventListener("pointerdown", tap, true); input.stick2d = T.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && T.lbl != null) l.textContent = T.lbl; H.prompt(""); A.sfxHorn(false); const t = T; T = null; t.S.dispose(); ctx.view = null; },
     update(dt, Pr) { if (T) tick(dt, Pr); },
 });
-addTouchButton({ id: "smUse", emoji: "✋", label: "", action: "interact", visible: () => !!(T && (T.near || T.phase === "rope" || T.hands === "wrestle")) });
+addTouchButton({ id: "smUse", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(T && (T.near || T.phase === "rope" || T.hands === "wrestle")) });
 // (fingers: a tap on the left half is the left hand, on the right half the right one)
 function tap(e) { if (!T || T.phase !== "rope" || ctx.paused || e.pointerType === "mouse" || e.target && e.target.closest && e.target.closest("button,.tbtn,#screen,.tb")) return; T.taps = e.clientX < innerWidth / 2 ? -1 : 1; }
 
