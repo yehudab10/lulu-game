@@ -71,6 +71,7 @@ const besideCar = side => { const c = ctx.car, x = -Math.cos(c.h), z = Math.sin(
 function mirelTick(dt) {
     const m = W.mirel; if (!m || W.mode === "none") return; const o = m.obj, me = talk.speaking() === "mirel", c = ctx.car;
     if (W.mode === "walk") { W.ms += 0.95 * dt; const p = at(W.ms, -8.7); o.position.set(p.x, 0.03, p.z); o.rotation.y = hAt(W.ms); if (W.armUp > 0) W.armUp -= dt; m.update(dt, { walk: 0.95, wave: W.armUp > 0 }); return; }
+    if (W.mode === "own") return;          // (the place itself says where she goes: eighth.js)
     if (W.mode === "path") {        // she goes round to a place, then `then`
         const g = W.path[0], dx = g.x - o.position.x, dz = g.z - o.position.z, d = Math.hypot(dx, dz), s = Math.min(d, 1.35 * dt); if (d > 1e-3) { o.position.x += dx / d * s; o.position.z += dz / d * s; m.face(g.x, g.z, dt, 6); }
         m.update(dt, { walk: 1.35 }); if (d < 0.06) { W.path.shift(); if (!W.path.length) { const f = W.then; W.mode = "wait"; if (f) f(); } } return;

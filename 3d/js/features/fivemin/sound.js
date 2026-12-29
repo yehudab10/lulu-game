@@ -9,7 +9,7 @@ const BASE = new URL("../../../assets/fivemin/sound/", import.meta.url).href, IN
 /** what goes round, and after how many seconds */
 export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, stove: 6, "room-night": 10, clock: 8 };
 /** what there are several of (never the same one twice in a row) */
-export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6 };
+export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6, torch: 2, "step-her": 3, "step-lulu": 3 };
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
 /** what each place fetches */
 export const NEEDS = {
@@ -22,7 +22,7 @@ export const NEEDS = {
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
-    town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut"],      // (2.1, townout.js › ears: borrowed for now)
+    town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
 };
 export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ length: TAKES[n] }, (_, i) => `${n}-${i + 1}`) : [n])))];
@@ -210,6 +210,17 @@ export function day() {
         /** the minivan behind her: two notes, fed up */
         van() { M.play("horn-van", { vol: 0.9, pan: -0.15 }); },
         stop() { M.stop(0.8); },
+    };
+}
+
+// ───────────────────────── 2.1 · East 8th Street ─────────────────────────
+/** single small things on the parking lot; the bed is townout.js' own */
+export function lot() {
+    const M = mouth();
+    return {
+        M, /** the booth's window, 0.6 s, eight metres to the left */ window(pan = -0.6) { M.tick(); M.play("booth-window", { pan }); }, /** on: the one click, off: the other */ torch(on = true, pan = -0.5) { M.tick(); M.play("torch", { pan, take: on ? 1 : 2 }); },
+        /** no knob: a sleeve, just about */ sleeve(pan = 0) { M.tick(); M.play("sleeve", { pan }); }, /** one step in the wet: "mirel" small and light, "lulu"; how near 0…1 */ step(who = "mirel", pan = 0, k = 1) { M.tick(); M.play(who === "lulu" ? "step-lulu" : "step-her", { pan, vol: mix(0.4, 1, k), rate: rnd(0.95, 1.05) }); },
+        stop() { M.stop(0.2); },
     };
 }
 

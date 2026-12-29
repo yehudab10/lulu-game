@@ -104,6 +104,8 @@ let wide = null;
 for (const f of files) {
   if (WIDE.some(r => r.test(f))) { wide = wide || f; continue; }
   let m;
+  // (a test played in shares, scripts/tests3d/<dir>/<file>.js: every file that plays a part of it)
+  if ((m = f.match(/^scripts\/tests3d\/([^/]+\/[^/]+\.js)$/))) { for (const t of tests) if (testSrc[t].includes(`require("./${m[1]}")`)) add(t, "the test changed", 1); continue; }
   if ((m = f.match(/^scripts\/tests3d\/(.+)\.js$/))) { add(m[1], "the test changed", 1); continue; }
   if ((m = f.match(/^3d\/js\/features\/([^/]+)\//))) {
     // the feature + the features that import it directly (one level: a hub like law is imported by half the game,

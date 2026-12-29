@@ -1,6 +1,6 @@
 // features/fivemin/ears.js — THE SOUNDS OF 1.2 TO 1.4: which cue of dish.js, night.js and garage.js is which sound (sound.js › home; docs/next/five/sound/WHERE.md). A sound that isn't there (yet) leaves the small tone that stands in for it.
 import * as X from "./sound.js";
-let cur = null, ring = null;
+let cur = null, ring = null, lot = null;
 /** One scene ahead. */
 export const fetchHome = (place = "home") => { X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3, "park": 2.6)
 /** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block"; "puddle" "old" "dry" (2.3: update({ t, k: how fast 0…1, wet: water under the wheels 0…1 })); "parkway" (2.6: update({ t, v, row, still })). Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
@@ -29,7 +29,12 @@ const IS = {
     "puddle.horn": ["horn-here", E => E.horn()], "puddle.answer": ["answer-1", (E, i, pan, m) => E.answer(i, pan, m)], "puddle.van": ["van-waits", (E, pan, m) => E.van(pan, m)], "puddle.vanoff": ["van-leaves", E => E.vanoff()],
     // (park.turn: how many seconds she rolls forward first; without it 1)
     "park.toot": ["horn-dent", (E, pan) => E.toot(pan)], "park.answer": ["horn-park", E => E.answer()], "park.turn": ["park-back", (E, s) => E.turn(s)], "park.kerb": ["kerb", E => E.kerb()], "park.still": ["engine-off", E => E.still()], "park.bird": ["one-bird", E => E.bird()],
+    // (2.1. lot.torch(false): off; lot.step("mirel" | "lulu", pan, how near); they come with the place "town")
+    "lot.window": ["booth-window", (E, pan) => E.window(pan)], "lot.torch": ["torch-1", (E, on) => E.torch(on)], "lot.knob": ["sleeve", E => E.sleeve()], "lot.step": ["step-her-1", (E, who, pan, k) => E.step(who, pan, k)],
     "second.drop": ["dish-falls", E => E.drop()], "second.window": ["sash", E => E.sash()], "second.blind": ["blind", E => E.blind()], "second.fingers": ["slats-part", E => E.fingers()], "second.letgo": ["slats-back", E => E.letgo()], "second.hush": ["engine-idle", E => E.hush()],
 };
 /** True: it has been heard. */
-export function hear(name, ...a) { const s = IS[name]; if (!cur || !s || !X.has(s[0]) || !cur[name.startsWith("puddle.") ? "tip" : name.startsWith("park.") ? "turn" : "foil"]) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true; }
+export function hear(name, ...a) {
+    const s = IS[name]; if (name.startsWith("lot.")) { if (!s || !X.has(s[0])) return false; s[1](lot || (lot = X.lot()), ...a); return true; }      // (2.1 has no ears of this kind)
+    if (!cur || !s || !X.has(s[0]) || !cur[name.startsWith("puddle.") ? "tip" : name.startsWith("park.") ? "turn" : "foil"]) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true;
+}
