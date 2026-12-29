@@ -71,7 +71,7 @@ export function washing(len, sheets) {
 export class Coins {
     constructor(root, V, cap = 90) { const p = coinParts(); this.V = V; this.L = []; this.t = 0; this.m = new THREE.InstancedMesh(p.geo, p.mat, cap); this.m.userData.shared = true; this.m.name = "smChocolate"; this.m.frustumCulled = false; this.m.castShadow = true; this.m.count = 0; this.cap = cap; root.add(this.m); this.M_ = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.s = new THREE.Vector3(); this.p = new THREE.Vector3(); }
     put(list, k = 0.62) { for (const c of list) this.L.push({ x: c.x, z: c.z, n: c.n, y: 0.62, k: c.k || k, t: c.wait ? -c.wait : 1, got: -1, row: c.row }); }
-    fall(x, z, n, v = [0, 0], k = 0.62) { this.L.push({ x, z, n, y: 1.3, k, vx: v[0], vz: v[1], vy: 1.5, air: true, t: 1, got: -1 }); }
+    fall(x, z, n, v = [0, 0], k = 0.62, up = 1.5) { this.L.push({ x, z, n, y: 1.3, k, vx: v[0], vz: v[1], vy: up, air: true, t: 1, got: -1 }); }
     tick(dt, who, reach) {
         this.t += dt; const out = []; let i = 0; for (const c of this.L) {
             if (c.t < 1) { c.t += dt; if (c.t < 0) continue; } if (c.air) { c.vy -= 13 * dt; c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt; if (c.y < 0.3 && c.vy < 0) { c.vy *= -0.5; c.vx *= 0.55; c.vz *= 0.55; c.y = 0.3; c.hop = (c.hop || 0) + 1; if (c.hop > 3) { c.air = false; c.rise = 0; } } } else if (c.rise != null) { c.rise += dt; c.y += (0.62 - c.y) * Math.min(1, dt * 4); }
