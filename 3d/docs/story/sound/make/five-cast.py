@@ -20,7 +20,7 @@ WHO=dict(
  # the others of chapters 1 and 2
  imaa=f"A mother of forty-five, half asleep on the kitchen chair and pretending she isn't. An easy, medium-low, slightly rough voice, warm, practical, a bit hoarse from the night; she asks the next question before the answer comes. {R}",
  imab=f"A tired, warm mother of forty-four with a medium-low, slightly husky, soft voice, late at night, keeping it down because somebody is sleeping. Practical, says things twice. {R}",
- fraidya=f"A nosy, nervous woman of sixty-five with a high, sharp, slightly nasal, carrying voice, calling across the street, always with one excuse too many. {R}",
+ fraidya=f"A nosy, nervous woman of sixty-five with a full, middle-low, brassy, slightly nasal, carrying voice, a chest voice, not high, calling across the street, always with one excuse too many. {R}",
  fraidyb=f"A big, loud woman of seventy with a bright brassy voice, flustered, calling from her window and hiding something badly. {R}",
  leibisha=f"A delighted old man of eighty-four with a high, thin, cracked, cheerful voice, very friendly and already leaving, never quite finishing. {R}",
  leibishb=f"A sprightly old gentleman of eighty-four with a light, dry, wheezy tenor voice, full of compliments, in a hurry to be somewhere else. {R}",

@@ -57,3 +57,13 @@ cd /a/big/empty/folder
 | Mirel | **`mirela_3`** | `mirelb_3` | `mirelc_3` |
 
 Bold = recommended; nobody has chosen yet. The new takes lie in `takes-five/`, the words in `five-cast.py › TXT`; `lulua_3` and `dina_24` on `ci/story-sound`. A take whose text begins with "Whoo!" is a child's all the way through (420 to 560 Hz): start Lulu's with something calm.
+
+## The lines of Story Mode, spoken (`five-voice.py`)
+
+One recording a line of `3d/js/features/fivemin/lines.js`, in `3d/assets/fivemin/voice/`. Which words each was made from is in `five-voices.json` (and in the game: `voices.js`), so:
+
+- **A line has changed, is new or is gone?** `python five-voice.py list` says which. `python five-voice.py make 1` makes only those (chapter 1; `2` is all the rest). Until then the game shows the line without a voice; it never plays the old words. `scripts/tests3d/fivevoice.js` names them, too.
+- **Who, how, where:** `WHO` (whose take), `five-lines.json` (`spell`: names written the way they're said, only for the recording; `line`: single lines, their own words, take, loudness or place), `where()` (in the car, on its speaker, on the phone, in the garage, far below).
+- `python five-voice.py pack 1` treats and packs again without speaking. `python five-voice.py hear out.json 1` reads everything back.
+- Every line comes out at -18 LUFS, which is what `sound.js` was mixed under.
+- 1.5 with its voices and sounds as one mp3, played by the game's own code: `3d/docs/next/five/sound/listen-ride.js`.

@@ -7,8 +7,14 @@ chapter 1: what ch1.js says; 2: all the rest. Run it in the working folder of se
 import sys,os,re,json,glob,subprocess; H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); sys.dont_write_bytecode=True
 import numpy as np,soundfile as sf
 ROOT=os.path.abspath(H+'/../../../../..'); OUT=ROOT+'/3d/assets/fivemin/voice'; JS=ROOT+'/3d/js/features/fivemin/voices.js'; REC=H+'/five-voices.json'; D='five-lines'; SR=24000
-# who speaks with which take (takes/fun/<name>.wav, its words in fun.json; the originals: takes-five/)
+# who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
 WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5')
+TAKES=H+'/takes-five/say'
+def takes():      # fun-say.py looks for them in the working folder
+    os.makedirs('takes/fun',exist_ok=True); f='takes/fun/fun.json'; N=json.load(open(f)) if os.path.exists(f) else {}; W=json.load(open(TAKES+'/words.json'))
+    for k,t in W.items():
+        if N.get(k)!=t or not os.path.exists(f'takes/fun/{k}.wav'): x,sr=sf.read(f'{TAKES}/{k}.flac'); sf.write(f'takes/fun/{k}.wav',x,sr); N[k]=t
+    json.dump(N,open(f,'w'),indent=0); return N
 # only for the recording, never on screen: what the machine reads wrong, written the way it's said
 SPELL={}
 # single lines: said (what the machine reads), take (another take of this person), seed (take exactly this one), lu (quieter or louder than the rest), where
@@ -70,7 +76,7 @@ def treat(x,w,lu=-18.,cut=False):
 def pack(L):
     os.makedirs(OUT,exist_ok=True); R=rec(); heard=json.load(open(D+'/heard.json')) if os.path.exists(D+'/heard.json') else {}
     for l in L:
-        k=l['key']; o=LINE.get(k,{}); f=f"{D}/{o['file']}" if 'file' in o else f"{D}/{k}.{l['mark']}.wav"
+        k=l['key']; o=LINE.get(k,{}); f=f"{H}/takes-five/shouts/{o['file']}" if 'file' in o else f"{D}/{k}.{l['mark']}.wav"
         if not os.path.exists(f): print('no take for',k); continue
         x,sr=sf.read(f); assert sr==SR; w=where(l); y=treat(x,w,o.get('lu',-18.),l['text'].endswith('—')); t=f'{D}/_.wav'; sf.write(t,y,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',t,'-ac','1','-ar',str(SR),'-c:a','libmp3lame','-b:a','48k','-map_metadata','-1',f'{OUT}/{k}.mp3'],check=True)
         h=heard.get(f"{k}.{l['mark']}",{}); R[k]=dict(mark=l['mark'],secs=round(len(y)/SR,2),said=said(l),where=w,seed=h.get('s'))
@@ -83,7 +89,7 @@ if __name__=='__main__':
     if c=='list':
         R=rec(); L=lines(ch); T=todo(ch,None); print(len(L),'lines,',len(T),'to make:',' '.join(l['key']+('' if l['key'] not in R else '*') for l in T),'(* its words have changed)'); gone=set(R)-{l['key'] for l in lines('')}; gone and print('no line any more:',*gone)
     if c=='make':
-        L=todo(ch,only); os.makedirs(D,exist_ok=True); J=[dict(name=f"{l['key']}.{l['mark']}",voice=LINE.get(l['key'],{}).get('take') or WHO[l['who']],text=re.sub('…','',l['text']),said=said(l)) for l in L if 'file' not in LINE.get(l['key'],{})]; json.dump(J,open(D+'/jobs.json','w'),ensure_ascii=False,indent=0)
+        L=todo(ch,only); os.makedirs(D,exist_ok=True); N=takes(); v=lambda l:LINE.get(l['key'],{}).get('take') or WHO[l['who']]; no=[l['key'] for l in L if v(l) not in N]; no and print('nobody has a take for',*no); L=[l for l in L if v(l) in N]; J=[dict(name=f"{l['key']}.{l['mark']}",voice=v(l),text=re.sub('…','',l['text']),said=said(l)) for l in L if 'file' not in LINE.get(l['key'],{})]; json.dump(J,open(D+'/jobs.json','w'),ensure_ascii=False,indent=0)
         if J: subprocess.run([sys.executable,H+'/fun-say.py','lines',D+'/jobs.json',D,f"seeds={opt.get('seeds',3)}",f"batch={opt.get('batch',4)}"],check=True)
         pack(L)
     if c=='pack': pack([l for l in lines(ch) if not only or l['key'] in only])

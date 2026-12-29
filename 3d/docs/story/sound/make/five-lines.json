@@ -1,5 +1,10 @@
 {
- "spell": {},
+ "spell": {
+  "Mirel": "Meeril",
+  "Ganz": "Gonts",
+  "Leibish": "Laybish",
+  "Ettie": "Etty"
+ },
  "line": {
   "bagel": {
    "said": "It's a bagel, Lulu!"
@@ -24,6 +29,17 @@
   },
   "inthere": {
    "said": "They have one in there?"
+  },
+  "push": {
+   "file": "push.flac",
+   "lu": -20
+  },
+  "around": {
+   "file": "around.flac",
+   "lu": -20
+  },
+  "catchit": {
+   "file": "catchit.flac"
   }
  }
 }
