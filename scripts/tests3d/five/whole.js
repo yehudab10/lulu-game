@@ -1,6 +1,6 @@
 // Story Mode, chapter 2 from Coney Island Avenue at two in the morning to the last picture, with nobody touching anything (features/fivemin/ch2.js): every scene follows the one before it, no line comes twice, and the chapter is written down as done.
-// The scenes have their own tests (fivetown, fivepuddle, fivehome, fivetwo, fivepark); this one is about the seams between them. Two machines play it: fivewhole.js up to the scene where fivewhole2.js begins (that seam is played, too).
-// A line of the other half is a line said twice as well: those are read out of the script. FIVE_FROM=<beat id> starts somewhere else, FIVE_TO=<beat id> stops there.
+// The scenes have their own tests (fivetown, fivepuddle, fivehome, fivetwo, fivepark); this one is about the seams between them. Three machines play it: fivewhole.js up to the scene where fivewhole2.js begins, that one up to fivewhole3.js (the seams are played, too).
+// A line of another share is a line said twice as well: those are read out of the script. FIVE_FROM=<beat id> starts somewhere else, FIVE_TO=<beat id> stops there.
 module.exports = (name, first, last) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
@@ -15,6 +15,6 @@ module.exports = (name, first, last) => ({
     if (!to) { if (!await t.until(`${X}.S.done.includes(2)`, "the chapter is over, and written down", 240000)) return; await t.frames(20); await t.shot("z-after"); }
     const beats = await t.L("window.__beats"), log = await t.L(`${X}.talk.log`), often = ["goright", "goleft", "lonely", "newcar", "weheard"], l = log.filter(x => !often.includes(x));
     t.check("every scene once, in order", beats.join(" ") === want.join(" "), beats.join(" ")); t.check("no line twice", l.every((x, i) => l.indexOf(x) === i), l.filter((x, i) => l.indexOf(x) !== i).join(" "));
-    const theirs = new Set(beatsOf.flatMap((b, i) => (i < a || to && i >= z ? b.lines : []))), again = l.filter(x => theirs.has(x)); t.check("and none that belongs to the other half", !again.length || !!to && again.every(x => beatsOf[z].lines.includes(x)), again.join(" ")); console.log("    lines:", log.join(" "));
+    const theirs = new Set(beatsOf.flatMap((b, i) => (i < a || to && i >= z ? b.lines : []))), again = l.filter(x => theirs.has(x)); t.check("and none that belongs to another share", !again.length || !!to && again.every(x => beatsOf[z].lines.includes(x)), again.join(" ")); console.log("    lines:", log.join(" "));
   },
 });

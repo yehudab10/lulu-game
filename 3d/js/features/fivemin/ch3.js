@@ -1,6 +1,6 @@
 // features/fivemin/ch3.js — CHAPTER 3 · A SPOT, as data (run.js reads it; docs/next/five/forgetting.md). Fetched only when she gets there (index.js). It begins on 2.6's last picture, without a cut.
 //
-// THREE FILES, ONE LIST. bench.js, late.js: the bench, the coat, whoever comes back (names of questions and deeds: bc…, ct…) · drive.js: what drives (dr…) · ring.js: what dances (rg…). Each has BEATS, COND, ACT, PLACES of its own; here they're only put in order.
+// THREE FILES, ONE LIST. bench.js, late.js, back.js: the bench, the coat, whoever comes back (names of questions and deeds: bc…, ct…, sb…; ringbench.js, the chain at the bench: gb…) · drive.js: what drives (dr…) · ring.js: what dances (rg…). Each has BEATS, COND, ACT, PLACES of its own; here they're only put in order.
 //
 //   bench → answer (→ five) → spot → gold → sheets → chase → getz → minutes → ring → hundred → still → coat → lamp → end
 //             ↘ withher → spot                                                                  ↘ arrives → chain → end
@@ -16,14 +16,16 @@
 import { ctx } from "../../core/ctx.js";
 import * as bench from "./bench.js";
 import * as late from "./late.js";
+import * as early from "./back.js";
+import * as four from "./ringbench.js";
 import * as drive from "./drive.js";
 import * as ring from "./ring.js";
 import { facts } from "./state.js";
 import { toLocal } from "../town/plan.js";
 export const UPTO = null;
 const later = (o, m = bench) => ({ need: m.need, make: W => m.make(W, o) });
-/** Whoever comes back early (docs, section 5): B, C, D, E, and G, the chain. To come; as long as a scene has no steps, nobody is led to it. */
-const EARLY = [{ id: "straight", steps: [] }, { id: "soon", steps: [] }, { id: "cake", steps: [] }, { id: "party", steps: [] }, { id: "chain", steps: [] }].map(b => ({ ...b, steps: b.steps.length ? b.steps : [["beat", "end"]], empty: !b.steps.length }));
+/** Whoever comes back early (docs, section 5): B (back.js), C, D, E, and G, the chain (ringbench.js). As long as a scene has no steps, nobody is led to it. */
+const EARLY = [...early.BEATS, { id: "soon", steps: [] }, { id: "cake", steps: [] }, { id: "party", steps: [] }, ...four.BEATS].map(b => ({ ...b, steps: b.steps.length ? b.steps : [["beat", "end"]], empty: !b.steps.length }));
 const ready = id => EARLY.some(b => b.id === id && !b.empty);
 const back = b => !b.early || !ready(b.early) ? b : { ...b, steps: [["do", "bclink", b.id], ["while", "bcaway", b.steps, [["beat", b.early]]]] };
 export const CH3 = { n: 3, name: "A SPOT", upto: UPTO, beats: [...bench.BEATS, ...drive.BEATS.map(back), ...ring.BEATS.map(back), ...late.BEATS,
@@ -32,9 +34,10 @@ export const CH3 = { n: 3, name: "A SPOT", upto: UPTO, beats: [...bench.BEATS, .
     ...ring.ARRIVES, ...EARLY, { id: "end", steps: [] },
 ] };
 const at = () => { const c = ctx.car, f = drive.onfoot && drive.onfoot(); return f ? bench.near(f) : bench.near(toLocal(c.pos.x, c.pos.z, {}), c.speed); };          // (drive.onfoot(): { x, z } in the town's metres, null at the wheel)
-const mine = { COND: { bcaway: () => !at(), withher: () => ["with", "back"].includes(facts().came) }, ACT: { bclink: id => { facts().link = id; } } };
-export const COND = { ...bench.COND, ...late.COND, ...drive.COND, ...ring.COND, ...mine.COND };
-export const ACT = { ...bench.ACT, ...late.ACT, ...drive.ACT, ...ring.ACT, ...mine.ACT };
+const along = () => ["with", "back"].includes(facts().came);
+const mine = { COND: { bcaway: () => along() || !at(), withher: along }, ACT: { bclink: id => { facts().link = id; } } };
+export const COND = { ...bench.COND, ...late.COND, ...early.COND, ...four.COND, ...drive.COND, ...ring.COND, ...mine.COND };
+export const ACT = { ...bench.ACT, ...late.ACT, ...early.ACT, ...four.ACT, ...drive.ACT, ...ring.ACT, ...mine.ACT };
 /** The hour, the weather and who is there are said here, and the same bench does for whoever comes back early: { sky, weather: [kind, how much], night, mirel: "car" | "bench", nobody: no Malka }. */
 export const SETS = { ...ring.SETS };
-export const PLACES = { ...drive.PLACES, ...ring.PLACES, hydrant: later({}), seated: later({ mirel: "bench" }), canopy: later({}, late), lamp: later({ at: "bench" }, late) };
+export const PLACES = { ...drive.PLACES, ...ring.PLACES, ...four.PLACES, hydrant: later({}), seated: later({ mirel: "bench" }), alone: later({ mirel: "bench", nobody: true, clear: early.clear }), canopy: later({}, late), lamp: later({ at: "bench" }, late) };
