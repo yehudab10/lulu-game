@@ -1,4 +1,4 @@
-// features/fivemin/ch1.js — CHAPTER 1 · THE BULB, as data (run.js reads it; story.md 1.1 and 1.5–1.7; 1.3 is night.js; 1.2 and 1.4 come between them next).
+// features/fivemin/ch1.js — CHAPTER 1 · THE BULB, as data (run.js reads it; story.md 1.1 and 1.5–1.7; 1.3 is night.js, 1.4 garage.js).
 export const CH1 = { n: 1, name: "THE BULB", beats: [
     // 1.1 · a nice day
     { id: "nice", from: { day: true, car: { s: 12180, d: 1.75, dir: 1 } }, steps: [
@@ -16,7 +16,10 @@ export const CH1 = { n: 1, name: "THE BULB", beats: [
         1.0, "itsoff", ["go", "lookstreet"], 1.3, "everybody", 0.3, "shoes", "menow", "gooddriver", "whofor", "boats", "whatboats", "careful", ["until", "onstairs", [[14, "nostairs"]]],
         "stayon", "imfine", "third", ["until", "creaked"], 0.5, "thatthird", ["until", "out"], ["beat", "street"] ] },
     { id: "street", from: { set: "street" }, steps: [
-        0.8, "ganz", "ganzyes", "ganzdress", "ganzchick", ["until", "nearcar", [[5, "ganzgreen"], [15, "ganzsister"], [26, "ganzhat"], [40, "ganzstill"]]], "ganzdry", "bycar", "hangup", ["go", "ringoff"], ["until", "drivesoff"], ["beat", "road"] ] },
+        0.8, "ganz", "ganzyes", "ganzdress", "ganzchick", ["until", "nearcar", [[5, "ganzgreen"], [15, "ganzsister"], [26, "ganzhat"], [40, "ganzstill"]]], "ganzdry", "bycar", "hangup", ["go", "ringoff"], ["until", "drivesoff"], ["beat", "garage"] ] },
+    // 1.4 · a bulb (garage.js)
+    { id: "garage", cut: true, from: { set: "garage" }, steps: [
+        1.6, "thebulb", "biglight", "whygarage", "someplace", ["until", "strapped"], 0.5, "sweaterbag", "wearing", "taketwo", ["go", "tug"], 0.9, "comehome", "knocking", "late", ["until", "drovehome"], ["beat", "road"] ] },
     // 1.5 · the road without coins
     { id: "road", cut: true, from: { car: { s: 19180 }, load: true, mirel: "walk" }, steps: [
         ["until", "dark", [[14, ["go", "flash"]], [32, ["if", "wrong", ["wrongway"]]]]], "huh",

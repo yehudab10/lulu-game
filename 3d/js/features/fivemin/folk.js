@@ -68,4 +68,8 @@ export function leibish(set) {
 const REST = [["smBubby", { Top: "#a9b7c9", Bottom: "#8898ad", Scarf: "#c9c2b0" }, "#b88fa8"], ["smGrandpa", { Top: "#53606e", Bottom: "#b9b2a2" }, "#4a3a2c", "#53606e"], ["smBubbe", { Top: "#b98c6e", Bottom: "#94705a", Apron: "#94705a" }, "#7b8fb8"], ["smGrandpa", { Top: "#c8c0ae", Bottom: "#c8c0ae" }, "#6b5140"], ["smBubby", { Top: "#76906f", Bottom: "#5d7458", Scarf: "#e0d8c6" }, "#d9c27a"]];
 export function neighbour(set, i) { const [k, colors, sl, rb] = REST[i % REST.length], p = small(spawnPerson(k, { colors }), 0.92 + (i * 7 % 5) * 0.02); slippers(set, p, sl); if (rb) robe(set, p, rb, "#c9b98a"); return finish(p, null, 0.2 + (i % 3) * 0.05); }
 /** Bubbe, at any hour. */
-export function bubbe(set, o = {}) { const p = spawnPerson("smBubbe", { colors: o.colors || null }); return p; }
+export function bubbe(set, o = {}) {
+    const p = spawnPerson("smBubbe", { colors: o.night ? { Top: "#5b6b86", Bottom: "#5b6b86", Apron: "#5b6b86" } : null }); if (!o.night) return p;
+    robe(set, p, "#5b6b86", "#3f4c63", 0.58); slippers(set, p, "#b8506e", "#f1d9df"); const btn = new THREE.Group(); for (let i = 0; i < 3; i++) { const b = P.cyl(0.02, 0.02, 0.012, "#2f394b", 0.03, 1.1 - i * 0.13, 0.215, 10); b.rotation.x = Math.PI / 2; btn.add(b); } p.obj.add(own(set, btn));      // (her coat, over the nightgown; and slippers)
+    return p;
+}
