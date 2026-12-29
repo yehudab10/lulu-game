@@ -13,7 +13,7 @@ import { street, streetPoint, streetCoords, toLocal, toWorld, PL } from "../town
 import { cloneWithColors, models } from "../../models.js";
 import { playHorn } from "../garage/sound.js";
 import { hear } from "./ears.js";
-import { lot, LOT } from "./lot.js";
+import { lot } from "./lot.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
 /** by: the way Mirel takes her there: past the lot, up to the shops, down the long street where the van is; each at the latest after so long (s), wherever she is by then. No van yet at the end of it: once more round the block. */
 const BY = [["E 8th St", 116, 62], ["Avenue J", -112, 55], ["Coney Island Ave", 163, 60]];
@@ -41,7 +41,7 @@ function pool() {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + 0.5) / n * 2 - 1, y = (j + 0.5) / n * 2 - 1, w = Math.atan2(y, x), r = Math.hypot(x, y * 1.25) + 0.05 * Math.sin(w * 3 + 1) + 0.035 * Math.sin(w * 5 + 2) + 0.02 * Math.sin(w * 11); a[j * n + i] = 255 * cl(0.5 + (0.86 - r) * 1.3); }
     const t = new THREE.DataTexture(a, n, n, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; const w = puddle.water({ t }, { from: p.x - R, to: p.x + R, z0: p.z - R, z1: p.z + R }), door = old.door(T.o.map); w.mesh.name = "smLastPuddle"; T.here.add(w.mesh); w.mesh.visible = false;
     const n2 = V2.set(s.nx, 0, s.nz).transformDirection(inv), u = new THREE.Vector3(s.ux, 0, s.uz).transformDirection(inv); T.frame.add(door.q); door.q.visible = false;
-    // (the door stands where its doorstep is, at the far edge; a little turned toward whoever comes up the street)
+    // (the door stands at the far edge of it, seen by somebody who comes up the street)
     const c = toLocal(s.x, s.z, {}), st = street("E 8th St"), along = streetCoords(st, c.x, c.z, {}).along; D.pool = { w, t, door, x: p.x, z: p.z, wx: s.x + s.nx * 4.6 - s.ux * 1.5, wz: s.z + s.nz * 4.6 - s.uz * 1.5, along, n: n2.clone(), u, seen: 0 };
 }
 
@@ -86,7 +86,7 @@ function vanOff() { const v = D.van; if (!v) return; D.van = null; v.g.removeFro
 export function tick(dt) {
     if (!D) return; D.t += dt; const p = me(), c = ctx.car; for (const e of [...D.q]) if (D.t >= e[0]) { D.q.splice(D.q.indexOf(e), 1); e[1](); }
     // the sun; and what's left of the water
-    T.sunny = ease(cl((D.t - 2.4) / 6)); D.k = 1 - 0.62 * ease(cl((D.t - 3.0) / 10)); if (D.pool) { const q = D.pool, d = Math.hypot(q.wx - c.pos.x, q.wz - c.pos.z), near = d < 46 && T.k < 0.5; q.d = d; q.w.mesh.visible = near; q.door.q.visible = near; T.o.root.visible = !near; q.w.u.t.value = T.t; if (near) { const h = T.w_, dx = h.x - q.x, dz = h.z - q.z, r = Math.hypot(dx, dz) || 1; const f = 4.6 - LOT.sill[1], yaw = Math.atan2(q.n.x, q.n.z); q.door.q.position.set(q.x - q.n.x * f, 0, q.z - q.n.z * f); q.door.q.rotation.y = yaw + Math.atan2(Math.sin(Math.atan2(dx, dz) - yaw), Math.cos(Math.atan2(dx, dz) - yaw)) * 0.3; } if (d < 24) q.seen += dt; }
+    T.sunny = ease(cl((D.t - 2.4) / 6)); D.k = 1 - 0.62 * ease(cl((D.t - 3.0) / 10)); if (D.pool) { const q = D.pool, d = Math.hypot(q.wx - c.pos.x, q.wz - c.pos.z), near = d < 46 && T.k < 0.5; q.d = d; q.w.mesh.visible = near; q.door.q.visible = near; T.o.root.visible = !near; q.w.u.t.value = T.t; if (near) { const h = T.w_, dx = h.x - q.x, dz = h.z - q.z, r = Math.hypot(dx, dz) || 1; q.door.q.position.set(q.x - dx / r * (WAY.pool - 1.1), 0, q.z - dz / r * (WAY.pool - 1.1)); q.door.q.rotation.y = Math.atan2(dx, dz); } if (d < 24) q.seen += dt; }
     directions(p); answer(dt); van(dt); if (D.lesson && !D.wait && !D.vanOn && D.t - Math.max(D.lastHonk || 0, D.lessonT) > (D.heard ? 11 : 4.5) && D.heard < 2 && talk.idle() && !D.near) { D.lastHonk = D.t; mirelHonks(); D.q.push([D.t + 2.2, () => { if (!D.wait) ask(); }]); }      // (she does it for her, and waits for the answer)
     goal(p, dt); D.vk = lerp(D.vk, D.vanOn ? 1 : 0, 1 - Math.exp(-dt * 1.3)); D.look = lerp(D.look, D.lookAt ? 1 : 0, 1 - Math.exp(-dt * 1.7)); const h = D.hall || (D.hall = ctx.town.spot("cityhall")); const g = D.pool; D.lookAt = g && g.w.mesh.visible && g.d < 23 && g.seen < 5 ? { x: g.wx, y: 0.2, z: g.wz } : h && D.halling && Math.hypot(h.x - c.pos.x, h.z - c.pos.z) < 40 && D.hallT < 7 ? { x: h.x - h.nx * 3, y: 6.2, z: h.z - h.nz * 3 } : null; if (D.halling) D.hallT += dt; if (D.lookAt) D.eye = D.lookAt;
 }
