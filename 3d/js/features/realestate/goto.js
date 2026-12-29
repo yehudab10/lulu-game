@@ -19,6 +19,7 @@ import { registry } from "./registry.js";
 import { lookup } from "./market.js";
 import { tenantOf } from "./rent.js";
 import { teleportCar } from "../foot/teleport.js";
+import { isApt } from "../apartments/data.js";
 
 export const GO = { cool: 20, last: -1e9, testDrive: false, busy: false, n: 0 };
 const now = () => performance.now() / 1000;
@@ -136,6 +137,7 @@ function land(id, town, opts = {}) {
     if (ok && ctx.foot.faceClear) ctx.foot.faceClear(ap, face);
     if (ok && ctx.cam && ctx.cam.snap) ctx.cam.snap();
     GO.n++;
+    if (ok && isApt(id) && ctx.apartments && ctx.apartments.goUp) ctx.apartments.goUp(id);          // (an apartment's front door is upstairs: into the hallway, before her door)
     emit("realestate:goto", { id, town, ok: !!ok });
     return !!ok;
 }

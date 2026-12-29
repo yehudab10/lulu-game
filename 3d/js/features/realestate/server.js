@@ -21,10 +21,14 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { MP_URL } from "../multiplayer/net.js";
 import { registry, S, ownerName } from "./registry.js";
+import { parse, isApt } from "../apartments/data.js";
 
 const QS = new URLSearchParams(location.search);
 export const SV = { on: false, base: "", cfg: null, town: null, list: new Map(), label: null, probeAt: -1e9, pollAt: -1e9, helloAt: -1e9, busy: false, q: [], qAt: 0, log: [] };
 const now = () => performance.now() / 1000;
+/** The apartment she was given (`gift` in her save) is never lost: fn(id, why) finds her another one with everything in it (features/apartments/gift.js sets it). → handled? */
+export const MOVE = { fn: null };
+const moved = (id, why) => { try { return !!(MOVE.fn && S.owned[id] && S.owned[id].gift && MOVE.fn(id, why)); } catch (e) { console.error("[realestate] move", e); return false; } };
 
 function base() {
     if (ctx.TEST && !QS.get("mpurl")) return "";                  // (a ?test page never touches the real relay)
@@ -109,7 +113,7 @@ async function flush() {
 /** Someone else got a home first while she bought it offline: every coin back (the double-booking rule). */
 function lostTo(id, by, why) {
     const h = S.owned[id];
-    if (!h) return;
+    if (!h || moved(id, why === "full" || why === "cap" ? why : "taken")) return;
     emit("realestate:lostTo", { id, by: by || null, why });
     if (ctx.realestate && ctx.realestate.debug && ctx.realestate.debug.refundLost) ctx.realestate.debug.refundLost(id, by);
 }
@@ -135,11 +139,12 @@ export async function hello() {
         if (r.st !== 200 || !r.j) return null;
         if (r.j.label && ctx.player.setLabel) ctx.player.setLabel(r.j.label);
         if (r.j.cfg) SV.cfg = r.j.cfg;
-        reconcile(r.j.mine || [], asked);
+        const hi = +S.hi || 0; S.hi = Date.now();
+        reconcile(r.j.mine || [], asked, hi);
         return r.j;
     } catch (e) { return null; }
 }
-function reconcile(mine, asked) {
+function reconcile(mine, asked, hi = 0) {
     const srv = new Map(mine.map(x => [x.h, x])), old = id => changedAt.get(id) >= asked;       // (old news about this one: the next hello knows)
     let changed = false;
     for (const id of Object.keys(claiming())) if (S.owned[id]) settled(id);
@@ -152,15 +157,20 @@ function reconcile(mine, asked) {
         if (!h) {
             // (a restored phone: the server knows a home this device doesn't — it comes back, the address fills in in town)
             const [town, lx, lz] = id.split(":");
-            registry.claim(id, { town, lx: +lx, lz: +lz, address: `a house in ${town === "midwood" ? "Midwood" : "Lakewood"}`, paid: 0, price: 0, restored: true, reg: true, since: x.s, via: "restored" }); changed = true;
+            const a = parse(id), what = a ? { kind: "apartment", model: "apartment", rooms: a.front ? 3 : 2, label: a.front ? "three-room apartment" : "two-room apartment", address: a.address } : { address: `a house in ${town === "midwood" ? "Midwood" : "Lakewood"}` };
+            registry.claim(id, { town, lx: +lx, lz: +lz, ...what, paid: 0, price: 0, restored: true, reg: true, since: x.s, via: "restored" }); changed = true;
             continue;
         }
         if (!h.reg) { h.reg = true; changed = true; }
-        if (x.z && !h.seized) { h.seized = Date.now(); changed = true; emit("realestate:seized", { id, address: h.address, town: h.town }); }
+        if (x.z && !h.seized) { if (moved(id, "seized")) { changed = true; continue; } h.seized = Date.now(); changed = true; emit("realestate:seized", { id, address: h.address, town: h.town }); }
         if (!x.z && h.seized) { delete h.seized; changed = true; }
     }
     for (const [id, h] of Object.entries(S.owned)) {
         if (srv.has(id) || h.lost || old(id)) continue;
+        // (an apartment gone from the relay's list though she was here within the 14 days: no Council did that. A phone of hers with a page from before the
+        //  apartment house "sold" it back, not knowing the door. She keeps it and it's registered again)
+        if (h.reg && isApt(id) && !h.seized && Date.now() - hi < ((SV.cfg && SV.cfg.idleDays) || 14) * 864e5) h.reg = false;
+        if (h.reg && moved(id, "lost")) { changed = true; continue; }
         if (h.reg) { h.lost = Date.now(); delete h.seized; changed = true; emit("realestate:seized", { id, address: h.address, town: h.town, lost: true }); }   // (seized + dropped while she was away)
         else if (!SV.q.some(q => q.op === "claim" && q.id === id)) { SV.q.push({ op: "claim", id }); changed = true; }            // (bought offline / before the server: register it)
     }
@@ -184,6 +194,8 @@ export async function poll(town) {
     } catch (e) { /* next poll */ }
 }
 
+/** Every id of that town somebody owns, asked now (whatever town she's in) → a Set | null (no answer). */
+export async function idsIn(town) { try { const r = await req(`/homes/list?town=${encodeURIComponent(town)}`); return r.st === 200 && r.j && Array.isArray(r.j.list) ? new Set(r.j.list.map(x => x && x.h)) : null; } catch (e) { return null; } }
 /** ~2 Hz from index.js: probe / hello / poll / the retry queue. */
 export function tick() {
     const t = now(), town = ctx.town && ctx.town.active ? ctx.town.id : null;
@@ -218,4 +230,7 @@ registry.onChange(ev => {
     if (ev.from === "me" && SV.on && !/moved/.test(ev.why || "")) release(ev.id);
 });
 on("boot", () => { if (Array.isArray(S.svq)) SV.q = S.svq.filter(x => x && typeof x.id === "string" && (x.op === "claim" || x.op === "release")).slice(-40); });
+// (a page from before the apartment house took a flat of hers for one that had been torn down, on a phone where only the relay knew it was hers: nothing was paid
+//  back for it, so nothing is owed. It comes back to her)
+on("boot", () => { for (const id of Object.keys((S.gone && typeof S.gone === "object" && S.gone) || {})) { if (!isApt(id)) continue; const a = parse(id), l = S.log.filter(e => e && e.ev === "compensated" && e.id === id).pop(); delete S.gone[id]; if (!S.owned[id] && l && !l.n) registry.claim(id, { town: a.id.split(":")[0], lx: 9000 + a.floor, lz: a.unit, kind: "apartment", model: "apartment", rooms: a.front ? 3 : 2, label: a.front ? "three-room apartment" : "two-room apartment", address: a.address, paid: 0, price: 0, restored: true, via: "restored" }); } });
 on("town:enter", () => { SV.pollAt = -1e9; });

@@ -13,6 +13,7 @@
 //
 // The local registry is HER save (store("realestate").owned): ids are position-based house keys (market.js houseId).
 import { store, saveSoon } from "../../core/save.js";
+import { isApt, TOWN as APT_TOWN } from "../apartments/data.js";
 
 const S = store("realestate", { owned: {}, sold: [], spent: 0, earned: 0, bought: 0, bills: {}, mortgage: {}, rent: {}, days: {}, met: {}, decor: {}, log: [] });
 // (a hand-edited / old save: keep it sane)
@@ -20,6 +21,13 @@ for (const k of ["owned", "bills", "mortgage", "rent", "days", "met", "decor"]) 
 for (const k of ["sold", "log"]) if (!Array.isArray(S[k])) S[k] = [];
 for (const [id, h] of Object.entries(S.owned)) if (!h || typeof h !== "object" || typeof h.town !== "string") delete S.owned[id];
 
+// AN APARTMENT IN THE SAVE (features/apartments) says its town as "midwood 280": a page from before the apartment house looked every home of hers up among the
+// town's front doors, didn't find it there, and "bought it back" (the coins, the furniture, the relay's row, all gone). It asks by town, so it never finds
+// this one. In here the town is the town: only what is written down says the other thing.
+const ALIAS = APT_TOWN + " 280";
+/** Home `h` (id) as this page holds it: an apartment is written with the alias. */
+export function keep(id, h) { if (!h || !isApt(id)) return h; h.town = APT_TOWN; if (!h.toJSON) Object.defineProperty(h, "toJSON", { enumerable: false, configurable: true, value() { return Object.assign({}, this, { town: ALIAS }); } }); return h; }
+for (const [id, h] of Object.entries(S.owned)) keep(id, h);
 const listeners = new Set(), sources = new Set();
 function fire(ev) { for (const fn of [...listeners]) { try { fn(ev); } catch (e) { console.error("[realestate] registry listener", e); } } }
 
@@ -30,7 +38,7 @@ export const registry = {
         if (S.owned[id]) return { ok: false, why: "mine" };
         const other = this.ownerOf(id);
         if (other && !other.me) return { ok: false, why: "taken", by: other.name };
-        S.owned[id] = Object.assign({ since: Date.now() }, info);
+        S.owned[id] = keep(id, Object.assign({ since: Date.now() }, info));
         saveSoon();
         fire({ id, from: null, to: "me", why: info.via || "bought" });
         return { ok: true };

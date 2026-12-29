@@ -19,6 +19,6 @@ export function finalize(rec, paid, via = "cash", extra = null) {
     log({ ev: "bought", id: rec.id, n: paid, via });
     emit("stat", { id: "reBought", n: 1 }); emit("stat", { id: "reSpent", n: paid });
     emit("realestate:owner", { id: rec.id, from: null, to: "lulu", price: paid, why: via === "mortgage" ? "mortgage" : "bought", address: rec.address, town: rec.town });
-    H.banner(`🔑 <b>YOUR HOUSE!</b><small>${rec.address} · ${rec.label}${via === "mortgage" ? " · 🏦 mortgage" : ""}</small>`, 3200, { key: "re:bought", prio: 3 });
+    H.banner(`🔑 <b>YOUR ${rec.apt ? "APARTMENT" : "HOUSE"}!</b><small>${rec.address} · ${rec.label}${via === "mortgage" ? " · 🏦 mortgage" : ""}</small>`, 3200, { key: "re:bought", prio: 3 });
     return r;
 }

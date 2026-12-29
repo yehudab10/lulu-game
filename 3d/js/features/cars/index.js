@@ -25,6 +25,7 @@
 // ctx.cars { list(), where(key), atHome(key), leaveAt(key, rec), getIn(key), held(town), impounded(town), fromImpound(key),
 //            deliver(key), tow(key, why), frameOf(x, z, h), debug }
 // events cars:change { key, kind } · cars:getin { key } · cars:tow { key, why, town }
+import { groundOf } from "../apartments/data.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { SKINS, wearBody } from "../../car.js";
@@ -380,11 +381,11 @@ function post(msg, need, from = L.tuvia) {
     try { if (ctx.phone && ctx.phone.inbox) ctx.phone.inbox.post({ from, emoji: from === L.tuvia ? L.tuviaEmoji : "🔧", color: from === L.tuvia ? "#F9A825" : "#1565C0", msg, thread: from, need: !!need }); } catch (e) { /* no phone */ }
 }
 const daysSince = d => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(d || ""); if (!m) return 0; const t0 = new Date(+m[1], +m[2] - 1, +m[3]), n = new Date(); return Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - t0) / 864e5); };
-/** Parked by a house she owns (its door id "town:lx:lz"). */
+/** Parked by a house she owns (its door id "town:lx:lz"), or by the apartment house with her flat in it. */
 function byOwnedHome(r) {
     if (!r.town || !ctx.realestate || !ctx.realestate.owned) return false;
     try {
-        return ctx.realestate.owned().some(h => { const m = typeof h.id === "string" && /^([a-z]+):(-?[\d.]+):(-?[\d.]+)$/.exec(h.id); return !!m && m[1] === r.town && Math.hypot(+m[2] - r.lx, +m[3] - r.lz) < TUNE.atHouse; });
+        return ctx.realestate.owned().some(h => { const g = groundOf(h.id); if (g) return r.town === "midwood" && Math.hypot(g[0] - r.lx, g[1] - r.lz) < TUNE.atHouse; const m = typeof h.id === "string" && /^([a-z]+):(-?[\d.]+):(-?[\d.]+)$/.exec(h.id); return !!m && m[1] === r.town && Math.hypot(+m[2] - r.lx, +m[3] - r.lz) < TUNE.atHouse; });
     } catch (e) { return false; }
 }
 /** The impound a tow goes to: the town's own; off a town, the town whose exit is nearest on the loop. */

@@ -8,6 +8,7 @@
 //     a wall box by its door. A Tushla parked there (features/cars: left at that house, or her parked car by it) is full the
 //     next time she takes it. One charger; moving it to another of her homes costs HOME.move. Ima's house: no ("we're NOT
 //     drilling into my wall") — the extension-cord joke: a Tushla at Ima's trickles up to HOME.cord once a real day.
+import { groundOf } from "../apartments/data.js";
 import * as THREE from "three";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { saveSoon, wallet } from "../../core/save.js";
@@ -136,7 +137,7 @@ on("title", dropPosts);
 
 // ── the home charger ──
 const myHomes = () => { try { return ctx.realestate ? ctx.realestate.owned().filter(h => !h.lost) : []; } catch (e) { return []; } };
-const homeOf = h => { const [town, lx, lz] = String(h.id).split(":"); return { id: h.id, town, lx: +lx, lz: +lz, address: h.address || h.label || "your home" }; };
+const homeOf = h => { const [town, x0, z0] = String(h.id).split(":"), [lx, lz] = groundOf(h.id) || [x0, z0]; return { id: h.id, town, lx: +lx, lz: +lz, address: h.address || h.label || "your home" }; };
 /** Buy (or move) the home charger. → { ok, why?, home? } — `to`: a home id (default: the first she owns / the next one). */
 export function buyHome(to = null) {
     const homes = myHomes();

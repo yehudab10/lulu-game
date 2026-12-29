@@ -16,7 +16,7 @@ export function kit(name) {
 
 /**
  * Build `n` rooms in a row (centres at x = (i − (n − 1) / 2) · W). opts: { floors: [hex…], walls: [hex…], door: room index
- * of the front door, doorDx }. Sets rt.bounds / rt.cols / rt.spots.door. → { cx: [x…], doorX, box(), col(), put() }
+ * of the front door, doorDx, hole: { room, x, y, w, h } (an opening in that room's back wall: features/apartments' big window) }. Sets rt.bounds / rt.cols / rt.spots.door. → { cx: [x…], doorX, box(), col(), put() }
  */
 export function rooms(rt, n, opts = {}) {
     const M = (c, o = {}) => rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o)));
@@ -32,7 +32,9 @@ export function rooms(rt, n, opts = {}) {
     const trim = mat("#FFFFFF"), fl = [], bk = [];
     for (let i = 0; i < n; i++) {
         fl.push(box(W, 0.06, D, floors[i % floors.length], cx[i], -0.03, 0));
-        bk.push(box(W, WALL, 0.14, walls[i % walls.length], cx[i], WALL / 2, -D / 2 - 0.07));
+        const H = opts.hole && opts.hole.room === i ? opts.hole : null, wm = walls[i % walls.length], bzz = -D / 2 - 0.07;
+        if (!H) bk.push([box(W, WALL, 0.14, wm, cx[i], WALL / 2, bzz)]);
+        else { const a = H.x - H.w / 2, b = H.x + H.w / 2, x0 = cx[i] - W / 2, x1 = cx[i] + W / 2, y0 = H.y - H.h / 2, y1 = H.y + H.h / 2; bk.push([box(a - x0, WALL, 0.14, wm, (a + x0) / 2, WALL / 2, bzz), box(x1 - b, WALL, 0.14, wm, (x1 + b) / 2, WALL / 2, bzz), box(H.w, y0, 0.14, wm, H.x, y0 / 2, bzz), box(H.w, WALL - y1, 0.14, wm, H.x, (WALL + y1) / 2, bzz)]); }
         box(W, 0.12, 0.05, trim, cx[i], 0.06, -D / 2 + 0.03);
     }
     col("back", X0 - 1, X1 + 1, -D / 2 - 0.4, -D / 2 + 0.12);
@@ -71,7 +73,7 @@ export function rooms(rt, n, opts = {}) {
         return o;
     };
     /** Room i's back wall / every floor in another color (null = as it is). */
-    const look = (i, wall, floor) => { if (wall) bk[i].material = mat(wall); if (floor) for (const f of fl) f.material = mat(floor); };
+    const look = (i, wall, floor) => { if (wall) for (const o of bk[i]) o.material = mat(wall); if (floor) for (const f of fl) f.material = mat(floor); };
     return { cx, doorX, X0, X1, box, col, put, mat, door, look };      // (door: the front door's leaf — a staged shot from the front may take it out of the picture)
 }
 

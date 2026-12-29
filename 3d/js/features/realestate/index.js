@@ -51,7 +51,9 @@ import { layoutYard, clearYard, ownMailbox, yardCount } from "./yard.js";
 import { verdict, openCases } from "./court.js";
 import { COURT_LINES } from "./data.js";
 import { COUNCIL } from "./data.js";
-import { RENT_LINES, SELL_LINES } from "./data.js";
+import { RENT_LINES, SELL_LINES, COOP } from "./data.js";
+import * as FL from "./flats.js";
+const isApt = FL.isApt;
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -72,6 +74,7 @@ const W = { town: null, day: -1, listed: [], owned: [], t: 0, said: new Set(), b
 function ownedHere() {
     const out = [];
     for (const h of registry.listFor(townId())) {
+        if (isApt(h.id)) continue;          // (behind a door upstairs: features/apartments shows it)
         let rec = lookup(h.id);
         if (!rec) rec = migrate(h);
         if (rec) out.push(rec);
@@ -94,7 +97,7 @@ function migrate(h) {
 /** A house of hers that's GONE from this town: gone.js gives back what she put in. */
 function compensate() {
     if (!inTown() || !catalogue().length) return;
-    for (const h of registry.listFor(townId())) if (!lookup(h.id) && !migrate(h)) GONE.buyBack(h);
+    for (const h of registry.listFor(townId())) if (!isApt(h.id) && !lookup(h.id) && !migrate(h)) GONE.buyBack(h);
 }
 
 /** Rebuild the signs / mailboxes (cheap: a few matrices) when the town, the day or an owner changes. */
@@ -106,10 +109,10 @@ function refresh(force = false) {
     if (!force && W.town === townId() && W.day === d && W.rev === CAT.n) return;
     if (W.town !== townId()) compensate();
     W.town = townId(); W.day = d; W.rev = CAT.n;
-    W.listed = locked() ? [] : listings(d);
+    W.listed = locked() ? [] : listings(d).filter(r => !r.apt);          // (a flat's FOR SALE hangs on its door upstairs)
     const all = ownedHere();
     W.owned = all.filter(r => !held(r.id));
-    const others = locked() ? [] : registry.others().map(o => { const r = lookup(o.id); return r ? Object.assign({ who: o }, r) : null; }).filter(Boolean);
+    const others = locked() ? [] : registry.others().map(o => { const r = isApt(o.id) ? null : lookup(o.id); return r ? Object.assign({ who: o }, r) : null; }).filter(Boolean);
     W.friends = others.filter(r => !r.who.seized);
     W.seized = all.filter(r => held(r.id)).concat(others.filter(r => r.who.seized));
     // 🏡 the outside of her homes (and her friends' — what they placed there) — yard.js; the pink mailbox steps aside
@@ -196,6 +199,12 @@ async function contest(rec) {
     const ok = ctx.foot.script({ update(dt, P, F) { if (F.lulu) { F.lulu.face(rec.sign.x, rec.sign.z, dt, 8); F.lulu.update(dt, { walk: 0 }); } return !sc.done; }, abort() { sc.done = true; } });
     try {
         if (!ok) return;
+        await hearing(rec, sc);
+    } catch (e) { console.error("[realestate] contest", e); }
+    finally { sc.done = true; W.busy = false; }
+}
+/** The hearing over the phone, wherever she stands (the lawn, a hallway). */
+export async function hearing(rec, sc = { done: false }) {
         const ord = (SVR.SV.cfg && SVR.SV.cfg.ordinance) || "the Abandoned Kugel Ordinance";
         await say(COUNCIL.from, `${rec.address}: SEIZED under ${ord}. ${COUNCIL.fine}`, { emoji: "🏛️", color: "#455A64" });
         const i = await choose("⚖️ The court clerk (on the phone)", "Want to contest it? One hearing per house. The verdict is final. Mostly.", ["⚖️ Contest it", "✖ Not now"], { emoji: "⚖️" });
@@ -206,8 +215,6 @@ async function contest(rec) {
         const v = await verdict(rec.id);
         await say("THE JUDGE", v.line, { emoji: "👨‍⚖️", color: "#7E57C2" });
         if (!v.offline && !v.none) H.banner(v.won && !v.coins ? `⚖️ <b>CASE WON!</b><small>${rec.address} is yours again</small>` : `⚖️ <b>THE COURT HAS RULED</b><small>${v.coins ? `+${fmt(v.coins)} 💰` : ""}</small>`, 2800, { key: "re:court", prio: 3 });
-    } catch (e) { console.error("[realestate] contest", e); }
-    finally { sc.done = true; W.busy = false; }
 }
 
 // a FRIEND's front door (a 🎉 party's Free Roam): whose it is; join them inside when they're in
@@ -446,7 +453,7 @@ function moveOutStep() {
     if (st && registry.mine(st.key)) return "";
     if (!ctx.home || !ctx.home.setStartAt) return "";
     const mine = registry.listFor(null).filter(h => !h.seized && !h.lost);
-    if (mine.length) return `Last step: go inside your new house and pick "Start my days here".`;
+    if (mine.length) return `Last step: go inside your new ${mine.every(h => isApt(h.id)) ? "apartment" : "house"} and pick "Start my days here".`;
     if (S.met.viewed) return "Next: buy a starter home. The bank's mortgage desk only needs 10 % down for a first home.";
     if (S.met.office) return "Next: look inside a starter home. They're the cheapest ones in town.";
     return "Ready to move out of Ima's? Start at a realtor's office in town.";
@@ -495,6 +502,7 @@ async function myPlaces(rt, who, R) {
     const j = await chooseR(`${h.address}: worth ${fmt(q.value)} today.${q.bank ? ` You still owe the bank ${fmt(q.bank)}.` : ""}`, opts);
     if (j === 0) {
         if (tn) { RN.tenantOut(h.id); await sayR(RENT_LINES.out); }
+        else if (isApt(h.id)) await sayR(pick(COOP));
         else { const t = RN.findTenant(h.id); if (t) await sayR(RENT_LINES.found(t.name, h.address)); }
     } else if (j === 1) {
         // (features/bank: a lien stands → no selling, said plainly, with the way out in the same choose — golden rule 13)
@@ -506,7 +514,7 @@ async function myPlaces(rt, who, R) {
         }
         if (q.short > 0) await sayR(`The sale doesn't cover the bank's loan — ${fmt(q.short)} short. Sign and that comes from your account or your pocket; or keep it. Your call, sweetheart.`);
         await sayR(SELL_LINES.ask);
-        await sayR(SELL_LINES.rule);
+        await sayR(h.gift ? "For that one the building pays you what you paid. One coin. My fee on one coin is a very small piece of a coin. Forget the fee." : SELL_LINES.rule);
         if (rt.disposed) return;
         const c = await chooseR(`Sell ${h.address}? ${fmt(q.value)} − my ${fmt(q.fee)}${q.bank ? ` − the bank's ${fmt(q.bank)}` : ""} = ${fmt(q.net)} for you.`, [`✍️ Sell — +${fmt(q.net)} 💰`, "✖ No, I'll keep it"]);
         if (c !== 0 || rt.disposed) return;
@@ -540,7 +548,7 @@ function refundLost(id, by) {
     log({ ev: "doubleBooked", id, n: back, via: "server" });
     saveSoon();
     emit("realestate:owner", { id, from: "lulu", to: null, price: back, why: "doubleBooked", address: h.address, town: h.town });
-    text(`OY. ${by || "Someone"} signed for ${h.address} before your paperwork reached the registry. Double-booked! Every coin's back — ${fmt(back)}. Come see me, I'll find you something BETTER. 💕`, h.town);
+    if (back || !isApt(id)) text(`OY. ${by || "Someone"} signed for ${h.address} before your paperwork reached the registry. Double-booked! Every coin's back — ${fmt(back)}. Come see me, I'll find you something BETTER. 💕`, h.town);
     return back;
 }
 
@@ -628,7 +636,12 @@ hook("hud", dt => {
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.realestate = {
-    lettersOf, nameHome: nameHouse,
+    lettersOf, nameHome: nameHouse, hearing,
+    /** 🏢 (features/apartments) the flats of the apartment house: records, floors, what is for sale (flats.js). */
+    flats: FL,
+    /** Into a flat from its hallway: the room is told whose it is, and everybody who listens for a home's door hears it (hiding, the stash). mode: "owner" | "viewing" | "visit" */
+    flatIn(rec, mode, owner = null) { if (mode === "owner" && ctx.late && ctx.late.door && ctx.late.door("home")) return false; nameHouse(rec, mode, owner); emit("realestate:enter", { id: rec.id, mode }); if (mode === "viewing") { stat("reViewings"); emit("realestate:view", { id: rec.id }); } if (mode === "owner") S.met.visits = (S.met.visits || 0) + 1; return true; },
+    held, locked, friendInside: id => friendInside({ id }), pinHome: id => pinRec(lookup(id)),
     /** The registry (claim / release / ownerOf / listFor / onChange / addSource) — see registry.js. */
     registry,
     /** Her homes everywhere: [{ id, town, address, kind, label, paid, day, … }]. */

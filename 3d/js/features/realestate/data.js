@@ -125,6 +125,11 @@ export const YARD = {
 // ── the patter ───────────────────────────────────────────────────────────
 /** What a realtor says about a home of each size (she oversells). "Cozy" means tiny. */
 export const PITCH = {
+    apartment: [
+        "An apartment! No lawn, no roof, no gutters. Something breaks, you call the super. He doesn't come. But you CALLED.",
+        "It has an elevator! I say that first, because by the time we're upstairs you'll have opinions about it.",
+        "Your own door, on your own floor. The lobby you share. The smells you share. The rest is all yours.",
+    ],
     rowhouse: [
         "Cozy! It's COZY. You can reach the fridge from the bed. That's called efficiency.",
         "Intimate. Charming. Compact. Those are three words for small, and I'm using all of them.",
@@ -217,6 +222,7 @@ export const SOLD = [
 ];
 /** Her own house: Lulu's lines at the door / inside. */
 export const MINE = {
+    flat: ["It echoes. All of it. That's how you know it's mine.", "I can see the whole Parkway from here. It can't see me.", "Somebody upstairs is moving a couch. Somebody upstairs is ALWAYS moving a couch."],
     door: ["My house. MY house. I'm never going to get tired of saying that.", "Home sweet second home. 🏠", "Hi house! It's me! Your owner!"],
     inside: ["It echoes! Because it's MINE and EMPTY. I love it.", "This is where the couch goes. When I have a couch.", "I could get a cat. I'm not going to. But I COULD."],
 };
@@ -292,6 +298,8 @@ export const RENT_LINES = {
     empty: "📬 No rent yet — tenants pay once a day you play, into this mailbox.",
     out: "Done — the tenant's packing. They'll miss you. They'll miss the mini-goat more.",
 };
+/** The apartment house is a co-op: no renting out, ever. The realtor says it, in one breath. */
+export const COOP = ["Rent it out? Not in that building, sweetheart. The board has to meet the tenant first. The board hasn't met anybody since 1987.", "I asked the board once if somebody could rent. They sent me a letter. It was just the word NO, signed by eleven people."];
 export const SELL_LINES = {
     ask: "Selling? Already? Okay. I'll find a buyer. I ALWAYS find a buyer. It's a gift. And a curse.",
     done: [

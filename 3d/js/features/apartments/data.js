@@ -15,11 +15,11 @@ export const HOUSE = { name: "THE PARKWAY ARMS", short: "The Parkway Arms", numb
 export const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M"];
 export const FRONT = 6, UNITS = LETTERS.length;
 /** The floors people live on. The lobby is 1. There is no 13: the elevator goes past something, and nobody asks. MORE FLOORS = a bigger `top` here
- *  (or by themselves, when every apartment is taken: floors.js › floorsNow). */
+ *  (or by themselves, when every apartment is taken: ../realestate/flats.js › topNow). */
 export const FLOORS = { first: 2, top: 16, skip: [13], max: 98 };
-/** Somebody else's: the floor over the last one. One door, never for sale. */
 /** The lobby, as a floor number. */
 export const LOBBYF = 1;
+/** Somebody else's: the floor over the last one, however many there are. One door, never for sale. */
 export const PENTHOUSE = { id: "ph", label: "PH" };
 /** Prices: [first floor, one floor more, rounding]. The cheapest house in town is 5,050. */
 export const PRICE = { back: [2400, 130], front: [5200, 300], round: 50 };
@@ -40,6 +40,9 @@ export function parse(id) {
     return { id: idOf(floor, unit), floor, unit, letter, front: unit <= FRONT, label: floor + letter, address: `${HOUSE.address}, ${floor}${letter}` };
 }
 export const isApt = id => !!parse(id);
+/** Where the building's door is in Midwood's own metres (test `apartments` holds it to the town), for whoever asks where on the ground a home is: an apartment's id is no place. → [x, z] | null */
+export const AT = [-227.4, 201.8];
+export const groundOf = id => (isApt(id) ? AT : null);
 export function priceOf(a) { const [p, k] = a.front ? PRICE.front : PRICE.back; return Math.round((p + k * storey(a.floor)) / PRICE.round) * PRICE.round; }
 /** "14C" → "Fourteen C" (the super says it like that). */
 const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];

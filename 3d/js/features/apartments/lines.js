@@ -14,6 +14,11 @@ export const SUPER = {
     ],
     shabbos: ["Good Shabbos. The elevator goes by itself today. It stops everywhere. So does Mrs. Adler.", "Good Shabbos. No keys, no mail, no boiler. If it bangs, it bangs."],
     key: a => `${a}.`,
+    /** Once, in passing: the apartment she has is another one now (gift.js). */
+    renum: a => `They changed the numbers on the doors. The board voted. You're ${a} now. Same key.`,
+    cheap: (label, n) => [`${label} is empty. ${n} coins. That's the cheapest door in Midwood, and it comes with me.`, `You need a place? ${label}. ${n}. The realtor will tell you it's cozy. It's small. It's fine.`],
+    growing: ["They're adding a floor. Everybody's in, so the building got taller. The crane is on the roof. Don't tell the elevator yet.", "You hear that? That's the new floor. The board voted for a floor or a garden. Mrs. Adler counted the votes."],
+    backAsk: "You gave me the key back. It's still on the board. You want it? One coin.", backYes: "🔑 Yes. One coin", backNo: "✖ Not now", backPoor: "You don't have one coin? Come back with one coin. I'll wait. I'm the super.",
 };
 /** Who rides along: a figure, its colors, one line. Not every ride. */
 export const RIDERS = [
@@ -28,4 +33,11 @@ export const LULU = {
     closet: ["Mops."],
     knock: ["Nobody home. Or they're standing very still.", "I hear a TV. The TV hears me too.", "Somebody said \"Shh.\" That's not nobody."],
     here: "I'm already here.",
+    mail: ["Not my box. It has somebody's coupon in it. A good coupon.", "A hundred and sixty-eight little doors. Somebody has a key to one of these and doesn't know it."],
+    mine: ["Empty. My own box, and it's empty. I love it.", "A menu, a menu, a menu, and a letter for the man before me. He also got menus."],
+    theirs: n => [`${n} lives here. Nobody's home. Nice mat.`, `${n}'s door. I'll wave at the peephole.`],
+    sold: ["It doesn't say FOR SALE. That's how you know they're home.", "Somebody lives here. I can hear them not opening."],
+
 };
+/** What a floor smells like: she says it the first time she gets off there. */
+export const SMELL = ["Soup. Definitely soup.", "It smells like a new carpet and an old argument.", "Somebody's frying onions. I love this floor.", "This floor smells like floor.", "Mothballs. And under the mothballs, more mothballs.", "Cinnamon! Who has cinnamon? I need to know their name.", "It smells like somebody painted a cat.", "Fish. It's Thursday somewhere.", "Laundry. Clean laundry. I'm going to stand here for a minute.", "Coffee. Strong coffee. A lawyer lives here."];

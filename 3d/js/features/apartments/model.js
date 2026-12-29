@@ -24,11 +24,17 @@ export function bag() {
         into(G) { for (const [m, l] of L) { const o = new THREE.Mesh(mergeGeometries(l, false), m); o.name = "Apt_" + m.name; G.add(o); } return G; },
     };
 }
-const COLS = Array.from({ length: 12 }, (_, i) => -10.45 + i * 1.9), SIDES = [-5.2, -1.8, 1.8, 5.2];
+/** What is behind the front door's glass, day and night: the lobby (its far wall, two lamps, the elevator, the red runner), a warm light after dark. Not a shop's window: a shop's
+ *  has shelves in it. Flat panes, one just before the other: the town keeps a building's colors, not its pictures. */
+function lobbyPane(B, z) {
+    const wall = mat("LampGlowLobby", "#D8B987"), lamp = mat("Globe", "#FFF1CC"), low = mat("AptLobbyWood", "#7A5334"), floor = mat("AptLobbyFloor", "#9A8A6C"), run = mat("AptRunner", "#7C2430"), lift = mat("AptBrass", "#C9A24A"), dark = mat("AptLobbyDark", "#6E5320"), at = k => z + k * 0.006;
+    for (const s of [-1, 1]) { const x = s * 0.66; B.pane(wall, 1.22, 1.32, x, 1.94, at(0)); B.pane(low, 1.22, 0.42, x, 1.07, at(0)); B.pane(floor, 1.22, 0.56, x, 0.58, at(0)); B.pane(lift, 0.46, 0.92, s * 0.28, 1.32, at(1)); B.pane(dark, 0.34, 0.84, s * 0.24, 1.29, at(2)); B.pane(run, 0.36, 0.56, s * 0.23, 0.58, at(1)); B.box(lamp, 0.2, 0.2, 0.02, s * 0.9, 2.16, at(2)); B.pane(low, 0.05, 1.32, s * 1.22, 1.94, at(1)); }
+}
+export const COLS = Array.from({ length: 12 }, (_, i) => -10.45 + i * 1.9), SIDES = [-5.2, -1.8, 1.8, 5.2];
 function build() {
     const G = new THREE.Group(); G.name = "ParkwayArms"; const B = bag(), { hw, hd, base } = SIZE;
     const wall = mat("Walls", "#AD6049"), stone = mat("Limestone", "#D9CFBC"), win = mat("Window", "#8FB8CC", { roughness: 0.3 }), iron = mat("Iron", "#2C3033"),
-        glass = mat("ShopWindow", "#9DB9C4", { roughness: 0.2 }), globe = mat("Globe", "#FFF1CC"), awn = mat("Canopy", "#1B4A35"), brass = mat("AptBrass", "#C9A24A"), ac = mat("ACUnit", "#D5D8DA"), wood = mat("TankWood", "#6D4C41"), cone = mat("TankRoof", "#3E2723"), tar = mat("AptTar", "#5C5A57");
+        globe = mat("Globe", "#FFF1CC"), awn = mat("Canopy", "#1B4A35"), brass = mat("AptBrass", "#C9A24A"), ac = mat("ACUnit", "#D5D8DA"), wood = mat("TankWood", "#6D4C41"), cone = mat("TankRoof", "#3E2723"), tar = mat("AptTar", "#5C5A57");
     const F = floorList(), H = roofOf(F.length), up = SIZE.sill + SIZE.win[1] / 2;
     // the body: brick over a limestone foot; brick piers that run all the way up; a stone course every few floors
     B.box(wall, hw * 2, H, hd * 2, 0, H / 2, 0); B.box(stone, hw * 2 + 0.2, base - 0.5, hd * 2 + 0.2, 0, (base - 0.5) / 2, 0); B.box(stone, hw * 2 + 0.5, 0.28, hd * 2 + 0.5, 0, base - 0.4, 0);
@@ -50,7 +56,7 @@ function build() {
     // the fire escape: a landing a floor, its rail, the ladder down
     for (const f of F.slice(1)) { const y = heightOf(f) + 0.35, z = hd + 0.62, x = 7.6, s = storey(f) % 2 ? 1 : -1; B.box(iron, 4.3, 0.07, 1.0, x, y, z); B.box(iron, 4.3, 0.05, 0.05, x, y + 0.85, z + 0.48); for (const e of [-1, 0, 1]) B.box(iron, 0.05, 0.85, 0.05, x + e * 2.1, y + 0.43, z + 0.48); B.box(iron, 0.42, 3.0, 0.05, x + s * 0.4, y - 1.4, z - 0.1, 0, s * 0.45); }
     // the door: brass and glass, two lamps, the awning on its posts over a runner
-    B.box(stone, 5.0, 3.5, 0.4, 0, 1.75, hd + 0.2); B.box(brass, 2.9, 2.75, 0.1, 0, 1.4, hd + 0.42); for (const s of [-1, 1]) { B.pane(glass, 1.22, 2.3, s * 0.66, 1.45, hd + 0.49); B.box(brass, 0.05, 0.7, 0.08, s * 0.13, 1.3, hd + 0.54); B.box(iron, 0.12, 0.12, 0.3, s * 2.0, 2.3, hd + 0.52); B.box(globe, 0.28, 0.4, 0.28, s * 2.0, 2.55, hd + 0.62); }
+    B.box(stone, 5.0, 3.5, 0.4, 0, 1.75, hd + 0.2); B.box(brass, 2.9, 2.75, 0.1, 0, 1.4, hd + 0.42); lobbyPane(B, hd + 0.48); for (const s of [-1, 1]) { B.box(brass, 0.05, 0.7, 0.08, s * 0.13, 1.3, hd + 0.54); B.box(iron, 0.12, 0.12, 0.3, s * 2.0, 2.3, hd + 0.52); B.box(globe, 0.28, 0.4, 0.28, s * 2.0, 2.55, hd + 0.62); }
     B.box(awn, 3.6, 0.12, 2.9, 0, 3.42, hd + 1.7, 0.05); B.box(awn, 3.6, 0.62, 0.08, 0, 3.1, hd + 3.12); for (const s of [-1, 1]) { B.box(awn, 0.08, 0.4, 2.8, s * 1.78, 3.2, hd + 1.7); B.box(brass, 0.08, 3.0, 0.08, s * 1.7, 1.5, hd + 3.0); }
     B.box(mat("AptRunner", "#7C2430"), 2.2, 0.03, 3.2, 0, 0.03, hd + 1.9);
     // the roof: the elevator's shed, the water tower, and the penthouse with its hedge
