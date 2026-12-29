@@ -6,8 +6,6 @@ import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
-import { makeSet } from "../../core/sets.js";
-import { gfx } from "../../core/quality.js";
 import { tone, noise } from "../interiors/fx.js";
 import { ensureModels, models, registerModels, cloneWithColors } from "../../models.js";
 import { SKINS } from "../../car.js";
@@ -19,12 +17,12 @@ import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import { pick } from "./purse.js";
 import { makePurse } from "./rows.js";
-import { NOISE, END } from "./storm.js";
 import { ears, fetchHome } from "./ears.js";
+import { makeStreet, pic, KERB, FAR, WALL } from "./block.js";
 
 registerModels({ smTree: "tree_round", smHydrant: "parking_hydrant" });
 /** The street's lines: the kerbs, the middle of her window (z), its wall (x) · where the car stops · the coins: from z, one every so many metres. */
-export const ST = { kerb: -3.0, far: 4.6, win: 56, wall: -4.05, stop: 57.12, at: -2.1, start: 1.6, row: [12, 3.7], step: [-3.7, 0.72, 52.95] };
+export const ST = { kerb: KERB, far: FAR, win: 56, wall: WALL, stop: 57.12, at: -2.1, start: 1.6, row: [12, 3.7], step: [-3.7, 0.72, 52.95] };
 /** Metres a second: rolling by itself, with the gas; how near a coin has to be; seconds: until Bubbe comes out (ch1.js), how long the dish can be taken out of her hands; Bubbe in slippers; one pull at the dish while she talks. */
 export const RIDE = { roll: 4.6, gas: 9, reach: 1.45, grab: 4.2, slippers: 3.9, away: 2.3, tug: 1.25 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
@@ -32,7 +30,6 @@ let N = null;
 export const dish = { get on() { return !!N; }, get st() { return N; } };
 export const need = () => (fetchHome(), Promise.all([ensureModels(["bubbeHouse", "smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "lulu"]), F.bubbeReady(), F.luluReady()]));
 
-function pic(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 /** The dish itself: glass, empty; or full, under foil, with a strip of tape on it. */
 function theDish(set, full) {
     const g = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: "#dbe9ee", roughness: 0.12, transparent: true, opacity: full ? 0.9 : 0.72 }); for (const [w, h, d, x, y, z] of [[0.4, 0.02, 0.27, 0, 0, 0], [0.4, 0.08, 0.015, 0, 0.04, 0.13], [0.4, 0.08, 0.015, 0, 0.04, -0.13], [0.015, 0.08, 0.27, 0.2, 0.04, 0], [0.015, 0.08, 0.27, -0.2, 0.04, 0], [0.05, 0.02, 0.12, 0.22, 0.075, 0], [0.05, 0.02, 0.12, -0.22, 0.075, 0]]) g.add(P.box(w, h, d, glass, x, y, z));
@@ -41,20 +38,7 @@ function theDish(set, full) {
 }
 
 function makePlace() {
-    const low = gfx.tier === "low", set = makeSet({ light: "day", sky: "#c9bfae", shadows: !low }), cam = set.camera; cam.near = 0.08; cam.far = 700; const U = { uT: { value: 0 } }, own = m => { m.traverse(o => { if (o.isMesh) set.own(o.geometry, ...[].concat(o.material)); }); return m; };
-    set.scene.userData.vignette = false; set.hemi.color.set("#dfe6f2"); set.hemi.groundColor.set("#8a7a66"); set.hemi.intensity = 1.05; set.sun.color.set("#ffdba6"); set.sun.intensity = 2.5; set.scene.fog = new THREE.Fog("#c3b9ad", 60, 230); if (set.sun.shadow) Object.assign(set.sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 60 }), set.sun.shadow.bias = -0.0012, set.sun.shadow.normalBias = 0.05;
-    // the sky: clear behind her, a dark bank where she's going
-    const sky = own(new THREE.Mesh(new THREE.SphereGeometry(480, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, defines: { OCT: low ? 3 : 4 }, vertexShader: "varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec3 vP;uniform float uT;
-${NOISE}
-void main(){vec3 d=normalize(vP);float up=max(d.y,0.);vec2 q=d.xz/(up+.3);vec3 c=mix(vec3(.86,.70,.50),vec3(.30,.47,.72),smoothstep(0.,.55,up));float n=fbm(q*1.6+vec2(0.,-uT*.012)),b=smoothstep(.42,.72,n+.32*smoothstep(-.1,.9,d.z)-up*.35);vec3 k=mix(vec3(.80,.70,.62),vec3(.20,.23,.31),smoothstep(-.3,.8,d.z));k*=.8+.5*vn(q*4.+3.);c=mix(c,k,b*.93);c=mix(c,vec3(.55,.49,.44),smoothstep(.10,0.,up)*.6);gl_FragColor=vec4(c,1.);${END}}` }))); sky.renderOrder = -5; set.scene.add(sky);
-    // the ground: asphalt with its patches, two kerbs, pavement in slabs, front yards
-    const ground = new THREE.Group(); set.scene.add(ground); const slab = (x0, x1, z0, z1, y, map, ru, rv, col = "#ffffff") => { const m = own(new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: col, map, roughness: 0.95 }))); if (map) { map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(ru, rv); set.own(map); } m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; ground.add(m); return m; };
-    slab(ST.kerb, ST.far, -30, 170, 0, pic(256, 512, (x, w, h) => { x.fillStyle = "#6d6c6b"; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { x.fillStyle = i % 2 ? "rgba(255,250,240,.07)" : "rgba(20,20,24,.10)"; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } x.fillStyle = "rgba(52,52,55,.6)"; x.fillRect(150, 60, 66, 130); x.fillStyle = "rgba(125,122,116,.45)"; x.fillRect(28, 300, 80, 60); x.strokeStyle = "rgba(38,38,42,.7)"; x.lineWidth = 2; for (const [a, b, c, d, e, f] of [[20, 0, 70, 140, 40, 260], [40, 260, 10, 380, 52, 512], [180, 190, 230, 300, 200, 420]]) { x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(c, d, e, f); x.stroke(); } }), 1, 14);
-    const pave = () => pic(128, 128, (x, w, h) => { x.fillStyle = "#c2bbae"; x.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { x.fillStyle = i % 2 ? "rgba(255,255,255,.12)" : "rgba(70,60,50,.09)"; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } x.fillStyle = "#918a7e"; x.fillRect(0, 0, w, 3); x.fillRect(0, 0, 3, h); });
-    slab(ST.wall - 0.6, ST.kerb - 0.12, -30, 170, 0.12, pave(), 1, 130); slab(ST.far + 0.12, ST.far + 2.0, -30, 170, 0.12, pave(), 1, 110); const grass = () => pic(128, 128, (x, w, h) => { x.fillStyle = "#6f9150"; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = ["rgba(150,176,90,.35)", "rgba(52,84,40,.35)"][i % 2]; x.fillRect(Math.random() * w, Math.random() * h, 2, 4); } }); slab(-50, ST.wall - 0.6, -30, 170, 0.1, grass(), 20, 60); slab(ST.far + 2.0, 50, -30, 170, 0.1, grass(), 20, 60); slab(-240, 240, -260, 400, -0.06, null, 1, 1, "#7f8a66");
-    const root = new THREE.Group(); set.scene.add(root); const bx = (...a) => { const o = P.box(...a); root.add(o); return o; }; bx(0.14, 0.16, 200, "#aaa396", ST.kerb - 0.06, 0.055, 70); bx(0.14, 0.16, 200, "#aaa396", ST.far + 0.06, 0.055, 70);
-    // everything there's more than one of
-    const many = (key, at, tint, paint = "Walls") => { const src = models[key]; if (!src || !at.length) return; src.updateMatrixWorld(true); const inv = src.matrixWorld.clone().invert(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), c = new THREE.Color(); src.traverse(o => { if (!o.isMesh) return; const rel = inv.clone().multiply(o.matrixWorld), mat = set.own(o.material.clone()); if (tint && mat.name === paint) mat.color.set("#ffffff"); const I = new THREE.InstancedMesh(o.geometry, mat, at.length); at.forEach(([x, z, r, k = 1, y = 0], i) => { I.setMatrixAt(i, m4.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, r), s.setScalar(k)).multiply(rel)); if (tint && mat.name === paint) I.setColorAt(i, c.set(tint[i % tint.length])); }); I.frustumCulled = false; I.castShadow = !low && /smTree|smVan|smSedan/.test(key); I.receiveShadow = true; set.own(I); set.scene.add(I); }); };
+    const { low, set, cam, U, own, sky, root, bx, many } = makeStreet();
     const hs = [], rs = [], R = Math.PI / 2; for (const [i, z] of [[0, -14], [1, 3], [2, 20.5], [3, 37]]) (i % 2 ? rs : hs).push([ST.wall - 9.2, z, R]); for (let i = 0; i < 6; i++) (i % 2 ? hs : rs).push([ST.wall - 9.4, 79 + i * 16.6, R]); for (let i = 0; i < 11; i++) (i % 3 === 1 ? hs : rs).push([ST.far + 11, -18 + i * 16.6, -R]); many("smHouse", hs, ["#e9dcc4", "#d8c3a8", "#cdd6d8"]); many("smRow", rs, ["#c98a6c", "#d9b48c", "#b87a62", "#d2c4ae"]);
     many("smTree", [[-3.75, 6.5, 0, 1.15], [-3.75, 24, 2, 1.25], [-3.75, 40, 4, 1.1], [-6.6, 74, 1, 1.2], [-6.4, 92, 3, 1.2], [-6.4, 112, 5, 1.2], ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [ST.far + 1.0, 2 + i * 17.5, i * 1.7, 1.15 + (i % 3) * 0.1])], ["#7f9a4a", "#8aa04c", "#a89a48", "#7a944a"], "Leaves"); many("smLamp", [[ST.far + 0.6, 12, -R], [ST.far + 0.6, 44, -R], [ST.far + 0.6, 78, -R], [ST.far + 0.6, 112, -R]]);
     const pk = [[], []]; for (let i = 0; i < 15; i++) if (i % 6 !== 4) pk[i % 2].push([ST.far - 1.1, -6 + i * 7.1, i % 5 === 3 ? Math.PI : 0]); const PAINT = ["#8fa3b0", "#7a3b36", "#d7d9dc", "#3f5a78", "#b9ab8b"]; many("smVan", pk[0], PAINT, "Paint"); many("smSedan", pk[1], PAINT, "Paint"); many("smHydrant", [[ST.kerb - 0.4, 33.5, R]]);

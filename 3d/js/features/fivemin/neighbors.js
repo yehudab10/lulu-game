@@ -20,7 +20,7 @@ export function lulu() {
     const wear = L.wear.bind(L); let bare = false, had = !!(L.on && L.on.shades); L.wear = w => { if ("shades" in w) { had = w.shades; if (bare) w = { ...w, shades: false }; } return wear(w); };
     /** The sunglasses in her hair: off, on. `.shades`: whether she has any there at all (not with every hair, not under a hat). */
     L.glasses = on => { bare = !on; wear({ shades: on && had }); return L; }; Object.defineProperty(L, "shades", { get: () => had });
-    L.def.moods.fed = { smile: 0.42, sad: 0.8, browL: 0.45, browR: 0.45, head: [0.02, 0, 0.07] };          // (dead tired, and it's hot soup)
+    L.def.moods.late = { heavy: 0.42, sad: 0.95, browL: 0.3, browR: 0.3, head: [0.03, 0, 0.05] }; L.def.moods.fed = { smile: 0.42, sad: 0.8, browL: 0.45, browR: 0.45, head: [0.02, 0, 0.07] };          // (dead tired, and it's hot soup)
     L.telephone = on => { if (tel && !on && !L.sitting) L.pose("stand", 0.5); tel = on; }; L.barefoot = on => { socks = on; }; L.shoeColor = () => (L.doll && L.doll.look ? L.doll.look.pal[5] : "#E91E63"); return L;
 }
 /** Behind the wheel of a car that's only standing there for the picture (a copy of the game's: its little driver isn't drawn). */
