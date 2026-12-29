@@ -102,7 +102,7 @@ function place(f) {
     if (f.car) carAt(f.car.s, f.car.d != null ? f.car.d : -1.9, f.car.dir || -1); if (f.park) carAt(AT.park, 12.4);
     setState("playing"); if (ctx.cam) ctx.cam.snap();
 }
-const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson"]); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
+const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson"]); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** A beat out of nothing: where, which sky, who and what. */
 export async function setup(f) {
     const mine = W.run; await cast(); if (W.run !== mine) return;      // (she went back to the title meanwhile)

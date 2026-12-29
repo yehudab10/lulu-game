@@ -49,7 +49,7 @@ col+=lamp*wet*(thread*(.5+film*.9)+.10*r2+.05)*vec3(.86,1.,.95);col+=(vec3(.03,.
 else{float side=step(0.,vD),g=fbm(vec2(vS*.55,vD*.8)),bl=vn(vec2(vS*7.,vD*2.4))*vn(vec2(vS*2.2-uT*2.6*(.4+uGust),vD*.8));vec3 grass=mix(vec3(.014,.017,.015),vec3(.052,.050,.036),g*g*1.1+bl*.55),rock=vec3(.035,.038,.046)*(.6+g);col=mix(grass,rock,side);col*=(.40+lamp*3.8+uFlash*vec3(1.6,1.9,3.0)*(.25+g*1.2));col+=side*(film*.8+.25)*thread*(lamp*.6+uFlash*.3);}
 col+=(lip*(.4+n*.8)+film*.10*r2)*(vec3(.10,.125,.16)+lamp*vec3(.75,.95,.85)+uFlash*vec3(.5,.6,.85));
 float mist=smoothstep(.62,.95,vn(vec2(vS*.22-uT*.6,vD*.16+uT*(1.6+uGust*3.))))*(.25+uGust)*(1.-smoothstep(9.,30.,-vD));col+=mist*(lamp*vec3(.4,.46,.46)+vec3(.012,.016,.022)+uFlash*.05);
-vec2 b=vW.xz-uCar.xy;float bk=-dot(b,uCar.zw)-1.5,sd=abs(dot(b,vec2(-uCar.w,uCar.z)))-.6;col+=road*vec3(.30,.014,.010)*exp(-sd*sd*5.)*smoothstep(0.,1.1,bk)*exp(-max(bk,0.)*.55)*(.15+wet*.6);
+vec2 b=vW.xz-uCar.xy;float bk=-dot(b,uCar.zw)-1.5,sd=abs(dot(b,vec2(-uCar.w,uCar.z)))-.6;col+=road*vec3(.21,.010,.007)*exp(-sd*sd*5.)*smoothstep(0.,1.1,bk)*exp(-max(bk,0.)*.95)*(.15+wet*.6);
 col=mix(col,vec3(.018,.027,.046)+uFlash*vec3(.10,.135,.26),smoothstep(70.,330.,d)*.92);gl_FragColor=vec4(col,1.);${END}}` })), root); land.frustumCulled = false;
 
     // ── the sea ──

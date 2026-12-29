@@ -70,6 +70,7 @@ A chapter is a list of beats. Every spoken line is in one lines file, so words c
 | The player lays coins | town coins are data | small to medium |
 | Bulb on the trunk, straps, the car swings late | places on the car yes | medium |
 | The lighthouse from outside: rope, window, wave, lightning, the bulb, once round (`setpieces.md` 1 and 2) | a stage of its own (`storm.js`), built | **medium: most of chapter 1's work** |
+| The road that night (1.5) | the regular highway's line and car, everything round them its own (`nightroad.js`), with the storm's sky, rain, lightning and wind from `storm.js`; built | medium, done |
 | City Hall at night | hall, clerk, benches | medium |
 | Somebody walks beside Lulu through town | no | medium; fine for a block, shaky across Midwood |
 | Curtains close down a street | no, the houses are one merged mesh | medium, for one street |

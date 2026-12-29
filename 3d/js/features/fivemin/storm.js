@@ -9,8 +9,10 @@ import { SKINS } from "../../car.js";
 import { synth } from "../interiors/fx.js";
 import * as P from "./props.js";
 
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
 export const DIM = { gallery: 24.6, pivot: 26.5, px: 5.1, sea: -1.7, car: [14, 27.6], her: [11.9, 25.4], out: [-23, 33.6], segs: 26, townA: Math.PI, townW: 0.44 };
+/** The road round the bay, on a low bank in the water: how far out, from which angle to which (it goes on into Midwood), where the tree lies and where the minivan stands in front of it. */
+export const BAY = { r: 74, from: -1.62, to: -3.2, under: -1.98, tree: -2.08, van: -2.25 };
 /** How thick the tower is at height y. */
 export const wallR = y => 3.3 - Math.max(0, Math.min(8, (y - 1.2) / 2.85)) * 0.16;
 export const END = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
@@ -37,7 +39,7 @@ export function rainOf(add, shader, low, light) {
     const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rp, 3)); rg.setAttribute("e", new THREE.BufferAttribute(re, 1));
     const rain = add(new THREE.LineSegments(rg, shader({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: "attribute float e;uniform vec3 uCam,uWind,uFall;varying float a;varying vec3 vW;void main(){vec3 p=mod(position+uFall-uCam,40.)-20.+uCam-uWind*e*.034;vW=p;a=(1.-e*.8)*smoothstep(1.2,3.5,length(p-uCam));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}", fragmentShader: `varying float a;varying vec3 vW;uniform float uFlash;
 ${light}
-void main(){float b=lightAt(vW);gl_FragColor=vec4((vec3(.10,.13,.19)+uFlash*vec3(.3,.36,.5)+b*vec3(1.1,1.05,.9))*a,1.);${END}}` })));
+void main(){float b=min(lightAt(vW),.85);gl_FragColor=vec4((vec3(.10,.13,.19)+uFlash*vec3(.3,.36,.5)+b*vec3(1.1,1.05,.9))*a,1.);${END}}` })));
     rain.frustumCulled = false; rain.renderOrder = 4; return rain;
 }
 export function boltOf(set) {
@@ -72,7 +74,7 @@ export function makeStorm() {
     const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); sg.setIndex(ix);
     const sea = add(new THREE.Mesh(sg, shader({ side: THREE.DoubleSide, vertexShader: `uniform float uT;varying vec3 vW,vN;varying float vH;
 vec3 wv(vec2 p,vec2 d,float l,float a,float s){float k=6.2832/l,f=k*(dot(d,p)-s*uT),S=sin(f),e=exp(S-1.);return vec3(e*a*2.,a*2.*e*cos(f)*k*d);}
-void main(){vec2 p=position.xz;float deep=smoothstep(6.,75.,-p.y);float amp=mix(.09,1.,deep)*(1.-smoothstep(300.,420.,length(p))*.75);
+void main(){vec2 p=position.xz;float deep=smoothstep(6.,75.,-p.y);float rr=length(p),aa=atan(p.y,p.x);float amp=mix(.09,1.,deep)*(1.-smoothstep(300.,420.,rr)*.75);amp*=1.-.9*(1.-smoothstep(12.,44.,abs(rr-${BAY.r.toFixed(1)})))*smoothstep(${(BAY.to-.25).toFixed(2)},${BAY.to.toFixed(2)},aa)*(1.-smoothstep(${BAY.from.toFixed(2)},${(BAY.from+.22).toFixed(2)},aa));
 vec3 w=wv(p,normalize(vec2(.22,1.)),78.,3.7,9.5)+wv(p,normalize(vec2(-.35,1.)),47.,2.1,8.)+wv(p,normalize(vec2(.6,1.)),27.,1.1,6.4)+wv(p,normalize(vec2(-.1,1.)),13.,.42,4.6);
 w*=amp;vH=w.x/max(amp,.2);vN=normalize(vec3(-w.y,1.,-w.z));vW=vec3(p.x,${DIM.sea.toFixed(2)}+w.x-amp*2.6,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`, fragmentShader: `varying vec3 vW,vN;varying float vH;uniform float uT,uFlash;uniform vec3 uAt,uCam;uniform vec4 uGlow;
 ${NOISE}${BEAM}
@@ -99,7 +101,13 @@ col=mix(col,vec3(.03,.045,.075)+uFlash*vec3(.14,.19,.36),smoothstep(140.,410.,d)
     { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let n = 0; for (let i = 0; i < 90; i++) { const near = i < 34, a = i * 2.4, r = 4.6 + (i * 37 % 11) * 0.42, x = near ? Math.cos(a) * r : (i - 62) * 3.3 + (i * 17 % 5), z = near ? Math.sin(a) * r - 1.4 : -3.6 + (i * 13 % 7) * 0.5 + (Math.abs(x) < 26 ? 0 : 5), s = near ? 0.7 + (i * 29 % 10) * 0.12 : 1.1 + (i * 31 % 10) * 0.17; if (near && Math.hypot(x, z) < 4.2) continue; m.compose(new THREE.Vector3(x, -0.35, z), q.setFromEuler(e.set(i, i * 2, i * 3)), new THREE.Vector3(s * 1.2, s * (near ? 0.75 : 1), s)); rocks.setMatrixAt(n++, m); } rocks.count = n; }
     rocks.castShadow = rocks.receiveShadow = true; rocks.frustumCulled = false; add(rocks);
 
-    // ── the tower: white and red, wet, streaked ──
+    // ── the road round the bay: a bank of stones, the tree across it, a minivan that has been standing in the dark ──
+    const van = new THREE.Group(); { const sink = a => { if (a > 0) a -= TAU; const k = Math.max(0, (a - BAY.under) / (BAY.from - BAY.under)); return k * k * 5; }, arc = (r0, r1, y, col, o) => { const g = new THREE.RingGeometry(r0, r1, 56, 1, -BAY.from, BAY.from - BAY.to); g.rotateX(-Math.PI / 2); { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, -sink(Math.atan2(p.getZ(i), p.getX(i)))); g.computeVertexNormals(); } const m = add(new THREE.Mesh(g, P.M(col, Object.assign({ roughness: 0.6 }, o)))); m.position.y = y; m.receiveShadow = true; }, R = BAY.r, st = new THREE.InstancedMesh(rocks.geometry, rocks.material, 132), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+        arc(R - 7, R + 7, 0.7, "#565b52"); arc(R - 4.2, R + 4.2, 0.78, "#4b4f59", { roughness: 0.34 }); arc(R - 0.1, R + 0.1, 0.84, "#c79a2e"); for (const s of [-3.9, 3.9]) arc(R + s - 0.08, R + s + 0.08, 0.84, "#c9ccd2");
+        for (let i = 0; i < 132; i++) { const a = lerp(BAY.from, BAY.to, (i >> 1) / 65), r = R + (i & 1 ? 7.4 : -7.4) + (i * 7 % 5) * 0.3, s = 1.3 + (i * 13 % 9) * 0.13; m.compose(V3(Math.cos(a) * r, -sink(a), Math.sin(a) * r), q.setFromEuler(e.set(i, i * 2, i * 3)), V3(s * 1.4, s, s)); st.setMatrixAt(i, m); } st.frustumCulled = false; set.scene.add(st); set.own(st);
+        const tr = P.fallen(); tr.position.set(Math.cos(BAY.tree) * R, 0.8, Math.sin(BAY.tree) * R); tr.rotation.y = -BAY.tree; add(tr);
+        const src = models.town_minivan, body = src ? src.clone(true) : P.box(1.9, 1.6, 4.6, "#6d7a86", 0, 1, 0); van.add(body); set.scene.add(van); }
+
     const cv = document.createElement("canvas"); cv.width = 512; cv.height = 1024;
     { const x = cv.getContext("2d"); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? "#e9e5da" : "#a92f27"; x.fillRect(0, 1024 - (i + 1) * 128, 512, 129); }
         for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${i % 3 ? "20,18,22" : "255,250,240"},${0.025 + (i % 5) * 0.012})`; x.fillRect((i * 7919) % 512, (i * 6271) % 1024, 1 + i % 4, 20 + (i * 31) % 120); }
@@ -110,12 +118,12 @@ col=mix(col,vec3(.03,.045,.075)+uFlash*vec3(.14,.19,.36),smoothstep(140.,410.,d)
     const WIN = { y: 12.4, a: 0.7, w: 1.25, h: 1.5 }, R = wallR(WIN.y), half = WIN.w / 2 / R, th = Math.PI / 2 - WIN.a;
     const bend = (y0, y1, t0, tl, seg) => { const g = new THREE.CylinderGeometry(wallR(y1), wallR(y0), y1 - y0, seg, 1, true, t0, tl), u = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, (t0 + (i % (seg + 1)) / seg * tl) / TAU * 2, (p.getY(i) + (y0 + y1) / 2 - 1.2) / 22.8); const m = add(new THREE.Mesh(g, skin)); m.position.y = (y0 + y1) / 2; m.castShadow = m.receiveShadow = true; };
     bend(1.2, WIN.y - WIN.h / 2, 0, TAU, 48); bend(WIN.y + WIN.h / 2, 24, 0, TAU, 48); bend(WIN.y - WIN.h / 2, WIN.y + WIN.h / 2, th + half, TAU - 2 * half, 44);
-    const iron = P.M("#2b2f37", { roughness: 0.4, metalness: 0.5 }), ring = (r, y, t, p) => { const q = new THREE.Mesh(new THREE.TorusGeometry(r, t, 6, 48), iron); q.rotation.x = Math.PI / 2; q.position.y = y; return add(q, p); };
-    add(P.cyl(3.5, 4.6, 1.3, "#8f8a80", 0, 0.6, 0, 32)); add(P.cyl(3.15, 2.0, 0.5, iron, 0, 24.2, 0, 40)); add(P.cyl(3.15, 3.15, 0.16, iron, 0, 24.52, 0, 40)); for (const y of [25.05, 25.55]) ring(3.05, y, 0.035); for (let k = 0; k < 18; k++) { const q = k / 18 * TAU; add(P.box(0.05, 1.0, 0.05, iron, Math.cos(q) * 3.05, 25.05, Math.sin(q) * 3.05)); }
-    const top = [], lantern = new THREE.Group(); lantern.position.y = DIM.gallery; set.scene.add(lantern);
+    const cage = new THREE.Group(); set.scene.add(cage); const iron = P.M("#2b2f37", { roughness: 0.4, metalness: 0.5 }), ring = (r, y, t, p) => { const q = new THREE.Mesh(new THREE.TorusGeometry(r, t, 6, 48), iron); q.rotation.x = Math.PI / 2; q.position.y = y; return add(q, p); };
+    add(P.cyl(3.5, 4.6, 1.3, "#8f8a80", 0, 0.6, 0, 32)); add(P.cyl(3.15, 2.0, 0.5, iron, 0, 24.2, 0, 40)); add(P.cyl(3.15, 3.15, 0.16, iron, 0, 24.52, 0, 40)); for (const y of [25.05, 25.55]) ring(3.05, y, 0.035, cage); for (let k = 0; k < 18; k++) { const q = k / 18 * TAU; add(P.box(0.05, 1.0, 0.05, iron, Math.cos(q) * 3.05, 25.05, Math.sin(q) * 3.05), cage); }
+    let glass = null; const top = [], lantern = new THREE.Group(); lantern.position.y = DIM.gallery; cage.add(lantern);
     for (let k = 0; k < 8; k++) { const q = (k + 0.5) / 8 * TAU, p = P.box(0.09, 3.3, 0.09, iron, Math.cos(q) * 2.45, 1.65, Math.sin(q) * 2.45); p.rotation.y = -q; add(p, lantern); } for (const y of [0.06, 0.55, 3.25]) ring(2.45, y, 0.06, lantern);
     { const lo = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.45, 0.5, 40, 1, true), P.M("#7c241d", { side: THREE.DoubleSide, roughness: 0.4 })); lo.position.y = 0.3; add(lo, lantern); const roof = top[0] = new THREE.Mesh(new THREE.ConeGeometry(2.75, 1.9, 24, 1, true), P.M("#a92f27", { side: THREE.DoubleSide, roughness: 0.4 })); roof.position.y = 4.25; add(roof, lantern); top[1] = add(P.cyl(0.09, 0.14, 0.7, iron, 0, 5.4, 0, 8), lantern);
-        const gl = new THREE.Mesh(new THREE.CylinderGeometry(2.44, 2.44, 2.7, 40, 1, true), new THREE.MeshStandardMaterial({ color: "#a9c4e6", transparent: true, opacity: 0.07, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false })); gl.position.y = 1.9; add(gl, lantern); }
+        const gl = new THREE.Mesh(new THREE.CylinderGeometry(2.44, 2.44, 2.7, 40, 1, true), new THREE.MeshStandardMaterial({ color: "#a9c4e6", transparent: true, opacity: 0.07, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false })); gl.position.y = 1.9; add(gl, lantern); glass = gl; }
     // the arm the rope hangs from
     top.push(add(P.box(5.6, 0.16, 0.16, iron, DIM.px - 2.6, DIM.pivot, 0))); const br = P.box(3.4, 0.09, 0.09, iron, 3.6, DIM.pivot - 0.75, 0); br.rotation.z = 0.48; top.push(add(br)); const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.055, 8, 22), P.M("#b98d3e", { metalness: 0.5, roughness: 0.4 })); wheel.position.set(DIM.px, DIM.pivot - 0.28, 0); top.push(add(wheel));
 
@@ -137,6 +145,7 @@ col=mix(col,vec3(.03,.045,.075)+uFlash*vec3(.14,.19,.36),smoothstep(140.,410.,d)
     // ── the keeper's little house, her car, Mirel ──
     { const h = new THREE.Group(); h.position.set(-11, 0, 1.5); h.add(P.box(7, 3, 5.4, "#cfc9ba", 0, 1.5, 0)); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 3.6, 2.3, 4, 1), P.M("#8b2a23", { roughness: 0.5 })); r.rotation.y = Math.PI / 4; r.scale.set(1.45, 1, 1.12); r.position.y = 4.1; h.add(r, P.box(1.4, 1.1, 0.1, new THREE.MeshBasicMaterial({ color: "#ffd38a" }), 1.2, 1.6, 2.72)); add(h); }
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink, car = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); car.position.set(DIM.car[0], 0.02, DIM.car[1]); car.rotation.y = Math.PI / 2; set.scene.add(car); const mirel = P.mirel(); set.scene.add(mirel.obj); let slot = null; car.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; if (/^Anchor_passenger/.test(o.name || "")) slot = o; });
+    const vanLamp = new THREE.Group(); for (const s of [-0.68, 0.68]) { const h = add(cone(24, 0.14, 3.4, 0.34, "#ffeec4"), vanLamp), d = add(new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3.6, 2.6) })), vanLamp); h.position.set(s, 0.8, 2.3); h.rotation.x = 0.03; d.position.set(s, 0.8, 2.25); } vanLamp.visible = false; van.add(vanLamp); van.scale.setScalar(1.25);
     const heads = new THREE.Group(); for (const s of [-0.62, 0.62]) { const h = add(cone(17, 0.12, 2.6, 0.1, "#ffe9b8"), heads); h.position.set(s, 0.72, 2.0); h.rotation.x = 0.045; } car.add(heads);
     const hl = new THREE.SpotLight("#ffe7b5", 260, 44, 0.42, 0.7, 1.4); hl.position.set(DIM.car[0] + 2, 0.9, DIM.car[1]); hl.target.position.set(DIM.car[0] + 20, -0.4, DIM.car[1]); set.scene.add(hl, hl.target);
 
@@ -166,20 +175,22 @@ void main(){vec3 c;float a=1.;if(kd<.5){c=vec3(.012,.018,.032)+uFlash*vec3(.04,.
     const bolt = boltOf(set);
 
     // ── the beam ──
-    const beam = new THREE.Group(); beam.position.y = 26.2; set.scene.add(beam); for (const c of [cone(330, 0.55, 21, 0.3, "#fff3d2"), cone(230, 0.35, 8, 0.3, "#fffaf0")]) add(c, beam).frustumCulled = false; beam.visible = false;
+    let sheet; const beam = new THREE.Group(); beam.position.y = 26.2; set.scene.add(beam); for (const c of [cone(330, 0.55, 21, 0.3, "#fff3d2"), cone(230, 0.35, 8, 0.3, "#fffaf0")]) add(c, beam).frustumCulled = false; beam.visible = false;
     { const g = new THREE.BufferGeometry(), L = 330; g.setAttribute("position", new THREE.Float32BufferAttribute([-0.7, 0, 0.6, 0.7, 0, 0.6, 24, 0, L, -24, 0, L], 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([-1, 0, 1, 0, 1, 1, -1, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);      // (…and from behind, where one looks along it: a sheet of light)
-        const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", uniforms: { k: { value: 1 } }, fragmentShader: `varying vec3 p;uniform float k;void main(){float kk=k;float w=.7+(p.z-.6)*.0707,q=p.x/w,f=1.-p.z/330.;float a=kk*(exp(-q*q*5.)*.42+exp(-q*q*40.)*.26)*pow(max(0.,f),1.5)*(1.-smoothstep(.8,1.,abs(q)));gl_FragColor=vec4(vec3(1.,.95,.8)*a,1.);${END}}` }); add(new THREE.Mesh(g, m), beam).frustumCulled = false; }
+        const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", uniforms: { k: { value: 1 } }, fragmentShader: `varying vec3 p;uniform float k;void main(){float kk=k;float w=.7+(p.z-.6)*.0707,q=p.x/w,f=1.-p.z/330.;float a=kk*(exp(-q*q*5.)*.42+exp(-q*q*40.)*.26)*pow(max(0.,f),1.5)*(1.-smoothstep(.8,1.,abs(q)));gl_FragColor=vec4(vec3(1.,.95,.8)*a,1.);${END}}` }); sheet = add(new THREE.Mesh(g, m), beam); sheet.frustumCulled = false; }
     const spot = new THREE.SpotLight("#fff2d0", 0, 0, 0.15, 0.55, 0.9); spot.position.set(0, 26.2, 0); set.scene.add(spot, spot.target);
 
-    P.weld(set, [set.scene], [...top, car, mirel.obj, beam, wave, rocks]);
+    // (while she pushes the light round, the lens stands outside: whatever of the railing and the frame is on its side isn't drawn, or she'd be behind bars)
+    const cut = { value: new THREE.Vector3() }, open = m => { m.onBeforeCompile = s => { s.uniforms.uCut = cut; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vCut;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvCut=position;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCut;uniform vec3 uCut;").replace("void main() {", "void main() {\nif(uCut.z>.5&&dot(vCut.xz,uCut.xy)>-.55)discard;"); }; };
+    P.weld(set, [cage], top, open); P.weld(set, [set.scene], [...top, car, mirel.obj, beam, wave, rocks, cage, van]);
     const S = {
-        set, U, WIN, top, room, car, heads, mirel, beam, spot, lantern, wave, wind: 0, windZ: 0, fl: 0, flT: 0, flash: 0, t: 0, calm: 1, next: 6, dip: 0, her: DIM.her, sound: sound(),
+        set, U, WIN, top, room, car, heads, mirel, beam, spot, lantern, wave, wind: 0, windZ: 0, fl: 0, flT: 0, flash: 0, t: 0, calm: 1, next: 6, dip: 0, dark: 0, her: DIM.her, sound: sound(),
         /** Lightning from (x, z)'s side; it stays light for `hold` seconds; `to`: into something. */
         strike(x = 90 + Math.random() * 160, z = -170 - Math.random() * 90, hold = 0.35, to = null) { U.uAt.value.set(x, 90, z); bolt.make(V3(x, 190, z), to || V3(x + (Math.random() - 0.5) * 60, 0, z), to ? 0.16 : 0.8); S.fl = hold; S.flT = 0; S.into = !!to; S.next = 5 + Math.random() * 6; set.sun.position.set(x * 0.25, 46, z * 0.25); S.sound.thunder(to ? 1 : 0.35 + Math.random() * 0.4, to ? 0 : 0.3 + Math.random()); },
         update(dt) {
             S.t += dt; U.uT.value = S.t; U.uCam.value.copy(set.camera.position); if ((S.next -= dt) < 0) S.strike();
             U.uFlash.value = flick(S, dt); if (bolt.mesh) bolt.mesh.visible = S.flash > 0.45;
-            set.sun.intensity = 0.42 + S.flash * (S.into ? 1.6 : 6); set.hemi.intensity = 0.5 + S.flash * 1.6; const w = U.uWind.value, fl = U.uFall.value; w.set(-3 - S.wind * 15, -25, 2 - S.windZ * 15); fl.addScaledVector(w, dt); fl.set(fl.x % 40, fl.y % 40, fl.z % 40);
+            set.sun.intensity = (0.42 + S.flash * (S.into ? 1.6 : 6)) * (1 - S.dark * 0.8); set.hemi.intensity = (0.5 + S.flash * 1.6) * (1 - S.dark * 0.7); const w = U.uWind.value, fl = U.uFall.value; w.set(-3 - S.wind * 15, -25, 2 - S.windZ * 15); fl.addScaledVector(w, dt); fl.set(fl.x % 40, fl.y % 40, fl.z % 40);
             steam.forEach(s => { const k = (S.t * 0.3 + s.userData.k) % 1; s.position.set(0.1 + Math.sin(k * 6 + s.userData.k * 9) * 0.05, 1.14 + k * 0.5, 0.85); s.material.opacity = 0.32 * Math.sin(k * Math.PI); s.scale.setScalar(0.6 + k * 1.6); }); roomL.intensity = 13 + Math.sin(S.t * 9) * 0.4;
             S.sound.update(S);
         },
@@ -189,14 +200,20 @@ void main(){vec3 c;float a=1.;if(kd<.5){c=vec3(.012,.018,.032)+uFlash*vec3(.04,.
         wheel(o) { if (!slot) return; const g = slot.clone(false); g.position.x *= -1; slot.parent.add(g); g.add(o); o.position.set(0, -0.33, 0.02); o.rotation.set(0, 0, 0); o.scale.setScalar(0.84); },
         /** The light points along angle a (0 = +x, −π/2 = out to sea), k = how bright; it dips to the ground by the car. */
         aim(a, k) {
-            const [hx, hz] = S.her, near = Math.cos(a - Math.atan2(hz, hx)), q = Math.max(0, (near - 0.93) / 0.07), dn = q * q * (3 - 2 * q), r = 230 + (Math.hypot(hx, hz) - 230) * dn, c = Math.cos(a), s = Math.sin(a), y = 20 + (1.2 - 20) * dn;
+            const [hx, hz] = S.her, near = Math.cos(a - Math.atan2(hz, hx)), q = Math.max(0, (near - 0.93) / 0.07), dn = q * q * (3 - 2 * q), c = Math.cos(a), s = Math.sin(a), mid = (BAY.tree + BAY.van) / 2, w = Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(a - mid), Math.cos(a - mid))) / 0.42), by = Math.min(1, w * w * (3 - 2 * w) * 1.35), r = lerp(lerp(230, BAY.r, by), Math.hypot(hx, hz), dn), y = lerp(lerp(20, 1, by), 1.2, dn); S.bay = by;
             U.uDir.value.set(c, s); U.uBeam.value = k; beam.visible = k > 0; beam.lookAt(c * r, y, s * r); spot.target.position.set(c * r, dn > 0 ? 1.2 * dn : 0, s * r); spot.intensity = k * (190 - dn * 95); S.dip = dn;
         },
+        /** Which side of the railing is open: toward (x, z), or null for whole. */
+        open(x, z) { if (glass) glass.visible = x == null; if (x == null) cut.value.z = 0; else cut.value.set(x, z, 1); },
+        /** The minivan at angle a on the bay's road, its nose toward the tree; `on`: its lights. */
+        van(a, on) { van.position.set(Math.cos(a) * BAY.r, 0.8, Math.sin(a) * BAY.r); van.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a)); vanLamp.visible = on; },
+        /** That sheet only from the gallery: from below one sees its edge, a hard white line across the sky. */
+        sheet(on) { sheet.visible = on; },
         /** The beam thinner than usual (0…1): the lens stands in it. */
         thin(v) { beam.children.forEach(c => { const u = c.material.uniforms.k; if (c.userData.k == null) c.userData.k = u.value; u.value = c.userData.k * v; }); },
         dispose() { S.sound.stop(); bolt.dispose(); set.dispose(); },
     };
-    return S;
+    S.van(BAY.van, false); return S;
 }
 
 /** Wind, sea, thunder: noise through filters that move with the storm. */
