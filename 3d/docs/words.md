@@ -63,6 +63,41 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 | **JFK** (the airport) · **TKA** (the airline + its hotel) | the airport hotel |
 | a place is called what its sign says, or by the plain word: **Glatt Mahal** / the supermarket, **Gold Star** / the office | a third name |
 
+| **the police / the cops lost you** · **lose the cops** | the heat, shake the heat, heat's off, line of sight, laid low |
+| **JUMP OUT** (of a moving car) · **bail** (only the money that gets you out of a cell) | BAIL for both |
+| **hire** a lawyer · **found guilty** · **your fault / not your fault** | retain, conviction, AT FAULT, deductible |
+| **get your car back** (from the impound) | the release, spring it |
+| **bill** (what the bank wants every 7 days you play) · **you pay now** | statement, down payment, financed |
+| **sign with me** (Bubbe, for a loan) | cosign, cosigner |
+| **share** · **the buyers** · **off the board** (a shop on Gelt Street) | listing, the funds' bid, delisted, escrow |
+| **a list of trades** · **the price** | the tape |
+| **YOU'RE ACCUSED OF** · **strike 1 of 3** (guilty in court; the third is jail) · **a deal** (plea bargain: pay, no strike) | charge sheet, prior, conviction, counsel |
+| **your cases** · **court cases waiting** (a lawyer's, a judge's) | docket |
+| **1 in 4 you get caught** (the risk on a crooked choice) · **a bribe of 120** | it comes out, an envelope |
+| **every day you play** | a played day |
+| **you keep N of every 100** · **N times in 100** (a cut, a chance) | N on the hundred, N in a hundred, N % risk |
+| **look around first** (before a robbery) · **hot money** (stolen, has to be washed) | case it, N hot |
+| **the price on the car** | the sticker |
+| **steal** (a car, a bus) | jack, carjack (the charge in court stays CARJACKING) |
+| **called for help / called the police** | called it in |
+| **bump it** · **block it in** (a car you're after) | ram, PIT, box in |
+| **vote the mayor out** | recall |
+| **fast** (a passport) · **standby: wait for an empty seat** | expedited |
+| **block fights** (friends' families) | turf |
+| **in a row** ("6 close calls in a row") | chain, bank, rack up |
+
+## Understood after one reading (owner 2026-12-29: "just to fix the texts that are maybe too hard to understand")
+
+- The question: does a 12-year-old who never saw this feature know after ONE reading what is meant, and what to do?
+  Yes → leave it, however you'd have written it yourself. It's about understanding, not taste.
+- A hint read while driving or running is ONE thing, in ≤ ~45 characters: "Hide, or switch cars".
+- Say which button by its name, not as a path: "Pause and pick Cruise", never `❚❚ › Cruise`.
+- A law or money word stays only if the sentence explains it ("so the bank put a LIEN on it: you can't sell until …").
+- In court every step says what she's accused of, what can happen, and what each answer costs (0 coins = "free to try").
+- Somebody who explains a rule or a price says it plainly first; the joke comes after. Pure jokes stay as they are.
+- A ✨ note says what the thing IS and where it is, before the joke. A mystery may stay one ("People go in and don't come out"), but the
+  reader has to know that it's a place they can walk into. Don't start every note with a question.
+
 ## Checklist before you push text
 
 - Grep the tests for the old words; many tests match visible text with regexes. Update them in the same commit.

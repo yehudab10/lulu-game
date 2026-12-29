@@ -21,7 +21,7 @@ export const FAVOURS = {
     pomerantz: [{ id: "fine", label: "Lose one small fine", do: "waive", where: "police", max: 120, cd: 7 }],
     knish: [{ id: "look", label: "Look the other way for a while", do: "boost", boost: "lowkey", cd: 5 }],
     ostrow: [{ id: "ticket", label: "Lose a camera ticket", do: "ticket", max: 150, cd: 14 }],
-    sal: [{ id: "price", label: "A price under the sticker", do: "open", where: "sal", pct: 0.05, cd: 14 }],
+    sal: [{ id: "price", label: "A price below the one on the car", do: "open", where: "sal", pct: 0.05, cd: 14 }],
     sol: [{ id: "round", label: "A drink on the house", do: "waive", where: "bar", max: 25, cd: 3, adult: true }],
     schlomo: [{ id: "door", label: "The door, no questions", do: "flag", flag: "door", cd: 3, adult: true }],
     moti: [{ id: "slice", label: "A slice on the house", do: "waive", where: "shopsPizza", max: 20, cd: 3 }],

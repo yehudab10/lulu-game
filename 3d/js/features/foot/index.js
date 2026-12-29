@@ -442,8 +442,8 @@ function enterCar(v) {
     fromDoorShot = false;
     setState(v.state && ctx.states[v.state] ? v.state : "playing");     // (v.state: a driving state of the caller's — world's driveway pull-out)
     A.setMusic("../luludriving.mp3");
-    if (v.lemon === "tire") H.toast("🛠️ FLAT TIRE — it PULLS!", "red");
-    else if (v.lemon === "engine") H.toast("🛠️ BAD ENGINE — it SPUTTERS!", "red");
+    if (v.lemon === "tire") H.toast("🛠️ Flat tire! It pulls sideways", "red");
+    else if (v.lemon === "engine") H.toast("🛠️ Bad engine! It keeps cutting out", "red");
 }
 
 // ── getting in: 🚪 ci/cardoors — she walks to the door, it swings open, she steps in and sits, it shuts behind her
@@ -738,7 +738,7 @@ function updateDriveOff(dt, P, controlsOn) {
         return;
     }
     const rides = !!(ctx.openworld && ctx.openworld.riding);      // (in a friend's passenger seat it's "Hop out", openworld/ride.js: this took its place as soon as the friend stopped)
-    const ok = !rides && ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
+    const ok = !rides && !ctx.foot.stay && ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
         (Math.abs(car.d) > 6.4 || atTownKerb(car)) && car.speed < 0.8 && input.throttle < 0.05 &&
         !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());      // (stopped in the 🅿️ START box: that's the challenge)
     driveOff.t = ok ? driveOff.t + dt : 0;
@@ -1388,7 +1388,7 @@ function beginWalk() {
         // (not overseas: no car of hers came along, and the trip isn't about finding one)
         if (!(ctx.region && ctx.region.abroad)) F.goal = "Find a car to “borrow”";
         const hs = S.hints || (S.hints = {});
-        if (input.device !== "touch" && !hs[input.device]) { hs[input.device] = 1; saveSoon(); ctx.G.hint = `${glyph("interact")} to interact · ${glyph("boost")} run`; }
+        if (input.device !== "touch" && !hs[input.device]) { hs[input.device] = 1; saveSoon(); ctx.G.hint = `${glyph("interact")} use things · ${glyph("boost")} run`; }
     }
     F.hintT = F.home && F.home.hintT ? F.home.hintT : 6; F.hintOwn = ctx.G.hint;
 }
@@ -2621,7 +2621,7 @@ function drawHotwire() {
     const h = F.hotwire;
     const name = { car: "CAR", cop: "COP CAR", ambulance: "AMBULANCE", bus: "BUS", dozer: "STEAMROLLER" }[h.pc.vtype];
     hot.classList.toggle("fail", h.result === "fail");
-    hot.querySelector(".ttl").textContent = h.result === "win" ? "🔓 GOT IT!" : h.result === "fail" ? "🚨 ALARM — BAIL!" : `HOTWIRE THE ${name} — press in the GREEN!`;
+    hot.querySelector(".ttl").textContent = h.result === "win" ? "🔓 GOT IT!" : h.result === "fail" ? "🚨 ALARM — RUN!" : `HOTWIRE THE ${name} — press in the GREEN!`;
     const z = hot.querySelector(".zone");
     z.style.left = ((h.zoneC - h.zoneW / 2) * 100).toFixed(1) + "%";
     z.style.width = (h.zoneW * 100).toFixed(1) + "%";

@@ -488,10 +488,10 @@ async function reprieveScene(s, kind) {
         }
         sfx.sting();
         caption(`📋 ${report}`, "mint");
-        caption(atFault ? `⚖️ AT FAULT — ${amount} 💰 deductible` : amount ? `✅ NOT YOUR FAULT — ${amount} 💰 payout` : "🚩 FLAGGED — the fraud desk took today's claims back", atFault || flagged ? "" : "gold");
+        caption(atFault ? `⚖️ YOUR FAULT — ${amount} 💰 to pay` : amount ? `✅ NOT YOUR FAULT — ${amount} 💰 payout` : "🚩 FLAGGED — the fraud desk took today's claims back", atFault || flagged ? "" : "gold");
         // settle up the moment the verdict is read
-        if (atFault) { const paid = charge(amount); H.toast(`📋 −${paid} deductible`, "red"); }
-        else if (flagged) { const back = charge(s.clawback | 0); s.clawback = 0; INS.paid = 0; INS.n = (INS.n | 0) + 1; INS.day = dayKey(); saveSoon(); H.toast(`📋 −${back} the fraud desk`, "red"); }
+        if (atFault) { const paid = charge(amount); H.toast(`📋 −${paid} for the crash`, "red"); }
+        else if (flagged) { const back = charge(s.clawback | 0); s.clawback = 0; INS.paid = 0; INS.n = (INS.n | 0) + 1; INS.day = dayKey(); saveSoon(); H.toast(`📋 −${back} back to the insurance`, "red"); }
         else if (amount) { ctx.G.insurancePaid = true; INS.day = dayKey(); INS.n = (INS.n | 0) + 1; INS.paid = (INS.paid | 0) + amount; saveSoon(); addCoins(amount, "insurance"); A.sfxCoin(4); H.toast(`📋 +${amount} payout!`, "gold"); }
         s.hillel = { atFault, amount, flagged };
         man.say(atFault ? "HA! Told you!" : "...fine. FINE.", { bg: "#ECEFF1" });

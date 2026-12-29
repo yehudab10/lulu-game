@@ -15,8 +15,8 @@ import { dressPrecinct } from "./police-set.js";
 
 const DESK = pool([
     "Officer Pomerantz, how can I— oh, it's you.",
-    "Your car? It's in the lot. $400 to spring it.",
-    "Impound's $400, hon. And no, I can't 'round down.'",
+    "Your car? It's in the lot. Pay at the window outside.",
+    "The fee is the fee, hon. And no, I can't 'round down.'",
     "We don't validate parking. We validate FEELINGS.",
     "You can file a complaint. It goes in this drawer.\n(The drawer is taped shut.)",
     "Lost and found? One umbrella, a herring, and regret.",
@@ -350,7 +350,7 @@ export default defineInterior({
         rt.hot({ id: "fines", spot: "fines", r: 1.2,
             label: () => { const f = wantedFee(); return f ? `🧾 Settle charges · ${f} 💰` : "🧾 Ask at the fines window (record clean ✓)"; },
             action: settleCharges });
-        rt.hot({ id: "cell", spot: "cell", who: "perp", r: 1.5, label: "🦹 Talk to the perp", action: async rt => {
+        rt.hot({ id: "cell", spot: "cell", who: "perp", r: 1.5, label: "🦹 Talk to the prisoner", action: async rt => {
             rt.data.rattle = 0.8;
             await rt.say("The Schmear", PERP(), Object.assign({ person: rt.byId.perp }, PERP_S));
         } });

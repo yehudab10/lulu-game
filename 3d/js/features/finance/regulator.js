@@ -30,7 +30,7 @@ function drawCase(c) {
             g.fillStyle = "#263238"; g.font = "800 12px Fredoka, Arial, sans-serif"; g.fillText(`${r.who} · ${r.time}`, 34, y);
             g.fillStyle = "#5D4037"; g.font = "700 11px Fredoka, Arial, sans-serif"; g.fillText(`${r.side} ${r.n} ${c.t} @ ${r.price.toFixed(2)}${r.note ? "  (" + r.note + ")" : ""}`, 34, y + 15);
         });
-        g.fillStyle = "#9E9E9E"; g.font = "700 9px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.fillText("NPC CASE · PLAY MONEY · A PARODY OFFICE", w / 2, h - 12);
+        g.fillStyle = "#9E9E9E"; g.font = "700 9px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.fillText("A MADE-UP CASE · PLAY MONEY · A PARODY OFFICE", w / 2, h - 12);
         if (c.stamp) stamp(g, c.stamp, w / 2 + 14, 292, c.stampC || "#B71C1C");
     };
 }

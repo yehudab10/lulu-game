@@ -136,7 +136,7 @@ export const CHOICES = {
     reporter: { label: "📰 Tip the Shmooze", line: "Yenta? Are you sitting down?" },
     da: { label: "⚖️ Take it to the DA", line: "I have something for the DA's office." },
     family: { label: "🐟 Bring it to the family", line: "Don Zalman would want to know about this." },
-    cut: { label: "🤝 Ask for a cut", where: "door", adultIf: ["lab"], line: "Or… I could keep quiet for a little something. Every week." },
+    cut: { label: "🤝 Ask for money to keep quiet", where: "door", adultIf: ["lab"], line: "Or… I could keep quiet for a little something. Every week." },
     rob: { label: "💰 Help yourself", where: "inside", line: "Finders keepers." },
 };
 export const CHOICE_IDS = Object.keys(CHOICES);

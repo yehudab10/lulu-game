@@ -291,17 +291,17 @@ export const COURT_MISTRIAL = { id: "mistrial", nudge: "dismiss", lines: [
     { who: "JUDGE", p: "judge", text: "...you know what? I'm hungry. Case DISMISSED. Everybody OUT." }] };
 
 export const LAWYER_TIERS = [
-    { name: "Public Defender", feeMul: 6, mitig: 0.25, blunder: 0.28, accent: "#90A4AE", tag: "cheap — might BLUNDER",
+    { name: "Public Defender", feeMul: 6, mitig: 0.25, blunder: 0.28, accent: "#90A4AE", tag: "cheap, but may mess up",
         colors: { Top: "#78909C", Bottom: "#546E7A", Tie: "#B0BEC5" },
         says: ["Uh... first day! Is this the right courtroom? 😬", "I... did NOT read the file. Is it bad? It's bad, right?",
             "Objection! ...wait, am I the prosecutor? No? Okay.", "I passed the bar on the THIRD try. We've got this. Maybe.",
             "My other client's also at 2pm, so let's, uh, hustle."] },
-    { name: "Local Attorney", feeMul: 19, mitig: 0.58, blunder: 0.05, accent: "#80CBC4", tag: "solid odds",
+    { name: "Local Attorney", feeMul: 19, mitig: 0.58, blunder: 0.05, accent: "#80CBC4", tag: "good odds",
         colors: { Top: "#00695C", Bottom: "#263238", Tie: "#80CBC4" },
         says: ["We'll fight this. I read MOST of the file. 🤵", "Reasonable doubt is my middle name. Well — it's Steven.",
             "I've won cases like this. ...A few. Some. One. We're good.", "Let me handle the judge — we golf. Badly, but we golf.",
             "Stay calm, look innocent, and let me do the talking."] },
-    { name: "Hotshot Lawyer", feeMul: 44, mitig: 0.86, blunder: 0, accent: "#FFD54F", tag: "pricey — best odds",
+    { name: "Hotshot Lawyer", feeMul: 44, mitig: 0.86, blunder: 0, accent: "#FFD54F", tag: "expensive, best odds",
         colors: { Top: "#212121", Bottom: "#212121", Tie: "#FFD54F" },
         says: ["They don't have a CASE. Watch this. 😎", "I bill more per hour than that fine. Relax.",
             "Your honor, I'll be brief, devastating, and correct.", "I've never lost. Don't check that. Just — trust me. 💼",
@@ -339,8 +339,8 @@ export const DEFENSE_POOL = [
     { label: "🥺 Plead & cry", says: "Your honor, it's been SUCH a hard week... 😭", outcomes: [["dismissed", 0.45], ["fine", 0.40], ["jail", 0.15]] },
     { label: "💸 'Tip' the judge", says: "*slides an envelope* For your robe fund 💵", outcomes: [["dismissed", 0.55], ["fine", 0.20], ["jail", 0.25]], bribe: true },
     { label: "🤬 Blame Avigail", says: "AVIGAIL dared me to, your honor!", outcomes: [["dismissed", 0.30], ["fine", 0.50], ["jail", 0.20]] },
-    { label: "🧠 Plead insanity", says: "I'm not crazy — the ROAD is! 🌀", outcomes: [["dismissed", 0.35], ["fine", 0.35], ["jail", 0.30]] },
-    { label: "👵 Invoke Bubbe", says: "My Bubbe makes the JUDGE'S favorite cholent!", outcomes: [["dismissed", 0.50], ["fine", 0.40], ["jail", 0.10]] },
+    { label: "🧠 Say you're crazy", says: "I'm not crazy — the ROAD is! 🌀", outcomes: [["dismissed", 0.35], ["fine", 0.35], ["jail", 0.30]] },
+    { label: "👵 Bring up Bubbe", says: "My Bubbe makes the JUDGE'S favorite cholent!", outcomes: [["dismissed", 0.50], ["fine", 0.40], ["jail", 0.10]] },
     { label: "😇 'I'm a good girl'", says: "Me? I've never even SPED, officer— judge!", outcomes: [["dismissed", 0.40], ["fine", 0.45], ["jail", 0.15]] },
     { label: "🎤 OBJECT!", says: "OBJECTION! On the grounds of... vibes. 💅", outcomes: [["dismissed", 0.40], ["fine", 0.40], ["jail", 0.20]] },
     { label: "🍪 Bribe the JURY", says: "*passes rugelach down the jury box* 🍪", outcomes: [["dismissed", 0.55], ["fine", 0.25], ["jail", 0.20]], bribe: true },
@@ -378,7 +378,7 @@ export const LOOK_MSG = {
     paint: "🎨 Fresh paint — nobody recognizes you!",
     disguise: "🥸 New look — nobody recognizes you!",
     outfit: "👗 New outfit — they're looking for a girl in the OTHER clothes!",     // (ci/purpose: a change of clothes, unseen)
-    clear: "😎 The heat's off — keep it low-key.",
+    clear: "😎 They stopped looking for you.",
 };
 export const PEPPER_COP = "😡 BIG mistake!";
 

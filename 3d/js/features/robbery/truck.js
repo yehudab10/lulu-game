@@ -226,7 +226,7 @@ export async function menu() {
         T.hit = true; T.hold = false;
         await wait(note ? 2.6 : 0.4);
         herSay(fill(pick(TRUCK.ok), { n: got }), 2.6);
-        H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+        H.toast(`🔥 +${got} hot money`, "gold", { prio: 3, key: "robHot" });
         if (seen && !note) { await wait(2.8); herSay(pick(TRUCK.driverL), 2.4); }
         return seen ? "ok-seen" : "ok";
     } finally { await linger(); RB.job = null; }

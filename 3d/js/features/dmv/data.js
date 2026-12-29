@@ -100,7 +100,7 @@ export const L = {
         chat: "💬 Just chatting",
         bye: "👋 That's all",
     },
-    feeAsk: n => `Reinstatement is ${n} coins. Then the written test, then the road test. Pay now?`,
+    feeAsk: n => `Getting your license back is ${n} coins. Then the written test, then the road test. Pay now?`,
     feeShort: (n, have) => `It's ${n}. You have ${have}? …Fine. Fill out the hardship form. In triplicate. ${have ? `${have} coins and` : "And"} we never speak of this.`,
     feeYes: "💰 Pay", feeNo: "🙅 Not now",
     feePaid: "Paid. Next: the written test, at the desks on the right. No phones. No Ima on speaker.",

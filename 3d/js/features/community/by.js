@@ -284,8 +284,8 @@ function win(by, B) {
     B.phase = "end"; B.result = "win";
     if (by.menahel) bubble(by.menahel.obj, "Good, girls. Very straight. Very good.", 2.4, "cop");
     sfx.win();
-    H.banner(`<b>${pick(BY.win)}</b><small>the heat's off — act natural</small>`, 2600, { key: "community-by", prio: 2 });
-    try { if (ctx.law && ctx.law.clearHeat) ctx.law.clearHeat("🎀 Blended right in — the heat's off!"); } catch (e) { console.error(e); }
+    H.banner(`<b>${pick(BY.win)}</b><small>the cops lost you — act natural</small>`, 2600, { key: "community-by", prio: 2 });
+    try { if (ctx.law && ctx.law.clearHeat) ctx.law.clearHeat("🎀 Blended right in. The cops lost you!"); } catch (e) { console.error(e); }
     if (ctx.foot.dropChase) ctx.foot.dropChase();
     if (CM.chase) endShomrim("blend");
     addScore(400, "blendIn");

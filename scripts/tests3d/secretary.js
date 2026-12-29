@@ -69,7 +69,7 @@ module.exports = {
     await step("the honest slot", async () => {
       await useHot("secretary"); await pickOpt(/mayor's calendar/);
       const o = await opts();
-      t.check(`📅 a slot in a day or two, or the scheduling fund with its odds (${JSON.stringify(o)})`, o.some(x => /Book the slot/.test(x)) && o.some(x => /scheduling fund.*comes out/.test(x)));
+      t.check(`📅 a slot in a day or two, or the scheduling fund with its odds (${JSON.stringify(o)})`, o.some(x => /Book the slot/.test(x)) && o.some(x => /scheduling fund.*you get caught/.test(x)));
       await pickOpt(/Book the slot/); await drain();
       const m = await g(`${SC}.meetDay()`);
       t.check("📅 written in, in pen", !!m && m.town === "midwood" && m.day > (await g(`${SD}.S.played`)));

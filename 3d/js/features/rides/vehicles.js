@@ -171,7 +171,7 @@ add({
     traffic: {
         kind: "rides_taxi", mix: 0.05, models: ["rides_taxi"],
         spec: { len: 4.4, halfW: 0.9, circles: [1.3, -1.3], r: 0.95, mass: 1.2, model: "rides_taxi", paint: false },
-        jack: { model: "rides_taxi", label: "🚕 JACK THE TAXI", vtype: "car", feel: "plain", half: 0.92, fwd: 0.2, len: 1.05, y: [0.42, 0.98],
+        jack: { model: "rides_taxi", label: "🚕 STEAL THE TAXI", vtype: "car", feel: "plain", half: 0.92, fwd: 0.2, len: 1.05, y: [0.42, 0.98],
             handling: { top: 1.02, acc: 1.0, grip: 1.0, brake: 1.05 } },
     },
 });

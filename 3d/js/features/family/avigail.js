@@ -67,7 +67,7 @@ const NOTE = {
 };
 const HALL_LINE = {
     vort: "🥂 A vort inside: forty people, one cake, a lot of \"mazel tov\". Not tonight's party — come back after 6.",
-    setup: "🍽️ The caterer's setting up for tonight: \"Don't touch the centrepieces. DON'T. TOUCH.\" Come back at 6.",
+    setup: "🍽️ The caterer's setting up for tonight: \"Don't touch the centerpieces. DON'T. TOUCH.\" Come back at 6.",
     closed: "🔒 The Avenue M Ballroom is dark. A sign: \"CLOSED. Even ballrooms need a rest.\"",
 };
 const MARQUEE = { wedding: "TONIGHT\nAVIGAIL & AVIEL 💍", vort: "THIS AFTERNOON\nA VORT · MAZEL TOV!", setup: "TONIGHT\nAVIGAIL & AVIEL 💍", closed: "MAZEL TOV\nTO ALL OUR SIMCHAS" };

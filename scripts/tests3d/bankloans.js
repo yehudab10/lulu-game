@@ -79,13 +79,13 @@ module.exports = {
     let carLoan = null;
     await step("Sal's financing", async () => {
       await t.L(`(window.__hg = null, __lulu3d.ctx.dealers.haggle("shabbatino").then(r => { window.__hg = r || { ok: false }; }), true)`);
-      const o = await pickOpt(/Finance it/);
-      t.check("Sal's table has 🏦 Finance it — N down", o.ok, (o.opts || []).join(" | "));
+      const o = await pickOpt(/Take a loan/);
+      t.check("Sal's table has 🏦 Take a loan — pay N now", o.ok, (o.opts || []).join(" | "));
       if (!o.ok) { await closeAll(); return; }
       t.check("🏦 → the financing screen", await t.until(`!!document.querySelector(".card.bk-loanc") && !document.getElementById("screen").classList.contains("hidden")`, "the financing screen", 8000));
       await t.frames(8);
       const txt = await t.L(`document.querySelector(".card.bk-loanc").textContent`);
-      t.check("…the down payment, what's borrowed, the fee, a payment a statement, the total; Sal's name", /Down now/i.test(txt) && /orrow/.test(txt) && /fee/i.test(txt) && /statement/i.test(txt) && /Sal/.test(txt), txt.slice(0, 300));
+      t.check("…the down payment, what's borrowed, the fee, a payment a statement, the total; Sal's name", /You pay now/i.test(txt) && /orrow/.test(txt) && /fee/i.test(txt) && /every 7 days/i.test(txt) && /Sal/.test(txt), txt.slice(0, 300));
       const per = () => t.L(`[...document.querySelectorAll(".card.bk-loanc .bk-lr.big b")].map(b => b.textContent).join("|")`);
       const p1 = await per();
       await t.L(`document.querySelector('.card.bk-loanc .bk-term[data-t="0"]').click()`); await t.frames(6);

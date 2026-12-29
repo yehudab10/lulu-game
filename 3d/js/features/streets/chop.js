@@ -42,7 +42,7 @@ export function chopRequest(opts = {}) {
     const call = ctx.phone.call({
         from: "Shmuel", emoji: "🔧", color: "#8D6E63", lines: [line, `Pays ${w.pay} 💰. Cash. Like it never happened.`],
         ring: opts.instant ? 0.01 : 3.5, talk: 4.2, noTurn: !!opts.instant,
-        onAnswer() { CHOP.job = Object.assign({ t: 0 }, w); CHOP.spawnT = 6; H.banner(`<b>🔧 JOB: a ${w.text}</b><small>jack one and bring it to Shmuel's</small>`, 2600, { key: "streets:chop" }); },
+        onAnswer() { CHOP.job = Object.assign({ t: 0 }, w); CHOP.spawnT = 6; H.banner(`<b>🔧 JOB: a ${w.text}</b><small>steal one and bring it to Shmuel's</small>`, 2600, { key: "streets:chop" }); },
         onDecline() { CHOP.nextT = rand(90, 140); },
     });
     if (call && opts.instant) { CHOP.job = Object.assign({ t: 0 }, w); CHOP.spawnT = 2; }

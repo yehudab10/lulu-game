@@ -109,7 +109,7 @@ export function engage() {
     const b = blocker();
     SD.why = b;
     if (b) {
-        H.toast(b === "sub" ? `⚡ Self-driving is Full Schlep Driving: ${SUB.price} 💰 for ${SUB.days} days. ❚❚ › Subscribe.` : b === "car" ? "⚡ Only a Tushla can drive itself" : BACK[b] || "⚡ Not now", "", { key: "schlep" });
+        H.toast(b === "sub" ? `⚡ To let the car drive, pause and subscribe: ${SUB.price} 💰 for ${SUB.days} days` : b === "car" ? "⚡ Only a Tushla can drive itself" : BACK[b] || "⚡ Not now", "", { key: "schlep" });
         return false;
     }
     const d = ctx.car.d * way();

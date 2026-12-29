@@ -76,7 +76,7 @@ function addCases() {
         C.addCase({
             id: cid, town: h.town, oneADay: false, solo: true, priority: 10, again: true,
             title: `COUNCIL v. LULU — ${String(h.address).toUpperCase()}`,
-            label: `⚖️ Fight the Ordinance (${h.address})`,
+            label: `⚖️ Ask for ${h.address} back, in court`,
             docket: () => `📋 NOW: The Town Council v. Lulu — the Abandoned Kugel Ordinance (${h.address})`,
             available: () => !!(S.owned[id] && (S.owned[id].seized || S.owned[id].lost) && !S.owned[id].ruled),
             cast: { council: Object.assign({ seat: "respCounsel", model: "npcMan", colors: { Top: "#37474F", Bottom: "#263238" } }, CL.counsel) },

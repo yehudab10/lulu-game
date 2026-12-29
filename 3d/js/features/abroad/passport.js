@@ -25,7 +25,7 @@ addWindowHook("permits", async (rt, who, name, how) => {
     const st = passport();
     const o = { emoji: "📘", person: who, color: "#1565C0" };
     if (st.state === "applied") {
-        const i = await rt.choose(name, `Your passport? Still being made. ${st.expedited ? "Expedited" : "Regular"} — ${mmss(st.left)} to go. Government time.`, ["👍 Okay", "📝 Something else"], o);
+        const i = await rt.choose(name, `Your passport? Still being made. ${st.expedited ? "Fast" : "Regular"} — ${mmss(st.left)} to go. Government time.`, ["👍 Okay", "📝 Something else"], o);
         return i !== 1;
     }
     if (st.state === "ready") return false;
@@ -46,12 +46,12 @@ addWindowHook("permits", async (rt, who, name, how) => {
         const k = await rt.choose(name, q.q, q.a, o);
         if (rt.disposed || k < 0) return true;
     }
-    const k = await rt.choose(name, `Regular: ready in ${PASSPORT.days} days. Expedited: ${PASSPORT.expediteMins} minutes, ${PASSPORT.expedite} more. We have a guy.`,
-        [`🐢 Regular · ${PASSPORT.fee} 💰`, `🚀 Expedited · ${PASSPORT.fee + PASSPORT.expedite} 💰`, "‹ Not today"], o);
+    const k = await rt.choose(name, `Regular: ready in ${PASSPORT.days} days. Fast: ${PASSPORT.expediteMins} minutes, for ${PASSPORT.expedite} more. We have a guy.`,
+        [`🐢 Regular · ${PASSPORT.fee} 💰`, `🚀 Fast · ${PASSPORT.fee + PASSPORT.expedite} 💰`, "‹ Not today"], o);
     if (rt.disposed || k < 0 || k > 1) return true;
     const r = applyPassport({ expedite: k === 1, photo: ph });
     if (!r.ok) { await rt.say(name, "The machine says your card says no. The machine is never wrong. Except about everything else.", o); return true; }
-    await rt.say(name, k === 1 ? `Expedited. ${PASSPORT.expediteMins} minutes. It'll come to your phone — the 📘 in My stuff › ✈️ TKA.` : `${PASSPORT.days} days. Business days. Ours, not yours.`, o);
+    await rt.say(name, k === 1 ? `Fast it is. ${PASSPORT.expediteMins} minutes. It'll come to your phone — the 📘 in My stuff › ✈️ TKA.` : `${PASSPORT.days} days. Business days. Ours, not yours.`, o);
     return true;
 }, 5, () => {
     if (!SWITCH.on || !(ctx.region && !ctx.region.abroad)) return null;

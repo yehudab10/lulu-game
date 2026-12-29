@@ -257,7 +257,7 @@ export function openLot(k) {
         buttons: [
             { id: "test", label: id => `🔑 Test drive the ${SKINS[id].name}`, visible: id => !owns("car", id) && canTest(), action: id => { closeCard(true); endScript(); startTest(id); } },
             // (features/bank: Refael "knows a guy" — Feivel finances it, at a worse rate; the bank's caps all the same)
-            { id: "finance", label: id => { const q = finQ(id); return q ? `🏦 Feivel can finance it — ${q.down.toLocaleString("en-US")} 💰 down` : ""; }, visible: id => !owns("car", id) && !party() && !!finQ(id), action: id => { closeCard(true); endScript(); financeIt(id); } },
+            { id: "finance", label: id => { const q = finQ(id); return q ? `🏦 Take a loan from Feivel — pay ${q.down.toLocaleString("en-US")} 💰 now` : ""; }, visible: id => !owns("car", id) && !party() && !!finQ(id), action: id => { closeCard(true); endScript(); financeIt(id); } },
             { id: "drive", label: id => `🔑 Drive it off the lot`, visible: id => owns("car", id) && inv.selectedSkin !== id && !party() && !away(id), action: id => { closeCard(true); endScript(); driveOff(id, "owned"); } },
         ],
         onClose: () => { drop(); },
@@ -354,7 +354,7 @@ function testTick(dt) {
     const kb = sp ? kerbAt(sp, 0) : null;
     if (kb && !TD.hot) beacon("shopsTest", kb.x, kb.z, "#FF4F9A", 2.4, 16); else hideBeacon("shopsTest");
     const name = SKINS[TD.k].name;
-    if (TD.hot) chip(`🔥 Hot&nbsp;car&nbsp;· <span class="bad">the ${name}</span><small>Uncle Refael called it in</small>`);
+    if (TD.hot) chip(`🔥 Hot&nbsp;car&nbsp;· <span class="bad">the ${name}</span><small>Uncle Refael called the police</small>`);
     else if (TD.over) chip(`🔑 Overdue&nbsp;· <span class="bad">${Math.max(0, Math.ceil(TEST.grace - TD.overT))}&nbsp;s</span><small>Uncle Refael wants the ${name} back</small>`);
     else chip(`🔑 Test&nbsp;drive&nbsp;· <span class="ok">${Math.ceil(left)}&nbsp;s</span><small>bring the ${name} back to Uncle Refael's</small>`);
     if (!here) { if (!TD.hot) stolen("left"); return; }           // (out of town with it: he calls it in at once)

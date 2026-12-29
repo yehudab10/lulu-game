@@ -1,4 +1,4 @@
-// features/fivemin/ch1.js — CHAPTER 1 · THE BULB, as data (run.js reads it; story.md 1.1 and 1.5–1.7; 1.2–1.4 come between them next).
+// features/fivemin/ch1.js — CHAPTER 1 · THE BULB, as data (run.js reads it; story.md 1.1 and 1.5–1.7; 1.2 is dish.js, 1.3 night.js, 1.4 garage.js).
 export const CH1 = { n: 1, name: "THE BULB", beats: [
     // 1.1 · a nice day
     { id: "nice", from: { day: true, car: { s: 12180, d: 1.75, dir: 1 } }, steps: [
@@ -6,9 +6,25 @@ export const CH1 = { n: 1, name: "THE BULB", beats: [
         ["until", "row1"], 0.9, "whoputs", "nobody", "butwho", "city", "notcity",
         ["until", "row2over"], ["if", "row2all", ["whoo", "again"], ["missed", "iknow"]],
         ["until", "row3near"], "notside", ["until", "row3over"], ["if", "row3took", ["donttell", "telling"], ["wasnt", "looked"]],
-        ["until", "light"], "honk", ["go", "horn"], ["until", "tooted", [[5, ["do", "dinahonks"]]]], ["go", "waves"], 0.7, "waved", "where", "byhouse", "laundry", "whose", 0.9, "holddish",
+        ["until", "light"], "honk", ["go", "horn"], ["until", "tooted", [[4, ["do", "dinahonks"]]]], ["go", "waves"], 0.7, "waved", "where", "byhouse", "laundry", "whose", 0.9, "holddish",
         ["until", "phone"], ["do", "ring"], "driving", "speaker", "thisweek", ["go", "mirror"], 1.0, "whatis", "storm", "hadcar", "lips", "oneseat", "sayears", "ears", "whoisit", "itslulu", 0.4, "mydish", "hasit", ["go", "hangup"],
-        ["until", "longcurve"], 7, "loveroad", "somewhere", ["until", "home"], ["do", "gold"], ["beat", "road"] ] },
+        ["until", "longcurve"], 7, "loveroad", "somewhere", ["until", "home"], ["do", "gold"], ["beat", "dish"] ] },
+    // 1.2 · the dish (dish.js)
+    { id: "dish", cut: true, from: { set: "dish" }, steps: [
+        ["until", "atbubbe"], ["if", "parkedthere", [["until", "gavedish", [[9, ["go", "comesout"], "sitsit"]]]]],
+        ["while", "staying", [0.2, "hereis", "justfinished", "another", "says1962", "recipe", "whyfriday", "bigtable", "soup", "comeafter", "toeverybody", ["go", "leanout"], 0.5, "earrings", ["go", "earhand"], 0.9, "notmine", "whosethen", 0.8, "goingrain", ["go", "rolls"], ["until", "caught"]], [["go", "rolls"], ["until", "caught"]]],
+        ["if", "dinahasit", ["ow"]], ["until", "offhome"], ["beat", "night"] ] },
+    // 1.3 · is it on? (night.js)
+    { id: "night", cut: true, from: { set: "bed" }, steps: [
+        ["until", "ringing"], ["until", "answered"], 0.5, "sleeping", "noyes", "gowindow", "ifwhat", "lightwater", ["until", "atwindow"], ["beat", "window"] ] },
+    { id: "window", from: { set: "window" }, steps: [
+        1.0, "itsoff", ["go", "lookstreet"], 1.3, "everybody", 0.3, "shoes", "menow", "gooddriver", "whofor", "boats", "whatboats", "careful", ["until", "onstairs", [[14, "nostairs"]]],
+        "stayon", "imfine", "third", ["until", "creaked"], 0.5, "thatthird", ["until", "out"], ["beat", "street"] ] },
+    { id: "street", from: { set: "street" }, steps: [
+        0.8, "ganz", "ganzyes", "ganzdress", "ganzchick", ["until", "nearcar", [[5, "ganzgreen"], [15, "ganzsister"]]], "ganzdry", "bycar", "hangup", ["go", "ringoff"], ["until", "drivesoff"], ["beat", "garage"] ] },
+    // 1.4 · a bulb (garage.js)
+    { id: "garage", cut: true, from: { set: "garage" }, steps: [
+        1.6, "thebulb", "biglight", "whygarage", "someplace", ["until", "strapped"], 0.5, "sweaterbag", "wearing", "taketwo", ["go", "tug"], 0.9, "comehome", "knocking", "late", ["until", "drovehome"], ["beat", "road"] ] },
     // 1.5 · the road without coins
     { id: "road", cut: true, from: { car: { s: 19180 }, load: true, mirel: "walk" }, steps: [
         ["until", "dark", [[14, ["go", "flash"]], [32, ["if", "wrong", ["wrongway"]]]]], "huh",

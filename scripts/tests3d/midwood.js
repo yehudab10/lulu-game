@@ -215,7 +215,7 @@ module.exports = {
       await g(`(() => { const c = ${D}.C.hazards[0], F = ctx.foot.debug.F, l = { x: Math.cos(c.h), z: -Math.sin(c.h) }, f = { x: Math.sin(c.h), z: Math.cos(c.h) };
           F.pos.set(c.x + l.x * 1.6 + f.x * 0.6, 0, c.z + l.z * 1.6 + f.z * 0.6); return true; })()`);
       await t.frames(5);
-      t.check("next to a double-parked minivan: ✕ JACK", await t.L(`/JACK/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`), await t.L(`(document.querySelector("#slot-bottom .prompt") || {}).textContent || ""`));
+      t.check("next to a double-parked minivan: ✕ STEAL", await t.L(`/STEAL/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`), await t.L(`(document.querySelector("#slot-bottom .prompt") || {}).textContent || ""`));
       await t.tap(0);
       t.check("✕ starts the carjack", await g(`ctx.streets.jacking`));
       if (await t.until(`__lulu3d.state === "playing"`, "…and she drives off in it", 30000)) {

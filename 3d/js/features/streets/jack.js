@@ -25,15 +25,15 @@ import * as T from "./lines.js";
 // ── what can be jacked, and how it drives ────────────────────────────────
 // door: half-width to the door skin, fwd = door centre along the car, len, y range; seat = where the driver sits
 export const RIDES = {
-    sedan: { model: "sedan", label: "🚗 CARJACK", vtype: "car", feel: "plain", half: 0.92, fwd: 0.2, len: 1.05, y: [0.42, 0.98],
+    sedan: { model: "sedan", label: "🚗 STEAL THE CAR", vtype: "car", feel: "plain", half: 0.92, fwd: 0.2, len: 1.05, y: [0.42, 0.98],
         handling: { top: 1.0, acc: 0.95, grip: 1.0, brake: 1.0 } },
-    van: { model: "van", label: "🚐 JACK THE MINIVAN", vtype: "car", feel: "floaty", half: 0.99, fwd: 0.75, len: 1.0, y: [0.45, 1.15],
+    van: { model: "van", label: "🚐 STEAL THE MINIVAN", vtype: "car", feel: "floaty", half: 0.99, fwd: 0.75, len: 1.0, y: [0.45, 1.15],
         handling: { top: 0.9, acc: 0.85, grip: 0.8, brake: 0.85 } },
-    truck: { model: "truck", label: "🚚 JACK THE BOX TRUCK", vtype: "car", feel: "heavy", half: 1.12, fwd: 2.75, len: 1.0, y: [0.8, 1.95],
+    truck: { model: "truck", label: "🚚 STEAL THE BOX TRUCK", vtype: "car", feel: "heavy", half: 1.12, fwd: 2.75, len: 1.0, y: [0.8, 1.95],
         handling: { top: 0.72, acc: 0.55, grip: 0.85, brake: 0.62 } },
-    cop: { model: "cop", label: "🚓 JACK THE COP CAR", vtype: "cop", feel: "plain", half: 0.92, fwd: 0.2, len: 1.05, y: [0.42, 0.98], paint: "CopPaint",
+    cop: { model: "cop", label: "🚓 STEAL THE COP CAR", vtype: "cop", feel: "plain", half: 0.92, fwd: 0.2, len: 1.05, y: [0.42, 0.98], paint: "CopPaint",
         handling: { top: 1.12, acc: 1.12, grip: 1.12, brake: 1.15 } },
-    streets_sports: { model: "streets_sports", label: "🏎️ JACK THE SPORTS CAR", vtype: "car", feel: "twitchy", half: 0.95, fwd: -0.1, len: 1.2, y: [0.34, 0.8],
+    streets_sports: { model: "streets_sports", label: "🏎️ STEAL THE SPORTS CAR", vtype: "car", feel: "twitchy", half: 0.95, fwd: -0.1, len: 1.2, y: [0.34, 0.8],
         handling: { top: 1.32, acc: 1.45, grip: 0.92, brake: 1.2 } },
 };
 export const BIG_CAM = { truck: { d: 3.4, h: 1.5 }, foot_bus: { d: 4.2, h: 1.9 }, foot_ambulance: { d: 1.2, h: 0.6 }, van: { d: 0.6, h: 0.3 }, foot_dozer: { d: 0.8, h: 0.6 } };
@@ -89,7 +89,7 @@ export function nearestCandidate() {
 }
 /** The foot interaction spot (registered in index.js through ctx.foot.addSpot). */
 export const jackSpot = {
-    r: 3.4, short: "JACK",
+    r: 3.4, short: "STEAL",
     pos() {
         cand = live() || partyOn() || force.jack ? nearestCandidate() : null;
         if (!cand) return null;
@@ -274,19 +274,19 @@ function finishJack(jk) {
     stat("carjacks", 1);
     if (jk.victim) ride.victim = victimActor(jk.victim, jk.stars, ride, jk.cop);
     // seen by a cop? (a cop car is ALWAYS a crime — its owner is right there)
-    const seen = jk.cop ? (ctx.law ? (ctx.law.startChase("CARJACKING A POLICE CRUISER", { msg: "🚨 YOU JACKED A COP CAR?!", heat: 2 }), true) : false)
+    const seen = jk.cop ? (ctx.law ? (ctx.law.startChase("CARJACKING A POLICE CRUISER", { msg: "🚨 YOU STOLE A COP CAR?!", heat: 2 }), true) : false)
         : crime("CARJACKING", where.x, where.z, { msg: "🚨 CARJACKING — A COP SAW THAT!" });
     emit("streets:carjack", { kind: c.kind, model: R.model, color: ride.color, x: where.x, z: where.z, witnessed: !!seen, driver: jk.victim ? jk.victim.look : null, key: c.data && c.data.party ? c.data.party : null });
     // no blinking "shield" on a car she just took (it's standing still), one card says how it drives
     ctx.G.invT = 0;
-    H.banner(`<b>🚗 CARJACKED!</b><small>${T.RIDE_HINT[c.kind] || ""}${!S.hinted ? ` · ${bailHint()} to bail out` : ""}</small>`, 2800, { key: "streets:ride" });
+    H.banner(`<b>🚗 CARJACKED!</b><small>${T.RIDE_HINT[c.kind] || ""}${!S.hinted ? ` · ${bailHint()} to get out` : ""}</small>`, 2800, { key: "streets:ride" });
     S.hinted = true;
 
     familyText();
 }
 const S = { hinted: false };
 export function bailHint() {
-    if (input.device === "touch") return "🤸 BAIL";
+    if (input.device === "touch") return "🤸 JUMP OUT";
     return glyph("bail");          // hold △ / Y / X · hold E (features/foot/exit.js)
 }
 let famT = -1;

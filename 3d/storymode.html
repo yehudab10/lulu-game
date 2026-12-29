@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="style3d.css">
     <script>window.__luluSave = "storymode";</script>
     <script type="importmap">
-{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/","./js/features/index.js":"./js/features/fivemin/cast.js"}}
+{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/","./js/features/index.js":"./js/features/fivemin/cast.js","./play/story/lod.js":"./play/story/lod.cd49913186.js","./play/story/spatial.js":"./play/story/spatial.64a373547b.js","./play/story/hud.js":"./play/story/hud.0048d787d3.js","./play/story/core-dialog.js":"./play/story/core-dialog.148121addf.js","./play/story/foot-lines.js":"./play/story/foot-lines.21f03da486.js","./play/story/foot-index.js":"./play/story/foot-index.37f7b0b1b0.js","./play/story/interiors-bar.js":"./play/story/interiors-bar.cb0b0cc0de.js","./play/story/interiors-police.js":"./play/story/interiors-police.4113f4c7a0.js","./play/story/atmos-dress.js":"./play/story/atmos-dress.46a09ef977.js","./play/story/life-radio.js":"./play/story/life-radio.27c1751669.js","./play/story/town-cars.js":"./play/story/town-cars.396131297d.js","./play/story/manhattan-data.js":"./play/story/manhattan-data.ae98d7d1c4.js","./play/story/deadsea-layout.js":"./play/story/deadsea-layout.f151b84858.js","./play/story/world-path.js":"./play/story/world-path.ee4fb904f0.js","./play/story/exits-index.js":"./play/story/exits-index.6fcb0433f7.js","./play/story/moves-index.js":"./play/story/moves-index.bf45099ccb.js","./play/story/play-poses.js":"./play/story/play-poses.52614c2325.js","./play/story/landmarks-data.js":"./play/story/landmarks-data.c1f82629aa.js","./play/story/fivemin-hair.js":"./play/story/fivemin-hair.aae90b1805.js","./play/story/fivemin-stage.js":"./play/story/fivemin-stage.ab68ba87c5.js","./play/story/app.js":"./play/story/app.2854781c5e.js","./play/story/pieces.js":"./play/story/pieces.8b58614922.js","./play/story/screens.js":"./play/story/screens.cc2f7bdbf7.js","./play/story/data.js":"./play/story/data.832b18e590.js","./play/story/worn.js":"./play/story/worn.7eb8859631.js","./play/story/crowd.js":"./play/story/crowd.c4aaf4cc0d.js","./play/app.js":"./play/story/app.2854781c5e.js"}}
     </script>
     <style>
         #loading.sm { background: radial-gradient(120% 90% at 50% 100%, #1b2740 0%, #0d1424 60%, #080c17 100%); color: #f3ead6; transition: opacity .8s; }
@@ -53,8 +53,19 @@
     <div id="screen" class="screen hidden"><div class="card" id="screenCard"></div></div>
     <div id="loading" class="screen sm"><div class="in"><div class="ln"><div id="loadFill"></div></div><div id="loadText">One moment…</div></div></div>
     <script type="module">
-        import { open } from "./js/features/fivemin/data.js";
-        if (!open()) location.replace("./"); else import("./js/main.js");
+        import { open } from "./js/features/fivemin/switch.js";
+        // 📦 from the pack (scripts/pack.js wrote the "./play/" lines above), file by file in a test or with ?src=1, as in index.html
+        const im = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports, q = location.search, files = /[?&](test|src)\b/.test(q) && !/[?&]pack=1\b/.test(q);
+        // (a file that never came: one quiet reload, then a line that says so)
+        window.__lulu3dLoadFailed = () => { let n = 0; try { n = +sessionStorage.getItem("smAgain") || 0; sessionStorage.setItem("smAgain", n + 1); } catch (e) { n = 9; } if (n < 1) return location.reload(); const t = document.getElementById("loadText"); t.innerHTML = '<button class="btn">Try again</button>'; t.style.opacity = 1; t.firstChild.onclick = () => location.reload(); };
+        if (!open()) location.replace("./");
+        else {
+            if (im["./play/app.js"] && !files) {
+                window.__lulu3dPack = true; const all = [...new Set(Object.entries(im).filter(([k]) => k.startsWith("./play/story/")).map(e => e[1]))], fill = document.getElementById("loadFill"); let done = 0;
+                for (const u of all) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; l.onload = l.onerror = () => { fill.style.width = Math.max(parseFloat(fill.style.width) || 0, 3 + 57 * ++done / all.length) + "%"; }; document.head.append(l); }
+            }
+            import("./js/main.js");
+        }
     </script>
 </body>
 </html>

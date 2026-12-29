@@ -69,7 +69,7 @@ export async function commission(rt) {
 export async function lawyer(rt) {
     const w = WHO.lawyer, R = road();
     if (!R.audit) return say(rt, w, "The audit first. I write about numbers; I don't make them up. Not for this fee.", { emoji: "⚖️" });
-    if (R.lawyer) return say(rt, w, "Your prospectus is done. Kessler Brothers, at the Exchange.", { emoji: "⚖️" });
+    if (R.lawyer) return say(rt, w, "Your paper is done. Now go to Kessler Brothers, at the Exchange.", { emoji: "⚖️" });
     if (!R.lawyerPaid) {          // (paid, then called away before the question: he doesn't charge twice)
         const i = await pick(rt, "lawyerPay", w, `${LINES.lHello} (${IPO.fees.lawyer})`, [`Hire him · ${IPO.fees.lawyer} 💰`, "Not now"], { emoji: "⚖️" });
         if (i !== 0 || !pay(IPO.fees.lawyer)) return;

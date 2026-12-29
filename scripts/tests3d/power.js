@@ -224,8 +224,8 @@ module.exports = {
       await g(`(ctx.cityhall.permits.need("door", "test-home-2"), true)`);
       const of = await g(`${DL}.offers("mayor")`);
       const v = of.find(o => o.kind === "variance");
-      t.check(`the mayor's aide offers a variance, its odds on the row ("${v && v.sub}")`, !!v && v.ok && /1 in 3 it comes out/.test(v.sub) && v.price === 300);
-      t.check("the inspector's donation says its odds too", await g(`ctx.power.risk("inspector")`) === "1 in 5 it comes out");
+      t.check(`the mayor's aide offers a variance, its odds on the row ("${v && v.sub}")`, !!v && v.ok && /1 in 3 you get caught/.test(v.sub) && v.price === 300);
+      t.check("the inspector's donation says its odds too", await g(`ctx.power.risk("inspector")`) === "1 in 5 you get caught");
       // the card, as she sees it (📞 Contacts › the Mayor's office)
       await g(`(ctx.phone.openPhone("community", { org: "ct:mayor" }), true)`); await t.frames(12);
       t.check("📞 the Mayor's office shows the envelope row", await t.L(`!!document.querySelector("[data-deal=variance]")`));
@@ -240,7 +240,7 @@ module.exports = {
       await g(`(ctx.phone.closePhone(), true)`); await t.frames(4);
       // (ci/freedom, golden rule 14: a second one the same week isn't a lock any more — it's worse odds, on the row)
       const v2 = (await g(`${DL}.offers("mayor")`)).find(o => o.kind === "variance");
-      t.check(`a second variance the same week: no lock — worse odds on the row ("${v2 && v2.sub}")`, !!v2 && /1 in 2 it comes out/.test(v2.sub) && /twice in a week/.test(v2.sub) && !/Not again this week/.test(v2.why || ""));
+      t.check(`a second variance the same week: no lock — worse odds on the row ("${v2 && v2.sub}")`, !!v2 && /1 in 2 you get caught/.test(v2.sub) && /twice in a week/.test(v2.sub) && !/Not again this week/.test(v2.why || ""));
       // the paper, a played day later
       const w0 = await g(`ctx.law.warrants.length`);
       await g(`(${D}.newDay("t-day-1"), true)`);
@@ -274,13 +274,13 @@ module.exports = {
       await g(`(${D}.facts({ net: 0, spent: 0, homes: 0, cars: 0, days: 0, shops: 0 }), ${D}.S.deals = [], true)`);
       await g(`(ctx.cityhall.permits.need("door", "test-home-9"), true)`);
       const vn = (await g(`${DL}.offers("mayor")`)).find(o => o.kind === "variance");
-      t.check(`a Nobody (rung ${await g(`ctx.power.rung`)}): the mayor's aide still takes an envelope — "${vn && vn.sub}"`, await g(`ctx.power.rung`) < 3 && !!vn && vn.ok && vn.price === 300 && /1 in 2 it comes out/.test(vn.sub) && /don't know you/.test(vn.sub));
+      t.check(`a Nobody (rung ${await g(`ctx.power.rung`)}): the mayor's aide still takes an envelope — "${vn && vn.sub}"`, await g(`ctx.power.rung`) < 3 && !!vn && vn.ok && vn.price === 300 && /1 in 2 you get caught/.test(vn.sub) && /don't know you/.test(vn.sub));
       await g(`(ctx.phone.openPhone("community", { org: "ct:mayor" }), true)`); await t.frames(12);
       const card = await t.L(`(document.querySelector(".lp-note") || {}).textContent || ""`);
       t.check(`📞 the Mayor's office answers a Nobody: the aide, not the mayor's favours ("${card.slice(0, 70)}…")`, /AIDE/.test(card) && await t.L(`!!document.querySelector("[data-deal=variance]") && !document.querySelector("[data-fav]")`));
       await t.shot("power-nobody-aide");
       await g(`(ctx.phone.closePhone(), true)`); await t.frames(4);
-      t.check("…and the precinct picks up for her too (Captain Ostrow, worse odds)", await g(`ctx.power.risk("ticket")`) === "1 in 2 it comes out");
+      t.check("…and the precinct picks up for her too (Captain Ostrow, worse odds)", await g(`ctx.power.risk("ticket")`) === "1 in 2 you get caught");
     });
 
     // ════ LANDING 3b: the driver ════

@@ -97,7 +97,7 @@ export async function hatch(a) {
         // (the camera above the screen: her face — always a warrant; the alarm → the cop on the beat, fast)
         const got = record({ place: key, way: "atm", take, till: true, seen: true, charge: ATM.charge, alarm: wrong });
         herSay(fill(pick(ATM.ok), { n: got }), 2.4);
-        H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+        H.toast(`🔥 +${got} hot money`, "gold", { prio: 3, key: "robHot" });
         await wait(2.4);
         if (wrong) { herSay(pick(ATM.alarmL), 2.2); rumble(0.6, 0.8, 300, true); copOutside([ATM.charge], { fast: true }); return "alarm"; }
         herSay(pick(ATM.camera), 2.6);

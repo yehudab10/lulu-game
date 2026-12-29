@@ -31,8 +31,8 @@ function drawFund(x) {
         paper(g, w, h, fundName().toUpperCase(), "#3E2723");
         const f = F(), n = nav();
         line(g, "INVESTORS' MONEY", Math.round(f.aum).toLocaleString("en-US"), 84, w);
-        line(g, "NAV (started at 100)", n.toFixed(2), 114, w, { color: n >= 100 ? "#2E7D32" : "#C62828" });
-        line(g, "HIGH MARK", (f.hi || n).toFixed(2), 144, w);
+        line(g, "A SHARE (began at 100)", n.toFixed(2), 114, w, { color: n >= 100 ? "#2E7D32" : "#C62828" });
+        line(g, "HIGHEST SO FAR", (f.hi || n).toFixed(2), 144, w);
         const ks = Object.keys(f.w || {});
         line(g, "HOLDING", ks.length ? ks.slice(0, 3).join(" · ") : "cash", 174, w, { hand: true });
         if (x && x.letter) {

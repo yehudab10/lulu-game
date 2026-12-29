@@ -39,9 +39,9 @@ export const L = {
     imaSoon: d => `Nebech called. You're too old for my car insurance. ${d} ${+d === 1 ? "day" : "days"} and you need your own. Kugelman Building, second floor, window 2. It isn't much. Eat first.`,
     imaPoor: "I told Nebech you're still on mine. One more week. I said you're between things. Everybody is between things.",
     imaEnd: "So now it isn't my insurance. You need a card of your own, it's the LAW. Window 2, second floor, the Kugelman Building. Nobody will stop you from driving without one. Only the police.",
-    late: (k, n) => `We tried to take this week's ${c(n)} for ${({ car: "the car", home: "the home", ship: "the ship" })[k]} and there was an echo. We'll try again. You're covered for two more days. We're soft. Don't tell people.`,
-    lapse: k => `We let go of ${({ car: "the car", home: "the home", ship: "the ship" })[k]}. No hard feelings, no soft ones either. Window 2, whenever you like.`,
-    up: (n, was) => `A word about your price: ${c(was)} was, ${c(n)} is. Every time we pay, it goes up. Every quiet week, it comes down. That's not a rule. That's Mrs. Feinprint.`,
+    late: (k, n) => `We tried to take this week's ${c(n)} for ${({ car: "the car", home: "the home", ship: "the ship" })[k]}, but you didn't have enough on you. We'll try again. You're still insured for two more days. We're soft. Don't tell people.`,
+    lapse: k => `You didn't pay, so ${({ car: "the car", home: "the home", ship: "the ship" })[k]} isn't insured any more. No hard feelings, no soft ones either. Window 2, whenever you like.`,
+    up: (n, was) => `Your insurance costs more now: ${c(n)} a week. It was ${c(was)}. When we pay you, the price goes up. Every quiet week, it comes down. Ask Mrs. Feinprint. Don't ask nicely.`,
     claim: (what, n) => `We heard about ${what}. Come to window 2 and argue: up to ${c(n)}. Or take half on your phone and don't argue. We respect both.`,
     auto: (what, n) => `You didn't come about ${what}. Here's ${c(n)}. We felt it looking at us.`,
     tow: n => `Nebech paid the tow: +${n} 💰`, dent: n => `Nebech pays ${n} 💰 of it`,
@@ -63,7 +63,7 @@ export const L = {
         poor: ["cop", "It's the law, ma'am. …I see the shoes. I see the gas gauge. No ticket. Go see window 2, the Kugelman Building."],
         first: ["cop", "It's the law. Nobody's stopping you from driving. I'm just the one who sends the bill."],
         ticket: n => ["cop", `No card. That's ${c(n)}. Window 2, the Kugelman Building, is less than that.`], toast: n => `No insurance card: −${n} 💰`,
-        tow: ["cop", "Second time? Then the car waits with us till you find that card. Tuvia! Hook it up."], towTitle: "THE CAR GOES ALONG", towSub: "No card, no car",
+        tow: ["cop", "Second time? Then the car waits with us till you find that card. Tuvia! Hook it up."], towTitle: "THEY'RE TOWING YOUR CAR", towSub: "No insurance card. Get one at window 2",
         fakeYes: [["cop", "Nebech… Mutal? One U? …They never could spell. Fine."], ["cop", "Laminated. Very laminated. Somebody cares. Okay."]],
         fakeNo: [["cop", "Ma'am, on the back it says SOUP OF THE DAY."], ["lulu", "…It's a very good policy. It comes with bread."]],
     },
@@ -99,7 +99,7 @@ export const CHARGE = { key: "INSURANCE CARD (IT WAS A MENU)", name: "INSURANCE 
 
 /** 💧 The spot, while it's still a spot (spot.js). */
 export const SPOT = {
-    hot: "💧 Look at the spot", rowDo: "Do it myself. How hard can water be", rowSuper: n => `Send the super · ${n} 💰`, rowNo: "It's a small spot", stop: "Leave it",
+    hot: "💧 Look at the spot", rowDo: "Do it myself. How hard can water be", rowSuper: n => `Send the super · ${n} 💰`, rowNo: "‹ Leave it. It's a small spot", stop: "Leave it",
     ask: ["It's a small spot. It has a drip. The drip has a rhythm. I'm starting to like the song.", "The super says leave it to him. The spot says leave it to nobody.", "It got bigger since I came in. Or I got closer."],
     poor: "I can't afford the super. The spot can wait. The spot has nothing else going on.", sent: "He's coming between nine and five. He didn't say of which year.", left: "Good. We looked at each other. That was the important part.",
     bucket: "The bucket goes under the drip. Not next to it.", nut: "There's a nut. It turns one way or the other. On a ceiling everything is backwards.",

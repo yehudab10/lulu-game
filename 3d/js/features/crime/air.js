@@ -109,7 +109,7 @@ async function inspect(S) {
         if (I.obj) bubble(i === 2 ? "HEY! Come back here with that AIR!" : M.notBelieved, I.obj, { y: 2.1, cls: "angry" });
         log("air", { phase: "inspector", outcome: S.insp });
         end(S.insp);
-        try { if (ctx.law && ctx.law.callIn) ctx.law.callIn(CHARGES.air.name, { msg: "📞 The inspector called it in — SELLING AIR!" }); } catch (e) { /* no law */ }
+        try { if (ctx.law && ctx.law.callIn) ctx.law.callIn(CHARGES.air.name, { msg: "📞 The inspector called the police: SELLING AIR!" }); } catch (e) { /* no law */ }
         return;
     }
     S.busy = false;

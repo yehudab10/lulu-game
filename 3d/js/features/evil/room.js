@@ -249,7 +249,7 @@ async function boss(rt, id, tell) {
     }
     if (what === "mail") { for (const l of X.letter) if (await rt.say("Our letter to a customer", l, { emoji: "✉️", color: "#5D4037" }) < 0) break; return; }
     if (what === "quit") {
-        const n = R.sorryCost(r), j = await rt.choose(X.who.name, "Enough? You? …So how do we do it? Quiet, or nice?", [r.till > 0 ? `Lock the door and walk away · +${fmt(r.till)} 💰` : "Lock the door and walk away", n > 0 ? `Give everybody their money back · ${fmt(n)} 💰` : "Give everybody their money back", "‹ Not yet"], { emoji: X.emoji, color: X.pal[2], person: rt.byId.boss });
+        const n = R.sorryCost(r), j = await rt.choose(X.who.name, "Enough? You? …So how do we do it? Quiet, or nice?", [r.till > 0 ? `Close the shop and keep the money · +${fmt(r.till)} 💰` : "Close the shop", n > 0 ? `Give everybody their money back · ${fmt(n)} 💰` : "Give everybody their money back", "‹ Not yet"], { emoji: X.emoji, color: X.pal[2], person: rt.byId.boss });
         if (j === 1 && wallet.coins < n) return tell(rt, `It's ${fmt(n)}. You don't have it. That's the thing about other people's money: it's very easy to lose.`);
         if (j !== 0 && j !== 1) return;
         const how = j ? "sorry" : "closed"; ctx.evil.debug.end(id, how, { quiet: true }); await tell(rt, X.ends[how].text); if (!rt.disposed) rt.leave();

@@ -232,14 +232,14 @@ async function trial(f, data) {
     // the jury-mood meter starts with everything known walking in
     const court = { charges: cl, lean: 0, factors: [], threeStrikes: false, mistrial: false, dramaTier: courtDramaTier(cl) };
     st.court = court;
-    if (strk >= 2) { court.threeStrikes = true; addFactor(court, `⚖️ ${strk} strikes — no mercy`, -1.5); }
-    else if (strk === 1) addFactor(court, "⚖️ a prior strike", -0.45);
-    if (cl.length >= 4) addFactor(court, "📜 a LONG charge sheet", -0.4);
+    if (strk >= 2) { court.threeStrikes = true; addFactor(court, `⚖️ ${strk} strikes already: jail`, -1.5); }
+    else if (strk === 1) addFactor(court, "⚖️ 1 strike already", -0.45);
+    if (cl.length >= 4) addFactor(court, "📜 a LOT of charges", -0.4);
     if (tier) addFactor(court, `🤵 ${tier.name}`, 0.3 + (tier.mitig || 0) * 0.7);
 
     // ALL RISE
     C.shot.set(V(...SHOTS.wide[0]), V(...SHOTS.wide[1]), SHOTS.wide[2]).cut();
-    UI.caption("⚖️ ALL RISE", "Court is now in session");
+    UI.caption("⚖️ ALL RISE", `You're accused of ${worstCharge(cl)}${cl.length > 1 ? ` + ${cl.length - 1} more` : ""}`);
     await f.sleep(1.5, true);
     check(f);
     UI.caption("");
@@ -289,14 +289,15 @@ async function trial(f, data) {
     // (🪝 another feature's own defence for HER — features/careers: the family's "don't talk" / "talk": DEFENSE_HOOKS below)
     for (const h of DEFENSE_HOOKS) { try { const o = h(cl, { solo: !(st.co && st.co.length) }); if (o && o.label && Array.isArray(o.outcomes)) opts.push(o); } catch (e) { console.error("[law] defence hook", e); } }
     const pleaFine = pleaFineFor(cl), bribeCost = bribeCostFor();
-    opts.push({ label: "🤝 Plea bargain", says: "Fine, fine — I'll take the DEAL, your honor. 🤝", plea: true, cost: pleaFine });
-    const labels = opts.map(o => o.plea ? `${o.label} <small>(${o.cost} 💰 fine, no strike)</small>` : o.bribe ? `${o.label} <small>(costs ${bribeCost} 💰)</small>` : o.label);
+    opts.push({ label: "🤝 Plea bargain (a deal)", says: "Fine, fine — I'll take the DEAL, your honor. 🤝", plea: true, cost: pleaFine });
+    // (every answer says what it costs her; a hook's own label already does)
+    const labels = opts.map(o => o.plea ? `${o.label} <small>no strike, you go home</small> <small>(${o.cost} 💰)</small>` : o.bribe ? `${o.label} <small>may not work</small> <small>(${bribeCost} 💰)</small>` : /<small>/.test(o.label) ? o.label : `${o.label} <small>free to try</small>`);
     st.speaker = "judge";
     C.shot.set(V(...SHOTS.plead[0]), V(...SHOTS.plead[1]), SHOTS.plead[2]);
     // (a question nobody answered — closed, or covered by another line — is a plain defence: never the bribe or the plea
     //  deal, which cost coins; "a dismissal costs nothing" — CI caught a covered question picking a 45-coin bribe)
     const free = opts.findIndex(o => !o.bribe && !o.plea);
-    const pickI = await ask(f, "judge", `And how do you plead, Ms. Bruck? (💰 ${wallet.coins.toLocaleString("en-US")} coins)`, labels, { fallback: Math.max(0, free), person: whoObj("judge") });
+    const pickI = await ask(f, "judge", `How do you plead, Ms. Bruck? ${court.threeStrikes ? `You already have ${strk} strikes, so this time it's jail, unless we make a deal.` : `I can let you go, fine you ${bountyFor(cl)} coins, or send you to jail.`} (💰 ${wallet.coins.toLocaleString("en-US")} coins)`, labels, { fallback: Math.max(0, free), person: whoObj("judge") });
     st.speaker = null;
     const opt = Object.assign({}, opts[pickI], opts[pickI].bribe ? { cost: bribeCost } : {});
     if (opt.picked) { try { opt.picked(cl); } catch (e) { console.error("[law] defence hook", e); } }
@@ -314,7 +315,7 @@ async function trial(f, data) {
     // the prosecutor sometimes leaps up to OBJECT before the ruling
     if (!FORCE.quietCourt && Math.random() < 0.5) {
         const sustain = Math.random() < 0.5;
-        if (sustain) addFactor(court, "🚫 objection SUSTAINED", -0.5); else addFactor(court, "✅ objection overruled", 0.4);
+        if (sustain) addFactor(court, "🚫 the prosecutor has a point", -0.5); else addFactor(court, "✅ the prosecutor has no point", 0.4);
         X.gavel();
         UI.caption("OBJECTION!");
         await say(f, "prosecutor", pick(OBJECTIONS));
@@ -357,7 +358,7 @@ async function trial(f, data) {
         fine = opt.cost;
         vt = `Deal accepted. Reduced to a ${fine} 💰 fine. Don't make me regret it. 🤝`;
     } else {
-        if (tier && Math.random() < (tier.blunder || 0)) addFactor(court, "🤦 counsel BLUNDERED", -(0.45 + (tier.mitig || 0) * 0.7));
+        if (tier && Math.random() < (tier.blunder || 0)) addFactor(court, "🤦 your lawyer messed up", -(0.45 + (tier.mitig || 0) * 0.7));
         verdict = deliberate(court, opt);
         // (🪝 a DEFENSE_HOOKS option may carry ONE free appeal — features/careers' player judge: Judge Pfeffer re-rolls the
         //  average odds; asked here, before anything is levied or counted. appeal(verdict) → { q, yes, no, says?, outcomes, done? } | null)
@@ -393,7 +394,7 @@ async function trial(f, data) {
     }
     bang(1);
     if (verdict === "dismissed") X.triumphant(); else X.wompWomp();
-    const big = verdict === "dismissed" ? "⚖️ CASE DISMISSED! 🎉" : verdict === "jail" ? (strikes >= 2 && !opt.plea ? "⛓️ THREE STRIKES!" : "⛓️ GUILTY!") : "💸 GUILTY — FINED";
+    const big = verdict === "dismissed" ? "⚖️ CASE DISMISSED! 🎉" : verdict === "jail" ? (strikes >= 2 && !opt.plea ? "⛓️ THREE STRIKES!" : "⛓️ GUILTY!") : opt.plea ? "🤝 IT'S A DEAL" : "💸 GUILTY — FINED";
     st.verdict = verdict;
     UI.caption(big);
     if (verdict === "dismissed") crowdUproar(3, true);
@@ -409,7 +410,8 @@ async function trial(f, data) {
         if (k === 0) { served = o.caption || "Community service"; fine = 0; bang(1); if (o.says) await say(f, "judge", o.says); try { o.take(); } catch (e) { console.error("[law] fine hook", e); } }
         break;
     }
-    // consequence
+    // consequence (guilty = one strike more; the deal never is)
+    const strikeNow = opt.plea || verdict === "dismissed" ? "" : ` · strike ${S.convictions}${S.convictions <= 3 ? " of 3" : ""}`;
     st.ruled = verdict;                 // (from here on it's settled: brokeOff())
     let paid = 0, couldnt = false;
     if (verdict === "fine" && !served) {
@@ -423,7 +425,7 @@ async function trial(f, data) {
     clearWanted();
     if (verdict !== "jail") clearLockup();
     else if (!fedClaim) patchLockup({ mode: "serving", charges: [], bail: 0, days: 0, total: sentenceDays() });
-    UI.caption(served ? "🦺 GUILTY! PLEASE BEND" : big, served ? served : verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid ${paid} 💰` : `Paid ${paid} 💰`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} ${+(sentenceDays()) === 1 ? "day" : "days"} · car impounded`) : "Free to go!");
+    UI.caption(served ? "🦺 GUILTY! PLEASE BEND" : big, served ? served : verdict === "fine" ? (couldnt ? `You paid all you had: ${paid} 💰` : `Paid ${paid} 💰`) + (opt.plea ? " · no strike" : strikeNow) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} ${+(sentenceDays()) === 1 ? "day" : "days"} in jail${strikeNow}`) : "Free to go!");
     await f.sleep(1.6, true);
     // (a co-defendant's own verdict, as her screen ruled it)
     if (st.co && st.co.length) {
@@ -458,7 +460,7 @@ function brokeOff(data) {
     if (!v && st && st.bribed > 0) { wallet.add(st.bribed); st.bribed = 0; }          // (the jury never got to earn it: exactly what left her pocket, once)
     if (v === "jail") { setState("lawJail", { serve: { days: 0, total: sentenceDays() }, sResume: data.sResume }); return; }
     clearLockup();
-    goExit({ kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: v ? "⚖️ Free to go!" : "⚖️ The judge lost his glasses. POSTPONED — still WANTED 'til court. 🚨", sResume: data.sResume });
+    goExit({ kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: v ? "⚖️ Free to go!" : "⚖️ The judge lost his glasses. POSTPONED. You're still wanted until you go to court. 🚨", sResume: data.sResume });
 }
 
 /** 🪝 Another feature may bring ONE event to her hearing (features/purpose: Heshy's alibi): fn(court, { solo }) → an event
@@ -487,7 +489,7 @@ async function playEvent(f, court, forced) {
     let ev = forced || pickEvent();
     // a befriended Avigail's "surprise witness" moment flips to HELPING her
     if (ev.id === "avigail" && S.avigailRel >= 65) ev = AVIGAIL_FRIEND_EVENT;
-    if (ev.nudge === "dismiss") { court.mistrial = true; addFactor(court, "💥 MISTRIAL!", 2); }
+    if (ev.nudge === "dismiss") { court.mistrial = true; addFactor(court, "💥 MISTRIAL: you go free!", 2); }
     else if (ev.nudge === "help") addFactor(court, "💞 the court is CHARMED", 0.55);
     else if (ev.nudge === "hurt") addFactor(court, "😤 the court is ANNOYED", -0.55);
     if (ev.charge && !court.charges.includes(ev.charge)) court.charges.push(ev.charge);

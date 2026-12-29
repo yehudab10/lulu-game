@@ -298,12 +298,12 @@ function imaCall(i) {
     const def = IMA_CALLS[i];
     const c = ctx.phone.call({
         from: "IMA", shabbos: true, emoji: "📞", talkEmoji: "🗣️", color: "#FF80AB", lines: def.lines, flip: true, declinable: true, noTurn: true,
-        ringText: `📣 ${glyph("honk")} HONK = "I'm DRIVING, Ima!"`, ringSub: "…or pick up: she can stall Bubbe (+0:10)",
+        ringText: `📣 ${glyph("honk")} HONK = "I'm DRIVING, Ima!"`, ringSub: "…or pick up: she keeps Bubbe busy (+0:10)",
         talkSub: "🔄 steering's flipped! · 📣 {honk} to hang up",
         doneText: r => def.done[r] || "",
         onDone(r) {
             if (r === "interrupted") return;
-            if (r === "full" && R.active && R.phase === "drive") { R.bonus += TUNE.imaBonus; H.toast(`⏱️ +0:${String(TUNE.imaBonus).padStart(2, "0")} — Ima's stalling Bubbe`, "pink"); }
+            if (r === "full" && R.active && R.phase === "drive") { R.bonus += TUNE.imaBonus; H.toast(`⏱️ +0:${String(TUNE.imaBonus).padStart(2, "0")} — Ima keeps Bubbe busy`, "pink"); }
             emit("stat", { id: r === "full" ? "imaCalls" : "imaDeclines", n: 1 });
             emit("shabbos:call", { i, result: r });
         },

@@ -219,7 +219,7 @@ function summary(job, result, why) {
     emit("stat", { id: "hustleHeists", n: 1 });
     const rows = [["Your cut of the jackpot", `+${base}`]];
     if (job.lost) rows.push([`💸 Bags lost (${job.lost}/${job.bags})`, `−${base - kept}`, "neg"]);
-    if (heat) rows.push([`🚨 Heat shaken off (${"★".repeat(Math.max(1, job.maxHeat))})`, `+${heat}`]);
+    if (heat) rows.push([`🚨 Police you lost (${"★".repeat(Math.max(1, job.maxHeat))})`, `+${heat}`]);
     return { sub: "clean getaway", rows, pay, quote: pick(GETAWAY.pass), whyText: "The bingo hall's 'refund' has been processed.",
         logLine: `THE GETAWAY · ${job.bags - job.lost}/${job.bags} bags`, best: { take: pay }, again: false };
 }

@@ -294,10 +294,12 @@ function buildPlane() {
     return { root, body: g, prop, banner, bu, rope, on: false };
 }
 
+/** No plane of its own accord for the next s seconds (Story Mode keeps its last shot still). */
+export function planeWait(s) { T.plane = Math.max(T.plane, s); }
 /** Send the banner plane across (text optional). */
 export function spawnPlane(text) {
     if (!plane) plane = buildPlane();
-    if (plane.on) return plane;
+    if (plane.on && (!text || plane.text === text)) return plane;      // (a banner somebody asked for goes before one that happened to be up there)
     const msg = text || pick(BANNERS);
     plane.banner.material.map = bannerTexture(msg);
     plane.banner.material.needsUpdate = true;
@@ -439,6 +441,8 @@ addGlowSource(gl => {
 const MAX_LEAVES = 80;
 let leafMesh = null;
 const leaves = [];
+/** Story Mode plays in late spring, whatever the calendar says. */
+export const LEAVES = { on: true };
 const LEAF_COLS = ["#E8833A", "#C6452F", "#E9B53A", "#D9622B", "#B5651D", "#F2A541"].map(c => new THREE.Color(c));
 function ensureLeaves() {
     if (leafMesh) return;
@@ -458,7 +462,7 @@ function addLeaf(x, y, z, vx, vy, vz) {
 let leafAcc = 0, leafAmb = 0;
 function updateLeaves(dt) {
     const car = ctx.car;
-    const leafy = S.biome === "fall" && S.rain < 0.6 && S.snow < 0.3 && !sheltered();      // (no leaves in a tunnel)
+    const leafy = LEAVES.on && S.biome === "fall" && S.rain < 0.6 && S.snow < 0.3 && !sheltered();      // (no leaves in a tunnel)
     if (leafy && dt > 0) {
         ensureLeaves();
         const onFoot = !!(ctx.foot && ctx.foot.active);

@@ -1,7 +1,7 @@
 // features/fivemin/props.js — the story's own things, built in code: the bulb, the board that faces Midwood, the lit door, the hoist, Mirel.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
-import { spawnPerson } from "../../core/people.js";
+import * as FOLK from "./people.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 export const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof m === "string" ? M(m) : m); o.position.set(x, y, z); o.castShadow = true; return o; };
@@ -14,6 +14,10 @@ export function bulb(dark = false) {
     const brass = M("#b98d3e", { metalness: 0.55, roughness: 0.4 }); g.add(cyl(0.21, 0.21, 0.4, brass, 0, 0.24, 0)); for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.022, 8, 24), brass); t.rotation.x = Math.PI / 2; t.position.y = 0.1 + i * 0.1; g.add(t); } g.add(cyl(0.09, 0.05, 0.06, "#3a3a3a", 0, 0.02, 0));
     if (!dark) { const f = M("#8a6a3a"); g.add(cyl(0.012, 0.012, 0.6, f, -0.1, 0.75, 0, 6), cyl(0.012, 0.012, 0.6, f, 0.1, 0.75, 0, 6)); const w = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 6, 20, Math.PI), M("#e0a34a")); w.position.y = 1.05; w.name = "wire"; g.add(w); }
     return g;
+}
+/** Lulu's sunglasses, open, the bridge at 0, the lenses in xy, the arms towards -z. */
+export function glasses(color = "#1d1b22") {
+    const g = new THREE.Group(), m = M(color, { roughness: 0.18, metalness: 0.2 }), f = M("#2b2028", { roughness: 0.4 }); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.007, 20).rotateX(Math.PI / 2), m), r = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.005, 6, 22), f); l.position.x = r.position.x = s * 0.04; l.scale.y = r.scale.y = 0.88; g.add(l, r, box(0.006, 0.007, 0.105, f, s * 0.074, 0.010, -0.052)); } g.add(box(0.018, 0.006, 0.006, f, 0, 0.008, 0)); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); g.lens = m; return g;
 }
 /** The other side of the board: old, painted by hand, one line on it. */
 export function board() {
@@ -30,22 +34,13 @@ export function weld(set, roots, keep = [], patch = null) {
 }
 /** One mesh out of many, each in its own colour: [[geometry, "#colour"], …]. */
 function fuse(list, o = {}) { const gs = list.map(([g, c]) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, C = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) C.toArray(a, i * 3); q.setAttribute("color", new THREE.BufferAttribute(a, 3)); q.deleteAttribute("uv"); return q; }), m = new THREE.Mesh(mergeGeometries(gs), M("#ffffff", Object.assign({ vertexColors: true }, o))); m.castShadow = true; return m; }
-const RED = "#D9381E";
-/** Mirel, 83: small, a little bent, bright red hair in set curls, a mustard coat well below the knee, always the handbag. (Lulu's hair may be reddish, too: one tells the two apart by the outline.) */
-export const MIREL = { stand: 0.87, sit: 0.79, bend: 0.17 };
-export function mirel() {
-    const p = spawnPerson("npcWoman", { colors: { Top: "#C9962B", Bottom: "#B98724", Hair: RED, Tights: "#4a3b34", Shoes: "#3a2620" } }), o = p.obj, sk = o.getObjectByName("NpcSkin");
-    // (her own bake, nobody else has these colours: the long hair goes up under the curls)
-    const g = sk && sk.geometry; if (g && !g.userData.mirel) { g.userData.mirel = 1; const P = g.attributes.position, C = g.attributes.color, c = new THREE.Color(RED); for (let i = 0; i < P.count; i++) if (Math.abs(C.getX(i) - c.r) + Math.abs(C.getY(i) - c.g) + Math.abs(C.getZ(i) - c.b) < 0.02) { const y = P.getY(i); if (y < 1.52) P.setXYZ(i, P.getX(i) * 0.75, 1.52 + (y - 1.52) * 0.12, P.getZ(i) * 0.8); } P.needsUpdate = true; }
-    const T = (q, x, y, z, rx = 0) => { if (rx) q.rotateX(rx); return q.translate(x, y, z); }, curls = [];
-    for (let i = 0; i < 46; i++) { const y = 1 - (i + 0.5) / 46 * 1.42, a = i * 2.39996, r = Math.sqrt(Math.max(0, 1 - y * y)), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 0.42 && y < 0.62) continue; const s = 0.062 + (i * 7 % 5) * 0.005; curls.push([T(new THREE.IcosahedronGeometry(s, 1), x * 0.205, 1.565 + y * 0.195, z * 0.195 - 0.012), i % 3 ? RED : "#EE5230"]); }
-    const btn = []; for (let i = 0; i < 4; i++) btn.push([T(new THREE.CylinderGeometry(0.032, 0.032, 0.02, 10), 0, 1.14 - i * 0.16, 0.185 + i * 0.03, Math.PI / 2), "#6b3f1d"]);
-    const collar = [[T(new THREE.TorusGeometry(0.13, 0.05, 8, 18), 0, 1.3, 0, Math.PI / 2), "#A97A1C"]], up = fuse([...curls, ...collar]), front = fuse(btn), skirt = new THREE.CylinderGeometry(0.175, 0.34, 0.8, 18, 5, true), coat = new THREE.Mesh(skirt, M("#C9962B", { side: THREE.DoubleSide })); { const q = skirt.attributes.position; for (let i = 0; i < q.count; i++) { const k = Math.max(0, q.getY(i) / 0.8 + 0.5); q.setZ(i, q.getZ(i) * (1 - k * 0.12) + k * k * 0.055); } skirt.computeVertexNormals(); } coat.position.y = 0.66; coat.name = "coat"; coat.castShadow = true;
-    const bag = fuse([[T(new THREE.BoxGeometry(0.28, 0.2, 0.1), 0, 0, 0), "#5a2a22"], [T(new THREE.BoxGeometry(0.05, 0.03, 0.03), 0, 0.1, 0.05), "#d9b45a"], [T(new THREE.TorusGeometry(0.08, 0.012, 6, 14, Math.PI), 0, 0.095, 0), "#5a2a22"]]); bag.name = "bag";
-    p.limbs.Body.add(up, front); o.add(coat, bag); const own = ["Body", "Arm_L", "Arm_R"].map(k => p.limbs[k]).filter(Boolean).map(n => ({ n, q: n.userData.base.clone(), v: n.userData.basePos.clone() })), hip = new THREE.Vector3(0, 0.82, 0), B = new THREE.Quaternion();
-    p.pose5 = sit => { coat.visible = front.visible = !sit; bag.position.set(sit ? 0 : 0.31, sit ? 0.78 : 0.7, sit ? 0.34 : 0.1); o.scale.setScalar(sit ? MIREL.sit : MIREL.stand); B.setFromAxisAngle(new THREE.Vector3(1, 0, 0), sit ? 0 : MIREL.bend); for (const { n, q, v } of own) { n.userData.base.copy(n === p.limbs.Body ? B : q); if (n === p.limbs.Body) n.userData.base.multiply(q); n.userData.basePos.copy(v).sub(hip).applyQuaternion(B).add(hip); if (n.position) n.position.copy(n.userData.basePos); } };
-    p.pose5(false); return p;
-}
+/** Mirel, 83: people.js made her. */
+export const mirel = () => FOLK.mirel();
+/** A soft dark spot under somebody, for places where no light throws a shadow: without it one seems to float. Goes with them. */
+let spot = null;
+export function foot(obj, on = true) { const had = obj.getObjectByName("FootShade"); if (had || !on) { if (had) had.visible = on; return; } if (!spot) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), q = g.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, "rgba(0,0,0,.62)"); q.addColorStop(0.45, "rgba(0,0,0,.36)"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); spot = { g: new THREE.PlaneGeometry(0.86, 0.66).rotateX(-Math.PI / 2), m: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }) }; } const s = new THREE.Mesh(spot.g, spot.m); s.name = "FootShade"; s.position.y = 0.012; s.userData.shared = true; obj.add(s); }
+/** The story's Lulu at the wheel of the game's car, instead of the regular one (who keeps off while the seat is taken). free() gives it back. */
+export function driver() { const L = FOLK.lulu(), seat = ctx.car.driver, free = L.free.bind(L); L.drive(ctx.car); seat.userData.taken = true; L.free = () => { delete seat.userData.taken; free(); }; return L; }
 /** What sits on the trunk: the bulb on a board, two red straps over it. */
 export function load() {
     const g = new THREE.Group(), b = bulb(); b.scale.setScalar(0.92); g.add(b, box(1.0, 0.1, 0.8, "#8a6a42", 0, -0.02, 0));

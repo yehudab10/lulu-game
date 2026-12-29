@@ -204,7 +204,7 @@ export const BUFFET = {
 export const CONCIERGE = {
     label: "🗺️ Talk to the concierge",
     hello: "What can I do for you? I know everyone. Some of them owe me favors.",
-    opts: ["A tip for today", "Late checkout, nicely", "Just looking"],
+    opts: ["A tip for today", "Ask nicely for a late checkout", "Just looking"],
     again: "One tip a day, motek — more and you'll spend the whole trip following my advice. Which, honestly, good.",
     guestOnly: "Late checkout is for guests. You'd need a room first — the desk is right there.",
     generic: name => `Everyone asks me about ${name}. Go — I've put it on your Map.`,

@@ -322,7 +322,7 @@ module.exports = {
       const o = await toChoice();
       t.check(`…in a talk: "Call in a favour" first on Sal's menu (${o[0]})`, /Call in a favor/.test(o[0] || ""), JSON.stringify(o));
       await pickOpt(/Call in a favor/); await talkOut();
-      t.check("…and it's a waiting offer (his haggle opens under the sticker) — a price, never coins", (await g(`(ctx.connect.offer || {}).kind`)) === "open" && (await g(`ctx.react.favours("sal").length`)) === 0);
+      t.check("…and it's a waiting offer (he starts below the price on the car) — a price, never coins", (await g(`(ctx.connect.offer || {}).kind`)) === "open" && (await g(`ctx.react.favours("sal").length`)) === 0);
       await g(`(ctx.connect.debug.reset(), true)`);
     });
     await step("call-in", async () => {

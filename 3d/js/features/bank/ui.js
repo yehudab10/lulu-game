@@ -119,7 +119,7 @@ export function showAccount(o = V.opts || {}, focus = 0) {
     B.push(btn("bkWdAll", "Withdraw", "all", bal > fee, wd("all")));
     const close = () => { V.opts = null; H.hideScreen(); };
     const owe = R.owedCards(S.book) + R.loansDue(S.book);
-    if (owe > 0) B.push({ id: "bkBill", cls: "alt bk-done", label: `<small>Pay my statement</small><b>${fmt(LO.dueNow() || R.owedCards(S.book))}</b>`, action: () => showStatement({ back: o }) });
+    if (owe > 0) B.push({ id: "bkBill", cls: "alt bk-done", label: `<small>Pay my bill</small><b>${fmt(LO.dueNow() || R.owedCards(S.book))}</b>`, action: () => showStatement({ back: o }) });
     B.push({ id: "bkDone", cls: "ghost bk-done", label: LINES.done, action: close });
     H.showScreen(html, B, { onBack: close, focus, cls: "bk-card icons" + (o.kind === "atm" ? " atm" : "") });
     return true;
@@ -140,10 +140,10 @@ export function showStatement(o = {}) {
     const cards = Object.values(b.cards);
     const due = st ? st.due - S.played : 0;
     const ldue0 = R.loansDue(b), lbehind = LO.open().some(L => L.missed > 0 && L.due > 0);
-    const stamp = R.isFrozen(b) ? ["FROZEN", "frozen"] : (st && st.late && !st.ok) || lbehind ? ["LATE", "late"] : st && st.ok && !ldue0 ? ["PAID", "paid"] : ["STATEMENT", ""];
+    const stamp = R.isFrozen(b) ? ["FROZEN", "frozen"] : (st && st.late && !st.ok) || lbehind ? ["LATE", "late"] : st && st.ok && !ldue0 ? ["PAID", "paid"] : [st || ldue0 ? "TO PAY" : "", ""];
     const rows = cards.map(c => { const d = defOf(c.id) || { name: c.id, color: "#555", ink: "#fff", issuer: "", id: c.id }; return `<div class="bk-row">${cardArt(d, c, true)}<span class="bk-rt"><b>${esc(d.name)}</b><small>${fmt(c.bal)} of ${fmt(c.limit)}${c.pts ? ` · ${fmt(c.pts)} pts` : ""}</small></span><b class="bk-rn">${fmt(c.bal)}</b></div>`; }).join("");
     const letters = (o.letters || []).map(m => (typeof m === "string" ? { k: m } : m)).filter(m => m.k !== "stmt").map(m => `<p class="bk-letter${/Off|Back|Done/.test(m.k) ? " good" : ""}">${letterOf(m)}</p>`).join("");
-    const lrows = LO.open().map(L => `<div class="bk-row"><span class="bk-ic sm">${icon(L.kind === "car" ? "car" : "home")}</span><span class="bk-rt"><b>${esc(L.label || "A loan")}</b><small>${fmt(R.loanOwed(L))} left · ${fmt(L.per)} a statement${L.missed ? ` · <b class="bk-late">${L.missed} behind</b>` : ""}${L.repo ? " · car held" : ""}${L.lien ? " · LIEN" : ""}${L.plan ? " · on a plan" : ""}</small></span><b class="bk-rn">${fmt(L.due)}</b></div>`).join("");
+    const lrows = LO.open().map(L => `<div class="bk-row"><span class="bk-ic sm">${icon(L.kind === "car" ? "car" : "home")}</span><span class="bk-rt"><b>${esc(L.label || "A loan")}</b><small>${fmt(R.loanOwed(L))} left · ${fmt(L.per)} every 7 days${L.missed ? ` · <b class="bk-late">${L.missed} behind</b>` : ""}${L.repo ? " · car held" : ""}${L.lien ? " · LIEN" : ""}${L.plan ? " · on a plan" : ""}</small></span><b class="bk-rn">${fmt(L.due)}</b></div>`).join("");
     const ldue = R.loansDue(S.book);
     const chips = (cards.length ? `<span class="cn-chip fine">${icon("coin")}${fmt(st ? Math.min(owed, st.total) : owed)}</span>` : "")
         + (ldue > 0 ? `<span class="cn-chip">${icon("bank")}loans ${fmt(ldue)}</span>` : "")
@@ -201,7 +201,7 @@ export function showLoan(o) {
                 + `<div class="bk-lrs">${row(LL.down, fmt(q.down), "big")}${row(LL.borrow, fmt(q.loan))}${row(LL.fee, fmt(q.fee))}${row(LL.per, fmt(q.per), "big")}${row(LL.total, fmt(q.down + q.total))}</div>`
                 + `<span class="lp-fine">${LL.fine}</span></div>`;
             const card = H.showScreen(html, [
-                { id: "bkSign", cls: "alt bk-sign", label: `<small>${LL.sign}</small><b>${fmt(q.down)} down</b>`, action: () => finish(q) },
+                { id: "bkSign", cls: "alt bk-sign", label: `<small>${LL.sign}</small><b>pay ${fmt(q.down)} now</b>`, action: () => finish(q) },
                 { id: "bkLoanBack", cls: "ghost bk-done", label: LL.back, action: () => finish(null) },
             ], { onBack: () => finish(null), cls: "bk-card bk-loanc icons" });
             if (card) card.querySelectorAll(".bk-term").forEach(b => b.addEventListener("click", () => { k = +b.dataset.t; ui("pick"); paint(); }));
@@ -232,7 +232,7 @@ export function pinHtml() {
     if (cards.length) {
         const st = b.stmt, left = R.stmtLeft(b), owed = R.owedCards(b);
         h += `<div class="bk-box"><h4>${icon("cards")}Cards${R.isFrozen(b) ? ` <span class="bk-frz">FROZEN</span>` : held() ? ` <span class="bk-frz">❄️ Frozen until ${new Date(S.hold.until).toLocaleTimeString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>` : ""}</h4>` + cards.map(c => { const d = defOf(c.id) || {}; return `<div class="bk-row">${cardArt(d, c, true)}<span class="bk-rt"><b>${esc(d.name)}</b><small>${fmt(c.bal)} of ${fmt(c.limit)}${c.pts ? ` · ${fmt(c.pts)} pts` : ""}${c.held ? ` · ${fmt(c.held)} held` : ""}</small></span></div>`; }).join("")
-            + `<div class="lp-fine" style="margin-top:4px">${st ? `Statement No. ${st.n}: ${fmt(st.total)}${st.ok ? " · paid ✓" : ` · min ${fmt(left.min)} · ${st.due - S.played > 0 ? `due in ${st.due - S.played} played day${st.due - S.played === 1 ? "" : "s"}` : "due now"}`}` : CL.stmtNone}</div>`
+            + `<div class="lp-fine" style="margin-top:4px">${st ? `Bill No. ${st.n}: ${fmt(st.total)}${st.ok ? " · paid ✓" : ` · min ${fmt(left.min)} · ${st.due - S.played > 0 ? `pay it in the next ${st.due - S.played === 1 ? "day" : `${st.due - S.played} days`} you play` : "due now"}`}` : CL.stmtNone}</div>`
             + `<div class="bk-acts">${owed > 0 ? `${left.min > 0 ? `<button class="btn alt bk-pay" data-n="${left.min}">Pay min · ${fmt(left.min)}</button>` : ""}<button class="btn alt bk-pay" data-n="${owed}">Pay all · ${fmt(owed)}</button>` : ""}`
             + `<button class="btn alt bk-auto${b.autopay ? " on" : ""}">${CL.autopay}: ${b.autopay ? "on" : "off"}</button></div></div>`;
         const rd = redeemables().filter(r => r.have > 0 || r.ok);
@@ -240,7 +240,7 @@ export function pinHtml() {
     }
     const ls = LO.open();
     if (ls.length) {
-        h += `<div class="bk-box"><h4>${icon("bank")}Loans</h4>` + ls.map(L => `<div class="bk-row"><span class="bk-ic sm">${icon(L.kind === "car" ? "car" : "home")}</span><span class="bk-rt"><b>${esc(L.label || "A loan")}</b><small>${fmt(R.loanOwed(L))} left · ${fmt(L.per)} a statement${L.due ? ` · ${fmt(L.due)} due` : ""}${L.missed ? ` · ${L.missed} behind` : ""}${L.repo ? " · car held at the dealer" : ""}${L.lien ? " · LIEN" : ""}${L.plan ? " · on a plan" : ""}</small></span></div>`
+        h += `<div class="bk-box"><h4>${icon("bank")}Loans</h4>` + ls.map(L => `<div class="bk-row"><span class="bk-ic sm">${icon(L.kind === "car" ? "car" : "home")}</span><span class="bk-rt"><b>${esc(L.label || "A loan")}</b><small>${fmt(R.loanOwed(L))} left · ${fmt(L.per)} every 7 days${L.due ? ` · ${fmt(L.due)} due` : ""}${L.missed ? ` · ${L.missed} behind` : ""}${L.repo ? " · car held at the dealer" : ""}${L.lien ? " · LIEN" : ""}${L.plan ? " · on a plan" : ""}</small></span></div>`
             + `<div class="bk-acts">${L.due > 0 ? `<button class="btn alt bk-lpay" data-id="${esc(L.id)}" data-n="${L.due}">Pay due · ${fmt(L.due)}</button>` : ""}<button class="btn alt bk-loff" data-id="${esc(L.id)}">Pay off · ${fmt(R.payoffOf(L))}</button></div>`).join("") + `</div>`;
     }
     h += `<div class="bk-box"><h4>${icon("chart")}${LINES.score}</h4><div class="bk-score"><b>${s.score}</b><span>${esc(s.tier)}</span></div>`

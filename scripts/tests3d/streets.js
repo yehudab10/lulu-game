@@ -22,7 +22,7 @@ module.exports = {
 
     t.check("ctx.streets service is registered", await g(`!!(ctx.streets && ctx.streets.carjack && ctx.streets.bail && ctx.streets.roadblock && ctx.streets.paint && ctx.streets.smashNear)`));
     t.check("party module loads (streets are ON in a party — partyplus tests it)", await t.L(`import("./js/features/party/index.js").then(() => true)`));
-    t.check("the button guide has carjack + bail out", await t.L(`import("./js/core/screens.js").then(m => /carjack/.test(m.controlsHtml()) && /[Bb]ail out/.test(m.controlsHtml()))`));
+    t.check("the button guide has carjack + bail out", await t.L(`import("./js/core/screens.js").then(m => /carjack/.test(m.controlsHtml()) && /[Jj]ump out/.test(m.controlsHtml()))`));
     // who's jackable in a TOWN: solo, the town's own drivers (lane AI + streetsHold) like any highway car; in a 🎉 party
     // the shared Free Roam loop cars (data.party + owTown) never, a party-local town car still yes
     const rules = await t.L(`import("./js/features/streets/jack.js").then(m => { const ai = () => {};
@@ -135,7 +135,7 @@ module.exports = {
     await g(`(() => { const F = ctx.foot.debug.F; const c = ctx.traffic.add("sedan", F.s + 9, 5.25, 1, 0); c.want = 0; c.base = 0; window.__victim = c;
       const p = ctx.world.road.point(c.s + 0.1, 5.25 - 1.6, {}); F.pos.set(p.x, 0, p.z); return true; })()`);
     await t.frames(5);
-    t.check("next to a stopped car: ✕ CARJACK", await t.L(`/CARJACK/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`));
+    t.check("next to a stopped car: ✕ CARJACK", await t.L(`/STEAL THE CAR/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`));
     await t.shot("carjack-prompt");
     // (this driver phones it in — the one witness: a call-in later, not a chase now)
     await g(`(ctx.streets.force.reaction = "call", true)`);
@@ -269,7 +269,7 @@ module.exports = {
       await t.frames(6);
       const o = await overlaps();
       t.check(`${name}: stars on screen, nothing overlaps`, o.inside && o.out.length === 0, JSON.stringify(o));
-      if (touch) t.check(`${name}: the one way-out touch button shows BAIL while wanted at speed`, await t.L(`(() => { const b = document.getElementById("tx_foot_exit"); return !!b && b.style.display !== "none" && b.getBoundingClientRect().width > 30 && /BAIL/.test(b.textContent); })()`));
+      if (touch) t.check(`${name}: the one way-out touch button shows JUMP OUT while wanted at speed`, await t.L(`(() => { const b = document.getElementById("tx_foot_exit"); return !!b && b.style.display !== "none" && b.getBoundingClientRect().width > 30 && /JUMP OUT/.test(b.textContent); })()`));
       await t.shot(`layout-${name}`);
     }
     await t.page.setViewportSize({ width: 960, height: 540 });

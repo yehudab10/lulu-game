@@ -46,7 +46,7 @@ add({
     traffic: {
         kind: "rides_bus", mix: 0.012, models: ["foot_bus"],
         spec: { len: 10.6, halfW: 1.25, circles: [-3.6, -1.2, 1.2, 3.6], r: 1.3, mass: 5, model: "foot_bus", paint: false },
-        jack: { model: "foot_bus", label: "🚌 JACK THE BUS", vtype: "bus", feel: "heavy", half: 1.26, fwd: 4.3, len: 1.0, y: [0.6, 2.4], paint: "BusWhite",
+        jack: { model: "foot_bus", label: "🚌 STEAL THE BUS", vtype: "bus", feel: "heavy", half: 1.26, fwd: 4.3, len: 1.0, y: [0.6, 2.4], paint: "BusWhite",
             handling: { top: 0.7, acc: 0.5, grip: 0.8, brake: 0.6 } },
     },
 });

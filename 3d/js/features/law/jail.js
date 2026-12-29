@@ -368,15 +368,15 @@ function cellMenuHtml() {
     return `<h2>🚔 BOOKED!</h2>
         ${offer && offer.k === "spring" ? `<button class="btn pink" id="lawHelp"><span class="lbl">🔓 ${offer.name} is at the back door — GO!<small>out the door with her · you'll be a FUGITIVE</small></span></button>` : ""}
         ${ask && !locked ? `<p class="fine2" id="lawAsk"><b>🏃 ${ask} wants to BREAK OUT together — press 🏃 too, or wait for court</b></p>` : ""}
-        <p class="fine2"><span class="coin"></span> <b>${coins.toLocaleString("en-US")}</b> coins · booked ${S.offenses}× · ${S.convictions} strike${S.convictions === 1 ? "" : "s"}${S.convictions >= 2 ? " ⚠️" : ""}</p>
-        <div class="sheet"><b>— CHARGE SHEET —</b>${j.charges.map(c => "• " + c).join("<br>")}</div>
+        <p class="fine2"><span class="coin"></span> <b>${coins.toLocaleString("en-US")}</b> coins · arrested ${S.offenses}× · ${S.convictions >= 2 ? `⚠️ ${S.convictions} strikes, the next one means jail` : `strikes: ${S.convictions} (3 = jail)`}</p>
+        <div class="sheet"><b>— YOU'RE ACCUSED OF —</b>${j.charges.map(c => "• " + c).join("<br>")}</div>
         <div class="law-grid">
-            <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : (again ? "🏃 Try again" : "🏃 Escape")}<small>${locked ? "the guard's onto you" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one makes a scene · both pick") : again ? "he's watching — it's harder now" : "pick the lock"}</small></span></button>
-            <button class="btn gold ${canBail ? "" : "locked"}" id="lawBail"><span class="lbl">💰 Bail ${j.bail}<small>${canBail ? "out now · still WANTED" : "can't make bail 😬"}</small></span></button>
-            <button class="btn teal" id="lawLawyer"><span class="lbl"><span class="ie" data-e="🤵">${icon("user")}<span class="vh">🤵</span></span> Lawyer<small>${j.abba ? "Abba's around! ❤️" : "retain counsel"}</small></span></button>
-            <button class="btn blue" id="lawCourtBtn"><span class="lbl">⚖️ Court<small>face the judge</small></span></button>
+            <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : (again ? "🏃 Try again" : "🏃 Escape")}<small>${locked ? "no more tries" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one distracts the guard, you both pick") : again ? "he's watching — it's harder now" : "fail = one more charge"}</small></span></button>
+            <button class="btn gold ${canBail ? "" : "locked"}" id="lawBail"><span class="lbl">💰 Bail ${j.bail}<small>${canBail ? "out now · still WANTED" : "not enough coins 😬"}</small></span></button>
+            <button class="btn teal" id="lawLawyer"><span class="lbl"><span class="ie" data-e="🤵">${icon("user")}<span class="vh">🤵</span></span> Lawyer<small>${j.abba ? "Abba's around! ❤️" : S.convictions >= 2 ? "can't help with 3 strikes" : "better odds in court"}</small></span></button>
+            <button class="btn blue" id="lawCourtBtn"><span class="lbl">⚖️ Court<small>${S.convictions >= 2 ? "jail, or a deal" : "guilty = a strike"}</small></span></button>
         </div>
-        <p class="fine2" id="lawCourtT">⚖️ Court is called in ${Math.ceil(st.courtT)}s</p>
+        <p class="fine2" id="lawCourtT">⚖️ Court starts in ${Math.ceil(st.courtT)}s, ready or not</p>
         ${st.crew ? `<p class="fine2" id="lawCrew">${st.crew.line}</p><div class="law-emotes" data-noicon>${CELL_EMOTES.map(i => `<button class="btn alt law-em" data-em="${i}">${["👋", "👉", "✋", "🙌", "💃", "🤦", "🥂", "👏"][i]}</button>`).join("")}</div>` : ""}`;
 }
 function showCellMenu(focusId) {
@@ -413,7 +413,7 @@ function tryEscape() {
 }
 function tryBail() {
     const j = st.j;
-    if (!canAfford(j.bail)) { X.deny(); UI.toast("Can't make bail! 😬", "red"); return; }
+    if (!canAfford(j.bail)) { X.deny(); UI.toast("Not enough coins for bail! 😬", "red"); return; }
     chargeCoins(j.bail);
     X.coins();
     // out on bail = released PENDING trial: the charges stay open, so she's still WANTED till court
@@ -423,7 +423,7 @@ function tryBail() {
     st.cellDone = true;
     emit("law:release", { how: "bail", paid: j.bail });
     // her own car (if it really is still hers and in one piece) is waiting out front; otherwise she walks
-    goExit({ kind: "police", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: "💰 Out on bail — but still WANTED 'til court. 🚨", sResume: st.sResume });
+    goExit({ kind: "police", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: "💰 Out on bail. You're still wanted until you go to court. 🚨", sResume: st.sResume });
 }
 /** 🔗 A friend paid my bail at the precinct desk (from HER wallet — mine isn't touched): out on bail, still WANTED. */
 function friendBail(ho) {
@@ -434,7 +434,7 @@ function friendBail(ho) {
     H.hideScreen();
     st.cellDone = true;
     emit("law:release", { how: "bail", paid: 0, by: ho.by });
-    goExit({ kind: "police", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: `💰 ${ho.name} bailed you out! Still WANTED 'til court. 🚨`, sResume: st.sResume });
+    goExit({ kind: "police", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: `💰 ${ho.name} bailed you out! You're still wanted until you go to court. 🚨`, sResume: st.sResume });
 }
 /** 🔓 A partner at the back door: the jailbreak without the lockpick (she said GO). */
 function takeSpring() {
@@ -458,7 +458,7 @@ function showLawyers() {
     const j = st.j, tiers = lawyerTiers(j.abba);
     // (ci/cardui2: each lawyer a row — a drawn face on a disc (tinted by how good), the name + the one-line pitch, the fee a
     //  coin chip; the coins she has a pill; the old words stay as hidden text)
-    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Retain a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString("en-US")}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · fees scale with your charge sheet & strikes</span></p>`;
+    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Hire a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString("en-US")}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · more charges, higher price</span></p>`;
     const TINT = ["#c9c1cf", "#4aa8ff", "#ffc62b", "#9b6bff"];
     const btns = tiers.map((t, i) => {
         const fee = lawyerFee(t, j.charges.length), afford = t.free || wallet.coins >= fee;
@@ -474,7 +474,7 @@ function hire(tier, fee) {
     if (!canAfford(fee)) { X.deny(); UI.toast(`Can't afford ${tier.name}! 😬`, "red"); return; }
     chargeCoins(fee);
     X.coins();
-    UI.toast(`🤵 ${tier.name} retained! −${fee}`, "green");
+    UI.toast(`🤵 ${tier.name} hired! −${fee}`, "green");
     goCourt(tier);
 }
 function goCourt(tier) {
@@ -511,7 +511,7 @@ function updateCell(dt) {
         else if (!had && st.phase === "cell" && H.screenOpen()) showCellMenu(H.currentFocus());
     } else if (st.offer && !st.offerShown && st.phase === "cell" && H.screenOpen()) { st.offerShown = true; showCellMenu("lawHelp"); }
     const el = document.getElementById("lawCourtT");
-    if (el) el.textContent = cw && cw.waiting ? "⚖️ Court waits for your partner…" : `⚖️ Court is called in ${Math.max(0, Math.ceil(st.courtT))}s`;
+    if (el) el.textContent = cw && cw.waiting ? "⚖️ Court waits for your partner…" : `⚖️ Court starts in ${Math.max(0, Math.ceil(st.courtT))}s, ready or not`;
     if (st.courtT <= 0 && st.phase === "cell") { goCourt(null); return; }
     // (once a stay, a few seconds into the cell with nothing happening: a quiet moment — the iOS app may show its ad here)
     if (!st.quietSent && st.phase === "cell" && st.courtT < 18.5 && !ctx.dialogOpen) { st.quietSent = true; emit("law:cellQuiet", {}); }
@@ -642,7 +642,7 @@ function brokeOff(data) {
     if (cs.length) addWanted(cs);
     clearLockup(); st.cellDone = true;
     emit("law:release", { how: "bail", paid: 0 });
-    goExit({ kind: "police", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: "🚪 They lost the key AND the form. Out — but still WANTED 'til court. 🚨", sResume: st.sResume });
+    goExit({ kind: "police", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: "🚪 They lost the key AND the form. You're out, but still wanted until you go to court. 🚨", sResume: st.sResume });
 }
 async function escapeScript(f) {
     await f.sleep(2.6);
@@ -672,7 +672,7 @@ async function escapeScript(f) {
         const inside = leftInside();
         UI.caption("");
         const car = carBack();
-        const out = () => walkOutOf("precinct", { fugitive: true, banner: inside.length ? `🔗 ${crewNames(inside)} didn't make it — ✋ spring her at the door, or bail her at the desk` : banner, car, reason: "jailbreak", side: doorSide() });
+        const out = () => walkOutOf("precinct", { fugitive: true, banner: inside.length ? `🔗 ${crewNames(inside)} didn't make it — ✋ get her out at the door, or pay her bail at the desk` : banner, car, reason: "jailbreak", side: doorSide() });
         if (ctx.dissolve && !ctx.skipping ? ctx.dissolve(out) : out()) { startFugitive(heat); return; }
     }
     // she drives off only in a car that's really hers and in one piece; otherwise she runs for it on foot (in the jumpsuit)
