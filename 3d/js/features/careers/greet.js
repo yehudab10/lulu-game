@@ -23,8 +23,8 @@ export const GREET = {
         off: ["You stamped my form! Best day of my life.", "Look, it's the lady from window two. Hello!"],
     },
     lawyer: {
-        on: ["Go win one, Counsellor!"],
-        off: ["Counsellor! Got a card? Asking for a cousin.", "That's the lawyer who got Pincus his bench back."],
+        on: ["Go win one, Counselor!"],
+        off: ["Counselor! Got a card? Asking for a cousin.", "That's the lawyer who got Pincus his bench back."],
     },
     judge: {
         on: ["Your Honor! I'm parking legally. Look. Legally."],

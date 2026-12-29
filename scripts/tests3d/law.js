@@ -339,7 +339,7 @@ module.exports = {
     await toCell("booked for GTA");
     await t.game(`document.querySelector("#lawCourtBtn").click()`);
     await t.until(`!!document.querySelector("#dialog.open")`, "second trial", 120000);
-    await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "serve"`, "guilty → serving the sentence", /Beg|Plead|Invoke|good girl|OBJECT|Dazzle|Lie|Blame|insanity|Tip|Bribe/);
+    await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "serve"`, "guilty → serving the sentence", /Beg|Plead|Bubbe|crazy|good girl|OBJECT|Dazzle|Lie|Blame|insanity|Tip|Bribe/);
     t.check("a jail verdict adds a conviction", (await save2d()).convictions === 1);
     t.check("serving is persisted (lockup 'serving')", (await save2d()).lockup.mode === "serving");
     await t.frames(30);

@@ -68,7 +68,7 @@ export function panesOf(key) {
 
 // ── the town's panes ──────────────────────────────────────────────────────
 export const WN = { key: "", homesN: 0, retry: 0, houses: [], live: [], liveN: 0, scanT: 0, sx: 1e9, sz: 1e9, mesh: null, data: null, uTime: { value: 0 },
-    fullT: 0, blipT: 0, blips: 0, drawn: 0, lit: 0, tv: 0, dark: 0, panes: 0, flips: 0, missing: 0 };
+    fullT: 0, blipT: 0, blips: 0, drawn: 0, lit: 0, tv: 0, dark: 0, panes: 0, flips: 0, missing: 0, power: null };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 
 function buildHouses() {
@@ -238,7 +238,7 @@ export function tickWindows(dt) {
     if (WN.blipT > 0) { WN.blipT -= dt; bl = Math.random() < 0.45 ? 0.12 : 0.75; }
     for (let i = 0; i < WN.liveN; i++) {
         const p = WN.live[i];
-        const on = p.lit && night >= p.on && WN.fullT < p.bed;
+        const on = p.lit && (WN.power ? WN.power(p) : night >= p.on && WN.fullT < p.bed);      // (power: somebody else has the switches — Story Mode, chapter 2)
         const before = p.k;
         p.k += ((on ? 1 : 0) - p.k) * Math.min(1, dt * (on ? 9 : 3));
         if ((before < 0.5) !== (p.k < 0.5)) WN.flips++;

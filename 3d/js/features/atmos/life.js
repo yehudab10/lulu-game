@@ -294,6 +294,8 @@ function buildPlane() {
     return { root, body: g, prop, banner, bu, rope, on: false };
 }
 
+/** No plane of its own accord for the next s seconds (Story Mode keeps its last shot still). */
+export function planeWait(s) { T.plane = Math.max(T.plane, s); }
 /** Send the banner plane across (text optional). */
 export function spawnPlane(text) {
     if (!plane) plane = buildPlane();

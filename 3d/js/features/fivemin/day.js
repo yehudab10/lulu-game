@@ -13,6 +13,7 @@ import * as talk from "./talk.js";
 import { makeRows } from "./rows.js";
 import * as X from "./sound.js";
 import * as coast from "./coast.js";
+import { planeWait } from "../atmos/life.js";
 
 /** The drive, in metres of the lap: Lakewood lies behind her, Midwood's exit is at 19 600. */
 export const DAY = { start: 12180, light: 15080, board: 14660, phone: 15330, plane: 15125, end: 18790, far: 420, sun: [0.398, 0.452], shot: 6.4 };      // (sun: the hour of the light; where the sun stands is coast.js)
@@ -104,6 +105,7 @@ function tick(dt) {
     // balloons over the water, geese over the last curve
     if (!D.up1 && s > 13150) { D.up1 = 1; for (const [ahead, dd, y] of [[430, 95, 40], [560, 170, 62], [690, 120, 30]]) ctx.atmos.debug.balloon({ ahead, d: dd, y, side: 1 }); } if (!D.up2 && s > 17650) { D.up2 = 1; for (const q of [18080, 18420, 18600]) ctx.atmos.debug.flock("sky", { s: q }); ctx.atmos.debug.balloon({ ahead: 700, d: 80, y: 46, side: 1 }); }
     if (!D.up3 && s > DAY.plane) { D.up3 = 1; ctx.atmos.debug.plane("♥ DID YOU CALL BUBBE BACK? ♥"); }
+    if (D.awake) planeWait(20);      // (that one, and no other: the last picture is still)
     // the others keep to the right lane, and nobody comes where the coins lie on the wrong side
     if (ctx.traffic) for (const c of [...ctx.traffic.cars]) { if (c.dir > 0 && c.d < 4 && c.d > 0) c.d = 5.25; if (c.dir < 0 && c.s > 13900 && c.s < 14330 || c.s > 17840 && Math.abs(c.s - s) > 70) ctx.traffic.remove(c); }
     // nothing at all: the car coasts, a minivan honks, Dina says so; after half a minute it drives itself, gently

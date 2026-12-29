@@ -132,13 +132,13 @@ async function collectTalk(b, d, r, ts, who, opt) {
         try { ctx.power && ctx.power.scandal && ctx.power.scandal(); } catch (e) { /* */ }
         emit("careers:scandal", { kind: "family", role: "mafia", town: TOWN });
         await say(who, `He opens his cardigan. A wire. A very small microphone, taped next to a very small rugelach. "Sorry. The Bureau of Beeps. They said I'd get a fruit basket."`, opt);
-        H.toast(`🚨 RACKETEERING on file · −${lost} 💰 · you're off ${b.name}`, "red", { key: "blocks", prio: 1 });
+        H.toast(`🚨 Caught! −${lost} 💰 and a RACKETEERING charge. You lost ${b.name}`, "red", { key: "blocks", prio: 1 });
         log("bust", { id: b.id, lost });
         return Object.assign({ lost }, res);
     }
     const p = payCareer(res.coins, "careers:blocks");
     addSp("mafia", 1);
-    H.toast(`🍰 +${p.n} 💰 · ${b.name}${p.capped ? " · overtime pays thin" : ""}`, "", { key: "blocks" });
+    H.toast(`🍰 +${p.n} 💰 · ${b.name}${p.capped ? " · less, you worked a lot today" : ""}`, "", { key: "blocks" });
     log("take", { id: b.id, coins: p.n, risk: +res.risk.toFixed(3) });
     return Object.assign({ paid: p.n }, res);
 }

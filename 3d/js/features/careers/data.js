@@ -91,10 +91,10 @@ export const HEB_MONTH = ["Teves", "Shvat", "Adar", "Nissan", "Iyar", "Sivan", "
 /** Words (3d/docs/words.md: short, plain, kind). */
 export const L = {
     capHit: "Overtime pays thin — the payroll office pays what's left in the drawer.",
-    thin: " · overtime pays thin",
+    thin: " · less, you worked a lot today",
     slow: "Again? Only the slow calls are left today. Each one pays a bit less.",
     twoShifts: "That's two shifts today. Come back tomorrow.",
-    maxRoles: "You've got three jobs already. Quit one first (📱 › 💼 Jobs).",
+    maxRoles: "You've got three jobs already. Quit one first: in your phone, under Jobs.",
     office: "One public office at a time.",
     conflict: (a, b) => `You can't be a ${a} and a ${b} at the same time.`,
     fired: d => `You were let go. You can apply again in ${d} day${d === 1 ? "" : "s"}.`,
@@ -108,7 +108,7 @@ export const L = {
     already: "You're already on a shift.",
     examDone: "You already tried today. Come back tomorrow.",
     review: n => `You're on the list. The review board meets in ${n} day${n === 1 ? "" : "s"}.`,
-    reviewRow: f => `✉️ Hurry the review · ${f} 💰`,
+    reviewRow: f => `✉️ Slip them an envelope, so it goes faster · ${f} 💰`,
     reviewOk: "Funny thing — the board met early. Congratulations.",
     reviewCaught: "The review board got a tip about an envelope. No promotion. And a fine.",
     resit: n => `Again? Today? The proctor can stay late. He wants ${n} 💰 for his time.`,

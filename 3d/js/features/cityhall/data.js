@@ -218,7 +218,7 @@ export const TAX_LINES = {
     bill: (n, homes, all = n) => `Your property tax for today: ${n} coins for ${homes === 1 ? "your home" : homes + " homes"}.${all > n ? ` With what was still open, you owe ${all} coins.` : ""} Pay at the Taxes window, or call City Hall on your phone.`,
     fee: f => `${f.what}: ${f.amount} coins. ${f.why}`,
     letter: n => `A STERN LETTER. You owe ${n} coins in property tax. Please pay soon. We're not angry. We're disappointed.`,
-    lien: (n, fee) => `LIEN NOTICE. You owe ${n} coins, so the town has put a lien on your mailbox flag. Lien processing: ${fee} coins. You can pay, or fight it in Courtroom 2B.`,
+    lien: (n, fee) => `LIEN NOTICE. You still owe ${n} coins, so the town now has a claim on your mailbox flag until you pay. That's a lien, and it cost you ${fee} of those coins. Pay, or fight it in Courtroom 2B.`,
     paid: n => `Thank you! ${n} coins received. The mayor will spend it wisely. (He won't.)`,
     lifted: "Good news: the lien on your mailbox flag is lifted. The flag may go up again.",
     expired: "We lost the paperwork on some of your fees. Consider them forgiven. Please don't tell anyone.",
@@ -239,7 +239,7 @@ export const TAX_WINDOW = {
  *  now — only as much as she has). */
 export const LIEN_COURT = {
     counsel: { name: "THE TOWN ATTORNEY", emoji: "📁", color: "#455A64" },
-    open: "Case number 412: The Town versus Lulu. The matter of the mailbox-flag lien.",
+    open: "Case number 412: The Town versus Lulu, about the lien on her mailbox flag. If she wins, it's gone. If she loses, she pays today.",
     town: ["Your honor, the defendant owes property tax. We have a spreadsheet. It has COLORS.", "Your honor, the town needs this money. The mayor has ribbons to buy."],
     judgeAsk: "Young lady. What do you have to say about this lien?",
     defence: [
@@ -247,8 +247,8 @@ export const LIEN_COURT = {
         { label: "🥧 \"I'll pay. I was busy. I brought kugel.\"", judge: "The court does not accept kugel. The court would like to see the kugel." },
         { label: "🧾 \"The city lost my paperwork. Twice.\"", judge: "That does sound like the city." },
     ],
-    won: "Lien LIFTED, and the lien fee waived. Pay your tax when you can. Next case!",
-    lost: (n, all) => `The lien stands. The defendant pays ${n} coins today${all ? "" : " — what she has — and the rest when she can"}. Next case!`,
+    won: "The lien is GONE, and so is the fee for it. Pay your tax when you can. Next case!",
+    lost: (n, all) => `The lien stays. The defendant pays ${n} coins today${all ? "" : " — what she has — and the rest when she can"}. Next case!`,
     nothing: "There's nothing to rule on. The lien has been paid. Why are we all here? Go home, everybody.",
     docket: "📋 NOW: The Town v. Lulu — the mailbox-flag lien",
     label: "⚖️ Fight the lien on your mailbox flag",
@@ -368,7 +368,7 @@ export const STORY_LINES = {
     expediter: { name: "Shmuly the Expediter", emoji: "🕴️" },
     expHello: "Psst. Permits? Lines? Forms? I make them go away. For a small fee. Very small. Tiny.",
     expOffer: n => `Your permit, granted today, no stamps, no questions. ${n} coins. Cash. Well — coins.`,
-    expOpts: n => [`💸 Expedite it — ${n} 💰`, "📝 I'll do it the normal way", "🤨 Who ARE you?"],
+    expOpts: n => [`💸 Do it your way · ${n} 💰`, "📝 I'll do it the normal way", "🤨 Who ARE you?"],
     expWho: s => `Me? I'm a friend of ${s.boss}. ${s.boss} is ${s.rel}. Everybody's somebody's somebody.`,
     expDone: "Done! Your permit is in the system. Which system? THE system. Don't worry about it.",
     expNone: "No forms waiting? Then I'm just a man on a bench. Nice day, isn't it?",
@@ -430,7 +430,7 @@ export const EDICTS = [
         about: "Every bakery now has to bake the same shape: a brick. The bakers are furious. The bread is also furious." },
     { id: "shops", title: "The People's Price Ceiling", notice: "📜 EDICT: The People's Price Ceiling. Nothing in a Midwood shop may cost more than one and a half times what it cost. A kugel is a kugel.",
         signs: ["MY KUGEL HAS THREE STARS", "A KUGEL IS NOT JUST A KUGEL", "LET ME CHARGE FOR CRISPY EDGES"], chant: ["WHAT'S THE PRICE?", "TOO LOW!", "WHO SAYS SO?", "THE PEOPLE!"],
-        about: "Nothing over 1½ × cost in a Midwood shop, says the Edict (features/playershops: Midwood's price ceiling — shops2). Strike it down in court and Midwood's shops charge what the town allows everywhere else." },
+        about: "The mayor says no Midwood shop may charge more than one and a half times what a thing cost. The shopkeepers want a judge to throw it out." },
 ];
 export const MAYOR31 = {
     complaint: { opt: "📜 The mayor's latest edict", reply: e => `About "${e.title}"? You and the whole neighborhood. This window got four hundred today. Fine — yours goes to Courtroom 2B. The judge will hear you. Bring the neighbors.` },
@@ -572,7 +572,7 @@ export const COMMENT_NIGHT = {
     // their own neighbours sit them down — a normal town with a couple of cranks, never two sides
     neighbours: {
         linda: { name: "Linda (Gary's neighbor)", look: "woman", colors: { Top: "#26A69A", Bottom: "#37474F", Hair: "#8D6E63" }, seat: 0,
-            to: { gary: ["Gary. The Goldbergs shovelled your driveway all winter. Sit.", "Gary, you had three plates at their kiddush. Sit down.", "Gary. The 'plan' is they're nice to you. Sit."],
+            to: { gary: ["Gary. The Goldbergs shoveled your driveway all winter. Sit.", "Gary, you had three plates at their kiddush. Sit down.", "Gary. The 'plan' is they're nice to you. Sit."],
                 darlene: ["Darlene, your pie chart has a slice that just says 'vibes'."], ron: ["Ron, the water tower is owned by the water department. I work there."] } },
         tom: { name: "Tom from Pine St", look: "man", colors: { Top: "#3949AB", Bottom: "#263238", Hair: "#212121" }, seat: 1,
             to: { darlene: ["Darlene. The 'bridge' is the overpass. The STATE owns it.", "Darlene, hon. The Weissmans fixed your fence. For free. Sit."],
