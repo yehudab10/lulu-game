@@ -18,7 +18,7 @@ function material(style) {
 float fh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
 ` + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
-int kd=int(vStuff.y+.5);if(kd==1||kd==11)diffuseColor.rgb*=uHair;else if(kd==10)diffuseColor.rgb*=uSkin;
+int kd=int(vStuff.y+.5);float gl=0.;if(kd==1||kd==11)diffuseColor.rgb*=uHair;else if(kd==10)diffuseColor.rgb*=uSkin;
 vec2 cl=vStuff.x>.5&&kd!=1?vec2(vRest.z,(vRest.y-abs(vRest.x))*.72):vec2(atan(vRest.x,vRest.z+.02)*.2,vRest.y);
 if(kd==1){float w=fwidth(vStuff.x)*260.;float a=fn(vec2(vStuff.x*150.,3.)),b=fn(vec2(vStuff.x*430.,9.));diffuseColor.rgb*=1.+((a-.5)*${S.hair ? ".42" : ".75"}+(b-.5)*${S.hair ? ".30" : ".40"})*(1.-smoothstep(.6,2.6,w));${S.hair ? "float c=fn(vec2(vStuff.x*34.,5.));diffuseColor.rgb*=.80+.42*c;" : ""}}
 else if(kd==2){float w=fwidth(cl.y)*420.;float t=sin((cl.x+cl.y)*760.+sin(cl.x*190.)*3.);diffuseColor.rgb*=1.+(t*.055+(fn(cl*330.)-.5)*.16)*(1.-smoothstep(.5,2.2,w))+(fn(cl*26.)-.5)*.07;}
@@ -31,11 +31,13 @@ else if(kd==17){vec2 q=vec2(vRest.x*9.,vRest.z*70.),f=fract(q);float w=1.-smooth
 else if(kd==13)diffuseColor.rgb*=uC[0];else if(kd==16)diffuseColor.rgb*=uC[3];
 else if(kd==14){float q=vStuff.x*26.,e=fwidth(q)*.8,f=abs(fract(q)-.5);diffuseColor.rgb*=mix(uC[2],uC[1],mix(smoothstep(.15-e,.15+e,f),.68,smoothstep(.3,.9,e)));}
 else if(kd==15){vec2 q=vec2(vStuff.x,(vStuff.y-15.)*2.6)*9.,e=fwidth(q)*.8,f=abs(fract(q)-.5),g=mix(1.-smoothstep(vec2(.25)-e,vec2(.25)+e,f),vec2(.5),smoothstep(.3,.9,e));diffuseColor.rgb*=mix(uC[1],uC[0],(g.x+g.y)*.5);}
+else if(kd==18){vec2 q=cl*vec2(1.,1.)*92.;q.x+=mod(floor(q.y),2.)*.5;vec2 i=floor(q),f=fract(q)-.5;float w=1.-smoothstep(.5,1.6,fwidth(q.y)),h=fh(i+3.),g=pow(max(0.,sin(h*6.283+dot(normalize(vViewPosition),vec3(17.,11.,5.))*(1.+h))),42.);diffuseColor.rgb*=uC[0]*mix(1.,.72+.62*h-.55*smoothstep(.36,.52,length(f)),w);gl=g*mix(.06,.75,w);}
+else if(kd==19){if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5)discard;}
 if(kd<5||kd>10)diffuseColor.rgb*=1.-.30*uWet;if(kd==2)diffuseColor.rgb*=1.-uDeep*uWet;`)
             .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-roughnessFactor=kd==5?.26:kd==6?.34:kd==7?.95:kd==9?.30:kd==1?.62:kd==2||kd==4||kd==12?.96:kd==15?.50:kd==13||kd==16?.62:kd==10?.66:roughnessFactor;if(kd!=7&&kd!=8)roughnessFactor=max(roughnessFactor*(1.-.52*uWet),min(roughnessFactor,.42));`)
+roughnessFactor=kd==5?.26:kd==18?.30:kd==6?.34:kd==7?.95:kd==9?.30:kd==1?.62:kd==2||kd==4||kd==12?.96:kd==15?.50:kd==13||kd==16?.62:kd==10?.66:roughnessFactor;if(kd!=7&&kd!=8)roughnessFactor=max(roughnessFactor*(1.-.52*uWet),min(roughnessFactor,.42));`)
             .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-if(kd==8)totalEmissiveRadiance+=vec3(.62);else if(kd==7)totalEmissiveRadiance+=diffuseColor.rgb*.13;else if(kd==17)totalEmissiveRadiance+=diffuseColor.rgb*.10;else if(kd==5)totalEmissiveRadiance+=diffuseColor.rgb*.16;else if(kd==10)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.045,.035);`);
+if(kd==8)totalEmissiveRadiance+=vec3(.62);else if(kd==7)totalEmissiveRadiance+=diffuseColor.rgb*.13;else if(kd==18)totalEmissiveRadiance+=(diffuseColor.rgb*2.+.35)*gl;else if(kd==17)totalEmissiveRadiance+=diffuseColor.rgb*.10;else if(kd==5)totalEmissiveRadiance+=diffuseColor.rgb*.16;else if(kd==10)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.045,.035);`);
     };
     m.customProgramCacheKey = () => "folk" + !!S.hair + S.grid;          // (the colours are numbers, not code: a street full of people is one program)
      mats.set(key, m); return m;
