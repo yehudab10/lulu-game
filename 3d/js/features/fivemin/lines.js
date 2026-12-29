@@ -174,10 +174,8 @@ export const SAY = {
     saysresting: ["lulu", "She says she's resting."],
     getcold: ["ima", "Lulu, sit. You're letting it get cold."],
     // nobody wrote these yet
-    ganzgreen: ["bubbe", "She wore green. To a wedding!", "mine"],
+    ganzgreen: ["bubbe", "She wore green. To my wedding!", "mine"],
     ganzsister: ["bubbe", "She came with her sister. The sister took seconds.", "mine"],
-    ganzhat: ["bubbe", "And a hat. Nobody behind her saw a thing.", "mine"],
-    ganzstill: ["bubbe", "Lulu? I hear rain. I don't hear walking.", "mine"],
     drivenow: ["mirel", "You can drive now. I have my belt on.", "mine"],
     drovebylight: ["mirel", "We passed it. It's back there.", "mine"],
     backlight: ["lulu", "Oh, no. I passed it.", "mine"],

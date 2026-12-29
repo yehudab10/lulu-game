@@ -15,6 +15,10 @@ export function bulb(dark = false) {
     if (!dark) { const f = M("#8a6a3a"); g.add(cyl(0.012, 0.012, 0.6, f, -0.1, 0.75, 0, 6), cyl(0.012, 0.012, 0.6, f, 0.1, 0.75, 0, 6)); const w = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 6, 20, Math.PI), M("#e0a34a")); w.position.y = 1.05; w.name = "wire"; g.add(w); }
     return g;
 }
+/** Lulu's sunglasses, open, the bridge at 0, the lenses in xy, the arms towards -z. */
+export function glasses(color = "#1d1b22") {
+    const g = new THREE.Group(), m = M(color, { roughness: 0.18, metalness: 0.2 }), f = M("#2b2028", { roughness: 0.4 }); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.007, 20).rotateX(Math.PI / 2), m), r = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.005, 6, 22), f); l.position.x = r.position.x = s * 0.04; l.scale.y = r.scale.y = 0.88; g.add(l, r, box(0.006, 0.007, 0.105, f, s * 0.074, 0.010, -0.052)); } g.add(box(0.018, 0.006, 0.006, f, 0, 0.008, 0)); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); g.lens = m; return g;
+}
 /** The other side of the board: old, painted by hand, one line on it. */
 export function board() {
     const c = document.createElement("canvas"); c.width = 768; c.height = 256; const x = c.getContext("2d");
