@@ -6,7 +6,7 @@ export const CH1 = { n: 1, name: "THE BULB", beats: [
         ["until", "row1"], 0.9, "whoputs", "nobody", "butwho", "city", "notcity",
         ["until", "row2over"], ["if", "row2all", ["whoo", "again"], ["missed", "iknow"]],
         ["until", "row3near"], "notside", ["until", "row3over"], ["if", "row3took", ["donttell", "telling"], ["wasnt", "looked"]],
-        ["until", "light"], "honk", ["go", "horn"], ["until", "tooted", [[5, ["do", "dinahonks"]]]], ["go", "waves"], 0.7, "waved", "where", "byhouse", "laundry", "whose", 0.9, "holddish",
+        ["until", "light"], "honk", ["go", "horn"], ["until", "tooted", [[4, ["do", "dinahonks"]]]], ["go", "waves"], 0.7, "waved", "where", "byhouse", "laundry", "whose", 0.9, "holddish",
         ["until", "phone"], ["do", "ring"], "driving", "speaker", "thisweek", ["go", "mirror"], 1.0, "whatis", "storm", "hadcar", "lips", "oneseat", "sayears", "ears", "whoisit", "itslulu", 0.4, "mydish", "hasit", ["go", "hangup"],
         ["until", "longcurve"], 7, "loveroad", "somewhere", ["until", "home"], ["do", "gold"], ["beat", "road"] ] },
     // 1.5 · the road without coins
