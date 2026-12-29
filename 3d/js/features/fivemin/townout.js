@@ -22,7 +22,7 @@ const D = () => ctx.town.debug, map = () => D().S.T;
 
 /** The one that stays: a warm pane with its cross, what it throws on the wet street, and the light it leaves in the damp air over the roofs. */
 function last(spot) {
-    const g = new THREE.Group(), soft = P.softDot ? P.softDot() : dot(); g.name = "smLast"; const add = (geo, col, o = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(Object.assign({ color: col, map: soft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }, o))); g.add(m); return m; };
+    const g = new THREE.Group(), soft = dot(); g.name = "smLast"; const add = (geo, col, o = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(Object.assign({ color: col, map: soft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }, o))); g.add(m); return m; };
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.35), new THREE.MeshBasicMaterial({ color: "#ffca7a", fog: false })); const bars = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 1.35), new THREE.MeshBasicMaterial({ color: "#5b3a1e", fog: false })), bar2 = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.07), bars.material); bars.position.z = bar2.position.z = 0.02;
     const win = new THREE.Group(); win.add(pane, bars, bar2); g.add(win); const glow = add(new THREE.PlaneGeometry(9, 9), "#ff9a3c"); glow.position.z = 0.3; win.add(glow);
     const floor = add(new THREE.PlaneGeometry(19, 30).rotateX(-Math.PI / 2), "#ff9a3c", { polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }), air = add(new THREE.PlaneGeometry(1, 1), "#ff9d45");
