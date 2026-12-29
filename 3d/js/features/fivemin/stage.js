@@ -11,16 +11,19 @@ import { shared } from "../../core/save.js";
 import * as P from "./props.js";
 import { tower, enterTower, down } from "./tower.js";
 import { makeRoad, GUST } from "./nightroad.js";
+import * as day from "./day.js";
+import * as night from "./night.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 19180, tree: 19640 };
-const W = { on: false, night: false, load: null, mirel: null, mode: "", lit: false, flash: 6, lag: 0, tail: 0, t: 0, honk: 0, things: [], road: null };
+const W = { on: false, night: false, load: null, mirel: null, mode: "", lit: false, flash: 6, lag: 0, tail: 0, t: 0, honk: 0, things: [], road: null, day: null };
 export const world = W;
 const _p = {}, _v = new THREE.Vector3(), road = () => ctx.world.highway;
 const at = (s, d) => { const p = road().point(s, d, {}); return new THREE.Vector3(p.x, 0, p.z).setComponent(1, 0); };
 const hAt = s => road().at(s, _p).h;
 const scene = () => (W.road ? W.road.set.scene : ctx.scene);
 /** The road at night is a stage of its own (nightroad.js): it comes with a beat that's driven, and goes before anything else is shown. */
+const dayOff = () => { if (W.day) { W.day.dispose(); W.day = null; } };
 function roadOff() { if (!W.road) return; const r = W.road; W.road = null; r.dispose(); }
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -35,7 +38,7 @@ export function fade(to, sec = 1, col = "#000") {
 // ── things in the world ──
 const put = (id, make, s, d, turn = 0, y = 0) => { drop(id); const g = make(), p = at(s, d); g.position.set(p.x, y, p.z); g.rotation.y = hAt(s) + turn; g.userData.sm = id; scene().add(g); W.things.push(g); return g; };
 const drop = id => { for (const g of W.things.filter(q => q.userData.sm === id)) { g.removeFromParent(); g.traverse(o => { if (o.isMesh && !o.userData.shared) { o.geometry.dispose(); } }); W.things.splice(W.things.indexOf(g), 1); } };
-export function clear() { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil) veil.style.opacity = 0; roadOff(); W.fades = null; W.night = W.on = W.lit = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
+export function clear() { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil) veil.style.opacity = 0; roadOff(); dayOff(); W.fades = null; W.night = W.on = W.lit = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
 
 // ── the load on the trunk ──
 function loadOn() { if (W.load) return; const g = W.load = P.load(); g.position.set(0, 0.98, -1.5); ctx.car.tilt.add(g); }
@@ -71,10 +74,11 @@ hook("tick", dt => {
         if (W.mode === "walk") for (const q of [185, 95]) if (d < q && d > q * 0.6 && !W["saw" + q]) { W["saw" + q] = 1; R.strike(0.75, q > 100 ? 0.3 : 0.55); }      // (twice in a flash: something yellow, by the road. The second time it has legs)
         if (c.s > AT.tree - 22 && W.run && !W.stop) { W.stop = 1; talk.say("tree"); }
     }
+    if (W.day && ctx.state === "playing") { W.day.tick(dt); day.later(); }
     if (W.run) W.run.tick(dt);
 });
 hook("controls", (ctl, dt) => {
-    if (!W.on) return; if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
+    if (!W.on) return; if (W.day) return W.day.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.stop) { if (ctx.car.s > AT.tree - 22 && Math.cos(ctx.car.h - hAt(ctx.car.s)) > 0) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } }      // (a tree is a tree: she can turn round)
     if (W.road) ctl.steer = Math.max(-1, Math.min(1, ctl.steer + W.road.push * GUST.steer));
     if (!W.load) return; W.lag += (ctl.steer - W.lag) * Math.min(1, dt * 3.4); W.tail += (W.lag - W.tail) * Math.min(1, dt * 1.7); ctl.steer = Math.max(-1, Math.min(1, W.lag * 1.12 - W.tail * 0.24)); ctl.throttle *= 0.86; ctl.brake *= 0.82;      // (heavy behind: it answers late and swings on)
@@ -85,35 +89,39 @@ hook("prerender", () => {
     if (!W.on) return; const L = ctx.landmarks && ctx.landmarks.debug.LIVE.get("lighthouse"); if (!L) return;
     if (L.sm !== W.lit) { L.sm = W.lit; L.group.traverse(o => { if (o.name === "landmark-lit") o.visible = W.lit; }); }
 }, 5);
-on("honk", () => { W.honk = W.t; });
-on("chunk:build", ({ chunk }) => { if (!W.on) return; if (W.night) { chunk.coins.length = 0; } if (chunk.hearts) for (const h of chunk.hearts) { h.taken = true; if (h.obj) h.obj.visible = false; } });
+hook("prerender", (dt, cam) => { if (W.on && W.day && ctx.state === "playing" && !ctx.paused) { W.day.gild(); W.day.view(dt, cam || ctx.camera); } }, -60);
+hook("tick", day.ungild, 1000);
+on("honk", () => { W.honk = W.t; if (W.day) W.day.honk(); });
+on("chunk:build", ({ chunk }) => { if (!W.on) return; chunk.coins.length = 0; if (chunk.hearts) for (const h of chunk.hearts) { h.taken = true; if (h.obj) h.obj.visible = false; } });
 /** Nobody else in these pages talks, pops up or drives by at one in the morning. */
 export function hushWorld() { H.setPopupGate(() => true); if (ctx.foot.hushSay) ctx.foot.hushSay(() => W.on); }
 
 function sky(night) {
-    const D = ctx.atmos.debug; W.night = night; D.time(night ? "night" : "golden"); D.freeze(true); D.weather(night ? "rain" : "clear", 1); if (ctx.traffic) { ctx.traffic.config.enabled = !night; if (night) ctx.traffic.clear(); }
-    for (const ch of ctx.world.activeChunks()) if (night) { ch.coins.length = 0; if (ch.coinMesh) ch.coinMesh.visible = false; }
+    const D = ctx.atmos.debug; W.night = night; D.time(night ? "night" : "golden"); D.freeze(true); D.weather(night ? "rain" : "clear", 1); if (ctx.traffic) { ctx.traffic.config.enabled = !night; if (night) ctx.traffic.clear(); } D.settle();
+    for (const ch of ctx.world.activeChunks()) { ch.coins.length = 0; if (ch.coinMesh) ch.coinMesh.visible = false; }
 }
 function dress() { put("board", P.board, AT.board, -11.4, 0); put("tree", P.fallen, AT.tree, 0, Math.PI); }
 let from = null;
 hook("runStart", G => { if (!from) return; const f = from; G.introStart = () => { place(f); return true; }; }, -200);
 function carAt(s, d, dir = -1) { const p = road().point(s, d, {}), c = ctx.car; c.place(p.x, p.z, p.h + (dir < 0 ? Math.PI : 0)); c.s = s; c.d = d; c.vx = c.vz = c.vF = 0; ctx.world.dir = dir; }
 function place(f) {
-    if (f.car) carAt(f.car.s, f.car.d != null ? f.car.d : -1.9, f.car.dir || -1); if (f.park) carAt(AT.park, 12.4);
+    if (f.car) carAt(f.car.s, f.car.d != null ? f.car.d : -1.9, f.car.dir || -1); if (f.day) { const c = ctx.car, v = 26; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; } if (f.park) carAt(AT.park, 12.4);
     setState("playing"); if (ctx.cam) ctx.cam.snap();
 }
-const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson"]); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
+const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson"]); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** A beat out of nothing: where, which sky, who and what. */
 export async function setup(f) {
-    const mine = W.run; await cast(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
-    clear(); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = f.sky !== "day"; from = f;
+    const mine = W.run; await cast(); if (f.set) await night.need(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
+    clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f;
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
-    sky(W.night); W.stop = W.saw185 = W.saw95 = 0; if (W.night && !f.tower) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" ? "none" : f.mirel || "none", f.mirelAt || {});
-    if (f.tower) enterTower(f.tower, W); fade(0, 1.1);
+    sky(W.night); W.stop = W.saw185 = W.saw95 = 0; if (W.night && !f.tower && !f.set) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" ? "none" : f.mirel || "none", f.mirelAt || {});
+    if (f.tower) enterTower(f.tower, W); if (f.set) night.enter(f.set);
+    if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); } else { A.setMusic(null); fade(0, 1.1); }
 }
 
 // ── questions ──
 export const COND = {
+    ...day.COND, ...night.COND,
     moved: () => ctx.car.speed > 4, dark: () => W.t > 0 && ctx.car.s < AT.start - 420,
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
@@ -127,6 +135,9 @@ export const cond = n => { const f = COND[n]; if (!f) throw new Error("no condit
 
 // ── deeds ──
 export const ACT = {
+    ...day.ACT, ...night.ACT,
+    /** Into the sun, all gold; then black. */
+    gold: async () => { day.finish(); await fade(0, 1.4); await fade(1, 2.0, "#ffd58a"); await fade(1, 0.7, "#000"); },
     flash: () => { if (W.road) W.road.strike(0.35, 0.6, 0.9); },
     /** Round the back of the car to the other door, in, the belt. */
     getin: () => new Promise(res => {

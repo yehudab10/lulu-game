@@ -1,0 +1,33 @@
+{
+ "//": "made by scripts/pack.js from 3d/js: never edit",
+ "key": "674cb60c978220f9",
+ "builds": [
+  {
+   "at": 1798526091917,
+   "files": [
+    "lod.cd49913186.js",
+    "spatial.64a373547b.js",
+    "hud.2f56b8a8b3.js",
+    "core-dialog.148121addf.js",
+    "foot-lines.e1a1dc8df9.js",
+    "foot-index.330136f28b.js",
+    "interiors-bar.cb0b0cc0de.js",
+    "interiors-police.60094d756f.js",
+    "atmos-dress.ae7bf57fff.js",
+    "life-radio.27c1751669.js",
+    "town-cars.396131297d.js",
+    "manhattan-data.9acd1dd761.js",
+    "deadsea-layout.f151b84858.js",
+    "world-path.041784e041.js",
+    "exits-index.67841cebd7.js",
+    "moves-index.7fe0b7df44.js",
+    "play-poses.d07dbb0ea6.js",
+    "landmarks-data.9bca77afa0.js",
+    "app.dee2f9511d.js",
+    "data.2c172b531b.js",
+    "screens.f9d98b476b.js",
+    "crowd.c27db43054.js"
+   ]
+  }
+ ]
+}

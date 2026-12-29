@@ -1,15 +1,18 @@
 // features/fivemin/talk.js — WORDS WHILE SHE PLAYS. One person at a time, on a strip that takes no button and stops nothing. A line waits while the player's hands are full
 // (busy()), and a line that has begun is said to its end. Time is the story's: a pause stops it.
 import { SAY, WHO } from "./lines.js";
-let el = null, cur = null, busyFn = () => false;
+let el = null, cur = null, busyFn = () => false, num = () => 0;
+/** The number a line may have in it (lines.js: a function). */
+export function setNumber(fn) { num = fn; }
 const Q = [];
 export const log = [];           // (what was said, in order: the test reads it)
 function box() {
     if (el) return el;
     const st = document.createElement("style");
-    st.textContent = `#smTalk{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translate(-50%,-6px);max-width:min(560px,calc(100vw - 148px));padding:9px 18px 11px;border-radius:14px;background:rgba(8,12,22,.72);color:#fdf6e6;
+    st.textContent = `#smTalk{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateY(-6px);max-width:min(560px,calc(100vw - 148px));padding:9px 18px 11px;border-radius:14px;background:rgba(8,12,22,.72);color:#fdf6e6;
 font:600 19px/1.3 Fredoka,system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:30;text-wrap:balance}
-#smTalk.on{opacity:1;transform:translate(-50%,0)}#smTalk b{display:block;font-size:12px;letter-spacing:.09em;margin-bottom:1px}
+#touch{transition:opacity .5s}.sm-film #touch{opacity:0;pointer-events:none}
+#smTalk.on{opacity:1;transform:none}#smTalk.mute span{font-style:italic;opacity:.62}#smTalk b{display:block;font-size:12px;letter-spacing:.09em;margin-bottom:1px}
 @media (max-aspect-ratio:1/1){#smTalk{top:calc(env(safe-area-inset-top,0px) + 74px);max-width:calc(100vw - 32px);font-size:20px}}`;
     document.head.appendChild(st);
     el = document.createElement("div"); el.id = "smTalk"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el);
@@ -19,7 +22,7 @@ font:600 19px/1.3 Fredoka,system-ui,sans-serif;text-align:center;opacity:0;trans
 export const secs = t => Math.max(1.5, 0.95 + t.split(/\s+/).length * 0.34);
 export function setBusy(fn) { busyFn = fn; }
 export function say(id, after = 0.35) {
-    const l = SAY[id]; if (!l) { console.error("[story] no line", id); return Promise.resolve(); }
+    let l = SAY[id]; if (l && typeof l[1] === "function") l = [l[0], l[1](num()), l[2]]; if (!l) { console.error("[story] no line", id); return Promise.resolve(); }
     return new Promise(res => Q.push({ id, l, t: 0, wait: 0, on: false, after, dur: secs(l[1]), res }));
 }
 export const speaking = () => (cur && cur.on ? cur.l[0] : null);
@@ -31,7 +34,7 @@ export function tick(dt) {
     const c = cur;
     if (!c.on) {
         c.wait += dt; if (busyFn() && c.wait < 7) return;
-        c.on = true; log.push(c.id); const [name, col] = WHO[c.l[0]], b = box(); b.innerHTML = ""; const h = document.createElement("b"); h.style.color = col; h.textContent = name; b.append(h, document.createTextNode(c.l[1])); b.classList.add("on");
+        c.on = true; log.push(c.id); const [name, col] = WHO[c.l[0]], b = box(); b.innerHTML = ""; const h = document.createElement("b"); h.style.color = col; h.textContent = name; const w = document.createElement("span"); w.textContent = c.l[1]; b.append(h, w); b.classList.toggle("mute", c.l[2] === "mute"); b.classList.add("on");
     }
     c.t += dt;
     if (c.t > c.dur && el) el.classList.remove("on");

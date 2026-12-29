@@ -27,6 +27,9 @@ module.exports = {
 
     const c0 = await coins();
     t.check("🧰 Mottel sells the cart (−900) and cart cases (−60 → 30 portions)", await g(`ctx.route.debug && (() => { const D = ${K}; return true; })()`) && await t.L(`import("./js/features/route/cart.js").then(m => m.mottelDo("cart") === "cart" && m.mottelDo("cases") === "cases" && m.mottelDo("cases") === "cases")`) && await coins() === c0 - 900 - 120 && await g(`${K}.C().portions === 60`));
+    const later = await t.L(`import("./js/features/route/cart.js").then(m => { const c = __lulu3d.ctx.route.cart.C(), keep = Object.assign({}, c), out = []; const after = h => { c.portions = 60; c.at = Date.now() - h * 36e5; m.mottelDo("cases"); return c.portions - 30; }; for (const h of [0.001, 24, 240]) out.push(after(h)); Object.assign(c, keep); return out; })`);
+    t.check("🌭 a second later nothing has gone bad, a day later some has, ten days later more", later[0] === 60 && later[1] < 60 && later[2] < later[1] && later[2] >= 0, JSON.stringify(later));
+    await t.L(`import("./js/core/save.js").then(m => { m.wallet.add(180); })`);
     await t.frames(10);
     const pp = await g(`${K}.pitchPos()`);
     t.check("🌭 the cart stands at its pitch on Avenue L", !!pp && await g(`!!${K}.W.mesh && !!${K}.W.mesh.parent`));

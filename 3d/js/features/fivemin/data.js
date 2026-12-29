@@ -1,4 +1,2 @@
-// features/fivemin/data.js — every switch and number of Story Mode (3d/docs/next/five/engine.md). Imports nothing: the page and the regular game's door both read it.
-/** THE SWITCH: off until the owner has played it. `?storymode=1` opens it for one page (the public word: what the story is called is a secret until the end of chapter 3, so no address, title, loading text or card may say it). */
-export const SWITCH = false;
-export function open() { const q = new URLSearchParams(location.search).get("storymode"); return SWITCH ? q !== "0" : q === "1"; }
+// features/fivemin/data.js — the numbers Story Mode's own files ask for. The switch, the coins and the prices stand in door.js, the one file of this folder the regular game may read.
+export { SWITCH, open, COINS, SHOP } from "./door.js";

@@ -49,7 +49,10 @@ col+=lamp*wet*(thread*(.5+film*.9)+.10*r2+.05)*vec3(.86,1.,.95);col+=(vec3(.03,.
 else{float side=step(0.,vD),g=fbm(vec2(vS*.55,vD*.8)),bl=vn(vec2(vS*7.,vD*2.4))*vn(vec2(vS*2.2-uT*2.6*(.4+uGust),vD*.8));vec3 grass=mix(vec3(.014,.017,.015),vec3(.052,.050,.036),g*g*1.1+bl*.55),rock=vec3(.035,.038,.046)*(.6+g);col=mix(grass,rock,side);col*=(.40+lamp*3.8+uFlash*vec3(1.6,1.9,3.0)*(.25+g*1.2));col+=side*(film*.8+.25)*thread*(lamp*.6+uFlash*.3);}
 col+=(lip*(.4+n*.8)+film*.10*r2)*(vec3(.10,.125,.16)+lamp*vec3(.75,.95,.85)+uFlash*vec3(.5,.6,.85));
 float mist=smoothstep(.62,.95,vn(vec2(vS*.22-uT*.6,vD*.16+uT*(1.6+uGust*3.))))*(.25+uGust)*(1.-smoothstep(9.,30.,-vD));col+=mist*(lamp*vec3(.4,.46,.46)+vec3(.012,.016,.022)+uFlash*.05);
-vec2 b=vW.xz-uCar.xy;float bk=-dot(b,uCar.zw)-1.5,sd=abs(dot(b,vec2(-uCar.w,uCar.z)))-.6;col+=road*vec3(.21,.010,.007)*exp(-sd*sd*5.)*smoothstep(0.,1.1,bk)*exp(-max(bk,0.)*.95)*(.15+wet*.6);
+// (the tail lights in the wet road: from each one a streak toward the eye, and the water breaks it)
+if(road>0.){vec3 v=vW-uEye;v.y=-v.y;v=normalize(v);vec3 X=normalize(vec3(-v.z,0.,v.x));float bk=-dot(vW.xz-uCar.xy,uCar.zw);float rip=(vn(vec2(vS*5.5+uT*1.1,vD*2.2+uT*2.))-.5)*.5+(vn(vec2(vS*14.-uT*2.,vD*4.))-.5)*.26,s=0.;
+for(int i=0;i<2;i++){vec3 L=vec3(uCar.x,.62,uCar.y)-vec3(uCar.z,0.,uCar.w)*2.02+vec3(-uCar.w,0.,uCar.z)*(i<1?-.62:.62)-vW;float t=max(0.,dot(L,v));vec3 m=L-v*t;float x=dot(m,X)+rip*(.35+bk*.10),y=m.y;s+=exp(-x*x*22.)*exp(-y*y*(y>0.?1.3:.55));}
+float br=smoothstep(.30,.62,vn(vec2(vS*4.2+uT*1.3,vD*1.1+3.)))*.75+.25;col+=vec3(.62,.022,.012)*s*br*smoothstep(1.75,2.15,bk)*exp(-max(0.,bk-2.)*.16)*(.25+wet*.75);}
 col=mix(col,vec3(.018,.027,.046)+uFlash*vec3(.10,.135,.26),smoothstep(70.,330.,d)*.92);gl_FragColor=vec4(col,1.);${END}}` })), root); land.frustumCulled = false;
 
     // ── the sea ──
