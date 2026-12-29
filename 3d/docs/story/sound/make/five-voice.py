@@ -82,13 +82,17 @@ def measure(D,J):      # what fun-say.py doesn't look at: does each sentence end
         x,sr=sf.read(f'{D}/{n}.wav'); p=E.ipa(x,sr); R[n]=dict(ends=E.sentences(x,sr,j.get('line') or j['text'],j.get('who') in MEN),ipa=p,names=E.names(j['text'],p)); json.dump(R,open(f,'w'),ensure_ascii=False,indent=0)
 def pick(dirs,L):      # the best of all takes of a line, with what's wrong counted against it → five-lines/, and what was left to choose from
     import shutil; H_=json.load(open(D+'/heard.json')) if os.path.exists(D+'/heard.json') else {}
+    from importlib import import_module; N=import_module('five-end').names; A={}      # (how high each of them usually speaks: a line far off that is somebody else's)
+    for d in dirs:
+        for r in json.load(open(d+'/heard.json')).values(): r['hz'] and A.setdefault(r['voice'],[]).append(r['hz'])
+    A={v:float(np.median(a)) for v,a in A.items()}
     for k,l in L.items():
         n=f"{k}.{l['mark']}"; C=[]
         for d in dirs:
             h=json.load(open(d+'/heard.json')); e=json.load(open(d+'/ends.json'))
             for t,r in h.items():
-                if t.split('~')[0]!=n or t not in e: continue
-                bad=[w for _,_,w in e[t]['ends'] if w]+e[t]['names']; C.append((r['sc']-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
+                if re.split('[~+]',t)[0]!=n or t not in e: continue
+                bad=[w for _,_,w in e[t]['ends'] if w]+N(l['text'],e[t]['ipa']); high=max(0,abs(12*np.log2((r['hz'] or 1)/A[r['voice']]))-2); C.append((r['sc']-.25*high-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
         if not C: continue
         C.sort(key=lambda c:-c[0]); s,f,r,bad,e=C[0]; shutil.copy(f,f'{D}/{n}.wav'); H_[n]={**r,'from':f}; print(f"{k:12} {s:5.2f} of {len(C)} | {r['hz']} Hz like {r['like']} ok {r['ok']} {' '.join(bad).upper():8} | {l['text']} → {r['heard']}")
     json.dump(H_,open(D+'/heard.json','w'),ensure_ascii=False,indent=0)
@@ -120,7 +124,7 @@ if __name__=='__main__':
         if mine[nr-1][1]: subprocess.run([sys.executable,H+'/fun-say.py','feels','share.json',sys.argv[3],f"seeds={q['seeds']}",f"batch={q['batch']}"],check=True)
         if mine[nr-1][1]: measure(sys.argv[3],{j['name']:j for j in q['jobs']})
     if c=='round':      # the lines for such a round: python five-voice.py round [1|2] [machines=6 seeds=4 batch=4 only=… not=…]
-        out=set(opt.get('not','').split(',')); N=takes(); J=[dict(name=f"{l['key']}.{l['mark']}",voice=v,text=re.sub('…','',l['text']),line=l['text'],who=l['who'],said=said(l)) for l in lines(ch) if (not only or l['key'] in only) and l['key'] not in out and 'file' not in LINE.get(l['key'],{}) for v in [LINE.get(l['key'],{}).get('take') or WHO[l['who']]] if v in N]
+        out=set(opt.get('not','').split(',')); N=takes(); J=[dict(name=f"{l['key']}.{l['mark']}"+(f'+{i}' if i else ''),voice=v,text=re.sub('…','',l['text']),line=l['text'],who=l['who'],said=t) for l in lines(ch) if (not only or l['key'] in only) and l['key'] not in out and 'file' not in LINE.get(l['key'],{}) for v in [LINE.get(l['key'],{}).get('take') or WHO[l['who']]] if v in N for i,t in enumerate(LINE.get(l['key'],{}).get('try') or [said(l)])]      # (try: several ways to write it for the machine)
         json.dump(dict(machines=int(opt.get('machines',6)),seeds=int(opt.get('seeds',4)),batch=int(opt.get('batch',4)),jobs=J),open(H+'/five-github.json','w'),ensure_ascii=False,indent=0); print(len(J),'lines')
     if c=='pick': pick([a for a in sys.argv[2:] if os.path.isdir(a)],{l['key']:l for l in lines(ch) if not only or l['key'] in only})
     if c=='pack': pack([l for l in lines(ch) if not only or l['key'] in only])
