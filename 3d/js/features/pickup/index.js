@@ -13,7 +13,9 @@
 //   ctx.pickup = { wanted(), about(id, def), paid(id, n, opts), done(id), home(), debug }
 //     about(id, { when() → bool, line, at() → a place | null }): a bigger thing she was in the middle of (features/space): its line under PLAY, and where to put her
 //     a place = { town, lx, lz, lh } (a town's own metres) or { ls, d, h } (a metre of the lap; d from the middle line, h off the road's own heading) + car: true in her car
-// Not in a party's games, not in Dina's mode, not overseas (features/abroad starts her there), not held by the police / the ER (they come back by themselves).
+//   • Overseas (features/abroad starts every run there itself) the mark works too: the street she stood in, or the door she went in by, instead of the city's first corner
+//     (overseas(at) + the bed below). Her own bed there comes first when it is the bed she was in (features/ilhotel).
+// Not in a party's games, not in Dina's mode, not held by the police / the ER (they come back by themselves).
 import { ctx, on, emit, hook, setState, addMenuItem } from "../../core/ctx.js";
 import { ownSave, saveSoon, store, wallet } from "../../core/save.js";
 import { addPlaySub } from "../../core/screens.js";
@@ -21,6 +23,8 @@ import { startRun } from "../../core/driving.js";
 import { LAP, lapS } from "../../world.js";
 import { toLocal, toWorld, PL } from "../town/plan.js";
 import { loadHomeModels } from "../../models.js";
+import { current as room } from "../interiors/engine.js";
+import { cardShow } from "../abroad/kit.js";
 import * as H from "../../hud.js";
 import * as T from "./rules.js";
 
@@ -35,7 +39,7 @@ const fin = Number.isFinite;
 const away = () => !!(ctx.region && ctx.region.abroad);
 /** May this moment be marked at all? (her own run, in the open world) */
 function markable() {
-    const G = ctx.G; if (!ctx.enabled(ID) || !G || !G.started || G.ended || G.mode !== "cruise" || G.tutorial || away()) return false;
+    const G = ctx.G; if (!ctx.enabled(ID) || !G || !G.started || G.ended || G.mode !== "cruise" || G.tutorial) return false;
     const A = ctx.party && ctx.party.active; return !(A && !/^(lobby|roam|trip)$/.test((ctx.party.activity || {}).k || "lobby"));
 }
 /** Where she is now, if it's a spot to come back to → a place | null (inside a building, on a ride, in the air: the last one stands: the door she went in by). */
@@ -48,9 +52,11 @@ function here() {
     if (ctx.world.road !== ctx.world.highway) return null;
     const n = ctx.world.highway.nearest(p.x, p.z, ctx.car.s, {}); if (Math.abs(n.d) > 260) return null; return { ls: Math.round(lapS(n.s)), d: +n.d.toFixed(1), h: +(h - n.h).toFixed(2), car };
 }
+/** The room she's in ("" = none). */
+const roomNow = () => { const r = ctx.state === "interior" && room(); return (r && r.def && r.def.id) || ""; };
 /** At home already? (Ima's street, or the house of her own her days start at) */
 function atHome() {
-    const p = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car.pos, a = ctx.home && ctx.home.startAt, W = ctx.places && ctx.places.home && ctx.places.home.park; if (!p) return true;
+    if (away()) return false; const p = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car.pos, a = ctx.home && ctx.home.startAt, W = ctx.places && ctx.places.home && ctx.places.home.park; if (!p) return true;
     if (a && a.door) return !!(ctx.town && ctx.town.active && ctx.town.id === (a.town || "midwood") && Math.hypot(p.x - a.door.x, p.z - a.door.z) < T.HOME); return !!(W && Math.hypot(p.x - W.x, p.z - W.z) < T.HOME);
 }
 function mark(w = true) {
@@ -59,7 +65,7 @@ function mark(w = true) {
     if (atHome() && !big) { if (P.last) { P.last = null; write(null); } return false; }
     P.last = at; if (w) stamp(at, big); return true;
 }
-function stamp(at, big) { P.wrote++; write({ v: 1, at, big: big ? big.id : "", t: Date.now(), up: P.used, home: 0 }); }
+function stamp(at, big) { P.wrote++; write({ v: 1, at, big: big ? big.id : "", t: Date.now(), up: P.used, home: 0, room: roomNow() }); }
 // (looked at every second, written every third one: whoever steps through a door right after she got there comes back to THAT door)
 setInterval(() => { try { const w = ++P.beat % 3 === 0; if (w || ctx.state !== "interior") mark(w); if (w) served(); } catch (e) { console.error("[pickup] mark", e); } }, 1000);
 const bye = () => { try { if (ctx.state !== "title") mark(); } catch (e) { /* the page is going */ } };
@@ -67,13 +73,14 @@ window.addEventListener("pagehide", bye); document.addEventListener("visibilityc
 // (she ended it herself: the title, a new day at home, a court's door. The run that PICKS UP the mark ends nothing)
 on("run:end", ({ reason }) => { if (reason === "quit") forget(); });
 on("onegame:home", () => forget());
+on("region", () => forget());          // (over the ocean: the last corner of the other side is nowhere to come back to)
 function forget() { P.last = null; P.rec = null; write(null); }
 
 // ── the title: back there, or home ───────────────────────────────────────
 /** What the page that ended left behind → P.rec | null (once, as this page starts). */
 function load() {
     P.rec = null; const o = read(), why = T.judge(o, Date.now()); P.why = why; if (why) { if (o) write(null); return null; }
-    const d = o.at.town && ctx.town && ctx.town.towns[o.at.town]; if (o.at.town && (!d || (d.region && d.region !== "us"))) return null; P.rec = o; return o;
+    const d = o.at.town && ctx.town && ctx.town.towns[o.at.town]; if (o.at.town ? !d || ((d.region || "us") !== "us") !== away() : away()) return null; P.rec = o; return o;
 }
 const about = r => (r && r.big ? ABOUT.find(a => a.id === r.big) : null);
 /** The place ▶ PLAY goes to now | null: home, as always. { town, exitS, far } while it's a town (onegame/playgate.js waits for that one's streets). */
@@ -122,6 +129,26 @@ function put(w, r, mine) {
     } catch (e) { console.error("[pickup] back there", e); return false; }
 }
 
+// ── overseas ─────────────────────────────────────────────────────────────
+/** The mark the page left in the place overseas where this run begins, unless she was in the bed she sleeps in there (she wakes in it) → it | null. */
+const overseas = at => { const r = P.sea; return r && r.at.town === at && !/^il(Room|Hostel|Couch|Lobby)$/.test(r.room || "") ? r : null; };
+hook("runStart", (G, opts) => { P.sea = away() && ctx.enabled(ID) && G.mode === "cruise" && !(opts && opts.restart) ? P.rec : null; }, -121);
+/** features/abroad asks who has a place for her: the city's own start, and from there to where she stood, all behind the card. */
+function seaStart(at, card) {
+    const r = card ? null : overseas(at); P.sea = null; if (!r) return false;
+    const A = ctx.abroad, D = A.destinations().find(d => d.id === at); if (!D || typeof D.start !== "function") return false;
+    cardShow(`🇮🇱 ${D.name}`, ctx.region.ilTime().label);
+    A.arrive(async () => {
+        if (await D.start() === false || !(ctx.town.active && ctx.town.id === at) || !ctx.foot.active) return false;
+        const q = toWorld(r.at.lx, r.at.lz, {}), h = r.at.lh + PL.ROT, F = ctx.foot.debug.F; if (ctx.unstuck && ctx.unstuck.normal && ctx.unstuck.normal(q.x, q.z, "foot")) return true;
+        F.pos.set(q.x, 0, q.z); if (F.hopTo) F.hopTo.set(q.x, 0.05, q.z); if (F.hopFrom) F.hopFrom.copy(F.hopTo); if (F.lulu) { F.lulu.obj.position.set(q.x, 0, q.z); F.lulu.obj.rotation.y = h; } F.h = h;
+        if (ctx.foot.faceClear) ctx.foot.faceClear({ x: q.x, z: q.z }, h); if (ctx.cam) ctx.cam.snap();
+        P.used = Date.now(); P.n++; P.last = r.at; stamp(r.at, null); emit("pickup:back", { town: at, big: "", car: false }); return true;
+    }).then(ok => { if (!ok) A.startAbroad(); });
+    return true;
+}
+on("boot", () => { if (ctx.abroad && ctx.abroad.addBed) ctx.abroad.addBed(seaStart); });
+
 // ── 🧾 receipts ──────────────────────────────────────────────────────────
 const live = {};
 /** She paid n for a short thing that starts now. what: "your ride" · from: who hands it back · secs: after that much of it she has had it. */
@@ -139,7 +166,7 @@ on("run:start", e => { P.rec = null; if (!(e && e.opts && e.opts.pickup)) P.used
 
 on("boot", () => { load(); if (P.why === "again") P.line = T.L.again; });
 ctx.pickup = {
-    wanted, starts, home, paid, done,
+    wanted, starts, home, paid, done, overseas,
     /** Something bigger she can be in the middle of. now(): she is, this moment (marked with it) · line under PLAY · at(): where she goes back to | null = where she stood. */
     about(id, def) { ABOUT.push(Object.assign({ id }, def)); },
     debug: { P, S, KEY, live, mark, here, load, read, write, giveBack, forget, T, atHome },

@@ -18,6 +18,6 @@ LANDED 2026-12-06. ARCHITECTURE › The Mazel Trails coach + the `ctx.coach` con
 - Tests `coach` (the whole loop + budget + phone sizes) and `coachfriends` (two pages: the same coach, the shared seat).
 
 ## Left for later
-- A real gossip lead: `gossip()` asks `ctx.homes.safes.lead()`, which homes doesn't expose yet, so the ride line is used.
+- (done) A real gossip lead: `gossip()` asks `homes/safes.js › leadFor`; test `coachride`.
 - Coaches seen from the highway when she isn't riding (only her own coach + the ones at her town's stop are drawn).
 - More stops (Monsey, Boro Park) once those towns exist.

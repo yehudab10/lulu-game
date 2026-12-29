@@ -36,7 +36,7 @@ export async function verdict(id) {
         const r = await appeal(id);
         if (!r.ok && r.why === "offline") return { won: false, coins: 0, line: CL.offline, offline: true };
         if (!r.ok && r.why === "appealed") { h.ruled = Date.now(); saveSoon(); return { won: false, coins: 0, line: CL.offline }; }
-        won = !!(r.ok && r.won);
+        won = r.ok ? !!r.won : r.why === "not seized";          // (she had won it already, and the answer got lost on the way)
         if (won) { delete h.seized; delete h.lost; line = CL.won(h.address); }
         else { coins = Math.round(paid * COURT.heldLose); line = CL.lostHeld(h.address, fmt(coins)); }
     } else {

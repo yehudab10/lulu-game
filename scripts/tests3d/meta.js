@@ -124,6 +124,12 @@ module.exports = {
     await t.until(`!!document.querySelector("#mbCodeOut")`, "the save code card opens", 15000);
     // the code she's shown is the SHORT one (it has to survive being texted); the long one is one tap away for Classic 2D
     const short = await t.L(`document.querySelector("#mbCodeOut").value`);
+    // (a phone held sideways: the buttons lay on the code. With 📤 Send there are four of them)
+    for (const [w, h] of [[844, 390], [667, 375]]) {
+      const was = t.page.viewportSize(); await t.page.setViewportSize({ width: w, height: h }); await t.frames(6);
+      const box = await t.L(`(() => { const c = document.querySelector(".card.meta-code"), m = c.querySelector(".menu"); let x = null; if (m.children.length < 4) { x = m.lastElementChild.cloneNode(true); m.appendChild(x); } const a = c.querySelector("textarea").getBoundingClientRect(), top = Math.min(...[...m.querySelectorAll(".btn")].map(b => b.getBoundingClientRect().top)), n = m.children.length; if (x) x.remove(); return { code: Math.round(a.bottom), buttons: Math.round(top), n }; })()`);
+      t.check(`${w}×${h}: the save code lies clear above its buttons`, box.n >= 4 && box.code <= box.buttons, JSON.stringify(box)); await t.page.setViewportSize(was); await t.frames(4);
+    }
     await t.L(`document.getElementById("mbLongCode").click()`);
     await t.until(`/^LULU1:/.test((document.querySelector("#mbCodeOut") || {}).value || "")`, "the long code shows", 15000);
     const code = await t.L(`document.querySelector("#mbCodeOut").value`);
@@ -285,6 +291,12 @@ module.exports = {
     await t.click(/Scrapbook/); await t.frames(3);
     await t.L(`document.querySelector("#mbTab3").click()`); await t.frames(3);   // the Stats tab (other features may add tabs after it, e.g. 🏁 Moves)
     await t.L(`document.querySelector("#mbLoad").click()`); await t.frames(3);
+    // (some phones shorten the page for the keyboard: on its side the buttons, stuck to the card's foot, lay on the box)
+    for (const [w, h] of [[844, 200], [667, 180]]) {
+      const was = t.page.viewportSize(); await t.page.setViewportSize({ width: w, height: h }); await t.frames(6);
+      const hid = await t.L(`(() => { const a = document.querySelector("#mbCodeIn"); a.scrollIntoView({ block: "nearest" }); const b = a.getBoundingClientRect(); let n = 0, bad = 0; for (let y = Math.max(4, b.top + 8); y < Math.min(innerHeight - 4, b.bottom - 6); y += 6) { const e = document.elementFromPoint(b.left + 40, y); n++; if (e && e.closest(".menu")) bad++; } return { n, bad }; })()`);
+      t.check(`${w}×${h}, the keyboard up: nothing lies on the box for the code`, hid.n > 4 && !hid.bad, JSON.stringify(hid)); await t.page.setViewportSize(was); await t.frames(4);
+    }
     await t.L(`document.querySelector("#mbCodeIn").value = "nope"`);
     await t.click(/Load this save/);
     t.check("a bad code is refused", await t.L(`/can't find a save code/.test(document.querySelector("#mbErr").textContent)`));

@@ -16,7 +16,7 @@ Fixed: 1 to 105, except 104 (taken back: it was no bug). The checks for 87 to 10
 stops with an error there instead, because it asks for a function that is new, so it proves nothing about the old game. The one for 96 passed there too at first; it waited for the wrong thing, and is put right.
 The checks for 1 to 86 were not run that way again.
 Open: nothing here was seen on a real iPhone or iPad (a browser with an iPhone's size and edges was used) · a real controller for `dualsense` · Lakewood's half-court covers 5 m of County Line Rd's sidewalk
-(the town hunter knows) · the save-code box on a phone's side when the keyboard shortens the page (pasting works) · about half of the replays under an iPhone's edges were done; the rest of that list was not reached.
+(the town hunter knows) · about half of the replays under an iPhone's edges were done; the rest of that list was not reached.
 
 ## Fixed
 1. A thumb on the stick or on GAS: every button that waits for a click (📱, ❚❚, a chip, an answer) was dead, because a browser makes no click of a tap that has company. The second finger's tap counts now (`input.js › bindSecondFinger`; check in `movetouch`).
@@ -132,7 +132,7 @@ Also played with a real finger: holding ✋ at a prank in town (the button goes 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
 ## Seen, not a bug / not reproduced
-- Typing on a phone whose keyboard makes the page itself shorter (some Android browsers): bug note, save code, Notes app, plaque, yacht name keep the finger's field in view and what was typed, both ways round. Only on a phone's side the box for a save code is under the card's buttons then; pasting works. Left.
+- Typing on a phone whose keyboard makes the page itself shorter (some Android browsers): bug note, save code, Notes app, plaque, yacht name keep the finger's field in view and what was typed, both ways round. On a phone's side the box for a save code was under the card's buttons then; they scroll with the card now (28 Dec, `meta/style.js`; test `meta`).
 - The page thrown away and opened again (an iPhone does that to a tab it needs the memory of), from inside 94 rooms at home and seven places in Israel, then PLAY: she stands on her feet, no error, no coins gone.
 - Tablet upright, two long speech bubbles up and a news line arrives: it can lie over a corner of the older bubble for the few seconds it stays (no free place within reach of its speaker). Left.
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.

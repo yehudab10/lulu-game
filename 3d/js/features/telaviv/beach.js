@@ -22,6 +22,7 @@ import { Parts, person, SKIN, nearOnly, thin } from "../jerusalem/geo.js";
 import { Patches } from "../town/spill.js";
 import { fireTick, fireRests, fireGone, FS } from "./fire.js";
 import { solid, inTlv, herLocal } from "./index.js";
+import { out } from "../town/props.js";
 import { Boards } from "./signs.js";
 import { boardAtlas, addSeat, tmats } from "./streets.js";
 import { tone } from "../interiors/fx.js";
@@ -131,6 +132,10 @@ const nightNow = () => (ctx.atmos && +ctx.atmos.night) || 0;
 /** "day" | "night" | "rain" */
 export const beachMode = () => (nightNow() > 0.45 ? "night" : rainNow() ? "rain" : "day");
 /** Has this block of the sand packed up for the night yet? (each at its own moment of the dusk: the beach empties bit by bit) */
+/** The people on the sand (and the fire) are as solid as they look, while they're out: their block of the beach, by day or by night. */
+const BODIES = []; let bodyT = 0;
+function body(when, x, z, r) { const c = solid(x, z, r, "person"); if (c) { c.off = true; BODIES.push({ when, c, m: { userData: { cell: [Math.floor(x / 60), Math.floor(z / 60)] } } }); } }
+function bodies() { if (bodyT++ % 6) return; for (const b of BODIES) out(b.c, b.when === "day" ? !packed(b.m) : packed(b.m) && !rainNow() && !fireRests()); }
 function packed(m) { const c = m.userData.cell || [0, 0], h = Math.abs(Math.sin(c[0] * 12.9898 + c[1] * 78.233) * 43758.5453) % 1; return rainNow() || nightNow() > 0.22 + h * 0.3; }
 /** Stretches of sand another feature keeps clear of umbrellas + towels: fn(x, z) → true (features/ilbeach: her rows). */
 export const KEEP = [];
@@ -142,6 +147,7 @@ const burning = () => beachMode() === "night" && !fireRests();
 const B = { built: false, wet: false, deep: false, slow: 1, said: { far: 0 }, ring: null, balls: null, pairs: [], sea: null, foam: [], mk: null, t: 0, hz: null, shower: null };
 export function buildBeach(group) {
     const T = textures(), P = new Parts(), Bd = new Boards(boardAtlas()), own = [];
+    BODIES.length = 0; bodyT = 0;
     // (P: what always stands there · S: the sunbeds · D: the day's people + open umbrellas + towels · F: umbrellas folded · E: the
     //  evening's people · Fl: the fire + the wall's line of light · L: the light they throw)
     const S = new Parts(), D = new Parts(), F = new Parts(), E = new Parts(), Fl = new Parts(), L = new Patches(), Lf = new Patches();
@@ -242,15 +248,16 @@ export function buildBeach(group) {
         const x = -230 + i * 10.2 + ((i * 53) % 7), z = 113 + ((i * 29) % 5);
         if (Math.abs(x - LX) < 6 || (x > -112 && x < -88) || (x > 186 && x < 214) || (x > -52 && x < -28)) continue;
         D.box(0.9, 0.02, 1.9, x, 0.06, z, UMB[(i + 2) % UMB.length]);
+        if (i % 3) { body("day", x, z - 0.35, 0.26); body("day", x, z + 0.4, 0.22); } else body("day", x, z - 0.1, 0.34);          // (a towel is walked on; whoever is on it isn't)
         if (i % 3) lying(D, x, 0.08, z + 0.1, 0, 200 + i); else person(D, x, z - 0.2, 0, { sit: true, y: 0.02, seed: 800 + i, top: SUITS[i % SUITS.length], bottom: SUITS[(i + 5) % SUITS.length] });
     }
-    for (let i = 0; i < 22; i++) { const x = -220 + i * 21 + ((i * 17) % 9); if (Math.abs(x + 100) < 14 || Math.abs(x - 200) < 14) continue; person(D, x, BEACH.SHORE - 2 + (i % 3), i % 2 ? Math.PI * 0.9 : 0.1, { seed: 900 + i, top: SUITS[(i + 1) % SUITS.length], bottom: SUITS[(i + 4) % SUITS.length], s: i % 5 === 0 ? 0.6 : 1 }); }
+    for (let i = 0; i < 22; i++) { const x = -220 + i * 21 + ((i * 17) % 9); if (Math.abs(x + 100) < 14 || Math.abs(x - 200) < 14) continue; body("day", x, BEACH.SHORE - 2 + (i % 3), i % 5 ? 0.26 : 0.18); person(D, x, BEACH.SHORE - 2 + (i % 3), i % 2 ? Math.PI * 0.9 : 0.1, { seed: 900 + i, top: SUITS[(i + 1) % SUITS.length], bottom: SUITS[(i + 4) % SUITS.length], s: i % 5 === 0 ? 0.6 : 1 }); }
     // swimmers' heads + shoulders out in the water
     for (let i = 0; i < 26; i++) { const x = -200 + i * 16 + ((i * 31) % 11), z = BEACH.SHORE + 8 + ((i * 13) % 22); D.sphere(0.15, x, 0.2, z, SKIN[i % SKIN.length]); D.box(0.4, 0.12, 0.2, x, 0.08, z, SUITS[i % SUITS.length]); }
     // matkot pairs on the wet sand (their balls are instanced, flying — see tick) + the free pair she can join
     B.pairs = [[-100, 118.5], [-40, 119], [140, 118], [200, 119.5]].map(([x, z], i) => {
         const a = { x: x - 3.6, z }, b = { x: x + 3.6, z };
-        const free = i === 3;
+        const free = i === 3; body("day", b.x, b.z, 0.26); if (!free) body("day", a.x, a.z, 0.26);
         person(D, b.x, b.z, -Math.PI / 2, { seed: 950 + i, top: "#FFFFFF", bottom: "#1565C0" });
         D.cyl(0.18, 0.18, 0.03, b.x - 0.28, 1.25, b.z + 0.1, "#8D6E63", 10, { rz: Math.PI / 2 });
         if (!free) { person(D, a.x, a.z, Math.PI / 2, { seed: 960 + i, top: "#FF7043", bottom: "#212121" }); D.cyl(0.18, 0.18, 0.03, a.x + 0.28, 1.25, a.z + 0.1, "#8D6E63", 10, { rz: Math.PI / 2 }); }
@@ -274,7 +281,7 @@ export function buildBeach(group) {
     const fireMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: new THREE.Color("#FF9A3C"), emissiveIntensity: 0 });
     const flames = Fl.build(group, { solid: fireMat, flame: fireMat }, { cell: 90 }); for (const m of flames) m.castShadow = false;
     const spill = L.build(group), glow = Lf.build(group, { y: 0.08 }); own.push(fireMat, spill.material, glow.material);
-    B.out = { day, shut, eve, beds, spill, flames, tick(n) { for (const f of seen) f(); fireMat.emissiveIntensity = n * (1.5 + 0.25 * Math.sin(B.t * 11) * Math.sin(B.t * 7.3)); spill.userData.night(n); glow.userData.night(burning() ? n * (0.92 + 0.08 * Math.sin(B.t * 9) * Math.sin(B.t * 5.1)) : 0); for (const m of flames) if (/flame/.test(m.name)) m.visible = n > 0.4 && !rainNow() && !fireRests(); fireTick(B.dt || 0, burning(), FIRE, herLocal()); } };
+    B.out = { day, shut, eve, beds, spill, flames, tick(n) { for (const f of seen) f(); bodies(); fireMat.emissiveIntensity = n * (1.5 + 0.25 * Math.sin(B.t * 11) * Math.sin(B.t * 7.3)); spill.userData.night(n); glow.userData.night(burning() ? n * (0.92 + 0.08 * Math.sin(B.t * 9) * Math.sin(B.t * 5.1)) : 0); for (const m of flames) if (/flame/.test(m.name)) m.visible = n > 0.4 && !rainNow() && !fireRests(); fireTick(B.dt || 0, burning(), FIRE, herLocal()); } };
     const boards = Bd.build(group);
     // the matkot balls (one instanced draw) + her ring on the water
     const bm = new THREE.MeshStandardMaterial({ color: "#FFEB3B", roughness: 0.5 });
@@ -299,7 +306,7 @@ export function buildBeach(group) {
 }
 /** The beach after dark: a kumzitz round a fire, couples on the sand, feet in the water. */
 function evening(E, Fl) {
-    const { x: X, z: Z } = FIRE;
+    const { x: X, z: Z } = FIRE; body("eve", X, Z, 0.75);
     for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; E.cyl(0.07, 0.08, 1.0, X + Math.cos(a) * 0.22, 0.32, Z + Math.sin(a) * 0.22, "#5D4037", 6, { rz: Math.cos(a) * 0.75, rx: -Math.sin(a) * 0.75 }); }
     for (let i = 0; i < 9; i++) { const a = i * Math.PI * 2 / 9; E.sphere(0.14, X + Math.cos(a) * 0.72, 0.08, Z + Math.sin(a) * 0.72, "#7A746C", { seg: 5 }); }
     for (const [dx, dz, h, r, c] of [[0, 0, 1.15, 0.26, "#FF8A2B"], [0.16, 0.08, 0.8, 0.2, "#FFB13D"], [-0.15, 0.05, 0.75, 0.2, "#FF6D1F"], [0.02, -0.12, 0.6, 0.18, "#FFE07A"]]) Fl.cone(r, h, X + dx, 0.3 + h / 2, Z + dz, c, 6, "flame");
@@ -311,8 +318,10 @@ function evening(E, Fl) {
         const x = -214 + i * 30 + ((i * 17) % 9), z = 104 + ((i * 7) % 5) * 3;
         if (Math.abs(x - X) < 9 || (x > -156 && x < -114)) continue;
         E.box(1.6, 0.02, 1.8, x, 0.06, z, ["#8E3B46", "#2F5D73", "#C9A227", "#4F6D4A"][i % 4]);
+        for (const s of [-0.36, 0.36]) body("eve", x + s, z - 0.2, 0.28);
         for (const s of [-0.36, 0.36]) person(E, x + s, z - 0.3, 0.12 * s, { sit: true, y: -0.32, seed: 1560 + i * 2 + (s > 0 ? 1 : 0), skirt: s > 0 });
     }
+    for (let i = 0; i < 8; i++) body("eve", -170 + i * 47, BEACH.SHORE - 1 + (i % 2), 0.26);
     for (let i = 0; i < 8; i++) person(E, -170 + i * 47, BEACH.SHORE - 1 + (i % 2), i % 3 ? 0 : 1.4, { seed: 1600 + i, skirt: i % 2 === 0 });
 }
 /** Jaffa to the south (+x): the old town's hill of sandstone houses, the clock tower, the port's lighthouse — far + cheap. */

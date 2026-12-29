@@ -315,9 +315,9 @@ async function bankBuy(rt, sayB, chooseB) {
     await sayB(pick(BANK_LINES.paper));
     const c = await svClaim(rec.id);
     if (!c.ok) { await sayB(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? "The town clerk is out of ink, dear. No new deeds for you today." : COUNCIL.taken(c.by)); return false; }
-    if (!isListed(rec) || !B.payDown(q.down)) { if (c.server) svRelease(rec.id); await sayB(BANK_LINES.broke); return false; }
+    if (!isListed(rec) || !B.payDown(q.down)) { if (c.server || c.queued) svRelease(rec.id); await sayB(BANK_LINES.broke); return false; }
     const r = finalize(rec, q.down, "mortgage", { reg: !!c.server });
-    if (!r.ok) { if (c.server) svRelease(rec.id); wallet.add(q.down); await sayB("Oy — that one just sold! Pick another."); return false; }
+    if (!r.ok) { if (c.server || c.queued) svRelease(rec.id); wallet.add(q.down); await sayB("Oy — that one just sold! Pick another."); return false; }
     B.sign(q, { kind: "home", what: rec.id, label: rec.address, id: rec.id });
     emit("realestate:mortgage", { id: rec.id, phase: "start", plan: q, bank: true });
     emit("stat", { id: "reMortgages", n: 1 });
@@ -352,7 +352,7 @@ async function buyWith(rt, sayB, chooseB) {
     const c = await svClaim(rec.id);           // (the world-wide registry first, when the server has it)
     if (!c.ok) { await sayB(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? "The town clerk is out of ink, dear. No new deeds for you today." : COUNCIL.taken(c.by)); return false; }
     const r = take(rec, p, { reg: !!c.server });
-    if (!r.ok && c.server) svRelease(rec.id);
+    if (!r.ok && (c.server || c.queued)) svRelease(rec.id);
     if (!r.ok) { await sayB(r.why === "coins" ? BANK_LINES.broke : r.why === "cap" ? "The town clerk is out of ink, dear. No new deeds for you today." : "Oy — that one just sold! Pick another."); return false; }
     await sayB(pick(BANK_LINES.done));
     return true;

@@ -323,7 +323,7 @@ function pinHtml() {
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
-        ctx.phone.addPin({ id: "connect", order: 57, visible: () => !dina() && (Object.keys(S.known).length > 0 || !!(ctx.react && ctx.react.on && (ctx.react.seen().length || ctx.react.ledgerShown()))),
+        ctx.phone.addPin({ id: "connect", order: 57, visible: () => !dina() && (Object.keys(S.known).length > 0 || !!(ctx.react && ctx.react.readable && (ctx.react.seen().length || ctx.react.ledgerShown()))),
             row: () => { const L = known(); return { icon: "🤝", color: "#00897B", title: "Who knows you", sub: L.slice(0, 3).map(k => `${k.icon} ${k.name}`).join(" · ") }; },
             render(el) { el.innerHTML = pinHtml(); } });
     } catch (e) { console.warn("[connect] phone", e); }
