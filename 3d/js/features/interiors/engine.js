@@ -640,6 +640,7 @@ export class Room {
         const WS = ctx.mp && ctx.mp.worldSky, seedKey = WS && WS.on() && ctx.worldClock ? `${def.id || def.name || def.title}|${Math.floor(ctx.worldClock.now() / 600000)}` : null;
         this.cardPending = true;      // (lines said while the room builds wait for its title card too — bubble())
         const roll = seedKey ? dice(seedKey) : fn => fn();
+        this.seedKey = seedKey;
         if (slow && def.build.steps) { const g = def.build.steps.call(def, this); for (let r; !(r = roll(() => g.next())).done;) yield r.value || "room"; }
         else roll(() => def.build(this));
         yield "room";
@@ -1016,6 +1017,10 @@ export class Room {
         const e = pts[pts.length - 1]; out.x = e[0]; out.z = e[1]; out.h = 0; out.moving = false;
         return out;
     }
+    /** 🌍 WHILE THE ROOM IS BUILT: fn() on dice of its own, the same on every screen. The build's common dice are not enough for a choice that
+     *  matters (who is here, on which chair): three.js draws four numbers for the id of every shape, material and object it makes, and what is
+     *  already made (a person's figure, a texture) isn't made again — a second visit's dice stood somewhere else, and so did the people. */
+    fixed(key, fn) { return this.seedKey ? withSeed(this.seedKey + "|" + key, fn) : fn(); }
     /** 🌍 fn() with Math.random seeded from this room + key on every screen (synchronous code only) — or plain fn(). */
     seeded(key, fn) { return this.shareKey && roomClock() != null ? withSeed(this.shareKey + "|" + key, fn) : fn(); }
 

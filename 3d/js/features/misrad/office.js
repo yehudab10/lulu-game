@@ -23,15 +23,20 @@ export const OX = { auto: null, speed: 1, cut: true, office: null };
 export class Office {
     constructor(rt, o) {
         Object.assign(this, o); this.rt = rt; OX.office = this; this.q = {}; this.t = 0; this.lens = new Lens(rt); this.ring = ringOf(rt, 0.34); this.ring.g.rotation.y = Math.PI; this.ring.g.visible = false; rt.add(this.ring.g);
-        const cast = R.shuffle(Math.random, CAST.map(c => c.id)).slice(0, this.cast), n = R.int(Math.random, M.S.file ? R.TUNE.again : R.TUNE.first);
+        // (online: the same for everybody who walks in. Dice of their own, and each person made on dice of theirs — Room.fixed)
+        rt.fixed("office", () => this.deal()); this.idleT = 9;
+        this.spots(); this.card();
+    }
+    /** Who is here, on which chair, in what order; what each knows. A phone on LOW shows two people fewer: they only sit, the line is the same. */
+    deal() {
+        const all = R.shuffle(Math.random, CAST.map(c => c.id)), cast = all.slice(0, 8), more = all.slice(8, this.cast), n = R.int(Math.random, M.S.file ? R.TUNE.again : R.TUNE.first);
         this.line = new R.Line(Math.random, cast, Math.max(3, n)); this.away0 = this.line.away;
         // everybody who is in sits wherever there was a chair
-        const seats = R.shuffle(Math.random, this.SEATS); this.free = seats.slice(); for (const id of R.shuffle(Math.random, [...this.line.order, ...this.line.rest])) this.sit(id, this.free.pop());
-        this.win = { st: "gap", t: 5, id: null }; this.cuts = R.int(Math.random, R.TUNE.cuts); this.cutT = R.between(Math.random, R.TUNE.gap); this.cutter = null; this.cup = null; this.pen = 0; this.potato = 0; this.persona = null; this.idleT = 9;
+        const seats = R.shuffle(Math.random, this.SEATS), in8 = R.shuffle(Math.random, [...this.line.order, ...this.line.rest]); this.free = seats.slice(); for (const id of [...in8, ...more]) this.rt.fixed("sit:" + id, () => this.sit(id, this.free.pop())); this.line.rest.push(...more);
+        this.win = { st: "gap", t: 5, id: null }; this.cuts = R.int(Math.random, R.TUNE.cuts); this.cutT = R.between(Math.random, R.TUNE.gap); this.cutter = null; this.cup = null; this.pen = 0; this.potato = 0; this.persona = null;
         // who knows what: her tea (three people, a part each), a pen, a place for somebody
         this.tea = { herb: pick(Object.keys(TEA.herb)), sugar: pick(Object.keys(TEA.sugar)), glass: pick(Object.keys(TEA.glass)) }; this.told = {};
-        const who = R.shuffle(Math.random, Object.keys(this.q)); this.knows = {}; ["herb", "sugar", "glass"].forEach((k, i) => { this.knows[who[i]] = k; }); this.penBy = who[3]; this.placeBy = this.line.order[Math.min(1, this.line.order.length - 1)];
-        this.spots(); this.card();
+        const who = R.shuffle(Math.random, in8); this.knows = {}; ["herb", "sugar", "glass"].forEach((k, i) => { this.knows[who[i]] = k; }); this.penBy = who[3]; this.placeBy = this.line.order[Math.min(1, this.line.order.length - 1)];
     }
     get file() { return M.S.file; }
     get busy() { return !!(this.rt.mode || this.rt.asking || ctx.dialogOpen || this.hold); }

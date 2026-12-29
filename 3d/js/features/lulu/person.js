@@ -140,7 +140,7 @@ export class LookPerson extends Person {
         this.w = { idle: 1, walk: 0, run: 0 };
         this.cyc = 0;                                          // the walk / run phase, 0..1
         this.kStride = 1;                                      // the stride this frame (the thighs' swing × k — gait())
-        this.lastYaw = null; this.bank = 0; this.sitK = 0; this.lapA = 1.4;
+        this.lastYaw = null; this.bank = 0; this.sitK = 0; this.lapA = 1.4; this.shinA = 0; this.gr = 0; this.airK = 0; this.airU = null; this.cw = null;          // (all from the start: core/people.js › its constructor)
         this.from.q = LIMBS.map(() => new THREE.Quaternion());        // (how far each limb was from the new pose, at the change)
         for (const n of LIMBS) if (B[n]) B[n].userData.blend = new THREE.Quaternion();
         // (what the cycles alone say for every bone the layers below turn. The mixer writes a bone only when its value CHANGED since
