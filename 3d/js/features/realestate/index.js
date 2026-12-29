@@ -628,7 +628,7 @@ hook("hud", dt => {
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.realestate = {
-    lettersOf,
+    lettersOf, nameHome: nameHouse,
     /** The registry (claim / release / ownerOf / listFor / onChange / addSource) — see registry.js. */
     registry,
     /** Her homes everywhere: [{ id, town, address, kind, label, paid, day, … }]. */
