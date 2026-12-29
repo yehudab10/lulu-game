@@ -81,6 +81,9 @@ function between(o, g, k) {
     const a = g.from, b = g.l; let d = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w; if (!g.way || Math.abs(d) > 0.5) g.way = d < 0 ? -1 : 1; const s = g.way; d = clamp(d * s, -1, 1); if (d > 0.9995) return o.copy(a).slerp(b, k); const t = Math.acos(d), q = Math.sin(t); if (q < 0.02) return o.copy(k < 0.5 ? a : b); const m = Math.sin((1 - k) * t) / q, n = Math.sin(k * t) / q * s; return o.set(a.x * m + b.x * n, a.y * m + b.y * n, a.z * m + b.z * n, a.w * m + b.w * n).normalize();
 }
 
+/** What the card keeps of everybody's bones goes when a scene is over (whoever plays on gets it back with the next picture): it stayed behind, three a visit. */
+const SEEN = new Set();
+export function letGo() { for (const f of SEEN) f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); SEEN.clear(); }
 export class Folk {
     /** g: the loaded .glb's scene; def: { poses, still, walk, moods, eager, style, step } (people.js) */
     constructor(g, def) {
@@ -127,7 +130,7 @@ export class Folk {
         const s = this.fk(a).p, l = _a.copy(at).sub(s), d = clamp(l.length(), Math.abs(L1 - L2) + 0.004, (L1 + L2) * 0.9985); l.normalize(); const e = _b.copy(hint); e.addScaledVector(l, -e.dot(l)).normalize(); const ca = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1), sa = Math.sqrt(1 - ca * ca), u = _c.copy(l).multiplyScalar(ca).addScaledVector(e, sa), f = _d.copy(l).multiplyScalar(d).addScaledVector(u, -L1).normalize(), h = _e.crossVectors(e, l).normalize();
         const h1 = h.clone(), f1 = f.clone(); this.toward(a, turn(_q, d1, h0, u, h1)); this.fk(b); this.toward(b, turn(_q, d2, h0, f1, h1)); this.fk(c); return f1;
     }
-    update(dt, o = {}) {
+    update(dt, o = {}) { SEEN.add(this);
         dt = Math.min(dt, 0.1); this.t += dt; this.pt += dt; const G = this.G, D = this.def, t = this.t, F = this.face_; if (this.act_ && (this.act_.t -= dt) <= 0) { const a = this.act_; this.act_ = null; this.pose(a.back, 0.4); F.feel(a.mood || "calm"); } if (o.talk && !this.talked) this.talkT = 0; this.talked = o.talk; this.talkT = (this.talkT || 0) + dt;
         const walk = o.walk || 0, now = this.cur.name; if (!this.act_) {          // (standing, walking, sitting, waving follow from what's asked; any other pose stays until somebody says so)
             const own = now === D.still || now === D.seat || now === "walk" || now === "wave"; if (o.sit !== undefined && !!o.sit !== this.sitting) this.pose(o.sit ? D.seat : D.still, 0.5); else if (own && !this.sitting) { const to = o.wave && D.poses.wave ? "wave" : walk > 0.15 && D.poses.walk ? "walk" : D.still; if (to !== now) this.pose(to, 0.4); } }
