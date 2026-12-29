@@ -13,7 +13,7 @@
 //
 // The local registry is HER save (store("realestate").owned): ids are position-based house keys (market.js houseId).
 import { store, saveSoon } from "../../core/save.js";
-import { isApt, TOWN as APT_TOWN } from "../apartments/data.js";
+import { isApt, parse as aptOf, TOWN as APT_TOWN } from "../apartments/data.js";
 
 const S = store("realestate", { owned: {}, sold: [], spent: 0, earned: 0, bought: 0, bills: {}, mortgage: {}, rent: {}, days: {}, met: {}, decor: {}, log: [] });
 // (a hand-edited / old save: keep it sane)
@@ -25,8 +25,8 @@ for (const [id, h] of Object.entries(S.owned)) if (!h || typeof h !== "object" |
 // town's front doors, didn't find it there, and "bought it back" (the coins, the furniture, the relay's row, all gone). It asks by town, so it never finds
 // this one. In here the town is the town: only what is written down says the other thing.
 const ALIAS = APT_TOWN + " 280";
-/** Home `h` (id) as this page holds it: an apartment is written with the alias. */
-export function keep(id, h) { if (!h || !isApt(id)) return h; h.town = APT_TOWN; if (!h.toJSON) Object.defineProperty(h, "toJSON", { enumerable: false, configurable: true, value() { return Object.assign({}, this, { town: ALIAS }); } }); return h; }
+/** Home `h` (id) as this page holds it: an apartment is written with the alias. (One that came home on such a page is "a house in Midwood" there: here it's told what it is.) */
+export function keep(id, h) { if (!h || !isApt(id)) return h; h.town = APT_TOWN; if (h.restored && /^a house in /.test(h.address || "")) { const a = aptOf(id); Object.assign(h, { address: a.address, kind: "apartment", model: "apartment", rooms: a.front ? 3 : 2, label: a.front ? "three-room apartment" : "two-room apartment" }); } if (!h.toJSON) Object.defineProperty(h, "toJSON", { enumerable: false, configurable: true, value() { return Object.assign({}, this, { town: ALIAS }); } }); return h; }
 for (const [id, h] of Object.entries(S.owned)) keep(id, h);
 const listeners = new Set(), sources = new Set();
 function fire(ev) { for (const fn of [...listeners]) { try { fn(ev); } catch (e) { console.error("[realestate] registry listener", e); } } }
