@@ -158,8 +158,8 @@ function tick(dt) {
 }
 /** Her own car stands there, with somebody's coat in it. Up to its door and on, or ✋ beside it, and she lets go. Without a word, and nobody minds. (With Mirel along it only stands there.) */
 function aboard(dt) {
-    if (N.mir || N.gone || N.snail || N.p.x < 131 || N.p.y > 1) { N.board = 0; return false; } const p = N.p, dx = CAR.at[0] - p.x, dz = CAR.at[1] - p.z, d = Math.hypot(dx, dz); if (d > 2.4) { N.board = 0; return false; }
-    N.board = N.idle < 0.3 && Math.cos(N.h - Math.atan2(CAR.x - 0.5 - p.x, CAR.z - p.z)) > 0.3 ? (N.board || 0) + dt : 0; if (N.far ? N.board < 1.4 : !((input.pressed.interact || input.pressed.confirm) && d < 1.9) && N.board < 0.3) return false;          // (coming home they run toward it, and nobody gets in by accident, eight metres past the doors: there one has to mean it)
+    if (N.mir || N.gone || N.snail || N.p.x < 131 || N.p.y > 1) { N.board = 0; return false; } const p = N.p, dx = CAR.at[0] - p.x, dz = CAR.at[1] - p.z, d = Math.hypot(dx, dz); if (d > 2.6) { N.board = 0; return false; }
+    N.board = N.idle < 0.3 && Math.cos(N.h - Math.atan2(CAR.x - 0.5 - p.x, CAR.z - p.z)) > 0.3 ? (N.v *= Math.exp(-dt * 4), (N.board || 0) + dt) : Math.max(0, (N.board || 0) - dt * 0.7); if (N.far ? N.board < 1.4 : !((input.pressed.interact || input.pressed.confirm) && d < 1.9) && N.board < 0.3) return false;          // (coming home they run toward it, and nobody gets in by accident, eight metres past the doors: there one has to mean it)
     input.pressed.interact = false;
     N.car = { t: 0, end: N.far }; facts().rg = 0; news("into the car"); const c = ctx.car, L = N.L; N.car0.visible = false; c.place(wx(CAR.x, CAR.z), wz(CAR.x, CAR.z), wH(-PI / 2)); c.vx = c.vz = c.vF = 0; c.syncObject && c.syncObject(); c.obj.visible = true; COAT.seat({ squashed: true }); L.hand = L.hand2 = null; L.feel("calm"); L.pose("stand", 0); c.showDriver(true); L.drive(c); N.pose = ""; if (!hear("late.cardoor")) A.sfxCarDoor && A.sfxCarDoor("shut"); N.shot = CARSHOT(ctx.camera.aspect < 1); return true;
 }
