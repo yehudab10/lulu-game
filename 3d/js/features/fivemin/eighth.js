@@ -14,6 +14,7 @@ import { moveSign } from "./night.js";
 import { Homeward } from "./homeward.js";
 import { lot, LOT } from "./lot.js";
 import { cue } from "./night.js";
+import { hear } from "./ears.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Where she's put down for it, and again nearer if she drives off; where the car turns in (metres along the street); where it stands in the lot (x, z); after it, back on E 15th. Speeds m/s, times s. */
 export const E8 = { from: ["Avenue L", -143, -1], near: ["E 8th St", 56, 1], along: 86, turn: [70, 96], stand: [LOT.way, 7.9], back: ["E 15th St", 112, 1], top: 8.5, self: 8, idle: 4, lost: 26, door: [1.5, 1.75], kitchen: [1.35, -2.5], room: [-1.9, -4.3], tub: [2.4, -5.5], tubs: [1.0, 4.4, -8.2, -4.0], late: 11 };
@@ -86,22 +87,24 @@ function luluOut() {
 }
 function luluIn() { if (!E || !E.out) return; E.out = false; if (E.L) { E.L.free(); E.L = null; } if (T) { T.lulu.obj.visible = true; if (T.knob) T.knob.style.display = ""; } input.stick2d = E.stick; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && E.lbl != null) l.textContent = E.lbl; H.prompt(""); }
 function step(o, x, z, h) { const p = at(x, z, 0.05, _v); o.position.copy(p); o.rotation.y = h + E.lot.g.rotation.y; }
+/** A shoe on the wet asphalt, once a stride. */
+function shoe(who, o, v, dt) { const k = "st_" + who; if (!v) { E[k] = 0.3; return; } if ((E[k] = (E[k] ?? 0.3) + v * dt) < (who === "mirel" ? 0.56 : 0.74)) return; E[k] = 0; const c = ctx.camera; _q.copy(c.quaternion).invert(); const p = _e.copy(o.position).sub(c.position), d = p.length(); p.applyQuaternion(_q); hear("lot.step", who, cl(p.x / d, -0.8, 0.8), cl(1 - (d - 3) / 14, 0.15, 1)); }
 /** One step along a list of places. → metres a second */
 function follow(o, way, v, dt, h) { const g = way[0]; if (!g) return 0; const p = back(o.position, _w), dx = g[0] - p.x, dz = g[1] - p.z, d = Math.hypot(dx, dz), s = Math.min(d, v * dt); if (d > 1e-3) { p.x += dx / d * s; p.z += dz / d * s; const a = Math.atan2(dx, dz); h.v += wrap(a - h.v) * tau(dt, 7); } step(o, p.x, p.z, h.v); if (d < 0.08) way.shift(); return v; }
 function mirel(dt) {
     const M = E.M; if (!M || T.W.mode !== "own") return; const h = E.mh || (E.mh = { v: Math.PI / 2 }), says = talk.speaking(); let v = 0;
     if (E.mw && E.mw.length) { v = follow(M.obj, E.mw, 1.35, dt, h); if (!E.mw.length) { E.mt = 0; E.mat = E.mthen; if (E.mat === "door") M.pose("knob", 0.45); } } else {
         E.mt = (E.mt || 0) + dt; const turn = a => { h.v += wrap(a - h.v) * tau(dt, 3.5); const p = back(M.obj.position, _w); step(M.obj, p.x, p.z, h.v); }, to = (x, z) => { const p = back(M.obj.position, _w); turn(Math.atan2(x - p.x, z - p.z)); };
-        if (E.mat === "door") { turn(Math.PI); if (E.mt > 1.8) { M.pose("walk", 0.4); E.mw = [[LOT.gap, -0.4], E8.kitchen]; E.mthen = "kitchen"; if (!E.free) E.free = true; } }
+        if (E.mat === "door") { turn(Math.PI); if (E.mt > 0.7 && !E.sleeve) { E.sleeve = true; hear("lot.knob"); } if (E.mt > 1.8) { M.pose("walk", 0.4); E.mw = [[LOT.gap, -0.4], E8.kitchen]; E.mthen = "kitchen"; if (!E.free) E.free = true; } }
         else if (E.mat === "kitchen") turn(Math.PI + 0.9); else if (E.mat === "room") turn(E.mt < 3 ? Math.PI - 0.5 : -Math.PI + 1.5); if (E.phase === "booth") to(LOT.booth[0], LOT.booth[1]); else if (E.phase === "hold") to(E.lx, E.lz);
     }
-    if (E.mat !== "door" || v) M.pose(v ? "walk" : "stand", 0.4); M.look(E.phase === "booth" && !v ? E.torch.glare : E.phase === "hold" && E.L ? E.L.B.head : null); M.update(dt, { walk: v, talk: says === "mirel" });
+    if (E.mat !== "door" || v) M.pose(v ? "walk" : "stand", 0.4); M.look(E.phase === "booth" && !v ? E.torch.glare : E.phase === "hold" && E.L ? E.L.B.head : null); shoe("mirel", M.obj, v, dt); M.update(dt, { walk: v, talk: says === "mirel" });
 }
 function lulu(dt) {
     const L = E.L; if (!L) return; let x = input.moveX || 0, y = -(input.moveY || 0), l = Math.min(1, Math.hypot(x, y)), says = talk.speaking(); const mine = E.free && E.phase !== "hold" && !E.called; if (l < 0.2 || !mine) l = 0; let v = 0; const h = E.lhv || (E.lhv = { v: E.lh });
     if (l) { E.hands++; E.still = 0; E.lw = null; E.used = true; const f = _w.copy(E.look).sub(E.cam).setY(0).normalize(), n = Math.hypot(x, y), wx = (f.x * y - f.z * x) / n, wz = (f.z * y + f.x * x) / n, g = E.lot.g.rotation.y, a = wrap(Math.atan2(wx, wz) - g); h.v += wrap(a - h.v) * tau(dt, 9); E.spd = lerp(E.spd, 2.1 * l, tau(dt, 8)); v = E.spd; const p = back(L.obj.position, _w); p.x += Math.sin(a) * v * dt; p.z += Math.cos(a) * v * dt; keep(p); step(L.obj, p.x, p.z, h.v); }
     else { E.spd = 0; E.still = (E.still || 0) + dt; if (E.lw && E.lw.length) v = follow(L.obj, E.lw, 1.7, dt, h); else { const to = E.phase === "booth" && says !== "mirel" ? [LOT.booth[0], LOT.booth[1]] : E.M ? back(E.M.obj.position, _w).toArray().filter((q, i) => i !== 1) : null; if (to) { const p = back(L.obj.position, _v), a = Math.atan2(to[0] - p.x, to[1] - p.z); h.v += wrap(a - h.v) * tau(dt, 3); step(L.obj, p.x, p.z, h.v); } } }
-    const p = back(L.obj.position, _w); E.lx = p.x; E.lz = p.z; const b = E8.tubs; E.tub = p.x > b[0] && p.x < b[1] && p.z > b[2] && p.z < b[3] ? (E.tub || 0) + dt : 0; L.look(E.phase === "booth" ? E.torch.glare : E.M && !v ? E.M.B.head : null); L.pose(v ? "walk" : "stand", 0.35); L.update(dt, { walk: v, talk: says === "lulu" });
+    const p = back(L.obj.position, _w); E.lx = p.x; E.lz = p.z; const b = E8.tubs; E.tub = p.x > b[0] && p.x < b[1] && p.z > b[2] && p.z < b[3] ? (E.tub || 0) + dt : 0; L.look(E.phase === "booth" ? E.torch.glare : E.M && !v ? E.M.B.head : null); L.pose(v ? "walk" : "stand", 0.35); shoe("lulu", L.obj, v, dt); L.update(dt, { walk: v, talk: says === "lulu" });
 }
 /** The lot has edges, a car in it, a booth and an old woman. */
 function keep(p) { p.x = cl(p.x, -LOT.w / 2 + 0.6, LOT.w / 2 - 0.6); p.z = cl(p.z, -LOT.d / 2 + 0.9, LOT.d / 2 - 0.4); const box = (cx, cz, w, d) => { const ax = w - Math.abs(p.x - cx), az = d - Math.abs(p.z - cz); if (ax > 0 && az > 0) { if (ax < az) p.x += ax * (Math.sign(p.x - cx) || 1); else p.z += az * (Math.sign(p.z - cz) || 1); } }; box(E8.stand[0], E8.stand[1], 1.3, 2.6); box(LOT.booth[0], LOT.booth[1], 1.4, 1.4); if (E.M) { const m = back(E.M.obj.position, _e), dx = p.x - m.x, dz = p.z - m.z, r = Math.hypot(dx, dz); if (r < 0.6 && r > 1e-3) { p.x = m.x + dx / r * 0.6; p.z = m.z + dz / r * 0.6; } } }
@@ -156,7 +159,7 @@ export const ACT = {
     outdark: () => { facts().out = 1; }, e8go: () => go(), e8out: () => { if (E) out(); },
     e8toroom: () => { if (!E) return; E.mw = [E8.room.slice()]; E.mthen = "room"; next("walk"); if (!E.used) E.lw = [[1.3, 1.6], [1.6, -0.6], [2.4, -3.2], E8.tub.slice()]; },
     e8booth: () => { if (!E) return; next("booth"); E.open = true; cue("lot.window", () => T.ears.slide()); }, e8light: () => { if (!E) return; E.shine = true; cue("lot.torch", () => T.ears.click()); },
-    e8back: () => { if (!E) return; next("back"); E.shine = false; E.open = false; cue("lot.torch", () => T.ears.click()); const p = back(E.M.obj.position, _w); E.mw = [...(p.x < 1 ? [[0.9, -1.7]] : []), [LOT.gap, 0.2], [3.2, 2.1], [4.05, 3.9], [3.7, 6.4], DOOR.slice()]; E.mthen = "car"; if (!E.used) call(); },
+    e8back: () => { if (!E) return; next("back"); E.shine = false; E.open = false; cue("lot.torch", () => T.ears.click(), false); const p = back(E.M.obj.position, _w); E.mw = [...(p.x < 1 ? [[0.9, -1.7]] : []), [LOT.gap, 0.2], [3.2, 2.1], [4.05, 3.9], [3.7, 6.4], DOOR.slice()]; E.mthen = "car"; if (!E.used) call(); },
     /** Lulu, too. */
     e8call: () => call(),
     /** (a cut: they're at the car, and she holds the door) */
