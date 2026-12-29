@@ -50,7 +50,7 @@ function waits() { const M = N.M; mirelTo("none"); N.T.spot.g.add(M.obj); M.obj.
 /** Real ones, eight, in a neat row on the wet wood. */
 function coins(g) { const m = P.M("#e6b93c", { metalness: 0.75, roughness: 0.24 }), o = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 20), m, 8), q = new THREE.Matrix4(); for (let i = 0; i < 8; i++) o.setMatrixAt(i, q.makeTranslation(PK.bench[0] + 0.12, G + 0.497, PK.bench[1] + 0.02 - i * 0.105)); o.castShadow = o.receiveShadow = true; o.name = "smCoins"; g.add(o); }
 /** The one light: under the canopy, and later under the white lamp. Its place changes where nobody sees it. */
-function lightAt(dt) { const q = N.lamps.light, p = K.at({}), far = p.x < 60; if (far) { q.position.set(-240.3, 2.95, K.gz() - 1.1); q.intensity = 5.5; q.color.set("#fff1d6"); q.distance = 14; } else { q.position.set(CT.x, 2.55, -60.6); q.intensity = 9; q.color.set("#ffd9a0"); q.distance = 12; } }
+function lightAt(dt) { const q = N.lamps.light, p = K.at({}), far = p.x < 60; if (far) { q.position.set(-240.3, 2.95, K.gz() - 1.1); q.intensity = 4.2; q.color.set("#fff1d6"); q.distance = 14; } else { q.position.set(CT.x, 2.55, -60.6); q.intensity = 9; q.color.set("#ffd9a0"); q.distance = 12; } }
 const film = on => { document.body.classList.toggle("sm-film", on); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "0" : ""; };
 
 // ── out, in, and nothing ──
@@ -97,14 +97,16 @@ addTouchButton({ id: "smPull", emoji: "✋", label: "\u00a0", action: "interact"
 // ── the bench, in the rain ──
 const S = PK.bench[1] + 0.45, SHOT = {
     out: { t: [[123.5, 2.0, -67.4], [128.2, 0.85, -59.7], 58], w: [[122.9, 1.85, -66.6], [128.3, 0.95, -59.9], 42] },
-    in: { t: [[-243.6, 1.5, 96.6], [-238.6, 1.35, 103.2], 58], w: [[-243.9, 1.35, 96.0], [-238.2, 1.35, 102.9], 40] },
+    in: { t: [[-245.6, 1.6, 92.4], [-238.3, 1.35, 102.0], 60], w: [[-243.9, 1.35, 96.0], [-238.2, 1.35, 102.9], 40] },
     she: { t: [[-237.9, 1.30, 103.95], [-240.4, 1.04, 102.95], 44], w: [[-237.7, 1.28, 104.0], [-240.4, 1.02, 102.85], 32] },
     lulu: { t: [[-240.0, 1.22, 103.75], [-238.35, 1.50, 102.35], 48], w: [[-240.1, 1.22, 103.9], [-238.35, 1.48, 102.45], 36] },
-    two: { t: [[-236.75, 1.42, 105.35], [-239.75, 0.98, 102.75], 52], w: [[-236.5, 1.4, 105.3], [-239.7, 1.0, 102.7], 36], to: { t: [[-237.15, 1.34, 104.95], [-239.8, 0.98, 102.75], 48], w: [[-236.9, 1.32, 104.9], [-239.75, 1.0, 102.7], 33] }, sec: 26 },
-    near: { t: [[-238.75, 1.16, 103.75], [-240.38, 0.99, 103.0], 40], w: [[-238.6, 1.14, 103.85], [-240.38, 0.97, 102.95], 30], to: { t: [[-238.95, 1.14, 103.65], [-240.38, 0.99, 103.0], 38], w: [[-238.8, 1.12, 103.75], [-240.38, 0.97, 102.95], 28] }, sec: 14 },
+    two: { t: [[-236.2, 1.42, 105.95], [-239.45, 0.98, 102.75], 52], w: [[-236.5, 1.4, 105.3], [-239.7, 1.0, 102.7], 36], to: { t: [[-236.45, 1.38, 105.7], [-239.5, 0.98, 102.75], 49], w: [[-236.9, 1.32, 104.9], [-239.75, 1.0, 102.7], 33] }, sec: 26 },
+    near: { t: [[-238.4, 1.2, 103.95], [-240.36, 1.0, 103.0], 42], w: [[-238.35, 1.18, 103.95], [-240.38, 1.0, 102.95], 31], to: { t: [[-238.6, 1.18, 103.85], [-240.36, 1.0, 103.0], 41], w: [[-238.55, 1.16, 103.85], [-240.38, 1.0, 102.95], 29] }, sec: 14 },
+    pat: { t: [[-237.9, 1.35, 104.85], [-240.05, 0.88, 102.85], 44], w: [[-237.8, 1.3, 104.9], [-240.05, 0.9, 102.85], 32] },
     title: { t: [[-239.6, 1.05, 111.6], [-239.0, 1.45, 102.2], 62], w: [[-239.6, 0.95, 110.4], [-238.6, 1.35, 102.2], 44], to: { t: [[-239.6, 1.1, 112.6], [-239.0, 1.45, 102.2], 62], w: [[-239.6, 1.0, 111.4], [-238.6, 1.35, 102.2], 44] }, sec: 9 },
-    door: { t: [[-238.75, 1.62, 97.6], [-237.15, 0.98, 102.0], 54], w: [[-239.0, 1.55, 98.0], [-236.9, 1.0, 101.9], 40] },
-    seat: { t: [[-238.15, 1.66, 102.35], [-235.95, 1.02, 100.45], 52], w: [[-238.2, 1.6, 102.3], [-235.8, 1.02, 100.7], 38] },
+    door: { t: [[-240.75, 1.5, 99.3], [-237.55, 1.0, 101.65], 56], w: [[-240.6, 1.45, 99.2], [-237.2, 1.0, 101.4], 42] },
+    back: { t: [[-240.75, 1.5, 99.3], [-237.3, 1.0, 100.95], 56], w: [[-240.6, 1.45, 99.2], [-237.0, 1.0, 101.0], 42] },
+    seat: { t: [[-239.1, 1.62, 99.7], [-235.9, 1.02, 100.75], 54], w: [[-238.6, 1.6, 99.6], [-235.8, 1.02, 100.85], 38] },
 };
 function look(dt, cam) { if (N.phase === "out") { if (!N.pic) shot("out"); return pic(dt, cam); } if (N.phase === "car") return; if (N.phase === "in" && !N.pic2) { N.pic2 = true; shot("in"); } pic(dt, cam); }
 const view = { shots: SHOT, pic: null, cam: null };
@@ -126,7 +128,7 @@ export const ACT = {
     ctpick: id => { if (ASK.asking()) ASK.pick(id); },
     ctnod: async () => { N.L.act("nod"); await wait(0.7); },
     /** Her hand on Lulu's. */
-    ctpat: async () => { const L = N.L; shot("near"); B.stand(L, [-239.7, S - 0.36], [PK.bench[0], S - 0.1]); L.pose("crouch", 0); L.look(face(N.M)); N.M.pose("benchPat", 0.5); cue("late.pat", () => { }); await wait(2.4); N.M.pose("benchRain", 0.6); },
+    ctpat: async () => { const L = N.L; shot("pat"); B.stand(L, [-239.7, S - 0.36], [PK.bench[0], S - 0.1]); L.pose("crouch", 0); L.look(face(N.M)); N.M.pose("benchPat", 0.5); cue("late.pat", () => { }); await wait(2.4); N.M.pose("benchRain", 0.6); },
     /** The coat, out of the car and round her. */
     ctcoat: async () => { const L = N.L; COAT.unseat(); const h = N.held = FOLK.coatHeld(); h.soaked(true); B.stand(L, [-237.75, 103.35], [PK.bench[0], S]); L.pose("holdcoat", 0); L.carry(h); shot("two"); cue("late.coat", () => { }); await B.go(L, [[PK.bench[0] + 0.55, S - 0.03]], 0.8, [PK.bench[0], S]); L.pose("wrap", 0.5); await wait(0.9); },
     /** It's on her. */
@@ -140,7 +142,7 @@ export const ACT = {
     /** The story's name, for the first time. Nothing sounds. */
     cttitle: () => { cue("late.clasp", null, false); shot("title"); return CARD.show(CARD.TITLE, { big: true, fade: 1.1, stay: 3.6 }); },
     ctdoor: async () => { const L = N.L, M = N.M, D = ctx.carDoors, car = ctx.car.model; shot("door"); if (D && D.has(car, -1)) D.set(car, -1, 1); B.stand(L, [-237.35, 102.95], [-237.9, 101.0]); L.pose("holddoor", 0); L.feel("calm"); L.look(face(M)); B.stand(M, [-239.4, 102.4], [-237.6, 101.2]); M.wear({ bag: true }); M.pose("stand", 0); M.look(null); cue("late.frontdoor", () => A.sfxCarDoor("open")); await B.go(M, [[-237.75, 101.25]], 0.85, [-237.35, 102.95]); M.look(face(L)); },
-    ctback: async () => { const M = N.M; M.look(null); await B.go(M, [[-237.35, 100.35]], 0.8, [-236.3, 100.35]); cue("late.backdoor", () => A.sfxCarDoor("open")); await wait(0.5); },
+    ctback: async () => { const M = N.M; shot("back", 1.4); M.look(null); await B.go(M, [[-237.35, 100.35]], 0.8, [-236.3, 100.35]); cue("late.backdoor", () => A.sfxCarDoor("open")); await wait(0.5); },
     /** In the back. She does the belt herself. */
     ctseat: async () => { const M = N.M, L = N.L, D = ctx.carDoors; if (D && D.has(ctx.car.model, -1)) D.set(ctx.car.model, -1, 0); ctx.car.obj.add(M.obj); N.phase = "back"; M.pose("sit", 0); M.obj.position.set(-0.36, 0.30, -0.98); M.obj.rotation.set(0, 0, 0); if (ctx.car.tilt) ctx.car.tilt.add(M.obj); ctx.car.showDriver(true); L.drive(ctx.car); N.out = false; L.look(null); shot("seat"); cue("late.belt", () => A.sfxCarDoor("shut")); M.act && M.pose("clasp", 0.5); await wait(1.6); M.pose("sit", 0.5); M.look(null); },
     ctlate: () => { facts().came = "late"; },
