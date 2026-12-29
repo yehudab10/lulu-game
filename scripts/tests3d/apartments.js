@@ -5,6 +5,18 @@
 //   • golden rule 5, simulated: every apartment, every pair of days: buying and selling again always costs; the given one goes round for one coin, never more
 //   • an apartment given (gift.js): three rooms, one coin, once; a full building grows a floor; another door when somebody else has it: everything comes along
 //   • ?apartments=0: no building, and what she owns is still hers in the save
+// a page of its own, without the game: what is hers follows from the save alone
+const SOLO = `<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script></head><body style="margin:0"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script type="module">
+import * as THREE from "three"; import { makeSet } from "./js/core/sets.js"; import { registerModels, ensureModels } from "./js/models.js"; import { buildFlat, herFlat } from "./js/features/apartments/flat.js"; import { buildLobby, buildHall, buildCab } from "./js/features/apartments/parts.js";
+try {
+registerModels({ homesKit: "homes_kit" }); await ensureModels(["homesKit"]);
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true }); r.setSize(innerWidth, innerHeight, false); r.localClippingEnabled = false; r.outputColorSpace = THREE.SRGBColorSpace;
+const save = { realestate: { owned: { "midwood:18:96": { town: "midwood" }, "midwood:9011:4": { town: "midwood 280", gift: true, since: 5 } }, decor: { "midwood:9011:4": { rug: "round", couch: "avocado", bed: "canopy", lamp: "neon", wallpaper: "clouds", shelf: "globes" } } } };
+const her = herFlat(save), set = makeSet({ light: "indoor", shadows: false, room: true }); const R = { set, data: {}, cols: [], bounds: {}, spots: {}, add: (...o) => set.add(...o), own: (...o) => set.own(...o) };
+const V = buildFlat(R, { id: her.id, decor: her.decor, hour: 18.4 }); set.camera.aspect = innerWidth / innerHeight; set.camera.fov = 62; set.camera.position.set(V.lx + 0.4, 2.1, 3.4); set.camera.lookAt(V.lx, 1.3, -3); set.camera.updateProjectionMatrix(); if (V.view.update) V.view.update(0.1, set.camera); r.render(set.scene, set.camera);
+const n = r.info.render.calls, own = x => x, parts = [buildLobby(own), buildHall(own, 11), buildHall(own, "PH"), buildCab(own)].map(o => !!(o && o.g)); window.__solo = { her, calls: n, tris: r.info.render.triangles, parts, game: !!window.__lulu3d }; r.render(set.scene, set.camera);
+} catch (e) { window.__solo = { err: String(e.stack || e) }; }
+</script></body></html>`;
 module.exports = {
   name: "apartments",
   viewport: { width: 844, height: 390 },
@@ -59,12 +71,12 @@ module.exports = {
     if (!await inFlat()) return; await t.frames(40);
     const V = await g(`(() => { const R = ctx.realestate.debug.CUR.rt; return { win: !!R.hots.find(h => h.id === "window"), view: !!(R.data.V.flat && R.data.V.flat.view), mode: ctx.realestate.debug.CUR.mode }; })()`);
     t.check("a flat: the big window with its view", V.win && V.view && V.mode === "owner", J(V)); await t.shot("flat");
-    await g(`(ctx.realestate.debug.S.decor[${I}] = { door: "blue", porch: "baskets" }, ctx.home.setStartAt({ town: "midwood", key: ${I}, door: { x: 0, z: 0 }, face: 0, label: "x" }), true)`);
+    await g(`(ctx.realestate.debug.S.decor[${I}] = { door: "sky", porch: "baskets" }, ctx.home.setStartAt({ town: "midwood", key: ${I}, door: { x: 0, z: 0 }, face: 0, label: "x" }), true)`);
     await g(`(ctx.realestate.debug.CUR.rt.leave(), true)`); t.check("out of her door: the hallway on her floor", await until(`L3.state === "interior" && ${RT} && ${RT}.data.apt.place === ${f}`, "back in the hallway", 60000));
     await g(`(${RT}.leave(), true)`); t.check("out of the building: the sidewalk", await until(`L3.state === "footRun"`, "the sidewalk", 30000)); await g(`(__lulu3d.saveNow ? __lulu3d.saveNow() : 0, true)`); await t.frames(60);
     await t.page.reload(); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "boots again", 120000)) return;
     const rl = await g(`(() => { const h = ctx.realestate.registry.get(${I}); return { own: ctx.realestate.owns(${I}), town: h && h.town, listed: ctx.realestate.registry.listFor("midwood").some(x => x.id === ${I}), raw: JSON.parse(localStorage.lulu3dSave).f.realestate.owned[${I}].town, decor: ctx.realestate.debug.S.decor[${I}], start: (ctx.home && ctx.home.startAt || {}).key }; })()`);
-    t.check("after a reload: hers, furnished as she left it, her days start there", rl.own && rl.town === "midwood" && rl.listed && rl.decor && rl.decor.door === "blue" && (rl.start === id || rl.start === undefined), J(rl));
+    t.check("after a reload: hers, furnished as she left it, her days start there", rl.own && rl.town === "midwood" && rl.listed && rl.decor && rl.decor.door === "sky" && (rl.start === id || rl.start === undefined), J(rl));
     t.check("…and saved so that a page from before the building leaves it alone", rl.raw !== "midwood", rl.raw);
     if (!await town()) return;
     const sale = await g(`(() => { const c = L3.wallet.coins, q = ctx.realestate.debug.PP ? 0 : 0, r = ctx.realestate.sell(${I}); return { got: L3.wallet.coins - c, own: ctx.realestate.owns(${I}), r: !!r }; })()`);
@@ -92,6 +104,11 @@ module.exports = {
     if (!await go(0, 0)) return; await t.frames(10); await g(`(${RT}.hots.find(h => /super/.test(typeof h.label === "function" ? h.label() : h.label)).action(${RT}), true)`);
     t.check("…and the super says it, once, in passing", await until(`/changed the numbers on the doors/.test(document.body.textContent)`, "the super's line", 15000) && !(await g(`ctx.apartments.debug.GF.S.renum`)));
     await t.key("e"); await t.frames(20); await t.key("e"); await t.frames(20);
+
+    // ── without the game ──
+    { const p = await t.page.context().newPage(); await p.route("**/3d/solo.html", r => r.fulfill({ contentType: "text/html", body: SOLO })); await p.goto(t.page.url().split("/3d/")[0] + "/3d/solo.html");
+      await p.waitForFunction("window.__solo", null, { timeout: 120000 }).catch(() => 0); const S = await p.evaluate("window.__solo || null"); await p.close();
+      t.check("her apartment, the lobby, a hallway and the cab on a page without the game: from the save alone", !!S && !S.err && S.her.id === "midwood:9011:4" && S.her.gift && S.calls > 20 && S.parts.every(Boolean) && !S.game, J(S)); }
 
     // ── the switch off ──
     const given = await g(`(__lulu3d.saveNow && __lulu3d.saveNow(), ctx.apartments.given)`); await t.frames(60);
