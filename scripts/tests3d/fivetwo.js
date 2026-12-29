@@ -1,5 +1,6 @@
 // Story Mode, chapter 2, the scenes indoors and at doors: 2.2 (features/fivemin/kitchen.js). With a controller, with a thumb, and somebody who does nothing at all. `FIVE=pad|touch|idle` runs one part.
 // 2.4 (doors.js): `doors` (a thumb, Fraidy first), `other` (Leibish first, and the page goes away in the middle), `still` (nobody does anything), `off` (she walks away).
+// 2.5 (second.js): `dish` (a thumb reaches, and pulls), `rolls` (nobody does anything), `past` (she drives by, and the page goes away on the way back).
 module.exports = {
   name: "fivetwo", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
@@ -35,6 +36,22 @@ module.exports = {
       if (!await t.until(said("oneminute"), "the other door: Leibish first", 90000)) return; t.check("the other door: written down", await g(`${F}.S.ch === 2 && ${F}.S.beat === "leibish"`)); await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "the page again", 120000)) return;
       await t.page.evaluate(async () => { window.__D = await import("/3d/js/features/fivemin/doors.js"); }); await hand(); await t.L("(Object.assign(window.__door, { z: 13, press: true }), 0)"); await t.click(/go on/i).catch(() => g(`${F}.play()`)); if (!await t.until(`__lulu3d.state === "smDoors" && ${D} && ${D}.mode === "leibish"`, "the other door: at Leibish's door again", 90000)) return;
       const l = await through("the other door", ALL.slice(2)); if (l) t.check("the other door: Leibish, then Fraidy", l.indexOf("alwayssaid") < l.indexOf("nothome"));
+    }
+    // ── 2.5, the second dish ──
+    const Z = "window.__S.second.st", LAST = ["makeleft", "bubbeshouse", "iknowit", "howknow", "fromsweater", "catchagain", "helloettie", "thismirel", "dontknow", "myearrings"], load = () => t.page.evaluate(async () => { window.__S = await import("/3d/js/features/fivemin/second.js"); }); await load();
+    const road = async (what, wait = true) => { if (wait) { await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`); await g(`(${F}.talk.log.length = 0, ${F}.begin(2), ${F}.play("second"))`); } return t.until(`__lulu3d.state === "smSecond" && ${Z}`, what + ": her street again", 90000); };
+    const end2 = async (what, lines = LAST) => { if (!await t.until(`${Z} && ${Z}.hush != null`, what + ": only the engine", 90000)) return; const a = await t.L(`${Z}.t - ${Z}.hush`); await t.until(`!${Z} || ${Z}.phase === "off"`, what + ": and they drive", 40000); const q = await t.L(`${Z} ? [${Z}.t - ${Z}.hush, ${Z}.ht] : null`); if (q) t.check(what + ": four seconds first", q[0] - q[1] >= 3.95 && a < 3, JSON.stringify([a, q]));
+      await t.until(`!${Z} || ${Z}.gone`, what + ": to the end", 40000); const l = await g(`${F}.talk.log`); t.check(what + ": every line once, in order, and nothing else", l.join(" ") === lines.join(" "), l.join(" ")); };
+    const tap = () => t.L(`(() => { const b = document.getElementById("tx_smReach"); if (!b || !b.checkVisibility()) return 0; const r = b.getBoundingClientRect(), e = n => b.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, pointerType: "touch", pointerId: 9, clientX: r.left + 8, clientY: r.top + 8 })); e("pointerdown"); setTimeout(() => e("pointerup"), 90); return Math.min(r.width, r.height); })()`);
+    if (want("dish") && await road("the second dish")) {
+      if (await t.until(`${Z} && ${Z}.near && ${Z}.phase === "arm"`, "the second dish: the hand is free", 90000)) { await t.page.waitForTimeout(120); const w = await tap(); t.check("the second dish: ✋, big enough", w >= 44, String(w)); await t.until(`${Z} && ${Z}.phase === "held" && ${Z}.near`, "the second dish: she has hold of it", 20000); await t.page.waitForTimeout(120); await tap(); t.check("the second dish: it doesn't come", !!await t.until(`${Z} && ${Z}.tug > 0`, "the second dish: she pulls", 8000)); await t.shot("second1-held"); }
+      await t.until(`${Z} && ${Z}.lies`, "the second dish: in the road", 40000); t.check("the second dish: the car stands still by itself", await t.L(`${Z}.v`) < 0.05); await t.until(`${Z} && ${Z}.lifted`, "the second dish: the blind, two fingers", 60000); await t.shot("second2-blind"); await end2("the second dish");
+    }
+    if (want("rolls") && await road("nobody at the wheel")) { await end2("nobody at the wheel"); await t.shot("second3-gone"); }
+    if (want("past") && await road("she drives by")) {
+      await t.until(`${Z} && ${Z}.arr`, "she drives by: nearly there", 60000); await t.page.waitForTimeout(200); await t.stick(0, -1); const by = await t.until(said("goaround"), "she drives by: Mirel says so", 60000); await t.stick(0, 0); if (!by) return; await t.until(`${Z} && ${Z}.z < 40`, "she drives by: the street comes again", 30000);
+      await t.until(`${Z} && ${Z}.hush != null`, "she drives by: and it goes as it goes", 150000); const all = await g(`${F}.talk.log`); t.check("she drives by: every line once, and one more", all.length === LAST.length + 1 && LAST.every(x => all.filter(y => y === x).length === 1), all.join(" "));
+      await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "the page once more", 120000)) return; await load(); await t.click(/go on/i).catch(() => g(`${F}.play()`)); if (await road("the page went away", false)) t.check("the page went away: the scene from its beginning", await t.L(`${Z}.z`) < 20);
     }
   },
 };
