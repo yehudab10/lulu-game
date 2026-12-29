@@ -1,6 +1,7 @@
 // features/fivemin/ch2.js — CHAPTER 2 · HOME, PLEASE, as data (run.js reads it; story.md 2.x). Fetched only when she gets there (index.js). 2.1, 2.3 and 2.6 are played in the car (townout.js …); 2.2, 2.4 and 2.5 indoors.
 import * as out from "./townout.js";
 import * as kitchen from "./kitchen.js";
+import * as puddle from "./puddle.js";
 import * as doors from "./doors.js";
 /** How far it goes for now: after this beat it ends, quietly (index.js › over). The ones behind it can be played by name (tests), and whoever has got this far goes on from here once it says a later one. null = to the end of the chapter. */
 export const UPTO = "ima";      // (2.3 is missing: 2.3 and 2.4 open together)
@@ -12,13 +13,15 @@ export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     // 2.2 · Ima
     kitchen.BEAT,
     // 2.3 · the street in the puddle
+    { id: "puddle", cut: true, from: { place: "puddle", mirel: "car" }, steps: [
+        1.6, "fishstore", "nofish", "phonein", ["until", "pdbakery"], "bakeright", ["until", "pdnear"], ["go", "pdmove"], 1.6, "bakeleft", ["until", "pdend"], 2] },
     // 2.4 · two doors
     ...doors.BEATS,
     // 2.5 · the second dish   2.6 · Ocean Parkway
 ] };
-export const COND = { ...out.COND, ...kitchen.COND, ...doors.COND };
-export const ACT = { ...out.ACT, ...kitchen.ACT, ...doors.ACT };
+export const COND = { ...out.COND, ...puddle.COND, ...kitchen.COND, ...doors.COND };
+export const ACT = { ...out.ACT, ...puddle.ACT, ...kitchen.ACT, ...doors.ACT };
 /** Places in the regular world a beat can be set in: from: { place: … } (stage.js › setup) */
-export const PLACES = { town: out };
+export const PLACES = { town: out, puddle };
 /** Rooms of their own: from: { set: … } */
 export const SETS = { kitchen, ...doors.SETS };
