@@ -9,12 +9,12 @@ const V = THREE.Vector3, Q = THREE.Quaternion, clamp = (x, a = 0, b = 1) => Math
 // One material for everybody. The vertex says what it is: hair, wool, a flowered housecoat, terry cloth, gold, patent leather, an eye, skin (kit.py: PLAIN …).
 const mats = new Map();
 function material(style) {
-    const key = JSON.stringify(style || 0); if (mats.has(key)) return mats.get(key); const S = Object.assign({ petal: "#f3d6e6", petal2: "#f0b83c", grid: 12.7324, hair: "", skin: "#ffffff", a: "#ffffff", b: "#ffffff", c: "#ffffff", d: "#ffffff", wet: 0 }, style);
+    const key = JSON.stringify(style || 0); if (mats.has(key)) return mats.get(key); const S = Object.assign({ petal: "#f3d6e6", petal2: "#f0b83c", grid: 12.7324, hair: "", skin: "#ffffff", a: "#ffffff", b: "#ffffff", c: "#ffffff", d: "#ffffff", wet: 0, deep: 0 }, style);
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }); m.name = "Folk";
     m.onBeforeCompile = s => {
-        s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) }; const hc = new THREE.Color(S.hair || "#ffffff"); s.uniforms.uHair = { value: S.hair ? hc.multiplyScalar(1.61) : hc }; s.uniforms.uC = { value: [S.a, S.b, S.c, S.d].map(q => new THREE.Color(q).multiplyScalar(1.61)) }; s.uniforms.uWet = { value: S.wet }; s.uniforms.uSkin = { value: new THREE.Color(S.skin) };          // (hair that takes a colour is drawn in a grey of 0.62)
+        s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) }; const hc = new THREE.Color(S.hair || "#ffffff"); s.uniforms.uHair = { value: S.hair ? hc.multiplyScalar(1.61) : hc }; s.uniforms.uC = { value: [S.a, S.b, S.c, S.d].map(q => new THREE.Color(q).multiplyScalar(1.61)) }; s.uniforms.uWet = { value: S.wet }; s.uniforms.uDeep = { value: S.deep }; s.uniforms.uSkin = { value: new THREE.Color(S.skin) };          // (hair that takes a colour is drawn in a grey of 0.62)
         s.vertexShader = "attribute vec2 stuff;varying vec2 vStuff;varying vec3 vRest;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvStuff=stuff;vRest=position;");
-        s.fragmentShader = `varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2,uHair,uSkin,uC[4];uniform float uWet;
+        s.fragmentShader = `varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2,uHair,uSkin,uC[4];uniform float uWet,uDeep;
 float fh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
 ` + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
@@ -31,7 +31,7 @@ else if(kd==17){vec2 q=vec2(vRest.x*9.,vRest.z*70.),f=fract(q);float w=1.-smooth
 else if(kd==13)diffuseColor.rgb*=uC[0];else if(kd==16)diffuseColor.rgb*=uC[3];
 else if(kd==14){float q=vStuff.x*26.,e=fwidth(q)*.8,f=abs(fract(q)-.5);diffuseColor.rgb*=mix(uC[2],uC[1],mix(smoothstep(.15-e,.15+e,f),.68,smoothstep(.3,.9,e)));}
 else if(kd==15){vec2 q=vec2(vStuff.x,(vStuff.y-15.)*2.6)*9.,e=fwidth(q)*.8,f=abs(fract(q)-.5),g=mix(1.-smoothstep(vec2(.25)-e,vec2(.25)+e,f),vec2(.5),smoothstep(.3,.9,e));diffuseColor.rgb*=mix(uC[1],uC[0],(g.x+g.y)*.5);}
-if(kd<5||kd>10)diffuseColor.rgb*=1.-.30*uWet;`)
+if(kd<5||kd>10)diffuseColor.rgb*=1.-.30*uWet;if(kd==2)diffuseColor.rgb*=1.-uDeep*uWet;`)
             .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 roughnessFactor=kd==5?.26:kd==6?.34:kd==7?.95:kd==9?.30:kd==1?.62:kd==2||kd==4||kd==12?.96:kd==15?.50:kd==13||kd==16?.62:kd==10?.66:roughnessFactor;if(kd!=7&&kd!=8)roughnessFactor=max(roughnessFactor*(1.-.52*uWet),min(roughnessFactor,.42));`)
             .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
@@ -44,7 +44,7 @@ if(kd==8)totalEmissiveRadiance+=vec3(.62);else if(kd==7)totalEmissiveRadiance+=d
 export { material as folkMaterial };          // (for things that belong to them)
 
 // ───────────── faces ─────────────
-/** A mood is a mix of small moves; the eyes and the lids do the most. head: [nod, turn, tilt] it brings along. */
+/** A mood is a mix of small moves; the eyes and the lids do the most. head: [nod, turn, tilt] it brings along. stray: the eyes find no place to rest; where they should look they only touch. */
 export const MOODS = {
     calm: {}, proud: { heavy: 0.42, browL: 0.45, browR: 0.25, press: 0.35, smirk: 0.25, head: [-0.12, 0, 0.03] }, smile: { smile: 0.8, squint: 0.45, browL: 0.25, browR: 0.25 }, warm: { smile: 0.55, squint: 0.35, sad: 0.35, head: [0.02, 0, 0.09] },
     laugh: { laugh: 1, squint: 0.6, blink: 0.30, browL: 0.5, browR: 0.5, head: [-0.16, 0, 0.05] }, angry: { mad: 1, squint: 0.45, frown: 0.7, press: 0.3, head: [0.07, 0, 0] }, polite: { smile: 0.42, press: 0.4, heavy: 0.3, browL: 0.75, browR: 0.75, mad: 0.18, head: [-0.08, 0, 0.05] },
@@ -106,8 +106,8 @@ export class Folk {
         for (const k of ["position", "normal", "color", "stuff"]) { const a = g.attributes[k], n = a.itemSize, r = new Float32Array(old.length * n); old.forEach((q, i) => { for (let j = 0; j < n; j++) r[i * n + j] = a.getComponent(q, j); }); o.setAttribute(k, new THREE.BufferAttribute(r, n)); }
         o.setIndex(new THREE.BufferAttribute(own, 1)); const m = new THREE.Mesh(o, this.bodyMesh.material); m.castShadow = m.receiveShadow = true; return m;
     }
-    /** wet through: darker, and it shines */
-    soaked(on = true) { const m = material(Object.assign({}, this.def.style, { wet: +on })); this.faceMesh.material = this.bodyMesh.material = m; return this; }
+    /** wet through: darker, and it shines. deep: how much darker still what's knitted gets (0 … 1) */
+    soaked(on = true, deep = 0) { const m = material(Object.assign({}, this.def.style, { wet: +on, deep: on ? deep : 0 })); this.faceMesh.material = this.bodyMesh.material = m; return this; }
     /** Into a pose (people.js › poses) in `secs`. It stays until the next one. */
     pose(name, secs = 0.45) { if (this.cur && this.cur.name === name) return this; const p = this.def.poses[name]; if (!p) { console.error("[story] no pose", this.def.name, name); return this; } this.snap(secs); this.cur = p; this.cur.name = name; this.pt = 0; return this; }
     /** Something short that comes back by itself: act("laugh"). */
@@ -150,7 +150,7 @@ export class Folk {
         S.head[0] += F.head.x; S.head[1] += F.head.y; S.head[2] += F.head.z;
         // the eyes, then the head
         let ty = 0, tp = 0; if (this.target) { const v = _a; if (this.target.isObject3D) this.target.getWorldPosition(v); else v.copy(this.target); this.obj.updateWorldMatrix(true, false); this.obj.worldToLocal(v); const hc = this.info.headc; v.x -= G.head.p.x; v.y -= G.head.p.y + (hc[1] - this.at0.head.y); v.z -= G.head.p.z; const by = S.turn[1] + S.spine[1] + S.chest[1]; ty = clamp(Math.atan2(v.x, v.z) - by, -1.45, 1.45); if (v.z < 0 && Math.abs(v.x) < 0.3) ty = 0; tp = clamp(Math.atan2(v.y, Math.hypot(v.x, v.z)), -0.9, 1.0); }
-        this.jump -= dt; if (this.jump <= 0) { this.jump = rnd(0.7, 2.6); this.dart = Math.random() < 0.6 ? [0, 0] : [rnd(-0.13, 0.13), rnd(-0.06, 0.05)]; } const hy = clamp(ty * 0.72, -0.95, 0.95), hp = clamp(tp * 0.75, -0.6, 0.75), kh = 1 - Math.exp(-dt * 5.5); if (dt === 0) { this.gy = hy; this.gp = hp; } this.gy = lerp(this.gy, hy, kh); this.gp = lerp(this.gp, hp, kh); S.head[1] += this.gy * 0.7; S.neck[1] += this.gy * 0.3; S.head[0] -= this.gp * 0.75; S.neck[0] -= this.gp * 0.25; const q = 1 - Math.exp(-dt * 30), ex = clamp((ty - this.gy + this.dart[0]) / 0.42, -1, 1), ey = clamp((tp - this.gp + this.dart[1] + (this.lift || 0)) / 0.36, -1, 1); F.eye[0] = dt ? lerp(F.eye[0], ex, q) : ex; F.eye[1] = dt ? lerp(F.eye[1], ey, q) : ey;
+        this.jump -= dt; if (this.jump <= 0 && F.mood.stray) { this.met = !this.met && Math.random() < 0.3; this.jump = this.met ? rnd(0.2, 0.4) : rnd(0.45, 1.3); this.dart = this.met ? [0, 0] : [(Math.random() < 0.5 ? -1 : 1) * rnd(0.14, 0.27), rnd(-0.26, -0.10)]; } else if (this.jump <= 0) { this.jump = rnd(0.7, 2.6); this.dart = Math.random() < 0.6 ? [0, 0] : [rnd(-0.13, 0.13), rnd(-0.06, 0.05)]; } const hy = clamp(ty * 0.72, -0.95, 0.95), hp = clamp(tp * 0.75, -0.6, 0.75), kh = 1 - Math.exp(-dt * 5.5); if (dt === 0) { this.gy = hy; this.gp = hp; } this.gy = lerp(this.gy, hy, kh); this.gp = lerp(this.gp, hp, kh); S.head[1] += this.gy * 0.7; S.neck[1] += this.gy * 0.3; S.head[0] -= this.gp * 0.75; S.neck[0] -= this.gp * 0.25; const q = 1 - Math.exp(-dt * 30), ex = clamp((ty - this.gy + this.dart[0]) / 0.42, -1, 1), ey = clamp((tp - this.gp + this.dart[1] + (this.lift || 0)) / 0.36, -1, 1); F.eye[0] = dt ? lerp(F.eye[0], ex, q) : ex; F.eye[1] = dt ? lerp(F.eye[1], ey, q) : ey;
         // walking: the foot on the ground stays where it is
         const stp = D.step || { stride: 0.62, lift: 0.05, bob: 0.012, sway: 0.02, roll: 0.03 }, stride = stp.stride * (0.72 + 0.28 * clamp(this.spd)) * (1 + run * 0.55) * (1 + (stp.long || 0) * Math.max(0, this.spd - 0.8)), stay = Math.min(lerp(0.62, 0.4, run), 1.05 * (this.len.th + this.len.sh) / stride); const G2 = this.gait || (this.gait = { L: 0, R: 0, on: false, st: stride, turn: 0, tp: 0, yaw: this.obj.rotation.y }), on = walk > 0.05 && !this.sitting;
         // (setting off: one foot stands, the other is already in the air. On the way the foot goes back exactly as fast as she goes forward. Stopping: the foot that's in the air comes down where it belongs, then the other one takes its last small step)

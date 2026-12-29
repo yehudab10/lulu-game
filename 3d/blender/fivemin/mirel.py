@@ -26,6 +26,7 @@ def face(m):
     F.line([(.107, .020), (.120, .026), (.131, .034)], .0015, .4, mv={"smile": ((0, 0), 1.7), "laugh": ((0, 0), 2)}); F.line([(.108, .008), (.121, .008), (.132, .010)], .0015, .4, mv={"smile": ((0, 0), 1.7), "laugh": ((0, 0), 2)})
     F.line([(-.034, .124), (0, .128), (.034, .124)], .0014, .28, sides=(1,), mv={"browL": ((0, .006), 1.9), "browR": ((0, .006), 1.9)}); F.line([(-.026, .110), (0, .113), (.026, .110)], .0012, .22, sides=(1,), mv={"browL": ((0, .005), 1.9), "browR": ((0, .005), 1.9)})
     return F
+out_of = lambda el, lo: abs(lo) < 60 or abs(lo) < 95 and el < 10          # (what looks out from under a bakery bag)
 def curls(m):
     """wash and set: big rollers, row by row; each is one fat roll with the strands going round it"""
     hd = {"head": 1.}; c = HC + [0, .020, -.016]; red = C(RED); R3 = np.array([.196, .194, .188]); lon = np.arange(22) * 2 * math.pi / 22
@@ -37,7 +38,7 @@ def curls(m):
             i += 1; a, b = math.radians(el + (h01(i) - .5) * 8), math.radians(lo + (h01(i, 1) - .5) * 9); d = np.array([math.cos(a) * math.sin(b), math.sin(a), math.cos(a) * math.cos(b)]); o = c + d * (R3 + r * .28 + out); ax = nrm(np.cross([0, 1, 0], d) if abs(d[1]) < .95 else [1, 0, 0]); ax = rot(d, (h01(i, 2) - .5) * .8) @ ax; r_ = r * (.92 + .18 * h01(i, 3)); tone = .88 + .24 * h01(i, 4)
             path = [o + ax * L * z - d * .012 * z * z for z in (-.97, -.72, 0, .72, .97)]; F = nrm(np.cross(ax, d)); P = [[p + (d * math.cos(t) + F * math.sin(t)) * r_ * k for t in np.arange(8) * 2 * math.pi / 8] for p, k in zip(path, (.60, 1., 1.06, 1., .60))]; V, T = fix(*grid(P, True, True, True), o)
             def col(v, n, o=o, ax=ax, L=L, tone=tone, d=d): z = np.abs((v - o) @ ax / L); k = np.outer(np.where(z > .85, .62, 1.) * tone, red) + np.outer(S(.35, 1, n @ d) * (z < .85), C("#ff9a55")) * .16; return k
-            m.add(V, T, col, {"head": .72, "hair": .28} if el > 40 else hd, "hair", .85, kind=HAIR, s=lambda v, o=o, ax=ax, i=i: (v - o) @ ax + i)
+            m.add(V, T, col, {"head": .72, "hair": .28} if el > 40 else hd, "hair" if out_of(el, lo) else "hairB", .85, kind=HAIR, s=lambda v, o=o, ax=ax, i=i: (v - o) @ ax + i)
 def coat(m):
     n = 24; tw = torsow(J)
     rows = [(.290, .222, .200, .205, -.012, .050), (.300, .226, .204, .209, -.012, .052), (.40, .206, .186, .194, -.012, .040), (.50, .188, .170, .180, -.012, .026), (.60, .172, .156, .168, -.012, .014), (.69, .159, .146, .156, -.012, .006), (.77, .148, .139, .144, -.013, 0), (.85, .144, .139, .139, -.014, 0), (.92, .144, .134, .136, -.016, 0), (.975, .136, .115, .126, -.016, 0), (1.012, .112, .088, .102, -.012, 0), (1.040, .082, .066, .078, -.006, 0), (1.062, .062, .054, .058, .000, 0)]
@@ -59,9 +60,46 @@ def coat(m):
         a = a + math.pi; f = abs(math.atan2(math.sin(a), math.cos(a))) / math.pi; f = 1 - f; x, z = math.sin(a), math.cos(a); up = 1 - .55 * f ** 1.5; o = np.array([0, 0, -.006]); B = lambda r, y: o + [x * r * 1.06, y, z * r * (.98 + .20 * f)]; dy = -.020 * f; P.append([B(.066, 1.030 + dy), B(.082, 1.030 + .058 * up + dy), B(.094, 1.030 + .070 * up + dy), B(.108, 1.030 + .060 * up + dy), B(.126 + .012 * f, 1.030 + .004 * up + dy - .018 * f), B(.130 + .014 * f, 1.022 - .016 * up + dy - .030 * f), B(.112 + .010 * f, 1.016 - .010 + dy - .024 * f)])
     P = np.array(P); V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); mid = V[T].mean(1); s_ = f[:, 1].sum(); T = T if s_ > 0 else T[:, ::-1]; m.add(V, np.concatenate([T, T[:, ::-1]]) if False else T, VELVET * 1.08, lambda p: {"chest": .75, "neck": .25}, "coat", kind=WOOL)
     # a green silk scarf in it
-    V, T = tube([[math.sin(a) * .062, 1.052 + .010 * math.cos(a) * 0, .004 + math.cos(a) * .056] for a in np.linspace(0, 2 * math.pi, 11)], .021, 5, up=(0, 1, 0), caps=(False, False)); m.add(V, T, lambda v, k: np.array([mix("#1f7a63", "#e9dcae", 0.) for q in v]), {"neck": .6, "chest": .4}, "all")
-    V, T = ball((.004, 1.030, .070), (.020, .017, .015), 8, 6); m.add(V, T, "#1f7a63", {"chest": .8, "neck": .2}, "all")
-    for g in (1, -1): V, T = tube([(.004 + g * .010, 1.028, .074), (.004 + g * .030, 1.012, .088), (.004 + g * .046, .985, .102)], [(.006, .009), (.007, .019), (.004, .024)], 6, up=(0, 0, 1)); m.add(V, T, lambda v, k: np.array([mix("#1f7a63", "#e9dcae", .8 if q[1] < .99 else 0) for q in v]), {"chest": 1.}, "all")
+    V, T = tube([[math.sin(a) * .062, 1.052 + .010 * math.cos(a) * 0, .004 + math.cos(a) * .056] for a in np.linspace(0, 2 * math.pi, 11)], .021, 5, up=(0, 1, 0), caps=(False, False)); m.add(V, T, lambda v, k: np.array([mix("#1f7a63", "#e9dcae", 0.) for q in v]), {"neck": .6, "chest": .4}, "scarf")
+    V, T = ball((.004, 1.030, .070), (.020, .017, .015), 8, 6); m.add(V, T, "#1f7a63", {"chest": .8, "neck": .2}, "scarf")
+    for g in (1, -1): V, T = tube([(.004 + g * .010, 1.028, .074), (.004 + g * .030, 1.012, .088), (.004 + g * .046, .985, .102)], [(.006, .009), (.007, .019), (.004, .024)], 6, up=(0, 0, 1)); m.add(V, T, lambda v, k: np.array([mix("#1f7a63", "#e9dcae", .8 if q[1] < .99 else 0) for q in v]), {"chest": 1.}, "scarf")
+# ───────────── without her coat ─────────────
+KNIT, BLACK = C("#5f8f7a"), C("#27242c")
+def sweater(m):
+    """Bubbe knitted it. A size too big, it was going to be somebody else's; under it a black skirt"""
+    tw = torsow(J); fo = (6, .8); SK = [(.292, .204, .186, .191, -.011, .040), (.304, .207, .189, .194, -.011, .040), (.40, .192, .174, .182, -.012, .034), (.50, .177, .161, .170, -.012, .024), (.60, .162, .150, .159, -.012, .012), (.68, .150, .141, .150, -.012, .004)]
+    V, T = fix(*grid(shell(SK, 20, fo))); m.add(V, T, lambda v, n: BLACK * (.86 + .24 * S(.28, .7, v[:, 1]))[:, None], tw, "sweater"); q = shell([(.292, .204, .186, .191, -.011, .040), (.295, .190, .172, .178, -.011, .040), (.40, .172, .154, .162, -.012, .030)], 20, fo); V, T = fix(*grid(q)); m.add(V, T[:, ::-1], BLACK * .5, tw, "sweater")
+    TR = [(.622, .152, .143, .152, -.012, .004), (.630, .166, .157, .166, -.012, .004), (.668, .168, .160, .167, -.012, .004), (.682, .159, .152, .158, -.012, .006), (.74, .160, .156, .156, -.013, .012), (.80, .154, .154, .150, -.014, .008), (.86, .150, .151, .144, -.015, .004), (.92, .148, .142, .138, -.016, 0), (.975, .139, .120, .128, -.016, 0), (1.012, .114, .091, .104, -.012, 0), (1.040, .084, .068, .080, -.006, 0), (1.060, .064, .056, .060, 0, 0)]
+    rib = lambda v: 1 - .20 * (np.cos(np.arctan2(v[:, 0], v[:, 2]) * 17) > .1) * S(.690, .680, v[:, 1])
+    V, T = fix(*grid(shell(TR, 34, fo))); m.add(V, T, lambda v, n: KNIT * (.88 + .16 * S(.64, 1.0, v[:, 1]))[:, None] * rib(v)[:, None], tw, "sweater", kind=WOOL)
+    sleeves(m, J, KNIT * .98, [.050, .058, .054, .050, .054, .049, .046, .043], "sweater", to=.97, n=9, rings=9, cuff=(.046, .004, KNIT * .84), kind=WOOL, lining="#274238")
+    n = 20; a = np.arange(n + 1) * 2 * math.pi / n; V, T = tube([(math.sin(q) * .070, 1.052 + .004 * math.cos(q) * -1, .004 + math.cos(q) * .063) for q in a], [(.026, .0135)] * (n + 1), 6, up=(0, 1, 0), caps=(False, False)); m.add(V, T, lambda v, k: KNIT * (.86 + .14 * (np.cos(np.arctan2(v[:, 0], v[:, 2] - .004) * 10) > 0))[:, None], {"neck": .5, "chest": .5}, "sweater", .9, kind=WOOL)
+
+# ───────────── a bakery bag, against the rain ─────────────
+PAPER, PRINT = C("#f3efe4"), C("#2f5fae")
+def bakery(m):
+    """white paper, pulled down over a wash and set and tied under the chin; its two corners stick out, that's how one knows it's a bag"""
+    hd = {"head": 1.}; c = HC + [0, .018, -.018]; ax = nrm([0, .72, -.69]); X = np.array([1., 0, 0]); Y = np.cross(ax, X); Y = Y if Y[1] > 0 else -Y; cor = [nrm([g * .68, .73, -.10]) for g in (1, -1)]; no = np.array([[h01(i, k) - .5 for k in range(3)] for i in range(40)])
+    def R(d):          # (how far out the paper is in that direction)
+        r = 1 / math.sqrt((d[0] / .228) ** 2 + (d[1] / .236) ** 2 + (d[2] / .236) ** 2) + .040 * float(S(.50, .72, d @ nrm([0, .80, .60])))
+        for q in cor: w = math.acos(max(-1, min(1, float(d @ q)))); r += .085 * max(0, 1 - w / .44) ** 1.2
+        side = abs(d[0]); r += .012 * math.exp(-((d[1] - .62 + .25 * d[2] * 0) / .10) ** 2) * S(.75, .3, side)          # (the fold between the corners)
+        return r + .0085 * math.sin(d[0] * 13 + d[1] * 9 + 1) * math.sin(d[2] * 15 - d[1] * 6) - .008 * math.exp(-((d @ nrm([0, .05, 1.]) - .10) / .06) ** 2)
+    n, K = 28, 8; a = np.arange(n) * 2 * math.pi / n; lim = lambda f: math.radians(np.interp(abs(math.degrees(math.atan2(math.sin(f), math.cos(f)))), [0, 30, 55, 90, 130, 180], [91, 87, 88, 94, 95, 82]))          # (f = 0: over her forehead; 180: her nape)
+    D = lambda f, t: nrm(ax * math.cos(t) + (Y * math.cos(f) + X * math.sin(f)) * math.sin(t))
+    P = [[c + D(f, lim(f) * (k / K) ** .92) * (R(D(f, lim(f) * (k / K) ** .92)) + (.010 * (i % 2) if k == K else 0)) for i, f in enumerate(a)] for k in range(1, K + 1)]; V, T = fix(*grid(P, True, True), c)
+    m.add(V, T, lambda v, k: PAPER * (.93 + .10 * S(-.4, .8, k[:, 1]))[:, None], hd, "bakery", .7, crease=13); q = (np.array(P[-3:]) - c) * .975 + c; V, T = fix(*grid(q), c); m.add(V, T[:, ::-1], PAPER * [.66, .64, .62], hd, "bakery", .6)
+    def on(u, w, base, o=.0016): e = nrm(base); A = nrm(np.cross([0, 1, 0], e)); B = np.cross(e, A); d = nrm(e + A * u + B * w); return c + d * (R(d) + o)          # (the print: a loaf in an oval, and two lines nobody can read)
+    for base in ([.0, .52, -.85], [.90, .30, .06], [-.90, .30, .06]):
+        t = np.arange(13) * 2 * math.pi / 12; V, T = fix(*grid([[on(math.cos(z) * .27 * k, math.sin(z) * .155 * k, base) for z in t] for k in (1, .88)], False), c); m.add(V, T, PRINT, hd, "bakery", .2)
+        V, T = fix(*grid([[on(x, y * (1 - (x / .16) ** 4 * .6) + .02, base) for x in np.linspace(-.15, .15, 5)] for y in (-.045, .045)], False), c); m.add(V, T, PRINT, hd, "bakery", .2)
+        for y, L in ((-.215, .20), (-.270, .13)): V, T = fix(*grid([[on(x, y + .014 * math.sin(x * 60) + e, base) for x in np.linspace(-L, L, 7)] for e in (-.011, .011)], False), c); m.add(V, T, PRINT, hd, "bakery", .2)
+    # the string: over the bag, down past her ears, a bow under the chin
+    top = [nrm([math.sin(f), math.cos(f), .10]) for f in np.linspace(-1.80, 1.80, 19)]; chin = HC + [0, -.206, .108]; L = [chin + [-.004, 0, 0], HC + [-.060, -.186, .088], HC + [-.122, -.146, .062]] + [c + d * (R(d) + .004) for d in top] + [HC + [.122, -.146, .062], HC + [.060, -.186, .088], chin + [.004, 0, 0]]
+    st = lambda v, k: np.where((np.arange(len(v)) // 4 % 2 == 0)[:, None], C("#efe6d2"), C("#5b83c4")); V, T = tube(bend(L, 35), .0050, 4, up=(0, 0, 1)); m.add(V, T, st, hd, "bakery", .4)
+    V, T = ball(chin, (.010, .009, .009), 6, 4); m.add(V, T, "#efe6d2", hd, "bakery", .4)
+    for g in (1, -1):
+        V, T = tube(bend([chin, chin + [g * .030, .012, .012], chin + [g * .056, .004, .012], chin + [g * .046, -.014, .012], chin + [g * .014, -.006, .008]], 7), .0038, 4, up=(0, 0, 1)); m.add(V, T, st, hd, "bakery", .4); V, T = tube(bend([chin, chin + [g * .016, -.024, .010], chin + [g * .026, -.056, .008]], 4), .0038, 4, up=(0, 0, 1)); m.add(V, T, st, hd, "bakery", .4)
 def neck(m, F):
     V, T = tube([(0, 1.02, -.004), (0, 1.07, .004), (0, 1.13, .018), (0, 1.17, .024)], [.048, .046, .050, .058], 10, caps=(False, False)); m.add(V, T, SKIN * .94, lambda p: {"neck": 1 - float(S(1.05, 1.12, p[1])), "head": float(S(1.05, 1.12, p[1]))}, "all", kind=SKINNY)
     for g in (1, -1): V, T = ball(HC + [g * .174, -.020, .010], (.016, .034, .022), 8, 6); m.add(V, T, lambda v, k: SKIN * [.98, .88, .85], {"head": 1.}, "all", kind=SKINNY)
@@ -89,6 +127,7 @@ def bag(m):
     for g in (1, -1): V, T = ball((g * .011, o[1] + .080, .004 * g), .012, 6, 5); m.add(V, T, gold * 1.05, w, "bag", .4, kind=GOLD)
     V, T = tube(bend([(-.078, o[1] + .055, 0), (-.074, o[1] + .120, 0), (-.045, o[1] + .185, 0), (0, o[1] + .205, 0), (.045, o[1] + .185, 0), (.074, o[1] + .120, 0), (.078, o[1] + .055, 0)], 10), .0085, 6, up=(0, 0, 1)); m.add(V, T, L * .8, w, "bag", .5, kind=GLOSS)
     for g in (1, -1): V, T = ball((g * .078, o[1] + .062, 0), (.012, .014, .012), 7, 5); m.add(V, T, gold, w, "bag", .4, kind=GOLD)
+ALSO = ({"all", "hair", "sweater", "bakery"},)
 def build():
-    f, b = Mesh(), Mesh(); F = face(f); neck(b, F); curls(b); coat(b); hands(b, J, SKIN, "#a81626"); shoes(b); bag(b)
-    return J, f.done(), b.done(), lambda p: {"bag"} if p == "bag" else {"all", "hair", "coat"}, {"wear": {"coat": 1, "bag": 1, "hair": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [-.112]}
+    f, b = Mesh(), Mesh(); F = face(f); neck(b, F); curls(b); coat(b); sweater(b); bakery(b); hands(b, J, SKIN, "#a81626"); shoes(b); bag(b)
+    return J, f.done(), b.done(), lambda p: {"bag"} if p == "bag" else {"all", "hair", "bakery", "sweater"} if p == "bakery" else {"all", "hair", "hairB", "sweater"} if p == "sweater" else {"all", "hair", "hairB", "coat", "scarf"}, {"wear": {"coat": 1, "scarf": 1, "bag": 1, "hair": 1, "hairB": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [-.112]}
