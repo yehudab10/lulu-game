@@ -306,7 +306,7 @@ So there's one road for everybody who has her along: the links of section 4 with
 - **3.5** *`chocolate` and `whatelse` are dropped; she knew.* *After "Five minutes.":* `sayseven` MIREL: "Say seven." · *instead of the coat lines:* `giveithere` MIREL: "Give it here. I'll hold it."
 - **3.6** `holdingcake` MIREL: "Slower. Slower. I'm holding a cake."
 - **3.7** `whoseside` AUNT: "Are you the bride's side or the groom's?" / `thedriver` MIREL: "The driver's." · *The first hand is hers:* `imwatching` MIREL: "Not me. I'm watching." *The bubby sees her, takes her plate and moves to a table farther back. No line; `leftbench` is dropped.*
-- **3.8** *She has Lulu's hand, second in the chain, and gets lighter with every street; on the roofs it's she who pulls. At the lamp post:* `makearight` *(there already)* MIREL: "Make a right." → G. *Whoever doesn't: she lets go and walks up the mall by herself, and the chain follows her.*
+- **3.8** *She has Lulu's hand, second in the chain, and gets lighter with every street; on the roofs it's she who pulls. At the lamp post:* `makealeft` *(there already)* MIREL: "Make a left." → G. *Whoever doesn't: she lets go and walks up the mall by herself, and the chain follows her.*
 
 ### B · Straight back
 
@@ -433,7 +433,7 @@ So there's one road for everybody who has her along: the links of section 4 with
 | 2 | 3.4: no chase; the truck breaks down on E 8th right in front of her. Saves 40 s |
 | 3 | 3.8: a hundred dancers, no men's chain, one roof; the turn at the lamp post stays |
 | 4 | F: blocks 3 and 4 without words, only the pigeon and the leaves. The five minutes stay five |
-| 5 | A: only `sayseven`, `holdingcake`, `thedriver`, `makearight` |
+| 5 | A: only `sayseven`, `holdingcake`, `thedriver`, `makealeft` |
 | 6 | E becomes D without the cake |
 
 **Not smaller:** 3.1, the coat with its eight seconds, 3.10, B, G, and the bench seen at 5:40 and at the corner. Without those two looks it's a trick.

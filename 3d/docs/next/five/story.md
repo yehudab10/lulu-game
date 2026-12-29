@@ -535,7 +535,7 @@ MIREL: "She's wearing my earrings."
 *They drive. Sun. Lulu's hand goes to the radio and comes back. The player just drives; every street leads to the Parkway.*
 
 LULU: "She knows you. She obviously knows you."
-MIREL: "Make a right."
+MIREL: "Make a left."
 LULU: "I'm going back there. I'm going to ask her."
 MIREL: "Not now. Let her have her lunch."
 
