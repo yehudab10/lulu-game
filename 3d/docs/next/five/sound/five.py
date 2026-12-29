@@ -353,6 +353,43 @@ def wetstep(k,lo,hi,wet,A):      # a whole step on asphalt, heel and sole, and a
     return o
 def stepher(): return wetstep(1.15,140,7000,-30,(1.85,4.95,6.85))      # small and light
 def steplulu(): return wetstep(.97,60,5200,-29,(.62,3.05,4.28))
+# ═══ 12 · THE BENCH, BY DAY AND IN THE RAIN ═══
+def flatsteps():      # she comes up along the paving, flat shoes, 3.5 s: seven steps, each a little nearer
+    o=[]
+    for j,a in enumerate((.62,1.85,3.05,4.28,4.95,6.85,7.45)):
+        q=onset(205817,a,a+.35); o.append((nrm(cut(205817,q-.13,.46,110,5600,1.04+.02*(j%2),.06,.16)),.49*j+(.02,0,.03)[j%3],-13+1.9*j-(1.5 if j%2 else 0)))
+    x=at_(3.8,*o); return tail(np.tanh(x/rms(x)*.22),yard,.12,.2)
+def belt():      # a belt across a coat: it runs, .9 s, and at 1.08 it's in (people.js › buckle)
+    x=bp(f(170743,6.05,7.62),150,6000); return fade(tail(np.tanh(unit(x)*.8),near,.10,.12),.12,.3)
+def handbag():      # leather off a bench, and onto a lap. No clasp, no keys, nothing in it that rings
+    a=bp(f(429695,.72,1.42),140,3600); a=a*np.hanning(len(a))**.7
+    return tail(at_(1.6,(nrm(a),0,-3),(nrm(cut(435533,7.44,.30,80,2200,.95,.03,.14)),.80,-4),(nrm(cut(435533,.62,.45,120,2600,1.,.08,.2)),.96,-9)),near,.10,.12)
+def benchsit():      # old slats take somebody small
+    x=bp(f(454378,7.86,8.62),75,3800); return tail(np.tanh(unit(x)*.55)*np.interp(T(len(x)/SR),[0,.04,.6,.76],[0,1,1,0]),yard,.12,.2)
+def carpulls():      # Lulu's, away from the kerb: it takes itself up once, the rubber rolls faster and faster, and it's down the row (bench.js: .55 t²)
+    n=6.4; t=T(n); x=bp(f(369053,2,14),52,1900); x=bend(x,((0,1.),(.35,1.),(1.3,1.35),(2.6,1.62),(3.2,1.36),(5.,1.55),(8.,1.6)))[:S(n)]; far_=np.clip(t/5.5,0,1)**1.3
+    w=unit(rec(744443,8,8.,120,2600,xf=1.,win=.5,k=.6))[S(.2):S(.2+n)]; v=np.clip(t/3.5,0,1); y=unit(x)*np.interp(t,[0,.2,1.2,3.,6.4],[.5,.8,1.,.5,.05])+.55*w*v*np.interp(t,[0,3.,6.4],[1,.75,.05])
+    return fade(tail((1-far_)*y+far_*bp(y,60,700),yard,.22,.4),.05,1.4)
+def raincanopy(L=9.):      # stretched cloth, a good hand's width over her head: it drums, low and soft, and the street is outside of it
+    return np.tanh(.3*rec(497151,.2,L,90,2800,xf=.8,win=.6,k=.7))+.4*np.tanh(.25*rec(788719,6,L,300,5200,k=.5))
+def rainbench(L=15.):      # what comes down through old trees: fine rain up in the leaves, thicker drops from the branches, wood and paving under them
+    return np.tanh(.6*(.85*rec(849672,12,L,380,7000,k=.4)+.45*rec(719746,14,L,420,4200,k=.4)))
+def pat():      # a wet hand on a hand, twice; the hand in the picture comes down at .37 and at 1.12. If one isn't sure of having heard it, it's right
+    q=lambda j,k: nrm(noi(.12,260,1500*k,1100+j)*np.interp(T(.12),[0,.022,.05,.12],[0,1,.45,0])+.2*thud(150*k,.12,38,1102+j,.1)[:S(.12)]*np.minimum(1,T(.12)/.022)); w=bp(f(563154,.52,.64),700,2600); w=nrm(w*np.hanning(len(w)))
+    return tail(at_(1.5,(q(0,1.),.36,0),(w,.41,-13),(q(3,.94),1.11,-4),(w[::-1],1.16,-16)),yard,.08,.1)
+def wetcoat():      # it's heavy, it's wool, and it has been rained on: carried for two steps, then it comes down round her, and the hem last
+    a=bp(f(555307,8.4,10.6),150,5200); a=nrm(a*np.interp(T(len(a)/SR),[0,.3,1.8,2.2],[0,1,1,0]))
+    x=at_(3.9,(a,0,-13),(nrm(cut(163164,.30,.85,90,5000,.92,.10,.22)),1.95,0),(nrm(cut(163164,.42,.55,110,3800,.82,.08,.25)),2.62,-5),(nrm(cut(768130,1.02,.45,80,3000,1.,.06,.2)),2.95,-10)); return fade(tail(np.tanh(x/rms(x)*.3),yard,.10,.15),.05,.3)
+def chocfoil():      # thin foil off something soft: two little pulls and it's off, 1.4 s
+    a=bp(f(592400,2.45,3.05),700,6500); b=bp(f(592400,3.86,4.42),700,6000); g=lambda x,p: nrm(np.tanh(unit(x)*.5)*np.hanning(len(x))**p); return tail(at_(1.6,(g(a,.6),.05,0),(g(b,.7),.78,-3)),yard,.06,.1)
+def woolstroke(a,n,lo,hi): x=bp(f(623307,a,a+n),lo,hi); return nrm(np.tanh(unit(x)*.6)*np.interp(T(len(x)/SR),[0,.09,n*.6,n],[0,1,.6,0]))
+def woolbrush():      # four strokes over wet wool, one every .62 s, as the hand goes (people.js › benchBrush)
+    return tail(at_(2.7,*[(woolstroke(a,.36,220,2300),.62*j+(.0,.02,.01,.03)[j],(0,-1.5,-1,-4)[j]) for j,a in enumerate((9.40,10.03,12.52,14.62))]),yard,.08,.1)
+def polish(L=np.pi*2/9*10):      # a wet sleeve on a small clasp, round and round, .7 s each (people.js › benchClasp: cos 9t). Cloth; the metal doesn't ring
+    r=np.zeros(S(L)); p=np.pi*2/9; A=(9.40,10.03,12.52,14.62)
+    for j in range(10):
+        for h in(0,1): lay(r,woolstroke(A[(j*3+h*2)%4]+.02*(j%2),.31-.03*h,380,2900-500*h),j*p+h*p/2,(1.,.62)[h]*(1,.85,.95,.8,1.)[j%5])
+    return r
 # name: (what, LUFS in the file, a loop?, kbit)
 E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
  'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
@@ -367,7 +404,9 @@ E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her
  'wet-street':(wetave,-37,1,48),'pigeon':(pigeon,-35,0,40),'shutter-up':(shutterup,-36,0,48),'bus-far':(busfar,-37,0,40),'old-street':(oldfeet,-33,1,48),'ball-wall':(ballwall,-34,0,40),'bike-bell':(bikebell,-33,0,48),'water-run':(waterrun,-29,1,48),'splash':(splash,-22,0,48),'splash-high':(splashhigh,-21,0,56),
  'house-lift':(houselift,-25,0,48),'house-steps':(housesteps,-26,0,48),'house-down':(housedown,-22,0,48),'tram-bell':(trambellunder,-26,0,48),'tram-under':(tramunder,-23,0,48),'tram-by':(tramby,-25,0,48),'skates':(skates,-28,0,48),'under':(under,-25,0,48),'horn-here':(hornhere,-20,0,48),'answer':(answers,-22,0,48),'van-waits':(vanwaits,-31,1,40),'van-leaves':(vanleaves,-28,0,48),
  'leaves':(leaves,-37,1,48),'horn-dent':(horndent,-23,0,48),'horn-park':(hornpark,-20,0,48),'park-back':(parkback,-27,0,48),'kerb':(kerbkiss,-30,0,40),'engine-off':(engineoff,-28,0,40),'one-bird':(onebird,-28,0,56),
- 'booth-window':(boothwindow,-31,0,48),'torch':(torch,-33,0,48),'sleeve':(sleeve,-41,0,40),'step-her':(stepher,-36,0,40),'step-lulu':(steplulu,-34,0,40)}
+ 'booth-window':(boothwindow,-31,0,48),'torch':(torch,-33,0,48),'sleeve':(sleeve,-41,0,40),'step-her':(stepher,-36,0,40),'step-lulu':(steplulu,-34,0,40),
+ 'flat-steps':(flatsteps,-34,0,48),'belt':(belt,-31,0,48),'handbag':(handbag,-34,0,40),'bench-sit':(benchsit,-31,0,48),'car-pulls':(carpulls,-30,0,48),'rain-canopy':(raincanopy,-29,1,48),'rain-bench':(rainbench,-30,1,56),
+ 'pat':(pat,-42,0,40),'wet-coat':(wetcoat,-33,0,48),'choc-foil':(chocfoil,-38,0,48),'wool-brush':(woolbrush,-38,0,40),'polish':(polish,-41,1,40)}
 if __name__=='__main__':
     d=_a[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
     for n in _a[2:] or list(E):

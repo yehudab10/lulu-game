@@ -60,7 +60,7 @@ save();
 const crypto = require("crypto");
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap(f => (f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]));
 const GAME = (() => { const h = crypto.createHash("sha256"); for (const f of [...walk(path.join(ROOT, "3d/js")), ...walk(path.join(ROOT, "scripts/lib")), path.join(ROOT, "3d/index.html"), path.join(ROOT, "3d/style3d.css"), path.join(ROOT, "scripts/smoke3d.js")]) { let b = fs.readFileSync(f); if (f.endsWith("3d/index.html")) b = String(b).replace(/<script type="importmap">[\s\S]*?<\/script>/, ""); h.update(path.relative(ROOT, f) + "\0").update(b); } return h.digest("hex").slice(0, 12); })();      // (the import map only names the pack's chunks: made from 3d/js)
-const codeOf = f => GAME + "." + crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "scripts/tests3d", f + ".js"))).digest("hex").slice(0, 8);
+const codeOf = f => { const at = path.join(ROOT, "scripts/tests3d"), src = fs.readFileSync(path.join(at, f + ".js")), h = crypto.createHash("sha256").update(src); for (const m of String(src).matchAll(/require\("(\.\/[^"]+\/[^"]+\.js)"\)/g)) h.update(fs.readFileSync(path.join(at, m[1]))); return GAME + "." + h.digest("hex").slice(0, 8); };      // (a test played in shares: with the file it shares)
 if (!has("--keep")) { const old = state.files.filter(f => state.results[f] && state.results[f].code !== codeOf(f));
   if (old.length) console.log(`runlocal: ${old.length} played on other code, so not counted: ${old.join(", ")}`);
   if (!has("--status")) { for (const f of old) delete state.results[f]; save(); } else for (const f of old) delete state.results[f]; }
