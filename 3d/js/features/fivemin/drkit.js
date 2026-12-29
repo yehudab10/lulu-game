@@ -83,12 +83,12 @@ export class Coins {
 }
 
 // ── the kitchen ──
-/** Two steel doors in a white frame, a lamp over them, and light behind. Stands against a wall, opens toward +z. .open: 0 … 1 */
+/** Two steel doors in a white frame, a lamp over them, and light behind. Stands against a wall, opens toward +z. .opens(0 … 1) */
 export function kitchen() {
-    const g = G(), steel = M("#aeb4b8", { metalness: 0.35, roughness: 0.4 }), w = 0.92, h = 2.16; g.name = "smKitchen"; g.add(fuse([[box(0.12, h + 0.12, 0.2, w + 0.06, (h + 0.12) / 2, 0), "#e7e2d6"], [box(0.12, h + 0.12, 0.2, -w - 0.06, (h + 0.12) / 2, 0), "#e7e2d6"], [box(w * 2 + 0.24, 0.12, 0.2, 0, h + 0.06, 0), "#e7e2d6"], [box(2.6, 0.12, 1.2, 0, 0.0, 0.5), "#bcb5a6"], [box(0.3, 0.1, 0.34, 0, h + 0.34, 0.12), "#3a3d42"]]));
+    const g = G(), steel = M("#aeb4b8", { metalness: 0.35, roughness: 0.4 }), w = 0.92, h = 2.16; g.name = "smKitchen"; g.add(fuse([[box(0.12, h + 0.12, 0.6, w + 0.06, (h + 0.12) / 2, -0.2), "#e7e2d6"], [box(0.12, h + 0.12, 0.6, -w - 0.06, (h + 0.12) / 2, -0.2), "#e7e2d6"], [box(w * 2 + 0.24, 0.12, 0.6, 0, h + 0.06, -0.2), "#e7e2d6"], [box(2.6, 0.12, 1.2, 0, 0.0, 0.5), "#bcb5a6"], [box(0.3, 0.1, 0.6, 0, h + 0.34, 0.0), "#3a3d42"]]));
     const back = new THREE.Mesh(new THREE.PlaneGeometry(w * 2, h).translate(0, h / 2 + 0.06, 0.02), new THREE.MeshBasicMaterial({ color: "#ffe9bd" })), lampe = new THREE.Mesh(box(0.2, 0.05, 0.2, 0, h + 0.27, 0.14), new THREE.MeshBasicMaterial({ color: "#fff2cc" })); g.add(back, lampe);
     const leaf = s => { const q = G(), m = new THREE.Mesh(box(w, h, 0.05, -s * w / 2, h / 2 + 0.06, 0), steel), r = new THREE.Mesh(cyl(0.12, 0.12, 0.056, 0, 0, 0, 20).rotateX(Math.PI / 2).translate(-s * w / 2, 1.55, 0), M("#ffe9bd", { emissive: "#ffdf9f", emissiveIntensity: 0.7 })); m.castShadow = true; q.add(m, r); q.position.set(s * w, 0, 0.08); g.add(q); return q; }, A = leaf(1), B = leaf(-1); let k = 0;
-    return Object.assign(g, { get open() { return k; }, set open(v) { k = v; A.rotation.y = v * 1.95; B.rotation.y = -v * 1.95; } });
+    return Object.assign(g, { opens(v) { k = v; A.rotation.y = v * 1.95; B.rotation.y = -v * 1.95; }, isOpen: () => k > 0.9 });
 }
 /** Soft round white, for steam. */
 let puff = null; export const steam = () => { puff = puff || canvas(64, 64, x => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,.85)"); r.addColorStop(0.5, "rgba(255,255,255,.32)"); r.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = r; x.fillRect(0, 0, 64, 64); }); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, opacity: 0 })); s.userData.shared = true; return s; };

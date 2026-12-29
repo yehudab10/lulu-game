@@ -29,7 +29,7 @@ import { toLocal, wx, wz, wH } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PK = K.PK, G = PK.ground, Q90 = Math.PI / 2;
 /** Places in the town's own metres (x, z), speeds in metres a second, times in seconds. spot: the last car before the Parkway, which leaves · chair, man, gate: what stands in the other gaps · again: nobody has found one, so the next one leaves · idle: nobody's hands on anything.
  *  hole: the pothole on East 8th · stop: where the truck gives up · sign: it waits at the stop sign at Avenue K, however long that takes her · car: where hers comes to stand behind it · bus: across both lanes, just past the bench · door: the kitchen's. sky: the hour at each scene. */
-export const DR = { from: [-233.5, 118], spot: [-222.9, 40.4], chair: [-200.3, 149.7], man: [-72.2, 96], gate: [-134.1, 49.6], again: 80, idle: 5, top: { look: 10.5, after: 14, cake: 12.5 }, hole: [-166.7, 13.5], sign: 129.5, stop: [-166.75, 229], car: [-166.75, 217.2], bus: [-247.2, 79, 2.2], door: [118.2, -67.55], here: [118.6, -59.4], timer: 300,
+export const DR = { from: [-233.5, 118], spot: [-222.9, 40.4], chair: [-200.3, 149.7], man: [-72.2, 96], gate: [-134.1, 49.6], again: 80, idle: 5, top: { look: 10.5, after: 14, cake: 12.5 }, hole: [-166.7, 13.5], sign: 129.5, stop: [-166.75, 229], car: [-166.75, 217.2], bus: [-247.2, 79, 2.2], door: [118.95, -67.5], here: [118.6, -59.4], timer: 300,
     sky: { spot: 0.18, gold: 0.25, sheets: 0.28, chase: 0.40, getz: 0.42, minutes: 0.435, late: 0.487 } };
 /** Round the block, for somebody who does nothing. */
 const LOOP = [DR.from, [-233.5, 132], [-232.4, 141.2], [-227, 146.2], [-219, 146.75], [-93, 146.75], [-83.5, 145.2], [-77, 138.5], [-74.9, 129], [-74.9, 58], [-77.5, 48.5], [-84.5, 43.8], [-94, 43.25], [-214, 43.25]], AWAY = [DR.car, [-165.9, 220.2], [-164.0, 224.6], [-163.7, 230], [-164.6, 235.4], [-168.6, 241.2], [-176.5, 243.25], [-231, 243.25], [-240.5, 240.9], [-244.4, 233], [-244.8, 223], [-244.8, -40], [-243.4, -48.6], [-237, -52.6], [-229, -53.25], [108, -53.25]];
@@ -51,7 +51,7 @@ function take(at = null) {
     N = { T, W, L: T.lulu, w, phase: "", t: 0, at: 0, clock: DR.sky[at || "spot"], to: DR.sky[at || "spot"], idle: 0, self: false, film: null, shots: SHOTS, later: [], folk: [], things: [], said: new Set(), kit: {}, home: new Homeward("Avenue L", -214), notes: 0, lean: { x: 0, z: 0, vx: 0, vz: 0 }, picked: 0, gone: [] };
     N.rows = new Rows(T.town, DR.spot); N.coins = new KIT.Coins(root()); T.guest = { tick, look, controls, dispose }; ctx.atmos.debug.time(N.clock); clearing(T.town);
     if (at) { const f = SET[at]; N.setup = () => { N.setup = null; settle(w); things(at); f(); }; return; }          // (whoever sets the scene still puts Mirel where the script says: after that)
-    settle(w); things(null); N.phase = "look"; const [x, z] = DR.from, ok = Math.abs(was.x - x) < 2.5 && was.z > 100 && was.z < 138; put(ok ? was.x : x, ok ? was.z : z, 0, 5.4);
+    settle(w); things(null); N.phase = "look"; const [x, z] = DR.from, L = B.loose, far = L && L.on, ok = far || Math.abs(was.x - x) < 2.5 && was.z > 100 && was.z < 138; if (far) L.on = false; put(ok ? was.x : x, ok ? was.z : z, far ? was.h : 0, far ? was.v : 5.4);          // (bench.loose: she was sent round the block and isn't back; from wherever she is)
 }
 /** Who sits in the car, and who on the bench. */
 function settle(w) {
@@ -272,7 +272,7 @@ function honk() { const p = K.at({}); if (N.phase !== "cake") return; const b = 
 on("honk", () => { if (N) honk(); });
 /** Through the kitchen door. */
 function arrive(p) { if (N.phase === "arrive") return; kitchen(); facts().cake = N.clock_ > 0 ? "four" : "six"; N.ticks = false; const [x, z] = DR.here; N.rail_ = new Rail([[p.x, p.z], [lerp(p.x, x, 0.45), lerp(p.z, z, 0.22)], [x - 3.2, z + 0.7], [x, z]], p.h, Q90); N.rs = 0; N.rspd = Math.max(3, ctx.car.speed); N.rv = () => 7; go("arrive", "door"); after(1.2, () => { N.opens = true; }); }
-function kitchen() { const d = DR.door, k = N.kit.door = KIT.kitchen(), w = P.box(4.2, 4.3, 0.24, "#cbb896", 0, 2.15, -0.14); w.receiveShadow = true; k.add(w); thing(k, d[0], d[1], 0); N.cooks = [who("cook")]; for (let i = 0; i < 6; i++) { const f = FOLK.aprons(i); root().add(f.obj); P.foot(f.obj); N.cooks.push(f); } N.cooks.forEach((f, i) => { stand(f, d[0] + (i % 2 ? 0.45 : -0.45), d[1] + 0.05 - 0.02 * i, 0); f.obj.visible = false; }); }
+function kitchen() { const d = DR.door, k = N.kit.door = KIT.kitchen(); thing(k, d[0], d[1], 0); N.cooks = [who("cook")]; for (let i = 0; i < 6; i++) { const f = FOLK.aprons(i); root().add(f.obj); P.foot(f.obj); N.cooks.push(f); } N.cooks.forEach((f, i) => { stand(f, d[0] + (i % 2 ? 0.45 : -0.45), d[1] + 0.05 - 0.02 * i, 0); f.obj.visible = false; }); }
 function opens() { const d = DR.door; cue("drive.kitchen", () => A.sfxBump(0.6)); N.opening = 0; const to = [[0, 3.3], [-1.3, 2.7], [1.3, 2.9], [-2.3, 3.4], [2.4, 3.5], [-0.8, 1.6], [0.9, 1.7]]; N.cooks.forEach((f, i) => after(0.12 + i * 0.16, () => { f.obj.visible = true; goes(f, [[d[0] + to[i][0] * 0.4, d[1] + 1.1], [d[0] + to[i][0], d[1] + to[i][1]]], 2.6, 0).then(() => pose(f, i % 2 ? "cheer" : "clap", "wave", "stand")); })); }
 
 // ── the picture ──
@@ -280,9 +280,10 @@ function opens() { const d = DR.door; cue("drive.kitchen", () => A.sfxBump(0.6))
 const SHOTS = {
     fits: { t: [[-217.2, 2.5, 35.2], [-226.6, 1.25, 50], 60], w: [[-216.8, 2.2, 34.6], [-227.6, 1.3, 50], 44], to: { t: [[-218.6, 2.3, 36.4], [-229.4, 1.3, 58], 50], w: [[-218.4, 2.1, 36.0], [-230, 1.3, 58], 36] }, sec: 3.2 },
     wide: { t: [[-163.3, 2.0, 211.6], [-166.6, 1.25, 222], 60], w: [[-163.0, 1.8, 213.2], [-166.6, 1.2, 222], 44] },
-    talk: { t: [[-163.9, 1.75, 219.9], [-167.2, 1.12, 217.62], 58], w: [[-164.5, 1.6, 220.2], [-167.5, 1.12, 217.0], 38] },
-    bite: { t: [[-165.2, 1.55, 219.3], [-166.35, 1.30, 217.1], 42], w: [[-165.2, 1.55, 219.3], [-166.55, 1.30, 217.1], 32] },
+    talk: { t: [[-163.5, 1.8, 220.2], [-166.95, 1.12, 217.45], 58], w: [[-164.5, 1.6, 220.2], [-167.5, 1.12, 217.0], 38] },
+    bite: { t: [[-165.2, 1.5, 219.2], [-166.35, 1.30, 217.2], 38], w: [[-165.2, 1.5, 219.2], [-166.5, 1.34, 217.2], 27] },
     dash: { t: [[-167.35, 1.72, 216.5], [-166.72, 1.0, 217.95], 52], w: [[-167.35, 1.62, 216.6], [-166.7, 1.02, 217.95], 42] },
+    dashw: { t: [[-165.75, 1.82, 217.3], [-166.72, 1.0, 217.95], 54], w: [[-165.75, 1.72, 217.35], [-166.7, 1.03, 217.95], 44] },          // (with Mirel in the seat: past the other side)
     load: { t: [[-168.7, 2.15, 209.4], [-167.55, 1.05, 219], 56], w: [[-171.0, 1.75, 214.2], [-167.7, 1.0, 218.6], 44] },
     door: { t: [[111.6, 2.1, -54.6], [118.9, 1.35, -64.2], 58], w: [[111.4, 2.0, -55.2], [119.2, 1.45, -64], 44] },
 };
@@ -297,9 +298,12 @@ export const ACT = {
     drgetz: enter("getz", () => { if (N.phase !== "film") halts(); }), drminutes: enter("minutes", () => { film(null); busOn(); if (N.getz) { pose(N.getz, "waveon", "stand"); after(5, () => N && N.getz && pose(N.getz, "stand")); } N.to = DR.sky.minutes; go("cake"); }),
     drout: () => out(), drpling: () => first(), drwalk: () => { if (N.phase === "in" && !N.walk) out(); },
     drtalk: () => { film("talk", 1.0); return goes(N.getz, [[-168.3, 221], [-168.75, 217.3]], 2.6, Q90).then(() => { pose(N.getz, "stand"); N.getz.look(face(N.L)); N.L.look(face(N.getz)); }); },
-    drbite: async () => { const L = N.L, c = N.kit.bitten = FOLK.chocCoin ? FOLK.chocCoin() : new THREE.Group(); film("bite"); L.look(null); const s = L.socket("handR"); s.add(c); c.scale.setScalar(1.25); c.position.set(0, -0.06, 0.035); const hold = (k, h) => { face(L).getWorldPosition(_v); const f = _w.set(Math.sin(ctx.car.h), 0, Math.cos(ctx.car.h)); L.hand = { x: _v.x + f.x * 0.24, y: _v.y - h, z: _v.z + f.z * 0.24, w: k, left: false }; }; N.each = () => { const t = N.t - N.bt; hold(ease(t / 0.5) * (1 - ease((t - 2.0) / 0.4)), 0.16 - 0.10 * ease((t - 0.7) / 0.35)); if (t > 1.15 && !N.bit) { N.bit = true; cue("drive.bite", () => A.sfxPop(0.5)); if (FOLK.chocCoin) { const b = FOLK.chocCoin({ bitten: true }); c.geometry = b.geometry; c.material = b.material; } } if (t > 2.4) { N.each = null; L.hand = null; c.removeFromParent(); } }; N.bt = N.t; await wait(1.9); },
-    drtimer: () => { film("dash"); pose(N.getz, "timer", "stand"); clockOn(); const t = N.kit.timer, h = N.getz.socket("propR"); if (h) { h.add(t); t.position.set(0, 0, 0); t.rotation.set(0, 0, 0); t.scale.setScalar(1); after(1.5, () => { if (!N) return; dash(); pose(N.getz, "stand"); }); } }, drface: () => { film("talk", 0.8); N.L.look(face(N.getz)); },
-    drmusician: async () => { const a = N.acc = { f: who("accordion") }; stand(a.f, -165.3, 225.6, Math.PI); film("load", 0.9); await goes(a.f, [[-164.6, 221.4], [-164.7, 216.6]], 2.1, -Q90); rides(); cue("drive.seat", () => A.sfxCarDoor("shut")); },
+    drbite: async () => {          // held up, bitten, held up again: a piece is missing, and it's brown
+        const L = N.L, c = FOLK.chocCoin(), b = FOLK.chocCoin({ bitten: true }), g = N.kit.bitten = new THREE.Group(), s = L.socket("handR"), t0 = N.t, f = new THREE.Vector3(), q = new THREE.Vector3(); film("bite"); L.look(null); g.add(c, b); g.scale.setScalar(2.3); c.rotation.x = b.rotation.x = Math.PI / 2; b.visible = false; for (const m of [c, b]) m.userData.shared = true; ctx.car.obj.parent.add(g); let bit = false;
+        N.each = () => { const t = N.t - t0, up = ease((t - 0.95) / 0.35) * (1 - ease((t - 1.55) / 0.35)), w = ease(t / 0.45) * (1 - ease((t - 4.6) / 0.5)); face(L).getWorldPosition(_v); f.set(Math.sin(ctx.car.h), 0, Math.cos(ctx.car.h)); q.set(-f.z, 0, f.x); L.hand = { x: _v.x + f.x * lerp(0.36, 0.27, up) + q.x * 0.03, y: _v.y - lerp(0.22, 0.10, up), z: _v.z + f.z * lerp(0.36, 0.27, up) + q.z * 0.03, w, left: false }; s.getWorldPosition(g.position); g.position.y += 0.05; _w.copy(ctx.camera.position); g.lookAt(_w); g.position.addScaledVector(_w.sub(g.position).normalize(), 0.05); g.visible = w > 0.4; if (t > 1.4 && !bit) { bit = true; cue("drive.bite", () => A.sfxPop(0.5)); c.visible = false; b.visible = true; } if (t > 5.2) { N.each = null; L.hand = null; g.removeFromParent(); } }; await wait(2.2);
+    },
+    drtimer: () => { film(N.w ? "dashw" : "dash"); pose(N.getz, "timer", "stand"); clockOn(); const t = N.kit.timer, h = N.getz.socket("propR"); if (h) { h.add(t); t.position.set(0, 0, 0); t.rotation.set(0, 0, 0); t.scale.setScalar(1); after(1.5, () => { if (!N) return; dash(); pose(N.getz, "stand"); }); } }, drface: () => { film("talk", 0.8); N.L.look(face(N.getz)); },
+    drmusician: async () => { const a = N.acc = { f: who("accordion") }; stand(a.f, -165.3, 225.6, Math.PI); film("load"); await goes(a.f, [[-164.6, 221.4], [-164.7, 216.6]], 2.1, -Q90); rides(); cue("drive.seat", () => A.sfxCarDoor("shut")); },
     drload: i => carries(i), drcarry: () => carries(3), drshut: async () => { const g = N.getz; N.L.look(null); await goes(g, [[-168.9, 218.6], [-168.9, 220.2]], 1.4, Math.PI); g.look(face(N.L)); },
     drdoor: async () => { while (N && !(N.phase === "arrive" && N.rs >= N.rail_.len - 0.05)) await wait(0.05); N.rail_ = null; ctx.car.vx = ctx.car.vz = 0; N.phase = "film"; opens(); await wait(0.9); },
     drflash: async () => { cue("drive.flash", () => { }); await fade(0.85, 0.05, "#fff"); await fade(0, 0.35, "#fff"); }, drwhite: async () => { cue("drive.flash", () => { }); await fade(1, 0.12, "#fff"); },
@@ -308,7 +312,7 @@ export const COND = {
     drparked: () => !!N && !!N.spot && !!N.spot.in, drwall: () => !!N && (N.walk && N.walk.x > -212 && N.walk.z < 24 || !!N.by || !!N.truck.hit), drhit: () => !!N && !!N.truck.hit, drincar: () => !!N && !N.walk, drcaught: () => !!N && !!N.caught, drarrived: () => !!N && N.phase === "arrive", drfour: () => facts().cake !== "six", drfilm: () => !!N && N.phase === "film", drcoin: () => !!N && N.picked > 0,
 };
 // (the door opens with it)
-const open_ = dt => { if (N && N.opening != null && N.kit.door) { N.opening += dt; N.kit.door.open = 1 - Math.pow(1 - cl(N.opening / 0.32), 3); } }; const cake0 = PHASE.film; PHASE.film = dt => { if (cake0) cake0(dt); open_(dt); };
+const open_ = dt => { if (N && N.opening != null && N.kit.door) { N.opening += dt; N.kit.door.opens(1 - Math.pow(1 - cl(N.opening / 0.32), 3)); } }; const cake0 = PHASE.film; PHASE.film = dt => { if (cake0) cake0(dt); open_(dt); };
 const W_ = ["thatschoc", "howdoyou", "itssoft", "sitincar"];
 export const BEATS = [
     { id: "spot", early: "straight", from: { place: "drspot", mirel: "car" }, enter: "drspot", steps: [["until", "drparked"], "itfits", 1.2] },          // 3.2
