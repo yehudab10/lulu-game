@@ -202,7 +202,7 @@ async function crew(k) {
   //     of 300 can't make bail — the button says so and she stays; the judge is the way out, and it costs what she has
   if (!await press(Hp, CELL, "the cell")) return;
   t.check(`booked for the bank: the fine takes what she has, never into debt (💰${bank0} → ${await coins(Hp)})`, bank0 < 500 && (await coins(Hp)) === 0);
-  t.check("…so bail is out of reach, and the card says so", await g(`document.querySelector("#lawBail").classList.contains("locked") && /can't make bail/.test(document.querySelector("#lawBail").textContent)`));
+  t.check("…so bail is out of reach, and the card says so", await g(`document.querySelector("#lawBail").classList.contains("locked") && /not enough coins/.test(document.querySelector("#lawBail").textContent)`));
   await t.L(`document.querySelector("#lawBail").click()`); await Hp.frames(10);
   t.check("…pressing it leaves her in the cell, the card still up", await g(CELL));
   if (!await court(Hp, "broke, Player law off")) return;
