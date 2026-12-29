@@ -2,7 +2,7 @@
 The pitch of the last voiced stretch (the last .35 s that have a pitch): where it goes, in half steps, and how it lies to the middle of the line. A statement that climbs sounds like a question.
 Yes/no questions should climb or stay up; questions with who, what, where, why, how, whose may do either."""
 import sys,os,re,json,numpy as np,librosa
-W=re.compile(r"^(\W*(so|but|and)\W+)?(who|what|where|why|how|whose|when)\b",re.I)
+W=re.compile(r"^\W*((so|but|and)\W+)?(who|what|where|why|how|whose|when)\b",re.I)
 def ends(x,sr,low=False):      # → (goes: last third against the first third of the last .35 s, lies: the very end against the line's middle), None where nothing has a pitch
     y=librosa.resample(np.asarray(x,'f'),orig_sr=sr,target_sr=16000) if sr!=16000 else np.asarray(x,'f'); f,v,_=librosa.pyin(y,fmin=60 if low else 100,fmax=700,sr=16000,hop_length=160,frame_length=1024); e=librosa.feature.rms(y=y,frame_length=640,hop_length=160)[0][:len(f)]; ok=v&(e>e.max()*.06); i=np.where(ok)[0]
     if len(i)<12: return None
@@ -45,7 +45,7 @@ def ipa(x,sr):      # which sounds were made (wav2vec2-lv-60-espeak-cv-ft, Apach
     V,m=_i; y=librosa.resample(np.asarray(x,'f'),orig_sr=sr,target_sr=16000) if sr!=16000 else np.asarray(x,'f'); y=np.pad(y,3200); y=(y-y.mean())/(y.std()+1e-7)
     with torch.no_grad(): I=m(torch.tensor(y)[None].float()).logits[0].argmax(-1).tolist()
     o=[V[k] for j,k in enumerate(I) if (j==0 or k!=I[j-1]) and V[k] not in('<pad>','<s>','</s>','<unk>')]; return ' '.join(o)
-NAMES=dict(Mirel=r'm (iː|ɪ|ɪɹ) (ɹ )?(ə l|əl)',Ganz=r'ɡ (ɑː|ɔ|ɔː|ɑ) n t? ?s',Bubbe=r'b (ʌ|ʊ|ə|ɐ) b i',Leibish=r'l eɪ b [ɪᵻ] ʃ',Fraidy=r'f ɹ eɪ [dɾ] i',Zaidy=r'z eɪ [dɾ] i',Ima=r'iː m (ə|ɐ|ʌ|ɑː|a)',Lululeh=r'l uː l [uʊə]ː? l (ɛ|ə|ɐ|eɪ|ʌ|æ)',Ettie=r'ɛ [tɾɹ] i',Dina=r'd iː n (ə|ɐ|ʌ)')
+NAMES=dict(Mirel=r'm (iː|ɪ|ɪɹ) (ɹ )?(ə l|əl)',Ganz=r'ɡ (ɑː|ɔ|ɔː|ɑ) n t? ?s',Bubbe=r'b (ʌ|ʊ|ə|ɐ) b i',Leibish=r'l eɪ b [ɪᵻ] ʃ',Fraidy=r'f ɹ eɪ [dɾ] i',Zaidy=r'z eɪ [dɾ] i',Ima=r'(iː|i) m (ə|ɐ|ʌ|ɑː|a)',Lululeh=r'l uː l [uʊə]ː? l (ɛ|ə|ɐ|eɪ|ʌ|æ)',Ettie=r'ɛ [tɾɹ] i',Dina=r'd iː n (ə|ɐ|ʌ)')
 def names(t,p): return [n for n,r in NAMES.items() if re.search(r'\b'+n+r'\b',t) and not re.search(r,p)]      # the ones that came out wrong
 if __name__=='__main__':
     if sys.argv[1]=='packed':
