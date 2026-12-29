@@ -63,7 +63,7 @@ export async function drawerMenu(rt, id, force = null) {
         await rt.wait(trip ? 1.2 : 0.1);
         if (rt.disposed) return loud ? "force" : "quiet";
         rt.bubble(fill(pick(BREAKIN.ok), { n: got }), rt.lulu.obj, 2.4);
-        H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+        H.toast(`🔥 +${got} hot money`, "gold", { prio: 3, key: "robHot" });
         rt.burst({ x: rt.lulu.obj.position.x, y: 1.3, z: rt.lulu.obj.position.z }, ["#FF7043", "#FFD54F", "#FFAB91"], 10, 1.4, 0.05);
         return loud ? "force" : "quiet";
     } finally { RB.job = null; }

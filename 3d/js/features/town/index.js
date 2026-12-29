@@ -1056,12 +1056,12 @@ on("boot", () => {
     });
     const R = ctx.streets && ctx.streets.rides;
     if (R && R.van && !R.town_van) R.town_van = Object.assign({}, R.van, { model: "town_minivan" });
-    if (R && R.sedan && !R.town_carsvc) R.town_carsvc = Object.assign({}, R.sedan, { model: "sedan", label: "🚕 JACK THE CAR SERVICE" });
+    if (R && R.sedan && !R.town_carsvc) R.town_carsvc = Object.assign({}, R.sedan, { model: "sedan", label: "🚕 STEAL THE CAR SERVICE CAR" });
     // the big ones too: Lakewood's school bus, Midwood's city bus and the alternate-side sweeper
     const HEAVY = { top: 0.7, acc: 0.5, grip: 0.8, brake: 0.6 };
-    if (R && !R.town_bus) R.town_bus = { model: "roadevents_school_bus", label: "🚌 JACK THE SCHOOL BUS", vtype: "bus", feel: "heavy", half: 1.26, fwd: 3.9, len: 1.0, y: [0.6, 2.4], paint: "BusYellow", handling: HEAVY };
-    if (R && !R.town_citybus) R.town_citybus = { model: "foot_bus", label: "🚌 JACK THE CITY BUS", vtype: "bus", feel: "heavy", half: 1.26, fwd: 4.3, len: 1.0, y: [0.6, 2.4], paint: "BusWhite", handling: HEAVY };
-    if (R && !R.town_sweeper) R.town_sweeper = { model: "town_mw_sweeper", label: "🧹 JACK THE STREET SWEEPER", vtype: "car", feel: "heavy", half: 1.15, fwd: 1.0, len: 1.0, y: [0.6, 2.0], paint: "SweeperBody", handling: { top: 0.55, acc: 0.5, grip: 0.9, brake: 0.7 } };
+    if (R && !R.town_bus) R.town_bus = { model: "roadevents_school_bus", label: "🚌 STEAL THE SCHOOL BUS", vtype: "bus", feel: "heavy", half: 1.26, fwd: 3.9, len: 1.0, y: [0.6, 2.4], paint: "BusYellow", handling: HEAVY };
+    if (R && !R.town_citybus) R.town_citybus = { model: "foot_bus", label: "🚌 STEAL THE CITY BUS", vtype: "bus", feel: "heavy", half: 1.26, fwd: 4.3, len: 1.0, y: [0.6, 2.4], paint: "BusWhite", handling: HEAVY };
+    if (R && !R.town_sweeper) R.town_sweeper = { model: "town_mw_sweeper", label: "🧹 STEAL THE STREET SWEEPER", vtype: "car", feel: "heavy", half: 1.15, fwd: 1.0, len: 1.0, y: [0.6, 2.0], paint: "SweeperBody", handling: { top: 0.55, acc: 0.5, grip: 0.9, brake: 0.7 } };
     const CAM = ctx.streets && ctx.streets.cams;
     if (CAM) { if (!CAM.roadevents_school_bus) CAM.roadevents_school_bus = { d: 4.2, h: 1.9 }; if (!CAM.town_mw_sweeper) CAM.town_mw_sweeper = { d: 1.2, h: 0.8 }; }
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(talkSpot);

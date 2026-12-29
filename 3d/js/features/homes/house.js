@@ -1409,7 +1409,7 @@ function alarmAct(rt, r, dt) {
                 V.reported = true; r.state = "alarm"; V.caller = null;
                 if (r.prop) { r.prop.removeFromParent(); r.prop = null; }
                 rt.bubble("They're ON THEIR WAY! You hear me?! ON THEIR WAY!", o, 2.8);
-                H.toast(`📞 The ${plural(V.home.name)} called it in!`, "red", { key: "homes:call" });
+                H.toast(`📞 The ${plural(V.home.name)} called for help!`, "red", { key: "homes:call" });
                 emit("homes:called", { key: V.home.key, name: V.home.name });
             }
             return;
@@ -1484,7 +1484,7 @@ function hud(rt, maxM, spotted) {
     const V = rt.data.V;
     let html;
     if (V.mode === "guest") html = `<div class="int-meter">${V.job ? "🤝 HELPING" : "🍽️ A GUEST of"} the ${plural(V.home.name)}${V.job ? jobHud(V) : `<small style="display:block;font-weight:600;opacity:.8">${V.scene && V.scene.def && V.scene.def.id !== "ordinary" ? `${V.scene.def.emoji} ${V.scene.def.name}` : "behave… or don't"}</small>`}</div>`;
-    else if (V.caller && V.caller.state === "calling") html = `<div class="int-meter">📞 THE ${plural(V.home.name).toUpperCase()} ARE CALLING IT IN!<div class="bar"><i style="width:${Math.round(V.callT / 5 * 100)}%;background:#FF6D00"></i></div><small style="display:block;font-weight:600">stop the caller — or get OUT</small></div>`;
+    else if (V.caller && V.caller.state === "calling") html = `<div class="int-meter">📞 THE ${plural(V.home.name).toUpperCase()} ARE CALLING FOR HELP!<div class="bar"><i style="width:${Math.round(V.callT / 5 * 100)}%;background:#FF6D00"></i></div><small style="display:block;font-weight:600">stop the caller, or get OUT</small></div>`;
     else if (V.reported) html = `<div class="int-meter">🚨 REPORTED — get out!</div>`;
     else if (spotted) html = `<div class="int-meter">😱 SPOTTED!<small style="display:block;font-weight:600">${glyph("interact")} use something on them · or run</small></div>`;
     else html = `<div class="int-meter">${V.crouch ? "🤫 SNEAKING" : "🧍 STANDING"} <small style="font-weight:600;opacity:.85">${input.device === "touch" ? "" : `· ${glyph("item")} ${V.crouch ? "stand" : "crouch"}`}</small><div class="bar"><i style="width:${Math.round(maxM * 100)}%;background:${maxM > 0.66 ? "#FF5252" : maxM > 0.3 ? "#FFAB40" : "#FFE082"}"></i></div><small style="display:block;font-weight:600;opacity:.8">👁️ noticed</small></div>`;

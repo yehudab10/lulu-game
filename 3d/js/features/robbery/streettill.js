@@ -141,7 +141,7 @@ async function byHand(a, { p, take, till }) {
 }
 function done(got, take) {
     if (take <= 0) { herSay(pick(LINES.after.empty), 2.6); return "ok"; }
-    H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+    H.toast(`🔥 +${got} hot money`, "gold", { prio: 3, key: "robHot" });
     setTimeout(() => herSay(fill(pick(LINES.after.ok), { n: got }), 2.6), 2400);
     return "ok";
 }

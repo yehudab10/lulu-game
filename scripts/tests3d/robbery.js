@@ -59,7 +59,7 @@ module.exports = {
       await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "robTill"); rt.lulu.obj.position.set(h.x, 0, h.z + 0.35); return true; })()`);
       await t.frames(6);
       await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "robTill"); rt.use(h); return true; })()`);
-      return waitOpt(`/Case the till/`, "the till's menu");
+      return waitOpt(`/Look at the till/`, "the till's menu");
     };
     t.check("🍕 into the pizza shop", await intoPizza());
     t.check("🧾 a register stands on the counter + its ✋", await g(`!!__interiors.room.data.robTill && !!__interiors.room.hots.find(h => h.id === "robTill")`));
@@ -71,7 +71,7 @@ module.exports = {
     const o1 = await opts();
     t.check(`…case it · sneak · talk · a note · not now (${o1.join(" · ")})`, o1.length === 5 && /Not now/.test(o1[4]) && o1.some(o => /note/.test(o)) && o1.some(o => /inspector/i.test(o)));
     await t.shot("till-menu");
-    await pickOpt(`/Case the till/`);
+    await pickOpt(`/Look at the till/`);
     await t.frames(20);
     t.check("👀 casing reads the till (her own thought) — nothing taken", (await g(`${RB}.RB.log.filter(l => l.ev === "case").length`)) === 1 && await g(`ctx.rob.hot`) === 0);
     await t.frames(120);

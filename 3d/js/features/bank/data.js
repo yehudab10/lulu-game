@@ -94,7 +94,7 @@ export const LINES = {
 
 /** The score's parts in plain words (rules.js › score picks the two that move it most). */
 export const WORDS = {
-    age: n => `You've banked ${n} played day${n === 1 ? "" : "s"} with us`,
+    age: n => `You've been with us for ${n} ${n === 1 ? "day" : "days"} of playing`,
     ageNew: "Your account is brand new",
     onTime: n => `${n} bill${n === 1 ? "" : "s"} paid on time`,
     late: n => `${n} missed bill${n === 1 ? "" : "s"}`,
@@ -193,7 +193,7 @@ export const CARD_LINES = {
         score: (c, s) => `I'd love to, I really would. The ${c.name} wants a score of ${c.min}; yours is ${s}. Pay things on time a while and come back.`,
         trip: "This one's for people who fly with us. Or stay with us. Fly first, then we talk.",
         mazelati: "My friend. This card is for Mazelati OWNERS. Buy the car — then the card finds YOU.",
-        age: "The Onyx doesn't open for a new account. Sixty played days with us, minimum. They're very old-fashioned.",
+        age: "The Onyx doesn't open for a new account. Sixty days of playing, minimum. They're very old-fashioned.",
         home: "The Onyx people want to see a deed. A HOME, sweetie. Your own.",
         held: "You've already got that one!",
         frozen: "Your cards are frozen till you catch up on the bill. Pay that first.",
@@ -257,7 +257,7 @@ export const LOAN = {
 export const LOAN_LINES = {
     screen: "The paperwork",
     down: "You pay now", borrow: "You borrow", fee: "The fee (all of it)", per: "Every 7 days you play", total: "You pay in all",
-    terms: n => `${n} ${+n === 1 ? "payment" : "payments"} · ${n * 7} played days`,
+    terms: n => `${n} ${+n === 1 ? "payment" : "payments"} · ${n * 7} days of playing`,
     fine: "One fee, nothing on top of it. Pay it all back early and you save part of the fee. Pay late: another fee, then your cards freeze, then a polite collector calls.",
     sign: "Sign", back: "Not now",
     finance: (n, down) => `🏦 Take a loan — pay ${down} now`,
@@ -320,7 +320,7 @@ export const FILE = {
     found: 0.65,                 // the audit's odds of catching it (and again at the next audit if it doesn't)
     charge: "BANK FRAUD (A DOCTORED FILE)",
     lines: {
-        read: "*the banker leafs through your file* …Short. Very short. The Onyx people like a long file — sixty played days, they say.",
+        read: "*the banker leafs through your file* …Short. Very short. The Onyx people like a long file — sixty days of playing, they say.",
         thick: "*the banker leafs through your file* …Short. But a DEED, and a balance like that? I'll call it a long file. Don't tell them.",
         opts: { fine: "‹ Fair enough", bubbe: "👵 \"My Bubbe will sign with me.\"", forge: n => `📁 A fake file — Shmerel does paperwork · ${n} 💰` },
         bubbeYes: "Bubbe Bruck on the line — she says yes. She also says, and I quote, \"If she's late, you call ME.\"",

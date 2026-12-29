@@ -46,7 +46,7 @@ export const L = {
     },
     yossel: {
         pitch: "A carpet inspector. *closes his eyes* I see an eagle. The eagle is holding a tape measure. Quick, or beautiful?",
-        opts: ["⚡ Quick (5 on the hundred)", "🎨 A masterpiece (8 on the hundred, a coffee and stamps)", "Not now"],
+        opts: ["⚡ Quick (he keeps 5 of every 100)", "🎨 A masterpiece (he keeps 8, and wants a coffee and stamps)", "Not now"],
         upgrade: ["🎨 Make it a masterpiece (a coffee and stamps)", "Not now"],
         more: "It's fine. It's a FINE badge. *looks at it like it owes him money* It could be beautiful.",
         need: "For a masterpiece I need a coffee and stamps. The coffee is the ink. The stamps are the eagle. The commissary has both.",
@@ -56,7 +56,7 @@ export const L = {
         recap: f => `${f}. Don't say "Lulu". People always say their own name. It's a tragedy.`,
     },
     hershy: {
-        pitch: "One carpet, rolled, used, sad. I'll write it a form in three colors. My end is six on the hundred. The carpet will have better papers than me.",
+        pitch: "One carpet, rolled, used, sad. I'll write it a form in three colors. I keep six of every hundred. The carpet will have better papers than me.",
         opts: ["📋 Write it up", "Not now"],
         fact: f => `He keeps one copy. Give him ${f}. The other two you walk out with, like you're angry at them.`,
         recap: f => `${f[0].toUpperCase()}${f.slice(1)}. Not the others. The others are load-bearing.`,
@@ -66,7 +66,7 @@ export const L = {
         did: "You're ready. Any more rehearsing and the towel will want a cut.",
     },
     marty: {
-        pitch: "I hear there's a carpet. I hear things. I can keep a floor man on the phone for an HOUR. I once kept a judge on for two. Six on the hundred.",
+        pitch: "I hear there's a carpet. I hear things. I can keep a floor man on the phone for an HOUR. I once kept a judge on for two. I take six of every hundred.",
         opts: ["📞 You're in", "🙄 What carpet?", "Not now"],
         in: "Beautiful. I'll be his cousin from the bank. Everybody has a cousin from the bank.",
         out: "\"What carpet.\" *writes it down* Okay. I'll just ask everybody else what carpet.",

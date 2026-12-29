@@ -64,7 +64,7 @@ add({
     traffic: {
         kind: "rides_icecream", alsoKinds: ["journey_icecream"], mix: 0.02, models: ["journey_icecream"],
         spec: { len: 6.4, halfW: 1.15, circles: [-2.2, 0, 2.2], r: 1.2, mass: 3.2, model: "journey_icecream", paint: false },
-        jack: { model: "journey_icecream", label: "🍦 JACK THE ICE-CREAM TRUCK", vtype: "car", feel: "heavy", half: 1.06, fwd: 2.4, len: 0.95, y: [0.6, 1.95],
+        jack: { model: "journey_icecream", label: "🍦 STEAL THE ICE-CREAM TRUCK", vtype: "car", feel: "heavy", half: 1.06, fwd: 2.4, len: 0.95, y: [0.6, 1.95],
             handling: { top: 0.68, acc: 0.6, grip: 0.85, brake: 0.7 } },
         cam: { d: 2.6, h: 1.6 },
     },

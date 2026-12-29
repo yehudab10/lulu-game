@@ -1,5 +1,5 @@
 // Story Mode, chapter 2.1: the town goes out (features/fivemin/townout.js, dark.js, ch2.js). Driven to the last lit window; the switch for the headlights; what is left of it in the regular town
-// afterwards; on into the kitchen (2.2) and a reload in the middle of it. `FIVE=drive|play|reload` runs one part; FIVE_LOOK=high for the look a computer gets.
+// afterwards; on into the kitchen (2.2) and a reload in the middle of it. `FIVE=drive|play|idle|reload` runs one part; FIVE_LOOK=high for the look a computer gets.
 module.exports = {
   name: "fivetown", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, viewport: { width: 844, height: 390 },
   async run(t) {
@@ -25,6 +25,13 @@ module.exports = {
     if (want("play") && await begin()) {      // somebody who stands still and plays with the switch
       await g(`(window.__way = [[5, -80, 9]], window.__hands = 1, window.__stop = 1)`); await t.until(`${T}.t > 6 && __lulu3d.ctx.car.speed < 1`, "standing", 30000); const a = await seen(); await g("__town.flip(false)"); await t.until(`${T}.offT > 14`, "lights off, and patience", 40000); const b = await seen(); t.check("they come back", b.near > 0.6 && a.near < 0.05, JSON.stringify([a, b])); await t.shot("6-off");
       await g("__town.flip(true)"); await t.until(`${T}.offT === 0 && ${T}.t > 24`, "on again", 30000); const c = await seen(); t.check("and go", c.near < 0.05, JSON.stringify(c)); for (let i = 0; i < 4; i++) { await g("__town.flip()"); await t.frames(20); } if (await t.until(said("letthembe"), "Mirel, after a while", 90000)) t.check("and it goes on by itself", await t.until(`${T}.phase !== "houses"`, "the shops", 90000));
+    }
+    if (want("idle") && await begin()) {      // no hand on anything, through both scenes, to the end of what there is
+      await g(`(window.__hands = 0, window.__min = 9, 1)`); await t.until(`${T}.self`, "after a while the car drives", 60000); await t.until(`${T}.phase === "dark" && ${T}.pt > 2 && ${T}.way > 0.4 || ${said("thatones")}`, "in the dark: one side of the sky", 120000); await t.shot("8-glow");
+      if (!await t.until(said("mymother"), "it finds the street", 120000)) return; await t.until(`${T}.stop`, "and stops outside", 60000); await t.until(`${T}.turn >= 1`, "a window", 20000); await t.shot("9-home"); await t.until(`__lulu3d.state === "smKitchen"`, "the kitchen", 60000);
+      await t.until(`document.getElementById("smVeil").style.opacity > 0.99 && ${X}.S.done.includes(2)`, "the soup, and it gets dark", 240000); t.check("not back to the first page at once", await t.L(`__lulu3d.state !== "title"`)); await t.until(`__lulu3d.state === "title"`, "then the first page", 30000); await t.until(`+document.getElementById("smVeil").style.opacity < 0.05`, "out of the dark", 20000); await t.frames(20); await t.shot("10-title");
+      const b = () => t.L(`[...document.querySelectorAll("#screenCard button")].map(b => b.textContent.trim()).join("|")`); t.check("nothing to go on to yet", !/go on/i.test(await b()), await b());
+      await g(`(${F}.S.after = [2, "townout"], ${F}.S.ch = 0, ${F}.S.beat = "", 1)`); await t.frames(5); await t.page.waitForTimeout(1500); if (!await open()) return; await t.until(`[...document.querySelectorAll("#screenCard button")].some(b => /go on/i.test(b.textContent))`, "a scene that wasn't there when she played: Go on", 30000); t.check("to that one", await g(`${F}.S.ch === 2 && ${F}.S.beat === "ima"`));
     }
     if (want("reload")) {      // 2.2, and the page goes away in the middle of it
       if (!await begin()) return; await g(`${F}.play("ima")`); if (!await t.until(`__lulu3d.state === "smKitchen"`, "the kitchen", 90000)) return; await t.until(said("wasresting"), "Ima is awake", 60000); if (!await open()) return; t.check("written down where she was", await g(`${F}.S.ch === 2 && ${F}.S.beat === "ima"`));

@@ -226,7 +226,7 @@ async function missed(rt, agent, sp = L.tka) {
         await say(rt, fill(L.rebookFree, { no: r.f.no, when: TK.clockOf(r.f.dep) }), agent);
         return;
     }
-    const k = await rt.choose(sp.who, fill(L.rebook, { no: nx.no, when: TK.clockOf(nx.dep), fee: feeNow }), [`🔁 Rebook · ${feeNow} 💰`, "🧍 Standby (free)", "‹ Later"], SAY(sp));
+    const k = await rt.choose(sp.who, fill(L.rebook, { no: nx.no, when: TK.clockOf(nx.dep), fee: feeNow }), [`🔁 Take the next flight · ${feeNow} 💰`, "🧍 Standby: wait for an empty seat (free)", "‹ Later"], SAY(sp));
     if (rt.disposed || k < 0 || k > 1) return;
     const r = TK.rebook(k === 0 ? "fee" : "standby");
     if (!r.ok) { await say(rt, L.broke + " Standby's free, motek.", agent); return; }

@@ -257,7 +257,7 @@ async function pitches(rt, e, q, P, fp) {
     // 3. Mr. Bupkis's merger (City Hall signs — or an envelope signs faster)
     if (rt.disposed) return;
     if (next(3)) { const M = EVE.merger, [who, text] = E.pitch.merger(mayor());
-      const i = fp[2] != null ? fp[2] : await rt.choose(who, `${text} (${Math.round(M.approve * 100)} in 100 City Hall signs; with the envelope ${Math.round(M.approveBought * 100)} — and about ${Math.round(R.mergerP(heat("word")) * 100)} in 100 the paper finds the envelope.)`, [E.rows.merger(M.n), E.rows.envelope(M.n, M.envelope), E.rows.nah], P("hlBupkis"));
+      const i = fp[2] != null ? fp[2] : await rt.choose(who, `${text} (City Hall signs ${Math.round(M.approve * 100)} times in 100. With the envelope it's ${Math.round(M.approveBought * 100)}, but about ${Math.round(R.mergerP(heat("word")) * 100)} times in 100 the paper finds out.)`, [E.rows.merger(M.n), E.rows.envelope(M.n, M.envelope), E.rows.nah], P("hlBupkis"));
       if (rt.disposed) return; had(3);
       if (i === 0 || i === 1) { const line = back("merger", M.n, { envelope: i === 1 }); if (!q) await rt.say(who, line, P("hlBupkis")); } }
     if (rt.disposed) return;
@@ -267,7 +267,7 @@ async function pitches(rt, e, q, P, fp) {
         const C = EVE.cheque, acct = Math.round(C.n * (1 + C.account));
         let how = EV.force.cheque;
         if (how == null) {
-            const why = `${E.chequeArrives(C.n)} (${E.reachP(R.reachP(e.rep, rung()))} · expensing it: ${E.expenseP(R.expenseP(heat("exp")))}.)`;
+            const why = `${E.chequeArrives(C.n)} (${E.reachP(R.reachP(e.rep, rung()))}. ${E.expenseP(R.expenseP(heat("exp")))}.)`;
             how = await rt.choose("Shimmy (a waiter)", why, E.chequeRows(C.n, acct), { emoji: "🧾", color: "#5d1f1a", person: rt.byId.waiter });
             if (rt.disposed) return;
             if (how === 3 && !firm()) { await rt.say("", E.noFirm, { emoji: "🧾", color: "#5d1f1a" }); how = await rt.choose("Shimmy (a waiter)", E.chequeArrives(C.n), E.chequeRows(C.n, acct).slice(0, 3), { emoji: "🧾", color: "#5d1f1a", person: rt.byId.waiter }); }

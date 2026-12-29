@@ -332,7 +332,7 @@ function onRam(ev, e, by = "") {
     ev.lastBy = by;
     sfx.pop();
     burst(ev.car.x, 1.0, ev.car.z, 10, 3, [1, 0.85, 0.3], 0.3, 0.6);
-    if (ev.rams < T.rams) { H.toast(`💥 RAM ${ev.rams}/${T.rams}`, "gold", { key: "heist:ram" }); if (ev.robber) npcSays(ev.robber.obj, pick(["HEY! Watch the paint!", "Lady, are you CRAZY?!", "My insurance!!"]), 1.6); }
+    if (ev.rams < T.rams) { H.toast(`💥 BUMP ${ev.rams}/${T.rams}`, "gold", { key: "heist:ram" }); if (ev.robber) npcSays(ev.robber.obj, pick(["HEY! Watch the paint!", "Lady, are you CRAZY?!", "My insurance!!"]), 1.6); }
     else foil(ev, "ram", by);
 }
 /** A friend (🎉 party) rammed / tackled on THEIR screen; this screen checked they were really there (heist/party.js). */
@@ -501,7 +501,7 @@ function tick(dt) {
     if (ev.phase === "run" || ev.phase === "flee") {
         const what = ev.phase === "run" && onFoot() ? "🏈 TACKLE THE ROBBER" : "🦹 STOP THE GETAWAY CAR";
         const sub = ev.phase === "run" && onFoot() ? `${g("interact")} tackle · ${fmtM(distTo(ev.robber.obj.position.x, ev.robber.obj.position.z))}`
-            : `💥 ram ${ev.rams}/${T.rams} · PIT it · box it in · ${fmtM(gap)}`;
+            : `💥 bump it ${ev.rams}/${T.rams} · or block it in · ${fmtM(gap)}`;
         setChip(what, sub, ev.phase === "flee" ? 1 - ev.t / T.maxT : null, "#FF4081");
         setBeacon(ev.phase === "run" ? ev.robber.obj : { x: c.x, y: 0, z: c.z, lift: 2.6 }, "#FF4081");
     } else { setChip(null); setBeacon(null); }

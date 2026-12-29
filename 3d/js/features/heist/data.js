@@ -70,9 +70,9 @@ export const CHASE = { bust: [0.12, 0.2, 0.3, 0.4, 0.5, 0.55], bag: 0.25, later:
 export const INSIDE = { calm: { careful: { quiet: 0.2, classic: 0.12, loud: 0 }, careless: { quiet: 0.15, classic: 0.1, loud: 0 }, reckless: { quiet: 0, classic: 0, loud: 0 } }, gave: { careful: 0.06, careless: 0.05, reckless: 0.05 } };
 /** One bag, two, three (play.js › PLAN_OF): what she carries out IS the plan. stars = what a careless one of that size starts with. */
 export const PLANS = [
-    { id: "quiet", emoji: "🤫", name: "THE QUIET ONE", stars: 2, mul: 0.75, blurb: "a silent alarm (it's Bubbe's hearing aid) · ★★ · 0.75× take" },
-    { id: "classic", emoji: "🏎️", name: "THE CLASSIC", stars: 3, mul: 1.0, blurb: "in, out, floor it · ★★★ · 1× take" },
-    { id: "loud", emoji: "🚀", name: "THE LOUD ONE", stars: 4, mul: 1.28, nitro: true, blurb: "a full nitro tank + a LOT of cops · ★★★★ · 1.28× take" },
+    { id: "quiet", emoji: "🤫", name: "THE QUIET ONE", stars: 2, mul: 0.75, blurb: "a silent alarm (it's Bubbe's hearing aid) · ★★ · you get ¾ of the money" },
+    { id: "classic", emoji: "🏎️", name: "THE CLASSIC", stars: 3, mul: 1.0, blurb: "in, out, drive fast · ★★★ · you get all the money" },
+    { id: "loud", emoji: "🚀", name: "THE LOUD ONE", stars: 4, mul: 1.28, nitro: true, blurb: "a full nitro tank + a LOT of cops · ★★★★ · you get ¼ more money" },
 ];
 
 // ── tuning ────────────────────────────────────────────────────────────────
@@ -155,7 +155,7 @@ export const ROBBER_NAMES = ["Benny the Bagel", "Two-Ton Tony", "Sticky Shloimy"
 export const STORE_NAMES = { bank: "the bank", pizza: "the pizza shop", bakery: "the bakery", hall: "the wedding hall", store: "the Kosher Quik-Mart" };
 
 export const ROBBERY = {
-    banner: (where, prop) => `<b>🚨 ROBBERY AT ${where.toUpperCase()}!</b><small>a guy in stripes with ${prop} · stop the getaway car — ram it, PIT it or box it in</small>`,
+    banner: (where, prop) => `<b>🚨 ROBBERY AT ${where.toUpperCase()}!</b><small>a guy in stripes with ${prop} · stop his car: bump into it, or block it in</small>`,
     footBanner: (where) => `<b>🚨 ROBBERY AT ${where.toUpperCase()}!</b><small>✋ TACKLE him before he reaches the car!</small>`,
     fumble: ["The bag's STUCK in the door!", "Why is money so HEAVY?!", "Hold on — I dropped a twenty…", "Nobody look! I'm having a moment!"],
     lulu: ["Oh, NO you don't!", "Not in MY town!", "Somebody stop him! …fine, ME.", "Is that a BANANA?!", "Hold my kugel."],
@@ -201,7 +201,7 @@ export const JOB = {
         lines: ["Psst. It's Shmulik. From a payphone. Don't ask which one.", "The banks off the next exit? The guard naps 2:15 to 2:45. Every day.",
             "Walk in with something FESTIVE, walk out with the bags. Let it ring and the tip's yours."] },
     caseLines: ["The guard naps from 2:15 to 2:45. It says so ON THE SIGN.", "The vault's on a timer. The timer's a kitchen timer.", "The silent alarm is Bubbe's old hearing aid. It whistles.", "Teller window three: 'BACK IN 5 MIN.' Since 2009."],
-    planAsk: "📝 Bank cased! Pull a cartoon heist? (totally optional — sirens, stars, the works)",
+    planAsk: "📝 You've seen it all. Want to rob the bank, cartoon style? You don't have to. There will be sirens.",
     // how the banks are about her today — her own words, after the casing (job.js › bankHeat)
     calm: ["Nobody's thinking about bank robbers today. Except me.", "Sleepy guard, sleepy street. The getaway's clear both ways. I checked."],
     hot: ["There's a cop at every bank door since last time. One star more, easily. I should give it a few days.", "They doubled the guard. The second one is AWAKE. Better next week."],

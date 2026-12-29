@@ -75,6 +75,14 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 | **your cases** · **court cases waiting** (a lawyer's, a judge's) | docket |
 | **1 in 4 you get caught** (the risk on a crooked choice) · **a bribe of 120** | it comes out, an envelope |
 | **every day you play** | a played day |
+| **you keep N of every 100** · **N times in 100** (a cut, a chance) | N on the hundred, N in a hundred, N % risk |
+| **look around first** (before a robbery) · **hot money** (stolen, has to be washed) | case it, N hot |
+| **the price on the car** | the sticker |
+| **steal** (a car, a bus) | jack, carjack (the charge in court stays CARJACKING) |
+| **called for help / called the police** | called it in |
+| **bump it** · **block it in** (a car you're after) | ram, PIT, box in |
+| **vote the mayor out** | recall |
+| **fast** (a passport) · **standby: wait for an empty seat** | expedited |
 | **block fights** (friends' families) | turf |
 | **in a row** ("6 close calls in a row") | chain, bank, rack up |
 
@@ -87,6 +95,8 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 - A law or money word stays only if the sentence explains it ("so the bank put a LIEN on it: you can't sell until …").
 - In court every step says what she's accused of, what can happen, and what each answer costs (0 coins = "free to try").
 - Somebody who explains a rule or a price says it plainly first; the joke comes after. Pure jokes stay as they are.
+- A ✨ note says what the thing IS and where it is, before the joke. A mystery may stay one ("People go in and don't come out"), but the
+  reader has to know that it's a place they can walk into. Don't start every note with a question.
 
 ## Checklist before you push text
 

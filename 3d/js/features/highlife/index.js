@@ -165,13 +165,13 @@ function zeitRender(el) {
     let h = `<div class="lp-note">${AC.emoji} <b>${esc(AC.name)}</b> — ${esc(L.card)}</div>`;
     const rows = [];
     if (k.jet) {
-        rows.push(["N-LULU · the hangar", `${fmt(JET.upkeep)} a day`], ["The crew", `${fmt(UPKEEP.crew)} a week`], ["Fuel", `${fmt(UPKEEP.fuel)} a leg`]);
+        rows.push(["N-LULU · the hangar", `${fmt(JET.upkeep)} a day`], ["The crew", `${fmt(UPKEEP.crew)} a week`], ["Fuel", `${fmt(UPKEEP.fuel)} a flight`]);
     }
     for (const q of KEEPS) try { if (q.rows) rows.push(...q.rows()); } catch (e) { /* its own problem */ }
     for (const s of S.stakes) if (!s.done) rows.push([`In the fund${s.side ? " (side pocket)" : ""}`, `${fmt(s.n)}`]);
     for (const w of S.words) if (!w.done) rows.push(["A city contract", "pending"]);
-    for (const d of EV.st().deals) if (!d.done) rows.push([d.kind === "cousin" ? "Cousin Shloimy's ice" : d.kind === "place" ? `A placement in ${d.co}` : "The pickle merger", `${fmt(d.n)}`]);
-    for (const x of S.tab) rows.push([x[0], `${fmt(x[1])} on the next statement`]);
+    for (const d of EV.st().deals) if (!d.done) rows.push([d.kind === "cousin" ? "Cousin Shloimy's ice" : d.kind === "place" ? `Your piece of ${d.co}` : "The pickle merger", `${fmt(d.n)}`]);
+    for (const x of S.tab) rows.push([x[0], `${fmt(x[1])} on the next bill`]);
     if (AP.pending()) rows.push(["Shlep Leasing", "a man at the gate with a tug"]);
     if (rows.length) h += rows.map(r => `<div class="btn lp-row nonav" style="pointer-events:none"><span class="lp-tx"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span></div>`).join("");
     else h += `<p class="lp-empty">${esc(L.nothing)}</p>`;
