@@ -15,8 +15,10 @@ Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the
 | [156001](https://freesound.org/people/DSISStudios/sounds/156001/) | Front door open and close.wav | DSISStudios | `door-opens`, `door-shuts` | 2026-12-29 |
 | [174820](https://freesound.org/people/goose278/sounds/174820/) | cars passing close by wet road.WAV | goose278 | `van-leaves`, `water-run` | 2026-12-29 |
 | [183994](https://freesound.org/people/qubodup/sounds/183994/) | Light Switch On Off.flac | qubodup | `stove-light` | 2026-12-29 |
+| [187335](https://freesound.org/people/baidonovan/sounds/187335/) | Flashlight Clicking On.wav | baidonovan | `torch` | 2026-12-29 |
 | [188194](https://freesound.org/people/SpliceSound/sounds/188194/) | Heavy metal light switch, flipping.wav | SpliceSound | `bulb-seat`, `hook`, `lamp-joint` | 2026-12-29 |
 | [200272](https://freesound.org/people/jmbphilmes/sounds/200272/) | Rain heavy 2 (rural) | jmbphilmes | `rain-ground` | 2026-12-29 |
+| [205817](https://freesound.org/people/Yuval/sounds/205817/) | footsteps pavement street | Yuval | `step-her`, `step-lulu` | 2026-12-29 |
 | [208816](https://freesound.org/people/felix.blume/sounds/208816/) | Aquatic sound of some bubble in a swimming pool (underwater recording) | felix.blume | `tram-under`, `under` | 2026-12-29 |
 | [216605](https://freesound.org/people/martian/sounds/216605/) | heavy metal trolley rolling rumbling | martian | `lamp-turn` | 2026-12-29 |
 | [218335](https://freesound.org/people/SpliceSound/sounds/218335/) | Cereal bowl, pick up, put down on countertop table.wav | SpliceSound | `bowl` | 2026-12-29 |
@@ -73,11 +75,12 @@ Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the
 | [541292](https://freesound.org/people/OwlStorm/sounds/541292/) | Windscreen Wipers in the Rain Loop (3) | OwlStorm | `wipers` | 2026-12-29 |
 | [547838](https://freesound.org/people/Frozentape/sounds/547838/) | Curtain Rail Draw Fast.wav | Frozentape | `curtain` | 2026-12-29 |
 | [547862](https://freesound.org/people/gear_clinkz/sounds/547862/) | Rope under tension.WAV | gear_clinkz | `creak` | 2026-12-29 |
+| [555307](https://freesound.org/people/Nox_Sound/sounds/555307/) | Foley_Cloth_Movement_Jacket_96khz.wav | Nox_Sound | `sleeve` | 2026-12-29 |
 | [557377](https://freesound.org/people/khenshom/sounds/557377/) | Electric shutters opening - close up | khenshom | `shutter-up` | 2026-12-29 |
 | [557378](https://freesound.org/people/Patrick_Corra/sounds/557378/) | Creaking wood | Patrick_Corra | `front-door` | 2026-12-28 |
 | [562407](https://freesound.org/people/jpjurilla/sounds/562407/) | rattling of cans.wav | jpjurilla | `house-down`, `house-lift`, `house-steps` | 2026-12-29 |
 | [563021](https://freesound.org/people/cookies+policy/sounds/563021/) | Water Puddle Splash | cookies+policy | `splash`, `splash-high` | 2026-12-29 |
-| [563154](https://freesound.org/people/chris_dagorne/sounds/563154/) | Water splashes from child stamping in puddle | chris_dagorne | `water-run` | 2026-12-28 |
+| [563154](https://freesound.org/people/chris_dagorne/sounds/563154/) | Water splashes from child stamping in puddle | chris_dagorne | `step-her`, `step-lulu`, `water-run` | 2026-12-28 |
 | [563298](https://freesound.org/people/Cinetony/sounds/563298/) | Open car door in rain (Interior) | Cinetony | `door-open` | 2026-12-29 |
 | [565086](https://freesound.org/people/jamesdrake89/sounds/565086/) | Sash Window Open and Close | jamesdrake89 | `sash` | 2026-12-29 |
 | [567945](https://freesound.org/people/TRP/sounds/567945/) | 200817 Thunder, pretty close crack 4pm.flac | TRP | `thunder-roll` | 2026-12-29 |
@@ -131,4 +134,6 @@ Wholly computed: `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the
 | [848306](https://freesound.org/people/tickle_feet_frida/sounds/848306/) | Seatbelt Buckle Body Movement Car Interior Night — 2015 Mazda CX-5 T8 | tickle_feet_frida | `door-shut`, `strap` | 2026-12-29 |
 | [864763](https://freesound.org/people/IENBA/sounds/864763/) | Dragging Cardboard Box | IENBA | `box-lift`, `box-shuffle` | 2026-12-29 |
 | [869851](https://freesound.org/people/SignatureSoundsOrg/sounds/869851/) | Rain_Hitting_Window_9 | SignatureSoundsOrg | `rain-glass` | 2026-12-29 |
+| [869858](https://freesound.org/people/MainQND/sounds/869858/) | Window Slide Open and Close | MainQND | `booth-window` | 2026-12-29 |
+| [874659](https://freesound.org/people/KoimeMatsuchiya/sounds/874659/) | Japanese Aluminum Sliding Window - Opening and Closing | KoimeMatsuchiya | `booth-window` | 2026-12-29 |
 | [876000](https://freesound.org/people/SignatureSoundsOrg/sounds/876000/) | Storm_Boelo_Heavy_Wind_Gusts_3 | SignatureSoundsOrg | `gust`, `wind-low` | 2026-12-28 |
