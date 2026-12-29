@@ -10,9 +10,10 @@ import { tone, noise } from "../interiors/fx.js";
 import { ensureModels, models } from "../../models.js";
 import { shared } from "../../core/save.js";
 import * as talk from "./talk.js";
+import { hear, fetchHome } from "./ears.js";
 import { SAY } from "./lines.js";
 import { fade } from "./stage.js";
-import * as F from "./midwood.js";
+import * as F from "./neighbors.js";
 import { H, stairY, makeHome, NEED } from "./homeset.js";
 
 /** Seconds: how far apart the light comes, when it comes first, how long one pass takes, how long after the missing one the phone rings, how long it rings before she takes it asleep. */
@@ -27,11 +28,11 @@ const STAND = [["fraidy", -5.4, 12.7, 0.05], ["bathrobe", -11.6, 11.2, -0.08], [
 const CHAT = { fraidy: ["frgo", "frwhat", "frweather"], bathrobe: ["cat"], leibish: ["dog", "whatdog", ["leash"], "lookwell"] };
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** A PLACE FOR A SOUND: `home.…`. Whoever makes the story's sounds answers to these names (ctx.five.cue = (name, …) => true); until then something small stands in. */
-export function cue(name, rest, ...a) { if (ctx.five && ctx.five.cue && ctx.five.cue(name, ...a)) return; if (rest) rest(); }
+export function cue(name, rest, ...a) { if (hear(name, ...a)) return; if (rest) rest(); }
 let N = null;
 export const night = { get on() { return !!N; }, get st() { return N; } };
 
-export const need = () => { const h = shared.get().luluHairStyle; return ensureModels([...NEED, ...F.NEED]).then(() => (h ? ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }) : 0)); };
+export const need = () => { fetchHome(); const h = shared.get().luluHairStyle; return ensureModels([...NEED, ...F.NEED]).then(() => (h ? ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }) : 0)); };
 /** at: "bed" · "window" · "street" · "car" */
 export function enter(at = "bed") {
     HUD.prompt(""); const S = makeHome(), L = F.lulu(); N = { S, L, at, phase: "walk", lv: 1, t: 0, ht: 0, p: new THREE.Vector3(), y: 0, h: 0, v: 0, yaw: 0, cy: 0, off: 0, held: false, still: 0, idle: 0, seen: at !== "bed", out: false, side: -1, carX: -48, cam: new THREE.Vector3(), look: new THREE.Vector3(), fov: 60, snap: true, near: null, folk: [], drops: 0, phoneOn: at !== "bed", ringT: -1, shoes: at === "street" || at === "car", done: new Set(), hop: 0, log0: talk.log.length };
@@ -44,7 +45,7 @@ export function enter(at = "bed") {
     if (at !== "bed") S.drape(0, 0); setState("smHome");
 }
 const put = (x, z, lv, h) => { N.lv = lv; N.p.set(x, 0, z); N.y = floorY(x, z); N.h = h; N.yaw = N.cy = h; };
-function outside() { N.out = true; N.lv = 0; }
+function outside() { N.out = true; N.lv = 0; N.S.snd.at("street"); }
 registerState("smHome", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { N.lbl = l.textContent; l.textContent = ""; } A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
@@ -141,7 +142,7 @@ function places(dt, use, stairs) {
     const S = N.S, p = N.p; if (N.lv && p.z > SZ1 - 0.25 && Math.abs(p.x) < SW) N.lv = 0; N.near = null;
     // shoes: one, the other, hop
     if (!N.shoes && N.seen && !N.win && N.lv && Math.hypot(p.x - S.shoes.position.x, p.z - S.shoes.position.z) < 1.0) { N.shoes = true; N.hop = 2.3; } if (N.hop > 0) { const was = N.hop; N.hop = Math.max(0, N.hop - dt); if (was > 2.2 && N.hop <= 2.2) N.L.act && N.L.act("bow"); if (was > 1.7 && N.hop <= 1.7) { S.shoes.visible = false; for (const [m, c] of N.feet) m.color.copy(c); cue("home.shoe", () => noise(0.07, 0.08, 500)); } if (was > 0.7 && N.hop <= 0.7) cue("home.shoe", () => noise(0.07, 0.08, 420)); if (N.hop < 1.6 && N.hop > 0.1) N.y += Math.abs(Math.sin(N.hop * 7)) * 0.012; }
-    if (stairs && p.z >= STEP3 && !N.creak) { N.creak = N.t; cue("home.creak", () => { tone(210, 0.42, "sawtooth", 0.05, 330); tone(155, 0.5, "sawtooth", 0.035, 236, 0.05); }); rumble(0.5, 0.3, 200); N.v *= 0.1; N.top = 0.1; }
+    if (stairs && p.z >= STEP3 && !N.creak) { N.creak = N.t; S.snd.at("stairs"); cue("home.creak", () => { tone(210, 0.42, "sawtooth", 0.05, 330); tone(155, 0.5, "sawtooth", 0.035, 236, 0.05); }); rumble(0.5, 0.3, 200); N.v *= 0.1; N.top = 0.1; }
     if (stairs) { const i = Math.floor((p.z - SZ0) / RUN); if (i !== N.stepI) { N.stepI = i; if (i !== SN - 3) cue("home.step", () => noise(0.06, 0.03, 260), i); } }
     // downstairs: the lamp, and somebody who's only resting
     S.lamp.intensity = lerp(S.lamp.intensity, !N.out && (p.z > SZ0 + 0.6 && Math.abs(p.x) < SW || !N.lv) ? 9.5 + Math.sin(N.t * 7) * 0.15 : 0, 1 - Math.exp(-dt * 3)); S.night.intensity = N.lv && p.z < HZ1 + 1.4 ? 1.1 : 0;

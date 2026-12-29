@@ -13,9 +13,10 @@ import { SKINS } from "../../car.js";
 import * as talk from "./talk.js";
 import { fade } from "./stage.js";
 import { cue } from "./night.js";
-import * as F from "./midwood.js";
+import * as F from "./neighbors.js";
 import * as P from "./props.js";
-import { NOISE, END, skyOf, rainOf, boltOf, flick, sound } from "./storm.js";
+import { NOISE, END, skyOf, rainOf, boltOf, flick } from "./storm.js";
+import { ears, fetchHome } from "./ears.js";
 
 registerModels({ smBubbeHouse: "bubbe_house" });
 /** The garage: half width, depth, height · the opening's half width and height · where the crate stands, where it's put down behind the car, where the car stands (its nose to the street). */
@@ -25,7 +26,7 @@ export const HAUL = { v: 0.95, tip: 1.7, alone: 9, creep: 0.07 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 let N = null;
 export const garage = { get on() { return !!N; }, get st() { return N; } };
-export const need = () => Promise.all([ensureModels(["smBubbeHouse", "smKit", "smHouse", "smLamp", "lulu", ...F.NEED]), F.bubbeReady()]);
+export const need = () => (fetchHome(), Promise.all([ensureModels(["smBubbeHouse", "smKit", "smHouse", "smLamp", "lulu", ...F.NEED]), F.bubbeReady()]));
 
 const NOTES = [["WHO'S TAKING IT?", "700 46px Georgia, serif", "#1d2b52", -0.02], ["Moish has a truck", "italic 600 38px 'Brush Script MT', 'Segoe Script', cursive", "#7a1f1a", 0.03], ["IT'S AT THE SHOP", "700 34px 'Courier New', monospace", "#26221c", -0.012], ["LEIBISH?", "800 44px Fredoka, 'Trebuchet MS', sans-serif", "#1f5a35", 0.05], ["my back", "italic 500 40px Georgia, serif", "#3a3a3a", -0.05], ["NEXT WEEK", "900 40px Impact, 'Arial Black', sans-serif", "#8a2f12", 0.02]];
 /** The crate's low walls, written on by everybody who ever moved it an inch. They stand round the board the bulb is strapped to (props.js › load). */
@@ -76,7 +77,7 @@ float k=(-.0-vW.z)/R.z;if(R.z<0.){vec3 q=vW+R*k;float o=smoothstep(.12,-.05,abs(
 vec3 col=b*li*3.4+sp*wet*fr*1.4;col=mix(col,vec3(.010,.016,.032)+uFlash*vec3(.09,.12,.24),smoothstep(16.,60.,d));gl_FragColor=vec4(col,1.);${END}}` })));
     // drops off the lintel; rain in the light of the door
     const dn = 26, da = new Float32Array(dn * 6), dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(da, 3)); const drops = add(new THREE.LineSegments(dg, new THREE.LineBasicMaterial({ color: "#ffd9a0", transparent: true, opacity: 0.6 }))); drops.frustumCulled = false;
-    rainOf(add, shader, low, `uniform float uWarm;float lightAt(vec3 p){if(abs(p.x)<2.&&p.z<.02&&p.y<3.1)discard;float o=exp(-p.x*p.x*.35)*exp(-max(p.z,0.)*.32)*smoothstep(3.2,1.5,p.y)*step(0.,p.z);vec3 q=p-vec3(-1.62,2.42,.4);return uWarm*(o*.8+1.1*exp(-dot(q,q)*.7));}`); const bolt = boltOf(set), snd = sound();
+    rainOf(add, shader, low, `uniform float uWarm;float lightAt(vec3 p){if(abs(p.x)<2.&&p.z<.02&&p.y<3.1)discard;float o=exp(-p.x*p.x*.35)*exp(-max(p.z,0.)*.32)*smoothstep(3.2,1.5,p.y)*step(0.,p.z);vec3 q=p-vec3(-1.62,2.42,.4);return uWarm*(o*.8+1.1*exp(-dot(q,q)*.7));}`); const bolt = boltOf(set), snd = ears("garage");
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink, car = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); let wheel = null; car.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; if (/^Anchor_passenger/.test(o.name || "")) wheel = o; }); car.position.set(0, 0, G.car); set.scene.add(car);
     for (const x of [-0.7, 0.7]) { const q = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 0.18, 0.08), fog: false })); q.position.set(x, 0.72, -2.06); q.name = "tail"; q.visible = false; add(q, car); }
     const S = { set, U, car, wheel, snd, sky, t: 0, flash: 0, fl: 0, flT: 0, wind: 0.25, windZ: 0, calm: 0.7, next: 5.5,
@@ -150,7 +151,7 @@ function view(dt) {
 function leave(dt) {
     const S = N.S, L = N.L, t = N.ht, once = (k, at, f) => { if (t > at && !N.done.has(k)) { N.done.add(k); f(); } };
     if (t < 1.0) { _a.set(-1.25, 0, G.car + 0.1); const d = N.p.distanceTo(_a); if (d > 0.03) { _b.copy(_a).sub(N.p).normalize(); N.p.addScaledVector(_b, Math.min(d, 2.0 * dt)); N.h += wrap(Math.atan2(_b.x, _b.z) - N.h) * Math.min(1, dt * 9); } L.obj.position.copy(N.p); L.obj.rotation.y = N.h; L.update(dt, { walk: d > 0.05 ? 2 : 0, idle: false }); }
-    once("d1", 0.6, () => A.sfxCarDoor("open")); once("seat", 1.0, () => { const w = S.wheel; if (w) { const g = w.clone(false); g.position.x *= -1; w.parent.add(g); g.add(L.obj); L.obj.position.set(0, -0.33, 0.02); L.obj.rotation.set(0, 0, 0); L.obj.scale.setScalar(0.84); } }); if (t > 1.0) L.update(dt, { sit: true, idle: false }); once("d2", 1.35, () => A.sfxCarDoor("shut")); once("eng", 1.8, () => { A.sfxEngineStart(true); S.tail(true); });
+    once("d1", 0.6, () => A.sfxCarDoor("open")); once("seat", 1.0, () => { const w = S.wheel; if (w) { const g = w.clone(false); g.position.x *= -1; w.parent.add(g); g.add(L.obj); L.obj.position.set(0, -0.33, 0.02); L.obj.rotation.set(0, 0, 0); L.obj.scale.setScalar(0.84); } }); if (t > 1.0) L.update(dt, { sit: true, idle: false }); once("d2", 1.35, () => cue("garage.cardoor", () => A.sfxCarDoor("shut"))); once("eng", 1.8, () => { A.sfxEngineStart(true); S.tail(true); });
     if (t > 2.5) { const u = t - 2.5; N.away = u; S.car.position.z = G.car + (u < 1 ? u * u * 0.6 : 0.6 + (u - 1) * 1.2 + (u - 1) ** 2 * 0.22); N.T.position.z = S.car.position.z - 1.5; S.tail(true); }
     if (t < 2.75) { view(dt); return; }
     if (!N.mirror) { const m = N.mirror = document.createElement("div"); m.id = "smMirror"; const t9 = tall(); m.style.cssText = `position:fixed;left:50%;top:${t9 ? 46 : 50}%;width:${t9 ? "84vw" : "62vh"};height:${t9 ? "96vw" : "72vh"};transform:translate(-50%,-50%) rotate(-3deg);border-radius:34% 30% 38% 34%/30% 28% 40% 38%;box-shadow:0 0 0 7px #14161c,0 0 0 11px #2b2f3a,0 0 0 200vmax #04060b,inset 0 0 40px 12px rgba(4,8,18,.75);pointer-events:none;z-index:8`; document.body.appendChild(m); N.snap = true; cue("garage.mirror"); S.next = 2.4; }

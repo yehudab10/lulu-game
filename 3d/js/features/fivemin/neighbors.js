@@ -1,4 +1,4 @@
-// features/fivemin/midwood.js — MIDWOOD'S PEOPLE IN STORY MODE, one function per person: { obj, update(dt, pose), up, say… } like any spawned person. Whoever builds somebody a figure
+// features/fivemin/neighbors.js — MIDWOOD'S PEOPLE IN STORY MODE, one function per person: { obj, update(dt, pose), up, say… } like any spawned person. Whoever builds somebody a figure
 // of their own changes the inside of that one function and nothing else. The clothes sewn on here (a robe, slippers, a tablecloth over the head) are code, over the game's own figures.
 import * as THREE from "three";
 import { spawnPerson } from "../../core/people.js";
