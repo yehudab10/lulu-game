@@ -40,7 +40,7 @@ export function stop() { if (cur && cur.h) off(cur.h); cur = null; }
 /** How far open a mouth is just now, 0 to 1; null = this line has no voice (then the mouth makes up its own) */
 export function level() { const c = cur; if (!c) return null; if (!c.h) return 0; const t = c.h.ac.currentTime - c.t0; return c.q.env[Math.floor(t * 25)] || 0; }
 /** What's being said (its key), and whether one hears it just now */
-export const now = () => (cur ? cur.key : null), sounding = () => !!(cur && cur.h);
+export const now = () => (cur ? cur.key : null), sounding = () => !!(cur && cur.h && cur.h.ac.state === "running");
 // (the pause menu, the game's sound switch, and this one: the voice holds its breath and goes on where it was)
 hook("tick", () => {
     const c = cur; if (!c) return; const go = !ctx.paused && S.voices !== false && !!io.get();

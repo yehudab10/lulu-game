@@ -1,0 +1,58 @@
+{
+"dropit": {
+"mark": "1jfdsw4",
+"said": "So drop it off. The road comes around anyway.",
+"secs": 3.0,
+"seed": null,
+"where": "car"
+},
+"dry": {
+"mark": "1j3cd9k",
+"said": "Here, it's dry. I'm Lulu.",
+"secs": 2.84,
+"seed": null,
+"where": "car"
+},
+"inthis": {
+"mark": "11ko119",
+"said": "In this? I just have to drop something off first.",
+"secs": 3.15,
+"seed": null,
+"where": "car"
+},
+"mybubbe": {
+"mark": "191as36",
+"said": "My Bubbe. She makes them for everybody.",
+"secs": 2.85,
+"seed": null,
+"where": "car"
+},
+"okay": {
+"mark": "1awbk99",
+"said": "Are you okay? It's one in the morning!",
+"secs": 2.65,
+"seed": null,
+"where": "car"
+},
+"stitch": {
+"mark": "1b8jpbq",
+"said": "She drops a stitch. Look. Every ninth one.",
+"secs": 3.36,
+"seed": null,
+"where": "car"
+},
+"walking": {
+"mark": "1cu8r47",
+"said": "I'm walking to Midwood.",
+"secs": 1.28,
+"seed": null,
+"where": "car"
+},
+"whomade": {
+"mark": "yulg1g",
+"said": "Meeril. Who made this?",
+"secs": 1.69,
+"seed": null,
+"where": "car"
+}
+}

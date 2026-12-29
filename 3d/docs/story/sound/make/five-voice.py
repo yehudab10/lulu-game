@@ -89,7 +89,7 @@ if __name__=='__main__':
     if c=='list':
         R=rec(); L=lines(ch); T=todo(ch,None); print(len(L),'lines,',len(T),'to make:',' '.join(l['key']+('' if l['key'] not in R else '*') for l in T),'(* its words have changed)'); gone=set(R)-{l['key'] for l in lines('')}; gone and print('no line any more:',*gone)
     if c=='make':
-        L=todo(ch,only); os.makedirs(D,exist_ok=True); N=takes(); v=lambda l:LINE.get(l['key'],{}).get('take') or WHO[l['who']]; no=[l['key'] for l in L if v(l) not in N]; no and print('nobody has a take for',*no); L=[l for l in L if v(l) in N]; J=[dict(name=f"{l['key']}.{l['mark']}",voice=v(l),text=re.sub('…','',l['text']),said=said(l)) for l in L if 'file' not in LINE.get(l['key'],{})]; json.dump(J,open(D+'/jobs.json','w'),ensure_ascii=False,indent=0)
+        L=todo(ch,only); os.makedirs(D,exist_ok=True); N=takes(); v=lambda l:LINE.get(l['key'],{}).get('take') or WHO[l['who']]; no=[l['key'] for l in L if v(l) not in N]; no and print('nobody has a take for',*no); L=[l for l in L if v(l) in N]; J=[dict(name=f"{l['key']}.{l['mark']}",voice=v(l),text=re.sub('…','',l['text']),said=said(l)) for l in L if 'file' not in LINE.get(l['key'],{})]; J.sort(key=lambda j:(j['voice'],len(j['said']))); json.dump(J,open(D+'/jobs.json','w'),ensure_ascii=False,indent=0)
         if J: subprocess.run([sys.executable,H+'/fun-say.py','lines',D+'/jobs.json',D,f"seeds={opt.get('seeds',3)}",f"batch={opt.get('batch',4)}"],check=True)
         pack(L)
     if c=='pack': pack([l for l in lines(ch) if not only or l['key'] in only])

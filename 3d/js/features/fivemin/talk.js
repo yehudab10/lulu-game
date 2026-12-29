@@ -22,7 +22,7 @@ font:600 19px/1.3 Fredoka,system-ui,sans-serif;text-align:center;opacity:0;trans
 /** How long a line stays: reading time, never a flash. */
 export const secs = t => Math.max(1.5, 0.95 + t.split(/\s+/).length * 0.34);
 /** Somebody says it aloud: it's up at least as long as the voice, and whoever answers doesn't wait for the slowest reader. A line that's cut off ("she—") really is. */
-function spoken(c, v) { const cut = c.l[1].endsWith("—"); c.dur = Math.max(v + (cut ? 0 : 0.25), cut ? 1 : Math.max(1.1, secs(c.l[1]) * 0.62)); if (cut) c.after = 0; }
+function spoken(c, v) { const cut = c.l[1].endsWith("—"); c.dur = Math.max(v + (cut ? 0 : 0.25), cut ? 1 : Math.max(1.1, secs(c.l[1]) * 0.62)); c.cap = c.dur + 8; if (cut) c.after = 0; }
 export function setBusy(fn) { busyFn = fn; }
 /** While fn() is true no new line begins, however long that takes (she's off the road); only an aside() does. */
 export function setHold(fn) { holdFn = fn; }
@@ -43,9 +43,9 @@ export function tick(dt) {
         if (!c.aside && holdFn()) { c.wait = 0; return; }
         c.wait += dt; if (busyFn() && c.wait < 7) return;
         c.on = true; log.push(c.id); const [name, col] = WHO[c.l[0]], b = box(); b.innerHTML = ""; const h = document.createElement("b"); h.style.color = col; h.textContent = name; const w = document.createElement("span"); w.textContent = c.l[1]; b.append(h, w); b.classList.toggle("mute", c.l[2] === "mute"); b.classList.add("on");
-        const v = voice.say(c.id, c.n, c.l[1]); if (v) spoken(c, v);
+        const v = voice.say(c.id, c.n, c.l[1]); if (v) { c.said = true; spoken(c, v); }
     }
-    c.t += dt;
+    c.t += dt; if (c.t > c.dur && c.said && voice.sounding() && c.t < c.cap) c.dur = c.t;      // (never gone before the voice is, whatever the clocks say)
     if (c.t > c.dur && el) el.classList.remove("on");
     if (c.t > c.dur + c.after) { cur = null; voice.stop(); c.res(); }
 }
