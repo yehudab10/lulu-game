@@ -169,6 +169,8 @@ The ocean is drawn only from about metre 11,260 to 20,790 of the endless road (`
 
 # 3 · CLUES TO PLANT NOW
 
+**Off (the owner, 2026-12-29): "I don't want to add in more clues later." Kept only as notes; don't build.**
+
 Eleven, each half a sentence, in the regular game. None says that somebody lives out there, who lays the coins, or what anybody promised. Not in Dina's mode.
 
 | # | Where | What |

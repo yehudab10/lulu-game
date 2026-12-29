@@ -11,7 +11,15 @@
 
 What that means: **Story Mode is a mode of its own, chosen on the title, single player.** It's played on the game's own map (the same Midwood, the same highway, the same driving, because the story explains exactly those), but in a copy that belongs to the story: its own time, weather, people and progress, nobody else online in it, none of the regular game's errands, calls, jobs, police or events unless the story wants them. It never starts by itself in the regular game.
 
-**What crosses over.** From the story into the regular game: the coat, the lamp, the coin cart, Mirel as a passenger, and a few changed signs once it's finished. From the regular game into the story: her look, her clothes and the car she drives. Coins and wealth don't decide anything in the story, and the story never takes anything away in the regular game.
+**What crosses over.** From the story into the regular game: the coat, the lamp, the coin cart, Mirel as a passenger, and a few changed signs once it's finished. From the regular game into the story: her look, her clothes and the car she drives. Coins go both ways (one purse), but being rich decides nothing in the story.
+
+- **And (2026-12-29), which wins over older lines below:** "I don't want to add in more clues later. I feel like the story mode would just be good to fill in existing plot holes about why things exist in this universe. But I also want the wording to be smooth and not sound like AI. … story mode could actually have big events that don't happen in the open world. You know, big, beautiful things, maybe dark things. Maybe some parts of story mode could, you know, use existing open world stuff. And again, like, stuff should carry over. Like, if a player gets coins in story mode, then it should be able to be carried over into the open world. And I guess vice versa."
+
+What follows from that:
+- **No clues are planted in the regular game.** `holes.md` part 3 is off. The story explains what's already there. (Mistakes in the regular game that contradict it, Zaidy and the hat, are still repaired.)
+- **One purse.** Coins picked up in the story are hers in the regular game, and the coins she brings are there in the story to spend. Each story coin pays once per save, so playing a chapter again pays nothing new (golden rule 5). The story never takes coins by itself; she only spends what she chooses to.
+- **Big events, at least one a chapter,** which can't happen in the regular game: big, beautiful, some of them dark. `setpieces.md`. Where `engine.md` advises something smaller, the picture comes first and the builder finds the way to it.
+- **People talk like people.** Not every line is a punchline, nobody speaks in proverbs, each one sounds different.
 
 So three things decide everything: **it closes the game's plot holes** (the loop, the coins on the highway AND in the streets), **the player really forgets her**, and **it's done really well**.
 
@@ -35,7 +43,7 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - She's nobody's saint: proud, furious, funny. They aren't monsters: ordinary people who were ashamed. The player has to understand both.
 - **It must never echo real tragedies** (`3d/docs/next/DARK.md`): she's an adult who offered; no counted days on a wall, no empty chair kept, no suitcases, no list of names read out, no poster. If the paper with the signatures comes too near, change it.
 - Nothing holy as prop, joke, prize or plot device. No real-world politics, no real people. The story has its own calendar and plays on weekdays. No new content in Dina's mode.
-- **Her save is sacred:** story coins, story weather and story darkness never touch what the player owns. No repeatable free coins (golden rule 5): whatever lays coins lays the player's own.
+- **Her save is sacred:** the story never takes or breaks anything the player owns; coins and earned things only ever go in, once. No repeatable free coins (golden rule 5): whatever lays coins lays the player's own.
 - What one gets is only from the story, never for sale: Mirel's 1962 coat, the lighthouse lamp for the car, the coin cart, Mirel as a passenger who criticizes.
 - **Mirel is a new person.** What is said about anybody who exists (Bubbe, Ima, the judge, Mr. 38) has to fit what the game already says.
 - The feature is built behind a switch, `data.js › SWITCH`, OFF until the owner has played it.
@@ -56,7 +64,7 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - **The flood is invented, and it stays that way.** A real storm hit this coast in March 1962 and people died in it. So: "that spring" at most; no month, no weekday, no "three days", nothing that sounds like that storm or like Sandy; the story of today plays in neither March nor late October. Somebody says early on that nobody was hurt.
 - **From `holes.md`, accepted:** Bubbe's highway house ("Out there I've got a big table. Here I've got a window."); the second, hand-painted board facing Midwood with only its last line; nine coins "at your Bubbe's", on Fayge's stretch of the street; "Thirty-eight never stays"; "sixty-odd years", never an exact count; 37, the loop on the map, the clocks and "since 1962" are shown to newcomers as jokes in chapters 1 and 2.
 - **After the ending the coins in the regular game stay as they are** (friends share them). Straight rows only in the story's own copy.
-- **In the regular game** we repair three lines (Zaidy is alive; the hat blew away in 1968) and plant the clues of `holes.md` part 3, not all in one week, once chapter 1 can be played.
+- **In the regular game** we repair three lines (Zaidy is alive; the hat blew away in 1968) and plant nothing new.
 
 - **`story.md` is accepted**, both endings too. The paper in chapter 4 is 37 numbered tickets without names (not signatures). No street trail ends in a double coin; East 15th has nine, the ninth on Bubbe's step. The lamp one keeps: if she drove out, a lamp from the tower; if she stopped, the small one from Mirel's window, which still burns.
 
