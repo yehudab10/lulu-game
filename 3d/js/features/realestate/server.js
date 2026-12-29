@@ -87,7 +87,7 @@ export async function claim(id) {
         const r = await sure("/homes/claim", Object.assign({ h: id }, m));
         if (r.st === 429) { await new Promise(res => setTimeout(res, 3200)); return claim(id); }
         if (r.st !== 200 || !r.j) return { ok: true, server: false, queued: true };
-        if (r.j.l && ctx.player.setLabel) ctx.player.setLabel(r.j.l);
+        if (r.j.l && (r.j.ok || r.j.why === "mine") && ctx.player.setLabel) ctx.player.setLabel(r.j.l);          // ("taken": that's the OWNER's name; whoever came second walked off with it as her own)
         if (r.j.ok || r.j.why === "mine") { SV.list.set(id, { l: r.j.l, s: r.j.s, z: 0, mine: true }); changedAt.set(id, now()); return { ok: true, server: true }; }
         settled(id); return { ok: false, why: r.j.why, by: r.j.l, server: true };
     } catch (e) { return { ok: true, server: false, queued: true }; }

@@ -34,6 +34,8 @@ async function body(t, guests) {
   t.check("two players, one apartment, the same moment: both have one, not the same one, a coin each", a.ok && b.ok && a.id !== b.id && [a.id, b.id].includes("midwood:9014:3") && a.cost === 1 && b.cost === 1 && a.reg && b.reg, J([a, b]));
   const r1 = await rows(); t.check("…and the relay has both, nothing else", r1.length === 2 && r1.includes(a.id) && r1.includes(b.id), J(r1));
   await poll(B); const seen = await B.game(`(() => { const o = ctx.realestate.ownerOf(${J(a.id)}); return { o: o && o.name, l: ctx.apartments.debug.HOST.label(ctx.apartments.parse(${J(a.id)})), listed: ctx.realestate.debug.isListed(${J(a.id)}) }; })()`);
+  const lb = await Promise.all([A, B].map(P => P.game(`ctx.player.label()`)));
+  t.check("whoever came second keeps her own name", /^Kugel Kid #/.test(lb[0]) && /^Latke Legend #/.test(lb[1]), J(lb));
   t.check("somebody's apartment: the name on the door, not for sale", /Kugel Kid #\d+/.test(seen.o || "") && seen.l.includes(seen.o) && !seen.listed, J(seen));
   // no connection, and somebody else has it already
   await B.game(`(ctx.realestate.sell(${J(b.id)}), true)`); await B.until(`!ctx.realestate.debug.SV.q.length`, "B gave it back, the relay knows", 40000);
