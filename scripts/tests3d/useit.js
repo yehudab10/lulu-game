@@ -75,6 +75,10 @@ module.exports = {
     // ── HOME: the garage hoop (the run starts by the house) ──
     await g(`(ctx.foot.start("droveOff"), true)`);
     if (await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot at home", 20000)) {
+      // (a quick start begins on the highway: put down at the house, she's 460 m out in its fields till Midwood is there round her, and now and then
+      //  a goose turned her back in that moment. So: there first, the town, the goose called off — then up to the hoop)
+      await t.L(`Promise.all([import("./js/features/useit/places.js"), import("./js/features/world/home.js")]).then(([X, H]) => { const F = __lulu3d.ctx.foot.debug.F, h = H.home.house; if (!h) return false; h.updateMatrixWorld(); const p = h.localToWorld(X.placesDebug.STAND.clone()); F.pos.set(p.x, 0, p.z); F.lulu.obj.position.set(p.x, 0, p.z); return true; })`);
+      await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "Midwood round the house", 20000); await t.frames(4); await g(`(ctx.foot.debug.F.bx && (ctx.foot.debug.F.bx.shoo = null), true)`);
       await townUse("the garage hoop", HOOP_AT, "🏀 SHOOT A HOOP", "hoop");
       t.check("…the ball's gone again", await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.12)`));
       await townUse("Dina's bike", BIKE_AT, "🚲 STAND IT UP", "bike");
