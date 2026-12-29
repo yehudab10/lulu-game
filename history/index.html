@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Lulu, Long Ago: the front door of the historical story game (3d/docs/story/fun-round.md › Parked). A game of its own beside Lulu's Road Trip; nothing in the Road Trip links here, and the iPhone app doesn't have it (scripts/copy-web.js copies only what it names). -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#14100c">
+    <title>Lulu, Long Ago</title>
+    <link rel="icon" href="../icon-192.png" type="image/png">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: #14100c; color: #f4efe6; font: 17px/1.5 Georgia, "Times New Roman", serif; padding: calc(40px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom)); }
+        main { max-width: 920px; margin: 0 auto; }
+        h1 { font-size: 38px; line-height: 1.15; font-weight: normal; margin: 0 0 8px; }
+        p { margin: 0; color: #c9bfae; }
+        .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; margin: 32px 0; }
+        a.door { display: block; color: inherit; text-decoration: none; background: #211a13; border-radius: 10px; overflow: hidden; }
+        a.door img { display: block; width: 100%; height: auto; aspect-ratio: 11 / 7; object-fit: cover; }
+        a.door div { padding: 14px 16px 18px; }
+        a.door b { display: block; font-size: 22px; font-weight: normal; }
+        a:focus-visible { outline: 3px solid #e0b56a; outline-offset: 3px; }
+        @media (hover: hover) { a.door:hover { background: #2d241a; } }
+        .small { font-size: 15px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Lulu, Long Ago</h1>
+        <p>The old stories, from the inside.</p>
+        <div class="doors">
+            <a class="door" href="../3d/story.html?story=1&amp;map=egypt2"><img src="egypt.webp" alt="A mother, her daughter and a lamb in a dark room in Egypt" width="880" height="560"><div><b>Egypt</b><p>The last days before they left. About 30 minutes.</p></div></a>
+            <a class="door" href="../3d/story.html?story=1&amp;map=jerusalem2"><img src="jerusalem.webp" alt="A courtyard in Jerusalem, stairs up to the roof" width="880" height="560"><div><b>Jerusalem</b><p>One Sukkos, and what came after. About 45 minutes.</p></div></a>
+            <a class="door" href="../3d/story.html?story=1&amp;map=sea&amp;scene=opening"><img src="sea.webp" alt="People walking between two walls of water" width="880" height="560"><div><b>The sea</b><p>Not finished: only the water, no story yet.</p></div></a>
+        </div>
+        <p class="small">Best with sound. Sad in places.</p>
+    </main>
+</body>
+</html>
