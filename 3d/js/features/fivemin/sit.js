@@ -37,7 +37,7 @@ const SHOT = {
     sirow: { t: [[-236.7, 1.32, 102.4], [-240.35, 1.02, 102.6], 70], w: [[-236.95, 1.22, 101.8], [-240.35, 0.90, 102.6], 40], to: { t: [[-236.8, 1.28, 102.45], [-240.35, 1.02, 102.6], 67], w: [[-237.1, 1.2, 102.0], [-240.35, 0.90, 102.6], 37] }, sec: 26 },
     sibird: { t: [[-236.7, 0.34, 102.4], [-239.9, 0.92, 102.62], 71], w: [[-236.9, 0.32, 102.3], [-239.9, 0.74, 102.65], 44] },
     siback: { t: [[-243.5, 1.78, 105.9], [-238.6, 0.95, 101.9], 60], w: [[-243.0, 1.7, 105.7], [-238.0, 0.95, 101.9], 44], to: { t: [[-243.2, 1.7, 106.2], [-238.6, 0.95, 101.9], 57], w: [[-242.7, 1.62, 106.0], [-238.0, 0.95, 102.0], 41] }, sec: 30 },
-    sislip: { t: [[-240.0, 1.66, 99.3], [-236.9, 1.0, 102.75], 56], w: [[-239.7, 1.62, 99.4], [-236.3, 1.0, 102.5], 38] },
+    sislip: { t: [[-238.75, 1.62, 104.75], [-236.6, 1.0, 102.35], 52], w: [[-238.6, 1.5, 104.5], [-236.4, 1.05, 102.3], 40] },
     sialong: { t: [[-238.5, 1.34, 100.2], [-240.35, 0.98, 102.62], 56], w: [[-238.7, 1.28, 100.5], [-240.3, 1.0, 102.5], 40], to: { t: [[-238.6, 1.32, 100.35], [-240.35, 0.98, 102.62], 53], w: [[-238.75, 1.26, 100.65], [-240.3, 1.0, 102.5], 37] }, sec: 24 },
     sihand: { t: [[-237.9, 1.25, 102.65], [-240.3, 0.95, 102.26], 60], w: [[-238.75, 1.2, 102.7], [-240.3, 0.90, 102.27], 37] },
     sishoe: { t: [[-238.30, 0.30, 104.15], [-239.95, 0.46, 102.95], 50], w: [[-238.35, 0.27, 104.15], [-239.9, 0.44, 102.85], 40] },
@@ -93,7 +93,7 @@ const SEE = {
     bird: () => { const S = N().si; S.bird.come([[-237.6, 104.0], [-238.5, 103.75], [-238.9, 103.3], [-238.75, 102.6]]); B.shot("sibird"); cue("park.bird", () => { }); for (const f of [N().M, N().L, N().her]) f.look(S.bird.g); },
     birdon: () => { const S = N().si; S.bird.come([[-239.2, 102.2], [-238.7, 100.6], [-239.1, 98.6]]); },
     /** Tap: it's written. Under the wiper, and she goes on to the next one. */
-    slip: () => { const n = N(), S = n.si, m = n.malka; if (!m || S.slip || facts().slip) return; if (S.t < 62) B.shot("sislip"); const o = S.slip = m.tear ? m.tear() : P.box(0.09, 0.002, 0.15, "#f3d5d0"); m.pose("stand", 0.4); m.socket("handR").add(o); B.go(m, [[-237.05, 103.2]], 0.9, [PK.row, PK.car + 0.8]).then(() => { o.removeFromParent(); S.slip = null; K.slip(true); return B.wait(1.4); }).then(() => { if (N() === n) B.go(m, [[-237.2, 106.5], [-237.6, 112], [-237.6, 126]], 1.0).then(() => { m.obj.visible = false; }); }); },
+    slip: () => { const n = N(), S = n.si, m = n.malka; if (!m || S.slip || facts().slip) return; if (S.t < 62) B.shot("sislip"); const o = S.slip = m.tear ? m.tear() : P.box(0.09, 0.002, 0.15, "#f3d5d0"); m.pose("stand", 0.4); m.socket("handR").add(o); o.position.set(0, -0.13, 0.03); if (S.t < 62) B.stand(m, [-237.05, 104.6], [-237.0, 102.5]); B.go(m, [[-237.0, 102.5]], 0.9, [PK.row, PK.car + 0.75]).then(() => { m.pose("slip", 0.5); return B.wait(0.9); }).then(() => { if (N() !== n) return; o.removeFromParent(); S.slip = null; K.slip(true); return B.wait(1.0); }).then(() => { if (N() !== n) return; m.pose("stand", 0.4); B.go(m, [[-237.2, 106.5], [-237.6, 112], [-237.6, 126]], 1.0).then(() => { m.obj.visible = false; }); }); },
     bus: () => { const n = N(); if (!n.si.bus) busBy(n); cue("drive.bus", () => { }); },
     horses: () => { const n = N(); B.shot("siback"); eye(n.M, K.V(-246, 1.0, 96, new V3()), 5); },
     /** The bag is open; she holds one out. */
@@ -145,7 +145,7 @@ export const COND = { sistays: () => { const n = N(), up = !!(n && n.si && n.si.
 for (const t of MARK) { COND["si" + t] = past(t); COND["sipast" + t] = () => past(t)() || !!N() && !!N().si && N().si.past >= t; }
 /** One stretch of the five minutes: it begins at second t; whoever had got up in between doesn't hear it again. */
 const at = (t, next, steps) => ["if", "sipast" + next, [], [["until", "si" + t], ["do", "sisaid", next], ...steps]], see = (k, ...a) => ["go", "sisee", k, ...a];
-const MIN12 = [at(0, 7, [see("over"), "moveover"]), at(7, 21, [see("row"), "writingit"]), at(21, 36, [see("bird"), 3.2, "mypigeon", 0.4, "apigeon", 1.4, "everyday", 0.3, "knowsbread"]), at(36, 62, [see("off"), see("birdon"), see("row"), 5, see("slip"), 9.5, see("row")]),
+const MIN12 = [at(0, 7, [see("over"), "moveover"]), at(7, 21, [see("row"), "writingit"]), at(21, 36, [see("bird"), 3.2, "mypigeon", 0.4, "apigeon", 1.4, "everyday", 0.3, "knowsbread"]), at(36, 62, [see("off"), see("birdon"), see("row"), 5, see("slip"), 8.5, see("row")]),
     at(62, 90, [see("horses"), 1.2, "horses", 0.4, "neverhorses", 1.0, "bucket", 5.5, "brownone", 1.4, "weresix"]), at(90, 104, [see("off")]), at(104, 122, [see("row"), see("bus")])];
 const MIN35 = [at(122, 146, [see("thin"), 0.8, "gotthin", 1.0, see("them"), "knoweachother", 0.7, "everybodythin", 1.6, "notthin", 2.0, see("off")]), at(146, 183, [see("back"), 14, see("row")]), at(183, 216, [see("candy"), 0.8, "takecandy", 0.3, "whatkind", 0.5, "honeykind", see("takes")]), at(216, 240, [see("shoe"), 5.4, "neverdoes", 0.5, "hascrumbs", 2.5, see("off")]), at(240, 297, [see("long")]),
     ["until", "si297"], see("done"), 0.6, "isthatfive", 0.4, "thatsfive", 1.4, "thoughtlonger", 1.2, see("ends"), 1.6];
