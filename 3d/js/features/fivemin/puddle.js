@@ -146,7 +146,7 @@ function tick(dt) {
     // the one high, slow splash: there's a whole piece of the street standing in it, with FISH over the door
     if (!T.waved && today && !T.dry && W_.x > -143 && v > 4) { T.waved = 1; hear("puddle.high", 0.4); for (let i = 0; i < 30; i++) { const k = i / 29, e = Math.sin(Math.PI * (0.14 + 0.72 * k)); T.wave.throw_(1, W_.x + 6 + k * 3, W_.z + 0.5 + k * (T.tall ? 3.4 : 6.5), 0.62, 0.1, 7.4 * (0.35 + 0.65 * e) * (0.92 + 0.16 * hash(i, 5)), t + k * 0.35, 0.3); } T.wave.last = t + 0.35; T.wave.end(1, t + 0.36); }
     if (!T.dry && ctx.traffic && ctx.traffic.cars.length > (T.bus ? 1 : 0)) for (const q of [...ctx.traffic.cars]) if (q !== T.bus) ctx.traffic.remove(q);
-    moving(dt); trams(dt); idle(dt); side.tick(dt); T.w.u.flood.value = O.go && O.go.way === "in" ? ease(cl(O.go.t / 0.3)) : O.side === "between" ? 1 : lerp(T.w.u.flood.value, 0, 1 - Math.exp(-dt * 3)); T.w.u.stir.value = O.stir; T.w.mesh.visible = O.side !== "old" && T.k > 0.01; if (T.dry) dry.tick(dt); T.ears.update({ t, k: cl(v / 13), wet: O.go ? 0.6 : today ? (T.in0 ? 0.5 : 0) + (T.in1 ? 0.5 : 0) : T.M.at(W_.x - O.off, W_.z) > 0.6 ? 0.45 : 0 }); if (T.W.mirel && !T.W.mirel.knitted) knit(T.W.mirel);
+    moving(dt); trams(dt); bus(dt); idle(dt); side.tick(dt); T.w.u.flood.value = O.go && O.go.way === "in" ? ease(cl(O.go.t / 0.3)) : O.side === "between" ? 1 : lerp(T.w.u.flood.value, 0, 1 - Math.exp(-dt * 3)); T.w.u.stir.value = O.stir; T.w.mesh.visible = O.side !== "old" && T.k > 0.01; if (T.dry) dry.tick(dt); T.ears.update({ t, k: cl(v / 13), wet: O.go ? 0.6 : today ? (T.in0 ? 0.5 : 0) + (T.in1 ? 0.5 : 0) : T.M.at(W_.x - O.off, W_.z) > 0.6 ? 0.45 : 0 }); if (T.W.mirel && !T.W.mirel.knitted) knit(T.W.mirel);
     T.lulu.steer = c.steerVal || 0; T.lulu.look(null); T.lulu.update(dt, { sit: true, talk: T.W.says === "lulu", wind: v * 0.4 });
 }
 const ringAt = (x, z, k) => T.w.u.ring.value[T.ring++ % WET.rings].set(x, z, T.t, k);
@@ -200,11 +200,19 @@ hook("prerender", (dt, cam) => {
 export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.bus) busOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
 
 // ── the bus ── (whoever keeps out of the water gets it from the side)
-function busOn() { if (T.bus || !ctx.traffic) return; const st = T.st, w = T.w_, dir = T.u.x * st.ux + T.u.z * st.uz > 0 ? 1 : -1, p = toLocal(ctx.car.pos.x, ctx.car.pos.z, {}), c = streetCoords(st, p.x, p.z, {}); let b = null; try { b = ctx.traffic.add("town_citybus", st.base + c.along - dir * 42, -dir * 1.9, dir, 15, { ai: (dt, car) => { car.speed = 15; }, keep: true, noNearMiss: true, data: { streetsHold: true } }); } catch (e) { console.error("[story] bus", e); } T.bus = b; T.busT = T.t; }
+function busOn() {
+    if (T.bus || !ctx.traffic) return; T.busT = T.t; T.bx = T.w_.x - 40; T.bw = 0; try { T.bus = ctx.traffic.add("town_citybus", ctx.car.s, 0, 1, 14, { ai: () => {}, keep: true, noNearMiss: true, data: { streetsHold: true } }); T.bus.free = true; } catch (e) { console.error("[story] bus", e); }
+}
+/** The town's own traffic stands still in here, so the story drives it: past her on the left, fast, and all the water in the street goes over the two of them. */
+function bus(dt) {
+    const b = T.bus; if (!b) return; const v = 14; T.bx += v * dt; if (T.bx > T.w_.x + 90) return busOff(T); const p = _bv.set(T.bx - 5, 0, -1.9).applyMatrix4(T.here.matrixWorld), x = p.x, z = p.z, u = _bv.set(1, 0, 0).transformDirection(T.here.matrixWorld); Object.assign(b, { x, z, h: Math.atan2(u.x, u.z), speed: v }); b.obj.visible = true; ctx.traffic.place(b, dt);
+    if (side.now().side !== "today") return; if (T.bx > T.w_.x - 9 && !T.busHear) { T.busHear = 1; hear("puddle.high", -0.7); }
+    for (T.bw += v * dt; T.bw > 0.5; T.bw -= 0.5) if (T.bx > T.w_.x - 24 && T.bx < T.w_.x + 14) { const n = hash(Math.floor(T.t * 40), 7); T.wave.throw_(1, T.bx - T.bw, -0.55, 0.25, 0.97, 4.6 * (0.8 + 0.4 * n), T.t, 0.3); }
+}
 function busOff(t) { if (t.bus && ctx.traffic.cars.includes(t.bus)) ctx.traffic.remove(t.bus); t.bus = null; }
-function busBy() { const b = T.bus, p = b ? toLocal(b.x, b.z, {}) : null; return !b || T.t - T.busT > 6 || (p.x - T.P0.x) * T.u.x + (p.z - T.P0.z) * T.u.z > T.w_.x + 1; }
+const busBy = () => !T.bus || T.t - T.busT > 6 || T.bx > T.w_.x + 3;
 
-const O_ = () => side.now();
+const _bv = new THREE.Vector3(), O_ = () => side.now();
 export const COND = { pdbakery: () => !!T && T.w_.x > -100, pdnear: () => !!T && T.w_.x > -71, pdset: () => !!T && !T.move, pdcar: () => !!T && T.w_.x > -30, pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x + 3),
     /** Over the edge: she's in the water, moving, and the trolley is far ahead. Whoever won't: the bus. */
     pdedge: () => { if (!T || !T.tramGone) return false; if (ctx.car.speed > 3 && Math.abs(T.w_.a) < 0.5 && T.k > 0.9 && T.M.at(T.w_.x + 3, T.w_.z) > 0.5) return true; if (T.t - T.tramGone > 9 && T.k > 0.9 && Math.abs(T.w_.z) < 5) { busOn(); if (T.t - T.tramGone > 10 && busBy()) { T.splashed = 1; return true; } } return false; },

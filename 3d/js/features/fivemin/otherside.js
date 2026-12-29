@@ -139,8 +139,8 @@ hook("prerender", (dt, cam) => {
     }
     O.sky.mesh.position.setFromMatrixPosition(cam.matrixWorld); O.sky.mesh.rotation.set(O.side === "between" ? PI : 0, 0, 0); O.sky.u.t.value = O.g.u.t.value = T.t; O.sky.u.low.value = O.side === "old" ? 1 : 0;
 }, 40);
-/** Which of the two she's on, right now, in the picture. */
-export const under = () => !!O && (O.side === "old" || O.side === "between" && Math.cos(O.th) < 0);
+/** Which of the two she's on, right now, in the picture. (Tipping, it's the eye that counts: it goes through the road before the car is halfway round.) */
+export const under = () => !!O && (O.side === "old" || O.side === "between" && !!O.below);
 /** How the light is where she is: today cool (puddle.js does that), over there a low warm sun. */
 function light() {
     const L = ctx.lights; if (!L || !under()) return; const s = O.side === "old" ? 1 : -1; O.lit = [L.sun.position.clone(), L.hemi.position.clone(), L.hemi.groundColor.clone(), L.sun.color.clone()];
@@ -162,6 +162,6 @@ function today(cam, size, fine) {
 /** Called by puddle.js right before the draw. → true: it has made the picture for the water itself */
 export function draw(cam, size, fine) {
     if (!O || !O.root.visible) return false; const u = O.g.u, T = O.T; u.stir.value = O.stir * 3; u.dry.value = tall() ? 0.05 : 0; O.root.updateWorldMatrix(true, true); u.eye.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_m.copy(O.root.matrixWorld).invert()); u.car.value.set(T.w_.x - O.off, T.w_.z, T.w_.fx, T.w_.fz);
-    const me = under(); if (me) today(cam, size, fine); light(); if (O.side === "old") for (const o of ctx.scene.children) if (o.visible && !keep(o)) { O.hid.push(o); o.visible = false; } return me;
+    O.below = cam.matrixWorld.elements[13] < T.here.matrixWorld.elements[13] + SIDE.y; const me = under(); if (me) T.sh.mesh.visible = T.wave.mesh.visible = false; if (me) today(cam, size, fine); light(); if (O.side === "old") for (const o of ctx.scene.children) if (o.visible && !keep(o)) { O.hid.push(o); o.visible = false; } return me;
 }
 export function dispose() { if (!O) return; undo(); const o = O; O = null; if (o.folk) o.folk.dispose(); if (o.over_) o.over_.dispose(); o.g.mesh.geometry.dispose(); o.g.mesh.material.dispose(); o.sky.mesh.removeFromParent(); o.sky.mesh.geometry.dispose(); o.sky.mesh.material.dispose(); o.root.removeFromParent(); if (o.rt) o.rt.dispose(); }
