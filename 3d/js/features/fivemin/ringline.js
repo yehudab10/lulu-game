@@ -62,7 +62,7 @@ export class Line {
         while (this.asked.length && head - (R + 1) * gap - 0.12 >= this.asked[0].s) { const d = this.asked.shift(); d.in = true; d.q = R; d.t = 0; O.splice(R, 0, d); }
         const p = this._p || (this._p = {}); for (let i = 0; i < O.length; i++) {
             const d = O[i], was = d.q; if (d.q < i) d.q = Math.min(i, d.q + Math.min(0.9 * v / gap, Math.max(4.4, (i - d.q) * 1.1)) * dt); else d.q = Math.max(i, d.q - 2.5 * dt); d.v = Math.max(0.6, v - (dt ? (d.q - was) * gap / dt : 0)); const s = head - (d.q + 1) * gap - 0.12; d.s = s; this.lift(i + 1, d); d.t += dt; if (s < 0) { d.on = 0; d.out = true; continue; } d.out = false; thread.at(s, p);
-            if (d.spot && d.t < 0.55) { const e = ease(d.t / 0.55), S0 = d.spot; if (Math.hypot(S0.x - p.x, S0.z - p.z) > 9) { d.t = 9; } else { d.x = lerp(S0.x, p.x, e); d.y = lerp(S0.y, p.y, e); d.z = lerp(S0.z, p.z, e); d.h = S0.h + wrap(p.h - S0.h) * Math.min(1, e * 1.8); d.on = e > 0.75 ? 1 : 0; continue; } } d.x = p.x; d.y = p.y; d.z = p.z; d.h = p.h; d.on = 1;
+            if (d.spot && d.t < 0.55) { const e = ease(d.t / 0.55), S0 = d.spot; if (Math.hypot(S0.x - p.x, S0.z - p.z) > 12) { d.t = 9; } else { d.x = lerp(S0.x, p.x, e); d.y = lerp(S0.y, p.y, e); d.z = lerp(S0.z, p.z, e); d.h = S0.h + wrap(p.h - S0.h) * Math.min(1, e * 1.8); d.on = e > 0.75 ? 1 : 0; continue; } } d.x = p.x; d.y = p.y; d.z = p.z; d.h = p.h; d.on = 1;
         }
     }
     /** Where hands meet: between one and the next, up and down with the beat, high when the ripple comes by. The faces: each holds on to both. */

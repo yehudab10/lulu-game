@@ -75,7 +75,7 @@ function steer(dt) {
     GATE.shut = !N.roofs && !N.far; if (N.view && Math.hypot(input.moveX || 0, input.moveY || 0) < 0.25) N.view.fresh = true;
     if (N.gone && !N.mir && N.p.z < -43 && N.idle < GO.idle) { N.gone = false; N.north = 0; N.u = M.lamp; }          // (or not, after all)
     const p = N.p, x = input.moveX || 0, y = -(input.moveY || 0), l = Math.min(1, Math.hypot(x, y)); if (l > 0.25 && (!N.view || N.view.free) && !N.snail) N.idle = 0; else N.idle += dt; if (N.lost > 0) { N.lost -= dt; N.idle = 9; }
-    if (N.snail) return wind(dt); if (!N.roofs && p.y > 5 && p.x < -150) N.roofs = true; if (!N.far) where(p); else { const a = along(p.x, p.z, N.u, 9); if (a.d > 9) { let b = null; for (let s = M.cut + 1; s < LONG; s += 2) { const q = wayAt(s, {}), d = Math.hypot(q.x - p.x, q.z - p.z); if (!b || d < b.d) b = { s, d }; } N.u = b.s; } else N.u = Math.max(a.s, N.u - (N.idle < 1 ? 9 : 0)); }
+    if (N.snail) return wind(dt); if (!N.roofs && p.y > 5 && p.x < -150) N.roofs = true; if (!N.far) where(p); else { const a = along(p.x, p.z, N.u, 9); if (a.d > 9) { let b = null; for (let s = M.cut + 1; s < LONG; s += 2) { const q = wayAt(s, {}), d = Math.hypot(q.x - p.x, q.z - p.z); if (!b || d < b.d) b = { s, d }; } N.u = b.s; } else N.u = Math.max(a.s, N.u - (N.idle < 1 ? 9 : 0)); if (p.z > -66) N.u = Math.max(N.u, M.side + 7); }          // (out on the avenue again: never back behind the houses)
     N.side = Math.abs(x) > 0.8 && Math.abs(y) < 0.4 && flat(p) ? Math.min(2, (N.side || 0) + dt * 1.2) : Math.max(0, (N.side || 0) - dt * 2);
     { const s0 = N.far ? 1e9 : M.cut - 0.3, a = wayAt(Math.min(s0 - 6, N.u + 1), {}), b = wayAt(Math.min(s0, N.u + 13), {}); N.on = Math.atan2(b.x - a.x, b.z - a.z); if (N.gone) { const q = mall({ x: N.p.x, z: N.p.z + 6 }); N.on = Math.atan2(q[0] - N.p.x, q[1] - N.p.z); } }
     // up the mall?
@@ -118,7 +118,7 @@ function hop() {
 const stamp = (v = 1) => { if (!hear("ring.stamp", v)) { tone(62, 0.24, "sine", 0.42 * v, 34); noise(0.14, 0.20 * v, 900); noise(0.05, 0.16 * v, 2600, 0.02); } };
 /** Hands held out at the kerb: clapped in passing, a note of the tune each, on the next half beat. */
 function fives(dt) {
-    N.comboT += dt; const p = N.p, s = N.u, d = N.snail ? null : N.line.reach(p, s, GO.reach + 4.2 * cl(((N.dry = (N.dry || 0) + dt) - 3.5) / 4));          // (whoever keeps to the middle of the road: then they come and get her)
+    N.comboT += dt; const p = N.p, s = N.u, d = N.snail ? null : N.line.reach(p, s, GO.reach + 7 * cl(((N.dry = (N.dry || 0) + dt) - 2.5) / 4.5));          // (whoever keeps to the middle of the road: then they come and get her)
     if (d) { news("hand"); N.combo = N.comboT < 1.3 ? N.combo + 1 : 0; N.comboT = 0; N.five = 0.22; const wait = N.band.next(0.5) % (BEAT / 2); if (!hear("ring.hand", N.combo, wait)) { noise(0.04, 0.11, 1900, wait); tone(hz(SCALE[N.combo % SCALE.length] + 12), 0.14, "triangle", 0.10, 0, wait); } rumble(0.1, 0.35, 35); } N.near = N.line.near(p, s); if (N.line.order.length !== N.n0) { N.n0 = N.line.order.length; hands(); }
 }
 /** WITH HER ALONG: she has Lulu's hand. Every street she gets a little lighter; on the roofs it's she who pulls. At the lamp post she says it once, and if nobody listens she lets go and walks up the mall by herself. Then everybody goes after her. */
