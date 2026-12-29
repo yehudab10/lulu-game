@@ -1,5 +1,5 @@
 """python 3d/blender/fivemin/make.py mirel bubbe …   -> 3d/assets/fivemin/<name>.glb (needs `pip install bpy`: the light in the corners, and 3d/blender/blend/fivemin.blend with --blend)"""
-import importlib, os, sys
+import copy, importlib, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.normpath(os.path.join(HERE, "..", "..", "assets", "fivemin"))
 import bpy, numpy as np, kit
 ALL = ["mirel", "bubbe", "lulu", "ima", "dina", "fraidy", "leibish", "bathrobe", "neighbors", "mirel62", "ettie62", "fraidy62", "leibish62", "hatter", "passers", "benchbubby", "hydrant", "coats", "malka", "bride", "aunt", "knee", "guests", "men", "getz"]
@@ -9,7 +9,9 @@ for n in [a for a in sys.argv[1:] if not a.startswith("-")] or ALL:
     if isinstance(got, dict):          # (things: without bones)
         for k, q in got.items(): kit.shade([q], lambda p: {"all"}, far=getattr(M, "FAR", .32)); kit.still(os.path.join(OUT, f"{k}.glb"), "Five" + k.capitalize(), q)
         continue
-    J, face, body, groups, ex = got; kit.shade([face, body], groups, also=getattr(M, "ALSO", ())); print("hidden:", kit.lean(face, ["all"]), kit.lean(body, ["hair", "hairB", "sheitel", "bouncy", "avigail"])); o = np.argsort(body.P, kind="stable"); body.T, body.P = body.T[o], body.P[o]          # (the parts one after the other: people.js chooses by range)
+    J, face, body, groups, ex = got; faces = face if isinstance(face, list) else [face]; other = [(q, copy.deepcopy(body)) for q in faces[1:]]; kit.shade([faces[0], body], groups, also=getattr(M, "ALSO", ()))
+    for q, b in other: kit.shade([q, b], groups, also=getattr(M, "ALSO", ())); body.vis = np.maximum(body.vis, b.vis)          # (each face under the same hair)
+    print("hidden:", *(kit.lean(q, ["all"]) for q in faces), kit.lean(body, ["hair", "hairB", "sheitel", "bouncy", "avigail"])); o = np.argsort(body.P, kind="stable"); body.T, body.P = body.T[o], body.P[o]          # (the parts one after the other: people.js chooses by range)
     parts, i = {}, 0
     for p in sorted(set(body.P)): c = int((body.P == p).sum()); parts[p] = [i * 3, c * 3]; i += c
     ex["parts"] = parts; print({k: v[1] // 3 for k, v in parts.items()}); kit.write(os.path.join(OUT, f"{n}.glb"), "Five" + n.capitalize(), kit.skeleton(J, getattr(M, "BONES", ())), face, body, ex)
