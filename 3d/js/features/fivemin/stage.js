@@ -12,6 +12,7 @@ import * as P from "./props.js";
 import { tower, enterTower, down } from "./tower.js";
 import { makeRoad, GUST } from "./nightroad.js";
 import * as day from "./day.js";
+import * as night from "./night.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 19180, tree: 19640 };
@@ -110,17 +111,17 @@ function place(f) {
 const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson"]); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** A beat out of nothing: where, which sky, who and what. */
 export async function setup(f) {
-    const mine = W.run; await cast(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
+    const mine = W.run; await cast(); if (f.set) await night.need(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
     clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f;
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
-    sky(W.night); W.stop = W.saw185 = W.saw95 = 0; if (W.night && !f.tower) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" ? "none" : f.mirel || "none", f.mirelAt || {});
-    if (f.tower) enterTower(f.tower, W);
+    sky(W.night); W.stop = W.saw185 = W.saw95 = 0; if (W.night && !f.tower && !f.set) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" ? "none" : f.mirel || "none", f.mirelAt || {});
+    if (f.tower) enterTower(f.tower, W); if (f.set) night.enter(f.set);
     if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); } else { A.setMusic(null); fade(0, 1.1); }
 }
 
 // ── questions ──
 export const COND = {
-    ...day.COND,
+    ...day.COND, ...night.COND,
     moved: () => ctx.car.speed > 4, dark: () => W.t > 0 && ctx.car.s < AT.start - 420,
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
@@ -134,7 +135,7 @@ export const cond = n => { const f = COND[n]; if (!f) throw new Error("no condit
 
 // ── deeds ──
 export const ACT = {
-    ...day.ACT,
+    ...day.ACT, ...night.ACT,
     /** Into the sun, all gold; then black. */
     gold: async () => { day.finish(); await fade(0, 1.4); await fade(1, 2.0, "#ffd58a"); await fade(1, 0.7, "#000"); },
     flash: () => { if (W.road) W.road.strike(0.35, 0.6, 0.9); },
