@@ -60,6 +60,8 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 
 - **`story.md` is accepted**, both endings too. The paper in chapter 4 is 37 numbered tickets without names (not signatures). No street trail ends in a double coin; East 15th has nine, the ninth on Bubbe's step. The lamp one keeps: if she drove out, a lamp from the tower; if she stopped, the small one from Mirel's window, which still burns.
 
+- **`engine.md` is accepted:** Story Mode is a page of its own (`3d/storymode.html`) on the same engine, map, car and Lulu, loading only the features it names, with its own save. The regular game keeps one door to it (the title button, the things earned). A hundred cars are lights; water lies only on the stretch she drives; the bulb is chapter 1's one big hands game. On the night of chapter 1 a fallen tree blocks the long way, not water.
+
 ## How we work
 
 Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in this folder, one writer per page:
