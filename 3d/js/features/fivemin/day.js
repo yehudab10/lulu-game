@@ -48,7 +48,7 @@ function laundry() {
     const g = new THREE.Group(), a = road().point(DAY.light - 24, 23, {}), wood = P.M("#8a6a48"); g.position.set(a.x, 0, a.z); g.rotation.y = a.h - 0.35; g.scale.setScalar(1.4); for (const x of [-4.2, 4.2]) g.add(P.cyl(0.07, 0.09, 2.9, wood, x, 1.45, 0, 8)); g.add(P.box(8.4, 0.03, 0.03, "#e8e2d2", 0, 2.72, 0));
     const big = cloth(4.4, 2.1, (c, w, h) => { c.fillStyle = "#fbf7ee"; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(196,58,48,.55)"; for (let i = 0; i < 16; i += 2) { c.fillRect(i * w / 16, 0, w / 16, h); c.fillRect(0, i * w / 16, w, w / 16); } }), small = cloth(1.3, 1.5, (c, w, h) => { c.fillStyle = "#f4f0e2"; c.fillRect(0, 0, w, h); c.fillStyle = "#3f7fb5"; for (const y of [0.1, 0.16, 0.8, 0.86]) c.fillRect(0, y * h, w, h * 0.035); });
     big.position.set(-1.3, 2.7, 0); small.position.set(2.3, 2.7, 0); g.add(big, small); g.cloths = [big, small];
-    const who = g.who = P.mirel(); who.obj.position.set(0.5, 0, 0.75); who.obj.rotation.y = Math.PI; who.obj.scale.setScalar(0.85); g.add(who.obj); return g;
+    const who = g.who = P.mirel(); who.obj.position.set(0.5, 0, 0.75); who.obj.rotation.y = Math.PI;  g.add(who.obj); return g;
 }
 function dina() {
     const p = spawnPerson("dinaPerson"), g = new THREE.Group(); g.add(p.obj); p.obj.position.y = -0.34; const dish = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: "#dbe9ee", roughness: 0.15, transparent: true, opacity: 0.75 }); for (const [w, h, d, x, y, z] of [[0.4, 0.02, 0.27, 0, 0, 0], [0.4, 0.08, 0.015, 0, 0.04, 0.13], [0.4, 0.08, 0.015, 0, 0.04, -0.13], [0.015, 0.08, 0.27, 0.2, 0.04, 0], [0.015, 0.08, 0.27, -0.2, 0.04, 0]]) dish.add(P.box(w, h, d, glass, x, y, z)); g.add(dish); dish.position.set(0, 0.3, 0.36);

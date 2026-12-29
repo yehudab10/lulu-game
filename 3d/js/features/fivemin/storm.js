@@ -90,15 +90,18 @@ col=mix(col,vec3(.03,.045,.075)+uFlash*vec3(.14,.19,.36),smoothstep(140.,410.,d)
 
     // ── land: a tongue of grass and rock, the wet road ──
     const land = new THREE.PlaneGeometry(460, 190, 92, 38); land.rotateX(-Math.PI / 2); land.translate(0, 0, 88);
+    // (flat wherever somebody walks: from the tower to the car, and out to the road)
     { const p = land.attributes.position, c = new Float32Array(p.count * 3), A = new THREE.Color(), G1 = new THREE.Color("#2f4030"), G2 = new THREE.Color("#4e5340"), SA = new THREE.Color("#6d6654");
         for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), n = Math.sin(x * 0.31 + z * 0.17) * Math.sin(x * 0.11 - z * 0.23), shore = z < 6 ? Math.sin(x * 0.07) * 2 + Math.sin(x * 0.23) * 0.9 : 0; if (z < 6) p.setZ(i, z + shore + (Math.abs(x) < 26 ? 0 : 5));
-            p.setY(i, z < -4 ? -4 : z > 30 && z < 50 ? 0 : z > 52 ? Math.max(0, n) * (z - 50) * 0.04 : n * 0.12); A.copy(G1).lerp(z < 4 ? SA : G2, z < 4 ? 0.8 : 0.5 + n * 0.5).toArray(c, i * 3); }
+            p.setY(i, z < -4 ? -4 : z > 30 && z < 50 ? 0 : z > 52 ? Math.max(0, n) * (z - 50) * 0.04 : n * 0.12 * Math.min(1, Math.max(0, (Math.abs(x) - 34) / 14))); A.copy(G1).lerp(z < 4 ? SA : G2, z < 4 ? 0.8 : 0.5 + n * 0.5).toArray(c, i * 3); }
         land.setAttribute("color", new THREE.BufferAttribute(c, 3)); land.computeVertexNormals(); }
     add(new THREE.Mesh(land, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }))).receiveShadow = true;
     { const flat = (m, x, z, l, wd, y) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(l, wd), m); q.rotation.x = -Math.PI / 2; q.position.set(x, y, z); q.receiveShadow = true; add(q); }, w = P.M("#c9ccd2", { roughness: 0.5 }), y = P.M("#c79a2e", { roughness: 0.5 });
         flat(new THREE.MeshStandardMaterial({ color: "#23262d", roughness: 0.34, metalness: 0.1 }), 0, 40, 460, 15.6, 0.05); flat(w, 0, 32.7, 460, 0.16, 0.07); flat(w, 0, 47.3, 460, 0.16, 0.07); flat(y, 0, 39.85, 460, 0.12, 0.07); flat(y, 0, 40.15, 460, 0.12, 0.07); for (let i = -7; i < 8; i++) { flat(w, i * 12, 36.3, 3, 0.14, 0.07); flat(w, i * 12, 43.7, 3, 0.14, 0.07); } }
     const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), P.M("#565b66", { roughness: 0.45, flatShading: true }), 90);
-    { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let n = 0; for (let i = 0; i < 90; i++) { const near = i < 34, a = i * 2.4, r = 4.6 + (i * 37 % 11) * 0.42, x = near ? Math.cos(a) * r : (i - 62) * 3.3 + (i * 17 % 5), z = near ? Math.sin(a) * r - 1.4 : -3.6 + (i * 13 % 7) * 0.5 + (Math.abs(x) < 26 ? 0 : 5), s = near ? 0.7 + (i * 29 % 10) * 0.12 : 1.1 + (i * 31 % 10) * 0.17; if (near && Math.hypot(x, z) < 4.2) continue; m.compose(new THREE.Vector3(x, -0.35, z), q.setFromEuler(e.set(i, i * 2, i * 3)), new THREE.Vector3(s * 1.2, s * (near ? 0.75 : 1), s)); rocks.setMatrixAt(n++, m); } rocks.count = n; }
+    // (none where somebody walks from the tower to whoever waits down there)
+    const clear = (x, z) => [DIM.her, DIM.out].some(([a, b]) => { const n = Math.hypot(a, b), u = (x * a + z * b) / n; return u > 0 && Math.abs(x * b - z * a) / n < 3.2; });
+    { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let n = 0; for (let i = 0; i < 90; i++) { const near = i < 34, a = i * 2.4, r = 4.6 + (i * 37 % 11) * 0.42, x = near ? Math.cos(a) * r : (i - 62) * 3.3 + (i * 17 % 5), z = near ? Math.sin(a) * r - 1.4 : -3.6 + (i * 13 % 7) * 0.5 + (Math.abs(x) < 26 ? 0 : 5), s = near ? 0.7 + (i * 29 % 10) * 0.12 : 1.1 + (i * 31 % 10) * 0.17; if (near && (Math.hypot(x, z) < 4.2 || clear(x, z))) continue; m.compose(new THREE.Vector3(x, -0.35, z), q.setFromEuler(e.set(i, i * 2, i * 3)), new THREE.Vector3(s * 1.2, s * (near ? 0.75 : 1), s)); rocks.setMatrixAt(n++, m); } rocks.count = n; }
     rocks.castShadow = rocks.receiveShadow = true; rocks.frustumCulled = false; add(rocks);
 
     // ── the road round the bay: a bank of stones, the tree across it, a minivan that has been standing in the dark ──

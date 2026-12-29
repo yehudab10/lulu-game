@@ -53,7 +53,7 @@ function loadOff() { if (W.load) { W.load.removeFromParent(); W.load = null; } }
 export function mirelTo(where, o = {}) {
     if (where === "none") { if (W.mirel) { W.mirel.obj.removeFromParent(); if (ctx.car.attached && ctx.car.attached.passenger === W.seat) ctx.car.attach("passenger", null); } W.mode = "none"; return; }
     const m = W.mirel || (W.mirel = P.mirel()), ob = m.obj; ob.removeFromParent(); if (ctx.car.attached && ctx.car.attached.passenger === W.seat) ctx.car.attach("passenger", null);
-    W.mode = where; m.pose5(where === "car");
+    W.mode = where; m.look(null); m.pose5(where === "car");
     if (where === "car") { W.seat = W.seat || new THREE.Group(); W.seat.add(ob); ob.position.set(0, -0.33, 0.02); ob.rotation.set(0, 0, 0); ctx.car.attach("passenger", W.seat); return; }
     scene().add(ob); const p = o.at || at(o.s || AT.walk, o.d != null ? o.d : -8.7); ob.position.set(p.x, 0.03, p.z); ob.rotation.set(0, o.h != null ? o.h : hAt(AT.walk), 0); W.ms = o.s || AT.walk;
 }
@@ -66,7 +66,7 @@ function mirelTick(dt) {
         m.update(dt, { walk: 1.35 }); if (d < 0.06) { W.path.shift(); if (!W.path.length) { const f = W.then; W.mode = "wait"; if (f) f(); } } return;
     }
     if (W.mode === "car") { const wipe = W.wipe > 0; if (wipe) W.wipe -= dt; m.update(dt, { sit: true, talk: me, point: false }); if (wipe && !W.wiped) { W.wiped = true; m.act("wipe"); } if (!wipe) W.wiped = false; return; }
-    const h = ctx.car.pos; m.face(h.x, h.z, dt, 4); m.update(dt, { talk: me });
+    const h = ctx.car.pos; m.face(h.x, h.z, dt, 4); m.look(_v.set(h.x, 1.1, h.z)); m.update(dt, { talk: me });
 }
 
 // ── every frame ──
@@ -112,7 +112,7 @@ function place(f) {
     if (f.car) carAt(f.car.s, f.car.d != null ? f.car.d : -1.9, f.car.dir || -1); if (f.day) { const c = ctx.car, v = 26; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; } if (f.park) carAt(AT.park, 12.4);
     setState("playing"); if (ctx.cam) ctx.cam.snap();
 }
-const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson"]); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
+const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson", "fiveMirel"]); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** Scenes that bring a place of their own: from: { set: … } (night.js has several). */
 const SETS = { garage, dish };
 /** A beat out of nothing: where, which sky, who and what. */
