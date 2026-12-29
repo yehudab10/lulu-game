@@ -11,6 +11,7 @@ import * as FOLK from "./people.js";
 import * as K from "./parking.js";
 import * as ASK from "./choice.js";
 import * as CARD from "./card.js";
+import { fetchHome } from "./ears.js";
 import * as COAT from "./coat.js";
 import { cue } from "./night.js";
 import { facts } from "./state.js";
@@ -39,13 +40,13 @@ const SHOT = {
     low: { t: [[-239.2, 0.52, 110.3], [-238.24, 0.8, 102.2], 79], w: [[-239.15, 0.58, 108.0], [-237.9, 0.95, 102.1], 50] },
     rise: { t: [[-240.0, 1.72, 109.0], [-236.75, 1.08, 102.4], 52], w: [[-239.9, 1.72, 108.2], [-236.9, 1.10, 102.6], 34] },
     malka: { t: [[-236.75, 1.50, 103.55], [-237.55, 1.36, 105.75], 46], w: [[-236.75, 1.50, 103.45], [-237.62, 1.36, 105.75], 34] },
-    coat: { t: [[-234.0, 2.0, 100.2], [-236.8, 0.95, 101.7], 54], w: [[-233.7, 1.95, 100.2], [-237.0, 1.0, 101.75], 38], to: { t: [[-234.15, 1.95, 100.3], [-236.8, 0.95, 101.7], 51], w: [[-233.85, 1.9, 100.3], [-237.0, 1.0, 101.75], 36] }, sec: 6 },
+    coat: { t: [[-234.0, 2.3, 101.5], [-236.75, 0.92, 101.85], 54], w: [[-233.7, 2.15, 101.45], [-236.9, 1.0, 101.85], 38], to: { t: [[-234.15, 2.24, 101.5], [-236.75, 0.92, 101.85], 51], w: [[-233.85, 2.1, 101.45], [-236.9, 1.0, 101.85], 36] }, sec: 6 },
     knows: { t: [[-238.35, 1.32, 103.75], [-240.3, 1.08, 102.35], 44], w: [[-238.35, 1.32, 103.75], [-240.3, 1.06, 102.45], 32] },
     over: { t: [[-236.95, 1.62, 100.1], [-240.0, 0.92, 102.85], 54], w: [[-236.7, 1.55, 100.2], [-239.9, 0.95, 102.9], 40], to: { t: [[-237.2, 1.52, 100.4], [-240.1, 0.90, 102.8], 50], w: [[-237.0, 1.48, 100.5], [-240.0, 0.93, 102.85], 37] }, sec: 7 },
-    ask: { t: [[-236.45, 1.78, 105.05], [-239.6, 0.98, 102.95], 58], w: [[-236.2, 1.72, 104.9], [-239.7, 0.98, 102.75], 40] },
+    ask: { t: [[-236.45, 1.78, 105.05], [-239.6, 0.98, 103.16], 58], w: [[-236.75, 1.5, 105.2], [-240.0, 0.98, 102.4], 41] },
     her: { t: [[-238.55, 1.22, 104.25], [-240.36, 1.02, 103.0], 36], w: [[-238.45, 1.22, 104.25], [-240.3, 1.02, 102.85], 27] },
     away: { t: [[-243.7, 1.7, 104.9], [-238.6, 0.85, 102.4], 60], w: [[-243.0, 1.7, 105.7], [-238.0, 0.95, 101.9], 42] },
-    edge: { t: [[-237.0, 1.45, 105.0], [-240.3, 0.92, 102.85], 56], w: [[-236.8, 1.4, 104.7], [-240.3, 0.92, 102.75], 38] },
+    edge: { t: [[-236.8, 1.45, 105.05], [-240.3, 0.92, 103.02], 58], w: [[-236.8, 1.4, 104.7], [-240.3, 0.92, 102.75], 38] },
 };
 /** On to another picture. sec: how long the way there takes (0: a cut). Q: whoever shows it: { shots, pic, cam } */
 export function aim(Q, name, sec = 0) { const S = Q.shots[name]; Q.pic = { S, t: 0, sec, from: sec > 0 && Q.cam ? Q.cam.map(q => q.clone ? q.clone() : q) : null }; Q.name = name; }
@@ -60,7 +61,7 @@ const shot = (name, sec) => aim(N, name, sec), look = (dt, cam) => picture(N, dt
 /** Malka's pad. */
 function pad() { const g = new THREE.Group(); g.add(P.box(0.105, 0.150, 0.014, "#f4efdd"), P.box(0.110, 0.030, 0.018, "#2f3f74", 0, 0.066, 0)); return g; }
 const malka = () => { if (FOLK.malka) return FOLK.malka(); const f = FOLK.neighbor(1); if (f.soaked) f.soaked(false); const p = pad(); p.position.set(0.02, -0.09, 0.05); f.B.handL.add(p); return f; };
-export const need = () => Promise.all([K.need(), COAT.need(), FOLK.ready("mirel", ...(FOLK.malka ? ["malka"] : ["neighbor"]))]);
+export const need = () => Promise.all([K.need(), COAT.need(), fetchHome("bench"), FOLK.ready("mirel", ...(FOLK.malka ? ["malka"] : ["neighbor"]))]);
 /** o: { sky, weather, night, who: { bubby, malka }, mirel: "car" | "bench", parked: the car stands at the hydrant } */
 export function make(W, o = {}) { const p = K.make(W, { ...o, parked: o.parked !== false }); take(o); return p; }
 /** From here on the street is ours. */
@@ -84,8 +85,8 @@ export function company(spot, o = {}) {
     const M = world.mirel || (mirelTo("wait"), world.mirel), her = spot.her; mirelTo("none"); F.knit(M); M.wear({ coat: false, bag: true, bakery: !!o.rain }); M.soaked(!!o.rain); M.pose(o.rain ? "benchRain" : "bench", 0); M.look(null); spot.g.add(M.obj); M.obj.visible = true; M.obj.position.set(AT.seat[0], G, AT.seat[1]); M.obj.rotation.set(0, Math.PI / 2, 0); her.room(true, true); her.obj.visible = o.bubby !== false; let up = 0;
     return { M, bubby(on) { her.obj.visible = !!on; }, wave() { up = 2.4; M.look(ctx.car.obj); if (M.def.poses.benchWave) M.pose("benchWave", 0.3); }, tick(dt) { if (up > 0 && (up -= dt) <= 0) { M.look(null); M.pose(o.rain ? "benchRain" : "bench", 0.5); } M.update(dt, {}); if (her.obj.visible) her.update(dt, {}); }, dispose() { M.wear({ coat: true, bakery: false, bag: true }); M.soaked(false); M.obj.removeFromParent(); } };
 }
-/** Has she come back to the bench: the car stands beside it, or she does. p: { x, z } in the town's metres, v: how fast */
-export const near = (p, v = 0) => Math.hypot(p.x + 236.4, p.z - PK.bench[1]) < 6 && v < 0.8;
+/** Has she come back to the bench: the car stands beside it, on the side road or on the main road over the grass, or she does on foot. p: { x, z } in the town's metres, v: how fast */
+export const near = (p, v = 0) => Math.abs(p.x + 239.1) < 6.6 && Math.abs(p.z - PK.bench[1]) < 6 && v < 0.8;
 
 // ── what they do ──
 /** Mirel on the bench, on her half. */
@@ -97,7 +98,7 @@ function luluIn() { ctx.car.showDriver(true); N.L.go = null; N.edge = false; N.L
 const face = f => f.B.head, door = (k, sec) => { const D = ctx.carDoors, c = ctx.car.model; if (D && D.has(c, -1)) sec ? D.swing(c, -1, k, sec) : D.set(c, -1, k); };
 export const ACT = {
     /** Malka comes along the pavement; the picture gets up off the ground, and there she is. */
-    bcbegin: () => { if (!N) take(); shot("low"); N.name = "low"; },
+    bcbegin: async () => { if (!N) { await need(); if (!K.now()) return; take(); } shot("low"); N.name = "low"; },          // (straight on from 2.6: who comes now has to be fetched first; till then its last picture stands)
     bccard: () => { CARD.show(["3 · A SPOT"], { fade: 0.7, stay: 1.7 }); },
     bcmalka: async () => { const K_ = N.malka = malka(); K_.feel("polite"); stand(K_, AT.malkaIn, AT.malka); K_.update(0, {}); N.M.look(face(K_)); N.L.look(face(K_)); cue("bench.steps", () => { }); const p = go(K_, [AT.malka], 1.75, [-236.2, 101.9]); setTimeout_(1.1, () => shot("rise", 2.4)); await p; K_.look(face(N.M)); },
     bcface: () => shot("malka"),

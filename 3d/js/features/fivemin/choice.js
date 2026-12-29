@@ -18,10 +18,13 @@ function box() {
     document.head.appendChild(st); el = document.createElement("div"); el.id = "smAsk"; document.body.appendChild(el); return el;
 }
 export const asking = () => !!A;
+/** A press counts by now. */
+export const ready = () => !!A && A.t > 0.25;
 /** o.quick: seconds before a press counts (a finger that was still on the gas shouldn't answer) */
 export function ask(list, o = {}) {
     drop(); const b = box(); b.innerHTML = ""; const row = document.createElement("div"); row.className = "row"; b.appendChild(row); last = null; const all = [];
-    const put = (id, text, to, cls) => { const q = document.createElement("button"); q.type = "button"; q.dataset.id = id; q.className = cls || ""; q.textContent = text; q.addEventListener("click", e => { e.preventDefault(); if (A && A.t > 0.25) pick(id); }); to.appendChild(q); all.push({ id, q }); return q; };
+    const put = (id, text, to, cls) => { const q = document.createElement("button"); q.type = "button"; q.dataset.id = id; q.className = cls || ""; q.textContent = text; const press = e => { e.preventDefault(); if (ready()) pick(id); }; q.addEventListener("click", press); q.addEventListener("pointerup", e => { if (e.pointerType === "touch") press(e); });      // (a second finger, while the first is still on the gas, never makes a click)
+         to.appendChild(q); all.push({ id, q }); return q; };
     for (const [id, text, mute] of list) put(id, text, row, mute ? "mute" : ""); const spots = (o.spots || []).map(s => ({ ...s, q: put(s.id, "✋", b, "spot") }));
     return new Promise(res => { A = { all, n: list.length, spots, res, t: 0, i: -1, quick: o.quick ?? 0.5 }; addEventListener("keydown", digit); requestAnimationFrame(() => { if (A) b.classList.add("on"); }); });
 }
