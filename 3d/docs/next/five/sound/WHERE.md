@@ -3,7 +3,7 @@
 `js/features/fivemin/sound.js` holds it all. Put in one line per place; the simple tones and noises that stand there now go out (named in brackets). `X` = `import * as X from "./sound.js"`.
 Nothing here has been heard by its maker. It was measured. If something sounds wrong to you, it is.
 
-**Fetching.** `X.load("day" | "home" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
+**Fetching.** `X.load("day" | "home" | "block" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
 
 ## The storm: `storm.js`, `nightroad.js`, `tower.js`
 
@@ -87,6 +87,19 @@ Nothing here has been heard by its maker. It was measured. If something sounds w
 | the kitchen | stay on `stairs`; `E.slippers()` for a step in socks |
 | out | `E.door()`, then `E.at("street")` |
 | the garage | `E.at("garage")`, `E.umbrella(true)` while it's over the crate, `E.slide()` as it goes onto the trunk, `E.strap()` twice, `E.carDoor()` |
+
+The scenes don't call these themselves: they say `cue("dish.brake")` and `ears.js` knows the rest (table `IS`). What the later ones are:
+
+| cue | what's heard |
+|---|---|
+| `dish.street` | nothing to do, the bed belongs to the place `"dish"`: air, leaves, a sprinkler three lawns down |
+| `dish.brake` `dish.coin` (0…8) `dish.give` `dish.tug` `dish.door` `dish.earring` | she has stopped: a last bit of gravel and the hand brake; the same rising coins as in 1.1; glass into two hands; a tea towel pulled tight; Bubbe's door in a hurry; a pearl, almost nothing |
+| `home.light` | the **lighthouse** going over her ceiling, 2.3 s: a breath, no switch |
+| `home.nolight` | the third time it **doesn't** come: rain and house step back for 2.2 s and leave the clock |
+| `home.doorshut` `home.carkey` (metres) `home.beams` | the front door falls shut; the key in her hand and the car answering from over there, twice, no beep; one relay |
+| `garage.lift` `garage.shuffle` `garage.setdown` `garage.trunk` | the big box with the glass in it: up, a hand's width over concrete, down; and it comes to lie on the trunk and the car goes down on its springs (there's no lid) |
+| `kitchen.*` | the first of them turns the place into `"kitchen"`: fridge a little nearer, clock, rain far off. `stove` is knob, sparks and a small flame that burns on until the scene ends (or `E.stove(false)`). `spoon` has four takes |
+| `doors.*` (2.4) | the place `"block"`, fetched on its own: `fetchHome("block")` in `need`, then `const snd = ears("block")`, `snd.update({ t })` every frame, `snd.stop()` at the end. The bed is noon after the rain: birds, one gutter still dripping. `doors.knock` is **one** knuckle and `doors.rub` **one** stroke, as the scene calls them; `doors.curtain` gets 0 (beside her) to 1 (the corner); the pipe complains until `doors.hold` |
 
 ## Mirel's tune
 
