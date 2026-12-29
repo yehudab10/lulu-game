@@ -1,20 +1,19 @@
 // features/fivemin/stage.js — WHAT A CHAPTER CAN ASK OF THE WORLD: set a beat up from nothing (setup), questions (COND), deeds (ACT). The words and the order are in ch1.js.
 import * as THREE from "three";
-import { ctx, hook, on, setState, wrapAngle } from "../../core/ctx.js";
+import { ctx, hook, on, setState } from "../../core/ctx.js";
 import { startRun } from "../../core/driving.js";
-import { input, glyph, rumble } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
-import { LAP, HALF_ROAD } from "../../world.js";
 import * as talk from "./talk.js";
 import { facts, S } from "./state.js";
-import { DO } from "./lines.js";
+import { ensureModels } from "../../models.js";
+import { shared } from "../../core/save.js";
 import * as P from "./props.js";
-import { tower, enterTower } from "./tower.js";
+import { tower, enterTower, down } from "./tower.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 19180, tree: 19640 };
-const W = { on: false, night: false, load: null, straps: 2, mirel: null, mode: "", lit: false, flash: 6, lag: 0, tail: 0, fade: 0, film: null, t: 0, honk: 0, things: [] };
+const W = { on: false, night: false, load: null, mirel: null, mode: "", lit: false, flash: 6, lag: 0, tail: 0, t: 0, honk: 0, things: [] };
 export const world = W;
 const _p = {}, _v = new THREE.Vector3(), road = () => ctx.world.highway;
 const at = (s, d) => { const p = road().point(s, d, {}); return new THREE.Vector3(p.x, 0, p.z).setComponent(1, 0); };
@@ -35,14 +34,10 @@ export function fade(to, sec = 1, col = "#000") {
 const put = (id, make, s, d, turn = 0, y = 0) => { drop(id); const g = make(), p = at(s, d); g.position.set(p.x, y, p.z); g.rotation.y = hAt(s) + turn; g.userData.sm = id; ctx.scene.add(g); W.things.push(g); return g; };
 const drop = id => { for (const g of W.things.filter(q => q.userData.sm === id)) { ctx.scene.remove(g); g.traverse(o => { if (o.isMesh && !o.userData.shared) { o.geometry.dispose(); } }); W.things.splice(W.things.indexOf(g), 1); } };
 const thing = id => W.things.find(q => q.userData.sm === id);
-export function clear() { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil) veil.style.opacity = 0; W.fades = null; W.film = null; W.night = W.on = W.lit = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
+export function clear() { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil) veil.style.opacity = 0; W.fades = null; W.night = W.on = W.lit = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
 
 // ── the load on the trunk ──
-function loadOn() {
-    if (W.load) return; const g = new THREE.Group(), b = P.bulb(); b.scale.setScalar(0.92); g.add(b); g.add(P.box(1.0, 0.1, 0.8, "#8a6a42", 0, -0.02, 0));
-    W.straps = 2; for (let i = 0; i < 2; i++) { const s = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.026, 6, 30, Math.PI), P.M("#c8372f")); s.rotation.y = i ? 0.75 : -0.75; s.scale.set(1, 2.35, 1); s.name = "strap" + i; g.add(s); }
-    g.position.set(0, 0.98, -1.5); W.load = g; ctx.car.tilt.add(g);
-}
+function loadOn() { if (W.load) return; const g = W.load = P.load(); g.position.set(0, 0.98, -1.5); ctx.car.tilt.add(g); }
 function loadOff() { if (W.load) { W.load.removeFromParent(); W.load = null; } }
 
 // ── Mirel ──
@@ -57,7 +52,7 @@ export function mirelTo(where, o = {}) {
 const besideCar = side => { const c = ctx.car, x = -Math.cos(c.h), z = Math.sin(c.h); return new THREE.Vector3(c.pos.x + x * side, 0, c.pos.z + z * side); };
 function mirelTick(dt) {
     const m = W.mirel; if (!m || W.mode === "none") return; const o = m.obj, me = talk.speaking() === "mirel", c = ctx.car;
-    if (W.mode === "walk") { W.ms += 0.95 * dt; const p = at(W.ms, -8.7); o.position.set(p.x, 0.03, p.z); o.rotation.y = hAt(W.ms); m.update(dt, { walk: 0.95 }); return; }
+    if (W.mode === "walk") { W.ms += 0.95 * dt; const p = at(W.ms, -8.7); o.position.set(p.x, 0.03, p.z); o.rotation.y = hAt(W.ms); if (W.armUp > 0) W.armUp -= dt; m.update(dt, { walk: 0.95, wave: W.armUp > 0 }); return; }
     if (W.mode === "path") {        // she goes round to a place, then `then`
         const g = W.path[0], dx = g.x - o.position.x, dz = g.z - o.position.z, d = Math.hypot(dx, dz), s = Math.min(d, 1.35 * dt); if (d > 1e-3) { o.position.x += dx / d * s; o.position.z += dz / d * s; m.face(g.x, g.z, dt, 6); }
         m.update(dt, { walk: 1.35 }); if (d < 0.06) { W.path.shift(); if (!W.path.length) { const f = W.then; W.mode = "wait"; if (f) f(); } } return;
@@ -70,9 +65,9 @@ function mirelTick(dt) {
 // ── every frame ──
 hook("tick", dt => {
     if (!W.on) return; if (ctx.paused) return; const G = ctx.G; W.t += dt;
-    if (G) { G.hearts = G.maxHearts; G.noPullOver = false; } if (W.fades) W.fades.step(dt); mirelTick(dt); if (W.film) W.film.t += dt;
+    if (G) { G.hearts = G.maxHearts; G.noPullOver = false; } if (W.fades) W.fades.step(dt); mirelTick(dt);
     if (W.night) { if ((W.flash -= dt) < 0) { W.flash = 11 + Math.random() * 15; if (ctx.state !== "smTower") try { ctx.atmos.debug.strike(); } catch (e) { /* no sky */ } } }
-    if (W.lift) W.lift(dt);
+
     if (W.run) W.run.tick(dt);
 });
 hook("controls", (ctl, dt) => {
@@ -82,7 +77,7 @@ hook("controls", (ctl, dt) => {
 });
 hook("damage", () => (W.on ? false : undefined), 100);
 hook("prerender", () => {
-    if (!W.on) return; const L = ctx.landmarks && ctx.landmarks.debug.LIVE.get("lighthouse"); if (!L) return;
+    if (!W.on) return; const c = ctx.car; if (W.beamL) { const s = Math.sin(c.h), k = Math.cos(c.h), n = W.night ? 1 : 0; W.beamL.intensity = n * 420; W.beamL.position.set(c.pos.x + s * 1.9, 1.15, c.pos.z + k * 1.9); W.beamL.target.position.set(c.pos.x + s * 24, -0.2, c.pos.z + k * 24); W.beamL.target.updateMatrixWorld(); } const L = ctx.landmarks && ctx.landmarks.debug.LIVE.get("lighthouse"); if (!L) return;
     if (L.sm !== W.lit) { L.sm = W.lit; L.group.traverse(o => { if (o.name === "landmark-lit") o.visible = W.lit; }); }
     if (!W.night) return; L.beam.visible = W.lit; if (W.lit) { L.beam.material.opacity = 0.5; L.lamp.rotation.y = W.beamA = (W.beamA || 0) + 0.0093; }
 }, 5);
@@ -96,11 +91,8 @@ function sky(night) {
     for (const ch of ctx.world.activeChunks()) if (night) { ch.coins.length = 0; if (ch.coinMesh) ch.coinMesh.visible = false; }
 }
 function dress() {
-    const L = at(AT.light, AT.d); W.lampAt = L; const door = at(AT.light, AT.d - 4.75); W.doorAt = at(AT.light, AT.d - 7.4);
-    const D = put("foot", P.towerFoot, AT.light, AT.d - 4.75); D.rotation.y = Math.atan2(W.doorAt.x - door.x, W.doorAt.z - door.z);
-    const Ho = put("hoist", P.hoist, AT.light, AT.d); Ho.rotation.y = D.rotation.y + 0.9;
-    put("board", P.board, AT.board, -11.4, 0); put("tree", P.fallen, AT.tree, 0, Math.PI);
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1), new THREE.MeshBasicMaterial({ color: "#ffd38a" })), wp = at(AT.light - 11, AT.d - 2.6); w.position.set(wp.x, 1.7, wp.z); w.rotation.y = D.rotation.y; w.userData.sm = "window"; ctx.scene.add(w); W.things.push(w);
+    const L = at(AT.light, AT.d); W.lampAt = L; put("board", P.board, AT.board, -11.4, 0); put("tree", P.fallen, AT.tree, 0, Math.PI);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1), new THREE.MeshBasicMaterial({ color: "#ffd38a" })), wp = at(AT.light - 11, AT.d - 2.6), r = at(AT.light, 0); w.position.set(wp.x, 1.7, wp.z); w.rotation.y = Math.atan2(r.x - L.x, r.z - L.z); w.userData.sm = "window"; ctx.scene.add(w); W.things.push(w);
 }
 let from = null;
 hook("runStart", G => { if (!from) return; const f = from; G.introStart = () => { place(f); return true; }; }, -200);
@@ -108,13 +100,15 @@ function carAt(s, d, dir = -1) { const p = road().point(s, d, {}), c = ctx.car; 
 function place(f) {
     if (f.car) carAt(f.car.s, f.car.d != null ? f.car.d : -1.9, f.car.dir || -1); if (f.park) carAt(AT.park, 12.4);
     setState("playing"); if (ctx.cam) ctx.cam.snap();
-    if (f.foot || f.park && f.foot !== false) { const p = f.foot === "door" ? W.doorAt || at(AT.light, AT.d - 7.4) : besideCar(1.9); ctx.foot.start("droveOff", { noIntro: true, drivable: true, at: { x: p.x, z: p.z }, face: 0 }); }
+    if (f.foot || f.park && f.foot !== false) { const p = besideCar(1.9); ctx.foot.start("droveOff", { noIntro: true, drivable: true, at: { x: p.x, z: p.z }, face: 0 }); }
 }
+const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson"]); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** A beat out of nothing: where, which sky, who and what. */
 export async function setup(f) {
+    const mine = W.run; await cast(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
     clear(); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = f.sky !== "day"; from = f;
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
-    sky(W.night); dress(); if (f.load) loadOn(); const w = facts().mirel === "passed" ? "far" : f.mirel || "none"; if (w === "stand") standBy(); else mirelTo(w, f.mirelAt || {}); W.passBase = ctx.car.s;
+    sky(W.night); dress(); if (!W.beamL) { W.beamL = new THREE.SpotLight("#ffe6b8", 0, 75, 0.5, 0.85, 1.35); ctx.scene.add(W.beamL, W.beamL.target); } if (f.load) loadOn(); const w = facts().mirel === "passed" ? "far" : f.mirel || "none"; if (w === "stand") standBy(); else mirelTo(w, f.mirelAt || {});
     if (f.tower) enterTower(f.tower, W); fade(0, 1.1);
 }
 const standBy = () => { const p = besideCar(-2.3), q = her(); mirelTo("stand", { at: far(p, q) < 1.2 ? besideCar(-3.4) : p }); };
@@ -125,15 +119,14 @@ export const COND = {
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6 || onFoot() && far(her(), m.obj.position) < 5) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
     near: () => { const m = W.mirel; return !!m && (W.mode === "path" || W.mode === "car" || far(her(), m.obj.position) < 30); },
-    incar: () => ctx.state === "playing", half: () => ctx.car.s < 16750 || ctx.car.s > AT.tree - 80, board: () => ctx.car.s < AT.board + 75, atlight: () => onFoot() && far(her(), W.lampAt) < 48,
-    inside: () => ctx.state === "smTower", unstrapped: () => !!facts().up || W.straps <= 0, up: () => !!facts().up, lit: () => W.lit,
-    close: () => { const m = W.mirel; return !!m && far(her(), m.obj.position) < 3.6 && (onFoot() || ctx.car.speed < 1); }, away: () => ctx.car.s < AT.light - 160,
+    incar: () => ctx.state === "playing", half: () => ctx.car.s < 16750 || ctx.car.s > AT.tree - 80, board: () => ctx.car.s < AT.board + 75, atlight: () => { const near = Math.abs((onFoot() ? ctx.foot.s || ctx.car.s : ctx.car.s) - AT.light) < 48; W.stood = near && (onFoot() || ctx.car.speed < 1.2) ? (W.stood || 0) + 1 / 60 : 0; return W.stood > 0.4; },
+    up: () => !!facts().up, hooked: () => down.hooked, bulbin: () => !!facts().bulb, lit: () => W.lit, outside: () => down.on, seen: () => down.seen(),
+    curve: () => ctx.car.s < 17000 && Math.abs(ctx.car.latAcc || 0) > 2.4 || ctx.car.s < 16500, wrong: () => ctx.car.s > AT.start + 60,
+    close: () => { if (down.on) return down.near(); const m = W.mirel; return !!m && far(her(), m.obj.position) < 3.6 && (onFoot() || ctx.car.speed < 1); }, away: () => ctx.car.s < AT.light - 160,
 };
 export const cond = n => { const f = COND[n]; if (!f) throw new Error("no condition " + n); return !!f(); };
 
 // ── deeds ──
-const spot = o => { const f = ctx.foot.addSpot(Object.assign({ first: true, ahead: true }, o)); (W.off || (W.off = [])).push(f); return f; };
-const hold = (sec, each) => new Promise(res => { let t = 0; W.lift = dt => { t += dt; each(Math.min(1, t / sec), dt); if (t >= sec) { W.lift = null; res(); } }; });
 export const ACT = {
     flash: () => { try { ctx.atmos.debug.strike(); } catch (e) { /* no sky */ } },
     /** Round the back of the car to the other door, in, the belt. */
@@ -142,42 +135,20 @@ export const ACT = {
         W.hold = true; W.path = here * side > 0 ? [door] : [besideCar(-1.7 * side).add(_v.set(-fx * 3.3, 0, -fz * 3.3)), besideCar(1.7 * side).add(_v.set(-fx * 3.3, 0, -fz * 3.3)), door]; if (far(m.position, door) > 14) { const q = W.path[0]; m.position.set(q.x + fx * 6, 0.03, q.z + fz * 6); }
         W.mode = "path"; W.then = () => { A.sfxCarDoor("open"); W.mirel.act("bow"); setTimeout(() => { mirelTo("car"); A.sfxCarDoor("shut"); c.jolt && c.jolt(0, 0.4); W.hold = false; facts().mirel = "car"; res(); }, ctx.TEST ? 0 : 500); };
     }),
-    aboard: () => ACT.getin(),
+    aboard: () => (down.on ? down.aboard() : ACT.getin()),
     sweater: () => { const m = W.mirel; if (!m.sweater) { m.sweater = P.box(0.36, 0.09, 0.3, "#5f8f7a", 0, 0.74, 0.25); m.obj.add(m.sweater); } m.act("look"); },
     wipe: () => { W.wipe = 2; }, laugh: () => { if (W.mirel) W.mirel.act("laugh"); },
-    /** Two straps on the trunk; then the crane takes it. */
-    straps: () => {
-        if (facts().up) { loadOff(); return; } const back = () => { const c = ctx.car; return { x: c.pos.x - Math.sin(c.h) * 2.7, z: c.pos.z - Math.cos(c.h) * 2.7 }; };
-        spot({ id: "smStrap", r: 2.6, short: "STRAP", pos: () => (W.load && W.straps > 0 ? back() : null), label: () => DO.strap, act: () => { W.straps--; const s = W.load.getObjectByName("strap" + W.straps); if (s) s.visible = false; A.sfxPop(0.8); rumble(0.3, 0.5, 120, true); W.load.position.y += 0.02; } });
-    },
-    /** The bulb goes up beside the tower on its rope (the crank comes later; for now one looks on). */
-    hoistup: async () => {
-        const b = W.load; if (!b) { facts().up = 1; return; } const g = P.bulb(), H0 = thing("hoist"), rope = H0.getObjectByName("rope"), top = new THREE.Vector3(0, 25.3, 2.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), H0.rotation.y).add(H0.position), a = ctx.car.tilt.localToWorld(b.position.clone());
-        loadOff(); ctx.scene.add(g); g.position.copy(a); const base = new THREE.Vector3(top.x, 0.6, top.z);
-        W.film = { t: 0, cam: (c, t) => { const n = hAt(AT.light), ax = Math.sin(n), az = Math.cos(n), tall = c.aspect < 1; c.position.set(base.x + ax * (tall ? 13 : 10) + (ctx.car.pos.x - base.x) * 0.5, 2.0, base.z + az * (tall ? 13 : 10) + (ctx.car.pos.z - base.z) * 0.5); c.lookAt(g.position.x, g.position.y + 1.2, g.position.z); c.fov = tall ? 66 : 52; c.updateProjectionMatrix(); } }; filmOn();
-        await hold(1.5, k => { const q = k * k * (3 - 2 * k); g.position.lerpVectors(a, base, q); g.position.y += Math.sin(q * Math.PI) * 1.2; });
-        await hold(5.5, (k, dt) => { const q = k * k * (3 - 2 * k), sw = Math.sin(W.t * 1.7) * (0.35 + 0.9 * Math.sin(k * Math.PI)); g.position.set(base.x + sw, 0.6 + q * 21.4, base.z + Math.cos(W.t * 1.3) * 0.4 * Math.sin(k * Math.PI)); g.rotation.z = sw * 0.16; g.rotation.y += dt * 0.5; rope.scale.y = Math.max(0.2, 25.3 - g.position.y - 1.7); rope.position.y = 25.3 - rope.scale.y / 2; });
-        ctx.scene.remove(g); rope.visible = false; facts().up = 1; filmOff();
-    },
-    door: () => { spot({ id: "smDoor", r: 2.4, short: "IN", pos: () => (facts().up && !W.lit ? W.doorAt : null), label: () => DO.door, act: () => enterTower("foot", W) }); },
-    /** The first light, from outside: over the sea, over the road, over her. */
-    firstlight: async () => {
-        W.lit = true; W.beamA = 1.1; if (facts().mirel === "passed") mirelTo("far"); else standBy(); const m = W.mirel.obj.position.clone(), L = W.lampAt, dx = m.x - L.x, dz = m.z - L.z, n = Math.hypot(dx, dz) || 1;
-        W.film = { t: 0, cam: (c, t) => { const tall = c.aspect < 1, k = Math.min(1, t / 7), back = (tall ? 9 : 6.5) - k * 2.2; c.position.set(m.x + dx / n * back + dz / n * 1.7, 1.25 + k * 0.35, m.z + dz / n * back - dx / n * 1.7); c.lookAt(L.x * 0.55 + m.x * 0.45, tall ? 11.5 : 9.0, L.z * 0.55 + m.z * 0.45); c.fov = tall ? 74 : 58; c.updateProjectionMatrix(); } };
-        filmOn(); await hold(6.5, () => { }); filmOff();
-    },
-    comes: () => { const h = her(), m = W.mirel.obj.position, d = far(h, m), k = Math.max(0, d - 1.9) / d; W.path = [new THREE.Vector3(m.x + (h.x - m.x) * k, 0, m.z + (h.z - m.z) * k)]; W.then = null; W.mode = "path"; },
-    turn: () => { if (W.mode === "stand") W.mode = "wait"; },
+    /** Black, and then the rope. */
+    climb: () => down.climb(),
+    /** She stops at the light: out of the car. */
+    yard: async () => { if (down.yard) return; W.hold = true; await fade(1, 0.6); loadOff(); mirelTo("none"); W.hold = false; enterTower("yard", W); fade(0, 0.9); },
+    arm: () => { W.armUp = 5; }, lookdown: () => { if (W.mirel) W.mirel.act("look"); }, lookaway: () => { if (W.mirel) W.mirel.act("look"); },
+    comes: () => { if (down.on) return down.comes(); const h = her(), m = W.mirel.obj.position, d = far(h, m), k = Math.max(0, d - 1.9) / d; W.path = [new THREE.Vector3(m.x + (h.x - m.x) * k, 0, m.z + (h.z - m.z) * k)]; W.then = null; W.mode = "path"; },
+    turn: () => { if (down.on) return down.turn(); if (W.mode === "stand") W.mode = "wait"; },
     white: () => fade(1, 2.2, "#fff8e4"), clearload: () => loadOff(),
     gone: () => { facts().mirel = "passed"; W.hold = false; W.mode = "walk"; },
 };
 export const act = (n, a) => { const f = ACT[n]; if (!f) throw new Error("no act " + n); return f(...a); };
 
-// ── a short film: the lens is the scene's, her hands rest ──
-const film = { hud: true, touch: false, pausable: true, world: true, driving: false, camera: () => { if (!W.film) return false; W.film.cam(ctx.camera, W.film.t); return true; } };
-ctx.states.smFilm = Object.assign({ hud: false, touch: false, pausable: false, world: true, driving: false }, film);
-let back = null;
-function filmOn() { back = onFoot() ? "footRun" : "playing"; H.prompt(""); setState("smFilm"); }
-function filmOff() { W.film = null; const b = back; back = null; setState(b || "playing", b === "footRun" ? { resume: "smFilm" } : {}); if (ctx.cam) ctx.cam.snap(); }
 talk.setBusy(() => ctx.state === "playing" && ctx.car && (Math.abs(ctx.car.latAcc || 0) > 7.5 || (ctx.car.slip || 0) > 0.45 || W.hold));
 export function over() { }

@@ -37,7 +37,12 @@ A chapter is a list of beats. Every spoken line is in one lines file, so words c
 ## 3. What goes in and what comes out
 
 - **In:** her hair, look, clothes and car are *read* from the regular save each time. Nothing is written there.
-- **Out:** the story writes one small note under a third key: chapters done, things earned. In the regular game a single file (`fivemin/door.js`) knows about the story. It shows **Story Mode** on the title when the switch is on, reads the note, and gives each thing once, through the game's own ways. Never coins.
+- **Out:** the story writes one small note under a third key: chapters done, things earned. In the regular game a single file (`fivemin/door.js`) knows about the story. It shows **Story Mode** on the title when the switch is on, reads the note, and gives each thing once, through the game's own ways.
+- **One purse** (the owner, 2026-12-29). The story never writes the wallet. It keeps a ledger in its note: per beat the *numbers of the coins* she picked up (`"1.1": [0, 1, 7]`), and one line per thing she chose to buy. In the story she sees wallet plus what isn't booked yet.
+  - **Booking happens in one place,** `door.js` in the regular game, when it opens and when its tab comes back to the front: read the save fresh, add only what isn't in `booked` yet, write wallet and `booked` in the same write. So a coin can't pay twice (its number is in `booked`), not after a replay, a reload or a crash between the two.
+  - **Two tabs:** the page doesn't touch the wallet, and the booking reads before it writes. **Another device:** `booked` travels with the wallet in her account; the same coin picked up there finds its number taken. **Save full:** if the ledger can't be written, the coin stays on the road. **Spent in both places at once:** the wallet stops at 0, never below, and she keeps the thing.
+  - Why numbers and not a sum per beat, as first suggested: with a sum, somebody who picks up 5 coins here and 5 others there gets 5.
+  - Tests: the same beat twice, a reload in the middle, two tabs, save full, switch off. It's built with 1.1, where the first coins lie; 1.5 to 1.7 have none.
 - **Cost:** coat and lamp are easy. Cart and Mirel as a passenger: one to two days each. The changed signs: half a day.
 - The note stays on the device. Carrying it with an account is a later piece.
 
@@ -61,7 +66,7 @@ A chapter is a list of beats. Every spoken line is in one lines file, so words c
 | Mirel beside Lulu, talking and pointing; Dina in the back | seats yes | small to medium |
 | The player lays coins | town coins are data | small to medium |
 | Bulb on the trunk, straps, the car swings late | places on the car yes | medium |
-| Inside the lighthouse: stairs, her room, lamp room, the bulb | the interiors engine; the rest is new | **medium: most of chapter 1's work** |
+| The lighthouse from outside: rope, window, wave, lightning, the bulb, once round (`setpieces.md` 1 and 2) | a stage of its own (`storm.js`), built | **medium: most of chapter 1's work** |
 | City Hall at night | hall, clerk, benches | medium |
 | Somebody walks beside Lulu through town | no | medium; fine for a block, shaky across Midwood |
 | Curtains close down a street | no, the houses are one merged mesh | medium, for one street |
@@ -78,14 +83,14 @@ A chapter is a list of beats. Every spoken line is in one lines file, so words c
 ## 6. What I'd advise the story against
 
 1. **A really flooded loop with a hundred real cars.** Play it in the dark: far cars as moving pairs of lights, about six real ones near her, water only on the stretch she drives. It will probably look like more.
-2. **Three equally big hands games in chapter 1.** Make the bulb the big one and the straps short. In the first version the hoist can be a cut.
+2. **Three equally big hands games in chapter 1.** The rope, the bulb and the light are now one piece (`setpieces.md` 1 and 2); straps and hook are one pull each.
 3. **Long walks with Mirel.** Drive to the door, walk ten steps.
 4. **Many rooms.** Each costs one to two days until it looks finished. Old Feldstein's flat could be played at its door.
 5. **Two stagings of one big scene.** Different lines are cheap, different stagings aren't. `came` should mostly change words. The two endings are worth their price.
 
-**The way there.** From Midwood the lighthouse is **11.5 km ahead or 4.5 km back**, and the ramp leads ahead: about 5 minutes at 85 mph against 2. I'll build the short way: that night a big tree lies across the road ahead, with a barrier and a lamp, and she drives back round. That's also the side the hand-painted board faces, and Mirel's "It's a circle. There's another way?" fits.
+**The way there.** From Midwood the lighthouse is **11.5 km ahead or 4.5 km back**, and the ramp leads ahead: about 5 minutes at 85 mph against 2. I'll build the short way: that night a big tree lies across the road ahead, with a barrier and a lamp, and she drives back round. That's also the side the hand-painted board faces, and Mirel's "The road comes around anyway" fits.
 
-**The sea** SEA_HERE The story starts Midwood one lap further on (exit at metre 19,600 instead of 3,600). From there the whole way back past the light has its sea, and so has the bright drive in 1.1. Whoever insists on a full circle at night is set back a lap where nobody can see it.
+**The sea** is drawn only on the first lap (metres 11,260 to 20,790; looked at: at 15,000 it's there). So the story starts Midwood one lap further on (exit at metre 19,600 instead of 3,600). From there the whole way back past the light has its sea, and so has the bright drive in 1.1. Whoever insists on a full circle at night is set back a lap where nobody can see it.
 
 Bubbe's highway house belongs to the Shabbos feature, which isn't loaded, so it isn't there. The second board is one line of data. Chapter 1 ends without the title; page, address and loading text say only Story Mode.
 

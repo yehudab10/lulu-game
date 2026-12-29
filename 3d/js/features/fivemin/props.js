@@ -7,8 +7,8 @@ export const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Me
 export const cyl = (a, b, h, m, x = 0, y = 0, z = 0, n = 20) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), typeof m === "string" ? M(m) : m); o.position.set(x, y, z); o.castShadow = true; return o; };
 /** A bulb the size of a fridge: 1.75 m, standing on its brass. dark = burned out. */
 export function bulb(dark = false) {
-    const g = new THREE.Group(), R = [[0.19, 0.42], [0.22, 0.55], [0.34, 0.74], [0.5, 0.95], [0.58, 1.2], [0.55, 1.42], [0.4, 1.62], [0.2, 1.73], [0.001, 1.75]].map(p => new THREE.Vector2(...p));
-    const glass = new THREE.Mesh(new THREE.LatheGeometry(R, 28), dark ? M("#1a1714", { roughness: 0.35 }) : new THREE.MeshStandardMaterial({ color: "#f3f1e4", roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+    const g = new THREE.Group(), R0 = [[0.19, 0.42], [0.22, 0.55], [0.34, 0.74], [0.5, 0.95], [0.58, 1.2], [0.55, 1.42], [0.4, 1.62], [0.2, 1.73], [0.001, 1.75]]; const C = new THREE.SplineCurve(R0.map(p => new THREE.Vector2(...p))), R = C.getPoints(34); R.forEach(p => { p.x = Math.max(0.001, p.x); });
+    const glass = new THREE.Mesh(new THREE.LatheGeometry(R, 40), dark ? M("#1a1714", { roughness: 0.35 }) : new THREE.MeshStandardMaterial({ color: "#f3f1e4", roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
     glass.name = "glass"; glass.castShadow = true; g.add(glass);
     const brass = M("#b98d3e", { metalness: 0.55, roughness: 0.4 }); g.add(cyl(0.21, 0.21, 0.4, brass, 0, 0.24, 0)); for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.022, 8, 24), brass); t.rotation.x = Math.PI / 2; t.position.y = 0.1 + i * 0.1; g.add(t); } g.add(cyl(0.09, 0.05, 0.06, "#3a3a3a", 0, 0.02, 0));
     if (!dark) { const f = M("#8a6a3a"); g.add(cyl(0.012, 0.012, 0.6, f, -0.1, 0.75, 0, 6), cyl(0.012, 0.012, 0.6, f, 0.1, 0.75, 0, 6)); const w = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 6, 20, Math.PI), M("#e0a34a")); w.position.y = 1.05; w.name = "wire"; g.add(w); }
@@ -31,12 +31,11 @@ export function mirel() {
     const stand = new THREE.Group(); stand.add(coat, btn); o.add(stand, collar, bag); o.scale.setScalar(0.95); p.extra = { stand, bag, collar };
     p.pose5 = sit => { stand.visible = !sit; bag.position.set(sit ? 0 : 0.31, sit ? 0.78 : 0.72, sit ? 0.34 : 0.06); }; return p;
 }
-/** A lantern-lit door in the tower's foot, facing the road; the crane and its rope beside it. */
-export function towerFoot() {
-    const g = new THREE.Group(), glow = new THREE.MeshBasicMaterial({ color: "#ffd58a" }); g.add(box(1.5, 2.5, 0.35, "#2f3a44", 0, 1.25, 0), box(1.1, 2.1, 0.1, "#6b2f22", 0, 1.1, 0.16), box(0.1, 0.1, 0.08, "#d9b45a", 0.38, 1.1, 0.24)); const l = box(0.22, 0.3, 0.22, glow, 0, 2.75, 0.25); l.castShadow = false; g.add(l);
-    const L = new THREE.PointLight("#ffc26a", 14, 13, 1.7); L.position.set(0, 2.7, 0.9); g.add(L); return g;
+/** What sits on the trunk: the bulb on a board, two red straps over it. */
+export function load() {
+    const g = new THREE.Group(), b = bulb(); b.scale.setScalar(0.92); g.add(b, box(1.0, 0.1, 0.8, "#8a6a42", 0, -0.02, 0));
+    for (let i = 0; i < 2; i++) { const s = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.026, 6, 30, Math.PI), M("#c8372f")); s.rotation.y = i ? 0.75 : -0.75; s.scale.set(1, 2.35, 1); s.name = "strap" + i; g.add(s); } return g;
 }
-export function hoist() { const g = new THREE.Group(); g.add(box(0.16, 0.16, 3.4, "#33363c", 0, 25.4, 1.2)); const r = cyl(0.03, 0.03, 1, "#c9bd9a", 0, 0, 2.7, 6); r.name = "rope"; g.add(r); return g; }
 /** A tree across both lanes, a trestle, a lamp. */
 export function fallen() {
     const g = new THREE.Group(), bark = M("#4a3524"), leaf = M("#2f4a2c", { roughness: 1 }); const t = cyl(0.42, 0.62, 17, bark, 0, 0.7, 0, 10); t.rotation.z = Math.PI / 2; g.add(t); for (let i = 0; i < 16; i++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1 + (i % 4) * 0.35, 0), leaf); s.position.set(3 + (i * 1.7) % 7.5, 0.9 + (i % 3) * 0.6, ((i * 37) % 9 - 4) * 0.4); s.rotation.set(i, i * 2, i * 3); g.add(s); }
