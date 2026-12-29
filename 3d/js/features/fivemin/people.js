@@ -4,6 +4,7 @@
 // She stands on y = 0 and looks along +z, as everybody in this game. How it works: acting.js. How they're made: 3d/blender/fivemin/.
 // A pose, in her own metres (her left is +x): hips moved, turn / spine / chest / neck / head [nod, turn, tilt]; L, R: the wrist's place h, where the elbow points e, where the fingers point f,
 // where the palm looks p, how far the hand is shut g (ix the first finger, th the thumb), `in`: "head" (it goes along with the head), free: swings when she walks; fL, fR: a foot [x, up, z, turned out, heel up].
+// Lulu also: lulu({ outfit, hair, color }) (left out: as in the save) · l.drive(ctx.car), l.steer, l.leave() · l.hand / l.hand2 = { x, y, z, w: 0…1, left } in world metres · update's wind: metres a second from in front, or [x, y, z].
 import * as THREE from "three";
 import { registerModels, ensureModels, models } from "../../models.js";
 import { Folk, MOODS } from "./acting.js";

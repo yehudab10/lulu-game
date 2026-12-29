@@ -75,8 +75,10 @@ export class Story extends Folk {
         }
     }
     /** Put her at the wheel of the game's car (ctx.car): the little one in the seat isn't drawn any more. She goes where the car goes. → her */
-    drive(car = ctx.car) { car.driver.traverse(o => { if (o.isMesh) o.visible = false; }); for (const h of car.hairs || []) h.traverse(o => { if (o.isMesh) o.layers.disableAll(); }); this.still_ = true; this.pose("drive", 0); this.update(0, { sit: true }); const n = this.world().neck.p; this.obj.position.set(NECK.x - n.x, NECK.y - n.y, NECK.z - n.z); this.rim = WHEEL.clone().sub(this.obj.position); this.obj.rotation.set(0, 0, 0); car.driver.add(this.obj); this.pose("drive", 0); return this; }
-    free() { if (this.doll) this.doll.free(); this.obj.removeFromParent(); }
+    drive(car = ctx.car) { this.leave(); const back = this.seat = []; car.driver.traverse(o => { if (o.isMesh) { back.push([o, o.visible, null]); o.visible = false; } }); for (const h of car.hairs || []) h.traverse(o => { if (o.isMesh) { back.push([o, null, o.layers.mask]); o.layers.disableAll(); } }); this.still_ = true; this.pose("drive", 0); this.update(0, { sit: true }); const n = this.world().neck.p; this.obj.position.set(NECK.x - n.x, NECK.y - n.y, NECK.z - n.z); this.rim = WHEEL.clone().sub(this.obj.position); this.obj.rotation.set(0, 0, 0); car.driver.add(this.obj); this.pose("drive", 0); return this; }
+    /** out of the car: she's nobody's child until you add her somewhere, and the little one in the seat is drawn again (car.driver.visible = false for an empty seat) */
+    leave() { if (!this.seat) return this; for (const [o, v, l] of this.seat) { if (v !== null) o.visible = v; if (l !== null) o.layers.mask = l; } this.seat = null; this.rim = null; this.still_ = false; this.obj.removeFromParent(); this.pose("stand", 0); return this; }
+    free() { this.leave(); if (this.doll) this.doll.free(); this.obj.removeFromParent(); }
 }
 // (from her knees down the middle level is as good as the near one: a third fewer triangles)
 if (!MAKERS.has("mid")) MAKERS.set("mid", { ready: () => true, load: () => null, make: (name, parts, lod, levelOf) => levelOf(name.slice(4), Math.max(1, lod)) });
