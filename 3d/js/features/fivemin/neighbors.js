@@ -9,7 +9,7 @@ import * as PP from "./people.js";
 
 registerModels({ smBubbe: "homes_bubbe", smBubby: "town_mw_bubby", smZaidy: "cameos_zaidy", smGrandpa: "cameos_grandpa" });
 /** What has to be loaded before anybody here is made. */
-export const NEED = ["smBubbe", "smBubby", "smGrandpa", "imaPerson", "npcWoman", "npcMan", "luluPerson", "dinaPerson"];
+export const NEED = ["smBubbe", "smBubby", "smGrandpa", "imaPerson", "npcWoman", "npcMan", "dinaPerson"];
 
 const own = (set, o) => { o.traverse(q => { if (q.isMesh) set.own(q.geometry, ...[].concat(q.material)); }); return o; };
 /** Slippers: a soft sole, a toe cap, now and then a pompon. They go where the feet go. */
@@ -50,8 +50,24 @@ function finish(p, extra = null, up = 0.26) {
 }
 const small = (p, k) => { p.obj.scale.setScalar(k); return p; };
 
-/** Lulu herself, as she is in the regular game. */
-export function lulu() { const s = shared.get(), k = s.luluHairStyle && models["luluPerson_" + s.luluHairStyle] ? "luluPerson_" + s.luluHairStyle : "luluPerson"; const p = spawnPerson(k, { colors: s.luluHair ? { Hair: s.luluHair } : null }); p.obj.rotation.order = "YXZ"; return p; }
+/** Lulu (people.js, lulu.js), in what the player wears. `.reachOut()` puts a palm where `.hand` says from the next picture on (both hands, also in a car that moves);
+ *  `.telephone(on)`: at her ear, standing or sitting; `.barefoot(on)`: socks. */
+export const luluReady = () => PP.ready("lulu");
+const HERE = new THREE.Vector3();
+export function lulu() {
+    const L = PP.lulu(), up = L.update.bind(L), held = {}; let mood = "calm", socks = false, tel = false; L.obj.rotation.order = "YXZ"; if (!L.def.acts.shoe) L.def.acts = { ...L.def.acts, shoe: { pose: "breath", secs: 1.7, in: 0.3 } };
+    L.update = (dt, o = {}) => {
+        const m = o.mood || "calm"; if (m !== mood) L.feel(mood = m); if (tel && !L.act_ && L.cur.name !== (o.sit ? "phoneSit" : "phone")) L.pose(o.sit ? "phoneSit" : "phone", 0.4);
+        L.obj.updateWorldMatrix(true, false); L.hand = L.hand2 = null; for (const k of ["L", "R"]) if (held[k]) { const p = L.obj.localToWorld(HERE.copy(held[k].at)), h = { x: p.x, y: p.y, z: p.z, w: held[k].w, left: k === "L" }; if (L.hand) L.hand2 = h; else L.hand = h; delete held[k]; }
+        const q = { walk: o.walk || 0, talk: !!o.talk, sit: !!o.sit }; if (o.wind !== undefined) q.wind = o.wind; up(dt, q); L.hand = L.hand2 = null; const pal = L.doll && L.doll.look && L.doll.look.pal, U = L.doll && L.doll.U && L.doll.U.luPal; if (pal && U && (socks || L.sock)) { U.value[6].set(socks ? "#efe2e6" : pal[5]); L.sock = socks; }
+    };
+    L.reachOut = () => { const h = L.hand; if (!h) return; L.obj.updateWorldMatrix(true, false); held[h.left ? "L" : "R"] = { at: L.obj.worldToLocal(new THREE.Vector3(h.x, h.y, h.z)), w: h.w }; };
+    L.telephone = on => { if (tel && !on && !L.sitting) L.pose("stand", 0.5); tel = on; }; L.barefoot = on => { socks = on; }; L.shoeColor = () => (L.doll && L.doll.look ? L.doll.look.pal[5] : "#E91E63"); return L;
+}
+/** Behind the wheel of a car that's only standing there for the picture (a copy of the game's: its little driver isn't drawn). */
+export function atWheel(L, car) {
+    let d = null; car.traverse(o => { if (!d && o.name === "Driver") d = o; }); L.telephone(false); L.obj.scale.setScalar(1); d.visible = true; L.drive({ driver: d });
+}
 /** Ima, asleep on her arm at the kitchen table. */
 export function ima() { const p = spawnPerson("imaPerson"); p.idleRole = "sleep"; return p; }
 /** Tante Fraidy: slippers, a tablecloth over her head, water running off it. */
