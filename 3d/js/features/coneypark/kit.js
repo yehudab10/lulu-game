@@ -164,6 +164,7 @@ export function othersAt(group, x, z, r) { if (!others().length) return OT; _w.s
 // ── the seats: useit's moving seats (ctx.foot.pose 11 + the seat's number) — a friend sits where she sits, 0 messages ──
 // 4084–4095 what players build (features/works), the first lot; 3860–3895 the next ones (6 seats, the same 6 with hands up) · 4000–4015 the coaster (train × 8 + seat) · 4068–4083 the same seats with her hands up · 4020–4067 the wheel (car × 4 + seat)
 const SEATS = [];
+const REACH = 120;          // (m from where she got on: the train runs over 50 m out, and past useit's 40 the others saw her back at the gate, her seat empty)
 const seen = new Map();
 export function seats(from, n, fn) {
     const S = { from, n, fn }; SEATS.push(S);
@@ -175,7 +176,7 @@ let hooked = false;
 export function hookSeats() {
     if (hooked || !ctx.useit) return;
     hooked = true;
-    ctx.useit.spot(id => { for (const S of SEATS) if (id >= S.from && id < S.from + S.n) { seen.set(seatOf(id), ctx.time); return S.fn(id - S.from); } return null; });
+    ctx.useit.spot(id => { for (const S of SEATS) if (id >= S.from && id < S.from + S.n) { seen.set(seatOf(id), ctx.time); const r = S.fn(id - S.from); if (r) r.reach = REACH; return r; } return null; });
 }
 
 // ── her at a ride / a booth: the walk's controls go, a short line of what does what ──

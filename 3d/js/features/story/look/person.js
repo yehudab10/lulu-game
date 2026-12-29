@@ -109,7 +109,7 @@ export async function loadPerson(url, { size = 1, tints, defines, mesh = "", pla
 const _p = new THREE.Vector3(), _h = new THREE.Vector3(), _a = new THREE.Vector3(), _c = new THREE.Vector3(), _x = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), D2R = Math.PI / 180;
 export const FILM = { side: 66, high: 26, face: 68, near: 26 };
 /** undyed wool with a little blue at the corners; dyed wool and a bronze clasp */
-const OVER = { mantle: { second: "#a89f8c", linen: "#e6dfcd", leather: "#33507c" }, cloak: { second: "#6e4c36", leather: "#8a6030" } };
+const OVER = { mantle: { second: "#a89f8c", linen: "#e6dfcd", leather: "#33507c" }, cloak: { second: "#6e4c36", leather: "#8a6030" }, /* the man from Athens: sea-green wool with a pale edge, no tassels */ himation: { second: "#3c6e69", linen: "#e4d6b0" } };
 export class Person {
     constructor(meta, g, mv, mat) {
         this.meta = meta; this.g = g; this.mv = mv; const B = this.bones = {}, list = meta.bones.map(([name, par, at]) => { const b = new THREE.Bone(); b.name = name; b.userData.at = new THREE.Vector3(...at).multiplyScalar(.01); B[name] = b; return b; });
