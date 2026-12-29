@@ -4,6 +4,13 @@ The owner, 2026-12-28: **"I'm thinking we need more funness involved. It seems l
 
 This page is the brief for that round. Where an older page disagrees with it, this one wins. `BRIEF.md` (tone, sources) and `2-jerusalem-round-two.md` (plain talk, the lenient approach) still hold.
 
+## Parked (2026-12-28)
+
+The owner: "I got a different idea. Let's pivot this story mode into its own game. For now u can park it at some slash of Lulu.boats. The new story mode would need to be more integrated with the current open world. Less serious but still beautiful and plot twisty, and dark, I guess it would be single player(?) but things can carry over to the main world such as exclusive items only from story mode. I'm open to ideas"
+
+- **This game** (Egypt, Jerusalem, the sea) is a game of its own now, at **lulu.boats/history** (`history/index.html`; the working title "Lulu, Long Ago" is ours). Nothing in the Road Trip links to it, search engines are asked to leave it out, the iPhone app doesn't have it, and `gate.js › STORY` stays off. Nobody builds on it until the owner says so. Everything below stays true for whoever picks it up; unfinished work is on `ci/story-fun`.
+- **The new story mode** lives in the open world and is another thing: other code, other rules. This folder isn't its brief.
+
 ## Where things stand
 
 Both chapters were told a second time, are fully voiced and are live behind the switch (players don't see Story Mode):
