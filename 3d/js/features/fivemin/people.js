@@ -12,9 +12,11 @@ import { Folk, MOODS } from "./acting.js";
 import { Story, preload } from "./lulu.js";
 import { Haired } from "./hair.js";
 export { fraidy, leibish, bathrobe, neighbor, NEIGHBORS } from "./street.js";
-registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina", fiveFraidy: "fivemin/fraidy", fiveLeibish: "fivemin/leibish", fiveBathrobe: "fivemin/bathrobe", fiveNeighbors: "fivemin/neighbors" });
-const KEY = { mirel: "fiveMirel", bubbe: "fiveBubbe", lulu: "fiveLulu", ima: "fiveIma", dina: "fiveDina", fraidy: "fiveFraidy", leibish: "fiveLeibish", bathrobe: "fiveBathrobe", neighbor: "fiveNeighbors" };
-export const ready = (...who) => { if (!who.length) who = Object.keys(KEY); return Promise.all([ensureModels(who.map(k => KEY[k])), who.includes("lulu") ? preload() : null]); };          // (Lulu: her clothes, too)
+export { girls, mirel62, ettie62, skater, hurry, hatter, passer, PASSERS, skates, LIGHT62 } from "./sixtytwo.js";          // (1962)
+registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina", fiveFraidy: "fivemin/fraidy", fiveLeibish: "fivemin/leibish", fiveBathrobe: "fivemin/bathrobe", fiveNeighbors: "fivemin/neighbors", fiveMirel62: "fivemin/mirel62", fiveEttie62: "fivemin/ettie62", fiveFraidy62: "fivemin/fraidy62", fiveLeibish62: "fivemin/leibish62", fiveHatter: "fivemin/hatter", fivePassers: "fivemin/passers" });
+const KEY = { mirel: "fiveMirel", bubbe: "fiveBubbe", lulu: "fiveLulu", ima: "fiveIma", dina: "fiveDina", fraidy: "fiveFraidy", leibish: "fiveLeibish", bathrobe: "fiveBathrobe", neighbor: "fiveNeighbors",
+    mirel62: "fiveMirel62", ettie62: "fiveEttie62", girls: ["fiveMirel62", "fiveEttie62"], skater: "fiveFraidy62", skates: "fiveFraidy62", hurry: "fiveLeibish62", hatter: "fiveHatter", passer: "fivePassers" };
+export const ready = (...who) => { if (!who.length) who = Object.keys(KEY); return Promise.all([ensureModels([...new Set(who.flatMap(k => KEY[k]))]), who.includes("lulu") ? preload() : null]); };          // (Lulu: her clothes, too)
 const sin = Math.sin, cos = Math.cos, PI = Math.PI, clamp = x => Math.min(1, Math.max(-1, x)), ease = k => (k = Math.max(0, clamp(k)), k * k * (3 - 2 * k));
 
 // ───────────── MIREL, 83 ─────────────
