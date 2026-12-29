@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"] };
+export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], aunt: ["AUNT", "#6fd0ae"], knee: ["KNEE", "#e7a07c"], getz: ["GETZ", "#f0b45e"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -333,6 +333,20 @@ export const SAY = {
     thatsfive: ["lulu", "That's five."],
     thoughtlonger: ["mirel", "I thought it was longer."],
     cometoo: ["mirel", "Come, move the car. I'm coming too."],
+    // 3.7 the ring
+    nobodydances: ["aunt", "Nobody's dancing! You, with the cake. Do something."],
+    badknee: ["knee", "Me? I have a knee."],
+    allrightone: ["knee", "All right. One."],
+    leftbench: ["bubby", "I left the bench. I never leave the bench."],
+    moreofthis: ["bubby", "Is there more of this?"],
+    whoseside: ["aunt", "Are you the bride's side or the groom's?"],
+    thedriver: ["mirel", "The driver's."],
+    imwatching: ["mirel", "Not me. I'm watching."],
+    // 3.8 four hundred
+    everybodyout: ["aunt", "It's too hot in here! Out! Everybody out, go around the block!"],
+    makealeft: ["mirel", "Make a left."],
+    // 3.9 nothing pulls any more
+    taketake: ["getz", "Take, take. Nobody comes."],
     // 3.9 the coat
     tookherhome: ["bubby", "You took her home, yes? Good. Good."],
     // 3.10 the bench

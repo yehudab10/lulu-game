@@ -36,4 +36,5 @@ const mine = { COND: { bcaway: () => !at(), withher: () => ["with", "back"].incl
 export const COND = { ...bench.COND, ...late.COND, ...drive.COND, ...ring.COND, ...mine.COND };
 export const ACT = { ...bench.ACT, ...late.ACT, ...drive.ACT, ...ring.ACT, ...mine.ACT };
 /** The hour, the weather and who is there are said here, and the same bench does for whoever comes back early: { sky, weather: [kind, how much], night, mirel: "car" | "bench", nobody: no Malka }. */
+export const SETS = { ...ring.SETS };
 export const PLACES = { ...drive.PLACES, ...ring.PLACES, hydrant: later({}), seated: later({ mirel: "bench" }), canopy: later({}, late), lamp: later({ at: "bench" }, late) };
