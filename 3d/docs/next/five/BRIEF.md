@@ -62,7 +62,7 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - Both long holds (the earring, the cart) forgive a slip and have a "press once" setting.
 
 - **The flood is invented, and it stays that way.** A real storm hit this coast in March 1962 and people died in it. So: "that spring" at most; no month, no weekday, no "three days", nothing that sounds like that storm or like Sandy; the story of today plays in neither March nor late October. Somebody says early on that nobody was hurt.
-- **From `holes.md`, accepted:** Bubbe's highway house ("Out there I've got a big table. Here I've got a window."); the second, hand-painted board facing Midwood with only its last line; nine coins "at your Bubbe's", on Fayge's stretch of the street; "Thirty-eight never stays"; "sixty-odd years", never an exact count; 37, the loop on the map, the clocks and "since 1962" are shown to newcomers as jokes in chapters 1 and 2.
+- **From `holes.md`, accepted:** Bubbe's highway house ("The big table's at the other house. Here I like the window."); the second, hand-painted board facing Midwood with only its last line; nine coins "at your Bubbe's", on Fayge's stretch of the street; "Thirty-eight never stays"; "sixty-odd years", never an exact count; 37, the loop on the map, the clocks and "since 1962" are shown to newcomers as jokes in chapters 1 and 2.
 - **After the ending the coins in the regular game stay as they are** (friends share them). Straight rows only in the story's own copy.
 - **In the regular game** we repair three lines (Zaidy is alive; the hat blew away in 1968) and plant nothing new.
 
@@ -72,6 +72,11 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 
 - **`setpieces.md` is accepted, all nine,** with its cuts. It replaces: the inside stairs, crank and walk through Mirel's room (now 1, up the outside on a rope), Feldstein, the three landmarks (now 4), the sneaking in City Hall (now 6), most of the truck chase. The night of 1962 is played (8), as lights only: no crowds, no faces, everybody gets through. The last eight coins of chapter 5 can be the player's own: offered, never asked for, never paid back.
 - **Order of building:** 1 and 2 first, because they show whether it works.
+
+- **The wording of `voice.md`, `story.md` part 2 and `people.md` parts 4 and 5 counts** wherever another page quotes an older line. Every new line goes through the check in `voice.md`.
+- **Mirel has seen the beam from outside every night** (she's out with the cart). What she has never seen is the light going on: she was always inside.
+- **Why she tries once more in chapter 2,** though the whole town insulted her: she sat in the dark an hour to see whether anybody would come, and nobody did; then a girl came with a bulb. In chapter 5, in her words: "You came with the bulb. So I thought, maybe."
+- **Why she stays outside City Hall in chapter 4:** she won't ask for herself any more. "You go. I'd like somebody else to ask."
 
 ## How we work
 

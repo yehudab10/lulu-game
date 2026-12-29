@@ -161,15 +161,15 @@ She has sat on Ocean Parkway "since 1994" and drives her Buick in the left lane,
 
 *After the bench, after City Hall. Night. The lamp over the table. Through the open door the back of Zaidy's chair.*
 
-*How it plays: Bubbe can't get the earring out, and Lulu has to do it. So Bubbe sits with her head turned to the wall and must hold still: she can't look at Lulu, and Lulu can't walk off. The player holds the tiny screw between two fingers (one held button) the whole time. Turning doesn't work. It sticks, and Bubbe says "Ow." Nothing on the screen says how. They're Mirel's earrings, and everything of Mirel's sticks the same way: **push, then left**, like the bulb. Whoever tries it too early feels that it isn't ready yet; it gives a little with every sentence. Let go, and she waits: "So? You're going?"*
+*How it plays: Bubbe can't get the earring out, and Lulu has to do it. So Bubbe sits with her head turned to the wall and must hold still: she can't look at Lulu, and Lulu can't walk off. The player holds the tiny screw between two fingers (one held button) the whole time. Turning doesn't work. It sticks, and Bubbe says "Ow." Nothing on the screen says how. They're Mirel's earrings, and everything of Mirel's sticks the same way: **push, then left**, like the bulb. Whoever tries it too early feels that it isn't ready yet; it gives a little with every sentence. Let go, and she waits: "Lulu? Are you doing it or not?"*
 
-BUBBE: You're wet. Did you eat?
+BUBBE: You're soaked. Did you eat?
 
-LULU: I saw the paper, Bubbe.
+LULU: I found a shopping list, Bubbe. It's your writing.
 
-BUBBE: What paper?
+BUBBE: So? I write lists.
 
-LULU: Eggs. Onions.
+LULU: Eggs. Onions. Mirel.
 
 *(She sits down.)*
 
@@ -177,113 +177,125 @@ BUBBE: I got the eggs.
 
 *(Her hand is at her ear. It pulls.)*
 
-BUBBE: Come here. My fingers are no good. Take this out.
+BUBBE: Come here, help me. My fingers are no good. Take this out.
 
 *(hold)*
 
-LULU: Why didn't anybody just go?
+LULU: So you do know her.
 
-BUBBE: You know this story.
+BUBBE: Of course I know her.
 
-LULU: I know the short one.
+LULU: Why didn't anybody go get her?
 
 *(She turns her face to the wall.)*
 
-BUBBE: So. There was a storm. Your Zaidy had a car.
+BUBBE: You know this story. There was a storm. Your Zaidy had a car.
 
 *(She waits. Always somebody says the next line with her.)*
 
 LULU: …He had one seat left.
 
-BUBBE: He had one seat left. And I got in. *(It gives a little.)* She held the door for me. She said, take the earrings, you've got the face for them. I didn't have the face. She said it so I shouldn't feel bad.
+BUBBE: He had one seat left. And I got in.
 
-BUBBE: And he calls out of the window, "Back in five minutes!" He meant it. He's a man who means it.
+*(It gives a little.)*
+
+BUBBE: She held the door for me. She said, you go. Take my earrings.
+
+BUBBE: She said I had the face for them. She was being nice.
+
+BUBBE: And he leans out and he yells, "Back in five minutes!" And he meant it, Lulu.
 
 LULU: And then?
 
-BUBBE: Then it was raining, and he had such ears. We talked. It's an hour to Lakewood. It was like this. *(She snaps her fingers.)* Ow.
+BUBBE: Then it was raining, and we were talking. He had such ears.
+
+BUBBE: It's an hour to Lakewood. I don't know where it went. Ow.
 
 LULU: Sorry.
 
-BUBBE: Everybody's on the sidewalk, in the dark, in slippers. I said, "Did somebody get Mirel?" And somebody said, "Yes."
+BUBBE: So we get there. Everybody's on the sidewalk, in slippers. It's pitch dark.
 
-LULU: Who?
+BUBBE: I said, "Did somebody get Mirel?" And somebody said, "Yes."
 
-BUBBE: Somebody. It wasn't a yes, Lulu. I know what a yes sounds like. It was a probably.
+LULU: Who said yes?
 
-LULU: So everybody thought —
+BUBBE: I don't know who. I heard how they said it. They didn't know.
 
-BUBBE: No. You asked me why nobody went.
+LULU: So everybody thought somebody else went.
 
-*(She'd like to turn round. She can't: Lulu has her by the ear.)*
-
-BUBBE: Somebody was going.
+BUBBE: Your Zaidy was going.
 
 *(The clock. The tap.)*
 
-BUBBE: They gave us soup. He's got the bowl in his hand. And he jumps up. "Your FRIEND!" The key's out already. He's halfway to the car. And he turns round, and he says to me, "Or did somebody get her?"
+BUBBE: They gave us soup. He has the bowl in his hand.
+
+BUBBE: And he jumps up. "Your FRIEND!"
+
+BUBBE: He has the keys out. He's halfway to the car. And he turns around.
+
+BUBBE: He says to me, "Or did somebody get her?"
 
 *(Nothing. The player is still holding.)*
 
 BUBBE: And I said, "Somebody got her."
 
-LULU: You thought so.
+LULU: But you thought so.
 
 BUBBE: I wanted him to sit down.
 
 *(It gives.)*
 
-BUBBE: That's all. I wanted him to sit down again. Next to me.
+BUBBE: That's all it was. I wanted him to come back and sit down.
 
-*(Push, then left. Click. The earring lies in Lulu's hand. It's very small.)*
-
-BUBBE: So he sat down.
-
-*(She touches the ear. She doesn't turn round yet, though now she could.)*
+*(Push, then left. Click. The earring lies in Lulu's hand. It's very small. Bubbe touches the ear. She stays turned to the wall.)*
 
 LULU: And after that?
 
-BUBBE: After that, it was morning, and the light was on. Everybody was so happy. And everybody looked at everybody. After four days you can say sorry. After a month you need a cake. By Chanukah we'd bent the road.
+BUBBE: In the morning the light was on, out there. Everybody was so happy.
 
-LULU: You tell it every year.
+BUBBE: Then it's a few days, and nobody says anything. Then it's a month.
 
-BUBBE: Every year I think, now one of them's going to ask who held the door.
+BUBBE: By Chanukah they wanted to bend the road. I took a number, like everybody.
+
+LULU: And you tell us that story every YEAR.
+
+BUBBE: I know. I always think somebody's going to ask who held the door.
 
 *(Lulu holds out the earring.)*
 
-LULU: So give it to her. I've got the car outside.
+LULU: So come and give it to her. The car's right outside.
 
-*(Bubbe gets up. She puts her coat on. She takes the earring. She goes to the front door. Her hand is on the lock. Her hand is on the lock for a long time.)*
+*(Bubbe gets up. She puts her coat on. She takes the earring. She goes to the front door and puts her hand on the lock. Five seconds. The hand stays there.)*
 
-BUBBE: …You take it.
+BUBBE: You take it to her.
 
 LULU: No.
 
-BUBBE: Lululeh.
+BUBBE: Lululeh, please.
 
 LULU: No, Bubbe.
 
 *(She opens the drawer in the hall to put it away. The drawer is full of gold coins, up to the top.)*
 
-LULU: What's THAT?
+LULU: What is all that?
 
-BUBBE: It's from the step. *(She shuts it. The earring is still in her fist.)* Go home. It's late.
+BUBBE: It's from the step. *(She shuts the drawer. The earring is still in her fist.)* Go home. It's late.
 
-*(Lulu at the door. Quietly:)*
+*(Lulu at the door, quietly:)*
 
 LULU: Does Zaidy know?
 
-BUBBE: He thinks he forgot her. All his life he thinks it was him.
+BUBBE: He thinks he forgot her. He asks me sometimes, how could he sit down.
 
-BUBBE: In the morning he says to me, "How could I sit down?" I said, "You were tired."
+BUBBE: I tell him he was tired.
 
-LULU: And you let him?
+LULU: You never told him?
 
 *(She sits down in the hall, in her coat.)*
 
-BUBBE: He's sleeping.
+BUBBE: He's sleeping, Lulu.
 
-*(In the next room the chair creaks. Then nothing. Then, very quietly:)*
+*(In the next room the chair creaks.)*
 
 ZAIDY: I'm sleeping.
 
@@ -299,66 +311,70 @@ ZAIDY: I'm sleeping.
 
 *Rain. All down the Parkway the street lamps are yellow with dirt. One is white. Mirel sits under it, upright, a bakery bag tied over her hair, black sleeves. She has cleaned the glass. (That's how one finds the bench from far off. She must have stood on it.) Beside her on the wet wood, eight coins in a neat row.*
 
-*She waits. She looks at the confetti.*
+*Lulu gets out. Mirel looks at the confetti in her hair.*
 
 MIREL: You danced.
 
-LULU: Mirel —
+LULU: Mirel—
 
-MIREL: Good. Was there kugel?
+MIREL: Was there kugel?
 
 LULU: …There was kugel.
 
 MIREL: Noodle or potato?
 
-- **"Noodle."** MIREL: So I didn't miss anything.
+- **"Noodle."** MIREL: With raisins? *(Lulu nods.)* I don't care for it with raisins.
 - **"Potato."** MIREL: With a crust? *(Lulu nods.)* …With a crust.
 
 *Then the player:*
 
 - **"I forgot."**
-  MIREL: Say it again.
-  LULU: I said five minutes, and then I forgot.
-  MIREL: Everybody had a reason. Nobody ever told me that one. …I thought I'd like it better.
+  LULU: I said five minutes, and there was this cake, and… I forgot.
+  MIREL: Nobody ever told me that. They always had a reason.
+  MIREL: I thought it would feel better.
 - **"I was on my way."**
-  MIREL: You had traffic.
+  MIREL: There was traffic.
   LULU: …Yes.
-  MIREL: There's always traffic. *(She pats Lulu's hand. She has done this before, for other people.)*
+  MIREL: There's a lot of traffic. *(She pats Lulu's hand.)*
 - **"I'm sorry."**
-  MIREL: Yes. That comes first. Then comes the cake.
+  MIREL: Yes. All right. Is that my coat?
 - *Say nothing, and put the coat round her.*
   *(She takes the chocolate coin off it. She looks at it. She eats it.)*
-  MIREL: Cheap.
+  MIREL: That's not good chocolate. *(She eats the rest.)*
 
-*All four meet here:*
+*All four meet here. She has the coat on now, and is brushing at it:*
 
-MIREL: What was on my coat?
+MIREL: What was on this?
 
 LULU: A cake. I had to get it to the Ballroom.
 
-MIREL: What did you tell him?
+MIREL: Did you get it there?
 
-LULU: …Five minutes.
+LULU: Yeah. I told him five minutes.
 
-MIREL: And?
+MIREL: How long did it take you?
 
 LULU: Four. *(if she was late: "Six.")*
 
-MIREL: So you can. *(if she was late: "So nearly.")*
+MIREL: Four. *(if she was late: "Six. That's not bad.")*
 
 *(Rain.)*
 
-MIREL: You came by. You honked.
+MIREL: You drove by before. You honked.
 
-LULU: That was at a bus.
+LULU: That was… there was a bus.
 
 MIREL: I waved.
 
-*(If the player didn't honk there: "You came by." "I didn't see you." "I waved.")*
+*(If the player didn't honk there: "You drove by before." "I didn't see you." "I waved.")*
 
-*(She does one corner of her handbag clasp with her sleeve.)*
+*(She rubs the clasp of her handbag with her sleeve.)*
 
-MIREL: All these years I wondered how a person does that. Nobody does it. It gets late.
+MIREL: I used to think about it a lot. How does a person do that?
+
+MIREL: And you're a nice girl.
+
+*(She goes on rubbing.)*
 
 MIREL: They said five minutes, too.
 
@@ -366,19 +382,19 @@ MIREL: They said five minutes, too.
 
 *(Lulu holds the front door of the car open for her. Mirel opens the back.)*
 
-LULU: You're sitting in the back?
+LULU: You can sit in front.
 
-MIREL: It's drier.
+MIREL: I'm fine here, thank you.
 
-*(It isn't.)*
+*(She does the belt up herself.)*
 
-MIREL: Drive. I want to see who has my number.
+MIREL: City Hall, please. Somebody should go in there.
 
-*The drive to City Hall. She looks out of the rear window. No directions, no rulings. If the player honks hello: nothing. Whoever does it twice hears the wipers.*
+*The drive to City Hall. She looks out of the rear window. No directions. If the player honks hello: nothing. Whoever does it twice hears the wipers.*
 
 *After City Hall, at Ima's. The couch, a blanket.*
 
-LULU: We'll go to Bubbe's together. In the morning. Nine o'clock.
+LULU: We'll go to Bubbe's in the morning. You and me. Nine o'clock.
 
 MIREL: Don't say a time.
 
@@ -392,41 +408,37 @@ MIREL: What did you forget?
 
 LULU: Nothing.
 
-MIREL: Your keys.
+MIREL: Is it your keys?
 
-LULU: I said five minutes.
-
-MIREL: It's four.
-
-LULU: So I'm early.
+LULU: No, I moved the car. I'm back.
 
 MIREL: You came BACK?
 
-*(She stands up. She sits down. She's furious.)*
+*(She stands up. She sits down.)*
 
-MIREL: Who does that? I just got comfortable! I had a face ready!
+MIREL: I just sat down! I just got comfortable!
 
-BUBBY: She had a face ready.
+BUBBY: She just got comfortable.
 
-LULU: Should I go away again?
+LULU: Do you want me to… should I go away again?
 
-MIREL: Yes. Go round the block. I need a minute.
+MIREL: Yes. Go around the block. I need a minute.
 
 *(Lulu goes.)*
 
-MIREL: *(after her)* AND THEN COME BACK!
+MIREL *(after her)*: And then come BACK!
 
-*The player goes round the block; twenty seconds. Mirel is on her feet, hair fixed, buttons done up wrong, looking the other way as if by chance. She hears the car. She doesn't turn round until it has stopped.*
+*The player goes round the block; twenty seconds. Mirel is on her feet, hair fixed, handbag on her arm, looking the other way. She hears the car. She doesn't turn round until it has stopped.*
 
 MIREL: …Twice.
 
-*(She gets in the front. She wipes the windshield, on the inside, right in front of the driver, for no reason.)*
+*(She gets in the front. She wipes the windshield, on the inside, right in front of the driver. It was clean.)*
 
-MIREL: I don't know this part. What comes now?
+MIREL: So what happens now? I don't know this part.
 
-*(The bubby on the bench has watched all this. She looks at her hands.)*
+*(The bubby on the bench looks at her hands.)*
 
-*Then the coins, the truck and the wedding together, as in `forgetting.md` › 5; that's also where the title comes and where every arrival in between is. She sits in the front the whole time. After City Hall it's she who says "Nine o'clock." At four the couch is empty here, too, with a note on the blanket: **"Twice is enough. I don't want to find out about three. M."** The player who did everything right loses her to exactly that.*
+*Then the coins, the truck and the wedding together, as in `forgetting.md` › 5; that's also where the title comes and where every arrival in between is. She sits in the front the whole time. After City Hall it's she who says "Nine o'clock." At four the couch is empty here, too, with a note on the blanket: **"Thank you for the soup. You came back twice. I'd like to leave it at that. M."** The player who did everything right loses her to exactly that.*
 
 ---
 
@@ -444,83 +456,93 @@ MIREL: I don't know this part. What comes now?
 
 MIREL: You're up.
 
-BUBBE: I'm always up. You have a wheel.
+BUBBE: I'm up every night. Your wheel squeaks.
 
-MIREL: What's wrong with my wheel?
+MIREL: It doesn't squeak.
 
-BUBBE: It squeaks. Every night, four o'clock. It comes up the block and it stops. And I stand here.
+BUBBE: Four o'clock, up the block, squeak, squeak. And then it stops.
 
-MIREL: Where?
+BUBBE: And I stand here. I think, if she knocks, I'll open.
 
-BUBBE: Here. I think, if she knocks, I'll open.
+MIREL: Here? Right here?
+
+BUBBE: Behind the door. In my coat, like an idiot.
 
 *(Mirel looks at the spot. Then at her own feet. There's a door's width between them.)*
 
-MIREL: I stand here. I think, if there's a light on, I'll knock.
+MIREL: I thought, if there's a light on, I'll knock.
 
-BUBBE: I left it off. You shouldn't think I was waiting.
+BUBBE: I left it off. I didn't want you to think I was waiting.
 
-*(Somewhere a bird, too early.)*
+*(A bird, too early.)*
 
-MIREL: You got old.
+MIREL: You got old, Ettie.
 
-BUBBE: You got short.
+BUBBE: It's mostly the knees.
 
 MIREL: So say it.
 
-BUBBE: He was going back for you. He had the key in his hand. I told him somebody got you.
+BUBBE: He was going back for you. He had the keys in his hand.
 
-MIREL: Did you think so?
+BUBBE: I told him somebody got you.
+
+MIREL: Did you think somebody got me?
 
 BUBBE: No.
 
 *(Nobody moves. The player holds the cart.)*
 
-MIREL: The fourth day I walked home. You were in the bakery. Somebody asked you. I was across the street.
+MIREL: I walked home, you know. The fourth day. You were in the bakery.
 
-*(Bubbe didn't know this. It takes her a while to find something to say, and this is what she finds:)*
+MIREL: Somebody asked you where I was. I was across the street.
+
+*(Bubbe's mouth opens and shuts.)*
 
 BUBBE: …What was I buying?
 
 MIREL: Rolls.
 
-*(pause)*
+*(Mirel looks past her into the dark hall.)*
 
 MIREL: Was he worth it?
 
 BUBBE: Yes.
 
-MIREL: Good. I'd have been furious.
+MIREL: Well. Good.
 
-*(It's nearly a laugh. It doesn't get there.)*
+*(She turns the ninth coin over in her hand.)*
 
-MIREL: I don't forgive you, Ettie.
+MIREL: I don't forgive you.
 
-BUBBE: No.
+BUBBE: I know.
 
-MIREL: I'm telling you so you shouldn't stand there hoping.
+MIREL: I'm only saying, so you know.
 
-BUBBE: I'm not hoping. I'm cold.
+BUBBE: All right. Are you cold? I'm cold.
 
 *(She opens her hand. The earring. It has been in there so long that it has left a mark. Mirel takes it and puts it in: push, then left, without looking.)*
 
-MIREL: And the other one?
+MIREL: Where's the other one?
 
-BUBBE: It sticks.
+BUBBE: It won't come out. It sticks.
 
-MIREL: It doesn't stick. Push, then —
+MIREL: It doesn't stick. You push, and then—
 
 BUBBE: I know how it opens, Mirel.
 
-*(Mirel looks at her for a long time.)*
+*(Mirel looks at the earring in Bubbe's ear.)*
 
-MIREL: So keep it on.
+MIREL: So leave it in.
 
 BUBBE: There's soup.
 
+MIREL: At four in the morning?
+
+BUBBE: It's on the stove. It's hot.
+
 MIREL: Five minutes.
 
-*(She goes in. She still has the ninth coin in her hand. The door closes. In the kitchen, for the first time at this hour, a light goes on.)*
+*(She goes in. She still has the ninth coin in her hand. The door closes. In the kitchen a light goes on.)*
 
 *(Lulu sits down on the kerb by the cart. It gets blue, then pink. The first bus. The baker's shutter. The player may leave whenever they like. The light in the kitchen is still on.)*
 
@@ -530,16 +552,16 @@ MIREL: Five minutes.
 
 *Rare, one at a time, never over somebody talking. They must work for somebody racing about with friends who has never played the story. To those who have, they say something else.*
 
-1. *(getting in)* "Front. I sit in the front."
-2. *(a friend pulls up alongside)* "Say hello. Long, short, short. …SEE? He was waiting for that."
-3. *(a coin missed)* "I'm not saying anything. It was RIGHT there. I'm not saying anything."
-4. *(coins in the oncoming lane)* "Leave those. I was in a mood. …All right, take them, take them."
+1. *(getting in)* "I sit in the front."
+2. *(a friend pulls up alongside)* "Say hello to them. Long, short, short. …There, you see?"
+3. *(a coin missed)* "You missed one. It's fine. It was right there, but it's fine."
+4. *(coins in the oncoming lane)* "Not those, that's the wrong side. …Well, now you're here, take them."
 5. *(Lulu stops and gets out)* "Where are you going?" "Five minutes." "I'll come with you."
-6. *(a big jump, a near miss)* "Again. I had my eyes closed. I wasn't frightened, I was resting them."
-7. *(third lap)* "It's a circle, you know. You can get off. People forget that."
-8. *(somebody hitchhiking)* "Stop for him. Ask him if he ate. …Listen to me. I sound like Ettie."
-9. *(four in the morning)* "This is my time. Look how nice. Nobody's lying to anybody."
-10. *(a long, quiet drive)* "Drop me home whenever. No hurry. Somebody's got the light on."
+6. *(a big jump, a near miss)* "Oh! Oh, I didn't like that. …Do it again."
+7. *(third lap)* "We passed this already. We passed it twice. I'm just saying."
+8. *(somebody hitchhiking)* "Stop for him. Ask him if he ate. …I sound like Ettie."
+9. *(four in the morning)* "I like it at this hour. You can hear the traffic lights."
+10. *(a long, quiet drive)* "You can take me home whenever. No rush. There's a light on."
 
 What they show: she's bossy and enjoys it; "Ettie" slips out; she still won't stay behind in a parked car, and nobody makes anything of it. Line 10 works on both roads: either the lighthouse, or Bubbe's kitchen.
 
