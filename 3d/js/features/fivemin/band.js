@@ -63,7 +63,7 @@ export function band() {
     function attach(P) {
         for (const l in LAYERS) for (const [i, [f, bar]] of PIECES(l, P.p).entries()) {
             const id = `${l}${i}`, b = bufs.get(f); if (!b || P.has.has(id)) continue; P.has.add(id); const lag = b.duration > LONG[f.slice(f.lastIndexOf("-") + 1)] * BARS + PRE + TAIL + 0.03 ? LAG : 0, t = at(P.at + bar * BAR) - PRE, skip = Math.max(0, ac.currentTime + 0.02 - t), most = (PARTS[P.p] - bar) * BARS + PRE + TAIL; if (skip >= Math.min(b.duration, most) - 0.05) continue;
-            const s = ac.createBufferSource(); s.buffer = b; s.connect(N.L[l].v); s.start(t + skip, lag + skip, Math.max(0.05, Math.min(b.duration - lag, most) - skip)); P.src.push(s); if (io.log) io.log.push([t + skip, `ring/${f}`, vol[l], P.at]);
+            const s = ac.createBufferSource(); s.buffer = b; s.connect(N.L[l].v); s.start(t + skip, lag + skip, Math.max(0.05, Math.min(b.duration - lag, most) - skip)); P.src.push(s); if (io.log) io.log.push([t + skip, `ring/${f}`, vol[l], P.at, skip]);
         }
     }
     function plan() {

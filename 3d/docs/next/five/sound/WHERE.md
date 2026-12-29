@@ -175,7 +175,7 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | `drive.box` `.tower` `.seat` | a carton on the back seat · the cake, very slowly · somebody with an accordion gets in |
 | `drive.timer` (false: off) `drive.ring` | wound up, 1.7 s, then ticking, quietly, until it has rung: 2 s |
 | `drive.lean` (k) | call it every frame if you like. It creaks every 2.2 s, at the very end every 0.8 |
-| `drive.accordion` (midi, seconds) | real reeds, each note recorded, so nothing gets shrill when she's fast. One call a note, in the order of the tune; the bass and the chords play themselves in between |
+| `drive.accordion` (midi, an octave up as you send it; seconds) | real reeds, each note recorded, so nothing gets shrill when she's fast. One call a note, in the order of the tune; the bass and the chords play themselves in between |
 | `drive.answer` `drive.bus` (pan) | two notes and a lower one, short, long · the air lets go and it's off, 8 s |
 | `drive.kitchen` | a steel door hits the wall; behind it a fan and plates, until the scene ends. The timer stops |
 | `drive.flash` | a shutter |
