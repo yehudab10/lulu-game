@@ -44,6 +44,9 @@ function make(friends, second = false) {
 // (her seat is hers all the way round, on the other screen too: from 40 m out she used to be drawn back at the gate. Every second of the round, asked at once)
     const round = await A.game(`(() => { const K = ${D}.K, O = K.clockInfo.off, was = O.coaster, from = ctx.foot.pos.clone(), who = { getWorldPosition: v => v.copy(from) }, miss = []; let far = 0; for (let s = 0; s < 90; s++) { K.off("coaster", s); const r = ctx.mp.sitSpot(4000, who); if (r) far = Math.max(far, Math.hypot(r.x - from.x, r.z - from.z)); else miss.push(s); } O.coaster = was; return { miss, far: Math.round(far) }; })()`);
     t.check(`a friend's seat goes with the train the whole way round (${round.far} m out)`, !round.miss.length && round.far > 45, `no seat at second ${round.miss.join()}`);
+    // (a ride's clock keeps its place when she goes online and catches up with everybody's over up to half a minute, by design: kit.js › tickClock.
+    //  Before that a train just gone for A still stood in B's station, B got in, and A took the next)
+    if (!await both(`!${D}.K.clockInfo.off.coaster`, "her ride's clock is everybody's", 60000)) return;
     // (both start the moment a train has gone, up on the platform already: a page slower than the other was still walking up the steps when it came in, and took the next one)
     await A.until(`[0, 1].every(k => { const o = {}; __cpTrain(k, ${D}.K.now("coaster"), o); return !o.in; }) && [0, 1].some(k => { const o = {}; __cpTrain(k, ${D}.K.now("coaster"), o); return o.t < 3; })`, "a train just gone", 120000);
     await Promise.all([ride(A), ride(B)]);
