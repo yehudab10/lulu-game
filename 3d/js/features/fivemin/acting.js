@@ -41,6 +41,8 @@ if(kd==8)totalEmissiveRadiance+=vec3(.62);else if(kd==7)totalEmissiveRadiance+=d
      mats.set(key, m); return m;
 }
 
+export { material as folkMaterial };          // (for things that belong to them)
+
 // ───────────── faces ─────────────
 /** A mood is a mix of small moves; the eyes and the lids do the most. head: [nod, turn, tilt] it brings along. */
 export const MOODS = {
@@ -95,6 +97,12 @@ export class Folk {
     }
     /** { coat: true, apron: false, bag: … }: what she has on and holds. What isn't named stays as it was. */
     wear(o) { this.on = Object.assign({}, this.on, o); const P = this.info.parts, a = this.full.array, r = []; for (const k in P) if (k === "all" || this.on[k]) r.push(P[k]); const n = r.reduce((s, q) => s + q[1], 0), ix = new Uint16Array(n); let i = 0; for (const [s, c] of r) { ix.set(a.subarray(s, s + c), i); i += c; } this.own.setIndex(new THREE.BufferAttribute(ix, 1)); return this; }
+    /** one of her things by itself (a part of the mesh), with its own points and no others: a Mesh, where it is on her */
+    loose(part) {
+        const g = this.bodyMesh.geometry, [s, c] = this.info.parts[part], ix = this.full.array.subarray(s, s + c), at = new Map(), own = new Uint16Array(c); ix.forEach((q, i) => { if (!at.has(q)) at.set(q, at.size); own[i] = at.get(q); }); const o = new THREE.BufferGeometry(), old = [...at.keys()];
+        for (const k of ["position", "normal", "color", "stuff"]) { const a = g.attributes[k], n = a.itemSize, r = new Float32Array(old.length * n); old.forEach((q, i) => { for (let j = 0; j < n; j++) r[i * n + j] = a.getComponent(q, j); }); o.setAttribute(k, new THREE.BufferAttribute(r, n)); }
+        o.setIndex(new THREE.BufferAttribute(own, 1)); const m = new THREE.Mesh(o, this.bodyMesh.material); m.castShadow = m.receiveShadow = true; return m;
+    }
     /** wet through: darker, and it shines */
     soaked(on = true) { const m = material(Object.assign({}, this.def.style, { wet: +on })); this.faceMesh.material = this.bodyMesh.material = m; return this; }
     /** Into a pose (people.js › poses) in `secs`. It stays until the next one. */

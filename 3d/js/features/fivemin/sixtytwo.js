@@ -92,9 +92,7 @@ class Skater extends Young {
 /** update(dt, { walk or skate: metres a second }) · act("call") */
 export const skater = () => { const m = new Skater(models.fiveFraidy62, FRAIDY, { k: 70, d: 5, fall: 0.8, soft: 0.9 }); return m; };
 /** the pair by itself, as it hangs on the nail: two meshes, each with its origin at the top of the boot */
-export function skates() {
-    const m = skater(), P = m.info.parts, g = m.bodyMesh.geometry, out = new THREE.Group(); out.name = "Skates"; for (const [n, f] of [["skateL", "footL"], ["skateR", "footR"]]) { const q = new THREE.BufferGeometry(), [s, c] = P[n], at = m.at0[f]; for (const k of ["position", "normal", "color", "stuff"]) if (g.attributes[k]) q.setAttribute(k, g.attributes[k]); q.setIndex(new THREE.BufferAttribute(m.full.array.slice(s, s + c), 1)); const e = new THREE.Mesh(q, m.bodyMesh.material); e.position.set(-at.x, -0.300, -at.z); e.castShadow = true; const h = new THREE.Group(); h.add(e); out.add(h); } return out;
-}
+export function skates() { const m = skater(), out = new THREE.Group(); out.name = "Skates"; for (const s of "LR") { const e = m.loose("skate" + s), at = m.at0["foot" + s], h = new THREE.Group(); e.position.set(-at.x, -0.300, -at.z); h.add(e); out.add(h); } return out; }
 
 // ───────────── LEIBISH, TWENTY ─────────────
 // Very fast, and he doesn't run. One hand on his back already.
