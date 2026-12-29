@@ -23,16 +23,18 @@ export const SB = { top: 13, near: 6.5, idle: 4, far: 235, long: 130 };
 const LU = [-238.5, 103.75], UP = [-238.35, 102.3], RED = [-238.1, 104.9];
 const SHOT = {
     // the two of them look up
-    sbcome: { t: [[-238.75, 1.66, 106.9], [-239.75, 0.98, 102.8], 50], w: [[-238.5, 1.5, 106.4], [-239.7, 1.0, 102.7], 38] },
-    sbher: { t: [[-238.35, 1.26, 104.45], [-240.3, 1.0, 102.95], 44], w: [[-238.3, 1.26, 104.5], [-240.3, 1.0, 102.8], 32] },
+    sbcome: { t: [[-239.1, 1.62, 108.1], [-239.32, 1.0, 102.8], 54], w: [[-238.5, 1.5, 106.4], [-239.7, 1.0, 102.7], 38] },
+    sbher: { t: [[-238.35, 1.26, 104.45], [-240.3, 1.0, 102.95], 44], w: [[-238.95, 1.26, 104.75], [-240.25, 1.0, 102.72], 36] },
     // she's up, and down again: there has to be room for it
     sbup: { t: [[-238.75, 1.40, 105.1], [-240.1, 1.10, 102.85], 52], w: [[-238.7, 1.38, 105.2], [-240.1, 1.10, 102.65], 38] },
     sbbub: { t: [[-238.2, 1.30, 102.9], [-240.35, 1.02, 102.35], 44], w: [[-238.2, 1.30, 102.9], [-240.3, 1.04, 102.45], 32] },
     // on her feet, her chin up, looking the other way; behind her the car comes in
     sbwait: { t: [[-239.35, 1.42, 105.1], [-237.95, 1.18, 101.7], 54], w: [[-239.5, 1.38, 105.3], [-237.4, 1.12, 101.4], 42] },
     sbtwice: { t: [[-236.75, 1.62, 100.35], [-238.45, 1.24, 102.45], 42], w: [[-236.7, 1.58, 100.3], [-238.5, 1.22, 102.5], 32] },
+    // round to her door
+    sbdoor: { t: [[-239.0, 1.52, 98.2], [-237.3, 0.98, 102.3], 58], w: [[-239.2, 1.48, 98.0], [-236.9, 1.0, 102.2], 38] },
     // both of them through the windshield; behind them the bench
-    sbwin: { t: [[-234.75, 1.62, 105.5], [-236.2, 1.12, 101.6], 46], w: [[-234.55, 1.58, 105.4], [-236.3, 1.12, 101.6], 34] },
+    sbwin: { t: [[-234.85, 1.66, 105.6], [-235.93, 1.26, 101.6], 46], w: [[-234.7, 1.6, 105.5], [-235.95, 1.2, 101.6], 32] },
     sbhands: { t: [[-238.35, 1.36, 103.6], [-240.35, 0.96, 102.25], 44], w: [[-238.35, 1.36, 103.6], [-240.3, 0.98, 102.35], 32] },
 };
 /** The street is ours again: whoever was playing in it goes, the car stands at the hydrant, the two sit there. */
@@ -73,10 +75,10 @@ export const ACT = {
     sbbub: () => { const n = N(); B.shot("sbbub"); n.her.feel("polite"); n.her.look(face(n.L)); },
     sbask: () => { const n = N(); n.her.look(null); B.shot("sbcome"); n.M.look(face(n.L)); },
     /** Into the car, and off. The second half of it is the player's. */
-    sboff: async () => { const n = N(), L = n.L; facts().sent = 1; n.her.feel("calm"); L.look(null); B.go(L, [[-237.3, 104.6]], 1.7); await B.wait(0.7); B.shot("away"); n.M.look(ctx.car.obj); await B.pulls(); const c = ctx.car, v = 5.2; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; n.sb = "round"; n.drive = drives; film(n, false); upright(n, true); },
+    sboff: async () => { const n = N(), L = n.L; facts().sent = 1; K.clear(clear); n.her.feel("calm"); L.look(null); B.go(L, [[-237.3, 104.6]], 1.7); await B.wait(0.7); B.shot("away"); n.M.look(ctx.car.obj); await B.pulls(); const c = ctx.car, v = 5.2; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; n.sb = "round"; n.drive = drives; film(n, false); upright(n, true); },
     /** She turns round. */
     sbturns: async () => { const n = N(), M = n.M; if (n.sb !== "still") { ctx.car.place(wx(PK.row, PK.car), wz(PK.row, PK.car), wH(0)); n.sb = "still"; } film(n, true); B.shot("sbtwice"); facts().came = "back"; B.go(M, [], 1, [PK.row, PK.car - 0.6]); await B.wait(0.55); M.look(face(n.L)); n.L.look(face(M)); await B.wait(0.5); },
-    sbfront: async () => { const n = N(), M = n.M, D = ctx.carDoors, car = ctx.car.model; n.her.look(face(M)); M.look(null); if (D && D.has(car, -1)) D.swing(car, -1, 1, 0.45); cue("late.frontdoor", () => A.sfxCarDoor("open")); await B.go(M, [[-237.5, 102.1]], 1.0, [PK.row, 102.0]); if (D && D.has(car, -1)) D.set(car, -1, 0); aboard(); B.shot("sbwin"); cue("bench.door", () => A.sfxCarDoor("shut")); await B.wait(0.5); n.L.look(face(M)); M.pose("wipe", 0.4); await B.wait(2.3); M.pose(M.def.seat, 0.5); M.look(face(n.L)); await B.wait(0.4); },
+    sbfront: async () => { const n = N(), M = n.M, D = ctx.carDoors, car = ctx.car.model; B.shot("sbdoor"); n.her.look(face(M)); M.look(null); if (D && D.has(car, -1)) D.swing(car, -1, 1, 0.45); cue("late.frontdoor", () => A.sfxCarDoor("open")); await B.go(M, [[-237.5, 102.1]], 1.0, [PK.row, 102.0]); if (D && D.has(car, -1)) D.set(car, -1, 0); aboard(); B.shot("sbwin"); cue("bench.door", () => A.sfxCarDoor("shut")); await B.wait(0.5); n.L.look(face(M)); M.pose("wipe", 0.4); await B.wait(2.3); M.pose(M.def.seat, 0.5); M.look(face(n.L)); await B.wait(0.4); },
     sbhands: async () => { const n = N(); B.shot("sbhands"); n.her.look(null); n.her.feel("away"); n.her.pose("hands", 0.7); n.L.look(null); await B.wait(2.4); },
     sbgo: async () => { const n = N(); n.M.look(null); B.shot("away"); await B.pulls(); },
     /** She isn't coming back just now. Nothing happens because of it. */

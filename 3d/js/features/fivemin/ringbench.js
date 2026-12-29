@@ -99,8 +99,8 @@ export function leave(part) { if (!N) return; const far = d => d.slot.r + rnd(d.
 /** Once round with the bride, and then she lets go of her. */
 function dancing(dt) {
     const D = N.dance, M = N.M, r = N.folk.bride, b = N.band.beat() - D.b0, [mx, mz] = GB.mid; D.t += dt; if (b < 0) return; const put = (f, a, q, h) => { f.obj.position.set(mx + Math.cos(a) * q, G, mz + Math.sin(a) * q); f.obj.rotation.y = h; };
-    const hop = Math.abs(Math.sin(b * PI)) * 0.035; if (b < 8) { const a = D.a0 + b / 8 * PI * 2, q = lerp(0.62, 0.40, ease(b)); put(M, a, q, Math.atan2(-Math.cos(a), -Math.sin(a))); if (r) put(r, a + PI, q, Math.atan2(Math.cos(a), Math.sin(a))); M.obj.position.y += hop; if (r) r.obj.position.y += hop; return; }
-    if (!D.alone) { D.alone = true; M.pose("dance", 0.35); M.hand = M.hand2 = null; if (r) { r.pose("clap", 0.4); B.go(r, [PLACE.bride], 1.6, C); } N.cheer_ = 1; if (D.res8) D.res8(); }
+    const hop = Math.abs(Math.sin(b * PI)) * 0.035; if (b < 8) { const a = D.a0 + b / 8 * PI * 2, q = lerp(0.52, 0.42, ease(b)); put(M, a, q, Math.atan2(-Math.cos(a), -Math.sin(a))); if (r) put(r, a + PI, q, Math.atan2(Math.cos(a), Math.sin(a))); M.obj.position.y += hop; if (r) { r.obj.position.y += hop; const h = M.obj.rotation.y, w = ease(b * 2) * ease((8 - b) * 3), p = (e, left) => { const x = mx - Math.cos(h) * 0.11 * e, z = mz + Math.sin(h) * 0.11 * e; return { x: wx(x, z), y: G + 0.97 + hop, z: wz(x, z), w, left }; }; M.hand = p(1, false); M.hand2 = p(-1, true); r.hand = p(-1, false); r.hand2 = p(1, true); } return; }
+    if (!D.alone) { D.alone = true; M.pose("dance", 0.35); M.hand = M.hand2 = null; if (r) { r.hand = r.hand2 = null; r.pose("clap", 0.4); B.go(r, [PLACE.bride], 1.6, C); } N.cheer_ = 1; if (D.res8) D.res8(); }
     const u = b - 8, a = D.a0 + u / 16 * PI * 2; put(M, a, 0.24 * ease(u / 2) * (1 - ease((u - 13) / 3)), a + u * PI * 0.5 + 1); M.obj.position.y += hop * 1.6; if (u >= 16) { N.dance = null; D.res(); }
 }
 /** Bits of paper over the two of them; they come down slowly and stay on the path. */
@@ -156,7 +156,7 @@ const S = SEAT[1], SHOT = {
     gbface: { t: [[-240.55, 1.12, 104.75], [-238.5, 1.0, 102.8], 50], w: [[-240.6, 1.1, 104.8], [-238.4, 1.05, 102.7], 36], to: { t: [[-240.2, 1.12, 105.1], [-238.45, 1.02, 102.8], 46], w: [[-240.3, 1.1, 105.1], [-238.4, 1.05, 102.7], 33] }, sec: 4 },
     gbpuff: { t: [[-238.3, 1.28, 104.55], [-240.2, 0.98, 102.98], 50], w: [[-238.2, 1.26, 104.6], [-240.1, 1.0, 102.6], 36] },
     gbgoing: { t: [[-241.45, 1.62, 104.2], [-238.9, 1.10, 102.35], 60], w: [[-241.6, 1.56, 104.5], [-238.7, 1.12, 102.2], 44], to: { t: [[-241.55, 1.66, 104.3], [-238.9, 1.10, 102.25], 62], w: [[-241.7, 1.6, 104.6], [-238.7, 1.12, 102.0], 46] }, sec: 20 },
-    gbbubby: { t: [[-239.2, 1.42, 106.2], [-239.55, 1.02, 101.0], 60], w: [[-239.0, 1.38, 106.0], [-239.4, 1.05, 101.0], 38] },
+    gbbubby: { t: [[-239.15, 1.42, 106.7], [-239.72, 1.0, 101.0], 62], w: [[-239.0, 1.38, 106.0], [-239.4, 1.05, 101.0], 38] },
     gbempty: { t: [[-239.5, 1.35, 109.6], [-239.35, 1.15, 100], 58], w: [[-239.3, 1.15, 108.6], [-239.1, 1.15, 100], 42], to: { t: [[-239.5, 1.5, 111.0], [-239.35, 1.2, 100], 60], w: [[-239.3, 1.25, 110.0], [-239.1, 1.2, 100], 43] }, sec: 9 },
     gbnear: { t: [[-238.6, 1.34, 105.3], [-239.92, 1.02, 102.7], 57], w: [[-238.5, 1.32, 105.2], [-239.95, 1.04, 102.7], 36], to: { t: [[-238.72, 1.3, 105.1], [-239.94, 1.02, 102.68], 54], w: [[-238.65, 1.28, 105.0], [-239.98, 1.04, 102.7], 33] }, sec: 16 },
     gbtitle: { t: [[-239.6, 1.05, 111.6], [-239.0, 1.45, 102.2], 62], w: [[-239.6, 0.95, 110.4], [-238.6, 1.35, 102.2], 44], to: { t: [[-239.6, 1.1, 112.6], [-239.0, 1.45, 102.2], 62], w: [[-239.6, 1.0, 111.4], [-238.6, 1.35, 102.2], 44] }, sec: 9 },

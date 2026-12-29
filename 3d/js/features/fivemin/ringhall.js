@@ -13,7 +13,6 @@ import { facts } from "./state.js";
 import { hear, fetchHome } from "./ears.js";
 import * as FOLK from "./people.js";
 import * as P from "./props.js";
-import * as F from "./neighbors.js";
 import { room, R } from "./ringroom.js";
 import { Crowd } from "./ringfolk.js";
 import { Thread } from "./ringway.js";
@@ -26,7 +25,7 @@ const SCALE = notes(TUNE).map(n => n[1]), COL = [["#b23a4c", "#fff4e6"], ["#3b6e
 /** Where they stand when they've got up: which way from the middle. Not in front of the band. */
 const SPOTS = [-0.36, -0.02, 0.33, 0.70, 1.06, 1.42, 1.78, 2.13, 2.46, -2.46, -2.13, -1.80, 0.52, 1.24], KNEE = -0.86, DOOR = -PI / 2 + 0.15;
 let N = null; export const now = () => N;
-export const need = () => { fetchHome("ring"); return Promise.all([FOLK.ready("lulu", "bride", "aunt", "knee", "guest", "gent", "accordion", "cook", "benchBubby", "getz", "coatSeat"), F.mirelReady ? F.mirelReady() : null]); };
+export const need = () => { fetchHome("ring"); return Promise.all([FOLK.ready("lulu", "bride", "aunt", "knee", "guest", "gent", "accordion", "cook", "benchBubby", "getz", "coatSeat", "mirel")]); };
 const withher = () => ["with", "back"].includes(facts().came), on = (a, k = 1) => [Math.sin(a) * R.floor[0] * k, Math.cos(a) * R.floor[1] * k];
 
 export function enter(id) {
@@ -39,7 +38,7 @@ export function enter(id) {
     { const a = 2.36, x = 6.9, z = -4.3; N.bubby = put(FOLK.benchBubby(), x, z, a + PI + 0.25); N.bubby.dine(); N.bseat = [x, z]; }
     // the band: the accordion, and three with something in their hands
     { const y = R.stage[4], z = R.stage[1]; N.acc = put(FOLK.accordion(), -0.4, z + 0.1, 0, y); N.men = [["clarinet", 0, 1.35, 5], ["fiddle", 1, -2.05, 8], ["bass", 2, 2.75, 12]].map(([k, i, x, n]) => { const f = put(FOLK.gent(i), x, z + 0.05, x > 0 ? -0.15 : 0.15, y), g = plays[k](); sc.add(g); g.traverse(o => { if (o.isMesh) { o.castShadow = true; S.set.own(o.geometry, o.material); } }); return { k, f, g, n, u: 0 }; }); }
-    if (withher() && !still) { N.M = F.mirel(S.set); put(N.M, -8.0, 3.7, 1.9); F.knit && 0; N.M.pose("stand", 0); }
+    if (withher() && !still) { N.M = FOLK.mirel(); N.M.wear({ bag: true }); put(N.M, -8.0, 3.7, 1.9); N.M.pose("stand", 0); }
     N.crowd = new Crowd({ n: 40, near: low ? 6 : 20, shadow: !low }); N.lads = new Crowd({ n: 12, near: 4, men: true, shadow: false }); sc.add(N.crowd.group, N.lads.group); N.more = Array.from({ length: GO.most - 14 }, (_, i) => { const u = (i * 2.399 + 0.4) % (2 * PI), a = Math.abs(u - PI) < 0.65 ? u + (u < PI ? -0.75 : 0.75) : u, [x, z] = on(a, 1.34); return { name: "m" + i, a, x, z: Math.max(-6.2, z), h: a + PI, ox: 0, oz: 0, w: 0, in: false, look: i }; });
     if (still) last(); else { N.th.lay([[-14, 0, 2.2]]); for (let x = -13.6; x < N.p.x; x += 0.3) N.th.go(x, 0, lerp(2.2, N.p.z, cl((x + 12) / 2))); N.band.at("hall"); N.band.hands(0); S.dusk(0); }
     A.setMusic(null); setState("smRing");
@@ -114,7 +113,7 @@ function ring() { moved(() => { const p = N.p; N.A = Math.atan2(p.x - N.C.x, p.z
 function toMiddle() { const b = N.bride, i = N.order.indexOf(b); if (i >= 0) N.order.splice(i, 1); b.in = false; N.lin = 0; N.phi = Math.atan2(N.p.x - N.C.x, N.p.z - N.C.z); N.pairW = 2.4; N.pairK = 0; N.b0 = { x: b.x, z: b.z }; N.l0 = { x: N.p.x, z: N.p.z }; N.pairR = Math.hypot(N.p.x - N.C.x, N.p.z - N.C.z); b.folk.feel("laugh"); }
 /** The ring opens at the door side; Lulu in front, the bride's hand in hers. */
 function open() {
-    const C = N.C, r = N.Rr, k0 = N.order.length, b = N.bride, a0 = -2.35; let bi = 0, bd = 9; N.order.forEach((d, i) => { const e = Math.abs(wrap(Math.atan2(d.x - C.x, d.z - C.z) - a0)); if (e < bd) { bd = e; bi = i; } }); N.order = [...N.order.slice(bi), ...N.order.slice(0, bi)]; N.order.unshift(b); b.in = true; b.w = 1; const long = (k0 + 2) * GO.gap; N.th.lay([[C.x + Math.sin(a0 - long / r) * r, 0, C.z + Math.cos(a0 - long / r) * r]]); for (let s = long; s >= 0; s -= 0.25) { const a = a0 - s / r; N.th.go(C.x + Math.sin(a) * r, 0, C.z + Math.cos(a) * r); }
+    const C = N.C, r = N.Rr, k0 = N.order.length, b = N.bride, a0 = -2.35; let bi = 0, bd = 9; N.order.forEach((d, i) => { const e = Math.abs(wrap(Math.atan2(d.x - C.x, d.z - C.z) - a0)); if (e < bd) { bd = e; bi = i; } }); N.order = [...N.order.slice(bi), ...N.order.slice(0, bi)]; N.order.unshift(b); b.in = true; b.w = 1; if (N.M) { const o = N.M.obj; N.order.unshift({ name: "mirel", folk: N.M, x: o.position.x, z: o.position.z, h: o.rotation.y, ox: 0, oz: 0, w: 1, in: true }); } const long = (k0 + 2) * GO.gap; N.th.lay([[C.x + Math.sin(a0 - long / r) * r, 0, C.z + Math.cos(a0 - long / r) * r]]); for (let s = long; s >= 0; s -= 0.25) { const a = a0 - s / r; N.th.go(C.x + Math.sin(a) * r, 0, C.z + Math.cos(a) * r); }
     N.lead = 0; N.path = [on(-1.92, 0.93), [-7.0, 0.9], [-9.6, 2.1], [-12, 2.2]]; const lx = N.p.x, lz = N.p.z; for (const d of N.order) { d.wx = d.x; d.wz = d.z; } N.p.x = C.x + Math.sin(a0) * r; N.p.z = C.z + Math.cos(a0) * r; N.h = a0 + PI / 2; N.v = 2.2; N.lu = { ox: lx - N.p.x, oz: lz - N.p.z }; N.order.forEach((d, i) => { d.slot = i + 1; target(d, i, _q); d.ox = d.wx - _q.x; d.oz = d.wz - _q.z; });
     N.band.at("street");
 }
@@ -141,7 +140,7 @@ function people(dt) {
     // who isn't in it yet
     for (const d of N.women) if (!d.in) { const f = d.folk, me = Math.hypot(d.x - lx, d.z - lz) < 5.5; if (!N.still && d !== N.knee) { const q = d.sat ? "sit" : N.t - (d.rise || 0) < 0.5 ? "stand" : N.near === d || Math.hypot(d.x - lx, d.z - lz) < 5 ? "holdout" : "clap"; if (d.pose !== q) { f.pose(d.pose = q, 0.35); if (q !== "sit") f.feel("smile"); } if (!d.sat) { const g = tau(dt, 3); d.x = lerp(d.x, d.ex, g); d.z = lerp(d.z, d.ez, g); } } f.obj.position.set(d.x, 0, d.z); if (!d.sat && !N.still) d.h += wrap(Math.atan2(lx - d.x, lz - d.z) - d.h) * tau(dt, 4); f.obj.rotation.set(0, d.h, 0); if (d === N.knee && d.in) continue; f.hand = null; f.look(me ? head(L) : null); f.update(dt, { talk: d === N.knee && who === "knee" }); }
     { const B = N.bride; if (!B.in) { const f = B.folk; f.obj.position.set(B.x, pair && N.pairK > 0.55 ? hp : 0, B.z); f.obj.rotation.set(0, B.h, 0); const q = N.still && !N.pairOn ? "stand" : pair && N.pairK > 0.55 ? "dance" : N.bridal || pair ? "chain" : O.length > 4 ? "cheer" : O.length ? "clap" : "stand"; if (B.pose !== q) f.pose(B.pose = q, 0.25); if (!pair) f.hand = f.hand2 = null; f.look(pair && N.pairK > 0.55 ? head(L) : null); f.update(dt, { walk: B.v || 0, wind: pair ? 2.2 : 0 }); if (!pair && !N.bridal) B.v = 0; } }
-    if (!N.still) { const f = N.aunt; if (N.phase === "chain" && N.ht > 1) once("auntclaps", () => f.pose("clap", 0.4).feel("laugh")); f.look(head(L)); f.update(dt, { talk: who === "aunt" }); const Y = N.bubby; Y.look(Math.hypot(lx - N.bseat[0], lz - N.bseat[1]) < 4.5 ? head(L) : null); Y.update(dt, { talk: who === "bubby", sit: true }); if (N.M) { if (O.length > 3) once("mclap", () => N.M.pose("clap", 0.5).feel("laugh")); N.M.look(head(L)); N.M.update(dt, { talk: who === "mirel" }); } }
+    if (!N.still) { const f = N.aunt; if (N.phase === "chain" && N.ht > 1) once("auntclaps", () => f.pose("clap", 0.4).feel("laugh")); f.look(head(L)); f.update(dt, { talk: who === "aunt" }); const Y = N.bubby; Y.look(Math.hypot(lx - N.bseat[0], lz - N.bseat[1]) < 4.5 ? head(L) : null); Y.update(dt, { talk: who === "bubby", sit: true }); if (N.M && N.phase !== "out") { if (O.length > 3) once("mclap", () => N.M.pose("clap", 0.5).feel("laugh")); N.M.look(head(L)); N.M.update(dt, { talk: who === "mirel" }); } }
     band(dt, b); rest(b, hopping);
 }
 const _h = new V3(), head = f => f && f.B && f.B.head ? f.B.head.getWorldPosition(_h).setY(_h.y + 0.12).clone() : null;

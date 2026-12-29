@@ -9,6 +9,6 @@ export const BEATS = [
 ];
 /** The chain comes up the mall to the bench. Its last step goes on to "chain". */
 export const ARRIVES = [{ id: "arrives", steps: [["beat", "chain"]] }];
-export const COND = { ...hall.COND, rgup: () => { const n = street.now(); return !!n && n.gone && n.p.z > 88; }, rgdone: () => COND.rgup() || COND.rghome(), rghome: () => { const n = street.now(); return !!n && n.u > street.dbg.LONG - 1.5; } }, ACT = {};
+export const COND = { ...hall.COND, rgup: () => { const n = street.now(); return !!n && !!n.bench; }, rgdone: () => COND.rgup() || COND.rghome(), rghome: () => { const n = street.now(); return !!n && n.u > street.dbg.LONG - 1.5; } }, ACT = {};
 export const PLACES = { rgstreet: { need: street.need, make: W => street.make(W) } };
 export const SETS = hall.SETS;
