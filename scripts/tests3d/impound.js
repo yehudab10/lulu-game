@@ -110,7 +110,7 @@ module.exports = {
       const chip = await t.L(`(document.querySelector(".impound-chip") || {}).textContent || ""`);
       t.check("the line now says: the slip ✓ → the gate", /slip/i.test(chip), chip);
       await toGate();
-      t.check("✋ at the gate offers the slip", /RELEASE/i.test(await promptText()), await promptText());
+      t.check("✋ at the gate offers the slip", /SLIP/i.test(await promptText()), await promptText());
       await press(`ctx.dialogOpen`);
       await answer(/./, `L3.state === "footRun" && !ctx.impound.held`);
       await outAtKerb("City Hall's slip");
