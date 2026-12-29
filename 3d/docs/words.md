@@ -78,6 +78,9 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 | **you keep N of every 100** · **N times in 100** (a cut, a chance) | N on the hundred, N in a hundred, N % risk |
 | **look around first** (before a robbery) · **hot money** (stolen, has to be washed) | case it, N hot |
 | **the price on the car** | the sticker |
+| **steal** (a car, a bus) | jack, carjack (the charge in court stays CARJACKING) |
+| **called for help / called the police** | called it in |
+| **bump it** · **block it in** (a car you're after) | ram, PIT, box in |
 | **vote the mayor out** | recall |
 | **fast** (a passport) · **standby: wait for an empty seat** | expedited |
 | **block fights** (friends' families) | turf |

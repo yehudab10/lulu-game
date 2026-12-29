@@ -70,9 +70,9 @@ export const CHASE = { bust: [0.12, 0.2, 0.3, 0.4, 0.5, 0.55], bag: 0.25, later:
 export const INSIDE = { calm: { careful: { quiet: 0.2, classic: 0.12, loud: 0 }, careless: { quiet: 0.15, classic: 0.1, loud: 0 }, reckless: { quiet: 0, classic: 0, loud: 0 } }, gave: { careful: 0.06, careless: 0.05, reckless: 0.05 } };
 /** One bag, two, three (play.js › PLAN_OF): what she carries out IS the plan. stars = what a careless one of that size starts with. */
 export const PLANS = [
-    { id: "quiet", emoji: "🤫", name: "THE QUIET ONE", stars: 2, mul: 0.75, blurb: "a silent alarm (it's Bubbe's hearing aid) · ★★ · 0.75× take" },
-    { id: "classic", emoji: "🏎️", name: "THE CLASSIC", stars: 3, mul: 1.0, blurb: "in, out, floor it · ★★★ · 1× take" },
-    { id: "loud", emoji: "🚀", name: "THE LOUD ONE", stars: 4, mul: 1.28, nitro: true, blurb: "a full nitro tank + a LOT of cops · ★★★★ · 1.28× take" },
+    { id: "quiet", emoji: "🤫", name: "THE QUIET ONE", stars: 2, mul: 0.75, blurb: "a silent alarm (it's Bubbe's hearing aid) · ★★ · you get ¾ of the money" },
+    { id: "classic", emoji: "🏎️", name: "THE CLASSIC", stars: 3, mul: 1.0, blurb: "in, out, drive fast · ★★★ · you get all the money" },
+    { id: "loud", emoji: "🚀", name: "THE LOUD ONE", stars: 4, mul: 1.28, nitro: true, blurb: "a full nitro tank + a LOT of cops · ★★★★ · you get ¼ more money" },
 ];
 
 // ── tuning ────────────────────────────────────────────────────────────────
@@ -155,7 +155,7 @@ export const ROBBER_NAMES = ["Benny the Bagel", "Two-Ton Tony", "Sticky Shloimy"
 export const STORE_NAMES = { bank: "the bank", pizza: "the pizza shop", bakery: "the bakery", hall: "the wedding hall", store: "the Kosher Quik-Mart" };
 
 export const ROBBERY = {
-    banner: (where, prop) => `<b>🚨 ROBBERY AT ${where.toUpperCase()}!</b><small>a guy in stripes with ${prop} · stop the getaway car — ram it, PIT it or box it in</small>`,
+    banner: (where, prop) => `<b>🚨 ROBBERY AT ${where.toUpperCase()}!</b><small>a guy in stripes with ${prop} · stop his car: bump into it, or block it in</small>`,
     footBanner: (where) => `<b>🚨 ROBBERY AT ${where.toUpperCase()}!</b><small>✋ TACKLE him before he reaches the car!</small>`,
     fumble: ["The bag's STUCK in the door!", "Why is money so HEAVY?!", "Hold on — I dropped a twenty…", "Nobody look! I'm having a moment!"],
     lulu: ["Oh, NO you don't!", "Not in MY town!", "Somebody stop him! …fine, ME.", "Is that a BANANA?!", "Hold my kugel."],

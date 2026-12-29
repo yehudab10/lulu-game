@@ -46,9 +46,9 @@ registerKind(KIND.taxi, { len: 4.8, halfW: 0.95, circles: [1.3, -1.3], r: 1.05, 
 registerKind(KIND.shuttle, { len: 9.3, halfW: 1.25, circles: [-3.1, -1.05, 1.05, 3.1], r: 1.3, mass: 5, model: "airport_shuttle", colors: { Stripe: "#1E5AA8" } });
 on("boot", () => {
     const R = ctx.streets && ctx.streets.rides;
-    if (R && !R[KIND.taxi]) R[KIND.taxi] = { model: "airport_taxi", label: "🚕 JACK THE TAXI", vtype: "car", feel: "plain", half: 0.95, fwd: 0.1, len: 1.05, y: [0.45, 1.05], paint: "TaxiYellow",
+    if (R && !R[KIND.taxi]) R[KIND.taxi] = { model: "airport_taxi", label: "🚕 STEAL THE TAXI", vtype: "car", feel: "plain", half: 0.95, fwd: 0.1, len: 1.05, y: [0.45, 1.05], paint: "TaxiYellow",
         handling: { top: 1.05, acc: 1.0, grip: 1.0, brake: 1.0 } };
-    if (R && !R[KIND.shuttle]) R[KIND.shuttle] = { model: "airport_shuttle", label: "🚌 JACK THE SHUTTLE", vtype: "bus", feel: "heavy", half: 1.27, fwd: 3.4, len: 1.0, y: [0.5, 2.4], paint: "Paint",
+    if (R && !R[KIND.shuttle]) R[KIND.shuttle] = { model: "airport_shuttle", label: "🚌 STEAL THE SHUTTLE", vtype: "bus", feel: "heavy", half: 1.27, fwd: 3.4, len: 1.0, y: [0.5, 2.4], paint: "Paint",
         handling: { top: 0.7, acc: 0.5, grip: 0.8, brake: 0.6 } };
     const CAM = ctx.streets && ctx.streets.cams;
     if (CAM && !CAM.airport_shuttle) CAM.airport_shuttle = { d: 4.2, h: 1.9 };

@@ -59,8 +59,8 @@ module.exports = {
     const cD = await coins();
     await t.L(`${DP}.then(m => (m.RS.force = true, true))`);
     await g(`(${P}.depotTalk(), true)`);
-    let o = await until(/certificate/);
-    t.check(`📦 Feldman: "shop owners only" — and Shmerel's certificate (${o.join(" · ")})`, /Okay/.test(o[0] || "") && /certificate/.test(o[1] || "") && /30/.test(o[1] || ""));
+    let o = await until(/shop license/);
+    t.check(`📦 Feldman: "shop owners only" — and Shmerel's license (${o.join(" · ")})`, /Okay/.test(o[0] || "") && /shop license/.test(o[1] || "") && /30/.test(o[1] || ""));
     if (process.env.FREEDOM_PICS === "1") { const path = require("path"), DIR = path.join(__dirname, "..", "..", "3d", "docs", "qa"); for (const [w, h, side] of [[844, 390, "844x390"], [390, 844, "390x844"]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(12); await t.page.screenshot({ path: path.join(DIR, `freedom-lines-feldman-${side}.png`) }); } await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(6); }
     await click(1); await drainD();
     t.check("🧾 spotted: exactly 30 gone, banned from the depot for a week", await coins() === cD - 30 && await g(`${P}.S.met.depot.ban > ${P}.today()`));
@@ -68,7 +68,7 @@ module.exports = {
     const banned = await t.L(`(document.getElementById("dialog") || {}).textContent || ""`);
     t.check("…back at the counter: \"Not you.\"", /Not you/.test(banned)); await drainD();
     await g(`(${P}.S.met.depot.ban = 0, true)`); await t.L(`${DP}.then(m => (m.RS.force = false, true))`);
-    await g(`(${P}.depotTalk(), true)`); await until(/certificate/); await click(1);
+    await g(`(${P}.depotTalk(), true)`); await until(/shop license/); await click(1);
     o = await until(/That's all/);
     t.check("🧾 not spotted: his stock list opens (the depot's own prices)", o.some(x => /That's all/.test(x)));
     await drainD();
@@ -107,7 +107,7 @@ module.exports = {
     // (Hillel's "one claim a day" wall is gone since ci/limits #12 — a second claim is filed and the fraud desk may flag it;
     //  Hillel still says it, in his own voice)
     t.check("💬 the caps are people: Hillel (the fraud desk), the sergeant, the crew boss, the cashier, Refael's kerb",
-      /the fraud desk flagged it/.test(await src("cameos/crash.js")) && /The sergeant: /.test(await src("heist/party.js")) && /The boss shorts you/.test(await src("heist/crew.js")) && /The cashier/.test(await src("playershops/room.js")) && /No more trade-ins today/.test(await src("parking/refael.js")));
+      /the fraud desk flagged it/.test(await src("cameos/crash.js")) && /The sergeant: /.test(await src("heist/party.js")) && /You had your part today/.test(await src("heist/crew.js")) && /The cashier/.test(await src("playershops/room.js")) && /No more trade-ins today/.test(await src("parking/refael.js")));
     t.check(`never a coin out (${await coins()} ≤ ${c0})`, await coins() <= c0);
   },
 };

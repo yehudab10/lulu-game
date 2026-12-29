@@ -199,7 +199,7 @@ function friendsRobberies(dt) {
     if (a[1] === 1 || a[1] === 2) {
         const tgt = a[1] === 1 && first.robber ? first.robber.obj : { x: first.cx, y: 0, z: first.cz, lift: 2.6 };
         const p = luluPos(), dd = Math.hypot(first.cx - p.x, first.cz - p.z);
-        setChip(a[1] === 1 && onFoot() ? "🏈 TACKLE THE ROBBER" : "🦹 STOP THE GETAWAY CAR", `with ${who} · ram it · box it in · ${fmtM(dd)}`, null, "#FF4081");
+        setChip(a[1] === 1 && onFoot() ? "🏈 TACKLE THE ROBBER" : "🦹 STOP THE GETAWAY CAR", `with ${who} · bump it · or block it in · ${fmtM(dd)}`, null, "#FF4081");
         setBeacon(tgt, "#FF4081");
         S.chipOn = true;
     } else if (S.chipOn) { S.chipOn = false; setChip(null); setBeacon(null); }
@@ -275,7 +275,7 @@ function payShare(a) {
     addCoins(n, "heist:foil");
     sfx.yay();
     const crew = shares.length;
-    H.banner(`<b>🦸‍♀️ +${n} 💰 ${crew > 1 ? `your share (a crew of ${crew})` : "for the foil"}</b><small>${how === "tackle" ? "a flying tackle" : how === "box" ? "boxed him in" : how === "ram" ? "rammed to a stop" : "stopped cold"}</small>`, 2600, { key: "heist:robbery", prio: 3 });
+    H.banner(`<b>🦸‍♀️ +${n} 💰 ${crew > 1 ? `your share (a crew of ${crew})` : "for stopping him"}</b><small>${how === "tackle" ? "a flying tackle" : how === "box" ? "boxed him in" : how === "ram" ? "rammed to a stop" : "stopped cold"}</small>`, 2600, { key: "heist:robbery", prio: 3 });
     if (owner !== me()) { stat("heistFoils", 1); stat("heistPartyFoils", 1); }
     emit("heist:partyFoil", { id, owner, how, pay: n, crew });
 }

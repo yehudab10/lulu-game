@@ -95,10 +95,10 @@ export const DEPOT = { name: "Feldman's Wholesale Depot", emoji: "📦", who: "M
 export const RESALE = {
     fee: 30, spot: 0.4, more: 0.2, max: 0.9, ban: 7,
     opts: { ok: "‹ Okay, okay", cert: n => `🧾 Show him Shmerel's fake shop license · ${n} 💰` },
-    show: "*you slide Shmerel's certificate across the counter. It is still warm from the laminator.*",
+    show: "*you slide Shmerel's license across the counter. It is still warm from the laminator.*",
     ok: "…'Lulu's Fine Goods, Est. Tuesday.' Hm. Fine. A license is a license. What'll it be?",
-    spotted: ["This certificate is for a shop called 'A SHOP'. The stamp is a BOTTLE CAP. Out. And don't come back for a week.", "Shmerel. SHMEREL made this. I can smell the pickles on it. Banned, young lady. A week."],
-    banned: "Not you. Not after that certificate. Come back in a week — with a REAL shop.",
+    spotted: ["This license is for a shop called 'A SHOP'. The stamp is a BOTTLE CAP. Out. And don't come back for a week.", "Shmerel. SHMEREL made this. I can smell the pickles on it. Banned, young lady. A week."],
+    banned: "Not you. Not after that license. Come back in a week — with a REAL shop.",
     broke: "Shmerel wants thirty for the paper. You don't have thirty.",
 };
 /** ⚖️ ci/freedom: the appeal's "try again in N days" is the clerk's — and she can be hurried (a filing fee) or tipped. */

@@ -121,7 +121,7 @@ async function body(t) {
   const thread = await A.game(`JSON.stringify((ctx.phone.inbox && ctx.phone.inbox.list ? ctx.phone.inbox.list() : []).slice(-3))`).catch(() => "");
   t.check(`A: she hears it coming — Yenta asks for a comment (${JSON.stringify(await A.game(`${RC}.RC.log.filter(x => x.ev === "told")`))})`, await A.game(`${RC}.RC.log.some(x => x.ev === "told" && x.by === "yenta")`), thread.slice(0, 200));
   const herRow = await A.game(`${RC}.herLines()`);
-  t.check(`A: her 🗞️ row says a petition is going round, with the way back (${JSON.stringify(herRow)})`, herRow.length === 2 && /petition is going round Midwood/.test(herRow[0]));
+  t.check(`A: her 🗞️ row says a petition is going round, with the way back (${JSON.stringify(herRow)})`, herRow.length === 2 && /People in Midwood are signing to vote you out/.test(herRow[0]));
 
   // ── B gets ONE 📱 row ──
   const got = await B.until(`__lulu3d.ctx.scandal.debug.recall.petitions().length === 1`, "B: the petition row", 15000);

@@ -96,7 +96,7 @@ export function mailCall() {
     try {
         if (hl && hl.on && ((hl.owing | 0) > 0 || (hl.behind | 0) > 0)) {
             from = MAIL.zeitlin;
-            msg = `The bills didn't stop because you did. You owe ${hl.owing | 0} on the statement${hl.behind ? `, ${hl.behind} week${hl.behind > 1 ? "s" : ""} behind` : ""}. I'll pay what I can from your account. Sit tight. — Zeitlin`;
+            msg = `The bills didn't stop because you did. You owe ${hl.owing | 0}${hl.behind ? `, ${hl.behind} week${hl.behind > 1 ? "s" : ""} behind` : ""}. I'll pay what I can from your account. Sit tight. — Zeitlin`;
         } else if (hl && hl.on && hl.keeps && (hl.keeps() || []).length) {
             from = MAIL.zeitlin;
             msg = "Everything you own is still costing what it costs. I'm paying it from your account while you're away. Don't worry. Worry a little. — Zeitlin";
@@ -158,7 +158,7 @@ export async function lawyerPhone(rt) {
     const fee = R.lawyerFee(t);
     const i = await rt.choose("The phone", `Call your lawyer? He can ask the judge for less time. ${t.lawyer ? "He remembers you. His price went up." : "He bills from the first ring."}`, [`📞 Call · ${fee} 💰`, "Not now"], { emoji: "📞" });
     if (i !== 0) return;
-    if (!rt.pay(fee)) return rt.say("Your lawyer's office", `"He'll call back when there's a retainer." (${fee} 💰) *click*`, { emoji: "📞" });
+    if (!rt.pay(fee)) return rt.say("Your lawyer's office", `"He'll call back when he's been paid." (${fee} 💰) *click*`, { emoji: "📞" });
     const r = R.lawyerMotion(t, roll("lawyer")); saveSoon(); chipShow(true);
     note("lawyer", Object.assign({ fee }, r));
     if (r.ok) await rt.say("Your lawyer", `"I filed. They bought it. ${days(r.cut)} off. You're welcome. You'll get my bill. You already got my bill."`, { emoji: "💼", color: "#1565c0" });

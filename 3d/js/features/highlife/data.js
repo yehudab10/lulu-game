@@ -204,7 +204,7 @@ export const EVE_LINES = {
         place: (co) => ["the CEO of " + co, `Buy a piece of ${co}, quietly. Before the board meeting. Not after. After is for other people.`],
         merger: (mayor) => ["Mr. Bupkis (Bupkis Holdings)", `I want to buy the company that makes the city's pickle barrels. City Hall has to sign. ${mayor}'s office decides. Or… an envelope decides faster.`],
     },
-    rows: { stake: n => `Put in ${n.toLocaleString("en-US")}`, merger: n => `Back the merger · ${n.toLocaleString("en-US")}`, envelope: (n, e) => `Back it + an envelope for the aide · ${(n + e).toLocaleString("en-US")}`, nah: "Not now" },
+    rows: { stake: n => `Put in ${n.toLocaleString("en-US")}`, merger: n => `Put money in · ${n.toLocaleString("en-US")}`, envelope: (n, e) => `Put money in + an envelope for the aide · ${(n + e).toLocaleString("en-US")}`, nah: "Not now" },
     took: { cousin: "Shloimy hugs you over the bread basket. \"You'll see. Ice. Is. Forever.\"", place: "The CEO slides a paper across. \"Sign here. And here. And never mention here.\"", merger: "Mr. Bupkis toasts with seltzer. \"To pickles. And to friends at City Hall.\"" },
     chequeArrives: n => `The check arrives in a leather folder. ${n.toLocaleString("en-US")} coins. Nobody looks at it. Everybody looks at it.`,
     chequeRows: (n, acct) => [`💳 Pay for everybody · ${n.toLocaleString("en-US")}`, "🤲 Reach for it… slowly", `🧮 Pay later, through Mr. Zeitlin · ${acct.toLocaleString("en-US")}`, "🧾 Say it was for work: the firm pays", "Not now"],
