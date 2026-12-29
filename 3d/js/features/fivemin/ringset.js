@@ -1,7 +1,8 @@
 // features/fivemin/ringset.js — WHAT THE STREET PUTS UP FOR A WEDDING (chapter 3.8): the ramp of delivery boards, two roofs with somebody's laundry and somebody's chairs, the bridge between them, bulbs from roof to roof across Avenue M,
 // police horses at the side streets, the lamp post at the Parkway's corner. Three draws: what's solid, the wires, the bulbs. The town's own metres.
 import * as THREE from "three";
-import { BOARDS, boardY, ROOF, POSTS, LAMP, GATE } from "./ringway.js";
+import { BOARDS, boardY, ROOF, POSTS, LAMP, GATES, STREET } from "./ringway.js";
+import { models } from "../../models.js";
 const V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = i => { const q = Math.sin(i * 78.2 + 3.1) * 43758.5453; return q - Math.floor(q); };
 export class Solid {
     constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }
@@ -38,7 +39,6 @@ export function wedding() {
     // police horses: across the side streets, nobody drives here tonight
     for (const [x, e] of HORSES) for (const d of [-3.4, 0, 3.4]) { const X = x + d, Z = -55 + e * 10.4; s.box(2.7, 0.24, 0.05, X, 0.92, Z, "#3f78b8"); s.box(2.7, 0.06, 0.055, X, 0.92, Z, "#e9eef4"); for (const a of [-1.1, 1.1]) for (const b of [-1, 1]) s.box(0.07, 1.0, 0.05, X + a, 0.48, Z + b * 0.2, "#3f78b8", 0, b * 0.38); }
     for (const [X, a] of [[0.9, 0.5], [10.6, -0.7]]) { s.box(2.4, 0.24, 0.05, X, 0.92, -65.6, "#3f78b8", a); for (const e of [-1, 1]) s.box(0.07, 1.0, 0.45, X + Math.cos(a) * e, 0.48, -65.6 - Math.sin(a) * e, "#3f78b8", a); }          // (pushed aside: somebody's coming out of there)
-    for (const [X, Z] of [[GATE.x, -56.3], [GATE.x, -53.2], [GATE.x, -50.1], [GATE.wash, -65.9], [GATE.wash, -62.8], [GATE.wash, -59.6], [GATE.wash, -56.5], [GATE.wash, -53.4], [GATE.wash, -50.3]]) { s.box(0.05, 0.24, 2.7, X, 0.92, Z, "#3f78b8"); s.box(0.055, 0.06, 2.7, X, 0.92, Z, "#e9eef4"); for (const a of [-1.1, 1.1]) s.box(0.45, 1.0, 0.07, X, 0.48, Z + a, "#3f78b8"); bulbs.push([X, 1.12, Z, 1]); }
     // the lamp post she turns round
     const [lx, lz] = LAMP; s.cyl(0.16, 0.24, 0.5, lx, 0.25, lz, "#27433c", 12); s.cyl(0.075, 0.10, 3.8, lx, 2.2, lz, "#27433c", 10); s.cyl(0.13, 0.13, 0.08, lx, 3.6, lz, "#27433c", 10); s.box(1.1, 0.07, 0.07, lx, 3.72, lz, "#27433c"); s.cyl(0.02, 0.17, 0.12, lx, 4.62, lz, "#27433c", 10); for (const e of [-0.52, 0.52]) s.cyl(0.02, 0.13, 0.10, lx + e, 4.26, lz, "#27433c", 10);
     for (const [e, y, r] of [[0, 4.36, 0.21], [-0.52, 4.04, 0.16], [0.52, 4.04, 0.16]]) { s.geo(new THREE.SphereGeometry(r, 12, 9), new THREE.Matrix4().makeTranslation(lx + e, y, lz), "#fff1cf"); bulbs.push([lx + e, y, lz, 4]); }
@@ -55,6 +55,22 @@ export function wedding() {
     const bulb = new THREE.Points(bg, bm); bulb.renderOrder = 4; bulb.frustumCulled = false; g.add(bulb);
     const cf = confetti(); g.add(cf.mesh);
     return { g, confetti: cf.at, tick: cf.tick, beat(b, h) { bm.uniforms.beat.value = b; bm.uniforms.h.value = h; }, free() { g.removeFromParent(); g.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); } };
+}
+/** The horses across the avenue, and beside each row of them the man who sees to it. open(i, z): he takes the one at z by its end and walks it round out of the way. He says nothing. */
+export function gates() {
+    const g = new THREE.Group(), s = new Solid(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: "#ffffff", emissiveIntensity: 0.05 }), all = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), p = V(0, 0, 0), one = V(1, 1, 1); g.name = "rgGates";
+    // (its hinge is the end at z = 0)
+    s.box(0.05, 0.24, 2.7, 0, 0.92, 1.35, "#3f78b8"); s.box(0.055, 0.06, 2.7, 0, 0.92, 1.35, "#e9eef4"); for (const a of [0.25, 2.45]) for (const e of [-1, 1]) s.box(0.05, 1.0, 0.07, e * 0.2, 0.48, a, "#3f78b8", 0); s.box(0.10, 0.10, 0.10, 0, 1.10, 1.35, "#ffcf8a");
+    const base = s.mesh(mat), n = GATES.reduce((k, G) => k + G.zs.length, 0), I = new THREE.InstancedMesh(base.geometry, mat, n); I.frustumCulled = false; I.renderOrder = 2; I.castShadow = true; g.add(I); let k = 0;
+    const men = GATES.map((G, i) => { for (const z of G.zs) all.push({ i, z, x: G.x, a: 0, to: 0, k: k++ }); if (!models.copPerson) return null; const o = models.copPerson.clone(true); o.position.set(G.x - 0.9, STREET, G.zs[1] + 1.55); o.rotation.y = Math.PI / 2; o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.renderOrder = 2; } }); g.add(o); return { o, x: o.position.x, z: o.position.z, t: 0, w: 0 }; });
+    const lay = () => { for (const h of all) I.setMatrixAt(h.k, m.compose(p.set(h.x, 0, h.z - 1.35), q.setFromAxisAngle(up, h.a), one)); I.instanceMatrix.needsUpdate = true; }; lay();
+    return {
+        g, open(i, z) { const G = GATES[i]; if (G.z != null) return; const h = all.filter(q => q.i === i).reduce((a, b) => Math.abs(b.z - z) < Math.abs(a.z - z) ? b : a); G.at = h; h.to = -1.42; h.wait = 0.35; if (men[i]) men[i].h = h; },
+        tick(dt, at, b) {
+            let moved = false; for (const h of all) if (h.a > h.to) { if ((h.wait -= dt) > 0) continue; h.a = Math.max(h.to, h.a - dt * 2.4); moved = true; if (h.a < -0.7) GATES[h.i].z = h.z; } if (moved) lay();
+            men.forEach((c, i) => { if (!c) return; const o = c.o, h = c.h, tx = h ? h.x + Math.sin(h.a) * 2.75 - 0.35 : c.x, tz = h ? h.z - 1.35 + Math.cos(h.a) * 2.75 : c.z, dx = tx - o.position.x, dz = tz - o.position.z, d = Math.hypot(dx, dz), v = Math.min(d, 4.6 * dt); if (d > 0.01) { o.position.x += dx / d * v; o.position.z += dz / d * v; } c.w = d > 0.05 ? c.w + dt * 14 : c.w * Math.exp(-dt * 6); o.position.y = STREET + (d > 0.05 ? 0.035 * Math.abs(Math.sin(c.w)) : 0.022 * Math.abs(Math.sin(b * Math.PI))); o.rotation.z = d > 0.05 ? 0.05 * Math.sin(c.w) : 0.03 * Math.sin(b * Math.PI / 2); const want = Math.atan2(at.x - o.position.x, at.z - o.position.z); o.rotation.y += Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y)) * (1 - Math.exp(-dt * 4)); });
+        }, free() { for (const G of GATES) G.z = G.at = null; g.removeFromParent(); base.geometry.dispose(); mat.dispose(); I.dispose(); },
+    };
 }
 /** Three handfuls of 170 bits, from above, each falls once and lies there for so many seconds. */
 export function confetti(keep = 14) {
