@@ -1,8 +1,9 @@
 // features/fivemin/ears.js — THE SOUNDS OF 1.2 TO 1.4: which cue of dish.js, night.js and garage.js is which sound (sound.js › home; docs/next/five/sound/WHERE.md). A sound that isn't there (yet) leaves the small tone that stands in for it.
 import * as X from "./sound.js";
+import * as BAND from "./band.js";
 let cur = null, ring = null, lot = null;
 /** One scene ahead. */
-export const fetchHome = (place = "home") => { X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3, "park": 2.6, "bench" and "late" on top of "park": 3)
+export const fetchHome = (place = "home") => { if (place === "ring") BAND.load(); else X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3, "park": 2.6, "bench" and "late" on top of "park": 3; "ring": the band, band.js)
 /** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block"; "puddle" "old" "dry" (2.3: update({ t, k: how fast 0…1, wet: water under the wheels 0…1 })); "parkway" (2.6: update({ t, v, row, still }); with rain: 1 it's the night of chapter 3). Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
 export function ears(place) {
     const E = ["puddle", "old", "dry"].includes(place) ? X.puddle() : place === "parkway" ? X.parkway() : X.home(); let t = null; E.at(place); if (place === "garage") E.umbrella(true); cur = E; ring = null;
