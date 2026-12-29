@@ -322,6 +322,24 @@ def answers():      # six people who heard it
 def vanwaits(L=5.): return rec(637516,6,L,48,1500,xf=1.,win=.6,k=.4)
 def vanleaves():      # into gear, round, and off; it isn't in a hurry
     n=6.; x=bp(f(637516,14,24),48,2000); x=bend(x,((0,1.),(.5,1.),(1.0,1.42),(1.9,1.18),(2.6,1.55),(4.2,1.35),(8.,1.3)))[:S(n)]; t=T(n)[:len(x)]; w=unit(bp(f(174820,40.5,40.5+n),400,3000))[:len(x)]; d=np.interp(t,[0,.6,1.2,3.,6.],[.8,.9,1.,.5,0]); y=unit(x)*d+.25*w*np.interp(t,[0,1.,2.4,6.],[0,.5,.7,0]); a=np.clip(t/6.,0,1); return fade(tail((1-a)*y+a*bp(y,48,600),yard,.25,.4),.05,1.)
+# ═══ 10 · HERE YOU CAN ALWAYS PARK ═══
+PK=((.25,1.05),(1.25,1.42),(1.62,1.80))      # when the hand goes down in the picture (parking.js)
+def leaves(L=16.):      # the Parkway at noon: old trees over it, a town behind them that has gone to lunch. No bird in it: there's only the one, later
+    return .75*rec(648636,14,L,420,6500,k=.35)*(1+.4*sea.slow(L,1001,4,1.5)-.4)+.35*rec(481964,10,L,120,1500,k=.5)
+def horndent():      # small, and it has been hit: one of its two notes sits a little too low and rattles
+    x=honk(((493.9,1.),(574.,.6)),PK,2.3,2400,.62,.16,.008,360,5200,.0015,.25,.0,seed=7); return fade(tail(x,yard,.32,.4),.003,.4)
+def hornpark():      # Lulu's, by Mirel's hand, the same three
+    n=2.; o=np.zeros(S(n)); q_=lambda h,t: np.sign(np.sin(2*np.pi*h*t))
+    for a,b in PK: t=T(b-a+.05); e=np.minimum(1,t/.008)*np.interp(t,[0,b-a,b-a+.04],[1,1,0]); i=S(a); o[i:i+len(t)]+=(q_(415.3,t)+q_(523.25,t))*e
+    return fade(tail(bp(o,240,3200),yard,.20,.35),.003,.4)
+def parkback():      # 2.7 s, one sweep: she rolls, the front wheels lie all the way over and the rubber leans on the road, and it all comes to rest at once
+    n=2.9; t=T(n); v=np.interp(t,[0,.5,1.5,2.3,2.7,2.9],[0,.7,1,.6,.0,0]); r=bend(bp(f(744443,16,22),110,1700),((0,.6),(1.4,1.),(2.4,.65),(6.,.5)))[:S(n)]; g=bp(f(521766,22,22+n),700,3600)[:S(n)]
+    ph=2*np.pi*np.cumsum(5+17*v)/SR; lean=noi(n,240,760,1003)*(.55+.45*np.sin(ph))*np.interp(t,[0,.4,1.2,2.2,2.6,2.9],[0,.25,1,.8,0,0]); return fade(tail(unit(r)*v+.30*unit(g)*v+.42*lean*v**.5,near,.10,.15),.03,.15)
+def kerbkiss(): return tail(at_(.6,(thud(104,.2,30,1005,.15),0,0),(nrm(noi(.09,220,900,1006)*np.hanning(S(.09))),.0,-7)),near,.10,.15)
+def engineoff():      # one last shake, and it's off
+    n=.42; x=bend(bp(f(369053,3,6),60,1300),((0,1.),(.12,.9),(.42,.3)))[:S(n)]; t=T(n)[:len(x)]; return fade(tail(unit(x)*np.interp(t,[0,.1,.36,.42],[1,.85,.12,0])*(1+.5*np.sin(2*np.pi*(15*t-9*t*t))),near,.08,.08),.01,.06)
+def onebird():      # a cardinal, quite near, over the car: two long ones and then all the rest
+    x=bp(f(467956,9.78,12.35),1500,8500); x=x*np.interp(T(len(x)/SR),[0,1.5,2.3,2.57],[1,1,.35,0]); return fade(tail(x,yard,.16,.6),.03,.5)
 # name: (what, LUFS in the file, a loop?, kbit)
 E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
  'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
@@ -334,7 +352,8 @@ E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her
  'street-noon':(streetnoon,-36,1,48),'dish-tug':(dishtug,-30,0,48),'curtain':(curtain,-29,0,48),'cat-asks':(catasks,-29,0,48),'knuckle':(knuckle,-25,0,48),'chair-under':(chairunder,-28,0,48),'door-opens':(dooropens,-28,0,48),'door-shuts':(doorshuts,-24,0,48),'steps-up':(stepsup,-29,0,40),'rain-pipe':(rainpipe,-26,0,48),'pipe-held':(pipeheld,-26,0,40),'he-lands':(hedown,-26,0,40),'glasses':(glasses,-33,0,48),'rub':(rub,-35,0,40),
  'dish-falls':(dishfalls,-20,0,56),'sash':(sash,-25,0,48),'blind':(blind,-28,0,48),'slats-part':(fingers,-37,0,48),'slats-back':(slatsback,-33,0,48),'engine-idle':(idling,-33,1,48),
  'wet-street':(wetave,-37,1,48),'pigeon':(pigeon,-35,0,40),'shutter-up':(shutterup,-36,0,48),'bus-far':(busfar,-37,0,40),'old-street':(oldfeet,-33,1,48),'ball-wall':(ballwall,-34,0,40),'bike-bell':(bikebell,-33,0,48),'water-run':(waterrun,-29,1,48),'splash':(splash,-22,0,48),'splash-high':(splashhigh,-21,0,56),
- 'house-lift':(houselift,-25,0,48),'house-steps':(housesteps,-26,0,48),'house-down':(housedown,-22,0,48),'tram-bell':(trambellunder,-26,0,48),'tram-under':(tramunder,-23,0,48),'tram-by':(tramby,-25,0,48),'skates':(skates,-28,0,48),'under':(under,-25,0,48),'horn-here':(hornhere,-20,0,48),'answer':(answers,-22,0,48),'van-waits':(vanwaits,-31,1,40),'van-leaves':(vanleaves,-28,0,48)}
+ 'house-lift':(houselift,-25,0,48),'house-steps':(housesteps,-26,0,48),'house-down':(housedown,-22,0,48),'tram-bell':(trambellunder,-26,0,48),'tram-under':(tramunder,-23,0,48),'tram-by':(tramby,-25,0,48),'skates':(skates,-28,0,48),'under':(under,-25,0,48),'horn-here':(hornhere,-20,0,48),'answer':(answers,-22,0,48),'van-waits':(vanwaits,-31,1,40),'van-leaves':(vanleaves,-28,0,48),
+ 'leaves':(leaves,-37,1,48),'horn-dent':(horndent,-23,0,48),'horn-park':(hornpark,-20,0,48),'park-back':(parkback,-27,0,48),'kerb':(kerbkiss,-30,0,40),'engine-off':(engineoff,-28,0,40),'one-bird':(onebird,-28,0,56)}
 if __name__=='__main__':
     d=_a[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
     for n in _a[2:] or list(E):
