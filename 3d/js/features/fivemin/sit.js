@@ -131,7 +131,7 @@ export const ACT = {
     sioff: async () => { B.shot("sigoes"); N().L.look(face(N().M)); await into(); await B.wait(0.6); await fade(1, 0.8); },
 
     // ── F ──
-    sidown: t => down(t || 0), sisee: (k, ...a) => SEE[k](...a), sisaid: t => { N().si.past = t; },
+    sidown: async t => { await bird(); return down(t || 0); }, sisee: (k, ...a) => SEE[k](...a), sisaid: t => { N().si.past = t; },
     siup5: async () => { const n = N(); n.si.on = false; n.si.up = false; n.si.moved = false; for (const f of [n.M, n.her]) f.look(null); await Promise.all([B.ACT.bcstand(), B.wait(0.5).then(() => { if (N() === n) slide(false); })]); },
 };
 /** To her door, which opens; in, and it shuts. lap: with the tower. */
