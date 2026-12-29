@@ -3,7 +3,7 @@
 const http = require("http"), fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), { chromium } = require("playwright"), ROOT = path.resolve(__dirname, "../../../../.."), OUT = process.argv[2], WHAT = process.argv[3] || "all";
 // [beat, word, …]; "secs": how long
 const RUN = {
-    all: { secs: 116, plan: [[0, "hands", 1], [8, "hands", 2], [16, "hands", 3], [32, "hands", 5], [48, "hands", 8], [64, "hands", 12], [79, "at", "street"], [79, "hands", 50], [95, "hands", 100], [111, "hands", 200], [127, "hands", 400], [157, "at", "roof"], [157, "lift"], [184, "at", "street"], [186, "men", 0.3, 0.9], [190, "men", 0.7, 0.6], [194, "men", 1, 0], [200, "men", 0.8, -0.5], [205, "men", 0.3, -0.9], [208, "men", 0, -1], [207, "at", "hall"], [209, "finish"]] },
+    all: { secs: 116, plan: [[0, "hands", 1], [8, "hands", 2], [16, "hands", 3], [32, "hands", 5], [48, "hands", 8], [64, "hands", 12], [79, "at", "street"], [79, "hands", 50], [95, "hands", 100], [111, "hands", 200], [127, "hands", 400], [149, "at", "boards"], [157, "at", "roof"], [157, "lift"], [184, "at", "street"], [186, "men", 0.3, 0.9], [190, "men", 0.7, 0.6], [194, "men", 1, 0], [200, "men", 0.8, -0.5], [205, "men", 0.3, -0.9], [208, "men", 0, -1], [207, "at", "hall"], [209, "finish"]] },
     verse: { secs: 40, from: 112, verse: true, plan: [[0, "hands", 400], [0, "at", "street"]] },
 };
 const STUB = { "/3d/js/core/ctx.js": "export const ctx = { paused: false };", "/3d/js/features/interiors/fx.js": "export const synth = () => window.__s || null;", "/3d/js/features/fivemin/talk.js": "export const speaking = () => null;", "/": "<!doctype html><title>x</title>" };
