@@ -171,6 +171,11 @@ module.exports = {
       const tick = () => { if (L3.frames - f0 < 12) c.picture.hold(20000); else if (!waited) waited = c.gfxDebug.pending === "res"; if (!drawn && performance.now() - t0 < 30000) return requestAnimationFrame(tick); r.setSize = ss; r.render = rd; res({ during, waited, at, drawn, frames: L3.frames - f0 }); };
       requestAnimationFrame(tick); })`);
     t.check("a new resolution never empties a picture that is held; it lands right before the next one is drawn", hs.during === 0 && hs.waited && hs.at > 0 && hs.drawn > hs.at, JSON.stringify(hs));
+    // …nor does a level she picks by hand meanwhile (⚙️ Graphics went straight to the canvas: sky blue till the hold was over)
+    const hm = await t.L(`new Promise(res => { const L3 = window.__lulu3d, c = L3.ctx, r = L3.renderer, ss = r.setSize, sp = r.setPixelRatio; let during = 0, after = 0; const see = f => function () { if (c.picture.held()) during++; else after++; return f.apply(r, arguments); }; r.setSize = see(ss); r.setPixelRatio = see(sp);
+      import("./js/core/save.js").then(m => { const S = m.save3d.settings, was = S.quality; c.picture.hold(20000); S.quality = c.gfx.tier === "low" ? "medium" : "low"; const want = S.quality; c.applySettings(); const tier = c.gfx.tier, f0 = L3.frames; let n = 0;
+        const tick = () => { if (L3.frames - f0 < 6 && ++n < 600) { c.picture.hold(20000); return requestAnimationFrame(tick); } if (c.picture.held() || (!after && ++n < 1800)) return requestAnimationFrame(tick); r.setSize = ss; r.setPixelRatio = sp; S.quality = was; c.applySettings(); res({ during, after, tier, want }); }; requestAnimationFrame(tick); }); })`);
+    t.check("a level picked by hand while a picture is held: chosen at once, the canvas left alone till the next picture is drawn", hm.during === 0 && hm.after > 0 && hm.tier === hm.want, JSON.stringify(hm));
     await g(`(L3.gfx.pixelRatio = L3.gfx.prCap, ctx.gfxDebug.queue("res"), true)`);
     await t.frames(3);
     // the phone took the graphics back in the background: the sky in the cars' paint is made anew (it stayed empty: dull cars)

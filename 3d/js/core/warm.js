@@ -154,6 +154,8 @@ let hold = null;
 /** Keep the last picture until every shader asked for is built, at most `ms`. */
 export function holdPicture(ms) { if (FINISH && !OFF && ms > 0) hold = { until: performance.now() + ms, from: performance.now(), clear: 0 }; }
 export const pictureHeld = () => !!hold;
+/** The canvas has to change its shape: the next frame is drawn, whatever isn't built yet. */
+export function dropPicture() { hold = null; }
 /** The start of a frame's draw, after warmPass: may it be drawn? */
 export function mayDraw(renderer) {
     if (FINISH) finish(renderer);

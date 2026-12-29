@@ -7,7 +7,7 @@
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { buyExtra, canPay } from "../garage/buy.js";
-import { N, post, probe } from "../works/net.js";
+import { N, post, sure, probe } from "../works/net.js";
 import * as I from "./ideas.js";
 import * as E from "./engine.js";
 import { REPLIES } from "./people.js";
@@ -42,8 +42,8 @@ export async function decide(run, name, yes) {
 /** A partner answers one of them. It counts on the next beat. → { ok, say } | { no } */
 export async function help(run, who, act) {
     const W = E.worldOf(run), A = I.acts(run, who, W).find(a => a.id === act && I.MATE_ACTS.includes(a.id)), w = S.with[run.id]; if (!A || !w) return { no: "" }; if (A.cost && !canPay(A.cost)) return { no: UI.broke };
-    const a = await post("help", { id: run.id, who, act }); if (!a.ok) return { no: a.why === "once" || a.why === "busy" ? MATES.think : a.why === "off" || a.why === "rate" ? MATES.say.off : UI.wait };
-    if (A.cost) buyExtra("idea", "mate:" + who, A.cost); w.did = [a.at, who, act, (run.fights.find(f => f.who === who) || {}).name || ""]; saveSoon(); emit("bigidea:helped", { id: run.id, who, act }); return { ok: true, say: MATES.think };
+    const a = await sure("help", { id: run.id, who, act }); if (!a.ok && !(a.lost && a.why === "once")) return { no: a.why === "once" || a.why === "busy" ? MATES.think : a.why === "off" || a.why === "rate" ? MATES.say.off : UI.wait };
+    if (A.cost) buyExtra("idea", "mate:" + who, A.cost); w.did = [a.at || run.b + 1, who, act, (run.fights.find(f => f.who === who) || {}).name || ""]; saveSoon(); emit("bigidea:helped", { id: run.id, who, act }); return { ok: true, say: MATES.think };
 }
 export async function leave(run, why = "") { const w = S.with[run.id]; if (!w) return; await post("leave", { id: run.id }); gone(run.id, why || MATES.leave + "."); }
 function gone(id, text) { const r = E.GUESTS.part.find(x => x.id === id); delete S.with[id]; E.GUESTS.part = E.GUESTS.part.filter(x => x.id !== id); if (text) E.tellNews(r || null, text); saveSoon(); emit("bigidea:parted", { id }); }

@@ -14,7 +14,7 @@ import { SWITCH, TUNE } from "./tune.js";
 import * as R from "./ride.js";
 import * as B from "./books.js";
 import * as V from "./rows.js";
-import { N, post, probe, list, hello, due, wake, greet, put, knows } from "./net.js";
+import { N, post, sure, probe, list, hello, due, wake, greet, put, knows } from "./net.js";
 import { LOTS, openLots, buildMins } from "./lots.js";
 import { makePlot, solids } from "./plot.js";
 import { makeTownPlot } from "./townplot.js";
@@ -113,7 +113,7 @@ const H = {
     take(lot) { const o = at(lot), n = empty(o); return n && o && townOf(lot) === TOWN ? PW.afterBox(n, wallet) : n; }, worn: o => B.wear(o.coat), paint(lot) { const o = at(lot); if (!o || !wallet.spend(B.paint(o.r))) return false; o.coat = 0; saveNow(); return true; },
     scrap: o => Math.floor(o.paid * TUNE.scrap * (o.openAt ? 1 : 5 * (1 - pct(o) * 0.8))), down(lot) { const o = at(lot); if (o && o.key) down(o.key); },
     rushCost: o => Math.max(20, Math.round(o.paid * TUNE.overtime * (1 - pct(o)) / 10) * 10),
-    async rush(lot) { const o = at(lot); if (!o) return "off"; const n = H.rushCost(o); if (wallet.coins < n) return "broke"; if (o.id) { const a = await post("site", { id: o.id, rush: 1 }); if (!a.ok) return "off"; put(a.row); wallet.spend(n); look(); saveNow(); return ""; } wallet.spend(n); o.t0 = V.clock() - (o.mins - 0.35) * 60000; saveNow(); return ""; },
+    async rush(lot) { const o = at(lot); if (!o) return "off"; const n = H.rushCost(o); if (wallet.coins < n) return "broke"; if (o.id) { const a = await sure("site", { id: o.id, rush: 1 }); if (!a.ok) { if (!(a.lost && a.why === "already" && await list(N.town)) || !((N.rows.get(o.id) || {}).s || [])[0]) return "off"; } else put(a.row); wallet.spend(n); look(); saveNow(); return ""; } wallet.spend(n); o.t0 = V.clock() - (o.mins - 0.35) * 60000; saveNow(); return ""; },
     fare: o => TUNE.fare[o.r.size], priceOf, ways: lot => PW.ways(lot), keyOf: lot => { const o = at(lot); return o && o.mine ? o.key : null; }, rode: lot => PW.rode(lot),
     /** Who won't like it: said before she pays. */
     foes(r, lot, how) { try { const i = V.ideaOf(r, lot, how === "nerve" ? "none" : "", how), no = V.I.voices(i, {}).filter(v => v.score < 0 && !v.fill).slice(0, 2).map(v => v.name), z = V.I.size(i, {}); return no.length ? NEWS.foes(no, z) : ""; } catch (e) { return ""; } },
@@ -126,7 +126,7 @@ const H = {
     over: lot => { const r = V.rowOn(lot); return !!r && !r.mine && r.til < Date.now() + N.skew && !anyMine(townOf(lot)) && !keys().some(k => townOf(V.lotOf(k)) === townOf(lot)) && !V.open(townOf(lot), PS[townOf(lot)]).some(l => !at(l)); }, again: lot => plug(lot), shut: () => !!(ctx.coney && ctx.coney.shut && ctx.coney.shut()), earns: o => V.isShop(o),
     // the ground rent: due in the last days of her time
     rent(lot) { const o = at(lot), r = V.rowOn(lot); if (!o || !r || !r.mine || !N.cfg || r.down || r.til - (Date.now() + N.skew) > N.cfg.keepDays * 864e5) return 0; return Math.max(20, Math.round(o.paid * TUNE.rent / 10) * 10); },
-    async keep(lot) { const n = H.rent(lot), r = V.rowOn(lot); if (n) PW.spent(n, true); if (!n || wallet.coins < n) return "broke"; const a = await post("keep", { id: r.id }); if (!a.ok) return "off"; r.til = a.til; wallet.spend(n); return ""; },
+    async keep(lot) { const n = H.rent(lot), r = V.rowOn(lot); if (!n || wallet.coins < n) return "broke"; const til = r.til, a = await sure("keep", { id: r.id }); if (!a.ok && !(a.lost && a.why === "early" && a.til > til)) return "off"; r.til = a.til; wallet.spend(n); PW.spent(n, true); return ""; },
     tour: () => { const o = PS[TOWN].tour.map(get).find(Boolean); return o ? { name: o.name, n: Math.floor(o.box) } : null; }, tourBox: () => PS[TOWN].tour.reduce((n, k) => n + empty(get(k)), 0),
 };
 function empty(o) { const n = o ? Math.floor(o.box) : 0; if (n > 0) { o.box -= n; o.full = false; saveNow(); wallet.add(n); } return n; }

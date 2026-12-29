@@ -391,9 +391,9 @@ async function buy(rec, opts = {}) {
     // the world-wide registry first (when the server has it): someone may have JUST bought it
     const c = await SVR.claim(rec.id);
     if (!c.ok) { await sayF(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? OFFICE.capped : c.why === "full" ? COUNCIL.full : COUNCIL.taken(c.by)); registry.changed({ id: rec.id, why: "server" }); return false; }
-    if (!wallet.spend(v)) { if (c.server) SVR.release(rec.id); await sayF(OFFICE.broke); return false; }
+    if (!wallet.spend(v)) { if (c.server || c.queued) SVR.release(rec.id); await sayF(OFFICE.broke); return false; }
     const r = finalize(rec, v, "cash", { reg: !!c.server });
-    if (!r.ok) { wallet.add(v); await sayF("Oy — somebody beat you to it. Signed this morning! Next one's yours, I promise."); return false; }
+    if (!r.ok) { if (c.server || c.queued) SVR.release(rec.id); wallet.add(v); await sayF("Oy — somebody beat you to it. Signed this morning! Next one's yours, I promise."); return false; }
     await sayF(pick(SOLD));
     return true;
 }
@@ -659,6 +659,8 @@ ctx.realestate = {
     keyOf(x, z) { const T = ctx.town; if (!T || !T.plan) return null; const L = T.plan.local(x, z, {}); return `${T.def.id}:${Math.round(L.x)}:${Math.round(L.z)}`; },
     /** Is this door spoken for by real estate (hers / for sale)? → "mine" | "listed" | null — features/homes can skip it. */
     claims(id) { const r = lookup(id); return registry.mine(id) ? "mine" : r && W.listed.includes(r) ? "listed" : null; },
+    /** Is she at a FOR SALE sign: in its ✋'s reach, and nearer to it than to that door's step `ap`? (features/homes: a house for sale keeps its family, whose door reaches over the sign) */
+    atSign(p, ap) { const d = Math.hypot(ap.x - p.x, ap.z - p.z); return !!canAct() && W.listed.some(r => { const s = Math.hypot(r.sign.x - p.x, r.sign.z - p.z); return s < signSpot.r && s < d; }); },
     // ── for city hall (ci/cityhall, wave 2): a per-home list of BILLS anything can add a line to. Real estate never
     //    charges them itself; whoever adds a bill decides how it's paid (and must use a two-press confirm). ──
     bills: id => (S.bills[id] || []).slice(),
@@ -682,8 +684,9 @@ ctx.realestate = {
         if (wallet.coins < v) return "coins";
         const c = await SVR.claim(id);
         if (!c.ok) return "taken";
-        if (!wallet.spend(v)) { if (c.server) SVR.release(id); return "coins"; }
+        if (!wallet.spend(v)) { if (c.server || c.queued) SVR.release(id); return "coins"; }
         if (finalize(r, v, "cash", { reg: !!c.server }).ok) return "";
+        if (c.server || c.queued) SVR.release(id);
         wallet.add(v);
         return "taken";
     },
@@ -693,7 +696,7 @@ ctx.realestate = {
         const r = lookup(id); if (!r || locked()) return false;
         const c = await SVR.claim(id); if (!c.ok) return false;
         const ok = finalize(Object.assign({}, r, { price: Math.round(o.worth) }), Math.round(o.paid), "wreck", { reg: !!c.server, good: o.good, look: o.look }).ok;
-        if (!ok && c.server) SVR.release(id);
+        if (!ok && (c.server || c.queued)) SVR.release(id);
         return ok;
     },
     buy: (id, opts) => { const r = lookup(id); return r ? buy(r, opts) : Promise.resolve(false); },

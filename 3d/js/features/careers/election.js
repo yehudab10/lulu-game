@@ -314,7 +314,7 @@ async function petitionDesk(rt, nm, o, town, p) {
     // the shared ballot (civic.js): the relay holds her place first — one ballot a town, and you run where you live
     const net = await NETC.file(town, sl, boost(c));
     if (net && !net.ok) { await rt.say(nm, (NET_NO[net.why] || NET_NO.other)(town, p), o); return true; }
-    if (EL.force.coins == null && !rt.pay(V.FILE.fee)) { if (net) NETC.unfile(town); await rt.say(nm, WHY.poor(p), o); return true; }
+    if (EL.force.coins == null && !rt.pay(V.FILE.fee)) { NETC.unfile(town); await rt.say(nm, WHY.poor(p), o); return true; }
     c.filed = { term: p.term, town, slogan: sl, at: now(), paid: true, marks: V.marks(fileFacts(town, p)), net: net ? net.id || 1 : 0 };
     const rec = S().roles.candidate; if (rec) { rec.rank = 2; rec.rankAt = now(); }
     EL.stats.filed++;
