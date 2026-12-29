@@ -202,8 +202,6 @@ void main(){vec3 c;float a=1.;if(kd<.5){c=vec3(.012,.018,.032)+uFlash*vec3(.04,.
         },
         /** Mirel: dry in the car, or standing beside it with her face up. */
         seat(on) { const o = mirel.obj, [x, z] = DIM.car; S.sits = !!(on && slot); mirel.pose5(S.sits); if (S.sits) { slot.add(o); o.position.set(0, -0.33, 0.02); o.rotation.set(0, 0, 0); } else { set.scene.add(o); if (S.far) o.position.set(DIM.out[0], 0.06, DIM.out[1]); else o.position.set(x - 2.5, 0.03, z - 2.6); o.rotation.set(0, Math.atan2(-o.position.x, -o.position.z), 0); } },
-        /** She at the wheel, when the two of them are in. */
-        wheel(o) { if (!slot) return; const g = slot.clone(false); g.position.x *= -1; slot.parent.add(g); g.add(o); o.position.set(0, -0.33, 0.02); o.rotation.set(0, 0, 0); o.scale.setScalar(0.84); },
         /** The light points along angle a (0 = +x, −π/2 = out to sea), k = how bright; it dips to the ground by the car. */
         aim(a, k) {
             const [hx, hz] = S.her, near = Math.cos(a - Math.atan2(hz, hx)), q = Math.max(0, (near - 0.93) / 0.07), dn = q * q * (3 - 2 * q), c = Math.cos(a), s = Math.sin(a), mid = (BAY.tree + BAY.van) / 2, w = Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(a - mid), Math.cos(a - mid))) / 0.42), by = Math.min(1, w * w * (3 - 2 * w) * 1.35), r = lerp(lerp(230, BAY.r, by), Math.hypot(hx, hz), dn), y = lerp(lerp(20, 1, by), 1.2, dn); S.bay = by;

@@ -11,6 +11,7 @@ import { shared } from "../../core/save.js";
 import * as P from "./props.js";
 import { tower, enterTower, down } from "./tower.js";
 import * as X from "./sound.js";
+import { luluReady } from "./neighbors.js";
 import { makeRoad, GUST } from "./nightroad.js";
 import * as day from "./day.js";
 import * as coast from "./coast.js";
@@ -112,7 +113,7 @@ function place(f) {
     if (f.car) carAt(f.car.s, f.car.d != null ? f.car.d : -1.9, f.car.dir || -1); if (f.day) { const c = ctx.car, v = 26; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; } if (f.park) carAt(AT.park, 12.4);
     setState("playing"); if (ctx.cam) ctx.cam.snap();
 }
-const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson", "fiveMirel"]); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
+const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson", "fiveMirel"]); await luluReady(); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** Scenes that bring a place of their own: from: { set: … } (night.js has several). */
 const SETS = { garage, dish };
 /** A beat out of nothing: where, which sky, who and what. */
