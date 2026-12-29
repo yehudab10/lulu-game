@@ -40,7 +40,7 @@ const SHOT = {
     low: { t: [[-239.2, 0.52, 110.3], [-238.24, 0.8, 102.2], 79], w: [[-239.15, 0.58, 108.0], [-237.9, 0.95, 102.1], 50] },
     rise: { t: [[-240.0, 1.72, 109.0], [-236.75, 1.08, 102.4], 52], w: [[-239.9, 1.72, 108.2], [-236.9, 1.10, 102.6], 34] },
     malka: { t: [[-236.75, 1.50, 103.55], [-237.55, 1.36, 105.75], 46], w: [[-236.75, 1.50, 103.45], [-237.62, 1.36, 105.75], 34] },
-    coat: { t: [[-234.0, 2.0, 100.2], [-236.8, 0.95, 101.7], 54], w: [[-233.7, 1.95, 100.2], [-237.0, 1.0, 101.75], 38], to: { t: [[-234.15, 1.95, 100.3], [-236.8, 0.95, 101.7], 51], w: [[-233.85, 1.9, 100.3], [-237.0, 1.0, 101.75], 36] }, sec: 6 },
+    coat: { t: [[-234.0, 2.3, 101.5], [-236.75, 0.92, 101.85], 54], w: [[-233.7, 2.15, 101.45], [-236.9, 1.0, 101.85], 38], to: { t: [[-234.15, 2.24, 101.5], [-236.75, 0.92, 101.85], 51], w: [[-233.85, 2.1, 101.45], [-236.9, 1.0, 101.85], 36] }, sec: 6 },
     knows: { t: [[-238.35, 1.32, 103.75], [-240.3, 1.08, 102.35], 44], w: [[-238.35, 1.32, 103.75], [-240.3, 1.06, 102.45], 32] },
     over: { t: [[-236.95, 1.62, 100.1], [-240.0, 0.92, 102.85], 54], w: [[-236.7, 1.55, 100.2], [-239.9, 0.95, 102.9], 40], to: { t: [[-237.2, 1.52, 100.4], [-240.1, 0.90, 102.8], 50], w: [[-237.0, 1.48, 100.5], [-240.0, 0.93, 102.85], 37] }, sec: 7 },
     ask: { t: [[-236.45, 1.78, 105.05], [-239.6, 0.98, 102.95], 58], w: [[-236.2, 1.72, 104.9], [-239.7, 0.98, 102.75], 40] },
@@ -98,7 +98,7 @@ function luluIn() { ctx.car.showDriver(true); N.L.go = null; N.edge = false; N.L
 const face = f => f.B.head, door = (k, sec) => { const D = ctx.carDoors, c = ctx.car.model; if (D && D.has(c, -1)) sec ? D.swing(c, -1, k, sec) : D.set(c, -1, k); };
 export const ACT = {
     /** Malka comes along the pavement; the picture gets up off the ground, and there she is. */
-    bcbegin: () => { if (!N) take(); shot("low"); N.name = "low"; },
+    bcbegin: async () => { if (!N) { await need(); if (!K.now()) return; take(); } shot("low"); N.name = "low"; },          // (straight on from 2.6: who comes now has to be fetched first; till then its last picture stands)
     bccard: () => { CARD.show(["3 · A SPOT"], { fade: 0.7, stay: 1.7 }); },
     bcmalka: async () => { const K_ = N.malka = malka(); K_.feel("polite"); stand(K_, AT.malkaIn, AT.malka); K_.update(0, {}); N.M.look(face(K_)); N.L.look(face(K_)); cue("bench.steps", () => { }); const p = go(K_, [AT.malka], 1.75, [-236.2, 101.9]); setTimeout_(1.1, () => shot("rise", 2.4)); await p; K_.look(face(N.M)); },
     bcface: () => shot("malka"),
