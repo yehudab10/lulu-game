@@ -42,8 +42,11 @@ const bufs = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
 export async function load(place) {
     const L = files(NEEDS[place] || []); held.set(place, L); const C = window.OfflineAudioContext; if (!C) return;
-    await Promise.all(L.map(async n => { if (bufs.has(n)) return; bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && await new C(1, 1, 32000).decodeAudioData(ab); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } }));
+    await Promise.all(L.map(async n => { if (bufs.has(n)) return; bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && trim(n, await new C(1, 1, RATE(n)).decodeAudioData(ab)); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } }));
 }
+/** The wedding needs its room for the band: the people are unpacked smaller, the long far ones smallest; and nobody keeps the silence behind a sound. */
+const FAR = new Set(["room-full", "street-full", "train", "applause", "good-nights", "bus-held"]), RATE = n => (FAR.has(n) ? 16000 : NEEDS.ring.includes(n.replace(/-\d$/, "")) && !NEEDS.drive.includes(n.replace(/-\d$/, "")) ? 22050 : 32000);
+function trim(n, b) { if (LOOPS[n] || !b) return b; const d = b.getChannelData(0); let i = d.length - 1; while (i > 0 && Math.abs(d[i]) < 4e-4) i--; i = Math.min(d.length, i + 400); if (i > d.length * 0.95) return b; const o = new AudioBuffer({ length: i, numberOfChannels: 1, sampleRate: b.sampleRate }); o.copyToChannel(d.subarray(0, i), 0); return o; }
 export function free(place) { held.delete(place); const stay = new Set([...held.values()].flat()); for (const n of [...bufs.keys()]) if (!stay.has(n)) bufs.delete(n); }
 export const has = n => !!bufs.get(n);
 export const mem = () => [...bufs.values()].reduce((s, b) => s + (b ? b.length * 4 : 0), 0);

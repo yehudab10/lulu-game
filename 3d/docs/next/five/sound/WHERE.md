@@ -182,7 +182,7 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 
 ## The band (chapter 3, `band.js`)
 
-`fetchHome("ring")` a scene ahead (3 MB, and 1 MB of people; about 45 MB unpacked at most, only what plays and what comes next. `b.start()` lets go of every other scene's sounds, and a while after `b.stop()` nothing is left of these). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
+`fetchHome("ring")` a scene ahead (3 MB, and 1 MB of people; about 44 MB unpacked at most, 10 of them the people, only what plays and what comes next. `b.start()` lets go of every other scene's sounds, and a while after `b.stop()` nothing is left of these). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
 
 One beat is 0.45 s, a bar 1.8 s, a part 8 bars. A, A again with the clarinet going its own way, B, B, and the verse C (12 bars, 21.6 s), which `b.verse = false` leaves out.
 
