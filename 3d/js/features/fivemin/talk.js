@@ -31,12 +31,18 @@ export function say(id, after = 0.35) {
 export function aside(id) { const p = say(id, 0.6), a = Q.pop(); if (!a) return p; a.aside = true; if (cur && !cur.on) { Q.unshift(cur); cur = null; } Q.unshift(a); return p; }
 export const speaking = () => (cur && cur.on ? cur.l[0] : null);
 export const idle = () => !cur && !Q.length;
+let still = false;
+/** quiet(true): a picture that wants no word over it. The line that's up goes (whoever waited for it goes on), and none begins until quiet(false). */
+export function quiet(on) { still = on; if (on && cur && cur.on) cur.t = Math.max(cur.t, cur.dur + 0.001); }
+/** Too late to say it: a line that hasn't begun isn't said any more. */
+export function drop(id) { if (cur && !cur.on && cur.id === id) { cur.res(); cur = null; } const i = Q.findIndex(q => q.id === id); if (i >= 0) Q.splice(i, 1)[0].res(); }
 /** Nobody says anything more: what waits is dropped. (A line that's up goes, too.) */
 export function hush() { Q.length = 0; if (cur) cur = null; if (el) el.classList.remove("on"); }
 export function tick(dt) {
     if (!cur) { cur = Q.shift() || null; if (!cur) return; }
     const c = cur;
     if (!c.on) {
+        if (still) return;
         if (!c.aside && holdFn()) { c.wait = 0; return; }
         c.wait += dt; if (busyFn() && c.wait < 7) return;
         c.on = true; log.push(c.id); const [name, col] = WHO[c.l[0]], b = box(); b.innerHTML = ""; const h = document.createElement("b"); h.style.color = col; h.textContent = name; const w = document.createElement("span"); w.textContent = c.l[1]; b.append(h, w); b.classList.toggle("mute", c.l[2] === "mute"); b.classList.add("on");
