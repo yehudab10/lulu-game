@@ -83,9 +83,11 @@ A chapter is a list of beats. Every spoken line is in one lines file, so words c
 4. **Many rooms.** Each costs one to two days until it looks finished. Old Feldstein's flat could be played at its door.
 5. **Two stagings of one big scene.** Different lines are cheap, different stagings aren't. `came` should mostly change words. The two endings are worth their price.
 
-**To settle now: the way there.** From Midwood the lighthouse is **11.5 km ahead or 4.5 km back**, and the ramp leads ahead: about 5 minutes at 85 mph against 2. My proposal: that night the way ahead is under water, a barrier with a lamp stands there, and she drives the other way. Mirel's "It's a circle. There's another way?" then fits even better. Unless told otherwise, I'll build it like that.
+**The way there.** From Midwood the lighthouse is **11.5 km ahead or 4.5 km back**, and the ramp leads ahead: about 5 minutes at 85 mph against 2. I'll build the short way: that night the road ahead is under water, a barrier with a lamp stands there, and she drives back round. That's also the side the hand-painted board faces, and Mirel's "It's a circle. There's another way?" fits.
 
-By the brief, chapter 1 ends without the title and without "They said five minutes". The page, its address and its loading text say only Story Mode.
+**The sea** SEA_HERE The story starts Midwood one lap further on (exit at metre 19,600 instead of 3,600). From there the whole way back past the light has its sea, and so has the bright drive in 1.1. Whoever insists on a full circle at night is set back a lap where nobody can see it.
+
+Bubbe's highway house belongs to the Shabbos feature, which isn't loaded, so it isn't there. The second board is one line of data. Chapter 1 ends without the title; page, address and loading text say only Story Mode.
 
 ## 7. Order, and what's missing before the switch goes on
 
