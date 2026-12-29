@@ -89,6 +89,7 @@ on("boot", () => {
 
 /** Does another feature reserve this stretch (a journey stop, a toll plaza…)? Then skip the block. */
 function blockFree(b, world) {
+    if (world.bare) return false;      // (Story Mode's afternoon by the sea has no shops; b.ok would remember them from the drive before)
     if (b.ok !== null) return b.ok;
     b.ok = true;
     for (const r of world.reserved) {

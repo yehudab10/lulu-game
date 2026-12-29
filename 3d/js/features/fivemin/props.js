@@ -32,6 +32,11 @@ export function weld(set, roots, keep = [], patch = null) {
 function fuse(list, o = {}) { const gs = list.map(([g, c]) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, C = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) C.toArray(a, i * 3); q.setAttribute("color", new THREE.BufferAttribute(a, 3)); q.deleteAttribute("uv"); return q; }), m = new THREE.Mesh(mergeGeometries(gs), M("#ffffff", Object.assign({ vertexColors: true }, o))); m.castShadow = true; return m; }
 /** Mirel, 83: people.js made her. */
 export const mirel = () => FOLK.mirel();
+/** A soft dark spot under somebody, for places where no light throws a shadow: without it one seems to float. Goes with them. */
+let spot = null;
+export function foot(obj, on = true) { const had = obj.getObjectByName("FootShade"); if (had || !on) { if (had) had.visible = on; return; } if (!spot) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), q = g.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, "rgba(0,0,0,.62)"); q.addColorStop(0.45, "rgba(0,0,0,.36)"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); spot = { g: new THREE.PlaneGeometry(0.86, 0.66).rotateX(-Math.PI / 2), m: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }) }; } const s = new THREE.Mesh(spot.g, spot.m); s.name = "FootShade"; s.position.y = 0.012; s.userData.shared = true; obj.add(s); }
+/** The story's Lulu at the wheel of the game's car, instead of the regular one (who keeps off while the seat is taken). free() gives it back. */
+export function driver() { const L = FOLK.lulu(), seat = ctx.car.driver, free = L.free.bind(L); L.drive(ctx.car); seat.userData.taken = true; L.free = () => { delete seat.userData.taken; free(); }; return L; }
 /** What sits on the trunk: the bulb on a board, two red straps over it. */
 export function load() {
     const g = new THREE.Group(), b = bulb(); b.scale.setScalar(0.92); g.add(b, box(1.0, 0.1, 0.8, "#8a6a42", 0, -0.02, 0));

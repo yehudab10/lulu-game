@@ -30,7 +30,7 @@ export const RIDE = { roll: 4.6, gas: 9, reach: 1.45, grab: 4.2, slippers: 3.9, 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 let N = null;
 export const dish = { get on() { return !!N; }, get st() { return N; } };
-export const need = () => (fetchHome(), Promise.all([ensureModels(["bubbeHouse", "smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "lulu", ...F.NEED]), F.bubbeReady(), F.luluReady()]));
+export const need = () => (fetchHome(), Promise.all([ensureModels(["bubbeHouse", "smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "lulu"]), F.bubbeReady(), F.luluReady()]));
 
 function pic(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 /** The dish itself: glass, empty; or full, under foil, with a strip of tape on it. */
@@ -149,9 +149,9 @@ function view(dt) {
         const id = talk.log.length > N.log0 ? talk.log[talk.log.length - 1] : "", b = N.b, out = b.at === "beside", s = ph === "talk" && N.leaned && /earrings|notmine|whosethen/.test(id) ? "ear" : ph === "talk" && /justfinished|comeafter/.test(id) ? "lulu" : "two"; if (s !== N.shot) { N.snap = true; N.shot = s; } rate = 1.6;
         if (s === "ear") { const y = out ? -0.32 : 0; N.cam.set(b.x + (t9 ? 1.45 : 1.6), 1.66 + y, b.z + (t9 ? 1.75 : 1.55)); N.look.set(b.x + (t9 ? 0.3 : 0.42), 1.38 + y, b.z); fov = t9 ? 48 : 40; }
         else if (s === "lulu") { N.cam.set(t9 ? -0.95 : -0.7, t9 ? 2.02 : 1.95, ST.stop + (t9 ? 0.75 : 0.95)); N.look.set(t9 ? -2.62 : -2.8, 1.3, ST.stop - 0.75); fov = t9 ? 66 : 48; }
-        else { N.cam.set(t9 ? -2.98 : -2.75, 1.66, ST.win + (t9 ? 2.9 : 2.7)); N.look.set(t9 ? -3.5 : -3.4, t9 ? 1.2 : 1.24, ST.win - 0.05); fov = t9 ? 61 : 42; }
+        else { N.cam.set(t9 ? -2.98 : -2.75, 1.66, ST.win + (t9 ? 2.9 : 2.7)); N.look.set(t9 ? -3.5 : -3.08, t9 ? 1.2 : 1.3, ST.win - 0.05); fov = t9 ? 61 : 47; }
     }
-    else if (ph === "roll") { N.cam.set(t9 ? -3.0 : -2.75, 1.5, N.z + (t9 ? 2.3 : 1.95)); N.look.set(t9 ? -3.08 : -3.02, t9 ? 0.98 : 1.02, N.z - 1.2); fov = t9 ? 60 : 46; rate = 5; if (N.shot !== "run") { N.shot = "run"; N.snap = true; } }
+    else if (ph === "roll") { N.cam.set(t9 ? -3.0 : -2.75, 1.5, N.z + (t9 ? 2.3 : 1.95)); N.look.set(t9 ? -3.08 : -3.02, t9 ? 0.98 : 1.3, N.z - 1.2); fov = t9 ? 60 : 50; rate = 5; if (N.shot !== "run") { N.shot = "run"; N.snap = true; } }
     else { N.cam.set(t9 ? -2.0 : -1.8, 1.95, N.z + (t9 ? 5.2 : 4.1)); N.look.set(-2.1, 1.05, N.z - 4); fov = t9 ? 60 : 50; rate = 2.2; if (N.ht > RIDE.away + (N.hers ? 2.2 : 0.6) && !N.black) { N.black = true; fade(1, 1.1).then(() => { if (N) N.gone = true; }); } }
     // (it rides along with the car: only the difference is smoothed)
     const oz = N.z - (N.lz == null ? N.z : N.lz); N.lz = N.z; const k = N.snap ? 1 : tau(dt, rate); N.c = N.c || N.cam.clone(); N.l = N.l || N.look.clone(); if (ph !== "wait" && ph !== "talk") { N.c.z += oz; N.l.z += oz; } if (ph === "drive" && N.z > ST.stop - 4.5 && !N.past) { N.c.z -= oz; N.l.z -= oz; } N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();

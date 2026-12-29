@@ -48,6 +48,8 @@ export const SAY = {
     somewhere: ["dina", "I have to get somewhere. I'm hungry."],
     pressgas: ["dina", "Lulu. You have to press the gas."],
     longway: ["dina", "This is the long way."],
+    swimming: ["dina", "Are we going swimming?"],      // mine: off the road, by the water
+    notroad: ["dina", "This isn't the road."],      // mine: off the road, on the dunes
     // 1.3 is it on?
     sleeping: ["bubbe", "Were you sleeping?"],
     noyes: ["lulu", "No. Yes. What time is it?"],

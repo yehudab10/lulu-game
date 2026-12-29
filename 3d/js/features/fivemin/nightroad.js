@@ -3,12 +3,13 @@
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
-import { ctx, hook } from "../../core/ctx.js";
-import { driverTick } from "../lulu/driver.js";
+import { ctx } from "../../core/ctx.js";
+import * as talk from "./talk.js";
 import { rumble } from "../../input.js";
 import * as P from "./props.js";
 import { NOISE, END, skyOf, rainOf, boltOf, flick } from "./storm.js";
 import * as X from "./sound.js";
+import { edge } from "./bank.js";
 
 const K = 41, STEP = 10, BASE = 17000, F1 = STEP.toFixed(1), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
 /** The gusts: how long one warns, how long it pushes (s), how fast it moves the heavy car sideways (m/s), what it does to the wheel, how far apart they are. Nobody ends up in the sea or in the ditch. */
@@ -97,7 +98,7 @@ vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(size*projectionMatrix[1][1]
     const spot = new THREE.SpotLight("#ffe6b8", 150, 95, 0.46, 0.8, 1.05), dash = new THREE.PointLight("#ffc98a", 1.5, 3.2, 1.6), warm = new THREE.PointLight("#ffcf96", 0, 9, 1.4); set.scene.add(spot, spot.target); dash.position.set(0, 1.12, 0.75); set.scene.add(warm); set.scene.add(car.obj); car.tilt.add(dash);
     // (nothing of the regular world is out there tonight: nothing to run into that one can't see, and nobody gets out in this — foot/ reads `riding` as "not hers to get out of")
     for (const ch of ctx.world.activeChunks()) ch.colliders.length = 0; const hadOW = ctx.openworld; ctx.openworld = { riding: true, hopOut() { } };
-    const offPose = hook("prerenderView", dt => { const v = ctx.view; if (v !== set.view) return; ctx.view = null; try { driverTick(dt); } finally { ctx.view = v; } }, 50);
+    const lulu = P.driver();
 
     const O = new THREE.Vector3(), a = {}, b = {}, C = new THREE.Vector3(), L = new THREE.Vector3(), T1 = new THREE.Vector3(), T2 = new THREE.Vector3(), lp = hw.point(light, lightD, {}); let i0 = null, dir = -1, snap = true, hit = 0, nextHit = 1.2, headL = null, lean = 0;
     const S = {
@@ -118,14 +119,16 @@ vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(size*projectionMatrix[1][1]
             let g = 0; S.push = 0; if (!S.gust && v > 9 && (S.nextGust -= dt) < 0) S.gust = { t: 0 };
             if (S.gust) { const q = S.gust, W = GUST.warn, E = W + GUST.push; q.t += dt; g = q.t < W ? ease(q.t / W) * 0.8 : q.t < E ? 1 : Math.max(0, 1 - (q.t - E) / 0.9); if (q.t > W) { if (!q.hit) { q.hit = 1; car.jolt(-nx * 7, -nz * 7); rumble(0.7, 0.6, 320, true); } S.push = clamp((q.t - W) / 0.25, 0, 1) * clamp((E - q.t) / 0.5, 0, 1) * Math.min(1, v / 16); car.pos.x -= nx * S.push * GUST.side * dt; car.pos.z -= nz * S.push * GUST.side * dt; } if (q.t > E + 0.9) { S.gust = null; S.nextGust = lerp(...GUST.every, Math.random()); } }
             S.g = lerp(S.g, g, Math.min(1, dt * 5)); U.uGust.value = S.g; S.wind = 0.22 + 0.1 * Math.sin(S.t * 0.9) + S.g * 0.75;
-            // (the rocks on one side, the ditch on the other: she rubs along, she never goes over)
-            const over = car.d > 8.2 ? car.d - 8.2 : car.d < -12 ? car.d + 12 : 0; if (over) { const w = car.vx * nx + car.vz * nz, k = over * Math.min(1, dt * 14); car.pos.x -= nx * k; car.pos.z -= nz * k; if (w * over > 0) { car.vx -= nx * w; car.vz -= nz * w; } }
+            // (the rocks on one side, the ditch on the other: no part of the car gets over them, however she comes at them)
+            edge(-12.9, 9.1);
             U.uCar.value.set(car.pos.x - O.x, car.pos.z - O.z, fx, fz); U.uSpeed.value = v;
             // breakers
             const H = U.uHit.value; for (const q of H) q.y += dt; if ((nextHit -= dt) < 0) { nextHit = 1.1 + Math.random() * 1.7; hit = (hit + 1) % 3; const s = car.s + dir * (14 + v * 0.9 + Math.random() * 46), p = Math.pow(Math.random(), 1.6), sh = shoreAt(s, light); H[hit].set(s - BASE, 0, 0.25 + p * 0.75, sh); if (sh < 14) S.sound.breaker(p, dir > 0 ? 0.6 : -0.6, sh + 6); }
             if ((S.next -= dt) < 0) S.strike(); U.uFlash.value = flick(S, dt); if (bolt.mesh) bolt.mesh.visible = S.flash > 0.45; set.sun.intensity = 0.28 + S.flash * 4.6; set.hemi.intensity = 0.42 + S.flash * 1.7;
             const w = U.uWind.value, fl = U.uFall.value, q = 3 + S.g * 17; w.set(-nx * q, -25, -nz * q); fl.addScaledVector(w, dt); fl.set(fl.x % 40, fl.y % 40, fl.z % 40); w.x -= car.vx * 0.55; w.z -= car.vz * 0.55;      // (…and its streaks lean toward the lens the faster she goes)
             spot.position.set(car.pos.x + fx * 1.9, 0.95, car.pos.z + fz * 1.9); spot.target.position.set(car.pos.x + fx * 26, 0.35, car.pos.z + fz * 26);
+            // (the wind of the road from in front, the gust from the side of the sea, both in her own metres)
+            { const speak = talk.speaking(), side = -nx * fz + nz * fx; lulu.steer = car.steerVal || 0; lulu.look(who && v < 2.2 ? who : null); lulu.update(dt, { sit: true, talk: speak === "lulu" || speak === "both", wind: [side * (1.5 + S.g * 9), S.g * 0.8, -v * 0.3] }); }
             S.lens(dt, who, fx, fz, v);
             const p = cam.position; sky.position.copy(p); U.uCam.value.copy(p); U.uEye.value.copy(p).sub(O); U.uPx.value = ctx.renderer ? ctx.renderer.domElement.height / 2 : innerHeight / 2;
             const dx = lp.x - p.x, dz = lp.z - p.z, D = Math.hypot(dx, dz) || 1; S.v = v; S.sound.nearer(1 - clamp((D - 60) / 1500, 0, 1)); S.sound.update(S); const seen = D < 300 ? D : 300 + (D - 300) * 0.13, at = Math.min(seen, 420), k = at / seen; far.position.set(p.x + dx / D * at, 0, p.z + dz / D * at); far.scale.setScalar(k); win.position.set(far.position.x - dx / D * 5 * k, 12.4 * k, far.position.z - dz / D * 5 * k); win.scale.setScalar(Math.max(6, at * 0.036 * (1 + 0.04 * Math.sin(S.t * 7)))); win.quaternion.copy(cam.quaternion);
@@ -139,7 +142,7 @@ vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(size*projectionMatrix[1][1]
             lean = lerp(lean, S.push * 0.03 + S.g * 0.012 * Math.sin(S.t * 9), soft(3.6)); snap = false; cam.position.copy(S.c); const sh = S.g * 0.025 + Math.min(1, v / 40) * 0.006; cam.position.x += Math.sin(S.t * 31) * sh; cam.position.y += Math.sin(S.t * 37 + 1) * sh; cam.up.set(-hz * lean, 1, hx * lean).normalize(); cam.lookAt(S.l); cam.fov = lerp(t9 ? 66 : 56, t9 ? 62 : 50, m) + Math.min(6, v * 0.13); cam.updateProjectionMatrix();
         },
         cut() { snap = true; },
-        dispose() { S.sound.stop(); offPose(); bolt.dispose(); dash.removeFromParent(); (home || ctx.scene).add(car.obj); ctx.openworld = hadOW; set.dispose(); },
+        dispose() { S.sound.stop(); lulu.free(); bolt.dispose(); dash.removeFromParent(); (home || ctx.scene).add(car.obj); ctx.openworld = hadOW; set.dispose(); },
     };
     return S;
 }
