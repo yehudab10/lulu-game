@@ -64,7 +64,7 @@ export function spotted() {
     const her = FOLK.benchBubby(); put(her.obj, bx, PK.ground, bz - 0.45, Math.PI / 2);          // (her handbag is on the other half: chapter 3 begins with that)
     const lamp = new THREE.Group(); lamp.add(P.cyl(0.045, 0.07, 2.9, "#2f3a36", 0, 1.45, 0, 8), P.cyl(0.13, 0.15, 0.16, "#2f3a36", 0, 0.08, 0, 8)); const ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), P.M("#f6efdc", { roughness: 0.4 })); ball.position.y = 3.02; lamp.add(ball); P.lit(lamp, true); put(lamp, bx - 0.15, PK.ground, bz - 1.75);
     const red = put(FOLK.hydrant(), PK.red[0], PK.ground, PK.red[1], 0.35); P.lit(red, true); red.visible = false; red.name = "smRed";
-    return { g, bench, her, lamp, red, free() { if (her.own) her.own.dispose(); g.removeFromParent(); } };
+    return { g, bench, her, lamp, red, free() { if (her.own) her.own.dispose(); for (const o of lamp.children) o.geometry.dispose(); g.removeFromParent(); } };
 }
 
 // ── somebody small and dented, who's glad to see the car ──
