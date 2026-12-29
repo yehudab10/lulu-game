@@ -159,6 +159,8 @@ She has sat on Ocean Parkway "since 1994" and drives her Buick in the left lane,
 
 ## 4a. Bubbe's kitchen
 
+*(With ids and hands in `number37.md`, 4.8, which counts for chapter 4.)*
+
 *After the bench, after City Hall. Night. The lamp over the table. Through the open door the back of Zaidy's chair.*
 
 *How it plays: Bubbe can't get the earring out, and Lulu has to do it. So Bubbe sits with her head turned to the wall and must hold still: she can't look at Lulu, and Lulu can't walk off. The player holds the tiny screw between two fingers (one held button) the whole time. Turning doesn't work. It sticks, and Bubbe says "Ow." Nothing on the screen says how. They're Mirel's earrings, and everything of Mirel's sticks the same way: **push, then left**, like the bulb. Whoever tries it too early feels that it isn't ready yet; it gives a little with every sentence. Let go, and she waits: "Lulu? Are you doing it or not?"*

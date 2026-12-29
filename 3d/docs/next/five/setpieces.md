@@ -139,7 +139,7 @@ Then the sun comes out and the puddles shrink. The last one lies in the parking 
 
 ## 6 · "Five minutes" (chapter 4, about 2 minutes, funny and then not)
 
-Lulu has pulled at the cord under the display. 38 comes up for a moment, all the lamps go out, and the cord leads off into the dark.
+*(Played out in `number37.md`, 4.4, which counts where it differs.)* Lulu has pulled at the cord under the display. 38 comes up for a moment, all the lamps go out, and the cord leads off into the dark.
 
 **First three seconds.** Dark. One little sign shines: BACK IN 5 MINUTES. Behind the shutter a voice says, as it always has: "Five minutes."
 

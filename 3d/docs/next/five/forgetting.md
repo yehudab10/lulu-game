@@ -205,7 +205,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 
 - `everybodyout` AUNT: "It's too hot in here! Out! Everybody out, go around the block!"
 
-*The doors fly open, past the board with the photos. From here on nobody says a word; they sing. `setpieces.md`, 5, on this route:*
+*The doors fly open, past the board with the photos. From here on nobody says a word. The band plays; the women clap and stamp, only the men sing. `setpieces.md`, 5, on this route:*
 
 1. *West along Avenue M. Out of side doors, off a bus, down from stoops, more come. Drum at fifty, brass at a hundred.*
 2. *After Coney Island Avenue: up a ramp of delivery boards onto the roofs. From up there she sees what's behind her: four hundred women with their phones lit up, and it's her own path.*
@@ -408,7 +408,7 @@ So there's one road for everybody who has her along: the links of section 4 with
 - `payinside` ACCORDION: "I have to go in. They're paying me inside."
 - `comebackfor` BRIDE: "Five minutes! We'll come right back for you!"
 
-*One can hear them singing for a while. Then not. Confetti on the path, the first drops. The bubby was the last; she stood there a moment, couldn't look at Mirel, and went after them. Lulu still has the bag.*
+*One can hear the band for a while. Then not. Confetti on the path, the first drops. The bubby was the last; she stood there a moment, couldn't look at Mirel, and went after them. Lulu still has the bag.*
 
 - `yourbag` LULU: "Here's your bag."
 - *(She rubs the clasp with her sleeve.)* `usedtothink`
