@@ -30,7 +30,7 @@
 "around": {
 "mark": "7ice3q",
 "said": "Push it around!",
-"secs": 1.65,
+"secs": 1.42,
 "seed": null,
 "where": "below"
 },
@@ -135,8 +135,8 @@
 "cat": {
 "mark": "1195qq9",
 "said": "I thought I heard a cat.",
-"secs": 1.35,
-"seed": 2,
+"secs": 1.27,
+"seed": 4,
 "where": "street"
 },
 "catchit": {
@@ -170,8 +170,8 @@
 "comeafter": {
 "mark": "v2dfd8",
 "said": "I can't, Bubbe. I'll come by after. Five minutes!",
-"secs": 3.47,
-"seed": 3,
+"secs": 3.43,
+"seed": 1,
 "where": "out"
 },
 "comehome": {
@@ -261,15 +261,15 @@
 "frweather": {
 "mark": "t978wk",
 "said": "Nothing! The weather.",
-"secs": 1.54,
-"seed": 5,
+"secs": 1.28,
+"seed": 1,
 "where": "street"
 },
 "frwhat": {
 "mark": "ia3bll",
 "said": "What's everybody looking at?",
-"secs": 1.3,
-"seed": 1,
+"secs": 1.19,
+"seed": 2,
 "where": "room"
 },
 "ganz": {
@@ -317,8 +317,8 @@
 "ganzyes": {
 "mark": "1ssev5m",
 "said": "Yes.",
-"secs": 0.52,
-"seed": 7,
+"secs": 0.55,
+"seed": 5,
 "where": "street"
 },
 "garage": {
@@ -394,8 +394,8 @@
 "hello": {
 "mark": "1dzagm4",
 "said": "Hello?",
-"secs": 0.49,
-"seed": 4,
+"secs": 0.56,
+"seed": 3,
 "where": "out"
 },
 "hereis": {
@@ -429,8 +429,8 @@
 "howlong": {
 "mark": "13ejsce",
 "said": "How long have you been in there?",
-"secs": 1.36,
-"seed": 1,
+"secs": 1.3,
+"seed": 5,
 "where": "out"
 },
 "huh": {
@@ -457,8 +457,8 @@
 "imabulb": {
 "mark": "1k0wc5a",
 "said": "Bubbe needs a light bulb. Go to bed, Eema. Five minutes.",
-"secs": 4.2,
-"seed": 7,
+"secs": 4.05,
+"seed": 3,
 "where": "room"
 },
 "imarest": {
@@ -478,8 +478,8 @@
 "imfine": {
 "mark": "3866cm",
 "said": "I'm fine, Bubbe.",
-"secs": 1.45,
-"seed": 2,
+"secs": 1.0,
+"seed": 1,
 "where": "room"
 },
 "init": {
@@ -506,8 +506,8 @@
 "itslulu": {
 "mark": "125a6fp",
 "said": "It's Lulu! Go back to sleep!",
-"secs": 1.9,
-"seed": 1,
+"secs": 1.89,
+"seed": 8,
 "where": "speaker"
 },
 "itsoff": {
@@ -520,8 +520,8 @@
 "justfinished": {
 "mark": "1khvusu",
 "said": "Bubbe, we just finished the last one.",
-"secs": 1.92,
-"seed": 3,
+"secs": 2.14,
+"seed": 6,
 "where": "out"
 },
 "justgot": {
@@ -569,8 +569,8 @@
 "looked": {
 "mark": "l98oao",
 "said": "You looked.",
-"secs": 0.72,
-"seed": 6,
+"secs": 0.65,
+"seed": 1,
 "where": "car"
 },
 "looks": {
@@ -604,8 +604,8 @@
 "menow": {
 "mark": "1vilfjh",
 "said": "Me? Now?",
-"secs": 1.36,
-"seed": 2,
+"secs": 1.21,
+"seed": 8,
 "where": "room"
 },
 "missed-0": {
@@ -653,8 +653,8 @@
 "missed-6": {
 "mark": "1vvtz5l",
 "said": "You missed six.",
-"secs": 1.2,
-"seed": 4,
+"secs": 0.97,
+"seed": 8,
 "where": "car"
 },
 "missed-7": {
@@ -730,15 +730,15 @@
 "notside": {
 "mark": "15ytv7y",
 "said": "Eema says not on that side.",
-"secs": 1.81,
-"seed": 8,
+"secs": 1.98,
+"seed": 2,
 "where": "car"
 },
 "noyes": {
 "mark": "1h8x0ni",
 "said": "No. Yes. What time is it?",
-"secs": 2.4,
-"seed": 4,
+"secs": 2.29,
+"seed": 3,
 "where": "room"
 },
 "okay": {
@@ -751,8 +751,8 @@
 "okayokay": {
 "mark": "1443p56",
 "said": "The rope. Okay. Okay, okay, okay.",
-"secs": 3.04,
-"seed": 1,
+"secs": 2.0,
+"seed": 5,
 "where": "out"
 },
 "oneseat": {
@@ -765,8 +765,8 @@
 "ow": {
 "mark": "sgb9s7",
 "said": "Ow! Ow! I have it. Ow!",
-"secs": 3.25,
-"seed": 2,
+"secs": 2.16,
+"seed": 4,
 "where": "out"
 },
 "pickle": {
@@ -786,7 +786,7 @@
 "push": {
 "mark": "11jmd84",
 "said": "Push!",
-"secs": 1.08,
+"secs": 0.88,
 "seed": null,
 "where": "below"
 },
@@ -814,8 +814,8 @@
 "sayears": {
 "mark": "1ulpq0q",
 "said": "Say about the ears!",
-"secs": 1.23,
-"seed": 7,
+"secs": 1.22,
+"seed": 5,
 "where": "car"
 },
 "says1962": {
@@ -877,8 +877,8 @@
 "speaker": {
 "mark": "cgku0e",
 "said": "You're on the speaker, Bubbe. It's fine.",
-"secs": 2.15,
-"seed": 7,
+"secs": 2.24,
+"seed": 5,
 "where": "car"
 },
 "stairs": {
@@ -954,8 +954,8 @@
 "telling": {
 "mark": "15gbylm",
 "said": "I'm telling Eema.",
-"secs": 0.96,
-"seed": 3,
+"secs": 1.0,
+"seed": 6,
 "where": "car"
 },
 "thatthird": {
@@ -989,8 +989,8 @@
 "thisweek": {
 "mark": "zyuaxe",
 "said": "You know what this week is?",
-"secs": 1.19,
-"seed": 7,
+"secs": 1.16,
+"seed": 8,
 "where": "speaker"
 },
 "today": {
@@ -1080,8 +1080,8 @@
 "whatis": {
 "mark": "en8jy7",
 "said": "What is it, Bubbe?",
-"secs": 1.04,
-"seed": 6,
+"secs": 1.08,
+"seed": 2,
 "where": "car"
 },
 "whenwhat": {
@@ -1094,8 +1094,8 @@
 "where": {
 "mark": "rbivyd",
 "said": "Where?",
-"secs": 0.6,
-"seed": 4,
+"secs": 0.58,
+"seed": 6,
 "where": "car"
 },
 "whofor": {
@@ -1157,8 +1157,8 @@
 "whygarage": {
 "mark": "1ac3eig",
 "said": "Why is it in your garage?",
-"secs": 1.53,
-"seed": 6,
+"secs": 1.57,
+"seed": 4,
 "where": "garage"
 },
 "wrongway": {

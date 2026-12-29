@@ -17,7 +17,7 @@ def takes():      # fun-say.py looks for them in the working folder
     json.dump(N,open(f,'w'),indent=0); return N
 # only for the recording, never on screen: what the machine reads wrong, written the way it's said
 SPELL={}
-# single lines: said (what the machine reads), take (another take of this person), seed (take exactly this one), lu (quieter or louder than the rest), where
+# single lines: said (what the machine reads), pick (the one take out of a round, by the end of its name), take (another take of this person), seed (take exactly this one), lu (quieter or louder than the rest), where
 LINE={}
 if os.path.exists(H+'/five-lines.json'): q=json.load(open(H+'/five-lines.json')); SPELL,LINE=q['spell'],q['line']
 def lines(ch): return json.loads(subprocess.run(['node','--no-warnings',H+'/five-lines.mjs']+([ch] if ch else []),check=True,capture_output=True,text=True).stdout)
@@ -71,7 +71,7 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='room': x=echo(x,.28,4500,.14,.007)
     elif w=='garage': x=echo(x,.55,4200,.24,.009)
     elif w=='street': x=echo(x,.5,3000,.12,.03)
-    elif w=='below': x=bp(x,180,2300); x=echo(x,1.1,1700,.55,.06)
+    elif w=='below': x=bp(x,180,4500); x=echo(x,.9,1700,.25,.06)      # (darker or wetter than this and nobody hears that it's "push")
     on=np.where(abs(x)>abs(x).max()*.004)[0]; x=x[:on[-1]+1]; b=min(len(x),int((.01 if cut else .03)*SR)); x[-b:]*=np.linspace(1,0,b); x=limit(x*10**((lu-loud(x))/20)); return limit(x*10**((lu-loud(x))/20))
 MEN=('zaidy','leibish','bathrobe')
 def measure(D,J):      # what fun-say.py doesn't look at: does each sentence end as its punctuation says, are the names right → D/ends.json
@@ -82,7 +82,7 @@ def measure(D,J):      # what fun-say.py doesn't look at: does each sentence end
         x,sr=sf.read(f'{D}/{n}.wav'); p=E.ipa(x,sr); R[n]=dict(ends=E.sentences(x,sr,j.get('line') or j['text'],j.get('who') in MEN),ipa=p,names=E.names(j['text'],p)); json.dump(R,open(f,'w'),ensure_ascii=False,indent=0)
 def pick(dirs,L):      # the best of all takes of a line, with what's wrong counted against it → five-lines/, and what was left to choose from
     import shutil; H_=json.load(open(D+'/heard.json')) if os.path.exists(D+'/heard.json') else {}
-    from importlib import import_module; N=import_module('five-end').names; A={}      # (how high each of them usually speaks: a line far off that is somebody else's)
+    from importlib import import_module; E_=import_module('five-end'); N=E_.names; A={}      # (how high each of them usually speaks: a line far off that is somebody else's)
     for d in dirs:
         for r in json.load(open(d+'/heard.json')).values(): r['hz'] and A.setdefault(r['voice'],[]).append(r['hz'])
     A={v:float(np.median(a)) for v,a in A.items()}
@@ -92,7 +92,8 @@ def pick(dirs,L):      # the best of all takes of a line, with what's wrong coun
             h=json.load(open(d+'/heard.json')); e=json.load(open(d+'/ends.json'))
             for t,r in h.items():
                 if re.split('[~+]',t)[0]!=n or t not in e: continue
-                bad=[w for _,_,w in e[t]['ends'] if w]+[b for b in N(l['text'],e[t]['ipa']) if not (b=='Bubbe' and 'bubb' in r['heard'].lower())]; high=max(0,abs(12*np.log2((r['hz'] or 1)/A[r['voice']]))-2); C.append((r['sc']-.25*high-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
+                bad=[w for w in (E_.judge(q,g) for q,g,_ in e[t]['ends']) if w]+[b for b in N(l['text'],e[t]['ipa']) if not (b=='Bubbe' and 'bubb' in r['heard'].lower() and 'b l ʌ b i' not in e[t]['ipa'])]+(['spelled out'] if re.search(r'\b[A-Z]-[A-Z]\b',r['heard']) else []); high=max(0,abs(12*np.log2((r['hz'] or 1)/A[r['voice']]))-2); C.append((r['sc']-.25*high-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
+        if k in LINE and 'pick' in LINE[k]: C=[c for c in C if c[1].endswith(LINE[k]['pick']+'.wav')] or C
         if not C: continue
         C.sort(key=lambda c:-c[0]); s,f,r,bad,e=C[0]; shutil.copy(f,f'{D}/{n}.wav'); H_[n]={**r,'from':f}; print(f"{k:12} {s:5.2f} of {len(C)} | {r['hz']} Hz like {r['like']} ok {r['ok']} {' '.join(bad).upper():8} | {l['text']} → {r['heard']}")
     json.dump(H_,open(D+'/heard.json','w'),ensure_ascii=False,indent=0)
