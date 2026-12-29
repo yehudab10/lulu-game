@@ -20,7 +20,7 @@ const ROOT = path.resolve(__dirname, ".."), JS = path.join(ROOT, "3d/js"), OUT =
 const KEEP = 4, KEEP_H = 24, MIN = 140e3, MAX = 420e3, ONE_IN = 9;
 const TOOLS = { esbuild: "0.25.12", rollup: "4.53.3" };
 // (Story Mode is a page of its own, never in the pack: the iPhone app plays the pack. A story file in here stops the build)
-const STORY = f => /(^|\/)features\/story\//.test(f.split(path.sep).join("/"));
+const STORY = f => /(^|\/)features\/(story\/|fivemin\/(?!door\.js$))/.test(f.split(path.sep).join("/"));
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const walk = (d, out = []) => { for (const f of fs.readdirSync(d).sort()) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (f.endsWith(".js")) out.push(p); } return out; };
 /** What the pack was made from: every source file, this script, the tools. */

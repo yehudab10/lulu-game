@@ -13,12 +13,12 @@ import { spawnPerson } from "../../core/people.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
-import { tone, noise } from "../interiors/fx.js";
+import * as X from "./sound.js";
 import * as P from "./props.js";
 import * as talk from "./talk.js";
 import { facts } from "./state.js";
 import { DO } from "./lines.js";
-import { fade } from "./stage.js";
+import { fade, fetchSounds } from "./stage.js";
 import { makeStorm, DIM, BAY, wallR } from "./storm.js";
 
 const TAU = Math.PI * 2, G = DIM.gallery, UP = new THREE.Vector3(0, 1, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
@@ -29,7 +29,9 @@ export const BULB = { push: 0.32, give: 0.9, hold: 0.24, turn: 1.7, back: 0.16, 
 /** The light: how fast one can walk it round (rad/s). */
 export const ROUND = { speed: 0.46, heavy: 1.5, idle: 30 };
 let T = null, W = null;
-export const tower = { get on() { return !!T; }, get st() { return T; } };
+export const tower = { get on() { return !!T; }, get st() { return T; },
+    /** The gust, the kick, the lightning, the click: nobody talks into those. */
+    get loud() { return !!T && (T.phase === "rope" && !!(T.gust || T.kick || T.swing && T.swing.t < 5.4) || T.hands === "click"); } };
 const turnTo = (o, y, k) => { let d = y - o.rotation.y; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; o.rotation.y += d * Math.min(1, k); };
 function person() { const s = shared.get(), k = s.luluHairStyle && models["luluPerson_" + s.luluHairStyle] ? "luluPerson_" + s.luluHairStyle : "luluPerson"; return spawnPerson(k, { colors: s.luluHair ? { Hair: s.luluHair } : null }); }
 
@@ -43,7 +45,7 @@ export function enterTower(at, world) {
 registerState("smTower", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!T) return; T.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { T.lbl = l.textContent; l.textContent = ""; } A.updateEngine(0, 0, 0, 0, false, false); addEventListener("pointerdown", tap, true); T.set.show(); },
-    exit() { if (!T) return; removeEventListener("pointerdown", tap, true); input.stick2d = T.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && T.lbl != null) l.textContent = T.lbl; H.prompt(""); A.sfxHorn(false); const t = T; T = null; t.S.dispose(); ctx.view = null; },
+    exit() { if (!T) return; removeEventListener("pointerdown", tap, true); input.stick2d = T.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && T.lbl != null) l.textContent = T.lbl; H.prompt(""); const t = T; T = null; t.S.dispose(); ctx.view = null; },
     update(dt, Pr) { if (T) tick(dt, Pr); },
 });
 addTouchButton({ id: "smUse", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(T && (T.near || T.phase === "rope" || T.hands === "wrestle")) });
@@ -53,7 +55,7 @@ function tap(e) { if (!T || T.phase !== "rope" || ctx.paused || e.pointerType ==
 function lens(x, y, z, lx, ly, lz, fov, dt, rate) { const k = T.snap ? 1 : 1 - Math.exp(-dt * rate), c = T.set.camera; T.cam.lerp(_a.set(x, y, z), k); T.look.lerp(_a.set(lx, ly, lz), k); T.fov += (fov - T.fov) * k; T.snap = false; c.position.copy(T.cam); if (T.shake > 0) { const s = T.shake; c.position.x += Math.sin(T.t * 37) * s; c.position.y += Math.sin(T.t * 43 + 1) * s; } c.up.set(T.roll || 0, 1, 0).normalize(); c.lookAt(T.look); c.fov = T.fov; c.updateProjectionMatrix(); }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion(), tall = () => T.set.camera.aspect < 1;
 function tick(dt, Pr) {
-    if (T.slow > 0) { T.slow -= dt; dt *= 0.3; } T.t += dt; T.shake = Math.max(0, (T.shake || 0) - dt * 0.25); T.S.update(dt); T.S.mirel.update(dt, { sit: T.S.sits }); horns(dt);
+    if (T.slow > 0) { T.slow -= dt; dt *= 0.3; } T.t += dt; T.shake = Math.max(0, (T.shake || 0) - dt * 0.25); T.S.update(dt); T.S.mirel.update(dt, { sit: T.S.sits });
     if (T.phase === "yard") yard(dt, Pr); else if (T.phase === "rope") rope(dt, Pr); else if (T.phase === "round") round(dt); else if (T.phase === "ground") ground(dt); else lamp(dt, Pr);
 }
 
@@ -61,18 +63,18 @@ function tick(dt, Pr) {
 function yardIn() {
     const S = T.S, o = T.lulu.obj, [cx, cz] = DIM.car; T.phase = "yard"; T.straps = 2; T.hooked = false; T.ht = 0; const l = T.load = P.load(); l.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); l.position.set(0, 0.98, -1.5); S.car.add(l); T.set.add(o); o.position.set(cx + 0.4, 0.05, cz + 2.1); o.rotation.y = -Math.PI / 2;
     const r = T.hang = new THREE.Group(); for (const x of [-0.12, 0.12]) r.add(P.cyl(0.028, 0.028, DIM.pivot - 1.4, "#d8c9a0", x, (DIM.pivot + 1.4) / 2 - 0.2, 0, 6)); r.add(P.box(0.2, 0.3, 0.1, "#b98d3e", 0, 1.3, 0)); r.position.x = DIM.px; r.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); T.set.add(r);
-    const w = T.fill = new THREE.PointLight("#ffc98a", 20, 17, 1.4); w.position.set(cx - 2.6, 3.1, cz + 3.2); T.set.add(w); S.next = 1.6; A.sfxCarDoor("shut");
+    const w = T.fill = new THREE.PointLight("#ffc98a", 20, 17, 1.4); w.position.set(cx - 2.6, 3.1, cz + 3.2); T.set.add(w); S.next = 1.6; S.sound.at("yard"); T.ears = X.rope(S.sound.M);
 }
 function yard(dt, Pr) {
     const S = T.S, o = T.lulu.obj, t9 = tall(), [cx, cz] = DIM.car, who = talk.speaking(); T.ht += dt; S.wind = 0.25 + 0.2 * Math.sin(T.t * 0.7); T.hang.rotation.z = Math.sin(T.t * 0.9) * 0.012; steer(dt, !T.hooked); T.lulu.update(dt, { walk: T.spd, talk: who === "lulu" });
     const bx = cx - 2.75, d = Math.hypot(o.position.x - bx, o.position.z - cz), p = o.position; lens(cx - (t9 ? 0.6 : 0.4) + (p.x - cx) * 0.45, t9 ? 1.5 : 1.35, Math.max(cz + (t9 ? 9.2 : 6.4), p.z + 3.4), cx - (t9 ? 1.9 : 3.1) + (p.x - cx) * 0.3, t9 ? 5.6 : 3.7, cz - 4, t9 ? 80 : 64, dt, 2.4);
-    T.near = !T.hooked && d < 1.9 ? [T.straps ? DO.strap : DO.hook, () => { turnTo(o, Math.atan2(bx + 1.3 - p.x, cz - p.z), 1); T.lulu.act("reach"); if (T.straps) { T.straps--; T.load.getObjectByName("strap" + T.straps).visible = false; A.sfxPop(0.8); noise(0.12, 0.09, 900); rumble(0.3, 0.5, 120, true); } else { T.hooked = true; A.sfxPop(0.6); tone(180, 0.2, "triangle", 0.14, 120); rumble(0.5, 0.4, 150, true); } }] : null;
+    T.near = !T.hooked && d < 1.9 ? [T.straps ? DO.strap : DO.hook, () => { turnTo(o, Math.atan2(bx + 1.3 - p.x, cz - p.z), 1); T.lulu.act("reach"); if (T.straps) { T.straps--; T.load.getObjectByName("strap" + T.straps).visible = false; T.ears.strap(); rumble(0.3, 0.5, 120, true); } else { T.hooked = true; T.ears.hook(); rumble(0.5, 0.4, 150, true); } }] : null;
     H.prompt(ctx.paused || !T.near ? "" : `${glyph("interact")} ${T.near[0]}`); if (T.near && (Pr.interact || Pr.confirm)) { const f = T.near[1]; H.prompt(""); f(); }
 }
 
 // ────────────────────────────── 1 · up the outside ──────────────────────────────
 function ropeIn() {
-    const S = T.S, g = T.rig = new THREE.Group(), own = o => { o.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); return o; }, wood = P.M("#a5814f", { roughness: 0.6 }), dark = P.M("#7d5e36", { roughness: 0.6 }), line = P.M("#d8c9a0", { roughness: 0.8 });
+    T.S.sound.at("rope"); if (!T.ears) T.ears = X.rope(T.S.sound.M); const S = T.S, g = T.rig = new THREE.Group(), own = o => { o.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); return o; }, wood = P.M("#a5814f", { roughness: 0.6 }), dark = P.M("#7d5e36", { roughness: 0.6 }), line = P.M("#d8c9a0", { roughness: 0.8 });
     g.add(own(P.box(1.5, 0.52, 0.86, wood, 0, -0.27, 0))); for (const y of [-0.05, -0.49]) g.add(own(P.box(1.56, 0.08, 0.92, dark, 0, y, 0))); for (const x of [-0.73, 0.73]) g.add(own(P.box(0.09, 0.5, 0.92, dark, x, -0.27, 0)));
     const b = T.bulb = own(P.bulb()); b.scale.setScalar(0.98); b.position.set(0.36, 0, -0.06); g.add(b);
     const HK = 2.35; for (const [x, z] of [[-0.72, -0.4], [0.72, -0.4], [-0.72, 0.4], [0.72, 0.4]]) { const l = Math.hypot(x, z, HK), c = own(P.cyl(0.018, 0.018, l, line, 0, 0, 0, 6)); c.position.set(x / 2, HK / 2, z / 2); c.quaternion.setFromUnitVectors(UP, _a.set(-x / l, HK / l, -z / l)); g.add(c); } g.add(own(P.cyl(0.05, 0.05, 0.16, P.M("#b98d3e", { metalness: 0.5, roughness: 0.4 }), 0, HK, 0, 10)));
@@ -86,16 +88,16 @@ function ropeIn() {
 }
 /** Somebody who comes along for a while: sits down on the storm lamp, looks at her, holds on in the gust, has a look at the window, and leaves when the wave comes. */
 function bird(dt) {
-    const b = T.bird; if (!b) return; if (b.t < 0) { if (T.y < ROPE.bird || T.gust) return; b.t = 0; b.obj.visible = true; } b.t += dt; const o = b.obj, seat = T.rig.localToWorld(_a.set(0.66, 0.225, 0.36)), yaw = T.yaw;
-    if (T.wave != null || T.swing || b.off) { if (!b.off) { b.off = 1e-3; for (let i = 0; i < 2; i++) tone(980, 0.16, "sawtooth", 0.022, 640, i * 0.24); } b.off += dt; b.flap(b.t); o.position.x += dt * (1.6 + b.off * 2.4); o.position.y += dt * (1.5 + b.off); o.position.z += dt * (0.6 - b.off * 2.6); o.rotation.set(-0.25, 1.9, 0); if (b.off > 3) { o.removeFromParent(); T.bird = null; } return; }
+    const b = T.bird; if (!b) return; if (b.t < 0) { if (T.y < ROPE.bird || T.gust) return; b.t = 0; b.obj.visible = true; T.ears.gull("in"); } b.t += dt; const o = b.obj, seat = T.rig.localToWorld(_a.set(0.66, 0.225, 0.36)), yaw = T.yaw;
+    if (T.wave != null || T.swing || b.off) { if (!b.off) { b.off = 1e-3; T.ears.gull("off"); } b.off += dt; b.flap(b.t); o.position.x += dt * (1.6 + b.off * 2.4); o.position.y += dt * (1.5 + b.off); o.position.z += dt * (0.6 - b.off * 2.6); o.rotation.set(-0.25, 1.9, 0); if (b.off > 3) { o.removeFromParent(); T.bird = null; } return; }
     if (b.t < 1.7) { const k = ease(b.t / 1.7); o.position.set(seat.x + (1 - k) * 4.6, seat.y + Math.sin(k * Math.PI) * 0.5 + (1 - k) * 1.3, seat.z + (1 - k) * 1.4); o.rotation.set(-0.2 * k, lerp(-1.5, -0.5, k), 0); b.flap(b.t); return; }
-    if (!b.sat) { b.sat = 1; noise(0.08, 0.05, 1800); T.vx += 0.12; } const g = T.gust ? Math.min(1, T.gust.t) : 0; b.k = lerp(b.k || 0, g, Math.min(1, dt * 7)); b.sit(b.k * (0.8 + 0.2 * Math.sin(b.t * 31))); o.position.copy(seat); const look = T.winK > 0.4 ? -2.2 : Math.sin(b.t * 0.9) > 0.35 ? -1.35 : 0.15; b.y = lerp(b.y == null ? -0.5 : b.y, look, Math.min(1, dt * 5)); o.rotation.set(b.k * -0.35, yaw + b.y, g * 0.3 * Math.sin(b.t * 9));
+    if (!b.sat) { b.sat = 1; T.ears.gull("sits"); T.vx += 0.12; } if (!b.said && b.t > 5 && T.idle > 2.2) { b.said = 1; T.ears.gull("call"); } const g = T.gust ? Math.min(1, T.gust.t) : 0; b.k = lerp(b.k || 0, g, Math.min(1, dt * 7)); b.sit(b.k * (0.8 + 0.2 * Math.sin(b.t * 31))); o.position.copy(seat); const look = T.winK > 0.4 ? -2.2 : Math.sin(b.t * 0.9) > 0.35 ? -1.35 : 0.15; b.y = lerp(b.y == null ? -0.5 : b.y, look, Math.min(1, dt * 5)); o.rotation.set(b.k * -0.35, yaw + b.y, g * 0.3 * Math.sin(b.t * 9));
 }
 /** One arm: side −1 / +1 (left / right as one sees it). */
 function pull(side) {
-    const since = T.t - T.lastT, same = side === T.last; T.idle = 0; T.pulls++; if (T.gust && T.gust.t > ROPE.warn * 0.6 || T.swing) { T.pend -= T.swing ? 0 : 0.3; T.good = 0; noise(0.3, 0.09, 1500); tone(330, 0.24, "sawtooth", 0.03, 190); rumble(0.15, 0.7, 180); T.lastT = T.t; T.last = side; T[side < 0 ? "armL" : "armR"] = 0.35; return; }
-    const early = since < ROPE.soon, worth = same ? 0.16 : early ? 0.34 : (S_dark() ? ROPE.dark : ROPE.pull) * (since < ROPE.late ? 1 + Math.min(4, T.good) * 0.055 : 0.92); T.good = same || early ? 0 : since < ROPE.late ? T.good + 1 : 0; T.pend += worth; T.last = side; T.lastT = T.t; if (S_dark() && !same) { T.ember = Math.min(1, T.ember + (early ? 0.05 : 0.17 + Math.min(4, T.good) * 0.03)); tone(NOTES[Math.min(9, 2 + T.good)] / 2, 1.0, "sine", 0.03 + T.ember * 0.03); } T[side < 0 ? "armL" : "armR"] = 1; T.vx += side * 0.13;
-    if (same || early) { noise(0.1, 0.05, 1200); rumble(0.1, 0.25, 60); } else { noise(0.2, 0.075, 520); tone(74 + T.good * 3, 0.22, "triangle", 0.16, 52); tone(300 + Math.random() * 40, 0.13, "sawtooth", 0.012, 240, 0.1); rumble(0.5, 0.15, 110); }
+    const since = T.t - T.lastT, same = side === T.last; T.idle = 0; T.pulls++; if (T.gust && T.gust.t > ROPE.warn * 0.6 || T.swing) { T.pend -= T.swing ? 0 : 0.3; T.good = 0; T.ears.slip(1, side); rumble(0.15, 0.7, 180); T.lastT = T.t; T.last = side; T[side < 0 ? "armL" : "armR"] = 0.35; return; }
+    const early = since < ROPE.soon, worth = same ? 0.16 : early ? 0.34 : (S_dark() ? ROPE.dark : ROPE.pull) * (since < ROPE.late ? 1 + Math.min(4, T.good) * 0.055 : 0.92); T.good = same || early ? 0 : since < ROPE.late ? T.good + 1 : 0; T.pend += worth; T.last = side; T.lastT = T.t; if (S_dark() && !same) { T.ember = Math.min(1, T.ember + (early ? 0.05 : 0.17 + Math.min(4, T.good) * 0.03)); } T[side < 0 ? "armL" : "armR"] = 1; T.vx += side * 0.13;
+    if (same || early) { T.ears.slip(0.3, side); rumble(0.1, 0.25, 60); } else { T.ears.pull(side, T.good); rumble(0.5, 0.15, 110); }
 }
 /** After the lightning there's nothing left but the rope, and a little fire in the wire: it lives on her pulling. */
 const S_dark = () => T.S.dark > 0.3;
@@ -105,24 +107,24 @@ function rope(dt, Pr) {
     if (T.intro > 0) { T.intro -= dt; if (T.intro < 1.9 && p) T.intro = 0; else p = 0; }
     const wall = wallR(T.y + 0.4), gap = DIM.px + T.sx - 0.98 - wall, L = DIM.pivot - T.HK - T.y; T.idle += dt; T.gap = gap;
     // the wall comes: feet first, and off again
-    if (press && !T.kick && T.vx < -0.25 && gap < 1.25 && (T.gust || gap < 0.5)) { T.kick = 0.5; T.vx = 3.1; T.pend += 1.15; T.slow = 0.13; T.shake = 0.05; p = 0; T.good = 2; T.did.kick = 1; tone(66, 0.24, "triangle", 0.3, 40); noise(0.13, 0.16, 260); rumble(0.9, 0.5, 160, true); T.lastT = T.t; T.idle = 0; if (T.gust) T.gust.t = 99; }
+    if (press && !T.kick && T.vx < -0.25 && gap < 1.25 && (T.gust || gap < 0.5)) { T.kick = 0.5; T.vx = 3.1; T.pend += 1.15; T.slow = 0.13; T.shake = 0.05; p = 0; T.good = 2; T.did.kick = 1; T.ears.kick(); rumble(0.9, 0.5, 160, true); T.lastT = T.t; T.idle = 0; if (T.gust) T.gust.t = 99; }
     if (T.kick > 0) T.kick = Math.max(0, T.kick - dt); if (p && !T.kick) pull(p);
     // gusts
-    for (const k of ROPE.gusts) if (!T.gust && !T.swing && T.y > k && !T.did["g" + k]) { T.did["g" + k] = 1; T.gust = { t: 0 }; }
+    for (const k of ROPE.gusts) if (!T.gust && !T.swing && T.y > k && !T.did["g" + k]) { T.did["g" + k] = 1; T.gust = { t: 0 }; S.sound.gust(0.4); }
     let wind = 0.1 + 0.08 * Math.sin(T.t * 0.9), lean = clamp(x, -1, 1); if (T.gust) { const g = T.gust; g.t += dt; const k = g.t < ROPE.warn ? ease(g.t / ROPE.warn) * 0.75 : g.t < ROPE.warn + ROPE.gust ? 1 : Math.max(0, 1 - (g.t - ROPE.warn - ROPE.gust) / 0.7); wind = Math.max(wind, k); if (g.t > ROPE.warn) T.vx -= dt * k * (3.3 - Math.max(0, lean) * 2.1); if (k > 0.9) T.shake = Math.max(T.shake, 0.012); if (g.t > ROPE.warn + ROPE.gust + 0.7) T.gust = null; }
     // the lit window: the rope hangs near the wall there
     const W0 = S.WIN, wy = T.y + 0.75 - W0.y, atWin = clamp(1.5 - Math.abs(wy) / 0.95, 0, 1); T.winK = lerp(T.winK || 0, T.swing || T.gust ? 0 : ease(atWin), 1 - Math.exp(-dt * 2.4)); if (atWin > 0.6 && !T.gust) { T.winT += dt; if (T.winT > 3.2 && T.idle > 1.6 && !facts().crate) { facts().crate = 1; talk.say("hello"); talk.say("inthere"); } }
     // up: heavy, in heaves; she sinks a little on the rope between two pulls
     const vy = T.pend * 4.6; T.y += vy * dt; T.pend -= vy * dt; if (T.idle > 0.8 && T.idle < 1.6) T.y -= dt * 0.05; if (T.idle > ROPE.idle && !T.swing) { T.y += dt * 0.34; T.vx += Math.sin(T.t * 1.3) * dt * 0.5; }
-    const home = -T.winK * 0.75; T.vx += (-(9.8 / Math.max(3, L)) * (T.sx - home) - T.vx * (0.5 + T.winK * 1.2)) * dt; T.sx += T.vx * dt; if (gap < 0 && T.vx < 0) { const v = -T.vx; T.sx -= gap; T.vx = v * 0.32; if (v > 0.5) { tone(1350, 0.3, "sine", 0.05, 1290); tone(88, 0.16, "triangle", 0.2, 60); rumble(0.6, 0.6, 140, true); T.shake = 0.05; T.pend -= Math.min(0.35, v * 0.16); } }
+    const home = -T.winK * 0.75; T.vx += (-(9.8 / Math.max(3, L)) * (T.sx - home) - T.vx * (0.5 + T.winK * 1.2)) * dt; T.sx += T.vx * dt; if (gap < 0 && T.vx < 0) { const v = -T.vx; T.sx -= gap; T.vx = v * 0.32; if (v > 0.5) { T.ears.knock(v); rumble(0.6, 0.6, 140, true); T.shake = 0.05; T.pend -= Math.min(0.35, v * 0.16); } }
     if (T.y > (facts().climb || 0) + 2.5) facts().climb = Math.min(T.y, ROPE.top - 2);
     // the wave over the road
-    if (!T.did.wave && T.y > ROPE.wave && !T.gust) { T.did.wave = 1; T.wave = 0; S.wave.visible = true; S.sound.thunder(0.5); } if (T.wave != null) { T.wave += dt; const w = T.wave, f = w < 3.1 ? lerp(-14, 40, 1 - Math.pow(1 - w / 3.1, 1.7)) : lerp(40, -14, ease(Math.min(1, (w - 3.7) / 4.5))); S.U.uFront.value = w < 3.7 && w >= 3.1 ? 40 : f; if (w > 2.9 && !T.did.horn) { T.did.horn = 1; horn(); } if (w > 8.3) { T.wave = null; S.wave.visible = false; } }
+    if (!T.did.wave && T.y > ROPE.wave && !T.gust) { T.did.wave = 1; T.wave = 0; S.wave.visible = true; T.ears.wave(); } if (T.wave != null) { T.wave += dt; const w = T.wave, f = w < 3.1 ? lerp(-14, 40, 1 - Math.pow(1 - w / 3.1, 1.7)) : lerp(40, -14, ease(Math.min(1, (w - 3.7) / 4.5))); S.U.uFront.value = w < 3.7 && w >= 3.1 ? 40 : f; if (w > 2.9 && !T.did.horn) { T.did.horn = 1; horn(); } if (w > 8.3) { T.wave = null; S.wave.visible = false; } }
     const waveK = T.waveK = lerp(T.waveK || 0, T.wave != null && T.wave < 5.2 ? 1 : 0, 1 - Math.exp(-dt * 2.6));
     // out over the sea
-    if (!T.did.swing && T.y > ROPE.swing && (T.wave == null || T.wave > 5)) { T.wave = null; S.wave.visible = false; T.did.swing = 1; T.swing = { t: 0 }; T.pend = 0; T.gust = null; } let ax = 0; const sw = T.swing; if (sw) { sw.t += dt; const t = sw.t, top = 1.12; ax = t < 1.1 ? -0.1 * Math.sin(t / 1.1 * Math.PI) : t < 3.0 ? top * ease((t - 1.1) / 1.9) : t < 5.4 ? top + 0.04 * Math.sin((t - 3) * 2.6) : t < 7.4 ? lerp(top, -0.3, ease((t - 5.4) / 2)) : t < 9 ? lerp(-0.3, 0.12, ease((t - 7.4) / 1.6)) : lerp(0.12, 0, ease(Math.min(1, (t - 9) / 1.2))); S.windZ = t < 5 ? Math.min(1, t) : Math.max(0, 1 - (t - 5)); if (t > 2.75 && !sw.hit) { sw.hit = 1; const at = T.bulb.localToWorld(_b.set(0, 1.75, 0)).clone(); S.strike(at.x - 60, at.z - 190, 2.3, at); T.lit = 2.5; T.ember = 1; T.out = 1; T.shake = 0.12; rumble(1, 1, 420, true); tone(2600, 0.5, "sine", 0.05, 900); } if (t > 10.2) { T.swing = null; S.windZ = 0; T.idle = 0; } }
+    if (!T.did.swing && T.y > ROPE.swing && (T.wave == null || T.wave > 5)) { T.wave = null; S.wave.visible = false; T.did.swing = 1; T.swing = { t: 0 }; T.pend = 0; T.gust = null; } let ax = 0; const sw = T.swing; if (sw) { sw.t += dt; const t = sw.t, top = 1.12; ax = t < 1.1 ? -0.1 * Math.sin(t / 1.1 * Math.PI) : t < 3.0 ? top * ease((t - 1.1) / 1.9) : t < 5.4 ? top + 0.04 * Math.sin((t - 3) * 2.6) : t < 7.4 ? lerp(top, -0.3, ease((t - 5.4) / 2)) : t < 9 ? lerp(-0.3, 0.12, ease((t - 7.4) / 1.6)) : lerp(0.12, 0, ease(Math.min(1, (t - 9) / 1.2))); S.windZ = t < 5 ? Math.min(1, t) : Math.max(0, 1 - (t - 5)); if (t > 2.75 && !sw.hit) { sw.hit = 1; const at = T.bulb.localToWorld(_b.set(0, 1.75, 0)).clone(); S.strike(at.x - 60, at.z - 190, 2.3, at); T.lit = 2.5; T.ember = 1; T.out = 1; T.shake = 0.12; rumble(1, 1, 420, true); T.ears.lit(); } if (t > 10.2) { T.swing = null; S.windZ = 0; T.idle = 0; } }
     S.dark = lerp(S.dark, T.out && T.lit < 0.3 ? 1 : 0, 1 - Math.exp(-dt * 1.6)); S.calm = 1 - S.dark * 0.55; T.ember = Math.max(T.out ? 0.1 : 0, T.ember - dt * (T.ember > 0.5 ? 0.13 : 0.07)); T.warm.intensity = 9 * (1 - S.dark); T.lampBox.material.color.setRGB(1, 0.66, 0.26).multiplyScalar(1 - 0.93 * (T.out ? 1 : 0));
-    T.ex = ax; S.wind = wind; const lit = T.lit > 0 ? (T.lit -= dt, Math.min(1, T.lit * 1.6) * (0.86 + 0.14 * Math.sin(T.t * 41))) : 0; { const g = T.bulb.getObjectByName("glass").material; g.emissive.set("#fff0c4"); g.emissiveIntensity = 0.05 + lit * 1.5 + S.flash * 0.25; g.opacity = 0.42 + lit * 0.55; const w = T.bulb.getObjectByName("wire").material; w.emissive.set("#ffcf70"); w.emissiveIntensity = lit * 8 + S.dark * T.ember * 6; T.glow.intensity = lit * 46 + S.dark * T.ember * 6.5; T.glow.color.set(lit > 0.02 ? "#fff1cf" : "#ff9a4d"); if (!lit && S.dark > 0.1) { g.emissive.set("#ff8a3a"); g.emissiveIntensity = S.dark * T.ember * 0.2; } }
+    T.ears.update(dt, { vx: T.vx, win: T.winK, ember: T.ember, dark: S.dark }); T.ex = ax; S.wind = wind; const lit = T.lit > 0 ? (T.lit -= dt, Math.min(1, T.lit * 1.6) * (0.86 + 0.14 * Math.sin(T.t * 41))) : 0; { const g = T.bulb.getObjectByName("glass").material; g.emissive.set("#fff0c4"); g.emissiveIntensity = 0.05 + lit * 1.5 + S.flash * 0.25; g.opacity = 0.42 + lit * 0.55; const w = T.bulb.getObjectByName("wire").material; w.emissive.set("#ffcf70"); w.emissiveIntensity = lit * 8 + S.dark * T.ember * 6; T.glow.intensity = lit * 46 + S.dark * T.ember * 6.5; T.glow.color.set(lit > 0.02 ? "#fff1cf" : "#ff9a4d"); if (!lit && S.dark > 0.1) { g.emissive.set("#ff8a3a"); g.emissiveIntensity = S.dark * T.ember * 0.2; } }
     // where the rope's end is
     const len = DIM.pivot - 0.3 - (T.y + T.HK), l2 = len + T.HK, tz = Math.sin(T.t * 0.8) * 0.018 + ax * -1, tx = Math.asin(clamp(T.sx / l2, -0.5, 0.5)); _a.set(Math.sin(tx), -Math.cos(tx) * Math.cos(tz), Math.sin(tz) * Math.cos(tx)); const pv = _b.set(DIM.px, DIM.pivot - 0.3, 0), g = T.rig; g.position.copy(pv).addScaledVector(_a, l2);
     T.wantYaw = T.kick > 0 || T.gust && T.gust.t > ROPE.warn * 0.7 && gap < 2.2 ? -1.35 : sw && sw.t > 0.6 && sw.t < 7.6 ? 0.75 : T.winK > 0.4 ? -0.95 : 0.12 + Math.sin(T.t * 0.5) * 0.12; T.yaw += (T.wantYaw - T.yaw) * (1 - Math.exp(-dt * (T.gust ? 4.5 : 2.2))); g.quaternion.setFromUnitVectors(UP, _c.copy(_a).negate()).multiply(_q.setFromAxisAngle(UP, T.yaw));
@@ -146,12 +148,11 @@ function arms(dt, hook, lean) {
     if (L.Leg_L && L.Leg_R && kick) { const k = T.kick > 0 ? 0.0 : 0.5; L.Leg_L.rotateX(-0.16 + k * 0.5); L.Leg_R.rotateX(-0.16 + k * 0.62); }
 }
 /** Long, short, short, from the car down there. */
-function horn() { T.horn = 0; }
-function horns(dt) { if (T.horn == null) return; const t = T.horn += dt, on = t < 0.75 || t > 1.0 && t < 1.2 || t > 1.42 && t < 1.62; if (on !== !!T.honk) { T.honk = on; A.sfxHorn(on); } if (t > 1.7) T.horn = null; }
+function horn() { T.ears.horn(); }
 
 // ────────────────────────────── 2 · the bulb ──────────────────────────────
 function lampIn(done) {
-    T.phase = "lamp"; T.hands = null; T.ht = 0; T.snap = true; const top = T.top = new THREE.Group(); top.position.y = G; T.set.add(top); const own = o => { o.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); return o; };
+    T.phase = "lamp"; if (T.ears) T.ears.end(); T.S.sound.at("lamp"); fetchSounds("lamp"); T.lamp = X.lamp(T.S.sound); T.tune = X.tune(T.S.sound.M); T.hands = null; T.ht = 0; T.snap = true; const top = T.top = new THREE.Group(); top.position.y = G; T.set.add(top); const own = o => { o.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); return o; };
     top.add(own(P.cyl(2.42, 2.42, 0.06, "#565d68", 0, 0.03, 0, 40)), own(P.cyl(0.46, 0.6, 0.5, "#3a4048", 0, 0.28, 0, 28)), own(P.cyl(0.33, 0.33, 0.12, P.M("#b98d3e", { metalness: 0.5, roughness: 0.4 }), 0, 0.57, 0, 24)));
     // the head that turns: a brass mirror behind the bulb, and a bar to lean on
     const h = T.head = new THREE.Group(), mir = new THREE.Mesh(new THREE.SphereGeometry(0.98, 28, 16, Math.PI, Math.PI, 0.55, 1.5), P.M("#c89a45", { metalness: 0.75, roughness: 0.28, side: THREE.DoubleSide })); mir.position.y = 1.72; h.add(own(mir)); const bar = P.cyl(0.035, 0.035, 2.5, "#2b2f37", 0, 1.02, -1.2, 10); bar.rotation.z = Math.PI / 2; h.add(own(bar)); for (const s of [-1, 1]) h.add(own(P.box(0.06, 0.9, 0.06, "#2b2f37", s * 0.5, 0.98, -0.95))); top.add(h);
@@ -165,52 +166,51 @@ function close(dt) { const o = T.lulu.obj, t9 = tall(); o.position.lerp(_a.set(0
 function hug(v) { const p = T.lulu, at = T.fresh.position; for (const left of [true, false]) { p.hand = { x: at.x + 0.2, y: G + at.y + v, z: at.z + (left ? -0.36 : 0.36), w: 1, left }; p.reachOut(); } p.hand = null; }
 function lamp(dt, Pr) {
     const use = !!(Pr.interact || Pr.confirm), o = T.lulu.obj; let hot = null; T.ht += dt; close(dt);
-    if (!T.hands) { T.lulu.update(dt, {}); if (T.ht > 0.7) hot = [DO.old, () => { T.hands = "old"; T.ht = 0; for (let i = 0; i < 4; i++) tone(500 + i * 60, 0.12, "sawtooth", 0.02, 380, i * 0.3); }]; }
-    else if (T.hands === "old") { const k = clamp(T.ht / 1.3, 0, 1), e = ease(clamp((T.ht - 1.3) / 1.0, 0, 1)); T.old.rotation.y = k * 7; T.old.position.set(e * 1.5, 0.5 + k * 0.12 + Math.sin(e * Math.PI) * 0.55 - e * 0.1, -e * 1.35); T.old.rotation.z = e * 1.5; T.lulu.update(dt, {}); if (e < 0.9) { const a = T.old.position; for (const left of [true, false]) { T.lulu.hand = { x: a.x + 0.2, y: G + a.y + 0.8, z: a.z + (left ? -0.3 : 0.3), w: 1 - e, left }; T.lulu.reachOut(); } T.lulu.hand = null; } if (e >= 1) { shelve(); noise(0.12, 0.07, 500); T.hands = "seat"; T.ht = 0; } }
+    if (!T.hands) { T.lulu.update(dt, {}); if (T.ht > 0.7) hot = [DO.old, () => { T.hands = "old"; T.ht = 0; T.lamp.old(); }]; }
+    else if (T.hands === "old") { const k = clamp(T.ht / 1.3, 0, 1), e = ease(clamp((T.ht - 1.3) / 1.0, 0, 1)); T.old.rotation.y = k * 7; T.old.position.set(e * 1.5, 0.5 + k * 0.12 + Math.sin(e * Math.PI) * 0.55 - e * 0.1, -e * 1.35); T.old.rotation.z = e * 1.5; T.lulu.update(dt, {}); if (e < 0.9) { const a = T.old.position; for (const left of [true, false]) { T.lulu.hand = { x: a.x + 0.2, y: G + a.y + 0.8, z: a.z + (left ? -0.3 : 0.3), w: 1 - e, left }; T.lulu.reachOut(); } T.lulu.hand = null; } if (e >= 1) { shelve(); T.lamp.down(); T.hands = "seat"; T.ht = 0; } }
     else if (T.hands === "seat") { const k = ease(clamp((T.ht - 0.25) / 1.15, 0, 1)); T.fresh.position.set(lerp(1.15, 0, k), lerp(0.06, 0.62, k) + Math.sin(k * Math.PI) * 0.42, lerp(0.55, 0, k)); T.fresh.rotation.z = Math.sin(k * Math.PI) * -0.16; T.lulu.update(dt, {}); hug(0.9); if (k >= 1) seat(); }
     else if (T.hands === "wrestle") { wrestle(dt); hug(0.86); }
-    else if (T.hands === "click") { T.lulu.update(dt, {}); hug(0.86); const g = T.fresh.getObjectByName("glass").material, k = clamp((T.ht - 0.55) / 0.5, 0, 1); g.emissive.set("#fff3cf"); g.emissiveIntensity = k * 3; g.opacity = 0.5 + k * 0.5; if (T.ht > 0.5 && !T.hum) { T.hum = 1; tone(58, 1.8, "sine", 0.2, 116); tone(232, 1.4, "sine", 0.05, 348); facts().bulb = 1; } if (T.ht > 1.0) roundIn(); }
+    else if (T.hands === "click") { T.lulu.update(dt, {}); hug(0.86); const g = T.fresh.getObjectByName("glass").material, k = clamp((T.ht - 0.55) / 0.5, 0, 1); g.emissive.set("#fff3cf"); g.emissiveIntensity = k * 3; g.opacity = 0.5 + k * 0.5; if (T.ht > 0.5 && !T.hum) { T.hum = 1; T.lamp.lit(); facts().bulb = 1; } if (T.ht > 1.0) roundIn(); }
     T.near = hot; H.prompt(ctx.paused ? "" : hot ? `${glyph("interact")} ${hot[0]}` : T.hands === "wrestle" && T.st.none > 6 ? glyph("move") : ""); if (hot && use) { T.near = null; H.prompt(""); hot[1](); }
 }
-function seat() { T.hands = "wrestle"; T.fresh.position.set(0, 0.62, 0); T.fresh.rotation.set(0, 0, 0); T.st = { depth: 0, turn: 0, pushT: 0, tries: 0, bad: 0, counted: false, t: 0, none: 0, called: 0, callT: 0, jig: 0, sq: 0 }; noise(0.16, 0.1, 300); tone(120, 0.2, "triangle", 0.12, 70); rumble(0.7, 0.5, 220, true); }
+function seat() { T.hands = "wrestle"; T.fresh.position.set(0, 0.62, 0); T.fresh.rotation.set(0, 0, 0); T.st = { depth: 0, turn: 0, pushT: 0, tries: 0, bad: 0, counted: false, t: 0, none: 0, called: 0, callT: 0, jig: 0, sq: 0 }; T.lamp.seat(); rumble(0.7, 0.5, 220, true); }
 /** PUSH, THEN LEFT. The stick is her arms: up (away from her) leans on it, left / right turns it. ✋ held leans, too. */
 function wrestle(dt) {
     const s = T.st, x = input.moveX || 0, y = -(input.moveY || 0), B = BULB, push = y > 0.5 || !!input.interactHeld, g = T.fresh, easy = s.t > 95; s.t += dt; s.callT -= dt; s.sq -= dt; s.none = Math.abs(x) + Math.abs(y) > 0.3 || push ? 0 : s.none + dt;
-    if (push) { s.pushT += dt; if (s.pushT > B.push * 0.4) { const was = s.depth; s.depth = Math.min(1, s.depth + dt / B.push); if (was < 1 && s.depth >= 1) { tone(95, 0.14, "triangle", 0.16, 60); noise(0.08, 0.09, 240); rumble(0.8, 0.3, 130, true); } } } else { s.pushT = 0; s.depth = Math.max(0, s.depth - dt * (x < -0.35 && s.turn > 0 ? B.hold : B.give)); }
+    if (push) { s.pushT += dt; if (s.pushT > B.push * 0.4) { const was = s.depth; s.depth = Math.min(1, s.depth + dt / B.push); if (was < 1 && s.depth >= 1) { T.lamp.pushed(); rumble(0.8, 0.3, 130, true); } } } else { s.pushT = 0; s.depth = Math.max(0, s.depth - dt * (x < -0.35 && s.turn > 0 ? B.hold : B.give)); }
     const trying = Math.abs(x) > 0.42; let jig = 0;
     if (trying && x < 0 && (s.depth > 0.4 || easy)) {
-        s.turn = Math.min(1, s.turn + dt / B.turn * (0.75 + 0.5 * Math.abs(Math.sin(s.t * 7)))); if (s.sq < 0) { s.sq = 0.2; tone(240 + s.turn * 260, 0.16, "sawtooth", 0.025, 200 + s.turn * 260); rumble(0.25, 0.45, 90); }
+        s.turn = Math.min(1, s.turn + dt / B.turn * (0.75 + 0.5 * Math.abs(Math.sin(s.t * 7)))); T.lamp.turning(dt, s.turn); if (s.sq < 0) { s.sq = 0.2; rumble(0.25, 0.45, 90); }
     } else {
-        if (trying) { jig = Math.sin(s.t * 26) * 0.045 * Math.sign(x); s.bad += dt; if (s.sq < 0) { s.sq = 0.3; tone(820, 0.1, "square", 0.018, 700); rumble(0.1, 0.4, 70); } if (s.bad > 0.55 && !s.counted) { s.counted = true; s.tries++; } } else { s.bad = 0; s.counted = false; }
+        if (trying) { jig = Math.sin(s.t * 26) * 0.045 * Math.sign(x); s.bad += dt; if (s.sq < 0) { s.sq = 0.3; T.lamp.wrong(); rumble(0.1, 0.4, 70); } if (s.bad > 0.55 && !s.counted) { s.counted = true; s.tries++; } } else { s.bad = 0; s.counted = false; }
         s.turn = Math.max(0, s.turn - dt * B.back);
     }
     s.jig += (jig - s.jig) * Math.min(1, dt * 22); g.position.y = 0.62 - s.depth * 0.17 - s.turn * 0.05; g.rotation.y = s.turn * 2.6 + s.jig; g.rotation.z = -x * 0.05 * (1 - s.depth); g.rotation.x = y * 0.04 * (1 - s.depth);
     const o = T.lulu.obj; o.rotation.x = 0.06 + s.depth * 0.2; T.lulu.update(dt, { idle: false }); T.wob = x;
     if ((s.tries >= B.tries || s.t > B.idle) && s.callT <= 0 && s.turn < 0.2) { s.callT = 14; s.called++; s.tries = 0; s.t = Math.max(s.t, B.idle); talk.say("push"); }
-    if (s.turn >= 1) { T.hands = "click"; T.ht = 0; o.rotation.x = 0; s.depth = 1; g.position.y = 0.4; g.rotation.set(0, 2.6, 0); tone(1100, 0.05, "square", 0.09, 800); tone(210, 0.2, "triangle", 0.14, 120, 0.02); rumble(1, 0.6, 180, true); T.clicked = true; }
+    if (s.turn >= 1) { T.hands = "click"; T.ht = 0; o.rotation.x = 0; s.depth = 1; g.position.y = 0.4; g.rotation.set(0, 2.6, 0); T.lamp.click(); rumble(1, 0.6, 180, true); T.clicked = true; }
 }
 // ────────────────────────────── 3 · once round ──────────────────────────────
-function roundIn() { T.phase = "round"; T.hands = "round"; T.ht = 0; T.k = 0; T.idleR = 0; T.lit = 0; T.seen = 0; T.end = 0; T.fov = T.set.camera.fov; T.S.next = 99; T.S.calm = 0.5; const g = T.fresh.getObjectByName("glass").material; g.emissive.set("#fff3cf"); g.emissiveIntensity = 3; g.opacity = 1; T.S.seat(false); for (const o of T.S.top) o.visible = false; T.S.mirel.obj.visible = true; noise(0.5, 0.1, 200); tone(70, 1.2, "sine", 0.2, 140); T.lampL.intensity = 12; T.lampL.distance = 11; T.lampL.position.set(0, 3.1, 0); }
-const NOTES = [220, 247, 294, 330, 370, 440, 494, 587, 659, 740];
+function roundIn() { T.phase = "round"; T.hands = "round"; T.ht = 0; T.k = 0; T.idleR = 0; T.lit = 0; T.seen = 0; T.end = 0; T.fov = T.set.camera.fov; T.S.next = 99; T.S.calm = 0.5; const g = T.fresh.getObjectByName("glass").material; g.emissive.set("#fff3cf"); g.emissiveIntensity = 3; g.opacity = 1; T.S.seat(false); for (const o of T.S.top) o.visible = false; T.S.mirel.obj.visible = true; T.lamp.first(); T.lampL.intensity = 12; T.lampL.distance = 11; T.lampL.position.set(0, 3.1, 0); }
 function round(dt) {
     const S = T.S, x = input.moveX || 0, y = -(input.moveY || 0), o = T.lulu.obj, t9 = tall(); T.k = Math.min(1, T.k + dt * 1.6); T.ht += dt; let want = Math.abs(x) > 0.2 ? x : y > 0.35 ? T.dir * y : input.interactHeld ? T.dir : 0; if (T.end || T.ht < 0.8) want = 0; if (want) { T.dir = Math.sign(want); T.idleR = 0; } else T.idleR += dt;
     // heavy: it takes a moment to come, and it stops where she stops
-    T.om += (want * ROUND.speed - T.om) * (1 - Math.exp(-dt * (want ? ROUND.heavy : 3.4))); if (T.end === 2) T.om = lerp(T.om, 0.5 * T.dir, Math.min(1, dt * 1.2)); T.a += T.om * dt; if (Math.abs(T.om) > 0.08 && (T.creak = (T.creak || 0) - dt * Math.abs(T.om)) < 0) { T.creak = 0.17; tone(96 + Math.random() * 18, 0.22, "sawtooth", 0.02, 78); noise(0.1, 0.03, 340); if (!T.end) rumble(0.2, 0.12, 70); }
+    T.om += (want * ROUND.speed - T.om) * (1 - Math.exp(-dt * (want ? ROUND.heavy : 3.4))); if (T.end === 2) T.om = lerp(T.om, 0.5 * T.dir, Math.min(1, dt * 1.2)); T.a += T.om * dt; if (Math.abs(T.om) > 0.08 && (T.creak = (T.creak || 0) - dt * Math.abs(T.om)) < 0) { T.creak = 0.17; if (!T.end) rumble(0.2, 0.12, 70); } T.lamp.round(dt, T.om);
     S.aim(T.a, T.k); T.head.rotation.y = headY(T.a); T.fresh.position.set(0, 0.4, 0);
     // Midwood, a piece at a time
-    const seg = S.U.uSeg.value, N = DIM.segs; let on = 0; T.want = T.want || new Uint8Array(N); for (let i = 0; i < N; i++) { const a = DIM.townA + ((i + 0.5) / N - 0.5) * 2 * DIM.townW, d = Math.abs(Math.atan2(Math.sin(T.a - a), Math.cos(T.a - a))); if (d < 0.05 && T.k > 0.8 && !T.want[i]) { T.want[i] = 1; tone(NOTES[(on * 3 + i) % NOTES.length], 1.1, "sine", 0.045); tone(NOTES[(on * 3 + i) % NOTES.length] * 2, 0.7, "sine", 0.014, 0, 0.05); } if (T.want[i]) { on++; seg[i] = Math.min(1, seg[i] + dt * 1.8); } } T.town = on;
+    const seg = S.U.uSeg.value, N = DIM.segs; let on = 0; T.want = T.want || new Uint8Array(N); for (let i = 0; i < N; i++) { const a = DIM.townA + ((i + 0.5) / N - 0.5) * 2 * DIM.townW, d = Math.abs(Math.atan2(Math.sin(T.a - a), Math.cos(T.a - a))); if (d < 0.05 && T.k > 0.8 && !T.want[i]) { T.want[i] = 1; T.tune.window(); } if (T.want[i]) { on++; seg[i] = Math.min(1, seg[i] + dt * 1.8); } } T.town = on;
     const m = S.mirel.obj.position, cp = S.far ? [m.x, m.z] : DIM.car, her = Math.atan2(S.her[1], S.her[0]), off = Math.abs(Math.atan2(Math.sin(T.a - her), Math.cos(T.a - her)));
-    if (!T.end && on >= N - 1 && off < 0.07) { T.end = 1; T.ht = 0; } if (T.end === 1) { T.om *= Math.exp(-dt * 5); T.a += Math.atan2(Math.sin(her - T.a), Math.cos(her - T.a)) * Math.min(1, dt * 2); if (T.ht > 3.0) { T.end = 2; T.ht = 0; tone(38, 2.6, "sawtooth", 0.09, 76); tone(76, 2.4, "triangle", 0.12, 152, 0.3); noise(0.8, 0.08, 160); rumble(0.7, 0.3, 600, true); } } if (T.end === 2 && T.ht > 2.3) return leave();
+    if (!T.end && on >= N - 1 && off < 0.07) { T.end = 1; T.ht = 0; T.tune.her(); } if (T.end === 1) { T.om *= Math.exp(-dt * 5); T.a += Math.atan2(Math.sin(her - T.a), Math.cos(her - T.a)) * Math.min(1, dt * 2); if (T.ht > 3.0) { T.end = 2; T.ht = 0; T.lamp.motor(); rumble(0.7, 0.3, 600, true); } } if (T.end === 2 && T.ht > 2.3) return leave();
     if (!T.end && T.idleR > ROUND.idle) { T.idleR = 0; talk.say("around"); }
     // she walks it round: her shoulder to the bar, on the side it goes away from
     const dx = Math.cos(T.a), dz = Math.sin(T.a), rx = -dz, rz = dx; T.side = lerp(T.side == null ? -T.dir : T.side, -T.dir, 1 - Math.exp(-dt * 4)); const bk = 1.55, sd = T.side * 0.72; o.position.set(-dx * bk + rx * sd, G + 0.06, -dz * bk + rz * sd); const fy = Math.atan2(rx * T.dir - dx * -0.35, rz * T.dir - dz * -0.35); turnTo(o, T.end ? Math.atan2(dx, dz) : fy, dt * 8); o.rotation.x = lerp(o.rotation.x, T.end ? 0 : Math.min(0.32, Math.abs(want) * 0.34), 0.1); T.lulu.update(dt, { walk: T.end ? 0 : Math.abs(T.om) * 2.6, idle: false });
     if (!T.end) { for (const left of [true, false]) { T.lulu.hand = { x: -dx * 1.2 + rx * (T.side * (left ? 0.28 : 0.5)), y: G + 1.04, z: -dz * 1.2 + rz * (T.side * (left ? 0.28 : 0.5)), w: 0.95, left }; T.lulu.reachOut(); } T.lulu.hand = null; }
     // the lens goes with the light, and comes down with it to the car
     const dn = S.dip, z = T.end ? 1 : 0; T.zoom = lerp(T.zoom || 0, z, 1 - Math.exp(-dt * 1.1)); const nt = Math.exp(-Math.pow(Math.atan2(Math.sin(T.a - DIM.townA), Math.cos(T.a - DIM.townA)) / 0.5, 2)), by = (S.bay || 0) * (1 - T.zoom), bx = t9 ? 6.8 : 5.5, sw = t9 ? 1.5 : 2.7; T.swy = lerp(T.swy == null ? sw : T.swy, -T.side * sw, 1 - Math.exp(-dt * 0.9)); _b.set(-dx * bx - rx * T.swy, G + (t9 ? 5.2 : 4.3) + by * (t9 ? 1.9 : 3), -dz * bx - rz * T.swy).lerp(_c.set(m.x * 0.66 + m.z * 0.1, 3.4, m.z * 0.66 - m.x * 0.1), ease(clamp(T.zoom * 1.04, 0, 1)));
-    const bxp = _b.x, byp = _b.y, bzp = _b.z; _c.set(dx * 20, G - 2.6 + by * (t9 ? 0.4 : 0.9), dz * 20).lerp(_a.set(lerp(cp[0], m.x, T.zoom), lerp(6, 1.5, T.zoom), lerp(cp[1], m.z, T.zoom)), dn); lens(bxp, byp, bzp, _c.x, _c.y, _c.z, lerp((t9 ? 70 : 56) - nt * 12 - by * (t9 ? 20 : 20), t9 ? 50 : 40, T.zoom), dt, 5); const lk = S.mirel; if (T.zoom > 0.15 && lk.limbs.Head) lk.limbs.Head.rotateX(-0.42 * T.zoom);
+    const bxp = _b.x, byp = _b.y, bzp = _b.z; _c.set(dx * 20, G - 2.6 + by * (t9 ? 0.4 : 0.9), dz * 20).lerp(_a.set(lerp(cp[0], m.x, T.zoom), lerp(6, 1.5, T.zoom), lerp(cp[1], m.z, T.zoom)), dn); lens(bxp, byp, bzp, _c.x, _c.y, _c.z, lerp((t9 ? 70 : 56) - nt * 12 - by * (t9 ? 20 : 20), t9 ? 50 : 40, T.zoom), dt, 5); if (T.zoom > 0.15) S.mirel.pose("up", 1.2);
     S.open(...(T.zoom < 0.5 ? [-dx, -dz] : [null]));
     // a minivan that stood there in the dark, until somebody made light
-    { const V = T.van = T.van || { a: BAY.van, t: 0 }, near = Math.abs(Math.atan2(Math.sin(T.a - V.a), Math.cos(T.a - V.a))); if (!V.t && near < 0.07 && T.k > 0.8) V.t = 0.001; if (V.t) { V.t += dt; if (V.t > 0.5 && !V.on) { V.on = 1; tone(52, 0.7, "sawtooth", 0.05, 74); noise(0.35, 0.05, 220); tone(74, 1.6, "sawtooth", 0.028, 88, 0.6); } if (V.t > 2) V.a = Math.max(BAY.to + 0.03, V.a - Math.min(1, (V.t - 2) * 0.5) * 0.045 * dt); } S.van(V.a, !!V.on && V.a > BAY.to + 0.04); }
+    { const V = T.van = T.van || { a: BAY.van, t: 0 }, near = Math.abs(Math.atan2(Math.sin(T.a - V.a), Math.cos(T.a - V.a))); if (!V.t && near < 0.07 && T.k > 0.8) V.t = 0.001; if (V.t) { V.t += dt; if (V.t > 0.5 && !V.on) { V.on = 1; T.lamp.van(); } if (V.t > 2) V.a = Math.max(BAY.to + 0.03, V.a - Math.min(1, (V.t - 2) * 0.5) * 0.045 * dt); } S.van(V.a, !!V.on && V.a > BAY.to + 0.04); }
     S.thin((1 - 0.72 * T.zoom) * (1 - 0.72 * by)); H.prompt(!ctx.paused && !T.end && T.idleR > 7 ? glyph("move") : "");
 }
 /** Down: the foot of the tower, and the light goes round by itself. */
@@ -218,7 +218,7 @@ function leave() { T.end = 3; fade(1, 0.45, "#fffaf0").then(() => { if (!T) retu
 
 // ────────────────────────────── 4 · from outside ──────────────────────────────
 function groundIn() {
-    const S = T.S, o = T.lulu.obj, m = S.mirel.obj; T.phase = "ground"; T.hands = null; T.snap = true; T.roll = 0; T.ht = 0; T.film = 6.8; T.spd = 0; T.k = 1; T.a = Math.atan2(S.her[1], S.her[0]) - 2.0; S.calm = 0.8; S.next = 14; S.thin(1); S.sheet(false); S.open(null); for (const q of S.top) q.visible = true; S.U.uSeg.value.fill(1); S.seat(false); m.visible = true; T.lampL.intensity = 0; T.head.traverse(q => { q.castShadow = false; });
+    const S = T.S, o = T.lulu.obj, m = S.mirel.obj; T.phase = "ground"; T.hands = null; T.snap = true; T.roll = 0; T.ht = 0; T.film = 6.8; T.spd = 0; T.k = 1; T.a = Math.atan2(S.her[1], S.her[0]) - 2.0; S.calm = 0.8; S.next = 14; S.sound.at("ground"); T.lamp.below(); S.thin(1); S.sheet(false); S.open(null); for (const q of S.top) q.visible = true; S.U.uSeg.value.fill(1); S.seat(false); m.visible = true; T.lampL.intensity = 0; T.head.traverse(q => { q.castShadow = false; });
     o.removeFromParent(); T.set.add(o); o.scale.setScalar(1); const a = Math.atan2(m.position.z, m.position.x); o.position.set(Math.cos(a) * 7.4, 0.05, Math.sin(a) * 7.4); o.rotation.set(0, Math.PI / 2 - a, 0); T.at = null; T.mood = "wait";
     const w = T.fill = new THREE.PointLight("#ffc98a", 16, 16, 1.5); w.position.set(m.position.x * 0.9 + 1.5, 2.6, m.position.z * 0.93); T.set.add(w); T.own = new THREE.PointLight("#ffcf96", 5, 8, 1.5); T.set.add(T.own); if (W) W.lit = true;
 }
@@ -230,7 +230,7 @@ export const down = {
     seen: () => !T || T.film <= 0, near: () => !!T && T.film <= 0 && far2(T.lulu.obj.position, T.S.mirel.obj.position) < 3.1,
     comes: () => { T.mood = "comes"; }, turn: () => { if (T.mood === "wait") T.mood = "talk"; },
     /** Both of them into the car. */
-    aboard: async () => { T.mood = "go"; T.ht = 0; await new Promise(res => { T.after = res; }); await fade(1, 0.4); if (!T) return; T.S.far = false; T.S.seat(true); T.lulu.obj.removeFromParent(); T.S.wheel(T.lulu.obj); T.mood = "car"; T.snap = true; T.fill.position.set(DIM.car[0] + 2.2, 2.4, DIM.car[1] + 3); T.fill.intensity = 11; A.sfxCarDoor("shut"); await fade(0, 0.5); },
+    aboard: async () => { T.mood = "go"; T.ht = 0; await new Promise(res => { T.after = res; }); await fade(1, 0.4); if (!T) return; T.S.far = false; T.S.seat(true); T.lulu.obj.removeFromParent(); T.S.wheel(T.lulu.obj); T.mood = "car"; T.snap = true; T.fill.position.set(DIM.car[0] + 2.2, 2.4, DIM.car[1] + 3); T.fill.intensity = 11; T.S.sound.door(false); await fade(0, 0.5); },
 };
 const far2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), stepTo = (o, x, z, v, stop, dt) => { const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d <= stop) return 0; const s = Math.min(d - stop, v * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; turnTo(o, Math.atan2(dx, dz), dt * 7); return v; };
 /** She walks where the stick says, as one sees it; round the tower, the car, the little house. */
@@ -244,11 +244,11 @@ function ground(dt) {
     const car = DIM.car, cx = car[0], cz = car[1], n = Math.hypot(m.position.x, m.position.z) || 1, ox = m.position.x / n, oz = m.position.z / n;
     if (T.mood === "car") { M.update(dt, { sit: true, talk: who === "mirel" }); T.lulu.update(dt, { sit: true, talk: who === "lulu" }); lens(cx + (t9 ? 4.4 : 4.6), 1.55, cz + (t9 ? 7.2 : 4.6), cx - (t9 ? 0.9 : 1.6), t9 ? 3.6 : 2.5, cz - 6, t9 ? 74 : 56, dt, 1.2); H.prompt(""); return; }
     // Mirel: her face up, until somebody comes
-    let mv = 0; if (T.mood === "comes") { mv = stepTo(m, o.position.x, o.position.z, 1.3, 1.9, dt); if (!mv) T.mood = "talk"; } else if (T.mood === "go") { mv = stepTo(m, S.far ? o.position.x + 1 : cx - 0.2, S.far ? o.position.z + 0.5 : cz - 1.7, 1.35, 0.25, dt); if ((!mv || T.ht > 2.6) && T.after) { const f = T.after; T.after = null; f(); } } else turnTo(m, T.mood === "wait" ? Math.atan2(-m.position.x, -m.position.z) : Math.atan2(o.position.x - m.position.x, o.position.z - m.position.z), dt * 4); M.update(dt, { walk: mv, talk: who === "mirel", idle: T.mood !== "wait" }); if (T.mood === "wait" && M.limbs.Head) M.limbs.Head.rotateX(-0.42);
+    let mv = 0; if (T.mood === "comes") { mv = stepTo(m, o.position.x, o.position.z, 1.3, 1.9, dt); if (!mv) T.mood = "talk"; } else if (T.mood === "go") { mv = stepTo(m, S.far ? o.position.x + 1 : cx - 0.2, S.far ? o.position.z + 0.5 : cz - 1.7, 1.35, 0.25, dt); if ((!mv || T.ht > 2.6) && T.after) { const f = T.after; T.after = null; f(); } } else turnTo(m, T.mood === "wait" ? Math.atan2(-m.position.x, -m.position.z) : Math.atan2(o.position.x - m.position.x, o.position.z - m.position.z), dt * 4); M.pose(T.mood === "wait" ? "up" : mv ? "walk" : "stand"); M.update(dt, { walk: mv, talk: who === "mirel" });
     // Lulu: where one steers her
     const l = steer(dt, !(T.film > 0 || T.mood === "talk" || T.mood === "go"));
     if ((T.mood === "talk" || T.mood === "comes") && !l) turnTo(o, Math.atan2(m.position.x - o.position.x, m.position.z - o.position.z), dt * 6); T.lulu.update(dt, { walk: T.spd, talk: who === "lulu" }); T.own.position.set(lerp(o.position.x, T.cam.x, 0.35), 2.1, lerp(o.position.z, T.cam.z, 0.35));
-    if (T.film > 0) { const k = 1 - T.film / 6.8, b = (t9 ? 6.4 : 5.2) - k * 1.4, sd = t9 ? 0.9 : 1.9; lens(m.position.x + ox * b - oz * sd, 1.0 + k * 0.5, m.position.z + oz * b + ox * sd, m.position.x * 0.4, t9 ? 12.5 : 10.2, m.position.z * 0.4, t9 ? 80 : 64, dt, 6); }
+    if (T.film > 0) { const k = 1 - T.film / 6.8, b = (t9 ? 6.4 : 5.2) - k * 1.4, sd = t9 ? 2.1 : 1.9; lens(m.position.x + ox * b - oz * sd, 1.0 + k * 0.5, m.position.z + oz * b + ox * sd, m.position.x * 0.4, t9 ? 12.5 : 10.2, m.position.z * 0.4, t9 ? 80 : 64, dt, 6); }
     else if (T.mood === "wait") { const dx = m.position.x - o.position.x, dz = m.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; lens(o.position.x - ux * 4.6 - uz * 1.1, 2.3, o.position.z - uz * 4.6 + ux * 1.1, o.position.x + ux * 5, 1.5, o.position.z + uz * 5, t9 ? 74 : 58, dt, 2.6); }
     else { const mx = (o.position.x + m.position.x) / 2, mz = (o.position.z + m.position.z) / 2; if (!T.at) { let ax = -(m.position.z - o.position.z), az = m.position.x - o.position.x; const q = Math.hypot(ax, az) || 1; ax /= q; az /= q; if (ax * ox + az * oz < 0) { ax = -ax; az = -az; } T.at = [mx + ax * (t9 ? 6.0 : 3.6) + ox * 1.2, mz + az * (t9 ? 6.0 : 3.6) + oz * 1.2, mx - ax * 0.5, mz - az * 0.5]; } const A4 = T.at; lens(A4[0], 1.35, A4[1], A4[2], t9 ? 1.9 : 1.55, A4[3], t9 ? 66 : 50, dt, 2.2); }
     H.prompt(!ctx.paused && T.film <= 0 && T.mood === "wait" && T.spd < 0.1 && T.ht > 14 ? glyph("move") : "");

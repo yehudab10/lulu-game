@@ -1,7 +1,7 @@
 // features/fivemin/props.js — the story's own things, built in code: the bulb, the board that faces Midwood, the lit door, the hoist, Mirel.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
-import { spawnPerson } from "../../core/people.js";
+import * as FOLK from "./people.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 export const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof m === "string" ? M(m) : m); o.position.set(x, y, z); o.castShadow = true; return o; };
@@ -30,22 +30,8 @@ export function weld(set, roots, keep = [], patch = null) {
 }
 /** One mesh out of many, each in its own colour: [[geometry, "#colour"], …]. */
 function fuse(list, o = {}) { const gs = list.map(([g, c]) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, C = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) C.toArray(a, i * 3); q.setAttribute("color", new THREE.BufferAttribute(a, 3)); q.deleteAttribute("uv"); return q; }), m = new THREE.Mesh(mergeGeometries(gs), M("#ffffff", Object.assign({ vertexColors: true }, o))); m.castShadow = true; return m; }
-const RED = "#D9381E";
-/** Mirel, 83: small, a little bent, bright red hair in set curls, a mustard coat well below the knee, always the handbag. (Lulu's hair may be reddish, too: one tells the two apart by the outline.) */
-export const MIREL = { stand: 0.87, sit: 0.79, bend: 0.17 };
-export function mirel() {
-    const p = spawnPerson("npcWoman", { colors: { Top: "#C9962B", Bottom: "#B98724", Hair: RED, Tights: "#4a3b34", Shoes: "#3a2620" } }), o = p.obj, sk = o.getObjectByName("NpcSkin");
-    // (her own bake, nobody else has these colours: the long hair goes up under the curls)
-    const g = sk && sk.geometry; if (g && !g.userData.mirel) { g.userData.mirel = 1; const P = g.attributes.position, C = g.attributes.color, c = new THREE.Color(RED); for (let i = 0; i < P.count; i++) if (Math.abs(C.getX(i) - c.r) + Math.abs(C.getY(i) - c.g) + Math.abs(C.getZ(i) - c.b) < 0.02) { const y = P.getY(i); if (y < 1.52) P.setXYZ(i, P.getX(i) * 0.75, 1.52 + (y - 1.52) * 0.12, P.getZ(i) * 0.8); } P.needsUpdate = true; }
-    const T = (q, x, y, z, rx = 0) => { if (rx) q.rotateX(rx); return q.translate(x, y, z); }, curls = [];
-    for (let i = 0; i < 46; i++) { const y = 1 - (i + 0.5) / 46 * 1.42, a = i * 2.39996, r = Math.sqrt(Math.max(0, 1 - y * y)), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 0.42 && y < 0.62) continue; const s = 0.062 + (i * 7 % 5) * 0.005; curls.push([T(new THREE.IcosahedronGeometry(s, 1), x * 0.205, 1.565 + y * 0.195, z * 0.195 - 0.012), i % 3 ? RED : "#EE5230"]); }
-    const btn = []; for (let i = 0; i < 4; i++) btn.push([T(new THREE.CylinderGeometry(0.032, 0.032, 0.02, 10), 0, 1.14 - i * 0.16, 0.185 + i * 0.03, Math.PI / 2), "#6b3f1d"]);
-    const collar = [[T(new THREE.TorusGeometry(0.13, 0.05, 8, 18), 0, 1.3, 0, Math.PI / 2), "#A97A1C"]], up = fuse([...curls, ...collar]), front = fuse(btn), skirt = new THREE.CylinderGeometry(0.175, 0.34, 0.8, 18, 5, true), coat = new THREE.Mesh(skirt, M("#C9962B", { side: THREE.DoubleSide })); { const q = skirt.attributes.position; for (let i = 0; i < q.count; i++) { const k = Math.max(0, q.getY(i) / 0.8 + 0.5); q.setZ(i, q.getZ(i) * (1 - k * 0.12) + k * k * 0.055); } skirt.computeVertexNormals(); } coat.position.y = 0.66; coat.name = "coat"; coat.castShadow = true;
-    const bag = fuse([[T(new THREE.BoxGeometry(0.28, 0.2, 0.1), 0, 0, 0), "#5a2a22"], [T(new THREE.BoxGeometry(0.05, 0.03, 0.03), 0, 0.1, 0.05), "#d9b45a"], [T(new THREE.TorusGeometry(0.08, 0.012, 6, 14, Math.PI), 0, 0.095, 0), "#5a2a22"]]); bag.name = "bag";
-    p.limbs.Body.add(up, front); o.add(coat, bag); const own = ["Body", "Arm_L", "Arm_R"].map(k => p.limbs[k]).filter(Boolean).map(n => ({ n, q: n.userData.base.clone(), v: n.userData.basePos.clone() })), hip = new THREE.Vector3(0, 0.82, 0), B = new THREE.Quaternion();
-    p.pose5 = sit => { coat.visible = front.visible = !sit; bag.position.set(sit ? 0 : 0.31, sit ? 0.78 : 0.7, sit ? 0.34 : 0.1); o.scale.setScalar(sit ? MIREL.sit : MIREL.stand); B.setFromAxisAngle(new THREE.Vector3(1, 0, 0), sit ? 0 : MIREL.bend); for (const { n, q, v } of own) { n.userData.base.copy(n === p.limbs.Body ? B : q); if (n === p.limbs.Body) n.userData.base.multiply(q); n.userData.basePos.copy(v).sub(hip).applyQuaternion(B).add(hip); if (n.position) n.position.copy(n.userData.basePos); } };
-    p.pose5(false); return p;
-}
+/** Mirel, 83: people.js made her. */
+export const mirel = () => FOLK.mirel();
 /** What sits on the trunk: the bulb on a board, two red straps over it. */
 export function load() {
     const g = new THREE.Group(), b = bulb(); b.scale.setScalar(0.92); g.add(b, box(1.0, 0.1, 0.8, "#8a6a42", 0, -0.02, 0));

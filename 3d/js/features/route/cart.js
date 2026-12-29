@@ -87,10 +87,14 @@ export const mottelOps = () => {
 export function mottelDo(act) {
     const c = C();
     if (act === "cart") { if (!wallet.spend(CART.price)) return "poor"; c.owned = true; saveSoon(); A.log(`🌭 Bought a food cart · −${CART.price}`); emit("route:cart", {}); build(); return "cart"; }
-    if (act === "cases") { if (!wallet.spend(CART.caseCost)) return "poor"; spoil(); c.portions += CART.caseN; c.at = A.now(); saveSoon(); A.log(`🌭 ${CART.caseN} portions · −${CART.caseCost}`); return "cases"; }
+    if (act === "cases") { if (!wallet.spend(CART.caseCost)) return "poor"; spoil(); c.portions += CART.caseN; saveSoon(); A.log(`🌭 ${CART.caseN} portions · −${CART.caseCost}`); return "cases"; }
     return null;
 }
-function spoil() { const c = C(), d = (A.now() - (c.at || A.now())) / (HOUR_MS * 24); if (d > 0 && c.portions > 0) c.portions = Math.floor(c.portions * Math.pow(1 - CART.spoil, d)); c.at = A.now(); }
+/** Food goes bad by whole portions: until one is gone, the clock keeps running (rounding down each time cost her a portion for buying two cases in a row). */
+function spoil() {
+    const c = C(), now = A.now(); if (!c.at || !(c.portions > 0)) { c.at = now; return; }
+    const left = Math.ceil(c.portions * Math.pow(1 - CART.spoil, (now - c.at) / (HOUR_MS * 24)) - 1e-9); if (left < c.portions) { c.portions = left; c.at = now; }
+}
 
 // ── 🍽️ THE LUNCH LINE ──
 css("route-line", `

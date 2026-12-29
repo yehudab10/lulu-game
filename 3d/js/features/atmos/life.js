@@ -297,7 +297,7 @@ function buildPlane() {
 /** Send the banner plane across (text optional). */
 export function spawnPlane(text) {
     if (!plane) plane = buildPlane();
-    if (plane.on) return plane;
+    if (plane.on && (!text || plane.text === text)) return plane;      // (a banner somebody asked for goes before one that happened to be up there)
     const msg = text || pick(BANNERS);
     plane.banner.material.map = bannerTexture(msg);
     plane.banner.material.needsUpdate = true;

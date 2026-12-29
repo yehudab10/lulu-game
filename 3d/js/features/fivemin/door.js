@@ -48,7 +48,9 @@ export function bring() {
     try { const l = ledger(), d = due(l, shared.peek()); if ((!d.coins && !d.bought.length) || !ownSave()) return 0; let r = null; shared.update(s => { r = book(l, s); }); return r ? r.coins : 0; } catch (e) { console.error("[story] purse", e); return 0; }
 }
 function go() { flushShared(); saveNow(); location.href = "storymode.html" + (new URLSearchParams(location.search).has("storymode") ? "?storymode=1" : ""); }
-if (open() && !window.__luluSave) {      // (the story's own page reads this file, too: there it is only the numbers)
+/** Inside the iPhone app the story's page and its files aren't packed (scripts/copy-web.js), so there's no button there and nothing to bring home, switch or no switch. */
+const inApp = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };
+if (open() && !window.__luluSave && !inApp()) {      // (the story's own page reads this file, too: there it is only the numbers)
     TILE_FIRST.unshift("storymode"); addMenuItem("title", { id: "storymode", order: 7, group: "play", label: "Story Mode", action: go });
     on("boot", bring); document.addEventListener("visibilitychange", () => { if (!document.hidden) bring(); }); window.addEventListener("pageshow", e => { if (e.persisted) bring(); });
     ctx.storyDoor = { bring };
