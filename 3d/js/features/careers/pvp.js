@@ -359,7 +359,7 @@ function daEvent(court) {
     log("daEvent", { band: b.band, fx });
     return Object.assign({ id: "plda", player: true, lines: [
         { who: `DA ${b.name.toUpperCase()}`, p: "prosecutor", text: fx.drop ? (d => L.daDrop(d)) : L.daLine[b.band] },
-        { who: "JUDGE", p: "judge", text: fx.drop ? "So noted. One count off the sheet." : fx.nudge ? "Hmph. The court has HEARD you, counselor." : "Thank you, counselor. Sit down." }] }, fx);
+        { who: "JUDGE", p: "judge", text: fx.drop ? "Fine. One charge less." : fx.nudge ? "Hmph. The court has HEARD you, counselor." : "Thank you, counselor. Sit down." }] }, fx);
 }
 
 // THE OFFICIAL's side (a DA / a judge on shift)
@@ -582,30 +582,30 @@ const L = {
     repSub: "Wrong? Report it.",
     reported: "🚩 Sent. Thanks.",
     // slice 3 — the DA / a judge
-    daOpen: n => `🏛️ ${n} is looking at your case for the People.`,
+    daOpen: n => `🏛️ ${n} is the prosecutor in your case, and is reading it now.`,
     benchOpen: n => `👩‍⚖️ Judge ${n} is looking at your case.`,
-    daSet: (n, b) => `🏛️ DA ${n} has your case${b === "lenient" ? " — and might go easy." : b === "strict" ? " — and means business." : "."}`,
-    benchSet: (n, b) => `👩‍⚖️ Judge ${n} has ruled your case ${b === "lenient" ? "lenient" : b === "strict" ? "strict" : "standard"}. Take it at your plea, or don't.`,
-    benchRow: n => `👩‍⚖️ Judge ${n}'s ruling`,
+    daSet: (n, b) => `🏛️ ${n} will be the prosecutor in court${b === "lenient" ? ", and might go easy on you." : b === "strict" ? ", and won't go easy on you." : "."}`,
+    benchSet: (n, b) => `👩‍⚖️ Judge ${n} read your case and is ${b === "lenient" ? "going easy on you" : b === "strict" ? "being strict" : "being fair"}. In court you can let them decide, or not.`,
+    benchRow: n => `👩‍⚖️ Let Judge ${n} decide`,
     benchSays: n => `I'll take Judge ${n}'s ruling, your honor.`,
-    appealQ: (n, v) => `Judge Pfeffer pokes his head in: "${v === "jail" ? "The clink" : "A fine"}, from Judge ${n}? Appeal to me — free, once."`,
-    appealYes: "⚖️ Appeal to Judge Pfeffer",
+    appealQ: (n, v) => `Judge Pfeffer pokes his head in: "${v === "jail" ? "Jail" : "A fine"}, from Judge ${n}? I can decide again. It's free, but only once."`,
+    appealYes: "⚖️ Let Judge Pfeffer decide again",
     appealNo: "Accept the ruling",
     appealSays: "*Judge Pfeffer flips through the file, chewing a pickle* Let's see it again, fresh.",
     daLine: { lenient: "The People will keep this short, your honor.", standard: "The People will prove every word of this sheet, your honor.",
         strict: "Your honor, the People have PHOTOS. Many photos. Some of them are blurry, but we have them." },
-    daDrop: d => `The People drop the ${d ? d.toLowerCase() : "smallest count"}, your honor. Let's not waste the court's kugel.`,
-    bandName: { judge: { lenient: "Lenient", standard: "Standard", strict: "Strict" }, da: { lenient: "Go easy (drop the smallest count)", standard: "The standard case", strict: "Press it hard" } },
-    docketTitle: n => `⚖️ The docket · ${n} waiting`,
+    daDrop: d => `The People drop the ${d ? d.toLowerCase() : "smallest charge"}, your honor. Let's not waste the court's kugel.`,
+    bandName: { judge: { lenient: "Go easy", standard: "Normal", strict: "Strict" }, da: { lenient: "Go easy (drop the smallest charge)", standard: "Normal", strict: "Go hard on them" } },
+    docketTitle: n => `⚖️ Court cases · ${n} waiting`,
     docketSub: "Players who said yes to Player law",
-    docketRow: n => `${n} · booked tonight`,
-    docketEmpty: "Nobody on the docket right now.",
+    docketRow: n => `${n} · arrested tonight`,
+    docketEmpty: "No cases waiting right now.",
     takeDa: "Take the case", takeBench: "Hear it",
     caseHead: n => `⚖️ The case of ${n}`,
-    pickSub: "Pick within the band",
-    pickHint: (k, s) => `${k === "judge" ? "Your ruling — she may take it or plead to the night judge." : "Your argument — the court decides."} ${s}s`,
+    pickSub: "Easy, normal or strict? You decide",
+    pickHint: (k, s) => `${k === "judge" ? "How strict are you? They can take it, or ask the night judge instead." : "How hard do you argue? The court decides."} ${s}s`,
     waiting: n => `Sent for ${n}'s file…`,
-    caseOpen: n => `⚖️ ${n}'s file is open — 📱 the docket.`,
+    caseOpen: n => `⚖️ ${n}'s file is open. It's in your phone, under Court cases.`,
     caseNo: "The file didn't come. The night judge keeps that one.",
     pickLate: n => `Too slow — ${n}'s case went to the night judge.`,
     picked: (n, k, b, sp) => `${k === "judge" ? "👩‍⚖️ Ruled" : "🏛️ Argued"}: ${n} (${b}).${sp ? " +1 service point." : ""}`,

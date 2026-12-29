@@ -93,7 +93,7 @@ module.exports = {
       await g(`(() => { const s = ${D}.S(); ${D}.hire("lawyer"); s.roles.lawyer.rank = 3; s.roles.lawyer.sp = 40; s.roles.lawyer.branch = "def"; return true; })()`);
       await useHot("clerk");
       o = await opts();
-      t.check(`a Partner without the degree is not offered the bench (${JSON.stringify(o)})`, !o.some(x => /Night Court/.test(x)) && o.some(x => /My docket \(Partner\b/.test(x)));
+      t.check(`a Partner without the degree is not offered the bench (${JSON.stringify(o)})`, !o.some(x => /Night Court/.test(x)) && o.some(x => /My cases \(Partner\b/.test(x)));
       await pickOpt(/Not now/); await closeAll();
       await g(`(${D}.S().school.certs.nightLaw = ${D}.K.clock - 86400000, true)`);
       await useHot("clerk");
@@ -107,7 +107,7 @@ module.exports = {
       await g(`(() => { const s = ${D}.S(); s.roles.lawyer.rank = 4; s.roles.lawyer.sp = 80; s.n = { lawWins: 9 }; ${D}.K.force.rung = 2; return true; })()`);
       await useHot("clerk");
       o = await opts();
-      t.check(`a Name Partner IS offered it, a row beside her docket (${JSON.stringify(o)})`, o.some(x => /Sit in Night Court/.test(x)) && o.some(x => /My docket \(Name Partner\b/.test(x)) && o.some(x => /Something else/.test(x)));
+      t.check(`a Name Partner IS offered it, a row beside her docket (${JSON.stringify(o)})`, o.some(x => /Sit in Night Court/.test(x)) && o.some(x => /My cases \(Name Partner\b/.test(x)) && o.some(x => /Something else/.test(x)));
       await shots("desk", 30);
       await pick1(/Sit in Night Court/); ln = await lineAfter(/ten cases won\. You have 9/);
       t.check(`nine wins: one plain line (${ln.slice(0, 90)})`, /ten cases won\. You have 9/.test(ln));

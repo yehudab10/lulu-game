@@ -62,7 +62,7 @@ module.exports = {
       await shots("receptionist");
       await pickOpt(/A meeting with/);
       const m = await opts();
-      t.check(`📅 his next opening in a day or two, or tulips with their odds (${JSON.stringify(m)})`, m.some(x => /Book the opening/.test(x)) && m.some(x => /Tulips.*150.*comes out/.test(x)));
+      t.check(`📅 his next opening in a day or two, or tulips with their odds (${JSON.stringify(m)})`, m.some(x => /Book the opening/.test(x)) && m.some(x => /Tulips.*150.*you get caught/.test(x)));
       await pickOpt(/Book the opening/); await drain();
       const day = await g(`${DR}.D().meet.aba.day`);
       t.check(`🗓️ booked for played day ${day}`, day > (await g(`${SD}.S.played`)));
@@ -102,7 +102,7 @@ module.exports = {
       const u0 = await g(`ctx.finance.commission.banned().until`);
       await useHot("window");
       const o2 = await opts();
-      t.check(`📝📂 with a ban: an appeal and the bottom of the pile, its price + odds (${JSON.stringify(o2)})`, o2.some(x => /Appeal the ban/.test(x)) && o2.some(x => /bottom of the pile.*400.*comes out/.test(x)));
+      t.check(`📝📂 with a ban: an appeal and the bottom of the pile, its price + odds (${JSON.stringify(o2)})`, o2.some(x => /Appeal the ban/.test(x)) && o2.some(x => /bottom of the pile.*400.*you get caught/.test(x)));
       await shots("gornisht");
       await pickOpt(/Appeal the ban/); await pickOpt(/form 7-B/); await drain();
       t.check("📝 form 7-B filed: the committee meets in a few played days", !!(await g(`${DR}.D().appeal`)));

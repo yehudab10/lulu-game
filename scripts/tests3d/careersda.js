@@ -82,7 +82,7 @@ module.exports = {
       t.check("hired at the bar: Fresh Out, no side", await g(`${C}.rank("lawyer") === 1 && ${D}.side.of("lawyer") === "" && !${D}.side.due("lawyer")`));
       await useHot("clerk");
       const o = await opts();
-      t.check(`rank 1: the row is her docket, no "Pick a side" (${JSON.stringify(o)})`, o.some(x => /My docket \(Fresh Out\)/.test(x)) && !o.some(x => /Pick a side/.test(x)));
+      t.check(`rank 1: the row is her docket, no "Pick a side" (${JSON.stringify(o)})`, o.some(x => /My cases \(Fresh Out\)/.test(x)) && !o.some(x => /Pick a side/.test(x)));
       await pickOpt(/Not now/); await closeAll();
     });
 
@@ -95,21 +95,21 @@ module.exports = {
       await pickOpt(/Pick a side/);
       const o2 = await opts();
       const ask = await boxText();
-      t.check(`a CALM choice, three rows: the defence, the DA, Not now (${JSON.stringify(o2)})`, o2.length === 3 && /Stay with the defense/.test(o2[0]) && /Join the DA's office/.test(o2[1]) && /Not now/.test(o2[2]) && /Same building\. Worse coffee/.test(ask));
+      t.check(`a CALM choice, three rows: the defence, the DA, Not now (${JSON.stringify(o2)})`, o2.length === 3 && /Keep defending people/.test(o2[0]) && /Be the prosecutor/.test(o2[1]) && /Not now/.test(o2[2]) && /Same building\. Worse coffee/.test(ask));
       await t.frames(SHOTS ? 70 : 2);
       await shots("desk-choice", 30);
       await pickOpt(/^Not now|Not now/);
       t.check("\"Not now\" picks nothing", await g(`${D}.side.of("lawyer") === "" && !${REC}.branch`));
       await closeAll();
       // now the DA
-      await useHot("clerk"); await pickOpt(/Pick a side/); await pickOpt(/Join the DA's office/);
+      await useHot("clerk"); await pickOpt(/Pick a side/); await pickOpt(/Be the prosecutor/);
       const said = await sayLine(/You're the People now/);
       t.check(`picked: the DA's office ("${said.slice(0, 60)}")`, !!said && await g(`${D}.side.of("lawyer") === "da" && ${REC}.branchAt === ${T0}`));
       const o3 = await opts();
-      t.check(`the row is her title now: "My docket (Assistant DA)" (${JSON.stringify(o3)})`, o3.some(x => /My docket \(Assistant DA\)/.test(x)));
+      t.check(`the row is her title now: "My cases (Assistant DA)" (${JSON.stringify(o3)})`, o3.some(x => /My cases \(Assistant DA\)/.test(x)));
       const gr = await boxText();
       t.check(`the clerk greets an ADA (${gr.slice(0, 70)})`, /Assistant DA Lulu\. The People are ready/.test(gr));
-      await pickOpt(/My docket/);
+      await pickOpt(/My cases/);
       const o4 = await opts();
       const st = await boxText();
       t.check(`her status + the switch row (${st.slice(0, 80)} · ${JSON.stringify(o4)})`, /Assistant DA\. \d+ more points to Senior ADA/.test(st) && o4.some(x => /Switch sides/.test(x)) && /Start my shift/.test(o4[0]));
@@ -124,7 +124,7 @@ module.exports = {
       const call = await g(`(() => { const c = ${D}.ROLES.lawyer.sides.da.cases.find(x => x.id === "da_polka"); const w = l => l.find(o => o.q === "well").t.replace(/^\\S+\\s/, "").slice(0, 18); return { open: w(c.open), object: w(c.object.opts), close: w(c.opts) }; })()`);
       const w0 = await g(`(${D}.S().n && ${D}.S().n.lawWins) | 0`);
       await g(`(${LW}.force.case = "da_polka", ${LW}.force.slow = ${SHOTS ? 4 : 1}, true)`);
-      await useHot("clerk"); await pickOpt(/My docket/); await pickOpt(/Start my shift/);
+      await useHot("clerk"); await pickOpt(/My cases/); await pickOpt(/Start my shift/);
       if (!await t.until(`__lulu3d.state === "placesHearing"`, "into Courtroom 2B, for the People", 60000)) return;
       t.check("on shift as the DA, in her blazer", await g(`${C}.onShift() === "lawyer" && ${LW}.side === "da" && ctx.clothes.current().top === "lw_blazer"`));
       const o1 = await opts(160);
@@ -187,7 +187,7 @@ module.exports = {
     await step("a second case, badly", async () => {
       await g(`(${LW}.force.case = "da_pickles", ${LW}.force.slow = ${SHOTS ? 4 : 1}, true)`);
       if (SHOTS) { await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10); }
-      await useHot("clerk"); await pickOpt(/My docket/); await pickOpt(/Start my shift/);
+      await useHot("clerk"); await pickOpt(/My cases/); await pickOpt(/Start my shift/);
       if (!await t.until(`__lulu3d.state === "placesHearing"`, "a second hearing", 60000)) return;
       const pk = await g(`(() => { const c = ${D}.ROLES.lawyer.sides.da.cases.find(x => x.id === "da_pickles"); const w = (l, q) => l.find(o => o.q === q).t.replace(/^\\S+\\s/, "").slice(0, 16); return [w(c.open, "bad"), w(c.object.opts, "well"), w(c.opts, "bad")]; })()`);
       // (sideways from the start of the hearing: every shot chosen for a phone on its side)
@@ -223,14 +223,14 @@ module.exports = {
     await step("the switch, a week on", async () => {
       await g(`(${D}.K.clock = ${T0} + 8 * 864e5, true)`);
       t.check("a week on, she may switch", await g(`${D}.side.wait("lawyer") === 0`));
-      await useHot("clerk"); await pickOpt(/My docket/); await pickOpt(/Switch sides/);
+      await useHot("clerk"); await pickOpt(/My cases/); await pickOpt(/Switch sides/);
       const ask = await boxText();
       t.check(`the clerk asks first (${ask.slice(0, 60)})`, /Switch back to legal aid\?/.test(ask));
       await pickOpt(/✅ Switch/);
       const done = await sayLine(/New desk, same chair/);
       t.check("switched back to the defence (free: no coins)", !!done && await g(`${D}.side.of("lawyer") === "def"`));
       const o = await opts();
-      t.check(`the row says her side: "My docket (Associate · Defence)" (${JSON.stringify(o)})`, o.some(x => /My docket \(Associate · Defense\)/.test(x)));
+      t.check(`the row says her side: "My cases (Associate · Defence)" (${JSON.stringify(o)})`, o.some(x => /My cases \(Associate · Defense\)/.test(x)));
       await closeAll();
       t.check("a defence shift picks a defence case again (no DA case on her docket)", await g(`(${LW}.force.case = null, ${D}.start("lawyer") && ${D}.ROLES.lawyer.calls.some(c => c.id === ${D}.S().shift.calls[0].id))`));
       await g(`(${D}.end("quit"), true)`);

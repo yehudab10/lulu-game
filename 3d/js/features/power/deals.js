@@ -70,13 +70,13 @@ export function offers(who) {
         const tk = (() => { try { return R.loseable(ctx.cameras ? ctx.cameras.tickets() : [], DEALS.ticket.maxOwed); } catch (e) { return null; } })();
         const env = tk ? R.envelope("ticket", tk.owed) : 0;
         const why = blocked || whyNot("ticket", env, !tk && DL.ticketNone);
-        out.push({ kind: "ticket", label: DEALS.ticket.row, sub: tk ? `an envelope of ${env} for a ${tk.owed}-coin ticket · ${riskSub("ticket")}` : "", ok: !why, why, price: env, ask: tk ? DL.ticketAsk(tk.owed, env) : "" });
+        out.push({ kind: "ticket", label: DEALS.ticket.row, sub: tk ? `a bribe of ${env}, your ticket costs ${tk.owed} · ${riskSub("ticket")}` : "", ok: !why, why, price: env, ask: tk ? DL.ticketAsk(tk.owed, env) : "" });
     }
     if (who === "mayor") {
         const perm = (() => { try { return (ctx.cityhall && ctx.cityhall.permits && ctx.cityhall.permits.open()) || []; } catch (e) { return []; } })();
         const env = R.envelope("variance");
         const why = blocked || whyNot("variance", env, !perm.length && DL.varianceNone);
-        out.push({ kind: "variance", label: DEALS.variance.row, sub: `${env} to the re-election fund · ${riskSub("variance")}`, ok: !why, why, price: env, ask: DL.varianceAsk(env) });
+        out.push({ kind: "variance", label: DEALS.variance.row, sub: `a bribe of ${env} for the mayor's campaign · ${riskSub("variance")}`, ok: !why, why, price: env, ask: DL.varianceAsk(env) });
     }
     return out;
 }
@@ -174,7 +174,7 @@ export function bind(el, rerender, said) {
 export function captainRender(el) {
     const rows = rowsHtml("captain");
     const hi = rungNow() >= DEALS.ticket.rung ? `"Lulu. What do you need?"` : `"${DL.captainNobody}"`;
-    el.innerHTML = `<div class="lp-note">🚓 <b>Captain Ostrow</b> — ${esc(hi)}</div>${rows || `<p class="lp-fine">${esc(DL.ticketNone)}</p>`}<p class="lp-fine" id="pwDealSaid"></p><p class="lp-fine">Envelopes can come out in the paper. The odds are on the row.</p>`;
+    el.innerHTML = `<div class="lp-note">🚓 <b>Captain Ostrow</b> — ${esc(hi)}</div>${rows || `<p class="lp-fine">${esc(DL.ticketNone)}</p>`}<p class="lp-fine" id="pwDealSaid"></p><p class="lp-fine">If you get caught, it's in the paper, the ticket comes back and you go to court.</p>`;
     bind(el, () => captainRender(el), line => { const p = el.querySelector("#pwDealSaid"); if (p && line) p.textContent = line; });
 }
 on("boot", () => {

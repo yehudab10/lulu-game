@@ -667,7 +667,7 @@ export function bailOut(uid) {
     const f = friendsInside(true).find(x => x.uid === uid);
     if (!f) return "She's not in a cell here.";
     if (!f.bail) return "No bail set yet.";
-    if (wallet.coins < f.bail) return `Bail's ${f.bail} 💰 — you're short.`;
+    if (wallet.coins < f.bail) return `Bail's ${f.bail} 💰. You don't have enough.`;
     C.helpSent = { target: uid, k: "bail", amt: f.bail, at: now() };
     P().sendEvent("pzh", uid, "bail", f.bail);
     return "";
@@ -727,7 +727,7 @@ function springSpot() {
 /** Partners caught with me who are in court right now (her screen says so). */
 export function courtMates() { return cellMates().filter(u => { const s = statusOf(u); return s && (s.f & F_COURT); }); }
 /** A partner's verdict, once her court's had it ("" until then). */
-export function mateVerdict(uid) { const s = statusOf(uid); const v = s ? s.v : 0; return v === 1 ? "CASE DISMISSED" : v === 2 ? "FINED" : v === 3 ? "GUILTY — the clink" : ""; }
+export function mateVerdict(uid) { const s = statusOf(uid); const v = s ? s.v : 0; return v === 1 ? "CASE DISMISSED" : v === 2 ? "FINED" : v === 3 ? "GUILTY — JAIL" : ""; }
 export const nameOfMate = uid => nameOf(uid);
 const COURT_SEATS = [[-4.45, 0, -0.35, Math.PI], [-4.45, 0, 0.75, Math.PI], [-5.4, 0, -0.35, Math.PI]];
 /** Draw the co-defendants beside her (court.js's animate). */

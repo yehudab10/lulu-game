@@ -71,6 +71,11 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 | **sign with me** (Bubbe, for a loan) | cosign, cosigner |
 | **share** · **the buyers** · **off the board** (a shop on Gelt Street) | listing, the funds' bid, delisted, escrow |
 | **a list of trades** · **the price** | the tape |
+| **YOU'RE ACCUSED OF** · **strike 1 of 3** (guilty in court; the third is jail) · **a deal** (plea bargain: pay, no strike) | charge sheet, prior, conviction, counsel |
+| **your cases** · **court cases waiting** (a lawyer's, a judge's) | docket |
+| **1 in 4 you get caught** (the risk on a crooked choice) · **a bribe of 120** | it comes out, an envelope |
+| **every day you play** | a played day |
+| **block fights** (friends' families) | turf |
 | **in a row** ("6 close calls in a row") | chain, bank, rack up |
 
 ## Understood after one reading (owner 2026-12-29: "just to fix the texts that are maybe too hard to understand")
@@ -80,6 +85,7 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 - A hint read while driving or running is ONE thing, in ≤ ~45 characters: "Hide, or switch cars".
 - Say which button by its name, not as a path: "Pause and pick Cruise", never `❚❚ › Cruise`.
 - A law or money word stays only if the sentence explains it ("so the bank put a LIEN on it: you can't sell until …").
+- In court every step says what she's accused of, what can happen, and what each answer costs (0 coins = "free to try").
 - Somebody who explains a rule or a price says it plainly first; the joke comes after. Pure jokes stay as they are.
 
 ## Checklist before you push text

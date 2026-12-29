@@ -68,7 +68,7 @@ hook("hud", dt => {
 // ════ AT THE DOOR: City Hall's secretary ════
 export const atDoor = town => { const D = AT_DOORS[town]; if (!D) return null; const T = TOWNS[town]; return Object.assign({ town }, D, { name: (T && T.secretary && T.secretary.name) || D.name }); };
 const meetOdds = () => Math.min(MEET.cap, MEET.risk + MEET.grow * Math.max(0, S.fund | 0));
-const oddsWords = p => (p >= 0.75 ? "3 in 4 it comes out" : p >= 0.5 ? "1 in 2 it comes out" : p >= 0.33 ? "1 in 3 it comes out" : p >= 0.2 ? "1 in 4 it comes out" : "1 in 5 it comes out");
+const oddsWords = p => (p >= 0.75 ? "3 in 4 you get caught" : p >= 0.5 ? "1 in 2 you get caught" : p >= 0.33 ? "1 in 3 you get caught" : p >= 0.2 ? "1 in 4 you get caught" : "1 in 5 you get caught");
 const waitDays = town => MEET.wait[0] + Math.floor(h01(`meet:${town}:${Math.floor(S.played / 7)}`) * (MEET.wait[1] - MEET.wait[0] + 1));
 export const meetDay = () => S.meet;
 const mayorShort = town => { try { return ctx.cityhall.mayor(town).short; } catch (e) { return "the mayor"; } };

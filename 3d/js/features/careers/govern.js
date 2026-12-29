@@ -64,7 +64,7 @@ export async function policyDesk(rt, who, o) {
         const rows = [`💰 The budget · roads ${B.roads} · safety ${B.safety} · services ${B.services}`];
         const keys = Object.keys(P.LEVERS).filter(k => !P.LEVERS[k].derived);
         for (const k of keys) rows.push(`${k === "tax" ? "🏠" : k === "meters" ? "🅿️" : "📸"} ${P.LEVERS[k].name} · ${v[k] === 0 ? "off" : fmt(v[k])}`);
-        const i = GV.force.pick != null ? GV.force.pick.shift() : await rt.choose(who, `The town's policy. Crews ${fmt(v.roads)}, patrol ${fmt(v.patrol)}, the Permits line ${fmt(v.permits)}. What do we change?`, rows.concat(["Done"]), o);
+        const i = GV.force.pick != null ? GV.force.pick.shift() : await rt.choose(who, `The town's policy. ×1 is normal, more is faster. Road crews ${fmt(v.roads)}, police ${fmt(v.patrol)}, the Permits line ${fmt(v.permits)}. What do we change?`, rows.concat(["Done"]), o);
         if (i == null || i < 0 || i >= rows.length) break;
         if (i === 0) {
             const j = GV.force.pick != null ? GV.force.pick.shift() : await rt.choose(who, "Where does the money go? More for one means less for the others.", PRESETS.map(x => x.t).concat(["Not now"]), o);

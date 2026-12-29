@@ -69,12 +69,12 @@ export function flyWhy(dir, o = {}) {
 export function jetRows(o = {}) {
     const J = jet(), dir = abroad() ? "back" : "out", why = flyWhy(dir, o);
     const out = [];
-    if (J.owned) out.push({ id: "fly", label: dir === "out" ? JL.rows.fly : JL.rows.home, sub: `N-LULU · ${JET.upkeep} coins a played day for the hangar`, ok: !why, why });
+    if (J.owned) out.push({ id: "fly", label: dir === "out" ? JL.rows.fly : JL.rows.home, sub: `N-LULU · ${JET.upkeep} coins every day you play, for the hangar`, ok: !why, why });
     else {
         const cw = why || (wallet.coins < JET.charter ? JL.broke(JET.charter) : "");
         out.push({ id: "charter", label: dir === "out" ? JL.rows.charter(JET.charter) : JL.rows.charterHome(JET.charter), sub: "one way · no lines", ok: !cw, why: cw });
         const bp = buyPrice(), viaBroker = bp > JET.buy;
-        if (!abroad()) out.push({ id: "buy", label: JL.rows.buy(bp), sub: viaBroker ? `through Shmear Jet Brokers (no friend in the hangar) · then ${JET.upkeep} a played day` : `then ${JET.upkeep} coins a played day (the hangar, the crew)`, ok: wallet.coins >= bp, why: wallet.coins >= bp ? "" : JL.broke(bp) });
+        if (!abroad()) out.push({ id: "buy", label: JL.rows.buy(bp), sub: viaBroker ? `through Shmear Jet Brokers (no friend in the hangar) · then ${JET.upkeep} every day you play` : `then ${JET.upkeep} coins every day you play (the hangar, the crew)`, ok: wallet.coins >= bp, why: wallet.coins >= bp ? "" : JL.broke(bp) });
     }
     return out;
 }

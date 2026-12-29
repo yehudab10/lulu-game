@@ -104,6 +104,7 @@ async function talk() {
     const opts = IL.opts.slice();
     // (🎩 roadmap 58 landing 3: with features/power on, the "donation" says its risk out loud — it can come out in the paper)
     try { const rk = ctx.power && ctx.power.risk && c.who === "pinchas" ? ctx.power.risk("inspector") : ""; if (rk) opts[2] += ` · ${rk}`; } catch (e) { /* */ }
+    opts[2] += ` · ${K.donation} 💰`;      // (the price last: it becomes the coin tag)
     const i = await choose(D.name, c.finding, opts, o);
     if (IN.cur !== c) return;
     if (i === 0) {

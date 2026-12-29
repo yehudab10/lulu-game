@@ -159,7 +159,7 @@ function caseDef(call, town, dice, onDone, side = "", ex = null) {
         ["judge", "The defense may call its witness."],
         ["witness", W.says[0]],
         ["witness", W.says[1]],
-        moment("object", "That doesn't hold up. Do you object?", call.object.opts),
+        moment("object", "That can't be right. Do you object?", call.object.opts),
         ["defence", call.def[1]],
         moment("close", "Your closing, for the People.", call.opts),
     ] : [
@@ -169,7 +169,7 @@ function caseDef(call, town, dice, onDone, side = "", ex = null) {
         ["judge", "The People may call their witness."],
         ["witness", W.says[0]],
         ["witness", W.says[1]],
-        moment("object", "That doesn't hold up. Do you object?", call.object.opts),
+        moment("object", "That can't be right. Do you object?", call.object.opts),
         ["pros", call.pros[1]],
         moment("close", "Your closing, counsel.", call.opts),
     ];
@@ -232,7 +232,7 @@ function caseDef(call, town, dice, onDone, side = "", ex = null) {
         id: ex ? BAR_ID : CASE_ID, town: null, title: call.name.toUpperCase(), priority: 9, oneADay: false, solo: false, cast,
         label: ex ? `⚖️ The bar exam: ${call.name}` : `⚖️ Your case: ${call.name}`,
         available: () => (ex ? BAR.live : LW.active),
-        hearings: [{ title: ex ? "the bar's mock hearing" : da ? "for the People" : "legal aid, for the defense", steps }],
+        hearings: [{ title: ex ? "the bar exam's practice case" : da ? "for the People" : "legal aid, for the defense", steps }],
         // she's on her feet at the defence table (the scene seats "lulu" in the gallery by itself: moved here)
         setup(H, api) {
             // (the courtroom is drawn by its OWN camera: her rig's "is she on screen?" saving asks the world's camera,
