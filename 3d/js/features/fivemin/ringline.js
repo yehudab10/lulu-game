@@ -16,16 +16,16 @@ export const COUNT = GROUPS.reduce((s, g) => s + g.n, 0);
 /** The windows over the stores: the middle of each house front; three windows each. */
 const NORTH = [104.2, 67.2, 23.2, -15.1, -25.9, -36, -46, -56, -205.8, -196], SOUTH = [123.3, 113.2, 103.2, 67.2, 23.2, -14, -25.1, -35.2, -46, -56.1, -185, -195.1];
 /** The first few, from the front, and how tall they are. */
-const FIRST = [["knee", 0, 0.98], ["bride", 0, 1.02], ["guest", 3, 1.07], ["guest", 6, 0.93], ["cousin", 0, 1.0], ["guest", 9, 0.90], ["aunt", 0, 1.05], ["guest", 1, 0.97]];
+const FIRST = [["knee", 0, 0.98], ["bride", 0, 1.02], ["guest", 3], ["guest", 6], ["cousin", 0], ["guest", 9], ["aunt", 0, 1.05], ["guest", 1]];
 export const need = () => FOLK.ready("bride", "aunt", "knee", "guest", "gent");
 
 export class Line {
     /** women: the crowd; root: the town's metres; part: how much of everybody (a weak machine: half); first: how many are there at the door */
-    constructor({ women, root, part = 1, gap = 0.7, first = 20, faces = 8, wave = 32 }) {
+    constructor({ women, root, part = 1, gap = 0.7, first = 20, faces = 8, wave = 32, mirel = false }) {
         Object.assign(this, { women, root, part, gap, wave, waves: [], asked: [], t: 0, lit: 0, windows: [] }); this.me = { x: 0, y: 0, z: 0, h: 0, hop: 0, up: 0, on: 1 }; let k = 0; this.all = [];
         const one = (o = {}) => { const d = { k: k++, q: 0, on: 0, x: 0, y: 0, z: 0, h: 0, hop: 0, up: 0, v: 0, t: 9, ...o }; this.all.push(d); return d; };
         this.order = Array.from({ length: Math.max(faces + 2, Math.round(first * part)) }, (_, i) => one({ q: i, in: true })); this.start = this.order.slice();
-        FIRST.slice(0, faces).forEach(([who, i, size], j) => { const f = who === "guest" ? FOLK.guest(i) : FOLK[who](); f.obj.scale.setScalar(size); if (j > 2) f.every = 2; f.feel("laugh"); f.pose("chain", 0); root.add(f.obj); this.order[j].folk = f; this.order[j].name = who; }); this.faces = faces;
+        (mirel ? [["mirel", 0, 1], ...FIRST.slice(0, faces - 1)] : FIRST.slice(0, faces)).forEach(([who, i, size], j) => { const f = who === "guest" ? FOLK.guest(i) : FOLK[who](); if (who !== "guest" && who !== "cousin") f.obj.scale.setScalar(size); if (j > 2) f.every = 2; f.feel("laugh"); f.pose("chain", 0); root.add(f.obj); this.order[j].folk = f; this.order[j].name = who; }); this.faces = faces;
         this.groups = GROUPS.map((G, g) => { const n = Math.max(2, Math.round(G.n * part)), list = [], y = G.y || STREET, out = G.z > -55 ? 1 : -1; for (let i = 0; i < n; i++) { const r = i % G.rows, u = (Math.floor(i / G.rows) + 0.5 + (r ? 0.5 : 0)) / Math.ceil(n / G.rows); list.push(one({ g, spot: { x: lerp(G.x0, G.x1, cl(u)) + (G.dz ? 0 : (rnd(i + g * 60) - 0.5) * 0.35), y, z: G.z + (G.dz ? G.dz * i : G.y ? 0 : out * (r * 0.95 + rnd(i * 3 + g) * 0.25)), h: G.face ?? ((G.y ? G.z < -74 : G.z < -55) ? 0 : PI), row: r }, behind: r ? list[i - 1] : null })); } return { ...G, list, far: G.y != null }; });
         for (const [z, list, h] of [[-67.32, NORTH, 0], [-42.68, SOUTH, PI]]) for (const x of list) for (const e of [-3.1, 0, 3.1]) if (rnd(x * 1.3 + e) < 0.55 * part + 0.1) this.windows.push({ k: k++, x: x + e + (rnd(x + e * 2) - 0.5) * 0.3, y: 4.16, z, h });
         this.hands = this.all.map(() => new V3()); this.n = k; this.delays = Array.from({ length: k + 60 }, (_, i) => (Math.sqrt(wave * wave + 48 * i) - wave) / 24);
@@ -33,6 +33,9 @@ export class Line {
     static size(part) { return Math.ceil((COUNT + 24 + 40) * part) + 34; }
     /** Everybody back to where they stand before she has come by; then: whoever is passed on the first s metres is in it. */
     reset(s, thread) { this.order = this.start.slice(); this.asked = []; for (const g of this.groups) { g.seen = false; for (const d of g.list) { d.in = d.asked = d.gone = false; d.met = null; } } this.order.forEach((d, i) => { d.q = i; d.t = 9; }); if (!thread) return; const p = {}; for (const g of this.groups) { if (g.after || g.y && s < M.roof) continue; for (const d of g.list) { let best = 1e9; for (let a = 0; a < thread.head; a += 1.5) { thread.at(a, p); best = Math.min(best, Math.hypot(p.x - d.spot.x, p.z - d.spot.z)); } if (best < (g.auto ? 13 : 4)) { d.in = d.gone = true; d.q = this.order.length; d.t = 9; this.order.push(d); } } } }
+    /** Mirel, when she's along: out of the line (she pulls, or she's gone ahead), and back into it. */
+    out(d) { const i = this.order.indexOf(d); if (i >= 0) { this.order.splice(i, 1); this.faces--; } }
+    back(d) { if (this.order.includes(d)) return; d.q = 0; d.out = false; this.order.unshift(d); this.faces++; }
     get count() { return Math.round(this.order.length / this.part); }
     has(g, s) { return !g.after || s >= g.after; }
     /** Hands within reach of where she is now. Gives back whoever takes hers in this moment. s: metres of the way. */
@@ -57,7 +60,7 @@ export class Line {
         this.t += dt; const gap = this.gap, head = this.head = thread.head, O = this.order, R = Math.min(this.faces, O.length); Object.assign(this.me, me); this.waves = this.waves.filter(w => this.t - w.t < 14);
         while (this.asked.length && head - (R + 1) * gap - 0.12 >= this.asked[0].s) { const d = this.asked.shift(); d.in = true; d.q = R; d.t = 0; O.splice(R, 0, d); }
         const p = this._p || (this._p = {}); for (let i = 0; i < O.length; i++) {
-            const d = O[i], was = d.q; if (d.q < i) d.q = Math.min(i, d.q + Math.min(0.9 * v / gap, Math.max(4.4, (i - d.q) * 1.1)) * dt); else d.q = i; d.v = Math.max(0.6, v - (dt ? (d.q - was) * gap / dt : 0)); const s = head - (d.q + 1) * gap - 0.12; d.s = s; this.lift(i + 1, d); d.t += dt; if (s < 0) { d.on = 0; d.out = true; continue; } d.out = false; thread.at(s, p);
+            const d = O[i], was = d.q; if (d.q < i) d.q = Math.min(i, d.q + Math.min(0.9 * v / gap, Math.max(4.4, (i - d.q) * 1.1)) * dt); else d.q = Math.max(i, d.q - 2.5 * dt); d.v = Math.max(0.6, v - (dt ? (d.q - was) * gap / dt : 0)); const s = head - (d.q + 1) * gap - 0.12; d.s = s; this.lift(i + 1, d); d.t += dt; if (s < 0) { d.on = 0; d.out = true; continue; } d.out = false; thread.at(s, p);
             if (d.spot && d.t < 0.55) { const e = ease(d.t / 0.55), S0 = d.spot; if (Math.hypot(S0.x - p.x, S0.z - p.z) > 9) { d.t = 9; } else { d.x = lerp(S0.x, p.x, e); d.y = lerp(S0.y, p.y, e); d.z = lerp(S0.z, p.z, e); d.h = S0.h + wrap(p.h - S0.h) * Math.min(1, e * 1.8); d.on = e > 0.75 ? 1 : 0; continue; } } d.x = p.x; d.y = p.y; d.z = p.z; d.h = p.h; d.on = 1;
         }
     }

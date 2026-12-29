@@ -12,18 +12,21 @@ for (const k in BOARDS) { const q = BOARDS[k], dx = q.b[0] - q.a[0], dz = q.b[1]
 /** Flat ground: [x0, x1, z0, z1, y]. wash: through the laundromat (its aisle), the yard behind it, and the other yard, where one comes out between somebody else's sheets. */
 export const FLOORS = {
     street: [-243.5, 133.5, -61.6, -48.4, STREET], doors: [125.9, 130.6, -68.4, -61, STREET], corner: [-243.0, -221.4, -49, -31, STREET], roof1: [-149.4, -98.6, -80.0, -68.0, ROOF], roof2: [-220.9, -179.9, -80.0, -68.0, ROOF], up: [-242.4, -238.6, -49, 100, STREET],
-    kerb: [-194.5, -178, -67.7, -61.4, STREET], wash: [-188.2, -183.8, -80.9, -67.2, STREET], yard: [-189.6, -182.4, -86.5, -80.4, STREET], gap: [-9.8, 3, -85.6, -81.4, STREET], side: [1.5, 9.0, -85.6, -61.2, STREET],
+    kerb: [-194.5, -178, -67.7, -61.4, STREET], wash: [-188.2, -183.8, -80.9, -67.2, STREET], yard: [-189.6, -182.4, -86.5, -80.4, STREET], gap: [-14, 3, -82.6, -80.6, STREET], side: [1.5, 9.0, -85.6, -61.2, STREET],
 };
 /** Things that stand in the way: [x, z, radius, y]. */
 export const POSTS = [[-238.6, -45.6, 0.35, 0], [-112.5, -77.2, 1.5, ROOF], [-133.0, -71.2, 1.0, ROOF], [-207.0, -71.6, 1.0, ROOF], [-192.5, -77.0, 1.5, ROOF]];
 export const LAMP = [-238.6, -45.6];
 /** The bus that can't get through: from x to x, from z to z. there: only on the way home. */
 export const BUS = { x0: 14.3, x1: 25.7, z0: -54.3, z1: -50.4, there: false };
+/** Police horses across the avenue, right behind the ramp: up is the only way on, until she has been over the roofs. */
+export const GATE = { x: -84.2, shut: true };
 /** How high the ground is at (x, z), for somebody who is about y high now; null: nothing there to stand on. */
 export function boardY(q, t) { const k = cl(t / q.len); return lerp(q.ya, q.yb, k) - (q.sag ? q.sag * 4 * k * (1 - k) : 0); }
 export function ground(x, z, y) {
     let best = null; for (const k in BOARDS) { const q = BOARDS[k], dx = x - q.a[0], dz = z - q.a[1], t = dx * q.ux + dz * q.uz, d = dx * q.uz - dz * q.ux; if (t < -0.4 || t > q.len + 0.4 || Math.abs(d) > q.w / 2 - 0.25) continue; const h = boardY(q, t); if (Math.abs(h - y) < 0.7 && (best == null || h > best)) best = h; }
     for (const k in FLOORS) { const f = FLOORS[k]; if (x < f[0] || x > f[1] || z < f[2] || z > f[3] || Math.abs(f[4] - y) > 0.7) continue; if (best == null || f[4] > best) best = f[4]; }
+    if (GATE.shut && y < 1 && x < GATE.x + 0.8 && x > GATE.x - 20) return null;
     return BUS.there && y < 1 && x > BUS.x0 && x < BUS.x1 && z > BUS.z0 && z < BUS.z1 ? null : best;
 }
 export function posts(p, r = 0.35) { for (const [x, z, q, y] of POSTS) { if (Math.abs(p.y - y) > 2) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = q + r; if (d < m) { p.x = x + dx / (d || 1) * m; p.z = z + dz / (d || 1) * m; } } }
@@ -31,14 +34,14 @@ export function posts(p, r = 0.35) { for (const [x, z, q, y] of POSTS) { if (Mat
 /** The way the dance goes when nobody steers it. [x, z]; it leans from one kerb to the other, along the hands held out there. Two pieces: through the last sheet of the first one comes out of the first sheet of the second. */
 const OUT = [[128.25, -67], [127.4, -62.6], [122, -55.5], [112, -50.3], [102, -50.3], [94, -53], [86, -60.3], [67, -60.6], [60, -56], [55, -50.3], [36, -50.3], [30, -53], [25, -60.2], [7, -60.6], [0, -54.5], [-5, -50.3], [-29, -50.3], [-33, -54], [-37, -60.2], [-53, -60.5], [-59, -54], [-63, -50.3], [-69, -50.4], [-79.5, -57.2], [-99.2, -72.2],
     [-106, -74.2], [-116, -72.4], [-126, -76.6], [-138, -76], [-149, -74], [-181, -74], [-188, -72.6], [-198, -73.2], [-207, -76.4], [-218, -74.2], [-225.2, -73.6], [-226.5, -70.5], [-226.5, -48.6], [-228.2, -44.2], [-232.5, -42.0], [-237.6, -42.0], [-240.6, -42.8], [-241.9, -46], [-240.6, -49.6], [-236.5, -54.2], [-231, -57.4], [-224, -58.4],
-    [-212, -57.0], [-200, -57.8], [-191.5, -60.6], [-187.4, -65.6], [-186.2, -71], [-186, -78], [-186, -84.4]];
-const HOME = [[-9.0, -83.4], [-3, -83.2], [2.4, -81.6], [5.2, -77], [5.6, -69], [8, -61.5], [13, -58.2], [26, -57.9], [34, -58.7], [57, -58.7], [64, -57], [76, -59.6], [90, -56.6], [104, -59.4], [116, -57.2], [125, -58.6], [128.1, -62], [128.25, -67.6]];
+    [-213, -60.2], [-200, -60.5], [-191.5, -61.2], [-187.4, -65.6], [-186.2, -71], [-186, -78], [-186, -84.4]];
+const HOME = [[-10.0, -81.05], [-4, -81.0], [1.6, -80.6], [5.2, -76.6], [5.6, -69], [8, -61.5], [13, -58.2], [26, -57.9], [34, -58.7], [57, -58.7], [64, -57], [76, -59.6], [90, -56.6], [104, -59.4], [116, -57.2], [125, -58.6], [128.1, -62], [128.25, -67.6]];
 export const WAY = [...OUT, ...HOME], J = OUT.length;
 export const S = [0]; for (let i = 1; i < WAY.length; i++) S.push(i === J ? S[i - 1] : S[i - 1] + Math.hypot(WAY[i][0] - WAY[i - 1][0], WAY[i][1] - WAY[i - 1][1]));
 export const LONG = S[S.length - 1];
 /** Where on the way things are, in its own metres. */
 const mark = (x, z) => S[WAY.findIndex(q => q[0] === x && q[1] === z)];
-export const M = { up: mark(-79.5, -57.2), roof: mark(-99.2, -72.2), over: mark(-149, -74), down: mark(-226.5, -70.5), corner: mark(-226.5, -48.6), lamp: mark(-237.6, -42), back: mark(-231, -57.4), wash: mark(-187.4, -65.6), cut: S[J], side: mark(5.2, -77), bus: mark(13, -58.2), arch: mark(34, -58.7), last: mark(64, -57) };
+export const M = { up: mark(-79.5, -57.2), roof: mark(-99.2, -72.2), over: mark(-149, -74), down: mark(-226.5, -70.5), corner: mark(-226.5, -48.6), lamp: mark(-237.6, -42), back: mark(-231, -57.4), wash: mark(-187.4, -65.6), cut: S[J], side: mark(5.2, -76.6), bus: mark(13, -58.2), arch: mark(34, -58.7), last: mark(64, -57) };
 export function wayAt(s, out = {}) { s = cl(s, 0, LONG - 0.01); let i = 0; while (S[i + 1] <= s) i++; const k = (s - S[i]) / (S[i + 1] - S[i]), b = WAY[i], c = WAY[i + 1], a = i === 0 || i === J ? b : WAY[i - 1], d = i + 2 >= WAY.length || i + 1 === J - 1 ? c : WAY[i + 2]; const f = j => 0.5 * (2 * b[j] + (c[j] - a[j]) * k + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * k * k + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * k * k * k); out.x = f(0); out.z = f(1); return out; }
 /** How far along the way (x, z) is, not farther than `reach` from where one was. */
 export function along(x, z, was, reach = 14) { let bs = was, bd = 1e9; const p = {}; for (let s = Math.max(0, was - reach); s < Math.min(LONG, was + reach); s += 0.8) { wayAt(s, p); const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; bs = s; } } return { s: bs, d: Math.sqrt(bd) }; }
