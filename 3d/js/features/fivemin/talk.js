@@ -36,7 +36,7 @@ export const speaking = () => (cur && cur.on ? cur.l[0] : null);
 export const idle = () => !cur && !Q.length;
 let still = false;
 /** quiet(true): a picture that wants no word over it. The line that's up goes (whoever waited for it goes on), and none begins until quiet(false). */
-export function quiet(on) { still = on; if (on && cur && cur.on) cur.t = Math.max(cur.t, cur.dur + 0.001); }
+export function quiet(on) { still = on; if (on && cur && cur.on) { if (cur.said) { cur.said = false; voice.stop(); } cur.t = Math.max(cur.t, cur.dur + 0.001); } }
 /** Too late to say it: a line that hasn't begun isn't said any more. */
 export function drop(id) { if (cur && !cur.on && cur.id === id) { cur.res(); cur = null; } const i = Q.findIndex(q => q.id === id); if (i >= 0) Q.splice(i, 1)[0].res(); }
 /** Nobody says anything more: what waits is dropped. (A line that's up goes, too.) */
