@@ -17,6 +17,7 @@ import * as COAT from "./coat.js";
 import { lamps } from "./lamps.js";
 import { Homeward } from "./homeward.js";
 import { cue, promptAt } from "./night.js";
+import { fetchHome } from "./ears.js";
 import { facts } from "./state.js";
 import { ANSWER } from "./lines.js";
 import { world, mirelTo, fade } from "./stage.js";
@@ -35,7 +36,7 @@ function canopy() {
     for (const sx of [-1, 1]) for (const pz of [-60.98, -66.6]) g.add(P.cyl(0.045, 0.045, CT.high, post, sx * (L / 2 - 0.16), CT.high / 2, pz - z, 10)); const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffe2ad" }), 16), m = new THREE.Matrix4(); for (let i = 0; i < 16; i++) bulbs.setMatrixAt(i, m.makeTranslation((i % 2 ? 1 : -1) * (L / 2 - 0.35), CT.high - 0.1, -D / 2 + 0.6 + Math.floor(i / 2) * (D - 1.2) / 7)); g.add(bulbs);
     g.position.set(CT.x, 0, z); g.name = "smCanopy"; return g;
 }
-export const need = () => Promise.all([B.need(), COAT.need()]);
+export const need = () => Promise.all([B.need(), COAT.need(), fetchHome("late")]);
 /** o.at: "bench": the car stands by the bench already, they've begun to talk */
 export function make(W, o = {}) {
     const there = o.at === "bench", p = K.make(W, { sky: "night", weather: ["rain", 0.62], night: true, clear: pc => Math.abs(pc.z + 59.6) < 1 && pc.x > 106 && pc.x < 141, ...o, at: there ? ["Ocean Pkwy", 0, 0, 0, 1] : ["Avenue M", CT.car[0], CT.car[1] + 55, 0, -1] });
@@ -137,7 +138,7 @@ export const ACT = {
     ctclasp: () => { shot("near"); N.M.look(null); N.M.pose("benchClasp", 0.7); cue("late.clasp", () => { }); },
     ctlooks: on => { N.M.look(on ? face(N.L) : null); },
     /** The story's name, for the first time. Nothing sounds. */
-    cttitle: () => { shot("title"); return CARD.show(CARD.TITLE, { big: true, fade: 1.1, stay: 3.6 }); },
+    cttitle: () => { cue("late.clasp", null, false); shot("title"); return CARD.show(CARD.TITLE, { big: true, fade: 1.1, stay: 3.6 }); },
     ctdoor: async () => { const L = N.L, M = N.M, D = ctx.carDoors, car = ctx.car.model; shot("door"); if (D && D.has(car, -1)) D.set(car, -1, 1); B.stand(L, [-237.35, 102.95], [-237.9, 101.0]); L.pose("holddoor", 0); L.feel("calm"); L.look(face(M)); B.stand(M, [-239.4, 102.4], [-237.6, 101.2]); M.wear({ bag: true }); M.pose("stand", 0); M.look(null); cue("late.frontdoor", () => A.sfxCarDoor("open")); await B.go(M, [[-237.75, 101.25]], 0.85, [-237.35, 102.95]); M.look(face(L)); },
     ctback: async () => { const M = N.M; M.look(null); await B.go(M, [[-237.35, 100.35]], 0.8, [-236.3, 100.35]); cue("late.backdoor", () => A.sfxCarDoor("open")); await wait(0.5); },
     /** In the back. She does the belt herself. */

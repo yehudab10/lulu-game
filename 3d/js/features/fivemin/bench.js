@@ -11,6 +11,7 @@ import * as FOLK from "./people.js";
 import * as K from "./parking.js";
 import * as ASK from "./choice.js";
 import * as CARD from "./card.js";
+import { fetchHome } from "./ears.js";
 import * as COAT from "./coat.js";
 import { cue } from "./night.js";
 import { facts } from "./state.js";
@@ -60,7 +61,7 @@ const shot = (name, sec) => aim(N, name, sec), look = (dt, cam) => picture(N, dt
 /** Malka's pad. */
 function pad() { const g = new THREE.Group(); g.add(P.box(0.105, 0.150, 0.014, "#f4efdd"), P.box(0.110, 0.030, 0.018, "#2f3f74", 0, 0.066, 0)); return g; }
 const malka = () => { if (FOLK.malka) return FOLK.malka(); const f = FOLK.neighbor(1); if (f.soaked) f.soaked(false); const p = pad(); p.position.set(0.02, -0.09, 0.05); f.B.handL.add(p); return f; };
-export const need = () => Promise.all([K.need(), COAT.need(), FOLK.ready("mirel", ...(FOLK.malka ? ["malka"] : ["neighbor"]))]);
+export const need = () => Promise.all([K.need(), COAT.need(), fetchHome("bench"), FOLK.ready("mirel", ...(FOLK.malka ? ["malka"] : ["neighbor"]))]);
 /** o: { sky, weather, night, who: { bubby, malka }, mirel: "car" | "bench", parked: the car stands at the hydrant } */
 export function make(W, o = {}) { const p = K.make(W, { ...o, parked: o.parked !== false }); take(o); return p; }
 /** From here on the street is ours. */
