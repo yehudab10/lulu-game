@@ -1,0 +1,2 @@
+// Story Mode (3d/js/features/fivemin/), chapter 3: a reload in the middle of a scene, from the cake to the title. What it does is in five/again.js.
+module.exports = require("./five/again.js")("fiveagain2", [["getz", {}, 8], ["minutes", { came: "with", link: "minutes" }, 12], ["ring", { cake: "four", crossed: "honked" }, 15], ["hundred", { cake: "six", crossed: "quiet" }, 15], ["still", { cake: "four", crossed: "quiet" }, 6], ["coat", { cake: "six", crossed: "honked" }, 8], ["lamp", { cake: "four", crossed: "quiet" }, 5], ["chain", { cake: "four", came: "with" }, 8]]);

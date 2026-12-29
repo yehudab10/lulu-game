@@ -89,12 +89,13 @@ function between(o, g, k) {
 
 /** What the card keeps of everybody's bones goes when a scene is over (whoever plays on gets it back with the next picture): it stayed behind, three a visit. */
 const SEEN = new Set();
-export function letGo() { for (const f of SEEN) f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); SEEN.clear(); }
+/** (their own shapes too, and what they had on them: a veil, a plate. What all copies of somebody share stays: userData.kept) */
+export function letGo() { for (const f of SEEN) { f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); if (f.own) f.own.dispose(); } SEEN.clear(); }
 export class Folk {
     /** g: the loaded .glb's scene; def: { poses, still, walk, moods, eager, style, step } (people.js) */
     constructor(g, def) {
         const src = g.getObjectByProperty("type", "SkinnedMesh"), root = SK.clone(g); let top = root; root.traverse(o => { if (o.userData && o.userData.parts) top = o; }); this.def = def; this.info = top.userData; this.obj = new THREE.Group(); this.obj.name = def.name; this.obj.add(root); this.t = rnd(0, 20); this.B = {}; this.G = {}; this.names = [];
-        const mat = material(def.style); this.faces = []; root.traverse(o => { if (o.isBone) { this.B[o.name] = o; } if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.material = mat; const q = o.geometry; if (!q.attributes.stuff) { q.setAttribute("stuff", q.attributes.uv); q.deleteAttribute("uv"); } if (o.morphTargetInfluences) { this.faces.push(o.geometry); if (this.faceMesh) return; this.faceMesh = o; o.morphTargetInfluences.fill(0); } else this.bodyMesh = o; });
+        const mat = material(def.style); this.faces = []; root.traverse(o => { if (o.isBone) { this.B[o.name] = o; } if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.material = mat; const q = o.geometry; q.userData.kept = true; if (!q.attributes.stuff) { q.setAttribute("stuff", q.attributes.uv); q.deleteAttribute("uv"); } if (o.morphTargetInfluences) { this.faces.push(o.geometry); if (this.faceMesh) return; this.faceMesh = o; o.morphTargetInfluences.fill(0); } else this.bodyMesh = o; });
         for (const o of [...this.faceMesh.parent.children]) if (o.isMesh && o.morphTargetInfluences && o !== this.faceMesh) o.removeFromParent();          // (several faces for one head: she shows one, .faces[n])
         // (one geometry for all copies; which triangles this one shows is its own)
         const b = this.bodyMesh, q = b.geometry; this.full = q.index; const own = new THREE.BufferGeometry(); for (const k in q.attributes) own.setAttribute(k, q.attributes[k]); own.boundingSphere = new THREE.Sphere(new V(0, 0.8, 0), 1.6); b.geometry = own; this.own = own;
