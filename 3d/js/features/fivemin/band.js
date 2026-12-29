@@ -63,7 +63,7 @@ export function band() {
     function attach(P) {
         for (const l in LAYERS) for (const [i, [f, bar]] of PIECES(l, P.p).entries()) {
             const id = `${l}${i}`, b = bufs.get(f); if (!b || P.has.has(id)) continue; P.has.add(id); const lag = b.duration > LONG[f.slice(f.lastIndexOf("-") + 1)] * BARS + PRE + TAIL + 0.03 ? LAG : 0, t = at(P.at + bar * BAR) - PRE, skip = Math.max(0, ac.currentTime + 0.02 - t), most = (PARTS[P.p] - bar) * BARS + PRE + TAIL; if (skip >= Math.min(b.duration, most) - 0.05) continue;
-            const s = ac.createBufferSource(); s.buffer = b; s.connect(N.L[l].v); s.start(t + skip, lag + skip, Math.max(0.05, Math.min(b.duration - lag, most) - skip)); P.src.push(s); if (io.log) io.log.push([t + skip, `ring/${f}`, vol[l], P.at]);
+            const s = ac.createBufferSource(); s.buffer = b; s.connect(N.L[l].v); s.start(t + skip, lag + skip, Math.max(0.05, Math.min(b.duration - lag, most) - skip)); P.src.push(s); if (io.log) io.log.push([t + skip, `ring/${f}`, vol[l], P.at, skip]);
         }
     }
     function plan() {
@@ -78,7 +78,7 @@ export function band() {
     function balance() { if (up || ending) return; for (const l in LAYERS) if (l !== "men") { const v = want(l); if (v !== vol[l]) loud(l, v, N ? at(line(LAYERS[l].n >= 50 && v && l !== "boards" ? BAR : 1)) - 0.012 : 0, v ? 0.02 : 0.25); } }
     const me = {
         /** false: from the next time on the verse is left out */ verse: true,
-        start() { on = true; for (const k in NEEDS) if (k !== "ring" && k !== "park") letGo(k); if (!raws.size) load(); pos = -0.2 / BEAT; if (open()) { T0 = ac.currentTime + 0.2; } plan(); },
+        start() { on = true; for (const k in NEEDS) if (!["ring", "park", "bench", "late"].includes(k)) letGo(k); /* (the dance goes on at the bench) */ if (!raws.size) load(); pos = -0.2 / BEAT; if (open()) { T0 = ac.currentTime + 0.2; } plan(); },
         /** Beats since the first "one", with fractions. The steps hang on this. */ beat: () => pos,
         /** seconds until the next multiple of n beats (4: the next "one") */ next: (n = 4) => (line(n, 0) - pos) * BEAT,
         /** how many hands hold on */ hands(n) { many = n; if (on) balance(); },
