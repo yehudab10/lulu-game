@@ -12,7 +12,7 @@
 6. She meets Commissioner Platz, drives with her at night, and really likes her. The Commissioner lives in her car. Nobody has ever asked her to sit down.
 7. The last house in the row is empty. Lulu furnishes it for her, with everything she has noticed. The Commissioner takes off her shoes.
 8. Then Lulu sees the board by day. Her own house is on it, with a little Lulu inside. The towing was a move. The Mayor was a move. And so was the friend she gave the Commissioner.
-9. The bus stop Lulu moved for fun really did move. She has been playing with people since chapter 3.
+9. The bus stop Lulu moved for fun really did move. She has been playing along for days.
 10. The Commissioner is about to give the four every curb in Midwood. Lulu can open all the houses, or sit down at the table.
 
 **Why each part needs the next:** a piece needs a house · the towing makes her climb · climbing leads to the Commissioner · she's the one piece they never got into a house · only a friend could.
@@ -28,7 +28,7 @@
 
 **2 · Housewarming.** Who sits beside whom? Lulu moves little people about on a chart (real: `gala`). A good evening, until the glasses start to shake.
 - *Play:* the chart, the door, then the chase.
-- **The big tow.** Forty trucks lift forty cars at the same moment and drive off in one long column. Lulu runs after Ima's minivan from roof to roof.
+- **The big tow.** Forty trucks lift forty cars at the same moment and drive off in one long column. Lulu runs after Ima's minivan, roof to roof.
 - *Shows:* the seating chart.
 
 **3 · Up.** The way to the Commissioner leads through the Mayor's calendar, and that belongs to his secretary, Mrs. Fein. Wait, pay, or be nice to her; then one favor. In the evenings there's the neighbors' game. Lulu gets three moves: a bus stop, a noisy shop, a row of parked cars. She thinks it's a game, and so does the player.
@@ -36,7 +36,7 @@
 - **Everything makes way.** Midwood at rush hour, the next morning. Lights turn green, parked cars shuffle together, a hydrant steps aside, and there's a spot at every door she points to.
 - *Shows:* the calendar and the Mayor's favor.
 
-**4 · Commissioner Platz.** She gives Lulu four minutes, standing up. Then: "Get in." She's strict, exact, and funny without knowing it. She eats in the car and slows down outside lit windows.
+**4 · Commissioner Platz.** Four minutes, standing up. Then: "Get in." She's strict, exact, and funny without knowing it. She eats in the car and slows down outside lit windows.
 - *Play:* drive, listen, notice. Chapter 5 needs what the player notices, and nothing says so.
 - **The other side of the street.** Three in the morning, alternate-side parking. She raises her pen, and every parked car in the city glides out, crosses over and settles again, thousands of them, without a sound. She lets Lulu do one avenue.
 - The sign comes down. Lulu has what she came for and could go home. Mrs. Luxenbaum: "There's one house left. Where does she sleep?"
@@ -49,23 +49,22 @@
   > "Can't you move her?"
   > "We've tried."
 
-**6 · Your Turn.** Lulu walks to Ima's at night, past what her three moves did: Bubbe on foot, because the bus stops three blocks further now; a dark shop; a man looking for his car. Then the Commissioner's housewarming, with everybody who has a name.
-- *Play:* a party where every door opens, everyone owes her a favor, and none of it helps.
+**6 · Your Turn.** Lulu walks to Ima's at night, past what her three moves did: Bubbe on foot, because the bus stops three blocks further now; a dark shop; a man looking for his car. Then the Commissioner's housewarming: every door opens, everyone owes Lulu a favor, and none of it helps.
 - **The choice,** below: the biggest picture of the story.
 
 ## The twist, and where it was all along
 
-**It was a doll's house from the first picture on.** In her living room the camera stands still, a little above, where a front wall ought to be. And the player has always furnished, seated guests and moved bus stops with the same hand and the same buttons, as the four do.
+**It was a doll's house from the first picture on.** In her living room the camera stands still, a little above, where the front wall ought to be. And the player has always furnished, seated guests and moved bus stops with the same hand and the same buttons, as the four do.
 
 Also there from the start:
 - The four never say "I hope" or "good luck". They say "It's your turn."
-- The bus stop stands where Lulu put it, the very next morning. Anyone who looks will see it.
-- Each of the four owns something: houses, buses, shops and lamps, tow trucks. They mention it in passing. That's how the board works: a telephone, no magic.
+- The next morning the bus stop stands where Lulu put it, for anyone who looks.
+- Each of the four owns something: houses, buses, shops and lamps, tow trucks. That's how the board works: a telephone, no magic.
 - Every house in the row was sold for one coin. All four began like Lulu, with a couch. "Every nice street has a table," says Mrs. Luxenbaum once.
 
-**Why they do it:** they have everything and haven't wanted anything for years. Lulu wants things so loudly. Mrs. Luxenbaum really does like her. "Of course I do. It doesn't work otherwise. You know that." Lulu knows. She has just done it herself.
+**Why they do it:** they have everything and haven't wanted anything for years. Lulu wants things so loudly. Mrs. Luxenbaum really does like her: "It doesn't work otherwise. You know that." Lulu knows. She has just done it herself.
 
-**Not what the game has already.** At SECONDS rich people watch, and the guests know it. Here nobody watches through anything. They play, the piece doesn't know it's one, and the player has been on the wrong side of the board. And in the first story the player forgot somebody; here they paid close attention, and that does the harm.
+**Not what the game has already.** At SECONDS (`hungry`) rich people watch, and the people at the table know it. Here nobody watches. They play, the piece doesn't know it's one, and the player has been both. And in the first story the player forgot somebody; here they paid close attention, and that does the harm.
 
 ## The choice
 
@@ -78,23 +77,23 @@ I'd expect a few more to sit down: it's kind, and one keeps everything. If the p
 
 ## What carries over (once per save, no coins)
 
-- **271 Ocean Parkway,** furnished as the player left it. Everybody who finishes gets their own; others see an ordinary house. Nobody ever offers more than the one coin, because of the deed.
+- **271 Ocean Parkway,** furnished as the player left it. Others see an ordinary house. Nobody ever offers more than one coin; it's in the deed.
 - **A spot outside her door that is always free.**
 - **The Commissioner in her contacts,** with a favor the size of the Mayor's: in person and grumpy, or by Lulu's own stamp. The same worth on both roads.
 - **One step up in standing,** once.
 
-**The house at the end of the first story: no.** That one ends with Lulu staying at somebody else's door: "I'm here." A house right after it would look like a reward. The lamp connects them.
+**The house at the end of the first story: no.** That one ends with Lulu staying at somebody else's door: "I'm here." A house would look like a reward for it. The lamp connects the two.
 
 ## There today, and new
 
-- **There:** the six houses (257 to 281), the twelve spots (`decor`), art on any wall (`gallery`), the seating chart (`gala`), Mrs. Fein's calendar (`secretary`), the favor (`power`), Mrs. Luxenbaum (`landlady`), Room 3-B, "Deputy Commissioner of Parking Meters" (`secrets`).
+- **There:** six houses in a row (257 to 281), `decor`, `gallery`, the chart (`gala`), Mrs. Fein (`secretary`), the favor (`power`), Mrs. Luxenbaum (`landlady`), a sign "Deputy Commissioner of Parking Meters" (`secrets`).
 - **New for the story, biggest first:** the board with a small Midwood · fronts that open · a room that somebody reacts to piece by piece · the Commissioner and her car · cars that make way and cross over (one trick for both) · the tow column.
 - **New for carrying over:** `unused.md`, sections 1 and 4 (gifts in the ledger, the house off the server, the one-coin sale, the free spot).
 - **Limits built in:** the four have no rite, symbol, oath or leader, only good manners and a game. Everybody may leave at any time, and nobody wants to; that's the dark part. No child is ever on the board or moved by it (Dina: "Where am I?" "You're not in it." "Good.").
-- **Weakest:** the player may see through the board in chapter 3. That's all right if they go on playing anyway. And the still camera in the living room may annoy people. Try both first, with gray boxes.
+- **Weakest:** the player may see through the board in chapter 3. That's fine if they go on playing anyway. The still camera may annoy people. Try both first, with gray boxes.
 
 ## Two others, in case
 
-**A · The Same Lamp.** Lulu's first house is so much her own that a rich club declares it the fashion. The neighbors copy it, then City Hall, then the Governor of Bridges. She decides what's beautiful, and enjoys it. One night she comes home, sits down on her couch, and it isn't her house. Ima's kitchen is done over too. *Choice:* say it was all a mistake and be nobody, or say what's beautiful next.
+**A · The Same Lamp.** Lulu's first house is so much her own that a rich club declares it the fashion. The neighbors copy it, then City Hall. She decides what's beautiful, and enjoys it. One night she comes home, sits down on her couch, and it isn't her house. Ima's kitchen is done over too. *Choice:* say it was all a mistake and be nobody, or say what's beautiful next.
 
 **B · The Understudy.** The Governor of Bridges hates parties, so Lulu is hired to be her in the evenings, with her house, her clothes and her friends. The club notices and likes her better. *Twist, in every portrait on the stairs:* there never was a Governor, only one understudy after another, and each furnished one room. *Choice:* find the next one, or open the door and let everybody see that nobody is in charge.
