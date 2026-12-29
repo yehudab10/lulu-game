@@ -7,9 +7,9 @@ import { synth } from "../interiors/fx.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
 const BASE = new URL("../../../assets/fivemin/sound/", import.meta.url).href, IN = 0.17;      // (a file that goes round has .35 s of itself before and behind the round)
 /** what goes round, and after how many seconds */
-export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, stove: 6, "room-night": 10, clock: 8 };
+export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, stove: 6, "room-night": 10, clock: 8 };
 /** what there are several of (never the same one twice in a row) */
-export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4 };
+export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6 };
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
 /** what each place fetches */
 export const NEEDS = {
@@ -17,6 +17,7 @@ export const NEEDS = {
     home: ["foil", "room-night", "clock", "rain-glass", "wind-howl", "thunder-far", "ring-night", "line", "hang-up", "stair", "stair-third", "slippers", "front-door", "rain-ground", "rain-umbrella", "crate-slide", "strap", "door-shut",
         "street-day", "coin", "brake-soft", "dish-give", "dish-tug", "door-hurry", "earring", "light-pass", "door-fall", "key-fob", "car-unlock", "relay", "box-lift", "box-down", "box-shuffle", "box-trunk", "shoulder", "stove-light", "stove", "chair-out", "bowl", "spoon"],
     block: ["street-noon", "curtain", "cat-asks", "knuckle", "chair-under", "door-opens", "door-shuts", "steps-up", "rain-pipe", "pipe-held", "he-lands", "glasses", "rub"],
+    puddle: ["wet-street", "pigeon", "shutter-up", "bus-far", "old-street", "radio", "ball-wall", "bike-bell", "street-noon", "tires-wet", "tires-dry", "water-run", "splash", "splash-high", "house-lift", "house-steps", "house-down", "tram-bell", "tram-under", "tram-by", "skates", "under", "horn-here", "answer", "van-waits", "van-leaves"],
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
@@ -207,6 +208,41 @@ export function day() {
         ring() { duck = 0.22; return M.play("ring-car"); }, talk() { duck = 0.16; }, hangup() { M.play("hang-up"); duck = 1; },
         /** the minivan behind her: two notes, fed up */
         van() { M.play("horn-van", { vol: 0.9, pan: -0.15 }); },
+        stop() { M.stop(0.8); },
+    };
+}
+
+// ───────────────────────── 2.3 · the street in the puddle ─────────────────────────
+const STREET = {
+    /*        Avenue J, wet   1962   a radio in a window   dry, with birds */
+    puddle: { wet: 1,         old: 0, radio: 0,            dry: 0, by: ["pigeon", "pigeon", "bus-far"], wait: [6, 13] },
+    old:    { wet: 0,         old: 1, radio: 0.16,         dry: 0, by: ["ball-wall", "bike-bell", "ball-wall"], wait: [3, 7.5] },
+    dry:    { wet: 0.25,      old: 0, radio: 0,            dry: 1, by: ["pigeon", "bus-far"], wait: [9, 18] },
+};
+export function puddle() {
+    const M = mouth(); let at = "puddle", to = "", tip = -1, was = -9, t = 0, by = 3, n = 0, van = null, rp = 0.5;
+    const over = p => { to = p; tip = 0; M.play("under"); };
+    return {
+        M, at(p) { if (STREET[p]) { at = p; by = 2; } },
+        /** Every frame: k 0…1 how fast she drives · wet 0…1 how much water is under the wheels */
+        update(dt, S = {}) {
+            M.tick(); t += dt; if (tip >= 0) { tip += dt; if (tip >= 1.4 && to) { at = to; to = ""; by = 1.2; } if (tip > 2.8) tip = -1; }
+            const G = STREET[at], k = clamp(S.k || 0), w = clamp(S.wet || 0), u = tip < 0 ? 1 : Math.abs(tip - 1.4) / 1.4, hz = 240 * Math.pow(16000 / 240, u * u), q = mix(0.45, 1, u), tc = tip < 0 ? 0.5 : 0.1;
+            rp = 0.5 * Math.sin(t * 0.11 + 1); M.to("wet-street", G.wet * q, { tc, hz, wide: 1 }); M.to("old-street", G.old * q, { tc, hz, wide: 1 }); M.to("radio", G.radio * q, { tc, hz: Math.min(hz, 1900), pan: rp }); M.to("street-noon", G.dry * q, { tc, hz, wide: 1 });
+            const r = mix(0.75, 1.05, k), damp = at === "puddle"; M.to("tires-wet", (damp ? 0.6 : 0) * k * q, { tc: 0.12, rate: r, hz }); M.to("tires-dry", (damp ? 0 : 0.5) * k * q, { tc: 0.12, rate: r, hz }); M.to("water-run", w * mix(0.15, 1, k) * (k > 0.02 ? 1 : 0) * q, { tc: 0.09, rate: mix(0.8, 1.1, k), hz });
+            if (van) M.to("van-waits", van.v, { tc: 0.3, pan: van.pan, hz: van.hz }); else M.to("van-waits", 0, { tc: 0.25 });
+            if (tip < 0 && (by -= dt) < 0) { by = rnd(...G.wait); M.play(at === "puddle" && n++ === 1 ? "shutter-up" : G.by[Math.floor(Math.random() * G.by.length)], { pan: rnd(-0.8, 0.8), vol: rnd(0.55, 1), rate: rnd(0.96, 1.04) }); }      // (who comes by: never on a beat)
+        },
+        /** a wheel goes into the water: how fast 0…1, which side */ splash(k = 0.5, pan = 0) { const now = M.now(); if (now - was < 0.28) return; was = now; M.play("splash", { vol: mix(0.3, 1, k), pan, rate: rnd(0.92, 1.1) * mix(1.12, 0.96, k), hz: mix(4200, 16000, k) }); },
+        /** the one high, slow one, 3.6 s to the last drop */ high(pan = 0) { was = M.now() + 1; M.play("splash-high", { pan }); },
+        /** the bakery: gets up · eight wobbles, 0.349 s apart, from when it sets off · sits down */ lift(pan = 0) { M.play("house-lift", { pan }); }, steps(pan = 0) { M.play("house-steps", { pan }); }, down(k = 1, pan = 0) { M.play("house-down", { vol: k, pan, rate: mix(1.18, 1, k) }); },
+        /** the trolley, down there: ding, ding · and it passes under the seat, loudest after 2.6 s */ bell() { M.play("tram-bell"); }, trolley() { M.play("tram-under"); },
+        /** over the edge: 2.8 s, the streets change at 1.4 */ tip() { over("old"); }, back() { over("dry"); },
+        /** the trolley up here, across the street: 4.4 s, passes after 2 */ tram(pan = 0.6) { M.play("tram-by", { pan }); }, skates(pan = -0.5) { M.play("skates", { pan }); },
+        /** Mirel on Lulu's horn: long, short, short */ horn() { M.play("horn-here"); },
+        /** who answers: 0 small, 1 truck, 2 hoarse, 3 brand-new, 4 lonely (late, and not loud), 5 bus; pan, metres */
+        answer(i = 0, pan = 0, m = 30) { const lone = i === 4; return M.play("answer", { take: 1 + ((i % 6) + 6) % 6, pan, vol: clamp(34 / (m + 18), 0.16, 1) * (lone ? 0.6 : 1), hz: mix(9000, 1500, m / 170), late: m / 340 + (lone ? 1.1 : 0) }); },
+        /** a van stands there with its motor on (pan, metres) · it turns and leaves, 6 s */ van(pan = 0, m = 40) { van = { pan, v: clamp(30 / (m + 14), 0.15, 1), hz: mix(7000, 1100, m / 120) }; }, vanoff() { const v = van || { pan: 0, v: 0.6, hz: 4000 }; van = null; M.play("van-leaves", { pan: v.pan, vol: v.v, hz: v.hz }); },
         stop() { M.stop(0.8); },
     };
 }
