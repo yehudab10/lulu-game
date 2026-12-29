@@ -14,11 +14,11 @@ def rot(axis, a):
     x, y, z = nrm(axis); c, s = math.cos(a), math.sin(a); q = 1 - c; return np.array([[c + x * x * q, x * y * q - z * s, x * z * q + y * s], [y * x * q + z * s, c + y * y * q, y * z * q - x * s], [z * x * q - y * s, z * y * q + x * s, c + z * z * q]])
 def h01(i, k=0): x = math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - math.floor(x)
 
-# what a thing is made of (features/fivemin/folk.js paints it): the second number of each vertex' uv; the first runs along the hair
+# what a thing is made of (features/fivemin/acting.js paints it): the second number of each vertex' uv; the first runs along the hair
 PLAIN, HAIR, WOOL, FLOWERS, FLUFF, GOLD, GLOSS, EYE, SHINE, FOIL, SKINNY = range(11)
 
 # ───────────── the skeleton ─────────────
-def skeleton(j):
+def skeleton(j, more=()):
     """j: hips spine chest neck head (points), sh el(len) wr(len) finger data … -> ordered [(name, parent, pos)]"""
     B = [("root", None, (0, 0, 0)), ("hips", "root", j["hips"]), ("spine", "hips", j["spine"]), ("chest", "spine", j["chest"]), ("neck", "chest", j["neck"]), ("head", "neck", j["head"]), ("hair", "head", j["hair"])]
     for s, g in (("L", 1), ("R", -1)):
@@ -29,7 +29,7 @@ def skeleton(j):
     hx, hy, hz = j["hips"]; ky = j["shin"][1]
     for n in "FB": z = .05 if n == "F" else -.05; B += [("sk" + n + "1", "hips", (0, j["thigh"][1], z)), ("sk" + n + "2", "sk" + n + "1", (0, ky, z))]
     B += [("bag", "root", (0, 0, 0)), ("propL", "handL", tuple((np.array(j["sh"]) + AD * (j["up"] + j["fo"] + .06 * j["hs"])) * [1, 1, 1])), ("propR", "handR", tuple((np.array(j["sh"]) + AD * (j["up"] + j["fo"] + .06 * j["hs"])) * [-1, 1, 1]))]
-    return [(n, p, np.asarray(x, float)) for n, p, x in B]
+    return [(n, p, np.asarray(x, float)) for n, p, x in B + list(more)]
 A = math.radians(40); AD = np.array([math.sin(A), -math.cos(A), 0]); PN = np.array([-math.cos(A), -math.sin(A), 0]); TH = np.array([0, 0, 1.])          # along the arm, out of the palm (toward her), toward the thumb
 def FING(j):
     k = j["hs"]; return {"th": (k * (AD * .018 + TH * .024 + PN * .006), k * (AD * .046 + TH * .043 + PN * .012)), "ix": (k * (AD * .070 + TH * .021), k * (AD * .098 + TH * .022)), "fg": (k * (AD * .070 - TH * .012), k * (AD * .098 - TH * .012))}
@@ -132,8 +132,8 @@ class Head:
         return p + s.n(p) * off[..., None]
 
 # ───────────── a look at what stands in whose light ─────────────
-def shade(meshes, groups, rays=110, far=.32, thin=("hair",)):
-    """painted-in shadow where things meet. groups: part -> which parts stand there together with it"""
+def shade(meshes, groups, rays=110, far=.32, also=()):
+    """painted-in shadow where things meet. groups: part -> which parts stand there together with it; also: other sets of parts somebody can be seen in (another hairdo): what shows in one of them stays"""
     from mathutils.bvhtree import BVHTree
     rnd = np.random.RandomState(5); u, v = rnd.rand(rays), rnd.rand(rays); r = np.sqrt(u); D = np.stack([r * np.cos(6.2832 * v), r * np.sin(6.2832 * v), np.sqrt(1 - u)], 1)
     V = np.concatenate([m.V for m in meshes]); o = 0; T, P = [], []
@@ -152,6 +152,10 @@ def shade(meshes, groups, rays=110, far=.32, thin=("hair",)):
                     if h is None: free += 1
                     elif h < far: s += 1 - .75 * h / far
                 m.occ[i] = 1 - s / rays; m.vis[i] = free
+        for with_ in also:
+            tr = BVHTree.FromPolygons(V.tolist(), T[np.isin(P, list(with_))].tolist())
+            for i in np.nonzero(np.isin(part.astype(str), list(with_)) & (m.vis <= 1))[0]:
+                n = m.N[i]; a = nrm(np.cross(n, [0, 1, 0] if abs(n[1]) < .9 else [1, 0, 0])); b = np.cross(n, a); q = m.V[i] + n * .004; m.vis[i] = sum(tr.ray_cast(q, a * d[0] + b * d[1] + n * d[2], 2.)[3] is None for d in D)
         a = np.clip(1 - (1 - m.occ) * 1.12 * m.AO, .12, 1)[:, None]; sky = (.86 + .14 * S(-1, .5, m.N[:, 1]))[:, None]; m.K = np.clip(m.K * a ** np.array([.78, 1.02, 1.0]) * (1 - (1 - sky) * m.AO[:, None]), 0, 1)
 
 def lean(m, parts, but=(), see=1):
