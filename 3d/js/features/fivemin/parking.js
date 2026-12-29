@@ -12,17 +12,18 @@ import * as P from "./props.js";
 import * as F from "./neighbors.js";
 import * as FOLK from "./people.js";
 import { cue, promptAt } from "./night.js";
+import { ears, fetchHome } from "./ears.js";
 import { Homeward } from "./homeward.js";
 import { hideTagged } from "../town/kit.js";
 import { nearCarsMesh, setShapeAt, nearCarObject, dropCarObject, SHAPES } from "../town/carshape.js";
 import { street, streetPoint, toLocal, wx, wz, wH, lH } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** The town's own metres. The street she comes along, the lane between the rows, the kerb she parks at; g: the middle of the spot, gap: how long it is; the bench, and the small red thing. Speeds in m/s. */
-export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: -231.15, g: 102, gap: 10, car: 101.7, bench: [-240.6, 102.6], red: [-238.1, 104.9], ground: 0.05, loop: 100, right: -88, honk: -146, top: 9.5, calm: 8.5, slow: 5.2, idle: 9, reach: 13, sees: 46 };
+export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: -231.15, g: 102, gap: 10, car: 101.7, bench: [-240.4, 102.6], red: [-238.1, 104.9], ground: 0.05, loop: 100, right: -88, honk: -146, top: 9.5, calm: 8.5, slow: 5.2, idle: 9, reach: 13, sees: 46 };
 const CROSS = [-55, 45, 145, 245], CAP = 64, HERO = 6, PAINT = ["#dfe3e6", "#2b2f36", "#8d949c", "#3e5f86", "#c9ccc8", "#54705a", "#b7a27a", "#6d7f92", "#efe9dc", "#4a4650", "#7c8f8a", "#1f2a3a"], KINDS = ["sedan", "suv", "sedan", "minivan", "wagon", "sedan", "suv", "minivan", "wagon", "sedan"];
 let T = null;
 const D = () => ctx.town.debug, hash = i => { const q = Math.sin(i * 91.7 + 4.1) * 43758.5453; return q - Math.floor(q); };
-export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_mw_bench"]), FOLK.ready("benchBubby", "hydrant")]);
+export const need = () => (fetchHome("park"), Promise.all([ctx.town.load("midwood"), ensureModels(["town_mw_bench"]), FOLK.ready("benchBubby", "hydrant")]));
 
 // ── the rows ──
 /** One kerb from crossing to crossing, the same in every block; hole: the cars that stand where the spot is (gone while it's there). */
@@ -73,7 +74,7 @@ const LSS = t => t > 0.25 && t < 1.05 || t > 1.25 && t < 1.42 || t > 1.62 && t <
 export function make(W) {
     const Q = ctx.atmos.debug; Q.time("noon"); Q.weather("clear", 1); Q.settle(); W.night = false; const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
     const town = D().S.T; D().place("Avenue M", PK.start, 1.75, PK.calm, -1); if (ctx.cam) ctx.cam.snap(); if (ctx.traffic) { ctx.traffic.config.enabled = false; ctx.traffic.clear(); } town.coinMesh.visible = false; for (const c of town.coins) c.taken = true;
-    T = { W, town, t: 0, cars: rows(), at_: 0, passes: 0, idle: 0, self: false, lulu: P.driver(), toot: null, ans: null, dent: dented(), near: false, park: null, still: null, low: null, radio: 0, home: new Homeward("Avenue M", -150), cam: new THREE.Vector3(), look: new THREE.Vector3(), k: 0 };
+    T = { W, town, t: 0, cars: rows(), at_: 0, passes: 0, idle: 0, self: false, lulu: P.driver(), toot: null, ans: null, dent: dented(), ears: ears("parkway"), near: false, park: null, still: null, low: null, radio: 0, home: new Homeward("Avenue M", -150), cam: new THREE.Vector3(), look: new THREE.Vector3(), k: 0 };
     T.solid = solid(town); drawRows(town); solids(true); T.gone = cleared(town); ctx.atmos.headlights(0); T.road = paved(); T.spot = spotted(); town.root.add(T.spot.g, T.dent); quiet(); if (ctx.foot) ctx.foot.stay = true;
     return { T, tick, controls, dispose };
 }
@@ -95,7 +96,7 @@ function tick(dt) {
         if (T.passes >= 3 && !T.told && p.z > gz() - PK.sees + 8 && !talk.speaking()) { T.told = true; talk.say("passedagain"); }
     }
     T.near = !T.park && onRow(p) && Math.abs(p.z - gz()) < PK.reach && T.t > 1; if (T.near && (input.pressed.interact || input.pressed.confirm)) { input.pressed.interact = false; begin(); }
-    honking(dt, p); parked(dt); people(dt, p);
+    honking(dt, p); parked(dt); people(dt, p); T.row = lerp(T.row || 0, onRow(p) ? 1 : 0, tau(dt, 1.5)); T.ears.update({ t, v: c.speed, row: T.row, still: cl(((T.still ?? 0) - 0.35) / 0.8) });
     if (T.near && !ctx.paused) { _v.set(wx(PK.row, gz()), 0.5, wz(PK.row, gz())); promptAt(glyph("interact"), _v, ctx.camera, 0); T.asked = true; } else if (T.asked) { T.asked = false; H.prompt(""); }
 }
 function people(dt, p) {
@@ -121,7 +122,7 @@ function send() { const p = at({}), st = Math.abs(p.z + 55) < 8 ? street("Avenue
 // ── it goes in ──
 /** From wherever she is: level with the car in front, and back in one sweep. The path is a curve; the hands on the wheel follow it. */
 function begin() {
-    const p = at({}), s = Math.cos(p.h) >= 0 ? 1 : -1, z1 = cz() + s * 5.9; T.park = { t: 0, s, x0: p.x, z0: p.z, h0: wrap(p.h - (s > 0 ? 0 : Math.PI)), v0: Math.max(1.5, ctx.car.speed), z1, steer: 0, d1: Math.max(0.55, Math.min(2.6, Math.abs(z1 - p.z) / 5.2 + 0.35)) }; T.near = false; H.prompt(""); cue("park.turn", () => { });
+    const p = at({}), s = Math.cos(p.h) >= 0 ? 1 : -1, z1 = cz() + s * 5.9; T.park = { t: 0, s, x0: p.x, z0: p.z, h0: wrap(p.h - (s > 0 ? 0 : Math.PI)), v0: Math.max(1.5, ctx.car.speed), z1, steer: 0, d1: Math.max(0.55, Math.min(2.6, Math.abs(z1 - p.z) / 5.2 + 0.35)) }; T.near = false; H.prompt(""); cue("park.turn", () => { }, T.park.d1);
 }
 const BACK = 2.7;
 function pose(t, o) {
@@ -168,7 +169,7 @@ const V = (x, y, z, o = new THREE.Vector3()) => o.set(wx(x, z), y, wz(x, z)), _k
 /** Where it stands and what it looks at: beside the row while it goes in; the two of them through the windshield; and then round the nose of the car, down to the kerb. */
 function shots(tall) {
     const z = cz(), s = T.park.s, u = ease(cl((T.park.u || 0) * 1.1));
-    return { in: [[tall ? -233.4 : -231.6, tall ? 3.1 : 4.4, z - 10.2 * s], [tall ? lerp(-235.0, -238.0, u) : -235.4, tall ? 0.7 : 0.4, z + 1.6 * s], tall ? 60 : 44], face: [[-234.35, 1.72, z + 4.35 * s], [-235.85, 1.2, z + 0.1 * s], tall ? 44 : 32], mid: [[-236.6, 1.35, z + 4.5 * s]], mid2: [[-239.2, 0.92, z + 5.4 * s]], low: [tall ? [-239.2, 0.52, z + 8.6] : [-239.15, 0.58, z + 6.3], tall ? [-238.24, 0.8, z + 0.5] : [-237.9, 0.95, z + 0.4], tall ? 76 : 50] };
+    return { in: [[tall ? -233.4 : -231.6, tall ? 3.1 : 4.4, z - 10.2 * s], [tall ? lerp(-234.7, -237.4, u) : -235.4, tall ? 0.7 : 0.4, z + 1.6 * s], tall ? 62 : 44], face: [[-234.35, 1.72, z + 4.35 * s], [-235.85, 1.2, z + 0.1 * s], tall ? 44 : 32], mid: [[-236.6, 1.35, z + 4.5 * s]], mid2: [[-239.2, 0.92, z + 5.4 * s]], low: [tall ? [-239.2, 0.52, z + 8.6] : [-239.15, 0.58, z + 6.3], tall ? [-238.24, 0.8, z + 0.5] : [-237.9, 0.95, z + 0.4], tall ? 79 : 50] };
 }
 function look(dt, cam) {
     const k = T.park, tall = cam.aspect < 1; { const p = at(_f), on = !k && onRow(p) && p.z > gz() - PK.sees - 6 && p.z < gz() + 8 ? 1 : 0; if (!k && !ctx.paused) T.lift = lerp(T.lift || 0, on, tau(dt, on ? 1.1 : 1.8)); const u = T.lift || 0; if (u > 0.002) { cam.position.y += u * (tall ? 2.3 : 1.7); cam.quaternion.multiply(_q.setFromAxisAngle(_e.set(1, 0, 0), -u * (tall ? 0.13 : 0.12))); cam.updateMatrixWorld(); } }      // (as they come near, the picture rises over the roofs: there's the gap)
@@ -181,7 +182,7 @@ function look(dt, cam) {
 }
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; look(dt, cam); fill(cam); }, 50);
 export function dispose() {
-    if (!T) return; const t = T; solids(false); T = null; horn(0); ctx.atmos.headlights(1); t.road(); for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; H.prompt("");
+    if (!T) return; const t = T; solids(false); T = null; horn(0); ctx.atmos.headlights(1); t.road(); for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.ears.stop(); t.lulu.free(); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; H.prompt("");
     near.removeFromParent(); hero.removeFromParent(); t.shade.removeFromParent(); t.shade.geometry.dispose(); t.shade.material.dispose(); t.shade.dispose(); t.spot.free(); dropCarObject(t.dent.userData.car); t.dent.removeFromParent(); t.town.coinMesh.visible = true;
 }
 export const COND = { pkright: () => !!T && (at().x < PK.right || onRow(at())), pkhonk: () => !!T && at().x < PK.honk, pkanswered: () => !!T && !!T.ans && (T.ans.done || T.ans.t > 2), pksees: () => !!T && onRow(at()) && at().z > gz() - PK.sees, pknot: () => !!T && !T.park, pkparked: () => !!T && T.still > 1.9, pkend: () => !!T && T.low > 6.4 };
