@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"] };
+export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -333,6 +333,52 @@ export const SAY = {
     thatsfive: ["lulu", "That's five."],
     thoughtlonger: ["mirel", "I thought it was longer."],
     cometoo: ["mirel", "Come, move the car. I'm coming too."],
+    // 3.2 a spot
+    spotspot: ["lulu", "Okay. Spot, spot, spot."],
+    achair: ["lulu", "There's a CHAIR in it."],
+    brotherinlaw: ["man", "I'm holding it for my brother-in-law. He's in Queens."],
+    whencoming: ["lulu", "When's he coming?"],
+    sunday: ["man", "Sunday."],
+    mydriveway: ["driveway", "That's my driveway!"],
+    justlooking: ["lulu", "I KNOW! I'm just looking at it!"],
+    youleaving: ["lulu", "Are you leaving? You're LEAVING?"],
+    itfits: ["lulu", "It FITS!"],
+    // 3.3 gold
+    noway: ["lulu", "No way."],
+    notsheets: ["sheets", "Not through the sheets! …Fine. Through the sheets."],
+    yourdoor: ["lulu", "Hey! Your door! HEY!"],
+    // 3.4 after it
+    takingit: ["man", "You're going? I'm taking it! I'm TAKING it!"],
+    withcar: ["getz", "You! You have a car? Come, come, come!"],
+    // 3.5 Getz
+    thedoor: ["getz", "The door! It opens! I fixed it, and it opens!"],
+    chocolate: ["lulu", "It's chocolate."],
+    whatelse: ["getz", "What else should it be? It's a sweet table!"],
+    fourhundred: ["getz", "I have a wedding. I have four hundred people sitting there."],
+    ballroomonm: ["getz", "The Ballroom, on M, can you… how long is it from here?"],
+    fiveminutes: ["lulu", "Five minutes."],
+    taketimer: ["getz", "Five. Here, take the timer. Take the accordion."],
+    coathere: ["getz", "There's a coat here."],
+    putontop: ["lulu", "It's fine, put it on top."],
+    parkwaydown: ["getz", "Go down the Parkway. Coney Island Avenue is all holes."],
+    // 3.6 five minutes
+    staystay: ["lulu", "No, no, no. Stay."],
+    slowslow: ["accordion", "Slow, slow, slow."],
+    comeonbus: ["lulu", "Come ON, bus."],
+    saidfive: ["cook", "She's here! She said five minutes! She's HERE!"],
+    saidsix: ["cook", "She's here! So it's six! She's HERE!"],
+    // 3.2 to 3.6, with Mirel along
+    leftonce: ["mirel", "Make a left. There used to be a left here."],
+    hascar: ["mirel", "Ask him if the brother-in-law has a car."],
+    crooked: ["mirel", "It's crooked. Leave it, it's fine."],
+    thatschoc: ["mirel", "That's chocolate."],
+    howdoyou: ["lulu", "How do you know?"],
+    itssoft: ["mirel", "It's soft."],
+    sitincar: ["mirel", "Go look. I'll sit in the car. You'll come back for the car."],
+    honkathim: ["mirel", "Honk at him. Not two. Two is 'move.'"],
+    sayseven: ["mirel", "Say seven."],
+    giveithere: ["mirel", "Give it here. I'll hold it."],
+    holdingcake: ["mirel", "Slower. Slower. I'm holding a cake."],
     // 3.9 the coat
     tookherhome: ["bubby", "You took her home, yes? Good. Good."],
     // 3.10 the bench

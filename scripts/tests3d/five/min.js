@@ -88,7 +88,7 @@ module.exports = (name, parts) => ({
     }
     if (want("past")) {
       await fresh();
-      await g(`${F}.play("road")`); await g(`(${F}.begin(1), ${F}.play("road"))`); await t.until(`__lulu3d.state === "playing"`, "the road again", 20000); await drv({ on: true, stopAt: null, v: 34, d: -1.9 }); await t.until(`${F_()}.S.beat === "alone"`, "she drives past the figure", 90000); t.check("Mirel is left on the road and it goes on", await g(`${F}.facts().mirel === "passed" && !${F}.talk.log.includes("okay")`)); await drv({ on: false }); await t.L("(__btn(6, 0), __btn(7, 0))");
+      await g(`${F}.play("road")`); await g(`(${F}.begin(1), ${F}.play("road"))`); await t.until(`__lulu3d.state === "playing"`, "the road again", 20000); await drv({ on: true, stopAt: null, v: 34, d: -1.9 }); await t.until(`${F_()}.S.beat === "alone"`, "she drives past the figure", 90000); t.check("Mirel is left on the road and it goes on", await g(`${F}.facts().mirel === "passed" && !${F}.talk.log.includes("okay")`)); await drv({ on: false }); await t.L("(__btn(6, 0), __btn(7, 0))"); await t.stick(0, 0);
     }
     if (["play", "reload", "quick", "idle", "alone", "past"].some(want)) { const after = await t.L("JSON.stringify([localStorage.getItem('luluSaveV2'), localStorage.getItem('lulu3dSave')])"); t.check("her own save wasn't touched", after === before); }
 
@@ -131,6 +131,7 @@ module.exports = (name, parts) => ({
       await atSea(12200, 1.75, 26); await press(0, 0.6, 0); await story(16); t.check("gas and nothing else: she stays on the road in the bends", await g("__sea.off < 4"), String(await g("__sea.off"))); await press(-0.5, 0.6, 0); await story(0.6); t.check("the wheel is hers", await g(`${DAY}.D.bank.k === 0`)); await press(0, 0, 0);
     }
     if (want("still")) {      // no hand on anything, from the first picture to the last
+      await t.stick(0, 0);          // (no hand from the part before, either)
       if (!await t.L("!!(window.__lulu3d && __lulu3d.ctx.five)")) await open(); await fresh(); await g(`(${F}.begin(1), ${F}.play("nice"))`); await t.until(`${DAY} && ${DAY}.D.shot >= 6.4`, "a nice day", 40000); await shoreWatch(); await press(0, 0, 0); await g("__sea.off = 0");
       await t.until(`!${DAY} || ${DAY}.D.ending > 1.6`, "nobody touches anything, and she reaches the end", 900000); await t.shot("72-still"); t.check("on the road all the way", await g("__sea.off < 4"), String(await g("__sea.off")));
     }
