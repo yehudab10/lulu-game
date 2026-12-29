@@ -25,6 +25,14 @@ export async function post(what, body = {}) {
     if (!N.on || !me()) return { ok: false, why: "off" }; if (what === "beat") body = Object.assign({ rules: RULES }, body);      // (which rules this phone plays by: a relay with others ends nothing by itself)
     try { let r = await once("/ideas/" + what, body); if (r.st === 429) { await new Promise(f => setTimeout(f, what === "start" ? 8200 : 900)); r = await once("/ideas/" + what, body); } if (r.st === 403) { N.named = false; return { ok: false, why: "name" }; } return r.st === 200 && r.j ? r.j : { ok: false, why: r.st === 429 ? "rate" : "off" }; } catch (e) { return { ok: false, why: "off" }; }
 }
+/** A write that costs her coins: when the line drops it's asked once more, and a call whose answer never came is remembered by the page. → the answer, with lost: true when an
+ *  earlier one may have gone through (then "already", "early", "once" can mean: yes, that was you). */
+const LOST = new Set();
+export async function sure(what, body = {}) {
+    const key = what + JSON.stringify(body); let a = await post(what, body);
+    if (!a.ok && a.why === "off" && N.on) { LOST.add(key); await new Promise(f => setTimeout(f, 1200)); a = await post(what, body); }
+    if (!a.ok && (a.why === "off" || a.why === "rate")) return a; const lost = LOST.delete(key); return lost ? Object.assign({}, a, { lost: true }) : a;
+}
 export async function probe() {
     N.probeAt = now(); if (!base() || !me()) { sleep(); return false; }
     try { const r = await once("/ideas/config"); N.on = r.st === 200 && !!(r.j && r.j.cfg) && !r.j.off; if (N.on) N.cfg = r.j.cfg; else sleep(); } catch (e) { sleep(); } return N.on;

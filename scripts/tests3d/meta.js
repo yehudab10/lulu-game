@@ -124,6 +124,12 @@ module.exports = {
     await t.until(`!!document.querySelector("#mbCodeOut")`, "the save code card opens", 15000);
     // the code she's shown is the SHORT one (it has to survive being texted); the long one is one tap away for Classic 2D
     const short = await t.L(`document.querySelector("#mbCodeOut").value`);
+    // (a phone held sideways: the buttons lay on the code. With 📤 Send there are four of them)
+    for (const [w, h] of [[844, 390], [667, 375]]) {
+      const was = t.page.viewportSize(); await t.page.setViewportSize({ width: w, height: h }); await t.frames(6);
+      const box = await t.L(`(() => { const c = document.querySelector(".card.meta-code"), m = c.querySelector(".menu"); let x = null; if (m.children.length < 4) { x = m.lastElementChild.cloneNode(true); m.appendChild(x); } const a = c.querySelector("textarea").getBoundingClientRect(), top = Math.min(...[...m.querySelectorAll(".btn")].map(b => b.getBoundingClientRect().top)), n = m.children.length; if (x) x.remove(); return { code: Math.round(a.bottom), buttons: Math.round(top), n }; })()`);
+      t.check(`${w}×${h}: the save code lies clear above its buttons`, box.n >= 4 && box.code <= box.buttons, JSON.stringify(box)); await t.page.setViewportSize(was); await t.frames(4);
+    }
     await t.L(`document.getElementById("mbLongCode").click()`);
     await t.until(`/^LULU1:/.test((document.querySelector("#mbCodeOut") || {}).value || "")`, "the long code shows", 15000);
     const code = await t.L(`document.querySelector("#mbCodeOut").value`);

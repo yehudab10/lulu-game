@@ -209,6 +209,9 @@ module.exports = {
       await t.frames(20);
       const r = await t.L(`(() => { const rows = [...document.querySelectorAll(".rx-row")]; return { n: rows.length, txt: rows.map(e => e.textContent).join(" | "), fit: rows.every(e => { const b = e.getBoundingClientRect(); return b.left >= -1 && b.right <= innerWidth + 1; }) }; })()`);
       t.check(`🤝 Who knows you: how each group sees her (${r.txt.slice(0, 90)})`, r.n >= 1 && r.fit && /block/i.test(r.txt), JSON.stringify(r));
+      // (with friends in her group the happenings rest; what people think of her is hers to read all the same)
+      const pt = await g(`(() => { const P = ctx.party, d = Object.getOwnPropertyDescriptor(P, "active"); Object.defineProperty(P, "active", { configurable: true, get: () => true }); try { return { on: ctx.react.on, n: ctx.react.seen().length, txt: ctx.react.seenHtml(), ask: ctx.react.ask("feldman", "none") }; } finally { if (d) Object.defineProperty(P, "active", d); else delete P.active; } })()`);
+      t.check("🤝 …in a group with friends the page still says it", !pt.on && pt.n >= 1 && /block/i.test(pt.txt) && pt.ask === null, JSON.stringify(pt));
       await t.shot("react-who-knows-upright");
       await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10); await t.shot("react-who-knows-sideways");
       await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
