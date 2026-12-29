@@ -170,4 +170,5 @@ export const ACT = {
 export const act = (n, a) => { const f = ACT[n]; if (!f) throw new Error("no act " + n); return f(...a); };
 
 talk.setBusy(() => tower.loud || ctx.state === "playing" && ctx.car && (Math.abs(ctx.car.latAcc || 0) > 7.5 || (ctx.car.slip || 0) > 0.45 || W.hold));
+talk.setHold(() => !!(W.day && (W.day.D.bank.on || W.day.D.bank.home)));
 export function over() { }

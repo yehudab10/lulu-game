@@ -1,7 +1,7 @@
 // features/fivemin/talk.js — WORDS WHILE SHE PLAYS. One person at a time, on a strip that takes no button and stops nothing. A line waits while the player's hands are full
 // (busy()), and a line that has begun is said to its end. Time is the story's: a pause stops it.
 import { SAY, WHO } from "./lines.js";
-let el = null, cur = null, busyFn = () => false, num = () => 0;
+let el = null, cur = null, busyFn = () => false, holdFn = () => false, num = () => 0;
 /** The number a line may have in it (lines.js: a function). */
 export function setNumber(fn) { num = fn; }
 const Q = [];
@@ -21,10 +21,14 @@ font:600 19px/1.3 Fredoka,system-ui,sans-serif;text-align:center;opacity:0;trans
 /** How long a line stays: reading time, never a flash. */
 export const secs = t => Math.max(1.5, 0.95 + t.split(/\s+/).length * 0.34);
 export function setBusy(fn) { busyFn = fn; }
+/** While fn() is true no new line begins, however long that takes (she's off the road); only an aside() does. */
+export function setHold(fn) { holdFn = fn; }
 export function say(id, after = 0.35) {
     let l = SAY[id]; if (l && typeof l[1] === "function") l = [l[0], l[1](num()), l[2]]; if (!l) { console.error("[story] no line", id); return Promise.resolve(); }
     return new Promise(res => Q.push({ id, l, t: 0, wait: 0, on: false, after, dur: secs(l[1]), res }));
 }
+/** Said next, before whatever waits, even while the others hold. */
+export function aside(id) { const p = say(id, 0.6), a = Q.pop(); if (!a) return p; a.aside = true; if (cur && !cur.on) { Q.unshift(cur); cur = null; } Q.unshift(a); return p; }
 export const speaking = () => (cur && cur.on ? cur.l[0] : null);
 export const idle = () => !cur && !Q.length;
 /** Nobody says anything more: what waits is dropped. (A line that's up goes, too.) */
@@ -33,6 +37,7 @@ export function tick(dt) {
     if (!cur) { cur = Q.shift() || null; if (!cur) return; }
     const c = cur;
     if (!c.on) {
+        if (!c.aside && holdFn()) { c.wait = 0; return; }
         c.wait += dt; if (busyFn() && c.wait < 7) return;
         c.on = true; log.push(c.id); const [name, col] = WHO[c.l[0]], b = box(); b.innerHTML = ""; const h = document.createElement("b"); h.style.color = col; h.textContent = name; const w = document.createElement("span"); w.textContent = c.l[1]; b.append(h, w); b.classList.toggle("mute", c.l[2] === "mute"); b.classList.add("on");
     }

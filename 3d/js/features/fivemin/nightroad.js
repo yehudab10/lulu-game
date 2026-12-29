@@ -9,6 +9,7 @@ import { rumble } from "../../input.js";
 import * as P from "./props.js";
 import { NOISE, END, skyOf, rainOf, boltOf, flick } from "./storm.js";
 import * as X from "./sound.js";
+import { edge } from "./bank.js";
 
 const K = 41, STEP = 10, BASE = 17000, F1 = STEP.toFixed(1), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
 /** The gusts: how long one warns, how long it pushes (s), how fast it moves the heavy car sideways (m/s), what it does to the wheel, how far apart they are. Nobody ends up in the sea or in the ditch. */
@@ -118,8 +119,8 @@ vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(size*projectionMatrix[1][1]
             let g = 0; S.push = 0; if (!S.gust && v > 9 && (S.nextGust -= dt) < 0) S.gust = { t: 0 };
             if (S.gust) { const q = S.gust, W = GUST.warn, E = W + GUST.push; q.t += dt; g = q.t < W ? ease(q.t / W) * 0.8 : q.t < E ? 1 : Math.max(0, 1 - (q.t - E) / 0.9); if (q.t > W) { if (!q.hit) { q.hit = 1; car.jolt(-nx * 7, -nz * 7); rumble(0.7, 0.6, 320, true); } S.push = clamp((q.t - W) / 0.25, 0, 1) * clamp((E - q.t) / 0.5, 0, 1) * Math.min(1, v / 16); car.pos.x -= nx * S.push * GUST.side * dt; car.pos.z -= nz * S.push * GUST.side * dt; } if (q.t > E + 0.9) { S.gust = null; S.nextGust = lerp(...GUST.every, Math.random()); } }
             S.g = lerp(S.g, g, Math.min(1, dt * 5)); U.uGust.value = S.g; S.wind = 0.22 + 0.1 * Math.sin(S.t * 0.9) + S.g * 0.75;
-            // (the rocks on one side, the ditch on the other: she rubs along, she never goes over)
-            const over = car.d > 8.2 ? car.d - 8.2 : car.d < -12 ? car.d + 12 : 0; if (over) { const w = car.vx * nx + car.vz * nz, k = over * Math.min(1, dt * 14); car.pos.x -= nx * k; car.pos.z -= nz * k; if (w * over > 0) { car.vx -= nx * w; car.vz -= nz * w; } }
+            // (the rocks on one side, the ditch on the other: no part of the car gets over them, however she comes at them)
+            edge(-12.9, 9.1);
             U.uCar.value.set(car.pos.x - O.x, car.pos.z - O.z, fx, fz); U.uSpeed.value = v;
             // breakers
             const H = U.uHit.value; for (const q of H) q.y += dt; if ((nextHit -= dt) < 0) { nextHit = 1.1 + Math.random() * 1.7; hit = (hit + 1) % 3; const s = car.s + dir * (14 + v * 0.9 + Math.random() * 46), p = Math.pow(Math.random(), 1.6), sh = shoreAt(s, light); H[hit].set(s - BASE, 0, 0.25 + p * 0.75, sh); if (sh < 14) S.sound.breaker(p, dir > 0 ? 0.6 : -0.6, sh + 6); }

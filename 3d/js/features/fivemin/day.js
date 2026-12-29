@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { autoDrive } from "../../core/driving.js";
+import { Bank } from "./bank.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { input, glyph } from "../../input.js";
@@ -67,7 +68,7 @@ function hands(pose, face, secs) { const d = D && D.d; if (!d) return; d.pose = 
 const rest = () => (D && D.d.map ? hands("show", "smile", 0) : hands("dish", "smile", 0));
 
 export function makeDay() {
-    const car = ctx.car, R = makeRows("1.1", ROWS); D = { t: 0, shot: 0, awake: false, R, auto: true, idle: 0, coast: 0, wind: 0, gas: false, honked: -9, tooted: false, waves: 0, back: 0, maxS: DAY.start, ending: 0, wash: null, ears: X.day(), d: dina(), call: false }; X.load("day"); R.ears = D.ears; D.ears.radio(0); coast.begin();
+    const car = ctx.car, R = makeRows("1.1", ROWS); D = { bank: new Bank(coast.shore), sandy: new Set(), t: 0, shot: 0, awake: false, R, auto: true, idle: 0, coast: 0, wind: 0, gas: false, honked: -9, tooted: false, waves: 0, back: 0, maxS: DAY.start, ending: 0, wash: null, ears: X.day(), d: dina(), call: false }; X.load("day"); R.ears = D.ears; D.ears.radio(0); coast.begin();
     coast.onScare(f => { if (!D) return; const M = D.ears.M; M.play("gull-wings", { take: 1, pan: 0.5, vol: 0.7 }); if (f.s % 3) M.play("gull-call", { take: 2, pan: 0.6, vol: 0.55, late: 0.4 }); });
     D.L = P.driver(); for (const o of [D.d.p.obj, D.L.obj]) coast.rim(o); A.setMusic(null); talk.setNumber(() => R.rows.row2.missed);
     if (ctx.traffic) Object.assign(ctx.traffic.config, { enabled: true, ours: 2, oncoming: 2 });
@@ -85,8 +86,10 @@ const turn = (to, secs = 2) => { D.d.to = to; D.d.toT = secs; }, lean = (secs = 
 
 /** What one hears: tires first, in the black; then the radio; the wash as she comes by it. */
 function sounds() { const car = ctx.car, w = DAY.light - 24 - car.s, near = cl(1 - Math.abs(w) / 95, 0, 1); if (D.t > 0.8 && !D.rad) { D.rad = 1; D.ears.radio(1); } D.ears.update(D.awake ? car.speed : 18, near * near, w > 0 ? 0.5 : 0.85); }
+/** Off the road: whoever was talking waits (stage.js › setHold), and Dina says one thing about it. Once for the water, once for the dunes. */
+function sand() { const id = D.bank.sea ? "swimming" : "notroad"; if (D.sandy.has(id)) return; D.sandy.add(id); talk.aside(id); }
 function tick(dt) {
-    const car = ctx.car, s = car.s, d = D.d; D.t += dt; film(D.shot < DAY.shot - 1.2 || !!D.ending); D.R.tick(dt); coast.tick(dt); sounds(); D.maxS = Math.max(D.maxS, s);
+    const car = ctx.car, s = car.s, d = D.d; D.t += dt; film(D.shot < DAY.shot - 1.2 || !!D.ending); if (D.awake && !D.round && D.bank.tick(dt) === "in") sand(); D.R.tick(dt); coast.tick(dt); sounds(); D.maxS = Math.max(D.maxS, s);
     // the sun sinks while she drives
     if ((D.sky = (D.sky || 0) - dt) <= 0) { D.sky = 0.25; ctx.atmos.debug.time(lerp(DAY.sun[0], DAY.sun[1], cl((s - DAY.start) / (DAY.end - DAY.start), 0, 1))); }
     if (D.res && D.t > 2.3) { const f = D.res; D.res = null; D.awake = true; D.fadeIn && D.fadeIn(); f(); }
@@ -104,15 +107,16 @@ function tick(dt) {
     // the others keep to the right lane, and nobody comes where the coins lie on the wrong side
     if (ctx.traffic) for (const c of [...ctx.traffic.cars]) { if (c.dir > 0 && c.d < 4 && c.d > 0) c.d = 5.25; if (c.dir < 0 && c.s > 13900 && c.s < 14330 || c.s > 17840 && Math.abs(c.s - s) > 70) ctx.traffic.remove(c); }
     // nothing at all: the car coasts, a minivan honks, Dina says so; after half a minute it drives itself, gently
-    if (D.gas || D.shot < DAY.shot) { D.coast = 0; } else if (car.speed < 9 || D.selfT) { D.coast += dt; if (D.coast > 4 && !D.said1 && talk.idle()) { D.said1 = 1; D.ears.van(); talk.say("pressgas"); } if (D.coast > 30) D.selfT = 1; } if (D.gas) { D.selfT = 0; if (car.speed > 12) D.said1 = 0; }
+    if (D.gas || D.shot < DAY.shot || D.bank.on || D.bank.home) { D.coast = 0; } else if (car.speed < 9 || D.selfT) { D.coast += dt; if (D.coast > 4 && !D.said1 && talk.idle()) { D.said1 = 1; D.ears.van(); talk.say("pressgas"); } if (D.coast > 30) D.selfT = 1; } if (D.gas) { D.selfT = 0; if (car.speed > 12) D.said1 = 0; }
     // the long way round is long: she comes out where she turned
     const rev = Math.cos(car.h - road().at(s, {}).h) < -0.3 && car.speed > 5; D.back = rev ? D.back + dt : 0; if (D.back > 1.6 && !D.saidLong) { D.saidLong = 1; talk.say("longway"); } if (s < D.maxS - DAY.far && !D.round) { D.round = 1; D.roundTrip(D.maxS - 30, () => { D.round = 0; D.saidLong = 0; D.back = 0; }); }
 }
 function controls(ctl, dt) {
     D.gas = ctl.throttle > 0.05 || ctl.brake > 0.05; const hands = D.gas || Math.abs(ctl.steer) > 0.1; const shown = D.shot >= DAY.shot - 1.2; if (hands && shown) D.auto = false;
-    if (D.auto || D.selfT || D.ending) { const q = autoDrive(dt, 1.75, D.ending ? 30 : D.selfT ? 19 : 29); if (D.auto || D.selfT || D.ending) { ctl.throttle = Math.max(ctl.throttle, q.throttle * (D.auto || D.ending ? 1.6 : 1)); ctl.brake = q.brake; } if (!shown) ctl.throttle = q.throttle * 1.6;      // (the first seconds are a picture: a thumb already on the wheel would have her on the sand before anybody sees the road)
+    const mine = !D.ending && !D.auto && shown && !D.round, back = mine && D.bank.controls(ctl, dt); if (D.bank.on) D.auto = false;
+    if (!back && (D.auto || D.selfT || D.ending)) { const q = autoDrive(dt, 1.75, D.ending ? 30 : D.selfT ? 19 : 29); if (D.auto || D.selfT || D.ending) { ctl.throttle = Math.max(ctl.throttle, q.throttle * (D.auto || D.ending ? 1.6 : 1)); ctl.brake = q.brake; } if (!shown) ctl.throttle = q.throttle * 1.6;      // (the first seconds are a picture: a thumb already on the wheel would have her on the sand before anybody sees the road)
         if (Math.abs(ctl.steer) < 0.1 || D.ending || !shown) { ctl.steer = q.steer; ctl.fine = false; } if (D.auto && D.shot >= DAY.shot && (D.own = (D.own || 0) + dt) > 1.2) D.auto = false; }
-    if (!D.ending) D.R.pull(ctl); if (D.round) { ctl.throttle = 0; ctl.brake = 0.4; }
+    if (!D.ending && !back) D.R.pull(ctl); if (D.round) { ctl.throttle = 0; ctl.brake = 0.4; }
 }
 const _e = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
 /** The first seconds: from in front of the two of them, round over the sea side, and behind the car. The last ones: up, after her, into the sun. */
