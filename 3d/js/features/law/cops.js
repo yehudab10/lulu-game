@@ -270,10 +270,10 @@ export function hideInfo() {
 }
 /** The HUD's "not hidden" line: why stopping HERE doesn't count (or "" when it does / she's moving). */
 const NOT_HIDDEN = {
-    lane: "🚫 not hidden — park at the curb or get out of sight",
-    empty: "🚫 not hidden — an empty curb: park between parked cars",
-    road: "🚫 not hidden — pull well off the road, out of sight",
-    seen: "🚫 not hidden — they can see you from there · get out of sight",
+    lane: "🚫 Not hidden here. Park at the curb",
+    empty: "🚫 Not hidden here. Park between other cars",
+    road: "🚫 Not hidden here. Pull well off the road",
+    seen: "🚫 They can see you here. Go somewhere else",
 };
 export function notHiddenHint() { const h = hideInfo(); return h.kind ? "" : NOT_HIDDEN[h.why] || ""; }
 /** What the cops would describe her by: the car she's in (her own / a borrowed shell) + its paint. */

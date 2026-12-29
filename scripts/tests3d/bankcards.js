@@ -6,7 +6,7 @@
 //   • the statement every 7 played days → 📬 the mailbox's mail (the statement card) + the 📱 row; pay it in full there
 //   • late: a letter + a late fee; two late → FROZEN (a frozen card won't charge); paying the minimum thaws it
 //   • points → a perk (never coins); the TKA card skips the 3 % foreign fee abroad, the Bagel pays it
-//   • the ATM card has "Pay my statement"; 📱 › 💳 Wallet shows the cards, pay-with + the statement and fits a phone
+//   • the ATM card has "Pay my bill"; 📱 › 💳 Wallet shows the cards, pay-with + the statement and fits a phone
 //     upright + sideways; the statement card fits both too, every control ≥ 44 × 40
 module.exports = {
   name: "bankcards",
@@ -179,13 +179,13 @@ module.exports = {
       await g(`ctx.bank.atm()`);
       t.check("the ATM card", await t.until(`!!document.querySelector(".card.bk-card.atm")`, "the ATM card", 8000));
       await t.frames(8);
-      t.check("…has \"Pay my statement\"", !!(await t.L(`document.getElementById("bkBill") && document.getElementById("bkBill").textContent`)));
+      t.check("…has \"Pay my bill\"", !!(await t.L(`document.getElementById("bkBill") && document.getElementById("bkBill").textContent`)));
       await t.shot("bankcards-atm");
       await t.L(`document.getElementById("bkDone").click()`); await t.frames(6);
       await g(`ctx.phone.openPhone("messages", { pin: "bank" })`);
       await t.frames(12);
       const txt = await t.L(`(document.querySelector(".bk-ph") || {}).textContent || ""`);
-      t.check("📱 › 💳 Wallet: pay-with, the card, the statement line", /Pay with/.test(txt) && /Plain Bagel/.test(txt) && /Statement No\./.test(txt), txt.slice(0, 260));
+      t.check("📱 › 💳 Wallet: pay-with, the card, the statement line", /Pay with/.test(txt) && /Plain Bagel/.test(txt) && /Bill No\./.test(txt), txt.slice(0, 260));
       await t.L(`(document.querySelector('.bk-pwb[data-pw="debit"]') || {}).click && document.querySelector('.bk-pwb[data-pw="debit"]').click()`); await t.frames(6);
       t.check("…a tap on Debit sets pay-with", (await g(`ctx.bank.payWith()`)) === "debit");
       for (const [w, h] of [[390, 844], [844, 390]]) {

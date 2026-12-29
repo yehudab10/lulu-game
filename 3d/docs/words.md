@@ -67,6 +67,10 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 | **JUMP OUT** (of a moving car) · **bail** (only the money that gets you out of a cell) | BAIL for both |
 | **hire** a lawyer · **found guilty** · **your fault / not your fault** | retain, conviction, AT FAULT, deductible |
 | **get your car back** (from the impound) | the release, spring it |
+| **bill** (what the bank wants every 7 days you play) · **you pay now** | statement, down payment, financed |
+| **sign with me** (Bubbe, for a loan) | cosign, cosigner |
+| **share** · **the buyers** · **off the board** (a shop on Gelt Street) | listing, the funds' bid, delisted, escrow |
+| **a list of trades** · **the price** | the tape |
 | **in a row** ("6 close calls in a row") | chain, bank, rack up |
 
 ## Understood after one reading (owner 2026-12-29: "just to fix the texts that are maybe too hard to understand")

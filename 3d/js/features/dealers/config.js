@@ -206,7 +206,7 @@ function paint(focus = null) {
     if (!own) btns.push({ label: "🔑 Test drive to the Lookout", id: "tslTest", cls: "secondary", action: () => testDrive(id) });
     const fq = finQ();
     if (!fq) CF.fin = false;
-    else btns.push({ label: CF.fin ? `🏦 Financed: ${fmt(fq.down)} 💰 down · ${fmt(fq.per)} a statement × ${fq.terms}` : `🏦 Finance the car — ${fmt(fq.down)} 💰 down`, id: "tslFin", cls: "secondary", action: () => { CF.fin = !CF.fin; CF.armed = false; CF.msg = CF.fin ? `Tushla Credit: ${fmt(fq.loan)} borrowed, a flat ${fmt(fq.fee)} fee, ${fmt(fq.per)} on each statement. No humans were involved.` : ""; paint("tslFin"); } });
+    else btns.push({ label: CF.fin ? `🏦 With a loan: ${fmt(fq.down)} 💰 now · then ${fmt(fq.per)} × ${fq.terms}` : `🏦 Take a loan — pay ${fmt(fq.down)} 💰 now`, id: "tslFin", cls: "secondary", action: () => { CF.fin = !CF.fin; CF.armed = false; CF.msg = CF.fin ? `Tushla Credit: ${fmt(fq.loan)} borrowed, a flat ${fmt(fq.fee)} fee, ${fmt(fq.per)} every 7 days you play. No humans were involved.` : ""; paint("tslFin"); } });
     btns.push({ label: orderLabel, id: "tslOrder", cls: "tsl-order", action: () => order() });
     btns.push({ label: `Close ${glyph("back")}`, id: "tslClose", cls: "secondary", action: () => close() });
     const card = H.showScreen(html(), btns, { onBack: () => close(), onTab: d => model(d), focus: keep || 0, cls: "tsl-card" });
