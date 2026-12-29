@@ -44,3 +44,16 @@ cd /a/big/empty/folder
 - **The references of the second tries** (`takes-fun/`, name = `take` in a job): `again-yose` (warm, for grins; far better than his `lively`: likeness .77 against .43), `again-elazar` (keeps him from dropping too low), `athenian-mid` (**always this one for the Athenian**: from `athenian` he jumps between 60 and 290 Hz, from this one he stays at 100 to 160). `again-miriam` did no better than her `plain`; `again-miri` no better than her `lively`; `athenian-calm` is unsteady. A new "UP!" of the roof man (O5) was thrown out: in the finished file it was heard as "AHHH!".
 - **The dry lines before room and level**, with every try of the second round and its numbers: NOT in git (15 MB; of the first round only the best try of each line): `story-fun-raw-takes.tar` in the working folder of the session that made them. If they're gone, only a new mix needs them; new lines don't.
 - **Packing again:** `fun-pack.py` takes the old frames from the ref you name. For Jerusalem that's `1bb9a0937^`, the last state before this round; with a later one every new line would lie in the file twice.
+
+# The casting for "Back in Five Minutes" (2026-12-29)
+
+`3d/docs/next/five/voices/`: `lulu`, `dina`, `bubbe`, `mirel` (A, B, C; one, two, three beeps before each) and `scene-1.5`. Made with `five-cast.py` (descriptions and seeds) → `five-hear.py` (talking or reading?) → `fun-say.py feels` (single lines) → `five-demo.py` (the mp3s; rain, wipers, motor, belt computed).
+
+| | A | B | C |
+|---|---|---|---|
+| Lulu | `lulua_3`, the Lulu who tells the historical chapters | **`lulue_3`** | `lulue_2` |
+| Dina | `dina_24`, from the kitchen | **`dinac_2`** | `dinad_2` |
+| Bubbe | `bubbea_3` | `bubbeb_3` | **`bubbec_3`** |
+| Mirel | **`mirela_3`** | `mirelb_3` | `mirelc_3` |
+
+Bold = recommended; nobody has chosen yet. The new takes lie in `takes-five/`, the words in `five-cast.py › TXT`; `lulua_3` and `dina_24` on `ci/story-sound`. A take whose text begins with "Whoo!" is a child's all the way through (420 to 560 Hz): start Lulu's with something calm.
