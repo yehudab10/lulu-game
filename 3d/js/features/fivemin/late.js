@@ -174,8 +174,8 @@ export const ACT = {
     ctchoc: async () => { give(); const M = N.M; B.stand(N.L, [-238.95, S - 0.75], [PK.bench[0], S]); N.L.pose("stand", 0); shot("near"); M.look(null); M.pose("benchTake", 0.6); const c = FOLK.chocCoin(); M.socket("handR").add(c); c.position.set(-0.05, -0.095, 0.035); await wait(1.3); cue("late.foil", () => { }); M.look(c); M.pose("benchCoin", 0.6); await wait(1.7); M.look(null); c.removeFromParent(); const b = FOLK.chocCoin({ bitten: true }); b.position.copy(c.position); M.socket("handR").add(b); M.pose("benchEat", 0.5); await wait(1.7); M.look(face(N.L)); N.choc = b; },
     ctrest: async () => { N.M.pose("benchEat", 0.5); await wait(1.3); if (N.choc) N.choc.removeFromParent(); N.M.pose("benchBrush", 0.6); },
     cthands: () => { N.M.pose("benchRain", 0.7); N.M.look(face(N.L)); shot("two", 0); },
-    /** The clasp of her bag, with her sleeve. */
-    ctclasp: () => { shot("near"); N.M.look(null); N.M.pose("benchClasp", 0.7); cue("late.clasp", () => { }); },
+    /** The clasp of her bag, with her sleeve, once, before she speaks. */
+    ctclasp: () => { shot("near"); N.M.look(null); N.M.pose("benchClasp", 0.7); cue("late.clasp", () => { }); after(1.9, () => { N.M.pose("benchRain", 0.8); cue("late.clasp", null, false); }); },
     ctlooks: on => { N.M.look(on ? face(N.L) : null); },
     /** The story's name, for the first time. Nothing sounds. */
     cttitle: () => { cue("late.clasp", null, false); shot("title"); return CARD.show(TITLE, { big: true, fade: 1.1, stay: 3.6 }); },

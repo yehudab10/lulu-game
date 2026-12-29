@@ -24,7 +24,7 @@ import * as ring from "./ring.js";
 import { facts } from "./state.js";
 import { toLocal } from "../town/plan.js";
 export const UPTO = null;
-const later = (o, m = bench) => ({ need: m.need, make: W => m.make(W, o) });
+const later = (o, m = bench) => ({ need: m.need, make: W => m.make(W, typeof o === "function" ? o() : o) });
 /** Whoever comes back early (docs, section 5): B (back.js), C, D, E (sit.js), and G, the chain (ringbench.js). As long as a scene has no steps, nobody is led to it. */
 const EARLY = [...early.BEATS, ...sit.BEATS, ...four.BEATS].map(b => ({ ...b, steps: b.steps.length ? b.steps : [["beat", "end"]], empty: !b.steps.length }));
 const ready = id => EARLY.some(b => b.id === id && !b.empty);
@@ -39,6 +39,6 @@ const along = () => ["with", "back"].includes(facts().came);
 const mine = { COND: { bcaway: () => along() || !at(), withher: along }, ACT: { bclink: id => { facts().link = id; } } };
 export const COND = { ...bench.COND, ...late.COND, ...early.COND, ...sit.COND, ...four.COND, ...drive.COND, ...ring.COND, ...mine.COND };
 export const ACT = { ...bench.ACT, ...late.ACT, ...early.ACT, ...sit.ACT, ...four.ACT, ...drive.ACT, ...ring.ACT, ...mine.ACT };
-/** The hour, the weather and who is there are said here, and the same bench does for whoever comes back early: { sky, weather: [kind, how much], night, mirel: "car" | "bench", nobody: no Malka }. */
+/** (alone: it's as late as it was where she turned round.) The hour, the weather and who is there are said here, and the same bench does for whoever comes back early: { sky, weather: [kind, how much], night, mirel: "car" | "bench", nobody: no Malka }. */
 export const SETS = { ...ring.SETS };
-export const PLACES = { ...drive.PLACES, ...ring.PLACES, ...four.PLACES, ...sit.PLACES, hydrant: later({}), seated: later({ mirel: "bench" }), alone: later({ mirel: "bench", nobody: true, clear: early.clear }), canopy: later({}, late), lamp: later({ at: "bench" }, late) };
+export const PLACES = { ...drive.PLACES, ...ring.PLACES, ...four.PLACES, ...sit.PLACES, hydrant: later({}), seated: { ...later({ mirel: "bench" }), need: () => Promise.all([bench.need(), sit.bird()]) }, alone: later(() => ({ mirel: "bench", nobody: true, clear: early.clear, sky: drive.DR.sky[facts().link] })), canopy: later({}, late), lamp: later({ at: "bench" }, late) };

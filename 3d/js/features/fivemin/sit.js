@@ -167,4 +167,6 @@ ACT.sishow = () => B.shot("sicome", 0);
 ACT.siagain = () => { const n = N(); if (!n || !n.si) { begin("soon"); N().L.go = null; B.stand(N().L, SI.lu, AT.seat); } };
 const make = o => ({ need: () => Promise.all([B.need(), ensureModels(["town_mw_pigeon", "foot_bus"]), FOLK.ready("accordion")]), make: W => B.make(W, { mirel: "bench", nobody: true, clear: BACK.clear, ...o }) });
 export const PLACES = { sigold: make({ sky: SI.sky.cake }), sidusk: make({ sky: SI.sky.party, night: true }) };
+/** (the pigeon comes in "five", which begins in the place of the scene before: whoever starts there needs it too) */
+export const bird = () => ensureModels(["town_mw_pigeon"]);
 setTimeout(() => ensureModels(["town_mw_pigeon"]).catch(() => { }), 4000);
