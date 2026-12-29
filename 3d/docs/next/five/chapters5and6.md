@@ -2,7 +2,9 @@
 
 *Spoilers. One page, 2026-12-29, so that chapter 4 sets up only what these need. The whole is `story.md` part 1, the events are `setpieces.md` 7, 8, 9, the last door is `people.md` 4c. Nothing here is a script.*
 
-## 5 · THE TRAIL (Thursday, 4 am, about 13 minutes)
+## 5 · THE TRAIL (Thursday, 4 am, about 14 minutes)
+
+*Written out in `trail.md`, 2026-12-29; it counts where it differs.*
 
 1. **The cart.** Round the corner of East 34th: Mirel, a cart that squeaks, coins along the kerb. She isn't surprised. *Hands:* push; it drops eight, jams; kick it.
 2. **East 15th.** Eight along the kerb, the ninth on Bubbe's step. Her hand goes up to knock, and comes down. "If there's ever a light on, I'll knock."

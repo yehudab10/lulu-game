@@ -169,6 +169,8 @@ Then the sun comes out and the puddles shrink. The last one lies in the parking 
 
 ## 7 · What you wrote (chapter 5, about 3 minutes, beautiful, nothing at stake)
 
+*To build from: `trail.md`, 5.5, 5.6 and section 4, how one writes. It counts where it differs.*
+
 **First three seconds.** Half past four, no wind, the wet highway empty and full of stars. Every ten seconds the beam comes over, and each time all the coins behind the cart flash, back to the edge of the town.
 
 **Hands.** Push the cart wherever you like over four lanes. It drops a coin every few steps; after eight it jams; kick it. A line, a zigzag, a circle, a name. Mirel walks beside and has nothing to correct.
@@ -198,6 +200,8 @@ Then the sun comes out and the puddles shrink. The last one lies in the parking 
 It's better than laying only her own, because pushing a cart should cost nothing and be free of sums; and better than none, because it's the only place where she gives somebody something in secret. Eight is small enough for a new player (chapter 1 alone brings more). The cart's coins can't be picked up again and pay nobody.
 
 ## 8 · Hold it still (chapter 5, 1 to 5 minutes, dark)
+
+*To build from: `trail.md`, 5.7. No button is held: the light stays by itself, the wind moves it, and letting go is doing nothing. What makes it hard are two small lights at the bend.*
 
 Up in the lamp room Lulu puts her hand on the brass handle, beside Mirel's. The stars go out. It's 1962, it's raining, and the hand on the handle is nineteen.
 
