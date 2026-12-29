@@ -6,26 +6,26 @@ export const ROOF = 7.50, STREET = 0.02;
 /** Boards in the air: from a to b, w wide, ya → yb; sag: how far the bridge hangs. */
 export const BOARDS = {
     up: { a: [-79.5, -57.2], b: [-99.2, -72.2], w: 3.6, ya: 0.02, yb: ROOF }, over: { a: [-149.0, -74], b: [-181.0, -74], w: 3.0, ya: ROOF, yb: ROOF, sag: 1.15 },
-    out: { a: [-220.2, -74], b: [-226.0, -74], w: 4.6, ya: ROOF, yb: ROOF }, down: { a: [-223.8, -72.0], b: [-223.8, -48.6], w: 3.6, ya: ROOF, yb: 0.02 },
+    out: { a: [-220.2, -74], b: [-228.7, -74], w: 4.6, ya: ROOF, yb: ROOF }, down: { a: [-226.5, -72.0], b: [-226.5, -48.8], w: 3.6, ya: ROOF, yb: 0.02 },
 };
 for (const k in BOARDS) { const q = BOARDS[k], dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1]; q.len = Math.hypot(dx, dz); q.ux = dx / q.len; q.uz = dz / q.len; q.h = Math.atan2(q.ux, q.uz); q.name = k; }
 /** Flat ground: [x0, x1, z0, z1, y]. */
-export const FLOORS = { street: [-236.5, 133.5, -61.6, -48.4, STREET], doors: [125.9, 130.6, -68.4, -61, STREET], corner: [-230.0, -221.4, -49, -31.5, STREET], roof1: [-149.4, -98.6, -80.0, -68.0, ROOF], roof2: [-220.9, -179.9, -80.0, -68.0, ROOF], up: [-235.0, -232.0, -49, 99, STREET] };
+export const FLOORS = { street: [-243.5, 133.5, -61.6, -48.4, STREET], doors: [125.9, 130.6, -68.4, -61, STREET], corner: [-243.0, -221.4, -49, -31, STREET], roof1: [-149.4, -98.6, -80.0, -68.0, ROOF], roof2: [-220.9, -179.9, -80.0, -68.0, ROOF], up: [-242.4, -238.6, -49, 100, STREET] };
 /** Things that stand in the way: [x, z, radius, y]. */
-export const POSTS = [[-226.7, -41.6, 0.35, 0], [-112.5, -77.2, 1.5, ROOF], [-133.0, -71.2, 1.0, ROOF], [-207.0, -71.6, 1.0, ROOF], [-192.5, -77.0, 1.5, ROOF]];
-export const LAMP = [-226.7, -41.6];
+export const POSTS = [[-238.6, -45.6, 0.35, 0], [-112.5, -77.2, 1.5, ROOF], [-133.0, -71.2, 1.0, ROOF], [-207.0, -71.6, 1.0, ROOF], [-192.5, -77.0, 1.5, ROOF]];
+export const LAMP = [-238.6, -45.6];
 export const onBoard = (q, x, z, m = 0) => { const dx = x - q.a[0], dz = z - q.a[1], t = dx * q.ux + dz * q.uz, d = dx * q.uz - dz * q.ux; return t > -0.6 && t < q.len + 0.6 && Math.abs(d) < q.w / 2 + m ? { t: cl(t, 0, q.len), d } : null; };
 export const boardY = (q, t) => { const k = t / q.len; return lerp(q.ya, q.yb, k) - (q.sag ? q.sag * Math.sin(Math.PI * k) : 0); };
 /** The ground under (x, z) for somebody whose feet are at y; null: there's none (a wall, a gap, a rope). */
 export function ground(x, z, y) {
-    let best = null; for (const k in BOARDS) { const q = BOARDS[k], o = onBoard(q, x, z); if (!o) { const e = onBoard(q, x, z, 0.35); if (e && Math.abs(boardY(q, e.t) - y) > 0.5 && boardY(q, e.t) < 2.3 && boardY(q, e.t) > y) return null; continue; } const h = boardY(q, o.t); if (Math.abs(h - y) < 0.7) { if (best == null || h > best) best = h; } else if (h > y && h < 2.3) return null; }          // (under low boards one doesn't fit)
+    let best = null; for (const k in BOARDS) { const q = BOARDS[k], o = onBoard(q, x, z); if (!o) { const e = onBoard(q, x, z, 0.35); if (e && Math.abs(boardY(q, e.t) - y) > 0.5 && boardY(q, e.t) < 2.3 && boardY(q, e.t) > y) return null; continue; } const h = boardY(q, o.t); if (Math.abs(h - y) < 0.7) { if (best == null || h > best) best = h; } else if (h > y && h < 2.3) return null; }          // (under low boards one doesn't fit; under the high ones the whole line runs through)
     for (const k in FLOORS) { const f = FLOORS[k]; if (x < f[0] || x > f[1] || z < f[2] || z > f[3] || Math.abs(f[4] - y) > 0.7) continue; if (best == null || f[4] > best) best = f[4]; } return best;
 }
 export function posts(p, r = 0.35) { for (const [x, z, q, y] of POSTS) { if (Math.abs(p.y - y) > 2) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = q + r; if (d < m) { p.x = x + dx / (d || 1) * m; p.z = z + dz / (d || 1) * m; } } }
 
 /** The way the dance goes when nobody steers it. [x, z]; it leans from one kerb to the other, along the hands held out there. */
 export const WAY = [[128.25, -67], [127.4, -62.6], [122, -56], [110, -50.0], [98, -50.2], [86, -57.5], [74, -59.6], [62, -55], [51, -51.2], [38, -51.2], [26, -57], [14, -59.8], [2, -55], [-10, -50.2], [-22, -50.4], [-34, -57], [-46, -59.4], [-58, -56], [-68, -54.4], [-79.5, -57.2], [-99.2, -72.2],
-    [-106, -74.2], [-116, -72.4], [-126, -76.6], [-138, -76], [-149, -74], [-181, -74], [-188, -72.6], [-198, -73.2], [-207, -76.4], [-218, -74.2], [-222.6, -73.4], [-223.8, -70.5], [-223.8, -48.6], [-223.7, -42.4], [-224.6, -39.2], [-226.8, -38.3], [-228.9, -39.6], [-229.3, -42.6], [-228, -47.4], [-222, -51.6],
+    [-106, -74.2], [-116, -72.4], [-126, -76.6], [-138, -76], [-149, -74], [-181, -74], [-188, -72.6], [-198, -73.2], [-207, -76.4], [-218, -74.2], [-225.2, -73.6], [-226.5, -70.5], [-226.5, -48.6], [-228.2, -44.2], [-232.5, -42.0], [-237.6, -42.0], [-240.6, -42.8], [-241.9, -46], [-240.6, -49.6], [-236.5, -54.2], [-231, -58.0], [-226.5, -59.0], [-218, -57.6],
     [-205, -51.0], [-185, -54], [-165, -51.4], [-145, -54], [-125, -51.2], [-105, -52.4], [-90, -51.4], [-70, -51.0], [-45, -51.4], [-20, -51.0], [5, -51.4], [30, -51.2], [50, -51.4], [70, -54], [90, -52], [108, -53], [120, -55.5], [127, -58.2], [128.25, -61], [128.25, -67.6]];
 export const S = [0]; for (let i = 1; i < WAY.length; i++) S.push(S[i - 1] + Math.hypot(WAY[i][0] - WAY[i - 1][0], WAY[i][1] - WAY[i - 1][1]));
 export const LONG = S[S.length - 1];

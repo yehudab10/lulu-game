@@ -9,7 +9,7 @@ const TAU = Math.PI * 2;
 export const PAL = ["#b23a4c", "#3b6ea5", "#e3b85a", "#3f8f80", "#7d5596", "#e58c9c", "#34406b", "#d9784c", "#74aed0", "#efe2cc", "#8c3a5c", "#6d8f5a",          // 0–11 dresses
     "#2b1b14", "#5a3420", "#8a4a26", "#b98247", "#2a2530", "#7a3a34",          // 12–17 hair
     "#f1c9a8", "#e3ad84", "#c98d63", "#f6d6bd",          // 18–21 skin
-    "#fffaf0", "#1f1e27", "#f7f3ea", "#22242c", "#2c3245", "#3a2f2c"];          // 22 eye white, 23 dark, 24 white shoes and shirts, 25–27 suits
+    "#fffaf0", "#1f1e27", "#f7f3ea", "#30333f", "#3a4460", "#4a3d38"];          // 22 eye white, 23 dark, 24 white shoes and shirts, 25–27 suits
 const SLOT = { cloth: 0, skin: 1, hair: 2, shoe: 3, trim: 4, white: 5, dark: 6, lip: 7, shirt: 8, phone: 9, top: 10, stock: 11 };
 /** Every figure's own look, always the same for the same number. style 0: hair to the shoulders, 1: a ponytail, 2: a scarf, tied, 3: hair up · men 0: hat, 1: hat and beard, 2: no hat, 3: a grey beard under it */
 export function look(i, men = false) {
@@ -127,7 +127,7 @@ const NAMES = ["iA", "iB", "iC", "iD", "iE", "iF"], _s = new THREE.Sphere(), _f 
 export class Crowd {
     /** n: how many at most; near: how many of them close enough to have a face; shadow: the near ones throw a real one. */
     constructor({ n = 400, near = 24, men = false, shadow = true } = {}) {
-        this.n = n; this.men = men; this.nearN = near; this.group = new THREE.Group(); this.group.name = "rgCrowd"; this.U = { uPal: { value: PAL.map(c => new THREE.Color(c)) }, uCyc: { value: 0.45 }, uMen: { value: men ? 1 : 0 }, uGlow: { value: 0.30 }, uWarm: { value: new THREE.Color("#ffe2c4") } };
+        this.n = n; this.men = men; this.nearN = near; this.group = new THREE.Group(); this.group.name = "rgCrowd"; this.U = { uPal: { value: PAL.map(c => new THREE.Color(c)) }, uCyc: { value: 0.45 }, uMen: { value: men ? 1 : 0 }, uGlow: { value: men ? 0.55 : 0.34 }, uWarm: { value: new THREE.Color("#ffe2c4") } };
         const mat = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), this.U), dep = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), this.U, true); this.mats = [mat, dep];
         const mk = (g, c, sh) => { g.instanceCount = 0; for (const k of NAMES) { const a = new THREE.InstancedBufferAttribute(new Float32Array(c * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.castShadow = sh; m.customDepthMaterial = dep; m.userData.shared = true; m.userData.cap = c; this.group.add(m); return m; };
         this.near = mk(men ? man(true) : woman(true), Math.max(1, near), shadow); this.far = mk(men ? man(false) : woman(false), n, false); this.near.name = "rgNear"; this.far.name = "rgFar"; this.tiny = mk(men ? man(false, true) : woman(false, true), n, false); this.tiny.name = "rgTiny";
