@@ -163,7 +163,7 @@ body.tv .sp-filters button { font-size: 19px; padding: 9px 20px; }
   .sp-hero { width: 76px; height: 64px; flex: none; border-radius: 16px; }
   .sp-hero .ic, .sp-hero svg { width: 46px; height: 46px; } .sp-hero .sp-hdot { width: 40px; height: 40px; } .sp-hero .sp-hglyph { font-size: 38px; }
   .sp-feat .dp-desc { text-align: left; flex: 1; }
-  .shops-card .dp-opt b { font-size: 11px; }
+  .shops-card .dp-opt b { font-size: 11px; line-height: 1.1; -webkit-line-clamp: 3; }          /* (a narrow tile: "The Short Denim Jacket" is three lines; at two its last word was cut off) */
   .shops-card .dp-opt i.sp-img { width: 50px; height: 42px; }
 }
 @media (max-height: 460px) {
