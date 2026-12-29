@@ -3,7 +3,7 @@
 `js/features/fivemin/sound.js` holds it all. Put in one line per place; the simple tones and noises that stand there now go out (named in brackets). `X` = `import * as X from "./sound.js"`.
 Nothing here has been heard by its maker. It was measured. If something sounds wrong to you, it is.
 
-**Fetching.** `X.load("day" | "home" | "block" | "second" | "puddle" | "park" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
+**Fetching.** `X.load("day" | "home" | "block" | "second" | "puddle" | "park" | "bench" | "late" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
 
 ## The storm: `storm.js`, `nightroad.js`, `tower.js`
 
@@ -134,6 +134,31 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | `park.turn` (seconds forward, `k.d1`; without it 1) | 0.12 s after the forward part the 2.7 s back into the spot: rubber leaning on the road, and all of it at rest at once |
 | `park.kerb` `park.still` | the tire touches; the motor shakes once and is off after 0.4 s, and the trees go down by half |
 | `park.bird` | a cardinal, near, 2.5 s |
+
+## The bench (chapter 3, `bench.js` and `late.js`)
+
+`fetchHome("bench")` and `fetchHome("late")` in their `need`, on top of `"park"`; both use `ears("parkway")`. No music, and nothing for the title. Nothing in here rings, and nothing is louder than the rain.
+
+| cue, by day | what's heard |
+|---|---|
+| `bench.steps` | seven steps in flat shoes, each a little nearer, 3.5 s |
+| `bench.belt` | the belt runs, and it's in at 1.08 s, when the hand pushes |
+| `bench.bag` `bench.sit` | leather off the bench and onto a lap, 1.4 s; slats that take somebody small |
+| `bench.door` `bench.off` | the car door; the car takes itself up once and is down the row, 6 s |
+
+**The rain at night has no names.** `update({ t, v, row, still, rain: 1 })` is enough: cloth overhead until she drives; after 1 to 4 m of driving the open car (drops on the hood, wipers, wet tires that go with `v`, on the Parkway the trees too); with `still` 1 the bench under its trees, and the lamp, very low; with `still` 0 again the car.
+
+| cue, at night | what's heard |
+|---|---|
+| `late.cardoor` `late.getout` | the car door |
+| `late.rain` | nothing of its own (see above) |
+| `late.pat` | two soft ones, at 0.37 and 1.12 s, as the hand comes down |
+| `late.coat` | carried for 2 s, then it comes down round her, the hem last: 3.4 s |
+| `late.foil` | two little pulls, 1.3 s |
+| `late.brush` | four strokes, one every 0.62 s |
+| `late.clasp` | a sleeve, round and round, 0.7 s each like the hand; 17 s, the last four going away. `cue("late.clasp", null, false)` ends it earlier |
+| `late.frontdoor` `late.backdoor` | a car door opens, one in front, one behind |
+| `late.belt` | the door shuts softly, and the belt is in at 1.3 s |
 
 ## Mirel's tune
 
