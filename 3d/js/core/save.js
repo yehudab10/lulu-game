@@ -11,7 +11,7 @@
 //    so writing a partial object is safe.
 import { emit } from "./ctx.js";
 
-// (🗼 five.html, Story Mode, is this same game with a saved game of its own: window.__luluSave names it, and nothing here can reach the regular one)
+// (🗼 storymode.html, Story Mode, is this same game with a saved game of its own: window.__luluSave names it, and nothing here can reach the regular one)
 const NS = typeof window !== "undefined" && window.__luluSave ? ":" + window.__luluSave : "";
 const KEY3D = "lulu3dSave" + NS;
 const KEY2D = "luluSaveV2" + NS;

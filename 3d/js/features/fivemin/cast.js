@@ -1,4 +1,4 @@
-// features/fivemin/cast.js — WHO IS IN THE STORY'S WORLD. five.html's import map puts this file in the place of features/index.js: what isn't
+// features/fivemin/cast.js — WHO IS IN THE STORY'S WORLD. storymode.html's import map puts this file in the place of features/index.js: what isn't
 // named here isn't loaded, so it can't call, ring, chase, offer or appear. Add a line only for what a chapter plays with.
 import "./quiet.js";
 import "../foot/index.js";
