@@ -10,10 +10,10 @@ function still(g, name) {
 /** On the passenger seat, buckled in. squashed: a cake tower has stood on it, one sleeve hangs over the side of the seat · coin: a chocolate coin, stuck to its chest */
 export function coatSeat(o = {}) {
     const g = new THREE.Group(), a = still(models.fiveCoatseat, "CoatSeat"), b = still(models.fiveCoatflat, "CoatFlat"), c = chocCoin(); g.name = "Coat"; g.add(a, b, c);  c.name = "CoatCoin";
-    g.set = (q = {}) => { Object.assign(g.is, q); a.visible = !g.is.squashed; b.visible = !!g.is.squashed; c.visible = !!g.is.coin; const [p, n] = STUCK[+!!g.is.squashed]; c.position.fromArray(p).addScaledVector(n, 0.0035); c.quaternion.setFromUnitVectors(UP, n); return g; }; g.is = { squashed: false, coin: false }; g.coin = c; g.soaked = (on = true) => { a.material = b.material = folkMaterial({ wet: +on }); return g; }; return g.set(o);
+    g.set = (q = {}) => { Object.assign(g.is, q); a.visible = !g.is.squashed; b.visible = !!g.is.squashed; c.visible = !!g.is.coin; const [p, n] = STUCK[+!!g.is.squashed]; c.position.fromArray(p).addScaledVector(n, 0.0035); c.quaternion.setFromUnitVectors(UP, n); return g; }; g.is = { squashed: false, coin: false }; g.coin = c; g.soaked = (on = true) => { a.material = b.material = folkMaterial(on ? { wet: +on } : 0); return g; }; return g.set(o);
 }
 /** In somebody's hands: lulu's pose "holdcoat" */
-export function coatHeld() { const m = still(models.fiveCoatheld, "CoatHeld"); m.soaked = (on = true) => { m.material = folkMaterial({ wet: +on }); return m; }; return m; }
+export function coatHeld() { const m = still(models.fiveCoatheld, "CoatHeld"); m.soaked = (on = true) => { m.material = folkMaterial(on ? { wet: +on } : 0); return m; }; return m; }
 const UP = new THREE.Vector3(0, 1, 0), STUCK = [[[0.095, 0.585, -0.110], new THREE.Vector3(0.43, 0.26, 0.86).normalize()], [[-0.065, 0.530, -0.134], new THREE.Vector3(-0.16, 0.24, 0.96).normalize()]];          // (on its chest)
 let coins = null;
 /** Four centimetres, gold foil. bitten: the foil is off, and there's a piece missing. Lies flat, its middle in 0 */
