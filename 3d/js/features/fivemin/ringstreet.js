@@ -51,7 +51,7 @@ export function make(W, o = {}) {
     if (withher()) { const d = N.line.start[0]; N.mir = { d, f: d.folk, mode: "line", x: 0, z: 0, y: 0 }; } else { if (!W.mirel) { mirelTo("wait"); mirelTo("none"); W.mode = "none"; } const Q = N.M = W.mirel; knit(Q); T.spot.g.add(Q.obj); Q.obj.visible = true; Q.obj.position.set(K.PK.bench[0], 0.05, K.PK.bench[1] + 0.45); Q.obj.rotation.set(0, PI / 2, 0); Q.pose("bench", 0); Q.update(0, {}); }          // (she's where she is. One sees it, or one doesn't)
     N.hemi = ctx.scene.children.find(q => q.isHemisphereLight); N.pics = 0; const lt = N.lamps.light; N.light0 = [lt.position.clone(), lt.color.clone(), lt.intensity, lt.distance, lt.decay];
     // (a halo is a dot of so many pixels: through a long lens it has to grow with everything else. While one looks up the mall the whole row shines through the leaves, not only the white one)
-    for (const q of [N.lamps.g, N.lamps.white]) { const m = q.children.find(c => c.isPoints), size = m.material.size, was = m.onBeforeRender; m.onBeforeRender = (r_, s_, cam) => { const k = Math.min(3, 0.5 / Math.tan(cam.fov * PI / 360)); if (q === N?.lamps.white) { was.call(m, r_, s_, cam); m.material.size *= k; } else { m.material.size = size * k; m.material.depthTest = !(N && N.view && N.view.name === "mall"); } }; }
+    for (const q of [N.lamps.g, N.lamps.white]) { const m = q.children.find(c => c.isPoints), size = m.material.size, was = m.onBeforeRender; m.onBeforeRender = (r_, s_, cam) => { const far = Math.min(3.4, 0.5 / Math.tan(cam.fov * PI / 360)), k = q === N?.lamps.white ? far : Math.min(1.15, far); if (q === N?.lamps.white) { was.call(m, r_, s_, cam); m.material.size *= k; } else { m.material.size = size * k; m.material.depthTest = !(N && N.view && N.view.name === "mall"); } }; }
     place(o.at || 0); T.guest = { tick, look, controls, dispose }; ctx.atmos.headlights(0); input.stick2d = true; document.body.classList.add("lulu-interior"); N.band.at("street"); return p;
 }
 /** Drawn after the hole in the laundromat's front. keep: whatever has a number already keeps it. */
@@ -198,7 +198,7 @@ const _c = new THREE.Color();
 const SHOT = {
     mall: (p, tall, t) => { const k = ease(cl((t - 0.7) / 2.4)); return [new V3(-238.9, 2.35, lerp(-55.5, -52.2, cl(t / 5))), new V3(lerp(-236.8, -240.1, ease(cl(t / 1.8))), 2.35, 20), lerp(tall ? 50 : 36, tall ? 24 : 13, k)]; },
     back: (p, tall) => tall ? [new V3(p.x - 10, p.y + 6.6, p.z - 0.5), new V3(p.x + 16, p.y - 0.4, p.z + 2.6), 66] : [new V3(p.x - 7, p.y + 5.6, p.z + 3.5), new V3(p.x + 20, p.y - 1.5, p.z + 8), 58],
-    burst: (p, tall, t) => [new V3(tall ? 0.5 : -0.6, 1.5, tall ? -80.6 : -80.2), new V3(lerp(-8, -4.5, cl(t / 2)), 1.0, -83.3), tall ? 66 : 54],
+    burst: (p, tall, t) => [new V3(tall ? 0.4 : -0.4, 1.5, tall ? -78.9 : -78.3), new V3(lerp(-8.5, -4.5, cl(t / 2)), 1.0, -81.4), tall ? 66 : 54],
 };
 /** Whoever takes over at the bench gets everybody, where they are just now (ringbench.js). */
 export const over = () => ({ mirel: N.mir ? { folk: N.mir.f, x: N.mir.x, y: N.mir.y, z: N.mir.z, h: N.mir.h } : null, W: N.W, root: N.root, women: N.women, folk: Object.fromEntries(N.line.start.filter(d => d.folk).map(d => [d.name, d.folk])), lulu: N.L, line: N.line.list(), band: N.band, tier: ctx.gfx && ctx.gfx.tier });
