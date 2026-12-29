@@ -160,6 +160,24 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | `late.frontdoor` `late.backdoor` | a car door opens, one in front, one behind |
 | `late.belt` | the door shuts softly, and the belt is in at 1.3 s |
 
+## The band (chapter 3, `band.js`)
+
+`fetchHome("ring")` a scene ahead (3 MB; about 40 MB unpacked at most, only what plays and what comes next). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
+
+One beat is 0.45 s, a bar 1.8 s, a part 8 bars. A, A again with the clarinet going its own way, B, B, and the verse C (12 bars, 21.6 s), which `b.verse = false` leaves out.
+
+| word | what it does |
+|---|---|
+| `b.hands(n)` | 1 floor and claps · 2 accordion, chords · 3 accordion, the tune · 5 clarinet · 8 fiddle · 12 bass, piano, a small snare · 50 drum · 100 brass · 200 violins, piccolo · 400 everybody's hands, tambourine, cymbals. In on the next beat, from fifty on with the next bar |
+| `b.beat()` `b.next(n)` | beats since the first "one", with fractions, also without sound and unhurt by a pause; seconds until the next multiple of `n` beats |
+| `b.at("hall" \| "street" \| "roof")` | a big room · walls close by that answer · open air, little low end, an answer from across the town |
+| `b.lift()` | one bar of nothing but clapping, from the next bar line, and then all of it. `{ in }` |
+| `b.men(k, pan)` `b.away(k)` | how near the men are and on which side; how far away it all is |
+| `b.finish()` | the ending, from the next four-bar line. `{ in, home, last, quiet }` in seconds. Then `b.over`, and nothing |
+| `b.stop()` | when the scene is thrown away |
+
+While somebody speaks it goes down by half. The notes for anybody else who plays the tune: `tune.js`. To hear it: `listen-band.js`.
+
 ## Mirel's tune
 
 Long, short, short, six times, and a long one. It begins and ends on A flat, the lower of the horn's two notes. It's there once, when the windows of Midwood light up: each window its bit. Slower light, slower tune; quicker than one can hear it doesn't go. The notes are `X.TUNE` (MIDI, length), if somebody wants to hum it later: then it's already known.
