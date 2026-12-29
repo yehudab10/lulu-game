@@ -1,151 +1,151 @@
 {
 "machines": 6,
-"seeds": 5,
+"seeds": 8,
 "batch": 4,
 "jobs": [
 {
-"name": "notside.15ytv7y",
+"name": "missed-6.1vvtz5l",
 "voice": "d5c",
-"text": "Ima says not on that side.",
-"line": "Ima says not on that side.",
+"text": "You missed six.",
+"line": "You missed six.",
 "who": "dina",
-"said": "Eema says not on that side."
+"said": "You missed six."
 },
 {
-"name": "notside.15ytv7y+1",
+"name": "telling.15gbylm",
 "voice": "d5c",
-"text": "Ima says not on that side.",
-"line": "Ima says not on that side.",
+"text": "I'm telling Ima.",
+"line": "I'm telling Ima.",
 "who": "dina",
-"said": "Eemah says: not on that side."
+"said": "I'm telling Ima."
 },
 {
-"name": "looked.l98oao",
+"name": "telling.15gbylm+1",
 "voice": "d5c",
-"text": "You looked.",
-"line": "You looked.",
+"text": "I'm telling Ima.",
+"line": "I'm telling Ima.",
 "who": "dina",
-"said": "You looked."
+"said": "I'm telling Eema."
 },
 {
-"name": "looked.l98oao+1",
-"voice": "d5c",
-"text": "You looked.",
-"line": "You looked.",
-"who": "dina",
-"said": "You looked!"
-},
-{
-"name": "speaker.cgku0e",
-"voice": "l5b",
-"text": "You're on the speaker, Bubbe. It's fine.",
-"line": "You're on the speaker, Bubbe. It's fine.",
-"who": "lulu",
-"said": "You're on the speaker, Bubby. It's fine."
-},
-{
-"name": "speaker.cgku0e+1",
-"voice": "l5b",
-"text": "You're on the speaker, Bubbe. It's fine.",
-"line": "You're on the speaker, Bubbe. It's fine.",
-"who": "lulu",
-"said": "You're on the speaker, Buhbee. It's fine."
-},
-{
-"name": "whatis.en8jy7",
-"voice": "l5b",
-"text": "What is it, Bubbe?",
-"line": "What is it, Bubbe?",
-"who": "lulu",
-"said": "What is it, Bubby?"
-},
-{
-"name": "whatis.en8jy7+1",
-"voice": "l5b",
-"text": "What is it, Bubbe?",
-"line": "What is it, Bubbe?",
-"who": "lulu",
-"said": "What is it, Buhbee?"
-},
-{
-"name": "whatis.en8jy7+2",
-"voice": "l5b",
-"text": "What is it, Bubbe?",
-"line": "What is it, Bubbe?",
-"who": "lulu",
-"said": "What is it, Bubbee?"
-},
-{
-"name": "boats.1fzvipj",
+"name": "thisweek.zyuaxe",
 "voice": "b5c",
-"text": "The boats.",
-"line": "The boats.",
+"text": "You know what this week is?",
+"line": "You know what this week is?",
 "who": "bubbe",
-"said": "The boats."
+"said": "You know what this week is?"
 },
 {
-"name": "boats.1fzvipj+1",
+"name": "sayears.1ulpq0q",
+"voice": "d5c",
+"text": "Say about the ears!",
+"line": "Say about the ears!",
+"who": "dina",
+"said": "Say about the ears!"
+},
+{
+"name": "sayears.1ulpq0q+1",
+"voice": "d5c",
+"text": "Say about the ears!",
+"line": "Say about the ears!",
+"who": "dina",
+"said": "Say about the... ears!"
+},
+{
+"name": "sayears.1ulpq0q+2",
+"voice": "d5c",
+"text": "Say about the ears!",
+"line": "Say about the ears!",
+"who": "dina",
+"said": "Say about thee ears!"
+},
+{
+"name": "itslulu.125a6fp",
 "voice": "b5c",
-"text": "The boats.",
-"line": "The boats.",
+"text": "It's LULU! Go back to sleep!",
+"line": "It's LULU! Go back to sleep!",
 "who": "bubbe",
-"said": "The boats!"
+"said": "It's Lulu! Go back to sleep!"
 },
 {
-"name": "imfine.3866cm",
-"voice": "l5b",
-"text": "I'm fine, Bubbe.",
-"line": "I'm fine, Bubbe.",
-"who": "lulu",
-"said": "I'm fine, Bubby."
+"name": "itslulu.125a6fp+1",
+"voice": "b5c",
+"text": "It's LULU! Go back to sleep!",
+"line": "It's LULU! Go back to sleep!",
+"who": "bubbe",
+"said": "It's LULU!! Go back to sleep!"
 },
 {
-"name": "imfine.3866cm+1",
+"name": "where.rbivyd",
 "voice": "l5b",
-"text": "I'm fine, Bubbe.",
-"line": "I'm fine, Bubbe.",
+"text": "Where?",
+"line": "Where?",
 "who": "lulu",
-"said": "I'm fine, Buhbee."
+"said": "Where?"
 },
 {
-"name": "imfine.3866cm+2",
+"name": "where.rbivyd+1",
 "voice": "l5b",
-"text": "I'm fine, Bubbe.",
-"line": "I'm fine, Bubbe.",
+"text": "Where?",
+"line": "Where?",
 "who": "lulu",
-"said": "I'm fine. Bubby."
+"said": "Where?!"
 },
 {
-"name": "imabulb.1k0wc5a",
+"name": "where.rbivyd+2",
 "voice": "l5b",
-"text": "Bubbe needs a light bulb. Go to bed, Ima. Five minutes.",
-"line": "Bubbe needs a light bulb. Go to bed, Ima. Five minutes.",
+"text": "Where?",
+"line": "Where?",
 "who": "lulu",
-"said": "Bubby needs a light bulb. Go to bed, Eema. Five minutes."
+"said": "Whe-ere?"
 },
 {
-"name": "imabulb.1k0wc5a+1",
-"voice": "l5b",
-"text": "Bubbe needs a light bulb. Go to bed, Ima. Five minutes.",
-"line": "Bubbe needs a light bulb. Go to bed, Ima. Five minutes.",
-"who": "lulu",
-"said": "Buhbee needs a light bulb. Go to bed, Eema. Five minutes."
+"name": "sleeping.1j46vdp",
+"voice": "b5c",
+"text": "Were you sleeping?",
+"line": "Were you sleeping?",
+"who": "bubbe",
+"said": "Were you sleeping?"
 },
 {
-"name": "comeafter.v2dfd8",
-"voice": "l5b",
-"text": "I can't, Bubbe. I'll come by after. Five minutes!",
-"line": "I can't, Bubbe. I'll come by after. Five minutes!",
-"who": "lulu",
-"said": "I can't, Bubby. I'll come by after. Five minutes!"
+"name": "lightwater.7ync77",
+"voice": "b5c",
+"text": "The light, Lulu. By the water.",
+"line": "The light, Lulu. By the water.",
+"who": "bubbe",
+"said": "The light, Lulu. By the water."
 },
 {
-"name": "comeafter.v2dfd8+1",
+"name": "menow.1vilfjh",
 "voice": "l5b",
-"text": "I can't, Bubbe. I'll come by after. Five minutes!",
-"line": "I can't, Bubbe. I'll come by after. Five minutes!",
+"text": "Me? Now?",
+"line": "Me? Now?",
 "who": "lulu",
-"said": "I can't. Bubby, I'll come by after. Five minutes!"
+"said": "Me? Now?"
+},
+{
+"name": "menow.1vilfjh+1",
+"voice": "l5b",
+"text": "Me? Now?",
+"line": "Me? Now?",
+"who": "lulu",
+"said": "Me?! Now?!"
+},
+{
+"name": "ganzyes.1ssev5m",
+"voice": "l5b",
+"text": "Yes.",
+"line": "Yes.",
+"who": "lulu",
+"said": "Yes."
+},
+{
+"name": "ganzyes.1ssev5m+1",
+"voice": "l5b",
+"text": "Yes.",
+"line": "Yes.",
+"who": "lulu",
+"said": "Yes..."
 },
 {
 "name": "ow.sgb9s7",
@@ -164,44 +164,60 @@
 "said": "Ow. Ow. I have it. Ow."
 },
 {
-"name": "thebulb.oujl9x",
-"voice": "l5b",
-"text": "That's the BULB?",
-"line": "That's the BULB?",
-"who": "lulu",
-"said": "That's the bulb?"
+"name": "haveit.1o7n7uv",
+"voice": "b5c",
+"text": "I have it. I have it.",
+"line": "I have it. I have it.",
+"who": "bubbe",
+"said": "I have it. I have it."
 },
 {
-"name": "thebulb.oujl9x+1",
-"voice": "l5b",
-"text": "That's the BULB?",
-"line": "That's the BULB?",
-"who": "lulu",
-"said": "That is the bulb?"
+"name": "haveit.1o7n7uv+1",
+"voice": "b5c",
+"text": "I have it. I have it.",
+"line": "I have it. I have it.",
+"who": "bubbe",
+"said": "I have it! I have it."
 },
 {
-"name": "thebulb.oujl9x+2",
+"name": "okayokay.1443p56",
 "voice": "l5b",
-"text": "That's the BULB?",
-"line": "That's the BULB?",
+"text": "The rope. Okay. Okay, okay, okay.",
+"line": "The rope. Okay. Okay, okay, okay.",
 "who": "lulu",
-"said": "That's the BULB?"
+"said": "The rope. Okay. Okay, okay, okay."
 },
 {
-"name": "mybubbe.191as36",
+"name": "okayokay.1443p56+1",
 "voice": "l5b",
-"text": "My Bubbe. She makes them for everybody.",
-"line": "My Bubbe. She makes them for everybody.",
+"text": "The rope. Okay. Okay, okay, okay.",
+"line": "The rope. Okay. Okay, okay, okay.",
 "who": "lulu",
-"said": "My Bubby. She makes them for everybody."
+"said": "The rope! Okay. Okay, okay, okay."
 },
 {
-"name": "mybubbe.191as36+1",
+"name": "hello.1dzagm4",
 "voice": "l5b",
-"text": "My Bubbe. She makes them for everybody.",
-"line": "My Bubbe. She makes them for everybody.",
+"text": "Hello?",
+"line": "Hello?",
 "who": "lulu",
-"said": "My Buhbee. She makes them for everybody."
+"said": "Hello?"
+},
+{
+"name": "hello.1dzagm4+1",
+"voice": "l5b",
+"text": "Hello?",
+"line": "Hello?",
+"who": "lulu",
+"said": "Hello?!"
+},
+{
+"name": "hello.1dzagm4+2",
+"voice": "l5b",
+"text": "Hello?",
+"line": "Hello?",
+"who": "lulu",
+"said": "Hellooo?"
 }
 ]
 }

@@ -11,7 +11,11 @@
    "said": "It's a bagel, Lulu!"
   },
   "itslulu": {
-   "said": "It's Lulu! Go back to sleep!"
+   "said": "It's Lulu! Go back to sleep!",
+   "try": [
+    "It's Lulu! Go back to sleep!",
+    "It's LULU!! Go back to sleep!"
+   ]
   },
   "ganzchick": {
    "said": "She says, \"The chicken's dry.\" To me! In the dress!"
@@ -106,6 +110,65 @@
     "Bubby needs a light bulb. Go to bed, Eema. Five minutes.",
     "Buhbee needs a light bulb. Go to bed, Eema. Five minutes."
    ]
+  },
+  "sayears": {
+   "try": [
+    "Say about the ears!",
+    "Say about the... ears!",
+    "Say about thee ears!"
+   ]
+  },
+  "telling": {
+   "try": [
+    "I'm telling Ima.",
+    "I'm telling Eema."
+   ]
+  },
+  "haveit": {
+   "try": [
+    "I have it. I have it.",
+    "I have it! I have it."
+   ]
+  },
+  "hello": {
+   "try": [
+    "Hello?",
+    "Hello?!",
+    "Hellooo?"
+   ]
+  },
+  "where": {
+   "try": [
+    "Where?",
+    "Where?!",
+    "Whe-ere?"
+   ]
+  },
+  "menow": {
+   "try": [
+    "Me? Now?",
+    "Me?! Now?!"
+   ]
+  },
+  "okayokay": {
+   "try": [
+    "The rope. Okay. Okay, okay, okay.",
+    "The rope! Okay. Okay, okay, okay."
+   ]
+  },
+  "ganzyes": {
+   "try": [
+    "Yes.",
+    "Yes..."
+   ]
+  },
+  "missed-6": {
+   "try": [
+    "You missed six."
+   ]
+  },
+  "donttell": {
+   "said": "Don't tell Ima."
   }
  }
 }

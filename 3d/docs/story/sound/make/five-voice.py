@@ -92,7 +92,7 @@ def pick(dirs,L):      # the best of all takes of a line, with what's wrong coun
             h=json.load(open(d+'/heard.json')); e=json.load(open(d+'/ends.json'))
             for t,r in h.items():
                 if re.split('[~+]',t)[0]!=n or t not in e: continue
-                bad=[w for _,_,w in e[t]['ends'] if w]+N(l['text'],e[t]['ipa']); high=max(0,abs(12*np.log2((r['hz'] or 1)/A[r['voice']]))-2); C.append((r['sc']-.25*high-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
+                bad=[w for _,_,w in e[t]['ends'] if w]+[b for b in N(l['text'],e[t]['ipa']) if not (b=='Bubbe' and 'bubb' in r['heard'].lower())]; high=max(0,abs(12*np.log2((r['hz'] or 1)/A[r['voice']]))-2); C.append((r['sc']-.25*high-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
         if not C: continue
         C.sort(key=lambda c:-c[0]); s,f,r,bad,e=C[0]; shutil.copy(f,f'{D}/{n}.wav'); H_[n]={**r,'from':f}; print(f"{k:12} {s:5.2f} of {len(C)} | {r['hz']} Hz like {r['like']} ok {r['ok']} {' '.join(bad).upper():8} | {l['text']} → {r['heard']}")
     json.dump(H_,open(D+'/heard.json','w'),ensure_ascii=False,indent=0)
