@@ -70,6 +70,9 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 
 - **`engine.md` is accepted:** Story Mode is a page of its own (`3d/storymode.html`) on the same engine, map, car and Lulu, loading only the features it names, with its own save. The regular game keeps one door to it (the title button, the things earned). A hundred cars are lights; water lies only on the stretch she drives; the bulb is chapter 1's one big hands game. On the night of chapter 1 a fallen tree blocks the long way, not water.
 
+- **`setpieces.md` is accepted, all nine,** with its cuts. It replaces: the inside stairs, crank and walk through Mirel's room (now 1, up the outside on a rope), Feldstein, the three landmarks (now 4), the sneaking in City Hall (now 6), most of the truck chase. The night of 1962 is played (8), as lights only: no crowds, no faces, everybody gets through. The last eight coins of chapter 5 can be the player's own: offered, never asked for, never paid back.
+- **Order of building:** 1 and 2 first, because they show whether it works.
+
 ## How we work
 
 Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in this folder, one writer per page:
