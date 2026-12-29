@@ -17,6 +17,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-29 ──
+    { id: "parkway-arms", date: "2026-12-29", kind: "big", emoji: "🏢", title: "An apartment with an elevator", where: "midwood:apartments",
+      text: "The Parkway Arms stands on Ocean Parkway in Midwood. Ride up, look around, and buy a small place of your own, with a big window." },
     // ── 2026-12-27 ──
     { id: "minimap", date: "2026-12-27", kind: "big", emoji: "🗺️", title: "A map in the corner",
       text: "It turns with you and shows the way to your pin, street by street. Tap it for the big Map. Tap the minus to put it away." },

@@ -36,7 +36,7 @@ module.exports = {
     if (!await go(0, 0)) return; await t.frames(20);
     const spots = await g(`${RT}.hots.filter(h => !h.enabled || h.enabled(${RT})).map(h => typeof h.label === "function" ? h.label() : h.label)`);
     t.check("the lobby: out, the super, the elevator, the mailboxes", ["outside", "super", "elevator", "mailboxes"].every(w => spots.some(s => String(s).includes(w))), J(spots));
-    const lift = async () => { await g(`(${RT}.hots.find(h => h.id === "lift").action(${RT}), true)`); return until(`ctx.apartments.debug.E.phase === "panel" && document.querySelector(".apt-grid")`, "the panel is up", 30000); };
+    const lift = async () => { await until(`!${RT}.data.apt.inCab && !${RT}.auto && !${RT}.busy`, "she stands still", 20000); await g(`(${RT}.hots.find(h => h.id === "lift").action(${RT}), true)`); return until(`ctx.apartments.debug.E.phase === "panel" && document.querySelector(".apt-grid")`, "the panel is up", 30000); };
     if (!await lift()) return;
     const btn = await g(`(() => { const r = [...document.querySelectorAll(".apt-b, .apt-panel .btn")].map(e => e.getBoundingClientRect()); return { min: Math.min(...r.map(x => Math.min(x.width, x.height))), n: r.length, out: r.filter(x => x.left < 0 || x.right > innerWidth || x.top < 0).length }; })()`);
     t.check("the panel's buttons: 44 px or more, none cut off at the sides", btn.min >= 44 && btn.out === 0 && btn.n >= 16, J(btn));
@@ -44,12 +44,12 @@ module.exports = {
     t.check("she presses 7: the doors open on 7 and she's out in the hallway", await until(`${RT}.data.apt.place === 7 && !${RT}.data.apt.inCab && !ctx.apartments.debug.E.phase`, "on 7", 60000));
     const doors = await g(`${RT}.hots.filter(h => /7[A-M]/.test(typeof h.label === "function" ? h.label() : h.label)).length`); t.check("twelve doors on the floor", doors === 12, String(doors));
     if (!await lift()) return; await t.key("Escape");
-    t.check("Esc at the panel: she steps out where she was", await until(`!ctx.apartments.debug.E.phase && ${RT}.data.apt.place === 7`, "stepped out", 20000));
+    t.check("Esc at the panel: she steps out where she was", await until(`!ctx.apartments.debug.E.phase && !${RT}.data.apt.inCab && ${RT}.data.apt.place === 7`, "stepped out", 20000));
     if (!await lift()) return;
     t.check("nobody presses anything: she walks out by herself", await until(`!ctx.apartments.debug.E.phase && !${RT}.data.apt.inCab && ${RT}.data.apt.place === 7`, "out by herself", 90000));
-    await until(`!document.querySelector(".apt-grid")`, "the panel is gone", 5000);
+    t.check("…and the panel is gone from the screen", await until(`!(document.querySelector(".apt-grid") && document.querySelector(".apt-grid").getClientRects().length)`, "the panel is gone", 5000));
     if (!await lift()) return; await g(`(window.__stop = false, ctx.apartments.elevator.stopAt(12).then(() => { window.__stop = true; }), true)`);
-    t.check("told from outside to stop at 12: it does", await until(`window.__stop && ${RT}.data.apt.place === 12 && !ctx.apartments.debug.E.phase`, "stopped at 12", 60000));
+    t.check("told from outside to stop at 12: it does", await until(`window.__stop && ${RT}.data.apt.place === 12 && !${RT}.data.apt.inCab && !ctx.apartments.debug.E.phase`, "stopped at 12", 60000));
 
     // ── hers ──
     const c0 = await g(`L3.wallet.coins`), id = await g(`(() => { const F = ctx.realestate.flats, r = F.flatsFor().filter(r => r.rooms === 3)[0] || F.flatsFor()[0]; return ctx.realestate.debug.buyNow(r.id) ? r.id : null; })()`), I = J(id), f = +id.split(":")[1] - 9000, u = +id.split(":")[2];

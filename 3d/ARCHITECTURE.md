@@ -8272,3 +8272,14 @@ the corner is empty), so a page from before it skips it and still reads the rest
 
 A page of its own (`3d/story.html`), not a state: see `3d/docs/story/ENGINE.md`. In the game itself there is only `features/webdoor/` (the switch, OFF; it fetches the entry on the title). Party parity: none on purpose
 (solo: no presence, no party, no voice; the brief's rule). Nothing in the game may import a file of `features/story/`: `scripts/pack.js` stops, since the iPhone app plays the pack.
+
+## The apartment house (`features/apartments/`, `ci/apartments`)
+**An apartment is a home whose id is no place.** `midwood:<9000 + floor>:<unit>` (14C = `midwood:9014:3`) fits the relay's pattern, so `server/homes.mjs` is untouched. Whoever needs a spot on the ground
+asks `apartments/data.js › groundOf(id)`, never the numbers in the id. No catalogue lists them: `realestate/market.js › lookup()` falls back to `realestate/flats.js › flatRec(id)`; `isListed`, `listings` ask flats.js too.
+- **Rooms.** `inside.js` = ONE interior (`apartHouse`) for the lobby, every hallway and the cab; `swap(rt, floor)` builds the next floor while the doors are shut, only one floor exists at a time. Behind a door is
+  `realestateHouse` (its walls, window and view from `apartments/flat.js` + `view.js`). A room can't open while the one before it is the state, so `index.js › through()` steps over `aptStep`.
+- **Without the game's services** (a page of its own): `parts.js`, `flat.js`, `view.js`, `realestate/furnish.js` build from data alone. `buildFlat(R, { id, decor, hour })` = the apartment from the saved choices; `herFlat(save3d.f)` finds hers. `inside.js › HOST` is where the open world plugs in owners, prices, letters; unset, the doors just knock.
+- **Floors are data** (`FLOORS.top`, 16). `flats.js › topNow()` adds one when all the three-room ones are taken; `grow.js` puts it on the roof. The penthouse is always above, never for sale.
+- **Given** (`gift.js › give()`): one per save, front flats only, worth the coin it cost (`flats.js › flatWorth`). `realestate/server.js › MOVE.fn` is asked first when the relay says "taken" / "seized" / "lost": it `carry()`s the record, decorations, bills, gallery keys and the start of her day to the next free one. Rewrite the gallery's keys before any `realestate:owner` event: its `sweep()` puts away the art of homes she doesn't have.
+- **Pages from before the building.** The save writes an apartment's town as `"midwood 280"` (`registry.js › keep`, a toJSON; in memory it's `"midwood"`), because an old `compensate()` pays back every Midwood home it can't find on the ground. New code reads both.
+
