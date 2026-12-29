@@ -65,7 +65,7 @@ function yardIn() {
 }
 function yard(dt, Pr) {
     const S = T.S, o = T.lulu.obj, t9 = tall(), [cx, cz] = DIM.car, who = talk.speaking(); T.ht += dt; S.wind = 0.25 + 0.2 * Math.sin(T.t * 0.7); T.hang.rotation.z = Math.sin(T.t * 0.9) * 0.012; steer(dt, !T.hooked); T.lulu.update(dt, { walk: T.spd, talk: who === "lulu" });
-    const bx = cx - 2.75, d = Math.hypot(o.position.x - bx, o.position.z - cz), p = o.position; lens(cx - (t9 ? 0.2 : 0.4) + (p.x - cx) * 0.45, t9 ? 1.5 : 1.35, Math.max(cz + (t9 ? 7.6 : 6.4), p.z + 3.4), cx - (t9 ? 3.4 : 3.1) + (p.x - cx) * 0.3, t9 ? 5.6 : 3.7, cz - 4, t9 ? 80 : 64, dt, 2.4);
+    const bx = cx - 2.75, d = Math.hypot(o.position.x - bx, o.position.z - cz), p = o.position; lens(cx - (t9 ? 0.6 : 0.4) + (p.x - cx) * 0.45, t9 ? 1.5 : 1.35, Math.max(cz + (t9 ? 9.2 : 6.4), p.z + 3.4), cx - (t9 ? 1.9 : 3.1) + (p.x - cx) * 0.3, t9 ? 5.6 : 3.7, cz - 4, t9 ? 80 : 64, dt, 2.4);
     T.near = !T.hooked && d < 1.9 ? [T.straps ? DO.strap : DO.hook, () => { turnTo(o, Math.atan2(bx + 1.3 - p.x, cz - p.z), 1); T.lulu.act("reach"); if (T.straps) { T.straps--; T.load.getObjectByName("strap" + T.straps).visible = false; A.sfxPop(0.8); noise(0.12, 0.09, 900); rumble(0.3, 0.5, 120, true); } else { T.hooked = true; A.sfxPop(0.6); tone(180, 0.2, "triangle", 0.14, 120); rumble(0.5, 0.4, 150, true); } }] : null;
     H.prompt(ctx.paused || !T.near ? "" : `${glyph("interact")} ${T.near[0]}`); if (T.near && (Pr.interact || Pr.confirm)) { const f = T.near[1]; H.prompt(""); f(); }
 }
@@ -76,7 +76,7 @@ function ropeIn() {
     g.add(own(P.box(1.5, 0.52, 0.86, wood, 0, -0.27, 0))); for (const y of [-0.05, -0.49]) g.add(own(P.box(1.56, 0.08, 0.92, dark, 0, y, 0))); for (const x of [-0.73, 0.73]) g.add(own(P.box(0.09, 0.5, 0.92, dark, x, -0.27, 0)));
     const b = T.bulb = own(P.bulb()); b.scale.setScalar(0.98); b.position.set(0.36, 0, -0.06); g.add(b);
     const HK = 2.35; for (const [x, z] of [[-0.72, -0.4], [0.72, -0.4], [-0.72, 0.4], [0.72, 0.4]]) { const l = Math.hypot(x, z, HK), c = own(P.cyl(0.018, 0.018, l, line, 0, 0, 0, 6)); c.position.set(x / 2, HK / 2, z / 2); c.quaternion.setFromUnitVectors(UP, _a.set(-x / l, HK / l, -z / l)); g.add(c); } g.add(own(P.cyl(0.05, 0.05, 0.16, P.M("#b98d3e", { metalness: 0.5, roughness: 0.4 }), 0, HK, 0, 10)));
-    const o = T.lulu.obj; o.scale.setScalar(1); o.position.set(-0.34, -0.36, 0.1); g.add(o); T.HK = HK;
+    const o = T.lulu.obj; o.scale.setScalar(1); o.rotation.set(0, 0, 0); o.position.set(-0.34, -0.36, 0.1); g.add(o); T.HK = HK;
     // a little storm lamp on the crate: she's the one warm thing out there
     const l = own(P.box(0.13, 0.19, 0.13, new THREE.MeshBasicMaterial({ color: "#ffd48a" }), 0.66, 0.1, 0.36)); l.castShadow = false; g.add(l, own(P.box(0.16, 0.03, 0.16, "#2b2f37", 0.66, 0.21, 0.36))); T.warm = new THREE.PointLight("#ffbf70", 9, 11, 1.5); T.warm.position.set(0.5, 0.55, 1.15); g.add(T.warm); T.glow = new THREE.PointLight("#fff1cf", 0, 60, 1.1); T.glow.position.set(0.36, 1.2, 0); g.add(T.glow);
     T.line = own(P.cyl(0.026, 0.026, 1, line, 0, 0, 0, 7)); T.line.castShadow = false; T.set.add(g, T.line); T.tail = own(P.cyl(0.018, 0.018, 1, line, 0, 0, 0, 6)); T.tail.castShadow = false; T.set.add(T.tail);
@@ -121,7 +121,7 @@ function rope(dt, Pr) {
     arms(dt, hook, lean); // ── the lens ──
     const c = T.set.camera, t9 = tall(), X = g.position.x, Y = g.position.y; if (T.intro > 0) { const k = 1 - T.intro / 3.4; lens(t9 ? 9.4 : 10.4, 1.5 + k * 1.2, t9 ? 14.5 : 12.5, t9 ? 2.9 : 1.6, t9 ? 12.4 : 11.2, 0, t9 ? 74 : 62, dt, 30); }
     else if (sw && sw.t < 8.6) { const Z = g.position.z; lens(X + (t9 ? 2.5 : 3.9), Y + 0.15, Z + (t9 ? 6.2 : 4.7), X - (t9 ? 0.1 : 1.5), Y + (t9 ? 0.5 : 0.75), Z - 1.4, t9 ? 74 : 62, dt, 4); T.roll = Math.sin(sw.t * 0.9) * 0.08; }
-    else { T.roll = (T.roll || 0) * 0.95; const w = T.winK, v = waveK, bx = X * 0.5 + (t9 ? 2.2 : 2.9), by = Y - 0.55, bz = t9 ? 6.7 : 5.6; _a.set(bx, by, bz).lerp(_b.set(t9 ? 6.1 : 5.5, W0.y + 0.5, t9 ? 7.0 : 4.9), w).lerp(_b.set(X + 0.4, Y + 3.1, t9 ? -4.4 : -3.6), v); _c.set(X - (t9 ? 0.6 : 0.75), Y + 0.95, 0).lerp(_b.set(t9 ? 3.35 : 2.9, W0.y - 0.15, 1.0), w).lerp(_b.set(t9 ? 11.8 : 15.5, 0, t9 ? 22 : 25), v); const cx = _a.x, cy = _a.y, cz = _a.z; lens(cx, cy, cz, _c.x, _c.y, _c.z, lerp(t9 ? 66 : 54, t9 ? 80 : 60, Math.max(w, v)), dt, 3.4); }
+    else { T.roll = (T.roll || 0) * 0.95; const w = T.winK, v = waveK, bx = X * 0.5 + (t9 ? 2.2 : 2.9), by = Y - 0.55, bz = t9 ? 6.7 : 5.6; _a.set(bx, by, bz).lerp(_b.set(t9 ? 6.1 : 5.5, W0.y + 0.5, t9 ? 7.0 : 4.9), w).lerp(_b.set(X + 0.4, Y + 3.1, t9 ? -4.4 : -3.6), v); _c.set(X - (t9 ? 0.6 : 0.75), Y + 0.95, 0).lerp(_b.set(t9 ? 3.35 : 2.9, W0.y - 0.15, 1.0), w).lerp(_b.set(t9 ? 9.6 : 15.5, 0, t9 ? 20 : 25), v); const cx = _a.x, cy = _a.y, cz = _a.z; lens(cx, cy, cz, _c.x, _c.y, _c.z, lerp(t9 ? 66 : 54, t9 ? 80 : 60, Math.max(w, v)), dt, 3.4); }
     H.prompt(!ctx.paused && T.intro <= 0 && T.pulls < 4 && T.idle > 1.2 && !T.gust && !sw && T.wave == null ? glyph("move") : "");
     if (!T.did.swing) T.y = Math.min(T.y, ROPE.swing + 0.6); if (T.y >= ROPE.top && !T.end) { T.end = 1; S.strike(60, -200, 0.5); fade(1, 0.35, "#eaf0ff").then(() => { facts().up = 1; if (T) { ropeOut(); lampIn(false); fade(0, 0.9, "#eaf0ff"); } }); }
 }
@@ -198,16 +198,16 @@ function round(dt) {
     // the lens goes with the light, and comes down with it to the car
     const dn = S.dip, z = T.end ? 1 : 0; T.zoom = lerp(T.zoom || 0, z, 1 - Math.exp(-dt * 1.1)); const nt = Math.exp(-Math.pow(Math.atan2(Math.sin(T.a - DIM.townA), Math.cos(T.a - DIM.townA)) / 0.5, 2)), bx = t9 ? 6.8 : 5.5, sw = t9 ? 1.5 : 2.7; T.swy = lerp(T.swy == null ? sw : T.swy, -T.side * sw, 1 - Math.exp(-dt * 0.9)); _b.set(-dx * bx - rx * T.swy, G + (t9 ? 5.2 : 4.3), -dz * bx - rz * T.swy).lerp(_c.set(m.x * 0.66 + m.z * 0.1, 3.4, m.z * 0.66 - m.x * 0.1), ease(clamp(T.zoom * 1.04, 0, 1)));
     const bxp = _b.x, byp = _b.y, bzp = _b.z; _c.set(dx * 20, G - (t9 ? 2.6 : 2.6), dz * 20).lerp(_a.set(lerp(cp[0], m.x, T.zoom), lerp(6, 1.5, T.zoom), lerp(cp[1], m.z, T.zoom)), dn); lens(bxp, byp, bzp, _c.x, _c.y, _c.z, lerp((t9 ? 70 : 56) - nt * 12, t9 ? 50 : 40, T.zoom), dt, 5); const lk = S.mirel; if (T.zoom > 0.15 && lk.limbs.Head) lk.limbs.Head.rotateX(-0.42 * T.zoom);
-    H.prompt(!ctx.paused && !T.end && T.idleR > 7 ? glyph("move") : "");
+    S.thin(1 - 0.72 * T.zoom); H.prompt(!ctx.paused && !T.end && T.idleR > 7 ? glyph("move") : "");
 }
 /** Down: the foot of the tower, and the light goes round by itself. */
 function leave() { T.end = 3; fade(1, 0.45, "#fffaf0").then(() => { if (!T) return; W.lit = true; facts().lit = 1; groundIn(); fade(0, 1.3, "#fffaf0"); }); }
 
 // ────────────────────────────── 4 · from outside ──────────────────────────────
 function groundIn() {
-    const S = T.S, o = T.lulu.obj, m = S.mirel.obj; T.phase = "ground"; T.hands = null; T.snap = true; T.roll = 0; T.ht = 0; T.film = 6.8; T.spd = 0; T.k = 1; T.a = Math.atan2(S.her[1], S.her[0]) - 2.0; S.calm = 0.8; S.next = 14; for (const q of S.top) q.visible = true; S.U.uSeg.value.fill(1); S.seat(false); m.visible = true; T.lampL.intensity = 0; T.head.traverse(q => { q.castShadow = false; });
+    const S = T.S, o = T.lulu.obj, m = S.mirel.obj; T.phase = "ground"; T.hands = null; T.snap = true; T.roll = 0; T.ht = 0; T.film = 6.8; T.spd = 0; T.k = 1; T.a = Math.atan2(S.her[1], S.her[0]) - 2.0; S.calm = 0.8; S.next = 14; S.thin(1); for (const q of S.top) q.visible = true; S.U.uSeg.value.fill(1); S.seat(false); m.visible = true; T.lampL.intensity = 0; T.head.traverse(q => { q.castShadow = false; });
     o.removeFromParent(); T.set.add(o); o.scale.setScalar(1); const a = Math.atan2(m.position.z, m.position.x); o.position.set(Math.cos(a) * 7.4, 0.05, Math.sin(a) * 7.4); o.rotation.set(0, Math.PI / 2 - a, 0); T.at = null; T.mood = "wait";
-    const w = T.fill = new THREE.PointLight("#ffc98a", 16, 16, 1.5); w.position.set(m.position.x * 0.9 + 1.5, 2.6, m.position.z * 0.93); T.set.add(w); if (W) W.lit = true;
+    const w = T.fill = new THREE.PointLight("#ffc98a", 16, 16, 1.5); w.position.set(m.position.x * 0.9 + 1.5, 2.6, m.position.z * 0.93); T.set.add(w); T.own = new THREE.PointLight("#ffcf96", 5, 8, 1.5); T.set.add(T.own); if (W) W.lit = true;
 }
 /** What the chapter asks for down there (stage.js › COND / ACT). */
 export const down = {
@@ -234,9 +234,9 @@ function ground(dt) {
     let mv = 0; if (T.mood === "comes") { mv = stepTo(m, o.position.x, o.position.z, 1.3, 1.9, dt); if (!mv) T.mood = "talk"; } else if (T.mood === "go") { mv = stepTo(m, S.far ? o.position.x + 1 : cx - 0.2, S.far ? o.position.z + 0.5 : cz - 1.7, 1.35, 0.25, dt); if ((!mv || T.ht > 2.6) && T.after) { const f = T.after; T.after = null; f(); } } else turnTo(m, T.mood === "wait" ? Math.atan2(-m.position.x, -m.position.z) : Math.atan2(o.position.x - m.position.x, o.position.z - m.position.z), dt * 4); M.update(dt, { walk: mv, talk: who === "mirel", idle: T.mood !== "wait" }); if (T.mood === "wait" && M.limbs.Head) M.limbs.Head.rotateX(-0.42);
     // Lulu: where one steers her
     const l = steer(dt, !(T.film > 0 || T.mood === "talk" || T.mood === "go"));
-    if ((T.mood === "talk" || T.mood === "comes") && !l) turnTo(o, Math.atan2(m.position.x - o.position.x, m.position.z - o.position.z), dt * 6); T.lulu.update(dt, { walk: T.spd, talk: who === "lulu" });
+    if ((T.mood === "talk" || T.mood === "comes") && !l) turnTo(o, Math.atan2(m.position.x - o.position.x, m.position.z - o.position.z), dt * 6); T.lulu.update(dt, { walk: T.spd, talk: who === "lulu" }); T.own.position.set(lerp(o.position.x, T.cam.x, 0.35), 2.1, lerp(o.position.z, T.cam.z, 0.35));
     if (T.film > 0) { const k = 1 - T.film / 6.8, b = (t9 ? 6.4 : 5.2) - k * 1.4, sd = t9 ? 0.9 : 1.9; lens(m.position.x + ox * b - oz * sd, 1.0 + k * 0.5, m.position.z + oz * b + ox * sd, m.position.x * 0.4, t9 ? 12.5 : 10.2, m.position.z * 0.4, t9 ? 80 : 64, dt, 6); }
     else if (T.mood === "wait") { const dx = m.position.x - o.position.x, dz = m.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; lens(o.position.x - ux * 4.6 - uz * 1.1, 2.3, o.position.z - uz * 4.6 + ux * 1.1, o.position.x + ux * 5, 1.5, o.position.z + uz * 5, t9 ? 74 : 58, dt, 2.6); }
-    else { const mx = (o.position.x + m.position.x) / 2, mz = (o.position.z + m.position.z) / 2; if (!T.at) { let ax = -(m.position.z - o.position.z), az = m.position.x - o.position.x; const q = Math.hypot(ax, az) || 1; ax /= q; az /= q; if (ax * ox + az * oz < 0) { ax = -ax; az = -az; } T.at = [mx + ax * (t9 ? 4.3 : 3.6) + ox * 1.2, mz + az * (t9 ? 4.3 : 3.6) + oz * 1.2, mx - ax * 0.5, mz - az * 0.5]; } const A4 = T.at; lens(A4[0], 1.35, A4[1], A4[2], t9 ? 1.9 : 1.55, A4[3], t9 ? 66 : 50, dt, 2.2); }
+    else { const mx = (o.position.x + m.position.x) / 2, mz = (o.position.z + m.position.z) / 2; if (!T.at) { let ax = -(m.position.z - o.position.z), az = m.position.x - o.position.x; const q = Math.hypot(ax, az) || 1; ax /= q; az /= q; if (ax * ox + az * oz < 0) { ax = -ax; az = -az; } T.at = [mx + ax * (t9 ? 6.0 : 3.6) + ox * 1.2, mz + az * (t9 ? 6.0 : 3.6) + oz * 1.2, mx - ax * 0.5, mz - az * 0.5]; } const A4 = T.at; lens(A4[0], 1.35, A4[1], A4[2], t9 ? 1.9 : 1.55, A4[3], t9 ? 66 : 50, dt, 2.2); }
     H.prompt(!ctx.paused && T.film <= 0 && T.mood === "wait" && T.spd < 0.1 && T.ht > 14 ? glyph("move") : "");
 }

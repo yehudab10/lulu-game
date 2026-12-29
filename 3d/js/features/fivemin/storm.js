@@ -153,7 +153,7 @@ void main(){float b=beamAt(vW.xz)*step(20.,vW.y);gl_FragColor=vec4((vec3(.10,.13
     // ── the beam ──
     const beam = new THREE.Group(); beam.position.y = 26.2; set.scene.add(beam); for (const c of [cone(330, 0.55, 21, 0.3, "#fff3d2"), cone(230, 0.35, 8, 0.3, "#fffaf0")]) add(c, beam).frustumCulled = false; beam.visible = false;
     { const g = new THREE.BufferGeometry(), L = 330; g.setAttribute("position", new THREE.Float32BufferAttribute([-0.7, 0, 0.6, 0.7, 0, 0.6, 24, 0, L, -24, 0, L], 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([-1, 0, 1, 0, 1, 1, -1, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);      // (…and from behind, where one looks along it: a sheet of light)
-        const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec3 p;void main(){float w=.7+(p.z-.6)*.0707,q=p.x/w,k=1.-p.z/330.;float a=(exp(-q*q*5.)*.42+exp(-q*q*40.)*.26)*pow(max(0.,k),1.5)*(1.-smoothstep(.8,1.,abs(q)));gl_FragColor=vec4(vec3(1.,.95,.8)*a,1.);${END}}` }); add(new THREE.Mesh(g, m), beam).frustumCulled = false; }
+        const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", uniforms: { k: { value: 1 } }, fragmentShader: `varying vec3 p;uniform float k;void main(){float kk=k;float w=.7+(p.z-.6)*.0707,q=p.x/w,f=1.-p.z/330.;float a=kk*(exp(-q*q*5.)*.42+exp(-q*q*40.)*.26)*pow(max(0.,f),1.5)*(1.-smoothstep(.8,1.,abs(q)));gl_FragColor=vec4(vec3(1.,.95,.8)*a,1.);${END}}` }); add(new THREE.Mesh(g, m), beam).frustumCulled = false; }
     const spot = new THREE.SpotLight("#fff2d0", 0, 0, 0.15, 0.55, 0.9); spot.position.set(0, 26.2, 0); set.scene.add(spot, spot.target);
 
     const S = {
@@ -176,6 +176,8 @@ void main(){float b=beamAt(vW.xz)*step(20.,vW.y);gl_FragColor=vec4((vec3(.10,.13
             const [hx, hz] = S.her, near = Math.cos(a - Math.atan2(hz, hx)), q = Math.max(0, (near - 0.93) / 0.07), dn = q * q * (3 - 2 * q), r = 230 + (Math.hypot(hx, hz) - 230) * dn, c = Math.cos(a), s = Math.sin(a), y = 20 + (1.2 - 20) * dn;
             U.uDir.value.set(c, s); U.uBeam.value = k; beam.visible = k > 0; beam.lookAt(c * r, y, s * r); spot.target.position.set(c * r, dn > 0 ? 1.2 * dn : 0, s * r); spot.intensity = k * (190 - dn * 95); S.dip = dn;
         },
+        /** The beam thinner than usual (0…1): the lens stands in it. */
+        thin(v) { beam.children.forEach(c => { const u = c.material.uniforms.k; if (c.userData.k == null) c.userData.k = u.value; u.value = c.userData.k * v; }); },
         dispose() { S.sound.stop(); if (bolt) bolt.geometry.dispose(); set.dispose(); },
     };
     return S;

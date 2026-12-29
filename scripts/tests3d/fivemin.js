@@ -6,7 +6,7 @@ const DRIVE = `(() => { const L3 = window.__lulu3d, ctx = L3.ctx, P = window.__p
       let v = D.v; if (D.mirel) D.stopAt = ctx.five.stage.world.ms + D.mirel; if (D.stopAt != null) { const g = n.s - D.stopAt; v = g < 0.5 ? 0 : Math.min(D.v, Math.sqrt(2 * 7 * g)); } const e = v - c.vF; __btn(7, v > 0.4 && e > 0 ? Math.min(1, 0.25 + e * 0.3) : 0); __btn(6, e < -1 || v === 0 && c.vF > 0.3 ? Math.min(1, -e * 0.25 + 0.2) : 0); }
     requestAnimationFrame(loop); }; loop(); })()`;
 module.exports = {
-  name: "fivemin", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "blue", luluHair: "#222222" }, save3d: { settings: { quality: "low" } },
+  name: "fivemin", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "blue", luluHair: "#222222" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } },
   viewport: { width: 844, height: 390 },
   async run(t) {
     const only = process.env.FIVE || "", want = k => !only || only.split(",").includes(k), origin = new URL(t.page.url()).origin, F = "ctx.five", g = c => t.game(c);
@@ -64,6 +64,14 @@ module.exports = {
     if (want("idle")) {
       await g(`(${F}.begin(1), ${F}.play("ride"))`); await t.until(`${F_()}.talk.log.includes("drivenow")`, "she does nothing: Mirel says something", 90000); t.check("…and nothing else happens to her", (await beat()) === "ride");
       await g(`(${F}.facts().mirel = "car", ${F}.facts().up = 1, ${F}.play("outside"))`); await t.until(`${F_()}.talk.log.includes("cold")`, "at the end Mirel comes over by herself", 90000);
+    }
+    if (want("alone")) {
+      // she drove past: up alone, does nothing at all with her hands on the rope and at the light, and finds her out on the road
+      await g(`(${F}.begin(1), ${F}.facts().mirel = "passed", ${F}.play("climb"))`); await t.until(`${TW} && ${TW}.phase === "rope"`, "alone, up the rope", 20000); await t.until(`${TW}.phase === "lamp"`, "she does nothing: the wind takes her up", 180000);
+      await t.until(`${TW}.near`, "the old bulb", 9000); await t.frames(20); await t.tap(0); await t.until(`${F_()}.talk.log.includes("push")`, "she does nothing: somebody calls", 60000); await t.stick(0, -1); await t.frames(16); await t.stick(-1, 0); await t.until(`${TW}.phase === "round"`, "click", 20000); await t.stick(0, 0);
+      await t.until(`${F_()}.talk.log.includes("around")`, "she does nothing: somebody calls again", 60000); await t.stick(1, 0); await t.until(`${TW}.end === 1 && ${TW}.ht > 2.4`, "the other way round: the town, and Mirel out on the road", 90000); await t.stick(0, 0); await t.shot("20-road");
+      await t.until(`${TW}.phase === "ground" && ${TW}.film <= 0`, "down", 30000); await walkStage("T.S.mirel.obj.position", "over to her", `T.mood !== "wait"`); await t.until(`${F_()}.talk.log.includes("sawyou")`, "I saw you", 30000); await t.shot("21-sawyou"); await t.until(`__lulu3d.state === "title"`, "to the end", 120000);
+      await t.frames(60); await t.shot("22-end"); t.check("the chapter is written down as played", await g(`${F}.S.done.includes(1)`));
     }
     if (want("past")) {
       await g(`${F}.play("road")`); await g(`(${F}.begin(1), ${F}.play("road"))`); await t.until(`__lulu3d.state === "playing"`, "the road again", 20000); await drv({ on: true, stopAt: null, v: 34, d: -1.9 }); await t.until(`${F_()}.S.beat === "alone"`, "she drives past the figure", 90000); t.check("Mirel is left on the road and it goes on", await g(`${F}.facts().mirel === "passed" && !${F}.talk.log.includes("okay")`)); await drv({ on: false }); await t.L("(__btn(6, 0), __btn(7, 0))");
