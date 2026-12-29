@@ -21,7 +21,7 @@ function sourceLines() {
   const out = new Set();
   const walk = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, f.name);
-    if (f.isDirectory()) { if (f.name !== "vendor") walk(p); continue; }
+    if (f.isDirectory()) { if (f.name !== "vendor" && f.name !== "fivemin") walk(p); continue; }      // (fivemin: Story Mode has a page and a talk box of its own; its shaders are full of "a*b*c")
     if (!/\.js$/.test(f.name) || p.includes(path.join("core", "showit.js"))) continue;
     const s = fs.readFileSync(p, "utf8");
     for (const m of s.matchAll(/(["`'])((?:(?!\1)[^\\\n]|\\.)*?\*[A-Za-z][^*\n]{1,120}?\*(?:(?!\1)[^\\\n]|\\.)*)\1/g)) { out.add(m[2]); const ft = path.relative(path.join(ROOT, "3d", "js", "features"), p).split(path.sep)[0]; (BY[ft] || (BY[ft] = [])).push(m[2]); }

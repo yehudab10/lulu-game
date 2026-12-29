@@ -20,6 +20,7 @@
 //    list() · get(id) · ping(id, { from }) · pingKind(key) · clear() · current · target(id?) · arrivedAt(id) · groups() · debug
 //  }
 // ─────────────────────────────────────────────────────────────────────────
+import { isApt } from "../apartments/data.js";
 import { ctx, on, emit, hook, css, addMenuItem } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
@@ -64,7 +65,8 @@ function myHomes() {
         if (!R || !R.listFor) return [];
         return R.listFor(null).filter(h => !h.lost).map(h => {
             const [town, lx, lz] = String(h.id).split(":");
-            return { id: "mine:" + h.id, town, local: [+lx, +lz], cat: "mine", icon: "🔑", name: h.address || "Your home", sub: h.label || "your home", group: town };
+            const flat = isApt(h.id);          // (an apartment's door on the map is its building's)
+            return { id: "mine:" + h.id, town, ...(flat ? { spot: "apartments" } : { local: [+lx, +lz] }), cat: "mine", icon: "🔑", name: h.address || "Your home", sub: h.label || "your home", group: town };
         });
     } catch (e) { return []; }
 }

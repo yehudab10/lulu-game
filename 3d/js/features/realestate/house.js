@@ -17,7 +17,10 @@ import { TYPES as HOUSE_TYPES } from "../homes/types.js";
 import { S } from "./registry.js";
 import { slotById, optOf, PLAY } from "../decor/data.js";
 import { showPlay, playCorner, picture } from "./playcorner.js";
-import { buildOption, disposeObj, wallTex, couchCover, Kit } from "../decor/props.js";
+import { disposeObj } from "../decor/props.js";
+import { furnish } from "./furnish.js";
+import { shell, bare, gaze } from "../apartments/flat.js";
+import { isApt } from "../apartments/data.js";
 import { YARD_SLOTS } from "./yard.js";
 import { openPicker, pickerTick, pickerOpen, closePicker } from "../decor/picker.js";
 import { HOUSE_SPOTS } from "../decor/house.js";
@@ -42,9 +45,10 @@ export const HOUSE_DEF = defineInterior({
 export function nameHouse(rec, mode, owner = null) {
     CUR.rec = rec; CUR.mode = mode; CUR.bought = false; CUR.owner = owner;
     HOUSE_DEF.name = rec ? rec.address : "the house";
-    HOUSE_DEF.short = mode === "owner" ? "your house" : mode === "visit" ? `${owner}'s house` : "the house";
+    const place = rec && isApt(rec.id) ? "apartment" : "house";
+    HOUSE_DEF.short = mode === "owner" ? "your " + place : mode === "visit" ? `${owner}'s ${place}` : "the " + place;
     HOUSE_DEF.title = mode === "owner" ? `🔑 ${rec.address.toUpperCase()} — YOURS` : mode === "visit" ? `🏠 ${String(owner).toUpperCase()}'S PLACE` : `🪧 FOR SALE — ${rec.address.toUpperCase()}`;
-    HOUSE_DEF.tagline = mode === "owner" ? "home sweet (empty) home" : mode === "visit" ? `${rec.address} · friends over 👯` : `${rec.label} · ${fmt(API ? API.valueOf(rec) : rec.price)} 💰`;
+    HOUSE_DEF.tagline = mode === "owner" ? (place === "apartment" ? "your key, your door, everybody's elevator" : "home sweet (empty) home") : mode === "visit" ? `${rec.address} · friends over 👯` : `${rec.label} · ${fmt(API ? API.valueOf(rec) : rec.price)} 💰`;
     const r = mode === "owner" && rec && S.rent[rec.id], tn = r && r.tenant != null ? TENANTS[r.tenant % TENANTS.length] : null;
     if (tn) { HOUSE_DEF.title = `🔑 ${rec.address.toUpperCase()}`; HOUSE_DEF.tagline = `${tn.name.replace(/ \(.*/, "")} ${does(tn, "lives", "live")} here`; HOUSE_DEF.short = "your tenant's house"; }
     if (ctx.interiors.realestateHouse) ctx.interiors.realestateHouse.name = HOUSE_DEF.name;
@@ -63,35 +67,39 @@ function build(rt) {
     const wallM = rt.own(new THREE.MeshStandardMaterial({ color: owner ? "#FAFAFA" : "#DCE8E0", roughness: 0.9 }));
     rt.data.wallM = wallM;
     // (a viewing: the sellers' house still looks like its TYPE — Bubbe's mauve carpet, the new-build's white oak — homes/types.js)
-    const ty = !owner && rec && ctx.homes && ctx.homes.typeOf ? ctx.homes.typeOf(rec.id) : null, TT = ty && ty.id !== "classic" ? HOUSE_TYPES[ty.id] : null;
+    const flat = !!(rec && isApt(rec.id));
+    const ty = !owner && !flat && rec && ctx.homes && ctx.homes.typeOf ? ctx.homes.typeOf(rec.id) : null, TT = ty && ty.id !== "classic" ? HOUSE_TYPES[ty.id] : null;
     const tf = k => { const f = TT && TT.floors && TT.floors[k === "bedroom" ? "living" : k]; return f ? (f.tile ? f.tile[0] : f.c) : null; };
     if (TT && TT.palette) wallM.color.set(TT.palette[0][1]);
     // (a wreck she fixed and kept — features/wrecks: the colors she painted, the floor she polished)
     const LK = owner && !visit && rec && (S.owned[rec.id] || {}).look, lkc = i => (LK && LK[i] && WRECK_COLORS[LK[i]] ? WRECK_COLORS[LK[i]].c : null);
     if (lkc(1)) wallM.color.set(lkc(1));
-    const B = rooms(rt, n, {
+    const F = flat ? shell(rt, { id: rec.id, wallM, hour: skyHour() }) : null;          // (an apartment: its own rooms, with the window — features/apartments/flat.js, which Story Mode's page builds too)
+    if (F && rt.set.hemi) { rt.set.hemi.intensity *= 1.8; if (rt.set.sun) rt.set.sun.intensity *= 1.15; }          // (a wall of window)
+    const B = F ? F.B : rooms(rt, n, {
         floors: TT ? kinds.map(k => tf(k) || "#B58457") : n === 3 ? ["#ECEFF1", "#B58457", "#C79A6A"] : ["#B58457", "#C79A6A"],
         walls: owner ? (!visit && rec && S.rent[rec.id] && S.rent[rec.id].tenant != null ? [wallM] : n === 3 ? ["#FAFAFA", "#FAFAFA", wallM] : ["#FAFAFA", wallM]) : TT && TT.palette ? (n === 3 ? [TT.palette[0][0], TT.palette[0][0], wallM] : [TT.palette[0][0], wallM]) : n === 3 ? ["#FFF1D6", "#E8DCC6", wallM] : ["#E8DCC6", wallM],
         door: li, doorDx: 1.3,
     });
     if (LK) B.look(li, lkc(0), LK[2] === "wood" ? "#A8713C" : null);
-    const V = rt.data.V = { kinds, cx: B.cx, room: -1, said: new Set(), lastLine: 0, owner, target: null, type: ty ? ty.id : null };
+    const V = rt.data.V = { kinds, cx: B.cx, room: -1, said: new Set(), lastLine: 0, owner, target: null, type: ty ? ty.id : null, wallM, flat: F };
     const bz = -D / 2;
     // ── the kitchen corner (its own room in a big house; the living room's back wall in a cozy one) ──
     const kx = n === 3 ? B.cx[0] : B.cx[li] - 1.4;
-    B.put("Counter", kx - 0.5, bz + 0.35, 0, 1.9, 0.66);
+    if (F) { if (n === 3 && !owner) { B.put("KitchenTable", kx, 0.9, 0, 1.2, 1.2); B.put("Chair", kx, 1.75, Math.PI); } }
+    else { B.put("Counter", kx - 0.5, bz + 0.35, 0, 1.9, 0.66);
     B.put("Fridge", kx + 1.0, bz + 0.4, 0, 0.82, 0.74);
-    if (n === 3) { B.put("Stove", kx - 2.0, bz + 0.38, 0, 0.8, 0.7); if (!owner) { B.put("KitchenTable", kx, 0.9, 0, 1.2, 1.2); B.put("Chair", kx, 1.75, Math.PI); } }
+    if (n === 3) { B.put("Stove", kx - 2.0, bz + 0.38, 0, 0.8, 0.7); if (!owner) { B.put("KitchenTable", kx, 0.9, 0, 1.2, 1.2); B.put("Chair", kx, 1.75, Math.PI); } } }
     // ── the living room ──
     const lx = B.cx[li];
     const bx = B.cx[n - 1];
     if (owner) {
         const tn = !visit && rec && S.rent[rec.id] && S.rent[rec.id].tenant != null ? TENANTS[S.rent[rec.id].tenant % TENANTS.length] : null;
-        V.tenant = tn; V.bx = bx; V.cache = {}; V.objs = {}; V.B = B; V.lx = lx; V.bz = bz;
-        B.put("Rug", lx + 0.2, 0.3);
-        if (!tn) B.put("BeanBag", lx + 0.6, -0.8, 0.4, 0.8, 0.8);
-        B.put("FloorLamp", lx + 2.2, bz + 0.45, 0, 0.3, 0.3);
-        if (!tn) movingBoxes(B, lx - 0.6, 0.9, 3, 2);
+        V.tenant = tn; V.bx = bx; V.cache = {}; V.objs = {}; V.B = B; V.lx = lx; V.bz = bz; if (F) { V.couchX = F.couchX; V.wallC = F.wallC; bare(rt, Object.assign(V, { bx })); }
+        if (!F) B.put("Rug", lx + 0.2, 0.3);
+        if (!tn && !F) B.put("BeanBag", lx + 0.6, -0.8, 0.4, 0.8, 0.8);
+        if (!F) B.put("FloorLamp", lx + 2.2, bz + 0.45, 0, 0.3, 0.3);
+        if (!tn && !F) movingBoxes(B, lx - 0.6, 0.9, 3, 2);
         // somebody LIVES here (ci/polish-connect): their couch, table and beds, not her mattress and her boxes
         if (tn) {
             const sofa = n === 3 ? lx - 0.9 : lx + 1.25;      // (two rooms: the kitchen is the living room's left half)
@@ -100,11 +108,11 @@ function build(rt) {
             const pc = B.put("Picture", sofa + 0.2, bz + 0.02, 0); pc.position.y = 1.8;
         }
         // her room: a mattress on the floor where the bed goes (until she places a bed), the shelf / nightstand spots
-        if (!tn) {
+        if (!tn && !F) {
             V.mattress = [B.box(1.1, 0.22, 2.0, "#ECEFF1", bx - 1.7, 0.11, -1.75), B.box(0.6, 0.12, 0.34, "#F8BBD0", bx - 1.7, 0.28, -2.45)];
             B.col("bed", bx - 2.32, bx - 1.08, -2.8, -0.62);
         }
-        if (!tn) movingBoxes(B, bx + 1.2, 0.9, 2, 5);
+        if (!tn && !F) movingBoxes(B, bx + 1.2, 0.9, 2, 5);
         // her FIRST own home: the pieces she'd picked at Ima's go up here by themselves, free (ci/moveout — roadmap 23)
         if (!visit && !tn && rec && !S.decor[rec.id] && ctx.moveout && ctx.moveout.seed && ctx.moveout.seed(rec.id, S.decor)) saveSoon();
         // decorations she placed here (features/decor's catalogue + props; the room is decor's size)
@@ -137,12 +145,12 @@ function build(rt) {
             //  house: the door's paint, the porch, the mailbox, the front yard — yard.js draws those on the street)
             const cs = couchSpot(V), cslot = slotById("couch");
             if (cslot) rt.hot({ id: "slot:couch", x: cs.x, z: cs.z, r: cs.r, label: () => `${cslot.icon} Couch — decorate`, action: r => pickHere(r, "couch", cs) });
-            rt.hot({ id: "slot:outside", x: lx - 1.7, z: 1.5, r: 1.0, label: "🏡 Decorate the outside", action: r => pickOutside(r) });
+            rt.hot({ id: "slot:outside", x: lx - 1.7, z: 1.5, r: 1.0, label: flat ? "🚪 Do up your front door" : "🏡 Decorate the outside", action: r => pickOutside(r) });
         }
         // her closet in her room (features/clothes) — the front corner, clear of the decorating spots and the boxes
         if (!visit && !tn) { try { if (ctx.clothes && ctx.clothes.placeCloset) ctx.clothes.placeCloset(rt, { x: bx + W / 2 - 0.33, z: 2.05, ry: -Math.PI / 2, col: B.col, where: "home" }); } catch (e) { console.error("[realestate] closet", e); } }
         // a welcome card on the wall (hers: not over a tenant's couch)
-        if (!tn) {
+        if (!tn && !flat) {          // (upstairs the window says it)
             const c = document.createElement("canvas"); c.width = 512; c.height = 160; const g = c.getContext("2d");
             g.fillStyle = "#FFF3F8"; g.fillRect(0, 0, 512, 160); g.fillStyle = "#AD1457"; g.font = "700 52px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
             g.fillText("LULU'S PLACE ♥", 256, 62); g.font = "600 26px Fredoka, sans-serif"; g.fillStyle = "#6D4C41"; g.fillText(rec ? rec.address : "", 256, 122);
@@ -152,18 +160,19 @@ function build(rt) {
         }
     } else {
         // the sellers' things, half packed
-        B.put("Couch", lx - 0.6, bz + 0.75, 0, 2.2, 0.9);
-        B.put("CoffeeTable", lx - 0.6, 0.35, 0, 1.1, 0.6);
+        const sx = F ? F.couchX : lx - 0.6;
+        B.put("Couch", sx, bz + 0.75, 0, 2.2, 0.9);
+        B.put("CoffeeTable", sx, 0.35, 0, 1.1, 0.6);
         B.put("TV", lx + 2.3, -0.3, -Math.PI / 2, 1.4, 0.45);
         movingBoxes(B, lx + 1.6, 1.2, 4, 3);
         B.put("BunkBed", bx - 1.6, bz + 0.6, 0, 2.0, 1.0);
         B.put("Bookcase", bx + 1.8, bz + 0.3, 0, 1.0, 0.45);
         movingBoxes(B, bx + 0.9, 0.9, 2, 7);
-        const pc = B.put("Picture", lx - 0.6, bz + 0.02, 0); pc.position.y = 1.7;
+        if (!F) { const pc = B.put("Picture", lx - 0.6, bz + 0.02, 0); pc.position.y = 1.7; }
     }
     // ── hotspots ──
     rt.hot({ id: "fridge", x: kx + 1.0, z: bz + 1.2, r: 1.0, label: "🧊 Look in the fridge", action: r => r.say("Lulu", owner ? pick(["One pickle. My pickle. In MY fridge.", "Empty! Like my bank account. But in a fun way.", "It hums. We're friends now."]) : pick(["The sellers left a kugel. Is that… a sign? It's a sign.", "Seltzer, ketchup and one mysterious jar. A classic."]), { emoji: "🧊" }) });
-    rt.hot({ id: "window", x: lx - 2.2, z: bz + 0.9, r: 1.0, label: "🪟 Look out the window", action: r => r.say("Lulu", pick(["The neighbors are watching me look at them. Mutual. Healthy.", "A view of the street! And a man walking a very small dog. Charming.", rec && rec.nbLine ? "I can see the neighbors from here. Oh. OH. That's what she meant." : "Trees! A tree. One tree. Love it."]), { emoji: "🪟" }) });
+    rt.hot({ id: "window", x: F ? F.win.x + F.win.w / 2 - 0.7 : lx - 2.2, z: bz + 0.9, r: 1.0, label: "🪟 Look out the window", action: r => F ? gaze(r, F) : r.say("Lulu", pick(["The neighbors are watching me look at them. Mutual. Healthy.", "A view of the street! And a man walking a very small dog. Charming.", rec && rec.nbLine ? "I can see the neighbors from here. Oh. OH. That's what she meant." : "Trees! A tree. One tree. Love it."]), { emoji: "🪟" }) });
     // ci/hometown's home start: "start my day here" (opt-in; the family house stays the default — dinner is at Ima's)
     if (owner && !visit && !V.tenant && rec && ctx.home && ctx.home.setStartAt) {
         const isBase = () => { const st = ctx.home.startAt; return !!(st && st.key === rec.id); };
@@ -191,7 +200,7 @@ function build(rt) {
     if (owner && !visit && !V.tenant && ctx.chopper && ctx.chopper.gold) try { rt.data.goldTick = ctx.chopper.gold.house(rt, { x: lx - 2.5, z: 1.1, ry: 0.5 }); } catch (e) { console.warn("[realestate] gold", e); }          // (ci/chopper: the toilet that knows her name)
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
-    rt.wait(0.8).then(() => { if (!rt.disposed && owner && !V.tenant) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(MINE.inside), rt.lulu.obj, 2.8); });
+    rt.wait(0.8).then(() => { if (!rt.disposed && owner && !V.tenant) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(flat ? MINE.flat : MINE.inside), rt.lulu.obj, 2.8); });
 }
 
 /** The realtor's first line in a viewing, by the house's type (homes/types.js — what it was like when a family lived here). */
@@ -209,6 +218,7 @@ const roomAt = (V, x) => { let best = 0; V.cx.forEach((c, i) => { if (Math.abs(x
 function tick(rt, dt) {
     if (rt.data.spotTick) rt.data.spotTick(dt);
     if (rt.data.goldTick) rt.data.goldTick(dt);
+    if (rt.data.V && rt.data.V.flat) { const v = rt.data.V.flat.view; v.update(dt, rt.set.camera); if ((rt.data.skyT = (rt.data.skyT || 0) - dt) <= 0) { rt.data.skyT = 5; v.set(skyHour()); } }
     const V = rt.data.V, rel = rt.byId.realtor;
     if (!V || V.owner || !rel) return;
     // the realtor keeps up with her (walks to the room she's in, a step behind) and says a line per room
@@ -283,30 +293,7 @@ function show(rt, slot, opt) {
         return;
     }
     if (slot === "play") return showPlay(rt, opt);
-    if (slot === "couch") {
-        const o = opt && optOf(sl, opt), c = (o && o.couch) || null;
-        if (!c) { if (V.couch) V.couch.visible = false; if (V.cover) V.cover.visible = false; return; }
-        if (!V.couch) { V.couch = V.B.put("Couch", V.lx - 0.6, V.bz + 0.75, 0, 2.2, 0.9); V.couchM = ownMats(rt, V.couch, ["Fabric", "Cushion"]); }
-        V.couch.visible = true;
-        if (V.couchM.Fabric) V.couchM.Fabric.color.set(c.fab || "#7E57C2");
-        if (V.couchM.Cushion) V.couchM.Cushion.color.set(c.cush || "#9575CD");
-        if (c.cover && !V.cover) { const k = new Kit(); couchCover(k, V.couch.position.x, V.couch.position.z); V.cover = rt.add(k.build("CouchCover")); }
-        if (V.cover) V.cover.visible = !!c.cover;
-        return;
-    }
-    if (slot === "wallpaper") {
-        const o = opt && optOf(sl, opt);
-        rt.data.wallM.map = o ? wallTex(o.wall) : null; rt.data.wallM.color.set(o ? "#ffffff" : "#FAFAFA"); rt.data.wallM.needsUpdate = true;
-        return;
-    }
-    const cache = V.cache[slot] || (V.cache[slot] = {});
-    if (opt && !(opt in cache)) {
-        const obj = buildOption("inside", slot, opt);
-        if (obj) { obj.position.x = V.bx; rt.add(obj); }
-        cache[opt] = obj;
-    }
-    for (const k of Object.keys(cache)) if (cache[k]) cache[k].visible = k === opt;
-    if (slot === "bed" && V.mattress) for (const m of V.mattress) m.visible = !opt;
+    furnish(rt, V, slot, opt);
 }
 function trim(rt, slot) {
     const V = rt && rt.data.V, cache = V && V.cache && V.cache[slot];
@@ -315,23 +302,22 @@ function trim(rt, slot) {
     for (const k of Object.keys(cache)) if (k !== keep) { disposeObj(cache[k]); delete cache[k]; }
     show(rt, slot, keep);
 }
-/** A model's named materials, made its own (recoloured per house). */
-function ownMats(rt, obj, names) {
-    const out = {};
-    obj.traverse(o => { if (!o.isMesh || !o.material || !names.includes(o.material.name)) return; if (!out[o.material.name]) { out[o.material.name] = o.material.clone(); rt.own(out[o.material.name]); } o.material = out[o.material.name]; });
-    return out;
-}
-const couchSpot = V => ({ x: V.lx - 0.6, z: V.bz + 1.65, r: 1.2, look: [V.lx - 0.6, 0.55, V.bz + 0.75] });
+const couchSpot = V => { const x = V.couchX != null ? V.couchX : V.lx - 0.6; return { x, z: V.bz + 1.65, r: 1.2, look: [x, 0.55, V.bz + 0.75] }; };
+/** The hour outside (a quarter of an hour at a time: the sky in a flat's window). */
+const skyHour = () => { let h = null; try { h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ } return Math.round((h == null ? new Date().getHours() : h) * 4) / 4; };
+/** By an apartment's door: what goes on a porch, in the hallway's words. */
+const HALLWAY = { porch: { name: "By your door", verb: "Something by your door", icon: "🧺" } };
 /** 🏡 The outside of the house: which part → decor's picker (previews show on the street — yard.js). */
 async function pickOutside(rt) {
-    const ids = YARD_SLOTS.filter(id => slotById(id));
-    const i = await rt.choose("Lulu", "What should I fix up outside?", ids.map(id => `${slotById(id).icon} ${slotById(id).name}`).concat(["‹ Never mind"]), { emoji: "🏡" });
+    const flat = CUR.rec && isApt(CUR.rec.id), nm = id => (flat && HALLWAY[id]) || slotById(id);
+    const ids = YARD_SLOTS.filter(id => slotById(id) && (!flat || id === "door" || id === "porch"));          // (no yard and no mailbox of its own up here; what she has stays hers)
+    const i = await rt.choose("Lulu", flat ? "What should the neighbors see?" : "What should I fix up outside?", ids.map(id => `${nm(id).icon} ${nm(id).name}`).concat(["‹ Never mind"]), { emoji: "🏡" });
     if (i < 0 || i >= ids.length || rt.disposed) return;
     const V = rt.data.V;
     return pickHere(rt, ids[i], { x: V.lx - 1.7, z: 1.5, r: 1.0, look: [V.lx - 1.7, 1.2, 2.8] });
 }
 function pickHere(rt, id, spot = null) {
-    const slot = slotById(id), sp = spot || spotOf(id, rt.data.V.bx);
+    const slot = CUR.rec && isApt(CUR.rec.id) && HALLWAY[id] ? Object.assign({}, slotById(id), HALLWAY[id]) : slotById(id), sp = spot || spotOf(id, rt.data.V.bx);
     if (!slot || !sp) return;
     rt.focusAt = new THREE.Vector3(sp.look[0], sp.look[1] - 1.3, sp.look[2]);
     rt.faceTo = { x: sp.look[0], z: sp.look[2] };

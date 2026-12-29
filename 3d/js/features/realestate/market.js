@@ -8,6 +8,7 @@
 import { ctx } from "../../core/ctx.js";
 import { BASE, STREETS, NEAR_TRAIN, NEAR_COPS, NEIGHBOURS, ROUND, MARKET, STARTER } from "./data.js";
 import { registry } from "./registry.js";
+import { flatRec, flatListed, boardFlats } from "./flats.js";
 
 // door offsets per house model (three.js: x = model +X, z = out the front) — the same as features/homes' DOORS
 export const DOORS = {
@@ -111,7 +112,7 @@ export function catalogue() {
     return CAT.list;
 }
 /** A home of the town she's in, by id (null when it isn't standing here). */
-export function lookup(id) { catalogue(); return CAT.byId.get(id) || null; }
+export function lookup(id) { catalogue(); return CAT.byId.get(id) || flatRec(id); }          // (an apartment stands in no catalogue: flats.js)
 
 /** Today's value of a home (its price × a small drift over the real days: never more than ±MARKET.drift). */
 export function valueOf(rec, day = today()) {
@@ -134,14 +135,15 @@ export const isStarter = rec => !!rec && starters().has(rec.id);
 export function isListed(rec, day = today()) {
     if (!rec || rec.family) return false;
     if (registry.ownerOf(rec.id)) return false;
+    if (rec.apt) return flatListed(rec, day);
     if (isStarter(rec)) return true;
     const n = CAT.town && CAT.town.split("@")[0] === rec.town ? Math.max(1, CAT.list.length) : 200;
     const ph = Math.floor(unit(rec.id + ":w") * MARKET.listDays);
     const win = Math.floor((day + ph) / MARKET.listDays);
     return unit(`${rec.id}:${win}`) < MARKET.perTown / n;
 }
-/** Today's listings in the town she's in: [rec…] (by price, cheapest first). */
+/** Today's listings in the town she's in: [rec…] (by price, cheapest first); a few of the apartment house's among them (`rec.apt`), the rest hang on its doors. */
 export function listings(day = today()) {
-    return catalogue().filter(r => isListed(r, day)).sort((a, b) => valueOf(a, day) - valueOf(b, day));
+    return catalogue().filter(r => isListed(r, day)).concat(boardFlats(day)).sort((a, b) => valueOf(a, day) - valueOf(b, day));
 }
 export { CAT };

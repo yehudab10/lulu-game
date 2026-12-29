@@ -1155,7 +1155,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         // a duplex's deck sticks out on its model +X side: shift so the whole footprint fits the slot
         const shift = k === "town_duplex" ? -1.5 : 0;
         const sx = cx + Math.cos(fr.rot) * shift, sz = cz - Math.sin(fr.rot) * shift;
-        const dark = R() < 0.32; if (cut) continue;          // (the dice are thrown all the same)
+        const dark = R() < 0.32; if (cut) { if (k === "town_mw_apts") next("apts", S.apts); continue; }          // (the dice are thrown all the same; a cut apartment house takes its name with it: the ones after it keep theirs)
         if (B.gappy) wallsOf(B, cx, cz, fr.rot, D.w, D.d);
         // 🏡 each house its own front (housefronts.js — its own seeded roll: trim / door colours, shutters, window boxes, an
         //    awning, porch things; the tints ride the house itself — free on every tier —, the things are merged into the

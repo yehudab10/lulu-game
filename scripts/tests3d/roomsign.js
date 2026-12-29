@@ -69,8 +69,8 @@ module.exports = {
         const gl = await goal(), h = await hint();
         t.check(`walk ${visit}: "Find a car to borrow" is on the objective line, with a drawn car (${gl && gl.text})`, !!gl && gl.shown && /Find a car/.test(gl.text) && gl.svg === 1 && !EMOJI.test(gl.text), JSON.stringify(gl));
         t.check(`walk ${visit}: …not in the controls hint ("${h}")`, !/Find a car/.test(h));
-        if (visit === 1) t.check(`walk 1: the controls hint at the bottom, the first time ("${h}")`, /interact/.test(h) && /run/.test(h), h);
-        else t.check(`walk 2: no controls hint the second time ("${h}")`, !/interact/.test(h), h);
+        if (visit === 1) t.check(`walk 1: the controls hint at the bottom, the first time ("${h}")`, /use things/.test(h) && /run/.test(h), h);
+        else t.check(`walk 2: no controls hint the second time ("${h}")`, !/interact|use things/.test(h), h);
         await t.shot(`roomsign-foot-${visit}`);
         await t.frames(30 * 7);
         t.check(`walk ${visit}: after a few seconds the bottom holds no hint line`, !(await hint()), await hint());

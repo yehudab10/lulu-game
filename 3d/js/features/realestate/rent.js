@@ -20,15 +20,16 @@ import { registry, S } from "./registry.js";
 import { valueOf, today } from "./market.js";
 import { payoff } from "./mortgage.js";
 import { log } from "./deal.js";
+import { flatWorth, isApt } from "./flats.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
-const valueOfOwned = (id, h) => valueOf({ id, price: (h && h.price) || 0 });          // (a wreck she fixed and kept — features/wrecks: its own worth is its price, `good` = × an ordinary house's rent)
+const valueOfOwned = (id, h) => { const w = flatWorth(id, h); return w != null ? w : valueOf({ id, price: (h && h.price) || 0 }); };          // (a wreck she fixed and kept — features/wrecks: its own worth is its price, `good` = × an ordinary house's rent)
 
 // ── tenants ──────────────────────────────────────────────────────────────
 export const tenantOf = id => { const r = S.rent[id]; return r && r.tenant != null ? TENANTS[r.tenant % TENANTS.length] : null; };
 /** Find a tenant for one of her homes: they move in tomorrow (the next played day). who: that one (TENANTS index). → the tenant | null */
 export function findTenant(id, who = null) {
-    if (!registry.mine(id) || tenantOf(id)) return null;
+    if (!registry.mine(id) || tenantOf(id) || isApt(id)) return null;          // (a co-op: the board lets nobody rent out — the realtor says so)
     // (nobody rents two of her homes at once while there is somebody else to ask; who never moves in by themselves: `only`)
     const taken = new Set(Object.values(S.rent).filter(r => r && r.tenant != null).map(r => r.tenant % TENANTS.length));
     const all = TENANTS.map((x, i) => i).filter(i => !TENANTS[i].only), free = all.filter(i => !taken.has(i)), L = free.length ? free : all;
@@ -57,7 +58,7 @@ const feels = town => (ctx.bigidea && ctx.bigidea.price ? ctx.bigidea.price("ren
 export const LEAVES = 0.05;
 const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };      // (mixed: without it two days that differ by one digit came out side by side, and a tenant who was away was away for ten days in a row)
 export function rentToday(d = today()) {
-    const rows = [], mine = registry.listFor(null).filter(h => !h.seized && !h.lost);
+    const rows = [], mine = registry.listFor(null).filter(h => !h.seized && !h.lost && !isApt(h.id));          // (a flat has no tenant: it doesn't stand in the row that makes the next house earn a little less)
     mine.forEach((h, n) => {
         const r = S.rent[h.id];
         if (!r || r.tenant == null || d < r.since) return;
@@ -117,7 +118,7 @@ export const rentFree = id => { const h = registry.get(id); return !!h && feels(
 export function quote(id) {
     const h = registry.get(id);
     if (!h) return null;
-    const value = valueOfOwned(id, h), fee = Math.round(value * SALE.fee);
+    const value = valueOfOwned(id, h), fee = h.gift ? 0 : Math.round(value * SALE.fee);          // (the one she was given: a coin back for the coin it cost, features/apartments/gift.js)
     const m = S.mortgage[id], bl = !m && ctx.bank && ctx.bank.payoffFor ? ctx.bank.payoffFor(id) : 0, bank = m ? payoff(m) : bl;
     // (features/bank: a sale that doesn't cover the bank's loan → `short`: she brings the rest, or keeps the home)
     return { value, fee, bank, net: Math.max(0, value - fee - bank), short: Math.max(0, bank - (value - fee)), bankLoan: bl > 0 };
