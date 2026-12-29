@@ -15,7 +15,9 @@ import { wx, wz, wH } from "../town/plan.js";
 import * as THREE from "three";
 const PK = K.PK, G = PK.ground, AT = B.AT, face = B.face, _v = new THREE.Vector3(), N = () => B.now();
 /** Round the block, for somebody who does nothing: up the side road, Avenue K, East 8th, Avenue L, and there's the bench. top: metres a second. gone: that far away, or that long, and she hasn't come back. */
-const BLOCK = [[-233.5, 118], [-233.5, 131], [-232.4, 140.4], [-227, 145.7], [-218, 146.75], [-177, 146.75], [-168.6, 144.9], [-164.2, 139.2], [-163.25, 130], [-163.25, 61], [-164.6, 50.4], [-169.8, 44.6], [-178, 43.25], [-215, 43.25], [-224.6, 43.9], [-231, 47.6], [-233.3, 55], [-233.5, 64], [-233.5, 97]];
+const BLOCK = [[-233.5, 118], [-233.5, 131], [-232.4, 140.4], [-227, 145.7], [-218, 146.75], [-182, 146.75], [-173.6, 145.9], [-168, 142.3], [-164.7, 136.4], [-163.6, 129], [-163.6, 64], [-164.6, 54.4], [-168.4, 47.4], [-174.6, 44.0], [-183, 43.25], [-215, 43.25], [-224.6, 43.9], [-231, 47.6], [-233.3, 55], [-233.5, 64], [-233.5, 97]];
+/** The town parks along East 8th where she drives by here. */
+export const clear = pc => Math.abs(pc.x + 163.1) < 1 && pc.z > 45 && pc.z < 145;
 export const SB = { top: 13, near: 6.5, idle: 4, far: 235, long: 130 };
 /** Where they stand: Lulu, coming up to them; Mirel on her feet, her back to the street; at the car. */
 const LU = [-238.5, 103.75], UP = [-238.35, 102.3], RED = [-238.1, 104.9];
@@ -48,7 +50,7 @@ function drives(ctl, dt) {
     const n = N(), c = ctx.car, p = K.at({}); if (n.sb === "in") { const l = n.rail.len - n.rs, v = Math.max(0.35, Math.min(n.rv || 4, l * 0.95 + 0.2)); n.rv = Math.min(4.2, Math.max(2.2, n.rv || c.speed)); n.rs = carOn(n.rail, n.rs, v, ctl, dt); if (n.rs >= n.rail.len - 0.02) { n.sb = "still"; c.vx = c.vz = 0; c.jolt && c.jolt(0, 0.35); cue("park.still", () => { }); } return true; }
     if (n.sb !== "round") { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); c.vx = c.vz = 0; return true; }
     ctl.boost = false; const mine = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; n.idle = mine ? 0 : (n.idle || 0) + dt; n.away = Math.max(n.away || 0, Math.abs(p.z - PK.g) + Math.abs(p.x - PK.lane)); const near = n.away > 60 && by(p); n.near = near;
-    if (n.idle > SB.idle) { if (!n.self) n.self = { rail: new Rail(BLOCK) }; hands(ctl, n.self, p, SB.top - 1.5); if (near && p.z > PK.car - 8) inn(n, p); return true; } n.self = null;
+    if (n.idle > SB.idle) { if (!n.self) n.self = { rail: new Rail(BLOCK) }; const far = n.self.rail.at((n.self.s || 0) + 5 + c.speed, {}), bend = Math.abs(Math.atan2(Math.sin(far.h - p.h), Math.cos(far.h - p.h))); hands(ctl, n.self, p, Math.max(5, SB.top - 1.5 - bend * 7)); n.stuck = c.speed < 0.6 ? (n.stuck || 0) + dt : 0; if (n.stuck > 2.5) { const q = n.self.rail.at((n.self.s || 0) + 1, {}); c.place(wx(q.x, q.z), wz(q.x, q.z), wH(q.h)); n.stuck = 0; } if (near && p.z > PK.car - 8) inn(n, p); return true; } n.self = null;
     const top = near ? SB.near : SB.top; if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
     if (near && (input.pressed.interact || input.pressed.confirm || c.speed < 1)) { input.pressed.interact = false; inn(n, p); } return true;
 }
