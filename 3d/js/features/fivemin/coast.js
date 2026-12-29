@@ -161,7 +161,7 @@ function rebuild() { const w = ctx.world; for (const [k, c] of w.chunks) { c.dis
 /** Before the day's road is built. */
 export function before() {
     if (C) after(); const M = worldMaterials(), w = ctx.world; AZ = null; C = { stuff: std({ side: THREE.DoubleSide }), trees: palms(), folk: new Map(), skip: ["wood", "viaduct"], off: [], was: [M.road.color.clone(), M.road.roughness, M.shoulder.color.clone()] };
-    Object.assign(own, { on: true, shore, biome: plain(), water: water() }); w.reserve(11800, 19420, 0, 9, 9999); C.res = w.reserved[w.reserved.length - 1]; for (const k of C.skip) ctx.landmarks.skip.add(k); C.kb = w.keepBehind; w.keepBehind = 160;
+    Object.assign(own, { on: true, shore, biome: plain(), water: water() }); w.reserve(11800, 19420, 0, 9, 9999); C.res = w.reserved[w.reserved.length - 1]; for (const k of C.skip) ctx.landmarks.skip.add(k); C.kb = w.keepBehind; w.keepBehind = 160; if (ctx.town) ctx.town.wait = true;
     M.road.color.set("#fff2ff").multiplyScalar(1.5); M.road.roughness = 0.66; M.shoulder.color.set("#e8c9a0"); rebuild();
 }
 /** Once the car stands there. */
@@ -193,7 +193,7 @@ export function light(k, shell) {
 }
 export function after() {
     if (!C) return; const M = worldMaterials(), w = ctx.world, c = C; C = null; M.road.color.copy(c.was[0]); M.road.roughness = c.was[1]; M.shoulder.color.copy(c.was[2]); U.uRim.value = 0; for (const h of c.folk.values()) h.g.removeFromParent();
-    if (c.g) { c.g.removeFromParent(); for (const o of c.g.children) { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material) { if (o.material.uniforms && o.material.uniforms.map) o.material.uniforms.map.value.dispose(); o.material.dispose(); } } } const i = w.reserved.indexOf(c.res); if (i >= 0) w.reserved.splice(i, 1); for (const k of c.skip) ctx.landmarks.skip.delete(k); w.keepBehind = c.kb; const sea = own.water; Object.assign(own, { on: false, shore: null, biome: null, water: null }); rebuild(); c.stuff.dispose(); if (sea) sea.dispose(); walked = -1e9;
+    if (c.g) { c.g.removeFromParent(); for (const o of c.g.children) { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material) { if (o.material.uniforms && o.material.uniforms.map) o.material.uniforms.map.value.dispose(); o.material.dispose(); } } } const i = w.reserved.indexOf(c.res); if (i >= 0) w.reserved.splice(i, 1); for (const k of c.skip) ctx.landmarks.skip.delete(k); w.keepBehind = c.kb; if (ctx.town) ctx.town.wait = false; const sea = own.water; Object.assign(own, { on: false, shore: null, biome: null, water: null }); rebuild(); c.stuff.dispose(); if (sea) sea.dispose(); walked = -1e9;
 }
 /** How far the sun stands from where the car points (radians, + = left): the last shot turns to it. */
 export const sunFrom = h => { const a = azimuth(ctx.car.s) - h; return Math.atan2(Math.sin(a), Math.cos(a)); };
