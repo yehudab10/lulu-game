@@ -6,6 +6,7 @@
 //   ["if", "cond", [steps], [else]]   ["while", "cond", [steps], [else]]   talk that stops (→ else) the moment it's no longer true      ["beat", "id"]  on to another beat
 // Each beat is written down as it begins; `from` sets it up out of nothing (a reload, tomorrow), and isn't used when she simply plays on.
 import * as talk from "./talk.js";
+import { scene } from "./voice.js";
 import { mark, S } from "./state.js";
 const GONE = Symbol("gone");
 export class Run {
@@ -14,7 +15,7 @@ export class Run {
         const B = this.ch.beats; let i = Math.max(0, B.findIndex(b => b.id === id)), f = fresh;
         try {
             while (i < B.length && !this.dead) {
-                const b = this.beat = B[i]; mark(this.ch.n, b.id);
+                const b = this.beat = B[i]; mark(this.ch.n, b.id); scene(B, i);
                 if (f || b.cut) await this.stage.setup(b.from || {}); f = false;      // (cut: another day, another place: always from nothing)
                 if (b.enter) await this.stage.act(b.enter, []);
                 const to = await this.steps(b.steps, null);

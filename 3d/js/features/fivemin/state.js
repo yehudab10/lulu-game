@@ -11,6 +11,7 @@ export function borrow() {
         const g = JSON.parse(localStorage.getItem("luluSaveV2") || "null"), d = JSON.parse(localStorage.getItem("lulu3dSave") || "null"), mine = JSON.parse(localStorage.getItem("luluSaveV2:storymode") || "null") || {};
         if (g) { for (const k of ["luluHair", "luluHairStyle", "selectedSkin"]) if (g[k] != null) mine[k] = g[k]; localStorage.setItem("luluSaveV2:storymode", JSON.stringify(mine)); }
         if (d && d.settings) for (const k of Object.keys(d.settings)) save3d.settings[k] = d.settings[k];
+        if (d && d.sound === false) save3d.sound = false;      // (whoever keeps the game quiet doesn't want the story loud)
         if (d && d.f && d.f.clothes && save3d.f) save3d.f.clothes = JSON.parse(JSON.stringify(d.f.clothes));
     } catch (e) { console.warn("[story] borrow", e); }
 }

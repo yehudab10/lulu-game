@@ -1,0 +1,23 @@
+// features/fivemin/voices.js — MADE BY docs/story/sound/make/five-voice.py, don't edit: which lines have a recording. key: [what its words are remembered by (spoken.js › mark), seconds]
+export const VOICES = {
+    okay: ["1awbk99", 2.65],
+    walking: ["1cu8r47", 1.28],
+    inthis: ["11ko119", 2.66],
+    dropit: ["1jfdsw4", 3.0],
+    dry: ["1j3cd9k", 2.84],
+    whomade: ["yulg1g", 2.0],
+    mybubbe: ["191as36", 2.85],
+    stitch: ["1b8jpbq", 3.36],
+    whatbox: ["1hkcfsj", 1.15],
+    bulb: ["qyadrn", 4.45],
+    garage: ["1w2q0lk", 0.93],
+    stuff: ["1bky1lj", 3.88],
+    brake: ["vrxxxk", 2.74],
+    braking: ["1ogh403", 0.73],
+    init: ["oo0sl", 2.43],
+    justgot: ["1i2ep1d", 1.2],
+    checkagain: ["en807f", 0.98],
+    sticks: ["196pr3v", 3.44],
+    whenwhat: ["b7xf97", 1.05],
+    watchroad: ["1sl0beh", 2.45],
+};
