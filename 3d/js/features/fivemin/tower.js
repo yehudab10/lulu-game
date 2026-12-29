@@ -125,8 +125,8 @@ function rope(dt, Pr) {
     T.ears.update(dt, { vx: T.vx, win: T.winK, ember: T.ember, dark: S.dark }); T.ex = ax; S.wind = wind; const lit = T.lit > 0 ? (T.lit -= dt, Math.min(1, T.lit * 1.6) * (0.86 + 0.14 * Math.sin(T.t * 41))) : 0; { const g = T.bulb.getObjectByName("glass").material; g.emissive.set("#fff0c4"); g.emissiveIntensity = 0.05 + lit * 1.5 + S.flash * 0.25; g.opacity = 0.42 + lit * 0.55; const w = T.bulb.getObjectByName("wire").material; w.emissive.set("#ffcf70"); w.emissiveIntensity = lit * 8 + S.dark * T.ember * 6; T.glow.intensity = lit * 46 + S.dark * T.ember * 6.5; T.glow.color.set(lit > 0.02 ? "#fff1cf" : "#ff9a4d"); if (!lit && S.dark > 0.1) { g.emissive.set("#ff8a3a"); g.emissiveIntensity = S.dark * T.ember * 0.2; } }
     // where the rope's end is
     const len = DIM.pivot - 0.3 - (T.y + T.HK), l2 = len + T.HK, tz = Math.sin(T.t * 0.8) * 0.018 + ax * -1, tx = Math.asin(clamp(T.sx / l2, -0.5, 0.5)); _a.set(Math.sin(tx), -Math.cos(tx) * Math.cos(tz), Math.sin(tz) * Math.cos(tx)); const pv = _b.set(DIM.px, DIM.pivot - 0.3, 0), g = T.rig; g.position.copy(pv).addScaledVector(_a, l2);
-    T.wantYaw = T.kick > 0 || T.gust && T.gust.t > ROPE.warn * 0.7 && gap < 2.2 ? -1.35 : sw && sw.t > 0.6 && sw.t < 7.6 ? 0.75 : T.winK > 0.4 ? -0.95 : 0.12 + Math.sin(T.t * 0.5) * 0.12; T.yaw += (T.wantYaw - T.yaw) * (1 - Math.exp(-dt * (T.gust ? 4.5 : 2.2))); g.quaternion.setFromUnitVectors(UP, _c.copy(_a).negate()).multiply(_q.setFromAxisAngle(UP, T.yaw));
-    const hook = _c.copy(pv).addScaledVector(_a, len); T.line.position.copy(pv).add(hook).multiplyScalar(0.5); T.line.scale.y = len; T.line.quaternion.setFromUnitVectors(UP, _a); { const e = 5 + T.y * 0.1, by = g.position; T.tail.position.set((DIM.px + by.x) / 2 - 0.34, (DIM.pivot + by.y - e) / 2, by.z * 0.5 + 0.1); T.tail.scale.y = DIM.pivot - by.y + e; T.tail.quaternion.setFromUnitVectors(UP, _a.set((DIM.px - by.x) * 0.5, DIM.pivot - by.y + e, -by.z).normalize()); T.tail.visible = !sw; }
+    T.wantYaw = T.kick > 0 || T.gust && T.gust.t > ROPE.warn * 0.7 && gap < 2.2 ? -1.0 : sw && sw.t > 0.6 && sw.t < 7.6 ? 0.75 : T.winK > 0.4 ? -0.95 : 0.12 + Math.sin(T.t * 0.5) * 0.12; T.yaw += (T.wantYaw - T.yaw) * (1 - Math.exp(-dt * (T.gust ? 4.5 : 2.2))); g.quaternion.setFromUnitVectors(UP, _c.copy(_a).negate()).multiply(_q.setFromAxisAngle(UP, T.yaw));
+    const hook = _c.copy(pv).addScaledVector(_a, len); T.line.position.copy(pv).add(hook).multiplyScalar(0.5); T.line.scale.y = len; T.line.quaternion.setFromUnitVectors(UP, _a); { const e = 5 + T.y * 0.1, h = g.localToWorld(_b.set(HAUL[0], 0.7, HAUL[1])), tx = DIM.px - 0.06, ty = DIM.pivot - 0.2, d = _a.set(tx - h.x, ty - h.y, -h.z).normalize(), l = (ty - h.y) / d.y + e; T.tail.scale.y = l; T.tail.position.set(tx, ty, 0).addScaledVector(d, -l / 2); T.tail.quaternion.setFromUnitVectors(UP, d); T.tail.visible = !sw; }
     S.U.uGlow.value.set(g.position.x, g.position.y + 1.2, g.position.z, lit * 2.2);
     arms(dt, hook, lean); bird(dt); // ── the lens ──
     const c = T.set.camera, t9 = tall(), X = g.position.x, Y = g.position.y; if (T.intro > 0) { const k = 1 - T.intro / 3.4; lens(t9 ? 9.4 : 10.4, 1.5 + k * 1.2, t9 ? 14.5 : 12.5, t9 ? 2.9 : 1.6, t9 ? 12.4 : 11.2, 0, t9 ? 74 : 62, dt, 30); }
@@ -136,14 +136,18 @@ function rope(dt, Pr) {
     if (!T.did.swing) T.y = Math.min(T.y, ROPE.swing + 0.6); if (T.y >= ROPE.top && !T.end) { T.end = 1; S.strike(60, -200, 0.5); fade(1, 0.35, "#eaf0ff").then(() => { facts().up = 1; if (T) { ropeOut(); lampIn(false); fade(0, 0.9, "#eaf0ff"); } }); }
 }
 const ropeOut = () => { T.rig.removeFromParent(); T.line.removeFromParent(); T.tail.removeFromParent(); T.S.windZ = 0; T.S.dark = 0; T.S.calm = 1; if (T.bird) { T.bird.obj.removeFromParent(); T.bird = null; } T.S.U.uGlow.value.w = 0; T.roll = 0; T.snap = true; };
-/** One arm goes up the rope and pulls it down past her, the other holds the bulb; feet out when the wall comes. */
+/** Hand over hand: the hauling rope hangs in front of her, one hand goes up it and pulls it down past her lap while the other holds on. When she rests, one hand is on the bulb. Feet out when the wall comes. */
 function arms(dt, hook, lean) {
-    const p = T.lulu, o = p.obj, up = T.rig.localToWorld(_a.set(-0.12, 1.55, 0.18)), kick = T.wantYaw < -1.2; T.armL = Math.max(0, T.armL - dt / 0.5); T.armR = Math.max(0, T.armR - dt / 0.5); o.rotation.z = lerp(o.rotation.z, (T.gust ? -lean * 0.3 : 0), 0.12); o.rotation.x = lerp(o.rotation.x, kick ? -0.22 : (T.armL + T.armR) * 0.14, 0.2); p.pose(kick ? "kick" : "sit", 0.22); p.update(dt, { sit: true, mood: T.gust || T.swing ? "scared" : T.idle < 1 ? "strain" : "calm", wind: [-2 - T.S.wind * 9, 0, 1 - T.S.windZ * 9] });
-    const pt = (k, l) => { const e = 1 - k; T.rig.localToWorld(_b.set(l ? 0.02 : -0.2, 1.62 - ease(Math.min(1, e * 1.25)) * 0.85, 0.3)); }; const reach = (left, w, v) => { p.hand = { x: v.x, y: v.y, z: v.z, w, left }; p.reachOut(); };
-    // (seen from the front her right arm is on the left)
-    const rest = T.last <= 0; if (T.armL > 0) { pt(T.armL, false); reach(false, 1, _b); } else if (!rest || T.armR <= 0) { T.rig.localToWorld(_b.set(-0.14, 1.35, 0.26)); reach(false, 0.96, _b); }
-    if (T.armR > 0) { pt(T.armR, true); reach(true, 1, _b); } else { T.rig.localToWorld(_b.set(0.4, 0.95, 0.42)); reach(true, 0.92, _b); } p.hand = null;
+    const p = T.lulu, o = p.obj, kick = T.wantYaw < -0.98; T.armL = Math.max(0, T.armL - dt / 0.5); T.armR = Math.max(0, T.armR - dt / 0.5); const heave = Math.max(T.armL, T.armR);
+    o.rotation.z = lerp(o.rotation.z, (T.gust ? -lean * 0.3 : 0), 0.12); o.rotation.x = lerp(o.rotation.x, kick ? -0.22 : heave * 0.16, 0.2); o.rotation.y = lerp(o.rotation.y, kick ? -0.45 : 0, 0.15);
+    p.pose(kick ? "kick" : "sit", 0.22); p.update(dt, { sit: true, mood: T.gust || T.swing ? "scared" : T.kick > 0 ? "strain" : "calm", wind: [-2 - T.S.wind * 9, 0, 1 - T.S.windZ * 9] });
+    const hold = (left, x, y, z) => { T.rig.localToWorld(_b.set(x, y, z)); p.hand = { x: _b.x, y: _b.y, z: _b.z, w: 1, left }; p.reachOut(); }, grip = (left, y) => hold(left, HAUL[0] + (left ? 0.02 : -0.02), y, HAUL[1]), way = k => 1.10 - ease(Math.min(1, (1 - k) * 1.3)) * 0.82;
+    // (side −1 is her right hand: one sees her from the front)
+    T.hold = lerp(T.hold == null ? 0 : T.hold, T.idle > 1.6 && !T.gust && !T.swing && !kick ? 1 : 0, 1 - Math.exp(-dt * 5));
+    if (T.swing) { hold(false, -0.47, 0.85, 0.26); hold(true, 0.1, 0.62, 0.3); p.hand = null; return; }      // (out there: the sling, and the bulb)
+    grip(false, T.armL > 0 ? way(T.armL) : 0.62); if (T.hold > 0.5) hold(true, 0.1, 0.72, 0.24); else grip(true, T.armR > 0 ? way(T.armR) : 0.44); p.hand = null;
 }
+const HAUL = [-0.51, 0.45];      // where the hauling rope passes her, in the crate's own metres
 /** Long, short, short, from the car down there. */
 function horn() { T.ears.horn(); }
 
