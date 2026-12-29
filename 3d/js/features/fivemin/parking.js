@@ -89,6 +89,8 @@ export function settle() {
 /** The town measures from the middle of the boulevard, and out here on the side road the wheels threw up dust as if on a field: while she's here it counts as a street. → puts it back */
 function paved() { const r = ctx.world.road, was = r.nearest, own = Object.prototype.hasOwnProperty.call(r, "nearest"); r.nearest = function (x, z, h, out) { const o = was.call(this, x, z, h, out), p = toLocal(x, z, {}); if (Math.abs(p.x - PK.lane) < 3.4) o.d = p.x - PK.lane; return o; }; return () => { if (own) r.nearest = was; else delete r.nearest; }; }
 /** The town's own parked cars along here: folded away, and put back when she leaves (puddle.js does the same). */
+/** These too, from now on (until this street is put away). */
+export function clear(more) { T.gone.push(...cleared(T.town, more)); }
 function cleared(town, more) { const out = []; for (const pc of town.pcars || []) { if (!(Math.abs(pc.x - PK.house) < 1.6 && pc.z > -62 && pc.z < 262 || more && more(pc)) || pc.gone || pc.live) continue; pc.gone = true; hideTagged(pc.tag, true); for (const c of pc.cols) c.off = true; out.push(pc); } return out; }
 /** Nobody on a bicycle between the rows, nobody standing where the bench is. */
 function quiet() { const L = D().LIFE; for (const b of L.bikes) b.obj.visible = false; for (const p of L.people) { const q = toLocal(p.p.obj.position.x, p.p.obj.position.z, _n); if (q.x < -229 && q.x > -262 && q.z > -70) p.p.obj.visible = false; } }
