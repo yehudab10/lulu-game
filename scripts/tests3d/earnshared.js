@@ -78,11 +78,13 @@ async function body(t, pages) {
   t.check("B sees the person waving for A's ride (a puppet where A sees them)", seen && !!near && Math.hypot(near.x - w.x, near.z - w.z) < 4, JSON.stringify({ near, w }));
   if (process.argv.includes("--shots")) { try { await B.page.screenshot({ path: require("path").join(__dirname, "../../smoke-shots/3d-earnshared-B.png") }); } catch (e) { } }
   // A picks them up → nothing left to show
+  // (B may have rolled over a coin of the road itself while she was put there: what counts is what A's ride brings her)
+  const had = await B.game(`L3.wallet.coins`);
   await g(`(ctx.car.place(${w.x} + 1.5, ${w.z} + 1.5, ctx.car.h), ctx.car.vx = ctx.car.vz = 0, true)`);
   await A.frames(6);
   t.check("A: they're in A's car", !!(await g(`ctx.earnRides.ride`)));
   t.check("B: …and the puppet's gone", await B.until(`!(ctx.mp.encDebug() || []).some(e => /^earn_rider/.test(e.kind))`, "B: puppet gone", 30000));
-  t.check("B earned nothing from A's ride", (await B.game(`L3.wallet.coins`)) === 0);
+  t.check("B earned nothing from A's ride", (await B.game(`L3.wallet.coins`)) === had);
 
   // ON FOOT (main 1be015ce: d.ec goes out while she walks): a lost wallet on the pavement A is walking to
   await g(`(ctx.car.vx = ctx.car.vz = 0, ctx.foot.start("parked", { noIntro: true }), true)`);

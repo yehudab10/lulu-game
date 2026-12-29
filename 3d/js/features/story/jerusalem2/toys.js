@@ -14,5 +14,7 @@ export const toys = {
         });
         f.walks = false; f.pace = 0; p.drop();
     },
+    /** Yose's grasshopper */ hopper: () => import("../play/hopper.js").then(m => m.playHopper),
+    /** Shimon across the street */ wave: () => import("../play/wave.js").then(m => m.playWave),
     /** the afternoon, with all of them in it */ home: () => import("../play/home.js").then(m => (G, b, X) => m.playHome(G, b, X, toys)),
 };

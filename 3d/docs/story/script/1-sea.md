@@ -76,7 +76,21 @@
 
 ## The opening's clock
 
-Built in rough form (`sea/rise.js`, `sea/front.js`). It begins 27 seconds after the scene does, whatever anybody does; the player can neither bring it on nor hold it up. T is its clock, in seconds: **-8** it begins, 90 m out, where the first heads are · **6** it reaches the family (somebody at the knees: 8, on the beach: 9) · **12.5** the ground is bare · **23** the first wall stands, 24 m high · **18 – 40** the higher water behind it rises · **24 – 36** the light of the fire comes along the walls, and the eye goes round the family · **48** on to the walls. These times are not final: the sound is fitted to them after the polish.
+Built in rough form (`sea/rise.js`, `sea/front.js`). It begins 27 seconds after the scene does, whatever anybody does; the player can neither bring it on nor hold it up. T is its clock, in seconds: **-8** it begins, 70 m out, where the first heads are: a line of light on the sea · **6** it reaches the family (somebody at the knees: 8, on the beach: 9) · **10** the ground is bare · **24** the first wall stands, 24 m high · **18 – 40** the higher water behind it rises · **24 – 36** the light of the fire comes along the walls, and the eye goes round the family · **48** on to the walls. It has to read as opening, not as a flood: the water sinks along one line, draws back from it to the left and to the right, and stands up only where it has gone; no crest falls toward them, and none rolls over before it stands. The eye looks along the way, a little above the heads, and comes down among them as the water goes. These times are not final: the sound is fitted to them after the polish.
+
+### Where it rests (parked 2026-12-28), and what comes next
+
+The opening is a clean rough form: the course, the clock and the dividing stand; the polish has not begun. What was tried for the dividing: at the height of the water, the eye straight along the way, only the outer side is seen, one long ridge, and that reads as a wave that comes at them (the way bends to the right, and an upright phone sees a narrow strip). What helped: the eye about 4 m up behind the family and a little wider, the crack widening from a point, foam that is drawn away from it to both sides, crests that lean back and get their lip late. Still weak there: far out (T -8 to -2) it is only a line of light, no stars that break on it; the right side is seen from behind, as a dark slope, so the two sides are not alike; a small dark notch where the slope on the right meets the lying water (T 5 – 8); the starlight on the wet ground inside the crack hardly shows far off.
+
+In this order:
+
+1. T 28 – 34, looking back at the faces: the end of the wall over the beach is a hard, straight wedge with a white edge, and the beach is as turquoise as water.
+2. The top lost in the dark: the higher water behind the first wall is hardly seen.
+3. The white lip is a very even roll while the wall is still low.
+4. Hard-edged patches of foam in the water that runs off (T 7 – 8).
+5. T 24 – 28: people stand in front of one another, and the eye goes round fast (most of all when she was still at the knees: at 27 somebody's head fills a third of the picture).
+6. The cut to `walls`: nearly the same picture twice, with the eye a little higher and the family gone from beside her, so it looks like a jump. Either let the opening end on another picture (up, into the dark), or begin `walls` where the opening stops.
+7. Then the final times for the sound (`heard.js`, `SCORE`), then `dark` and the morning.
 
 ## Looking back, under the sea
 

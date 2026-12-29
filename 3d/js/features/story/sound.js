@@ -66,7 +66,7 @@ export const sound = {
     },
     // ── a scene's own sounds: only this scene's are kept (decoded a second is 128 KB). alias: { tk: "stone-falls", rasp: ["drill-1", "drill-3"] } = what is played for a built-in name when it is there ──
     scene(names) { const N = new Set((names || []).flatMap(k => (Array.isArray(AL[k]) ? AL[k] : k)));          /* (several takes of one name: chapter.sounds) */ for (const k of [...own]) if (!N.has(k)) { files.delete(k); own.delete(k); } return [...N].filter(k => !own.has(k)); },
-    async own(name, ab) { own.add(name); if (ab) await this.decode(name, ab); if (!own.has(name)) files.delete(name); }, alias(map) { AL = map || {}; },
+    async own(name, ab) { own.add(name); if (ab) await this.decode(name, ab); if (!own.has(name)) files.delete(name); }, alias(map) { AL = map || {}; }, has: name => own.has(name), /** some of a scene's sounds go before it ends (play/heard.js › pantry) */ drop(names) { for (const k of names) if (own.delete(k)) files.delete(k); },
     voicesOn(v) { talks = v; if (!v) this.speak(null); },
     /** The end of a map: its bed and its files go. music = true: the same chapter goes on in another look, and its music with it. */
     clear(music = false) { this.voices(null); own.clear(); AL = {}; for (const k of [...LAY.keys()]) this.layer(k, null); this.bed("", null, 0.3); this._want = null; if (!music) { tune = tuneAB = null; if (MU) MU.end(); } files.clear(); },
