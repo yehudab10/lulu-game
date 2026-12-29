@@ -154,7 +154,7 @@ def shade(meshes, groups, rays=110, far=.32, also=()):
                 m.occ[i] = 1 - s / rays; m.vis[i] = free
         for with_ in also:
             tr = BVHTree.FromPolygons(V.tolist(), T[np.isin(P, list(with_))].tolist())
-            for i in np.nonzero(np.isin(part.astype(str), ["all"]) & (m.vis <= 1))[0]:
+            for i in np.nonzero(np.isin(part.astype(str), list(with_)) & (m.vis <= 1))[0]:
                 n = m.N[i]; a = nrm(np.cross(n, [0, 1, 0] if abs(n[1]) < .9 else [1, 0, 0])); b = np.cross(n, a); q = m.V[i] + n * .004; m.vis[i] = sum(tr.ray_cast(q, a * d[0] + b * d[1] + n * d[2], 2.)[3] is None for d in D)
         a = np.clip(1 - (1 - m.occ) * 1.12 * m.AO, .12, 1)[:, None]; sky = (.86 + .14 * S(-1, .5, m.N[:, 1]))[:, None]; m.K = np.clip(m.K * a ** np.array([.78, 1.02, 1.0]) * (1 - (1 - sky) * m.AO[:, None]), 0, 1)
 

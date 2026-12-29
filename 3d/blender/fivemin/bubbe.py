@@ -7,7 +7,7 @@ HC = np.array([0, 1.145, .030]); MY = -.092
 
 def head():
     c = HC; e = lambda x, y, z, a, b, d, k=.03: ("e", c + [x, y, z], (a, b, d), k)
-    return Head([e(0, .016, -.004, .186, .182, .176), e(0, -.070, .030, .150, .108, .134, .07), e(.090, -.052, .078, .074, .058, .066, .05), e(-.090, -.052, .078, .074, .058, .066, .05), e(0, -.150, .092, .050, .034, .042, .07), e(0, -.176, .050, .092, .040, .070, .07),
+    return Head([e(0, .016, -.004, .186, .182, .176), e(0, -.070, .030, .150, .108, .134, .07), e(.090, -.052, .078, .074, .058, .066, .05), e(-.090, -.052, .078, .074, .058, .066, .05), e(0, -.150, .092, .050, .034, .042, .07), e(0, -.176, .050, .092, .044, .070, .11),
                  e(0, -.036, .184, .027, .0235, .025, .022), e(.021, -.041, .172, .0145, .0125, .015, .012), e(-.021, -.041, .172, .0145, .0125, .015, .012)])
 def face(m):
     H = head(); F = Face(H, HC, SKIN, m); F.cheek = (.092, -.050, MY)
@@ -52,15 +52,16 @@ def ears(m):
         o = HC + [g * .204, -.058, .016]; V, T = ball(o, (.0095, .0155, .0155), 8, 5); m.add(V, T, "#f0bc45", w, "all", .3, kind=GOLD); V, T = ball(o + [g * .008, 0, .002], .0065, 6, 4); m.add(V, T, "#d5142c", w, "all", .2, kind=GLOSS)
         V, T = tube([o + [g * .003, -.012, 0], o + [g * .004, -.024, 0]], .0032, 5); m.add(V, T, "#f0bc45", w, "all", .3, kind=GOLD); V, T = ball(o + [g * .004, -.042, 0], (.0125, .0195, .0125), 8, 6, warp=lambda p: p * np.stack([1 - .35 * (p[..., 1] / .0195), np.ones_like(p[..., 1]), 1 - .35 * (p[..., 1] / .0195)], -1)); m.add(V, T, "#d5142c", w, "all", .2, kind=GLOSS)
 ROWS = [(.215, .236, .222, .220, -.006, .014), (.226, .240, .226, .224, -.006, .015), (.32, .232, .222, .220, -.004, .010), (.42, .228, .224, .216, -.002, .005), (.52, .226, .230, .210, .000, .002), (.60, .220, .226, .202, .000, 0), (.67, .206, .208, .188, -.002, 0), (.74, .196, .200, .176, -.004, 0), (.80, .194, .204, .168, -.004, 0), (.86, .180, .178, .156, -.006, 0), (.905, .152, .128, .132, -.006, 0), (.935, .106, .086, .096, -.002, 0), (.955, .074, .062, .068, .002, 0)]
+ROWS = ROWS[:2] + [(y,) + tuple(float(np.interp(y, [q[0] for q in ROWS], [q[i] for q in ROWS])) for i in range(1, 6)) for y in (.262, .30, .34, .385)] + ROWS[3:]          # (close together where it bends over her knees)
 def house(m):
     tw = torsow(J); n = 26; fo = (6, .9); robe = lambda v, k: ROBE * (.88 + .14 * S(.2, .9, v[:, 1]))[:, None]; V, T = fix(*grid(shell(ROWS, n, fo))); m.add(V, T, robe, tw, "house", kind=FLOWERS); s = surfof(ROWS, fo)
     V, T = fix(*grid(shell([(.215, .236, .222, .220, -.006, .014), (.217, .220, .206, .204, -.006, .014), (.33, .205, .196, .194, -.004, .01)], n, fo))); m.add(V, T[:, ::-1], ROBE * .45, tw, "house")
-    sleeves(m, J, robe, [.060, .072, .066, .062, .066, .068], "indoors", to=.70, n=16, cuff=(.030, .008, C("#ecd9ee")), kind=FLOWERS, ck2=PLAIN, lining="#57336f")
+    sleeves(m, J, robe, [.060, .072, .066, .062, .066, .068], "indoors", to=.70, n=13, cuff=(.030, .008, C("#ecd9ee")), kind=FLOWERS, ck2=PLAIN, lining="#57336f")
     # a white collar with round ends
     for g in (1, -1): P = [[(lambda r, y, a: np.array([math.sin(a) * r * 1.12, y, .0 + math.cos(a) * r]))(r, y - .020 * S(1.2, 0, a), g * a) for r, y in ((.062, .955), (.074, .972), (.104, .950), (.118, .930))] for a in (.10, .35, .8, 1.4, 2.0, 2.6, math.pi)]; V, T = fix(*grid(P, False), (0, .90, 0)); m.add(V, T, "#f3e6f2", {"chest": .8, "neck": .2}, "indoors")
     # the apron: a bib, a skirt with a ruffle, a pocket, a bow behind
-    ys = [.262, .34, .42, .50, .58, .655]; sheet(m, s, ys, [[a * (1.02 - .10 * i / 5) for a in (-1.12, -.8, -.4, 0, .4, .8, 1.12)] for i in range(6)], .016, lambda v, k: APRON * (.93 + .09 * S(.2, .8, v[:, 1]))[:, None], tw, "apron")
-    a = np.linspace(-1.16, 1.16, 27); P = [[s(y, q, o + .009 * math.cos(i * math.pi) * k) for i, q in enumerate(a)] for y, o, k in ((.268, .015, .1), (.246, .020, .6), (.222, .026, 1.0))]; V, T = fix(*grid(P, False), (0, .3, -.1)); m.add(V, T, lambda v, k: C("#fffaf0") * .98, tw, "apron", .8)
+    ys = [.262, .30, .34, .385, .42, .52, .60, .655]; sheet(m, s, ys, [[a * (1.02 - .10 * i / 7) for a in (-1.12, -.8, -.4, 0, .4, .8, 1.12)] for i in range(8)], .021, lambda v, k: APRON * (.93 + .09 * S(.2, .8, v[:, 1]))[:, None], tw, "apron")
+    a = np.linspace(-1.16, 1.16, 27); P = [[s(y, q, o + .009 * math.cos(i * math.pi) * k) for i, q in enumerate(a)] for y, o, k in ((.268, .020, .1), (.246, .020, .6), (.222, .026, 1.0))]; V, T = fix(*grid(P, False), (0, .3, -.1)); m.add(V, T, lambda v, k: C("#fffaf0") * .98, tw, "apron", .8)
     sheet(m, s, [.645, .72, .80, .862], [[-.86, -.4, 0, .4, .86], [-.74, -.36, 0, .36, .74], [-.62, -.3, 0, .3, .62], [-.56, -.28, 0, .28, .56]], .015, APRON, tw, "apron")
     q = np.linspace(-math.pi, math.pi, 25)[:-1]; P = [[s(y, z, o) for z in q] for y, o in ((.625, .008), (.628, .021), (.662, .021), (.666, .008))]; V, T = fix(*grid(P), (0, .645, 0)); m.add(V, T, C("#d8577c"), tw, "apron", .8)
     sheet(m, s, [.42, .46, .515, .522], [-.36, -.18, 0, .18, .36], .029, C("#fffaf0") * .97, tw, "apron")

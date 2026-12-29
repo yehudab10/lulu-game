@@ -50,7 +50,7 @@ class Face:
             mv = {"lookX": ir(look[0], 0), "lookY": ir(0, look[1])}; s.flat(*ir(0, 0), np.array(cr), True, mv, ao=0, kind=EYE)
             for (sx, sy, sr) in ((-.34, .36, .30), (.34, -.40, .13)):
                 q8 = np.arange(9) * 2 * math.pi / 9
-                def sh(dx, dy): return [loc(g * (r[0] * sx + np.cos(q8) * r[0] * sr * k + dx), r[1] * sy + np.sin(q8) * r[1] * sr * k + dy) for k in (0., 1.)], .0052 + bulge
+                def sh(dx, dy): return [loc(g * (r[0] * sx + np.cos(q8) * r[0] * sr * k + dx), r[1] * sy + np.sin(q8) * r[1] * sr * k + dy) for k in (0., 1.)], .0050 + float(bul(g * r[0] * sx + dx, r[1] * sy + dy))
                 s.flat(*sh(0, 0), "#ffffff", True, {"lookX": sh(look[0], 0), "lookY": sh(0, look[1])}, ao=0, kind=SHINE)
             q = np.linspace(-1, 1, n); cv = (1 - np.abs(q) ** 2.2) ** (1 / 2.2); X_ = q * w * 1.08; ks = np.array([0, .16, .4, .7, 1.])
             tl_ = {"": 0 * q, "sad": slant * h * (.10 * S(-.1, -1, q) - .34 * S(-.3, 1, q)), "mad": slant * h * (-.34 * S(.3, -1, q) + .05 * S(.1, 1, q))}          # (sad: the outer corner of the lid sinks; cross: the inner one)
