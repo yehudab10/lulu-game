@@ -1,0 +1,45 @@
+{
+ "spell": {
+  "Mirel": "Mearil",
+  "Ganz": "Gonts",
+  "Leibish": "Laybish",
+  "Ettie": "Etty"
+ },
+ "line": {
+  "bagel": {
+   "said": "It's a bagel, Lulu!"
+  },
+  "itslulu": {
+   "said": "It's Lulu! Go back to sleep!"
+  },
+  "ganzchick": {
+   "said": "She says, \"The chicken's dry.\" To me! In the dress!"
+  },
+  "says1962": {
+   "said": "It says nineteen sixty-two on it. Everything says nineteen sixty-two."
+  },
+  "ow": {
+   "said": "Ow! Ow! I have it. Ow!"
+  },
+  "inthis": {
+   "said": "In this? I just have to drop something off first."
+  },
+  "thebulb": {
+   "said": "That's the bulb?"
+  },
+  "inthere": {
+   "said": "They have one in there?"
+  },
+  "push": {
+   "file": "push.flac",
+   "lu": -20
+  },
+  "around": {
+   "file": "around.flac",
+   "lu": -20
+  },
+  "catchit": {
+   "file": "catchit.flac"
+  }
+ }
+}

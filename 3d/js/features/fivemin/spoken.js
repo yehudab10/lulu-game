@@ -1,0 +1,22 @@
+// features/fivemin/spoken.js — WHICH RECORDING BELONGS TO WHICH LINE, and what's said in which scene. Only sums and lists: the game (voice.js), the test and the script that makes the recordings
+// (docs/story/sound/make/five-lines.mjs) all ask here, so they can't mean different things.
+import { SAY } from "./lines.js";
+// ── which recording ──
+/** What a line's words are remembered by (five-voice.py takes it from here) */
+export const mark = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+/** A line with a number in it has a recording for each: missed-0 … missed-8 */
+export const COUNTS = { missed: 8 };
+export const keyOf = (id, n = 0) => (id in COUNTS ? `${id}-${Math.min(COUNTS[id], n)}` : id);
+/** Everything that is spoken: [{ key, who, text }]. Not the moving lips. */
+export const spoken = () => Object.entries(SAY).flatMap(([id, l]) => (l[2] === "mute" ? [] : id in COUNTS ? Array.from({ length: COUNTS[id] + 1 }, (_, n) => ({ key: keyOf(id, n), id, who: l[0], text: l[1](n) })) : [{ key: id, id, who: l[0], text: l[1] }]));
+
+// ── which of them now: the scene she's in and the two after it ──
+/** What people say in a scene without its being one of its steps (the scene's own file says it). scripts/tests3d/fivevoice.js: nobody is forgotten */
+export const ALSO = {
+    nice: ["pressgas", "longway", "swimming", "notroad"], dish: ["catchit"], window: ["imawhere", "imabulb", "imarest", "frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"], street: ["frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"],
+    garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree"], alone: ["tree"], climb: ["hello", "inthere"], bulb: ["push"], round: ["around"],
+};
+const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
+/** The lines of a beat, by their ids */
+export const linesOf = b => [...walk(b.steps || [], new Set(ALSO[b.id] || []))];
+export const keysOf = id => (id in COUNTS ? Array.from({ length: COUNTS[id] + 1 }, (_, n) => `${id}-${n}`) : [id]);

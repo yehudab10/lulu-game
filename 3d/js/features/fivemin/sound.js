@@ -289,7 +289,7 @@ export function parkway() {
         const v = clamp((S.v || 0) / 13), row = clamp(S.row || 0); if (S.still > 0.5) who = "bench"; else if (who === "bench" || (S.v || 0) > 0.6) who = "car"; if (who === "car") far += (S.v || 0) * dt; if (rub > 0) rub -= dt;
         const car = who === "car" ? 1 : 0, bench = who === "bench" ? 1 : 0, roof = bench ? 0 : 1 - clamp((far - 1) / 3), out = car * (1 - roof), tc = 0.35;
         M.to("rain-canopy", roof, { tc, wide: 1 }); M.to("rain-ground", 0.35 * roof + 0.42 * out * mix(1, 0.7, row), { tc, wide: 1, hz: mix(9000, 14000, out) }); M.to("rain-her", 0.75 * out, { tc }); M.to("rain-bench", bench + 0.4 * out * row, { tc, wide: 1 });
-        M.to("tires-wet", car * v * (0.25 + 0.45 * v), { tc: 0.15, rate: mix(0.72, 1.12, v) }); M.to("wipers", 0.6 * out, { tc: 0.3 }); M.to("lamp-hum", 0.4 * bench, { tc: 1.2, pan: 0.15 }); M.to("polish", rub > 0 && rub < 17 ? clamp(rub / 4) : 0, { tc: 0.3 });
+        M.to("tires-wet", car * v * (0.25 + 0.45 * v), { tc: 0.15, rate: mix(0.72, 1.12, v) }); M.to("wipers", 0.26 * out, { tc: 0.3 }); M.to("lamp-hum", 0.4 * bench, { tc: 1.2, pan: 0.15 }); M.to("polish", rub > 0 && rub < 17 ? clamp(rub / 4) : 0, { tc: 0.3 });
     };
     return {
         M, at() { /* only one place */ },
