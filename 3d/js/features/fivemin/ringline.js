@@ -16,7 +16,7 @@ export const COUNT = GROUPS.reduce((s, g) => s + g.n, 0);
 /** The windows over the stores: the middle of each house front; three windows each. */
 const NORTH = [104.2, 67.2, 23.2, -15.1, -25.9, -36, -46, -56, -205.8, -196], SOUTH = [123.3, 113.2, 103.2, 67.2, 23.2, -14, -25.1, -35.2, -46, -56.1, -185, -195.1];
 /** The first few, from the front, and how tall they are. */
-const FIRST = [["knee", 0, 0.98], ["bride", 0, 1.02], ["guest", 3, 1.07], ["guest", 6, 0.93], ["cousin", 0, 1.0], ["guest", 9, 0.90], ["aunt", 0, 1.05], ["guest", 1, 0.97]];
+const FIRST = [["knee", 0, 0.98], ["bride", 0, 1.02], ["guest", 3], ["guest", 6], ["cousin", 0], ["guest", 9], ["aunt", 0, 1.05], ["guest", 1]];
 export const need = () => FOLK.ready("bride", "aunt", "knee", "guest", "gent");
 
 export class Line {
@@ -25,7 +25,7 @@ export class Line {
         Object.assign(this, { women, root, part, gap, wave, waves: [], asked: [], t: 0, lit: 0, windows: [] }); this.me = { x: 0, y: 0, z: 0, h: 0, hop: 0, up: 0, on: 1 }; let k = 0; this.all = [];
         const one = (o = {}) => { const d = { k: k++, q: 0, on: 0, x: 0, y: 0, z: 0, h: 0, hop: 0, up: 0, v: 0, t: 9, ...o }; this.all.push(d); return d; };
         this.order = Array.from({ length: Math.max(faces + 2, Math.round(first * part)) }, (_, i) => one({ q: i, in: true })); this.start = this.order.slice();
-        (mirel ? [["mirel", 0, 1], ...FIRST.slice(0, faces - 1)] : FIRST.slice(0, faces)).forEach(([who, i, size], j) => { const f = who === "guest" ? FOLK.guest(i) : FOLK[who](); f.obj.scale.setScalar(size); if (j > 2) f.every = 2; f.feel("laugh"); f.pose("chain", 0); root.add(f.obj); this.order[j].folk = f; this.order[j].name = who; }); this.faces = faces;
+        (mirel ? [["mirel", 0, 1], ...FIRST.slice(0, faces - 1)] : FIRST.slice(0, faces)).forEach(([who, i, size], j) => { const f = who === "guest" ? FOLK.guest(i) : FOLK[who](); if (who !== "guest" && who !== "cousin") f.obj.scale.setScalar(size); if (j > 2) f.every = 2; f.feel("laugh"); f.pose("chain", 0); root.add(f.obj); this.order[j].folk = f; this.order[j].name = who; }); this.faces = faces;
         this.groups = GROUPS.map((G, g) => { const n = Math.max(2, Math.round(G.n * part)), list = [], y = G.y || STREET, out = G.z > -55 ? 1 : -1; for (let i = 0; i < n; i++) { const r = i % G.rows, u = (Math.floor(i / G.rows) + 0.5 + (r ? 0.5 : 0)) / Math.ceil(n / G.rows); list.push(one({ g, spot: { x: lerp(G.x0, G.x1, cl(u)) + (G.dz ? 0 : (rnd(i + g * 60) - 0.5) * 0.35), y, z: G.z + (G.dz ? G.dz * i : G.y ? 0 : out * (r * 0.95 + rnd(i * 3 + g) * 0.25)), h: G.face ?? ((G.y ? G.z < -74 : G.z < -55) ? 0 : PI), row: r }, behind: r ? list[i - 1] : null })); } return { ...G, list, far: G.y != null }; });
         for (const [z, list, h] of [[-67.32, NORTH, 0], [-42.68, SOUTH, PI]]) for (const x of list) for (const e of [-3.1, 0, 3.1]) if (rnd(x * 1.3 + e) < 0.55 * part + 0.1) this.windows.push({ k: k++, x: x + e + (rnd(x + e * 2) - 0.5) * 0.3, y: 4.16, z, h });
         this.hands = this.all.map(() => new V3()); this.n = k; this.delays = Array.from({ length: k + 60 }, (_, i) => (Math.sqrt(wave * wave + 48 * i) - wave) / 24);
