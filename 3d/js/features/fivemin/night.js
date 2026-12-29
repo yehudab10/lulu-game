@@ -35,12 +35,11 @@ const _pr = new THREE.Vector3();
 let N = null;
 export const night = { get on() { return !!N; }, get st() { return N; } };
 
-export const need = () => { fetchHome(); const h = shared.get().luluHairStyle; return ensureModels([...NEED, ...F.NEED]).then(() => (h ? ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }) : 0)); };
+export const need = () => { fetchHome(); return Promise.all([ensureModels([...NEED, ...F.NEED]), F.luluReady()]); };
 /** at: "bed" · "window" · "street" · "car" */
 export function enter(at = "bed") {
     HUD.prompt(""); const S = makeHome(), L = F.lulu(); N = { S, L, at, phase: "walk", lv: 1, t: 0, ht: 0, p: new THREE.Vector3(), y: 0, h: 0, v: 0, yaw: 0, cy: 0, off: 0, held: false, still: 0, idle: 0, seen: at !== "bed", out: false, side: -1, carX: -48, cam: new THREE.Vector3(), look: new THREE.Vector3(), fov: 60, snap: true, near: null, folk: [], drops: 0, phoneOn: at !== "bed", ringT: -1, shoes: at === "street" || at === "car", done: new Set(), hop: 0, log0: talk.log.length };
-    N.feet = []; L.obj.traverse(o => { if (o.isMesh && o.material.name === "Shoes") { o.material = S.set.own(o.material.clone()); N.feet.push([o.material, o.material.color.clone()]); } }); if (!N.shoes) for (const [m] of N.feet) m.color.set("#efe2e6");      // (socks)
-    if (N.feet[0]) S.shoes.children.forEach(o => { if (o.geometry.type === "SphereGeometry") o.material.color.copy(N.feet[0][1]); }); S.shoes.visible = !N.shoes; S.set.add(L.obj); L.groundAt = (x, z) => floorY(x, z);
+    L.barefoot(!N.shoes); S.shoes.children.forEach(o => { if (o.geometry.type === "SphereGeometry") o.material.color.set(L.shoeColor()); }); S.shoes.visible = !N.shoes; S.set.add(L.obj);
     N.ima = F.ima(S.set); S.down.add(N.ima.obj); const [tx, tz] = H.table; N.ima.obj.position.set(tx, 0.02, tz + 0.72); N.ima.obj.rotation.y = Math.PI;
     for (const [id, x, z, turn] of STAND) { const f = typeof id === "string" ? F[id](S.set) : F.neighbour(S.set, id); f.id = id; f.home = Math.PI / 2 + 0.12 + turn; f.obj.position.set(x, -H.step, z); f.obj.rotation.y = f.home; S.out.add(f.obj); N.folk.push(f); f.t0 = Math.abs(x) * 0.37; f.update(0.03, {}); }
     S.carAt(N.carX, 1); S.out.visible = false; S.next = 9;
@@ -85,7 +84,7 @@ const _g = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3
 
 // ── in bed ──
 const LIE = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)));
-function lieDown() { const o = N.L.obj, [bx, bz, , bl] = H.bed; o.quaternion.copy(LIE); o.position.set(bx + bl / 2 - 1.76, H.up + 0.55, bz); N.p.set(bx - 0.35, 0, bz + 0.9); N.h = 0; N.S.drape(1, 0); }
+function lieDown() { const o = N.L.obj, [bx, bz, , bl] = H.bed; N.L.pose("sleep", 0); o.quaternion.copy(LIE); o.position.set(bx + bl / 2 - 1.76, H.up + 0.55, bz); N.p.set(bx - 0.35, 0, bz + 0.9); N.h = 0; N.S.drape(1, 0); }
 function bed(dt, Pr) {
     const S = N.S, L = N.L, t = N.t, x = input.moveX || 0, y = -(input.moveY || 0), use = Pr.interact || Pr.confirm; N.turn = lerp(N.turn || 0, clamp(x, -1, 1), 1 - Math.exp(-dt * 3)); N.nod = lerp(N.nod || 0, clamp(y, -1, 1), 1 - Math.exp(-dt * 3));
     // it comes, it comes, it doesn't
@@ -97,7 +96,7 @@ function bed(dt, Pr) {
         N.ht += dt; const u = ease(N.ht / 1.25), o = L.obj, [bx, bz, bw] = H.bed; o.quaternion.slerpQuaternions(LIE, _q.setFromAxisAngle(UP, 0), u); o.position.set(lerp(N.lie.x, bx - 0.42, u), lerp(N.lie.y, H.up + 0.06, u) + Math.sin(u * Math.PI) * 0.12, lerp(N.lie.z, bz + bw / 2 - 0.02, u)); S.drape(1 - u, t); N.idle += dt; if (u >= 1 && (said("gowindow") && Math.hypot(x, y) > 0.35 || N.idle > 13)) { N.phase = "walk"; N.p.set(bx - 0.62, 0, bz + bw / 2 + 0.42); N.y = H.up; N.h = 0; N.yaw = N.cy = 0; N.snap = true; const g = goal(); N.off = Math.atan2(g.x - N.p.x, g.z - N.p.z) + Math.atan2(x, y); N.held = Math.hypot(x, y) > 0.35; N.hx = x; N.hy = y;      // (whichever way she pushed: up, and to the window)
             N.idle = N.idle > 13 ? 99 : 0; N.lookAt = ""; }
     } else S.drape(1, t);
-    L.update(dt, N.phase === "sit" && N.ht > 0.45 ? { sit: true, talk: talk.speaking() === "lulu", idle: false } : { idle: false, mood: t < LIGHT.first + LIGHT.every ? "sleep" : undefined }); if (N.phase !== "sit" && L.bones && L.bones.Head) L.bones.Head.rotateY(-0.25 + N.turn * 0.5); if (N.phoneOn) ear(dt);
+    L.update(dt, N.phase === "sit" && N.ht > 0.45 ? { sit: true, talk: talk.speaking() === "lulu", idle: false } : { idle: false, mood: t < LIGHT.first + LIGHT.every ? "asleep" : "tired" }); if (N.phase !== "sit" && L.bones && L.bones.Head) L.bones.Head.rotateY(-0.25 + N.turn * 0.5); if (N.phoneOn) ear(dt);
     // the lens: her, and the ceiling over her; when nothing comes, the window it doesn't come from
     const t9 = tall(), m = ease((t - miss - 0.2) / 1.7) * (N.phase === "sit" ? 1 - ease(N.ht / 1.4) : N.phase === "ring" ? 1 - ease(N.ringT / 0.8) : 1), s = N.phase === "sit" ? ease(N.ht / 1.6) : 0, r = N.phase === "ring" || N.phase === "sit" ? 1 : 0; N.rk = lerp(N.rk || 0, r, 1 - Math.exp(-dt * 2.6)); const U = H.up, drift = Math.min(1, t / 22);
     _a.set(t9 ? 3.15 : 3.75, U + (t9 ? 1.0 : 1.02), t9 ? -0.55 : -0.75).lerp(_b.set(t9 ? 4.1 : 4.3, U + 0.98, -1.35), N.rk).lerp(_b.set(t9 ? 4.35 : 4.0, U + 1.2, t9 ? 0.15 : -0.35), s); N.cam.copy(_a); N.look.set(6.0 - drift * 0.15, U + (t9 ? 1.42 : 1.28), -3.0).lerp(_b.set(6.6, U + 0.62, -2.35), N.rk).lerp(_b.set(5.5, U + 0.86, -2.1), s).lerp(_b.set(4.7, U + 1.5, 1.2), m * 0.94); N.look.x += N.turn * -0.35 * (1 - s); N.look.y += N.nod * 0.25 * (1 - s); lens(t9 ? 74 - N.rk * 12 - s * 10 : 58 - N.rk * 12 - s * 8, dt, 4.5); S.out.visible = m > 0.02;
@@ -105,7 +104,7 @@ function bed(dt, Pr) {
 function answer() { if (N.phase !== "ring") return; N.phase = "sit"; N.ht = 0; N.idle = 0; N.near = null; N.lie = N.L.obj.position.clone(); N.phoneOn = true; HUD.prompt(""); cue("home.pickup", () => { tone(880, 0.09, "sine", 0.05); noise(0.05, 0.05, 1500); }); }
 /** The telephone at her ear, and the only light there is. */
 function ear(dt) {
-    const S = N.S, L = N.L, o = L.obj; o.updateWorldMatrix(true, true); const hd = L.bones && L.bones.Head; if (hd) hd.localToWorld(_a.set(-0.165, 0.07, 0.03)); else o.localToWorld(_a.set(-0.19, 1.42, 0.05)); L.hand = { x: _a.x, y: _a.y, z: _a.z, w: 1, left: false }; L.reachOut(); L.hand = null; S.phone.position.copy(_a); o.getWorldQuaternion(_q2); S.phone.quaternion.copy(_q2).multiply(_q.setFromEuler(_e.set(0.15, Math.PI / 2, 0.12))); S.face.material.color.setScalar(0.9);
+    const S = N.S, L = N.L, o = L.obj; L.telephone(true); o.updateWorldMatrix(true, true); L.socket("handR").getWorldPosition(_a); L.socket("head").localToWorld(_b.set(-0.15, 0.09, 0.03)); _a.lerp(_b, 0.4); o.getWorldQuaternion(_q2); S.phone.position.copy(_a); S.phone.quaternion.copy(_q2).multiply(_q.setFromEuler(_e.set(0.15, Math.PI / 2, 0.12))); S.face.material.color.setScalar(0.9);
     const f = _b.set(-0.42, 1.46, 0.5).applyQuaternion(_q2).add(o.position); S.glow.position.copy(f); S.glow.intensity = lerp(S.glow.intensity, N.win ? 0.12 : N.out ? 1.5 : 1.8, 0.1); S.U.uMe.value.set(f.x, f.y, f.z, N.out ? 0.16 : 0);
 }
 const _e = new THREE.Euler(), _c = new THREE.Color();
@@ -138,7 +137,7 @@ function walk(dt, Pr) {
     N.v = lerp(N.v, l * N.top, 1 - Math.exp(-dt * 8)); if (l) { N.dx = dx; N.dz = dz; let d = wrap(Math.atan2(dx, dz) - N.h); N.h += d * Math.min(1, dt * 9); }
     const ox = p.x, oz = p.z; if (N.v > 0.03) { const s = N.v * dt, nx = p.x + (N.dx || 0) * s, nz = p.z + (N.dz || 0) * s; if (free(nx, nz)) { p.x = nx; p.z = nz; } else if (free(nx, p.z)) p.x = nx; else if (free(p.x, nz)) p.z = nz; else if (l && (N.dx * gx + N.dz * gz) / gl > -0.35 && free(p.x + gx / gl * s, p.z + gz / gl * s)) { p.x += gx / gl * s; p.z += gz / gl * s; } else { const px = -(N.dz || 0), pz = N.dx || 0; for (const q of [1, -1]) if (free(p.x + px * q * s * 0.8 + (N.dx || 0) * s * 0.3, p.z + pz * q * s * 0.8 + (N.dz || 0) * s * 0.3)) { p.x += px * q * s * 0.8 + (N.dx || 0) * s * 0.3; p.z += pz * q * s * 0.8 + (N.dz || 0) * s * 0.3; break; } } }
     if (dt > 0 && N.v > 0.2 && Math.hypot(p.x - ox, p.z - oz) < N.v * dt * 0.15) N.v *= 0.5; if (N.out && N.v < 0.7 && Math.abs(N.carX - p.x) < 3) N.h += wrap(-N.h) * Math.min(1, dt * 5);      // (up against something: she stands; by the car she turns to it)
-    places(dt, use, stairs); if (!N) return; const o = L.obj; o.scale.setScalar(1); N.y = lerp(N.y, floorY(p.x, p.z), 1 - Math.exp(-dt * 14)); o.position.set(p.x, N.y, p.z); o.rotation.set(0, N.h, 0); L.update(dt, { walk: N.v, talk: talk.speaking() === "lulu", idle: false }); if (N.phoneOn) ear(dt); else { S.glow.intensity *= 0.9; }
+    places(dt, use, stairs); if (!N) return; const o = L.obj; o.scale.setScalar(1); N.y = lerp(N.y, floorY(p.x, p.z), 1 - Math.exp(-dt * 14)); o.position.set(p.x, N.y, p.z); o.rotation.set(0, N.h, 0); L.update(dt, { walk: N.v, talk: talk.speaking() === "lulu", idle: false }); if (N.phoneOn) ear(dt); else { L.telephone(false); S.glow.intensity *= 0.9; }
     if (N.lv) { const l = S.sweepL; l.color.set("#9db4e6"); l.position.set(H.win[0], H.up + 1.7, -0.5); l.intensity = N.win ? 0 : 1.6; } else S.sweepL.intensity = 0;
     view(dt, st9, stairs);
 }
@@ -146,7 +145,7 @@ function walk(dt, Pr) {
 function places(dt, use, stairs) {
     const S = N.S, p = N.p; if (N.lv && p.z > SZ1 - 0.25 && Math.abs(p.x) < SW) N.lv = 0; N.near = null;
     // shoes: one, the other, hop
-    if (!N.shoes && N.seen && !N.win && N.lv && Math.hypot(p.x - S.shoes.position.x, p.z - S.shoes.position.z) < 1.0) { N.shoes = true; N.hop = 2.3; } if (N.hop > 0) { const was = N.hop; N.hop = Math.max(0, N.hop - dt); if (was > 2.2 && N.hop <= 2.2) N.L.act && N.L.act("bow"); if (was > 1.7 && N.hop <= 1.7) { S.shoes.visible = false; for (const [m, c] of N.feet) m.color.copy(c); cue("home.shoe", () => noise(0.07, 0.08, 500)); } if (was > 0.7 && N.hop <= 0.7) cue("home.shoe", () => noise(0.07, 0.08, 420)); if (N.hop < 1.6 && N.hop > 0.1) N.y += Math.abs(Math.sin(N.hop * 7)) * 0.012; }
+    if (!N.shoes && N.seen && !N.win && N.lv && Math.hypot(p.x - S.shoes.position.x, p.z - S.shoes.position.z) < 1.0) { N.shoes = true; N.hop = 2.3; } if (N.hop > 0) { const was = N.hop; N.hop = Math.max(0, N.hop - dt); if (was > 2.2 && N.hop <= 2.2) N.L.act("shoe"); if (was > 1.7 && N.hop <= 1.7) { S.shoes.visible = false; N.L.barefoot(false); cue("home.shoe", () => noise(0.07, 0.08, 500)); } if (was > 0.7 && N.hop <= 0.7) cue("home.shoe", () => noise(0.07, 0.08, 420)); if (N.hop < 1.6 && N.hop > 0.1) N.y += Math.abs(Math.sin(N.hop * 7)) * 0.012; }
     if (stairs && p.z >= STEP3 && !N.creak) { N.creak = N.t; S.snd.at("stairs"); cue("home.creak", () => { tone(210, 0.42, "sawtooth", 0.05, 330); tone(155, 0.5, "sawtooth", 0.035, 236, 0.05); }); rumble(0.5, 0.3, 200); N.v *= 0.1; N.top = 0.1; }
     if (stairs) { const i = Math.floor((p.z - SZ0) / RUN); if (i !== N.stepI) { N.stepI = i; if (i !== SN - 3) cue("home.step", () => noise(0.06, 0.03, 260), i); } }
     // downstairs: the lamp, and somebody who's only resting
@@ -185,7 +184,7 @@ function aboard() {
     N.phase = "car"; N.ht = 0; N.snap = true; N.near = null; HUD.prompt(""); }
 function drive(dt) {
     const S = N.S, L = N.L, t = N.ht += dt, X = N.carX, z = H.kerb + 1.2, t9 = tall(), sd = N.side; if (t < 0.9) { const o = L.obj; N.p.lerp(_a.set(X, 0, z + 1.2 * 0 - 1.25), 1 - Math.exp(-dt * 5)); o.position.set(N.p.x, floorY(N.p.x, N.p.z), N.p.z); o.rotation.y += wrap(0 - o.rotation.y) * Math.min(1, dt * 8); L.update(dt, { walk: 1.4 * (1 - t) }); }
-    if (t > 0.35 && !N.done.has("cd1")) { N.done.add("cd1"); A.sfxCarDoor("open"); } if (t > 0.95 && !N.done.has("seat")) { N.done.add("seat"); const w = S.wheel; if (w) { const g = w.clone(false); g.position.x *= -1; w.parent.add(g); const o = L.obj; g.add(o); o.position.set(0, -0.33, 0.02); o.rotation.set(0, 0, 0); o.scale.setScalar(0.84); } } if (t > 0.95) L.update(dt, { sit: true, idle: false });
+    if (t > 0.35 && !N.done.has("cd1")) { N.done.add("cd1"); A.sfxCarDoor("open"); } if (t > 0.95 && !N.done.has("seat")) { N.done.add("seat"); F.atWheel(L, S.car); } if (t > 0.95) L.update(dt, { sit: true, idle: false });
     if (t > 1.35 && !N.done.has("cd2")) { N.done.add("cd2"); A.sfxCarDoor("shut"); } if (t > 1.9 && !N.done.has("eng")) { N.done.add("eng"); A.sfxEngineStart(true); } const on = t > 2.5; if (on && !N.done.has("beam")) { N.done.add("beam"); cue("home.beams"); S.next = 2.2; } S.lights(on); S.blink.visible = false; S.U.uCar.value.w = 0;
     N.cam.set(X + sd * (t9 ? 7.8 : 5.8), t9 ? 2.5 : 2.0, z + (t9 ? 1.5 : 2.4)); N.look.set(X - sd * 11, t9 ? 0.9 : 1.0, z + (t9 ? 0.4 : 0.7)); lens(t9 ? 62 : 50, dt, 1.9); S.inn.visible = false; if (t > 6 && !N.done.has("over")) { N.done.add("over"); fade(1, 0.8).then(() => { if (N) N.gone = true; }); }
 }
