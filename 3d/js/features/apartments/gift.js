@@ -47,6 +47,9 @@ let BUSY = null;
 export function give() { return BUSY || (BUSY = run().finally(() => { BUSY = null; })); }
 async function run() {
     const has = givenId(); if (has) return out(has, true);
+    // (a new phone where only the relay remembers her: the three-room one it brought home, with nothing paid, IS the one. Never a second)
+    const old = Object.entries(RE.owned).find(([id, h]) => h && h.restored && !(h.price > 0) && !h.seized && !h.lost && (parse(id) || {}).front);
+    if (old) { const n = Math.min(wallet.coins, GIFT.price); Object.assign(old[1], { gift: true, price: GIFT.price, paid: n, via: "given" }); if (n) wallet.spend(n); S.given = S.given || Date.now(); S.id = old[0]; saveNow(); return out(old[0], true); }
     if (wallet.coins < GIFT.price && S.given) return { ok: false, why: "coins" };          // (the first time he takes what she has: nobody is sent away for a coin)
     const p = await pick(); if (!p) return { ok: false, why: "none" }; if (givenId()) { if (p.reg) release(p.id); return out(givenId(), true); }
     const paid = Math.min(wallet.coins, GIFT.price), r = registry.claim(p.id, record(p.id, { reg: p.reg, paid })); if (!r.ok) { if (p.reg) release(p.id); return { ok: false, why: r.why }; }

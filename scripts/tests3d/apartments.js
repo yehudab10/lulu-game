@@ -56,7 +56,11 @@ module.exports = {
     t.check("she presses 7: the doors open on 7 and she's out in the hallway", await until(`${RT}.data.apt.place === 7 && !${RT}.data.apt.inCab && !ctx.apartments.debug.E.phase`, "on 7", 60000));
     const doors = await g(`${RT}.hots.filter(h => /7[A-M]/.test(typeof h.label === "function" ? h.label() : h.label)).length`); t.check("twelve doors on the floor", doors === 12, String(doors));
     if (!await lift()) return; await t.key("Escape");
-    t.check("Esc at the panel: she steps out where she was", await until(`!ctx.apartments.debug.E.phase && !${RT}.data.apt.inCab && ${RT}.data.apt.place === 7`, "stepped out", 20000));
+    t.check("Esc at the panel pauses, as everywhere…", await until(`ctx.paused && !!document.querySelector(".pause-card")`, "paused", 10000));
+    await g(`([...document.querySelectorAll(".pause-card button")].find(b => /Resume/.test(b.textContent)).click(), true)`);
+    t.check("…and Resume brings the panel back", await until(`!ctx.paused && ctx.apartments.debug.E.phase === "panel" && !!document.querySelector(".apt-grid")`, "the panel again", 10000));
+    await t.key("Backspace");
+    t.check("Backspace (○): she steps out where she was", await until(`!ctx.apartments.debug.E.phase && !${RT}.data.apt.inCab && ${RT}.data.apt.place === 7`, "stepped out", 20000));
     if (!await lift()) return;
     t.check("nobody presses anything: she walks out by herself", await until(`!ctx.apartments.debug.E.phase && !${RT}.data.apt.inCab && ${RT}.data.apt.place === 7`, "out by herself", 90000));
     t.check("…and the panel is gone from the screen", await until(`!(document.querySelector(".apt-grid") && document.querySelector(".apt-grid").getClientRects().length)`, "the panel is gone", 5000));
@@ -94,6 +98,8 @@ module.exports = {
     t.check("giving it up pays one coin", gv.after === 1 && !gv.own, J(gv.after));
     const cyc = await g(`(async () => { const c = L3.wallet.coins; for (let k = 0; k < 40; k++) { const a = await ctx.apartments.give(); if (!a.ok) return { bad: a }; ctx.realestate.sell(a.id); } return { d: L3.wallet.coins - c, left: ctx.realestate.owned().filter(x => x.gift).length }; })()`);
     t.check("💰 forty times round (back, given again): not one coin more, no second one", cyc.d === 0 && cyc.left === 0, J(cyc));
+    const nw = await g(`(async () => { const R = ctx.realestate, id = "midwood:9010:2"; R.registry.claim(id, { town: "midwood", restored: true, reg: false, price: 0, paid: 0, address: "a house in Midwood" }); const adr = R.registry.get(id).address, worth = R.debug.S.owned[id] && (await import("./js/features/realestate/rent.js")).quote(id).net, a = await ctx.apartments.give(), n = R.owned().length; R.sell(id); return { a, n, worth, adr }; })()`);
+    t.check("a new phone where only the relay remembers it: worth nothing, called by its name, and 'given' again means that one, not a second", nw.a.again && nw.a.id === "midwood:9010:2" && nw.n === 1 && nw.worth === 0 && /10B/.test(nw.adr), J(nw));
     // full
     const full = await g(`(async () => { const R = ctx.realestate, all = new Set(R.flats.free()); window.__src = { ownerOf: id => all.has(id) ? { name: "Kugel Kid #37" } : null, list: () => [...all].map(id => ({ id, name: "Kugel Kid #37" })) }; R.registry.addSource(window.__src); R.registry.changed({ id: null, why: "test" }); await new Promise(r => setTimeout(r, 700)); const top = R.flats.topNow(), free = R.flats.free().length, a = await ctx.apartments.give(); return { n: all.size, top, free, a, taken: all.has(a.id), listed: R.flats.flatsFor().length }; })()`);
     t.check(`every one of ${full.n} apartments taken: there's one more floor, and one for her`, full.top > 16 && full.free > 0 && full.a.ok && !full.taken && full.listed > 0, J(full));

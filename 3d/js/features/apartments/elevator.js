@@ -1,6 +1,6 @@
 // features/apartments/elevator.js — 🛗 THE ELEVATOR, really ridden: she steps in, the panel comes up, the doors close, the number over them moves, the doors
 // open on her floor. While she's in it the lens stands behind the cab and looks through its back wall at her, whoever rides along, and the doors.
-// It can't keep her: the doors are open until a floor is pressed and open again at the end of every ride, whatever happens; ○ / Esc / Done on the panel, or
+// It can't keep her: the doors are open until a floor is pressed and open again at the end of every ride, whatever happens; ○ / Backspace / "Step out" on the panel (Esc pauses, as everywhere; the panel is there again after it), or
 // nobody pressing anything for a while, and she walks out.
 //   openCab(rt, host) → a promise { floor } (null: she stayed where she was)      host = { at(), floors() from the lobby up to PH, label(f), swap(f),
 //                       mine(f), rider(from, to) → { step(dt), say() } | null, shabbos(), already() }

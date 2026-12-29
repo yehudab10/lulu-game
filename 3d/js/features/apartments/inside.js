@@ -53,7 +53,7 @@ export function swap(rt, f) {
     rt.hots = rt.hots.filter(h => !h.apt);
     for (const d of H0.doors || []) {
         const ph = f === PENTHOUSE.label, a = ph ? null : parse(idOf(f, d.unit));
-        rt.hot({ apt: true, id: "apt:" + (a ? a.label : PENTHOUSE.label), x: d.x, z: d.z - d.side * 0.7, r: 1.0, label: () => (ph ? "🚪 Knock" : (HOST.label && HOST.label(a)) || `🚪 ${a.label}: knock`), action: r => { if (ph) { knock(); return void r.bubble(pick(LULU.phDoor), r.lulu.obj, 2.6); } if (HOST.open && HOST.open(r, a) !== false) return; knock(); r.bubble(said.knock(), r.lulu.obj, 2.4); } });
+        rt.hot({ apt: true, id: "apt:" + (a ? a.label : PENTHOUSE.label), x: d.x, z: d.z - d.side * 0.7, r: 0.9, label: () => (ph ? "🚪 Knock" : (HOST.label && HOST.label(a)) || `🚪 ${a.label}: knock`), action: r => { if (ph) { knock(); return void r.bubble(pick(LULU.phDoor), r.lulu.obj, 2.6); } if (HOST.open && HOST.open(r, a) !== false) return; knock(); r.bubble(said.knock(), r.lulu.obj, 2.4); } });
     }
 }
 export const knock = () => { for (let i = 0; i < 3; i++) tone(170, 0.06, "square", 0.09, 120, i * 0.16); };
