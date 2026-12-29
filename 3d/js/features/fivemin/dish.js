@@ -30,7 +30,7 @@ export const RIDE = { roll: 4.6, gas: 9, reach: 1.45, grab: 4.2, slippers: 3.9, 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 let N = null;
 export const dish = { get on() { return !!N; }, get st() { return N; } };
-export const need = () => (fetchHome(), Promise.all([ensureModels(["bubbeHouse", "smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "lulu", ...F.NEED]), F.bubbeReady(), F.luluReady()]));
+export const need = () => (fetchHome(), Promise.all([ensureModels(["bubbeHouse", "smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "lulu"]), F.bubbeReady(), F.luluReady()]));
 
 function pic(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 /** The dish itself: glass, empty; or full, under foil, with a strip of tape on it. */
