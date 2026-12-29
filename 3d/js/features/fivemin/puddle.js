@@ -8,7 +8,8 @@ import * as side from "./otherside.js";
 import * as dry from "./drying.js";
 import * as talk from "./talk.js";
 import * as P from "./props.js";
-import * as X from "./sound.js";
+import { ears, fetchHome, hear } from "./ears.js";
+import { knit } from "./neighbors.js";
 import { hideTagged } from "../town/kit.js";
 import { PL, street, streetCoords, streetPoint, toLocal, toWorld } from "../town/plan.js";
 import { Homeward } from "./homeward.js";
@@ -16,7 +17,7 @@ import { ensureModels } from "../../models.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 export const WET = { street: "Avenue J", from: -240, to: 170, wide: 5.55, cell: 0.4, y: 0.1, rings: 8, start: -196, speed: 9, top: 13 };
 let T = null;
-export const need = () => Promise.all([ctx.town.load("midwood"), side.need(), ensureModels(["foot_bus", "van", "sedan", "truck"]).catch(() => { /* then nobody drives by */ })]);
+export const need = () => (fetchHome("puddle"), Promise.all([ctx.town.load("midwood"), side.need(), ensureModels(["foot_bus", "van", "sedan", "truck"]).catch(() => { /* then nobody drives by */ })]));
 const D = () => ctx.town.debug;
 
 // ── where the water lies ──
@@ -25,7 +26,7 @@ const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = ease(x
 /** How deep, 0…1 (over a half it's water): one long puddle with islands, its edges as water leaves them. */
 function lay() {
     const w = Math.round((WET.to - WET.from) / WET.cell), h = Math.round(2 * WET.wide / WET.cell), a = new Uint8Array(w * h);
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = WET.from + i * WET.cell, z = -WET.wide + j * WET.cell; a[j * w + i] = 255 * cl(0.68 + 0.60 * (noise(x * 0.06 + 3, z * 0.12 + 9) - 0.5) + 0.16 * (noise(x * 0.25, z * 0.4 + 40) - 0.5) + 0.05 * (noise(x * 0.9, z * 0.9) - 0.5) + 0.05 * Math.abs(z) / WET.wide + 0.22 * ease(cl((x + 88) / 12)) * (1 - ease(cl((x + 26) / 12)))); }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = WET.from + i * WET.cell, z = -WET.wide + j * WET.cell; a[j * w + i] = 255 * cl(0.68 + 0.60 * (noise(x * 0.06 + 3, z * 0.12 + 9) - 0.5) + 0.16 * (noise(x * 0.25, z * 0.4 + 40) - 0.5) + 0.05 * (noise(x * 0.9, z * 0.9) - 0.5) + 0.05 * Math.abs(z) / WET.wide + 0.22 * ease(cl((x + 88) / 12)) * (1 - ease(cl((x - 72) / 14)))); }
     const t = new THREE.DataTexture(a, w, h, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return { a, w, h, t, at(x, z) { const i = Math.round((x - WET.from) / WET.cell), j = Math.round((z + WET.wide) / WET.cell); return i < 0 || j < 0 || i >= w || j >= h ? 0 : a[j * w + i] / 255; } };
 }
 
@@ -100,16 +101,17 @@ const LINES = Array.from({ length: 24 }, (_, i) => [-232 + i * 17 + (i * 7) % 5,
 const FINE = { low: 0.52, medium: 0.5, high: 0.62 };
 const q_ = () => FINE[ctx.gfx && ctx.gfx.tier] || 0.5;
 const tall = () => ctx.camera.aspect < 1;
-export function make(W) {
+/** at: "" from the start · "old" already over there · "dry" the sun is about to come out (each a beat of its own: whoever comes back tomorrow goes on there). */
+export function make(W, from = "") {
     const A = ctx.atmos.debug; A.time("morning"); A.weather("clear", 1); A.settle(); W.night = false; const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
     const S = D().S, town = S.T, st = street(WET.street); D().place(WET.street, WET.start, 1.75, WET.speed, 1); if (ctx.cam) ctx.cam.snap(); if (ctx.traffic) { ctx.traffic.config.enabled = false; ctx.traffic.clear(); } town.coinMesh.visible = false; for (const c of town.coins) c.taken = true;
     const M = lay(), w = water(M), sh = sheets(), wave = sheets({ COLS: 40, ROWS: 9, LIFE: 3.4, G: 3.6, whole: 2.2 }), here = new THREE.Group(), o = old.build(ROWS_, { movers: ["BAKERY", "LAUNDRY"], poles: POLES, cars: CARS, wire: [WET.from, WET.to], ladder: "HATS", lines: LINES, gaps: [-160, -80, 6] }); here.name = "smPuddle"; here.matrixAutoUpdate = false; here.add(w.mesh, sh.mesh, wave.mesh); ctx.scene.add(here); wave.mesh.name = "smWave";
     const under = new THREE.Scene(); under.matrixWorldAutoUpdate = true; const frame = new THREE.Group(); frame.add(o.root); under.add(frame);
     const low = ctx.gfx && ctx.gfx.tier === "low", rt = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true, stencilBuffer: false, samples: low ? 0 : 4 });
-    T = { W, S, town, M, w, sh, wave, here, o, under, frame, low, rt: [rt(), rt()], t: 0, ring: 0, ringT: 0, lulu: P.driver(), drops: 0, col: 0, cost: { draws: 0, tris: 0, second: 0 }, move: null, size: new THREE.Vector2(), ears: ears(), w_: { x: 0, z: 0, fx: 1, fz: 0, a: 0 }, P0: { x: 0, z: 0 }, u: { x: 1, z: 0 }, k: 1, idle: 0, self: false, still: 0, tram: null, sunny: 0, home2: new Homeward(WET.street, 60), dry: null, bus: null,
+    T = { W, S, town, M, w, sh, wave, here, o, under, frame, low, rt: [rt(), rt()], t: 0, ring: 0, ringT: 0, lulu: P.driver(), drops: 0, col: 0, cost: { draws: 0, tris: 0, second: 0 }, move: null, size: new THREE.Vector2(), ears: ears("puddle"), w_: { x: 0, z: 0, fx: 1, fz: 0, a: 0 }, P0: { x: 0, z: 0 }, u: { x: 1, z: 0 }, k: 1, idle: 0, self: false, still: 0, tram: null, sunny: 0, home2: new Homeward(WET.street, 60), dry: null, bus: null,
         rows: ROWS_.filter(r => r.side > 0).map(r => [r.at, r.at + r.shops.reduce((q, [, n]) => q + n, 0)]), at, along, narrow: () => (tall() ? -1.5 : 0),
         wide(v) { o.wide.set(v, v > 0 ? 0.5 : tall() ? 0.9 : 0.35); this.wv = v; for (const k of ["BAKERY", "LAUNDRY"]) { const m = o.movers[k]; m.position.z = Math.sign(m.position.z) * o.front; } } };
-    frameOn(street(WET.street), 1, null); at(); T.wide(T.narrow()); T.gone = kerb(town, st); if (ctx.foot) ctx.foot.stay = true; side.make(T); return { T, tick, controls, dispose };
+    frameOn(street(WET.street), 1, null); at(); T.wide(T.narrow()); T.gone = kerb(town, st); if (ctx.foot) ctx.foot.stay = true; side.make(T); if (from === "old") side.enter(); if (from === "dry") { carry(street(dry.WAY.street), 1, dry.WAY.at); dry.begin(T); } return { T, tick, controls, dispose };
 }
 /** It's early: only a car here and there at the edge of today's street. The rest of the kerb is empty on this side of the holidays of the street cleaner. (Merged into the town's meshes: folded away here, and put back when she leaves.) */
 function kerb(town, st) { const out = [], stay = []; for (const pc of town.pcars || []) { const a = pc.x - st.px, b = pc.z - st.pz, x = a * st.ux + b * st.uz, z = a * st.rx + b * st.rz; if (Math.abs(z) > 7 || x < WET.from || x > WET.to) continue; if (pc.gone || pc.live) continue; if (Math.abs(z) > 3.7 && (x < -152 || x > 2) && !stay.some(q => Math.abs(q[0] - x) < (q[1] * z > 0 ? 34 : 13))) { stay.push([x, z]); continue; } pc.gone = true; hideTagged(pc.tag, true); for (const c of pc.cols) c.off = true; out.push(pc); } return out; }
@@ -139,12 +141,12 @@ function tick(dt) {
     T.t += dt; const c = ctx.car, v = c.speed, t = T.t, W_ = at(), { fx, fz } = W_, O = side.now(), today = O.side === "today"; if (today) follow(dt); T.w.u.t.value = t; T.w.u.k.value = T.k; T.w.u.car.value.set(W_.x, W_.z, fx, fz); if (tall() !== T.tall) { T.tall = tall(); if (today) T.wide(T.narrow()); }
     // the wheels: which of them are in the water, and what they throw
     const hard = cl((v - 2.2) / 9) * 7.2, step = v * dt; T.col += step; const go = T.col > 0.34, wetNow = today && T.k > 0.6 && !O.go; if (go) T.col = 0;
-    for (const q of [0, 1]) { const s = q ? 1 : -1, x = W_.x + fx * 1.25 - fz * s * 0.95, z = W_.z + fz * 1.25 + fx * s * 0.95, deep = wetNow ? cl((T.M.at(x, z) * T.k - 0.47) / 0.12) : 0; if (deep <= 0 || hard < 0.4) { T.sh.end(q); T["in" + q] = 0; continue; } if (!go) continue; if (!T["in" + q]) { T.ears.splash(cl(v / 12), s * 0.5); T["in" + q] = 1; } const j = 0.82 + 0.36 * hash(Math.floor(t * 9), q); T.sh.throw_(q, x, z, -fz * s + fx * 0.25, fx * s + fz * 0.25, hard * (0.45 + 0.55 * deep) * j, t, 0.34); }
+    for (const q of [0, 1]) { const s = q ? 1 : -1, x = W_.x + fx * 1.25 - fz * s * 0.95, z = W_.z + fz * 1.25 + fx * s * 0.95, deep = wetNow ? cl((T.M.at(x, z) * T.k - 0.47) / 0.12) : 0; if (deep <= 0 || hard < 0.4) { T.sh.end(q); T["in" + q] = 0; continue; } if (!go) continue; if (!T["in" + q]) { if (t - (T.splT || -9) > 0.3) { T.splT = t; hear("puddle.splash", cl(v / 12), s * 0.5); } T["in" + q] = 1; } const j = 0.82 + 0.36 * hash(Math.floor(t * 9), q); T.sh.throw_(q, x, z, -fz * s + fx * 0.25, fx * s + fz * 0.25, hard * (0.45 + 0.55 * deep) * j, t, 0.34); }
     const see = T.low ? 70 : 105; if (today) for (const b of T.o.bits) b.visible = Math.abs(b.userData.mid - W_.x) < see; T.sh.tick(t); T.wave.tick(t); T.ringT += dt; if (T.ringT > 0.16 && v > 0.8 && T.M.at(W_.x, W_.z) > 0.48) { T.ringT = 0; const s = T.ring % 2 ? 1 : -1; ringAt(W_.x - fx * 1.2 - fz * s * 0.8, W_.z - fz * 1.2 + fx * s * 0.8, cl(v / 9, 0.2, 1)); }
     // the one high, slow splash: there's a whole piece of the street standing in it, with FISH over the door
-    if (!T.waved && today && !T.dry && W_.x > -143 && v > 4) { T.waved = 1; T.ears.high(0.4); for (let i = 0; i < 30; i++) { const k = i / 29, e = Math.sin(Math.PI * (0.14 + 0.72 * k)); T.wave.throw_(1, W_.x + 3.2 + k * 7.5, W_.z + 0.1 + k * 2.3, 0.62, 0.1, 7.4 * (0.35 + 0.65 * e) * (0.92 + 0.16 * hash(i, 5)), t + k * 0.35, 0.3); } T.wave.last = t + 0.35; T.wave.end(1, t + 0.36); }
+    if (!T.waved && today && !T.dry && W_.x > -143 && v > 4) { T.waved = 1; hear("puddle.high", 0.4); for (let i = 0; i < 30; i++) { const k = i / 29, e = Math.sin(Math.PI * (0.14 + 0.72 * k)); T.wave.throw_(1, W_.x + 6 + k * 3, W_.z + 0.5 + k * (T.tall ? 3.4 : 6.5), 0.62, 0.1, 7.4 * (0.35 + 0.65 * e) * (0.92 + 0.16 * hash(i, 5)), t + k * 0.35, 0.3); } T.wave.last = t + 0.35; T.wave.end(1, t + 0.36); }
     if (!T.dry && ctx.traffic && ctx.traffic.cars.length > (T.bus ? 1 : 0)) for (const q of [...ctx.traffic.cars]) if (q !== T.bus) ctx.traffic.remove(q);
-    moving(dt); trams(dt); idle(dt); side.tick(dt); T.w.u.flood.value = O.go && O.go.way === "in" ? ease(cl(O.go.t / 0.3)) : O.side === "between" ? 1 : lerp(T.w.u.flood.value, 0, 1 - Math.exp(-dt * 3)); T.w.u.stir.value = O.stir; T.w.mesh.visible = O.side !== "old" && T.k > 0.01; if (T.dry) dry.tick(dt); T.ears.tick(v, T.in0 || T.in1 || O.go ? 1 : 0, O.side === "old", T.dry ? 1 - T.k : 0);
+    moving(dt); trams(dt); idle(dt); side.tick(dt); T.w.u.flood.value = O.go && O.go.way === "in" ? ease(cl(O.go.t / 0.3)) : O.side === "between" ? 1 : lerp(T.w.u.flood.value, 0, 1 - Math.exp(-dt * 3)); T.w.u.stir.value = O.stir; T.w.mesh.visible = O.side !== "old" && T.k > 0.01; if (T.dry) dry.tick(dt); T.ears.update({ t, k: cl(v / 13), wet: O.go ? 0.6 : today ? (T.in0 ? 0.5 : 0) + (T.in1 ? 0.5 : 0) : T.M.at(W_.x - O.off, W_.z) > 0.6 ? 0.45 : 0 }); if (T.W.mirel && !T.W.mirel.knitted) knit(T.W.mirel);
     T.lulu.steer = c.steerVal || 0; T.lulu.look(null); T.lulu.update(dt, { sit: true, talk: T.W.says === "lulu", wind: v * 0.4 });
 }
 const ringAt = (x, z, k) => T.w.u.ring.value[T.ring++ % WET.rings].set(x, z, T.t, k);
@@ -155,7 +157,7 @@ function idle(dt) {
 /** The trolley. In the water it comes from behind and goes through under her; over there it comes the other way, on its own rails. */
 function trams(dt) {
     const m = T.o.movers.TROLLEY, O = side.now(), x = T.w_.x - (O.side === "today" ? 0 : O.off), R = T.tram; if (O.side === "old" && !T.tram2 && x > -168) { T.tram2 = 1; T.tram = { x: x + 96, way: -1 }; } if (!R) { m.visible = false; return; }
-    if (O.go && R.way > 0) { T.tram = null; m.visible = false; return; } R.x += (R.way > 0 ? Math.max(10.5, ctx.car.speed + 5) : -8.5) * dt; m.visible = true; m.position.set(R.x, 0, R.way > 0 ? 0.35 : -2.0); m.rotation.y = R.way > 0 ? 0 : Math.PI; const d = R.x - x; T.ears.tram(d, R.way); if (R.way > 0 ? d > 105 : d < -40) { T.tram = null; m.visible = false; } if (R.way > 0 && d > 14 && !T.tramGone) T.tramGone = T.t;
+    if (O.go && R.way > 0) { T.tram = null; m.visible = false; return; } R.x += (R.way > 0 ? Math.max(10.5, ctx.car.speed + 5) : -8.5) * dt; m.visible = true; m.position.set(R.x, 0, R.way > 0 ? 0.35 : -2.0); m.rotation.y = R.way > 0 ? 0 : Math.PI; const d = R.x - x; if (R.way > 0 ? !R.rang && d > -24 : !R.rang && d < 24) { R.rang = 1; hear(R.way > 0 ? "puddle.trolley" : "puddle.tram", -0.5); } if (R.way > 0 ? d > 105 : d < -40) { T.tram = null; m.visible = false; } if (R.way > 0 && d > 14 && !T.tramGone) T.tramGone = T.t;
     if (R.way > 0 && Math.abs(d) < 9 && Math.random() < dt * 9) ringAt(R.x + (Math.random() - 0.5) * 9, 0.35 + (Math.random() - 0.5) * 2, 0.5);
 }
 /** Mirel had it the wrong way round: the bakery gets up, shakes itself, and goes across; the laundry goes the other way, and they pass each other in the middle of the street. */
@@ -163,7 +165,8 @@ function moving(dt) {
     const m = T.move; if (!m) return; m.t += dt; const B = T.o.movers.BAKERY, L = T.o.movers.LAUNDRY; let on = false;
     for (const [o, wait, from, side, k0] of [[B, 0, m.bx, 1, 1], [L, 0.7, m.lx, -1, 1]]) { const a = m.t - wait, up = ease(cl(a / 0.8)), go = ease(cl((a - 0.9) / 2.6)), down = cl((a - 3.6) / 0.42), y = up * 3.1 * (1 - down * down); if (a < 5.2) on = true;
         o.position.set(from + Math.sin(go * Math.PI) * side * 6.5, y + Math.abs(Math.sin(a * 9)) * 0.22 * up * (1 - down), side * T.o.front * (1 - 2 * go)); const turn = go * Math.PI * k0, w = up * (1 - down) * Math.sin(a * 9) * 0.055, sq = a > 4.0 ? Math.exp(-(a - 4.0) * 5) * Math.sin((a - 4.0) * 17) * 0.07 : 0; o.rotation.set(0, turn, w); o.scale.set(1 + sq, 1 - sq, 1 + sq);
-        if (a > 4.02 && !m["down" + side]) { m["down" + side] = 1; T.ears.thud(o === B ? 1 : 0.7); ringAt(o.position.x, -side * 4.5, 1); } }
+        for (const [n, s] of [["lift", 0], ["steps", 0.9]]) if (a > s && !m[n + side]) { m[n + side] = 1; if (o === B) hear("puddle." + n, 0.3); }
+        if (a > 4.02 && !m["down" + side]) { m["down" + side] = 1; hear("puddle.down", o === B ? 1 : 0.7, -side * 0.4); ringAt(o.position.x, -side * 4.5, 1); } }
     if (!on) T.move = null;
 }
 function controls(ctl, dt) {
@@ -176,7 +179,9 @@ function controls(ctl, dt) {
 const COOL = new THREE.Color("#9fc2ea"), _q = new THREE.Quaternion(), RIGHT = new THREE.Vector3(1, 0, 0);
 /** The camera is only ever leant on, never moved for good: a picture drawn twice from the same frame (a pause, a photo) must not lean twice. */
 const LEFT = { p: new THREE.Vector3(1e9, 0, 0), q: new THREE.Quaternion(), p0: new THREE.Vector3(), q0: new THREE.Quaternion() };
-hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; if (cam.position.equals(LEFT.p) && cam.quaternion.equals(LEFT.q)) { cam.position.copy(LEFT.p0); cam.quaternion.copy(LEFT.q0); cam.updateMatrixWorld(); } else { LEFT.p0.copy(cam.position); LEFT.q0.copy(cam.quaternion); } }, 9000);
+const upright = cam => { if (cam.position.equals(LEFT.p) && cam.quaternion.equals(LEFT.q)) { cam.position.copy(LEFT.p0); cam.quaternion.copy(LEFT.q0); cam.updateMatrixWorld(); return true; } return false; };
+hook("tick", () => { if (T && ctx.camera) upright(ctx.camera); }, 1050);
+hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; if (!upright(cam)) { LEFT.p0.copy(cam.position); LEFT.q0.copy(cam.quaternion); } }, 9000);
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; LEFT.p.copy(cam.position); LEFT.q.copy(cam.quaternion); }, -300);
 /** She looks down into it: the picture stands a little higher here, and leans over. */
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; const up = cam.aspect < 1, k = 1 - T.sunny; cam.position.y -= (up ? 0.75 : 0.5) * k; cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, (up ? -0.075 : -0.05) * k)); cam.updateMatrixWorld(); const L = ctx.lights; if (L) { L.sun.intensity *= 1 - 0.5 * k; L.hemi.intensity *= 1 + 0.1 * k; L.hemi.color.lerp(COOL, 0.55 * k); L.sun.color.lerp(COOL, 0.35 * k); } }, 50);
@@ -192,14 +197,7 @@ hook("prerender", (dt, cam) => {
     for (const i of [on && 0, up && 1]) if (i !== false) { if (T.rt[i].width !== w || T.rt[i].height !== h) T.rt[i].setSize(w, h); picture(cam, i); }
     for (const [u, i] of [[T.w.u, 0], [T.sh.u, 1], [T.wave.u, 1]]) { u.pic.value = T.rt[i].texture; u.res.value.copy(T.size); if (T.low) u.soft.value.set(0.28 / w, 0.72 / h, 0.72 / w, -0.28 / h); }
 }, -200);
-export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.ears.stop(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.bus) busOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
-
-// ── what one hears ── (borrowed for now, in places with names; the sound's author has the list)
-function ears() {
-    const M = X.mouth(); X.load("town"); let was = -9;
-    return { M, tick(v, wet, there, gone) { M.tick(); M.to("tires-wet", cl(v / 12) * (wet ? 0.75 : 0.3) * (there ? 0.5 : 1 - 0.8 * gone), { tc: 0.12, rate: lerp(0.75, 1.05, cl(v / 13)) }); }, /** into the water */ splash(k, pan) { if (ctx.time - was < 0.3) return; was = ctx.time; M.play("breaker", { vol: 0.12 + 0.3 * k, rate: 1.7, pan }); }, high(pan) { M.play("breaker", { vol: 0.5, rate: 0.95, pan }); }, /** a house sits down */ thud(k) { M.play("door-shut", { vol: 0.5 * k, rate: 0.5, hz: 900 }); },
-        bell() { for (const t of [0, 0.42]) setTimeout(() => T && M.play("spoon", { vol: 0.8, rate: 0.62 }), ctx.TEST ? 0 : t * 1000); }, tram(d, way) { }, tip(way) { M.play("wave-road", { vol: 0.5, rate: 0.8 }); }, stop() { M.stop(0.6); } };
-}
+export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.bus) busOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
 
 // ── the bus ── (whoever keeps out of the water gets it from the side)
 function busOn() { if (T.bus || !ctx.traffic) return; const st = T.st, w = T.w_, dir = T.u.x * st.ux + T.u.z * st.uz > 0 ? 1 : -1, p = toLocal(ctx.car.pos.x, ctx.car.pos.z, {}), c = streetCoords(st, p.x, p.z, {}); let b = null; try { b = ctx.traffic.add("town_citybus", st.base + c.along - dir * 42, -dir * 1.9, dir, 15, { ai: (dt, car) => { car.speed = 15; }, keep: true, noNearMiss: true, data: { streetsHold: true } }); } catch (e) { console.error("[story] bus", e); } T.bus = b; T.busT = T.t; }
@@ -211,7 +209,7 @@ export const COND = { pdbakery: () => !!T && T.w_.x > -100, pdnear: () => !!T &&
     /** Over the edge: she's in the water, moving, and the trolley is far ahead. Whoever won't: the bus. */
     pdedge: () => { if (!T || !T.tramGone) return false; if (ctx.car.speed > 3 && Math.abs(T.w_.a) < 0.5 && T.k > 0.9 && T.M.at(T.w_.x + 3, T.w_.z) > 0.5) return true; if (T.t - T.tramGone > 9 && T.k > 0.9 && Math.abs(T.w_.z) < 5) { busOn(); if (T.t - T.tramGone > 10 && busBy()) { T.splashed = 1; return true; } } return false; },
     pdgirls: () => side.girls() < 34, pdpast: () => side.past(), pdout: () => { const O = O_(); return !!T && O.side === "old" && T.w_.x > side.SIDE.out; }, ...dry.COND };
-export const ACT = { pdmove: () => { if (T && !T.move) T.move = { t: 0, bx: T.o.movers.BAKERY.position.x, lx: T.o.movers.LAUNDRY.position.x }; }, pdbell: () => { if (!T) return; T.ears.bell(); T.tram = { x: T.w_.x - 34, way: 1 }; side.warm(); },
-    pdtip: () => { if (T.splashed) { T.ears.high(-0.6); for (let i = 0; i < 30; i++) { const k = i / 29; T.wave.throw_(0, T.w_.x - 4 + k * 9, T.w_.z - 1.4, 0.35, 0.55, 6.4 * (0.5 + 0.5 * Math.sin(Math.PI * k)), T.t + k * 0.2, 0.3); } T.wave.last = T.t + 0.2; T.wave.end(0, T.t + 0.21); } T.self = false; return side.tip("in"); },
+export const ACT = { pdmove: () => { if (T && !T.move) T.move = { t: 0, bx: T.o.movers.BAKERY.position.x, lx: T.o.movers.LAUNDRY.position.x }; }, pdbell: () => { if (!T) return; hear("puddle.bell"); T.tram = { x: T.w_.x - 34, way: 1 }; side.warm(); },
+    pdtip: () => { if (T.splashed) { hear("puddle.high", -0.6); for (let i = 0; i < 30; i++) { const k = i / 29; T.wave.throw_(0, T.w_.x - 4 + k * 9, T.w_.z - 1.4, 0.35, 0.55, 6.4 * (0.5 + 0.5 * Math.sin(Math.PI * k)), T.t + k * 0.2, 0.3); } T.wave.last = T.t + 0.2; T.wave.end(0, T.t + 0.21); } T.self = false; return side.tip("in"); },
     pdsay: () => { const O = O_(); if (O) O.said = true; }, pdback: () => side.tip("back", () => { if (T.bus) busOff(T); carry(street(dry.WAY.street), 1, dry.WAY.at); dry.begin(T); }), ...dry.ACT };
 export const now = () => T;

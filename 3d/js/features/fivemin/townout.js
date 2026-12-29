@@ -8,6 +8,7 @@ import * as H from "../../hud.js";
 import * as dark from "./dark.js";
 import * as X from "./sound.js";
 import * as P from "./props.js";
+import { knit } from "./neighbors.js";
 import { WN } from "../life/windows.js";
 import { PG } from "../life/pigeons.js";
 import { Patches } from "../town/spill.js";
@@ -93,7 +94,7 @@ function tick(dt) {
         if (reach && a > -9 && a < reach && s < 19 + a * 0.35) T.off[i] = 2.2 + F_(i) * 9; else if (T.off[i] > 0 && (calm || r2 > 1300)) T.off[i] -= dt * (calm || 0.8);
         const on = T.off[i] > 0 ? 0 : 1; if (on && r2 < 8000) lit++; W[0] = on; W[1] = shops ? on : 1; W[2] = shops ? on : 1; return W;
     }, 1.5, whole ? 0.75 : 0.22);
-    T.lit = lit; T.ears.town(T, v, dt); T.lulu.steer = c.steerVal || 0; T.lulu.look(null); T.lulu.update(dt, { sit: true, talk: T.W.says === "lulu", wind: v * 0.4 });
+    T.lit = lit; T.ears.town(T, v, dt); if (T.W.mirel && !T.W.mirel.knitted) knit(T.W.mirel); T.lulu.steer = c.steerVal || 0; T.lulu.look(null); T.lulu.update(dt, { sit: true, talk: T.W.says === "lulu", wind: v * 0.4 });
     T.beam = lerp(T.beam ?? 1, T.on ? 1 : 0, 1 - Math.exp(-dt * 16)); ctx.atmos.headlights(T.beam, ctx.lights.spot ? 1 : lerp(2.6, 1.2, T.k));      // (a phone on the low setting has no real beam, only the light on the road: more of that)
     const go = n => { T.phase = n; T.pt = 0; T.run = 0; }, over = q => T.pt > q[0] && T.run > q[2] || T.pt > q[1] + Math.min(35, T.flips * 9);      // (whoever plays with the windows may)
     if (T.phase === "houses" && over(OUT.houses)) go("shops");
@@ -136,7 +137,7 @@ function look(dt, cam) {
 }
 /** After the world has made its light for this frame: as dark as the town is. */
 hook("prerender", (dt, cam) => { if (!T) return; dark.night(lerp(1, 0.55, cl((T.k - 0.3) / 0.7))); const L = ctx.lights, a = T.k * 0.72; L.hemi.intensity *= a; L.sun.intensity *= a; if (L.spot) { L.spot.intensity *= 2.2; } if (T.moon) T.moon.value = 0; CAR_U.uLamp.value = 0; look(dt, cam || ctx.camera); if (ctx.scene.fog) ctx.scene.fog.color.multiplyScalar(lerp(0.4, 1, T.k)); for (const m of T.cloud) { m.emissiveIntensity *= T.k * T.k; m.color.multiplyScalar(T.k); } ctx.nightlight.NL.key = T.NL * lerp(0.3, 0.7, T.k); }, 50);
-export function dispose() { if (!T) return; const t = T; T = null; WN.power = null; PG.key = ""; if (ctx.foot) ctx.foot.stay = false; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; t.lulu.free(); t.ears.stop(); t.L.dispose(); for (const m of [t.glow, t.warm, ...t.dots]) if (m) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); if (m.material.map && m.name === "smDots") m.material.map.dispose(); } for (const [m, [e, c]] of t.lens) { m.emissiveIntensity = e; m.color.copy(c); } for (const o of t.folk || []) o.layers.set(0); if (t.home) { t.home.o.material = t.home.old; t.home.m.dispose(); } dark.end(); if (t.knob) t.knob.remove(); ctx.nightlight.NL.key = t.NL; ctx.atmos.headlights(1); H.prompt(""); if (ctx.town.active) ctx.town.leave("warp"); }
+export function dispose() { if (!T) return; const t = T; T = null; WN.power = null; PG.key = ""; if (ctx.foot) ctx.foot.stay = false; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.L.dispose(); for (const m of [t.glow, t.warm, ...t.dots]) if (m) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); if (m.material.map && m.name === "smDots") m.material.map.dispose(); } for (const [m, [e, c]] of t.lens) { m.emissiveIntensity = e; m.color.copy(c); } for (const o of t.folk || []) o.layers.set(0); if (t.home) { t.home.o.material = t.home.old; t.home.m.dispose(); } dark.end(); if (t.knob) t.knob.remove(); ctx.nightlight.NL.key = t.NL; ctx.atmos.headlights(1); H.prompt(""); if (ctx.town.active) ctx.town.leave("warp"); }
 
 // ── what one hears ── (sounds that are there already, in places with names: the sound's author puts their own in)
 function ears() {

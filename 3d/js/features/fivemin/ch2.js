@@ -16,7 +16,10 @@ export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     // 2.3 · the street in the puddle
     { id: "puddle", cut: true, from: { place: "puddle", mirel: "car" }, steps: [
         1.6, "fishstore", "nofish", "phonein", ["until", "pdbakery"], "bakeright", ["until", "pdnear"], ["go", "pdmove"], 1.6, "bakeleft", ["until", "pdset"], ["until", "pdcar"], ["go", "pdbell"], ["until", "pdunder"], "whatisthat", "thattrolley", ["until", "pdedge"],
-        ["do", "pdtip"], ["until", "pdgirls"], ["do", "pdsay"], "isthatyou", "driveslower", ["until", "pdpast"], ["until", "pdout"], ["do", "pdback"],
+        ["do", "pdtip"]] },
+    { id: "puddleold", from: { place: "puddleold", mirel: "car" }, steps: [
+        ["until", "pdgirls"], ["do", "pdsay"], "isthatyou", "driveslower", ["until", "pdpast"], ["until", "pdout"], ["do", "pdback"]] },
+    { id: "puddledry", from: { place: "puddledry", mirel: "car" }, steps: [
         5, "whovisit", "friends", "theyknow", "watchbus", ["until", "pdlot"], ["until", "pdhonk"], 0.6, "honktwo", "honkwhat", ["do", "pdhorn"], ["until", "pdlearned"], "hereiam", "tellwho", "whoever", "noanswer", "doitagain", ["do", "pdlesson"],
         ["until", "pdvan"], ["do", "pdvanon"], ["until", "pdvangone"], 0.8, "knowhim", "knowno", ["do", "pdunbutton"], "makeright", ["until", "pdhall"], ["if", "pdishall", [["do", "pdlookhall"], 0.8, "tentofive", "nobodyfixed", "somebodycalled", "somebodygo"], ["leanleft", "notsinging", "whenyousing"]],
         ["until", "pdnearly"], ["do", "pdkerb"], "stopthere", ["until", "pdstopped"], 1.6] },
@@ -29,6 +32,7 @@ export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
 export const COND = { ...out.COND, ...puddle.COND, ...kitchen.COND, ...doors.COND, ...second.COND };
 export const ACT = { ...out.ACT, ...puddle.ACT, ...kitchen.ACT, ...doors.ACT, ...second.ACT };
 /** Places in the regular world a beat can be set in: from: { place: … } (stage.js › setup) */
-export const PLACES = { town: out, puddle };
+const later = at => ({ need: puddle.need, make: W => puddle.make(W, at) });
+export const PLACES = { town: out, puddle, puddleold: later("old"), puddledry: later("dry") };
 /** Rooms of their own: from: { set: … } */
 export const SETS = { kitchen, ...doors.SETS, second };

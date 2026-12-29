@@ -7,9 +7,10 @@ import * as old from "./oldstreet.js";
 import * as PP from "./people.js";
 import { WET } from "./puddle.js";
 import * as P from "./props.js";
+import { hear } from "./ears.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
 /** secs: half a circle; wide: how far the houses stand back when one drives between them (kerb 5.6, fronts 9.0, as in today's street); in / meet / out: where she comes up, meets the two girls, goes back (metres along the old street); top: how fast. */
-export const SIDE = { secs: 2.9, wide: 1.6, in: -222, meet: -3, out: 34, top: 8, slow: 2.9, y: 0.05 };
+export const SIDE = { secs: 2.9, wide: 1.6, in: -222, meet: 0, out: 34, top: 8, slow: 2.9, y: 0.05 };
 let O = null;
 
 // ── the ground of 1962 ── (its puddles have today in them; the houses on the right throw their shade across, and at every corner the sun comes through)
@@ -22,6 +23,8 @@ void main(){
   // dry: warm asphalt, worn where the wheels go, two pairs of rails; the kerb; the sidewalk in slabs
   float far=exp(-d*.03);vec3 k=vec3(.215,.180,.150)*(.80+.34*g1*far+.22*g2);for(int s=0;s<2;s++){float c=s==0?-2.:2.;float r=min(abs(q.y-c-.72),abs(q.y-c+.72));k=mix(k,vec3(.46,.40,.33),(1.-smoothstep(.035,.075+d*.0012,r))*.9);}
   if(az>5.6){vec2 e=abs(fract(vec2(q.x/1.5,(az-5.6)/1.7))-.5);k=vec3(.50,.43,.345)*(.88+.16*n2(floor(vec2(q.x/1.5,az/1.7))*3.1)+.08*g1*far);k*=1.-.35*smoothstep(.485,.497,max(e.x,e.y))*far;}k=mix(k,vec3(.60,.53,.43),smoothstep(5.52,5.56,az)*(1.-smoothstep(5.74,5.78,az)));
+  // where a street crosses: its asphalt, up to the houses down there
+  for(int i=0;i<3;i++){float c=abs(q.x-(i==0?-160.:i==1?-80.:6.)),in2=(1.-smoothstep(6.4,6.5,c))*step(5.5,az);k=mix(k,vec3(.215,.180,.150)*(.80+.34*g1*far+.22*g2),in2);k=mix(k,vec3(.60,.53,.43),(1.-smoothstep(.10,.14,abs(c-6.6)))*step(5.6,az));}
   // the sun, low from the front left… the shade of the houses on the right
   float in_=0.;for(int i=0;i<${T.rows.length};i++)in_=max(in_,smoothstep(rows[i].x-.3,rows[i].x+.3,q.x+(9.-q.y)*-.81)*(1.-smoothstep(rows[i].y-.3,rows[i].y+.3,q.x+(9.-q.y)*-.81)));
   float roof=2.6+1.5*h2(vec2(floor((q.x+(9.-q.y)*-.81)/10.),2.)),sh=in_*smoothstep(roof-.18,roof+.18,q.y);k*=mix(vec3(1.30,1.10,.80),vec3(.50,.54,.70),sh);
@@ -52,10 +55,13 @@ export const now = () => O;
 /** Everything of the other side that's only needed once she's nearly there (a frame's work each; made while she still drives in the water). */
 export function warm() { if (!O || O.two) return; O.two = O.T.o.twin(); O.root.add(O.two.g); O.rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, type: O.half ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: ctx.gfx && ctx.gfx.tier === "low" ? 0 : 4 }); O.folk = folk(); }
 
+/** Over there from the first picture on. */
+export function enter() { warm(); O.side = "old"; O.off = 0; O.root.visible = O.sky.mesh.visible = true; place(); O.T.wide(SIDE.wide); O.T.along(SIDE.in); }
+
 // ── half a circle ──
 /** in: down, into 1962. back: up again; `set()` puts her on whatever street she comes up on, in the first moment, while only the puddles show it. → done */
 export function tip(way, set) {
-    return new Promise(res => { warm(); O.go = { way, t: 0, set, swapped: false, res }; O.T.ears.tip(way); });
+    return new Promise(res => { warm(); O.go = { way, t: 0, set, swapped: false, res }; hear(way === "in" ? "puddle.tip" : "puddle.back"); });
 }
 const place = () => { const T = O.T; O.root.rotation.x = O.side === "old" ? 0 : PI; O.root.position.set(O.off, 0, 0); };
 function rolling(dt) {
@@ -90,7 +96,7 @@ function people(dt) {
     { const s = F.sk; if (s.x < -146) s.v = lerp(s.v, cl(v + (x + 3.4 - s.x) * 0.55, 1.5, 11), 1 - Math.exp(-dt * 2)); else s.v = lerp(s.v, 1.3, 1 - Math.exp(-dt * 0.9)); }
     // the two of them start out when the car is near enough to meet them in the sun at the corner
     { const g = F.gi; if (!O.met && x > SIDE.meet - 62) { O.met = 1; } if (O.met) g.v = -0.92; }
-    for (const q of F.all) { q.x += (q.v || 0) * dt; const o = q.p.obj; o.position.x = q.x; const d = q.x - x; o.visible = d > -16 && d < see; if (!o.visible) continue; const hello = q === F.gi ? O.said : d < q.near && d > -9; q.p.update(dt, { walk: Math.abs(q.v || 0) / 1.12, skate: q.skate ? q.v : 0, hello: hello ? _h.copy(ctx.car.pos).setY(1.1) : null }); }
+    if (!O.skates && F.sk.x > x - 8) { O.skates = 1; hear("puddle.skates", -0.6); } for (const q of F.all) { q.x += (q.v || 0) * dt; const o = q.p.obj; o.position.x = q.x; const d = q.x - x; o.visible = d > -16 && d < see; if (!o.visible) continue; const hello = q === F.gi ? O.said : d < q.near && d > -9; q.p.update(dt, { walk: Math.abs(q.v || 0) / 1.12, skate: q.skate ? q.v : 0, hello: hello ? _h.copy(ctx.car.pos).setY(1.1) : null }); }
 }
 /** How far away the two girls are, ahead of her (m). */
 export const girls = () => (O && O.folk ? O.folk.gi.x - (O.T.w_.x - O.off) : 1e9);
@@ -113,7 +119,7 @@ export function controls(ctl, dt) {
 const _m = new THREE.Matrix4(), _r = new THREE.Matrix4(), _p = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _v = new THREE.Vector4(), _w = new THREE.Vector4(), UP = new THREE.Vector3(0, 1, 0), _e = new THREE.Vector3(), _col = new THREE.Color();
 const SUN = new THREE.Color("#ffd49a"), SKYL = new THREE.Color("#a9bfe0"), EARTH = new THREE.Color("#8c6a4c");
 /** Whatever was changed for one frame's picture is put back before anything else looks at it. */
-function undo() { if (!O) return; if (O.back) { const [o, p, q] = O.back; o.position.copy(p); o.quaternion.copy(q); O.back = null; } for (const o of O.hid) o.visible = true; O.hid.length = 0; const L = ctx.lights; if (O.lit && L) { L.sun.position.copy(O.lit[0]); L.hemi.position.copy(O.lit[1]); L.hemi.groundColor.copy(O.lit[2]); L.sun.color.copy(O.lit[3]); O.lit = null; } }
+function undo() { if (!O) return; if (O.back) { const [o, p, q, p1, q1] = O.back; if (o.position.equals(p1) && o.quaternion.equals(q1)) { o.position.copy(p); o.quaternion.copy(q); } O.back = null; } for (const o of O.hid) o.visible = true; O.hid.length = 0; const L = ctx.lights; if (O.lit && L) { L.sun.position.copy(O.lit[0]); L.hemi.position.copy(O.lit[1]); L.hemi.groundColor.copy(O.lit[2]); L.sun.color.copy(O.lit[3]); O.lit = null; } }
 hook("tick", undo, 1100); hook("prerender", undo, 10000);
 const keep = o => o === O.T.here || o === O.sky.mesh || o.isLight || o.isCamera || o === ctx.lights.sun.target || o === ctx.car.obj || !!(ctx.lights.spot && o === ctx.lights.spot.target);
 /** She turns, and the camera with her; the world stays where it is. */
@@ -124,7 +130,7 @@ hook("prerender", (dt, cam) => {
     }
     if (O.th) {
         _p.set(0, SIDE.y, 0).applyMatrix4(T.here.matrixWorld); _d.set(1, 0, 0).transformDirection(T.here.matrixWorld); _q.setFromAxisAngle(_d, O.th); _r.makeTranslation(_p.x, _p.y, _p.z).multiply(_m.makeRotationFromQuaternion(_q)).multiply(_m.makeTranslation(-_p.x, -_p.y, -_p.z));
-        O.back = [c.obj, c.obj.position.clone(), c.obj.quaternion.clone()]; c.obj.position.applyMatrix4(_r); c.obj.quaternion.premultiply(_q); cam.position.applyMatrix4(_r); cam.quaternion.premultiply(_q); cam.updateMatrixWorld(); c.obj.updateMatrixWorld(true);
+        O.back = [c.obj, c.obj.position.clone(), c.obj.quaternion.clone()]; c.obj.position.applyMatrix4(_r); c.obj.quaternion.premultiply(_q); cam.position.applyMatrix4(_r); cam.quaternion.premultiply(_q); cam.updateMatrixWorld(); c.obj.updateMatrixWorld(true); O.back.push(c.obj.position.clone(), c.obj.quaternion.clone());       // (she has moved on by the time "tick" comes: only a car that still stands as it was drawn is put back)
     }
     O.sky.mesh.position.setFromMatrixPosition(cam.matrixWorld); O.sky.mesh.rotation.set(O.side === "between" ? PI : 0, 0, 0); O.sky.u.t.value = O.g.u.t.value = T.t; O.sky.u.low.value = O.side === "old" ? 1 : 0;
 }, 40);
