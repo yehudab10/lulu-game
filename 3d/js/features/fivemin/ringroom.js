@@ -26,7 +26,7 @@ void main() { float y = v.y; vec3 a = mix(vec3(1.0, 0.42, 0.20), vec3(0.72, 0.16
  float q = h(vec2(floor(w.x * 34.0 + w.z * 34.0), 1.0)), l = fract(y * 1.6 + t * (0.9 + q) + q * 9.0); s += r * vec3(0.30, 0.36, 0.46) * step(0.72, q) * smoothstep(0.90, 1.0, l) * 0.8; gl_FragColor = vec4(s, 1.0); }` });
     set.own(m); return { u, m };
 }
-/** Lulu's car, as it stands about without anybody in it: her colour, on the seat the coat (squashed: a tower of cakes stood on it), if she isn't along. */
+/** Lulu's car, as it stands about without anybody in it: her colour, on the seat the coat (squashed: a tower of cakes stood on it). */
 export function parked(squashed = true) {
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink, car = models.lulu ? cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }) : new THREE.Group(); let seat = null; car.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; if (/^Anchor_passenger/.test(o.name || "")) seat = o; });
     if (seat) { const c = FOLK.coatSeat({ squashed }); c.position.set(0, -0.33, 0.02); seat.add(c); } return car;

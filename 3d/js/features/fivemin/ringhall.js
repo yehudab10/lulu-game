@@ -32,7 +32,7 @@ const withher = () => ["with", "back"].includes(facts().came), on = (a, k = 1) =
 
 export function enter(id) {
     HUD.prompt(""); const still = /still/.test(id || ""), S = room({ tiers: facts().cake === "four" ? 4 : 6, squashed: !withher() }), sc = S.set.scene, low = ctx.gfx && ctx.gfx.tier === "low", L = FOLK.lulu(), all = [], put = (f, x, z, h, y = 0) => { f.obj.position.set(x, y, z); f.obj.rotation.set(0, h, 0); sc.add(f.obj); all.push(f); return f; };
-    N = { S, L, still, low, white: !facts().again, t: 0, ht: 0, phase: still ? "last" : "in", p: { x: -10.0, z: 2.9 }, h: PI / 2 + 0.2, v: 0, w: 0, idle: 0, th: new Thread(60), order: [], links: [], five: 0, combo: 0, comboT: 9, near: null, held: 0, pulse: -9, snap: true, cam: new V3(), look: new V3(), done: new Set(), log: [], band: MUSIC.get(), dusk: 0, all, spin: 0, A: 0, W: 0, Rr: 2.4, log0: talk.log.length, C: { x: 0, z: 0.2 }, pre: 0 };
+    N = { S, L, still, low, white: !facts().again, t: 0, ht: 0, phase: still ? "last" : "in", p: { x: -10.0, z: 2.9 }, h: PI / 2 + 0.2, v: 0, w: 0, idle: 0, th: new Thread(60), order: [], links: [], five: 0, combo: 0, comboT: 9, near: null, held: 0, pulse: -9, snap: true, cam: new V3(), look: new V3(), done: new Set(), log: [], band: MUSIC.get(), dusk: facts().again ? 0.78 : 0, all, spin: 0, A: 0, W: 0, Rr: 2.4, log0: talk.log.length, C: { x: 0, z: 0.2 }, pre: 0 };
     put(L, N.p.x, N.p.z, N.h); L.feel("smile"); L.confetti(still); const who = (name, f, a, o = {}) => { const [x, z] = on(a), [sx, sz] = on(a, 1.10); return { name, folk: f, a, x: sx, z: sz, h: a + PI, ex: x, ez: z, ox: 0, oz: 0, w: 0, in: false, ...o }; };
     N.knee = who("knee", FOLK.knee(), KNEE); N.women = [N.knee]; const some = low ? 9 : 14; for (let i = 0; i < some; i++) { const f = i === 4 ? FOLK.cousin() : i === 9 ? FOLK.cook() : FOLK.guest(i % 12, COL[i % 12][1] ? { a: COL[i % 12][0], d: COL[i % 12][1] } : { a: COL[i % 12][0] }); if (i > 5) f.every = 2; N.women.push(who("w" + i, f, SPOTS[i], { lap: i % 3 === 1 ? 1 : 0, n: i })); }
     for (const d of N.women) { put(d.folk, d.x, d.z, d.h); d.folk.feel("calm" in (d.folk.def.moods || {}) ? "calm" : "smile"); d.sat = d !== N.knee && !still; d.folk.pose(d.sat ? "sit" : "stand", 0); }
@@ -43,7 +43,7 @@ export function enter(id) {
     if (withher() && !still) { N.M = FOLK.mirel(); N.M.wear({ coat: false, bag: true }); knit(N.M); put(N.M, -8.8, 0.8, 1.2);          // (not behind the cake)
          N.M.pose("stand", 0); }
     N.crowd = new Crowd({ n: 40, near: low ? 6 : 20, shadow: !low }); N.lads = new Crowd({ n: 12, near: 4, men: true, shadow: false }); sc.add(N.crowd.group, N.lads.group); N.more = Array.from({ length: GO.most - 14 }, (_, i) => { const u = (i * 2.399 + 0.4) % (2 * PI), a = Math.abs(u - PI) < 0.65 ? u + (u < PI ? -0.75 : 0.75) : u, [x, z] = on(a, 1.34); return { name: "m" + i, a, x, z: Math.max(-6.2, z), h: a + PI, ox: 0, oz: 0, w: 0, in: false, look: i }; });
-    if (still) last(); else { if (N.M && facts().rg) goingOn(facts().rg); N.th.lay([[-14, 0, 2.2]]); for (let x = -13.6; x < N.p.x; x += 0.3) N.th.go(x, 0, lerp(2.2, N.p.z, cl((x + 12) / 2))); N.band.at("hall"); N.band.hands(0); S.dusk(0); }
+    if (still) last(); else { if (N.M && facts().rg) goingOn(facts().rg); N.th.lay([[-14, 0, 2.2]]); for (let x = -13.6; x < N.p.x; x += 0.3) N.th.go(x, 0, lerp(2.2, N.p.z, cl((x + 12) / 2))); N.band.at("hall"); N.band.hands(0); S.dusk(N.dusk); }          // (back from the bench: as late in the windows as it was there)
     A.setMusic(null); setState("smRing");
 }
 registerState("smRing", {
@@ -101,7 +101,8 @@ const PH = {
     /** She has let go, and they've closed the ring without her. To the door, or in again: near them, or when nobody steers, she's back in it. */
     loose(dt, st) {
         const p = N.p, r = Math.hypot(p.x - N.C.x, p.z - N.C.z), M = N.M; let to = N.h, v = 0; if (st) { to = st.a; v = GO.v * st.l; } else if (N.idle > 1.6) { to = Math.atan2(N.C.x - p.x, N.C.z - p.z); v = 2.6; } go(dt, to, v); edge(); N.spin = lerp(N.spin, 2.3, tau(dt, 2)); N.near = null; if (M && Math.hypot(p.x - M.obj.position.x, p.z - M.obj.position.z) < 1.9) { N.near = { folk: M, x: M.obj.position.x, z: M.obj.position.z }; once("watching", () => { talk.say("imwatching"); news("watching"); }); }
-        if (atDoor(dt, st, 0.35)) return; if (N.ht > 0.9 && Math.abs(r - N.Rr) < 0.55 && (Math.cos(N.h - Math.atan2(N.C.x - p.x, N.C.z - p.z)) * (r > N.Rr ? 1 : -1) > 0.2 || N.idle > 1.6)) again();
+        if (atDoor(dt, st, 0.35)) return; const off = st && !M && Math.abs(wrap(st.a - Math.atan2(-10.5 - p.x, 2.2 - p.z))) < 0.8;          // (whoever is on the way to the door runs through under their arms)
+        if (!off && N.ht > 0.9 && Math.abs(r - N.Rr) < 0.55 && (Math.cos(N.h - Math.atan2(N.C.x - p.x, N.C.z - p.z)) * (r > N.Rr ? 1 : -1) > 0.2 || N.idle > 1.6)) again();
     },
     /** Out by herself. The music stays in there. */
     leaves(dt) { const p = N.p, to = p.x > -9.4 ? [-9.8, 2.1] : [-14, 2.2]; go(dt, Math.atan2(to[0] - p.x, to[1] - p.z), 3.0); N.spin = lerp(N.spin, 2.3, tau(dt, 2)); N.band.hands(Math.max(0, Math.round((N.order.length + 1) * (1 - N.ht / 1.6)))); if (N.ht > 0.7) once("dark", () => { fade(1, 0.8); }); if (N.ht > 1.6) N.left = true; },

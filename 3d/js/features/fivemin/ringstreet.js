@@ -159,7 +159,8 @@ function tick(dt) {
 /** Her own car stands there, with somebody's coat in it. Up to its door and on, or ✋ beside it, and she lets go. Without a word, and nobody minds. (With Mirel along it only stands there.) */
 function aboard(dt) {
     if (N.mir || N.gone || N.snail || N.p.x < 131 || N.p.y > 1) { N.board = 0; return false; } const p = N.p, dx = CAR.at[0] - p.x, dz = CAR.at[1] - p.z, d = Math.hypot(dx, dz); if (d > 2.4) { N.board = 0; return false; }
-    N.board = N.idle < 0.3 && Math.cos(N.h - Math.atan2(CAR.x - 0.5 - p.x, CAR.z - p.z)) > 0.3 ? (N.board || 0) + dt : 0; if (!((input.pressed.interact || input.pressed.confirm) && d < 1.9) && N.board < 0.3) return false; input.pressed.interact = false;
+    N.board = N.idle < 0.3 && Math.cos(N.h - Math.atan2(CAR.x - 0.5 - p.x, CAR.z - p.z)) > 0.3 ? (N.board || 0) + dt : 0; if (N.far ? N.board < 1.4 : !((input.pressed.interact || input.pressed.confirm) && d < 1.9) && N.board < 0.3) return false;          // (coming home they run toward it, and nobody gets in by accident, eight metres past the doors: there one has to mean it)
+    input.pressed.interact = false;
     N.car = { t: 0, end: N.far }; facts().rg = 0; news("into the car"); const c = ctx.car, L = N.L; N.car0.visible = false; c.place(wx(CAR.x, CAR.z), wz(CAR.x, CAR.z), wH(-PI / 2)); c.vx = c.vz = c.vF = 0; c.syncObject && c.syncObject(); c.obj.visible = true; COAT.seat({ squashed: true }); L.hand = L.hand2 = null; L.feel("calm"); L.pose("stand", 0); c.showDriver(true); L.drive(c); N.pose = ""; if (!hear("late.cardoor")) A.sfxCarDoor && A.sfxCarDoor("shut"); N.shot = CARSHOT(ctx.camera.aspect < 1); return true;
 }
 /** They dance on without her; whoever was second is the first one now. */
@@ -255,7 +256,7 @@ function lens(cam) { const e = cam.matrixWorld.elements, t = Math.tan(cam.fov * 
     // (the laundromat: what the town's own house has in there, walls and all, isn't there while she goes through)
     SHOP.value = N.roofs && !N.far && !N.gone && N.p.y < 1 && Math.abs(N.p.x + 186) < 9 && N.p.z < -62 ? 1 : 0;
     world(N.p.x, N.p.y + 0.9, N.p.z, _t).sub(cam.position); const d = -(_t.x * e[8] + _t.y * e[9] + _t.z * e[10]); const shop = N.roofs && !N.far && !N.gone && N.p.y < 1 && Math.abs(N.p.x + 186) < 11; N.clear = N.snap || N.clear == null ? 1 : lerp(N.clear, shop ? 0 : 1, 0.12); if (N.clear < 0.04) { NEAR.value = 0; return; }          // (not at the laundromat: there one looks in through the front)
-    NEAR.value = N.car || d < 2 ? 0 : N.clear * Math.min(9.5, d * 0.97); }
+    NEAR.value = N.car || d < 2 ? 0 : N.clear * Math.min(N.view && N.view.name === "bridge" ? 18 : 9.5, d * 0.97); }
 /** Bulbs, shop windows, four hundred people: the night over this street is warm, and the one real light goes along with her. Up the mall it's blue again, and the light is at the bench. */
 function lights(dt) {
     const p = N.p, k = N.warm = N.snap || N.warm == null ? 1 : lerp(N.warm, p.x < -216 && p.y < 2 ? (N.gone ? 0.5 * cl((82 - p.z) / 25) : 0.55) : 1, tau(dt, 1.2)), l = N.lamps.light, h = N.hemi; if (h && ++N.pics === 3) N.hemi0 = [h.color.clone(), h.groundColor.clone(), h.intensity]; if (h && N.hemi0) { h.color.copy(N.hemi0[0]).lerp(WARM, 0.62 * k); h.groundColor.copy(N.hemi0[1]).lerp(WARMG, 0.7 * k); h.intensity = N.hemi0[2] * (1 + 0.55 * k); }
@@ -268,9 +269,9 @@ const SHOT = {
     mall: (p, tall, t) => { const k = ease(cl((t - 0.7) / 2.4)); return [new V3(-238.9, 2.35, lerp(-55.5, -52.2, cl(t / 5))), new V3(lerp(-236.8, -240.1, ease(cl(t / 1.8))), 2.35, 20), lerp(tall ? 50 : 36, tall ? 24 : 13, k)]; },
     back: (p, tall) => tall ? [new V3(p.x - 10, p.y + 6.6, p.z - 0.5), new V3(p.x + 16, p.y - 0.4, p.z + 2.6), 66] : [new V3(p.x - 7, p.y + 5.6, p.z + 3.5), new V3(p.x + 20, p.y - 1.5, p.z + 8), 58],
     // from down in the side street: the bridge, and all of them on it against the sky
-    bridge: (p, tall, t) => tall ? [new V3(lerp(-174.5, -177, cl(t / 3.4)), 1.7, -60.5), new V3(lerp(-161, -164, cl(t / 3.4)), 7.0, -74), 56] : [new V3(lerp(-166, -169.5, cl(t / 3.4)), 1.6, -55.5), new V3(lerp(-161.5, -166, cl(t / 3.4)), 6.9, -74), 46],
+    bridge: (p, tall, t) => tall ? [new V3(lerp(-173, -176, cl(t / 3.4)), 1.7, -61.5), new V3(p.x + 1.6, 6.6, -74), 56] : [new V3(lerp(-166, -169.5, cl(t / 3.4)), 1.6, -55.5), new V3(lerp(-161.5, -166, cl(t / 3.4)), 6.9, -74), 46],
     // the way home, from in front and above: she, the arch, the bus, and everybody who's still coming
-    tail: (p, tall, t) => [new V3(p.x + (tall ? 8.5 : 6.6), 3.9 + t * 0.5, -53.4), new V3(p.x - 14, 0.4, -57.6), tall ? 60 : 52],
+    tail: (p, tall, t) => tall ? [new V3(p.x + 8.8, 4.2 + t * 0.5, p.z + 2.0), new V3(p.x - 14, -0.6, p.z + 0.9), 62] : [new V3(p.x + 6.6, 3.9 + t * 0.5, -53.4), new V3(p.x - 14, 0.4, -57.6), 52],
     behind: (p, tall, t) => [new V3(p.x + (tall ? 0.6 : 1.5), 2.3 + t * 0.35, p.z + (tall ? 7.2 : 5.6) + (N && N.mir ? 2.6 : 0)), new V3(p.x - (tall ? 0.2 : 0.8), 1.2, p.z - 5), tall ? 62 : 50],
     burst: (p, tall, t) => [new V3(tall ? 0.4 : -0.4, 1.5, tall ? -78.9 : -78.3), new V3(lerp(-8.5, -4.5, cl(t / 2)), 1.0, -81.4), tall ? 66 : 54],
 };
