@@ -12,22 +12,23 @@ for (const k in BOARDS) { const q = BOARDS[k], dx = q.b[0] - q.a[0], dz = q.b[1]
 /** Flat ground: [x0, x1, z0, z1, y]. wash: through the laundromat (its aisle), the yard behind it, and the other yard, where one comes out between somebody else's sheets. */
 export const FLOORS = {
     street: [-243.5, 133.5, -61.6, -48.4, STREET], doors: [125.9, 130.6, -68.4, -61, STREET], corner: [-243.0, -221.4, -49, -31, STREET], roof1: [-149.4, -98.6, -80.0, -68.0, ROOF], roof2: [-220.9, -179.9, -80.0, -68.0, ROOF], up: [-242.4, -238.6, -49, 100, STREET],
-    kerb: [-194.5, -178, -67.7, -61.4, STREET], wash: [-188.2, -183.8, -80.9, -67.2, STREET], yard: [-189.6, -182.4, -86.5, -80.4, STREET], gap: [-14, 3, -82.6, -80.6, STREET], side: [1.5, 9.0, -85.6, -61.2, STREET],
+    kerb: [-194.5, -178, -67.7, -61.4, STREET], wash: [-188.2, -183.8, -80.9, -67.2, STREET], yard: [-189.6, -182.4, -86.5, -80.4, STREET], east: [133, 139.5, -58.4, -48.4, STREET], gap: [-14, 3, -82.6, -80.6, STREET], side: [1.5, 9.0, -85.6, -61.2, STREET],
 };
 /** Things that stand in the way: [x, z, radius, y]. */
 export const POSTS = [[-238.6, -45.6, 0.35, 0], [-112.5, -77.2, 1.5, ROOF], [-133.0, -71.2, 1.0, ROOF], [-207.0, -71.6, 1.0, ROOF], [-192.5, -77.0, 1.5, ROOF]];
 export const LAMP = [-238.6, -45.6];
 /** The bus that can't get through: from x to x, from z to z. there: only on the way home. */
 export const BUS = { x0: 14.3, x1: 25.7, z0: -54.3, z1: -50.4, there: false };
-/** Police horses across the avenue, right behind the ramp: up is the only way on, until she has been over the roofs. */
-export const GATE = { x: -84.2, shut: true, wash: -177, home: false };          // (wash: and on the way home behind the laundromat, home: until she has come out between the sheets)
+/** Police horses across the avenue: right behind the ramp, and on the way home behind the laundromat. Nothing is closed off: whoever pushes against one has it opened by the man beside it. zs: their middles; z: the open one. */
+export const GATES = [{ x: -84.2, zs: [-56.3, -53.2, -50.1], z: null }, { x: -177, zs: [-65.9, -62.8, -59.6, -56.5, -53.4, -50.3], z: null }];
+/** Her car, at the kerb a little past the doors, its nose to the west; at: where she stands to get in. */
+export const CAR = { x: 136.2, z: -60.05, at: [135.7, -57.9] };
 /** How high the ground is at (x, z), for somebody who is about y high now; null: nothing there to stand on. */
 export function boardY(q, t) { const k = cl(t / q.len); return lerp(q.ya, q.yb, k) - (q.sag ? q.sag * 4 * k * (1 - k) : 0); }
 export function ground(x, z, y) {
     let best = null; for (const k in BOARDS) { const q = BOARDS[k], dx = x - q.a[0], dz = z - q.a[1], t = dx * q.ux + dz * q.uz, d = dx * q.uz - dz * q.ux; if (t < -0.4 || t > q.len + 0.4 || Math.abs(d) > q.w / 2 - 0.25) continue; const h = boardY(q, t); if (Math.abs(h - y) < 0.7 && (best == null || h > best)) best = h; }
     for (const k in FLOORS) { const f = FLOORS[k]; if (x < f[0] || x > f[1] || z < f[2] || z > f[3] || Math.abs(f[4] - y) > 0.7) continue; if (best == null || f[4] > best) best = f[4]; }
-    if (GATE.shut && y < 1 && x < GATE.x + 0.8 && x > GATE.x - 20) return null;
-    if (GATE.home && y < 1 && x > GATE.wash - 0.8 && x < GATE.wash + 14) return null;
+    if (y < 1) for (const g of GATES) if (Math.abs(x - g.x) < 0.8 && !(g.z != null && Math.abs(z - g.z) < 1.2)) return null;
     return BUS.there && y < 1 && x > BUS.x0 && x < BUS.x1 && z > BUS.z0 && z < BUS.z1 ? null : best;
 }
 export function posts(p, r = 0.35) { for (const [x, z, q, y] of POSTS) { if (Math.abs(p.y - y) > 2) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = q + r; if (d < m) { p.x = x + dx / (d || 1) * m; p.z = z + dz / (d || 1) * m; } } }

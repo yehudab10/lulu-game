@@ -41,11 +41,12 @@ export class Line {
     has(g, s) { return (!g.after || s >= g.after) && (!g.mall || !!this.gone); }
     /** Hands within reach of where she is now. Gives back whoever takes hers in this moment. s: metres of the way. */
     reach(p, s, far, auto = 2.2) {
-        let took = null; for (const g of this.groups) { if (!this.has(g, s) || Math.abs((g.y || STREET) - p.y) > 1 || p.x < Math.min(g.x0, g.x1) - 6 || p.x > Math.max(g.x0, g.x1) + 6) continue; for (const d of g.list) { if (d.in || d.asked || d.spot.row) continue; const dx = Math.abs(d.spot.x - p.x), q = Math.hypot(dx, d.spot.z - p.z); if (g.auto ? dx > auto : q > far) continue; this.ask(d); for (const e of g.list) if (e.behind === d) this.ask(e, 0.8); if (!g.auto) took = d; if (!g.seen) { g.seen = true; this.news && this.news(g.id); } } } return took;
+        // (up there they come by themselves; every third one is a hand of its own, clapped in passing, as down in the street)
+        let took = null; for (const g of this.groups) { if (!this.has(g, s) || Math.abs((g.y || STREET) - p.y) > 1 || p.x < Math.min(g.x0, g.x1) - 6 || p.x > Math.max(g.x0, g.x1) + 6) continue; for (const d of g.list) { if (d.in || d.asked || d.spot.row) continue; const dx = Math.abs(d.spot.x - p.x), q = Math.hypot(dx, d.spot.z - p.z); if (g.auto ? dx > auto : q > far) continue; this.ask(d); for (const e of g.list) if (e.behind === d) this.ask(e, 0.8); if (!g.auto || d.k % 3 === 0) took = d; if (!g.seen) { g.seen = true; this.news && this.news(g.id); } } } return took;
     }
     ask(d, late = 0) { d.asked = true; d.met = this.t; d.s = this.head + late; this.asked.push(d); }
     /** Whose hand is nearest, for hers to go there. */
-    near(p, s, far = 3.4) { let b = null; for (const g of this.groups) if (!g.auto && this.has(g, s)) for (const d of g.list) { if (d.in || d.spot.row || Math.abs(d.spot.y - p.y) > 1) continue; const q = Math.hypot(d.spot.x - p.x, d.spot.z - p.z); if (q < far && (d.met == null || this.t - d.met < 0.16)) { far = q; b = d; } } return b; }
+    near(p, s, far = 3.4) { let b = null; for (const g of this.groups) if (this.has(g, s)) for (const d of g.list) { if (d.in || d.spot.row || g.auto && d.k % 3 || Math.abs(d.spot.y - p.y) > 1) continue; const q = Math.hypot(d.spot.x - p.x, d.spot.z - p.z); if (q < far && (d.met == null || this.t - d.met < 0.16)) { far = q; b = d; } } return b; }
 
     // ── the ripple ──
     /** on: on the beat, it runs to the very end. Off it: ten people, and it's gone. */

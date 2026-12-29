@@ -24,7 +24,7 @@ import { fade, mirelTo, world } from "./stage.js";
 import { wx, wz, wH } from "../town/plan.js";
 const V3 = THREE.Vector3, PK = K.PK, G = PK.ground, AT = B.AT, face = B.face, N = () => B.now(), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, rnd = i => { const q = Math.sin(i * 57.7 + 3.1) * 43758.5453; return q - Math.floor(q); };
 /** (over: three on one bench, everybody a little to the left.) The middle of the bench. Where Lulu stops. Where her car stands when she came on foot (3.2's spot). In front of the bus, on the Parkway: from there she goes on with the cake. sky: the hour. five: seconds. */
-export const SI = { mid: [-240.4, 102.6], lu: [-238.5, 103.75], spot: [-222.9, 40.4, -Math.PI / 2], sky: { soon: 0.30, cake: 0.455, party: 0.545 }, five: 300, from3: 120, over: { her: 101.90, M: 102.58, L: 103.22 }, back: { her: 102.15, M: 103.05 } };
+export const SI = { mid: [-240.4, 102.6], lu: [-238.5, 103.75], spot: [-222.9, 40.4, -Math.PI / 2], sky: { soon: 0.30, cake: 0.455, party: 0.545, danced: 0.565 }, five: 300, from3: 120, over: { her: 101.90, M: 102.58, L: 103.22 }, back: { her: 102.15, M: 103.05 } };
 const SHOT = {
     // C, D, E: from beside her shoulder; closer; past Mirel at Lulu
     sicome: { t: [[-239.1, 1.62, 108.1], [-239.62, 1.05, 102.8], 61], w: [[-239.1, 1.48, 105.75], [-240.1, 1.0, 102.7], 38] },
@@ -125,7 +125,8 @@ export const ACT = {
     /** She's past her already, and sits. The tower comes on her lap. */
     siseat: async () => { const n = N(), M = n.M; facts().came = "back"; n.sat = false; await M.rise(0.9); M.look(null); B.shot("sigoes"); n.L.look(face(M)); await into(true); },
     // ── E ──
-    siparty: async () => { const n = begin("party"); n.si.lamps = lamps(n.T.town.root, n.T.spot); const q = n.si.lamps.light; q.position.set(-240.3, 2.95, PK.bench[1] - 1.1); q.intensity = 3.2; q.color.set("#fff1d6"); q.distance = 13; },
+    siparty: async () => { facts().again = 1; const n = begin("party"); if (facts().rg || facts().link === "hundred") n.L.confetti(true);          // (it stays in her hair)
+        n.si.lamps = lamps(n.T.town.root, n.T.spot); const q = n.si.lamps.light; q.position.set(-240.3, 2.95, PK.bench[1] - 1.1); q.intensity = 3.2; q.color.set("#fff1d6"); q.distance = 13; },
     siup: () => { const n = N(), M = n.M; facts().came = "back"; M.look(null); M.rise(1.0).then(() => { if (N() !== n) return; n.sat = false; B.go(M, [[-239.3, 103.0]], 0.9, SI.lu).then(() => { if (N() === n) M.look(face(n.L)); }); }); },
     sioff: async () => { B.shot("sigoes"); N().L.look(face(N().M)); await into(); await B.wait(0.6); await fade(1, 0.8); },
 
@@ -166,5 +167,7 @@ COND.siin = () => { const n = N(); return !!n && n.name === "silap" && n.inn && 
 ACT.sishow = () => B.shot("sicome", 0);
 ACT.siagain = () => { const n = N(); if (!n || !n.si) { begin("soon"); N().L.go = null; B.stand(N().L, SI.lu, AT.seat); } };
 const make = o => ({ need: () => Promise.all([B.need(), ensureModels(["town_mw_pigeon", "foot_bus"]), FOLK.ready("accordion")]), make: W => B.make(W, { mirel: "bench", nobody: true, clear: BACK.clear, ...o }) });
-export const PLACES = { sigold: make({ sky: SI.sky.cake }), sidusk: make({ sky: SI.sky.party, night: true }) };
+/** The hour she left at: before the first dance, out of the ring, or out of the street. */
+const LATE = make({ sky: SI.sky.party, night: true });
+export const PLACES = { sigold: make({ sky: SI.sky.cake }), sidusk: { need: LATE.need, make: W => (facts().link === "hundred" ? make({ sky: "night", night: true }) : facts().rg ? make({ sky: SI.sky.danced, night: true }) : LATE).make(W) } };
 setTimeout(() => ensureModels(["town_mw_pigeon"]).catch(() => { }), 4000);
