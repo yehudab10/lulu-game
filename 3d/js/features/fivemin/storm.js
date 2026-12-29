@@ -33,13 +33,14 @@ vec3 col=mix(vec3(.006,.011,.027),vec3(.026,.038,.068),cl);col+=vec3(.022,.032,.
 gl_FragColor=vec4(col,1.);${END}}` })));
     sky.renderOrder = -5; sky.frustumCulled = false; return sky;
 }
-/** Rain that leans with the wind; `light`: GLSL, float lightAt(vec3 p), what lights the drops. */
+/** (A drop that falls straight away from the lens is no streak but a point, and in the beam, light on light, a white star with a halo: the shorter it looks, the fainter it is.)
+    Rain that leans with the wind; `light`: GLSL, float lightAt(vec3 p), what lights the drops. */
 export function rainOf(add, shader, low, light) {
     const RNN = low ? 700 : 1700, rp = new Float32Array(RNN * 6), re = new Float32Array(RNN * 2); for (let i = 0; i < RNN; i++) { const x = Math.random() * 40, y = Math.random() * 40, z = Math.random() * 40; rp.set([x, y, z, x, y, z], i * 6); re[i * 2 + 1] = 1; }
     const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rp, 3)); rg.setAttribute("e", new THREE.BufferAttribute(re, 1));
-    const rain = add(new THREE.LineSegments(rg, shader({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: "attribute float e;uniform vec3 uCam,uWind,uFall;varying float a;varying vec3 vW;void main(){vec3 p=mod(position+uFall-uCam,40.)-20.+uCam-uWind*e*.034;vW=p;a=(1.-e*.8)*smoothstep(1.2,3.5,length(p-uCam));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}", fragmentShader: `varying float a;varying vec3 vW;uniform float uFlash;
+    const rain = add(new THREE.LineSegments(rg, shader({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: "attribute float e;uniform vec3 uCam,uWind,uFall;varying float a;varying vec3 vW;void main(){mat4 M=projectionMatrix*viewMatrix;vec3 q=mod(position+uFall-uCam,40.)-20.+uCam,p=q-uWind*e*.034;vW=p;vec4 A=M*vec4(q,1.),B=M*vec4(q-uWind*.034,1.);a=(1.-e*.8)*smoothstep(1.2,3.5,length(p-uCam))*smoothstep(.01,.05,length(A.xy/max(A.w,.1)-B.xy/max(B.w,.1)));gl_Position=M*vec4(p,1.);}", fragmentShader: `varying float a;varying vec3 vW;uniform float uFlash;
 ${light}
-void main(){float b=min(lightAt(vW),.85);gl_FragColor=vec4((vec3(.10,.13,.19)+uFlash*vec3(.3,.36,.5)+b*vec3(1.1,1.05,.9))*a,1.);${END}}` })));
+void main(){float b=min(lightAt(vW),.6);gl_FragColor=vec4((vec3(.10,.13,.19)+uFlash*vec3(.3,.36,.5)+b*vec3(1.1,1.05,.9))*a,1.);${END}}` })));
     rain.frustumCulled = false; rain.renderOrder = 4; return rain;
 }
 export function boltOf(set) {
