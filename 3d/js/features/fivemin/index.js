@@ -4,15 +4,16 @@ import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import { pause } from "../../core/screens.js";
 import { saveSoon } from "../../core/save.js";
-import { S, facts, begin, borrow } from "./state.js";
+import { S, facts, begin, borrow, mark } from "./state.js";
 import { Run } from "./run.js";
 import * as stage from "./stage.js";
 import * as talk from "./talk.js";
 import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
 borrow();
-const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js") };      // (a chapter comes when she gets there)
-const OPEN = 2;      // (the last chapter there is)
+const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js") };      // (a chapter comes when she gets there)
+let OPEN = 2;      // (the last chapter there is)
+const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
 const chapter = async n => { if (!CH[n]) { const m = await LATER[n](); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
 let run = null;
 const api = { get chapter() { return CH[S.ch] || CH1; }, setup: stage.setup, act: stage.act, cond: stage.cond, over };
@@ -24,10 +25,12 @@ export function play(beat = S.beat, dark = false) {
 function stop(dark = false) { if (run) run.stop(); run = stage.world.run = null; stage.clear(dark); }
 /** A chapter is over: into the next one, by way of the dark. After the last scene there is: the dark, and then the first page. */
 async function over(n) {
-    const mine = run, more = n < OPEN; if (!S.done.includes(n)) S.done.push(n); S.after = more ? null : [n, mine.beat.id]; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
+    const mine = run, more = n < OPEN; if (!S.done.includes(n)) S.done.push(n); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
     await Promise.all([stage.rest(), more ? chapter(n + 1).catch(() => 0) : 0]); if (run !== mine) return;      // (she went to the first page meanwhile)
     if (more) return void play("", true); setState("title"); stage.fade(1, 0); stage.fade(0, 1.8);
 }
+/** The next one begins on this one's last picture: nothing is cleared away, and its first beat takes over the place she's in (the beat's `enter`). Written down first, so that a reload comes back here and not to the last scene. */
+async function joined(n, mine) { const c = await chapter(n); if (run !== mine) return; mark(n, c.beats[0].id); mine.stop(); run = new Run(c, api); stage.world.run = run; run.play(c.beats[0].id, false); }
 /** She had played as far as there was, and since then there's more: she goes on there. */
 async function further() {
     if (S.ch || !(S.after || S.done.length)) return false; const [n, id] = S.after || [Math.max(...S.done), null]; let b = null; if (id) { const c = await chapter(n), i = c.beats.findIndex(q => q.id === id), last = c.upto ? c.beats.findIndex(q => q.id === c.upto) : c.beats.length - 1; b = i < 0 || i >= last ? null : c.beats[i + 1]; }
@@ -52,4 +55,4 @@ addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${ic
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });
 on("state", ({ to }) => { if (to === "title") stop(); });
 on("boot", () => { stage.hushWorld(); document.body.classList.add("storymode"); });
-ctx.five = { S, facts, play, begin, stop, stage, talk, tower, get run() { return run; } };
+ctx.five = { S, facts, play, begin, stop, stage, talk, tower, get run() { return run; }, set open(n) { OPEN = n; } };      // (open: only the tests look further than the players)
