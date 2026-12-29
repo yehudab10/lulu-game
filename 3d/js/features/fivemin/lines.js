@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], both: ["LULU, DINA", "#ffb7d5"] };
+export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -48,6 +48,43 @@ export const SAY = {
     somewhere: ["dina", "I have to get somewhere. I'm hungry."],
     pressgas: ["dina", "Lulu. You have to press the gas."],
     longway: ["dina", "This is the long way."],
+    // 1.3 is it on?
+    sleeping: ["bubbe", "Were you sleeping?"],
+    noyes: ["lulu", "No. Yes. What time is it?"],
+    gowindow: ["bubbe", "Go to the window. Tell me if it's on."],
+    ifwhat: ["lulu", "If what's on?"],
+    lightwater: ["bubbe", "The light, Lulu. By the water."],
+    itsoff: ["lulu", "The lighthouse? No. It's off."],
+    everybody: ["lulu", "…Why is everybody outside?"],
+    shoes: ["bubbe", "Put on shoes. There's a bulb in my garage."],
+    menow: ["lulu", "Me? Now?"],
+    gooddriver: ["bubbe", "You're a good driver. You'll take it out there, you'll change it."],
+    whofor: ["lulu", "Who's it even for?"],
+    boats: ["bubbe", "The boats."],
+    whatboats: ["lulu", "What boats? It's a highway!"],
+    careful: ["bubbe", "So drive carefully. Are you on the stairs?"],
+    nostairs: ["bubbe", "Lulu? I don't hear stairs."],
+    stayon: ["bubbe", "I'll stay on. I don't like you on stairs."],
+    imfine: ["lulu", "I'm fine, Bubbe."],
+    third: ["bubbe", "Watch the third one."],
+    thatthird: ["bubbe", "That's the third one."],
+    imawhere: ["ima", "Where are you going?"],
+    imabulb: ["lulu", "Bubbe needs a light bulb. Go to bed, Ima. Five minutes."],
+    imarest: ["ima", "I'm just resting."],
+    ganz: ["bubbe", "Did I tell you about Mrs. Ganz? At my wedding?"],
+    ganzyes: ["lulu", "Yes."],
+    ganzdress: ["bubbe", "I'm standing there in the dress. She comes over with her plate."],
+    ganzchick: ["bubbe", "She says, 'The chicken's dry.' To me! In the dress!"],
+    ganzdry: ["bubbe", "…It was dry. Are you by the car?"],
+    bycar: ["lulu", "I'm by the car."],
+    hangup: ["bubbe", "Good. Now I can hang up."],
+    frgo: ["fraidy", "Lulu! Go inside, you'll get soaked."],
+    frwhat: ["lulu", "What's everybody looking at?"],
+    frweather: ["fraidy", "Nothing! The weather."],
+    cat: ["bathrobe", "I thought I heard a cat."],
+    dog: ["leibish", "I'm walking the dog."],
+    whatdog: ["lulu", "What dog?"],
+    lookwell: ["leibish", "You look well, Lulu!"],
     // 1.5 the road without coins
     huh: ["lulu", "Huh. No coins."],
     okay: ["lulu", "Are you okay? It's one in the morning!"],
@@ -93,6 +130,10 @@ export const SAY = {
     sorry: ["lulu", "I'm so sorry! I didn't see you!"],
     sawyou: ["mirel", "I saw you. Open the door, I'm wet."],
     // nobody wrote these yet
+    ganzgreen: ["bubbe", "She wore green. To a wedding!", "mine"],
+    ganzsister: ["bubbe", "She came with her sister. The sister took seconds.", "mine"],
+    ganzhat: ["bubbe", "And a hat. Nobody behind her saw a thing.", "mine"],
+    ganzstill: ["bubbe", "Lulu? I hear rain. I don't hear walking.", "mine"],
     drivenow: ["mirel", "You can drive now. I have my belt on.", "mine"],
     drovebylight: ["mirel", "We passed it. It's back there.", "mine"],
     backlight: ["lulu", "Oh, no. I passed it.", "mine"],

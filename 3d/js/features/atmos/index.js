@@ -238,6 +238,8 @@ ctx.atmos = {
     },
     debug: {
         /** Jump the clock: a name (morning, noon, afternoon, golden, sunset, dusk, night, dawn) or 0..1. */
+        /** The sky as it is at this hour at once: no easing on from the title's look (Story Mode sets a scene up behind black). */
+        settle() { titleLk.from = null; lastT = -1; tick(0); return S.night; },
         time(t) { S.clock = typeof t === "string" ? TIMES[t] : ((t % 1) + 1) % 1; phase = phaseName(S.clock); return S.clock; },
         freeze(on = true) { frozen = !!on; return frozen; },
         /** weather("rain" | "fog" | "snow" | "clear", strength, instant) — pins it until weather(null). */
