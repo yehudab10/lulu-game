@@ -124,7 +124,7 @@ export const COND = {
     moved: () => ctx.car.speed > 4, dark: () => W.t > 0 && ctx.car.s < AT.start - 420,
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6 || onFoot() && far(her(), m.obj.position) < 5) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
-    near: () => { const m = W.mirel; return !!m && (W.mode === "path" || far(her(), m.obj.position) < 30); },
+    near: () => { const m = W.mirel; return !!m && (W.mode === "path" || W.mode === "car" || far(her(), m.obj.position) < 30); },
     incar: () => ctx.state === "playing", half: () => ctx.car.s < 16750 || ctx.car.s > AT.tree - 80, board: () => ctx.car.s < AT.board + 75, atlight: () => onFoot() && far(her(), W.lampAt) < 48,
     inside: () => ctx.state === "smTower", unstrapped: () => !!facts().up || W.straps <= 0, up: () => !!facts().up, lit: () => W.lit,
     close: () => { const m = W.mirel; return !!m && far(her(), m.obj.position) < 3.6 && (onFoot() || ctx.car.speed < 1); }, away: () => ctx.car.s < AT.light - 160,
