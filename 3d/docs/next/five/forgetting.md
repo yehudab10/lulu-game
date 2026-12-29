@@ -33,11 +33,11 @@
 
 | About | What | How loud |
 |---|---|---|
-| 0:00 | Mirel buckles her coat into the passenger seat: "It weighs like a person." | said and seen |
+| 0:00 | Mirel buckles her coat into the passenger seat: "Leave it like that. It slides." | said and seen |
 | 1:30 | From the parking spot one can see the bench, two figures on it | in view |
 | 5:30 | The player sets the cake tower on the seat. A sleeve stays out and flaps for the whole run | in view |
 | 7:00 | The run crosses Ocean Parkway: the bench again, down the mall. **One figure** | in view, about 3 s |
-| 9:30 | The bubby is at the wedding: "I left my bench. First time since 1994." | half a sentence |
+| 9:30 | The bubby is at the wedding: "I left the bench. I never leave the bench." | half a sentence |
 | 11:00 | The photographer shows Lulu's picture at the car. The sleeve is in the corner | in the picture |
 | all along | It gets golden, then dark, then the first drops fall | sky |
 
@@ -45,21 +45,21 @@ The car always steers, the bench is always there, and no road is ever closed. Fr
 
 ## 2. The errand
 
-End of chapter 2: Bubbe has said "I don't know this woman." Mirel directs Lulu to Ocean Parkway: "Here. Here you can always park." It's a hydrant ✔.
+End of chapter 2: Bubbe has said "I don't know this woman." Mirel directs Lulu to Ocean Parkway: "There. You can always park there." It's a hydrant ✔.
 
 MALKA ✔: "That's a hydrant, sweetheart."
-MIREL: "Since when?"
-MALKA: "Since before me."
-MIREL: "Then it's new."
-MALKA: "Move it or Tuvia moves it."
+MIREL: "Since when is there a hydrant?"
+MALKA: "Since always. You have to move it."
+MALKA: "Tuvia's around the corner with the truck."
 
 On the bench ✔ sits the bubby ("Mine since 1994" ✔). She looks at Mirel a moment too long. Then she takes her handbag off the other half.
 
-BUBBY: "Sit. I'm here anyway."
-MIREL: "In and out of a car, in and out. I'm eighty-three. Go, move it. I've sat before."
+BUBBY: "Sit, sit. I'm here anyway."
+MIREL: "You go and move it. I'm not getting in and out again."
+MIREL: "I'm eighty-three. I'm sitting."
 
 Two buttons:
-- **"Come with me."** → "For a parking spot? Go." The two buttons again. **Press it a second time and she comes:** "Twice she asks. Nobody asks twice." (→ section 5)
+- **"Come with me."** → "To park a car? No. Go." The two buttons again. **Press it a second time and she comes:** "You asked twice. …All right, I'm coming, I'm coming." (→ section 5)
 - **"Back in five minutes."** → Mirel looks at Lulu half a second too long. "Sure."
 
 Small, urgent, right, and Mirel's own fault. No sensible person would do it differently.
@@ -67,6 +67,12 @@ Small, urgent, right, and Mirel's own fault. No sensible person would do it diff
 *Later one understands: the bubby knew her at once. She stayed as long as she could stand it. It's her second time. (For `story.md` and `people.md`: one of the 37?)*
 
 ## 3. The run of play
+
+*Since `setpieces.md` (2026-12-29) the plan below has to follow in four places; only what's said has been changed here so far:*
+- *3:00 to 5:00: the chase is one street now, not slalom, sweeper and Q. That's about a minute less.*
+- *After the ring comes event 5, Four hundred, about three minutes. "11:30" and every later time move; so do the times in the fairness table (section 1), and the photo needs a new place.*
+- *The chain goes through the streets around the Ballroom, so the sleeve in the car and Ocean Parkway at the end of the avenue can be seen once more from there.*
+- *Section 5: whoever leads the chain to the bench dances one round with Mirel. The words for it are there; whether it replaces the table for ten is still open.*
 
 Only two new things: **the cake truck that loses chocolate coins**, and **the ring dance**. The rest exists.
 
@@ -78,14 +84,16 @@ Only two new things: **the cake truck that loses chocolate coins**, and **the ri
 
 **3:00 to 5:00. After it!** Back to the car. She gives up the spot she fought for, and the man with the brother-in-law takes it on the run. Chase through Midwood with coins in slalom, through the sweeper's water, under the Q. The most beautiful light of the day. She pulls up beside him and he brakes.
 
-It's chocolate. GETZ, sweet tables, in tears: "The door! Again the door! Four hundred people, and I have half a table!" His truck is steaming. "The Avenue M Ballroom. How long do you need?"
+It's chocolate. GETZ, sweet tables, in tears: "The door! It opens! I fixed it, and it opens!" His truck is steaming. "I have a wedding. I have four hundred people. The Ballroom, on M, can you… how long is it from here?"
 LULU: **"Five minutes."**
 
-**5:00 to 8:30. Five minutes, this time with a clock.** The player loads by hand: boxes in the trunk, the accordion player in the back, the tower on the passenger seat. Getz: "There's a coat." "Put it on top of the coat." The clock shows 5:00 and really runs. Drive so the tower stays up: brake gently, wide turns, across Ocean Parkway. Most should arrive with a minute left; too late means the band plays longer, nothing else. The door opens, the whole kitchen shouts: "FIVE MINUTES! She said five and it was FIVE!" They carry her in.
+**5:00 to 8:30. Five minutes, this time with a clock.** The player loads by hand: boxes in the trunk, the accordion player in the back, the tower on the passenger seat. GETZ: "There's a coat here." LULU: "It's fine, put it on top." The clock shows 5:00 and really runs. Drive so the tower stays up: brake gently, wide turns, across Ocean Parkway. Most should arrive with a minute left; too late means the band plays longer, nothing else. The door opens, the whole kitchen shouts: "She's here! She said five minutes! She's HERE!" They carry her in.
 
-**8:30 to 11:30. The ring.** An empty dance floor; nobody wants to be first. The player gives the first woman her hand, then the next: rhythm, turn, reach for the next one. Each new hand brings another instrument into the music. Eight women, twenty, sixty, the floor shakes. The bubby is on a chair with kugel and says her sentence. The bride pulls Lulu into the middle. A photo. (No ceremony in the picture, only the party. Not Avigail's wedding.)
+**8:30 to 11:30. The ring.** An empty dance floor; nobody wants to be first. The player gives the first woman her hand, then the next: rhythm, turn, reach for the next one. Each new hand brings another instrument into the music. Eight women, twenty, sixty, the floor shakes. The bubby is on a chair with kugel: "I left the bench. I never leave the bench. Is there more of this?" The bride pulls Lulu into the middle. A photo. (No ceremony in the picture, only the party. Not Avigail's wedding.)
 
-**11:30. Nothing pulls any more.** The last song ends. Chairs are stacked. Getz gives her a bag of chocolate coins: "You're a person who comes when she says." No new task. Outside it's raining.
+**Then: Four hundred** (`setpieces.md`, 5). THE BRIDE'S AUNT: "It's too hot in here! Out! Everybody out, go around the block!" After that nobody says anything one has to read; they sing.
+
+**11:30. Nothing pulls any more.** The last song ends. Chairs are stacked. Getz gives her a bag of chocolate coins: "Take, take. You said you'd come and you came. Nobody comes." No new task. Outside it's raining.
 
 ## 4. The moment
 
@@ -94,25 +102,21 @@ The car is under the canopy. The player gets in. The boys unloaded it long ago. 
 - Normal camera. No zoom, no sound, no line from Lulu. Only rain and wipers.
 - **Eight seconds in which the game does nothing.** The controls work the whole time. Whoever drives off drives off.
 - The drive has no music, no traffic, no jokes. Every light is green. About 40 seconds.
-- Whoever doesn't see it, or walks instead: Midwood stays quiet. After about 90 seconds the bubby comes by under an umbrella: "You took her home. Yes?" She doesn't wait for the answer.
+- Whoever doesn't see it, or walks instead: Midwood stays quiet. After about 90 seconds the bubby comes by under an umbrella: "You took her home, yes? Good. Good." She doesn't wait for the answer.
 
 **On the bench:** Mirel, upright, on the same half as before. A bakery bag on her hair, tied under the chin. Her hands in her lap. Beside her on the wet wood, eight coins in a neat row: real ones. (Nobody explains them. Chapter 5 does.)
 
-When the player stops, she waits five seconds. She looks at the confetti in Lulu's hair.
+The player stops and gets out. She looks at the confetti in Lulu's hair.
 
 MIREL: **"You danced."**
 
-Pause. "Good. Was there kugel?"
+*From here on it's played as written in `people.md`, 4b: the kugel, the player's four answers (**"I forgot."** / **"I was on my way."** / **"I'm sorry."** / say nothing and put the coat round her), what was on the coat, the bus. It ends:*
 
-The player: **"I forgot."** / **"I was on my way."** / **"I'm sorry."** / *say nothing, put the coat round her.*
-- *I forgot:* "That one's new. Everybody had a reason. Nobody ever told me *that* one."
-- *On my way:* "That one I know. I have it in four handwritings."
-- *Sorry:* "Yes. That comes first. Then comes the cake."
-- *The coat:* she takes the chocolate coin off it, looks at it, eats it. "Cheap."
+MIREL: "I used to think about it a lot. How does a person do that?"
+MIREL: "And you're a nice girl."
+MIREL: "They said five minutes, too."
 
-Then, without anger: "All these years I wondered how a person does that. **Nobody does it. It gets late.**" She moves the bag on her hair. "They said five minutes, too."
-
-**Now the title: BACK IN FIVE MINUTES.** Then she gets in. "Drive. I want to see who has my number." → chapter 4.
+**Now the title: BACK IN FIVE MINUTES.** Then she gets in, in the back. "City Hall, please. Somebody should go in there." → chapter 4.
 
 *Not allowed here: a sum of the minutes, a reproach from the game, a badge.*
 
@@ -122,16 +126,18 @@ No punishment, no push, no "wrong way". The coins still lie there, the truck sti
 
 | When | The scene |
 |---|---|
-| **She came along** ("Come with me" twice) | In the car: "Left. In 1962 there was a left here." |
-| **Straight back** | Mirel has already folded her hands for a long wait. "You came BACK?" She doesn't know what to do with her face. "I don't know this part. What comes now?" |
-| **After 2 minutes** | "That wasn't five." She pats the bench. "Sit. There's three left. I want to see how it ends." One may sit them out with her |
-| **After 6 minutes** | Golden light, still two on the bench. "You smell of chocolate." She takes the tower on her lap: "Drive like a person." |
-| **After the crossing, or from the wedding** | Dusk, she's alone. "You were at a party." "I left the party." A long pause. "Which party?" She wants to go |
-| **Parks beside her and waits** | Malka writes the ticket (story money). Then the best scene of the chapter: **five real minutes on a bench.** Two women argue about pigeons, horses and who's thin. One may leave at any time. When they're over: "That's five?" "That's five." "**So THAT's how long it is.**" |
+| **She came along** ("Come with me" twice) | In the car: "Make a left. …There used to be a left here." |
+| **Straight back** | Mirel has already folded her hands for a long wait. "You came BACK?" She stands up and sits down again. The whole scene: `people.md`, 4b. "So what happens now? I don't know this part." |
+| **After 2 minutes** | "That was quick. That wasn't five." She pats the bench. "Sit a little. We have three left." One may sit them out with her |
+| **After 6 minutes** | Golden light, still two on the bench. "You smell like chocolate." She takes the tower on her lap: "Slower. Slower. I'm holding a cake." |
+| **After the crossing, or from the wedding** | Dusk, she's alone. "You were at a party." "I left." "Whose party?" She's already up, handbag on her arm. She wants to go |
+| **Parks beside her and waits** | Malka writes the ticket (story money). Then the best scene of the chapter: **five real minutes on a bench.** Two women argue about pigeons, horses and who's thin. One may leave at any time. When they're over: "Is that five?" "That's five." "**I thought it was longer.**" |
 
-**How the story works without the guilt.** Mirel goes to the wedding too. In the ring she's 19 again. Then she sits down at the old people's table, a table for ten. One after another gets up, very politely: "Back in a minute, I'll just say mazel tov." In the end she's sitting between nine half-full plates. The bubby is the last to go, and can't look at her. The player sees *how it's done*, by nice people, with good reasons. Mirel: "You see? Nobody does it. It gets late. They said five minutes, too." **The same sentence, the same title, the same way into chapter 4.**
+**How the story works without the guilt.** Mirel goes to the wedding too. In the ring she's 19 again. Then she sits down at the old people's table, a table for ten. One after another gets up, very politely: "I'll just say mazel tov, I'll be right back." "Don't let them take my plate." "One minute, that's my cousin." In the end she's sitting between nine half-full plates. The bubby is the last to go, and can't look at her. The player sees *how it's done*, by nice people, with good reasons. MIREL: "I used to think about it a lot. How does a person do that?" She moves somebody's fork back onto a plate. "And they're nice people. …They said five minutes, too." **Nearly the same words, the same title, the same way into chapter 4.**
 
-One bit is remembered for later: `came: "with" | "back" | "late"`. It changes lines, never what one gets. In chapter 6: to those who came back, "You come back. I've seen it." To the others: "You came late. Late is also came."
+**If the chain comes to the bench** (`setpieces.md`, 5): the bride holds out her hand. BRIDE: "Come! Come, come, come!" MIREL: "I have my good shoes on. …Hold my bag." She gives it to Lulu and dances one round. Then they go, a few at a time: "I'm just going to see where my mother is." "We'll come right back for you!" The street is empty. She takes her bag back, and says the lines above.
+
+One bit is remembered for later: `came: "with" | "back" | "late"`. It changes lines, never what one gets. In chapter 6: to those who came back, "You'll come. You came back before." To the others: "You were late last time. But you came."
 
 ## 6. Quit in the middle, come back tomorrow
 
