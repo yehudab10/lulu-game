@@ -17,7 +17,7 @@
 
 ## 2. The time plan
 
-*Bold: something new for the hands. Nowhere more than about 20 seconds without something to do, and in 4.5 and 4.8 the string or the screw is held all the while. Speaking time was reckoned from the words, not measured.*
+*Bold: something new for the hands. Nowhere more than about 20 seconds without something to do. Nobody ever has to keep a button down: the string and the screw stay in Lulu's fingers by themselves, and the player only answers when they move. Speaking time was reckoned from the words, not measured.*
 
 | Time | Scene | What the player does |
 |---|---|---|
@@ -28,15 +28,15 @@
 | 3:00 | 4.4 "Five minutes" *(the big event)* | **along the string, hand over hand**; lets go to knock or to light the phone |
 | 3:50 | | windows after windows; knocks |
 | 4:35 | | all at once; the last one; **opens the door** |
-| 5:00 | 4.5 The string | **takes the string on her finger and holds it**; it tugs about every 15 s |
+| 5:00 | 4.5 The string | **gets the string wound round her finger**; about every 15 s it tugs, one press |
 | 5:50 | | opens the wrong drawer with the other hand |
 | 6:10 | | **runs a finger down the road** till it stops; then along the red line, all the way round |
 | 7:05 | | fans out the tickets, one by one; turns over the last |
-| 7:50 | | gives the string back, or lets go |
+| 7:50 | | gives the string back, or does nothing |
 | 8:15 | 4.6 Thirty-eight | walks back: with the light on it's eleven steps; **ties a shoe**, five moves |
 | 9:45 | 4.7 Resting | drives, 170 m; stops at Ima's; watches Mirel go in |
 | 10:35 | | drives to East 15th, 350 m; knocks |
-| 11:10 | 4.8 Bubbe's kitchen | **holds the tiny screw**; seven times it gives a little, a small nudge each |
+| 11:10 | 4.8 Bubbe's kitchen | **the tiny screw**; seven times it gives a little: press and nudge, a few seconds each |
 | 13:35 | | push, then left; keeps the earring in her open hand |
 | 14:05 | | holds Bubbe's coat for her; follows her to the door; picks up a coin |
 | 14:45 | 4.9 The couch | walks through the dark house; blanket; lamp off |
@@ -147,7 +147,7 @@
 - `retired` FRAIDY: "I retired in 2009. I only come in for the string."
 - `holdthis` FRAIDY: "Here, hold it a second. My finger's asleep."
 
-*✋ She winds it round Lulu's finger. **Hold.** About every fifteen seconds it tugs. Slack for more than a second: far off a ding.* `holdit` FRAIDY: "Hold it! HOLD it. …Good."
+*✋ She winds it round Lulu's finger. **It hangs there by itself; no button is held.** About every fifteen seconds it tugs. One sees it coming: far off in the wall the string begins to hum, a ripple runs along it to the finger. ✋ One press, within about a second and a half. Missed: far off a ding, and Fraidy grabs it herself.* `holdit` FRAIDY: "Hold it! HOLD it. …Good."
 
 *Fraidy shakes out her hand and pours tea.*
 
@@ -157,7 +157,7 @@
 - `then38` FRAIDY: "Then it's thirty-eight. Then somebody has to serve him."
 - `sugar` FRAIDY: "There's sugar in the drawer. Not THAT drawer."
 
-*✋ With the free hand; whichever she takes, it's that one. A big plan, rolled up, that opens by itself across the table. An old road in ink. ✋ Run a finger down it: Lakewood, Midwood, along the water, a tiny tower. There the ink ends.*
+*✋ With the free hand; whichever she takes, it's that one. From here till the tickets are turned over the string doesn't tug. A big plan, rolled up, that opens by itself across the table. An old road in ink. ✋ Run a finger down it: Lakewood, Midwood, along the water, a tiny tower. There the ink ends.*
 
 - `ourroad` LULU: "That's our road." / *at the tower:* `itstops` LULU: "But it stops."
 - `busturned` FRAIDY: "That's Point Oy. The bus turned around there."
@@ -197,7 +197,7 @@
 
 - `stringback` FRAIDY: "Give me the string, Lulu."
 
-*✋ Give it back. Or let go: 38, DING, and Fraidy has it again with both hands.* `luluno` FRAIDY: "LULU!" *Either way:*
+*✋ Give it back. Or do nothing: it tugs, 38, DING, and Fraidy has it again with both hands.* `luluno` FRAIDY: "LULU!" *Either way:*
 
 - `inmycar` LULU: "She's outside, Tante Fraidy. She's in my car."
 - *(Fraidy looks at the wall, on the side where the street is.)* `howlook` FRAIDY: "How does she look?"
@@ -235,7 +235,7 @@
 *Lulu's hands stop on the lace.*
 
 - `redhair` LULU: "Does she have red hair?"
-- `fromabottle` BUNIM: "From a bottle. She thinks nobody knows."
+- `fromabottle` BUNIM: "From a bottle."
 - `sheshere` LULU: "She's HERE. She's outside, in my car!"
 
 *✋ Last pull; the shoe is tied. He gets up. He goes to the glass door. Out there, under the lamp, the pink car, and a small head in it. He puts his hair straight. He does up the cardigan, one button wrong.*
@@ -279,7 +279,7 @@
 
 *East 15th. No light in front; at the back the lamp over the table. Through an open door the back of Zaidy's chair. The scene is `people.md`, 4a; here it is with ids.*
 
-***Hands.*** *From* `helpme` *on, the player holds the tiny screw between two fingers, one button. Bubbe sits with her face to the wall and must keep still; Lulu can't walk off. Turning doesn't do it: "Ow." At each* ▸ *(seven) it gives a little, and wants a small nudge. The way out is* **push, then left,** *like the bulb; nothing says so. Let go:* `doingit` BUBBE: "Lulu? Are you doing it or not?" *A slip costs nothing; "press once" setting.*
+***Hands.*** *From* `helpme` *on, Lulu has the tiny screw between two fingers and keeps it there by herself. Bubbe sits with her face to the wall and must keep still; Lulu can't walk off. Turning doesn't do it: "Ow." At each* ▸ *(seven) it gives a little: ✋ press and nudge, never longer than about four seconds, then it sits fast again and one only listens and waits for the next. The way out is* **push, then left,** *like the bulb; nothing says so. Do nothing at a* ▸ *for four seconds:* `doingit` BUBBE: "Lulu? Are you doing it or not?" *Then it goes on. A slip costs nothing; with the "press once" setting one press does the whole nudge.*
 
 - `soaked` BUBBE: "You're soaked. Did you eat?"
 - `foundlist` LULU: "I found a shopping list, Bubbe. It's your writing."
@@ -309,7 +309,7 @@
 - `yourfriend` BUBBE: "And he jumps up. 'Your FRIEND!'"
 - ▸ `hehaskeys` BUBBE: "He has the keys out. He's halfway to the car. And he turns around."
 - `didsomebodyget` BUBBE: "He says to me, 'Or did somebody get her?'"
-- *(Nothing. The player is still holding.)* `somebodygot` BUBBE: "And I said, 'Somebody got her.'"
+- *(Nothing. The screw doesn't move either.)* `somebodygot` BUBBE: "And I said, 'Somebody got her.'"
 - `youthought` LULU: "But you thought so."
 - `wantedsit` BUBBE: **"I wanted him to sit down."**
 - ▸ `thatsall` BUBBE: "That's all it was. I wanted him to come back and sit down."
@@ -412,7 +412,7 @@
 **New, biggest first:**
 1. The hall of windows: one window, many times; its light and its sound do the work
 2. Bubbe's kitchen, with the hall, the front door from inside and the drawer
-3. The earring: a long hold with seven gives, Bubbe's head very close
+3. The earring: seven short nudges, Bubbe's head very close
 4. Bunim: a new person, pajamas and cardigan
 5. The strings and what they move
 6. The plan one draws on with a finger, the 37 tickets
