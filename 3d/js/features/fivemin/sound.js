@@ -7,7 +7,7 @@ import { synth } from "../interiors/fx.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
 const BASE = new URL("../../../assets/fivemin/sound/", import.meta.url).href, IN = 0.17;      // (a file that goes round has .35 s of itself before and behind the round)
 /** what goes round, and after how many seconds */
-export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, stove: 6, "room-night": 10, clock: 8 };
+export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, stove: 6, "room-night": 10, clock: 8 };
 /** what there are several of (never the same one twice in a row) */
 export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6 };
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
@@ -18,6 +18,7 @@ export const NEEDS = {
         "street-day", "coin", "brake-soft", "dish-give", "dish-tug", "door-hurry", "earring", "light-pass", "door-fall", "key-fob", "car-unlock", "relay", "box-lift", "box-down", "box-shuffle", "box-trunk", "shoulder", "stove-light", "stove", "chair-out", "bowl", "spoon"],
     block: ["street-noon", "curtain", "cat-asks", "knuckle", "chair-under", "door-opens", "door-shuts", "steps-up", "rain-pipe", "pipe-held", "he-lands", "glasses", "rub"],
     puddle: ["wet-street", "pigeon", "shutter-up", "bus-far", "old-street", "radio", "ball-wall", "bike-bell", "street-noon", "tires-wet", "tires-dry", "water-run", "splash", "splash-high", "house-lift", "house-steps", "house-down", "tram-bell", "tram-under", "tram-by", "skates", "under", "horn-here", "answer", "van-waits", "van-leaves"],
+    park: ["leaves", "tires-dry", "horn-dent", "horn-park", "park-back", "kerb", "engine-off", "one-bird"],
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
@@ -243,6 +244,23 @@ export function puddle() {
         /** who answers: 0 small, 1 truck, 2 hoarse, 3 brand-new, 4 lonely (late, and not loud), 5 bus; pan, metres */
         answer(i = 0, pan = 0, m = 30) { const lone = i === 4; return M.play("answer", { take: 1 + ((i % 6) + 6) % 6, pan, vol: clamp(34 / (m + 18), 0.16, 1) * (lone ? 0.6 : 1), hz: mix(9000, 1500, m / 170), late: m / 340 + (lone ? 1.1 : 0) }); },
         /** a van stands there with its motor on (pan, metres) · it turns and leaves, 6 s */ van(pan = 0, m = 40) { van = { pan, v: clamp(30 / (m + 14), 0.15, 1), hz: mix(7000, 1100, m / 120) }; }, vanoff() { const v = van || { pan: 0, v: 0.6, hz: 4000 }; van = null; M.play("van-leaves", { pan: v.pan, vol: v.v, hz: v.hz }); },
+        stop() { M.stop(0.8); },
+    };
+}
+
+// ───────────────────────── 2.6 · here you can always park ─────────────────────────
+export function parkway() {
+    const M = mouth(); let turn = 0, wait = 0, off = false;
+    return {
+        M, at() { /* only one place */ },
+        /** Every frame: v metres a second · row 0…1 between the parked cars · still 0…1 the motor is off */
+        update(dt, S = {}) {
+            M.tick(); if (wait > 0 && (wait -= dt) <= 0) M.play("park-back"); if (turn > 0) turn -= dt; const k = clamp((S.v || 0) / 13), row = clamp(S.row || 0), still = off ? 1 : clamp(S.still || 0);
+            M.to("leaves", mix(mix(1, 0.8, row), 0.5, still), { tc: 0.6, wide: 1, hz: mix(14000, 6500, row) }); M.to("tires-dry", off || turn > 0 ? 0 : 0.55 * k, { tc: 0.2, rate: mix(0.72, 1.05, k), hz: mix(5000, 9000, row) });
+        },
+        /** the small dented car: long, short, short, where its picture has them */ toot(pan = 0.35) { M.play("horn-dent", { pan, vol: 0.75 }); }, /** Mirel, on Lulu's horn */ answer() { M.play("horn-park"); },
+        /** in she goes: so many seconds forward first, then 2.7 s back in one sweep */ turn(forward = 1) { wait = Math.max(0.01, forward + 0.12); turn = wait + 2.8; }, kerb() { M.play("kerb", { pan: 0.3 }); },
+        /** the motor stops (0.4 s), the trees go down by half */ still() { off = true; M.play("engine-off"); }, /** one bird. Nothing else */ bird() { M.play("one-bird", { pan: -0.25 }); },
         stop() { M.stop(0.8); },
     };
 }

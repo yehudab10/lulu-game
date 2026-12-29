@@ -3,7 +3,7 @@
 `js/features/fivemin/sound.js` holds it all. Put in one line per place; the simple tones and noises that stand there now go out (named in brackets). `X` = `import * as X from "./sound.js"`.
 Nothing here has been heard by its maker. It was measured. If something sounds wrong to you, it is.
 
-**Fetching.** `X.load("day" | "home" | "block" | "second" | "puddle" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
+**Fetching.** `X.load("day" | "home" | "block" | "second" | "puddle" | "park" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
 
 ## The storm: `storm.js`, `nightroad.js`, `tower.js`
 
@@ -119,6 +119,17 @@ The scenes don't call these themselves: they say `cue("dish.brake")` and `ears.j
 | `puddle.horn` | Mirel on Lulu's own two notes: long, short, short (1.45 s) |
 | `puddle.answer` (0 to 5, pan, metres) | small, truck, hoarse, brand-new, lonely (1.1 s later, and not loud), bus. The way it has to come is in it: metres / 340 |
 | `puddle.van` (pan, metres) `puddle.vanoff` | it stands there with its motor on; it turns and leaves, 6 s |
+
+## Here you can always park (2.6, `parking.js`)
+
+`fetchHome("park")` in `need`; `const snd = ears("parkway")`, every frame `snd.update({ t, v, row, still })`, at the end `snd.stop()`. The bed is old trees at noon and a town gone to lunch. **There's no bird in it**: there is only the one.
+
+| cue | what's heard |
+|---|---|
+| `park.toot` (pan) `park.answer` | long, short, short at 0.25, 1.25 and 1.62 s after the cue, as the hand goes down: the dented car, one of its notes too low; and Lulu's own horn |
+| `park.turn` (seconds forward, `k.d1`; without it 1) | 0.12 s after the forward part the 2.7 s back into the spot: rubber leaning on the road, and all of it at rest at once |
+| `park.kerb` `park.still` | the tire touches; the motor shakes once and is off after 0.4 s, and the trees go down by half |
+| `park.bird` | a cardinal, near, 2.5 s |
 
 ## Mirel's tune
 
