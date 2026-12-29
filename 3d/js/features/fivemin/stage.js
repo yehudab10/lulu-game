@@ -88,7 +88,8 @@ hook("prerender", () => {
     if (!W.on) return; const L = ctx.landmarks && ctx.landmarks.debug.LIVE.get("lighthouse"); if (!L) return;
     if (L.sm !== W.lit) { L.sm = W.lit; L.group.traverse(o => { if (o.name === "landmark-lit") o.visible = W.lit; }); }
 }, 5);
-hook("prerender", (dt, cam) => { if (W.on && W.day && ctx.state === "playing" && !ctx.paused) W.day.view(dt, cam || ctx.camera); }, -60);
+hook("prerender", (dt, cam) => { if (W.on && W.day && ctx.state === "playing" && !ctx.paused) { W.day.gild(); W.day.view(dt, cam || ctx.camera); } }, -60);
+hook("tick", day.ungild, 1000);
 on("honk", () => { W.honk = W.t; if (W.day) W.day.honk(); });
 on("chunk:build", ({ chunk }) => { if (!W.on) return; chunk.coins.length = 0; if (chunk.hearts) for (const h of chunk.hearts) { h.taken = true; if (h.obj) h.obj.visible = false; } });
 /** Nobody else in these pages talks, pops up or drives by at one in the morning. */

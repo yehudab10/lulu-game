@@ -11,65 +11,86 @@ import { tone, noise } from "../interiors/fx.js";
 import * as P from "./props.js";
 import * as talk from "./talk.js";
 import { makeRows } from "./rows.js";
+import { shoreFor } from "../journey/env.js";
 
 /** The drive, in metres of the lap: Lakewood lies behind her, Midwood's exit is at 19 600. */
-export const DAY = { start: 12180, light: 15080, board: 14660, phone: 15290, end: 18790, far: 420, sun: [0.398, 0.452], shot: 6.4 };
+export const DAY = { start: 12180, light: 15080, board: 14660, phone: 15330, plane: 15125, end: 18790, far: 420, sun: [0.398, 0.452], shot: 6.4 };
 const wave = (a, n, k = 1) => i => a + Math.sin(i / n * Math.PI * 2) * k;
 /** Seven rows (data.js › COINS["1.1"] says what each coin is worth): a straight one in her lane, one in a bend, one on the wrong side, a slalom, two under Bubbe's voice, and the long curve. */
 export const ROWS = [
     { id: "row1", from: 12740, n: 8, gap: 8, d: () => 1.75 }, { id: "row2", from: 13424, n: 8, gap: 12, d: i => 4.4 - 3.1 * Math.sin((i + 0.5) / 8 * Math.PI) }, { id: "row3", from: 14010, n: 8, gap: 9, d: () => -1.75 },
-    { id: "slalom", from: 14290, n: 12, gap: 11, d: wave(2.6, 6, 1.9) }, { id: "talk1", from: 15760, n: 8, gap: 9, d: () => 1.75 }, { id: "talk2", from: 16520, n: 8, gap: 10, d: i => 1.75 + 3.4 * (i / 7) * (i / 7) * (3 - 2 * i / 7) },
+    { id: "slalom", from: 14290, n: 12, gap: 11, d: wave(2.6, 6, 1.9) }, { id: "talk1", from: 15760, n: 8, gap: 9, d: () => 1.75 }, { id: "talk2", from: 17080, n: 8, gap: 10, d: i => 1.75 + 3.4 * (i / 7) * (i / 7) * (3 - 2 * i / 7) },
     { id: "long", from: 17940, n: 56, gap: 12.5, d: i => 3.4 - 2.2 * Math.sin(Math.min(1, i / 40) * Math.PI) + 0.5 * Math.sin(i * 0.4) },
 ];
-let D = null;
+let D = null, was = null;
+/** More gold than the regular evening has: laid over the hour's own light right before the draw, and taken off again before anybody else looks (atmos/sky.js takes what it finds for a new daylight). */
+const GOLD = { top: "#3f6fcf", mid: "#ff9152", bottom: "#ffc861", fog: "#ffab6b", sun: "#ff9f4a", hs: "#ffd3cf", hg: "#7a5f63", glow: "#ff7a1e", cloud: "#ffd9a8", cloudGlow: "#ff7d5a" }, C = {}; for (const k in GOLD) C[k] = new THREE.Color(GOLD[k]);
+let shell = null, puffs = null, sea = null;
+function gild() {
+    const u = ctx.world.sky.material.uniforms, L = ctx.lights, F = ctx.scene.fog, k = 0.86; was = { top: u.top.value.clone(), mid: u.mid.value.clone(), bottom: u.bottom.value.clone(), fog: F && F.color.clone(), sun: L.sun.color.clone(), si: L.sun.intensity, hs: L.hemi.color.clone(), hg: L.hemi.groundColor.clone(), hi: L.hemi.intensity };
+    for (const n of ["top", "mid", "bottom"]) u[n].value.lerp(C[n], k); if (F) F.color.lerp(C.fog, k); L.sun.color.lerp(C.sun, k); L.sun.intensity *= 1.22; L.hemi.color.lerp(C.hs, 0.6); L.hemi.groundColor.lerp(C.hg, 0.6); L.hemi.intensity *= 0.86;
+    if (!shell) ctx.scene.traverse(o => { if (o.isMesh && o.material && o.material.uniforms && o.material.uniforms.uGlowCol) shell = o.material.uniforms; }); if (shell) shell.uGlowCol.value.copy(C.glow).multiplyScalar(0.5); if (!puffs && ctx.world.clouds) ctx.world.clouds.traverse(o => { if (!puffs && o.isMesh) puffs = o.material; }); if (!sea) ctx.scene.traverse(o => { if (o.isMesh && o.material && o.material.name === "journeyOcean") sea = o.material; }); if (sea && !sea.userData.sm) { sea.userData.sm = [sea.color.clone(), sea.emissive.clone(), sea.emissiveIntensity]; sea.color.set("#bfe9e4"); sea.emissive.set("#0d6f86"); sea.emissiveIntensity = 0.55; } if (puffs) { puffs.color.copy(C.cloud); puffs.emissive.copy(C.cloudGlow); }
+}
+export function ungild() { if (!was) return; const u = ctx.world.sky.material.uniforms, L = ctx.lights, F = ctx.scene.fog; for (const n of ["top", "mid", "bottom"]) u[n].value.copy(was[n]); if (F && was.fog) F.color.copy(was.fog); L.sun.color.copy(was.sun); L.sun.intensity = was.si; L.hemi.color.copy(was.hs); L.hemi.groundColor.copy(was.hg); L.hemi.intensity = was.hi; was = null; }
 const road = () => ctx.world.highway, lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), cl = (x, a, b) => Math.max(a, Math.min(b, x));
 
 function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 /** A cloth on a line: w × h metres, moved by the wind every frame. */
 function cloth(w, h, draw) {
-    const g = new THREE.PlaneGeometry(w, h, 10, 6), t = canvasTex(256, Math.round(256 * h / w), draw), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.95 })); m.castShadow = true; g.translate(0, -h / 2, 0); const base = g.attributes.position.array.slice();
+    const g = new THREE.PlaneGeometry(w, h, 10, 6), t = canvasTex(256, Math.round(256 * h / w), draw), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.95, emissive: "#ffb070", emissiveMap: t, emissiveIntensity: 0.42 })); m.castShadow = true; g.translate(0, -h / 2, 0); const base = g.attributes.position.array.slice();
     m.blow = T => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], k = -y / h; p.setZ(i, (0.32 + Math.sin(T * 3.1 + x * 1.7) * 0.2 + Math.sin(T * 5.3 + x * 3.1 + y * 2) * 0.09) * k * h * 0.55); p.setY(i, y * (1 - k * 0.06)); } p.needsUpdate = true; g.computeVertexNormals(); }; return m;
 }
 function laundry() {
-    const g = new THREE.Group(), a = road().point(DAY.light - 21, 30.5, {}), wood = P.M("#8a6a48"); g.position.set(a.x, 0, a.z); g.rotation.y = a.h + Math.PI / 2; for (const x of [-4.2, 4.2]) g.add(P.cyl(0.07, 0.09, 2.9, wood, x, 1.45, 0, 8)); g.add(P.box(8.4, 0.03, 0.03, "#e8e2d2", 0, 2.72, 0));
+    const g = new THREE.Group(), a = road().point(DAY.light - 24, 23, {}), wood = P.M("#8a6a48"); g.position.set(a.x, 0, a.z); g.rotation.y = a.h - 0.35; g.scale.setScalar(1.4); for (const x of [-4.2, 4.2]) g.add(P.cyl(0.07, 0.09, 2.9, wood, x, 1.45, 0, 8)); g.add(P.box(8.4, 0.03, 0.03, "#e8e2d2", 0, 2.72, 0));
     const big = cloth(4.4, 2.1, (c, w, h) => { c.fillStyle = "#fbf7ee"; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(196,58,48,.55)"; for (let i = 0; i < 16; i += 2) { c.fillRect(i * w / 16, 0, w / 16, h); c.fillRect(0, i * w / 16, w, w / 16); } }), small = cloth(1.3, 1.5, (c, w, h) => { c.fillStyle = "#f4f0e2"; c.fillRect(0, 0, w, h); c.fillStyle = "#3f7fb5"; for (const y of [0.1, 0.16, 0.8, 0.86]) c.fillRect(0, y * h, w, h * 0.035); });
     big.position.set(-1.3, 2.7, 0); small.position.set(2.3, 2.7, 0); g.add(big, small); g.cloths = [big, small];
-    const who = g.who = P.mirel(); who.obj.position.set(0.55, 0, 1.0 * -1); who.obj.rotation.y = 0; g.add(who.obj); return g;
+    const who = g.who = P.mirel(); who.obj.position.set(0.5, 0, 0.75); who.obj.rotation.y = Math.PI; who.obj.scale.setScalar(0.85); g.add(who.obj); return g;
 }
 function dina() {
     const p = spawnPerson("dinaPerson"), g = new THREE.Group(); g.add(p.obj); p.obj.position.y = -0.34; const dish = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: "#dbe9ee", roughness: 0.15, transparent: true, opacity: 0.75 }); for (const [w, h, d, x, y, z] of [[0.4, 0.02, 0.27, 0, 0, 0], [0.4, 0.08, 0.015, 0, 0.04, 0.13], [0.4, 0.08, 0.015, 0, 0.04, -0.13], [0.015, 0.08, 0.27, 0.2, 0.04, 0], [0.015, 0.08, 0.27, -0.2, 0.04, 0]]) dish.add(P.box(w, h, d, glass, x, y, z)); g.add(dish); dish.position.set(0, 0.3, 0.36);
     // the map: the road is a ring
-    const phone = new THREE.Group(), map = canvasTex(160, 256, (c, w, h) => { c.fillStyle = "#cfe8c4"; c.fillRect(0, 0, w, h); c.fillStyle = "#8ecbe8"; c.beginPath(); c.ellipse(w, h * 0.66, 62, 66, 0, 0, 7); c.fill(); c.lineWidth = 20; c.strokeStyle = "#fff"; c.beginPath(); c.arc(w / 2, h / 2, 50, 0, 7); c.stroke(); c.lineWidth = 12; c.strokeStyle = "#f2a63a"; c.stroke(); c.fillStyle = "#e91e63"; c.beginPath(); c.arc(w / 2 + 38, h / 2 + 33, 11, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 4; c.stroke(); });
-    phone.add(P.box(0.21, 0.34, 0.018, "#26262c", 0, 0, 0)); for (const s of [1, -1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.185, 0.31), new THREE.MeshBasicMaterial({ map })); q.position.z = s * 0.0105; if (s < 0) q.rotation.y = Math.PI; phone.add(q); } phone.visible = false; phone.position.set(-0.3, 1.08, 0.3); g.add(phone);
+    const phone = new THREE.Group(), map = canvasTex(160, 256, (c, w, h) => { c.fillStyle = "#3f7d5a"; c.fillRect(0, 0, w, h); c.fillStyle = "#2f7fa6"; c.beginPath(); c.ellipse(w, h * 0.66, 62, 66, 0, 0, 7); c.fill(); c.lineWidth = 40; c.strokeStyle = "#7a4210"; c.beginPath(); c.arc(w / 2, h / 2, 46, 0, 7); c.stroke(); c.lineWidth = 31; c.strokeStyle = "#e09a3a"; c.stroke(); c.fillStyle = "#e91e63"; c.beginPath(); c.arc(w / 2 + 38, h / 2 + 33, 11, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 4; c.stroke(); });
+    phone.add(P.box(0.21, 0.34, 0.018, "#26262c", 0, 0, 0)); for (const s of [1, -1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.185, 0.31), new THREE.MeshBasicMaterial({ map, color: "#9a9a9a" })); q.position.z = s * 0.0105; if (s < 0) q.rotation.y = Math.PI; phone.add(q); } phone.visible = false; phone.position.set(-0.3, 0.9, 0.12); phone.scale.setScalar(1.45); g.add(phone);
     return { p, g, dish, phone, yaw: 0, to: 0, lean: 0, leanTo: 0, toT: 0, bounce: 0 };
 }
 
+/** The low sun on the water, far out on the right: a few hundred points that come and go. They stay where they are in the world and are laid again ahead of her. */
+function glitter() {
+    const N = 700, g = new THREE.BufferGeometry(), p = new Float32Array(N * 3), k = new Float32Array(N), at = new Float32Array(N).fill(-1e9); for (let i = 0; i < N; i++) k[i] = Math.random(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("k", new THREE.BufferAttribute(k, 1));
+    const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { T: { value: 0 }, px: { value: 1 } }, vertexShader: "attribute float k; uniform float T; uniform float px; varying float a; void main(){ vec4 m = modelViewMatrix * vec4(position, 1.0); m.xyz *= 0.86; gl_Position = projectionMatrix * m; m.z /= 0.86; float w = sin(T * (1.6 + k * 3.0) + k * 60.0); a = pow(max(0.0, w), 5.0) * (1.0 - smoothstep(380.0, 560.0, -m.z)); gl_PointSize = px * (3.0 + k * 5.0); }", fragmentShader: "varying float a; void main(){ vec2 p = abs(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(1.0, 0.82, 0.5) * a * max(0.0, 1.0 - p.x - p.y * 2.2) * 2.2, 1.0); }" })); m.frustumCulled = false; const q = {};
+    let was = -1e9; m.go = (s, t) => { let ch = false; if (Math.abs(s - was) > 200) at.fill(-1e9); was = s; for (let i = 0; i < N; i++) if (at[i] < s - 40 || at[i] > s + 640) { at[i] = s + (at[i] < -1e8 ? Math.random() * 600 : 520 + Math.random() * 100); const dry = shore(at[i]); if (dry > 330) { p[i * 3 + 1] = -90; continue; } road().point(at[i], dry + 8 + Math.random() * 300, q); p[i * 3] = q.x; p[i * 3 + 1] = 0.12; p[i * 3 + 2] = q.z; ch = true; } if (ch) g.attributes.position.needsUpdate = true; m.material.uniforms.T.value = t; m.material.uniforms.px.value = Math.max(1, ctx.renderer.domElement.height / 390); };
+    ctx.scene.add(m); return m;
+}
+/** Where the water begins (journey/env.js keeps it with each stretch of road). */
+const shore = s => { try { return shoreFor(s); } catch (e) { return 999; } };
+
 export function makeDay() {
-    const car = ctx.car, R = makeRows("1.1", ROWS); D = { t: 0, shot: 0, awake: false, R, auto: true, idle: 0, coast: 0, wind: 0, gas: false, honked: -9, tooted: false, waves: 0, back: 0, maxS: DAY.start, ending: 0, wash: null, d: dina(), call: false };
-    const g = D.d.g; g.position.set(-0.12, 0.98, -1.12); car.tilt.add(g); D.bench = P.box(0.78, 0.36, 0.14, "#f3ead6", -0.12, 1.12, -1.5); car.tilt.add(D.bench); A.setMusic("../luludriving.mp3"); A.setMusicMuffle(0.55); talk.setNumber(() => R.rows.row2.missed);
+    const car = ctx.car, R = makeRows("1.1", ROWS); D = { t: 0, shot: 0, awake: false, R, auto: true, idle: 0, coast: 0, wind: 0, gas: false, honked: -9, tooted: false, waves: 0, back: 0, maxS: DAY.start, ending: 0, wash: null, glit: glitter(), d: dina(), call: false };
+    const g = D.d.g; g.position.set(-0.03, 1.17, -1.12); car.tilt.add(g); D.bench = P.box(0.78, 0.36, 0.14, "#f3ead6", -0.12, 1.12, -1.5); car.tilt.add(D.bench); A.setMusic("../luludriving.mp3"); A.setMusicMuffle(0.55); talk.setNumber(() => R.rows.row2.missed);
     if (ctx.traffic) Object.assign(ctx.traffic.config, { enabled: true, ours: 2, oncoming: 2 });
     return D.api = {
         /** Black: tires, a radio. Then the light, and the car's already rolling. */
         wake: () => new Promise(res => { D.res = res; }),
-        D, rows: R.rows, tick, controls, view, honk() { D.honked = D.t; if (car.s > DAY.board - 60) D.tooted = true; }, dispose,
+        D, rows: R.rows, tick, controls, view, honk() { D.honked = D.t; if (car.s > DAY.board - 60) D.tooted = true; }, gild, dispose,
     };
 }
-function dispose() { if (!D) return; const d = D; D = null; d.R.dispose(); d.d.g.removeFromParent(); d.bench.removeFromParent(); if (d.wash) d.wash.removeFromParent(); A.setMusicMuffle(0); A.setMusic(null); talk.setNumber(() => 0); A.sfxHorn(false); if (ctx.traffic) Object.assign(ctx.traffic.config, { ours: 5, oncoming: 3 }); }
+function dispose() { if (!D) return; const d = D; D = null; ungild(); if (sea && sea.userData.sm) { sea.color.copy(sea.userData.sm[0]); sea.emissive.copy(sea.userData.sm[1]); sea.emissiveIntensity = sea.userData.sm[2]; sea.userData.sm = null; } sea = null; d.glit.removeFromParent(); d.glit.geometry.dispose(); d.glit.material.dispose(); d.R.dispose(); d.d.g.removeFromParent(); d.bench.removeFromParent(); if (d.wash) d.wash.removeFromParent(); A.setMusicMuffle(0); A.setMusic(null); talk.setNumber(() => 0); A.sfxHorn(false); if (ctx.traffic) Object.assign(ctx.traffic.config, { ours: 5, oncoming: 3 }); }
 const turn = (to, secs = 2) => { D.d.to = to; D.d.toT = secs; }, lean = (k, secs = 2) => { D.d.leanTo = k; D.d.leanT = secs; };
 
 function tick(dt) {
-    const car = ctx.car, s = car.s, d = D.d; D.t += dt; D.R.tick(dt); D.maxS = Math.max(D.maxS, s);
+    const car = ctx.car, s = car.s, d = D.d; D.t += dt; D.R.tick(dt); D.glit.go(s, D.t); D.maxS = Math.max(D.maxS, s);
     // the sun sinks while she drives
     if ((D.sky = (D.sky || 0) - dt) <= 0) { D.sky = 0.25; ctx.atmos.debug.time(lerp(DAY.sun[0], DAY.sun[1], cl((s - DAY.start) / (DAY.end - DAY.start), 0, 1))); }
     if (D.res && D.t > 2.3) { const f = D.res; D.res = null; D.awake = true; D.fadeIn && D.fadeIn(); A.setMusicMuffle(0.12); f(); }
     // Dina: turns to things, leans forward between the seats, holds on to the dish
     if (d.toT > 0 && (d.toT -= dt) <= 0) d.to = 0; if (d.leanT > 0 && (d.leanT -= dt) <= 0) d.leanTo = 0; d.yaw = lerp(d.yaw, d.to, 1 - Math.exp(-dt * 6)); d.lean = lerp(d.lean, d.leanTo, 1 - Math.exp(-dt * 7)); const me = talk.speaking() === "dina";
-    d.g.rotation.y = d.yaw; d.g.position.set(-0.12, 0.98 + d.lean * 0.12 + Math.abs(Math.sin(D.t * 9)) * d.bounce * 0.07, -1.12 + d.lean * 0.4); d.g.rotation.z = cl((car.latAcc || 0) * 0.018, -0.16, 0.16); d.bounce = Math.max(0, d.bounce - dt * 0.6); d.p.update(dt, { sit: true, talk: me || (talk.speaking() === "both"), wave: D.waves > 0 && D.waves < 3.4, cheer: d.bounce > 0.4 }); if (d.phone.visible) { d.phone.rotation.set(-0.12, Math.sin(D.t * 2.1) * 0.1, Math.sin(D.t * 1.7) * 0.05); d.phone.position.y = 1.1 + Math.sin(D.t * 2.6) * 0.02; }
+    d.g.rotation.y = d.yaw; d.g.position.set(-0.03, 1.17 + d.lean * 0.12 + Math.abs(Math.sin(D.t * 9)) * d.bounce * 0.07, -1.12 + d.lean * 0.4); d.g.rotation.z = cl((car.latAcc || 0) * 0.018, -0.16, 0.16); d.bounce = Math.max(0, d.bounce - dt * 0.6); d.p.update(dt, { sit: true, talk: me || (talk.speaking() === "both"), wave: d.phone.visible || D.waves > 0 && D.waves < 3.4, cheer: d.bounce > 0.4 }); if (d.phone.visible) { d.phone.rotation.set(-0.12, Math.sin(D.t * 2.1) * 0.1, Math.sin(D.t * 1.7) * 0.05); d.phone.position.y = 0.9 + Math.sin(D.t * 2.6) * 0.02; }
     const l2 = D.R.rows.row2; if (l2.over && !D.cheer) { D.cheer = 1; if (!l2.missed) d.bounce = 1.4; }
     // the laundry by the little house, and who is behind it
     if (!D.wash && Math.abs(s - DAY.light) < 520) { D.wash = laundry(); ctx.scene.add(D.wash); } if (D.wash) { for (const c of D.wash.cloths) c.blow(D.t); D.wash.who.update(dt, { wave: D.waves > 0 && D.waves < 2.8 }); if (Math.abs(s - DAY.light) > 700) { D.wash.removeFromParent(); D.wash = null; } } if (D.waves > 0) D.waves += dt;
     // balloons over the water, geese over the last curve
     if (!D.up1 && s > 13150) { D.up1 = 1; for (const [ahead, dd, y] of [[430, 95, 40], [560, 170, 62], [690, 120, 30]]) ctx.atmos.debug.balloon({ ahead, d: dd, y, side: 1 }); } if (!D.up2 && s > 17650) { D.up2 = 1; for (const q of [18080, 18420, 18600]) ctx.atmos.debug.flock("sky", { s: q }); ctx.atmos.debug.balloon({ ahead: 700, d: 80, y: 46, side: 1 }); }
+    if (!D.up3 && s > DAY.plane) { D.up3 = 1; ctx.atmos.debug.plane("♥ DID YOU CALL BUBBE BACK? ♥"); }
     // the others keep to the right lane, and nobody comes where the coins lie on the wrong side
     if (ctx.traffic) for (const c of [...ctx.traffic.cars]) { if (c.dir > 0 && c.d < 4 && c.d > 0) c.d = 5.25; if (c.dir < 0 && c.s > 13900 && c.s < 14330 || c.s > 17840 && Math.abs(c.s - s) > 70) ctx.traffic.remove(c); }
     // nothing at all: the car coasts, a minivan honks, Dina says so; after half a minute it drives itself, gently
@@ -87,7 +108,7 @@ const _e = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quatern
 function view(dt, cam) {
     const car = ctx.car, tall = cam.aspect < 1, fx = Math.sin(car.h), fz = Math.cos(car.h), rx = -fz, rz = fx;
     if (D.awake && D.shot < DAY.shot) {
-        D.shot += dt; const t = D.shot, k = ease(cl((t - 3.1) / 2.6, 0, 1)), a = lerp(0.42, Math.PI, k), r = lerp(tall ? 5.4 : 4.3, tall ? 7.6 : 6.6, k), y = lerp(1.75, 2.9, k), back = ease(cl((t - 5.0) / 1.4, 0, 1)); _e.set(car.pos.x + (fx * Math.cos(a) + rx * Math.sin(a)) * r, y, car.pos.z + (fz * Math.cos(a) + rz * Math.sin(a)) * r); _l.set(car.pos.x - fx * lerp(0.7, -4, k), lerp(1.35, 1.1, k), car.pos.z - fz * lerp(0.7, -4, k));
+        D.shot += dt; const t = D.shot, k = ease(cl((t - 3.1) / 2.6, 0, 1)), a = lerp(0.06, Math.PI, k), r = lerp(tall ? 5.2 : 4.4, tall ? 7.6 : 6.6, k), y = lerp(2.0, 2.9, k), back = ease(cl((t - 5.0) / 1.4, 0, 1)); _e.set(car.pos.x + (fx * Math.cos(a) + rx * Math.sin(a)) * r, y, car.pos.z + (fz * Math.cos(a) + rz * Math.sin(a)) * r); _l.set(car.pos.x - fx * lerp(0.7, -4, k), lerp(tall ? 1.35 : 1.5, 1.1, k), car.pos.z - fz * lerp(0.7, -4, k));
         _q.setFromRotationMatrix(_m.lookAt(_e, _l, UP)); cam.position.lerpVectors(_e, cam.position, back); cam.quaternion.slerpQuaternions(_q, cam.quaternion.clone(), back); cam.updateMatrixWorld(); return;
     }
     if (D.ending) { D.ending += dt; const k = ease(cl(D.ending / 3.2, 0, 1)); cam.position.y += k * 5.5; cam.position.x -= fx * k * 3; cam.position.z -= fz * k * 3; _q.setFromAxisAngle(_e.set(1, 0, 0), -k * 0.13); cam.quaternion.multiply(_q); cam.updateMatrixWorld(); }

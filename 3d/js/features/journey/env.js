@@ -438,6 +438,8 @@ function shoreDry(s, places) {
     }
     return sh;
 }
+/** Where the coast's water begins at `s`, metres right of the middle. */
+export const shoreFor = s => { const [a, b] = coastRange(); return s < a || s > b ? 999 : shoreDry(s, dryPlaces()); };
 function coastRange() {
     const m = layoutMult();
     return [stopS(1, m) + 120, stopS(2, m) + 820];

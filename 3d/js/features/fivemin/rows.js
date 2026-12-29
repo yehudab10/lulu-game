@@ -19,6 +19,11 @@ export function makeRows(beat, list) {
     if (coins.length !== COINS[beat].length) console.error("[story] coins", beat, coins.length, COINS[beat].length);
     const G = coinParts(), mesh = new THREE.InstancedMesh(G.geo, G.mat, coins.length); mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = 0; ctx.scene.add(mesh);
     let T = 0, last = null, lastT = -9; const purse = makePurse();
+    // sparks: little gold stars that go with the car and fall behind it
+    const SN = 120, sg = new THREE.BufferGeometry(), sp = new Float32Array(SN * 3), sv = [], sk = new Float32Array(SN); let si = 0; for (let i = 0; i < SN; i++) { sv.push([0, 0, 0, 9]); sp[i * 3 + 1] = -50; } sg.setAttribute("position", new THREE.BufferAttribute(sp, 3)); sg.setAttribute("k", new THREE.BufferAttribute(sk, 1));
+    const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: 1 } }, vertexShader: "attribute float k; uniform float px; varying float a; void main(){ a = k; vec4 m = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * m; gl_PointSize = px * k * 0.34 / max(0.5, -m.z); }", fragmentShader: "varying float a; void main(){ vec2 p = abs(gl_PointCoord - 0.5) * 2.0; float s = max(0.0, 1.0 - length(p)); float x = max(0.0, 1.0 - p.x * 7.0) * (1.0 - p.y) + max(0.0, 1.0 - p.y * 7.0) * (1.0 - p.x); gl_FragColor = vec4(vec3(1.0, 0.72, 0.22) * s * 1.2 + vec3(1.0, 0.9, 0.6) * x, 1.0) * min(1.0, a * 1.6); }" })); sparks.frustumCulled = false; ctx.scene.add(sparks);
+    function spark(c, n, w = 1) { const car = ctx.car, vx = Math.sin(car.h) * car.speed, vz = Math.cos(car.h) * car.speed; for (let i = 0; i < n; i++) { const j = si++ % SN, a = Math.random() * 6.28, q = (1.4 + Math.random() * 2.6) * w; sp[j * 3] = c.x; sp[j * 3 + 1] = 1.15; sp[j * 3 + 2] = c.z; sv[j] = [vx * 0.82 + Math.cos(a) * q, 1.2 + Math.random() * 3.2 * w, vz * 0.82 + Math.sin(a) * q, 0, 0.45 + Math.random() * 0.5 * w]; } }
+    function sparkle(dt) { for (let i = 0; i < SN; i++) { const v = sv[i]; if (v[3] >= (v[4] || 0)) { sk[i] = 0; continue; } v[3] += dt; v[1] -= 6.5 * dt; sp[i * 3] += v[0] * dt; sp[i * 3 + 1] = Math.max(0.06, sp[i * 3 + 1] + v[1] * dt); sp[i * 3 + 2] += v[2] * dt; sk[i] = Math.max(0, 1 - v[3] / v[4]); } sg.attributes.position.needsUpdate = sg.attributes.k.needsUpdate = true; sparks.material.uniforms.px.value = ctx.renderer.domElement.height / Math.tan((ctx.camera.fov || 60) * Math.PI / 360) / 2; }
     function ring(c) {
         const n = (c.i % 8) + Math.floor(c.i / 8), f = hz(n), v = c.v > 1 ? 1.25 : 1; tone(f, 0.42, "triangle", 0.085 * v); tone(f * 2.004, 0.6, "sine", 0.05 * v); tone(f * 4.02, 0.14, "sine", 0.018); if (c.v > 1) tone(f * 1.5, 0.5, "sine", 0.045, 0, 0.05);
         rumble(0, 0.22, 36); if (c.i === c.R.n - 1 && !c.R.missed) { [0, 2, 4, 5].forEach((k, j) => tone(hz(n + k) , 1.3, "sine", 0.045, 0, 0.09 + j * 0.055)); rumble(0.25, 0.4, 160); }
@@ -26,7 +31,7 @@ export function makeRows(beat, list) {
     function take(c) {
         const r = pick(beat, c.num); if (!r) { c.wait = T + 1.5; return; }      // (no room to write: it stays where it is)
         c.t = 0; c.gone = true; c.R.got++; last = c; lastT = T; ring(c); purse.show(r === "new"); const car = ctx.car; if (car.speed > 8 && car.speed < FEEL.top) car.speed = car.speed + FEEL.push;
-        car.fx.burst(c.x, 1.1, c.z, c.v > 1 ? 9 : 6, 2.6, [1, 0.85, 0.3], 0.35, 0.5);
+        spark(c, c.v > 1 ? 12 : 8); if (c.i === c.R.n - 1 && !c.R.missed) spark(c, 34, 1.7);
     }
     return {
         coins, rows, mesh, get lastT() { return T - lastT; },
@@ -35,13 +40,13 @@ export function makeRows(beat, list) {
             for (const c of coins) {
                 const R = c.R, a = c.s - s; if (!R.on && a < 60 && a > -40) R.on = true;
                 if (!c.gone && T > c.wait && Math.abs(a) < 12) { const dx = c.x - P.x, dz = c.z - P.z, q = FEEL.reach; if (dx * dx + dz * dz < q * q) take(c); }
-                if (!c.gone && !c.lost && a < -7 && a > -60) { c.lost = true; R.missed++; } if (!R.over && c.i === R.n - 1 && a < -9 && a > -400) R.over = true;
+                if (!c.gone && !c.lost && a < -7) { c.lost = true; R.missed++; } if (!R.over && c.i === R.n - 1 && a < -9) R.over = true;
                 if (a > 300 || a < -30 && !c.gone || c.t >= FEEL.fly) continue;
                 let k = c.v > 1 ? 1.35 : 1, y = 1.05 + Math.sin(T * 2.6 + c.s) * 0.1, yaw = T * 1.9 + c.s * 0.37; _p.set(c.x, y, c.z);
                 if (c.gone) { c.t += dt; const u = Math.min(1, c.t / FEEL.fly), e = u * u; _p.lerp(_to, e); _p.y += Math.sin(u * Math.PI) * 1.1; yaw += u * 14; k *= (1 + 0.35 * Math.sin(u * Math.PI)) * (1 - e * 0.85); }
                 mesh.setMatrixAt(n++, _m.compose(_p, _q.setFromAxisAngle(UP, yaw), _s.setScalar(k)));
             }
-            mesh.count = n; mesh.instanceMatrix.needsUpdate = true; purse.tick(dt);
+            mesh.count = n; mesh.instanceMatrix.needsUpdate = true; purse.tick(dt); sparkle(dt);
         },
         /** The row she's in (or right in front of) leans on the wheel: a gentle hand, less of it the more she steers herself. */
         pull(ctl) {
@@ -49,7 +54,7 @@ export function makeRows(beat, list) {
             if (!b || b.s - car.s > 34) return 0; const inIt = last && last.R === b.R && T - lastT < 1.4, side = Math.abs(b.d - car.d); if (!inIt && side > 2.4) return 0;
             const w = FEEL.pull * (inIt ? 1 : 0.5) * (1 - Math.min(1, Math.abs(ctl.steer)) * 0.75), want = Math.atan2(b.x - car.pos.x, b.z - car.pos.z), to = Math.max(-1, Math.min(1, -wrap(want - car.h) * 3)); ctl.steer = Math.max(-1, Math.min(1, ctl.steer + to * w)); return w;
         },
-        dispose() { mesh.removeFromParent(); mesh.dispose(); purse.dispose(); },
+        dispose() { mesh.removeFromParent(); mesh.dispose(); sparks.removeFromParent(); sg.dispose(); sparks.material.dispose(); purse.dispose(); },
     };
 }
 /** What she has, in the corner, only while coins come in: her own wallet and what the story adds. */
