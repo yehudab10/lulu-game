@@ -22,6 +22,7 @@ import { Walker } from "./drwalk.js";
 import { Homeward, route } from "./homeward.js";
 import { lot } from "./lot.js";
 import { cue, promptAt } from "./night.js";
+import { fetchHome } from "./ears.js";
 import { facts } from "./state.js";
 import { world, mirelTo, fade } from "./stage.js";
 import { hideTagged } from "../town/kit.js";
@@ -41,7 +42,7 @@ const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _n = {};
 const root = () => K.now().town.root, face = f => f.B.head, along = () => ["with", "back"].includes(facts().came);
 const who = (name, make_ = FOLK[name]) => { const f = make_(); root().add(f.obj); P.foot(f.obj); return f; }, pose = (f, ...names) => { for (const n of names) if (f.def.poses[n]) { f.pose(n); return; } };
 const CAST = ["getz", "spot", "accordion", "cook", "aprons"];
-export const need = () => Promise.all([B.need(), COAT.need(), ensureModels(["foot_bus"]), FOLK.ready(...CAST, "lulu", "neighbor")]);
+export const need = () => Promise.all([B.need(), COAT.need(), ensureModels(["foot_bus"]), fetchHome("park"), fetchHome("drive"), FOLK.ready(...CAST, "lulu", "neighbor")]);
 setTimeout(() => need().catch(() => { }), 5000);          // ("spot" goes on in the bench's street, without a cut and so without a wait: by then it has to be here)
 
 // ── she comes here ──
@@ -91,7 +92,7 @@ const SET = {
     spot() { N.phase = "look"; put(...DR.from, 0, 5.4); },
     gold() { gap(); put(DR.spot[0], DR.spot[1], -Q90); go("in", "fits"); },
     sheets() { gap(); put(DR.spot[0], DR.spot[1], -Q90); feet(-213.4, 14.9, 1.4); row2(6); N.picked = 15; },
-    chase() { gap(); put(DR.spot[0], DR.spot[1], -Q90); feet(-172.6, 12.2, 0.35); truckOn([[...DR.hole], [-166.7, 40], [-166.7, 70], [-166.75, 120], DR.stop], 9); N.truck.leaving = N.truck.hit = true; N.said.add("hole"); dropped(); back(); },
+    chase() { gap(); put(DR.spot[0], DR.spot[1], -Q90); feet(-172.6, 12.2, 0.35); truckOn([[...DR.hole], [-166.7, 40], [-166.7, 70], [-166.75, 120], DR.stop], 9); cue("drive.truck", () => { }); N.truck.leaving = N.truck.hit = true; N.said.add("hole"); dropped(); back(); },
     getz() { put(DR.car[0], DR.car[1], 0); stopped(); go("film", "wide"); },
     minutes() { put(DR.car[0], DR.car[1], 0); stopped(); stand(N.getz, -168.7, 219.6, -0.4 + Math.PI); for (const i of [1, 2, 3]) aboard(i); rides(); clockOn(); },
 };
@@ -110,7 +111,7 @@ function tick(dt, T) {
     if (N.walk && N.look_ != null) N.walk.cy += wrap(N.look_ - N.walk.cy) * tau(dt, 3);
     if (N.walk) N.walk.tick(dt, { mine: N.phase === "foot", talk: says_ === "lulu" }); else { L.steer = N.rail_ ? N.rail_.st || 0 : c.steerVal || 0; L.update(dt, { sit: true, talk: says_ === "lulu", wind: c.speed * 0.4 }); }
     if (PHASE[N.phase]) PHASE[N.phase](dt, p, me); if (!N) return; N.rows.tick(dt, me); truck(dt, me); coins(dt, me); people(dt, says_, me); bus(dt, p); if (N.co) N.co.tick(dt); else N.T.spot.her.update(dt, {}); cake(dt); prompts(p);
-    T.ears.update({ t: T.t, v: c.speed, row: cl(1 - Math.abs(p.x + 240) / 30), still: N.walk || N.film ? 1 : 0 });
+    T.ears.update({ t: T.t, v: c.speed, row: cl(1 - Math.abs(p.x + 240) / 30), still: N.walk || N.film ? 1 : 0, ...hears() });
 }
 function people(dt, s, me) {
     const m = N.man; if (m) { const w = walks(m, dt); m.look(Math.hypot(m.obj.position.x - me.x, m.obj.position.z - me.z) < 16 ? N.walk ? face(N.L) : ctx.car.obj : null); m.update(dt, { walk: w, talk: s === "man" }); }
@@ -169,7 +170,7 @@ function drives(ctl, p, dt) {
 }
 
 // ── 3.2: it fits ──
-function leaves(c, main) { const o = N.rows.leave(c, main ? 3.4 : 2.4, main ? [[c.x - 24, 43.25], [c.x - 50, 43.1], [c.x - 80, 43]] : null); N.spot = { x: c.x, z: c.z, h: c.h, main, o, free: false }; N.next = N.t + 45; cue("drive.lights", () => { }); talk.say("youleaving"); }
+function leaves(c, main) { const o = N.rows.leave(c, 3.0, main ? [[c.x - 24, 43.25], [c.x - 50, 43.1], [c.x - 80, 43]] : null); N.spot = { x: c.x, z: c.z, h: c.h, main, o, free: false }; N.next = N.t + 45; cue("drive.lights", () => { }); talk.say("youleaving"); }
 /** Wherever she turns in from and whatever she does with the wheel: one sweep, and it stands there. The gas and the brake only say how fast. */
 function park(p) {
     const s = N.spot, fx = Math.sin(s.h), fz = Math.cos(s.h), lx = fz, lz = -fx, q = (f, l) => [s.x + fx * f + lx * l, s.z + fz * f + lz * l], f = (p.x - s.x) * fx + (p.z - s.z) * fz; let R; if (s.main && f < -4.2) R = [[p.x, p.z], q(Math.max(f * 0.55, -5.2), 2.2), q(-1.9, 0.45), q(0.35, 0)]; else R = [[p.x, p.z], ...(f < 2.5 ? [q((f + 5.7) / 2, 2.75)] : []), [...q(5.9, 2.6), 1], q(3.0, 1.75), q(1.2, 0.35), q(0, 0)];
@@ -183,6 +184,8 @@ function feet(x, z, h) { const L = N.L; if (L.seat) L.leave(); L.steer = 0; L.ha
 function out() { const d = doorAt(), p = K.at({}); cardoor(true); after(0.9, () => cardoor(false)); feet(d[0], d[1], p.h); const w = N.walk; w.cy = p.h; if (N.spot && N.spot.main) { N.phase = "walks"; w.way = { pts: [[d[0] - 2.4, d[1] - 0.2], [-227.0, 38.9]], v: 2.0, then: () => { if (N && N.phase === "walks") { N.phase = "foot"; w.h = w.cy = Math.PI; } } }; } }
 const row2 = (from = 0) => N.coins.put(ROW2.slice(from).map(([x, z], i) => ({ x, z, n: 8 + from + i, wait: i * 0.05 })), 0.55);
 /** One coin; and when she has it, the others are there. */
+/** Getz's truck, for the ears: how far away, on which side of the picture (−1…1), how fast. */
+function hears() { const t = N.truck; if (!t || !t.g.visible || t.off) return null; t.g.getWorldPosition(_v); const d = _v.distanceTo(ctx.camera.position), e = ctx.camera.matrixWorld.elements; return { truck: d, truckPan: cl(((_v.x - e[12]) * e[0] + (_v.z - e[14]) * e[2]) / Math.max(4, d), -1, 1), truckV: t.v }; }
 function first() { const s = N.spot, p = K.at({}), q = s && s.main ? [-228.4, 35.3] : [p.x - Math.cos(p.h) * 2.7 + Math.sin(p.h) * 3, p.z + Math.sin(p.h) * 2.7 + Math.cos(p.h) * 3]; N.first = true; N.coins.fall(q[0], q[1], -1, [0, 0], 0.55); cue("drive.coin", () => A.sfxCoin(0), 0, note(0)); if (!s || !s.main) after(7, () => once("by", () => by())); }
 function coins(dt, me) {
     for (const c of N.coins.tick(dt, me, N.walk ? 1.05 : 2.6)) { N.picked++; rumble(0, 0.2, 34); cue("drive.coin", () => tone(note(c.n)), Math.max(0, c.n), note(c.n)); if (c.n === -1 && N.spot && N.spot.main) { N.coins.put(ROW1.map(([x, z], i) => ({ x, z, n: i, wait: 0.1 + i * 0.07 })), 0.55); row2(); } }
