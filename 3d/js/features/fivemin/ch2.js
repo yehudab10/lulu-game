@@ -4,7 +4,7 @@ import * as kitchen from "./kitchen.js";
 export const CH2 = { n: 2, name: "HOME, PLEASE", beats: [
     // 2.1 · the town goes out
     { id: "townout", from: { place: "town", mirel: "car" }, steps: [
-        ["until", "playsordark"], ["if", "played", ["letthembe"]], ["until", "dark"], 1.2, "blackout", 0.8, "noblackout", ["until", "sees"], "thatones", 0.4, "mymother", ["until", "outhome"], ["do", "tstop"], 6, ["do", "tolast"] ] },
+        ["until", "playsordark"], ["if", "played", ["letthembe"]], ["until", "alldark"], 1.2, "blackout", 0.8, "noblackout", ["until", "sees"], "thatones", 0.4, "mymother", ["until", "outhome"], ["do", "tstop"], 6, ["do", "tolast"] ] },
     // 2.1 · East 8th Street: the parking lot (to come, between the dark and the window)
     // 2.2 · Ima
     kitchen.BEAT,

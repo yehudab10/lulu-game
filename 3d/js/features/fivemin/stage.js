@@ -125,8 +125,8 @@ function place(f) {
 const cast = async () => { const h = shared.get().luluHairStyle; await ensureModels(["npcWoman", "luluPerson", "dinaPerson", "fiveMirel"]); await luluReady(); await ensureModels(["town_minivan"]).catch(() => { /* a box will do */ }); if (h) await ensureModels(["luluPerson_" + h]).catch(() => { /* not a style of its own */ }); };
 /** Scenes that bring a place of their own: from: { set: … } (night.js has several). */
 export const SETS = { garage, dish }, PLACES = {};
-/** A later chapter brings its own questions, deeds and places (index.js › LATER). */
-export function extend(m) { Object.assign(COND, m.COND); Object.assign(ACT, m.ACT); Object.assign(PLACES, m.PLACES); Object.assign(SETS, m.SETS); }
+/** A later chapter brings its own questions, deeds and places (index.js › LATER). A name belongs to one chapter only: she can begin again from the front in the same visit, and there it has to mean what it meant. */
+export function extend(m) { for (const [to, more] of [[COND, m.COND], [ACT, m.ACT], [PLACES, m.PLACES], [SETS, m.SETS]]) for (const k in more || {}) { if (to[k] && to[k] !== more[k]) console.error("[story] two things are called", k); else to[k] = more[k]; } }
 const placeOff = () => { if (W.place) { const p = W.place; W.place = null; p.dispose(); } };
 /** A beat out of nothing: where, which sky, who and what. */
 /** Which sounds are fetched while she is where: the place itself and the one after it; everything else is let go. */

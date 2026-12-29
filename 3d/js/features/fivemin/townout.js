@@ -152,7 +152,7 @@ function ears() {
     };
 }
 export const COND = {
-    dark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && T.L.sky > 0.3 && (T.near < 25 || T.near < 120 && inView() && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 13, T.face.z + T.spot.nz * 13)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.dark(),
+    alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && T.L.sky > 0.3 && (T.near < 25 || T.near < 120 && inView() && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 13, T.face.z + T.spot.nz * 13)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
 };
 function inView() { _v.copy(T.L.win.position).project(ctx.camera); return _v.z < 1 && Math.abs(_v.x) < 0.95 && Math.abs(_v.y) < 1; }
 export const ACT = { tstop: () => { if (T) T.stop = true; } };
