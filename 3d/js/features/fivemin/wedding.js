@@ -3,7 +3,7 @@
 //   Everybody: stand · walk · chain · hop · cheer · clap · holdout · sit (a chair, its seat 0.46 m high) · dance · point.   knee: nono, allright too.   aunt: point is hers, one hand on her hip.
 //   chain: .obj looks the way she runs; her shoulders are turned to her left. In front goes her right hand (.hand = { x, y, z, w }), behind her the left one (.hand2 = { x, y, z, w, left: true }). update(dt, { walk }) moves her feet.
 //   hop: the same with her feet off the floor: lift .obj.position.y yourself, 0.15 to 0.30 m; walk may go on, she lands running.
-//   guest(i), i = 0 … GUESTS - 1: a dozen who don't look like each other; guest(i, { a, d, hair, skin }): in your colours (a: the dress, d: its top, the band or the scarf).   .every = 2: she's reckoned every second picture only (for those farther back).
+//   guest(i), i = 0 … GUESTS - 1: a dozen who don't look like each other (three faces, a head's difference in height); guest(i, { a, d, hair, skin }): in your colours (a: the dress, d: its top, the band or the scarf).   .every = 2: she's reckoned every second picture only (for those farther back).
 import * as THREE from "three";
 import { Haired } from "./hair.js";
 import { models } from "../../models.js";
@@ -40,18 +40,27 @@ export class Guest extends Haired {
         if (this.every > 1 && dt > 0) { this.late = (this.late || 0) + dt; if ((this.nth = (this.nth || 0) + 1) % this.every) return; dt = this.late; this.late = 0; }
         const air = this.cur.air; if (air && this.gait) for (const s of "LR") this.gait[s] = Math.max(0, this.gait[s] - dt / 0.10); if (air && o.walk) o = { ...o, walk: 0 }; super.update(dt, o);
     }
+    /** which of the faces her file has (guests.py: 0 narrow, 1 round, 2 sixty); the head and the hair go a little with it */
+    looks(n) { this.faceMesh.geometry = this.faces[n]; this.B.head.scale.fromArray(HEADS[n]); return this; }
     after(dt, o) {
         if (this.locks) super.after(dt, o); const O = this.obj, s = this.sk_ || (this.sk_ = { y: O.rotation.y, h: O.position.y, a: 0, va: 0, f: 0, vf: 0 }); if (dt > 0) { let r = O.rotation.y - s.y; r = clamp(Math.atan2(sin(r), Math.cos(r)) / dt, -6, 6); const v = clamp((O.position.y - s.h) / dt, -2.5, 2.5), c = (this.ph || 0) * PI * 2, w = this.w || 0, D = this.def.swing || 1, n = Math.max(1, Math.ceil(dt * 60)), h = dt / n, ta = (-r * 0.035 + 0.075 * sin(c) * w) * D, tf = (Math.abs(r) * 0.040 + Math.max(0, -v) * 0.16 + 0.05 * w) * D; for (let i = 0; i < n; i++) { s.va += ((ta - s.a) * 120 - s.va * 9) * h; s.a += s.va * h; s.vf += ((tf - s.f) * 120 - s.vf * 11) * h; s.f += s.vf * h; } } s.y = O.rotation.y; s.h = O.position.y;
         if (this.sitting) return; const f = clamp(s.f, 0, 0.42), a = clamp(s.a, -0.3, 0.3); for (const [n, g] of [["skF1", -1], ["skB1", 1]]) this.B[n].quaternion.multiply(Q.setFromEuler(E.set(g * f, 0, a)));
     }
 }
+const HEADS = [[0.945, 1.045, 0.975], [1.055, 0.965, 1.03], [1, 1, 1]];
 const make = (model, def, how) => new Guest(models[model], def, how), RUN = { stride: 0.60, lift: 0.050, bob: 0.016, sway: 0.016, roll: 0.035, wide: 0.050, out: 0.10, long: 0.35 };
 const JOY = { laugh: { laugh: 1, glad: 0.55, browL: 0.7, browR: 0.7, head: [-0.05, 0, 0.04] }, smile: { smile: 0.95, squint: 0.15, browL: 0.35, browR: 0.35 } };
 
 // ───────────── THE BRIDE ─────────────
 const BRIDE = { name: "Bride", still: "stand", seat: "sit", mood: "laugh", eager: 1.35, swing: 1.25, step: { ...RUN, lift: 0.065, bob: 0.020 }, style: { petal: "#fffdf8", petal2: "#fff6e4", grid: 27 }, moods: { ...JOY, laugh: { ...JOY.laugh, glad: 0.7 } }, poses: dances({ x: 0.168, y: 1.255, h: 0.800 }), acts: { cheer: { pose: "cheer", face: "laugh", secs: 1.8, in: 0.2 }, come: { pose: "holdout", face: "laugh", secs: 2.2, in: 0.3 } } };
 /** wear({ veil: false }) · update(dt, { wind }) as with Lulu: the veil blows by itself when she runs */
-export const bride = () => make("fiveBride", BRIDE, { k: 55, d: 5, fall: 0.75, soft: 1.3 });
+// The veil is cloth one sees through, so it is a draw of its own, after everything solid; it writes no depth, and lamps behind it shine through whichever comes first. Thin where one looks straight at it, denser where a fold turns away.
+let tulle = null; const net = () => { if (tulle) return tulle; tulle = new THREE.MeshStandardMaterial({ name: "Tulle", color: "#ffffff", roughness: 0.9, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, emissive: "#ffffff", emissiveIntensity: 0.06 }); tulle.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nfloat thin=max(abs(dot(normalize(vNormal),normalize(vViewPosition))),.12);diffuseColor.a=min(.78,1.-pow(1.-.26,1./thin));"); }; tulle.customProgramCacheKey = () => "fiveTulle"; return tulle; };
+export function bride() {
+    const p = make("fiveBride", BRIDE, { k: 55, d: 5, fall: 0.75, soft: 1.3 }), b = p.bodyMesh, [at, n] = p.info.parts.tulle, g = new THREE.BufferGeometry(); for (const k in b.geometry.attributes) g.setAttribute(k, b.geometry.attributes[k]); g.setIndex(new THREE.BufferAttribute(p.full.array.slice(at, at + n), 1)); g.boundingSphere = b.geometry.boundingSphere;
+    const v = p.tulle = new THREE.SkinnedMesh(g, net()); v.name = "Veil"; v.frustumCulled = false; v.receiveShadow = true; v.bind(b.skeleton, b.bindMatrix); v.position.copy(b.position); v.quaternion.copy(b.quaternion); v.scale.copy(b.scale); b.parent.add(v);
+    const wear = p.wear; p.wear = function (o) { wear.call(this, o); v.visible = !!this.on.veil; return this; }; return p;
+}
 // ───────────── HER AUNT ─────────────
 const AUNT = { name: "Aunt", still: "stand", seat: "sit", mood: "boss", eager: 1.45, swing: 0.6, step: { ...RUN, stride: 0.50, roll: 0.060, sway: 0.026, wide: 0.060, out: 0.18 }, style: { a: "#12806a" }, moods: { ...JOY, boss: { browL: 0.55, browR: 0.80, smile: 0.25, press: 0.10, head: [-0.05, 0, 0.03] }, calls: { wide: 0.45, browL: 0.8, browR: 0.8, open: 0.25, smile: 0.2, head: [-0.10, 0, 0] } }, poses: dances({ x: 0.186, y: 1.198, h: 0.770, l: 0.388 }), acts: { point: { pose: "point", face: "boss", secs: 2.4, in: 0.25 } } };
 // (she stands with one hand on her hip: somebody has to look after all this)
@@ -67,24 +76,26 @@ KNEE.poses.nono = { hips: [0.030, -0.085, -0.130], turn: [0.36, 0.06, 0.03], spi
 KNEE.poses.allright = { ...KNEE.poses.holdout, hips: [0, -0.004, 0], spine: [0.00, 0.04, 0], chest: [-0.02, 0.08, 0], head: [-0.12, -0.08, 0.07], R: { h: [-0.150, 1.085, 0.390], e: [-0.8, -1, -0.1], f: [0.06, -0.08, 1], p: [0.30, -0.93, -0.1], g: 0.28, th: 0.2 }, L: KNEE.poses.point.L, live: null };
 export const knee = () => make("fiveKnee", KNEE);
 // ───────────── THE COUSIN, AND THE GUESTS ─────────────
-/** on: what they wear; size: [wide, tall, deep] */
+/** on: what they wear; face: Guest.looks; size: [wide, tall, deep], from 0.88 to 1.07 tall: leave .obj.scale as it is, or multiply it */
 const LOOKS = [
-    { on: ["full", "band", "long", "sneakers"], size: [0.97, 0.96, 0.97], quick: 1.3, style: { a: "#e58c9a", d: "#a8324f", hair: "#7a4524" } },          // (the cousin)
-    { on: ["slim", "bob", "pumps", "pearls"], size: [1.02, 0.98, 1.02], style: { a: "#2f8f8a", hair: "#33241d", skin: "#fbe9de" } },
-    { on: ["two", "curly", "sneakers"], size: [1.05, 0.94, 1.05], quick: 1.2, style: { a: "#5a3f8c", d: "#e9d9f2", hair: "#b0562a" } },
-    { on: ["full", "scarf", "collar", "pumps"], size: [1.10, 0.95, 1.10], style: { a: "#c94b3b", d: "#2e4a7d", hair: "#4a3426" } },
-    { on: ["two", "snood", "pumps", "pearls"], size: [1.14, 0.93, 1.14], style: { a: "#22304f", d: "#d9a441", hair: "#54361f", skin: "#f3dccb" } },
-    { on: ["slim", "bun", "sneakers"], size: [0.95, 1.01, 0.95], quick: 1.2, style: { a: "#c9629c", hair: "#d9ae62" } },
-    { on: ["full", "band", "bob", "pumps"], size: [1.0, 0.95, 1.0], style: { a: "#3f6fb5", d: "#f0d9a0", hair: "#8a4a22", skin: "#e8c9b2" } },
-    { on: ["two", "long", "sneakers"], size: [0.92, 0.92, 0.92], quick: 1.35, style: { a: "#7f9c4a", d: "#fbf3e2", hair: "#2c1d17" } },
-    { on: ["slim", "snood", "collar", "pumps"], size: [1.16, 0.94, 1.18], style: { a: "#6d2742", d: "#e7b7c4", hair: "#6b3f24" } },
-    { on: ["full", "band", "curly", "pearls", "pumps"], size: [1.08, 0.97, 1.08], style: { a: "#e0b04a", d: "#7a3b2a", hair: "#241a17", skin: "#d9b39a" } },
-    { on: ["two", "scarf", "sneakers"], size: [1.0, 0.99, 1.0], style: { a: "#40535c", d: "#e2725b", hair: "#4a3426" } },
-    { on: ["slim", "long", "pearls", "pumps"], size: [0.98, 0.97, 0.98], style: { a: "#8e7cc3", hair: "#a8602f", skin: "#fdeee4" } },
+    { on: ["full", "band", "long", "sneakers"], face: 0, size: [0.96, 1.00, 0.96], quick: 1.3, style: { a: "#e58c9a", d: "#a8324f", hair: "#7a4524" } },          // (the cousin)
+    { on: ["slim", "bob", "pumps", "pearls"], face: 2, size: [1.03, 0.94, 1.03], style: { a: "#2f8f8a", hair: "#b9b0a6", skin: "#fbe9de" } },
+    { on: ["two", "curly", "sneakers"], face: 1, size: [1.06, 0.90, 1.06], quick: 1.2, style: { a: "#5a3f8c", d: "#e9d9f2", hair: "#b0562a" } },
+    { on: ["full", "scarf", "collar", "pumps"], face: 1, size: [1.13, 1.05, 1.13], style: { a: "#c94b3b", d: "#2e4a7d", hair: "#4a3426" } },
+    { on: ["two", "snood", "pumps", "pearls"], face: 2, size: [1.13, 0.88, 1.13], style: { a: "#22304f", d: "#d9a441", hair: "#8a7d72", skin: "#f3dccb" } },
+    { on: ["slim", "bun", "sneakers"], face: 0, size: [0.95, 1.07, 0.95], quick: 1.2, style: { a: "#c9629c", hair: "#d9ae62" } },
+    { on: ["full", "band", "bob", "pumps"], face: 2, size: [1.00, 0.89, 1.00], style: { a: "#3f6fb5", d: "#f0d9a0", hair: "#8d8076", skin: "#e8c9b2" } },
+    { on: ["two", "long", "sneakers"], face: 0, size: [0.91, 0.94, 0.91], quick: 1.35, style: { a: "#7f9c4a", d: "#fbf3e2", hair: "#2c1d17" } },
+    { on: ["slim", "snood", "collar", "pumps"], face: 2, size: [1.16, 0.97, 1.18], style: { a: "#6d2742", d: "#e7b7c4", hair: "#a59a90" } },
+    { on: ["full", "band", "curly", "pearls", "pumps"], face: 1, size: [1.09, 0.92, 1.09], style: { a: "#e0b04a", d: "#7a3b2a", hair: "#241a17", skin: "#d9b39a" } },
+    { on: ["two", "scarf", "sneakers"], face: 0, size: [1.00, 1.04, 1.00], style: { a: "#40535c", d: "#e2725b", hair: "#4a3426" } },
+    { on: ["slim", "long", "pearls", "pumps"], face: 1, size: [1.02, 0.99, 1.02], style: { a: "#8e7cc3", hair: "#a8602f", skin: "#fdeee4" } },
 ];
 const OFF = Object.fromEntries(["full", "two", "slim", "band", "collar", "pearls", "sneakers", "pumps", "long", "bun", "bob", "curly", "scarf", "snood", "apron", "apronS"].map(k => [k, false])), PG = dances({ x: 0.168, y: 1.255, h: 0.800 }), HAIR = { k: 70, d: 6, fall: 0.7, soft: 1.1 };
-const defs = LOOKS.map((q, i) => ({ name: i ? "Guest" + i : "Cousin", still: "stand", seat: "sit", mood: "smile", eager: q.quick || 1, style: q.style, moods: { ...JOY, laugh: { ...JOY.laugh, glad: 0.25 + 0.25 * (i % 3), head: [-0.05, 0, 0.05 * (i % 3 - 1)] } }, step: { ...RUN, lift: 0.040 + 0.010 * (i % 3), roll: 0.028 + 0.008 * (i % 4) }, poses: PG }));
+// (the chair is 0.46 m high for a short one and for a tall one)
+const seated = (S, k) => { const d = 0.550 / k - 0.550, up = a => ({ ...a, h: [a.h[0], a.h[1] + d, a.h[2]] }); return { ...S, hips: [S.hips[0], S.hips[1] + d, S.hips[2]], L: up(S.L), R: up(S.R) }; };
+const defs = LOOKS.map((q, i) => ({ name: i ? "Guest" + i : "Cousin", still: "stand", seat: "sit", mood: "smile", eager: q.quick || 1, style: q.style, moods: { ...JOY, laugh: { ...JOY.laugh, glad: 0.25 + 0.25 * (i % 3), head: [-0.05, 0, 0.05 * (i % 3 - 1)] } }, step: { ...RUN, lift: 0.040 + 0.010 * (i % 3), roll: 0.028 + 0.008 * (i % 4) }, poses: { ...PG, sit: seated(PG.sit, q.size[1]) } }));
 export const GUESTS = LOOKS.length;
 /** (their colours stay the same few: every new one is a material more. Those without long hair don't reckon with it) */
-export const guest = (i = 0, colours) => { i %= GUESTS; const q = LOOKS[i], p = make("fiveGuests", colours ? { ...defs[i], style: { ...q.style, ...colours } } : defs[i], q.on.includes("long") ? HAIR : null); p.wear({ ...OFF, ...Object.fromEntries(q.on.map(k => [k, true])) }); p.obj.scale.set(...q.size); return p; };
+export const guest = (i = 0, colours) => { i %= GUESTS; const q = LOOKS[i], p = make("fiveGuests", colours ? { ...defs[i], style: { ...q.style, ...colours } } : defs[i], q.on.includes("long") ? HAIR : null); p.wear({ ...OFF, ...Object.fromEntries(q.on.map(k => [k, true])) }); p.looks(q.face).obj.scale.set(...q.size); return p; };
 export const cousin = () => guest(0);

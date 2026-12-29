@@ -4,15 +4,15 @@ J = dict(J0); SKIN, HAIR_, W_, CREAM, LACE = C("#f7caa9"), C("#4a2c1d"), C("#fdf
 DR = [(.200, .392, .372, .398, 0, .062), (.214, .396, .376, .402, 0, .062), (.34, .366, .348, .370, 0, .050), (.48, .318, .302, .320, 0, .040), (.66, .258, .246, .258, 0, .028), (.82, .192, .184, .192, 0, .012), (.92, .148, .142, .142, 0, 0), (.965, .138, .134, .130, 0, 0), (1.07, .154, .154, .132, 0, 0), (1.17, .164, .148, .128, 0, 0), (1.250, .148, .110, .110, 0, 0), (1.292, .084, .074, .078, 0, 0)]
 LOCKS = {n: [HC + [g * .055, .075, -.190], HC + [g * .095, -.150, -.255], HC + [g * .125, -.400, -.285]] for n, g in (("vlL", 1), ("vlR", -1))}; BONES = bones(LOCKS)
 def veil(m):
-    """gathered at a comb under the knot, wider and wider, round at the bottom. Both sides of it"""
-    P = []; n = 9; wl, wr = (hangs(k, *LOCKS[k], more=-.02) for k in ("vlL", "vlR"))
+    """gathered at a comb under the knot, wider and wider, round at the bottom"""
+    P = []; n = 17; wl, wr = (hangs(k, *LOCKS[k], more=-.02) for k in ("vlL", "vlR"))
     for i, t in enumerate((0, .15, .40, .66, .87, 1.)):
         r = []
-        for j in range(n): u = j / (n - 1) * 2 - 1; hw = .060 + .200 * t ** .8; k = 1 - .16 * u * u * t; f = math.cos(j * math.pi) * .013 * (.4 + t); r.append(HC + [u * hw, .098 - .520 * t * k, -.190 - .115 * t ** .7 + .070 * u * u * (1 - .2 * t) + f])
+        for j in range(n): u = j / (n - 1) * 2 - 1; hw = .060 + .200 * t ** .8; k = 1 - .16 * u * u * t; f = math.cos(j * math.pi / 2) * .015 * (.4 + t); r.append(HC + [u * hw, .098 - .520 * t * k, -.190 - .115 * t ** .7 + .070 * u * u * (1 - .2 * t) + f])
         P.append(r)
     def w(p): k = float(S(-.09, .09, p[0])); a, b = wl(p), wr(p); q = {n: v * k for n, v in a.items()}; [q.__setitem__(n, q.get(n, 0) + v * (1 - k)) for n, v in b.items()]; return q
-    V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if f[:, 2].sum() < 0 else T[:, ::-1]; m.add(V, T, "#fbfaf7", w, "veil", .35, kind=TULLE); m.add(V + [0, 0, .003], T[:, ::-1], "#eef0f2", w, "veil", .35, kind=TULLE)
-    e = [q + np.array([0, 0, 0]) for q in [P[i][0] for i in range(1, 6)] + P[5][1:-1] + [P[i][-1] for i in range(5, 0, -1)]]; V, T = tube(e, [(.0036, .0065)] * len(e), 3, up=(0, 0, 1)); m.add(V, T, "#ffffff", w, "veil", .3)          # (a satin edge)
+    V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if f[:, 2].sum() < 0 else T[:, ::-1]; m.add(V, T, "#ffffff", w, "tulle", .25, kind=TULLE)          # (one thin layer; wedding.js › bride draws it by itself, see-through)
+    e = [q + np.array([0, 0, 0]) for q in [P[i][0] for i in range(1, 6)] + P[5][2:-1:2] + [P[i][-1] for i in range(5, 0, -1)]]; V, T = tube(e, [(.0036, .0065)] * len(e), 3, up=(0, 0, 1)); m.add(V, T, "#ffffff", w, "veil", .3)          # (a satin edge)
 def hair(m, F):
     H = lambda x, y, z: HC + [x, y, z]; c = HAIR_
     cap(m, F, lambda a: np.interp(abs(a), [0, .5, .95, 1.25, 1.7, 2.3, math.pi], [.120, .098, .040, -.020, -.060, -.085, -.090]), c * .95, "all", .017, 18, 4, top=.012)
