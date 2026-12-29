@@ -24,7 +24,9 @@ import { toLocal, wx, wz, wH } from "../town/plan.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = i => { const q = Math.sin(i * 41.3 + 7.7) * 43758.5453; return q - Math.floor(q); };
 const PK = K.PK, G = PK.ground, C = [PK.bench[0], PK.bench[1]], face = B.face, SEAT = B.AT.seat;
 /** Metres: how near the first row stands, from row to row, from one to the next. Metres a second: how they come and how they go. secs: by then everybody has arrived. mid: where she dances */
-export const GB = { inner: 3.55, row: 0.88, side: 0.74, come: 4.4, go: 1.9, secs: 17, mid: [-238.45, 102.75] };
+export const GB = { inner: 3.55, row: 0.88, side: 0.74, come: 4.4, go: 1.9, secs: 11, mid: [-238.45, 102.75] };
+/** Those one knows by name: the first row, to both sides. The middle is for her, and for whoever looks in from the street. */
+const PLACE = { bride: [-238.55, 104.75], aunt: [-238.25, 100.35], cousin: [-238.95, 99.75], knee: [-238.9, 106.0], guest: [-237.45, 100.75], accordion: [-237.6, 104.95] };
 let N = null; export const now = () => N;
 
 // ── where everybody stands ──
@@ -48,18 +50,19 @@ function off(d) { const s = d.slot, o = []; if (s.x < -242.2) o.push([-244.3, 96
 
 // ── from the ring to the bench ──
 export const need = () => Promise.all([B.need(), fetchHome("late"), fetchHome("ring"), FOLK.ready("mirel", "lulu", "benchBubby", "bride", "aunt", "knee", "cousin", "accordion")]);
+/** Whoever took few by the hand on the way: the others come after them by themselves. Everybody is here. And whoever is still somewhere behind the corner comes up the mall four abreast: the picture has changed, and nobody was looking there. */
+function whole(H) { const near = q => q.folk || q.z > 58 && Math.abs(q.x + 239.8) < 4, line = H.line.filter(near), has = new Set(line.filter(q => !q.folk).map(q => q.k)), rest = H.line.filter(q => !near(q)).map(q => q.k), all = H.tier === "low" ? 200 : 395, seen = new Set([...has, ...rest]); for (let k = 0; seen.size < all && k < H.women.n; k++) if (!seen.has(k)) { seen.add(k); rest.push(k); } rest.forEach((k, j) => line.push({ k, x: -239.8 + (j % 4 - 1.5) * 0.85 + (rnd(k) - 0.5) * 0.3, y: G, z: 57 - (j >> 2) * 0.7 - rnd(k + 8) * 0.4, h: 0 })); return line; }
 /** H: see above. there: they've come already. */
 export function gather(H, there = false) {
-    const T = K.now(), W = world, root = H.root, n = H.line.filter(q => !q.folk).length, S = slots(n + 2).sort((a, b) => b.a - a.a), M = W.mirel || (mirelTo("wait"), W.mirel); mirelTo("none"); W.mode = "none"; F.knit(M); if (M.obj.parent !== T.spot.g) T.spot.g.add(M.obj); M.obj.visible = true;
+    const T = K.now(), W = world, root = H.root; H.line = whole(H); const n = H.line.filter(q => !q.folk).length, S = slots(n + 2).sort((a, b) => b.a - a.a), M = W.mirel || (mirelTo("wait"), W.mirel); mirelTo("none"); W.mode = "none"; F.knit(M); if (M.obj.parent !== T.spot.g) T.spot.g.add(M.obj); M.obj.visible = true;
     N = { ...H, T, M, L: H.lulu, t: 0, shots: SHOT, pic: null, d: [], left: 0, goers: 0, came: !["with", "back"].includes(facts().came) || facts().alone, stand: ["with", "back"].includes(facts().came) && !facts().alone, later: [], names: [], confetti: null, k: 0, away: 0, rain: 0 }; if (N.came) facts().alone = 1;
     let j = 0; const lines = H.line; lines.forEach((q, i) => { if (q.folk) return; const s = S[j++]; if (!s) return; const d = { k: q.k, x: q.x, y: q.y, z: q.z, h: q.h, slot: s, on: there, out: false, way: null, v: GB.come }; if (there) { d.x = s.x; d.z = s.z; d.h = Math.atan2(C[0] - s.x, C[1] - s.z); } else { const pre = []; if (q.z < 86) for (let m = i - 7; m > 0; m -= 7) { pre.push([lines[m].x, lines[m].z]); if (lines[m].z > 88) break; } d.way = [...pre, ...way(s)]; let l = 0, at = [d.x, d.z]; for (const w of d.way) { l += Math.hypot(w[0] - at[0], w[1] - at[1]); at = w; } d.v = cl(l / (GB.secs * (0.75 + 0.25 * rnd(i))), GB.come, 9); } N.d.push(d); });
-    // those one knows by name stand in the first row, on the side everybody will leave to
-    const PLACE = { bride: [-237.25, 103.2], aunt: [-237.45, 101.35], cousin: [-238.0, 100.45], knee: [-237.5, 104.3], guest: [-237.9, 105.9], accordion: [-237.15, 102.2] }; if (!N.folk.accordion) { const a = N.folk.accordion = FOLK.accordion(); B.stand(a, [-239.0, 95.5], C); N.mine = [a]; }
-    for (const k in N.folk) { const f = N.folk[k], to = PLACE[k] || [-238.9, 99.4]; f.name_ = k; if (f.obj.parent !== root) root.add(f.obj); f.hand = f.hand2 = null; f.look(null); if (there) B.stand(f, to, C); else B.go(f, [[-239.4, 98.4], to], 3.4, C); N.names.push(f); } T.spot.red.visible = false;
+    if (!N.folk.accordion) { const a = N.folk.accordion = FOLK.accordion(); B.stand(a, [-239.0, 95.5], C); N.mine = [a]; }
+    for (const k in N.folk) { const f = N.folk[k], to = PLACE[k] || [-238.9, 99.4]; f.name_ = k; if (f.obj.parent !== root) root.add(f.obj); f.hand = f.hand2 = null; f.look(null); if (there) B.stand(f, to, C); else B.go(f, to[1] > 103 ? [[-239.4, 95.5], [-237.5, 98.5], [-236.75, 102.5], to] : [[-239.4, 96.5], to], 4.8, C); N.names.push(f); } T.spot.red.visible = false;
     // the bubby comes last
     const b = N.bub = FOLK.benchBubby(); b.room(true, true); b.wear({ bag: true, umbrella: false }); b.pose("stand", 0); B.stand(b, there ? [-239.0, 98.9] : [-239.5, 84], C); if (!there) B.go(b, [[-239.0, 98.9]], 2.2, C); b.feel("away");
-    const L = N.L; L.hand = L.hand2 = null; L.look(null); if (L.obj.parent !== root && L.obj.parent !== T.town.root) root.add(L.obj); film(true); sits();
-    if (there) B.stand(L, [-238.95, 102.3], SEAT); else B.go(L, [[-238.95, 102.3]], 2.4, SEAT); return { tick, look, leave, dispose };
+    const L = N.L; L.hand = L.hand2 = null; L.look(null); L.pose("stand", 0.3); L.feel("laugh"); if (L.obj.parent !== root && L.obj.parent !== T.town.root) root.add(L.obj); film(true); sits();
+    if (there) B.stand(L, [-238.95, 102.3], SEAT); else B.go(L, [[-238.95, 102.3]], 3.4, SEAT); return { tick, look, leave, dispose };
 }
 /** Mirel: on her half, or, if she came with them, on her feet beside it. (Whoever sets the scene still says where she is after this.) */
 function sits() { const M = N.M; mirelTo("none"); N.T.spot.g.add(M.obj); M.obj.visible = true; M.wear({ coat: false, bag: true, bakery: false }); if (N.stand) return void B.stand(M, [-239.35, 103.55], C); M.obj.position.set(SEAT[0], G, SEAT[1]); M.obj.rotation.set(0, PI / 2, 0); M.pose("bench", 0); }
@@ -89,15 +92,15 @@ function crowd(cam) {
 }
 const _v = new V3();
 function look(dt, cam) { if (!N) return; B.picture(N, dt, cam); crowd(cam); }
-/** So many of them (0 … 1) have set off by now: those farthest out first. */
-export function leave(part) { if (!N) return; const q = N.q || (N.q = [...N.d].sort((a, b) => b.slot.r + rnd(b.k) * 5 - a.slot.r - rnd(a.k) * 5)), to = Math.round(q.length * cl(part)); N.goes = true; const first = N.goers; for (; N.goers < to; N.goers++) { const d = q[N.goers]; d.gone = true; d.way = off(d); d.v = GB.go * (0.85 + 0.4 * rnd(d.k)); d.wait = (N.goers - first) / Math.max(1, to - first) * 3.2 + rnd(d.k + 2); } }
+/** So many of them (0 … 1) have set off by now: those farthest out first, and those in front of the houses, so that one sees it. */
+export function leave(part) { if (!N) return; const far = d => d.slot.r + rnd(d.k) * 5 + (d.slot.x > -237.2 ? 4 : 0), q = N.q || (N.q = [...N.d].sort((a, b) => far(b) - far(a))), to = Math.round(q.length * cl(part)); N.goes = true; const first = N.goers; for (; N.goers < to; N.goers++) { const d = q[N.goers]; d.gone = true; d.way = off(d); d.v = GB.go * (0.85 + 0.4 * rnd(d.k)); d.wait = (N.goers - first) / Math.max(1, to - first) * 3.2 + rnd(d.k + 2); } }
 
 // ── what they do ──
 /** Once round with the bride, and then she lets go of her. */
 function dancing(dt) {
     const D = N.dance, M = N.M, r = N.folk.bride, b = N.band.beat() - D.b0, [mx, mz] = GB.mid; D.t += dt; if (b < 0) return; const put = (f, a, q, h) => { f.obj.position.set(mx + Math.cos(a) * q, G, mz + Math.sin(a) * q); f.obj.rotation.y = h; };
     const hop = Math.abs(Math.sin(b * PI)) * 0.035; if (b < 8) { const a = D.a0 + b / 8 * PI * 2, q = lerp(0.62, 0.40, ease(b)); put(M, a, q, Math.atan2(-Math.cos(a), -Math.sin(a))); if (r) put(r, a + PI, q, Math.atan2(Math.cos(a), Math.sin(a))); M.obj.position.y += hop; if (r) r.obj.position.y += hop; return; }
-    if (!D.alone) { D.alone = true; M.pose("dance", 0.35); M.hand = M.hand2 = null; if (r) { r.pose("clap", 0.4); B.go(r, [[-237.25, 103.2]], 1.6, C); } N.cheer_ = 1; if (D.res8) D.res8(); }
+    if (!D.alone) { D.alone = true; M.pose("dance", 0.35); M.hand = M.hand2 = null; if (r) { r.pose("clap", 0.4); B.go(r, [PLACE.bride], 1.6, C); } N.cheer_ = 1; if (D.res8) D.res8(); }
     const u = b - 8, a = D.a0 + u / 16 * PI * 2; put(M, a, 0.24 * ease(u / 2) * (1 - ease((u - 13) / 3)), a + u * PI * 0.5 + 1); M.obj.position.y += hop * 1.6; if (u >= 16) { N.dance = null; D.res(); }
 }
 /** Bits of paper over the two of them; they come down slowly and stay on the path. */
@@ -129,7 +132,7 @@ export const ACT = {
     gbsays: async who => { const f = N.folk[who]; if (N.name !== "gbgoing") shot("gbgoing"); if (!f) return; f.pose("stand", 0.3); f.look(face(N.M)); f.feel("smile"); N.M.look(face(f)); await B.go(f, [[-238.75, 102.95]], 2.1, SEAT); },
     gbgoes: who => { const f = N.folk[who]; leave(LEAVES[who]); if (!f) return; f.look(null); B.go(f, [[-238.7, 100.6], [-239.4, 92], [-239.8, 60], [-239.8, 30]], 1.9).then(() => { f.obj.visible = false; }); const k = N.folk[{ aunt: "knee", accordion: "guest" }[who]]; if (k) { B.go(k, [[-238.2, 101], [-239.0, 92], [-239.6, 30]], 1.6).then(() => { k.obj.visible = false; }); } after(0.8, () => { if (N) N.M.look(null); }); },
     /** The last of them. She stands there; she can't look at her; she goes after the others. */
-    gbbubby: async () => { const b = N.bub; N.calm_ = 1; shot("gbbubby"); b.pose("stand", 0); await B.go(b, [[-238.9, 100.55]], 0.8, SEAT); b.look(null); N.M.look(face(b)); await wait(1.9); N.M.look(null); await Promise.race([B.go(b, [[-239.5, 96], [-239.8, 60]], 0.95), wait(2.6)]); },
+    gbbubby: async () => { const b = N.bub; N.calm_ = 1; shot("gbbubby"); b.pose("stand", 0); await B.go(b, [[-238.6, 101.2]], 0.9, SEAT); b.look(null); N.M.look(face(b)); await wait(1.9); N.M.look(null); await Promise.race([B.go(b, [[-239.5, 96], [-239.8, 60]], 0.95), wait(2.6)]); },
     /** The two of them, and the mall. The singing goes away, and then the first drops. */
     gbempty: async () => { shot("gbempty"); const L = N.L; L.look(null); L.feel("calm"); N.M.look(null); N.M.feel("calm"); N.M.pose("benchRain", 0.8); await wait(4.6); const D = ctx.atmos.debug; D.weather("rain", 0.16); N.rain = 0.01; await wait(3.4); },
     gbback: async () => { shot("gbnear"); const L = N.L, M = N.M; L.look(face(M)); B.stand(L, [-239.65, 102.1], SEAT); await wait(0.5); },
@@ -138,31 +141,31 @@ export const ACT = {
     gbtitle: () => { cue("late.clasp", null, false); shot("gbtitle"); return CARD.show(TITLE, { big: true, fade: 1.1, stay: 3.6 }); },
     gbcar: () => { const M = N.M, L = N.L, c = ctx.car; facts().came = facts().came || "back"; N.phase = "car"; c.obj.visible = true; c.place(wx(128.2, -59.55), wz(128.2, -59.55), wH(-PI / 2)); c.syncObject && c.syncObject(); for (const f of N.names) f.obj.visible = false; N.bub.obj.visible = false; M.look(null); M.soaked(true); L.soaked && L.soaked(true); c.showDriver(true); L.pose("stand", 0); L.drive(c); mirelTo("car"); shot("gbcar"); cue("bench.door", () => A.sfxCarDoor("shut")); ctx.atmos.debug.weather("rain", 0.5); },
 };
-export const COND = { gbalone: () => !!N && N.came, gbback: () => { if (facts().came !== "with") facts().came = "back"; return true; } };
+export const COND = { gbthere: () => !!N && N.d.filter(d => d.on).length > N.d.length * 0.7, gbalone: () => !!N && N.came, gbback: () => { if (facts().came !== "with") facts().came = "back"; return true; } };
 const S = SEAT[1], SHOT = {
-    // over her shoulder: here they come
-    gbsees: { t: [[-241.75, 1.42, 104.1], [-238.2, 1.12, 101.5], 66], w: [[-242.0, 1.42, 104.6], [-238.2, 1.15, 101.2], 46], to: { t: [[-241.6, 1.38, 103.95], [-238.2, 1.14, 101.6], 62], w: [[-241.8, 1.4, 104.4], [-238.2, 1.15, 101.3], 43] }, sec: 6 },
+    // from across the street, over everybody's heads: one bench
+    gbsees: { t: [[-230.6, 6.6, 103.4], [-239.4, 0.4, 102.3], 66], w: [[-231.2, 5.2, 103.4], [-239.4, 0.7, 102.3], 52], to: { t: [[-231.4, 5.8, 103.2], [-239.6, 0.6, 102.5], 58], w: [[-232.0, 4.5, 103.2], [-239.6, 0.8, 102.5], 45] }, sec: 8 },
     gbmirel: { t: [[-238.75, 1.24, 104.35], [-240.36, 1.02, 103.0], 40], w: [[-238.7, 1.22, 104.35], [-240.36, 1.02, 102.9], 30] },
     gblulu: { t: [[-240.55, 1.42, 103.95], [-238.7, 1.40, 102.05], 50], w: [[-240.6, 1.42, 104.0], [-238.6, 1.38, 102.1], 38] },
-    gbbride: { t: [[-239.45, 1.5, 106.6], [-239.6, 1.05, 102.9], 54], w: [[-239.4, 1.45, 105.9], [-239.5, 1.05, 102.9], 40] },
-    gbbag: { t: [[-236.65, 1.42, 102.75], [-239.3, 1.06, 102.5], 52], w: [[-236.9, 1.4, 102.7], [-239.3, 1.1, 102.5], 36] },
+    gbbride: { t: [[-239.35, 1.5, 106.6], [-239.85, 1.05, 102.9], 56], w: [[-239.4, 1.45, 105.9], [-239.6, 1.05, 102.9], 40] },
+    gbbag: { t: [[-236.65, 1.42, 102.75], [-239.3, 1.06, 102.55], 56], w: [[-236.9, 1.4, 102.7], [-239.3, 1.1, 102.5], 36] },
     // past Lulu, who holds the bag
-    gbover: { t: [[-240.95, 1.66, 101.6], [-238.45, 0.98, 102.7], 60], w: [[-241.0, 1.6, 101.6], [-238.45, 1.02, 102.65], 46], to: { t: [[-240.95, 1.6, 101.7], [-238.45, 1.0, 102.7], 56], w: [[-240.95, 1.54, 101.7], [-238.45, 1.02, 102.65], 42] }, sec: 4 },
+    gbover: { t: [[-240.95, 1.66, 101.6], [-238.45, 0.98, 102.55], 60], w: [[-241.0, 1.6, 101.6], [-238.45, 1.02, 102.65], 46], to: { t: [[-240.95, 1.6, 101.7], [-238.45, 1.0, 102.55], 57], w: [[-240.95, 1.54, 101.7], [-238.45, 1.02, 102.65], 42] }, sec: 4 },
     // from above: a small green one, and everybody round her
-    gbhigh: { t: [[-232.0, 5.6, 102.3], [-238.7, 0.5, 102.75], 60], w: [[-232.0, 4.6, 102.2], [-238.7, 0.7, 102.75], 48], to: { t: [[-232.4, 5.0, 103.2], [-238.6, 0.6, 102.75], 52], w: [[-232.4, 4.0, 103.2], [-238.6, 0.75, 102.75], 42] }, sec: 4 },
+    gbhigh: { t: [[-232.0, 5.4, 102.5], [-238.6, 0.6, 102.75], 56], w: [[-232.0, 4.4, 102.4], [-238.6, 0.75, 102.75], 46], to: { t: [[-232.6, 4.9, 103.1], [-238.5, 0.75, 102.75], 40], w: [[-232.6, 3.8, 103.1], [-238.5, 0.85, 102.75], 32] }, sec: 4 },
     gbface: { t: [[-240.55, 1.12, 104.75], [-238.5, 1.0, 102.8], 50], w: [[-240.6, 1.1, 104.8], [-238.4, 1.05, 102.7], 36], to: { t: [[-240.2, 1.12, 105.1], [-238.45, 1.02, 102.8], 46], w: [[-240.3, 1.1, 105.1], [-238.4, 1.05, 102.7], 33] }, sec: 4 },
-    gbpuff: { t: [[-238.3, 1.28, 104.55], [-240.2, 0.98, 102.75], 48], w: [[-238.2, 1.26, 104.6], [-240.1, 1.0, 102.6], 36] },
+    gbpuff: { t: [[-238.3, 1.28, 104.55], [-240.2, 0.98, 102.98], 50], w: [[-238.2, 1.26, 104.6], [-240.1, 1.0, 102.6], 36] },
     gbgoing: { t: [[-241.45, 1.62, 104.2], [-238.9, 1.10, 102.35], 60], w: [[-241.6, 1.56, 104.5], [-238.7, 1.12, 102.2], 44], to: { t: [[-241.55, 1.66, 104.3], [-238.9, 1.10, 102.25], 62], w: [[-241.7, 1.6, 104.6], [-238.7, 1.12, 102.0], 46] }, sec: 20 },
-    gbbubby: { t: [[-239.2, 1.42, 106.2], [-239.8, 1.02, 101.0], 60], w: [[-239.0, 1.38, 106.0], [-239.6, 1.05, 101.0], 38] },
+    gbbubby: { t: [[-239.2, 1.42, 106.2], [-239.55, 1.02, 101.0], 60], w: [[-239.0, 1.38, 106.0], [-239.4, 1.05, 101.0], 38] },
     gbempty: { t: [[-239.5, 1.35, 109.6], [-239.35, 1.15, 100], 58], w: [[-239.3, 1.15, 108.6], [-239.1, 1.15, 100], 42], to: { t: [[-239.5, 1.5, 111.0], [-239.35, 1.2, 100], 60], w: [[-239.3, 1.25, 110.0], [-239.1, 1.2, 100], 43] }, sec: 9 },
-    gbnear: { t: [[-238.6, 1.34, 105.3], [-239.98, 1.02, 102.75], 56], w: [[-238.5, 1.32, 105.2], [-239.95, 1.04, 102.7], 36], to: { t: [[-238.72, 1.3, 105.1], [-240.0, 1.02, 102.75], 52], w: [[-238.65, 1.28, 105.0], [-239.98, 1.04, 102.7], 33] }, sec: 16 },
+    gbnear: { t: [[-238.6, 1.34, 105.3], [-239.92, 1.02, 102.7], 57], w: [[-238.5, 1.32, 105.2], [-239.95, 1.04, 102.7], 36], to: { t: [[-238.72, 1.3, 105.1], [-239.94, 1.02, 102.68], 54], w: [[-238.65, 1.28, 105.0], [-239.98, 1.04, 102.7], 33] }, sec: 16 },
     gbtitle: { t: [[-239.6, 1.05, 111.6], [-239.0, 1.45, 102.2], 62], w: [[-239.6, 0.95, 110.4], [-238.6, 1.35, 102.2], 44], to: { t: [[-239.6, 1.1, 112.6], [-239.0, 1.45, 102.2], 62], w: [[-239.6, 1.0, 111.4], [-238.6, 1.35, 102.2], 44] }, sec: 9 },
     gbcar: { t: [[124.6, 1.62, -60.6], [128.0, 1.26, -59.66], 47], w: [[124.4, 1.6, -60.7], [128.1, 1.10, -59.5], 34] },
 };
 /** One of them after the other, and nobody has done anything wrong. */
 const goes = (who, line, more = 0.5) => [["do", "gbsays", who], line, ["go", "gbgoes", who], more];
 export const BEATS = [
-    { id: "chain", from: { place: "rgbench", mirel: "none" }, enter: "gbset", steps: [2.8,
+    { id: "chain", from: { place: "rgbench", mirel: "none" }, enter: "gbset", steps: [2.8, ["until", "gbthere"],
         ["if", "gbalone", [["do", "gblooks", true], ["do", "gbshot", "gbmirel"], 0.9, "broughtpeople", ["do", "gbshot", "gblulu"], 0.5, "ibrought", 0.9], [["go", "gbsitdown"], 0.4, "havetosit", 2.0]],
         ["do", "gbbride"], "comecome", ["do", "gbshot", "gbmirel"], 0.8, "holdmybag", ["do", "gbbag"], ["do", "gbdance"], ["do", "gbsits"],
         ...goes("cousin", "wheremother"), ...goes("aunt", "cuttingcake", 0.7), ...goes("accordion", "payinside", 0.8), ...goes("bride", "comebackfor", 1.6), ["do", "gbbubby"], ["do", "gbempty"],
