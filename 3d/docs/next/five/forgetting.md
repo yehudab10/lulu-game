@@ -2,13 +2,13 @@
 
 *Spoilers. For whoever builds, writes or tests chapter 3. Places and people marked ✔ were checked in the code on 2026-12-29. Times are targets, not measured.*
 
-**In short:** Lulu has to move the car off a hydrant. That job has an end (the car is parked), and going back is a step that comes *after* the end. That's the step people forget: they walk off with the copies and leave the original in the copier. From there on, one thing pulls the next for about twelve minutes. Then the pulling stops, it's quiet, and Hinda's coat is on the seat.
+**In short:** Lulu has to move the car off a hydrant. That job has an end (the car is parked), and going back is a step that comes *after* the end. That's the step people forget: they walk off with the copies and leave the original in the copier. From there on, one thing pulls the next for about twelve minutes. Then the pulling stops, it's quiet, and Mirel's coat is on the seat.
 
 ## 0. Four things the rest of the story has to do for this
 
 1. **The title must not give it away.** If Story Mode opens with BACK IN FIVE MINUTES, every player hears an alarm at that line. Until then it's just "Story Mode". **The title appears for the first time at the end of this chapter, over the bench.** The chapter card says "3. A SPOT".
 2. **Chapters 1 and 2 never say what she was told in 1962.** We may know they're hiding from her. Who promised what, and in which words, comes out only on the bench. City Hall's "BACK IN 5 MINUTES" sign ✔ isn't in the player's way before that.
-3. **No task list anywhere in the story, from chapter 1 on.** Then its absence here isn't a trick. The 📱 Map is honest: whoever opens it sees Hinda on her bench. No arrow, no reminder.
+3. **No task list anywhere in the story, from chapter 1 on.** Then its absence here isn't a trick. The 📱 Map is honest: whoever opens it sees Mirel on her bench. No arrow, no reminder.
 4. **The game's own voice never lies.** No "done!", no chapter card in the middle, no text saying she's fine. Only people say things, and they say only what they'd really say.
 
 ## 1. How forgetting works
@@ -18,7 +18,7 @@
 | **The step after the goal** gets lost (the card in the machine, the original in the copier) | The goal is "move the car". Parked = finished. Going back is the leftover step |
 | **"In five minutes" has no trigger.** "When I see the bakery" has one | Nothing on the route is tied to her |
 | **Interrupted at the seam.** The next thing arrives before one has thought "now, where was I?" | The next link starts within two seconds of the last one ending. Never a breath |
-| **Somebody needs me NOW** beats somebody who's sitting comfortably | The driver is in tears; Hinda is sitting down |
+| **Somebody needs me NOW** beats somebody who's sitting comfortably | The driver is in tears; Mirel is sitting down |
 | **"Somebody's with her."** | The bubby on the bench. She says one true sentence and promises nothing |
 | **A kept promise feels like THE promise** | The driver asks for five minutes, too, with a clock. The player makes it, and everyone cheers |
 | **Pleasure** has no clock | Coins, a chase, music |
@@ -33,7 +33,7 @@
 
 | About | What | How loud |
 |---|---|---|
-| 0:00 | Hinda buckles her coat into the passenger seat: "It weighs like a person." | said and seen |
+| 0:00 | Mirel buckles her coat into the passenger seat: "It weighs like a person." | said and seen |
 | 1:30 | From the parking spot one can see the bench, two figures on it | in view |
 | 5:30 | The player sets the cake tower on the seat. A sleeve stays out and flaps for the whole run | in view |
 | 7:00 | The run crosses Ocean Parkway: the bench again, down the mall. **One figure** | in view, about 3 s |
@@ -45,24 +45,24 @@ The car always steers, the bench is always there, and no road is ever closed. Fr
 
 ## 2. The errand
 
-End of chapter 2: Bubbe has said "I don't know this woman." Hinda directs Lulu to Ocean Parkway: "Here. Here you can always park." It's a hydrant ✔.
+End of chapter 2: Bubbe has said "I don't know this woman." Mirel directs Lulu to Ocean Parkway: "Here. Here you can always park." It's a hydrant ✔.
 
 MALKA ✔: "That's a hydrant, sweetheart."
-HINDA: "Since when?"
+MIREL: "Since when?"
 MALKA: "Since before me."
-HINDA: "Then it's new."
+MIREL: "Then it's new."
 MALKA: "Move it or Tuvia moves it."
 
-On the bench ✔ sits the bubby ("Mine since 1994" ✔). She looks at Hinda a moment too long. Then she takes her handbag off the other half.
+On the bench ✔ sits the bubby ("Mine since 1994" ✔). She looks at Mirel a moment too long. Then she takes her handbag off the other half.
 
 BUBBY: "Sit. I'm here anyway."
-HINDA: "In and out of a car, in and out. I'm eighty-three. Go, move it. I've sat before."
+MIREL: "In and out of a car, in and out. I'm eighty-three. Go, move it. I've sat before."
 
 Two buttons:
 - **"Come with me."** → "For a parking spot? Go." The two buttons again. **Press it a second time and she comes:** "Twice she asks. Nobody asks twice." (→ section 5)
-- **"Back in five minutes."** → Hinda looks at Lulu half a second too long. "Sure."
+- **"Back in five minutes."** → Mirel looks at Lulu half a second too long. "Sure."
 
-Small, urgent, right, and Hinda's own fault. No sensible person would do it differently.
+Small, urgent, right, and Mirel's own fault. No sensible person would do it differently.
 
 *Later one understands: the bubby knew her at once. She stayed as long as she could stand it. It's her second time. (For `story.md` and `people.md`: one of the 37?)*
 
@@ -78,14 +78,14 @@ Only two new things: **the cake truck that loses chocolate coins**, and **the ri
 
 **3:00 to 5:00. After it!** Back to the car. She gives up the spot she fought for, and the man with the brother-in-law takes it on the run. Chase through Midwood with coins in slalom, through the sweeper's water, under the Q. The most beautiful light of the day. She pulls up beside him and he brakes.
 
-It's chocolate. MENDEL, sweet tables, in tears: "The door! Again the door! Four hundred people, and I have half a table!" His truck is steaming. "The Avenue M Ballroom. How long do you need?"
+It's chocolate. GETZ, sweet tables, in tears: "The door! Again the door! Four hundred people, and I have half a table!" His truck is steaming. "The Avenue M Ballroom. How long do you need?"
 LULU: **"Five minutes."**
 
-**5:00 to 8:30. Five minutes, this time with a clock.** The player loads by hand: boxes in the trunk, the accordion player in the back, the tower on the passenger seat. Mendel: "There's a coat." "Put it on top of the coat." The clock shows 5:00 and really runs. Drive so the tower stays up: brake gently, wide turns, across Ocean Parkway. Most should arrive with a minute left; too late means the band plays longer, nothing else. The door opens, the whole kitchen shouts: "FIVE MINUTES! She said five and it was FIVE!" They carry her in.
+**5:00 to 8:30. Five minutes, this time with a clock.** The player loads by hand: boxes in the trunk, the accordion player in the back, the tower on the passenger seat. Getz: "There's a coat." "Put it on top of the coat." The clock shows 5:00 and really runs. Drive so the tower stays up: brake gently, wide turns, across Ocean Parkway. Most should arrive with a minute left; too late means the band plays longer, nothing else. The door opens, the whole kitchen shouts: "FIVE MINUTES! She said five and it was FIVE!" They carry her in.
 
 **8:30 to 11:30. The ring.** An empty dance floor; nobody wants to be first. The player gives the first woman her hand, then the next: rhythm, turn, reach for the next one. Each new hand brings another instrument into the music. Eight women, twenty, sixty, the floor shakes. The bubby is on a chair with kugel and says her sentence. The bride pulls Lulu into the middle. A photo. (No ceremony in the picture, only the party. Not Avigail's wedding.)
 
-**11:30. Nothing pulls any more.** The last song ends. Chairs are stacked. Mendel gives her a bag of chocolate coins: "You're a person who comes when she says." No new task. Outside it's raining.
+**11:30. Nothing pulls any more.** The last song ends. Chairs are stacked. Getz gives her a bag of chocolate coins: "You're a person who comes when she says." No new task. Outside it's raining.
 
 ## 4. The moment
 
@@ -96,11 +96,11 @@ The car is under the canopy. The player gets in. The boys unloaded it long ago. 
 - The drive has no music, no traffic, no jokes. Every light is green. About 40 seconds.
 - Whoever doesn't see it, or walks instead: Midwood stays quiet. After about 90 seconds the bubby comes by under an umbrella: "You took her home. Yes?" She doesn't wait for the answer.
 
-**On the bench:** Hinda, upright, on the same half as before. A bakery bag on her hair, tied under the chin. Her hands in her lap. Beside her on the wet wood, eight coins in a neat row: real ones. (Nobody explains them. Chapter 5 does.)
+**On the bench:** Mirel, upright, on the same half as before. A bakery bag on her hair, tied under the chin. Her hands in her lap. Beside her on the wet wood, eight coins in a neat row: real ones. (Nobody explains them. Chapter 5 does.)
 
 When the player stops, she waits five seconds. She looks at the confetti in Lulu's hair.
 
-HINDA: **"You danced."**
+MIREL: **"You danced."**
 
 Pause. "Good. Was there kugel?"
 
@@ -123,13 +123,13 @@ No punishment, no push, no "wrong way". The coins still lie there, the truck sti
 | When | The scene |
 |---|---|
 | **She came along** ("Come with me" twice) | In the car: "Left. In 1962 there was a left here." |
-| **Straight back** | Hinda has already folded her hands for a long wait. "You came BACK?" She doesn't know what to do with her face. "I don't know this part. What comes now?" |
+| **Straight back** | Mirel has already folded her hands for a long wait. "You came BACK?" She doesn't know what to do with her face. "I don't know this part. What comes now?" |
 | **After 2 minutes** | "That wasn't five." She pats the bench. "Sit. There's three left. I want to see how it ends." One may sit them out with her |
 | **After 6 minutes** | Golden light, still two on the bench. "You smell of chocolate." She takes the tower on her lap: "Drive like a person." |
 | **After the crossing, or from the wedding** | Dusk, she's alone. "You were at a party." "I left the party." A long pause. "Which party?" She wants to go |
 | **Parks beside her and waits** | Malka writes the ticket (story money). Then the best scene of the chapter: **five real minutes on a bench.** Two women argue about pigeons, horses and who's thin. One may leave at any time. When they're over: "That's five?" "That's five." "**So THAT's how long it is.**" |
 
-**How the story works without the guilt.** Hinda goes to the wedding too. In the ring she's 19 again. Then she sits down at the old people's table, a table for ten. One after another gets up, very politely: "Back in a minute, I'll just say mazel tov." In the end she's sitting between nine half-full plates. The bubby is the last to go, and can't look at her. The player sees *how it's done*, by nice people, with good reasons. Hinda: "You see? Nobody does it. It gets late. They said five minutes, too." **The same sentence, the same title, the same way into chapter 4.**
+**How the story works without the guilt.** Mirel goes to the wedding too. In the ring she's 19 again. Then she sits down at the old people's table, a table for ten. One after another gets up, very politely: "Back in a minute, I'll just say mazel tov." In the end she's sitting between nine half-full plates. The bubby is the last to go, and can't look at her. The player sees *how it's done*, by nice people, with good reasons. Mirel: "You see? Nobody does it. It gets late. They said five minutes, too." **The same sentence, the same title, the same way into chapter 4.**
 
 One bit is remembered for later: `came: "with" | "back" | "late"`. It changes lines, never what one gets. In chapter 6: to those who came back, "You come back. I've seen it." To the others: "You came late. Late is also came."
 
@@ -144,7 +144,7 @@ One bit is remembered for later: `came: "with" | "back" | "late"`. It changes li
 
 ## 7. Three versions, weighed
 
-| | A. The spot and the chocolate | B. All for Hinda | C. The emergency |
+| | A. The spot and the chocolate | B. All for Mirel | C. The emergency |
 |---|---|---|---|
 | The pull | park, coins, chase, wedding | somebody knows her house; Lulu runs from door to door for her | the loop goes dark, cars are stuck, Lulu saves people |
 | Strong | pure pleasure; answers the big question of chapter 1; the kept "five minutes" | the bitterest idea: doing everything *about* her and nothing *with* her, like the town | the strongest pull, big pictures |

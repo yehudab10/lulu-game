@@ -11,19 +11,19 @@
 
 What that means: **Story Mode is a mode of its own, chosen on the title, single player.** It's played on the game's own map (the same Midwood, the same highway, the same driving, because the story explains exactly those), but in a copy that belongs to the story: its own time, weather, people and progress, nobody else online in it, none of the regular game's errands, calls, jobs, police or events unless the story wants them. It never starts by itself in the regular game.
 
-**What crosses over.** From the story into the regular game: the coat, the lamp, the coin cart, Hinda as a passenger, and a few changed signs once it's finished. From the regular game into the story: her look, her clothes and the car she drives. Coins and wealth don't decide anything in the story, and the story never takes anything away in the regular game.
+**What crosses over.** From the story into the regular game: the coat, the lamp, the coin cart, Mirel as a passenger, and a few changed signs once it's finished. From the regular game into the story: her look, her clothes and the car she drives. Coins and wealth don't decide anything in the story, and the story never takes anything away in the regular game.
 
 So three things decide everything: **it closes the game's plot holes** (the loop, the coins on the highway AND in the streets), **the player really forgets her**, and **it's done really well**.
 
 ## The story in short
 
-In 1962 a flood came. A convoy took Midwood out, there was one seat too few, and Hinda (19), who minded the light at Point Oy, offered to hold it so the others could see the road. "Back in five minutes." Everybody thought somebody else had gone back. After four days you can say sorry, after a month you need a cake; after a year they bent the road into a circle, because on a road that ends you have to get out and say hello, and on a circle you can wave. They always knew she was alive ("it's on. we checked."). The money they left at her door she threw on the road; one night a pink car came by and somebody was happy about it. Since then she lays the coins. She's 83.
+In 1962 a flood came. A convoy took Midwood out, there was one seat too few, and Mirel (19), who minded the light at Point Oy, offered to hold it so the others could see the road. "Back in five minutes." Everybody thought somebody else had gone back. After four days you can say sorry, after a month you need a cake; after a year they bent the road into a circle, because on a road that ends you have to get out and say hello, and on a circle you can wave. They always knew she was alive ("it's on. we checked."). The money they left at her door she threw on the road; one night a pink car came by and somebody was happy about it. Since then she lays the coins. She's 83.
 
 1. **The bulb.** No coins on the highway, the lighthouse is dark, Midwood's old people stand in the street in slippers. Lulu drives out in a storm to change a bulb the size of a fridge, and picks up an old hitchhiker.
-2. **Home, please.** Hinda directs her by a map of 1962. Old people hide. Bubbe: "I don't know this woman." Hinda: "She's wearing my earrings."
+2. **Home, please.** Mirel directs her by a map of 1962. Old people hide. Bubbe: "I don't know this woman." Mirel: "She's wearing my earrings."
 3. **Five minutes.** Lulu sits her on a bench: "Back in five minutes." The game gets wonderful, and the player forgets her. Night, rain, she's still there. **Now the player did it too.**
 4. **Number 37.** City Hall at night: the machine is held at 37, and a paper with 37 signatures, the last one Bubbe's. The man with 38 had a date with her that Thursday.
-5. **The trail.** Hinda has gone back. The coins lead to her door. At four in the morning the player lays them for somebody else.
+5. **The trail.** Mirel has gone back. The coins lead to her door. At four in the morning the player lays them for somebody else.
 6. **Big water.** The loop floods, a hundred cars go round in the dark, only her light leads them out. Go yourself, or make the ones who left her finally go?
 
 Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we checked." (`landmarks/data.js`), "BACK IN 5 MINUTES" and NOW SERVING 37 with number 38 waiting (`cityhall/data.js`, `lobby.js`), "Then the road became a loop and we got a trailer" (`places/roadrooms.js`), many things "since 1962", the hitchhiker with the sign "BUBBE'S?" (`roadevents/passengers.js`), coins in rows of eight, some in a slalom, worth two in the oncoming lanes (`js/world.js`), a few trails in the towns' side streets and a double one at the end (`town/build.js`).
@@ -36,17 +36,22 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - **It must never echo real tragedies** (`3d/docs/next/DARK.md`): she's an adult who offered; no counted days on a wall, no empty chair kept, no suitcases, no list of names read out, no poster. If the paper with the signatures comes too near, change it.
 - Nothing holy as prop, joke, prize or plot device. No real-world politics, no real people. The story has its own calendar and plays on weekdays. No new content in Dina's mode.
 - **Her save is sacred:** story coins, story weather and story darkness never touch what the player owns. No repeatable free coins (golden rule 5): whatever lays coins lays the player's own.
-- What one gets is only from the story, never for sale: Hinda's 1962 coat, the lighthouse lamp for the car, the coin cart, Hinda as a passenger who criticizes.
-- **Hinda is a new person.** What is said about anybody who exists (Bubbe, Ima, the judge, Mr. 38) has to fit what the game already says.
+- What one gets is only from the story, never for sale: Mirel's 1962 coat, the lighthouse lamp for the car, the coin cart, Mirel as a passenger who criticizes.
+- **Mirel is a new person.** What is said about anybody who exists (Bubbe, Ima, the judge, Mr. 38) has to fit what the game already says.
 - The feature is built behind a switch, `data.js › SWITCH`, OFF until the owner has played it.
 
 ## Decided (coordinator, 2026-12-29)
 
 - **The title stays hidden.** On the title screen and until the bench it's only "Story Mode". BACK IN FIVE MINUTES appears for the first time over the bench at the end of chapter 3. Its card says "A SPOT".
-- **Chapters 1 and 2 never say what Hinda was told in 1962**, nor the words "five minutes" in connection with her. They may show that people hide from her.
+- **Chapters 1 and 2 never say what Mirel was told in 1962**, nor the words "five minutes" in connection with her. They may show that people hide from her.
 - **No task list anywhere in the story**, from the first minute; the map honestly shows where people are.
 - **Chapter 3 is version A of `forgetting.md`** (the spot, the chocolate coins, the ring). Whoever goes back gets a scene just as good. The story's time only runs while somebody plays.
 - We test the forgetting with people who know nothing. The owner knows the story, so they can judge whether it's fun, not whether one forgets.
+
+- **Her name is Mirel.** (Her first working name belongs to somebody else; it isn't used anywhere in this story.) The cake driver is Getz; Zaidy keeps Mendel.
+- **The scenes in `people.md` part 4 are final:** the kitchen, the bench, "You came BACK?", the door. Zaidy did remember, and Bubbe told him somebody had her. The horn (long, short, short) goes through the whole story.
+- The three small Bubbe moments in chapter 1 are played and can't be skipped by accident: without them nobody loves her when it counts.
+- Both long holds (the earring, the cart) forgive a slip and have a "press once" setting.
 
 ## How we work
 
@@ -56,6 +61,6 @@ Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in 
 |---|---|---|
 | `story.md` | the whole story, chapter by chapter; chapters 1 and 2 with every line | the story's inventor |
 | `forgetting.md` | chapter 3: how the player really forgets her | the one who writes for the player's hands |
-| `people.md` | Hinda, Bubbe, Mr. 38: who they are, and the three scenes that carry it all | the one who writes people |
+| `people.md` | Mirel, Bubbe, Mr. 38: who they are, and the three scenes that carry it all | the one who writes people |
 | `holes.md` | every hole the story closes, everything that contradicts it, clues to plant now | the continuity reader |
 | `engine.md` | how the mode and its chapters run | the builder, `ci/five-engine` |
