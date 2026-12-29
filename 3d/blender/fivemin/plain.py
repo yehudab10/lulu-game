@@ -59,7 +59,7 @@ def cap(m, F, lo, col, part="all", off=.014, n=16, rows=4, kind=HAIR, top=0., w=
     V, T = fix(*grid(np.array(P).transpose(1, 0, 2), True), c); m.add(V, T, col, w, part, kind=kind, s=lambda v: np.arctan2(v[:, 0] - c[0], v[:, 2] - c[2]) * .2)
 def edge(m, F, lo, col, r, part, off=.012, n=16, kind=PLAIN):
     """a band along the edge of a cap"""
-    A = np.arange(n + 1) * 2 * math.pi / n; c = F.c; d = np.array([[math.sin(a), 0, math.cos(a)] for a in A]); P = np.array([F.H.out(c + [0, lo(math.atan2(math.sin(a), math.cos(a))), 0], q[None])[0] + q * off + [0, .006 * (i % 2), 0] for i, (a, q) in enumerate(zip(A, d))]); V, T = tube(P, [r] * len(P), 4, up=(0, 1, 0), caps=(False, False)); m.add(V, T, col, {"head": 1.}, part, .8, kind=kind)
+    A = math.pi + np.arange(n + 1) * 2 * math.pi / n; c = F.c; d = np.array([[math.sin(a), 0, math.cos(a)] for a in A]); P = np.array([F.H.out(c + [0, lo(math.atan2(math.sin(a), math.cos(a))), 0], q[None])[0] + q * off + [0, .006 * (i % 2), 0] for i, (a, q) in enumerate(zip(A, d))]); V, T = tube(P, [r] * len(P), 4, up=(0, 1, 0), caps=(False, False)); m.add(V, T, col, {"head": 1.}, part, .8, kind=kind)
 def wreath(m, F, col, part="all", r=.036, y=(.045, .005), a0=1.42, n=11):
     """what's left of his hair, from ear to ear round the back"""
     c, H = F.c, F.H; A = np.linspace(a0, 2 * math.pi - a0, n); d = nrm(np.array([[math.sin(a), 0, math.cos(a)] for a in A])); P = H.out(c + [0, .02, 0], d); P[:, 1] += np.array([y[0] + (y[1] - y[0]) * math.sin(math.pi * i / (n - 1)) + .006 * (i % 2) for i in range(n)]) - .02;  R = [(r * (.7 if i in (0, n - 1) else 1.75 if i % 2 else 1.5), r * (.25 if i in (0, n - 1) else .75 if i % 2 else .55)) for i in range(n)]
