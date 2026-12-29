@@ -40,6 +40,8 @@ const BUBBY = {
         hands: sits({ spine: [0.05, 0, 0], chest: [0.15, 0, 0], neck: [0.10, 0, 0], head: [0.22, 0.04, 0.02] }, (S, t) => { S.R.h[0] += 0.006 * sin(t * 2.2); S.R.h[1] += 0.004 * sin(t * 4.4); }),
         // "Sit, sit." A flat hand on the slats beside her
         pat: sits({ spine: [0.04, -0.08, 0.07], chest: [0.08, -0.08, 0.08], head: [-0.05, -0.18, 0], R: { h: [-0.385, 0.585, 0.075], e: [-0.8, 0.4, -1], f: [-0.45, -0.10, 0.88], p: [0, -1, -0.1], g: 0.06 } }, (S, t) => { S.R.h[1] += 0.045 * Math.max(0, sin(t * 7.5)); }),
+        // something small on her open hand, for whoever sits on that side
+        offer: sits({ turn: [0, 0, 0], spine: [0.05, -0.08, 0], chest: [0.08, -0.08, 0], head: [0, -0.22, 0], R: { h: [-0.330, 0.830, 0.215], e: [-0.8, -0.6, -0.8], f: [-0.62, 0.10, 0.78], p: [0.10, 0.97, 0.05], g: 0.16, th: 0.3 } }),
         wave: sits({ R: { h: [-0.265, 1.110, 0.150], e: [-1, -0.6, 0.1], f: [-0.10, 1, 0.08], p: [0, 0, 1], g: 0.06 } }, (S, t) => { const a = sin(t * 6); S.R.h[0] += 0.030 * a; S.R.f[0] = -0.10 + 0.3 * a; }),
         stand: up({}), walk: up({}),
         // ── at the wedding, a plate on her lap: she eats, and she watches. (A chair, its seat 0.46 m high; .dine())
