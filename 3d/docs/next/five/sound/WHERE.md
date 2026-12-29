@@ -160,23 +160,60 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | `late.frontdoor` `late.backdoor` | a car door opens, one in front, one behind |
 | `late.belt` | the door shuts softly, and the belt is in at 1.3 s |
 
+## The road, by day (3.2 to 3.6, `drive.js`)
+
+`fetchHome("park")` and `fetchHome("drive")`; `ears("drive")`, every frame `update({ t, v, row, still })`, and if you know it `truck` (how many metres away Getz is), `truckPan` (−1…1), `truckV` (m/s). Without them he drives off by himself. No voices, no music but the accordion.
+
+| cue | what one hears |
+|---|---|
+| `drive.lights` (pan) | a parked car's lamps, the starter, it ticks over; at 3.0 s it pulls out |
+| `drive.fits` | the motor's last shake, 0.4 s, a hand brake in it, then for half a second nothing, not even the trees; they come back when she drives |
+| `drive.coin` (i, midi) | a finger on foil and a small round bell on that note, an octave up |
+| `drive.sheets` (pan) | wet washing, once |
+| `drive.bite` | foil, teeth |
+| `drive.truck` `.beep` `.pothole` `.cough` (pan) | an old one, not running on all of them, as near as it is · twice, short, not angry · both axles, everything on the shelves, the back door, and gold pattering on the road · three coughs, a shudder, steam |
+| `drive.box` `.tower` `.seat` | a carton on the back seat · the cake, very slowly · somebody with an accordion gets in |
+| `drive.timer` (false: off) `drive.ring` | wound up, 1.7 s, then ticking, quietly, until it has rung: 2 s |
+| `drive.lean` (k) | call it every frame if you like. It creaks every 2.2 s, at the very end every 0.8 |
+| `drive.accordion` (midi, seconds) | real reeds, each note recorded, so nothing gets shrill when she's fast. One call a note, in the order of the tune; the bass and the chords play themselves in between |
+| `drive.answer` `drive.bus` (pan) | two notes and a lower one, short, long · the air lets go and it's off, 8 s |
+| `drive.kitchen` | a steel door hits the wall; behind it a fan and plates, until the scene ends. The timer stops |
+| `drive.flash` | a shutter |
+
 ## The band (chapter 3, `band.js`)
 
-`fetchHome("ring")` a scene ahead (3 MB; about 40 MB unpacked at most, only what plays and what comes next). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
+`fetchHome("ring")` a scene ahead (3 MB, and 1 MB of people; about 45 MB unpacked at most, only what plays and what comes next. `b.start()` lets go of every other scene's sounds, and a while after `b.stop()` nothing is left of these). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
 
 One beat is 0.45 s, a bar 1.8 s, a part 8 bars. A, A again with the clarinet going its own way, B, B, and the verse C (12 bars, 21.6 s), which `b.verse = false` leaves out.
 
 | word | what it does |
 |---|---|
-| `b.hands(n)` | 1 floor and claps · 2 accordion, chords · 3 accordion, the tune · 5 clarinet · 8 fiddle · 12 bass, piano, a small snare · 50 drum · 100 brass · 200 violins, piccolo · 400 everybody's hands, tambourine, cymbals. In on the next beat, from fifty on with the next bar |
+| `b.hands(n)` | 1 floor and claps · 2 accordion, chords · 3 accordion, the tune · 5 clarinet · 8 fiddle · 12 bass, piano, a small snare · 50 drum · 100 brass · 200 the clarinet at the very top, a second trumpet · 400 everybody's hands, tambourine, cymbals. In on the next beat, from fifty on with the next bar |
 | `b.beat()` `b.next(n)` | beats since the first "one", with fractions, also without sound and unhurt by a pause; seconds until the next multiple of `n` beats |
-| `b.at("hall" \| "street" \| "roof")` | a big room · walls close by that answer · open air, little low end, an answer from across the town |
+| `b.at("hall" \| "street" \\| "boards" \| "roof")` | a big room · walls close by that answer · up the planks: forty pairs of feet on hollow wood join in · open air, little low end, an answer from across the town |
 | `b.lift()` | one bar of nothing but clapping, from the next bar line, and then all of it. `{ in }` |
 | `b.men(k, pan)` `b.away(k)` | how near the men are and on which side; how far away it all is |
 | `b.finish()` | the ending, from the next four-bar line. `{ in, home, last, quiet }` in seconds. Then `b.over`, and nothing |
 | `b.stop()` | when the scene is thrown away |
 
-While somebody speaks it goes down by half. The notes for anybody else who plays the tune: `tune.js`. To hear it: `listen-band.js`.
+**The people come with it** (`sound.js › wedding()`; nobody has to call them): the hall is full of talk before the first note and quieter with every hand that joins; outside it's the street; somebody laughs, a child, a whistle; from six hands on they shout "hey!" where the tune holds its breath, and once more when `lift()` lets everything back in. With the last chord all of that is gone. On weak machines (`ctx.gfx.tier === "low"`) three layers stay away or leave early: `high`, the chords from 100 hands on, the floor from 400.
+
+What happens once is a cue, `hear("ring.…")`, as long as there's a band:
+
+| cue | what one hears |
+|---|---|
+| `ring.hand` (how-manieth, in how many seconds) | a palm on a palm, a little brighter each time; every eighth somebody is pleased |
+| `ring.hop` (on the beat?) | her two feet. On the beat it runs away from her to the very last one: 0.9 s |
+| `ring.stamp` (how hard) | all of them at once; at 1 with a cheer on top |
+| `ring.whirl` `ring.cheer` (how near 0…1, pan) | the line winds itself up; a cheer |
+| `ring.doors` `ring.chair` (which, pan) `ring.sheet` | both wings, the push bar and the wood · chairs out of the way · wet washing in the face, and one is through |
+| `ring.horns` (pan) | one car, short, in one of the tune's own chords |
+| `ring.bus` (pan) `ring.train` | a bus that can't go on, and everybody in it finds it funny · the train over the avenue, 9 s |
+| `ring.confetti` (pan) `ring.flash` | paper out of a tube, and how it comes down · a shutter |
+| `ring.cake` `ring.bag` | something heavy and soft on a table · a net of chocolate coins changes hands |
+| `ring.night` | after the last chord: a few pairs of hands, 5 s, and from 3.4 s on good night, good night, further and further off |
+
+While somebody speaks the band goes down by half. The notes for anybody else who plays the tune: `tune.js`. To hear it: `listen-band.js`.
 
 ## Mirel's tune
 
