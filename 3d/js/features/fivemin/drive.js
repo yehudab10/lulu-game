@@ -106,7 +106,7 @@ export const at = (o = {}) => K.at(o);
 export const onfoot = () => (N && N.walk ? { x: N.walk.x, z: N.walk.z } : null);
 function tick(dt, T) {
     if (N.setup) N.setup(); const c = ctx.car, p = K.at({}), says_ = talk.speaking(), L = N.L; N.t += dt; N.at += dt; for (const q of [...N.later]) if ((q.t -= dt) <= 0) { N.later.splice(N.later.indexOf(q), 1); q.fn(); if (!N) return; }
-    if (Math.abs(N.to - N.clock) > 1e-4) { N.clock += cl(N.to - N.clock, -0.011 * dt, 0.011 * dt); ctx.atmos.debug.time(N.clock); }
+    if (Math.abs(N.to - N.clock) > 1e-4) { const v = N.laid ? 0.011 : 0.005; N.clock += cl(N.to - N.clock, -v * dt, v * dt); ctx.atmos.debug.time(N.clock); }
     const me = N.walk ? { x: N.walk.x, z: N.walk.z, v: N.walk.v } : { x: p.x, z: p.z, v: c.speed };
     if (N.walk && N.by && !N.truck.off && N.idle > 1 && N.truck.g.visible) { const g = N.truck.g.position, d = Math.hypot(g.x - me.x, g.z - me.z); if (d < 34) N.walk.cy += wrap(Math.atan2(g.x - me.x, g.z - me.z) - N.walk.cy) * tau(dt, 2.2); }          // (nobody's hand on the picture: it looks where the noise is)
     if (N.walk && N.look_ != null) N.walk.cy += wrap(N.look_ - N.walk.cy) * tau(dt, 3);
@@ -167,9 +167,16 @@ function controls(ctl, dt) {
     N.steerTo = ctl.steer; const mine = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (mine) { N.idle = 0; N.self = false; N.hand = null; } else if ((N.idle += dt) > (N.phase === "cake" ? 3.5 : DR.idle) && N.phase !== "after") N.self = true;
     const top = N.phase === "look" ? DR.top.look : N.phase === "after" ? DR.top.after : DR.top.cake; if (N.self) { drives(ctl, p, dt); return true; } if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1.5) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
 }
+/** Somebody from the town across her way: she lets them go first. If the two of them are waiting for each other, she backs up a little; if that doesn't help three times, the other one turns off. */
+function inTheWay(ctl, dt) {
+    const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h), J = N.jam = N.jam || { t: 0, back: 0, n: 0 }; let o = null, best = 5.2 + Math.max(0, c.speed) * 0.7; for (const q of ctx.traffic ? ctx.traffic.cars : []) { const dx = q.x - c.pos.x, dz = q.z - c.pos.z, f = dx * fx + dz * fz; if (f > 0.5 && f < best && Math.abs(dx * fz - dz * fx) < 3.4) { best = f; o = q; } }
+    if (J.back > 0) { J.back -= dt; Object.assign(ctl, { throttle: 0, brake: 0.6, hold: false, steer: 0, fine: false, analog: true, handbrake: false, boost: false }); return true; }
+    if (!o) { if (c.speed > 2) J.t = J.n = 0; return false; } if (c.speed > 0.5) J.t = 0; else if ((J.t += dt) > 2.6) { J.t = 0; if (++J.n > 3) { ctx.traffic.remove(o); J.n = 0; } else J.back = 1.1; } Object.assign(ctl, { throttle: 0, brake: c.speed > 0.4 ? 0.7 : 0, hold: c.speed < 0.5, steer: 0, fine: false, analog: true, handbrake: false, boost: false }); return true;
+}
 /** Nobody's hands: she drives round the block, and later the cake to where it belongs, gently. */
 function drives(ctl, p, dt) {
     const l = N.phase === "look"; if (!N.hand) { const R = new Rail(l ? LOOP : AWAY), n = R.near(p.x, p.z); N.hand = { rail: n.d < 9 ? R : null, s: n.s }; if (!N.hand.rail) N.home = new Homeward(l ? "Avenue L" : "Avenue M", l ? -214 : 112); }
+    if (inTheWay(ctl, dt)) return;
     if (!N.hand.rail) { N.home.drive(ctl, dt, 7); if (N.t % 1 < dt) N.hand = null; return; } const b = N.bus && !N.bus.away && Math.abs(p.x + 247) < 8 && p.z > N.bus.g.position.z; if (b && p.z - N.bus.g.position.z < 13) return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: ctx.car.speed < 0.5, steer: 0 }); hands(ctl, N.hand, p, l ? 8.6 : 7.8);
 }
 
@@ -325,7 +332,7 @@ function dispose() {
     const n = N; if (!n) return; film(null); talk.quiet(false); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut || []) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; if (n.truck) n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
 
 // ── for the script ──
-const enter = (id, f) => () => { if (!N) take(id); if (N.setup) N.setup(); N.scene = id; if (f) return f(); };
+const enter = (id, f) => () => { if (!N) take(id); if (N.setup) N.setup(); N.scene = id; if (DR.sky[id] > N.to) N.to = DR.sky[id]; if (f) return f(); };
 export const ACT = {
     drspot: async () => { await need(); if (!N || N.scene) take(N ? "spot" : null); if (N.setup) N.setup(); N.scene = "spot"; }, drgold: enter("gold"), drsheets: enter("sheets"), drchase: enter("chase"),
     drgetz: enter("getz", () => { if (N.phase !== "film") halts(); }), drminutes: enter("minutes", () => { film(null); busOn(); if (N.getz) { pose(N.getz, "waveon", "stand"); after(5, () => N && N.getz && pose(N.getz, "stand")); } N.to = DR.sky.minutes; go("cake"); /* from the bench: she's on the Parkway already, and the timer has run on */ const f = facts(); if (f.past != null) { put(-244.8, f.past ? 66 : 101, Math.PI); N.clock_ = f.clock; if (f.past && N.bus) { N.bus.g.removeFromParent(); for (const q of N.bus.S) q.off = true; N.bus = null; } } }),

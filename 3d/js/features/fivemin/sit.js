@@ -170,4 +170,6 @@ const make = o => ({ need: () => Promise.all([B.need(), ensureModels(["town_mw_p
 /** The hour she left at: before the first dance, out of the ring, or out of the street. */
 const LATE = make({ sky: SI.sky.party, night: true });
 export const PLACES = { sigold: make({ sky: SI.sky.cake }), sidusk: { need: LATE.need, make: W => (facts().link === "hundred" ? make({ sky: "night", night: true }) : facts().rg ? make({ sky: SI.sky.danced, night: true }) : LATE).make(W) } };
+/** (the pigeon comes in "five", which begins in the place of the scene before: whoever starts there needs it too) */
+export const bird = () => ensureModels(["town_mw_pigeon"]);
 setTimeout(() => ensureModels(["town_mw_pigeon"]).catch(() => { }), 4000);

@@ -96,7 +96,7 @@ export function band() {
             if (!ending) { const a = line(4 * BAR, 0.7); ending = { at: a, end: a + (END.secs + 1.6) / BEAT }; unpack("end"); if (N) for (const l in LAYERS) if (vol[l]) N.L[l].v.gain.setTargetAtTime(0, at(a) - 0.02, 0.012); }
             const s = (ending.at - pos) * BEAT; return { in: s, home: s + END.home, last: s + END.last, quiet: s + END.secs + 1.6 };
         },
-        /** true: the last chord is over, and nothing comes any more */ get over() { return over; },
+        /** true: the last chord is over, and nothing comes any more */ get over() { return over; }, /** stopped for good: whoever wants music needs another one */ get dead() { return dead; },
         update(dt) {
             if (dead || !on) return; F.update(dt, { place, many, gone, says: !!talk.speaking(), over: over || !!ending && pos > ending.at + (END.home - 1) / BEAT }); if (over) return; const a = open(), still = !!ctx.paused; if (still) { if (N) { if (!hold) N.main.gain.setTargetAtTime(0, ac.currentTime, 0.008); hold += dt + 1e-6; N.level = -1; for (const P of parts) cut(P, 0.05); if (endNode) { try { endNode.stop(); } catch (e) { /* over */ } endNode = null; } } return; }
             if (hold) { hold = 0; if (N) T0 = ac.currentTime - pos * BEAT; }
