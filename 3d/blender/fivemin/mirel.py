@@ -29,14 +29,14 @@ def face(m):
 out_of = lambda el, lo: abs(lo) < 60 or abs(lo) < 95 and el < 10          # (what looks out from under a bakery bag)
 def curls(m):
     """wash and set: big rollers, row by row; each is one fat roll with the strands going round it"""
-    hd = {"head": 1.}; c = HC + [0, .020, -.016]; red = C(RED); R3 = np.array([.196, .194, .188]); lon = np.arange(22) * 2 * math.pi / 22
+    hd = {"head": 1.}; c = HC + [0, .020, -.016]; red = C(RED); R3 = np.array([.196, .194, .188]); lon = np.arange(18) * 2 * math.pi / 18
     def low(b): b = abs(math.atan2(math.sin(b), math.cos(b))); return math.radians(np.interp(math.degrees(b), [0, 34, 58, 74, 92, 180], [44, 41, 24, -18, -38, -46]))
     P = [[c + R3 * k * [math.cos(e) * math.sin(b), math.sin(e), math.cos(e) * math.cos(b)] for b in lon for e in [math.pi / 2 - (math.pi / 2 - low(b)) * t]] for t, k in ((.02, 1), (.25, 1), (.5, 1), (.75, 1), (.95, .985), (1.0, .93))]; V, T = fix(*grid(P, True, True), c); m.add(V, T, red * .55, hd, "all", 1., kind=HAIR, s=lambda v: np.arctan2(v[:, 0], v[:, 2]) * .2)
     rows = [(50, [-56, -19, 19, 56], .056, .062, .0), (78, [-100, 0, 100], .055, .062, -.004), (62, [-140, 180, 140], .056, .062, .0), (24, [-79, 79], .054, .058, .004), (30, [-117, -153, 171, 135, 99], .055, .056, .0), (-4, [-86, 86], .050, .052, .006), (-3, [-122, -158, 166, 130], .054, .056, .0), (-31, [-92, 92], .042, .044, .004), (-32, [-128, -164, 160, 124], .046, .050, -.004)]; i = 0
     for el, lons, r, L, out in rows:
         for lo in lons:
-            i += 1; a, b = math.radians(el + (h01(i) - .5) * 8), math.radians(lo + (h01(i, 1) - .5) * 9); d = np.array([math.cos(a) * math.sin(b), math.sin(a), math.cos(a) * math.cos(b)]); o = c + d * (R3 + r * .28 + out); ax = nrm(np.cross([0, 1, 0], d) if abs(d[1]) < .95 else [1, 0, 0]); ax = rot(d, (h01(i, 2) - .5) * .8) @ ax; r_ = r * (.92 + .18 * h01(i, 3)); tone = .88 + .24 * h01(i, 4)
-            path = [o + ax * L * z - d * .012 * z * z for z in (-.97, -.72, 0, .72, .97)]; F = nrm(np.cross(ax, d)); P = [[p + (d * math.cos(t) + F * math.sin(t)) * r_ * k for t in np.arange(8) * 2 * math.pi / 8] for p, k in zip(path, (.60, 1., 1.06, 1., .60))]; V, T = fix(*grid(P, True, True, True), o)
+            i += 1; ns = 8 if out_of(el, lo) else 7; a, b = math.radians(el + (h01(i) - .5) * 8), math.radians(lo + (h01(i, 1) - .5) * 9); d = np.array([math.cos(a) * math.sin(b), math.sin(a), math.cos(a) * math.cos(b)]); o = c + d * (R3 + r * .28 + out); ax = nrm(np.cross([0, 1, 0], d) if abs(d[1]) < .95 else [1, 0, 0]); ax = rot(d, (h01(i, 2) - .5) * .8) @ ax; r_ = r * (.92 + .18 * h01(i, 3)); tone = .88 + .24 * h01(i, 4)
+            path = [o + ax * L * z - d * .012 * z * z for z in (-.97, -.72, 0, .72, .97)]; F = nrm(np.cross(ax, d)); P = [[p + (d * math.cos(t) + F * math.sin(t)) * r_ * k for t in np.arange(ns) * 2 * math.pi / ns] for p, k in zip(path, (.60, 1., 1.06, 1., .60))]; V, T = fix(*grid(P, True, True, True), o)
             def col(v, n, o=o, ax=ax, L=L, tone=tone, d=d): z = np.abs((v - o) @ ax / L); k = np.outer(np.where(z > .85, .62, 1.) * tone, red) + np.outer(S(.35, 1, n @ d) * (z < .85), C("#ff9a55")) * .16; return k
             m.add(V, T, col, {"head": .72, "hair": .28} if el > 40 else hd, "hair" if out_of(el, lo) else "hairB", .85, kind=HAIR, s=lambda v, o=o, ax=ax, i=i: (v - o) @ ax + i)
 def coat(m):
@@ -85,18 +85,18 @@ def bakery(m):
         for q in cor: w = math.acos(max(-1, min(1, float(d @ q)))); r += .085 * max(0, 1 - w / .44) ** 1.2
         side = abs(d[0]); r += .012 * math.exp(-((d[1] - .62 + .25 * d[2] * 0) / .10) ** 2) * S(.75, .3, side)          # (the fold between the corners)
         return r + .0085 * math.sin(d[0] * 13 + d[1] * 9 + 1) * math.sin(d[2] * 15 - d[1] * 6) - .008 * math.exp(-((d @ nrm([0, .05, 1.]) - .10) / .06) ** 2)
-    n, K = 28, 8; a = np.arange(n) * 2 * math.pi / n; lim = lambda f: math.radians(np.interp(abs(math.degrees(math.atan2(math.sin(f), math.cos(f)))), [0, 30, 55, 90, 130, 180], [91, 87, 88, 94, 95, 82]))          # (f = 0: over her forehead; 180: her nape)
+    n, K = 28, 7; a = np.arange(n) * 2 * math.pi / n; lim = lambda f: math.radians(np.interp(abs(math.degrees(math.atan2(math.sin(f), math.cos(f)))), [0, 30, 55, 90, 130, 180], [91, 87, 88, 94, 95, 82]))          # (f = 0: over her forehead; 180: her nape)
     D = lambda f, t: nrm(ax * math.cos(t) + (Y * math.cos(f) + X * math.sin(f)) * math.sin(t))
     P = [[c + D(f, lim(f) * (k / K) ** .92) * (R(D(f, lim(f) * (k / K) ** .92)) + (.010 * (i % 2) if k == K else 0)) for i, f in enumerate(a)] for k in range(1, K + 1)]; V, T = fix(*grid(P, True, True), c)
     m.add(V, T, lambda v, k: PAPER * (.93 + .10 * S(-.4, .8, k[:, 1]))[:, None], hd, "bakery", .7, crease=13); q = (np.array(P[-3:]) - c) * .975 + c; V, T = fix(*grid(q), c); m.add(V, T[:, ::-1], PAPER * [.66, .64, .62], hd, "bakery", .6)
     def on(u, w, base, o=.0016): e = nrm(base); A = nrm(np.cross([0, 1, 0], e)); B = np.cross(e, A); d = nrm(e + A * u + B * w); return c + d * (R(d) + o)          # (the print: a loaf in an oval, and two lines nobody can read)
-    for base in ([.0, .52, -.85], [.90, .30, .06], [-.90, .30, .06]):
-        t = np.arange(13) * 2 * math.pi / 12; V, T = fix(*grid([[on(math.cos(z) * .27 * k, math.sin(z) * .155 * k, base) for z in t] for k in (1, .88)], False), c); m.add(V, T, PRINT, hd, "bakery", .2)
+    for base in ([.0, .52, -.85],):
+        t = np.arange(11) * 2 * math.pi / 10; V, T = fix(*grid([[on(math.cos(z) * .27 * k, math.sin(z) * .155 * k, base) for z in t] for k in (1, .88)], False), c); m.add(V, T, PRINT, hd, "bakery", .2)
         V, T = fix(*grid([[on(x, y * (1 - (x / .16) ** 4 * .6) + .02, base) for x in np.linspace(-.15, .15, 5)] for y in (-.045, .045)], False), c); m.add(V, T, PRINT, hd, "bakery", .2)
         for y, L in ((-.215, .20), (-.270, .13)): V, T = fix(*grid([[on(x, y + .014 * math.sin(x * 60) + e, base) for x in np.linspace(-L, L, 7)] for e in (-.011, .011)], False), c); m.add(V, T, PRINT, hd, "bakery", .2)
     # the string: over the bag, down past her ears, a bow under the chin
-    top = [nrm([math.sin(f), math.cos(f), .10]) for f in np.linspace(-1.80, 1.80, 19)]; chin = HC + [0, -.206, .108]; L = [chin + [-.004, 0, 0], HC + [-.060, -.186, .088], HC + [-.122, -.146, .062]] + [c + d * (R(d) + .004) for d in top] + [HC + [.122, -.146, .062], HC + [.060, -.186, .088], chin + [.004, 0, 0]]
-    st = lambda v, k: np.where((np.arange(len(v)) // 4 % 2 == 0)[:, None], C("#efe6d2"), C("#5b83c4")); V, T = tube(bend(L, 35), .0050, 4, up=(0, 0, 1)); m.add(V, T, st, hd, "bakery", .4)
+    top = [nrm([math.sin(f), math.cos(f), .10]) for f in np.linspace(-1.80, 1.80, 19)]; chin = HC + [0, -.206, .108]; L = [chin + [-.004, 0, 0], HC + [-.060, -.186, .088], HC + [-.122, -.146, .062]] + [c + d * (R(d) + .009) for d in top] + [HC + [.122, -.146, .062], HC + [.060, -.186, .088], chin + [.004, 0, 0]]
+    st = lambda v, k: np.where((np.arange(len(v)) // 4 % 2 == 0)[:, None], C("#efe6d2"), C("#5b83c4")); V, T = tube(bend(L, 31), .0050, 4, up=(0, 0, 1)); m.add(V, T, st, hd, "bakery", .4)
     V, T = ball(chin, (.010, .009, .009), 6, 4); m.add(V, T, "#efe6d2", hd, "bakery", .4)
     for g in (1, -1):
         V, T = tube(bend([chin, chin + [g * .030, .012, .012], chin + [g * .056, .004, .012], chin + [g * .046, -.014, .012], chin + [g * .014, -.006, .008]], 7), .0038, 4, up=(0, 0, 1)); m.add(V, T, st, hd, "bakery", .4); V, T = tube(bend([chin, chin + [g * .016, -.024, .010], chin + [g * .026, -.056, .008]], 4), .0038, 4, up=(0, 0, 1)); m.add(V, T, st, hd, "bakery", .4)
