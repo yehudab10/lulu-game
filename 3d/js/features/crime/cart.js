@@ -14,9 +14,19 @@ import { CR, SAVE, PAY, TUNE, LINES, dirty, log, stat, pick, fill, lulu, bubble,
     footCrime, payCapped, walking, onFoot, live, paidToday } from "./common.js";
 import { CHARGES } from "./data.js";
 import { PL, toLocal } from "../town/plan.js";
+import { solidProps, offHer } from "../town/props.js";
 
 const K = TUNE.cart;
 export const CART = { obj: null, home: null, geos: [], ride: null, spotRm: null, awayT: 0, rides: 0 };
+
+// she walks round it while it stands (0.62 × 1.1 m); rolling, or in the stock boy's hands, it is nobody's wall
+const STANDS = solidProps(), AT = { x: 1e9, z: 0 };
+function stand() {
+    const o = CART.obj; if (!o || CART.ride) { STANDS.clear(); AT.x = 1e9; return; }
+    const { x, z } = o.position, still = Math.abs(x - AT.x) + Math.abs(z - AT.z) < 0.001; AT.x = x; AT.z = z; if (!still) { STANDS.clear(); return; }
+    const y = o.rotation.y, sx = Math.sin(y) * 0.28, sz = Math.cos(y) * 0.28, list = [[x + sx, z + sz, 0.34], [x - sx, z - sz, 0.34]];
+    if (STANDS.list.length || offHer(list)) STANDS.set(`${x.toFixed(2)},${z.toFixed(2)}`, list);
+}
 
 export function makeCart(geos = CART.geos) {
     const wire = "#B0BEC5", red = "#E53935", dark = "#37474F";
@@ -65,6 +75,7 @@ export function buildCart() {
 }
 export function clearCart() {
     if (CART.ride) endRide("gone");
+    STANDS.clear(); AT.x = 1e9;
     if (CART.spotRm) { CART.spotRm(); CART.spotRm = null; }
     if (CART.obj) CART.obj.removeFromParent();
     for (const g of CART.geos) g.dispose();
@@ -185,6 +196,7 @@ function endRide(why) {
 
 /** Every frame: the parked cart rolls itself home once she's walked off (or got back in a car). */
 export function cartTick(dt) {
+    stand();
     if (CART.ride) {
         // (the walk ended under her, or another scene took her: the ride's over — never left hanging)
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;

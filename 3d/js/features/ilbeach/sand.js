@@ -5,11 +5,12 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx } from "../../core/ctx.js";
 import { Parts, mats } from "../jerusalem/geo.js";
 import { signTex } from "../ilhotel/outside.js";
-import { addPiece } from "../telaviv/index.js";
+import { addPiece, solid } from "../telaviv/index.js";
+import { out } from "../town/props.js";
 import { LOT, TUNE, SIGN, SIGN2 } from "./data.js";
 import { V, S, live, slotAt, rowsOut, shade, fill, LETTER } from "./state.js";
 
-export const SD = { group: null, own: [], K: {}, rope: null, sign: null, bal: null, ghost: null, anchor: {} };
+export const SD = { group: null, own: [], K: {}, rope: null, sign: null, bal: null, ghost: null, anchor: {}, cols: null, post: null, heap: null };
 const N = TUNE.cols * TUNE.rows, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 const low = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 const paint = (g, hex) => { if (g.index) g = g.toNonIndexed(); g.deleteAttribute("uv"); const n = g.attributes.position.count, a = new Float32Array(n * 3); C.set(hex); for (let i = 0; i < n; i++) { a[i * 3] = C.r; a[i * 3 + 1] = C.g; a[i * 3 + 2] = C.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
@@ -41,15 +42,23 @@ addPiece("ilbeach", root => {
     for (const [k, x, y, z] of [["guard", 8, 6.6, 98.4]]) { const o = new THREE.Object3D(); o.position.set(x, y, z); g.add(o); SD.anchor[k] = o; }
     // Zalman's corner: a stool, a parasol, whatever is still stacked (drawn with the chairs)
     const P = new Parts(); P.box(0.5, 0.42, 0.5, LOT.zalman.x, 0.21, LOT.zalman.z, "#8D6E63"); P.cyl(0.03, 0.03, 2.3, LOT.zalman.x + 0.7, 1.15, LOT.zalman.z - 0.3, "#ECEFF1", 5); P.cone(1.2, 0.45, LOT.zalman.x + 0.7, 2.35, LOT.zalman.z - 0.3, "#FFB74D", 9); P.box(0.7, 0.35, 0.5, LOT.zalman.x + 1.1, 0.17, LOT.zalman.z + 0.2, "#4DB6AC"); P.box(0.74, 0.05, 0.54, LOT.zalman.x + 1.1, 0.37, LOT.zalman.z + 0.2, "#FFFFFF"); P.build(g, mats());
+    // what she'd bump into: every chair, every pole, the sign, Zalman's corner. (The rope is stepped over, a towel is stepped on)
+    SD.cols = Array.from({ length: N }, (_, i) => { const p = slotAt(i); return [solid(p.x, p.z, 0.36, "bench"), p.c % 2 ? null : solid(p.x + TUNE.gapX / 2, p.z - 0.7, 0.08, "post")]; }); SD.post = solid(LOT.gate.x, LOT.gate.z, 0.2, "post"); SD.heap = solid(LOT.stack.x, LOT.stack.z, 0.42, "bench");
+    for (const c of [SD.post, SD.heap, ...SD.cols.flat()]) if (c) c.off = true;
+    solid(LOT.zalman.x + 0.7, LOT.zalman.z - 0.3, 0.08, "post"); solid(LOT.zalman.x + 1.1, LOT.zalman.z + 0.2, 0.36, "bench");
     V.dirty = true; V.ropeKey = null;
-    return { tick: sandTick, dispose() { for (const o of own) { try { o.dispose(); } catch (e) { /* */ } } for (const k in SD.K) SD.K[k].dispose(); if (SD.rope) SD.rope.geometry.dispose(); g.traverse(o => { if (/^Jlm_/.test(o.name)) o.geometry.dispose(); }); g.removeFromParent(); Object.assign(SD, { group: null, own: [], K: {}, rope: null, sign: null, bal: null, ghost: null, anchor: {} }); } };
+    return { tick: sandTick, dispose() { for (const o of own) { try { o.dispose(); } catch (e) { /* */ } } for (const k in SD.K) SD.K[k].dispose(); if (SD.rope) SD.rope.geometry.dispose(); g.traverse(o => { if (/^Jlm_/.test(o.name)) o.geometry.dispose(); }); g.removeFromParent(); Object.assign(SD, { group: null, own: [], K: {}, rope: null, sign: null, bal: null, ghost: null, anchor: {}, cols: null, post: null, heap: null }); } };
 });
+function solids() {
+    if (!SD.cols) return; SD.cols.forEach(([c, u], i) => { const s = V.slots[i]; out(c, !!s); out(u, !!s && shade(Math.floor(i / TUNE.cols))); });
+    out(SD.post, V.open); out(SD.heap, S.own - V.slots.filter(Boolean).length - V.carry > 0);
+}
 const put = (m, i, x, y, z, ry = 0, s = 1, col = "#ffffff", rx = 0, rz = 0) => { m.setMatrixAt(i, s <= 0.001 ? ZERO : M4.compose(P3.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, "YXZ")), S3.set(s, s, s))); m.setColorAt(i, C.set(col)); };
 const Y = 0.05;
 function sandTick(dt) {
     const K = SD.K; if (!SD.group || !K.chair) return; let easing = false; for (const s of V.slots) if (s && s.who) { const w = s.who, to = w.going ? 0 : 1; if (w.k !== to) { w.k += Math.sign(to - w.k) * Math.min(Math.abs(to - w.k), (dt || 0.016) * 3.2); easing = true; if (w.going && w.k <= 0) s.who = null; } }
     const b = V.insp && V.insp.party; const cp = ctx.camera.position, wp = b && SD.bal.getWorldPosition(C3); SD.bal.visible = !!b && Math.hypot(wp.x - cp.x, wp.z - cp.z) > 2.6; if (b) SD.bal.rotation.z = Math.sin((ctx.time || 0) * 1.7) * 0.05; SD.sign.visible = V.open; const f = b ? SD.faces[1] : SD.faces[0]; if (SD.plate.material !== f) SD.plate.material = SD.back.material = f;
-    ropes(); if (!V.dirty && !easing) return; V.dirty = false; let n = 0, t = 0, u = 0, w = 0, h = 0;
+    ropes(); solids(); if (!V.dirty && !easing) return; V.dirty = false; let n = 0, t = 0, u = 0, w = 0, h = 0;
     for (let i = 0; i < N; i++) {
         const s = V.slots[i]; if (!s) continue; const p = slotAt(i); put(K.chair, n++, p.x, Y, p.z, ((i * 7) % 5 - 2) * 0.03, 1, CLOTH[p.r]);
         if (p.c % 2 === 0 && shade(p.r)) put(K.umb, u++, p.x + TUNE.gapX / 2, Y, p.z - 0.7, 0, 1, ["#FF8A80", "#80DEEA", "#FFE082", "#C5E1A5", "#CE93D8"][p.r]);

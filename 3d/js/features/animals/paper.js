@@ -3,6 +3,8 @@
 // `eat()` takes it off the wall (it's up again after a while: somebody always has another one). `Scraps`: the bits that fly.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { solidProps, offHer } from "../town/props.js";
 import { POSTERS, L } from "./data.js";
 
 const P = { town: "", mesh: null, at: [], eaten: new Map(), t: 0 };      // eaten: key → time it's back
@@ -29,7 +31,12 @@ function poster() {
     return TEX;
 }
 const place = (i, on) => { const a = P.at[i]; _o.position.set(a.x + a.nx * 0.03, POSTERS.y, a.z + a.nz * 0.03); _o.rotation.set(0, Math.atan2(a.nx, a.nz), a.tilt); _o.scale.setScalar(on ? 1 : 0.0001); _o.updateMatrix(); P.mesh.setMatrixAt(i, _o.matrix); P.mesh.instanceMatrix.needsUpdate = true; };
-function drop() { if (P.mesh) { P.mesh.removeFromParent(); P.mesh.geometry.dispose(); P.mesh.material.dispose(); P.mesh.dispose(); } P.mesh = null; P.at = []; P.town = ""; P.eaten.clear(); }
+// (the shops' own walls are 1.7 m behind it, or a bay window sticks out there: each poster has a board of its own on two legs. It hung in the air, and she walked through it)
+const wood = () => { const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; }, W = POSTERS.w + 0.1, H = POSTERS.h + 0.1, L0 = [box(W, H, 0.04, 0, POSTERS.y, -0.03), ...[-1, 1].map(k => box(0.07, POSTERS.y + H / 2 + 0.06, 0.07, k * W / 2, (POSTERS.y + H / 2 + 0.06) / 2, -0.04))], g = mergeGeometries(L0, false); L0.forEach(q => q.dispose()); return g; };
+const STAND = solidProps(); let feet = [];
+/** Solid for her feet: three small circles across each board (not while she stands in one that has just been put up). */
+const solid = () => { if (P.town && feet.length && (STAND.list.length || offHer(feet))) STAND.set(P.town, feet); };
+function drop() { STAND.clear(); feet = []; if (P.boards) { P.boards.removeFromParent(); P.boards.geometry.dispose(); P.boards.material.dispose(); P.boards.dispose(); P.boards = null; } if (P.mesh) { P.mesh.removeFromParent(); P.mesh.geometry.dispose(); P.mesh.material.dispose(); P.mesh.dispose(); } P.mesh = null; P.at = []; P.town = ""; P.eaten.clear(); }
 /** Kept in step with the town she's in (a few times a second is plenty). */
 export function tick(on) {
     const town = on && ctx.town && ctx.town.active ? ctx.town.id : "", st = town ? ctx.town.stores : [];
@@ -42,9 +49,12 @@ export function tick(on) {
             P.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(POSTERS.w, POSTERS.h), new THREE.MeshLambertMaterial({ map: poster(), emissive: 0xffffff, emissiveMap: poster(), emissiveIntensity: 0.22 }), P.at.length);
             P.mesh.name = "LostGoatPosters"; ctx.scene.add(P.mesh);
             P.at.forEach((_, i) => place(i, true)); P.mesh.computeBoundingSphere();
+            const B = P.boards = new THREE.InstancedMesh(wood(), new THREE.MeshLambertMaterial({ color: "#A47B4F" }), P.at.length); B.name = "LostGoatBoards"; B.castShadow = B.receiveShadow = true;
+            P.at.forEach((a, i) => { _o.position.set(a.x, 0, a.z); _o.rotation.set(0, Math.atan2(a.nx, a.nz), 0); _o.scale.setScalar(1); _o.updateMatrix(); B.setMatrixAt(i, _o.matrix); }); B.computeBoundingSphere(); ctx.scene.add(B);
+            feet = P.at.flatMap(a => [-0.3, 0, 0.3].map(u => [a.x + a.nz * u, a.z - a.nx * u, 0.12]));
         }
     }
-    const now = ctx.time || 0;
+    solid(); const now = ctx.time || 0;
     for (const [k, e] of P.eaten) if (now > e.back) { P.eaten.delete(k); e.undo(); }
 }
 export const posters = () => P.at;

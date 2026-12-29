@@ -2,8 +2,14 @@
 // Lulu's feet: she walks round it, never through it. Cars don't bump into it (`walk`: as before, no new crashes).
 //   const S = solidProps();  S.set(key, [[x, z, r], …])  — world circles; call it as often as you like: the same key in the
 //   same copy of the town does nothing.  S.clear() when the thing goes: never an invisible wall.
+//   A thing that comes and goes (a cart, a chair, a person on a towel): out(c, on) switches one collider; it never closes round her: appearing where
+//   she stands, it is solid once she has stepped aside (so call it again and again). offHer(list) = the same question for S.set.
 import { ctx } from "../../core/ctx.js";
 
+const BODY = 0.34;          // (her own half width, a hair more)
+const onHer = (x, z, r) => { const p = ctx.foot && ctx.foot.active && ctx.foot.pos; return !!p && (p.x - x) ** 2 + (p.z - z) ** 2 < (r + BODY) ** 2; };
+export const offHer = list => !list.some(([x, z, r]) => onHer(x, z, r));
+export function out(c, on) { if (!c) return; if (!on) c.off = true; else if (c.off && !onHer(c.x, c.z, c.r)) c.off = false; }
 const townNow = () => { const d = ctx.town && ctx.town.active && ctx.town.debug; return (d && d.S && d.S.T) || null; };
 export function solidProps() {
     let cols = [], at = null, was = "";
