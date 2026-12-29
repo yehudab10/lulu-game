@@ -294,7 +294,7 @@ function theftTick(dt) {
         if (gap < TT.saveR) {        // she made it back in time
             ev.phase = "bolt"; ev.t = 0;
             npcSays(ev.p.obj, pick(THEFT.bolt), 1.8);
-            H.toast("😤 He legged it — your car's fine!", "gold", { key: "heist:theft" });
+            H.toast("😤 He ran away. Your car's fine!", "gold", { key: "heist:theft" });
             stat("heistTheftStopped", 1);
             emit("heist:theft", { phase: "stopped" });
         } else if (ev.tier === "alarm" && ev.t >= TT.guard.alarmAt) return alarm(ev);

@@ -268,7 +268,7 @@ async function deskTalk(rt, P) {
     const s = ST.stayAt(P), other = ST.stays.current();
     faceTo(rt, rt.byId.desk);
     if (s) {
-        const opts = ["Go up" + small(`${ST.shabbosAt(P) ? "the Shabbos elevator" : "the elevator"} to room ${s.room}`), s.late ? "Late checkout · you have it" + small("until 3 pm") : "Late checkout, nicely" + small("until 3 pm instead of noon"), "Check out" + small("the room's gone; nothing back"), "Just say hi"];
+        const opts = ["Go up" + small(`${ST.shabbosAt(P) ? "the Shabbos elevator" : "the elevator"} to room ${s.room}`), s.late ? "Late checkout · you have it" + small("until 3 pm") : "Ask nicely for a late checkout" + small("until 3 pm instead of noon"), "Check out" + small("the room's gone; nothing back"), "Just say hi"];
         const i = await rt.choose(who, ST.shabbosAt(P) && L.shabbosBack ? rest(L.shabbosBack(s.room)) : L.back ? L.back(s.room) : `Room ${s.room}, welcome back.`, opts, o);
         if (i === 0) return ST.goUp(rt, P);
         if (i === 1) { const ok = ST.lateCheckout(); return rt.say(who, ok ? L.late || "Three o'clock. For you." : L.lateNo || "You have it already.", o); }

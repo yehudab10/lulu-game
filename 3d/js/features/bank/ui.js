@@ -232,7 +232,7 @@ export function pinHtml() {
     if (cards.length) {
         const st = b.stmt, left = R.stmtLeft(b), owed = R.owedCards(b);
         h += `<div class="bk-box"><h4>${icon("cards")}Cards${R.isFrozen(b) ? ` <span class="bk-frz">FROZEN</span>` : held() ? ` <span class="bk-frz">❄️ Frozen until ${new Date(S.hold.until).toLocaleTimeString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>` : ""}</h4>` + cards.map(c => { const d = defOf(c.id) || {}; return `<div class="bk-row">${cardArt(d, c, true)}<span class="bk-rt"><b>${esc(d.name)}</b><small>${fmt(c.bal)} of ${fmt(c.limit)}${c.pts ? ` · ${fmt(c.pts)} pts` : ""}${c.held ? ` · ${fmt(c.held)} held` : ""}</small></span></div>`; }).join("")
-            + `<div class="lp-fine" style="margin-top:4px">${st ? `Bill No. ${st.n}: ${fmt(st.total)}${st.ok ? " · paid ✓" : ` · min ${fmt(left.min)} · ${st.due - S.played > 0 ? `due in ${st.due - S.played} played day${st.due - S.played === 1 ? "" : "s"}` : "due now"}`}` : CL.stmtNone}</div>`
+            + `<div class="lp-fine" style="margin-top:4px">${st ? `Bill No. ${st.n}: ${fmt(st.total)}${st.ok ? " · paid ✓" : ` · min ${fmt(left.min)} · ${st.due - S.played > 0 ? `pay it in the next ${st.due - S.played === 1 ? "day" : `${st.due - S.played} days`} you play` : "due now"}`}` : CL.stmtNone}</div>`
             + `<div class="bk-acts">${owed > 0 ? `${left.min > 0 ? `<button class="btn alt bk-pay" data-n="${left.min}">Pay min · ${fmt(left.min)}</button>` : ""}<button class="btn alt bk-pay" data-n="${owed}">Pay all · ${fmt(owed)}</button>` : ""}`
             + `<button class="btn alt bk-auto${b.autopay ? " on" : ""}">${CL.autopay}: ${b.autopay ? "on" : "off"}</button></div></div>`;
         const rd = redeemables().filter(r => r.have > 0 || r.ok);

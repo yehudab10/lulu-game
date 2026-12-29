@@ -166,12 +166,12 @@ hook("hud", dt => {
             sfx.pop();
             burst(cur.car.x, 1.0, cur.car.z, 8, 3, [1, 0.85, 0.3], 0.3, 0.5);
             if (S.bumps >= PUB.rams) caughtBy(cur, "ram");
-            else H.toast(`💥 RAM ${S.bumps}/${PUB.rams}`, "gold", { key: "heist:ram" });
+            else H.toast(`💥 BUMP ${S.bumps}/${PUB.rams}`, "gold", { key: "heist:ram" });
         }
     }
     const tgt = cur.robber || cur.car;
     const what = cur.robber && onFoot() ? "🏈 TACKLE THE ROBBER" : "🦹 A ROBBERY — STOP HIM";
-    const sub = cur.robber && onFoot() ? `${g("interact")} tackle · ${fmtM(cur.dist)}` : tgt ? `💥 ram ${S.bumps}/${PUB.rams} · ${fmtM(cur.dist)}` : `at the ${cur.d.s} · ${fmtM(cur.dist)}`;
+    const sub = cur.robber && onFoot() ? `${g("interact")} tackle · ${fmtM(cur.dist)}` : tgt ? `💥 bump it ${S.bumps}/${PUB.rams} · ${fmtM(cur.dist)}` : `at the ${cur.d.s} · ${fmtM(cur.dist)}`;
     setChip(what, sub, null, "#FF4081");
     setBeacon(tgt ? { x: tgt.x, y: 0, z: tgt.z, lift: cur.robber ? 2.9 : 2.6 } : { x: cur.at.x, y: 0, z: cur.at.z, lift: 4 }, "#FF4081");
 });

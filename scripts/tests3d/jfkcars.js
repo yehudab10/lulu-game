@@ -153,8 +153,8 @@ module.exports = {
         const st = await g(`ctx.traffic.cars.filter(c => c.data && c.data.jackParked).map(c => c.kind)`);
         t.check("the standing taxi is handed to the traffic as a real car (+ hidden on the loop)", st.includes("airport_taxi") && await g(`ctx.airport.debug.vehicles().some(c => c.i === ${tx.i} && c.kind === "taxi" && c.lifted)`), JSON.stringify(st));
         let p = await prompt();
-        if (!/JACK/.test(p)) { await footAt(tx.x - Math.cos(tx.h) * 1.7, tx.z + Math.sin(tx.h) * 1.7); p = await prompt(); }
-        t.check("phone: ✋ JACK THE TAXI (streets' carjack prompt)", /JACK THE TAXI/.test(p), p);
+        if (!/STEAL/.test(p)) { await footAt(tx.x - Math.cos(tx.h) * 1.7, tx.z + Math.sin(tx.h) * 1.7); p = await prompt(); }
+        t.check("phone: ✋ JACK THE TAXI (streets' carjack prompt)", /STEAL THE TAXI/.test(p), p);
         await t.shot("taxi-jack-prompt");
         await tapHand();
         await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "the carjack: she's at the wheel of the taxi", 20000);

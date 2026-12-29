@@ -45,7 +45,7 @@ module.exports = {
     const g = t.game, RB = `ctx.rob.debug`;
     const useTill = async () => {
       await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "robTill"); rt.lulu.obj.position.set(h.x, 0, h.z); rt.use(h); return true; })()`);
-      await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.offsetParent && /Case the till/.test(b.textContent))`, "the menu", 12000);
+      await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.offsetParent && /Look at the till/.test(b.textContent))`, "the menu", 12000);
       await t.frames(20);
     };
     await intoPizza();

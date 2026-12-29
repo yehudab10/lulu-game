@@ -73,7 +73,7 @@ add({
     traffic: {
         kind: "rides_ambulance", mix: 0.015, models: ["foot_ambulance"],
         spec: { len: 6.0, halfW: 1.05, circles: [1.6, -1.4], r: 1.1, mass: 2.5, model: "foot_ambulance", paint: false },
-        jack: { model: "foot_ambulance", label: "🚑 JACK THE AMBULANCE", vtype: "ambulance", feel: "floaty", half: 1.01, fwd: 1.8, len: 1.0, y: [0.5, 1.75], paint: "AmbWhite",
+        jack: { model: "foot_ambulance", label: "🚑 STEAL THE AMBULANCE", vtype: "ambulance", feel: "floaty", half: 1.01, fwd: 1.8, len: 1.0, y: [0.5, 1.75], paint: "AmbWhite",
             handling: { top: 1.0, acc: 0.85, grip: 0.9, brake: 0.9 } },
     },
 });

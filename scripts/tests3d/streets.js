@@ -135,7 +135,7 @@ module.exports = {
     await g(`(() => { const F = ctx.foot.debug.F; const c = ctx.traffic.add("sedan", F.s + 9, 5.25, 1, 0); c.want = 0; c.base = 0; window.__victim = c;
       const p = ctx.world.road.point(c.s + 0.1, 5.25 - 1.6, {}); F.pos.set(p.x, 0, p.z); return true; })()`);
     await t.frames(5);
-    t.check("next to a stopped car: ✕ CARJACK", await t.L(`/CARJACK/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`));
+    t.check("next to a stopped car: ✕ CARJACK", await t.L(`/STEAL THE CAR/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`));
     await t.shot("carjack-prompt");
     // (this driver phones it in — the one witness: a call-in later, not a chase now)
     await g(`(ctx.streets.force.reaction = "call", true)`);

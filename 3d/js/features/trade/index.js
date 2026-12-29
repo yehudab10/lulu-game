@@ -482,7 +482,7 @@ on("boot", () => {
             render(el) {
                 const cnt = a => Object.entries(a.reduce((m, u) => (m[u.g] = (m[u.g] | 0) + 1, m), {})).map(([id, n]) => `${GOODS[id] ? GOODS[id].icon : "📦"} ${GOODS[id] ? GOODS[id].short : id} ×${n}`).join("<br>");
                 const where = { "": "packed at home", il: "with her in Israel", desk: "behind TKA's counter at Ben Gurion", hold: "in the plane's hold", arrive: "at JFK — customs", held: `in customs' cage at JFK · ${heldOwe()} 💰 owed` }[S.where] || "";
-                const hp = plotzHeat() >= 0.5 ? `<p class="lp-fine">${L.heatSub} (he forgets in a few played days)${S.box ? " · " + L.boxHave : ""}</p>` : S.box ? `<p class="lp-fine">${L.boxHave}</p>` : "";
+                const hp = plotzHeat() >= 0.5 ? `<p class="lp-fine">${L.heatSub} (he forgets after a few days of playing)${S.box ? " · " + L.boxHave : ""}</p>` : S.box ? `<p class="lp-fine">${L.boxHave}</p>` : "";
                 const fc = farm.F().crates, so = farm.order();
                 const fp = (fc.length ? `<p><b>In the trunk</b> (Kugel Acres):<br>${cnt(fc)}</p>` : "") + (so ? `<p class="lp-fine">${STANDING.pin(so.n, so.left)}</p>` : "");
                 el.innerHTML = `<div class="lp-card" style="display:block"><h4 style="margin:0 0 4px">🧳 Trade</h4>${hp}${fp}${S.carry.length ? `<p><b>Shleppers</b> (${where}):<br>${cnt(S.carry)}</p>` : ""}${S.home.length ? `<p><b>At home, to sell:</b><br>${cnt(S.home)}</p>` : ""}<p class="lp-fine">Buyers: ${Object.values(BUYERS).map(b => `${b.name} (${b.at})`).join(" · ")}</p></div>`;

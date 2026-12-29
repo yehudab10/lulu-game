@@ -199,7 +199,7 @@ function finish(R, aborted) {
     let chase = false;
     if (from && ctx.foot && ctx.foot.startChase) chase = ctx.foot.startChase(from, { charges: [LIFT.charge] });
     RUN.pending.chase = chase;
-    if (!chase && ctx.law && ctx.law.callIn) { try { ctx.law.callIn(LIFT.charge, { msg: `📞 ${host.who || "The shopkeeper"} called it in` }); } catch (e) { /* */ } }
+    if (!chase && ctx.law && ctx.law.callIn) { try { ctx.law.callIn(LIFT.charge, { msg: `📞 ${host.who || "The shopkeeper"} called the police` }); } catch (e) { /* */ } }
 }
 /** A spot LIFT.copFrom m down the street from her, away from the table (where the cop on the beat was). */
 function awayFrom(me, table) {

@@ -45,7 +45,7 @@ module.exports = {
           F.pos.set(c.x + l.x * 1.6 + f.x * 0.6, 0, c.z + l.z * 1.6 + f.z * 0.6); return true; })()`);
       await t.frames(5);
       const p = await prompt();
-      t.check("by the double-parked minivan: ✋ offers the JACK", /JACK/.test(p), p);
+      t.check("by the double-parked minivan: ✋ offers the JACK", /STEAL/.test(p), p);
       await t.tap(0);
       if (await t.until(`__lulu3d.state === "playing"`, "she drives off in the minivan", 30000)) {
         await t.hold(7, 1); await t.frames(40); await t.hold(7, 0); await t.frames(20);

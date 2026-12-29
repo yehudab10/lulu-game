@@ -350,7 +350,7 @@ export default defineInterior({
         rt.hot({ id: "fines", spot: "fines", r: 1.2,
             label: () => { const f = wantedFee(); return f ? `🧾 Settle charges · ${f} 💰` : "🧾 Ask at the fines window (record clean ✓)"; },
             action: settleCharges });
-        rt.hot({ id: "cell", spot: "cell", who: "perp", r: 1.5, label: "🦹 Talk to the perp", action: async rt => {
+        rt.hot({ id: "cell", spot: "cell", who: "perp", r: 1.5, label: "🦹 Talk to the prisoner", action: async rt => {
             rt.data.rattle = 0.8;
             await rt.say("The Schmear", PERP(), Object.assign({ person: rt.byId.perp }, PERP_S));
         } });
