@@ -36,7 +36,7 @@ export class Story extends Haired {
         const s = Object.assign(fromSave(), o); super(g, Object.assign({}, def, { style: { hair: s.color } })); this.look_ = s; this.hairdo(s.hair); this.dress(s.outfit); this.wind = 0;
     }
     /** "sheitel" · "bouncy" · "avigail" (one nobody knows is the sheitel) */
-    hairdo(h) { h = HAIRS[h] ? h : "sheitel"; this.hair = h; this.wear({ sheitel: h === "sheitel", bouncy: h === "bouncy", avigail: h === "avigail", tower: h === "avigail", shades: h === "sheitel" }); this.locks = Object.entries(this.info.locks).map(([n, [a, b, c]], i) => this.lock(n, a, b, c, { i, k: h === "bouncy" ? 210 : 130, d: h === "bouncy" ? 8 : 6.5, fall: 0.72, soft: h === "bouncy" ? 0.6 : h === "avigail" ? 0.5 : 1 })); if (h === "avigail") this.locks.push(this.lock("hT", [0, 1.80, -0.02], [0, 2.08, -0.02], [0, 2.40, -0.02], { i: 9, k: 260, d: 7, fall: 0, soft: 0.55, up: true })); return this; }
+    hairdo(h) { h = HAIRS[h] ? h : "sheitel"; this.hair = h; this.wear({ sheitel: h === "sheitel", bouncy: h === "bouncy", avigail: h === "avigail", tower: h === "avigail", shades: h === "sheitel" }); if (this.bits) this.confetti(); this.locks = Object.entries(this.info.locks).map(([n, [a, b, c]], i) => this.lock(n, a, b, c, { i, k: h === "bouncy" ? 210 : 130, d: h === "bouncy" ? 8 : 6.5, fall: 0.72, soft: h === "bouncy" ? 0.6 : h === "avigail" ? 0.5 : 1 })); if (h === "avigail") this.locks.push(this.lock("hT", [0, 1.80, -0.02], [0, 2.08, -0.02], [0, 2.40, -0.02], { i: 9, k: 260, d: 7, fall: 0, soft: 0.55, up: true })); return this; }
     /** Clothes of the regular game, by their ids ({ top, skirt, tights, shoes, outer, acc }). What isn't loaded yet comes when it's here; until then she has on what she had. */
     dress(outfit = {}) {
         if (!this.doll) this.sew(); const L = look5(outfit, this.hair); this.outfit = outfit; const go = () => { this.wear({ shades: L.up && this.hair === "sheitel", tower: this.hair === "avigail" && L.tower }); Object.assign(this.cl.userData, { hem: L.hem, trousers: L.trousers, knee: L.hem > 0.4 ? L.knee : 0, carries: false }); };
@@ -51,9 +51,22 @@ export class Story extends Haired {
         const m = this.clothMesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial()); m.name = "LuluWears"; m.visible = false; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.obj.add(m); m.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4());
         const low = !!(ctx.gfx && ctx.gfx.tier === "low"); this.doll = new Doll(m, pictureNow(), low); this.doll.face(-1, -1); this.doll.own(closed); this.fine = this.look_.near !== false && !low; this.doll.lod(1); if (!pictureNow()) getPicture().then(() => { this.doll.mesh.material.map = pictureNow(); this.doll.mesh.material.needsUpdate = true; });
     }
+    /** eleven pale bits of paper in her hair, wherever it is just now (one mesh on her head) */
+    confetti(on = true) {
+        if (this.bits) { this.bits.removeFromParent(); this.bits.geometry.dispose(); this.bits = null; } if (!on) return this;
+        const g = this.bodyMesh.geometry, P = g.attributes.position, N = g.attributes.normal, W = g.attributes.skinWeight, J = g.attributes.skinIndex, hb = this.bodyMesh.skeleton.bones.indexOf(this.B.head), ix = this.full.array, [s, c] = this.info.parts[this.hair], hc = this.info.headc, h0 = this.at0.head, v = new V(), n = new V(), d = new V(), q = new THREE.Quaternion(), pos = [], nor = [], col = [], tall = this.hair === "avigail";
+        BITS.forEach(([a, e, turn, size, color], k) => {
+            if (tall) e = Math.min(e, 0.45); d.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); let best = -1, top = -9; for (let i = s; i < s + c; i++) { const j = ix[i]; let w = 0; for (let m = 0; m < 4; m++) if (J.getComponent(j, m) === hb) w += W.getComponent(j, m); if (w < 0.6) continue; v.set(P.getX(j) - hc[0], P.getY(j) - hc[1], P.getZ(j) - hc[2]); const r = v.length(), t = v.dot(d) / r; if (t < 0.90) continue; const y = t * 6 + r * 4; if (y > top) { top = y; best = j; } } if (best < 0) return;
+            v.fromBufferAttribute(P, best); n.fromBufferAttribute(N, best); if (n.dot(d) < 0) n.copy(d); n.lerp(d, 0.35).normalize(); v.addScaledVector(n, 0.004).sub(h0); q.setFromUnitVectors(_up, n).multiply(new THREE.Quaternion().setFromAxisAngle(_up, turn)); const C = new THREE.Color(color), L = size * 0.62, up = 0.35 * (k % 3) * size, at = [[-size, 0, -L], [size, up, -L], [size, up, L], [-size, 0, L]].map(p => new V(...p).applyQuaternion(q).add(v)); for (const i of [0, 2, 1, 0, 3, 2]) { pos.push(at[i].x, at[i].y, at[i].z); nor.push(n.x, n.y, n.z); col.push(C.r, C.g, C.b); }
+        });
+        const o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); o.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); const m = this.bits = new THREE.Mesh(o, paper ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })); m.name = "Confetti"; this.B.head.add(m); return this;
+    }
+    /** something that hangs between her two hands (coats.js › coatHeld), pose "holdcoat". null: she lets go of it, and it stays a child of hers where it was */
+    carry(thing) { this.load = thing; if (thing) { this.obj.add(thing); this.after(0, {}); } return this; }
     /** 0 = close to the lens, 1 = across a room, 2 = far off */
     detail(l) { this.doll.lod(l); return this; }
     after(dt, o, w, run) {
+        if (this.load) { const W = this.world(), at = (k, v) => v.copy(HOLD[k]).applyQuaternion(W[k].q).add(W[k].p), a = at("handL", _l), b = at("handR", _r); this.load.position.addVectors(a, b).multiplyScalar(0.5); this.load.rotation.set(-0.06, Math.atan2(-(a.z - b.z), a.x - b.x), 0); }
         if (!this.doll) return; const W = this.world(); for (const n in PROXY) { this.P[n].position.copy(W[PROXY[n]].p); this.P[n].quaternion.copy(W[PROXY[n]].q); } if (this.drape && this.clothMesh.visible) this.cl.updateWorldMatrix(true, true), this.drape(Math.max(dt, 1e-4)); this.blow(dt, o.wind === undefined ? this.wind : o.wind, W);
     }
     /** Put her at the wheel of the game's car (ctx.car): the little one in the seat isn't drawn any more. She goes where the car goes. → her */
@@ -65,6 +78,10 @@ export class Story extends Haired {
 // (from her knees down the middle level is as good as the near one: a third fewer triangles)
 if (!MAKERS.has("mid")) MAKERS.set("mid", { ready: () => true, load: () => null, make: (name, parts, lod, levelOf) => levelOf(name.slice(4), Math.max(1, lod)) });
 const LOW = /^(legs|leggings|petti|aline|flats|sneakers|loafers|sensible|lightup|navypleat|straight|couture|satin|tennis)/, tris = (parts, l) => parts.reduce((n, [s, h]) => { const L = DEBUG.SHAPES.get(s.startsWith("mid:") ? s.slice(4) : l ? s : s + ".near"), M = L && (l || s.startsWith("mid:") ? L.lods[Math.max(0, l - 1)] : L.lods[0]); if (M) for (const b in M.bits) if (!h.includes(b)) n += M.bits[b][1] / 3; return n; }, 0);
+// (a hand's palm, as the arm rests: from the wrist along the arm and out of the palm)
+const _l = new V(), _r = new V(), _up = new V(0, 1, 0), HOLD = { handL: new V(Math.sin(TILT) * 0.080 - Math.cos(TILT) * 0.026, -Math.cos(TILT) * 0.080 - Math.sin(TILT) * 0.026, 0), handR: new V(-Math.sin(TILT) * 0.080 + Math.cos(TILT) * 0.026, -Math.cos(TILT) * 0.080 - Math.sin(TILT) * 0.026, 0) };
+let paper = null;          // confetti: round her head, up, turned, half its length, its colour
+const BITS = [[0.35, 0.85, 0.4, 0.0149, "#fbf3e4"], [-0.55, 0.70, 1.3, 0.0140, "#f6d5de"], [0.95, 0.55, 2.2, 0.0131, "#d3e4f5"], [-1.15, 0.90, 0.2, 0.0149, "#f5e7b4"], [0.05, 1.20, 1.9, 0.0140, "#dcecd6"], [-0.15, 0.50, 2.8, 0.0123, "#fbf3e4"], [1.65, 0.75, 0.9, 0.0149, "#f6d5de"], [-1.75, 0.45, 1.6, 0.0140, "#d3e4f5"], [2.55, 0.80, 2.5, 0.0149, "#fbf3e4"], [-2.60, 0.60, 0.6, 0.0149, "#f5e7b4"], [2.05, 0.95, 1.1, 0.0140, "#fbf3e4"]];
 const NONE = {}, NECK = new V(0.38, 1.365, -0.285), WHEEL = new V(0.38, 1.02, 0.20);
 /** The regular Lulu's sleeves are open at the top, under the collar and her hair. This one's arms come forward and up, and there one would look into the sleeve: the same clothes with those openings closed (the shared shape stays as it is). */
 const shut = new WeakMap();
