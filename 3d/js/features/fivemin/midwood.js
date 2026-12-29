@@ -5,6 +5,7 @@ import { spawnPerson } from "../../core/people.js";
 import { models, registerModels } from "../../models.js";
 import { shared } from "../../core/save.js";
 import * as P from "./props.js";
+import * as PP from "./people.js";
 
 registerModels({ smBubbe: "homes_bubbe", smBubby: "town_mw_bubby", smZaidy: "cameos_zaidy", smGrandpa: "cameos_grandpa" });
 /** What has to be loaded before anybody here is made. */
@@ -67,9 +68,10 @@ export function leibish(set) {
 /** Neighbours nobody introduces: old, in what they sleep in. */
 const REST = [["smBubby", { Top: "#a9b7c9", Bottom: "#8898ad", Scarf: "#c9c2b0" }, "#b88fa8"], ["smGrandpa", { Top: "#53606e", Bottom: "#b9b2a2" }, "#4a3a2c", "#53606e"], ["smBubbe", { Top: "#b98c6e", Bottom: "#94705a", Apron: "#94705a" }, "#7b8fb8"], ["smGrandpa", { Top: "#c8c0ae", Bottom: "#c8c0ae" }, "#6b5140"], ["smBubby", { Top: "#76906f", Bottom: "#5d7458", Scarf: "#e0d8c6" }, "#d9c27a"]];
 export function neighbour(set, i) { const [k, colors, sl, rb] = REST[i % REST.length], p = small(spawnPerson(k, { colors }), 0.92 + (i * 7 % 5) * 0.02); slippers(set, p, sl); if (rb) robe(set, p, rb, "#c9b98a"); return finish(p, null, 0.2 + (i % 3) * 0.05); }
-/** Bubbe, at any hour. */
+/** Bubbe, at any hour (people.js made her; here are the three things only these scenes ask of her). Needs await bubbeReady(). */
+export const bubbeReady = () => PP.ready("bubbe");
 export function bubbe(set, o = {}) {
-    const p = spawnPerson("smBubbe", { colors: o.night ? { Top: "#5b6b86", Bottom: "#5b6b86", Apron: "#5b6b86" } : null }); if (!o.night) return p;
-    robe(set, p, "#5b6b86", "#3f4c63", 0.58); slippers(set, p, "#b8506e", "#f1d9df"); const btn = new THREE.Group(); for (let i = 0; i < 3; i++) { const b = P.cyl(0.02, 0.02, 0.012, "#2f394b", 0.03, 1.1 - i * 0.13, 0.215, 10); b.rotation.x = Math.PI / 2; btn.add(b); } p.obj.add(own(set, btn));      // (her coat, over the nightgown; and slippers)
-    return p;
+    const b = PP.bubbe(), P0 = b.def.poses, up = { ...P0.umbrella.R, h: [-0.235, 1.120, 0.285], e: [-0.8, -1, -0.2], f: [0.15, 0.55, 0.80] }; set.own(b.own);
+    if (!P0.high) { P0.high = { ...P0.umbrella, R: up }; P0.haul = { ...P0.umbrella, spine: [0.16, 0, 0], chest: [0.10, 0, 0], R: up, L: { h: [0.14, 0.655, 0.38], e: [1, -0.5, -0.4], f: [0.35, -0.1, 0.95], p: [0, -0.95, 0], g: 0.35 } }; P0.tug = { ...P0.umbrella, spine: [0.10, 0.1, 0], R: up, L: { h: [0.19, 1.115, 0.33], e: [0.8, -0.9, -0.2], f: [0.2, 0.2, 0.95], p: [0.95, 0, -0.2], g: 0.95 }, live(S, t) { P0.umbrella.live(S, t); S.L.h[2] -= 0.05 * Math.max(0, Math.sin(t * 16)); S.hips[2] -= 0.02 * Math.max(0, Math.sin(t * 16)); } }; for (const k of ["high", "haul", "tug"]) P0[k].name = k; }
+    if (o.night) b.outside(true); return b;
 }
