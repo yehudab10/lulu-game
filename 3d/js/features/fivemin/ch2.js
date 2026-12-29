@@ -5,13 +5,16 @@ import * as puddle from "./puddle.js";
 import * as doors from "./doors.js";
 import * as second from "./second.js";
 import * as parking from "./parking.js";
-/** How far it goes for now: after this beat it ends, quietly (index.js › over). The ones behind it can be played by name (tests), and whoever has got this far goes on from here once it says a later one. null = to the end of the chapter. */
-export const UPTO = "second";      // (2.6 is there, and opens together with East 8th Street)
+/** How far it goes for now: null = to the end of the chapter; or the id of a beat, after which it ends quietly (index.js › over), and whoever has got that far goes on from there once it says a later one. */
+export const UPTO = null;
 export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     // 2.1 · the town goes out
     { id: "townout", from: { place: "town", mirel: "car" }, steps: [
-        ["until", "playsordark"], ["if", "played", ["letthembe"]], ["until", "alldark"], 1.2, "blackout", 0.8, "noblackout", ["until", "sees"], "thatones", 0.4, "mymother", ["until", "outhome"], ["do", "tstop"], 6, ["do", "tolast"] ] },
-    // 2.1 · East 8th Street: the parking lot (to come, between the dark and the window)
+        ["if", "freshout", [["until", "playsordark"], ["if", "played", ["letthembe"]], ["until", "alldark"], 1.2, "blackout", 0.8, "noblackout", ["do", "outdark"], 0.6]],
+        // East 8th Street: the lot where her house stood (eighth.js). A part of this beat: whoever is further than this keeps his place
+        ["if", "beforelot", [["do", "e8go"], ["until", "e8left"], "goleft", ["until", "e8on"], 0.3, "greendoor", ["until", "e8here"], "nextstreet", ["do", "e8out"], "thisone", ["until", "e8kitchen"], "thekitchen", 0.4, ["do", "e8toroom"], ["until", "e8room"], "myroom", 0.3, "wasbigger",
+            ["until", "e8enough"], ["if", "e8tub", ["bathtub"]], 0.5, ["do", "e8booth"], 0.8, ["do", "e8light"], 0.4, "eightdollars", "notparking", "itseight", "ilivehere", "parkinglot", 0.3, "iseethat", ["do", "e8back"], ["until", "e8met", [[6, "comecold", ["do", "e8call"]]]], ["do", "e8hold"], 0.7, "couch", "justtonight", 0.3, ["do", "e8leave"], 1.0, "whatsthursday", "adate", "datedate", "whatsoup"]],
+        ["until", "sees"], "thatones", 0.4, "mymother", ["until", "outhome"], ["do", "tstop"], 6, ["do", "tolast"] ] },
     // 2.2 · Ima
     kitchen.BEAT,
     // 2.3 · the street in the puddle

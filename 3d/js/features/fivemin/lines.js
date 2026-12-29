@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"] };
+export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -188,6 +188,27 @@ export const SAY = {
     letthembe: ["mirel", "Let them be. They have to get up in the morning."],
     thatones: ["mirel", "That one's on."],
     mymother: ["lulu", "That's my mother."],
+    // 2.1 East 8th Street
+    greendoor: ["mirel", "Third house, the green door."],
+    nextstreet: ["lulu", "Is it maybe the next street?"],
+    thisone: ["mirel", "No. It's this one. I don't come down this block."],
+    thekitchen: ["mirel", "This is the kitchen."],
+    myroom: ["mirel", "And here's my room. It was bigger."],
+    wasbigger: ["mirel", "…I think it was bigger."],
+    bathtub: ["mirel", "You're standing in the bathtub."],
+    eightdollars: ["booth", "Eight dollars."],
+    notparking: ["lulu", "We're not parking, we're just standing here."],
+    itseight: ["booth", "It's eight dollars, miss."],
+    ilivehere: ["mirel", "I live here."],
+    parkinglot: ["booth", "It's a parking lot, lady."],
+    iseethat: ["mirel", "Yes. I see that. Thank you."],
+    comecold: ["mirel", "Come. It's cold."],
+    couch: ["lulu", "Come home with me. We have a couch. There's always soup."],
+    justtonight: ["mirel", "Just tonight. I have something on Thursday."],
+    whatsthursday: ["lulu", "What's Thursday?"],
+    adate: ["mirel", "A date. It was postponed."],
+    datedate: ["lulu", "Like a DATE date?"],
+    whatsoup: ["mirel", "What kind of soup?"],
     // 2.2 Ima
     // 2.3 the street in the puddle
     fishstore: ["mirel", "Go down to the fish store and make a left."],
