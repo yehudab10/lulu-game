@@ -12,6 +12,8 @@ Look: Midwood, Ocean Parkway, block 0,2 west; or `__lulu3d.ctx.apartments`: `ent
 ## The relay
 **Nothing to deploy.** Ids fit the pattern of `server/homes.mjs`. `/homes/list?town=midwood` sends every owned home of the town in one answer; the client reads the first 5,000. The table's ceiling is `maxRows` 20,000. The building at its tallest (98 floors) is 1,152 rows: far from both.
 
+A bug found on the way, older than this branch, fixed in `realestate/server.js › claim`: told "taken", a client took the OWNER's label for its own, so whoever came second went on under the winner's name.
+
 ## The numbers (test `apartments` prints them)
 Every one of the 168, bought on its cheapest day and sold on its dearest within 400 days: always a loss, at least 50 coins (2.17 %). The given one: back for one coin, given again for one coin, forty times round = 0 coins, never two.
 

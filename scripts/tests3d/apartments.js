@@ -50,6 +50,7 @@ module.exports = {
     t.check("the lobby: out, the super, the elevator, the mailboxes", ["outside", "super", "elevator", "mailboxes"].every(w => spots.some(s => String(s).includes(w))), J(spots));
     const lift = async () => { await until(`!${RT}.data.apt.inCab && !${RT}.auto && !${RT}.busy`, "she stands still", 20000); await g(`(${RT}.hots.find(h => h.id === "lift").action(${RT}), true)`); return until(`ctx.apartments.debug.E.phase === "panel" && document.querySelector(".apt-grid")`, "the panel is up", 30000); };
     if (!await lift()) return;
+    await until(`Math.abs(document.querySelector(".apt-panel").getBoundingClientRect().width - document.querySelector(".apt-panel").offsetWidth) < 0.5`, "the panel has popped up to its size", 10000);
     const btn = await g(`(() => { const r = [...document.querySelectorAll(".apt-b, .apt-panel .btn")].map(e => e.getBoundingClientRect()); return { min: Math.min(...r.map(x => Math.min(x.width, x.height))), n: r.length, out: r.filter(x => x.left < 0 || x.right > innerWidth || x.top < 0).length }; })()`);
     t.check("the panel's buttons: 44 px or more, none cut off at the sides", btn.min >= 44 && btn.out === 0 && btn.n >= 16, J(btn));
     await g(`(ctx.apartments.debug.riders.force = "none", document.querySelector('.apt-b[data-f="7"]').click(), true)`);
@@ -112,7 +113,7 @@ module.exports = {
     await t.key("e"); await t.frames(20); await t.key("e"); await t.frames(20);
 
     // ── without the game ──
-    { const p = await t.page.context().newPage(); await p.route("**/3d/solo.html", r => r.fulfill({ contentType: "text/html", body: SOLO })); await p.goto(t.page.url().split("/3d/")[0] + "/3d/solo.html");
+    { const p = await t.page.context().browser().newPage({ viewport: { width: 844, height: 390 } }); await p.route("**/3d/solo.html", r => r.fulfill({ contentType: "text/html", body: SOLO })); await p.goto(t.page.url().split("/3d/")[0] + "/3d/solo.html");
       await p.waitForFunction("window.__solo", null, { timeout: 120000 }).catch(() => 0); const S = await p.evaluate("window.__solo || null"); await p.close();
       t.check("her apartment, the lobby, a hallway and the cab on a page without the game: from the save alone", !!S && !S.err && S.her.id === "midwood:9011:4" && S.her.gift && S.calls > 20 && S.parts.every(Boolean) && !S.game, J(S)); }
 
