@@ -201,5 +201,5 @@ export function dispose() {
 export const COND = { pkright: () => !!T && (at().x < PK.right || onRow(at())), pkhonk: () => !!T && at().x < PK.honk, pkanswered: () => !!T && !!T.ans && (T.ans.done || T.ans.t > 2), pksees: () => !!T && onRow(at()) && at().z > gz() - PK.sees, pknot: () => !!T && !T.park, pkparked: () => !!T && T.still > 1.9, pkend: () => !!T && T.low > 6.4 };
 export const ACT = { pktoot: () => { if (T && !T.toot) send(); }, pklow: () => { if (T && T.low == null) T.low = 0; } };
 export const BEAT = { id: "parking", cut: true, from: { place: "parkway", mirel: "car" }, steps: [
-    1.0, "sheknows", ["until", "pkright"], "makearight", 0.4, "goingback", 0.3, "herlunch", ["until", "pkhonk"], ["go", "pktoot"], ["until", "pkanswered", [[9, ["do", "pktoot"]]]], 0.6, "sitdown", ["until", "pksees"], ["if", "pknot", ["canpark"]], ["until", "pkparked"], "neverspot", 0.7, ["do", "pklow"], ["until", "pkend"]] };
+    1.0, "sheknows", ["until", "pkright"], "makealeft", 0.4, "goingback", 0.3, "herlunch", ["until", "pkhonk"], ["go", "pktoot"], ["until", "pkanswered", [[9, ["do", "pktoot"]]]], 0.6, "sitdown", ["until", "pksees"], ["if", "pknot", ["canpark"]], ["until", "pkparked"], "neverspot", 0.7, ["do", "pklow"], ["until", "pkend"]] };
 export const now = () => T;

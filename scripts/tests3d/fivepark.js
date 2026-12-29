@@ -4,7 +4,7 @@ module.exports = {
   name: "fivepark", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
     const only = process.env.FIVE || "", want = k => !only || only.split(",").includes(k), origin = new URL(t.page.url()).origin, F = "ctx.five", X = "__lulu3d.ctx.five", g = c => t.game(c), N = "window.__P.now()", said = id => `${X}.talk.log.includes("${id}")`, log = () => g(`${F}.talk.log`);
-    const LINES = ["sheknows", "makearight", "goingback", "herlunch", "sitdown", "canpark", "neverspot"];
+    const LINES = ["sheknows", "makealeft", "goingback", "herlunch", "sitdown", "canpark", "neverspot"];
     const page = async what => { await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, what, 120000)) return false;
       await t.page.evaluate(async () => { window.__P = await import("/3d/js/features/fivemin/parking.js"); const p = await import("/3d/js/features/town/plan.js"); window.__at = () => { const c = __lulu3d.ctx.car, q = p.toLocal(c.pos.x, c.pos.z, {}); return { x: q.x, z: q.z, h: p.lH(c.h) }; }; window.__put = (x, z, h) => { const c = __lulu3d.ctx.car; c.place(p.wx(x, z), p.wz(x, z), p.wH(h)); __lulu3d.ctx.cam.snap(); }; }); return true; };
     const start = async (what, again) => { await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`); if (!again) await g(`(${F}.talk.log.length = 0, ${F}.begin(2), ${F}.play("parking"))`); return t.until(`${N} && __lulu3d.state === "playing"`, what + ": in the car", 120000); };

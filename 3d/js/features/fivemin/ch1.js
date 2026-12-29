@@ -2,7 +2,7 @@
 export const CH1 = { n: 1, name: "THE BULB", beats: [
     // 1.1 · a nice day
     { id: "nice", from: { day: true, car: { s: 12180, d: 1.75, dir: 1 } }, steps: [
-        ["do", "wake"], 1.0, "there", "almost", "pickle", ["go", "map"], 0.3, "goesaround", "cantlook", "bagel", ["go", "mapoff"],
+        ["do", "wake"], ["do", "card", "1 · THE BULB"], 1.7, "there", "almost", "pickle", ["go", "map"], 0.3, "goesaround", "cantlook", "bagel", ["go", "mapoff"],
         ["until", "row1"], 0.9, "whoputs", "nobody", "butwho", "city", "notcity",
         ["until", "row2over"], ["if", "row2all", ["whoo", "again"], ["missed", "iknow"]],
         ["until", "row3near"], "notside", ["until", "row3over"], ["if", "row3took", ["donttell", "telling"], ["wasnt", "looked"]],
