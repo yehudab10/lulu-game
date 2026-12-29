@@ -73,6 +73,25 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='street': x=echo(x,.5,3000,.12,.03)
     elif w=='below': x=bp(x,180,2300); x=echo(x,1.1,1700,.55,.06)
     on=np.where(abs(x)>abs(x).max()*.004)[0]; x=x[:on[-1]+1]; b=min(len(x),int((.01 if cut else .03)*SR)); x[-b:]*=np.linspace(1,0,b); x=limit(x*10**((lu-loud(x))/20)); return limit(x*10**((lu-loud(x))/20))
+MEN=('zaidy','leibish','bathrobe')
+def measure(D,J):      # what fun-say.py doesn't look at: does each sentence end as its punctuation says, are the names right → D/ends.json
+    from importlib import import_module; E=import_module('five-end'); f=D+'/ends.json'; R=json.load(open(f)) if os.path.exists(f) else {}
+    for n in json.load(open(D+'/heard.json')):
+        j=J.get(n.split('~')[0])
+        if not j or n in R: continue
+        x,sr=sf.read(f'{D}/{n}.wav'); p=E.ipa(x,sr); R[n]=dict(ends=E.sentences(x,sr,j.get('line') or j['text'],j.get('who') in MEN),ipa=p,names=E.names(j['text'],p)); json.dump(R,open(f,'w'),ensure_ascii=False,indent=0)
+def pick(dirs,L):      # the best of all takes of a line, with what's wrong counted against it → five-lines/, and what was left to choose from
+    import shutil; H_=json.load(open(D+'/heard.json')) if os.path.exists(D+'/heard.json') else {}
+    for k,l in L.items():
+        n=f"{k}.{l['mark']}"; C=[]
+        for d in dirs:
+            h=json.load(open(d+'/heard.json')); e=json.load(open(d+'/ends.json'))
+            for t,r in h.items():
+                if t.split('~')[0]!=n or t not in e: continue
+                bad=[w for _,_,w in e[t]['ends'] if w]+e[t]['names']; C.append((r['sc']-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
+        if not C: continue
+        C.sort(key=lambda c:-c[0]); s,f,r,bad,e=C[0]; shutil.copy(f,f'{D}/{n}.wav'); H_[n]={**r,'from':f}; print(f"{k:12} {s:5.2f} of {len(C)} | {r['hz']} Hz like {r['like']} ok {r['ok']} {' '.join(bad).upper():8} | {l['text']} → {r['heard']}")
+    json.dump(H_,open(D+'/heard.json','w'),ensure_ascii=False,indent=0)
 def pack(L):
     os.makedirs(OUT,exist_ok=True); R=rec(); heard=json.load(open(D+'/heard.json')) if os.path.exists(D+'/heard.json') else {}
     for l in L:
@@ -99,6 +118,11 @@ if __name__=='__main__':
         for b in B: m=min(mine,key=lambda m:m[0]); m[0]+=max(len(j['said']) for j in b)+12; m[1].append(b)
         os.makedirs(sys.argv[3],exist_ok=True); json.dump([j for b in mine[nr-1][1] for j in b],open('share.json','w'),ensure_ascii=False)
         if mine[nr-1][1]: subprocess.run([sys.executable,H+'/fun-say.py','feels','share.json',sys.argv[3],f"seeds={q['seeds']}",f"batch={q['batch']}"],check=True)
+        if mine[nr-1][1]: measure(sys.argv[3],{j['name']:j for j in q['jobs']})
+    if c=='round':      # the lines for such a round: python five-voice.py round [1|2] [machines=6 seeds=4 batch=4 only=… not=…]
+        out=set(opt.get('not','').split(',')); N=takes(); J=[dict(name=f"{l['key']}.{l['mark']}",voice=v,text=re.sub('…','',l['text']),line=l['text'],who=l['who'],said=said(l)) for l in lines(ch) if (not only or l['key'] in only) and l['key'] not in out and 'file' not in LINE.get(l['key'],{}) for v in [LINE.get(l['key'],{}).get('take') or WHO[l['who']]] if v in N]
+        json.dump(dict(machines=int(opt.get('machines',6)),seeds=int(opt.get('seeds',4)),batch=int(opt.get('batch',4)),jobs=J),open(H+'/five-github.json','w'),ensure_ascii=False,indent=0); print(len(J),'lines')
+    if c=='pick': pick([a for a in sys.argv[2:] if os.path.isdir(a)],{l['key']:l for l in lines(ch) if not only or l['key'] in only})
     if c=='pack': pack([l for l in lines(ch) if not only or l['key'] in only])
     if c=='hear':
         from faster_whisper import WhisperModel; import librosa; W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=2); O=[]; n=lambda s:re.sub(r"[^a-z0-9' ]",'',re.sub('[-—]',' ',s.lower())).split()

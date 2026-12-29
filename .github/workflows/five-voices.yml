@@ -45,6 +45,7 @@ jobs:
           from huggingface_hub import snapshot_download as d
           d('Qwen/Qwen3-TTS-12Hz-1.7B-Base', revision='fd4b254389122332181a7c3db7f27e918eec64e3')
           d('Systran/faster-whisper-small.en', revision='d1d751a5f8271d482d14ca55d9e2deeebbae577f')
+          d('facebook/wav2vec2-lv-60-espeak-cv-ft', revision='ae45363bf3413b374fecd9dc8bc1df0e24c3b7f4', allow_patterns=['*.json', 'pytorch_model.bin'])
           d('speechbrain/spkrec-ecapa-voxceleb', revision='0f99f2d0ebe89ac095bcc5903c4dd8f72b367286')
           P
           grep -m1 "model name" /proc/cpuinfo; nproc; free -g | sed -n 2p
