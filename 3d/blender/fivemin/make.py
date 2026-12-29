@@ -2,7 +2,7 @@
 import importlib, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.normpath(os.path.join(HERE, "..", "..", "assets", "fivemin"))
 import bpy, numpy as np, kit
-ALL = ["mirel", "bubbe", "lulu", "ima", "dina"]
+ALL = ["mirel", "bubbe", "lulu", "ima", "dina", "fraidy", "leibish", "bathrobe", "neighbors"]
 for n in [a for a in sys.argv[1:] if not a.startswith("-")] or ALL:
     M = importlib.import_module(n); J, face, body, groups, ex = M.build(); kit.shade([face, body], groups, also=getattr(M, "ALSO", ())); print("hidden:", kit.lean(face, ["all"]), kit.lean(body, ["hair", "sheitel", "bouncy", "avigail"])); o = np.argsort(body.P, kind="stable"); body.T, body.P = body.T[o], body.P[o]          # (the parts one after the other: people.js chooses by range)
     parts, i = {}, 0
