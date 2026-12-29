@@ -17,6 +17,7 @@ import * as talk from "./talk.js";
 import { facts } from "./state.js";
 import { DO } from "./lines.js";
 import { fade, fetchSounds } from "./stage.js";
+import { moveSign } from "./night.js";
 import { makeStorm, DIM, BAY, wallR } from "./storm.js";
 
 const TAU = Math.PI * 2, G = DIM.gallery, UP = new THREE.Vector3(0, 1, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
@@ -132,7 +133,7 @@ function rope(dt, Pr) {
     const c = T.set.camera, t9 = tall(), X = g.position.x, Y = g.position.y; if (T.intro > 0) { const k = 1 - T.intro / 3.4; lens(t9 ? 9.4 : 10.4, 1.5 + k * 1.2, t9 ? 14.5 : 12.5, t9 ? 2.9 : 1.6, t9 ? 12.4 : 11.2, 0, t9 ? 74 : 62, dt, 30); }
     else if (sw && sw.t < 8.6) { const Z = g.position.z; lens(X + (t9 ? 2.5 : 3.9), Y + 0.15, Z + (t9 ? 6.2 : 4.7), X - (t9 ? 0.1 : 1.5), Y + (t9 ? 0.5 : 0.75), Z - 1.4, t9 ? 74 : 62, dt, 4); T.roll = Math.sin(sw.t * 0.9) * 0.08; }
     else { T.roll = (T.roll || 0) * 0.95; const w = T.winK, v = waveK, bx = X * 0.5 + (t9 ? 2.2 : 2.9), by = Y - 0.55, bz = t9 ? 6.7 : 5.6; _a.set(bx, by, bz).lerp(_b.set(t9 ? 6.1 : 5.5, W0.y + 0.5, t9 ? 7.0 : 4.9), w).lerp(_b.set(X + 0.4, Y + 3.1, t9 ? -4.4 : -3.6), v); _c.set(X - (t9 ? 0.6 : 0.75), Y + 0.95, 0).lerp(_b.set(t9 ? 3.35 : 2.9, W0.y - 0.15, 1.0), w).lerp(_b.set(t9 ? 9.6 : 15.5, 0, t9 ? 20 : 25), v); const cx = _a.x, cy = _a.y, cz = _a.z; lens(cx, cy, cz, _c.x, _c.y, _c.z, lerp(t9 ? 66 : 54, t9 ? 80 : 60, Math.max(w, v)), dt, 3.4); }
-    H.prompt(!ctx.paused && T.intro <= 0 && T.pulls < 4 && T.idle > 1.2 && !T.gust && !sw && T.wave == null ? glyph("move") : "");
+    H.prompt(!ctx.paused && T.intro <= 0 && T.pulls < 4 && T.idle > 1.2 && !T.gust && !sw && T.wave == null ? moveSign() : "");
     if (!T.did.swing) T.y = Math.min(T.y, ROPE.swing + 0.6); if (T.y >= ROPE.top && !T.end) { T.end = 1; S.strike(60, -200, 0.5); fade(1, 0.35, "#eaf0ff").then(() => { facts().up = 1; if (T) { ropeOut(); lampIn(false); fade(0, 0.9, "#eaf0ff"); } }); }
 }
 const ropeOut = () => { T.rig.removeFromParent(); T.line.removeFromParent(); T.tail.removeFromParent(); T.S.windZ = 0; T.S.dark = 0; T.S.calm = 1; if (T.bird) { T.bird.obj.removeFromParent(); T.bird = null; } T.S.U.uGlow.value.w = 0; T.roll = 0; T.snap = true; };
@@ -172,7 +173,7 @@ function lamp(dt, Pr) {
     else if (T.hands === "seat") { const k = ease(clamp((T.ht - 0.25) / 1.15, 0, 1)); T.fresh.position.set(lerp(1.15, 0, k), lerp(0.06, 0.62, k) + Math.sin(k * Math.PI) * 0.42, lerp(0.55, 0, k)); T.fresh.rotation.z = Math.sin(k * Math.PI) * -0.16; T.lulu.update(dt, {}); hug(0.9); if (k >= 1) seat(); }
     else if (T.hands === "wrestle") { wrestle(dt); hug(0.86); }
     else if (T.hands === "click") { T.lulu.update(dt, {}); hug(0.86); const g = T.fresh.getObjectByName("glass").material, k = clamp((T.ht - 0.55) / 0.5, 0, 1); g.emissive.set("#fff3cf"); g.emissiveIntensity = k * 3; g.opacity = 0.5 + k * 0.5; if (T.ht > 0.5 && !T.hum) { T.hum = 1; T.lamp.lit(); facts().bulb = 1; } if (T.ht > 1.0) roundIn(); }
-    T.near = hot; H.prompt(ctx.paused ? "" : hot ? `${glyph("interact")} ${hot[0]}` : T.hands === "wrestle" && T.st.none > 6 ? glyph("move") : ""); if (hot && use) { T.near = null; H.prompt(""); hot[1](); }
+    T.near = hot; H.prompt(ctx.paused ? "" : hot ? `${glyph("interact")} ${hot[0]}` : T.hands === "wrestle" && T.st.none > 6 ? moveSign() : ""); if (hot && use) { T.near = null; H.prompt(""); hot[1](); }
 }
 function seat() { T.hands = "wrestle"; T.fresh.position.set(0, 0.62, 0); T.fresh.rotation.set(0, 0, 0); T.st = { depth: 0, turn: 0, pushT: 0, tries: 0, bad: 0, counted: false, t: 0, none: 0, called: 0, callT: 0, jig: 0, sq: 0 }; T.lamp.seat(); rumble(0.7, 0.5, 220, true); }
 /** PUSH, THEN LEFT. The stick is her arms: up (away from her) leans on it, left / right turns it. ✋ held leans, too. */
@@ -212,7 +213,7 @@ function round(dt) {
     S.open(...(T.zoom < 0.5 ? [-dx, -dz] : [null]));
     // a minivan that stood there in the dark, until somebody made light
     { const V = T.van = T.van || { a: BAY.van, t: 0 }, near = Math.abs(Math.atan2(Math.sin(T.a - V.a), Math.cos(T.a - V.a))); if (!V.t && near < 0.07 && T.k > 0.8) V.t = 0.001; if (V.t) { V.t += dt; if (V.t > 0.5 && !V.on) { V.on = 1; T.lamp.van(); } if (V.t > 2) V.a = Math.max(BAY.to + 0.03, V.a - Math.min(1, (V.t - 2) * 0.5) * 0.045 * dt); } S.van(V.a, !!V.on && V.a > BAY.to + 0.04); }
-    S.thin((1 - 0.72 * T.zoom) * (1 - 0.72 * by)); H.prompt(!ctx.paused && !T.end && T.idleR > 7 ? glyph("move") : "");
+    S.thin((1 - 0.72 * T.zoom) * (1 - 0.72 * by)); H.prompt(!ctx.paused && !T.end && T.idleR > 7 ? moveSign() : "");
 }
 /** Down: the foot of the tower, and the light goes round by itself. */
 function leave() { T.end = 3; fade(1, 0.45, "#fffaf0").then(() => { if (!T) return; W.lit = true; facts().lit = 1; groundIn(); fade(0, 1.3, "#fffaf0"); }); }
@@ -252,5 +253,5 @@ function ground(dt) {
     if (T.film > 0) { const k = 1 - T.film / 6.8, b = (t9 ? 6.4 : 5.2) - k * 1.4, sd = t9 ? 2.1 : 1.9; lens(m.position.x + ox * b - oz * sd, 1.0 + k * 0.5, m.position.z + oz * b + ox * sd, m.position.x * 0.4, t9 ? 12.5 : 10.2, m.position.z * 0.4, t9 ? 80 : 64, dt, 6); }
     else if (T.mood === "wait") { const dx = m.position.x - o.position.x, dz = m.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; lens(o.position.x - ux * 4.6 - uz * 1.1, 2.3, o.position.z - uz * 4.6 + ux * 1.1, o.position.x + ux * 5, 1.5, o.position.z + uz * 5, t9 ? 74 : 58, dt, 2.6); }
     else { const mx = (o.position.x + m.position.x) / 2, mz = (o.position.z + m.position.z) / 2; if (!T.at) { let ax = -(m.position.z - o.position.z), az = m.position.x - o.position.x; const q = Math.hypot(ax, az) || 1; ax /= q; az /= q; if (ax * ox + az * oz < 0) { ax = -ax; az = -az; } T.at = [mx + ax * (t9 ? 6.0 : 3.6) + ox * 1.2, mz + az * (t9 ? 6.0 : 3.6) + oz * 1.2, mx - ax * 0.5, mz - az * 0.5]; } const A4 = T.at; lens(A4[0], 1.35, A4[1], A4[2], t9 ? 1.9 : 1.55, A4[3], t9 ? 66 : 50, dt, 2.2); }
-    H.prompt(!ctx.paused && T.film <= 0 && T.mood === "wait" && T.spd < 0.1 && T.ht > 14 ? glyph("move") : "");
+    H.prompt(!ctx.paused && T.film <= 0 && T.mood === "wait" && T.spd < 0.1 && T.ht > 14 ? moveSign() : "");
 }

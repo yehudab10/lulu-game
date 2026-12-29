@@ -12,7 +12,7 @@ import { ensureModels, models, registerModels, cloneWithColors } from "../../mod
 import { SKINS } from "../../car.js";
 import * as talk from "./talk.js";
 import { fade } from "./stage.js";
-import { cue, promptAt } from "./night.js";
+import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import { NOISE, END, skyOf, rainOf, boltOf, flick } from "./storm.js";
@@ -126,7 +126,7 @@ function tick(dt, Pr) {
     if (N.phase === "in" && N.away == null && N.ht > 0) S.car.position.y = 0;
     people(dt, lw, bw); if (!N) return; if (N.phase === "in") leave(dt); else view(dt); S.update(dt); if (!N) return;
     if (N.near && !ctx.paused && N.phase !== "in") promptAt(glyph("interact"), N.phase === "bye" ? _a.set(-0.95, 1.05, G.car + 0.2) : _a.copy(N.T.position).add(_b.set(N.phase === "straps" ? -0.62 : N.phase === "talk" ? 0.3 : -0.5, N.phase === "straps" ? 0.75 : 0.3, N.phase === "straps" ? (N.n ? 0.25 : -0.2) : 0.42)), S.set.camera, 0);
-    else HUD.prompt(ctx.paused || N.phase === "in" ? "" : N.near ? glyph("interact") : N.phase === "talk" && N.idle > 2.2 && N.idle < 3.6 ? glyph("move") : "");
+    else HUD.prompt(ctx.paused || N.phase === "in" ? "" : N.near ? glyph("interact") : N.phase === "talk" && N.idle > 2.2 && N.idle < 3.6 ? moveSign() : "");
 }
 function people(dt, lw, bw) {
     const S = N.S, L = N.L, B = N.B, T = N.T, who = talk.speaking(), z = T.position.z, ph = N.phase, Z = G.car - 1.5, on = ph === "straps" || ph === "bye" || ph === "in";

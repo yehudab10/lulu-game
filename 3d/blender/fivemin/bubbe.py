@@ -36,6 +36,8 @@ def hair(m):
     for q, h in ((.080, -.030), (.096, .006), (.093, .040), (.068, .066), (.040, .072), (.012, .062)): P.append([o + top * h + (X * math.cos(a) + Y * math.sin(a)) * q * (1 + .035 * math.cos(3 * a + h * 40)) for a in np.arange(14) * 2 * math.pi / 14])
     V, T = fix(*grid(P, True, False, True), o); m.add(V, T, GREY * 1.02, {"head": .55, "hair": .45}, "hair", 1., kind=HAIR, s=lambda v: np.linalg.norm(v - o - np.outer((v - o) @ top, top), axis=1) * 1.6 + np.arctan2((v - o) @ Y, (v - o) @ X) * .012 + (v - o) @ top)
     V, T = tube([o + top * .012 + X * .125 + Y * .02, o + top * .036, o + top * .058 - X * .125 - Y * .02], .0062, 6); m.add(V, T, "#7a4a24", {"head": .55, "hair": .45}, "hair", .6, kind=GLOSS)          # (a pencil in it)
+def wisps(m):
+    hd = {"head": 1.}
     for g in (1, -1): V, T = tube(bend([(g * .172, 1.215, .070), (g * .196, 1.165, .066), (g * .190, 1.120, .072), (g * .199, 1.095, .060)], 7), [.014, .015, .013, .011, .009, .007, .004], 6); m.add(V, T, GREY * .98, hd, "hair", .9, kind=HAIR, s=lambda v: v[:, 0] * 2)
 def glasses(m, F):
     w = {"head": 1.}; gold = C("#e2ae3a"); a = np.arange(18) * 2 * math.pi / 18; z0 = F.at([.067], [.018])[0][2] + .020
@@ -46,11 +48,11 @@ def glasses(m, F):
         s = L[int(np.argmax(L[:, 0] * g))]; V, T = tube([s + [0, .006, -.002], s + [g * .034, .008, -.050], [g * .192, HC[1] + .016, .035]], .0042, 5); m.add(V, T, gold, w, "all", .4, kind=GOLD)
     V, T = tube(bend([(-.016, HC[1] + .020, z0 + .001), (0, HC[1] + .028, z0 + .006), (.016, HC[1] + .020, z0 + .001)], 5), .0045, 5, up=(0, 1, 0)); m.add(V, T, gold, w, "all", .25, kind=GOLD)
 def ears(m):
-    """the earrings: a gold flower and a red drop. (Mirel's.)"""
-    for g in (1, -1):
-        w = {"head": 1.}; V, T = ball(HC + [g * .190, -.022, .006], (.017, .036, .024), 8, 6); m.add(V, T, SKIN * [.99, .88, .85], w, "all", kind=SKINNY)
-        o = HC + [g * .204, -.058, .016]; V, T = ball(o, (.0095, .0155, .0155), 8, 5); m.add(V, T, "#f0bc45", w, "all", .3, kind=GOLD); V, T = ball(o + [g * .008, 0, .002], .0065, 6, 4); m.add(V, T, "#d5142c", w, "all", .2, kind=GLOSS)
-        V, T = tube([o + [g * .003, -.012, 0], o + [g * .004, -.024, 0]], .0032, 5); m.add(V, T, "#f0bc45", w, "all", .3, kind=GOLD); V, T = ball(o + [g * .004, -.042, 0], (.0125, .0195, .0125), 8, 6, warp=lambda p: p * np.stack([1 - .35 * (p[..., 1] / .0195), np.ones_like(p[..., 1]), 1 - .35 * (p[..., 1] / .0195)], -1)); m.add(V, T, "#d5142c", w, "all", .2, kind=GLOSS)
+    for g in (1, -1): V, T = ball(HC + [g * .190, -.022, .006], (.017, .036, .024), 8, 6); m.add(V, T, SKIN * [.99, .88, .85], {"head": 1.}, "all", kind=SKINNY); earring(m, HC + [g * .204, -.058, .016], g)
+def earring(m, o, g, k=1., drop=None):
+    """a gold flower and a red drop at the point o. (Mirel's. mirel62.py has the same ones.) k: how big, drop: the bone the drop hangs on"""
+    w = {"head": 1.}; d = w if drop is None else {drop: 1.}; V, T = ball(o, np.array([.0095, .0155, .0155]) * k, 8, 5); m.add(V, T, "#f0bc45", w, "all", .3, kind=GOLD); V, T = ball(o + np.array([g * .008, 0, .002]) * k, .0065 * k, 6, 4); m.add(V, T, "#d5142c", w, "all", .2, kind=GLOSS)
+    V, T = tube([o + np.array([g * .003, -.012, 0]) * k, o + np.array([g * .004, -.024, 0]) * k], .0032 * k, 5); m.add(V, T, "#f0bc45", d, "all", .3, kind=GOLD); V, T = ball(o + np.array([g * .004, -.042, 0]) * k, np.array([.0125, .0195, .0125]) * k, 8, 6, warp=lambda p: p * np.stack([1 - .35 * (p[..., 1] / (.0195 * k)), np.ones_like(p[..., 1]), 1 - .35 * (p[..., 1] / (.0195 * k))], -1)); m.add(V, T, "#d5142c", d, "all", .2, kind=GLOSS)
 ROWS = [(.215, .236, .222, .220, -.006, .014), (.226, .240, .226, .224, -.006, .015), (.32, .232, .222, .220, -.004, .010), (.42, .228, .224, .216, -.002, .005), (.52, .226, .230, .210, .000, .002), (.60, .220, .226, .202, .000, 0), (.67, .206, .208, .188, -.002, 0), (.74, .196, .200, .176, -.004, 0), (.80, .194, .204, .168, -.004, 0), (.86, .180, .178, .156, -.006, 0), (.905, .152, .128, .132, -.006, 0), (.935, .106, .086, .096, -.002, 0), (.955, .074, .062, .068, .002, 0)]
 ROWS = ROWS[:2] + [(y,) + tuple(float(np.interp(y, [q[0] for q in ROWS], [q[i] for q in ROWS])) for i in range(1, 6)) for y in (.262, .30, .34, .385)] + ROWS[3:]          # (close together where it bends over her knees)
 def house(m):
@@ -102,6 +104,6 @@ def things(m):
     V2 = V[T].reshape(-1, 3); T2 = np.arange(len(V2)).reshape(-1, 3); mid = V[T].mean(1); k = np.repeat(pan(mid, None), 3, 0); m.add(V2, T2, k, w, "umbrella", .6); m.add(V2, T2[:, ::-1], k * .55, w, "umbrella", .3); V, T = ball(Q(0, 0, .625), (.008, .008, .022), 6, 4); m.add(V, T, "#3a3a40", w, "umbrella")
     h = np.array(J["sh"]) + AD * (J["up"] + J["fo"] + .070 * J["hs"]) + PN * .022; w = {"propL": 1.}; Q = lambda x, y, z: h + AD * x + PN * y + up * z; V, T = tube([Q(0, .004, -.075), Q(0, .010, -.055), Q(0, 0, -.03), Q(0, -.002, .03), Q(0, .010, .055), Q(0, .004, .075)], [(.010, .024), (.019, .026), (.012, .020), (.012, .020), (.019, .026), (.010, .024)], 8, up=PN); m.add(V, T, "#e9d9b2", w, "phone", .7, kind=GLOSS)
 def build():
-    f, b = Mesh(), Mesh(); F = face(f); hair(b); glasses(b, F); ears(b); rest(b); house(b); coat(b); hands(b, J, SKIN, None, fat=1.12); things(b)
+    f, b = Mesh(), Mesh(); F = face(f); hair(b); wisps(b); glasses(b, F); ears(b); rest(b); house(b); coat(b); hands(b, J, SKIN, None, fat=1.12); things(b)
     in_, out_ = {"all", "hair", "house", "indoors", "apron"}, {"all", "hair", "coat", "house"}
     return J, f.done(), b.done(), lambda p: out_ if p == "coat" else {p} if p in ("dish", "umbrella", "phone") else in_, {"wear": {"hair": 1, "house": 1, "indoors": 1, "apron": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY]}

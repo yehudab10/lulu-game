@@ -47,3 +47,8 @@ export function bubbe(set, o = {}) {
 /** Mirel, straight out of the rain: { obj, update }. "spoon": at a table, one hand for the soup, the other one stays on the bag. */
 export const mirelReady = () => PP.ready("mirel");
 export function mirel(set) { const m = wet(set, PP.mirel()).soaked(true), P0 = m.def.poses; if (!P0.spoon) P0.spoon = { ...P0.sit, chest: [0.13, 0, 0], head: [-0.06, 0, 0], R: { h: [-0.13, 0.86, 0.30], e: [-1, -0.5, -0.3], f: [0.45, -0.1, 0.8], p: [0.5, -0.6, -0.3], g: 0.8, th: 0.6 } }; return m; }
+/** The sweater Bubbe knitted, on Mirel, under her coat: what one sees of it is the collar and the ends of the sleeves. (Every ninth stitch…) */
+export function knit(m, color = "#5f8f7a") {
+    if (m.knitted) return m; const rib = (r0, r1, h, n) => { const g = new THREE.CylinderGeometry(r0, r1, h, n * 2, 3, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = i % (n * 2 + 1) % 2 ? 1 : 0.93; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 1, side: THREE.DoubleSide, flatShading: true })); };
+    const c = rib(0.082, 0.098, 0.075, 22); c.position.set(0, 0.012, 0.004); m.B.neck.add(c); for (const s of ["L", "R"]) { const g = s === "L" ? 1 : -1, q = rib(0.034, 0.038, 0.05, 11), a = 40 * Math.PI / 180; q.position.set(g * Math.sin(a) * -0.004, Math.cos(a) * 0.004, 0); q.rotation.z = g * a; m.B["hand" + s].add(q); } m.knitted = true; m.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); return m;
+}

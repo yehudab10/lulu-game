@@ -11,8 +11,9 @@ import { ensureModels, models, registerModels } from "../../models.js";
 import * as talk from "./talk.js";
 import { ears, fetchHome } from "./ears.js";
 import { fade } from "./stage.js";
-import { cue, promptAt } from "./night.js";
+import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
+import * as FOLK from "./people.js";
 import * as P from "./props.js";
 import { makeStreet, FAR } from "./block.js";
 
@@ -28,7 +29,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k)
 const V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new V3(), UP = new V3(0, 1, 0);
 let N = null;
 export const doors = { get on() { return !!N; }, get st() { return N; } };
-export const need = () => (fetchHome("block"), Promise.all([ensureModels(["smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "smCat"]), F.luluReady(), F.mirelReady(), F.streetReady()]));
+export const need = () => (fetchHome("block"), Promise.all([ensureModels(["smHouse", "smRow", "smLamp", "smVan", "smSedan", "smTree", "smHydrant", "smCat"]), F.luluReady(), F.mirelReady(), F.streetReady(), FOLK.ready("skates")]));
 
 // ── the block ──
 /** The boxes a model has in one of its surfaces (window panes, doors): [min, max]. */
@@ -37,7 +38,8 @@ function boxes(key, name) { const out = []; models[key].traverse(o => { if (!o.i
 function rowHouse(S, z, tint, dl) {
     const g = models.smRow.clone(true), L = o => { o.material = S.set.own(o.material.clone()); o.castShadow = !S.low; o.receiveShadow = true; }; g.position.set(ROW.x, 0, z); g.rotation.y = Math.PI / 2; S.set.scene.add(g);
     g.traverse(o => {
-        if (!o.isMesh) return; L(o); const n = o.material.name; if (n === "Walls") o.material.color.set(tint); if (n === "Window") { o.material.color.set("#31485a"); o.material.emissive.set("#0a1016"); } if (n !== "Walls" && n !== "Door") return; const p = o.geometry.attributes.position, ix = o.geometry.index, keep = [];
+        if (!o.isMesh) return; L(o); const n = o.material.name; if (n === "Walls") o.material.color.set(tint); if (n === "Window") { o.material.color.set("#31485a"); o.material.emissive.set("#0a1016"); } if (n === "Iron" && dl === -3.6) { const q = S.set.own(o.geometry.clone()), p = q.attributes.position; for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i) + 2.9) < 0.05) p.setX(i, p.getX(i) - 1.4); o.geometry = q; }      // (Fraidy's railing is on the far side of her steps: one sees who's knocking)
+        if (n !== "Walls" && n !== "Door") return; const p = o.geometry.attributes.position, ix = o.geometry.index, keep = [];
         for (let t = 0; t < ix.count; t += 3) { let hit = true; for (let k = 0; k < 3; k++) { _a.fromBufferAttribute(p, ix.getX(t + k)); if (n === "Walls" ? Math.abs(_a.z - 5.5) > 0.01 : Math.abs(_a.x - dl) > 0.6) hit = false; } if (!hit) keep.push(ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)); }
         const q = S.set.own(o.geometry.clone()); q.setIndex(keep); o.geometry = q;
     });
@@ -62,13 +64,14 @@ function curtains(S, list) {
     const lay = () => { W.forEach((w, i) => { const half = w.w * lerp(w.open, 0.505, w.k); for (const s of [0, 1]) I.setMatrixAt(i * 2 + s, _m.compose(_a.set(s ? w.x + w.w - half : w.x, w.y, w.z + s * 0.004), _q.identity(), _s.set(half, w.h, 1)).premultiply(w.M)); }); I.instanceMatrix.needsUpdate = true; }; lay();
     return { W, last: Math.max(...W.map(w => w.at)) + 0.5, run(t) { for (const w of W) { const u = t - w.at; w.k = w.late ? ease(u / 0.3) * 0.55 + ease((u - 0.75) / 0.3) * 0.45 : ease(u / 0.32) + Math.sin(clamp((u - 0.3) / 0.4) * Math.PI) * -0.03; } lay(); } };
 }
-function skates(S) {
-    const g = new THREE.Group(); for (const s of [-1, 1]) { const b = new THREE.Group(); b.add(P.box(0.085, 0.10, 0.22, "#8f3b32", 0, 0.0, 0), P.box(0.08, 0.15, 0.10, "#8f3b32", 0, 0.12, -0.06), P.box(0.09, 0.016, 0.25, "#a8a29a", 0, -0.06, 0), P.box(0.012, 0.13, 0.03, "#e9e0cc", 0, 0.1, 0.0)); for (const x of [-1, 1]) for (const z of [-0.08, 0.08]) { const w = P.cyl(0.03, 0.03, 0.025, "#c9b48a", x * 0.045, -0.09, z, 12); w.rotation.z = Math.PI / 2; b.add(w); } b.position.set(s * 0.055, -0.36 - (s > 0 ? 0.09 : 0), 0.06); b.rotation.order = "ZYX"; b.rotation.set(0, Math.PI / 2, -0.95 + s * 0.12); g.add(b); const l = P.cyl(0.005, 0.005, 0.3 + (s > 0 ? 0.09 : 0), "#e9e0cc", s * 0.028, -0.15 - (s > 0 ? 0.045 : 0), 0.02, 5); l.rotation.z = s * 0.16; g.add(l); }
-    g.add(P.cyl(0.008, 0.008, 0.07, "#6b6b6b", 0, 0, 0.0, 6)); g.children[g.children.length - 1].rotation.x = Math.PI / 2; return g;
+/** Hers, the ones she wears in the puddle (sixtytwo.js), on a nail. */
+function skates() {
+    const g = FOLK.skates(); [...g.children].forEach((b, i) => { const s = i ? 1 : -1, more = i ? 0.09 : 0, l = P.cyl(0.005, 0.005, 0.3 + more, "#e9e0cc", s * 0.028, -0.15 - more / 2, 0.02, 5); b.position.set(s * 0.06, -0.29 - more, 0.07); b.rotation.order = "ZYX"; b.rotation.set(0, Math.PI / 2, -0.95 + s * 0.12); l.rotation.z = s * 0.16; g.add(l); });
+    const n = P.cyl(0.008, 0.008, 0.07, "#6b6b6b", 0, 0, 0, 6); n.rotation.x = Math.PI / 2; g.add(n); return g;
 }
 function makeBlock() {
     const S = makeStreet({ clear: 1 }), { set, many, bx, root, low } = S, R = Math.PI / 2, tA = "#cf9474", tB = "#dcc29a"; rowHouse(S, ROW.a, tA, -3.6); rowHouse(S, ROW.b, tB, 6.8); const near = [["smRow", ROW.x, ROW.a, R], ["smRow", ROW.x, ROW.b, R]];
-    const hs = [], rs = []; for (const [i, z] of [[0, -13.5], [1, -27], [0, 46.5], [1, 63], [0, 79.5], [1, 96], [1, 112.6], [0, 129]]) (i ? rs : hs).push([ROW.x, z, R]); for (let i = 0; i < 9; i++) (i % 3 === 1 ? hs : rs).push([FAR + 11, -20 + i * 16.6, -R]); many("smHouse", hs, ["#e9dcc4", "#cdd6d8", "#d8c3a8"]); many("smRow", rs, ["#c98a6c", "#d9b48c", "#b87a62", "#d2c4ae"]);
+    const hs = [], rs = []; for (const [i, z] of [[1, -5.6], [1, -21.2], [0, 46.5], [1, 63], [0, 79.5], [1, 96], [1, 112.6], [0, 129]]) (i ? rs : hs).push([ROW.x, z, R]); for (let i = 0; i < 9; i++) (i % 3 === 1 ? hs : rs).push([FAR + 11, -20 + i * 16.6, -R]); many("smHouse", hs, ["#e9dcc4", "#cdd6d8", "#d8c3a8"]); many("smRow", rs, ["#c98a6c", "#d9b48c", "#b87a62", "#d2c4ae"]);
     many("smTree", [[-3.6, 32, 2, 1.1], [-3.6, 44, 4, 1.15], [-3.6, 60, 1, 1.2], [-3.6, 78, 3, 1.2], ...[0, 1, 2, 3, 4, 5].map(i => [FAR + 1.0, -8 + i * 19, i * 1.7, 1.15 + (i % 3) * 0.1])], ["#7f9a4a", "#8aa04c", "#8f9a49", "#7a944a"], "Leaves"); many("smLamp", [[FAR + 0.6, 6, -R], [FAR + 0.6, 40, -R], [FAR + 0.6, 74, -R]]); many("smHydrant", [[-3.35, 19.4, R]]);
     const pk = [[], []]; for (let i = 0; i < 13; i++) if (i % 5 !== 3) pk[i % 2].push([FAR - 1.1, -14 + i * 7.1, i % 5 === 2 ? Math.PI : 0]); pk[1].push([-1.95, 37, 0]); const PAINT = ["#8fa3b0", "#7a3b36", "#d7d9dc", "#3f5a78", "#b9ab8b"]; many("smVan", pk[0], PAINT, "Paint"); many("smSedan", pk[1], PAINT, "Paint");
     set.scene.traverse(o => { if (o.isInstancedMesh && o.material.name === "Window") { o.material.color.set("#31485a"); o.material.emissive.set("#0a1016"); } });      // (dark behind the glass: that's what a curtain is seen against)
@@ -79,7 +82,7 @@ function makeBlock() {
     const pd = P.M("#8fb0c8", { roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.55, depthWrite: false }); for (const [x, z, a, b] of [[-1.2, 8, 1.5, 3.4], [0.9, 21, 1.2, 2.6], [-2.2, 27, 0.7, 2.0], [-7.4, 19.6, 0.7, 0.45]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 26).rotateX(-Math.PI / 2), pd); m.scale.set(a, 1, b); m.position.set(x, x < -5 ? 0.112 : 0.012, z); m.receiveShadow = true; set.own(m.geometry, pd); set.scene.add(m); }
     // a path in to every stoop; the gap between the two houses
     for (const z of [DOOR.fraidy, DOOR.leibish, 3.2, 8.4, 27.2, 32.4]) bx(1.3, 0.03, 1.4, "#b9b2a4", -5.1, 0.105, z); bx(9.5, 0.03, 3.1, "#a9a294", -9.4, 0.1, 19.4); for (const z of [3.2, 8.4, 27.2, 32.4]) for (let i = 0; i < 4; i++) bx(0.34, 0.19 * (4 - i), 1.4, "#b3a68c", -5.73 + i * 0.3, 0.095 * (4 - i), z);
-    const fr = doorway(S, DOOR.fraidy, "#7a2f3a", "#d8b98a", true), le = doorway(S, DOOR.leibish, "#2f5b4c", "#b9c4a0", false), sk = skates(S); sk.position.set(-7.2, 2.95, 14.44); sk.rotation.y = Math.PI; root.add(sk);
+    const fr = doorway(S, DOOR.fraidy, "#7a2f3a", "#d8b98a", true), le = doorway(S, DOOR.leibish, "#2f5b4c", "#b9c4a0", false), sk = skates(); sk.position.set(-7.2, 2.95, 14.44); sk.rotation.y = Math.PI; root.add(sk);
     // Leibish's window on the side, open, and what holds the rain pipe
     const { win: wx, z: wz, pipe: px, y: wy } = SIDE; for (const s of [-1, 1]) bx(0.1, 1.44, 0.14, "#efe9da", wx + s * 0.55, wy + 0.66, wz - 0.03); bx(1.3, 0.09, 0.24, "#efe9da", wx, wy - 0.05, wz - 0.08); bx(1.2, 0.09, 0.14, "#efe9da", wx, wy + 1.36, wz - 0.03); bx(1.02, 1.36, 0.02, P.M("#2a2622", { roughness: 1 }), wx, wy + 0.66, wz - 0.012); bx(1.02, 0.05, 0.05, "#efe9da", wx, wy + 0.98, wz - 0.05); bx(1.02, 0.3, 0.02, "#7f97a6", wx, wy + 1.16, wz - 0.035);
     for (const y of [1.2, 3.1, 5.0, 6.6]) bx(0.2, 0.05, 0.12, "#6c6f70", px, y, wz - 0.05); bx(4.6, 0.14, 0.2, "#7b7f80", -9.6, 6.98, wz - 0.1);
@@ -94,7 +97,7 @@ function makeBlock() {
 // ── who's there ──
 /** at: "street" · "fraidy" · "leibish" (the first of the two) · "fraidy2" · "leibish2" (the other one is done) · "glasses" */
 export function enter(set = "doors") {
-    const at = set.split(" ")[1] || "street";     HUD.prompt(""); const S = makeBlock(), L = F.lulu(), M = F.mirel(S.set).soaked(false), sc = S.set.scene; sc.add(L.obj, M.obj); const Fr = F.fraidy(S.set), Le = F.leibish(S.set); for (const p of [Fr, Le]) { p.soaked(false); p.obj.visible = false; sc.add(p.obj); } Fr.wear({ cloth: false, scarf: true }); Fr.obj.traverse(o => { if (o.isMesh && o.material.color) o.material.color.set("#4a3f48"); });      // (she's only ever seen through the pane)
+    const at = set.split(" ")[1] || "street";     HUD.prompt(""); const S = makeBlock(), L = F.lulu(), M = F.knit(F.mirel(S.set).soaked(false)), sc = S.set.scene; sc.add(L.obj, M.obj); const Fr = F.fraidy(S.set), Le = F.leibish(S.set); for (const p of [Fr, Le]) { p.soaked(false); p.obj.visible = false; sc.add(p.obj); } Fr.wear({ cloth: false, scarf: true }); Fr.obj.traverse(o => { if (o.isMesh && o.material.color) o.material.color.set("#4a3f48"); });      // (she's only ever seen through the pane)
     const chair = new THREE.Group(); chair.add(P.box(0.05, 0.9, 0.05, "#3a2a1c", 0, 0.45, -0.19), P.box(0.05, 0.9, 0.05, "#3a2a1c", 0, 0.45, 0.19), P.box(0.05, 0.1, 0.4, "#3a2a1c", 0, 0.84, 0), P.box(0.05, 0.08, 0.4, "#3a2a1c", 0, 0.6, 0)); chair.visible = false; chair.traverse(o => { if (o.isMesh) { o.castShadow = false; S.set.own(o.geometry, o.material); } }); sc.add(chair);
     const gl = P.glasses("#6b6670"); gl.lens.roughness = 0.8; gl.scale.setScalar(1.35); gl.visible = false; gl.traverse(o => { if (o.isMesh) S.set.own(o.geometry, o.material); }); sc.add(gl);
     N = { S, L, M, Fr, Le, chair, gl, at, mode: "street", shot: "street", t: 0, ht: 0, idle: 0, near: null, ran: at === "street" ? 0 : 99, which: "", done: new Set(at === "fraidy2" ? ["leibish"] : at === "leibish2" ? ["fraidy"] : at === "glasses" ? ["fraidy", "leibish"] : []), once: new Set(), p: new V3(X + 0.42, Y, at === "street" ? -2.6 : at.startsWith("leibish") ? DOOR.leibish - 1 : DOOR.fraidy - 1), h: 0, v: 0, m: new V3(X - 0.36, Y, 0), mh: 0, mv: 0, lh: 0, cam: new V3(), look: new V3(), snap: true, kn: 0, open: 0, tip: 0, lv: 0, log0: talk.log.length };
@@ -123,7 +126,7 @@ function tick(dt, Pr) {
     L.obj.position.copy(N.p); L.obj.rotation.set(0, N.lh, 0); if (kn > 0 && !N.hers) { const u = N.kn, z = DOOR[N.which], w = ease(u / 0.22) * (1 - ease((u - 0.85) / 0.35)); reach(L, _a.set(-7.62 + 0.1 * Math.abs(Math.sin((u - 0.3) * Math.PI / 0.22)), 2.28, z + 0.1), w, false); }
     L.update(dt, { walk: N.v, talk: who === "lulu", mood: N.mood || "calm" }); L.look(N.lt); M.obj.position.copy(N.m); M.obj.rotation.set(0, N.mh, 0); if (N.mode !== "glasses") { const want = kn > 0 && N.hers ? "point" : N.mode === "steps" ? "sit" : null; if (want && M.cur.name !== want) M.pose(want, want === "sit" ? 0 : 0.2); else if (!want && (M.cur.name === "point" || M.cur.name === "sit")) M.pose("stand", 0.35); } M.look(N.mt); M.update(dt, { walk: N.mv, talk: who === "mirel", ...mo });
     if (N.Fr.obj.visible) N.Fr.update(dt, { walk: N.fv || 0, talk: who === "fraidy", look: 0 }); if (N.Le.obj.visible) N.Le.update(dt, { walk: N.lv, talk: who === "leibish", look: N.up || 0, turn: N.ltw || 0 });
-    S.cat.visible = N.shot === "street" || N.shot === "cat"; view(dt); S.update(dt, N.p.x, N.p.z); if (N.near && !ctx.paused) promptAt(glyph("interact"), N.near, S.set.camera, 0); else HUD.prompt(ctx.paused || N.mode !== "street" || talk.speaking() || !N.asked || N.idle < 2.5 || N.idle > PACE.alone ? "" : glyph("move"));
+    S.cat.visible = N.shot === "street" || N.shot === "cat"; view(dt); S.update(dt, N.p.x, N.p.z); if (N.near && !ctx.paused) promptAt(glyph("interact"), N.near, S.set.camera, 0); else HUD.prompt(ctx.paused || N.mode !== "street" || talk.speaking() || !N.asked || N.idle < 2.5 || N.idle > PACE.alone ? "" : moveSign());
 }
 // ── along the houses, the two of them ──
 function street(dt, use, x, y, l) {
@@ -176,7 +179,8 @@ function lens(fov, dt, rate) { const c = N.S.set.camera, k = N.snap ? 1 : tau(dt
 /** Behind them up the street · from the road, when it runs · the cat · at a door · at the glass · in the gap · after him · the two of them. */
 function view(dt) {
     const t9 = tall(), p = N.p, u = N.t - (N.st0 || 0), d = Math.min(1, u / 12), z = DOOR[N.which] || 0; let fov = 55, r = 3;
-    if (N.shot === "street") { const k = N.ran > 0 && N.ran < 90 ? ease((N.ran - 0.5) / 2.2) : 0; N.cam.set(lerp(t9 ? -2.7 : -2.1, t9 ? -1.7 : -1.2, k), lerp(2.35, 3.0, k), p.z - lerp(t9 ? 4.3 : 4.0, t9 ? 5.6 : 5.0, k)); N.look.set(lerp(t9 ? -4.6 : -4.4, t9 ? -4.9 : -3.9, k), lerp(1.75, 2.3, k), p.z + lerp(5, 12, k)); fov = t9 ? 62 : 48; const at = ["fraidy", "leibish"].find(q => !N.done.has(q) && Math.abs(DOOR[q] - p.z) < 3); if (at && !k && N.asked) { N.look.x -= 0.9; N.look.z = DOOR[at] + 1.5; N.cam.x += 0.5; } }
+    if (N.shot === "street") { const k = N.ran > 0 && N.ran < 90 ? ease((N.ran - 0.5) / 2.2) : 0; N.cam.set(lerp(t9 ? -2.6 : -2.1, t9 ? -2.0 : -1.5, k), lerp(2.35, t9 ? 2.75 : 3.0, k), p.z - lerp(t9 ? 5.0 : 4.0, t9 ? 6.4 : 5.0, k)); N.look.set(lerp(t9 ? -4.9 : -4.4, t9 ? -5.4 : -4.4, k), lerp(1.75, t9 ? 1.95 : 2.3, k), p.z + lerp(5, t9 ? 10 : 12, k));      // (both of them, side by side, for as long as the curtains take)
+        fov = t9 ? 62 : 48; const at = ["fraidy", "leibish"].find(q => !N.done.has(q) && Math.abs(DOOR[q] - p.z) < 3); if (at && !k && N.asked) { N.look.x -= 0.9; N.look.z = DOOR[at] + 1.5; N.cam.x += 0.5; } }
     else if (N.shot === "cat") { N.cam.set(-4.6, 1.75, 15.2); N.look.set(-6.75, 1.6, 16.25); fov = t9 ? 52 : 38; }
     else if (N.shot === "door") { const L = N.which === "leibish"; N.cam.set(L ? -4.45 : -4.9, t9 ? 2.4 : 2.3, z - (t9 ? 3.1 : 2.8)); N.look.set(t9 ? L ? -7.1 : -7.0 : -7.0, t9 ? 2.0 : 2.08, z); fov = t9 ? 58 : 42; N.cam.x -= d * 0.12; }
     else if (N.shot === "pane") { N.cam.set(t9 ? -5.6 : -5.4, 2.42, z - (t9 ? 1.75 : 1.7)); N.look.set(t9 ? -7.42 : -7.3, 2.08, z + 0.04); fov = t9 ? 52 : 40; N.cam.x -= d * 0.12; }
