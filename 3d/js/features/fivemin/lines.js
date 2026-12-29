@@ -174,10 +174,8 @@ export const SAY = {
     saysresting: ["lulu", "She says she's resting."],
     getcold: ["ima", "Lulu, sit. You're letting it get cold."],
     // nobody wrote these yet
-    ganzgreen: ["bubbe", "She wore green. To a wedding!", "mine"],
+    ganzgreen: ["bubbe", "She wore green. To my wedding!", "mine"],
     ganzsister: ["bubbe", "She came with her sister. The sister took seconds.", "mine"],
-    ganzhat: ["bubbe", "And a hat. Nobody behind her saw a thing.", "mine"],
-    ganzstill: ["bubbe", "Lulu? I hear rain. I don't hear walking.", "mine"],
     drivenow: ["mirel", "You can drive now. I have my belt on.", "mine"],
     drovebylight: ["mirel", "We passed it. It's back there.", "mine"],
     backlight: ["lulu", "Oh, no. I passed it.", "mine"],
@@ -193,6 +191,27 @@ export const SAY = {
     // 2.2 Ima
     // 2.3 the street in the puddle
     // 2.4 two doors
+    didthey: ["lulu", "Did they all just…?"],
+    thesun: ["mirel", "It's the sun. It's bad for the furniture."],
+    itslululu: ["lulu", "Tante Fraidy? It's Lulu!"],
+    nothome: ["fraidy", "I'm not home!"],
+    canhear: ["lulu", "I can hear you, Tante Fraidy."],
+    inbath: ["fraidy", "I'm in the bath! I can't come, I'm in the bath!"],
+    hellofraidy: ["mirel", "Hello, Fraidy."],
+    soundssame: ["fraidy", "Oh, she sounds the same."],
+    lookatyou: ["leibish", "Look at you! You look so well! Doesn't she look well?"],
+    oneminute: ["leibish", "One minute. I'll just get my… one minute."],
+    whatdoing: ["lulu", "Leibish! What are you DOING?"],
+    holdthat: ["leibish", "Hold that a second?"],
+    thankwell: ["leibish", "Thank you. You look well too."],
+    alwayssaid: ["mirel", "He always said that."],
+    didthose: ["mirel", "I did those already. Come."],
+    whatdid: ["lulu", "Okay. What did you DO to these people?"],
+    didnothing: ["mirel", "I didn't do anything."],
+    outwindows: ["lulu", "They're climbing out of WINDOWS!"],
+    onedid: ["mirel", "One. One of them did."],
+    filthy: ["mirel", "Give me your glasses, they're filthy."],
+    onemore: ["mirel", "There's one more. She was my best friend."],
     // 2.5 the second dish
     // 2.6 Ocean Parkway
 };

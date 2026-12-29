@@ -3,7 +3,7 @@ import * as THREE from "three";
 import * as PP from "./people.js";
 
 /** Lulu (people.js, lulu.js), in what the player wears. `.reachOut()` puts a palm where `.hand` says from the next picture on (both hands, also in a car that moves);
- *  `.telephone(on)`: at her ear, standing or sitting; `.barefoot(on)`: socks. */
+ *  `.telephone(on)`: at her ear, standing or sitting; `.barefoot(on)`: socks; `.glasses(on)`: the sunglasses in her hair. */
 export const luluReady = () => PP.ready("lulu", "ima", "dina");
 const HERE = new THREE.Vector3();
 /** `.hand = { x, y, z, w, left }; .reachOut()`: from the next picture on the palm is there (kept in her own metres, so it also holds in a car that moves). Both hands. */
@@ -17,6 +17,10 @@ export function lulu() {
         const m = o.mood || "calm"; if (m !== mood) L.feel(mood = m); if (tel && !L.act_ && L.cur.name !== (o.sit ? "phoneSit" : "phone")) L.pose(o.sit ? "phoneSit" : "phone", 0.4);
         const q = { walk: o.walk || 0, talk: !!o.talk, sit: !!o.sit }; if (o.wind !== undefined) q.wind = o.wind; up(dt, q); const pal = L.doll && L.doll.look && L.doll.look.pal, U = L.doll && L.doll.U && L.doll.U.luPal; if (pal && U && (socks || L.sock)) { U.value[6].set(socks ? "#efe2e6" : pal[5]); L.sock = socks; }
     };
+    const wear = L.wear.bind(L); let bare = false, had = !!(L.on && L.on.shades); L.wear = w => { if ("shades" in w) { had = w.shades; if (bare) w = { ...w, shades: false }; } return wear(w); };
+    /** The sunglasses in her hair: off, on. `.shades`: whether she has any there at all (not with every hair, not under a hat). */
+    L.glasses = on => { bare = !on; wear({ shades: on && had }); return L; }; Object.defineProperty(L, "shades", { get: () => had });
+    L.def.moods.late = { heavy: 0.42, sad: 0.95, browL: 0.3, browR: 0.3, head: [0.03, 0, 0.05] }; L.def.moods.fed = { smile: 0.42, sad: 0.8, browL: 0.45, browR: 0.45, head: [0.02, 0, 0.07] };          // (dead tired, and it's hot soup)
     L.telephone = on => { if (tel && !on && !L.sitting) L.pose("stand", 0.5); tel = on; }; L.barefoot = on => { socks = on; }; L.shoeColor = () => (L.doll && L.doll.look ? L.doll.look.pal[5] : "#E91E63"); return L;
 }
 /** Behind the wheel of a car that's only standing there for the picture (a copy of the game's: its little driver isn't drawn). */

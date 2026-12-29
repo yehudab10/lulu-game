@@ -14,6 +14,7 @@ import { hear, fetchHome } from "./ears.js";
 import { SAY } from "./lines.js";
 import { fade } from "./stage.js";
 import * as F from "./neighbors.js";
+import * as P from "./props.js";
 import { H, stairY, makeHome, NEED } from "./homeset.js";
 
 /** Seconds: how far apart the light comes, when it comes first, how long one pass takes, how long after the missing one the phone rings, how long it rings before she takes it asleep. */
@@ -40,6 +41,7 @@ export const need = () => { fetchHome(); return Promise.all([ensureModels(NEED),
 export function enter(at = "bed") {
     HUD.prompt(""); const S = makeHome(), L = F.lulu(); N = { S, L, at, phase: "walk", lv: 1, t: 0, ht: 0, p: new THREE.Vector3(), y: 0, h: 0, v: 0, yaw: 0, cy: 0, off: 0, held: false, still: 0, idle: 0, seen: at !== "bed", out: false, side: -1, carX: -48, cam: new THREE.Vector3(), look: new THREE.Vector3(), fov: 60, snap: true, near: null, folk: [], drops: 0, phoneOn: at !== "bed", ringT: -1, shoes: at === "street" || at === "car", done: new Set(), hop: 0, log0: talk.log.length };
     L.barefoot(!N.shoes); S.shoes.children.forEach(o => { if (o.geometry.type === "SphereGeometry") o.material.color.set(L.shoeColor()); }); S.shoes.visible = !N.shoes; S.set.add(L.obj);
+    N.gl = P.glasses(); N.gl.position.set(S.nt[0] - 0.09, H.up + 0.545, S.nt[1] + 0.12); N.gl.rotation.set(-0.12, -2.2, 0); N.gl.traverse(o => { if (o.isMesh) S.set.own(o.geometry, o.material); }); N.gl.visible = false; S.set.add(N.gl); if (at === "bed") L.glasses(false);
     N.ima = F.ima(S.set); S.down.add(N.ima.obj); const [tx, tz] = H.table; N.ima.obj.position.set(tx, 0.02, tz + 0.72); N.ima.obj.rotation.y = Math.PI;
     for (const [id, x, z, turn] of STAND) { const f = typeof id === "string" ? F[id](S.set) : F.neighbour(S.set, id); f.id = id; f.home = Math.PI / 2 + 0.12 + turn; f.obj.position.set(x, -H.step, z); f.obj.rotation.y = f.home; S.out.add(f.obj); N.folk.push(f); f.t0 = Math.abs(x) * 0.37; f.update(0.03, {}); }
     S.carAt(N.carX, 1); S.out.visible = false; S.next = 9;
@@ -93,15 +95,23 @@ function bed(dt, Pr) {
     if (N.phase === "bed" && t > miss + LIGHT.ring) { N.phase = "ring"; N.ringT = 0; }
     if (N.phase === "ring") { N.ringT += dt; const r = N.ringT % 2.4, on = r < 1.1; if (on && !N.rang) { cue("home.phone", () => { for (const w of [0, 0.4]) { tone(1318, 0.26, "sine", 0.045, 0, w); tone(1046, 0.26, "sine", 0.045, 0, w + 0.13); } noise(0.9, 0.05, 180); }); rumble(0.2, 0.5, 500); } N.rang = on; S.phone.rotation.z = 0.35 + (on ? Math.sin(t * 90) * 0.035 : 0); S.face.material.color.setScalar(on ? 1 : 0.55); S.glow.position.copy(S.phone.position).setY(S.phone.position.y + 0.32); S.glow.intensity = lerp(S.glow.intensity, on ? 3.4 : 1.5, 0.3); N.near = N.ringT > 0.7 ? [() => answer()] : null; if (N.ringT > LIGHT.sleepy) answer(); if (N.near && use) answer(); }
     if (N.phase === "sit") {      // up on one elbow, feet out, the phone at her ear
-        N.ht += dt; const u = ease(N.ht / 1.25), o = L.obj, [bx, bz, bw] = H.bed; o.quaternion.slerpQuaternions(LIE, _q.setFromAxisAngle(UP, 0), u); o.position.set(lerp(N.lie.x, bx - 0.42, u), lerp(N.lie.y, H.up + 0.06, u) + Math.sin(u * Math.PI) * 0.12, lerp(N.lie.z, bz + bw / 2 - 0.02, u)); S.drape(1 - u, t); N.idle += dt; if (u >= 1 && (said("gowindow") && Math.hypot(x, y) > 0.35 || N.idle > 13)) { N.phase = "walk"; N.p.set(bx - 0.62, 0, bz + bw / 2 + 0.42); N.y = H.up; N.h = 0; N.yaw = N.cy = 0; N.snap = true; const g = goal(); N.off = Math.atan2(g.x - N.p.x, g.z - N.p.z) + Math.atan2(x, y); N.held = Math.hypot(x, y) > 0.35; N.hx = x; N.hy = y;      // (whichever way she pushed: up, and to the window)
+        N.ht += dt; const u = ease(N.ht / 1.25), o = L.obj, [bx, bz, bw] = H.bed; o.quaternion.slerpQuaternions(LIE, _q.setFromAxisAngle(UP, 0), u); o.position.set(lerp(N.lie.x, bx - 0.42, u), lerp(N.lie.y, H.up + 0.06, u) + Math.sin(u * Math.PI) * 0.12, lerp(N.lie.z, bz + bw / 2 - 0.02, u)); S.drape(1 - u, t); N.idle += dt; if (u >= 1 && (said("gowindow") && Math.hypot(x, y) > 0.35 || N.idle > 13)) { N.phase = "walk"; if (N.gl) { N.gl.visible = false; N.gl = null; L.glasses(true); } N.p.set(bx - 0.62, 0, bz + bw / 2 + 0.42); N.y = H.up; N.h = 0; N.yaw = N.cy = 0; N.snap = true; const g = goal(); N.off = Math.atan2(g.x - N.p.x, g.z - N.p.z) + Math.atan2(x, y); N.held = Math.hypot(x, y) > 0.35; N.hx = x; N.hy = y;      // (whichever way she pushed: up, and to the window)
             N.idle = N.idle > 13 ? 99 : 0; N.lookAt = ""; }
     } else S.drape(1, t);
-    L.update(dt, N.phase === "sit" && N.ht > 0.45 ? { sit: true, talk: talk.speaking() === "lulu", idle: false } : { idle: false, mood: t < LIGHT.first + LIGHT.every ? "asleep" : "tired" }); if (N.phase !== "sit" && L.bones && L.bones.Head) L.bones.Head.rotateY(-0.25 + N.turn * 0.5); if (N.phoneOn) ear(dt);
+    L.update(dt, N.phase === "sit" && N.ht > 0.45 ? { sit: true, talk: talk.speaking() === "lulu", idle: false } : { idle: false, mood: t < LIGHT.first + LIGHT.every ? "asleep" : "tired" }); if (N.gl) specs(); if (N.phase !== "sit" && L.bones && L.bones.Head) L.bones.Head.rotateY(-0.25 + N.turn * 0.5); if (N.phoneOn) ear(dt);
     // the lens: her, and the ceiling over her; when nothing comes, the window it doesn't come from
     const t9 = tall(), m = ease(N.mm = N.phase === "bed" ? clamp((t - miss - 0.2) / 1.7, 0, 1) : Math.max(0, (N.mm || 0) - dt / 0.9)), s = N.phase === "sit" ? ease(N.ht / 1.6) : 0, r = N.phase === "ring" || N.phase === "sit" ? 1 : 0; N.rk = lerp(N.rk || 0, r, 1 - Math.exp(-dt * 2.6)); const U = H.up, drift = Math.min(1, t / 22);
     _a.set(t9 ? 3.15 : 3.75, U + (t9 ? 1.0 : 1.02), t9 ? -0.55 : -0.75).lerp(_b.set(t9 ? 4.1 : 4.3, U + 0.98, -1.35), N.rk).lerp(_b.set(t9 ? 4.35 : 4.0, U + 1.2, -0.35), s); N.cam.copy(_a).lerp(_b.set(t9 ? 4.45 : 4.2, U + 1.25, t9 ? -2.0 : -1.8), m); N.look.set((t9 ? 6.45 : 6.1) - drift * 0.15, U + (t9 ? 1.42 : 1.28), -3.0).lerp(_b.set(t9 ? 6.05 : 6.3, U + 0.62, -2.45), N.rk).lerp(_b.set(5.5, U + (t9 ? 0.86 : 1.06), -2.1), s).lerp(_b.set(4.62, U + 1.42, 1.2), m); N.look.x += N.turn * -0.35 * (1 - s); N.look.y += N.nod * 0.25 * (1 - s); lens(t9 ? 74 - N.rk * 12 - s * 3 : 58 - N.rk * 12 - s * 8, dt, 4.5); S.out.visible = m > 0.02; const mine = S.out.getObjectByName("myhouse"); if (mine) mine.visible = false;
 }
 function answer() { if (N.phase !== "ring") return; N.phase = "sit"; N.ht = 0; N.idle = 0; N.near = null; N.lie = N.L.obj.position.clone(); N.phoneOn = true; HUD.prompt(""); cue("home.pickup", () => { tone(880, 0.09, "sine", 0.05); noise(0.05, 0.05, 1500); }); }
+/** Her sunglasses: they lie on the night table with the phone; her other hand takes them along when she sits up, and there they are, in her hair. */
+function specs() {
+    const g = N.gl, L = N.L, h = N.phase === "sit" ? N.ht : 0; g.visible = L.shades; if (!L.shades || h <= 0) return; const [nx, nz] = N.S.nt; L.obj.updateWorldMatrix(true, true); const top = L.socket("head").localToWorld(_c1.set(0.02, 0.44, 0.17));
+    const put = (v, w) => { L.hand = { x: v.x, y: v.y, z: v.z, w, left: true, lean: 0 }; L.reachOut(); L.hand = null; }; if (h < 0.5) return put(_c2.set(nx - 0.1, H.up + 0.58, nz + 0.08), ease(h / 0.3)); const k = ease((h - 0.9) / 0.6), hand = L.socket("fgL1").getWorldPosition(_c2);
+    if (h < 2.0) { if (h > 0.9) put(top, k); else put(_c3.set(nx - 0.1, H.up + 0.58, nz + 0.08), 1 - ease((h - 0.5) / 0.4)); g.position.copy(hand); L.socket("head").getWorldQuaternion(g.quaternion); if (h > 1.75) { g.position.lerp(top, ease((h - 1.75) / 0.25)); } return; }
+    N.gl = null; g.visible = false; L.glasses(true);
+}
+const _c1 = new THREE.Vector3(), _c2 = new THREE.Vector3(), _c3 = new THREE.Vector3();
 /** The telephone at her ear, and the only light there is. */
 function ear(dt) {
     const S = N.S, L = N.L, o = L.obj; L.telephone(true); o.updateWorldMatrix(true, true); L.socket("handR").getWorldPosition(_a); L.socket("head").localToWorld(_b.set(-0.15, 0.09, 0.03)); _a.lerp(_b, 0.4); o.getWorldQuaternion(_q2); S.phone.position.copy(_a); S.phone.quaternion.copy(_q2).multiply(_q.setFromEuler(_e.set(0.15, Math.PI / 2, 0.12))); S.face.material.color.setScalar(0.9);
