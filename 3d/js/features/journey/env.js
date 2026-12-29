@@ -99,8 +99,12 @@ const colorCache = new Map();
 const col = hex => { let c = colorCache.get(hex); if (!c) { c = new THREE.Color(hex); colorCache.set(hex, c); } return c; };
 function lerpHex(key, a, b, t, out) { return out.copy(col(a[key])).lerp(col(b[key]), t); }
 
+/** A stretch of coast somebody else draws (Story Mode's afternoon, features/fivemin/coast.js): on = it's all coast, shore(s) = where its water begins, biome, water = the material of its sea,
+ *  which then has the wet sand and the foam in it. Off (always, in the regular game) nothing here is any different. Set it before the road is built. */
+export const own = { on: false, shore: null, biome: null, water: null, wide: 420, wet: 3.6 };
 /** Palette blend at road position s: {a, b, t}. */
 export function paletteAt(s) {
+    if (own.on) return { a: PAL.coast, b: PAL.coast, t: 0, key: "coast" };
     const bs = boundaries();
     let key = "fall";
     for (const b of bs) {
@@ -207,6 +211,7 @@ function makeGroundBlend(world) {
     gm.needsUpdate = true;
 }
 function sandAt(s) {
+    if (own.on) return { sand: 1, desert: 0 };
     // coast: beach sand fades in after the pool-town stop and out after the beach; desert sand from the desert on
     const m = layoutMult();
     const c0 = stopS(1, m) + 100, c1 = stopS(2, m) + 100, d0 = stopS(3, m) + 100;
@@ -313,7 +318,7 @@ on("boot", () => {
     };
     Object.assign(DEFAULT_TRAFFIC, { ours: ctx.traffic.config.ours, oncoming: ctx.traffic.config.oncoming });
     w.biomeAt = s => {
-        syncReserves();
+        syncReserves(); if (own.on && own.biome) return own.biome;
         const b = BIOMES[regionAt(s).key] || BIOMES.fall;
         // a house model that hasn't loaded yet (slow network) → plain houses for that chunk
         return models[b.houseModel] ? b : (b._fallback || (b._fallback = Object.assign({}, b, { houseModel: "house" })));
@@ -430,6 +435,7 @@ function dryPlaces() {
 }
 /** The shore with every place's dry land (≥ the plain shore). */
 function shoreDry(s, places) {
+    if (own.on) return own.shore(s);
     let sh = shoreAt(s);
     for (const p of places) {
         const out = s < p.s0 ? p.s0 - s : s > p.s1 ? s - p.s1 : 0;
@@ -441,6 +447,7 @@ function shoreDry(s, places) {
 /** Where the coast's water begins at `s`, metres right of the middle. */
 export const shoreFor = s => { const [a, b] = coastRange(); return s < a || s > b ? 999 : shoreDry(s, dryPlaces()); };
 function coastRange() {
+    if (own.on) return [-1e9, 1e9];
     const m = layoutMult();
     return [stopS(1, m) + 120, stopS(2, m) + 820];
 }
@@ -796,6 +803,7 @@ on("chunk:build", ({ chunk, world, rnd, s0, s1 }) => {
     }
     if (!lapWorld()) for (const sg of tripSigns()) if (sg.s >= s0 && sg.s < s1) chunk.sign(world, sg);
 
+    if (own.on) { chunk.seaDry = []; const sea = chunk.addMesh(band(road, s0, s1, s => own.shore(s) - own.wet, s => own.shore(s) + own.wide, 0.035, 10, 5), own.water); sea.receiveShadow = false; return; }
     const mid = (s0 + s1) / 2, reg = regionAt(mid, m).key;
     // the coast: wet sand, foam and the ocean on the right
     const [c0, c1] = coastRange();

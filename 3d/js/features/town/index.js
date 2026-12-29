@@ -347,6 +347,8 @@ function home() {
 /** Per frame on the highway: build what's coming, cull what stands, drop what's behind — and drive in. */
 function tendAttached(dt) {
     const s = hwS();
+    // (ctx.town.wait: nobody turns off on this drive — Story Mode's afternoon — so no town is put up at the end of it)
+    if (ctx.town.wait && !S.att) { for (const en of [...S.built]) dropBuilt(en); return; }
     for (const e of X.exits) if (e.s - s < BUILD_FROM && s - e.s < ACC1) planBuilds(e);
     // (a town someone is prebuilding — the home town on the title, a warp's target — isn't dropped for being far off)
     const now = performance.now();
@@ -1114,6 +1116,7 @@ function snapTo(h, roadH) {
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.town = {
+    wait: false,
     get active() { return S.active; },
     get id() { return S.def ? S.def.id : null; },
     get name() { return S.def ? S.def.name : null; },

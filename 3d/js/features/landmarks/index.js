@@ -19,6 +19,7 @@ import { bigThing } from "../../core/bigthings.js";
 
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("landmarks") : null;
 export const ON = SWITCH && Q !== "0";
+const SKIP = new Set();        // marks somebody wants gone for now (Story Mode's afternoon: no wood, no viaduct)
 const LIVE = new Map();        // mark id → { mark, base (this lap's metre 0), group, … }
 const S = { t: 0, inTunnel: 0, scrapeT: 0, said: new Map(), was: null, trainT: 0, wall: 0 };
 const low = () => !!(ctx.gfx && ctx.gfx.tier === "low");
@@ -55,7 +56,7 @@ on("chunk:build", ({ chunk, world }) => {
         }
         // a pier / a trunk / a plinth
         for (const id of ["viaduct", "wood", "pickle", "pot", "bagel", "drivein", "lighthouse"]) {
-            const m = markOf(id), s0 = base + m.at, s1 = base + m.to;
+            if (SKIP.has(id)) continue; const m = markOf(id), s0 = base + m.at, s1 = base + m.to;
             if (s1 + 20 < chunk.s0 || s0 - 20 > chunk.s1) continue;
             for (const [s, d, r] of solidOf(m, base)) put(s, d, r, id === "wood" ? "tree" : "wall");
         }
@@ -120,6 +121,7 @@ function stream(s) {
     if (!shown()) { for (const id of [...LIVE.keys()]) drop(id); return; }
     let made = false;
     for (const m of MARKS) {
+        if (SKIP.has(m.id)) { drop(m.id); continue; }
         const [g, base] = gapTo(m, s), L = LIVE.get(m.id), far = NEAR.build * (low() ? 0.75 : 1);
         if (L && (Math.abs(g) > far + 60 || L.base !== base)) drop(m.id);
         if (!LIVE.has(m.id) && !made && Math.abs(g) < far) { build(m, base); made = true; }      // (one a look: never two in a frame)
@@ -230,7 +232,7 @@ function talk(x) {
 on("state", ({ to }) => { if (to === "title" && S.inTunnel) setIn(0); });
 
 ctx.landmarks = {
-    get on() { return ON; },
+    get on() { return ON; }, skip: SKIP,
     marks: MARKS, depth,
     /** Is a road spot between a tunnel's / a bridge's walls? (no roadside there) */
     walled(s) { const x = lapS(s); return ON && BANDS.some(m => x > m.at - 4 && x < m.to + 4); },
