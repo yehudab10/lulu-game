@@ -17,14 +17,14 @@ import { facts } from "./state.js";
 import * as talk from "./talk.js";
 import { gather, need as benchNeed } from "./ringbench.js";
 import { lamps } from "./lamps.js";
-import { wx, wz, wH } from "../town/plan.js";
+import { wx, wz, wH, toLocal } from "../town/plan.js";
 import { Crowd } from "./ringfolk.js";
 import { Line, GROUPS, onlookers, need as people } from "./ringline.js";
 import { Thread, ground, posts, WAY, S, M, LONG, wayAt, along, BOARDS, BUS, GATES, CAR, STREET, LAMP, cl, lerp, ease } from "./ringway.js";
 import { wedding, gates } from "./ringset.js";
 import { parked } from "./ringroom.js";
 import * as COAT from "./coat.js";
-import { wash } from "./ringwash.js";
+import { wash, INSIDE } from "./ringwash.js";
 import * as MUSIC from "./ringmusic.js";
 import { A as TUNE, notes, hz, BEAT } from "./tune.js";
 const V3 = THREE.Vector3, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r), PI = Math.PI, SCALE = notes(TUNE).map(n => n[1]);
@@ -56,7 +56,7 @@ export function make(W, o = {}) {
     N.hemi = ctx.scene.children.find(q => q.isHemisphereLight); N.pics = 0; const lt = N.lamps.light; N.light0 = [lt.position.clone(), lt.color.clone(), lt.intensity, lt.distance, lt.decay];
     // (a halo is a dot of so many pixels: through a long lens it has to grow with everything else. While one looks up the mall the whole row shines through the leaves, not only the white one)
     for (const q of [N.lamps.g, N.lamps.white]) { const m = q.children.find(c => c.isPoints), size = m.material.size, was = m.onBeforeRender; m.onBeforeRender = (r_, s_, cam) => { const far = Math.min(3.4, 0.5 / Math.tan(cam.fov * PI / 360)), k = q === N?.lamps.white ? far : Math.min(1.15, far); if (q === N?.lamps.white) { was.call(m, r_, s_, cam); m.material.size *= k; } else { m.material.size = size * k; m.material.depthTest = !(N && N.view && N.view.name === "mall"); } }; }
-    place(o.at || 0); T.guest = { tick, look, controls, dispose }; ctx.atmos.headlights(0); glass(T.town.root, root);
+    place(o.at || 0); T.guest = { tick, look, controls, dispose }; ctx.atmos.headlights(0); glass(T.town.root, root); N.before = ctx.scene.onBeforeRender; ctx.scene.onBeforeRender = (r, s_, c_, to) => { if (to) SIZE.value.set(to.width, to.height); else r.getDrawingBufferSize(SIZE.value); };
     { const c = N.car0 = parked(!withher()); c.position.set(CAR.x, STREET, CAR.z); c.rotation.y = -PI / 2; root.add(c); after(c); }
     input.stick2d = true; document.body.classList.add("lulu-interior"); N.band.at("street"); return p;
 }
@@ -240,16 +240,22 @@ function swing(p, to, q, v) {
     _e.set(p.x + Math.sin(a) * r, lerp(A[2], B[2], q) + 0.5 * Math.sin(PI * q), p.z + Math.cos(a) * r); _l.set(_e.x + Math.sin(y) * m, _e.y + Math.tan(pi) * m, _e.z + Math.cos(y) * m);
 }
 /** NOTHING BEFORE THE LENS: a street lamp, a sign, a branch that's nearer to it than she is isn't drawn (as if one had stepped round it); at the edge of that it comes and goes in dots. The ground stays. The town's own materials learn it once; everywhere else NEAR is 0. */
-const NEAR = { value: 0 }, RAY = { value: new THREE.Vector4() }, UPY = { value: 0 }, SIZE = { value: new THREE.Vector2(1, 1) }, known = new WeakSet();
+const NEAR = { value: 0 }, FLOOR = { value: 1 }, RAY = { value: new THREE.Matrix3() }, FROM = { value: new V3() }, ROOM = { value: new THREE.Vector4(...INSIDE) }, SHOP = { value: 0 }, SIZE = { value: new THREE.Vector2(1, 1) }, known = new WeakSet();
 function glass(town, mine) {
+    const theirs = new Set(), all = (o, f) => { if (f(o) === false) return; for (const c of o.children) all(c, f); }, mat = o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) theirs.add(m); }; all(ctx.scene, o => o === town ? false : mat(o)); mine.traverse(mat); for (const d of N.line.start) if (d.folk) d.folk.obj.traverse(mat);          // (whatever somebody in the line also wears stays as it is)
     town.traverse(o => { let q = o; while (q) { if (q === mine) return; q = q.parent; } if (!(o.isMesh || o.isPoints)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-        if (!m || known.has(m) || m.isShadowMaterial) continue; known.add(m); const was = m.onBeforeCompile, key = m.customProgramCacheKey, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey"), k0 = own ? null : String(was);
-        m.onBeforeCompile = function (s, r) { was.call(this, s, r); Object.assign(s.uniforms, { rgNear: NEAR, rgRay: RAY, rgUp: UPY, rgSize: SIZE }); s.fragmentShader = s.fragmentShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, `uniform float rgNear, rgUp; uniform vec4 rgRay; uniform vec2 rgSize;
-void main() { if (rgNear > 0.0) { float rgD = 1.0 / gl_FragCoord.w; if (rgD < rgNear) { vec2 rgP = gl_FragCoord.xy / rgSize * 2.0 - 1.0; float rgY = rgUp + rgD * (rgP.x * rgRay.x + rgP.y * rgRay.y + rgRay.z); if (rgY > rgRay.w && smoothstep(rgNear, rgNear * 0.8, rgD) > fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453)) discard; } }`); };
+        if (!m || known.has(m) || theirs.has(m) || m.isShadowMaterial) continue; known.add(m); const was = m.onBeforeCompile, key = m.customProgramCacheKey, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey"), k0 = own ? null : String(was);
+        m.onBeforeCompile = function (s, r) { was.call(this, s, r); Object.assign(s.uniforms, { rgNear: NEAR, rgRay: RAY, rgFrom: FROM, rgRoom: ROOM, rgIn: SHOP, rgFloor: FLOOR, rgSize: SIZE }); s.fragmentShader = s.fragmentShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, `uniform float rgNear, rgIn, rgFloor; uniform vec3 rgFrom; uniform mat3 rgRay; uniform vec4 rgRoom; uniform vec2 rgSize;
+void main() { if (rgNear > 0.0 || rgIn > 0.0) { float rgD = 1.0 / gl_FragCoord.w; vec3 rgP = rgFrom + rgD * (rgRay * vec3(gl_FragCoord.xy / rgSize * 2.0 - 1.0, 1.0)); if (rgIn > 0.0 && rgP.y > 0.12 && rgP.y < 3.05 && rgP.x > rgRoom.x && rgP.x < rgRoom.z && rgP.z > rgRoom.y && rgP.z < rgRoom.w) discard; if (rgD < rgNear && rgP.y > rgFloor && smoothstep(rgNear, rgNear * 0.8, rgD) > fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453)) discard; }`); };
         m.customProgramCacheKey = function () { return (own ? key.call(this) : k0) + "|rgnear"; }; m.needsUpdate = true;
     } });
 }
-function lens(cam) { const e = cam.matrixWorld.elements, t = Math.tan(cam.fov * PI / 360), r = ctx.renderer; r.getDrawingBufferSize(SIZE.value); RAY.value.set(e[1] * t * cam.aspect, e[5] * t, -e[9], Math.max(0.45, N.p.y + 0.35)); UPY.value = e[13]; world(N.p.x, N.p.y + 0.9, N.p.z, _t).sub(cam.position); const d = -(_t.x * e[8] + _t.y * e[9] + _t.z * e[10]); NEAR.value = N.car || d < 2 ? 0 : Math.min(9, d * 0.78); }
+function lens(cam) { const e = cam.matrixWorld.elements, t = Math.tan(cam.fov * PI / 360); const a = t * cam.aspect, o = toLocal(e[12], e[14]), ox = o.x, oz = o.z, L3 = (i, k) => { const q = toLocal(e[12] + e[i] * k, e[14] + e[i + 2] * k); return [q.x - ox, e[i + 1] * k, q.z - oz]; }, A = L3(0, a), B = L3(4, t), C = L3(8, -1); RAY.value.set(A[0], B[0], C[0], A[1], B[1], C[1], A[2], B[2], C[2]); FROM.value.set(ox, e[13], oz);          // (in the town's own metres)
+    FLOOR.value = Math.max(0.45, N.p.y + 0.35);
+    // (the laundromat: what the town's own house has in there, walls and all, isn't there while she goes through)
+    SHOP.value = N.roofs && !N.far && !N.gone && N.p.y < 1 && Math.abs(N.p.x + 186) < 9 && N.p.z < -62 ? 1 : 0;
+    world(N.p.x, N.p.y + 0.9, N.p.z, _t).sub(cam.position); const d = -(_t.x * e[8] + _t.y * e[9] + _t.z * e[10]); const shop = N.roofs && !N.far && !N.gone && N.p.y < 1 && Math.abs(N.p.x + 186) < 11; N.clear = N.snap || N.clear == null ? 1 : lerp(N.clear, shop ? 0 : 1, 0.12); if (N.clear < 0.04) { NEAR.value = 0; return; }          // (not at the laundromat: there one looks in through the front)
+    NEAR.value = N.car || d < 2 ? 0 : N.clear * Math.min(9.5, d * 0.97); }
 /** Bulbs, shop windows, four hundred people: the night over this street is warm, and the one real light goes along with her. Up the mall it's blue again, and the light is at the bench. */
 function lights(dt) {
     const p = N.p, k = N.warm = N.snap || N.warm == null ? 1 : lerp(N.warm, p.x < -216 && p.y < 2 ? (N.gone ? 0.5 * cl((82 - p.z) / 25) : 0.55) : 1, tau(dt, 1.2)), l = N.lamps.light, h = N.hemi; if (h && ++N.pics === 3) N.hemi0 = [h.color.clone(), h.groundColor.clone(), h.intensity]; if (h && N.hemi0) { h.color.copy(N.hemi0[0]).lerp(WARM, 0.62 * k); h.groundColor.copy(N.hemi0[1]).lerp(WARMG, 0.7 * k); h.intensity = N.hemi0[2] * (1 + 0.55 * k); }
@@ -271,7 +277,7 @@ const SHOT = {
 /** Whoever takes over at the bench gets everybody, where they are just now (ringbench.js). */
 export const over = () => ({ mirel: N.mir ? { folk: N.mir.f, x: N.mir.x, y: N.mir.y, z: N.mir.z, h: N.mir.h } : null, W: N.W, root: N.root, women: N.women, folk: Object.fromEntries(N.line.start.filter(d => d.folk).map(d => [d.name, d.folk])), lulu: N.L, line: N.line.list(), band: N.band, tier: ctx.gfx && ctx.gfx.tier });
 function dispose() {
-    const n = N; N = null; if (!n) return; if (n.bench && n.bench.dispose) n.bench.dispose(); MUSIC.leave(); n.band.men(0); BUS.there = false; if (n.hemi0) { n.hemi.color.copy(n.hemi0[0]); n.hemi.groundColor.copy(n.hemi0[1]); n.hemi.intensity = n.hemi0[2]; } n.line.dispose(); n.women.dispose(); n.lads.dispose(); n.wash.free(); n.set.free(); n.gates.free(); NEAR.value = 0; n.lamps.free(); n.root.removeFromParent(); input.stick2d = false; document.body.classList.remove("lulu-interior"); ctx.car.obj.visible = true; ctx.car.showDriver(true);
+    const n = N; N = null; if (!n) return; if (n.bench && n.bench.dispose) n.bench.dispose(); MUSIC.leave(); n.band.men(0); BUS.there = false; if (n.hemi0) { n.hemi.color.copy(n.hemi0[0]); n.hemi.groundColor.copy(n.hemi0[1]); n.hemi.intensity = n.hemi0[2]; } n.line.dispose(); n.women.dispose(); n.lads.dispose(); n.wash.free(); n.set.free(); n.gates.free(); NEAR.value = SHOP.value = 0; if (n.before) ctx.scene.onBeforeRender = n.before; n.lamps.free(); n.root.removeFromParent(); input.stick2d = false; document.body.classList.remove("lulu-interior"); ctx.car.obj.visible = true; ctx.car.showDriver(true);
 }
 addTouchButton({ id: "rgHop", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!N && !N.bench });
 export const look_ = dt => look(dt, ctx.camera);
