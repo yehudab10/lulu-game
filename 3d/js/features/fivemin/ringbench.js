@@ -71,7 +71,7 @@ const film = on => { document.body.classList.toggle("sm-film", on); const tc = d
 // ── every frame ──
 const after = (t, fn) => N.later.push({ t, fn }), wait = t => new Promise(r => after(t, r)), shot = (n, sec = 0) => B.aim(N, n, sec);
 let tick = function (dt) {
-    const n = N, says = talk.speaking(); n.t += dt; for (const q of [...n.later]) if ((q.t -= dt) <= 0) { n.later.splice(n.later.indexOf(q), 1); q.fn(); if (N !== n) return; }
+    const n = N, says = talk.speaking(); n.t += dt; if (n.t < 0.5) for (const f of [n.L, ...n.names]) f.hand = f.hand2 = null; for (const q of [...n.later]) if ((q.t -= dt) <= 0) { n.later.splice(n.later.indexOf(q), 1); q.fn(); if (N !== n) return; }
     if (n.goes) n.away = cl(n.away + dt / 26); n.band.away && n.band.away(ease(n.away)); if (n.away >= 1 && !n.quiet_) { n.quiet_ = true; n.band.stop(1.5); } if (!n.quiet_) n.band.update(dt);
     for (const d of n.d) { if (d.out || !d.way) continue; if (d.wait > 0) { d.wait -= dt; continue; } const w = d.way[0], dx = w[0] - d.x, dz = w[1] - d.z, l = Math.hypot(dx, dz), last = d.way.length === 1 && !d.gone, v = last ? Math.min(d.v, 0.5 + l * 2.6) : d.v, s = Math.min(l, v * dt); if (l > 1e-3) { d.x += dx / l * s; d.z += dz / l * s; d.h += wrap(Math.atan2(dx, dz) - d.h) * tau(dt, 7); } d.now = v; if (l < (last ? 0.06 : 0.7)) { d.way.shift(); if (!d.way.length) { d.way = null; d.now = 0; if (d.gone) d.out = true; else d.on = true; } } }
     if (n.dance) dancing(dt); const M = n.M; if (n.phase === "car") M.update(dt, { sit: true, talk: says === "mirel" }); else M.update(dt, { walk: n.dance ? 0 : B.walk(M, dt), talk: says === "mirel" });
