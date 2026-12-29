@@ -10,8 +10,10 @@ import { ensureModels } from "../../models.js";
 import { shared } from "../../core/save.js";
 import * as P from "./props.js";
 import { tower, enterTower, down } from "./tower.js";
+import * as X from "./sound.js";
 import { makeRoad, GUST } from "./nightroad.js";
 import * as day from "./day.js";
+import * as coast from "./coast.js";
 import * as night from "./night.js";
 import * as garage from "./garage.js";
 import * as dish from "./dish.js";
@@ -114,9 +116,12 @@ const cast = async () => { const h = shared.get().luluHairStyle; await ensureMod
 /** Scenes that bring a place of their own: from: { set: … } (night.js has several). */
 const SETS = { garage, dish };
 /** A beat out of nothing: where, which sky, who and what. */
+/** Which sounds are fetched while she is where: the place itself and the one after it; everything else is let go. */
+const HEARD = { day: ["day", "home"], home: ["home", "road"], road: ["road", "tower"], rope: ["tower", "lamp"], lamp: ["lamp", "road"] };
+export function fetchSounds(at) { for (const k in X.NEEDS) if (HEARD[at].includes(k)) X.load(k); else X.free(k); }
 export async function setup(f) {
-    const mine = W.run; await cast(); if (f.set) await (SETS[f.set] || night).need(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
-    clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f;
+    const mine = W.run; fetchSounds(f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp"); if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); await cast(); if (f.set) await (SETS[f.set] || night).need(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
+    clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
     sky(W.night); W.stop = W.saw185 = W.saw95 = 0; if (W.night && !f.tower && !f.set) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" ? "none" : f.mirel || "none", f.mirelAt || {});
     if (f.tower) enterTower(f.tower, W); if (f.set) (SETS[f.set] || night).enter(f.set);
@@ -147,15 +152,15 @@ export const ACT = {
     getin: () => new Promise(res => {
         const c = ctx.car, m = W.mirel.obj, side = -1, door = besideCar(1.55 * side), fx = Math.sin(c.h), fz = Math.cos(c.h), here = (m.position.x - c.pos.x) * -Math.cos(c.h) + (m.position.z - c.pos.z) * Math.sin(c.h);
         W.hold = true; W.path = here * side > 0 ? [door] : [besideCar(-1.7 * side).add(_v.set(-fx * 3.3, 0, -fz * 3.3)), besideCar(1.7 * side).add(_v.set(-fx * 3.3, 0, -fz * 3.3)), door]; if (far(m.position, door) > 14) { const q = W.path[0]; m.position.set(q.x + fx * 6, 0.03, q.z + fz * 6); }
-        W.mode = "path"; W.then = () => { A.sfxCarDoor("open"); W.mirel.act("bow"); setTimeout(() => { mirelTo("car"); A.sfxCarDoor("shut"); c.jolt && c.jolt(0, 0.4); W.hold = false; facts().mirel = "car"; res(); }, ctx.TEST ? 0 : 500); };
+        W.mode = "path"; W.then = () => { if (W.road) W.road.sound.door(true); W.mirel.act("bow"); setTimeout(() => { mirelTo("car"); if (W.road) W.road.sound.door(false); c.jolt && c.jolt(0, 0.4); W.hold = false; facts().mirel = "car"; res(); }, ctx.TEST ? 0 : 500); };
     }),
     aboard: () => down.aboard(),
     sweater: () => { const m = W.mirel; if (!m.sweater) { m.sweater = P.box(0.36, 0.09, 0.3, "#5f8f7a", 0, 0.74, 0.25); m.obj.add(m.sweater); } m.act("look"); },
-    wipe: () => { W.wipe = 2; }, laugh: () => { if (W.mirel) W.mirel.act("laugh"); },
+    wipe: () => { W.wipe = 2; if (W.road) W.road.sound.wipe(); }, laugh: () => { if (W.mirel) W.mirel.act("laugh"); },
     /** Black, and then the rope. */
     climb: () => down.climb(),
     /** She stops at the light: out of the car. */
-    yard: async () => { if (down.yard) return; W.hold = true; await fade(1, 0.6); loadOff(); mirelTo("none"); W.hold = false; for (const g of [...W.things]) drop(g.userData.sm); roadOff(); enterTower("yard", W); fade(0, 0.9); },
+    yard: async () => { if (down.yard) return; W.hold = true; await fade(1, 0.6); loadOff(); mirelTo("none"); W.hold = false; for (const g of [...W.things]) drop(g.userData.sm); roadOff(); fetchSounds("rope"); enterTower("yard", W); fade(0, 0.9); },
     arm: () => { W.armUp = 5; }, lookdown: () => { if (W.mirel) W.mirel.act("look"); }, lookaway: () => { if (W.mirel) W.mirel.act("look"); },
     comes: () => down.comes(), turn: () => down.turn(),
     white: () => fade(1, 2.2, "#fff8e4"), clearload: () => loadOff(),
@@ -163,5 +168,5 @@ export const ACT = {
 };
 export const act = (n, a) => { const f = ACT[n]; if (!f) throw new Error("no act " + n); return f(...a); };
 
-talk.setBusy(() => ctx.state === "playing" && ctx.car && (Math.abs(ctx.car.latAcc || 0) > 7.5 || (ctx.car.slip || 0) > 0.45 || W.hold));
+talk.setBusy(() => tower.loud || ctx.state === "playing" && ctx.car && (Math.abs(ctx.car.latAcc || 0) > 7.5 || (ctx.car.slip || 0) > 0.45 || W.hold));
 export function over() { }

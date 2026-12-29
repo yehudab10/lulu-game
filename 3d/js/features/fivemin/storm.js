@@ -6,7 +6,7 @@ import { gfx } from "../../core/quality.js";
 import { ctx } from "../../core/ctx.js";
 import { cloneWithColors, models } from "../../models.js";
 import { SKINS } from "../../car.js";
-import { synth } from "../interiors/fx.js";
+import * as X from "./sound.js";
 import * as P from "./props.js";
 
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
@@ -186,9 +186,9 @@ void main(){vec3 c;float a=1.;if(kd<.5){c=vec3(.012,.018,.032)+uFlash*vec3(.04,.
     const cut = { value: new THREE.Vector3() }, open = m => { m.onBeforeCompile = s => { s.uniforms.uCut = cut; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vCut;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvCut=position;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCut;uniform vec3 uCut;").replace("void main() {", "void main() {\nif(uCut.z>.5&&dot(vCut.xz,uCut.xy)>-.55)discard;"); }; };
     P.weld(set, [cage], top, open); P.weld(set, [set.scene], [...top, car, mirel.obj, beam, wave, rocks, cage, van]);
     const S = {
-        set, U, WIN, top, room, car, heads, mirel, beam, spot, lantern, wave, wind: 0, windZ: 0, fl: 0, flT: 0, flash: 0, t: 0, calm: 1, next: 6, dip: 0, dark: 0, her: DIM.her, sound: sound(),
+        set, U, WIN, top, room, car, heads, mirel, beam, spot, lantern, wave, wind: 0, windZ: 0, fl: 0, flT: 0, flash: 0, t: 0, calm: 1, next: 6, dip: 0, dark: 0, her: DIM.her, sound: X.storm("yard"),
         /** Lightning from (x, z)'s side; it stays light for `hold` seconds; `to`: into something. */
-        strike(x = 90 + Math.random() * 160, z = -170 - Math.random() * 90, hold = 0.35, to = null) { U.uAt.value.set(x, 90, z); bolt.make(V3(x, 190, z), to || V3(x + (Math.random() - 0.5) * 60, 0, z), to ? 0.16 : 0.8); S.fl = hold; S.flT = 0; S.into = !!to; S.next = 5 + Math.random() * 6; set.sun.position.set(x * 0.25, 46, z * 0.25); S.sound.thunder(to ? 1 : 0.35 + Math.random() * 0.4, to ? 0 : 0.3 + Math.random()); },
+        strike(x = 90 + Math.random() * 160, z = -170 - Math.random() * 90, hold = 0.35, to = null) { U.uAt.value.set(x, 90, z); bolt.make(V3(x, 190, z), to || V3(x + (Math.random() - 0.5) * 60, 0, z), to ? 0.16 : 0.8); S.fl = hold; S.flT = 0; S.into = !!to; S.next = 5 + Math.random() * 6; set.sun.position.set(x * 0.25, 46, z * 0.25); S.sound.thunder(to ? 1 : 0.35 + Math.random() * 0.4, 0, to ? 0 : Math.hypot(x, z)); },
         update(dt) {
             S.t += dt; U.uT.value = S.t; U.uCam.value.copy(set.camera.position); if ((S.next -= dt) < 0) S.strike();
             U.uFlash.value = flick(S, dt); if (bolt.mesh) bolt.mesh.visible = S.flash > 0.45;
@@ -216,19 +216,4 @@ void main(){vec3 c;float a=1.;if(kd<.5){c=vec3(.012,.018,.032)+uFlash*vec3(.04,.
         dispose() { S.sound.stop(); bolt.dispose(); set.dispose(); },
     };
     S.van(BAY.van, false); return S;
-}
-
-/** Wind, sea, thunder: noise through filters that move with the storm. */
-export function sound() {
-    let a = null, on = true; const N = {};
-    const boot = () => {
-        const s = synth(); if (!s) return null; if (a) return a; a = s.ac; const n = a.sampleRate * 3, b = N.buf = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { const r = Math.random() * 2 - 1; l = (l + 0.05 * r) / 1.05; d[i] = l * 2.6 + r * 0.12; }
-        N.out = a.createGain(); N.out.gain.value = 0; N.out.connect(s.out);
-        for (const [k, type, f, q, g] of [["howl", "bandpass", 420, 5, 0.5], ["wind", "lowpass", 900, 0.4, 0.5], ["sea", "lowpass", 170, 0.3, 0.9]]) { const c = a.createBufferSource(), F = a.createBiquadFilter(), G = a.createGain(); c.buffer = b; c.loop = true; c.playbackRate.value = k === "sea" ? 0.7 : 1; F.type = type; F.frequency.value = f; F.Q.value = q; G.gain.value = g; c.connect(F).connect(G).connect(N.out); c.start(0, Math.random() * 2); N[k] = { c, F, G }; } return a;
-    };
-    return {
-        update(S) { if (!on) return; if (!boot()) { if (a) N.out.gain.setTargetAtTime(0, a.currentTime, 0.1); return; } const t = a.currentTime, g = Math.min(1, Math.abs(S.wind) + Math.abs(S.windZ)); N.out.gain.setTargetAtTime(ctx.paused ? 0 : 0.55 * S.calm, t, 0.15); N.howl.F.frequency.setTargetAtTime(330 + g * 420 + Math.sin(S.t * 0.7) * 60, t, 0.2); N.howl.G.gain.setTargetAtTime(0.22 + g * 0.95, t, 0.2); N.wind.G.gain.setTargetAtTime(0.35 + g * 0.6, t, 0.2); N.sea.G.gain.setTargetAtTime(0.75 + Math.sin(S.t * 0.8) * 0.3, t, 0.3); },
-        thunder(v, late = 0) { if (!on || !boot()) return; const t = a.currentTime + late, c = a.createBufferSource(), F = a.createBiquadFilter(), G = a.createGain(); c.buffer = N.buf; c.playbackRate.value = 0.6; F.type = "lowpass"; F.frequency.setValueAtTime(late ? 420 : 3800, t); F.frequency.exponentialRampToValueAtTime(70, t + 2.6); G.gain.setValueAtTime(0, t); G.gain.linearRampToValueAtTime(v * 1.5, t + 0.03); G.gain.exponentialRampToValueAtTime(0.001, t + 2.9); c.connect(F).connect(G).connect(N.out); c.start(t); c.stop(t + 3); },
-        stop() { on = false; if (!a) return; N.out.gain.setTargetAtTime(0, a.currentTime, 0.15); setTimeout(() => { for (const k of ["howl", "wind", "sea"]) try { N[k].c.stop(); } catch (e) { /* stopped */ } N.out.disconnect(); }, 900); },
-    };
 }
