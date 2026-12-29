@@ -115,7 +115,7 @@ module.exports = {
       await g(`(() => { const d = ${JSON.stringify(pick)}, F = ctx.foot.debug.F, y = Math.atan2(-d.snx, -d.snz); F.pos.set(d.sx + d.snx * 2.2, 0.05, d.sz + d.snz * 2.2); F.vel.set(0, 0, 0);
         F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = y; F.camYaw = y; if (ctx.cam) { if (ctx.cam.free) ctx.cam.free.yaw = y; ctx.cam.snap(); } return true; })()`);
       await t.stick(0, -1);
-      for (let k = 0; k < 60 && !(await g(`ctx.doors.debug.D.log.some(e => e.ev === "open")`)); k++) await t.frames(4);
+      for (let k = 0; k < 60 && !(await g(`ctx.doors.debug.D.log.some(e => e.ev === "open" && e.i === ${pick.i})`)); k++) await t.frames(4);          // (HER door: a shopper next door may open one first)
       await t.stick(0, 0);
       const inLog = await g(`ctx.doors.debug.D.log.slice()`);
       t.check(`walking in at ${pick.short}'s doorway opens its door`, inLog.some(e => e.ev === "open" && (e.why === "in") && e.i === pick.i), JSON.stringify(inLog));
