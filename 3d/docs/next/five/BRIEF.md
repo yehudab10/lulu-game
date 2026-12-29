@@ -1,4 +1,4 @@
-# BACK IN FIVE MINUTES: the story mode of the open world
+# BACK IN FIVE MINUTES: Story Mode
 
 *Spoilers. The coordinator's brief, 2026-12-28/29. Feature id `fivemin`, branches `ci/five*`. Where another page disagrees with this one, this one wins.*
 
@@ -6,6 +6,12 @@
 
 - "The new story mode would need to be more integrated with the current open world. Less serious but still beautiful and plot twisty, and dark, I guess it would be single player(?) but things can carry over to the main world such as exclusive items only from story mode."
 - On this storyline: "This is actually a really good idea because it explains why the highway loops around in a circle. And it could also explain coins appearing randomly in the streets. I really like how it fixes plot holes. This would have to be done really well, and I'd have you use multiple agents to work on it. And yes, I agree with your point about you'd have to make the player forget about the girl."
+
+- **Corrected by the owner the same night, and this wins over everything else here:** "But also I want this to be a story mode. It shouldn't be in the open world thing. Like, stuff from story mode should be able to be carried over into regular mode. Maybe even vice versa. But story mode is supposed to be, single player."
+
+What that means: **Story Mode is a mode of its own, chosen on the title, single player.** It's played on the game's own map (the same Midwood, the same highway, the same driving, because the story explains exactly those), but in a copy that belongs to the story: its own time, weather, people and progress, nobody else online in it, none of the regular game's errands, calls, jobs, police or events unless the story wants them. It never starts by itself in the regular game.
+
+**What crosses over.** From the story into the regular game: the coat, the lamp, the coin cart, Hinda as a passenger, and a few changed signs once it's finished. From the regular game into the story: her look, her clothes and the car she drives. Coins and wealth don't decide anything in the story, and the story never takes anything away in the regular game.
 
 So three things decide everything: **it closes the game's plot holes** (the loop, the coins on the highway AND in the streets), **the player really forgets her**, and **it's done really well**.
 
@@ -24,11 +30,11 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 
 ## Rules
 
-- **Starts in the world, no separate mode** (golden rule "one game"), no pop-ups, no levels to reach, no list of tasks. Solo; friends can be there between chapters. About six chapters of 10 to 15 minutes.
+- **A mode of its own on the title** (the owner's word: the one exception to "one ▶ PLAY", golden rule "one game"), single player, with its own saved progress, left and picked up again at any time. No levels to reach, no list of tasks. About six chapters of 10 to 15 minutes.
 - **Funny on top, dark underneath.** Dry plain Brooklyn talk, short sentences. Never a joke about her age or her loneliness at her cost: she makes the jokes.
 - She's nobody's saint: proud, furious, funny. They aren't monsters: ordinary people who were ashamed. The player has to understand both.
 - **It must never echo real tragedies** (`3d/docs/next/DARK.md`): she's an adult who offered; no counted days on a wall, no empty chair kept, no suitcases, no list of names read out, no poster. If the paper with the signatures comes too near, change it.
-- Nothing holy as prop, joke, prize or plot device. No real-world politics, no real people. Nothing on Shabbos and Yom Tov, as everywhere in the game. No new content in Dina's mode.
+- Nothing holy as prop, joke, prize or plot device. No real-world politics, no real people. The story has its own calendar and plays on weekdays. No new content in Dina's mode.
 - **Her save is sacred:** story coins, story weather and story darkness never touch what the player owns. No repeatable free coins (golden rule 5): whatever lays coins lays the player's own.
 - What one gets is only from the story, never for sale: Hinda's 1962 coat, the lighthouse lamp for the car, the coin cart, Hinda as a passenger who criticizes.
 - **Hinda is a new person.** What is said about anybody who exists (Bubbe, Ima, the judge, Mr. 38) has to fit what the game already says.
@@ -44,4 +50,4 @@ Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in 
 | `forgetting.md` | chapter 3: how the player really forgets her | the one who writes for the player's hands |
 | `people.md` | Hinda, Bubbe, Mr. 38: who they are, and the three scenes that carry it all | the one who writes people |
 | `holes.md` | every hole the story closes, everything that contradicts it, clues to plant now | the continuity reader |
-| `engine.md` | how a chapter runs in the open world | the builder, `ci/five-engine` |
+| `engine.md` | how the mode and its chapters run | the builder, `ci/five-engine` |
