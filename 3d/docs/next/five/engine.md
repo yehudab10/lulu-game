@@ -39,6 +39,7 @@ A chapter is a list of beats. Every spoken line is in one lines file, so words c
 - **In:** her hair, look, clothes and car are *read* from the regular save each time. Nothing is written there.
 - **Out:** the story writes one small note under a third key: chapters done, things earned. In the regular game a single file (`fivemin/door.js`) knows about the story. It shows **Story Mode** on the title when the switch is on, reads the note, and gives each thing once, through the game's own ways.
 - **One purse** (the owner, 2026-12-29). The story never writes the wallet. It keeps a ledger in its note: per beat the *numbers of the coins* she picked up (`"1.1": [0, 1, 7]`), and one line per thing she chose to buy. In the story she sees wallet plus what isn't booked yet.
+  Built: `purse.js` (the ledger, key `luluStoryLedger`: pick, due, book, balance, buy) and `door.js` (the regular game's side: the button, `bring()`; what's in already is `storyBooked` in luluSaveV2, beside totalCoins and written with it). A coin that can't be written down stays on the road. Tests: `FIVE=purse`.
   - **Booking happens in one place,** `door.js` in the regular game, when it opens and when its tab comes back to the front. It's one `shared.update()`: read the save fresh, add only the coins whose numbers aren't in `booked` yet, write. `booked` lies in `luluSaveV2` beside `totalCoins`, so both go in with the same write or neither does. A coin can't pay twice, not after a replay, a reload or a crash in between.
   - **Two tabs:** only the tab that owns the save books (`ownSave()`, which the regular game has already). The story page only writes its own ledger.
   - **Save full:** `writeJSON` has to tell whether it worked. If the ledger can't be written, the coin stays on the road.
@@ -70,6 +71,7 @@ A chapter is a list of beats. Every spoken line is in one lines file, so words c
 | The player lays coins | town coins are data | small to medium |
 | Bulb on the trunk, straps, the car swings late | places on the car yes | medium |
 | The lighthouse from outside: rope, window, wave, lightning, the bulb, once round (`setpieces.md` 1 and 2) | a stage of its own (`storm.js`), built | **medium: most of chapter 1's work** |
+| The day (1.1) | the regular highway itself, km 12.2 to 18.8, in its own evening light with more gold laid over it for the draw only (`day.js` › gild); `rows.js` is the story's coins (feel, notes, sparks, the hand on the wheel), `data.js` › COINS what each is worth. A beat with `cut: true` is set up from nothing even when played on; a scene of its own plugs into stage.js as day.js does (make, tick, controls, view, dispose, COND, ACT). Built | medium, done |
 | The road that night (1.5) | the regular highway's line and car, everything round them its own (`nightroad.js`), with the storm's sky, rain, lightning and wind from `storm.js`; built | medium, done |
 | City Hall at night | hall, clerk, benches | medium |
 | Somebody walks beside Lulu through town | no | medium; fine for a block, shaky across Midwood |
