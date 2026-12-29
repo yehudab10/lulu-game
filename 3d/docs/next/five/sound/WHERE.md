@@ -1,0 +1,97 @@
+# What goes where
+
+`js/features/fivemin/sound.js` holds it all. Put in one line per place; the simple tones and noises that stand there now go out (named in brackets). `X` = `import * as X from "./sound.js"`.
+Nothing here has been heard by its maker. It was measured. If something sounds wrong to you, it is.
+
+**Fetching.** `X.load("day" | "home" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
+
+## The storm: `storm.js`, `nightroad.js`, `tower.js`
+
+| where | line |
+|---|---|
+| `storm.js` and `nightroad.js`, `sound: sound()` | `sound: X.storm("yard")` in the one, `sound: X.storm("road")` in the other. `update(S)`, `thunder(v, late)`, `stop()` are called as before; `sound()` itself can go |
+| `storm.js › strike()` | `S.sound.thunder(to ? 1 : 0.35 + Math.random() * 0.4, 0, to ? 0 : Math.hypot(x, z))`: the metres decide when it comes and how near it sounds |
+| `nightroad.js › strike()` | `S.sound.thunder(loud \|\| 0.35 + Math.random() * 0.4, 0, D, Math.sin(side))`. The road makes them farther by itself (first one: a good three seconds) |
+| `nightroad.js › update()` | before `S.sound.update(S)`: `S.v = v; S.sound.nearer(1 - clamp((D - 60) / 1500, 0, 1));` with `D` = metres to the light (it's worked out a few lines below, take that up) |
+| `nightroad.js`, the gust | nothing to call: it sees `S.gust` begin, and what one hears arrives after 1.0 s, when the wind pushes. Out: `noise(0.5…)`, `tone(70…)` |
+| `nightroad.js`, breakers | `S.sound.breaker(p, dir > 0 ? 0.6 : -0.6, sh + 6)` instead of `noise(1.1 + p…)` |
+| `stage.js`, Mirel gets in | `S.sound.door(true)` / `door(false)` instead of `A.sfxCarDoor`; `S.sound.wipe()` when a sleeve wipes the seat or the pane |
+| `tower.js › yardIn` / the rope begins / `lampIn` / `roundIn` / below | `S.sound.at("yard")` / `at("rope")` / `at("lamp")` / (`first()`, see below) / `at("ground")` |
+| `tower.js`, gust on the rope | where `T.gust = { t: 0 }` is set: `S.sound.gust(0.4)`. It takes one second to arrive, as long as `ROPE.warn` |
+
+`S.calm` now turns down only the weather, not her hands.
+
+## The rope: `tower.js`. No music
+
+`T.ears = X.rope(S.sound.M)` in `yardIn`.
+
+| where | line |
+|---|---|
+| `yard()`, a strap / the hook | `T.ears.strap()` / `T.ears.hook()` [`A.sfxPop`, `noise`, `tone(180…)`] |
+| `pull()`, a good one | `T.ears.pull(side, T.good)` [`noise(0.2…)`, both `tone`s] |
+| `pull()`, too early or the same hand | `T.ears.slip(0.3, side)` [`noise(0.1…)`] |
+| `pull()`, into the gust or on the swing | `T.ears.slip(1, side)` [`noise(0.3…)`, `tone(330…)`] |
+| `pull()`, in the dark | **out:** `tone(NOTES…)`. What's left in the wire is a sound now that follows `T.ember`, not a melody |
+| `rope()`, feet against the wall | `T.ears.kick()` [`tone(66…)`, `noise(0.13…)`] |
+| `rope()`, `gap < 0`, `v > 0.5` | `T.ears.knock(v)`: crate and glass [`tone(1350…)`, `tone(88…)`] |
+| `bird()` | `gull("in")` when `b.t` starts, `gull("sits")` at `b.sat = 1`, `gull("call")` once if the player idles by it, `gull("off")` at `b.off` [both `tone(980…)`, `noise(0.08…)`] |
+| `rope()`, `T.wave = 0` | `T.ears.wave()`: at the car after 3.1 s, gone after 8.3 s. The `S.sound.thunder(0.5)` there may stay |
+| `horn()` | seen from up there: `T.ears.horn()` instead of `A.sfxHorn` (all three at once: call it one time, at the first). In the car the game's own horn is right |
+| `rope()`, lightning into the bulb | `T.ears.lit()` [`tone(2600…)`]; the thunder comes from `strike` with `to` |
+| end of `rope()`, every frame | `T.ears.update(dt, { vx: T.vx, win: T.winK, ember: T.ember, dark: S.dark })`: creaking by how she swings, Mirel's room through the pane, the wire |
+| leaving the rope | `T.ears.end()` |
+
+## Bulb and light: `tower.js`
+
+`T.lamp = X.lamp(S.sound); T.tune = X.tune(S.sound.M)` in `lampIn`.
+
+| where | line |
+|---|---|
+| `lamp()`, `T.hands = "old"` / put down | `T.lamp.old()` [the four `tone`s] / `T.lamp.down()` [`noise(0.12…)`] |
+| `seat()` | `T.lamp.seat()` |
+| `wrestle()`, `s.depth` gets to 1 | `T.lamp.pushed()` |
+| `wrestle()`, it turns | every frame `T.lamp.turning(dt, s.turn)` instead of the `s.sq` tones |
+| `wrestle()`, a wrong try (`s.sq < 0`) | `T.lamp.wrong()` |
+| `wrestle()`, `s.turn >= 1` | `T.lamp.click()`. Please nothing else in that half second: the storm holds its breath for it |
+| `lamp()`, `T.hum = 1` | `T.lamp.lit()` [both `tone`s] |
+| `roundIn()` | `T.lamp.first()` instead of `noise` and `tone(70…)`: 3.4 s with hardly a sound in them, then the storm comes back behind the glass |
+| `round()`, every frame | `T.lamp.round(dt, T.om)` instead of the creaks: slower push, deeper and quieter |
+| `round()`, a window lights up | `T.tune.window()` instead of the two `tone(NOTES…)` |
+| `round()`, `T.end = 1` | `T.tune.her()` |
+| `round()`, `T.end = 2` | `T.lamp.motor()` [both `tone`s, `noise(0.8…)`] |
+| `round()`, `V.on = 1` | `T.lamp.van()` |
+| on the ground again | `S.sound.at("ground"); T.lamp.below()`: up there it goes round, and somebody's worn-down cog goes long, short, short |
+
+## The afternoon: `day.js`, `rows.js`
+
+`D.ears = X.day()`; the regular music off while it lasts (`A.duckMusic(0)`, back at the end), because now there's a radio in the car.
+
+| where | line |
+|---|---|
+| black picture, 2.3 s | `D.ears.update(18)` every frame and `D.ears.radio(1)` after 0.8 s: tires first, then the radio |
+| every frame | `D.ears.update(car.speed, near, side)`: `near` 0…1 how close the washing is, `side` −1…1 |
+| `rows.js › ring(c)` | `D.ears.coin(c.i, c.v)`; the whole row: `D.ears.row()` |
+| `ring` / answered / `hangup` | `D.ears.ring()` / `D.ears.talk()` / `D.ears.hangup()` (the radio goes down and comes back by itself) |
+| the end | `D.ears.stop()` |
+
+## At home (1.2 to 1.4, `ci/five-home`)
+
+`const E = X.home()`, every frame `E.update(dt)`, at the end `E.stop()`.
+
+| where | line |
+|---|---|
+| Bubbe's dish | `E.at("dish")`, `E.foil()` each time the foil is touched |
+| Lulu's room | `E.at("room")`: rain on the pane, a clock, now and then thunder a long way off; `E.window(k)` as it opens |
+| the phone in the dark | `const r = E.ring()`, picked up: `r && r.end(); E.line(true)` (Bubbe's kitchen behind Bubbe), hung up: `E.line(false)` |
+| the stairs | `E.at("stairs")`, one `E.stair(n)` a step, counted from 1. The third one creaks; `E.stair(3, true)` = she steps over it and it doesn't |
+| the kitchen | stay on `stairs`; `E.slippers()` for a step in socks |
+| out | `E.door()`, then `E.at("street")` |
+| the garage | `E.at("garage")`, `E.umbrella(true)` while it's over the crate, `E.slide()` as it goes onto the trunk, `E.strap()` twice, `E.carDoor()` |
+
+## Mirel's tune
+
+Long, short, short, six times, and a long one. It begins and ends on A flat, the lower of the horn's two notes. It's there once, when the windows of Midwood light up: each window its bit. Slower light, slower tune; quicker than one can hear it doesn't go. The notes are `X.TUNE` (MIDI, length), if somebody wants to hum it later: then it's already known.
+
+## Making them again
+
+`CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. A minute of the whole chapter as one file: `node listen.js out.mp3`.

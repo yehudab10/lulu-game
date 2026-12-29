@@ -1,0 +1,174 @@
+"""The sounds of Story Mode, chapter 1 (what each one is for: js/features/fivemin/sound.js).   python five.py outdir [name …]
+CC0 = the folder with the recordings of CREDITS.md (<number>.mp3). The rest is computed. Loops are written with .35 s of themselves before and after, and the page goes round inside."""
+import os,sys; _a=sys.argv; sys.argv=[_a[0]]; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../story/sound/make'))
+from sea import *; import sea,json
+near=room(.30,3.,3400,51,.6)[:,0]; hall=room(.65,5.,3000,52,1.0)[:,0]; shaft=room(1.7,7.,2300,53,2.2)[:,0]; yard=street(54)[:,0]; dome=room(.85,3.2,4200,55,1.2)[:,0]
+hz=lambda m: 440*2**((m-69)/12); T=lambda n: np.arange(S(n))/SR
+def nrm(x,d=0): return peak(x,d)
+def onset(i,a,b):      # where the blow is, between a and b
+    x=f(i,a,b); e=np.convolve(np.abs(x),np.ones(96)/96,'same'); j=int(np.argmax(e)); th=e[j]*.18
+    while j>0 and e[j]>th: j-=1
+    return a+j/SR
+def cut(i,a,n,lo=None,hi=None,k=1.,fi=.004,fo=.08): return fade(speed(bp(f(i),lo,hi)[S(a):S(a+n)],k),fi,fo)
+def blow(i,a,b,n,lo=None,hi=None,k=1.,fo=.12): return cut(i,max(0,onset(i,a,b)-.004),n,lo,hi,k,.002,fo)
+def noi(n,lo,hi,seed): return unit(bp(R(seed).standard_normal(S(n)),lo,hi))
+def thud(hzz,n=.3,d=26,seed=0,click=.25): t=T(n); return fade(np.sin(2*np.pi*(hzz*t+hzz*.35*(1-np.exp(-t*30))/30))*np.exp(-t*d)+click*noi(n,200,1600,seed)*np.exp(-t*90)*.3,.002,.05)
+def modes(L,n): t=T(n); return sum(g*np.sin(2*np.pi*h*t+i*1.7)*np.exp(-t*d) for i,(h,g,d) in enumerate(L))*np.minimum(1,t/.0015)
+def rec(i,a,L,lo,hi,xf=2.,win=1.2,k=.6): return unit(even(ring(bp(f(i,a,a+L+xf),lo,hi),L,xf),win,k))
+def bend(x,pts): n=len(x); u,v=zip(*pts); r=np.interp(np.arange(n)/SR,u,v); return np.interp(np.clip(np.cumsum(r)-r[0],0,n-1),np.arange(n),x)
+LU=lambda x: float(loud(x if len(x)>=S(.85) else np.r_[np.zeros(S(.4)),x,np.zeros(S(.4))]))
+# ═══ 1 · THE STORM ═══
+def rainroof(L=11.): return .85*rec(679357,30,L,130,7000)+.45*rec(535870,9,L,300,6500)+.3*rec(344460,2,L,180,4200)
+def rainground(L=12.): return .9*rec(583790,18,L,260,9000)+.55*rec(200272,8,L,300,7500)
+def rainher(L=9.): return .9*rec(330292,10,L,220,7000,k=.4)+.4*rec(484724,20,L,300,5000)      # (on a hood, on a crate: single drops, close)
+def rainglass(L=10.): return .9*rec(869851,8,L,240,6500,k=.4)+.4*rec(592345,6,L,180,3000)
+def umbrella(L=8.): return rec(330292,22,L,150,5200,k=.3)
+def windlow(L=13.): return .8*rec(876000,1,L,110,1500,win=2.5,k=.45)+.7*rec(473815,17,L,120,1600,win=2.5,k=.45)
+def howl(L=12.):      # the wind finds the railing, the rope, the keyhole. Bands of noise that wander: never in tune with each other for long, so it's no voice, no chord and no siren
+    t=np.arange(S(L))/S(L)*2*np.pi; x=np.random.default_rng(61).standard_normal(S(L)); o=np.zeros(S(L)); X=np.fft.rfft(x)
+    for j,(h,w,g) in enumerate(((330,.22,1.),(520,.20,.7),(810,.18,.4))):
+        r=R(70+j); k=[(r.uniform(.4,1),r.uniform(0,6.3)) for _ in range(4)]; path=sum(a*np.sin((n+1)*t+p) for n,(a,p) in enumerate(k)); path=path/np.abs(path).max()
+        ph=2*np.pi*np.cumsum(h*(2**(path*.22)))/SR; ph+=t/(2*np.pi)*((2*np.pi*round(ph[-1]/(2*np.pi)))-ph[-1]); E_=np.exp(-np.arange(len(X))/L/(h*w)); lo=np.fft.irfft(X*E_,S(L)); q=np.fft.irfft(np.roll(X,977*(j+1))*E_,S(L)); o+=g*(unit(lo)*np.cos(ph)+unit(q)*np.sin(ph))*dB(slow_(L,80+j,4,7.))
+    return .7*unit(o)+.7*rec(473815,4,L,300,3000,win=2.5,k=.4)
+def slow_(L,seed,k,deep): return 20*np.log10(sea.slow(L,seed,k,deep))
+def gust():      # it comes from out over the water: for one second one only hears it, then it is there (the page pushes at 1.0 s)
+    o=[]
+    for j,(i,a) in enumerate(((473815,20.),(376533,14.),(876000,4.))):
+        n=3.6; t=T(n); e=np.interp(t,[0,.25,.75,1.0,1.18,2.5,3.6],[0,.03,.22,.62,1,.55,0]); x=unit(bp(f(i,a,a+n),120,3000))[:len(t)]; x=np.pad(x,(0,len(t)-len(x))); top=unit(bp(R(90+j).standard_normal(len(t)),500,4800))*e**2.*.6; o.append(fade(x*e+top+at_(n,(thud(64,.4,11,j,.1),1.02,-9)),.05,.5))
+    return o
+def seastorm(L=14.): return .8*rec(616222,4,L,60,2600,win=3.,k=.5)+.6*rec(331225,20,L,70,3200,win=3.,k=.4)
+def breaker():      # one wave on the stones, and what runs back between them
+    o=[]
+    for a,n in((1.7,4.2),(8.7,4.),(32.0,4.4),(35.9,4.4)): x=bp(f(616596,a,a+n),60,6500); o.append(fade(unit(x)*np.interp(T(len(x)/SR),[0,.7,1.6,n],[.35,1,.8,0])+at_(len(x)/SR+.001,(thud(46,.8,6,3,.0),.75,-3))[:len(x)],.25,1.2))
+    return o
+def waveroad():      # it comes over the road, runs up to the car (3.1 s), stands, and drags back (until 8.3 s): the page's own times (tower.js › the wave)
+    n=8.6; t=T(n); a=unit(bp(f(575902,38.0,46.6),70,6000)); b=unit(bp(f(616222,36.,44.6),50,3000)); c=unit(bp(f(803187,14,22.6),350,7500)); return fade(a*np.interp(t,[0,1.0,2.3,3.1,4.2,8.6],[.05,.7,1,.7,.3,0])+.9*b*np.interp(t,[0,.8,1.8,3.2,5,8.6],[.1,.9,1,.35,.15,0])+.8*c*np.interp(t,[0,2.6,3.6,5.5,8.0,8.6],[0,.15,.55,.8,.15,0]),.2,.5)
+def crack(): return [fade(tail(bp(f(i),42,9000)[S(onset(i,a,b)-.006):][:S(n)],yard,.12,.1),.002,3.2) for i,a,b,n in((840628,.3,1.2,6.),(243614,7.,8.2,7.5),(717907,.4,1.5,6.5))]      # quite near: the tear first
+def roll(): return [fade(tail(bp(f(i),40,1500)[S(a):S(a+n)],W,.18,.4),.12,3.) for i,a,n in((567945,1.7,7.),(616992,1.,8.),(534023,.8,7.))]
+def far(): return [fade(tail(bp(f(i),38,420)[S(a):S(a+n)],W,.3,.5),.8,3.4) for i,a,n in((717845,2.,8.),(717845,21.5,8.),(572443,3.,8.))]
+def tireswet(L=8.): return .8*rec(396488,1.,L,300,7000,win=1.)+.5*rec(521766,6,L,60,700)
+def wipers():      # over, and back: 1.45 s, the rubber turns at each end
+    x=bp(f(541292),230,6500)+.5*bp(f(541292),110,230); L=2.9; r=np.zeros(S(L)); q=[onset(541292,a,a+1.0) for a in(8.4,9.6,10.8,12.0)]; lay(r,fade(x[S(q[0]-.10):S(q[0]+.75)],.05,.25),.05); lay(r,fade(speed(x[S(q[1]-.10):S(q[1]+.75)],1.08),.05,.25),.80,.75); lay(r,fade(x[S(q[2]-.10):S(q[2]+.75)],.05,.25),1.50,.95); lay(r,fade(speed(x[S(q[3]-.10):S(q[3]+.75)],1.06),.05,.25),2.25,.75); return r
+def dooropen(): return blow(563298,.8,1.5,.9,70,7000,1.,.4)
+def doorshut(): return at_(1.1,(nrm(blow(486692,7.8,8.3,.7,55,4200,1.,.4)),0,0),(nrm(cut(848306,5.65,.3,400,6000)),.03,-16))
+def wipe(): return [fade((lambda x: x*np.hanning(len(x)))(bp(f(701647,a,a+.55),500,5200)),.05,.1) for a in(4.0,9.7)]
+# ═══ 2 · THE ROPE ═══
+def pull():      # a wet hand closes on it, it takes the weight, the fibres give a little. (At their own speed: slowed down, a rope sounds like something else altogether)
+    o=[]
+    for j,(g,n) in enumerate(((20.46,.34),(14.66,.42),(15.93,.42),(17.12,.40),(18.22,.40),(19.30,.38))): h=(0,2)[j%2]; o.append(tail(fade(at_(.8,(nrm(speed(bp(f(624485,h,h+.5),180,2600)[:S(.24)],.8+.05*(j%3))*np.interp(np.arange(len(speed(bp(f(624485,h,h+.5),180,2600)[:S(.24)],.8+.05*(j%3)))),[0,300,7000],[0,1,0])),0,-9),(nrm(fade(speed(bp(f(231438,g,g+n),260,5200),.96+.03*(j%3)),.03,.16)),.07,0),(thud(92,.2,30,j,.15),.11,-8)),.004,.15),near,.12,.12))
+    return o
+def slip():
+    o=[]
+    for a in(2.2,13.2): x=speed(bp(f(394222,a,a+.55),300,5200),1.25); o.append(tail(fade(x*np.interp(np.linspace(0,1,len(x)),[0,.15,1],[.3,1,0]),.01,.12),near,.1,.1))
+    return o
+def creak(): return [tail(fade(speed(bp(f(i,a,a+n),200,4600),k),.05,.25),near,.12,.15) for i,a,n,k in((231438,18.0,1.0,.90),(677152,3.0,1.0,.92),(693244,21.0,1.1,.90),(547862,9.6,1.1,.95),(590171,1.4,1.0,.88))]
+def pulley(): return [tail(fade(speed(bp(f(820118,a,a+n),380,4600),.9),.10,.25),yard,.2,.3) for a,n in((.25,1.1),(4.3,.85),(18.7,.75))]
+def knock(): return [tail(at_(.6,(nrm(blow(i,a,b,.33,70,3600,k,.15)),0,0),(thud(h,.35,18,j,.1),0,-3),(modes(((1310,.5,14),(2480,.35,20),(3920,.2,30)),.5),.012,-17)),shaft,.10,.35) for j,(i,a,b,k,h) in enumerate(((667655,0,.1,.80,74),(667654,0,.1,.74,68),(461174,.6,.8,.78,80)))]      # crate against a tower; and the big glass on it hums for a moment
+def kick(): return [tail(at_(.7,(thud(62,.5,13,j+5,.35),0,0),(nrm(cut(401346,a,.28,120,2600,.8,.002,.15)),.0,-7),(nrm(cut(668606,b,.5,600,5200,1.,.01,.3)),.10,-17)),shaft,.12,.4) for j,(a,b) in enumerate(((3.97,8.34),(4.5,1.62)))]
+def glass():      # a fingernail on a bulb as big as a fridge: low for glass, and long
+    return [tail(modes(((q*620,1.,5.5),(q*1688,.55,8),(q*3170,.28,12),(q*4990,.12,18)),1.2),near,.15,.3) for q in(1.,1.09)]
+def hook(): return tail(at_(.8,(nrm(blow(188194,2.8,3.3,.35,300,6500,.7)),0,0),(nrm(modes(((640,1.,16),(1490,.6,20),(2730,.4,26)),.5)),.01,-8),(nrm(fade(speed(bp(f(231438,16.0,16.4),220,4200),.9),.03,.15)),.14,-3)),yard,.2,.2)
+def strap(): return [tail(at_(.7,(nrm(fade(speed(bp(f(744123,a,a+.55),200,6000),1.),.02,.2)),0,-3),(nrm(blow(848306,b,b+.3,.18,600,7000)),.36,0)),near,.1,.1) for a,b in((.45,4.7),(1.95,5.05))]
+def gullcall():      # one bird, close, with an opinion
+    return [tail(fade(bp(f(538016,a,a+n),650,7000),.02,.10),yard,.22,.3) for a,n in((13.75,.55),(14.6,1.35))]
+def gullwings(): return [fade(speed(bp(f(395242,a,a+n),190,5200),k),.05,.35) for a,n,k in((3.05,1.6,.85),(1.6,1.45,.88))]
+def gullsits(): return tail(at_(.35,(nrm(cut(637863,1.62,.05,1400,7000)),0,-4),(nrm(cut(637863,3.14,.05,1600,7000)),.055,-7),(modes(((2100,1.,60),(3350,.6,70)),.1),0,-9)),near,.1,.1)
+def herroom(L=8.):      # through the pane, two hands' width away: a clock, a kettle that has just stopped, and no storm at all
+    o=.35*rec(637570,14,L,110,900,k=.2); tick=np.zeros(S(L)); w=lambda k,g: modes(((1050*k,1.,55),(2350*k,.5,75),(410*k,.7,45)),.12)*g
+    for j in range(8): lay(tick,w(1.,1.),j*1.0); lay(tick,w(.84,.7),j*1.0+.5)
+    return .5*o+1.0*rbp(rconv(tick,near[:S(.4)])*.4+tick,150,2600)/rms(tick)*.5
+def inbulb():      # the lightning goes into it: a snap, and for two seconds it's lit in her arms: the wire sings, sinks, and is gone
+    n=2.9; t=T(n); e=np.interp(t,[0,.02,.25,2.0,2.35,2.9],[0,1,.7,.5,.1,0]); h=sum(g*np.sin(2*np.pi*120*k*t+k) for k,g in((1,.5),(2,1.),(3,.5),(4,.55),(6,.35),(8,.22),(12,.12))); s=unit(bp(f(522690,8,8+n),900,7500))*np.exp(-t*7); x=1.5*unit(h)*e*(1+.18*np.sin(2*np.pi*13*t)*np.interp(t,[0,1.2,2.4],[0,.2,1]))+1.1*s+modes(((620,1.,3.),(1688,.7,4),(3170,.4,6)),n)*.3; return fade(tail(x,near,.12,.2),.002,.4)
+def ember(L=6.):      # what's left in the wire: hardly a sound, warm, it ticks as it cools
+    o=.6*unit(rec(454067,3,L,200,2600,k=.1)); r=R(95); tk=np.zeros(S(L)); 
+    for j in range(13): lay(tk,modes(((r.uniform(2400,4200),1.,120),(r.uniform(5000,6500),.4,160)),.05),r.uniform(0,L),r.uniform(.3,1))
+    t=np.arange(S(L))/SR; return 1.0*o+.35*unit(np.sin(2*np.pi*120*t)+.5*np.sin(2*np.pi*240*t))*sea.slow(L,94,5,6.)+.7*tk/rms(tk)
+# ═══ 3 · THE LIGHT ═══
+def unscrew(): x=speed(bp(f(521127,1.05,3.35),240,6000),1.0); return tail(fade(at_(1.75,(nrm(x[:S(1.3)]),0,0),(nrm(modes(((520,1.,20),(1410,.6,26)),.25)),1.32,-10)),.01,.2),dome,.16,.3)
+def olddown(): return tail(at_(.8,(nrm(modes(((560,1.,16),(1522,.5,22),(2860,.25,28)),.6)),0,-4),(thud(110,.25,24,7,.3),0,-1),(nrm(cut(637863,6.88,.08,500,5000)),.09,-12)),dome,.16,.3)
+def seated(): return tail(at_(.7,(thud(84,.4,18,8,.3),0,0),(nrm(blow(188194,1.2,1.7,.25,250,5000,.7)),.02,-6),(nrm(modes(((620,1.,9),(1688,.5,12)),.6)),.02,-13)),dome,.16,.3)
+def push(): return tail(at_(.45,(thud(102,.22,30,9,.2),0,0),(nrm(modes(((740,1.,30),(1980,.5,42)),.2)),0,-12)),dome,.12,.2)
+def wrong(): return [tail(fade(at_(.35,(nrm(speed(bp(f(521127,a,a+.13),500,5500),k)),0,0),(nrm(modes(((910*k,1.,42),(2210*k,.6,55)),.15)),.02,-7)),.003,.08),dome,.12,.2) for a,k in((1.36,.95),(1.68,.88),(1.96,1.02))]
+def turning(): return [tail(fade(speed(bp(f(521127,a,a+.22),280,5500),k),.01,.08),dome,.12,.15) for a,k in((1.36,.74),(1.94,.76),(2.2,.72),(2.46,.75),(2.75,.73))]
+def click():      # the one everybody waits for: two parts, metal, home; under it something that a hand feels
+    return tail(at_(1.0,(nrm(blow(637863,1.4,1.9,.16,300,9000)),0,-3),(nrm(blow(451933,1.4,1.8,.5,90,8000,1.,.3)),.045,0),(thud(72,.45,14,10,.15),.045,-3),(nrm(modes(((620,1.,6),(1688,.5,8),(3170,.2,10)),.9)),.05,-15)),dome,.22,.5)
+def lampon():      # current, then light: it swells up out of nothing and stays as a hum
+    n=3.2; t=T(n); e=np.interp(t,[0,.45,1.1,3.2],[0,.12,1,.0]); return fade(tail((unit(sum(g*np.sin(2*np.pi*60*k*t) for k,g in((1,.8),(2,1.),(3,.3),(4,.4),(6,.2))))*e+.35*modes(((620,1.,1.6),(930,.6,1.8),(1240,.4,2.2)),n)*np.interp(t,[0,.8,1.4],[0,.3,1])),dome,.2,.4),.05,.8)
+def hum(L=6.): t=np.arange(S(L))/SR; return unit(sum(g*np.sin(2*np.pi*60*k*t+k) for k,g in((2,1.),(4,.4),(6,.22),(8,.1))))*sea.slow(L,96,3,1.2)+.5*rec(454067,8,L,180,3000,k=.1)
+def turn(L=5.):      # tons of brass and glass on little wheels: the page plays it slower and faster with her push
+    a=rec(216605,15,L,160,4000,win=.5,k=.8); w=rec(232136,.3,L,160,3600,xf=.9,win=.5,k=.5); t=np.arange(S(L))/S(L)*2*np.pi; g=noise(L,[[40,-8],[75,0],[150,-4],[400,-14],[1200,-30]],97); return a+.4*w+.3*g*(1+.25*np.sin(14*t))
+def joint(): return [tail(at_(.5,(thud(h,.35,20,20+j,.3),0,0),(nrm(blow(188194,a,a+.5,.2,300,3500,.62)),.0,-9)),dome,.18,.35) for j,(h,a) in enumerate(((66,4.0),(78,5.3),(81,8.4)))]
+def motorcatch():      # it tries once, it tries again, it catches: 3.4 s, and goes over into the loop
+    n=4.6; t=T(n); a=bp(f(139663,1.6,1.6+n),45,3400); a=np.pad(unit(a),(0,8))[:len(t)]; m=np.interp(t,[0,.18,.5,.75,1.1,1.5,2.0,3.0,4.6],[0,.7,.1,.9,.25,1,.9,1,.9]); u=np.interp(t,[0,.5,.75,1.2,3.,4.6],[.5,.35,.6,.45,1.,1.]); ph=2*np.pi*np.cumsum(58*u)/SR; o=unit(np.sin(ph)+.6*np.sin(2*ph)+.35*np.sin(3*ph)+.2*np.sin(5*ph))*m
+    return fade(tail(.8*o+.55*a*m+at_(n,(nrm(blow(451933,.1,.4,.4,90,6000)),0,4),(thud(60,.5,12,30,.2),.72,4),(thud(56,.6,10,31,.2),1.45,6)),dome,.2,.05),.004,.35)
+def motor(L=4.8):      # it runs, and somewhere in it a cog has been worn down since before she was hired: long, short, short. Nobody will notice
+    t=np.arange(S(L))/SR; h=unit(np.sin(2*np.pi*58.3333*t)+.6*np.sin(2*np.pi*116.6667*t+1)+.35*np.sin(2*np.pi*175*t)+.18*np.sin(2*np.pi*291.6667*t)); o=.75*h+.45*rec(139663,5.5,L,60,2600,xf=.4,k=.2); c=np.zeros(S(L))
+    for j in range(3):
+        for u,h_,g in((0,300,1.),(.8,410,.75),(1.2,410,.75)): lay(c,modes(((h_,1.,28),(h_*2.7,.5,40),(h_*4.4,.3,60)),.2),j*1.6+u,g)
+    return o+.55*rconv(c,dome[:S(.6)])/rms(c)*.5+.35*c/rms(c)*.5
+def van():      # far down there somebody turns the key
+    x=bp(f(432637,.1,6.),70,1900); return fade(tail(unit(x)*np.interp(T(len(x)/SR),[0,.8,1.4,3,5.9],[.8,1,.8,.6,0]),yard,.3,.2),.05,1.8)
+def hornfar():      # the pink car's own two notes, from below, over water: long, short, short
+    n=3.2; o=np.zeros(S(n)); q=lambda h,t: np.sign(np.sin(2*np.pi*h*t))
+    for a,b in((0,.75),(1.0,1.2),(1.42,1.62)): t=T(b-a+.06); e=np.minimum(1,t/.02)*np.interp(t,[0,b-a,b-a+.05],[1,1,0]); i=S(a); o[i:i+len(t)]+=(q(415.3,t)+q(523.25,t))*e
+    o=bp(o,260,1500); return fade(tail(tail(o,yard,.5,.0),W,.35,.6),.004,.8)
+# ═══ MIREL'S TUNE ═══ long, short, short, six times, and one long one at the end. Its first and last note are the horn's
+TUNE=[(68,2),(70,1),(72,1),(72,2),(70,1),(68,1),(75,2),(73,1),(72,1),(70,2),(72,1),(73,1),(72,2),(68,1),(65,1),(63,2),(67,1),(70,1),(68,6)]
+def window(m,n=2.6): t=T(n); h=hz(m); r=R(int(m)); return fade((np.sin(2*np.pi*h*t)*np.exp(-t*2.1)+.28*np.sin(2*np.pi*2*h*t+.4)*np.exp(-t*3.4)+.12*np.sin(2*np.pi*3.01*h*t)*np.exp(-t*6)+.10*np.sin(2*np.pi*5.4*h*t)*np.exp(-t*16))*np.minimum(1,t/.006)*(1+.05*np.sin(2*np.pi*4.6*t))+.02*noi(n,h*1.5,h*4,int(m))*np.exp(-t*40),.002,.6)
+def windows(): return [tail(window(m),hall,.35,.5) for m in(65,72)]
+# ═══ 4 · THE AFTERNOON ═══
+def tiresdry(L=9.): return .85*rec(521766,20,L,55,1700,win=1.)+.4*rec(744443,16,L,90,2600,win=1.)
+def coin(): return [fade(_coin(h),.001,.25) for h in(415.3,830.6,1661.2)]
+def _coin(h): c=nrm(blow(402935,.7,.9,.07,2500,9800,1.,.05)); x=modes(((h,1.,7.5),(h*2.004,.55,6.),(h*2.76,.22,16),(h*5.40,.12,26)),.95); x[:len(c)]+=.22*c; return x
+def rowall():      # all eight: they ring once more, together
+    return tail(at_(1.9,*[(_coin(hz(m)),.0+j*.055,-j*1.2) for j,m in enumerate((68,72,75,80,84))]),hall,.3,.4)
+def ringcar(): return at_(2.3,*[(modes(((hz(m),1.,9),(hz(m)*3.0,.18,18),(hz(m)*2,.3,12)),.5),t,0) for t in(0,1.15) for m,t in((80,t),(87,t+.13),(84,t+.26),(87,t+.39))])
+def hangup(): return tail(at_(.4,(nrm(blow(774256,0,.2,.16,250,5000)),0,0),(modes(((880,1.,40),),.12),.09,-15)),near,.1,.05)
+def line(L=8.):      # her kitchen, through a telephone: the window's open, a clock, something on the stove
+    c=np.zeros(S(L)); x=bp(f(331370),300,3400)
+    for j in range(8): a=onset(331370,2.0+(j%5)*1.0,2.95+(j%5)*1.0); lay(c,fade(x[S(a-.01):S(a+.12)],.004,.05),j*1.)
+    return .8*rec(637570,16,L,320,3300,k=.2)+.4*noise(L,[[300,0],[1000,-3],[3400,-6]],98)+.5*c/rms(c)*.6
+def laundry(L=6.): x=bp(f(245839),110,4200); return unit(even(ring(x[S(12):S(12+L+1.5)],L,1.5),1.,.5))
+def foil(): return [fade(bp(f(846261,a,a+n),500,8500),.02,.12) for a,n in((13.2,.7),(24.4,.6),(31.0,.8))]
+def goodradio():      # a little band at the end of a tin tube, about 1962: bass, a guitar on the off-beats, brushes, a vibraphone that isn't in a hurry. 16 bars, A flat, round and round. (Not Mirel's tune.)
+    q=60/104; L=64*q; N=S(L); o=np.zeros(N); r=R(200)
+    def pl(m,n,br,g):      # a plucked string
+        p=int(SR/hz(m)); b=R(int(m*7)).standard_normal(p); b=np.convolve(np.r_[b,b],np.ones(br)/br,'same')[:p]; y=np.zeros(S(n)); y[:p]=b
+        d=np.zeros(S(n)); d[:p]=b; k=.5
+        from scipy.signal import lfilter; e=np.zeros(S(n)); e[:p]=b; return fade(unit(lfilter([1],np.r_[1,np.zeros(p-1),-.498*g,-.498*g],e)),.002,.06)
+    ch={'Ab':(44,(63,67,72)),'Fm':(41,(63,68,72)),'Bbm':(46,(61,65,68)),'Eb':(39,(61,67,70)),'Db':(49,(60,65,68)),'C7':(48,(58,64,67))}; P=['Ab','Fm','Bbm','Eb','Ab','Fm','Bbm','Eb','Db','Db','Ab','Fm','Bbm','Eb','Ab','Eb']; F={'Ab':51,'Fm':48,'Bbm':41,'Eb':46,'Db':44,'C7':43}
+    mel=[(0,75,1.5),(1.5,72,.5),(2,70,1),(3,72,1),(4,68,3),(8,70,1.5),(9.5,73,.5),(10,72,1),(11,70,1),(12,67,2.5),(16,75,1.5),(17.5,77,.5),(18,75,1),(19,72,1),(20,80,2),(22,77,1.5),(24,75,1),(25,73,1),(26,70,1.5),(27.5,68,.5),(28,70,3),(32,77,2),(34,80,1),(35,77,1),(36,77,.5),(36.5,75,.5),(37,73,2),(40,75,1.5),(41.5,72,.5),(42,68,2),(44,72,1),(45,75,1),(46,72,1.5),(48,73,1.5),(49.5,70,.5),(50,68,1),(51,65,1),(52,67,1),(53,70,1),(54,73,1.5),(56,72,1),(57,70,.5),(57.5,68,2.5)]
+    sw=lambda b: (int(b)+(.62 if b%1 else 0))*q
+    for i,c in enumerate(P):
+        b=i*4; lay(o,pl(ch[c][0],q*1.7,9,.992),sw(b),.95); lay(o,pl(F[c],q*1.7,9,.992),sw(b+2),.85)
+        for k in(1,3):
+            for j,m in enumerate(ch[c][1]): lay(o,pl(m,q*.55,4,.985),sw(b+k)+j*.009,.26)
+        for k in range(4): lay(o,fade(noi(.16,1800,6500,300+i*4+k),.02,.12),sw(b+k)-.02,.07 if k%2==0 else .16); lay(o,fade(noi(.05,3000,8000,400+k),.004,.04),sw(b+k+.5),.05)
+    for b,m,n in mel: t=T(max(1.2,n*q+.7)); h=hz(m); y=(np.sin(2*np.pi*h*t)+.35*np.sin(2*np.pi*4*h*t)*np.exp(-t*7))*np.exp(-t*1.7)*(1+.22*np.sin(2*np.pi*5.2*t))*np.minimum(1,t/.004); lay(o,fade(y,.001,.4),sw(b)+r.uniform(-.012,.012),.62)
+    o=unit(o); o=np.tanh(o*.55); o=rbp(o,230,4200)+.25*rbp(o,700,1900); return unit(o)+.035*noise(L,[[300,0],[4000,-4]],99)
+# ═══ 5 · NIGHT AT HOME ═══
+def roomnight(L=10.): return .8*rec(616830,16,L,55,900,k=.2)+.35*rec(637570,20,L,150,2500,k=.2)
+def clock(L=8.): c=np.zeros(S(L)); x=bp(f(331370),180,7000); [lay(c,fade(x[S(a-.01):S(a+.22)],.004,.1),j*1.) for j,a in enumerate(onset(331370,2.0+(j%6)*1.0,2.95+(j%6)*1.0) for j in range(8))]; return c+.02*rec(637570,20,L,150,2500)*rms(c)
+def stair(): return [tail(at_(.55,(nrm(blow(795500,a,b,.38,70,3800,.95,.18)),0,0),(thud(88,.2,28,40+j,.1),0,-7)),hall,.14,.2) for j,(a,b) in enumerate(((1.8,2.3),(4.4,4.9),(5.4,5.9),(7.0,7.5),(9.6,10.1)))]
+def thirdstair():      # everybody in that house steps over it, except when they're on the phone
+    return tail(at_(1.5,(nrm(blow(795500,2.6,3.1,.35,80,3800,.92,.18)),0,-6),(nrm(fade(speed(bp(f(677152,7.08,7.62),160,5200),.55),.03,.2)),.10,0),(nrm(fade(speed(bp(f(677152,5.1,5.5),200,5200),.70),.03,.12)),1.02,-9)),hall,.16,.35)
+def ringnight():      # on the night table: it buzzes on the wood, and then it rings, small
+    n=2.4; o=ringcar()[:S(2.3)]; b=np.zeros(S(n)); t=T(.42); z=np.sign(np.sin(2*np.pi*148*t))*np.interp(t,[0,.03,.38,.42],[0,1,1,0]); z=bp(z,120,1500)*(1+.4*noi(.42,8,40,77)); [lay(b,z,q) for q in(0,1.15)]; b[:len(o)]+=.75*o; return tail(b,near,.2,.2)
+def frontdoor(): return tail(at_(1.3,(nrm(blow(637863,4.9,5.3,.12,250,5000,.7)),0,-5),(nrm(fade(speed(bp(f(557378,3.3,4.1),180,4200),.8),.05,.2)),.16,-6)),hall,.18,.3)
+def slide(): return [tail(fade(speed(bp(f(792375,a,a+n),110,5200),1.),.04,.25),hall,.16,.2) for a,n in((.10,1.12),(1.58,1.1))]
+def slippers(): return [fade((lambda x: unit(x)*np.hanning(len(x)))(bp(f(701647,a,a+.3)[:S(.28)],200,3000)),.02,.08)+1.4*np.pad(thud(120,.15,40,60,.2),(S(.05),S(.08)))[:S(.28)] for a in(3.1,5.9,8.9)]
+# name: (what, LUFS in the file, a loop?, kbit)
+E={'rain-roof':(rainroof,-24,1,56),'rain-ground':(rainground,-24,1,56),'rain-her':(rainher,-26,1,56),'rain-glass':(rainglass,-27,1,48),'rain-umbrella':(umbrella,-26,1,48),'wind-low':(windlow,-22,1,48),'wind-howl':(howl,-26,1,48),'gust':(gust,-21,0,48),'sea-storm':(seastorm,-23,1,56),'breaker':(breaker,-21,0,48),'wave-road':(waveroad,-18,0,56),
+ 'thunder-near':(crack,-17,0,56),'thunder-roll':(roll,-19,0,48),'thunder-far':(far,-26,0,40),'tires-wet':(tireswet,-25,1,48),'wipers':(wipers,-29,1,40),'door-open':(dooropen,-24,0,40),'door-shut':(doorshut,-21,0,48),'wipe':(wipe,-30,0,40),
+ 'pull':(pull,-23,0,48),'slip':(slip,-23,0,48),'creak':(creak,-26,0,48),'pulley':(pulley,-30,0,40),'knock':(knock,-19,0,48),'kick':(kick,-18,0,48),'glass':(glass,-29,0,48),'hook':(hook,-23,0,48),'strap':(strap,-24,0,48),'gull-call':(gullcall,-23,0,48),'gull-wings':(gullwings,-26,0,40),'gull-sits':(gullsits,-30,0,40),'her-room':(herroom,-30,1,40),'in-bulb':(inbulb,-20,0,48),'ember':(ember,-33,1,40),
+ 'bulb-unscrew':(unscrew,-25,0,48),'bulb-old-down':(olddown,-24,0,40),'bulb-seat':(seated,-22,0,40),'bulb-push':(push,-23,0,40),'bulb-wrong':(wrong,-25,0,48),'bulb-turn':(turning,-25,0,48),'bulb-click':(click,-17,0,56),'lamp-on':(lampon,-27,0,48),'lamp-hum':(hum,-34,1,40),'lamp-turn':(turn,-24,1,48),'lamp-joint':(joint,-24,0,40),'motor-catch':(motorcatch,-23,0,48),'motor':(motor,-25,1,48),'van-start':(van,-29,0,40),'horn-far':(hornfar,-24,0,48),'window':(windows,-26,0,48),
+ 'tires-dry':(tiresdry,-26,1,48),'radio':(goodradio,-26,1,56),'coin':(coin,-24,0,56),'coin-row':(rowall,-25,0,56),'ring-car':(ringcar,-24,0,48),'hang-up':(hangup,-27,0,40),'line':(line,-35,1,40),'laundry':(laundry,-27,1,48),'foil':(foil,-27,0,48),
+ 'room-night':(roomnight,-37,1,40),'clock':(clock,-36,1,40),'stair':(stair,-27,0,48),'stair-third':(thirdstair,-23,0,48),'ring-night':(ringnight,-23,0,48),'front-door':(frontdoor,-25,0,40),'crate-slide':(slide,-24,0,48),'slippers':(slippers,-31,0,40)}
+if __name__=='__main__':
+    d=_a[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
+    for n in _a[2:] or list(E):
+        fn,lu,lp,kb=E[n]; X=fn(); many=isinstance(X,list); X=X if many else [X]; Q={k:v for k,v in Q.items() if v['of']!=n}
+        for i,x in enumerate(X,1):
+            k=f'{n}-{i}' if many else n; assert np.isfinite(x).all() and rms(x)>1e-6,(k,'empty'); x=x-x.mean(); x=x*dB(lu-LU(x)); p=np.abs(x).max(); x=.80*np.tanh(x/.80) if p>.5 else x; write(d,k,x,kb,lp); Q[k]=dict(of=n,secs=round(len(x)/SR,3),lufs=round(float(LU(x)),1),peak=round(float(20*np.log10(np.abs(x).max())),1),kb=round(os.path.getsize(f'{d}/{k}.mp3')/1024,1),loop=lp); print(k,*list(Q[k].values())[1:],flush=True)
+        json.dump(Q,open(tj,'w'),indent=0)
+    print('together %.0f KB, %.1f s'%(sum(v['kb'] for v in Q.values()),sum(v['secs'] for v in Q.values())))
