@@ -1,6 +1,6 @@
 """Fetches the band's single notes into the folder it's started in ($BAND). First, there:
    git clone --filter=blob:none --no-checkout --depth 1 https://github.com/sgossner/VSCO-2-CE vsco;  the same with sgossner/VCSL as vcsl;  git clone --depth 1 https://github.com/freepats/button-accordion-HN acc
-   and shoes/784295.mp3, 464125.mp3, 792076.mp3 (freesound, CREDITS.md). Then: python get.py; python measure.py"""
+   and shoes/784295.mp3, 464125.mp3, 792076.mp3, voices/880743.mp3 (freesound, CREDITS.md). Then: python get.py; python measure.py"""
 import subprocess,re,os,sys,urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 W={'vsco':{'clar':r'Woodwinds/Clarinet/susLong/.*_v[23]_','clar-st':r'Woodwinds/Clarinet/stac/.*_v[3]_','fid':r'Strings/Solo Violin/Arco Vib/.*_f\.','fid-st':r'Strings/Solo Violin/spic/.*_v2_','bass':r'Strings/Solo Contrabass/Pizz/','tpt':r'Brass/Trumpet/susvib/.*_v2_','tpt-st':r'Brass/Trumpet/stac/.*_v[34]_','tpt-s':r'Brass/Trumpet/sus/.*_v3_','tbn':r'Brass/Tenor Trombone/vib/','tbn-st':r'Brass/Tenor Trombone/stac/.*_v[34]_','tuba-st':r'Brass/Tuba/stac/.*_v2_','fall':r'Brass/OldTrombone/Fall/','vlns-st':r'Strings/Violin Section/Spic/.*_v2_','vlns':r'Strings/Violin Section/susVib/.*_v2','pic':r'Woodwinds/Piccolo/','vc-st':r'Strings/Cello Section/spic/.*_v2_','vla-st':r'Strings/Viola Section/spic/.*_v2_'},

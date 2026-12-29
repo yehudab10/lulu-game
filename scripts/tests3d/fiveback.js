@@ -20,8 +20,8 @@ module.exports = {
     }
     if (want("sent")) { await start("gold", "straight", "{ sent: 1 }"); if (await t.until(said("twice"), "sent round the block before: she's waiting on her feet", 120000)) { t.check("nothing is said again", !(await log()).includes("forgetwhat")); await t.until(`${X}.S.beat === "gold"`, "back to where the car stood", 90000); } }
     if (want("loose")) {
-      await start("spot", "straight"); if (!await t.until(`${B} && ${B}.sb === "round"`, "round the block again", 180000)) return; await t.L("(window.__put(-60, 146.75, 1.5708), 0)");
-      if (await t.until(`${X}.S.beat === "spot" && !!${D} && ${D}.t > 0.6`, "she doesn't come back: looking for a spot again", 90000)) { const p = await t.L("window.__at()"); t.check("the car stays where it is", Math.hypot(p.x + 60, p.z - 146.75) < 40, JSON.stringify(p)); const f = await g(`${F}.facts()`), l = await log(); t.check("nothing is held against her", !["with", "back"].includes(f.came) && !l.includes("twice"), JSON.stringify(f)); }
+      await start("spot", "straight"); if (!await t.until(`${B} && ${B}.sb === "round"`, "round the block again", 180000)) return; await t.L("(window.__put(60, -53.2, 1.5708), 0)");
+      if (await t.until(`${X}.S.beat === "spot" && !!${D} && ${D}.t > 0.6`, "she doesn't come back: looking for a spot again", 90000)) { const p = await t.L("window.__at()"); t.check("the car stays where it is", Math.hypot(p.x - 60, p.z + 53.2) < 40, JSON.stringify(p)); const f = await g(`${F}.facts()`), l = await log(); t.check("nothing is held against her", !["with", "back"].includes(f.came) && !l.includes("twice"), JSON.stringify(f)); }
     }
   },
 };
