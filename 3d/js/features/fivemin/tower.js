@@ -23,8 +23,9 @@ import { makeStorm, DIM, BAY, wallR } from "./storm.js";
 const TAU = Math.PI * 2, G = DIM.gallery, UP = new THREE.Vector3(0, 1, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
 /** The rope: metres a good pull is worth, how long an arm takes, where things happen (metres up). */
 export const ROPE = { from: 7.6, pull: 0.56, dark: 0.36, soon: 0.42, late: 1.25, bird: 8.5, gusts: [9.9, 14.9], wave: 13.5, swing: 16.4, top: 23.1, gust: 2.6, warn: 1.0, idle: 7 };
-/** The bulb: how long the push takes, how slowly it lets go, how long a full turn to the left takes (s), how many wrong tries before somebody calls. */
-export const BULB = { push: 0.32, give: 0.9, hold: 0.24, turn: 1.7, back: 0.16, tries: 3, idle: 26 };
+/** The bulb. push: how long leaning on it takes; tap: how far one tap goes; stay: how long it stays down by itself, give: how slowly it comes up after that; turn: how long all of it to the left takes, flick: what one small push to the left is worth; from: how little of the stick counts.
+ *  Whoever doesn't find it is called: after so many wrong tries, or so long (first), the other half of it so much later (then), and again (every). After `sure` seconds whatever she does with her hands is right. */
+export const BULB = { push: 0.3, tap: 0.6, stay: 3.4, give: 0.3, turn: 1.6, flick: 0.1, from: 0.05, tries: 2, first: 9, then: 4.5, every: 11, sure: 40 };
 /** The light: how fast one can walk it round (rad/s). */
 export const ROUND = { speed: 0.46, heavy: 1.5, idle: 30 };
 let T = null, W = null;
@@ -171,26 +172,32 @@ function lamp(dt, Pr) {
     if (!T.hands) { T.lulu.update(dt, {}); if (T.ht > 0.7) hot = [DO.old, () => { T.hands = "old"; T.ht = 0; T.lamp.old(); }]; }
     else if (T.hands === "old") { const k = clamp(T.ht / 1.3, 0, 1), e = ease(clamp((T.ht - 1.3) / 1.0, 0, 1)); T.old.rotation.y = k * 7; T.old.position.set(e * 1.5, 0.5 + k * 0.12 + Math.sin(e * Math.PI) * 0.55 - e * 0.1, -e * 1.35); T.old.rotation.z = e * 1.5; T.lulu.update(dt, {}); if (e < 0.9) { const a = T.old.position; for (const left of [true, false]) { T.lulu.hand = { x: a.x + 0.2, y: G + a.y + 0.8, z: a.z + (left ? -0.3 : 0.3), w: 1 - e, left }; T.lulu.reachOut(); } T.lulu.hand = null; } if (e >= 1) { shelve(); T.lamp.down(); T.hands = "seat"; T.ht = 0; } }
     else if (T.hands === "seat") { const k = ease(clamp((T.ht - 0.25) / 1.15, 0, 1)); T.fresh.position.set(lerp(1.15, 0, k), lerp(0.06, 0.62, k) + Math.sin(k * Math.PI) * 0.42, lerp(0.55, 0, k)); T.fresh.rotation.z = Math.sin(k * Math.PI) * -0.16; T.lulu.update(dt, {}); hug(0.9); if (k >= 1) seat(); }
-    else if (T.hands === "wrestle") { wrestle(dt); hug(0.86); }
+    else if (T.hands === "wrestle") { wrestle(dt, Pr); hug(0.86); }
     else if (T.hands === "click") { T.lulu.update(dt, {}); hug(0.86); const g = T.fresh.getObjectByName("glass").material, k = clamp((T.ht - 0.55) / 0.5, 0, 1); g.emissive.set("#fff3cf"); g.emissiveIntensity = k * 3; g.opacity = 0.5 + k * 0.5; if (T.ht > 0.5 && !T.hum) { T.hum = 1; T.lamp.lit(); facts().bulb = 1; } if (T.ht > 1.0) roundIn(); }
-    T.near = hot; H.prompt(ctx.paused ? "" : hot ? `${glyph("interact")} ${hot[0]}` : T.hands === "wrestle" && T.st.none > 6 ? moveSign() : ""); if (hot && use) { T.near = null; H.prompt(""); hot[1](); }
+    T.near = hot; H.prompt(ctx.paused ? "" : hot ? `${glyph("interact")} ${hot[0]}` : ""); if (hot && use) { T.near = null; H.prompt(""); hot[1](); }
 }
-function seat() { T.hands = "wrestle"; T.fresh.position.set(0, 0.62, 0); T.fresh.rotation.set(0, 0, 0); T.st = { depth: 0, turn: 0, pushT: 0, tries: 0, bad: 0, counted: false, t: 0, none: 0, called: 0, callT: 0, jig: 0, sq: 0 }; T.lamp.seat(); rumble(0.7, 0.5, 220, true); }
-/** PUSH, THEN LEFT. The stick is her arms: up (away from her) leans on it, left / right turns it. ✋ held leans, too. */
-function wrestle(dt) {
-    const s = T.st, x = input.moveX || 0, y = -(input.moveY || 0), B = BULB, push = y > 0.5 || !!input.interactHeld, g = T.fresh, easy = s.t > 95; s.t += dt; s.callT -= dt; s.sq -= dt; s.none = Math.abs(x) + Math.abs(y) > 0.3 || push ? 0 : s.none + dt;
-    if (push) { s.pushT += dt; if (s.pushT > B.push * 0.4) { const was = s.depth; s.depth = Math.min(1, s.depth + dt / B.push); if (was < 1 && s.depth >= 1) { T.lamp.pushed(); rumble(0.8, 0.3, 130, true); } } } else { s.pushT = 0; s.depth = Math.max(0, s.depth - dt * (x < -0.35 && s.turn > 0 ? B.hold : B.give)); }
-    const trying = Math.abs(x) > 0.42; let jig = 0;
-    if (trying && x < 0 && (s.depth > 0.4 || easy)) {
-        s.turn = Math.min(1, s.turn + dt / B.turn * (0.75 + 0.5 * Math.abs(Math.sin(s.t * 7)))); T.lamp.turning(dt, s.turn); if (s.sq < 0) { s.sq = 0.2; rumble(0.25, 0.45, 90); }
-    } else {
-        if (trying) { jig = Math.sin(s.t * 26) * 0.045 * Math.sign(x); s.bad += dt; if (s.sq < 0) { s.sq = 0.3; T.lamp.wrong(); rumble(0.1, 0.4, 70); } if (s.bad > 0.55 && !s.counted) { s.counted = true; s.tries++; } } else { s.bad = 0; s.counted = false; }
-        s.turn = Math.max(0, s.turn - dt * B.back);
-    }
-    s.jig += (jig - s.jig) * Math.min(1, dt * 22); g.position.y = 0.62 - s.depth * 0.17 - s.turn * 0.05; g.rotation.y = s.turn * 2.6 + s.jig; g.rotation.z = -x * 0.05 * (1 - s.depth); g.rotation.x = y * 0.04 * (1 - s.depth);
-    const o = T.lulu.obj; o.rotation.x = 0.06 + s.depth * 0.2; T.lulu.update(dt, { mood: s.pushT > 0 ? "strain" : "calm" }); T.wob = x;
-    if ((s.tries >= B.tries || s.t > B.idle) && s.callT <= 0 && s.turn < 0.2) { s.callT = 14; s.called++; s.tries = 0; s.t = Math.max(s.t, B.idle); talk.say("push"); }
-    if (s.turn >= 1) { T.hands = "click"; T.ht = 0; o.rotation.x = 0; s.depth = 1; g.position.y = 0.4; g.rotation.set(0, 2.6, 0); T.lamp.click(); rumble(1, 0.6, 180, true); T.clicked = true; }
+function seat() { T.hands = "wrestle"; T.fresh.position.set(0, 0.62, 0); T.fresh.rotation.set(0, 0, 0); T.st = { depth: 0, turn: 0, shown: 0, stay: 0, tries: 0, bad: 0, downs: 0, t: 0, none: 0, called: 0, callT: 0, jig: 0, sq: 0, hop: 0, edge: 0, notch: 0, spark: 0 }; T.lamp.seat(); rumble(0.7, 0.5, 220, true); }
+/** PUSH, THEN LEFT. The stick is her arms: away from her or toward her leans on it, left turns it, and slantwise is both; ✋ leans, a tap at a time or held; a finger on the picture does the same.
+ *  What's done stays done: it stays down a good while, and what's turned is turned. The wire says how far it is: dark, a spark when it's down, brighter with every notch. The wrong thing: it hops and clanks, and the wire is dark. */
+function wrestle(dt, Pr) {
+    const s = T.st, B = BULB, g = T.fresh, x = input.moveX || 0, y = input.moveY || 0, much = v => clamp((v - B.from) / (0.36 - B.from), 0, 1), dx = input.lookDX || 0, dy = Math.abs(input.lookDY || 0), tap = !!(Pr.interact || Pr.confirm); s.t += dt; s.callT -= dt; s.sq -= dt;
+    let lean = input.interactHeld ? 1 : much(Math.abs(y)), left = much(-x), right = much(x), flick = 0; const side = left > 0 ? -1 : right > 0 ? 1 : 0; if (side !== s.edge) { s.edge = side; if (side < 0) flick = B.flick; }
+    const busy = lean > 0 || side || tap || Math.abs(dx) + dy > 0.004; s.none = busy ? 0 : s.none + dt; const sure = s.t > B.sure && busy; if (sure) { lean = 1; left = Math.max(left, right, tap ? 1 : 0.6); right = 0; if (tap) flick = 0.2; }
+    // down
+    const was = s.depth; s.depth = Math.min(1, s.depth + lean * dt / B.push + (tap ? B.tap : 0) + dy * 1.3); if (s.depth >= 1) { if (was < 1) { s.downs++; s.spark = 1; T.lamp.pushed(); rumble(0.8, 0.3, 130, true); } if (lean || tap || was < 1) s.stay = B.stay; }
+    const down = s.depth > 0.35, more = left * dt / B.turn + flick + Math.max(0, -dx) * 0.55;
+    if (down && more > 0) {
+        s.turn = Math.min(1, s.turn + more); s.stay = Math.max(s.stay, B.stay * 0.6); s.bad = 0; T.lamp.turning(dt, s.turn); if (s.sq < 0) { s.sq = 0.2; rumble(0.25, 0.45, 90); } const n = Math.floor(s.turn * 6); if (n > s.notch) { s.notch = n; s.spark = 1; }
+    } else if (side) { s.bad += dt; if (s.sq < 0) { s.sq = 0.34; s.hop = 1; T.lamp.wrong(); rumble(0.1, 0.4, 70); } if (s.bad > 0.3 && !s.counted) { s.counted = true; s.tries++; } } else { s.bad = 0; s.counted = false; }
+    if ((s.stay -= dt) < 0 && !lean) s.depth = Math.max(0, s.depth - dt * (was >= 1 || s.up ? B.give : 0.55)); s.up = s.stay < 0 && s.depth < 1 && s.downs > 0;
+    // what one sees
+    s.hop = Math.max(0, s.hop - dt * 3.4); s.spark = Math.max(0, s.spark - dt * 2.2); s.shown += (s.turn - s.shown) * (1 - Math.exp(-dt * 14)); const wrong = side && s.bad > 0, jig = wrong ? Math.sin(s.t * 26) * 0.06 * side : 0; s.jig += (jig - s.jig) * Math.min(1, dt * 22);
+    g.position.y = 0.62 - s.depth * 0.17 - s.shown * 0.05 + Math.sin(s.hop * Math.PI) * 0.06 * (1 - s.depth * 0.6); g.rotation.y = s.shown * 2.6 + s.jig; g.rotation.z = -x * 0.07 * (1 - s.depth) + s.jig * 0.5; g.rotation.x = -y * 0.04 * (1 - s.depth);
+    { const k = wrong ? 0 : s.depth > 0.9 ? 0.16 + 0.84 * s.shown : 0.45 * s.shown, f = k * (0.82 + 0.18 * Math.sin(s.t * (31 - 14 * s.shown)) * Math.sin(s.t * 7.3)) + s.spark * 0.22 * (wrong ? 0 : 1); s.lit = lerp(s.lit || 0, f, 1 - Math.exp(-dt * 16)); const w = g.getObjectByName("wire").material, q = g.getObjectByName("glass").material; w.emissive.set("#ffb050"); w.emissiveIntensity = s.lit * 9; q.emissive.set("#ff9a45"); q.emissiveIntensity = s.lit * 0.75; T.lampL.intensity = 7 + s.lit * 9; }
+    const o = T.lulu.obj; o.rotation.x = 0.06 + s.depth * 0.2; T.lulu.update(dt, { mood: lean > 0 || more > 0 ? "strain" : "calm" }); T.wob = x;
+    // from down there: the one half of it, and if that wasn't enough, the other
+    if (s.callT <= 0 && s.turn < 0.95 && talk.idle()) { if (!s.called ? s.tries >= B.tries || s.t > B.first : more <= 0) { const other = s.called % 2 === 1; s.called++; other ? talk.say("thenleft") : talk.say("push"); s.callT = other ? B.every : s.downs ? 1.8 : B.then; } }
+    if (s.turn >= 1) { T.hands = "click"; T.ht = 0; o.rotation.x = 0; s.depth = 1; g.position.y = 0.4; g.rotation.set(0, 2.6, 0); T.lampL.intensity = 7; T.lamp.click(); rumble(1, 0.6, 180, true); T.clicked = true; }
 }
 // ────────────────────────────── 3 · once round ──────────────────────────────
 function roundIn() { T.phase = "round"; T.hands = "round"; T.ht = 0; T.k = 0; T.idleR = 0; T.lit = 0; T.seen = 0; T.end = 0; T.fov = T.set.camera.fov; T.S.next = 99; T.S.calm = 0.5; const g = T.fresh.getObjectByName("glass").material; g.emissive.set("#fff3cf"); g.emissiveIntensity = 3; g.opacity = 1; T.S.seat(false); for (const o of T.S.top) o.visible = false; T.S.mirel.obj.visible = true; T.lamp.first(); T.lampL.intensity = 12; T.lampL.distance = 11; T.lampL.position.set(0, 3.1, 0); }

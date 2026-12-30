@@ -14,7 +14,7 @@ export const spoken = () => Object.entries(SAY).flatMap(([id, l]) => (l[2] === "
 /** What people say in a scene without its being one of its steps (the scene's own file says it). scripts/tests3d/fivevoice.js: nobody is forgotten */
 export const ALSO = {
     nice: ["pressgas", "longway", "swimming", "notroad"], dish: ["catchit"], window: ["imawhere", "imabulb", "imarest", "frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"], street: ["frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"],
-    garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree"], alone: ["tree"], climb: ["hello", "inthere"], bulb: ["push"], round: ["around"],
+    garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree"], alone: ["tree"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
