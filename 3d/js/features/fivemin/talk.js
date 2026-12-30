@@ -27,7 +27,7 @@ export function setBusy(fn) { busyFn = fn; }
 /** While fn() is true no new line begins, however long that takes (she's off the road); only an aside() does. */
 export function setHold(fn) { holdFn = fn; }
 export function say(id, after = 0.35) {
-    let l = SAY[id]; const n = l && typeof l[1] === "function" ? num() : 0; if (l && typeof l[1] === "function") l = [l[0], l[1](n), l[2]]; if (!l) { console.error("[story] no line", id); return Promise.resolve(); }
+    let l = SAY[id]; const n = l && typeof l[1] === "function" ? num(id) : 0; if (l && typeof l[1] === "function") l = [l[0], l[1](n), l[2]]; if (!l) { console.error("[story] no line", id); return Promise.resolve(); }
     return new Promise(res => Q.push({ id, l, n, t: 0, wait: 0, on: false, after, dur: secs(l[1]), res }));
 }
 /** Said next, before whatever waits, even while the others hold. */

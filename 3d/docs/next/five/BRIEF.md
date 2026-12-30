@@ -57,7 +57,8 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 - We test the forgetting with people who know nothing. The owner knows the story, so they can judge whether it's fun, not whether one forgets.
 
 - **Her name is Mirel.** (Her first working name belongs to somebody else; it isn't used anywhere in this story.) The cake driver is Getz; Zaidy keeps Mendel.
-- **The scenes in `people.md` part 4 are final:** the kitchen, the bench, "You came BACK?", the door. Zaidy did remember, and Bubbe told him somebody had her. The horn (long, short, short) goes through the whole story.
+- **For chapter 3 the wording in `forgetting.md` counts** (2026-12-29, second round: time plan, lines with ids, the chain at the bench instead of the table for ten). In the last drive the car stays open, and the rain falls into it; nobody says a word about it.
+- **The scenes in `people.md` part 4 are final (chapter 3: see the line above):** the kitchen, the bench, "You came BACK?", the door. Zaidy did remember, and Bubbe told him somebody had her. The horn (long, short, short) goes through the whole story.
 - The three small Bubbe moments in chapter 1 are played and can't be skipped by accident: without them nobody loves her when it counts.
 - Both long holds (the earring, the cart) forgive a slip and have a "press once" setting.
 
@@ -80,7 +81,7 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 
 ## How we work
 
-Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in this folder, one writer per page:
+Chapters 1 to 3 are live (2026-12-30, behind `?storymode=1`). The owner, 2026-12-30: "It's ok keep pushing to the site until we're done with season 2": so 4 to 6 are built now, each chapter goes live as soon as it can be played through, and season 2 (`second-story.md`) follows. What the owner says about a chapter after playing it always goes first. Pages in this folder, one writer per page:
 
 | Page | What | Whose |
 |---|---|---|

@@ -4,11 +4,12 @@ import { SAY } from "./lines.js";
 // ── which recording ──
 /** What a line's words are remembered by (five-voice.py takes it from here) */
 export const mark = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-/** A line with a number in it has a recording for each: missed-0 … missed-8 */
-export const COUNTS = { missed: 8 };
-export const keyOf = (id, n = 0) => (id in COUNTS ? `${id}-${Math.min(COUNTS[id], n)}` : id);
+/** A line with a number in it has a recording for each: missed-0 … missed-8, minutesleft-40 … -57 (outside of that it's only on the strip) */
+export const COUNTS = { missed: 8, minutesleft: 57 }, FROM = { minutesleft: 40 };
+const nums = id => Array.from({ length: COUNTS[id] + 1 - (FROM[id] || 0) }, (_, i) => i + (FROM[id] || 0));
+export const keyOf = (id, n = 0) => (id in COUNTS ? `${id}-${Math.max(FROM[id] || 0, Math.min(COUNTS[id], n))}` : id);
 /** Everything that is spoken: [{ key, who, text }]. Not the moving lips. */
-export const spoken = () => Object.entries(SAY).flatMap(([id, l]) => (l[2] === "mute" ? [] : id in COUNTS ? Array.from({ length: COUNTS[id] + 1 }, (_, n) => ({ key: keyOf(id, n), id, who: l[0], text: l[1](n) })) : [{ key: id, id, who: l[0], text: l[1] }]));
+export const spoken = () => Object.entries(SAY).flatMap(([id, l]) => (l[2] === "mute" ? [] : id in COUNTS ? nums(id).map(n => ({ key: keyOf(id, n), id, who: l[0], text: l[1](n) })) : [{ key: id, id, who: l[0], text: l[1] }]));
 
 // ── which of them now: the scene she's in and the two after it ──
 /** What people say in a scene without its being one of its steps (the scene's own file says it). scripts/tests3d/fivevoice.js: nobody is forgotten */
@@ -29,4 +30,4 @@ const jumps = (s, out) => { if (Array.isArray(s)) { if (s[0] === "beat") out.add
 export const soon = (beats, i) => { const b = beats[i], to = b ? jumps(b.steps || [], new Set()) : new Set(); return [...new Set([...beats.slice(i, i + 3), ...beats.filter(q => to.has(q.id))].flatMap(linesOf))]; };
 /** Recorded plain, and somewhere else than the ear: through a door (hz: what a door lets through; vol). voice.js puts it there */
 export const PLACE = { nothome: { hz: 1100, vol: 0.9 }, inbath: { hz: 900, vol: 0.85 }, soundssame: { hz: 1800, vol: 0.6 } };
-export const keysOf = id => (id in COUNTS ? Array.from({ length: COUNTS[id] + 1 }, (_, n) => `${id}-${n}`) : [id]);
+export const keysOf = id => (id in COUNTS ? nums(id).map(n => `${id}-${n}`) : [id]);
