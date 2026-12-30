@@ -1,0 +1,975 @@
+{
+"everynightup.1evwfq9~1": {
+"ends": [
+[
+"I'm up every night.",
+[
+-6.4,
+-6.4
+],
+""
+],
+[
+"Your wheel squeaks.",
+[
+-1.7,
+-5.0
+],
+""
+]
+],
+"ipa": "aɪ m ʌ p ɛ v ɹ i n aɪ t j ɔːɹ w iː l s k w iː k s",
+"names": []
+},
+"youpushit.x9xbrf~1": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-2.7,
+-2.3
+],
+""
+],
+[
+"You push, and then—",
+[
+-0.4,
+2.9
+],
+""
+]
+],
+"ipa": "h ɪ d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n ð ɛ n",
+"names": []
+},
+"onlysaying.14b72t9~1": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+2.2,
+0.2
+],
+"climbs"
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"onlysaying.14b72t9+1~1": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-0.4,
+-3.1
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"didyouthink.1tubqcy~1": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+3.8,
+1.8
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ d i ɡ ɑː t m i",
+"names": []
+},
+"somebodygot6.1b397vq~1": {
+"ends": [
+[
+"Somebody got her.",
+[
+-0.1,
+-0.3
+],
+""
+]
+],
+"ipa": "s ʌ m b ʌ d i ɡ ɑː t h ɚ",
+"names": []
+},
+"eatwhile.1xi071~1": {
+"ends": [
+[
+"Eat.",
+[
+-9.3,
+-7.0
+],
+""
+],
+[
+"It's barley.",
+[
+-10.0,
+-5.5
+],
+""
+]
+],
+"ipa": "iː t ɪ t s b ɑːɹ l i",
+"names": []
+},
+"everynightup.1evwfq9~2": {
+"ends": [
+[
+"I'm up every night.",
+[
+-2.7,
+-4.1
+],
+""
+],
+[
+"Your wheel squeaks.",
+[
+-1.8,
+-3.0
+],
+""
+]
+],
+"ipa": "aɪ m ʌ p ɛ v ɹ i n aɪ t j ɔːɹ w iː l s k w iː k s",
+"names": []
+},
+"youpushit.x9xbrf~2": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-4.6,
+-3.8
+],
+""
+],
+[
+"You push, and then—",
+[
+6.3,
+4.2
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"onlysaying.14b72t9~2": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-2.5,
+-2.9
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"onlysaying.14b72t9+1~2": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-4.3,
+-2.9
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"didyouthink.1tubqcy~2": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+-10.9,
+-7.8
+],
+"falls"
+]
+],
+"ipa": "d ɪ dʒ j uː θ ɪ ŋ k s ʌ m b ʌ ɾ i ɡ ɑː t m i",
+"names": []
+},
+"somebodygot6.1b397vq~2": {
+"ends": [
+[
+"Somebody got her.",
+[
+-1.5,
+-1.4
+],
+""
+]
+],
+"ipa": "s ʌ m b ʌ d i ɡ ɑː ɾ ɚ",
+"names": []
+},
+"eatwhile.1xi071~2": {
+"ends": [
+[
+"Eat.",
+null,
+""
+],
+[
+"It's barley.",
+[
+-3.4,
+-2.8
+],
+""
+]
+],
+"ipa": "iː t h ɪ t s b ɑːɹ l i",
+"names": []
+},
+"everynightup.1evwfq9~3": {
+"ends": [
+[
+"I'm up every night.",
+[
+-10.7,
+-7.0
+],
+""
+],
+[
+"Your wheel squeaks.",
+[
+-3.1,
+-6.2
+],
+""
+]
+],
+"ipa": "aɪ m ʌ p ɛ v ɹ i n aɪ t j ɔːɹ w iː l s k w iː k s",
+"names": []
+},
+"youpushit.x9xbrf~3": {
+"ends": [
+[
+"It doesn't stick.",
+[
+0.8,
+0.0
+],
+""
+],
+[
+"You push, and then—",
+[
+-0.9,
+-0.8
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"onlysaying.14b72t9~3": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-1.5,
+-2.9
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"onlysaying.14b72t9+1~3": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+6.0,
+5.9
+],
+"climbs"
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"didyouthink.1tubqcy~3": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+2.4,
+2.0
+],
+""
+]
+],
+"ipa": "d ɪ d uː θ ɪ ŋ k s ʌ m b ʌ ɾ i ɡ ɑː t m i",
+"names": []
+},
+"somebodygot6.1b397vq~3": {
+"ends": [
+[
+"Somebody got her.",
+[
+3.8,
+3.1
+],
+"climbs"
+]
+],
+"ipa": "s ʌ m b ʌ d i ɡ ɑː t ɾ h ɚ",
+"names": []
+},
+"eatwhile.1xi071~3": {
+"ends": [
+[
+"Eat.",
+[
+-10.4,
+-7.6
+],
+""
+],
+[
+"It's barley.",
+[
+-13.9,
+-10.8
+],
+""
+]
+],
+"ipa": "iː t ɪ t s b ɑːɹ l i",
+"names": []
+},
+"everynightup.1evwfq9~4": {
+"ends": [
+[
+"I'm up every night.",
+[
+-9.3,
+-9.3
+],
+""
+],
+[
+"Your wheel squeaks.",
+[
+-6.2,
+-8.6
+],
+""
+]
+],
+"ipa": "aɪ m ʌ p ɛ v ɹ i n aɪ t j ɔːɹ w iː l s k w iː k s",
+"names": []
+},
+"youpushit.x9xbrf~4": {
+"ends": [
+[
+"It doesn't stick.",
+[
+1.1,
+0.9
+],
+"hangs"
+],
+[
+"You push, and then—",
+[
+-0.4,
+-0.4
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n ð ɛ n",
+"names": []
+},
+"onlysaying.14b72t9~4": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-1.7,
+-7.3
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"onlysaying.14b72t9+1~4": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-3.6,
+-5.8
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"didyouthink.1tubqcy~4": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+6.6,
+5.6
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ ɾ i ɡ ɑː t m i",
+"names": []
+},
+"somebodygot6.1b397vq~4": {
+"ends": [
+[
+"Somebody got her.",
+[
+-1.8,
+-1.9
+],
+""
+]
+],
+"ipa": "s ʌ m b ʌ d i ɡ ɑː t h ɚ",
+"names": []
+},
+"eatwhile.1xi071~4": {
+"ends": [
+[
+"Eat.",
+[
+-7.0,
+-5.8
+],
+""
+],
+[
+"It's barley.",
+[
+-4.0,
+-4.2
+],
+""
+]
+],
+"ipa": "iː t ɪ t b ɑːɹ l i",
+"names": []
+},
+"everynightup.1evwfq9~5": {
+"ends": [
+[
+"I'm up every night.",
+[
+-7.6,
+-8.3
+],
+""
+],
+[
+"Your wheel squeaks.",
+[
+-7.8,
+-7.4
+],
+""
+]
+],
+"ipa": "aɪ m ʌ p ɛ v ɹ i n aɪ t j ɔːɹ w iː l s k w iː k s",
+"names": []
+},
+"youpushit.x9xbrf~5": {
+"ends": [
+[
+"It doesn't stick.",
+[
+4.6,
+2.1
+],
+"climbs"
+],
+[
+"You push, and then—",
+[
+3.3,
+2.0
+],
+""
+]
+],
+"ipa": "ɪ d ʌ z ə n t s t ɪ k j uː p oʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"onlysaying.14b72t9~5": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-1.7,
+-0.7
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"onlysaying.14b72t9+1~5": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+5.5,
+3.7
+],
+"climbs"
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"didyouthink.1tubqcy~5": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+1.2,
+1.6
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ ɾ i ɡ ɑː t m i",
+"names": []
+},
+"somebodygot6.1b397vq~5": {
+"ends": [
+[
+"Somebody got her.",
+[
+-2.0,
+-3.6
+],
+""
+]
+],
+"ipa": "s ʌ m b ʌ d i ɡ ɑː ɾ h ɚ",
+"names": []
+},
+"eatwhile.1xi071~5": {
+"ends": [
+[
+"Eat.",
+[
+0.3,
+-0.1
+],
+""
+],
+[
+"It's barley.",
+[
+-12.2,
+-9.0
+],
+""
+]
+],
+"ipa": "iː t ɪ t s b ɑːɹ l i",
+"names": []
+},
+"everynightup.1evwfq9~6": {
+"ends": [
+[
+"I'm up every night.",
+[
+-3.1,
+-2.7
+],
+""
+],
+[
+"Your wheel squeaks.",
+[
+-1.7,
+-2.7
+],
+""
+]
+],
+"ipa": "aɪ m ʌ p ɛ v ɹ i n aɪ t j ɔːɹ w iː l s k w iː k s",
+"names": []
+},
+"youpushit.x9xbrf~6": {
+"ends": [
+[
+"It doesn't stick.",
+[
+0.8,
+1.4
+],
+"hangs"
+],
+[
+"You push, and then—",
+[
+-0.5,
+-0.5
+],
+""
+]
+],
+"ipa": "ɪ d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n ð ɛ n",
+"names": []
+},
+"onlysaying.14b72t9~6": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-1.1,
+-4.2
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"onlysaying.14b72t9+1~6": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-2.8,
+-6.2
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"didyouthink.1tubqcy~6": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+7.2,
+1.9
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ d i ɡ ɑː t m i",
+"names": []
+},
+"somebodygot6.1b397vq~6": {
+"ends": [
+[
+"Somebody got her.",
+[
+3.1,
+1.2
+],
+"climbs"
+]
+],
+"ipa": "s ʌ m b ʌ d i ɡ ɑː t h ɚ",
+"names": []
+},
+"eatwhile.1xi071~6": {
+"ends": [
+[
+"Eat.",
+[
+-7.2,
+-6.2
+],
+""
+],
+[
+"It's barley.",
+[
+-11.6,
+-9.9
+],
+""
+]
+],
+"ipa": "iː t ɪ t s b ɑːɹ l i",
+"names": []
+},
+"everynightup.1evwfq9~7": {
+"ends": [
+[
+"I'm up every night.",
+[
+-6.2,
+-6.1
+],
+""
+],
+[
+"Your wheel squeaks.",
+[
+-3.9,
+-5.1
+],
+""
+]
+],
+"ipa": "aɪ m ʌ p ɛ v ɹ i n aɪ t j ɔːɹ w iː l s k w iː k s",
+"names": []
+},
+"youpushit.x9xbrf~7": {
+"ends": [
+[
+"It doesn't stick.",
+[
+3.3,
+1.6
+],
+"climbs"
+],
+[
+"You push, and then—",
+[
+-1.7,
+-1.5
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n ð ɛ n",
+"names": []
+},
+"onlysaying.14b72t9~7": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-2.2,
+-1.4
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"onlysaying.14b72t9+1~7": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-0.7,
+-1.0
+],
+""
+]
+],
+"ipa": "aɪ m o n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"didyouthink.1tubqcy~7": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+6.5,
+2.0
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ d i ɡ ɑː t m i",
+"names": []
+},
+"somebodygot6.1b397vq~7": {
+"ends": [
+[
+"Somebody got her.",
+[
+0.0,
+-0.6
+],
+""
+]
+],
+"ipa": "s ʌ m b ʌ d i ɡ ɑː t h ɚ",
+"names": []
+},
+"eatwhile.1xi071~7": {
+"ends": [
+[
+"Eat.",
+[
+-9.3,
+-6.5
+],
+""
+],
+[
+"It's barley.",
+[
+-6.6,
+-3.9
+],
+""
+]
+],
+"ipa": "iː t ɪ t s b ɑːɹ l i",
+"names": []
+},
+"everynightup.1evwfq9~8": {
+"ends": [
+[
+"I'm up every night.",
+[
+-5.9,
+-1.2
+],
+""
+],
+[
+"Your wheel squeaks.",
+[
+-3.7,
+-3.3
+],
+""
+]
+],
+"ipa": "aɪ m ʌ p ɛ v ɹ i n aɪ t j ɔːɹ w iː l s k w iː k s",
+"names": []
+},
+"youpushit.x9xbrf~8": {
+"ends": [
+[
+"It doesn't stick.",
+[
+0.7,
+-0.5
+],
+""
+],
+[
+"You push, and then—",
+[
+-0.1,
+-0.4
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p oʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"onlysaying.14b72t9~8": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+3.2,
+0.2
+],
+"climbs"
+]
+],
+"ipa": "aɪ m o n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"onlysaying.14b72t9+1~8": {
+"ends": [
+[
+"I'm only saying, so you know.",
+[
+-2.2,
+-5.3
+],
+""
+]
+],
+"ipa": "aɪ m oʊ n l i s eɪ ɪ ŋ s oʊ j uː n oʊ",
+"names": []
+},
+"didyouthink.1tubqcy~8": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+5.2,
+1.6
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ ɾ i ɡ ɑː t m i",
+"names": []
+},
+"somebodygot6.1b397vq~8": {
+"ends": [
+[
+"Somebody got her.",
+[
+-1.2,
+-2.2
+],
+""
+]
+],
+"ipa": "s ʌ m b ʌ ɾ i ɡ ɑː ɾ ɚ",
+"names": []
+},
+"eatwhile.1xi071~8": {
+"ends": [
+[
+"Eat.",
+[
+-8.1,
+-5.9
+],
+""
+],
+[
+"It's barley.",
+[
+-10.9,
+-8.8
+],
+""
+]
+],
+"ipa": "iː t ɪ t b ɑːɹ l i",
+"names": []
+}
+}

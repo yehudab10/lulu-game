@@ -1,0 +1,946 @@
+{
+"likeanidiot.1rytbkz~1": {
+"ends": [
+[
+"Behind the door.",
+[
+3.4,
+1.7
+],
+"climbs"
+],
+[
+"In my coat, like an idiot.",
+[
+-2.6,
+-2.6
+],
+""
+]
+],
+"ipa": "b ᵻ h aɪ n d ð ə d oːɹ ɪ n m aɪ k oʊ t l aɪ k ɐ n ɪ d i ə t",
+"names": []
+},
+"ifsheknocks.onarf2~1": {
+"ends": [
+[
+"And I stand here.",
+[
+-2.1,
+-2.6
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-6.3,
+-10.0
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"areyoucold.13x6edx~1": {
+"ends": [
+[
+"All right.",
+[
+6.4,
+4.3
+],
+"climbs"
+],
+[
+"Are you cold?",
+[
+8.8,
+8.8
+],
+""
+],
+[
+"I'm cold.",
+[
+-2.6,
+-2.9
+],
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t ɑːɹ j uː k oʊ l d aɪ m k oʊ l d",
+"names": []
+},
+"longway6.1nzse1j+1~1": {
+"ends": [
+[
+"That was the LONG way.",
+[
+-8.2,
+-8.9
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə l ɔ ŋ w eɪ",
+"names": []
+},
+"annoyed.1r8xl1u~1": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-2.1,
+-2.4
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-2.9,
+-4.2
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+1.0,
+1.1
+],
+"hangs"
+]
+],
+"ipa": "ɛ v ɹ i b ʌ ɾ i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j oʊ ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"likeanidiot.1rytbkz~2": {
+"ends": [
+[
+"Behind the door.",
+[
+4.1,
+2.1
+],
+"climbs"
+],
+[
+"In my coat, like an idiot.",
+[
+-12.8,
+-9.6
+],
+""
+]
+],
+"ipa": "b ᵻ h aɪ n d ð ə d oʊ ɪ n m aɪ k oʊ t l aɪ k ɐ n ɪ d ə t",
+"names": []
+},
+"ifsheknocks.onarf2~2": {
+"ends": [
+[
+"And I stand here.",
+[
+-2.4,
+-3.0
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-2.3,
+-3.9
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"areyoucold.13x6edx~2": {
+"ends": [
+[
+"All right.",
+[
+-6.8,
+-4.0
+],
+""
+],
+[
+"Are you cold?",
+[
+5.0,
+4.1
+],
+""
+],
+[
+"I'm cold.",
+[
+-8.3,
+-5.3
+],
+""
+]
+],
+"ipa": "ɔː l ɹ aɪ t ɑːɹ j uː k oʊ l d aɪ m k oʊ l d",
+"names": []
+},
+"longway6.1nzse1j+1~2": {
+"ends": [
+[
+"That was the LONG way.",
+[
+-2.7,
+-9.8
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə l ɑː ŋ w eɪ",
+"names": []
+},
+"annoyed.1r8xl1u~2": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-2.7,
+-2.8
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-3.5,
+-3.7
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-2.3,
+-5.2
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j oʊ ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"likeanidiot.1rytbkz~3": {
+"ends": [
+[
+"Behind the door.",
+[
+1.6,
+1.5
+],
+"climbs"
+],
+[
+"In my coat, like an idiot.",
+[
+-2.6,
+-1.8
+],
+""
+]
+],
+"ipa": "b ᵻ h aɪ n d ð ə d oʊ ɪ n m aɪ k oʊ t l aɪ k ɐ n ɪ d i ə t",
+"names": []
+},
+"ifsheknocks.onarf2~3": {
+"ends": [
+[
+"And I stand here.",
+[
+-8.8,
+-6.6
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-6.0,
+-6.1
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"areyoucold.13x6edx~3": {
+"ends": [
+[
+"All right.",
+[
+1.4,
+-0.9
+],
+""
+],
+[
+"Are you cold?",
+[
+1.7,
+1.5
+],
+""
+],
+[
+"I'm cold.",
+[
+-7.3,
+-6.1
+],
+""
+]
+],
+"ipa": "ɔː l ɹ aɪ t ɑːɹ j uː k oʊ l d aɪ m k oʊ l d",
+"names": []
+},
+"longway6.1nzse1j+1~3": {
+"ends": [
+[
+"That was the LONG way.",
+[
+-4.2,
+-8.0
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə l ɔ ŋ w eɪ",
+"names": []
+},
+"annoyed.1r8xl1u~3": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-2.0,
+-3.9
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-4.1,
+-4.2
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-2.6,
+-4.0
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j oʊ ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"likeanidiot.1rytbkz~4": {
+"ends": [
+[
+"Behind the door.",
+[
+-0.2,
+-1.3
+],
+""
+],
+[
+"In my coat, like an idiot.",
+[
+-0.7,
+-1.7
+],
+""
+]
+],
+"ipa": "b ᵻ h aɪ n d ð ə d oʊ ɹ ɪ n m aɪ k oʊ t l aɪ k ɐ n ɪ d i ə t",
+"names": []
+},
+"ifsheknocks.onarf2~4": {
+"ends": [
+[
+"And I stand here.",
+[
+-3.0,
+-3.4
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-2.5,
+-6.1
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɔ k s ɑː l oʊ p ə n",
+"names": []
+},
+"areyoucold.13x6edx~4": {
+"ends": [
+[
+"All right.",
+[
+-1.4,
+-1.2
+],
+""
+],
+[
+"Are you cold?",
+[
+4.2,
+4.1
+],
+""
+],
+[
+"I'm cold.",
+[
+-0.7,
+-0.9
+],
+""
+]
+],
+"ipa": "ɔ l ɹ aɪ t ɑːɹ j uː k oʊ l d aɪ m k oʊ l d",
+"names": []
+},
+"longway6.1nzse1j+1~4": {
+"ends": [
+[
+"That was the LONG way.",
+[
+-5.5,
+-10.1
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə l ɔ ŋ w eɪ",
+"names": []
+},
+"annoyed.1r8xl1u~4": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-3.8,
+-3.7
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-3.7,
+-4.3
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-4.8,
+-5.1
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j ɔːɹ ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"likeanidiot.1rytbkz~5": {
+"ends": [
+[
+"Behind the door.",
+[
+-7.6,
+-7.5
+],
+""
+],
+[
+"In my coat, like an idiot.",
+[
+-5.0,
+-8.0
+],
+""
+]
+],
+"ipa": "b ᵻ h aɪ n d ð ə d oːɹ ɪ n m aɪ k oʊ t l aɪ k ɐ n ɪ d i ə t",
+"names": []
+},
+"ifsheknocks.onarf2~5": {
+"ends": [
+[
+"And I stand here.",
+[
+-3.8,
+-3.7
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-3.7,
+-3.6
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"areyoucold.13x6edx~5": {
+"ends": [
+[
+"All right.",
+[
+2.3,
+0.5
+],
+"climbs"
+],
+[
+"Are you cold?",
+[
+5.1,
+5.2
+],
+""
+],
+[
+"I'm cold.",
+[
+-6.9,
+-5.3
+],
+""
+]
+],
+"ipa": "ɔː l ɹ aɪ t ɑːɹ j uː k oʊ l d aɪ m k oʊ l d",
+"names": []
+},
+"longway6.1nzse1j+1~5": {
+"ends": [
+[
+"That was the LONG way.",
+[
+-7.3,
+-11.2
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə l ɔ ŋ w eɪ",
+"names": []
+},
+"annoyed.1r8xl1u~5": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-1.0,
+-3.5
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-3.8,
+-4.0
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-3.5,
+-6.0
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b d i z ɐ n oɪ d ɪ f j uː ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"likeanidiot.1rytbkz~6": {
+"ends": [
+[
+"Behind the door.",
+[
+-2.7,
+-3.4
+],
+""
+],
+[
+"In my coat, like an idiot.",
+[
+-4.3,
+-3.5
+],
+""
+]
+],
+"ipa": "b ᵻ h aɪ n d ð ə d oʊ ɪ n m aɪ k oʊ t l aɪ k ɐ n ɪ d i ə t",
+"names": []
+},
+"ifsheknocks.onarf2~6": {
+"ends": [
+[
+"And I stand here.",
+[
+-3.4,
+-5.9
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-3.2,
+-8.2
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s aɪ l oʊ p ə n",
+"names": []
+},
+"areyoucold.13x6edx~6": {
+"ends": [
+[
+"All right.",
+[
+-6.1,
+-5.1
+],
+""
+],
+[
+"Are you cold?",
+[
+0.7,
+0.8
+],
+""
+],
+[
+"I'm cold.",
+[
+-5.9,
+-5.4
+],
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t ɑːɹ j uː k oʊ l d aɪ m k oʊ l d",
+"names": []
+},
+"longway6.1nzse1j+1~6": {
+"ends": [
+[
+"That was the LONG way.",
+[
+-3.9,
+-7.4
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə l ɔ ŋ w eɪ",
+"names": []
+},
+"annoyed.1r8xl1u~6": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-0.4,
+0.1
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-1.8,
+-2.6
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-2.5,
+-1.0
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j uː ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"likeanidiot.1rytbkz~7": {
+"ends": [
+[
+"Behind the door.",
+[
+-0.9,
+-1.6
+],
+""
+],
+[
+"In my coat, like an idiot.",
+[
+-5.5,
+-4.5
+],
+""
+]
+],
+"ipa": "b ᵻ h aɪ n d ð ə d oːɹ ɪ n m aɪ k oʊ t l aɪ k ɐ n ɪ d i ə t",
+"names": []
+},
+"ifsheknocks.onarf2~7": {
+"ends": [
+[
+"And I stand here.",
+[
+-5.7,
+-6.7
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-4.0,
+-4.6
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s aʊ l oʊ p ə n",
+"names": []
+},
+"areyoucold.13x6edx~7": {
+"ends": [
+[
+"All right.",
+[
+-6.7,
+-5.6
+],
+""
+],
+[
+"Are you cold?",
+[
+-4.9,
+-4.9
+],
+"falls"
+],
+[
+"I'm cold.",
+[
+-5.8,
+-6.2
+],
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t ɑːɹ j uː k oʊ l d aɪ m k oʊ l d",
+"names": []
+},
+"longway6.1nzse1j+1~7": {
+"ends": [
+[
+"That was the LONG way.",
+[
+-7.1,
+-11.7
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə l ɔ ŋ w eɪ",
+"names": []
+},
+"annoyed.1r8xl1u~7": {
+"ends": [
+[
+"Everybody's fine.",
+[
+0.7,
+0.8
+],
+"hangs"
+],
+[
+"Everybody's annoyed.",
+[
+-4.4,
+-4.2
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-3.2,
+-4.2
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j ɔːɹ ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"likeanidiot.1rytbkz~8": {
+"ends": [
+[
+"Behind the door.",
+[
+-3.4,
+-3.5
+],
+""
+],
+[
+"In my coat, like an idiot.",
+[
+-4.1,
+-3.9
+],
+""
+]
+],
+"ipa": "b ᵻ h aɪ n ð ə d oʊ ɪ n m aɪ k oʊ t l aɪ k ɐ n ɪ d i ə t",
+"names": []
+},
+"ifsheknocks.onarf2~8": {
+"ends": [
+[
+"And I stand here.",
+[
+-13.3,
+-12.8
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-5.2,
+-9.5
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s aʊ l oʊ p ə n",
+"names": []
+},
+"areyoucold.13x6edx~8": {
+"ends": [
+[
+"All right.",
+[
+3.0,
+2.8
+],
+"climbs"
+],
+[
+"Are you cold?",
+[
+4.9,
+4.9
+],
+""
+],
+[
+"I'm cold.",
+[
+-3.4,
+-3.0
+],
+""
+]
+],
+"ipa": "ɔː l ɹ aɪ t ɑːɹ j uː k oʊ l d aɪ m k oʊ l d",
+"names": []
+},
+"longway6.1nzse1j+1~8": {
+"ends": [
+[
+"That was the LONG way.",
+[
+-5.2,
+-8.2
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə l ɔ ŋ w eɪ",
+"names": []
+},
+"annoyed.1r8xl1u~8": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-1.4,
+-1.1
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-3.2,
+-3.1
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-2.6,
+-4.3
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j uː ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+}
+}

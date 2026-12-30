@@ -1,0 +1,1876 @@
+{
+"greenhat.rcq806+1~1": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-4.9,
+-4.4
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"youpushit.x9xbrf+1~1": {
+"ends": [
+[
+"It doesn't stick.",
+[
+2.3,
+2.1
+],
+"climbs"
+],
+[
+"You push, and then—",
+[
+0.4,
+0.0
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"greenhat.rcq806~1": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-3.7,
+-4.1
+],
+""
+]
+],
+"ipa": "ð ɛɹ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"doesntsqueak.1pnyra2~1": {
+"ends": [
+[
+"It doesn't squeak.",
+[
+-1.9,
+-2.0
+],
+""
+]
+],
+"ipa": "ɪ d ʌ z ə n t s k w iː k",
+"names": []
+},
+"yougotold.1qkihg2~1": {
+"ends": [
+[
+"You got old, Ettie.",
+[
+-4.7,
+-5.6
+],
+""
+]
+],
+"ipa": "j uː ɡ ɑː t oʊ l d ɛ r i",
+"names": [
+"Ettie"
+]
+},
+"dontforgive.1v52143~1": {
+"ends": [
+[
+"I don't forgive you.",
+[
+-0.7,
+-2.4
+],
+""
+]
+],
+"ipa": "aɪ d oʊ ŋ t f ɚ ɡ ɪ v j uː",
+"names": []
+},
+"otherone.5tvf4c~1": {
+"ends": [
+[
+"Where's the other one?",
+[
+-3.2,
+-6.2
+],
+""
+]
+],
+"ipa": "w ɜː z ð ɪ ʌ ð ɚ w ʌ n",
+"names": []
+},
+"itoldhim.1r5af0a~1": {
+"ends": [
+[
+"I told him somebody got you.",
+[
+-0.6,
+-8.6
+],
+""
+]
+],
+"ipa": "aɪ t oʊ l d ɪ m s ʌ m b ʌ d i ɡ ɑː t j uː",
+"names": []
+},
+"howitopens.xhbe8q~1": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+-2.0,
+-5.3
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"howitopens.xhbe8q+1~1": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+-1.3,
+-7.9
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ w ɪ t oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"ettieno.mtgzbw~1": {
+"ends": [
+[
+"No.",
+[
+-4.0,
+-3.0
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"yesworth.1ssev5m~1": {
+"ends": [
+[
+"Yes.",
+[
+14.2,
+9.4
+],
+"climbs"
+]
+],
+"ipa": "j a s",
+"names": []
+},
+"bubbeknows.ndf4zf~1": {
+"ends": [
+[
+"I know.",
+null,
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"theressoup.1wyagqs~1": {
+"ends": [
+[
+"There's soup.",
+[
+3.4,
+2.8
+],
+"climbs"
+]
+],
+"ipa": "ð ɛɹ s uː p",
+"names": []
+},
+"thankslady.1y83zff+b~1": {
+"ends": [
+[
+"Thank you!",
+[
+-3.1,
+-1.6
+],
+""
+]
+],
+"ipa": "θ ɛ ŋ k uː",
+"names": []
+},
+"isthislakewood.9avyqo+b~1": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+-1.6,
+0.8
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"greenhat.rcq806+1~2": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-4.3,
+-5.9
+],
+""
+]
+],
+"ipa": "ð ɛɹ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"youpushit.x9xbrf+1~2": {
+"ends": [
+[
+"It doesn't stick.",
+[
+0.9,
+0.9
+],
+"hangs"
+],
+[
+"You push, and then—",
+[
+0.7,
+-0.1
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n ð ɛ n",
+"names": []
+},
+"greenhat.rcq806~2": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-1.3,
+-3.9
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"doesntsqueak.1pnyra2~2": {
+"ends": [
+[
+"It doesn't squeak.",
+[
+-3.1,
+-2.8
+],
+""
+]
+],
+"ipa": "ɪ d ʌ z ə n t s k w iː k",
+"names": []
+},
+"yougotold.1qkihg2~2": {
+"ends": [
+[
+"You got old, Ettie.",
+[
+-3.3,
+-4.6
+],
+""
+]
+],
+"ipa": "j uː ɡ a t oː l d ɛ r i",
+"names": [
+"Ettie"
+]
+},
+"dontforgive.1v52143~2": {
+"ends": [
+[
+"I don't forgive you.",
+[
+-2.7,
+-5.1
+],
+""
+]
+],
+"ipa": "aɪ d ɔ t f ɚ ɡ ɪ v j uː",
+"names": []
+},
+"otherone.5tvf4c~2": {
+"ends": [
+[
+"Where's the other one?",
+[
+-6.1,
+-7.9
+],
+""
+]
+],
+"ipa": "w ɜː ɹ ɪ z ð ɪ ʌ ð ɚ w ʌ n",
+"names": []
+},
+"itoldhim.1r5af0a~2": {
+"ends": [
+[
+"I told him somebody got you.",
+[
+-0.8,
+-4.2
+],
+""
+]
+],
+"ipa": "aɪ t oʊ l d h ɪ m s ʌ m b ʌ d i ɡ ɑː t j uː",
+"names": []
+},
+"howitopens.xhbe8q~2": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+0.5,
+-6.8
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"howitopens.xhbe8q+1~2": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+3.7,
+-1.2
+],
+"climbs"
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"ettieno.mtgzbw~2": {
+"ends": [
+[
+"No.",
+[
+-14.3,
+-12.8
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m~2": {
+"ends": [
+[
+"Yes.",
+[
+4.1,
+0.9
+],
+"climbs"
+]
+],
+"ipa": "j e s",
+"names": []
+},
+"bubbeknows.ndf4zf~2": {
+"ends": [
+[
+"I know.",
+[
+0.1,
+0.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"theressoup.1wyagqs~2": {
+"ends": [
+[
+"There's soup.",
+[
+-1.9,
+-1.0
+],
+""
+]
+],
+"ipa": "ð ɛɹ s uː p",
+"names": []
+},
+"thankslady.1y83zff+b~2": {
+"ends": [
+[
+"Thank you!",
+[
+-3.0,
+-2.0
+],
+""
+]
+],
+"ipa": "θ ɛ ŋ k uː",
+"names": []
+},
+"isthislakewood.9avyqo+b~2": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+-1.2,
+1.6
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"greenhat.rcq806+1~3": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-3.6,
+-3.1
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"youpushit.x9xbrf+1~3": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-9.4,
+-7.2
+],
+""
+],
+[
+"You push, and then—",
+[
+-0.2,
+-0.3
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"greenhat.rcq806~3": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-5.2,
+-4.0
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"doesntsqueak.1pnyra2~3": {
+"ends": [
+[
+"It doesn't squeak.",
+[
+-1.4,
+-1.4
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s k w iː k",
+"names": []
+},
+"yougotold.1qkihg2~3": {
+"ends": [
+[
+"You got old, Ettie.",
+[
+0.1,
+-1.2
+],
+""
+]
+],
+"ipa": "j uː ɡ ɑː d oː l d ɛ r i",
+"names": [
+"Ettie"
+]
+},
+"dontforgive.1v52143~3": {
+"ends": [
+[
+"I don't forgive you.",
+[
+-1.9,
+-4.5
+],
+""
+]
+],
+"ipa": "aɪ d ɔ n t f ɚ ɡ ɪ v j uː",
+"names": []
+},
+"otherone.5tvf4c~3": {
+"ends": [
+[
+"Where's the other one?",
+[
+-3.4,
+-4.7
+],
+""
+]
+],
+"ipa": "w ɜː ɹ ɪ z ð ɪ ʌ ð ɚ w ʌ n",
+"names": []
+},
+"itoldhim.1r5af0a~3": {
+"ends": [
+[
+"I told him somebody got you.",
+[
+-2.4,
+-8.3
+],
+""
+]
+],
+"ipa": "aɪ t oʊ l d ɪ m s ʌ m b ʌ d i ɡ ɑː t j uː",
+"names": []
+},
+"howitopens.xhbe8q~3": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+1.8,
+-4.7
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"howitopens.xhbe8q+1~3": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+-8.1,
+-5.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ t oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"ettieno.mtgzbw~3": {
+"ends": [
+[
+"No.",
+[
+-10.1,
+-9.5
+],
+""
+]
+],
+"ipa": "n ɑ",
+"names": []
+},
+"yesworth.1ssev5m~3": {
+"ends": [
+[
+"Yes.",
+[
+-6.0,
+-3.0
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"bubbeknows.ndf4zf~3": {
+"ends": [
+[
+"I know.",
+[
+-6.0,
+-5.0
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"theressoup.1wyagqs~3": {
+"ends": [
+[
+"There's soup.",
+[
+2.9,
+0.7
+],
+"climbs"
+]
+],
+"ipa": "ð ɛ s uː p",
+"names": []
+},
+"thankslady.1y83zff+b~3": {
+"ends": [
+[
+"Thank you!",
+[
+-3.7,
+-1.3
+],
+""
+]
+],
+"ipa": "θ ɛ ŋ k uː",
+"names": []
+},
+"isthislakewood.9avyqo+b~3": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+-1.1,
+0.0
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"greenhat.rcq806+1~4": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-3.0,
+-3.6
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"youpushit.x9xbrf+1~4": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-10.1,
+-5.3
+],
+""
+],
+[
+"You push, and then—",
+[
+0.2,
+-0.7
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"greenhat.rcq806~4": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-0.8,
+-3.9
+],
+""
+]
+],
+"ipa": "ð ɛɹ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"doesntsqueak.1pnyra2~4": {
+"ends": [
+[
+"It doesn't squeak.",
+[
+-3.4,
+-5.8
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s k w iː k",
+"names": []
+},
+"yougotold.1qkihg2~4": {
+"ends": [
+[
+"You got old, Ettie.",
+[
+1.6,
+1.5
+],
+"climbs"
+]
+],
+"ipa": "j uː ɡ a t oʊ l d ɛ r i",
+"names": [
+"Ettie"
+]
+},
+"dontforgive.1v52143~4": {
+"ends": [
+[
+"I don't forgive you.",
+[
+-6.6,
+-6.5
+],
+""
+]
+],
+"ipa": "h aɪ d ɔ n t f ɚ ɡ ɪ v j uː",
+"names": []
+},
+"otherone.5tvf4c~4": {
+"ends": [
+[
+"Where's the other one?",
+[
+-1.7,
+-6.0
+],
+""
+]
+],
+"ipa": "w ɜː z ð ɪ ʌ ð ɚ w ʌ n",
+"names": []
+},
+"itoldhim.1r5af0a~4": {
+"ends": [
+[
+"I told him somebody got you.",
+[
+-8.7,
+-8.9
+],
+""
+]
+],
+"ipa": "aɪ t oʊ l d h ɪ m s ʌ m b ʌ d i ɡ ɑː t j uː",
+"names": []
+},
+"howitopens.xhbe8q~4": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+0.2,
+-0.9
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"howitopens.xhbe8q+1~4": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+3.1,
+0.6
+],
+"climbs"
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ t oʊ p ə n z m eɪ ɹ əl l",
+"names": [
+"Mirel"
+]
+},
+"ettieno.mtgzbw~4": {
+"ends": [
+[
+"No.",
+[
+-9.3,
+-8.5
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m~4": {
+"ends": [
+[
+"Yes.",
+[
+-9.3,
+-8.7
+],
+""
+]
+],
+"ipa": "j a s",
+"names": []
+},
+"bubbeknows.ndf4zf~4": {
+"ends": [
+[
+"I know.",
+[
+-0.2,
+-0.3
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"theressoup.1wyagqs~4": {
+"ends": [
+[
+"There's soup.",
+[
+1.1,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "ð ɛ s uː p",
+"names": []
+},
+"thankslady.1y83zff+b~4": {
+"ends": [
+[
+"Thank you!",
+[
+-2.2,
+-1.3
+],
+""
+]
+],
+"ipa": "ð ɛ n k uː",
+"names": []
+},
+"isthislakewood.9avyqo+b~4": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+-1.1,
+-1.1
+],
+""
+]
+],
+"ipa": "h ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"greenhat.rcq806+1~5": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-1.6,
+-3.2
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"youpushit.x9xbrf+1~5": {
+"ends": [
+[
+"It doesn't stick.",
+[
+5.1,
+2.2
+],
+"climbs"
+],
+[
+"You push, and then—",
+[
+0.4,
+0.3
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n ð ɛ n",
+"names": []
+},
+"greenhat.rcq806~5": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-4.3,
+-4.9
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"doesntsqueak.1pnyra2~5": {
+"ends": [
+[
+"It doesn't squeak.",
+[
+-2.6,
+-3.0
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s k w iː k",
+"names": []
+},
+"yougotold.1qkihg2~5": {
+"ends": [
+[
+"You got old, Ettie.",
+[
+1.1,
+0.4
+],
+"hangs"
+]
+],
+"ipa": "j uː ɡ a t oː l d ɛ r i",
+"names": [
+"Ettie"
+]
+},
+"dontforgive.1v52143~5": {
+"ends": [
+[
+"I don't forgive you.",
+[
+-4.2,
+-4.9
+],
+""
+]
+],
+"ipa": "aɪ d oʊ n t f ɚ ɡ ɪ v j uː",
+"names": []
+},
+"otherone.5tvf4c~5": {
+"ends": [
+[
+"Where's the other one?",
+[
+-5.3,
+-5.6
+],
+""
+]
+],
+"ipa": "w ɛ ɹ ɪ z ð ɪ ʌ ð ɚ w ʌ n",
+"names": []
+},
+"itoldhim.1r5af0a~5": {
+"ends": [
+[
+"I told him somebody got you.",
+[
+-5.0,
+-10.1
+],
+""
+]
+],
+"ipa": "aɪ t oʊ l d h ɪ m s ʌ m b ʌ d i ɡ ɑː t j uː",
+"names": []
+},
+"howitopens.xhbe8q~5": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+1.6,
+0.0
+],
+"climbs"
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m eɪ ɹ əl l",
+"names": [
+"Mirel"
+]
+},
+"howitopens.xhbe8q+1~5": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+-0.2,
+-0.3
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"ettieno.mtgzbw~5": {
+"ends": [
+[
+"No.",
+[
+-9.3,
+-6.9
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m~5": {
+"ends": [
+[
+"Yes.",
+[
+-3.9,
+-3.0
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"bubbeknows.ndf4zf~5": {
+"ends": [
+[
+"I know.",
+[
+-6.9,
+-6.5
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"theressoup.1wyagqs~5": {
+"ends": [
+[
+"There's soup.",
+[
+4.0,
+3.7
+],
+"climbs"
+]
+],
+"ipa": "ð ɛɹ s uː p",
+"names": []
+},
+"thankslady.1y83zff+b~5": {
+"ends": [
+[
+"Thank you!",
+[
+-0.6,
+-0.5
+],
+""
+]
+],
+"ipa": "ð ɛ n k uː",
+"names": []
+},
+"isthislakewood.9avyqo+b~5": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+-1.8,
+-1.4
+],
+"falls"
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"greenhat.rcq806+1~6": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-1.8,
+-3.8
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"youpushit.x9xbrf+1~6": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-2.5,
+-0.4
+],
+""
+],
+[
+"You push, and then—",
+[
+-0.8,
+-0.7
+],
+""
+]
+],
+"ipa": "ɪ d ʌ z ə n t s t ɪ k j uː p oʊ ʃ æ n ð ɛ n",
+"names": []
+},
+"greenhat.rcq806~6": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-4.1,
+-4.3
+],
+""
+]
+],
+"ipa": "ð ɜː w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"doesntsqueak.1pnyra2~6": {
+"ends": [
+[
+"It doesn't squeak.",
+[
+-6.7,
+-3.1
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s k w iː k",
+"names": []
+},
+"yougotold.1qkihg2~6": {
+"ends": [
+[
+"You got old, Ettie.",
+[
+3.4,
+-4.7
+],
+""
+]
+],
+"ipa": "j uː ɡ ɑː r oː l d ɛ r ɨ",
+"names": [
+"Ettie"
+]
+},
+"dontforgive.1v52143~6": {
+"ends": [
+[
+"I don't forgive you.",
+[
+-1.8,
+-3.4
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t f ɚ ɡ ɪ v j uː",
+"names": []
+},
+"otherone.5tvf4c~6": {
+"ends": [
+[
+"Where's the other one?",
+[
+-10.1,
+-11.1
+],
+""
+]
+],
+"ipa": "w ɜː ɹ ɪ z ð ɪ ʌ ð ɚ w ʌ n",
+"names": []
+},
+"itoldhim.1r5af0a~6": {
+"ends": [
+[
+"I told him somebody got you.",
+[
+-4.5,
+-10.1
+],
+""
+]
+],
+"ipa": "aɪ t oʊ l d h ɪ m s ʌ m b ʌ d i ɡ ɑː t j uː",
+"names": []
+},
+"howitopens.xhbe8q~6": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+0.6,
+-1.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m eɪ ɹ l",
+"names": [
+"Mirel"
+]
+},
+"howitopens.xhbe8q+1~6": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+-5.2,
+-3.2
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"ettieno.mtgzbw~6": {
+"ends": [
+[
+"No.",
+[
+-6.0,
+-2.2
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m~6": {
+"ends": [
+[
+"Yes.",
+[
+6.5,
+1.3
+],
+"climbs"
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"bubbeknows.ndf4zf~6": {
+"ends": [
+[
+"I know.",
+[
+-1.9,
+-1.6
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"theressoup.1wyagqs~6": {
+"ends": [
+[
+"There's soup.",
+[
+3.5,
+1.5
+],
+"climbs"
+]
+],
+"ipa": "ð ɛ s uː p",
+"names": []
+},
+"thankslady.1y83zff+b~6": {
+"ends": [
+[
+"Thank you!",
+[
+-3.0,
+-2.2
+],
+""
+]
+],
+"ipa": "θ ɛ ŋ k uː",
+"names": []
+},
+"isthislakewood.9avyqo+b~6": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+0.1,
+-0.2
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"greenhat.rcq806+1~7": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-6.8,
+-5.6
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"youpushit.x9xbrf+1~7": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-4.5,
+-4.2
+],
+""
+],
+[
+"You push, and then—",
+[
+-0.9,
+-0.5
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"greenhat.rcq806~7": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-3.1,
+-3.8
+],
+""
+]
+],
+"ipa": "ð ɜː w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"doesntsqueak.1pnyra2~7": {
+"ends": [
+[
+"It doesn't squeak.",
+[
+-2.3,
+-1.5
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s k w iː k",
+"names": []
+},
+"yougotold.1qkihg2~7": {
+"ends": [
+[
+"You got old, Ettie.",
+[
+5.6,
+3.8
+],
+"climbs"
+]
+],
+"ipa": "j uː ɡ ɑː t oʊ l d ɛ r i",
+"names": [
+"Ettie"
+]
+},
+"dontforgive.1v52143~7": {
+"ends": [
+[
+"I don't forgive you.",
+[
+-1.1,
+-3.3
+],
+""
+]
+],
+"ipa": "aɪ d oʊ n t f ɚ ɡ ɪ v j uː",
+"names": []
+},
+"otherone.5tvf4c~7": {
+"ends": [
+[
+"Where's the other one?",
+[
+-2.5,
+-6.3
+],
+""
+]
+],
+"ipa": "w ɜː z ð ɪ ʌ ð ɚ w ʌ n",
+"names": []
+},
+"itoldhim.1r5af0a~7": {
+"ends": [
+[
+"I told him somebody got you.",
+[
+-0.4,
+-5.1
+],
+""
+]
+],
+"ipa": "aɪ t oʊ l d ɪ m s ʌ m b ʌ d i ɡ ɑː t j uː",
+"names": []
+},
+"howitopens.xhbe8q~7": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+1.7,
+-0.2
+],
+"climbs"
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m eɪ ɹ əl l",
+"names": [
+"Mirel"
+]
+},
+"howitopens.xhbe8q+1~7": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+-4.9,
+-5.8
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ t oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"ettieno.mtgzbw~7": {
+"ends": [
+[
+"No.",
+[
+-6.9,
+-5.8
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"yesworth.1ssev5m~7": {
+"ends": [
+[
+"Yes.",
+[
+-4.0,
+-3.8
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"bubbeknows.ndf4zf~7": {
+"ends": [
+[
+"I know.",
+[
+0.3,
+0.0
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"theressoup.1wyagqs~7": {
+"ends": [
+[
+"There's soup.",
+[
+-2.6,
+-1.9
+],
+""
+]
+],
+"ipa": "ð ɛ s uː p",
+"names": []
+},
+"thankslady.1y83zff+b~7": {
+"ends": [
+[
+"Thank you!",
+[
+-0.4,
+-0.4
+],
+""
+]
+],
+"ipa": "s ɛ n k uː",
+"names": []
+},
+"isthislakewood.9avyqo+b~7": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+-0.6,
+0.6
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"greenhat.rcq806+1~8": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-4.3,
+-3.5
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"youpushit.x9xbrf+1~8": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-1.9,
+-0.7
+],
+""
+],
+[
+"You push, and then—",
+[
+-0.9,
+-0.9
+],
+""
+]
+],
+"ipa": "ɪ t ʌ z ə n t s t ɪ k j uː p oʊ ʃ æ n ð ɛ n",
+"names": []
+},
+"greenhat.rcq806~8": {
+"ends": [
+[
+"There was a green one in the window.",
+[
+-2.9,
+-3.3
+],
+""
+]
+],
+"ipa": "ð ɛ w ʌ z ɐ ɡ ɹ iː n w ʌ n ɪ n ð ə w ɪ n d oʊ",
+"names": []
+},
+"doesntsqueak.1pnyra2~8": {
+"ends": [
+[
+"It doesn't squeak.",
+[
+-5.5,
+-6.2
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s k w iː k",
+"names": []
+},
+"yougotold.1qkihg2~8": {
+"ends": [
+[
+"You got old, Ettie.",
+[
+0.0,
+-0.3
+],
+""
+]
+],
+"ipa": "j uː ɡ a t oː l d ɛ r iː",
+"names": [
+"Ettie"
+]
+},
+"dontforgive.1v52143~8": {
+"ends": [
+[
+"I don't forgive you.",
+[
+-1.6,
+-3.7
+],
+""
+]
+],
+"ipa": "aɪ d ɔ n t f ɚ ɡ ɪ v j uː",
+"names": []
+},
+"otherone.5tvf4c~8": {
+"ends": [
+[
+"Where's the other one?",
+[
+-2.0,
+-2.6
+],
+""
+]
+],
+"ipa": "w ɜː z ð ɪ ʌ ð ɚ w ʌ n",
+"names": []
+},
+"itoldhim.1r5af0a~8": {
+"ends": [
+[
+"I told him somebody got you.",
+[
+-1.1,
+-4.0
+],
+""
+]
+],
+"ipa": "aɪ t oʊ l d h ɪ m s ʌ m b ʌ d i ɡ ɑː t j uː",
+"names": []
+},
+"howitopens.xhbe8q~8": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+-0.4,
+-2.7
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ ɾ oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"howitopens.xhbe8q+1~8": {
+"ends": [
+[
+"I know how it opens, Mirel.",
+[
+-1.4,
+-3.5
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aʊ ɪ t oʊ p ə n z m ɪ ɹ əl l",
+"names": []
+},
+"ettieno.mtgzbw~8": {
+"ends": [
+[
+"No.",
+[
+-9.7,
+-8.3
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m~8": {
+"ends": [
+[
+"Yes.",
+null,
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"bubbeknows.ndf4zf~8": {
+"ends": [
+[
+"I know.",
+[
+-1.4,
+-1.5
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"theressoup.1wyagqs~8": {
+"ends": [
+[
+"There's soup.",
+[
+16.9,
+13.5
+],
+"climbs"
+]
+],
+"ipa": "ð ɛɹ s uː p",
+"names": []
+},
+"thankslady.1y83zff+b~8": {
+"ends": [
+[
+"Thank you!",
+[
+-6.0,
+-2.2
+],
+""
+]
+],
+"ipa": "θ æ n k uː",
+"names": []
+},
+"isthislakewood.9avyqo+b~8": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+0.9,
+2.6
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+}
+}

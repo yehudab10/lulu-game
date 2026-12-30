@@ -1,0 +1,1327 @@
+{
+"ifsheknocks.onarf2+1~1": {
+"ends": [
+[
+"And I stand here.",
+[
+-6.1,
+-6.9
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-5.0,
+-5.7
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"hehadkeys.1woavhx~1": {
+"ends": [
+[
+"He was going back for you.",
+[
+-4.4,
+-5.8
+],
+""
+],
+[
+"He had the keys in his hand.",
+[
+-2.9,
+-2.9
+],
+""
+]
+],
+"ipa": "h iː w ʌ z ɡ oʊ ɪ ŋ b æ k f ɚ j uː h iː h æ d ð ə k iː z ɪ n h ɪ z h æ n d",
+"names": []
+},
+"leftitoff.6n3du1~1": {
+"ends": [
+[
+"I left it off.",
+[
+-6.9,
+-7.1
+],
+""
+],
+[
+"I didn't want you to think I was waiting.",
+[
+-6.1,
+-6.6
+],
+""
+]
+],
+"ipa": "aɪ l ɛ f t ɪ ɑː f aɪ d ɪ d ə n w ʌ n t j uː ɾ ə θ ɪ ŋ k aɪ w ʌ z w eɪ ɾ ɪ ŋ",
+"names": []
+},
+"didyouthink.1tubqcy+1~1": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+4.0,
+3.1
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ d i ɡ ɑː t m i",
+"names": []
+},
+"soupatfour.1nt8zrh~1": {
+"ends": [
+[
+"At four in the morning?",
+[
+7.2,
+4.7
+],
+""
+]
+],
+"ipa": "æ t f oːɹ ɹ ɪ n ð ə m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"annoyed.1r8xl1u+b~1": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-7.1,
+-7.4
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-5.3,
+-5.6
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-4.8,
+-5.7
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j oʊ ɹ aʊ t t ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"justback.gxkdxg~1": {
+"ends": [
+[
+"Back.",
+[
+2.3,
+0.8
+],
+"climbs"
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx~1": {
+"ends": [
+[
+"Okay.",
+[
+3.0,
+1.5
+],
+"climbs"
+]
+],
+"ipa": "ɔ k eɪ",
+"names": []
+},
+"rightbehind.1n216uc~1": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-3.5,
+-4.0
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ɪ h aɪ n d j uː",
+"names": []
+},
+"ifsheknocks.onarf2+1~2": {
+"ends": [
+[
+"And I stand here.",
+[
+-1.0,
+-1.6
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-2.0,
+-6.3
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"hehadkeys.1woavhx~2": {
+"ends": [
+[
+"He was going back for you.",
+[
+-3.1,
+-8.1
+],
+""
+],
+[
+"He had the keys in his hand.",
+[
+-3.2,
+-5.9
+],
+""
+]
+],
+"ipa": "h iː w ʌ z ɡ oʊ ɪ ŋ b æ k f ɚ j uː h iː h æ d ð ə k iː z ɪ n h ɪ z h æ n d",
+"names": []
+},
+"leftitoff.6n3du1~2": {
+"ends": [
+[
+"I left it off.",
+[
+0.3,
+1.2
+],
+""
+],
+[
+"I didn't want you to think I was waiting.",
+[
+-7.4,
+-7.9
+],
+""
+]
+],
+"ipa": "aɪ l ɛ f t ɪ t ɑː f aɪ d ɪ d ə n t w ʌ n t j uː ɾ ə θ ɪ ŋ k aɪ w ʌ z w eɪ ɾ ɪ ŋ",
+"names": []
+},
+"didyouthink.1tubqcy+1~2": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+7.1,
+5.5
+],
+""
+]
+],
+"ipa": "d ɪ dʒ j uː θ ɪ ŋ k s ʌ m b ʌ ɾ i ɡ ɑː t m i",
+"names": []
+},
+"soupatfour.1nt8zrh~2": {
+"ends": [
+[
+"At four in the morning?",
+[
+4.9,
+3.9
+],
+""
+]
+],
+"ipa": "æ t f ɔːɹ ɹ ɪ n ð ə m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"annoyed.1r8xl1u+b~2": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-2.5,
+-1.4
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-3.8,
+-3.0
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-1.2,
+-0.5
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j uː ɹ aʊ t ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"justback.gxkdxg~2": {
+"ends": [
+[
+"Back.",
+[
+-4.5,
+-3.7
+],
+""
+]
+],
+"ipa": "d a k",
+"names": []
+},
+"okaylast.1n2nttx~2": {
+"ends": [
+[
+"Okay.",
+[
+5.9,
+4.0
+],
+"climbs"
+]
+],
+"ipa": "oʊ k eɪ",
+"names": []
+},
+"rightbehind.1n216uc~2": {
+"ends": [
+[
+"I'm right behind you!",
+[
+4.5,
+4.4
+],
+"climbs"
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ᵻ h aɪ n d j uː",
+"names": []
+},
+"ifsheknocks.onarf2+1~3": {
+"ends": [
+[
+"And I stand here.",
+[
+4.7,
+3.8
+],
+"climbs"
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-2.2,
+-4.8
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"hehadkeys.1woavhx~3": {
+"ends": [
+[
+"He was going back for you.",
+[
+-1.3,
+-6.1
+],
+""
+],
+[
+"He had the keys in his hand.",
+[
+-3.9,
+-7.2
+],
+""
+]
+],
+"ipa": "h iː w ʌ z ɡ oʊ ɪ ŋ b æ k f ɜː j uː h iː h æ d ð ə k iː z ɪ n ɪ z h æ n d",
+"names": []
+},
+"leftitoff.6n3du1~3": {
+"ends": [
+[
+"I left it off.",
+[
+-6.0,
+-6.5
+],
+""
+],
+[
+"I didn't want you to think I was waiting.",
+[
+-3.6,
+-6.7
+],
+""
+]
+],
+"ipa": "aɪ l ɛ f t ɪ ɾ ɑː f aɪ d ɪ d n t w ʌ n t j uː ɾ ə θ ɪ ŋ k aɪ w ʌ z w eɪ ɾ ɪ ŋ",
+"names": []
+},
+"didyouthink.1tubqcy+1~3": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+3.3,
+2.0
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ d i ɡ ɑː t m i",
+"names": []
+},
+"soupatfour.1nt8zrh~3": {
+"ends": [
+[
+"At four in the morning?",
+[
+-0.8,
+-1.1
+],
+""
+]
+],
+"ipa": "æ t f ɔːɹ ɹ ɪ n ð ə m oːɹ n ɪ ŋ",
+"names": []
+},
+"annoyed.1r8xl1u+b~3": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-5.0,
+-5.6
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-2.1,
+-2.3
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-3.1,
+-6.0
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j ɔːɹ ɹ aʊ t ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"justback.gxkdxg~3": {
+"ends": [
+[
+"Back.",
+[
+0.0,
+0.4
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx~3": {
+"ends": [
+[
+"Okay.",
+[
+4.5,
+3.6
+],
+"climbs"
+]
+],
+"ipa": "ɔ k eː",
+"names": []
+},
+"rightbehind.1n216uc~3": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-1.7,
+-5.3
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ə h aɪ n d j uː",
+"names": []
+},
+"ifsheknocks.onarf2+1~4": {
+"ends": [
+[
+"And I stand here.",
+[
+0.1,
+-0.6
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-5.8,
+-6.7
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"hehadkeys.1woavhx~4": {
+"ends": [
+[
+"He was going back for you.",
+[
+-4.3,
+-10.1
+],
+""
+],
+[
+"He had the keys in his hand.",
+[
+-3.8,
+-2.9
+],
+""
+]
+],
+"ipa": "h iː w ʌ z ɡ oʊ ɪ ŋ b æ k f ɚ j uː h iː h æ d ð ə k iː z ɪ n h ɪ z h æ n d",
+"names": []
+},
+"leftitoff.6n3du1~4": {
+"ends": [
+[
+"I left it off.",
+[
+-7.2,
+-7.0
+],
+""
+],
+[
+"I didn't want you to think I was waiting.",
+[
+-5.3,
+-6.8
+],
+""
+]
+],
+"ipa": "aɪ l ɛ f t ɪ ɾ ɑː f aɪ d ɪ d ə n w ʌ n j uː d ə θ ɪ ŋ k aɪ w ʌ z w eɪ ɾ ɪ ŋ",
+"names": []
+},
+"didyouthink.1tubqcy+1~4": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+3.4,
+1.8
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ d i ɡ ɑː t m i",
+"names": []
+},
+"soupatfour.1nt8zrh~4": {
+"ends": [
+[
+"At four in the morning?",
+[
+1.5,
+1.0
+],
+""
+]
+],
+"ipa": "æ t f ɔːɹ ɹ ɪ n ð ə m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"annoyed.1r8xl1u+b~4": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-5.8,
+-5.0
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-5.9,
+-4.5
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-3.2,
+-4.1
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ i z ɐ n oɪ d ɪ f j oʊ ɹ aʊ ð ɜː f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"justback.gxkdxg~4": {
+"ends": [
+[
+"Back.",
+[
+-1.1,
+-1.2
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx~4": {
+"ends": [
+[
+"Okay.",
+[
+-1.5,
+-0.5
+],
+""
+]
+],
+"ipa": "ɔ k eɪ",
+"names": []
+},
+"rightbehind.1n216uc~4": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-2.1,
+-4.8
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ᵻ h aɪ n d j uː",
+"names": []
+},
+"ifsheknocks.onarf2+1~5": {
+"ends": [
+[
+"And I stand here.",
+[
+-6.7,
+-5.3
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-5.6,
+-5.4
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"hehadkeys.1woavhx~5": {
+"ends": [
+[
+"He was going back for you.",
+[
+-2.4,
+-5.4
+],
+""
+],
+[
+"He had the keys in his hand.",
+[
+-4.3,
+-6.4
+],
+""
+]
+],
+"ipa": "h iː w ʌ z ɡ oʊ ɪ ŋ b æ k f ɚ j uː h iː h æ d ð ə k iː z ɪ n h ɪ z h æ n d",
+"names": []
+},
+"leftitoff.6n3du1~5": {
+"ends": [
+[
+"I left it off.",
+[
+-6.4,
+-5.2
+],
+""
+],
+[
+"I didn't want you to think I was waiting.",
+[
+-3.1,
+-7.4
+],
+""
+]
+],
+"ipa": "aɪ l ɛ f t ɪ ɾ ɑː f aɪ d ɪ d ə n t w ɔ n t j uː ɾ ə θ ɪ ŋ k aɪ w ʌ z w eɪ ɾ ɪ ŋ",
+"names": []
+},
+"didyouthink.1tubqcy+1~5": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+6.7,
+3.4
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ d i ɡ ɑː t m i",
+"names": []
+},
+"soupatfour.1nt8zrh~5": {
+"ends": [
+[
+"At four in the morning?",
+[
+10.3,
+5.5
+],
+""
+]
+],
+"ipa": "æ t f oːɹ ɹ ɪ n ð ə m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"annoyed.1r8xl1u+b~5": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-4.0,
+-4.1
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-4.2,
+-5.0
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-3.2,
+-4.6
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ i z ɐ n oɪ d ɪ f j ɚ ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"justback.gxkdxg~5": {
+"ends": [
+[
+"Back.",
+null,
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx~5": {
+"ends": [
+[
+"Okay.",
+[
+2.3,
+1.7
+],
+"climbs"
+]
+],
+"ipa": "ʔ o k eː",
+"names": []
+},
+"rightbehind.1n216uc~5": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-3.6,
+-6.5
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ᵻ h aɪ n d j uː",
+"names": []
+},
+"ifsheknocks.onarf2+1~6": {
+"ends": [
+[
+"And I stand here.",
+[
+-1.0,
+-2.3
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-9.8,
+-4.7
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪɹ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"hehadkeys.1woavhx~6": {
+"ends": [
+[
+"He was going back for you.",
+[
+-0.8,
+-6.8
+],
+""
+],
+[
+"He had the keys in his hand.",
+[
+-3.2,
+-4.9
+],
+""
+]
+],
+"ipa": "h iː w ʌ z ɡ oʊ ɪ ŋ b æ k f ɚ j uː h iː h æ d ð ə k iː z ɪ n h ɪ z h æ n d",
+"names": []
+},
+"leftitoff.6n3du1~6": {
+"ends": [
+[
+"I left it off.",
+[
+-4.5,
+-4.6
+],
+""
+],
+[
+"I didn't want you to think I was waiting.",
+[
+-4.5,
+-6.2
+],
+""
+]
+],
+"ipa": "aɪ l ɛ f t ɪ ɾ ɑː f aɪ d ɪ d ə n t w ɔ n t tʃ j uː t ə θ ɪ ŋ k aɪ w ʌ z w eɪ ɾ ɪ ŋ",
+"names": []
+},
+"didyouthink.1tubqcy+1~6": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+10.7,
+6.5
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ ɾ i ɡ ɑː t m i",
+"names": []
+},
+"soupatfour.1nt8zrh~6": {
+"ends": [
+[
+"At four in the morning?",
+[
+5.3,
+5.1
+],
+""
+]
+],
+"ipa": "æ t f oʊ ɹ ɪ n ð ə m oːɹ n ɪ ŋ",
+"names": []
+},
+"annoyed.1r8xl1u+b~6": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-4.4,
+-2.5
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-6.8,
+-5.4
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-4.2,
+-6.7
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ b ʌ d i z ɐ n oɪ d ɪ f j uː ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"justback.gxkdxg~6": {
+"ends": [
+[
+"Back.",
+[
+-0.5,
+-0.1
+],
+""
+]
+],
+"ipa": "b aː k",
+"names": []
+},
+"okaylast.1n2nttx~6": {
+"ends": [
+[
+"Okay.",
+[
+1.3,
+0.2
+],
+"hangs"
+]
+],
+"ipa": "h u k eː",
+"names": []
+},
+"rightbehind.1n216uc~6": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-4.6,
+-8.2
+],
+""
+]
+],
+"ipa": "h aɪ m ɹ aɪ t b iː h aɪ n d j uː",
+"names": []
+},
+"ifsheknocks.onarf2+1~7": {
+"ends": [
+[
+"And I stand here.",
+[
+-6.8,
+-9.3
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-7.9,
+-8.6
+],
+""
+]
+],
+"ipa": "æ n aɪ s t æ n d h ɪ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"hehadkeys.1woavhx~7": {
+"ends": [
+[
+"He was going back for you.",
+[
+-3.2,
+-10.4
+],
+""
+],
+[
+"He had the keys in his hand.",
+[
+-3.9,
+-4.1
+],
+""
+]
+],
+"ipa": "h iː w ʌ z ɡ oʊ ɪ ŋ b æ k f ɜː j uː h iː h æ d ð ə k iː z ɪ n h ɪ z h æ n d",
+"names": []
+},
+"leftitoff.6n3du1~7": {
+"ends": [
+[
+"I left it off.",
+[
+-5.1,
+-4.5
+],
+""
+],
+[
+"I didn't want you to think I was waiting.",
+[
+-2.8,
+-5.7
+],
+""
+]
+],
+"ipa": "aɪ l ɛ f t ɪ ɾ ɑː f aɪ d ɪ d ə n t w ʌ n t j uː t ə θ ɪ ŋ k aɪ w ʌ z w eɪ ɾ ɪ ŋ",
+"names": []
+},
+"didyouthink.1tubqcy+1~7": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+2.8,
+0.5
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ d i ɡ ɑː t m iː",
+"names": []
+},
+"soupatfour.1nt8zrh~7": {
+"ends": [
+[
+"At four in the morning?",
+[
+6.4,
+5.2
+],
+""
+]
+],
+"ipa": "æ t f oːɹ ɹ ɪ n ð ə m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"annoyed.1r8xl1u+b~7": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-2.9,
+-3.5
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-3.8,
+-4.5
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-2.8,
+-5.2
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j ɔːɹ ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"justback.gxkdxg~7": {
+"ends": [
+[
+"Back.",
+[
+0.4,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx~7": {
+"ends": [
+[
+"Okay.",
+[
+5.6,
+3.6
+],
+"climbs"
+]
+],
+"ipa": "oʊ k eɪ",
+"names": []
+},
+"rightbehind.1n216uc~7": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-3.1,
+-10.1
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ə h aɪ n d j uː",
+"names": []
+},
+"ifsheknocks.onarf2+1~8": {
+"ends": [
+[
+"And I stand here.",
+[
+-4.3,
+-4.7
+],
+""
+],
+[
+"I think, if she knocks, I'll open.",
+[
+-3.3,
+-4.9
+],
+""
+]
+],
+"ipa": "æ n d aɪ s t æ n d h ɪ aɪ θ ɪ ŋ k ɪ f ʃ iː n ɑː k s ɑː l oʊ p ə n",
+"names": []
+},
+"hehadkeys.1woavhx~8": {
+"ends": [
+[
+"He was going back for you.",
+[
+-2.2,
+-11.8
+],
+""
+],
+[
+"He had the keys in his hand.",
+[
+-4.3,
+-4.7
+],
+""
+]
+],
+"ipa": "h iː w ʌ z ɡ oʊ ɪ ŋ b æ k f ɚ j uː h iː h æ d ð ə k iː z ɪ n h ɪ z h æ n d",
+"names": []
+},
+"leftitoff.6n3du1~8": {
+"ends": [
+[
+"I left it off.",
+[
+-8.8,
+-8.2
+],
+""
+],
+[
+"I didn't want you to think I was waiting.",
+[
+-3.3,
+-5.3
+],
+""
+]
+],
+"ipa": "aɪ l ɛ f t ɪ ɾ ɑː f aɪ d ɪ d ə n t w ʌ n t j uː ɾ ə θ ɪ ŋ k aɪ w ʌ z w eɪ ɾ ɪ ŋ",
+"names": []
+},
+"didyouthink.1tubqcy+1~8": {
+"ends": [
+[
+"Did you think somebody got me?",
+[
+3.0,
+3.7
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː θ ɪ ŋ k s ʌ m b ʌ ɾ i ɡ ɑː t m i",
+"names": []
+},
+"soupatfour.1nt8zrh~8": {
+"ends": [
+[
+"At four in the morning?",
+[
+3.7,
+3.1
+],
+""
+]
+],
+"ipa": "æ t f oːɹ ɹ ɪ n ð ə m oːɹ n ɪ ŋ",
+"names": []
+},
+"annoyed.1r8xl1u+b~8": {
+"ends": [
+[
+"Everybody's fine.",
+[
+-7.0,
+-6.1
+],
+""
+],
+[
+"Everybody's annoyed.",
+[
+-3.7,
+-3.2
+],
+""
+],
+[
+"If you're out there, follow the car ahead.",
+[
+-3.5,
+-5.6
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b d i z f aɪ n ɛ v ɹ i b ʌ d i z ɐ n oɪ d ɪ f j ɔːɹ ɹ aʊ t ð ɛ f ɑː l oʊ ð ə k ɑːɹ ɹ ɐ h ɛ d",
+"names": []
+},
+"justback.gxkdxg~8": {
+"ends": [
+[
+"Back.",
+[
+-0.4,
+0.0
+],
+""
+]
+],
+"ipa": "b aː k",
+"names": []
+},
+"okaylast.1n2nttx~8": {
+"ends": [
+[
+"Okay.",
+[
+4.2,
+3.6
+],
+"climbs"
+]
+],
+"ipa": "h o k eɪ",
+"names": []
+},
+"rightbehind.1n216uc~8": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-7.8,
+-5.1
+],
+""
+]
+],
+"ipa": "h aɪ m ɹ aɪ t b ᵻ h aɪ n d j uː",
+"names": []
+}
+}

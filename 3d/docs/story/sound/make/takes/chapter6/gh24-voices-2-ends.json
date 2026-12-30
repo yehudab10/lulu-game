@@ -1,0 +1,1452 @@
+{
+"ifalight.1u4gfmg~1": {
+"ends": [
+[
+"I thought, if there's a light on, I'll knock.",
+[
+-2.3,
+-5.3
+],
+""
+]
+],
+"ipa": "aɪ θ ɑː t ɪ f ð ɛ z ɐ l aɪ ɾ ɔ n ɑː l n ɑː k",
+"names": []
+},
+"stillhaveit.2xfan9~1": {
+"ends": [
+[
+"I still have it.",
+[
+-1.2,
+-1.1
+],
+""
+]
+],
+"ipa": "aɪ s t ɪ l h æ v ɪ t",
+"names": []
+},
+"sitdoesnt.13q5pjm~1": {
+"ends": [
+[
+"Sit.",
+[
+1.7,
+1.2
+],
+"climbs"
+],
+[
+"This one doesn't wobble.",
+[
+-9.9,
+-10.9
+],
+""
+]
+],
+"ipa": "s ɪ t ð ɪ s w ʌ n d ʌ z ə n t w ɑː b əl",
+"names": []
+},
+"mystore.hgzfrj~1": {
+"ends": [
+[
+"That was my store.",
+[
+0.6,
+1.9
+],
+"hangs"
+],
+[
+"Across there.",
+[
+1.5,
+1.3
+],
+"hangs"
+],
+[
+"Well, now it's a bank.",
+[
+-1.9,
+-2.1
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð ɛ w ɛ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"mystore.hgzfrj+1~1": {
+"ends": [
+[
+"That was my store.",
+[
+2.7,
+2.5
+],
+"climbs"
+],
+[
+"Across there.",
+[
+1.3,
+1.4
+],
+"hangs"
+],
+[
+"Well, now it's a bank.",
+[
+-1.9,
+-4.8
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð ɛ w ɛ l n aʊ ɪ t ɐ b æ ŋ k",
+"names": []
+},
+"thelady.19i0puy~1": {
+"ends": [
+[
+"And the lady with the light?",
+[
+3.7,
+2.1
+],
+""
+],
+[
+"Did somebody get her?",
+[
+4.7,
+4.4
+],
+""
+]
+],
+"ipa": "æ n d ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ t h ɚ",
+"names": []
+},
+"thelady.19i0puy+1~1": {
+"ends": [
+[
+"And the lady with the light?",
+[
+2.1,
+1.7
+],
+""
+],
+[
+"Did somebody get her?",
+[
+8.3,
+4.7
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ə l aɪ t d ɪ d s ʌ m b ʌ ɾ i ɡ ɛ t h ɚ",
+"names": []
+},
+"thankslady.1y83zff~1": {
+"ends": [
+[
+"Thank you!",
+[
+-2.3,
+-1.9
+],
+""
+]
+],
+"ipa": "θ ɛ n k uː",
+"names": []
+},
+"isthislakewood.9avyqo~1": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+4.9,
+4.8
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"ifalight.1u4gfmg~2": {
+"ends": [
+[
+"I thought, if there's a light on, I'll knock.",
+[
+5.4,
+5.2
+],
+"climbs"
+]
+],
+"ipa": "aɪ θ ɑː t ɪ f ð ɛ z ɐ l aɪ t ɑː n ɑː l n ɑː k",
+"names": []
+},
+"stillhaveit.2xfan9~2": {
+"ends": [
+[
+"I still have it.",
+[
+-5.6,
+-3.9
+],
+""
+]
+],
+"ipa": "aɪ s t ɪ l h æ v ɪ t",
+"names": []
+},
+"sitdoesnt.13q5pjm~2": {
+"ends": [
+[
+"Sit.",
+[
+-2.0,
+-1.6
+],
+""
+],
+[
+"This one doesn't wobble.",
+[
+3.9,
+2.0
+],
+"climbs"
+]
+],
+"ipa": "s ɪ t ð ɪ s w ʌ n d ʌ z ə n t w ɑː b əl",
+"names": []
+},
+"mystore.hgzfrj~2": {
+"ends": [
+[
+"That was my store.",
+[
+1.2,
+0.8
+],
+"hangs"
+],
+[
+"Across there.",
+[
+1.5,
+1.2
+],
+"hangs"
+],
+[
+"Well, now it's a bank.",
+[
+-4.7,
+-5.2
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð ɛ w ɛ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"mystore.hgzfrj+1~2": {
+"ends": [
+[
+"That was my store.",
+[
+1.1,
+0.7
+],
+"hangs"
+],
+[
+"Across there.",
+[
+4.0,
+3.0
+],
+"climbs"
+],
+[
+"Well, now it's a bank.",
+[
+-7.5,
+-6.6
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð ɛ w ɛ l n aʊ w ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"thelady.19i0puy~2": {
+"ends": [
+[
+"And the lady with the light?",
+[
+-1.1,
+-2.1
+],
+""
+],
+[
+"Did somebody get her?",
+[
+2.1,
+2.0
+],
+""
+]
+],
+"ipa": "æ n d ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ t h ɚ",
+"names": []
+},
+"thelady.19i0puy+1~2": {
+"ends": [
+[
+"And the lady with the light?",
+[
+2.9,
+1.9
+],
+""
+],
+[
+"Did somebody get her?",
+[
+2.2,
+1.8
+],
+""
+]
+],
+"ipa": "æ n d ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ t h ɜː",
+"names": []
+},
+"thankslady.1y83zff~2": {
+"ends": [
+[
+"Thank you!",
+[
+-2.3,
+-2.1
+],
+""
+]
+],
+"ipa": "θ ɛ ŋ k uː",
+"names": []
+},
+"isthislakewood.9avyqo~2": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+3.6,
+3.5
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"ifalight.1u4gfmg~3": {
+"ends": [
+[
+"I thought, if there's a light on, I'll knock.",
+[
+-1.8,
+-3.3
+],
+""
+]
+],
+"ipa": "aɪ θ ɑː t ɪ f ð ɛ ɜː z ɐ l aɪ ɾ ɔ n ɑː l n ɑː k",
+"names": []
+},
+"stillhaveit.2xfan9~3": {
+"ends": [
+[
+"I still have it.",
+[
+-7.5,
+-6.4
+],
+""
+]
+],
+"ipa": "aɪ s t ɪ l h æ v ɪ t",
+"names": []
+},
+"sitdoesnt.13q5pjm~3": {
+"ends": [
+[
+"Sit.",
+null,
+""
+],
+[
+"This one doesn't wobble.",
+[
+1.8,
+-0.4
+],
+"climbs"
+]
+],
+"ipa": "s ɪ t ð ɪ s w ʌ n d ʌ z ə n t w ɑː b əl",
+"names": []
+},
+"mystore.hgzfrj~3": {
+"ends": [
+[
+"That was my store.",
+[
+-0.2,
+0.1
+],
+""
+],
+[
+"Across there.",
+[
+-0.9,
+-0.6
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-3.6,
+-4.1
+],
+""
+]
+],
+"ipa": "ð æ w ʌ z m aɪ s t oʊ ɐ k ɹ ɑː s ð ɛ w ɛ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"mystore.hgzfrj+1~3": {
+"ends": [
+[
+"That was my store.",
+[
+-5.6,
+-3.7
+],
+""
+],
+[
+"Across there.",
+[
+-4.8,
+-4.4
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-5.1,
+-4.6
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t ɔːɹ ɐ k ɹ ɑː s ð ɛ w ɛ l n aʊ w ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"thelady.19i0puy~3": {
+"ends": [
+[
+"And the lady with the light?",
+[
+0.5,
+1.7
+],
+""
+],
+[
+"Did somebody get her?",
+[
+11.4,
+7.0
+],
+""
+]
+],
+"ipa": "æ n d ð ə l eɪ d i w ɪ ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ ɾ h ɚ",
+"names": []
+},
+"thelady.19i0puy+1~3": {
+"ends": [
+[
+"And the lady with the light?",
+[
+3.6,
+2.1
+],
+""
+],
+[
+"Did somebody get her?",
+[
+9.8,
+5.2
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ t h ɜː",
+"names": []
+},
+"thankslady.1y83zff~3": {
+"ends": [
+[
+"Thank you!",
+[
+-3.7,
+-3.0
+],
+""
+]
+],
+"ipa": "s ɛ n k uː",
+"names": []
+},
+"isthislakewood.9avyqo~3": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+6.0,
+5.9
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"ifalight.1u4gfmg~4": {
+"ends": [
+[
+"I thought, if there's a light on, I'll knock.",
+[
+-3.6,
+-4.1
+],
+""
+]
+],
+"ipa": "aɪ θ ɑː t ɪ f ð ɛ z ɐ l aɪ ɾ ɔ n ɑː l n ɑː k",
+"names": []
+},
+"stillhaveit.2xfan9~4": {
+"ends": [
+[
+"I still have it.",
+[
+-0.5,
+-0.0
+],
+""
+]
+],
+"ipa": "h aɪ s t ɪ l h æ v ɪ t",
+"names": []
+},
+"sitdoesnt.13q5pjm~4": {
+"ends": [
+[
+"Sit.",
+[
+2.2,
+0.7
+],
+"climbs"
+],
+[
+"This one doesn't wobble.",
+[
+-4.5,
+-5.4
+],
+""
+]
+],
+"ipa": "s ɪ t ð ɪ s w ʌ n d ʌ z ə n t w ɑː b əl",
+"names": []
+},
+"mystore.hgzfrj~4": {
+"ends": [
+[
+"That was my store.",
+[
+-0.3,
+0.9
+],
+""
+],
+[
+"Across there.",
+[
+0.7,
+0.6
+],
+"hangs"
+],
+[
+"Well, now it's a bank.",
+[
+-6.1,
+-6.8
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð eɪ w ə l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"mystore.hgzfrj+1~4": {
+"ends": [
+[
+"That was my store.",
+[
+1.2,
+0.8
+],
+"hangs"
+],
+[
+"Across there.",
+[
+0.5,
+0.8
+],
+"hangs"
+],
+[
+"Well, now it's a bank.",
+[
+5.5,
+2.4
+],
+"climbs"
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oʊ ɐ k ɹ ɑː s ð ɜː w ɛ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"thelady.19i0puy~4": {
+"ends": [
+[
+"And the lady with the light?",
+[
+-4.3,
+-3.2
+],
+"falls"
+],
+[
+"Did somebody get her?",
+[
+5.5,
+2.9
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ ɾ h ɚ",
+"names": []
+},
+"thelady.19i0puy+1~4": {
+"ends": [
+[
+"And the lady with the light?",
+[
+-1.1,
+-4.1
+],
+""
+],
+[
+"Did somebody get her?",
+[
+3.4,
+1.9
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ ɾ i ɡ ɛ t h ɜː",
+"names": []
+},
+"thankslady.1y83zff~4": {
+"ends": [
+[
+"Thank you!",
+[
+-1.6,
+-1.6
+],
+""
+]
+],
+"ipa": "θ ɛ n k j uː",
+"names": []
+},
+"isthislakewood.9avyqo~4": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+3.5,
+3.6
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ɪ d",
+"names": []
+},
+"ifalight.1u4gfmg~5": {
+"ends": [
+[
+"I thought, if there's a light on, I'll knock.",
+[
+-1.4,
+-3.0
+],
+""
+]
+],
+"ipa": "aɪ θ ɑː t ɪ f ð ɛ z ɐ l aɪ ɾ ɔ n ɑː l n ɑː k",
+"names": []
+},
+"stillhaveit.2xfan9~5": {
+"ends": [
+[
+"I still have it.",
+[
+-6.6,
+-6.0
+],
+""
+]
+],
+"ipa": "aɪ s t ɪ l h æ v ɪ t",
+"names": []
+},
+"sitdoesnt.13q5pjm~5": {
+"ends": [
+[
+"Sit.",
+[
+0.3,
+0.3
+],
+""
+],
+[
+"This one doesn't wobble.",
+[
+2.4,
+1.5
+],
+"climbs"
+]
+],
+"ipa": "s ɪ t ð ɪ s w ʌ n d ʌ z ə t w ɑː b əl",
+"names": []
+},
+"mystore.hgzfrj~5": {
+"ends": [
+[
+"That was my store.",
+[
+-7.1,
+-5.7
+],
+""
+],
+[
+"Across there.",
+[
+-5.5,
+-4.6
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-5.3,
+-5.9
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oʊ ɐ k ɹ ɑː s ð eɪ w ɛ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"mystore.hgzfrj+1~5": {
+"ends": [
+[
+"That was my store.",
+[
+-4.4,
+-3.7
+],
+""
+],
+[
+"Across there.",
+[
+-7.4,
+-6.2
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-7.1,
+-6.5
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð eɪ w ɛ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"thelady.19i0puy~5": {
+"ends": [
+[
+"And the lady with the light?",
+[
+-0.8,
+-3.2
+],
+""
+],
+[
+"Did somebody get her?",
+[
+6.7,
+0.5
+],
+""
+]
+],
+"ipa": "æ n d ð ə l eɪ d i w ɪ ð ə l aɪ t d ɪ d s ʌ m b ʌ ɾ i ɡ ɛ t h ɚ",
+"names": []
+},
+"thelady.19i0puy+1~5": {
+"ends": [
+[
+"And the lady with the light?",
+[
+2.7,
+-1.4
+],
+""
+],
+[
+"Did somebody get her?",
+[
+3.1,
+5.6
+],
+""
+]
+],
+"ipa": "æ n d ð ə l eɪ d i w ɪ ð ə l aɪ t d ɪ d s ʌ m b ʌ ɾ i ɡ ɛ t h ɚ",
+"names": []
+},
+"thankslady.1y83zff~5": {
+"ends": [
+[
+"Thank you!",
+[
+-2.8,
+-1.8
+],
+""
+]
+],
+"ipa": "θ ɛ n k uː",
+"names": []
+},
+"isthislakewood.9avyqo~5": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+5.8,
+5.7
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"ifalight.1u4gfmg~6": {
+"ends": [
+[
+"I thought, if there's a light on, I'll knock.",
+[
+-1.5,
+-3.8
+],
+""
+]
+],
+"ipa": "aɪ θ ɔ t ɪ f ð ɛ z ɐ l aɪ ɾ ɔ n ɑː l n ɑː k",
+"names": []
+},
+"stillhaveit.2xfan9~6": {
+"ends": [
+[
+"I still have it.",
+[
+-6.3,
+-7.8
+],
+""
+]
+],
+"ipa": "aɪ s t ɪ l h æ v ɪ t",
+"names": []
+},
+"sitdoesnt.13q5pjm~6": {
+"ends": [
+[
+"Sit.",
+[
+0.5,
+0.2
+],
+"hangs"
+],
+[
+"This one doesn't wobble.",
+[
+-2.8,
+-5.0
+],
+""
+]
+],
+"ipa": "s ɪ t ð ɪ s w ʌ n d ʌ z ə n t w ɑː b əl",
+"names": []
+},
+"mystore.hgzfrj~6": {
+"ends": [
+[
+"That was my store.",
+[
+-5.7,
+-2.8
+],
+""
+],
+[
+"Across there.",
+[
+-4.4,
+-3.9
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-3.1,
+-3.1
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oʊ ɐ k ɹ ɑː s ð eɪ w ʌ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"mystore.hgzfrj+1~6": {
+"ends": [
+[
+"That was my store.",
+[
+-2.2,
+-1.0
+],
+""
+],
+[
+"Across there.",
+[
+-0.9,
+-1.5
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-3.8,
+-5.2
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð ɛ w ɛ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"thelady.19i0puy~6": {
+"ends": [
+[
+"And the lady with the light?",
+[
+1.0,
+0.6
+],
+""
+],
+[
+"Did somebody get her?",
+[
+3.0,
+1.9
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s s ʌ m b ʌ ɾ i ɡ ɛ t h ɚ",
+"names": []
+},
+"thelady.19i0puy+1~6": {
+"ends": [
+[
+"And the lady with the light?",
+[
+5.2,
+5.2
+],
+""
+],
+[
+"Did somebody get her?",
+[
+8.5,
+7.0
+],
+""
+]
+],
+"ipa": "æ n d ð ə l eɪ d i w ɪ ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ t h ɜː",
+"names": []
+},
+"thankslady.1y83zff~6": {
+"ends": [
+[
+"Thank you!",
+[
+-0.3,
+-0.1
+],
+""
+]
+],
+"ipa": "θ ɛ ŋ k uː",
+"names": []
+},
+"isthislakewood.9avyqo~6": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+4.5,
+2.1
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"ifalight.1u4gfmg~7": {
+"ends": [
+[
+"I thought, if there's a light on, I'll knock.",
+[
+-2.5,
+-4.5
+],
+""
+]
+],
+"ipa": "aɪ θ ɑː t ɪ f ð ɛ ɹ ɪ z ɐ l aɪ t ɔ n ɑː l n ɑː k",
+"names": []
+},
+"stillhaveit.2xfan9~7": {
+"ends": [
+[
+"I still have it.",
+[
+-8.3,
+-8.0
+],
+""
+]
+],
+"ipa": "aɪ s t ɪ l h æ v ɪ t",
+"names": []
+},
+"sitdoesnt.13q5pjm~7": {
+"ends": [
+[
+"Sit.",
+[
+1.2,
+0.6
+],
+"hangs"
+],
+[
+"This one doesn't wobble.",
+[
+-7.2,
+-8.1
+],
+""
+]
+],
+"ipa": "s ɪ t ð ɪ s w ʌ n d ʌ z ə n t w ɑː b əl",
+"names": []
+},
+"mystore.hgzfrj~7": {
+"ends": [
+[
+"That was my store.",
+[
+-6.7,
+-5.1
+],
+""
+],
+[
+"Across there.",
+[
+-7.7,
+-5.7
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-7.3,
+-6.4
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oʊ ɐ k ɹ ɑː s ð eɪ w ɛ l n aʊ ɪ t ɐ b æ ŋ k",
+"names": []
+},
+"mystore.hgzfrj+1~7": {
+"ends": [
+[
+"That was my store.",
+[
+-1.2,
+-0.5
+],
+""
+],
+[
+"Across there.",
+[
+-0.1,
+0.0
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-5.6,
+-5.6
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð ɛ w ɛ l n aʊ ɪ t ɐ b æ ŋ k",
+"names": []
+},
+"thelady.19i0puy~7": {
+"ends": [
+[
+"And the lady with the light?",
+[
+7.5,
+5.7
+],
+""
+],
+[
+"Did somebody get her?",
+[
+4.4,
+3.8
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ə l aɪ t d ɪ d s ʌ m b ʌ ɾ i ɡ ɛ ɾ h ɚ",
+"names": []
+},
+"thelady.19i0puy+1~7": {
+"ends": [
+[
+"And the lady with the light?",
+[
+-2.1,
+-3.4
+],
+"falls"
+],
+[
+"Did somebody get her?",
+[
+8.3,
+6.1
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ ɾ h ɚ",
+"names": []
+},
+"thankslady.1y83zff~7": {
+"ends": [
+[
+"Thank you!",
+[
+-4.1,
+-3.6
+],
+""
+]
+],
+"ipa": "θ æ n ŋ k uː",
+"names": []
+},
+"isthislakewood.9avyqo~7": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+0.7,
+4.8
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+},
+"ifalight.1u4gfmg~8": {
+"ends": [
+[
+"I thought, if there's a light on, I'll knock.",
+[
+-3.8,
+-5.8
+],
+""
+]
+],
+"ipa": "aɪ θ ɑː t ɪ f ð ɛ ɹ z ɐ l aɪ ɾ ɑː n ɑː l n ɑː k",
+"names": []
+},
+"stillhaveit.2xfan9~8": {
+"ends": [
+[
+"I still have it.",
+[
+-6.3,
+-6.1
+],
+""
+]
+],
+"ipa": "aɪ s t ɪ l h æ v ɪ t",
+"names": []
+},
+"sitdoesnt.13q5pjm~8": {
+"ends": [
+[
+"Sit.",
+null,
+""
+],
+[
+"This one doesn't wobble.",
+[
+1.0,
+-0.2
+],
+""
+]
+],
+"ipa": "s ɪ t ð ɪ s w ʌ n d ʌ z ə n t w ɑː b əl",
+"names": []
+},
+"mystore.hgzfrj~8": {
+"ends": [
+[
+"That was my store.",
+[
+-5.1,
+-3.5
+],
+""
+],
+[
+"Across there.",
+[
+3.9,
+0.1
+],
+"climbs"
+],
+[
+"Well, now it's a bank.",
+[
+-1.9,
+-3.4
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oʊ ɹ ɐ k ɹ ɑː s ð ɛ w ɛ n aʊ ɪ t ɐ b æ ŋ k",
+"names": []
+},
+"mystore.hgzfrj+1~8": {
+"ends": [
+[
+"That was my store.",
+[
+-9.9,
+-9.1
+],
+""
+],
+[
+"Across there.",
+[
+-8.9,
+-8.5
+],
+""
+],
+[
+"Well, now it's a bank.",
+[
+-5.6,
+-5.8
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m aɪ s t oːɹ ɐ k ɹ ɑː s ð eɪ w ɛ l n aʊ ɪ t s ɐ b æ ŋ k",
+"names": []
+},
+"thelady.19i0puy~8": {
+"ends": [
+[
+"And the lady with the light?",
+[
+0.4,
+1.2
+],
+""
+],
+[
+"Did somebody get her?",
+[
+4.4,
+4.5
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ t h ɚ",
+"names": []
+},
+"thelady.19i0puy+1~8": {
+"ends": [
+[
+"And the lady with the light?",
+[
+11.1,
+7.3
+],
+""
+],
+[
+"Did somebody get her?",
+[
+4.1,
+3.9
+],
+""
+]
+],
+"ipa": "æ n ð ə l eɪ d i w ɪ ð ð ə l aɪ t d ɪ d s ʌ m b ʌ d i ɡ ɛ t h ɜː",
+"names": []
+},
+"thankslady.1y83zff~8": {
+"ends": [
+[
+"Thank you!",
+[
+-2.2,
+-1.2
+],
+""
+]
+],
+"ipa": "θ ɛ ŋ k uː",
+"names": []
+},
+"isthislakewood.9avyqo~8": {
+"ends": [
+[
+"Is this Lakewood?",
+[
+7.8,
+7.8
+],
+""
+]
+],
+"ipa": "ɪ z ð ɪ s l eɪ k w ʊ d",
+"names": []
+}
+}

@@ -1,0 +1,956 @@
+{
+"youpushit.x9xbrf+2~1": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-4.4,
+-5.1
+],
+""
+],
+[
+"You push, and then—",
+[
+-1.1,
+-1.0
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p oʊ ʃ æ n ð ɛ n uː",
+"names": []
+},
+"bubbeknows.ndf4zf+1~1": {
+"ends": [
+[
+"I know.",
+[
+0.8,
+0.8
+],
+"hangs"
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"ettieno.mtgzbw+1~1": {
+"ends": [
+[
+"No.",
+[
+-5.8,
+-2.7
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m+1~1": {
+"ends": [
+[
+"Yes.",
+[
+0.3,
+0.1
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"justback.gxkdxg+1~1": {
+"ends": [
+[
+"Back.",
+[
+5.4,
+3.3
+],
+"climbs"
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"justback.gxkdxg+2~1": {
+"ends": [
+[
+"Back.",
+[
+2.5,
+0.7
+],
+"climbs"
+]
+],
+"ipa": "k b a k",
+"names": []
+},
+"okaylast.1n2nttx+2~1": {
+"ends": [
+[
+"Okay.",
+[
+1.3,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "h o k aɪ",
+"names": []
+},
+"rightbehind.1n216uc+1~1": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-14.2,
+-10.7
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ə h aɪ n d j uː",
+"names": []
+},
+"youpushit.x9xbrf+2~2": {
+"ends": [
+[
+"It doesn't stick.",
+[
+2.2,
+2.2
+],
+"climbs"
+],
+[
+"You push, and then—",
+[
+1.3,
+0.4
+],
+""
+]
+],
+"ipa": "ɪ d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ",
+"names": []
+},
+"bubbeknows.ndf4zf+1~2": {
+"ends": [
+[
+"I know.",
+[
+-5.0,
+-4.3
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"ettieno.mtgzbw+1~2": {
+"ends": [
+[
+"No.",
+[
+-3.8,
+-1.3
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m+1~2": {
+"ends": [
+[
+"Yes.",
+[
+-5.6,
+-4.9
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"justback.gxkdxg+1~2": {
+"ends": [
+[
+"Back.",
+[
+-6.8,
+-5.4
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"justback.gxkdxg+2~2": {
+"ends": [
+[
+"Back.",
+[
+-6.1,
+-6.0
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx+2~2": {
+"ends": [
+[
+"Okay.",
+[
+-9.7,
+-7.2
+],
+""
+]
+],
+"ipa": "ʔ ɔ k aɪ",
+"names": []
+},
+"rightbehind.1n216uc+1~2": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-8.0,
+-9.2
+],
+""
+]
+],
+"ipa": "h ʌ m ɹ aɪ t b ɨ h aɪ n d j uː",
+"names": []
+},
+"youpushit.x9xbrf+2~3": {
+"ends": [
+[
+"It doesn't stick.",
+[
+3.9,
+1.3
+],
+"climbs"
+],
+[
+"You push, and then—",
+[
+-0.3,
+-0.3
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"bubbeknows.ndf4zf+1~3": {
+"ends": [
+[
+"I know.",
+[
+-2.8,
+-1.2
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"ettieno.mtgzbw+1~3": {
+"ends": [
+[
+"No.",
+[
+-9.6,
+-9.1
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m+1~3": {
+"ends": [
+[
+"Yes.",
+[
+-4.7,
+-2.8
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"justback.gxkdxg+1~3": {
+"ends": [
+[
+"Back.",
+[
+-2.0,
+-0.7
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"justback.gxkdxg+2~3": {
+"ends": [
+[
+"Back.",
+[
+3.1,
+1.0
+],
+"climbs"
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx+2~3": {
+"ends": [
+[
+"Okay.",
+[
+-4.1,
+-1.5
+],
+""
+]
+],
+"ipa": "h u k eː",
+"names": []
+},
+"rightbehind.1n216uc+1~3": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-11.6,
+-9.5
+],
+""
+]
+],
+"ipa": "h aɪ m ɹ aɪ t b iː h aɪ n d j uː",
+"names": []
+},
+"youpushit.x9xbrf+2~4": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-5.8,
+-3.0
+],
+""
+],
+[
+"You push, and then—",
+[
+0.4,
+-0.2
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n d ð ɛ n",
+"names": []
+},
+"bubbeknows.ndf4zf+1~4": {
+"ends": [
+[
+"I know.",
+[
+-7.2,
+-4.8
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"ettieno.mtgzbw+1~4": {
+"ends": [
+[
+"No.",
+[
+-5.9,
+-3.0
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m+1~4": {
+"ends": [
+[
+"Yes.",
+[
+-4.8,
+-2.3
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"justback.gxkdxg+1~4": {
+"ends": [
+[
+"Back.",
+[
+-1.2,
+-2.3
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"justback.gxkdxg+2~4": {
+"ends": [
+[
+"Back.",
+[
+-6.1,
+-5.2
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx+2~4": {
+"ends": [
+[
+"Okay.",
+[
+4.7,
+3.4
+],
+"climbs"
+]
+],
+"ipa": "k a",
+"names": []
+},
+"rightbehind.1n216uc+1~4": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-6.6,
+-10.8
+],
+""
+]
+],
+"ipa": "h aɪ m ɹ aɪ t b ə h aɪ n d j uː",
+"names": []
+},
+"youpushit.x9xbrf+2~5": {
+"ends": [
+[
+"It doesn't stick.",
+[
+0.4,
+-0.2
+],
+""
+],
+[
+"You push, and then—",
+[
+2.0,
+1.6
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p oʊ ʃ æ n ð ɛ n uː",
+"names": []
+},
+"bubbeknows.ndf4zf+1~5": {
+"ends": [
+[
+"I know.",
+[
+-4.7,
+-1.9
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"ettieno.mtgzbw+1~5": {
+"ends": [
+[
+"No.",
+[
+-3.3,
+-1.7
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m+1~5": {
+"ends": [
+[
+"Yes.",
+null,
+""
+]
+],
+"ipa": "j a s",
+"names": []
+},
+"justback.gxkdxg+1~5": {
+"ends": [
+[
+"Back.",
+[
+5.6,
+5.0
+],
+"climbs"
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"justback.gxkdxg+2~5": {
+"ends": [
+[
+"Back.",
+[
+-4.2,
+-2.2
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx+2~5": {
+"ends": [
+[
+"Okay.",
+[
+-11.1,
+-8.6
+],
+""
+]
+],
+"ipa": "h u k a",
+"names": []
+},
+"rightbehind.1n216uc+1~5": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-15.4,
+-10.8
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ᵻ h aɪ n d j uː",
+"names": []
+},
+"youpushit.x9xbrf+2~6": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-2.5,
+-0.3
+],
+""
+],
+[
+"You push, and then—",
+[
+3.9,
+0.9
+],
+""
+]
+],
+"ipa": "ɪ d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n ð ɛ n j uː",
+"names": []
+},
+"bubbeknows.ndf4zf+1~6": {
+"ends": [
+[
+"I know.",
+[
+-2.9,
+-1.4
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"ettieno.mtgzbw+1~6": {
+"ends": [
+[
+"No.",
+[
+-4.5,
+-2.0
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m+1~6": {
+"ends": [
+[
+"Yes.",
+[
+-4.4,
+-6.2
+],
+""
+]
+],
+"ipa": "j a s",
+"names": []
+},
+"justback.gxkdxg+1~6": {
+"ends": [
+[
+"Back.",
+null,
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"justback.gxkdxg+2~6": {
+"ends": [
+[
+"Back.",
+[
+-6.6,
+-4.5
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx+2~6": {
+"ends": [
+[
+"Okay.",
+[
+-1.2,
+-0.3
+],
+""
+]
+],
+"ipa": "h o k aɪ",
+"names": []
+},
+"rightbehind.1n216uc+1~6": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-5.0,
+-7.3
+],
+""
+]
+],
+"ipa": "h ʌ m ɹ aɪ b ə h aɪ n d j uː l",
+"names": []
+},
+"youpushit.x9xbrf+2~7": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-8.3,
+-4.4
+],
+""
+],
+[
+"You push, and then—",
+[
+-1.3,
+-1.4
+],
+""
+]
+],
+"ipa": "ɪ t d ʌ z ə n t s t ɪ k j uː p ʊ ʃ æ n ð ɛ n uː",
+"names": []
+},
+"bubbeknows.ndf4zf+1~7": {
+"ends": [
+[
+"I know.",
+[
+-0.8,
+-0.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"ettieno.mtgzbw+1~7": {
+"ends": [
+[
+"No.",
+[
+-4.2,
+-1.5
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m+1~7": {
+"ends": [
+[
+"Yes.",
+[
+0.0,
+0.0
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"justback.gxkdxg+1~7": {
+"ends": [
+[
+"Back.",
+[
+-0.8,
+-0.7
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"justback.gxkdxg+2~7": {
+"ends": [
+[
+"Back.",
+[
+0.4,
+-0.1
+],
+""
+]
+],
+"ipa": "b aː k",
+"names": []
+},
+"okaylast.1n2nttx+2~7": {
+"ends": [
+[
+"Okay.",
+[
+-0.1,
+0.3
+],
+""
+]
+],
+"ipa": "h u k aː",
+"names": []
+},
+"rightbehind.1n216uc+1~7": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-10.0,
+-10.5
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ᵻ h aɪ n d j uː",
+"names": []
+},
+"youpushit.x9xbrf+2~8": {
+"ends": [
+[
+"It doesn't stick.",
+[
+-2.0,
+-3.6
+],
+""
+],
+[
+"You push, and then—",
+[
+1.8,
+0.4
+],
+""
+]
+],
+"ipa": "ɪ d ʌ z ə n t s t ɪ k j uː p oʊ ʃ æ n ð",
+"names": []
+},
+"bubbeknows.ndf4zf+1~8": {
+"ends": [
+[
+"I know.",
+[
+-5.0,
+-4.6
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"ettieno.mtgzbw+1~8": {
+"ends": [
+[
+"No.",
+[
+-4.7,
+-2.5
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"yesworth.1ssev5m+1~8": {
+"ends": [
+[
+"Yes.",
+[
+-12.1,
+-4.6
+],
+""
+]
+],
+"ipa": "j a s",
+"names": []
+},
+"justback.gxkdxg+1~8": {
+"ends": [
+[
+"Back.",
+[
+-3.7,
+-2.5
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"justback.gxkdxg+2~8": {
+"ends": [
+[
+"Back.",
+[
+-2.8,
+-1.4
+],
+""
+]
+],
+"ipa": "b a k",
+"names": []
+},
+"okaylast.1n2nttx+2~8": {
+"ends": [
+[
+"Okay.",
+[
+-5.9,
+-5.4
+],
+""
+]
+],
+"ipa": "ɔ k eɪ",
+"names": []
+},
+"rightbehind.1n216uc+1~8": {
+"ends": [
+[
+"I'm right behind you!",
+[
+-13.8,
+-10.9
+],
+""
+]
+],
+"ipa": "aɪ m ɹ aɪ t b ə h aɪ n dʒ j uː",
+"names": []
+}
+}
