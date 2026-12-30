@@ -106,7 +106,9 @@ class Face:
 def side(V, T, g): return (V, T) if g > 0 else (V * [-1, 1, 1], T[:, ::-1])
 def hands(m, j, skin, nails=None, part="all", curl=.012, fat=1.0):
     k = j["hs"]; wr = np.array(j["sh"]) + AD * (j["up"] + j["fo"]); skin = C(skin); F = FING(j)
+    both = part
     for s, g in (("L", 1), ("R", -1)):
+        part = both + s if both == "hand" else both          # ("hand": each a part of its own)
         P = lambda a, t, p=0.: wr + k * (AD * a + TH * t + PN * p)
         V, T = tube([P(-.045, 0), P(-.01, 0), P(.018, .003, .000), P(.045, .004, .001), P(.066, .003, .002), P(.080, .002, .004)], [(.019 * k, .021 * k), (.0195 * k, .023 * k), (.0205 * k * fat, .031 * k), (.0195 * k * fat, .036 * k), (.0165 * k * fat, .035 * k), (.010 * k, .027 * k)], 9, up=PN); V, T = side(V, T, g)
         m.add(V, T, lambda v, n: skin * (1 - .06 * (h01(1) + 0 * v[:, :1])), lambda p, s=s: {"hand" + s: 1.}, part, .35, kind=SKINNY)
@@ -142,8 +144,9 @@ def armw(j, s, g):
     return w
 def sleeves(m, j, col, R, part, to=1.0, n=10, cuff=None, start=-.05, rings=10, kind=PLAIN, ck2=None, ao=1., drop=.004, wrinkle=.0022, lining=None):
     """R: radii from the shoulder to the end; to: how far along the arm (1 = the wrist); cuff: (from, how much wider, colour)"""
-    L = (j["up"] + j["fo"]); sh = np.array(j["sh"]); t = np.linspace(start, L * to, rings); el = j["up"]
+    L = (j["up"] + j["fo"]); sh = np.array(j["sh"]); t = np.linspace(start, L * to, rings); el = j["up"]; both = part
     for s, g in (("L", 1), ("R", -1)):
+        part = both[:-1] + s if both.endswith("*") else both          # ("sleeve*": each a part of its own)
         r = np.interp(np.linspace(0, 1, rings), np.linspace(0, 1, len(R)), R); r = r + wrinkle * np.cos(np.arange(rings) * 2.6) * np.exp(-((t - el) / .07) ** 2) * 1.6; path = [sh + AD * q - np.array([0, 1, 0]) * drop * math.sin(math.pi * max(0, q) / L) + (np.array([-.012, .004, 0]) if i == 0 else 0) for i, q in enumerate(t)]
         P = np.array(path); V, T = tube(path, [(a, a * 1.04) for a in r], n, up=(0, 0, 1), caps=(True, False)); V, T = side(V, T, g); m.add(V, T, col, armw(j, s, g), part, ao, kind=kind, s=lambda v: np.ones(len(v)))
         a = r[-1]; e = P[-1]; q = [e, e - AD * .006, e - AD * (.03 if lining is None else .055)]; V, T = grid([[o + (TH * math.cos(z) + PN * math.sin(z)) * b for z in np.arange(n) * 2 * math.pi / n] for o, b in zip(q, (a, a * .86, a * (.80 if lining is None else .62)))]); V, T = side(V, T, g); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); k = (e - AD * .015) * [g, 1, 1]; T = T[:, ::-1] if (f * (k - V[T].mean(1))).sum() < 0 else T; m.add(V, T, C("#3a2418" if lining is None else lining), armw(j, s, g), part, ao)

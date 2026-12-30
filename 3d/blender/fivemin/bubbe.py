@@ -9,11 +9,11 @@ def head():
     c = HC; e = lambda x, y, z, a, b, d, k=.03: ("e", c + [x, y, z], (a, b, d), k)
     return Head([e(0, .016, -.004, .186, .182, .176), e(0, -.070, .030, .150, .108, .134, .07), e(.090, -.052, .078, .074, .058, .066, .05), e(-.090, -.052, .078, .074, .058, .066, .05), e(0, -.150, .092, .050, .034, .042, .07), e(0, -.176, .050, .092, .044, .070, .11),
                  e(0, -.036, .184, .027, .0235, .025, .022), e(.021, -.041, .172, .0145, .0125, .015, .012), e(-.021, -.041, .172, .0145, .0125, .015, .012)])
+def paint(p, n):
+    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; k = np.tile(SKIN, (len(p), 1)); f = S(0, .06, z); b = np.exp(-((x - .098) ** 2 / .036 ** 2 + (y + .054) ** 2 / .029 ** 2)) * f; k = k * (1 - b[:, None] * .72) + C("#ee7a6c") * b[:, None] * .72
+    t = np.exp(-(x ** 2 / .024 ** 2 + (y + .036) ** 2 / .022 ** 2)) * S(.17, .19, z); return k * (1 - t[:, None] * .45) + C("#ea8a72") * t[:, None] * .45
 def face(m):
     H = head(); F = Face(H, HC, SKIN, m); F.cheek = (.092, -.050, MY)
-    def paint(p, n):
-        x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; k = np.tile(SKIN, (len(p), 1)); f = S(0, .06, z); b = np.exp(-((x - .098) ** 2 / .036 ** 2 + (y + .054) ** 2 / .029 ** 2)) * f; k = k * (1 - b[:, None] * .72) + C("#ee7a6c") * b[:, None] * .72
-        t = np.exp(-(x ** 2 / .024 ** 2 + (y + .036) ** 2 / .022 ** 2)) * S(.17, .19, z); return k * (1 - t[:, None] * .45) + C("#ea8a72") * t[:, None] * .45
     F.head((0, -.10, 1.), paint, rings=22, back=140)
     F.eyes(.067, .018, .0375, .0415, iris="#6b3d1e", r=(.0270, .0300), rest=.13, low=.10, tilt=-.05, wing=.10, lashw=.0050, old=1., look=(.0110, .011))
     F.brows([(.030, .072), (.055, .087), (.082, .085), (.108, .066)], .0062, "#8d8489", up=.018, mad=(-.020, .003), sad=(.017, -.011))
@@ -48,19 +48,19 @@ def glasses(m, F):
         s = L[int(np.argmax(L[:, 0] * g))]; V, T = tube([s + [0, .006, -.002], s + [g * .034, .008, -.050], [g * .192, HC[1] + .016, .035]], .0042, 5); m.add(V, T, gold, w, "all", .4, kind=GOLD)
     V, T = tube(bend([(-.016, HC[1] + .020, z0 + .001), (0, HC[1] + .028, z0 + .006), (.016, HC[1] + .020, z0 + .001)], 5), .0045, 5, up=(0, 1, 0)); m.add(V, T, gold, w, "all", .25, kind=GOLD)
 def ears(m):
-    for g in (1, -1): V, T = ball(HC + [g * .190, -.022, .006], (.017, .036, .024), 8, 6); m.add(V, T, SKIN * [.99, .88, .85], {"head": 1.}, "all", kind=SKINNY); earring(m, HC + [g * .204, -.058, .016], g)
-def earring(m, o, g, k=1., drop=None):
+    for g in (1, -1): V, T = ball(HC + [g * .190, -.022, .006], (.017, .036, .024), 8, 6); m.add(V, T, SKIN * [.99, .88, .85], {"head": 1.}, "ears", kind=SKINNY); earring(m, HC + [g * .204, -.058, .016], g, part="earringL" if g > 0 else "ears")
+def earring(m, o, g, k=1., drop=None, part="all"):
     """a gold flower and a red drop at the point o. (Mirel's. mirel62.py has the same ones.) k: how big, drop: the bone the drop hangs on"""
-    w = {"head": 1.}; d = w if drop is None else {drop: 1.}; V, T = ball(o, np.array([.0095, .0155, .0155]) * k, 8, 5); m.add(V, T, "#f0bc45", w, "all", .3, kind=GOLD); V, T = ball(o + np.array([g * .008, 0, .002]) * k, .0065 * k, 6, 4); m.add(V, T, "#d5142c", w, "all", .2, kind=GLOSS)
-    V, T = tube([o + np.array([g * .003, -.012, 0]) * k, o + np.array([g * .004, -.024, 0]) * k], .0032 * k, 5); m.add(V, T, "#f0bc45", d, "all", .3, kind=GOLD); V, T = ball(o + np.array([g * .004, -.042, 0]) * k, np.array([.0125, .0195, .0125]) * k, 8, 6, warp=lambda p: p * np.stack([1 - .35 * (p[..., 1] / (.0195 * k)), np.ones_like(p[..., 1]), 1 - .35 * (p[..., 1] / (.0195 * k))], -1)); m.add(V, T, "#d5142c", d, "all", .2, kind=GLOSS)
+    w = {"head": 1.}; d = w if drop is None else {drop: 1.}; V, T = ball(o, np.array([.0095, .0155, .0155]) * k, 8, 5); m.add(V, T, "#f0bc45", w, part, .3, kind=GOLD); V, T = ball(o + np.array([g * .008, 0, .002]) * k, .0065 * k, 6, 4); m.add(V, T, "#d5142c", w, part, .2, kind=GLOSS)
+    V, T = tube([o + np.array([g * .003, -.012, 0]) * k, o + np.array([g * .004, -.024, 0]) * k], .0032 * k, 5); m.add(V, T, "#f0bc45", d, part, .3, kind=GOLD); V, T = ball(o + np.array([g * .004, -.042, 0]) * k, np.array([.0125, .0195, .0125]) * k, 8, 6, warp=lambda p: p * np.stack([1 - .35 * (p[..., 1] / (.0195 * k)), np.ones_like(p[..., 1]), 1 - .35 * (p[..., 1] / (.0195 * k))], -1)); m.add(V, T, "#d5142c", d, part, .2, kind=GLOSS)
 ROWS = [(.215, .236, .222, .220, -.006, .014), (.226, .240, .226, .224, -.006, .015), (.32, .232, .222, .220, -.004, .010), (.42, .228, .224, .216, -.002, .005), (.52, .226, .230, .210, .000, .002), (.60, .220, .226, .202, .000, 0), (.67, .206, .208, .188, -.002, 0), (.74, .196, .200, .176, -.004, 0), (.80, .194, .204, .168, -.004, 0), (.86, .180, .178, .156, -.006, 0), (.905, .152, .128, .132, -.006, 0), (.935, .106, .086, .096, -.002, 0), (.955, .074, .062, .068, .002, 0)]
 ROWS = ROWS[:2] + [(y,) + tuple(float(np.interp(y, [q[0] for q in ROWS], [q[i] for q in ROWS])) for i in range(1, 6)) for y in (.262, .30, .34, .385)] + ROWS[3:]          # (close together where it bends over her knees)
 def house(m):
     tw = torsow(J); n = 26; fo = (6, .9); robe = lambda v, k: ROBE * (.88 + .14 * S(.2, .9, v[:, 1]))[:, None]; V, T = fix(*grid(shell(ROWS, n, fo))); m.add(V, T, robe, tw, "house", kind=FLOWERS); s = surfof(ROWS, fo)
     V, T = fix(*grid(shell([(.215, .236, .222, .220, -.006, .014), (.217, .220, .206, .204, -.006, .014), (.33, .205, .196, .194, -.004, .01)], n, fo))); m.add(V, T[:, ::-1], ROBE * .45, tw, "house")
-    sleeves(m, J, robe, [.060, .072, .066, .062, .066, .068], "indoors", to=.70, n=13, cuff=(.030, .008, C("#ecd9ee")), kind=FLOWERS, ck2=PLAIN, lining="#57336f")
+    sleeves(m, J, robe, [.060, .072, .066, .062, .066, .068], "puff*", to=.70, n=13, cuff=(.030, .008, C("#ecd9ee")), kind=FLOWERS, ck2=PLAIN, lining="#57336f")
     # a white collar with round ends
-    for g in (1, -1): P = [[(lambda r, y, a: np.array([math.sin(a) * r * 1.12, y, .0 + math.cos(a) * r]))(r, y - .020 * S(1.2, 0, a), g * a) for r, y in ((.062, .955), (.074, .972), (.104, .950), (.118, .930))] for a in (.10, .35, .8, 1.4, 2.0, 2.6, math.pi)]; V, T = fix(*grid(P, False), (0, .90, 0)); m.add(V, T, "#f3e6f2", {"chest": .8, "neck": .2}, "indoors")
+    for g in (1, -1): P = [[(lambda r, y, a: np.array([math.sin(a) * r * 1.12, y, .0 + math.cos(a) * r]))(r, y - .020 * S(1.2, 0, a), g * a) for r, y in ((.062, .955), (.074, .972), (.104, .950), (.118, .930))] for a in (.10, .35, .8, 1.4, 2.0, 2.6, math.pi)]; V, T = fix(*grid(P, False), (0, .90, 0)); m.add(V, T, "#f3e6f2", {"chest": .8, "neck": .2}, "collar")
     # the apron: a bib, a skirt with a ruffle, a pocket, a bow behind
     ys = [.262, .30, .34, .385, .42, .52, .60, .655]; sheet(m, s, ys, [[a * (1.02 - .10 * i / 7) for a in (-1.12, -.8, -.4, 0, .4, .8, 1.12)] for i in range(8)], .021, lambda v, k: APRON * (.93 + .09 * S(.2, .8, v[:, 1]))[:, None], tw, "apron")
     a = np.linspace(-1.16, 1.16, 27); P = [[s(y, q, o + .009 * math.cos(i * math.pi) * k) for i, q in enumerate(a)] for y, o, k in ((.268, .020, .1), (.246, .020, .6), (.222, .026, 1.0))]; V, T = fix(*grid(P, False), (0, .3, -.1)); m.add(V, T, lambda v, k: C("#fffaf0") * .98, tw, "apron", .8)
@@ -72,8 +72,8 @@ def house(m):
         b = s(.645, math.pi, .018); V, T = ball(b + [g * .048, .006, -.008], (.046, .024, .013), 8, 5, rot([0, 0, 1], g * .3)); m.add(V, T, C("#d8577c"), {"hips": .5, "spine": .5}, "apron", .9)
         V, T = tube([b, b + [g * .020, -.07, -.004], b + [g * .036, -.15, -.006]], [(.004, .010), (.004, .017), (.003, .020)], 6, up=(0, 0, 1)); m.add(V, T, C("#d8577c") * .92, {"hips": .6, "skB1": .4}, "apron", .9)
 def coat(m):
-    tw = torsow(J); fo = (6, .9); rows = [(max(.300, y) if i < 2 else y, a + .016, f + .016, b + .016, z, fd) for i, (y, a, f, b, z, fd) in enumerate(ROWS)]; rows[0] = (.300, .250, .240, .236, -.005, .024); rows[1] = (.310, .254, .244, .240, -.005, .026); rows[2] = (.36, .250, .240, .236, -.004, .020); rows[-1] = (.962, .084, .072, .080, .002, 0); rows[-2] = (.938, .120, .100, .110, -.002, 0); s = surfof(rows, fo); col = lambda v, k: PLUM * (.86 + .16 * S(.2, .9, v[:, 1]))[:, None]
-    V, T = fix(*grid(shell(rows, 26, fo))); m.add(V, T, col, tw, "coat", kind=WOOL); sleeves(m, J, col, [.064, .076, .070, .066, .066, .064, .066], "coat", to=.99, cuff=(.040, .010, PLUM * .8), kind=WOOL)
+    tw = torsow(J); fo = (6, .9); rows = [(max(.300, y) if i < 2 else y, a + .016, f + .016, b + .016, z, fd) for i, (y, a, f, b, z, fd) in enumerate(ROWS)]; rows[0] = (.300, .250, .240, .236, -.005, .024); rows[1] = (.310, .254, .244, .240, -.005, .026); rows[2] = (.36, .250, .240, .236, -.004, .020); rows = rows[:3] + [(y,) + tuple(float(np.interp(y, [q[0] for q in rows], [q[i] for q in rows])) for i in range(1, 6)) for y in (.40, .44, .48, .515, .55, .585, .62)] + rows[-6:]; rows[-1] = (.962, .084, .072, .080, .002, 0); rows[-2] = (.938, .120, .100, .110, -.002, 0); s = surfof(rows, fo); col = lambda v, k: PLUM * (.86 + .16 * S(.2, .9, v[:, 1]))[:, None]
+    V, T = fix(*grid(shell(rows, 26, fo))); m.add(V, T, col, tw, "coat", kind=WOOL); sleeves(m, J, col, [.064, .076, .070, .066, .066, .064, .066], "sleeve*", to=.99, cuff=(.040, .010, PLUM * .8), kind=WOOL)
     ys = np.linspace(.304, .885, 8); E = [[s(y, a, o) for a, o in ((.24, -.003), (.225, .009), (.16, .011), (.05, .009), (-.10, .003))] for y in ys]; V, T = fix(*grid(E, False), (0, .6, -.3)); m.add(V, T, lambda v, k: col(v, k) * 1.06, tw, "coat", kind=WOOL)
     for y in (.835, .715, .595, .475): p = s(y, .06, .013); button(m, p, nrm(p * [1, 0, 1]), .024, ("#2a1016", "#4a1c28", "#6a2c3a", "#381420", "#42182a"), tw(p), "coat", 9)
     for g in (1, -1): sheet(m, s, [.500, .508, .560, .568], [g * q for q in (.60, .75, .93, 1.08)], .014, PLUM * .8, tw, "coat", kind=WOOL)
@@ -81,8 +81,8 @@ def coat(m):
     for a in np.linspace(-2.7, 2.7, 17): a += math.pi; x, z = math.sin(a), math.cos(a); f = S(-.2, 1, z); P.append([np.array([x * r * 1.12, y - .030 * f, .002 + z * r * (1 + .1 * f)]) for r, y in ((.074, .952), (.082, .990), (.100, 1.000), (.122, .984), (.134, .955), (.126, .932), (.104, .930))])
     V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if f[:, 1].sum() > 0 else T[:, ::-1]; m.add(V, T, "#4b3a35", {"chest": .8, "neck": .2}, "coat", kind=FLUFF)
 def rest(m):
-    V, T = tube([(0, .93, .0), (0, .97, .006), (0, 1.02, .014), (0, 1.06, .02)], [.060, .058, .064, .075], 10, caps=(False, False)); m.add(V, T, SKIN * .95, lambda p: {"neck": 1 - float(S(.95, 1.02, p[1])), "head": float(S(.95, 1.02, p[1]))}, "all", kind=SKINNY)
-    sleeves(m, J, SKIN, [.044, .044, .043, .042, .040, .036, .028, .020], "indoors", to=1.02, start=J["up"] * .7, rings=7, n=8, kind=SKINNY, lining=SKIN, ao=.25)
+    V, T = tube([(0, .93, .0), (0, .97, .006), (0, 1.02, .014), (0, 1.06, .02)], [.060, .058, .064, .075], 10, caps=(False, False)); m.add(V, T, SKIN * .95, lambda p: {"neck": 1 - float(S(.95, 1.02, p[1])), "head": float(S(.95, 1.02, p[1]))}, "neck", kind=SKINNY)
+    sleeves(m, J, SKIN, [.044, .044, .043, .042, .040, .036, .028, .020], "puff*", to=1.02, start=J["up"] * .7, rings=7, n=8, kind=SKINNY, lining=SKIN, ao=.25)
     hose = C("#c99872"); legs(m, J, lambda v, n: np.where((v[:, 1] > .20)[:, None], SKIN * .97, hose), [(.30, .064, 0), (.52, .056, 0), (.60, .057, -.006), (.68, .058, -.008), (.735, .054, -.006), (.75, .061, -.006), (.775, .062, -.006), (.79, .052, -.005), (.88, .042, -.002), (.96, .036, 0), (1.03, .036, .002)], start=.3, n=9)
     pink = C("#f08fb0")
     for s, g in (("L", 1), ("R", -1)):
@@ -105,5 +105,5 @@ def things(m):
     h = np.array(J["sh"]) + AD * (J["up"] + J["fo"] + .070 * J["hs"]) + PN * .022; w = {"propL": 1.}; Q = lambda x, y, z: h + AD * x + PN * y + up * z; V, T = tube([Q(0, .004, -.075), Q(0, .010, -.055), Q(0, 0, -.03), Q(0, -.002, .03), Q(0, .010, .055), Q(0, .004, .075)], [(.010, .024), (.019, .026), (.012, .020), (.012, .020), (.019, .026), (.010, .024)], 8, up=PN); m.add(V, T, "#e9d9b2", w, "phone", .7, kind=GLOSS)
 def build():
     f, b = Mesh(), Mesh(); F = face(f); hair(b); wisps(b); glasses(b, F); ears(b); rest(b); house(b); coat(b); hands(b, J, SKIN, None, fat=1.12); things(b)
-    in_, out_ = {"all", "hair", "house", "indoors", "apron"}, {"all", "hair", "coat", "house"}
-    return J, f.done(), b.done(), lambda p: out_ if p == "coat" else {p} if p in ("dish", "umbrella", "phone") else in_, {"wear": {"hair": 1, "house": 1, "indoors": 1, "apron": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY]}
+    up = {"all", "hair", "neck", "ears", "earringL"}; in_, out_ = up | {"house", "puffL", "puffR", "collar", "apron"}, up | {"coat", "sleeveL", "sleeveR", "house"}
+    return J, f.done(), b.done(), lambda p: out_ if p in ("coat", "sleeveL", "sleeveR") else {p} if p in ("dish", "umbrella", "phone") else in_, {"wear": {"hair": 1, "neck": 1, "ears": 1, "earringL": 1, "collar": 1, "house": 1, "puffL": 1, "puffR": 1, "indoors": 1, "apron": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY]}
