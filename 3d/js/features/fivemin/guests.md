@@ -50,11 +50,11 @@ Any pose of their own works too: `robe` `play` (the trumpet), `marisol` `bites`,
 
 | Two | step 2 | step 3 |
 |---|---|---|
-| kaminer + six | he points at the leg; it's hugged (5.2 s) | he takes it, stands it under the table's edge beside him, pats the top, hands on his belly; out it comes again (9 s) |
+| kaminer + six | he points at the leg; it's hugged (5.2 s) | he takes it, stands it under the table's edge beside him, pats the top, hands on his belly; out it comes again (10.6 s). First he holds it up at head height and looks along it, 1.7 to 2.7 s |
 | bubbe + ima | both salt at once, eye to eye | both pour: a white hill in each bowl, a spoon standing in it (from 5.2 s); then a taste, a nod, and they swallow (every 7.4 s, from 5.6 s) |
 | adler + robe | one finger at the trumpet; he lowers it, looks at it, lifts it (6 s) | a roll into the bell; he blows, nothing (2.7 to 3.7), nothing (4.3), pop (5.3); they look at each other, she has the next one ready (8 s) |
 
-`g.now3`, one object for both (null when it isn't one of these): `{ step, q, pours, props, pops }`. `q`: seconds in this step · `pours`: 0 … 1 how hard it's pouring (0.55 to 4.4 s) · `props`: 0 … 1 how far the leg has the table up (up from 1.8 to 2.1 s, down from 5.3 to 5.6); it never jumps, also when somebody breaks off · `pops`: how many pops so far.
+`g.now3`, one object for both (null when it isn't one of these): `{ step, q, pours, props, pops }`. `q`: seconds in this step · `pours`: 0 … 1 how hard it's pouring (0.55 to 4.4 s) · `props`: 0 … 1 how far the leg has the table up (up from 3.4 to 3.7 s, down from 6.9 to 7.2); it never jumps, also when somebody breaks off · `pops`: how many pops so far.
 `g.onpop = (roll, from, dir) => {}` (on either of them): the roll is a Mesh in the scene, yours from then on (its geometry is shared: take it out, don't dispose of it); `from`, `dir` in the world's metres. Without it, it flies off by itself.
 
 Any other two just turn to each other.

@@ -7,7 +7,7 @@ const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)
 /** the lap: how high things lie on her knees, how far out */
 const TOP = 0.418, MID = 0.245, LOW = { sit: true, stiff: true, hips: [0, -0.485, 0], spine: [-0.03, 0, 0], chest: [0.02, 0, 0], neck: [0, 0, 0], head: [0, 0, 0], fL: [0.075, -0.03, 0.50, 0.06, -0.25], fR: [-0.075, -0.03, 0.50, -0.06, -0.25] }, DOWN = { ...LOW, chest: [0.05, 0, 0], neck: [0.02, 0, 0], head: [0.11, 0, 0] };
 /** a hand flat on the lap · two fingers that hold something there · a fist round the ruler */
-const flat = (g, x, z, y = 0.470) => ({ h: [g * x, y, z - 0.055], e: [g, -0.2, -0.6], f: [-0.28 * g, -0.10, 0.9], p: [0, -1, -0.1], g: 0.08 }), pinch = (g, x, y, z) => ({ h: [g * (x + 0.050), y + 0.055, z - 0.055], e: [g, -0.2, -0.5], f: [-0.60 * g, -0.45, 0.62], p: [-0.35 * g, -0.75, -0.45], g: 0.50, ix: 0.40, th: 0.70 });
+export const flat = (g, x, z, y = 0.470) => ({ h: [g * x, y, z - 0.055], e: [g, -0.2, -0.6], f: [-0.28 * g, -0.10, 0.9], p: [0, -1, -0.1], g: 0.08 }), pinch = (g, x, y, z) => ({ h: [g * (x + 0.050), y + 0.055, z - 0.055], e: [g, -0.2, -0.5], f: [-0.60 * g, -0.45, 0.62], p: [-0.35 * g, -0.75, -0.45], g: 0.50, ix: 0.40, th: 0.70 });
 const HOLD = g => ({ h: [g * 0.122, 0.566, 0.235], e: [g, -0.8, -0.2], f: [-0.62 * g, 0.50, 0.42], p: [-0.70 * g, -0.10, -0.35], g: 0.40, ix: 0.34, th: 0.50 });
 export const POSES = {
     lunchCloth: { ...DOWN, ...both(g => pinch(g, 0.13, 0.430, 0.16)), live(S, t, p) { const k = p.lunch.cloth; for (const g of ["L", "R"]) { S[g].h[2] += 0.20 * k; S[g].h[1] += 0.050 * sin(k * Math.PI); } S.spine[0] += 0.05 * k; } },
@@ -30,19 +30,24 @@ function bitten(m, n) {
     g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (!(Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) > 0.5)) N.setXYZ(i, 0, 1, 0); return m;
 }
 /** the paper it was wrapped in: a square with two flaps. open(l, r): 0 … 1 */
-function paper() {
+export function paper() {
     const g = new THREE.Group(), M = new THREE.MeshStandardMaterial({ color: "#eef1ee", roughness: 0.55, side: THREE.DoubleSide }), H = 0.060, box = (w, d, x, y, z, to) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.0016, d), M); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; to.add(m); return m; }; g.name = "Paper";
     box(0.150, 0.160, 0, 0.001, 0, g); const flap = s => { const a = new THREE.Group(), b = new THREE.Group(); a.position.set(s * 0.075, 0.001, 0); g.add(a); box(H, 0.160, s * H / 2, 0, 0, a); b.position.x = s * H; a.add(b); box(0.080, 0.160, s * 0.040, 0, 0, b); return k => { k = ease(k); a.rotation.z = s * Math.PI / 2 * (1 - k) - s * 0.10 * sin(k * Math.PI); b.rotation.z = s * (Math.PI / 2) * (1 - clamp(k * 1.5)) + s * 0.07 * k; }; }, l = flap(1), r = flap(-1);
-    return { obj: g, open(a, b) { l(a); r(b); }, dispose() { M.dispose(); g.traverse(o => o.geometry && o.geometry.dispose()); } };
+    return { obj: g, left: g.children[1], open(a, b) { l(a); r(b); }, dispose() { M.dispose(); g.traverse(o => o.geometry && o.geometry.dispose()); } };
+}
+/** the cloth from spread(p), rolled out from her belly over her knees: rolls(cloth) → (0 … 1) => */
+export function rolls(cloth) {
+    const lie = cloth.userData.height, base = cloth.geometry.attributes.position.array.slice();
+    return k => { const a = cloth.geometry.attributes.position, z0 = base[2]; let far = 0; for (let i = 0; i < a.count; i++) far = Math.max(far, base[i * 3 + 2]); const L = z0 + 0.03 + (far - z0 - 0.03) * k; for (let i = 0; i < a.count; i++) { const x = base[i * 3], z = base[i * 3 + 2], over = z - L; if (over > 0) { const u = Math.min(1, over / 0.10); a.setXYZ(i, x, lie(x, L) + 0.012 + 0.016 * sin(u * Math.PI) + 0.020 * u * (1 - k), L - 0.012 * u); } else a.setXYZ(i, x, base[i * 3 + 1] + 0.030 * sin(k * Math.PI) * Math.max(0, 1 - Math.abs(over) / 0.12), z); } a.needsUpdate = true; cloth.geometry.computeVertexNormals(); };
 }
 /** [from, name]: what she's doing */
 const PLAN = [[0, "sits"], [1.2, "cloth"], [3.6, "corner"], [5.4, "unwrap"], [8.4, "ruler"], [9.8, "measure"], [13.0, "cut"], [15.0, "compare"], [17.2, "away"], [18.6, "lift"], [20.4, "bite"], [21.6, "chew"], [25.6, "again"], [28.4, "crumb"], [30.4, "notice"], [32.6, "nobody"], [34.2, "crust"], [37.4, "nothing"]], SECS = 40;
 export function lunchtime(p, car, seat = "passenger") {
     Object.assign(p.def.poses, POSES); p.lunch = { cloth: 0, flapL: 0, flapR: 0, cut: 0, along: 0, high: 0, up: 0, out: 0, flick: 0 }; const S = p.lunch; p.lunch.top = 0.47; p.in(car, seat); p.holds({ pen: 0, book: 0, rule: false }).coat(0).pose("ride", 0); for (let i = 0; i < 4; i++) p.update(1 / 30, { sit: true });
-    const side = car[seat], cloth = spread(p), lie = cloth.userData.height, base = cloth.geometry.attributes.position.array.slice(), wrap = paper(), l = lunch(0.0), bird = pigeon(), crumb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.0065, 0), new THREE.MeshStandardMaterial({ color: "#c98f4c", roughness: 1 })), ahead = new V(-0.33, 1.12, 9), at = new V(), q = new V(); crumb.castShadow = true; crumb.visible = false;
+    const side = car[seat], cloth = spread(p), lie = cloth.userData.height, wrap = paper(), l = lunch(0.0), bird = pigeon(), crumb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.0065, 0), new THREE.MeshStandardMaterial({ color: "#c98f4c", roughness: 1 })), ahead = new V(-0.33, 1.12, 9), at = new V(), q = new V(); crumb.castShadow = true; crumb.visible = false;
     let top = 0; for (let x = -0.15; x <= 0.151; x += 0.02) for (let z = MID - 0.08; z <= MID + 0.081; z += 0.02) top = Math.max(top, lie(x, z)); top += 0.012; S.top = top; const pack = new THREE.Group(); pack.add(wrap.obj, l.obj); l.obj.position.y = 0.003; pack.position.set(0, top, MID); side.add(pack); car.obj.add(bird.obj, crumb); bird.obj.position.set(-0.09, 0.974, 1.00); bird.obj.rotation.y = Math.PI + 0.45; p.obj.add(cloth);
     // (the cloth comes from a roll before her belly, forward over her knees; a corner is askew until she has seen it)
-    const roll = k => { const a = cloth.geometry.attributes.position, z0 = base[2]; let far = 0; for (let i = 0; i < a.count; i++) far = Math.max(far, base[i * 3 + 2]); const L = z0 + 0.03 + (far - z0 - 0.03) * k; for (let i = 0; i < a.count; i++) { const x = base[i * 3], z = base[i * 3 + 2], over = z - L; if (over > 0) { const u = Math.min(1, over / 0.10); a.setXYZ(i, x, lie(x, L) + 0.012 + 0.016 * sin(u * Math.PI) + 0.020 * u * (1 - k), L - 0.012 * u); } else a.setXYZ(i, x, base[i * 3 + 1] + 0.030 * sin(k * Math.PI) * Math.max(0, 1 - Math.abs(over) / 0.12), z); } a.needsUpdate = true; cloth.geometry.computeVertexNormals(); }; roll(0);
+    const roll = rolls(cloth); roll(0);
     pack.visible = false; const L = { t: 0, secs: SECS, now: "sits", done: false, pigeon: bird, cloth, pack, lunch: l };
     const k = (a, b) => clamp((L.t - a) / (b - a)), pose = (n, s) => p.pose(n, s), eye = x => { p.only = x ? 0 : 0.9; p.look(x ? car.obj.localToWorld(x.clone()) : side.localToWorld(new V(0, 0.44, MID))); }, inHands = () => { p.obj.updateWorldMatrix(true, true); p.B.handL.getWorldPosition(at); p.B.handR.getWorldPosition(q); side.worldToLocal(at); side.worldToLocal(q); const w = L.one; at.lerp(q, 0.5 * (1 - w)); at.x -= 0.050 * w; return at; };
     // (her head stays where it was; only her eyes go to the hood)
