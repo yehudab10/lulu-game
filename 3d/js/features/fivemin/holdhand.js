@@ -9,7 +9,7 @@ export const need = () => FOLK.ready("lulu", "mirel", "mirel62");
 /** left: which hand · sleeve: its color, how rough, how wide · up: how far above the handle's middle the palm's bone lies · z: where along it · deg: how the arm comes (0 = from straight behind her, + = from the right) */
 const WHO = {
     lulu: { make: () => FOLK.lulu(), left: false, cloth: "#c98aa0", rough: 0.8, r: [0.033, 0.048], z: -1.50, cuff: "#f0c3d2" },
-    young: { make: mirel62, left: false, cloth: "#59603a", rough: 0.34, r: [0.039, 0.060], z: -1.50, cuff: "#4a5030" },
+    young: { make: mirel62, left: false, cloth: "#59603a", rough: 0.34, r: [0.039, 0.060], z: -1.50, cuff: "#4a5030", plain: true },
     mirel: { make: () => FOLK.mirel(), left: true, cloth: "#8f6d2a", rough: 0.92, r: [0.040, 0.060], z: -1.50, cuff: "#8f6a20" },
 };
 const GRIP = {      // (as the right hand has it, looked at from behind her: x to the right, z back to her. Fingers across the handle to the left, thumb toward her)
@@ -27,6 +27,8 @@ function take(L, w, how) {
     const ix = g.index.array, kind = i => Math.round(A.stuff.getY(i)), map = new Map(), pos = [], nor = [], col = [], st = [], idx = [], E = new THREE.Matrix4(); const skin = i => keep[i] && (kind(i) === 10 || _v.copy(at[i]).sub(F).dot(d) > len * 1.12);      // (no cloth: only her nails and her skin)
     const bone = i => { let b = 0, w9 = -1; for (let k = 0; k < 4; k++) { const q = A.skinWeight.getComponent(i, k); if (q > w9) { w9 = q; b = A.skinIndex.getComponent(i, k); } } return b; };
     for (let t = 0; t < ix.length; t += 3) { const T = [ix[t], ix[t + 1], ix[t + 2]]; if (!T.every(skin)) continue; for (const i of T) { if (!map.has(i)) { map.set(i, pos.length / 3); const q = at[i]; pos.push(q.x, q.y, q.z); E.multiplyMatrices(M.matrixWorld, M.bindMatrixInverse).multiply(_m.multiplyMatrices(bones[bone(i)].matrixWorld, M.skeleton.boneInverses[bone(i)])).multiply(M.bindMatrix); N3.setFromMatrix4(E); n.fromBufferAttribute(A.normal, i).applyMatrix3(N3).normalize(); nor.push(n.x, n.y, n.z); if (A.color) col.push(A.color.getX(i), A.color.getY(i), A.color.getZ(i)); st.push(A.stuff.getX(i), A.stuff.getY(i)); } idx.push(map.get(i)); } }
+    // (plain: no red on her nails; so one sees at once it isn't Lulu's hand)
+    if (w.plain && col.length) { const nail = i => Math.round(st[i * 2 + 1]) !== 10, N = st.length / 2, sum = [0, 0, 0, 0]; let as = null; for (let i = 0; i < N; i++) if (!nail(i)) { for (let j = 0; j < 3; j++) sum[j] += col[i * 3 + j]; sum[3]++; as = as || [st[i * 2], st[i * 2 + 1]]; } if (as) for (let i = 0; i < N; i++) if (nail(i)) { for (let j = 0; j < 3; j++) col[i * 3 + j] = Math.min(1, sum[j] / sum[3] * 1.12); st[i * 2] = as[0]; st[i * 2 + 1] = as[1]; } }
     // the middle of the palm comes to lie where the handle is
     const palm = L.B["prop" + s] ? L.B["prop" + s].getWorldPosition(new V3()) : H.clone().addScaledVector(d, 0.06);
     const o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); if (col.length) o.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); o.setAttribute("stuff", new THREE.Float32BufferAttribute(st, 2)); o.setIndex(idx); return { g: o, H, F, d, len, palm, mat: M.material, names: bones.map(b => b.name).filter(q => q.endsWith(s) || /[LR]\d$/.test(q)) };
