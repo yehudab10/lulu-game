@@ -11,7 +11,7 @@ export const RIG = {
     empty: { w: 9.5, c: 2.1 }, full: { w: 6.6, c: 0.20, m: 0.36 },          // (w: how quick it swings, c: how soon it's still, m: a heavy thing swings slower)
     down: 0.40, reach: 0.42, more: 0.22,          // (seconds for the fall · how far beside a thing the hook still gets it · that much farther after every miss)
     swing: 3.6, share: 0.82, still: 1.2, room: 3.1, sill: 0.4,  // (the farthest it swings when it gets up there; share: so far out of that it still goes in, for a couch as for a lamp: two moments out of three are right · the least it does · half the open room's width · how much of a thing may stick out and still be pulled in)
-    street: 16.8, top: 27, alone: 10,             // (the sidewalk's ends · the room's floor · nobody does anything: Marisol's elbow)
+    street: 14.6, top: 28.5, alone: 10,             // (the sidewalk's ends · the room's floor: the tenth storey of fourteen · nobody does anything: Marisol's elbow)
 };
 export class Rig {
     constructor({ pieces, on = {}, x = 0, truck = 15, first = 24 }) { Object.assign(this, { on, x, v: 0, a: 0, w: 0, y: RIG.hang, phase: "fish", t: 0, pt: 0, idle: 0, want: 0, aim: null, go: 0, load: null, misses: 0, stat: { drop: 0, miss: 0, lift: 0, bump: 0, ate: 0, own: 0 } }); this.pieces = pieces.map(p => Object.assign({ m: 1, hx: 0.5, h: 1, at: "street" }, p)); this.truck = { every: truck, next: first, x: 30, on: truck > 0 }; this.bumped = 0; }
@@ -33,7 +33,7 @@ export class Rig {
     get lx() { return this.hx; }
     /** the one that's under the hook, or that it'd just about get */
     under(more = 0) { let b = null, d = 1e9; for (const p of this.pieces) if (p.at === "street") { const e = Math.max(0, Math.abs(p.x - this.hx) - p.hx); if (e < d) { d = e; b = p; } } return b && d <= RIG.reach + this.misses * RIG.more + more ? b : null; }
-    into() { const p = this.load; this.stat.lift++; p.at = "in"; p.rx = this.hx; p.rv = this.hv; this.load = null; this.bumped = 0; this.say("into", p); this.to("in"); }
+    into() { const p = this.load; this.stat.lift++; p.at = "in"; p.rx = this.hx; this.stay = p.stay || 0; p.rv = this.hv; this.load = null; this.bumped = 0; this.say("into", p); this.to("in"); }
     /** Not over the floor: the hook doesn't open. It bumps the sill beside the room and swings back. */
     bump() { if (this.bt > 0) return; this.bt = 0.5; this.stat.bump++; this.bumped++; const s = Math.sign(this.hx) || 1; this.w = -s * Math.max(0.55, Math.abs(this.w) * 0.75); this.say("bump", { p: this.load, side: s }); }
     step(dt) {
@@ -49,10 +49,10 @@ export class Rig {
         } else if (P === "drop") {
             const p = this.under(), k = clamp(this.pt / RIG.down), low = p ? p.h * 0.92 : 0.35; this.y = this.y0 + (low - this.y0) * k * k; if (k >= 1) { if (p) { p.at = "hook"; this.load = p; p.off = clamp(this.hx - p.x, -p.hx * 0.7, p.hx * 0.7); p.px = p.x; this.misses = 0; this.strain = 0.30 + 0.09 * p.m; this.say("grab", p); this.to("grab"); } else { this.misses++; this.stat.miss++; this.say("miss", { x: this.hx }); this.to("miss"); } }
         } else if (P === "miss") { const k = soft((this.pt - 0.12) / 0.45); this.y = 0.35 + (RIG.hang - 0.35) * k; if (k >= 1) this.to("fish"); }
-        else if (P === "grab") { if (this.pt >= this.strain) { this.y0 = L.h * 0.92; this.w += (this.hx >= L.x ? 1 : -1) * (0.35 + Math.abs(L.off) * 0.8); this.secs = 2.15 + 0.13 * L.m; this.lead = 0.55; this.home = 0; this.say("lift", L); this.to("ride"); } }
+        else if (P === "grab") { if (this.pt >= this.strain) { this.y0 = L.h * 0.92; this.w += (this.hx >= L.x ? 1 : -1) * (0.35 + Math.abs(L.off) * 0.8); this.secs = L.secs || 2.4 + 0.13 * L.m; this.lead = 0.55; this.home = 0; this.say("lift", L); this.to("ride"); } }
         else if (P === "ride") { L.off *= Math.exp(-dt * 2.6); const k = this.pt / this.secs, q = clamp(k); this.y = this.y0 + (RIG.top + L.h + 0.55 - this.y0) * (q * q * (3 - 2 * q) * 0.85 + q * q * q * 0.15); if (k >= 1) { const W = Math.sqrt(w), amp = Math.hypot(RIG.arm * this.a, RIG.arm * this.w / W), s = Math.sign(this.w) || (this.hx >= 0 ? -1 : 1); const far = Math.min(1.05, Math.min(RIG.swing, this.fits() / RIG.share) / RIG.arm); if (Math.abs(this.a) < far) this.w = s * Math.sqrt(far * far - this.a ** 2) * W; this.want = 0; this.aim = null; this.to("swing"); } }
         else if (P === "swing") { const W = Math.sqrt(w), amp = RIG.arm * Math.hypot(this.a, this.w / W); if (amp < RIG.still && Math.abs(this.want) < 0.1) this.w *= 1 + dt * 0.6; if (this.idle > 7 && this.pt > 6 && Math.abs(this.hx) < this.fits() * 0.6) { this.stat.own++; this.into(); this.idle = 0; } }
-        else if (P === "in") { if (this.pt > 0.95) { this.y0 = this.y; this.fall = 1.45; this.to("back"); } }
+        else if (P === "in") { if (this.pt > (this.stay || 0.95)) { this.stay = 0; this.y0 = this.y; this.fall = 1.45; this.to("back"); } }
         // nobody touches anything: Marisol's elbow is on the lever
         if (P === "fish" && this.idle > RIG.alone && this.go <= 0) { const p = this.pieces.filter(p => p.at === "street" && !p.good).sort((a, b) => (a.first || 9) - (b.first || 9) || Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0]; if (p) { this.point(p.x, true); this.stat.own++; this.idle = RIG.alone - 3; } }
         this.eat(dt);
@@ -61,5 +61,5 @@ export class Rig {
     eat(dt) { const T = this.truck; if (!T.on) return; const l = this.pieces.filter(p => p.at === "street").sort((a, b) => b.x - a.x), p = l[0]; if (!p) { T.x += (RIG.street + 14 - T.x) * dt * 0.4; if (!T.out) { T.out = true; this.say("empty"); } return; } T.next -= dt; const to = p.x + p.hx + 2.6, near = clamp(1 - T.next / 7); T.x += (Math.max(to, to + 9 * (1 - near)) - T.x) * (1 - Math.exp(-dt * 1.6)); if (T.next <= 0) { if (this.phase === "drop" && this.under() === p) { T.next = 1; return; } p.at = "truck"; T.next = T.every; this.stat.ate++; this.say("eat", p); } }
     get left() { return this.pieces.filter(p => p.at === "street").length; }
 }
-/** What lies there, from the near corner to the far one (stuff.js says how big they are). first: what nobody goes home without. */
-export const STREET = [["goodlamp", -15.6], ["brass", -12.8], ["tub", -9.9], ["disco", -7.5], ["fish", -5.2], ["velvet", -1.4], ["barber", 2.6], ["carpet", 5.4], ["popcorn", 8.0], ["boat", 11.0], ["clock", 13.9]];
+/** What lies there, from the near corner to the far one, a step between them (stuff.js says how big they are); the good lamp by itself. p.secs: a ride that takes its time, p.stay: the hook waits up there so long. first: what nobody goes home without. */
+export const STREET = [["goodlamp", -13.7], ["brass", -10.8], ["tub", -8.3], ["disco", -6.25], ["fish", -4.5], ["velvet", -1.4], ["barber", 1.9], ["carpet", 4.6], ["popcorn", 6.9], ["boat", 9.5], ["clock", 12.1]];

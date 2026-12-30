@@ -1,0 +1,11 @@
+// features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
+import { SAY, WHO } from "../fivemin/lines.js";
+Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
+Object.assign(SAY, {
+    // 1.7 her wall comes off
+    isthatallowed: ["street", "Is that allowed?"], bulknight: ["kaminer", "It's bulk night."],
+    // 1.8 the hook
+    imeating: ["marisol", "I'm eating. You do it."], nicebreeze: ["street", "There's a breeze up here."], nicetoit: ["street", "Be nice to it! It was my mother's!"], dripping: ["street", "It's dripping! Is that supposed to drip?"], takeittake: ["street", "Take it! Nine years it's in my hall!"],
+    moreleft: ["street", "More left!"], herleft: ["street", "HER left!"], isthisforme: ["street", "Is that for me?"], mysandwich: ["marisol", "That's my sandwich."],
+});
+export { SAY, WHO };
