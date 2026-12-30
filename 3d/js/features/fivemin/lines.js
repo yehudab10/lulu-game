@@ -644,6 +644,13 @@ export const SAY = {
     morningjust: ["lulu", "We'll go to Bubbe's in the morning. You and me."],
     ninesharp: ["mirel", "Nine o'clock."],
     closewindow: ["ima", "Who's up? It's cold."],
+    // 6.6 the way across, when she stops
+    mendelsit: ["bubbe", "Mendel. Sit down."],
+    zaidyno: ["zaidy", "No."],
+    itsmendel6: ["zaidy", "Mirel. It's Mendel. I said five minutes."],
+    lettingwetin: ["mirel", "…So come in, you're letting the wet in."],
+    yousaidfive: ["mirel", "You said five minutes."],
+    iknowisaid: ["lulu", "I know."],
 };
 /** What she can answer (choice.js). */
 export const ANSWER = { with: "Come with me.", back: "Back in five minutes.", noodle: "Noodle.", potato: "Potato.", forgot: "I forgot.", onway: "I was on my way.", sorry: "I'm sorry.", coat: "Put the coat round her." };

@@ -3,7 +3,7 @@ import { ctx, addMenuItem, setState } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import * as stage from "./stage.js";
 import { icon } from "../../core/icons.js";
-const THINGS = { write: () => import("./write.js") };
+const THINGS = { write: () => import("./write.js"), rope: () => import("./rope.js") };
 /** Which one this page was opened for: "write", or "" for everything else there might be in the address. */
 export const wanted = (() => { const q = new URLSearchParams(location.search), w = q.get("try"); return q.get("storymode") === "1" && Object.hasOwn(THINGS, w || "") ? w : ""; })();
 /** In the place of the first page. door: back to the game */
