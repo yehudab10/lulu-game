@@ -222,3 +222,31 @@ Every note is a real one, recorded singly; `band/get.py` fetches them, `band/mea
 | [464125](https://freesound.org/people/takeabeat/sounds/464125/) | Stomping on wood | takeabeat | the dancers' shoes in `ring/feet`, `ring/men`, `ring/end` | 2026-12-29 |
 | [792076](https://freesound.org/people/HyperFoley/sounds/792076/) | walking on wood | HyperFoley | the dancers' shoes in `ring/feet`, `ring/men`, `ring/end` | 2026-12-29 |
 | [880743](https://freesound.org/people/Sadiquecat/sounds/880743/) | Vowels - 30s French Male L=Sternum R=Mouth | Sadiquecat | the men's "ai, yai" in `ring/men`: one man's long "ah", cut into syllables in `band.py`, six times over | 2026-12-29 |
+
+## Chapter 4: the hall of windows (`four.py`)
+
+Wholly computed: `hall-air`, `hall-town`, `string-hum`; `hall-all` is computed out of the voices alone. The voices themselves (`window-voice`, `hall-all`, `last-…`) are the story's own, see the voices' credits. Everything else, CC0 1.0 as above:
+
+| Freesound | Name there | By | For | Seen |
+|---|---|---|---|---|
+| [41138](https://freesound.org/people/moxobna/sounds/41138/) | slam.wav | moxobna | `hall-bang` | 2026-12-29 |
+| [231438](https://freesound.org/people/6polnic/sounds/231438/) | hamp rope creaks | 6polnic | `string`, `string-find`, `string-letgo`, `string-tug` | 2026-12-29 |
+| [383487](https://freesound.org/people/Daphne_in_Wonderland/sounds/383487/) | Fluorescent lamp in bathroom on-off.wav | Daphne_in_Wonderland | `hall-opens`, `window-off` | 2026-12-29 |
+| [400649](https://freesound.org/people/LampEight/sounds/400649/) | Wood panel small snap drop | LampEight | `little-door`, `string-letgo` | 2026-12-29 |
+| [423876](https://freesound.org/people/albertomarun/sounds/423876/) | Cassette Tape Motor | albertomarun | `closet` | 2026-12-29 |
+| [444793](https://freesound.org/people/ross_sinc/sounds/444793/) | Sliding wooden shutter with a clunk.wav | ross_sinc | `hall-bang`, `last-down`, `last-up` | 2026-12-29 |
+| [450378](https://freesound.org/people/kyles/sounds/450378/) | wood shutter door with antique handle knob shut with deadbolt slam rattle various on offmic.flac | kyles | `hall-bang` | 2026-12-29 |
+| [478238](https://freesound.org/people/Fission9/sounds/478238/) | Planks Clattering | Fission9 | `hall-bang` | 2026-12-29 |
+| [486692](https://freesound.org/people/SpaceJoe/sounds/486692/) | Rain Opening and Closing a Car Door - 2.wav | SpaceJoe | `last-back` | 2026-12-29 |
+| [494569](https://freesound.org/people/775noise/sounds/494569/) | Wooden door knock.wav | 775noise | `window-knock` | 2026-12-29 |
+| [527421](https://freesound.org/people/MPierluissi/sounds/527421/) | ROPEMvmt_Rope Zip Slow_MP_9.wav | MPierluissi | `string`, `string-find`, `string-jerk`, `string-letgo`, `string-tug` | 2026-12-29 |
+| [638895](https://freesound.org/people/Developer_Jake/sounds/638895/) | Fluorescent lightbulb hum buzz (Extended) | Developer_Jake | `window-hum` | 2026-12-29 |
+| [723568](https://freesound.org/people/CosmoX45/sounds/723568/) | wood drop | CosmoX45 | `hall-bang`, `last-up` | 2026-12-29 |
+| [735344](https://freesound.org/people/Vrymaa/sounds/735344/) | Cupboard - Shutters, open close | Vrymaa | `window-knock` | 2026-12-29 |
+| [767055](https://freesound.org/people/ThabzMalik/sounds/767055/) | Fluorescent lights turning on and off | ThabzMalik | `hall-opens`, `window-on` | 2026-12-29 |
+| [803551](https://freesound.org/people/agaisgsbs/sounds/803551/) | wooden impact | agaisgsbs | `hall-bang` | 2026-12-29 |
+| [812371](https://freesound.org/people/L0sts1gnal_404/sounds/812371/) | Tape Deck_StartNStop | L0sts1gnal_404 | `last-back`, `last-late`, `last-with`, `window-voice` | 2026-12-29 |
+| [848306](https://freesound.org/people/tickle_feet_frida/sounds/848306/) | Seatbelt Buckle Body Movement Car Interior Night — 2015 Mazda CX-5 T8 | tickle_feet_frida | `last-back` | 2026-12-29 |
+| [855584](https://freesound.org/people/ApeinCave/sounds/855584/) | Kitchen cupboard door creak open | ApeinCave | `little-door` | 2026-12-29 |
+| [878006](https://freesound.org/people/StarSoundzzz/sounds/878006/) | steps on marble | StarSoundzzz | `hall-step`, `hall-step-far` | 2026-12-29 |
+| [879808](https://freesound.org/people/Qvantor/sounds/879808/) | Service Bell Ding | Qvantor | `ding` | 2026-12-29 |

@@ -215,10 +215,31 @@ What happens once is a cue, `hear("ring.…")`, as long as there's a band:
 
 While somebody speaks the band goes down by half. The notes for anybody else who plays the tune: `tune.js`. To hear it: `listen-band.js`.
 
+## The hall of windows and the string: 4.4 and 4.5
+
+`fetchHome("windows")` a scene ahead; `const E = ears("windows")`, every frame `E.update({ t, near, pan, open, on })`, at the end `E.stop()`. `near` 0 (4 m) to 1 (beside it), `pan` which side, `open` 0 the corridor to 1 the hall.
+It frightens because it's quiet. So the beds stop by themselves: 1.2 s after a knock, and from `windows.all` until the last lamp. Please put nothing under those.
+
+| cue | what one hears |
+|---|---|
+| `windows.door` | the little door behind the counter comes open |
+| `windows.string` `.letgo` `.find` `.tug` | a hand further along · she lets go · she has it again · it pulls, gently |
+| `windows.step(hard)` | one foot on marble. In the open hall it takes its time coming back |
+| `windows.lamp(pan)` `windows.lampoff(pan)` | a tube catches at the second try · it's off. The humming goes by `near` |
+| `windows.voice(pan, metres)` | a key, a hiss, "Five minutes.", behind the shutter; six tapes, none quite as fast as the next. In the open hall another one says it too, far off. `false` with the voices switched off |
+| `windows.knock(pan)` | one knuckle; then nothing at all for a moment. `windows.voice` of the one behind her about 1.3 s later |
+| `windows.opens` | hundreds of lamps go on, away from her. 9 s with what follows |
+| `windows.all` | → `{ fall, shut, dark }`, seconds from now: 0 to 7 all of them, it rolls away and comes back; a second of silence; at `fall` 8.05 wood is on its way down, at `shut` 8.5 it's down, one stroke; nothing; at `dark` 11.7 the last lamp hums |
+| `windows.last("late" \| "back" \| "with", pan)` | → `{ secs }`, for "back" also `{ door, back, up }`. `false` with the voices switched off |
+| `windows.lastshut` | it comes down too, politely |
+| `windows.crack` · `closet.in` | behind a door something turns, and there's a draft · she's inside, it's all round her |
+| `closet.hum(k)` | every frame, 0 to 1: a tug on its way to her finger; 0 when it's over |
+| `closet.jerk` · `closet.ding` | the tug · a bell a long way off |
+
 ## Mirel's tune
 
 Long, short, short, six times, and a long one. It begins and ends on A flat, the lower of the horn's two notes. It's there once, when the windows of Midwood light up: each window its bit. Slower light, slower tune; quicker than one can hear it doesn't go. The notes are `X.TUNE` (MIDI, length), if somebody wants to hum it later: then it's already known.
 
 ## Making them again
 
-`CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. A minute of the whole chapter as one file: `node listen.js out.mp3`.
+`CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. Chapter 4 is `four.py`, which also wants `DRY=<folder with the voices as they were spoken>`; it prints when the door and the shutter come in the last window (`sound.js › LAST`). A minute of the whole chapter as one file: `node listen.js out.mp3`.
