@@ -24,7 +24,7 @@ const PARTS = {
   // …and in the story: over it, and 6.2 begins
   into: { beat: "lastrise", mod: "lastrise", state: "smRise", async run(t, k) { await k.until("N.t > 2", "the last hill", 20000); await t.until("__lulu3d.state === 'smRope'", "and 6.2 begins by itself", 60000); t.check("the story knows where it is", (await t.L(`${X}.S.beat`)) === "promise"); } },
   // the whole of the first two pictures in the story (for five/reach.js, which measures there)
-  story: { beat: "everybody", mod: "everybody", state: "smOut", async run(t, k) { await k.until("N.want", "a hand", 90000); await k.press(); await k.until("N.goes", "she drives", 8000); await t.until("__lulu3d.state === 'playing'", "and there's the highway", 60000); } },
+  story: { beat: "everybody", mod: "everybody", state: "smOut", async run(t, k) { await k.until("N.want", "a hand", 90000); /* (its button is drawn a frame after the scene wants it: whoever measures it has to see it first) */ await t.frames(4); await k.press(); await k.until("N.goes", "she drives", 8000); await t.until("__lulu3d.state === 'playing'", "and there's the highway", 60000); } },
 };
 module.exports = (name, parts, wide) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
