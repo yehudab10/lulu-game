@@ -1,4 +1,5 @@
 // Story Mode, chapter 3 (features/fivemin/ch3.js): the page goes away in the middle of a scene, and comes back. "Go on" on the first page: the same scene again, from its beginning, and what was written down before it (whether she came along, whether she drove past, the cake, what was running) is still there.
+// ("five" goes on at the second she left it: the pigeon comes at 21, so the page goes away before that.)
 // In shares (fiveagain1.js …): each names its scenes as [beat, facts, how many seconds in].
 const SEE = require("./witness.js");
 module.exports = (name, list) => ({
