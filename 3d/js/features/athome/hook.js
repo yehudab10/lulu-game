@@ -42,7 +42,7 @@ const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)
  *  Upright: nine meters of sidewalk in the picture, two or three things and half of the next; their feet a good fifth over its lower edge, where the parked cars are and the thumb. */
 export const VIEW = { up: { fov: 50, street: { d: 26, y: 7.0, look: 5.35 }, top: { d: 17.5, y: 2.6, look: 0.9 } }, wide: { fov: 40, street: { d: 17.5, y: 4.9, look: 1.75 }, top: { d: 9.8, y: 2.6, look: 1.7 } }, lead: 0.10 };
 /** Where each thing slides to: x, z, how it's turned. It's a heap: she'll put it where she likes in the next scene. */
-const SLOT = { velvet: [-1.05, -5.0, 0], brass: [1.95, -4.45, 0], fish: [-2.4, -3.85, 70], barber: [0.1, -3.6, 15], popcorn: [2.6, -2.8, -20], tub: [-1.75, -2.6, 25], boat: [1.0, -2.0, 8], carpet: [-0.95, -1.35, 0], goodlamp: [-2.7, -3.0, 0], clock: [-2.55, -1.45, 0], disco: [2.5, -1.45, 0] };
+const SLOT = { velvet: [-1.05, -5.0, 0], brass: [1.95, -4.45, 0], fish: [-2.4, -3.85, 70], barber: [0.1, -3.65, 12], popcorn: [2.48, -2.95, -20], tub: [-1.40, -1.75, 25], boat: [1.0, -2.0, 8], carpet: [0.9, -1.41, 0], goodlamp: [-2.7, -3.0, 0], clock: [-2.75, -1.25, 0], disco: [2.6, -1.35, 0] };
 const PLANE = Z, NEAR = 1.35, WALL = 0.36, PULL = [-4.2, -0.4];          // (how far from the house it hangs, down on the sidewalk and up at the room · how thick the front is)
 
 /** Where the heap lies, as the regular game's save says it (stuff.js): only what stands on the floor. What hangs, hangs where it always does. */

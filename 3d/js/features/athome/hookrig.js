@@ -20,9 +20,9 @@ export class Rig {
     get hv() { return this.v + RIG.arm * Math.cos(this.a) * this.w; }
     say(n, o) { if (this.on[n]) this.on[n](o); }
     to(p) { this.phase = p; this.pt = 0; this.say("phase", p); }
-    steer(s) { this.aim = null; this.go = 0; this.want = clamp(s, -1, 1); if (s) this.idle = 0; }
+    steer(s) { if (this.sure) return; this.aim = null; this.go = 0; this.want = clamp(s, -1, 1); if (s) this.idle = 0; }
     /** The arm goes to x. go: and as soon as the hook hangs there, down with it */
-    point(x, go = false) { this.want = 0; this.aim = x; this.go = go ? 1e-6 : 0; this.idle = 0; }
+    point(x, go = false, own = false) { if (this.sure && !own) return; this.want = 0; this.aim = x; this.go = go ? 1e-6 : 0; this.idle = 0; }
     get lift() { return this.phase === "fish" || this.phase === "back" && this.pt > 0.45; }
     /** How far to the side it may hang and still go in (the thing's middle, meters) */
     fits(p = this.load) { return p ? Math.max(0.9, RIG.room - p.hx + RIG.sill) + Math.min(0.9, this.bumped * 0.3) : 0; }
@@ -59,7 +59,7 @@ export class Rig {
     }
     /** (Couch, bed, disco ball: `first`. Nobody ends up without those, so when it's one of their turns, somebody's elbow is on the lever and the hook comes down on it first) */
     /** The truck comes from the far corner, a little nearer each time, never back; every so often it has one. When there's nothing left but the lamp under the tree, it has reached the near corner, and that's the end: that one it doesn't eat. */
-    eat(dt) { const T = this.truck; if (!T.on) return; const l = this.pieces.filter(p => p.at === "street").sort((a, b) => b.x - a.x), p = l[0]; if (!p) { T.x += (RIG.street + 14 - T.x) * dt * 0.4; if (!T.out) { T.out = true; this.say("empty"); } return; } T.next -= dt; const to = p.x + p.hx + 2.6, near = clamp(1 - T.next / 7); const goal = Math.min(T.x, Math.max(to, to + 9 * (1 - near))); T.x += (goal - T.x) * (1 - Math.exp(-dt * 1.6)); if (p.first && T.next < 3.4) { T.next = Math.max(T.next, 0.4); if (this.phase === "fish" && this.go <= 0 && !this.shut && this.idle > 1.2) { this.stat.saved = (this.stat.saved || 0) + 1; this.point(p.x, true); } return; } if (T.next <= 0 && p.good) { if (!T.out && (this.phase === "fish" || this.phase === "miss") && this.go <= 0) { T.out = true; this.say("empty"); } return; } if (T.next <= 0) { if (this.phase === "drop" && this.under() === p) { T.next = 1; return; } p.at = "truck"; T.next = T.every; this.stat.ate++; this.say("eat", p); } }
+    eat(dt) { const T = this.truck; if (this.phase !== "fish") this.sure = false; if (!T.on) return; const l = this.pieces.filter(p => p.at === "street").sort((a, b) => b.x - a.x), p = l[0]; if (!p) { T.x += (RIG.street + 14 - T.x) * dt * 0.4; if (!T.out) { T.out = true; this.say("empty"); } return; } T.next -= dt; const to = p.x + p.hx + 2.6, near = clamp(1 - T.next / 7); const goal = Math.min(T.x, Math.max(to, to + 9 * (1 - near))); T.x += (goal - T.x) * (1 - Math.exp(-dt * 1.6)); if (p.first && T.next < 3.4) { T.next = Math.max(T.next, 0.4); if (this.phase === "fish" && this.go <= 0 && !this.shut && (this.idle > 1.2 || (T.waits = (T.waits || 0) + dt) > 5)) { this.stat.saved = (this.stat.saved || 0) + 1; this.point(p.x, true, true); if (T.waits > 5) { T.waits = 0; this.sure = true; /* (whoever only hammers: the arm goes there all the same, once) */ } } return; } if (T.next <= 0 && p.good) { if (!T.out && (this.phase === "fish" || this.phase === "miss") && this.go <= 0) { T.out = true; this.say("empty"); } return; } if (T.next <= 0) { if (this.phase === "drop" && this.under() === p) { T.next = 1; return; } p.at = "truck"; T.next = T.every; this.stat.ate++; this.say("eat", p); } }
     get left() { return this.pieces.filter(p => p.at === "street").length; }
 }
 /** What lies there, from the near corner to the far one, a step between them (stuff.js says how big they are); the good lamp by itself. p.secs: a ride that takes its time, p.stay: the hook waits up there so long. first: what nobody goes home without. */

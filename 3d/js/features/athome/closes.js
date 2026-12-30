@@ -1,7 +1,7 @@
 // features/athome/closes.js — THE WALL GOES BACK (chapter 1, 1.9): twenty seconds, and nobody says anything. Clack. From the air one sees the whole room, everything in a heap, Lulu in the middle; the piece of wall comes round, past
 // the lens, dark. And then the same picture from exactly the same place, only that now the light comes in through a window (settle.js, 1.10).
 //     const C = new Closes(N, S)      N: hook.js · S: settle.js, ready and not yet begun. As long as this lasts everything that's in S stands in N's picture, so that it's the same room to the centimeter · C.update(dt) → false when it's over
-//     dark(k)      0 … 1: how dark it is over the picture (whoever comes next takes it away again)
+//     dark(k, s)      0 … 1: how dark it is over the picture (whoever comes next takes it away again) · s 0 … 1: like a shadow that comes in from the right instead
 import * as THREE from "three";
 import { H } from "./front.js";
 import { shot, isWide } from "./still.js";
@@ -9,10 +9,10 @@ import { tone, noise } from "./sound.js";
 import { rumble } from "../../input.js";
 const V = THREE.Vector3, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => (k = clamp(k), k * k * (3 - 2 * k)), span = (t, a, b) => clamp((t - a) / (b - a));
 /** when, in seconds. up: the box goes back to where it came from · goes … shut: the wall · near: the lens is where the still picture is taken from */
-export const AT = { up: 0.3, gone: 2.8, clack: 2.6, goes: 3.0, near: 7.4, shut: 11.6, end: 12.5 };
+export const AT = { up: 0.3, gone: 2.8, clack: 2.6, goes: 3.0, near: 7.4, shut: 11.6, end: 12.15 };
 /** The living room's floor in the regular game's meters is this far behind the front (hook.js) */
 export const BACK = -2.8 - 0.36;
-export const dark = k => { let e = document.getElementById("ahDark"); if (!e) { if (!(k > 0)) return; e = document.createElement("div"); e.id = "ahDark"; e.style.cssText = "position:fixed;inset:0;background:#0b0807;z-index:20;pointer-events:none"; document.body.appendChild(e); } e.style.opacity = clamp(k); e.style.display = k > 0 ? "" : "none"; };
+export const dark = (k, s = null) => { let e = document.getElementById("ahDark"); if (!e) { if (!(k > 0)) return; e = document.createElement("div"); e.id = "ahDark"; e.style.cssText = "position:fixed;inset:0;background:#0b0807;z-index:20;pointer-events:none"; document.body.appendChild(e); } e.style.background = s != null && s < 1 ? `linear-gradient(to left, #0b0807 ${s * 150 - 50}%, rgba(11,8,7,0) ${s * 150}%)` : "#0b0807"; e.style.opacity = clamp(k); e.style.display = k > 0 ? "" : "none"; };
 export class Closes {
     constructor(N, S) {
         Object.assign(this, { N, S, t: 0, did: new Set() }); this.sx = -S.flat.plan.lx; const g = this.g = new THREE.Group(); g.position.set(-this.sx, H.top, BACK); N.set.add(g); this.from = [...S.set.scene.children].filter(o => !o.isLight && !o.isCamera && o.type !== "Object3D"); for (const o of this.from) g.add(o); this.shade = [S.flat.shade, S.flat.patch].filter(Boolean).map(o => [o, o.visible, o.castShadow]); for (const [o] of this.shade) o.visible = o.castShadow = false;
@@ -30,7 +30,7 @@ export class Closes {
         if (t > A.clack) this.once("clack", () => { tone(64, 0.5, "sine", 0.55, 34); tone(180, 0.16, "square", 0.10, 90); noise(0.10, 0.45, 900); rumble(0.7, 0.5, 200); }); const k = span(t, A.goes, A.shut), a = t < A.goes ? PI - 0.025 - 0.03 * soft(span(t, A.clack, A.goes)) : (PI - 0.055) * (1 - (0.75 * soft(k) + 0.25 * k * k)); N.front.opens(Math.max(0, a)); this.a = a; if (k > 0 && k < 1 && (this.gr = (this.gr || 0) - dt) < 0) { this.gr = 0.11; const f = 62 - 14 * k + 6 * Math.sin(t * 1.7); tone(f, 0.17, "sawtooth", 0.030 * Math.sin(clamp(k * 1.1) * PI), f * 0.97); if (Math.random() < 0.3) tone(250 + 90 * Math.random(), 0.16, "triangle", 0.018, 230); }
         if (t > A.shut) this.once("shut", () => { tone(58, 0.7, "sine", 0.6, 30); tone(140, 0.2, "square", 0.08, 70); noise(0.12, 0.5, 700); noise(0.6, 0.18, 180, 0.05); rumble(0.9, 0.6, 260); });
         // the light goes with it
-        const l = soft(span(a, 0.12, 1.7)); N.set.hemi.intensity = this.hemi * lerp(0.10, 1, l); N.set.sun.intensity = this.sun * lerp(0.35, 1, l); dark(soft(span(this.pass + 0.42 - a, 0, 0.34)));
+        const l = soft(span(a, 0.12, 1.7)); N.set.hemi.intensity = this.hemi * lerp(0.22, 1, l); N.set.sun.intensity = this.sun * lerp(0.35, 1, l); const s = span(this.pass + 0.75 - a, 0, 0.70); dark(s > 0 ? 1 : 0, s);
         // she looks after the box, then at her wall
         const L = S.L, e = this.end.set(H.a - Math.cos(a) * 4.6, H.top + 1.5, Math.sin(a) * 4.6 + 0.2); L.look(t < 2.2 ? b.position : t < 3.6 ? null : e); L.update(dt, { walk: 0, mood: t < 3 ? "smile" : k < 0.75 ? "awe" : "calm" }); S.stuff.tick(S.t + t, dt, {});
         const c = N.set.camera, q = soft(span(t, 1.2, A.near)), m = this.fr, n = this.to; c.position.lerpVectors(m.p, n.p, q); c.position.x += 1.1 * Math.sin(q * PI) * (isWide() ? 0.3 : -0.2); c.quaternion.slerpQuaternions(m.q, n.q, soft(q)); const f = lerp(m.f, n.f, q); if (Math.abs(c.fov - f) > 1e-3) { c.fov = f; c.updateProjectionMatrix(); } N.light(0, H.top + 1.4, 0, lerp(13, 9, q));
