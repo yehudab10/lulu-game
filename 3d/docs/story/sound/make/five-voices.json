@@ -786,7 +786,7 @@
 "push": {
 "mark": "11jmd84",
 "said": "Push!",
-"secs": 0.88,
+"secs": 0.87,
 "seed": null,
 "where": "below"
 },
@@ -971,6 +971,13 @@
 "secs": 0.94,
 "seed": 4,
 "where": "garage"
+},
+"thenleft": {
+"mark": "jhaacq",
+"said": "Then left!",
+"secs": 1.05,
+"seed": null,
+"where": "below"
 },
 "there": {
 "mark": "7af0sm",
