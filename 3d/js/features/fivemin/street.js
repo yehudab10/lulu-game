@@ -1,5 +1,5 @@
 // features/fivemin/street.js — THE STREET: who else is standing out there at night in the rain (people.js hands them out). Half the triangles of the others: one sees them from ten to thirty metres,
-// so what counts is the outline and the walk. How they're made: 3d/blender/fivemin/plain.py and fraidy.py, leibish.py, bathrobe.py, neighbors.py.
+// so what counts is the outline and the walk. How they're made: 3d/blender/fivemin/plain.py and fraidy.py, leibish.py, neighbors.py. The man in the bathrobe: bathrobe.js.
 // Everybody here: update(dt, { walk, talk, look: 1 the head back, up at the light · 0 straight on · -1 down, turn: the head to a side }) · .soaked(on): wet through (as they come: yes)
 import * as THREE from "three";
 import { models } from "../../models.js";
@@ -7,7 +7,7 @@ import { Haired } from "./hair.js";
 import { inWater } from "./wading.js";
 const V = THREE.Vector3, sin = Math.sin, cos = Math.cos, lerp = (a, b, k) => a + (b - a) * k;
 
-class Neighbor extends Haired {
+export class Neighbor extends Haired {
     constructor(g, def, how) { super(g, def, how); this.soaked(true); }
     update(dt, o = {}) { const k = 1 - Math.exp(-dt * 6), L = o.look === undefined ? this.up_ || 0 : o.look, T = o.turn || 0; if (this.lk === undefined || dt === 0) { this.lk = L; this.tw = T; } this.lk = lerp(this.lk, L, k); this.tw = lerp(this.tw, T, k); super.update(dt, o); }
     /** (acting.js asks: anything else that bends?) Looking up is the whole back, not only the chin. */
@@ -74,27 +74,6 @@ class Leibish extends Neighbor {
 }
 /** wear({ leash: false }): when he's done with it · moods: also "beam" */
 export const leibish = () => new Leibish(models.fiveLeibish, LEIBISH);
-
-// ───────────── THE MAN IN THE BATHROBE ─────────────
-// The stomach first. He holds the robe shut over it and drags his house shoes.
-const M0 = { spine: [-0.05, 0, 0], chest: [0.04, 0, 0], neck: [0.05, 0, 0], head: [-0.04, 0, 0], fL: [0.050, 0, 0.030, 0.38, 0], fR: [-0.050, 0, -0.010, -0.38, 0] }, OVER = { h: [0.045, 1.215, 0.285], e: [1, -0.8, -0.1], f: [-0.75, 0.50, 0.12], p: [-0.2, 0, -1], g: 0.75, th: 0.6 }, SIDE = { h: [-0.385, 0.900, 0.060], e: [-0.6, 0, -1], g: 0.35, free: true };
-const MAN = {
-    name: "Bathrobe", still: "stand", seat: "sit", mood: "doubt", eager: 0.8, step: { stride: 0.62, lift: 0.014, bob: 0.014, sway: 0.034, roll: 0.065, wide: 0.080, out: 0.34, long: 0.2 },
-    poses: {
-        stand: { ...M0, L: OVER, R: SIDE }, walk: { ...M0, L: OVER, R: SIDE },
-        // "I thought I heard a cat."
-        listen: { ...M0, head: [0.02, 0.22, 0.16], L: OVER, R: { in: "head", h: [-0.262, 1.620, 0.050], e: [-1, -0.8, 0], f: [0.05, 0.95, 0.15], p: [0.55, 0, 0.85], g: 0.22, th: 0.1 } },
-        // a hand against the rain
-        shade: { ...M0, L: OVER, R: { in: "head", h: [-0.215, 1.745, 0.225], e: [-1, -0.6, 0.1], f: [0.90, 0.15, 0.30], p: [0.05, -0.95, -0.1], g: 0.06 } },
-        // under the parked cars: pss, pss, pss
-        cat: { ...M0, hips: [0, -0.05, -0.12], spine: [0.42, 0, 0], chest: [0.32, 0, 0], head: [-0.30, 0, 0], L: { h: [0.185, 0.800, 0.330], e: [1, -0.3, -0.4], f: [-0.2, -0.7, 0.6], p: [0, -0.3, -0.9], g: 0.25 }, R: { h: [-0.190, 0.800, 0.560], e: [-1, -0.2, -0.3], f: [0.15, -0.35, 0.9], p: [0.3, 0.9, 0.2], g: 0.5 }, live(S, t) { S.R.g = 0.5 + 0.25 * sin(t * 11); S.R.th = 0.5 + 0.4 * sin(t * 11); } },
-        // through the water. The robe stays shut over the stomach: that's the right hand's now
-        ...inWater("bathrobe", { ...M0, spine: [-0.03, 0, 0], chest: [0.05, 0, 0], head: [-0.05, 0, 0] }, { hs: 1.14, th: 0.95, e: [1, -0.2, -0.8], f: [0.58, -0.80, 0.12], p: [-0.80, -0.58, 0] }, { h: [-0.075, 1.180, 0.300], e: [-1, -0.8, -0.1], f: [0.80, 0.45, 0.10], p: [0.2, 0, -1], g: 0.78, th: 0.6 }, { busy: OVER }),
-        sit: { ...M0, sit: true, hips: [0, -0.390, 0], fL: [0.060, 0, 0.360, 0.24, 0], fR: [-0.060, 0, 0.350, -0.24, 0], L: { h: [0.110, 0.780, 0.330], e: [1, -0.4, -0.4], f: [-0.8, -0.1, 0.4], p: [-0.2, -0.3, -0.9], g: 0.35 }, R: { h: [-0.110, 0.790, 0.340], e: [-1, -0.4, -0.4], f: [0.8, -0.1, 0.4], p: [0.2, -0.3, -0.9], g: 0.35 } },
-    },
-    acts: { listen: { pose: "listen", face: "doubt", secs: 2.4 }, shade: { pose: "shade", secs: 3 }, cat: { pose: "cat", face: "surprised", secs: 3, in: 0.6 } },
-};
-export const bathrobe = () => new Neighbor(models.fiveBathrobe, MAN);
 
 // ───────────── AND THE OTHERS ─────────────
 const O0 = { spine: [0.04, 0, 0], chest: [0.05, 0, 0], neck: [0.02, 0, 0], head: [-0.07, 0, 0] }, feet = (w, a) => ({ fL: [0.050 * w, 0, 0.020, a, 0], fR: [-0.050 * w, 0, -0.010, -a, 0] }), HANG = { L: { h: [0.285, 0.830, 0.050], e: [0.6, 0, -1], g: 0.3, free: true }, R: { h: [-0.285, 0.830, 0.050], e: [-0.6, 0, -1], g: 0.3, free: true } };
