@@ -3,13 +3,13 @@
 const PARTS = {
   // the key, nobody, then him; one after the other they climb down and take the rope. By hand: a wave, a nudge
   set: { from: "roof", async run(t, k) {
-    await k.until("N.log.includes('no')", "he's on his feet", 40000); await k.until("N.log.includes('first')", "he climbs down", 20000); await k.until("N.log.includes('third')", "then the cake, then for a long moment nobody, then Bubbe", 40000); await k.until("N.phase === 'walk'", "they go", 40000);
+    await k.until("N.log.includes('no')", "he's on his feet", 40000); await k.until("N.log.includes('first')", "he climbs down", 20000); await k.until("N.log.includes('third')", "then the cake, then for a long moment nobody, then Bubbe", 40000); await k.until("N.shot === 'tie' && N.knot.visible", "old Feldstein ties it to her bumper", 30000); await k.until("N.phase === 'walk'", "they go", 40000);
     t.check("five on the rope, four who hold it", await k.get("N.five.every(p => p.holds) && N.held.every(p => p.holds) && N.r1.m.visible && N.r2.m.visible"));
-    await k.until("N.dark && N.want", "a wave: it's dark in front of them, and there's a hand", 40000); await k.until("N.pace < 0.05", "in the dark they stand still", 6000); await k.press(); await k.until("!N.dark && N.pace > 0.3", "a nudge: the light's back, and they go on", 8000); t.check("by her hand", await k.get("N.log.includes('nudged')")); } },
+    await k.until("N.dark && N.want", "a wave: it's dark in front of them, and there's a hand", 40000); await k.until("N.pace < 0.05", "in the dark they stand still", 6000); await k.press(); await k.until("!N.dark && N.pace > 0.3", "a nudge: the light's back, and they go on", 8000); t.check("by her hand", await k.get("N.log.includes('nudged')")); await k.until("N.log.includes('above')", "seen from up there", 30000); } },
   // halfway; nobody touches anything
   alone: { from: "half", async run(t, k) {
     await k.until("N.log.includes('off')", "a wave", 30000); await k.until("N.log.includes('settled') && !N.dark", "the car settles by itself", 12000); t.check("Bubbe has gone ahead, right behind him", (await k.get("N.five.map(p => p.key).join()")) === "zaidy,bubbe,leibish,bathrobe,fraidy");
-    await k.until("N.phase === 'hello'", "they stand still, all of them", 40000); await k.until("N.log.includes('hello by itself')", "long, short, short, by itself", 15000); await k.until("N.honked && N.phase === 'walk'", "they go on", 12000); await k.until("N.log.includes('above')", "seen from up there", 30000); } },
+    await k.until("N.phase === 'hello'", "they stand still, all of them", 40000); await k.until("N.log.includes('hello by itself')", "long, short, short, by itself", 15000); await k.until("N.honked && N.phase === 'walk'", "they go on", 12000); await k.until("N.log.includes('toward')", "the door, over there", 30000); } },
   // the horn by hand
   hello: { from: "half", async run(t, k) {
     await k.until("N.phase === 'hello' && N.want", "halfway, a hand", 60000); await k.press(); await k.until("N.log.includes('hello')", "hello", 4000); await k.until("N.horn && N.horn.on", "the horn", 3000); await k.until("N.honked", "long, short, short", 6000); } },

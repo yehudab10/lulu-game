@@ -55,7 +55,7 @@ function moves(p, dt) {
     p.v = lerp(p.v, want, tau(dt, 6)); if (p.wades) { const is = /^(wade|hold)$/.test(f.cur.name), to = p.holds ? "wade" : is ? "stand" : ""; if (to && f.cur.name !== to) f.pose(to, 0.6); } f.obj.position.set(p.x, p.y - N.P.deep, p.z); f.obj.rotation.y = p.h; for (const m of f.inWater) m.visible = p.y < 0.05;
     // the left hand on the rope: beside them, at the height of the hip; it goes a little up and down with the step
     p.rope = lerp(p.rope, p.holds ? 1 : 0, tau(dt, 4)); if (p.rope > 0.01) { const s = Math.sin(p.h), c = Math.cos(p.h), own = p.wades, hx = own ? HAND.x : 0.27, hz = own ? HAND.z : 0.17, y = own ? HAND.y : 0.80 + 0.012 * Math.sin(N.t * 2.1 + p.slot * 1.7); p.grip = p.grip || new V(); p.grip.set(p.x + c * hx + s * hz, y + p.y - N.P.deep, p.z - s * hx + c * hz); f.hand = own ? null : { x: p.grip.x, y: p.grip.y, z: p.grip.z, w: p.rope, left: true, g: 0.88 }; } else f.hand = null;
-    if (p.carry) p.carry(p); f.look(p.look); f.update(dt, { walk: p.v < 0.06 ? 0 : p.v, talk: p.talk && talk.speaking() === p.talk });
+    if (p.carry) p.carry(p); if (p.tie) ties(p); f.look(p.look); f.update(dt, { walk: p.v < 0.06 ? 0 : p.v, talk: p.talk && talk.speaking() === p.talk });
     // (a foot comes down in the water: a ring, and one hears it)
     if (!p.wades && p.y < 0.05 && p.v > 0.12) { const k = Math.floor(f.ph * 2); if (k !== p.foot) { p.foot = k; const g = k ? 0.07 : -0.07; foot(p, p.x + Math.cos(p.h) * g, p.z - Math.sin(p.h) * g); } }
     if (p.wades) { p.wet = p.holds ? Math.max(p.wet, wetNow()) : p.wet; if (p.wet > 0.02 && Math.abs(p.wet - (p.was || 0)) > 0.004) f.wetTo(p.was = p.wet); }
@@ -70,8 +70,8 @@ export function enter({ free = false, empty = null } = {}) {
     HUD.prompt(""); const q = new URLSearchParams(location.search), low = gfx.tier === "low", P = makePlace({ low, deep: DEEP[free && q.get("deep")] || DEEP.ankle });
     N = { P, low, empty, M: X.mouth(), t: 0, w: [], log: [], phase: "still", shot: "", fov: 50, snap: true, c: new V(), l: new V(), lead: LEG.set[0], pace: 0, go: 0, th: 0, goal: 0, rate: 5, on: 1, wave: null, next: 1e9, side: 1, brace: 0, off: 0, lifted: 0, horn: null, bright: 1, sh: 0, open: 0, beam: { x: -340, z: -220, on: 1, k: 0 }, want: false, near: p => Math.hypot(p.x - P.cam.position.x, p.z - P.cam.position.z) < 14 };
     N.who = {}; for (const k of FIVE) N.who[k] = person(k, CAST[k]); for (const k of AHEAD) N.who[k] = person(k, HOLD[k]); N.who.mirel = person("mirel", () => FOLK.mirel()); N.five = FIVE.map((k, i) => Object.assign(N.who[k], { slot: i, side: SIDE[i] })); N.held = AHEAD.map(k => N.who[k]);
-    box(N.who.leibish); N.lamp = lamp(); for (const p of N.five) p.f.feel(p.key === "bubbe" ? "worried" : p.f.def.mood);
-    const R = { r: 0.012, colour: "#8d7a55", rough: 0.9 }; N.r1 = cord(Array.from({ length: 9 }, (_, i) => [0, 0, i]), { ...R, seg: 56, sag: 0.13 }); N.r2 = cord(Array.from({ length: 7 }, (_, i) => [0, 0, i]), { ...R, seg: 48, sag: 0.10 }); for (const r of [N.r1, N.r2]) { P.scene.add(r.m); P.set.own(r.m.geometry, r.m.material); r.m.visible = false; }
+    box(N.who.leibish); N.lamp = lamp(); N.knot = knot(); { const f = N.who.feldstein.f; f.def = { ...f.def, poses: { ...f.def.poses, tie: TIE } }; } for (const p of N.five) p.f.feel(p.key === "bubbe" ? "worried" : p.f.def.mood);
+    const R = { r: 0.012, colour: "#8d7a55", rough: 0.9 }; N.r1 = cord(Array.from({ length: 9 }, (_, i) => [0, 0, i]), { ...R, seg: 56, sag: 0.13 }); N.r2 = cord(Array.from({ length: 7 }, (_, i) => [0, 0, i]), { ...R, seg: 48, sag: 0.10 }); for (const r of [N.r1, N.r2]) { const q = r.m.geometry.index.array; for (let i = 0; i < q.length; i += 3) [q[i], q[i + 1]] = [q[i + 1], q[i]]; /* (cord.js winds them inward: thin ones don't show it, a rope in the light does) */ P.scene.add(r.m); P.set.own(r.m.geometry, r.m.material); r.m.visible = false; }
     if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRope"); void play(N, free && q.get("from") || "roof");
 }
 registerState("smRope", {
@@ -112,15 +112,15 @@ async function play(n, from) {
         // he climbs down; then the cake; then for a long moment nobody
         cut("down"); const off = (p, i) => walkTo(p, [...down(p), { x: p.side - 0.9 + i * 0.1, y: 0, z: -7.6 + i * 0.5 }, { x: p.side, y: 0, z: LEG.set[0] + p.slot * WAY.gap, h: PI }], 0.5).then(() => { p.holds = true; }), stand = (p, dz = 0) => { p.f.pose("stand", 0.5); p.sits = false; inBus(p, 0.30, dz); };
         n.log.push("first"); void off(W.zaidy, 0); await wait(4.2); stand(W.leibish); n.log.push("second"); void off(W.leibish, 1); await wait(7.4); cut("nobody"); await wait(3.0); stand(W.bubbe); n.log.push("third"); cut("she"); void off(W.bubbe, 2); await wait(3.6); stand(W.bathrobe); void off(W.bathrobe, 3); await wait(3.0); stand(W.fraidy); const last = off(W.fraidy, 4); await wait(2.4);
-        for (const p of n.held) { put(p, p.at[0], p.at[1]); p.holds = true; } n.ropes = true; cut("start"); await Promise.race([last, wait(7)]); await wait(0.3);
+        for (const p of n.held) { put(p, p.at[0], p.at[1]); p.holds = true; } n.ropes = true; n.knot.visible = true; const F = W.feldstein, was = [F.x, F.z]; put(F, ...TIES, -0.84); F.holds = false; F.rope = 0; F.grip = null; F.f.pose("tie", 0); F.tie = n.t; cut("tie"); await wait(3.0); F.tie = 0; F.f.hand2 = null; F.f.pose("stand", 0); put(F, ...was); F.holds = true; F.rope = 1; cut("start"); await Promise.race([last, wait(5)]); await wait(0.3);
     }
-    for (const p of n.held) { put(p, p.at[0], p.at[1]); p.holds = true; } n.ropes = true; n.key = true;
+    for (const p of n.held) { put(p, p.at[0], p.at[1]); p.holds = true; } n.ropes = true; n.knot.visible = true; n.key = true;
     if (!skip("set")) { march(LEG.set[0]); if (n.shot !== "start") cut("start"); n.next = 5.0; void leg(LEG.set); await wait(3.2); cut("ankles"); await wait(4.0); cut("front"); await when(() => n.phase !== "walk"); }
     if (!skip("above")) await above(-24, 6.0, 9);
     // halfway. Bubbe has gone ahead, right behind him. They're wet a good deal higher
     if (!skip("half")) {
         order(["zaidy", "bubbe", "leibish", "bathrobe", "fraidy"]); march(LEG.half[0]); cut("front"); n.next = 1.6; await leg(LEG.half); cut("hands"); for (const p of n.five) p.look = null; await wait(3.2);
-        cut("back"); n.phase = "hello"; n.idle = 0; await when(() => n.honked); await wait(0.5); for (const p of n.five) p.look = _car; await wait(1.5); for (const p of n.five) p.look = null; cut("front"); n.next = 5; await leg(LEG.on); await above(-128, 5.0, 11);
+        cut("back"); n.phase = "hello"; n.idle = 0; await when(() => n.honked); await wait(0.5); for (const p of n.five) p.look = _car; await wait(1.5); for (const p of n.five) p.look = null; cut("front"); n.next = 5; await leg(LEG.on);
     }
     if (!skip("end")) { order(["zaidy", "bubbe", "leibish", "bathrobe", "fraidy"]); march(LEG.end[0]); cut("toward"); n.next = 2.2; await leg(LEG.end); }
     if (!skip("door")) {
@@ -133,7 +133,7 @@ async function play(n, from) {
     // from the car: a small window, and six of them in it, standing up
     n.phase = "car"; n.P.far(true); n.beam.goes = n.beam.dark = true; n.beam.k = 1; n.beam.on = 0; n.opens = false; n.open = 0; for (const p of n.held) p.f.obj.visible = false; inside(n); cut("window"); await wait(6.5);
     const m = W.mirel; m.sip = false; n.opens = true; await wait(0.8); put(m, -0.9, ROPE.door + 0.4, 0); m.f.hand2 = null; lit(m); n.lamp.visible = true; n.opens = false; void walkTo(m, [{ x: -0.35, z: -150, y: 0 }], 1.6); cut("small"); await wait(4.6);
-    for (const p of n.five) p.f.obj.visible = false; put(m, -0.62, -8.0, 0); void walkTo(m, [{ x: -0.55, z: -4.4, y: 0 }, { x: -0.05, z: -3.06, y: 0, h: 0 }], 0.70); cut("comes"); await when(() => !m.path.length, 14); await wait(0.5); m.carry = null; m.f.hand2 = null; hang(); n.M.play("hook", { vol: 0.5 }); await wait(1.1); void walkTo(m, [{ x: -1.35, z: -2.4, y: 0 }, { x: -1.32, z: -1.25, y: 0, h: 1.05 }], 0.6); await when(() => !m.path.length, 6); await wait(0.4);
+    for (const p of n.five) p.f.obj.visible = false; put(m, -0.60, -6.3, 0); void walkTo(m, [{ x: -0.55, z: -4.2, y: 0 }, { x: -0.05, z: -3.06, y: 0, h: 0 }], 0.70); cut("comes"); await when(() => !m.path.length, 14); await wait(0.5); m.carry = null; m.f.hand2 = null; hang(); n.M.play("hook", { vol: 0.5 }); await wait(1.1); void walkTo(m, [{ x: -1.35, z: -2.4, y: 0 }, { x: -1.32, z: -1.25, y: 0, h: 1.05 }], 0.6); await when(() => !m.path.length, 6); await wait(0.4);
     m.look = _headOf({ f: n.P.L }); cut("glass"); n.P.L.look(_headOf(m)); await wait(1.4); await says("yousaidfive", m); await wait(0.7); cut("lulu"); await wait(0.5); n.lt = true; await talk.say("iknowisaid"); await wait(1.2); beside(m); n.M.play("door-shut", { vol: 0.7 }); cut("both"); await wait(3.4); await fade(1, 1.6); if (n.empty) n.empty(); n.log.push("over"); n.over = true;
 }
 const _car = new V(0, 1.0, -2), _feet = new V(-1.0, 0.1, -199.9), _headOf = p => p.f.B.head;
@@ -142,9 +142,15 @@ function order(keys) { N.five = keys.map(k => N.who[k]); N.five.forEach((p, i) =
 function inside(n) { const at = { zaidy: [0.52, -2.05, 0.6], bubbe: [0.98, -1.75, -0.5], leibish: [1.42, -2.2, -1.2], bathrobe: [0.18, -2.5, 1.2], fraidy: [0.80, -2.75, 0.2], mirel: [1.72, -1.6, -1.6] }; n.ropes = false; for (const k in at) { const p = n.who[k], [x, z, h] = at[k]; put(p, x, ROPE.door + z, h, n.P.deep + 0.02); p.march = p.holds = false; p.rope = 0; p.look = null; p.talk = false; p.sip = true; p.phase = x * 5; } n.who.leibish.box.visible = false; n.who.leibish.carry = null; }
 function sips(p) { if (!p.sip) return; const q = Math.max(0, Math.sin(N.t * 0.55 + p.phase)) ** 3, s = Math.sin(p.h), c = Math.cos(p.h); p.f.hand2 = { x: p.x - c * 0.05 + s * 0.20, y: lerp(0.92, 1.10, q), z: p.z + s * 0.05 + c * 0.20, w: 1, left: false, g: 0.7 }; }
 function lit(m) { m.carry = () => { const s = Math.sin(m.h), c = Math.cos(m.h), sw = Math.sin(N.t * 2.6) * 0.012 * Math.min(1, m.v * 2), x = m.x - c * 0.24 + s * 0.22, z = m.z + s * 0.24 + c * 0.22, y = 0.80 - N.P.deep; m.f.hand2 = { x, y, z, w: 1, left: false, g: 0.9 }; N.lamp.position.set(x + sw, y - 0.29, z + s * 0.03 + c * 0.03); }; }
+/** Where the rope goes round the bumper · how old Feldstein stands there, bent over it */
+const KNOT = [-0.44, 0.40, -2.09], TIES = [-0.02, -2.46], TIE = { hips: [0, -0.285, -0.215], turn: [0.58, 0, 0], spine: [0.46, 0, 0], chest: [0.26, 0, 0], neck: [0.02, 0, 0], head: [-0.16, 0, 0], fL: [0.110, 0, 0.100, 0.24, 0], fR: [-0.110, 0, -0.130, -0.30, 0.10], L: { h: [0.100, 0.620, 0.520], e: [1, -0.2, -0.6], f: [0, -0.5, 0.85], p: [-0.9, -0.3, 0], g: 0.8 }, R: { h: [-0.100, 0.620, 0.520], e: [-1, -0.2, -0.6], f: [0, -0.5, 0.85], p: [0.9, -0.3, 0], g: 0.8 } };
+/** Three times round, and through. */
+function knot() { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: "#8d7a55", roughness: 0.9 }), G = []; for (let i = 0; i < 3; i++) { const t = new THREE.TorusGeometry(1, 0.13, 7, 26); t.scale(0.092, 0.115, 0.092 * 1.0); t.rotateY(PI / 2 + (i - 1) * 0.10); const o = new THREE.Mesh(t, m); o.position.set((i - 1) * 0.026, 0, 0.055); g.add(o); G.push(t); } for (const [x, y, z, k] of [[0.004, 0.012, -0.045, 1], [-0.022, -0.012, -0.052, 0.8], [0.026, -0.006, -0.048, 0.8]]) { const t = new THREE.SphereGeometry(0.024 * k, 10, 8), o = new THREE.Mesh(t, m); t.scale(1.25, 0.9, 0.9); o.position.set(x, y, z); g.add(o); G.push(t); } g.position.set(KNOT[0], KNOT[1] - N.P.deep, KNOT[2]); g.visible = false; N.P.scene.add(g); N.P.set.own(m, ...G); return g; }
+/** Old Feldstein ties the rope to her bumper: one sees his two hands. Twice he pulls, then he lays the flat hand on it. */
+function ties(p) { const k = KNOT, t = N.t - p.tie, d = N.P.deep, pull = t < 2.1 ? Math.sin(cl((t % 1.05) / 0.62) * PI) : 0, pat = ease((t - 2.15) / 0.3); p.pull = [k[0] - 0.01 - 0.05 * pull, k[1] + 0.02 + 0.11 * pull - d, k[2] - 0.15 - 0.14 * pull]; p.f.hand = { x: k[0] + 0.035, y: k[1] - 0.01 + 0.09 * pat - d, z: k[2] - 0.035, w: 1, left: false, g: lerp(0.85, 0.12, pat) }; p.f.hand2 = { x: p.pull[0], y: p.pull[1], z: p.pull[2], w: 1, left: true, g: 0.92 }; }
 /** In the front. */
 function beside(m) { m.look = null; m.path = []; m.turn = undefined; m.f.pose("sit", 0); m.sits = true; N.P.L.obj.updateWorldMatrix(true, false); _a.setFromMatrixPosition(N.P.L.obj.matrixWorld); Object.assign(m, { x: -_a.x, y: _a.y + N.P.deep + 0.15, z: _a.z, h: PI }); N.P.L.look(null); }
-function hang() { N.lamp.position.set(0.0, 0.50 - N.P.deep, -2.62); }
+function hang() { N.lamp.position.set(0.0, 0.50 - N.P.deep, -2.20); }
 
 // ───────────── once a frame ─────────────
 const LSS = [[0, 0.62], [0.80, 0.24], [1.18, 0.26]];
@@ -173,7 +179,7 @@ function tick(dt, Pr) {
 function ropes(dt) {
     N.r1.m.visible = N.r2.m.visible = !!N.ropes; if (!N.ropes) return; const G = N.five.filter(p => p.grip && p.rope > 0.5).map(p => p.grip), d = N.P.deep;
     if (G.length > 1) { const a = G[0], z = G[G.length - 1], n = 6, L = [[a.x + 0.05, 0.34, a.z - 0.05], [a.x + 0.05, 0.62, a.z - 0.075], ...G.map(g => [g.x, g.y - 0.01, g.z])]; while (L.length < n + 1) L.push(L[L.length - 1]); L.push([z.x + 0.08, 0.10, z.z + 2.2], [z.x + 0.16, -d - 0.05, z.z + 3.2]); N.r1.set(L); } else if (N.dropped) N.r1.set([[-0.36, 1.10, ROPE.door + 0.10], [-0.33, 0.55, ROPE.door + 0.14], [-0.2, 0.03, ROPE.door + 0.5], [0.3, 0.0, ROPE.door + 1.6], [0.4, -d, ROPE.door + 3]]); else N.r1.m.visible = false;
-    const H = N.held.filter(p => p.grip).map(p => p.grip); if (H.length === 4) { N.r2.set([[-0.55, -d - 0.05, -7.4], [-1.0, 0.12, -5.6], ...H.map(g => [g.x, g.y - 0.01, g.z]), [-0.98, 0.42, -1.7]]); } N.r1.tick(dt); N.r2.tick(dt);
+    const kn = [KNOT[0] - 0.01, KNOT[1] - 0.01 - d, KNOT[2] - 0.05], T = N.who.feldstein, H = N.held.filter(p => p.grip).map(p => p.grip); if (T.tie && T.pull) { const q = T.pull; N.r2.set([[-1.5, 0.02, -5.6], [-0.95, 0.0, -3.6], [q[0] - 0.12, q[1] - 0.20, q[2] - 0.30], q, kn, kn, kn]); } else if (H.length === 4) { N.r2.set([[-0.55, -d - 0.05, -7.4], [-1.0, 0.12, -5.6], ...H.map(g => [g.x, g.y - 0.01, g.z]), kn]); } N.r1.tick(dt); N.r2.tick(dt);
 }
 
 // ───────────── pictures ───────────── t upright, w sideways: [from, to, how wide]. rel: "lead": z counts from whoever goes first. k: how bright the people stand in the light. drift: metres a second the lens goes along, [x, y, z]
@@ -184,6 +190,7 @@ const SHOT = {
     bus: { t: [[0.9, 1.30, -4.6], [-4.6, 1.25, -6.6], 40], w: [[0.9, 1.30, -4.6], [-4.4, 1.35, -7.0], 34], k: 0.55 },
     no: { t: [[-5.05, 1.66, -7.30], [-4.60, 1.48, -5.45], 40], w: [[-5.05, 1.64, -7.30], [-4.50, 1.58, -5.5], 27], k: 0.45 },
     down: { t: [[1.0, 0.85, -4.4], [-3.4, 0.85, -5.8], 44], w: [[1.0, 0.80, -4.4], [-3.0, 0.95, -6.2], 36], k: 0.8 },
+    tie: { t: [[-1.75, 0.80, -3.65], [-0.30, 0.46, -2.20], 40], w: [[-1.55, 0.78, -3.55], [-0.38, 0.50, -2.16], 26], k: 0.9 },
     nobody: { t: [[0.4, 1.15, -4.9], [-4.4, 1.20, -6.2], 38], w: [[0.4, 1.15, -4.9], [-4.4, 1.25, -6.6], 30], k: 0.7 },
     she: { t: [[0.0, 0.66, -4.2], [-3.4, 0.90, -5.8], 44], w: [[0.0, 0.66, -4.2], [-3.1, 0.95, -6.0], 36], k: 0.8 },
     start: { t: [[2.3, 1.9, 2.6], [-0.7, 0.55, -8.0], 50], w: [[2.7, 1.55, 1.8], [-0.9, 0.75, -8.0], 34] },
@@ -193,7 +200,7 @@ const SHOT = {
     back: { rel: 1, t: [[1.05, 2.05, -3.7], [-0.02, 0.92, 3.4], 44], w: [[1.25, 1.45, -3.0], [-0.1, 1.0, 5.0], 34] },
     toward: { rel: 1, t: [[0.95, 1.75, 7.4], [-0.35, 1.25, -6.0], 46], w: [[1.5, 1.45, 7.2], [-0.2, 1.25, -6.0], 32], go: 0.8 },
     step: { t: [[1.35, 1.45, -196.4], [-0.9, 0.95, -200.6], 48], w: [[1.6, 1.35, -196.6], [-0.7, 1.02, -200.6], 36] },
-    him: { t: [[-2.75, 1.26, -200.76], [-1.02, 1.12, -200.36], 40], w: [[-2.75, 1.26, -200.76], [-0.84, 1.16, -200.08], 27], k: 0.8 },
+    him: { t: [[0.62, 1.36, -200.80], [-0.98, 1.20, -200.20], 40], w: [[0.62, 1.34, -200.80], [-0.92, 1.24, -200.12], 28], k: 0.6 },
     up: { t: [[2.1, 0.75, -194.4], [-1.6, 13.5, -207], 62], w: [[2.6, 0.75, -192.2], [-2.5, 11.5, -207], 52] },
     wait: { t: [[1.35, 1.45, -196.4], [-0.9, 0.95, -200.6], 44], w: [[1.6, 1.35, -196.6], [-0.7, 1.02, -200.6], 33] },
     she6: { t: [[-0.26, 1.48, -199.25], [-0.98, 1.08, -201.5], 44], w: [[-0.24, 1.44, -199.25], [-1.02, 1.12, -201.3], 32] },
@@ -211,7 +218,11 @@ function view(dt) {
     if (N.snap) { N.z0 = N.lead; } const rz = s.rel && s.rel !== "look" ? lerp(N.z0, N.lead, s.go ?? 1) : 0, sway = 0.012; _a.set(from[0] + d[0] * t + Math.sin(N.t * 0.6) * sway, from[1] + d[1] * t + Math.sin(N.t * 0.83) * sway, from[2] + d[2] * t + rz); _b.set(to[0], to[1], to[2] + (s.rel ? lerp(N.z0, N.lead, s.go ? 0.5 + s.go / 2 : 1) : 0));
     _m.lookAt(_a, _b, UP); c.position.copy(_a); c.quaternion.setFromRotationMatrix(_m); c.fov = fov * (s.zoom ? 1 - 0.10 * ease(t / 6) : 1); N.snap = false; c.near = /window|small/.test(N.shot) ? 1 : 0.1; c.updateProjectionMatrix(); c.updateMatrixWorld();
     // a little light from beside the lens, so that a face is one: never as much as the lamps behind them give
-    const sun = P.set.sun; sun.position.set(_a.x - _b.x, 0, _a.z - _b.z).normalize().multiplyScalar(6).setY(5); const near = /she6|him/.test(N.shot) ? 0.75 : /above|top/.test(N.shot) ? 0.2 : 0.55; sun.intensity = near; const dim = N.phase === "walk" || N.phase === "still" ? 0.42 + 0.58 * N.sh : 1; sun.intensity *= dim; const far = /window|small/.test(N.shot); if (far) sun.intensity = 0; P.set.hemi.intensity = far ? 0.16 : 0.62 * dim; if (far) P.S.U.uOn.value *= 0.35; P.mirror.uniforms.uL.value = N.sh;
+    const sun = P.set.sun, dim = N.phase === "walk" || N.phase === "still" ? 0.42 + 0.58 * N.sh : 1, far = /window|small/.test(N.shot), toward = /^(front|back|hands|ankles)$/.test(N.shot), him = N.shot === "him";
+    // (they walk toward the tower: its light, and the wet road's, lie on them from the front, low, a little warm · at the door it's the little window beside it)
+    if (toward) sun.position.set(0.9, 1.5, -6); else if (him) sun.position.set(3.6, 1.6, -2.6); else sun.position.set(_a.x - _b.x, 0, _a.z - _b.z).normalize().multiplyScalar(6).setY(5);
+    sun.color.set(toward ? "#ffe6c4" : him ? "#ffcf8e" : "#ffffff"); sun.intensity = far ? 0 : (toward ? 1.5 : him ? 1.5 : N.shot === "she6" ? 0.75 : N.shot === "tie" ? 1.5 : /above|top/.test(N.shot) ? 0.2 : 0.55) * dim;
+    P.set.hemi.intensity = far ? 0.16 : 0.62 * dim; if (far) P.S.U.uOn.value *= 0.35; P.mirror.uniforms.uL.value = N.sh;
 }
 function sounds() {
     const { M } = N, car = /roof|start|window|small|comes|glass|lulu/.test(N.shot), top = /above|top/.test(N.shot), out = !car && !top; M.tick(); M.to("rain-roof", car ? 0.42 : 0, { tc: 0.12 }); M.to("rain-ground", out ? 0.26 : 0.08, { tc: 0.12, wide: 1 }); M.to("rain-her", out ? 0.22 : 0, { tc: 0.12 }); M.to("sea-storm", top ? 0.16 : 0.10, { tc: 0.3, wide: 1, hz: top ? 2400 : 900 }); M.to("wind-low", top ? 0.24 : 0.12, { tc: 0.3, wide: 1 }); M.to("lamp-hum", top && !N.beam.dark ? 0.20 : 0, { tc: 0.15 });
