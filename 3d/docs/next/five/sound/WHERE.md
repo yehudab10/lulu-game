@@ -1,0 +1,224 @@
+# What goes where
+
+`js/features/fivemin/sound.js` holds it all. Put in one line per place; the simple tones and noises that stand there now go out (named in brackets). `X` = `import * as X from "./sound.js"`.
+Nothing here has been heard by its maker. It was measured. If something sounds wrong to you, it is.
+
+**Fetching.** `X.load("day" | "home" | "block" | "second" | "puddle" | "park" | "bench" | "late" | "road" | "tower" | "lamp")` one scene ahead (a beat before the picture is enough: 0.4 to 1.2 MB each), `X.free(place)` when it's over. What isn't there yet is silent, nothing breaks. Load `lamp` while they're still on the rope, and free `tower` when the light stands.
+
+## The storm: `storm.js`, `nightroad.js`, `tower.js`
+
+| where | line |
+|---|---|
+| `storm.js` and `nightroad.js`, `sound: sound()` | `sound: X.storm("yard")` in the one, `sound: X.storm("road")` in the other. `update(S)`, `thunder(v, late)`, `stop()` are called as before; `sound()` itself can go |
+| `storm.js › strike()` | `S.sound.thunder(to ? 1 : 0.35 + Math.random() * 0.4, 0, to ? 0 : Math.hypot(x, z))`: the metres decide when it comes and how near it sounds |
+| `nightroad.js › strike()` | `S.sound.thunder(loud \|\| 0.35 + Math.random() * 0.4, 0, D, Math.sin(side))`. The road makes them farther by itself (first one: a good three seconds) |
+| `nightroad.js › update()` | before `S.sound.update(S)`: `S.v = v; S.sound.nearer(1 - clamp((D - 60) / 1500, 0, 1));` with `D` = metres to the light (it's worked out a few lines below, take that up) |
+| `nightroad.js`, the gust | nothing to call: it sees `S.gust` begin, and what one hears arrives after 1.0 s, when the wind pushes. Out: `noise(0.5…)`, `tone(70…)` |
+| `nightroad.js`, breakers | `S.sound.breaker(p, dir > 0 ? 0.6 : -0.6, sh + 6)` instead of `noise(1.1 + p…)` |
+| `stage.js`, Mirel gets in | `S.sound.door(true)` / `door(false)` instead of `A.sfxCarDoor`; `S.sound.wipe()` when a sleeve wipes the seat or the pane |
+| `tower.js › yardIn` / the rope begins / `lampIn` / `roundIn` / below | `S.sound.at("yard")` / `at("rope")` / `at("lamp")` / (`first()`, see below) / `at("ground")` |
+| `tower.js`, gust on the rope | where `T.gust = { t: 0 }` is set: `S.sound.gust(0.4)`. It takes one second to arrive, as long as `ROPE.warn` |
+
+`S.calm` now turns down only the weather, not her hands.
+
+## The rope: `tower.js`. No music
+
+`T.ears = X.rope(S.sound.M)` in `yardIn`.
+
+| where | line |
+|---|---|
+| `yard()`, a strap / the hook | `T.ears.strap()` / `T.ears.hook()` [`A.sfxPop`, `noise`, `tone(180…)`] |
+| `pull()`, a good one | `T.ears.pull(side, T.good)` [`noise(0.2…)`, both `tone`s] |
+| `pull()`, too early or the same hand | `T.ears.slip(0.3, side)` [`noise(0.1…)`] |
+| `pull()`, into the gust or on the swing | `T.ears.slip(1, side)` [`noise(0.3…)`, `tone(330…)`] |
+| `pull()`, in the dark | **out:** `tone(NOTES…)`. What's left in the wire is a sound now that follows `T.ember`, not a melody |
+| `rope()`, feet against the wall | `T.ears.kick()` [`tone(66…)`, `noise(0.13…)`] |
+| `rope()`, `gap < 0`, `v > 0.5` | `T.ears.knock(v)`: crate and glass [`tone(1350…)`, `tone(88…)`] |
+| `bird()` | `gull("in")` when `b.t` starts, `gull("sits")` at `b.sat = 1`, `gull("call")` once if the player idles by it, `gull("off")` at `b.off` [both `tone(980…)`, `noise(0.08…)`] |
+| `rope()`, `T.wave = 0` | `T.ears.wave()`: at the car after 3.1 s, gone after 8.3 s. The `S.sound.thunder(0.5)` there may stay |
+| `horn()` | seen from up there: `T.ears.horn()` instead of `A.sfxHorn` (all three at once: call it one time, at the first). In the car the game's own horn is right |
+| `rope()`, lightning into the bulb | `T.ears.lit()` [`tone(2600…)`]; the thunder comes from `strike` with `to` |
+| end of `rope()`, every frame | `T.ears.update(dt, { vx: T.vx, win: T.winK, ember: T.ember, dark: S.dark })`: creaking by how she swings, Mirel's room through the pane, the wire |
+| leaving the rope | `T.ears.end()` |
+
+## Bulb and light: `tower.js`
+
+`T.lamp = X.lamp(S.sound); T.tune = X.tune(S.sound.M)` in `lampIn`.
+
+| where | line |
+|---|---|
+| `lamp()`, `T.hands = "old"` / put down | `T.lamp.old()` [the four `tone`s] / `T.lamp.down()` [`noise(0.12…)`] |
+| `seat()` | `T.lamp.seat()` |
+| `wrestle()`, `s.depth` gets to 1 | `T.lamp.pushed()` |
+| `wrestle()`, it turns | every frame `T.lamp.turning(dt, s.turn)` instead of the `s.sq` tones |
+| `wrestle()`, a wrong try (`s.sq < 0`) | `T.lamp.wrong()` |
+| `wrestle()`, `s.turn >= 1` | `T.lamp.click()`. Please nothing else in that half second: the storm holds its breath for it |
+| `lamp()`, `T.hum = 1` | `T.lamp.lit()` [both `tone`s] |
+| `roundIn()` | `T.lamp.first()` instead of `noise` and `tone(70…)`: 3.4 s with hardly a sound in them, then the storm comes back behind the glass |
+| `round()`, every frame | `T.lamp.round(dt, T.om)` instead of the creaks: slower push, deeper and quieter |
+| `round()`, a window lights up | `T.tune.window()` instead of the two `tone(NOTES…)` |
+| `round()`, `T.end = 1` | `T.tune.her()` |
+| `round()`, `T.end = 2` | `T.lamp.motor()` [both `tone`s, `noise(0.8…)`] |
+| `round()`, `V.on = 1` | `T.lamp.van()` |
+| on the ground again | `S.sound.at("ground"); T.lamp.below()`: up there it goes round, and somebody's worn-down cog goes long, short, short |
+
+## The afternoon: `day.js`, `rows.js`
+
+`D.ears = X.day()`; the regular music off while it lasts (`A.duckMusic(0)`, back at the end), because now there's a radio in the car.
+
+| where | line |
+|---|---|
+| black picture, 2.3 s | `D.ears.update(18)` every frame and `D.ears.radio(1)` after 0.8 s: tires first, then the radio |
+| every frame | `D.ears.update(car.speed, near, side)`: `near` 0…1 how close the washing is, `side` −1…1 |
+| `rows.js › ring(c)` | `D.ears.coin(c.i, c.v)`; the whole row: `D.ears.row()` |
+| `ring` / answered / `hangup` | `D.ears.ring()` / `D.ears.talk()` / `D.ears.hangup()` (the radio goes down and comes back by itself) |
+| the end | `D.ears.stop()` |
+
+## At home (1.2 to 1.4, `ci/five-home`)
+
+`const E = X.home()`, every frame `E.update(dt)`, at the end `E.stop()`.
+
+| where | line |
+|---|---|
+| Bubbe's dish | `E.at("dish")`, `E.foil()` each time the foil is touched |
+| Lulu's room | `E.at("room")`: rain on the pane, a clock, now and then thunder a long way off; `E.window(k)` as it opens |
+| the phone in the dark | `const r = E.ring()`, picked up: `r && r.end(); E.line(true)` (Bubbe's kitchen behind Bubbe), hung up: `E.line(false)` |
+| the stairs | `E.at("stairs")`, one `E.stair(n)` a step, counted from 1. The third one creaks; `E.stair(3, true)` = she steps over it and it doesn't |
+| the kitchen | stay on `stairs`; `E.slippers()` for a step in socks |
+| out | `E.door()`, then `E.at("street")` |
+| the garage | `E.at("garage")`, `E.umbrella(true)` while it's over the crate, `E.slide()` as it goes onto the trunk, `E.strap()` twice, `E.carDoor()` |
+
+The scenes don't call these themselves: they say `cue("dish.brake")` and `ears.js` knows the rest (table `IS`). What the later ones are:
+
+| cue | what's heard |
+|---|---|
+| `dish.street` | nothing to do, the bed belongs to the place `"dish"`: air, leaves, a sprinkler three lawns down |
+| `dish.brake` `dish.coin` (0…8) `dish.give` `dish.tug` `dish.door` `dish.earring` | she has stopped: a last bit of gravel and the hand brake; the same rising coins as in 1.1; glass into two hands; a tea towel pulled tight; Bubbe's door in a hurry; a pearl, almost nothing |
+| `home.light` | the **lighthouse** going over her ceiling, 2.3 s: a breath, no switch |
+| `home.nolight` | the third time it **doesn't** come: rain and house step back for 2.2 s and leave the clock |
+| `home.doorshut` `home.carkey` (metres) `home.beams` | the front door falls shut; the key in her hand and the car answering from over there, twice, no beep; one relay |
+| `garage.lift` `garage.shuffle` `garage.setdown` `garage.trunk` | the big box with the glass in it: up, a hand's width over concrete, down; and it comes to lie on the trunk and the car goes down on its springs (there's no lid) |
+| `kitchen.*` | the first of them turns the place into `"kitchen"`: fridge a little nearer, clock, rain far off. `stove` is knob, sparks and a small flame that burns on until the scene ends (or `E.stove(false)`). `spoon` has four takes |
+| `doors.*` (2.4) | the place `"block"`, fetched on its own: `fetchHome("block")` in `need`, then `const snd = ears("block")`, `snd.update({ t })` every frame, `snd.stop()` at the end. The bed is noon after the rain: birds, one gutter still dripping. `doors.knock` is **one** knuckle and `doors.rub` **one** stroke, as the scene calls them; `doors.curtain` gets 0 (beside her) to 1 (the corner); the pipe complains until `doors.hold` |
+| `second.*` (2.5) | street and bed of `"dish"`; its own six files are the place `"second"`, fetched on top of `"home"`: `fetchHome("second")` in `need`. `second.window` starts with the slide and lands 0.33 s later; `second.blind` is 0.75 s and ends on the sill; `second.hush` lets the street hold its breath (a trace of it stays) under the car's small engine and its valves, until the scene's `stop()` |
+
+## East 8th Street (2.1, `eighth.js`)
+
+They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enough. `lot.window` 0.6 s, from the left; `lot.torch` (true on, false off: two clicks that aren't quite the same); `lot.knob` only a sleeve, hardly there, 0.9 s, fullest in the middle; `lot.step` (`"mirel"` or `"lulu"`, pan, how near 0 to 1), one step each, three takes a pair; the foot lands 0.12 s after the call.
+
+## The street in the puddle (2.3, `puddle.js`)
+
+`fetchHome("puddle")` in `need`; `const snd = ears("puddle")`, every frame `snd.update({ t, k, wet })` (k: how fast, 0 to 1; wet: how much water is under the wheels, 0 to 1), at the end `snd.stop()`. Tires, water and beds are in there. Places: `"puddle"` today and wet, `"old"` 1962, `"dry"` today with birds; `tip` and `back` change them by themselves.
+
+| cue | what's heard |
+|---|---|
+| (bed) `"puddle"` | drains and a drip; every 6 to 13 s a pigeon or a bus far off, once a shutter going up |
+| (bed) `"old"` | a sidewalk full of shoes, a radio in a window (our own band from 1.1, small and dull, wandering past); every 3 to 7 s a ball on a wall or a bicycle bell. **No voices**: no file of ours has any |
+| `puddle.splash` (k, pan) | four takes, never closer than 0.28 s, so it may be called for each wheel |
+| `puddle.high` (pan) | the slow one; the last drop falls after 3.5 s |
+| `puddle.lift` `puddle.steps` `puddle.down` (k) | the bakery. `steps` when it sets off (a = 0.9 in `moving`): eight wobbles, 0.349 s apart, where the picture has them. `down` 0.7 for the laundry is a bit higher |
+| `puddle.bell` `puddle.trolley` | ding, ding, under water; and it passes under the seat, loudest after 2.6 s of 5.4 |
+| `puddle.tip` `puddle.back` | 2.8 s. The street goes dull, water over the ears, a few bubbles; at 1.4 the streets change and the other one comes up clear |
+| `puddle.tram` (pan) `puddle.skates` (pan) | the trolley above ground, 4.4 s, passes after 2; roller skates, 2.8 s, pass after 1.35 |
+| `puddle.horn` | Mirel on Lulu's own two notes: long, short, short (1.45 s) |
+| `puddle.answer` (0 to 5, pan, metres) | small, truck, hoarse, brand-new, lonely (1.1 s later, and not loud), bus. The way it has to come is in it: metres / 340 |
+| `puddle.van` (pan, metres) `puddle.vanoff` | it stands there with its motor on; it turns and leaves, 6 s |
+
+## Here you can always park (2.6, `parking.js`)
+
+`fetchHome("park")` in `need`; `const snd = ears("parkway")`, every frame `snd.update({ t, v, row, still })`, at the end `snd.stop()`. The bed is old trees at noon and a town gone to lunch. **There's no bird in it**: there is only the one.
+
+| cue | what's heard |
+|---|---|
+| `park.toot` (pan) `park.answer` | long, short, short at 0.25, 1.25 and 1.62 s after the cue, as the hand goes down: the dented car, one of its notes too low; and Lulu's own horn |
+| `park.turn` (seconds forward, `k.d1`; without it 1) | 0.12 s after the forward part the 2.7 s back into the spot: rubber leaning on the road, and all of it at rest at once |
+| `park.kerb` `park.still` | the tire touches; the motor shakes once and is off after 0.4 s, and the trees go down by half |
+| `park.bird` | a cardinal, near, 2.5 s |
+
+## The bench (chapter 3, `bench.js` and `late.js`)
+
+`fetchHome("bench")` and `fetchHome("late")` in their `need`, on top of `"park"`; both use `ears("parkway")`. No music, and nothing for the title. Nothing in here rings, and nothing is louder than the rain.
+
+| cue, by day | what's heard |
+|---|---|
+| `bench.steps` | seven steps in flat shoes, each a little nearer, 3.5 s |
+| `bench.belt` | the belt runs, and it's in at 1.08 s, when the hand pushes |
+| `bench.bag` `bench.sit` | leather off the bench and onto a lap, 1.4 s; slats that take somebody small |
+| `bench.door` `bench.off` | the car door; the car takes itself up once and is down the row, 6 s |
+
+**The rain at night has no names.** `update({ t, v, row, still, rain: 1 })` is enough: cloth overhead until she drives; after 1 to 4 m of driving the open car (drops on the hood, wipers, wet tires that go with `v`, on the Parkway the trees too); with `still` 1 the bench under its trees, and the lamp, very low; with `still` 0 again the car.
+
+| cue, at night | what's heard |
+|---|---|
+| `late.cardoor` `late.getout` | the car door |
+| `late.rain` | nothing of its own (see above) |
+| `late.pat` | two soft ones, at 0.37 and 1.12 s, as the hand comes down |
+| `late.coat` | carried for 2 s, then it comes down round her, the hem last: 3.4 s |
+| `late.foil` | two little pulls, 1.3 s |
+| `late.brush` | four strokes, one every 0.62 s |
+| `late.clasp` | a sleeve, round and round, 0.7 s each like the hand; 17 s, the last four going away. `cue("late.clasp", null, false)` ends it earlier |
+| `late.frontdoor` `late.backdoor` | a car door opens, one in front, one behind |
+| `late.belt` | the door shuts softly, and the belt is in at 1.3 s |
+
+## The road, by day (3.2 to 3.6, `drive.js`)
+
+`fetchHome("park")` and `fetchHome("drive")`; `ears("drive")`, every frame `update({ t, v, row, still })`, and if you know it `truck` (how many metres away Getz is), `truckPan` (−1…1), `truckV` (m/s). Without them he drives off by himself. No voices, no music but the accordion.
+
+| cue | what one hears |
+|---|---|
+| `drive.lights` (pan) | a parked car's lamps, the starter, it ticks over; at 3.0 s it pulls out |
+| `drive.fits` | the motor's last shake, 0.4 s, a hand brake in it, then for half a second nothing, not even the trees; they come back when she drives |
+| `drive.coin` (i, midi) | a finger on foil and a small round bell on that note, an octave up |
+| `drive.sheets` (pan) | wet washing, once |
+| `drive.bite` | foil, teeth |
+| `drive.truck` `.beep` `.pothole` `.cough` (pan) | an old one, not running on all of them, as near as it is · twice, short, not angry · both axles, everything on the shelves, the back door, and gold pattering on the road · three coughs, a shudder, steam |
+| `drive.box` `.tower` `.seat` | a carton on the back seat · the cake, very slowly · somebody with an accordion gets in |
+| `drive.timer` (false: off) `drive.ring` | wound up, 1.7 s, then ticking, quietly, until it has rung: 2 s |
+| `drive.lean` (k) | call it every frame if you like. It creaks every 2.2 s, at the very end every 0.8 |
+| `drive.accordion` (midi, an octave up as you send it; seconds) | real reeds, each note recorded, so nothing gets shrill when she's fast. One call a note, in the order of the tune; the bass and the chords play themselves in between |
+| `drive.answer` `drive.bus` (pan) | two notes and a lower one, short, long · the air lets go and it's off, 8 s |
+| `drive.kitchen` | a steel door hits the wall; behind it a fan and plates, until the scene ends. The timer stops |
+| `drive.flash` | a shutter |
+
+## The band (chapter 3, `band.js`)
+
+`fetchHome("ring")` a scene ahead (3 MB, and 1 MB of people; about 44 MB unpacked at most, 10 of them the people, only what plays and what comes next. `b.start()` lets go of every other scene's sounds, and a while after `b.stop()` nothing is left of these). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
+
+One beat is 0.45 s, a bar 1.8 s, a part 8 bars. A, A again with the clarinet going its own way, B, B, and the verse C (12 bars, 21.6 s), which `b.verse = false` leaves out.
+
+| word | what it does |
+|---|---|
+| `b.hands(n)` | 1 floor and claps · 2 accordion, chords · 3 accordion, the tune · 5 clarinet · 8 fiddle · 12 bass, piano, a small snare · 50 drum · 100 brass · 200 the clarinet at the very top, a second trumpet · 400 everybody's hands, tambourine, cymbals. In on the next beat, from fifty on with the next bar |
+| `b.beat()` `b.next(n)` | beats since the first "one", with fractions, also without sound and unhurt by a pause; seconds until the next multiple of `n` beats |
+| `b.at("hall" \| "street" \\| "boards" \| "roof")` | a big room · walls close by that answer · up the planks: forty pairs of feet on hollow wood join in · open air, little low end, an answer from across the town |
+| `b.lift()` | one bar of nothing but clapping, from the next bar line, and then all of it. `{ in }` |
+| `b.men(k, pan)` `b.away(k)` | how near the men are and on which side; how far away it all is |
+| `b.finish()` | the ending, from the next four-bar line. `{ in, home, last, quiet }` in seconds. Then `b.over`, and nothing |
+| `b.stop()` | when the scene is thrown away |
+
+**The people come with it** (`sound.js › wedding()`; nobody has to call them): the hall is full of talk before the first note and quieter with every hand that joins; outside it's the street; somebody laughs, a child, a whistle; from six hands on they shout "hey!" where the tune holds its breath, and once more when `lift()` lets everything back in. With the last chord all of that is gone. On weak machines (`ctx.gfx.tier === "low"`) three layers stay away or leave early: `high`, the chords from 100 hands on, the floor from 400.
+
+What happens once is a cue, `hear("ring.…")`, as long as there's a band:
+
+| cue | what one hears |
+|---|---|
+| `ring.hand` (how-manieth, in how many seconds) | a palm on a palm, a little brighter each time; every eighth somebody is pleased |
+| `ring.hop` (on the beat?) | her two feet. On the beat it runs away from her to the very last one: 0.9 s |
+| `ring.stamp` (how hard) | all of them at once; at 1 with a cheer on top |
+| `ring.whirl` `ring.cheer` (how near 0…1, pan) | the line winds itself up; a cheer |
+| `ring.doors` `ring.chair` (which, pan) `ring.sheet` | both wings, the push bar and the wood · chairs out of the way · wet washing in the face, and one is through |
+| `ring.horns` (pan) | one car, short, in one of the tune's own chords |
+| `ring.bus` (pan) `ring.train` | a bus that can't go on, and everybody in it finds it funny · the train over the avenue, 9 s |
+| `ring.confetti` (pan) `ring.flash` | paper out of a tube, and how it comes down · a shutter |
+| `ring.cake` `ring.bag` | something heavy and soft on a table · a net of chocolate coins changes hands |
+| `ring.night` | after the last chord: a few pairs of hands, 5 s, and from 3.4 s on good night, good night, further and further off |
+
+While somebody speaks the band goes down by half. The notes for anybody else who plays the tune: `tune.js`. To hear it: `listen-band.js`.
+
+## Mirel's tune
+
+Long, short, short, six times, and a long one. It begins and ends on A flat, the lower of the horn's two notes. It's there once, when the windows of Midwood light up: each window its bit. Slower light, slower tune; quicker than one can hear it doesn't go. The notes are `X.TUNE` (MIDI, length), if somebody wants to hum it later: then it's already known.
+
+## Making them again
+
+`CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. A minute of the whole chapter as one file: `node listen.js out.mp3`.
