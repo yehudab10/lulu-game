@@ -42,6 +42,12 @@ export class Guest extends Haired {
     }
     /** which of the faces her file has (guests.py: 0 narrow, 1 round, 2 sixty); the head and the hair go a little with it */
     looks(n) { this.faceMesh.geometry = this.faces[n]; this.B.head.scale.fromArray(HEADS[n]); return this; }
+    /** For dark skin. `skin` colours her skin and nothing else, so her lips stayed as bright as on the palest of them and her cheeks turned into two red spots: lips("#9a5b4b") gives her lips (and a tongue) of her own, and cheeks that are only a little warmer than the rest */
+    lips(c, warm = 0.25) {
+        const g = this.faceMesh.geometry, q = new THREE.BufferGeometry(), K = g.attributes.color, k = K.clone(), st = g.attributes.stuff, L = new THREE.Color(c); Object.assign(q.attributes, g.attributes); q.index = g.index; q.morphAttributes = g.morphAttributes; q.morphTargetsRelative = g.morphTargetsRelative; q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; q.groups = g.groups;
+        for (let i = 0; i < K.count; i++) { const kind = Math.round(st.getY(i)), r = K.getX(i), y = K.getY(i), b = K.getZ(i); if (kind === 6 && y < r * 0.5) { const f = Math.min(1, 0.25 + r); k.setXYZ(i, L.r * f, L.g * f, L.b * f); } else if (kind === 0 && r > 0.2 && y < r * 0.5) k.setXYZ(i, r * 0.62, r * 0.24, r * 0.20); else if (kind === 10 && y < r * 0.52) k.setXYZ(i, Math.min(1, r * 1.06), r * 0.62 + (y - r * 0.62) * warm, r * 0.41 + (b - r * 0.41) * warm); }
+        q.setAttribute("color", k); this.faceMesh.geometry = q; return this;
+    }
     after(dt, o) {
         if (this.locks) super.after(dt, o); const O = this.obj, s = this.sk_ || (this.sk_ = { y: O.rotation.y, h: O.position.y, a: 0, va: 0, f: 0, vf: 0 }); if (dt > 0) { let r = O.rotation.y - s.y; r = clamp(Math.atan2(sin(r), Math.cos(r)) / dt, -6, 6); const v = clamp((O.position.y - s.h) / dt, -2.5, 2.5), c = (this.ph || 0) * PI * 2, w = this.w || 0, D = this.def.swing || 1, n = Math.max(1, Math.ceil(dt * 60)), h = dt / n, ta = (-r * 0.035 + 0.075 * sin(c) * w) * D, tf = (Math.abs(r) * 0.040 + Math.max(0, -v) * 0.16 + 0.05 * w) * D; for (let i = 0; i < n; i++) { s.va += ((ta - s.a) * 120 - s.va * 9) * h; s.a += s.va * h; s.vf += ((tf - s.f) * 120 - s.vf * 11) * h; s.f += s.vf * h; } } s.y = O.rotation.y; s.h = O.position.y;
         if (this.sitting) return; const f = clamp(s.f, 0, 0.42), a = clamp(s.a, -0.3, 0.3); for (const [n, g] of [["skF1", -1], ["skB1", 1]]) this.B[n].quaternion.multiply(Q.setFromEuler(E.set(g * f, 0, a)));

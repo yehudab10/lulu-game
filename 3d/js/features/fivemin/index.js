@@ -12,8 +12,8 @@ import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
 import { wanted, start } from "./try.js";
 borrow();
-const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js") };      // (a chapter comes when she gets there)
-let OPEN = 5;      // (the last chapter there is)
+const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js") };      // (a chapter comes when she gets there)
+let OPEN = 6;      // (the last chapter there is)
 const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
 const chapter = async n => { if (!CH[n]) { const m = await LATER[n](); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
 let run = null;
@@ -54,7 +54,7 @@ const ended = () => S.done.length > 0 && !(S.ch > 1 || S.ch > 0 && !!S.beat);
 function page() {
     H.hideScreen(); const on_ = S.ch > 1 || S.ch > 0 && !!S.beat, B = [];
     if (on_) B.push({ label: "Go on", action: () => play() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? play() : page())); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: on_ ? "alt" : "", action: () => { again(); play(); } }); B.push({ label: "Back to the game", cls: "ghost", action: door });
-    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${ended() ? '<p class="sm-s">That\'s as far as it goes for now. When there\'s more, it goes on from here.</p>' : ""}`, B, { cls: "sm-title" });
+    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${ended() ? `<p class="sm-s">${S.done.includes(6) ? "That was season one." : "That's as far as it goes for now."} When there's more, it goes on from here.</p>` : ""}`, B, { cls: "sm-title" });
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });

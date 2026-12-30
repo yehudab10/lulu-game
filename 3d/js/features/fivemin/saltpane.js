@@ -23,7 +23,9 @@ vec3 white(vec4 s){vec3 a=mix(vec3(.30,.34,.40),vec3(.60,.63,.68),s.y),b=mix(vec
     const mk = i => {
         const u = { ...S.U, uMask: { value: maps[i].t }, uSeed: seed[i], uHalf: half, uView: view, uHas: { value: i ? 0 : 1 } }, geo = new THREE.CylinderGeometry(R, R, 3.55, 24, 1, true, PI - EDGE, EDGE * 2);
         const inn = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, defines: { OCT: low ? 2 : 4 }, vertexShader: V, fragmentShader: `${HEAD}uniform sampler2D uView;uniform float uHas;
-void main(){vec4 s=salt();vec2 uv=vP/uHalf*.5+.5;vec3 w=white(s);vec3 veil=textureLod(uView,uv,${low ? "4." : "5."}).rgb;w=mix(w,w*.62+veil*.42,uHas*.7);
+void main(){vec4 s=salt();
+// (what lies behind it is only as wide as what one sees when the lens stands still: past that, while the panes change, nobody has wiped)
+vec2 uv=vP/uHalf*.5+.5,past=abs(vP)/uHalf;s.x*=1.-smoothstep(1.02,1.16,max(past.x,past.y)+(s.y-.6)*.12);uv=1.-abs(1.-abs(uv));vec3 w=white(s);vec3 veil=textureLod(uView,uv,${low ? "4." : "5."}).rgb;w=mix(w,w*.62+veil*.42,uHas*.7);
 // (wet for a moment after the rag: it swims, then it dries clear)
 vec2 sw=(vec2(vn(vP*38.),vn(vP*31.+9.))-.5)*0.010*s.w;vec3 v=textureLod(uView,uv+sw,s.w*1.6).rgb;v=v*(1.-.05*s.w)+vec3(.020,.022,.024)+vec3(.05,.046,.042)*smoothstep(.18,.0,abs(vP.x*.8+vP.y-.35))*uDay;gl_FragColor=vec4(mix(w,v,s.x*uHas),1.);${END}}` }));
         const out = i ? null : new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, transparent: true, depthWrite: false, defines: { OCT: low ? 2 : 4 }, vertexShader: V, fragmentShader: `${HEAD}void main(){vec4 s=salt();gl_FragColor=vec4(white(s),(1.-s.x)*clamp(.66+s.y*.4,0.,.98)+.035);${END}}` }));
