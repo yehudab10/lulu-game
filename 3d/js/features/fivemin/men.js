@@ -24,7 +24,7 @@ class Man extends Guest {
 // ───────────── GETZ ─────────────
 const G0 = { spine: [0.02, 0, 0], chest: [0.05, 0, 0], neck: [0.02, 0, 0], head: [-0.05, 0, 0], fL: [0.090, 0, 0.030, 0.26, 0], fR: [-0.090, 0, -0.010, -0.28, 0] }, GS = both((s, g) => ({ h: [g * 0.318, 0.850, 0.070], e: [g * 0.8, 0, -1], g: 0.35, free: true })), puff = (S, t, a = 1) => { const b = sin(t * 5.6); S.chest[0] -= 0.030 * b * a; S.head[0] += 0.024 * b * a; for (const s of "LR") S[s].h[1] += 0.006 * b * a; };
 const GETZ = {
-    name: "Getz", still: "stand", seat: "stand", mood: "rush", eager: 1.6, swing: 0.4, step: { ...STEP, stride: 0.56, lift: 0.035, roll: 0.060, sway: 0.026, wide: 0.076, out: 0.28 },
+    name: "Getz", style: { a: "#2f8a4c", b: "#7cc07a" }, still: "stand", seat: "stand", mood: "rush", eager: 1.6, swing: 0.4, step: { ...STEP, stride: 0.56, lift: 0.035, roll: 0.060, sway: 0.026, wide: 0.076, out: 0.28 },
     moods: { rush: { wide: 0.35, sad: 0.55, browL: 0.45, browR: 0.45, open: 0.10, head: [-0.02, 0, 0.02] }, glad: { smile: 0.9, sad: 0.25, browL: 0.6, browR: 0.6, squint: 0.2, head: [-0.05, 0, 0.05] }, careful: { mad: 0.25, squint: 0.35, press: 0.6, oo: 0.15, head: [0.02, 0, 0] } },
     poses: {
         stand: { ...G0, ...GS, live(S, t) { puff(S, t); } }, walk: { ...G0, ...GS },
