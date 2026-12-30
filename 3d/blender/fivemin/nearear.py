@@ -5,8 +5,8 @@ Both hands end at the wrist: they sit on her arm, where her small hand is otherw
 from folk import *
 import bubbe as bub
 from bubbe import SKIN, GREY, HC, J
-THINGS = ("nearear", "nearhand"); FAR = .14; SOFT = 3; TOGETHER = ("Side", "Ear")
-H = .042; A = math.radians(41); LEAN = math.radians(11); Y = np.array([0, 1., 0])
+THINGS = ("nearear", "nearhand"); FAR = .14; SOFT = 6; TOGETHER = ("Side", "Ear")
+H = .042; A = math.radians(34); LEAN = math.radians(11); Y = np.array([0, 1., 0])
 F0, W = np.array([-math.sin(A), 0, math.cos(A)]), np.array([math.cos(A), 0, math.sin(A)]); U, F = Y * math.cos(LEAN) - F0 * math.sin(LEAN), F0 * math.cos(LEAN) + Y * math.sin(LEAN)          # (toward her face, up, out of the ear)
 def smin(a, b, k): h = np.clip(.5 + .5 * (a - b) / k, 0, 1); return a * (1 - h) + b * h - k * h * (1 - h)
 def smax(a, b, k): return -smin(-a, -b, k)
@@ -41,38 +41,44 @@ def onto(p):          # (the skin nearest to p)
     p = np.asarray(p, float)[None]
     for _ in range(30): p = p - SKULL.n(p) * SKULL.d(p)[:, None]
     return p[0]
-O = onto(HC + [.186, -.022, .016]) - F * .30 * H + W * .22 * H
+O = onto(HC + [.186, -.022, .016]) - F * .30 * H + W * .20 * H
 loc = lambda p: np.stack([(p - O) @ F, (p - O) @ U, (p - O) @ W], -1) / H
 out_ = lambda f, u, w: O + (F * f + U * u + W * w) * H
-LOBE = np.array([.03, -.80, .07])
-RIM = bend([(.16, .00, .10), (.40, .14, .15), (.50, .46, .15), (.36, .82, .12), (.04, .99, .11), (-.32, .90, .11), (-.57, .58, .12), (-.64, .18, .13), (-.56, -.20, .12), (-.38, -.52, .08), (-.20, -.76, .04)], 22)
-RIMR = np.interp(np.linspace(0, 1, 22), [0, .1, .3, .55, .8, 1], [.050, .080, .100, .092, .078, .060])
-ANTI = bend([(.12, -.46, .10), (-.12, -.40, .15), (-.30, -.14, .17), (-.33, .18, .16), (-.27, .44, .13), (-.16, .66, .07)], 11); FORK = [(-.30, .30, .14), (-.06, .42, .11), (.20, .44, .06)]
+TW = math.radians(14); F1, W1 = nrm(F0 * math.cos(TW) - W * math.sin(TW)), nrm(W * math.cos(TW) + F0 * math.sin(TW))          # (the lobe hangs free: it's turned out a little more than the rest)
+LOBE = np.array([.05, -.90, .12]); LO = out_(*LOBE); HANG = LO - Y * .05 * H          # (HANG: where the earring sits)
+RIM = bend([(.02, -.10, -.05), (.32, .04, .09), (.51, .42, .15), (.43, .78, .11), (.13, 1.0, .07), (-.26, .95, .04), (-.55, .66, .05), (-.66, .24, .07), (-.61, -.18, .09), (-.47, -.52, .10), (-.27, -.80, .11)], 26)
+RIMR = np.interp(np.linspace(0, 1, 26), [0, .1, .25, .5, .75, .9, 1], [.030, .085, .124, .134, .126, .125, .13])
+ANTI = bend([(.17, -.43, .07), (-.06, -.41, .10), (-.28, -.18, .14), (-.33, .14, .15), (-.27, .42, .10), (-.12, .64, .04)], 13); FORK = bend([(-.30, .30, .12), (-.06, .42, .09), (.22, .46, .05)], 7)
+def egg(q, c, r): q = q - np.asarray(c); r = np.asarray(r); a, b = np.linalg.norm(q / r, axis=-1), np.linalg.norm(q / r ** 2, axis=-1); return a * (a - 1) / np.maximum(b, 1e-9)
+def lobe_(p): return np.stack([(p - LO) @ F1, (p - LO) @ Y, (p - LO) @ W1], -1) / H
 def ear(p):
-    q = loc(p); E = lambda c, r: (lambda a, b: a * (a - 1) / np.maximum(b, 1e-9))(np.linalg.norm((q - c) / r, axis=-1), np.linalg.norm((q - c) / np.asarray(r) ** 2, axis=-1))
-    d = smin(E((-.07, .22, .035), (.55, .74, .085)), E((-.08, -.42, .00), (.40, .46, .085)), .12)          # (the leaf of it)
-    d = smax(d, -E((.09, -.03, .30), (.33, .37, .34)), .07)          # (the bowl)
-    d = smin(d, smax(E((.05, .02, -.12), (.44, .48, .40)), -E((.09, -.03, .30), (.33, .37, .37)), .06), .08)          # (and what's behind it)
-    d = smin(d, rod(RIM, RIMR, 34)(q), .055); d = smin(d, rod(ANTI, np.interp(np.linspace(0, 1, 11), [0, .2, .5, .8, 1], [.055, .085, .095, .080, .035]))(q), .10); d = smin(d, rod(FORK, [.07, .055, .02], 7)(q), .08)
-    d = smin(d, E((.40, -.16, .13), (.095, .17, .10)), .08)          # (the little gate in front)
-    d = smin(d, E(LOBE, (.30, .30, .15)), .14); return d * H
+    """an old ear, all of one piece: a full rim that runs into a long soft lobe, and behind it the back of it, closed, down to her head"""
+    q = loc(p); E = lambda c, r: egg(q, c, r)
+    d = smin(E((-.09, .22, .00), (.60, .80, .13)), E((-.08, -.42, .04), (.46, .50, .13)), .14)          # (the leaf of it)
+    d = smin(d, E((-.06, .16, -.22), (.52, .70, .34)), .16)          # (the back of it)
+    d = smin(d, E((.36, .10, -.16), (.17, .52, .24)), .14)          # (where it grows out of her cheek)
+    d = smax(d, -E((.10, -.05, .29), (.33, .36, .36)), .10)          # (the bowl)
+    d = smin(d, rod(RIM, RIMR, 52)(q), .10); d = smin(d, rod(ANTI, np.interp(np.linspace(0, 1, 13), [0, .2, .5, .8, 1], [.075, .105, .115, .095, .050]))(q), .13); d = smin(d, rod(FORK, np.linspace(.08, .03, 7), 9)(q), .10)
+    d = smin(d, E((.41, -.17, .11), (.115, .20, .125)), .12)          # (the little gate in front)
+    d = smin(d, E((-.28, -.46, .08), (.26, .26, .13)), .18)          # (no step between the rim and the lobe)
+    l = lobe_(p); return smin(d, egg(l, (0, 0, 0), (.37, .43, .165)), .20) * H
 def skin(p, up=0.): return smin(SKULL.d(p) - up, ear(p), .30 * H)
 PEACH = SKIN * [1.0, .90, .86]
 def tint(p, n):
-    k = bub.paint(p - HC, n); q = loc(p); near = S(.22, .0, ear(p) / H); k = k * (1 - near[:, None]) + PEACH * near[:, None]
+    k = bub.paint(p - HC, n); q = loc(p); near = S(.26, .0, ear(p) / H); k = k * (1 - near[:, None]) + PEACH * near[:, None]
     deep = np.exp(-(((q[:, 0] - .24) / .17) ** 2 + ((q[:, 1] + .06) / .20) ** 2)) * S(.16, -.02, q[:, 2]) * near; k = k * (1 - deep[:, None] * [.50, .62, .64])          # (where it goes in)
-    lob = np.exp(-(((q[:, 0] - LOBE[0]) / .34) ** 2 + ((q[:, 1] - LOBE[1]) / .30) ** 2)) * near; k = k * (1 + lob[:, None] * [.03, .03, .025])          # (soft and a little lighter: nothing's sore here)
-    line = np.exp(-((q[:, 0] - (-.02 - .42 * (q[:, 1] + .62))) / .022) ** 2) * S(-.52, -.60, q[:, 1]) * S(-.98, -.86, q[:, 1]) * S(0, .10, q[:, 2]) * near; k = k * (1 - .16 * line[:, None])          # (the fold old lobes have)
+    l = lobe_(p); lob = np.exp(-((l[:, 0] / .36) ** 2 + (l[:, 1] / .40) ** 2)) * near; k = k * (1 + lob[:, None] * [.035, .02, .01])          # (soft and a little lighter: nothing's sore here)
+    line = np.exp(-((l[:, 0] - (-.04 + .50 * l[:, 1])) / .045) ** 2) * S(.42, .28, l[:, 1]) * S(-.30, -.12, l[:, 1]) * S(0, .08, l[:, 2]) * near; k = k * (1 - .08 * line[:, None])          # (the fold old lobes have)
     for x, y, z, r in ((.120, 1.070, -.02, .0042), (.142, 1.085, .040, .0030), (.10, 1.035, -.045, .0034)): s = np.exp(-((p - onto((x, y, z))) ** 2).sum(1) / r ** 2); k = k * (1 - .13 * s[:, None] * [.8, 1, 1.1])
     return k
 def side_(m, e):
-    V, T, N = nets(SKULL.d, (.012, .925, -.165), (.215, 1.275, .205), .0082, keep=lambda v: (v[:, 1] < 1.262) & (v[:, 0] > .02) & ((v[:, 2] < .100) | (v[:, 1] < 1.016))); T = T[~(ear(V)[T].max(1) < -.004)]; V = V + N * .0007; m.add(V, T, tint, {}, "all", .8, N, kind=SKINNY)
-    lo, hi = [np.min([out_(a, b, c) for a in (-.95, .85) for b in (-1.35, 1.35) for c in (-.75, .45)], 0), np.max([out_(a, b, c) for a in (-.95, .85) for b in (-1.35, 1.35) for c in (-.75, .45)], 0)]
-    V, T, N = nets(lambda p: skin(p, .0011), lo, hi, .0024, keep=lambda v: ear(v) < .32 * H);     e.add(V, T, tint, {}, "all", .75, N, kind=SKINNY)
+    V, T, N = nets(SKULL.d, (.012, .925, -.165), (.215, 1.275, .205), .0082, keep=lambda v: (v[:, 1] < 1.262) & (v[:, 0] > .02) & ((v[:, 2] < .130) | (v[:, 1] < 1.016))); T = T[~(ear(V)[T].max(1) < -.004)]; V = V + N * .0007; m.add(V, T, tint, {}, "all", .8, N, kind=SKINNY)
+    lo, hi = [np.min([out_(a, b, c) for a in (-1.0, .90) for b in (-1.55, 1.40) for c in (-.80, .50)], 0), np.max([out_(a, b, c) for a in (-1.0, .90) for b in (-1.55, 1.40) for c in (-.80, .50)], 0)]
+    V, T, N = nets(lambda p: skin(p, .0011), lo, hi, .0019, keep=lambda v: ear(v) < .32 * H);     e.add(V, T, tint, {}, "all", .75, N, kind=SKINNY)
 
 # ───────────── her hair: combed back, tucked behind the ear ─────────────
 HO = HC + [0, .018, -.014]; R3 = np.array([.202, .198, .194]); TOP = nrm([0, .80, -.60])
-def low(b): b = np.abs(np.arctan2(np.sin(b), np.cos(b))); return np.radians(np.interp(np.degrees(b), [0, 30, 50, 62, 72, 86, 94, 100, 108, 180], [47, 44, 34, 20, 9, 6, -6, -30, -46, -55]))
+def low(b): b = np.abs(np.arctan2(np.sin(b), np.cos(b))); return np.radians(np.interp(np.degrees(b), [0, 30, 50, 62, 72, 86, 94, 100, 108, 180], [47, 43, 30, 14, 4, -2, -14, -34, -48, -55]))
 def comb(b, t, up=0., edge=None):
     """the hair at the angle b round her head, t: 0 at the bun … 1 at its edge"""
     b, t, up = np.broadcast_arrays(np.asarray(b, float), np.asarray(t, float), np.asarray(up, float)); e = low(b if edge is None else edge); q = np.stack([np.cos(e) * np.sin(b), np.sin(e), np.cos(e) * np.cos(b)], -1); d = nrm(TOP * (1 - t)[..., None] + q * t[..., None]); k = np.interp(t, [0, .3, .6, .8, .9, 1], [1, 1.01, 1.03, 1.02, .985, .935]); w = 1 + .016 * np.cos(b * 6 + 1.) * S(.1, .7, t) * S(1., .8, t); return HO + R3 * (k * w)[..., None] * d + d * up[..., None]
@@ -84,12 +90,13 @@ def hair(m):
         r = lambda k: h01(j, k); long = j < 68; t0, t1 = (1.004 - .02 * r(1), .30 + .25 * r(2)) if long else (.80 - .2 * r(1), .10 + .1 * r(2)); n = 10; q = np.linspace(0, 1, n) ** 1.25; t = t0 + (t1 - t0) * q; sway = np.radians(3.2 * (r(3) - .5) * np.sin(q * 3.1) + 2.2 * (r(4) - .5) * np.sin(q * 7 + r(5) * 6)); P = comb(b + sway, t, .0010 + .0022 * r(6) * np.sin(q * math.pi), np.full(n, b)); wd = np.interp(q, [0, .08, .3, .8, 1], [.0012, .0034, .0058, .0062, .0010]) * (.75 + .6 * r(7)); th = np.minimum(wd, .0028) * (.8 + .5 * r(8)); g = .96 + .26 * r(9)
         V, T = [], []; n_ = nrm(P - HO); d_ = nrm(np.gradient(P, axis=0)); x_ = np.cross(d_, n_); a = np.array([-1.45, -.5, .5, 1.45]); ring = [[P[k] + x_[k] * math.sin(z) * wd[k] + n_[k] * (math.cos(z) * th[k] - .0008) for z in a] for k in range(n)]; V, T = fix(*grid(ring, False), HO); s = np.tile(np.sin(a) * .0065, n) + j * .173
         m.add(V, T, lambda v, nn, g=g: GREY * g * (.80 + .26 * S(-.3, .8, nn[:, 1]))[:, None], {}, "hair", .8, kind=HAIR, s=lambda v, s=s: s)
-    def thin(P, r0, r1, c=1.05, sides=3): V, T = tube(P, np.linspace(r0, r1, len(P)), sides); m.add(V, T, GREY * c, {}, "hair", .0, kind=HAIR, s=lambda v: v[:, 0] * 2)
+    def thin(P, r0, r1, c=1.05, sides=3): V, T = tube(P, np.linspace(r0, r1, len(P)) if np.ndim(r1) == 0 else r1, sides); m.add(V, T, GREY * c, {}, "hair", .0, nrm(V - HO), kind=HAIR, s=lambda v: v[:, 0] * 2)
     for j in range(46):          # (short ones that never stay where they're put)
-        r = lambda k: h01(j, k + 20); b = np.radians(42 + 128 * r(1)); p = comb(b, .985, .001); n_ = nrm(p - HO); dn = nrm(-Y * (.5 + .4 * r(2)) + n_ * (.25 + .5 * r(3)) + np.array([0, 0, 1 if b < 1.4 else -1]) * (.2 + .5 * r(4))); L = .008 + .016 * r(5); c = nrm(np.cross(n_, Y)) * (r(6) - .5); thin(bend([p - n_ * .001, p + dn * L * .5 + c * L * .10, p + dn * L + c * L * .55 - n_ * L * .18], 6), .00042, .00012)
-    W0 = np.array([(.171, 1.218, .074), (.190, 1.176, .082), (.183, 1.140, .092), (.187, 1.116, .087), (.186, 1.108, .076)])          # (the curl in front of her ear)
-    for j in range(6):
-        r = lambda k: h01(j, k + 50); o = np.array([(r(1) - .5) * .012, 0, (r(2) - .5) * .020]); P = bend([q + o * z + [0, (r(3) - .5) * .02 * (i / 4), 0] for i, (q, z) in enumerate(zip(W0, (1, .8, .7, .8, 1.1)))], 13); w = np.interp(np.linspace(0, 1, 13), [0, .2, .7, 1], [.0038, .0036, .0024, .0004]) * (.6 + .5 * r(4)); V, T = tube(P, w, 5); m.add(V, T, GREY * (.90 + .2 * r(5)), {}, "hair", .8, kind=HAIR, s=lambda v, j=j: np.tile(np.arange(5) * .004, len(v) // 5 + 1)[:len(v)] + j * .31)
+        r = lambda k: h01(j, k + 20); b = np.radians(42 + 76 * r(1)); p = comb(b, .985, .001); n_ = nrm(p - HO); dn = nrm(-Y * (.5 + .4 * r(2)) + n_ * (.25 + .5 * r(3)) + np.array([0, 0, 1 if b < 1.4 else -1]) * (.2 + .5 * r(4))); L = .008 + .016 * r(5); c = nrm(np.cross(n_, Y)) * (r(6) - .5); thin(bend([p - n_ * .001, p + dn * L * .5 + c * L * .10, p + dn * L + c * L * .55 - n_ * L * .18], 6), .00042, .00012)
+    for j in range(84):          # (where it grows: fine, one at a time)
+        r = lambda k: h01(j, k + 200); b = np.radians(36 + 72 * (j + r(1)) / 84); q = np.linspace(0, 1, 7); t = 1.012 - .022 * r(2) - (.10 + .10 * r(3)) * q; thin(comb(b + np.radians(5 * (r(4) - .5)) * q, t, np.interp(q, [0, .5, 1], [.0004, .0022, -.0024]), np.full(7, b)), 0, np.interp(q, [0, .4, 1], [.0003, .0008, .0004]) * (.7 + .6 * r(5)), .74 + .24 * r(6))
+    for j in range(5):          # (and a few that won't, light as breath)
+        r = lambda k: h01(j, k + 90); p = onto((.168 + .006 * r(1), 1.200 - .012 * r(2), .098 - .016 * r(3))); n_ = SKULL.n(p[None])[0]; L = .030 + .022 * r(4); thin(bend([p - n_ * .001, p + n_ * .004 + [0, -L * .4, -.004], p + n_ * .005 + [0, -L * .8, -.004 - .010 * r(5)], p + n_ * .003 + [0, -L, -.012 - .012 * r(6)]], 12), .00045, .00012)
     # the bun, a coil of it
     o = HC + [0, .018, -.014] + TOP * [.0, .215, .215]; X = np.array([1., 0, 0]); Z = nrm(np.cross(TOP, X)); P = []
     for q, h in ((.080, -.030), (.092, -.010), (.096, .006), (.095, .024), (.093, .040), (.084, .055), (.068, .066), (.040, .072), (.012, .062)): P.append([o + TOP * h + (X * math.cos(a) + Z * math.sin(a)) * q * (1 + .035 * math.cos(3 * a + h * 40)) for a in np.arange(20) * 2 * math.pi / 20])
@@ -119,36 +126,41 @@ def earring():
         a = i * math.pi / 3 + .52; e = np.array([math.cos(a), math.sin(a), 0]); t = np.array([-math.sin(a), math.cos(a), 0]); R = np.stack([e, t, [0, 0, 1.]], 1); V, T = ball(e * .0098 + [0, 0, .0090], (.0072, .0060, .0030), 12, 8, R, warp=lambda p: p + np.stack([0 * p[..., 0], 0 * p[..., 0], -.0016 * np.exp(-(p[..., 1] / .0013) ** 2) * (p[..., 2] > 0) + .10 * p[..., 0]], -1)); m.add(V, T, lambda v, n: GOLDY * (.80 + .24 * S(.004, .015, np.linalg.norm(v[:, :2], axis=1)))[:, None], {}, "all", .9, kind=GOLD)
     V, T = ball([0, 0, .0115], (.0056, .0056, .0040), 14, 8, rot([1, 0, 0], math.pi / 2)); m.add(V, T, RED, {}, "all", .5, kind=GLOSS); ring_(m, [0, 0, .0112], .0058, .0010, [0, 0, 1], 25, 6)
     for i in range(4): a = i * math.pi / 2 + .3; V, T = ball([math.cos(a) * .0050, math.sin(a) * .0050, .0138], .0011, 6, 4); m.add(V, T, GOLDY, {}, "all", .3, kind=GOLD)
-    b = -(.30 * H + .0030); P = bend([(0, -.004, .0072), (0, -.0105, .0078), (0, b * .92, .0058), (0, b, 0), (0, b * .92, -.0068), (0, -.0090, -.0104), (0, -.0020, -.0110)], 22); V, T = tube(P, [(.0010, .0019)] * 22, 8, up=(0, 0, 1)); m.add(V, T, GOLDY, {}, "all", .5, kind=GOLD)          # (the bow)
+    b = -(.38 * H + .0022); P = bend([(0, -.004, .0072), (0, -.0105, .0078), (0, b * .92, .0058), (0, b, 0), (0, b * .92, -.0068), (0, -.0090, -.0104), (0, -.0020, -.0110)], 22); V, T = tube(P, [(.0008, .0015)] * 22, 8, up=(0, 0, 1)); m.add(V, T, GOLDY, {}, "all", .5, kind=GOLD)          # (the bow)
     lathe(m, [(.0014, -.0128), (.0029, -.0128), (.0033, -.0123), (.0033, -.0096), (.0029, -.0091), (.0014, -.0091)], 16, GOLDY)          # (what the screw runs in)
     ring_(m, [0, -.0158, .0092], .0021, .00065, [1, 0, .2], 15, 6)
     # the drop hangs by itself: 0 is the little ring
     ring_(d, [0, -.0034, 0], .0021, .00065, [0, 0, 1], 15, 6); lathe(d, [(.0004, -.0052), (.0016, -.0056), (.0021, -.0070), (.0046, -.0092), (.0060, -.0114), (.0063, -.0124), (.0056, -.0126)], 20, GOLDY, ax=1, wave=lambda t, h: 1 + .06 * math.cos(6 * t) * (h < -.011)); t = np.linspace(0, 1, 13); lathe(d, [(.0118 * math.sin(math.pi * q ** .62) ** .80 * (.62 + .38 * q) * 1.10 + .0002, -.0112 - .0300 * q) for q in t], 24, lambda v, n: RED * (.55 + .75 * S(-.016, -.040, v[:, 1]))[:, None] * (1 + .5 * S(.35, .9, n[:, 0] * .45 + n[:, 1] * .5 + n[:, 2] * .74)[:, None]), kind=GLOSS, ax=1)
     # the screw: a soft little pad on the lobe, the thread, a head with a rim one can hold. It turns round z; 0 is the pad
-    lathe(s, [(.0002, .0014), (.0036, .0011), (.0043, .0002), (.0040, -.0006), (.0014, -.0010), (.0013, -.0016)], 16, GOLDY); th = [(.0013 + .00035 * (i % 2), -.0016 - i * .00055) for i in range(17)]; lathe(s, th, 10, GOLDY * .92)
-    lathe(s, [(.0012, -.0108), (.0040, -.0110), (.0052, -.0117), (.0054, -.0123), (.0054, -.0155), (.0052, -.0161), (.0040, -.0168), (.0014, -.0167), (.0002, -.0165)], 40, GOLDY, wave=lambda t, h: 1 + (.075 * (1 if math.cos(20 * t) > 0 else -1) if -.0157 < h < -.0121 else 0), crease=40)
+    lathe(s, [(.0002, .0014), (.0036, .0011), (.0043, .0002), (.0040, -.0006), (.0014, -.0010), (.0013, -.0016)], 16, GOLDY); th = [(.0013 + .00035 * (i % 2), -.0016 - i * .00055) for i in range(26)]; lathe(s, th, 10, GOLDY * .92)
+    lathe(s, [(.0012, -.0156), (.0040, -.0158), (.0056, -.0165), (.0059, -.0171), (.0059, -.0206), (.0056, -.0212), (.0040, -.0219), (.0014, -.0218), (.0002, -.0216)], 40, GOLDY, wave=lambda t, h: 1 + (.075 * (1 if math.cos(20 * t) > 0 else -1) if -.0208 < h < -.0169 else 0), crease=40)
     return {"Earring": m.done(), "Drop": d.done(), "Screw": s.done()}
 
 # ───────────── fingers ─────────────
 from lulu import SKIN as LSKIN
-def nail(m, tip, up, along, k=1.): x = nrm(np.cross(up, along)); up = nrm(up); along = nrm(along); V, T = ball(np.asarray(tip) + up * .0070 * k - along * .0022, np.array([.0062, .0030, .0084]) * k, 12, 8, np.stack([x, up, along], 1)); m.add(V, T, lambda v, n: mix("#ffb9a6", "#fff0e6", 0) * 1.0 + (C("#fff3ea") - C("#ffb9a6")) * S(.0040 * k, .0056 * k, (v - np.asarray(tip)) @ along + .0022)[:, None], {}, "all", .0, kind=SKINNY)
-def flesh(k0=LSKIN, tips=()):
+def nail(m, tip, up, along, k=1.): x = nrm(np.cross(up, along)); up = nrm(up); along = nrm(along); V, T = ball(np.asarray(tip) + up * .0062 * k - along * .0036, np.array([.0068, .0031, .0088]) * k, 12, 8, np.stack([x, up, along], 1)); m.add(V, T, lambda v, n: C("#f7a898") + (C("#fff3ea") - C("#f7a898")) * S(.0040 * k, .0058 * k, (v - np.asarray(tip)) @ along + .0036)[:, None], {}, "all", .0, kind=SKINNY)
+def flesh(k0=LSKIN * [.99, .93, .90], tips=(), folds=()):
+    """folds: (joint, the finger's direction there, up, how long): the skin goes together in a few fine lines over a knuckle, and it's a little pinker there"""
     def f(v, n):
         k = np.tile(k0, (len(v), 1))
-        for t in tips: z = np.exp(-((v - np.asarray(t)) ** 2).sum(1) / .013 ** 2)[:, None]; k = k * (1 - z * [0, .07, .08])
+        for t in tips: z = np.exp(-((v - np.asarray(t)) ** 2).sum(1) / .013 ** 2)[:, None]; k = k * (1 - z * [0, .08, .09])
+        for c, a, u, L in folds:
+            a, u = nrm(np.asarray(a, float)), nrm(np.asarray(u, float)); q = v - np.asarray(c); z = q @ a; near = np.exp(-(np.linalg.norm(q, axis=1) / (L * 1.9)) ** 4); up = S(.05, .55, n @ u); x = np.abs(q @ np.cross(a, u)); k = k * (1 - (near * up * .7)[:, None] * [0, .055, .065])
+            for o, d in ((-.0034, .13), (0, .20), (.0031, .14)): k = k * (1 - (d * near * up * S(L, L * .5, x) * np.exp(-((z - o - 14 * x * x * (1 if o > 0 else -1 if o < 0 else 0)) / .00085) ** 2))[:, None] * [.75, 1, 1])
         return k
     return f
 def pinch():
+    """each finger has its joints: thicker there, slimmer between them, and it bends there and nowhere else"""
     m = Mesh(); fr, ri = .0050, .0100
-    ix = [(0, fr + ri * .92 - .0022, .0035), (.0005, .0222, -.024), (.003, .0350, -.056), (.011, .0200, -.094)]; th = [(0, -fr - ri * 1.0 + .0012, .0035), (-.003, -.0250, -.028), (.001, -.0310, -.062), (.018, -.0140, -.104)]
-    fm = [(.0255, .0040, -.037), (.0275, .0215, -.034), (.0300, .0355, -.060), (.0320, .0170, -.098)]; fl = [(.0460, -.0050, -.054), (.0490, .0120, -.049), (.0520, .0265, -.071), (.0500, .0100, -.104)]
-    G = [rod(ix, [ri * .92, ri * .97, ri * 1.10, ri * 1.18]), rod(th, [ri * 1.0, ri * 1.14, ri * 1.25, ri * 1.8]), rod(fm, [ri * .92, ri * .98, ri * 1.10, ri * 1.18]), rod(fl, [ri * .86, ri * .92, ri * 1.02, ri * 1.10])]; B = Head([("e", (.026, .001, -.120), (.031, .0205, .034)), ("c", (.025, -.004, -.140), (.0268, -.009, -.172), .0215, .0220, .02)])
+    ix = [(0, fr + ri * .92 - .0022, .0035), (.0004, .0170, -.009), (.0008, .0222, -.0205), (.0020, .0310, -.0305), (.0034, .0390, -.0410), (.0070, .0375, -.0575), (.0120, .0280, -.0740)]; th = [(0, -fr - ri * 1.0 + .0012, .0035), (-.0014, -.0205, -.0090), (-.0024, -.0275, -.0220), (-.0008, -.0285, -.0360), (.0020, -.0265, -.0500), (.0110, -.0190, -.0660), (.0200, -.0100, -.0840)]
+    fm = [(.0255, .0040, -.030), (.0275, .0230, -.026), (.0300, .0385, -.046), (.0320, .0200, -.076)]; fl = [(.0460, -.0050, -.044), (.0490, .0130, -.039), (.0520, .0290, -.058), (.0500, .0120, -.082)]
+    G = [rod(ix, [ri * .95, ri * 1.02, ri * 1.10, ri * 1.07, ri * 1.18, ri * 1.12, ri * 1.32], 30), rod(th, [ri * 1.02, ri * 1.20, ri * 1.34, ri * 1.10, ri * 1.34, ri * 1.5, ri * 1.8], 30), rod(fm, [ri * .92, ri * .98, ri * 1.10, ri * 1.18]), rod(fl, [ri * .86, ri * .92, ri * 1.02, ri * 1.10])]; B = Head([("e", (.026, .001, -.098), (.031, .0215, .034)), ("c", (.025, -.004, -.118), (.0268, -.009, -.150), .0215, .0220, .02)])
     def d(p):
         q = G[0](p)
         for g in G[1:]: q = smin(q, g(p), .0020)
         q = smin(q, B.d(p), .013); return smax(q, -(np.linalg.norm(p[..., 1:], axis=-1) - fr) * 1. - 0, .0015)          # (a hollow where the thing between them is)
-    V, T, N = nets(d, (-.030, -.055, -.190), (.075, .055, .014), .0041); m.add(V, T, flesh(tips=(ix[0], th[0])), {}, "all", .8, N, kind=SKINNY)
-    nail(m, ix[0], (0, .93, .36), (0, -.36, .93)); nail(m, th[0], (0, -.93, .36), (0, .36, .93), 1.12); m.done(); m.V, m.N, m.T = m.V * [-1, 1, 1], m.N * [-1, 1, 1], m.T[:, ::-1]; return m          # (made as a left one)
+    V, T, N = nets(d, (-.030, -.055, -.168), (.075, .064, .014), .0033); m.add(V, T, flesh(tips=(ix[0], th[0], ix[4]), folds=((ix[2], (0, .70, -.71), (0, .71, .70), .0098), (ix[4], (0, .15, -1), (0, 1, .15), .0120), (th[2], (0, -.35, -.94), (0, -.94, .35), .0115), (fm[2], (0, .10, -1), (0, 1, .1), .0110))), {}, "all", .8, N, kind=SKINNY)
+    nail(m, ix[0], (0, .93, .36), (0, -.36, .93), 1.16); nail(m, th[0], (0, -.93, .36), (0, .36, .93), 1.30); m.done(); m.V, m.N, m.T = m.V * [-1, 1, 1], m.N * [-1, 1, 1], m.T[:, ::-1]; return m          # (made as a left one)
 def palm():
     """her left hand, open: 0 is the hollow; y up out of it, z to the fingertips, x to the thumb. `close`: the fingers come up round what's in it"""
     m = Mesh(); r = .0105; K = [[(.030, -.004, .030), (.033, -.002, .066), (.034, .004, .094), (.033, .012, .112)], [(.006, -.005, .034), (.006, -.003, .074), (.006, .004, .104), (.005, .013, .124)], [(-.018, -.004, .030), (-.021, -.001, .064), (-.023, .006, .090), (-.023, .015, .107)]]; tb = [(.030, -.006, -.040), (.052, .000, -.014), (.066, .009, .012), (.071, .017, .032)]
@@ -176,8 +188,9 @@ def palm():
 def after(k, q):
     """where the ear goes over into her neck both are the same colour, to the last bit"""
     if k != "nearear": return
-    a, b = q["Ear"], q["Side"]; e = ear(a.V) / H; on = np.nonzero(e > .10)[0]; near = ear(b.V) / H; use = np.nonzero((b.S[:, 1] == SKINNY) & (near < 1.2) & (near > .02))[0]
+    a, b = q["Ear"], q["Side"]; z = loc(a.V); z = S(-.30, -.46, z[:, 1]) * S(0, .06, z[:, 2]); soft = np.median(a.K[z > .9], 0); a.K[:] = np.where((z > 0)[:, None], np.maximum(a.K, soft * (.62 + .34 * z)[:, None]), a.K)          # (the lobe and what's over it: no spots)
+    e = ear(a.V) / H; on = np.nonzero(e > .10)[0]; near = ear(b.V) / H; use = np.nonzero((b.S[:, 1] == SKINNY) & (near < 1.2) & (near > .02))[0]
     for i in on: d = ((b.V[use] - a.V[i]) ** 2).sum(1); j = np.argsort(d)[:5]; w = 1 / (d[j] + 1e-7); a.K[i] += ((b.K[use[j]] * w[:, None]).sum(0) / w.sum() - a.K[i]) * float(S(.10, .27, e[i]))
 def build():
     m, e = Mesh(), Mesh(); side_(m, e); hair(m); rest(m); return {"nearear": {"Side": m.done(), "Ear": e.done(), **earring()}, "nearhand": {"Pinch": pinch(), "Palm": palm()}}
-EX = {"nearear": {"lobe": out_(*LOBE).tolist(), "face": F0.tolist(), "out": W.tolist(), "ear": O.tolist()}}
+EX = {"nearear": {"lobe": HANG.tolist(), "face": F1.tolist(), "out": W1.tolist(), "ear": O.tolist()}}

@@ -6,7 +6,7 @@
 //                e.nudge = 0 … 1  how hard she presses just now. Only the screw and the drop show it; the ear never moves
 //                e.swing(k)       the drop swings · e.glint = 0 … 1 a small light on it
 //                e.give("ear" | "palm" | "held" | "fist"): in her ear · in Lulu's open right hand (pose "palm"; l.close = 0 … 1) · between her fingers, held out (pose "holdout") · in Bubbe's right fist (poses "fist", "lock", "coatSit"), only a bit of red looks out of it
-//                e.view(tall, "ear" | "screw" | "side") -> { from, to, fov }: from 0.9 m through a narrow lens; "screw": more from behind her, only without Lulu in the way (l.obj.visible is yours); "side": more of the flower
+//                e.view(tall, "ear" | "screw" | "side") -> { from, to, fov }: from 0.9 m through a narrow lens; from her side: the face of the ear, and the screw behind the lobe; Lulu stays visible. "screw": more from behind, hide Lulu (l.obj.visible is yours) in a wide picture; "side": more of the flower
 //                e.fine(false)    the small ones again (a picture of the whole room), true: the fine ones
 //                e.update(dt)     every frame, after b.update and l.update · e.free()
 //   gem()        the earring by itself (a drawer, a table), 0.045 high; its middle is 0
@@ -23,7 +23,7 @@ function piece(g, name, mat, casts = true) {
     let src; g.traverse(q => { if (q.isMesh && q.name === name) src = q; }); const o = src.geometry; o.userData.kept = true; if (!o.attributes.stuff) { o.setAttribute("stuff", o.attributes.uv); o.deleteAttribute("uv"); }
     const m = new THREE.Mesh(o, mat); m.name = "Near" + name; m.castShadow = casts; m.receiveShadow = false; if (o.morphAttributes.position) { m.updateMorphTargets(); m.morphTargetDictionary = src.morphTargetDictionary; } return m;          // (no shadows ON them: a lamp's shadow map is far too coarse for a picture 25 cm high; what's dark in there is painted in)
 }
-const DROP = [0, -0.0165, 0.0092], SCREW = -0.0052, HELD = -0.0139;
+const DROP = [0, -0.0165, 0.0092], SCREW = -0.0052, HELD = -0.0212;
 export function gem() { const g = new THREE.Group(), r = new THREE.Group(), mat = folkMaterial(); g.name = "Earring"; for (const n of ["Earring", "Drop", "Screw"]) { const m = g[n] = piece(models.fiveNearear, n, mat); if (n === "Drop") m.position.set(...DROP); if (n === "Screw") m.position.z = SCREW - 0.006; r.add(m); } r.position.y = 0.014; g.add(r); return g; }
 let star = null;
 function glint() {
@@ -62,13 +62,13 @@ class Ear {
         if (!l) return this; const mt = this.palm.morphTargetInfluences; mt[this.palm.morphTargetDictionary.close] = clamp(l.close || 0);
         // the two fingers are where the screw is; her arm goes after them. A turn goes in small ones: let go, take it again
         const P = this.pinch, turn = 0.16 * sin(this.t * 1.3) * 0.12 + 0.10 * this.p + (left > 0 && left < 1 ? 0.42 * sin(left * PI * 5) : 0) + 0.10 * (s % 1); this.ring.updateWorldMatrix(true, false); _v.set(0, 0, HELD + (this.where === "ear" ? G.Screw.position.z + G.position.z : SCREW)).applyQuaternion(this.ring.quaternion).add(this.ring.position); P.position.copy(_v);
-        _q.setFromAxisAngle(new V(0, 0, 1), turn); const e = this.ring.quaternion, d = new V(...FROM).applyQuaternion(_q).applyQuaternion(e), n = new V(0, 0, 1).cross(new V(...FROM)); if (n.y < 0) n.negate(); n.applyQuaternion(_q).applyQuaternion(e); P.quaternion.copy(frame(d, n));
-        P.updateWorldMatrix(true, false); this.at.set(-0.0268, -0.0085, -0.158); P.localToWorld(this.at); const W = P.getWorldQuaternion(new Q()); this.f.set(0, 0, 1).applyQuaternion(W); this.pn.set(0, -1, 0).applyQuaternion(W); return this;
+        _q.setFromAxisAngle(new V(0, 0, 1), turn); const e = this.ring.quaternion, d = new V(...FROM).applyQuaternion(_q).applyQuaternion(e), n = new V(0, 0, 1).cross(new V(...FROM)); if (n.y < 0) n.negate(); n.z += ROLL; n.applyQuaternion(_q).applyQuaternion(e); P.quaternion.copy(frame(d, n));
+        P.updateWorldMatrix(true, false); this.at.set(-0.0268, -0.0085, -0.136); P.localToWorld(this.at); const W = P.getWorldQuaternion(new Q()); this.f.set(0, 0, 1).applyQuaternion(W); this.pn.set(0, -1, 0).applyQuaternion(W); return this;
     }
-    view(tall = false, name = "ear") { const S = { side: [0.86, 0.10, -0.30], ear: [0.74, 0.08, -0.50], screw: [0.60, 0.10, -0.66] }[name], m = this.b.B.head, d = new V(...S).normalize(); m.updateWorldMatrix(true, false); const g = q => m.localToWorld(q.add(this.lobe)); return { from: g(d.clone().multiplyScalar(0.9)), to: g(new V(0, tall ? 0.006 : 0.010, tall ? -0.012 : -0.022)), fov: tall ? 17 : 14 }; }
+    view(tall = false, name = "ear") { const S = { side: [0.86, 0.08, 0.16], ear: [0.87, 0.07, -0.15], screw: [0.74, 0.08, -0.50] }[name], m = this.b.B.head, d = new V(...S).normalize(); m.updateWorldMatrix(true, false); const g = q => m.localToWorld(q.add(this.lobe)); return { from: g(d.clone().multiplyScalar(0.9)), to: g(new V(0, tall ? 0.006 : 0.010, tall ? -0.012 : -0.022)), fov: tall ? 17 : 14 }; }
     free() { this.fine(false); this.root.removeFromParent(); this.g.removeFromParent(); if (this.l) { this.pinch.removeFromParent(); this.palm.removeFromParent(); this.l.ear = null; this.l.tuck("L", false); this.l.wear({ handR: true }); } this.star.material.dispose(); }
 }
-const FROM = [-0.62, 0.62, 0.30];          // (where the two fingers point, seen from the earring: x to the back of her head, y up, z out of the ear)
+const ROLL = 0.22, FROM = [-0.62, 0.62, 0.30];          // (where the two fingers point, seen from the earring: x to the back of her head, y up, z out of the ear)
 export const earring = (b, l = null) => new Ear(b, l);
 
 // ───────────── her coat ─────────────
