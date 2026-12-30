@@ -8,6 +8,7 @@ def seabelow(L=22.):      # from up there: one long swell after another on the s
     for s in(0,1): x=ring(bp(f(489398,(3.,4.6)[s],(3.,4.6)[s]+L+2.),110,4600),L,2.); y=ring(bp(f(635917,(1.,3.2)[s],(1.,3.2)[s]+L+2.),140,3600),L,2.); o.append(unit(x)+.4*unit(y))
     return np.stack(o,1)
 def cartroll(L=6.): return unit(1.*rec(825813,1.,L,120,5600,xf=1.25,win=.8,k=.45)+.35*rec(434885,5.,L,150,4200,win=.8,k=.7))      # four small wheels on wet asphalt, and a basket over them
+def cartpush(L=8.): return unit(1.*rec(781716,29.5,L,260,6500,win=.5,k=.5)+.4*rec(539954,21.5,L,150,1500,win=.5,k=.6))      # pushed at a walk, full of gold: the low rolling of wheels with a load on them, and the wire quietly along with it. No beat of its own: that's the squeak's
 def carttin(L=7.):      # hardly anything in it any more: the wire of it, and the last few, which find every corner
     b=rec(78967,1.5,L,900,9000,xf=1.25,win=.8,k=.6); c=rec(848461,8.,L,600,7500,win=.7,k=.6); r=R(5710); g=np.full(S(L),.10); [np.add.at(g,np.arange(S(q),S(q)+S(.22))%len(g),np.hanning(S(.22))*r.uniform(.4,1.)) for q in r.uniform(0,L,22)]; x=unit(.7*b+1.1*c*g); return unit(5*np.tanh(x/5))
 def _coins(i,a,n,lo,hi,d): x=bp(f(i,a,a+n),lo,hi); return fade(x*np.exp(-np.arange(len(x))/SR*d),.004,.08)
@@ -20,6 +21,12 @@ def cartkicks(): return [tail(at_(1.1,(nrm(cut(401346,a,.22,120,3000,1.,.002,.12
 def cartsighs(): return tail(at_(1.3,(nrm(speed(noi(.8,380,2600,5760)*en([0,.05,.25,.8],[.0,1.,.4,0]),1.)),0,-9),(nrm(bp(_squeak(1,.62),None,3000,1)[:S(.5)]),.05,-8),(thud(88,.2,18,5761,.2),.42,-2),(nrm(_coins(363089,3.3,.5,500,4200,7.)),.43,-9)),near,.08,.2)
 def beamover():      # the light comes over: nothing one could call a sound. The air gives way a little, from the land to the sea
     n=2.8; e=np.sin(np.pi*np.clip(T(n)/2.4,0,1))**2; c=np.clip(T(n)/2.4,0,1); x=unit(noise(n,[[140,-8],[320,0],[800,-7],[2200,-17],[5000,-30]],5770))*e+.3*unit(noise(n,[[900,-6],[2000,0],[4200,-10]],5771))*e**3; return np.stack([fade(x*np.cos(c*np.pi/2),.05,.3),fade(x*np.sin(c*np.pi/2),.05,.3)],1)
+# ═══ 5.6 · THE MAN IN THE MINIVAN ═══
+def hislaughs():      # one man, one evening, nobody acting. He doesn't believe it; it gets him; his head goes back
+    L=611480; one=bp(cut(L,1.905,.36,250,3600,1.,.012,.20),None,2600,1); two=bp(cut(L,11.80,2.02,110,4600,1.,.03,.14),None,3800,1); a=cut(L,2.262,1.20,100,7000,1.,.004,.05); b=cut(L,3.80,1.78,100,7000,1.,.05,.12)
+    out=lambda x,wet,w: tail(np.concatenate([x,np.zeros(S(.25))]),near,wet,w)
+    return [out(nrm(one),.03,.12),out(nrm(two),.05,.12),out(at_(2.95,(a,0,0),(b,1.16,0)),.07,.15)]
+def carinside(L=14.): return unit(rec(685074,6.,L,45,1500,win=1.,k=.4))      # his car from inside, windows up: the road is a hum in the floor
 # ═══ 5.7 · HOLD IT STILL ═══
 water=room(2.6,20.,1500,501,3.4,.03)[:,0]      # what comes back from a lot of dark water: late, dull, and not much
 def stretch(x,k,N=4096):      # longer, at the same note: each partial goes on from where it was (short time Fourier, phase by phase)
@@ -83,6 +90,6 @@ def nobody(L=17.):      # and then nobody. A lot of water that isn't doing anyth
     return np.stack(o,1)
 def morning(L=15.): return np.stack([unit(noise(L,[[60,-8],[160,-1],[420,0],[1100,-8],[2600,-19],[6000,-38]],5620+s)*slow(L,5630+s,5,6.))+.8*unit(ring(bp(f(464798,(3.,24.)[s],(3.,24.)[s]+L+2.),220,3600),L,2.)) for s in(0,1)],1)
 def cupgiven(): return tail(at_(1.3,(nrm(cut(460242,onset(460242,.95,1.1)-.004,.30,500,9000,1.,.002,.12)),0,-2),(nrm(cut(460242,onset(460242,2.95,3.05)-.004,.30,300,9000,1.,.002,.14)),.62,-7)),dome,.10,.3)
-E5={'sea-below':(seabelow,-40,1,40),'cart-roll':(cartroll,-36,1,40),'cart-tin':(carttin,-36,1,48),'cart-land':(cartlands,-31,0,48),'cart-squeak':(cartsqueaks,-38,0,40),'cart-jam':(cartjams,-25,0,48),'cart-kick':(cartkicks,-25,0,48),'cart-sigh':(cartsighs,-31,0,40),'beam-over':(beamover,-41,0,40),
- 'far-horn':(farhorns,-33,0,32),'far-horn-his':(hishorn,-28.5,0,40),'wind-comes':(windcomes,-28,0,48),'beam-back':(backon,-36,0,40),'on-brass':(onbrass,-38,0,40),'steps-down':(stepsdown,-34,0,40),'road-far':(roadfar,-42,1,32),'door-below':(hisdoor,-32,0,40),'his-leaves':(hisleaves,-32,0,40),'water-closes':(closes,-50,0,48),'nobody':(nobody,-48,1,40),'morning-water':(morning,-42,1,48),'cup':(cupgiven,-36,0,40)}
+E5={'sea-below':(seabelow,-40,1,40),'cart-roll':(cartroll,-36,1,40),'cart-push':(cartpush,-34,1,40),'cart-tin':(carttin,-36,1,48),'cart-land':(cartlands,-31,0,48),'cart-squeak':(cartsqueaks,-38,0,40),'cart-jam':(cartjams,-25,0,48),'cart-kick':(cartkicks,-25,0,48),'cart-sigh':(cartsighs,-31,0,40),'beam-over':(beamover,-41,0,40),
+ 'his-laugh':(hislaughs,-24,0,56),'car-inside':(carinside,-38,1,40),'far-horn':(farhorns,-33,0,32),'far-horn-his':(hishorn,-28.5,0,40),'wind-comes':(windcomes,-28,0,48),'beam-back':(backon,-36,0,40),'on-brass':(onbrass,-38,0,40),'steps-down':(stepsdown,-34,0,40),'road-far':(roadfar,-42,1,32),'door-below':(hisdoor,-32,0,40),'his-leaves':(hisleaves,-32,0,40),'water-closes':(closes,-50,0,48),'nobody':(nobody,-48,1,40),'morning-water':(morning,-42,1,48),'cup':(cupgiven,-36,0,40)}
 if __name__=='__main__': four.render(E5,_a[1],_a[2:])
