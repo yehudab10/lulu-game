@@ -161,9 +161,11 @@ def shade(meshes, groups, rays=110, far=.32, also=(), soft=0):
             e = np.concatenate([m.T[:, [0, 1]], m.T[:, [1, 2]], m.T[:, [2, 0]]]); q, c = m.occ.copy(), np.ones(len(m.occ)); np.add.at(q, e[:, 0], m.occ[e[:, 1]]); np.add.at(q, e[:, 1], m.occ[e[:, 0]]); np.add.at(c, e.ravel(), 1); m.occ = q / c
         a = np.clip(1 - (1 - m.occ) * 1.12 * m.AO, .12, 1)[:, None]; sky = (.86 + .14 * S(-1, .5, m.N[:, 1]))[:, None]; m.K = np.clip(m.K * a ** np.array([.78, 1.02, 1.0]) * (1 - (1 - sky) * m.AO[:, None]), 0, 1)
 
-def lean(m, parts, but=(), see=1):
-    """what nobody can ever see (under the hair, inside a curl) goes"""
-    k = m.S[m.T[:, 0], 1]; t = np.isin(m.P, parts) & ~np.isin(k, but) & (m.vis[m.T].max(1) <= see); T, P = m.T[~t], m.P[~t]; use = np.unique(T); at = np.full(len(m.V), -1); at[use] = np.arange(len(use)); m.T, m.P = at[T], P
+def lean(m, parts, but=(), see=1, ring=False):
+    """what nobody can ever see (under the hair, inside a curl) goes; ring: only where the triangles beside it are hidden too (between curls one sees the middle of a triangle whose corners are all covered)"""
+    vis = m.vis
+    if ring: q = vis[m.T].max(1); vis = np.array(vis); np.maximum.at(vis, m.T.ravel(), np.repeat(q, 3))
+    k = m.S[m.T[:, 0], 1]; t = np.isin(m.P, parts) & ~np.isin(k, but) & (vis[m.T].max(1) <= see); T, P = m.T[~t], m.P[~t]; use = np.unique(T); at = np.full(len(m.V), -1); at[use] = np.arange(len(use)); m.T, m.P = at[T], P
     for q in ("V", "N", "K", "S", "vis"): setattr(m, q, getattr(m, q)[use])
     m.W = [m.W[i] for i in use]; M = {}
     for n, L in m.M.items():
@@ -232,3 +234,22 @@ def still(path, name, m, extras=None):
     j = json.dumps(g, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4)
     with open(path, "wb") as f: f.write(struct.pack("<III", 0x46546C67, 2, 20 + len(j) + 8 + len(buf)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(buf), 0x004E4942) + buf)
     print(f"{path}: {len(j) + len(buf) + 28} bytes, " + ", ".join(f"{k} {len(q.V)} v {len(q.T)} t" for k, q in many.items()))
+def jointed(path, name, bones, meshes, extras):
+    """a thing with parts that move (a car: doors, wheels …): {mesh name: Mesh} on one skeleton of stiff parts, one draw each. bones as skeleton() returns them"""
+    names = [b[0] for b in bones]; bi = {n: i for i, n in enumerate(names)}; pos = {b[0]: b[2] for b in bones}; buf = bytearray(); views, acc = [], []
+    def put(a, ct, ty, target=None, norm=False, stride=0, mm=False):
+        while len(buf) % 4: buf.append(0)
+        b = a.tobytes(); views.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(b), **({"target": target} if target else {}), **({"byteStride": stride} if stride else {})}); buf.extend(b); acc.append({"bufferView": len(views) - 1, "componentType": ct, "count": len(a), "type": ty, **({"normalized": True} if norm else {}), **({"min": a.min(0).tolist(), "max": a.max(0).tolist()} if mm else {})}); return len(acc) - 1
+    prims = []
+    for m in meshes.values():
+        J, W = np.zeros((len(m.V), 4), np.uint8), np.zeros((len(m.V), 4), np.uint8); W[:, 0] = 255; J[:, 0] = [bi[max(w, key=w.get)] for w in m.W]; n8 = np.zeros((len(m.V), 4), np.int8); n8[:, :3] = np.round(m.N * 127); c16 = np.full((len(m.V), 4), 65535, np.uint16); c16[:, :3] = np.round(np.clip(m.K, 0, 1) * 65535)
+        prims.append({"attributes": {"POSITION": put(m.V.astype(np.float32), 5126, "VEC3", 34962, mm=True), "NORMAL": put(n8, 5120, "VEC3", 34962, True, 4), "COLOR_0": put(c16, 5123, "VEC4", 34962, True), "TEXCOORD_0": put(m.S.astype(np.float32), 5126, "VEC2", 34962), "JOINTS_0": put(J, 5121, "VEC4", 34962), "WEIGHTS_0": put(W, 5121, "VEC4", 34962, True)}, "indices": put(m.T.astype(np.uint16).ravel(), 5123, "SCALAR", 34963), "material": 0})
+    ib = np.tile(np.eye(4, dtype=np.float32), (len(bones), 1, 1)); ib[:, 3, :3] = -np.array([b[2] for b in bones]); ibm = put(ib.reshape(-1, 16), 5126, "MAT4"); nodes = [{"name": n, "translation": [round(float(x), 5) for x in (np.asarray(p) - (pos[q] if q else 0))]} for n, q, p in bones]
+    for i, (n, q, p) in enumerate(bones):
+        if q: nodes[bi[q]].setdefault("children", []).append(i)
+    k = len(nodes); nodes += [{"name": n, "mesh": i, "skin": 0} for i, n in enumerate(meshes)] + [{"name": name, "children": [0] + list(range(k, k + len(meshes))), "extras": extras}]
+    while len(buf) % 4: buf.append(0)
+    g = {"asset": {"version": "2.0", "generator": "3d/blender/fivemin"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0, "scenes": [{"nodes": [len(nodes) - 1]}], "nodes": nodes, "skins": [{"joints": list(range(len(bones))), "inverseBindMatrices": ibm, "skeleton": 0}], "materials": [{"name": "Folk", "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": .5}}], "meshes": [{"name": n, "primitives": [p]} for n, p in zip(meshes, prims)], "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
+    j = json.dumps(g, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4)
+    with open(path, "wb") as f: f.write(struct.pack("<III", 0x46546C67, 2, 20 + len(j) + 8 + len(buf)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(buf), 0x004E4942) + buf)
+    print(f"{path}: {len(j) + len(buf) + 28} bytes, " + ", ".join(f"{n} {len(m.V)} v {len(m.T)} t" for n, m in meshes.items()) + f", {len(bones)} parts")
