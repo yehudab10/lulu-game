@@ -9,9 +9,9 @@ import { A as TA, B as TB, notes } from "./tune.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
 const BASE = new URL("../../../assets/fivemin/sound/", import.meta.url).href, IN = 0.17;      // (a file that goes round has .35 s of itself before and behind the round)
 /** what goes round, and after how many seconds */
-export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, "rain-canopy": 9, "rain-bench": 15, polish: 6.981, "room-full": 12, "street-full": 11, "truck-old": 9, "timer-tick": 8, "kitchen-day": 9, stove: 6, "room-night": 10, clock: 8 };
+export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, "rain-canopy": 9, "rain-bench": 15, polish: 6.981, "room-full": 12, "street-full": 11, "truck-old": 9, "timer-tick": 8, "kitchen-day": 9, stove: 6, "room-night": 10, clock: 8, "hall-air": 11, "hall-town": 13, "window-hum": 8, "string-hum": 3, closet: 9, "lobby-air": 15, paper: 2 };
 /** what there are several of (never the same one twice in a row) */
-export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6, torch: 2, "step-her": 3, "step-lulu": 3, hey: 3, "hey-men": 3, "hey-all": 3, cheer: 4, "cheer-all": 3, laugh: 4, kids: 3, whistle: 3, "ring-hand": 4, stamp: 3, "stamp-run": 2, "stamp-all": 2, popper: 2, pushed: 4, flash: 2, beep: 3, "foil-coin": 2, "box-in": 2, "tower-lean": 3, "reed-pump-D": 2, "reed-pump-Gm": 2, "reed-pump-Cm": 2, "reed-pump-D7": 2, "reed-62": 2, "reed-63": 2, "reed-66": 2, "reed-67": 2, "reed-69": 2, "reed-70": 2, "reed-72": 2, "reed-74": 2, "reed-75": 2 };
+export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6, torch: 2, "step-her": 3, "step-lulu": 3, hey: 3, "hey-men": 3, "hey-all": 3, cheer: 4, "cheer-all": 3, laugh: 4, kids: 3, whistle: 3, "ring-hand": 4, stamp: 3, "stamp-run": 2, "stamp-all": 2, popper: 2, pushed: 4, flash: 2, beep: 3, "foil-coin": 2, "box-in": 2, "tower-lean": 3, "hall-step": 5, "hall-step-far": 5, string: 5, "string-tug": 2, "window-on": 3, "window-off": 2, "window-knock": 3, "window-voice": 6, snip: 4, "clock-hands": 2, "shutter-pull": 2, thick: 3, eye: 5, "lobby-step": 4, "glass-door": 2, "reed-pump-D": 2, "reed-pump-Gm": 2, "reed-pump-Cm": 2, "reed-pump-D7": 2, "reed-62": 2, "reed-63": 2, "reed-66": 2, "reed-67": 2, "reed-69": 2, "reed-70": 2, "reed-72": 2, "reed-74": 2, "reed-75": 2 };
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
 /** what each place fetches */
 export const NEEDS = {
@@ -30,6 +30,8 @@ export const NEEDS = {
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
+    windows: ["hall-air", "hall-town", "window-hum", "hall-step", "hall-step-far", "string", "string-letgo", "string-find", "string-tug", "string-jerk", "string-hum", "little-door", "window-on", "window-off", "window-knock", "window-voice", "hall-opens", "hall-all", "hall-bang", "last-late", "last-back", "last-with", "last-down", "last-up", "closet", "ding"],      // (4.4 and 4.5; made by four.py)
+    lobby: ["lobby-air", "lobby-step", "glass-door", "ticket", "ding", "snip", "clock-hands", "shutter-pull", "paper-on", "paper", "paper-off", "thick", "eye", "rattle", "big-ding", "far-window", "thick-jerk", "lamps-out", "lamps-on"],      // (4.3 and 4.6; made by four.py)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
 };
 export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ length: TAKES[n] }, (_, i) => `${n}-${i + 1}`) : [n])))];
@@ -46,10 +48,10 @@ export async function load(place) {
 }
 /** The wedding needs its room for the band: the people are unpacked smaller, the long far ones smallest; and nobody keeps the silence behind a sound. */
 const FAR = new Set(["room-full", "street-full", "train", "applause", "good-nights", "bus-held"]), RATE = n => (FAR.has(n) ? 16000 : NEEDS.ring.includes(n.replace(/-\d$/, "")) && !NEEDS.drive.includes(n.replace(/-\d$/, "")) ? 22050 : 32000);
-function trim(n, b) { if (LOOPS[n] || !b) return b; const d = b.getChannelData(0); let i = d.length - 1; while (i > 0 && Math.abs(d[i]) < 4e-4) i--; i = Math.min(d.length, i + 400); if (i > d.length * 0.95) return b; const o = new AudioBuffer({ length: i, numberOfChannels: 1, sampleRate: b.sampleRate }); o.copyToChannel(d.subarray(0, i), 0); return o; }
+function trim(n, b) { if (LOOPS[n] || !b) return b; const D = Array.from({ length: b.numberOfChannels }, (_, c) => b.getChannelData(c)), n0 = b.length; let i = n0 - 1; while (i > 0 && D.every(d => Math.abs(d[i]) < 4e-4)) i--; i = Math.min(n0, i + 400); if (i > n0 * 0.95) return b; const o = new AudioBuffer({ length: i, numberOfChannels: D.length, sampleRate: b.sampleRate }); D.forEach((d, c) => o.copyToChannel(d.subarray(0, i), c)); return o; }
 export function free(place) { held.delete(place); const stay = new Set([...held.values()].flat()); for (const n of [...bufs.keys()]) if (!stay.has(n)) bufs.delete(n); }
 export const has = n => !!bufs.get(n);
-export const mem = () => [...bufs.values()].reduce((s, b) => s + (b ? b.length * 4 : 0), 0);
+export const mem = () => [...bufs.values()].reduce((s, b) => s + (b ? b.length * 4 * b.numberOfChannels : 0), 0);
 /** One mouth: everything that belongs to one place comes out of it and stops with it. */
 export function mouth() {
     let bus = null, ac = null, over = false, level = UP; const loops = new Map(), once = new Set();
@@ -409,5 +411,72 @@ export function wedding() {
         /** the last chord is over: a few pairs of hands, and then, from further and further off, good night, good night */
         night() { M.play("applause"); M.play("good-nights", { late: 3.4 }); },
         stop(s = 0.5) { W.stop(s); M.stop(Math.max(s, 0.5)); },
+    };
+}
+
+// ───────────────────────── 4.4 and 4.5 · the hall of windows, and the string ─────────────────────────
+/** What's inside the recordings, in seconds from their beginning (four.py says so when it has made them): they're of one piece, so that nothing in them can come apart. */
+export const ALL = { voices: 7, fall: 8.05, shut: 8.5, dark: 11.7 }, LAST = { late: { secs: 2.44 }, back: { door: 3.56, back: 4.61, up: 5.82, secs: 5.97 }, with: { secs: 2.95 } };
+/** What frightens in here is how quiet it is. So whatever hums or breathes stops when it has to, and it stops altogether. */
+export function windows() {
+    const M = mouth(); let T = 0, dumb = 0, open = 0, pan = 0, only = false, inside = 0, draft = 0, bed = 1, by = 0;
+    const nothing = (s, from = 0) => { by = T + from; dumb = T + from + s; }, side = p => clamp((p || 0) * 0.8, -0.8, 0.8);
+    return {
+        M, at() { /* only one place */ },
+        /** Every frame. near 0…1: how close the next window is · pan: which side · open 0…1: corridor, hall */
+        update(dt, S = {}) {
+            T += dt; M.tick(); open = clamp(S.open || 0); if (S.pan != null) pan = S.pan; const off = T >= by && T < dumb; bed = off ? 0 : Math.min(1, bed + dt / (only ? 0.4 : 1.6)); const tc = off ? 0.05 : 0.3, in_ = inside > 1 ? 1 : 0;
+            M.to("hall-air", bed * mix(0.8, 1, open) * (only ? 0 : 1) * (in_ ? 0.25 : 1), { tc, wide: 1 }); M.to("hall-town", bed * open * (only || in_ ? 0 : 1), { tc: off ? 0.05 : 0.8, wide: 1 });
+            const n = only ? Math.max(0.75, S.near || 0) : clamp(S.near || 0); M.to("window-hum", only === 2 || in_ ? 0 : bed * n * n, { tc: off ? 0.05 : 0.2, pan: side(pan), hz: mix(500, 4000, n) });
+            draft += ((inside ? (in_ ? 1 : 0.38) : 0) - draft) * (1 - Math.exp(-dt * 1.4)); M.to("closet", draft, { tc: 0.4, hz: mix(650, 9000, clamp((draft - 0.38) / 0.62)) });
+        },
+        /** the little door behind the counter */
+        door() { M.play("little-door"); },
+        /** one hand */
+        string() { M.play("string", { vol: rnd(0.8, 1), rate: rnd(0.95, 1.06) }); }, letgo() { M.play("string-letgo"); }, find() { M.play("string-find"); }, tug() { M.play("string-tug"); },
+        /** One foot on marble. When there's no wall any more it takes its time coming back. */
+        step(hard) { const v = (hard ? 1.5 : 1) * rnd(0.8, 1), k = rnd(0.96, 1.04); M.play("hall-step", { vol: v * mix(1, 0.7, open), rate: k }); if (open > 0.05) M.play("hall-step-far", { vol: v * open, rate: k }); },
+        lamp(p) { M.play("window-on", { pan: side(p) }); }, lampoff(p) { M.play("window-off", { pan: side(p) }); if (only) only = 2; },
+        /** It says it. In the open hall one hears another one say it too, a good way off. */
+        voice(p = 0, metres = 1.2) { const v = clamp(1.9 / (metres + 0.7), 0.05, 1); M.play("window-voice", { vol: v, pan: side(p), hz: mix(7000, 1300, metres / 25), rate: rnd(0.985, 1.015) }); if (open > 0.3) M.play("window-voice", { vol: 0.13 * open, pan: rnd(-0.8, 0.8), hz: 1300, late: rnd(0.7, 1.2), rate: rnd(0.96, 1.03) }); },
+        /** one knuckle; and for a moment there's nothing at all */
+        knock(p) { M.play("window-knock", { pan: side(p) }); nothing(1.2, 0.25); },
+        opens() { M.play("hall-opens"); },
+        /** all of them. → what happens when, in seconds from now */
+        all() { nothing(ALL.dark); only = 1; M.play("hall-all"); M.play("hall-bang", { late: ALL.fall }); return { fall: ALL.fall, shut: ALL.shut, dark: ALL.dark }; },
+        /** the last one, by what she did: "late" "back" "with" */
+        last(kind = "late", p = pan) { const q = LAST[kind] || LAST.late; only = 1; M.play(`last-${LAST[kind] ? kind : "late"}`, { pan: side(p) * 0.6 }); if (q.up) M.play("last-up", { pan: side(p) * 0.6, late: q.up }); return { ...q }; },
+        /** and that one comes down too. Its lamp goes with it */
+        lastshut(p = pan) { only = 2; M.play("last-down", { pan: side(p) * 0.6 }); },
+        /** light in the crack of a door: behind it something turns, and there's a draft */
+        crack() { inside = Math.max(inside, 1); only = only ? 2 : only; }, in() { inside = 2; only = false; bed = 0; },
+        /** Every frame while it's on its way: 0 it lies still, 1 it's at her finger. */
+        hum(k = 0) { k = clamp(k); M.to("string-hum", k * k * 0.9, { tc: 0.08, rate: mix(0.9, 1.1, k), hz: mix(900, 6000, k) }); },
+        jerk() { M.play("string-jerk"); }, ding() { M.play("ding", { vol: 0.3, hz: 1700 }); },
+        stop(s = 0.8) { M.stop(s); },
+    };
+}
+
+// ───────────────────────── 4.3 · the lobby, and five strings ─────────────────────────
+/** All of it sits in D and begins with its beat, at 0.000: whatever is pulled with whatever, it's right. Each string has four notes of its own and goes on through them. */
+export function lobby() {
+    const M = mouth(); let dark = 0, paper = false, snips = 0, stiff = 0;
+    return {
+        M, at() { /* only one place */ },
+        /** Every frame. dark 0…1: with the lamps out the room is only air */
+        update(dt, S = {}) { M.tick(); M.to("lobby-air", mix(1, 0.6, S.dark ?? dark), { tc: 0.8, wide: 1 }); },
+        step(k = 1) { M.play("lobby-step", { vol: mix(0.5, 1, k) * rnd(0.85, 1), rate: rnd(0.97, 1.04) }); }, glass(open = true) { M.play("glass-door", { take: open ? 1 : 2 }); },
+        ticket() { M.play("ticket"); }, ding(big) { M.play(big ? "big-ding" : "ding"); },
+        /** The white one. It goes D, F sharp, A, F sharp. */
+        snip(pan = -0.3) { M.play("snip", { take: 1 + snips++ % 4, pan }); },
+        clock(there, pan = 0) { M.play("clock-hands", { take: there ? 1 : 2, pan }); }, shutter(up, pan = 0.35) { M.play("shutter-pull", { take: up ? 1 : 2, pan }); },
+        /** The red one: twelve teeth in two seconds, until somebody says stop. */
+        paper(on = true) { if (on === paper) return; paper = on; if (on) { M.play("paper-on"); M.to("paper", 1, { tc: 0.02, late: 0.16 }); } else { M.to("paper", 0, { tc: 0.02 }); M.play("paper-off"); } },
+        stiff() { M.play("thick", { take: 1 + stiff++ % 3 }); }, pull(n = 0) { M.play("eye", { take: 1 + clamp(Math.round(n), 0, 4), pan: (n - 2) * 0.12 }); },
+        /** everything at once → in how many seconds the bell comes: that's ding(1) */
+        rattle() { M.play("rattle"); return { ding: 1.2 }; }, across(pan = 0.5) { M.play("far-window", { pan }); }, jerk() { M.play("thick-jerk"); },
+        /** all the lamps, one after the other → when the last one is out */
+        out() { M.play("lamps-out"); M.to("paper", 0, { tc: 0.05 }); paper = false; dark = 1; return { dark: 1.25 }; }, on() { M.play("lamps-on"); dark = 0; },
+        stop(s = 0.8) { M.stop(s); },
     };
 }

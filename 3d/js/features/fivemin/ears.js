@@ -1,12 +1,13 @@
 // features/fivemin/ears.js — THE SOUNDS OF 1.2 TO 1.4: which cue of dish.js, night.js and garage.js is which sound (sound.js › home; docs/next/five/sound/WHERE.md). A sound that isn't there (yet) leaves the small tone that stands in for it.
 import * as X from "./sound.js";
 import * as BAND from "./band.js";
+import { S as SET } from "./state.js";
 let cur = null, ring = null, lot = null;
 /** One scene ahead. */
-export const fetchHome = (place = "home") => { if (place === "ring") BAND.load(); else X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3, "park": 2.6, "bench" and "late" on top of "park": 3; "drive": 3.2 to 3.6, on top of "park"; "ring": the band, band.js)
-/** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block"; "puddle" "old" "dry" (2.3: update({ t, k: how fast 0…1, wet: water under the wheels 0…1 })); "parkway" (2.6: update({ t, v, row, still }); with rain: 1 it's the night of chapter 3). Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
+export const fetchHome = (place = "home") => { if (place === "ring") BAND.load(); else X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3, "park": 2.6, "bench" and "late" on top of "park": 3; "drive": 3.2 to 3.6, on top of "park"; "ring": the band, band.js; "lobby": 4.3 and 4.6; "windows": 4.4 and 4.5)
+/** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block"; "puddle" "old" "dry" (2.3: update({ t, k: how fast 0…1, wet: water under the wheels 0…1 })); "parkway" (2.6: update({ t, v, row, still }); with rain: 1 it's the night of chapter 3). "lobby" (4.3 and 4.6: update({ t, dark })); "windows" (4.4 and 4.5: update({ t, near, pan, open, on })). Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
 export function ears(place) {
-    const E = ["puddle", "old", "dry"].includes(place) ? X.puddle() : place === "parkway" || place === "drive" ? X.parkway() : X.home(); let t = null; E.at(place); if (place === "garage") E.umbrella(true); cur = E; ring = null;
+    const E = ["puddle", "old", "dry"].includes(place) ? X.puddle() : place === "parkway" || place === "drive" ? X.parkway() : place === "windows" ? X.windows() : place === "lobby" ? X.lobby() : X.home(); let t = null; E.at(place); if (place === "garage") E.umbrella(true); cur = E; ring = null;
     return { at: p => E.at(p), update(S) { const dt = t == null ? 0 : Math.max(0, S.t - t); t = S.t; E.update(dt, S); }, thunder(v = 0.5, late = 0) { E.thunder(late, Math.min(1, 0.4 + v)); }, stop() { E.stop(); if (cur === E) cur = null; } };
 }
 // cue: [the file it needs, what to do]
@@ -42,10 +43,18 @@ const IS = {
     // (3.7 to 3.9. These belong to the band: they need nothing but that it's there. ring.hand: the how-manieth in a row, in how many seconds; ring.stamp: how hard; "ring.cheer": how near, which side)
     "ring.hand": ["ring-hand-1", (E, i, late) => E.hand(i, late)], "ring.hop": ["stamp-1", (E, on) => E.hop(on)], "ring.stamp": ["stamp-all-1", (E, v) => E.stamp(v)], "ring.whirl": ["cheer-1", E => E.whirl()], "ring.cheer": ["cheer-1", (E, k, pan) => E.cheer(k, pan)], "ring.doors": ["ring-doors", E => E.doors()], "ring.flash": ["flash-1", E => E.flash()],
     "ring.sheet": ["sheet", E => E.sheet()], "ring.horns": ["beep-1", (E, pan) => E.horns(pan)], "ring.bus": ["bus-held", (E, pan) => E.bus(pan)], "ring.train": ["train", E => E.train()], "ring.confetti": ["popper-1", (E, pan) => E.confetti(pan)], "ring.chair": ["pushed-1", (E, i, pan) => E.chair(i, pan)], "ring.cake": ["cake-down", E => E.cake()], "ring.bag": ["foil-bag", E => E.bag()], "ring.night": ["applause", E => E.night()],
+    // (4.3. hall.all answers { ding }, hall.out { dark }, in seconds from now; hall.paper(true / false) begins and ends it)
+    "hall.air": ["lobby-air", () => true], "hall.step": ["lobby-step-1", (E, k) => E.step(k)], "hall.door": ["glass-door-1", (E, open) => E.glass(open)], "hall.ticket": ["ticket", E => E.ticket()], "hall.ding": ["ding", (E, big) => E.ding(big)], "hall.snip": ["snip-1", (E, pan) => E.snip(pan)], "hall.clock": ["clock-hands-1", (E, there, pan) => E.clock(there, pan)], "hall.shutter": ["shutter-pull-1", (E, k, pan) => E.shutter(k, pan)],
+    "hall.paper": ["paper", (E, on) => E.paper(on)], "hall.stiff": ["thick-1", E => E.stiff()], "hall.pull": ["eye-1", (E, n) => E.pull(n)], "hall.all": ["rattle", E => E.rattle()], "hall.window": ["far-window", (E, pan) => E.across(pan)], "hall.jerk": ["thick-jerk", E => E.jerk()], "hall.out": ["lamps-out", E => E.out()], "hall.lampson": ["lamps-on", E => E.on()],
+    // (4.4 and 4.5. Some of these answer: windows.all with { fall, shut, dark }, windows.last with { secs, door, back, up }, in seconds from now. With the voices switched off nobody speaks singly, and they say so: false)
+    "windows.door": ["little-door", E => E.door()], "windows.string": ["string-1", E => E.string()], "windows.letgo": ["string-letgo", E => E.letgo()], "windows.find": ["string-find", E => E.find()], "windows.tug": ["string-tug-1", E => E.tug()], "windows.step": ["hall-step-1", (E, hard) => E.step(hard)],
+    "windows.lamp": ["window-on-1", (E, pan) => E.lamp(pan)], "windows.lampoff": ["window-off-1", (E, pan) => E.lampoff(pan)], "windows.voice": ["window-voice-1", (E, pan, m) => (SET.voices === false ? false : E.voice(pan, m))], "windows.knock": ["window-knock-1", (E, pan) => E.knock(pan)], "windows.opens": ["hall-opens", E => E.opens()], "windows.all": ["hall-all", E => E.all()],
+    "windows.last": ["last-late", (E, kind, pan) => (SET.voices === false ? false : E.last(kind, pan))], "windows.lastshut": ["last-down", (E, pan) => E.lastshut(pan)], "windows.crack": ["closet", E => E.crack()], "closet.in": ["closet", E => E.in()], "closet.hum": ["string-hum", (E, k) => E.hum(k)], "closet.jerk": ["string-jerk", E => E.jerk()], "closet.ding": ["ding", E => E.ding()],
     "second.drop": ["dish-falls", E => E.drop()], "second.window": ["sash", E => E.sash()], "second.blind": ["blind", E => E.blind()], "second.fingers": ["slats-part", E => E.fingers()], "second.letgo": ["slats-back", E => E.letgo()], "second.hush": ["engine-idle", E => E.hush()],
 };
 /** True: it has been heard. */
 export function hear(name, ...a) {
     const s = IS[name]; if (name.startsWith("ring.")) { if (!s || !X.has(s[0]) || !BAND.FOLK) return false; s[1](BAND.FOLK, ...a); return true; } if (name.startsWith("lot.")) { if (!s || !X.has(s[0])) return false; s[1](lot || (lot = X.lot()), ...a); return true; }      // (2.1 has no ears of this kind)
+    if (/^(hall|windows|closet)\./.test(name)) return !cur || !s || !X.has(s[0]) || !cur[name.startsWith("hall.") ? "snip" : "lampoff"] ? false : s[1](cur, ...a) ?? true;
     if (!cur || !s || !X.has(s[0]) || !cur[name.startsWith("puddle.") ? "tip" : /^(park|bench|late|drive)\./.test(name) ? "turn" : "ring"]) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true;
 }

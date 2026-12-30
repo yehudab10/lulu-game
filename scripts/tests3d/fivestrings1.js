@@ -1,0 +1,6 @@
+// Story Mode (3d/js/features/fivemin/strings.js), chapter 4: the lobby and its five strings, held upright. Nobody touches anything: she takes a number, and the thick string takes her hand.
+module.exports = require("./five/fourth.js")("fivestrings1", { from: "strings", to: "windows", facts: { came: "with", cake: "four" }, lines: ["hellocity", "fourtwelve", "whosthat"],
+  play: async (t, K) => {
+    if (!await t.until(`${K.hl} && ${K.hl}.t > 1.4`, "in by the glass door", 90000)) return false; await t.shot("1-in"); if (!await t.until(`${K.hl}.taking > 0.7`, "she takes a number by herself", 60000)) return false; await t.shot("2-number"); if (!await t.until(`${K.hl}.phase === "harp" && ${K.hl}.ht > 1`, "the strings", 60000)) return false; await t.shot("3-strings");
+    if (!await t.until(`${K.hl}.S.n === 38`, "38", 60000)) return false; await t.shot("4-38"); if (!await t.until(`${K.hl}.S.window > 0.9`, "a window across the road", 20000)) return false; await t.page.waitForTimeout(500); await t.shot("5-window"); if (!await t.until(`${K.hl}.done.has("jerk")`, "it's pulled back", 20000)) return false; await t.shot("6-jerk"); t.check("37 again", await K.g(`${K.hl}.S.n === 37`)); if (!await t.until(`${K.hl}.over`, "the lamps go out", 20000)) return false; await t.page.waitForTimeout(500); await t.shot("7-dark");
+  } });
