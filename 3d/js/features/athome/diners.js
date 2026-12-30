@@ -94,6 +94,7 @@ float c=stuff.y;if(j==1){if(c<2.5){float k=iF.w;k=c<1.5?(k<=1.?k:max(0.,1.-(k-1.
 else if(j==11){if(abs(iA.w-7.)>.4)gone=true;p+=iE.xyz;}
 else{float w=j==4?iA.w:iB.w;if(abs(w-c)>.4)gone=true;vec3 S,E,W;dArm(j==4?-1.:1.,j==4?iA.xyz:iB.xyz,S,E,W);mat3 m=dFr(dDir(j==4?iE.xy:iE.zw));p=W+m*p;n=m*n;}
 #else
+if(j==1&&stuff.y>1.5&&stuff.y<2.5){float k=iF.w<=1.?iF.w:max(0.,1.-(iF.w-1.)*3.);vec3 c=vec3(0.,1.30,0.),d=p-c;float l=length(d);if(d.y>-.02)p=c+d*mix(1.,min(1.,.156/l),k);}/* (under a napkin no hair sticks up) */
 if(j==1||j==9||j==10){vec3 o=vec3(0.,1.228,.14);if(j==9){p-=o;p.y*=.30+2.2*iC.w;p.x*=1.-.25*iC.w;p.y-=.012*iC.w;p+=o;}if(j==10)p.y=1.308+(p.y-1.308)*(1.-.9*iF.z);dHead(p,n);}
 else if(j>=2&&j<=7){vec3 S,E,W;bool r=j<5;dArm(r?-1.:1.,r?iA.xyz:iB.xyz,S,E,W);int k=r?j:j-3;if(k==2)dSeg(p,n,S,E);else if(k==3)dSeg(p,n,E,W);else p+=W;}
 #endif
