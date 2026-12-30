@@ -1,1 +1,2 @@
+// WIP, delete before landing. Only to find out why the thumb needs about 170 s longer on foot in 5.1 when it comes straight out of chapter 4 (4.9) than when 5.1 is begun out of nothing. five/thumb5.js writes down every four seconds where she is, five/whole5.js prints it ("on foot …"). Look there: does she stand, go round in circles, or wait for Mirel?
 module.exports = require("./five/whole5.js")("fivetmp", "late", "couch", "east", { thumb: true });
