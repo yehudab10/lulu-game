@@ -18,8 +18,7 @@ for n in [a for a in sys.argv[1:] if not a.startswith("-")] or ALL:
         continue
     J, face, body, groups, ex = got; faces = face if isinstance(face, list) else [face]; other = [(q, copy.deepcopy(body)) for q in faces[1:]]; kit.shade([faces[0], body], groups, also=getattr(M, "ALSO", ()))
     for q, b in other: kit.shade([q, b], groups, also=getattr(M, "ALSO", ())); body.vis = np.maximum(body.vis, b.vis)          # (each face under the same hair)
-    for a, b in getattr(M, "MERGE", {}).items(): body.P[body.P == a] = b          # (a part only for the light in the corners: pockets don't blacken the coat between them)
-    print("hidden:", *(kit.lean(q, ["all"]) for q in faces), kit.lean(body, ["hair", "hairB", "sheitel", "bouncy"]) + kit.lean(body, ["avigail"], ring=True)); o = np.argsort(body.P, kind="stable"); body.T, body.P = body.T[o], body.P[o]          # (the parts one after the other: people.js chooses by range)
+    print("hidden:", *(kit.lean(q, ["all"]) for q in faces), kit.lean(body, ["hair", "hairB", "sheitel"]) + kit.lean(body, ["bouncy", "avigail"], ring=True)); o = np.argsort(body.P, kind="stable"); body.T, body.P = body.T[o], body.P[o]          # (the parts one after the other: people.js chooses by range)
     parts, i = {}, 0
     for p in sorted(set(body.P)): c = int((body.P == p).sum()); parts[p] = [i * 3, c * 3]; i += c
     ex["parts"] = parts; print({k: v[1] // 3 for k, v in parts.items()}); kit.write(os.path.join(OUT, f"{n}.glb"), "Five" + n.capitalize(), kit.skeleton(J, getattr(M, "BONES", ())), face, body, ex)
