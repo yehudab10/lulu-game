@@ -197,7 +197,7 @@ function build(rt) {
             if (tl) rt.wait(1.4).then(() => { if (!rt.disposed && rt.byId.realtor) rt.bubble(tl, rt.byId.realtor.p.obj, 3.4); });
         } catch (e) { console.warn("[realestate] viewing realtor", e); }
     }
-    if (owner && !visit && !V.tenant && ctx.chopper && ctx.chopper.gold) try { rt.data.goldTick = ctx.chopper.gold.house(rt, { x: lx - 2.5, z: 1.1, ry: 0.5 }); } catch (e) { console.warn("[realestate] gold", e); }          // (ci/chopper: the toilet that knows her name)
+    if (owner && !visit && !V.tenant && ctx.chopper && ctx.chopper.gold) try { rt.data.goldTick = ctx.chopper.gold.house(rt, { x: lx - 2.1, z: 2.02, ry: Math.PI - 0.3 }); } catch (e) { console.warn("[realestate] gold", e); }          // (ci/chopper: the toilet that knows her name. Against the hall's wall beside the kitchen's doorway: in front of it nobody got through)
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
     rt.wait(0.8).then(() => { if (!rt.disposed && owner && !V.tenant) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(flat ? MINE.flat : MINE.inside), rt.lulu.obj, 2.8); });
