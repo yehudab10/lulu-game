@@ -1,6 +1,6 @@
 # Chapter 4: NUMBER 37
 
-*Spoilers. The page to build from, 2026-12-29. For chapter 4 the wording here counts, also where `people.md` 4a or `setpieces.md` 6 has an older one. Not to be built before the owner has played 1 to 3; if they change those, this changes. Times are targets, nobody has played it. City Hall was read in the code (`cityhall/lobby.js`, `hall-set.js`, `data.js`), not walked through.*
+*Spoilers. The page to build from, 2026-12-29. For chapter 4 the wording here counts, also where `people.md` 4a or `setpieces.md` 6 has an older one. Released for building 2026-12-30 (the owner: "keep pushing to the site until we're done with season 2"); if the owner changes 1 to 3, this changes too. Times are targets, nobody has played it. City Hall was read in the code (`cityhall/lobby.js`, `hall-set.js`, `data.js`), not walked through.*
 
 **In short:** Lulu goes into City Hall at night to ask why nobody went. The whole building hangs on one old lady's string. At its end lies the plan of a road that used to be straight, and 37 tickets from the people who wanted it bent. The last one is in Bubbe's handwriting.
 

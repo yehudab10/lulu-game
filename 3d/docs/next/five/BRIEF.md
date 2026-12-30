@@ -81,7 +81,7 @@ Really in the game today (checked): the sign "POINT OY LIGHTHOUSE · it's on. we
 
 ## How we work
 
-Chapters 1 to 3 rough first, playable; the owner plays; then the rest. Pages in this folder, one writer per page:
+Chapters 1 to 3 are live (2026-12-30, behind `?storymode=1`). The owner, 2026-12-30: "It's ok keep pushing to the site until we're done with season 2": so 4 to 6 are built now, each chapter goes live as soon as it can be played through, and season 2 (`second-story.md`) follows. What the owner says about a chapter after playing it always goes first. Pages in this folder, one writer per page:
 
 | Page | What | Whose |
 |---|---|---|
