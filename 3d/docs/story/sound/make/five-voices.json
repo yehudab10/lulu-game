@@ -251,6 +251,13 @@
 "seed": 5,
 "where": "room"
 },
+"fiveisaid": {
+"mark": "gv3kcy",
+"said": "Five minutes, I said.",
+"secs": 1.69,
+"seed": 3,
+"where": "car"
+},
 "frgo": {
 "mark": "43mhd1",
 "said": "Lulu! Go inside, you'll get soaked.",
