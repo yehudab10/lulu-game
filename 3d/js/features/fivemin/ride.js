@@ -37,7 +37,7 @@ function loose() { const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(
 export function enter() {
     HUD.prompt(""); const H = makeDownhill({ low: gfx.tier === "low" }), sc = H.set.scene, L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart(), V = X.mouth(), gold = new Gold(620, (u, v, o) => H.at(u, v, 0.025, o)); gold.U.uSize.value = 0.42; sc.add(gold.obj, cart.obj, L.obj, M.obj); M.wear({ coat: true, bag: false }); teach(L, M); const lo = loose(); sc.add(lo.m);
     const D = L.def.poses, F = D.floor; D.rdride ||= { ...F, turn: [-0.06, 0, 0], hips: [0, F.hips[1], 0.02], spine: [0.06, 0, 0], chest: [0.06, 0, 0], neck: [0, 0, 0], head: [-0.10, 0, 0], fL: [0.085, 0.10, 0.60, 0.16, -0.25], fR: [-0.085, 0.13, 0.57, -0.16, -0.2] };
-    const glow = new THREE.PointLight("#ffb54a", 6, 6, 1.5), face = new THREE.PointLight("#ffd9a0", 0, 7, 1.5); glow.position.set(0, 1.5, 0.75); face.position.set(0.7, 1.9, 2.0); cart.obj.add(glow, face); cart.level(0.9);
+    const glow = new THREE.PointLight("#ffb54a", 6, 6, 1.5), face = new THREE.PointLight("#ffd9a0", 0, 7, 1.5); glow.position.set(0, 1.5, 0.75); face.position.set(0.7, 1.9, 2.0); cart.obj.add(glow, face); cart.level(1);
     N = { H, L, M, cart, V, K: X.cart(V), gold, lo, glow, face, shoes: slippers(L), leaf: [leaves(L), leaves(M)], clock: new Clock(), t: 0, s: RD.from, d: -4.6, a: 0, v: 0, lean: 0, bank: 0, y: 0, phase: "in", idle: 9, laid: RD.from + 3, n: 0, cam: "in", grass: 0, shake: 0, k: null }; cart.on = (w, k) => { if (w === "land") N.K.land(k); };
     pose(0); A.setMusic(null); setState("smDown");
 }
@@ -58,7 +58,7 @@ export const COND = {
 };
 export const ACT = {
     /** ✋ In she goes. */
-    rdin: async () => { const n = N, w = s => N.clock.wait(s); N.asks = true; N.at = 0; await N.clock.until(() => N.got); if (N !== n) return; N.asks = false; HUD.prompt(""); film(true); N.sits = true; N.L.pose("rdride", 0); pose(0); N.cart.jolt(0.7, 0.2); N.cart.hop(1); for (let i = 0; i < 7; i++) coin(HIGH(3 + i * 3 % 8), 0.12, { late: 0.03 + i * 0.05 }); rumble(0.4, 0.5, 90); N.L.feel("surprised"); N.cam = "feet"; await w(1.7); if (N !== n) return; N.cam = "both"; N.L.feel("calm"); await w(1.0); },
+    rdin: async () => { const n = N, w = s => N.clock.wait(s); N.asks = true; N.at = 0; await N.clock.until(() => N.got); if (N !== n) return; N.asks = false; HUD.prompt(""); film(true); N.sits = true; N.cart.level(0.9); N.L.pose("rdride", 0); pose(0); N.cart.jolt(0.7, 0.2); N.cart.hop(1); for (let i = 0; i < 7; i++) coin(HIGH(3 + i * 3 % 8), 0.12, { late: 0.03 + i * 0.05 }); rumble(0.4, 0.5, 90); N.L.feel("surprised"); N.cam = "feet"; await w(1.7); if (N !== n) return; N.cam = "both"; N.L.feel("calm"); await w(1.0); },
     /** One push with the foot. */
     rdgo: async () => { const n = N, w = s => N.clock.wait(s); N.M.pose("wr_back", 0.25); await w(0.42); if (N !== n) return; N.M.pose("wr_kick", 0.12); N.K.creak(); await w(0.2); if (N !== n) return; N.v = 2.2; N.phase = "go"; N.cam = "ride"; film(false); rumble(0.4, 0.3, 120); await w(0.35); if (N === n) { N.M.pose("stand", 0.3); N.L.feel("surprised"); } },
     rdclicks: () => { if (N) { N.V.play("light-clunk", { take: 1 }); N.cam = "up"; } }, /** And up, so that one sees what they have written */ rdhigh: () => { if (N) N.high = 0.001; },
