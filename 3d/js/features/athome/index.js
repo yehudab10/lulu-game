@@ -19,7 +19,7 @@ registerState("athome", {
     hud: true, touch: false, pausable: true, world: false, driving: false,
     enter() { if (!N) return; document.body.classList.add("lulu-interior"); fingerPlay(true); A.updateEngine(0, 0, 0, 0, false, false); A.setMusic(null); N.set.show(); },
     exit() { document.body.classList.remove("lulu-interior"); fingerPlay(false); HUD.prompt(""); const n = N; N = null; if (n) n.free(); ctx.view = null; },
-    update(dt, P) { if (!N) return; N.update(dt, P); if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); was.free(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
+    update(dt, P) { if (!N) return; N.update(dt, P); if (!N) return; /* (it came to its end just now, and that has put it away) */ if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); was.free(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
 });
 /** Dark from one scene to the next (here they're put together only for a look; in the chapter there's a cut) */
 const veil = on => { let e = document.getElementById("ahVeil"); if (!e) { e = document.createElement("div"); e.id = "ahVeil"; e.style.cssText = "position:fixed;inset:0;background:#0d0a09;z-index:60;pointer-events:none;transition:opacity .4s"; document.body.appendChild(e); } e.style.opacity = on ? "1" : "0"; };
