@@ -15,8 +15,8 @@
 | **Tante Fraidy** | Loud, through a door, one excuse too many. The true thing comes out low, to herself | "I'm in the bath! I can't come, I'm in the bath!" · "Oh, she sounds the same." | "You're not home either!" · "Nothing. That's the trouble." |
 | **Leibish** | Delighted with everybody, and leaving. "You look well." Never finishes | "One minute. I'll just get my… one minute." · "Hold that a second? Thank you." | "So it won't take long." · "Exercise." |
 | **Bunim** | Neat, chatty, polite. Tells you more than you asked and corrects himself on the way | "I had a hat store. Across the street, there. Well, now it's a bank." · "Sit, sit. That one wobbles." | "A man with a number, he's on his way." · "In here it's still Thursday." *(one such line, once, near the end)* |
-| **The bubby** | The bench, her feet, the plate in front of her. Repeats what others say, as if it were news | "She just got comfortable." · "I left the bench. I never leave the bench." | "She had a face ready." |
-| **Getz** | In a panic. Starts a second sentence before the first is done | "The door! It opens! I fixed it, and it opens!" · "Take, take. Nobody comes." | "You're a person who comes when she says." |
+| **The bubby** | The bench, her feet, the plate in front of her. Repeats what others say, as if it were news | "She just got comfortable." · "I left the bench." | "She had a face ready." |
+| **Getz** | In a panic. Starts a second sentence before the first is done | "That door! I fixed it this morning!" · "Take, take. Nobody comes." | "You're a person who comes when she says." |
 
 ## What makes our pages sound like a machine
 

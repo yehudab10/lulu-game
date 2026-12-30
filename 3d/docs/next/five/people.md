@@ -372,7 +372,7 @@ MIREL: I waved.
 
 *(She rubs the clasp of her handbag with her sleeve.)*
 
-MIREL: I used to think about it a lot. How does a person do that?
+MIREL: I used to think, how does a person just leave?
 
 MIREL: And you're a nice girl.
 

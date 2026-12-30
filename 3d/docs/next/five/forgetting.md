@@ -4,6 +4,8 @@
 
 **In short:** Lulu has to move the car off a hydrant. That job has an end: the car is parked. Going back is the step *after* the end, and that's the step people forget. From there one thing pulls the next for twelve minutes. Then the pulling stops, it's quiet, and Mirel's coat is on the seat.
 
+*The bubby on the bench is written BUBBY on these pages and is `bubby` in the code. On the screen her name reads **BENCH LADY**: a player who knows nobody took her for Bubbe (2026-12-30).*
+
 ## 1. Rules
 
 1. **The title appears for the first time at the end of this chapter,** over the bench. The card at the start says "3 · A SPOT".
@@ -46,7 +48,7 @@
 | 2:10 | From the spot one sees the bench, 60 m off: yellow umbrella, **two** figures | in view |
 | 4:40 | The cake tower goes on top of the coat. A sleeve hangs out and flaps the whole way | in view, 3 min |
 | 5:40 | The Parkway, southbound: the bench goes by between the trees, 15 m away. **One** figure, green sweater, no umbrella. If the player honks, a small arm goes up | in view, about 3 s |
-| 9:10 | The bubby is at the wedding: "I left the bench. I never leave the bench." | said |
+| 9:10 | The bubby is at the wedding: "I left the bench." | said |
 | 9:50 | **The photo.** The photographer flashed when Lulu arrived with the tower. Now the picture is pinned on top of the board by the door, and the chain runs past it: Lulu laughing, the car behind her, the sleeve hanging out | in view, 2 s |
 | 11:05 | **The turn of the chain.** Lulu runs round the lamp post at the corner of Avenue M and the Parkway. Up the mall the lamps are yellow with dirt, one after another. One, 160 m off, is white, and there's something green under it | in view, about 3 s |
 | 12:25 | The photo again. ✋ look at it; no hurry now | if she wants |
@@ -123,7 +125,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 
 *Two seconds, before she's properly out: pling. A gold coin on the sidewalk, away from the bench.*
 
-- `noway` LULU *(quietly)*: "No way."
+*(She only turns her head. No line.)*
 
 *Then eight in a row. Then a curve. On foot: up a driveway, over a low wall, between sheets on a line. Every coin a note higher, and the notes turn into the tune the wedding will play.*
 
@@ -147,7 +149,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 
 ### 3.5 Getz (4:05, 50 s)
 
-- `thedoor` GETZ: "The door! It opens! I fixed it, and it opens!"
+- `thedoor` GETZ: "That door! I fixed it this morning!"
 - *(Lulu peels the gold off one and bites it.)* `chocolate` LULU: "It's chocolate."
 - `whatelse` GETZ: "What else should it be? It's a sweet table!"
 - `fourhundred` GETZ: "I have a wedding. I have four hundred people sitting there."
@@ -194,7 +196,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 - *Hold it out a second longer:* `allrightone` KNEE: "All right. One."
 
 *Step, turn, reach for the next hand. Every new hand brings another instrument in. Two, five, twelve, twenty. In passing, on a chair, a plate on her lap:*
-- `leftbench` BUBBY: "I left the bench. I never leave the bench."
+- `leftbench` BUBBY: "I left the bench."
 - `moreofthis` BUBBY: "Is there more of this?"
 
 *The bride pulls Lulu into the middle. Confetti; it stays in her hair till the bench.*
@@ -265,7 +267,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 
 *(She rubs the clasp of her handbag with her sleeve.)*
 
-- `usedtothink` MIREL: "I used to think about it a lot. How does a person do that?"
+- `usedtothink` MIREL: "I used to think, how does a person just leave?"
 - `nicegirl` MIREL: "And you're a nice girl."
 - `theysaidfive` MIREL: **"They said five minutes, too."**
 
@@ -376,7 +378,7 @@ So there's one road for everybody who has her along: the links of section 4 with
 
 *Minute 3*
 - `gotthin` BUBBY: "You got thin."
-- `knoweachother` LULU: "You two know each other?"
+- *(A long look. Lulu asks nothing.)*
 - `everybodythin` BUBBY: "Everybody got thin. Look at them."
 - `notthin` MIREL: "I'm not thin. It's the sweater."
 
