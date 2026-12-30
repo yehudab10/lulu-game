@@ -283,4 +283,6 @@ export const VOICES = {
     canpark: ["n85szd", 1.94],
     neverspot: ["cavt24", 2.82],
     passedagain: ["1lz2xk1", 3.02],
+    comeon: ["1g8yhfc", 1.65],
+    backinfive: ["5d8d38", 1.14],
 };

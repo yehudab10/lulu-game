@@ -42,6 +42,8 @@ def where(l):
     if b in('road','ride','hitch','alone'): return 'car'
     if b in('2.1','2.3','2.5','2.6') and p in('lulu','mirel') and l['key'] not in LOT: return 'car'
     if b=='2.2': return 'room'
+    if b in('3.2','3.3') and p in('lulu','mirel') or b=='3.6' and p in('lulu','accordion') or l['key']=='cityhallplease': return 'car'
+    if b in('3.7','3.8') or p=='cook': return 'room'
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
 LOT=set('thekitchen myroom wasbigger bathtub notparking ilivehere iseethat comecold couch justtonight makealeft'.split())      # said outside the car (makealeft: in chapter 3 as well, on foot)
 def todo(ch,only):

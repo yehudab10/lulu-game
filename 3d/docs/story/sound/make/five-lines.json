@@ -366,7 +366,8 @@
    "try": [
     "Mearil\u2014",
     "Mihrel\u2014"
-   ]
+   ],
+   "pick": "6i~3"
   },
   "cameback": {
    "try": [
@@ -473,6 +474,9 @@
    "try": [
     "Five minutes."
    ]
+  },
+  "withcar": {
+   "pick": "~8"
   }
  }
 }
