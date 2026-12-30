@@ -169,6 +169,12 @@
   },
   "donttell": {
    "said": "Don't tell Ima."
+  },
+  "cat": {
+   "pick": "~4"
+  },
+  "frweather": {
+   "pick": "~1"
   }
  }
 }
