@@ -33,5 +33,7 @@ Object.assign(SAY, {
     needsit: ["bubbe", "It needs something."], needsnothing: ["ima", "It needs nothing."], verygood: ["bubbe", "Very good."], delicious: ["ima", "Delicious."],
     notbetter: ["adler", "It's not better from up close."], softpart: ["robe", "That was the soft part."], thankyou: ["zaidy", "Thank you."],
     saidno: ["bubbe", "And I said no."], saidnotoo: ["adler", "And I said no."], littlemore: ["ima", "A little more."], yousitthere: ["adler", "No, you sit there."],
+    // 2.3 the glasses
+    notme: ["adler", "That's not me."],
 });
 export { SAY, WHO };
