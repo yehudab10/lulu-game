@@ -11,9 +11,11 @@ import { ensureModels, models, registerModels } from "../../models.js";
 import * as talk from "./talk.js";
 import { ears, fetchHome } from "./ears.js";
 import { fade } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as FOLK from "./people.js";
+import { faces } from "./guard.js";
 import * as P from "./props.js";
 import { makeStreet, FAR } from "./block.js";
 
@@ -22,8 +24,8 @@ registerModels({ smCat: "homes_cat" });
 export const ROW = { x: -13.25, a: 10, b: 28.8, front: -7.75, sill: 0.95 };
 export const DOOR = { fraidy: 13.6, leibish: 22.0 };
 export const SIDE = { z: 21.0, win: -10.15, pipe: -8.95, y: 4.0 };
-/** Metres a second · seconds of nothing before the feet go by themselves, before Mirel knocks, before Lulu takes hold of the pipe and hands over her glasses · where the block ends for her. */
-export const PACE = { walk: 1.55, alone: 5, knock: 4.5, hold: 4.5, glasses: 5, ends: [-9, 47] };
+/** Metres a second · seconds of nothing before the feet go by themselves, before Mirel knocks, before Lulu takes hold of the pipe and hands over her glasses, how long one tap holds it · where the block ends for her. */
+export const PACE = { walk: 1.55, alone: 5, knock: 4.5, hold: 4.5, glasses: 5, grip: 1.9, ends: [-9, 47] };
 const X = -3.85, Y = 0.12;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 const V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new V3(), UP = new V3(0, 1, 0);
@@ -101,7 +103,7 @@ export function enter(set = "doors") {
     const chair = new THREE.Group(); chair.add(P.box(0.05, 0.9, 0.05, "#3a2a1c", 0, 0.45, -0.19), P.box(0.05, 0.9, 0.05, "#3a2a1c", 0, 0.45, 0.19), P.box(0.05, 0.1, 0.4, "#3a2a1c", 0, 0.84, 0), P.box(0.05, 0.08, 0.4, "#3a2a1c", 0, 0.6, 0)); chair.visible = false; chair.traverse(o => { if (o.isMesh) { o.castShadow = false; S.set.own(o.geometry, o.material); } }); sc.add(chair);
     const gl = P.glasses("#6b6670"); gl.lens.roughness = 0.8; gl.scale.setScalar(1.35); gl.visible = false; gl.traverse(o => { if (o.isMesh) S.set.own(o.geometry, o.material); }); sc.add(gl);
     N = { S, L, M, Fr, Le, chair, gl, at, mode: "street", shot: "street", t: 0, ht: 0, idle: 0, near: null, ran: at === "street" ? 0 : 99, which: "", done: new Set(at === "fraidy2" ? ["leibish"] : at === "leibish2" ? ["fraidy"] : at === "glasses" ? ["fraidy", "leibish"] : []), once: new Set(), p: new V3(X + 0.42, Y, at === "street" ? -2.6 : at.startsWith("leibish") ? DOOR.leibish - 1 : DOOR.fraidy - 1), h: 0, v: 0, m: new V3(X - 0.36, Y, 0), mh: 0, mv: 0, lh: 0, cam: new V3(), look: new V3(), snap: true, kn: 0, open: 0, tip: 0, lv: 0, log0: talk.log.length };
-    N.m.z = N.p.z - 0.25; S.cur.run(N.ran); setState("smDoors"); if (at.startsWith("fraidy")) knock("fraidy"); else if (at.startsWith("leibish")) knock("leibish"); else if (at === "glasses") ACT.dglasses();
+    N.m.z = N.p.z - 0.25; S.cur.run(N.ran); faces(N.S.set.camera); setState("smDoors"); if (at.startsWith("fraidy")) knock("fraidy"); else if (at.startsWith("leibish")) knock("leibish"); else if (at === "glasses") ACT.dglasses();
 }
 registerState("smDoors", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
@@ -126,7 +128,7 @@ function tick(dt, Pr) {
     L.obj.position.copy(N.p); L.obj.rotation.set(0, N.lh, 0); if (kn > 0 && !N.hers) { const u = N.kn, z = DOOR[N.which], w = ease(u / 0.22) * (1 - ease((u - 0.85) / 0.35)); reach(L, _a.set(-7.62 + 0.1 * Math.abs(Math.sin((u - 0.3) * Math.PI / 0.22)), 2.28, z + 0.1), w, false); }
     L.update(dt, { walk: N.v, talk: who === "lulu", mood: N.mood || "calm" }); L.look(N.lt); M.obj.position.copy(N.m); M.obj.rotation.set(0, N.mh, 0); if (N.mode !== "glasses") { const want = kn > 0 && N.hers ? "point" : N.mode === "steps" ? "sit" : null; if (want && M.cur.name !== want) M.pose(want, want === "sit" ? 0 : 0.2); else if (!want && (M.cur.name === "point" || M.cur.name === "sit")) M.pose("stand", 0.35); } M.look(N.mt); M.update(dt, { walk: N.mv, talk: who === "mirel", ...mo });
     if (N.Fr.obj.visible) N.Fr.update(dt, { walk: N.fv || 0, talk: who === "fraidy", look: 0 }); if (N.Le.obj.visible) N.Le.update(dt, { walk: N.lv, talk: who === "leibish", look: N.up || 0, turn: N.ltw || 0 });
-    S.cat.visible = N.shot === "street" || N.shot === "cat"; view(dt); S.update(dt, N.p.x, N.p.z); if (N.near && !ctx.paused) promptAt(glyph("interact"), N.near, S.set.camera, 0); else HUD.prompt(ctx.paused || N.mode !== "street" || talk.speaking() || !N.asked || N.idle < 2.5 || N.idle > PACE.alone ? "" : moveSign());
+    thumbs.stick(N.mode !== "street" || N.which ? "off" : N.idle > PACE.alone && N.v > 0.1 ? "soft" : "on"); S.cat.visible = N.shot === "street" || N.shot === "cat"; view(dt); S.update(dt, N.p.x, N.p.z); if (N.near && !ctx.paused) promptAt(glyph("interact"), N.near, S.set.camera, 0); else HUD.prompt(ctx.paused || N.mode !== "street" || talk.speaking() || !N.asked || N.idle < 2.5 || N.idle > PACE.alone ? "" : moveSign());
 }
 // ── along the houses, the two of them ──
 function street(dt, use, x, y, l) {
@@ -154,7 +156,7 @@ function side(dt, use) {
     if (N.leg === undefined) { N.leg = 0; f.pose("over", 0); } const o = f.obj;
     if (N.off) return void look2(dt); if (!N.pipe) { const k = ease((u - 0.5) / 1.1), k2 = ease((u - 1.5) / 1.2); N.leg = k; o.rotation.set(0, Math.PI, 0); o.position.set(SIDE.win, 3.42, lerp(21.95, 21.18, k) - 0.18 * k2); if (u > 1.6 && f.cur.name !== "over2") f.pose("over2", 0.8); if (u > 3.4) { N.pipe = 0.001; N.pt = N.t; f.pose("climb", 0.7); N.y = 3.3; N.from = o.position.clone(); cue("doors.pipe", () => { tone(170, 0.5, "sawtooth", 0.02, 120); noise(0.2, 0.05, 700); }); } return void look2(dt); }
     // on the pipe: it comes away from the wall unless somebody holds it
-    N.pipe += dt; const hold = input.interactHeld || use; if (hold) N.grip = 1.5; else N.grip = Math.max(0, (N.grip || 0) - dt); if (N.idle > PACE.hold && N.pipe > PACE.hold) N.alone = true; const h = N.y > 0.12 && N.pipe > 0.9 && (N.grip > 0 || N.alone); if (h && !N.held) { cue("doors.hold", () => { tone(220, 0.12, "triangle", 0.08, 160); }); rumble(0.3, 0.2, 90); } N.held = h; if (h) N.ever = true;
+    N.pipe += dt; const hold = input.interactHeld || use; if (hold) N.grip = PACE.grip; else N.grip = Math.max(0, (N.grip || 0) - dt); if (N.idle > PACE.hold && N.pipe > PACE.hold) N.alone = true; const h = N.y > 0.12 && N.pipe > 0.9 && (N.grip > 0 || N.alone); if (h && !N.held) { cue("doors.hold", () => { tone(220, 0.12, "triangle", 0.08, 160); }); rumble(0.3, 0.2, 90); } N.held = h; if (h) N.ever = true;
     N.tip = lerp(N.tip, N.y < 0.12 ? 0 : h ? 0.005 : Math.min(0.17, 0.03 + N.pipe * 0.028) + Math.sin(N.t * 3.1) * 0.012, tau(dt, h ? 7 : 1.7)); S.pipe.rotation.x = -N.tip; if (N.y >= 0.12) N.near = N.pipe > 0.7 && !N.alone && !input.interactHeld ? new V3(SIDE.pipe, 1.35, pz) : null;
     N.vy = lerp(N.vy || 0, h && N.pipe > 1.1 ? 0.95 : 0, tau(dt, 4)); N.y = Math.max(0.1, N.y - N.vy * dt); f.obj.updateMatrixWorld(true); const k = ease(N.pipe / 0.8); S.pipe.updateMatrixWorld(true); S.pipe.localToWorld(_b.set(0, N.y - 0.1, -0.31)); o.position.lerpVectors(N.from, _b, k); if (k < 1) o.position.z -= Math.sin(k * Math.PI) * 0.25; o.rotation.set(-N.tip * k, lerp(-Math.PI, 0, k), 0, "YXZ");
     if (N.y <= 0.11 && !N.down) { N.down = N.t; f.pose("stand", 0.4); cue("doors.down", () => noise(0.08, 0.1, 300)); } look2(dt);
@@ -168,7 +170,7 @@ function look2(dt) {
 // ── "Give me your glasses" ──
 function glasses(dt, use) {
     const { L, M, gl } = N; turn("lh", 0.5, dt); turn("mh", Math.PI - 0.5, dt); N.lt = N.gv ? gl.position.clone() : eyes(M); N.mt = N.gv ? null : eyes(L); N.mood = N.gv ? "doubt" : talk.speaking() === "lulu" ? "surprised" : "calm"; N.v = N.mv = 0;
-    if (N.asks && !N.gv) { N.near = eyes(L).add(_c.set(0, 0.28, 0)); if (N.ht > 0.6 && use || N.idle > PACE.glasses && N.ht > PACE.glasses) { N.gv = 0.001; N.near = null; L.glasses(false); gl.visible = true; cue("doors.glasses", () => tone(1500, 0.06, "sine", 0.03)); rumble(0.05, 0.15, 50); } }
+    if (N.asks && !N.gv) { N.near = eyes(L).add(_c.set(0, 0.28, 0)); if (use) N.want = true; if (N.ht > 0.3 && N.want || N.idle > PACE.glasses && N.ht > PACE.glasses) { N.gv = 0.001; N.near = null; L.glasses(false); gl.visible = true; cue("doors.glasses", () => tone(1500, 0.06, "sine", 0.03)); rumble(0.05, 0.15, 50); } }
     const top = () => L.socket("head").localToWorld(new V3(0, 0.42, 0.14)); if (N.gv) {
         N.gv += dt; L.obj.updateWorldMatrix(true, true); M.obj.updateWorldMatrix(true, true); const mid = _b.copy(N.p).lerp(N.m, 0.45).setY(Y + 1.02).add(_c.set(0.16, 0, 0)), u = N.gv, k = ease((u - 0.35) / 0.7); if (u < 1.9) reach(L, u < 0.35 ? top() : mid, u < 0.35 ? ease(u / 0.3) : 1 - ease((u - 1.45) / 0.4), true); if (u > 0.7 && M.cur.name !== "polish") M.pose("polish", 0.6).feel("calm");
         const h = M.socket("handL").getWorldPosition(new V3()).lerp(M.socket("handR").getWorldPosition(_a), 0.45).add(_a.set(0.05, 0.085, -0.05)), j = ease((u - 1.05) / 0.5); gl.position.copy(top()).lerp(mid, k).lerp(h, j); L.obj.getWorldQuaternion(gl.quaternion); gl.quaternion.slerp(_q.setFromEuler(new THREE.Euler(-0.5, 1.25, 0.12 + (u > 1.7 ? Math.sin(u * 9) * 0.07 : 0), "YXZ")), j);      // (in her two hands, the lenses up to the light)

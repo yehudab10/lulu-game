@@ -147,6 +147,7 @@ export const SAY = {
     hello: ["lulu", "Hello?"],
     inthere: ["lulu", "…They have one in THERE?"],
     push: ["mirel", "PUSH!"],
+    thenleft: ["mirel", "Then LEFT!"],
     around: ["mirel", "PUSH IT AROUND!"],
     // 1.7 from outside
     looks: ["mirel", "So that's what it looks like."],

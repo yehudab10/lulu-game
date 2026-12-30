@@ -20,7 +20,7 @@ export const DAY = { start: 12180, light: 15080, board: 14660, phone: 15330, pla
 const wave = (a, n, k = 1) => i => a + Math.sin(i / n * Math.PI * 2) * k;
 /** Seven rows (data.js › COINS["1.1"] says what each coin is worth): a straight one in her lane, one in a bend, one on the wrong side, a slalom, two under Bubbe's voice, and the long curve. */
 export const ROWS = [
-    { id: "row1", from: 12740, n: 8, gap: 8, d: () => 1.75 }, { id: "row2", from: 13424, n: 8, gap: 12, d: i => 2.9 - 1.7 * Math.sin((i + 0.5) / 8 * Math.PI) }, { id: "row3", from: 14010, n: 8, gap: 9, d: () => -2.6 },
+    { id: "row1", from: 12740, n: 8, gap: 8, d: () => 1.75 }, { id: "row2", from: 13424, n: 8, gap: 12, arch: true, d: i => 2.9 - 1.7 * Math.sin((i + 0.5) / 8 * Math.PI) }, { id: "row3", from: 14010, n: 8, gap: 9, d: () => -2.6 },
     { id: "slalom", from: 14290, n: 12, gap: 11, d: wave(2.6, 6, 1.9) }, { id: "talk1", from: 15760, n: 8, gap: 9, d: () => 1.75 }, { id: "talk2", from: 17080, n: 8, gap: 10, d: i => 1.75 + 3.4 * (i / 7) * (i / 7) * (3 - 2 * i / 7) },
     { id: "long", from: 17940, n: 56, gap: 12.5, d: i => 3.4 - 2.2 * Math.sin(Math.min(1, i / 40) * Math.PI) + 0.5 * Math.sin(i * 0.4) },
 ];
@@ -100,6 +100,7 @@ function tick(dt) {
     d.p.obj.rotation.set(0, d.yaw, roll); d.p.look(D.waves > 0 && D.waves < 5 && D.wash ? D.wash.who.obj : null); d.p.update(dt, { sit: true, talk: who === "dina" || who === "both", wind: v * AIR });
     D.L.steer = car.steerVal || 0; D.L.look(D.waves > 0.8 && D.waves < 2.6 && D.wash ? D.wash.who.obj : null); D.L.update(dt, { sit: true, talk: who === "lulu" || who === "both", wind: v * AIR });
     const l2 = D.R.rows.row2; if (l2.over && !D.cheer) { D.cheer = 1; if (!l2.missed) { hands("cheer", "laugh", 2.4); D.L.act("laugh"); } }
+    if (!D.whoo && talk.speaking() === "lulu" && talk.log[talk.log.length - 1] === "whoo") { D.whoo = 1; D.R.arch(l2.n); }      // ("Did you see that?": yes, there it is)
     // the laundry by the little house, and who is behind it
     if (!D.wash && Math.abs(s - DAY.light) < 520) { D.wash = laundry(); ctx.scene.add(D.wash); } if (D.wash) { for (const c of D.wash.cloths) c.blow(D.t); D.wash.who.update(dt, { wave: D.waves > 0 && D.waves < 4.2 }); if (Math.abs(s - DAY.light) > 700) { D.wash.removeFromParent(); D.wash = null; } } if (D.waves > 0) D.waves += dt;
     // balloons over the water, geese over the last curve

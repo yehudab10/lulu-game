@@ -115,7 +115,7 @@ export function controls(ctl, dt) {
     const T = O.T, c = ctx.car, tipping = !!O.go, hands = Math.abs(ctl.steer) > 0.1 || ctl.throttle > 0.05 || ctl.brake > 0.05; O.idle = hands ? 0 : (O.idle || 0) + dt; const z = T.w_.z, a = T.w_.a, near = O.said && !past(), top = tipping ? 7.5 : near ? (talk.log.includes("driveslower") ? 0.9 : 2.2) : O.cross ? 1.6 : O.met && girls() > 0 ? 5 : SIDE.top, self = tipping || O.idle > 2.5;
     const hold = () => cl(-(((tall() ? 0.7 : 1.75) - z) * 0.12 - a) * -2.2, -1, 1);
     if (self) { ctl.steer = hold(); ctl.throttle = c.speed < (tipping ? 7 : near || O.cross ? top - 0.1 : 5.6) ? 0.5 : 0; ctl.brake = 0; ctl.analog = true; ctl.hold = ctl.fine = false; }
-    else { const out = Math.max(0, Math.abs(z) - 1.9); if (out > 0) ctl.steer = lerp(ctl.steer, cl(-((Math.sign(z) * 1.6 - z) * 0.16 - a) * -2.4, -1, 1), cl(out / 0.7)); if (Math.cos(a) < 0.35) ctl.steer = hold(); }
+    else { const out = Math.max(0, Math.abs(z) - 1.9); if (out > 0) ctl.steer = lerp(ctl.steer, cl(-((Math.sign(z) * 1.6 - z) * 0.16 - a) * -2.4, -1, 1), cl(out / 0.7)); if (Math.cos(a) < 0.35) ctl.steer = hold(); O.rest = Math.abs(ctl.steer) > 0.1 && !out ? 0 : (O.rest || 0) + dt; if (O.rest > 0.3 && !out) { ctl.steer = hold() * cl((O.rest - 0.3) / 0.7); ctl.fine = false; ctl.analog = true; } }
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 0.5) ctl.brake = Math.max(ctl.brake, near ? 0.22 : 0.35); } ctl.boost = ctl.handbrake = false;
 }
 

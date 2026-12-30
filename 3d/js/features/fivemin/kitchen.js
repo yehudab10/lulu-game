@@ -10,10 +10,12 @@ import { ensureModels } from "../../models.js";
 import * as talk from "./talk.js";
 import { fetchHome } from "./ears.js";
 import { fade } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { cue, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import { H, makeHome, NEED } from "./homeset.js";
+import { faces } from "./guard.js";
 
 const [TX, TZ] = H.table, SIDE = 58 * Math.PI / 180;
 /** Where everybody is: Ima's chair (then Mirel's), Lulu's round the corner, the two bowls, the stove; [x, z]. */
@@ -47,8 +49,10 @@ export function enter() {
     S.glow.color.set("#ffb066"); S.glow.position.set(4.7, 1.5, -5.25); S.night.position.set(TX + 0.1, 0.92, TZ - 0.15);      // (what the table top gives back)
    
     N = { S, L, I, M, bm, bl, sl, sm, pud, st, phase: "in", shot: "asleep", t: 0, ht: 0, idle: 0, near: null, lp: new THREE.Vector3(0.05, 0, 0.75), lh: Math.PI, mp: new THREE.Vector3(-0.1, 0, 1.75), mh: Math.PI, ip: new THREE.Vector3(AT.ima[0], 0.02, AT.ima[1]), ih: Math.PI, way: [], v: 0, n: 0, eat: 0, meat: 0, cam: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50, snap: true, done: new Set(), log0: talk.log.length };
-    setState("smKitchen");
+    about(); setState("smKitchen");
 }
+/** Whom each picture is about (guard.js: nobody stands before these faces). */
+const about = () => { const { L, I, M } = N, c = N.S.set.camera; faces(c, ...(N.shot === "asleep" ? [L, I, M] : N.shot === "mirel" ? [M] : N.shot === "stove" ? [I, M] : N.shot === "watch" ? [I] : [L, M])); };
 registerState("smKitchen", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { N.lbl = l.textContent; l.textContent = ""; } A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
@@ -58,7 +62,7 @@ registerState("smKitchen", {
 addTouchButton({ id: "smSoup", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.near) });
 
 function lens(fov, dt, rate) { const c = N.S.set.camera, k = N.snap ? 1 : 1 - Math.exp(-dt * rate); N.c = N.c || N.cam.clone(); N.l = N.l || N.look.clone(); N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix(); }
-function cut(shot) { N.shot = shot; N.snap = true; N.st0 = N.t; }
+function cut(shot) { N.shot = shot; N.snap = true; N.st0 = N.t; about(); }
 /** Someone goes to (x, z): true while on the way; the heading follows. */
 function goes(p, k, x, z, v, dt) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < 0.03) return 0; const s = Math.min(d, v * dt); p.x += dx / d * s; p.z += dz / d * s; N[k] += wrap(Math.atan2(dx, dz) - N[k]) * Math.min(1, dt * 8); return v * Math.min(1, d * 4 + 0.2); }
 const turn = (k, to, dt, r = 5) => { N[k] += wrap(to - N[k]) * Math.min(1, dt * r); }, once = (k, f) => { if (!N.done.has(k)) { N.done.add(k); f(); } };
@@ -69,18 +73,18 @@ function tick(dt, Pr) {
     once("car", () => A.sfxCarDoor("shut")); S.open = lerp(S.open, N.t > 0.7 && N.t < 5.6 ? 1 : 0, 1 - Math.exp(-dt * (N.t < 5.6 ? 4.5 : 6))); if (N.t > 0.7) once("door", () => cue("home.door", () => { noise(0.4, 0.07, 320); tone(140, 0.35, "sawtooth", 0.015, 190); })); if (N.t > 6.0) once("shut", () => cue("home.doorshut", () => { noise(0.1, 0.1, 160); tone(70, 0.18, "triangle", 0.12, 44); }));
     if (N.phase === "in") {      // the door, the two of them, and nobody wakes up
         
-        const hot = N.t > 2.6; if (!hot) { if (N.t > 1.0) lw = goes(N.lp, "lh", 0.62, -0.78, 1.15, dt); } else { const far = Math.hypot(1.98 - N.lp.x, -0.66 - N.lp.z); if (use) N.auto = true; const v = N.auto ? 1.25 : go ? go * 1.35 : N.idle > WAIT.walk ? 0.8 : 0; if (v) lw = goes(N.lp, "lh", 1.98, -0.66, v, dt); if (far > 0.05) N.near = N.auto ? null : [0]; else { N.phase = "wake"; N.ht = 0; } }
+        const hot = N.t > 2.6; if (!hot) { if (N.t > 1.0) lw = goes(N.lp, "lh", 0.62, -0.78, 1.15, dt); } else { const far = Math.hypot(1.98 - N.lp.x, -0.66 - N.lp.z); if (use) N.auto = true; const v = N.auto ? 1.7 : go ? go * 1.35 : N.idle > WAIT.walk ? 0.8 : 0; if (v) lw = goes(N.lp, "lh", 1.98, -0.66, v, dt); if (N.auto) reach(L, 2.52, 1.12, -0.80, 0.35 + 0.65 * ease(1 - far / 1.4), false); if (far > 0.05) N.near = N.auto ? null : [0]; else { N.phase = "wake"; N.ht = 0; } } thumbs.stick(!hot ? "off" : N.auto || lw && !go ? "soft" : "on");
     } else if (N.phase === "wake") {
-        turn("lh", Math.PI / 2 + 0.15, dt); const k = ease(N.ht / 0.35) * (1 - ease((N.ht - 2.6) / 0.6)); if (k > 0.02) reach(L, 2.52, 1.12, -0.80, k, false); if (N.ht > 0.45) once("touch", () => { cue("kitchen.shoulder", () => noise(0.09, 0.03, 260)); rumble(0.15, 0.1, 90); }); if (N.ht > 0.55 && I.cur.name === "asleepR") { I.pose("half", 1.1).feel("half"); }
+        turn("lh", Math.PI / 2 + 0.15, dt); const k = ease(N.auto ? 1 : N.ht / 0.35) * (1 - ease((N.ht - 2.6) / 0.6)); if (k > 0.02) reach(L, 2.52, 1.12, -0.80, k, false); if (N.ht > 0.45) once("touch", () => { cue("kitchen.shoulder", () => noise(0.09, 0.03, 260)); rumble(0.15, 0.1, 90); }); if (N.ht > 0.55 && I.cur.name === "asleepR") { I.pose("half", 1.1).feel("half"); }
         if (N.shot === "mirel") { turn("lh", -Math.PI / 2 - 0.1, dt); I.feel("worried"); }
     } else if (N.phase === "stove") {
         N.lp.set(...at3(2.5, -2.95)); N.lh = 0.9; turn("ih", N.stir ? Math.PI : Math.atan2(N.mp.x - N.ip.x, N.mp.z - N.ip.z), dt, 4); turn("mh", Math.atan2(N.ip.x - N.mp.x, N.ip.z - N.mp.z), dt);
     } else if (N.phase === "chair") {
-        mo.sit = true; if (N.sat == null) { N.near = N.ht > 0.6 ? [0] : null; turn("lh", -1.9, dt); if (N.ht > 0.6 && (use || go) || N.called && N.ht - N.called > 2.4) { N.sat = 0; N.near = null; N.from = N.lp.clone(); cue("kitchen.chair", () => { noise(0.22, 0.09, 300); tone(150, 0.2, "sawtooth", 0.015, 120); }); rumble(0.25, 0.1, 120); } }
+        mo.sit = true; if (N.sat == null) { N.near = N.ht > 0.3 ? [0] : null; turn("lh", -1.9, dt); if (use) N.wants = true; if (N.ht > 0.3 && (N.wants || go) || N.called && N.ht - N.called > 2.4) { N.sat = 0; N.near = null; N.from = N.lp.clone(); cue("kitchen.chair", () => { noise(0.22, 0.09, 300); tone(150, 0.2, "sawtooth", 0.015, 120); }); rumble(0.25, 0.1, 120); } }
         else { N.sat = Math.min(1, N.sat + dt / 0.75); sitting(); if (N.sat >= 1) { N.phase = "table"; N.ht = 0; } }
         if (N.bowls) serving(dt);
     } else if (N.phase === "table") { mo.sit = true; sitting(); if (N.bowls) serving(dt); if (N.soup) spoons(dt, use || go && !N.wasgo); }
-    N.wasgo = go;
+    N.wasgo = go; if (N.phase !== "in") thumbs.stick("off");
     if ((N.phase === "in" || N.phase === "wake") && N.t > 1.9) { mw = goes(N.mp, "mh", 0.1, -0.56, 0.85, dt); if (!mw) turn("mh", 1.5, dt, 3); }
     // Ima, wherever she's wanted
     if (N.imaGo) { const [x, z] = N.way[0] || []; if (x == null) N.imaGo = false; else { iw = goes(N.ip, "ih", x, z, 0.85, dt); if (!iw) N.way.shift(); } }
@@ -102,8 +106,8 @@ function serving(dt) {
 }
 /** Three of them. The third is Mirel's, too. */
 function spoons(dt, use) {
-    if (!N.served) return; if (N.eat > 0) { const was = N.eat; N.eat += dt / WAIT.eat; if (was < 0.18 && N.eat >= 0.18) cue("kitchen.spoon", () => { tone(1900, 0.05, "sine", 0.02); tone(2500, 0.05, "sine", 0.012, 0, 0.03); }, N.n); if (N.eat >= 1) { N.eat = 0; N.n++; N.ht = 0; N.idle = 0; N.bl.soup.position.y -= 0.004; } }
-    else if (N.n < 3) { N.near = N.ht > 0.35 ? [0] : null; if (N.ht > 0.35 && use || N.idle > WAIT.spoon) { N.eat = 0.001; if (N.n === 2) N.meat = -0.25; rumble(0.08, 0.05, 60); } }
+    if (use) N.more = true; if (!N.served) return; if (N.eat > 0) { const was = N.eat; N.eat += dt / WAIT.eat; if (was < 0.18 && N.eat >= 0.18) cue("kitchen.spoon", () => { tone(1900, 0.05, "sine", 0.02); tone(2500, 0.05, "sine", 0.012, 0, 0.03); }, N.n); if (N.eat >= 1) { N.eat = 0; N.n++; N.ht = 0; N.idle = 0; N.bl.soup.position.y -= 0.004; } }
+    else if (N.n < 3) { N.near = N.ht > 0.35 ? [0] : null; if (N.ht > 0.35 && N.more || N.idle > WAIT.spoon) { N.eat = 0.001; N.more = false; if (N.n === 2) N.meat = -0.25; rumble(0.08, 0.05, 60); } }
     if (N.n === 1 && !N.eat) once("takes", () => { N.M.pose("spoon", 0.7); }); if (N.meat !== 0) { N.meat = Math.min(1, N.meat + dt / (WAIT.eat * 1.25)); if (N.meat === 1) N.meat = 0; }
     if (N.n >= 3 && N.ht > 0.5) once("over", () => fade(1, 1.5).then(() => { if (N) N.gone = true; }));
 }
@@ -116,14 +120,16 @@ function hands(dt) {
 }
 const _d = new THREE.Vector3(), _e = new THREE.Vector3(), _v = new THREE.Vector3();
 function room(dt) {
-    const S = N.S; S.lamp.intensity = 3.6 + Math.sin(N.t * 7) * 0.05; S.glow.position.set(...(N.shot === "mirel" ? [1.5, 1.75, -0.8] : N.shot === "stove" ? [4.1, 1.7, -3.1] : [4.7, 1.5, -5.25])); S.glow.intensity = (N.shot === "stove" ? 2.6 : 0.55) + Math.sin(N.t * 13) * 0.05; S.night.intensity = 0.32; S.sweepL.intensity = 0; S.out.visible = S.open > 0.03; const h = S.out.getObjectByName("myhouse"); if (h) h.visible = false; S.near(0, 3); S.wind = 0.1; S.calm = 0.2; S.update(dt); S.set.hemi.intensity = 0.3;
+    const S = N.S; S.lamp.intensity = 3.6 + Math.sin(N.t * 7) * 0.05; S.glow.position.set(...(N.shot === "mirel" ? [1.5, 1.75, -0.8] : N.shot === "stove" ? [4.1, 1.7, -3.1] : N.shot === "watch" ? [5.1, 1.3, -5.5] : [4.7, 1.5, -5.25])); S.glow.intensity = (N.shot === "stove" ? 2.6 : N.shot === "watch" ? 0.7 : 0.55) + Math.sin(N.t * 13) * 0.05; S.night.intensity = 0.32; S.sweepL.intensity = 0; S.out.visible = S.open > 0.03; const h = S.out.getObjectByName("myhouse"); if (h) h.visible = false; S.near(0, 3); S.wind = 0.1; S.calm = 0.2; S.update(dt); S.set.hemi.intensity = 0.3;
     const w = N.phase === "in" || N.phase === "wake" ? ease((N.t - 3.2) / 9) : 1; N.pud.scale.setScalar(0.05 + w * 0.95); const [p, a, b] = N.st; p.position.set(4.68, 1.2, -5.62); a.position.copy(N.bm.position); b.position.copy(N.bl.position); a.visible = N.bm.visible; b.visible = N.bl.visible; for (const q of N.st) q.u.uT.value += dt;
 }
 /** Five settings, all quiet: across the table to the door · over her to the two of them · the guest · at the stove · past her to the table · the table. */
 function view(dt) {
     const t9 = tall(), u = N.t - (N.st0 || 0), d = Math.min(1, u / 14); let fov = 50, r = 2.2;
-    if (N.shot === "asleep") { const k = N.phase === "wake" ? 1 : ease((N.lp.x - 0.7) / 1.2); N.cam.set(t9 ? 4.1 : 4.25, 1.2 + k * 0.08, t9 ? -2.5 : -2.35); N.look.set(lerp(t9 ? 1.5 : 1.3, t9 ? 2.32 : 2.0, k), lerp(0.98, 1.1, k), -0.72); fov = t9 ? 60 : 44; }
-    else if (N.shot === "mirel") { N.cam.set(t9 ? 1.86 : 1.9, 1.2, t9 ? -0.5 : -0.6); N.look.set(0.1, t9 ? 0.93 : 1.0, -0.56); fov = t9 ? 60 : 50; N.cam.x -= d * 0.25; }
+    if (N.shot === "asleep") { const k = N.phase === "wake" ? 1 : ease((N.lp.x - 0.7) / 1.2); N.cam.set(t9 ? 4.1 : 4.25, 1.2 + k * 0.08, t9 ? -2.5 : -2.35); N.look.set(lerp(t9 ? 1.5 : 1.3, t9 ? 2.32 : 2.0, k), lerp(0.98, 1.1, k), -0.72); fov = t9 ? 60 : 44;
+        // (when Ima lifts her head the lens has gone round the table a little: her, Lulu beside her, and the one by the door)
+        const w = N.phase === "wake" ? ease(N.ht / 1.3) : 0; N.cam.lerp(_a.set(t9 ? 3.72 : 3.3, 1.34, t9 ? -3.5 : -3.05), w); N.look.lerp(_a.set(t9 ? 2.25 : 1.62, t9 ? 1.02 : 1.12, -0.7), w); if (w) r = 3.2; }
+    else if (N.shot === "mirel") { N.cam.set(1.36, 1.22, t9 ? -0.72 : -0.8); N.look.set(t9 ? 0.1 : 0.05, t9 ? 1.16 : 1.13, -0.56); fov = t9 ? 56 : 48; N.cam.x -= d * 0.15; }          // (from beside Lulu, not through her)
     else if (N.shot === "stove") { N.cam.set(t9 ? 4.2 : 4.0, 1.45, t9 ? -1.55 : -2.1); N.look.set(4.13, t9 ? 1.1 : 1.26, -4.6); fov = t9 ? 64 : 44; N.cam.z -= d * 0.2; }
     else if (N.shot === "watch") { N.cam.set(5.05, 1.66, -7.2); N.look.set(t9 ? 3.98 : 3.85, 1.14, -3.4); fov = t9 ? 46 : 35; N.cam.z += d * 0.4; }
     else { const c = N.phase === "chair" && !N.bowls, b = N.phase === "chair" && !!N.bowls, w = c ? 0 : N.soup && N.n + (N.eat > 0 ? 1 : 0) > 0 ? 1 : 0.4; N.cam.set(2.35, 1.42, -3.95); N.look.set(t9 ? c ? 3.22 : b ? 2.86 : 2.45 + w * 0.6 : 2.9, c ? 1.05 : 0.98, -0.95); fov = t9 ? c ? 54 : b ? 64 : 48 : 38; N.cam.z += d * 0.3; r = 1.6; }
