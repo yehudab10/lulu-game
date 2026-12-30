@@ -3,6 +3,7 @@
 import * as C from "../athome/chapter.js";
 import { hear } from "../athome/voices.js";
 import { S, mark } from "./state.js";
+import { knows } from "./know.js";
 import { world as W, fade } from "./stage.js";
 /** beat → [the scene, what it's opened with when she comes back right there] */
 const OF = { hmbell: ["evening", { from: "" }], hmseats: ["evening", { from: "seats" }], hmglasses: ["evening", { from: "glasses" }] };
@@ -11,9 +12,9 @@ const INSIDE = { seats: ["hmseats", "2.2"], glasses: ["hmglasses", "2.3"] };
 async function play(id) {
     const [scene, o] = OF[id]; await C.play(scene, { ...o, card: id === "hmbell", at: k => { const q = INSIDE[k]; if (q) { mark(8, q[0]); hear(q[1]); } if (k === "seats") soon(); } }); await fade(1, 0.6);          /* (they all look down into the street; then one is in it) */
 }
-/** OUTDOORS: a place of the town's (stage.js › PLACES) that plays itself; it says when it's over. beat → its file, what the file calls it */
+/** OUTDOORS: a place of the town's (stage.js › PLACES) that plays itself; it says when it's over, and leaves it black. (seats: they stand around in the street in the order they sat in) beat → its file, what the file calls it */
 const OUT = { hmtow: [() => import("../athome/tow.js"), "tow"], hmforty: [() => import("../athome/forty.js"), "forty"] };
-let over = null; const place = ([file, name]) => { let M = null; return { need: async () => { M = await file(); await M.PLACES[name].need(); }, make(w) { over = new Promise(then => M.opens({ then, from: "" })); return M.PLACES[name].make(w); } }; };
+let over = null; const place = ([file, name]) => { let M = null; return { need: async () => { M = await file(); await M.PLACES[name].need(); }, make(w) { over = new Promise(then => M.opens({ then, from: "", seats: (knows("seats") || []).filter(Boolean) })); return M.PLACES[name].make(w); } }; };
 /** While they're finding their seats the street is fetched; nobody waits for it */
 const soon = () => void OUT.hmtow[0]().catch(e => console.warn("[story] next", e));
 export const COND = {}, PLACES = Object.fromEntries(Object.entries(OUT).map(([id, q]) => [id, place(q)])), ACT = { hmparty: play, hmout: () => over };
