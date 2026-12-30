@@ -31,9 +31,14 @@ export const ALSO = {
     them: ["whendry", "acrossfrom", "theysawyou", "wheresmirel", "whybuffalo", "parentsthere", "hadananswer", "didntyouyell", "gotdark", "whosupatfour", "bunimwas", "yesisaw", "hadabulb", "isawit", "thewholetime", "wouldtheycome", "onehour", "soicame", "youcame", "dontyoucome", "whynotme", "anybodycansend", "wantthem", "ipromise", "whatsitnow", "itsthursday"],
     write: ["isthatit"],
     // chapter 6
+    everybody: ["youcoming", "rightbehind"], behindthem: ["annoyed"],
     bagel: ["isthislakewood", "almostlake", "thankslady"], soup: ["longway6", "eatwhile", "thelady", "somebodygot6", "whereto", "justback", "thatsforyou"],
     promise: ["goesround", "thenstopit", "holdittoo", "howdoiget", "sayhello6", "whatpromised", "themagain", "mgood6", "illbesix", "fiveminutes6", "okfive"],
     turnoff: ["undersoon", "towerstood", "tillwind", "gooddriver6", "justyou", "justme", "askednotto", "iknowasked", "thestove", "somebodywent", "everybodydry", "mendelsit", "zaidyno", "itsmendel6", "lettingwetin", "yousaidfive", "iknowisaid"],
+    whohas: ["whosaidit", "didiwanttea", "didyougetit", "nonever", "whohasbunim", "dontlookatme"],
+    thirtynine: ["thatsme38", "yourelate", "didntcall", "soaskme", "itsfriday", "justbunim", "forawalk", "maybewalk"],
+    avenuek: ["mystore", "greenhat", "stillhaveit"],
+    comein: ["youreup", "everynightup", "doesntsqueak", "ifsheknocks", "righthere", "likeanidiot", "ifalight", "leftitoff", "yougotold", "thekneesits", "sosayit", "hehadkeys", "itoldhim", "didyouthink", "ettieno", "walkedhome6", "askedwhere", "whatbuying", "rolls", "worthit", "yesworth", "wellgood", "dontforgive", "bubbeknows", "onlysaying", "areyoucold", "otherone", "itsticks", "youpushit", "howitopens", "leaveitin", "theressoup", "soupatfour", "fiveminutesin", "sitdoesnt", "comeinsoup", "okaylast"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
