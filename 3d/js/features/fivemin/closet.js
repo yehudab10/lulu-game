@@ -17,12 +17,13 @@ import * as THUMBS from "./thumbs.js";
 import { faces, unwatch } from "./guard.js";
 import { fade } from "./stage.js";
 import { makeCloset, C } from "./closetset.js";
+import { papers } from "./paper.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** lead: one sees a tug come for so long · grace: and so long after it's there it still counts · elbow: who does nothing for so long is helped · draw: the finger's fastest, plans' lengths a second · help: after so many seconds of trying any push will do */
 export const GO = { lead: 1.45, grace: 0.45, elbow: 8, draw: 0.34, stick: 0.26, help: 40, near: 0.13 };
 const LULU = [-0.61, -0.30], FRAIDY = C.chair, HERS = new V3(0.27, 0.96, -0.22), UP = new V3(0, 1, 0);
 let N = null; export const now = () => N;
-export const need = () => { fetchHome("windows"); return FOLK.ready("lulu", "fraidy"); };
+export const need = () => { fetchHome("windows"); return Promise.all([FOLK.ready("lulu", "fraidy"), papers()]); };
 
 // ── the pictures ── [from, to, how wide] upright · the same sideways
 const SHOT = {
@@ -34,8 +35,8 @@ const SHOT = {
     drawers: { t: [[-0.06, 1.20, 1.42], [-0.02, 0.70, 0.02], 50], w: [[-0.10, 1.05, 0.95], [0.0, 0.68, 0.05], 38] },
     roll: { t: [[0.0, 2.05, 1.15], [0.0, 0.74, -0.34], 52], w: [[0.0, 1.75, 0.95], [0.0, 0.74, -0.40], 46] },
     whole: { t: [[0.0, 2.62, -0.13], [0.0, 0.74, -0.40], 50], w: [[0.0, 2.02, -0.08], [0.0, 0.74, -0.40], 48] },
-    tickets: { t: [[0.17, 1.63, 0.25], [0.205, 0.75, -0.030], 27], w: [[0.17, 1.63, 0.25], [0.205, 0.75, -0.035], 19] },
-    last: { t: [[0.155, 1.66, 0.27], [0.135, 1.05, -0.02], 21], w: [[0.155, 1.66, 0.27], [0.15, 1.05, -0.02], 17] },
+    tickets: { t: [[0.17, 1.63, 0.25], [0.205, 0.75, -0.030], 27], w: [[0.17, 1.63, 0.25], [0.205, 0.75, -0.035], 16] },
+    last: { t: [[0.165, 1.66, 0.27], [0.174, 1.05, -0.02], 21], w: [[0.165, 1.66, 0.27], [0.174, 1.05, -0.02], 14.5] },
     cup: { t: [[-0.34, 1.20, 0.60], [0.50, 1.02, -0.36], 40], w: [[-0.34, 1.20, 0.60], [0.40, 1.04, -0.36], 31] },
     away: { t: [[0.16, 1.28, 1.20], [0.62, 1.04, -0.34], 38], w: [[0.16, 1.26, 1.20], [0.50, 1.06, -0.34], 29] },
 };

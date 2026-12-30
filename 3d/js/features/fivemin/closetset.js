@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import * as P from "./props.js";
 import { cord, CORD } from "./cord.js";
-import { sheet, trace, ticketFront, ticketBack, ROAD, RED } from "./plan.js";
+import { sheet, trace, ticketFront, ticketBack } from "./paper.js";
+import { ROAD, RED } from "./plan.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), rnd = i => { const q = Math.sin(i * 91.7 + 2.3) * 43758.5453; return q - Math.floor(q); };
 /** half, back, front, up: the room · table: half its width, its back and its front edge · top: how high · wheel: from there the string hangs · plan: how wide, how long · staple: the tickets hang there [x, z] · n: how many */
 export const C = { half: 1.04, back: -1.16, front: 1.1, up: 3.9, table: [0.39, -0.98, 0.12], top: 0.74, wheel: [0.0, 2.55, -0.52], plan: [0.70, 1.0], edge: 0.085, staple: [0.205, -0.045], n: 37, chair: [0.69, -0.34], drawer: 0.185 };
