@@ -1,5 +1,7 @@
-// features/fivemin/ch6.js — CHAPTER 6 · BIG WATER, as data (run.js reads it; docs/next/five/bigwater.md). Fetched only when she gets there (index.js). So far: 6.3, up to where there's no ring any more.
+// features/fivemin/ch6.js — CHAPTER 6 · BIG WATER, as data (run.js reads it; docs/next/five/bigwater.md). Fetched only when she gets there (index.js). So far: 6.2 (promise.js), 6.3 (bigwater.js), 6.5 and 6.6 (over.js, rope.js).
+// Facts: went: "lulu" (6.6 A: she has driven out alone) or "them" (6.6 B: five people on a rope)
 import * as bigwater from "./bigwater.js";
-const ALL = [bigwater], all = k => Object.assign({}, ...ALL.map(m => m[k] || {}));
-export const CH6 = { n: 6, name: "BIG WATER", upto: null, beats: ALL.flatMap(m => m.BEATS) };
+import * as rope from "./rope.js";
+const ALL = [bigwater, rope], all = k => Object.assign({}, ...ALL.map(m => m[k] || {})), beat = (m, id) => m.BEATS.filter(b => b.id === id);
+export const CH6 = { n: 6, name: "BIG WATER", upto: null, beats: [...beat(rope, "promise"), ...bigwater.BEATS, ...beat(rope, "turnoff")] };
 export const COND = all("COND"), ACT = all("ACT"), PLACES = all("PLACES"), SETS = all("SETS");

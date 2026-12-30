@@ -33,6 +33,9 @@ def arm(m, j, R, col, kind=PLAIN, part="all", to=.96, n=8, rings=7, cuff=None, d
         path = np.array([sh + AD * z for z in t]); e = path[-1]; path = np.concatenate([path, [e - AD * .004, e - AD * .05]]); V, T = tube(path[:rings], [(a, a * 1.05) for a in r], n, up=(0, 0, 1), caps=(True, False)); V, T = side(V, T, g); m.add(V, T, col, armw(j, q, g), part, kind=kind, s=lambda v: np.tile(np.cos(np.arange(n) * 2 * math.pi / n) * .06, 40)[:len(v)])
         V, T = grid([[o + (TH * math.cos(z) + PN * math.sin(z)) * b for z in np.arange(n) * 2 * math.pi / n] for o, b in ((e, r[-1]), (e - AD * .05, r[-1] * .7))]); V, T = side(V, T, g); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); k = (e - AD * .025) * [g, 1, 1]; T = T[:, ::-1] if (f * (k - V[T].mean(1))).sum() < 0 else T; m.add(V, T, C(col) * dark, armw(j, q, g), part, .6, kind=kind)
         if cuff: V, T = tube([sh + AD * (L * to - .035), sh + AD * (L * to - .032), sh + AD * (L * to + .002)], [r[-1] * 1.02, r[-1] * 1.14, r[-1] * 1.16], n, up=(0, 0, 1), caps=(True, True)); V, T = side(V, T, g); m.add(V, T, cuff[0], armw(j, q, g), part, crease=50, kind=cuff[1])
+def wrists(m, j, skin, fat=1.0, part="all"):
+    """a bit of forearm in the sleeve: for whoever bends the wrist far (a hand on a rope), else one sees where the hand ends"""
+    k = j["hs"]; sleeves(m, j, skin, [.0215 * k * fat, .0215 * k * fat, .0205 * k], part, to=1.015, start=j["up"] + j["fo"] * .66, rings=4, n=7, kind=SKINNY, lining=skin, ao=.5, drop=0, wrinkle=0)
 def trousers(m, j, R, col, kind=PLAIN, part="all", n=9, puddle=0., only="LR"):
     """R: [(how far down 0..1, radius, z)]; puddle: too long, they lie on the shoes"""
     th, sn, ft = (np.array(j[q]) for q in ("thigh", "shin", "foot")); K = (th[1] - sn[1]) / (th[1] - ft[1])
@@ -84,3 +87,13 @@ def belt(m, j, R, folds, y, col, kind=FLUFF, part="all", r=.013, ends=(.22, .17)
     for g, L in zip((1, -1), ends):
         P = [f(y - .01, .05 * g, r * 1.4), f(y - L * .5, .09 * g, r * 1.2), f(y - L, .12 * g, r)]; V, T = tube(P, [r * .8, r * .7, r * .7], 5); m.add(V, T, col, tw, part, .6, kind=kind); tuft(m, P[-1], (.017, .030, .017), col, part, 5, 3, tw(P[-1]), kind)
 def extras(j, hc, face, wear, **k): return {"wear": wear, "up": j["up"], "fo": j["fo"], "hs": j["hs"], "headc": np.asarray(hc).tolist(), "face": face, **k}
+def dishtowel(m, P, w, part="towel", deep=.010, seed=0):
+    """a dish towel thrown over a shoulder: `P` rows of points from the front hem over the shoulder to the back hem. Small checks all over in one colour (the game's `a` and `b`: kit.py › CHECKS), crumpled, its hems crooked.
+    No bands, no stripes, no fringes, never white: a pale cloth with a stripe on a shoulder is a prayer shawl to whoever knows one"""
+    P = np.asarray(P, float); R, n = P.shape[:2]; o = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); o = nrm(o.reshape(-1, 3)).reshape(R, n, 3); mid = P.mean((0, 1)); o = o * np.sign((o * (P - mid)).sum() or 1)
+    i, j = np.meshgrid(np.linspace(0, 1, R), np.linspace(0, 1, n), indexing="ij"); end = np.abs(i - .5) * 2; c = P.mean(1, keepdims=True); k = (.74 + .26 * end ** 1.5)[..., None]          # (gathered where it lies on the shoulder)
+    fold = .5 + .5 * np.sin(j * 11 + 2.2 * np.sin(i * 7 + seed) + seed) + .35 * np.sin(i * 19 + j * 5 + seed * 2); Q = c + (P - c) * k + o * (deep * np.clip(fold, 0, 1.3) * (.55 + .45 * end))[..., None]
+    Q[0, :, 1] += .016 * np.sin(np.linspace(0, 3.4, n) + seed); Q[-1, :, 1] += .018 * np.cos(np.linspace(0, 2.6, n) + seed)
+    V, T = grid(Q, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * o.reshape(-1, 3)[T[:, 0]]).sum() > 0 else T[:, ::-1]
+    al = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P.mean(1), axis=0), axis=1))]); ac = np.linalg.norm(P[:, -1] - P[:, 0], axis=1).mean(); q = min(4.6, 2.10 / (al[-1] + .02)); u = (j * ac * q).ravel(); v = np.repeat((al - al[-1] / 2) * q / 2.6, n); assert np.abs(v).max() < .42          # (beyond that the checks would run out into stripes)
+    for A, B, K, ao in ((V, T, .62, .75), (V - o.reshape(-1, 3) * .004, T[:, ::-1], .42, .5)): m.add(A, B, np.full(3, K), w, part, ao, kind=CHECKS, s=lambda q: u); m.S[-1][:, 1] = CHECKS + v

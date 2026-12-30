@@ -16,6 +16,7 @@ import { nights, able } from "./mirelnight.js";
 import { Folk, MOODS } from "./acting.js";
 import { Story, preload } from "./lulu.js";
 import { Haired } from "./hair.js";
+import { inWater } from "./wading.js";
 export { fraidy, leibish, bathrobe, neighbor, NEIGHBORS } from "./street.js";
 export { girls, mirel62, ettie62, skater, hurry, hatter, passer, PASSERS, skates, LIGHT62 } from "./sixtytwo.js";          // (1962)
 export { malka } from "./malka.js"; export { coatSeat, coatHeld, coatArm, chocCoin } from "./coats.js"; export { mirelShoes } from "./mirelnight.js";          // (chapter 3)
@@ -159,6 +160,8 @@ const BUBBE = {
         oy: { ...R0, head: [0.03, 0, 0.06], L: { in: "head", h: [0.165, 0.975, 0.215], e: [0.9, -0.9, 0], f: [-0.02, 0.96, -0.25], p: [-0.88, 0, -0.48], g: 0.08 }, R: { in: "head", h: [-0.165, 0.975, 0.215], e: [-0.9, -0.9, 0], f: [0.02, 0.96, -0.25], p: [0.88, 0, -0.48], g: 0.08 }, live(S, t) { S.head[2] += 0.07 * sin(t * 2.4); } },
         // two fingers in the blind
         blind: { ...R0, ...BELLY, spine: [0.12, 0, 0], chest: [0.08, 0, 0], head: [-0.04, 0, 0.06], R: { h: [-0.085, 1.075, 0.330], e: [-0.8, -1, 0], f: [0.55, 0.20, 0.80], p: [0.25, -0.95, 0.05], g: 0.9, ix: 0.06, th: 0.25 } },
+        // through the water: the coat held up out of it (`tuck`: how far her hand has pulled it)
+        ...inWater("bubbe", { ...R0, spine: [0.06, 0, 0], chest: [0.04, 0, 0], head: [-0.09, 0, 0] }, { hs: 0.90, e: [0.8, 0.1, -1], f: [0.72, -0.68, 0.10], p: [-0.68, -0.72, 0] }, { h: [-0.222, 0.622, 0.200], e: [-1, 0.1, -0.7], f: [0.24, -0.92, 0.28], p: [0.62, -0.10, -0.78], g: 0.90, ix: 0.88, th: 0.75 }, { more: { tuck: [-0.012, 0.112, 0.046] }, busy: { h: [0.185, 0.600, 0.205], e: [1, 0, -0.7], f: [-0.24, -0.92, 0.28], p: [-0.62, -0.10, -0.78], g: 0.88, th: 0.7 } }),
         // in a kitchen chair: both feet just reach the floor, her hands on her apron
         sit: { ...R0, ...B1, ...B2 },
         earSit: { ...R0, ...B1, ...B2, head: [0.02, -0.16, 0.10], L: { in: "head", h: [0.250, 0.985, 0.088], e: [0.9, -0.8, 0.1], f: [-0.30, 0.92, -0.28], p: [-0.80, -0.35, -0.45], g: 0.45, ix: 0.34, th: 0.75 }, live(S, t) { S.L.h[2] += 0.004 * sin(t * 3.1); S.L.h[1] += 0.003 * sin(t * 2.3); } },
@@ -172,7 +175,8 @@ const BUBBE = {
 export function bubbe() {
     const b = new Folk(models.fiveBubbe, BUBBE), wear = b.wear.bind(b); let label = null;
     b.wear = o => { const w = Object.assign({}, b.on, o); wear({ ...o, collar: !!w.indoors && !b.near, sleeveL: !!(w.inL ?? w.coat), sleeveR: !!(w.inR ?? w.coat), puffL: !!w.indoors && !(w.inL ?? w.coat), puffR: !!w.indoors && !(w.inR ?? w.coat), hair: !b.near, neck: !b.near, ears: !b.near, earringL: !b.near && w.earring !== false }); if (b.on.dish && !label) { label = kugelNote(0.150, 0.062); label.position.set(0, 0.0915, 0.020); label.rotation.set(-Math.PI / 2, 0, 0.09); b.socket("bag").add(label); } if (label) label.visible = !!b.on.dish; return b; };
-    b.outside = on => b.wear({ coat: on, apron: !on, indoors: !on }); return b;
+    b.outside = on => b.wear({ coat: on, apron: !on, indoors: !on });
+    if (b.B.tuck) { const r = b.G.tuck.rest, at = [0, 0, 0]; b.after = dt => { const to = b.cur.tuck || [0, 0, 0], k = dt ? 1 - Math.exp(-dt * 9) : 1; for (let i = 0; i < 3; i++) at[i] += (to[i] - at[i]) * k; b.B.tuck.position.set(r.x + at[0], r.y + at[1], r.z + at[2]); }; b.after(0); } return b;
 }
 // ───────────── LULU ─────────────
 // Quick and light on her feet, a little pigeon-toed; the head is always a bit ahead of the rest of her. When it gets serious she gets smaller, not bigger.
@@ -265,7 +269,7 @@ const mirror = p => { const v = a => a && [-a[0], a[1], a[2], ...a.slice(3)], r 
 // asleep on her arm: her face to her left (asleepR: to her right). A back that goes up and down is all there is to see
 const ASLEEP = { ...I1, stiff: true, table: 0.775, turn: [0.15, 0, 0], spine: [0.33, 0, 0], chest: [0.38, 0, 0], neck: [0.30, 0, 0], head: [-0.488, 1.513, 0.334], L: { h: [0.235, 0.800, 0.520], e: [1, -0.3, 0], f: [-0.62, -0.02, 0.78], p: [0, -1, 0], g: 0.25 }, R: { h: [-0.020, 0.803, 0.480], e: [-1, -0.4, 0], f: [0.86, -0.02, 0.50], p: [0, -1, 0], g: 0.20 }, live(S, t) { const b = sin(t * 1.15); S.chest[0] -= 0.020 * b; S.spine[0] -= 0.012 * b; S.neck[0] += 0.028 * b; } };
 const IMA = {
-    name: "Ima", still: "stand", seat: "sit", mood: "calm", eager: 0.8, style: { hair: "#4a2d26" }, step: { stride: 0.52, lift: 0.030, bob: 0.009, sway: 0.020, roll: 0.040, wide: 0.058, out: 0.14, long: 0.35 },
+    name: "Ima", still: "stand", seat: "sit", mood: "calm", eager: 0.8, style: { hair: "#4a2d26", a: "#d98412", b: "#f7bd3c" }, step: { stride: 0.52, lift: 0.030, bob: 0.009, sway: 0.020, roll: 0.040, wide: 0.058, out: 0.14, long: 0.35 },
     moods: { asleep: { blink: 1, sad: 0.35, open: 0.10 }, half: { heavy: 0.92, sad: 0.55, browL: 0.55, browR: 0.30, open: 0.06, head: [0.04, 0, 0.05] }, calm: { sad: 0.22, heavy: 0.10 }, warm: { smile: 0.62, sad: 0.45, squint: 0.10, head: [0.02, 0, 0.07] }, worried: { sad: 0.95, wide: 0.35, browL: 0.25, browR: 0.25, press: 0.35, head: [0.04, 0, 0.05] }, laugh: { laugh: 0.8, glad: 1, browL: 0.5, browR: 0.5, head: [-0.05, 0, 0.05] } },
     poses: {
         stand: { ...I0, ...IS }, walk: { ...I0, ...IS },
