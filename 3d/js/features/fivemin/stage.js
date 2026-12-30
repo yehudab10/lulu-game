@@ -68,7 +68,7 @@ function loadOff() { if (W.load) { W.load.removeFromParent(); W.load = null; } }
 /** where: "walk" (along the white line toward Midwood) | "wait" | "car" | "none" */
 export function mirelTo(where, o = {}) {
     if (where === "none") { if (W.mirel) { W.mirel.obj.removeFromParent(); if (ctx.car.attached && ctx.car.attached.passenger === W.seat) ctx.car.attach("passenger", null); } W.mode = "none"; return; }
-    const m = W.mirel || (W.mirel = P.mirel()), ob = m.obj; ob.removeFromParent(); if (ctx.car.attached && ctx.car.attached.passenger === W.seat) ctx.car.attach("passenger", null);
+    const m = W.mirel || (W.mirel = P.mirel()), ob = m.obj; ob.removeFromParent(); ob.visible = true; /* (she may have gone in at a door last) */ if (ctx.car.attached && ctx.car.attached.passenger === W.seat) ctx.car.attach("passenger", null);
     W.mode = where; m.look(null); m.pose5(where === "car");
     if (where === "car") { W.seat = W.seat || new THREE.Group(); W.seat.add(ob); ob.position.set(0, -0.33, 0.02); ob.rotation.set(0, 0, 0); ctx.car.attach("passenger", W.seat); return; }
     scene().add(ob); const p = o.at || at(o.s || AT.walk, o.d != null ? o.d : -8.7); ob.position.set(p.x, 0.03, p.z); ob.rotation.set(0, o.h != null ? o.h : hAt(AT.walk), 0); W.ms = o.s || AT.walk;
@@ -82,8 +82,8 @@ function mirelTick(dt) {
     if (W.mode === "walk") { W.ms += 0.95 * dt; const p = at(W.ms, -8.7); o.position.set(p.x, 0.03, p.z); o.rotation.y = hAt(W.ms); if (W.armUp > 0) W.armUp -= dt; m.update(dt, { walk: 0.95, wave: W.armUp > 0 }); return; }
     if (W.mode === "own") return;          // (the place itself says where she goes: eighth.js)
     if (W.mode === "path") {        // she goes round to a place, then `then`
-        const g = W.path[0], dx = g.x - o.position.x, dz = g.z - o.position.z, d = Math.hypot(dx, dz), s = Math.min(d, 1.35 * dt); if (d > 1e-3) { o.position.x += dx / d * s; o.position.z += dz / d * s; m.face(g.x, g.z, dt, 6); }
-        m.update(dt, { walk: 1.35 }); if (d < 0.06) { W.path.shift(); if (!W.path.length) { const f = W.then; W.mode = "wait"; if (f) f(); } } return;
+        const g = W.path[0], dx = g.x - o.position.x, dz = g.z - o.position.z, d = Math.hypot(dx, dz), s = Math.min(d, (W.pace || 1.35) * dt); if (d > 1e-3) { o.position.x += dx / d * s; o.position.z += dz / d * s; m.face(g.x, g.z, dt, 6); }
+        m.update(dt, { walk: W.pace || 1.35 }); if (d < 0.06) { W.path.shift(); if (!W.path.length) { const f = W.then; W.mode = "wait"; if (f) f(); } } return;
     }
     if (W.mode === "car") { const wipe = W.wipe > 0; if (wipe) W.wipe -= dt; m.update(dt, { sit: true, talk: me, point: false }); if (wipe && !W.wiped) { W.wiped = true; m.act("wipe"); } if (!wipe) W.wiped = false; return; }
     const h = ctx.car.pos; m.face(h.x, h.z, dt, 4); m.look(_v.set(h.x, 1.1, h.z)); m.update(dt, { talk: me });
@@ -94,7 +94,7 @@ hook("tick", dt => {
     if (!W.on) { if (W.fades) W.fades.step(dt); thumbs.tick(false); return; } if (ctx.paused) return; const G = ctx.G; W.t += dt;
     if (G) { G.hearts = G.maxHearts; G.noPullOver = false; } if (W.fades) W.fades.step(dt); mirelTick(dt);
     if (W.road && ctx.state === "playing") {
-        const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 14 ? m : null); R.find(W.mode === "walk" || W.mode === "wait" ? m : null, d, W.t);
+        const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 25 ? m : null); R.find(W.mode === "walk" || W.mode === "wait" ? m : null, d, W.t);
         if (W.mode === "walk") for (const q of [185, 95]) if (d < q && d > q * 0.6 && !W["saw" + q]) { W["saw" + q] = 1; R.strike(0.75, q > 100 ? 0.3 : 0.55); }      // (twice in a flash: something yellow, by the road. The second time it has legs)
         // (past the light: said as soon as it's behind her, and again only if she really drives on)
         if (c.s < AT.light - NIGHT.NEAR.light.over && W.run && c.s < (W.over || 1e9) - 600 && talk.idle()) { W.over = c.s; if (facts().mirel === "car") talk.say("drovebylight"); else talk.say("backlight"); } else if (c.s > AT.light - 20) W.over = 0;
@@ -182,10 +182,10 @@ export const ACT = {
     tolast: () => fade(1, 2.2),
     gold: async () => { day.finish(); await fade(0, 1.4); await fade(1, 2.0, "#ffd58a"); await fade(1, 0.7, "#000"); },
     flash: () => { if (W.road) W.road.strike(0.35, 0.6, 0.9); },
-    /** Round the back of the car to the other door, in, the belt. */
+    /** To the door on the right (round the back if she stands on the other side), in, the belt. */
     getin: () => new Promise(res => {
-        const c = ctx.car, m = W.mirel.obj, side = -1, door = besideCar(1.55 * side), fx = Math.sin(c.h), fz = Math.cos(c.h), here = (m.position.x - c.pos.x) * -Math.cos(c.h) + (m.position.z - c.pos.z) * Math.sin(c.h);
-        W.hold = true; W.path = here * side > 0 ? [door] : [besideCar(-1.7 * side).add(_v.set(-fx * 3.3, 0, -fz * 3.3)), besideCar(1.7 * side).add(_v.set(-fx * 3.3, 0, -fz * 3.3)), door]; if (far(m.position, door) > 14) { const q = W.path[0]; m.position.set(q.x + fx * 6, 0.03, q.z + fz * 6); }
+        const c = ctx.car, m = W.mirel.obj, side = 1, door = besideCar(1.55 * side), fx = Math.sin(c.h), fz = Math.cos(c.h), here = (m.position.x - c.pos.x) * -Math.cos(c.h) + (m.position.z - c.pos.z) * Math.sin(c.h);
+        W.hold = true; W.path = here * side > 0 ? [door] : [besideCar(-1.7 * side).add(_v.set(-fx * 3.3, 0, -fz * 3.3)), besideCar(1.7 * side).add(_v.set(-fx * 3.3, 0, -fz * 3.3)), door]; W.pace = Math.min(2.3, Math.max(1.35, far(m.position, door) / 7));      // (stopped a good way short of her: she hurries, it's raining)
         W.mode = "path"; W.then = () => { if (W.road) W.road.sound.door(true); W.mirel.act("bow"); setTimeout(() => { mirelTo("car"); if (W.road) W.road.sound.door(false); c.jolt && c.jolt(0, 0.4); W.hold = false; facts().mirel = "car"; res(); }, ctx.TEST ? 0 : 500); };
     }),
     aboard: () => down.aboard(),
