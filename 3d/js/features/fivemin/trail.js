@@ -29,7 +29,7 @@ import { film } from "./uptown.js";
 import { Eye, Clock, sweeper, SWEEP, flying, gone, from, wrap, tau } from "./trailkit.js";
 import { overBank, BANK } from "./overbank.js";
 import { teach } from "./row.js";
-import { wx, wz } from "../town/plan.js";
+import { toLocal, wx, wz } from "../town/plan.js";
 const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, G = 0.05, _v = new THREE.Vector3();
 /** The town's own metres. The try: along Avenue K, on the right of the yellow line · room: how far one gets off the line, left and right · car: where hers stands · cross: the streets that cross it · wet: how wet it still is */
 export const TR = { from: [34, 143.6], to: [-226, 143.6], room: [3.3, 0.9], car: [91.2, 195], cross: [5, -80, -165], wet: 0.8 };
@@ -81,7 +81,7 @@ const say = id => { if (N && !N.lines.includes(id)) { N.lines.push(id); void tal
 function one(W_) {
     const p = place(W_, ["Avenue K", 60, -1.75, 0, -1], pc => pc.x > 74 && pc.x < 162 && pc.z > 136 && pc.z < 154 || Math.abs(pc.x - 86) < 8 && pc.z > 184 && pc.z < 206); N.phase = "out"; const h = N.house = HOUSE.house(ctx.scene); if (h) { h.g.visible = false; h.at(null); }
     for (let i = 0; i < 8; i++) N.gold.add(ONE.coins[0] + 0.35 * Math.sin(i * 2.1), ONE.coins[1] + ONE.coins[2] * i, true); N.lie = N.gold.L.map((c, i) => ({ ...c, i }));
-    const a = ONE.out[0], w = N.w = new Walker(N.L, N.T.town, [a[0], a[1], -PI / 2], { zone: (x, z) => Math.abs(x - 88) < 26 && z > 130 && z < 214 }); w.way = { v: 2.1, pts: ONE.out.slice(1), then: () => { if (N) { N.phase = "walk"; N.w.from = N.w.moved; } } };
+    const a = ONE.out[0], w = N.w = new Walker(N.L, N.T.town, [a[0], a[1], -PI / 2], { zone: (x, z) => Math.abs(x - 88) < 26 && z > 130 && z < 214, more: parked(N.T.town) }); w.way = { v: 2.1, pts: ONE.out.slice(1), then: () => { if (N) { N.phase = "walk"; N.w.from = N.w.moved; } } };
     N.eye = Object.assign(new Eye(SHOTS, () => N.pose, W), { fn: (dt, cam) => N.w && N.w.look(dt, cam) }); N.rail = new Rail(ONE.comes); N.s = 0; N.cart.level(1); N.cart.on = (what, k) => { if (what === "squeak") N.V.play("pulley", { take: 1 + (N.sq = (N.sq || 0) + 1) % 3, rate: 1.95, vol: 0.02 + 0.22 / (1 + (far() / 9) ** 2), hz: lerp(5200, 1500, cl(far() / 40)) }); }; hers(0, 0); N.sweep = null; return p;
 }
 const far = () => Math.hypot(N.pose.x - N.L.obj.position.x, N.pose.z - N.L.obj.position.z);
@@ -94,6 +94,8 @@ function lets() { const M = N.M; M.hand = M.hand2 = null; M.walkV = 0; M.pose("s
 /** Nobody comes? Then she does: up the street, once round, and the handle is in front of Lulu. */
 function fetches() { const l = N.L.obj.position, z = cl(l.z - 2.3, 158, 196), p = N.pose; if (p.x < ONE.corner && l.z > 160) { p.x = ONE.corner; p.z = 148; p.h = PI / 2; }          // (she's round the corner, where nobody sees her yet)
     N.stood = 0; N.coming = true; N.M.pose("stand", 0.2); N.going = []; N.rail = new Rail([[p.x, p.z], [87.6, 149.6], [89.3, 154], [89.3, (154 + z) / 2], [89.2, z - 2.6], [88.2, z - 1.2], [87.0, z - 1.6], [86.6, z - 3.4]], p.h, PI); N.s = 0; }
+/** The cars at the curb: she doesn't walk through them. */
+function parked(town) { const L = []; for (const c of town.colliders) { if (c.off || c.kind !== "car") continue; const p = toLocal(c.x, c.z, {}); if (Math.abs(p.x - 88) < 16 && p.z > 138 && p.z < 206) L.push([p.x, p.z, c.r]); } return (x, z, fn) => { for (const c of L) if (Math.abs(c[0] - x) < 4 && Math.abs(c[1] - z) < 4) fn(c[0], c[1], c[2]); }; }
 const moved = () => N.w.moved > N.w.from + 0.15;
 /** She does come down by herself, and Mirel is hardly round the corner: then Mirel waits there with the cart, as always. */
 function waits() { const p = N.pose, x = p.x, z = p.z; N.coming = false; N.rail = new Rail(x < 82 ? [[x, z], ONE.stands.slice(0, 2)] : [[x, z], [x + 0.2, z + 1.4], [x - 1.4, z + 2.6], [x - 3.6, z + 1.6], [81.4, 149.6], ONE.stands.slice(0, 2)], p.h, ONE.stands[2]); N.s = 0; }
@@ -105,6 +107,8 @@ function asks3(dt) {
 function walking(dt) {
     const w = N.w, l = N.L.obj.position; if (N.phase === "walk") { const S = ONE.street; w.x = cl(w.x, S[0], S[1]); w.z = cl(w.z, S[2], S[3]); }
     if (w) { w.tick(dt, { mine: N.phase === "walk", talk: talk.speaking() === "lulu" }); for (const c of N.lie) if (!c.got && Math.hypot(c.u - w.x, c.v - w.z) < 0.95) { c.got = true; gone(N.gold, c.i); N.fly.go(c.u, c.v, w); coin(HIGH(N.picked), 0.7); facts().picked = ++N.picked; pick("5.1", c.i); } }
+    // (she stands, and nobody has turned the picture: it turns to the next coin)
+    if (w && N.phase === "walk" && w.still > 0.8 && !w.own) { const c = N.lie.find(q => !q.got && q.v < w.z + 1.5); if (c) w.cy += wrap(Math.atan2(c.u - w.x, c.v - w.z) - w.cy) * tau(dt, 1.1); }
     if (N.stood) return; const go = N.coming || N.t > 3.5 && (l.z < 181 || N.t > 9 || N.s > 0); if (go) { const end = N.rail.len - N.s, v = N.v = Math.min((N.v || 0) + dt * (N.coming ? 2 : 1), N.coming ? ONE.hurries : 1.45, N.coming ? 0.4 + end * 1.4 : 0.25 + end * 0.9); N.cart.flap(false); if (N.mw !== true) { N.mw = true; N.M.pose("walk", 0.3); } if (hers(dt, v) || N.coming && far() < 3.6) { N.mw = false; N.v = 0; lets(); } }
 }
 
@@ -164,7 +168,7 @@ Object.assign(ACT, {
 });
 Object.assign(SHOTS, {
     clock: { t: [[-6.3, 1.6, 10], [21.3, 9.0, 37.0], 42], w: [[-6.3, 1.6, 10], [21.3, 8.0, 38.4], 34] }, hair: { t: [[-1.10, 1.52, 2.75], [-0.56, 1.10, -0.60], 54], w: [[-1.20, 1.48, 2.60], [-0.50, 1.30, -0.60], 38] },
-    her3: { t: [[1.30, 1.50, 1.05], [-1.10, 1.00, 0.02], 42], w: [[1.25, 1.46, 0.95], [-0.80, 1.14, 0.0], 35] }, lulu3: { t: [[-0.40, 1.66, 2.15], [0.02, 1.02, -0.95], 38], w: [[-0.45, 1.50, 1.70], [0.10, 1.32, -0.95], 38] },
+    her3: { by: { t: p => { const o = N.M.obj.position, x = o.x - p.x, z = o.z - p.z, s = Math.sin(p.h), c = Math.cos(p.h); return [x * c - z * s, x * s + z * c]; } }, t: [[1.86, 1.50, 1.47], [-0.06, 1.02, 0], 42], w: [[1.25, 1.46, 0.95], [-0.80, 1.14, 0.0], 35] }, lulu3: { t: [[-0.40, 1.66, 2.15], [0.02, 1.02, -0.95], 38], w: [[-0.45, 1.50, 1.70], [0.10, 1.32, -0.95], 38] },
     two3: { t: [[1.9, 1.55, 2.9], [-0.42, 0.93, -0.42], 50], w: [[1.7, 1.45, 2.5], [-0.35, 1.08, -0.42], 38] }, low: { t: [[2.3, 0.95, 1.9], [0.42, 0.72, -0.35], 50], w: [[2.35, 1.12, 2.00], [0.55, 0.88, -0.30], 40] },
 });
 BEATS.push({ id: "light", cut: true, from: { place: "traillight", mirel: "none" }, steps: [
