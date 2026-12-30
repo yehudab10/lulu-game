@@ -6,14 +6,14 @@ J = bones_(.735, .89, .90, .95); SKIN = C("#eebc9c"); HC = np.array([0, J["head"
 y = lambda q: J["hips"][1] + q * .89
 CO = [(.330, .216, .202, .208, 0, .026), (.342, .218, .204, .210, 0, .026), (.50, .203, .191, .195, 0, .016), (.66, .190, .182, .182, 0, .006), (y(.05), .178, .172, .166, 0, 0), (y(.145), .168, .163, .150, 0, 0), (y(.29), .174, .164, .147, 0, 0), (y(.38), .172, .143, .138, 0, 0), (y(.446), .154, .110, .114, 0, 0), (y(.500), .086, .078, .082, 0, 0)]
 UN = [(y(-.045), .166, .150, .156, 0, .004), (y(-.02), .170, .154, .158, 0, .004), (y(.06), .160, .150, .146, 0, 0), (y(.17), .152, .144, .132, 0, 0), (y(.29), .156, .142, .126, 0, 0), (y(.38), .152, .118, .118, 0, 0), (y(.440), .124, .086, .096, 0, 0), (y(.485), .066, .062, .068, 0, 0)]
-MERGE = {"pk": "coat", "pk0": "front0", "hand_": "book"}
+MERGE = {"vb": "vest", "pk": "coat", "pk0": "front0", "hand_": "book"}
 # which parts stand in each other's light
 SETS = {"coat": {"coat", "front0", "front1", "scarf", "all"}, "open": {"coat", "vest", "lapel2", "all"}, "none": {"vest", "vestarms", "all", "thighs"}}
 def groups(p):
     if p in ("pk", "pk0", "ruler"): return {"coat", "front0", "front1", "all", "pk", p}
     if p in ("coat", "front0", "front1", "scarf"): return SETS["coat"]
     if p == "lapel1": return {"coat", "front1", "all", p}
-    if p in ("vest", "lapel2"): return {"vest", "all", p}
+    if p in ("vest", "lapel2", "vb"): return {"vest", "all", p}
     if p == "vestarms": return SETS["none"] | {p}
     if p in ("all", "shoes", "socks", "thighs"): return {"all", p}
     return {p}
@@ -117,7 +117,7 @@ def build():
     shape(b, J, UN, VEST, WOOL, "vest", n=20, folds=(4, .2)); u = surfof(UN, (4, .2)); arm(b, J, [.036, .054, .050, .046, .043, .042], SHIRT, PLAIN, "vestarms", to=.945, cuff=(SHIRT * .97, PLAIN))
     P = [[u(q, a * (.015 + .42 * max(0, (q - y(.27)) / (y(.485) - y(.27)))), .004) for a in (-1, -.33, .33, 1)] for q in np.linspace(y(.27), y(.485), 6)]; V, T = fix(*grid(P, False), (0, y(.36), -.1)); b.add(V, T, SHIRT, tw, "vest", .8)
     for g in (1, -1): V, T = tube([u(y(.27), .02 * g, .008), u(y(.38), .27 * g, .008), u(y(.480), .50 * g, .010)], [(.004, .009)] * 3, 5, up=(0, .2, 1)); b.add(V, T, VEST * .82, tw, "vest", .5, kind=WOOL); V, T = tube([u(y(.462), .03 * g, .012), u(y(.482), .30 * g, .014), u(y(.500), .9 * g, .012), u(y(.504), 1.7 * g, .008)], [(.005, .010), (.007, .021), (.007, .018), (.006, .014)], 5, up=(0, .5, 1)); b.add(V, T, SHIRT * 1.02, tw, "vest", .6)
-    for q in (.215, .135, .055, -.02): p = u(y(q), .004, .004); knob(b, p, nrm(p * [1, 0, 1]), .0095, "#4c5f52", tw(p), "vest", 6)
+    for q in (.215, .135, .055, -.02): p = u(y(q), .004, .004); knob(b, p, nrm(p * [1, 0, 1]), .0095, "#4c5f52", tw(p), "vb", 6)
     # ── the scarf: laid, not thrown; its ends tucked in
     P = [[(math.sin(a) * (.080 + .030 * math.cos(t)), y(.508) + .034 * math.sin(t) - .012 * math.cos(a), math.cos(a) * (.076 + .030 * math.cos(t)) + .004) for t in np.arange(9) * math.pi / 4] for a in np.arange(23) * math.pi / 11]; RD, CR, DK = C("#b4503f"), C("#efe0c0"), C("#4b5a4e"); ck = lambda i, j: [[CR, RD], [DK, C("#6e3a34")]][i % 2][j % 2]; tiles(b, P, ck, {"chest": .7, "neck": .3}, "scarf", kind=FLUFF, flip=True)
     P = [[s(q, a, .012 + .014 * math.cos(a * 5.2)) + [0, 0, .010] for a in np.linspace(-.26, .26, 6)] for q in np.linspace(y(.385), y(.500), 6)]; tiles(b, P, ck, {"chest": 1.}, "scarf", kind=FLUFF)
