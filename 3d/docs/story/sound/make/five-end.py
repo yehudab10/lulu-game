@@ -45,7 +45,7 @@ def ipa(x,sr):      # which sounds were made (wav2vec2-lv-60-espeak-cv-ft, Apach
     V,m=_i; y=librosa.resample(np.asarray(x,'f'),orig_sr=sr,target_sr=16000) if sr!=16000 else np.asarray(x,'f'); y=np.pad(y,3200); y=(y-y.mean())/(y.std()+1e-7)
     with torch.no_grad(): I=m(torch.tensor(y)[None].float()).logits[0].argmax(-1).tolist()
     o=[V[k] for j,k in enumerate(I) if (j==0 or k!=I[j-1]) and V[k] not in('<pad>','<s>','</s>','<unk>')]; return ' '.join(o)
-NAMES=dict(Mirel=r'm (iː|ɪ|ɪɹ) (ɹ )?(ə l|əl)',Ganz=r'ɡ (ɑː|ɔ|ɔː|ɑ) n t? ?s',Bubbe=r'b (ʌ|ʊ|ə|ɐ) b i',Leibish=r'l eɪ b [ɪᵻ] ʃ',Fraidy=r'f ɹ eɪ [dɾ] i',Zaidy=r'z eɪ [dɾ] i',Ima=r'(iː|i) m (ə|ɐ|ʌ|ɑː|a)',Lululeh=r'l uː l [uʊə]ː? l (ɛ|ə|ɐ|eɪ|ʌ|æ)',Ettie=r'ɛ [tɾɹ] i',Dina=r'd iː n (ə|ɐ|ʌ)')
+NAMES=dict(Mirel=r'm (iː|ɪ|ɪɹ) (ɹ )?(ə l|əl)',Ganz=r'ɡ (ɑː|ɔ|ɔː|ɑ) n t? ?s',Bubbe=r'b (ʌ|ʊ|ə|ɐ) b i',Leibish=r'l eɪ b [ɪᵻ] ʃ',Fraidy=r'f ɹ eɪ [dɾ] i',Zaidy=r'z eɪ [dɾ] i',Ima=r'(iː|i) m (ə|ɐ|ʌ|ɑː|a)',Lululeh=r'l uː l [uʊə]ː? l (ɛ|ə|ɐ|eɪ|ʌ|æ)',Ettie=r'(ɛ|e|eɪ) th? i',Dina=r'd iː n (ə|ɐ|ʌ)')
 def names(t,p): return [n for n,r in NAMES.items() if re.search(r'\b'+n+r'\b',t) and not re.search(r,p)]      # the ones that came out wrong
 if __name__=='__main__':
     if sys.argv[1]=='packed':

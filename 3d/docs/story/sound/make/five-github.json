@@ -1,5 +1,5 @@
 {
-"machines": 4,
+"machines": 5,
 "seeds": 8,
 "batch": 4,
 "jobs": [
@@ -26,6 +26,38 @@
 "line": "It's a parking lot, lady.",
 "who": "booth",
 "said": "It's a parking lot, lady."
+},
+{
+"name": "helloettie.4qczd6",
+"voice": "m5a",
+"text": "Hello, Ettie.",
+"line": "Hello, Ettie.",
+"who": "mirel",
+"said": "Hello, Eh-tee."
+},
+{
+"name": "helloettie.4qczd6+1",
+"voice": "m5a",
+"text": "Hello, Ettie.",
+"line": "Hello, Ettie.",
+"who": "mirel",
+"said": "Hello, Et-tee."
+},
+{
+"name": "helloettie.4qczd6+2",
+"voice": "m5a",
+"text": "Hello, Ettie.",
+"line": "Hello, Ettie.",
+"who": "mirel",
+"said": "Hello, Ettee."
+},
+{
+"name": "helloettie.4qczd6+3",
+"voice": "m5a",
+"text": "Hello, Ettie.",
+"line": "Hello, Ettie.",
+"who": "mirel",
+"said": "Hello, Ehtie."
 },
 {
 "name": "mhydrant.1gipvo7",
@@ -1452,7 +1484,7 @@
 "said": "City Hall, please. Somebody should go in there."
 }
 ],
-"castmachines": 2,
+"castmachines": 1,
 "cast": [
 [
 "getzb",
