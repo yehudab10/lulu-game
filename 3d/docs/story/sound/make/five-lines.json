@@ -872,7 +872,7 @@
     "Forget the string. Who has BOONIM? Somebody has to get him.",
     "[Who has Boonim?] Nobody? Nobody has him?"
    ],
-   "pick": "+1~5",
+   "pick": "+3~1",
    "lu": -17.0
   },
   "dontlookatme": {
@@ -932,7 +932,7 @@
     "[Boonim.] Come here.",
     "Sixty years I know you. [Boonim.] Ask me."
    ],
-   "pick": "+2~2"
+   "pick": "+4~10"
   },
   "forawalk": {
    "try": [
@@ -1071,7 +1071,7 @@
     "There's no light on. [You're up.]",
     "[You're up.] I didn't think you'd be up."
    ],
-   "pick": "+1~3"
+   "pick": "+3~3"
   },
   "doesntsqueak": {
    "try": [
@@ -1144,7 +1144,7 @@
     "I want to know one thing. [Did you think somebody got me?]",
     "That's what you told him. [Did you think somebody got me?]"
    ],
-   "pick": "1tubqcy~4"
+   "pick": "+2~10"
   },
   "ettieno": {
    "try": [
@@ -1173,7 +1173,7 @@
     "I saw you through the window. [Rolls.]",
     "You bought a whole bag. [Rolls.] A dozen."
    ],
-   "pick": "9oi7ob~4"
+   "pick": "+3~3"
   },
   "worthit": {
    "try": [
@@ -1191,7 +1191,7 @@
     "I thought about it every night. [Yes.] He was worth it.",
     "You want to know was he worth it. [Yes.]"
    ],
-   "pick": "+2~7"
+   "pick": "+4~8"
   },
   "wellgood": {
    "try": [
@@ -1260,7 +1260,7 @@
     "[There's soup.] Sit down.",
     "Don't stand in the door like that. [There's soup.]"
    ],
-   "pick": "+2~2"
+   "pick": "+4~5"
   },
   "soupatfour": {
    "try": [
@@ -1293,7 +1293,7 @@
     "[Okay.] I'm coming in.",
     "There's soup? That's nice. [Okay.]"
    ],
-   "pick": "1n2nttx~4"
+   "pick": "+3~9"
   },
   "annoyed": {
    "pick": "1r8xl1u~8"

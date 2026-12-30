@@ -842,8 +842,8 @@
 "didyouthink": {
 "mark": "1tubqcy",
 "said": "Did you think somebody got me?",
-"secs": 1.41,
-"seed": 4,
+"secs": 1.23,
+"seed": 10,
 "where": "out"
 },
 "doesntsqueak": {
@@ -2459,8 +2459,8 @@
 "justbunim": {
 "mark": "z3y5eu",
 "said": "Boonim.",
-"secs": 1.05,
-"seed": 2,
+"secs": 1.01,
+"seed": 10,
 "where": "hall"
 },
 "justcomfy": {
@@ -3558,8 +3558,8 @@
 "okaylast": {
 "mark": "1n2nttx",
 "said": "Okay.",
-"secs": 0.62,
-"seed": 4,
+"secs": 0.46,
+"seed": 9,
 "where": "out"
 },
 "okayokay": {
@@ -3810,8 +3810,8 @@
 "rolls": {
 "mark": "9oi7ob",
 "said": "Rolls.",
-"secs": 0.67,
-"seed": 4,
+"secs": 0.59,
+"seed": 3,
 "where": "out"
 },
 "rope": {
@@ -4657,8 +4657,8 @@
 "theressoup": {
 "mark": "1wyagqs",
 "said": "There's soup.",
-"secs": 0.6,
-"seed": 2,
+"secs": 0.65,
+"seed": 5,
 "where": "out"
 },
 "therewas": {
@@ -5469,8 +5469,8 @@
 "whohasbunim": {
 "mark": "1j87zv9",
 "said": "Who has bunim?",
-"secs": 1.37,
-"seed": 5,
+"secs": 0.95,
+"seed": 1,
 "where": "out"
 },
 "whoheldit": {
@@ -5693,8 +5693,8 @@
 "yesworth": {
 "mark": "1ssev5m",
 "said": "Yes.",
-"secs": 0.42,
-"seed": 7,
+"secs": 0.48,
+"seed": 8,
 "where": "out"
 },
 "youcame": {
@@ -5868,7 +5868,7 @@
 "youreup": {
 "mark": "1rtxhu5",
 "said": "You're up.",
-"secs": 0.56,
+"secs": 0.53,
 "seed": 3,
 "where": "out"
 },
