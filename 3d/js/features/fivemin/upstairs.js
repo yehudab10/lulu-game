@@ -28,7 +28,7 @@ const TALL = { R: 0.80, out: 0.30, half: 2.10, high: 3.05, back: -2.75, cam: { a
 
 // ───────────── who's there ─────────────
 /** Twelve of the building's, in their own clothes. Their colours are a room's: nobody's louder than the next one */
-const CAST = { lulu: () => PP.lulu({}),
+export const CAST_ = { lulu: () => PP.lulu({}),
     peg: () => peg(), winston: () => winston(), connie: () => connie(), gus: () => gus(),
     curls: () => PP.guest(9, { a: "#3f7f8c", d: "#f0d9a0", hair: "#2a1d18", skin: "#a08a7a" }).wear({ band: false, pearls: false }).lips("#94533f"),
     tree1: () => PP.guest(1, { a: "#8a5f9a", hair: "#b9b0a6" }).wear({ pearls: false }),
@@ -117,7 +117,7 @@ const spoonG = b => b.rod([0, 0, -0.07], [0, 0, 0.075], 0.0036, "#d5dade", 5).ba
 const potG = (b, c, x, z, y = 0, k = 1) => { lathe(b, [[0.001, 0], [0.125 * k, 0], [0.138 * k, 0.012], [0.140 * k, 0.150 * k], [0.146 * k, 0.153 * k], [0.130 * k, 0.153 * k], [0.126 * k, 0.03], [0.001, 0.03]], c, x, y, z, 22); for (const s of [-1, 1]) b.add(new THREE.TorusGeometry(0.030 * k, 0.008, 6, 10), c, x + s * 0.148 * k, y + 0.115 * k, z, PI / 2); return b; };
 
 /** the two pots, and where the kugel goes: between them, where the one who cuts it can get at it */
-const potsAt = L => [[-0.37 * L.R / 0.98, -0.02], [0.38 * L.R / 0.98, -0.05]], MID = L => [0, 0.285 * L.R / 0.98];
+const potsAt = L => [[-0.37 * L.R / 0.98, -0.02], [0.38 * L.R / 0.98, -0.05]], MID = L => [0, 0.56 * L.R / 0.98];
 const GLASS = [[0.001, 0], [0.026, 0], [0.032, 0.095], [0.029, 0.095], [0.024, 0.07], [0.001, 0.07]];
 const dish = (L, own, s, name) => { const b = new Bag(), T = 0; if (s.what === "noodles") { lathe(b, PLATE, "#f7f3ea", 0, T, 0, FINE); noodles(b, 0, T + 0.018, 0, 1.25, 11); } else soup(b, s.c, 0, T, 0); const m = b.done("Dish_" + name); own.push(m.geometry); return m; };
 function laid(L, own, seats) {
@@ -131,7 +131,7 @@ function laid(L, own, seats) {
         else { b.box(0.30, 0.016, 0.15, "#8a5a36", x, T + 0.008, z, 0, 0.9).add(new THREE.SphereGeometry(1, 12, 8).scale(0.105, 0.050, 0.052), "#b9702f", x - 0.028, T + 0.058, z + 0.030, 0, 0.9); for (let i = 0; i < 3; i++) b.add(new THREE.CylinderGeometry(0.046, 0.046, 0.013, 12).scale(1, 1, 1), i % 2 ? "#f0d6a4" : "#e8c88e", x + 0.056 + i * 0.022, T + 0.050 - i * 0.008, z - 0.066 - i * 0.024, 0, 0.9, PI / 2 - 0.35 - i * 0.12); } }
     // a place for each of them: soup, a glass, a spoon that's just been put down
     for (const s of seats) { if (!s.a) continue; const [x, z] = G(s.a, R - 0.17), [u, v] = G(s.a + (s.a > 0 ? -9 : 9), R - 0.13); if (!s.loose) soup(b, s.c, x, T, z); if (!s.loose) lathe(b, GLASS, s.c2, u * 0.90, T, v * 0.90, 10); }
-    for (let i = 0; i < 6; i++) lathe(b, PLATE, i % 2 ? "#f7f3ea" : "#ece5d6", ...((q) => [q[0], T + i * 0.009, q[1]])(G(163, R - 0.20)), 12);          // (small plates, for the kugel)
+    for (let i = 0; i < 6; i++) lathe(b, PLATE, i % 2 ? "#f7f3ea" : "#ece5d6", ...((q) => [q[0], T + i * 0.009, q[1]])(G(150, R - 0.17)), 12);          // (small plates, for the kugel)
     const m = b.done("Table"); own.push(m.geometry); g.add(m); return g;
 }
 
@@ -158,7 +158,7 @@ export const ROUND = Array.from({ length: 28 }, (_, i) => [cos(i / 28 * 2 * PI) 
 export function upstairs({ wide = true, low = false, lulu = false } = {}) {
     FINE = low ? 11 : 18; const L = wide ? WIDE : TALL, own = [], obj = new THREE.Group(), who = {}, seats = [], props = []; obj.name = "Upstairs"; obj.add(room(L, low, own));
     const add = (name, x, z, ry, mood, look, pose, y = 0) => {
-        const p = CAST[name]().wear({}); p.def = { ...p.def, poses: { ...p.def.poses, here: pose(p.obj.scale.y, p) } }; p.obj.position.set(x, y, z); p.obj.rotation.y = ry; obj.add(p.obj); p.pose("here", 0); p.feel(mood); who[name] = { name, p, obj: p.obj, look }; return who[name]; };
+        const p = CAST_[name]().wear({}); p.def = { ...p.def, poses: { ...p.def.poses, here: pose(p.obj.scale.y, p) } }; p.obj.position.set(x, y, z); p.obj.rotation.y = ry; obj.add(p.obj); p.pose("here", 0); p.feel(mood); who[name] = { name, p, obj: p.obj, look }; return who[name]; };
     /** hips on a seat h metres high; what's above comes along by itself */
     const sat = (k, p, h) => ({ sit: true, hips: [0, (h + 0.085) / k - p.at0.hips.y, 0], fL: [0.085, 0, 0.34, 0.14, 0], fR: [-0.085, 0, 0.31, -0.14, 0] }), stood = { fL: [0.070, 0, 0.02, 0.2, 0], fR: [-0.070, 0, -0.01, -0.2, 0] };
     /** something in somebody's hand (or on them): one mesh of its own, on that bone; `at` in the figure's own metres */
@@ -206,7 +206,7 @@ export function upstairs({ wide = true, low = false, lulu = false } = {}) {
     const sg = new THREE.PlaneGeometry(0.17, 0.36).translate(0, 0.18, 0), smap = steamy(), sM = new THREE.MeshBasicMaterial({ map: smap, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }), puffs = [[potsAt(L)[0][0], 0.15, potsAt(L)[0][1], 1.5], [potsAt(L)[1][0], 0.13, potsAt(L)[1][1], 1.3], ...seats.map(s => [...(([x, z]) => [x, 0.05, z])(G(s.a, L.R - 0.17)), 0.48])], ST = new THREE.InstancedMesh(sg, sM, puffs.length); own.push(sg, smap, sM, ST); ST.frustumCulled = false; ST.renderOrder = 4; ST.name = "Steam"; obj.add(ST);
     let t = 0; const M4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), one = new V(1, 1, 1), inv = new THREE.Matrix4(), off = new THREE.Matrix4().makeTranslation(0, -0.040, 0.035);
     const eyes = w => { const o = w.look; return w.p.look(!o ? null : o.isVector3 ? obj.localToWorld(o.clone()) : who[o] ? who[o].p.socket("head") : null); };
-    const u = { obj, who, table: T, cam: L.cam, L, wide, K, dishes, glasses, chairs, seats, own, hand, G, MID: MID(L), eyes,
+    const u = { obj, who, table: T, cam: L.cam, L, wide, K, dishes, glasses, chairs, seats, own, hand, G, MID: MID(L), eyes, rest: REST, carry: g => { const c = CARRY(1, g); return { e: [g * c.e[0], c.e[1], c.e[2]], f: [g * c.f[0], c.f[1], c.f[2]], p: [g * c.p[0], c.p[1], c.p[2]], g: c.g, ix: c.ix, th: c.th }; },
         lights(set) { set.sun.intensity = 0.9; set.sun.color.set("#ffd9a6"); set.sun.position.set(1.4, 4.2, 2.6); set.hemi.color.set("#fff0d8"); set.hemi.groundColor.set("#8a6248"); set.hemi.intensity = 0.95; const [x, y, z] = L.lamp, a = new THREE.PointLight("#ffcf8a", 5.2, 7, 1.4), b = new THREE.PointLight("#ffd9a0", 4.0, 5, 1.4); a.position.set(x, y - 0.12, z); b.position.set((L.door[0] + L.door[1]) / 2, 2.2, L.back - 0.45); obj.add(a, b); return u; },
         update(dt) { t += dt; u.moves(dt); for (const n of names) who[n].p.update(dt, who[n].says); obj.updateMatrixWorld(true); for (const f of props) f(); u.after(); inv.copy(obj.matrixWorld).invert(); soft.forEach((n, i) => { const w = who[n], k = w.p.obj.scale.y * (n.startsWith("kid") ? 0.80 : 1); [w.p.B.footL, w.p.B.footR].forEach((f, j) => { M4.multiplyMatrices(inv, f.matrixWorld).multiply(off); if (k !== w.p.obj.scale.y) M4.multiply(new THREE.Matrix4().makeScale(0.8, 0.8, 0.8)); SL.setMatrixAt(i * 2 + j, M4); }); }); SL.instanceMatrix.needsUpdate = true;
             puffs.forEach(([x, y, z, k], i) => { const r = t * 0.8 + i * 1.7; ST.setMatrixAt(i, M4.compose(new V(x + 0.012 * sin(r), TOP + y, z), q4.setFromEuler(new THREE.Euler(0, 0.12 * sin(r * 0.7), 0.05 * sin(r))), one.clone().multiplyScalar(k * (1 + 0.10 * sin(r * 1.3))))); }); ST.instanceMatrix.needsUpdate = true; return u; },
