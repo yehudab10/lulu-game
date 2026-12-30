@@ -153,7 +153,7 @@ function view(dt) {
     const H = N.h = N.h === undefined ? me.h : N.h + wrap(me.h - N.h) * tau(dt, N.phase === "in" ? 1.5 : 2.4), fx = Math.sin(H), fz = Math.cos(H), rx = -fz, rz = fx, shot = SHOT[N.phase], P = PIC[shot][t ? "t" : "w"]; if (shot !== N.shot) { if (CUT.has(shot) && N.shot) { N.P = null; N.h = me.h; } N.shot = shot; }
     if (!N.P) N.P = P.slice(); for (let i = 0; i < P.length; i++) N.P[i] += (P[i] - N.P[i]) * tau(dt, 1.3); const q = N.P;
     if (shot === "face") {      // (from in front: her, the man behind her, and over them, far away, the tower)
-        let ax = me.x - SEA.tower[0], az = me.z - SEA.tower[1]; const l = Math.hypot(ax, az), w = q[0], c0 = Math.cos(w), s0 = Math.sin(w); ax /= l; az /= l; const bx = ax * c0 - az * s0, bz = ax * s0 + az * c0; _a.set(me.x + bx * q[2], q[1], me.z + bz * q[2]); _b.set(me.x - bx * 6 + bz * q[3], q[4], me.z - bz * 6 - bx * q[3]);
+        let ax = me.x - SEA.tower[0], az = me.z - SEA.tower[1]; const l = Math.hypot(ax, az), w = q[0], c0 = Math.cos(w), s0 = Math.sin(w); ax /= l; az /= l; let bx = ax * c0 - az * s0, bz = ax * s0 + az * c0; { const side = Math.max(bx * rx + bz * rz, -0.27), f = Math.sqrt(1 - Math.min(1, side * side)); bx = fx * f + rx * side; bz = fz * f + rz * side; } /* (no further to the inside than that: there's the other lane) */ _a.set(me.x + bx * q[2], q[1], me.z + bz * q[2]); _b.set(me.x - bx * 6 + bz * q[3], q[4], me.z - bz * 6 - bx * q[3]);
     } else { _a.set(me.x + rx * q[0] - fx * q[2], q[1], me.z + rz * q[0] - fz * q[2]); _b.set(me.x + rx * q[3] + fx * q[5], q[4], me.z + rz * q[3] + fz * q[5]); }
     if (shot === "wait") { const h = 1 - ease(N.t / 5.2); _a.y += 25 * h; _a.x -= fx * 20 * h; _a.z -= fz * 20 * h; _b.x += fx * 26 * h; _b.z += fz * 26 * h; }      // (over a last rise: all of it lies there)
     _m.lookAt(_a, _b, UP); _q.setFromRotationMatrix(_m);
@@ -166,19 +166,20 @@ function view(dt) {
         const y = Math.exp(lerp(Math.log(_a.y), Math.log(N.fit), k)), g = (y - _a.y) / Math.max(1, N.fit - _a.y), tip = ease(k * 1.7), back = Math.min(17, y * 0.36); _c.set(lerp(lerp(_a.x, me.x - fx * back, tip), N.mid.x, g), y, lerp(lerp(_a.z, me.z - fz * back, tip), N.mid.z, g)); c.position.copy(_c);
         _p.setFromAxisAngle(_a.set(1, 0, 0), -PI / 2).multiply(_r.setFromAxisAngle(_a.set(0, 0, 1), PI / 2 * N.roll)); c.quaternion.copy(_q).slerp(_p, tip); c.fov = fov; S.U.uUp.value = ease((y - 22) / 130); const n = 1 - ease((y - 20) / 62); S.set.hemi.intensity = n; S.set.sun.intensity *= n; N.own.intensity = 26 * (1 - n);
     }
-    c.updateProjectionMatrix(); c.updateMatrixWorld();
+    c.near = Math.max(0.1, c.position.y * 0.4 - 4); c.updateProjectionMatrix(); c.updateMatrixWorld();      // (far up, three centimetres over the water are nothing unless the near end comes along)
 }
 const _r = new THREE.Quaternion();
 function sounds() {
     const { M, me } = N, up = N.up, d = 1 - up; M.tick(); M.to("rain-roof", 0.42 * d, { tc: 0.6 }); M.to("rain-ground", 0.20 * d, { tc: 0.6, wide: 1 }); M.to("tires-wet", clamp(me.v / 12) * 0.5 * (1 - up * 0.92), { tc: 0.3 }); M.to("wipers", 0.30 * d * d, { tc: 0.5 }); M.to("sea-storm", 0.05 + 0.10 * up, { tc: 1.2, wide: 1, hz: 900 }); M.to("wind-low", 0.06 + 0.12 * up, { tc: 1.2, wide: 1 }); M.to("water-run", clamp(me.v / 10) * 0.32 * (1 - up * 0.9), { tc: 0.4 });
 }
 
+const ORDER = ["come", "gap", "in", "ring", "stops", "hello", "answer", "round", "out", "line"], since = p => ORDER.indexOf(N.phase) >= ORDER.indexOf(p);
 const till = when => new Promise(res => { if (N) N.runs.push({ t: 0, when, res }); else res(); });
 export const COND = {}, PLACES = {}, SETS = { water: { need, enter } };
 export const ACT = {
-    /** In she goes. */ bwin: () => till(() => N.phase === "ring"),
-    /** Half a round; the light stops, lies down. */ bwlight: () => till(() => N.phase === "hello"),
-    /** Long, short, short: twice, and the tower, and all the others. */ bwhello: () => till(() => N.phase === "out"),
+    /** In she goes. */ bwin: () => till(() => since("ring")),
+    /** Half a round; the light stops, lies down. */ bwlight: () => till(() => since("hello")),
+    /** Long, short, short: twice, and the tower, and all the others. */ bwhello: () => till(() => since("out")),
     /** Out of the circle; and they come. */ bwopens: () => till(() => N.phase === "line" && N.whole && N.t - N.whole > 5.5),
     bwend: () => fade(1, 1.6),
 };
