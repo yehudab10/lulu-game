@@ -539,15 +539,8 @@
    "lu": -21
   },
   "wantthem": {
-   "try": [
-    "I don't want you. I want THEM.",
-    "Not you. I want THEM!",
-    "I don't want a girl with a car. I want them. Them!",
-    "It's not you I want. I want THEM.",
-    "You came. But I want THEM.",
-    "Who do I want? I want THEM."
-   ],
-   "lu": -19
+   "file": "wantthem.flac",
+   "lu": -19.0
   },
   "yesisaw": {
    "try": [
@@ -627,7 +620,8 @@
    "lu": -20
   },
   "iknowtheyare": {
-   "lu": -19
+   "lu": -19,
+   "pick": "~2"
   },
   "isthatit": {
    "pick": "~3"
