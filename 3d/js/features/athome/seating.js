@@ -10,8 +10,8 @@ let best = null; export function everybody() {
     const next = () => { const i = row.length; if (i > 1 && !ok(i - 2)) return; if (i === CHAIRS9) { if (ok(8)) best.push([...row]); return; } for (const n of all) if (!row.includes(n)) { row.push(n); next(); row.pop(); } }; next(); return best;
 }
 const has = (L, a, b) => L.some(([x, y]) => x === a && y === b || x === b && y === a);
-/** All wrong: nobody beside the one they'd like, all three quarrels at the table, the free chair beside Zaidy. Three moves away from the laugh at the least, five from everybody happy; no table is farther than three from the laugh */
-export const START = { zaidy: 0, bubbe: 2, ima: 3, robe: 4, adler: 5, six: 6, kaminer: 7, marisol: 8 };
+/** All wrong: nobody beside the one they'd like, all three quarrels at the table, the free chair beside Zaidy. Mrs. Adler is at the far end: small as she is, nobody would see her behind the man from six. Three moves away from the laugh at the least, five from everybody happy; no table is farther than three from the laugh */
+export const START = { zaidy: 0, bubbe: 2, ima: 3, adler: 4, robe: 5, six: 6, kaminer: 7, marisol: 8 };
 export const LAUGHS = 6;          // (so many have to be happy for the whole table to laugh)
 export function seating(at = START) {
     const S = { at: { ...at }, on: c => WHO8.find(n => S.at[n] === c) || null,

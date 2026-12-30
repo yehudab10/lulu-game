@@ -14,7 +14,7 @@ import { STILL } from "./still.js";
 import { chair, table, seats, before, LONG } from "../fivemin/guests.js";
 const V = THREE.Vector3, PI = Math.PI, RAD = PI / 180, lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = clamp(k), k * k * (3 - 2 * k));
 /** Which of guests.js' nine places is which chair of the row, and which of the nine chairs stands there (Zaidy has the low one, the bar stool is at the far end, Mrs. Adler's own is where she starts) */
-const ROW = { up: [3, 2, 1, 0, 8, 4, 5, 6, 7], wide: [8, 5, 0, 1, 2, 3, 4, 6, 7] }, CHAIR = [4, 1, 0, 5, 2, 7, 3, 8, 6];
+const ROW = { up: [3, 2, 1, 0, 8, 4, 5, 6, 7], wide: [8, 5, 0, 1, 2, 3, 4, 6, 7] }, CHAIR = [4, 1, 0, 5, 7, 2, 3, 8, 6];
 /** Where the middle of the table is: how deep in the room; and how much room it needs (from its middle: to the sides, to the back, to the front) */
 const AT = { up: { z: -0.36, need: [1.42, 2.35, 2.6] }, wide: { z: 0.42, need: [2.25, 1.45, 1.2] } };
 export async function room(o) {
