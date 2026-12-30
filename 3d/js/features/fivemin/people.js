@@ -17,12 +17,14 @@ import { Folk, MOODS } from "./acting.js";
 import { Story, preload } from "./lulu.js";
 import { Haired } from "./hair.js";
 import { inWater } from "./wading.js";
+import { mirels6, bubbes6, puts } from "./atdoor.js";
+import { lamps, lampBearer } from "./carlamp.js";
 export { fraidy, leibish, bathrobe, neighbor, NEIGHBORS } from "./street.js";
 export { girls, mirel62, ettie62, skater, hurry, hatter, passer, PASSERS, skates, LIGHT62 } from "./sixtytwo.js";          // (1962)
 export { malka } from "./malka.js"; export { coatSeat, coatHeld, coatArm, chocCoin } from "./coats.js"; export { mirelShoes } from "./mirelnight.js";          // (chapter 3)
 export { bride, aunt, knee, cousin, guest, GUESTS } from "./wedding.js";           // (chapter 3: the ring)
 export { getz, spot, accordion, cook, aprons, APRONS, gent } from "./men.js";          // (chapter 3: what drives, and the kitchen)
-export { laces } from "./laces.js"; export { earring, gem, bubCoat, intoCoat } from "./nearear.js"; export { bunim, cushion } from "./bunim.js"; export { zaidy } from "./zaidy.js";          // (chapters 4 to 6)
+export { laces } from "./laces.js"; export { earring, gem, bubCoat, intoCoat } from "./nearear.js"; export { openHand } from "./atdoor.js"; export { carLamp } from "./carlamp.js"; export { bunim, cushion } from "./bunim.js"; export { zaidy } from "./zaidy.js";          // (chapters 4 to 6)
 export { benchBubby, handbag, hydrant } from "./benchbubby.js";          // (Ocean Parkway)
 registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina", fiveFraidy: "fivemin/fraidy", fiveLeibish: "fivemin/leibish", fiveBathrobe: "fivemin/bathrobe", fiveNeighbors: "fivemin/neighbors", fiveMirel62: "fivemin/mirel62", fiveEttie62: "fivemin/ettie62", fiveFraidy62: "fivemin/fraidy62", fiveLeibish62: "fivemin/leibish62", fiveHatter: "fivemin/hatter", fivePassers: "fivemin/passers", fiveBenchBubby: "fivemin/benchbubby", fiveHydrant: "fivemin/hydrant", fiveCoatseat: "fivemin/coatseat", fiveCoatflat: "fivemin/coatflat", fiveCoatheld: "fivemin/coatheld", fiveMalka: "fivemin/malka", fiveBride: "fivemin/bride", fiveAunt: "fivemin/aunt", fiveKnee: "fivemin/knee", fiveGuests: "fivemin/guests", fiveMen: "fivemin/men", fiveGetz: "fivemin/getz", fiveBunim: "fivemin/bunim", fiveZaidy: "fivemin/zaidy", fiveNearear: "fivemin/nearear", fiveNearhand: "fivemin/nearhand", fiveNearearlow: "fivemin/nearearlow", fiveNearhandlow: "fivemin/nearhandlow", fiveBubcoat: "fivemin/bubcoat", fiveCoatover: "fivemin/coatover", fiveMirelshoes: "fivemin/mirelshoes" });
 const KEY = { mirel: "fiveMirel", bubbe: "fiveBubbe", lulu: "fiveLulu", ima: "fiveIma", dina: "fiveDina", fraidy: "fiveFraidy", leibish: "fiveLeibish", bathrobe: "fiveBathrobe", neighbor: "fiveNeighbors",
@@ -43,7 +45,11 @@ const IN_LAP = { L: { h: [0.082, 0.640, 0.185], e: [1, -0.2, -0.6], f: [-0.82, -
 const MIREL = {
     name: "Mirel", still: "stand", seat: "sit", mood: "proud", eager: 1,
     // polite: a smile that isn't one, only the mouth does it. blank: nothing on her face at all
-    moods: { polite: { smile: 0.62, press: 0.35, heavy: 0.16, browL: 0.30, browR: 0.30, head: [-0.03, 0, 0.03] }, blank: { heavy: 0.10, head: [0, 0, 0] }, nineteen: { smile: 1, open: 0.16, wide: 0.55, browL: 0.65, browR: 0.65, head: [-0.05, 0, 0.03] } }, step: { stride: 0.46, lift: 0.035, bob: 0.008, sway: 0.016, roll: 0.035, wide: 0.026, out: 0.16, long: 0.35 },
+    moods: { polite: { smile: 0.62, press: 0.35, heavy: 0.16, browL: 0.30, browR: 0.30, head: [-0.03, 0, 0.03] }, blank: { heavy: 0.10, head: [0, 0, 0] }, nineteen: { smile: 1, open: 0.16, wide: 0.55, browL: 0.65, browR: 0.65, head: [-0.05, 0, 0.03] },
+        // the door, four in the morning (6.9). Her face gives nothing away; what there is, is in the eyes
+        up: { browL: 0.42, browR: 0.12, ache: 0.22, press: 0.25, head: [0.02, 0, 0] }, spot: { ache: 0.60, heavy: 0.05, open: 0.08, head: [0.02, 0, 0] }, old: { smirk: 0.30, ache: 0.35, browL: 0.30, head: [0, 0, 0.04] },
+        sosay: { mad: 0.42, press: 0.65, squint: 0.10, head: [0.04, 0, 0] }, only: { wide: 0.10, head: [0, 0, 0] }, rolls: { wide: 0.04, ache: 0.55, press: 0.20, well: 0.30, head: [0.01, 0, 0] }, worthit: { ache: 0.45, browL: 0.15, browR: 0.15, open: 0.05, head: [-0.02, 0, 0] }, wellgood: { ache: 0.70, chin: 0.55, press: 0.20, well: 0.70, heavy: 0.10, head: [0.02, 0, 0] },
+        forgive: { ache: 0.25, browL: 0.20, browR: 0.20, press: 0.30, well: 0.70, head: [-0.03, 0, 0] }, without: { ache: 0.32, heavy: 0.30, well: 0.50, head: [0.01, 0, 0.05] }, five: { smirk: 0.95, smile: 0.12, ache: 0.30, well: 0.60, browL: 0.25, head: [-0.02, 0, 0.04]} }, step: { stride: 0.46, lift: 0.035, bob: 0.008, sway: 0.016, roll: 0.035, wide: 0.026, out: 0.16, long: 0.35 },
     poses: {
         stand: { ...BACK, ...FEET, turn: [0, 0.10, 0.02], hips: [-0.012, 0, 0], L: ON_ARM, R: { h: [-0.02, 0.815, 0.225], e: [-0.9, -0.5, -0.4], f: [0.85, -0.15, 0.25], p: [0.1, -0.8, -0.55], g: 0.35 } },
         // (on the white line, in the beam: one hand up, flat. It isn't a request.)
@@ -100,12 +106,14 @@ const MIREL = {
 };
 /** from standing in front of a bench to standing (or the other way round): the same picture, another place for .obj */
 function shift(m, d) { const o = m.obj; o.position.x += sin(o.rotation.y) * d * o.scale.z; o.position.z += cos(o.rotation.y) * d * o.scale.z; if (d > 0) m.pose("stand", 0); else m.pose("benchUp", 0); m.update(0, {}); }
+Object.assign(MIREL.poses, mirels6({ BACK, FEET, ON_ARM }), lamps({ BACK, FEET, ON_ARM, inWater }));
 /** wear: { coat: false }: the sweater Bubbe knitted, over a black skirt · { bakery: true }: a bakery bag over her curls, tied under her chin · { shoes: false }: in her stockings (mirelShoes(): the two by themselves) · { bag } as ever.
  *  On a bench (town_mw_bench): the poses bench…; .rise(secs) up from it, .settle(secs) down on it · .sure(): the smile that isn't one, half a second too long, and then nothing */
 export function mirel() {
     const m = new Folk(models.fiveMirel, MIREL), wear = m.wear.bind(m), update = m.update.bind(m), soaked = m.soaked.bind(m); let smile = 0, wet = false;
     m.wear = o => { const w = { ...m.on, ...o }; wear({ ...o, scarf: !!w.coat, sweater: !w.coat, hairB: !!w.hair && !w.bakery, bare: !w.shoes }); if (wet) soaked(wet, w.coat ? 0 : 0.62); return m; };
     m.soaked = (on = true) => { wet = on; return soaked(on, m.on.coat ? 0 : 0.62); };          // (the sweater, after hours in the rain: nearly black)
+    lampBearer(m); m.puts = b => puts(m, b);          // (6.9: the earring, into Bubbe's ear)
     const wait = secs => new Promise(res => { m.after_ = [secs, res]; });
     // (up: her .obj goes the 0.30 m forward with her at the end, down: at the start; what one sees stays where it is)
     m.rise = async (secs = 1.7) => { m.pose("benchLean", secs * 0.42); await wait(secs * 0.45); m.pose("benchUp", secs * 0.50); await wait(secs * 0.52); shift(m, OFF); return m; };
@@ -115,7 +123,7 @@ export function mirel() {
     // "Hold my bag." It's off her arm, and an Object3D that hangs from its handles: lulu.carry(m.giveBag()). Back: m.wear({ bag: true })
     m.giveBag = () => { const o = new THREE.Group(); o.name = "MirelsBag"; o.add(m.loose("bag")); m.wear({ bag: false }); return o; };
     m.sure = () => { m.feel("polite"); smile = 1.9; return m; };
-    m.update = (dt, o) => { if (smile > 0 && (smile -= dt) <= 0 && m.face_.name === "polite") m.feel("blank"); update(dt, o); const a = m.after_; if (a && (a[0] -= dt) <= 0) { m.after_ = null; a[1](); } };
+    m.update = (dt, o) => { if (smile > 0 && (smile -= dt) <= 0 && m.face_.name === "polite") m.feel("blank"); if (m.puts_) m.puts_.step(dt); update(dt, o); m.swingLamp(dt); const a = m.after_; if (a && (a[0] -= dt) <= 0) { m.after_ = null; a[1](); } };
     return able(m);          // (chapter 4: mirelnight.js)
 }
 Object.assign(MIREL.poses, nights(SEAT, ON_BAG));
@@ -137,7 +145,11 @@ const R0 = { spine: [0.05, 0, 0], chest: [0.05, 0, 0], neck: [0.02, 0, 0], head:
 const DISH = { L: { h: [0.222, 0.712, 0.245], e: [1, -0.6, -0.5], f: [-0.25, -0.15, 0.95], p: [-0.85, 0.45, -0.15], g: 0.18, th: 0.5 }, R: { h: [-0.222, 0.712, 0.245], e: [-1, -0.6, -0.5], f: [0.25, -0.15, 0.95], p: [0.85, 0.45, -0.15], g: 0.18, th: 0.5 }, bag: [0, 0.690, 0.345] };
 const B1 = { sit: true, hips: [0, -0.215, 0], spine: [0.04, 0, 0], chest: [0.05, 0, 0], head: [-0.07, 0, 0], fL: [0.092, 0, 0.268, 0.16, 0], fR: [-0.092, 0, 0.260, -0.16, 0] }, B2 = { L: { h: [0.080, 0.520, 0.262], e: [1, -0.3, -0.5], f: [-0.80, -0.10, 0.55], p: [-0.15, -0.95, -0.25], g: 0.3 }, R: { h: [-0.085, 0.530, 0.268], e: [-1, -0.3, -0.5], f: [0.80, -0.10, 0.55], p: [0.15, -0.95, -0.25], g: 0.3 } };
 const BUBBE = {
-    name: "Bubbe", still: "stand", seat: "sit", mood: "warm", eager: 1.25, step: { stride: 0.40, lift: 0.030, bob: 0.010, sway: 0.030, roll: 0.075, wide: 0.070, out: 0.22, long: 0.45 },
+    name: "Bubbe", still: "stand", seat: "sit", mood: "warm", eager: 1.25,
+    // the door, four in the morning (6.9): she has stood behind it so often that she knows how it goes, and now it's true
+    moods: { caught: { wide: 0.38, ache: 0.30, browL: 0.15, browR: 0.15, press: 0.45, head: [-0.02, 0, 0] }, idiot: { smile: 0.55, ache: 0.60, squint: 0.25, press: 0.35, head: [0.06, 0, 0.06] }, leftoff: { ache: 0.65, heavy: 0.22, press: 0.20, head: [0.06, 0, 0.02] }, knees: { smile: 0.42, smirk: 0.30, ache: 0.32, head: [0, 0, 0.07] },
+        keys: { ache: 0.85, heavy: 0.26, chin: 0.20, head: [0.09, 0, 0] }, no: { ache: 0.45, press: 0.62, wide: 0.05, head: [0, 0, 0] }, noword: { ache: 0.80, open: 0.42, wide: 0.15, head: [0, 0, 0], then: [0.42, "noword1"] }, noword1: { ache: 0.85, press: 0.40, head: [0.01, 0, 0], then: [0.50, "noword2"] }, noword2: { ache: 0.85, open: 0.20, head: [0.02, 0, 0], then: [0.28, "asking"] }, asking: { ache: 0.85, chin: 0.45, heavy: 0.10, head: [0.04, 0, 0] }, yes: { ache: 0.15, browL: 0.12, browR: 0.12, smile: 0.10, head: [-0.03, 0, 0] }, iknow: { ache: 0.65, press: 0.50, heavy: 0.18, well: 0.40, head: [0.07, 0, 0.02] },
+        cold: { smile: 0.20, ache: 0.60, well: 0.55, head: [0.02, 0, 0.05] }, held: { ache: 0.45, press: 0.30, well: 0.85, smile: 0.12, head: [-0.09, 0, 0] }, soup: { smile: 0.72, ache: 0.45, squint: 0.15, well: 0.70, browL: 0.20, browR: 0.20, head: [-0.03, 0, 0.08]} }, step: { stride: 0.40, lift: 0.030, bob: 0.010, sway: 0.030, roll: 0.075, wide: 0.070, out: 0.22, long: 0.45 },
     poses: {
         stand: { ...R0, ...BELLY },
         // the window, both arms out: come here, take, sit, eat
@@ -171,6 +183,7 @@ const BUBBE = {
     },
     acts: { earSit: { pose: "earSit", face: "shut", secs: 2.6, in: 0.55 }, ear: { pose: "ear", face: "shut", secs: 2.6, in: 0.55 }, wag: { pose: "wag", face: "doubt", secs: 2 }, shoo: { pose: "shoo", face: "warm", secs: 2.2 }, oy: { pose: "oy", face: "surprised", secs: 2 } },
 };
+Object.assign(BUBBE.poses, bubbes6({ R0, BELLY }));
 /** wear: { house, indoors, apron } (as she comes) · coat: true, apron: false, indoors: false (out in the rain) · dish, umbrella, phone: with the poses dish / give, umbrella, phone */
 export function bubbe() {
     const b = new Folk(models.fiveBubbe, BUBBE), wear = b.wear.bind(b); let label = null;
