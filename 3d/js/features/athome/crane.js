@@ -21,7 +21,7 @@ export class Crane {
         this.cable = cyl(0.03); this.sling = [cyl(0.018), cyl(0.018)]; { const h = new Kit(); h.box(0.36, 0.42, 0.28, YEL, 0, 0.55, 0); for (const u of [-1, 0, 1]) h.box(0.37, 0.05, 0.29, DK, 0, 0.55 + u * 0.13, 0); h.cyl(0.17, 0.17, 0.10, DK, 0, 0.72, 0.14, { rx: PI / 2 }, 16); h.cyl(0.05, 0.05, 0.16, "#5A5E64", 0, 0.30, 0, { m: "shiny" }); h.torus(0.15, 0.045, "#6A6E74", 0, 0.10, 0, { m: "shiny", rz: -2.3 }, PI * 1.45, 18); h.cone(0.05, 0.13, "#6A6E74", 0.115, 0.21, 0, { m: "shiny", rz: -0.35 }); this.hook = done(own, g, h, "Hook"); }
     }
     to(x, z, hook, tilt = 0) {
-        const s = clamp(this.swing), dx = x - AT.x, dz = z - AT.z, a = Math.atan2(dx, dz) + (1 - s) * (1 - s) * 2.55, r = Math.min(AT.long - 0.6, Math.hypot(dx, dz)); this.jib.rotation.y = a; this.trolley.position.z = r; this.end = new V(AT.x + Math.sin(a) * r, AT.y - 0.25, AT.z + Math.cos(a) * r); const h = s >= 1 ? hook : new V(this.end.x, hook.y, this.end.z); this.hook.position.copy(h); this.hook.rotation.z = tilt * 0.9; line(this.cable, this.end, new V(h.x, h.y + 0.72 * this.hook.scale.y, h.z));
+        const s = clamp(this.swing), dx = x - AT.x, dz = z - AT.z, a = Math.atan2(dx, dz) + (1 - s) * (1 - s) * 2.55, r = Math.min(AT.long - 0.6, Math.hypot(dx, dz)); this.jib.rotation.y = a; this.trolley.position.z = r; this.end = new V(AT.x + Math.sin(a) * r, AT.y - 0.25, AT.z + Math.cos(a) * r); const h = s >= 1 ? hook : new V(this.end.x, hook.y, this.end.z); this.hook.position.copy(h); this.hook.rotation.z = tilt * 0.9; line(this.cable, this.end, new V(h.x - Math.sin(tilt * 0.9) * 0.74 * this.hook.scale.y, h.y + Math.cos(tilt * 0.9) * 0.74 * this.hook.scale.y, h.z));
     }
 }
 export function truck(own, g) {

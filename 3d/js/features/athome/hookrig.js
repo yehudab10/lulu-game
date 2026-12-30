@@ -57,8 +57,8 @@ export class Rig {
         if (P === "fish" && this.idle > RIG.alone && this.go <= 0) { const p = this.pieces.filter(p => p.at === "street" && !p.good).sort((a, b) => (a.first || 9) - (b.first || 9) || Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0]; if (p) { this.point(p.x, true); this.stat.own++; this.idle = RIG.alone - 3; } }
         this.eat(dt);
     }
-    /** The truck comes from the far corner; every so often it has one. */
-    eat(dt) { const T = this.truck; if (!T.on) return; const l = this.pieces.filter(p => p.at === "street").sort((a, b) => b.x - a.x), p = l[0]; if (!p) { T.x += (RIG.street + 14 - T.x) * dt * 0.4; if (!T.out) { T.out = true; this.say("empty"); } return; } T.next -= dt; const to = p.x + p.hx + 2.6, near = clamp(1 - T.next / 7); T.x += (Math.max(to, to + 9 * (1 - near)) - T.x) * (1 - Math.exp(-dt * 1.6)); if (T.next <= 0) { if (this.phase === "drop" && this.under() === p) { T.next = 1; return; } p.at = "truck"; T.next = T.every; this.stat.ate++; this.say("eat", p); } }
+    /** The truck comes from the far corner, a little nearer each time, never back; every so often it has one. */
+    eat(dt) { const T = this.truck; if (!T.on) return; const l = this.pieces.filter(p => p.at === "street").sort((a, b) => b.x - a.x), p = l[0]; if (!p) { T.x += (RIG.street + 14 - T.x) * dt * 0.4; if (!T.out) { T.out = true; this.say("empty"); } return; } T.next -= dt; const to = p.x + p.hx + 2.6, near = clamp(1 - T.next / 7); const goal = Math.min(T.x, Math.max(to, to + 9 * (1 - near))); T.x += (goal - T.x) * (1 - Math.exp(-dt * 1.6)); if (T.next <= 0) { if (this.phase === "drop" && this.under() === p) { T.next = 1; return; } p.at = "truck"; T.next = T.every; this.stat.ate++; this.say("eat", p); } }
     get left() { return this.pieces.filter(p => p.at === "street").length; }
 }
 /** What lies there, from the near corner to the far one, a step between them (stuff.js says how big they are); the good lamp by itself. p.secs: a ride that takes its time, p.stay: the hook waits up there so long. first: what nobody goes home without. */

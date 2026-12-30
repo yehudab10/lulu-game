@@ -16,7 +16,7 @@ export class Sidewalk {
     constructor(own, g, pieces, { n = 100, shadow = true } = {}) {
         this.pieces = pieces; this.things = pieces.map(p => { const S = STUFF[p.id]; return { id: p.id, x: p.x, z: Z, w: 2 * p.hx + 0.35, d: 2 * (S.hz && p.id !== "carpet" ? S.hz : 0.35) + 0.35 }; }); this.out = this.lots(own, g);
         this.c = crowd({ n, area: [-15.6, 15.6, 0.95, 8.0], things: [...this.things, ...this.out.back, ...this.out.front], cast: ["barber", "paddler", "brother1", "brother2", "brother3", "brother4", "brother5", "popcorn", "bellboy", "sorry", ...NEW], seed: 11, shadow }); g.add(this.c.obj); this.who = {};
-        for (const p of pieces) { const L = (OWNER[p.id] || []).map(([name, dx, dz]) => { const q = this.c.cast[name]; this.c.put(q, p.x + dx, Z + dz, p.id === "brass" ? Math.atan2(-dx, -dz) : 0); q.home = [q.x, q.z, q.yaw]; return q; }); this.who[p.id] = L; } this.t = 0; this.beck = { "-1": 0, 1: 0 };
+        for (const p of pieces) { const L = (OWNER[p.id] || []).map(([name, dx, dz]) => { const q = this.c.cast[name]; this.c.put(q, p.x + dx, Z + dz, p.id === "brass" ? Math.atan2(-dx, -dz) : 0); q.home = [q.x, q.z, q.yaw]; return q; }); this.who[p.id] = L; } this.t = 0; this.beck = { "-1": 0.9, 1: 0.2 };
     }
     /** What nobody fishes for: along the house, and (only while one looks down on it all) along the curb */
     lots(own, g) {
@@ -31,7 +31,7 @@ export class Sidewalk {
     taken(p) { this.drop_(p.id); for (const q of this.who[p.id] || []) { q.sees = p; q.glad = p.id === "carpet" ? 2.5 : 5.5; if (p.id === "barber") this.c.wave(q, 5); } }
     gone(p) { this.drop_(p.id); for (const q of this.who[p.id] || []) { q.sad = 3.2; } }
     /** the nearest one there waves, toward the lens */
-    beckon(side, x, dt) { const b = this.beck; b[side] -= dt; if (b[side] > 0) return; const near = this.c.people.filter(q => !q.seat && !q.wave && !q.kid && q.z > 1.2 && Math.abs(q.x - x) < 1.1).sort((a, b_) => b_.z - a.z)[0]; if (!near) return; b[side] = 2.2; this.c.wave(near, 1.9); near.beck = 1.9; near.side = side; }
+    beckon(side, x, dt) { const b = this.beck; b[side] -= dt; if (b[side] > 0) return; const near = this.c.people.filter(q => !q.seat && !(q.wave > 0) && !q.kid && q.z > 1.2 && Math.abs(q.x - x) < 1.1).sort((a, b_) => b_.z - a.z)[0]; if (!near) return; b[side] = side > 0 ? 3.7 : 4.3; this.c.wave(near, 2.6); near.beck = 2.6; near.side = side; }
     update(dt, { hook = null, low = 0 } = {}) {
         this.t += dt; const c = this.c;
         for (const p of c.people) { if (p.beck > 0) { p.beck -= dt; if (!p.still) { p.to = null; p.does = "stand"; p.t = Math.max(p.t, 0.2); p.pose = null; } p.own = p.beck > 0 ? { 2: 0, 3: 0, 6: 0.5 } : null; } }

@@ -50,7 +50,7 @@ export class Floors {
     knock(side) { const p = this.next[side]; if (p) p.t0 = 3.4; return p; }
     update(dt, y, at = null) {
         this.t += dt; for (const r of this.rooms) { r.up += clamp(r.want - r.up, -dt * 1.6, dt * 1.6); r.blind.scale.y = Math.max(0.06, 1 - 0.94 * r.up); const on = r.up > 0.03 && Math.abs(r.y - y) < 19; r.G.visible = on; for (const d of r.draws) if (d) d.visible = on; if (on) r.live(this.wrap(r), r.m, this.t); }
-        for (const s of [-1, 1]) { const p = this.next[s]; if (!p) continue; p.t0 = Math.max(0, p.t0 - dt); const k = p.t0 > 0; p.z += ((k ? -0.16 : -0.75) - p.z) * (1 - Math.exp(-dt * 6)); p.own = k ? { 3: 1.75, 4: 1.75, 7: 0.22, 6: 0.55, 1: -0.12, 2: -s * 0.5 } : { 3: 0.9, 4: 0.3 + 0.8 * Math.max(0, sin(this.t * 0.7 + s)), 1: 0.05, 2: -s * 0.25 }; } this.people.update(dt);
+        for (const s of [-1, 1]) { const p = this.next[s]; if (!p) continue; p.t0 = Math.max(0, p.t0 - dt); const k = p.t0 > 0; p.z += ((k ? (s > 0 ? 0.26 : -0.10) : -0.75) - p.z) * (1 - Math.exp(-dt * 6)); if (p.y0 == null) p.y0 = p.y; p.y += (p.y0 + (k && s > 0 ? 0.28 : 0) - p.y) * (1 - Math.exp(-dt * 6)); p.own = k ? { 3: 1.75, 4: 1.75, 7: 0.22, 6: 0.55, 1: -0.12, 2: -s * 0.5 } : { 3: 0.9, 4: 0.3 + 0.8 * Math.max(0, sin(this.t * 0.7 + s)), 1: 0.05, 2: -s * 0.25 }; } this.people.update(dt);
     }
     /** (they stand round x = 0 in their list, wherever the window is) */
     wrap(r) { return r.p; }
