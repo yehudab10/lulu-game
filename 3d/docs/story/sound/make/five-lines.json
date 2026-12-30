@@ -46,7 +46,7 @@
   },
   "push": {
    "file": "push.flac",
-   "lu": -20
+   "lu": -18
   },
   "around": {
    "file": "around.flac",
@@ -420,6 +420,10 @@
     "That's five.",
     "That's five!"
    ]
+  },
+  "thenleft": {
+   "file": "thenleft.flac",
+   "lu": -18
   }
  }
 }
