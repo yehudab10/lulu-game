@@ -30,7 +30,7 @@ export class Her {
     /** The lens rides the same line as she does: so many meters behind her, round the bend too */
     lens(dt, r, c, wide) {
         const [back, up, fov0] = LENS[+wide], f = k => 1 - Math.exp(-dt * k), low = r.sitting || (r.flying || !r.on) && r.y < 1.3, big = this.big && r.vy > -9 && !r.on ? 1 : 0; this.wide_ += (big - this.wide_) * f(big ? 5 : 2.5); const fov = fov0 + this.wide_ * 7; if (Math.abs(c.fov - fov) > 0.05) { c.fov = fov; c.updateProjectionMatrix(); }
-        this.cx += (r.x * 0.6 - this.cx) * f(6); this.cy += ((low ? 1.6 : r.y) - this.cy) * f(r.on ? 4 : low ? 6 : this.big ? (wide ? 6 : 3.4) : 2.4); if (!low) this.cy = Math.min(this.cy, r.y + (wide ? 0.8 : 1.5)); this.dip += ((low ? 1 : 0) - this.dip) * f(low ? 8 : 4); this.cw += (r.w - this.cw) * f(14);
+        this.cx += (r.x * (wide ? 0.3 : 0.6) - this.cx) * f(6); this.cy += ((low ? 1.6 : r.y) - this.cy) * f(r.on ? 4 : low ? 6 : this.big ? (wide ? 6 : 3.4) : 2.4); if (!low) this.cy = Math.min(this.cy, r.y + (wide ? 0.8 : 1.5)); this.dip += ((low ? 1 : 0) - this.dip) * f(low ? 8 : 4); this.cw += (r.w - this.cw) * f(14);
         const a = this.way.at(this.cw - back + this.dip * 1.5, this.cx, _o); this.v.set(a.x, this.cy + up + this.wide_ * 0.5, a.z); const b = this.way.at(this.cw + 6, this.cx, _p); this.q.set(b.x, this.cy + 0.8 - this.dip * 2.2 - this.wide_ * 0.6, b.z); this.aim(c);
         this.min = Math.min(this.min, this.L.B.head.getWorldPosition(this.v).distanceTo(c.position) - 0.24);
     }

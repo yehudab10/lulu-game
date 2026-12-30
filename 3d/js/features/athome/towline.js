@@ -9,8 +9,8 @@ export const CO = { rows: [-1.5, 1.5], unit: 11.6, tilt: 0.19, axle: 1.44, bed: 
 export const PLAN = [["", ""], ["", ""], ["bare", ""], ["", ""], ["", "mattress"], ["", ""], ["", "bare"], ["", ""], ["branch", ""], ["", "open"], ["", ""], ["mattress", ""], ["", ""], ["bare", ""], ["", "branch"], ["open", ""], ["", ""], ["mattress", "bare"], ["", "hers"], ["", "none"]];
 const KINDS = ["sedan", "minivan", "suv", "sedan", "wagon", "minivan", "sedan", "suv", "wagon"];
 
-/** Where the column stands, in the town's own meters (towns/midwood.js: Ocean Pkwy x = -250, Kings Hwy a slanting line). x: the middle between the two lanes that go south · hwy: a point of Kings Highway's middle, and the way they turn: right, to where the shops are · lane: how far right of its middle they run then (left of it: they swing wide, or the inner row would go over the mall) · r: how wide the bend is · after: how much of the column has already gone round it (the minivan stands just before East 8th) */
-export const WAY = { x: -246.5, hwy: [-250, -205], to: [1, 0.222], lane: -4.2, r: 18, after: 64 };
+/** Where the column stands, in the town's own meters (towns/midwood.js: Ocean Pkwy x = -250, Kings Hwy a slanting line). x: the middle between their two rows, on the lanes that go south (a little left of it: the trees on the mall reach out over the right one) · hwy: a point of Kings Highway's middle, and the way they turn: right, to where the shops are · lane: how far right of its middle they run then (left of it: they swing wide, or the inner row would go over the mall) · r: how wide the bend is · after: how much of the column has already gone round it (the minivan stands just before East 8th) */
+export const WAY = { x: -247.4, hwy: [-250, -205], to: [1, 0.222], lane: -4.2, r: 18, after: 64 };
 export class Way {
     constructor(len) {
         const l = Math.hypot(...WAY.to), [ux, uz] = WAY.to.map(q => q / l), px = WAY.hwy[0] - uz * WAY.lane, pz = WAY.hwy[1] + ux * WAY.lane, k = (WAY.x - px) / ux, cz = pz + uz * k; this.turn = Math.acos(-uz); const T = WAY.r * Math.tan(this.turn / 2); this.d = Math.sign(ux);
