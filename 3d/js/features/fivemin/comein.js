@@ -164,7 +164,7 @@ async function last(cold) {
 /** He goes a little way by himself (bunim.js moves him): so long he isn't put anywhere. */
 async function self(p, way) { p.loose = true; await way; p.loose = false; }
 /** Five heads round a table. */
-function table() { const at = (p, x, z, h, pose) => { const v = N.S.rooms.spot(x, 0, z, new V3()); p.put(v.x, v.z, h, v.y); p.own = false; p.pose(pose, 0); }; at(N.M, -1.80, 0.30, PI / 2, "sit"); at(N.U, -1.80, 0.92, PI / 2, "sit"); at(N.L, -1.10, -0.28, 0, "sit"); at(N.Y, -1.10, 1.32, PI, "sit"); at(N.B, -0.62, -0.62, 0.3, "stand"); N.B.f.act("wag"); feel(N.L.f, "laugh"); feel(N.M.f, "smile"); feel(N.Y.f, "five"); }
+function table() { const at = (p, x, z, h, pose) => { const v = N.S.rooms.spot(x, 0, z, new V3()); p.put(v.x, v.z, h, v.y); p.own = false; p.pose(pose, 0); }; at(N.M, -1.80, 0.30, PI / 2, "sit"); at(N.U, -1.82, 0.84, PI / 2, "sit"); at(N.L, -1.10, -0.24, 0, "sit"); at(N.Y, -1.52, 1.26, 2.5, "sit"); at(N.B, -0.62, -0.62, 0.3, "stand"); N.B.f.act("wag"); feel(N.L.f, "laugh"); feel(N.M.f, "smile"); feel(N.Y.f, "five"); }
 
 // ───────────── the picture ─────────────
 function view(dt) {
