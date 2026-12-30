@@ -26,6 +26,32 @@ def lensturns(L=5.):      # the lens of chapter 1, tons of brass and glass on li
 def trayslides(): return wet(at_(.85,(nrm(bp(speed(f(864763,5.55,6.05),.95),160,5200)*en([0,.08,.36,.5],[.2,1,.9,0])),0,-1),(nrm(modes(((236,1.,14),(560,.5,20),(1240,.2,32)),.25)),.37,-9)),.08,.2)      # a board over the sill of a car door
 def traylands(): return wet(at_(.55,(nrm(blow(465451,8.3,8.7,.22,110,3400,1.05,.12)),.02,-3),(thud(128,.14,26,6101,.25),.02,-2),(nrm(cut(238421,1.85,.25,500,5200,1.1,.01,.12)),.07,-13)),.07,.18)      # two hands under it, and the slices jump
 def wetsqueaks(): return [wet(at_(1.1,(fade(bp(_squeak(j,1.02+.03*j),None,2500,1),.01,.08),0,0),(nrm(bp(speed(f(464798,a,a+.8),k),200,1800)*en([0,.16,.45,.8],[0,1,.6,0])),0,-13)),.08,.25) for j,a,k in((0,4.0,1.15),(2,11.0,1.25),(3,26.0,1.1))]      # the cart of chapter 5, the same wheel, and water up to the hub: only duller
+# ═══ 6.3 · THE BAGEL, AND THE RAMP ═══
+def eep(a,b,n,seed):      # a brake pad that sticks and slips: a voice that goes from a to b hertz and shakes a little on the way
+    t=T(n); r=R(seed); sh=np.interp(t,np.linspace(0,n,int(n*90)+2),r.normal(0,1,int(n*90)+2)); ph=2*np.pi*np.cumsum((a*(b/a)**(t/n)*(1+.02*np.sin(np.pi*np.minimum(1,t/.05)))*(1+.010*sh)))/SR; q=np.minimum(1,.72+.28*np.sin(2*np.pi*47*t+sh))
+    return (np.sin(ph)+.55*np.sin(2*ph+.4)+.34*np.sin(3*ph)+.16*np.sin(4*ph+1))*q*en([0,.018,n*.6,n*.9,n],[0,1,.85,.5,0])
+def brakes():      # one after another, all the way back along a hundred cars. Each is over in half a second, and each has a character
+    def car(j,eeps,nod,k=1.,hiss=0,sigh=None):
+        w=bp(speed(f(438057,6.2+j*.9,6.95+j*.9),1.1*k),260,6000); n=len(w)/SR; w=w*en([0,.04,.28,.50,n],[0,1,.7,.10,0])
+        P=[(nrm(w),0,hiss)]
+        for a,m,sp,at,g,h0,h1 in eeps: y=bp(speed(f(481702,a,a+m*sp),sp),420,5200); P+=[(nrm(y*en([0,.03,m*.6,m],[0,1,1,0])),at,g-6),(nrm(eep(h0,h1,m,6570+j)),at,g)]      # (some of a real one, and its voice)
+        P+=[(thud(nod,.22,15,6500+j,.25),.47,-5),(nrm(bp(speed(f(596513,14.6+j*.4,14.9+j*.4),.8),200,1600)*en([0,.08,.3],[0,1,0])),.50,-15)]      # the nose goes down, and comes up again
+        if sigh: P.append((nrm(bp(noise(.45,[[300,-20],[1200,0],[4500,-3],[9000,-14]],6520))*en([0,.02,.12,.45],[0,1,.5,0])),.56,sigh))
+        return wet(tame(at_(1.15,*P),10.),.07,.25)
+    return [car(0,[(5.7,.26,3.2,.24,2,1040,880)],84,1.,-4), car(1,[(6.1,.09,3.9,.18,-1,1190,1250),(5.9,.21,4.3,.32,2,1270,1010)],92,1.08,-4), car(2,[],72,.85,2), car(3,[(6.4,.30,2.2,.20,0,610,470)],62,.75,-3,-5), car(4,[(5.8,.13,5.4,.38,1,1760,1980)],104,1.2,-5)]      # one eep · two · none, a big quiet one · a truck, that sighs · a small one, and it goes up at the end, as if it were asking
+def drifts(L=8.):      # as big as a house, and soft: it pushes the water ahead of it and drags its belly over the road
+    a=unit(ring(bp(speed(f(612964,11.0,16.5),.5),55,700),L,2.)); b=unit(ring(bp(speed(f(637206,9.0,14.5),.5),45,420),L,2.)); c=unit(ring(bp(speed(f(596513,17.0,21.0),.36),110,900),L,2.)); x=even(a+.8*b+.38*c,1.2,.6); return x*(1+.30*np.sin(2*np.pi*2*T(L)/L))
+def chainup(): return wet(at_(2.4,(nrm(bp(speed(f(611672,15.35,16.85),.72),110,4200)),0,0),(nrm(bp(speed(f(611672,17.5,18.0),.70),110,3600)),1.62,-5)),.08,.3)      # off the truck, over his shoulder, link after link
+def iron(k): return modes(((172*k,1.,7),(389*k,.7,9),(705*k,.45,13),(1180*k,.28,18),(2270*k,.14,28)),.9)
+def chainhooks(): return [wet(tame(at_(1.4,(nrm(bp(speed(f(663921,a-.03,a+.45),.74),90,5000)),0,0),(nrm(iron(k)),.02,-7),(thud(70,.2,16,6530+j,.3),.02,-5),(nrm(bp(speed(f(611672,18.0+j*1.6,18.35+j*1.6),.8),200,3600)),.55,-13)),11.),.08,.3) for j,(a,k) in enumerate(((2.64,1.),(14.62,.88)))]      # a hook as big as a hand, through something that gives
+def chaintight():      # the slack goes out of it, faster and faster, and then all of it hangs on one link. It weighs what a bagel like that weighs
+    o=[(nrm(bp(speed(f(611672,a,a+.16),.8),140,4200)*en([0,.01,.12,.2],[0,1,.5,0])),t,-15+j*1.5) for j,(a,t) in enumerate(((3.84,0),(4.44,.26),(5.24,.47),(9.24,.63),(10.0,.76),(11.1,.86),(15.95,.94)))]
+    g=speed(f(596513,10.7,12.1),.42); return wet(tame(at_(4.2,*o,(nrm(bp(speed(f(663921,4.88,5.6),.66),70,4200)),1.04,1),(thud(46,.75,6,6541,.4),1.04,2),(nrm(iron(.62)),1.05,-3),(nrm(bp(g,90,1300)*en([0,.5,1.6,len(g)/SR],[0,1,.6,0])),1.30,-6)),12.),.10,.5)      # and then it groans, and it comes along
+def crumbs():      # pillows. They fall in, think it over, and float
+    return [wet(at_(1.3,(nrm(bp(speed(f(194456,a,a+.62),k),70,2300)*en([0,.012,.62/k*.7,.62/k],[0,1,.4,0])),0,0),(thud(66*k,.20,15,6550+j,.1),.01,-7),(nrm(cut(342932,17.86+j*1.9,.30,300,2400,.8,.05,.16)),.46,-13)),.05,.2) for j,(a,k) in enumerate(((.40,.70),(2.66,.80),(4.76,.62)))]
+def tiresout():      # the front wheels, the back wheels, and then there's a road under them, and it's loud
+    h=bp(f(396488,2.0,2.9),300,7500)*en([0,.05,.45,.9],[.6,1,.5,0]); d=bp(f(521766,21.,23.2),55,1700); e=bp(f(744443,17.,19.2),90,2600); up=en([0,.12,.55,1.6,2.2],[0,.35,1,.9,0]); drip=nrm(cut(342932,9.18,.55,300,5200,.9,.03,.2))
+    return fade(tame(at_(2.5,(nrm(h),0,-3),(thud(74,.20,17,6560,.4),.20,-1),(drip,.22,-6),(thud(68,.22,15,6561,.4),.44,-1),(nrm(cut(342932,13.5,.5,300,4200,.8,.03,.2)),.47,-8),(nrm(d+.5*e)*up,.25,0)),10.),.01,.5)
 # ═══ 6.6 B · SHE STOPS ═══
 def tame(x,c=12.): e=np.sqrt((x[np.abs(x)>1e-3*np.abs(x).max()]**2).mean())*10**(c/20); return e*np.tanh(x/e)      # a drop that hits the microphone isn't louder than the foot
 def feet():      # five people in six inches of water. One knows by ear who it is
@@ -52,5 +78,6 @@ def sixdrink(L=13.):      # six people standing up, drinking something hot, seen
     y=nrm(bp(f(545874,31.0,34.2),500,6000)*en([0,.2,2.8,3.2],[0,1,.8,0])); s=S(4.9); o[s:s+len(y)]+=np.outer(y,(.5,.8))*.35      # one of them stirs
     o[:S(2.)]+=o[S(L):]; o=o[:S(L)]; w=np.stack([fftconvolve(np.r_[o[:,c],o[:,c]],near)[S(L):2*S(L)] for c in(0,1)],1); return np.stack([bp(np.tile(o[:,c]+.5*w[:,c],2),160,2600,1)[S(L):] for c in(0,1)],1)
 E6={'near-horn':(answers,-24,0,48),'pip':(pips,-36,0,40),'engines':(engines,-33,1,48),'engines-far':(enginesfar,-44,1,40),'lens-turns':(lensturns,-25,1,40),'tray-slides':(trayslides,-28,0,48),'tray-lands':(traylands,-27,0,48),'cart-wet':(wetsqueaks,-33,0,40),
+ 'brakes':(brakes,-28,0,48),'bagel-drifts':(drifts,-34,1,40),'chain-up':(chainup,-29,0,48),'chain-hook':(chainhooks,-26,0,48),'chain-tight':(chaintight,-23,0,56),'crumb':(crumbs,-31,0,40),'tires-out':(tiresout,-26,0,48),
  'wade':(feet,-32,0,48),'wade-out':(drips,-38,0,40),'rope-tied':(ropetied,-30,0,48),'rope-creak':(ropecreaks,-33,0,40),'car-lifts':(carlifts,-29,0,48),'kettle':(kettle,-34,1,48),'kettle-off':(kettleoff,-32,0,48),'lens-cracks':(cracks,-30,0,56),'window-bangs':(windowbangs,-24,0,48),'six-drink':(sixdrink,-40,1,40)}
 if __name__=='__main__': four.render(E6,_a[1],_a[2:])

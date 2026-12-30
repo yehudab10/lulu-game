@@ -631,3 +631,18 @@ export function couch() {
         stop(s = 0.8) { M.stop(s); },
     };
 }
+
+// ───────────────────────── chapter 6 · 6.3, the bagel and the ramp ─────────────────────────
+Object.assign(LOOPS, { "bagel-drifts": 8 }); Object.assign(TAKES, { brakes: 5, "chain-hook": 2, crumb: 3 });
+NEEDS.bagelsound = ["brakes", "bagel-drifts", "chain-up", "chain-hook", "chain-tight", "crumb"]; NEEDS.rampsound = ["tires-out"];
+/** A hundred cars stop, one after the other, all the way back. When car i (1 …) brakes, s after Lulu: at first one waits for each of them, then they run together. The last one of all hadn't noticed. */
+export const brakesAt = (i, n = 99) => (i >= n ? brakesAt(n - 1, n) + 1.15 : 0.55 + 0.34 * i ** 0.72 + 0.012 * ((i * 7) % 5));
+/** …and what one hears of it (all of it at once, from now on). Whoever is a truck: 4 for that i. → s till it's quiet again */
+export function brakesback(M, { n = 99, pan = i => (i % 2 ? 0.2 : -0.2), truck = () => false } = {}) {
+    for (let i = 1; i <= n; i++) {
+        const end = i === n, k = 1 / (1 + i / 7); if (!end && i > 40 && i % 2 || !end && i > 70 && i % 4) continue;
+        M.play("brakes", { take: end ? 5 : truck(i) ? 4 : [1, 3, 2, 1, 5, 2, 3][i % 7], late: brakesAt(i, n), vol: end ? 0.42 : 0.95 * k ** 0.8, hz: end ? 2600 : 900 + 6000 * k, pan: pan(i), rate: 0.93 + ((i * 5) % 9) * 0.018 });
+    }
+    return brakesAt(n, n) + 1.2;
+}
+
