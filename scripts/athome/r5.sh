@@ -1,0 +1,3 @@
+#!/bin/bash
+# r5.sh WxH out play query sheet cols width pics…
+cd "$(dirname "$0")"; rm -f $5; timeout 400 nice -n 5 node rec5.cjs $1 $2 $3 "$4"; o=$5; c=$6; w=$7; shift 7; [ -n "$1" ] && python3 sheet.py $o $c $w "$@"

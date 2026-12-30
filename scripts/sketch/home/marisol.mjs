@@ -1,0 +1,10 @@
+// Marisol on the roof, and as a guest
+const js = `
+const M = await import("/3d/js/features/fivemin/marisol.js"); await M.readyMarisol(); const S = new THREE.Scene(); S.background = new THREE.Color(q.sky || "#bfe0f2"); S.add(new THREE.HemisphereLight("#f4f7ff", "#a8947a", 1.6)); const sun = new THREE.DirectionalLight("#ffe9c4", 2.7); sun.position.set(...(q.sunp || [-4, 5, 6])); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, far: 20 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .014; S.add(sun);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: q.floor_ || "#8f8c8a", roughness: .95 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; S.add(g);
+const m = M.marisol(); S.add(m.obj); m.obj.rotation.y = q.yaw || 0; if (!q.guest) m.sits(); else m.guest(q.guest === 1); if (q.has !== undefined) m.has(q.has); if (q.pose_) m.pose(q.pose_, 0); if (q.mood) m.feel(q.mood); m.press = q.press || 0; for (let i = 0; i < q.t * 60; i++) { m.face_.blinkT = 99; m.jump = 9; m.dart = [0, 0]; m.update(1 / 60, q.o || {}); } S.updateMatrixWorld(true); { const v = new THREE.Vector3(); console.log("ELBOW", q.press || 0, q.pose_ || "eat", m.obj.worldToLocal(m.B.foreL.getWorldPosition(v)).toArray().map(x => +x.toFixed(3)).join()); } q.scene = S;
+`;
+const F = [.55, 1.15, 3.0, .05, .72, 0, 30], G = [.4, 1.35, 3.3, 0, .85, 0, 30];
+const L = [{ t: 3, cam: F }, { t: .9, cam: F }, { t: .9, cam: [-1.4, 1.2, 1.4, 0, .95, .1, 34] }, { t: 1, pose_: "talk", mood: "busy", press: 1, o: { talk: true }, cam: F }, { t: 3, press: 1, cam: [2.0, 1.4, 1.6, .1, .8, 0, 32] }, { t: 3, yaw: 2.6, cam: F },
+  { t: 1, pose_: "fold", has: 0, cam: F }, { t: 3.3, pose_: "fold", has: 0, cam: F }, { t: 7.3, has: "rest", cam: F }, { guest: 1, has: "sub", t: 1, pose_: "bites", cam: G }, { guest: 1, t: .5, pose_: "shrug", mood: "shrug", cam: G }, { guest: 2, t: 1, pose_: "stand", cam: G }];
+export default { w: 420, h: 440, cols: 6, cells: L.map(x => ({ ...x, who: [{ who1: "peg", js }] })) };

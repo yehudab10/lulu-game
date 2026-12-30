@@ -514,7 +514,7 @@ async function myPlaces(rt, who, R) {
         }
         if (q.short > 0) await sayR(`The sale doesn't cover the bank's loan — ${fmt(q.short)} short. Sign and that comes from your account or your pocket; or keep it. Your call, sweetheart.`);
         await sayR(SELL_LINES.ask);
-        await sayR(h.gift ? "For that one the building pays you what you paid. One coin. My fee on one coin is a very small piece of a coin. Forget the fee." : SELL_LINES.rule);
+        await sayR(h.gift && h.paid === 0 ? "For that one I called Kaminer, the super. He says: \"You never paid me. We're even.\"" : h.gift ? "For that one the building pays you what you paid. One coin. My fee on one coin is a very small piece of a coin. Forget the fee." : SELL_LINES.rule);
         if (rt.disposed) return;
         const c = await chooseR(`Sell ${h.address}? ${fmt(q.value)} − my ${fmt(q.fee)}${q.bank ? ` − the bank's ${fmt(q.bank)}` : ""} = ${fmt(q.net)} for you.`, [`✍️ Sell — +${fmt(q.net)} 💰`, "✖ No, I'll keep it"]);
         if (c !== 0 || rt.disposed) return;
