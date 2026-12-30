@@ -12,9 +12,9 @@ const INSIDE = { seats: ["hmseats", "2.2"], glasses: ["hmglasses", "2.3"] };
 async function play(id) {
     const [scene, o] = OF[id]; await C.play(scene, { ...o, card: id === "hmbell", at: k => { const q = INSIDE[k]; if (q) { mark(8, q[0]); hear(q[1]); } if (k === "seats") soon(); } }); await fade(1, 0.6);          /* (they all look down into the street; then one is in it) */
 }
-/** OUTDOORS: a place of the town's (stage.js › PLACES) that plays itself; it says when it's over, and leaves it black. (seats: they stand around in the street in the order they sat in) beat → its file, what the file calls it */
-const OUT = { hmtow: [() => import("../athome/tow.js"), "tow"], hmforty: [() => import("../athome/forty.js"), "forty"] };
-let over = null; const place = ([file, name]) => { let M = null; return { need: async () => { M = await file(); await M.PLACES[name].need(); }, make(w) { over = new Promise(then => M.opens({ then, from: "", seats: (knows("seats") || []).filter(Boolean) })); return M.PLACES[name].make(w); } }; };
+/** OUTDOORS: a place of the town's (stage.js › PLACES) that plays itself; it says when it's over, and leaves it black. (seats: they stand around in the street in the order they sat in) beat → its file, what the file calls it, whose lines are needed there */
+const OUT = { hmtow: [() => import("../athome/tow.js"), "tow", "2.4"], hmforty: [() => import("../athome/forty.js"), "forty", "2.5"] };
+let over = null; const place = ([file, name, nr]) => { let M = null; return { need: async () => { hear(nr); M = await file(); await M.PLACES[name].need(); }, make(w) { over = new Promise(then => M.opens({ then, from: "", seats: (knows("seats") || []).filter(Boolean) })); return M.PLACES[name].make(w); } }; };
 /** While they're finding their seats the street is fetched; nobody waits for it */
 const soon = () => void OUT.hmtow[0]().catch(e => console.warn("[story] next", e));
 export const COND = {}, PLACES = Object.fromEntries(Object.entries(OUT).map(([id, q]) => [id, place(q)])), ACT = { hmparty: play, hmout: () => over };
