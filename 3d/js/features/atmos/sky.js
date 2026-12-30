@@ -162,6 +162,9 @@ export function skyTick() {
     write(out);
 }
 
+/** Right before a picture: has the road written its plain day over this frame's sky since (the sky was read early in this step: a scene that sets itself up)? Then once more what it was, or one picture of the night is a bright noon. */
+export function skyKeep() { if (!wrote || !ctx.world) return false; const t = ctx.world.sky.material.uniforms.top.value; if (t.equals(mine.top) || !t.equals(base.top)) return false; write(out); return true; }
+
 /** Put the base palette back (once) when we stop writing. */
 export function skyRestore() {
     if (!wrote || !ctx.world) return;

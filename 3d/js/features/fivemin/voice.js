@@ -4,7 +4,7 @@
 import { ctx, hook, addMenuItem } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { synth } from "../interiors/fx.js";
-import { mark, keyOf, keysOf, linesOf } from "./spoken.js";
+import { mark, keyOf, keysOf, soon, PLACE } from "./spoken.js";
 import { S } from "./state.js";
 import { VOICES } from "./voices.js";
 const BASE = new URL("../../../assets/fivemin/voice/", import.meta.url).href, UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55; a line comes out at −18 LUFS, as sound.js expects it)
@@ -12,12 +12,12 @@ const BASE = new URL("../../../assets/fivemin/voice/", import.meta.url).href, UP
 export const io = { get: synth, fetch: k => fetch(`${BASE}${k}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null), () => null), log: null };
 
 const fits = (key, text) => !!VOICES[key] && VOICES[key][0] === mark(text);
-// ── which of them now: the scene she's in and the two after it ──
+// ── which of them now: the scene she's in and the two after it (and where it may jump to) ──
 const bufs = new Map(); let want = new Set();
 function env(b) { const d = b.getChannelData(0), n = Math.round(b.sampleRate / 25), o = new Float32Array(Math.ceil(d.length / n)); for (let i = 0; i < o.length; i++) { let s = 0, m = Math.min(d.length, (i + 1) * n); for (let j = i * n; j < m; j++) s += d[j] * d[j]; o[i] = Math.sqrt(s / Math.max(1, m - i * n)); } const top = [...o].sort((x, y) => x - y)[Math.floor(o.length * 0.9)] || 1; return o.map(v => Math.min(1, v / top)); }
-/** Fetch what's said in this scene and the next two, let go of the rest. Nobody waits for it. */
+/** Fetch what's said in this scene and the next ones, let go of the rest. Nobody waits for it. */
 export function scene(beats, i) {
-    want = new Set(beats.slice(i, i + 3).flatMap(linesOf).flatMap(keysOf).filter(k => VOICES[k])); for (const k of [...bufs.keys()]) if (!want.has(k)) bufs.delete(k);
+    want = new Set(soon(beats, i).flatMap(keysOf).filter(k => VOICES[k])); for (const k of [...bufs.keys()]) if (!want.has(k)) bufs.delete(k);
     const C = window.OfflineAudioContext; if (!C || S.voices === false) return Promise.resolve();
     return Promise.all([...want].map(async k => { if (bufs.has(k)) return; bufs.set(k, null); try { const ab = await io.fetch(k), b = ab && await new C(1, 1, 24000).decodeAudioData(ab); if (b && want.has(k)) bufs.set(k, { b, env: env(b) }); else if (!bufs.get(k)) bufs.delete(k); } catch (e) { bufs.delete(k); } }));
 }
@@ -28,9 +28,11 @@ export const has = k => !!bufs.get(k);
 let cur = null;      // cur: { q, at: seconds into it, t0: when (audio clock) it began, h: what's sounding, null while it's paused or muted }
 function off(h, s = 0.05) { try { h.g.gain.setTargetAtTime(0, h.ac.currentTime, s / 3); h.s.stop(h.ac.currentTime + s * 2); } catch (e) { /* over already */ } }
 function on_() {
-    const c = cur, o = io.get(); if (!c || !o || c.at >= c.q.b.duration - 0.03) return; const s = o.ac.createBufferSource(), g = o.ac.createGain(); s.buffer = c.q.b; g.gain.value = UP; s.connect(g).connect(o.out); s.start(o.ac.currentTime, c.at);
-    c.h = { s, g, ac: o.ac }; c.t0 = o.ac.currentTime - c.at; const h = c.h; s.onended = () => { g.disconnect(); if (cur === c && c.h === h) { c.h = null; c.at = c.q.b.duration; } };
+    const c = cur, o = io.get(); if (!c || !o || c.at >= c.q.b.duration - 0.03) return; const s = o.ac.createBufferSource(), g = o.ac.createGain(); s.buffer = c.q.b; g.gain.value = UP; const P = PLACE[c.key]; let to = g; if (P) { const f = o.ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = P.hz; f.Q.value = 0.5; g.gain.value *= P.vol; to = g.connect(f); } s.connect(g); to.connect(o.out); s.start(o.ac.currentTime, c.at);
+    c.h = { s, g, ac: o.ac }; c.t0 = o.ac.currentTime - c.at; const h = c.h; s.onended = () => { g.disconnect(); to.disconnect(); if (cur === c && c.h === h) { c.h = null; c.at = c.q.b.duration; } };
 }
+/** Will somebody say it aloud? */
+export const will = (id, n, text) => { const key = keyOf(id, n); return !!bufs.get(key) && S.voices !== false && fits(key, text) && !!io.get(); };
 /** This line begins (talk.js). → how many seconds it is, 0 = nobody says it aloud */
 export function say(id, n, text) {
     stop(); const key = keyOf(id, n), q = bufs.get(key); if (!q || S.voices === false || !fits(key, text) || !io.get()) return 0;
