@@ -65,15 +65,17 @@ const shaking = t => { const q = t % 1.9; return hill(q, 0.35, 0.45, 0.95, 1.05)
 /** what she can do, on top of what everybody can. (people.js › mirel()) */
 export function able(m) {
     const up = m.update.bind(m), due = [], wait = secs => new Promise(r => { due.push([secs, r]); }), tell = (o, ...a) => { if (o && o.on) o.on(...a); };
-    m.look_ = (f, o) => { f(o); m.obj.updateWorldMatrix(true, false); return m.obj.worldToLocal(o); };
+    let T = null; m.look_ = (f, o) => { f(o); m.obj.updateWorldMatrix(true, false); return m.obj.worldToLocal(o); };
     m.holds = k => { if (m.key_) m.key_.removeFromParent(); m.key_ = k || null; if (k) m.B.propL.add(k); return m; };
+    /** Whatever she was in the middle of in the car, she's done with it, and her hands are empty (the scene is over) */
+    m.lets = () => { due.length = 0; m.holds(null); m.pick_ = T = m.timer_ = null; m.winding = m.still_ = false; m.hand = m.hand2 = null; m.look(null); return m; };
     // ── two bits of paper
     m.picks = async (l, o = {}) => {
         const [a, b] = o.bits || [11, 12], t = o.t || [1.15, 2.25], P = m.pick_ = { a: v => l.bitAt(a, v), b: v => l.bitAt(b, v), t, bag: o.bag || t[1] + 2.9, eye: new V() }, had = [], paper = i => { const c = l.pluck(i ? b : a); if (c) { m.B.ixL2.add(c); c.position.set(0.012 + 0.006 * i, -0.040, 0.004 - 0.007 * i); c.rotation.set(0.3 + i, 0.2, 0.5 - i * 0.7); had.push(c); } tell(o, "pick", i); };
         m.look(P.eye); m.pose("confetti", 0.45); await wait(t[0]); paper(0); await wait(t[1] - t[0]); paper(1); await wait(1.1); m.look(null); await wait(P.bag + 0.05 - t[1] - 1.1); for (const c of had) c.removeFromParent(); tell(o, "bag"); await wait(1.1); m.pick_ = null; m.pose("sit", 0.5); return m;
     };
     // ── the timer: it goes where her left hand goes
-    let T = null; const O = { dash: null, lap: new THREE.Matrix4(), ear: new THREE.Matrix4() }, palm = (S, F) => gripOf("L", S).invert().multiply(new THREE.Matrix4().compose(F.p, F.q, _y.setScalar(1)));
+    const O = { dash: null, lap: new THREE.Matrix4(), ear: new THREE.Matrix4() }, palm = (S, F) => gripOf("L", S).invert().multiply(new THREE.Matrix4().compose(F.p, F.q, _y.setScalar(1)));
     const spec = (name, F) => { const S = { L: {}, R: {}, chest: [0, 0, 0], head: [0, 0, 0] }; m.dash_ = F; m.def.poses[name].live(S, 0, m); return palm(S.L, F); };
     const goes = (to, secs) => { T.from = T.off.clone(); T.to = to; T.t = 0; T.secs = secs; };
     m.takes = async (timer, o = {}) => {
