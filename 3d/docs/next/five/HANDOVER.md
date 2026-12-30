@@ -82,9 +82,12 @@ Found on the way, worth knowing:
 
 **Joined:** all of chapter 6 with chapter 5, the figures and the voices so far is `ci/five-join` (worktree `/home/user/w/join`, the coordinator's). Helpers go on in their own branches, small commits, and it's merged from there. Cut in 6.8–6.10: "Four o'clock, up the block…" and "It's on the stove. It's hot."
 
+**New tests for the whole chapter** (coordinator): `fivewhole61/62/63` (every seam, both roads, to the first page) and `fivemem7/8` (nothing stays behind). **Before landing:** voices for 6.1, 6.4, 6.8–6.10 (then empty `YET` in `fivevoice.js`), all `five*` files + core, platform, storyapp, skip, ux on the final commit, `OPEN = 6` (set in the join).
+GitHub's nightly run on main began at 16:20 UTC on 12-30 and held all machines for hours: test here in the slots meanwhile, never cancel that run.
+
 ### Season 2
 - **Chapter 1** (`ci/home-rooms` e884392b0): the apartment, the furnishing and the gray hook are accepted. Now her wall, the street and the rest by `key.md`; the helper reports after 1.7 + 1.8. Take `scripts/athome/` out before landing. Landing it changes apartments in the live game, too (kitchen on the side wall; furniture stays where it was pushed; tested with old saves: `oldflat`).
-- **`ci/toilet-door`** (coming): the golden toilet blocks the kitchen of three-room homes in the live game; small fix of its own, lands before season 2.
+- Landed on the way (6735a7c09, 2026-12-30): the golden toilet out of the kitchen doorway, the three lines about Zaidy, the smear in 5.8, the FEATURES + ARCHITECTURE entries.
 - **People** (`ci/people-two`): all figures of chapter 1 finished. Triangles down on `ci/table`, to be merged over. Now Platz: first the still figure and three expressions.
 - **The kitchen drawings** (`ci/table` af2ef1b5a): accepted by two readers who knew nothing; what to watch when it's built stands at the end of `../home/board.md`.
 - **The run, cars as one, the sliding street** (`ci/home-run`): gray boxes, just begun.
@@ -93,8 +96,7 @@ Found on the way, worth knowing:
 ### Small things, for later
 - Chapters 3 and 5: the word STEER stands under the stick while Lulu's on foot (text in `features/foot/index.js`).
 - Chapter 4: ends of 4.3 and 4.4, rest of 4.8; "I found a shopping list".
-- Regular game: `purpose/data.js` "Your Zeidy, alav hashalom, ate these" → "Your Zeidy eats these" (he's alive in the story); `coney-lines.js` 1958 → 1968 and `coney/data.js` "Sixty-odd years" → "Fifty-odd years".
-- Before the switch goes on: title button, ARCHITECTURE + FEATURES entries, what's-new note, a run on a real iPhone, what carries over from season 1 (bigwater.md, 7 and 8).
+- Before the switch goes on: title button, what's-new note, a run on a real iPhone, what carries over from season 1 (bigwater.md, 7 and 8).
 - Nobody has listened to the voices and sounds of chapters 3 to 6 by ear, and nothing has run on a real phone.
 
 Pictures: `pictures/` here (the figures of chapter 6 and season 2, my run through 6.7, the rough ending). Tools: `tools/`; paths in them point at the old container.
