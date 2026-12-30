@@ -27,7 +27,7 @@ export function makeWater({ low = false, line, tower = SEA.tower, isle: rock = t
     // ── the light that lies on it ── a strip from uA to uB, uW wide to each side
     const LIGHT = `uniform vec2 uA,uB;uniform float uW,uOn;float lying(vec2 q){vec2 d=uB-uA;float t=clamp(dot(q-uA,d)/max(dot(d,d),.01),0.,1.);float r=length(q-uA-d*t)/uW;return uOn*exp(-r*r*r*r*.8);}
 `;
-    const gg = new THREE.PlaneGeometry(7000, 7000); gg.rotateX(-PI / 2);
+    const gg = new THREE.PlaneGeometry(7000, 7000, 24, 24); { const p = gg.attributes.position, near = v => Math.sign(v) * Math.pow(Math.abs(v) / 3500, 4) * 3500; for (let i = 0; i < p.count; i++) p.setXY(i, near(p.getX(i)), near(p.getY(i))); }      /* (one sheet of seven kilometres is a centimetre wrong before the lens, now up, now down: a road that's just dry flickered) */ gg.rotateX(-PI / 2);
     const sea = add(new THREE.Mesh(gg, shader({ vertexShader: "varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}", fragmentShader: `varying vec3 vW;uniform float uT,uUp,uEnd,uRoad,uGo,uWet;uniform vec3 uCam;uniform vec4 uMe;uniform sampler2D uX;
 ${NOISE}${LIGHT}
 float side(float z){float q=clamp(-z/uEnd,0.,1.)*511.,i=floor(q);return mix(texture2D(uX,vec2((i+.5)/512.,.5)).x,texture2D(uX,vec2((min(i+1.,511.)+.5)/512.,.5)).x,q-i);}
