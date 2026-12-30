@@ -24,7 +24,7 @@ const PARTS = {
     await k.until("N.log.includes('in')", "just you; the stove", 60000); t.check("what was said", (await k.said()).join() === "justyou,justme,askednotto,iknowasked,thestove", (await k.said()).join()); await k.until("N.log.includes('turns')", "the light turns again", 15000); await k.until("N.hung && N.lamp.visible", "the lamp on the car", 20000); await k.until("N.log.includes('home') && N.who.mirel.rides", "in the front", 15000); } },
   // the way back, and the bus
   arms: { at: "rope&from=arms", async run(t, k) {
-    await k.until("N.log.includes('arms')", "two arms", 30000); await k.until("N.log.includes('feet')", "is everybody dry?", 40000); t.check("dark in there", await k.get("N.P.busLamp.intensity < 3")); await k.until("N.given > 1", "the cake", 30000); await k.until("N.over", "over", 25000); t.check("what was said", (await k.said()).join() === "somebodywent,everybodydry", (await k.said()).join()); } },
+    await k.until("N.log.includes('arms')", "two arms", 30000); await k.until("N.log.includes('feet')", "is everybody dry?", 40000); await k.until("N.shot === 'feet6' && N.P.busLamp.intensity < 0.5", "it's dark in there", 3000); await k.until("N.given > 1", "the cake", 30000); await k.until("N.over", "over", 25000); t.check("what was said", (await k.said()).join() === "somebodywent,everybodydry", (await k.said()).join()); } },
 };
 module.exports = (name, parts, wide) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
