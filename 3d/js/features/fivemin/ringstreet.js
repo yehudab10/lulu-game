@@ -158,8 +158,10 @@ function tick(dt) {
 }
 /** Her own car stands there, with somebody's coat in it. Up to its door and on, or ✋ beside it, and she lets go. Without a word, and nobody minds. (With Mirel along it only stands there.) */
 function aboard(dt) {
-    if (N.mir || N.gone || N.snail || N.p.x < 131 || N.p.y > 1) { N.board = 0; return false; } const p = N.p, dx = CAR.at[0] - p.x, dz = CAR.at[1] - p.z, d = Math.hypot(dx, dz); if (d > 2.4) { N.board = 0; return false; }
-    N.board = N.idle < 0.3 && Math.cos(N.h - Math.atan2(CAR.x - 0.5 - p.x, CAR.z - p.z)) > 0.3 ? (N.board || 0) + dt : 0; if (N.far ? N.board < 1.4 : !((input.pressed.interact || input.pressed.confirm) && d < 1.9) && N.board < 0.3) return false;          // (coming home they run toward it, and nobody gets in by accident, eight metres past the doors: there one has to mean it)
+    if (N.mir || N.gone || N.snail || N.p.x < 131 || N.p.y > 1) { N.board = 0; return false; } const p = N.p, dx = CAR.at[0] - p.x, dz = CAR.at[1] - p.z, d = Math.hypot(dx, dz); if (d > 2.6) { N.board = 0; return false; }
+    // (where the stick points: at the car or not)
+    const sx = input.moveX || 0, sy = -(input.moveY || 0), Y = eye(), aim = Math.hypot(sx, sy) > 0.4 && Math.cos(Math.atan2(Math.sin(Y) * sy - Math.cos(Y) * sx, Math.cos(Y) * sy + Math.sin(Y) * sx) - Math.atan2(CAR.x - 0.5 - p.x, CAR.z - p.z)) > 0.45; if (aim) { N.v *= Math.exp(-dt * 14); N.board = (N.board || 0) + dt; } else N.board = Math.max(0, (N.board || 0) - dt * 2);
+    if (N.far ? N.board < 1.4 : !((input.pressed.interact || input.pressed.confirm) && d < 1.9) && N.board < 0.3) return false;          // (coming home they run toward it, and nobody gets in by accident, eight metres past the doors: there one has to mean it)
     input.pressed.interact = false;
     N.car = { t: 0, end: N.far }; facts().rg = 0; news("into the car"); const c = ctx.car, L = N.L; N.car0.visible = false; c.place(wx(CAR.x, CAR.z), wz(CAR.x, CAR.z), wH(-PI / 2)); c.vx = c.vz = c.vF = 0; c.syncObject && c.syncObject(); c.obj.visible = true; COAT.seat({ squashed: true }); L.hand = L.hand2 = null; L.feel("calm"); L.pose("stand", 0); c.showDriver(true); L.drive(c); N.pose = ""; if (!hear("late.cardoor")) A.sfxCarDoor && A.sfxCarDoor("shut"); N.shot = CARSHOT(ctx.camera.aspect < 1); return true;
 }
@@ -243,7 +245,7 @@ function swing(p, to, q, v) {
 /** NOTHING BEFORE THE LENS: a street lamp, a sign, a branch that's nearer to it than she is isn't drawn (as if one had stepped round it); at the edge of that it comes and goes in dots. The ground stays. The town's own materials learn it once; everywhere else NEAR is 0. */
 const NEAR = { value: 0 }, FLOOR = { value: 1 }, RAY = { value: new THREE.Matrix3() }, FROM = { value: new V3() }, ROOM = { value: new THREE.Vector4(...INSIDE) }, SHOP = { value: 0 }, SIZE = { value: new THREE.Vector2(1, 1) }, known = new WeakSet();
 function glass(town, mine) {
-    const theirs = new Set(), all = (o, f) => { if (f(o) === false) return; for (const c of o.children) all(c, f); }, mat = o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) theirs.add(m); }; all(ctx.scene, o => o === town ? false : mat(o)); mine.traverse(mat); for (const d of N.line.start) if (d.folk) d.folk.obj.traverse(mat);          // (whatever somebody in the line also wears stays as it is)
+    const theirs = new Set(), all = (o, f) => { if (f(o) === false) return; for (const c of o.children) all(c, f); }, mat = o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) theirs.add(m); }; all(ctx.scene, o => o === town ? false : mat(o)); mine.traverse(o => { if (o.isSkinnedMesh) mat(o); }); for (const d of N.line.start) if (d.folk) d.folk.obj.traverse(mat);          // (whatever somebody in the line also wears stays as it is)
     town.traverse(o => { let q = o; while (q) { if (q === mine) return; q = q.parent; } if (!(o.isMesh || o.isPoints)) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (!m || known.has(m) || theirs.has(m) || m.isShadowMaterial) continue; known.add(m); const was = m.onBeforeCompile, key = m.customProgramCacheKey, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey"), k0 = own ? null : String(was);
         m.onBeforeCompile = function (s, r) { was.call(this, s, r); Object.assign(s.uniforms, { rgNear: NEAR, rgRay: RAY, rgFrom: FROM, rgRoom: ROOM, rgIn: SHOP, rgFloor: FLOOR, rgSize: SIZE }); s.fragmentShader = s.fragmentShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, `uniform float rgNear, rgIn, rgFloor; uniform vec3 rgFrom; uniform mat3 rgRay; uniform vec4 rgRoom; uniform vec2 rgSize;
@@ -252,7 +254,7 @@ void main() { if (rgNear > 0.0 || rgIn > 0.0) { float rgD = 1.0 / gl_FragCoord.w
     } });
 }
 function lens(cam) { const e = cam.matrixWorld.elements, t = Math.tan(cam.fov * PI / 360); const a = t * cam.aspect, o = toLocal(e[12], e[14]), ox = o.x, oz = o.z, L3 = (i, k) => { const q = toLocal(e[12] + e[i] * k, e[14] + e[i + 2] * k); return [q.x - ox, e[i + 1] * k, q.z - oz]; }, A = L3(0, a), B = L3(4, t), C = L3(8, -1); RAY.value.set(A[0], B[0], C[0], A[1], B[1], C[1], A[2], B[2], C[2]); FROM.value.set(ox, e[13], oz);          // (in the town's own metres)
-    FLOOR.value = Math.max(0.45, N.p.y + 0.35);
+    FLOOR.value = N.view && N.view.name === "bridge" ? 0.45 : Math.max(0.45, N.p.y + 0.35);
     // (the laundromat: what the town's own house has in there, walls and all, isn't there while she goes through)
     SHOP.value = N.roofs && !N.far && !N.gone && N.p.y < 1 && Math.abs(N.p.x + 186) < 9 && N.p.z < -62 ? 1 : 0;
     world(N.p.x, N.p.y + 0.9, N.p.z, _t).sub(cam.position); const d = -(_t.x * e[8] + _t.y * e[9] + _t.z * e[10]); const shop = N.roofs && !N.far && !N.gone && N.p.y < 1 && Math.abs(N.p.x + 186) < 11; N.clear = N.snap || N.clear == null ? 1 : lerp(N.clear, shop ? 0 : 1, 0.12); if (N.clear < 0.04) { NEAR.value = 0; return; }          // (not at the laundromat: there one looks in through the front)
@@ -269,7 +271,7 @@ const SHOT = {
     mall: (p, tall, t) => { const k = ease(cl((t - 0.7) / 2.4)); return [new V3(-238.9, 2.35, lerp(-55.5, -52.2, cl(t / 5))), new V3(lerp(-236.8, -240.1, ease(cl(t / 1.8))), 2.35, 20), lerp(tall ? 50 : 36, tall ? 24 : 13, k)]; },
     back: (p, tall) => tall ? [new V3(p.x - 10, p.y + 6.6, p.z - 0.5), new V3(p.x + 16, p.y - 0.4, p.z + 2.6), 66] : [new V3(p.x - 7, p.y + 5.6, p.z + 3.5), new V3(p.x + 20, p.y - 1.5, p.z + 8), 58],
     // from down in the side street: the bridge, and all of them on it against the sky
-    bridge: (p, tall, t) => tall ? [new V3(lerp(-173, -176, cl(t / 3.4)), 1.7, -61.5), new V3(p.x + 1.6, 6.6, -74), 56] : [new V3(lerp(-166, -169.5, cl(t / 3.4)), 1.6, -55.5), new V3(lerp(-161.5, -166, cl(t / 3.4)), 6.9, -74), 46],
+    bridge: (p, tall, t) => tall ? [new V3(lerp(-174.5, -177.5, cl(t / 3.4)), 1.7, -66.5), new V3(p.x + 2.2, 6.7, -74), 58] : [new V3(lerp(-166, -169.5, cl(t / 3.4)), 1.6, -55.5), new V3(lerp(-161.5, -166, cl(t / 3.4)), 6.9, -74), 46],
     // the way home, from in front and above: she, the arch, the bus, and everybody who's still coming
     tail: (p, tall, t) => tall ? [new V3(p.x + 8.8, 4.2 + t * 0.5, p.z + 2.0), new V3(p.x - 14, -0.6, p.z + 0.9), 62] : [new V3(p.x + 6.6, 3.9 + t * 0.5, -53.4), new V3(p.x - 14, 0.4, -57.6), 52],
     behind: (p, tall, t) => [new V3(p.x + (tall ? 0.6 : 1.5), 2.3 + t * 0.35, p.z + (tall ? 7.2 : 5.6) + (N && N.mir ? 2.6 : 0)), new V3(p.x - (tall ? 0.2 : 0.8), 1.2, p.z - 5), tall ? 62 : 50],
