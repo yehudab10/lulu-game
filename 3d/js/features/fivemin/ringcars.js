@@ -6,6 +6,7 @@ import * as P from "./props.js";
 import * as KIT from "./drkit.js";
 import * as FOLK from "./people.js";
 import { makeCart } from "./cart.js";
+import { cartModel } from "./cartmodel.js";
 import { SHAPES } from "../town/carshape.js";
 import { END } from "./storm.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), num = v => ({ value: v });
@@ -91,17 +92,19 @@ function cake() {
     for (let i = 1; i < 6; i++) L.push(...bit(((i % 3) - 1) * 0.14, i < 3 ? 0.075 : -0.075)); const tray = P.fuse(L, { roughness: 0.7 }), piece = P.fuse(bit(0, 0), { roughness: 0.7 }); for (const m of [peel, tray, piece]) m.castShadow = false; return { peel, tray, piece };
 }
 
-/** The cart, tied on behind a car: { cart, C, go(me, dt, y) }: me { x, z, h, v }: the car · y: how high the road is · C.squeak: a wheel has just gone round once. Put the car somewhere else, and the cart is there with it. */
-export function towed() {
-    const c0 = makeCart(); c0.level(0.4); c0.tick(0); const cart = bake(c0.obj); { const r = P.fuse([[new THREE.CylinderGeometry(0.012, 0.012, 0.72, 5).rotateX(PI / 2).translate(0, 0.60, 0.80), "#b99c63"], [new THREE.CylinderGeometry(0.012, 0.012, 0.74, 5).rotateX(PI / 2 - 0.16).translate(0.09, 0.62, 0.80), "#b99c63"]]); r.visible = true; cart.add(r); const q = bake(cart); cart.clear(); cart.add(q.body); } c0.dispose();
+/** Who pulls over, how far to her side and how far on (m): his open back comes to stand a little ahead of her window, so that the peel goes round the corner of the truck; and the two in front of him make room. */
+const PULL = [[WHOSE.getz, 0.62, 2.0], [WHOSE.getz - 1, 0, 1.2], [WHOSE.getz - 2, 0, 0.6]];
+/** The cart, tied on behind a car: { cart, C, go(me, dt, y), free() }: me { x, z, h, v }: the car · y: how high the road is · C.squeak: a wheel has just gone round once · free(): before you throw .cart away (the real one belongs to cartmodel.js). Put the car somewhere else, and the cart is there with it. */
+export function towed(low) {
+    let c0 = null, cm = null; if (low) { c0 = makeCart(); c0.level(0.4); c0.tick(0); } else { cm = cartModel(); cm.gold.position.y = 0.44; cm.gold.scale.set(0.232, 0.289, 0.363); } const cart = low ? bake(c0.obj) : new THREE.Group(); { const r = P.fuse([[new THREE.CylinderGeometry(0.012, 0.012, 0.72, 5).rotateX(PI / 2).translate(0, 0.60, 0.80), "#b99c63"], [new THREE.CylinderGeometry(0.012, 0.012, 0.74, 5).rotateX(PI / 2 - 0.16).translate(0.09, 0.62, 0.80), "#b99c63"]]); r.visible = true; r.castShadow = false; cart.add(r); if (low) { const q = bake(cart); cart.clear(); cart.add(q.body); c0.dispose(); } else cart.add(cm.g); }
     const C = { x: 0, z: 0, h: null, turn: 0, y: 0 };
-    return { cart, C, go(me, dt, y = 0) { if (Math.hypot(me.x - C.x, me.z - C.z) > 6) C.h = null; const hx = me.x - Math.sin(me.h) * 1.86, hz = me.z - Math.cos(me.h) * 1.86; if (C.h === null) { C.x = hx - Math.sin(me.h) * 1.1; C.z = hz - Math.cos(me.h) * 1.1; } let dx = hx - C.x, dz = hz - C.z; const l = Math.hypot(dx, dz) || 1; C.h = Math.atan2(dx, dz); const go = l - 1.1; C.x += dx / l * go; C.z += dz / l * go; const was = Math.floor(C.turn); C.turn += Math.max(0, me.v) * dt / 1.9; C.squeak = Math.floor(C.turn) !== was; const jog = cl(me.v / 8); cart.position.set(C.x, y - 0.01 + 0.012 * jog * Math.abs(Math.sin(C.turn * 23)), C.z); cart.rotation.set(0.02 * jog * Math.sin(C.turn * 17), C.h + 0.05 * jog * Math.sin(C.turn * 5.1), 0.03 * jog * Math.sin(C.turn * 11)); } };
+    return { cart, C, free() { if (cm) cm.g.removeFromParent(); }, go(me, dt, y = 0) { if (Math.hypot(me.x - C.x, me.z - C.z) > 6) C.h = null; const hx = me.x - Math.sin(me.h) * 1.86, hz = me.z - Math.cos(me.h) * 1.86; if (C.h === null) { C.x = hx - Math.sin(me.h) * 1.1; C.z = hz - Math.cos(me.h) * 1.1; } let dx = hx - C.x, dz = hz - C.z; const l = Math.hypot(dx, dz) || 1; C.h = Math.atan2(dx, dz); const go = l - 1.1; C.x += dx / l * go; C.z += dz / l * go; const was = Math.floor(C.turn); C.turn += Math.max(0, me.v) * dt / 1.9; C.squeak = Math.floor(C.turn) !== was; if (cm) for (const w of cm.wheels) w.children[0].rotation.x = (C.turn * 1.9 / 0.09) % (2 * PI); const jog = cl(me.v / 8); cart.position.set(C.x, y - 0.01 + 0.012 * jog * Math.abs(Math.sin(C.turn * 23)), C.z); cart.rotation.set(0.02 * jog * Math.sin(C.turn * 17), C.h + 0.05 * jog * Math.sin(C.turn * 5.1), 0.03 * jog * Math.sin(C.turn * 11)); } };
 }
 /** Everybody. S: makeWater's · one frame: folk.update(dt, N) after S.put(). */
 export function ringFolk(S, low) {
     const scene = S.scene, faces = new Faces(S.U, low ? 9 : 14, low), own = [faces.mesh]; scene.add(faces.mesh);
-    // the cart, tied on behind (whatever cart.js makes: here it's one piece)
-    const tied = towed(), cart = tied.cart, C = tied.C; scene.add(cart); own.push(cart);
+    // the cart, tied on behind (the real one; for weak phones the simple one of cart.js, in one piece)
+    const tied = towed(low), { cart, C } = tied; scene.add(cart); own.push(cart);
     const tow = towMesh(), bars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.10, 1), new THREE.MeshStandardMaterial({ color: "#8d949c", roughness: 0.5 }), WHOSE.hook); tow.visible = bars.visible = bars.frustumCulled = false; scene.add(tow, bars); own.push(tow, bars);
     // the truck: its back wide open, and lit inside
     const t0 = KIT.truck(); t0.door = 2.28; { const g = t0.body.children.filter(o => o.isGroup); if (g[1]) { KIT.drop(g[1]); } } const truck = bake(t0.g), inside = P.fuse([[new THREE.BoxGeometry(1.90, 1.86, 0.02).translate(0, 1.62, 0.46), "#6e5238"], [new THREE.BoxGeometry(0.02, 1.86, 3.3).translate(0.985, 1.62, -1.2), "#8a6a48"], [new THREE.BoxGeometry(0.02, 1.86, 3.3).translate(-0.985, 1.62, -1.2), "#8a6a48"], [new THREE.BoxGeometry(1.90, 0.02, 3.3).translate(0, 2.55, -1.2), "#b08a58"], [new THREE.BoxGeometry(1.90, 0.02, 3.3).translate(0, 0.872, -1.2), "#3c3027"], [new THREE.BoxGeometry(0.34, 0.05, 0.12).translate(0, 2.52, -1.3), "#ffffff"],
@@ -114,7 +117,7 @@ export function ringFolk(S, low) {
     const F = {
         faces, cart, truck, tow, getz, cake: G, K, C,
         /** Before the cars are put where they are: Getz pulls over to her, as long as he has something for her. */
-        place(N, dt) { const near = /^(in|ring|stops)$/.test(N.phase) && K.phase !== "gone"; K.shift += ((near ? 1 : 0) - K.shift) * (1 - Math.exp(-dt * 0.9)); const q = N.list[WHOSE.getz], k = ease(K.shift), s = Math.sin(q.h), c = Math.cos(q.h); q.x += -c * 0.62 * k + s * 0.9 * k; q.z += s * 0.62 * k + c * 0.9 * k; },
+        place(N, dt) { const near = /^(in|ring|stops)$/.test(N.phase) && K.phase !== "gone"; K.shift += ((near ? 1 : 0) - K.shift) * (1 - Math.exp(-dt * 0.9)); const k = ease(K.shift); for (const [i, side, on] of PULL) { const q = N.list[i], s = Math.sin(q.h), c = Math.cos(q.h); q.x += (s * on - c * side) * k; q.z += (s * side + c * on) * k; } },
         /** The tray comes to her window. */
         offer() { K.phase = "comes"; K.t = 0; }, take() { if (K.phase === "here") { K.phase = "takes"; K.t = 0; return true; } return false; },
         get here() { return K.phase === "here"; },
@@ -126,7 +129,7 @@ export function ringFolk(S, low) {
             // the cart: it goes where the rope pulls it
             tied.go(me, dt); cart.visible = c.y < 26;
             // Getz
-            const q = L[WHOSE.getz], on = truck.visible = c.y < 95 && d(q) < 90 && seen(q); if (on) { truck.position.set(q.x, -0.02, q.z); truck.rotation.y = q.h; } const see = on && c.y < 14 && seen(at(q, -0.5, 0, -2.7, _a), 1.3); man.visible = see; lamp.intensity = see ? 7 : 0; S.less = low && see ? 1 : 0; if (!on || c.y >= 14) { for (const k in G) G[k].visible = false; return; }
+            const q = L[WHOSE.getz], on = truck.visible = c.y < 95 && d(q) < 90 && seen(q); if (on) { truck.position.set(q.x, -0.02, q.z); truck.rotation.y = q.h; } const see = on && c.y < 14 && d(q) < 22 && seen(at(q, -0.5, 0, -2.7, _a), 1.3); man.visible = see; lamp.intensity = see ? 7 : 0; S.less = low && see ? 1 : 0; if (!on || c.y >= 14) { for (const k in G) G[k].visible = false; return; }
             K.t += dt; if (N.phase === "out" && K.phase !== "waves") { K.phase = "waves"; getz.pose("waveon", 0.4); getz.feel("glad"); } getz.look(K.phase === "waves" || /come|here|take/.test(K.phase) ? N.L.obj : null); if (see || /comes|here|take|away/.test(K.phase)) getz.update(dt, {}); truck.updateMatrixWorld(true); const hand = _d.set(0, 0.99, 0.34).applyMatrix4(getz.obj.matrixWorld), h0 = { x: hand.x, y: hand.y, z: hand.z }, over = at(me, 0.98, 1.16, 0.16, _b), k = K.phase, reach = k === "comes" ? ease(K.t / 1.1) : /here|takes/.test(k) ? 1 : k === "away" ? 1 - ease((K.t - 0.25) / 0.7) : 0;
             const p = G.peel, has = !/waves|gone|away/.test(k) || k === "away" && K.t < 0.95; p.visible = has && (see || k !== ""); if (has) { _a.set(0, 0, 1).applyQuaternion(getz.obj.getWorldQuaternion(Q)); _a.y = 0.05; _c.copy(over).sub(hand); _c.y -= 0.02; _a.normalize().lerp(_c.normalize(), reach).normalize(); const far = Math.hypot(over.x - h0.x, over.y - h0.y, over.z - h0.z), out = lerp(-0.95, far - BOARD, reach); p.position.set(h0.x, h0.y, h0.z).addScaledVector(_a, out); p.quaternion.setFromUnitVectors(_c.set(0, 0, 1), _a); }
             const T = G.tray, I = G.piece; T.visible = p.visible || k === "away"; I.visible = T.visible && !(k === "away" && K.t > 0.35); if (T.visible && k !== "away") { T.position.set(0, 0.012, BOARD + 0.02).applyQuaternion(p.quaternion).add(p.position); T.quaternion.copy(p.quaternion); I.position.set(-0.14, 0, 0.075).applyQuaternion(T.quaternion).add(T.position); I.quaternion.copy(T.quaternion); K.from = T.position.clone(); }
@@ -137,6 +140,6 @@ export function ringFolk(S, low) {
             if (K.phase === "gone" && K.t > 0.5 && !K.again) { K.again = true; getz.pose("stand", 0.5); getz.feel("glad"); }
         },
         pass() { if (K.phase === "here") { K.phase = "away"; K.t = 0; K.ate = false; } },
-        dispose() { for (const o of own) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.isSkinnedMesh) { if (m.geometry && !m.geometry.userData.kept) m.geometry.dispose(); for (const q of [].concat(m.material)) { if (q.map) q.map.dispose(); q.dispose(); } } }); if (o.isInstancedMesh) o.dispose(); } },
+        dispose() { tied.free(); for (const o of own) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.isSkinnedMesh) { if (m.geometry && !m.geometry.userData.kept) m.geometry.dispose(); for (const q of [].concat(m.material)) { if (q.map) q.map.dispose(); q.dispose(); } } }); if (o.isInstancedMesh) o.dispose(); } },
     }; return F;
 }
