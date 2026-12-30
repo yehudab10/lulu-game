@@ -32,7 +32,7 @@ export const NEEDS = {
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
     windows: ["hall-air", "hall-town", "window-hum", "hall-step", "hall-step-far", "string", "string-letgo", "string-find", "string-tug", "string-jerk", "string-hum", "little-door", "window-on", "window-off", "window-knock", "window-voice", "hall-opens", "hall-all", "hall-bang", "last-late", "last-back", "last-with", "last-down", "last-up", "closet", "ding"],      // (4.4 and 4.5)
     lobby: ["lobby-air", "lobby-step", "glass-door", "ticket", "ding", "snip", "clock-hands", "shutter-pull", "paper-on", "paper", "paper-off", "thick", "eye", "rattle", "big-ding", "far-window", "thick-jerk", "lamps-out", "lamps-on", "lace", "bench-sit", "letter", "cushion"],      // (4.3 and 4.6; this and what follows is made by four.py)
-    up: ["rain-ground", "rain-her", "tires-wet", "wipe", "key-hand", "wind-tooth", "timer-shake", "timer-tick", "pane-knock", "towel", "door-shut", "door-opens", "door-shuts", "knuckle"],      // (4.1, 4.2, 4.7)
+    up: ["rain-ground", "rain-her", "tires-wet", "wipe", "key-hand", "wind-tooth", "timer-shake", "timer-tick", "pane-knock", "towel", "door-shut", "door-opens", "door-shuts", "knuckle", "up-laugh-mirel", "up-laugh-lulu"],      // (4.1, 4.2, 4.7)
     nightkitchen: ["clock", "rain-glass", "fridge", "fridge-off", "fridge-on", "drip", "screw-touch", "screw-give", "screw-slip", "screw-click", "screw-wait", "earring-hand", "chair-sits", "coat-sleeve", "lock-hand", "gold-drawer", "coin-rolls", "coin-picked", "chair-next-door"],      // (4.8)
     couch: ["clock", "rain-glass", "blanket", "lamp-off", "floor-sits", "breath-a", "breath-b", "four-ticks", "window-up", "gray-dawn", "cart-comes"],      // (4.9)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
@@ -499,7 +499,9 @@ export function uptown() {
         rain(k = 0.4) { rain = clamp(k); }, wipers() { M.play("wipe"); M.play("wipe", { late: 0.9, vol: 0.8 }); }, key() { M.play("key-hand"); },
         /** One tooth; i: the how-manieth. The spring gets tighter. */
         wind(i = 0) { M.play("wind-tooth", { rate: 0.92 + 0.012 * clamp(i, 0, 24), vol: 0.75 + 0.012 * clamp(i, 0, 24) }); }, ticking(on = true) { ticks = on !== false; }, shake() { M.play("timer-shake"); },
-        knock(pan = 0.3) { M.play("pane-knock", { pan }); }, towel() { M.play("towel"); }, carDoor() { M.play("door-shut", { vol: 0.8 }); }, door(open = true, pan = 0) { M.play(open ? "door-opens" : "door-shuts", { pan }); }, bubbe() { M.play("knuckle", { hz: 3800 }); },
+        knock(pan = 0.3) { M.play("pane-knock", { pan }); }, towel() { M.play("towel"); },
+        /** 4.7: "mirel" has to laugh, and then "lulu" does. (The car is in the recordings: nothing on top) */
+        laugh(who) { M.play(who === "lulu" ? "up-laugh-lulu" : "up-laugh-mirel", { pan: who === "lulu" ? -0.15 : 0.15 }); }, carDoor() { M.play("door-shut", { vol: 0.8 }); }, door(open = true, pan = 0) { M.play(open ? "door-opens" : "door-shuts", { pan }); }, bubbe() { M.play("knuckle", { hz: 3800 }); },
         stop(s = 0.8) { M.stop(s); },
     };
 }
