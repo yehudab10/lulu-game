@@ -275,6 +275,10 @@
 
 *There's a gap where it used to be. The houses beside it look at each other. Then the whole block moves up, stoop to stoop: click, click, click, click.*
 
+*They're all hanging out of the window to see it. Behind them, at the edge of the picture, the thump has set a lamp on the table wobbling, the one by the bench. It's going over. The smaller kid in the rocket pajamas is just tall enough, puts a finger against it, and holds it for a moment. Outside, very far down and very small, a lamp that was tipping stops tipping. The kid takes the finger away, looks at it, finds icing on it, and eats it off.*
+
+*(**For the builder:** nobody sees it, and the camera doesn't, either: no cut, no sound, no pause, no point of light. The kid makes nothing of it and tells nobody. It's only there so that 7.3 is fair, for whoever plays it twice. Don't make it plainer if testers miss it. They should.)*
+
 *(Outside one never sees what does it. No finger, no hand, no shadow. A house goes for a walk, that's all.)*
 
 **If nothing:** Lulu lifts the roof, as one lifts a lid to see what's cooking.
@@ -359,7 +363,7 @@
 5. The house going higher, lower and round: then it goes past once, and she sets it down.
 6. 5.2 down to the picture on the wall; that stays.
 
-**Not to be cut:** twenty forks, one sound · Winston trying it · the beanbag · two chairs · going down to see it from the street, without a word · the shoes on the mat · the bigger half · the hand in the picture · "On a spoon, love. You were dry. Do you like it there?" · the bus stop with its bench under its arm · "They haven't picked up yet." · "I'm EATING!" · the peg that doesn't come up · the silence after "We've tried."
+**Not to be cut:** the kid's finger in 5.10 (it costs nothing, and 7.3 needs it) · twenty forks, one sound · Winston trying it · the beanbag · two chairs · going down to see it from the street, without a word · the shoes on the mat · the bigger half · the hand in the picture · "On a spoon, love. You were dry. Do you like it there?" · the bus stop with its bench under its arm · "They haven't picked up yet." · "I'm EATING!" · the peg that doesn't come up · the silence after "We've tried."
 
 ## 9. What I'm unsure about
 
