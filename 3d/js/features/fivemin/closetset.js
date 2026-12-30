@@ -67,7 +67,8 @@ export function makeCloset({ low = false } = {}) {
 
     set.fill.color.set("#ffe2c4"); let t = 0; const S = {
         set, str, coil, red, path, hinge, drawers, thermos, cup, pour, steam, reels, lamp: light, plan, lay, way, been, tickets: tg, last, fan, staple, tip: f => { const a_ = 0.10 + 0.5 * ease(Math.ceil(f) - f); return new V3(sx + Math.sin(a_) * 0.078, C.top + 0.02, sz + Math.cos(a_) * 0.078); },
-        hold(p) { str.set(path(p)); }, tick(dt) { t += dt; str.tick(dt); for (const [i, r] of reels.entries()) r.rotation.z -= dt * (i ? 1.5 : 1.05); light.intensity = 3.1 + 0.05 * Math.sin(t * 9.1) * Math.sin(t * 2.3); for (const q of steam) { const k = (t * 0.45 + q.userData.i / 3) % 1; q.position.set(0.012 * Math.sin(t * 1.7 + q.userData.i * 2), 0.07 + k * 0.13, 0); q.scale.setScalar(0.6 + k * 1.6); q.material.opacity = (S.hot || 0) * 0.16 * Math.sin(PI * k); } },
+        /** p: where it ends · over: and before that it goes through somebody's fist */
+        hold(p, over = null) { const q = path(p); if (over) q.splice(1, 0, over); str.set(q); }, tick(dt) { t += dt; str.tick(dt); for (const [i, r] of reels.entries()) r.rotation.z -= dt * (i ? 1.5 : 1.05); light.intensity = 3.1 + 0.05 * Math.sin(t * 9.1) * Math.sin(t * 2.3); for (const q of steam) { const k = (t * 0.45 + q.userData.i / 3) % 1; q.position.set(0.012 * Math.sin(t * 1.7 + q.userData.i * 2), 0.07 + k * 0.13, 0); q.scale.setScalar(0.6 + k * 1.6); q.material.opacity = (S.hot || 0) * 0.16 * Math.sin(PI * k); } },
         dispose() { str.dispose(); cards.dispose(); set.dispose(); },
     }; return S;
 }
