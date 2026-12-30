@@ -47,6 +47,7 @@ const T0 = ctx.states.title;
 registerState("title", Object.assign({}, T0, {
     enter() {
         if (wanted) { T0.enter(); return void start(door); }
+        if ((S.ch || S.after && S.after[0]) > OPEN && season() > seasonOf(OPEN)) turnTo(1);      // (a season that's closed on this page: her place in it stays)
         if (S.kept && S.ch <= FIRST[season()] && !S.beat) back(); ctx.atmos.debug.freeze(false); ctx.atmos.debug.weather("clear", 1); T0.enter(); page(); further().then(y => { if (y && ctx.state === "title") page(); }).catch(() => 0);
     },
     exit() { document.body.classList.remove("title-mode"); H.hideScreen(); },
