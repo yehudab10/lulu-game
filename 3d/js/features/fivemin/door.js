@@ -12,7 +12,7 @@ const row = (n, v = 1) => Array(n).fill(v);
 export const COINS = { "1.1": [...row(8), ...row(8), ...row(8, 2), ...row(12), ...row(8), ...row(8), ...row(56)],
     "1.2": row(9) };      // (eight along the kerb of East 15th, the ninth on Bubbe's step)
 /** What the story sells: story things only, nothing the regular game buys back (engine.md › One purse). { id: price } */
-export const SHOP = Object.fromEntries(Array.from({ length: 8 }, (_, i) => ["own" + (i + 1), 1]));      // (row.js: eight single coins, each once)
+export const SHOP = {};
 
 // ── the ledger ── ONE PURSE: the story never writes her wallet. It keeps a list of its own: which coins she picked up (their numbers) and what she chose to buy. It is booked here, once per number:
 // `storyBooked` lies in luluSaveV2 beside totalCoins, so both go in with one write or neither does.

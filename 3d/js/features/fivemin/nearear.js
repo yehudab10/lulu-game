@@ -16,6 +16,8 @@
 import * as THREE from "three";
 import { models } from "../../models.js";
 import { folkMaterial } from "./acting.js";
+import { gfx } from "../../core/quality.js";
+const near = n => models["fiveNear" + n + (gfx.tier === "low" ? "low" : "")] || models["fiveNear" + n] || models["fiveNear" + n + "low"];          // (for weak phones a light one, 17,000 triangles instead of 41,000; whichever was loaded, should that change on the way)
 const V = THREE.Vector3, Q = THREE.Quaternion, M4 = THREE.Matrix4, Y = new V(0, 1, 0), sin = Math.sin, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = clamp(k), k * k * (3 - 2 * k)), A40 = 40 * PI / 180, mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), _v = new V(), _q = new Q();
 /** the turn whose x, y, z are these (z and y are straightened, x follows) */
 const frame = (z, y) => { z = z.clone().normalize(); y = y.clone().addScaledVector(z, -y.dot(z)).normalize(); return new Q().setFromRotationMatrix(new M4().makeBasis(y.clone().cross(z), y, z)); };
@@ -24,7 +26,7 @@ function piece(g, name, mat, casts = true) {
     const m = new THREE.Mesh(o, mat); m.name = "Near" + name; m.castShadow = casts; m.receiveShadow = false; if (o.morphAttributes.position) { m.updateMorphTargets(); m.morphTargetDictionary = src.morphTargetDictionary; } return m;          // (no shadows ON them: a lamp's shadow map is far too coarse for a picture 25 cm high; what's dark in there is painted in)
 }
 const DROP = [0, -0.0165, 0.0092], SCREW = -0.0052, HELD = -0.0212;
-export function gem() { const g = new THREE.Group(), r = new THREE.Group(), mat = folkMaterial(); g.name = "Earring"; for (const n of ["Earring", "Drop", "Screw"]) { const m = g[n] = piece(models.fiveNearear, n, mat); if (n === "Drop") m.position.set(...DROP); if (n === "Screw") m.position.z = SCREW - 0.006; r.add(m); } r.position.y = 0.014; g.add(r); return g; }
+export function gem() { const g = new THREE.Group(), r = new THREE.Group(), mat = folkMaterial(); g.name = "Earring"; for (const n of ["Earring", "Drop", "Screw"]) { const m = g[n] = piece(near("ear"), n, mat); if (n === "Drop") m.position.set(...DROP); if (n === "Screw") m.position.z = SCREW - 0.006; r.add(m); } r.position.y = 0.014; g.add(r); return g; }
 let star = null;
 function glint() {
     if (!star) { const s = new THREE.Shape(); for (let i = 0; i < 16; i++) { const r = i % 4 === 0 ? 1 : i % 2 ? 0.11 : 0.20, a = i * PI / 8; s[i ? "lineTo" : "moveTo"](Math.cos(a) * r, sin(a) * r); } star = new THREE.ShapeGeometry(s); star.userData.kept = true; }
@@ -34,12 +36,12 @@ const nearSkin = [0.97, 1.09, 1.13];          // (this near, in the light of a l
 
 class Ear {
     constructor(b, l) {
-        const E = models.fiveNearear; let I = {}; E.traverse(q => { if (q.userData && q.userData.lobe) I = q.userData; }); const at = v => new V(...v).sub(b.at0.head);
+        const E = near("ear"); let I = {}; E.traverse(q => { if (q.userData && q.userData.lobe) I = q.userData; }); const at = v => new V(...v).sub(b.at0.head);
         Object.assign(this, { b, l, out: 0, push: 0, nudge: 0, glint: 0, holds: false, where: "ear", t: 0, p: 0, sw: 0, sv: 0 }); this.was = b.bodyMesh.material; this.soft = folkMaterial({ ...b.def.style, skin: nearSkin });
         const r = this.root = new THREE.Group(); r.name = "NearEar"; b.B.head.add(r); for (const n of ["Side", "Ear"]) { const o = piece(E, n, this.soft); o.position.copy(b.at0.head).negate(); r.add(o); }
         this.W = new V(...I.out); this.lobe = at(I.lobe); const e = this.ring = new THREE.Group(); e.position.copy(this.lobe); e.quaternion.setFromRotationMatrix(new M4().makeBasis(new V(...I.face).negate(), Y, this.W)); r.add(e);
         this.g = gem(); this.g.children[0].position.y = 0; this.star = glint(); this.star.position.set(-0.004, 0.004, 0.016); this.g.children[0].add(this.star);
-        if (l) { const m = folkMaterial(l.def.style); this.pinch = piece(models.fiveNearhand, "Pinch", m, false); this.palm = piece(models.fiveNearhand, "Palm", m, false); this.palm.scale.x = -1; const k = l.info.hs / 0.96, ad = new V(-sin(A40), -Math.cos(A40), 0), pn = new V(Math.cos(A40), -sin(A40), 0), q = new M4().makeBasis(new V(0, 0, 1).negate(), pn, ad); this.palm.quaternion.setFromRotationMatrix(q); this.palm.position.copy(ad).multiplyScalar(0.066 * k); l.B.handR.add(this.palm); this.palm.visible = false; r.parent.add(this.pinch); this.pinch.visible = false; }
+        if (l) { const m = folkMaterial(l.def.style); this.pinch = piece(near("hand"), "Pinch", m, false); this.palm = piece(near("hand"), "Palm", m, false); this.palm.scale.x = -1; const k = l.info.hs / 0.96, ad = new V(-sin(A40), -Math.cos(A40), 0), pn = new V(Math.cos(A40), -sin(A40), 0), q = new M4().makeBasis(new V(0, 0, 1).negate(), pn, ad); this.palm.quaternion.setFromRotationMatrix(q); this.palm.position.copy(ad).multiplyScalar(0.066 * k); l.B.handR.add(this.palm); this.palm.visible = false; r.parent.add(this.pinch); this.pinch.visible = false; }
         this.at = new V(); this.f = new V(); this.pn = new V(); this.fine(true); this.give("ear"); this.update(0);
     }
     /** which ear is drawn */
