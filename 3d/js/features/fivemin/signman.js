@@ -1,7 +1,7 @@
 // features/fivemin/signman.js — THE MAN ON THE LADDER (season 2), who puts up a sign that others decided on. People.js hands him out; how he's made: 3d/blender/fivemin/signman.py; his ladder and screwdriver: homethings.js (ready("signman") brings them along).
 //   const m = signman(), l = ladder(); scene.add(l, m.obj): the ladder stands at l.position and leans to its own +z, on a post 0.70 away at the top.
 //   m.atop(l): he stands on its third rung, his face to the post. work: he turns a screw at SCREW (in the ladder's own metres: 0.33 to his right, 2.38 up); m.onTurn = () => clink          over: he stops and looks back over his right shoulder, down (use m.look, too)
-//   await m.down(secs): down he comes, rung by rung (m.goes(rung, secs): up or down to any), and a step back          await m.folds(secs): the ladder is set upright, slides together (m.onClack), and goes on his shoulder. From there he walks as anybody, the ladder with him: m.obj is his again
+//   await m.down(secs): down he comes, rung by rung (m.goes(rung, secs): up or down to any), and a step back with the ladder upright in his hands          await m.folds(secs): it slides together (m.onClack), and goes on his shoulder. From there he walks as anybody, the ladder with him: m.obj is his again
 //   stand · walk (with the ladder on his shoulder or without) · hat: two fingers to it · nod          moods: works · congrats · checks
 import * as THREE from "three";
 import { models } from "../../models.js";
@@ -46,15 +46,17 @@ class Signman extends carrying(Folk, { rest: TOP, mid: [0, 0.79, 0] }) {
     place() { const l = this.lad, b = this.back || 0; _v.set(0, this.c * Y + FEET[0] * Math.min(1, this.c), this.c * Z + FEET[1] - 0.265 * ease(b)); this.obj.position.copy(_v.applyAxisAngle(new V(0, 1, 0), l.rotation.y).add(l.position)); this.obj.rotation.y = l.rotation.y; }
     /** a hand or a foot at a time, two rungs each */
     steps(S) {
+        if (this.c === undefined) return;
         const c = this.c, lim = (o, up) => { const s = (c + o) / 2, n = Math.floor(s), q = s - n, k = ease((q - 0.5) * 2); return [Math.max(up ? -9 : 0, 2 * (n + (q < 0.5 ? 0 : k)) - o) - c, q < 0.5 ? 0 : sin(Math.PI * k)]; };
+        const low = Math.min(lim(0)[0], lim(1)[0]); S.hips[1] += low * Y * 0.98 + 0.012; S.hips[2] += 0.5 * low * Z;          // (his hips go down to the lower foot)
         for (const [s, o] of [["L", 0], ["R", 1]]) { const [d, off] = lim(o), f = S["f" + s]; f[1] += d * Y + 0.015 * off; f[2] += d * Z - 0.050 * off; f[4] = 0.16 * off; }
-        for (const [s, o] of [["L", 1], ["R", 0]]) { const [d, off] = lim(o, true); S[s].h[1] += (d + 0.5) * Y; S[s].h[2] += (d + 0.5) * Z - 0.030 * off; S[s].g -= 0.35 * off; }
+        for (const [s, o] of [["L", 1], ["R", 0]]) { const [d, off] = lim(o, true); S[s].h[1] += (d - 0.1) * Y; S[s].h[2] += (d - 0.1) * Z - 0.030 * off; S[s].g -= 0.35 * off; }
         S.turn[2] += 0.03 * sin(c * Math.PI); S.hips[0] += 0.012 * sin(c * Math.PI); S.head[0] += 0.18; S.head[1] -= 0.16;
     }
     goes(c, secs = Math.abs(this.c - c) * 0.62) { this.pose("climb", 0.4); return this.run(secs, (k, a) => { this.c = a + (c - a) * k; }, this.c); }
-    async down(secs) { this.feel("calm"); await this.goes(0, secs); this.pose("lowers", 0.55); await this.run(0.6, k => { this.back = k; }); return this; }
+    async down(secs) { this.feel("calm"); await this.goes(0, secs); this.pose("lowers", 0.5); const l = this.lad, a = l.lean; await this.run(0.75, k => { this.back = k; l.lean = a * (1 - ease(k)); }); return this; }
     async folds(secs = 2.4) {
-        const l = this.lad, r = l.reach, a = l.lean; if (this.cur.name !== "lowers") this.pose("lowers", 0.4); await this.run(secs * 0.26, k => { l.lean = a * (1 - ease(k)); }); await this.run(secs * 0.36, k => { l.reach = r * (1 - k * k); }); l.reach = 0; if (this.onClack) this.onClack(); await this.run(secs * 0.10, () => {});
+        const l = this.lad, r = l.reach, a = l.lean; if (this.cur.name !== "lowers") this.pose("lowers", 0.4); if (a > 0.01) await this.run(secs * 0.26, k => { l.lean = a * (1 - ease(k)); }); await this.run(secs * 0.36, k => { l.reach = r * (1 - k * k); }); l.reach = 0; if (this.onClack) this.onClack(); await this.run(secs * 0.10, () => {});
         this.lad = null; this.pose("stand", secs * 0.32); this.takes(l, secs * 0.32); await this.run(secs * 0.34, () => {}); return this;
     }
     run(secs, f, a) { return new Promise(r => { this.job = [0, secs, f, r, a]; }); }
