@@ -5,8 +5,9 @@ const AGAIN = "make them: python 3d/docs/story/sound/make/five-voice.py make (it
 const DONE = [1, 2, 3], ids = n => { let sec = ""; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d)\.\d+/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) sec = h[1]; if (i && sec === String(n)) out.push(i[1]); } return out; };
 // (written and spoken, but no scene says it yet: 3.2, with Mirel along)
 const UNSAID = ["crooked"];
+// (fast: "real": the voices play in real time, so the game has to as well, as it does for a player)
 module.exports = {
-  name: "fivevoice", viewport: { width: 844, height: 390 }, save2d: { totalCoins: 5, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
+  name: "fivevoice", fast: "real", viewport: { width: 844, height: 390 }, save2d: { totalCoins: 5, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
   async run(t) {
     const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c);
     // ── the list and the files ──
