@@ -1,5 +1,5 @@
 // Story Mode (3d/js/features/fivemin/), chapter 4: twice through all its scenes, and what stays behind in memory. The first time through fills what's kept on purpose (models, sounds); the second time nothing may be added.
-const SEE = require("./five/witness.js"), ALL = [["uptown", { came: "late" }], ["steps", { came: "with" }], ["strings", {}], ["windows", { came: "with" }], ["closet", {}], ["bunim", {}], ["resting", { came: "late" }], ["sheresting", { came: "with" }]];
+const SEE = require("./five/witness.js"), ALL = [["uptown", { came: "late" }], ["steps", { came: "with" }], ["strings", {}], ["windows", { came: "with" }], ["closet", {}], ["bunim", {}], ["resting", { came: "late" }], ["sheresting", { came: "with" }], ["earring", {}], ["couch", { came: "with" }]];
 module.exports = {
   name: "fivemem4", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {

@@ -3,8 +3,8 @@
 // Every scene comes by itself, once; no line twice; and it begins exactly as it does out of nothing (`Go on` from the first page): the same people, things, sounds, sky. Whatever is there and wasn't there then has been left standing by the scene before (third.js › differ, stayed).
 // FIVE_FROM / FIVE_TO=<beat id> play another stretch.
 const SEE = require("./witness.js"), { differ, stayed } = require("./third.js"), WAY = ["uptown", "steps", "strings", "windows", "closet", "bunim", "resting", "sheresting", "earring", "couch"];
-/** Said as often as it happens: the tape at every window, and Fraidy whenever a tug was missed (here all of them are). */
-const MAY = ["tapefive", "holdit"];
+/** Said as often as it happens: the tape at every window, Fraidy whenever a tug was missed, Bubbe whenever no nudge comes (here none ever does). */
+const MAY = ["tapefive", "holdit", "doingit"];
 /** What's written down by the time she gets there. */
 const factsAt = (how, id) => { const f = how === "with" ? { came: "with", cake: "six" } : { came: "late", crossed: "honked", cake: "four" }; if (WAY.indexOf(id) > WAY.indexOf("closet")) f.ticket = 1; return f; };
 module.exports = (name, how, first, last, o = {}) => ({
