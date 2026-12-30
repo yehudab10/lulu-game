@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { mendel: ["MENDEL", "#a9c08f"], lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BENCH LADY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"], bunim: ["BUNIM", "#8fb4dc"], tape: ["A WINDOW", "#ffd27a"] };
+export const WHO = { bagelman: ["THE MAN IN THE BAGEL", "#8fc9a8"], radio: ["RADIO", "#b8c7d6"], mendel: ["MENDEL", "#a9c08f"], lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BENCH LADY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"], bunim: ["BUNIM", "#8fb4dc"], tape: ["A WINDOW", "#ffd27a"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -778,6 +778,10 @@ export const SAY = {
     ipromise: ["lulu", "Okay. I promise."],
     whatsitnow: ["mirel", "What's today?"],
     itsthursday: ["lulu", "Thursday."],
+    // 6.1 everybody out
+    youcoming: ["dina", "Are you coming?"],
+    rightbehind: ["lulu", "I'm right behind you!"],
+    annoyed: ["radio", "Everybody's fine. Everybody's annoyed. If you're out there, follow the car ahead."],
     // 6.2 five minutes
     goesround: ["mirel", "Look at that. The light goes around, so they go around."],
     thenstopit: ["lulu", "Then STOP it!"],
@@ -790,6 +794,18 @@ export const SAY = {
     illbesix: ["lulu", "And I'll be…"],
     fiveminutes6: ["mirel", "Five minutes."],
     okfive: ["lulu", "Five minutes."],
+    // 6.3 the bagel
+    isthislakewood: ["bagelman", "Is this Lakewood?"],
+    almostlake: ["lulu", "Almost!"],
+    thankslady: ["bagelman", "Thank you!"],
+    // 6.4 a bowl of soup
+    longway6: ["dina", "That was the LONG way."],
+    eatwhile: ["ima", "Eat. It's barley."],
+    thelady: ["aunt", "And the lady with the light? Did somebody get her?"],
+    somebodygot6: ["knee", "Somebody got her."],
+    whereto: ["dina", "Where are you going?"],
+    justback: ["lulu", "Back."],
+    thatsforyou: ["dina", "That's for you."],
     // 6.5 the turn-off
     undersoon: ["malka", "Two, three minutes and you can't drive that, sweetheart."],
     towerstood: ["malka", "The tower's fine. It stood the last time."],
@@ -810,6 +826,64 @@ export const SAY = {
     lettingwetin: ["mirel", "…So come in, you're letting the wet in."],
     yousaidfive: ["mirel", "You said five minutes."],
     iknowisaid: ["lulu", "I know."],
+    // 6.7 who has Bunim
+    whosaidit: ["bubby", "That was me. Who said yes."],
+    didiwanttea: ["bubby", "It was dark. I thought they were asking did I want tea."],
+    didyougetit: ["mirel", "…Did you get it?"],
+    nonever: ["bubby", "No."],
+    whohasbunim: ["fraidy", "Who has BUNIM?"],
+    dontlookatme: ["bubby", "Don't look at ME!"],
+    thatsme38: ["bunim", "That's ME! …oh."],
+    yourelate: ["mirel", "You're late."],
+    didntcall: ["bunim", "They didn't call my number."],
+    soaskme: ["mirel", "So ask me."],
+    itsfriday: ["bunim", "It's Friday."],
+    justbunim: ["mirel", "Bunim."],
+    forawalk: ["bunim", "Would you like to go for a walk?"],
+    maybewalk: ["mirel", "Maybe."],
+    // 6.8 the walk
+    mystore: ["bunim", "That was my store. Across there. Well, now it's a bank."],
+    greenhat: ["mirel", "There was a green one in the window."],
+    stillhaveit: ["bunim", "I still have it."],
+    // 6.9 the door
+    youreup: ["mirel", "You're up."],
+    everynightup: ["bubbe", "I'm up every night. Your wheel squeaks."],
+    doesntsqueak: ["mirel", "It doesn't squeak."],
+    ifsheknocks: ["bubbe", "And I stand here. I think, if she knocks, I'll open."],
+    righthere: ["mirel", "Here? Right here?"],
+    likeanidiot: ["bubbe", "Behind the door. In my coat, like an idiot."],
+    ifalight: ["mirel", "I thought, if there's a light on, I'll knock."],
+    leftitoff: ["bubbe", "I left it off. I didn't want you to think I was waiting."],
+    yougotold: ["mirel", "You got old, Ettie."],
+    thekneesits: ["bubbe", "It's mostly the knees."],
+    sosayit: ["mirel", "So say it."],
+    hehadkeys: ["bubbe", "He was going back for you. He had the keys in his hand."],
+    itoldhim: ["bubbe", "I told him somebody got you."],
+    didyouthink: ["mirel", "Did you think somebody got me?"],
+    ettieno: ["bubbe", "No."],
+    walkedhome6: ["mirel", "I walked home, you know. When it was dry. You were in the bakery."],
+    askedwhere: ["mirel", "Somebody asked you where I was. I was across the street."],
+    whatbuying: ["bubbe", "…What was I buying?"],
+    rolls: ["mirel", "Rolls."],
+    worthit: ["mirel", "Was he worth it?"],
+    yesworth: ["bubbe", "Yes."],
+    wellgood: ["mirel", "Well. Good."],
+    dontforgive: ["mirel", "I don't forgive you."],
+    bubbeknows: ["bubbe", "I know."],
+    onlysaying: ["mirel", "I'm only saying, so you know."],
+    areyoucold: ["bubbe", "All right. Are you cold? I'm cold."],
+    otherone: ["mirel", "Where's the other one?"],
+    itsticks: ["bubbe", "It won't come out. It sticks."],
+    youpushit: ["mirel", "It doesn't stick. You push, and then—"],
+    howitopens: ["bubbe", "I know how it opens, Mirel."],
+    leaveitin: ["mirel", "So leave it in."],
+    theressoup: ["bubbe", "There's soup."],
+    soupatfour: ["mirel", "At four in the morning?"],
+    fiveminutesin: ["mirel", "Five minutes."],
+    // 6.10 the last minute
+    sitdoesnt: ["bunim", "Sit. This one doesn't wobble."],
+    comeinsoup: ["bubbe", "Lululeh! Come in, there's soup!"],
+    okaylast: ["lulu", "Okay."],
 };
 /** What she can answer (choice.js). */
 export const ANSWER = { with: "Come with me.", back: "Back in five minutes.", noodle: "Noodle.", potato: "Potato.", forgot: "I forgot.", onway: "I was on my way.", sorry: "I'm sorry.", coat: "Put the coat round her." };

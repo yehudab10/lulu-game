@@ -830,6 +830,109 @@
   "iknowisaid": {
    "file": "iknowisaid.flac",
    "lu": -19.5
+  },
+  "whosaidit": {
+   "try": [
+    "That was me. Who said yes.",
+    "That was me, who said yes.",
+    "Nobody else. [That was me. Who said yes.]"
+   ]
+  },
+  "didiwanttea": {
+   "try": [
+    "It was dark. I thought they were asking did I want tea.",
+    "It was dark. I thought they were asking, did I want tea."
+   ]
+  },
+  "didyougetit": {
+   "try": [
+    "Did you get it?",
+    "You said yes to tea. [Did you get it?]",
+    "Tea. Well. [Did you get it?]"
+   ]
+  },
+  "nonever": {
+   "try": [
+    "No.",
+    "Did I get the tea? [No.]",
+    "You're asking did I get it. [No.] I didn't get it."
+   ]
+  },
+  "whohasbunim": {
+   "try": [
+    "Who has Boonim?",
+    "Who has BOONIM?!",
+    "Wait. Wait a minute. [Who has Boonim?]"
+   ]
+  },
+  "dontlookatme": {
+   "try": [
+    "Don't look at me!",
+    "Don't look at ME!",
+    "What? What are you all looking at? [Don't look at me!]"
+   ]
+  },
+  "thatsme38": {
+   "try": [
+    "That's me! ... Oh.",
+    "Thirty-eight! [That's me!] I'm coming!",
+    "I'm coming. I'm right... [Oh.] It's you."
+   ]
+  },
+  "yourelate": {
+   "try": [
+    "You're late.",
+    "Look at the clock. [You're late.]",
+    "It's ten to four. [You're late.]"
+   ]
+  },
+  "didntcall": {
+   "try": [
+    "They didn't call my number.",
+    "I was here the whole time. [They didn't call my number.]"
+   ]
+  },
+  "soaskme": {
+   "try": [
+    "So ask me.",
+    "You wanted to ask me something. [So ask me.]",
+    "I'm standing here. [So ask me.]"
+   ]
+  },
+  "itsfriday": {
+   "try": [
+    "It's Friday.",
+    "I can't ask you today. [It's Friday.]",
+    "You know what day it is. [It's Friday.]"
+   ]
+  },
+  "justbunim": {
+   "try": [
+    "Boonim.",
+    "Look at me. [Boonim.]",
+    "I know who you are. [Boonim.]"
+   ]
+  },
+  "forawalk": {
+   "try": [
+    "Would you like to go for a walk?",
+    "Would you like... to go for a walk?",
+    "I wanted to ask you something. [Would you like to go for a walk?]"
+   ]
+  },
+  "maybewalk": {
+   "try": [
+    "Maybe.",
+    "Would I like to? [Maybe.]",
+    "I don't know yet. [Maybe.] We'll see."
+   ]
+  },
+  "almostlake": {
+   "try": [
+    "Almost!",
+    "You're very close! [Almost!]",
+    "Is this Lakewood? [Almost!] Keep going!"
+   ]
   }
  }
 }

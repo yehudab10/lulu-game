@@ -1,0 +1,546 @@
+{
+"machines": 3,
+"seeds": 8,
+"batch": 4,
+"jobs": [
+{
+"name": "almostlake.16mdgx6",
+"voice": "l5b",
+"text": "Almost!",
+"line": "Almost!",
+"who": "lulu",
+"said": "Almost!"
+},
+{
+"name": "almostlake.16mdgx6+1",
+"voice": "l5b",
+"text": "Almost!",
+"line": "Almost!",
+"who": "lulu",
+"said": "You're very close! Almost!",
+"part": [
+"You're very close! ",
+"Almost!"
+]
+},
+{
+"name": "almostlake.16mdgx6+2",
+"voice": "l5b",
+"text": "Almost!",
+"line": "Almost!",
+"who": "lulu",
+"said": "Is this Lakewood? Almost! Keep going!",
+"part": [
+"Is this Lakewood? ",
+"Almost!"
+]
+},
+{
+"name": "whosaidit.toplv5",
+"voice": "y5",
+"text": "That was me. Who said yes.",
+"line": "That was me. Who said yes.",
+"who": "bubby",
+"said": "That was me. Who said yes."
+},
+{
+"name": "whosaidit.toplv5+1",
+"voice": "y5",
+"text": "That was me. Who said yes.",
+"line": "That was me. Who said yes.",
+"who": "bubby",
+"said": "That was me, who said yes."
+},
+{
+"name": "whosaidit.toplv5+2",
+"voice": "y5",
+"text": "That was me. Who said yes.",
+"line": "That was me. Who said yes.",
+"who": "bubby",
+"said": "Nobody else. That was me. Who said yes.",
+"part": [
+"Nobody else. ",
+"That was me. Who said yes."
+]
+},
+{
+"name": "didiwanttea.x928bh",
+"voice": "y5",
+"text": "It was dark. I thought they were asking did I want tea.",
+"line": "It was dark. I thought they were asking did I want tea.",
+"who": "bubby",
+"said": "It was dark. I thought they were asking did I want tea."
+},
+{
+"name": "didiwanttea.x928bh+1",
+"voice": "y5",
+"text": "It was dark. I thought they were asking did I want tea.",
+"line": "It was dark. I thought they were asking did I want tea.",
+"who": "bubby",
+"said": "It was dark. I thought they were asking, did I want tea."
+},
+{
+"name": "didyougetit.14ey24v",
+"voice": "m5a",
+"text": "Did you get it?",
+"line": "…Did you get it?",
+"who": "mirel",
+"said": "Did you get it?"
+},
+{
+"name": "didyougetit.14ey24v+1",
+"voice": "m5a",
+"text": "Did you get it?",
+"line": "…Did you get it?",
+"who": "mirel",
+"said": "You said yes to tea. Did you get it?",
+"part": [
+"You said yes to tea. ",
+"Did you get it?"
+]
+},
+{
+"name": "didyougetit.14ey24v+2",
+"voice": "m5a",
+"text": "Did you get it?",
+"line": "…Did you get it?",
+"who": "mirel",
+"said": "Tea. Well. Did you get it?",
+"part": [
+"Tea. Well. ",
+"Did you get it?"
+]
+},
+{
+"name": "nonever.mtgzbw",
+"voice": "y5",
+"text": "No.",
+"line": "No.",
+"who": "bubby",
+"said": "No."
+},
+{
+"name": "nonever.mtgzbw+1",
+"voice": "y5",
+"text": "No.",
+"line": "No.",
+"who": "bubby",
+"said": "Did I get the tea? No.",
+"part": [
+"Did I get the tea? ",
+"No."
+]
+},
+{
+"name": "nonever.mtgzbw+2",
+"voice": "y5",
+"text": "No.",
+"line": "No.",
+"who": "bubby",
+"said": "You're asking did I get it. No. I didn't get it.",
+"part": [
+"You're asking did I get it. ",
+"No."
+]
+},
+{
+"name": "whohasbunim.1j87zv9",
+"voice": "f5",
+"text": "Who has BUNIM?",
+"line": "Who has BUNIM?",
+"who": "fraidy",
+"said": "Who has Boonim?"
+},
+{
+"name": "whohasbunim.1j87zv9+1",
+"voice": "f5",
+"text": "Who has BUNIM?",
+"line": "Who has BUNIM?",
+"who": "fraidy",
+"said": "Who has BOONIM?!"
+},
+{
+"name": "whohasbunim.1j87zv9+2",
+"voice": "f5",
+"text": "Who has BUNIM?",
+"line": "Who has BUNIM?",
+"who": "fraidy",
+"said": "Wait. Wait a minute. Who has Boonim?",
+"part": [
+"Wait. Wait a minute. ",
+"Who has Boonim?"
+]
+},
+{
+"name": "dontlookatme.183a0ck",
+"voice": "y5",
+"text": "Don't look at ME!",
+"line": "Don't look at ME!",
+"who": "bubby",
+"said": "Don't look at me!"
+},
+{
+"name": "dontlookatme.183a0ck+1",
+"voice": "y5",
+"text": "Don't look at ME!",
+"line": "Don't look at ME!",
+"who": "bubby",
+"said": "Don't look at ME!"
+},
+{
+"name": "dontlookatme.183a0ck+2",
+"voice": "y5",
+"text": "Don't look at ME!",
+"line": "Don't look at ME!",
+"who": "bubby",
+"said": "What? What are you all looking at? Don't look at me!",
+"part": [
+"What? What are you all looking at? ",
+"Don't look at me!"
+]
+},
+{
+"name": "thatsme38.7stj2c",
+"voice": "p5",
+"text": "That's ME! oh.",
+"line": "That's ME! …oh.",
+"who": "bunim",
+"said": "That's me! ... Oh."
+},
+{
+"name": "thatsme38.7stj2c+1",
+"voice": "p5",
+"text": "That's ME! oh.",
+"line": "That's ME! …oh.",
+"who": "bunim",
+"said": "Thirty-eight! That's me! I'm coming!",
+"part": [
+"Thirty-eight! ",
+"That's me!"
+]
+},
+{
+"name": "thatsme38.7stj2c+2",
+"voice": "p5",
+"text": "That's ME! oh.",
+"line": "That's ME! …oh.",
+"who": "bunim",
+"said": "I'm coming. I'm right... Oh. It's you.",
+"part": [
+"I'm coming. I'm right... ",
+"Oh."
+]
+},
+{
+"name": "yourelate.hh4hze",
+"voice": "m5a",
+"text": "You're late.",
+"line": "You're late.",
+"who": "mirel",
+"said": "You're late."
+},
+{
+"name": "yourelate.hh4hze+1",
+"voice": "m5a",
+"text": "You're late.",
+"line": "You're late.",
+"who": "mirel",
+"said": "Look at the clock. You're late.",
+"part": [
+"Look at the clock. ",
+"You're late."
+]
+},
+{
+"name": "yourelate.hh4hze+2",
+"voice": "m5a",
+"text": "You're late.",
+"line": "You're late.",
+"who": "mirel",
+"said": "It's ten to four. You're late.",
+"part": [
+"It's ten to four. ",
+"You're late."
+]
+},
+{
+"name": "didntcall.1f7ttiw",
+"voice": "p5",
+"text": "They didn't call my number.",
+"line": "They didn't call my number.",
+"who": "bunim",
+"said": "They didn't call my number."
+},
+{
+"name": "didntcall.1f7ttiw+1",
+"voice": "p5",
+"text": "They didn't call my number.",
+"line": "They didn't call my number.",
+"who": "bunim",
+"said": "I was here the whole time. They didn't call my number.",
+"part": [
+"I was here the whole time. ",
+"They didn't call my number."
+]
+},
+{
+"name": "soaskme.5wsrdi",
+"voice": "m5a",
+"text": "So ask me.",
+"line": "So ask me.",
+"who": "mirel",
+"said": "So ask me."
+},
+{
+"name": "soaskme.5wsrdi+1",
+"voice": "m5a",
+"text": "So ask me.",
+"line": "So ask me.",
+"who": "mirel",
+"said": "You wanted to ask me something. So ask me.",
+"part": [
+"You wanted to ask me something. ",
+"So ask me."
+]
+},
+{
+"name": "soaskme.5wsrdi+2",
+"voice": "m5a",
+"text": "So ask me.",
+"line": "So ask me.",
+"who": "mirel",
+"said": "I'm standing here. So ask me.",
+"part": [
+"I'm standing here. ",
+"So ask me."
+]
+},
+{
+"name": "itsfriday.ph1u69",
+"voice": "p5",
+"text": "It's Friday.",
+"line": "It's Friday.",
+"who": "bunim",
+"said": "It's Friday."
+},
+{
+"name": "itsfriday.ph1u69+1",
+"voice": "p5",
+"text": "It's Friday.",
+"line": "It's Friday.",
+"who": "bunim",
+"said": "I can't ask you today. It's Friday.",
+"part": [
+"I can't ask you today. ",
+"It's Friday."
+]
+},
+{
+"name": "itsfriday.ph1u69+2",
+"voice": "p5",
+"text": "It's Friday.",
+"line": "It's Friday.",
+"who": "bunim",
+"said": "You know what day it is. It's Friday.",
+"part": [
+"You know what day it is. ",
+"It's Friday."
+]
+},
+{
+"name": "justbunim.z3y5eu",
+"voice": "m5a",
+"text": "Bunim.",
+"line": "Bunim.",
+"who": "mirel",
+"said": "Boonim."
+},
+{
+"name": "justbunim.z3y5eu+1",
+"voice": "m5a",
+"text": "Bunim.",
+"line": "Bunim.",
+"who": "mirel",
+"said": "Look at me. Boonim.",
+"part": [
+"Look at me. ",
+"Boonim."
+]
+},
+{
+"name": "justbunim.z3y5eu+2",
+"voice": "m5a",
+"text": "Bunim.",
+"line": "Bunim.",
+"who": "mirel",
+"said": "I know who you are. Boonim.",
+"part": [
+"I know who you are. ",
+"Boonim."
+]
+},
+{
+"name": "forawalk.bfirlf",
+"voice": "p5",
+"text": "Would you like to go for a walk?",
+"line": "Would you like to go for a walk?",
+"who": "bunim",
+"said": "Would you like to go for a walk?"
+},
+{
+"name": "forawalk.bfirlf+1",
+"voice": "p5",
+"text": "Would you like to go for a walk?",
+"line": "Would you like to go for a walk?",
+"who": "bunim",
+"said": "Would you like... to go for a walk?"
+},
+{
+"name": "forawalk.bfirlf+2",
+"voice": "p5",
+"text": "Would you like to go for a walk?",
+"line": "Would you like to go for a walk?",
+"who": "bunim",
+"said": "I wanted to ask you something. Would you like to go for a walk?",
+"part": [
+"I wanted to ask you something. ",
+"Would you like to go for a walk?"
+]
+},
+{
+"name": "maybewalk.11kcwe7",
+"voice": "m5a",
+"text": "Maybe.",
+"line": "Maybe.",
+"who": "mirel",
+"said": "Maybe."
+},
+{
+"name": "maybewalk.11kcwe7+1",
+"voice": "m5a",
+"text": "Maybe.",
+"line": "Maybe.",
+"who": "mirel",
+"said": "Would I like to? Maybe.",
+"part": [
+"Would I like to? ",
+"Maybe."
+]
+},
+{
+"name": "maybewalk.11kcwe7+2",
+"voice": "m5a",
+"text": "Maybe.",
+"line": "Maybe.",
+"who": "mirel",
+"said": "I don't know yet. Maybe. We'll see.",
+"part": [
+"I don't know yet. ",
+"Maybe."
+]
+}
+],
+"castmachines": 3,
+"cast": [
+[
+"bagelmana",
+1
+],
+[
+"bagelmanb",
+1
+],
+[
+"bagelmanc",
+1
+],
+[
+"radioa",
+1
+],
+[
+"radiob",
+1
+],
+[
+"bagelmana",
+2
+],
+[
+"bagelmanb",
+2
+],
+[
+"bagelmanc",
+2
+],
+[
+"radioa",
+2
+],
+[
+"radiob",
+2
+],
+[
+"bagelmana",
+3
+],
+[
+"bagelmanb",
+3
+],
+[
+"bagelmanc",
+3
+],
+[
+"radioa",
+3
+],
+[
+"radiob",
+3
+],
+[
+"bagelmana",
+4
+],
+[
+"bagelmanb",
+4
+],
+[
+"bagelmanc",
+4
+],
+[
+"radioa",
+4
+],
+[
+"radiob",
+4
+],
+[
+"bagelmana",
+5
+],
+[
+"bagelmanb",
+5
+],
+[
+"bagelmanc",
+5
+],
+[
+"radioa",
+5
+],
+[
+"radiob",
+5
+]
+]
+}

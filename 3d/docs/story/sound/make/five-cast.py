@@ -54,6 +54,12 @@ WHO=dict(
  man=f"A stubborn, good-natured man of forty-five standing in an empty parking spot with his arms spread, a loud, round, middle-range voice, perfectly sure he's right. {R}",
  driveway=f"An indignant woman of fifty-five calling down from her window to a car that is blocking her driveway, a sharp, loud, high-strung voice. {R}",
  sheets=f"A brisk, exasperated woman of thirty-eight hanging out laundry in her yard, calling out to somebody who is about to run through it, a strong, dark, quick voice, giving up in the middle. {R}",
+ # chapter 6: the man in the bagel (calm and low, no exclamation marks: README) and the car's radio
+ bagelmana=f"An elderly gentleman of seventy-eight with a calm, low, soft baritone, a chest voice, slightly worn, courteous, asking a stranger a small everyday question on a train platform. Nothing surprises him. He never raises his voice. {R}",
+ bagelmanb=f"A polite old man of eighty with a low, dry, mild voice, a little sandy, relaxed, speaking quietly to the person next to him while he waits for a train he knows will come. A man's deep voice throughout. {R}",
+ bagelmanc=f"A courteous man of seventy-five with a warm, deep, even bass-baritone, a little slow, very ordinary, pleased with the answer he gets and not in any hurry. Speaks low. {R}",
+ radioa=f"A man of fifty-five who reads the traffic on a small local radio station at night, with a low, dry, easygoing baritone, a bit tired, close to the microphone, talking to people he likes. No announcer's tone. {R}",
+ radiob=f"A woman of fifty who does the traffic on a small local radio station, with a low, dry, slightly smoky voice, unimpressed and friendly, close to the microphone. No announcer's tone. {R}",
  getz=f"A baker of fifty in a panic beside his broken truck, a high, breathless, tearful tenor voice, starting a second sentence before the first one is done, desperate and very kind. {R}",
  accordion=f"A tired, kind musician of sixty-two squeezed into the back seat with his accordion, a soft, deep, slow, slightly hoarse voice, patient with everybody. {R}",
  cook=f"A large, hearty kitchen cook of fifty, a woman with a big, deep, hoarse voice, shouting the news back over her shoulder into a noisy kitchen, thrilled. {R}",
@@ -78,6 +84,8 @@ for _w in('getzc','getzd'): TXT[_w]=["I had the door fixed. It opens now, and I 
 TXT['manb']=["I'm holding it for my brother-in-law. He's in Queens.","Sunday.","He's a very careful driver. It takes him a while.","I have nowhere to be."]
 for _w in('bunima','bunimb','bunimc'): TXT[_w]=["Sit, sit. That one wobbles.","I had a hat store. Across the street, there. Well, now it's a bank.","Nobody ever asks me which one.","I asked her to go for a walk. She said, maybe. Ask me Thursday."]
 for _w in('mendela','mendelb'): TXT[_w]=["It's a blue car. I washed it.","Sit in the front, there's room.","Back in five minutes.","I know the road. I drive it every day."]
+for _w in('bagelmana','bagelmanb','bagelmanc'): TXT[_w]=["Excuse me. Is this the right platform?","Thank you. That's very kind of you.","I'm in no hurry. I brought an umbrella.","It's a nice evening. A little wet."]
+for _w in('radioa','radiob'): TXT[_w]=["That's the traffic. It's all standing still.","It's raining on the Parkway, as you can see.","If you don't have to go anywhere, stay where you are.","I'm here till six. Bring a sweater."]
 TXT['mirelz']=["Push!","Then LEFT!","Push it around!","Push!","Then left!"]
 TXT.update(
  booth=["Eight dollars.","It's eight dollars, miss.","I don't make the prices. I sit here.","It's a parking lot, lady."],
