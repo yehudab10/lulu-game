@@ -125,7 +125,7 @@ function build(rt) {
         else for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) show(rt, id, o); }
         // 🕹️ (features/arcade) the mini cabinet she won for her shelf PLAYS — its ✋ and its little screen are the arcade's
         if (!visit && !tn && placedHere("shelf") === "arcade_minicab" && ctx.arcade && ctx.arcade.miniCab) {
-            try { ctx.arcade.miniCab(rt, { x: bx + 2.4, z: -1.75, screen: { x: bx + 2.4, y: 0.87, z: -2.41 } }); } catch (e) { console.warn("[realestate] mini cabinet", e); }
+            try { V.mini = { x: bx + 2.4, z: -1.75, screen: { x: bx + 2.4, y: 0.87, z: -2.41 } }; ctx.arcade.miniCab(rt, V.mini); if (V.stuff) settled(rt); } catch (e) { console.warn("[realestate] mini cabinet", e); }
         }
         if (!tn && rec) {
             // 🎹 the corner with something to play (playcorner.js): hers, or her friend's
@@ -306,6 +306,8 @@ function show(rt, slot, opt) {
 function settled(rt) {
     const T = rt.data.V && rt.data.V.stuff; if (!T || rt.disposed) return; rt.cols = rt.cols.filter(c => !c.stuff).concat(T.cols()); const at = (id, k, far, beside) => { const h = rt.hots.find(h => h.id === id), q = h && T.front(k, far, beside); if (q) { h.x = q.x; h.z = q.z; h.look = q.look; } };
     for (const k of Object.keys(CHOSEN)) at("slot:" + k, k); at("boxes", "boxes", 0.5); const b = T.bed(); if (b) { at("perks:bed", b.key, 0.4, true); at("slot:bed", b.key); }
+    // (her little machine's screen is on the shelf, wherever that stands; one plays it from in front)
+    const M = rt.data.V.mini, S = M && T.places.shelf; if (S) { const a = S.ry * Math.PI / 180, d = T.items.get("shelf"), w = d && d.obj.userData.was; if (w) { const u = 2.4 - w.x, v = -2.41 - w.z; Object.assign(M.screen, { x: S.x + u * Math.cos(a) + v * Math.sin(a), z: S.z - u * Math.sin(a) + v * Math.cos(a), ry: a }); at("minicab", "shelf"); if (rt.data.miniCab) rt.data.miniCab.place(); } }
 }
 const hasIn = (rec, mode) => ({ play: mode === "owner" && !!((S.decor[rec.id] || {}).play && S.decor[rec.id].play !== "none"), gold: mode === "owner" && !!(save3d.f && save3d.f.chopper && save3d.f.chopper.toilet) });
 /** Story Mode has put something somewhere (features/apartments › stuff): if she's standing in there, she sees it. */
