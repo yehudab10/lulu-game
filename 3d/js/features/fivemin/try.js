@@ -3,8 +3,8 @@ import { ctx, addMenuItem, setState } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import * as stage from "./stage.js";
 import { icon } from "../../core/icons.js";
-const THINGS = { write: () => import("./write.js"), run: () => import("./overcars.js"), rope: () => import("./rope.js"), who: () => import("./thirtynine.js"), five: () => import("./rope.js").then(m => m.SETS.promise) };
-/** Which one this page was opened for: "write", "run", "rope", "five", "who", or "" for everything else there might be in the address. */
+const THINGS = { write: () => import("./write.js"), run: () => import("./overcars.js"), rope: () => import("./rope.js"), who: () => import("./thirtynine.js"), five: () => import("./rope.js").then(m => m.SETS.promise), out: () => import("./everybody.js"), rise: () => import("./lastrise.js") };
+/** Which one this page was opened for: "write", "run", "rope", "five", "who", "out", "rise", or "" for everything else there might be in the address. */
 export const wanted = (() => { const q = new URLSearchParams(location.search), w = q.get("try"); return q.get("storymode") === "1" && Object.hasOwn(THINGS, w || "") ? w : ""; })();
 /** In the place of the first page. door: back to the game */
 export async function start(door) {
