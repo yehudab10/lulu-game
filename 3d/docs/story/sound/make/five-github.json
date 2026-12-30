@@ -1,23 +1,55 @@
 {
-"machines": 1,
-"seeds": 12,
-"batch": 4,
+"machines": 2,
+"seeds": 10,
+"batch": 3,
 "jobs": [
 {
-"name": "backinfivethen.2vbxuh",
-"voice": "v5",
-"text": "Back in five minutes!",
-"line": "Back in five minutes!",
-"who": "mendel",
-"said": "Back in five minutes!"
+"name": "wantthem.rd9u1e",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "I don't want you. I want THEM."
 },
 {
-"name": "backinfivethen.2vbxuh+1",
-"voice": "v5",
-"text": "Back in five minutes!",
-"line": "Back in five minutes!",
-"who": "mendel",
-"said": "Back in five minutes!!"
+"name": "wantthem.rd9u1e+1",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "Not you. I want THEM!"
+},
+{
+"name": "wantthem.rd9u1e+2",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "I don't want a girl with a car. I want them. Them!"
+},
+{
+"name": "wantthem.rd9u1e+3",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "It's not you I want. I want THEM."
+},
+{
+"name": "wantthem.rd9u1e+4",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "You came. But I want THEM."
+},
+{
+"name": "wantthem.rd9u1e+5",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "Who do I want? I want THEM."
 }
 ],
 "castmachines": 0,

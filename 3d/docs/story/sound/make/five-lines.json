@@ -540,9 +540,12 @@
   },
   "wantthem": {
    "try": [
-    "I want them.",
-    "I want THEM.",
-    "I want... them."
+    "I don't want you. I want THEM.",
+    "Not you. I want THEM!",
+    "I don't want a girl with a car. I want them. Them!",
+    "It's not you I want. I want THEM.",
+    "You came. But I want THEM.",
+    "Who do I want? I want THEM."
    ],
    "lu": -19
   },
@@ -616,13 +619,18 @@
    "try": [
     "Back in five minutes!",
     "Back in five minutes!!"
-   ]
+   ],
+   "pick": "+1~2",
+   "lu": -19.5
   },
   "whateveryoulike": {
    "lu": -20
   },
   "iknowtheyare": {
    "lu": -19
+  },
+  "isthatit": {
+   "pick": "~3"
   }
  }
 }
