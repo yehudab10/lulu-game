@@ -1,39 +1,23 @@
-// features/athome/index.js — ROOMS SEEN FROM ONE PLACE, four trials in gray (`3d/storymode.html?storymode=1&athome=1`, `=2`, `=3`, `=4`). storymode.html loads this file only when its address says athome=, and then
+// features/athome/index.js — ROOMS SEEN FROM ONE PLACE: the trial page, chapter 1's scenes one by one (chapter.js) and four trials in gray (`3d/storymode.html?storymode=1&athome=1`, `=2`, `=3`, `=4`). storymode.html loads this file only when its address says athome=, and then
 // the page plays from the source; the game, Story Mode, the packs and the iPhone app never load it. 1: one.js (&push=swap | slide). 2: two.js (&floor=2 … 16). 3: three.js (&half=0.5). 4: four.js (&boxes=8 | 12 | 20, &over=cars, &calm=1). lamp: lamp.js, 1.1, the bedroom at her mother's (&lamp=mirel | street: whose lamp), and 1.2 after it. paper: paper.js, 1.2 by itself. lobby: lobby.js, empty: bare.js (1.3 and 1.4). home: settle.js, no trial any more: her own apartment (&all=1, &day=30). couch, cupboard, sign: doesntfit.js, cupboard.js, sign.js (1.5, 1.6, 1.12). hook: hook.js, her wall comes off and she fishes herself a home (&from=fish, &steer=point | stick, &truck=15).
-import { ctx, registerState, setState } from "../../core/ctx.js";
-import { input, fingerPlay } from "../../input.js";
-import * as HUD from "../../hud.js";
-import * as A from "../../audio.js";
+import { ctx, setState } from "../../core/ctx.js";
+import { input } from "../../input.js";
 import { ensureModels } from "../../models.js";
 import * as F from "../fivemin/neighbors.js";
 import { STILL, FEEL, shot } from "./still.js";
 import { NEED } from "./place.js";
-import { One } from "./one.js";
-const Q = new URLSearchParams(location.search), which = ["home", "hook", "lamp", "paper", "lobby", "empty", "couch", "cupboard", "sign"].includes(Q.get("athome")) ? Q.get("athome") : +Q.get("athome") || 1;
-/** The scenes with people one goes about with (walkin.js), and what comes after each of them */
-const WALK = { lobby: [() => import("./lobby.js"), "empty"], empty: [() => import("./bare.js"), "couch"], couch: [() => import("./doesntfit.js"), "cupboard"], cupboard: [() => import("./cupboard.js"), "hook"], sign: [() => import("./sign.js"), ""] };
-let N = null, here = () => null;
-registerState("athome", {
-    hud: true, touch: false, pausable: true, world: false, driving: false,
-    enter() { if (!N) return; document.body.classList.add("lulu-interior"); fingerPlay(true); A.updateEngine(0, 0, 0, 0, false, false); A.setMusic(null); N.set.show(); },
-    exit() { document.body.classList.remove("lulu-interior"); fingerPlay(false); HUD.prompt(""); const n = N; N = null; if (n) n.free(); ctx.view = null; },
-    update(dt, P) { if (!N) return; N.update(dt, P); if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); was.free(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
-});
-/** Dark from one scene to the next (here they're put together only for a look; in the chapter there's a cut) */
-const veil = on => { let e = document.getElementById("ahVeil"); if (!e) { e = document.createElement("div"); e.id = "ahVeil"; e.style.cssText = "position:fixed;inset:0;background:#0d0a09;z-index:60;pointer-events:none;transition:opacity .4s"; document.body.appendChild(e); } e.style.opacity = on ? "1" : "0"; };
+import * as C from "./chapter.js";
+const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = n0 === "home" || C.SCENES[n0] ? n0 : +n0 || 1;
+/** What this page's address says about a scene */
+const SAID = { lamp: () => ({ mirel: Q.get("lamp") ? Q.get("lamp") === "mirel" : undefined }), hook: () => ({ steer: Q.get("steer") === "stick" ? "stick" : "point", truck: Q.has("truck") ? +Q.get("truck") || 0 : 15, from: Q.get("from") || "", ...(Q.get("next") === "0" ? { next: null } : {}) }) };
+/** The scene, and after it the ones that follow. (Her rooms by themselves: only on &night=1 does anything come after them) */
 export async function open(n = which, o = {}) {
-    if (N || ctx.state === "smHere") setState("title"); while (ctx.state !== "title") await new Promise(r => setTimeout(r, 60));      // (the page is still on its way)
-    if (WALK[n]) { const [W, M] = await Promise.all([import("./walkin.js"), WALK[n][0]()]); here = W.now; const s = await M.open({ then: WALK[n][1] ? () => { veil(true); open(WALK[n][1]).finally(() => veil(false)); } : null, ...o }); if (ctx.state !== "title") return s.free_(); HUD.hideScreen(); return W.show(s); }
-    await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]); const push = o.push || Q.get("push") || "swap"; N = n === "home" ? await hers(o) : n === "hook" ? await (await import("./hook.js")).open({ next: Q.get("next") === "0" ? null : settles, ...await flat(), steer: Q.get("steer") === "stick" ? "stick" : "point", truck: Q.has("truck") ? +Q.get("truck") || 0 : 15, from: Q.get("from") || "", ...o }) : n === 2 ? new (await import("./two.js")).Two(o) : n === 3 ? new (await import("./three.js")).Three({ half: +Q.get("half") || 0, ...o }) : n === 4 ? new (await import("./four.js")).Four({ boxes: +Q.get("boxes") || 0, over: Q.get("over") || "", ...o }) : n === "lamp" ? await (await import("./lamp.js")).open({ mirel: Q.get("lamp") ? Q.get("lamp") === "mirel" : undefined, end: () => open("paper"), ...o }) : n === "paper" ? await (await import("./paper.js")).open({ end: () => { veil(true); open("lobby").finally(() => veil(false)); }, ...o }) : new One({ push: ["swap", "slide"].includes(push) ? push : "swap" }); HUD.hideScreen(); setState("athome");
+    C.stop(); if (!C.now()) while (ctx.state !== "title") await new Promise(r => setTimeout(r, 60));      // (the page is still on its way)
+    if (n === "home") { await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]); const all = Q.get("all") ? (await import("./settle.js")).ALL : ["myroom"], s = await C.hers({ got: all, day: +Q.get("day") || 0, ...(Q.get("night") === "1" ? { then: () => row("sign") } : {}), ...o }); return C.show(s); }
+    if (C.SCENES[n]) return void row(n, o); await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]);
+    const push = o.push || Q.get("push") || "swap", s = n === 2 ? new (await import("./two.js")).Two(o) : n === 3 ? new (await import("./three.js")).Three({ half: +Q.get("half") || 0, ...o }) : n === 4 ? new (await import("./four.js")).Four({ boxes: +Q.get("boxes") || 0, over: Q.get("over") || "", ...o }) : new (await import("./one.js")).One({ push: ["swap", "slide"].includes(push) ? push : "swap" }); C.show(s);
 }
-/** Which apartment it is, for the hook: the same rooms */
-async function flat() { const D = await import("../fivemin/flat.js"); if (!D.hers()) await D.ask(); const T = (await import("../fivemin/things.js")).things(); return T ? { id: T.id, has: T.has } : {}; }
-/** From the hook into the room (1.9 → 1.10): what she has fished is hers now, and lies there in the heap it landed in. What she ever bought is in the boxes. */
-async function settles(got) { const H = await import("./hook.js"); return hers({ got: [...new Set([...got, "myroom"])], heap: H.heap, fished: got, wakes: true, decor: {}, moved: true, then: () => { veil(true); open("sign").finally(() => veil(false)); } }); }
-/** Her own apartment, with everything in it that can be pushed about (settle.js): what's in the ledger and in her regular save. &all=1: she has brought home all eleven pieces · &day=30: how long until dark */
-async function hers(o) {
-    const [S, T, K, D] = await Promise.all([import("./settle.js"), import("../fivemin/things.js"), import("../fivemin/know.js"), import("../fivemin/flat.js")]); if (!D.hers()) await D.ask(); T.brought(o.got || (Q.get("all") ? S.ALL : ["myroom"])); const t = o.things || T.things(); o = { ...o }; delete o.got; if (o.heap) o.at = o.heap(o.fished, (await import("../apartments/stuff.js")).planOf(t.id, t.has).lx); if (Q.get("night") === "1" && !o.then) o.then = () => { veil(true); open("sign").finally(() => veil(false)); };
-    return S.open({ ...t, moved: t.moved || !Object.keys(t.decor).length, day: +Q.get("day") || 0, save: c => { T.put(c); if (c.rejected) K.know("rejects", [...new Set([...K.knows("rejects"), c.rejected])].slice(-24)); if (c.at) { K.know("tilt", c.tilt || 0); K.know("goodlamp", t.got.includes("goodlamp")); } }, ...o });
-}
-ctx.athome = { open, STILL, FEEL, shot, input, get now() { return N || here(); } };
+/** One after the other, up to the last */
+async function row(n, o = {}) { for (const id of C.ORDER.slice(C.ORDER.indexOf(n))) { const next = C.play(id, { ...(id === n && SAID[id] ? SAID[id]() : {}), ...(id === n ? o : {}) }); C.soon(C.ORDER[C.ORDER.indexOf(id) + 1]); await next; } }
+Object.assign(ctx.athome, { open, STILL, FEEL, shot, input });
 open().catch(e => console.error("[athome]", e));

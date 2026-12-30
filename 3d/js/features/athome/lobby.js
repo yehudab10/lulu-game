@@ -131,7 +131,7 @@ export class Lobby extends Scene {
 
     // ── the elevator ──
     async elevator() {
-        const { L, A, B, K } = this, floors = [LOBBYF, ...floorList(Math.max(floorList().slice(-1)[0], this.apt.floor)), PENTHOUSE.label], list = floors.length > 18 ? [LOBBYF, ...floors.slice(-17)] : floors; this.key.visible = true; this.inHand = null; this.keyIn = true; this.holds(true); if (this.from === "lift") L.put(2.2, -1.2, -2.4); else L.put(...AT.L, PI);
+        if (this.o.at) this.o.at("lift"); const { L, A, B, K } = this, floors = [LOBBYF, ...floorList(Math.max(floorList().slice(-1)[0], this.apt.floor)), PENTHOUSE.label], list = floors.length > 18 ? [LOBBYF, ...floors.slice(-17)] : floors; this.key.visible = true; this.inHand = null; this.keyIn = true; this.holds(true); if (this.from === "lift") L.put(2.2, -1.2, -2.4); else L.put(...AT.L, PI);
         A.put(0.30, -5.52, 0); A.f.brings("trolley"); A.f.obj.visible = true; this.cab.num("L"); this.cut("opens"); K.f.look(L.f.B.head); this.E.ding(); await this.doors(1); A.f.look(L.f.B.head); await this.wait(0.7);
         this.follow({ yaw: -2.4 }); await this.reach(() => Math.hypot(L.x, L.z + 3.3) < 0.95, () => [[1.6, -1.6], [0, -3.35]]); this.solid = []; this.free = false;
         // in
