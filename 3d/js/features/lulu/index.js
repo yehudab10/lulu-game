@@ -62,7 +62,7 @@ if (!OFF) {
     // (once the graphics level is known, before the first model is asked for: the device's own word)
     let asked = false; if (AUTO || NEW.on) on("gfx", () => {
         if (asked) return; asked = true; if (!AUTO) { arm(); return; } if (startLook(tier()) === "new") { registerModels(pre, { preload: true, cold: true }); arm(1200).then(ok => { if (ok) standing(); else { NEW.on = false; SEATED.car = LULU.inCar = null; stand("her files weren't here in time"); } }).catch(e => console.error("[lulu]", e)); }
-        on("boot", () => { if (wants(tier())) look(); });
+        on("boot", () => { if (!window.__luluSave && wants(tier())) look(); });          // (not on Story Mode's page: its Lulu is always the new one, and the picture let go after the timing would be hers)
     });
     /** Nothing known at this level: once the game has all it needs, fetch her; then, in a quiet moment (the title, a menu), time them both. This visit keeps its Lulu. */
     function look() {
