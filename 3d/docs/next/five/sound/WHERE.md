@@ -190,6 +190,10 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | the cart's own words | `cart.on "squeak"`: `K.squeak(k)` · `"land"`: `K.land(k)` (with a load in it heavy, at the end a tin) |
 | she pushes, it's stuck, the kicks, the sigh | `K.creak()` · `K.jam()` · `K.kick(k)` · `K.sigh()` |
 
+## Pushing the cart: 5.2 to 5.4 (`push.js`)
+
+The squeak, the clank, the kick and the coins stay as they are. What was missing is the rolling: `const K = X.cart(M)` with the mouth `voice()` has, `X.load("push")` where the scene loads its sounds, and **every frame** `K.push(this.v)` (m/s). Slow it's low and dull, at a run louder and brighter; standing still it's silent, also while the cart is stuck. It has no beat of its own on purpose: that's the squeak's. Fast and downhill (5.4, the ride) it's `K.update(dt, { v, left: 1, high: 0 })` instead, the wheels of 5.5; that one brings the sea along.
+
 ## Hold it still: 5.7 (`hold.js`). No music
 
 `W = X.storm("hold"), L = X.lamp(W), E = X.hold(W, L)`; its files: `X.load("hold")` after `fetchSounds("lamp")`.

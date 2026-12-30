@@ -191,8 +191,8 @@ export function lamp(W) {
 
 // ───────────────────────── chapter 5 ─────────────────────────
 // Its part of the tables above (made by docs/next/five/sound/trail.py). "write": 5.5, "hold": 5.7, on top of "lamp".
-Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "road-far": 12, nobody: 17, "morning-water": 15 }); Object.assign(TAKES, { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3 });
-NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
+Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "cart-push": 8, "road-far": 12, nobody: 17, "morning-water": 15 }); Object.assign(TAKES, { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3 });
+NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.push = ["cart-push", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh"]; NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
 for (const n of [...files(["far-horn"]), "far-horn-his", "road-far", "nobody", "water-closes", "his-leaves"]) FAR.add(n);      // (all of it far off: unpacked small)
 AT.hold = { roof: 0, ground: 0, her: 0, glass: 0.42, low: 0.20, howl: 0.10, sea: 0.26, far: 3, hz: 2000 };      // (behind the lamp's glass; they have to hear thirty small horns through it)
 
@@ -204,6 +204,8 @@ export function cart(M) {
         /** once a turn of the wheel (k: how fast 0…1) · Lulu puts her weight on it · a wheel stands crooked */
         squeak(k = 0.5) { M.play("cart-squeak", { vol: 0.45 + 0.35 * k, rate: 0.94 + 0.16 * k }); }, creak() { M.play("cart-squeak", { vol: 0.9, rate: 0.74 }); }, jam() { M.play("cart-jam"); },
         kick(k = 1) { M.play("cart-kick", { vol: 0.55 + 0.45 * k, rate: rnd(0.97, 1.04) }); }, /** it gives a little sigh */ sigh() { M.play("cart-sigh"); },
+        /** 5.2 to 5.4, every frame she pushes it (v: m/s, a walk is 1.25, a run 3.3): the wheels under a full load, and nothing else. Standing still it's silent */
+        push(v = 0) { const r = clamp(Math.abs(v) / 3.3); M.to("cart-push", clamp(r / 0.07) * mix(0.35, 1.25, r ** 0.7), { tc: 0.06, rate: mix(0.80, 1.22, r), hz: mix(1900, 5200, r) }); },
         /** after a hop. With a load in it it's heavy; nearly empty it's a tin */
         land(k = 1) { M.play("cart-land", { take: (Math.random() < 1 - clamp((left - 0.12) / 0.4) ? 4 : 1) + (hops += 1 + Math.floor(Math.random() * 2)) % 3, vol: k * mix(1.5, 0.9, left) }); },
         /** Every frame. v: how fast it rolls (m/s) · left 0…1: what's still in it · high: 1 from above, 0 beside it · beam: from the light to where the cart is (rad, going down through 0 when it gets there; 0.63 a second) */
