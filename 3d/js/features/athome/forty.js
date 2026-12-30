@@ -13,10 +13,12 @@ import * as talk from "../fivemin/talk.js";
 import * as thumbs from "../fivemin/thumbs.js";
 import { waits } from "../fivemin/waits.js";
 import { needGuests, guest, dina } from "../fivemin/guests.js";
-import { preload as clothes, fromSave } from "../fivemin/lulu.js";
+import { preload as clothes } from "../fivemin/lulu.js";
 import { NEEDS, load, free, mouth } from "../fivemin/sound.js";
 import { Evening } from "./evetown.js";
 import { curb } from "./curb.js";
+import { corner } from "./corner.js";
+import { beehive } from "./beehive.js";
 import { kugel, napkin } from "./towend.js";
 import "./towlines.js";
 NEEDS.forty = ["step-lulu", "night-out", "leaves", "foil", "sleeve", "room-full", "tow-horn", "gust"];
@@ -28,11 +30,11 @@ export const PARTY = { at: [-227.9, 200.4], up: [[-232.9, 2.3, 195.4], 61], wide
 const TALL = ["bubbe", "adler", "zaidy", "ima", "marisol", "six", "kaminer", "robe"];
 let N = null; export const now = () => N;
 const Q = () => new URLSearchParams(location.search);
-export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_lamp"]), FOLK.ready("lulu"), needGuests("dina", "lulu"), clothes({ ...fromSave(), hair: "avigail" }), void load("forty")]);
+export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_lamp"]), FOLK.ready("lulu"), needGuests("dina", "lulu"), clothes(), void load("forty")]);
 class Forty {
     constructor(W, o) {
-        this.o = o; this.eve = new Evening(W, { time: 0.540, bright: { hemi: 1.55, sun: 1.0 } }); const T = this.eve.town, low = this.low = gfx.tier === "low"; this.trash = []; const own = this.own = x => (this.trash.push(x), x), root = this.root = new THREE.Group(); root.name = "smForty"; T.root.add(root); this.Z = waits(); this.t = 0; this.phase = ""; this.M = mouth(); this.C = curb(root, own, low);
-        const L = this.L = FOLK.lulu(); root.add(L.obj); L.hairdo("avigail"); L.pose("hold", 0); const k = this.kugel = kugel(own); L.carry(k.obj); this.nap = napkin(own); L.B.chest.add(this.nap); this.shade = new THREE.Mesh(own(new THREE.CircleGeometry(0.36, 18).rotateX(-PI / 2)), own(new THREE.MeshBasicMaterial({ color: "#0c0a14", transparent: true, opacity: 0.30, depthWrite: false }))); this.shade.renderOrder = 3; root.add(this.shade);
+        this.o = o; this.eve = new Evening(W, { time: 0.540, bright: { hemi: 1.55, sun: 1.0 } }); const T = this.eve.town, low = this.low = gfx.tier === "low"; this.trash = []; const own = this.own = x => (this.trash.push(x), x), root = this.root = new THREE.Group(); root.name = "smForty"; T.root.add(root); this.Z = waits(); this.t = 0; this.phase = ""; this.M = mouth(); this.C = curb(root, own, low); root.add(corner(own));
+        const L = this.L = FOLK.lulu(); root.add(L.obj); this.hive = beehive(L).on(); L.pose("hold", 0); const k = this.kugel = kugel(own); L.carry(k.obj); this.nap = napkin(own); L.B.chest.add(this.nap); this.shade = new THREE.Mesh(own(new THREE.CircleGeometry(0.36, 18).rotateX(-PI / 2)), own(new THREE.MeshBasicMaterial({ color: "#0c0a14", transparent: true, opacity: 0.30, depthWrite: false }))); this.shade.renderOrder = 3; root.add(this.shade);
         this.x = -233.6; this.z = WALK.from; this.y = 0.03; this.h = 0; this.v = 0; this.still = 0; this.moved = 0; this.steps = 0; this.side = 0; this.stood = 0; this.fill = 0; this.key = new THREE.PointLight("#FFD9B0", 0, 14, 1.3); root.add(this.key); this.p = new V3(); this.q = new V3(); this.face = new THREE.Quaternion(); this.w = new V3();
         this.stick = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { this.lbl = l.textContent; l.textContent = ""; } this.eve.car(this);
     }
@@ -76,7 +78,7 @@ class Forty {
         this.min = Math.min(this.min ?? 99, this.L.B.head.getWorldPosition(this.w).distanceTo(cam.position) - 0.24);
     }
     dispose() {
-        this.M.stop(0.6); free("forty"); for (const g of this.G || []) g.dispose ? g.dispose() : g.p.own && g.p.own.dispose(); this.L.carry(null); if (this.L.free) this.L.free(); for (const x of this.trash) x.dispose(); this.root.removeFromParent(); this.eve.free(); input.stick2d = this.stick; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && this.lbl != null) l.textContent = this.lbl; HUD.prompt("");
+        this.M.stop(0.6); free("forty"); for (const g of this.G || []) g.dispose ? g.dispose() : g.p.own && g.p.own.dispose(); this.L.carry(null); this.hive.free(); if (this.L.free) this.L.free(); for (const x of this.trash) x.dispose(); this.root.removeFromParent(); this.eve.free(); input.stick2d = this.stick; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && this.lbl != null) l.textContent = this.lbl; HUD.prompt("");
     }
 }
 hook("prerender", (dt, cam) => { if (N && ctx.state === "playing") N.look(ctx.paused ? 0 : dt, cam || ctx.camera); }, 50);
@@ -84,7 +86,7 @@ hook("prerender", (dt, cam) => { if (N && ctx.state === "playing") N.look(ctx.pa
 const wait = s => N.Z.wait(s), when = (f, m) => N.Z.when(f, m);
 /** The whole party, out here, plates in hand, eating; all of them talk at once */
 function comes() {
-    const names = (N.o.seats || []).filter(n => PARTY.who.includes(n)), who = [...names, ...PARTY.who.filter(n => !names.includes(n))], w = innerWidth > innerHeight, per = w ? 4 : 3, rows = []; if (!w) who.sort((a, b) => TALL.indexOf(a) - TALL.indexOf(b)); /* (upright there are three rows: the small ones in front, or one sees only half of them) */ for (let i = 0; i < who.length; i += per) rows.push(who.slice(i, i + per)); const high = r => r.reduce((s, n) => s + TALL.indexOf(n), 0) / r.length; rows.sort((a, b) => high(a) - high(b)); const [cx, cz] = PARTY.at, [lx, , lz] = (w ? PARTY.wide : PARTY.up)[0], a = Math.atan2(lx - cx, lz - cz), s = Math.sin(a), k = Math.cos(a), gap = w ? 1.0 : 0.94; N.G = []; N.by = {}; rows.forEach((row, r) => row.forEach((n, i) => {
+    const names = (N.o.seats || []).filter(n => PARTY.who.includes(n)), who = [...names, ...PARTY.who.filter(n => !names.includes(n))], w = innerWidth > innerHeight, per = w ? 4 : 3, rows = []; if (!w) who.sort((a, b) => TALL.indexOf(a) - TALL.indexOf(b)); /* (upright there are three rows: the small ones in front, or one sees only half of them) */ for (let i = 0; i < who.length; i += per) rows.push(who.slice(i, i + per)); const high = r => r.reduce((s, n) => s + TALL.indexOf(n), 0) / r.length; rows.sort((a, b) => high(a) - high(b)); { const r = rows.find(q => q.includes("zaidy")), i = r ? r.indexOf("zaidy") : 0, f = rows[0]; if (w && r && r !== f) { const k = Math.max(1, Math.min(i, f.length - 1)); [r[i], f[k]] = [f[k], r[i]]; } } /* (he has something to see: not from the second row) */ const [cx, cz] = PARTY.at, [lx, , lz] = (w ? PARTY.wide : PARTY.up)[0], a = Math.atan2(lx - cx, lz - cz), s = Math.sin(a), k = Math.cos(a), gap = w ? 1.0 : 0.94; N.G = []; N.by = {}; rows.forEach((row, r) => row.forEach((n, i) => {
         const g = guest(n), u = (i - (row.length - 1) / 2) * gap + (r % 2 ? 0.27 : -0.23) * gap - (w ? 0 : r === 2 ? 0.55 : 0.10) /* (the last two look out between the others, over the small ones) */, b = -r * 0.92 - 0.10 * (i % 2); N.root.add(g.obj); if (g.p.own) N.own(g.p.own); g.obj.position.set(cx + u * k + b * s, 0.12, cz - u * s + b * k); g.obj.rotation.y = a + (i < row.length / 2 ? 0.55 : -0.55) * (0.6 + 0.4 * (i % 2)); g.brings(null); if (n === "adler") g.puts(); g.carries(true); g.does((i + r) % 2 ? "eat" : "chat", 0); g.turn_ = 1.3 + 0.7 * ((i * 5 + r * 3) % 4); N.G.push(g); N.by[n] = g; }));
     N.G.forEach((g, i) => { const m = N.G[i % 2 ? i - 1 : Math.min(i + 1, N.G.length - 1)]; if (m !== g) g.look(m); }); N.chats = true; N.live = dt => { for (const g of N.G) { if (N.chats && g.turn_ && (g.turn_ -= dt) < 0) { g.turn_ = rnd(1.8, 3.4); g.does(g.now === "chat" ? "eat" : "chat"); } if (g.go) g.go(dt); g.update(dt); } };
     return a;
@@ -95,7 +97,7 @@ async function party() {
     const u = w ? 2.1 : 1.0, b = w ? 2.6 : 2.0, x = PARTY.at[0] + u * k + b * s, z = PARTY.at[1] - u * s + b * k; N.y = 0.03; N.x = x + 1.5 * s; N.z = z + 1.5 * k; N.h = a + PI; N.way = [x, z, 1.7]; const G = N.by; L.look(G.ima.p.socket("head")); await wait(1.5); N.h = a + PI + (w ? 0.45 : 0.25); L.obj.rotation.y = N.h;
     for (const n of ["zaidy", "ima", "bubbe"]) G[n].look(L.B.head); await wait(0.5); G.ima.turn_ = 0; G.ima.does("tell"); await talk.say("wellwalk"); G.ima.does("sit");
     // Zaidy sees what she has on her head. Only he does, once
-    const up = L.B.head.getWorldPosition(new V3()); up.y += 0.42; G.zaidy.turn_ = 0; G.zaidy.does("sit"); G.zaidy.look(up); await wait(1.1); G.zaidy.look(G.ima); await wait(0.25); await talk.say("isitfar"); await wait(0.45);
+    const up = L.B.head.getWorldPosition(new V3()); up.y += 1.25; G.zaidy.turn_ = 0; G.zaidy.does("sit"); G.zaidy.look(up); N.up1 = true; await wait(1.8); G.zaidy.look(G.ima); await wait(0.35); await talk.say("isitfar"); await wait(0.45);
 }
 /** From behind: off they go under the trees. The trumpet is at the corner already, Dina has the curb to herself */
 export const STROLL = { up: [[-229.25, 1.72, 202.8], [-229.0, 1.02, 213], 56], wide: [[-231.3, 1.5, 203.6], [-228.2, 1.2, 214], 40], robe: [-229.5, 216.6], lamp: [-230.2, 4.6, 213.6], she: { up: [-228.42, 207.0], wide: [-227.1, 207.2] }, door: [-226.2, 202.4], go: [[-228.95, 209.0, 0.55], [-228.3, 209.3, 0.55], [-228.6, 211.7, 0.62], [-227.9, 211.4, 0.62], [-228.9, 214.2, 0.68], [-228.2, 214.6, 0.68], [-227.5, 216.6, 0.74]] };
@@ -109,5 +111,7 @@ async function stroll() {
 async function plays(from) {
     const n = N; if (from !== "party" && from !== "stroll") { N.phase = "walk"; await when(() => N.z >= WALK.to); if (!N.said) N.says(); await when(() => !talk.speaking(), 3); await stage.fade(1, 0.22); } if (N !== n) return; if (from !== "stroll") { const p = party(); stage.fade(0, 0.25); await p; } else comes(); if (N !== n) return; await stroll(); await stage.fade(1, 1.1); if (N !== n) return; n.done = true; if (n.o.then) n.o.then(); else if (n.o.empty) { n.o.empty(); stage.fade(0, 0.8); } void rumble;
 }
-const PLACES = { forty: { need, make(W) { N = new Forty(W, make.o || {}); void plays(Q().get("from") || ""); return { T: N, tick: dt => N && N.tick(dt), controls(ctl) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); ctx.car.vx = ctx.car.vz = 0; }, dispose() { const n = N; N = null; if (n) n.dispose(); } }; } } }, make = { o: {} };
-export async function enter(o = {}) { make.o = o; stage.extend({ PLACES }); await stage.setup({ place: "forty", mirel: "none" }); ctx.forty = { get now() { return N; }, input }; }
+export const PLACES = { forty: { need, make(W) { N = new Forty(W, make.o || {}); void plays(make.o.from ?? (make.o.then ? "" : Q().get("from") || "")); return { T: N, tick: dt => N && N.tick(dt), controls(ctl) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); ctx.car.vx = ctx.car.vz = 0; }, dispose() { const n = N; N = null; if (n) n.dispose(); } }; } } }, make = { o: {} };
+/** what the place opens with next: { then: when it's over (the picture is black, whoever comes next brings it back), from: where in it, seats: who sat beside whom } */
+export const opens = (o = {}) => { make.o = o; };
+export async function enter(o = {}) { opens(o); stage.extend({ PLACES }); await stage.setup({ place: "forty", mirel: "none" }); ctx.forty = { get now() { return N; }, input }; }
