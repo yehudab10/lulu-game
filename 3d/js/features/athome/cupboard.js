@@ -84,7 +84,7 @@ export class Cupboard extends Indoors {
     async picks() {
         const { L, K } = this; this.home(); this.cut("board"); this.mode = "board"; this.idle = 0; let hinted = false; this.done_ = null;
         for (;;) {
-            const hint = () => !this.busy && this.idle > (hinted ? T.does : T.points); await this.when(() => this.done_ || hint(), 1e6); if (this.done_) break; const o = this.own_; if (!hinted) { hinted = true; await this.points(); } else { await this.kflips(this.i(o.c, o.r), true); break; }
+            const hint = () => !this.busy && (this.idle > (hinted ? T.does : T.points) || this.flips >= (hinted ? 13 : 6)); /* (nor does he watch for ever how somebody tries them all) */ await this.when(() => this.done_ || hint(), 1e6); if (this.done_) break; const o = this.own_; if (!hinted) { hinted = true; await this.points(); } else { await this.kflips(this.i(o.c, o.r), true); break; }
         }
         // far up, something heavy
         this.mode = "film"; K.f.look(null); await this.wait(1.0); this.clack(); this.home(true); this.cut("hears"); L.f.look(new V3(-5.9, 5, 0.4)); K.f.look(new V3(-5.9, 5, -0.9)); L.f.feel("wonder"); K.f.feel("flat"); await this.wait(1.35); K.f.look(L.f.B.head); await this.say("pianos"); L.f.look(K.f.B.head); await this.wait(0.7); this.end();

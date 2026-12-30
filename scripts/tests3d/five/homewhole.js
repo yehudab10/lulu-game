@@ -13,7 +13,7 @@ module.exports = (name, who, { wide = false, from = WAY[0], to = "" } = {}) => (
     if (!await page()) return; const errors0 = t.errors.length;
     t.check("the sound is on", await p.evaluate(async () => { const A = await import("/3d/js/audio.js"); A.unlockAudio(); await new Promise(r => setTimeout(r, 300)); return !!__whole.S.io.get(); }));
     const button = l => p.evaluate(l => { const b = [...document.querySelectorAll("#screenCard button, .screen button, button")].find(b => b.checkVisibility() && b.textContent.trim() === l); if (b) b.click(); return !!b; }, l);
-    if (from === WAY[0]) t.check("the first page offers season two", await button("Season two")); else await g(`(ctx.five.begin(7), ctx.five.play("${from}"), 0)`);
+    console.log("    " + new Date().toISOString()); if (from === WAY[0]) t.check("the first page offers season two", await button("Season two")); else await g(`(ctx.five.begin(7), ctx.five.play("${from}"), 0)`);
     const stuck = async () => void t.check("where it stopped", false, J(await t.L("[__whole.log, __lulu3d.state, __whole.C.which(), __whole.lines.slice(-4), __whole.bad, __whole.C.seams]")));
     const hands = who === "hands" ? require("./homehands.js")(t) : null;
     for (const [k, id] of want.entries()) {
