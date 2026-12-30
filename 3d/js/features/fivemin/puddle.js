@@ -23,10 +23,13 @@ const D = () => ctx.town.debug;
 // ── where the water lies ──
 const hash = (x, y) => { const q = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return q - Math.floor(q); };
 const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = ease(x - i), b = ease(y - j); return lerp(lerp(hash(i, j), hash(i + 1, j), a), lerp(hash(i, j + 1), hash(i + 1, j + 1), a), b); };
-/** How deep, 0…1 (over a half it's water): one long puddle with islands, its edges as water leaves them. */
+/** The first one: small, right before her, on the side where the houses are near. One sees at once: a puddle, and in it a house that isn't the one above it. (x, z: its middle; a, b: half as long, half as wide) */
+const FIRST = { x: -178, z: 3.0, a: 7.2, b: 2.3 };
+const first = (x, z) => { const u = (x - FIRST.x) / FIRST.a, v = (z - FIRST.z) / FIRST.b, r = Math.hypot(u, v); return cl(0.86 - 0.36 * r * r + 0.10 * (noise(x * 0.5 + 7, z * 0.7) - 0.5), 0, 0.86) * (r < 1.6 ? 1 : 0); };
+/** How deep, 0…1 (over a half it's water): behind the first one a few with the street between them, then one long puddle with islands, its edges as water leaves them. */
 function lay() {
     const w = Math.round((WET.to - WET.from) / WET.cell), h = Math.round(2 * WET.wide / WET.cell), a = new Uint8Array(w * h);
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = WET.from + i * WET.cell, z = -WET.wide + j * WET.cell; a[j * w + i] = 255 * cl(0.68 + 0.60 * (noise(x * 0.06 + 3, z * 0.12 + 9) - 0.5) + 0.16 * (noise(x * 0.25, z * 0.4 + 40) - 0.5) + 0.05 * (noise(x * 0.9, z * 0.9) - 0.5) + 0.05 * Math.abs(z) / WET.wide + 0.22 * ease(cl((x + 88) / 12)) * (1 - ease(cl((x - 72) / 14)))); }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = WET.from + i * WET.cell, z = -WET.wide + j * WET.cell; a[j * w + i] = 255 * cl(Math.max(first(x, z), 0.68 - 0.27 * (1 - ease(cl((x + 178) / 46))) + 0.60 * (noise(x * 0.06 + 3, z * 0.12 + 9) - 0.5) + 0.16 * (noise(x * 0.25, z * 0.4 + 40) - 0.5) + 0.05 * (noise(x * 0.9, z * 0.9) - 0.5) + 0.05 * Math.abs(z) / WET.wide + 0.22 * ease(cl((x + 88) / 12)) * (1 - ease(cl((x - 72) / 14))))); }
     const t = new THREE.DataTexture(a, w, h, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return { a, w, h, t, at(x, z) { const i = Math.round((x - WET.from) / WET.cell), j = Math.round((z + WET.wide) / WET.cell); return i < 0 || j < 0 || i >= w || j >= h ? 0 : a[j * w + i] / 255; } };
 }
 
@@ -42,18 +45,19 @@ export function water(M, B = { from: WET.from, to: WET.to, z0: -WET.wide, z1: WE
 void main(){
   vec2 q=p.xz;float m=texture2D(mask,(q-box.xy)/box.zw).r;m=mix(m*k,1.,flood*(1.-smoothstep(0.,9.,abs(q.x-car.x)-flood*70.)));
   vec3 v=p-eye;float d=length(v);v/=d;float grain=n2(q*7.)*.5+n2(q*23.)*.5;
-  float wet=smoothstep(.36,.5,m+.03*(grain-.5)),w=smoothstep(.487,.513,m);
+  float wet=smoothstep(.33,.46,m+.05*(grain-.5)),w=smoothstep(.487,.513,m);
   // ripples: a breath of wind, and the rings that run out from her wheels
-  vec2 g=vec2(n2(q*1.7+vec2(t*.5,t*.2))-n2(q*1.7+vec2(.35-t*.3,t*.4)),n2(q*1.5+vec2(9.,t*.45))-n2(q*1.5+vec2(9.3,.3-t*.35)))*.16;
-  for(int i=0;i<${WET.rings};i++){vec4 r=ring[i];float a=t-r.z;if(a>0.&&a<2.){vec2 e=q-r.xy;float l=length(e)+.001,f=l-a*2.6;g+=e/l*sin(f*7.)*exp(-f*f*2.2)*r.w*(1.-a*.5)*.6;}}
+  float crest=0.;vec2 g=vec2(n2(q*1.7+vec2(t*.5,t*.2))-n2(q*1.7+vec2(.35-t*.3,t*.4)),n2(q*1.5+vec2(9.,t*.45))-n2(q*1.5+vec2(9.3,.3-t*.35)))*.16;
+  for(int i=0;i<${WET.rings};i++){vec4 r=ring[i];float a=t-r.z;if(a>0.&&a<2.){vec2 e=q-r.xy;float l=length(e)+.001,f=l-a*2.6;float h=exp(-f*f*2.2)*r.w*(1.-a*.5);g+=e/l*sin(f*7.)*h*.95;crest+=max(0.,sin(f*7.+1.2))*h;}}
   vec2 s=gl_FragCoord.xy/res+g*vec2(.011,.026)*min(1.,9./d+.12);
   g*=1.+stir*3.;s+=g*vec2(.011,.026)*stir*2.;vec4 c=look(s);vec3 below=mix(clouds(normalize(v+vec3(g.x,0.,g.y)*.06),oldSky(-v.y+g.y*.08),t),(c.rgb/max(c.a,.01))*(c.rgb/max(c.a,.01)),c.a);
   float graze=pow(1.-abs(v.y),3.);vec3 bed=vec3(.055,.060,.070)*(.8+.4*grain);
   // her own car stands in it too: a dark, soft shape right under it
   vec2 e=q-car.xy;e=vec2(e.x*car.w-e.y*car.z,e.x*car.z+e.y*car.w);float under=1.-smoothstep(.55,1.25,length(e/vec2(1.25,2.5)));
-  vec3 col=mix(bed+below*.62,below*1.06,graze);col*=1.-.75*under;
-  float rim=smoothstep(.487,.512,m)*(1.-smoothstep(.515,.545,m));col=mix(col,vec3(.93,.95,.96),rim*.16);col+=max(0.,g.x+g.y)*vec3(.35,.33,.28)*.35;
-  float a=max(w,wet*.44);col=mix(vec3(.030,.036,.048),col,w/max(a,.001)*1.);
+  vec3 col=mix(bed+below*.55,below*.90,graze);col*=1.-.75*under;col+=crest*vec3(.16,.18,.20);
+  // its edge: the wet asphalt round it is nearly black, the water swells a little there, dark first and then a thin light line
+  float px=max(fwidth(m),1e-4),u=(m-.5)/px,in_=smoothstep(-.7,.7,u);col*=1.-.42*(1.-smoothstep(.5,.59,m))*in_;float rim=exp(-(u-1.5)*(u-1.5)*.7)*(1.-smoothstep(.02,.09,px));col=mix(col,vec3(.93,.95,.96),rim*.6*(1.-flood));col+=max(0.,g.x+g.y)*vec3(.35,.33,.28)*.35;
+  float a=max(w,wet*.60);col=mix(vec3(.030,.036,.048),col,w/max(a,.001)*1.);
   gl_FragColor=vec4(col,a*smoothstep(0.,.02,m));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -75,7 +79,7 @@ function sheets({ COLS = 72, ROWS = 7, LIFE = 2.1, G = 6.4, whole = 1 } = {}) {
   // whole at first, then holes, then drops
   vec2 e=q*vec2(1.5,1.7)-vec2(0.,age*.8);float n=n2(e)*.45+n2(e*2.6+3.)*.33+n2(e*6.5+7.)*.22,cut=mix(.02,.80,pow(o,${whole.toFixed(1)}))+.22*smoothstep(.75,1.,q.y/(hard*.55)),a=smoothstep(cut,cut+.035,n);if(a<.02)discard;
   vec2 b=vec2(n2(e*2.6+3.1)-n2(e*2.6+2.9),n2(e*2.6+vec2(3.,3.1))-n2(e*2.6+vec2(3.,2.9)));vec2 s=gl_FragCoord.xy/res;vec4 c=look(s+b*.017);float there=smoothstep(.2,.8,c.a);vec3 k=mix(vec3(.86,.90,.92),(c.rgb/max(c.a,.01))*(c.rgb/max(c.a,.01))*1.3,there);
-  float edge=1.-smoothstep(cut+.01,cut+.07,n);k=mix(k,vec3(.96,.98,1.),edge*.7);gl_FragColor=vec4(k,a*mix(mix(.07,.95,there),.85,edge)*(1.-.4*o*o)*smoothstep(2.6,5.2,dist));
+  float edge=1.-smoothstep(cut+.01,cut+.07,n);k=mix(k,vec3(.96,.98,1.),edge*.55);gl_FragColor=vec4(k,a*mix(mix(.18,.95,there),.66,edge)*(1.-.4*o*o)*smoothstep(2.6,5.2,dist));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });

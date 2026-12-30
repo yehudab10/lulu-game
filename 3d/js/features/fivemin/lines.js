@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"], bunim: ["BUNIM", "#8fb4dc"], tape: ["A WINDOW", "#ffd27a"] };
+export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BENCH LADY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"], bunim: ["BUNIM", "#8fb4dc"], tape: ["A WINDOW", "#ffd27a"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -343,7 +343,6 @@ export const SAY = {
     brownone: ["bubby", "There was a brown one."],
     weresix: ["mirel", "There were six."],
     gotthin: ["bubby", "You got thin."],
-    knoweachother: ["lulu", "You two know each other?"],
     everybodythin: ["bubby", "Everybody got thin. Look at them."],
     notthin: ["mirel", "I'm not thin. It's the sweater."],
     takecandy: ["bubby", "Take a candy. They're from a wedding."],
@@ -366,14 +365,13 @@ export const SAY = {
     youleaving: ["lulu", "Are you leaving? You're LEAVING?"],
     itfits: ["lulu", "It FITS!"],
     // 3.3 gold
-    noway: ["lulu", "No way."],
     notsheets: ["sheets", "Not through the sheets! …Fine. Through the sheets."],
     yourdoor: ["lulu", "Hey! Your door! HEY!"],
     // 3.4 after it
     takingit: ["man", "You're going? I'm taking it! I'm TAKING it!"],
     withcar: ["getz", "You! You have a car? Come, come, come!"],
     // 3.5 Getz
-    thedoor: ["getz", "The door! It opens! I fixed it, and it opens!"],
+    thedoor: ["getz", "That door! I fixed it this morning!"],
     chocolate: ["lulu", "It's chocolate."],
     whatelse: ["getz", "What else should it be? It's a sweet table!"],
     fourhundred: ["getz", "I have a wedding. I have four hundred people sitting there."],
@@ -405,7 +403,7 @@ export const SAY = {
     nobodydances: ["aunt", "Nobody's dancing! You, with the cake. Do something."],
     badknee: ["knee", "Me? I have a knee."],
     allrightone: ["knee", "All right. One."],
-    leftbench: ["bubby", "I left the bench. I never leave the bench."],
+    leftbench: ["bubby", "I left the bench."],
     moreofthis: ["bubby", "Is there more of this?"],
     whoseside: ["aunt", "Are you the bride's side or the groom's?"],
     thedriver: ["mirel", "The driver's."],
@@ -476,7 +474,7 @@ export const SAY = {
     droveby: ["mirel", "You drove by before."],
     didntsee: ["lulu", "I didn't see you."],
     iwaved: ["mirel", "I waved."],
-    usedtothink: ["mirel", "I used to think about it a lot. How does a person do that?"],
+    usedtothink: ["mirel", "I used to think, how does a person just leave?"],
     nicegirl: ["mirel", "And you're a nice girl."],
     theysaidfive: ["mirel", "They said five minutes, too."],
     sitfront: ["lulu", "You can sit in front."],
