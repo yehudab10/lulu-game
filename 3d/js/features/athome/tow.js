@@ -14,9 +14,8 @@ import { promptAt } from "../fivemin/night.js";
 import * as thumbs from "../fivemin/thumbs.js";
 import { waits } from "../fivemin/waits.js";
 import { Runner } from "../fivemin/footrun.js";
-import { hideTagged } from "../town/kit.js";
+import { Evening } from "./evetown.js";
 import { nearCarsMesh, setShapeAt, SHAPES } from "../town/carshape.js";
-import { wx, wz, wH } from "../town/plan.js";
 import { column, Over, CO, Way, WAY, STREET } from "./towline.js";
 import { build, truckParts, hookParts, doors, glows, HINGE, BAR } from "./towtruck.js";
 import { Her } from "./towher.js";
@@ -33,10 +32,8 @@ const PAINT = ["#A9B2B8", "#8C3A34", "#3F5674", "#D5CFC0", "#4F6A50", "#B0966A",
 const EYE = [-226.6, 9.6, 190.5];
 /** The curb under her window, the town's own meters: the two rows, where their tail is, and the lens in the window */
 export const CURB = { rows: [-235.9, -231.2], tail: EYE[2] - 0.5, eye: EYE, look: [-233.7, 0.6, EYE[2] - 19.5], drop: 0.13, up: 0.55 };
-/** How much brighter */
-export const EVE = { hemi: 1.75, sun: 1.35 };
 let N = null; export const now = () => N;
-const D = () => ctx.town.debug, Q = () => new URLSearchParams(location.search);
+const Q = () => new URLSearchParams(location.search);
 export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_minivan"]), FOLK.ready("lulu", "signman", "kaminer", "adler", "bathrobe", "homeThings"), readyCrowd(), clothes({ ...fromSave(), hair: "avigail" }), void fetches()]);
 
 /** A convertible, its top down: the sedan's measures, in the car's own meters */
@@ -56,9 +53,7 @@ function openVan(col) {
 }
 class Tow {
     constructor(W, o) {
-        const a = ctx.atmos.debug; a.time(0.531); a.weather("clear", 1); a.settle(); W.night = true; const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
-        const T = this.town = D().S.T, low = this.low = gfx.tier === "low"; if (ctx.traffic) { ctx.traffic.config.enabled = false; ctx.traffic.clear(); } T.coinMesh.visible = false; for (const c of T.coins) c.taken = true; if (ctx.foot) ctx.foot.stay = true; ctx.atmos.headlights(0); ctx.car.showDriver(false);
-        this.gone = []; for (const pc of T.pcars || []) if (!pc.gone && !pc.live && pc.x < -222) { pc.gone = true; hideTagged(pc.tag, true); for (const c of pc.cols) c.off = true; this.gone.push(pc); }
+        this.eve = new Evening(W); const T = this.town = this.eve.town, low = this.low = gfx.tier === "low";
         this.trash = []; const own = this.own = x => (this.trash.push(x), x), root = this.root = new THREE.Group(); root.name = "smTow"; T.root.add(root); this.Z = waits(); this.t = 0; this.phase = ""; this.o = o; this.lift = 1; this.drop = 1; this.roll = 0; this.flash = []; this.n = 0; this.pend = { jump: false, lane: 0 }; this.stop = 1; this.soft = soft();          // (soft: the light goes round at half the speed, doesn't flare, and nothing blinks)
         const mat = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.05 })), many = (g, n, m = mat) => { const i = new THREE.InstancedMesh(own(g), m, n); i.frustumCulled = false; i.receiveShadow = i.castShadow = !low; i.count = 0; root.add(i); return i; };
         this.cap = low ? 26 : 41; this.trucks = many(build(truckParts()), this.cap); this.hooks = many(build(hookParts()), this.cap); const d = doors(own); this.names = many(d.geometry, this.cap, d.material); this.cars = nearCarsMesh(this.cap, false, { solid: true }); this.cars.frustumCulled = false; this.cars.receiveShadow = this.cars.castShadow = !low; root.add(this.cars);
@@ -101,9 +96,8 @@ class Tow {
         { const S = this.O ? this.O.r.w + this.roll : 0, p = this.way.at(S, 0, this.pt), run = this.phase === "run", w = STREET.wash; this.lookers.C.obj.visible = this.lookers.plates.visible = run; if (run) this.lookers.tick(dt, S, p.x, p.z); this.wash.obj.visible = run && S > w[0] - 150 && S < w[0] + 26; if (this.wash.obj.visible) this.wash.tick(dt); const d = Math.max(w[0] - S, S - w[0] - w[1], 0); this.snd.round(this.phase === "hooks" ? 0.5 : this.phase === "van" ? 0.55 : 1, run ? 1 / (1 + d * d * 0.02) * (d < 60) : 0, run ? this.lookers.near : 0); }
         if (this.live) this.live(dt); if (this.take) { const P = input.pressed || {}; if (P.interact || P.confirm) { P.interact = P.confirm = false; take(); } else promptAt(glyph("interact"), this.take, ctx.camera, 44); } ctx.car.obj.visible = false; if (ctx.car.model) ctx.car.model.visible = false; A.updateEngine(0, 0, 0, 0, false, false);
     }
-    /** (the town looks after what's near her car: it goes along, unseen) */
-    car(p) { const c = ctx.car; c.place(wx(p.x, p.z), wz(p.x, p.z), wH(p.h)); c.vx = c.vz = c.vF = 0; c.obj.visible = false; if (c.model) c.model.visible = false; }          // (no model: no shadow under it either, core/gfx.js)
-    quiet() { const L = D().LIFE; if (L) { for (const b of L.bikes || []) b.obj.visible = false; for (const p of L.people || []) p.p.obj.visible = false; } if (ctx.traffic && ctx.traffic.cars.length) ctx.traffic.clear(); }
+    car(p) { this.eve.car(p); }
+    quiet() { this.eve.quiet(); }
     look(dt, cam) {
         const wide = innerWidth > innerHeight; if (this.phase === "run" && this.O) this.her.lens(dt, this.O.r, cam, wide, !!this.O.hold && this.O.hold.kind === "wash"); else if (this.shot) this.shot(cam, wide, dt); this.root.getWorldQuaternion(this.face).invert().multiply(cam.quaternion); this.sweep.trees(lerp(wide ? 0.44 : 0.72, 0.42, this.phase === "run" ? this.her.rise : 0)); this.draw(dt);
         this.her.v.copy(cam.position); this.root.worldToLocal(this.her.v); this.key.position.copy(this.her.v); this.key.position.y += 0.4; if (this.phase === "run" && this.O) { const r = this.O.r, a = this.way.at(r.w + this.roll - 2.4, r.x, {}); this.key.position.set(a.x, r.y + 2.7, a.z); } if (this.keyAt) this.key.position.set(...this.keyAt); this.key.intensity = this.phase === "run" ? 4.2 : this.fill || 0;
@@ -132,14 +126,10 @@ class Tow {
         cars.count = n; trucks.count = names.count = k; hooks.count = h; this.bed.count = b; this.hole.count = o; this.branch.count = l; this.sun.count = u; for (const m of [this.sun, cars, trucks, names, hooks, this.bed, this.hole, this.branch]) m.instanceMatrix.needsUpdate = true; cars.instanceColor.needsUpdate = cars.geometry.attributes.ishape.needsUpdate = true; glow.done(); this.air.done();
     }
     free() {
-        this.off(); fingerPlay(false); this.snd.stop(); this.sweep.free(); this.lookers.dispose(); for (const { p } of this.neighbors || []) p.free ? p.free() : p.own && p.own.dispose(); this.her.L.free(); if (this.driver && this.driver.own) this.driver.own.dispose(); if (this.sheet) this.sheet.remove(); for (const x of this.trash) x.dispose(); const g = this.cars.geometry; for (const k of Object.keys(g.attributes)) if (k !== "ishape") g.deleteAttribute(k); g.dispose(); this.root.removeFromParent(); for (const pc of this.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; this.town.coinMesh.visible = true; ctx.car.obj.visible = true; if (ctx.car.model) ctx.car.model.visible = true; ctx.car.showDriver(true); HUD.prompt("");
+        this.off(); fingerPlay(false); this.snd.stop(); this.sweep.free(); this.lookers.dispose(); for (const { p } of this.neighbors || []) p.free ? p.free() : p.own && p.own.dispose(); this.her.L.free(); if (this.driver && this.driver.own) this.driver.own.dispose(); if (this.sheet) this.sheet.remove(); for (const x of this.trash) x.dispose(); const g = this.cars.geometry; for (const k of Object.keys(g.attributes)) if (k !== "ishape") g.deleteAttribute(k); g.dispose(); this.root.removeFromParent(); this.eve.free(); HUD.prompt("");
     }
 }
 hook("prerender", (dt, cam) => { if (N && ctx.state === "playing") N.look(ctx.paused ? 0 : dt, cam || ctx.camera); }, 50);
-/** A blue evening one can see in: brighter than the town's own at that hour, and no moon in front of her nose (after the sky has had its say, atmos: 60) */
-hook("prerender", () => { if (!N || ctx.state !== "playing") return; const L = ctx.lights, u = N.moon || (N.moon = moon()); L.hemi.intensity *= EVE.hemi; L.sun.intensity *= EVE.sun; u.value = 0; }, 70);
-function moon() { let u = null; ctx.scene.traverse(o => { const q = o.material && o.material.uniforms; if (q && q.uMoon) u = q.uMoon; }); return u || { value: 0 }; }
-
 // ── what happens ──
 const wait = s => N.Z.wait(s), when = (f, m) => N.Z.when(f, m), over = (s, f) => N.Z.over(s, f);
 /** A lens that stands: [x, y, z] → [x, y, z], how wide; upright, lying down */
