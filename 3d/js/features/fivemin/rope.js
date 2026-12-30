@@ -23,6 +23,7 @@ import * as B from "./props.js";
 import { faces } from "./guard.js";
 import { cord } from "./cord.js";
 import { makePlace, DEEP, ROPE } from "./ropeset.js";
+import { facts } from "./state.js";
 import { RING } from "./waterpath.js";
 import { towed } from "./ringcars.js";
 import * as FIRST from "./promise.js";
@@ -152,7 +153,7 @@ async function play(n, from) {
     n.phase = "car"; n.P.far(true); n.beam.goes = n.beam.dark = true; n.beam.k = 1; n.beam.on = 0; n.opens = false; n.open = 0; for (const p of n.held) p.f.obj.visible = false; inside(n); cut("window"); await wait(6.5);
     const m = W.mirel; m.sip = false; n.opens = true; await wait(0.8); put(m, -0.9, ROPE.door + 0.4, 0); m.f.hand2 = null; lit(m); n.lamp.visible = true; n.opens = false; void walkTo(m, [{ x: -0.35, z: -150, y: 0 }], 1.6); cut("small"); await wait(4.6);
     for (const p of n.five) p.f.obj.visible = false; put(m, -0.60, -6.3, 0); void walkTo(m, [{ x: -0.55, z: -4.2, y: 0 }, { x: -0.05, z: -3.06, y: 0, h: 0 }], 0.70); cut("comes"); await when(() => !m.path.length, 14); await wait(0.5); m.carry = null; m.f.hand2 = null; hang(); n.M.play("hook", { vol: 0.5 }); await wait(1.1); void walkTo(m, [{ x: -1.35, z: -2.4, y: 0 }, { x: -1.32, z: -1.25, y: 0, h: 1.05 }], 0.6); await when(() => !m.path.length, 6); await wait(0.4);
-    m.look = _headOf({ f: n.P.L }); cut("glass"); n.P.L.look(_headOf(m)); await wait(1.4); await says("yousaidfive", m); await wait(0.7); cut("lulu"); await wait(0.5); n.lt = true; await talk.say("iknowisaid"); await wait(1.2); beside(m); n.M.play("door-shut", { vol: 0.7 }); cut("both"); await wait(3.4); await fade(1, 1.6); if (n.empty) n.empty(); n.log.push("over"); n.over = true;
+    m.look = _headOf({ f: n.P.L }); cut("glass"); n.P.L.look(_headOf(m)); await wait(1.4); await says("yousaidfive", m); await wait(0.7); cut("lulu"); await wait(0.5); n.lt = true; await talk.say("iknowisaid"); await wait(1.2); beside(m); n.M.play("door-shut", { vol: 0.7 }); cut("both"); await wait(2.4); await timer(n); await wait(1.0); await fade(1, 1.6); if (n.empty) n.empty(); n.log.push("over"); n.over = true;
 }
 const _car = new V(0, 1.0, -2), _feet = new V(-1.0, 0.1, -199.9), _headOf = p => p.f.B.head;
 function order(keys) { N.five = keys.map(k => N.who[k]); N.five.forEach((p, i) => { p.slot = i; p.side = SIDE[i]; }); }
@@ -169,7 +170,9 @@ function ties(p) { const k = KNOT, t = N.t - p.tie, d = N.P.deep, pull = t < 2.1
 /** In the front. */
 function beside(m) { m.look = null; m.path = []; m.turn = undefined; m.f.pose("sit", 0); m.sits = true; N.P.L.obj.updateWorldMatrix(true, false); _a.setFromMatrixPosition(N.P.L.obj.matrixWorld); Object.assign(m, { x: -_a.x, y: _a.y + N.P.deep + 0.15, z: _a.z, h: PI }); N.P.L.look(null); }
 /** What promise.js and over.js play with. */
-export const kit = { when, wait, says, cut, put, walkTo, inBus, lit, headOf: p => p.f.B.head, own: g => g.traverse(o => { if (o.isMesh) N.P.set.own(o.geometry, o.material); }), sits(m) { m.path = []; m.turn = undefined; m.f.pose("sit", 0); m.sits = true; } };
+/** Five minutes are over: Getz's timer, in her handbag (if she took it along in chapter 3 and wound it up in 6.2). */
+async function timer(n) { if (!/with|back/.test(facts().came || "")) return; n.M.play("timer-ring", { vol: 0.45 }); await wait(0.9); n.M.play("handbag", { vol: 0.3 }); }
+export const kit = { timer: () => timer(N), when, wait, says, cut, put, walkTo, inBus, lit, headOf: p => p.f.B.head, own: g => g.traverse(o => { if (o.isMesh) N.P.set.own(o.geometry, o.material); }), sits(m) { m.path = []; m.turn = undefined; m.f.pose("sit", 0); m.sits = true; } };
 function hang() { N.lamp.position.set(0.0, 0.50 - N.P.deep, -2.20); }
 
 // ───────────── once a frame ─────────────

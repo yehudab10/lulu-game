@@ -53,7 +53,7 @@ function flash(N) { const g = new THREE.Group(), m = B.M("#23262c", { metalness:
 
 /** 6.5 → "lulu" (she has driven on) or "them" (the engine's off, or somebody gets up) */
 export async function turnoff(N) {
-    const { P } = N, W = N.who, M = W.malka, D = N.drive = { v: 8, x: 0, z: 22, turn: 0, free: false, idle: 0 }; N.phase = "hump"; N.key = true; N.lt = true; P.level(-DRIVE.dry); P.at(0, D.z); P.busLamp.userData.k = 1.5; N.ears = "car"; let line = 1;
+    const { P } = N, W = N.who, M = W.malka, D = N.drive = { v: 8, x: 0, z: 22, turn: 0, free: false, idle: 0 }; N.phase = "hump"; N.key = true; N.lt = true; P.level(-DRIVE.dry); P.at(0, D.z); P.busLamp.userData.k = 4; N.ears = "car"; let line = 1;
     const torch = flash(N), eyes = K.headOf({ f: P.L }); seats(N, eyes); M.f.wear({ pad: false, pen: false });
     N.each = (dt, hand) => {
         if (!D.free) { const d = P.me.z; D.v = Math.min(D.v, Math.sqrt(Math.max(0, d) * 2 * 2.3)); if (d < 0.02) D.v = 0; P.at(0, Math.max(0, d - D.v * dt)); A.updateEngine(D.v, 0, 0, 0, false, true); }
@@ -65,7 +65,7 @@ export async function turnoff(N) {
     K.put(M, -2.6, -5.0, PI / 2); M.look = eyes; void K.walkTo(M, [{ x: -0.35, z: -4.9, y: 0, h: 0 }], 1.15); K.cut("signal"); await K.when(() => P.me.z <= 0.05 && !M.path.length, 9); await K.wait(0.5); N.told = true; void K.walkTo(M, [{ x: -1.55, z: -3.3, y: 0 }, { x: -1.34, z: -1.22, y: 0, h: 0.95 }], 1.25); await K.when(() => !M.path.length && M.turn === undefined, 6);
     N.lookL = K.headOf(M); K.cut("malka"); await K.wait(0.5); await K.says("undersoon", M); await K.wait(0.5); await K.says("towerstood", M); await K.wait(0.3); K.cut("road"); await K.wait(0.9); N.fades = true; await K.says("tillwind", M); await K.wait(1.0);
     // eight faces. A window goes down
-    P.busLamp.userData.k = 3.4; K.cut("eight"); N.log.push("eight"); await K.wait(3.6); N.sash = true; N.M.play("window", { vol: 0.7 }); await K.wait(1.0); N.lookL = null; K.cut("good"); W.bubbe.f.feel("worried"); await K.wait(0.6); await K.says("gooddriver6", W.bubbe); await K.wait(1.1);
+    P.busLamp.userData.k = 8; K.cut("eight"); N.log.push("eight"); await K.wait(3.6); N.sash = true; N.M.play("window", { vol: 0.7 }); await K.wait(1.0); N.lookL = null; K.cut("good"); W.bubbe.f.feel("worried"); await K.wait(0.6); await K.says("gooddriver6", W.bubbe); await K.wait(1.1);
     M.look = null; void K.walkTo(M, [{ x: -2.35, z: -2.2, y: 0 }, { x: -2.75, z: -4.4, y: 0, h: 0.9 }], 1.1); K.cut("choose"); await K.wait(0.8); M.look = eyes; D.free = true; N.phase = "choose"; N.log.push("choose");
     const drove = await K.when(() => P.me.z < DRIVE.gone || N.off_, 1e9).then(() => !N.off_); D.free = false; facts().went = drove ? "lulu" : "them"; N.log.push(facts().went); torch.visible = false; return facts().went;
 }
@@ -144,7 +144,7 @@ export async function across(N, from) {
     W.bubbe.carry = null; W.bubbe.f.hand = W.bubbe.f.hand2 = null; const r = row(N); P.busLamp.userData.k = 0; N.M.play("lamp-off", { vol: 0.35 }); K.cut("feet6"); N.log.push("feet"); drips(N, r); await K.wait(5.0); N.drip = null;
     // the cake, out through the window, onto her lap
     const L = W.leibish; L.sits = false; L.f.pose("stand", 0); K.inBus(L, 0.84, 1.35); W.bubbe.f.obj.visible = false; L.h = PI / 2 + ROPE.bus[2]; L.look = K.headOf(M); M.look = L.box.position; P.busLamp.userData.k = 0.5; L.f.obj.visible = true; L.box.visible = true; hands(N, L, M); K.cut("cake6"); await K.when(() => N.given > 1, 6); await K.wait(0.7); M.look = null; K.cut("pair"); await K.wait(1.6);
-    if (/with|back/.test(facts().came || "")) { N.M.play("timer-ring", { vol: 0.45 }); await K.wait(0.9); N.M.play("handbag", { vol: 0.3 }); await K.wait(1.0); } await fade(1, 1.6); N.log.push("over"); N.over = true; if (N.empty) N.empty();
+    await K.timer(); await K.wait(1.0); await fade(1, 1.6); N.log.push("over"); N.over = true; if (N.empty) N.empty();
 }
 /** The door's open, and she's in it, with her coat on. */
 function mirelOut(N) { const M = N.who.mirel; K.put(M, -0.98, -201.25, 0, 0.12); M.f.soaked(false); M.f.pose("stand", 0); N.opens = true; N.open = 1; M.look = K.headOf({ f: N.P.L }); }
