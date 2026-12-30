@@ -7,6 +7,7 @@ module.exports = `(async () => { if (window.__thumb) return; const D = "/3d/js/f
   (function loop() {
     requestAnimationFrame(loop); if (!Z.on) return; const [a, b, c, r, u, h, m] = ["trail", "east", "ride", "write", "above", "hold", "them"].map(k => M[k].now()), n = a || b || c || r || u || h || m; if (n !== last) { thumb(0, 0); lift(); last = n; Z.k = 0; Z.ph = ""; } if (!n || __lulu3d.ctx.paused || n.t < 0.3) return; Z.f++;
     if (a || b) { const jam = n.push && n.push.near && n.push.jam; if (jam ? n.t - (Z.kicked ?? -9) > 2.6 && jam.t > 1.4 && (Z.kicked = n.t) : n.asks || n.up) press();
+      if (n.phase === "walk" && n.t - (Z.at ?? -9) > 4) { Z.at = n.t; (Z.way = Z.way || []).push([n.t, n.w.x, n.w.z, n.w.cy, n.picked, n.w.v, n.pose.x, n.pose.z].map(v => +(+v).toFixed(1)).join(" ") + " " + (n.stood ?? "-") + (n.coming ? " comes" : "") + (n.w.way ? " way" : "")); }
       if (n.phase === "walk") { const p = n.w, q = n.lie.find(q => !q.got), g = q ? [q.u, q.v] : [84.5, 152], dx = g[0] - p.x, dz = g[1] - p.z, d = Math.hypot(dx, dz) || 1, s = Math.sin(p.cy), k = Math.cos(p.cy); thumb(-(dx * k - dz * s) / d, -(dx * s + dz * k) / d); } else thumb(0, n.phase === "push" ? -1 : 0); return; }
     if (c) { if (c.asks) press(); thumb(c.phase !== "go" && c.phase !== "roll" ? 0 : c.s < 30 ? 1 : Math.sin(c.s / 9) > 0 ? -0.8 : 0.8, 0); return; }
     if (r) { // three strokes, the way somebody writes; then the thumb stays off until she asks
