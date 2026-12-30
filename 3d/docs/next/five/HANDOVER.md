@@ -19,11 +19,11 @@
 
 ## What's live
 
-Season 1, "Back in Five Minutes", chapters 1 to 5 (chapter 5 since 2026-12-30, dbac4c0fe, played live upright: 5.1, 5.5, 5.8, no errors): https://lulu.boats/3d/storymode.html?storymode=1 (hidden; no button on the title yet). Two scenes by themselves: `&try=write`, `&try=run`. The owner was given both links and asked how they feel; no answer yet. Last landing: 4d5374c12 (every ✋ has a visible button on small phones), checked live in chapter 3; the two places in chapter 4 only by the tests.
+**All of season 1**, "Back in Five Minutes", chapters 1 to 6 (chapter 6 since 2026-12-30, d8f678e08; its beginning and its end played live upright, no errors): https://lulu.boats/3d/storymode.html?storymode=1 (hidden; no button on the title yet). Two scenes by themselves: `&try=write`, `&try=run`. The owner was given the links and asked how they feel; no answer yet. Nobody has LISTENED to the voices of chapter 6, only measured them; the lines that are unsure stand in `takes/chapter6` notes on ci/five-voices (weakest: `yesworth`, `whohasbunim`).
 
 ## How it hangs together
 
-- Feature `3d/js/features/fivemin/`. `switch.js` SWITCH = false, opened by `?storymode=1`. `OPEN` in `index.js` = number of chapters live (now 5). `ch<n>.js` are loaded lazily. For trying: `ctx.five.open = 6; ctx.five.begin(6); ctx.five.play("<beat>")`.
+- Feature `3d/js/features/fivemin/`. `switch.js` SWITCH = false, opened by `?storymode=1`. `OPEN` in `index.js` = number of chapters live (now 6). `ch<n>.js` are loaded lazily. For trying: `ctx.five.open = 6; ctx.five.begin(6); ctx.five.play("<beat>")`.
 - Its own save (`lulu3dSave:storymode`), one purse with the regular game (`door.js`). Only `door.js` and `switch.js` may be imported by the regular game. Not in the iPhone app (test `storyapp`).
 - Its own pack, `3d/play/story/`; `?src=1` loads the source.
 - Voices: `3d/assets/fivemin/voice/<key>.mp3`, played only while the line's text is unchanged. Raw takes and tools: `ci/five-voices`. **Never delete `ci/five-voices` or `ci/story-sound`.**
@@ -78,21 +78,16 @@ Found on the way, worth knowing:
 | Voices | `ci/five-voices-six` e99ca2011 | 6.2, 6.5, 6.6: ready, run 52767572423 all green. To be merged into ci/five-six. Next: 6.7 (14 lines), the bagel (3 lines; the man needs a new voice: elderly, polite, not a bit surprised, like someone on a train platform), then 6.8 to 6.10. How to record: `3d/docs/story/sound/make/README.md` on ci/five-voices 14a32d7ef |
 | Sounds | `ci/five-six-sound` 2c7cb4cc3 | 6.3: rendered, not in the scenes, credits rows missing. 6.7: only the wish list. Everything in `sound/WHERE.md` there. Before the DING and the clock it should be really quiet for a second |
 
-**Joining chapter 6:** onto ci/five-six come ci/five-water, ci/five-door, ci/people-two, ci/five-voices-six, ci/five-six-sound. `sound.js` from ci/five-six, `ringcars.js` by hand; beats into `ALL` and `CH6.beats` in `ch6.js`, their order is checked in `fivehump7.js`. With chapter 5, `voices.js`, `spoken.js`, `fivevoice.js` conflict: keep both blocks, 5 first. Bake `fivemin.blend` again.
-
-**Joined:** all of chapter 6 with chapter 5, the figures and the voices so far is `ci/five-join` (worktree `/home/user/w/join`, the coordinator's). Helpers go on in their own branches, small commits, and it's merged from there. Cut in 6.8–6.10: "Four o'clock, up the block…" and "It's on the stove. It's hot."
-
-**New tests for the whole chapter** (coordinator): `fivewhole61/62/63` (every seam, both roads, to the first page) and `fivemem7/8` (nothing stays behind). **All of chapter 6 is accepted by the coordinator** (6.8 to 6.10 on 12-30) and joined on `ci/five-join`. **Before landing:** voices for 6.1, 6.4, 6.8–6.10 (then empty `YET` in `fivevoice.js`), all `five*` files + core, platform, storyapp, skip, ux on the final commit, `OPEN = 6` (set in the join).
-GitHub's nightly run on main began at 16:20 UTC on 12-30 and held all machines for hours: test here in the slots meanwhile, never cancel that run.
+**Chapter 6 has landed** (squashed, without the plans and the raw takes). `ci/five-join` (worktree `/home/user/w/join`, the coordinator's) contains main AND the plans: helpers merge that one, never main alone.
+**A check that found two things in chapter 1** (12-30): `five/reach.js` now also asks whether what a hand is for STAYS in the picture, and goes round `fivehome3` (nobody plays), too. The telephone that rings (fixed, live) and the car door after the straps (fixed on ci/five-join, not live yet) were outside the picture upright. All tests that use it run with it on GitHub: see the coordinator's log. Runs in which nobody plays mostly don't go through it yet.
 
 ### Season 2
-- **Chapter 1** (`ci/home-rooms` e884392b0): the apartment, the furnishing and the gray hook are accepted. Now her wall, the street and the rest by `key.md`; the helper reports after 1.7 + 1.8. Take `scripts/athome/` out before landing. Landing it changes apartments in the live game, too (kitchen on the side wall; furniture stays where it was pushed; tested with old saves: `oldflat`).
-- Landed on the way (6735a7c09, 2026-12-30): the golden toilet out of the kitchen doorway, the three lines about Zaidy, the smear in 5.8, the FEATURES + ARCHITECTURE entries.
-- **People** (`ci/people-two`): all figures of chapter 1 finished. Triangles down on `ci/table`, to be merged over. Now Platz: first the still figure and three expressions.
-- **The kitchen drawings** (`ci/table` af2ef1b5a): accepted by two readers who knew nothing; what to watch when it's built stands at the end of `../home/board.md`.
-- **The run, cars as one, the sliding street** (`ci/home-run` 90321146b, `scripts/homerun/`): the gray trials are accepted (strips seen). Decided: touch = jump, a push sideways = the other row; the tow column stands still; the pen ends after three or four strokes and a second row waits for the first; the curb is only a beat inside the drive (the gap opens where she slows down); the street has 8 boxes, the look back turns, calm = a cut. **Open: nobody has played them on a phone.** Now the real run of chapter 2 (2.4) is being built there.
-- **Chapter 1 is shared out:** 1.1 + 1.2 on `ci/home-lamp`, 1.3 + 1.4 on `ci/home-lobby`, 1.5 to 1.12 on `ci/home-rooms`. The coordinator joins them.
-- **Two live bugs** on `ci/five-leaves`: the leaves in 5.4 float above the heads; `overcars.js`' jump can overshoot into the next gap.
+- **Chapter 1, by scenes.** 1.1 + 1.2 finished but for the voices (`ci/home-lamp` 79280cef5, tests homelamp, homepaper). 1.3 + 1.4 accepted with six notes (`ci/home-lobby` cdb41045a; sounds, reach, tests to come). 1.5 to 1.8 accepted (`ci/home-rooms` 94552926f, test homecouch); 1.9 to 1.12 play from end to end, report expected. The coordinator joins them: all three branches touch `athome/index.js`, `athome/lines.js`, `storymode.html` (each adds at the end). Take `scripts/athome/` out before landing. Landing it changes apartments in the live game, too (kitchen on the side wall; furniture stays where it was pushed; tested with old saves: `oldflat`). `give()` needs the relay: the coordinator asks the owner / deploys, a builder never does.
+- **Chapter 2.** 2.4 on `ci/home-run`: first playable version accepted; now the column ROLLS (decision of 12-30), plus car wash, sunroof, mattress, the bend, the hooks, the tune. 2.1 + 2.2 (then 2.3) begin on `ci/home-table`. The eight guests and their actions on `ci/people-two` (table picture accepted in both formats, 75125cfab).
+- **Platz**: figure, car, forty-second sandwich accepted; two readers who knew nothing: "odd in a likeable way", "super neat and fussy … not really mean".
+- **Voices for season 2** on `ci/home-voices`: first the ten new voices with reserves, then chapter 1's accepted scenes.
+- **The gray trials** (`ci/home-run`, `scripts/homerun/`): cars as one, the pen (three or four strokes, a second row waits), the sliding street (8 boxes, the look back turns, calm = a cut) accepted from strips. **Open: nobody has played them on a phone.**
+- **The kitchen drawings** (`ci/table`): accepted by two readers; what to watch stands at the end of `../home/board.md`.
 - Then on by `../home/build-order.md`.
 
 ### Small things, for later
