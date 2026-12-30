@@ -15,6 +15,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as PP from "./people.js";
 import { readyMarisol, marisol } from "./marisol.js";
 import { ownChair, trumpet } from "./homethings.js";
+import { FEUDS, FURTHER, feud, feudPoses } from "./feuds.js";
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = clamp(k), k * k * (3 - 2 * k)), lerp = (a, b, k) => a + (b - a) * k, sin = Math.sin, cos = Math.cos, PI = Math.PI, near = (to, from) => Math.atan2(sin(to - from), cos(to - from));
 export const GUESTS = ["bubbe", "zaidy", "adler", "six", "marisol", "robe", "kaminer", "ima"];
 /** more: "dina", "lulu" */
@@ -123,6 +124,7 @@ function poses(name, p) {
         // at the window: her nose nearly on it, a hand on the sill
         window: { ...up, hips: [0, -0.01, 0.03], spine: [(up.spine[0] || 0) + 0.10, 0, 0], chest: [(up.chest[0] || 0) + 0.10, 0, 0], live(S, t, p) { arms(S, t, p); if (!H.full && p.arms !== "both") S[oh] = { h: [-pg * (w + 0.02), Math.min(arm.y - 0.10, 1.02), 0.30], e: [-pg, -0.5, -0.4], f: [0.25 * pg, 0.35, 0.90], p: [0, -0.90, 0.40], g: 0.12, th: 0.1 }; } },
     };
+    Object.assign(P, feudPoses(name, p, { base, down, EDGE, theirs, w, arm, D }));
     return Object.fromEntries(Object.entries(P).map(([k, v]) => ["g_" + k, v]));
 }
 // ───────────── two of them ─────────────
@@ -143,6 +145,7 @@ const STEPS = {
     tries: { l: [[0, "sit", null, "mate"], [1.0, "softly", "plays", "mate"], [2.95, "sit", "wasntme", null]], loop: [0, 5.4] },
     salts: { l: [[0, "salts", SLY, "soup"], [2.0, "salts", INNOCENT, null]], loop: [0, 6] },
     inspects: { l: [[0, "inspects", "looks", "leg"]] },
+    ...FEUDS,
     shows: { l: [[0, "sit", null, "leg"], [1.6, "sit", "thinks", "mate"], [3.4, "sit", "looks", "leg"]], loop: [1.6, 6] },
 };
 /** how to get a couch upstairs. Six strokes, in a square of 0.2: u to her right, v away from her */
@@ -157,20 +160,21 @@ const FEET = { sit: "up", roar: "roarUp", quiet: "quietUp", eat: "eatUp", tell: 
 /** name: one of GUESTS, or "lulu" (o: what people.js' lulu() takes). robe: the man in the bathrobe, trumpet and all */
 export function guest(name, o) {
     const p = MAKE[name] ? MAKE[name]() : PP[name](o), H = HOW[name], [calm, roar] = MOOD[name]; if (name === "robe") { p.soaked(false); p.takes(trumpet(), 0); } if (name === "marisol") p.has(0); if (name === "bubbe") p.wear({ coat: false }); Object.assign(p, { high: 0.46, side: 1, big: 1, grand: 0, gr: 0, air: 0, arms: null, t: p.t || 0 }); const m0 = mouth(p).sub(p.at0.head); p.mouth = m0.clone().add(p.at0.head); Object.assign(p.def.poses, poses(name, p));
-    let role = null, mate = null, step = -1, held_ = [], plan_ = null, salt = null, asked = null; p.q = p.tl = p.shows = 0; const _s = new V();
+    let role = null, mate = null, step = -1, held_ = [], plan_ = null, salt = null, asked = null, F3 = null, N3 = null; p.q = p.tl = p.shows = 0; const _s = new V();
     /** what the eyes are on, while two of them are at it */
-    const sees = w => { if (w === null || w === undefined) return p.look(null); if (w === "mate") return p.look(mate.p.socket("head")); if (w === "hers") return p.look(mate.p.socket("handL")); if (w === "hands") return p.look(p.socket("handL")); const s = p.side, a = w === "pen" ? (name === "marisol" ? [s * 0.28, TOP, 0.375] : theirs(p, p.mate.side * 0.28, TOP, 0.375)) : w === "soup" ? theirs(p, 0.115, TOP, 0.525) : w === "leg" ? (name === "six" ? [0.33, 0.35, -0.02] : theirs(p, 0.33, 0.35, -0.02)) : [s * 0.1, TOP, 0.43]; p.obj.updateMatrixWorld(); return p.look(p.obj.localToWorld(new V(...a))); };
+    const sees = w => { if (w === null || w === undefined) return p.look(null); if (w === "mate") return p.look(mate.p.socket("head")); if (w === "hers") return p.look(mate.p.socket("handL")); if (w === "hands") return p.look(p.socket("handL")); if (w === "leg" && FEUDS[role]) return p.look(name === "six" ? p.leg : mate.p.leg); if (w === "horn" || w === "bell") return p.look(p.has || mate.p.has || null); const s = p.side, a = w === "pen" ? (name === "marisol" ? [s * 0.28, TOP, 0.375] : theirs(p, p.mate.side * 0.28, TOP, 0.375)) : w === "soup" ? theirs(p, 0.115, TOP, 0.525) : w === "own" ? [0.115, TOP + 0.05, 0.525] : w === "top" ? [s * 0.225, TOP + 0.03, 0.36] : (w === "horn" || w === "bell") ? null : w === "leg" ? (name === "six" ? [0.33, 0.35, -0.02] : theirs(p, 0.33, 0.35, -0.02)) : [s * 0.1, TOP, 0.43]; p.obj.updateMatrixWorld(); return p.look(p.obj.localToWorld(new V(...a))); };
     const beside = () => { const o = mate.obj.position, m = p.obj.position, a = p.obj.rotation.y, x = o.x - m.x, z = o.z - m.z; p.mate = { x: x * cos(a) - z * sin(a), z: x * sin(a) + z * cos(a), ry: mate.obj.rotation.y - a, side: mate.p.side }; };
     /** something of hers that goes from here to there: { m, on: () => where, k } */
     const hold = (key, make, at) => { const o = { key, m: make(), k: 1, from: new V(), on: null }; o.m.position.set(...at); p.obj.add(o.m); held_.push(o); return o; }, sends_ = (o, on, secs) => { o.from.copy(o.m.position); o.k = 0; o.secs = secs; o.on = on; }, prop = k => held_.find(o => o.key === k && !o.over);
-    const ends = () => { if (!role) return; if (role === "fed") p.has(0); for (const o of held_) if (!o.over) { o.over = true; const home = o.key === "mine"; sends_(o, () => home ? _s.set(0, TOP, 0.43) : _s.set(0, 0.50, 0.12), 0.40); } if (salt) salt.visible = false; role = mate = null; p.mate = null; p.only = 0; p.look(null); p.shows = 0; };
+    const ends = () => { if (!role) return; if (role === "fed") p.has(0); for (const o of held_) if (!o.over) { o.over = true; const home = o.key === "mine"; sends_(o, () => home ? _s.set(0, TOP, 0.43) : _s.set(0, 0.50, 0.12), 0.40); } if (salt) salt.visible = false; if (F3) F3.ends(); role = mate = null; p.mate = null; p.only = 0; p.look(null); p.shows = 0; };
     const LAP = () => [0, 0.60, 0.20], NEAR = () => { const s = p.side; return [s * Math.min(p.at0.armL.x + 0.05, 0.20), TOP + 0.030, 0.300]; }, HERS = () => { const W = mate.p.world(), a = _s.copy(W.propL.p).add(W.propR.p).multiplyScalar(0.5); return theirs(p, a.x, a.y, a.z); }, GIVE = () => theirs(p, 0, TOP + 0.13, 0.27), SETS = () => { const a = theirs(p, p.mate.side * 0.27, TOP + 0.05, 0.40); return a; };
     /** Ima's near hand: [when, where, how much it's a hand that carries] */
     const WAY = [[0.6, NEAR, 0], [1.25, HERS, 1], [1.5, HERS, 1], [2.2, LAP, 1], [2.5, LAP, 0.6], [3.0, () => [0.03 * p.side, TOP + 0.03, 0.36], 1], [3.15, () => [0.03 * p.side, TOP + 0.04, 0.36], 1], [3.9, SETS, 1], [4.1, SETS, 1], [4.6, NEAR, 0], [5.2, NEAR, 0], [5.6, LAP, 0.7], [5.8, LAP, 1], [6.6, GIVE, 1], [6.8, GIVE, 1], [7.4, NEAR, 0]];
     /** what the two of them need that isn't a pose. Before the bones move */
     const works = dt => {
-        const q = p.q += dt, R = STEPS[role], [a, b] = R.loop || [0, 1e9], late = role === "salts" && !p.first ? 3 : 0, u0 = q - late, u = u0 < b ? u0 : a + (u0 - a) % (b - a); let i = R.l.length - 1; while (i > 0 && R.l[i][0] > u) i--; beside();
+        const q = p.q += dt; const R = STEPS[role], [a, b] = R.loop || [0, 1e9], late = role === "salts" && !p.first ? 3 : 0, u0 = q - late, u = u0 < b ? u0 : a + (u0 - a) % (b - a); let i = R.l.length - 1; while (i > 0 && R.l[i][0] > u) i--; beside();
         if (u0 >= 0 && i !== step || step < 0 && u0 < 0 && step !== -2) { const w = u0 < 0 ? [0, "salts", INNOCENT, null] : R.l[i]; step = u0 < 0 ? -2 : i; if (p.cur.name !== "g_" + w[1]) put(w[1], w[1] === "nods" ? 0.9 : 0.42); else if (role !== "nods") p.snap(0.3); p.feel(w[2] || calm); sees(w[3]); }
+        if (FEUDS[role]) { N3.q = q; if (!salt && (role === "duels" || role === "pours")) { salt = shaker(); p.obj.add(salt); } p.fd.salt3 = salt; F3.before(role, u0 < b ? u0 : u, q, N3, mate, dt); return; }
         if (role === "draws") { if (!plan_) plan_ = ink(); const [px, pz] = plan_.at(q < DRAWN ? q / DRAWN : u >= 7.4 ? (u - 7.4) / 2 : 1), X = p.side * 0.28; if (q < DRAWN + 0.2 || !plan_.laid) { plan_.laid = true; const T = tb ? tb.obj : p.obj.parent; if (plan_.m.parent !== T) { T.add(plan_.m); } p.obj.updateMatrixWorld(); T.updateMatrixWorld(); T.worldToLocal(p.obj.localToWorld(plan_.m.position.set(X, TOP + 0.003, 0.375))); plan_.m.rotation.y = p.obj.rotation.y - (T === p.obj.parent ? 0 : T.rotation.y); } if (q >= DRAWN) plan_.m.geometry.setDrawRange(0, 1e6); p.pen = [X + px * 0.85, 0.375 + pz * 0.85]; p.shows += ((q > 4.7 && u < 7.4 ? 1 : 0) - p.shows) * (1 - Math.exp(-dt * 7)); }
         if (role === "fed") { if (q < 0.4 && q > 0.25) p.has("sub"); if (q > 1.45) p.has(0); p.sk = ease((q - 0.3) / 0.5) * (1 - ease((q - 2.5) / 0.5)); }
         if (role === "feeds") { let j = 0; while (j < WAY.length - 1 && WAY[j + 1][0] <= q) j++; const A = WAY[j], B = WAY[Math.min(j + 1, WAY.length - 1)], k = B === A ? 1 : ease((q - A[0]) / (B[0] - A[0])), x = A[1]().slice(), y = B[1](); p.reach = x.map((v, i) => lerp(v, y[i], k) + (i === 1 && A !== B && k < 1 ? 0.05 * sin(k * PI) * Math.min(1, Math.hypot(x[0] - y[0], x[2] - y[2]) * 4) : 0)); p.rk = lerp(A[2], B[2], k); const near = p.side > 0 ? "propL" : "propR", inHand = () => _s.copy(p.world()[near].p).add(_p.set(-p.side * 0.022, 0.030, 0.050));
@@ -183,10 +187,10 @@ export function guest(name, o) {
     /** where the plate goes: "hand", "table" (and there it becomes one of the nine again) */
     const sends = to => { if (!plate) { plate = plateMesh(); p.obj.add(plate); plate.visible = false; } const u = plate.userData; if (u.to === to) return; if (to === "hand" && !plate.visible) { if (tb && slot >= 0) { tb.gone(slot, true); const [x, z] = tb.at[slot]; plate.position.copy(p.obj.worldToLocal(tb.obj.localToWorld(_a.set(x, TOP, z)))); } else plate.position.set(0, TOP, 0.43); plate.visible = true; } u.to = to; u.k = 0; from.copy(plate.position); };
     const put = (what, secs) => { p.pose(p.def.poses["g_" + what] ? "g_" + what : what, secs); p.chews = p.bite = 0; };
-    const G = { name, p, obj: p.obj, chair: null, how: H, up: false, get side() { return p.side; }, set side(s) { if (s !== p.side) { p.side = s; p.snap(0.35); } }, get plate() { return plate; }, get mate() { return mate; }, get thing() { return thing; },
+    const G = { name, p, obj: p.obj, chair: null, how: H, up: false, get side() { return p.side; }, set side(s) { if (s !== p.side) { p.side = s; p.snap(0.35); } }, get plate() { return plate; }, get mate() { return mate; }, get now3() { return N3; }, onpop: null, get thing() { return thing; },
         /** one of ACTS, or a pose of their own. secs: how long it takes to get there. roar: how much (0.15 a giggle … 1) */
         does(what, secs = 0.45, amount = 1) {
-            if (what === "pair") { const o = secs && secs.with ? asked = secs : asked; if (!o) return G.does("sit"); if (o.side) G.side = o.side; const r = (PAIRS[name] || {})[o.with.name]; if (!r || G.up) { G.does("toward"); G.look(o.with); return G; } if (role === r && mate === o.with) return G; ends(); G.now = "pair"; if (hung) { was = "pair"; return G; } role = r; mate = o.with; p.only = 0.85; p.first = name === "bubbe"; step = -1; p.tl = 0; p.didSub = false; p.q = mate.now === "pair" && mate.mate === G ? mate.p.q : 0; plan = null; beside(); works(0); return G; }
+            if (what === "pair") { const o = secs && secs.with ? asked = secs : asked; if (!o) return G.does("sit"); if (o.side) G.side = o.side; let r = (PAIRS[name] || {})[o.with.name]; const n3 = FURTHER[r] && o.step > 1 ? Math.min(3, o.step) : 0; if (n3 && !G.up && !hung) { r = FURTHER[r][n3 - 2]; if (role === r && mate === o.with) return G; if (!F3) F3 = feud(G, p, name, { Bag, mat, theirs }); const M = o.with, same = M.now === "pair" && M.mate === G && M.now3 && M.now3.step === n3; if (mate !== M) ends(); G.now = "pair"; role = r; mate = M; p.only = 0.85; step = -1; plan = null; if (salt) salt.visible = false; N3 = M.mate === G && M.now3 || N3 || { step: n3, q: 0, pours: 0, props: 0, pops: 0 }; p.q = same ? M.p.q : 0; N3.step = n3; beside(); works(0); return G; } if (!r || G.up) { G.does("toward"); G.look(o.with); return G; } if (role === r && mate === o.with) return G; ends(); G.now = "pair"; if (hung) { was = "pair"; return G; } N3 = null; role = r; mate = o.with; p.only = 0.85; p.first = name === "bubbe"; step = -1; p.tl = 0; p.didSub = false; p.q = mate.now === "pair" && mate.mate === G ? mate.p.q : 0; plan = null; beside(); works(0); return G; }
             ends(); p.only = 0; const same = G.now === what; G.now = what; want = amount; if (!secs) p.big = amount; if (hung) { was = what; return G; } const w = G.up && FEET[what] || what; if (!plan) put(w, secs);
             const f = FACE[w] || w; if (!same || f === "roar") p.feel(f === "roar" ? roar : f === "quiet" ? HUSH[name] || HUSHED : f === "notme" ? (name === "adler" ? "notme" : HUSHED) : f === "window" ? OUT : f === "away" ? AWAY[name] || calm : f === "door" ? "seen" : f === "bites" ? "chewing" : calm, f === "roar" ? 0.35 + 0.65 * amount : 1); return G; },
         /** on that chair: at once, wherever it stands and however it's turned; or in secs, down onto it, right where they are */
@@ -209,7 +213,7 @@ export function guest(name, o) {
         look(x) { p.look(x && x.p ? x.p.socket("head") : x || null); return G; },
         update(dt) {
             if (plan && (plan[0] -= dt) <= 0) { const f = plan[1]; plan = null; f(); } p.big += (want - p.big) * (1 - Math.exp(-dt * 5)); p.gr += (p.grand - p.gr) * (1 - Math.exp(-dt * 2.5));
-            if (role) works(dt); const n = p.cur.name, e = n === "g_draws" || n === "g_eat" || n === "g_eatUp" && !H.full && p.arms === "plate" || n === "g_hangs" && !H.full; if (e && !prong) p.obj.add(prong = forkMesh()); if (prong) prong.visible = e;
+            if (role) works(dt); else if (N3 && !(mate && FEUDS[role])) { const o = name === "six" ? "props" : name === "bubbe" ? "pours" : null; if (o) N3[o] = Math.max(0, N3[o] - dt / 0.30); if (!o || N3[o] === 0) N3 = null; } const n = p.cur.name, e = n === "g_draws" || n === "g_eat" || n === "g_eatUp" && !H.full && p.arms === "plate" || n === "g_hangs" && !H.full; if (e && !prong) p.obj.add(prong = forkMesh()); if (prong) prong.visible = e;
             p.update(dt, { walk: p.sitting ? 0 : speed, sit: p.sitting, talk: G.now === "tell" || G.now === "chat" || n === "g_duet" || p.shows > 0.5 }); meets(dt); const W = p.world(), D = p.faceMesh.morphTargetDictionary, I = p.faceMesh.morphTargetInfluences, more = (q, v) => { if (q in D) I[D[q]] = Math.max(I[D[q]], v); }; p.mouth.copy(m0).applyQuaternion(W.head.q).add(W.head.p);
             // plate, fork and bowl go where the hands are
             const g = H.plate ? -1 : 1, inHand = out => { const h = W["prop" + (H.plate || "L")]; return out.copy(h.p).add(_p.set(-g * 0.022, 0.030, 0.050)); };
@@ -218,8 +222,9 @@ export function guest(name, o) {
             if (thing && thing.parent === p.obj) { const u = thing.userData; u.k = Math.min(1, u.k + dt / 0.35); const k = ease(u.k); _a.copy(W.propL.p).add(W.propR.p).multiplyScalar(0.5).add(_p.set(0, -0.005, 0.035)); thing.position.copy(u.from).lerp(_a, k); thing.quaternion.copy(u.turn).slerp(_q.identity(), k); }
             for (let i = held_.length; i--;) { const o = held_[i]; o.k = Math.min(1, o.k + dt / o.secs); o.m.position.copy(o.from).lerp(o.on(), ease(o.k)); if (o.over && o.k >= 1) { o.m.removeFromParent(); held_.splice(i, 1); if (o.key === "mine" && tb && slot >= 0 && !(plate && plate.visible)) tb.gone(slot, false); } }
             if (salt && salt.visible) { const h = W[p.side > 0 ? "propL" : "propR"]; salt.position.copy(h.p).add(_p.set(-p.side * 0.01, -0.045, 0.045)); }
+            if (F3) F3.after(dt);
             if (p.chews) { more("press", 0.25 + 0.35 * p.chews); more("open", 0.10 * p.chews); } if (p.bite > 0.7) more("open", (p.bite - 0.7) * 1.9); return G; },
-        dispose() { if (plan_) plan_.dispose(); p.obj.removeFromParent(); if (p.own) p.own.dispose(); } };
+        dispose() { if (plan_) plan_.dispose(); if (F3) F3.dispose(); p.obj.removeFromParent(); if (p.own) p.own.dispose(); } };
     G.does("sit", 0); return G;
 }
 const _p = new V(), _q = new THREE.Quaternion();
@@ -265,8 +270,8 @@ export function dina() {
 export const SPOTS = wide => (wide ? [[-0.84, -0.53, 0], [0.84, -0.53, 0], [0, 0.53, PI], [0.28, -0.53, 0], [-0.28, -0.53, 0]] : [[0.03, -0.53, 0.4], [-0.59, 0.53, PI - 0.5], [0.66, 0.53, PI - 0.4], [-0.59, -0.53, 0.5]]);
 
 // ───────────── what they sit on ─────────────
-const C_ = new THREE.Color(); let MAT = null; const mat = () => MAT || (MAT = Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), { name: "GuestThings" }));
-class Bag {
+const C_ = new THREE.Color(); let MAT = null; export const mat = () => MAT || (MAT = Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), { name: "GuestThings" }));
+export class Bag {
     constructor() { this.l = []; }
     add(g, col, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { g.applyMatrix4(new THREE.Matrix4().compose(new V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new V(1, 1, 1))); const n = g.attributes.position.count, a = new Float32Array(n * 3); C_.set(col); for (let i = 0; i < n; i++) a.set([C_.r, C_.g, C_.b], i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); g.deleteAttribute("uv"); this.l.push(g.index ? g.toNonIndexed() : g); return this; }
     box(w, h, d, c, x, y, z, rx, ry, rz) { return this.add(new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz); }
@@ -293,15 +298,15 @@ export const OWN = 7;
 export function chair(i) { const [name, h, f] = CHAIRS[i]; let m; if (f) { const b = new Bag(); f(b); m = b.done("Chair_" + name); } else m = ownChair(); m.userData.seat = h; m.userData.at = 0; return m; }
 
 // ───────────── what they sit at ─────────────
-const cloth = (a, b, n) => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = a; x.fillRect(0, 0, 64, 64); if (b) { x.globalAlpha = 0.55; x.fillStyle = b; x.fillRect(0, 0, 32, 64); x.fillRect(0, 0, 64, 32); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(n, n); t.anisotropy = 4; return t; };
+export const cloth = (a, b, n) => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = a; x.fillRect(0, 0, 64, 64); if (b) { x.globalAlpha = 0.55; x.fillStyle = b; x.fillRect(0, 0, 32, 64); x.fillRect(0, 0, 64, 32); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(n, n); t.anisotropy = 4; return t; };
 /** a cloth over a table: flat, and hanging down all round in soft folds */
-function drape(w, d, top, fall, M, seed) {
+export function drape(w, d, top, fall, M, seed) {
     const per = 2 * (w + d), rows = 4, n = 80, pos = [], uv = [], ix = [], ring = u => { let s = u * per; if (s < w) return [s - w / 2, d / 2, 0, 1]; s -= w; if (s < d) return [w / 2, d / 2 - s, 1, 0]; s -= d; if (s < w) return [w / 2 - s, -d / 2, 0, -1]; s -= w; return [-w / 2, s - d / 2, -1, 0]; };
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= n; i++) { const u = (i % n) / n, [x, z, a, b] = ring(u), k = j / rows, f = k * (0.012 + 0.014 * sin(u * per * 21 + seed) + 0.008 * sin(u * per * 9 + seed * 2)), y = top - fall * k * (1 + 0.05 * sin(u * per * 7 + seed)); pos.push(x + a * f, y, z + b * f); uv.push(x + a * k * fall, z + b * k * fall); if (j < rows && i < n) { const q = j * (n + 1) + i; ix.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); } }
     const o = pos.length / 3; for (const [x, z] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { pos.push(x * w / 2, top, z * d / 2); uv.push(x * w / 2, z * d / 2); } ix.push(o, o + 1, o + 2, o, o + 2, o + 3); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, M); m.castShadow = m.receiveShadow = true; return m;
 }
 export const LONG = 2.44, WIDE = 0.76;
-const lathe = (b, r, c, x = 0, y = 0, z = 0, n = 18) => b.add(new THREE.LatheGeometry(r.map(q => new THREE.Vector2(...q)), n), c, x, y, z), RIM = [[0.001, 0.004], [0.068, 0.004], [0.106, 0.016], [0.109, 0.020], [0.070, 0.011], [0.001, 0.010]];
+export const lathe = (b, r, c, x = 0, y = 0, z = 0, n = 18) => b.add(new THREE.LatheGeometry(r.map(q => new THREE.Vector2(...q)), n), c, x, y, z), RIM = [[0.001, 0.004], [0.068, 0.004], [0.106, 0.016], [0.109, 0.020], [0.070, 0.011], [0.001, 0.010]];
 let KEEP = null; /** what's laid nine times: made once */
 const things = () => { if (KEEP) return KEEP; const dish = food => { const b = new Bag(); lathe(b, RIM, "#f7f3ea"); if (food) { b.ball(0.026, 0.020, 0.024, "#ecca7c", 0.036, 0.026, 0.018, 7).ball(0.024, 0.019, 0.026, "#e2ba66", 0.046, 0.025, -0.022, 7).ball(0.044, 0.013, 0.024, "#c9824a", -0.026, 0.022, 0.026, 8); for (let i = 0; i < 5; i++) b.ball(0.019, 0.010, 0.014, ["#6fae4c", "#8cc25e", "#d9503f"][i % 3], -0.030 + 0.022 * cos(i * 2.4), 0.022 + 0.004 * (i % 2), -0.030 + 0.018 * sin(i * 2.4), 5); } const g = b.done("x").geometry; return g; };
     const s = new Bag(); lathe(s, [[0.001, 0.0], [0.026, 0.0], [0.046, 0.022], [0.054, 0.042], [0.050, 0.042], [0.042, 0.030]], "#4a83b8", 0, 0, 0, 14); s.cyl(0.047, 0.047, 0.002, "#eebf55", 0, 0.034, 0, 0, 0, 0, 14).ball(0.017, 0.011, 0.017, "#fff0c8", 0.012, 0.037, 0.008, 6); const f = new Bag(); f.rod([0, -0.075, 0], [0, 0.055, 0], 0.0032, "#d5dade", 5).box(0.018, 0.018, 0.003, "#d5dade", 0, 0.062, 0); for (const x of [-1, 0, 1]) f.box(0.0032, 0.034, 0.0028, "#d5dade", x * 0.0072, 0.086, 0);

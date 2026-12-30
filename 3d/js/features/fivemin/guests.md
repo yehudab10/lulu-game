@@ -46,6 +46,17 @@ Any pose of their own works too: `robe` `play` (the trumpet), `marisol` `bites`,
 | bubbe + ima, *no* | each salts the other one's soup, in turn, every 6 s |
 | kaminer + six, *no* | he looks at the leg |
 
+**Three who don't fit go further when they're left sitting: `g.does("pair", { with, side, step: 2 | 3 })`** (no `step`: 1, as above), again once for each of the two. A higher step goes on from the one before; each goes round and round until the next is called or either of them does something else. Bodies: `feuds.js`.
+
+| Two | step 2 | step 3 |
+|---|---|---|
+| kaminer + six | he points at the leg; it's hugged (5.2 s) | he takes it, stands it under the table's edge beside him, pats the top, hands on his belly; out it comes again (9 s) |
+| bubbe + ima | both salt at once, eye to eye | both pour: a white hill in each bowl, a spoon standing in it (from 5.2 s); then a taste, a nod, and they swallow (every 7.4 s, from 5.6 s) |
+| adler + robe | one finger at the trumpet; he lowers it, looks at it, lifts it (6 s) | a roll into the bell; he blows, nothing (2.7 to 3.7), nothing (4.3), pop (5.3); they look at each other, she has the next one ready (8 s) |
+
+`g.now3`, one object for both (null when it isn't one of these): `{ step, q, pours, props, pops }`. `q`: seconds in this step · `pours`: 0 … 1 how hard it's pouring (0.55 to 4.4 s) · `props`: 0 … 1 how far the leg has the table up (up from 1.8 to 2.1 s, down from 5.3 to 5.6); it never jumps, also when somebody breaks off · `pops`: how many pops so far.
+`g.onpop = (roll, from, dir) => {}` (on either of them): the roll is a Mesh in the scene, yours from then on (its geometry is shared: take it out, don't dispose of it); `from`, `dir` in the world's metres. Without it, it flies off by itself.
+
 Any other two just turn to each other.
 
 **What they arrive with:** bubbe a bowl · zaidy his slippers · adler her chair (`chair(OWN)` takes over from it) · six his leg · marisol a sandwich · robe his trumpet · the others nothing. Six and robe have no hand left for a fork; they eat off the plate.
