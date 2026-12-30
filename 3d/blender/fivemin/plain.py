@@ -4,11 +4,11 @@ from folk import *
 G = np.full(3, .62)          # (grey: the game gives it its colour)
 def ang(v, k=.2): return np.arctan2(v[:, 0], v[:, 2]) * k
 
-def visage(m, hc, r, skin, my=-.105, nose=(.022, .020, .026), nz=None, jaw=None, cheeks=.056, eye=(.068, .012, .036, .043), iris="#3c2a1c", pupil=(.026, .031), brow="#8d8378", browth=.0075, blush="#f08a86", lip="#b8565a", old=.6, lines=True, rest=.20, lid="#c79a86", w=.030, bald=False, lo=True, wing=.10, back=None, more=(), rs=None):
+def visage(m, hc, r, skin, my=-.105, nose=(.022, .020, .026), nz=None, jaw=None, cheeks=.056, eye=(.068, .012, .036, .043), iris="#3c2a1c", pupil=(.026, .031), brow="#8d8378", browth=.0075, blush="#f08a86", lip="#b8565a", old=.6, lines=True, rest=.20, lid="#c79a86", w=.030, bald=False, lo=True, wing=.10, back=None, more=(), rs=None, tip="#ea7f6c"):
     """head, eyes, brows, mouth. r: the skull (x, y, z). lo=False: all the corners, for somebody seen close; rs: how many rings and rows the skull has"""
     r = np.array(r); nz = r[2] * .985 if nz is None else nz; e = lambda x, y, z, a, b, d, k=.05: ("e", hc + [x, y, z], (a, b, d), k); jaw = (r[0] * .84, r[1] * .60, r[2] * .80) if jaw is None else jaw
     H = Head([e(0, .012, -.006, *r), e(0, -.070, .020, *jaw, .09), e(.082, -.058, .080, cheeks, cheeks * .85, cheeks, .08), e(-.082, -.058, .080, cheeks, cheeks * .85, cheeks, .08), e(0, -.040, nz, *nose, .014)] + [e(*q) for q in more]); F = Face(H, hc, skin, m, lo=lo); F.cheek = (.090, -.058, my); s = F.skin
-    def paint(p, n): x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; t = np.exp(-(x ** 2 / .018 ** 2 + (y + .042) ** 2 / .016 ** 2)) * S(nz - .02, nz + .005, z); return s * (1 - t[:, None] * .6) + C("#ea7f6c") * t[:, None] * .6
+    def paint(p, n): x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; t = np.exp(-(x ** 2 / .018 ** 2 + (y + .042) ** 2 / .016 ** 2)) * S(nz - .02, nz + .005, z); return s * (1 - t[:, None] * .6) + C(tip) * t[:, None] * .6
     F.head((0, -.10, 1.), paint, rings=rs[0] if rs else (13 if bald else 11) + (0 if lo else 8), seg=rs[1] if rs else 20 if lo else 34, back=back or (176 if bald else 138)); x, y, a, b = eye
     F.eyes(x, y, a, b, iris=iris, r=pupil, rest=rest, low=.08, tilt=-.05, wing=wing, lashw=.0050, lash="#33241d", look=(.0095, .0095), bulge=.004, crease=.84, sq=.72, wide=.04, slant=1., old=old, shadow=lid, glad=True)
     F.blush(.104, -.064, .034, .026, blush, .7); F.brows([(.026, .070), (.066, .082), (.112, .062)], browth, brow, up=.016, mad=(-.018, .004), sad=(.016, -.013), lift=.0080, off=.0022)
