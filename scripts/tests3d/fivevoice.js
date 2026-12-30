@@ -10,7 +10,7 @@ const UNSAID = ["crooked"];
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
 // ── season 2 (features/athome/lines.js, voices.js, assets/athome/voice): the same rules, chapter by chapter; scenes that stand, but whose lines aren't recorded yet, are in YET2 ──
-const HOME = path.join(ROOT, "3d/js/features/athome"), DIR2 = path.join(ROOT, "3d/assets/athome/voice"), YET2 = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.10", "1.11", "1.12"];
+const HOME = path.join(ROOT, "3d/js/features/athome"), DIR2 = path.join(ROOT, "3d/assets/athome/voice"), YET2 = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.10", "1.11", "1.12", "2.1", "2.2", "2.3"];
 const scenes2 = () => { const f = path.join(HOME, "lines.js"), o = {}; if (!fs.existsSync(f)) return o; let sec = ""; for (const l of fs.readFileSync(f, "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d\.\d+)/); if (h) sec = h[1]; if (/^    [a-z0-9]+: \[/.test(l)) for (const m of l.matchAll(/([a-z0-9]+): \["[a-z]+", /g)) (o[sec] ||= []).push(m[1]); } return o; };
 // (fast: "real": the voices play in real time, so the game has to as well, as it does for a player)
 module.exports = {

@@ -7,6 +7,7 @@ import { ensureModels } from "../../models.js";
 import { input, rumble } from "../../input.js";
 import { luluReady } from "../fivemin/neighbors.js";
 import * as talk from "../fivemin/talk.js";
+import * as card from "../fivemin/card.js";
 import * as K from "../fivemin/know.js";
 import { needGuests, guest, laughs, spoon, dina, SPOTS, OWN } from "../fivemin/guests.js";
 import { Still, STILL, isWide } from "./still.js";
@@ -90,7 +91,7 @@ export class Evening {
         this.gap = Math.max(0, (this.gap || 0) - dt); if (this.rang && !this.asks && this.in_ < COMES.length && this.idle > (this.in_ ? EVE.next : EVE.come)) { this.asks = 1; this.idle = this.in_ ? 0.6 : 0; }
         if (this.asks && !this.gap && (this.in_ < COMES.length)) { const n = COMES[this.in_++]; this.asks--; this.gap = 0.75; const B = this.G[n]; B.here = true; B.T.off = false; B.obj.visible = true; B.k = 0; B.out = 1; B.door = 1; B.x = R.door.x; B.z = R.door.z - 0.95; B.h = 0; B.obj.position.set(B.x, 0, B.z); B.obj.rotation.set(0, 0, 0); this.ajar = 1.2; B.brings = true; if (n === "bubbe") R.table.bowl.visible = true; B.g.brings(n === "bubbe" ? R.table.bowl : undefined); if (n === "ima") { this.dp.t = 3; talk.say("smallsign", 0.6); talk.say("wheresmypot", 1.2); } }
         this.ajar = Math.max(0, (this.ajar || 0) - dt); this.dk = clamp((this.dk || 0) + (this.ajar > 0 ? dt * 3.5 : -dt * 2)); R.open(this.dk);
-        if (this.in_ >= COMES.length && WHO8.every(n => this.G[n].k >= 1) && talk.idle()) { this.phase = "seats"; this.pt = 0; this.idle = 0; this.bell.off = true; }
+        if (this.in_ >= COMES.length && WHO8.every(n => this.G[n].k >= 1) && talk.idle()) { this.phase = "seats"; this.pt = 0; this.idle = 0; this.bell.off = true; if (this.o.tells) this.o.tells("seats"); }
     }
 
     // ── each of them, every frame. What counts is only where they want to be: whoever's sent somewhere else on the way turns round on the way ──
@@ -174,7 +175,7 @@ export class Evening {
     pad(P) { const st = this.still; if (!st.open) return; if (this.phase === "bell") { if (P.confirm || P.interact) { this.bell.wob = 0.1; this.bell.vy += 0.6; this.press(); } return; } if (this.phase !== "seats") return; const s = st.sel; if (s !== this.was) { this.was = s; this.idle = 0; } if (P.confirm || P.interact) { this.idle = 0; if (!s) return void st.hop(0, 0); if (!this.held) { if (s.B) this.take(s.B.n); else s.wob = 0.075; } else if (s.B && s.B.n === this.held) this.down(); else this.go(this.held, s.B ? s.B.want : this.C.findIndex(c => c.T === s)); } if (P.back) this.down(); }
 
     update(dt, P) {
-        if (this.gone) return; dt = Math.min(dt, 0.1); this.t += dt; this.pt += dt; this.idle += dt; const R = this.R, st = this.still, w = isWide(); if (w !== R.wide) { R.lay(w); this.places(); } const pad = P && input.device !== "touch"; if (pad) this.pad(P); st.update(dt, pad ? QUIET : null); this.view(dt); if (this.held) { if (!st.drag && (this.heldT -= dt) <= 0 && !(pad && st.sel)) this.down(); }
+        if (this.gone) return; dt = Math.min(dt, 0.1); this.t += dt; this.pt += dt; if (this.o.card) { if (this.t > 0.15 && !this.said.card) { this.said.card = true; card.chapter("2 · HOUSEWARMING"); } card.tick(dt); } this.idle += dt; const R = this.R, st = this.still, w = isWide(); if (w !== R.wide) { R.lay(w); this.places(); } const pad = P && input.device !== "touch"; if (pad) this.pad(P); st.update(dt, pad ? QUIET : null); this.view(dt); if (this.held) { if (!st.drag && (this.heldT -= dt) <= 0 && !(pad && st.sel)) this.down(); }
         if (this.Z) { this.Z.update(dt, pad ? P : null); this.Z.lens(); if (this.Z.over && !this.over) { this.phase = "over"; this.over = true; if (this.o.end) this.o.end(); } } else if (this.W && !this.W.done) this.W.update(dt); this.spoon.update(dt); for (const n of WHO8) this.body(this.G[n], dt); this.lulus(dt); this.dinas(dt);
         // a chair: turned the way whoever sits there wants to look, pushed back while they get up, up in the air with them
         const by = Array(9).fill(null), who = Array(9).fill(null); for (const n of WHO8) { const B = this.G[n]; if (!B.here) continue; if (B.out < 0.999 && !B.door) by[B.seat] = B; if (B.k >= 1 && B.out <= 0) who[B.seat] = B; }
@@ -189,6 +190,6 @@ export class Evening {
     lulus(dt) { if (this.Z && this.Z.has("lulu")) { this.L.update(dt); return; } const L = this.L, o = L.obj, q = this.spots_[this.phase === "bell" ? 0 : 1], dx = q.x - o.position.x, dz = q.z - o.position.z, d = Math.hypot(dx, dz), v = d > 0.03 ? 1.1 : 0; if (v) { const m = Math.min(d, v * dt) / d; o.position.x += dx * m; o.position.z += dz * m; } o.rotation.y += wrap((v ? Math.atan2(dx, dz) : q.h) - o.rotation.y) * soft(dt, 7); L.walks(v); const s = talk.speaking(), n = s && this.G[s] ? s : this.held; if (this.phase === "bell" || this.phase === "seats") { if (!(this.gaze > this.t)) L.look(n && this.G[n] ? this.G[n].g : null); const h = this.S.happy(), f = h > 4 ? "laugh" : h > 1 ? "smile" : "doubt"; if (f !== this.lf) { this.lf = f; L.p.feel(f); } } L.update(dt); }
     /** She's under the table, and comes up somewhere else every time */
     dinas(dt) { const q = this.dp, d = this.d; if (this.Z && this.Z.step !== "hush") { d.update(dt); return; } if (this.phase === "bell" && (!this.G.ima.here || this.G.ima.door)) return; q.t -= dt; if (q.t < 0) { q.t = (q.up ? rnd(3.5, 6.5) : rnd(3, 4.6)) * (this.lv >= LAUGHS ? 0.55 : 1); q.up = !q.up; if (q.up) { if (!d.obj.visible) { d.obj.visible = true; d.obj.position.set(-0.6, 0, 0); } const l = SPOTS(this.R.wide); q.i = (q.i + 1 + Math.floor(Math.random() * (l.length - 1))) % l.length; d.pops(...l[q.i]); } else d.ducks(); } d.update(dt); }
-    free() { if (this.gone) return; this.gone = true; talk.hush(); if (this.Z) this.Z.free(); this.spoon.obj.removeFromParent(); this.spoon.obj.geometry.dispose(); /* (once it has fallen it isn't hers any more) */ this.still.free(); if (this.L.p.free) this.L.p.free(); for (const q of [...this.pile, ...this.fly]) q.m.removeFromParent(); for (const n of WHO8) this.G[n].g.dispose(); this.R.free(); }
+    free() { if (this.gone) return; this.gone = true; talk.hush(); if (this.o.card) card.clear(); if (this.Z) this.Z.free(); this.spoon.obj.removeFromParent(); this.spoon.obj.geometry.dispose(); /* (once it has fallen it isn't hers any more) */ this.still.free(); if (this.L.p.free) this.L.p.free(); for (const q of [...this.pile, ...this.fly]) q.m.removeFromParent(); for (const n of WHO8) this.G[n].g.dispose(); this.R.free(); }
 }
 const QUIET = {};
