@@ -1,4 +1,4 @@
-// features/fivemin/ch6.js — CHAPTER 6 · BIG WATER, as data (run.js reads it; docs/next/five/bigwater.md). Fetched only when she gets there (index.js). So far: 6.2 (promise.js), 6.3 (bigwater.js), 6.5 and 6.6 (over.js, rope.js).
+// features/fivemin/ch6.js — CHAPTER 6 · BIG WATER, as data (run.js reads it; docs/next/five/bigwater.md). Fetched only when she gets there (index.js). So far: 6.2 (promise.js), 6.3 (bigwater.js the ring; bagel.js, schlepin.js, landfall.js the bagel, the drive-in, the ramp, all three on sealine.js), 6.5 and 6.6 (over.js, rope.js).
 // Facts: went: "lulu" (6.6 A: she has driven out alone) or "them" (6.6 B: five people on a rope)
 import * as bigwater from "./bigwater.js";
 import * as bagel from "./bagel.js";
