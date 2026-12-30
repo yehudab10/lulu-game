@@ -21,11 +21,11 @@ const y = z => SOUP.high * ease((z - 45) / 42), x = z => (z > 0 ? -5 * ease(z / 
 // (a road that goes on: where she drives back it begins far from the shore)
 const SHOT = {
     hug: { rel: "at", t: [[-0.02, 1.50, -0.85], [-0.13, 1.22, 1.5], 40], w: [[-0.05, 1.46, -0.75], [-0.13, 1.24, 1.5], 30], drift: [0, 0, 0.035] },
-    bowl: { rel: "at", t: [[-0.42, 1.58, -1.15], [0.17, 1.12, 1.35], 42], w: [[-0.45, 1.52, -0.85], [0.16, 1.14, 1.35], 34] },
-    all: { rel: "at", t: [[0.10, 1.66, -2.15], [0.0, 1.08, 1.7], 40], w: [[0.30, 1.58, -1.55], [0.04, 1.12, 1.8], 36] },
-    wall: { rel: "at", t: [[-0.60, 1.82, 2.55], [-0.02, 1.10, -1.6], 48], w: [[-0.80, 1.72, 2.15], [-0.30, 1.14, -1.6], 36] },
-    puts: { rel: "at", t: [[-0.86, 1.46, 1.00], [-0.10, 1.00, 0.0], 46], w: [[-0.90, 1.36, 0.80], [-0.10, 1.02, 0.0], 34] },
-    stays: { rel: "at", t: [[-0.40, 1.29, -0.98], [-0.28, 1.10, 1.6], 48], w: [[-0.42, 1.19, -0.90], [-0.12, 1.13, 1.6], 36] },
+    bowl: { rel: "at", t: [[0.12, 1.62, -1.45], [0.23, 1.16, 1.5], 40], w: [[0.05, 1.56, -1.15], [0.16, 1.16, 1.5], 32] },
+    all: { rel: "at", t: [[0.10, 1.68, -2.75], [0.0, 1.10, 1.7], 41], w: [[0.30, 1.58, -1.55], [0.04, 1.12, 1.8], 36] },
+    wall: { rel: "at", t: [[-0.60, 1.82, 2.55], [0.10, 1.10, -1.6], 49], w: [[-0.80, 1.72, 2.15], [-0.30, 1.14, -1.6], 36] },
+    puts: { rel: "at", t: [[-1.02, 1.52, 1.12], [-0.10, 0.99, 0.0], 43], w: [[-1.18, 1.42, 0.92], [-0.08, 1.02, 0.0], 30] },
+    stays: { rel: "at", t: [[-0.34, 1.32, -1.35], [-0.24, 1.08, 1.6], 45], w: [[-0.34, 1.22, -1.05], [-0.14, 1.12, 1.6], 35] },
     road: { rel: "car", t: [[-1.3, 2.4, -7.6], [0.1, 1.2, 12], 52], w: [[-2.4, 1.9, -6.6], [0.6, 1.2, 12], 38], go: { secs: 8, late: 1.6, t: [[-4.5, 14, -27], [1.5, 0, 26], 50], w: [[-6, 11, -25], [2, 0, 24], 38] } },
 };
 Object.assign(X.NEEDS, { soup: ["rain-roof", "rain-ground", "tires-wet", "wipers", "sea-storm", "wind-low", "coin", "splash", "water-run", "engine-idle", "blanket", "bowl", "spoon", "slippers", "sleeve", "pat", "key-hand", "car-unlock", "bench-sit", "room-full", "six-drink", "rain-glass", "lamp-hum", "sea-below"] });
@@ -43,11 +43,14 @@ const LULU = {
     // (at the wall: the bowl a little out to the side)
     soupout: { spine: [0.03, 0, 0], chest: [0.05, 0.05, 0], neck: [0.02, 0, 0], head: [0, 0, 0], L: { ...PALM, h: [0.215, 0.985, 0.270] }, R: KEYS },
     // (one arm under her sister, the other one round her)
-    holds: { hips: [-0.020, -0.010, 0], turn: [0, 0.05, -0.03], spine: [-0.03, 0, -0.03], chest: [-0.03, 0.06, -0.03], neck: [0, 0, 0], head: [0.02, 0.10, -0.10], fL: [0.085, 0, 0.02, 0.12, 0], fR: [-0.090, 0, -0.01, -0.18, 0], L: hand([0.330, 0.905, 0.215], [1, -0.7, -0.3], [-0.30, 0.10, 0.95], [-0.80, 0.55, -0.1], 0.35), R: hand([0.115, 1.030, 0.300], [-0.8, -1, 0], [0.95, 0.25, 0.10], [0.05, 0, -1], 0.2) },
+    holds: { hips: [-0.020, -0.010, 0], turn: [0, 0.05, -0.03], spine: [-0.03, 0, -0.03], chest: [-0.03, 0.06, -0.03], neck: [0, 0, 0], head: [0.02, 0.10, -0.10], fL: [0.085, 0, 0.02, 0.12, 0], fR: [-0.090, 0, -0.01, -0.18, 0], L: hand([0.340, 0.960, -0.010], [1, -0.7, -0.6], [0.30, 0.05, 0.95], [-0.80, 0.55, -0.1], 0.35), R: hand([0.115, 1.030, 0.300], [-0.8, -1, 0], [0.95, 0.25, 0.10], [0.05, 0, -1], 0.2) },
     stands: { spine: [0, 0, 0], chest: [0.02, 0, 0], head: [-0.02, 0, 0], L: hand([0.262, 0.890, 0.045], [0.5, -0.1, -1], undefined, undefined, 0.28), R: hand([-0.255, 0.900, 0.075], [-0.5, -0.1, -1], undefined, undefined, 0.8) },
 };
 const HANGS = { stiff: true, spine: [0.02, 0, 0.05], chest: [0.02, 0, 0.05], neck: [0, 0, 0], head: [-0.06, 0.10, 0.14], fL: [0.050, 0.02, -0.050, 0.05, 0.55], fR: [-0.045, 0.06, -0.110, -0.05, 0.75], L: hand([0.10, 0.90, 0.30], [1, -0.3, 0], [-0.6, 0.1, 0.8], [-0.7, 0, -0.6], 0.25), R: hand([-0.10, 0.90, 0.30], [-1, -0.3, 0], [0.6, 0.1, 0.8], [0.7, 0, -0.6], 0.25), live(S, t) { S.fL[2] += 0.03 * sin(t * 3.1); S.fR[2] += 0.03 * sin(t * 2.6 + 1); } };
 const HUGS = { hips: [0, -0.01, 0.02], spine: [0.10, 0, 0.03], chest: [0.08, 0, 0.03], neck: [0, 0, 0], head: [-0.06, 0, 0.18], L: hand([0.190, 1.120, 0.330], [1, -0.6, 0], [-0.75, 0.05, 0.62], [-0.6, 0, -0.8], 0.2), R: hand([-0.190, 1.060, 0.330], [-1, -0.6, 0], [0.75, 0.05, 0.62], [0.6, 0, -0.8], 0.2) };
+/** Dina in the blanket: she holds it shut in front */
+const WRAPS = { spine: [0.02, 0, 0], chest: [0.03, 0, 0], head: [-0.05, 0, 0.05], L: hand([0.035, 0.700, 0.175], [1, -1, 0], [-0.9, 0.3, 0.2], [0, 0, -1], 0.7), R: hand([-0.035, 0.665, 0.180], [-1, -1, 0], [0.9, 0.3, 0.2], [0, 0, -1], 0.7) };
+const GOES = { smile: 0.35, browL: 0.22, browR: 0.22 };
 /** her mood up there. She has seen those two lights before */
 const DOUBTS = { press: 0.55, heavy: 0.12, squint: 0.30, browL: 0.60, browR: -0.10, smirk: 0.18, head: [0.03, 0, 0.07] }, DARES = { browL: 0.42, browR: 0.42, ache: 0.45, open: 0.10, wide: 0.10, head: [-0.03, 0, 0] };
 
@@ -55,19 +58,19 @@ const DEF = {
     id: "soup", SHOT, end: 1400, from: -(SOUP.at + 6.4), tower: [12, -620], gold: [0, 700], x, y,
     make(N) {
         N.at.set(0, SOUP.high, SOUP.at); const G = N.G = makeStreet(N, N.at), n = (f, poses, moods) => { N.set.own(f.own); G.root.add(f.obj); f.def = { ...f.def, poses: { ...f.def.poses, ...poses }, moods: { ...f.def.moods, ...moods } }; f.obj.traverse(o => { o.castShadow = false; }); return f; };
-        const L = N.lu = n(F.lulu(), LULU), D = N.d = n(F.dina(), { hangs: HANGS }), I = N.i = n(FOLK.ima()), A = N.a = n(FOLK.aunt(), { soup: two(0.125, 1.000, 0.265) }), K = N.k = n(FOLK.knee(), { soup: two(0.125, 1.020, 0.265) }), H = N.h = [n(FOLK.cousin(), { hugs: HUGS }), n(FOLK.guest(2), { hugs: HUGS })]; L.glasses(false);
+        const L = N.lu = n(F.lulu(), LULU, { goes: GOES }), D = N.d = n(F.dina(), { hangs: HANGS, wraps: WRAPS }), I = N.i = n(FOLK.ima()), A = N.a = n(FOLK.aunt(), { soup: two(0.125, 1.000, 0.265) }), K = N.k = n(FOLK.knee(), { soup: two(0.125, 1.020, 0.265) }), H = N.h = [n(FOLK.cousin(), { hugs: HUGS }), n(FOLK.guest(2), { hugs: HUGS })]; L.glasses(false);
         for (const [f, c] of [[L, "#8fb3cf"], [D, "#e58c9c"], [I, "#7d5596"], [A, "#c94b3b"], [K, "#6d8f5a"], [H[0], "#d9a441"], [H[1], "#5f7fae"]]) G.slippers(f, c);
         N.wool = G.blanket(L); N.small = G.blanket(D, 0.80); N.small.visible = false; N.bowl = G.bowl(); N.steam = G.steam(); N.pot = G.steam(1.6); N.pot.position.set(TABLE.x - 0.18, TABLE.h + 0.24, TABLE.z); N.others = [A, K].map(f => { const b = G.bowl(), s = G.steam(0.8); b.removeFromParent(); s.removeFromParent(); f.obj.add(b, s); b.position.set(0, f === A ? 0.985 : 1.005, 0.335); s.position.copy(b.position).y += 0.06; return b; }); I.wear({ bowl: true });
         const key = P.fuse([[new THREE.TorusGeometry(0.020, 0.0035, 6, 18).rotateY(PI / 2), "#d9dde1"], [new THREE.BoxGeometry(0.008, 0.058, 0.016).translate(0, -0.052, 0.004), "#d9dde1"], [new THREE.CylinderGeometry(0.017, 0.017, 0.008, 12).rotateZ(PI / 2).translate(0, -0.028, -0.008), "#ff5fa2"], [new THREE.BoxGeometry(0.012, 0.040, 0.026).translate(0, -0.040, -0.024), "#ff5fa2"]], { roughness: 0.35, metalness: 0.4 }); N.set.own(key.geometry, key.material); N.key = key; G.root.add(key); key.castShadow = false;
         // (their cars, at the kerb and across the street; hers at the top of the ramp)
-        for (let i = 1; i < N.list.length; i++) N.T.gone.add(i); for (const [i, px, pz, h, on] of [[1, 3.6, 8.2, PI / 2, 0], [3, 9.4, 8.25, PI / 2 + 0.03, 0], [5, -11.5, 8.1, -PI / 2, 0], [4, -17.4, 5.0, PI / 2, 0], [8, 15.6, 4.8, -PI / 2, 0.9]]) Object.assign(N.list[i], { mine: true, x: N.at.x + px, y: SOUP.high - 0.14, z: N.at.z + pz, h, lamp: on, on });
+        for (let i = 1; i < N.list.length; i++) N.T.gone.add(i); for (const [i, px, pz, h, on] of [[1, 3.6, 8.2, PI / 2, 0], [3, 9.4, 8.25, PI / 2 + 0.03, 0], [5, -11.5, 8.1, -PI / 2, 0], [4, -17.4, 5.0, PI / 2, 0], [8, 15.6, 4.8, -PI / 2, 0.9]].slice(0, N.low ? 3 : 5)) Object.assign(N.list[i], { mine: true, x: N.at.x + px, y: SOUP.high - 0.14, z: N.at.z + pz, h, lamp: on, on });
         N.noLulu = true; N.ears = 0; N.want = N.v = 0; N.stopAt = N.s; N.folk.faces.mesh.layers.disable(0); N.place = ""; N.idle = 0; N.sips = 0; N.gulp = -1; N.at2 = new V(); N.p = new Map(); N.air = 0; N.sig = -1; N.hot = 1; N.asked = false;
         // up there, already now: nothing loads when we get there
-        const R = N.up = makeHold({ low: N.low }), U = R.U; N.al = ALOFT.aloft(R); U.uWet.value = 1; U.uRoad.value = -6; U.uEnd.value = 0.2; U.uStars.value = 0; U.uBeam.value = 1; U.uTwo.value = 1; R.rain.visible = true; const M = N.mi = N.al.M; M.def = { ...M.def, moods: { ...M.def.moods, doubts: DOUBTS, dares: DARES } }; N.al.show(true); R.tiller.visible = true; N.al.L.obj.visible = false; N.al.post.visible = false; M.obj.position.set(-0.235, ALOFT.STAND.step, -1.12); M.obj.rotation.y = PI; R.near.position.set(0.55, 3.0, -0.2); R.add(P.cyl(0.075, 0.11, 2.02, R.iron, 0, 1.01, -0.22, 18), R.room); R.add(P.cyl(0.095, 0.095, 0.05, R.brass, 0, 2.03, -0.22, 18), R.room);
+        const R = N.up = makeHold({ low: N.low }), U = R.U; N.al = ALOFT.aloft(R); U.uWet.value = 1; U.uRoad.value = -6; U.uEnd.value = 0.2; U.uStars.value = 0; U.uBeam.value = 1; U.uTwo.value = 1; R.rain.visible = true; const M = N.mi = N.al.M; M.def = { ...M.def, moods: { ...M.def.moods, doubts: DOUBTS, dares: DARES } }; N.al.show(true); R.tiller.visible = true; N.al.L.obj.visible = false; N.al.post.visible = false; M.obj.position.set(-0.235, ALOFT.STAND.step, -1.12); M.obj.rotation.y = PI; R.near.position.set(0.55, 3.0, -0.2); R.add(P.cyl(0.022, 0.030, 1.95, R.iron, 0, 0.975, -0.22, 12), R.room); R.add(P.cyl(0.034, 0.034, 0.055, R.brass, 0, 1.955, -0.22, 14), R.room);
         try { R.set.camera.position.set(0, 27, 1); R.set.camera.updateMatrixWorld(); ctx.renderer.compile(R.set.scene, R.set.camera); } catch (e) { /* (then it's made when it's looked at) */ }
     },
     tick(N, dt, h) { if (N.alone) talk.tick(dt); /* (in the story run.js does) */ if (N.shot === "lamp") lamp(N, dt); else if (N.G.root.visible) street(N, dt, h); },
-    lights(N) { const s = N.set.sun, h = N.set.hemi, G = N.G, w = N.shot; if (!G.root.visible) return; h.intensity = w === "wall" ? 1.0 : 0.62; s.color.set("#ffd9a8"); s.position.set(-1, 1.2, w === "wall" || w === "puts" ? 1.5 : -1.6); s.intensity = { hug: 0.42, bowl: 0.42, all: 0.38, stays: 0.32, wall: 0.18, puts: 0.45 }[w] || 0; G.front.intensity = { hug: 3.4, bowl: 3.4, all: 5.2, stays: 3.6 }[w] || 0; G.front.position.set(w === "stays" ? 0.7 : -1.0, 1.95, w === "all" ? -1.1 : -0.7); G.bright = w === "wall" || w === "puts" ? 9 : w === "stays" ? 6 : 8; },
+    lights(N) { const s = N.set.sun, h = N.set.hemi, G = N.G, w = N.shot; if (!G.root.visible) return; h.intensity = w === "wall" ? 1.5 : 0.62; s.color.set("#ffd9a8"); s.position.set(-1, 1.2, w === "wall" || w === "puts" ? 1.5 : -1.6); s.intensity = { hug: 0.42, bowl: 0.42, all: 0.38, stays: 0.32, wall: 0.18, puts: 0.45 }[w] || 0; G.front.intensity = { hug: 3.4, bowl: 3.4, all: 5.2, stays: 3.6 }[w] || 0; G.front.position.set(w === "stays" ? 0.7 : -1.0, 1.95, w === "all" ? -1.1 : -0.7); G.bright = w === "wall" || w === "puts" ? 9 : w === "stays" ? 6 : 8; },
     draws(N, dt) {
         const S = N.S; S.rain.layers[N.shot === "road" ? "enable" : "disable"](0); if (N.shot === "road") return;
         // out there the light lies on the road, and nobody's on it. Long, short, short
@@ -87,10 +90,12 @@ function moves(N, f, dt, o = {}) {
     const q = N.p.get(f); if (!q) { f.update(dt, o); return; } const p = f.obj.position, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); let walk = 0, want = angle(f, q.to); if (d > 0.02) { walk = Math.min(q.v || 1.1, 0.35 + d * 2.4); const s = Math.min(d, walk * dt); p.x += dx / d * s; p.z += dz / d * s; if (d > 0.35) want = Math.atan2(dx, dz); }
     f.obj.rotation.y += wrap(want - f.obj.rotation.y) * tau(dt, 7); f.update(dt, { ...o, walk });
 }
+/** The bowl goes from her hands into Lulu's. */
+function hands(N, I) { I.obj.updateWorldMatrix(true, false); N.from = N.G.root.worldToLocal(I.obj.localToWorld(new V(0, 1.00, 0.335))); N.flew = 0; }
 const there = f => { const N = sea.st, q = N && N.p.get(f); return !q || Math.hypot(q.x - f.obj.position.x, q.z - f.obj.position.z) < 0.03; };
 /** Where they all are: her own place, or at the wall. now: at once (a cut) */
 function atTable(N, now = true) {
-    N.place = "all"; N.sits = false; const { lu: L, d: D, i: I, a: A, k: K, h: [G1, G2] } = N; puts(L, 0, 1.5, PI, now); L.pose("soup", now ? 0 : 0.5); puts(D, -0.36, 1.36, PI + 0.55, now); if (D.cur.name !== "stand") D.pose("stand", now ? 0 : 0.4); D.obj.position.y = 0; puts(A, -0.62, 2.02, [-0.05, 0.4], now); puts(K, 0.60, 1.86, [0.05, 0.6], now); puts(I, 0.98, 2.52, [0.2, 1.3], now); if (now) { puts(G1, -0.26, 2.70, [0.0, 1.0]); puts(G2, 0.34, 2.86, [-0.1, 1.0]); }
+    N.place = "all"; N.sits = false; const { lu: L, d: D, i: I, a: A, k: K, h: [G1, G2] } = N; puts(L, 0, 1.5, PI, now); L.pose("soup", now ? 0 : 0.5); puts(D, -0.36, 1.36, PI + 0.55, now); if (D.cur.name !== "stand") D.pose("stand", now ? 0 : 0.4); D.obj.position.y = 0; puts(A, -0.62, 2.02, [-0.05, 0.4], now); puts(K, 0.60, 1.86, [0.05, 0.6], now); puts(I, 0.98, 2.52, [0.2, 1.3], now); if (now) { puts(G1, 1.62, 2.05, [0.0, 1.3]); puts(G2, 2.15, 1.75, [0.0, 1.3]); }
 }
 function atWall(N) {
     N.place = "wall"; N.sits = false; const { lu: L, d: D, i: I, a: A, k: K, h: [G1, G2] } = N; L.obj.position.set(0.16, 0, 1.15); L.obj.rotation.y = PI; puts(L, 0.14, 0.50, PI + 0.42, false); L.pose("soupout", 0); puts(D, 1.05, 1.6, PI); puts(A, -1.9, 3.1, 0.4); puts(K, 1.7, 2.3, 0.2); puts(I, 1.2, 2.45, 0.2); puts(G1, -2.4, 2.7, 0.9); puts(G2, 1.9, 3.0, -0.6); L.look(_far(N)); cut("wall");
@@ -98,11 +103,11 @@ function atWall(N) {
 const _far = N => N.out || (N.out = new V(-40, 6, -400));
 /** The bowl lies on her palm wherever that is; k: how far it tips toward her. The key hangs from the other hand. */
 const bowls = N => {
-    const { lu: L, G, bowl: b } = N; L.obj.updateWorldMatrix(true, true); const inHand = N.held !== false; if (inHand) { L.B.propL.getWorldPosition(_a); G.root.worldToLocal(_a); const s = sin(L.obj.rotation.y), c = Math.cos(L.obj.rotation.y); b.position.copy(_a); b.position.y += 0.012; const k = N.tip || 0; b.rotation.set(0, L.obj.rotation.y, 0, "YXZ"); b.rotation.x = -0.62 * k; b.position.x -= s * 0.02 * k; b.position.z -= c * 0.02 * k; }
+    const { lu: L, G, bowl: b } = N; L.obj.updateWorldMatrix(true, true); const inHand = N.held !== false; if (inHand) { L.B.propL.getWorldPosition(_a); G.root.worldToLocal(_a); const s = sin(L.obj.rotation.y), c = Math.cos(L.obj.rotation.y); b.position.copy(_a); b.position.y += 0.012; const k = N.tip || 0; b.rotation.set(0, L.obj.rotation.y, 0, "YXZ"); b.rotation.x = -0.62 * k; b.position.x -= s * 0.02 * k; b.position.z -= c * 0.02 * k; if (N.from) { const u = ease((N.flew += N.dt) / 0.45); b.position.lerpVectors(N.from, _b.copy(b.position), u); if (u >= 1) N.from = null; } }
     N.steam.position.copy(b.position).y += 0.055; N.steam.k = N.nobowl ? 0 : N.hot * (1 - 0.7 * (N.tip || 0)); b.visible = N.steam.visible = !N.nobowl; L.B.propR.getWorldPosition(_a); G.root.worldToLocal(_a); N.key.position.copy(_a).y -= 0.018; N.key.rotation.y = L.obj.rotation.y + 0.4; N.key.rotation.z = 0.12 * sin(N.t * 2.1); N.key.visible = L.obj.visible;
 };
 function street(N, dt, h) {
-    const { lu: L, d: D, i: I, a: A, k: K, G } = N, who = talk.speaking(), say = n => ({ talk: who === n }); N.idle += dt; if (N.phase === "eat" && N.sips === 0) N.hot = Math.max(0, 1 - Math.max(0, N.idle - 10) / 24);
+    const { lu: L, d: D, i: I, a: A, k: K, G } = N, who = talk.speaking(), say = n => ({ talk: who === n }); N.idle += dt; N.dt = dt; if (N.phase === "eat" && N.sips === 0) N.hot = Math.max(0, 1 - Math.max(0, N.idle - 10) / 24);
     if (N.phase === "eat") {
         const my = h.brake > 0.5 ? 1 : h.gas > 0.5 ? -1 : 0; if (my !== N.my) { N.my = my; if (my && N.gulp < 0) { N.idle = 0; steps(N, my); } }
         if (h.use && N.gulp < 0 && there(L)) { if (N.place === "wall") N.done = "hand"; else gulps(N); }
@@ -111,7 +116,7 @@ function street(N, dt, h) {
         if (N.idle > SOUP.light && !N.flashed) { N.flashed = true; if (N.place !== "wall") atWall(N); void flashes(N); } if (N.idle > SOUP.down) N.done = "itself";
     }
     N.stick = N.phase === "eat" && !N.done;
-    N.near = N.phase === "eat" && N.gulp < 0 && !N.done ? G.root.localToWorld(N.at2.copy(N.bowl.position).setY(N.bowl.position.y + 0.16)) : null;
+    N.near = N.phase === "eat" && N.gulp < 0 && !N.done && there(L) ? G.root.localToWorld(N.at2.copy(N.bowl.position).setY(N.bowl.position.y + 0.16)) : null;
     if (N.shot === "hug") hangs(N); if (N.lets !== undefined) { const u = ease((N.lets += dt) / 0.7); reach(N, u); }
     N.wk = lerp(N.wk || 0, N.sits ? 1 : 0, tau(dt, 7)); N.wool.sits(N.wk < 0.01 ? 0 : N.wk);
     moves(N, L, dt, { ...say("lulu"), sit: !!L.sitting }); moves(N, D, dt, say("dina")); moves(N, I, dt, say("ima")); moves(N, A, dt, say("aunt")); moves(N, K, dt, say("knee")); for (const f of N.h) moves(N, f, dt); bowls(N); G.tick(dt, N.t, N.S.cam);
@@ -134,20 +139,20 @@ export async function eat() {
     // the hug
     atTable(N); for (const f of [A, K]) f.pose("soup", 0); for (const f of [G1, G2]) f.pose("stand", 0); I.pose("bowl", 0).feel("warm"); A.feel("smile"); K.feel("calm"); D.pose("hangs", 0).feel("smile"); L.pose("holds", 0).feel("smile"); N.held = N.nobowl = true; cut("hug"); N.phase = "hug"; N.M.play("sleeve", { vol: 0.4 }); looks(N); L.look(null); D.look(null); await wait(1.3); if (!alive()) return; await says("longway6", D); if (!alive()) return; await wait(0.9); if (!alive()) return;
     // the bowl: it's hot
-    D.obj.rotation.set(0, 0, 0); atTable(N); D.pose("stand", 0).feel("smile"); L.pose("stands", 0).feel("late"); puts(I, 0.56, 0.98, [0.0, 1.5]); I.pose("bowl", 0); N.p.get(I).v = 0.8; cut("bowl"); N.M.play("blanket", { vol: 0.5 }); looks(N); L.look(headOf(I)); await wait(0.5); if (!alive()) return; puts(I, 0.40, 1.10, [0.0, 1.5], false); L.pose("soup", 0.7); await wait(0.75); if (!alive()) return; I.wear({ bowl: false }); N.nobowl = false; N.M.play("bowl", { vol: 0.30, hz: 3000 }); I.pose("stand", 0.6); L.look(N.bowl); await says("eatwhile", I); if (!alive()) return; await wait(0.5); if (!alive()) return;
+    D.obj.rotation.set(0, 0, 0); atTable(N); D.pose("stand", 0).feel("smile"); L.pose("stands", 0).feel("late"); puts(L, -0.06, 1.5, [0.10, 0.75]); puts(I, 0.70, 1.58, [0.22, 0.98]); puts(K, -0.05, 2.35, [0.2, 1.2]); puts(D, -0.42, 1.30, [0.1, 1.0]); I.pose("bowl", 0); N.p.get(I).v = 0.8; cut("bowl"); N.M.play("blanket", { vol: 0.5 }); looks(N); L.look(headOf(I)); I.look(N.G.root.localToWorld(new V(0.25, 1.16, 0.7))); await wait(0.5); if (!alive()) return; puts(I, 0.62, 1.52, [0.12, 0.98], false); I.look(headOf(L)); L.pose("soup", 0.7); await wait(0.75); if (!alive()) return; hands(N, I); I.wear({ bowl: false }); N.nobowl = false; N.M.play("bowl", { vol: 0.30, hz: 3000 }); I.pose("stand", 0.6).feel("warm"); L.look(N.G.root.localToWorld(new V(-0.02, 1.12, 0.75))); await says("eatwhile", I); if (!alive()) return; await wait(0.5); if (!alive()) return;
     // everything here is warm, and it all works
     atTable(N); L.feel("fed"); looks(N); cut("all"); N.phase = "eat"; N.idle = 0; void asks(N); void hugs(N); await when(() => N.done); if (!alive()) return; N.near = null; N.phase = "puts"; N.log.push(N.done === "hand" ? "down" : "down by herself");
     // a wall just wide enough for a bowl
     if (N.place !== "wall") atWall(N); await when(() => there(L), 2); if (!alive()) return; L.look(N.bowl); cut("puts"); puts(D, 1.05, 1.5, PI); N.lets = 0; await wait(0.75); if (!alive()) return; N.held = false; N.bowl.position.set(N.spot[0], WALL.top, N.spot[1]); N.bowl.rotation.set(0, 0.4, 0); N.M.play("bowl", { vol: 0.75 }); rumble(0.25, 0.2, 70); N.log.push("bowl"); await wait(1.5); if (!alive()) return;
     // it stands there, and steams, and behind it everybody is warm. She has given her the blanket
-    N.lets = undefined; L.hand = null; N.hot = Math.max(N.hot, 0.4); N.wool.visible = false; N.small.visible = true; N.place = "stays"; N.bowl.position.x = -0.34; puts(L, -0.62, 1.62, PI + 0.35); L.pose("stands", 0).feel("calm"); puts(D, -0.04, 1.18, [-0.62, 1.62]); D.pose("stand", 0).feel("please"); puts(A, -0.16, 2.45, [-0.5, 1.4]); puts(K, 0.44, 2.30, [-0.4, 1.4]); puts(I, 0.80, 2.60, [-0.4, 1.4]); puts(G1, -1.5, 3.0, 1.9); puts(G2, 2.2, 3.2, -1.6); looks(N); L.look(headOf(D)); cut("stays"); await wait(0.6); if (!alive()) return; await says("whereto", D); if (!alive()) return; await wait(0.25); L.feel("smile"); await says("justback", L); if (!alive()) return; N.M.play("key-hand", { vol: 0.6 }); await wait(0.35); if (!alive()) return; L.look(null); const q = puts(L, -3.6, 2.3, -PI / 2, false); q.v = 1.9; N.M.play("slippers", { vol: 0.5 }); await wait(2.3); if (!alive()) return; N.M.play("car-unlock", { vol: 0.25 }); await fade(1, 0.45); if (!alive()) return;
+    N.lets = undefined; L.hand = null; N.hot = Math.max(N.hot, 0.4); N.wool.visible = false; N.small.visible = true; N.place = "stays"; N.bowl.position.x = -0.44; puts(L, -0.56, 1.55, [-0.16, 0.55]); L.pose("stands", 0).feel("goes"); puts(D, 0.06, 1.38, [-0.50, 0.90]); D.pose("wraps", 0).feel("please"); puts(A, -0.24, 2.45, [-0.5, 1.4]); puts(K, 0.44, 2.30, [-0.4, 1.4]); puts(I, 0.80, 2.60, [-0.4, 1.4]); puts(G1, -1.5, 3.0, 1.9); puts(G2, 2.2, 3.2, -1.6); looks(N); L.look(N.G.root.localToWorld(new V(-0.02, 1.22, 1.05))); cut("stays"); await wait(0.6); if (!alive()) return; await says("whereto", D); if (!alive()) return; await wait(0.25); L.feel("smile"); await says("justback", L); if (!alive()) return; N.M.play("key-hand", { vol: 0.6 }); await wait(0.35); if (!alive()) return; L.look(null); const q = puts(L, -3.6, 2.3, -PI / 2, false); q.v = 1.9; N.M.play("slippers", { vol: 0.5 }); await wait(2.3); if (!alive()) return; N.M.play("car-unlock", { vol: 0.25 }); await fade(1, 0.45); if (!alive()) return;
     await back(N);
 }
 /** Two women she has danced with. */
 async function asks(N) { const ok = () => sea.st === N && N.phase === "eat" && !N.done; await when(() => N.sips > 0 && N.gulp < 0 || N.place === "wall" || !ok(), SOUP.ask); if (!ok()) return; await wait(0.5); if (!ok()) return; N.a.feel("calls"); await says("thelady", N.a); if (!ok()) return; await wait(0.7); if (!ok()) return; N.k.look(N.out || _far(N)); N.k.feel("no"); await says("somebodygot6", N.k); if (!ok()) return; await wait(1.2); if (ok() && N.place !== "wall") { looks(N); N.a.feel("smile"); } }
 /** More of them come, one after the other, and put their arms round her. Not at the wall. */
 async function hugs(N) {
-    const ok = () => sea.st === N && N.phase === "eat" && !N.done && N.place !== "wall"; for (const [i, at] of SOUP.hug.entries()) { await when(() => N.st > at || !ok(), 90); if (sea.st !== N) return; if (!ok()) continue; await when(() => N.gulp < 0 && !N.sits || !ok(), 20); if (!ok()) continue; const f = N.h[i], s = i ? 1 : -1; puts(f, 0.27 * s, 1.84, [0.02 * s, 1.2], false).v = 1.3; await when(() => there(f) || !ok(), 4); if (!ok()) continue; f.pose("hugs", 0.5).feel("smile"); N.lu.feel("smile"); N.M.play("pat", { vol: 0.4 }); N.log.push("hugged"); await wait(2.6); if (sea.st !== N) return; f.pose("stand", 0.5); if (!ok()) continue; puts(f, 0.62 * s, 2.72, [0, 1.2], false).v = 1.0; }
+    const ok = () => sea.st === N && N.phase === "eat" && !N.done && N.place !== "wall"; for (const [i, at] of SOUP.hug.entries()) { await when(() => N.st > at || !ok(), 90); if (sea.st !== N) return; if (!ok()) continue; await when(() => N.gulp < 0 && !N.sits || !ok(), 20); if (!ok()) continue; const f = N.h[i]; puts(f, 0.36, 1.33, [0.02, 1.47], false).v = 1.3; await when(() => there(f) || !ok(), 4); if (!ok()) continue; f.pose("hugs", 0.5).feel("smile"); N.lu.feel("smile"); N.M.play("pat", { vol: 0.4 }); N.log.push("hugged"); await wait(2.6); if (sea.st !== N) return; f.pose("stand", 0.5); if (!ok()) continue; puts(f, i ? 2.15 : 1.62, i ? 1.75 : 2.05, [0, 1.3], false).v = 1.0; }
 }
 /** The road, once more, the other way. No line, no other car. */
 async function back(N) {
@@ -159,16 +164,16 @@ async function back(N) {
 
 // ───────────── the lamp room ─────────────
 const Y = ROAD.eye - 2.8 + ALOFT.STAND.step, UP = {
-    over: { t: [[0.12, Y + 1.52, 1.10], [-0.30, Y - 0.75, -10], 48], w: [[0.16, Y + 1.50, 0.90], [-0.10, Y - 0.45, -10], 36] },
+    over: { t: [[0.12, Y + 1.52, 1.10], [-0.34, Y - 0.60, -10], 41], w: [[0.16, Y + 1.50, 0.90], [-0.10, Y - 0.45, -10], 36] },
     face: { t: [[0.36, Y + 1.36, -2.75], [-0.20, Y + 1.14, -1.10], 36], w: [[0.42, Y + 1.34, -2.60], [-0.08, Y + 1.12, -1.10], 31] },
-    long: { t: [[0.14, Y + 1.52, 1.10], [-0.08, Y - 0.35, -14], 28], w: [[0.18, Y + 1.50, 0.90], [-0.08, Y - 0.32, -14], 19] },
+    long: { t: [[0.14, Y + 1.52, 1.10], [-0.08, Y - 0.35, -14], 27], w: [[0.18, Y + 1.50, 0.90], [-0.08, Y - 0.32, -14], 19] },
 };
 /** 0 … 3.4 s her back and the two lights · … 5.3 her face: she doesn't believe a word of it · then the lights again, and they move */
 function lamp(N, dt) {
     const R = N.up, U = R.U, M = N.mi, c = R.set.camera, t = N.lt += dt, k = c.aspect < 1 ? "t" : "w", a = t < 3.4 ? 0 : t < 5.3 ? 1 : 2; let [f, to, fov] = UP[a === 1 ? "face" : "over"][k]; if (a === 2) { const u = soft() ? 1 : ease((t - 5.3) / 2.2), [g, h, w] = UP.long[k]; f = f.map((v, i) => lerp(v, g[i], u)); to = to.map((v, i) => lerp(v, h[i], u)); fov = Math.exp(lerp(Math.log(fov), Math.log(w), u)); }
     c.position.set(f[0] + 0.008 * sin(t * 0.7), f[1], f[2]); c.up.set(0, 1, 0); c.lookAt(to[0], to[1], to[2]); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); N.al.lamp.visible = a === 1; if (a !== N.la) { N.la = a; N.snap = true; }
     // the two at the bend stand there; and then they come
-    const go = Math.max(0, t - 5.9), s = ROAD.two[0] - Math.min(46, go * go * 5.2 + go * 1.5); U.uTwoAt.value.set(0, s); U.uTwo.value = 1.5 + 0.1 * sin(t * 2.3); R.cars([]); if (go > 0 && !N.come) { N.come = true; N.log.push("they move"); M.feel("dares", 0.5); }
+    const go = Math.max(0, t - 5.9), s = ROAD.two[0] - Math.min(40, go * go * 4.5 + go * 3); U.uTwoAt.value.set(0, s); U.uTwo.value = 1.5 + 0.1 * sin(t * 2.3); R.cars([]); if (go > 0 && !N.come) { N.come = true; N.log.push("they move"); M.feel("dares", 0.5); }
     // how it went the last time (chapter 5): looked the other way · let go, and took it again · never moved
     const at = N.bend || (N.bend = new V()), side = N.how === "once" ? ease((t - 1.5) / 0.5) : 1; at.set(lerp(8, 0, side), lerp(Y + 1.1, 1, side), lerp(-0.4, -s, side)); M.look(at); if (N.mood !== a) { N.mood = a; if (a === 0) M.feel(N.how === "five" ? "blank" : "without"); if (a === 1) M.feel("doubts"); }
     const off = N.how === "again" ? 1 - ease((t - 1.3) / 0.8) : 0; R.room.updateWorldMatrix(true, true); R.tiller.localToWorld(_a.set(0.0, 0.022, -1.46)); M.hand = { x: _a.x + 0.13 * off, y: _a.y + 0.15 * off, z: _a.z + 0.05 * off, w: 1, left: false, g: lerp(0.88, 0.12, off) }; if (N.how === "again" && t > 2.1 && !N.took) { N.took = true; N.log.push("takes it again"); N.M.play("sleeve", { vol: 0.25 }); }

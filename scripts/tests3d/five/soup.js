@@ -1,5 +1,5 @@
 // Story Mode, 6.4: a bowl of soup, the road back, eight seconds in the lamp room (features/fivemin/soup.js, soupset.js). Each part in a file of its own.
-// Always: nobody nearer to the lens than 0.6 m, at most 90 draws and 60000 triangles, and it ends by itself.
+// Always: nobody nearer to the lens than 0.6 m, at most 90 draws and 80000 triangles (seven real figures stand together here, 50000 of them; the sea has 60000), and it ends by itself.
 const X = "__lulu3d.ctx.five", ORDER = "longway6,eatwhile,thelady,somebodygot6,whereto,justback";
 /** The eight seconds: which way she looks and where her hand is, early and late. */
 async function lamp(t, k, how) {
@@ -12,7 +12,7 @@ const PARTS = {
   hand: { facts: { waited: "once" }, heard: ["spoon", "bowl", "bench-sit", "pat"], async run(t, k) {
     await k.until("N.shot === 'hug' && N.st > 0.5", "Dina hangs on her neck", 20000); t.check("off the ground", await k.get("N.d.obj.position.y > 0.3")); await k.until("N.phase === 'eat' && N.near", "a bowl in her hand, and it can be eaten", 40000); t.check("the bowl is in her hand", await k.get("Math.hypot(N.bowl.position.x - N.lu.obj.position.x, N.bowl.position.z - N.lu.obj.position.z) < 0.6 && N.bowl.position.y > 0.8"));
     await k.press(); await k.until("N.sips === 1 && N.gulp < 0", "she eats", 15000); await k.until("N.log.includes('hugged')", "somebody puts her arms round her", 40000); await k.until("N.log.includes('somebodygot6')", "asked and answered", 40000);
-    await k.hold("KeyS"); await k.until("N.sits && N.wk > 0.9", "she sits down", 15000); await k.press(); await k.until("N.sips === 2 && N.gulp < 0", "one can eat sitting", 15000); await k.hold("KeyW"); await k.until("!N.sits", "she gets up", 15000); await k.hold("KeyW"); await k.until("N.place === 'wall' && N.near", "and turns to the wall", 15000); t.check("nothing says so", !(await k.get("N.log.includes('lightsays')")));
+    await k.hold("KeyS"); await k.until("N.sits && N.wk > 0.9 && N.near", "she sits down", 15000); await k.press(); await k.until("N.sips === 2 && N.gulp < 0", "one can eat sitting", 15000); await k.hold("KeyW"); await k.until("!N.sits", "she gets up", 15000); await k.hold("KeyW"); await k.until("N.place === 'wall' && N.near", "and turns to the wall", 15000); t.check("nothing says so", !(await k.get("N.log.includes('lightsays')")));
     await k.press(); await k.until("N.log.includes('bowl')", "she puts it down", 15000); t.check("by her own hand, on the wall", await k.get("N.log.includes('down') && Math.abs(N.bowl.position.y - 0.9) < 0.01 && Math.abs(N.bowl.position.z) < 0.03")); await k.until("N.shot === 'road'", "Back.", 40000); t.check("what was said", (await k.said()) === ORDER, await k.said());
     t.check("alone: no line, no other car", await k.get("N.list.slice(1).every(q => q.y < -50) && !N.G.root.visible")); await lamp(t, k, "once"); } },
   // nobody touches anything
@@ -38,7 +38,7 @@ module.exports = (name, parts, wide) => ({
       const wrap = js => `(() => { const N = window.__K.M.st; if (!N) return null; return ${js}; })()`, k = { get: js => t.L(wrap(js)), until: (js, what, ms = 15000) => t.until(wrap(js), what, ms), press: async () => { await t.page.keyboard.press("KeyE"); }, hold: async key => { await t.page.keyboard.down(key); await t.frames(6); await t.page.keyboard.up(key); await t.frames(6); }, said: () => t.L("window.__K.said().join()"), over: () => t.until(`!window.__K.M.st || ${X}.S.beat !== 'soup'`, "and it's over", 30000) };
       await t.game(`(${X}.open = 6, ${X}.begin(6), Object.assign(${X}.facts(), { came: "with", wrote: "", own: 0, crossed: "" }, ${JSON.stringify(P.facts)}), ${X}.play("soup"))`); if (!await k.until("N.t > 0.2", p + ": begins", 120000)) continue;
       await P.run(t, k); if (P.heard) { const h = await t.L("[...new Set(window.__heard.map(q => q[1]))]"), miss = P.heard.filter(n => !h.some(q => q.replace(/(-\d+)+$/, "") === n)); t.check(p + ": one hears them", !miss.length, miss.join(" ") + " of " + h.join(" ")); }
-      const w = await t.L("({ near: window.__K.near, who: window.__K.who, n: window.__K.n, most: window.__K.most })"), m = Object.values(w.most); t.check(p + ": nobody nearer to the lens than 0.6 m", w.n > 40 && w.near > 0.6, w.near + " " + w.who); t.check(p + ": at most 90 draws, 60000 triangles", m.length > 5 && m.every(q => q[0] <= 90 && q[1] <= 60000), JSON.stringify(w.most));
+      const w = await t.L("({ near: window.__K.near, who: window.__K.who, n: window.__K.n, most: window.__K.most })"), m = Object.values(w.most); t.check(p + ": nobody nearer to the lens than 0.6 m", w.n > 40 && w.near > 0.6, w.near + " " + w.who); t.check(p + ": at most 90 draws, 80000 triangles", m.length > 5 && m.every(q => q[0] <= 90 && q[1] <= 80000), JSON.stringify(w.most));
     }
   },
 });
