@@ -40,6 +40,9 @@ const SHOT = {
     away: { t: [[0.16, 1.28, 1.20], [0.62, 1.04, -0.34], 38], w: [[0.16, 1.26, 1.20], [0.50, 1.06, -0.34], 29] },
 };
 
+/** How much light comes from where the lens stands: for the faces (over the paper hardly any). */
+const FACE = { wide: 2.0, hands: 2.4, tug: 1.1, lulu: 1.15, fraidy: 1.0, cup: 1.0, away: 1.3, wind: 0.6 };
+
 export function enter() {
     HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeCloset({ low }), L = FOLK.lulu(), F = FOLK.fraidy(); F.soaked(false); F.wear({ cloth: false }); S.set.scene.add(L.obj, F.obj); { const g = P.glasses("#cfd8d6"); g.scale.setScalar(1.55); g.traverse(o => { if (o.isMesh && o.geometry.type === "CylinderGeometry") { o.material.transparent = true; o.material.opacity = 0.22; o.material.depthWrite = false; } }); const e = F.info.face, h = F.at0.head; F.B.head.add(g); g.position.set(0, F.info.headc[1] - h.y + e[1] - 0.040, F.info.headc[2] - h.z + 0.182); }
     N = { S, L, F, low, t: 0, hum: 0, w: [], ears: ears("windows"), shot: "", c: new V3(), l: new V3(), fov: 48, snap: true, log: [], hold: 0, near: true, want: null, elbow: 0, tugs: 0, missed: 0, tap: false, finger: { on: false, x: 0, y: 0 }, u: 0, arm: null, lh: new V3(-1.2, 0, 0.52), lv: 0, ly: PI / 2, door: 1, res: null, end: new V3().copy(HERS), kind: facts().came || "late" };
@@ -154,7 +157,7 @@ function body(dt) {
     if (n.shakes > 0) { n.shakes -= dt; const a = Math.sin(n.t * 30) * 0.02; F.hand = { x: 0.40 + a, y: 1.05 + Math.abs(a), z: -0.16, w: 1, left: true, g: 0.05 }; }
     n.sw = lerp(n.sw || 0, n.away ? 1 : 0, tau(dt, 4)); let cup = [0.25, C.top, -0.50], th = [0.30, C.top, -0.80, 0]; S.pour.visible = false;
     if (n.pours != null && n.pours < 1) { n.pours = Math.min(1, n.pours + dt / 4.2); const q = n.pours, up = ease(q / 0.22) * (1 - ease((q - 0.78) / 0.22)); th = [lerp(0.30, 0.335, up), C.top + 0.13 * up, lerp(-0.80, -0.50, up), 1.35 * ease((q - 0.2) / 0.12) * (1 - ease((q - 0.68) / 0.12))]; F.hand2 = { x: th[0] + 0.04, y: th[1] + 0.13, z: th[2], w: up, left: false, g: 0.6 }; if (q > 0.33 && q < 0.68) { S.pour.visible = true; S.pour.position.set(0.25, C.top + 0.115, -0.50); S.pour.scale.y = 0.14; if (!n.tea) { n.tea = 1; snd("closet.tea", () => noise(1.2, 0.03, 1800)); } } S.hot = ease((q - 0.4) / 0.3); if (q >= 1) F.hand2 = null; }
-    if (n.sw > 0.01) { th = [lerp(0.30, 0.56, n.sw), lerp(C.top, 1.1425, n.sw), lerp(-0.80, C.back + 0.15, n.sw), 0]; let y = 0.815, x = 0.325, z = -0.33; if (n.stirs != null) { n.stirs += dt; x += 0.006 * Math.cos(n.stirs * 6); } if (n.blows != null) { n.blows += dt; const b = ease(n.blows / 0.5) * (1 - ease((n.blows - 1.4) / 0.5)); y += 0.04 * b; x += 0.02 * b; if (n.blows > 0.6 && !n.blew) { n.blew = 1; F.feel({ oo: 1, sad: 0.4 }); snd("closet.blow", () => noise(0.7, 0.03, 900)); } } cup = [lerp(0.25, x, n.sw), lerp(C.top, y - 0.03, n.sw), lerp(-0.50, z, n.sw)]; F.hand2 = { x: cup[0] + 0.045, y: cup[1] + 0.03, z: cup[2] - 0.02, w: n.sw, left: false, g: 0.62 }; }
+    if (n.sw > 0.01) { th = [lerp(0.30, 0.56, n.sw), lerp(C.top, 1.1425, n.sw), lerp(-0.80, C.back + 0.15, n.sw), 0]; let y = 0.785, x = 0.325, z = -0.33; if (n.stirs != null) { n.stirs += dt; x += 0.006 * Math.cos(n.stirs * 6); } if (n.blows != null) { n.blows += dt; const b = ease(n.blows / 0.5) * (1 - ease((n.blows - 1.4) / 0.5)); y += 0.022 * b; x += 0.012 * b; if (n.blows > 0.6 && !n.blew) { n.blew = 1; F.feel({ oo: 1, sad: 0.4 }); snd("closet.blow", () => noise(0.7, 0.03, 900)); } } cup = [lerp(0.25, x, n.sw), lerp(C.top, y - 0.03, n.sw), lerp(-0.50, z, n.sw)]; F.hand2 = { x: cup[0] + 0.045, y: cup[1] + 0.03, z: cup[2] - 0.02, w: n.sw, left: false, g: 0.62 }; }
     S.cup.position.set(...cup); S.thermos.position.set(th[0], th[1], th[2]); S.thermos.rotation.z = th[3];
     if (n.elb > 0) { n.elb -= dt; F.obj.rotation.z = 0.10 * Math.sin(PI * cl(n.elb / 0.5)); } else F.obj.rotation.z = 0;
     F.update(dt, { sit: true, talk: says === "fraidy" });
@@ -189,6 +192,7 @@ function lens(dt) {
     else if (n.shot === "wind") { const p = n.lf || HERS; e = _g.set(p.x + 0.20, p.y + 0.16, p.z + 0.78); l = _q.set(p.x + 0.035, p.y + 0.02, p.z); f = tall ? 34 : 24; }
     else { const s = SHOT[n.shot][tall ? "t" : "w"]; e = _g.set(...s[0]); l = _q.set(...s[1]); f = s[2]; }
     if (n.from) { const q = n.from; q.t += dt; const k = ease(q.t / q.sec); n.c.lerpVectors(q.c, e, k); n.l.lerpVectors(q.l, l, k); n.fov = lerp(q.f, f, k); if (q.t >= q.sec) n.from = null; } else { n.c.copy(e); n.l.copy(l); n.fov = f; } if (n.snap) { n.snap = false; n.from = null; n.c.copy(e); n.l.copy(l); n.fov = f; }
+    n.S.face.position.copy(n.c); n.S.face.intensity = FACE[n.shot] ?? 0.12;
     c.position.copy(n.c); c.lookAt(n.l); if (Math.abs(c.fov - n.fov) > 0.01) { c.fov = n.fov; c.updateProjectionMatrix(); } c.updateMatrixWorld();
 }
 function tick(dt) {
