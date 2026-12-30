@@ -1,0 +1,8 @@
+// Story Mode (3d/js/features/fivemin/uptown.js), chapter 4: down the Parkway to City Hall, and what's said at the kerb. "Come with me.": Mirel in front, confetti at the red light, the timer. With a player's hands, held sideways.
+const F = require("./five/fourth.js");
+module.exports = F("fiveup2", { wide: true, from: "uptown", to: "strings", hands: F.HANDS, facts: { came: "with", cake: "six" }, lines: ["confetti", "isitopen", "alwaysopen", "arentyou", "fromhere", "yougo", "askwhat", "theyknowwhat", "takeanhour"],
+  play: async (t, K) => {
+    if (!await t.until(`${K.up} && ${K.up}.t > 3`, "off", 90000)) return false; await t.shot("1-drive"); if (!await t.until(K.said("confetti"), "at the red light: confetti", 60000)) return false; await t.sleep(900); await t.shot("2-confetti"); t.check("she drove herself", await K.g("__h4.gas > 100"), String(await K.g("__h4.gas"))); if (!await t.until(`${K.up}.phase === "kerb"`, "City Hall", 60000)) return false;
+    for (const [i, l] of [["3", "alwaysopen"], ["4", "yougo"]]) { if (!await t.until(K.said(l), l, 60000)) return false; await t.sleep(700); await t.shot(`${i}-${l}`); } if (!await t.until(`${K.up}.wind > 1500`, "she winds it up", 60000)) return false; await t.shot("5-wind"); if (!await t.until(K.said("takeanhour"), "take an hour", 30000)) return false; t.check("an hour, and it's running", await K.g(`${K.X}.S.facts.wound > 0 && __f4.uptown.left() === 60`));
+    if (!await t.until(`!!${K.up}.w`, "on foot", 40000)) return false; await t.sleep(700); await t.shot("6-foot"); if (!await t.until(`${K.up}.enters`, "in", 40000)) return false;
+  } });
