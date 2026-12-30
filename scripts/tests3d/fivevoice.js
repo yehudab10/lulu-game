@@ -1,18 +1,20 @@
-// Story Mode's lines, spoken (features/fivemin/voice.js). A line without a voice, a voice that still says the old words, and one scene played with the voices on, paused, switched off, and with the files gone.
-const fs = require("fs"), path = require("path"), ROOT = path.resolve(__dirname, "../.."), DIR = path.join(ROOT, "3d/assets/fivemin/voice");
+// Story Mode's lines, spoken (features/fivemin/voice.js). A line without a voice, a voice that still says the old words, a line no scene fetches, and two scenes played with the voices on: one paused, switched off, and with the files gone; the other (2.5) with its broken-off sentences and its silence.
+const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), ROOT = path.resolve(__dirname, "../.."), DIR = path.join(ROOT, "3d/assets/fivemin/voice");
 const AGAIN = "make them: python 3d/docs/story/sound/make/five-voice.py make (its README)";
+// (which chapters are spoken by now, and what is said in each: the same list the recordings are made from)
+const DONE = [1, 2], ids = n => [...new Set(JSON.parse(execFileSync("node", ["--no-warnings", path.join(ROOT, "3d/docs/story/sound/make/five-lines.mjs"), String(n)], { maxBuffer: 1e7 })).map(l => l.id))];
 module.exports = {
   name: "fivevoice", viewport: { width: 844, height: 390 }, save2d: { totalCoins: 5, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
   async run(t) {
     const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c);
     // ── the list and the files ──
-    const all = await p.evaluate(async () => {
-      const D = "/3d/js/features/fivemin/", { VOICES } = await import(D + "voices.js"), K = await import(D + "spoken.js"), { CH1 } = await import(D + "ch1.js"), one = new Set(CH1.beats.flatMap(K.linesOf)), L = K.spoken();
-      const src = (await Promise.all(["night", "dish", "garage", "stage", "tower", "day"].map(n => fetch(D + n + ".js").then(r => r.text())))).join("\n"), called = [...src.matchAll(/talk\.(?:say|aside)\("([a-z0-9]+)"/g)].map(m => m[1]);
-      return { voices: VOICES, none: L.filter(l => one.has(l.id) && !VOICES[l.key]).map(l => l.key), old: L.filter(l => VOICES[l.key] && VOICES[l.key][0] !== K.mark(l.text)).map(l => l.key), later: L.filter(l => !one.has(l.id) && !VOICES[l.key]).length, lost: called.filter(id => !one.has(id)), gone: Object.keys(VOICES).filter(k => !L.some(l => l.key === k)) };
-    });
-    t.check("chapter 1: no line without a voice", !all.none.length, `${all.none.join(" ")} · ${AGAIN}`); t.check("no voice says old words", !all.old.length, `${all.old.join(" ")} · ${AGAIN}`); if (all.later) console.log(`    (${all.later} lines of later chapters have no voice yet)`);
-    t.check("no voice without a line, and every line a scene's own file says is fetched with it", !all.gone.length && !all.lost.length, JSON.stringify([all.gone, all.lost]));
+    const all = await p.evaluate(async ({ done, ids }) => {
+      const D = "/3d/js/features/fivemin/", { VOICES } = await import(D + "voices.js"), K = await import(D + "spoken.js"), CH = await Promise.all(done.map(n => import(`${D}ch${n}.js`).then(m => m["CH" + n]))), one = new Set(CH.flatMap(c => c.beats).flatMap(K.linesOf)), L = K.spoken();
+      const src = (await Promise.all(["night", "dish", "garage", "stage", "tower", "day", "townout", "eighth", "kitchen", "puddle", "oldstreet", "drying", "doors", "second", "parking"].map(n => fetch(D + n + ".js").then(r => r.text())))).join("\n"), called = [...src.matchAll(/talk\.(?:say|aside)\("([a-z0-9]+)"/g)].map(m => m[1]);
+      return { voices: VOICES, none: L.filter(l => (one.has(l.id) || ids.includes(l.id)) && !VOICES[l.key]).map(l => l.key), nowhere: ids.filter(id => !one.has(id) && L.some(l => l.id === id)), old: L.filter(l => VOICES[l.key] && VOICES[l.key][0] !== K.mark(l.text)).map(l => l.key), later: L.filter(l => !one.has(l.id) && !VOICES[l.key]).length, lost: called.filter(id => !one.has(id)), gone: Object.keys(VOICES).filter(k => !L.some(l => l.key === k)) };
+    }, { done: DONE, ids: DONE.flatMap(ids) });
+    t.check("no line without a voice, as far as it's recorded (chapters " + DONE.join(", ") + ")", !all.none.length, `${all.none.join(" ")} · ${AGAIN}`); t.check("no voice says old words", !all.old.length, `${all.old.join(" ")} · ${AGAIN}`); if (all.later) console.log(`    (${all.later} lines of later chapters have no voice yet)`);
+    t.check("no voice without a line, and every line a scene's own file says is fetched with it", !all.gone.length && !all.lost.length && !all.nowhere.length, JSON.stringify([all.gone, all.lost, all.nowhere]));
     const files = fs.readdirSync(DIR).filter(f => f.endsWith(".mp3")), names = new Set(files.map(f => f.slice(0, -4))), kb = files.reduce((s, f) => s + fs.statSync(path.join(DIR, f)).size, 0) / 1024, keys = Object.keys(all.voices);
     t.check("the list and the folder are the same, and small", keys.every(k => names.has(k)) && files.length === keys.length && kb < 20 * keys.length, `${files.length} files, ${Math.round(kb)} KB, ${keys.filter(k => !names.has(k))}`);
     // ── a scene: she stops for somebody at the side of the road (nobody presses anything) ──
@@ -32,6 +34,11 @@ module.exports = {
     // ── the switch ──
     const sw = await g(`(ctx.five.S.voices = false, 1)`); await p.evaluate(() => { window.__V.io.log.length = 0; }); await play("hitch"); await t.until(`__lulu3d.ctx.five.talk.log.join(" ").startsWith("${four}")`, "with the voices off the lines come as before", 90000); t.check("voices off: nobody speaks", sw === 1 && !(await p.evaluate(() => window.__V.io.log.length)));
     await g(`(ctx.five.S.voices = true, 1)`); await p.evaluate(() => { window.__mute = true; }); await play("hitch"); await t.until(`__lulu3d.ctx.five.talk.log.join(" ").startsWith("${four}")`, "the game muted: the same", 90000); t.check("muted: nobody speaks", !(await p.evaluate(() => window.__V.io.log.length)));
+    // ── 2.5: "she—" breaks off, and the window is shut in silence ──
+    await open(); await p.evaluate(() => { const V = window.__V, T = window.__T = []; let was = null; const f = () => { const k = V.sounding() ? V.now() : null, t = performance.now(); if (k !== was) { if (was) T.push([was, "end", t]); if (k) T.push([k, "go", t]); was = k; } requestAnimationFrame(f); }; f(); }); await g(`(ctx.five.begin(2), ctx.five.talk.log.length = 0, ctx.five.play("second"))`);
+    await t.until(`__lulu3d.ctx.five.talk.log.includes("myearrings") && __lulu3d.ctx.five.talk.idle()`, "2.5 is played to its last line", 180000); const T2 = await p.evaluate(() => ({ T: window.__T, log: window.__V.io.log })), seen = T2.log.join(" "), at = (k, w) => (T2.T.find(q => q[0] === k && q[1] === w) || [0, 0, NaN])[2];
+    t.check("every line of it is spoken, once and in order", seen.endsWith("makeleft bubbeshouse iknowit howknow fromsweater catchagain helloettie thismirel dontknow myearrings"), seen);
+    t.check("nobody speaks between \"she—\", \"I don't know this woman.\" and \"She's wearing my earrings.\"", at("dontknow", "go") - at("thismirel", "end") > 150 && at("myearrings", "go") - at("dontknow", "end") > 150, JSON.stringify([at("dontknow", "go") - at("thismirel", "end"), at("myearrings", "go") - at("dontknow", "end")]));
     // ── the files are gone ──
     await open(); await p.evaluate(() => { window.__V.io.fetch = async () => null; }); await play("hitch"); await t.until(`__lulu3d.ctx.five.talk.log.join(" ").startsWith("${four}")`, "no recording comes: the lines come as before", 90000); t.check("…and nothing is spoken, nothing breaks", !(await p.evaluate(() => window.__V.io.log.length)) && (await log()).startsWith(four));
   },
