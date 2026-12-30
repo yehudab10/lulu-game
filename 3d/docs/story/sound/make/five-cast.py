@@ -2,6 +2,7 @@
 python five-cast.py seed[,seed…] [who …]   → takes/five/<who>_<seed>.wav      Run it in the working folder of setup.sh; what's there already is skipped."""
 import sys,os,glob,time
 R="Plain American English from Brooklyn, natural, no put-on accent. Sounds like a real private conversation somebody happened to record: uneven, quick to answer, words run together, never reading aloud, never a narrator, not a cartoon."
+S="Standard American English, no regional accent at all, natural and unaffected. Sounds like a real private conversation somebody happened to record: never reading aloud, never a narrator, not a cartoon, not a machine."
 WHO=dict(
  lulub=f"A lively young woman of twenty at the wheel of her car, talking to her little sister in the back. Bright, warm, slightly rough voice, talks before she thinks, loud when she's happy, suddenly small when something is bad. {R}",
  luluc=f"A young woman of twenty-one with a medium-low, slightly husky, easygoing voice, a laugh just under it, a little out of breath, tumbling over her words. When it gets serious she goes quiet and mumbles. {R}",
@@ -60,6 +61,36 @@ WHO=dict(
  bagelmanc=f"A courteous man of seventy-five with a warm, deep, even bass-baritone, a little slow, very ordinary, pleased with the answer he gets and not in any hurry. Speaks low. {R}",
  radioa=f"A man of fifty-five who reads the traffic on a small local radio station at night, with a low, dry, easygoing baritone, a bit tired, close to the microphone, talking to people he likes. No announcer's tone. {R}",
  radiob=f"A woman of fifty who does the traffic on a small local radio station, with a low, dry, slightly smoky voice, unimpressed and friendly, close to the microphone. No announcer's tone. {R}",
+ # season 2 (docs/next/home/voices.md): ten people of one house. Nobody may sound like somebody the player already knows. Platz has no Brooklyn in her: S instead of R
+ platza=f"A woman of fifty-five with a clear, level, rather low voice. She speaks exactly and finishes the end of every word, at an even, unhurried pace, polite, attentive to the thing in front of her. Not cold, not stern, not sad, no smile in it. An ordinary private conversation between two people standing on a sidewalk. {S}",
+ platzb=f"A precise woman of fifty-six with a smooth, medium-low, steady alto voice, clean consonants, calm and matter-of-fact. She states what she sees and stops. Neither friendly nor unfriendly, simply correct, and she means it well. {S}",
+ platzc=f"A woman of fifty-four with a quiet, clear, low-pitched, well-articulated voice, very even in pitch, short sentences, each one complete. Unhurried and considerate, like somebody measuring a shelf with care. No emotion is shown and none is hidden. {S}",
+ platzd=f"A woman of fifty-five, level and plain-spoken, with a firm, clear, slightly dark voice, every syllable in its place, the same calm for a big thing as for a small one. Close by, talking to one person. Never an announcer, never an officer. {S}",
+ kaminera=f"The superintendent of an apartment house, a man of sixty with a dry, hoarse, slow, middle-low voice, sandpaper in it. Few words, long used to the job, never surprised, says everything as if it were written on a door. {R}",
+ kaminerb=f"A man of sixty with a rough, husky, tired baritone, dry as dust, unhurried, sitting behind a desk in a lobby with his keys. He doesn't explain. Not unfriendly. {R}",
+ kaminerc=f"A lean man of fifty-nine with a raspy, nasal, flat voice in the middle of a man's range, slow and deadpan, dropping the ends of his sentences. {R}",
+ adlera=f"A tiny woman of seventy-four with a small, sharp, bright, slightly nasal voice, quick and pointed, thoroughly enjoying herself, talking to a stranger in an elevator. {R}",
+ adlerb=f"A small, wiry woman of seventy-two with a thin, crisp, high, biting voice, every word a little needle, delighted with what she's found out. Not frail, not cozy. {R}",
+ adlerc=f"A neat little woman of seventy-three with a narrow, clear, pinched voice, precise and nosy, amused, talking half to herself and meaning to be heard. {R}",
+ pega=f"A tiny woman of seventy with a warm, light, quick voice, a little out of breath from the kitchen, always carrying something, kind to everybody and meaning every word. Bright, not deep, no old woman's tremble. {R}",
+ pegb=f"A lively woman of sixty-nine with a sunny, soft, breathy, middle-range voice, hurrying in from the stove with a plate, friendly and direct, natural as a neighbor. {R}",
+ pegc=f"A cheerful woman of seventy with a clear, gentle, slightly husky voice, fast, breathless, close by, looking after people while she's busy with something else. {R}",
+ winstona=f"A tall gentleman of seventy-four with a deep, round, slow bass voice, courteous and unhurried, a small space after every thought, quietly pleased. {R}",
+ winstonb=f"A dignified man of seventy-three with a very low, smooth, warm bass-baritone, speaking softly and politely, with all the time in the world. {R}",
+ conniea=f"A big, merry woman of seventy with a loud, deep, brassy chest voice, a laugh always just under it, calling across a crowded room. Low and full, never shrill. {R}",
+ connieb=f"A large, jolly woman of sixty-nine with a booming, rough, smoky contralto, thrilled about everything, talking over the noise of a party. A grown woman's low voice throughout. {R}",
+ conniec=f"A hearty woman of seventy with a broad, open, throaty voice, very loud and very glad to see you, big earrings, big gestures, middle-low, not high. {R}",
+ gusa=f"A grumpy man of seventy-three with a low growl of a voice, gravel in it, muttering, easily hurt, soft underneath. {R}",
+ gusb=f"A stout man of seventy-two with a thick, gruff, rumbling bass voice, complaining quietly to the people beside him, offended by small things. A man's deep voice throughout. {R}",
+ gusc=f"An old awning maker of seventy-four with a grating, low, creaky baritone, short of breath, grumbling into his cardigan, a bit wounded. {R}",
+ feina=f"A secretary of forty-five leaning over her desk and whispering, a confidential, hurried, breathy half whisper with a little voice in it, telling more than she should and regretting it halfway. {R}",
+ feinb=f"A woman of forty-five who speaks under her breath, very close, soft, airy and quick, as if somebody in the next room might be listening, a bit scandalized, a bit pleased. {R}",
+ womana=f"A woman of forty with a clear, natural, medium voice, relaxed and direct, friendly, easy to listen to, nothing special about it, chatting on a sidewalk. {R}",
+ womanb=f"A woman of forty-two with an open, slightly husky, lively, middle-range voice, good-humored, down to earth, speaking up a little because she's outdoors. {R}",
+ womanc=f"A woman of thirty-eight with a warm, straightforward, medium-low voice, quick and dry, at ease, a working woman on her break. {R}",
+ guya=f"A man of forty-two with a plain, friendly, medium-low baritone, easygoing, clear, slightly tired, an ordinary neighbor talking to another one. {R}",
+ guyb=f"A man of forty with a natural, light baritone, dry and good-natured, unhurried, somebody who does his job and talks while he does it. {R}",
+ guyc=f"A man of forty-five with a firm, warm, slightly rough baritone, patient and serious, out in the hall with something heavy under his arm. {R}",
  getz=f"A baker of fifty in a panic beside his broken truck, a high, breathless, tearful tenor voice, starting a second sentence before the first one is done, desperate and very kind. {R}",
  accordion=f"A tired, kind musician of sixty-two squeezed into the back seat with his accordion, a soft, deep, slow, slightly hoarse voice, patient with everybody. {R}",
  cook=f"A large, hearty kitchen cook of fifty, a woman with a big, deep, hoarse voice, shouting the news back over her shoulder into a noisy kitchen, thrilled. {R}",
@@ -101,6 +132,18 @@ TXT.update(
  knee=["Me? I have a knee.","All right. One.","I'm watching the coats. Somebody has to watch the coats.","Oh, that's a nice one."],
  bride=["Come! Come, come, come!","Five minutes! We'll come right back for you!","I can't feel my feet! Did you eat something?"],
  cousin=["I'm just going to see where my mother is.","It was so nice to meet you. Really.","She was right here a second ago."])
+# season 2: the trial sentences of the page first, then what they'll really have to say
+for _w,_t in dict(
+ platz=["You move the couch a lot.","Stand here, please. Look like a car.","No.","It is two fifty-eight. Shoes.","I was double-parked.","It's straight. I wouldn't have guessed."],
+ kaminer=["It's bulk night.","It's on the key.","You got the paper. It's real. One coin.","I'm not staying. I'll sit here.","It's from 1931. Everybody had a piano."],
+ adler=["What floor? I'm not nosy. I'm on the board.","That's right over me. I'm a light sleeper.","That's not you.","I can't see anybody from here."],
+ peg=["You haven't eaten, love.","We've tried.","Nobody eats at their own party. Sit. Make yourself at home.","On a spoon, love. You were dry. Do you like it there?","Take her a piece."],
+ winston=["It pulls apart, you know.","You have a very fine eye.","He never gets any sun there.","She was always looking up. We thought, somebody should ask her in."],
+ connie=["We saw you from the terrace. On the van!","You found yours! Isn't it good? I did the lamp.","It isn't late. That's the trouble.","You like the boiler!"],
+ gus=["Who put the boiler next to me?","Whose pot is that?","Take mine. I ate yesterday.","It needs dusting. Thursdays. Leave the cars on.","It never did that."],
+ fein=["Don't be late. Don't be early. I didn't say anything.","After my lunch. I haven't finished a lunch since Tuesday.","The Commissioner? Everybody wants the Commissioner.","It stopped. It never stopped."],
+ woman=["I'm eating. You do it.","That's my sandwich.","There's a breeze up here.","Every evening there's a spot. I'm so lucky.","Be nice to it. It was my mother's."],
+ guy=["The couch didn't fit. I'm bringing it up in parts. This is a leg.","I started in April.","Congratulations.","It's signed, lady.","I'll go there. There's room for the leg."]).items(): TXT[_w]=_t
 TXT['mirelx']=["Push!","Puuush!","Push it around!","Push it arouuund!"]; TXT['bubbex']=["Catch! Slower! Slower, it's hot!","Catch! Catch! Slower, it's hot!","Lulu! Catch! Slower! It's, it's hot!"]
 TXT['lulue']=TXT['luluf']=["No. Yes. What time is it?","I'm driving, Dina, I can't look.","The coins? Nobody. They're just there.","I don't know. She has a lot of stuff in there.","I said five minutes, and there was this cake, and… I forgot."]      # a take that starts with "Whoo!" is a child's all the way through: 420 to 560 Hz
 def text(w): return ' ... '.join(TXT.get(w) or TXT[w[:-1]]).replace('Ganz','Gahnz').replace('BAGEL','bagel')
