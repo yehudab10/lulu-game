@@ -19,6 +19,8 @@ function box() {
     document.head.appendChild(st); el = document.createElement("div"); el.id = "smAsk"; document.body.appendChild(el); return el;
 }
 export const asking = () => !!A;
+/** Where in the picture the thing a hand is on is: -1 … 1 across, more is outside. */
+export const across = id => { const s = A && A.spots.find(q => q.id === id); return s && s.x != null ? s.x : 9; };
 /** A press counts by now. */
 export const ready = () => !!A && A.t > 0.25;
 /** o.quick: seconds before a press counts (a finger that was still on the gas shouldn't answer) */
@@ -35,7 +37,7 @@ export function drop() { if (!A) return; A = null; removeEventListener("keydown"
 const light = i => { A.i = i; A.all.forEach((a, k) => a.q.classList.toggle("lit", k === i && input.device !== "touch")); };
 /** Every frame, by the place it belongs to: the story's time. */
 export function tick(dt) {
-    if (!A || ctx.paused) return; A.t += dt; const P = input.pressed, w = innerWidth, h = innerHeight; for (const s of A.spots) { _v.copy(s.at).project(ctx.camera); const on = _v.z < 1 && Math.abs(_v.x) < 0.97; s.q.style.display = on ? "" : "none"; s.q.style.left = Math.max(34, Math.min(w - 34, (_v.x + 1) / 2 * w)) + "px"; s.q.style.top = Math.max(120, Math.min(h * 0.72, (1 - _v.y) / 2 * h)) + "px"; }
+    if (!A || ctx.paused) return; A.t += dt; const P = input.pressed, w = innerWidth, h = innerHeight; for (const s of A.spots) { _v.copy(s.at).project(ctx.camera); const on = _v.z < 1 && Math.abs(_v.x) < 2; s.x = _v.z < 1 ? _v.x : 9; /* (the picture is still on its way there when the answers come: the hand waits at its edge) */ s.q.style.display = on ? "" : "none"; s.q.style.left = Math.max(34, Math.min(w - 34, (_v.x + 1) / 2 * w)) + "px"; s.q.style.top = Math.max(120, Math.min(h * 0.72, (1 - _v.y) / 2 * h)) + "px"; }
     if (A.t < A.quick) return; const n = A.all.length, step = P.down || P.navRight || P.right ? 1 : P.up || P.navLeft || P.left ? -1 : 0;
     if (step) light(A.i < 0 ? (step > 0 ? 0 : A.n - 1) : (A.i + step + n) % n); else if ((P.confirm || P.interact) && A.i >= 0) pick(A.all[A.i].id); else if (P.confirm || P.interact) light(0);
     P.confirm = P.interact = P.up = P.down = P.navLeft = P.navRight = false;
