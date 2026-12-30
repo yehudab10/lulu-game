@@ -22,13 +22,14 @@ import * as four from "./ringbench.js";
 import * as drive from "./drive.js";
 import * as ring from "./ring.js";
 import { facts } from "./state.js";
+import { fade } from "./stage.js";
 import { toLocal } from "../town/plan.js";
 export const UPTO = null;
 const later = (o, m = bench) => ({ need: m.need, make: W => m.make(W, typeof o === "function" ? o() : o) });
 /** Whoever comes back early (docs, section 5): B (back.js), C, D, E (sit.js), and G, the chain (ringbench.js). As long as a scene has no steps, nobody is led to it. */
 const EARLY = [...early.BEATS, ...sit.BEATS, ...four.BEATS].map(b => ({ ...b, steps: b.steps.length ? b.steps : [["beat", "end"]], empty: !b.steps.length }));
 const ready = id => EARLY.some(b => b.id === id && !b.empty);
-const back = b => !b.early || !ready(b.early) ? b : { ...b, steps: [["do", "bclink", b.id], ["while", "bcaway", b.steps, [["beat", b.early]]]] };
+const back = b => !b.early || !ready(b.early) ? b : { ...b, steps: [["do", "bclink", b.id], ["while", "bcaway", b.steps, [["do", "bcdim"], ...(EARLY.find(e => e.id === b.early).cut ? [] : [["go", "bcshow"]]), ["beat", b.early]]]] };          // (from the wheel to the bench: dark for a moment, and there she comes on foot)
 export const CH3 = { n: 3, name: "A SPOT", upto: UPTO, beats: [...bench.BEATS, sit.FIVE, ...drive.BEATS.map(back), ...ring.BEATS.map(back), ...late.BEATS,
     // she came along (section 5, A). Until there's something to drive to, it goes no farther
     { id: "withher", from: { place: "seated", mirel: "car" }, steps: drive.BEATS[0].steps.length ? [["beat", "spot"]] : [1.5, ["beat", "end"]] },
@@ -36,7 +37,7 @@ export const CH3 = { n: 3, name: "A SPOT", upto: UPTO, beats: [...bench.BEATS, s
 ] };
 const at = () => { if (ring.left()) return true; const c = ctx.car, f = drive.onfoot && drive.onfoot(); return f ? bench.close(f) : drive.now() ? drive.beside() : bench.near(toLocal(c.pos.x, c.pos.z, {}), c.speed); };          // (drive.onfoot(): { x, z } in the town's metres, null at the wheel)
 const along = () => ["with", "back"].includes(facts().came);
-const mine = { COND: { bcaway: () => along() || !at(), withher: along }, ACT: { bclink: id => { facts().link = id; } } };
+const mine = { COND: { bcaway: () => along() || !at(), withher: along }, ACT: { bclink: id => { facts().link = id; }, bcdim: () => { const n = drive.now(); if (n) n.hold = n.dim = true; return fade(1, 0.4); }, bcshow: () => fade(0, 0.6) } };
 export const COND = { ...bench.COND, ...late.COND, ...early.COND, ...sit.COND, ...four.COND, ...drive.COND, ...ring.COND, ...mine.COND };
 export const ACT = { ...bench.ACT, ...late.ACT, ...early.ACT, ...sit.ACT, ...four.ACT, ...drive.ACT, ...ring.ACT, ...mine.ACT };
 /** (alone: it's as late as it was where she turned round.) The hour, the weather and who is there are said here, and the same bench does for whoever comes back early: { sky, weather: [kind, how much], night, mirel: "car" | "bench", nobody: no Malka }. */
