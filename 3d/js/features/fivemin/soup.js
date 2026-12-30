@@ -80,7 +80,7 @@ const DEF = {
     frees(N) { N.up.dispose(); N.G.dispose(); },
 };
 /** free: by itself (&try=soup, try.js): it plays itself, and says when it's over */
-export const enter = (o = {}) => { const N = opens(DEF); if (o && o.free) { N.alone = true; void eat().then(() => { if (sea.st === N && o.empty) o.empty(); }); } };
+export const enter = (o = {}) => { const N = opens(DEF); if (o && o.free) { N.alone = true; void eat().then(() => { if (sea.st === N && o.empty) { o.empty(); void fade(0, 1.2); } }); } };
 
 // ───────────── on the sidewalk ─────────────
 /** f stands at x, z and looks to `to` ([x, z] or an angle); walks there if it isn't at once */

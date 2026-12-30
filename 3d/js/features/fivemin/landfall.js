@@ -11,7 +11,7 @@ const PI = Math.PI, V = THREE.Vector3;
 export const SHORE = { z: -60, high: 5.2, long: 95, park: 92, aside: -3.7, others: 1.1, beat: 0.60 };
 const y = z => SHORE.high * ease((SHORE.z - z) / SHORE.long), Y = d => y(SHORE.z - d);
 const SHOT = {
-    up: { rel: "at", t: [[-2.3, 1.35, -17], [0.15, 3.3, 2], 42], w: [[-3.0, 1.15, -16], [0.5, 1.05, 2], 32], drift: [0, 0.03, -0.1] },
+    up: { rel: "at", t: [[-2.3, 1.35, -17], [0.0, 3.55, 2], 39], w: [[-3.0, 1.15, -16], [0.5, 1.05, 2], 32], drift: [0, 0.03, -0.1] },
     sign: { rel: "car", t: [[-1.4, 2.9, -7.4], [1.5, 2.2, 14], 58], w: [[-1.6, 2.3, -6.8], [1.7, 2.0, 14], 42] },
     past: { rel: "at", t: [[4.7, Y(98) + 2.45, -99.5], [1.0, Y(80) + 0.75, -80], 40], w: [[5.0, Y(98) + 2.0, -98.6], [0.3, Y(80) + 0.8, -80], 32], drift: [-0.03, 0, 0] },
     getz: { rel: "at", t: [[1.75, Y(92) + 1.75, -91.0], [-1.1, Y(104) + 1.35, -104], 42], w: [[1.9, Y(92) + 1.7, -91.0], [-0.4, Y(104) + 1.45, -104], 32] },
@@ -30,7 +30,7 @@ const DEF = {
         const pos = [], col = [], idx = [], C = new THREE.Color(), K = N.low ? 40 : 80;
         // (each stripe has its own two edges, so that a line is a line)
         const strips = [[-13, -2.6, -6.1, -0.06, "#2b352d"], [-6.1, -0.06, 6.1, -0.06, "#4c4c4f"], [-3.32, -0.048, -3.18, -0.048, "#c9cdc6"], [3.18, -0.048, 3.32, -0.048, "#c9cdc6"], [6.1, -0.06, 13, -2.6, "#2b352d"]]; for (const [x0, y0, x1, y1, c] of strips) { const b = pos.length / 3; C.set(c); for (let i = 0; i <= K; i++) { const z = SHORE.z + 2 - i / K * 190, h = y(z); pos.push(x0, h + y0, z, x1, h + y1, z); for (let j = 0; j < 2; j++) { const g = 0.92 + 0.16 * Math.abs(Math.sin(i * 12.9 + j * 4)); col.push(C.r * g, C.g * g, C.b * g); } if (i < K) { const q = b + i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } }
-        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); own(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide })));
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); own(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide, emissive: "#10151c" })));
         const L = [], box = (w, h, l, x, yy, z, rx = 0) => new THREE.BoxGeometry(w, h, l).rotateX(rx).translate(x, yy, z); for (let d = 2; d < 180; d += 4) { const z = SHORE.z - d, h = y(z), h1 = y(z - 4), r = Math.atan2(h1 - h, 4); for (const s of [-1, 1]) { if (d < 128 || s < 0) L.push([box(0.12, 0.85, 0.14, s * 6.0, h + 0.36, z), "#5d636a"], [box(0.07, 0.30, 4.05, s * 5.92, (h + h1) / 2 + 0.62, z - 2, r), "#8f969c"]); } } for (const x of [6.9, 9.5]) L.push([box(0.12, 4.4, 0.12, x, Y(74) + 1.4, SHORE.z - 74), "#6a7077"]); own(P.fuse(L, { roughness: 0.6, metalness: 0.2 }));
         const s = N.sign = own(new THREE.Mesh(new THREE.PlaneGeometry(3.9, 1.22), new THREE.MeshBasicMaterial({ map: N.set.own(sign()), fog: false }))); s.position.set(8.2, Y(74) + 3.2, SHORE.z - 73.9); s.rotation.y = -0.10;
         // up there it's dark; here and there a flashlight, a candle in a window
