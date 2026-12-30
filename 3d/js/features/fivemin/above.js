@@ -35,8 +35,8 @@ let RIDE = null; /** m: { need(), ride({ wrote, own, crossed }) → promise } */
 export const need = () => { fetchSounds("lamp"); X.load("above"); return Promise.all([ALOFT.need(), RIDE && RIDE.need()]); };
 
 export function enter() {
-    HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ low, where: placeRound }), T = ALOFT.aloft(S), H = house(S), W = X.storm("lamp"), L = lines(facts().wrote); S.set.camera.far = 2600; S.U.uRound.value = 1; S.U.uPale.value = 0.35; S.lay(L); H.day(0); T.show(true);
-    N = { S, T, H, W, low, L, way: road(L), lamp: X.lamp(W), Z: waits(), t: 0, log: [], shot: "two", th: -2.5, om: 2 * PI / AB.every, motor: true, phase: "round", hold: "", cars: [], rang: new Set(), dingT: 0, dings: 0, f: new Map(), touched: -9, air: null, go: null, goal: null, free: { u: 0, v: 0, d: 1, a: 0 }, up: 1 };
+    HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ low, where: placeRound }), T = ALOFT.aloft(S), H = house(S), W = X.storm("lamp"), L = lines(facts().wrote, facts().own); S.set.camera.far = 2600; S.U.uRound.value = 1; S.U.uPale.value = 0.35; S.lay(L); H.day(0); T.show(true);
+    N = { S, T, H, W, low, L, way: road(facts().wrote || L), lamp: X.lamp(W), Z: waits(), t: 0, log: [], shot: "two", th: -2.5, om: 2 * PI / AB.every, motor: true, phase: "round", hold: "", cars: [], rang: new Set(), dingT: 0, dings: 0, f: new Map(), touched: -9, air: null, go: null, goal: null, free: { u: 0, v: 0, d: 1, a: 0 }, up: 1 };
     N.string = makeCars(S.add, S.shader, { max: 4, light: LIGHT, where, bare: true }); N.dots = dots(S, L); N.dots.visible = false; N.bodies = bodies(S); A.setMusic(null); lens(0); setState("smAbove"); void play(N);
 }
 registerState("smAbove", {
@@ -134,7 +134,7 @@ function tick(dt) {
     n.lies = !n.motor && Math.abs(n.th) < AB.on ? (n.lies || 0) + dt : 0; U.uTh.value = n.th; n.lamp.round(dt, n.motor ? 0 : Math.abs(wrap(n.th - was)) / Math.max(dt, 1e-3) * 0.6);
     if (n.cars.length) drive(dt); n.W.update({ t: n.t, wind: 0.10, windZ: 0, calm: 0.16 }); lens(dt); if (n.air) { const y = n.S.set.camera.position.y, h = ease((y - 40) / 160); U.uHigh.value = h; n.dots.visible = h > 0.02; n.H.roof.visible = y > 40; n.high = h; } else n.high = 0;
     // (from up there the beam is a long white plank: softer, so that the gold in it stays gold)
-    U.uBeam.value = n.up * (1 - 0.55 * n.high); n.H.glow(n.high); n.H.tick(dt, n.t); n.S.update(dt, n.t); if (n.S.gold && n.high) n.S.gold.beam(n.th - PI / 2, 0.5 - 0.36 * n.high, [0, 0]); n.T.tick(dt); n.Z.tick(dt);
+    U.uBeam.value = n.up * (1 - 0.55 * n.high); n.H.glow(n.high); n.H.tick(dt, n.t); n.S.update(dt, n.t); if (n.S.gold && n.high) n.S.gold.beam(n.th - PI / 2, 0.5 - 0.36 * n.high, [0, 0]); if (n.waves) n.T.waves(n.waves += dt); n.T.tick(dt, { M: { wave: n.waves > 0 } }); n.Z.tick(dt);
 }
 const click = () => { tone(520, 0.05, "triangle", 0.05, 380); noise(0.04, 0.03, 2200); rumble(0.2, 0.3, 40); };
 
@@ -162,7 +162,7 @@ async function play(n) {
     somebody(5, { s: he.s - 64, v: AB.v, gap: 16 }); await wait(RIDE ? 1 : 3.0); if (gone()) return; n.follow = top; if (!RIDE) air(top, 4.2); n.phase = "three"; n.log.push("second"); await wait(2.0); if (gone()) return; somebody(8, { s: n.cars[1].s - 58, v: AB.v * 0.8, want: AB.v * 0.72, gap: 22 }); n.log.push("truck"); await when(() => he.s > 226, 14); if (gone()) return; await wait(1.2); if (gone()) return;
     // they watch
     await fade(1, 0.35); if (gone()) return; inside(); T.L.look(_far); T.M.look(_far); T.L.feel("smile"); T.M.feel("calm"); lens(0); void fade(0, 0.4); n.log.push("watch"); await wait(0.9); if (gone()) return;
-    if (facts().crossed === "honked") { horn("his", -0.2); n.log.push("honk"); await wait(0.5); if (gone()) return; T.M.pose("wave", 0.35); await wait(2.1); if (gone()) return; T.M.pose("stand", 0.5); await wait(0.5); if (gone()) return; } else { await wait(0.8); if (gone()) return; }
+    if (facts().crossed === "honked") { horn("his", -0.2); n.log.push("honk"); await wait(0.5); if (gone()) return; T.M.feel("smile"); n.waves = 0.001; await wait(2.1); if (gone()) return; n.waves = 0; T.waves(null); await wait(0.5); if (gone()) return; } else { await wait(0.8); if (gone()) return; }
     const m = facts().missed || 0; talk.setNumber(() => m); T.M.feel("knows"); if (await say(m ? "youmissed" : "yougotall")) return; T.L.look(T.headOf(T.M)); if (await say("saidhello")) return; await wait(0.35); if (gone()) return; T.M.look(T.headOf(T.L)); await wait(0.3); if (gone()) return; if (await say("droveoverit")) return; T.L.feel("smile"); T.M.feel("smile"); await wait(1.7); if (gone()) return;
     await fade(1, 0.6); if (gone()) return; n.log.push("over"); if (n.res) n.res();
 }

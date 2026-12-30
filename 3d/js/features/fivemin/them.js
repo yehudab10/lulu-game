@@ -37,7 +37,7 @@ let N = null; export const now = () => N;
 export const need = () => { fetchSounds("lamp"); X.load("them"); return Promise.all([ALOFT.need(), HANDS.need()]); };
 
 export function enter() {
-    HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ low, where: placeRound }), T = ALOFT.aloft(S), H = house(S), W = X.storm("lamp"), U = S.U; S.set.camera.far = 2600; U.uRound.value = 1; U.uBeam.value = 0; U.uDay.value = 0.42; U.uStars.value = 0; S.lay(lines(facts().wrote)); S.tiller.visible = false; T.post.visible = false; T.show(false); S.tiller.visible = false; H.roof.visible = true; midwood(S);
+    HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ low, where: placeRound }), T = ALOFT.aloft(S), H = house(S), W = X.storm("lamp"), U = S.U; S.set.camera.far = 2600; U.uRound.value = 1; U.uBeam.value = 0; U.uDay.value = 0.42; U.uStars.value = 0; S.lay(lines(facts().wrote, facts().own)); S.tiller.visible = false; T.post.visible = false; T.show(false); S.tiller.visible = false; H.roof.visible = true; midwood(S);
     const G = saltpane(S), rags = {}; for (const who of ["lulu", "mirel"]) rags[who] = rag(who, S);
     // (the coins Mirel laid on the road to town, one night at four)
     const zig = new Gold(120, (s, v, o) => { const x = round(-s), a = -1.0968, q = 1 / Math.hypot(a, 1); return o.set(x + v * q, 0, s + v * a * q); }); for (let i = 0; i < 110; i++) { const k = i / 11 % 2; zig.add(24 + i * 1.9, (k < 1 ? k : 2 - k) * 9.6 - 4.8, true); } zig.day(1); S.set.scene.add(zig.obj);

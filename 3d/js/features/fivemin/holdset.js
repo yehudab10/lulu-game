@@ -9,6 +9,7 @@ import { END, NOISE, rainOf } from "./storm.js";
 import * as P from "./props.js";
 import { Gold } from "./sheet.js";
 import { read } from "./wrote.js";
+import { FIRST, own, ROWS } from "./line.js";
 import { makeCars } from "./holdcars.js";
 const V3 = THREE.Vector3, PI = Math.PI, TAU = PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k));
 /** eye: how high the lens of the lamp is · from: where u = 0 lies · bend: where the road leaves the light · half: half the road's width · two: where the two lights are, and how far apart
@@ -23,8 +24,9 @@ export const RND = { from: 34, k: 62 };
 export const round = s => { const o = Math.max(0, RND.from - s), l = Math.min(o, RND.from); return l * l / RND.k + (o - l) * 2 * RND.from / RND.k; }, roundSlant = s => -2 * Math.min(Math.max(0, RND.from - s), RND.from) / RND.k;
 /** place(), on the road that goes round */
 export const placeRound = (u, v, out = new V3()) => out.set(round(ROAD.from + u) - v, 0, -(ROAD.from + u));
-/** What lies on the road: what she wrote there (5.5; wrote.js). Nothing: the coins lie there anyway, in three straight rows of eight. */
-export const lines = text => { const L = read(text); return L.length ? L : Array.from({ length: 24 }, (_, i) => ({ u: 38 + (i >> 3) * 74 + (i % 8) * 4.6, v: [1.75, -1.75, 1.75][i >> 3], stroke: i >> 3 })); };
+/** What lies on the road: the first eight, what she wrote there (5.5; wrote.js) or, if she wrote nothing, rows: Mirel's three beside the cart and, farther out, as she has always laid them; and Lulu's own n at the end. */
+const FAR = Array.from({ length: 24 }, (_, i) => ({ u: 38 + (i >> 3) * 74 + (i % 8) * 4.6, v: [1.75, -1.75, 1.75][i >> 3], stroke: i >> 3 }));
+export const lines = (text, n = 0) => { const extra = (L, stroke) => L.map(([u, v]) => ({ u, v, stroke })), L = read(text); return [...extra(FIRST, -1), ...(L.length ? L : [...read(ROWS), ...FAR]), ...extra(own(text, n), -2)]; };
 /** Half as wide as the light lies on the ground, r metres off */
 export const wide = r => 4.7 + r * 0.021;
 export const LIGHT = `uniform float uTh,uBeam,uEnd,uWider;float lying(vec2 q){float r=length(q),a=atan(q.x,-q.y)-uTh;a=mod(a+3.14159,6.28318)-3.14159;float l=a*r/((4.7+r*.021)*uWider);return uBeam*exp(-l*l*l*l*.9)*smoothstep(10.,30.,r)*(1.-smoothstep(246.,300.,r))*(.72+uEnd*smoothstep(90.,240.,r));}

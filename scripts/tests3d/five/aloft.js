@@ -1,5 +1,5 @@
 // Story Mode, chapter 5, the second half around "hold it still": from above (features/fivemin/above.js) and the six panes (them.js). `run(t, part, scene)`: part: idle: nobody touches anything · thumb: upright, a finger that pushes, pinches, turns the light and rubs · pad: a controller
-// scene: "above" | "them" | "all": from the beginning of 5.6 through 5.7 to the white picture, in one go.
+// scene: "above" | "them" | "all": from the end of 5.5 (its last beat) through 5.6 and 5.7 to the white picture, in one go.
 // In each: nothing nearer to the lens than 0.6 m, what's said is what was done, and whoever does nothing: somebody else does it.
 module.exports = async function run(t, part, scene) {
   const origin = new URL(t.page.url()).origin, F = "ctx.five", g = c => t.game(c), has = (w, sec, n = "a") => t.until(`window.__z.${n}.includes("${w}")`, w, sec * 1000), idle = part === "idle";
@@ -22,7 +22,7 @@ module.exports = async function run(t, part, scene) {
         if (part === "pad") { if (Z.press) { if (!--Z.press) btn(false); } else if (b.on || b.want) { Z.wait = (Z.wait || 0) + 1; if (Z.wait > 34) { Z.wait = 0; Z.press = 5; btn(true); } } } }
     }; loop();
   }, part);
-  const first = scene === "them" ? "them" : "above"; await g(`(${F}.talk.log.length = 0, ${F}.begin(5), Object.assign(${F}.facts(), { came: "late", missed: 3, crossed: "honked", crate: ${idle ? 1 : 0}, wrote: ${idle ? `""` : "window.__ink"} }), ${F}.play("${first}"))`); if (!await t.until(first === "above" ? `!!window.__A.now()` : `!!window.__T.now()`, "she's in the lamp room", 150000)) return;
+  const first = scene === "them" ? "them" : "above"; await g(`(${F}.talk.log.length = 0, ${F}.begin(5), Object.assign(${F}.facts(), { came: "late", missed: 3, crossed: "honked", crate: ${idle ? 1 : 0}, wrote: ${idle ? `""` : "window.__ink"}, own: 5 }), ${F}.play("${scene === "all" ? "wrote" : first}"))`); if (!await t.until(first === "above" ? `!!window.__A.now()` : `!!window.__T.now()`, "she's in the lamp room", 150000)) return;
   const said = async () => (await g(`${F}.talk.log`)).join(" ");
   if (first === "above") {
     for (const w of ["whole", "comes", "beam"]) if (!await has(w, 200)) return; if (part === "thumb") { const z = await t.L(`({ a: window.__z.d0, b: window.__z.d1 })`); t.check("two fingers bring it nearer", z.b < z.a * 0.95, `${z.a} ${z.b}`); }

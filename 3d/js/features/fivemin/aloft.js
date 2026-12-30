@@ -45,6 +45,8 @@ export function aloft(S) {
         /** the lever goes over (0 the motor runs, 1 it stands) · her hand goes to it (0 … 1; −1: it's hers again) */
         switchOff(k) { lever.rotation.x = -0.6 + 1.2 * k; },
         reach(k) { if (k < 0) { M.hand = null; return; } root.updateWorldMatrix(true, true); lever.children[1].getWorldPosition(a); M.hand = { x: a.x, y: a.y + 0.03, z: a.z, w: k, left: false, g: 0.7 }; },
+        /** Mirel waves, high enough to be seen beside her curls · null: no more */
+        waves(t) { if (t == null) { M.hand = null; return; } root.updateWorldMatrix(true, true); at(M, -0.25 - Math.sin(t * 9) * 0.055, 1.36, 0.34, q); M.hand = { x: q.x, y: q.y, z: q.z, w: 1, left: false, g: 0.05 }; },
         /** She rubs the glass from inside: her hand goes round, a cloth under it · null: no more */
         rubs(t, like) { if (t == null) { M.hand = null; if (cloth) cloth.visible = false; return; } if (!cloth) { cloth = like.clone(); cloth.scale.setScalar(0.92); root.add(cloth); } root.updateWorldMatrix(true, true); at(M, -0.10 + Math.cos(t * 4) * 0.055, 0.98 + Math.sin(t * 4) * 0.045, 0.40, q); M.hand = { x: q.x, y: q.y, z: q.z, w: 1, left: false, g: 0.15 }; cloth.visible = true; root.worldToLocal(cloth.position.copy(q)); cloth.position.z -= 0.115; cloth.position.y += 0.02; cloth.rotation.z = Math.sin(t * 4) * 0.2; },
         /** a: Mirel holds out her hand · b: Lulu's is in it (she: Mirel's goes and gets it) · −1: they're their own again */
