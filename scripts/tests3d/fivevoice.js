@@ -9,6 +9,9 @@ const YET = [], yet = (() => { let on = false; const out = []; for (const l of f
 const UNSAID = ["crooked"];
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
+// ── season 2 (features/athome/lines.js, voices.js, assets/athome/voice): the same rules, chapter by chapter; scenes that stand, but whose lines aren't recorded yet, are in YET2 ──
+const HOME = path.join(ROOT, "3d/js/features/athome"), DIR2 = path.join(ROOT, "3d/assets/athome/voice"), YET2 = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.10", "1.11", "1.12"];
+const scenes2 = () => { const f = path.join(HOME, "lines.js"), o = {}; if (!fs.existsSync(f)) return o; let sec = ""; for (const l of fs.readFileSync(f, "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d\.\d+)/); if (h) sec = h[1]; if (/^    [a-z0-9]+: \[/.test(l)) for (const m of l.matchAll(/([a-z0-9]+): \["[a-z]+", /g)) (o[sec] ||= []).push(m[1]); } return o; };
 // (fast: "real": the voices play in real time, so the game has to as well, as it does for a player)
 module.exports = {
   name: "fivevoice", fast: "real", viewport: { width: 844, height: 390 }, save2d: { totalCoins: 5, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
@@ -24,6 +27,17 @@ module.exports = {
     t.check("no voice without a line, and every line a scene's own file says is fetched with it", !all.gone.length && !all.lost.length && !all.nowhere.length, JSON.stringify([all.gone, all.lost, all.nowhere]));
     const files = fs.readdirSync(DIR).filter(f => f.endsWith(".mp3")), names = new Set(files.map(f => f.slice(0, -4))), kb = files.reduce((s, f) => s + fs.statSync(path.join(DIR, f)).size, 0) / 1024, keys = Object.keys(all.voices);
     t.check("the list and the folder are the same, and small", keys.every(k => names.has(k)) && files.length === keys.length && kb < 20 * keys.length, `${files.length} files, ${Math.round(kb)} KB, ${keys.filter(k => !names.has(k))}`);
+    // ── season 2 ──
+    const sc = scenes2(), there = fs.existsSync(path.join(HOME, "lines.js")), files2 = fs.existsSync(DIR2) ? fs.readdirSync(DIR2).filter(q => q.endsWith(".mp3")).map(q => q.slice(0, -4)) : [];
+    if (there && fs.existsSync(path.join(HOME, "voices.js"))) {
+      const two = await p.evaluate(async ({ sc, yet }) => {
+        const F = "/3d/js/features/", { SAY } = await import(F + "fivemin/lines.js"), was = new Set(Object.keys(SAY)); await import(F + "athome/lines.js"); const K = await import(F + "fivemin/spoken.js"), V = await import(F + "fivemin/voice.js"), { VOICES, SCENES, hear } = await import(F + "athome/voices.js");
+        const mine = K.spoken().filter(l => !was.has(l.id)), ids = Object.keys(sc).filter(n => !yet.includes(n)).flatMap(n => sc[n]).filter(id => !was.has(id)), got = []; const old = V.io.fetch; V.io.fetch = async k => { const b = await old(k); got.push(k + (b && b.byteLength > 1000 ? "" : "!")); return b; }; const first = Object.keys(SCENES)[0]; SCENES[first] ||= []; await hear(first); V.io.fetch = old;
+        return { keys: Object.keys(VOICES), none: mine.filter(l => ids.includes(l.id) && !VOICES[l.key]).map(l => l.key), old: mine.filter(l => VOICES[l.key] && VOICES[l.key][0] !== K.mark(l.text)).map(l => l.key), gone: Object.keys(VOICES).filter(k => !mine.some(l => l.key === k)), wrong: Object.entries(SCENES).flatMap(([n, L]) => L.filter(k => !(sc[n] || []).includes(k))), got, first: SCENES[first], ready: SCENES[first].filter(k => !V.has(k)), silent: mine.filter(l => !ids.includes(l.id) && !VOICES[l.key]).map(l => l.key) };
+      }, { sc, yet: YET2 });
+      t.check(`season 2: no line without a voice (${Object.keys(sc).filter(n => !YET2.includes(n)).join(", ")}; not yet: ${YET2.join(", ") || "none"})`, !two.none.length, `${two.none.join(" ")} · ${AGAIN}`); t.check("season 2: no voice says old words, and none is without a line or in the wrong scene", !two.old.length && !two.gone.length && !two.wrong.length, JSON.stringify([two.old, two.gone, two.wrong])); if (two.silent.length) console.log(`    (season 2, no voice yet: ${two.silent.join(" ")})`);
+      const kb2 = files2.reduce((q, k) => q + fs.statSync(path.join(DIR2, k + ".mp3")).size, 0) / 1024; t.check("season 2: the list and the folder are the same, and small", two.keys.length === files2.length && two.keys.every(k => files2.includes(k)) && kb2 < 20 * two.keys.length, `${files2.length} files, ${two.keys.length} in the list, ${Math.round(kb2)} KB`); t.check("season 2: a scene fetches its own lines out of its own folder, and they can be said", two.first.every(k => two.got.includes(k)) && !two.got.some(k => k.endsWith("!")) && !two.ready.length, JSON.stringify([two.got, two.ready]));
+    } else if (there || files2.length) t.check("season 2: its lines, its list and its recordings are all there", false, JSON.stringify([there, files2.length]));
     // ── a scene: she stops for somebody at the side of the road (nobody presses anything) ──
     const open = async () => {
       await p.goto(origin + "/3d/storymode.html?test&storymode=1"); await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "Story Mode's page", 120000);
