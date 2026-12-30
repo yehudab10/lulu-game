@@ -135,3 +135,17 @@ Nobody explains how the board does it. Up to the end of 6 everybody thinks it on
 
 **What gets cut, first to last:** the moving cars (they stand) · Avenue K · rooms, from thirty to twelve · the drawer.
 **Not to be cut:** the picture as crooked as it was · the hand · that there's nobody on it but the people in the room · that the world outside the window is bigger · the half second between finger and window · the ring on the edge.
+
+## The drawings are accepted (2026-12-30, third version, ci/table af2ef1b5a)
+
+Four readers who knew nothing have seen them, two per version. The last two: neighbors with cake and coffee round a model of their own street; both would go in and sit down; nobody mean, nobody sad; nobody is clearly in charge. 5.9: both saw by themselves that the girl's finger makes the real bus stop walk off ("funny first, slightly eerie second"). That's what the season needs. It can be built on.
+
+To keep in mind when it's built:
+- Winston smiles while he thinks; with low brows he's "stern, almost scheming", and he must never be the grumpy one.
+- The woman with the pot sits down and is served, too. Whoever always carries the pot is read as the help.
+- Connie isn't a joke about size: she eats, tells, laughs, like everybody.
+- At the window one sees faces from the side, not only the backs of heads (a "clump of hair").
+- The walking bus stop: its legs have to be seen clear of the bench; gray and thin it's read as a skeleton for a moment. Its own blue on the shoes would do.
+- The woman with the cart gets something out of it (the stop walks to HER side of the street, or offers her the bench): otherwise a girl takes an old woman's seat. As a joke it's better that way round, too.
+- Lulu's face stays in the picture held upright, and no lock of hair before her mouth.
+- The table has the same houses in every picture.

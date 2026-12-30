@@ -80,10 +80,14 @@ Found on the way, worth knowing:
 
 **Joining chapter 6:** onto ci/five-six come ci/five-water, ci/five-door, ci/people-two, ci/five-voices-six, ci/five-six-sound. `sound.js` from ci/five-six, `ringcars.js` by hand; beats into `ALL` and `CH6.beats` in `ch6.js`, their order is checked in `fivehump7.js`. With chapter 5, `voices.js`, `spoken.js`, `fivevoice.js` conflict: keep both blocks, 5 first. Bake `fivemin.blend` again.
 
+**Joined:** all of chapter 6 with chapter 5, the figures and the voices so far is `ci/five-join` (worktree `/home/user/w/join`, the coordinator's). Helpers go on in their own branches, small commits, and it's merged from there. Cut in 6.8–6.10: "Four o'clock, up the block…" and "It's on the stove. It's hot."
+
 ### Season 2
-- **Chapter 1:** `ci/home-rooms` 636db13c0 (WIP). The apartment that's the same in both worlds: accepted. Furnishing (eleven pieces, pushing, thumps): plays through (reported), not judged by me. Read run **52768312611**. Clip and sheet are missing (`scripts/athome/README.txt`; take that folder out before landing). Then step 3: the hook, as a gray box. Landing this changes apartments in the live game, too (kitchen on the side wall; furniture stays where it was pushed).
-- **People:** `ci/people-two` 3b3693b38. Mrs. Adler and the man from six accepted. Bathrobe man with the trumpet finished (reported). Man on the ladder: three checks red, the exact fixes are in the commit message.
-- **The kitchen drawing:** `ci/table` 1199f0eb7 (WIP). Second version is written, not rendered; commands in `scripts/sketch/home/`. Then the 5.9 drawing, both to two readers who know nothing, then Platz. Connie, Platz and Marisol are over 9,000 triangles.
+- **Chapter 1** (`ci/home-rooms` e884392b0): the apartment, the furnishing and the gray hook are accepted. Now her wall, the street and the rest by `key.md`; the helper reports after 1.7 + 1.8. Take `scripts/athome/` out before landing. Landing it changes apartments in the live game, too (kitchen on the side wall; furniture stays where it was pushed; tested with old saves: `oldflat`).
+- **`ci/toilet-door`** (coming): the golden toilet blocks the kitchen of three-room homes in the live game; small fix of its own, lands before season 2.
+- **People** (`ci/people-two`): all figures of chapter 1 finished. Triangles down on `ci/table`, to be merged over. Now Platz: first the still figure and three expressions.
+- **The kitchen drawings** (`ci/table` af2ef1b5a): accepted by two readers who knew nothing; what to watch when it's built stands at the end of `../home/board.md`.
+- **The run, cars as one, the sliding street** (`ci/home-run`): gray boxes, just begun.
 - Then on by `../home/build-order.md`.
 
 ### Small things, for later
