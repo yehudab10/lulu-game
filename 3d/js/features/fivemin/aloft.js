@@ -1,5 +1,5 @@
 // features/fivemin/aloft.js — THE TWO OF THEM UP THERE (chapter 5: 5.6, 5.7, 5.8): Mirel and Lulu in the lamp room, seen through the glass from outside, the lamp behind them. It stands in the set of holdset.js.
-//   const U = aloft(S)   U.show(on) · U.shot("two" | "gives" | "mirel" | "lulu") → { t, w }: [from, to, how wide], upright and sideways · U.tick(dt) · U.day(k) · U.give(k) the glass of tea goes from her hands (0) to Lulu's (1)
+//   const U = aloft(S)   U.show(on) · U.shot("two" | "gives" | "hands" | "mirel" | "lulu") → { t, w }: [from, to, how wide], upright and sideways · U.tick(dt) · U.day(k) · U.give(k) the glass of tea goes from her hands (0) to Lulu's (1)
 // They stand on the wooden step round the lamp; in front of them the one pane that has no post.
 import * as THREE from "three";
 import * as FOLK from "./people.js";
@@ -14,7 +14,7 @@ export const need = () => FOLK.ready("lulu", "mirel");
 /** Ima's slippers: she came down in them. */
 export function slippers(L) {
     const all = {}, wool = P.M("#8fb3cf", { roughness: 1 }), white = P.M("#f4efe6", { roughness: 1 }); for (const s of ["L", "R"]) {
-        const g = new THREE.Group(), a = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), wool), b = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.013, 8, 18), white), c = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), white); a.scale.set(0.066, 0.058, 0.142); a.position.set(0, -0.012, 0.022); b.scale.setScalar(1.22); b.rotation.x = PI / 2 - 0.2; b.position.set(0, 0.034, -0.040); c.position.set(0, 0.046, 0.044); g.add(a, b, c);
+        const g = new THREE.Group(), a = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), wool), b = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.013, 8, 18), white), c = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), white); a.scale.set(0.070, 0.062, 0.146); a.position.set(0, -0.012, 0.024); const toe = new THREE.Mesh(a.geometry, wool); toe.scale.set(0.064, 0.050, 0.076); toe.position.set(0, -0.018, 0.108); g.add(toe); b.scale.setScalar(1.22); b.rotation.x = PI / 2 - 0.2; b.position.set(0, 0.034, -0.040); c.position.set(0, 0.046, 0.044); g.add(a, b, c);
         g.position.set(0, 0.034 - L.at0["foot" + s].y, 0.040); L.B["foot" + s].add(g); all[s] = g;
     } return all;
 }
@@ -34,7 +34,7 @@ export function aloft(S) {
     const front = new THREE.PointLight("#ffd9a6", 0, 7, 1.3), cool = new THREE.PointLight("#9db7e6", 0, 7, 1.3); front.position.set(0.3, Y + 1.75, -2.9); cool.position.set(-1.6, Y + 1.5, -2.5); root.add(front, cool);
     // the motor's switch: a brass post between them, with a lever on it
     const post = new THREE.Group(), lever = new THREE.Group(); post.position.set(-0.03, Y, -1.74); post.add(P.cyl(0.05, 0.08, 0.05, S.iron, 0, 0.025, 0, 18), P.cyl(0.022, 0.026, 0.84, S.brass, 0, 0.45, 0, 14), P.box(0.13, 0.10, 0.09, S.iron, 0, 0.90, 0)); lever.position.y = 0.94; lever.add(P.cyl(0.009, 0.011, 0.15, S.brass, 0, 0.075, 0, 10), P.cyl(0.026, 0.026, 0.052, "#a92f27", 0, 0.165, 0, 14)); lever.rotation.x = -0.6; post.add(lever); root.add(own(post));
-    const tea = own(glassOf()), a = new V3(), b = new V3(), q = new V3(), look = new V3(); tea.visible = false; root.add(tea); let teaK = -1, day = 0;
+    const tea = own(glassOf()), a = new V3(), b = new V3(), q = new V3(), look = new V3(); tea.visible = false; root.add(tea); let teaK = -1, day = 0, cloth = null;
     const at = (f, x, y, z, o = new V3()) => f.obj.localToWorld(o.set(x, y, z)), headOf = f => f.B.head.getWorldPosition(new V3());
     const U = {
         root, L, M, lamp, tea, post, headOf,
@@ -45,14 +45,19 @@ export function aloft(S) {
         /** the lever goes over (0 the motor runs, 1 it stands) · her hand goes to it (0 … 1; −1: it's hers again) */
         switchOff(k) { lever.rotation.x = -0.6 + 1.2 * k; },
         reach(k) { if (k < 0) { M.hand = null; return; } root.updateWorldMatrix(true, true); lever.children[1].getWorldPosition(a); M.hand = { x: a.x, y: a.y + 0.03, z: a.z, w: k, left: false, g: 0.7 }; },
+        /** She rubs the glass from inside: her hand goes round, a cloth under it · null: no more */
+        rubs(t, like) { if (t == null) { M.hand = null; if (cloth) cloth.visible = false; return; } if (!cloth) { cloth = like.clone(); cloth.scale.setScalar(0.92); root.add(cloth); } root.updateWorldMatrix(true, true); at(M, -0.10 + Math.cos(t * 4) * 0.055, 0.98 + Math.sin(t * 4) * 0.045, 0.40, q); M.hand = { x: q.x, y: q.y, z: q.z, w: 1, left: false, g: 0.15 }; cloth.visible = true; root.worldToLocal(cloth.position.copy(q)); cloth.position.z -= 0.115; cloth.position.y += 0.02; cloth.rotation.z = Math.sin(t * 4) * 0.2; },
+        /** a: Mirel holds out her hand · b: Lulu's is in it (she: Mirel's goes and gets it) · −1: they're their own again */
+        hold(a, b = 0, she = false) { M.obj.position.x = -STAND.x + 0.10 * Math.max(0, b) * (a > 0 ? 1 : 0); if (a < 0) { M.hand = L.hand2 = null; return; } root.updateWorldMatrix(true, true); at(M, -0.17, 0.78, 0.30, q); at(L, 0.24, 0.80, 0.20, look); q.lerp(look, she ? 0.30 + 0.62 * b : 0.45 + 0.47 * b); M.hand = { x: q.x, y: q.y, z: q.z, w: a, left: false, g: 0.12 + 0.35 * b }; L.hand2 = b > 0.01 ? { x: q.x - 0.045, y: q.y + 0.020, z: q.z - 0.065, w: b, left: true, g: 0.45 } : null; },
         /** Mirel looks at her from the slippers (0) up to her face (1) */
         upward(k) { root.updateWorldMatrix(true, true); L.B.head.getWorldPosition(b); at(L, 0, 0.05, 0.10, a); M.look(look.lerpVectors(a, b, k)); },
         shot(name) {
             const y = room.position.y + Y, x = STAND.x, z = STAND.z; return {
                 two: { t: [[0.05, y + 1.24, z - 2.66], [0.02, y + 1.12, z], 53], w: [[0.55, y + 1.18, z - 2.0], [0, y + 0.98, z], 42] },
                 gives: { t: [[0.10, y + 1.24, z - 2.64], [0.02, y + 1.06, z], 53], w: [[0.35, y + 1.10, z - 1.75], [0, y + 0.95, z], 42] },
-                mirel: { t: [[0.42, y + 1.16, z - 1.55], [-x + 0.10, y + 1.04, z], 34], w: [[0.50, y + 1.16, z - 1.55], [-x + 0.24, y + 1.06, z], 30] },
-                lulu: { t: [[-0.42, y + 1.20, z - 1.55], [x - 0.10, y + 1.12, z], 34], w: [[-0.50, y + 1.20, z - 1.55], [x - 0.24, y + 1.12, z], 30] },
+                hands: { t: [[0.10, y + 0.92, z - 1.62], [0.02, y + 0.80, z], 34], w: [[0.20, y + 0.96, z - 1.45], [0, y + 0.82, z], 30] },
+                mirel: { t: [[0.42, y + 1.16, z - 1.55], [-x + 0.01, y + 1.07, z], 36], w: [[0.50, y + 1.16, z - 1.55], [-x + 0.24, y + 1.06, z], 30] },
+                lulu: { t: [[-0.42, y + 1.20, z - 1.55], [x - 0.01, y + 1.14, z], 36], w: [[-0.50, y + 1.20, z - 1.55], [x - 0.24, y + 1.12, z], 30] },
             }[name];
         },
         tick(dt, o = {}) {

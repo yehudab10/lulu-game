@@ -1,7 +1,10 @@
 // features/fivemin/holdhouse.js — HER PLACE, SEEN FROM ABOVE (chapter 5: 5.6, 5.8): the tower from outside, the keeper's little house with one lit window (behind it an ironing board and an empty crate), the dock, a boat, her laundry on the line.
+//   const town = midwood(S): its rooftops, far off
 //   const H = house(S)   S: holdset.js   H.tick(dt, t) · H.day(k) · H.glow(k): the lamp, seen from above · H.roof: the tower's roof (not drawn for a lens that's inside)
 // Metres; the tower's foot is 0,0,0, the sea at −x, the road goes off toward −z and round to Midwood (holdset.js › round).
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { END } from "./storm.js";
 import * as P from "./props.js";
 import { cloth } from "./day.js";
 import { ROAD } from "./holdset.js";
@@ -38,4 +41,13 @@ export function house(S) {
         glow(k) { spot.visible = k > 0.02; spot.material.uniforms.k.value = k * (1 - day); },
         day(k) { day = k; warm.intensity = 5 * (1 - k * 0.4); for (const m of cl) m.material.emissiveIntensity = 0.02 + 0.10 * k; },
         tick(dt, t) { for (const c of cl) c.blow(t * 0.7); boat.position.y = 0.05 + Math.sin(t * 0.9) * 0.06; boat.rotation.z = Math.sin(t * 0.7) * 0.04; boat.rotation.y = Math.PI / 2 + 0.12 + Math.sin(t * 0.23) * 0.05; } };
+}
+
+/** Midwood from the lamp: rooftops, very small, in the morning haze, where the road goes. */
+export function midwood(S) {
+    let q = 29; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [], put = (g, c) => { const n = g.attributes.position.count, k = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g = g.index ? g.toNonIndexed() : g; const m = g.attributes.position.count, b = new Float32Array(m * 3); for (let i = 0; i < m; i++) b.set([k.r, k.g, k.b], i * 3); g.setAttribute("c", new THREE.BufferAttribute(b, 3)); g.deleteAttribute("uv"); L.push(g); };
+    const wall = ["#b4674e", "#c98c63", "#d9c7a4", "#a9584a", "#cfae86", "#9f7461"], dark = "#4a4a52", box = (w, h, d, x, y, z, c) => put(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), c);
+    for (let r = 0; r < 5; r++) for (let x = -170 + rnd() * 8; x < 170; ) { const w = 9 + rnd() * 6, h = 7 + rnd() * 5 + r * 1.6, z = r * 17, c = wall[Math.floor(rnd() * wall.length)]; box(w - 0.6, h, 11, x + w / 2, 0, z, c); box(w - 0.2, 0.8, 11.4, x + w / 2, h, z, rnd() < 0.5 ? "#e6dcc6" : c); for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) box(1.3, 1.7, 0.2, x + w * (0.25 + i * 0.25), 2.2 + f * 3.4, z - 5.6, rnd() < 0.16 ? "#ffd48a" : "#39424f");
+        const k = rnd(); if (k < 0.18) { put(new THREE.CylinderGeometry(1.5, 1.5, 2.8, 10).translate(x + w / 2, h + 4.2, z), "#7c5a3c"); put(new THREE.ConeGeometry(1.8, 1.3, 10).translate(x + w / 2, h + 6.2, z), "#5a4634"); for (const s of [-0.9, 0.9]) box(0.2, 2.4, 0.2, x + w / 2 + s, h + 0.6, z, dark); } else if (k < 0.45) box(1.2, 2.4, 1.2, x + w * 0.7, h + 0.4, z + 2, "#8c4a3c"); else if (k < 0.62) box(2.6, 2.4, 3, x + w * 0.4, h + 0.4, z, "#c9bda4"); x += w; }
+    const far = 600, [dx, dz] = [0.752, 0.659], m = new THREE.Mesh(mergeGeometries(L), S.shader({ vertexShader: "attribute vec3 c;varying vec3 vC,vN,vW;void main(){vC=c;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}", fragmentShader: `varying vec3 vC,vN,vW;uniform float uDay;void main(){vec3 n=normalize(vN);float l=.55+.45*max(0.,dot(n,normalize(vec3(.75,.45,-.5))))+.25*max(0.,n.y);vec3 c=vC*l*mix(vec3(.55,.60,.70),vec3(1.12,.92,.84),smoothstep(.4,1.,uDay));c=mix(c,vec3(.86,.72,.68)*(.7+.3*uDay),.40-.012*clamp(vW.y,0.,20.));gl_FragColor=vec4(c*uDay,1.);${END}}` })); m.position.set(dx * far, 0, dz * far); m.rotation.y = Math.atan2(dx, dz); S.add(m); return m;
 }

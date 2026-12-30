@@ -36,17 +36,18 @@ function take(L, w, how) {
 }
 const _m = new THREE.Matrix4();
 /** A sleeve from her wrist back along her arm and on, out of the picture; it has folds, and a cuff */
-function sleeve(q, w) {
-    const K = 22, R = 26, pos = [], idx = [], back = q.d.clone().negate(), down = new V3(0.02, -0.55, 0.85), a = new V3(), b = new V3(), c = q.H.clone().addScaledVector(back, 0.026), ax = back.clone(), P = [];
+function sleeve(q, w, flat = false) {
+    const K = 22, R = 26, pos = [], idx = [], back = q.d.clone().negate(), down = flat ? new V3(0.02, 0.42, 0.90) : new V3(0.02, -0.55, 0.85), a = new V3(), b = new V3(), c = q.H.clone().addScaledVector(back, 0.026), ax = back.clone(), P = [];
     for (let i = 0; i <= R; i++) { const k = i / R, r = i === 0 ? w.r[0] * 0.80 : i === 1 ? w.r[0] * 1.02 : lerp(w.r[0], w.r[1], Math.min(1, k * 1.5)); P.push([c.clone(), ax.clone(), r, k]); const step = i < 2 ? 0.004 : 0.86 / R; if (k > 0.5) ax.lerp(_v.copy(down).setX(q.d.x * -0.3), 0.06).normalize(); c.addScaledVector(ax, step); }
     for (const [m, x, r, k] of P) { a.crossVectors(x, _u).normalize(); b.crossVectors(x, a).normalize(); for (let j = 0; j < K; j++) { const t = j / K * 2 * PI, fold = k < 0.05 ? 0 : 0.055 * Math.sin(k * 41 + Math.sin(t + 0.6) * 1.7) * (0.5 + 0.5 * Math.sin(t * 2 + k * 9)) + 0.03 * Math.sin(k * 90 + t * 3), rr = r * (1 + fold); pos.push(m.x + (a.x * Math.cos(t) + b.x * Math.sin(t)) * rr, m.y + (a.y * Math.cos(t) + b.y * Math.sin(t)) * rr, m.z + (a.z * Math.cos(t) + b.z * Math.sin(t)) * rr); } }
     for (let i = 0; i < R; i++) for (let j = 0; j < K; j++) { const p = i * K + j, n = i * K + (j + 1) % K; idx.push(p, p + K, n, n, p + K, n + K); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: w.cloth, roughness: w.rough, side: THREE.DoubleSide })); return m;
 }
 const _u = new V3(0, 1, 0.01), _v = new V3();
-export function hand(who, set) {
+/** flat: it isn't on the handle but lies flat on something (them.js: on a rag, on the glass): the arm rises a little behind it, and doesn't fall away */
+export function hand(who, set, { flat = false } = {}) {
     const L = WHO[who].make(), o = who === "lulu" && L.look_ ? L.look_.outfit : null, piece = o && (pieceById(o.outer) || pieceById(o.top)), w = o ? { ...WHO.lulu, cloth: (piece && piece.color) || "#4FC3F7" } : WHO[who], out = new THREE.Group(), S = {}; out.name = "Hand_" + who;
-    for (const how of ["hold", "open"]) { const q = take(L, w, how), m = new THREE.Group(), a = new THREE.Mesh(q.g, q.mat), b = sleeve(q, w); set.own(q.g, b.geometry, b.material); a.frustumCulled = b.frustumCulled = false; m.add(a, b); m.position.copy(q.palm).negate(); const g = new THREE.Group(); g.add(m); g.rotation.y = w.left ? -SIDE : SIDE; g.scale.setScalar(1.16); g.position.y = how === "hold" ? 0.020 : 0.016; out.add(g); S[how] = g; out.names = q.names; }
+    for (const how of ["hold", "open"]) { const q = take(L, w, how), m = new THREE.Group(), a = new THREE.Mesh(q.g, q.mat), b = sleeve(q, w, flat); set.own(q.g, b.geometry, b.material); a.frustumCulled = b.frustumCulled = false; m.add(a, b); m.position.copy(q.palm).negate(); const g = new THREE.Group(); g.add(m); g.rotation.y = w.left ? -SIDE : SIDE; g.scale.setScalar(1.16); g.position.y = how === "hold" ? 0.020 : 0.016; out.add(g); S[how] = g; out.names = q.names; }
     if (L.free) L.free(); let k = 1;
     out.on = v => { k = v; S.hold.visible = v > 0.5; S.open.visible = v <= 0.5; const u = 1 - v; out.position.set(0.02 * u, 0.055 * Math.min(1, u * 2), w.z + 0.05 * u); return out; }; out.k = () => k; return out.on(1);
 }
