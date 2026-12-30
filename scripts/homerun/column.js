@@ -23,8 +23,8 @@ export function column(SHAPES, { rows = CO.rows, n = CO.n, plan = PLAN } = {}) {
 /** Around the runner: hands in, one row or the other, never in between, the mattress, the convertible, the branch. on(name, …): what the picture and the sounds hear */
 export class Over {
     constructor(Runner, C, { on = () => {}, rules = {}, go = 0, road = null } = {}) {
-        this.C = C; this.on = on; this.t = 0; this.go = go; this.step_ = 0; this.streak = 0; this.head = ""; this.headT = 0; this.miss = 0; this.done = false; this.press = 9; this.air = 0; this.road = road;
-        const say = n => (...a) => this.told(n, ...a); this.r = new Runner({ tops: () => this.now, rules: { ...CO.rules, ...rules }, on: Object.fromEntries(["hop", "jump", "land", "soft", "up", "bump", "step"].map(n => [n, say(n)])) }); this.r.edge = () => this.edge(); this.look(); this.r.put(C.units[0].car, 0.1);
+        this.C = C; this.rows = C.rows || CO.rows; this.on = on; this.t = 0; this.go = go; this.step_ = 0; this.streak = 0; this.head = ""; this.headT = 0; this.miss = 0; this.done = false; this.press = 9; this.air = 0; this.road = road;
+        const say = n => (...a) => this.told(n, ...a); this.r = new Runner({ tops: () => this.now, rules: { ...CO.rules, ...rules }, on: Object.fromEntries(["hop", "jump", "land", "soft", "up", "bump", "step"].map(n => [n, say(n)])) }); this.r.edge = () => this.edge(); this.look(); this.r.put(C.start || C.units[0].car, 0.1);
     }
     look() { const w = this.r ? this.r.w : 0; this.now = this.C.tops.filter(T => T.w > w - 9 && T.w < w + 26); if (this.road && this.C.end < w + 40) this.now.push(this.road); }
     part() { const T = this.r.on; return T && T.part ? T.part(cl((this.r.w - T.w + T.hl) / (2 * T.hl))) : T ? "road" : ""; }
@@ -33,10 +33,10 @@ export class Over {
         if (n === "soft") { this.miss++; this.streak = 0; this.head = "mat"; this.headT = 0; } this.on(n, ...a);
     }
     /** The mattress: twice as high, over the next two */
-    boing(T) { const r = this.r; if (r.alone) return; const q = this.spot(r.x, 0.9, 11.6, 9, 13); r.leap(q ? q.vy : 11.2, true); this.on("boing", T); }
+    boing(T) { const r = this.r, [like, most] = this.C.boing || [11.6, 13]; if (r.alone && !this.C.boing) return; const q = this.spot(r.x, 0.9, like, 9, most); r.leap(q ? q.vy : like, true); this.on("boing", T); }
     /** Where to come down in a row: of everything ahead the place that needs the jump most like `like`. t0: not before · → { vy, t, T } */
     spot(x, t0, like, least, most = this.r.R.most) {
-        const r = this.r, K = r.R; let best = null; for (const T of this.now) { if (Math.abs(T.x - x) > T.hw + 0.05) continue; const a = Math.max(T.w - T.hl + 0.35, r.w + K.speed * t0), b = T.w + T.hl - 0.4; for (let w = a; w <= b; w += 0.25) { const t = (w - r.w) / K.speed; if (t > 1.55) break; const y = T.y(cl((w - T.w + T.hl) / (2 * T.hl)), T), vy = (y - r.y + 0.5 * K.g * t * t) / t; if (vy < least || vy > most || vy - K.g * t > -1) continue; const cost = Math.abs(vy - like) + (T === r.on ? 1.2 : 0) + Math.max(0, 0.5 - (T.w + T.hl - w)); if (!best || cost < best.cost) best = { cost, vy, T, t }; } } return best;
+        const r = this.r, K = r.R, me = K.speed + (r.on ? r.on.vw || 0 : r.vw - K.speed); let best = null; for (const T of this.now) { if (Math.abs(T.x - x) > T.hw + 0.05) continue; const go = Math.max(1, me - (T.vw || 0)), a = Math.max(T.w - T.hl + 0.35, r.w + go * t0), b = T.w + T.hl - 0.4; for (let w = a; w <= b; w += 0.25) { const t = (w - r.w) / go; if (t > 2.4) break; const y = T.y(cl((w - T.w + T.hl) / (2 * T.hl)), T), vy = (y - r.y + 0.5 * K.g * t * t) / t; if (vy < least || vy > most || vy - K.g * t > -1) continue; const cost = Math.abs(vy - like) + (T === r.on ? 1.2 : 0) + Math.max(0, 0.5 - (T.w + T.hl - w)); if (!best || cost < best.cost) best = { cost, vy, T, t }; } } return best;
     }
     /** At an edge, by herself: as far as it takes, but not over an empty hook (then it's just far enough for the mats) */
     edge() { const r = this.r, K = r.R, q = this.spot(r.aim ?? r.x, 0.34, K.hop, 3.2), far = q && q.vy > 7.1 && !r.alone && r.bad < 2; r.leap(!q || far ? 6.1 : q.vy, false); }
@@ -44,11 +44,11 @@ export class Over {
     jump() { const r = this.r, q = this.spot(r.aim ?? r.x, 0.5, r.R.jump, 4.4); r.leap(q ? q.vy : r.R.jump, true); this.on("own", q); }
     /** to the other row, in one leap that's exactly as high as it has to be */
     lane(d) {
-        const r = this.r, R = this.C.rows || CO.rows, now = Math.abs(r.x - R[0]) < Math.abs(r.x - R[1]) ? 0 : 1, to = cl((this.want ?? now) + d, 0, 1); if (to === (this.want ?? now)) { this.on("nowhere", d); return; } this.want = to; if (r.on || r.air && !r.flying && this.air < 0.5 && r.y > 1.2) { r.aim = R[to]; this.side(R[to]); } else { r.aim = r.flying ? r.aim : R[to]; this.late = 0.45; }
+        const r = this.r, R = this.rows, now = Math.abs(r.x - R[0]) < Math.abs(r.x - R[1]) ? 0 : 1, to = cl((this.want ?? now) + d, 0, 1); if (to === (this.want ?? now)) { this.on("nowhere", d); return; } this.want = to; if (r.on || r.air && !r.flying && this.air < 0.5 && r.y > 1.2) { r.aim = R[to]; this.side(R[to]); } else { r.aim = r.flying ? r.aim : R[to]; this.late = 0.45; }
     }
     side(x) { const r = this.r, K = r.R, q = this.spot(x, 0.16 + Math.max(0, Math.abs(x - r.x) - 0.5) / K.side, K.hop * 1.3, r.on ? 3.4 : -1); r.aim = x; r.leap(q ? q.vy : K.hop * 1.2, true); }
     update(dt, h) {
-        this.t += dt; const r = this.r, R = CO.rows; for (const T of this.C.tops) T.vw = this.go; if (this.go) for (const T of this.C.tops) T.w += this.go * dt; this.look(); if (h.lane) this.lane(h.lane);
+        this.t += dt; const r = this.r, R = this.rows; if (this.C.step) this.C.step(dt); else for (const T of this.C.tops) T.vw = this.go; if (this.go) for (const T of this.C.tops) T.w += this.go * dt; this.look(); if (h.lane) this.lane(h.lane);
         if (h.jump) this.press = 0; else this.press += dt; this.air = r.on ? 0 : (this.air || 0) + dt; if (this.press < 0.18 && !h.lane && !(this.late > 0) && (r.on || r.air && !r.flying && !r.own && this.air < 0.13)) { this.press = 9; this.jump(); }
         if (this.late > 0) { this.late -= dt; if (r.on && Math.abs(r.x - R[this.want]) > 0.7) { this.late = 0; r.aim = R[this.want]; this.side(R[this.want]); } }
         if (r.alone && r.on && r.on.U) { const row = r.x > 0 ? 1 : 0, B = this.C.units.find(U => U.r === row && U.what === "bare" && U.cab.w > r.w + 1 && U.cab.w < r.w + 11); if (B) { const k = r.idle; this.lane(row ? -1 : 1); r.idle = k; } }          // (nobody there: she finds the way round an empty hook herself)
