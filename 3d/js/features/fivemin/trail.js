@@ -71,6 +71,7 @@ function begins(rail, s, o = {}, over = 1.3) {
     N.push = new Push({ L: N.L, M: N.M, cart: N.cart, gold: N.gold, root: root(), rail, s, room: TR.room, ...o }); N.push.on = heard; N.phase = "push"; N.pose = N.push; const f = (dt, cam) => N.push.look(dt, cam); if (N.eye) N.eye.follow(f, over); else N.eye = Object.assign(new Eye(SHOTS, () => N.pose, W), { fn: f });
 }
 function heard(what, a, b) {
+    if (N.heard) N.heard(what, a, b);          // (the tests listen, too)
     if (what === "clank" && a === 1) N.after(0.55, () => say("kickit")); if (what === "kick" && !a) N.after(0.35, () => N.push.jam && say("kicklower")); if (what === "kick" && a) { talk.drop("kickit"); talk.drop("kicklower"); }
     if (what === "coin" && N.sweep && !N.sweep.t && N.push.total >= 4) N.sweep.go(N.push.s + 72); if (what === "coin" && N.B && a === 6) N.push.mute = true;
 }
@@ -121,7 +122,7 @@ export const ACT = {
     trshot: (n, sec = 0) => { if (N) shot(n, sec); }, trpose: (who, p, t = 0.3) => { if (N) N[who === "lulu" ? "L" : "M"].pose(p, t); }, trfeel: (who, m) => { if (N) N[who === "lulu" ? "L" : "M"].feel(m); },
     /** ✋ The handle. */
     trtake: async () => {
-        const n = N; N.phase = "take"; N.at = 0; shot("take", 0.8); N.L.look(null); film(false); await N.clock.until(() => N.took); if (N !== n) return; HUD.prompt(""); N.asked = false; const L = N.L, a = spot(...BEHIND), b = spot(0, -PUSH.behind); L.pose("stand", 0.2);
+        const n = N; N.phase = "take"; N.at = 0; shot("take"); N.L.look(null); film(false); await N.clock.until(() => N.took); if (N !== n) return; HUD.prompt(""); N.asked = false; const L = N.L, a = spot(...BEHIND), b = spot(0, -PUSH.behind); L.pose("stand", 0.2);
         if (N.took === "mirel") { const M = N.M; void goes(M, spot(-0.72, -0.72), spot(0, -PUSH.behind), 1.1); } await N.clock.over(0.75, k => { L.obj.position.set(lerp(a.x, b.x, k), G, lerp(a.z, b.z, k)); L.obj.rotation.y += wrap(N.pose.h - L.obj.rotation.y) * 0.2; L.walkV = 1; }); if (N !== n) return; if (N.took === "mirel") { const o = N.cart.obj.matrixWorld; _v.set(-0.2, HANDLE.y + 0.03, HANDLE.z).applyMatrix4(o); N.M.hand = { x: _v.x, y: _v.y, z: _v.z, w: 1, left: false, g: 0.4 }; await N.clock.wait(1.1); if (N !== n) return; N.M.hand = null; }
         N.going = []; const p = N.pose, f = [Math.sin(p.h), Math.cos(p.h)], back = [p.x - f[0] * 1.5, p.z - f[1] * 1.5], pts = N.coming ? [back, [p.x, p.z], [86.6, (p.z + 156) / 2], [86.8, 154.5], [88.6, 149.4], [92.6, 147.1], ...ONE.on.slice(2)] : [back, [p.x, p.z], ...ONE.on]; const m = N.M.obj, r = new Rail(pts); N.sweep = sweeper(root(), r); begins(r, 1.5, { stops: [] }); Object.assign(N.push.mi, { x: m.position.x, z: m.position.z, h: m.rotation.y, new: false }); N.L.feel("calm");
     },
@@ -133,7 +134,7 @@ export const BEATS = [{ id: "trail", cut: true, from: { place: "trail", mirel: "
 
 // ── 5.3 ──
 function light(W_) {
-    const p = place(W_, ["Avenue K", -60, -1.75, 0, -1], pc => pc.x > -140 && pc.x < 26 && pc.z > 137 && pc.z < 153); teach(N.L, N.M); N.M.def.poses.trduck ||= { ...N.L.def.poses.crouch, turn: [0.30, 0, 0], head: [-0.42, 0.10, 0] }; N.B = overBank(root()); begins(new Rail([TWO.from, [(TWO.from[0] + TWO.to[0]) / 2, TWO.from[1]], TWO.to]), 1.4, { stops: [] }, 0); N.eye.aim("clock"); N.after(2.3, () => N.eye.follow((dt, cam) => N.push.look(dt, cam), 1.5)); return p;
+    const p = place(W_, ["Avenue K", -60, -1.75, 0, -1], pc => pc.x > -140 && pc.x < 26 && pc.z > 137 && pc.z < 153); teach(N.L, N.M); N.M.def.poses.trduck ||= { ...N.L.def.poses.crouch, turn: [0.30, 0, 0], head: [-0.42, 0.10, 0] }; N.B = overBank(root()); begins(new Rail([TWO.from, [(TWO.from[0] + TWO.to[0]) / 2, TWO.from[1]], TWO.to]), 1.4, { stops: [] }, 0); N.eye.aim("clock"); N.after(2.3, () => N.eye.follow((dt, cam) => N.push.look(dt, cam))); return p;
 }
 /** Pictures of the window are measured from the bank: [x, y, z] of the town; those of a run go along with the cart. */
 const AT = (t, w) => (dt, cam) => { const [a, b, f] = cam.aspect < 1 ? t : w, q = v => { const [x, z] = W(v[0], v[2]); return new THREE.Vector3(x, v[1], z); }; cam.position.copy(q(a)); cam.lookAt(q(b)); cam.fov = f; };
@@ -173,7 +174,7 @@ function look(dt, cam) { if (!N || !N.eye) return; asleep(); N.eye.look(N.seen =
 function tick(dt) {
     N.t += dt; asleep(); SKY.wet = TR.wet; const says = talk.speaking(), n = N; if (!stage.world.run) talk.tick(dt); N.clock.tick(dt); if (N !== n) return; N.gold.tick(dt); N.fly.tick(dt); N.V.tick();
     if (N.B) { N.B.tick(dt); N.push.mi.h ??= 0; asks3(dt); }
-    if (N.push) { N.push.tick(dt, { talk: says, mine: !N.B || N.phase === "push" || N.phase === "ready" || N.phase === "run" }); const q = N.sweep; if (q) { q.tick(dt, { s: N.push.s, left: PUSH.side, stands: N.push.hits > 0 || !!N.push.jam && N.push.jam.t > 1.2, coins: N.gold.L.slice(N.lie ? N.lie.length : 0) }); N.push.front = q.on && q.came && q.far > -34 && q.far < 14; noise(q); if (q.greets !== N.hi) { N.hi = q.greets; N.L.look(q.greets ? q.g : null); if (q.greets) N.M.pose("wave", 0.25); else { N.M.pose("stand", 0.3); N.push.mgo = null; } } } return; }
+    if (N.push) { N.push.tick(dt, { talk: says, mine: !N.B || N.phase === "push" || N.phase === "ready" || N.phase === "run" }); const q = N.sweep; if (q) { q.tick(dt, { s: N.push.s, left: PUSH.side, stands: N.push.hits > 0 || !!N.push.jam && N.push.jam.t > 1.2, coins: N.gold.L.slice(N.lie ? N.lie.length : 0) }); N.push.front = q.on && q.came && q.far > -34 && q.far < 24; noise(q); if (q.greets !== N.hi) { N.hi = q.greets; N.L.look(q.greets ? q.g : null); if (q.greets) N.M.pose("wave", 0.25); else { N.M.pose("stand", 0.3); N.push.mgo = null; } } } return; }
     walking(dt); if (!N) return; walks(dt); if (N.phase === "walk") { if (N.stood === 2 && (N.coming || far() < ONE.near)) N.phase = "met"; else if (N.stood === 2 && !N.coming && N.w.still > ONE.still) fetches(); }
     if (N.phase === "take") { N.at += dt; const go = -(input.moveY || 0) > 0.4; if (!N.took && N.at > 0.4 && (pressed() || go)) { input.pressed.interact = input.pressed.confirm = false; N.took = "lulu"; } else if (!N.took && N.at > ONE.take) N.took = "mirel"; N.asks = !N.took; if (N.asks && !ctx.paused) { promptAt(glyph("interact"), _v.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld), ctx.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); } }
     const L = N.L, M = N.M; if (!N.w) L.update(dt, { walk: L.walkV || 0, talk: says === "lulu" }); if (!N.stood || N.stood) M.update(dt, { walk: M.walkV || 0, talk: says === "mirel" });

@@ -15,18 +15,18 @@ module.exports = async function run(t, { from, idle = false, came = "late" }) {
       requestAnimationFrame(loop); const a = M.trail.now(), b = M.east.now(), c = M.ride.now(), n = a || b || c; if (!n || n.t < 0.3) return; const cam = __lulu3d.ctx.view ? __lulu3d.ctx.view.camera : __lulu3d.ctx.camera; let sc = n.L.obj; while (sc.parent) sc = sc.parent;
       for (const f of drawn(sc)) { const d = distance(f, cam.position); if (d < Z.near) { Z.near = d; Z.who = `${a ? "trail" : b ? "east" : "ride"} ${f.id || f.def.id || ""} t${n.t.toFixed(1)} ${n.cam || n.phase || ""}`; } }
       if (c) { if (c.phase === "red") Z.red.push(c.s); Z.bank = Math.max(Z.bank, Math.abs(c.bank)); Z.left = Math.max(Z.left, c.d); Z.laid = c.n; Z.leaves = c.leaf[0].visible ? 1 : 0; Z.air = Math.max(Z.air, c.y); if (c.phase === "out") Z.end = c.s; }
-      if (idle) return; if (n.asks || n.up || n.push && n.push.near && n.push.jam && n.push.jam.t > 0.6) press();
+      if (idle) return; const jam = n.push && n.push.near && n.push.jam; if (jam ? n.t - (Z.kicked ?? -9) > 2.6 && jam.t > 1.4 && (Z.kicked = n.t) : n.asks || n.up) press();          // (one kick, and then she listens)
       if (c) { const u = c.s; thumb(c.phase !== "go" && c.phase !== "roll" ? 0 : u < 30 ? 1 : Math.sin(u / 9) > 0 ? -0.8 : 0.8, 0); }          // (hard over at first, right onto the grass)
       else if (n.phase === "walk") { const w = n.w, q = n.lie.find(q => !q.got), g = q ? [q.u, q.v] : [84.5, 152], dx = g[0] - w.x, dz = g[1] - w.z, d = Math.hypot(dx, dz) || 1, s = Math.sin(w.cy), k = Math.cos(w.cy); thumb(-(dx * k - dz * s) / d, -(dx * s + dz * k) / d); } else thumb(0, n.phase === "push" ? -1 : 0);
     })();
   }, idle);
-  const money = () => t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`), before = await money();
+  const found = () => t.L(`((JSON.parse(localStorage.getItem("luluStoryLedger") || "{}").coins || {})["5.1"] || []).length`);          // (the regular game puts them into her purse: fivecoins.js)
   await t.game(`(${F}.talk.log.length = 0, ${F}.begin(5), Object.assign(${F}.facts(), { came: "${came}", missed: 3, crossed: "honked" }), ${F}.play("${from}"), 0)`);
   if (!await t.until(`!!${first}.now()`, "on the avenue", 200000)) return; if (!await t.until(`!!${last}.now()`, "the second part begins by itself", 900000)) return; if (!await t.until(`!${last}.now()`, "and ends by itself", 600000)) return;
   const said = (await t.game(`${F}.talk.log.map(e => Array.isArray(e) ? e[0] : e.id || e)`)).filter(id => id !== "goon"), z = await t.L("__z"), got = said.slice(0, want.length);
   t.check("every line of the pages, in their order, each once", got.join() === want.join(), `missing ${want.filter(id => !said.includes(id))} · said ${said.join(" ")}`); t.check("nobody nearer to the lens than 0.6 m", z.near >= 0.6, `${z.near.toFixed(2)} ${z.who}`);
   if (!idle) t.check("a hand to press where there's something to do", z.presses > 0, String(z.presses));
-  if (from === "trail") { const after = await money(); t.check(idle ? "she took none, she has none more" : "the coins on the street are hers", idle ? after === before : after > before && after <= before + 8, `${before} → ${after}`); return; }
+  if (from === "trail") { const n = await found(); t.check(idle ? "she took none, she has none" : "the eight coins on the street are hers", n === (idle ? 0 : 8), String(n)); return; }
   const spread = Math.max(...z.red) - Math.min(...z.red); t.check("it stops at the white line, and stays there while it's red", z.red.length > 30 && spread < 1e-6 && Math.abs(z.red[0] + 0.40 - 128) < 0.05, JSON.stringify([z.red.length, spread, z.red[0]])); t.check("on two wheels", z.bank > 0.25, z.bank.toFixed(2)); t.check("on the wrong side, too", z.left > 1.7, z.left.toFixed(1)); t.check("up in the air", z.air > 1, z.air.toFixed(2));
   t.check("a coin all the way down", z.laid > 280, String(z.laid)); t.check("at the bottom, by itself", z.end > 440, String(z.end)); t.check(idle ? "Mirel leans well: no leaves" : "over the grass: leaves in their hair", idle ? !z.leaves : !!z.leaves, String(z.leaves));
 };
