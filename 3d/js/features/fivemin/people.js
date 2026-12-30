@@ -47,9 +47,9 @@ const MIREL = {
     // polite: a smile that isn't one, only the mouth does it. blank: nothing on her face at all
     moods: { polite: { smile: 0.62, press: 0.35, heavy: 0.16, browL: 0.30, browR: 0.30, head: [-0.03, 0, 0.03] }, blank: { heavy: 0.10, head: [0, 0, 0] }, nineteen: { smile: 1, open: 0.16, wide: 0.55, browL: 0.65, browR: 0.65, head: [-0.05, 0, 0.03] },
         // the door, four in the morning (6.9). Her face gives nothing away; what there is, is in the eyes
-        up: { browL: 0.42, browR: 0.12, ache: 0.22, press: 0.25, head: [0.02, 0, 0] }, spot: { ache: 0.60, heavy: 0.05, open: 0.08, head: [0.02, 0, 0] }, old: { smirk: 0.30, ache: 0.35, browL: 0.30, head: [0, 0, 0.04] },
-        sosay: { mad: 0.42, press: 0.65, squint: 0.10, head: [0.04, 0, 0] }, only: { wide: 0.10, head: [0, 0, 0] }, rolls: { wide: 0.04, ache: 0.55, press: 0.20, well: 0.30, head: [0.01, 0, 0] }, worthit: { ache: 0.45, browL: 0.15, browR: 0.15, open: 0.05, head: [-0.02, 0, 0] }, wellgood: { ache: 0.70, chin: 0.55, press: 0.20, well: 0.70, heavy: 0.10, head: [0.02, 0, 0] },
-        forgive: { ache: 0.25, browL: 0.20, browR: 0.20, press: 0.30, well: 0.70, head: [-0.03, 0, 0] }, without: { ache: 0.32, heavy: 0.30, well: 0.50, head: [0.01, 0, 0.05] }, five: { smirk: 0.95, smile: 0.12, ache: 0.30, well: 0.60, browL: 0.25, head: [-0.02, 0, 0.04]} }, step: { stride: 0.46, lift: 0.035, bob: 0.008, sway: 0.016, roll: 0.035, wide: 0.026, out: 0.16, long: 0.35 },
+        up: { browL: 0.42, browR: 0.12, ache: 0.22, press: 0.25, head: [0.02, 0, 0] }, spot: { ache: 0.60, heavy: 0.05, open: 0.08, head: [0.02, 0, 0] }, old: { half: 0.40, ache: 0.45, browL: 0.20, head: [0, 0, 0.04] },
+        sosay: { mad: 0.42, press: 0.65, squint: 0.10, head: [0.04, 0, 0] }, only: { wide: 0.10, head: [0, 0, 0] }, rolls: { ache: 0.90, press: 0.35, heavy: 0.10, well: 0.50, head: [0.03, 0, 0] }, worthit: { ache: 0.45, browL: 0.15, browR: 0.15, open: 0.05, head: [-0.02, 0, 0] }, wellgood: { ache: 1, chin: 0.85, press: 0.15, well: 0.85, heavy: 0.14, head: [0.02, 0, 0] },
+        forgive: { ache: 0.25, browL: 0.20, browR: 0.20, press: 0.30, well: 0.70, head: [-0.03, 0, 0] }, without: { ache: 0.32, heavy: 0.30, well: 0.50, head: [0.01, 0, 0.05] }, five: { half: 1, ache: 0.42, well: 0.60, squint: 0.08, head: [-0.02, 0, 0.04]} }, step: { stride: 0.46, lift: 0.035, bob: 0.008, sway: 0.016, roll: 0.035, wide: 0.026, out: 0.16, long: 0.35 },
     poses: {
         stand: { ...BACK, ...FEET, turn: [0, 0.10, 0.02], hips: [-0.012, 0, 0], L: ON_ARM, R: { h: [-0.02, 0.815, 0.225], e: [-0.9, -0.5, -0.4], f: [0.85, -0.15, 0.25], p: [0.1, -0.8, -0.55], g: 0.35 } },
         // (on the white line, in the beam: one hand up, flat. It isn't a request.)
@@ -113,7 +113,7 @@ export function mirel() {
     const m = new Folk(models.fiveMirel, MIREL), wear = m.wear.bind(m), update = m.update.bind(m), soaked = m.soaked.bind(m); let smile = 0, wet = false;
     m.wear = o => { const w = { ...m.on, ...o }; wear({ ...o, scarf: !!w.coat, sweater: !w.coat, hairB: !!w.hair && !w.bakery, bare: !w.shoes }); if (wet) soaked(wet, w.coat ? 0 : 0.62); return m; };
     m.soaked = (on = true) => { wet = on; return soaked(on, m.on.coat ? 0 : 0.62); };          // (the sweater, after hours in the rain: nearly black)
-    lampBearer(m); m.puts = b => puts(m, b);          // (6.9: the earring, into Bubbe's ear)
+    lampBearer(m); m.putsIn = b => puts(m, b);          // (6.9: the earring, into Bubbe's ear)
     const wait = secs => new Promise(res => { m.after_ = [secs, res]; });
     // (up: her .obj goes the 0.30 m forward with her at the end, down: at the start; what one sees stays where it is)
     m.rise = async (secs = 1.7) => { m.pose("benchLean", secs * 0.42); await wait(secs * 0.45); m.pose("benchUp", secs * 0.50); await wait(secs * 0.52); shift(m, OFF); return m; };
@@ -147,7 +147,7 @@ const B1 = { sit: true, hips: [0, -0.215, 0], spine: [0.04, 0, 0], chest: [0.05,
 const BUBBE = {
     name: "Bubbe", still: "stand", seat: "sit", mood: "warm", eager: 1.25,
     // the door, four in the morning (6.9): she has stood behind it so often that she knows how it goes, and now it's true
-    moods: { caught: { wide: 0.38, ache: 0.30, browL: 0.15, browR: 0.15, press: 0.45, head: [-0.02, 0, 0] }, idiot: { smile: 0.55, ache: 0.60, squint: 0.25, press: 0.35, head: [0.06, 0, 0.06] }, leftoff: { ache: 0.65, heavy: 0.22, press: 0.20, head: [0.06, 0, 0.02] }, knees: { smile: 0.42, smirk: 0.30, ache: 0.32, head: [0, 0, 0.07] },
+    moods: { caught: { wide: 0.38, ache: 0.30, browL: 0.15, browR: 0.15, press: 0.45, head: [-0.02, 0, 0] }, idiot: { smile: 0.55, ache: 0.60, squint: 0.25, press: 0.35, head: [0.06, 0, 0.06] }, leftoff: { ache: 0.65, heavy: 0.22, press: 0.20, head: [0.06, 0, 0.02] }, knees: { smile: 0.38, half: 0.35, ache: 0.32, head: [0, 0, 0.07] },
         keys: { ache: 0.85, heavy: 0.26, chin: 0.20, head: [0.09, 0, 0] }, no: { ache: 0.45, press: 0.62, wide: 0.05, head: [0, 0, 0] }, noword: { ache: 0.80, open: 0.42, wide: 0.15, head: [0, 0, 0], then: [0.42, "noword1"] }, noword1: { ache: 0.85, press: 0.40, head: [0.01, 0, 0], then: [0.50, "noword2"] }, noword2: { ache: 0.85, open: 0.20, head: [0.02, 0, 0], then: [0.28, "asking"] }, asking: { ache: 0.85, chin: 0.45, heavy: 0.10, head: [0.04, 0, 0] }, yes: { ache: 0.15, browL: 0.12, browR: 0.12, smile: 0.10, head: [-0.03, 0, 0] }, iknow: { ache: 0.65, press: 0.50, heavy: 0.18, well: 0.40, head: [0.07, 0, 0.02] },
         cold: { smile: 0.20, ache: 0.60, well: 0.55, head: [0.02, 0, 0.05] }, held: { ache: 0.45, press: 0.30, well: 0.85, smile: 0.12, head: [-0.09, 0, 0] }, soup: { smile: 0.72, ache: 0.45, squint: 0.15, well: 0.70, browL: 0.20, browR: 0.20, head: [-0.03, 0, 0.08]} }, step: { stride: 0.40, lift: 0.030, bob: 0.010, sway: 0.030, roll: 0.075, wide: 0.070, out: 0.22, long: 0.45 },
     poses: {

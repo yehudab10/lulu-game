@@ -3,7 +3,7 @@
 //   carLamp({ signal: true })  the old signal lamp from the tower: gray tin, a roof, one thick round glass to the front (+z). 0.27, with the bow 0.35
 //   Both hang: 0 is the top of the bow, everything else is below it. .lit(0 … 1) the flame · .at the middle of the flame (an Object3D: the builder's light goes there) · .flicker(dt)
 //   MIREL carries it: m.lamp(l): in her right hand, it hangs straight and swings a little as she goes; m.lamp(null): gone from there, and it's yours
-//     poses "lamplow" (on dry ground, also walking) · "lampwade", "lamphold" (the rope in her left hand: ROPES.mirel, WALKS.mirel)
+//     poses "lamplow" (on dry ground, also walking) · "wade", "hold" (the rope in her left hand: ROPES.mirel, WALKS.mirel)
 //     m.hangs(l, point)        a promise: she brings it up to a point of the world (its hook on the front of the car, 0.70 to 0.95 high, 0.42 before her), lets go, and stands there. Afterwards the lamp stays at the point, in the parent of m.obj
 //     pose "leanin"            a look through a windshield: her left hand on the car (0.86 high, 0.38 before her), bent forward
 import * as THREE from "three";
@@ -36,7 +36,7 @@ const LOW = { h: [-0.232, 0.690, 0.110], e: [-0.7, 0.1, -1], f: [-0.10, -0.96, 0
 export function lamps({ BACK, FEET, ON_ARM, inWater }) {
     const B = { ...BACK, spine: [0.06, 0, 0], chest: [0.10, 0, 0], head: [-0.16, 0, 0] }, W = inWater("mirel", { ...B, fL: [0.050, 0, 0.040, 0.14, 0], fR: [-0.050, 0, -0.020, -0.14, 0] }, { hs: 0.86, e: [0.8, 0, -1], f: [0.80, -0.60, 0.08], p: [-0.60, -0.80, 0] }, LOW);
     return {
-        lamplow: { ...B, ...FEET, L: ON_ARM, R: LOW }, lampwade: W.wade, lamphold: W.hold,
+        lamplow: { ...B, ...FEET, L: ON_ARM, R: LOW }, ...W,
         lamphang: { ...B, ...FEET, stiff: true, L: { h: [0.205, 0.700, 0.080], e: [0.7, 0, -1], g: 0.35 }, R: LOW, live(S, t, p) {
             const D = p.hang_; if (!D) return; p.obj.updateWorldMatrix(true, false); const to = p.obj.worldToLocal(_v.copy(D.point)), k = ease(D.t / 0.9), u = ease((D.t - 1.35) / 0.6), R = S.R, H = [to.x, to.y + 0.052, to.z - 0.045], up = 0.060 * sin(Math.PI * clamp((D.t - 0.35) / 1.0)); R.h = R.h.map((x, i) => x + (H[i] - x) * k); R.h[1] += up; R.f = [0.05, -0.45 * k - 0.96 * (1 - k), 0.25 + 0.62 * k]; R.p = [0.96 * (1 - k) + 0.30 * k, -0.08 - 0.72 * k, 0.10 - 0.30 * k];
             R.g = 0.88 - 0.60 * u; R.ix = 0.86 - 0.62 * u; R.th = 0.72 - 0.45 * u; const back = ease((D.t - 1.9) / 0.8), rest = [-0.215, 0.730, 0.120]; R.h = R.h.map((x, i) => x + (rest[i] - x) * back); S.spine[0] += 0.09 * k * (1 - back); S.chest[0] += 0.10 * k * (1 - back); S.head[0] += 0.05 * k; } },

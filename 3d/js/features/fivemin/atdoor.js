@@ -2,7 +2,7 @@
 //   Two people, each on their own height: Mirel in the street or on the step, Bubbe in the doorway. While the earring goes in: Mirel 0.40 in front of her (from middle to middle), Bubbe up to 0.20 higher.
 //   MIREL   pose "knocks"    two knocks at 0.35 and 0.75 s, the knuckles 0.46 before her at 1.20; then the hand stays up. m.knocked = 1, 2: how many so far (for the sound)
 //           pose "turncoin"  the ninth coin goes over between her fingers, about once in 2.2 s (m.pinch(chocCoin()) first; it stays in her hand all the time)
-//           m.puts(b)        a promise: both hands to Bubbe's left ear, push, then left, and it's in (3.6 s). The earring is there from "push" on. Look wherever you like meanwhile: her hands know it
+//           m.putsIn(b)      a promise: both hands to Bubbe's left ear, push, then left, and it's in (3.6 s). The earring is there from "push" on. Look wherever you like meanwhile: her hands know it
 //   BUBBE   pose "fistup"    her right hand a fist before her chest (she has had it like that since the kitchen)
 //           openHand(b)      then b.open = 0 … 1: the hand comes forward and opens, palm up: the earring, and the mark it left. .take(): it's gone from there, the mark isn't · .free()
 //           pose "holdstill" chin up a bit, like a child whose hair is being combed; the open hand forgotten in front of her

@@ -5,7 +5,7 @@ from kit import *
 
 # ───────────── the face ─────────────
 class Face:
-    """near: set it before eyes(), brows() and mouth() for whoever is seen from very near when it matters: three more expressions, all small. ache (the lids and brows of somebody who won't cry), well (her eyes stand in water; nothing runs down), chin (it goes up and puckers)
+    """near: set it before eyes(), brows() and mouth() for whoever is seen from very near when it matters: four more expressions, all small. ache (the lids and brows of somebody who won't cry), well (her eyes stand in water; nothing runs down), chin (it goes up and puckers), half (a smile on her right side only)
     H: the head (kit.Head), c: its middle. Everything is drawn from the front in metres round c: (u to HER left, v up)."""
     def __init__(s, H, c, skin, m, lo=False):
         """lo: half the corners (the people of the street: one sees them from ten metres)"""
@@ -19,10 +19,11 @@ class Face:
         if name == "laugh": d += np.stack([np.sign(x) * g * .008, g * .015, g * .013], 1)
         if name in ("open", "laugh"): k = S(ym + .012, ym - .045, y) * f; d[:, 1] -= k * (.016 if name == "open" else .019)
         if name == "oo": d -= np.stack([np.sign(x) * g * .008, g * 0, g * .006], 1)
+        if name == "half": d += np.stack([np.sign(x) * g * .005, g * .010, g * .009], 1) * (x < 0)[:, None]
         if name == "chin": k = np.exp(-(x ** 2 / .034 ** 2 + (y - ym + .046) ** 2 / .022 ** 2)) * f; d[:, 1] += k * .009; d[:, 2] += k * .006
         if name == "frown": k = np.exp(-(x ** 2 / .035 ** 2 + (y - ym + .045) ** 2 / .02 ** 2)) * f; d[:, 1] += k * .005; d[:, 2] += k * .006
         return d
-    def skinmorphs(s, V): return {n: s.move(n, V) for n in ("smile", "laugh", "open", "oo", "frown") + (("chin",) if s.near else ())}
+    def skinmorphs(s, V): return {n: s.move(n, V) for n in ("smile", "laugh", "open", "oo", "frown") + (("chin", "half") if s.near else ())}
     def head(s, tip, paint=None, rings=21, seg=36, back=122):
         """the head as rings round the tip of the nose: fine in the face, nothing under the hair"""
         d0 = nrm(np.asarray(tip) - 0); X = nrm(np.cross([0, 1, 0], d0)); Y = np.cross(d0, X); P = []
@@ -75,14 +76,14 @@ class Face:
                 return R, O
             s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))][-3 if s.lo else 0:]), False, {"squint": lower(sq), **({"glad": lower(.35, "glad")} if glad else {}), **({"ache": lower(low + .05)} if s.near else {})}, kind=SKINNY)
             if s.near:          # (water along the lower lid: behind it until `well`)
-                q_ = q * .70; X2 = q_ * w * 1.08; c2 = (1 - np.abs(q_) ** 2.2) ** (1 / 2.2); fat = (.35 + .95 * np.exp(-((q + .30) / .42) ** 2)) * (1 - np.abs(q) ** 6)
+                q0 = q; q = np.linspace(-1, 1, 7); m_ = 7; q_ = q * .70; X2 = q_ * w * 1.08; c2 = (1 - np.abs(q_) ** 2.2) ** (1 / 2.2); fat = (.35 + .95 * np.exp(-((q + .30) / .42) ** 2)) * (1 - np.abs(q) ** 6)
                 def wet(t, k):
                     e = (-h * 1.03 * (1 - t) + h * .55 * t) * c2; up = h * .19 * fat * k; b = bul(X2, e); return [loc(X2, e - h * .05), loc(X2, e + up * .5), loc(X2, e + up)], np.stack([.0066 * k - .0030 * (1 - k) + b, .0084 * k - .0030 * (1 - k) + b, .0060 * k - .0030 * (1 - k) + b])
-                r0, o0 = wet(low, 0); r1, o1 = wet(sq, 0); s.flat(r0, o0, np.array([np.tile(C("#c9b9bb"), (n, 1)), np.tile(C("#f3f1f4"), (n, 1)), np.tile(C("#ffffff"), (n, 1))]), False, {"well": wet(low, 1), "squint": (r1, o1), "ache": wet(low + .05, 0)}, ao=0, kind=EYE)
+                r0, o0 = wet(low, 0); r1, o1 = wet(sq, 0); s.flat(r0, o0, np.array([np.tile(C("#c9b9bb"), (m_, 1)), np.tile(C("#f3f1f4"), (m_, 1)), np.tile(C("#ffffff"), (m_, 1))]), False, {"well": wet(low, 1), "squint": (r1, o1 + .013 * max(0, sq - .2) + .0010), "ache": wet(low + .05, 0)}, ao=0, kind=EYE); q = q0
                 for a_, sz in ((-.34, 1.), (.30, .62)):
-                    q8 = np.arange(8) * math.pi / 4; e = lambda t: float((-h * 1.03 * (1 - t) + h * .55 * t) * (1 - abs(a_) ** 2.2) ** (1 / 2.2) + h * .075)
+                    q8 = np.arange(6) * math.pi / 3; e = lambda t: float((-h * 1.03 * (1 - t) + h * .55 * t) * (1 - abs(a_) ** 2.2) ** (1 / 2.2) + h * .075)
                     def spot(t, k): return [loc(a_ * w + np.cos(q8) * .0040 * sz * z, e(t) + np.sin(q8) * .0019 * sz * z) for z in (0., 1.)], (.0094 if k else -.0030) + float(bul(a_ * w, e(t)))
-                    s.flat(*spot(low, 0), "#ffffff", True, {"well": spot(low, 1), "squint": spot(sq, 0), "ache": spot(low + .05, 0)}, ao=0, kind=SHINE)
+                    s.flat(*spot(low, 0), "#ffffff", True, {"well": spot(low, 1), "squint": (spot(sq, 0)[0], spot(sq, 0)[1] + .013 * max(0, sq - .2) + .0012), "ache": spot(low + .05, 0)}, ao=0, kind=SHINE)
         s.eye = (x, y, w, h)
     def blush(s, x, y, a, b, col, k=.85):
         """a round pink cheek that goes up with a smile"""
@@ -96,11 +97,12 @@ class Face:
             s.flat(*rows(), np.array([np.tile(col * .7, (n, 1)), np.tile(col, (n, 1)), np.tile(col * 1.15, (n, 1)), np.tile(col * .9, (n, 1))]), False, {"brow" + nm: rows(up * (1 - .35 * k)), "mad": rows(mad[0] * (1 - k) ** 1.3 + mad[1] * k, -.007 * (1 - k)), "sad": rows(sad[0] * (1 - k) ** 1.5 + sad[1] * k), **({"ache": rows(.021 * (1 - k) ** 1.7 - .013 * k, -.004 * (1 - k))} if s.near else {})}, ao=0, kind=kind)
     def mouth(s, y, base, lip="#b8323c", inside="#3a0d12", teeth=.010, gap=None, **exp):
         if s.near and "chin" not in exp: exp["chin"] = dict(c=base.get("c", 0) - .0050, tl=base.get("tl", .007) * .80, tu=base.get("tu", .006) * .92, w=base.get("w", .036) * .90, dy=.0030, o=.0015)
+        if s.near and "half" not in exp: exp["half"] = dict(c=base.get("c", 0) + .0015, one=.0175, w=base.get("w", .036) * 1.10, tl=base.get("tl", .007) * .92)
         """base and every expression: w (half), c (corners up), u / l (how far it opens up / down), tu / tl (lips), p (corner shape), o (pushed out), dy, sk (one side higher). gap: (from, to): a tooth that's out"""
-        n = 9 if s.lo else 15; x = -np.cos(np.linspace(0, math.pi, n)); lip = C(lip); B = dict(w=.036, c=.0, u=.0, l=.0, tu=.006, tl=.007, p=.6, o=0., dy=0., sk=0., bow=.35, t=1.); B.update(base)
+        n = 9 if s.lo else 15; x = -np.cos(np.linspace(0, math.pi, n)); lip = C(lip); B = dict(w=.036, c=.0, u=.0, l=.0, tu=.006, tl=.007, p=.6, o=0., dy=0., sk=0., one=0., bow=.35, t=1.); B.update(base)
         def sh(e):
-            q = dict(B); q.update(e); r = 1 - x * x; b = y + q["dy"] + q["c"] * np.abs(x) ** 1.8 + q["sk"] * x; U, L = b + (q["u"] + .0004) * r ** q["p"], b - (q["l"] + .0004) * r ** q["p"]; OU = U + (q["tu"] * r ** .55) * (1 - q["bow"] * np.exp(-(x / .17) ** 2)) + .0006; OL = L - q["tl"] * r ** .5 - .0006; X_ = x * q["w"]; o = q["o"]; xo = X_ * 1.012; P = lambda a, b: np.stack([a, b], -1); gap = U - L; te = np.minimum(teeth * q["t"], gap * .5); tg = np.minimum(.012, gap * .45)
-            return {"up": ([P(xo, OU), P(X_, U * .45 + OU * .55), P(X_ * .98, U)], np.stack([.0006 + 0 * x, .0085 + o + 0 * x, .0062 + o * .9 + 0 * x])), "lo": ([P(X_ * .98, L), P(X_, L * .5 + OL * .5), P(xo, OL)], np.stack([.0062 + o * .9 + 0 * x, .0092 + o + 0 * x, .0006 + 0 * x])),
+            q = dict(B); q.update(e); r = 1 - x * x; b = y + q["dy"] + q["c"] * np.abs(x) ** 1.8 + q["sk"] * x + q["one"] * np.maximum(0, -x - .10) ** 1.7; U, L = b + (q["u"] + .0004) * r ** q["p"], b - (q["l"] + .0004) * r ** q["p"]; OU = U + (q["tu"] * r ** .55) * (1 - q["bow"] * np.exp(-(x / .17) ** 2)) + .0006; OL = L - q["tl"] * r ** .5 - .0006; X_ = x * q["w"]; o = q["o"]; xo = X_ * 1.012; P = lambda a, b: np.stack([a, b], -1); up_ = (.0042 if s.near and q["l"] < .02 and (q["c"] > .012 or q["one"]) else 0.) * np.abs(x) ** 3 * (np.where(x < 0, 1., .15) if q["one"] else 1.); gap = U - L; te = np.minimum(teeth * q["t"], gap * .5); tg = np.minimum(.012, gap * .45)
+            return {"up": ([P(xo, OU), P(X_, U * .45 + OU * .55), P(X_ * .98, U)], np.stack([.0006 + up_, .0085 + o + up_, .0062 + o * .9 + up_])), "lo": ([P(X_ * .98, L), P(X_, L * .5 + OL * .5), P(xo, OL)], np.stack([.0062 + o * .9 + up_, .0092 + o + up_, .0006 + up_])),
                     "in": ([P(X_ * .99, U), P(X_ * .985, U * .5 + L * .5), P(X_ * .99, L)], .0030 + o * .5), "te": ([P(X_ * .95, U - .0002), P(X_ * .93, U - te)], .0026 + .0032 * min(1., gap.max() / .008) + o * .6), "to": ([P(X_ * .80, L + .0002), P(X_ * .74, L + tg * (1 - .8 * x ** 4))], .0044 + o * .55)}
         b0 = sh({}); ex = {k: sh(v) for k, v in exp.items()}; col = {"up": [lip * .8, lip, lip * .5], "lo": [lip * .55, np.minimum(1, lip * 1.22 + .02), lip * .72], "in": [C(inside), C(inside) * 1.2, C(inside) * 1.6], "te": [C("#d9d2c4"), C("#fbf6ea")], "to": [C("#8e2f3a"), C("#c4545c")]}
         def paint(k):
