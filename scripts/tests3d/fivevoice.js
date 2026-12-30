@@ -1,8 +1,8 @@
 // Story Mode's lines, spoken (features/fivemin/voice.js). A line without a voice, a voice that still says the old words, a line no scene fetches, and two scenes played with the voices on: one paused, switched off, and with the files gone; the other (2.5) with its broken-off sentences and its silence.
-const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), ROOT = path.resolve(__dirname, "../.."), DIR = path.join(ROOT, "3d/assets/fivemin/voice");
+const fs = require("fs"), path = require("path"), ROOT = path.resolve(__dirname, "../.."), DIR = path.join(ROOT, "3d/assets/fivemin/voice");
 const AGAIN = "make them: python 3d/docs/story/sound/make/five-voice.py make (its README)";
-// (which chapters are spoken by now, and what is said in each: the same list the recordings are made from)
-const DONE = [1, 2], ids = n => [...new Set(JSON.parse(execFileSync("node", ["--no-warnings", path.join(ROOT, "3d/docs/story/sound/make/five-lines.mjs"), String(n)], { maxBuffer: 1e7 })).map(l => l.id))];
+// (which chapters are spoken by now; what is said in each stands under its headings in lines.js, "// 2.4 two doors")
+const DONE = [1, 2], ids = n => { let sec = ""; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d)\.\d+/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) sec = h[1]; if (i && sec === String(n)) out.push(i[1]); } return out; };
 module.exports = {
   name: "fivevoice", viewport: { width: 844, height: 390 }, save2d: { totalCoins: 5, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
   async run(t) {
