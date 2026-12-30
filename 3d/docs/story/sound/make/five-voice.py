@@ -49,6 +49,9 @@ def where(l):
     if l['key']=='imsleeping': return 'next door'
     if b in('4.5','4.8','4.9'): return 'room'
     if b in('5.1','5.2','5.3'): return 'street'
+    if l['key'] in('mendelsit','zaidyno'): return 'bus'
+    if l['key']=='yousaidfive': return 'glass'
+    if l['key']=='iknowisaid': return 'car'
     if l['key']=='backinfivethen': return 'far below'
     if b in('5.6','5.7','5.8'): return 'lamp'
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
@@ -81,6 +84,8 @@ def flat(x,k):      # evens out loud and soft, as a phone does
 def treat(x,w,lu=-18.,cut=False):
     on=np.where(abs(x)>abs(x).max()*.02)[0]; x=x[max(0,on[0]-int(.02*SR)):on[-1]+int((.0 if cut else .1)*SR)].astype(float); x=bp(x,75,11000); a,b=int(.006*SR),int((.012 if cut else .07)*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b)
     if w in('car','ride'): x=echo(x,.09,3500,.13)
+    elif w=='bus': x=echo(x,.2,3800,.16,.008)
+    elif w=='glass': x=echo(bp(x,120,2600),.09,2600,.13)      # she's outside, one sits in the car
     elif w=='speaker': x=np.tanh(2.2*flat(bp(x,260,4300),.35)/abs(x).max())/2.2; x=echo(peak(peak(x,900,3),2300,3),.1,3500,.25)
     elif w=='speaker far': x=echo(x,.45,2600,.9,.02); x=bp(x,260,2600); x=echo(x,.1,3000,.2)
     elif w=='phone': x=peak(flat(bp(x,320,3500,3),.35),1600,3)

@@ -707,6 +707,37 @@
   },
   "hearitclick": {
    "lu": -20
+  },
+  "itsmendel6": {
+   "try": [
+    "Mearil. It's Mendel. I said five minutes.",
+    "Mearil... It's Mendel... I said five minutes."
+   ]
+  },
+  "zaidyno": {
+   "try": [
+    "No.",
+    "Sit down? No.",
+    "No. I'm not sitting down."
+   ]
+  },
+  "mendelsit": {
+   "try": [
+    "Mendel. Sit down.",
+    "Mendel... sit down."
+   ]
+  },
+  "yousaidfive": {
+   "try": [
+    "You said five minutes.",
+    "You said... five minutes."
+   ]
+  },
+  "lettingwetin": {
+   "try": [
+    "So come in, you're letting the wet in.",
+    "So come in. You're letting the wet in."
+   ]
   }
  }
 }
