@@ -569,8 +569,8 @@
 "canhearyou": {
 "mark": "alrgj0",
 "said": "I can hear you!",
-"secs": 0.93,
-"seed": 5,
+"secs": 1.1,
+"seed": 1,
 "where": "next door"
 },
 "canpark": {
@@ -1612,8 +1612,8 @@
 "gotthepaper": {
 "mark": "uvxgv1",
 "said": "You got the paper. It's real. One coin.",
-"secs": 2.63,
-"seed": 5,
+"secs": 3.46,
+"seed": 3,
 "where": "lobby"
 },
 "gotthin": {
@@ -2028,6 +2028,13 @@
 "secs": 1.3,
 "seed": 5,
 "where": "out"
+},
+"howlongparts": {
+"mark": "1oscdd3",
+"said": "How long does that take?",
+"secs": 1.31,
+"seed": 4,
+"where": "lobby"
 },
 "howlongtook": {
 "mark": "32rag0",
@@ -3243,7 +3250,7 @@
 "mops": {
 "mark": "1ivqke",
 "said": "Mops.",
-"secs": 0.71,
+"secs": 0.62,
 "seed": 1,
 "where": "lobby"
 },
@@ -3624,6 +3631,13 @@
 "secs": 1.38,
 "seed": 6,
 "where": "out"
+},
+"notmoving": {
+"mark": "q3e2pd",
+"said": "I'm not moving out.",
+"secs": 1.04,
+"seed": 2,
+"where": "room"
 },
 "notonight": {
 "mark": "dc6t08",
@@ -4727,15 +4741,15 @@
 "thatsmine": {
 "mark": "ala33t",
 "said": "That's mine! that'S mine!",
-"secs": 2.05,
-"seed": 5,
+"secs": 2.26,
+"seed": 4,
 "where": "out"
 },
 "thatsnotyou": {
 "mark": "1hottcu",
 "said": "That's not you.",
-"secs": 0.96,
-"seed": 1,
+"secs": 0.84,
+"seed": 3,
 "where": "elevator"
 },
 "thatsthat": {
