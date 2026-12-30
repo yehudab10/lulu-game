@@ -16,13 +16,14 @@ import { towed } from "./ringcars.js";
 import { faces } from "./guard.js";
 import * as thumbs from "./thumbs.js";
 import * as F from "./neighbors.js";
+import * as FOLK from "./people.js";
 import * as X from "./sound.js";
 import * as EV from "./evening.js";
 const V = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), smooth = (a, b, x) => ease((x - a) / (b - a)), UP = new V(0, 1, 0), _a = new V(), _b = new V(), _c = new V(), _m = new THREE.Matrix4();
 /** top: how high the hill is (m) · v: how fast they roll (m/s) · from: where she is on the road when it begins (m from its beginning) · low: so long one is right behind her · up: so long the lens rises · long: all of it (s) · spin: where the beam begins, so that it goes over the ring when one sees it */
 export const RISE = { top: 15.5, v: 8.5, from: 31, low: 1.7, up: 6.2, long: 13.0, spin: -0.86 };
 let N = null; export const now = () => N;
-export const need = () => { X.load("promise"); return Promise.all([F.luluReady(), ensureModels(["lulu"])]); };
+export const need = () => { X.load("promise"); return Promise.all([F.luluReady(), ensureModels(["lulu"]), FOLK.ready("ima", "dina")]); };
 // ── the road: over the hill, down in a long bend to the right, and onto the bank ──
 const WAY = new THREE.CatmullRomCurve3([[-188, 0, 306], [-176, 0, 272], [-160, 0, 236], [-138, 0, 198], [-106, 0, 160], [-68, 0, 124], [-34, 0, 90], [-11, 0, 58], [-2.6, 0, 29], [-2.42, 0, 8], [-2.42, 0, -22]].map(p => new V(...p)), false, "centripetal"), LONG = WAY.getLength(), NP = 260;
 const PTS = Array.from({ length: NP + 1 }, (_, i) => { const p = WAY.getPointAt(i / NP), t = WAY.getTangentAt(i / NP); return { x: p.x, z: p.z, tx: t.x, tz: t.z, s: i / NP * LONG }; });
@@ -70,8 +71,8 @@ void main(){vec2 sd=vec2(-uV.y,uV.x);float al=dot(q,uV),ac=dot(q,sd),a=0.;float 
 }
 export function enter({ free = false, empty = null } = {}) {
     HUD.prompt(""); const low = gfx.tier === "low", P = makePlace({ low, cars: RING.cars }); P.level(-WORD.up); P.hump.way.visible = false; P.bus.visible = false; P.hump.pool.visible = false; const H = hill(P, low), sky = dusk(P), tied = towed(low), w = EV.wagon("#3f7f78"); P.scene.add(tied.cart, w.g); P.set.own(...w.own); w.lights(1); tied.cart.traverse(o => { if (o.isMesh) P.set.own(o.geometry, ...[].concat(o.material)); });
-    const shine = shimmer(P), beam = EV.farBeam(), cars = EV.convoy(P.scene, [["minivan", "#7a3b36"], ["sedan", "#8d949c"], ["suv", "#30343c"], ["sedan", "#c9ccc8"], ["wagon", "#3e5f86"]]), back = [-1, 1].map(s => { const h = EV.halo("#ff3a24", 0.6); P.scene.add(h); P.set.own(h.geometry, h.material); return { s, h }; });
-    P.scene.add(beam.m); P.set.own(beam.m.geometry, beam.m.material); N = { P, H, sky, beam, shine, w, cars, tied, back, free, empty, low, t: 0, s: RISE.from, v: RISE.v, head: 1.72, spin: RISE.spin, k: 0, log: [], over: false, w8: [], M: X.mouth() }; if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRise"); if (!free) void fade(0, 1.0);
+    const D = F.dina(), I = FOLK.ima(); D.pose("want", 0); I.pose("sit", 0); EV.seatIn(w.g, D, 0.40, 1.03, -1.58, PI); EV.seatIn(w.g, I, -0.12, 1.03, -1.10, 0); P.set.own(D.own, I.own); const shine = shimmer(P), beam = EV.farBeam(), cars = EV.convoy(P.scene, [["minivan", "#7a3b36"], ["sedan", "#8d949c"], ["suv", "#30343c"], ["sedan", "#c9ccc8"], ["wagon", "#3e5f86"]]), back = [-1, 1].map(s => { const h = EV.halo("#ff3a24", 0.6); P.scene.add(h); P.set.own(h.geometry, h.material); return { s, h }; });
+    P.scene.add(beam.m); P.set.own(beam.m.geometry, beam.m.material); N = { P, H, folk: [D, I], sky, beam, shine, w, cars, tied, back, free, empty, low, t: 0, s: RISE.from, v: RISE.v, head: 1.72, spin: RISE.spin, k: 0, log: [], over: false, w8: [], M: X.mouth() }; if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRise"); if (!free) void fade(0, 1.0);
 }
 registerState("smRise", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
@@ -83,7 +84,7 @@ const _p = {}, _q = {};
 function tick(dt) {
     const { P, H } = N, t = N.t += dt; thumbs.pedals(false); thumbs.stick("soft"); N.s += N.v * dt; const me = on(N.s, 2.4, _p); P.at(me.x, me.z, me.h - PI); const c = P.car; c.position.set(me.x, me.y, me.z); c.rotation.order = "YXZ"; c.rotation.set(me.p, me.h, 0); P.others[0].lamp = 0; H.U.uMe.value.set(me.x, me.z, Math.sin(me.h), Math.cos(me.h));
     for (const { s, h } of N.back) { h.position.set(s * 0.66, 0.72, -2.12).applyMatrix4(_m.compose(c.position, c.quaternion, _a.set(1, 1, 1))); h.k = 0.7 * (1 - N.k * 0.3); } N.tied.go({ x: me.x, z: me.z, h: me.h, v: N.v }, dt, on(N.s - 2.9, 2.4, _q).y); if (N.tied.C.squeak) N.M.play("cart-wet", { vol: 0.24 * (1 - 0.8 * N.k), rate: 1.0 });
-    const g = N.w.g, q = on(N.s + 13.5, 2.4, _q); g.rotation.order = "YXZ"; g.position.set(q.x, q.y, q.z); g.rotation.set(q.p, q.h, 0); const cu = H.U.uCars.value; cu[0].set(q.x, q.z, Math.sin(q.h), Math.cos(q.h)); N.w.lights(1, 0.4 * Math.max(0, Math.sin(t * 0.9))); for (let i = 0; i < 5; i++) { const s = N.s + 36 + i * 25 + 4 * Math.sin(i * 2.2), r = on(s, 2.4, _q), there = s < LONG - 40; N.cars.put(i, r.x, there ? r.y : -40, r.z, r.h, { pitch: r.p, brake: Math.max(0, Math.sin(t * 0.8 - i)), k: there ? 1 : 0, wet: 0, t }); if (there) cu[i + 1].set(r.x, r.z, Math.sin(r.h), Math.cos(r.h)); else cu[i + 1].set(0, -9999, 0, 1); } N.cars.done();
+    const g = N.w.g, q = on(N.s + 13.5, 2.4, _q); g.rotation.order = "YXZ"; g.position.set(q.x, q.y, q.z); g.rotation.set(q.p, q.h, 0); const cu = H.U.uCars.value; cu[0].set(q.x, q.z, Math.sin(q.h), Math.cos(q.h)); if (N.k < 1) { N.folk[0].look(c); for (const f of N.folk) f.update(dt, { sit: true }); } N.w.lights(1, 0.4 * Math.max(0, Math.sin(t * 0.9))); for (let i = 0; i < 5; i++) { const s = N.s + 36 + i * 25 + 4 * Math.sin(i * 2.2), r = on(s, 2.4, _q), there = s < LONG - 40; N.cars.put(i, r.x, there ? r.y : -40, r.z, r.h, { pitch: r.p, brake: Math.max(0, Math.sin(t * 0.8 - i)), k: there ? 1 : 0, wet: 0, t }); if (there) cu[i + 1].set(r.x, r.z, Math.sin(r.h), Math.cos(r.h)); else cu[i + 1].set(0, -9999, 0, 1); } N.cars.done();
     // the ring: where it is, as it goes on in 6.2
     N.head += WORD.v * dt; for (let i = 1; i < P.others.length; i++) { const o = round(N.head, i * RING.gap, P.others[i]); o.x += WORD.ring[0]; o.z += WORD.ring[1]; o.lamp = 1; o.brake = 0.35 + 0.35 * Math.max(0, Math.sin(t * 0.7 + i * 1.9)); }
     P.L.look(t > RISE.low * 0.6 ? _c.set(-95, 1, -34) : null); P.L.update(dt, { sit: true, idle: false });

@@ -23,14 +23,12 @@ export const need = () => { X.load("out"); return Promise.all([F.luluReady(), F.
 function make(W) {
     const low = gfx.tier === "low", R = W.road = makeRoad({ ...stage.AT, after: true, sea: -0.16, rough: 0.30, drops: 0.6 }), own = g => { g.traverse(o => { if (o.isMesh) R.set.own(o.geometry, ...[].concat(o.material)); }); return g; }, c = ctx.car, sc = R.set.scene;
     // the neighbor's: Dina has turned round, on her knees, her chin on the back of the seat
-    const w = EV.wagon("#3f7f78"); sc.add(w.g); R.set.own(...w.own); w.lights(1); const D = F.dina(), I = FOLK.ima(), man = FOLK.neighbor(1); D.pose("want", 0); D.feel("calm"); I.pose("sit", 0); I.feel("worried"); man.pose("sit", 0); sit(w.g, D, 0.40, 1.03, -1.62, PI); sit(w.g, I, -0.12, 1.03, -1.10, 0); sit(w.g, man, 0.40, 1.05, 0.02, 0); R.set.own(D.own, I.own, man.own);
+    const w = EV.wagon("#3f7f78"); sc.add(w.g); R.set.own(...w.own); w.lights(1); const D = F.dina(), I = FOLK.ima(), man = FOLK.neighbor(1); D.pose("want", 0); D.feel("calm"); I.pose("sit", 0); I.feel("worried"); man.pose("sit", 0); EV.seatIn(w.g, D, 0.40, 1.03, -1.62, PI); EV.seatIn(w.g, I, -0.12, 1.03, -1.10, 0); EV.seatIn(w.g, man, 0.40, 1.05, 0.02, 0); R.set.own(D.own, I.own, man.own);
     const list = low ? AHEAD.slice(0, 5) : AHEAD, cars = EV.convoy(sc, list), beam = EV.farBeam(), eye = EV.halo("#ffe9bd", 9); sc.add(beam.m, eye); own(beam.m); own(eye); const wip = wipers(), tied = towed(low); sc.add(tied.cart); own(tied.cart);
     const v = BEHIND.v * 0.75; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; R.cut();
     N = { W, R, w, folk: [D, I, man], D, cars, list, beam, eye, wip, tied, t: 0, s: c.s - BEHIND.gap, v, idle: 9, over: false, spin: 0.4, say: 2.6, log: [], M: X.mouth() }; thumbs.pedals(true);
     return { tick, controls, dispose() { const n = N; N = null; n.M.stop(0.6); n.wip.free(); n.tied.free(); n.cars.free(); X.free("out"); thumbs.pedals(false); } };
 }
-/** The neck bone goes to where it says (in the car's own metres) */
-function sit(car, f, x, y, z, h) { EV.inACar(f); car.add(f.obj); f.obj.rotation.y = h; f.update(0, { sit: true }); f.obj.updateMatrixWorld(true); const n = car.worldToLocal(f.B.head.getWorldPosition(new THREE.Vector3())); f.obj.position.set(x - n.x, y - n.y, z - n.z); }
 function controls(ctl) {
     if (!N) return; const c = ctx.car, gap = c.s - N.s, gas = ctl.throttle > 0.06, brake = ctl.brake > 0.06; N.idle = gas || brake ? 0 : N.idle + 1 / 60;
     if (N.idle > BEHIND.alone) { const want = N.v + (gap - BEHIND.gap) * 0.5; if (c.vF < want) ctl.throttle = cl((want - c.vF) * 0.35, 0, 0.9); else if (c.vF > want + 1.5) ctl.brake = cl((c.vF - want) * 0.08, 0, 0.5); }

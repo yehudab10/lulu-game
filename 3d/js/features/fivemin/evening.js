@@ -60,6 +60,8 @@ export function mattress() {
 }
 /** Whoever sits in a car has no legs under it: from the hips down there's nothing (one can't see it, and it doesn't hang out below) */
 export const inACar = f => { for (const n of ["thighL", "thighR", "shinL", "shinR"]) if (f.B[n]) f.B[n].scale.setScalar(0.03); return f; };
+/** …and sits there: the neck bone is at x, y, z (the car's own metres), h: where one looks */
+export function seatIn(car, f, x, y, z, h) { inACar(f); car.add(f.obj); f.obj.position.set(0, 0, 0); f.obj.rotation.y = 0; f.update(0, { sit: true }); car.updateMatrixWorld(true); const n = car.worldToLocal(f.B.head.getWorldPosition(new V3())).applyAxisAngle(new V3(0, 1, 0), h); f.obj.position.set(x - n.x, y - n.y, z - n.z); f.obj.rotation.y = h; return f; }
 /** It hangs by its ring: 0,0,0 is where the hand is; the floor of it 0.50 below. .bird turns its head by itself (tick(t)) */
 export function cage() {
     const g = new THREE.Group(), brass = "#d0a040", r = 0.165, y0 = -0.50, y1 = -0.20, L = [[cyl(r + 0.012, r + 0.012, 0.035, 0, y0 + 0.017, 0, 22), "#8b5a34"], [new THREE.TorusGeometry(r, 0.006, 6, 24).rotateX(PI / 2).translate(0, y1, 0), brass], [new THREE.TorusGeometry(r, 0.005, 6, 24).rotateX(PI / 2).translate(0, (y0 + y1) / 2 + 0.03, 0), brass], [new THREE.TorusGeometry(0.030, 0.006, 6, 14).translate(0, -0.030, 0), brass], [rod([-r, -0.335, 0], [r, -0.335, 0], 0.006), "#8b5a34"]];

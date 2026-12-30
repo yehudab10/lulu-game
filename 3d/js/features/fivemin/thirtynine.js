@@ -13,6 +13,7 @@ import * as FOLK from "./people.js";
 import * as F from "./neighbors.js";
 import * as B from "./props.js";
 import { fade } from "./stage.js";
+import { facts } from "./state.js";
 import { promptAt } from "./night.js";
 import { faces } from "./guard.js";
 import { hung } from "./carlamp.js";

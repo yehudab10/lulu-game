@@ -70,8 +70,7 @@ function walks(p, dt) {
 /** A point as somebody sees it who stands at p: x to the left, z in front */
 const at = (p, x, y, z, o = new V()) => { const s = Math.sin(p.h), c = Math.cos(p.h); return o.set(p.x + c * x + s * z, Y + y, p.z - s * x + c * z); };
 const palm = (v, left, g = 0.2) => ({ x: v.x, y: v.y, z: v.z, w: 1, left, g });
-/** Sits in a car (its own metres): the neck bone goes to where it says */
-function seat(car, f, x, y, z, h) { EV.inACar(f); car.add(f.obj); f.obj.position.set(0, 0, 0); f.obj.rotation.y = 0; f.update(0, { sit: true }); f.obj.updateMatrixWorld(true); const n = car.worldToLocal(f.B.head.getWorldPosition(new V())); n.applyAxisAngle(UP, h); f.obj.position.set(x - n.x, y - n.y, z - n.z); f.obj.rotation.y = h; return f; }
+const seat = EV.seatIn;
 function makeStreet() {
     const S = makeHome({ bare: true }), low = gfx.tier === "low", own = g => { g.traverse(o => { if (o.isMesh) S.set.own(o.geometry, ...[].concat(o.material)); }); return g; }; S.inn.visible = S.frame.visible = false; S.out.visible = true; S.inside = false; S.next = 1e9; S.set.scene.fog.color.set("#131b2c"); S.set.scene.fog.near = 20; S.set.scene.fog.far = 95;
     // (in some of the houses there's still a light on)
