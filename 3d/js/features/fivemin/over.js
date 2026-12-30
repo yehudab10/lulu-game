@@ -20,7 +20,7 @@ export const DRIVE = { dry: 0.045, waits: 40, gone: -2.6, hump: 2.4, out: 7.2, h
 
 export const SHOT = {
     signal: { rel: "car", t: [[1.05, 2.1, 5.2], [-0.5, 0.95, -8], 50], w: [[1.6, 1.8, 5.0], [-1.2, 1.15, -8], 38] },
-    malka: { rel: "car", t: [[0.42, 1.62, 0.45], [-1.24, 1.20, -1.22], 42], w: [[0.42, 1.60, 0.45], [-1.12, 1.24, -1.20], 32] },
+    malka: { rel: "car", t: [[0.47, 1.62, 0.46], [-1.24, 1.20, -1.22], 42], w: [[0.47, 1.60, 0.46], [-1.12, 1.24, -1.20], 32] },
     road: { t: [[1.15, 1.95, -6.4], [0.0, 0.25, -40], 44], w: [[1.5, 1.7, -6.4], [0.0, 0.8, -40], 30], drift: [0, 0, -0.10] },
     eight: { t: [[-0.6, 1.72, -5.3], [-4.05, 1.55, -5.9], 50], w: [[1.9, 1.66, -5.9], [-4.05, 1.62, -7.2], 27], k: 0.3, up: [0, 0, -0.85], drift: [0, 0, -0.12] },
     good: { t: [[-1.35, 1.66, -5.35], [-4.15, 1.62, -6.95], 32], w: [[-1.25, 1.66, -5.35], [-4.15, 1.66, -7.05], 24], k: 0.3 },
@@ -98,7 +98,7 @@ function glass(N) {
     const low = gfx.tier === "low", rt = new THREE.WebGLRenderTarget(low ? 320 : 640, low ? 100 : 200, { samples: low ? 0 : 4 }), cam = new THREE.PerspectiveCamera(3.9, 3.2, 1, 400), m = new THREE.Mesh(new THREE.PlaneGeometry(0.256, 0.080), new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false })), g = new THREE.Group(), rim = B.box(0.276, 0.100, 0.022, "#0d0e11", 0, 0, 0.013), arm = B.box(0.016, 0.10, 0.016, "#0d0e11", 0, -0.09, 0.03);
     rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.repeat.x = -1; rt.texture.offset.x = 1; m.rotation.y = PI; g.add(m, rim, arm); g.position.set(0, 1.345, 0.60); g.visible = false; N.P.car.add(g); N.P.set.own(m.geometry, m.material, rim.geometry, rim.material, arm.geometry, arm.material, rt); g.rotation.set(0, 0, 0); let last = 0;
     return { obj: g, draw() {
-        const r = ctx.renderer, P = N.P; if (!r || performance.now() - last < 30) return; last = performance.now(); g.lookAt(P.cam.position); g.rotateY(PI); cam.position.set(P.me.x + 0.3, 1.45, P.me.z + 2.6); cam.lookAt(ROPE.bus[0] + 0.35, 1.55, ROPE.bus[1]); cam.updateMatrixWorld(); const was = r.getRenderTarget(), up = P.car.visible, auto = r.info.autoReset; P.car.visible = false; try { r.info.autoReset = false; r.setRenderTarget(rt); r.clear(); r.render(P.scene, cam); } finally { r.setRenderTarget(was); P.car.visible = up; r.info.autoReset = auto; }
+        const r = ctx.renderer, P = N.P; if (!r || performance.now() - last < 30) return; last = performance.now(); g.lookAt(P.cam.position); g.rotateY(PI); cam.position.set(P.me.x + 0.3, 1.45, P.me.z + 2.6); cam.lookAt(ROPE.bus[0] + 0.35, 1.55, ROPE.bus[1]); cam.updateMatrixWorld(); const was = r.getRenderTarget(), up = P.car.visible; P.car.visible = false; try { r.setRenderTarget(rt); r.clear(); r.render(P.scene, cam); } finally { r.setRenderTarget(was); P.car.visible = up; } N.glass = { calls: r.info.render.calls, tri: r.info.render.triangles };
     } };
 }
 
