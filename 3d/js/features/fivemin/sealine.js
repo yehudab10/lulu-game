@@ -41,7 +41,7 @@ export class Train {
 }
 
 let N = null, asked = null; export const sea = { get on() { return !!N; }, get st() { return N; } };
-export const need = (...who) => { X.load("ringcars"); return Promise.all([F.luluReady(), FOLK.ready("getz", ...who), ensureModels(gfx.tier === "low" ? ["lulu", "fiveTow"] : ["lulu", "fiveTow", "fiveCart"])]); };
+export const need = (...who) => { X.load("ringcars"); return Promise.all([F.luluReady(), FOLK.ready("getz", ...who), ensureModels(["lulu", "fiveTow", "fiveCart"])]); };
 export function opens(D) {
     HUD.prompt(""); const low = gfx.tier === "low", X_ = D.x, S = makeWater({ low, line: { x: X_, end: D.end, coins: [] }, tower: D.tower || [-46, 640], isle: false }), L = F.lulu(), sk = SKINS[ctx.car.skinKey] || SKINS.pink;
     const car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); S.scene.add(car); F.atWheel(L, body);

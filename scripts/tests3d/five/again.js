@@ -1,4 +1,4 @@
-// Story Mode, chapter 3, and 4 with ch = 4 (features/fivemin/ch3.js, ch4.js): the page goes away in the middle of a scene, and comes back. "Go on" on the first page: the same scene again, from its beginning, and what was written down before it (whether she came along, whether she drove past, the cake, what was running) is still there.
+// Story Mode, chapter 3, 4 with ch = 4, 5 with ch = 5 (features/fivemin/ch3.js, ch4.js, ch5.js): the page goes away in the middle of a scene, and comes back. "Go on" on the first page: the same scene again, from its beginning, and what was written down before it (whether she came along, whether she drove past, the cake, what was running) is still there.
 // ("five" goes on at the second she left it: the pigeon comes at 21, so the page goes away before that.)
 // In shares (fiveagain1.js …): each names its scenes as [beat, facts, how many seconds in].
 const SEE = require("./witness.js");
@@ -8,7 +8,7 @@ module.exports = (name, list, ch = 3) => ({
     const origin = new URL(t.page.url()).origin, X = "__lulu3d.ctx.five", g = c => t.game(c), only = (process.env.FIVE || "").split(",").filter(Boolean), last = "__see.log[__see.log.length - 1]";
     const page = async what => { await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, what, 120000)) return false; await t.page.evaluate(SEE); return true; };
     if (!await page("the story's page")) return;
-    for (const [b, f, sec] of list) {
+    for (const [b, f0, sec] of list) { const f = f0.wrote ? { ...f0, wrote: await require("./ink5.js")(t) } : f0;
       if (only.length && !only.includes(b)) continue; const what = b + (f.came ? ", with her" : ""), n = await t.L("__see.log.length");
       await g(`(ctx.five.open = ${ch}, ctx.five.talk.log.length = 0, ctx.five.begin(${ch}), Object.assign(ctx.five.facts(), ${JSON.stringify(f)}), ctx.five.play("${b}"), 0)`); if (!await t.until(`__see.log.length > ${n} && ${last}.id === "${b}" && ${X}.S.t - ${last}.t > ${sec}`, what + ": in the middle of it", 120000)) return;
       const was = JSON.parse(await t.L(`JSON.stringify({ first: ${last}.first, facts: ${X}.facts(), beat: ${X}.S.beat })`)); await t.frames(30); if (!await page(what + ": gone, and back")) return;

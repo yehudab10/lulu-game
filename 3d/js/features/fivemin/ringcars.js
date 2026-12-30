@@ -5,7 +5,6 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as P from "./props.js";
 import * as KIT from "./drkit.js";
 import * as FOLK from "./people.js";
-import { makeCart } from "./cart.js";
 import { cartModel } from "./cartmodel.js";
 import { SHAPES } from "../town/carshape.js";
 import { END } from "./storm.js";
@@ -94,10 +93,10 @@ function cake() {
     for (let i = 1; i < 6; i++) L.push(...bit(((i % 3) - 1) * 0.14, i < 3 ? 0.075 : -0.075)); const tray = P.fuse(L, { roughness: 0.7 }), piece = P.fuse(bit(0, 0), { roughness: 0.7 }); for (const m of [peel, tray, piece]) m.castShadow = false; return { peel, tray, piece };
 }
 
-/** The cart, tied on behind a car: { cart, C, go(me, dt, y), free() }: me { x, z, h, v }: the car · y: how high the road is · C.squeak: a wheel has just gone round once. Put the car somewhere else, and the cart is there with it. The real one (cartmodel.js); low: for weak phones, the simple one of cart.js in one piece. */
-export function towed(low) {
+/** The cart, tied on behind a car: { cart, C, go(me, dt, y), free() }: me { x, z, h, v }: the car · y: how high the road is · C.squeak: a wheel has just gone round once. Put the car somewhere else, and the cart is there with it. The real one (cartmodel.js). */
+export function towed() {
     const rope = P.fuse([[new THREE.CylinderGeometry(0.012, 0.012, 0.72, 5).rotateX(PI / 2).translate(0, 0.60, 0.80), "#b99c63"], [new THREE.CylinderGeometry(0.012, 0.012, 0.74, 5).rotateX(PI / 2 - 0.16).translate(0.09, 0.62, 0.80), "#b99c63"]]), cart = new THREE.Group(); let m = null;
-    if (!low) { m = cartModel(); m.gold.position.y = 0.44; m.gold.scale.set(0.232, 0.289, 0.363); rope.castShadow = false; cart.add(m.g, rope); } else { const c0 = makeCart(); c0.level(0.4); c0.tick(0); const b = bake(c0.obj); b.add(rope); cart.add(bake(b).body); c0.dispose(); }
+    m = cartModel(); m.gold.position.y = 0.44; m.gold.scale.set(0.232, 0.289, 0.363); rope.castShadow = false; cart.add(m.g, rope);
     const C = { x: 0, z: 0, h: null, turn: 0, y: 0 };
     return { cart, C, free() { if (m) m.g.removeFromParent(); }, go(me, dt, y = 0) {
         if (Math.hypot(me.x - C.x, me.z - C.z) > 6) C.h = null; const hx = me.x - Math.sin(me.h) * 1.86, hz = me.z - Math.cos(me.h) * 1.86; if (C.h === null) { C.x = hx - Math.sin(me.h) * 1.1; C.z = hz - Math.cos(me.h) * 1.1; } let dx = hx - C.x, dz = hz - C.z; const l = Math.hypot(dx, dz) || 1; C.h = Math.atan2(dx, dz); const go = l - 1.1; C.x += dx / l * go; C.z += dz / l * go; const was = Math.floor(C.turn); C.turn += Math.max(0, me.v) * dt / 1.9; C.squeak = Math.floor(C.turn) !== was; if (m) for (const w of m.wheels) w.children[0].rotation.x = (C.turn * 1.9 / 0.09) % (2 * PI);
@@ -109,7 +108,7 @@ const PULL = [[WHOSE.getz, 0.62, 2.0], [WHOSE.getz - 1, 0, 1.2], [WHOSE.getz - 2
 /** Everybody. S: makeWater's · one frame: folk.update(dt, N) after S.put(). */
 export function ringFolk(S, low) {
     const scene = S.scene, faces = new Faces(S.U, low ? 9 : 14, low), own = [faces.mesh]; scene.add(faces.mesh);
-    const tied = towed(low), cart = tied.cart, C = tied.C; scene.add(cart); own.push(cart);
+    const tied = towed(), cart = tied.cart, C = tied.C; scene.add(cart); own.push(cart);
     const tow = towMesh(), bars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.10, 1), new THREE.MeshStandardMaterial({ color: "#8d949c", roughness: 0.5 }), WHOSE.hook); tow.visible = bars.visible = bars.frustumCulled = false; scene.add(tow, bars); own.push(tow, bars);
     // the truck: its back wide open, and lit inside
     const t0 = KIT.truck(); t0.door = 2.28; { const g = t0.body.children.filter(o => o.isGroup); if (g[1]) { KIT.drop(g[1]); } } const truck = bake(t0.g), inside = P.fuse([[new THREE.BoxGeometry(1.90, 1.86, 0.02).translate(0, 1.62, 0.46), "#6e5238"], [new THREE.BoxGeometry(0.02, 1.86, 3.3).translate(0.985, 1.62, -1.2), "#8a6a48"], [new THREE.BoxGeometry(0.02, 1.86, 3.3).translate(-0.985, 1.62, -1.2), "#8a6a48"], [new THREE.BoxGeometry(1.90, 0.02, 3.3).translate(0, 2.55, -1.2), "#b08a58"], [new THREE.BoxGeometry(1.90, 0.02, 3.3).translate(0, 0.872, -1.2), "#3c3027"], [new THREE.BoxGeometry(0.34, 0.05, 0.12).translate(0, 2.52, -1.3), "#ffffff"],

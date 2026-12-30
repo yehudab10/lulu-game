@@ -1,0 +1,23 @@
+// Story Mode, chapter 5: she leaves a scene in the middle of it by way of the pause menu, "Story Mode's first page", and goes on in the same page: the same scene from its beginning, and nothing of what was left is there, heard or done any more.
+// `(name, list)`: [beat, facts, where in it (a condition; N: that scene's own now()), what that is]. facts.wrote: true → something is written on the road.
+const SEE = require("./witness.js"), INK = require("./ink5.js"), { differ } = require("./third.js"), FILE = { trail: "trail", east: "east", light: "trail", ride: "ride", row: "write", write: "write", wrote: "write", above: "above", hold: "hold", them: "them" };
+module.exports = (name, list) => ({
+  name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
+  async run(t) {
+    const origin = new URL(t.page.url()).origin, X = "__lulu3d.ctx.five", g = c => t.game(c), only = (process.env.FIVE || "").split(",").filter(Boolean), last = "__see.log[__see.log.length - 1]";
+    await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 120000)) return; await t.page.evaluate(SEE); const ink = await INK(t);
+    await t.page.evaluate(async files => { window.__m5 = {}; for (const f of files) __m5[f] = await import("/3d/js/features/fivemin/" + f + ".js"); window.__bad = []; addEventListener("unhandledrejection", e => __bad.push(String(e.reason && e.reason.stack || e.reason).slice(0, 400))); const c = console.error; console.error = (...a) => { __bad.push(a.map(q => q && q.stack || String(q)).join(" ").slice(0, 400)); c.apply(console, a); }; }, ["trail", "east", "ride", "write", "above", "hold", "them", "minivan"]);
+    const press = re => t.page.evaluate(r => { const b = [...document.querySelectorAll("#screenCard button, #screenCard [role=button]")].find(q => new RegExp(r, "i").test(q.textContent) && q.checkVisibility()); if (b) b.click(); return !!b; }, re);
+    for (const [b, f0, when, what] of list) {
+      if (only.length && !only.includes(b)) continue; const say = `${b}, ${what}`, f = { came: "late", crossed: "honked", missed: 3, ...f0 }, N = `__m5.${FILE[b]}.now()`; if (f.wrote) f.wrote = ink; await t.L("(__bad.length = 0, 0)");
+      const n0 = await t.L("__see.log.length"); await g(`(${X}.open = 5, ${X}.talk.log.length = 0, ${X}.begin(5), Object.assign(${X}.facts(), ${JSON.stringify(f)}), ${X}.play("${b}"), 0)`);
+      if (!await t.until(`__see.log.length > ${n0} && ${last}.id === "${b}" && ${last}.first && !!(${when.replace(/\bN\b/g, N)})`, say, 400000)) return void t.check("where it stood", false, JSON.stringify(await t.L(`[__lulu3d.state, ${X}.S.beat, ${X}.talk.log.slice(-3), __bad]`)));
+      const was = JSON.parse(await t.L(`JSON.stringify(${last}.first)`)), n = await t.L("__see.log.length"); await t.page.evaluate(() => document.getElementById("pauseBtn").click()); if (!await t.until("__lulu3d.ctx.paused", say + ": pause", 10000)) return; await t.frames(5);
+      t.check(say + ": the way to the first page", await press("first page")); if (!await t.until(`__lulu3d.state === "title"`, say + ": the first page", 20000)) return; await t.frames(150);
+      const left = JSON.parse(await t.L(`JSON.stringify({ on: Object.keys(__m5).filter(k => __m5[k].now && __m5[k].now()), view: !!__lulu3d.ctx.view, loops: [...__see.loops].length, names: __see.look().loops, veil: +(document.getElementById("smVeil") || { style: {} }).style.opacity || 0, card: !!(document.getElementById("smCard") || {}).textContent && +getComputedStyle(document.getElementById("smCard")).opacity > 0.05, state: __lulu3d.state })`)); t.check(say + ": nothing of it is left on the first page", left.state === "title" && !left.on.length && !left.view && !left.names.filter(q => q !== "?").length && left.veil < 0.05 && !left.card, JSON.stringify(left));
+      t.check(say + ": Go on", await press("^go on$")); if (!await t.until(`__see.log.length > ${n} && ${last}.id === "${b}" && ${last}.first && ${X}.S.t - ${last}.t > 3`, say + ": it goes on, from its beginning", 200000)) return;
+      const d = differ(JSON.parse(await t.L(`JSON.stringify(${last}.first)`)), was, b); t.check(say + ": as it began the first time", !d.length, d.join(" · ")); const bad = await t.L("__bad.join(' | ')"); t.check(say + ": no errors", !bad, bad);
+      await t.page.evaluate(() => import("/3d/js/core/ctx.js").then(m => { m.setState("title"); })); await t.frames(20);
+    }
+  },
+});

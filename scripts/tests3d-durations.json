@@ -731,6 +731,15 @@
   "financerules": {
    "fast": 7
   },
+  "fivelast1": {
+   "fast": 1300
+  },
+  "fivelast2": {
+   "fast": 1400
+  },
+  "fivelast3": {
+   "fast": 1700
+  },
   "flow": {
    "slow": 702,
    "fast": 180
