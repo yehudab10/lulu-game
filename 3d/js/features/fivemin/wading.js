@@ -7,7 +7,7 @@
 //   stepDown(p, { steps, secs, pole })     down into the water, sideways, a hand on the pole. A promise. See there
 export const ROPE = { x: 0.28, y: 0.80, z: 0.07 };
 /** (whoever is taller has it higher; how far in front of them the hand is, is their own affair: the rope runs through there too) */
-export const ROPES = { zaidy: ROPE, bubbe: { x: 0.34, y: 0.67, z: 0.13 }, leibish: { x: 0.29, y: 0.82, z: 0.13 }, bathrobe: { x: 0.37, y: 0.92, z: 0.13 }, fraidy: { x: 0.36, y: 0.80, z: 0.17 }, judge: { x: 0.35, y: 0.93, z: 0.13 }, feldstein: { x: 0.38, y: 0.77, z: 0.16 } };
+export const ROPES = { zaidy: ROPE, bubbe: { x: 0.34, y: 0.67, z: 0.13 }, leibish: { x: 0.29, y: 0.82, z: 0.13 }, bathrobe: { x: 0.37, y: 0.92, z: 0.13 }, fraidy: { x: 0.36, y: 0.80, z: 0.17 }, judge: { x: 0.35, y: 0.93, z: 0.13 }, feldstein: { x: 0.38, y: 0.77, z: 0.16 }, tuvia: { x: 0.37, y: 0.90, z: 0.14 } };
 /** stride: two steps, in metres (at 0.5 m/s one step is stride / 1.16 s). lift: as above. press: how much of the weight goes over the foot that stands. hem: how far a hem goes along with the knee (1: it lies on it). push: how far the body waits behind the step and then goes after it */
 export const WALKS = {
     // he goes first. Long, even steps, each one finished before the next; the arm goes with it
@@ -24,6 +24,8 @@ export const WALKS = {
     judge: { stride: 0.74, lift: 0.136, press: 0.026, push: 0.016, bob: 0.008, roll: 0.018, wide: 0.072, out: 0.16, hem: 0.80, water: 1 },
     // flat and heavy: it's a road, whatever is on top of it
     feldstein: { stride: 0.56, lift: 0.130, press: 0.034, push: 0.016, bob: 0.010, roll: 0.046, wide: 0.096, out: 0.24, water: 1 },
+    // rubber boots, and he's been in worse
+    tuvia: { stride: 0.70, lift: 0.132, press: 0.032, push: 0.020, bob: 0.011, roll: 0.036, wide: 0.086, out: 0.22, water: 1 },
 };
 const sin = Math.sin, cos = Math.cos, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = clamp(k), k * k * (3 - 2 * k));
 
