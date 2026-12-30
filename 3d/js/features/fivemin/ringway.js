@@ -31,7 +31,7 @@ export function ground(x, z, y) {
     if (y < 1) for (const g of GATES) if (Math.abs(x - g.x) < 0.8 && !(g.z != null && Math.abs(z - g.z) < 1.2)) return null;
     return BUS.there && y < 1 && x > BUS.x0 && x < BUS.x1 && z > BUS.z0 && z < BUS.z1 ? null : best;
 }
-export function posts(p, r = 0.35) { for (const [x, z, q, y] of POSTS) { if (Math.abs(p.y - y) > 2) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = q + r; if (d < m) { p.x = x + dx / (d || 1) * m; p.z = z + dz / (d || 1) * m; } } }
+export function posts(p, r = 0.35) { if (p.y < 1 && p.x > 133.5 && p.x < 139 && p.z < -58.4 && p.z > -61.8) { if (p.x - 133.5 < -58.4 - p.z) p.x = 133.5; else p.z = -58.4; } for (const [x, z, q, y] of POSTS) { if (Math.abs(p.y - y) > 2) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = q + r; if (d < m) { p.x = x + dx / (d || 1) * m; p.z = z + dz / (d || 1) * m; } } }
 
 /** The way the dance goes when nobody steers it. [x, z]; it leans from one kerb to the other, along the hands held out there. Two pieces: through the last sheet of the first one comes out of the first sheet of the second. */
 const OUT = [[128.25, -67], [127.4, -62.6], [122, -55.5], [112, -50.3], [102, -50.3], [94, -53], [86, -60.3], [67, -60.6], [60, -56], [55, -50.3], [36, -50.3], [30, -53], [25, -60.2], [7, -60.6], [0, -54.5], [-5, -50.3], [-29, -50.3], [-33, -54], [-37, -60.2], [-53, -60.5], [-59, -54], [-63, -50.3], [-69, -50.4], [-79.5, -57.2], [-99.2, -72.2],
