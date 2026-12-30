@@ -29,6 +29,12 @@ WHO=dict(
  bathrobea=f"A man of fifty with a flat, stuffy, middle-low voice, standing in the street in his bathrobe in the middle of the night, caught and embarrassed, trying to sound normal. {R}",
  # shouts: a voice can't be talked into them out of a quiet take
  mirelx=f"A clear-headed woman of eighty-three with a dry, low, slightly worn alto voice, standing in the street at night in the rain and SHOUTING at the top of her voice to somebody on the top floor of a tall building. Long, loud, cracked shouts, impatient, no fear. {R}",
+ # (again, lower: a voice told to be high or to shout comes out as a child's, 500 Hz)
+ getzb=f"A heavyset baker of fifty-two next to his broken-down truck, a man's full chest voice, a baritone, cracked and out of breath, close to tears, pleading, talking much too fast, starting the next sentence before the last one is done. A grown man. {R}",
+ cookb=f"A large, hearty kitchen cook of fifty-five, a woman with a very deep, hoarse, smoky contralto chest voice, calling the news back over her shoulder into the kitchen, thrilled. Loud but low. {R}",
+ brideb=f"A grown woman of twenty-two at her own wedding, a warm, medium-low, easy voice, out of breath from dancing, happy, hoarse from singing along, everything at once, talking to one person right in front of her. {R}",
+ drivewayb=f"An indignant woman of sixty leaning out of her window above her driveway, a low, rough, carrying chest voice, annoyed, not shrill. {R}",
+ mirelz=f"A tough old woman of eighty-three with a dry, deep, worn, almost manly alto voice, standing down in the street in the rain and SHOUTING short orders up to somebody at the top of a tall building. Long loud chest shouts, impatient, never shrill, never high. {R}",
  mirely=f"A tough, clear-headed old woman of eighty-three with a dry, low, worn alto voice, down in the street in the rain, SHOUTING one word up to the top of a tall building, loud and long, with a hard clear SH at the end. {R}",
  # who only comes into chapter 2 or 3
  booth=f"A bored man of sixty alone in a parking lot booth at two in the morning, talking through a small sliding window. A flat, tired, dry, middle-low voice, not unfriendly, says the price and nothing else. {R}",
@@ -57,6 +63,7 @@ TXT=dict(
  mirel=["Brake before the curve. Not in it.","I made it, and then I went for my coat.","Then a while."])
 TXT['mirely']=["Push!","Push! Push!","Push it!","Puuush!"]
 # (what they say here is what they'll be copied from: about ten seconds each, in the mood of their lines)
+TXT['mirelz']=["Push!","Then LEFT!","Push it around!","Push!","Then left!"]
 TXT.update(
  booth=["Eight dollars.","It's eight dollars, miss.","I don't make the prices. I sit here.","It's a parking lot, lady."],
  malka=["That's a hydrant, sweetheart.","Since always. You have to move it.","I'm writing it slowly. Take your time.","He's around the corner with the truck."],

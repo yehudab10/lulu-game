@@ -1,8 +1,40 @@
 {
-"machines": 6,
+"machines": 4,
 "seeds": 8,
 "batch": 4,
 "jobs": [
+{
+"name": "eightdollars.fydomz",
+"voice": "o5",
+"text": "Eight dollars.",
+"line": "Eight dollars.",
+"who": "booth",
+"said": "Eight dollars."
+},
+{
+"name": "itseight.bq0hwg",
+"voice": "o5",
+"text": "It's eight dollars, miss.",
+"line": "It's eight dollars, miss.",
+"who": "booth",
+"said": "It's eight dollars, miss."
+},
+{
+"name": "parkinglot.4fy6y0",
+"voice": "o5",
+"text": "It's a parking lot, lady.",
+"line": "It's a parking lot, lady.",
+"who": "booth",
+"said": "It's a parking lot, lady."
+},
+{
+"name": "mhydrant.1gipvo7",
+"voice": "k5",
+"text": "That's a hydrant, sweetheart.",
+"line": "That's a hydrant, sweetheart.",
+"who": "malka",
+"said": "That's a hydrant, sweetheart."
+},
 {
 "name": "ofcourse.girxlg",
 "voice": "l5b",
@@ -20,12 +52,36 @@
 "said": "Since when is there a hydrant?"
 },
 {
+"name": "sincealways.ie0d1c",
+"voice": "k5",
+"text": "Since always. You have to move it.",
+"line": "Since always. You have to move it.",
+"who": "malka",
+"said": "Since always. You have to move it."
+},
+{
+"name": "tuviatruck.rh02t5",
+"voice": "k5",
+"text": "Tuvia's around the corner with the truck.",
+"line": "Tuvia's around the corner with the truck.",
+"who": "malka",
+"said": "Tuvia's around the corner with the truck."
+},
+{
 "name": "leavecoat.1vbko7y",
 "voice": "m5a",
 "text": "Leave it like that. It slides.",
 "line": "Leave it like that. It slides.",
 "who": "mirel",
 "said": "Leave it like that. It slides."
+},
+{
+"name": "sithere.1r69ltx",
+"voice": "y5",
+"text": "Sit, sit. I'm here anyway.",
+"line": "Sit, sit. I'm here anyway.",
+"who": "bubby",
+"said": "Sit, sit. I'm here anyway."
 },
 {
 "name": "youmove.15ife0v",
@@ -98,6 +154,14 @@
 "line": "Sure.",
 "who": "mirel",
 "said": "Sure..."
+},
+{
+"name": "thecar.h5ml3q",
+"voice": "k5",
+"text": "Sweetheart. The car.",
+"line": "Sweetheart. The car.",
+"who": "malka",
+"said": "Sweetheart. The car."
 },
 {
 "name": "wasquick.pcr3ur",
@@ -252,12 +316,36 @@
 "said": "Move over. She's sitting down."
 },
 {
+"name": "writingit.1wr3ekv",
+"voice": "k5",
+"text": "I'm writing it, sweetheart. I'm writing it slowly.",
+"line": "I'm writing it, sweetheart. I'm writing it slowly.",
+"who": "malka",
+"said": "I'm writing it, sweetheart. I'm writing it slowly."
+},
+{
+"name": "mypigeon.1cmhhdy",
+"voice": "y5",
+"text": "That one's mine. With the foot.",
+"line": "That one's mine. With the foot.",
+"who": "bubby",
+"said": "That one's mine. With the foot."
+},
+{
 "name": "apigeon.x7lktt",
 "voice": "m5a",
 "text": "That's a pigeon. It's nobody's.",
 "line": "That's a pigeon. It's nobody's.",
 "who": "mirel",
 "said": "That's a pigeon. It's nobody's."
+},
+{
+"name": "everyday.1mnja2r",
+"voice": "y5",
+"text": "He comes every day. He knows me.",
+"line": "He comes every day. He knows me.",
+"who": "bubby",
+"said": "He comes every day. He knows me."
 },
 {
 "name": "knowsbread.bnq7fr",
@@ -276,12 +364,28 @@
 "said": "There were horses here. Down the middle."
 },
 {
+"name": "neverhorses.1nsdxow",
+"voice": "y5",
+"text": "There were never horses.",
+"line": "There were never horses.",
+"who": "bubby",
+"said": "There were never horses."
+},
+{
 "name": "bucket.15b46hd",
 "voice": "m5a",
 "text": "My mother sent me out with a bucket. For the roses.",
 "line": "My mother sent me out with a bucket. For the roses.",
 "who": "mirel",
 "said": "My mother sent me out with a bucket. For the roses."
+},
+{
+"name": "brownone.e53nxj",
+"voice": "y5",
+"text": "There was a brown one.",
+"line": "There was a brown one.",
+"who": "bubby",
+"said": "There was a brown one."
 },
 {
 "name": "weresix.p5k3l0",
@@ -292,12 +396,28 @@
 "said": "There were six."
 },
 {
+"name": "gotthin.1h1njs1",
+"voice": "y5",
+"text": "You got thin.",
+"line": "You got thin.",
+"who": "bubby",
+"said": "You got thin."
+},
+{
 "name": "knoweachother.1r7hjet",
 "voice": "l5b",
 "text": "You two know each other?",
 "line": "You two know each other?",
 "who": "lulu",
 "said": "You two know each other?"
+},
+{
+"name": "everybodythin.1mh75x",
+"voice": "y5",
+"text": "Everybody got thin. Look at them.",
+"line": "Everybody got thin. Look at them.",
+"who": "bubby",
+"said": "Everybody got thin. Look at them."
 },
 {
 "name": "notthin.o0ajrt",
@@ -308,12 +428,36 @@
 "said": "I'm not thin. It's the sweater."
 },
 {
+"name": "takecandy.16vuwy3",
+"voice": "y5",
+"text": "Take a candy. They're from a wedding.",
+"line": "Take a candy. They're from a wedding.",
+"who": "bubby",
+"said": "Take a candy. They're from a wedding."
+},
+{
 "name": "whatkind.omlt8c",
 "voice": "m5a",
 "text": "What kind?",
 "line": "What kind?",
 "who": "mirel",
 "said": "What kind?"
+},
+{
+"name": "honeykind.1k2j9ci",
+"voice": "y5",
+"text": "Honey. They're all honey.",
+"line": "Honey. They're all honey.",
+"who": "bubby",
+"said": "Honey. They're all honey."
+},
+{
+"name": "neverdoes.1sz4m18",
+"voice": "y5",
+"text": "He never does that.",
+"line": "He never does that.",
+"who": "bubby",
+"said": "He never does that."
 },
 {
 "name": "hascrumbs.1jham7r",
@@ -380,12 +524,28 @@
 "said": "There's a chair in it."
 },
 {
+"name": "brotherinlaw.11cny2j",
+"voice": "n5",
+"text": "I'm holding it for my brother-in-law. He's in Queens.",
+"line": "I'm holding it for my brother-in-law. He's in Queens.",
+"who": "man",
+"said": "I'm holding it for my brother-in-law. He's in Queens."
+},
+{
 "name": "whencoming.1sz9jhu",
 "voice": "l5b",
 "text": "When's he coming?",
 "line": "When's he coming?",
 "who": "lulu",
 "said": "When's he coming?"
+},
+{
+"name": "sunday.1ho7ek5",
+"voice": "n5",
+"text": "Sunday.",
+"line": "Sunday.",
+"who": "man",
+"said": "Sunday."
 },
 {
 "name": "justlooking.91h50l",
@@ -444,6 +604,14 @@
 "said": "No way..."
 },
 {
+"name": "notsheets.fdmlfh",
+"voice": "s5",
+"text": "Not through the sheets! Fine. Through the sheets.",
+"line": "Not through the sheets! …Fine. Through the sheets.",
+"who": "sheets",
+"said": "Not through the sheets! …Fine. Through the sheets."
+},
+{
 "name": "yourdoor.22tb7d",
 "voice": "l5b",
 "text": "Hey! Your door! HEY!",
@@ -458,6 +626,14 @@
 "line": "Hey! Your door! HEY!",
 "who": "lulu",
 "said": "HEY! Your DOOR! HEY!"
+},
+{
+"name": "takingit.ij64kp",
+"voice": "n5",
+"text": "You're going? I'm taking it! I'm TAKING it!",
+"line": "You're going? I'm taking it! I'm TAKING it!",
+"who": "man",
+"said": "You're going? I'm taking it! I'm taking it!"
 },
 {
 "name": "chocolate.nl5wn2",
@@ -490,6 +666,14 @@
 "line": "No, no, no. Stay.",
 "who": "lulu",
 "said": "No, no, no. Stay."
+},
+{
+"name": "slowslow.zj4rv6",
+"voice": "q5",
+"text": "Slow, slow, slow.",
+"line": "Slow, slow, slow.",
+"who": "accordion",
+"said": "Slow, slow, slow."
 },
 {
 "name": "comeonbus.1o8wvr2",
@@ -588,6 +772,54 @@
 "said": "Slower. Slower. I'm holding a cake."
 },
 {
+"name": "nobodydances.2kbyig",
+"voice": "a5",
+"text": "Nobody's dancing! You, with the cake. Do something.",
+"line": "Nobody's dancing! You, with the cake. Do something.",
+"who": "aunt",
+"said": "Nobody's dancing! You, with the cake. Do something."
+},
+{
+"name": "badknee.nqd8e7",
+"voice": "t5",
+"text": "Me? I have a knee.",
+"line": "Me? I have a knee.",
+"who": "knee",
+"said": "Me? I have a knee."
+},
+{
+"name": "allrightone.utmc12",
+"voice": "t5",
+"text": "All right. One.",
+"line": "All right. One.",
+"who": "knee",
+"said": "All right. One."
+},
+{
+"name": "leftbench.1lra31d",
+"voice": "y5",
+"text": "I left the bench. I never leave the bench.",
+"line": "I left the bench. I never leave the bench.",
+"who": "bubby",
+"said": "I left the bench. I never leave the bench."
+},
+{
+"name": "moreofthis.1ap4v3g",
+"voice": "y5",
+"text": "Is there more of this?",
+"line": "Is there more of this?",
+"who": "bubby",
+"said": "Is there more of this?"
+},
+{
+"name": "whoseside.1hj4fjl",
+"voice": "a5",
+"text": "Are you the bride's side or the groom's?",
+"line": "Are you the bride's side or the groom's?",
+"who": "aunt",
+"said": "Are you the bride's side or the groom's?"
+},
+{
 "name": "thedriver.19h8z0m",
 "voice": "m5a",
 "text": "The driver's.",
@@ -602,6 +834,22 @@
 "line": "Not me. I'm watching.",
 "who": "mirel",
 "said": "Not me. I'm watching."
+},
+{
+"name": "everybodyout.1tizy5p",
+"voice": "a5",
+"text": "It's too hot in here! Out! Everybody out, go around the block!",
+"line": "It's too hot in here! Out! Everybody out, go around the block!",
+"who": "aunt",
+"said": "It's too hot in here! Out! Everybody out, go around the block!"
+},
+{
+"name": "tookherhome.p8l2cb",
+"voice": "y5",
+"text": "You took her home, yes? Good. Good.",
+"line": "You took her home, yes? Good. Good.",
+"who": "bubby",
+"said": "You took her home, yes? Good. Good."
 },
 {
 "name": "forgetwhat.hlqg1v",
@@ -666,6 +914,14 @@
 "line": "I just sat down! I just got comfortable!",
 "who": "mirel",
 "said": "I just sat down! I just got comfortable!"
+},
+{
+"name": "justcomfy.160xwwv",
+"voice": "y5",
+"text": "She just got comfortable.",
+"line": "She just got comfortable.",
+"who": "bubby",
+"said": "She just got comfortable."
 },
 {
 "name": "goagain.18jiay7",
@@ -746,6 +1002,30 @@
 "line": "I have my good shoes on. …Hold my bag.",
 "who": "mirel",
 "said": "I have my good shoes on. …Hold my bag."
+},
+{
+"name": "wheremother.hcaht2",
+"voice": "u5",
+"text": "I'm just going to see where my mother is.",
+"line": "I'm just going to see where my mother is.",
+"who": "cousin",
+"said": "I'm just going to see where my mother is."
+},
+{
+"name": "cuttingcake.1a3updi",
+"voice": "a5",
+"text": "One minute. They're cutting the cake.",
+"line": "One minute. They're cutting the cake.",
+"who": "aunt",
+"said": "One minute. They're cutting the cake."
+},
+{
+"name": "payinside.16zpkzk",
+"voice": "q5",
+"text": "I have to go in. They're paying me inside.",
+"line": "I have to go in. They're paying me inside.",
+"who": "accordion",
+"said": "I have to go in. They're paying me inside."
 },
 {
 "name": "yourbag.qsljjw",
@@ -1172,6 +1452,127 @@
 "said": "City Hall, please. Somebody should go in there."
 }
 ],
-"castmachines": 0,
-"cast": []
+"castmachines": 2,
+"cast": [
+[
+"getzb",
+1
+],
+[
+"cookb",
+1
+],
+[
+"brideb",
+1
+],
+[
+"drivewayb",
+1
+],
+[
+"mirelz",
+1
+],
+[
+"getzb",
+2
+],
+[
+"cookb",
+2
+],
+[
+"brideb",
+2
+],
+[
+"drivewayb",
+2
+],
+[
+"mirelz",
+2
+],
+[
+"getzb",
+3
+],
+[
+"cookb",
+3
+],
+[
+"brideb",
+3
+],
+[
+"drivewayb",
+3
+],
+[
+"mirelz",
+3
+],
+[
+"getzb",
+4
+],
+[
+"cookb",
+4
+],
+[
+"brideb",
+4
+],
+[
+"drivewayb",
+4
+],
+[
+"mirelz",
+4
+],
+[
+"getzb",
+5
+],
+[
+"cookb",
+5
+],
+[
+"brideb",
+5
+],
+[
+"drivewayb",
+5
+],
+[
+"mirelz",
+5
+],
+[
+"getzb",
+6
+],
+[
+"cookb",
+6
+],
+[
+"brideb",
+6
+],
+[
+"drivewayb",
+6
+],
+[
+"mirelz",
+6
+]
+]
 }
