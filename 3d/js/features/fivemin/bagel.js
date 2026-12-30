@@ -67,7 +67,7 @@ const speaking = () => !!talk.speaking();
 function at(N, z, o) { const D = N.D, X_ = q => D.x(q) + WAY(q - BGL.z); o.x = X_(z); o.z = z; o.h = Math.atan2(X_(z - 1) - X_(z + 1), -2); return o; }
 /** One after the other, all the way back, and each once: one hears it go. The last one of all hadn't noticed. */
 const VOICES = [1, 3, 2, 1, 5, 2, 3];
-function brakes(N, i) { const S = N.stopped ||= new Set(); if (S.has(i) || N.tug) return; S.add(i); const q = N.list[i], d = far(q), k = cl(9 / d, 0.05, 1); N.braked = i; N.M.play("brakes", { take: i === RING.cars ? 5 : i === WHOSE.getz ? 4 : VOICES[i % 7], vol: 0.95 * k ** 0.55, pan: panOf(q), rate: 0.93 + (i * 5 % 9) * 0.018, hz: lerp(900, 8000, k) }); }
+function brakes(N, i) { const S = N.stopped ||= new Set(); if (S.has(i) || N.tug) return; S.add(i); const q = N.list[i], d = far(q), k = cl(9 / d, 0.05, 1); N.braked = i; N.M.play("brakes", { take: i === RING.cars ? 5 : i === WHOSE.getz ? 4 : VOICES[i % 7], vol: 0.80 * k ** 0.55, pan: panOf(q), rate: 0.93 + (i * 5 % 9) * 0.018, hz: lerp(900, 8000, k) }); }
 /** As big as a house, and on the move: as loud as it's quick, and as it's near. */
 function heard(N, dt) { const { b } = N, s = dt > 0 ? (Math.hypot(b.x - (b.x0 ?? b.x), b.z - (b.z0 ?? b.z)) + Math.abs(wrap(b.yaw - (b.y0 ?? b.yaw))) * 4) / dt : 0; b.x0 = b.x; b.z0 = b.z; b.y0 = b.yaw; b.sp = lerp(b.sp || 0, Math.min(s, 9), tau(dt, 3)); N.M.to("bagel-drifts", 1.1 * cl(b.sp / 5) ** 0.6 * cl(26 / (far(b) + 4), 0, 1), { tc: 0.4, pan: panOf(b) }); }
 function jerks(N) { const { b } = N; b.vl = -0.16; rumble(0.4, 0.2, 180); _b.set(b.x - 1.0, 5.2, b.z + 1.2); N.C.burst(_b, i => [((i * 0.618) % 1 - 0.5) * 7.0 - 0.4, BGL.z + 1.5 + ((i * 0.377) % 1) * 9 - 1.5]); }
