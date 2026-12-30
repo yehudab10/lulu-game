@@ -9,6 +9,8 @@ import { makeCart } from "./cart.js";
 import { cartModel } from "./cartmodel.js";
 import { SHAPES } from "../town/carshape.js";
 import { END } from "./storm.js";
+import { models, cloneWithColors, registerModels } from "../../models.js";
+registerModels({ fiveTow: "truck" });      // (the plain one, without the ribs of its cargo box: nobody sees it from nearer than thirty metres)
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), num = v => ({ value: v });
 /** Which car is whose (the i-th behind hers): Getz, so that his back door is just ahead of her window · Tuvia, and how many he has on the hook. */
 export const WHOSE = { getz: 55, tow: 44, hook: 4 };
@@ -31,7 +33,7 @@ function headShape(low) {
     const L = [], add = (g, part) => { const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute("uv"); const n = q.attributes.position.count; q.setAttribute("part", new THREE.BufferAttribute(new Float32Array(n).fill(part), 1)); L.push(q); };
     add(new THREE.SphereGeometry(1, low ? 9 : 14, low ? 7 : 10), 0); add(new THREE.SphereGeometry(1, low ? 7 : 12, low ? 2 : 4, 0, PI * 2, 0, PI / 2), 1); add(new THREE.CylinderGeometry(1, 1, 0.06, low ? 8 : 14, 1), 2); const N = L.reduce((s, q) => s + q.attributes.position.count, 0), G = new THREE.InstancedBufferGeometry(); for (const [k, n] of [["position", 3], ["normal", 3], ["part", 1]]) { const a = new Float32Array(N * n); let at = 0; for (const q of L) { a.set(q.attributes[k].array, at); at += q.attributes[k].array.length; } G.setAttribute(k, new THREE.BufferAttribute(a, n)); } for (const q of L) q.dispose(); return G;
 }
-const CAB = { zA: 2.3, zB: 1.85, zC: 1.24, zD: 1.18, belt: 1.6, roof: 2.45, W: 1.15, tumble: 0.02, zP1: 1.3, zP2: 1.18, L: 3.7 }, TOW = { zA: 1.62, zB: 1.12, zC: 0.36, zD: 0.30, belt: 1.32, roof: 2.02, W: 0.96, tumble: 0.08, zP1: 0.36, zP2: 0.3, L: 2.9 };
+const CAB = { zA: 2.3, zB: 1.85, zC: 1.24, zD: 1.18, belt: 1.6, roof: 2.45, W: 1.15, tumble: 0.02, zP1: 1.3, zP2: 1.18, L: 3.7 }, TOW = { zA: 3.72, zB: 3.70, zC: 2.42, zD: 2.40, belt: 1.41, roof: 2.03, W: 1.10, tumble: 0, zP1: 2.42, zP2: 2.40, L: 3.7 };
 class Faces {
     constructor(U, cap, low) {
         this.cap = cap; const g = this.g = headShape(low), at = (n, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * s), s).setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; }; this.A = { iM: at("iM", 4), iA: at("iA", 4), iB: at("iB", 4), iC: at("iC", 4), iD: at("iD", 4) }; this.U = Object.assign({}, U, { uLit: num(0) });
@@ -78,10 +80,10 @@ export function brideMesh(low) {
 }
 
 // ───────────── the tow truck ─────────────
+/** Tuvia's own, the one that comes for her car out in the world (impound/tow.js › buildRig: the same truck, bed, frame, boom and bar), in one piece; and windows at its sides, so that somebody can sit behind them. */
 function towMesh() {
-    const B = (w, h, l, x, y, z, rx = 0) => new THREE.BoxGeometry(w, h, l).rotateX(rx).translate(x, y, z), blue = "#2c5d8f", dark = "#17191d", steel = "#9aa0a8", L = [[B(1.0, 0.22, 5.6, 0, 0.62, -0.1), dark], [B(1.92, 0.62, 1.44, 0, 1.02, 0.96), blue], [B(1.78, 0.52, 1.1, 0, 0.98, 2.2), blue], [B(1.80, 0.70, 0.92, 0, 1.67, 0.74), "#0b0e13"], [B(1.84, 0.12, 1.0, 0, 2.05, 0.72), blue], [B(0.1, 0.7, 0.1, 0.86, 1.67, 0.32), blue], [B(0.1, 0.7, 0.1, -0.86, 1.67, 0.32), blue], [B(1.98, 0.18, 0.16, 0, 0.62, 2.86), steel], [B(1.2, 0.30, 0.05, 0, 1.0, 2.77), "#d9dce0"], [B(2.0, 0.26, 2.5, 0, 0.84, -1.35), "#e8e2d2"], [B(2.04, 0.08, 2.54, 0, 0.99, -1.35), blue], [B(0.9, 0.12, 0.22, 0, 2.17, 0.66), "#ff9a1f"]];
-    for (const s of [-1, 1]) L.push([B(0.11, 0.13, 2.5, s * 0.28, 1.72, -1.75, 0.50), steel], [B(0.09, 1.0, 0.09, s * 0.28, 1.45, -1.35), steel], [B(0.13, 0.17, 0.05, s * 0.68, 0.98, 2.78), "#fff3cf"], [B(0.13, 0.17, 0.05, s * 0.88, 0.86, -2.62), "#d23b2e"]); L.push([B(0.03, 1.5, 0.03, 0, 1.55, -2.86), dark], [B(1.1, 0.1, 0.1, 0, 0.80, -2.86), steel]);
-    for (const x of [-0.84, 0.84]) for (const z of [1.98, -1.7]) L.push([new THREE.CylinderGeometry(0.42, 0.42, 0.28, 12).rotateZ(PI / 2).translate(x, 0.42, z), dark], [new THREE.CylinderGeometry(0.2, 0.2, 0.3, 8).rotateZ(PI / 2).translate(x, 0.42, z), "#b9b4a8"]); const m = P.fuse(L, { roughness: 0.55 }); m.castShadow = false; return m;
+    const B = (w, h, l, x, y, z, rx = 0) => new THREE.BoxGeometry(w, h, l).rotateX(rx).translate(x, y, z), yel = "#F9A825", steel = "#37474F", g = new THREE.Group(), t = cloneWithColors(models.fiveTow, { Paint: yel }), L = [[B(2.1, 0.16, 4.9, 0, 0.92, -1.25), steel], [B(1.78, 0.2, 0.22, 0, 2.7, 1.2), yel], [B(0.26, 0.26, 5.0, 0, 2.05, -1.35, -0.27), yel], [B(0.24, 0.2, 1.1, 0, 0.5, -4.05), steel], [B(1.9, 0.18, 0.26, 0, 0.5, -4.6), steel], [B(1.4, 0.14, 0.3, 0, 2.38, 2.7), "#ffb300"]];
+    for (const k of [-1, 1]) L.push([B(0.18, 1.7, 0.18, k * 0.8, 1.85, 1.2), yel], [B(0.02, 0.60, 1.15, k * 1.10, 1.71, 2.975), "#0b0e13"]); g.add(t, P.fuse(L)); const o = bake(g, m => /Cargo|Headlight/.test(m.material.name || "")).body; o.material.roughness = 0.55; o.castShadow = false; return o;
 }
 
 // ───────────── Getz ─────────────
@@ -119,7 +121,7 @@ export function ringFolk(S, low) {
             const c = S.cam.position, me = N.me, L = N.list, high = c.y > 30, dir = S.cam.getWorldDirection(_fw), seen = (q, r = 5) => { const x = q.x - c.x, z = q.z - c.z, l = Math.hypot(dir.x, dir.z); if (l < 0.35 || Math.hypot(x, z) < r) return true; const f = (x * dir.x + z * dir.z) / l, s = Math.abs(x * dir.z - z * dir.x) / l, w = Math.tan(S.cam.fov * PI / 360) * S.cam.aspect * 1.05 / l; return s - r < Math.max(0, f + r) * w; }, d = q => Math.hypot(q.x - c.x, q.z - c.z);
             // who sits behind the glass
             faces.begin(); if (!high) for (const q of S.near) { const s = q.w.truck ? CAB : SHAPES[q.w.shape]; faces.put(q, s, 1, q.i === 1 ? 9 : 0); if (!low && q.i > 1 && !q.w.truck && q.i % 3) faces.put(q, s, -1); } const tq = L[WHOSE.tow]; tow.visible = !high && d(tq) < 66 && seen(tq); if (tow.visible) { tow.position.set(tq.x, -0.02, tq.z); tow.rotation.y = tq.h; faces.put(Object.assign(tq, { i: WHOSE.tow }), TOW); } faces.end(); faces.U.uLit.value = N.beam.ahead * N.beam.on;
-            bars.visible = tow.visible; if (tow.visible) { for (let j = 0; j < WHOSE.hook; j++) { const a = L[WHOSE.tow + j], b = L[WHOSE.tow + j + 1]; at(a, 0, 0.62, j ? -2.3 : -2.8, _a); at(b, 0, 0.80, 2.1, _b); _c.copy(_b).sub(_a); const l = _c.length(); Q.setFromUnitVectors(_d.set(0, 0, 1), _c.divideScalar(l)); bars.setMatrixAt(j, M.compose(_a.lerp(_b, 0.5), Q, one.set(1, 1, l))); } bars.instanceMatrix.needsUpdate = true; }
+            bars.visible = tow.visible; if (tow.visible) { for (let j = 0; j < WHOSE.hook; j++) { const a = L[WHOSE.tow + j], b = L[WHOSE.tow + j + 1]; at(a, 0, j ? 0.62 : 0.50, j ? -2.3 : -4.6, _a); at(b, 0, 0.80, 2.1, _b); _c.copy(_b).sub(_a); const l = _c.length(); Q.setFromUnitVectors(_d.set(0, 0, 1), _c.divideScalar(l)); bars.setMatrixAt(j, M.compose(_a.lerp(_b, 0.5), Q, one.set(1, 1, l))); } bars.instanceMatrix.needsUpdate = true; }
             // the cart: it goes where the rope pulls it
             const hx = me.x - Math.sin(me.h) * 1.86, hz = me.z - Math.cos(me.h) * 1.86; if (C.h === null) { C.x = hx - Math.sin(me.h) * 1.1; C.z = hz - Math.cos(me.h) * 1.1; } let dx = hx - C.x, dz = hz - C.z; const l = Math.hypot(dx, dz) || 1; C.h = Math.atan2(dx, dz); const go = l - 1.1; C.x += dx / l * go; C.z += dz / l * go; const was = Math.floor(C.turn); C.turn += Math.max(0, me.v) * dt / 1.9; C.squeak = Math.floor(C.turn) !== was; cart.visible = c.y < 26; if (cm) for (const w of cm.wheels) w.children[0].rotation.x = (C.turn * 1.9 / 0.09) % (2 * PI); const jog = cl(me.v / 8); cart.position.set(C.x, -0.01 + 0.012 * jog * Math.abs(Math.sin(C.turn * 23)), C.z); cart.rotation.set(0.02 * jog * Math.sin(C.turn * 17), C.h + 0.05 * jog * Math.sin(C.turn * 5.1), 0.03 * jog * Math.sin(C.turn * 11));
             // Getz
