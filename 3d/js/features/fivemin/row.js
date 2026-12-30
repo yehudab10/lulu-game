@@ -101,7 +101,7 @@ export function near(N, dt, Pr) {
     at(l.u, l.v, 0, L.obj.position); L.obj.rotation.y = l.h + Math.PI / 2; at(m.u, m.v, 0, N.tip.position); M.obj.rotation.y = m.h + Math.PI / 2; for (const [q, x, who] of [[L, l, "lulu"], [M, m, "mirel"]]) { if (x.w > 0.05 && !N.holds || who === "mirel" && x.w > 0.05) { if (q.cur.name !== "walk") q.pose("walk", 0.25); } else if (q.cur.name === "walk" && !(who === "lulu" && N.holds)) q.pose("stand", 0.3); q.update(dt, { walk: x.w, talk: says === who }); }
     if (N.things) hold(N); if (N.shot !== "palm") { const F = N.follow ? N.follow() : [pen.u, pen.v]; N.F[0] = lerp(N.F[0], F[0], N.cam ? tau(dt, 3.2) : 1); N.F[1] = lerp(N.F[1], F[1], N.cam ? tau(dt, 3.2) : 1); }
     // ✋
-    const tap = N.tap || Pr.interact || Pr.confirm; N.tap = false; N.near = !!N.want && !ctx.paused; if (N.near) { N.want.t = (N.want.t || 0) + dt; const v = N.want.at(_a); promptAt(N.want.t > (N.want.after || 0) ? glyph("interact") : "", v, N.S.set.camera, N.want.dy || 26); if (tap) { const w = N.want; if (!w.stay) { N.want = null; HUD.prompt(""); } w.press(); } }
+    let tap = Pr.interact || Pr.confirm; const T = N.tap; N.tap = null; N.near = !!N.want && !ctx.paused; if (N.near) { N.want.t = (N.want.t || 0) + dt; const v = N.want.at(_a); promptAt(N.want.t > (N.want.after || 0) ? glyph("interact") : "", v, N.S.set.camera, N.want.dy || 26); if (T && !tap) { _a.project(N.S.set.camera); tap = !N.want.stay || Math.hypot((_a.x + 1) / 2 * innerWidth - T[0], (1 - _a.y) / 2 * innerHeight + (N.want.dy || 26) / 2 - T[1]) < 95; } if (tap) { const w = N.want; if (!w.stay) { N.want = null; HUD.prompt(""); } w.press(); } }
 }
 const ask = (N, at, press, o = {}) => { N.want = Object.assign({ at, press }, o); }, unask = N => { N.want = null; HUD.prompt(""); };
 const handle = N => v => v.copy(HANDLE_).applyMatrix4(N.cart.obj.matrixWorld), HANDLE_ = new V3(0, HANDLE.y + 0.02, HANDLE.z), low = N => v => v.set(0, 0.24, -0.4).applyMatrix4(N.cart.obj.matrixWorld);
@@ -127,7 +127,7 @@ export function place(text) { const e = read(text || ROWS).reduce((m, c) => Math
 /** laid: how many of hers lie there from before */
 export const had = () => { const l = ledger().bought; let n = 0; for (let i = 1; i <= 8; i++) if (l.includes("own" + i)) n++; return n; };
 export function after(N, here = false) {
-    const A = N.A = place(N.ink.n ? N.ink.text : ""); Object.assign(N, { waits: [], v: 0, roll: null, beside: false, gave: 0, giving: 0, own: had(), quiet: 0 }); N.L.look(null); N.M.look(null); N.follow = () => [A.e, 0];
+    const A = N.A = place(N.ink.n ? N.ink.text : ""); Object.assign(N, { waits: [], v: 0, roll: null, beside: false, gave: 0, giving: 0, own: had(), quiet: 0 }); if (N.own) facts().own = N.own; N.L.look(null); N.M.look(null); N.follow = () => [A.e, 0];
     if (!here) { N.pen.u = A.cart[0]; N.pen.v = A.cart[1]; N.h = 0.25; N.holds = false; N.P = { lulu: person(...A.lulu, 0.5), mirel: person(...A.mirel, -0.35) }; } N.F = [A.e, 0]; N.shot = "end"; N.cam = null;
 }
 export function settle(N) { const A = N.A; N.holds = false; N.beside = false; N.L.pose("stand", 0.3); return Promise.all([go(N, "lulu", ...A.lulu, 0.5, ROW.run), go(N, "mirel", ...A.mirel, -0.35, 1.9)]); }
