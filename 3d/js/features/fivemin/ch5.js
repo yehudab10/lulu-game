@@ -13,5 +13,5 @@ import * as above from "./above.js";
 import * as hold from "./hold.js";
 import * as them from "./them.js";
 const ALL = [trail, east, write, above, hold, them], all = k => Object.assign({}, ...ALL.map(m => m[k] || {}));
-export const CH5 = { n: 5, name: "THE TRAIL", upto: null, beats: [...trail.BEATS, ...east.BEATS, ...write.BEATS, ...above.BEATS, ...hold.BEATS, ...them.BEATS] };
+export const CH5 = { n: 5, name: "THE TRAIL", upto: null, beats: [trail.BEATS[0], ...east.BEATS, trail.BEATS[1], ...write.BEATS, ...above.BEATS, ...hold.BEATS, ...them.BEATS] };
 export const COND = all("COND"), ACT = all("ACT"), PLACES = all("PLACES"), SETS = all("SETS");
