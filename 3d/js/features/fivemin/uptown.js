@@ -74,7 +74,7 @@ export function wet(T, k) { T.ears.stop(); T.ears = ears("up"); cue("up.rain", n
 function seats() { const M = N.M; if (!N.late) { mirelTo("car"); return; } mirelTo("none"); (ctx.car.driver.parent || ctx.car.driver).add(M.obj); M.obj.visible = true; M.obj.position.set(...BACK); M.obj.rotation.set(0, -1.15, 0); M.obj.scale.setScalar(1); M.pose("lookback", 0); M.feel("blank"); M.look(null); }
 function dispose() { if (!N) return; const n = N; N = null; off(n); thumbs.pedals(true); for (const g of n.things) KIT.drop(g); KIT.drop(n.timer); if (n.key) KIT.drop(n.key); n.wipe.free(); n.M.lets(); n.L.hand = null; n.L.confetti(false); H.prompt(""); film(false); ctx.car.showDriver(true); }
 /** Something in a film wants a ✋: a phone's button for it is there as long as that (the film hides everything under the thumbs), and nothing else is: thumbs.js. */
-export const asks = (n, on) => { n.asks = on; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "1" : "0"; };
+export const under = on => { const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "1" : "0"; }, asks = (n, on) => { n.asks = on; under(on); };
 export const film = on => { document.body.classList.toggle("sm-film", on); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "0" : ""; }, off = n => { if (n.w) { n.w.dispose(); n.w = null; } };
 const after = (t, fn) => N.later.push({ t, fn }), wait = t => new Promise(r => after(t, r)), pressed = () => !!(input.pressed.interact || input.pressed.confirm), shot = (n, sec = 0) => B.aim(N, n, sec);
 
