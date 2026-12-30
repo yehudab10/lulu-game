@@ -354,3 +354,6 @@ Wholly computed: `hall-air`, `hall-town`, `string-hum`; `hall-all` is computed o
 | [855584](https://freesound.org/people/ApeinCave/sounds/855584/) | Kitchen cupboard door creak open | ApeinCave | `little-door` | 2026-12-30 |
 | [878006](https://freesound.org/people/StarSoundzzz/sounds/878006/) | steps on marble | StarSoundzzz | `hall-step`, `hall-step-far`, `lobby-step` | 2026-12-30 |
 | [879808](https://freesound.org/people/Qvantor/sounds/879808/) | Service Bell Ding | Qvantor | `big-ding`, `ding`, `rattle`, `ticket` | 2026-12-30 |
+| [112844](https://freesound.org/people/xdrav/sounds/112844/) | rotary_swich_relay.wav | xdrav | `light-clunk` | 2026-12-30 |
+| [267899](https://freesound.org/people/ChemiCatz/sounds/267899/) | air_rush.wav | ChemiCatz | `ride-wind` | 2026-12-30 |
+| [384701](https://freesound.org/people/bassmosphere/sounds/384701/) | Relay and loud click | bassmosphere | `light-clunk` | 2026-12-29 |

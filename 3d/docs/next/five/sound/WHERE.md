@@ -314,6 +314,8 @@ It frightens because it's quiet. So the beds stop by themselves: 1.2 s after a k
 | `windows.crack` · `closet.in` | behind a door something turns, and there's a draft · she's inside, it's all round her |
 | `closet.hum(k)` | every frame, 0 to 1: a tug on its way to her finger; 0 when it's over |
 | `closet.jerk` · `closet.ding` | the tug · a bell a long way off |
+| `ride-wind` | loop: thirty miles an hour in the ears. `to("ride-wind", 0.9 * k ** 1.5, { rate: 0.8 + 0.3 * k, hz: 500 + 4000 * k })`, k = v / 13; in the air a little more |
+| `light-clunk` 1, 2 | the relay in the tin box on the pole: take 1 for red, 2 for green. Instead of `bulb-click` |
 
 ## Mirel's tune
 
