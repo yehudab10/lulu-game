@@ -13,7 +13,9 @@ export const CLEAR = { near: 0.6, soft: 0.35, inside: [0.08, 0.12], body: 0.2, h
 const V = THREE.Vector3, _h = new V(), _p = new V(), _a = new V(), _b = new V(), _c = new V(), _d = new V(), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), G = new WeakMap(), _q = new THREE.Quaternion(), UP = new V(0, 1, 0);
 const of = cam => { let g = G.get(cam); if (!g) G.set(cam, g = { faces: [], was: new V(), set: new V(1e9, 0, 0), q: new THREE.Quaternion(), side: 0, far: 3, on: false }); return g; };
 /** This camera is watched, from now on, and its picture is about these. Nobody named: everybody may fade. */
-export function faces(cam, ...who) { const g = of(cam); g.faces = who.filter(Boolean); g.strict = true; }
+export function faces(cam, ...who) { const g = of(cam); g.faces = who.filter(Boolean); g.strict = true; g.stay = false; }
+/** …and it doesn't move over for anybody's face: a picture of something else (an ear). After faces(). */
+export function stay(cam, on = true) { of(cam).stay = on; }
 /** …and not any more. */
 export function unwatch(cam) { const g = of(cam); g.faces = []; g.strict = false; }
 
@@ -22,14 +24,14 @@ export function distance(f, p) {
     const B = f.B; _h.set(0, 0.15, 0.02).applyMatrix4(B.head.matrixWorld); _a.setFromMatrixPosition(B.hips.matrixWorld); let d = p.distanceTo(_h) - CLEAR.head; _d.copy(_h).sub(_a); const k = clamp(_c.copy(p).sub(_a).dot(_d) / (_d.lengthSq() || 1)); d = Math.min(d, _c.copy(_a).addScaledVector(_d, k).distanceTo(p) - CLEAR.body);
     _a.y -= 0.45; d = Math.min(d, _a.distanceTo(p) - CLEAR.body); for (const n of ["handL", "handR"]) if (B[n]) d = Math.min(d, _c.setFromMatrixPosition(B[n].matrixWorld).distanceTo(p) - CLEAR.hand); return d;
 }
-/** Who is in this picture: drawn, in this scene, not switched off. */
-export function drawn(scene) { const r = []; for (const f of everybody()) { let o = f.obj, on = true; while (o.parent) { if (!o.visible) on = false; o = o.parent; } if (on && o === scene && o.visible) r.push(f); } return r; }
+/** Who is in this picture: drawn, in this scene, not switched off. (onlyarm: of her there's nothing but one arm in it, closet.js.) */
+export function drawn(scene) { const r = []; for (const f of everybody()) { let o = f.obj, on = true; while (o.parent) { if (!o.visible) on = false; o = o.parent; } if (on && o === scene && o.visible && !f.onlyarm) r.push(f); } return r; }
 
 export function guard(cam, scene, dt) {
     const g = of(cam), P = cam.position; if (g.on && P.distanceToSquared(g.set) < 1e-10) { P.copy(g.was); cam.quaternion.copy(g.q); } g.was.copy(P); g.q.copy(cam.quaternion); g.on = false; const folk = drawn(scene); if (!folk.length) return; for (const f of folk) f.obj.updateWorldMatrix(true, true);
     const F = g.faces.filter(f => folk.includes(f)); let moved = false;
     // one before the other: how far to the side it would take
-    let want = 0; for (const f of F) { distance(f, P); _p.copy(_h); const dx = _p.x - P.x, dz = _p.z - P.z, l = Math.hypot(dx, dz); if (l < 0.3) continue; for (const o of F) { if (o === f) continue; distance(o, P); const rx = _h.x - P.x, rz = _h.z - P.z, t = (rx * dx + rz * dz) / (l * l); if (t < 0.05 || t > 0.93) continue; const off = (rx * dz - rz * dx) / l, y = P.y + (_p.y - P.y) * t; if (y > _h.y + 0.3) continue; const need = 0.21 + 0.17 * t; if (Math.abs(off) >= need) continue; const s = (off < 0 ? -1 : 1) * (need - Math.abs(off)) / (1 - t); if (Math.abs(s) > Math.abs(want)) { want = s; g.far = l; } } }
+    let want = 0; if (!g.stay) for (const f of F) { distance(f, P); _p.copy(_h); const dx = _p.x - P.x, dz = _p.z - P.z, l = Math.hypot(dx, dz); if (l < 0.3) continue; for (const o of F) { if (o === f) continue; distance(o, P); const rx = _h.x - P.x, rz = _h.z - P.z, t = (rx * dx + rz * dz) / (l * l); if (t < 0.05 || t > 0.93) continue; const off = (rx * dz - rz * dx) / l, y = P.y + (_p.y - P.y) * t; if (y > _h.y + 0.3) continue; const need = 0.21 + 0.17 * t; if (Math.abs(off) >= need) continue; const s = (off < 0 ? -1 : 1) * (need - Math.abs(off)) / (1 - t); if (Math.abs(s) > Math.abs(want)) { want = s; g.far = l; } } }
     // (off > 0: the other one stands on the lens's left as it looks at the face; the lens goes right)
     want = clamp(want, -CLEAR.aside, CLEAR.aside); g.side += (want - g.side) * (dt > 0 ? 1 - Math.exp(-dt * 3) : 0); if (g.cut !== undefined && P.distanceToSquared(g.last) > 0.6) g.side = want; g.cut = 1; (g.last || (g.last = new V())).copy(P);
     if (Math.abs(g.side) > 0.002) { _a.setFromMatrixColumn(cam.matrixWorld, 0).setY(0).normalize(); P.addScaledVector(_a, g.side); cam.quaternion.premultiply(_q.setFromAxisAngle(UP, Math.atan(g.side / g.far))); moved = true; }

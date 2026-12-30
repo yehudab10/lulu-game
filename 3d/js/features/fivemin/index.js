@@ -4,15 +4,16 @@ import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import { pause } from "../../core/screens.js";
 import { saveSoon } from "../../core/save.js";
-import { S, facts, begin, borrow, mark } from "./state.js";
+import { S, facts, begin, again, aside, back, borrow, mark } from "./state.js";
 import { Run } from "./run.js";
 import * as stage from "./stage.js";
 import * as talk from "./talk.js";
 import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
+import { wanted, start } from "./try.js";
 borrow();
-const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js") };      // (a chapter comes when she gets there)
-let OPEN = 3;      // (the last chapter there is)
+const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js") };      // (a chapter comes when she gets there)
+let OPEN = 4;      // (the last chapter there is)
 const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
 const chapter = async n => { if (!CH[n]) { const m = await LATER[n](); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
 let run = null;
@@ -25,7 +26,7 @@ export function play(beat = S.beat, dark = false) {
 function stop(dark = false) { if (run) run.stop(); run = stage.world.run = null; stage.clear(dark); }
 /** A chapter is over: into the next one, by way of the dark. After the last scene there is: the dark, and then the first page. */
 async function over(n) {
-    const mine = run, more = n < OPEN; if (!S.done.includes(n)) S.done.push(n); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
+    const mine = run, more = n < OPEN; if (!S.done.includes(n)) S.done.push(n); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; if (!more) S.kept = null; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
     await Promise.all([stage.rest(), more ? chapter(n + 1).catch(() => 0) : 0]); if (run !== mine) return;      // (she went to the first page meanwhile)
     if (more) return void play("", true); setState("title"); stage.fade(1, 0); stage.fade(0, 1.8);
 }
@@ -42,17 +43,21 @@ const door = () => { location.href = new URLSearchParams(location.search).has("s
 const T0 = ctx.states.title;
 registerState("title", Object.assign({}, T0, {
     enter() {
-        T0.enter(); page(); further().then(y => { if (y && ctx.state === "title") page(); }).catch(() => 0);
+        if (wanted) { T0.enter(); return void start(door); }
+        if (S.kept && S.ch < 2 && !S.beat) back(); ctx.atmos.debug.freeze(false); ctx.atmos.debug.weather("clear", 1); T0.enter(); page(); further().then(y => { if (y && ctx.state === "title") page(); }).catch(() => 0);
     },
     exit() { document.body.classList.remove("title-mode"); H.hideScreen(); },
 }));
+const ended = () => S.done.length > 0 && !(S.ch > 1 || S.ch > 0 && !!S.beat);
 function page() {
     H.hideScreen(); const on_ = S.ch > 1 || S.ch > 0 && !!S.beat, B = [];
-    if (on_) B.push({ label: "Go on", action: () => play() }); B.push({ label: on_ ? "From the beginning" : "Begin", cls: on_ ? "alt" : "", action: () => { begin(1); play(); } }); B.push({ label: "Back to the game", cls: "ghost", action: door });
-    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${S.done.length && !on_ ? '<p class="sm-s">That\'s as far as it goes for now.</p>' : ""}`, B, { cls: "sm-title" });
+    if (on_) B.push({ label: "Go on", action: () => play() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? play() : page())); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: on_ ? "alt" : "", action: () => { again(); play(); } }); B.push({ label: "Back to the game", cls: "ghost", action: door });
+    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${ended() ? '<p class="sm-s">That\'s as far as it goes for now. When there\'s more, it goes on from here.</p>' : ""}`, B, { cls: "sm-title" });
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });
 on("state", ({ to }) => { if (to === "title") stop(); });
+/** After the last scene there is, it's evening on the first page, too. */
+const EVENING = 0.492; for (const k of ["titleClock", "titleLook"]) { const was = ctx.atmos[k]; ctx.atmos[k] = () => (ended() ? EVENING : was ? was() : null); }
 on("boot", () => { stage.hushWorld(); document.body.classList.add("storymode"); });
 ctx.five = { S, facts, play, begin, stop, stage, talk, tower, get run() { return run; }, set open(n) { OPEN = n; } };      // (open: only the tests look further than the players)

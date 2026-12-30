@@ -26,7 +26,7 @@ export const need = () => { fetchHome("second"); return Promise.all([D.need(), F
 
 // ── what 1.2 didn't need: a window that shuts, a blind, a dish that has fallen ──
 /** The lower half of the window: k = 0 up (as always), 1 down. */
-function sash(S) {
+export function sash(S) {
     const { x, z, half, y0, y1 } = S.window, g = new THREE.Group(), w = "#f4efe3", h = y1 - y0 - 0.02; g.add(P.box(0.05, 0.06, half * 2, w, 0, 0.03, 0), P.box(0.05, 0.05, half * 2, w, 0, h * 0.52, 0), P.box(0.05, 0.05, half * 2, w, 0, h, 0), P.box(0.05, h, 0.05, w, 0, h / 2, half - 0.03), P.box(0.05, h, 0.05, w, 0, h / 2, 0.03 - half));
     const p = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, h).rotateY(Math.PI / 2).translate(0, h / 2, 0), new THREE.MeshStandardMaterial({ color: "#a9bfcb", roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.2, depthWrite: false })); p.castShadow = false; g.add(p); S.own(g); S.set.scene.add(g);
     return k => { g.position.set(x - 0.04, lerp(y1 - 0.265, y0 + 0.01, k), z); };
@@ -145,7 +145,7 @@ function view(dt) {
         N.cam.set(lerp(t9 ? -2.98 : -2.75, t9 ? -2.72 : -2.6, back), lerp(1.66, t9 ? 2.0 : 1.85, back), w.z + lerp(near, t9 ? 5.2 : 3.9, back)); N.look.set(lerp(t9 ? -3.5 : -3.08, t9 ? -3.03 : -2.85, back), lerp(t9 ? 1.2 : 1.3, t9 ? 0.98 : 1.0, back), w.z - 0.05);
 // to her face, slowly, for as long as they both hold on to it: there one sees it. When the window is down it goes back again, to the glass, the dish and Mirel
         const to = N.phase === "arm" ? 0 : N.phase === "held" ? ease((N.ht + 0.2) / 4.2) : 1, bk = N.shutT == null ? 0 : ease((N.t - N.shutT - 0.9) / 4), k = to * (1 - bk), f = N.fell == null ? 0 : ease((N.t - N.fell - 0.2) / 1.4);
-        if (bk > 0) { N.cam.z -= (t9 ? 0.85 : 0.5) * bk; N.look.x += (t9 ? 0.22 : -0.25) * bk; N.cam.x -= (t9 ? 0.2 : 0.5) * bk; } N.cam.lerp(_a.set(t9 ? lerp(-2.8, -2.1, f) : -2.85, t9 ? 1.72 : 1.62, w.z + (t9 ? lerp(3.15, 3.5, f) : 1.8)), k); N.look.lerp(_a.set(t9 ? lerp(-3.04, -3.1, f) : -2.92 - 0.27 * f, t9 ? 1.2 : 1.36, w.z), k); fov = lerp(fov, t9 ? lerp(58, 62, f) : 39 + 3 * f, k);          /* (the three of them, the dish in the middle: her face and Mirel's both whole) */ if (N.phase !== "arm") rate = 4;
+        if (bk > 0) { N.cam.z -= (t9 ? 0.85 : 0.5) * bk; N.look.x += (t9 ? 0.22 : -0.25) * bk; N.cam.x -= (t9 ? 0.2 : 0.5) * bk; } N.cam.lerp(_a.set(t9 ? lerp(-2.8, -2.15, f) : -2.85, t9 ? 1.72 : 1.62, w.z + (t9 ? lerp(3.6, 4.0, f) : 1.8)), k); N.look.lerp(_a.set(t9 ? lerp(-3.08, -3.2, f) : -2.92 - 0.27 * f, t9 ? 1.13 : 1.36, w.z), k); fov = lerp(fov, t9 ? lerp(58, 62, f) : 39 + 3 * f, k);          /* (the three of them, the dish in the middle: her face and Mirel's both whole) */ if (N.phase !== "arm") rate = 4;
         if (N.phase === "off") { N.cam.x = -3.35; rate = 1.7; } }
     const oz = N.z - (N.lz == null ? N.z : N.lz); N.lz = N.z; const k = N.snap ? 1 : tau(dt, rate); N.c = N.c || N.cam.clone(); N.l = N.l || N.look.clone(); if (N.phase === "drive") { N.c.z += oz; N.l.z += oz; } N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
 }

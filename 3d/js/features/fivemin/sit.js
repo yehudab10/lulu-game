@@ -21,21 +21,22 @@ import { cue } from "./night.js";
 import { ANSWER } from "./lines.js";
 import { facts } from "./state.js";
 import { fade, mirelTo, world } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { wx, wz, wH } from "../town/plan.js";
 const V3 = THREE.Vector3, PK = K.PK, G = PK.ground, AT = B.AT, face = B.face, N = () => B.now(), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, rnd = i => { const q = Math.sin(i * 57.7 + 3.1) * 43758.5453; return q - Math.floor(q); };
 /** (over: three on one bench, everybody a little to the left.) The middle of the bench. Where Lulu stops. Where her car stands when she came on foot (3.2's spot). In front of the bus, on the Parkway: from there she goes on with the cake. sky: the hour. five: seconds. */
 export const SI = { mid: [-240.4, 102.6], lu: [-238.5, 103.75], spot: [-222.9, 40.4, -Math.PI / 2], sky: { soon: 0.30, cake: 0.455, party: 0.545, danced: 0.565 }, five: 300, from3: 120, over: { her: 101.90, M: 102.58, L: 103.22 }, back: { her: 102.15, M: 103.05 } };
 const SHOT = {
     // C, D, E: from beside her shoulder; closer; past Mirel at Lulu
-    sicome: { t: [[-239.1, 1.62, 108.1], [-239.62, 1.05, 102.8], 61], w: [[-239.1, 1.48, 105.75], [-240.1, 1.0, 102.7], 38] },
+    sicome: { t: [[-238.0, 1.5, 106.6], [-239.95, 1.05, 103.0], 56], w: [[-239.1, 1.48, 105.75], [-240.1, 1.0, 102.7], 38] },
     siher: { t: [[-238.35, 1.26, 104.45], [-240.3, 1.0, 102.95], 44], w: [[-238.75, 1.24, 104.6], [-240.35, 1.0, 102.8], 34] },
     simid: { t: [[-237.75, 1.28, 101.0], [-240.3, 1.02, 102.6], 42], w: [[-237.9, 1.24, 101.2], [-240.35, 1.0, 102.6], 34] },
-    silu: { t: [[-240.0, 1.26, 101.75], [-238.45, 1.42, 103.7], 46], w: [[-240.2, 1.24, 101.7], [-238.35, 1.36, 103.6], 36] },
+    silu: { t: [[-240.1, 1.5, 102.0], [-238.45, 1.4, 103.7], 46], w: [[-240.2, 1.24, 101.7], [-238.35, 1.36, 103.6], 36] },
     sigoes: { t: [[-239.0, 1.52, 98.2], [-237.3, 0.98, 102.3], 58], w: [[-239.2, 1.48, 98.0], [-236.9, 1.0, 102.2], 38] },
     silap: { t: [[-234.75, 1.7, 105.3], [-235.95, 1.12, 101.6], 46], w: [[-234.6, 1.62, 105.2], [-236.0, 1.08, 101.6], 33] },
     // F: the three of them; from behind, what they look at; along the bench; the bird; and then from far off
-    sirow: { t: [[-236.7, 1.32, 102.4], [-240.35, 1.02, 102.6], 70], w: [[-236.95, 1.22, 101.8], [-240.35, 0.90, 102.6], 40], to: { t: [[-236.8, 1.28, 102.45], [-240.35, 1.02, 102.6], 67], w: [[-237.1, 1.2, 102.0], [-240.35, 0.90, 102.6], 37] }, sec: 26 },
-    sibird: { t: [[-236.7, 0.34, 102.4], [-239.9, 0.92, 102.62], 71], w: [[-236.9, 0.32, 102.3], [-239.9, 0.74, 102.65], 44] },
+    sirow: { t: [[-237.95, 1.27, 105.45], [-240.35, 1.0, 102.62], 54], w: [[-236.95, 1.22, 101.8], [-240.35, 0.90, 102.6], 40], to: { t: [[-238.05, 1.24, 105.3], [-240.35, 1.0, 102.62], 52], w: [[-237.1, 1.2, 102.0], [-240.35, 0.90, 102.6], 37] }, sec: 26 },
+    sibird: { t: [[-237.0, 0.6, 102.7], [-239.9, 0.93, 102.62], 69], w: [[-236.9, 0.32, 102.3], [-239.9, 0.74, 102.65], 44] },
     siback: { t: [[-243.5, 1.78, 105.9], [-238.6, 0.95, 101.9], 60], w: [[-243.0, 1.7, 105.7], [-238.0, 0.95, 101.9], 44], to: { t: [[-243.2, 1.7, 106.2], [-238.6, 0.95, 101.9], 57], w: [[-242.7, 1.62, 106.0], [-238.0, 0.95, 102.0], 41] }, sec: 30 },
     sislip: { t: [[-238.75, 1.62, 104.75], [-236.6, 1.0, 102.35], 52], w: [[-238.6, 1.5, 104.5], [-236.4, 1.05, 102.3], 40] },
     sialong: { t: [[-238.5, 1.34, 100.2], [-240.35, 0.98, 102.62], 56], w: [[-238.7, 1.28, 100.5], [-240.3, 1.0, 102.5], 40], to: { t: [[-238.6, 1.32, 100.35], [-240.35, 0.98, 102.62], 53], w: [[-238.75, 1.26, 100.65], [-240.3, 1.0, 102.5], 37] }, sec: 24 },
@@ -71,18 +72,24 @@ function begin(kind) {
     B.stand(L, [-237.35, 104.3], SI.lu); B.go(L, [SI.lu], 1.5, [SI.mid[0], M.obj.position.z]); L.look(face(M)); M.look(face(L)); n.her.look(kind === "soon" ? face(L) : null); B.shot("sicome"); return n;
 }
 /** What this file puts into the street, and takes away again with it. */
-function own(n) { if (n.si) return n.si; const S = n.si = { t: 0, on: false }, g = n.T.guest, off = g.dispose; g.dispose = () => { for (const o of [S.bird && S.bird.g, S.bus, S.slip, S.candy]) if (o) o.removeFromParent(); if (S.leaves) S.leaves.free(); if (S.lamps) S.lamps.free(); if (S.acc) { if (S.acc.own) S.acc.own.dispose(); S.acc.obj.removeFromParent(); } for (const o of S.kit || []) KIT.drop(o); if (S.tap) removeEventListener("pointerdown", S.tap); off.call(g); }; return S; }
+function own(n) { if (n.si) return n.si; const S = n.si = { t: 0, on: false }, g = n.T.guest, off = g.dispose; g.dispose = () => { stick(false); for (const o of [S.bird && S.bird.g, S.bus, S.slip, S.candy]) if (o) o.removeFromParent(); if (S.leaves) S.leaves.free(); if (S.lamps) S.lamps.free(); if (S.acc) { if (S.acc.own) S.acc.own.dispose(); S.acc.obj.removeFromParent(); } for (const o of S.kit || []) KIT.drop(o); if (S.tap) removeEventListener("pointerdown", S.tap); off.call(g); }; return S; }
 function each(dt) {
-    const n = N(), S = n.si; if (S.on) { S.t += dt; facts().sat = S.t; } if (S.bird) S.bird.tick(dt); if (S.leaves) S.leaves.tick(dt); if (S.acc) S.acc.update(dt, { sit: true }); if (S.bus) { S.bus.position.z -= 9.5 * dt; if (S.bus.position.z < -40) { S.bus.removeFromParent(); S.bus = null; } }
+    const n = N(), S = n.si; if (S.on) { S.t += dt; facts().sat = S.t; } stick(S.on && S.t - S.sat > STICK); if (S.bird) S.bird.tick(dt); if (S.leaves) S.leaves.tick(dt); if (S.acc) S.acc.update(dt, { sit: true }); if (S.bus) { S.bus.position.z -= 9.5 * dt; if (S.bus.position.z < -40) { S.bus.removeFromParent(); S.bus = null; } }
     if (S.slide) { let left = 0; for (const k in S.slide) { const o = n[k].obj, d = S.slide[k] - o.position.z; if (Math.abs(d) > 0.004) left++; o.position.z += Math.sign(d) * Math.min(Math.abs(d), dt * (0.08 + 1.3 * Math.min(0.5, Math.abs(d)))); } if (!left) S.slide = null; }
     if (S.pat) { const p = S.pat, L = n.M; p.t += dt; const u = p.t, w = cl(u / 0.35) * cl((1.9 - u) / 0.35); if (u > 1.9) { L.hand = null; S.pat = null; } else L.hand = Object.assign(p.h, { w, y: G + 0.56 + 0.05 * Math.max(0, Math.sin(u * 8.4)) }); }
 }
 
 // ── staying ──
+/** After a few seconds a stick is there, faint: whoever moves it gets up, and so does whoever taps anywhere. */
+const STICK = 4; let label = null;
+function stick(on) {
+    thumbs.pedals(false); thumbs.stick("on"); if (on === (label != null)) return; const l = document.querySelector("#stickZone span"), tc = document.getElementById("touch"); input.stick2d = on; if (tc) tc.style.opacity = on ? "0.5" : "0"; if (on) { label = l ? l.textContent : ""; if (l) l.textContent = ""; } else { if (l) l.textContent = label; label = null; }
+}
+const moves = () => { const n = N(), S = n && n.si; return !!S && S.t - S.sat > 0.5 && (S.up || Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3 || Math.abs(input.steer || 0) > 0.3 || input.throttle > 0.3 || input.brake > 0.3 || !!(input.pressed.confirm || input.pressed.interact || input.pressed.jump)); };
 /** Down on the free edge; from second `t` of the five minutes on. */
 function down(t) {
     const n = N(); if (n.first) { const f = n.first; n.first = null; f(); } const S = own(n); Object.assign(n.shots, SHOT); n.each = each; S.t = Math.max(t, facts().sat || 0); facts().sat = S.t; S.on = true; S.up = false; S.leaves = S.leaves || leaves(); S.bird = S.bird || pigeon(); const L = n.L; n.edge = true; ASK.drop();
-    if (n.name !== "sirow") B.shot("sirow", 1.6); L.go = null; if (!S.moved) B.stand(L, AT.edge, [AT.edge[0] + 1, AT.edge[1]]); L.pose("sit", 0.6); if (S.t > 6) slide(true); L.look(null); n.M.look(null); n.her.look(null); n.M.feel("calm"); n.her.feel("calm"); if (!S.tap) { S.tap = e => { if (S.on && !ctx.paused && !(e.target && e.target.closest && e.target.closest("button"))) S.up = S.t - S.sat > 1.2; }; addEventListener("pointerdown", S.tap); } S.sat = S.t; if (n.malka) { n.malka.look(null); n.malka.pose("write", 0.5); if (S.t > 62) SEE.slip(); }
+    if (n.name !== "sirow") B.shot("sirow", 1.6); L.go = null; if (!S.moved) B.stand(L, AT.edge, [AT.edge[0] + 1, AT.edge[1]]); L.pose("sit", 0.6); if (S.t > 6) slide(true); L.look(null); n.M.look(null); n.her.look(null); n.M.feel("calm"); n.her.feel("calm"); if (!S.tap) { S.tap = e => { if (S.on && !ctx.paused && !(e.target && e.target.closest && e.target.closest("button"))) S.up = S.t - S.sat > 0.5; }; addEventListener("pointerdown", S.tap); } S.sat = S.t; if (n.malka) { n.malka.look(null); n.malka.pose("write", 0.5); if (S.t > 62) SEE.slip(); }
 }
 /** "Move over." They do, and then there are three of them on it. */
 const slide = on => { const n = N(); n.si.moved = on; n.si.slide = on ? { her: SI.over.her, M: SI.over.M, L: SI.over.L } : { ...SI.back }; if (on) cue("bench.sit", () => { }); };
@@ -123,7 +130,7 @@ export const ACT = {
     // ── D ──
     sicake: () => { const n = begin("cake"), S = n.si, t = ctx.car.tilt; const a = KIT.carton(), b = KIT.carton(); a.position.set(-0.42, 0.60, -1.02); b.position.set(-0.40, 0.86, -1.04); a.rotation.y = -0.05; b.rotation.y = 0.14; t.add(a, b); const w = S.tower = KIT.tower(); COAT.set({ squashed: true }); w.position.set(0, 0.205, 0); w.rotation.y = 0.2; COAT.seated().add(w); S.kit = [a, b, w]; const f = S.acc = FOLK.accordion(); f.ride(ctx.car); f.look(face(n.M)); },
     /** She's past her already, and sits. The tower comes on her lap. */
-    siseat: async () => { const n = N(), M = n.M; facts().came = "back"; n.sat = false; await M.rise(0.9); M.look(null); B.shot("sigoes"); n.L.look(face(M)); await into(true); },
+    siseat: async () => { const n = N(), M = n.M; facts().came = "back"; n.sat = false; await M.rise(0.9); if (N() !== n) return; M.look(null); B.shot("sigoes"); n.L.look(face(M)); await into(true); },
     // ── E ──
     siparty: async () => { facts().again = 1; const n = begin("party"); if (facts().rg || facts().link === "hundred") n.L.confetti(true);          // (it stays in her hair)
         n.si.lamps = lamps(n.T.town.root, n.T.spot); const q = n.si.lamps.light; q.position.set(-240.3, 2.95, PK.bench[1] - 1.1); q.intensity = 3.2; q.color.set("#fff1d6"); q.distance = 13; },
@@ -142,14 +149,14 @@ async function into(lap) {
 }
 const root = f => N().T.town.root.add(f.obj);
 const past = t => () => { const n = N(); return !!n && !!n.si && n.si.t >= t; }, link = k => () => facts().link === k, MARK = [0, 7, 21, 36, 62, 92, 104, 122, 146, 183, 216, 240, 297];
-export const COND = { sistays: () => { const n = N(), up = !!(n && n.si && n.si.up) || !B.COND.bcstays(); if (n && n.si) n.si.up = false; return !up; }, sifoot: () => !!facts().foot, silsheets: link("sheets"), silchase: link("chase"), silgetz: link("getz"), silhundred: link("hundred") };
+export const COND = { sistays: () => { const n = N(), up = moves(); if (n && n.si) { n.si.up = false; if (up) { n.si.on = false; stick(false); } } return !up; }, sifoot: () => !!facts().foot, silsheets: link("sheets"), silchase: link("chase"), silgetz: link("getz"), silhundred: link("hundred") };
 for (const t of MARK) { COND["si" + t] = past(t); COND["sipast" + t] = () => past(t)() || !!N() && !!N().si && N().si.past >= t; }
 /** One stretch of the five minutes: it begins at second t; whoever had got up in between doesn't hear it again. */
 const at = (t, next, steps) => ["if", "sipast" + next, [], [["until", "si" + t], ["do", "sisaid", next], ...steps]], see = (k, ...a) => ["go", "sisee", k, ...a];
 /** Between two blocks nobody talks for fifteen to twenty-five seconds; what's answered is answered then. */
 const MIN12 = [at(0, 7, [see("over"), "moveover"]), at(7, 21, [see("row"), "writingit"]), at(21, 36, [see("bird"), 3.2, "mypigeon", 0.4, "apigeon", 1.4, "everyday", 0.3, "knowsbread"]), at(36, 62, [see("off"), see("birdon"), see("row"), 5, see("slip"), 8.5, see("row")]),
     at(62, 92, [see("horses"), 1.2, "horses", 0.4, "neverhorses", 1.0, "bucket", 2, see("off"), 7, see("row")]), at(92, 104, ["brownone", 1.4, "weresix"]), at(104, 122, [see("row"), see("bus")])];
-const MIN35 = [at(122, 146, [see("thin"), 0.8, "gotthin", 1.0, see("them"), "knoweachother", 3.0, see("off"), 5, see("back")]), at(146, 183, [see("thin"), 0.8, "everybodythin", 1.6, "notthin", 2.0, see("off"), 9, see("row")]), at(183, 216, [see("candy"), 0.8, "takecandy", 0.3, "whatkind", 0.5, "honeykind", see("takes")]), at(216, 240, [see("shoe"), 5.4, "neverdoes", 0.5, "hascrumbs", 2.5, see("off")]), at(240, 297, [see("long")]),
+const MIN35 = [at(122, 146, [see("thin"), 0.8, "gotthin", 1.0, see("them"), 5.0, see("off"), 5, see("back")]), at(146, 183, [see("thin"), 0.8, "everybodythin", 1.6, "notthin", 2.0, see("off"), 9, see("row")]), at(183, 216, [see("candy"), 0.8, "takecandy", 0.3, "whatkind", 0.5, "honeykind", see("takes")]), at(216, 240, [see("shoe"), 5.4, "neverdoes", 0.5, "hascrumbs", 2.5, see("off")]), at(240, 297, [see("long")]),
     ["until", "si297"], see("done"), 0.6, "isthatfive", 0.4, "thatsfive", 1.4, "thoughtlonger", 1.2, see("ends"), 1.6];
 const to = [["if", "silsheets", [["beat", "sheets"]]], ["if", "silchase", [["beat", "chase"]]], ["beat", "getz"]];
 /** Nothing said for a while: she sits down. */

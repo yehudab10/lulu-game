@@ -1,5 +1,6 @@
 // features/fivemin/back.js — WHOEVER COMES BACK TO THE BENCH (chapter 3, docs section 5). The question is asked in ch3.js; here are the scenes. B · straight back: she has only just sat down.
 // Played on the same bench, with the same means (bench.js): this file only has what's different. It comes in from the street she was driving in, or from nothing (a reload). Names begin with sb.
+import { planeGone } from "../atmos/life.js";
 import { ctx } from "../../core/ctx.js";
 import { input, glyph, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
@@ -23,7 +24,7 @@ export const SB = { top: 13, near: 6.5, idle: 4, far: 235, long: 130 };
 const LU = [-238.5, 103.75], UP = [-238.35, 102.3], RED = [-238.1, 104.9];
 const SHOT = {
     // the two of them look up
-    sbcome: { t: [[-239.1, 1.62, 108.1], [-239.32, 1.0, 102.8], 54], w: [[-239.1, 1.48, 105.75], [-240.1, 1.0, 102.7], 38] },
+    sbcome: { t: [[-238.0, 1.5, 106.6], [-239.95, 1.05, 103.0], 56], w: [[-239.1, 1.48, 105.75], [-240.1, 1.0, 102.7], 38] },
     sbher: { t: [[-238.35, 1.26, 104.45], [-240.3, 1.0, 102.95], 44], w: [[-238.95, 1.26, 104.75], [-240.25, 1.0, 102.72], 36] },
     // she's up, and down again: there has to be room for it
     sbup: { t: [[-238.75, 1.40, 105.1], [-240.1, 1.10, 102.85], 52], w: [[-238.7, 1.38, 105.2], [-240.1, 1.10, 102.65], 38] },
@@ -39,7 +40,7 @@ const SHOT = {
 };
 /** The street is ours again: whoever was playing in it goes, the car stands at the hydrant, the two sit there. */
 export function set() {
-    let n = N(), T = K.now(); if (!n) { if (T.guest) { T.guest.dispose(); T.guest = null; } n = B.take({ mirel: "bench", nobody: true }); } if (n.first) { const f = n.first; n.first = null; f(); } Object.assign(n.shots, SHOT); if (n.malka) { n.malka.obj.visible = false; } n.L.feel("calm"); n.her.room(true, true); n.her.look(null); return n;
+    planeGone(); let n = N(), T = K.now(); if (!n) { if (T.guest) { T.guest.dispose(); T.guest = null; } n = B.take({ mirel: "bench", nobody: true }); } if (n.first) { const f = n.first; n.first = null; f(); } Object.assign(n.shots, SHOT); if (n.malka) { n.malka.obj.visible = false; } n.L.feel("calm"); n.her.room(true, true); n.her.look(null); return n;
 }
 const stand = (f, at, to) => B.stand(f, at, to);
 /** Down the lane by the bench, near enough to stop. */

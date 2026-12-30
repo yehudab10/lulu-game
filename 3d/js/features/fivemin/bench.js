@@ -2,6 +2,7 @@
 // Who sits there, the hour and the weather come from outside: PLACES in ch3.js. Everybody's places, the pictures, and what their hands do are here; the words are lines.js, their order ch3.js.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { planeGone, planeWait } from "../atmos/life.js";
 import { input } from "../../input.js";
 import * as A from "../../audio.js";
 import * as talk from "./talk.js";
@@ -18,6 +19,7 @@ import { facts } from "./state.js";
 import { ANSWER } from "./lines.js";
 import { world, mirelTo } from "./stage.js";
 import { wH } from "../town/plan.js";
+import { SEE } from "../../core/seethrough.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, PK = K.PK, UP = new THREE.Vector3(0, 1, 0);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4();
 /** Where people are (the town's own metres: +x to the road, +z the way the car looks; the pavement is PK.ground high). */
@@ -44,8 +46,8 @@ const SHOT = {
     malka: { t: [[-236.75, 1.50, 103.55], [-237.55, 1.36, 105.75], 46], w: [[-236.75, 1.50, 103.45], [-237.62, 1.36, 105.75], 34] },
     coat: { t: [[-234.0, 2.3, 101.5], [-236.75, 0.92, 101.85], 54], w: [[-233.7, 2.15, 101.45], [-236.9, 1.0, 101.85], 38], to: { t: [[-234.15, 2.24, 101.5], [-236.75, 0.92, 101.85], 51], w: [[-233.85, 2.1, 101.45], [-236.9, 1.0, 101.85], 36] }, sec: 6 },
     knows: { t: [[-238.35, 1.32, 103.75], [-240.3, 1.08, 102.35], 44], w: [[-238.35, 1.32, 103.75], [-240.3, 1.06, 102.45], 32] },
-    over: { t: [[-236.95, 1.62, 100.1], [-240.0, 0.92, 102.85], 54], w: [[-236.7, 1.55, 100.2], [-239.9, 0.95, 102.9], 40], to: { t: [[-237.2, 1.52, 100.4], [-240.1, 0.90, 102.8], 50], w: [[-237.0, 1.48, 100.5], [-240.0, 0.93, 102.85], 37] }, sec: 7 },
-    ask: { t: [[-236.45, 1.78, 105.05], [-239.6, 0.98, 103.16], 58], w: [[-236.75, 1.5, 105.2], [-240.0, 0.98, 102.4], 41] },
+    over: { t: [[-237.9, 1.4, 106.0], [-240.0, 1.0, 102.55], 52], w: [[-236.7, 1.55, 100.2], [-239.9, 0.95, 102.9], 40], to: { t: [[-237.95, 1.3, 105.6], [-240.2, 1.02, 102.7], 48], w: [[-237.0, 1.48, 100.5], [-240.0, 0.93, 102.85], 37] }, sec: 7 },
+    ask: { t: [[-236.0, 1.7, 105.4], [-239.45, 1.05, 103.22], 54], w: [[-236.75, 1.5, 105.2], [-240.0, 0.98, 102.4], 41] },
     her: { t: [[-238.55, 1.22, 104.25], [-240.36, 1.02, 103.0], 36], w: [[-238.45, 1.22, 104.25], [-240.3, 1.02, 102.85], 27] },
     away: { t: [[-243.7, 1.7, 104.9], [-238.6, 0.85, 102.4], 60], w: [[-243.0, 1.7, 105.7], [-238.0, 0.95, 101.9], 42] },
     edge: { t: [[-236.8, 1.45, 105.05], [-240.3, 0.92, 103.02], 58], w: [[-236.8, 1.4, 104.7], [-240.3, 0.92, 102.75], 38] },
@@ -55,7 +57,7 @@ export function aim(Q, name, sec = 0) { const S = Q.shots[name]; Q.pic = { S, t:
 export function picture(Q, dt, cam) {
     const p = Q.pic; if (!p) return; p.t += dt; const k = cam.aspect < 1 ? "t" : "w", S = p.S, u = p.sec > 0 ? ease(p.t / p.sec) : 1, d = S.to ? ease((p.t - p.sec) / S.sec) : 0, s = S[k], e = S.to && S.to[k]; K.V(...s[0], _a); K.V(...s[1], _b); let f = s[2]; if (e) { _a.lerp(K.V(...e[0], _c), d); _b.lerp(K.V(...e[1], _c), d); f = lerp(f, e[2], d); }
     if (p.from && u < 1) { _a.lerpVectors(p.from[0], _a, u); _b.lerpVectors(p.from[1], _b, u); f = lerp(p.from[2], f, u); } Q.cam = Q.cam || [new THREE.Vector3(), new THREE.Vector3(), f]; Q.cam[0].copy(_a); Q.cam[1].copy(_b); Q.cam[2] = f;
-    cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m.lookAt(_a, _b, UP)); cam.fov = f; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m.lookAt(_a, _b, UP)); cam.fov = f; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); SEE.off();      // (the leaves thin out between the chase camera and the car: this is another lens, and all it left of a crown was scraps round the moon)
 }
 export const shot = (name, sec) => aim(N, name, sec), look = (dt, cam) => picture(N, dt, cam);
 
@@ -68,12 +70,13 @@ export const need = () => Promise.all([K.need(), COAT.need(), fetchHome("bench")
 export function make(W, o = {}) { const p = K.make(W, { ...o, parked: o.parked !== false }); take(o); return p; }
 /** From here on the street is ours. */
 export function take(o = {}) {
+    planeGone();
     const T = K.now(), W = world; if (T.guest) return N; K.settle(); const M = W.mirel || (mirelTo("car"), W.mirel); F.knit(M);
     N = { o, T, t: 0, shots: { ...SHOT }, pic: null, M, L: T.lulu, her: T.spot.her, malka: null, said: 0, seat: {}, film: true, s0: T.park ? T.park.s : 1, tall: false };
     if (o.mirel === "bench") { N.first = () => { sits(true); luluOut(); M.wear({ coat: false, bag: true }); COAT.seat({}); T.spot.her.room(true, true); if (!o.nobody) { N.malka = malka(); stand(N.malka, AT.malkaBy, [PK.row, PK.car + 1]); } }; shot("ask"); } T.guest = { tick, look, controls, dispose }; document.body.classList.add("sm-film"); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = "0"; return N;
 }
 function tick(dt) {
-    if (N.first) { const f = N.first; N.first = null; f(); } N.t += dt; const { M, L, her, malka: K_ } = N, says = talk.speaking(), T = N.T, talks = n => says === n; ASK.tick(dt);
+    if (N.first) { const f = N.first; N.first = null; f(); } N.t += dt; planeWait(20); /* (no banner behind their faces) */ const { M, L, her, malka: K_ } = N, says = talk.speaking(), T = N.T, talks = n => says === n; ASK.tick(dt);
     if (N.out) { M.update(dt, { walk: walk(M, dt), talk: talks("mirel") }); if (N.inn) L.update(dt, { sit: true, talk: talks("lulu"), wind: ctx.car.speed * 0.4 }); else { const w = walk(L, dt); L.update(dt, { walk: w, talk: talks("lulu") }); } }
     else L.update(dt, { sit: true, talk: talks("lulu") });
     if (her.obj.visible) her.update(dt, { talk: talks("bubby") }); if (K_) K_.update(dt, { walk: walk(K_, dt), talk: talks("malka") }); T.ears.update({ t: T.t, v: ctx.car.speed, row: 1, still: 1 });
@@ -82,10 +85,14 @@ function tick(dt) {
 function controls(ctl, dt) { if (!N) return true; if (N.drive) return N.drive(ctl, dt); Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); const c = ctx.car; c.vx = c.vz = 0; return true; }
 function dispose() { const n = N; N = null; if (!n) return; ASK.drop(); CARD.clear(); COAT.unseat(); if (n.malka) { if (n.malka.own) n.malka.own.dispose(); n.malka.obj.removeFromParent(); } n.M.wear({ coat: true }); n.M.obj.removeFromParent(); ctx.car.showDriver(true); document.body.classList.remove("sm-film"); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; world.mode = "none"; }
 
+/** Her shoulder, when she sits there. */
+const SHOULDER = 0.84;
 /** THE BENCH AS ONE DRIVES BY, for whoever plays in this street between the two scenes. root: the town's; spot: { g } of parking.js. → { tick(dt), bubby(on), wave(): a small arm goes up, hail(k): 1 she has seen the car on the Parkway and stands behind the bench, at the edge of the grass; 2 one arm up; 0 she sits again. dispose() }: Mirel on her half in the green sweater, and beside her the bubby under her umbrella, as long as she's there. */
 export function company(spot, o = {}) {
-    const M = world.mirel || (mirelTo("wait"), world.mirel), her = spot.her; mirelTo("none"); F.knit(M); M.wear({ coat: false, bag: true, bakery: !!o.rain }); M.soaked(!!o.rain); M.pose(o.rain ? "benchRain" : "bench", 0); M.look(null); spot.g.add(M.obj); M.obj.visible = true; M.obj.position.set(AT.seat[0], G, AT.seat[1]); M.obj.rotation.set(0, Math.PI / 2, 0); her.room(true, true); her.obj.visible = o.bubby !== false; let up = 0, stood = false; const arm = { up: false, x: 0, y: 0, z: 0, w: 0, t: 0, left: false, g: 0.02 }, sat = () => { M.obj.position.set(AT.seat[0], G, AT.seat[1]); M.obj.rotation.set(0, Math.PI / 2, 0); M.hand = null; M.look(null); M.pose(o.rain ? "benchRain" : "bench", 0); };
-    return { M, bubby(on) { her.obj.visible = !!on; }, hail(k) { arm.up = k > 1; if (stood === k > 0) return; stood = k > 0; if (!stood) { sat(); return; } M.obj.position.set(AT.hail[0], G, AT.hail[1]); M.obj.rotation.set(0, -0.15, 0); M.pose("stand", 0); M.look(ctx.car.obj); }, wave() { if (stood) return; up = 2.4; M.look(ctx.car.obj); M.pose(o.rain ? "benchRainWave" : "benchWave", 0.3); }, tick(dt) { if (stood) { up = 0; M.face(M.obj.position.x - 1.5, M.obj.position.z + 10, dt, 9); arm.w += ((arm.up ? 1 : 0) - arm.w) * (1 - Math.exp(-dt * 8)); arm.t += dt; const h = M.obj.rotation.y, a = 0.80 + 0.36 * Math.sin(arm.t * 8), p = M.obj.position, o = 0.19 + 0.75 * Math.cos(a), v = K.V(p.x - Math.cos(h) * o, G + 1.04 + 0.75 * Math.sin(a), p.z + Math.sin(h) * o); arm.x = v.x; arm.y = v.y; arm.z = v.z; M.hand = arm.w > 0.02 ? arm : null; }          // (the whole arm, out over the road: hers are short, and straight up it disappears behind her hair)
+    const M = world.mirel || (mirelTo("wait"), world.mirel), her = spot.her; mirelTo("none"); F.knit(M); M.wear({ coat: false, bag: true, bakery: !!o.rain }); M.soaked(!!o.rain); M.pose(o.rain ? "benchRain" : "bench", 0); M.look(null); spot.g.add(M.obj); M.obj.visible = true; M.obj.position.set(AT.seat[0], G, AT.seat[1]); M.obj.rotation.set(0, Math.PI / 2, 0); her.room(true, true); her.obj.visible = o.bubby !== false; let up = 0, long = 0, stood = false; const arm = { up: false, x: 0, y: 0, z: 0, w: 0, t: 0, left: false, g: 0.02 }, sat = () => { M.obj.position.set(AT.seat[0], G, AT.seat[1]); M.obj.rotation.set(0, Math.PI / 2, 0); M.hand = null; M.look(null); M.pose(o.rain ? "benchRain" : "bench", 0); };
+    return { M, bubby(on) { her.obj.visible = !!on; }, hail(k) { arm.up = k > 1; if (stood === k > 0) return; stood = k > 0; if (!stood) { sat(); return; } M.obj.position.set(AT.hail[0], G, AT.hail[1]); M.obj.rotation.set(0, -0.15, 0); M.pose("stand", 0); M.look(ctx.car.obj); }, get waving() { return up > 0 || arm.up; }, wave() { if (stood) return; up = 2.4; long = 0; M.look(ctx.car.obj); M.pose(o.rain ? "benchRainWave" : "benchWave", 0.3); }, tick(dt) { if (stood) { up = 0; M.face(M.obj.position.x - 1.5, M.obj.position.z + 10, dt, 9); arm.w += ((arm.up ? 1 : 0) - arm.w) * (1 - Math.exp(-dt * 8)); arm.t += dt; const h = M.obj.rotation.y, a = 0.80 + 0.36 * Math.sin(arm.t * 8), p = M.obj.position, o = 0.19 + 0.75 * Math.cos(a), v = K.V(p.x - Math.cos(h) * o, G + 1.04 + 0.75 * Math.sin(a), p.z + Math.sin(h) * o); arm.x = v.x; arm.y = v.y; arm.z = v.z; M.hand = arm.w > 0.02 ? arm : null; }          // (the whole arm, out over the road: hers are short, and straight up it disappears behind her hair)
+        // (sitting: the arm out over the path and high, seen from the side; toward the car it would be in front of her own face. And it stays up till the car is past; from the wheel she's small, and between trees)
+        if (!stood && (up > 0 || arm.w > 0.02)) { const p = K.at({}), m = M.obj.position, d = p.z - m.z; if (up > 0 && d > -5 && d < 40 && (long += dt) < 7) up = Math.max(up, 0.5); arm.w += ((up > 0 ? 1 : 0) - arm.w) * (1 - Math.exp(-dt * 8)); arm.t += dt; const a = 0.98 + 0.34 * Math.sin(arm.t * 8), v = K.V(m.x + 0.75 * Math.cos(a), G + SHOULDER + 0.75 * Math.sin(a), m.z + 0.24); arm.x = v.x; arm.y = v.y; arm.z = v.z; M.hand = arm.w > 0.02 ? arm : null; }
         if (up > 0 && (up -= dt) <= 0) { M.look(null); M.pose(o.rain ? "benchRain" : "bench", 0.5); } M.update(dt, stood ? { wave: arm.up } : {}); if (her.obj.visible) her.update(dt, {}); }, dispose() { M.hand = null; M.wear({ coat: true, bakery: false, bag: true }); M.soaked(false); M.obj.removeFromParent(); } };
 }
 /** Has she come back to the bench: the car stands beside it, on the side road or anywhere on the main road over the grass. p: { x, z } in the town's metres, v: how fast. (What else counts at the wheel: drive.js, beside.) */
