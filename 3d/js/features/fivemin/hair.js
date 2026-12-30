@@ -20,8 +20,9 @@ export class Haired extends Folk {
         const up = this.charge || 0;
         for (const l of L) {
             const base = _j.copy(l.a).applyQuaternion(H.q).add(H.p), r1 = _r1.copy(l.d1).applyQuaternion(H.q), r2 = _r2.copy(l.d2).applyQuaternion(H.q); if (l.fall) { r1.lerp(_d.copy(l.d1).applyQuaternion(wy), l.fall * 0.7).setLength(l.L1); r2.lerp(_d.copy(l.d2).applyQuaternion(wy), l.fall).setLength(l.L2); }
+            l.tk += ((l.tuck ? 1 : 0) - l.tk) * (dt ? 1 - Math.exp(-dt * 7) : 1);
             if (up) { _d.copy(l.out).applyQuaternion(H.q).multiplyScalar(0.8 + 0.3 * Math.sin(l.i * 2.4)); _d.y += 0.62 + 0.25 * Math.sin(l.i * 1.7 + 1) + 0.05 * Math.sin(t * 23 + l.i * 3); _d.normalize(); r1.normalize().lerp(_d, up * 0.75).setLength(l.L1); r2.normalize().lerp(_d, up).setLength(l.L2); }
-            l.tk += ((l.tuck ? 1 : 0) - l.tk) * (dt ? 1 - Math.exp(-dt * 7) : 1); const T1 = r1.add(base), T2 = r2.add(T1), out = _o.copy(l.out).applyQuaternion(C.q), m1 = _m1.copy(l.c1).applyQuaternion(C.q).add(C.p), m2 = _m2.copy(l.c2).applyQuaternion(C.q).add(C.p); if (l.new || dt === 0) { l.p1.copy(T1); l.p2.copy(T2); l.v1.set(0, 0, 0); l.v2.set(0, 0, 0); l.new = false; }
+            const T1 = r1.add(base), T2 = r2.add(T1), out = _o.copy(l.out).applyQuaternion(C.q), m1 = _m1.copy(l.c1).applyQuaternion(C.q).add(C.p), m2 = _m2.copy(l.c2).applyQuaternion(C.q).add(C.p); if (l.new || dt === 0) { l.p1.copy(T1); l.p2.copy(T2); l.v1.set(0, 0, 0); l.v2.set(0, 0, 0); l.new = false; }
             if (l.tk > 0.01) for (const [T, b] of [[T1, BACK1], [T2, BACK2]]) T.lerp(_d.set(Math.sign(l.a.x) * b[0], b[1], b[2]).applyQuaternion(C.q).add(C.p), ease(l.tk)); if (dt === 0) { l.p1.copy(T1); l.p2.copy(T2); }
             for (let i = 0; i < steps && dt > 0; i++) {
                 const gust = blow ? 0.55 + 0.45 * Math.sin(t * 7.1 + l.i * 1.9) + 0.35 * Math.sin(t * 17.3 + l.i * 4.1) + 0.3 * Math.sin(t * 29 + l.i * 2.3) : 1, side = blow ? Math.sin(t * 11 + l.i * 2.7) * 0.35 * blow : 0;

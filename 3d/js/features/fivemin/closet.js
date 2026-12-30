@@ -96,7 +96,7 @@ function only(n, m, more = 0.8) {
         for (const k in G) { const A = G[k], z = A.itemSize, arr = new A.array.constructor((N0 + K * M) * z); for (let i = 0; i < N0 * z; i++) arr[i] = A.isInterleavedBufferAttribute ? A.getComponent(Math.floor(i / z), i % z) : A.array[i]; for (let i = 0; i < K * M; i++) for (let q = 0; q < z; q++) arr[(N0 + i) * z + q] = arr[like * z + q]; const o = new THREE.BufferAttribute(arr, z, A.normalized); if (A.gpuType) o.gpuType = A.gpuType; own.setAttribute(k, o); }
         for (let i = 0; i < K * M; i++) { const w = (i % K) / K * 2 * PI, [ax, mid] = rings[Math.floor(i / K)], v = N0 + i, w1 = v - (i % K) + (i + 1) % K; f.crossVectors(ax, side).normalize(); _q.copy(side).multiplyScalar(Math.cos(w)).addScaledVector(f, Math.sin(w)); _t.copy(_q).multiplyScalar(R * 1.03).add(mid).applyMatrix4(inv); own.attributes.position.setXYZ(v, _t.x, _t.y, _t.z); _q.transformDirection(inv); own.attributes.normal.setXYZ(v, _q.x, _q.y, _q.z); own.attributes.skinIndex.setXYZW(v, arm_, 0, 0, 0); own.attributes.skinWeight.setXYZW(v, 1, 0, 0, 0); if (i < K * (M - 1)) r.push(v, w1, v + K, w1, w1 + K, v + K); }
     }
-    own.setIndex(r); own.boundingSphere = new THREE.Sphere(new V3(0, 0.8, 0), 3); m.geometry = own; n.arm.swap.push([m, g, own]);
+    own.setIndex(r); own.userData.once = true; own.boundingSphere = new THREE.Sphere(new V3(0, 0.8, 0), 3); m.geometry = own; n.arm.swap.push([m, g, own]);
 }
 const _t = new V3(), _q = new V3(), _r = new THREE.Vector2(), ray = new THREE.Raycaster(), table = new THREE.Plane(UP, -C.top - 0.004);
 /** Her fingertip is there: the whole of her is moved along. */
