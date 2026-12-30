@@ -1,4 +1,4 @@
-// features/athome/doesntfit.js — 1.5 IT DOESN'T FIT (chapter 1, docs/next/home/key.md): storymode.html?storymode=1&athome=couch
+// features/athome/doesntfit.js — 1.5 IT DOESN'T FIT (chapter 1, docs/next/home/key.md): storymode.html?storymode=1&athome=couch · &calm=1: she waits for the player as long as it takes
 // Cut: the couch stands in the elevator, and half of it stands in the lobby. ✋ (or a finger on the couch): she pushes; the doors close on it, ding, and open. Again: ding. On end: it looks out at the top.
 // THE HANDS   one ✋, three times. Whoever does nothing: the doors go on by themselves, ding, ding, and Lulu tries what one tries.
 import * as THREE from "three";
@@ -13,7 +13,7 @@ import { tone, noise } from "./sound.js";
 export const T = { first: 4.2, next: 2.4, tries: 1.7 };
 /** Half as long, half as deep, as high (stuff.js › velvet). in: where its far end is in the cab when the picture begins; it goes 0.07 farther at every push. x: where it stands on end, tilt: how far it leans out */
 const C = { hx: 1.66, hz: 0.48, h: 0.86, in: -5.86, push: 0.07, x: -0.42, foot: -4.27, tilt: 0.165, out: -3.90, less: 0.045 }, LEAF = SHAFT.door - 0.07;
-export async function open(o = {}) { await Promise.all([need("six"), readyCouch()]); return new DoesntFit(o); }
+export async function open(o = {}) { if (/[?&]calm=1/.test(location.search)) T.first = T.next = 1e6; await Promise.all([need("six"), readyCouch()]); return new DoesntFit(o); }
 
 export class DoesntFit extends Indoors {
     constructor(o) {
@@ -34,7 +34,7 @@ export class DoesntFit extends Indoors {
             hears: { up: [3.62, 1.66, -0.35, 4.66, 1.40, -2.4, 40], wide: [3.35, 1.62, -0.45, 4.50, 1.42, -2.5, 34], about: ["K"] },
             end: { up: [2.75, 1.62, 1.0, 0.05, 1.62, -3.6, 50], wide: [3.1, 1.50, 1.1, 0.15, 1.62, -3.6, 41], about: ["L", "M"] },
             parts: { up: [0.95, 1.62, 1.05, 0.33, 1.40, -2.7, 46], wide: [1.05, 1.62, 0.45, 0.25, 1.42, -2.7, 36], about: ["L", "M"] },
-            asks: { up: [1.10, 1.62, -4.15, -0.34, 1.38, -2.70, 44], wide: [1.20, 1.60, -4.05, -0.15, 1.42, -2.75, 36], about: ["L"] },
+            asks: { up: [1.95, 1.66, -3.42, -0.05, 1.36, -2.62, 40], wide: [2.05, 1.64, -3.40, 0.10, 1.40, -2.64, 32], about: ["L"] },
             april: { up: [0.55, 1.62, -1.55, 0.42, 1.44, -5.0, 38], wide: [0.65, 1.60, -1.35, 0.35, 1.42, -5.0, 30], about: ["M"] },
             shut: { up: [1.55, 1.62, 1.55, -0.05, 1.62, -3.8, 50], wide: [1.75, 1.55, 1.4, 0.05, 1.65, -3.8, 41], about: ["L"] },
             looks: { up: [4.20, 1.52, 0.55, 4.55, 1.92, -2.6, 45], wide: [4.10, 1.50, 0.75, 4.40, 1.98, -2.6, 39], about: ["K"] },

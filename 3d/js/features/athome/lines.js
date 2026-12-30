@@ -11,5 +11,7 @@ Object.assign(SAY, {
     // 1.8 the hook
     imeating: ["marisol", "I'm eating. You do it."], nicebreeze: ["street", "There's a breeze up here."], nicetoit: ["street", "Be nice to it! It was my mother's!"], dripping: ["street", "It's dripping! Is that supposed to drip?"], takeittake: ["street", "Take it! Nine years it's in my hall!"],
     moreleft: ["street", "More left!"], herleft: ["street", "HER left!"], isthisforme: ["street", "Is that for me?"], mysandwich: ["marisol", "That's my sandwich."],
+    // 1.12 the sign
+    iliveupthere: ["lulu", "I live here! Since today!"], congrats: ["signman", "Congratulations."],
 });
 export { SAY, WHO };
