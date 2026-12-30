@@ -42,8 +42,8 @@ function shaftWall(W, T, { x0, x1, z0, h }, wall) {
 }
 const shaftCols = (x0, x1) => [-1, 1].flatMap(s => [[SHAFT.door, -4.3, -3.98], [SHAFT.hw, -9, -4.3]].map(([e, z0, z1], i) => ({ id: "shaft" + s + i, x0: s < 0 ? x0 - 1 : e, x1: s < 0 ? -e : x1 + 1, z0, z1 })));
 
-/** The lobby: checkered floor, wood to the shoulder, the mailboxes, a bench, the super's desk and his key board. → { spots } too. */
-export function buildLobby(own, { units = [] } = {}) {
+/** The lobby: checkered floor, wood to the shoulder, the mailboxes, a bench, the super's desk and his key board. → { spots } too. mail: true: the mailboxes are a group of their own (.mail), somebody wants to push them aside. */
+export function buildLobby(own, { units = [], mail = false } = {}) {
     const g = new THREE.Group(); g.name = "AptLobby"; const { x0, x1, z0, z1, h } = LOBBY, W = pot(), T = pot(), F = pot(), G = pot();
     const cream = "#EADFC8", wood = "#6E4630", woodD = "#54331F", brass = "#B8923F";
     F.box("#E9E2D2", x1 - x0, 0.08, z1 - z0, 0, -0.04, (z0 + z1) / 2); for (let i = 0; i < 13; i++) for (let j = 0; j < 9; j++) if ((i + j) % 2) F.pane("#2F4B43", 1, 1, x0 + 0.5 + i, 0.004, z0 + 0.5 + j, 0, -Math.PI / 2);
@@ -56,7 +56,7 @@ export function buildLobby(own, { units = [] } = {}) {
     // the street door: brass and glass, daylight in it
     T.box(brass, 2.2, 0.14, 0.24, 0, 2.5, z1 + 0.04); for (const s of [-1, 1]) T.box(brass, 0.12, 2.5, 0.24, s * 1.04, 1.25, z1 + 0.04); T.box(brass, 0.1, 2.4, 0.12, 0, 1.2, z1 + 0.08); T.box(brass, 2.0, 0.4, 0.1, 0, 0.2, z1 + 0.08); for (const s of [-1, 1]) { T.box(brass, 0.05, 0.6, 0.12, s * 0.14, 1.2, z1); G.pane("#CFE3EC", 0.92, 1.95, s * 0.5, 1.4, z1 + 0.07, Math.PI); }
     // the mailboxes on the left wall: one little brass door each
-    const mx = x0 + 0.1, mz = -0.4, cols = 14, rows = 12; T.box(woodD, 0.14, 1.72, cols * 0.2 + 0.24, mx, 1.42, mz); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { T.box((r + c * 3) % 17 === 0 ? "#D7B768" : "#C09A46", 0.05, 0.12, 0.175, mx + 0.08, 0.7 + r * 0.131, mz - (cols - 1) * 0.1 + c * 0.2); if ((r * 5 + c * 7) % 13 === 0) T.box("#F6F1E4", 0.07, 0.03, 0.12, mx + 0.12, 0.74 + r * 0.131, mz - (cols - 1) * 0.1 + c * 0.2, 0, 0.3); }
+    const mx = x0 + 0.1, mz = -0.4, cols = 14, rows = 12; const M = mail ? pot() : T; M.box(woodD, 0.14, 1.72, cols * 0.2 + 0.24, mx, 1.42, mz); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { M.box((r + c * 3) % 17 === 0 ? "#D7B768" : "#C09A46", 0.05, 0.12, 0.175, mx + 0.08, 0.7 + r * 0.131, mz - (cols - 1) * 0.1 + c * 0.2); if ((r * 5 + c * 7) % 13 === 0) M.box("#F6F1E4", 0.07, 0.03, 0.12, mx + 0.12, 0.74 + r * 0.131, mz - (cols - 1) * 0.1 + c * 0.2, 0, 0.3); }
     const ms = plate(own, 1.5, 0.26, 512, (q, w, hh) => { q.fillStyle = "#2F4B43"; q.fillRect(0, 0, w, hh); text(q, "MAIL", w / 2, hh / 2, hh * 0.62, "#F3E3B4"); }); ms.position.set(mx + 0.09, 2.47, mz); ms.rotation.y = Math.PI / 2; g.add(ms);
     // the super's desk, his lamp, his board of keys
     const dx = 4.6, dz = -1.6; T.box(wood, 2.4, 1.05, 0.7, dx, 0.53, dz); T.box(woodD, 2.6, 0.07, 0.86, dx, 1.09, dz); T.box("#F6F1E4", 0.42, 0.03, 0.3, dx - 0.4, 1.14, dz + 0.08, 0.2); T.can("#2F6B4F", 0.2, 0.12, 0.16, dx + 0.85, 1.55, dz); T.can(brass, 0.03, 0.03, 0.4, dx + 0.85, 1.3, dz, 6); T.can("#F2EDE2", 0.05, 0.05, 0.12, dx + 0.1, 1.18, dz - 0.1, 8);
@@ -68,7 +68,8 @@ export function buildLobby(own, { units = [] } = {}) {
     const nm = plate(own, 2.6, 0.5, 768, (q, w, hh) => { q.fillStyle = "#1B4A35"; q.fillRect(0, 0, w, hh); q.strokeStyle = "#C9A24A"; q.lineWidth = 10; q.strokeRect(10, 10, w - 20, hh - 20); text(q, HOUSE.name, w / 2, hh * 0.52, hh * 0.44, "#F3E3B4"); }); nm.position.set(-3.8, 2.35, z0 + 0.02); g.add(nm);
     const no = plate(own, 1.0, 0.72, 512, (q, w, hh) => { q.fillStyle = "#FBF8F0"; q.fillRect(0, 0, w, hh); text(q, "NO BALL PLAYING", w / 2, hh * 0.24, hh * 0.15, "#7C2430"); text(q, "NO RUNNING", w / 2, hh * 0.46, hh * 0.15, "#7C2430"); text(q, "NO STANDING (SIT)", w / 2, hh * 0.68, hh * 0.15, "#7C2430"); text(q, "the board", w / 2, hh * 0.88, hh * 0.11, "#5A5148"); }); no.position.set(2.05, 1.95, z0 + 0.02); g.add(no);
     g.add(F.mesh(own, { walls: true, rough: 0.55 }), W.mesh(own, { walls: true }), T.mesh(own), G.mesh(own, { glow: 1 }));
-    return { g, bounds: { x0: x0 + 0.35, x1: x1 - 0.35, z0: SHAFT.z0 + 0.45, z1: z1 - 0.3 }, h,
+    const boxes = mail ? new THREE.Group() : null; if (boxes) { boxes.add(M.mesh(own)); g.add(boxes); }
+    return { g, mail: boxes, bounds: { x0: x0 + 0.35, x1: x1 - 0.35, z0: SHAFT.z0 + 0.45, z1: z1 - 0.3 }, h,
         cols: [...shaftCols(x0, x1), { id: "desk", x0: dx - 1.3, x1: dx + 1.3, z0: dz - 0.42, z1: dz + 0.42 }, { id: "bench", x0: -6.4, x1: -5.25, z0: 2.4, z1: 4.2 }, { id: "p1", x0: -2.9, x1: -2.3, z0: -3.7, z1: -3.1 }, { id: "p2", x0: 5.4, x1: 6.1, z0: 3.8, z1: 4.5 }],
         spots: { door: { x: 0, z: z1 - 0.5 }, mail: { x: mx + 0.8, z: mz }, super: { x: dx, z: dz - 0.85 }, desk: { x: dx, z: dz + 0.95 }, lift: { x: 0, z: z0 + 0.85 } } };
 }

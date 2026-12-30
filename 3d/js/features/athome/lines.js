@@ -2,6 +2,10 @@
 import { SAY, WHO } from "../fivemin/lines.js";
 Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
 Object.assign(SAY, {
+    // 1.5 it doesn't fit
+    inparts: ["six", "The couch didn't fit. I'm bringing it up in parts. This is a leg."], howlongparts: ["lulu", "How long does that take?"], inapril: ["six", "I started in April."], comehere: ["kaminer", "All right. Come."],
+    // 1.6 the cupboard behind the mailboxes
+    notthatone: ["kaminer", "Not that one. That's for the painters."], pianos: ["kaminer", "It's from 1931. Everybody had a piano."],
     // 1.7 her wall comes off
     isthatallowed: ["street", "Is that allowed?"], bulknight: ["kaminer", "It's bulk night."],
     // 1.8 the hook
