@@ -2,11 +2,11 @@
 CC0 = the folder with the recordings of CREDITS.md, as for five.py, whose tools these are. DRY = the folder with the voices as they were spoken, without any room (tapefive-1.wav …, backinfive.wav, imbackhere.wav, comeon.wav): the page's own voices, whoever they are; what they sound like behind a shutter is made here."""
 import os,sys; _b=sys.argv; sys.argv=[_b[0]]; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from five import *; import five,json,subprocess,soundfile as sf
-DRY=os.environ.get('DRY','dry'); STAND=os.environ.get('STAND')      # (STAND: a line to try it out with, while the right one isn't spoken yet. Nothing made with it goes into the game)
+DRY=os.environ.get('DRY',os.path.join(os.path.dirname(os.path.abspath(__file__)),'dry')); STAND=os.environ.get('STAND')      # (STAND: a line to try it out with, while the right one isn't spoken yet. Nothing made with it goes into the game)
 # ═══ 4.4 · THE WINDOWS ═══
 corr=room(1.5,9.,3600,71,1.9)[:,0]; vast=room(3.4,34.,2600,72,4.4,.02); vast1=vast[:,0]      # the corridor: marble, long, low. Then the hall, which has no other end
 def dry(name,n=1):      # a line as it was spoken. → SR, silence cut off, level
-    for p in(f'{DRY}/{name}-{n}.wav',f'{DRY}/{name}.wav',f'{STAND}/{dict(tapefive="nothome",backinfive="bycar",imbackhere="menow",comeon="menow").get(name)}.mp3'):
+    for p in(f'{DRY}/{name}-{n}.flac',f'{DRY}/{name}.flac',f'{DRY}/{name}-{n}.wav',f'{DRY}/{name}.wav',f'{STAND}/{dict(tapefive="nothome",backinfive="bycar",imbackhere="menow",comeon="menow").get(name)}.mp3'):
         if os.path.exists(p): x=load(p); e=np.convolve(np.abs(x),np.ones(240)/240,'same'); q=np.flatnonzero(e>e.max()*.02); return unit(x[max(0,q[0]-S(.02)):q[-1]+S(.06)])
     raise SystemExit(f'nobody has said "{name}" yet ({DRY})')
 def tape(x,k,seed,worn=.5):      # out of a small loudspeaker: how fast this one runs, how worn it is. It drags at first and then runs, the way they do
@@ -14,8 +14,8 @@ def tape(x,k,seed,worn=.5):      # out of a small loudspeaker: how fast this one
 def behind(x,ajar=.35): return bp(x,None,1100,1)*(1-ajar)+ajar*bp(x,None,3400,1)+.25*bp(x,300,420,1)      # a wooden shutter, open a hand's breadth at the bottom: the top goes, the wood hums along a little
 def hiss(n,seed): return noi(n,900,6500,seed)
 PRESS=lambda a: nrm(cut(812371,a,.16,120,4500,1.,.002,.06))
-def onevoice(j,k):      # a key goes down, the tape begins to hiss, it says it, the key comes up
-    v=tape(dry('tapefive',1+j%3),k,1600+j); n=len(v)/SR; h=hiss(n+.45,1610+j)*np.interp(T(n+.45),[0,.06,n+.35,n+.45],[0,1,1,0]); return fade(tail(behind(at_(n+.75,(PRESS(.36),0,-19),(nrm(v),.24,0),(nrm(h),.12,-37),(PRESS(2.80),n+.46,-23))),corr,.30,.9),.002,.7)
+def onevoice(j,k):      # (it's one tape, in every window the same; only the machines differ. In the crowd there are all three, or they'd cancel each other out) a key goes down, the tape begins to hiss, it says it, the key comes up
+    v=tape(dry('tapefive',1),k,1600+j); n=len(v)/SR; h=hiss(n+.45,1610+j)*np.interp(T(n+.45),[0,.06,n+.35,n+.45],[0,1,1,0]); return fade(tail(behind(at_(n+.75,(PRESS(.36),0,-19),(nrm(v),.24,0),(nrm(h),.12,-37),(PRESS(2.80),n+.46,-23))),corr,.30,.9),.002,.7)
 def voices(): return [onevoice(j,k) for j,k in enumerate((1.,.955,1.045,.98,1.02,.93))]
 def lampon4():      # the tube behind the shutter: it catches at the second try, and hums
     o=[]
@@ -84,9 +84,82 @@ def lastdown(): return fade(tail(at_(1.6,(nrm(bp(f(444793,11.0,11.95),140,3600)*
 def lastup(): return fade(tail(at_(2.0,(nrm(blow(444793,10.1,10.5,.2,90,3200,1.,.12)),0,-9),(nrm(bend(bp(f(444793,7.0,8.3),140,4000),((0,.8),(.5,1.1),(1.3,1.))))[:S(1.1)],.10,-5),(nrm(blow(723568,.38,.46,.16,120,3000,.8,.1)),1.16,-12)),corr,.28,1.),.004,.8)
 def closet(L=9.):      # behind the last door: a tape recorder that turns, and a draft that has been looked for since 2009
     w=noise(L,[[120,-20],[300,-6],[620,0],[1100,-8],[3000,-24]],1800)*slow(L,1801,6,6.); m=unit(rec(423876,6,L,420,5200,xf=1.2,win=.6,k=.3)); t=T(L); wob=1+.18*np.sin(2*np.pi*round(1.55*L)/L*t); return .55*unit(w)+.9*m*wob
-def ding(): return tail(at_(2.6,(nrm(fade(bp(f(879808),400,9000),.0005,.6)),0,0)),hall,.18,.5)
+BELL=2349.3/2093.2      # the service bell sits on C; everything in the lobby is in D, where the wedding's tune is at home
+def _bell(k=1.): x=f(879808); x=x[max(0,int(np.argmax(np.abs(x)>np.abs(x).max()*.2))-24):]; return nrm(fade(bp(speed(x,BELL*k),400*k,10500),.0005,.5))
+def ding(): return tail(at_(2.6,(_bell(),0,0)),hall,.18,.5)
+# ═══ 4.3 · THE STRINGS ═══
+# Every one of them begins at 0.000 with what one beats time by, is over (nearly) within a sixth of a second and then only rings. In D: D F sharp A B, so any two of them at once are right. Each has a tune of its own, that goes on from pull to pull
+lob=room(1.9,14.,4200,81,2.4); lob1=lob[:,0]
+D=lambda s: 146.83*2**(s/12)      # half tones above the D below the middle
+def wood(h,g=1.,d=34): return g*modes(((h,1.,d),(h*2.76,.42,d*1.9),(h*5.4,.16,d*3.2)),.22)      # a slat, the length one wants it
+def small(h,d=9,n=.5): return modes(((h,1.,d),(h*2.0,.30,d*1.3),(h*3.01,.34,d*2.),(h*4.7,.12,d*3.)),n)
+def dryly(x,w=.13,more=.55): return fade(tail(x,bp(lob1,300),w,more),.0004,more*.7)
+SNIP=(12,16,19,16)
+def snips():      # scissors as long as she is: the blades meet (that's the beat), ring, and come apart again
+    x=f(669297,.60,.85); i=int(np.argmax(np.abs(x))); b=nrm(fade(speed(bp(x[max(0,i-S(.003)):][:S(.10)],300,9500),.62),.0008,.06)); o=[]
+    for j,s in enumerate(SNIP):
+        a=(.413,.934,1.402,2.32)[j]; sl=nrm(cut(51164,a-.014,.15,260,10000,.74,.002,.05)); k=int(np.argmax(np.abs(sl)))/SR      # steel along steel, and it meets
+        o.append(dryly(at_(.75,(sl,0,0),(b,k-.003,-3),(small(D(s+24),18,.35),k,-21),(small(D(s+12),14,.4),k,-23),(nrm(cut(51164,a+.13,.10,300,9000,.7,.003,.05)),k+.12,-13))))
+    return o
+CLICKS=(.671,.755,.822,.881,.936,1.0,1.047,1.109,1.177,1.222,1.271,1.319)
+def clocks():      # the hands: seven teeth up to five o'clock, and it's five; back down again the same way, only tired
+    o=[]
+    for up in(1,0):
+        N=(0,4,7,9,12,16,19); N=N if up else N[::-1]; P=[]; t0=0.
+        for q,s in enumerate(N): t0=q*(.044 if up else .050); P+=[(nrm(cut(734567,CLICKS[q+up*3]-.003,.045,700,9000,.8,.0008,.02)),t0,-3 if q else 0),(wood(D(s+12),1,30),t0,-7)]
+        P+=[(nrm(small(D(24 if up else 12),14,.35)),t0+.045,-9)]; o.append(dryly(at_(.85,*P),.12,.5))
+    return o
+def shutters():      # it rattles up, slat by slat, and down again, and shuts its mouth
+    r=R(1920); o=[]
+    for up in(1,0):
+        N=(0,2,4,7,9,12); N=N if up else N[::-1]; P=[]
+        for q,s in enumerate(N): t0=q*.040+(0 if q==0 else r.uniform(-.004,.004)); P+=[(wood(D(s),1.,24),t0,-2),(nrm(cut(735344,(2.2,6.3,16.9)[q%3]+.01,.05,350,6000,1.1,.001,.03)),t0,-6)]
+        P+=[(nrm(bend(bp(f(444793,(7.0,1.1)[1-up],(7.0,1.1)[1-up]+.8),250,4200),((0,1.5),(.5,1.8)))[:S(.28)]*np.interp(T(.28),[0,.04,.2,.28],[.3,1,.8,0])[:S(.28)]),0,-10),(nrm(blow(723568,.38,.46,.14,90,2800,.85,.09)),.255,-3 if up else 1)]; o.append(dryly(at_(.9,*P),.14,.55))
+    return o
+TEETH=(3.255,3.636,3.748,3.826,4.176,4.365,4.489,4.643)
+def _tooth(j,k=1.): return nrm(cut(217181,TEETH[j%8]-.004,.075,260,8500,k,.001,.03))
+def ticketed():      # four teeth and the bell: here's your number
+    return fade(tail(at_(2.4,*[(_tooth(j),j*.0415,-8+j) for j in range(4)],*[(wood(D((7,9,12,16)[j]),1.,34),j*.0415,-15) for j in range(4)],(_bell(),.1667,0)),lob1,.12,.5),.0004,.6)
+def paperstarts(): return dryly(at_(.6,(_tooth(1,.9),0,0),(wood(D(7)),0,-9),(_tooth(5),.083,-3),(nrm(cut(396467,.52,.12,200,7000,1.2,.002,.06)),.125,-6)),.12,.4)
+def papers():      # it prints, and prints: twelve teeth in two seconds, and every fourth one it says ti-ta
+    L=2.; x=np.zeros(S(L)); pr=unit(rec(345057,1.,L,300,8500,xf=.5,win=.3,k=.5)); N=(7,None,12,9,7,None,16,14,12,None,9,4)
+    for j in range(12):
+        for y,g in((_tooth(j,.95+.1*(j%3==0)),(1.,.6,.75)[j%3]),(wood(D(N[j]) if N[j] is not None else D(0),1.,40),.34 if N[j] is not None else 0)): i=S(j*L/12); x[np.arange(i,i+len(y))%len(x)]+=y*g*.8
+    x=unit(x)+.32*pr; return x+.12*np.real(np.fft.ifft(np.fft.fft(x)*np.fft.fft(np.pad(lob1,(0,max(0,len(x)-len(lob1))))[:len(x)])))
+def paperstops(): return dryly(at_(.8,(_tooth(3),0,-3),(nrm(cut(210094,1.29,.14,300,8000,1.,.002,.06)),.083,0),(wood(D(0)),.083,-9)),.12,.4)
+def stiffs(): return [dryly(at_(1.,(nrm(taut(D(-12),.7,8,1930+j)),0,-2),(nrm(cut(231438,a,.30,200,1300,.8,.006,.14)),.01,0)),.10,.4) for j,a in enumerate((20.46,14.66,18.22))]
+PULLS=(12,16,19,23,-12)      # white, green, parcel, red; and the one that's dark with hands
+def pulls():
+    o=[]
+    for j,s in enumerate(PULLS): big=j==4; P=[(nrm(cut(527421,.25+.05*j,.16 if not big else .30,600 if not big else 220,7000,1.4 if not big else .9,.003,.08)),0,-6),(nrm(small(D(s+12),15,.35) if not big else taut(D(s),.9,6,1940)),0,-3)]; o.append(dryly(at_(.6 if not big else 1.1,*P),.10,.35))
+    return o
+def rattle():      # everything in the house at once, faster and faster, and what it runs into is the bell (which is a file of its own)
+    L=[snips(),clocks(),shutters(),[paperstarts(),paperstops()],[ticketed()[:S(.17)]]]; n=1.2; P=[]; t0=0.; j=0; r=R(1950)
+    while t0<n-.02: w=(2,3,2,0,2,3,1,2)[j%8]; y=bp(L[w][int(r.integers(len(L[w])))],None,(3400,4200)[w==0],1); P.append((nrm(y),t0,-15+13*t0/n)); t0+=.1667*(1-.72*(t0/n)**.8); j+=1
+    y=at_(n+.5,*P,(nrm(taut(D(-12),1.2,2.5,1951)*np.linspace(0,1,S(1.2))**2),0,-15)); return fade(tail(y*np.r_[np.linspace(.45,1,S(n)),np.linspace(1,0,len(y)-S(n))**2],lob1,.15,.4),.0004,.4)
+def bigding():      # DING. Out of the door, down the whole street, and back
+    n=6.; x=at_(n,(_bell(),0,-3),(_bell(.5),0,0),(_bell(.25),.002,-7),(nrm(taut(D(-12),2.,2.2,1961)),0,-12)); o=np.stack([x,x],1)*.9; w=np.stack([fftconvolve(x,vast[:,c])[:len(x)] for c in(0,1)],1); o=o+.55*w
+    for k,(d,p,g,top) in enumerate(((.62,-.8,.26,2600),(1.24,.8,.17,2000),(2.1,-.4,.10,1500))): y=bp(x,None,top,1)[:len(x)-S(d)]; o[S(d):,0]+=y*g*np.cos((p+1)*np.pi/4)*1.4; o[S(d):,1]+=y*g*np.sin((p+1)*np.pi/4)*1.4
+    o[-S(3.):]*=np.linspace(1,0,S(3.))[:,None]**1.6; return o
+def farwindow(): return fade(tail(bp(at_(1.6,(nrm(cut(767055,.72,.16,500,5000,.9,.003,.08)),0,0),(nrm(fade(bp(f(767055,3.4,4.3),90,2600),.05,.5)),.30,-14)),None,2200,1),yard,.35,.8),.002,.6)
+def bigjerk(): return tail(at_(1.6,(nrm(taut(D(-12),1.4,4,1960)),0,0),(nrm(fade(_rub(.2,.55),.002,.12)),0,-3),(nrm(cut(231438,17.12,.30,1000,6000,1.1,.002,.14)),.09,-9),(nrm(small(D(0),12,.4)),.0,-12)),lob1,.14,.7)
+FLIP=(1.639,3.169,5.055,6.81,7.617,9.26,10.298)
+def allout():      # one after the other, very quickly, away from her. The last one takes a moment longer than it should
+    P=[]; t0=0.
+    for j in range(8): P+=[(nrm(bp(cut(637863,FLIP[j%7]-.004,.12,110,6500,(.72,.80,.68,.77)[j%4],.0008,.06),None,6500-560*j,1)),t0,-1.4*j),(nrm(bp(cut(383487,(15.78,18.92)[j%2],.18,350,5000,.9,.003,.12),None,5000-450*j,1)),t0+.02,-7-1.4*j)]; t0+=(.15,.13,.16,.12,.14,.13,.42,0)[j]
+    return fade(tail(at_(t0+.4,*P),lob1,.30,1.8),.0004,1.)
+def allon(): return fade(tail(at_(2.2,(nrm(cut(637863,1.635,.14,90,6500,.7,.0008,.07)),0,0),*[(nrm(cut(767055,.72,.16,500,7000,k,.003,.08)),d,g) for d,k,g in((.35,1.,-9),(.47,.92,-12),(.62,1.08,-11),(.70,.96,-14),(.95,1.,-13))],(nrm(fade(bp(f(767055,3.4,4.6),90,4200),.1,.8)),.6,-14)),lob1,.24,.8),.0004,.8)
+def lobbyair(L=15.):      # marble at night, a clock somewhere in it, and the rain has the street to itself
+    x=unit(noise(L,[[40,-10],[70,-2],[140,0],[300,-9],[800,-21],[2500,-34],[7000,-50]],1970)*slow(L,1971,4,2.5)); x=x+.28*unit(noise(L,[[300,-10],[900,-2],[2500,0],[6000,-10]],1972)*slow(L,1973,6,2.)); k=nrm(cut(331370,onset(331370,1.,2.4)-.003,.10,300,5000,.9,.001,.05))
+    c=np.zeros(S(L))
+    for j in range(15): i=S(j); c[i:i+len(k)]+=k*(1 if j%2 else .75)
+    c=np.real(np.fft.ifft(np.fft.fft(c)*np.fft.fft(np.pad(lob1,(0,len(c)-len(lob1)))))); return x+3.2*nrm(c)
+def wetsteps(): return [fade(tail(at_(.45,(nrm(cut(878006,onset(878006,a-.06,a+.14)-.004,.20,300,8000,k,.002,.10)),0,0),(nrm(cut(433882,b,.16,500,7000,1.,.02,.08)),.03,-10)),bp(lob1,340),.13,1.),.001,.8) for a,k,b in((1.43,1.,3.1),(2.09,1.04,6.2),(2.73,.97,9.4),(3.42,1.02,12.5))]
+def glassdoor(): return [fade(tail(at_(2.2,(nrm(bp(f(455830,.25,1.5),260,6500)*np.interp(T(1.25),[0,.2,.9,1.25],[0,1,.6,0])[:len(f(455830,.25,1.5))]),0,0),(nrm(blow(402459,8.6,9.,.2,80,3500,1.,.1)),0,-5)),lob1,.22,.9),.002,.8),fade(tail(at_(1.8,(nrm(bp(f(455830,8.6,9.55),90,5200)*np.linspace(.1,1,len(f(455830,8.6,9.55)))),0,-7),(nrm(blow(455830,9.5,9.8,.35,45,3800,.85,.2)),.93,0)),lob1,.24,1.1),.002,.8)]
 E4={'hall-air':(hallair,-47,1,32),'hall-town':(townhum,-41,1,40),'window-hum':(windowhum,-43,1,32),'hall-step':(steps,-42,0,40),'hall-step-far':(stepsfar,-45,0,40),'string':(thestring,-39,0,40),'string-letgo':(letgo4,-37,0,40),'string-find':(found4,-37,0,40),'string-tug':(tugs,-34,0,40),'string-jerk':(jerk4,-28,0,40),'string-hum':(stringhum,-34,1,40),
- 'little-door':(littledoor,-32,0,40),'window-on':(lampon4,-37,0,40),'window-off':(lampoff4,-39,0,40),'window-knock':(knock4,-35,0,40),'window-voice':(voices,-26,0,40),'hall-opens':(opens4,-33,0,56),'hall-all':(everyone,-22,0,72),'hall-bang':(bang,-19,0,64),'last-late':(lambda: last('late'),-24,0,48),'last-back':(lambda: last('back'),-25,0,48),'last-with':(lambda: last('with'),-24,0,48),'last-down':(lastdown,-33,0,40),'last-up':(lastup,-31,0,40),'closet':(closet,-40,1,40),'ding':(ding,-23,0,48)}
+ 'little-door':(littledoor,-32,0,40),'window-on':(lampon4,-37,0,40),'window-off':(lampoff4,-39,0,40),'window-knock':(knock4,-35,0,40),'window-voice':(voices,-26,0,40),'hall-opens':(opens4,-33,0,56),'hall-all':(everyone,-22,0,72),'hall-bang':(bang,-19,0,64),'last-late':(lambda: last('late'),-24,0,48),'last-back':(lambda: last('back'),-25,0,48),'last-with':(lambda: last('with'),-24,0,48),'last-down':(lastdown,-33,0,40),'last-up':(lastup,-31,0,40),'closet':(closet,-40,1,40),'ding':(ding,-23,0,48),
+ 'snip':(snips,-26,0,48),'clock-hands':(clocks,-28,0,48),'shutter-pull':(shutters,-26,0,48),'ticket':(ticketed,-25,0,48),'paper-on':(paperstarts,-28,0,40),'paper':(papers,-30,1,48),'paper-off':(paperstops,-28,0,40),'thick':(stiffs,-27,0,40),'eye':(pulls,-32,0,40),'rattle':(rattle,-20,0,56),'big-ding':(bigding,-19,0,72),'far-window':(farwindow,-40,0,40),'thick-jerk':(bigjerk,-23,0,48),
+ 'lamps-out':(allout,-27,0,48),'lamps-on':(allon,-28,0,48),'lobby-air':(lobbyair,-40,1,40),'lobby-step':(wetsteps,-39,0,40),'glass-door':(glassdoor,-28,0,40)}
 def write2(d,k,x,kb):      # two channels: only what's all around her
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-ar','32000','-c:a','libmp3lame','-b:a',f'{kb}k',f'{d}/{k}.mp3'],input=x.astype(np.float32).tobytes(),check=True)
 if __name__=='__main__':

@@ -215,6 +215,25 @@ What happens once is a cue, `hear("ring.…")`, as long as there's a band:
 
 While somebody speaks the band goes down by half. The notes for anybody else who plays the tune: `tune.js`. To hear it: `listen-band.js`.
 
+## The lobby and the five strings: 4.3
+
+`fetchHome("lobby")`, `const E = ears("lobby")`, every frame `E.update({ t, dark })`, at the end `E.stop()`. The air is there by itself.
+Everything a string sets off is in D and begins at 0.000 with its beat: whatever falls on whatever, it's right, as fast as six a second. The scissors have four notes of their own and go on through them, pull by pull.
+
+| cue | what one hears |
+|---|---|
+| `hall.pull(n)` | the string through its brass eye, 0 to 3 thin (D F sharp A B), 4 the thick one |
+| `hall.snip` | steel along steel, and it meets; 0.12 s later the blades come apart |
+| `hall.clock(1)` `(0)` | seven teeth up to five o'clock · down again |
+| `hall.shutter(1)` `(0)` | slat by slat up · down, and it's shut |
+| `hall.paper(true)` `(false)` | it prints, twelve teeth in two seconds, until it's told to stop |
+| `hall.stiff` | it creaks and doesn't give |
+| `hall.ticket` · `hall.ding` | four teeth and the bell · the bell |
+| `hall.all` | → `{ ding: 1.2 }`: everything at once, faster and faster; at 1.2 s comes `hall.ding(1)`, out of the door, down the street and back, 6 s |
+| `hall.window` `hall.jerk` | across the street, small · from the other end, hard |
+| `hall.out` · `hall.lampson` | → `{ dark: 1.25 }`: eight lamps, the last one takes a moment longer · they catch again |
+| `hall.step(k)` `hall.door(open)` | a wet shoe · heavy glass |
+
 ## The hall of windows and the string: 4.4 and 4.5
 
 `fetchHome("windows")` a scene ahead; `const E = ears("windows")`, every frame `E.update({ t, near, pan, open, on })`, at the end `E.stop()`. `near` 0 (4 m) to 1 (beside it), `pan` which side, `open` 0 the corridor to 1 the hall.
