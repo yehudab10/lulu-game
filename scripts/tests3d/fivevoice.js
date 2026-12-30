@@ -11,7 +11,7 @@ module.exports = {
     const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c);
     // ── the list and the files ──
     const all = await p.evaluate(async ({ done, ids }) => {
-      const D = "/3d/js/features/fivemin/", { VOICES } = await import(D + "voices.js"), K = await import(D + "spoken.js"), CH = await Promise.all(done.map(n => import(`${D}ch${n}.js`).then(m => m["CH" + n]))), one = new Set(CH.flatMap(c => c.beats).flatMap(K.linesOf)), L = K.spoken();
+      const D = "/3d/js/features/fivemin/", { VOICES } = await import(D + "voices.js"), K = await import(D + "spoken.js"), CH = await (async () => { await import(D + "index.js"); const o = []; for (const n of done) o.push((await import(`${D}ch${n}.js`))["CH" + n]); return o; })(), one = new Set(CH.flatMap(c => c.beats).flatMap(K.linesOf)), L = K.spoken();
       const src = (await Promise.all(["night", "dish", "garage", "stage", "tower", "day", "townout", "eighth", "kitchen", "puddle", "oldstreet", "drying", "doors", "second", "parking", "bench", "drive", "run", "ringhall", "ringstreet", "late", "back"].map(n => fetch(D + n + ".js").then(r => r.text())))).join("\n"), called = [...src.matchAll(/talk\.(?:say|aside)\("([a-z0-9]+)"/g)].map(m => m[1]);
       return { voices: VOICES, none: L.filter(l => (one.has(l.id) || ids.includes(l.id)) && !VOICES[l.key]).map(l => l.key), nowhere: ids.filter(id => !one.has(id) && L.some(l => l.id === id)), old: L.filter(l => VOICES[l.key] && VOICES[l.key][0] !== K.mark(l.text)).map(l => l.key), later: L.filter(l => !one.has(l.id) && !VOICES[l.key]).length, lost: called.filter(id => !one.has(id)), gone: Object.keys(VOICES).filter(k => !L.some(l => l.key === k)) };
     }, { done: DONE, ids: DONE.flatMap(ids).filter(id => !UNSAID.includes(id)) });
