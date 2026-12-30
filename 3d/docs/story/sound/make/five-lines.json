@@ -1324,6 +1324,265 @@
   },
   "hehadkeys": {
    "pick": "1woavhx~6"
+  },
+  "inmyeyes": {
+   "try": [
+    "It's in my eyes.",
+    "Lulu. [It's in my eyes.]"
+   ]
+  },
+  "whosthereima": {
+   "try": [
+    "Who's there? Is it morning?",
+    "Hm? [Who's there? Is it morning?]"
+   ]
+  },
+  "wantyourside": {
+   "try": [
+    "When you move out, can I have your side?"
+   ]
+  },
+  "notmoving": {
+   "try": [
+    "I'm not moving out.",
+    "What? [I'm not moving out.]"
+   ]
+  },
+  "butwhenyoudo": {
+   "try": [
+    "But when you do.",
+    "I know you're not. [But when you do.]",
+    "[But when you do.] Can I?"
+   ]
+  },
+  "yoursisblue": {
+   "try": [
+    "Yours is blue.",
+    "Everybody else has a yellow one. [Yours is blue.]"
+   ]
+  },
+  "whatswrong": {
+   "try": [
+    "What's wrong with it?",
+    "One coin? [What's wrong with it?]"
+   ]
+  },
+  "potback": {
+   "try": [
+    "It's barley. I need the pot back. The pot I need."
+   ]
+  },
+  "nowmyside": {
+   "try": [
+    "It's mine!",
+    "[It's mine!] The whole bed!",
+    "Look, Lulu! [It's mine!]"
+   ]
+  },
+  "gotthepaper": {
+   "try": [
+    "You got the paper. It's real. One coin."
+   ]
+  },
+  "leavecoin": {
+   "try": [
+    "When you leave, you get one coin. That way nobody moves in for the money."
+   ]
+  },
+  "youoweme": {
+   "try": [
+    "You owe me a coin.",
+    "That's all right. [You owe me a coin.]"
+   ]
+  },
+  "whichisit": {
+   "try": [
+    "Which one is it?",
+    "There are so many keys. [Which one is it?]"
+   ]
+  },
+  "onthekey": {
+   "try": [
+    "It's on the key.",
+    "You can read? [It's on the key.]",
+    "[It's on the key.] It's always on the key."
+   ]
+  },
+  "whatfloor": {
+   "try": [
+    "What floor? I'm not nosy. I'm on the board."
+   ]
+  },
+  "nicefloor": {
+   "try": [
+    "That's right over me. I'm a light sleeper."
+   ]
+  },
+  "thatsnotyou": {
+   "try": [
+    "That's not you.",
+    "No, no. [That's not you.]"
+   ]
+  },
+  "mops": {
+   "try": [
+    "Mops.",
+    "What's in here? [Mops.]",
+    "Not this one either. [Mops.] And a bucket."
+   ]
+  },
+  "echohello": {
+   "try": [
+    "Hello!",
+    "Hellooo!",
+    "[Hello!] Is anybody here?"
+   ]
+  },
+  "thatsmine": {
+   "try": [
+    "That's mine! That's mine!",
+    "Hey! [That's mine! That's mine!]",
+    "That's mine! THAT'S MINE!"
+   ]
+  },
+  "inparts": {
+   "try": [
+    "The couch didn't fit. I'm bringing it up in parts. This is a leg."
+   ]
+  },
+  "howlongparts": {
+   "try": [
+    "How long does that take?"
+   ]
+  },
+  "inapril": {
+   "try": [
+    "I started in April.",
+    "A while. [I started in April.]"
+   ]
+  },
+  "comehere": {
+   "try": [
+    "All right. Come.",
+    "[All right. Come.] I'll show you something."
+   ]
+  },
+  "notthatone": {
+   "try": [
+    "Not that one. That's for the painters."
+   ]
+  },
+  "pianos": {
+   "try": [
+    "It's from nineteen thirty-one. Everybody had a piano."
+   ]
+  },
+  "isthatallowed": {
+   "try": [
+    "Is that allowed?",
+    "Look at that. [Is that allowed?]"
+   ],
+   "as": "sheets"
+  },
+  "bulknight": {
+   "try": [
+    "It's bulk night.",
+    "Tonight, yes. [It's bulk night.]"
+   ]
+  },
+  "imeating": {
+   "try": [
+    "I'm eating. You do it."
+   ]
+  },
+  "nicebreeze": {
+   "try": [
+    "There's a breeze up here.",
+    "Oh, that's nice. [There's a breeze up here.]"
+   ],
+   "as": "woman"
+  },
+  "nicetoit": {
+   "try": [
+    "Be nice to it! It was my mother's!"
+   ],
+   "as": "woman"
+  },
+  "dripping": {
+   "try": [
+    "It's dripping! Is that supposed to drip?",
+    "It's dripping. Is that supposed to drip?"
+   ],
+   "as": "man"
+  },
+  "takeittake": {
+   "try": [
+    "Take it! Nine years it's in my hall!"
+   ],
+   "as": "driveway"
+  },
+  "moreleft": {
+   "try": [
+    "More left!",
+    "No, no! [More left!] A little more!"
+   ],
+   "as": "woman"
+  },
+  "herleft": {
+   "try": [
+    "Her left!",
+    "Not your left. [HER left!]",
+    "Whose left? [HER left!] Not yours!"
+   ],
+   "as": "cook"
+  },
+  "isthisforme": {
+   "try": [
+    "Is that for me?",
+    "Oh! [Is that for me?]"
+   ],
+   "as": "knee"
+  },
+  "isthisforme2": {
+   "try": [
+    "Is that for me?",
+    "Oh! [Is that for me?]"
+   ],
+   "as": "guy2"
+  },
+  "mysandwich": {
+   "try": [
+    "That's my sandwich.",
+    "Excuse me. [That's my sandwich.]",
+    "[That's my sandwich.] The other half is yours."
+   ]
+  },
+  "canhearyou": {
+   "try": [
+    "I can hear you!",
+    "Every step! [I can HEAR you!]",
+    "[I can HEAR you!] All of it!"
+   ]
+  },
+  "nightadler": {
+   "try": [
+    "Good night, Mrs. Adler.",
+    "All right. [Good night, Mrs. Adler.]",
+    "Oh. Sorry. [Good night, Mrs. Adler.]"
+   ],
+   "lu": -21
+  },
+  "iliveupthere": {
+   "try": [
+    "I live here! Since today!"
+   ]
+  },
+  "congrats": {
+   "try": [
+    "Congratulations.",
+    "Since today? [Congratulations.]",
+    "[Congratulations.] It's a nice building."
+   ]
   }
  }
 }

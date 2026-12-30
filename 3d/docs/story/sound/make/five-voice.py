@@ -12,7 +12,8 @@ def mp3(l): return f"{OUT2 if l.get('season')==2 else OUT}/{l['key']}.mp3"
 # who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
 WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
  booth='o5',malka='k5',bubby='y5',man='n6',driveway='w5',sheets='s5',getz='g6',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
- tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6')      # (tape: Fraidy, on an old tape in City Hall's windows)
+ tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',
+ kaminer='kam',adler='adl',marisol='wom',street='wom',woman='wom',six='guy',signman='guy',guy='guy',guy2='guyb',platz='plaa',peg='peg',winston='win',connie='con',gus='gus',fein='fei')      # season 2 (a second letter b: the reserve); woman and guy play many small parts      # (tape: Fraidy, on an old tape in City Hall's windows)
 TAKES=H+'/takes-five/say'
 def takes():      # fun-say.py looks for them in the working folder
     os.makedirs('takes/fun',exist_ok=True); f='takes/fun/fun.json'; N=json.load(open(f)) if os.path.exists(f) else {}; W=json.load(open(TAKES+'/words.json'))
@@ -59,6 +60,7 @@ def where(l):
     if l['key'] in LOBBY: return 'hall'
     # season 2, chapter 1
     if b in('h1.1',): return 'room'
+    if l['key']=='canhearyou': return 'next door'      # (through the floor)
     if l['key'] in('whatfloor','nicefloor','thatsnotyou'): return 'elevator'
     if l['key']=='echohello': return 'empty'
     if b in('h1.3','h1.5','h1.6'): return 'lobby'
@@ -111,7 +113,7 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='street': x=echo(x,.5,3000,.12,.03)
     elif w=='below': x=bp(x,180,4500); x=echo(x,.9,1700,.25,.06)      # (darker or wetter than this and nobody hears that it's "push")
     on=np.where(abs(x)>abs(x).max()*.004)[0]; x=x[:on[-1]+1]; b=min(len(x),int((.01 if cut else .03)*SR)); x[-b:]*=np.linspace(1,0,b); x=limit(x*10**((lu-loud(x))/20)); return limit(x*10**((lu-loud(x))/20))
-MEN=('zaidy','leibish','bathrobe','booth','man','getz','accordion','bunim','mendel','bagelman','radio','kaminer','winston','gus','six','signman')
+MEN=('zaidy','leibish','bathrobe','booth','man','getz','accordion','bunim','mendel','bagelman','radio','kaminer','winston','gus','six','signman','guy','guy2')
 def measure(D,J):      # what fun-say.py doesn't look at: does each sentence end as its punctuation says, are the names right → D/ends.json
     from importlib import import_module; E=import_module('five-end'); f=D+'/ends.json'; R=json.load(open(f)) if os.path.exists(f) else {}
     for n in json.load(open(D+'/heard.json')):
@@ -172,14 +174,15 @@ def pack(L):
     for js,n in ((JS,1),(JS2,2)):
         B=[l for l in A if l.get('season',1)==n]; tail=''
         if n==2 and not B: continue
-        if n==2: S={}; [S.setdefault(l['beat'][1:],[]).append(l['key']) for l in B]; tail='/** what is said in which scene */\nexport const SCENES = {\n'+''.join(f'    "{q}": {json.dumps(k)},\n' for q,k in S.items())+'};\n'+TAIL2
+        if n==2: S={}; [S.setdefault(l['beat'][1:],[]).append(l['key']) for l in B]; tail='/** what is said in which scene */\nexport const SCENES = {\n'+''.join(f'    "{q}": {json.dumps(k)},\n' for q,k in sorted(S.items(),key=lambda q:[int(z) for z in q[0].split('.')]))+'};\n'+TAIL2
         head=HEAD2 if n==2 else open(js).read().split('export')[0]; open(js,'w').write(head+'export const VOICES = {\n'+''.join(map(row,B))+'};\n'+tail); print('season',n,len(B),'recordings,',round(sum(os.path.getsize(mp3(l)) for l in B)/1024),'KB,',round(sum(R[l['key']]['secs'] for l in B)),'s')
 HEAD2="""// features/athome/voices.js — MADE BY docs/story/sound/make/five-voice.py, don't edit: which lines of season 2 have a recording (3d/assets/athome/voice/<key>.mp3). key: [what its words are remembered by (fivemin/spoken.js › mark), seconds]
 //     hear("1.3")      a scene begins: fetch what's said in it and in the next one. Nobody waits for it; talk.say() speaks by itself when the recording is there
 import * as voice from "../fivemin/voice.js";
 """
 TAIL2="""voice.more(VOICES, new URL("../../../assets/athome/voice/", import.meta.url).href);
-export function hear(n) { const L = Object.keys(SCENES), i = L.indexOf(n); return voice.lines(i < 0 ? [] : [...SCENES[n], ...(SCENES[L[i + 1]] || [])]); }
+const nr = n => { const [a, b] = n.split(".").map(Number); return a * 1000 + b; };
+export function hear(n) { const L = Object.keys(SCENES).sort((a, b) => nr(a) - nr(b)), now = L.filter(q => nr(q) <= nr(n)).pop(), next = L.find(q => nr(q) > nr(n)); return voice.lines([...(SCENES[now] || []), ...(SCENES[next] || [])]); }      // (a scene without a line keeps the one before it)
 """
 if __name__=='__main__':
     c=sys.argv[1]; ch=next((a for a in sys.argv[2:] if a in('1','2','3','4','5','6','h1','h2','h3','h4','h5','h6','h7')),''); opt=dict(a.split('=',1) for a in sys.argv[2:] if '=' in a); only=set(opt['only'].split(',')) if 'only' in opt else None
