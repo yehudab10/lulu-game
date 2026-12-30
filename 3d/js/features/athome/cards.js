@@ -1,0 +1,141 @@
+// features/athome/cards.js — 3.3 THE CARD ROOM (season 2, chapter 3, docs/next/home/up.md), in gray: storymode.html?storymode=1&athome=cards · &from=peg | table
+// A Tuesday, a warm loud room, a dozen people with plates. On the table a corner of a street, wood and ribbon and buttons (corner.js). She makes herself a peg (two dots), and then it's her turn: THREE SMALL PIECES SLIDE.
+// THE HANDS   point at something: Lulu's hand is there, and it comes along: the bus stop, a tick at every notch · the clock shop's awning, down, and it snaps shut · the eight buttons, pushed from one end, click click click. What isn't meant to be moved comes up a hand's breadth, wobbles, and goes back:
+//             the same move as at the big table in chapter 5 (board.md). Finger, or stick and one button. Nothing's held down, nothing's wrong, nothing's far enough from anything to count as winning.
+// WHAT STAYS  this.facts: herpeg, busat, shopat, rowat (o.know(name, value) is told each as soon as it's settled). Whoever does nothing: Connie takes Lulu's hand and pushes with it.
+// The room and everybody in it: fivemin/upstairs.js, without the middle of its table. She has never been told that any of this means anything, and neither has anybody else.
+import * as THREE from "three";
+import { makeSet } from "../../core/sets.js";
+import { gfx } from "../../core/quality.js";
+import { input, rumble } from "../../input.js";
+import { needUpstairs, upstairs, TOP } from "../fivemin/upstairs.js";
+import * as talk from "../fivemin/talk.js";
+import { Bag } from "../fivemin/guests.js";
+import { Scene, V3, PI, cl, lerp, soft, tau } from "./walkin.js";
+import { isWide } from "./still.js";
+import { Indoors } from "./indoors.js";
+import { Corner, Peg, HEAD, NOTCH, ROW, BTN, Z } from "./corner.js";
+import { Hand } from "./hand.js";
+import { tone, noise } from "./sound.js";
+export const need = () => needUpstairs("lulu");
+export const open = async (o = {}) => { await need(); return new Cards(o); };
+/** Seconds nobody touches anything: a dot falls off the brush by itself · Connie takes her hand (the first time; after that) */
+export const T = { dot: 8, helps: 20, again: 9 };
+/** Where the corner stands on the table, in the room (the room turns with nobody) */
+const AT = { wide: [0.02, 0.20, 0.42], up: [0.02, 0.16, 0.335] }, H0 = TOP + 0.004, PLATE = [0, H0, 0.60];
+const forks = n => { for (let i = 0; i < n; i++) { const w = Math.random() * 1.1; noise(0.02, 0.05 + Math.random() * 0.04, 3600 + Math.random() * 1800, w); tone(2300 + Math.random() * 1400, 0.05, "sine", 0.018, 0, w); } }, tick = () => { noise(0.012, 0.16, 2900); tone(1250, 0.025, "square", 0.022, 900); }, click = n => { noise(0.014, 0.22, 2300); tone(620 + n * 46, 0.05, "square", 0.045, 520 + n * 46); }, clocks = big => { for (let i = 0; i < (big ? 26 : 12); i++) { const f = [523, 659, 784, 988, 1175, 1319][i % 6] * (1 + (i % 5) * 0.011); tone(f, 0.5, "triangle", 0.035, 0, Math.random() * 1.2); } };
+
+export class Cards extends Scene {
+    constructor(o) {
+        super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }); this.own = x => { s.own(x); return x; }; s.keyLevel = 0.6; this.facts = {}; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.step_ = ""; this.quiet = 0; this.helped = 0; this.spin = 0; this.hx = null; this.hk = 0;
+        this.builds(isWide()); this.hand_ = new Hand({ size: 0.56, sleeve: 0.9 }); this.hand_.grip = { g: 0.22, ix: 0.10, th: 0.5 }; this.hand_.g.visible = false; s.add(this.hand_.g); this.shots(); this.use(s, null); this.finger(); this.go(() => this.plays(o.from || ""));
+    }
+    /** the room as it's needed for this format. (Turning the phone in the middle: the room stays the one it began with, only the lens moves) */
+    builds(wide) {
+        const own = this.own, u = this.u = upstairs({ wide, low: !gfx.T.shadows, lulu: true, middle: false }); this.lies = wide; this.room.add(u.obj); u.lights(this.room); for (const n of ["over", "puts"]) u.skip(n); for (const m of [u.K.obj, u.napkin, u.hers.glass, u.hers.spoon, ...u.small]) if (m) { m.visible = false; m.layers.disable(0); m.traverse(q => q.layers.disable(0)); } u.update(1 / 30); for (const n in u.who) { const p = u.who[n].p, was = p.update; p.update = (dt, q = {}) => was.call(p, dt, { ...q, talk: talk.speaking() === n }); }
+        const [x, z, half] = wide ? AT.wide : AT.up, C = this.C = new Corner(own, half), cloth = new THREE.Mesh(own(new THREE.CylinderGeometry(half * 1.28, half * 1.28, 0.004, 48)), own(new THREE.MeshStandardMaterial({ color: "#4F7A55", roughness: 1 }))); cloth.position.set(x, TOP + 0.001, z - 0.04); cloth.receiveShadow = true; C.g.position.set(x, H0, z); this.room.add(cloth); this.room.add(C.g); this.O = [x, z];
+        // cups that stand in front, a crumb plate, the jar of paint; and the saucer with her peg on it
+        { const b = new Bag(); for (const [a, c, col] of wide ? [[-0.36, 0.56, "#e8a0a0"], [0.40, 0.52, "#8cc0b0"]] : [[-0.27, 0.47, "#e8a0a0"], [0.29, 0.45, "#8cc0b0"]]) b.cyl(0.036, 0.030, 0.062, col, a, H0 + 0.031, c, 0, 0, 0, 18).cyl(0.031, 0.031, 0.002, "#5A3420", a, H0 + 0.0615, c, 0, 0, 0, 16).cyl(0.058, 0.044, 0.008, "#f0e6d0", a, H0 + 0.004, c, 0, 0, 0, 20); const m = b.done("Cups"); own(m.geometry); this.room.add(m); }
+        const P = this.pegs = new THREE.Group(); { const b = new Bag(); b.cyl(0.074, 0.052, 0.010, "#f0e6d0", 0, 0.005, 0, 0, 0, 0, 28).cyl(0.052, 0.052, 0.001, "#d9caa8", 0, 0.0105, 0, 0, 0, 0, 24); const m = b.done("Saucer"); own(m.geometry); P.add(m); this.peg = new Peg(own); this.peg.g.position.set(0, 0.012, 0); P.add(this.peg.g); } P.position.set(...PLATE); P.visible = false; this.room.add(P);
+        { const b = new Bag(); b.rod([0, 0, 0], [0.05, 0.10, 0.05], 0.0032, "#B5483C", 8).ball(0.0024, 0.0052, 0.0024, "#1E1713", 0, -0.002, 0, 8).cyl(0.0036, 0.0036, 0.014, "#C9CED2", 0.0045, 0.009, 0.0045, 0.42, 0, -0.42, 10); const m = this.brush = b.done("Brush"); own(m.geometry); m.visible = false; this.room.add(m); } this.bu = 0; this.bv = 0.1;
+    }
+    // ── the pictures ──
+    shots() {
+        const u = this.u, one = c => [...c.at, ...c.to, c.fov], both = n => { const q = () => one(n === "room" ? u.cam : u.cams[n]); return { up: q, wide: q }; }, asp = () => innerWidth / innerHeight, fit = (w, d) => 2 * Math.atan(w / 2 / d / asp()) * 180 / PI;
+        this.SHOTS = { room: both("room"), gus: both("gus"), pegs: both("peg") };
+        // her, among them: she's still standing
+        { const q = () => { const h = u.who.lulu.obj.position, w = isWide(); return [h.x - 0.60, 1.55, h.z - (w ? 2.0 : 2.15), h.x + (w ? 0.12 : 0), w ? 1.34 : 1.40, h.z, w ? 34 : 46]; }; this.SHOTS.her = { up: q, wide: q }; }
+        // the peg: as big as a person. (Its head is where one points)
+        this.SHOTS.dots = { up: [0, TOP + 0.150, 1.03, 0, TOP + 0.088, 0.60, 22], wide: [0, TOP + 0.150, 1.03, 0, TOP + 0.092, 0.60, 17] };
+        // the table: low, over the cups, a little above her own eyes
+        const board = () => { const [x, z] = this.O, w = isWide(), h = this.C.half * 2 + (w ? 0.10 : 0.05), e = w ? [x + 0.02, TOP + 0.46, z + 0.82] : [x + 0.02, TOP + 0.66, z + 1.02], t = [x, TOP + (w ? 0.085 : 0.235), z - 0.02], d = Math.hypot(e[1] - t[1], e[2] - t[2]) - 0.05; return [...e, ...t, Math.min(62, Math.max(26, fit(h, d)))]; }; this.SHOTS.table = { up: board, wide: board };
+    }
+    // ── a finger ──
+    finger() {
+        const el = document.getElementById("scene"); let id = null; const down = e => { if (id != null || this.gone || (e.target !== el && !(e.target.closest && e.target.closest(".prompt")))) return; id = e.pointerId; this.idle = 0; this.down_(e.clientX, e.clientY); }, move = e => { if (id !== e.pointerId) return; this.idle = 0; this.move_(e.clientX, e.clientY); }, up = e => { if (id !== e.pointerId) return; id = null; this.up_(); }, L = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]];
+        for (const [n, f] of L) window.addEventListener(n, f); this.unhand = () => { for (const [n, f] of L) window.removeEventListener(n, f); };
+    }
+    /** a point of the screen → of the corner's own plane, a little over the street */
+    on_(x, y, h = 0.012) { const R = this.ray(x, y), t = (H0 + h - R.origin.y) / R.direction.y; return [R.origin.x + R.direction.x * t - this.O[0], R.origin.z + R.direction.z * t - this.O[1]]; }
+    down_(x, y) {
+        if (this.step_ === "dots") return void this.paints(x, y); if (!this.plays_ || this.helping) return; const [a] = this.on_(x, y), C = this.C, s = this.step_, far = (u, h, v) => { const q = this.px(C.g.localToWorld(new V3(u, h, v))); return Math.hypot(q[0] - x, q[1] - y); };          // (everything's measured on the screen: a thumb is as wide as a house here)
+        const may = { flag: s === "flag" || this.facts.busat != null, awn: s === "awn" || this.facts.shopat != null, row: s === "row" || this.facts.rowat != null }, F = this.P = { x, y, x0: x, y0: y, a, moved: 0 }, L = []; for (const T of C.things) { const k = T.id === "flag" ? "flag" : T === C.shop ? "awn" : T.id.startsWith("button") ? "row" : "", i = k === "row" ? +T.id[6] : 0; let d = k === "flag" ? Math.min(far(C.flag, 0.03, Z.far), far(C.flag + 0.02, 0.085, Z.far)) : k === "row" ? far(C.row[i], 0.01, Z.near - 0.018) : k === "awn" ? Math.min(far(T.x, 0.055, T.z + 0.05), far(T.x, 0.03, T.z + 0.05)) : far(T.x, T.r > 0.04 ? 0.06 : 0.02, T.z); if (k === s) d -= 14; L.push([d, k, T, i]); }
+        L.sort((p, q) => p[0] - q[0]); const [d, k, K, i] = L[0]; if (d < 44) { if (k && may[k]) { F.on = k; F.i = i; F.off = k === "row" ? C.row[i] - a : C.flag - a; } else F.thing = K; }
+        if (F.on) { this.touches(F.on, F.i); } else if (F.thing) { C.lift(K, 1); F.up = K; this.touches("thing", 0, K); tone(420, 0.06, "sine", 0.05, 520); }
+    }
+    move_(x, y) {
+        const F = this.P; if (this.step_ === "dots") { this.aims(x, y); return; } if (!F || !this.plays_) return; const [a] = this.on_(x, y); F.moved = Math.max(F.moved, Math.hypot(x - F.x0, y - F.y0)); F.x = x; F.y = y; if (F.on === "flag") this.slides(a + F.off); else if (F.on === "row") this.pushes(F.i, a + F.off); else if (F.on === "awn" && F.moved > 5) { const k = cl((y - F.y0) / 62); if (this.C.awn < 1) { this.C.shut(Math.max(this.C.awn, k)); if (k > 0.72) this.snaps(); } }
+    }
+    up_() { const F = this.P; this.P = null; if (!F) return; if (F.up) this.C.lift(F.up, 0); if (F.on === "awn" && F.moved <= 8) this.snaps(); if (F.on === "row" && F.moved <= 8) this.nudges(F.i); this.still_ = 0; }
+    // ── what the pieces do, whoever's hand it is ──
+    slides(x) { const n = this.C.slide(x); if (n) { tick(); rumble(0.15, 0.1, 20); this.slid = true; } this.touches("flag"); }
+    snaps() { const C = this.C; if (C.awn >= 1) { C.awn = 0.0; tone(500, 0.05, "sine", 0.05, 700); this.still_ = 0; return; } C.shut(1); noise(0.05, 0.34, 1500); tone(260, 0.09, "square", 0.08, 120); rumble(0.5, 0.4, 70); this.touches("awn"); this.jolt = 1; }
+    pushes(i, x) { const R = this.C.row, d = cl(x - R[i], -0.045, 0.045), n = this.C.push(i, R[i] + d); if (n) { this.clicked = (this.clicked || 0) + n; for (let k = 0; k < n; k++) setTimeout(() => { if (!this.gone) click(this.C.closed()); }, k * 40); rumble(0.3, 0.25, 30); } this.pushed = true; this.touches("row", i); }
+    /** one tap on a button, or one press: it runs up to its neighbour, on the side where there are more of them */
+    nudges(i = 0) { const R = this.C.row, r = i < ROW / 2; let j = i; if (r) { while (j < ROW - 1 && R[j + 1] - R[j] < BTN + 0.0006) j++; if (j < ROW - 1) this.run = { i, x: R[i] + R[j + 1] - R[j] - BTN + 0.0004 }; } else { while (j > 0 && R[j] - R[j - 1] < BTN + 0.0006) j--; if (j > 0) this.run = { i, x: R[i] - (R[j] - R[j - 1] - BTN) - 0.0004 }; } }
+    /** her hand goes there */
+    touches(what, i = 0, T = null) { this.on__ = [what, i, T]; this.hold_ = 0.9; }
+
+    // ── two dots ──
+    aims(x, y) { const [u, v] = this.face(x, y); this.bu = u; this.bv = v; }
+    /** a point of the screen → on her peg's head, -1 … 1. (A finger beside it still means it) */
+    face(x, y) { const c = new V3(0, 0.098, 0), g = this.peg.g.localToWorld(c), p = this.px(g), e = this.px(g.clone().add(new V3(HEAD, 0, 0))), r = Math.abs(e[0] - p[0]); return [cl((x - p[0]) / r, -1, 1), cl((p[1] - y) / r, -1, 1)]; }
+    paints(x, y) { this.aims(x, y); this.dabs(this.bu, this.bv); }
+    dabs(u, v) { if (this.peg.dots.length > 1 || this.dabbing > 0) return; this.dabbing = 0.35; this.bu = u; this.bv = v; this.peg.dot(u, v); this.quiet = 0; tone(300, 0.07, "sine", 0.10, 190); noise(0.03, 0.05, 700); }
+
+    // ── what happens ──
+    fact(k, v) { this.facts[k] = v; if (this.o.know) this.o.know(k, v); }
+    async plays(from) {
+        const u = this.u, w = u.who; if (from !== "table") {
+            if (from !== "peg") { this.cut("room"); await this.wait(1.0); w.lulu.look = "peg"; u.eyes(w.lulu); await this.say("gusislosing"); this.cut("gus"); await this.say("gusearly"); this.cut("her"); w.lulu.look = null; u.eyes(w.lulu); await this.say("whatdoido"); this.cut("room"); await this.say("movesomething"); }
+            // a peg, a brush, a jar of paint: everybody makes their own
+            this.pegs.visible = true; w.lulu.obj.visible = false; this.cut("dots"); await this.wait(0.5); this.step_ = "dots"; this.brush.visible = true; this.quiet = 0; await this.when(() => this.peg.dots.length > 1, 1e6); this.step_ = ""; this.fact("herpeg", this.peg.dots.map(d => [...d])); await this.wait(0.9); this.brush.visible = false; tone(660, 0.1, "sine", 0.05, 880); await this.wait(0.7); this.leaves_ = 0.001; await this.wait(0.7); this.pegs.visible = false;
+        } for (const n of ["chair", "sits"]) u.skip(n);
+        w.lulu.obj.visible = false; this.cut("table"); await this.wait(0.4); if (from !== "table") await this.say("yourturn3"); await this.say("ifthebus");
+        // the bus stop
+        await this.turn("flag", () => this.slid); this.fact("busat", +this.C.flag.toFixed(3)); u.start("chord"); forks(22); for (const f of [262, 330, 392, 523]) tone(f, 0.9, "triangle", 0.09, 0, 0.6); this.cheer(0.9); if (isWide()) { await this.wait(0.35); this.shows_(true); await this.wait(1.6); this.shows_(false); } else await this.wait(1.7); clocks(false); this.jolt = 0.6; await this.wait(1.5);
+        // the clock shop
+        await this.turn("awn", () => this.C.awn >= 1, 0.7); this.fact("shopat", +this.C.awn.toFixed(2)); this.cheer(0.5); u.start("ladle"); await this.wait(1.3);
+        // the buttons
+        await this.turn("row", () => this.C.closed() >= ROW - 1, 0.9); this.fact("rowat", this.C.row.map(v => +v.toFixed(3))); this.cheer(1); await this.wait(1.0); this.plays_ = false; this.step_ = "";
+        await this.say("didiwin"); await this.say("onlytuesday"); w.lulu.obj.visible = true; this.hand_.g.visible = false; this.cut("gus"); await this.say("justthecorner"); await this.wait(0.8); this.end();
+    }
+    /** one piece: till it's where the player leaves it, and nobody touches it for a moment. Nobody comes: Connie takes her hand */
+    async turn(what, ok, calm = 1.0) {
+        this.step_ = what; this.plays_ = true; this.quiet = 0; this.still_ = 0; this.helped = 0; const steps = { flag: () => this.C.green, awn: () => 0, row: () => 0 }; void steps; this.touches(what); this.hold_ = 0.6;
+        for (;;) { await this.when(() => (ok() && !this.P && !this.run && this.still_ > calm) || this.agree || this.quiet > (this.helped ? T.again : T.helps), 1e6); if (this.agree) { this.agree = false; break; } if (ok() && this.still_ > calm && !this.P) break; await this.helps(what); this.helped++; this.quiet = 0; if (ok()) break; } this.step_ = "";
+    }
+    /** Connie's hand on hers. */
+    async helps(what) {
+        this.helping = true; const C = this.C; if (what === "flag") { const a = C.flag; await this.Z.over(1.5, k => this.slides(lerp(a, C.green, soft(k)))); } else if (what === "awn") { this.touches("awn"); await this.wait(0.5); await this.Z.over(0.35, k => C.shut(k * 0.7)); this.snaps(); } else { const a = C.row[0], b = C.S - BTN / 2 - (ROW - 1) * BTN; await this.Z.over(1.7, k => { this.touches("row", 0); this.pushes(0, lerp(a, Math.min(b, a + 0.30), soft(k))); }); } this.helping = false; await this.wait(0.4);
+    }
+    /** lying down one only sees hands and bowls behind the table: so once the whole room */
+    shows_(on) { this.u.who.lulu.obj.visible = on; this.cut(on ? "room" : "table"); }
+    cheer(k) { this.jolt = Math.max(this.jolt || 0, k * 0.5); for (const n of ["tree1", "tree2", "winston", "gus", "curls", "mother"]) { const w = this.u.who[n]; if (w) { const l = w.look; w.look = new V3(this.O[0], TOP + 0.03, this.O[1]); this.u.eyes(w); this.Z.wait(2.8).then(() => { if (!this.gone) { w.look = l; this.u.eyes(w); } }); w.p.feel(n === "winston" ? "amused" : { smile: 1, glad: 0.7, open: 0.25, browL: 0.7, browR: 0.7 }); this.Z.wait(2.4).then(() => { if (!this.gone) w.p.feel(n === "gus" ? "content" : { smile: 0.5, squint: 0.1, browL: 0.4, browR: 0.4 }); }); } } }
+    end() { this.done = true; if (this.o.then) this.o.then(this); }
+
+    // ── stick and one button ──
+    steers(dt) {
+        const x = input.moveX || 0, y = -(input.moveY || 0), l = Math.hypot(x, y), N = this.nav || (this.nav = { t: 0, on: false }); if (this.step_ === "dots") { if (l > 0.2) { this.quiet = 0; this.bu = cl(this.bu + x * dt * 1.5, -0.86, 0.86); this.bv = cl(this.bv + y * dt * 1.5, -0.86, 0.86); } return; } if (!this.plays_ || this.helping) return; if (l < 0.35) { N.on = false; return; } this.quiet = 0; this.still_ = 0; const s = this.step_;
+        if (s === "awn") { if (y < -0.5 && this.C.awn < 1 && !N.on) this.snaps(); N.on = true; return; } if (Math.abs(x) < 0.35) return; if (s === "flag") { if (!N.on || (N.t -= dt) <= 0) { N.t = N.on ? 0.075 : 0.28; this.slides(this.C.flag + Math.sign(x) * NOTCH); } N.on = true; } else if (s === "row") { N.on = true; const i = x > 0 ? 0 : ROW - 1; this.pushes(i, this.C.row[i] + x * dt * 0.34); }
+    }
+    presses() { if (this.step_ === "dots") return this.dabs(this.bu, this.bv); if (!this.plays_ || this.helping) return; this.quiet = 0; if (this.step_ === "flag") this.agree = true; else if (this.step_ === "awn") { if (this.C.awn < 1) this.snaps(); } else if (this.step_ === "row") this.nudges(0); this.still_ = 0; }
+
+    every(dt, use) {
+        this.quiet += dt; if (this.idle === 0) this.quiet = 0; this.still_ = (this.P ? 0 : (this.still_ || 0) + dt); if (use) this.presses(); this.steers(dt); this.dabbing = Math.max(0, (this.dabbing || 0) - dt);
+        if (this.step_ === "dots" && this.quiet > T.dot) { const n = this.peg.dots.length; this.dabs(n ? 0.34 : -0.34, n ? 0.12 : 0.08); }
+        if (this.run) { const R = this.run, x = this.C.row[R.i], d = R.x - x; this.pushes(R.i, x + Math.sign(d) * Math.min(Math.abs(d), dt * 0.42)); this.still_ = 0; if (Math.abs(R.x - this.C.row[R.i]) < 1e-4 || Math.abs(d) < 1e-4) this.run = null; }
+        this.C.update(dt); this.u.update(dt); this.jolt = Math.max(0, (this.jolt || 0) - dt * 2); this.C.g.position.y = H0 + 0.0022 * this.jolt * Math.abs(Math.sin(this.t * 38)); if (this.leaves_) { this.leaves_ += dt; this.pegs.position.x = PLATE[0] + 0.9 * soft(cl(this.leaves_ / 0.7)); this.pegs.position.y = PLATE[1] + 0.10 * soft(cl(this.leaves_ / 0.7)); }
+        const S = this.SHOTS.table; if (this.shot === "table") { const q = S.up(), f = Math.tan(q[6] * PI / 360), d = Math.hypot(q[1] - q[4], q[2] - q[5]); this.pxm = innerHeight / 2 / f / d; }
+        if (this.brush.visible) { const g = this.peg.g.localToWorld(new V3(this.bu * HEAD, 0.098 + this.bv * HEAD, Math.sqrt(Math.max(0.05, 1 - this.bu ** 2 - this.bv ** 2)) * HEAD)); this.brush.position.lerp(g.add(new V3(0, 0.004, this.dabbing > 0.2 ? 0.001 : 0.012)), this.bset ? tau(dt, 22) : 1); this.bset = true; }
+    }
+    /** Lulu's hand: in from below, its fingers on whatever she's moving. When she isn't, it lies back at the edge of the table */
+    late(dt) {
+        const on = this.shot === "table" && this.plays_; this.hold_ = (this.P || this.run || this.helping ? 0.9 : (this.hold_ || 0) - dt); this.hk += ((on ? 1 : 0) - this.hk) * tau(dt, 7); this.hand_.g.visible = this.hk > 0.03 && this.shot === "table"; if (!this.hand_.g.visible) return; const C = this.C, [x, z] = this.O, [w, i, T] = this.on__ || ["flag", 0, null], r = this.hold_ > 0; let p;
+        if (w === "flag") p = new V3(C.shown - 0.012, 0.060, Z.far + 0.008); else if (w === "awn") p = new V3(C.shop.x, 0.070 - 0.030 * C.awn, C.shop.z + 0.084); else if (w === "row") p = new V3(C.row[i] - (i < ROW / 2 ? 0.012 : -0.012), 0.026, Z.near - 0.006); else p = new V3(T.x, T.m.position.y + 0.03, T.z + 0.02); if (!r) p.set(p.x * 0.7 + 0.03, 0.05, 0.215); p.x += x; p.y += H0; p.z += z + (1 - soft(this.hk)) * 0.4;
+        // (from where she sits: her arm comes from the front, a little from the right. Pushing the buttons it stays right behind her hand, or her sleeve would lie on top of them)
+        const to = r && w === "row" ? 0.10 : cl(0.42 - (p.x - x) * 0.55, 0.12, 0.62), k = this.hs = lerp(this.hs == null ? to : this.hs, to, tau(dt, 7)); if (!this.hx) this.hx = p.clone(); this.hx.lerp(p, tau(dt, r ? 26 : 5)); const f = new V3(-k * 1.25, -0.36, -0.70).normalize(), palm = new V3(-0.24 * k, -0.94, 0.24); palm.addScaledVector(f, -palm.dot(f)).normalize(); this.hand_.put(this.hx, f, palm, new V3(k, 0.14, 0.86).normalize(), new V3(k * 0.8, 0.10, 0.90).normalize(), dt);
+    }
+    away() { this.unhand(); this.hand_.free(); this.u.dispose(); this.room.dispose(); }
+}
+for (const k of ["px", "ray"]) Cards.prototype[k] = Indoors.prototype[k];
