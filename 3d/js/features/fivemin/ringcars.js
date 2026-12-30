@@ -127,7 +127,7 @@ export function ringFolk(S, low) {
             if (k === "comes" && K.t > 1.1) { K.phase = "here"; K.t = 0; } if (k === "here") { T.position.y += 0.012 * Math.sin(K.t * 5); I.position.y += 0.012 * Math.sin(K.t * 5); }
             if (k === "takes") { const u = ease(K.t / 0.5); at(me, 0.36, 1.30, 0.34, _a); I.position.lerp(_a, u); I.position.y += 0.22 * Math.sin(u * PI); K.at = I.position.clone(); if (K.t > 0.55) { K.phase = "away"; K.t = 0; K.ate = true; } }
             // (off it goes, with a flick, to the window behind)
-            if (K.phase === "away") { const w = L[WHOSE.getz + 1], u = cl(K.t / 0.95); at(w, -1.0, 1.22, 0.35, _a); if (K.from) { T.position.lerpVectors(K.from, _a, u); T.position.y += 0.75 * Math.sin(u * PI); T.rotation.set(0, me.h + u * 1.3, 0); } if (K.ate) { at(me, 0.36, 1.30, 0.34, I.position); I.scale.setScalar(Math.max(0.01, 1 - K.t * 2.6)); } else { I.position.copy(T.position); I.visible = true; } if (u >= 1) { T.visible = I.visible = false; K.phase = "gone"; K.t = 0; } }
+            if (K.phase === "away") { const w = L[WHOSE.getz + 1], u = cl(K.t / 0.95); at(w, -1.0, 1.22, 0.35, _a); if (K.from) { T.position.lerpVectors(K.from, _a, u); T.position.y += 0.75 * Math.sin(u * PI); T.rotation.set(0, me.h + u * 1.3, 0); } if (K.ate) { at(me, 0.36, 1.30, 0.34, I.position); I.scale.setScalar(Math.max(0.01, 1 - K.t * 2.6)); } else { I.position.copy(T.position); I.visible = true; } if (u >= 1) { T.visible = I.visible = false; K.phase = "gone"; K.t = 0; F.lands = true; } }
             if (K.phase === "gone" && K.t > 0.5 && !K.again) { K.again = true; getz.pose("stand", 0.5); getz.feel("glad"); }
         },
         pass() { if (K.phase === "here") { K.phase = "away"; K.t = 0; K.ate = false; } },
