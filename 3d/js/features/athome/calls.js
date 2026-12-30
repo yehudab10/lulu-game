@@ -13,8 +13,8 @@ export const WHO = {
 export const PAIRS = [["tree", "fire"], ["parrot", "morris"], ["lasagna", "permits"], ["hic", "bang"], ["snore", "rooster"], ["baby", "hum"], ["dog", "whistle"], ["drip", "wrench"], ["five", "two"], ["sing", "clap"], ["knock", "creak"], ["kettle", "cups"], ["bee", "flower"]];
 export const partner = id => { const p = PAIRS.find(q => q.includes(id)); return p ? p[p[0] === id ? 1 : 0] : null; };
 export const HOLES = 40, OFFICE = { permits: 36, taxes: 37, complaints: 38, parking: 39 };
-/** fein: nobody has touched anything for so long, the first time and after that · last: after so many seconds nobody new calls, only whoever somebody is waiting for · stuck: for so long no two have met, whatever the player does: she helps with one */
-export const T = { polite: 2.1, fein: 7.5, again: 5.0, last: 80, stuck: 17, breath: 1.1 };
+/** fein: nobody has touched anything for so long, the first time and after that · last: after so many seconds nobody new calls, only whoever somebody is waiting for · stuck: for so long no two have met, whatever the player does: she helps with one · soon: the same, once nobody new calls */
+export const T = { polite: 2.1, fein: 7.5, again: 5.0, last: 80, stuck: 17, soon: 4.5, breath: 1.1 };
 /** They come in this order, three at a time, as soon as only so many are left who are still calling */
 const COME = ["parrot", "lasagna", "morris", "permits", "hic", "snore", "bang", "dog", "rooster", "five", "baby", "whistle", "two", "drip", "hum", "sing", "wrench", "clap", "knock", "kettle", "creak", "bee", "cups", "flower"];
 /** Where a hole is, in steps of one: six across and six down, the four offices under them; lying down twelve across and three down, the offices under them. (0, 0): the upper left one */
@@ -80,7 +80,7 @@ export class Board {
         }
         if (this.over() && this.ending == null && this.met) this.ending = T.breath;
         // (she can't watch it any longer: she plugs in two who belong together, the one in somebody's hand first)
-        if (this.t - this.last > T.stuck && this.idle < T.fein) this.both();
+        if (this.t - this.last > (this.t > T.last ? T.soon : T.stuck) && this.idle < T.fein) this.both();
         if (this.idle > (this.feined ? T.again : T.fein) && this.fein() >= 0) { this.feined = true; this.idle = this.open >= 0 ? T.again - 1.0 : 0; }
     }
 }

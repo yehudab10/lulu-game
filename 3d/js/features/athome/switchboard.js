@@ -35,7 +35,7 @@ export class Switchboard extends Scene {
     }
     // ── the picture: the board as big as it fits, under the strip where they talk ──
     /** → [pixels in one meter, the pixel its upper edge is at] */
-    fits() { const W = innerWidth, H = innerHeight, S = this.S_; if (isWide()) { const s = Math.min(W / (S.w + 0.07), (H - 100) / (S.h + 0.03)); return [s, Math.max(80, (H - S.h * s) / 2 + 24)]; } const s = Math.min(W / (S.w + 0.035), (H - 175) / S.h), top = Math.max(142, Math.min(H * 0.26, H - S.h * s - 90)); return [s, top]; }
+    fits() { const W = innerWidth, H = innerHeight, S = this.S_; if (isWide()) { const s = Math.min(W / (S.w + 0.07), (H - 100) / (S.h + 0.03)); return [s, Math.max(80, (H - S.h * s) / 2 + 24)]; } const s = Math.min(W / (S.w + 0.035), (H - 200) / S.h), top = Math.max(168, Math.min(H * 0.26, H - S.h * s - 90)); return [s, top]; }
     shots() { const f = () => { const [s, top] = this.fits(), y = (top - innerHeight / 2) / s; return [0, y, D, 0, y, 0, 2 * Math.atan(innerHeight / s / 2 / D) * 180 / PI]; }; this.SHOTS = { board: { up: f, wide: f } }; }
     /** her elbow, gray: a sleeve that comes in from the side */
     elbow() { const k = new Kit(); k.cyl(0.045, 0.058, 0.42, "#00897B", 0.17, -0.13, 0.02, { rz: 0.92 }, 16); k.ball(0.050, "#00897B", 0, 0, 0.02, {}, 16); k.cyl(0.042, 0.050, 0.40, "#00897B", 0.19, 0.10, 0.06, { rz: -1.05 }, 16); this.arm = k.build("Elbow", { shadow: true }); this.arm.traverse(q => { if (q.geometry) this.own(q.geometry); }); this.arm.visible = false; this.room.add(this.arm); }
@@ -85,8 +85,10 @@ export class Switchboard extends Scene {
         const s0 = first ? 0.8 : 0.15; at(s0, () => { SND.sounds(p, 1.12, 0.7); this.look[e.a].pop = 0.8; c.lump = { t: 0, from: 0 }; }); at(s0 + 0.85, () => { SND.sounds(q, 1.16, 0.7); this.look[e.b].pop = 0.8; c.lump = { t: 0, from: 1 }; });
         if (e.office === "complaints") this.swing = 1; if (e.office === "parking") this.waves(OFFICE.parking, "hush"); if (e.office === "taxes") at(0.2, () => this.waves(OFFICE.taxes, "hush"));
     }
+    /** a cord whose plugs have come out: it falls down onto the desk */
+    flies(c) { this.cord.splice(this.cord.indexOf(c), 1); const A = this.S_.at(c.a), Z = c.open ? [c.lx, c.ly] : this.S_.at(c.b); this.flying.push({ col: c.col, t: 0, p: [[...A], [...Z]], v: [[(Math.random() - 0.5) * 0.7, 0.5 + Math.random() * 0.3], [(Math.random() - 0.5) * 0.7, 0.6 + Math.random() * 0.3]] }); }
     pulls(e) {
-        const c = this.cord.find(q => !q.gold && !q.open && q.a === e.a && q.b === e.b); if (c) { this.cord.splice(this.cord.indexOf(c), 1); const A = this.S_.at(c.a), Z = this.S_.at(c.b); this.flying.push({ col: c.col, t: 0, p: [[...A], [...Z]], v: [[(Math.random() - 0.5) * 0.7, 0.5 + Math.random() * 0.3], [(Math.random() - 0.5) * 0.7, 0.6 + Math.random() * 0.3]] }); } SND.pop(); rumble(0.25, 0.2, 60);
+        const c = this.cord.find(q => !q.gold && !q.open && q.a === e.a && q.b === e.b); if (c) this.flies(c); SND.pop(); rumble(0.25, 0.2, 60);
         for (const [i, k] of e.got) { this.look[i].pop = 1.3; const G = { jump: "hop", wake: "hop", howl: "howl", sleep: "hush", hic: "hop", crack: "howl", sneeze: "hop", wail: "howl", knock: "hop", stamp: "hop" }[k]; if (G) this.waves(i, G); const f = FALLS[k], [x, y] = this.S_.lampAt(i); for (let j = 0; j < (f ? 14 : 0); j++) this.fx.emit(x + (Math.random() - 0.5) * 0.05, y, 0.03, (Math.random() - 0.5) * 0.3, 0.12 + Math.random() * 0.2, 0.05, f[3] * (0.7 + Math.random() * 0.6), 1.1, f[0], f[2] < 0 ? 0.7 : -0.1); }
     }
     /** something goes over the whole board, from here */
@@ -97,7 +99,7 @@ export class Switchboard extends Scene {
     }
     /** The last one's in. A breath; then all that's left on the desk goes in by itself, faster and faster; forty gold lamps, and nothing blinks */
     async ends() {
-        this.finale = "hush"; this.ring_(false); talk.hush(); await this.wait(0.55); const L = this.B.holes.filter(h => h.lamp !== "gold").map(h => h.i), n = L.length / 2; for (let k = 0; k < n; k++) { const a = L.shift(), b = L.splice(Math.floor((k * 7 + 5) % L.length), 1)[0]; this.out_(a); const c = this.joins(a, b); c.gold = c.self = true; this.look[a].gold = this.look[b].gold = 0.001; this.look[a].pop = this.look[b].pop = 1.4; for (const i of [a, b]) this.B.holes[i].lamp = "gold"; tone(262 * 2 ** (k * 1.5 / 12), 0.25, "triangle", 0.08); rumble(0.2, 0.2, 30); await this.wait(lerp(0.34, 0.07, k / Math.max(1, n - 1))); }
+        this.finale = "hush"; this.ring_(false); talk.hush(); for (const c of this.cord.filter(q => !q.gold)) this.flies(c); await this.wait(0.55); const L = this.B.holes.filter(h => h.lamp !== "gold").map(h => h.i), n = L.length / 2; for (let k = 0; k < n; k++) { const a = L.shift(), b = L.splice(Math.floor((k * 7 + 5) % L.length), 1)[0]; this.out_(a); const c = this.joins(a, b); c.gold = c.self = true; this.look[a].gold = this.look[b].gold = 0.001; this.look[a].pop = this.look[b].pop = 1.4; for (const i of [a, b]) this.B.holes[i].lamp = "gold"; tone(262 * 2 ** (k * 1.5 / 12), 0.25, "triangle", 0.08); rumble(0.2, 0.2, 30); await this.wait(lerp(0.34, 0.07, k / Math.max(1, n - 1))); }
         await this.wait(0.12); this.finale = "gold"; SND.chord(); this.glow = 1; rumble(0.6, 0.4, 500); await this.wait(2.6); await this.say("itstopped"); await this.wait(1.2);
     }
     ring_(on) { this.S_.ring.visible = on; }
