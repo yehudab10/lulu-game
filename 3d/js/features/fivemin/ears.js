@@ -7,6 +7,7 @@ let cur = null, ring = null, lot = null;
 export const fetchHome = (place = "home") => { if (place === "ring") BAND.load(); else X.load(place); };      // ("block": 2.4, "second": 2.5 on top of "home"; "puddle": 2.3, "park": 2.6, "bench" and "late" on top of "park": 3; "drive": 3.2 to 3.6, on top of "park"; "ring": the band, band.js; "lobby": 4.3 and 4.6; "up": 4.1, 4.2 and 4.7; "nightkitchen": 4.8; "couch": 4.9; "windows": 4.4 and 4.5)
 /** A place begins: "dish" "room" "stairs" "street" "garage" "kitchen" "block"; "puddle" "old" "dry" (2.3: update({ t, k: how fast 0…1, wet: water under the wheels 0…1 })); "parkway" (2.6: update({ t, v, row, still }); with rain: 1 it's the night of chapter 3). "lobby" (4.3 and 4.6: update({ t, dark })); "up" (4.1, 4.2, 4.7: update({ t, v, near })); "nightkitchen" (4.8: update({ t, hall })); "couch" (4.9); "windows" (4.4 and 4.5: update({ t, near, pan, open, on })). Same words as the storm's sound: update(S) every frame, thunder(v, late), stop(). */
 export function ears(place) {
+    if (place === "couch" && cur) cur.stop(0.05);      // (4.9 stands in the house of 2.2, and that brings its own storm: rain on every pane, thunder, a loud clock. That was another night)
     const E = ["puddle", "old", "dry"].includes(place) ? X.puddle() : place === "parkway" || place === "drive" ? X.parkway() : place === "windows" ? X.windows() : place === "lobby" ? X.lobby() : place === "up" ? X.uptown() : place === "nightkitchen" ? X.nightkitchen() : place === "couch" ? X.couch() : X.home(); let t = null; E.at(place); if (place === "garage") E.umbrella(true); cur = E; ring = null;
     return { at: p => E.at(p), update(S) { const dt = t == null ? 0 : Math.max(0, S.t - t); t = S.t; E.update(dt, S); }, thunder(v = 0.5, late = 0) { E.thunder(late, Math.min(1, 0.4 + v)); }, stop() { E.stop(); if (cur === E) cur = null; } };
 }
@@ -52,6 +53,7 @@ const IS = {
     "up.door": ["door-opens", (E, open, pan) => (open === undefined ? E.carDoor() : E.door(open, pan))], "up.bubbe": ["knuckle-1", E => E.bubbe()],
     // (4.8. The seventh isn't a give, it's earring.click)
     "earring.touch": ["screw-touch-1", E => E.touch()], "earring.give": ["screw-give-1", (E, i) => E.give(i)], "earring.slip": ["screw-slip-1", E => E.slip()], "earring.click": ["screw-click", E => E.click()], "earring.hand": ["earring-hand", E => E.hand()], "earring.wait": ["screw-wait-1", E => E.wait()],
+    "earring.paper": ["letter", E => E.paper()], "kitchen4.guest": ["chair-out", E => E.guest()],
     "kitchen4.sit": ["chair-sits-1", E => E.sit()], "kitchen4.quiet": ["fridge-off", (E, on) => E.quiet(on)], "kitchen4.coat": ["coat-sleeve-1", (E, i) => E.coat(i)], "kitchen4.lock": ["lock-hand", E => E.lock()], "kitchen4.drawer": ["gold-drawer-1", (E, open) => E.drawer(open)], "kitchen4.roll": ["coin-rolls", E => E.roll()], "kitchen4.pick": ["coin-picked-1", (E, back) => E.pick(back)], "kitchen4.chair": ["chair-next-door", E => E.chair()],
     // (4.9. couch.squeak answers { still, secs })
     "couch.blanket": ["blanket", E => E.blanket()], "couch.lamp": ["lamp-off", E => E.lamp()], "couch.sit": ["floor-sits", E => E.sit()], "couch.breath": ["breath-a", (E, n) => E.breath(n)], "couch.four": ["four-ticks", E => E.four()], "couch.window": ["window-up", E => E.window()], "couch.squeak": ["cart-comes", (E, pan) => E.squeak(pan)],
@@ -65,6 +67,7 @@ const IS = {
 const FOUR = { hall: "snip", windows: "lampoff", closet: "lampoff", up: "wipers", earring: "touch", kitchen4: "touch", couch: "blanket" };
 /** True: it has been heard. */
 export function hear(name, ...a) {
+    if (name === "kitchen.chair" && cur && cur.touch) name = "kitchen4.guest";      // (4.8 says it as 2.2 did)
     const s = IS[name]; if (name.startsWith("ring.")) { if (!s || !X.has(s[0]) || !BAND.FOLK) return false; s[1](BAND.FOLK, ...a); return true; } if (name.startsWith("lot.")) { if (!s || !X.has(s[0])) return false; s[1](lot || (lot = X.lot()), ...a); return true; }      // (2.1 has no ears of this kind)
     const four = FOUR[name.split(".")[0]]; if (four) return !cur || !s || !X.has(s[0]) || !cur[four] ? false : s[1](cur, ...a) ?? true;
     if (!cur || !s || !X.has(s[0]) || !cur[name.startsWith("puddle.") ? "tip" : /^(park|bench|late|drive)\./.test(name) ? "turn" : "ring"]) return false; if (name.startsWith("kitchen.")) cur.at("kitchen"); s[1](cur, ...a); return true;

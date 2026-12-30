@@ -16,7 +16,7 @@ export class Run {
         try {
             while (i < B.length && !this.dead) {
                 const b = this.beat = B[i]; mark(this.ch.n, b.id); scene(B, i);
-                if (f || b.cut) await this.stage.setup(b.from || {}); f = false;      // (cut: another day, another place: always from nothing)
+                if (f || b.cut) await this.stage.setup(b.from || {}); if (this.dead) return; f = false;      // (cut: another day, another place: always from nothing. dead: she went away while it was loading; there's nobody there to begin with)
                 if (b.enter) await this.stage.act(b.enter, []);
                 const to = await this.steps(b.steps, null);
                 if (b.id === this.ch.upto) break;

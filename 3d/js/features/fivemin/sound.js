@@ -29,11 +29,12 @@ export const NEEDS = {
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
+    write: ["coin", "sea-storm", "kick"],      // (write.js)
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
     windows: ["hall-air", "hall-town", "window-hum", "hall-step", "hall-step-far", "string", "string-letgo", "string-find", "string-tug", "string-jerk", "string-hum", "little-door", "window-on", "window-off", "window-knock", "window-voice", "hall-opens", "hall-all", "hall-bang", "last-late", "last-back", "last-with", "last-down", "last-up", "closet", "ding"],      // (4.4 and 4.5)
     lobby: ["lobby-air", "lobby-step", "glass-door", "ticket", "ding", "snip", "clock-hands", "shutter-pull", "paper-on", "paper", "paper-off", "thick", "eye", "rattle", "big-ding", "far-window", "thick-jerk", "lamps-out", "lamps-on", "lace", "bench-sit", "letter", "cushion"],      // (4.3 and 4.6; this and what follows is made by four.py)
     up: ["rain-ground", "rain-her", "tires-wet", "wipe", "key-hand", "wind-tooth", "timer-shake", "timer-tick", "pane-knock", "towel", "door-shut", "door-opens", "door-shuts", "knuckle", "up-laugh-mirel", "up-laugh-lulu"],      // (4.1, 4.2, 4.7)
-    nightkitchen: ["clock", "rain-glass", "fridge", "fridge-off", "fridge-on", "drip", "screw-touch", "screw-give", "screw-slip", "screw-click", "screw-wait", "earring-hand", "chair-sits", "coat-sleeve", "lock-hand", "gold-drawer", "coin-rolls", "coin-picked", "chair-next-door"],      // (4.8)
+    nightkitchen: ["clock", "rain-glass", "fridge", "fridge-off", "fridge-on", "drip", "screw-touch", "screw-give", "screw-slip", "screw-click", "screw-wait", "earring-hand", "chair-sits", "coat-sleeve", "lock-hand", "gold-drawer", "coin-rolls", "coin-picked", "chair-next-door", "letter", "chair-out"],      // (4.8)
     couch: ["clock", "rain-glass", "blanket", "lamp-off", "floor-sits", "breath-a", "breath-b", "four-ticks", "window-up", "gray-dawn", "cart-comes"],      // (4.9)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
 };
@@ -516,15 +517,17 @@ export function nightkitchen() {
         /** Every frame. hall 0…1: she's in the hall, the kitchen behind her */
         update(dt, S = {}) {
             T += dt; M.tick(); hold = Math.max(0, hold - dt); const h = clamp(S.hall || 0), b = hold > 0 ? 0.4 : 1, tc = hold > 0 ? 0.09 : 0.7, hz = mix(14000, 2600, h);
-            if (still) { if (T - tDry > 4) dry = true; } else if (on2 && T > on2) { on2 = 0; cool(1); next = T + 60; } else if (!on2 && T > next) { if (run) { cool(0); on2 = T + 17; } }
-            M.to("clock", 0.8 * b * mix(1, 0.5, h), { tc, hz, pan: 0.35 }); M.to("fridge", run * b * mix(1, 0.55, h), { tc: hold > 0 ? 0.09 : run ? 0.9 : 0.25, hz, pan: -0.4 }); M.to("rain-glass", 0.09 * b, { tc, hz: 2600, wide: 1 });
-            if ((drip -= dt) < 0) { drip = rnd(2.6, 5.2); if (!dry && !hold) M.play("drip", { vol: rnd(0.6, 1) * mix(1, 0.45, h), pan: -0.25, hz }); }
+            if (still) { if (T - tDry > 4) dry = true; } else if (on2 && T > on2) { on2 = 0; cool(1); next = 1e9; } else if (!on2 && T > next) { if (run) { cool(0); on2 = T + 17; } }
+            M.to("clock", 0.5 * b * mix(1, 0.5, h), { tc, hz, pan: 0.35 }); M.to("fridge", run * b * mix(1, 0.55, h), { tc: hold > 0 ? 0.09 : run ? 0.9 : 0.25, hz, pan: -0.4 }); M.to("rain-glass", 0.09 * b, { tc, hz: 2600, wide: 1 });
+            if ((drip -= dt) < 0) { drip = rnd(2.6, 5.2); if (!dry && !hold) M.play("drip", { vol: rnd(0.45, 0.8) * mix(1, 0.45, h), pan: -0.25, hz }); }
         },
-        touch() { near("screw-touch", {}, 0.5); }, give(i = 0) { near("screw-give", { take: 1 + clamp(Math.round(i), 0, 5) }, 1.1); }, slip() { near("screw-slip", {}, 0.4); }, wait() { near("screw-wait", {}, 0.4); },
+        touch() { near("screw-touch", { vol: 1.5 }, 0.5); }, give(i = 0) { near("screw-give", { take: 1 + clamp(Math.round(i), 0, 5), vol: 2 }, 1.1); }, slip() { near("screw-slip", { vol: 1.6 }, 0.4); }, wait() { near("screw-wait", {}, 0.4); },
         /** push, and a quarter of a second later left: it's out */
-        click() { near("screw-click", {}, 1.6); }, hand() { near("earring-hand"); },
+        click() { near("screw-click", { vol: 1.6 }, 1.6); }, hand() { near("earring-hand"); },
         /** The refrigerator stops, as if by chance; four seconds later the tap does too. false: they come back, one after the other. */
-        quiet(on = true) { if (on) { still = true; tDry = T; on2 = 0; cool(0); } else if (still) { still = dry = false; drip = 1.4; on2 = T + 2.6; } },
+        quiet(on = true) { if (on) { still = true; tDry = T; on2 = 0; cool(0); } else if (still) { still = dry = false; drip = 1.4; on2 = T + 2.6; next = 1e9; } },
+        /** the list out of a wet pocket · Lulu draws the other chair up */
+        paper() { M.play("letter", { secs: 0.75, vol: 0.9, hz: 7000 }); }, guest() { M.play("chair-out", { pan: -0.12, vol: 0.7 }); },
         sit() { M.play("chair-sits"); }, coat(i = 0) { M.play("coat-sleeve", { take: i ? 2 : 1 }); }, lock() { near("lock-hand", { pan: 0 }, 0.6); }, drawer(open = true) { M.play("gold-drawer", { take: open ? 1 : 2 }); }, roll() { M.play("coin-rolls", { pan: 0.15 }); }, pick(back) { M.play("coin-picked", { take: back ? 2 : 1 }); }, chair() { M.play("chair-next-door", { pan: -0.55 }); },
         stop(s = 0.8) { M.stop(s); },
     };
@@ -535,7 +538,7 @@ export function couch() {
     const M = mouth(); let who = 0, dawn = 0, open = 0;
     return {
         M, at() { /* only one place */ },
-        update() { M.tick(); M.to("clock", dawn ? 0.5 : 0.3, { tc: 1, pan: -0.5, hz: 2600 }); M.to("rain-glass", dawn ? 0 : 0.08, { tc: 1.5, hz: 2400, wide: 1 }); M.to("breath-a", who > 1 ? 0.9 : 0, { tc: 1.6, pan: 0.35 }); M.to("breath-b", who > 0 ? 0.8 : 0, { tc: 1.6, pan: -0.1 }); M.to("gray-dawn", dawn * mix(0.35, 1, open), { tc: 0.8, wide: 1, hz: mix(1100, 12000, open) }); },
+        update() { M.tick(); M.to("clock", dawn ? 0.5 : who ? 0.16 : 0.3, { tc: 1, pan: -0.5, hz: 2600 }); M.to("rain-glass", dawn ? 0 : 0.08, { tc: 1.5, hz: 2400, wide: 1 }); M.to("breath-a", who > 1 ? 2.2 : 0, { tc: 1.6, pan: 0.35 }); M.to("breath-b", who > 0 ? 2 : 0, { tc: 1.6, pan: -0.1 }); M.to("gray-dawn", dawn * mix(0.35, 1, open), { tc: 0.8, wide: 1, hz: mix(1100, 12000, open) }); },
         blanket() { M.play("blanket"); }, lamp() { M.play("lamp-off"); }, sit() { M.play("floor-sits"); },
         /** how many are asleep: 2, then 1, then 0 */
         breath(n = 2) { who = n; },
