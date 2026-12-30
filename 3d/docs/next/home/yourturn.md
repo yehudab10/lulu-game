@@ -4,6 +4,8 @@
 
 *New in `WHO`: `clockman` MAN WITH A CLOCK, `suit` MAN WITH KEYS.*
 
+*2026-12-30: chapters 5 to 7 are being changed so that the season climbs (`climb.md`, a proposal). This page gets rewritten as two chapters. What stays from it: "I was in the area.", the open front, the sign, the last pictures, section 4.*
+
 **In short:** Lulu takes her mother's pots back, on foot, past everything she once moved. Then there's a party at the top of the house, with food on a white tablecloth, and under the tablecloth lies the board. Commissioner Platz reads four pages and takes the cap off her pen. There's a telephone and there's an empty chair. Or one does nothing, and that's an answer, too.
 
 ## 1. The turn

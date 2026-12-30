@@ -2,6 +2,8 @@
 
 *Spoilers, the biggest ones. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. The table, the ten seconds and the first drawing: `board.md`. The four: `the-four.md`, all nine checks.*
 
+*2026-12-30: chapters 5 to 7 are being changed so that the season climbs (`climb.md`, a proposal). Up to "Do you like it there?" this page stays; then Lulu sits down at the board herself. The ending with the pot stays.*
+
 **In short:** Lulu furnishes a home for somebody who only answers with her feet. When everything's right, Commissioner Platz takes off her shoes. Then Lulu goes upstairs to say thank you. Nobody's in, and there's a table.
 
 ## 1. The turn

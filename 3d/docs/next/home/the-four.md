@@ -67,6 +67,8 @@ What it costs: a little glamor. A co-op board isn't the high life. So the high l
 
 9. **Mrs. Adler is only ever a piece.** She doesn't sit at the table, moves nothing, has never been upstairs, and knows no more than anybody else in the building. The same goes for Kaminer, Ima, Bubbe and Lulu's whole side.
 
+10. **When Lulu plays** (chapters 5 to 7), the same holds for her, twice over: she's a Jewish girl over a small town. She only ever wants it nicer, never to own or rule it. Her power is over things. When she's large she's silly and lit warm. Never her hand over people, never a fist, never the town in her palm; the table's edge, the cake or the cups are in every picture. And her mother is stronger.
+
 ## What stays risky, and the way out
 
 Point 7. Even so, a stranger could cut one unlucky picture out of chapter 5. **If the first drawing of that table makes anybody hesitate, there's a second shape:** no table of four. It's a potluck, twenty neighbors with plates standing round the board, everybody moves everybody, and Connie moves the lamp that turns the street dark. (Mrs. Adler isn't there. Check 9 holds.) More figures to build, no small group left to misread, and "all of them, always" is an even bigger shock. The four then remain the four best-known faces in it, and chapters 3 to 6 need only other names on a few lines. **Order: one drawing of the table first; the coordinator looks at it before anything else of chapter 5 is built.**

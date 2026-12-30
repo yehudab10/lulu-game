@@ -10,13 +10,33 @@
 - "Maybe even a cult … except this would be even darker. Just throwing ideas out there." *(It became four kind neighbors and a board: `the-four.md`.)*
 - "I also want the wording to be smooth and not sound like AI." · "big, beautiful things, maybe dark things"
 
+- **"I'd only add that season 2 should really get progressively epic and evil and fun and powerful"** *(2026-12-30)*
+
+## The staircase
+
+*The owner's four words, one step per chapter. **Every row has to be clearly bigger than the one above it;** whoever changes a chapter checks it against its neighbors. Seven chapters. 5 to 7: `climb.md` (a proposal; `downthehall.md` and `yourturn.md` get rewritten once it's been read).*
+
+| | Epic | Evil | Fun | Powerful |
+|---|---|---|---|---|
+| **1 · The Key** | one piece of wall swings open, ten floors up | a sign. Somebody else's | fishing furniture off the sidewalk with a crane | she can put a couch where she likes |
+| **2 · Housewarming** | forty cars lift their noses at once and drive off round the bend | the kindest woman in the house owns the trucks | guests who think it was their own idea; a run over forty roofs | she can put people beside each other, and they laugh |
+| **3 · Up** | a whole avenue opens like a zipper | she likes it. She looks at a man, and he gives up his chair and his dessert | click, click, click, click; two hundred napkins, an empty room | doors, lights and hydrants make way for her name |
+| **4 · Commissioner Platz** | all of Midwood turns over to the other side, like a page | she keeps a pen that isn't hers, and it works | "Look like a car."; an avenue that follows one's finger | hundreds of cars go where she points, because somebody lent her that |
+| **5 · Down the Hall** | a house floats past the window, ringing | it was all a move, the friend too. And she sits down at the table, for a good reason | furniture tried out by a very serious woman; lifting a roof with two fingers | whatever she touches on the table happens outside |
+| **6 · Your Turn** | the sea at the bakery, Ocean Parkway tied in a bow, a sun on a string | she's petty, then greedy. She hangs up on her friend. She puts a longer street between herself and her mother, and it can't be taken out again | the biggest toy in the game, and it's hers alone | streets, shoreline, the hour of the day. Even the four are afraid of her |
+| **7 · It's Getting Cold** | the horizon's the edge of a table, the whole town slides toward it, three hundred cars go uphill | somebody huge does to her what she did. It has her face | running over sliding roofs; "This is a leg." | everybody at once, on her side; and then the hardest thing: letting go, and what one does with it all afterward |
+
+**The quiet steps in between** are the drops before each climb, and they stay: "Take mine. I ate yesterday." (2) · the door that doesn't open (3) · "Are my four minutes over?" (4) · nine floorboards, shoes, "She comes every evening." (5) · no knock from below (6) · cold soup on a curb, the bell (7).
+
+**And it stays a comedy with slippers,** most of all where it's darkest.
+
 ## The story in short
 
 Everybody on Lulu's street gets a parking ticket. Lulu gets a blue paper: three rooms, one coin. The apartment is real, and hers in both worlds. At her housewarming forty tow trucks take every car on the block. So she goes after the one person who can stop that, Commissioner Platz of Parking, and the neighbors on the top floor help her: four rich, kind people who make up the building's board. It works, and it's wonderful. Doors open, cars move over. Platz turns out to be somebody she really likes. Platz lives in her car, so Lulu furnishes her a home, down the hall.
 
 Then she sees the board. It's on a table. Her building stands in the middle, open in front, and she's in it, on the couch the player picked. The paper on the car was a move. The towing was a move. The friend was a move. And the bus stop she shifted herself one evening, for fun, is why Bubbe walks home now.
 
-Platz is about to sign the curb over to the four. There are two things within reach: a telephone, and an empty chair.
+So she sits down herself, to put it right. She's better at it than the four ever were. The sea comes to the bakery, the avenue gets tied in a bow, it's seven o'clock for as long as she likes, and when her mother rings downstairs, she makes the street longer. Then somebody very large looks in at the window, and it's her. The town tips, and only Ima with her pot doesn't slide. When it's all standing again, there are still two things within reach: a telephone, and an empty chair.
 
 ## The chapters, by what the hands do
 
@@ -26,8 +46,9 @@ Platz is about to sign the curb over to the four. There are two things within re
 | **2 · Housewarming** | seat people who can't stand each other; then run across the roofs of forty towed cars, moving | the seating chart, friends' tables | the big tow |
 | **3 · Up** | keep Mrs. Fein's switchboard going while she has her lunch; slide three small pieces; at a party, do something silly and two hundred people copy it | City Hall's calendar, parties, being known | everything makes way |
 | **4 · Commissioner Platz** | drive the way she likes it, exactly; with her pen, conduct an avenue | how the streets of the regular game are really parked | the other side of the street |
-| **5 · Down the Hall** | furnish for somebody else, with her feet as the only answer; then open the small front by its hook | | the small street |
-| **6 · Your Turn** | balance five pots through Midwood. Then pick up the telephone, sit down and feel about under a tablecloth, or do nothing | the favor, the spot out front | the big one: the whole front opens |
+| **5 · Down the Hall** | furnish for somebody else, with her feet as the only answer; then open the small front by its hook; lift a house | | the small street, and a house that floats past |
+| **6 · Your Turn** | play the board: push a shoreline, tie a bow, hang up the sun | | the sea, the bow, seven o'clock |
+| **7 · It's Getting Cold** | let go; run over sliding houses; send three hundred cars uphill; then pick up, sit down, or do nothing | the favor, the spot out front, the lamp with the cord | the edge of the table |
 
 *Chapters 2 to 6 are the plan and get their own page each. No two chapters share a main game. The hands of 1 come back only once, on purpose, in 5.*
 
@@ -58,7 +79,7 @@ Platz is about to sign the curb over to the four. There are two things within re
 1. **The hands first.** A page with more than about 40 lines gets looked at again.
 2. **Furnishing is a toy before it's a choice.** Things answer when they're touched, Lulu uses whatever is put down, and there's no list with prices in the story.
 3. **The still picture.** Her living room is always seen from the same place, a little above, where the front wall ought to be. Never a word about it, no edge, no frame. What to try first and the second way: `camera.md` (comes with chapter 2).
-4. **The four:** `the-four.md`, and its nine checks on every page. They say "It's your turn." They never say "I hope" or "good luck".
+4. **The four:** `the-four.md`, and its ten checks on every page. They say "It's your turn." They never say "I hope" or "good luck".
 5. **Her apartment's number is never said aloud,** in any chapter, because it differs. It stands on the key.
 6. **Coins:** she pays one, once. Nothing in the season pays coins. The things from the sidewalk are hers for good in both worlds, once per save, and can't be sold.
 7. **Furniture on the sidewalk is never what's left of somebody.** Beside every piece stands its owner, alive, cheerful and glad to be rid of it. No suitcases, shoes, photographs, children's things, books or candlesticks among it, no evictions. (One lamp has no owner. See below.)
