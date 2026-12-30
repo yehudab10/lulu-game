@@ -2,13 +2,12 @@
 // large as life. So the cut from the house to the room is only the lens that jumps, and the picture after the cut IS the still picture.
 //   hook  she stands before it · swing  the front opens; when it passes the lens: cut · still  the picture; Lulu sits there and does nothing · hand  whatever is pointed at comes up, and is held · back  … · end
 import * as THREE from "three";
-import { rumble } from "../../input.js";
-import { glyph } from "../../input.js";
+import { rumble, glyph } from "../../input.js";
 import * as HUD from "../../hud.js";
 import { tone, noise } from "../interiors/fx.js";
 import * as F from "../fivemin/neighbors.js";
 import { Still, STILL, shot, isWide } from "./still.js";
-import { start, furniture, lampLight } from "./one.js";
+import { start, furniture, lampLight, spots } from "./one.js";
 import { CX, PLACES, FRONT } from "./place.js";
 import { makeAround, pegShape, HOUSE } from "./around.js";
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, lerp = (a, b, k) => a + (b - a) * k, UP = new V(0, 1, 0);
@@ -22,7 +21,7 @@ export class Two {
     constructor({ at = "hook" } = {}) {
         const { set, R, place } = start(); Object.assign(this, { set, R, place }); this.cam = set.camera; this.cam.far = 900; this.cam.updateProjectionMatrix(); this.lamp = lampLight(set); this.t = 0; this.pt = 0; this.min = 9;
         this.still = new Still({ camera: this.cam, scene: set.scene, stops: CX, places: PLACES, on: { touch: h => this.touch(h) } }); this.still.room = () => { this.still.k = 0; this.still.from = this.still.x; this.still.to = this.still.marks[this.still.at]; this.touch({}); return false; };
-        this.still.swap = () => false; this.things = furniture(R).map(o => this.still.add(Object.assign({ at: [0, 0, 0] }, o))); const c = this.couch = this.get("couch");
+        this.still.swap = () => false; this.things = furniture(R).map(o => this.still.add(Object.assign({ at: [0, 0, 0] }, o))); this.spots = spots(set, R, this.still.things); const c = this.couch = this.get("couch");
         // the one on the couch: she sits as she always sits. She doesn't do anything
         const L = this.L = F.lulu(); c.g.add(L.obj); L.obj.position.set(0, 0.03, 0.06); L.pose("sit", 0); this.settle = 20; const peg = this.peg = new THREE.Mesh(R.own(pegShape()), R.own(new THREE.MeshStandardMaterial({ color: "#C9A27A", roughness: 0.7 }))); peg.position.set(0, 0.42, 0.02); peg.scale.set(0.95, 0.72, 0.95); peg.castShadow = peg.receiveShadow = true; peg.visible = false; c.g.add(peg);
         // everything else
@@ -57,16 +56,16 @@ export class Two {
     /** where the lens stands before the house: beside her left ear */
     before() { const w = isWide(); this.cam.position.set(w ? 16 : 6, 13, w ? 80 : 106); this.cam.lookAt(w ? -8 : -10, w ? 1 : 0, 0); const f = w ? 40 : 56; if (this.cam.fov !== f || this.cam.near !== 2) { this.cam.fov = f; this.cam.near = 2; this.cam.updateProjectionMatrix(); } }
     update(dt, P) {
-        this.t += dt; this.pt += dt; if (this.settle > 0) { this.L.update(1 / 30, { sit: true }); if (this.L.dressed) this.settle--; } this.big.visible = this.phase !== "still"; const ph = this.phase, t = this.pt, use = P && (P.confirm || P.interact), S = this.still, A = this.around, K = HOUSE.K;
+        this.t += dt; this.pt += dt; if (this.settle > 0) { this.L.update(1 / 30, { sit: true }); if (this.L.dressed) this.settle--; } const ph = this.phase, t = this.pt, use = P && (P.confirm || P.interact), S = this.still, A = this.around, K = HOUSE.K;
         if (ph === "hook") { this.before(); this.stand(this.couch); this.az = 0.1; this.at = this.at || new V(); const h = A.hook.getWorldPosition(this.at); h.z += 0.6; A.hook.rotation.z = 0; this.reach(h, K, 1); if (t > 0.6 && !this.said) { this.said = true; HUD.prompt(glyph("interact")); } if (t > 0.6 && (use || this.tapped) || t > T2.alone.hook) this.go("swing"); }
         else if (ph === "swing") { this.before(); const k = t / T2.swing; A.hook.rotation.z = ease(t * 5) * 1.2; A.swing(2.35 * ease(k) ** 1.15); const h = A.hook.getWorldPosition(this.at); h.z += 0.6; if (k < 0.3) this.reach(h, K, 1); if (k > T2.cut) this.go("still"); }
-        this.tapped = false;
+        this.tapped = false; this.big.visible = this.phase !== "still";          // (not one frame of her after the cut)
         if (this.phase === "still") { this.reach(this.gripOf(this.T, this.grip), T2.near[+isWide()], -0.6); if (this.pt > T2.alone.still || use) this.touch({}); }
         S.update(dt, this.phase === "still" ? P : null); this.lamp.position.set(this.get("lamp").p.x, 1.55 + this.get("lamp").y, this.get("lamp").p.z + 0.12); this.lamp.intensity = 3.6;
         if (this.phase === "hand") {
             this.T.rest = 99; const k = ease((this.pt - 0.12) / T2.reach); this.reach(this.gripOf(this.T, this.grip), T2.near[+isWide()], k); if (k > 0.96 && !this.held) { this.held = true; rumble(0.2, 0.2, 90); noise(0.05, 0.08, 500); this.T.wob = 0.05; } if (this.held) this.T.wob = Math.max(this.T.wob, 0.022); if (this.pt > T2.reach + T2.hold) this.go("back");
         } else if (this.phase === "back" || this.phase === "end") this.back(dt);
-        this.B.look(this.phase === "back" || this.phase === "end" ? this.grip : null); this.B.update(dt, { mood: this.phase === "end" ? "awe" : "calm" }); this.set.sun.target.updateMatrixWorld(); this.lens();
+        this.B.look(this.phase === "back" || this.phase === "end" ? this.grip : null); this.B.update(dt, { mood: this.phase === "end" ? "awe" : "calm" }); this.spots(); this.set.sun.target.updateMatrixWorld(); this.lens();
     }
     back(dt) {
         const C = this.cam, k = this.phase === "end" ? 1 : clamp(this.pt / T2.back), u = ease(k) * 0.72 + k * 0.28, w = isWide(), T = this.T, K = HOUSE.K; if (k >= 1 && this.phase === "back") this.go("end");

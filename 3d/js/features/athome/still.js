@@ -24,7 +24,7 @@ export const isWide = () => innerWidth >= innerHeight;
 /** Puts a camera where the still picture is taken from: x = the middle of what one sees, lean in degrees. */
 export function shot(cam, x, lean = 0, wide = isWide()) {
     const S = wide ? STILL.wide : STILL.up, a = lean * RAD, r = S.z - STILL.about; cam.position.set(x + Math.sin(a) * r, S.y, STILL.about + Math.cos(a) * r); cam.rotation.set(-S.down * RAD, a, 0, "YXZ");
-    if (cam.fov !== S.fov) { cam.fov = S.fov; cam.updateProjectionMatrix(); } return cam;
+    if (cam.fov !== S.fov) { cam.fov = S.fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); return cam;
 }
 
 export class Still {
@@ -90,7 +90,7 @@ export class Still {
     hop(dx, dy) {
         const cur = this.sel, S = this.things.filter(T => !T.off && !T.person).map(T => ({ T, p: this.screen(T) })), o = cur ? this.screen(cur) : new V(0, -0.2, 0); let best = null, bd = 1e9; const asp = innerWidth / innerHeight;
         for (const { T, p } of S) { if (T === cur || Math.abs(p.x) > 1 || p.z > 1 || p.y < -1) continue; const a = (p.x - o.x) * asp, b = p.y - o.y, along = a * dx - b * dy, side = Math.abs(a * dy + b * dx); if (cur && along < 0.05) continue; const d = cur ? along + side * 2.2 : Math.hypot(a, b); if (d < bd) { bd = d; best = T; } }
-        if (!best && dx && cur) { if (!this.room(dx)) return; this.sel = null; if (cur) this.drop(cur); this.then = dx; return; } if (!best) return; if (cur) this.drop(cur); this.sel = best; this.lift(best, 0.6);
+        if (!best && dx) { if (!this.room(dx)) return; this.sel = null; if (cur) this.drop(cur); this.then = dx; return; } if (!best) return; if (cur) this.drop(cur); this.sel = best; this.lift(best, 0.6);
     }
     pad(dt, P) {
         this.leanTo = this.drag ? this.leanTo : Math.abs(input.lookX) > 0.05 ? clamp(input.lookX, -1, 1) * STILL.lean : 0; const n = this.nav, X = Math.abs(input.moveX) > 0.55 ? Math.sign(input.moveX) : 0, Y = Math.abs(input.moveY) > 0.55 ? Math.sign(input.moveY) : 0; let gx = 0, gy = 0; if (X !== n.x || Y !== n.y) { if (X && X !== n.x) gx = X; else if (Y && Y !== n.y) gy = Y; n.x = X; n.y = Y; n.t = 0.45; } else if (X || Y) { n.t -= dt; if (n.t <= 0) { n.t = 0.28; if (X) gx = X; else gy = Y; } }
