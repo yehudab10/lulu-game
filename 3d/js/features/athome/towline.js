@@ -12,7 +12,7 @@ export const STAY = { open: [0.7, 1.9], roof: [1.5, 2.9], hers: [0.5, 1.15], was
 /** One thing at a time, seldom two: [left row, right row]. "" an ordinary car · bare: nothing on the hook (over to the other row, or into the mats) · mattress · open: a convertible · roof: its sunroof is just opening · hers: the pink one · none: not there (the minivan stands in front of both).  The empty hooks say which row she's in, so nearly everybody gets nearly everything */
 export const PLAN = [["", ""], ["", ""], ["bare", ""], ["", ""], ["", "open"], ["", ""], ["", "bare"], ["", ""], ["mattress", ""], ["", ""], ["", ""], ["roof", ""], ["bare", ""], ["", ""], ["", "mattress"], ["", ""], ["", "hers"], ["open", "bare"], ["", ""], ["", "none"]];
 /** What stands in the street, meters from where she started: low branches (over both rows) · the car wash at the corner, still running: from, how long · the red light at Coney Island Avenue: there the front of the column stops */
-export const STREET = { branch: [66, 187, 352], wash: [256, 15], stop: 548 };
+export const STREET = { branch: [58, 180, 328], wash: [256, 15], stop: 548 };
 const KINDS = ["sedan", "minivan", "suv", "sedan", "wagon", "minivan", "sedan", "suv", "wagon"];
 
 /** Where the column goes, in the town's own meters (towns/midwood.js: Ocean Pkwy x = -250, Kings Hwy a slanting line). z: where she started, in front of her house · x: the middle between their two rows, on the lanes that go south · hwy: a point of Kings Highway's middle, and the way they turn: right, to where the shops are · lane: how far right of its middle they run then (left of it: they swing wide, or the inner row would go over the mall) · r: how wide the bend is */
