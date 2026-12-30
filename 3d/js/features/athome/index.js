@@ -1,22 +1,27 @@
 // features/athome/index.js — ROOMS SEEN FROM ONE PLACE: the trial page, chapter 1's scenes one by one (chapter.js) and four trials in gray (`3d/storymode.html?storymode=1&athome=1`, `=2`, `=3`, `=4`). storymode.html loads this file only when its address says athome=, and then
-// the page plays from the source; the game, Story Mode, the packs and the iPhone app never load it. 1: one.js (&push=swap | slide). 2: two.js (&floor=2 … 16). 3: three.js (&half=0.5). 4: four.js (&boxes=8 | 12 | 20, &over=cars, &calm=1). lamp: lamp.js, 1.1, the bedroom at her mother's (&lamp=mirel | street: whose lamp), and what comes after it (&to=paper: up to that one). paper: paper.js, 1.2 by itself. lobby: lobby.js, empty: bare.js (1.3 and 1.4). home: settle.js, no trial any more: her own apartment (&all=1, &day=30). couch, cupboard, sign: doesntfit.js, cupboard.js, sign.js (1.5, 1.6, 1.12). hook: hook.js, her wall comes off and she fishes herself a home (&from=fish, &steer=point | stick, &truck=15).
+// the page plays from the source; the game, Story Mode, the packs and the iPhone app never load it. 1: one.js (&push=swap | slide). 2: two.js (&floor=2 … 16). 3: three.js (&half=0.5). 4: four.js (&boxes=8 | 12 | 20, &over=cars, &calm=1). lamp: lamp.js, 1.1, the bedroom at her mother's (&lamp=mirel | street: whose lamp), and what comes after it (&to=paper: up to that one). paper: paper.js, 1.2 by itself. lobby: lobby.js, empty: bare.js (1.3 and 1.4). home: settle.js, no trial any more: her own apartment (&all=1, &day=30). couch, cupboard, sign: doesntfit.js, cupboard.js, sign.js (1.5, 1.6, 1.12). bell, seats, glasses: evening.js, 2.1 to 2.3. hook: hook.js, her wall comes off and she fishes herself a home (&from=fish, &steer=point | stick, &truck=15).
 import { ctx, setState } from "../../core/ctx.js";
 import { input } from "../../input.js";
+import * as HUD from "../../hud.js";
 import { ensureModels } from "../../models.js";
 import * as F from "../fivemin/neighbors.js";
 import { STILL, FEEL, shot } from "./still.js";
 import { NEED } from "./place.js";
 import * as C from "./chapter.js";
-const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = n0 === "home" || C.SCENES[n0] ? n0 : +n0 || 1;
+/** Chapter 2, 2.1 to 2.3: one evening, one picture. seats: it begins with everybody there, sitting wrong */
+const EVENING = { bell: {}, seats: { from: "seats" }, glasses: { from: "glasses" } }, evening = async o => (await import("./evening.js")).open(o);
+const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = n0 === "home" || C.SCENES[n0] || EVENING[n0] ? n0 : +n0 || 1;
 /** What this page's address says about a scene */
 const SAID = { lamp: () => ({ mirel: Q.get("lamp") ? Q.get("lamp") === "mirel" : undefined }), hook: () => ({ steer: Q.get("steer") === "stick" ? "stick" : "point", truck: Q.has("truck") ? +Q.get("truck") || 0 : 15, from: Q.get("from") || "", ...(Q.get("next") === "0" ? { next: null } : {}) }) };
 /** The scene, and after it the ones that follow. (Her rooms by themselves: only on &night=1 does anything come after them) */
 export async function open(n = which, o = {}) {
     C.stop(); if (!C.now()) while (ctx.state !== "title") await new Promise(r => setTimeout(r, 60));      // (the page is still on its way)
     if (n === "home") { await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]); const all = Q.get("all") ? (await import("./settle.js")).ALL : ["myroom"], s = await C.hers({ got: all, day: +Q.get("day") || 0, ...(Q.get("night") === "1" ? { then: () => row("sign") } : {}), ...o }); return C.show(s); }
-    if (C.SCENES[n]) return void row(n, o); await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]);
+    if (EVENING[n]) { if (C.now()) setState("title"); return C.show(await evening({ end: () => again(n), ...EVENING[n], ...o })); } if (C.SCENES[n]) return void row(n, o); await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]);
     const push = o.push || Q.get("push") || "swap", s = n === 2 ? new (await import("./two.js")).Two(o) : n === 3 ? new (await import("./three.js")).Three({ half: +Q.get("half") || 0, ...o }) : n === 4 ? new (await import("./four.js")).Four({ boxes: +Q.get("boxes") || 0, over: Q.get("over") || "", ...o }) : new (await import("./one.js")).One({ push: ["swap", "slide"].includes(push) ? push : "swap" }); C.show(s);
 }
+/** The last scene there is so far: once more? (a moment later: the scene is still in the middle of its own step) */
+function again(n) { queueMicrotask(() => { if (!C.now()) return; setState("title"); HUD.showScreen("", [{ label: "Play it again", action: () => { HUD.hideScreen(); open(n); } }], { cls: "sm-title" }); }); }
 /** One after the other, up to the last (o.to: up to that one), and then there's nothing any more */
 async function row(n, { to = Q.get("to") || "sign", ...o } = {}) { for (const id of C.ORDER.slice(C.ORDER.indexOf(n), C.ORDER.indexOf(to) + 1)) { const next = C.play(id, { ...(id === n && SAID[id] ? SAID[id]() : {}), ...(id === n ? o : {}) }); if (id !== to) C.soon(C.ORDER[C.ORDER.indexOf(id) + 1]); await next; } C.stop(); setState("title"); }
 Object.assign(ctx.athome, { open, STILL, FEEL, shot, input });
