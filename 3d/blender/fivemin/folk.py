@@ -74,7 +74,7 @@ class Face:
                 bot = -h * 1.22 * cv - h * .04; e = (-h * 1.03 * (1 - t) + h * .55 * t) * cv if m != "glad" else ga; R, O = [], []
                 for k in ((0, .5, 1.) if s.lo else (0, .3, .72, 1.)): b = bot + (e - bot) * k; R.append(loc(X_, b)); O.append((-.0012 if k == 0 else .0062 + .013 * max(0, t - .2)) + bul(X_, b) * (k > 0) - .003 * np.abs(q) ** 6)
                 return R, O
-            s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))][-3 if s.lo else 0:]), False, {"squint": lower(sq), **({"wink": lower(.05)} if g == wink else {}), **({"glad": lower(.35, "glad")} if glad else {}), **({"ache": lower(low + .05)} if s.near else {})}, kind=SKINNY)
+            s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))][-3 if s.lo else 0:]), False, {**({"wink": lower(.05)} if g == wink else {}), "squint": lower(sq), **({"glad": lower(.35, "glad")} if glad else {}), **({"ache": lower(low + .05)} if s.near else {})}, kind=SKINNY)
             if s.near:          # (water along the lower lid: behind it until `well`)
                 q0 = q; q = np.linspace(-1, 1, 7); m_ = 7; q_ = q * .70; X2 = q_ * w * 1.08; c2 = (1 - np.abs(q_) ** 2.2) ** (1 / 2.2); fat = (1 - np.abs(q) ** 2.4) * (1 + .10 * np.cos(q * 5 + 1))
                 def wet(t, k):

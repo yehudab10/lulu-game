@@ -1,5 +1,5 @@
 """THE MAN FROM SIX, fifty (season 2), who has been bringing a couch up in parts since April and thinks that's how one does it. Friendly, round in the middle, always a little out of breath: a green checked shirt with its sleeves rolled up,
-trousers for work, a wrench in the back pocket, hair nobody has told it's not morning any more. His couch leg is in homethings.py. Parts: kippah."""
+trousers for work, a wrench in the back pocket, hair nobody has told it's not morning any more. His couch leg is in homethings.py. Parts: kippah (off in the kitchen of season 2: six.js says why)."""
 import men
 from judge import yarmulke
 from wedding import *

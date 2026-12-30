@@ -43,3 +43,4 @@ def build():
         pz = [(-.232, .030), (-.226, .054), (-.12, .058), (-.02, .060), (.010, .066)]; V, T = grid([[Q((math.cos(q) * r * 1.0, math.sin(q) * r, z + (.012 * math.cos(q * 5) if i == 4 else 0))) for q in np.arange(14) * math.pi / 7] for i, (z, r) in enumerate(pz)], True, True, False); V, T = fix(V, T, Q((0, 0, -.1))); b.add(V, T, "#f7f3e8", w, part, .5); b.add(V[14:], np.array([t - 14 for t in T if t.min() >= 14 and t.max() < 70])[:, ::-1], "#d9d2c0", w, part, .5)
     return J, f.done(), b.done(), lambda p: {"all", p}, extras(J, HC, [.067, .013, .0360, .0400, MY], {"vest": 1, "hat": 1, "sub": 1})
 ALSO = ({"all"}, {"all", "vest", "rest"})
+LOOKS = [{"all", "vest", "hat"}, {"all", "vest"}, {"all", "hat"}, {"all"}]          # (kit.unseen: what she can have on. The sandwich stays whole: one looks into its paper)

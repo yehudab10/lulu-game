@@ -8273,6 +8273,21 @@ the corner is empty), so a page from before it skips it and still reads the rest
 A page of its own (`3d/story.html`), not a state: see `3d/docs/story/ENGINE.md`. In the game itself there is only `features/webdoor/` (the switch, OFF; it fetches the entry on the title). Party parity: none on purpose
 (solo: no presence, no party, no voice; the brief's rule). Nothing in the game may import a file of `features/story/`: `scripts/pack.js` stops, since the iPhone app plays the pack.
 
+## Story Mode, chapter by chapter (`features/fivemin/`, `ci/five*`)
+
+A page of its own on the game's engine: `3d/storymode.html` boots the same `js/main.js`, but its import map puts `features/fivemin/cast.js` in the place of `features/index.js`. What isn't named in the
+cast isn't loaded, so nothing of the open world can call, ring, chase or appear. The regular game never imports anything but `door.js` and `switch.js` from this folder (`scripts/pack.js` stops otherwise),
+and `copy-web.js` keeps all of it out of the iPhone app.
+
+- **A chapter is data:** `chN.js` = a list of beats, a beat = a list of steps (`run.js` has the grammar). Chapters after the first are fetched when she gets there. `index.js › OPEN` is the last one players
+  can reach; whoever had finished goes on from there when it's raised.
+- **A beat can begin from nothing** (`from`): a reload begins the same beat again. Never let a beat rely on what the one before left lying about: play it directly, too (`ctx.five.open = N; ctx.five.begin(N); ctx.five.play("<beat>")`).
+- **Scenes of their own** register with the stage (`stage.extend`: `ACT`, `COND`, `PLACES`, `SETS`) and free everything when they're left, in the middle, too (`five/mem*.js` counts).
+- **Words** only in `lines.js`; a line that a scene's file says itself (not a step) stands in `spoken.js › ALSO`, or its voice comes late. **Sounds** through `sound.js`; what a scene fetches is its `NEEDS`.
+- **Hands:** one stick, one ✋. Everything one can tap is measured on three phones, both ways round (`scripts/tests3d/five/reach.js`). Whoever does nothing gets through as well.
+- **The save** is its own (`window.__luluSave`): the wallet, cars and everything else of the regular game are read at most, never written.
+- `?try=<name>` opens one toy by itself (`try.js`), `&src=1` plays the source instead of the pack.
+
 ## The apartment house (`features/apartments/`, `ci/apartments`)
 **An apartment is a home whose id is no place.** `midwood:<9000 + floor>:<unit>` (14C = `midwood:9014:3`) fits the relay's pattern, so `server/homes.mjs` is untouched. Whoever needs a spot on the ground
 asks `apartments/data.js › groundOf(id)`, never the numbers in the id. No catalogue lists them: `realestate/market.js › lookup()` falls back to `realestate/flats.js › flatRec(id)`; `isListed`, `listings` ask flats.js too.
