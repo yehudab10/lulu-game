@@ -22,7 +22,7 @@ export const BUS = { x0: 14.3, x1: 25.7, z0: -54.3, z1: -50.4, there: false };
 /** Police horses across the avenue: right behind the ramp, and on the way home behind the laundromat. Nothing is closed off: whoever pushes against one has it opened by the man beside it. zs: their middles; z: the open one. */
 export const GATES = [{ x: -84.2, zs: [-56.3, -53.2, -50.1], z: null }, { x: -177, zs: [-65.9, -62.8, -59.6, -56.5, -53.4, -50.3], z: null }];
 /** Her car, at the kerb a little past the doors, its nose to the west; at: where she stands to get in. */
-export const CAR = { x: 136.2, z: -60.05, at: [135.7, -57.9] };
+export const CAR = { x: 136.2, z: -60.05, at: [135.7, -57.9], box: [133.5, -58.4] };
 /** How high the ground is at (x, z), for somebody who is about y high now; null: nothing there to stand on. */
 export function boardY(q, t) { const k = cl(t / q.len); return lerp(q.ya, q.yb, k) - (q.sag ? q.sag * 4 * k * (1 - k) : 0); }
 export function ground(x, z, y) {
