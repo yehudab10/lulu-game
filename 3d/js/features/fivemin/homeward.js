@@ -1,7 +1,9 @@
-// features/fivemin/homeward.js — THE CAR FINDS A WAY THROUGH A TOWN (chapter 2.1): with nobody's hand on anything it drives by itself, slowly, along the streets of the plan, to one place, and stops there.
-// Hers again the moment she touches the gas, the brake or the wheel (whoever uses it decides that: townout.js).
+// features/fivemin/homeward.js — THE CAR FINDS A WAY THROUGH A TOWN (chapters 2 and 3): a line in the right-hand lane along the streets of the plan to one place, round the corners in an arc that stays between the kerbs.
+// One rule, the same everywhere (chapter 2): gas and brake are hers. If she doesn't steer, the car keeps to the line, and that's the way Mirel says; if she steers, she steers, and the line begins again from where she is.
+//   drive()   nobody's hands on anything: along the line, slowly, and stops there        steer()   the wheel only, while the gas is hers
 import { ctx } from "../../core/ctx.js";
-import { PL, street, streetCoords, streetPoint, nodesAround, nodeAlong, pathNodes, toLocal } from "../town/plan.js";
+import { PL, LANE, street, streetCoords, streetPoint, nodesAround, nodeAhead, nodeAlong, pathNodes, movesFrom, blocked, toLocal } from "../town/plan.js";
+import { Rail } from "./drrail.js";
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** [{ x, z }, …] in the town's own metres, from (x, z), looking toward (fx, fz), to `along` on the street called `name`. */
 export function route(x, z, fx, fz, name, along) {
@@ -14,16 +16,69 @@ export function route(x, z, fx, fz, name, along) {
     }
     return way ? [me, ...way.map(n => ({ x: n.x, z: n.z })), goal] : [me, goal];
 }
+/** The same, for a car that is driving: it never turns round in the street (only where there's no other way at all), rather round the block, and not at a crossing it's already in. ok(node): where it may go; room: how far it needs before a corner. */
+export function way(x, z, fx, fz, name, along, ok = null, room = 9) {
+    const to = street(name), goal = streetPoint(to, along, 0, {}); let st = null, best = 1e9; const c = {};
+    for (const q of PL.STREETS) { streetCoords(q, x, z, c); const off = Math.max(0, q.a0 - c.along, c.along - q.a1) + Math.abs(c.d) + Math.abs(fx * q.uz - fz * q.ux) * 9; if (off < best) { best = off; st = q; } }
+    const at = streetCoords(st, x, z, {}).along, me = streetPoint(st, at, 0, {}); let dir = fx * st.ux + fz * st.uz < 0 ? -1 : 1; if (st === to && (along - at) * dir > -1) return [me, goal];
+    let first = nodeAhead(st, at + dir * 0.5, dir); if (!first || ok && !ok(first)) { dir = -dir; if (st === to && (along - at) * dir > 0) return [me, goal]; first = nodeAhead(st, at + dir * 0.5, dir); } if (!first) return [me, goal];
+    const key = (n, q, d) => n.id * 1000 + q * 2 + (d > 0 ? 1 : 0), d0 = Math.hypot(first.x - me.x, first.z - me.z), open = [{ n: first, q: st.id, d: dir, l: d0, prev: null }], done = new Set(); let end = null;
+    while (open.length) {
+        let b = 0; for (let i = 1; i < open.length; i++) if (open[i].l < open[b].l) b = i; const o = open.splice(b, 1)[0]; if (o.end) { end = o.prev; break; } const k = key(o.n, o.q, o.d); if (done.has(k)) continue; done.add(k);
+        for (const m of movesFrom(o.n)) {
+            const same = m.street === o.q, l = o.l + (same ? (m.dir === o.d ? 0 : 600) : 8 + (o.prev ? 0 : (d0 < room ? 90 + (room - d0) * 9 : 0))); if (m.street === to.id) { const a = nodeAlong(to, o.n), far = (along - a) * m.dir; if (far >= 0 && (!m.node || far <= Math.abs(nodeAlong(to, m.node) - a) + 0.1)) { open.push({ end: true, prev: o, l: l + far }); continue; } }
+            if (!m.node || ok && !ok(m.node)) continue; open.push({ n: m.node, q: m.street, d: m.dir, l: l + m.len + (blocked(m.street, m.dir, o.n) ? 900 : 0), prev: o });
+        }
+    }
+    if (!end) return [me, goal]; const out = [goal]; for (let o = end; o; o = o.prev) out.unshift({ x: o.n.x, z: o.n.z }); out.unshift(me); return out;
+}
+const TURN = { right: 6, left: 8 };
+/** The way as a line in the lane, with its corners: { rail, turns: [[from, to (metres along it), the crossing, to the right?]], end } */
+function lane(W) {
+    const V = [W[0]]; for (let i = 1; i < W.length; i++) { const a = V[V.length - 1], b = W[i]; if (Math.hypot(b.x - a.x, b.z - a.z) > 0.6) V.push(b); } if (V.length < 2) return null; const D = []; for (let i = 1; i < V.length; i++) { const dx = V[i].x - V[i - 1].x, dz = V[i].z - V[i - 1].z, l = Math.hypot(dx, dz); D.push([dx / l, dz / l]); }
+    // (the right-hand side of a way (ux, uz) is (-uz, ux); the last piece goes on a little, so that there's something to look at)
+    const n = D.length, side = (v, d) => [v.x - d[1] * LANE, v.z + d[0] * LANE], P = [side(V[0], D[0])], turns = []; const line = (to, gap = 5) => { const a = P[P.length - 1], l = Math.hypot(to[0] - a[0], to[1] - a[1]), k = Math.max(1, Math.round(l / gap)); for (let i = 1; i <= k; i++) P.push([a[0] + (to[0] - a[0]) * i / k, a[1] + (to[1] - a[1]) * i / k]); };
+    for (let i = 1; i < n; i++) {
+        const a = D[i - 1], b = D[i], x = a[0] * b[1] - a[1] * b[0], v = V[i]; if (Math.abs(x) < 0.12) { line(side(v, b)); continue; }
+        // where the two lanes meet, and an arc from the one into the other
+        const p = side(v, a), q = side(v, b), t = ((q[0] - p[0]) * b[1] - (q[1] - p[1]) * b[0]) / x, m = [p[0] + a[0] * t, p[1] + a[1] * t], r = x > 0 ? TURN.right : TURN.left, l0 = P[P.length - 1], room = Math.max(1.5, Math.min(r, (m[0] - l0[0]) * a[0] + (m[1] - l0[1]) * a[1])), A = [m[0] - a[0] * room, m[1] - a[1] * room], B = [m[0] + b[0] * r, m[1] + b[1] * r]; line(A); const i0 = P.length - 1;
+        for (let k = 1; k <= 12; k++) { const u = k / 12, w = 1 - u, h = 0.62; const c1 = [A[0] + a[0] * room * h, A[1] + a[1] * room * h], c2 = [B[0] - b[0] * r * h, B[1] - b[1] * r * h]; P.push([w * w * w * A[0] + 3 * w * w * u * c1[0] + 3 * w * u * u * c2[0] + u * u * u * B[0], w * w * w * A[1] + 3 * w * w * u * c1[1] + 3 * w * u * u * c2[1] + u * u * u * B[1]]); } turns.push([i0, P.length - 1, v, x > 0]);
+    }
+    const e = side(V[n], D[n - 1]); line(e); const ie = P.length - 1; line([e[0] + D[n - 1][0] * 12, e[1] + D[n - 1][1] * 12]); const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const rail = new Rail(P), k = rail.len / (L[L.length - 1] || 1); return { rail, turns: turns.map(q => [L[q[0]] * k, L[q[1]] * k, q[2], q[3]]), end: L[ie] * k };
+}
+const _t = {};
+/** How fast the corner is taken, how hard the car slows for it, how far off its line it looks for a new one, how long her hands are off the wheel before it's the car's again (s). */
+export const HW = { turn: 5.2, slow: 2.6, lost: 5.5, rest: 0.3, soft: 0.7 };
 export class Homeward {
-    constructor(name, along) { this.name = name; this.along = along; this.off(); }
-    off() { this.way = null; this.i = 0; this.stuck = 0; this.back = 0; this.there = false; }
+    /** ok(node): crossings it may use (left out: all of them) */
+    constructor(name, along, ok = null) { this.name = name; this.along = along; this.ok = ok; this.line = null; this.way = null; this.s = 0; this.wait = 0; this.rest = 0; this.k = 0; this.off(); }
+    /** Her hands are on it. The way stays what it was. */
+    off() { this.stuck = 0; this.back = 0; this.there = false; }
+    /** Where the car is and where along the line; a new line if she has left the old one, or is past the end of it. */
+    find(dt, on) {
+        const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, {}), n = toLocal(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h), {}); p.fx = n.x - p.x; p.fz = n.z - p.z; p.h = Math.atan2(p.fx, p.fz); this.wait -= dt; let far = 1e9;
+        if (this.line) { const R = this.line.rail; let at = this.s; for (const q of R.P) if (q.s > this.s - 5 && q.s < this.s + 24) { const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < far) { far = d; at = q.s; } } far = Math.sqrt(far); this.s = at; R.at(at, _t); p.turned = Math.cos(_t.h - p.h) < 0.2; }
+        if (!this.line || (far > HW.lost || p.turned && !this.back || on && this.s > this.line.end - 1) && this.wait <= 0) { this.wait = 0.8; const past = on && this.line && this.s > this.line.end - 1, W = way(p.x + (past ? p.fx * 3 : 0), p.z + (past ? p.fz * 3 : 0), p.fx, p.fz, this.name, this.along, this.ok, TURN.left + 3 + Math.max(0, c.speed ** 2 - HW.turn ** 2) / (2 * HW.slow)); this.way = W; this.line = lane(W); this.s = 0; if (this.line) this.s = this.line.rail.near(p.x, p.z).s; }
+        return this.line ? p : null;
+    }
+    /** The next corner of the way she's on: { x, z, right, far: metres to where the wheel turns }, or null. */
+    next() { if (!this.find(0, true)) return null; for (const [a, b, v, right] of this.line.turns) if (this.s < b) return { x: v.x, z: v.z, right, far: a - this.s }; return null; }
+    /** As fast as the next corner lets one. */
+    pace(v) { const s = this.s; for (const [a, b] of this.line.turns) if (s < b) return s > a - 1 ? Math.min(v, HW.turn) : Math.min(v, Math.sqrt(HW.turn ** 2 + 2 * HW.slow * (a - 1 - s))); return v; }
+    wheel(p) { const R = this.line.rail, t = R.at(this.s + 3.6 + Math.max(0, ctx.car.speed) * 0.3, _t), da = wrap(Math.atan2(t.x - p.x, t.z - p.z) - p.h); this.da = da; return cl(-da * 2.4, -1, 1); }
+    /** The gas is hers and nobody holds the wheel: it follows the line, and lets the corner come no faster than it can be taken. True while it does. */
+    steer(ctl, dt) {
+        const c = ctx.car; if (Math.abs(ctl.steer) > 0.1) { this.rest = this.k = 0; return false; } this.rest += dt; if (this.rest < HW.rest || ctl.hold || c.vF < -0.3 || c.speed < 0.3 && ctl.throttle < 0.05) { this.k = 0; return false; }
+        const p = this.find(dt, true); if (!p) return false; this.k = Math.min(1, this.k + dt / HW.soft); ctl.steer = this.wheel(p) * this.k; ctl.fine = false; ctl.analog = true; ctl.pull = 0; ctl.boost = false;
+        const v = this.pace(99); if (c.vF > v - 0.4) { ctl.throttle *= cl((v + 0.4 - c.vF) / 0.8, 0, 1); if (c.vF > v + 0.4) ctl.brake = Math.max(ctl.brake, cl((c.vF - v) * 0.25, 0, 0.5)); } return true;
+    }
     /** The hands for this frame. */
     drive(ctl, dt, speed = 7.5) {
-        const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, {}), n = toLocal(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h), {}), fx = n.x - p.x, fz = n.z - p.z; if (!this.way) { this.way = route(p.x, p.z, fx, fz, this.name, this.along); this.i = 0; }
-        const W = this.way; let a, b, L, u, ux, uz; for (;;) { a = W[this.i]; b = W[this.i + 1]; L = Math.hypot(b.x - a.x, b.z - a.z) || 1; ux = (b.x - a.x) / L; uz = (b.z - a.z) / L; u = (p.x - a.x) * ux + (p.z - a.z) * uz; if (this.i < W.length - 2 && L - u < 8) this.i++; else break; }
-        const last = this.i === W.length - 2, left = L - u; if (last && left < 1.5) { this.there = true; return void Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); }
-        const q = Math.min(u + 9, L + (last ? 9 : 0)), tx = a.x + ux * q - uz * 1.4, tz = a.z + uz * q + ux * 1.4, da = wrap(Math.atan2(tx - p.x, tz - p.z) - Math.atan2(fx, fz)), v = Math.min(Math.abs(da) > 0.3 ? 4 : speed, last ? Math.max(1.6, left * 0.45) : left < 20 ? 5 : speed);
-        if (c.speed < 0.5) this.stuck += dt; else this.stuck = 0; if (this.stuck > 1.8) { this.stuck = 0; this.back = 1.5; } if (this.back > 0) { this.back -= dt; return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: false, steer: Math.sign(da || 1), fine: false, analog: true, boost: false }); }
-        Object.assign(ctl, { steer: cl(-da * 2.2, -1, 1), throttle: c.speed < v ? 0.45 : 0, brake: c.speed > v + 1 ? 0.4 : 0, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 });
+        const c = ctx.car, p = this.find(dt, false); if (!p) return void Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); const left = this.line.end - this.s; this.rest = this.k = 1;
+        if (left < 1.5) { this.there = true; return void Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); }
+        const steer = this.wheel(p), v = Math.min(this.pace(speed), Math.abs(this.da) > 0.5 ? 4 : speed, Math.max(1.6, left * 0.45));
+        if (c.speed < 0.5) this.stuck += dt; else this.stuck = 0; if (this.stuck > 1.8) { this.stuck = 0; this.back = 1.5; } if (this.back > 0) { this.back -= dt; return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: false, steer: Math.sign(this.da || 1), fine: false, analog: true, boost: false }); }
+        Object.assign(ctl, { steer, throttle: c.speed < v ? 0.45 : 0, brake: c.speed > v + 0.6 ? 0.4 : 0, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 });
     }
 }
