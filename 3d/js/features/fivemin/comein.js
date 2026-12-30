@@ -72,7 +72,7 @@ export function enter({ free = false, empty = null, from = free && new URLSearch
 registerState("smCome", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { N.lbl = l.textContent; l.textContent = ""; } A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; HUD.prompt(""); pushOff(); const n = N; N = null; input.stick2d = n.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && n.lbl != null) l.textContent = n.lbl; title(0); n.V.stop(0.6); if (n.gold.dispose) n.gold.dispose(); if (n.sweep) n.sweep.free(); n.arm.free(); n.cart.dispose(); for (const p of [n.M, n.B, n.L, n.U, n.Y]) { p.f.hand = p.f.hand2 = null; p.f.obj.removeFromParent(); if (p.f.own) p.f.own.dispose(); } n.S.dispose(); X.free("comein"); ctx.view = null; },
+    exit() { if (!N) return; HUD.prompt(""); pushOff(); const n = N; N = null; input.stick2d = n.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && n.lbl != null) l.textContent = n.lbl; title(0); n.V.stop(0.6); if (n.gold.dispose) n.gold.dispose(); if (n.sweep) n.sweep.free(); n.arm.free(); n.cart.dispose(); for (const p of [n.M, n.B, n.L, n.U, n.Y]) { p.f.hand = p.f.hand2 = null; p.f.obj.removeFromParent(); p.f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); if (p.f.own) p.f.own.dispose(); } n.S.dispose(); X.free("comein"); ctx.view = null; },
     update(dt) { if (N) tick(dt); },
 });
 addTouchButton({ id: "smCome", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.asks) });
@@ -157,14 +157,14 @@ async function last(cold) {
     N.near = [K.L[0] + 0.2, 0.75, K.L[1]]; await when(() => N.hit, T.more); N.near = null; L.f.look(null); L.pose("stand", 0.7); L.put(K.L[0] + 0.55, K.L[1], PI / 2, 0.02); await wait(0.7); cut("okay"); feel(L.f, "smile"); L.f.look(head(B)); await wait(0.4); await line("okaylast", 0.6);
     cut("in"); L.f.look(null); U.f.look(null); const way = [[-2.6, 52.2, 0.02], [-4.4, 51.5, 0.12], [-6.0, 50.9, 0.12], [-7.4, 51.3, EA.high], [-9.5, 52.0, EA.high], [-9.5, 54.2, EA.high], [-9.2, 55.4, EA.high]], a = L.go(way, 1.8), b = (async () => { await self(U, U.f.rise2(1.5)); U.f.hat("hands"); U.still = "hathands"; await U.go(way, 1.75); })(); await wait(2.6); B.pose("stand", 0.4); void over(0.6, k => { N.door = 0.62 * k; }); await when(() => L.x < -8.9 && U.x < -7.2, 14);
     // we stay outside. It rolls, all by itself
-    cut("alone"); await Promise.all([a, b]); N.door = 0.16; table(); N.lampTo = 0.6; await wait(0.6); N.rolling = true; await wait(3.4); N.rolling = false; coin(HIGH(8), 0.8); N.gold.add(K.C[0] + 0.45, N.cz + 0.35); await wait(1.4);
+    cut("alone"); await Promise.all([a, b]); N.door = 0.16; table(); N.lampTo = 0.32; await wait(0.6); N.rolling = true; await wait(3.4); N.rolling = false; coin(HIGH(8), 0.8); N.gold.add(K.C[0] + 0.45, N.cz + 0.35); await wait(1.4);
     cut("window", { over: 3.5 }); await wait(6.0); N.sweep = sweeper(N.root, new Rail([[-0.5, 20], [-0.5, 118]])); N.sweep.go(59); cut("end", { over: 3 }); await wait(6.0);
     await over(1.4, k => title(Math.max(0.01, k))); await wait(1.8); for (let i = 1; i <= 3; i++) { title(1, i); await wait(1.15); } await wait(2.4); await stage.fade(1, 1.6); title(0);
 }
 /** He goes a little way by himself (bunim.js moves him): so long he isn't put anywhere. */
 async function self(p, way) { p.loose = true; await way; p.loose = false; }
 /** Five heads round a table. */
-function table() { const at = (p, x, z, h, pose) => { const v = N.S.rooms.spot(x, 0, z, new V3()); p.put(v.x, v.z, h, v.y); p.own = false; p.pose(pose, 0); }; at(N.M, -1.80, 0.30, PI / 2, "sit"); at(N.U, -1.80, 0.92, PI / 2, "sit"); at(N.L, -1.10, -0.28, 0, "sit"); at(N.Y, -1.10, 1.50, PI, "sit"); at(N.B, -0.62, -0.62, 0.3, "stand"); N.B.f.act("wag"); feel(N.L.f, "laugh"); feel(N.M.f, "smile"); feel(N.Y.f, "five"); }
+function table() { const at = (p, x, z, h, pose) => { const v = N.S.rooms.spot(x, 0, z, new V3()); p.put(v.x, v.z, h, v.y); p.own = false; p.pose(pose, 0); }; at(N.M, -1.80, 0.30, PI / 2, "sit"); at(N.U, -1.80, 0.92, PI / 2, "sit"); at(N.L, -1.10, -0.28, 0, "sit"); at(N.Y, -1.10, 1.32, PI, "sit"); at(N.B, -0.62, -0.62, 0.3, "stand"); N.B.f.act("wag"); feel(N.L.f, "laugh"); feel(N.M.f, "smile"); feel(N.Y.f, "five"); }
 
 // ───────────── the picture ─────────────
 function view(dt) {

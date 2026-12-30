@@ -18,6 +18,7 @@ import { promptAt } from "./night.js";
 import { S as SKY } from "../atmos/common.js";
 import { WN } from "../life/windows.js";
 import { PU } from "../life/puffs.js";
+import { setMistPin } from "../life/breath.js";
 import { Gold } from "./sheet.js";
 import { Eye, tau } from "./trailkit.js";
 import { overBank } from "./overbank.js";
@@ -52,7 +53,7 @@ function make(W_) {
     N = { T, L, M, U, cart, gold, key, V: X.mouth(), Z: waits(), rope: knotted(), bank: overBank(r), arm: FOLK.coatArm(), t: 0, px: AV.from, pv: 0, said: [], took: [], log: [], phase: "knot", shot: "", back: () => { WN.power = power || null; } }; r.add(N.rope); N.arm.visible = false; N.say = speaker(N, () => N);
     // (over the bank there's nobody at home; the bank has its night light on)
     { const B = N.bank; B.g.traverse(o => { if (o.isLight) o.intensity = 0; if (o.material && o.material.isMeshBasicMaterial) o.visible = false; if (o.material && o.material.emissive && o.material.emissiveIntensity > 0.2 && o.material.emissiveIntensity < 1) o.material.emissiveIntensity = 0.02; if (/smGoodShoe|smBrush/.test(o.name)) o.visible = false; }); B.b.obj.visible = false; for (const [x, y, z, k, d] of [[0, 2.2, 1.6, 16, 8], [-4.3, 1.7, 1.0, 5, 5], [4.3, 1.7, 1.0, 5, 5]]) { const l = new THREE.PointLight("#ffd9a0", k, d, 1.6); l.position.set(x, y, z); B.g.add(l); } }
-    N.steam = []; N.eye = new Eye({}, () => ({ x: N.px, z: AV.z, h: PI / 2 }), W); T.guest = { tick, look, controls, dispose }; cart.obj.position.set(AV.knot[0], 0.03, AV.knot[1]); cart.obj.rotation.y = PI / 2; stands(0); void plays(N); return p;
+    N.steam = []; setMistPin(false); /* (the town's own dawn mist drifted right in front of the lens) */ N.eye = new Eye({}, () => ({ x: N.px, z: AV.z, h: PI / 2 }), W); T.guest = { tick, look, controls, dispose }; cart.obj.position.set(AV.knot[0], 0.03, AV.knot[1]); cart.obj.rotation.y = PI / 2; stands(0); void plays(N); return p;
 }
 
 /** Upright, sideways: [from, to, how wide, k], from the middle between the two of them: metres to their left (the bank's side), up, ahead. It goes along with them; k: how much of their way (1: all of it), and how much of it what it looks at does */
@@ -108,7 +109,7 @@ function look(dt, cam) {
 }
 function controls(ctl) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); ctx.car.vx = ctx.car.vz = 0; return true; }
 function dispose() {
-    if (!N) return; const n = N; N = null; n.back(); for (const m of n.steam) m.steam = true; if (n.push) n.push.dispose(); else n.cart.dispose(); n.rope.free(); n.bank.free(); n.arm.free(); n.V.stop(0.6); if (n.T.town.spill) n.T.town.spill.visible = true; HUD.prompt(""); if (n.gold.dispose) n.gold.dispose(); n.gold.obj.removeFromParent(); n.key.removeFromParent();
+    if (!N) return; const n = N; N = null; n.back(); setMistPin(null); for (const m of n.steam) m.steam = true; if (n.push) n.push.dispose(); else n.cart.dispose(); n.rope.free(); n.bank.free(); n.arm.free(); n.V.stop(0.6); if (n.T.town.spill) n.T.town.spill.visible = true; HUD.prompt(""); if (n.gold.dispose) n.gold.dispose(); n.gold.obj.removeFromParent(); n.key.removeFromParent();
     for (const f of [n.L, n.M, n.U]) { f.hand = f.hand2 = null; f.obj.removeFromParent(); if (f.own) f.own.dispose(); } ctx.car.showDriver(true);
 }
 addTouchButton({ id: "smWalk", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.near) });
