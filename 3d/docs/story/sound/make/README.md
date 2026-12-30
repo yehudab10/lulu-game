@@ -70,7 +70,8 @@ One recording a line of `3d/js/features/fivemin/lines.js`, in `3d/assets/fivemin
 - **Laughing** can't be made: "Ha!" is read out. Chapter 4's laughs are real ones, given away (`five-laughs.py`, `takes-five/laughs/`, `../CREDITS.md`).
 - **Not in `voices.js` on purpose:** `tapefive` and `imbackhere` (chapter 4). They're played by the hundred and through a shutter, so they are sounds (`3d/docs/next/five/sound/`); `fivevoice.js › WINDOWS` knows.
 - Bunim: three voices to choose from in `3d/docs/next/five/voices/bunim-1` to `-3.mp3`; it's number 2 so far (higher than Zaidy, who speaks in the same chapter).
-- **Which word has the weight** can't be ordered: capital letters did nothing for "I want THEM." (all 24 takes leant on "want"). Said inside a longer sentence ("Who do I want? I want THEM.") it comes by itself; the rest is cut off (`takes-five/shouts/wantthem.flac`).
+- **Which word has the weight** can't be ordered: capital letters did nothing for "I want THEM." (all 24 takes leant on "want"). Said inside a longer sentence ("Who do I want? I want THEM.") it comes by itself; the rest is cut off (`takes-five/shouts/wantthem.flac`, `inline.flac`: she whispers it, and on LINE the voice comes through).
+- **Whispering** (5.1 to 5.3): `m5w` and `l5w` are Mirel's and Lulu's takes with most of the voice taken out and breath put in (`v2-lines.py`, `whisper_`). The model copies that and really whispers: no pitch left (0 Hz in `heard.json`; 105 is a creak), every word clear, and each still nearer to herself than to the other. Which lines: `five-voice.py`, `hushed`. They're 2 dB quieter.
 - Mendel (chapter 5, Zaidy at twenty) has one line. His take (`v5`) is the first one of `mendela` in `five-cast.py`: about 120 Hz.
 - `python five-voice.py pack 1` treats and packs again without speaking. `python five-voice.py hear out.json 1` reads everything back.
 - Every line comes out at -18 LUFS, which is what `sound.js` was mixed under.

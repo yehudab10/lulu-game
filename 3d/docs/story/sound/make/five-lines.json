@@ -627,11 +627,8 @@
    "pick": "~3"
   },
   "inline": {
-   "try": [
-    "He was in line?",
-    "He was in LINE?",
-    "Not at the bakery. He was in LINE?"
-   ]
+   "file": "inline.flac",
+   "lu": -19.0
   },
   "goon": {
    "try": [
@@ -693,7 +690,8 @@
     "Push. Push, push, push.",
     "Push! Push, push, push!"
    ],
-   "lu": -19
+   "lu": -20,
+   "pick": "+w1~6"
   },
   "nobodyhere": {
    "try": [
