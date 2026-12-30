@@ -288,6 +288,8 @@ They come with the scenes (`NEEDS.bagelsound`, `NEEDS.rampsound` are in the scen
 
 The road back has no engines but hers (`N.lone`). In the lamp room there's next to nothing: rain on the panes (.30), the lamp's hum (.45), the sea (.05).
 
+**Measured** from the page itself (played in real time, voice and everything else on two tapes; nobody has listened to it). The voices of 6.3 and 6.4 weren't there yet: a recording of about the same length by the same or a like person stood in. Before the DING 1.2 s at -50 dB, then the coin 30 dB above it. At the film the noise falls by 20 dB within a second. While the bagel man and she call to each other, her engine is off and the rain and the brakes hold back (`N.soft`). Two-channel loops have .35 s of themselves before and after, like the others (`four.py › write2`); the older ones without it are played from their first moment (`M.to`).
+
 ## The way across: 6.6 (`rope.js`), made by `water.py`
 
 `X.load("across")`, on top of what the scene loads.
