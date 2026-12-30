@@ -34,13 +34,13 @@ export const need = () => { X.load("out"); return Promise.all([F.luluReady(), F.
 const SHOT = {
     noon: { t: [[1.75, 2.95, -6.3], [0.02, 1.92, 0.2], 46], w: [[2.7, 2.45, -5.4], [0.15, 2.02, 0.3], 38], drift: [-0.10, 0.02, 0.06] },
     street: { t: [[10.6, 1.72, 17.2], [0.6, 0.90, 13.6], 52], w: [[10.9, 1.45, 17.4], [0.6, 1.10, 13.9], 34], drift: [-0.05, 0, 0] },
-    dina: { t: [[-0.05, 1.10, 16.1], [-2.36, 0.98, 13.7], 34], w: [[0.05, 1.05, 16.1], [-2.45, 0.98, 13.7], 25], k: 0.9 },
+    dina: { t: [[-0.05, 1.10, 16.1], [-2.50, 0.98, 13.7], 36], w: [[0.05, 1.05, 16.1], [-2.45, 0.98, 13.7], 25], k: 0.9 },
     lulu: { t: [[5.35, 1.18, 16.0], [6.18, 0.78, 12.6], 44], w: [[5.2, 1.12, 16.1], [6.05, 0.86, 12.6], 30], k: 0.9 },
-    wheel: { t: [[11.6, 2.05, 14.7], [1.5, 0.45, 13.05], 48], w: [[10.8, 1.60, 16.3], [1.2, 0.70, 13.35], 33] },
+    wheel: { goes: 0.45, t: [[11.2, 2.05, 15.0], [1.5, 0.45, 12.72], 49], w: [[10.8, 1.60, 16.3], [1.2, 0.70, 13.35], 33] },
 };
 const cut = name => { N.shot = name; N.st = 0; N.log.push(name); };
 function view(cam) {
-    const up = cam.aspect < 1, s = SHOT[N.shot]; if (!s) return; const [f, to, fov] = s[up ? "t" : "w"], d = s.drift || [0, 0, 0], t = N.st; _a.set(f[0] + d[0] * t + Math.sin(N.t * 0.6) * 0.012, f[1] + d[1] * t + Math.sin(N.t * 0.83) * 0.012, f[2] + d[2] * t); _b.set(...to); _m.lookAt(_a, _b, UP); cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m); cam.fov = fov; cam.near = 0.1; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const up = cam.aspect < 1, s = SHOT[N.shot]; if (!s) return; const [f, to, fov] = s[up ? "t" : "w"], d = s.drift || [0, 0, 0], t = N.st; _a.set(f[0] + d[0] * t + Math.sin(N.t * 0.6) * 0.012, f[1] + d[1] * t + Math.sin(N.t * 0.83) * 0.012, f[2] + d[2] * t); _b.set(...to); if (s.goes) _b.x += Math.max(-9, N.me.x - OUT.car) * s.goes, _b.z += (N.me.z - OUT.park) * 0.6; _m.lookAt(_a, _b, UP); cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m); cam.fov = fov; cam.near = 0.1; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
 // ───────────── time ───────────── (the story's own: a pause stops it)
 const when = (fn, max = 1e9) => new Promise(res => N && N.w.push({ fn, max, t: 0, res })), wait = s => when(() => false, s);
@@ -71,7 +71,7 @@ function walks(p, dt) {
 const at = (p, x, y, z, o = new V()) => { const s = Math.sin(p.h), c = Math.cos(p.h); return o.set(p.x + c * x + s * z, Y + y, p.z - s * x + c * z); };
 const palm = (v, left, g = 0.2) => ({ x: v.x, y: v.y, z: v.z, w: 1, left, g });
 /** Sits in a car (its own metres): the neck bone goes to where it says */
-function seat(car, f, x, y, z, h) { car.add(f.obj); f.obj.position.set(0, 0, 0); f.obj.rotation.y = 0; f.update(0, { sit: true }); f.obj.updateMatrixWorld(true); const n = car.worldToLocal(f.B.head.getWorldPosition(new V())); n.applyAxisAngle(UP, h); f.obj.position.set(x - n.x, y - n.y, z - n.z); f.obj.rotation.y = h; return f; }
+function seat(car, f, x, y, z, h) { EV.inACar(f); car.add(f.obj); f.obj.position.set(0, 0, 0); f.obj.rotation.y = 0; f.update(0, { sit: true }); f.obj.updateMatrixWorld(true); const n = car.worldToLocal(f.B.head.getWorldPosition(new V())); n.applyAxisAngle(UP, h); f.obj.position.set(x - n.x, y - n.y, z - n.z); f.obj.rotation.y = h; return f; }
 function makeStreet() {
     const S = makeHome({ bare: true }), low = gfx.tier === "low", own = g => { g.traverse(o => { if (o.isMesh) S.set.own(o.geometry, ...[].concat(o.material)); }); return g; }; S.inn.visible = S.frame.visible = false; S.out.visible = true; S.inside = false; S.next = 1e9; S.set.scene.fog.color.set("#131b2c"); S.set.scene.fog.near = 20; S.set.scene.fog.far = 95;
     // (in some of the houses there's still a light on)
@@ -85,7 +85,7 @@ function makeStreet() {
     // the mattress goes over the street, on two heads
     const mat = own(EV.mattress()); S.out.add(mat); const roof = who => (p => { const f = p.f, y = 1.66; f.hand = palm(at(p, 0.27, y, 0.04), true, 0.05); f.hand2 = palm(at(p, -0.27, y, 0.04), false, 0.05); }), a = walker(F.neighbour(S.set, 3), 0.55, 9.6, 0, [[0.45, 14.0], [-1.6, 17.6], [-3.6, 19.6]], 0.86, roof()), b = walker(F.neighbour(S.set, 5), 0.55, 8.25, 0, [[0.50, 13.6], [-1.3, 17.1], [-3.0, 18.6]], 0.86, roof()); N.mat = { m: mat, a, b };
     // the man in the bathrobe with the bird, Fraidy with the pot
-    const cage = own(EV.cage()); S.out.add(cage); walker(F.bathrobe(S.set), -2.9, 14.9, PI / 2, [[1.4, 15.3], [7, 17.6], [14, 18.6]], 0.80, p => { const h = at(p, 0.36, 0.98, 0.16); p.f.hand2 = palm(h, true, 0.9); cage.position.set(h.x, h.y + 0.02, h.z); cage.rotation.set(0.05 * Math.sin(N.t * 3.1), p.h, 0.06 * Math.sin(N.t * 2.7)); cage.tick(N.t); }); const pot = own(EV.pot()); S.out.add(pot); walker(F.fraidy(S.set), -0.4, 10.5, PI / 2, [[9.0, 10.5], [16, 10.6]], 0.72, p => { p.f.hand = palm(at(p, 0.17, 0.86, 0.26), true, 0.25); p.f.hand2 = palm(at(p, -0.17, 0.86, 0.26), false, 0.25); at(p, 0, 0.77, 0.31, pot.position); pot.rotation.y = p.h; });
+    const cage = own(EV.cage()); S.out.add(cage); walker(F.bathrobe(S.set), -2.9, 14.9, PI / 2, [[1.4, 15.3], [7, 17.6], [14, 18.6]], 0.80, p => { const h = at(p, 0.36, 0.98, 0.16); p.f.hand2 = palm(h, true, 0.9); cage.position.set(h.x, h.y + 0.02, h.z); cage.rotation.set(0.05 * Math.sin(N.t * 3.1), p.h, 0.06 * Math.sin(N.t * 2.7)); cage.tick(N.t); }); const pot = own(EV.pot()); S.out.add(pot); walker(F.fraidy(S.set), -0.4, 10.5, PI / 2, [[9.0, 10.5], [18, 10.6]], 0.98, p => { p.f.hand = palm(at(p, 0.17, 0.86, 0.26), true, 0.25); p.f.hand2 = palm(at(p, -0.17, 0.86, 0.26), false, 0.25); at(p, 0, 0.77, 0.31, pot.position); pot.rotation.y = p.h; });
     // two who are already on their way
     const cars = N.cars = nearCarsMesh(3, false, { solid: true }); cars.frustumCulled = false; S.out.add(cars); [["minivan", "#7a3b36"], ["sedan", "#8d949c"], ["suv", "#30343c"]].forEach(([k, c], i) => { setShapeAt(cars, i, k); cars.setColorAt(i, new THREE.Color(c)); }); cars.count = 3; N.far = [-24, -33, -46].map((x, i) => ({ x, z: OUT.lane, red: [-1, 1].map(s => { const q = EV.halo("#ff3a24", 0.8); q.userData.s = s; S.out.add(own(q)); return q; }) }));
     // Lulu by the cart: she gives the rope one last pull

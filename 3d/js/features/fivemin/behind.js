@@ -13,7 +13,7 @@ import { makeRoad } from "./nightroad.js";
 import { wipers } from "./wipers.js";
 import { towed } from "./ringcars.js";
 import { gfx } from "../../core/quality.js";
-const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r);
+const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** from: where it begins (m along the road; down from there, toward the light) · gap: how far ahead the wagon is; near, far: when it hurries, when it waits · v: how fast (m/s) · alone: so long with no foot on the gas, then the car follows · long: how long it takes (s) */
 export const BEHIND = { from: 16460, gap: 16, near: 11, far: 34, v: 19, alone: 0.5, long: 16.5, turn: 0.52 };
 const AHEAD = [["minivan", "#7a3b36", 34], ["sedan", "#8d949c", 58], ["suv", "#30343c", 92], ["sedan", "#c9ccc8", 118], ["wagon", "#3e5f86", 158], ["minivan", "#54705a", 205], ["sedan", "#b7a27a", 262]];
@@ -30,7 +30,7 @@ function make(W) {
     return { tick, controls, dispose() { const n = N; N = null; n.M.stop(0.6); n.wip.free(); n.tied.free(); n.cars.free(); X.free("out"); thumbs.pedals(false); } };
 }
 /** The neck bone goes to where it says (in the car's own metres) */
-function sit(car, f, x, y, z, h) { car.add(f.obj); f.obj.rotation.y = h; f.update(0, { sit: true }); f.obj.updateMatrixWorld(true); const n = car.worldToLocal(f.B.head.getWorldPosition(new THREE.Vector3())); f.obj.position.set(x - n.x, y - n.y, z - n.z); }
+function sit(car, f, x, y, z, h) { EV.inACar(f); car.add(f.obj); f.obj.rotation.y = h; f.update(0, { sit: true }); f.obj.updateMatrixWorld(true); const n = car.worldToLocal(f.B.head.getWorldPosition(new THREE.Vector3())); f.obj.position.set(x - n.x, y - n.y, z - n.z); }
 function controls(ctl) {
     if (!N) return; const c = ctx.car, gap = c.s - N.s, gas = ctl.throttle > 0.06, brake = ctl.brake > 0.06; N.idle = gas || brake ? 0 : N.idle + 1 / 60;
     if (N.idle > BEHIND.alone) { const want = N.v + (gap - BEHIND.gap) * 0.5; if (c.vF < want) ctl.throttle = cl((want - c.vF) * 0.35, 0, 0.9); else if (c.vF > want + 1.5) ctl.brake = cl((c.vF - want) * 0.08, 0, 0.5); }
@@ -43,7 +43,7 @@ function tick(dt) {
     N.list.forEach(([, , ahead], i) => { const s = N.s - ahead - 5 * Math.sin(t * 0.21 + i); const y = put(s, -1.9 + 0.12 * Math.sin(i * 3), _p); N.cars.put(i, _p.x, 0, _p.z, y, { brake: Math.max(0, Math.sin(t * 0.55 - i * 0.9)) ** 4, t }); }); N.cars.done();
     N.tied.go({ x: c.pos.x, z: c.pos.z, h: c.h, v: c.speed }, dt, 0); if (N.tied.C.squeak && c.speed > 1) N.M.play("cart-wet", { vol: 0.16, rate: 1.06 }); N.wip.tick(dt, true); for (const f of N.folk) { if (f === N.D) f.look(c.obj); f.update(dt, { sit: true }); }
     // dusk: the sky still has a little light in it, and so has everything that's wet
-    R.U.uFlash.value += 0.060; R.set.hemi.intensity = 0.95; R.set.sun.intensity = 0.5; R.set.sun.position.set(c.pos.x + 20, 26, c.pos.z + 8); R.set.sun.target.position.copy(c.pos);
+    R.U.uFlash.value += 0.060; R.set.hemi.intensity = 0.95; R.spot.intensity = 26; /* (they're close ahead: her headlights would make them white) */ R.set.sun.intensity = 0.5; R.set.sun.position.set(c.pos.x + 20, 26, c.pos.z + 8); R.set.sun.target.position.copy(c.pos);
     // far ahead the light goes round. When it comes this way, one sees it
     { const f = R.far, k = f.scale.x, top = _a.set(f.position.x, 26.4 * k, f.position.z), sp = N.spin += BEHIND.turn * dt, dx = Math.sin(sp), dz = Math.cos(sp), to = _b.set(top.x + dx * 330 * k, 20 * k, top.z + dz * 330 * k), x = cam.position.x - top.x, z = cam.position.z - top.z, l = Math.hypot(x, z) || 1, face = (dx * x + dz * z) / l; N.beam.aim(top, to, 16 * k, 0.20 + 0.25 * Math.max(0, face), cam); N.eye.position.copy(top); N.eye.k = 0.35 + 1.6 * Math.max(0, face) ** 8; }
     if (N.say != null && t > N.say) { N.say = null; N.log.push("radio"); void talk.say("annoyed"); }

@@ -116,7 +116,7 @@ vec4 m=modelViewMatrix*vec4(p,1.);float px=size*projectionMatrix[1][1]*uPx/max(.
 
     const O = new THREE.Vector3(), a = {}, b = {}, C = new THREE.Vector3(), L = new THREE.Vector3(), T1 = new THREE.Vector3(), T2 = new THREE.Vector3(), lp = hw.point(light, lightD, {}); let i0 = null, dir = -1, snap = true, hit = 0, nextHit = 1.2, headL = null, lean = 0;
     const S = {
-        set, U, far, fl: 0, flT: 0, flash: 0, t: 0, calm: after ? 0.25 : 1, next: after ? 1e9 : 5, wind: 0.2, windZ: 0, sound: X.storm("road"), gust: null, nextGust: after ? 1e9 : 7, push: 0, g: 0, near: 0,
+        set, U, far, spot, fl: 0, flT: 0, flash: 0, t: 0, calm: after ? 0.25 : 1, next: after ? 1e9 : 5, wind: 0.2, windZ: 0, sound: X.storm("road"), gust: null, nextGust: after ? 1e9 : 7, push: 0, g: 0, near: 0,
         /** Lightning: `side` radians from straight ahead (+ = over the sea). */
         strike(side = 0.25 + Math.random() * 0.9, hold = 0.35, loud = 0) { const h = car.h + side, x = Math.sin(h), z = Math.cos(h), D = 250, p = cam.position, over = car.h + 1.7, r = () => (Math.random() - 0.5) * 50; U.uAt.value.set(x * D, 85, z * D); bolt.make(new THREE.Vector3(p.x + x * D, 185, p.z + z * D), new THREE.Vector3(p.x + x * D + r(), 0, p.z + z * D + r())); S.fl = hold; S.flT = 0; S.next = 8 + Math.random() * 9; set.sun.position.set(car.pos.x + Math.sin(over) * 30 + x * 14, 34, car.pos.z + Math.cos(over) * 30 + z * 14); set.sun.target.position.copy(car.pos); S.sound.thunder(loud || 0.35 + Math.random() * 0.4, 0, D, Math.sin(side)); },
         /** The car's cell of the grid moves on: the road under it, posts, rocks. */
