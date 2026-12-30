@@ -73,6 +73,8 @@ export function wet(T, k) { T.ears.stop(); T.ears = ears("up"); cue("up.rain", n
 /** Where Mirel sits. (Whoever sets the scene up says so after the place has been made; so she's put right in the first picture.) */
 function seats() { const M = N.M; if (!N.late) { mirelTo("car"); return; } mirelTo("none"); (ctx.car.driver.parent || ctx.car.driver).add(M.obj); M.obj.visible = true; M.obj.position.set(...BACK); M.obj.rotation.set(0, -1.15, 0); M.obj.scale.setScalar(1); M.pose("lookback", 0); M.feel("blank"); M.look(null); }
 function dispose() { if (!N) return; const n = N; N = null; off(n); thumbs.pedals(true); for (const g of n.things) KIT.drop(g); KIT.drop(n.timer); if (n.key) KIT.drop(n.key); n.wipe.free(); n.M.lets(); n.L.hand = null; n.L.confetti(false); H.prompt(""); film(false); ctx.car.showDriver(true); }
+/** Something in a film wants a ✋: a phone's button for it is there as long as that (the film hides everything under the thumbs), and nothing else is: thumbs.js. */
+export const asks = (n, on) => { n.asks = on; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "1" : "0"; };
 export const film = on => { document.body.classList.toggle("sm-film", on); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "0" : ""; }, off = n => { if (n.w) { n.w.dispose(); n.w = null; } };
 const after = (t, fn) => N.later.push({ t, fn }), wait = t => new Promise(r => after(t, r)), pressed = () => !!(input.pressed.interact || input.pressed.confirm), shot = (n, sec = 0) => B.aim(N, n, sec);
 
@@ -113,7 +115,7 @@ function tick(dt, T) {
         const k = p.x < -150 ? 0.42 : p.x < -70 ? 0.32 : 0.22; if (k !== N.wet) { N.wet = k; ctx.atmos.debug.weather("rain", k); cue("up.rain", null, k); }
     }
     if (N.phase === "park" && N.s >= N.rail.len - 0.05) { N.phase = "kerb"; N.at = 0; A.updateEngine(0, 0, 0, 0, false, false); }
-    if (N.phase === "drive" || N.phase === "park") { if (N.phase === "park") { thumbs.pedals(false); thumbs.stick("off"); } }
+    if (N.phase === "park" || N.phase === "kerb" && !N.w) { thumbs.pedals(false); thumbs.stick("off"); }
     // on foot, to the door
     if (N.w) { const w = N.w; w.x = cl(w.x, UP.hall[0] - 7.5, UP.hall[0] + 7.5); w.z = cl(w.z, 152.5, UP.hall[1] - 0.9); if (!w.way && w.still > UP.alone || N.goes) { if (!w.way) { w.way = { v: 1.6, pts: [[UP.hall[0], 155.4], [UP.hall[0], UP.hall[1] - 1.0]], then: () => { if (N) N.enters = true; } }; } } w.y = lerp(0.05, UP.hall[2], ease((w.z - 154.7) / 1.9)); w.tick(dt, { mine: true, talk: says === "lulu" }); N.near = !N.enters && Math.abs(w.x - UP.hall[0]) < 1.7 && w.z > UP.hall[1] - 2.6; if (N.near && pressed()) { input.pressed.interact = false; N.goes = true; } if (N.enters && !N.inside) { N.inside = true; N.near = false; H.prompt(""); cue("hall.door", () => noise(0.3, 0.05, 420), true); } if (N.near && !N.goes && !ctx.paused) promptAt(glyph("interact"), _v.set(wx(UP.hall[0], UP.hall[1]), 1.9, wz(UP.hall[0], UP.hall[1])), ctx.camera, 0); else if (N.asked) H.prompt(""); N.asked = N.near && !N.goes; }
     if (N.wish) { const q = N.wish; if (q.fn(dt, q) === false) N.wish = null; }
@@ -141,8 +143,8 @@ export const ACT = {
     upturn: () => { N.L.look(face(N.M)); N.M.look(face(N.L)); N.L.obj.rotation.y = Math.atan2(UP.car[0] - (N.late ? 0.8 : 0) - N.L.obj.position.x, UP.car[1] - N.L.obj.position.z); shot(N.late ? "rear" : "window"); }, upher: () => shot(N.late ? "rear" : "her", N.late ? 0 : 0), upboth: () => shot(N.late ? "rear" : "window"),
     /** ✋ The key is still in her hand. Mirel holds hers open; she puts it in, and it closes round it. Whoever waits too long does it by herself. */
     upkey: async () => {
-        const n = N, L = n.L, M = n.M, k = n.key = key(), palm = w => { M.B.propL.getWorldPosition(_v); return { x: _v.x, y: _v.y + 0.07, z: _v.z, w, left: false }; }; shot("hand", 0.7); L.feel("ashamed"); (L.B.handR || L.B.hand).add(k); k.position.set(0, -0.075, 0.02); M.pose("keytake", 0.7); const t0 = n.t; n.asks = true;
-        await new Promise(r => { n.wish = { fn: () => { L.hand = palm(0.45 * ease((n.t - t0) / 0.6)); if (!ctx.paused) promptAt(glyph("interact"), k.getWorldPosition(_w), ctx.camera, 0); if (n.t - t0 > 0.5 && pressed() || n.t - t0 > UP.key) { input.pressed.interact = false; r(); return false; } } }; }); if (N !== n) return; n.asks = false; H.prompt(""); const t1 = n.t; M.look(k);
+        const n = N, L = n.L, M = n.M, k = n.key = key(), palm = w => { M.B.propL.getWorldPosition(_v); return { x: _v.x, y: _v.y + 0.07, z: _v.z, w, left: false }; }; shot("hand", 0.7); L.feel("ashamed"); (L.B.handR || L.B.hand).add(k); k.position.set(0, -0.075, 0.02); M.pose("keytake", 0.7); const t0 = n.t; asks(n, true);
+        await new Promise(r => { n.wish = { fn: () => { L.hand = palm(0.45 * ease((n.t - t0) / 0.6)); if (!ctx.paused) promptAt(glyph("interact"), k.getWorldPosition(_w), ctx.camera, 0); if (n.t - t0 > 0.5 && pressed() || n.t - t0 > UP.key) { input.pressed.interact = false; r(); return false; } } }; }); if (N !== n) return; asks(n, false); H.prompt(""); const t1 = n.t; M.look(k);
         await new Promise(r => { n.wish = { fn: () => { const u = n.t - t1; L.hand = palm(0.45 + 0.55 * ease(u / 0.45) - ease((u - 0.95) / 0.6)); if (u > 0.7) once("given", () => { M.holds(k); k.position.set(0, 0, 0); cue("up.key", () => tone(2300, 0.09, "triangle", 0.03)); rumble(0.1, 0.1, 50); }); if (u > 1.05 && M.cur.name !== "keykeep") M.pose("keykeep", 0.8); if (u > 3.4) { L.hand = null; r(); return false; } } }; }); if (N === n) M.look(null);
     },
     /** She takes the timer off the dashboard and winds it up as far as it goes. The cake of six: it had stopped, and she shakes it first. */

@@ -19,7 +19,7 @@ import { cue, promptAt } from "./night.js";
 import { world, mirelTo, fade } from "./stage.js";
 import * as thumbs from "./thumbs.js";
 import * as HOUSE from "./imahouse.js";
-import { UP, DASH, HOUR, left, door, lamp, key, dressed, film, wet } from "./uptown.js";
+import { UP, DASH, HOUR, left, door, lamp, key, dressed, film, asks, wet } from "./uptown.js";
 import { wx, wz, wH } from "../town/plan.js";
 const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _n = {};
 /** The town's own metres. home: from City Hall round the corner to her mother's, on the wrong side of an empty street · bubbe: round the block to East 15th. ima, there: where the car stands [x, z, heading].
@@ -91,8 +91,8 @@ export const ACT = {
     rsin: async () => { talk.setNumber(left); N.phase = "kerb"; seats(); N.t = 0.001; N.L.look(null); N.M.look(null); shot(N.late ? "over" : "front"); cue("up.door", () => A.sfxCarDoor("shut")); await wait(0.8); },
     /** The key comes over the front seat. It's warm. ✋ takes it; after a while Lulu takes it anyway. */
     rskey: async () => {
-        const n = N, L = n.L, M = n.M, k = n.key, there = w => { M.B.propL.getWorldPosition(_v); return { x: _v.x, y: _v.y + 0.03, z: _v.z, w, left: false }; }; shot("key"); M.look(face(L)); M.pose("keyhold", 0.8); const t0 = n.t; n.asks = true;
-        await new Promise(r => { n.wish = () => { const u = n.t - t0; if (u > 0.7) { L.look(k); if (!ctx.paused) promptAt(glyph("interact"), k.getWorldPosition(_w), ctx.camera, 62); /* (under the key, not on it) */ if (pressed() || u > 4.6) { input.pressed.interact = false; r(); return false; } } }; }); if (N !== n) return; n.asks = false; H.prompt("");
+        const n = N, L = n.L, M = n.M, k = n.key, there = w => { M.B.propL.getWorldPosition(_v); return { x: _v.x, y: _v.y + 0.03, z: _v.z, w, left: false }; }; shot("key"); M.look(face(L)); M.pose("keyhold", 0.8); const t0 = n.t; asks(n, true);
+        await new Promise(r => { n.wish = () => { const u = n.t - t0; if (u > 0.7) { L.look(k); if (!ctx.paused) promptAt(glyph("interact"), k.getWorldPosition(_w), ctx.camera, 62); /* (under the key, not on it) */ if (pressed() || u > 4.6) { input.pressed.interact = false; r(); return false; } } }; }); if (N !== n) return; asks(n, false); H.prompt("");
         const t1 = n.t; let got = false; await new Promise(r => { n.wish = () => { const u = n.t - t1; L.hand = there(ease(u / 0.4) * (1 - ease((u - 0.9) / 0.5))); if (u > 0.5 && !got) { got = true; M.holds(null); L.B.handR.add(k); k.position.set(0, -0.08, 0.02); cue("up.key", () => tone(2300, 0.09, "triangle", 0.03)); rumble(0.1, 0.1, 50); } if (u > 0.8 && M.cur.name !== "keykeep") M.pose("keykeep", 0.8); if (u > 1.5) { k.visible = false; L.hand = null; r(); return false; } }; }); if (N === n) { L.look(null); shot("front", 0.9); }
     },
     rstimer: () => { N.M.look(N.timer); shot("front"); }, rsasks: () => { N.M.look(face(N.L)); N.L.look(face(N.M)); }, rsface: () => { N.M.feel("blank"); },
