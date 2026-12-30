@@ -5,10 +5,11 @@ from kit import *
 
 # ───────────── the face ─────────────
 class Face:
-    """H: the head (kit.Head), c: its middle. Everything is drawn from the front in metres round c: (u to HER left, v up)."""
+    """near: set it before eyes(), brows() and mouth() for whoever is seen from very near when it matters: three more expressions, all small. ache (the lids and brows of somebody who won't cry), well (her eyes stand in water; nothing runs down), chin (it goes up and puckers)
+    H: the head (kit.Head), c: its middle. Everything is drawn from the front in metres round c: (u to HER left, v up)."""
     def __init__(s, H, c, skin, m, lo=False):
         """lo: half the corners (the people of the street: one sees them from ten metres)"""
-        s.lo = lo; s.H, s.c, s.skin, s.m = H, np.asarray(c, float), C(skin), m; s.w = {"head": 1.0}; s.defs = {}
+        s.near = False; s.lo = lo; s.H, s.c, s.skin, s.m = H, np.asarray(c, float), C(skin), m; s.w = {"head": 1.0}; s.defs = {}
     def at(s, u, v, off=0.): return s.H.front(s.c[0] + np.asarray(u, float), s.c[1] + np.asarray(v, float), off, s.c[2] + .34)
     def move(s, name, p):
         """how the skin itself moves with an expression"""
@@ -18,9 +19,10 @@ class Face:
         if name == "laugh": d += np.stack([np.sign(x) * g * .008, g * .015, g * .013], 1)
         if name in ("open", "laugh"): k = S(ym + .012, ym - .045, y) * f; d[:, 1] -= k * (.016 if name == "open" else .019)
         if name == "oo": d -= np.stack([np.sign(x) * g * .008, g * 0, g * .006], 1)
+        if name == "chin": k = np.exp(-(x ** 2 / .034 ** 2 + (y - ym + .046) ** 2 / .022 ** 2)) * f; d[:, 1] += k * .009; d[:, 2] += k * .006
         if name == "frown": k = np.exp(-(x ** 2 / .035 ** 2 + (y - ym + .045) ** 2 / .02 ** 2)) * f; d[:, 1] += k * .005; d[:, 2] += k * .006
         return d
-    def skinmorphs(s, V): return {n: s.move(n, V) for n in ("smile", "laugh", "open", "oo", "frown")}
+    def skinmorphs(s, V): return {n: s.move(n, V) for n in ("smile", "laugh", "open", "oo", "frown") + (("chin",) if s.near else ())}
     def head(s, tip, paint=None, rings=21, seg=36, back=122):
         """the head as rings round the tip of the nose: fine in the face, nothing under the hair"""
         d0 = nrm(np.asarray(tip) - 0); X = nrm(np.cross([0, 1, 0], d0)); Y = np.cross(d0, X); P = []
@@ -56,22 +58,31 @@ class Face:
                 def sh(dx, dy): return [loc(g * (r[0] * sx + np.cos(q8) * r[0] * sr * k + dx), r[1] * sy + np.sin(q8) * r[1] * sr * k + dy) for k in (0., 1.)], .0050 + float(bul(g * r[0] * sx + dx, r[1] * sy + dy))
                 s.flat(*sh(0, 0), "#ffffff", True, {"lookX": sh(look[0], 0), "lookY": sh(0, look[1])}, ao=0, kind=SHINE)
             q = np.linspace(-1, 1, n); cv = (1 - np.abs(q) ** 2.2) ** (1 / 2.2); X_ = q * w * 1.08; ks = np.array([0, .4, 1.] if s.lo else [0, .16, .4, .7, 1.])
-            tl_ = {"": 0 * q, "sad": slant * h * (.10 * S(-.1, -1, q) - .34 * S(-.3, 1, q)), "mad": slant * h * (-.34 * S(.3, -1, q) + .05 * S(.1, 1, q))}          # (sad: the outer corner of the lid sinks; cross: the inner one)
+            tl_ = {"": 0 * q, "sad": slant * h * (.10 * S(-.1, -1, q) - .34 * S(-.3, 1, q)), "mad": slant * h * (-.34 * S(.3, -1, q) + .05 * S(.1, 1, q)), "ache": h * (.16 * S(.1, -1, q) - .40 * S(-.35, 1, q))}          # (sad: the outer corner of the lid sinks; cross: the inner one)
             ga = h * (.34 * (1 - q ** 2) - .16)
             def upper(t, m=""):
                 top = h * (crease + .42) * cv + h * .05; e = (h * 1.03 * (1 - t) - h * 1.02 * t) * cv + tl_[m] * cv if m != "glad" else ga; R, O = [], []
                 for k in ks: b = top + (e - top) * k; R.append(loc(X_, b)); O.append((-.0012 if k == 0 else .0100 if k > .3 else .0080) + bul(X_, b) * (k > 0) - .003 * np.abs(q) ** 6)
                 return R, O
             sha = C(shadow) if shadow else lid * .93; kc = [np.tile(s.skin, (n, 1)), np.tile(s.skin * [.80, .70, .66], (n, 1)), np.tile(mix(lid, sha, .45), (n, 1)), np.tile(sha, (n, 1)), np.tile(sha * .92, (n, 1))]
-            s.flat(*upper(rest), np.array(kc[::2] if s.lo else kc), False, {"blink": upper(1.), "wide": upper(wide), "heavy": upper(.5), **({"glad": upper(1., "glad")} if glad else {}), **({"sad": upper(rest, "sad"), "mad": upper(rest, "mad")} if slant else {})}, kind=SKINNY)
+            s.flat(*upper(rest), np.array(kc[::2] if s.lo else kc), False, {"blink": upper(1.), "wide": upper(wide), "heavy": upper(.5), **({"glad": upper(1., "glad")} if glad else {}), **({"sad": upper(rest, "sad"), "mad": upper(rest, "mad")} if slant else {}), **({"ache": upper(rest + .04, "ache")} if s.near else {})}, kind=SKINNY)
             def lash_(t, m=""):
                 e = (h * 1.03 * (1 - t) - h * 1.02 * t) * cv + tl_[m] * np.maximum(cv, .55) if m != "glad" else ga; th = lashw * (.35 + .65 * S(-1, .6, q)); xx = X_ + np.where(q > .9, w * wing, 0); up = np.where(q > .9, h * wing * (1.1 - t * 1.6), 0); return [loc(xx, e - th * .25 + up), loc(xx, e + th + up)], np.stack([.0112 + bul(X_, e), .0118 + bul(X_, e)])
-            s.flat(*lash_(rest), C(lash), False, {"blink": lash_(1.), "wide": lash_(wide), "heavy": lash_(.5), **({"glad": lash_(1., "glad")} if glad else {}), **({"sad": lash_(rest, "sad"), "mad": lash_(rest, "mad")} if slant else {})}, ao=0)
+            s.flat(*lash_(rest), C(lash), False, {"blink": lash_(1.), "wide": lash_(wide), "heavy": lash_(.5), **({"glad": lash_(1., "glad")} if glad else {}), **({"sad": lash_(rest, "sad"), "mad": lash_(rest, "mad")} if slant else {}), **({"ache": lash_(rest + .04, "ache")} if s.near else {})}, ao=0)
             def lower(t, m=""):
                 bot = -h * 1.22 * cv - h * .04; e = (-h * 1.03 * (1 - t) + h * .55 * t) * cv if m != "glad" else ga; R, O = [], []
                 for k in ((0, .5, 1.) if s.lo else (0, .3, .72, 1.)): b = bot + (e - bot) * k; R.append(loc(X_, b)); O.append((-.0012 if k == 0 else .0062 + .013 * max(0, t - .2)) + bul(X_, b) * (k > 0) - .003 * np.abs(q) ** 6)
                 return R, O
-            s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))][-3 if s.lo else 0:]), False, {"squint": lower(sq), **({"glad": lower(.35, "glad")} if glad else {})}, kind=SKINNY)
+            s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))][-3 if s.lo else 0:]), False, {"squint": lower(sq), **({"glad": lower(.35, "glad")} if glad else {}), **({"ache": lower(low + .05)} if s.near else {})}, kind=SKINNY)
+            if s.near:          # (water along the lower lid: behind it until `well`)
+                q_ = q * .70; X2 = q_ * w * 1.08; c2 = (1 - np.abs(q_) ** 2.2) ** (1 / 2.2); fat = (.35 + .95 * np.exp(-((q + .30) / .42) ** 2)) * (1 - np.abs(q) ** 6)
+                def wet(t, k):
+                    e = (-h * 1.03 * (1 - t) + h * .55 * t) * c2; up = h * .19 * fat * k; b = bul(X2, e); return [loc(X2, e - h * .05), loc(X2, e + up * .5), loc(X2, e + up)], np.stack([.0066 * k - .0030 * (1 - k) + b, .0084 * k - .0030 * (1 - k) + b, .0060 * k - .0030 * (1 - k) + b])
+                r0, o0 = wet(low, 0); r1, o1 = wet(sq, 0); s.flat(r0, o0, np.array([np.tile(C("#c9b9bb"), (n, 1)), np.tile(C("#f3f1f4"), (n, 1)), np.tile(C("#ffffff"), (n, 1))]), False, {"well": wet(low, 1), "squint": (r1, o1), "ache": wet(low + .05, 0)}, ao=0, kind=EYE)
+                for a_, sz in ((-.34, 1.), (.30, .62)):
+                    q8 = np.arange(8) * math.pi / 4; e = lambda t: float((-h * 1.03 * (1 - t) + h * .55 * t) * (1 - abs(a_) ** 2.2) ** (1 / 2.2) + h * .075)
+                    def spot(t, k): return [loc(a_ * w + np.cos(q8) * .0040 * sz * z, e(t) + np.sin(q8) * .0019 * sz * z) for z in (0., 1.)], (.0094 if k else -.0030) + float(bul(a_ * w, e(t)))
+                    s.flat(*spot(low, 0), "#ffffff", True, {"well": spot(low, 1), "squint": spot(sq, 0), "ache": spot(low + .05, 0)}, ao=0, kind=SHINE)
         s.eye = (x, y, w, h)
     def blush(s, x, y, a, b, col, k=.85):
         """a round pink cheek that goes up with a smile"""
@@ -82,8 +93,9 @@ class Face:
         n = 5 if s.lo else n; col = C(col); L = bend(pts, n); k = np.linspace(0, 1, n); w = np.interp(k, [0, .25, .75, 1], [.75, 1, .7, .12]) * th
         for g, nm in ((1, "L"), (-1, "R")):
             def rows(dy=0., dx=0.): x, y = L[:, 0] + dx, L[:, 1] + dy; return [np.stack([g * x, y + w * q], -1) for q in (-1, -.35, .35, 1)], np.array([[off - .001] * n, [lift] * n, [lift] * n, [off - .001] * n])
-            s.flat(*rows(), np.array([np.tile(col * .7, (n, 1)), np.tile(col, (n, 1)), np.tile(col * 1.15, (n, 1)), np.tile(col * .9, (n, 1))]), False, {"brow" + nm: rows(up * (1 - .35 * k)), "mad": rows(mad[0] * (1 - k) ** 1.3 + mad[1] * k, -.007 * (1 - k)), "sad": rows(sad[0] * (1 - k) ** 1.5 + sad[1] * k)}, ao=0, kind=kind)
+            s.flat(*rows(), np.array([np.tile(col * .7, (n, 1)), np.tile(col, (n, 1)), np.tile(col * 1.15, (n, 1)), np.tile(col * .9, (n, 1))]), False, {"brow" + nm: rows(up * (1 - .35 * k)), "mad": rows(mad[0] * (1 - k) ** 1.3 + mad[1] * k, -.007 * (1 - k)), "sad": rows(sad[0] * (1 - k) ** 1.5 + sad[1] * k), **({"ache": rows(.021 * (1 - k) ** 1.7 - .013 * k, -.004 * (1 - k))} if s.near else {})}, ao=0, kind=kind)
     def mouth(s, y, base, lip="#b8323c", inside="#3a0d12", teeth=.010, gap=None, **exp):
+        if s.near and "chin" not in exp: exp["chin"] = dict(c=base.get("c", 0) - .0050, tl=base.get("tl", .007) * .80, tu=base.get("tu", .006) * .92, w=base.get("w", .036) * .90, dy=.0030, o=.0015)
         """base and every expression: w (half), c (corners up), u / l (how far it opens up / down), tu / tl (lips), p (corner shape), o (pushed out), dy, sk (one side higher). gap: (from, to): a tooth that's out"""
         n = 9 if s.lo else 15; x = -np.cos(np.linspace(0, math.pi, n)); lip = C(lip); B = dict(w=.036, c=.0, u=.0, l=.0, tu=.006, tl=.007, p=.6, o=0., dy=0., sk=0., bow=.35, t=1.); B.update(base)
         def sh(e):

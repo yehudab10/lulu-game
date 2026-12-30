@@ -29,7 +29,7 @@ def corner(c, y): a = CH[c] * math.pi; r = (.235, .200) if abs(CH[c]) < .5 else 
 YS = (1.215, 1.020, .780); LOCKS = {c: [corner(c, y) for y in YS] for c in CH}; BONES = [q for c, (a, b, _) in LOCKS.items() for q in ((c + "1", "head", a), (c + "2", c + "1", b))]
 def build():
     f, b = Mesh(), Mesh(); F = visage(f, HC, R, SKIN, MY, nose=(.024, .021, .026), cheeks=.062, iris="#4a5a3a", brow="#9a8f88", blush="#f0757c", lip="#c04a5c"); neck(b, J, SKIN); ears(b, HC, SKIN, R[0] - .004, .9)
-    shape(b, J, GR, "#a78fc4", FLOWERS); arm(b, J, [.050, .070, .066, .058, .052], "#a78fc4", FLOWERS, to=.94, cuff=("#e6dcf0", PLAIN)); shins(b, J, SKIN * [.98, .93, .92], (.052, .050, .040, .036)); slippers(b, J, "#d98aa8", pom="#f6e3ea", L=.120, W=.056); paws(b, J, SKIN, fat=1.12)
+    shape(b, J, GR, "#a78fc4", FLOWERS); arm(b, J, [.050, .070, .066, .058, .052], "#a78fc4", FLOWERS, to=.94, cuff=("#e6dcf0", PLAIN)); shins(b, J, SKIN * [.98, .93, .92], (.052, .050, .040, .036)); slippers(b, J, "#d98aa8", pom="#f6e3ea", L=.120, W=.056); paws(b, J, SKIN, fat=1.12); wrists(b, J, SKIN)
     lo = lambda a: .120 - .20 * S(.7, 1.3, abs(a)) - .06 * S(1.8, 2.6, abs(a)); cap(b, F, lo, "#8c5a78", "scarf", off=np.array([.021] * 6 + [.018, .011])[:, None], n=24, rows=7, kind=PLAIN); edge(b, F, lo, "#a56f90", .0065, "scarf", off=.0105, n=24); tuft(b, HC + [0, -.110, -.170], (.045, .055, .035), "#8c5a78", "scarf", kind=PLAIN)
     for g in (1, -1): tuft(b, HC + [g * .055, .150, .120], (.044, .026, .026), "#d7d1cb", "scarf")
     cloth(b); return J, f.done(), b.done(), lambda p: {"all", "cloth"} if p == "cloth" else {"all", "scarf"}, extras(J, HC, [.068, .012, .036, .043, MY], {"cloth": 1}, locks={n: [np.round(p, 4).tolist() for p in q] for n, q in LOCKS.items()})

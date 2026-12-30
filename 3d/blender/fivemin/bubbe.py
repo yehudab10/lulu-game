@@ -15,6 +15,7 @@ def paint(p, n):
 def face(m):
     H = head(); F = Face(H, HC, SKIN, m); F.cheek = (.092, -.050, MY)
     F.head((0, -.10, 1.), paint, rings=22, back=140)
+    F.near = True
     F.eyes(.067, .018, .0375, .0415, iris="#6b3d1e", r=(.0270, .0300), rest=.13, low=.10, tilt=-.05, wing=.10, lashw=.0050, old=1., look=(.0110, .011))
     F.brows([(.030, .072), (.055, .087), (.082, .085), (.108, .066)], .0062, "#8d8489", up=.018, mad=(-.020, .003), sad=(.017, -.011))
     F.mouth(MY, dict(w=.040, c=.0060, tu=.0055, tl=.0068, bow=.3), lip="#c4525a", teeth=.011, smile=dict(w=.057, c=.0270, tu=.0048, tl=.0060, dy=-.003, o=.0025), frown=dict(w=.036, c=-.013, dy=.001), open=dict(w=.038, u=.007, l=.028, p=.55, t=.8), oo=dict(w=.018, u=.0060, l=.0080, p=.5, o=.007, tu=.007, tl=.008), ee=dict(w=.046, u=.006, l=.007, c=.009, p=.4), press=dict(w=.029, tu=.0024, tl=.0028, c=-.002, o=-.002), laugh=dict(w=.060, c=.027, u=.004, l=.040, p=.5, dy=.004, t=1.2, o=.006), smirk=dict(w=.044, c=.010, sk=.0085))
@@ -22,6 +23,8 @@ def face(m):
     F.line([(.046, -.040), (.068, -.047), (.092, -.036)], .0015, .35)
     for a, b in ((.024, .036), (.010, .012), (-.004, -.010)): F.line([(.108, a), (.120, (a + b) / 2 + .001), (.133, b)], .0015, .4, mv={"smile": ((0, 0), 1.8), "laugh": ((0, 0), 2.1)})
     F.line([(-.044, .120), (0, .126), (.044, .120)], .0014, .28, sides=(1,), mv={"browL": ((0, .006), 1.9), "browR": ((0, .006), 1.9), "sad": ((0, .004), 1.6)})
+    F.line([(-.017, MY - .040), (-.006, MY - .036), (.004, MY - .041)], .0002, .45, sides=(1,), mv={"chin": ((0, .006), 8.)}); F.line([(.001, MY - .051), (.012, MY - .047), (.021, MY - .053)], .0002, .45, sides=(1,), mv={"chin": ((0, .006), 8.)})
+    F.line([(-.030, .104), (-.012, .112), (.002, .108)], .0002, .4, sides=(1, -1), mv={"ache": ((0, .004), 6.)})
     return F
 def hair(m):
     hd = {"head": 1.}; c = HC + [0, .018, -.014]; R3 = np.array([.202, .198, .194]); lon = np.arange(24) * 2 * math.pi / 24
@@ -103,7 +106,14 @@ def things(m):
     V, T = grid(R, True, True); T = fix(V, T, Q(0, 0, .2))[1]; pan = lambda v, n: np.where((np.floor((np.arctan2((v - h) @ Y, (v - h) @ X) / (2 * math.pi) * 8 + 8.01)).astype(int) % 2 == 0)[:, None], C("#b8252f"), C("#efe2c6"))
     V2 = V[T].reshape(-1, 3); T2 = np.arange(len(V2)).reshape(-1, 3); mid = V[T].mean(1); k = np.repeat(pan(mid, None), 3, 0); m.add(V2, T2, k, w, "umbrella", .6); m.add(V2, T2[:, ::-1], k * .55, w, "umbrella", .3); V, T = ball(Q(0, 0, .625), (.008, .008, .022), 6, 4); m.add(V, T, "#3a3a40", w, "umbrella")
     h = np.array(J["sh"]) + AD * (J["up"] + J["fo"] + .070 * J["hs"]) + PN * .022; w = {"propL": 1.}; Q = lambda x, y, z: h + AD * x + PN * y + up * z; V, T = tube([Q(0, .004, -.075), Q(0, .010, -.055), Q(0, 0, -.03), Q(0, -.002, .03), Q(0, .010, .055), Q(0, .004, .075)], [(.010, .024), (.019, .026), (.012, .020), (.012, .020), (.019, .026), (.010, .024)], 8, up=PN); m.add(V, T, "#e9d9b2", w, "phone", .7, kind=GLOSS)
+TUCK = (-.150, .440, .200); BONES = [("tuck", "skF1", TUCK)]
+def tucked(m):
+    """where her right hand can take hold of the coat and lift it (the bone `tuck`; at rest it changes nothing): the cloth round that point comes along, less and less, and hangs from it"""
+    for i in np.unique(m.T[np.isin(m.P, ("coat", "house"))]):
+        d = m.V[i] - np.array(TUCK); k = .94 * math.exp(-(d[0] / .125) ** 2 - (d[2] / .16) ** 2) * float(S(.70, .47, m.V[i][1]))
+        if k > .02: m.W[i] = {**{n: q * (1 - k) for n, q in m.W[i].items()}, "tuck": k}
+    return m
 def build():
     f, b = Mesh(), Mesh(); F = face(f); hair(b); wisps(b); glasses(b, F); ears(b); rest(b); house(b); coat(b); hands(b, J, SKIN, None, fat=1.12); things(b)
     up = {"all", "hair", "neck", "ears", "earringL"}; in_, out_ = up | {"house", "puffL", "puffR", "collar", "apron"}, up | {"coat", "sleeveL", "sleeveR", "house"}
-    return J, f.done(), b.done(), lambda p: out_ if p in ("coat", "sleeveL", "sleeveR") else {p} if p in ("dish", "umbrella", "phone") else in_, {"wear": {"hair": 1, "neck": 1, "ears": 1, "earringL": 1, "collar": 1, "house": 1, "puffL": 1, "puffR": 1, "indoors": 1, "apron": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY]}
+    return J, f.done(), tucked(b.done()), lambda p: out_ if p in ("coat", "sleeveL", "sleeveR") else {p} if p in ("dish", "umbrella", "phone") else in_, {"wear": {"hair": 1, "neck": 1, "ears": 1, "earringL": 1, "collar": 1, "house": 1, "puffL": 1, "puffR": 1, "indoors": 1, "apron": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY]}
