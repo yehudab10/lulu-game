@@ -18,6 +18,7 @@ import { fade } from "./stage.js";
 import { promptAt } from "./night.js";
 import * as P from "./props.js";
 import * as ROW from "./row.js";
+import { GRID, STEPS, HIGH, LOW, ringing } from "./coinnotes.js";
 import { slippers } from "./slippers.js";
 import { makeShore } from "./shore.js";
 import { FIRST, LANES, ROW as THREE8, own } from "./line.js";
@@ -25,36 +26,32 @@ import { faces } from "./guard.js";
 import { makeCart, HANDLE } from "./cart.js";
 import { Ink, Pen, note, read as readAll, SHEET } from "./wrote.js";
 import { Gold, LAMP, VIEW, at, hang, makeSheet, under } from "./sheet.js";
-/** up, down: how long the picture takes (s) · coin: how big the gold is from close by (1: as big as from above) · alone: with nobody writing for so long, Mirel lays a row (s), and how fast (m/s) · still: she has written, and stands so long: is that it? (s); yes: nobody answers that either (s) · end: the cart is empty, and that has been heard (s) */
-export const LIFT = { up: 4.8, down: 4.6, coin: 0.4, alone: 15, hers: 2.9, still: 12, yes: 14, end: 2.4 };
+/** up, down: how long the picture takes (s) · coin: how big the gold is from close by (1: as big as from above) · alone: with nobody writing for so long, Mirel lays a row (s), and how fast (m/s) · still: she has written, and stands so long: is that it? (s); yes: nobody answers that either (s) · end: the cart is empty, and that has been heard (s) · wait: at the very end the light comes round, after so long at the latest (s) */
+export const LIFT = { up: 4.8, down: 4.6, coin: 0.4, alone: 15, hers: 2.9, still: 12, yes: 14, end: 2.4, wait: 6 };
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** big: how much bigger than life Lulu and the cart are from up here · her: how much Mirel is, and lean: how far she's tipped toward the lens (rad), or one would see nothing but her hair · Lulu behind the cart (m) · the sheet moves on: when less than this much of it is empty (0…1), so long after the thumb is up (s), so far (what was written last lies there, 0…1; the phone sideways, upright), how fast · side: one sees this much more of the sea's side (m; sideways, upright) ·
  *  edge: with the thumb this near the edge the paper comes along (0…1), so fast (m/s) · two: a second finger within so long is a hand that pushes (s) · stick: how fast with a stick or keys (m/s) */
 export const WR = { big: 1.55, her: 1.75, lean: 0.65, arm: 0.9, on: 0.38, wait: 0.7, to: [0.3, 0.42], side: [0.75, 1.35], pan: 2.6, edge: 0.13, pull: 9, two: 0.35, stick: 7 };
-/** The low notes under it, one every eight coins; with the ten above them it's never wrong. (A flat, F, D flat, E flat, as the radio in chapter 1.) */
-/** Everything rings on one grid (s): three to a coin when she runs as she likes to, two when she hurries. One doesn't hear it, one hears that it's music. */
-const GRID = 0.0421;
-const STEPS = [0, 2, 4, 7, 9], HIGH = n => 68 + STEPS[n % 5] + 12 * Math.floor(n / 5), LOW = [44, 41, 37, 39, 44, 48, 37, 39];
 let N = null;
 export const now = () => N;
 export const need = () => Promise.all([FOLK.ready("lulu", "mirel"), X.load("write")]);
 
 /** What one hears. Every note is written down, too (N.heard). */
 function voice() {
-    const M = X.mouth(), play = (m, vol, late, pan) => { const take = m < 74 ? 1 : m < 86 ? 2 : 3; M.play("coin", { take, rate: 2 ** ((m - 56 - take * 12) / 12), vol, late, pan }); }; let last = -1, same = 0, k = 0;
+    const M = X.mouth(), K = X.cart(M), play = (m, vol, late, pan) => M.play("coin", { ...ringing(m), vol, late, pan }); let last = -1, same = 0, k = 0;
     return { M,
         /** the coin at height v; i: which one it is; pan −1…1 */
         coin(v, i, late, pan, own = true) { const n = note(v), m = HIGH(n); same = n === last ? same + 1 : 0; last = n; k++; const beat = i % 8 === 0, half = i % 4 === 0, vol = beat ? 0.95 : half ? 0.74 : 0.56 + 0.1 * (i % 2); play(m, vol * (same > 3 ? 0.85 : 1), late, pan * 0.6); if (same > 1 && i % 2) play(m + (same % 4 === 1 ? 7 : 12), 0.2, late + 0.012, pan * 0.6); if (own && N) N.heard.push([N.t + late, m, vol]); if (beat) { const b = LOW[Math.floor(i / 8) % LOW.length]; play(b + 12, 0.5, late, 0); play(b, 0.62, late, 0); if (own && N) N.heard.push([N.t + late, b, 0.6]); } },
         /** under the thumb itself, before the gold is there: the same note, far away; she plays it after one */
-        touch(v, k) { const m = HIGH(note(v)); M.play("coin", { take: m < 74 ? 1 : m < 86 ? 2 : 3, rate: 2 ** ((m - 56 - (m < 74 ? 1 : m < 86 ? 2 : 3) * 12) / 12), vol: 0.2 * k, hz: 2600, late: Math.max(0, Math.ceil(N.t / GRID) * GRID - N.t) }); N.heard.push([N.t, m, 0.12 * k, 1]); },
+        touch(v, k) { const m = HIGH(note(v)); M.play("coin", { ...ringing(m), vol: 0.2 * k, hz: 2600, late: Math.max(0, Math.ceil(N.t / GRID) * GRID - N.t) }); N.heard.push([N.t, m, 0.12 * k, 1]); },
         /** over a coin that lies there already: it rings again */
         again(n, late) { if (N.t - (N.at2 || -1) < GRID * 1.9) return; N.at2 = N.t; play(HIGH(n), 0.34, Math.max(0, Math.ceil((N.t + late) / GRID) * GRID - N.t), 0); },
         soft(n) { play(HIGH(n), 0.13, 0, 0.3); if (N) N.heard.push([N.t, HIGH(n), 0.13]); },
         /** the first eight: one step higher each time, as in town */
         row(i) { const m = HIGH(i + 1); play(m, 0.72, 0, 0); if (N) N.heard.push([N.t, m, 0.72]); }, own(i) { const m = HIGH(i + 2); play(m, 0.62, 0, 0.1); play(m - 12, 0.2, 0.02, 0.1); if (N) N.heard.push([N.t, m, 0.62]); },
-        squeak(k) { M.play("pulley", { rate: 1.9 + 0.3 * k, vol: 0.16 + 0.1 * k, hz: 5200 }); }, creak() { M.play("pulley", { rate: 1.3, vol: 0.22, hz: 4200 }); }, jam() { M.play("kick", { vol: 0.75, rate: 1.75 }); M.play("kick", { vol: 0.4, rate: 2.6, late: 0.07 }); }, kick(k) { M.play("kick", { vol: 0.6 + 0.3 * k, rate: 1.25 }); for (let i = 0; i < 5; i++) play(68 + STEPS[i * 3 % 5] + 12, 0.10 * k, 0.09 + i * 0.045, 0); },
-        sigh() { M.play("brake-soft", { vol: 0.5, rate: 1.35 }); }, foil() { M.play("foil", { vol: 0.5 }); }, rustle() { M.play("handbag", { vol: 0.35, rate: 1.1 }); }, clasp() { M.play("handbag", { vol: 0.5, rate: 1.5 }); },
-        tick(sea = 1) { M.tick(); M.to("sea-storm", 0.13 * sea, { hz: 850, tc: 0.8, rate: 0.72 }); }, clank(k) { const e = N ? 1 - N.pen.left / SHEET.cart : 0; M.play("kick", { vol: (0.18 + 0.3 * e * e) * k, rate: 1.4 + 0.9 * e }); }, stop() { M.stop(0.8); } };
+        squeak: k => K.squeak(k), creak: () => K.creak(), jam: () => K.jam(), kick(k) { K.kick(k); for (let i = 0; i < 5; i++) play(68 + STEPS[i * 3 % 5] + 12, 0.10 * k, 0.09 + i * 0.045, 0); },
+        sigh: () => K.sigh(), foil() { M.play("foil", { vol: 0.5 }); }, rustle() { M.play("handbag", { vol: 0.35, rate: 1.1 }); }, clasp() { M.play("handbag", { vol: 0.5, rate: 1.5 }); },
+        tick(dt) { M.tick(); const p = N.pen; K.update(dt, { v: N.mode === "near" ? N.v || 0 : p.speed, left: p.left / SHEET.cart, high: N.k, beam: wrap(N.a - Math.atan2(-(p.v - LAMP.v), p.u - LAMP.u)) }); }, clank: k => K.land(k), stop() { M.stop(0.8); } };
 }
 /** The line the thumb leaves on the wet road, until the gold is there: a soft spot of light every hand's breadth (the brighter one counts: rubbing in one place doesn't make it whiter). */
 function trail(set) {
@@ -130,7 +127,12 @@ function tick(dt, Pr) {
     if (N.lift) { const l = N.lift; l.t += dt; const q = cl(l.t / l.s); N.k = l.to ? ease(q) : 1 - ease(q); if (q >= 1) { N.lift = null; l.res(); } } size(N.k); N.quiet = (N.quiet || 0) + dt;
     if (N.mode === "near") { N.near = false; ROW.near(N, dt, Pr); } else { N.near = false; above(dt, Pr); } if (!N) return;
     // the lamp goes round, and all the gold flashes
-    { const a = N.a; N.a -= Math.PI * 2 / LAMP.every * dt; if (N.k > 0.5) strum(a, N.a); } S.U.uA.value = N.a; S.U.uNear.value = 1 - N.k; N.gold.beam(N.a, 1); N.gold.tick(dt); S.tick(dt); N.rip.tick(dt); N.trail.tick(dt, N.pen); lens(dt); N.W.tick(dt, N.a, cam, N.k, N.F || [N.pen.u, N.pen.v]); N.V.tick(1 + 0.5 * (1 - N.k));
+    { const a = N.a; N.a -= Math.PI * 2 / LAMP.every * dt * homing(dt); if (N.k > 0.5) strum(a, N.a); } S.U.uA.value = N.a; S.U.uNear.value = 1 - N.k; N.gold.beam(N.a, 1); N.gold.tick(dt); S.tick(dt); N.rip.tick(dt); N.trail.tick(dt, N.pen); lens(dt); N.W.tick(dt, N.a, cam, N.k, N.F || [N.pen.u, N.pen.v]); N.V.tick(dt);
+}
+/** After the last coin the lamp is already on its way: a little faster than usual, if it would come too late for the white at the end. N.due: so many seconds until everything has been said. → how much faster (1: as ever) */
+function homing(dt) {
+    if (N.due == null) return N.hurry = 1; N.due = Math.max(0, N.due - dt); const c = N.S.set.camera.position, w = Math.PI * 2 / LAMP.every, t = ((N.a - Math.atan2(-(-c.z - LAMP.v), c.x - LAMP.u)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) / w; const left = t < N.due - 0.2 ? t + LAMP.every : t;
+    return N.hurry = lerp(N.hurry || 1, cl(left / (N.due + LIFT.wait * 0.45), 1, 1.7), tau(dt, 2.5));
 }
 /** The lens: above the paper, down by the two of them, or on its way from one to the other: straight up, and looking down more and more. */
 const _p0 = new THREE.Vector3(), _d0 = new THREE.Vector3(), _d1 = new THREE.Vector3(), _l1 = new THREE.Vector3(), _u1 = new THREE.Vector3();
@@ -167,7 +169,7 @@ function above(dt, P) {
     // Mirel, up the middle, her bag on her arm. She looks where it rings
     if (!N.hers) {
         const A = N.ask, want = A ? pen.u - 1.4 : Math.min(SHEET.len - 4, Math.max(N.mu, N.at - 1.5)), wv = A ? pen.v + (pen.v > 0 ? -1.75 : 1.75) : 0.4, go = A ? cl((want - N.mu) * 1.6, -3.2, 3.2) : cl((want - N.mu) * 0.5, 0, 1.15) * N.k, gv = cl((wv - N.mv) * 1.6, -2.6, 2.6) * (A ? 1 : 0.4); N.mw = lerp(N.mw || 0, go, tau(dt, 5)); N.mx = lerp(N.mx || 0, gv, tau(dt, 5)); N.mu += N.mw * dt; N.mv += N.mx * dt; if (A) A.there = Math.hypot(want - N.mu, wv - N.mv) < 0.35;
-        const close = !A && Math.abs(pen.v - N.mv) < 1.3 && Math.abs(pen.u - N.mu) < 3; N.ms = lerp(N.ms || 0, close ? (pen.v > N.mv ? -1.5 : 1.5) : 0, tau(dt, 2)); at(N.mu, N.mv + N.ms, 0, N.tip.position);
+        const close = !A && Math.abs(pen.v - N.mv) < 1.3 && Math.abs(pen.u - N.mu) < 3; N.ms = lerp(N.ms || 0, close ? (pen.v > N.mv ? -1.5 : 1.5) : 0, tau(dt, 2)); { const du = N.mu - R[0], dv = N.mv + N.ms - R[1], d = Math.hypot(du, dv), room = 1.25 * lerp(0.5, 1, N.k); if (d < room) { const k = (room - d) * tau(dt, 9) / Math.max(d, 0.05); N.mu += (du || 0.01) * k; N.mv += (dv || 0.05) * k; } if (N.leave) { const du = N.mu - pen.u, dv = N.mv + N.ms - pen.v, d = Math.hypot(du, dv), r = 1.7 * lerp(0.7, 1, N.k); if (d < r) { const k = (r - d) * tau(dt, 11) / Math.max(d, 0.05), s = du * Math.sin(pen.h) - dv * Math.cos(pen.h) > 0 ? 1 : -1; N.mu += (du + s * Math.sin(pen.h) * 0.9) * k; N.mv += (dv - s * Math.cos(pen.h) * 0.9) * k; } } } at(N.mu, N.mv + N.ms, 0, N.tip.position);
     }
     { const a = N.turn * Math.PI / 2; N.tip.quaternion.setFromAxisAngle(_b.set(Math.cos(a), 0, -Math.sin(a)), -WR.lean * N.k); } const mv = N.hers ? v : Math.hypot(N.mw, N.mx), mh = N.hers ? hb + Math.PI / 2 : N.ask ? (N.ask.there ? Math.atan2(pen.u - N.mu, -(pen.v - N.mv)) : Math.atan2(N.mw, -N.mx)) : Math.PI / 2; N.M.obj.rotation.y += wrap(mh - N.M.obj.rotation.y) * tau(dt, 6); N.M.look(N.cart.obj); N.M.update(dt, { walk: mv > 0.08 ? mv / big : 0, talk: talk.speaking() === "mirel" });
     if (N.ask && N.ask.said) promptAt(glyph("interact"), at(pen.u, pen.v, 0.6, _a), cam, 34);
@@ -208,15 +210,15 @@ export const ACT = {
         N.P = { lulu: ROW.person(N.lulu[0], N.lulu[1], k), mirel: ROW.person(N.mu, N.mv + (N.ms || 0), 0) }; N.tip.quaternion.identity(); N.mode = "near"; N.L.hand = N.L.hand2 = null; ROW.after(N, true); for (const [u, v] of own(N.ink.n ? N.ink.text : "", N.own)) N.gold.add(u, v, true); void ROW.settle(N); await lift(0, LIFT.down);
     },
     /** The light comes round, and everything is white. */
-    async wrAway() { if (!N) return; const n = N; await ROW.ACT.wrAway(N); await ROW_wait(11, () => N.W.on(N.a, N.S.set.camera.position.x, -N.S.set.camera.position.z, 0.24) > 0.35); if (N !== n) return; await fade(1, 0.55, "#fff3d6"); },
+    async wrAway() { if (!N) return; const n = N; await ROW.ACT.wrAway(N); N.due = 0; const t0 = N.t; await ROW_wait(LIFT.wait, () => N.W.on(N.a, N.S.set.camera.position.x, -N.S.set.camera.position.z, 0.24) > 0.35); if (N !== n) return; N.waited = N.t - t0; await fade(1, 0.55, "#fff3d6"); },
 };
 const ROW_wait = (s, fn = () => false) => new Promise(res => N.waits.push({ fn, max: s, t: 0, res }));
 export const COND = { ...Object.fromEntries(Object.entries(ROW.COND).map(([k, f]) => [k, () => !!N && !!f(N)])), wrDone: () => !!N && !!N.done };
 export const PLACES = {}, SETS = { wrRow: { need, enter: () => enter({ at: "row" }) }, wrWrite: { need, enter: () => enter({ at: "write" }) }, wrAfter: { need, enter: () => enter({ at: "after" }) } };
 export const BEATS = [
     { id: "row", cut: true, from: { set: "wrRow" }, steps: [
-        ["until", "wrGoes", [[7, ["do", "wrPush"]]]], 0.9, "alwaysacurve", 0.7, "wasrows", 0.5, "envelopes", 0.4, "whodid", 0.3, "nobodyknocked",
-        ["until", "wrFree", [[16, ["do", "wrKick"]]]], 0.6, "turnedaround", 0.5, "allbyherself", 0.9, "thatwasme5", 0.8, "likedacurve", 0.9,
+        ["until", "wrGoes", [[7, ["do", "wrPush"]]]], 0.9, "alwaysacurve", 0.7, "wasrows", 0.35, ["do", "wrFace"], 0.25, "envelopes", 0.25, ["do", "wrBoth"], 0.15, "whodid", 0.3, "nobodyknocked",
+        ["until", "wrFree", [[16, ["do", "wrKick"]]]], 0.6, "turnedaround", 0.3, ["do", "wrFace"], 0.2, "allbyherself", 0.7, ["do", "wrHerFace"], 0.2, "thatwasme5", 0.5, ["do", "wrBoth"], 0.3, "likedacurve", 0.9,
         ["do", "wrTwice"], "nowitruns", 0.6, "whateveryoulike", 0.5] },
     { id: "write", from: { set: "wrWrite" }, steps: [["do", "wrUp"], ["until", "wrDone"]] },
     { id: "wrote", from: { set: "wrAfter" }, steps: [["do", "wrDown"], 0.6, ["do", "wrPockets"], 0.4, ["do", "wrPurse"], ["until", "wrGiven"], ["do", "wrTurn"], ["if", "wrHers", ["thoseareyours", 0.5, "iknowtheyare"], ["thatsthat"]], 0.5, ["do", "wrAway"]] },
