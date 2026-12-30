@@ -1,4 +1,4 @@
-// Story Mode's season 2 people (platz.js, marisol.js, four.js): everybody loads, every pose and mood holds together in everything they can have on, and nobody shows more than 9,000 triangles. (Season 1's: fivepeople.)
+// Story Mode's season 2 people (platz.js, platzlunch.js, marisol.js, four.js): everybody loads, every pose and mood holds together in everything they can have on, and nobody shows more than 9,000 triangles. (Season 1's: fivepeople.)
 module.exports = {
   name: "fivecast", save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
   async run(t) {
@@ -14,6 +14,13 @@ module.exports = {
         const known = new Set(Object.keys(p.face_.D)); for (const m in p.def.moods || {}) { for (const q in p.def.moods[m]) if (q !== "then" && !P.WAYS.has(q) && !known.has(q)) bad.push(m + ": no " + q); p.feel(m); for (let i = 0; i < 12; i++) p.update(1 / 30, {}); if (!p.face_.W.every(w => Number.isFinite(w) && Math.abs(w) < 1.8)) bad.push("mood " + m); }
         out.push({ k, most, poses: Object.keys(p.def.poses).length, bad: bad.slice(0, 8) }); } return out; });
     for (const p of r) { t.check(`${p.k}: ${p.poses} poses and every mood hold together`, !p.bad.length, p.bad.join(" · ")); t.check(`${p.k}: 9,000 triangles at most in anything`, p.most > 500 && p.most <= 9000, String(p.most)); }
+    // Platz eats: forty seconds, wherever the car stands
+    const l = await t.page.evaluate(async () => {
+      const at = f => import(location.origin + "/3d/js/features/fivemin/" + f + ".js"), Z = await at("platz"), C = await at("platzcar"), E = await at("platzlunch"), T = await import("three"); await Promise.all([Z.readyPlatz("all"), C.readyCar()]);
+      const car = C.platzCar(), p = Z.platz(), root = new T.Group(), seen = new Set(), bad = [], v = new T.Vector3(); root.add(car.obj); car.obj.position.set(-40, 0, 25); car.obj.rotation.y = 1; const L = E.lunchtime(p, car); let most = 0, low = 9;
+      while (!L.done) { L.update(1 / 20); seen.add(L.now); if (!p.face_.W.every(w => Number.isFinite(w) && Math.abs(w) < 1.1)) bad.push("face " + L.t.toFixed(1)); for (const b of ["handL", "handR"]) if (!Number.isFinite(p.B[b].getWorldPosition(v).x)) bad.push(b + L.t.toFixed(1)); let n = 0; p.obj.traverse(o => { if (o.isSkinnedMesh && o.visible) n += o.geometry.index.count / 3; }); most = Math.max(most, n); }
+      root.updateMatrixWorld(true); L.cloth.geometry.computeBoundingBox(); low = L.cloth.geometry.boundingBox.min.y; for (const h of L.lunch.half) { const a = h.geometry.attributes; for (const q of [a.position, a.normal]) for (let i = 0; i < q.array.length; i++) if (!Number.isFinite(q.array[i])) { bad.push("sandwich"); break; } } const n = car.passenger.children.length; L.stop(); return { seen: [...seen], bad: bad.slice(0, 6), most, low, left: car.passenger.children.length, n }; });
+    t.check("Platz eats: every one of the eighteen things she does, in forty seconds", l.seen.length === 18 && !l.bad.length, l.seen.join(" ") + " | " + l.bad.join(" · ")); t.check("the cloth lies on her knees, also in a car that isn't at 0", l.low > 0.2, String(l.low)); t.check("9,000 triangles at most while she eats, and nothing stays behind", l.most <= 9000 && l.left === 1, `${l.most} ${l.n} ${l.left}`);
     console.log("    " + r.map(p => `${p.k} ${p.most}`).join(" · "));
   },
 };
