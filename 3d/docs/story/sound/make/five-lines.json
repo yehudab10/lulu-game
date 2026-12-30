@@ -280,6 +280,144 @@
     "She's wearing my earrings.",
     "She's wearing my earrings..."
    ]
+  },
+  "sure": {
+   "try": [
+    "Sure.",
+    "Sure..."
+   ]
+  },
+  "ileft": {
+   "try": [
+    "I left.",
+    "I left..."
+   ]
+  },
+  "noway": {
+   "try": [
+    "No way.",
+    "No way..."
+   ]
+  },
+  "nothingforgot": {
+   "try": [
+    "Nothing.",
+    "Nothing..."
+   ]
+  },
+  "raisins": {
+   "try": [
+    "With raisins?",
+    "With... raisins?"
+   ]
+  },
+  "withcrust": {
+   "try": [
+    "With a crust?",
+    "With a... crust?"
+   ]
+  },
+  "tookfour": {
+   "try": [
+    "Four.",
+    "Four..."
+   ]
+  },
+  "mfour": {
+   "try": [
+    "Four.",
+    "Four..."
+   ]
+  },
+  "tooksix": {
+   "try": [
+    "Six.",
+    "Six..."
+   ]
+  },
+  "imsorry": {
+   "try": [
+    "I'm sorry.",
+    "I'm sorry..."
+   ]
+  },
+  "twice": {
+   "try": [
+    "Twice.",
+    "Twice!"
+   ]
+  },
+  "abus": {
+   "try": [
+    "That was... there was a bus.",
+    "That was, there was a bus."
+   ]
+  },
+  "yestraffic": {
+   "try": [
+    "Yes.",
+    "Yes..."
+   ]
+  },
+  "mireldash": {
+   "try": [
+    "Mearil\u2014",
+    "Mearil."
+   ]
+  },
+  "cameback": {
+   "try": [
+    "You came back?!",
+    "You came BACK?"
+   ]
+  },
+  "itfits": {
+   "try": [
+    "It fits!",
+    "It FITS!"
+   ]
+  },
+  "yourdoor": {
+   "try": [
+    "Hey! Your door! Hey!",
+    "HEY! Your DOOR! HEY!"
+   ]
+  },
+  "youleaving": {
+   "try": [
+    "Are you leaving? You're leaving?!",
+    "Are you leaving? You're LEAVING?"
+   ]
+  },
+  "iforgot": {
+   "try": [
+    "I said five minutes, and there was this cake, and... I forgot.",
+    "I said five minutes, and there was this cake, and. I forgot."
+   ]
+  },
+  "mgood": {
+   "try": [
+    "Good.",
+    "Good..."
+   ]
+  },
+  "iwaved": {
+   "try": [
+    "I waved.",
+    "I waved..."
+   ]
+  },
+  "acrust": {
+   "try": [
+    "With a crust.",
+    "With a crust..."
+   ]
+  },
+  "thatsfive": {
+   "try": [
+    "That's five.",
+    "That's five!"
+   ]
   }
  }
 }
