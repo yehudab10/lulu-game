@@ -95,7 +95,14 @@ def nobody(L=17.):      # and then nobody. A lot of water that isn't doing anyth
         bed=unit(noise(L,[[60,-26],[110,-12],[220,-2],[420,0],[900,-9],[2200,-26],[6000,-48]],5600+s)*slow(L,5610+s,4,5.)); y=bp(f(464799,(1.,14.)[s],(1.,14.)[s]+L+2.),220,1500); m=3.2*np.median(np.abs(y)); lap=ring(bp(m*np.tanh(y/m),200,1300,3),L,2.); o.append(.6*bed+unit(lap))
     return np.stack(o,1)
 def morning(L=15.): return np.stack([unit(noise(L,[[60,-8],[160,-1],[420,0],[1100,-8],[2600,-19],[6000,-38]],5620+s)*slow(L,5630+s,5,6.))+.8*unit(ring(bp(f(464798,(3.,24.)[s],(3.,24.)[s]+L+2.),220,3600),L,2.)) for s in(0,1)],1)
+def nightout(L=19.):      # four in the morning, houses asleep on both sides, and it has rained: air, and a gutter that isn't quite done
+    o=[]
+    for s in(0,1):
+        b=unit(noise(L,[[50,-16],[110,-5],[240,0],[600,-7],[1400,-17],[3200,-27],[8000,-44]],5640+s)*slow(L,5650+s,4,5.))
+        for t,a,k,g in((2.3,9.18,.92,-1),(3.05,13.5,1.1,-9),(8.7,17.86,.80,-3),(13.4,9.18,1.06,-6),(16.9,19.76,.88,-4)): lay(b,nrm(cut(342932,a,.4,380,3400,k,.02,.2)),t+.02*s,dB(g+13-(4 if (int(t)%2)==s else 0)))
+        o.append(b)
+    return np.stack(o,1)
 def cupgiven(): return tail(at_(1.3,(nrm(cut(460242,onset(460242,.95,1.1)-.004,.30,500,9000,1.,.002,.12)),0,-2),(nrm(cut(460242,onset(460242,2.95,3.05)-.004,.30,300,9000,1.,.002,.14)),.62,-7)),dome,.10,.3)
 E5={'sweeper':(sweeper,-34,1,40),'sweep-brush':(sweepbrush,-34,1,48),'sweep-up':(sweepup,-28,0,48),'sweep-down':(sweepdown,-28,0,48),'sea-below':(seabelow,-40,1,40),'cart-roll':(cartroll,-36,1,40),'cart-push':(cartpush,-34,1,40),'cart-tin':(carttin,-36,1,48),'cart-land':(cartlands,-31,0,48),'cart-squeak':(cartsqueaks,-38,0,40),'cart-jam':(cartjams,-25,0,48),'cart-kick':(cartkicks,-25,0,48),'cart-sigh':(cartsighs,-31,0,40),'beam-over':(beamover,-41,0,40),
- 'his-laugh':(hislaughs,-24,0,56),'car-inside':(carinside,-38,1,40),'far-horn':(farhorns,-33,0,32),'far-horn-his':(hishorn,-28.5,0,40),'wind-comes':(windcomes,-28,0,48),'beam-back':(backon,-36,0,40),'on-brass':(onbrass,-38,0,40),'steps-down':(stepsdown,-34,0,40),'road-far':(roadfar,-42,1,32),'door-below':(hisdoor,-32,0,40),'his-leaves':(hisleaves,-32,0,40),'water-closes':(closes,-50,0,48),'nobody':(nobody,-48,1,40),'morning-water':(morning,-42,1,48),'cup':(cupgiven,-36,0,40)}
+ 'his-laugh':(hislaughs,-24,0,56),'car-inside':(carinside,-38,1,40),'far-horn':(farhorns,-33,0,32),'far-horn-his':(hishorn,-28.5,0,40),'wind-comes':(windcomes,-28,0,48),'beam-back':(backon,-36,0,40),'on-brass':(onbrass,-38,0,40),'steps-down':(stepsdown,-34,0,40),'road-far':(roadfar,-42,1,32),'door-below':(hisdoor,-32,0,40),'his-leaves':(hisleaves,-32,0,40),'water-closes':(closes,-50,0,48),'nobody':(nobody,-48,1,40),'night-out':(nightout,-45,1,40),'morning-water':(morning,-42,1,48),'cup':(cupgiven,-36,0,40)}
 if __name__=='__main__': four.render(E5,_a[1],_a[2:])

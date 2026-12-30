@@ -219,6 +219,7 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 | [188194](https://freesound.org/people/SpliceSound/sounds/188194/) | Heavy metal light switch, flipping.wav | SpliceSound | `cart-jam` | 2026-12-29 |
 | [254678](https://freesound.org/people/hsaunier10/sounds/254678/) | Car Horn Beeps.mp3 | hsaunier10 | `far-horn` | 2026-12-30 |
 | [320012](https://freesound.org/people/DisasterServices/sounds/320012/) | street sweeper close.WAV | DisasterServices | `sweep-brush` | 2026-12-30 |
+| [342932](https://freesound.org/people/ryansitz/sounds/342932/) | Wading in Shallow Water.wav | ryansitz | `night-out` | 2026-12-30 |
 | [349922](https://freesound.org/people/DeVern/sounds/349922/) | Car Horn Honk.wav | DeVern | `far-horn` | 2026-12-30 |
 | [363089](https://freesound.org/people/TheWoodlandNomad/sounds/363089/) | Coins Being Poured | TheWoodlandNomad | `cart-jam`, `cart-kick`, `cart-land`, `cart-sigh` | 2026-12-30 |
 | [376533](https://freesound.org/people/keirofinch/sounds/376533/) | Strong Wind Recorded with Soundfield Microphone Manchester 3 | keirofinch | `wind-comes` | 2026-12-28 |
