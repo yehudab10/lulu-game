@@ -261,8 +261,8 @@ export function hold(W, L = null) {
 // (made by docs/next/five/sound/water.py; a list of its own, on top of the scene's NEEDS.water)
 Object.assign(LOOPS, { engines: 9, "engines-far": 11, "lens-turns": 5 }); Object.assign(TAKES, { "near-horn": 10, pip: 5, "cart-wet": 3 });
 NEEDS.ringcars = ["near-horn", "pip", "engines", "engines-far", "lens-turns", "tray-slides", "tray-lands", "cart-wet"]; FAR.add("engines-far"); for (const n of files(["pip"])) FAR.add(n);
-/** The big light over there, turning. v: 1 as fast as ever, 0 it stands. One hears it only by its not being there any more. */
-export const lens = (M, v, vol = 0.5) => { v = Math.max(0, Math.min(1, v)); M.to("lens-turns", vol * v ** 1.3, { rate: 0.5 + 0.5 * v, hz: 250 + 850 * v, tc: 0.15 }); };
+/** The big light over there, turning. v: 1 as fast as ever, 0 it stands · off: how far it points past her (rad). It goes by, and by again; and then it doesn't any more: that's all there is to hear of its stopping. */
+export const lens = (M, v, { vol = 1, off = 3.14 } = {}) => { v = clamp(v); const by = Math.exp(-((off / 0.55) ** 2)); M.to("lens-turns", vol * v ** 1.2 * (0.22 + 0.78 * by), { rate: 0.55 + 0.45 * v, hz: 300 + (500 + 1700 * by) * v, tc: 0.12 }); };
 
 // ───────────────────────── chapter 6 · 6.6, the way across ─────────────────────────
 Object.assign(LOOPS, { kettle: 4, "six-drink": 13 }); Object.assign(TAKES, { wade: 15, "wade-out": 3, "rope-creak": 3, "car-lifts": 3 });

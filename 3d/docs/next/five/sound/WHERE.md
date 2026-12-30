@@ -243,7 +243,7 @@ All three are equally loud as files, so the scene decides: about .35, .7 and 1.2
 | `pip` 1…5 | over the eight on the road, .11 to .17 s, far off |
 | `engines` | loop: eight engines ticking over, and rain on the hoods |
 | `engines-far` | loop: the same from up there |
-| `lens-turns` | loop: the big light over there, half a mile off, so steady that nobody hears it. Every frame `X.lens(M, v, vol)`, v 1 as fast as ever … 0 it stands: it gets slower, deeper, duller, and then one hears that it's gone. No sound for the stop itself |
+| `lens-turns` | loop: the big light over there. Every frame `X.lens(M, v, { vol, off })`: v 1 as fast as ever … 0 it stands, off: how far it points past her (rad). It goes by, and by again, slower, deeper, and then it doesn't any more. No sound for the stop itself; the rain, the wipers and the engines step back with it (× .4) until all of them answer |
 | `tray-slides` · `tray-lands` | the board over the sill of the door (at .37 it hits) · into somebody's hands |
 | `cart-wet` 1…3 | the squeak of chapter 5, the same wheel, only duller, and a little water; instead of `cart-squeak` |
 
@@ -253,17 +253,17 @@ All three are equally loud as files, so the scene decides: about .35, .7 and 1.2
 
 | word | what |
 |---|---|
-| `W = X.wading(M)`, `W.step(who, { pan, vol, hz, out })` | a foot goes into the water; `out`: it comes out again, a few drops. `who`: zaidy (big slippers, slow, flat down) · leibish (feels for the ground first) · bubbe (short, firm) · bathrobe (the hem comes along behind) · fraidy (quick, on her toes). Anybody else walks like Bubbe, lighter |
+| `W = X.wading(M)`, `W.step(who, { pan, vol, hz, out })` | a foot goes into the water; `out`: it comes out again, a few drops. `who`: zaidy (big slippers, slow, flat down) · leibish (feels for the ground first) · bubbe (short, firm) · bathrobe (the hem comes along behind) · fraidy (quick, on her toes). Anybody else walks like Bubbe, lighter. Five of them are nine steps a second: only whoever is nearest to the lens gets its full loudness, the others `(nearest / distance) ** 3` of it |
 
 | name | what |
 |---|---|
 | `rope-tied` | wet rope round the bumper, pulled tight at .74 s |
 | `rope-creak` 1…3 | five hands on it; every wave |
 | `car-lifts` 1…3 | the water gets under the floor, and for a moment nothing holds the car |
-| `kettle` · `kettle-off` | loop: upstairs it whistles · somebody takes it off, 5.4 s till it's quiet (6.6 A: `to("kettle", 0, { tc: 0.03 })` and `play("kettle-off")` in the same frame, equally loud) |
+| `kettle` · `kettle-off` | loop: upstairs it whistles · somebody takes it off, 5.4 s till it's quiet (for 6.6 A: `to("kettle", 0, { tc: 0.03 })` and `play("kettle-off")` in the same frame, equally loud) |
 | `window-bangs` | once with all the wind behind it, at 1.02 s once more by itself |
 | `lens-cracks` | rain on hot glass, and at .86 s the crack, quite small. Dark then, not before |
-| `six-drink` | loop, 13 s: six people standing up with something hot. Nobody talks |
+| `six-drink` | loop, 13 s: six people standing up with something hot. Nobody talks; seen from the car the rain on the roof goes down to .16 with it, or one hears nothing of it |
 
 ## The band (chapter 3, `band.js`)
 
