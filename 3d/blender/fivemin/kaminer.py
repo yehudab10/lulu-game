@@ -1,6 +1,7 @@
 """KAMINER, sixty (season 2), the super of the Parkway Arms, eleven years: long, a little bent from looking into boilers. The blue-gray work jacket he has on in the regular game too, dark trousers, gray hair, brows darker than it; shaved, this morning or yesterday. In his pockets the receipts, a pen, a screwdriver; at his side the keys, all of them.
 He talks more than anybody else in the house: nothing covers his mouth, and his brows are the thickest there are."""
 import men
+from shorthair import shorthair
 from judge import yarmulke
 from tuvia import slope
 from wedding import *
@@ -10,19 +11,11 @@ SH = [(.800, .164, .152, .150, 0, 0), (.95, .170, .158, .148, 0, 0), (1.08, .176
 JK = [(.706, .212, .197, .196, 0, .008), (.718, .216, .201, .200, 0, .008), (.79, .210, .196, .188, .002, .005), (.88, .200, .188, .176, .003, .003), (1.00, .196, .182, .166, .002, 0), (1.12, .200, .172, .162, 0, 0), (1.215, .203, .150, .152, 0, 0), (1.284, .194, .124, .134, 0, 0), (1.322, .140, .102, .110, .002, 0), (1.346, .096, .088, .092, .006, 0)]; FJ = (5, .7)
 GAP = lambda y: float(np.interp(y, [.70, .78, .86, .92, 1.10, 1.16, 1.23, 1.29, 1.322, 1.346], [.30, .16, .05, .0, .0, .12, .33, .66, 1.05, 1.62]))
 def combed(b, F):
-    """short, combed back wet at six in the morning: high at the temples, a little to his right on top, close to his head at the sides"""
-    n, m = 45, 9; P = []; U = np.linspace(-1, 1, n)
-    for j in range(m):
-        t = j / (m - 1); r = []
-        for i, u in enumerate(U):
-            a = u * 1.42; y0 = np.interp(abs(a), [0, .22, .46, .66, .84, 1.02, 1.16, 1.30, 1.42], [.146, .147, .155, .150, .126, .090, .058, .040, .036]) + .003 * math.sin(i * 2.3); d0 = nrm([math.sin(a) * .160, y0, math.cos(a) * .160]); q = math.pi - abs(u) * 1.02; d1 = nrm([math.sin(q) * (1 if u > 0 else -1) * .16, -.072 + .005 * math.sin(i * 1.9), math.cos(q) * .16])
-            o = math.acos(float(np.clip(d0 @ d1, -1, 1))); d = nrm((math.sin((1 - t) * o) * d0 + math.sin(t * o) * d1) / math.sin(o) + np.array([-.10 * math.exp(-(u / .5) ** 2), .22, 0]) * math.sin(t * math.pi) * (1 - u * u))
-            up = S(0, .34, t) * (1 - .75 * S(.75, 1, t)); clump = .5 + .5 * math.cos(u * 10.5 * math.pi + 1.4 * math.sin(t * 4.2 + u * 2.)); r.append(F.H.out(HC, d[None])[0] + d * (.0006 + up * (.0075 + .0030 * clump) + .0030 * math.exp(-((t - .14) / .12) ** 2) * (1 - u * u)))
-        P.append(r)
-    V, T = grid(P, False); c = HC + [0, 0, -.01]; f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * (V[T].mean(1) - c)).sum() > 0 else T[:, ::-1]
+    """short, combed back wet at six in the morning: high at the temples, close to his head at the sides"""
+    lo = lambda a: np.interp(abs(a), [0, .22, .46, .66, .84, 1.02, 1.16, 1.30, 1.42, 1.72, 1.95, 2.3, math.pi], [.148, .149, .157, .152, .128, .092, .060, .042, .038, .030, -.030, -.066, -.076])
+    shorthair(b, F, HC, lo, lo, [(GRAY, 5), ("#aca7a0", 4), ("#8f8a84", 2.4), ("#d8d4cd", 1.4)], body=.0060, w=.0084, cover=(.44, .40), seed=7)
     for g in (1, -1):          # (in front of his ears, a finger wide)
-        Q = [F.H.out(HC, nrm(np.array([[g * math.sin(a) * .16, y, math.cos(a) * .16]])))[0] + np.array([g * o_, 0, 0]) for a, y, o_ in ((1.40, .070, -.001), (1.40, .044, .0005), (1.41, .018, .0005), (1.42, -.008, -.001))]; V_, T_ = tube(Q, [(.0025, .026), (.0030, .022), (.0028, .017), (.0012, .012)], 6, up=(1, 0, 0)); b.add(V_, T_, GRAY * .94, hd, "all", .6, kind=HAIR, s=lambda v: v[:, 2] * 1.6)
-    k = np.tile(np.linspace(0, 1, n), m); b.add(V, T, GRAY, hd, "all", .9, kind=HAIR, s=lambda v: k * 1.7)
+        Q = [F.H.out(HC, nrm(np.array([[g * math.sin(a) * .16, y, math.cos(a) * .16]])))[0] + np.array([g * o_, 0, 0]) for a, y, o_ in ((1.40, .070, -.001), (1.40, .044, .0005), (1.41, .018, .0005), (1.42, -.008, -.001))]; V_, T_ = tube(Q, [(.0025, .026), (.0030, .022), (.0028, .017), (.0012, .012)], 6, up=(1, 0, 0)); b.add(V_, T_, C("#928d87"), hd, "all", .6, kind=HAIR, s=lambda v: v[:, 2] * 1.6)
 def jacket(b):
     k = surfof(JK, FJ); tw = torsow(J); ys = [.706, .745, .79, .86, .92, 1.01, 1.10, 1.16, 1.215, 1.262, 1.296, 1.322, 1.346]; n = 25; P = [[k(y, a, 0) for a in np.linspace(GAP(y), 2 * math.pi - GAP(y), n)] for y in ys]
     def w(p):          # (each side goes with its own thigh)
