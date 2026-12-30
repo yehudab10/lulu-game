@@ -24,8 +24,8 @@ export function distance(f, p) {
     const B = f.B; _h.set(0, 0.15, 0.02).applyMatrix4(B.head.matrixWorld); _a.setFromMatrixPosition(B.hips.matrixWorld); let d = p.distanceTo(_h) - CLEAR.head; _d.copy(_h).sub(_a); const k = clamp(_c.copy(p).sub(_a).dot(_d) / (_d.lengthSq() || 1)); d = Math.min(d, _c.copy(_a).addScaledVector(_d, k).distanceTo(p) - CLEAR.body);
     _a.y -= 0.45; d = Math.min(d, _a.distanceTo(p) - CLEAR.body); for (const n of ["handL", "handR"]) if (B[n]) d = Math.min(d, _c.setFromMatrixPosition(B[n].matrixWorld).distanceTo(p) - CLEAR.hand); return d;
 }
-/** Who is in this picture: drawn, in this scene, not switched off. */
-export function drawn(scene) { const r = []; for (const f of everybody()) { let o = f.obj, on = true; while (o.parent) { if (!o.visible) on = false; o = o.parent; } if (on && o === scene && o.visible) r.push(f); } return r; }
+/** Who is in this picture: drawn, in this scene, not switched off. (onlyarm: of her there's nothing but one arm in it, closet.js.) */
+export function drawn(scene) { const r = []; for (const f of everybody()) { let o = f.obj, on = true; while (o.parent) { if (!o.visible) on = false; o = o.parent; } if (on && o === scene && o.visible && !f.onlyarm) r.push(f); } return r; }
 
 export function guard(cam, scene, dt) {
     const g = of(cam), P = cam.position; if (g.on && P.distanceToSquared(g.set) < 1e-10) { P.copy(g.was); cam.quaternion.copy(g.q); } g.was.copy(P); g.q.copy(cam.quaternion); g.on = false; const folk = drawn(scene); if (!folk.length) return; for (const f of folk) f.obj.updateWorldMatrix(true, true);

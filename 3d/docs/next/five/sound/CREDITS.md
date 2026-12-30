@@ -288,3 +288,5 @@ Wholly computed: `hall-air`, `hall-town`, `string-hum`; `hall-all` is computed o
 | [863467](https://freesound.org/people/Robo9418/sounds/863467/) | Paper Crackle | Robo9418 | `letter` | 2026-12-28 |
 | [878006](https://freesound.org/people/StarSoundzzz/sounds/878006/) | steps on marble | StarSoundzzz | `hall-step`, `hall-step-far`, `lobby-step` | 2026-12-30 |
 | [879808](https://freesound.org/people/Qvantor/sounds/879808/) | Service Bell Ding | Qvantor | `big-ding`, `ding`, `rattle`, `ticket` | 2026-12-30 |
+
+`up-laugh-mirel` and `up-laugh-lulu` are made by `3d/docs/story/sound/make/five-laughs.py`, out of [235101](https://freesound.org/people/Reitanna/sounds/235101/) laugh3.wav, Reitanna, and [218308](https://freesound.org/people/SpliceSound/sounds/218308/) Girl, female, laughing, giggling.wav, SpliceSound. Both CC0 1.0, seen 2026-12-30.

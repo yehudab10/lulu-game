@@ -32,7 +32,7 @@ export const NEEDS = {
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
     windows: ["hall-air", "hall-town", "window-hum", "hall-step", "hall-step-far", "string", "string-letgo", "string-find", "string-tug", "string-jerk", "string-hum", "little-door", "window-on", "window-off", "window-knock", "window-voice", "hall-opens", "hall-all", "hall-bang", "last-late", "last-back", "last-with", "last-down", "last-up", "closet", "ding"],      // (4.4 and 4.5)
     lobby: ["lobby-air", "lobby-step", "glass-door", "ticket", "ding", "snip", "clock-hands", "shutter-pull", "paper-on", "paper", "paper-off", "thick", "eye", "rattle", "big-ding", "far-window", "thick-jerk", "lamps-out", "lamps-on", "lace", "bench-sit", "letter", "cushion"],      // (4.3 and 4.6; this and what follows is made by four.py)
-    up: ["rain-ground", "rain-her", "tires-wet", "wipe", "key-hand", "wind-tooth", "timer-shake", "timer-tick", "pane-knock", "towel", "door-shut", "door-opens", "door-shuts", "knuckle"],      // (4.1, 4.2, 4.7)
+    up: ["rain-ground", "rain-her", "tires-wet", "wipe", "key-hand", "wind-tooth", "timer-shake", "timer-tick", "pane-knock", "towel", "door-shut", "door-opens", "door-shuts", "knuckle", "up-laugh-mirel", "up-laugh-lulu"],      // (4.1, 4.2, 4.7)
     nightkitchen: ["clock", "rain-glass", "fridge", "fridge-off", "fridge-on", "drip", "screw-touch", "screw-give", "screw-slip", "screw-click", "screw-wait", "earring-hand", "chair-sits", "coat-sleeve", "lock-hand", "gold-drawer", "coin-rolls", "coin-picked", "chair-next-door"],      // (4.8)
     couch: ["clock", "rain-glass", "blanket", "lamp-off", "floor-sits", "breath-a", "breath-b", "four-ticks", "window-up", "gray-dawn", "cart-comes"],      // (4.9)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
@@ -41,7 +41,9 @@ export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ le
 
 // ───────────────────────── the player ─────────────────────────
 /** where it comes out; a test puts its own in */
-export const io = { get: synth, fetch: n => fetch(`${BASE}${n}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null), () => null), log: null };
+/** The net can be gone for a moment, and then everything that's on its way is lost at once, a whole place: so twice more, a little later. (A file that isn't there isn't asked for again) */
+const again = (u, k = 0) => fetch(u).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => (k > 1 ? null : new Promise(r => setTimeout(r, 400 + 1200 * k)).then(() => again(u, k + 1))));
+export const io = { get: synth, fetch: n => again(`${BASE}${n}.mp3`), log: null };
 const UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55 on its way out; a file at vol 1 should come out as loud as it is)
 const bufs = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
@@ -63,7 +65,7 @@ export function mouth() {
     const M = {
         /** play(name, { vol, pan −1…1, rate, hz: nothing above that, late: seconds from now, take, secs: let go after so many }) → { end(seconds) } or null */
         play(name, o = {}) {
-            const n = TAKES[name]; let k = o.take; if (n && !k) { do k = 1 + Math.floor(Math.random() * n); while (n > 1 && k === last[name]); last[name] = k; } const id = n ? `${name}-${k}` : name, b = bufs.get(id), v = o.vol ?? 1; if (!b || v < 0.004 || !open()) return null;
+            const n = TAKES[name]; let k = o.take; if (n && !k) { const L = last[name] ||= []; do k = 1 + Math.floor(Math.random() * n); while (n > 1 && L.includes(k)); L.push(k); if (L.length > n >> 1) L.shift(); } /* none of the last few again: of six voices, not one of the last three */ const id = n ? `${name}-${k}` : name, b = bufs.get(id), v = o.vol ?? 1; if (!b || v < 0.004 || !open()) return null;
             const h = chain(b, o), t = ac.currentTime + (o.late || 0); h.g.gain.value = v; h.s.start(t); if (o.secs) { h.g.gain.setTargetAtTime(0, t + o.secs, 0.022); h.s.stop(t + o.secs + 0.16); } once.add(h); h.s.onended = () => { once.delete(h); (h.p || h.g).disconnect(); }; if (io.log) io.log.push([ac.currentTime, id, v, o.late || 0]);
             return { end(s = 0.15) { try { h.g.gain.setTargetAtTime(0, ac.currentTime, s / 3); h.s.stop(ac.currentTime + s * 2); } catch (e) { /* over already */ } } };
         },
@@ -441,7 +443,7 @@ export function windows() {
         step(hard) { const v = (hard ? 1.5 : 1) * rnd(0.8, 1), k = rnd(0.96, 1.04); M.play("hall-step", { vol: v * mix(1, 0.7, open), rate: k }); if (open > 0.05) M.play("hall-step-far", { vol: v * open, rate: k }); },
         lamp(p) { M.play("window-on", { pan: side(p) }); }, lampoff(p) { M.play("window-off", { pan: side(p) }); if (only) only = 2; },
         /** It says it. In the open hall one hears another one say it too, a good way off. */
-        voice(p = 0, metres = 1.2) { const v = clamp(1.9 / (metres + 0.7), 0.05, 1); M.play("window-voice", { vol: v, pan: side(p), hz: mix(7000, 1300, metres / 25), rate: rnd(0.985, 1.015) }); if (open > 0.3) M.play("window-voice", { vol: 0.13 * open, pan: rnd(-0.8, 0.8), hz: 1300, late: rnd(0.7, 1.2), rate: rnd(0.96, 1.03) }); },
+        voice(p = 0, metres = 1.2) { const v = clamp(1.9 / (metres + 0.7), 0.05, 1); M.play("window-voice", { vol: v, pan: side(p), hz: mix(7000, 1300, metres / 25), rate: rnd(0.985, 1.015), late: rnd(0, 0.35) }); if (open > 0.3) M.play("window-voice", { vol: 0.13 * open, pan: rnd(-0.8, 0.8), hz: 1300, late: rnd(0.7, 1.2), rate: rnd(0.96, 1.03) }); },
         /** one knuckle; and for a moment there's nothing at all */
         knock(p) { M.play("window-knock", { pan: side(p) }); nothing(1.2, 0.25); },
         opens() { M.play("hall-opens"); },
@@ -471,7 +473,7 @@ export function lobby() {
         step(k = 1) { M.play("lobby-step", { vol: mix(0.5, 1, k) * rnd(0.85, 1), rate: rnd(0.97, 1.04) }); }, glass(open = true) { M.play("glass-door", { take: open ? 1 : 2 }); },
         ticket() { M.play("ticket"); }, ding(big) { M.play(big ? "big-ding" : "ding"); },
         /** The white one. It goes D, F sharp, A, F sharp. */
-        snip(pan = -0.3) { M.play("snip", { take: 1 + snips++ % 4, pan }); },
+        snip(pan = -0.3) { M.play("snip", { take: 1 + snips++ % 4, pan, vol: 0.62 }); /* (a dozen in a row, and still the bang is the loudest thing) */ },
         clock(there, pan = 0) { M.play("clock-hands", { take: there ? 1 : 2, pan }); }, shutter(up, pan = 0.35) { M.play("shutter-pull", { take: up ? 1 : 2, pan }); },
         /** The red one: twelve teeth in two seconds, until somebody says stop. */
         paper(on = true) { if (on === paper) return; paper = on; if (on) { M.play("paper-on"); M.to("paper", 1, { tc: 0.02, late: 0.16 }); } else { M.to("paper", 0, { tc: 0.02 }); M.play("paper-off"); } },
@@ -497,7 +499,9 @@ export function uptown() {
         rain(k = 0.4) { rain = clamp(k); }, wipers() { M.play("wipe"); M.play("wipe", { late: 0.9, vol: 0.8 }); }, key() { M.play("key-hand"); },
         /** One tooth; i: the how-manieth. The spring gets tighter. */
         wind(i = 0) { M.play("wind-tooth", { rate: 0.92 + 0.012 * clamp(i, 0, 24), vol: 0.75 + 0.012 * clamp(i, 0, 24) }); }, ticking(on = true) { ticks = on !== false; }, shake() { M.play("timer-shake"); },
-        knock(pan = 0.3) { M.play("pane-knock", { pan }); }, towel() { M.play("towel"); }, carDoor() { M.play("door-shut", { vol: 0.8 }); }, door(open = true, pan = 0) { M.play(open ? "door-opens" : "door-shuts", { pan }); }, bubbe() { M.play("knuckle", { hz: 3800 }); },
+        knock(pan = 0.3) { M.play("pane-knock", { pan }); }, towel() { M.play("towel"); },
+        /** 4.7: "mirel" has to laugh, and then "lulu" does. (The car is in the recordings: nothing on top) */
+        laugh(who) { M.play(who === "lulu" ? "up-laugh-lulu" : "up-laugh-mirel", { pan: who === "lulu" ? -0.15 : 0.15 }); }, carDoor() { M.play("door-shut", { vol: 0.8 }); }, door(open = true, pan = 0) { M.play(open ? "door-opens" : "door-shuts", { pan }); }, bubbe() { M.play("knuckle", { hz: 3800 }); },
         stop(s = 0.8) { M.stop(s); },
     };
 }
