@@ -644,6 +644,9 @@ export const SAY = {
     morningjust: ["lulu", "We'll go to Bubbe's in the morning. You and me."],
     ninesharp: ["mirel", "Nine o'clock."],
     closewindow: ["ima", "Who's up? It's cold."],
+    // 5.1 eight coins
+    kickit: ["mirel", "It does eight, and then it jams. Kick it."],
+    kicklower: ["mirel", "Lower."],
     // 5.5 what you wrote
     alwaysacurve: ["lulu", "There's usually a curve out here."],
     wasrows: ["mirel", "It was rows. Years and years, rows."],
