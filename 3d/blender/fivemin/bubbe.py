@@ -14,7 +14,7 @@ def paint(p, n):
     t = np.exp(-(x ** 2 / .024 ** 2 + (y + .036) ** 2 / .022 ** 2)) * S(.17, .19, z); return k * (1 - t[:, None] * .45) + C("#ea8a72") * t[:, None] * .45
 def face(m):
     H = head(); F = Face(H, HC, SKIN, m); F.cheek = (.092, -.050, MY)
-    F.head((0, -.10, 1.), paint, rings=22, back=140)
+    F.head((0, -.10, 1.), paint, rings=20, back=140)
     F.near = True
     F.eyes(.067, .018, .0375, .0415, iris="#6b3d1e", r=(.0270, .0300), rest=.13, low=.10, tilt=-.05, wing=.10, lashw=.0050, old=1., look=(.0110, .011))
     F.brows([(.030, .072), (.055, .087), (.082, .085), (.108, .066)], .0062, "#8d8489", up=.018, mad=(-.020, .003), sad=(.017, -.011))
