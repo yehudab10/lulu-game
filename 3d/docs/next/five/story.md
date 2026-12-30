@@ -257,6 +257,8 @@ BUBBE: "It's late, Lulu. Go."
 
 *Night, storm, wipers. The car is heavy behind and swings late. No coins. Where this afternoon the long curve lay, the headlights find only wet road.*
 LULU: "Huh. No coins."
+*(About twelve seconds later, only if nobody is in sight yet. Small, to herself:)*
+LULU: "Five minutes, I said."
 
 *Shortly before the light, on the shoulder: a small figure in a mustard coat with big buttons, collar up, handbag, walking along the white line toward Midwood. Red hair, wet. Lulu stops, or honks and she stops.*
 
@@ -350,6 +352,11 @@ MIREL: "Then a while."
 
 *Midwood, wet. The street is full of warm windows. As the headlights reach the first house, its windows go out. Then the next house. Whichever street the player takes goes dark ahead of the car, and comes on again far behind it. Headlights off, and wait: one window lights up. Headlights on: gone. Then the shop signs, the street lamps, and then the whole town at once. Only the car's two lights are left. Mirel looks straight ahead.*
 
+*(About ten seconds in, when the first houses have gone out behind them. Not for whoever plays with the switch.)*
+MIREL: "They were up. I saw them."
+LULU: "They went to sleep."
+MIREL: "All of them?"
+*(Nobody answers. Everything comes back on, and then it goes for good.)*
 LULU: "Is it a blackout?"
 MIREL: "No."
 *(They drive.)*

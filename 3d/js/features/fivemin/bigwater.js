@@ -84,8 +84,8 @@ function tick(dt, Pr) {
     // ── hello ──
     const done = toot(dt, use);
     if (ph === "hello") {
-        if (!N.toot && !N.wait) { if (N.ht > 0.9) N.near = true; if (N.near && (use || N.idle > WAIT.horn && N.ht > WAIT.horn)) { const auto = !use; N.near = null; if (auto && N.hello === 1) { answers(1); N.wait = 2.2; N.hello = 2; } else { N.toot = { i: 0, t: 1, on: false, want: true, auto }; } } } else if (N.toot && !N.toot.on && N.toot.i < 3) N.near = true;
         if (done) { N.hello++; N.wait = N.hello > 1 ? 1.5 : 3.4; if (N.hello === 1 && facts().crossed === "honked") answers(1, 0.7); }
+        if (!N.toot && !N.wait) { if (N.ht > 0.9) N.near = true; if (N.near && (use || N.idle > WAIT.horn && N.ht > WAIT.horn)) { const auto = !use; N.near = null; if (auto && N.hello === 1) { answers(1); N.wait = 2.2; N.hello = 2; } else { N.toot = { i: 0, t: 1, on: false, want: true, auto }; } } } else if (N.toot && !N.toot.on && N.toot.i < 3) N.near = true;
         if (N.wait) { N.wait -= dt; if (N.wait <= 0) { N.wait = 0; N.idle = 0; N.ht = 0.5; if (N.hello > 1) phase("answer"); } }
     } else if (ph === "answer") {
         // (far away it goes out, and on: long, short, short. Then it comes over the water, and lies on her car)
@@ -107,8 +107,8 @@ function tick(dt, Pr) {
     thumbs.pedals(ph === "line" && N.up < 0.6); thumbs.stick(ph === "out" || ph === "line" && N.up < 0.12 ? "on" : "soft"); if (N.near && !ctx.paused) promptAt(glyph("interact"), N.shot === "face" ? _a.set(me.x + Math.sin(me.h) * 1.7, 0.95, me.z + Math.cos(me.h) * 1.7) : _a.set(me.x, 1.85, me.z), S.cam, 46); else HUD.prompt("");
 }
 const _s = {};
-/** Where the light lies down: through the ring, twenty metres to her left, and on into the dark (not on her: that comes later). */
-const LIE = [341, -760];
+/** Where the light lies down: through the ring, fifteen metres to her left, and on into the dark (not on her: that comes later). */
+const LIE = [366, -760];
 
 // ───────────── the line ─────────────
 /** She draws. No hand on it: from coin to coin. A hand: where she wants, but never back, and never out of the picture; and as soon as it lets go, the gold has the wheel again. */
@@ -143,9 +143,9 @@ function shine() {
 const PIC = {
     wait: { t: [0.5, 4.3, 7.6, 0, -0.6, 22], w: [0.6, 3.0, 6.6, 0, 0.0, 20] },
     ring: { t: [2.9, 3.0, 6.0, -3.2, 0.8, 9], w: [2.5, 2.3, 5.4, -3.0, 0.8, 9] },
-    lies: { t: [3.0, 7.4, 8.0, -7.0, -0.8, 16], w: [3.6, 5.4, 7.6, -5.5, 0, 16] },
+    lies: { t: [3.4, 7.6, 8.4, -10.5, -1.2, 16], w: [3.6, 5.4, 7.6, -5.5, 0, 16] },
     face: { t: [-0.14, 1.75, 5.6, 0.2, 2.3], w: [-0.20, 1.6, 4.6, 0.5, 1.55] },
-    out: { t: [0.7, 3.3, 7.0, 0, 0.5, 12], w: [0.6, 2.4, 6.0, 0, 0.7, 12] },
+    out: { t: [0.7, 3.3, 7.0, 0, 0.5, 12], w: [1.0, 2.85, 6.4, 0, 0.6, 12] },
 }, SHOT = { come: "wait", gap: "wait", in: "ring", ring: "ring", stops: "lies", hello: "face", answer: "face", round: "face", out: "out", line: "out" }, CUT = new Set(["face", "out"]), _w = new THREE.Color("#fff0cf");
 /** Behind her car; and then up. The higher, the more it's about the whole thing: the ring, the thread, and a bit of the dark where it's going. */
 function view(dt) {
