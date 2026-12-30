@@ -8,14 +8,16 @@ import * as A from "../../audio.js";
 import { tone, noise } from "../interiors/fx.js";
 import * as talk from "./talk.js";
 import { fade } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
+import { faces } from "./guard.js";
 import * as P from "./props.js";
 import * as D from "./dish.js";
 import { fetchHome } from "./ears.js";
 
 /** Where the car comes to stand (her side of it under the window), how far from the kerb · metres a second: by itself, at most, at the window · seconds: until Lulu reaches out by herself; until Bubbe's eyes get to Mirel, and until she's spoken to; only the engine; until the car goes by itself; until it's black. */
-export const SEC = { stop: 56.42, at: -1.75, start: 1.6, roll: 4.1, most: 6.6, creep: 1.1, alone: 3.4, sees: 3.6, hello: 5.8, quiet: 4, goes: 6, dark: 2.8 };
+export const SEC = { stop: 56.42, at: -1.95, start: 1.6, roll: 4.1, most: 6.6, creep: 1.1, alone: 3.4, sees: 3.6, hello: 5.8, quiet: 4, goes: 6, dark: 2.8 };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r);
 const V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3(), _q = new THREE.Quaternion();
 let N = null;
@@ -65,7 +67,7 @@ export function enter() {
     } B.wear({ dish: false }).pose("arms", 0);
     N = { S, L, M, B, K, sash: sash(S), blind: blind(S), down: fallen(S), st: [steam(S, 1), steam(S, 0.7), steam(S, 0.85)], phase: "drive", t: 0, ht: 0, z: -6, x: SEC.start, v: SEC.roll, vx: 0, h: 0, near: null, idle: 0, gasT: 0, cam: new V3(), look: new V3(), fov: 55, snap: true, shot: "", bx: S.window.x - 0.04, lean: 0, wk: 0, bk: 0, gap: 0, pull: 0, hush: null, log0: talk.log.length };
     N.sash(0); N.blind.set(0, 0); N.st[0].position.set(-2.95, 0.1, 56.12); N.st[1].position.set(-2.88, 0.06, 56.46); N.st[2].position.set(-3.03, 0.14, 56.02);
-    A.setMusic(null); setState("smSecond"); cue("dish.street", () => { });
+    A.setMusic(null); faces(N.S.set.camera); setState("smSecond"); cue("dish.street", () => { });
 }
 registerState("smSecond", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
@@ -86,7 +88,7 @@ function tick(dt, Pr) {
             if (N.back && !N.round && N.t - N.backT > 1.6) { const n = N; N.round = true; fade(1, 0.6).then(() => { if (N !== n) return; Object.assign(N, { z: 22, x: SEC.start, v: SEC.roll, vx: 0, past: false, back: false, round: false, arr: false, gasT: 0, snap: true, lz: null }); fade(0, 0.7); }); } }
         else if (d < 4.5 && said("fromsweater") && talk.speaking() !== "mirel") { N.phase = "arm"; N.ht = 0; N.idle = 0; N.snap = true; }
     } else if (ph === "arm") {      // the car rolls, the dish is there, the hand is free
-        tx = SEC.at; want = d > 0.05 ? Math.min(SEC.creep, 0.18 + d * 0.8) : 0; if (N.took == null) { if (N.ht > 0.55 && d < 1.9) { N.near = "dish"; if (use || N.ht > SEC.alone && d < 0.6) { N.took = N.t; N.near = null; } } } else if (N.t - N.took > 0.42) { N.phase = "held"; N.ht = 0; N.hot = true; cue("dish.foil", () => noise(0.12, 0.04, 3200)); rumble(0.25, 0.4, 130); }
+        tx = SEC.at; want = d > 0.05 ? Math.min(SEC.creep, 0.18 + d * 0.8) : 0; if (N.took == null) { if (use) N.want = true; if (N.ht > 0.55 && d < 1.9) { N.near = "dish"; if (N.want || N.ht > SEC.alone && d < 0.6) { N.took = N.t; N.near = null; } } } else if (N.t - N.took > 0.42) { N.phase = "held"; N.ht = 0; N.hot = true; cue("dish.foil", () => noise(0.12, 0.04, 3200)); rumble(0.25, 0.4, 130); }
     } else if (ph === "held") {      // she pulls. It doesn't come
         want = d > 0.4 ? 0.7 : 0; tx = SEC.at; if (N.tug > 0) { N.tug += dt / 0.8; if (N.tug >= 1) N.tug = 0; } else if (N.ht > 0.35 && N.ht < SEC.sees + 0.5) { N.near = "dish"; if (use) { N.tug = 0.001; N.near = null; cue("dish.tug", () => noise(0.1, 0.05, 1900), 1); rumble(0.12, 0.25, 120); } }
     } else if (ph === "road") { want = 0; if (N.hush != null && N.t - N.hush > SEC.quiet) { if (!N.free) { N.free = true; S.snd.stop(); } if (gas > 0.3 || N.t - N.hush > SEC.quiet + SEC.goes) { N.phase = "off"; N.ht = 0; } } }
@@ -96,6 +98,7 @@ function tick(dt, Pr) {
     S.car.position.set(N.x, Math.sin(N.t * 11) * 0.004 * Math.min(1, N.v) + Math.sin(N.t * 47) * 0.0012, N.z); S.car.rotation.set(0, N.h, 0); S.body.rotation.z = lerp(S.body.rotation.z, N.vx * 0.012 + (N.lean || 0) * 0.012, tau(dt, 6)); S.car.updateMatrixWorld(true); { const far = N.black ? clamp((N.t - N.dk) / 1.6) : 0; A.updateEngine(N.v * (1 - far), far ? 0 : gas, 0, 0, false, (N.hush == null || !!N.free) && far < 1); }      // (one motor at a time: in the four seconds it's the close one of second.hush; then it's gone round the corner)
    
     bubbe(dt); lulu(dt); mirel(dt); things(dt); view(dt); S.update(dt, N.x, N.z);
+    thumbs.stick(N.phase === "drive" || N.phase === "road" && N.free ? "on" : N.phase === "off" ? "soft" : "off");
     if (N.near && !ctx.paused) { N.B.socket("bag").getWorldPosition(_a); promptAt(glyph("interact"), _a, S.set.camera, 46); } else if (N.free && N.phase === "road" && N.t - N.hush > SEC.quiet + 1 && !ctx.paused) promptAt(moveSign(), inCar(0, 0.7, 1.4), S.set.camera, 0); else HUD.prompt("");
 }
 function bubbe(dt) {
@@ -113,7 +116,7 @@ function bubbe(dt) {
 function lulu(dt) {
     const L = N.L, ph = N.phase, who = talk.speaking(), out = N.took != null && N.fell == null; N.lean = lerp(N.lean, out ? 1 : N.fell != null && N.t - N.fell < 0.5 ? 0.9 : N.fell != null && N.shutT == null ? 0.35 : 0, tau(dt, out ? 9 : 4)); const k = N.lean;
     L.obj.position.copy(L.rest0); L.obj.position.x -= 0.44 * k; L.obj.position.y += 0.2 * k; L.obj.position.z -= 0.24 * k; L.obj.rotation.set(0.1 * k, -0.3 * k, 0.36 * k);      // (half standing, past Mirel, behind her)
-    longer(L, "R", lerp(1, 1.4, k));
+    longer(L, "R", lerp(1, 1.06, k));
     let at = null, mood = "calm"; if (ph === "drive") { mood = /bubbeshouse|howknow/.test(talk.log[talk.log.length - 1]) && who === "lulu" ? "doubt" : "smile"; at = said("iknowit") && !said("fromsweater") || who === "lulu" && said("howknow") ? headOf(N.M, _c).clone() : N.z > N.S.window.z - 22 ? headOf(N.B, _c).clone() : null; }
     else if (ph === "arm") { mood = "smile"; at = headOf(N.B, _c).clone(); }
     else if (ph === "held") { mood = N.ht < 1.6 ? "smile" : "doubt"; at = headOf(N.swap && N.t - N.swap < 1.1 ? N.M : N.B, _c).clone(); }
@@ -141,8 +144,8 @@ function view(dt) {
     else { const w = N.S.window; const near = t9 ? 2.9 : 2.7, back = ease((N.z - SEC.stop + 3.9) / 3.5); fov = t9 ? 61 : 47;      // (as in 1.2; the car, coming on, pushes it back along the pavement until all three are in it)
         N.cam.set(lerp(t9 ? -2.98 : -2.75, t9 ? -2.72 : -2.6, back), lerp(1.66, t9 ? 2.0 : 1.85, back), w.z + lerp(near, t9 ? 5.2 : 3.9, back)); N.look.set(lerp(t9 ? -3.5 : -3.08, t9 ? -3.03 : -2.85, back), lerp(t9 ? 1.2 : 1.3, t9 ? 0.98 : 1.0, back), w.z - 0.05);
 // to her face, slowly, for as long as they both hold on to it: there one sees it. When the window is down it goes back again, to the glass, the dish and Mirel
-        const to = N.phase === "arm" ? 0 : N.phase === "held" ? ease((N.ht + 0.2) / 4.2) : 1, bk = N.shutT == null ? 0 : ease((N.t - N.shutT - 0.9) / 4), k = to * (1 - bk);
-        if (bk > 0) { N.cam.z -= (t9 ? 0.85 : 0.5) * bk; N.look.x -= (t9 ? 0.22 : 0.25) * bk; } N.cam.lerp(_a.set(t9 ? -2.2 : -2.25, 1.74, w.z + (t9 ? 1.3 : 1.75)), k); N.look.lerp(_a.set(t9 ? -3.72 : -3.55, t9 ? 1.42 : 1.4, w.z + 0.02), k); fov = lerp(fov, t9 ? 47 : 41, k); if (N.phase !== "arm") rate = 4;
+        const to = N.phase === "arm" ? 0 : N.phase === "held" ? ease((N.ht + 0.2) / 4.2) : 1, bk = N.shutT == null ? 0 : ease((N.t - N.shutT - 0.9) / 4), k = to * (1 - bk), f = N.fell == null ? 0 : ease((N.t - N.fell - 0.2) / 1.4);
+        if (bk > 0) { N.cam.z -= (t9 ? 0.85 : 0.5) * bk; N.look.x += (t9 ? 0.22 : -0.25) * bk; N.cam.x -= (t9 ? 0.2 : 0.5) * bk; } N.cam.lerp(_a.set(t9 ? lerp(-2.8, -2.1, f) : -2.85, t9 ? 1.72 : 1.62, w.z + (t9 ? lerp(3.15, 3.5, f) : 1.8)), k); N.look.lerp(_a.set(t9 ? lerp(-3.04, -3.1, f) : -2.92 - 0.27 * f, t9 ? 1.2 : 1.36, w.z), k); fov = lerp(fov, t9 ? lerp(58, 62, f) : 39 + 3 * f, k);          /* (the three of them, the dish in the middle: her face and Mirel's both whole) */ if (N.phase !== "arm") rate = 4;
         if (N.phase === "off") { N.cam.x = -3.35; rate = 1.7; } }
     const oz = N.z - (N.lz == null ? N.z : N.lz); N.lz = N.z; const k = N.snap ? 1 : tau(dt, rate); N.c = N.c || N.cam.clone(); N.l = N.l || N.look.clone(); if (N.phase === "drive") { N.c.z += oz; N.l.z += oz; } N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
 }
