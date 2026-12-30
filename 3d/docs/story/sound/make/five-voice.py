@@ -19,7 +19,7 @@ def takes():      # fun-say.py looks for them in the working folder
     json.dump(N,open(f,'w'),indent=0); return N
 # only for the recording, never on screen: what the machine reads wrong, written the way it's said
 SPELL={}
-# single lines: said (what the machine reads), pick (the one take out of a round, by the end of its name), take (another take of this person), seed (take exactly this one), lu (quieter or louder than the rest), where
+# single lines: said (what the machine reads), pick (the one take out of a round, by the end of its name), take (another take of this person), seed (take exactly this one), lu (quieter or louder than the rest), lead (seconds of nothing in front that belong to the line), where
 LINE={}
 if os.path.exists(H+'/five-lines.json'): q=json.load(open(H+'/five-lines.json')); SPELL,LINE=q['spell'],q['line']
 def lines(ch): return json.loads(subprocess.run(['node','--no-warnings',H+'/five-lines.mjs']+([ch] if ch else []),check=True,capture_output=True,text=True).stdout)
@@ -125,7 +125,7 @@ def pack(L):
     for l in L:
         k=l['key']; o=LINE.get(k,{}); f=f"{H}/takes-five/shouts/{o['file']}" if 'file' in o else f"{D}/{k}.{l['mark']}.wav"
         if not os.path.exists(f): print('no take for',k); continue
-        x,sr=sf.read(f); assert sr==SR; w=where(l); y=treat(x,w,o.get('lu',-20. if hushed(l) else -18.),l['text'].endswith('—')); t=f'{D}/_.wav'; sf.write(t,y,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',t,'-ac','1','-ar',str(SR),'-c:a','libmp3lame','-b:a','48k','-map_metadata','-1',f'{OUT}/{k}.mp3'],check=True)
+        x,sr=sf.read(f); assert sr==SR; w=where(l); y=treat(x,w,o.get('lu',-20. if hushed(l) else -18.),l['text'].endswith('—')); y=np.r_[np.zeros(int(o.get('lead',0)*SR)),y]; t=f'{D}/_.wav'; sf.write(t,y,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',t,'-ac','1','-ar',str(SR),'-c:a','libmp3lame','-b:a','48k','-map_metadata','-1',f'{OUT}/{k}.mp3'],check=True)
         h=heard.get(f"{k}.{l['mark']}",{}); R[k]=dict(mark=l['mark'],secs=round(len(y)/SR,2),said=said(l),where=w,seed=h.get('s'))
     now={l['key'] for l in lines('')}
     for k in [k for k in R if k not in now]: del R[k]; os.path.exists(f'{OUT}/{k}.mp3') and os.remove(f'{OUT}/{k}.mp3'); print('no such line any more:',k)
