@@ -36,12 +36,12 @@ export const need = () => { fetchHome("lobby"); return Promise.all([ensureModels
 const SHOTS = {
     door: { t: [[-0.10, 1.62, -2.45], [0.25, 1.02, 2.8], 62], w: [[-0.35, 1.55, -2.35], [0.45, 1.10, 2.8], 46] },
     room: { t: [[1.45, 1.45, 6.6], [1.62, 1.45, -0.6], 40.5], w: [[0.9, 1.74, 6.0], [1.05, 1.18, -0.6], 42], front: true },
-    harp: { t: [[1.78, 2.0, BEHIND], [1.78, 2.0, 0], 57, 0.45], w: [[1.78, 1.52, BEHIND], [1.78, 1.52, 0], 41], through: true },
+    harp: { t: [[1.78, 2.0, BEHIND], [1.78, 2.0, 0], 62, 0.38], w: [[1.78, 1.52, BEHIND], [1.78, 1.52, 0], 41], through: true },
     red: { t: [[1.25, 1.55, -0.35], [2.12, 2.02, -2.8], 58], w: [[0.95, 1.50, -0.35], [2.05, 1.98, -2.8], 44] },
 };
 const cut = name => { if (N.shot === name) return; N.shot = name; N.snap = true; N.P.hide(name !== "harp"); faces(N.S.set.camera, N.L); };
 function lens(dt) {
-    const c = N.S.set.camera, s = SHOTS[N.shot], [f, t, v] = tall() ? s.t : s.w; _a.set(...f); _b.set(...t); if (N.shot === "door") _b.x = lerp(_b.x, N.p.x, 0.5); if (N.shot === "room") { const x = cl(N.p.x, -1.6, 2.2); if (tall()) { const q = Math.min(0, x - 1.2); _a.x += q * 0.55; _b.x += q * 0.75; } else if (N.phase === "to" || x < 0) { _a.x += (x - 1.2) * 0.3; _b.x += (x - 1.2) * 0.5; } } if (N.shot === "harp") _a.x = _b.x = 1.78 + (N.S.S[N.at].x - 1.78) * 0.25;
+    const c = N.S.set.camera, s = SHOTS[N.shot], [f, t, v] = tall() ? s.t : s.w; _a.set(...f); _b.set(...t); if (N.shot === "door") _b.x = lerp(_b.x, N.p.x, 0.5); if (N.shot === "room") { const x = cl(N.p.x, -1.6, 2.2); if (tall()) { const q = Math.min(0, x - 1.2); _a.x += q * 0.55; _b.x += q * 0.75; } else if (N.phase === "to" || x < 0) { _a.x += (x - 1.2) * 0.3; _b.x += (x - 1.2) * 0.5; } } if (N.shot === "harp") _a.x = _b.x = 1.78 + (N.S.S[N.at].x - 1.78) * (tall() ? 0.42 : 0.25);
     if (N.shake > 0) { const y = Math.sin(N.t * 71) * 0.012 * N.shake, x = Math.sin(N.t * 53) * 0.010 * N.shake; _a.y += y; _b.y += y; _a.x += x; _b.x += x; }
     const k = N.snap ? 1 : tau(dt, 4); N.c.lerp(_a, k); N.l.lerp(_b, k); N.fov = lerp(N.fov, v, k); N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.near = s.through ? HL.back + 0.074 - N.c.z : s.front ? N.c.z - HL.front + 0.14 : 0.06; c.fov = N.fov; c.updateProjectionMatrix(); const low = tall() && s.t[3]; if (low) { c.projectionMatrix.elements[9] = -low; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }          // (looks down without tilting: the cut stays along the wall)
 }

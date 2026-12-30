@@ -20,10 +20,12 @@ let run = null;
 const api = { get chapter() { return CH[S.ch] || CH1; }, setup: stage.setup, act: stage.act, cond: stage.cond, over };
 /** Play from where she is (or a beat by name). dark: it's black already, and stays black until the first picture. */
 export function play(beat = S.beat, dark = false) {
-    stop(dark); const n = S.ch; if (!CH[n] && LATER[n]) return chapter(n).then(() => { if (S.ch === n && !run) play(beat, dark); }, e => { console.error("[story] chapter", n, e); setState("title"); });
+    stop(dark); const n = S.ch, mine = turn; if (!CH[n] && LATER[n]) return chapter(n).then(() => { if (S.ch === n && !run && mine === turn) play(beat, dark); }, e => { console.error("[story] chapter", n, e); setState("title"); });
     const c = CH[S.ch] || CH1; if (!CH[S.ch]) begin(1); run = new Run(c, api); stage.world.run = run; run.play(beat || c.beats[0].id, true);
 }
-function stop(dark = false) { if (run) run.stop(); run = stage.world.run = null; stage.clear(dark); }
+/** (which time she begins: a chapter still on its way when she goes back to the first page doesn't begin there by itself) */
+let turn = 0;
+function stop(dark = false) { turn++; if (run) run.stop(); run = stage.world.run = null; stage.clear(dark); }
 /** A chapter is over: into the next one, by way of the dark. After the last scene there is: the dark, and then the first page. */
 async function over(n) {
     const mine = run, more = n < OPEN; if (!S.done.includes(n)) S.done.push(n); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; if (!more) S.kept = null; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
