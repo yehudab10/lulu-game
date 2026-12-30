@@ -1,5 +1,5 @@
 // features/fivemin/sheet.js — THE SHEET OF PAPER (chapter 5.5, 5.6): the empty highway from straight above, wet and black with stars in it, the sea along one side; and the gold that lies on it.
-// Coordinates as in wrote.js: u along the road, v across. In this scene x = u, z = -v. Another scene (the lamp room, chapter 6) says with `place` where a point of the sheet lies in it.
+// Coordinates as in wrote.js: u along the road, v across. In this scene x = u, z = -v. Another scene (the lamp room, chapter 6) says with place(u, v, out) where a point of the sheet lies in it.
 //   coins(text, place) → an Object3D with everything that was written, .ring(i): that one rings, .tick(dt), .beam(...), .day(0…1), .dispose()
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
@@ -9,6 +9,7 @@ import { read, SHEET } from "./wrote.js";
 /** The coin: how big (m, half), how thick · the lamp: where the tower stands on the sheet, seconds for once round, how wide the beam is (rad) · how much of the sheet one sees across (m) · how far the lens is tipped (rad), its angle. */
 export const GOLD = { r: 0.45, h: 0.09 }, LAMP = { u: -14, v: 0, every: 10, wide: 0.075 }, VIEW = { across: 17.6, tip: 0.12, fov: 30 };
 export const at = (u, v, y = 0, o = new THREE.Vector3()) => o.set(u, y, -v);
+const lay = (u, v, o) => at(u, v, 0, o);
 const num = v => ({ value: v }), GLSL_BEAM = `uniform float uA,uOn;uniform vec2 uLamp;float beam(vec2 p){vec2 d=p-uLamp;float a=atan(d.y,d.x)-uA;a=atan(sin(a),cos(a));return uOn*exp(-a*a/${(LAMP.wide ** 2).toFixed(5)});}
 `;
 
@@ -17,7 +18,7 @@ const STAR = `float star(vec2 p){float a=atan(p.x,p.y),k=6.28318/5.;a=mod(a+k*.5
 `;
 /** Up to `cap` coins that lie flat, all in one draw, with a little light under each. place(u, v, out): where in the world. */
 export class Gold {
-    constructor(cap = SHEET.cart + 8, place = at) {
+    constructor(cap = SHEET.cart + 8, place = lay) {
         this.place = place; this.cap = cap; this.n = 0; this.L = []; this.U = { uT: num(0), uA: num(0), uOn: num(0), uLamp: { value: new THREE.Vector2(LAMP.u, 0) }, uDay: num(0) }; const born = this.born = new Float32Array(cap).fill(-99), rung = this.rung = new Float32Array(cap).fill(-99); this.obj = new THREE.Group(); this.obj.name = "smWritten";
         const mk = (geo, mat) => { geo.setAttribute("aBorn", new THREE.InstancedBufferAttribute(born, 1)); geo.setAttribute("aRung", new THREE.InstancedBufferAttribute(rung, 1)); const m = new THREE.InstancedMesh(geo, mat, cap); m.count = 0; m.frustumCulled = false; this.obj.add(m); return m; };
         const V = `attribute float aBorn,aRung;uniform float uT;varying vec2 vP;varying vec3 vN;varying float vFl,vB;varying vec3 vE;${GLSL_BEAM}`;
@@ -36,7 +37,7 @@ void main(){float r=length(vP);if(r>1.||vN.y<.5)discard;float soft=exp(-r*r*5.)*
         this.m = new THREE.Matrix4(); this.p = new THREE.Vector3();
     }
     /** One more. quiet: it was there before. */
-    add(u, v, quiet = false, late = 0) { if (this.n >= this.cap) return -1; const i = this.n++; this.L.push({ u, v }); this.place(u, v, 0, this.p); this.m.makeRotationY(i * 2.4).setPosition(this.p.x, this.p.y + (i % 9) * 0.004, this.p.z); this.coin.setMatrixAt(i, this.m); this.m.makeTranslation(this.p.x, this.p.y + (i % 9) * 0.0005, this.p.z); this.glow.setMatrixAt(i, this.m); this.born[i] = quiet ? -99 : this.U.uT.value + late; this.fresh(i); return i; }
+    add(u, v, quiet = false, late = 0) { if (this.n >= this.cap) return -1; const i = this.n++; this.L.push({ u, v }); this.place(u, v, this.p); this.m.makeRotationY(i * 2.4).setPosition(this.p.x, this.p.y + (i % 9) * 0.004, this.p.z); this.coin.setMatrixAt(i, this.m); this.m.makeTranslation(this.p.x, this.p.y + (i % 9) * 0.0005, this.p.z); this.glow.setMatrixAt(i, this.m); this.born[i] = quiet ? -99 : this.U.uT.value + late; this.fresh(i); return i; }
     ring(i, late = 0) { if (i < 0 || i >= this.n) return; this.rung[i] = this.U.uT.value + late; this.fresh(); }
     fresh(i) { for (const m of [this.coin, this.glow]) { m.count = this.n; if (i != null) m.instanceMatrix.needsUpdate = true; m.geometry.attributes.aBorn.needsUpdate = m.geometry.attributes.aRung.needsUpdate = true; } }
     tick(dt) { this.U.uT.value += dt; }
@@ -46,7 +47,7 @@ void main(){float r=length(vP);if(r>1.||vN.y<.5)discard;float soft=exp(-r*r*5.)*
     dispose() { this.obj.removeFromParent(); for (const m of [this.coin, this.glow]) { m.geometry.dispose(); m.material.dispose(); m.dispose(); } }
 }
 /** Everything that was written, for any scene: coins(facts().wrote, place) → { obj, ring, tick, beam, day, dispose, L: [{ u, v }] } */
-export function coins(text, place = at) { const L = read(text), g = new Gold(Math.max(1, L.length), place); for (const c of L) g.add(c.u, c.v, true); return g; }
+export function coins(text, place = lay) { const L = read(text), g = new Gold(Math.max(1, L.length), place); for (const c of L) g.add(c.u, c.v, true); return g; }
 
 // ── the road, the sea, the grass: one plane ──
 export function makeSheet() {
