@@ -34,8 +34,8 @@ const SHOT = {
     drawers: { t: [[-0.06, 1.20, 1.42], [-0.02, 0.70, 0.02], 50], w: [[-0.10, 1.05, 0.95], [0.0, 0.68, 0.05], 38] },
     roll: { t: [[0.0, 2.05, 1.15], [0.0, 0.74, -0.34], 52], w: [[0.0, 1.75, 0.95], [0.0, 0.74, -0.40], 46] },
     whole: { t: [[0.0, 2.62, -0.13], [0.0, 0.74, -0.40], 50], w: [[0.0, 2.02, -0.08], [0.0, 0.74, -0.40], 48] },
-    tickets: { t: [[0.17, 1.42, 0.20], [0.205, 0.75, -0.030], 36], w: [[0.17, 1.18, 0.15], [0.205, 0.75, -0.045], 34] },
-    last: { t: [[0.17, 1.36, 0.16], [0.17, 0.98, -0.03], 38], w: [[0.17, 1.33, 0.14], [0.17, 0.98, -0.03], 40] },
+    tickets: { t: [[0.17, 1.63, 0.25], [0.205, 0.75, -0.030], 27], w: [[0.17, 1.63, 0.25], [0.205, 0.75, -0.035], 19] },
+    last: { t: [[0.155, 1.66, 0.27], [0.135, 1.05, -0.02], 21], w: [[0.155, 1.66, 0.27], [0.15, 1.05, -0.02], 17] },
     cup: { t: [[-0.30, 1.22, 0.52], [0.66, 1.04, -0.36], 36], w: [[-0.30, 1.20, 0.50], [0.54, 1.02, -0.36], 30] },
     away: { t: [[0.16, 1.28, 1.20], [0.62, 1.04, -0.34], 38], w: [[0.16, 1.26, 1.20], [0.50, 1.06, -0.34], 29] },
 };
@@ -181,7 +181,7 @@ function paperwork(dt) {
     if (n.unroll != null && n.unroll < 1) { n.unroll = Math.min(1, n.unroll + dt / 1.35); S.plan.position.set(0, C.top + 0.003, 0); S.lay(ease(n.unroll) * 0.985 + 0.015 * n.unroll); }
     if (n.corner != null && n.corner < 1) { n.corner = Math.min(1, n.corner + dt / 0.7); S.lay(1, 0.27 * ease(n.corner)); }
     if (n.fan != null && n.fan < n.fans) { const was = Math.floor(n.fan); n.fan = Math.min(n.fans, n.fan + dt * (n.fans > 3 ? 20 : 4.5)); S.fan(n.fan); if (n.fans > 3 && Math.floor(n.fan) !== was && was % 2) snd("closet.tick", () => noise(0.02, 0.05, 2800)); }
-    if (n.flip != null) { n.flip = Math.min(1, n.flip + dt / 0.9); const q = ease(n.flip), a = S.last; a.position.set(-0.035 * q, 0.0158 + 0.355 * q + 0.018 * q, 0.039 * q); a.rotation.set(0.46 * q, 0, PI * q, "YXZ"); }
+    if (n.flip != null) { n.flip = Math.min(1, n.flip + dt / 0.9); const q = ease(n.flip), a = S.last; a.position.set(-0.035 * q, 0.0158 + 0.355 * q + 0.018 * q, 0.039 * q); a.rotation.set(0.50 * q, 0, PI * q, "YXZ"); }
 }
 function lens(dt) {
     const n = N, c = n.S.set.camera, tall = ctx.camera.aspect < 1; let e, l, f;
