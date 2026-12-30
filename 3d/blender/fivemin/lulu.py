@@ -82,27 +82,36 @@ def sheitel(m, front=fringe):
         lock(m, part, [HC + [g * x, y, z] for x, y, z in ((.120, .175, .105), (.182, .100, .112), (.207, .010, .108), (.206, -.090, .108), (.190, -.180, .122), (.176, -.265, .148), (.176, -.340, .160), (.180, -.392, .160))], [(.030, .018), (.044, .024), (.050, .030), (.050, .032), (.050, .033), (.050, .030), (.040, .024), (.012, .008)], 9, 12, s0=.2 + g, tone=1.04)
         lock(m, part, [HC + [g * x, y, z] for x, y, z in ((.165, .110, .050), (.214, .010, .052), (.218, -.110, .050), (.206, -.180, .058), (.200, -.235, .066), (.196, -.272, .070))], [(.030, .018), (.046, .026), (.050, .030), (.046, .028), (.034, .022), (.010, .008)], 7, 8, s0=.7 + g, tone=.98)
     front(m, part)
-def curl(m, part, a, y, r, R, i, w=hairw, tone=1., n=8, k=5):
-    """one round curl of the cloud: a snail of strands, a little flatter toward her head"""
-    o = HC + [math.sin(a) * R, y, math.cos(a) * R * .97]; d = nrm(np.array([math.sin(a), .12 + .5 * (h01(i, 5) - .5), math.cos(a)])); X = nrm(np.cross([0, 1, 0], d)); Y = np.cross(d, X); r = r * (.92 + .16 * h01(i, 3)); P = []
-    for t in np.linspace(.10, 1, k): e = t * math.pi * .62; P.append([o + (d * math.cos(e) * .92 + (X * math.cos(b) + Y * math.sin(b)) * math.sin(e)) * r * (1 + .05 * math.cos(b * 2 + t * 5 + i)) for b in np.arange(n) * 2 * math.pi / n])
-    V, T = fix(*grid(P, True, True, False), o); W = lambda p, W=w(o): W
-    def st(v): q = v - o; x, y_, z = q @ X, q @ Y, q @ d; f = np.arccos(np.clip(z / np.maximum(1e-6, np.linalg.norm(q, axis=1)), -1, 1)); return f * r * .9 + np.arctan2(y_, x) * .012 + i
-    m.add(V, T, lambda v, nn: G * (tone * (.80 + .28 * S(-.5, .8, (v - o) @ d / r)))[:, None], W, part, 1., kind=HAIR, s=st)
+def curl(m, part, a, y, L, R, r, i, w=hairw, tone=1., n=7, k=9):
+    """one fat lock that swings once to the side and turns up at its end. Its strands run along it, as in the long hair: round a ball they looked like the rings of a tree"""
+    g = 1 if a < math.pi else -1; P = []
+    for t in np.linspace(0, 1, 8): e = float(S(.60, 1., t)); rr = R + .022 * math.sin(math.pi * t) + .046 * e; b = a + g * (.13 * math.sin(t * 4.4) + .10 * e); P.append(HC + [math.sin(b) * rr, y - L * min(t, .78 + (t - .78) * .1) + .030 * e, math.cos(b) * rr * .97])
+    lock(m, part, P, [(r * .70, r * .46), (r * 1.05, r * .78), (r * 1.12, r * .86), (r * 1.06, r * .82), (r * .96, r * .74), (r * .72, r * .56), (r * .26, r * .22)], n, k, i * .37, w, tone)
 def bouncy(m):
-    """Fabio's BIG & BOUNCY: a cloud of round curls, down to her shoulders"""
-    part = "bouncy"; cap(m, part, lambda a: .135 - .200 * S(.62, 1.10, abs(a)), 1.20, 26, 7, tone=1.0); i = 0
-    for y, R, r, aa in ((.040, .228, .086, np.linspace(1.14, 2 * math.pi - 1.14, 9)), (-.080, .244, .092, np.linspace(1.12, 2 * math.pi - 1.12, 9)), (-.200, .226, .088, np.linspace(1.20, 2 * math.pi - 1.20, 8)), (-.295, .172, .076, np.linspace(1.9, 2 * math.pi - 1.9, 4))):
-        for a in aa: i += 1; curl(m, part, a + .22 * (h01(i) - .5), y + .050 * (h01(i, 1) - .5), r * (.90 + .24 * h01(i, 6)), R, i, tone=.94 + .14 * h01(i, 2))
-    A = np.linspace(1.0, 2 * math.pi - 1.0, 13); P = [[HC + [math.sin(a) * r, y, math.cos(a) * r * .97] for a in A] for y, r in ((.10, .225), (-.06, .222), (-.20, .200), (-.32, .150))]; V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * (V[T].mean(1) - HC) * [1, 0, 1]).sum() > 0 else T[:, ::-1]          # (what one sees between the curls: more hair)
-    for q in (T, T[:, ::-1]): m.add(V, q, G * .50, hairw, part, .5, kind=HAIR, s=lambda v: np.arctan2(v[:, 0], v[:, 2]) * .3)
+    """Fabio's BIG & BOUNCY: a cloud of big soft waves down to her shoulders, every end turned up"""
+    part = "bouncy"; nc, per = 12, 4; n = nc * per; a0, a1 = .90, 2 * math.pi - .90; ys = [.2409, .232, .200, .150, .100, .055, .010, -.035, -.080, -.125, -.170, -.215, -.255, -.292, -.322]; A = np.linspace(a0, a1, n + 1); P, K = [], []
+    for i, y in enumerate(ys):
+        r, kk = [], []
+        for j, a in enumerate(A):
+            c = j / per; f = 1. if j % per == 0 else abs((c % 1) - .5) * 2; cl = int(min(nc - 1, c)); side_ = min(a, 2 * math.pi - a); on = float(S(.15, .02, y)); q = math.sqrt(max(0, 1 - min(1, abs(max(y, -.075)) / .2409) ** 2.25)); ph = y * 27 + 1.1 * math.sin(a * 2.0) + .9 * math.sin(cl * 2.4)
+            end = float(S(-.235, -.322, y)); full = .062 * S(.17, -.06, y) - .030 * S(-.10, -.26, y) * (1 - end); wv = on * (.017 * math.sin(ph) + .004 * math.sin(cl * 5.1)); g = f ** 2 * S(.17, .02, y); rr = q * .231 + full + wv - .024 * g + .020 * end * (1 - f ** 2 * .5); mid = A[min(n, cl * per + per // 2)]; aa = a + (mid - a) * .50 * end + on * .070 * math.cos(ph) * (1 - .4 * end)
+            yy = y + (.018 * math.sin(cl * 2.4 + .6) + .060 * S(1.9, 1.0, side_)) * S(-.05, -.30, y) + .040 * f ** 1.6 * end; r.append(HC + [math.sin(aa) * rr, yy, math.cos(aa) * rr * .985]); kk.append((1.05 + .10 * on * math.sin(ph) - .34 * g) * (1 - .16 * end * f))
+        P.append(r); K += kk
+    V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); o = V[T].mean(1) - HC - [0, -.1, 0]; T = T[:, ::-1] if (f * o * [1, .2, 1]).sum() < 0 else T; SV = np.tile(np.linspace(0, 1, n + 1) * 1.25, len(ys)); m.add(V, T, np.array(K)[:, None] * G, hairw, part, 1., kind=HAIR, s=lambda v: SV)
+    sel = [(i, j) for i in (6, 10, 13) for j in range(0, n + 1, 2)]; Vi = np.array([(V[i * (n + 1) + j] - HC) * [.90, 1, .90] + HC for i, j in sel]).reshape(3, -1, 3); Vi, Ti = grid(Vi, False); f = np.cross(Vi[Ti[:, 1]] - Vi[Ti[:, 0]], Vi[Ti[:, 2]] - Vi[Ti[:, 0]]); o = Vi[Ti].mean(1) - HC - [0, -.1, 0]; Ti = Ti[:, ::-1] if (f * o * [1, .2, 1]).sum() > 0 else Ti; m.add(Vi, Ti, G * .42, hairw, part, .4, kind=HAIR, s=lambda v: np.arctan2(v[:, 0], v[:, 2]) * .2)          # (what one sees of it from below: dark)
+    cap(m, part, lambda a: .135 - .200 * S(.62, 1.10, abs(a)), 1.12, 26, 5, back=.05)
+    for g in (1, -1):          # (two waves beside her face)
+        lock(m, part, [HC + [g * x, y, z] for x, y, z in ((.118, .178, .104), (.186, .112, .108), (.226, .030, .100), (.212, -.050, .124), (.236, -.130, .112), (.212, -.205, .134), (.226, -.262, .136), (.262, -.262, .150))], [(.030, .020), (.050, .032), (.058, .042), (.056, .040), (.060, .044), (.054, .038), (.036, .026), (.010, .008)], 8, 13, s0=.2 + g, tone=1.05)
+        lock(m, part, [HC + [g * x, y, z] for x, y, z in ((.190, .080, .040), (.250, -.010, .046), (.240, -.100, .060), (.258, -.185, .044), (.238, -.248, .060), (.274, -.268, .066))], [(.030, .020), (.054, .034), (.056, .038), (.052, .036), (.036, .026), (.010, .008)], 7, 10, s0=.7 + g, tone=.98)
     fringe(m, part)
 def towerw(p): k1, k2 = float(S(1.78, 1.92, p[1])), float(S(2.02, 2.18, p[1])); return {"head": 1 - k1, "hT1": k1 * (1 - k2), "hT2": k1 * k2}
 def avigail(m):
     """THE 'AVIGAIL': a tower. It goes up in a coil and it isn't finished when one thinks it is; curls at her ears and in her neck"""
     part = "avigail"; cap(m, part, lambda a: .135 - .225 * S(.70, 1.2, abs(a)) - .085 * S(1.7, 2.2, abs(a)), 1.12, 26, 7); i = 40
     for y, R, r, aa in ((-.010, .205, .056, (1.25, -1.25)), (-.030, .204, .066, np.linspace(1.80, 2 * math.pi - 1.80, 6)), (-.120, .192, .064, np.linspace(2.05, 2 * math.pi - 2.05, 5)), (-.205, .160, .058, np.linspace(2.45, 2 * math.pi - 2.45, 3))):
-        for a in aa: i += 1; curl(m, part, a, y + .020 * (h01(i, 1) - .5), r, R, i, tone=.96 + .12 * h01(i, 2))
+        for a in aa: i += 1; curl(m, part, a, y + .055 + .020 * (h01(i, 1) - .5), .150, R, r * .74, i, k=8, tone=.96 + .12 * h01(i, 2))
+    A = np.linspace(1.3, 2 * math.pi - 1.3, 13); P = [[HC + [math.sin(a) * r, y, math.cos(a) * r * .97] for a in A] for y, r in ((.03, .212), (-.06, .206), (-.14, .186), (-.22, .140))]; V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * (V[T].mean(1) - HC) * [1, 0, 1]).sum() > 0 else T[:, ::-1]          # (what one sees between the curls: more hair)
+    for q in (T, T[:, ::-1]): m.add(V, q, G * .50, hairw, part, .5, kind=HAIR, s=lambda v: np.arctan2(v[:, 0], v[:, 2]) * .3)
     fringe(m, part)
     k, tn = 40, 4.1; P, R = [], []
     for i in range(k): t = i / (k - 1); a = t * tn * 2 * math.pi + .4; q = .078 * (1 - t) ** .8 + .014; P.append(HC + [math.sin(a) * q, .205 + .600 * t, -.016 + math.cos(a) * q]); R.append(.094 * (1 - .62 * t) * (1 + .13 * math.cos(i * 2.1)) * (1 if 0 < i < k - 1 else .5))

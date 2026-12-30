@@ -16,6 +16,7 @@ def h01(i, k=0): x = math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - ma
 
 # what a thing is made of (features/fivemin/acting.js paints it): the second number of each vertex' uv; the first runs along the hair
 PLAIN, HAIR, WOOL, FLOWERS, FLUFF, GOLD, GLOSS, EYE, SHINE, FOIL, SKINNY = range(11)
+KNIT, RIB, OWN = 19, 20, 9.          # (stitches; ribs across `s`, in metres; s = OWN on PLAIN and SKINNY: no shadow falls on it but the painted one)
 ROBE, CLOTH, PRINT, CHECKS, CLOTH2, NEWS = 12, 13, 14, 15, 16, 17          # (drawn in a grey of .62, the game gives them their colour: terry cloth `a`, cloth `a`, PRINT: dots, a check or small flowers of `c` on `b`, never stripes, a tablecloth `a` on `b`, cloth `d`)
 
 # ───────────── the skeleton ─────────────
@@ -161,9 +162,11 @@ def shade(meshes, groups, rays=110, far=.32, also=(), soft=0):
             e = np.concatenate([m.T[:, [0, 1]], m.T[:, [1, 2]], m.T[:, [2, 0]]]); q, c = m.occ.copy(), np.ones(len(m.occ)); np.add.at(q, e[:, 0], m.occ[e[:, 1]]); np.add.at(q, e[:, 1], m.occ[e[:, 0]]); np.add.at(c, e.ravel(), 1); m.occ = q / c
         a = np.clip(1 - (1 - m.occ) * 1.12 * m.AO, .12, 1)[:, None]; sky = (.86 + .14 * S(-1, .5, m.N[:, 1]))[:, None]; m.K = np.clip(m.K * a ** np.array([.78, 1.02, 1.0]) * (1 - (1 - sky) * m.AO[:, None]), 0, 1)
 
-def lean(m, parts, but=(), see=1):
-    """what nobody can ever see (under the hair, inside a curl) goes"""
-    k = m.S[m.T[:, 0], 1]; t = np.isin(m.P, parts) & ~np.isin(k, but) & (m.vis[m.T].max(1) <= see); T, P = m.T[~t], m.P[~t]; use = np.unique(T); at = np.full(len(m.V), -1); at[use] = np.arange(len(use)); m.T, m.P = at[T], P
+def lean(m, parts, but=(), see=1, ring=False):
+    """what nobody can ever see (under the hair, inside a curl) goes; ring: only where the triangles beside it are hidden too (between curls one sees the middle of a triangle whose corners are all covered)"""
+    vis = m.vis
+    if ring: q = vis[m.T].max(1); vis = np.array(vis); np.maximum.at(vis, m.T.ravel(), np.repeat(q, 3))
+    k = m.S[m.T[:, 0], 1]; t = np.isin(m.P, parts) & ~np.isin(k, but) & (vis[m.T].max(1) <= see); T, P = m.T[~t], m.P[~t]; use = np.unique(T); at = np.full(len(m.V), -1); at[use] = np.arange(len(use)); m.T, m.P = at[T], P
     for q in ("V", "N", "K", "S", "vis"): setattr(m, q, getattr(m, q)[use])
     m.W = [m.W[i] for i in use]; M = {}
     for n, L in m.M.items():
