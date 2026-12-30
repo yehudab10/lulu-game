@@ -29,6 +29,7 @@ export const NEEDS = {
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
+    write: ["coin", "sea-storm", "kick", "pulley", "brake-soft", "foil", "handbag", "step-lulu"],      // (write.js)
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
     windows: ["hall-air", "hall-town", "window-hum", "hall-step", "hall-step-far", "string", "string-letgo", "string-find", "string-tug", "string-jerk", "string-hum", "little-door", "window-on", "window-off", "window-knock", "window-voice", "hall-opens", "hall-all", "hall-bang", "last-late", "last-back", "last-with", "last-down", "last-up", "closet", "ding"],      // (4.4 and 4.5)
     lobby: ["lobby-air", "lobby-step", "glass-door", "ticket", "ding", "snip", "clock-hands", "shutter-pull", "paper-on", "paper", "paper-off", "thick", "eye", "rattle", "big-ding", "far-window", "thick-jerk", "lamps-out", "lamps-on", "lace", "bench-sit", "letter", "cushion"],      // (4.3 and 4.6; this and what follows is made by four.py)
@@ -36,6 +37,8 @@ export const NEEDS = {
     nightkitchen: ["clock", "rain-glass", "fridge", "fridge-off", "fridge-on", "drip", "screw-touch", "screw-give", "screw-slip", "screw-click", "screw-wait", "earring-hand", "chair-sits", "coat-sleeve", "lock-hand", "gold-drawer", "coin-rolls", "coin-picked", "chair-next-door"],      // (4.8)
     couch: ["clock", "rain-glass", "blanket", "lamp-off", "floor-sits", "breath-a", "breath-b", "four-ticks", "window-up", "gray-dawn", "cart-comes"],      // (4.9)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
+    above: ["coin", "horn-van"],      // (5.6, above.js: with lamp)
+    them: ["wipe", "gull-call"],      // (5.8, them.js: with lamp)
 };
 export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ length: TAKES[n] }, (_, i) => `${n}-${i + 1}`) : [n])))];
 

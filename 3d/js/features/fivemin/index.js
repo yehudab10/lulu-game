@@ -10,8 +10,9 @@ import * as stage from "./stage.js";
 import * as talk from "./talk.js";
 import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
+import { wanted, start } from "./try.js";
 borrow();
-const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js") };      // (a chapter comes when she gets there)
+const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js") };      // (a chapter comes when she gets there)
 let OPEN = 3;      // (the last chapter there is)
 const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
 const chapter = async n => { if (!CH[n]) { const m = await LATER[n](); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
@@ -42,6 +43,7 @@ const door = () => { location.href = new URLSearchParams(location.search).has("s
 const T0 = ctx.states.title;
 registerState("title", Object.assign({}, T0, {
     enter() {
+        if (wanted) { T0.enter(); return void start(door); }
         if (S.kept && S.ch < 2 && !S.beat) back(); ctx.atmos.debug.freeze(false); ctx.atmos.debug.weather("clear", 1); T0.enter(); page(); further().then(y => { if (y && ctx.state === "title") page(); }).catch(() => 0);
     },
     exit() { document.body.classList.remove("title-mode"); H.hideScreen(); },
