@@ -133,7 +133,7 @@ class Head:
         return p + s.n(p) * off[..., None]
 
 # ───────────── a look at what stands in whose light ─────────────
-def shade(meshes, groups, rays=110, far=.32, also=()):
+def shade(meshes, groups, rays=110, far=.32, also=(), soft=0):
     """painted-in shadow where things meet. groups: part -> which parts stand there together with it; also: other sets of parts somebody can be seen in (another hairdo): what shows in one of them stays"""
     from mathutils.bvhtree import BVHTree
     rnd = np.random.RandomState(5); u, v = rnd.rand(rays), rnd.rand(rays); r = np.sqrt(u); D = np.stack([r * np.cos(6.2832 * v), r * np.sin(6.2832 * v), np.sqrt(1 - u)], 1)
@@ -157,6 +157,8 @@ def shade(meshes, groups, rays=110, far=.32, also=()):
             tr = BVHTree.FromPolygons(V.tolist(), T[np.isin(P, list(with_))].tolist())
             for i in np.nonzero(np.isin(part.astype(str), list(with_)) & (m.vis <= 1))[0]:
                 n = m.N[i]; a = nrm(np.cross(n, [0, 1, 0] if abs(n[1]) < .9 else [1, 0, 0])); b = np.cross(n, a); q = m.V[i] + n * .004; m.vis[i] = sum(tr.ray_cast(q, a * d[0] + b * d[1] + n * d[2], 2.)[3] is None for d in D)
+        for _ in range(soft):          # (from very near: no spots)
+            e = np.concatenate([m.T[:, [0, 1]], m.T[:, [1, 2]], m.T[:, [2, 0]]]); q, c = m.occ.copy(), np.ones(len(m.occ)); np.add.at(q, e[:, 0], m.occ[e[:, 1]]); np.add.at(q, e[:, 1], m.occ[e[:, 0]]); np.add.at(c, e.ravel(), 1); m.occ = q / c
         a = np.clip(1 - (1 - m.occ) * 1.12 * m.AO, .12, 1)[:, None]; sky = (.86 + .14 * S(-1, .5, m.N[:, 1]))[:, None]; m.K = np.clip(m.K * a ** np.array([.78, 1.02, 1.0]) * (1 - (1 - sky) * m.AO[:, None]), 0, 1)
 
 def lean(m, parts, but=(), see=1):
@@ -210,16 +212,23 @@ def write(path, name, bones, face, body, extras):
     g["buffers"][0]["byteLength"] = len(buf); j = json.dumps(g, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4)
     with open(path, "wb") as f: f.write(struct.pack("<III", 0x46546C67, 2, 20 + len(j) + 8 + len(buf)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(buf), 0x004E4942) + buf)
     print(f"{path}: {len(j) + len(buf) + 28} bytes, face {" / ".join(f"{len(q.V)} v {len(q.T)} t" for q in faces)}, body {len(body.V)} v {len(body.T)} t, {len(bones)} bones, {len(tn)} expressions")
-def still(path, name, m):
-    """a thing without bones: one mesh"""
-    buf = bytearray(); views, acc = [], []
+def still(path, name, m, extras=None):
+    """a thing without bones: one mesh, or several by name ({"Side": …}: each its own, side by side), with their morphs"""
+    buf = bytearray(); views, acc, nodes, meshes = [], [], [], []; many = m if isinstance(m, dict) else {name: m}
     def put(a, ct, ty, target, norm=False, stride=0, mm=False):
         while len(buf) % 4: buf.append(0)
         b = a.tobytes(); views.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(b), "target": target, **({"byteStride": stride} if stride else {})}); buf.extend(b); acc.append({"bufferView": len(views) - 1, "componentType": ct, "count": len(a), "type": ty, **({"normalized": True} if norm else {}), **({"min": a.min(0).tolist(), "max": a.max(0).tolist()} if mm else {})}); return len(acc) - 1
-    n8 = np.zeros((len(m.V), 4), np.int8); n8[:, :3] = np.round(m.N * 127); c16 = np.full((len(m.V), 4), 65535, np.uint16); c16[:, :3] = np.round(np.clip(m.K, 0, 1) * 65535)
-    at = {"POSITION": put(m.V.astype(np.float32), 5126, "VEC3", 34962, mm=True), "NORMAL": put(n8, 5120, "VEC3", 34962, True, 4), "COLOR_0": put(c16, 5123, "VEC4", 34962, True), "TEXCOORD_0": put(m.S.astype(np.float32), 5126, "VEC2", 34962)}; ix = put(m.T.astype(np.uint16).ravel(), 5123, "SCALAR", 34963)
+    for k, m in many.items():
+        n8 = np.zeros((len(m.V), 4), np.int8); n8[:, :3] = np.round(m.N * 127); c16 = np.full((len(m.V), 4), 65535, np.uint16); c16[:, :3] = np.round(np.clip(m.K, 0, 1) * 65535)
+        at = {"POSITION": put(m.V.astype(np.float32), 5126, "VEC3", 34962, mm=True), "NORMAL": put(n8, 5120, "VEC3", 34962, True, 4), "COLOR_0": put(c16, 5123, "VEC4", 34962, True), "TEXCOORD_0": put(m.S.astype(np.float32), 5126, "VEC2", 34962)}; ix = put(m.T.astype(np.uint16).ravel(), 5123, "SCALAR", 34963); p = {"attributes": at, "indices": ix, "material": 0}; tn = sorted(m.M)
+        for n in tn:
+            d = np.zeros((len(m.V), 3))
+            for o, q in m.M[n]: d[o:o + len(q)] += q
+            n1 = normals(m.V + d, m.T) - normals(m.V, m.T); p.setdefault("targets", []).append({"POSITION": put(d.astype(np.float32), 5126, "VEC3", 34962, mm=True), **({"NORMAL": put(n1.astype(np.float32), 5126, "VEC3", 34962)} if np.abs(n1).max() > .6 else {})})
+        nodes.append({"name": k, "mesh": len(meshes)}); meshes.append({"name": k, "primitives": [p], **({"weights": [0] * len(tn), "extras": {"targetNames": tn}} if tn else {})})
+    if extras: nodes[0]["extras"] = extras
     while len(buf) % 4: buf.append(0)
-    g = {"asset": {"version": "2.0", "generator": "3d/blender/fivemin"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": name, "mesh": 0}], "materials": [{"name": "Folk", "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": .4}}], "meshes": [{"name": name, "primitives": [{"attributes": at, "indices": ix, "material": 0}]}], "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
+    g = {"asset": {"version": "2.0", "generator": "3d/blender/fivemin"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "materials": [{"name": "Folk", "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": .4}}], "meshes": meshes, "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
     j = json.dumps(g, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4)
     with open(path, "wb") as f: f.write(struct.pack("<III", 0x46546C67, 2, 20 + len(j) + 8 + len(buf)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(buf), 0x004E4942) + buf)
-    print(f"{path}: {len(j) + len(buf) + 28} bytes, {len(m.V)} v {len(m.T)} t")
+    print(f"{path}: {len(j) + len(buf) + 28} bytes, " + ", ".join(f"{k} {len(q.V)} v {len(q.T)} t" for k, q in many.items()))
