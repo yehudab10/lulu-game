@@ -148,7 +148,7 @@ function wash() {
 }
 /** People at the edge, made only while she's near: somebody folding up chairs, kids with a kite string. */
 const FOLK = [{ s: 12500, d: 9.9, kind: "chairs" }, { s: 13112, kind: "kite", y: 0 }, { s: 13620, d: 12.5, kind: "chairs" }, { s: 14252, kind: "kite" }, { s: 16142, kind: "kite" }, { s: 16780, d: 12, kind: "chairs" }, { s: 17182, kind: "kite" }, { s: 17680, d: 11, kind: "chairs" }, { s: 18242, kind: "kite" }, { s: 18512, kind: "kite" }];
-const LOOKS = [["npcMan", { Top: "#e9e2d0", Bottom: "#4a6a86" }], ["npcKid", { Top: "#e4573f", Bottom: "#35506b" }], ["npcWoman", { Top: "#5f9ea8", Bottom: "#33475f" }], ["npcKid", { Top: "#f2c14e", Bottom: "#5b4a3f" }]];
+const LOOKS = [["npcMan", { Top: "#e9e2d0", Bottom: "#4a6a86" }], ["npcKid", { Top: "#d3412a", Bottom: "#35506b" }], ["npcWoman", { Top: "#5f9ea8", Bottom: "#33475f" }], ["npcKid", { Top: "#f2c14e", Bottom: "#5b4a3f" }]];
 function folk(f, i) {
     const g = new THREE.Group(), [k, colors] = LOOKS[f.kind === "kite" ? 1 + (i % 2) * 2 : (i % 4) ? 2 : 0], p = spawnPerson(k, { colors }), d = f.d || shore(f.s) - 3.5, a = road().point(f.s, d, {}); g.position.set(a.x, 0, a.z); g.rotation.y = a.h; g.add(p.obj); rim(p.obj); p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
     if (f.kind === "kite") { p.obj.rotation.y = -1.1; return { g, tick: dt => p.update(dt, { point: true, cheer: Math.sin(U.uT.value * 0.5 + i) > 0.86 }) }; }
