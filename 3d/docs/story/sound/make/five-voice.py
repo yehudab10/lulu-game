@@ -9,7 +9,7 @@ import numpy as np,soundfile as sf
 ROOT=os.path.abspath(H+'/../../../../..'); OUT=ROOT+'/3d/assets/fivemin/voice'; JS=ROOT+'/3d/js/features/fivemin/voices.js'; REC=H+'/five-voices.json'; D='five-lines'; SR=24000
 # who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
 WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
- booth='o5',malka='k5',bubby='y5',man='n5',driveway='w5',sheets='s5',getz='g5',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
+ booth='o5',malka='k5',bubby='y5',man='n6',driveway='w5',sheets='s5',getz='g6',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
  tape='f5',bunim='p5')      # (tape: Fraidy, on an old tape in City Hall's windows)
 TAKES=H+'/takes-five/say'
 def takes():      # fun-say.py looks for them in the working folder

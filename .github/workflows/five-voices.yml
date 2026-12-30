@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: five-voices
+  group: five-voices-${{ github.sha }}      # (by hand: never more than six machines together)
   cancel-in-progress: false
 jobs:
   plan:
