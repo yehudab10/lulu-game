@@ -23,10 +23,10 @@ module.exports = (name, parts, wide) => ({
       const P = PARTS[p]; await t.page.goto(`${origin}/3d/storymode.html?test&storymode=1&try=door&from=${P.from}`); if (!await t.until("window.__lulu3d && __lulu3d.state === 'smCome'", p + ": it opens by itself", 120000)) return;
       await t.page.evaluate(async () => {
         const at = "/3d/js/features/fivemin/", M = window.__cm = await import(at + "comein.js"), G = await import(at + "guard.js"), C = await import("/3d/js/core/ctx.js"), W = window.__K = { near: 9, who: "", n: 0 };
-        C.hook("prerenderView", (dt, cam) => { const N = M.now(); if (!N || !C.ctx.view) return; W.n++; cam.updateMatrixWorld(); for (const f of G.drawn(C.ctx.view.scene)) { if ((f.gone || 0) > 0.5) continue; f.obj.updateMatrixWorld(true); const d = G.distance(f, cam.position); if (d < W.near) { W.near = d; W.who = f.def.name + " in " + N.shot + " " + N.st.toFixed(2); } } });
+        C.hook("prerenderView", (dt, cam) => { const N = M.now(); if (!N || !C.ctx.view) return; W.n++; cam.updateMatrixWorld(); for (const f of G.drawn(C.ctx.view.scene)) { if ((f.gone || 0) > 0.5) continue; f.obj.updateMatrixWorld(true); const d = G.distance(f, cam.position); if (d < W.near) { W.near = d; W.who = f.def.name + " in " + N.shot + " " + N.st.toFixed(2); } } }, -950);          // (after guard.js has had its last word)
       });
       const k = { get: e => t.L(`(() => { const N = window.__cm.now(); return N ? (${e}) : null; })()`), until: (e, n, ms) => t.until(`(() => { const N = window.__cm.now(); return !!(N && (${e})); })()`, p + ": " + n, ms), press: () => t.key("KeyE") };
-      await P.run(t, k); const w = await t.L("[window.__K.near, window.__K.who, window.__K.n]"); t.check(p + ": nobody stands in the lens", w[0] > 0.3 && w[2] > 20, JSON.stringify(w));
+      await P.run(t, k); const w = await t.L("[window.__K.near, window.__K.who, window.__K.n]"); t.check(p + ": nobody stands in the lens", w[0] > 0.5 && w[2] > 20, JSON.stringify(w));
     }
   },
 });
