@@ -16,8 +16,15 @@ export const spoken = () => Object.entries(SAY).flatMap(([id, l]) => (l[2] === "
 export const ALSO = {
     nice: ["pressgas", "longway", "swimming", "notroad"], dish: ["catchit"], window: ["imawhere", "imabulb", "imarest", "frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"], street: ["frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"],
     garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree", "drovebylight"], alone: ["tree", "backlight"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
+    // chapter 2
+    puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard", "goright", "goleft"], second: ["goaround"], parking: ["passedagain"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
 export const linesOf = b => [...walk(b.steps || [], new Set(ALSO[b.id] || []))];
+/** What's said from here on, as far as one can tell: this beat, the two after it, and wherever it may jump to (["beat", id]) */
+const jumps = (s, out) => { if (Array.isArray(s)) { if (s[0] === "beat") out.add(s[1]); else for (const q of s) jumps(q, out); } return out; };
+export const soon = (beats, i) => { const b = beats[i], to = b ? jumps(b.steps || [], new Set()) : new Set(); return [...new Set([...beats.slice(i, i + 3), ...beats.filter(q => to.has(q.id))].flatMap(linesOf))]; };
+/** Recorded plain, and somewhere else than the ear: through a door (hz: what a door lets through; vol). voice.js puts it there */
+export const PLACE = { nothome: { hz: 1100, vol: 0.9 }, inbath: { hz: 900, vol: 0.85 }, soundssame: { hz: 1800, vol: 0.6 } };
 export const keysOf = id => (id in COUNTS ? nums(id).map(n => `${id}-${n}`) : [id]);
