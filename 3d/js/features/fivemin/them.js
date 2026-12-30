@@ -154,5 +154,5 @@ async function play(n) {
 }
 const _rub = new V3(-0.30, 26.75, -2.6), _low = new V3(0.05, 25.9, -2.6), _far = new V3(1.5, 18, -26), _lens = new V3(0.5, 26.7, -4);
 export const COND = {}, PLACES = {}, SETS = { them: { need, enter } };
-export const ACT = { thgo: () => new Promise(res => { if (N) N.res = res; else res(); }) };
-export const BEATS = [{ id: "them", cut: true, from: { set: "them" }, steps: [["do", "thgo"]] }];
+export const ACT = { thlast: () => new Promise(res => { if (N) N.res = res; else res(); }) };
+export const BEATS = [{ id: "them", cut: true, from: { set: "them" }, steps: [["do", "thlast"]] }];
