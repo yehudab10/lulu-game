@@ -103,21 +103,28 @@ def bakery(m):
 def neck(m, F):
     V, T = tube([(0, 1.02, -.004), (0, 1.07, .004), (0, 1.13, .018), (0, 1.17, .024)], [.048, .046, .050, .058], 10, caps=(False, False)); m.add(V, T, SKIN * .94, lambda p: {"neck": 1 - float(S(1.05, 1.12, p[1])), "head": float(S(1.05, 1.12, p[1]))}, "all", kind=SKINNY)
     for g in (1, -1): V, T = ball(HC + [g * .174, -.020, .010], (.016, .034, .022), 8, 6); m.add(V, T, lambda v, k: SKIN * [.98, .88, .85], {"head": 1.}, "all", kind=SKINNY)
-def shoes(m):
+def shoes(m, only=False):
+    """her legs, the pumps, and (when they're off: people.js, wear({ shoes: false })) a heel and toes in a stocking. only: the pumps by themselves, empty"""
     ft = np.array(J["foot"])
-    legs(m, J, lambda v, n: HOSE * (.90 + .16 * S(-.02, .03, v[:, 2] - .0))[:, None], [(.0, .056, 0), (.25, .052, 0), (.48, .040, .002), (.555, .037, .003), (.62, .0385, -.005), (.70, .0400, -.010), (.78, .0350, -.007), (.86, .0270, -.003), (.93, .0215, 0), (.98, .0220, 0), (1.0, .0245, .001), (1.03, .025, .004)], start=.44, n=8)
+    if not only: legs(m, J, lambda v, n: HOSE * (.90 + .16 * S(-.02, .03, v[:, 2] - .0))[:, None], [(.0, .056, 0), (.25, .052, 0), (.48, .040, .002), (.555, .037, .003), (.62, .0385, -.005), (.70, .0400, -.010), (.78, .0350, -.007), (.86, .0270, -.003), (.93, .0215, 0), (.98, .0220, 0), (1.0, .0245, .001), (1.03, .025, .004)], start=.44, n=8)
     for s, g in (("L", 1), ("R", -1)):
-        w = {"foot" + s: 1.}; o = ft * [1, 0, 1]; sk = [o + q for q in ([0, .100, -.004], [0, .078, .012], [0, .056, .040], [0, .036, .072], [0, .026, .100])]; V, T = tube(sk, [(.024, .0225), (.027, .0235), (.021, .0265), (.015, .0290), (.010, .024)], 8, up=(0, 1, 0)); V, T = side(V, T, g); m.add(V, T, HOSE, w, "all")
-        P, a = [], np.arange(12) * 2 * math.pi / 12          # the pump: round the sole, up to the opening
+        w = {"foot" + s: 1.}; o = ft * [1, 0, 1]; sk = [o + q for q in ([0, .100, -.004], [0, .078, .012], [0, .056, .040], [0, .036, .072], [0, .026, .100])]; V, T = tube(sk, [(.024, .0225), (.027, .0235), (.021, .0265), (.015, .0290), (.010, .024)], 8, up=(0, 1, 0)); V, T = side(V, T, g)
+        if not only: m.add(V, T, HOSE, w, "shoes")
+        w = {} if only else w; P, a = [], np.arange(12) * 2 * math.pi / 12          # the pump: round the sole, up to the opening
         out = lambda t: (math.sin(t) * (.0305 + .004 * math.cos(t)), (.034 + (.090 if math.cos(t) > 0 else .040) * math.cos(t)))
         def heel(z): return .050 * float(S(.060, -.012, z))          # (how high the foot stands there)
         for k, up, inn in ((.92, .0, 0), (1.03, .006, 0), (.98, .022, 0), (.85, .032, 0), (.72, .027, 0)):
             r = []
             for t in a: x, z = out(t); zz = .034 + (z - .034) * (k if math.cos(t) < 0 or k > .9 else k ** 1.6); u = up * (1.35 if math.cos(t) < -.2 else .86); r.append(o + [x * k, .004 + heel(zz) + u, zz])
             P.append(r)
-        V, T = grid(P, True, True, False); V, T = fix(V, T, o + [0, .03, .03]); V, T = side(V, T, g); m.add(V, T, lambda v, n: C(SHOE) * (.8 + .5 * S(.2, 1, n[:, 1]))[:, None], w, "all", .7, kind=GLOSS)
-        V, T = tube([o + [0, .056, -.004], o + [0, .030, -.002], o + [0, .006, .002], o + [0, .0, .002]], [(.018, .0215), (.0115, .0125), (.0105, .0115), (.0115, .0125)], 9, up=(0, 0, 1)); V, T = side(V, T, g); m.add(V, T, C(SHOE) * .7, w, "all")
-        V, T = tube([o + [-.020, .046, .082], o + [0, .050, .084], o + [.020, .046, .082]], [(.004, .007), (.006, .005), (.004, .007)], 6, up=(0, 1, 0)); V, T = side(V, T, g); m.add(V, T, "#d9a93f", w, "all", .5, kind=GOLD)
+        V, T = grid(P, True, True, False); V, T = fix(V, T, o + [0, .03, .03]); V, T = side(V, T, g); m.add(V, T, lambda v, n: C(SHOE) * (.8 + .5 * S(.2, 1, n[:, 1]))[:, None], w, "shoes", .7, kind=GLOSS)
+        V, T = tube([o + [0, .056, -.004], o + [0, .030, -.002], o + [0, .006, .002], o + [0, .0, .002]], [(.018, .0215), (.0115, .0125), (.0105, .0115), (.0115, .0125)], 9, up=(0, 0, 1)); V, T = side(V, T, g); m.add(V, T, C(SHOE) * .7, w, "shoes")
+        dn = np.array([0, .010, -.008]) * only; V, T = tube([o + [-.020, .046, .082] - dn, o + [0, .050, .084] - dn, o + [.020, .046, .082] - dn], [(.004, .007), (.006, .005), (.004, .007)], 6, up=(0, 1, 0)); V, T = side(V, T, g); m.add(V, T, "#d9a93f", w, "shoes", .5, kind=GOLD)
+        if only:          # (inside: the lining, and the sole she has stood on since the morning)
+            r = P[-1]; mid = np.mean(r, 0); In = [r, [mid + (np.array(p) - mid) * [.90, 1, .93] - [0, .013, 0] for p in r], [mid + (np.array(p) - mid) * [.45, 1, .5] - [0, .021, 0] for p in r]]; V, T = grid(In, True, False, True); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if f[:, 1].sum() > 0 else T[:, ::-1]; V, T = side(V, T, g); m.add(V, T, "#c79a74", {}, "all", .9); continue
+        sk = [o + q for q in ([0, .070, -.040], [0, .066, -.032], [0, .062, -.012], [0, .061, .012], [0, .049, .046], [0, .036, .080], [0, .028, .106], [0, .025, .121])]; V, T = tube(sk, [(.010, .012), (.0185, .023), (.0225, .030), (.0235, .031), (.0265, .0235), (.0315, .0165), (.0285, .0120), (.0150, .0070)], 9, up=(0, 1, 0)); V, T = side(V, T, g)
+        m.add(V, T, lambda v, n, o=o: HOSE * (1 - .36 * np.maximum(S(.078, .092, v[:, 2] - o[2]), S(-.012, -.024, v[:, 2] - o[2])))[:, None], w, "bare")          # (a stocking: darker at the heel and at the toes)
+        V, T = ball(o + [0, .092, -.004], (.0262, .028, .0275), 9, 6); V, T = side(V, T, g); m.add(V, T, HOSE, w, "bare")
 def bag(m):
     """its bone sits where the handle is held; it hangs below"""
     w = {"bag": 1.}; L = C("#5b1524"); o = np.array([0, -.205, 0]); P = []
@@ -130,4 +137,4 @@ def bag(m):
 ALSO = ({"all", "hair", "sweater", "bakery"},)
 def build():
     f, b = Mesh(), Mesh(); F = face(f); neck(b, F); curls(b); coat(b); sweater(b); bakery(b); hands(b, J, SKIN, "#a81626"); shoes(b); bag(b)
-    return J, f.done(), b.done(), lambda p: {"bag"} if p == "bag" else {"all", "hair", "bakery", "sweater"} if p == "bakery" else {"all", "hair", "hairB", "sweater"} if p == "sweater" else {"all", "hair", "hairB", "coat", "scarf"}, {"wear": {"coat": 1, "scarf": 1, "bag": 1, "hair": 1, "hairB": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [-.112]}
+    return J, f.done(), b.done(), lambda p: {"bag"} if p == "bag" else {"all", "hair", "bakery", "sweater"} if p == "bakery" else {"all", "hair", "hairB", "sweater"} if p == "sweater" else {"all", "shoes"} if p == "shoes" else {"all", "bare"} if p == "bare" else {"all", "hair", "hairB", "coat", "scarf"}, {"wear": {"coat": 1, "scarf": 1, "bag": 1, "shoes": 1, "hair": 1, "hairB": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [-.112]}

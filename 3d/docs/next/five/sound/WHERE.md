@@ -190,6 +190,22 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | the cart's own words | `cart.on "squeak"`: `K.squeak(k)` · `"land"`: `K.land(k)` (with a load in it heavy, at the end a tin) |
 | she pushes, it's stuck, the kicks, the sigh | `K.creak()` · `K.jam()` · `K.kick(k)` · `K.sigh()` |
 
+## Pushing the cart: 5.2 to 5.4 (`push.js`)
+
+The squeak, the clank, the kick and the coins stay as they are. What was missing is the rolling: `const K = X.cart(M)` with the mouth `voice()` has, `X.load("push")` where the scene loads its sounds, and **every frame** `K.push(this.v)` (m/s). Slow it's low and dull, at a run louder and brighter; standing still it's silent, also while the cart is stuck. It has no beat of its own on purpose: that's the squeak's. Fast and downhill (5.4, the ride) it's `K.update(dt, { v, left: 1, high: 0 })` instead, the wheels of 5.5; that one brings the sea along.
+
+## In the car with him: 5.6 (`minivan.js`)
+
+`X.load("minivan")` · every frame `M.to("car-inside", vol, { rate })`: his own car with the windows up, the road a hum in the floor and next to no motor (rate .9 slow … 1.1 fast) · `M.play("his-laugh", { take })`, one man, three times:
+
+| take | what | secs |
+|---|---|---|
+| 1 | one breath, he doesn't believe it | .3 |
+| 2 | it gets him, quietly | 1.9 |
+| 3 | out loud; at 1.2 s he gets his breath, and off again | 2.9 |
+
+All three are equally loud as files, so the scene decides: about .35, .7 and 1.2. They come from a small room already; no filter on them.
+
 ## Hold it still: 5.7 (`hold.js`). No music
 
 `W = X.storm("hold"), L = X.lamp(W), E = X.hold(W, L)`; its files: `X.load("hold")` after `fetchSounds("lamp")`.
