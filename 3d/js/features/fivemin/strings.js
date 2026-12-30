@@ -35,7 +35,7 @@ export const need = () => { fetchHome("lobby"); return Promise.all([ensureModels
 /** The pictures: from, to, fov; t held upright, w sideways. front: from the street side, the front wall cut away as in the regular game; through: from behind the back wall, which isn't there from that side; the lens stays level. */
 const SHOTS = {
     door: { t: [[-0.10, 1.62, -2.45], [0.25, 1.02, 2.8], 62], w: [[-0.35, 1.55, -2.35], [0.45, 1.10, 2.8], 46] },
-    room: { t: [[1.45, 1.45, 6.6], [1.62, 1.45, -0.6], 41.5], w: [[0.9, 1.74, 6.0], [1.05, 1.18, -0.6], 42], front: true },
+    room: { t: [[1.45, 1.45, 6.6], [1.62, 1.45, -0.6], 40.5], w: [[0.9, 1.74, 6.0], [1.05, 1.18, -0.6], 42], front: true },
     harp: { t: [[1.78, 1.56, BEHIND], [1.78, 1.455, 0], 57.5], w: [[1.78, 1.52, BEHIND], [1.78, 1.52, 0], 41], through: true },
     red: { t: [[1.25, 1.55, -0.35], [2.12, 2.02, -2.8], 58], w: [[0.95, 1.50, -0.35], [2.05, 1.98, -2.8], 44] },
 };
