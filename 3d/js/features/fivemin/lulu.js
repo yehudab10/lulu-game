@@ -12,6 +12,7 @@ import { clothOf } from "../lulu/cloth.js";
 import { getPicture, pictureNow } from "../lulu/newlulu.js";
 import { Haired } from "./hair.js";
 import { GONE, GO } from "./acting.js";
+import { wrapped } from "./mustard.js";
 const V = THREE.Vector3;
 // what she would carry stays at home: in the story her hands are for the story
 const CARRY = { coffee: 1, pocketbook: 1, tote: 1 }, HANDY = /^(nurse|lawyer|bt|bcba|advisor|candidate|fin|corp|reporter)C?$/;
@@ -81,13 +82,13 @@ export class Story extends Haired {
     detail(l) { this.doll.lod(l); return this; }
     after(dt, o, w, run) {
         if (this.load) { const W = this.world(), at = (k, v) => v.copy(HOLD[k]).applyQuaternion(W[k].q).add(W[k].p), a = at("handL", _l), b = at("handR", _r); this.load.position.addVectors(a, b).multiplyScalar(0.5); this.load.rotation.set(-0.06, Math.atan2(-(a.z - b.z), a.x - b.x), 0); }
-        if (!this.doll) return; const W = this.world(); for (const n in PROXY) { this.P[n].position.copy(W[PROXY[n]].p); this.P[n].quaternion.copy(W[PROXY[n]].q); } if (this.drape && this.clothMesh.visible) this.cl.updateWorldMatrix(true, true), this.drape(Math.max(dt, 1e-4)); this.blow(dt, o.wind === undefined ? this.wind : o.wind, W);
+        if (!this.doll) return; const W = this.world(); for (const n in PROXY) { this.P[n].position.copy(W[PROXY[n]].p); this.P[n].quaternion.copy(W[PROXY[n]].q); } if (this.drape && this.clothMesh.visible) this.cl.updateWorldMatrix(true, true), this.drape(Math.max(dt, 1e-4)), wrapped(this, dt); this.blow(dt, o.wind === undefined ? this.wind : o.wind, W);
     }
     /** Put her at the wheel of the game's car (ctx.car): the little one in the seat isn't drawn any more. She goes where the car goes. → her */
     drive(car = ctx.car) { this.leave(); const back = this.seat = []; car.driver.traverse(o => { if (o.isMesh) { back.push([o, o.visible, null]); o.visible = false; } }); for (const h of car.hairs || []) h.traverse(o => { if (o.isMesh) { back.push([o, null, o.layers.mask]); o.layers.disableAll(); } }); this.still_ = true; this.pose("drive", 0); this.update(0, { sit: true }); const n = this.world().neck.p; this.obj.position.set(NECK.x - n.x, NECK.y - n.y, NECK.z - n.z); this.rim = WHEEL.clone().sub(this.obj.position); this.obj.rotation.set(0, 0, 0); car.driver.add(this.obj); this.pose("drive", 0); return this; }
     /** out of the car: she's nobody's child until you add her somewhere, and the little one in the seat is drawn again (car.driver.visible = false for an empty seat) */
     leave() { if (!this.seat) return this; for (const [o, v, l] of this.seat) { if (v !== null) o.visible = v; if (l !== null) o.layers.mask = l; } this.seat = null; this.rim = null; this.still_ = false; this.obj.removeFromParent(); this.pose("stand", 0); return this; }
-    free() { this.leave(); if (this.doll) this.doll.free(); this.obj.removeFromParent(); }
+    free() { this.leave(); if (this.wrap && this.wrap.mine) this.wrap.mine.dispose(); if (this.doll) this.doll.free(); this.obj.removeFromParent(); }
 }
 // (from her knees down the middle level is as good as the near one: a third fewer triangles)
 if (!MAKERS.has("mid")) MAKERS.set("mid", { ready: () => true, load: () => null, make: (name, parts, lod, levelOf) => levelOf(name.slice(4), Math.max(1, lod)) });
