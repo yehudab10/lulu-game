@@ -296,6 +296,8 @@ function buildPlane() {
 
 /** No plane of its own accord for the next s seconds (Story Mode keeps its last shot still). */
 export function planeWait(s) { T.plane = Math.max(T.plane, s); }
+/** The one that's up there is gone (Story Mode, at a cut to a quiet picture). */
+export function planeGone() { if (plane && plane.on) { plane.on = false; plane.root.visible = false; sfx.propLoop(0); } }
 /** Send the banner plane across (text optional). */
 export function spawnPlane(text) {
     if (!plane) plane = buildPlane();
