@@ -1,0 +1,22 @@
+// features/athome/towend.js — WHAT'S AT THE FRONT OF THE COLUMN: the kugel under its foil, steaming a little, and the paper with forty license plates on it.
+import * as THREE from "three";
+import { build } from "./towtruck.js";
+/** A round dish, foil over it, folded round the rim; three puffs of steam. The origin is under it */
+export function kugel(own) {
+    const g = new THREE.Group(), R = i => 1 + 0.035 * Math.sin(i * 7.3) + 0.02 * Math.sin(i * 3.1), P = [[0, 0.098], [0.05, 0.096], [0.10, 0.088], [0.135, 0.070], [0.152, 0.048], [0.168, 0.052], [0.170, 0.036], [0.150, 0.030]], geo = own(new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), 22)), a = geo.attributes.position;
+    for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), t = Math.round(Math.atan2(z, x) * 7), k = R(t); a.setX(i, x * k); a.setZ(i, z * k); a.setY(i, a.getY(i) + 0.006 * Math.sin(t * 5.1 + x * 40)); } geo.computeVertexNormals();
+    const foil = own(new THREE.MeshStandardMaterial({ color: "#E9EDF2", metalness: 0.35, roughness: 0.34, flatShading: true, emissive: "#6b6f78", emissiveIntensity: 0.55, side: THREE.DoubleSide })), dish = new THREE.Mesh(own(build([["drum", 0, 0.018, 0, 0.142, 0.036, "#C9783E", 1, "y", 20]])), own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }))); g.add(new THREE.Mesh(geo, foil), dish);
+    const c = document.createElement("canvas"); c.width = c.height = 48; const x = c.getContext("2d"), q = x.createRadialGradient(24, 24, 1, 24, 24, 24); q.addColorStop(0, "rgba(255,255,255,.55)"); q.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = q; x.fillRect(0, 0, 48, 48); const t = own(new THREE.CanvasTexture(c)), S = [0, 1, 2].map(i => { const s = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0 }))); s.userData.i = i; g.add(s); return s; });
+    return { obj: g,
+        /** Under the windshield: her car's a shell with its panes painted on, so the dish is drawn a hand's breadth in front of where it stands (and still behind whoever's nearer) */
+        under(on) { for (const m of [foil, dish.material]) { m.polygonOffset = on; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = on ? -160000 : 0; } },
+        tick(dt, T) { for (const s of S) { const k = (T * 0.42 + s.userData.i / 3) % 1; s.position.set(0.04 * Math.sin(T * 1.7 + s.userData.i * 2), 0.11 + k * 0.30, 0); s.scale.setScalar(0.09 + 0.16 * k); s.material.opacity = 0.5 * Math.sin(k * Math.PI); } } };
+}
+const plate = i => { const L = "ABCDEFGHJKLMNPRSTUVWXYZ", q = n => Math.floor(Math.abs(Math.sin(i * 12.9 + n * 78.2) * 43758.5) % 1 * n + 0) ; return L[q(23)] + L[(q(22) + 5) % 23] + L[(q(21) + 11) % 23] + " " + String(1000 + q(8999)); };
+/** The paper, large: → the element (.remove()) */
+export function paper() {
+    const c = document.createElement("canvas"), W = 640, H = 880; c.width = W; c.height = H; const g = c.getContext("2d"), f = (s, w = 600) => { g.font = `${w} ${s}px Fredoka, Arial, sans-serif`; }; g.fillStyle = "#F7F1E1"; g.fillRect(0, 0, W, H); g.fillStyle = "#2C6650"; g.fillRect(0, 0, W, 92); g.fillStyle = "#F7F1E1"; g.textAlign = "center"; g.textBaseline = "middle"; f(46, 800); g.fillText("DOYLE TOWING", W / 2, 49);
+    g.fillStyle = "#2A2A2E"; g.font = "600 25px ui-monospace, Menlo, Consolas, monospace"; for (let i = 0; i < 40; i++) { const x = 88 + (i % 4) * 155, y = 136 + Math.floor(i / 4) * 47; g.fillText(plate(i + 3), x, y); g.fillStyle = "#c9bfa6"; g.fillRect(x - 64, y + 20, 128, 1.5); g.fillStyle = "#2A2A2E"; }
+    f(29, 700); g.fillText("BY ORDER OF THE", W / 2, 640); g.fillText("COMMISSIONER OF PARKING", W / 2, 678); g.strokeStyle = "#1F3E8C"; g.lineWidth = 6; g.beginPath(); g.moveTo(120, 768); g.lineTo(520, 768); g.stroke(); g.lineWidth = 3; for (let i = 0; i <= 20; i++) { g.beginPath(); g.moveTo(120 + i * 20, 768); g.lineTo(120 + i * 20, 768 - (i % 5 ? 9 : 18)); g.stroke(); } f(36, 700); g.fillText("T. PLATZ", W / 2, 818);
+    const e = document.createElement("img"); e.alt = "DOYLE TOWING. Forty license plates. By order of the Commissioner of Parking. T. Platz."; e.src = c.toDataURL("image/jpeg", 0.9); e.style.cssText = "position:fixed;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-1.5deg);max-width:78vw;max-height:74vh;z-index:24;border-radius:4px;box-shadow:0 14px 50px rgba(0,0,0,.55);pointer-events:none"; document.body.appendChild(e); return e;
+}
