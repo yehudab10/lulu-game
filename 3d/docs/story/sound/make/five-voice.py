@@ -44,6 +44,10 @@ def where(l):
     if b=='2.2': return 'room'
     if b in('3.2','3.3') and p in('lulu','mirel') or b=='3.6' and p in('lulu','accordion') or l['key']=='cityhallplease': return 'car'
     if b in('3.7','3.8') or p=='cook': return 'room'
+    if b in('4.1','4.7') and p in('lulu','mirel') or b=='4.2' and p=='mirel': return 'car'
+    if b in('4.3','4.4','4.6'): return 'hall'
+    if l['key']=='imsleeping': return 'next door'
+    if b in('4.5','4.8','4.9'): return 'room'
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
 LOT=set('thekitchen myroom wasbigger bathtub notparking ilivehere iseethat comecold couch justtonight makealeft'.split())      # said outside the car (makealeft: in chapter 3 as well, on foot)
 def todo(ch,only):
@@ -76,6 +80,8 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='speaker far': x=echo(x,.45,2600,.9,.02); x=bp(x,260,2600); x=echo(x,.1,3000,.2)
     elif w=='phone': x=peak(flat(bp(x,320,3500,3),.35),1600,3)
     elif w=='room': x=echo(x,.28,4500,.14,.007)
+    elif w=='hall': x=echo(x,1.1,3600,.19,.014)      # City Hall at night: marble, nobody there
+    elif w=='next door': x=echo(bp(x,120,1700),.5,2200,.3,.01)
     elif w=='garage': x=echo(x,.55,4200,.24,.009)
     elif w=='street': x=echo(x,.5,3000,.12,.03)
     elif w=='below': x=bp(x,180,4500); x=echo(x,.9,1700,.25,.06)      # (darker or wetter than this and nobody hears that it's "push")
