@@ -98,7 +98,8 @@ const SEEN = new Set();
 /** (their own shapes too, and what they had on them: a veil, a plate. What all copies of somebody share stays: userData.kept) */
 /** Everybody who has moved in this scene. */
 export const everybody = () => SEEN;
-export function letGo() { for (const f of SEEN) { f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); if (f.own) f.own.dispose(); } SEEN.clear(); }
+/** The scene is over: everybody lets go of their things, and of whatever they were in the middle of (a walk, getting up: Mirel is the same one in the next scene, and there she'd have gone on with it). Nobody hears any more that it's done. */
+export function letGo() { for (const f of SEEN) { f.go = f.after_ = null; f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); if (f.own) f.own.dispose(); } SEEN.clear(); }
 export class Folk {
     /** g: the loaded .glb's scene; def: { poses, still, walk, moods, eager, style, step } (people.js) */
     constructor(g, def) {
