@@ -25,7 +25,7 @@ export function wetten(S) {
     return (lamp, day, cam) => { for (const q of [pane, ...lamps]) { const p = q.m.position, dx = cam.position.x - p.x, dz = cam.position.z - p.z; q.m.rotation.y = Math.atan2(dx, dz); q.m.scale.z = Math.max(0.5, Math.hypot(dx, dz) * 0.8); q.m.material.opacity = q.k * (q === pane ? lamp * (1 - day * 0.55) : 1 - day * 0.8); } };
 }
 
-/** t upright, w sideways: [from, to, how wide] · slow: comes nearer (m in 3 s) · stay: it doesn't move over for anybody's face · face: somebody's face, `by` degrees beside whoever they're talking to, d metres away [upright, sideways] · see: whose faces have to be seen · key: how much light from beside the lens */
+/** t upright, w sideways: [from, to, how wide] · slow: comes nearer (m in 3 s) · stay: it doesn't move over for anybody's face · face: somebody's face, `by` degrees beside whoever they're talking to, d metres away [upright, sideways], aside: that much air on the left of it (m) · see: whose faces have to be seen · key: how much light from beside the lens */
 export const SHOT = {
     street: { key: 2.0, t: [[1.6, 2.3, 39.4], [-1.9, 0.9, 49.0], 48], w: [[1.7, 1.9, 40.4], [-1.9, 0.95, 48.6], 40] },
     ninth: { key: 2.0, t: [[1.7, 1.55, 51.7], [-1.8, 0.92, 51.75], 56], w: [[1.3, 1.45, 51.6], [-1.8, 1.0, 51.8], 40] },
@@ -33,8 +33,8 @@ export const SHOT = {
     hand: { key: 2.6, t: [[-10.9, 1.48, 52.55], [-9.72, 1.48, 52.86], 50], w: [[-11.0, 1.48, 52.55], [-9.66, 1.48, 52.90], 36], slow: 0.04 },
     opens: { key: 2.6, t: [[-10.95, 1.75, 51.95], [-9.5, 1.36, 53.2], 42], w: [[-11.1, 1.62, 51.85], [-9.5, 1.42, 53.2], 32], slow: 0.03 },
     two: { key: 2.6, see: "MB", t: [[-11.2, 1.5, 51.5], [-9.38, 1.34, 53.22], 41], w: [[-11.2, 1.5, 51.4], [-9.42, 1.38, 53.2], 32], slow: 0.03 },
-    M: { face: "M", by: 21, d: [1.20, 1.20], fov: [42, 38], low: 0.05, slow: 0.02 }, Mnear: { face: "M", by: 18, d: [1.12, 1.12], fov: [36, 32], low: 0, slow: 0.02 },
-    B: { face: "B", by: 21, d: [1.20, 1.20], fov: [42, 38], low: 0.05, slow: 0.02 }, Bnear: { face: "B", by: 18, d: [1.12, 1.12], fov: [36, 32], low: 0, slow: 0.02 },
+    M: { face: "M", by: 21, d: [1.34, 1.28], fov: [42, 38], low: 0.05, slow: 0.02 }, Mnear: { face: "M", by: 18, d: [1.12, 1.12], fov: [36, 32], low: 0, slow: 0.02 },
+    B: { face: "B", by: 19, d: [1.40, 1.32], fov: [42, 38], low: 0.05, slow: 0.02, aside: 0.07 }, Bnear: { face: "B", by: 18, d: [1.18, 1.14], fov: [36, 32], low: 0, slow: 0.02, aside: 0.05 },
     feet: { key: 2.6, t: [[-11.6, 1.0, 51.3], [-9.55, 0.92, 53.05], 42], w: [[-10.75, 0.62, 51.75], [-9.5, 0.62, 53.1], 46] },
     past: { key: 2.2, see: "M", t: [[-10.15, 1.76, 54.6], [-9.55, 1.36, 53.0], 38], w: [[-10.15, 1.74, 54.6], [-9.58, 1.40, 53.0], 29], slow: 0.03 },
     far: { t: [[1.9, 2.55, 49.5], [-4.6, 0.95, 51.95], 50], w: [[1.9, 2.35, 49.5], [-4.9, 1.05, 51.95], 34], slow: 0.03 },
@@ -50,5 +50,5 @@ export const SHOT = {
     in: { t: [[2.4, 1.75, 57.2], [-4.6, 1.15, 53.0], 60], w: [[1.6, 1.60, 57.4], [-5.0, 1.15, 53.2], 46] },
     alone: { t: [[2.5, 1.35, 55.4], [-3.2, 1.05, 56.4], 54], w: [[1.6, 1.15, 55.3], [-3.3, 1.02, 56.3], 44] },
     window: { t: [[-1.6, 1.70, 54.8], [-5.1, 1.36, 56.14], 57], w: [[-1.6, 1.70, 54.8], [-5.1, 1.36, 56.14], 32] },
-    end: { t: [[1.9, 2.1, 49.8], [-2.9, 1.55, 57.0], 58], w: [[1.9, 1.9, 49.6], [-2.7, 1.55, 57.0], 44] },
+    end: { t: [[1.9, 2.1, 49.8], [-3.45, 1.55, 57.0], 60], w: [[1.9, 1.9, 49.6], [-2.7, 1.55, 57.0], 44] },
 };
