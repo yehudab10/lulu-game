@@ -1,7 +1,7 @@
 // features/fivemin/sealine.js — A HUNDRED CARS ON THE ROAD UNDER THE SEA (state "smLine"): what the bagel (bagel.js), the drive-in (schlepin.js) and the ramp (landfall.js) of chapter 6 have in common. The picture is waterset.js's, whoever sits in the cars ringcars.js's.
 // She leads and the others come after her: each looks only at the one in front, so when she brakes it goes back along the line by itself, car by car, and so does the going on.
 //   opens({ id, need, NEEDS, x(z), y(z), end, from, SHOT, make(N), tick(N, dt, hand), frees(N) })          a scene. kit: cut, wait, when, says, honk …: the scene is an async function that tells itself with them
-//   A shot: { rel: "car" | "at" | null, t: upright, w: sideways: [from, to, fov], drift: metres a second, go: { t, w, secs }: it moves over to there, aim(N): what it looks at instead (null: where it looked last), sun: [x, y, z, how much, colour], hemi }. "car": to her right, up, ahead of her; "at": from N.at.
+//   A shot: { rel: "car" | "at" | null, t: upright, w: sideways: [from, to, fov], drift: metres a second, go: { t, w, secs }: it moves over to there, aim(N): what it looks at instead (null: slowly back to where the shot looks), sun: [x, y, z, how much, colour], hemi }. "car": to her right, up, ahead of her; "at": from N.at.
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
@@ -100,7 +100,7 @@ function view(dt) {
     const { S, D } = N, c = S.cam, P = D.SHOT[N.shot]; if (!P) return; const k = c.aspect < 1 ? "t" : "w", [f0, t0, fov0] = P[k], d = P.drift || [0, 0, 0], u = N.st, G = P.go, g = G ? soft() ? 1 : ease((u - (G.late || 0)) / G.secs) : 0; let fov = fov0;
     if (P.rel && P.still && !N.snap) { /* (the lens stands where it was put, and looks after her) */ spot(t0, P.rel, _b); } else { spot(f0, P.rel, _a); spot(t0, P.rel, _b); if (P.still) _p.copy(_a); }
     if (P.still) _a.copy(_p); if (G) { const [f1, t1, fov1] = G[k]; _a.lerp(spot(f1, P.rel, _c), g); _b.lerp(spot(t1, P.rel, _c), g); fov = lerp(fov0, fov1, g); }
-    if (P.aim) { const at = P.aim(N); if (at) N.aimed = at; if (N.aimed) _b.set(...N.aimed); }
+    if (P.aim) { const at = P.aim(N); if (at) N.aimed = at; else if (N.aimed) { const q = N.aimed, w = tau(dt, 1.1); q[0] += (_b.x - q[0]) * w; q[1] += (_b.y - q[1]) * w; q[2] += (_b.z - q[2]) * w; } if (N.aimed) _b.set(...N.aimed); }
     if (!soft()) { _a.x += d[0] * u; _a.y += d[1] * u; _a.z += d[2] * u; const sw = (P.sway ?? 1) * 0.012; _a.x += Math.sin(N.t * 0.6) * sw; _a.y += Math.sin(N.t * 0.83) * sw; }
     c.position.copy(_a); c.quaternion.setFromRotationMatrix(_m.lookAt(_a, _b, UP)); c.fov = fov; c.near = 0.1; c.updateProjectionMatrix(); c.updateMatrixWorld(); N.snap = false; S.U.uUp.value = 0;
     const s = S.set.sun, L = P.sun || [0, 0, 0, 0.9, "#c9d6ff"]; if (L[0] || L[2]) s.position.set(L[0], L[1], L[2]).normalize().multiplyScalar(6); else s.position.set(_a.x - _b.x, 0, _a.z - _b.z).normalize().multiplyScalar(6).setY(5); s.color.set(L[4]); s.intensity = L[3]; S.set.hemi.intensity = P.hemi ?? 1; if (D.lights) D.lights(N, dt, P);

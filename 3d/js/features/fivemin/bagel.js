@@ -16,7 +16,7 @@ const SHOT = {
     wave: { rel: "at", t: [[4.0, 13.5, 88], [1.6, 0.0, 34], 44], w: [[3.0, 9.5, 86], [1.2, 1.2, 26], 32], drift: [0, 0, -0.35] },
     turns: { rel: "at", t: [[1.3, 4.9, 27.2], [0.0, 4.6, 0], 62], w: [[2.6, 2.7, 26], [-0.4, 5.6, 0], 40], drift: [0, 0, -0.18] },
     man: { rel: "at", t: [[-1.0, 3.35, 8.2], [0.08, 3.62, 1], 25], w: [[-1.2, 3.35, 7.8], [0.05, 3.72, 1], 20], drift: [0.03, 0, -0.06] },
-    lulu: { rel: "car", t: [[-1.25, 1.62, 2.9], [-0.30, 1.24, -0.6], 34], w: [[-1.35, 1.52, 2.7], [-0.05, 1.28, -0.6], 26], sun: [-0.3, 0.8, -1, 1.15, "#ffe6c4"] },
+    lulu: { rel: "car", t: [[-1.62, 1.66, 3.15], [-0.34, 1.24, -0.6], 31], w: [[-1.70, 1.55, 3.0], [-0.05, 1.28, -0.6], 24], sun: [-0.3, 0.8, -1, 1.15, "#ffe6c4"] },
     comes: { rel: "at", t: [[-1.5, 1.15, 13.4], [-5.3, 1.5, 40], 50], w: [[-1.5, 1.05, 13.4], [-5.0, 1.5, 40], 36], go: { secs: 2.2, late: 2.1, t: [[-1.5, 1.45, 13.4], [-8.4, 1.6, 5], 56], w: [[-1.5, 1.2, 13.4], [-8.6, 1.5, 6], 42] } },
     round: { rel: "at", t: [[0.6, 5.2, 27], [0, 3.4, 0], 62], w: [[1.5, 3.4, 24], [0, 4.6, 0], 44] },
     scratch: { rel: "at", t: [[-1.25, 1.0, 2.0], [-1.05, 1.50, 4.3], 48], w: [[-1.45, 1.0, 1.9], [-0.75, 1.42, 4.3], 36], sun: [0.6, 0.6, -1, 0.9, "#dfe6ff"] },
@@ -55,7 +55,7 @@ const DEF = {
         const T = N.tw; if (T) { const left = T.stop === undefined ? 1e9 : T.z - T.stop; T.v += cl(Math.min(T.want, Math.sqrt(Math.max(0, left) * 2 * 2.2)) - T.v, -4 * dt, 1.1 * dt); T.z -= T.v * dt; for (let j = 0; j <= WHOSE.hook; j++) { const q = N.list[WHOSE.tow + j]; q.mine = true; q.stops = T.v < 0.3 || left < 12; at(N, T.z + GAPS[j], q); q.y = 0; q.tilt = 0; } if (N.tug) B.tie(_a, b.slack || 0); }
         // Tuvia, on his feet
         if (tuv.obj.visible) { const q = tv.path[0]; let want = 0; if (q) { const dx = q[0] - tv.x, dz = q[1] - tv.z, d = Math.hypot(dx, dz); want = tv.path.length > 1 ? tv.top : Math.min(tv.top, 0.15 + d * 2); if (d > 0.05) tv.h += wrap(Math.atan2(dx, dz) - tv.h) * tau(dt, 5); const s = Math.min(d, tv.v * dt); if (d > 1e-4) { tv.x += dx / d * s; tv.z += dz / d * s; } if (d - s < 0.05) { tv.path.shift(); if (!tv.path.length && q[2] !== undefined) tv.to = q[2]; } } else if (tv.to !== undefined) tv.h += wrap(tv.to - tv.h) * tau(dt, 5); tv.v = lerp(tv.v, want, tau(dt, 6)); tuv.obj.position.set(tv.x, -0.06, BGL.z + tv.z); tuv.obj.rotation.y = tv.h; tuv.look(tv.look || null); tuv.update(dt, { walk: tv.v < 0.06 ? 0 : tv.v }); }
-        if (N.shot === "bye") N.at.set(b.x, 0, b.z); N.C.tick(dt, N.me, (q, hit) => { if (!hit) N.R.add(q.p.x, q.p.z, 0.9); N.M.play("wade", { take: 1 + Math.floor(q.r * 3) % 3, vol: hit ? 0.35 : 0.22, rate: 1.25, pan: panOf(q.p) }); }); N.R.tick(dt);
+        if (N.shot === "bye") N.at.set(b.x, 0, b.z); N.C.tick(dt, N.me, (q, hit) => { if (!hit) N.R.add(q.p.x, q.p.z, 0.9); N.M.play("wade", { take: 1 + Math.floor(Math.abs(q.r) * 3) % 3, vol: hit ? 0.35 : 0.22, rate: 1.25, pan: panOf(q.p) }); }); N.R.tick(dt);
     },
     lights(N, dt, P) { const h = N.set.hemi; h.color.set("#4e6796"); if (/man|both|round|turns|hooks|bye/.test(N.shot)) { N.set.sun.color.set("#ffe9c8"); N.set.sun.position.set(0.8, 1.0, 5); N.set.sun.intensity = 1.9; h.intensity = 0.7; } if (/dark|off/.test(N.shot)) { N.set.sun.color.set("#ffe9c8"); N.set.sun.position.set(0.5, 1.2, 5); N.set.sun.intensity = 1.7; h.intensity = 0.8; } },
 };
@@ -71,9 +71,9 @@ export async function bagel() {
     const N = sea.st, { man, tuv, B } = N, her = headOf(N.L), W = headOf(man), alive = () => sea.st === N; cut("dark"); N.reach = -BGL.z - 3;
     await when(() => N.t > 3.2, 9); if (!alive()) return; N.pedal = "brake"; const stop = -BGL.z - BGL.halt;
     await hand("brake", () => N.s > stop - BGL.brakes); if (!alive()) return;
-    N.pedal = null; N.stopAt = stop; N.soft = 1.2; N.want = 2.2; N.hard = 5.5; N.M.play("brake-soft", { vol: 1 }); rumble(0.35, 0.15, 220); await wait(0.45); N.want = Math.max(2.2, (stop - N.s) / 5.5);
+    N.pedal = null; N.stopAt = stop; N.soft = 2.0; N.want = 2.2; N.hard = 5.5; N.M.play("brake-soft", { vol: 1 }); rumble(0.35, 0.15, 220); await wait(0.45); N.want = Math.max(2.4, (stop - N.s) / 3.8);
     // a hundred cars wait for a bagel
-    N.redder = 3.6; cut("wave"); await wait(3.4); N.redder = 0; cut("turns"); await when(() => N.t > BGL.at + BGL.secs - 3.0, 9); if (!alive()) return; N.turning = 0; N.yaw0 = N.b.yaw; N.v = Math.min(N.v, 3); await wait(BGL.turn - 0.9); if (!alive()) return; man.pose("sit", 0.8); N.sees = her; await wait(0.7);
+    N.redder = 3.6; cut("wave"); await wait(3.4); N.redder = 0; cut("turns"); await when(() => N.t > BGL.at + BGL.secs - 3.0, 9); if (!alive()) return; N.turning = 0; N.yaw0 = N.b.yaw; N.v = Math.min(N.v, 3); await wait(BGL.turn - 0.9); if (!alive()) return; man.pose("sit", 0.8); N.sees = her; await wait(0.7); await when(() => N.v === 0, 8); if (!alive()) return;
     cut("man"); N.eyes = W; await wait(0.45); man.act("ask"); await wait(0.2); await says("isthislakewood", man); await wait(0.4); cut("lulu"); await wait(0.25); await says("almostlake", N.L); await wait(0.2); cut("man"); man.act("thanks"); await wait(0.6); await says("thankslady", man); await wait(0.6); if (!alive()) return;
     // whoever drives a tow truck
     N.tw = { z: BGL.z + 46, v: 9.5, want: 9.5, stop: BGL.z - HALT }; N.sees = null; man.pose("about", 0.8); cut("comes"); await when(() => N.tw.z < BGL.z - 13, 11); if (!alive()) return; N.eyes = null;
