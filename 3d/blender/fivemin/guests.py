@@ -1,0 +1,46 @@
+"""THE COUSIN, TWENTY, AND A DOZEN GUESTS: one body, put together differently each time (3d/js/features/fivemin/wedding.js › GUESTS), as passers.py does it. Three dresses, four heads of hair, two scarves, two pairs of shoes."""
+from wedding import *
+J = dict(J0); SKIN = C("#f3c4a2"); HC = np.array([0, 1.510, .014]); R = (.170, .186, .172); MY = -.108
+A_ = [(.250, .336, .318, .338, 0, .062), (.264, .340, .322, .342, 0, .062), (.44, .288, .272, .288, 0, .044), (.62, .236, .222, .236, 0, .024), (.80, .184, .176, .186, 0, .006), (.92, .148, .142, .142, 0, 0), (.965, .140, .136, .132, 0, 0), (1.07, .156, .155, .134, 0, 0), (1.17, .165, .150, .129, 0, 0), (1.250, .149, .111, .111, 0, 0), (1.294, .085, .075, .079, 0, 0)]
+B_ = [(.300, .262, .246, .262, 0, .030), (.314, .266, .250, .266, 0, .030), (.50, .232, .218, .230, 0, .018), (.68, .204, .192, .200, 0, .006), (.84, .176, .168, .172, 0, 0), (.965, .150, .146, .140, 0, 0), (1.07, .162, .160, .138, 0, 0), (1.17, .168, .152, .132, 0, 0), (1.250, .150, .112, .112, 0, 0), (1.294, .086, .076, .080, 0, 0)]
+LOCKS = {n: [HC + [g * .060, -.060, -.150], HC + [g * .075, -.210, -.180], HC + [g * .070, -.350, -.175]] for n, g in (("bkL", 1), ("bkR", -1))}; BONES = bones(LOCKS)
+# three faces for the one head (wedding.js › guest: which of them she has): a long narrow one with a small mouth; a round one, all cheeks; one of sixty, with jowls
+YOUNG = dict(nose=(.0185, .0235, .029), cheeks=.044, jaw=(.106, .134, .134), eye=(.062, .016, .0365, .0435), brow="#4a3426", browth=.0062, lines=False, old=0., rest=.12, blush="#f08088", lip="#cc4a60", w=.029, wing=.14)
+ROUND = dict(nose=(.0265, .0195, .024), cheeks=.071, jaw=(.163, .118, .150), eye=(.071, .008, .0360, .0385), brow="#4a3426", browth=.0088, lines=False, old=0., rest=.14, blush="#f4747c", lip="#d8566a", w=.039, wing=.08)
+OLDER = dict(nose=(.0265, .0265, .031), cheeks=.054, jaw=(.142, .124, .138), eye=(.066, .012, .0350, .0375), brow="#7d7068", browth=.0066, lines=True, old=.8, rest=.30, lid="#b98d84", blush="#e2827c", lip="#b0485a", w=.033, wing=.05, more=[(g * .092, -.108, .062, .046, .042, .046, .06) for g in (1, -1)])
+def build():
+    f, b = Mesh(), Mesh(); F = visage(f, HC, R, SKIN, MY, **YOUNG); f1, f2 = Mesh(), Mesh(); visage(f1, HC, R, SKIN, MY, **ROUND); visage(f2, HC, R, SKIN, MY, **OLDER); neck(b, J, SKIN, .050); ears(b, HC, SKIN, R[0] - .002); earpearl(b, HC, R[0] + .006); paws(b, J, SKIN); shins(b, J, SKIN * [.98, .92, .90]); tw = torsow(J); H = lambda x, y, z: HC + [x, y, z]
+    fo = (8, .4)
+    # wide, with a band round the waist; the same, its top another colour; narrow, a jacket's length over it
+    for part, kT in (("full", CLOTH), ("two", CLOTH2)):
+        i = 6; V, T = fix(*grid(shell(A_[:i + 1], 22, fo))); b.add(V, T, G, tw, part, kind=CLOTH); hem_in(b, A_, fo, G * .4, tw, part, n=22); b.S[-1][:, 1] = CLOTH; V, T = fix(*grid(shell(A_[i:], 14, fo))); b.add(V, T, G, tw, part, kind=kT); arm(b, J, [.035, .060, .059, .048, .040, .038], G, kT, part, to=.95, n=7, rings=7)
+    s = surfof(A_, fo); sash(b, s, .952, .020, G * .8, tw, "band", n=14, kind=CLOTH2); bow(b, s(.952, .5, .012), (.35, 0, 1), G * .9, tw, "band", k=.75, tails=.14, kind=CLOTH2)
+    shape(b, J, B_, G, CLOTH, "slim", n=18, folds=(5, .4)); arm(b, J, [.036, .061, .061, .054, .056, .064], G, CLOTH, "slim", to=.90, n=7, rings=7); s2 = surfof(B_, (5, .4)); ruffle(b, s2, .985, .115, G * .92, tw, "slim", n=18, off=.024, waves=9, kind=CLOTH)
+    round_collar(b, J, "#fbf6ec", 1.290, (.054, .062, .090, .104), "collar"); string(b, [s(1.284 - .045 * max(0, math.cos(a)) ** 1.4, a, .012) for a in np.arange(20) * math.pi / 10], .0140, "#f8f1e4", tw, "pearls")
+    sneakers(b, J, "#f7f3ea", part="sneakers", n=9, lace=G); slippers(b, J, "#3a2c35", "#1d161a", L=.112, W=.042, H=.046, heel=True, kind=GLOSS, part="pumps", n=8)
+    # for the kitchen: a white apron with a bib, over the narrow dress or the wide one
+    for part, Q in (("apron", A_), ("apronS", B_)):
+        ap = surfof(Q, (6, 0)); P = [[ap(y, a * w, .016) for a in np.linspace(-1, 1, 9)] for y, w in ((.42, .95), (.62, .95), (.80, 1.0), (.945, 1.05), (.96, .62), (1.16, .50))]; V, T = fix(*grid(P, False), (0, .8, -.2)); b.add(V, T, "#fbf8f0", tw, part, .7); b.add(V - [0, 0, .004], T[:, ::-1], "#d9d5ca", tw, part, .8); q = np.arange(17) * math.pi / 8; V, T = tube([ap(.950, a, .018) for a in q], [(.004, .010)] * 17, 4, up=(0, 1, 0), caps=(False, False)); b.add(V, T, "#efeadd", tw, part, .6); bow(b, ap(.950, math.pi, .020), (0, 0, -1), "#f6f1e6", tw(np.array([0, .95, -.1])), part, k=.8, tails=.18)
+    # hair
+    lo = lambda a: np.interp(abs(a), [0, .55, .95, 1.25, 1.9, math.pi], [.124, .102, .046, -.040, -.090, -.100]); hs = lambda v: v[:, 1] * 1.3
+    fr = lambda x, y, o=.014: F.H.front(HC[0] + x, HC[1] + y, o, HC[2] + .34)
+    def sweep(part, g):
+        for i, (P, w) in enumerate((([(-.046, .152), (.022, .134), (.080, .098), (.128, .046)], .030), ([(-.044, .150), (-.084, .118), (-.116, .072), (-.138, .026)], .026))): V, T = tube(bend([fr(g * x, y, .016 - .003 * j) for j, (x, y) in enumerate(P)], 5), [(q, w * k) for q, k in ((.009, .7), (.014, 1), (.014, 1.05), (.011, .85), (.003, .25))], 5, up=(0, .3, 1)); b.add(V, T, G * (1.06 + .08 * i), hd, part, .8, kind=HAIR, s=lambda v, i=i: v[:, 1] * .9 + v[:, 0] * .5 + i)
+    cap(b, F, lo, G * .95, "long", .018, 16, 4, top=.014); sweep("long", 1); P = []
+    for i, t in enumerate((0, .2, .45, .7, .9, 1.)):          # (long, down her back: outside, inside, a tail that ends round)
+        r = []
+        for u in np.linspace(-1, 1, 9): a = u * (1.55 - .35 * t); q = .186 + .006 * t - .050 * t * t; r.append(HC + [math.sin(a) * q * (1 - .12 * t), .030 - .380 * t * (1 - .10 * u * u), -math.cos(a) * (.182 - .012 * t) + .020 * t + .008 * math.cos(u * 9.) * t])
+        P.append(r)
+    P = np.array(P); wl, wr = (hangs(k, *LOCKS[k], more=.02) for k in ("bkL", "bkR"))
+    def w(p): k = float(S(-.09, .09, p[0])); q = {n: v * k for n, v in wl(p).items()}; [q.__setitem__(n, q.get(n, 0) + v * (1 - k)) for n, v in wr(p).items()]; return q
+    V, T = grid(P, False); q = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (q * (V[T].mean(1) - HC) * [1, 0, 1]).sum() > 0 else T[:, ::-1]; st = lambda v: np.arctan2(v[:, 0], -v[:, 2]) * .2; b.add(V, T, G, w, "long", .8, kind=HAIR, s=st); b.add((V - HC) * [.93, 1, .93] + HC, T[:, ::-1], G * .5, w, "long", .8, kind=HAIR, s=st)
+    cap(b, F, lo, G * .95, "bun", .016, 16, 4, top=.012); sweep("bun", -1); V, T = ball(H(0, .090, -.182), (.070, .066, .062), 8, 5); b.add(V, T, G * 1.04, hd, "bun", .8, kind=HAIR, s=lambda v: (v[:, 0] + v[:, 1]) * .9)
+    cap(b, F, lo, G * .95, "bob", .024, 16, 4, top=.030); sweep("bob", 1); A = np.linspace(1.12, 2 * math.pi - 1.12, 11); P = np.array([F.H.out(HC + [0, -.092, 0], np.array([[math.sin(a), 0, math.cos(a)]]))[0] + np.array([math.sin(a), 0, math.cos(a)]) * .030 for a in A]); V, T = tube(P, [(.050 * (.6 if i in (0, 10) else 1), .030 * (.6 if i in (0, 10) else 1)) for i in range(11)], 6, up=(0, 1, 0)); b.add(V, T, G, hd, "bob", .8, kind=HAIR, s=hs)
+    cap(b, F, lo, G * .95, "curly", .020, 14, 3, top=.02)
+    for i, (x, y, z, r) in enumerate(((0, .178, .092, .052), (.092, .142, .092, .050), (-.092, .142, .092, .050), (.150, .058, .066, .050), (-.150, .058, .066, .050), (.178, -.040, .040, .052), (-.178, -.040, .040, .052), (.070, .206, -.010, .058), (-.070, .206, -.010, .058), (.156, .096, -.050, .056), (-.156, .096, -.050, .056), (0, .170, -.110, .062), (.112, .020, -.140, .062), (-.112, .020, -.140, .062), (0, -.050, -.170, .064), (.150, -.090, -.060, .054), (-.150, -.090, -.060, .054))): V, T = ball(H(x, y, z), (r, r * .95, r), 5, 4, rot([0, 1, 0], i * 1.1)); b.add(V, T, G * (.96 + .10 * (i % 3)), hd, "curly", .8, kind=HAIR, s=lambda v, i=i: (v[:, 0] + v[:, 1] * 1.3) * 1.1 + i)
+    # a scarf wound high, its knot in front; a snood, low at the neck
+    cap(b, F, lambda a: .092 - .20 * S(.6, 1.2, abs(a)) - .02 * S(1.8, 2.6, abs(a)), G, "scarf", .030, 16, 4, kind=CLOTH2, top=.075); edge(b, F, lambda a: .108 - .19 * S(.6, 1.2, abs(a)) - .02 * S(1.8, 2.6, abs(a)), G * 1.1, (.020, .024), "scarf", .026, 14, CLOTH2); V, T = ball(H(0, .152, .152), (.024, .026, .022), 6, 4); b.add(V, T, G * 1.1, hd, "scarf", .7, kind=CLOTH2)
+    for g in (1, -1): V, T = ball(H(g * .048, .166, .146), (.040, .024, .018), 6, 4, rot([0, 0, 1], g * .45)); b.add(V, T, G * 1.18, hd, "scarf", .7, kind=CLOTH2)
+    cap(b, F, lambda a: .100 - .16 * S(.6, 1.2, abs(a)) - .06 * S(1.8, 2.6, abs(a)), G, "snood", .020, 16, 4, kind=CLOTH2); V, T = ball(H(0, -.075, -.150), (.105, .100, .070), 8, 5); b.add(V, T, G * .96, hd, "snood", .8, kind=CLOTH2); edge(b, F, lambda a: .100 - .16 * S(.6, 1.2, abs(a)) - .06 * S(1.8, 2.6, abs(a)), "#f7efe0", (.008, .010), "snood", .024, 14)
+    return J, [q.done() for q in (f, f1, f2)], b.done(), lambda p: {"all", p}, extras(J, HC, [.067, .013, .0375, .0425, MY], {"full": 1, "band": 1, "long": 1, "sneakers": 1}, locks=plainlocks(LOCKS))
+ALSO = ({"all", "full", "long", "band"}, {"all", "two", "curly"}, {"all", "slim", "bob", "pearls"}, {"all", "full", "scarf", "collar"}, {"all", "two", "snood"}, {"all", "slim", "bun"}, {"all", "slim", "snood", "apronS"}, {"all", "two", "scarf", "apron"})

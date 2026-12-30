@@ -172,6 +172,8 @@ def lean(m, parts, but=(), see=1):
 
 # ───────────── writing it down ─────────────
 def write(path, name, bones, face, body, extras):
+    """face: one, or several that fit the same head (Face, Face1, Face2 …: whoever wears this body shows one of them)"""
+    faces = face if isinstance(face, list) else [face]; face = faces[0]
     names = [b[0] for b in bones]; bi = {n: i for i, n in enumerate(names)}; buf = bytearray(); views, acc = [], []
     def view(b, target=None):
         while len(buf) % 4: buf.append(0)
@@ -189,8 +191,10 @@ def write(path, name, bones, face, body, extras):
             for a, (k, b) in enumerate(it): J[i, a], W[i, a] = b, q[a]
         n8 = np.zeros((len(m.V), 4), np.int8); n8[:, :3] = np.round(m.N * 127); c16 = np.full((len(m.V), 4), 65535, np.uint16); c16[:, :3] = np.round(np.clip(m.K, 0, 1) * 65535)
         return {"attributes": {"POSITION": acc_(m.V.astype(np.float32), 5126, "VEC3", target=34962, mm=True), "NORMAL": acc_(n8, 5120, "VEC3", True, 34962, stride=4), "COLOR_0": acc_(c16, 5123, "VEC4", True, 34962), "TEXCOORD_0": acc_(m.S.astype(np.float32), 5126, "VEC2", target=34962), "JOINTS_0": acc_(J, 5121, "VEC4", target=34962), "WEIGHTS_0": acc_(W, 5121, "VEC4", True, 34962)}, "indices": acc_(m.T.astype(np.uint16).ravel(), 5123, "SCALAR", target=34963), "material": 0}
-    P1, P2 = prim(face), prim(body); tn = sorted(face.M); P1["targets"] = []
-    for n in tn:
+    P2 = prim(body); tn = sorted(face.M); FP = []
+    for face in faces:
+      P1 = prim(face); P1["targets"] = []; FP.append(P1); assert sorted(face.M) == tn, "every face has the same expressions"
+      for n in tn:
         d = np.zeros((len(face.V), 3))
         for o, q in face.M[n]: d[o:o + len(q)] += q
         ix = np.nonzero(np.abs(d).max(1) > 2e-5)[0]; q = np.round(d[ix] * 32767).astype(np.int16); assert np.abs(d).max() < 1; mn, mx = np.minimum(0, d.min(0)), np.maximum(0, d.max(0))
@@ -199,13 +203,13 @@ def write(path, name, bones, face, body, extras):
     nodes = [{"name": n, "translation": [round(float(x), 5) for x in (p - (pos[q] if q else 0))]} for n, q, p in bones]
     for i, (n, q, p) in enumerate(bones):
         if q: nodes[bi[q]].setdefault("children", []).append(i)
-    k = len(nodes); nodes += [{"name": "Face", "mesh": 0, "skin": 0}, {"name": "Body", "mesh": 1, "skin": 0}, {"name": name, "children": [0, k, k + 1], "extras": extras}]
-    g = {"asset": {"version": "2.0", "generator": "3d/blender/fivemin"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0, "scenes": [{"nodes": [k + 2]}], "nodes": nodes, "skins": [{"joints": list(range(len(bones))), "inverseBindMatrices": ibm, "skeleton": 0}], "materials": [{"name": "Folk", "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": .78}}],
-         "meshes": [{"name": "Face", "primitives": [P1], "weights": [0] * len(tn), "extras": {"targetNames": tn}}, {"name": "Body", "primitives": [P2]}], "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
+    k = len(nodes); F_ = len(faces); fn = ["Face" + (str(i) if i else "") for i in range(F_)]; nodes += [{"name": q, "mesh": i, "skin": 0} for i, q in enumerate(fn)] + [{"name": "Body", "mesh": F_, "skin": 0}, {"name": name, "children": [0] + list(range(k, k + F_ + 1)), "extras": extras}]
+    g = {"asset": {"version": "2.0", "generator": "3d/blender/fivemin"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0, "scenes": [{"nodes": [k + F_ + 1]}], "nodes": nodes, "skins": [{"joints": list(range(len(bones))), "inverseBindMatrices": ibm, "skeleton": 0}], "materials": [{"name": "Folk", "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": .78}}],
+         "meshes": [*({"name": q, "primitives": [p], "weights": [0] * len(tn), "extras": {"targetNames": tn}} for q, p in zip(fn, FP)), {"name": "Body", "primitives": [P2]}], "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
     while len(buf) % 4: buf.append(0)
     g["buffers"][0]["byteLength"] = len(buf); j = json.dumps(g, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4)
     with open(path, "wb") as f: f.write(struct.pack("<III", 0x46546C67, 2, 20 + len(j) + 8 + len(buf)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(buf), 0x004E4942) + buf)
-    print(f"{path}: {len(j) + len(buf) + 28} bytes, face {len(face.V)} v {len(face.T)} t, body {len(body.V)} v {len(body.T)} t, {len(bones)} bones, {len(tn)} expressions")
+    print(f"{path}: {len(j) + len(buf) + 28} bytes, face {" / ".join(f"{len(q.V)} v {len(q.T)} t" for q in faces)}, body {len(body.V)} v {len(body.T)} t, {len(bones)} bones, {len(tn)} expressions")
 def still(path, name, m):
     """a thing without bones: one mesh"""
     buf = bytearray(); views, acc = [], []

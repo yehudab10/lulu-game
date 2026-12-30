@@ -1,0 +1,2 @@
+// Story Mode (3d/js/features/fivemin/), chapter 3: a reload in the middle of the scenes for whoever comes back early. What it does is in five/again.js.
+module.exports = require("./five/again.js")("fiveagain3", [["straight", { link: "gold" }, 6], ["soon", { link: "sheets" }, 6], ["again", { link: "chase" }, 4], ["three", { link: "getz" }, 15], ["cake", { link: "minutes" }, 5], ["party", { link: "hundred", cake: "four" }, 6]]);

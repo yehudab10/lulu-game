@@ -9,6 +9,7 @@ import { facts, S } from "./state.js";
 import { ensureModels } from "../../models.js";
 import { shared } from "../../core/save.js";
 import * as P from "./props.js";
+import * as CARD from "./card.js";
 import { letGo } from "./acting.js";
 import { tower, enterTower, down } from "./tower.js";
 import * as X from "./sound.js";
@@ -52,7 +53,7 @@ export function rest(sec = 1.8, still = 1.2) {
 // ── things in the world ──
 const put = (id, make, s, d, turn = 0, y = 0) => { drop(id); const g = make(), p = at(s, d); g.position.set(p.x, y, p.z); g.rotation.y = hAt(s) + turn; g.userData.sm = id; scene().add(g); W.things.push(g); return g; };
 const drop = id => { for (const g of W.things.filter(q => q.userData.sm === id)) { g.removeFromParent(); g.traverse(o => { if (o.isMesh && !o.userData.shared) { o.geometry.dispose(); } }); W.things.splice(W.things.indexOf(g), 1); } };
-export function clear(veiled = false) { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil && !veiled) veil.style.opacity = 0; roadOff(); dayOff(); placeOff(); letGo(); W.fades = null; W.night = W.on = W.lit = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
+export function clear(veiled = false) { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil && !veiled) veil.style.opacity = 0; roadOff(); dayOff(); placeOff(); letGo(); CARD.clear(); W.fades = null; W.night = W.on = W.lit = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
 
 // ── the load on the trunk ──
 function loadOn() { if (W.load) return; const g = W.load = P.load(); g.position.set(0, 0.98, -1.5); ctx.car.tilt.add(g); }
@@ -91,7 +92,7 @@ hook("tick", dt => {
     }
     if (W.place && ctx.state === "playing") { W.says = talk.speaking(); W.place.tick(dt); }
     if (W.day && ctx.state === "playing") { W.day.tick(dt); day.later(); }
-    if (W.run) W.run.tick(dt);
+    CARD.tick(dt); if (W.run) W.run.tick(dt);
 });
 hook("controls", (ctl, dt) => {
     if (!W.on) return; if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
@@ -159,7 +160,7 @@ export const cond = n => { const f = COND[n]; if (!f) throw new Error("no condit
 
 // ── deeds ──
 export const ACT = {
-    ...day.ACT, ...night.ACT, ...garage.ACT, ...dish.ACT,
+    ...day.ACT, ...night.ACT, ...garage.ACT, ...dish.ACT, card: CARD.chapter,
     /** Into the sun, all gold; then black. */
     tolast: () => fade(1, 2.2),
     gold: async () => { day.finish(); await fade(0, 1.4); await fade(1, 2.0, "#ffd58a"); await fade(1, 0.7, "#000"); },

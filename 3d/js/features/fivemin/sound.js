@@ -1,15 +1,17 @@
 // fivemin/sound.js — WHAT ONE HEARS IN CHAPTER 1. The files are made by docs/next/five/sound/five.py; whose recordings they are: docs/next/five/sound/CREDITS.md; what goes where, line by line: docs/next/five/sound/WHERE.md
-// Six places, each with its own small object, each of its words one thing that happens:
+// The places, each with its own small object, each of its words one thing that happens:
+//   wedding() 3.7 to 3.9 the people (the band: band.js)
 //   day() 1.1 the drive · home() 1.2 to 1.4 the dish, the night, the garage · storm() 1.5 to 1.7 the weather, one and the same from the road to the light · rope() the climb · lamp() the bulb and the light · tune() hers
 // Every file already sits where it belongs under somebody talking (−18 LUFS a line), so `vol` 1 means: as meant. No sound is ever the only way something is said. Without files, without sound, with the game muted: all of it does nothing, quietly.
 import { ctx } from "../../core/ctx.js";
 import { synth } from "../interiors/fx.js";
+import { A as TA, B as TB, notes } from "./tune.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
 const BASE = new URL("../../../assets/fivemin/sound/", import.meta.url).href, IN = 0.17;      // (a file that goes round has .35 s of itself before and behind the round)
 /** what goes round, and after how many seconds */
-export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, stove: 6, "room-night": 10, clock: 8 };
+export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, "rain-canopy": 9, "rain-bench": 15, polish: 6.981, "room-full": 12, "street-full": 11, "truck-old": 9, "timer-tick": 8, "kitchen-day": 9, stove: 6, "room-night": 10, clock: 8 };
 /** what there are several of (never the same one twice in a row) */
-export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6, torch: 2, "step-her": 3, "step-lulu": 3 };
+export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6, torch: 2, "step-her": 3, "step-lulu": 3, hey: 3, "hey-men": 3, "hey-all": 3, cheer: 4, "cheer-all": 3, laugh: 4, kids: 3, whistle: 3, "ring-hand": 4, stamp: 3, "stamp-run": 2, "stamp-all": 2, popper: 2, pushed: 4, flash: 2, beep: 3, "foil-coin": 2, "box-in": 2, "tower-lean": 3, "reed-pump-D": 2, "reed-pump-Gm": 2, "reed-pump-Cm": 2, "reed-pump-D7": 2, "reed-62": 2, "reed-63": 2, "reed-66": 2, "reed-67": 2, "reed-69": 2, "reed-70": 2, "reed-72": 2, "reed-74": 2, "reed-75": 2 };
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
 /** what each place fetches */
 export const NEEDS = {
@@ -19,6 +21,11 @@ export const NEEDS = {
     block: ["street-noon", "curtain", "cat-asks", "knuckle", "chair-under", "door-opens", "door-shuts", "steps-up", "rain-pipe", "pipe-held", "he-lands", "glasses", "rub"],
     puddle: ["wet-street", "pigeon", "shutter-up", "bus-far", "old-street", "radio", "ball-wall", "bike-bell", "street-noon", "tires-wet", "tires-dry", "water-run", "splash", "splash-high", "house-lift", "house-steps", "house-down", "tram-bell", "tram-under", "tram-by", "skates", "under", "horn-here", "answer", "van-waits", "van-leaves"],
     park: ["leaves", "tires-dry", "horn-dent", "horn-park", "park-back", "kerb", "engine-off", "one-bird"],
+    bench: ["flat-steps", "belt", "handbag", "bench-sit", "car-pulls", "door-shut"],      // (chapter 3, on top of "park")
+    late: ["rain-canopy", "rain-bench", "rain-ground", "rain-her", "tires-wet", "wipers", "lamp-hum", "door-shut", "door-open", "belt", "pat", "wet-coat", "choc-foil", "wool-brush", "polish"],
+    ring: ["room-full", "street-full", "hey", "hey-men", "hey-all", "cheer", "cheer-all", "laugh", "kids", "whistle", "ring-hand", "stamp", "stamp-run", "stamp-all", "sheet", "popper", "pushed", "ring-doors", "flash", "beep", "bus-held", "train", "foil-bag", "cake-down", "applause", "good-nights"],      // (3.7 to 3.9; the band itself: band.js)
+    drive: ["starts-up", "fits", "foil-coin", "sheet", "truck-old", "pothole", "truck-dies", "truck-beep", "timer-wind", "timer-tick", "timer-ring", "box-in", "tower-in", "tower-lean", "gets-in", "bus-answers", "bus-goes", "steel-door", "kitchen-day", "bite", "flash",
+        "reed-62", "reed-63", "reed-66", "reed-67", "reed-69", "reed-70", "reed-72", "reed-74", "reed-75", "reed-bass-D", "reed-bass-Gm", "reed-bass-Cm", "reed-bass-D7", "reed-pump-D", "reed-pump-Gm", "reed-pump-Cm", "reed-pump-D7"],      // (3.2 to 3.6, on top of "park")
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
@@ -35,8 +42,11 @@ const bufs = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
 export async function load(place) {
     const L = files(NEEDS[place] || []); held.set(place, L); const C = window.OfflineAudioContext; if (!C) return;
-    await Promise.all(L.map(async n => { if (bufs.has(n)) return; bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && await new C(1, 1, 32000).decodeAudioData(ab); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } }));
+    await Promise.all(L.map(async n => { if (bufs.has(n)) return; bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && trim(n, await new C(1, 1, RATE(n)).decodeAudioData(ab)); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } }));
 }
+/** The wedding needs its room for the band: the people are unpacked smaller, the long far ones smallest; and nobody keeps the silence behind a sound. */
+const FAR = new Set(["room-full", "street-full", "train", "applause", "good-nights", "bus-held"]), RATE = n => (FAR.has(n) ? 16000 : NEEDS.ring.includes(n.replace(/-\d$/, "")) && !NEEDS.drive.includes(n.replace(/-\d$/, "")) ? 22050 : 32000);
+function trim(n, b) { if (LOOPS[n] || !b) return b; const d = b.getChannelData(0); let i = d.length - 1; while (i > 0 && Math.abs(d[i]) < 4e-4) i--; i = Math.min(d.length, i + 400); if (i > d.length * 0.95) return b; const o = new AudioBuffer({ length: i, numberOfChannels: 1, sampleRate: b.sampleRate }); o.copyToChannel(d.subarray(0, i), 0); return o; }
 export function free(place) { held.delete(place); const stay = new Set([...held.values()].flat()); for (const n of [...bufs.keys()]) if (!stay.has(n)) bufs.delete(n); }
 export const has = n => !!bufs.get(n);
 export const mem = () => [...bufs.values()].reduce((s, b) => s + (b ? b.length * 4 : 0), 0);
@@ -46,10 +56,10 @@ export function mouth() {
     const open = () => { if (over) return null; const s = io.get(); if (!s) { if (bus) bus.gain.setTargetAtTime(0, ac.currentTime, 0.06); return null; } if (!bus) { ac = s.ac; bus = ac.createGain(); bus.gain.value = level; bus.connect(s.out); } return ac; };
     const chain = (b, o) => { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(), p = ac.createStereoPanner ? ac.createStereoPanner() : null; s.buffer = b; f.type = "lowpass"; f.frequency.value = o.hz || 16000; f.Q.value = 0.4; s.playbackRate.value = o.rate || 1; if (p) p.pan.value = clamp(o.pan || 0, -1, 1); s.connect(f).connect(g); (p ? g.connect(p) : g).connect(bus); return { s, g, f, p }; };
     const M = {
-        /** play(name, { vol, pan −1…1, rate, hz: nothing above that, late: seconds from now, take }) → { end(seconds) } or null */
+        /** play(name, { vol, pan −1…1, rate, hz: nothing above that, late: seconds from now, take, secs: let go after so many }) → { end(seconds) } or null */
         play(name, o = {}) {
             const n = TAKES[name]; let k = o.take; if (n && !k) { do k = 1 + Math.floor(Math.random() * n); while (n > 1 && k === last[name]); last[name] = k; } const id = n ? `${name}-${k}` : name, b = bufs.get(id), v = o.vol ?? 1; if (!b || v < 0.004 || !open()) return null;
-            const h = chain(b, o), t = ac.currentTime + (o.late || 0); h.g.gain.value = v; h.s.start(t); once.add(h); h.s.onended = () => { once.delete(h); (h.p || h.g).disconnect(); }; if (io.log) io.log.push([ac.currentTime, id, v, o.late || 0]);
+            const h = chain(b, o), t = ac.currentTime + (o.late || 0); h.g.gain.value = v; h.s.start(t); if (o.secs) { h.g.gain.setTargetAtTime(0, t + o.secs, 0.022); h.s.stop(t + o.secs + 0.16); } once.add(h); h.s.onended = () => { once.delete(h); (h.p || h.g).disconnect(); }; if (io.log) io.log.push([ac.currentTime, id, v, o.late || 0]);
             return { end(s = 0.15) { try { h.g.gain.setTargetAtTime(0, ac.currentTime, s / 3); h.s.stop(ac.currentTime + s * 2); } catch (e) { /* over already */ } } };
         },
         /** to(name, vol, { pan, rate, hz, tc: how fast it gets there, late, wide: the same thing twice, half a round apart, left and right }): what goes round, as loud as this from now on (0 = it goes) */
@@ -259,19 +269,55 @@ export function puddle() {
     };
 }
 
+// ───────────────────────── 3.6 · an accordion on the back seat ─────────────────────────
+const CHORDS = { A: "D D Gm D Cm Cm D7 D D D Gm Gm Gm D7 D D".split(" "), B: "Gm Gm Gm Gm Cm Cm D7 D7 Gm Gm Cm Cm D7 D7 D7 D".split(" ") };      // (every two beats: band/tune.py)
+/** note(midi, seconds), one after the other as the tune has them (A, then B, and round). It hears where in the tune that is, and from that and the length how fast one goes: the left hand plays in between, bass on one and three, chord on two and four. */
+function reeds(M) {
+    const L = [...notes(TA).map(n => [...n, "A"]), ...notes(TB).map(n => [n[0], n[1], n[2], "B"])]; let at = -1, was = 0, sure = false;
+    return { note(m, secs = 0.2) {
+        const nx = (at + 1) % L.length; if (L[nx][1] === m) { sure = at < 0 || sure || L[at][1] === was; at = nx; } else { sure = false; let k = -1; for (let i = 1; i <= L.length; i++) { const j = (at + i + L.length) % L.length, b = (j + L.length - 1) % L.length; if (L[j][1] === m && L[b][1] === was) { k = j; sure = true; break; } } at = k; if (k < 0) at = L.findIndex(n => n[1] === m); }
+        was = m; const n = L[at]; if (!n) return; const [t, , len, part] = n, beat = secs / len, lean_ = [1, 0.84, 0.92, 0.84][t % 4] ?? 0.76; M.play(`reed-${m}`, { vol: 0.78 * lean_ * rnd(0.93, 1.05), secs: secs * (len <= 0.5 ? 0.88 : len === 1 ? 0.8 : 0.93), pan: 0.22, late: len >= 2 ? 0.012 : rnd(0, 0.008) });
+        if (sure) for (let b = Math.ceil(t); b < t + len; b++) { const h = CHORDS[part][Math.floor(b / 2) % 16], late = (b - t) * beat + rnd(0.002, 0.012); M.play(b % 2 ? `reed-pump-${h}` : `reed-bass-${h}`, { vol: b % 4 ? 0.62 : 0.74, late, pan: 0.3 }); }
+    } };
+}
+
 // ───────────────────────── 2.6 · here you can always park ─────────────────────────
 export function parkway() {
-    const M = mouth(); let turn = 0, wait = 0, off = false;
+    const M = mouth(), R = reeds(M); let turn = 0, wait = 0, off = false, who = "under", far = 0, rub = 0, held = 0, truck = 0, gone = 0, tick = 0, dishes = 0, lean = 0;
+    /** Chapter 3, the night. Nothing has to say which rain it is: under the canopy until she drives, on the bench while `still`, in the open car all the rest. The canopy stays behind by the metres she has driven. */
+    const wet = (dt, S) => {
+        const v = clamp((S.v || 0) / 13), row = clamp(S.row || 0); if (S.still > 0.5) who = "bench"; else if (who === "bench" || (S.v || 0) > 0.6) who = "car"; if (who === "car") far += (S.v || 0) * dt; if (rub > 0) rub -= dt;
+        const car = who === "car" ? 1 : 0, bench = who === "bench" ? 1 : 0, roof = bench ? 0 : 1 - clamp((far - 1) / 3), out = car * (1 - roof), tc = 0.35;
+        M.to("rain-canopy", roof, { tc, wide: 1 }); M.to("rain-ground", 0.35 * roof + 0.42 * out * mix(1, 0.7, row), { tc, wide: 1, hz: mix(9000, 14000, out) }); M.to("rain-her", 0.75 * out, { tc }); M.to("rain-bench", bench + 0.4 * out * row, { tc, wide: 1 });
+        M.to("tires-wet", car * v * (0.25 + 0.45 * v), { tc: 0.15, rate: mix(0.72, 1.12, v) }); M.to("wipers", 0.26 * out, { tc: 0.3 }); M.to("lamp-hum", 0.4 * bench, { tc: 1.2, pan: 0.15 }); M.to("polish", rub > 0 && rub < 17 ? clamp(rub / 4) : 0, { tc: 0.3 });
+    };
     return {
         M, at() { /* only one place */ },
-        /** Every frame: v metres a second · row 0…1 between the parked cars · still 0…1 the motor is off */
+        /** Every frame: v metres a second · row 0…1 between the parked cars · still 0…1 the motor is off (at night: she sits on the bench) · rain: it's the night of chapter 3 */
         update(dt, S = {}) {
-            M.tick(); if (wait > 0 && (wait -= dt) <= 0) M.play("park-back"); if (turn > 0) turn -= dt; const k = clamp((S.v || 0) / 13), row = clamp(S.row || 0), still = off ? 1 : clamp(S.still || 0);
-            M.to("leaves", mix(mix(1, 0.8, row), 0.5, still), { tc: 0.6, wide: 1, hz: mix(14000, 6500, row) }); M.to("tires-dry", off || turn > 0 ? 0 : 0.55 * k, { tc: 0.2, rate: mix(0.72, 1.05, k), hz: mix(5000, 9000, row) });
+            M.tick(); if (S.rain) return wet(dt, S); if (held > 0) { held -= dt; if (held <= 0 && (S.v || 0) < 0.6) held = 0.01; else if (held <= 0) off = false; } if (lean > 0) lean -= dt; if (truck > 0) gone += dt; if (wait > 0 && (wait -= dt) <= 0) M.play("park-back"); if (turn > 0) turn -= dt; const k = clamp((S.v || 0) / 13), row = clamp(S.row || 0), still = off ? 1 : clamp(S.still || 0);
+            // (Getz's truck: as near as S.truck says, in metres; if nobody says, it drives off by itself. S.truckPan: which side)
+            M.to("truck-old", truck * (S.truck != null ? clamp(9 / (S.truck + 5)) : clamp(1 - gone / 9) * 0.7), { tc: 0.3, pan: S.truckPan || 0, hz: mix(9000, 1400, clamp((S.truck ?? gone * 8) / 70)), rate: S.truckV != null ? mix(0.8, 1.35, S.truckV / 15) : 1.08 }); M.to("timer-tick", tick, { tc: 0.25, pan: 0.05 }); M.to("kitchen-day", dishes, { tc: 0.5, wide: 1 });
+            M.to("leaves", mix(mix(1, 0.8, row), 0.5, still) * (held > 0.6 ? 0.12 : 1) * (1 - 0.8 * dishes), { tc: held > 0.6 ? 0.08 : 0.6, wide: 1, hz: mix(14000, 6500, row) }); M.to("tires-dry", off || turn > 0 ? 0 : 0.55 * k, { tc: 0.2, rate: mix(0.72, 1.05, k), hz: mix(5000, 9000, row) });
         },
         /** the small dented car: long, short, short, where its picture has them */ toot(pan = 0.35) { M.play("horn-dent", { pan, vol: 0.75 }); }, /** Mirel, on Lulu's horn */ answer() { M.play("horn-park"); },
         /** in she goes: so many seconds forward first, then 2.7 s back in one sweep */ turn(forward = 1) { wait = Math.max(0.01, forward + 0.12); turn = wait + 2.8; }, kerb() { M.play("kerb", { pan: 0.3 }); },
         /** the motor stops (0.4 s), the trees go down by half */ still() { off = true; M.play("engine-off"); }, /** one bird. Nothing else */ bird() { M.play("one-bird", { pan: -0.25 }); },
+        // chapter 3, by day: Malka comes up · a belt across a coat, in at 1.08 s · a handbag makes room · somebody small sits down · a car door · Lulu drives off, 6 s
+        walks() { M.play("flat-steps", { pan: 0.3 }); }, belt(late = 0) { M.play("belt", { late }); }, bag() { M.play("handbag", { pan: -0.2 }); }, sits() { M.play("bench-sit"); }, shuts(vol = 0.9) { M.play("door-shut", { vol, pan: 0.2 }); }, drives() { M.play("car-pulls", { pan: 0.2 }); },
+        // and at night, in the rain. The bed knows by itself where she is (rains() is only there to be asked for)
+        opens(back) { M.play("door-open", { vol: 0.8, pan: back ? 0.05 : 0.25, rate: back ? 0.94 : 1 }); }, rains() { /* see wet() */ }, pat() { M.play("pat"); }, coat() { M.play("wet-coat"); }, foil() { M.play("choc-foil"); }, brush() { M.play("wool-brush"); },
+        // chapter 3, the road (3.2 to 3.6)
+        /** a parked car's lamps come on; at 3.0 s it moves */ lights(pan = 0.3) { M.play("starts-up", { pan }); },
+        /** hers stands in the gap. The motor's off, and for half a second there's nothing at all; the street stays quieter until she drives again */ fits() { off = true; held = 1.6; M.play("fits"); },
+        /** one gold coin, on its note (midi, as in tune.js; it sounds an octave higher) */ gold(i = 0, m = 62) { const n = m + 12, k = n > 81 ? 2 : 1; M.play("foil-coin", { take: k, rate: 2 ** ((n - (k === 2 ? 84 : 78)) / 12), vol: 0.9, pan: ((i % 5) - 2) * 0.08 }); },
+        linen(pan = 0) { M.play("sheet", { vol: 0.8, pan, rate: rnd(0.93, 1.07) }); }, bite() { M.play("bite"); }, sets() { truck = 1; gone = 0; }, hole(pan = 0) { M.play("pothole", { pan }); }, dies(pan = 0) { truck = 0; M.play("truck-dies", { pan }); }, beeps(pan = 0) { M.play("truck-beep", { pan }); },
+        /** wound up, and it goes. Until it has rung, or timer(false) */ timer(on = true) { tick = on ? 1 : 0; if (on) M.play("timer-wind"); }, rings() { tick = 0; M.play("timer-ring"); },
+        box() { M.play("box-in"); }, tower() { M.play("tower-in"); }, gets() { M.play("gets-in", { pan: 0.25 }); }, flash() { M.play("flash"); },
+        /** may be called every frame while it leans: it creaks now and then, sooner the further it leans */ leans(k = 0.6) { if (lean > 0) return; lean = mix(2.2, 0.8, clamp((k - 0.55) / 0.45)); M.play("tower-lean", { vol: mix(0.6, 1.3, clamp((k - 0.55) / 0.45)), rate: mix(1.04, 0.9, clamp(k)) }); },
+        /** the accordion on the back seat: one note of the tune and how many seconds it lasts now. The left hand comes along by itself */ reed(m, secs) { R.note(m, secs); },
+        busAnswers(pan = 0) { M.play("bus-answers", { pan }); }, busGoes(pan = -0.1) { M.play("bus-goes", { pan }); }, kitchen() { dishes = 1; tick = 0; M.play("steel-door"); },
+        /** a sleeve on a clasp: 17 s, the last four going away. polish(false): that's enough */ polish(on = true) { rub = on ? 17.4 : Math.min(rub, 1); },
         stop() { M.stop(0.8); },
     };
 }
@@ -325,5 +371,43 @@ export function home() {
         /** the kugel on the kerb and in the road */ drop() { M.play("dish-falls"); }, /** the window: called as it starts to slide (0.34 s) */ sash() { M.play("sash", { pan: -0.35 }); }, /** 0.75 s, down to the sill */ blind() { M.play("blind", { pan: -0.35 }); }, fingers() { M.play("slats-part", { pan: -0.35 }); }, letgo() { M.play("slats-back", { pan: -0.35 }); },
         /** the street holds its breath and there's only the car, ticking over */ hush() { hush = 1; },
         slide() { M.play("crate-slide"); }, strap() { M.play("strap"); }, stop() { M.stop(0.8); },
+    };
+}
+
+// ───────────────────────── 3.7 to 3.9 · everybody who's at it ─────────────────────────
+/** The people of the wedding. The band (band.js) makes one, tells it every frame where they are and how many hold on, and calls out the heys; what happens once comes from ears.js (ring.…). Nobody says a word one could make out, and nobody sings: they clap, stamp, laugh and shout. */
+export function wedding() {
+    const W = mouth(), M = mouth(); let next = 4, many = 0, place = "hall", loud = 1, quiet = false; const out = () => place !== "hall";
+    return {
+        /** gone: 0 here … 1 too far to hear · says: somebody is talking · over: the last chord is near or past */
+        update(dt, S) {
+            many = S.many; place = S.place; quiet = S.over; loud = (1 - (S.gone || 0)) ** 2; W.tick(loud * (S.says ? 0.55 : 1)); M.tick(loud);
+            const full = clamp(many / 300), up = place === "roof";
+            W.to("room-full", out() || S.over ? 0 : mix(1, 0.22, many / 16), { tc: S.over ? 0.9 : 0.8, wide: 1 }); W.to("street-full", !out() || S.over ? 0 : mix(0.5, 1.25, full) * (up ? 0.4 : 1), { tc: 0.7, wide: 1, hz: up ? 1300 : 9000 });
+            // (somebody always has something to laugh about)
+            if (S.over || S.says || many < 4 || (next -= dt) > 0) return; next = rnd(3.2, 7) * mix(1.5, 0.8, full); const k = Math.random(), pan = rnd(-0.8, 0.8), vol = rnd(0.45, 0.9) * (up ? 0.6 : 1), hz = up ? 3500 : 14000;
+            M.play(k < 0.42 ? "laugh" : k < 0.62 ? "kids" : k < 0.82 || many < 50 ? "cheer" : "whistle", { vol, pan, hz, rate: rnd(0.95, 1.05) });
+        },
+        /** They all shout, on the beat in so many seconds: a few, or four hundred. men: how near the men's chain is. (The shout itself comes .13 s into the file) */
+        hey(n, late, men = 0, pan = 0) {
+            const l = Math.max(0, late - 0.13), up = place === "roof" ? 0.75 : 1; if (n >= 200) M.play("hey-all", { vol: 1.25 * up, late: l }); if (n < 400) M.play("hey", { vol: mix(0.6, 1.1, n / 60) * up, late: l, pan: -0.2 }); if (men > 0.3) M.play("hey-men", { vol: 1.2 * men, late: l, pan });
+        },
+        /** a hand, clapped in passing: the how-manieth in a row (it gets a little brighter), in so many seconds */
+        hand(i = 0, late = 0) { M.play("ring-hand", { vol: 1, late, pan: -0.25, rate: 1 + 0.012 * Math.min(i, 14) }); if (i > 0 && i % 8 === 0) M.play("cheer", { vol: 0.8, late: late + 0.1, pan: -0.4 }); },
+        /** ✋: her own two feet; on the beat it runs away from her to the very last one */
+        hop(on) { M.play("stamp", { vol: on ? 1 : 0.55 }); if (on && many > 20) M.play("stamp-run", { vol: mix(0.5, 1, many / 200), late: 0.06 }); },
+        /** all of them at once: v 1 is the answer */
+        stamp(v = 1) { M.play("stamp-all", { vol: v }); if (v > 0.9) M.play(many >= 100 ? "cheer-all" : "cheer", { vol: 0.95, late: 0.12 }); },
+        /** the line winds itself up */
+        whirl() { M.play("cheer", { vol: 1, pan: -0.5 }); M.play("cheer", { vol: 0.9, pan: 0.5, late: 0.35 }); M.play("laugh", { vol: 0.9, late: 1.4 }); },
+        /** near 0…1 */
+        cheer(near = 1, pan = 0) { M.play(many >= 100 ? "cheer-all" : "cheer", { vol: 0.35 + 0.65 * near, pan, hz: mix(1800, 14000, near) }); },
+        doors() { M.play("ring-doors"); M.play("cheer", { vol: 1, late: 0.25 }); }, flash() { M.play("flash"); }, sheet() { M.play("sheet"); M.play("cheer-all", { vol: 0.9, late: 0.55 }); },
+        horns(pan = 0) { M.play("beep", { pan, vol: 0.9 }); }, bus(pan = 0) { M.play("bus-held", { pan }); }, train() { M.play("train"); },
+        confetti(pan = 0) { M.play("popper", { pan, vol: 0.9 }); M.play("cheer", { vol: 0.7, late: 0.15 }); }, chair(i, pan = 0.4) { M.play("pushed", { pan, take: i ? 1 + (i - 1) % 4 : 0 }); },
+        cake() { M.play("cake-down"); }, bag() { M.play("foil-bag"); },
+        /** the last chord is over: a few pairs of hands, and then, from further and further off, good night, good night */
+        night() { M.play("applause"); M.play("good-nights", { late: 3.4 }); },
+        stop(s = 0.5) { W.stop(s); M.stop(Math.max(s, 0.5)); },
     };
 }
