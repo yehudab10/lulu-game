@@ -43,7 +43,7 @@ export const ALSO = {
     hmlamp: ["inmyeyes", "whosthereima", "wantyourside", "notmoving", "butwhenyoudo"], hmpaper: ["yoursisblue", "whatswrong", "potback", "nowmyside"],
     hmlobby: ["gotthepaper", "leavecoin", "youoweme", "whichisit", "onthekey", "whatfloor", "nicefloor", "thatsnotyou", "mops"], hmlift: ["whatfloor", "nicefloor", "thatsnotyou", "mops"], hmempty: ["echohello", "thatsmine"],
     hmcouch: ["inparts", "howlongparts", "inapril", "comehere"], hmcupboard: ["notthatone", "pianos"],
-    hmwall: ["isthatallowed", "bulknight", "imeating", "nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "mysandwich"], hmhook: ["nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "mysandwich"],
+    hmwall: ["isthatallowed", "bulknight", "imeating", "nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "isthisforme2", "mysandwich"], hmhook: ["nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "isthisforme2", "mysandwich"],
     hmrooms: ["canhearyou", "nightadler"], hmsign: ["iliveupthere", "congrats"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };

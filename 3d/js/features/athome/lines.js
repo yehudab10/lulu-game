@@ -15,7 +15,7 @@ Object.assign(SAY, {
     isthatallowed: ["street", "Is that allowed?"], bulknight: ["kaminer", "It's bulk night."],
     // 1.8 the hook
     imeating: ["marisol", "I'm eating. You do it."], nicebreeze: ["street", "There's a breeze up here."], nicetoit: ["street", "Be nice to it! It was my mother's!"], dripping: ["street", "It's dripping! Is that supposed to drip?"], takeittake: ["street", "Take it! Nine years it's in my hall!"],
-    moreleft: ["street", "More left!"], herleft: ["street", "HER left!"], isthisforme: ["street", "Is that for me?"], mysandwich: ["marisol", "That's my sandwich."],
+    moreleft: ["street", "More left!"], herleft: ["street", "HER left!"], isthisforme: ["street", "Is that for me?"], isthisforme2: ["street", "Is that for me?"], mysandwich: ["marisol", "That's my sandwich."],
     // 1.1 the lamp
     inmyeyes: ["dina", "It's in my eyes."], whosthereima: ["ima", "Who's there? Is it morning?"], wantyourside: ["dina", "When you move out, can I have your side?"], notmoving: ["lulu", "I'm not moving out."], butwhenyoudo: ["dina", "But when you do."],
     // 1.2 a blue paper
