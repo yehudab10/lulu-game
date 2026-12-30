@@ -23,9 +23,9 @@ Platz is about to sign the curb over to the four. There are two things within re
 | | The hands, first of all | New in the regular game for whoever skipped it | The big one |
 |---|---|---|---|
 | **1 · The Key** | a crane's hook: fish furniture off the sidewalk and swing it into an open room; then put it where you like | a home of one's own, furnishing, hanging a picture | her wall comes off |
-| **2 · Housewarming** | seat people who can't stand each other; then run across the roofs of towed cars, against the traffic | the seating chart, friends' tables | the big tow |
-| **3 · Up** | keep Mrs. Fein's desk going while she has her lunch; in the evenings slide three small pieces | City Hall's calendar | everything makes way |
-| **4 · Commissioner Platz** | drive the way she likes it, exactly; with her pen, conduct an avenue | parties, being known | the other side of the street |
+| **2 · Housewarming** | seat people who can't stand each other; then run across the roofs of forty towed cars, moving | the seating chart, friends' tables | the big tow |
+| **3 · Up** | keep Mrs. Fein's switchboard going while she has her lunch; slide three small pieces; at a party, do something silly and two hundred people copy it | City Hall's calendar, parties, being known | everything makes way |
+| **4 · Commissioner Platz** | drive the way she likes it, exactly; with her pen, conduct an avenue | how the streets of the regular game are really parked | the other side of the street |
 | **5 · Down the Hall** | furnish for somebody else, with her feet as the only answer; then open the small front by its hook | | the small street |
 | **6 · Your Turn** | walk. Carry a tray round a room where everybody owes you. Pick up the telephone, or sit down | the favor, the spot out front | the big one: the whole front opens |
 
@@ -58,7 +58,7 @@ Platz is about to sign the curb over to the four. There are two things within re
 1. **The hands first.** A page with more than about 40 lines gets looked at again.
 2. **Furnishing is a toy before it's a choice.** Things answer when they're touched, Lulu uses whatever is put down, and there's no list with prices in the story.
 3. **The still picture.** Her living room is always seen from the same place, a little above, where the front wall ought to be. Never a word about it, no edge, no frame. What to try first and the second way: `camera.md` (comes with chapter 2).
-4. **The four:** `the-four.md`, and its eight checks on every page. They say "It's your turn." They never say "I hope" or "good luck".
+4. **The four:** `the-four.md`, and its nine checks on every page. They say "It's your turn." They never say "I hope" or "good luck".
 5. **Her apartment's number is never said aloud,** in any chapter, because it differs. It stands on the key.
 6. **Coins:** she pays one, once. Nothing in the season pays coins. The things from the sidewalk are hers for good in both worlds, once per save, and can't be sold.
 7. **Furniture on the sidewalk is never what's left of somebody.** Beside every piece stands its owner, alive, cheerful and glad to be rid of it. No suitcases, shoes, photographs, children's things, books or candlesticks among it, no evictions. (One lamp has no owner. See below.)
@@ -71,7 +71,7 @@ Platz is about to sign the curb over to the four. There are two things within re
 | In chapter 1 | Later |
 |---|---|
 | The yellow paper is on **her** car only | 5: first line on the pad |
-| **The good lamp**, which nobody stands beside | 5: second line on the pad. 5 also: the tiny lamp that darkens the street |
+| **The good lamp**, which nobody stands beside | 2: the lit window the gray car looks up at. 4: "That one. With the lamp." 5: second line on the pad, *A light in her window* |
 | There's one free spot, right in front of the door | 2: towed. End: hers for good |
 | The paper in the lobby about the meeting | 5 |
 | "I'm on the board." | 5: her figure by the radiator |

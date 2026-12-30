@@ -93,7 +93,7 @@ Nothing here is a warning. The player should put the phone down thinking: I have
 - `gotthepaper` KAMINER: "You got the paper. It's real. One coin."
 - `leavecoin` KAMINER: "When you leave, you get one coin. That way nobody moves in for the money."
 
-*✋ Put the coin in his hand. (The purse: one less. With an empty purse:* `youoweme` KAMINER: "You owe me a coin." *) He writes a receipt, slowly, tears it off, and puts a key on the desk.*
+*✋ Put the coin in his hand. (The purse: one less. With an empty purse:* `youoweme` KAMINER: "You owe me a coin." *See section 4.) He writes a receipt, slowly, tears it off, and puts a key on the desk.*
 
 - `whichisit` LULU: "Which one is it?"
 - `onthekey` KAMINER: "It's on the key."
@@ -190,7 +190,7 @@ Nothing here is a warning. The player should put the phone down thinking: I have
 | a hotel carpet, rolled | rug | unrolls and knocks Lulu off her feet | a bellboy |
 | a station clock | wall | is ten minutes wrong | `takeittake` SIDEWALK: "Take it! Nine years it's in my hall!" |
 | a disco ball in a net | lamp | dots over every house on the Parkway | a woman who's sorry already |
-| **a floor lamp, on, by itself under a tree** | lamp | the best light in the house: gold, wide, soft | **nobody.** `justthere` SIDEWALK: "That's not mine. That was just there." |
+| **a floor lamp, on, by itself under a tree** | lamp | the best light in the house: gold, wide, soft | **nobody.** No line, and nobody looks at it |
 
 *The sidewalk helps, each line once and only when it's true:*
 - `moreleft` SIDEWALK: "More left!"
@@ -247,13 +247,19 @@ Nothing here is a warning. The player should put the phone down thinking: I have
 
 *He tightens the last screw, climbs down, folds up the ladder and goes. NO STOPPING. Small, underneath: BY ORDER OF THE COMMISSIONER OF PARKING. Lulu looks at the sign. She looks at her car. The picture stays on both of them.*
 
-*End card, one sentence:* **The apartment is yours in the regular game, too.**
+*End card, one sentence:* **The apartment is yours in the regular game, too.** *(Only when that's true: section 4, "The key".)*
 
 ## 4. What's different for whom
 
 - **With season 1 finished:** Mirel's lamp in 1.1. It comes along and stands on the kitchen windowsill, on. Nobody mentions it.
 - **With things already bought in the regular game:** they're in the boxes. Without: the boxes hold what they hold there today, and the sidewalk is enough.
 - **Whoever already owns an apartment there:** gets this one all the same, once per save (`give()`).
+- **The key, and what's promised.** `give()` is asked while Kaminer writes the receipt; his slow hand is the waiting time.
+  - *It answers with an apartment:* that label is on the tag, and the end card is shown.
+  - *The relay is silent or slow:* `give()` still hands out the first one that's free as far as this phone knows. It's hers at once in both worlds and gets registered later. If it turns out to be somebody's by then, everything in it moves to the next free one, and Kaminer says so once in passing (real: `renum`). So the end card is true here too, and is shown.
+  - *It fails altogether* (no storage, no apartment, an error): the story takes a label of its own, everything plays the same, **and the end card stays away.** The story asks again at the start of the next chapter. When it works, the furniture goes across, and the sentence stands at the end of that chapter instead.
+- **The coin:** paid at most once, and what comes back is never more than what she paid. If she had none and paid none, she gets none: in the regular game, when she gives the key back, `wereeven` KAMINER: "You never paid me. We're even."
+- **Her car:** in the story it's a copy, and the tickets, the sign and the towing in chapter 2 happen only to that copy. Nothing in this season writes to the regular game's cars, garage, fines or tickets, and no chapter ends without her car standing somewhere she can drive it.
 - **Upright:** the hook's camera is made for it, sidewalk below and room above. Lying down: the same, further off.
 - **With a controller:** stick and one button, everywhere in the chapter.
 - **"Press once":** nothing to change, nothing is held down.
@@ -301,6 +307,5 @@ Why an apartment costs one coin · why Kaminer keeps a key for whoever left · w
 ## 9. What I'm unsure about
 
 - Whether anybody looks at the paper in the lobby. They shouldn't have to. It must only have been *there*, readable, for whoever goes back.
-- Whether the good lamp makes somebody suspicious. One person says it was just there, and that's one too many if testers stop at it. Then the line goes, and the lamp stays.
 - Whether three minutes of hook are one too many. The truck's speed decides that, one number.
 - The end card is the game speaking, not the story. The owner wants the carrying over to be felt, and I'd rather say it once, plainly, than let somebody not know.

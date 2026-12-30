@@ -2,7 +2,7 @@
 
 *Spoilers. An outline, not a script, 2026-12-29. It comes after "Back in Five Minutes" and can be played without it. "Real" = in the regular game today, see `unused.md`.*
 
-*2026-12-30: the season is being written in `../home/`. Where a page there disagrees with this outline, that page wins. Already different: the four are the co-op board and stand on their own board, Mrs. Luxenbaum isn't in it, no Mayor is moved (`../home/the-four.md`, a proposal until the coordinator has read it).*
+*2026-12-30: the season is being written in `../home/`. Where a page there disagrees with this outline, that page wins. Already different: the four are the co-op board and stand on their own board, Mrs. Luxenbaum isn't in it, no Mayor is moved (`../home/the-four.md`, accepted).*
 
 ## In ten lines
 

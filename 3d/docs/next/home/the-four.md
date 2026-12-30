@@ -1,12 +1,12 @@
-# THE FOUR: a safer shape, before chapter 3 is written
+# THE FOUR: they're the co-op board
 
-*Spoilers. A proposal, 2026-12-30, answering point 5 of the job. It changes four things in `../five/second-story.md`. The twist, the board, the choice and both endings stay.*
+*Spoilers. Accepted by the coordinator, 2026-12-30. It changes four things in `../five/second-story.md`. The twist, the board, the choice and both endings stay.*
 
 ## What's wrong with the outline as it stands
 
 Take the jokes away and this is left: four rich people nobody sees sit at the top of a house in a Jewish part of Brooklyn, move people about like pieces, hand somebody the Mayor, and plant a friend on a city official. One of them is a landlady called Luxenbaum. That is the old slander's own picture, and good intentions don't show on a screenshot. "They're kind" and "mixed names" aren't enough. The shape has to change.
 
-## The proposal: they're the co-op board
+## The shape: they're the co-op board
 
 **The four are the board of an apartment house.** Everybody who has ever lived in one knows that power: which color the hallway is, who may have a dog, why there's no bench. It's the pettiest power in New York, everybody in the building knows who has it, and nobody envies them.
 
@@ -16,7 +16,7 @@ It's also already in the game. These lines are live today:
 - The realtor: "**The board has to meet the tenant first.** The board hasn't met anybody since 1987."
 - Mrs. Adler, in the elevator: "What floor? I'm not nosy. **I'm on the board.**"
 
-In chapter 5 it turns out there's a board. It's on a table, and Mrs. Adler is on it, by the radiator. She's been telling everybody for years, and she's proud of it. That can fill holes the regular game really has: why a floor grows overnight, why the numbers change, why there's no thirteen, why nobody may rent out. And it's fair: the player has heard the answer in the first elevator ride.
+In chapter 5 it turns out there's a board. It's on a table, and Mrs. Adler is on it, by the radiator. She heard it once from somebody who'd heard it, took it for an honor, and has been telling everybody for years. She has never seen it. That can fill holes the regular game really has: why a floor grows overnight, why the numbers change, why there's no thirteen, why nobody may rent out. And it's fair: the player has heard the answer in the first elevator ride.
 
 **It hangs in the lobby.** From chapter 1 on there's a paper on the wall:
 
@@ -49,7 +49,7 @@ No Jewish names among them, and nobody ever remarks on anybody's name, origin, f
 - **How it works is on their trucks,** in big letters. Peg's trucks tow, Winston's bus stops where Winston says, Connie's people move a lamp, Gus takes down an awning. A telephone, four companies, no magic, nobody bribed.
 - **What they want:** this season they're playing for the curb out front. Last year it was the laundry room. All four are over seventy, all four have a car, and none of them has had a parking spot since 1998. Under that lies the outline's reason, which only Peg says: they haven't wanted anything for years, and Lulu wants things so loudly.
 - **What they can't move:** Ima. And the Commissioner, who takes no cake, no call and no favor. That's why she needed a friend.
-- **The pad** now reads: *Paper on the pink car. The good lamp. Take the cars. Give Platz a friend.* The first one the player pulled out from under the wiper in chapter 1; the second most players will have fished off the sidewalk, proud of it.
+- **The pad** now reads: *Paper on the pink car. A light in her window. Take the cars. Give Platz a friend.* The first one the player pulled out from under the wiper in chapter 1. The second is why a good lamp stood on the sidewalk with nobody beside it: Platz parks across the street every night and looks up at whichever window has a light in it. (True for whoever took another lamp, too: there's always one.)
 - **The regular game already fits:** "Nineteen years I live here. I never saw who's up top. I saw a hat once." That's Winston.
 
 What it costs: a little glamor. A co-op board isn't the high life. So the high life of chapters 3 and 4 (terrace, parties, doors) belongs to *Lulu's* rise and to everybody who suddenly wants to know her. The four stand at those parties in slippers, holding plates.
@@ -65,6 +65,8 @@ What it costs: a little glamor. A co-op board isn't the high life. So the high l
 7. **The screenshot alone.** Four people round a table with little figures, no caption. So: cake and coffee cups in every picture of it; their own figures in it; slippers; Lulu's hand always in it too; the light warm, never from below; the board has visible street signs and ends at a table's edge. No strings, web, globe, map of the city or the world, no hand hovering big over a person.
 8. No oath, sign, greeting, costume, chosen number, or anybody at the head of the table. It's a round table.
 
+9. **Mrs. Adler is only ever a piece.** She doesn't sit at the table, moves nothing, has never been upstairs, and knows no more than anybody else in the building. The same goes for Kaminer, Ima, Bubbe and Lulu's whole side.
+
 ## What stays risky, and the way out
 
-Point 7. Even so, a stranger could cut one unlucky picture out of chapter 5. **If the first drawing of that table makes anybody hesitate, there's a second shape:** no table of four. It's a potluck, twenty neighbors with plates standing round the board, everybody moves everybody, and Mrs. Adler moves the lamp that turns the street dark. More figures to build, no small group left to misread, and "all of them, always" is an even bigger shock. The four then remain the four best-known faces in it, and chapters 3 to 6 need only other names on a few lines. I'd build the four first and look at that one picture before the rest of chapter 5.
+Point 7. Even so, a stranger could cut one unlucky picture out of chapter 5. **If the first drawing of that table makes anybody hesitate, there's a second shape:** no table of four. It's a potluck, twenty neighbors with plates standing round the board, everybody moves everybody, and Connie moves the lamp that turns the street dark. (Mrs. Adler isn't there. Check 9 holds.) More figures to build, no small group left to misread, and "all of them, always" is an even bigger shock. The four then remain the four best-known faces in it, and chapters 3 to 6 need only other names on a few lines. **Order: one drawing of the table first; the coordinator looks at it before anything else of chapter 5 is built.**
