@@ -1,6 +1,6 @@
 // features/athome/indoors.js — THE LOBBY AS 1.5 AND 1.6 NEED IT (chapter 1: doesntfit.js, cupboard.js): the regular game's own lobby and elevator, Kaminer's clock, the light of 1.3, and a finger that points at things in the picture. What a scene is, how one goes about in it: walkin.js.
 //     class X extends Indoors { constructor(o) { super(o, { mail }) } }      this.L Lulu · this.K Kaminer · this.cab · this.hall (.mail: the mailboxes, if they're to be pushed aside)
-//     this.taps = (x, y, D) => …      a finger came down and went up again in one place (pixels) · this.drags = (dx, dy) => …      it was pulled along instead
+//     this.taps = (x, y, D) => …      a finger came down and went up again in one place (pixels) · this.drags = (dx, dy) => …      it was pulled along instead. (The hand's own label lies over the canvas: a click on it counts, too)
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -31,8 +31,8 @@ export class Indoors extends Scene {
     }
     /** A finger in the picture. (The stick is off here, so that all of it is free) */
     finger() {
-        const el = document.getElementById("scene"); let D = null; const down = e => { if (D || this.gone) return; D = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0 }; }, move = e => { if (!D || D.id !== e.pointerId) return; const dx = e.clientX - D.x, dy = e.clientY - D.y; D.x = e.clientX; D.y = e.clientY; D.far = Math.max(D.far, Math.hypot(D.x - D.x0, D.y - D.y0)); if (D.far > 12 && this.drags) { this.idle = 0; this.drags(dx, dy); } }, up = e => { if (!D || D.id !== e.pointerId) return; const d = D; D = null; if (e.type === "pointerup" && d.far <= 12 && this.taps) { this.idle = 0; this.taps(d.x, d.y); } };
-        for (const [n, f] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]) el.addEventListener(n, f); this.unhand = () => { for (const [n, f] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]) el.removeEventListener(n, f); };
+        const el = document.getElementById("scene"); let D = null; const down = e => { if (D || this.gone || e.target !== el && !(e.target.closest && e.target.closest(".prompt"))) return; D = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0 }; }, move = e => { if (!D || D.id !== e.pointerId) return; const dx = e.clientX - D.x, dy = e.clientY - D.y; D.x = e.clientX; D.y = e.clientY; D.far = Math.max(D.far, Math.hypot(D.x - D.x0, D.y - D.y0)); if (D.far > 12 && this.drags) { this.idle = 0; this.drags(dx, dy); } }, up = e => { if (!D || D.id !== e.pointerId) return; const d = D; D = null; if (e.type === "pointerup" && d.far <= 12 && this.taps) { this.idle = 0; this.taps(d.x, d.y); } };
+        for (const [n, f] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]) window.addEventListener(n, f); this.unhand = () => { for (const [n, f] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]) window.removeEventListener(n, f); };
     }
     /** where a point of the room is on the screen → [x, y] in pixels */
     px(v) { const r = document.getElementById("scene").getBoundingClientRect(), q = (v.isVector3 ? v.clone() : new V3(...v)).project(this.room.camera); return [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height]; }

@@ -11,10 +11,11 @@ module.exports = {
     const on = (c, secs = 20) => g(`(async () => { const N = ${A}; for (let i = 0; i < ${secs * 30}; i++) { if (N.door) N.low = Math.min(N.low ?? 9, N.nudged ? 9 : N.door.k); if (${c}) return true; N.step(1 / 30, {}); for (let k = 0; k < 8; k++) await 0; } return false; })()`);
     const tap = async (x, y) => { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); }, px = v => g(`${A}.px(${v})`);
 
+    const how = () => g(`JSON.stringify([${A}.pushed, !!${A}.asks, ${A}.shot, +${A}.t.toFixed(1), ctx.paused, ${A}.gone, (document.elementFromPoint(150, 470) || {}).id])`);
     // ── the couch ──
     await open("couch"); await t.frames(3); await t.shot("couch"); t.check("nobody touches anything: he brings his leg, and Kaminer says: come", await on("N.done", 60), J(await g(`[${A}.shot, ${A}.t]`))); const a = await g(`({ t: ${A}.t, dings: ${A}.dings, low: ${A}.low, said: ${A}.said })`);
     t.check("four lines, in order", J(a.said) === J(["inparts", "howlongparts", "inapril", "comehere"]) && J(await log()).includes(J(a.said).slice(1, -1)), J(a)); t.check("ding, ding, ding; and the doors never close through it", a.dings >= 5 && a.low > 0.5 && a.low < 0.6, J(a)); t.check("it lasts as long as it should", a.t > 30 && a.t < 46, a.t);
-    await open("couch&calm=1"); await on("N.asks"); await tap(...await px(`[0, 0.6, ${A}.near() - 0.5]`)); t.check("a finger on the couch: she pushes", await on("N.pushed === 1", 1)); await on("N.asks && N.shot === 'lift' && N.dings > 0", 12); await t.tap(0); t.check("the button of a controller, too", await on("N.pushed === 2", 1)); await on("N.asks", 12); await p.keyboard.press("KeyE"); await t.frames(2); t.check("and the keyboard: on end", await on("N.at.end === 1", 3)); await t.frames(3); await t.shot("onend");
+    await open("couch&calm=1"); await on("N.asks"); await t.frames(4) /* (the hand's label is there: the click falls on it) */; await tap(...await px(`[0, 0.6, ${A}.near() - 0.5]`)); t.check("a finger on the couch: she pushes", await on("N.pushed === 1", 1), await how()); await on("N.asks && N.shot === 'lift' && N.dings > 0", 12); await t.tap(0); t.check("the button of a controller, too", await on("N.pushed === 2", 1), await how()); await on("N.asks", 12); await p.keyboard.press("KeyE"); await t.frames(2); t.check("and the keyboard: on end", await on("N.at.end === 1", 3), await how()); await t.frames(3); await t.shot("onend");
     t.check("and on it goes from there", await on("N.done", 60) && J(await g(`${A}.said`)) === J(a.said));
 
     // ── the cupboard ──

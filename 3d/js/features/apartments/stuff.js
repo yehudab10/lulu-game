@@ -21,9 +21,9 @@ export const STUFF = {
     myroom:   { how: "wall", kind: "art", hx: 0.36, hy: 0.27, y: 1.55, at: [1, 0.2, 2.8, 180] },
 };
 export const ORDER = Object.keys(STUFF), isStuff = k => Object.hasOwn(STUFF, k);
-/** What came with the keys: they're only there as long as she hasn't moved in (moved: false). boxes: from Ima's, a few steps in from the door, whole in the first picture and in nobody's way; the second pile's in the bedroom. */
+/** What came with the keys: they're only there as long as she hasn't moved in (moved: false). boxes: from Ima's, by the wall between the kitchen and the window, whole in the first picture and in nobody's way (anywhere farther right one doesn't get past them to the window or to bed: test oldflat); the second pile's in the bedroom. */
 export const BARE = {
-    boxes: { how: "floor", kind: "boxes", hx: 0.44, hz: 0.38, h: 1.2, m: 1.0, mu: 0.4, at: [1, 2.45, -0.95, 205] }, boxes2: { how: "floor", kind: "boxes", hx: 0.44, hz: 0.38, h: 0.95, m: 0.8, mu: 0.4, at: [2, 1.2, 0.9, 0], once: true },
+    boxes: { how: "floor", kind: "boxes", hx: 0.44, hz: 0.38, h: 1.2, m: 1.0, mu: 0.4, at: [1, -1.6, -0.7, 160] }, boxes2: { how: "floor", kind: "boxes", hx: 0.44, hz: 0.38, h: 0.95, m: 0.8, mu: 0.4, at: [2, 1.2, 0.9, 0], once: true },
     bean: { how: "floor", kind: "couch", hx: 0.40, hz: 0.40, h: 0.54, m: 0.5, mu: 0.7, at: [1, 0.6, -0.8, 23], once: true }, floor: { how: "floor", kind: "lamp", hx: 0.24, hz: 0.24, h: 1.71, m: 0.6, mu: 0.4, at: [1, 2.72, -2.35, 0], once: true }, mat: { how: "flat", kind: "rug", hx: 1.3, hz: 0.9, h: 0.02, m: 0.6, mu: 0.6, at: [1, 0.2, 0.3, 0], once: true },
 };
 /** decor's own pieces (one of a kind in a home): how heavy they are; how big they are is measured when they've been made (stand.js › measure) */
