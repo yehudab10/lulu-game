@@ -84,8 +84,8 @@ function tick(dt, Pr) {
     // ── hello ──
     const done = toot(dt, use);
     if (ph === "hello") {
-        if (!N.toot && !N.wait) { if (N.ht > 0.9) N.near = true; if (N.near && (use || N.idle > WAIT.horn && N.ht > WAIT.horn)) { const auto = !use; N.near = null; if (auto && N.hello === 1) { answers(1); N.wait = 2.2; N.hello = 2; } else { N.toot = { i: 0, t: 1, on: false, want: true, auto }; } } } else if (N.toot && !N.toot.on && N.toot.i < 3) N.near = true;
         if (done) { N.hello++; N.wait = N.hello > 1 ? 1.5 : 3.4; if (N.hello === 1 && facts().crossed === "honked") answers(1, 0.7); }
+        if (!N.toot && !N.wait) { if (N.ht > 0.9) N.near = true; if (N.near && (use || N.idle > WAIT.horn && N.ht > WAIT.horn)) { const auto = !use; N.near = null; if (auto && N.hello === 1) { answers(1); N.wait = 2.2; N.hello = 2; } else { N.toot = { i: 0, t: 1, on: false, want: true, auto }; } } } else if (N.toot && !N.toot.on && N.toot.i < 3) N.near = true;
         if (N.wait) { N.wait -= dt; if (N.wait <= 0) { N.wait = 0; N.idle = 0; N.ht = 0.5; if (N.hello > 1) phase("answer"); } }
     } else if (ph === "answer") {
         // (far away it goes out, and on: long, short, short. Then it comes over the water, and lies on her car)
