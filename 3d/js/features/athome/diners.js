@@ -1,0 +1,131 @@
+// features/athome/diners.js — THE TWO HUNDRED (3.6; dinner.js): people at round tables, one instanced figure for each way of being dressed, bent in the shader. The processor says only where their hands and heads are, forty numbers for each; elbows, hips and knees come by themselves.
+//     const D = new Diners({ seats, low, own }) → D.group      seats: [{ x, z, y, ry, d, … }] (dinnerset.js › seats)
+//     every picture: D.set(i, P) for everybody, then D.done()          P = pose(does, t, ph, o): below; Lulu takes hers from the same function (dinner.js), so whoever changes a gesture changes it for all of them
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+const PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => (k = cl(k), k * k * (3 - 2 * k)), bump = (t, a, b) => (t > a && t < b ? sin((t - a) / (b - a) * PI) : 0);
+/** Their measures: the middle of the head, half as wide as the head, the top of the table */
+export const HEAD = [0, 1.30, 0.01], HR = 0.165, TOP = 0.745;
+
+// ───────────── what they do ─────────────
+/** What's in a hand */
+export const IN = { fork: 1, roll: 2, spoon: 3, shoe: 4, both: 5, egg: 6, air: 7, sweet: 8 };
+const { fork, roll, spoon, shoe, both, egg, air, sweet } = IN;
+/** where somebody's hands and head are. does: calls it by the name dinnercopy.js gives it · t: seconds since it began · ph: their own 0 … 1 · o: { beat: [seconds, number], up: they stand }
+ *  → { R, L: [x, y, z, what's in it, [up, round]: where that points], h: [nod, turn, tilt], g: mouth 0 … 1, s: [forward, tilt, turn], e: eyes shut 0 … 1, a: a roll in the air } in their own meters, she looks along +z, her right is −x */
+export function pose(does, t, ph, o = {}) {
+    const P = { R: [-0.20, 0.80, 0.36, 0, [0.2, 0.3]], L: [0.20, 0.80, 0.34, 0, [0.2, -0.3]], h: [0.02, 0, 0], g: 0, s: [0.04, 0, 0], e: 0, a: null }, R = P.R, L = P.L; if (o.up) { R[0] = -0.33; R[1] = 0.80; R[2] = 0.10; L[0] = 0.33; L[1] = 0.80; L[2] = 0.10; }
+    const to = (H, x, y, z, it = 0, up = 0, round = 0) => { H[0] = x; H[1] = y; H[2] = z; H[3] = it; H[4] = [up, round]; };
+    switch (does) {
+        case "": if (!o.up) { const w = 2.7 + 1.3 * ph, q = (t + ph * 9) % w / w, k = soft(bump(q, 0.15, 0.80) * 1.6); to(R, lerp(-0.10, -0.03, k), lerp(0.82, 1.215, k), lerp(0.46, 0.215, k), spoon, lerp(-0.2, 0.15, k), lerp(0.4, 1.5, k)); P.h[0] = lerp(0.22, 0.02, k); P.s[0] = lerp(0.12, 0.05, k); P.g = 0.5 * bump(q, 0.38, 0.52); } break;
+        case "comb": { const k = t % 0.95 / 0.95, d = soft(cl(k * 1.5)); to(R, -0.215, 1.475 - 0.20 * d, 0.02, fork, 0.75, 1.5); P.h[2] = -0.16; P.h[0] = 0.05; P.e = 0.6; break; }
+        case "baton": { const [b, n] = o.beat || [9, 0], q = Math.exp(-b * 7), sd = n % 2 ? 1 : -1; to(R, -0.24 + sd * 0.13 * (1 - q * 0.6), 1.44 - 0.30 * q, 0.30, fork, 0.9 - 0.9 * q, 0.2); to(L, 0.30, 1.16 - 0.12 * q, 0.30); P.h[0] = 0.16 * q - 0.05; P.s = [0.02 + 0.05 * q, -sd * 0.04, 0]; P.e = 0.35; break; }
+        case "phone": { const a = sin(t * 1.1 + ph * 6) > -0.2; to(L, 0.175, 1.235, 0.045, roll, 1.25, 0.2); to(R, -0.26, 0.98 + (a ? 0.07 * sin(t * 5 + ph * 5) : 0), 0.34); P.h = [0.03 + 0.05 * sin(t * 2.3 + ph * 7), 0.12 * sin(t * 0.7 + ph * 5), 0.15]; P.g = a ? 0.55 * abs(sin(t * 7.5 + ph * 4)) : 0; break; }
+        case "toss": { const q = t / 0.72, n = Math.floor(q), k = q - n, a = n % 2 ? 1 : -1, y = 1.02 + 1.0 * 4 * k * (1 - k); to(R, -0.19, 0.98 - (a < 0 ? 0.08 * bump(k, 0, 0.25) : 0.06 * bump(k, 0.8, 1)), 0.33, air); to(L, 0.19, 0.98, 0.33); P.a = [lerp(a, -a, k) * 0.19, y + 0.02, 0.34]; P.h[0] = -0.42 * soft(4 * k * (1 - k)); P.g = 0.25; break; }
+        case "ding": { const k = t % 0.40 / 0.40, h = abs(cos(k * PI)); to(R, -0.10, 0.84 + 0.17 * h, 0.42, spoon, -0.35 + 0.7 * h, 0.25); P.h = [0.10 * (1 - h), 0, 0.08 * sin(t * 3.9)]; break; }
+        case "wave": to(R, -0.25 + 0.13 * sin(t * 7.2), 1.53, 0.10, shoe, 1.35, 0); P.h[2] = 0.07 * sin(t * 7.2); P.s[1] = 0.03 * sin(t * 7.2); P.g = 0.35; break;
+        case "talk": { const a = t % 2.4 < 1.3; to(R, -0.15, 1.10 + (a ? 0.035 * sin(t * 15) : 0), 0.36, shoe, a ? 0.35 + 0.30 * sin(t * 15) : 0.2, 0.9); P.h = [0.06, -0.30, a ? 0.10 : -0.06]; P.g = a ? 0 : 0.55 * abs(sin(t * 8)); break; }
+        case "dance": { const w = t * 5.2, a = Math.max(0, sin(w)), b = Math.max(0, -sin(w)), g = 0.05 * sin(w * 0.25); to(R, -0.085 + g, 0.90 + 0.10 * a, 0.44, both, -1.2 + 0.7 * a, -0.4); to(L, 0.085 + g, 0.90 + 0.10 * b, 0.44, both, -1.2 + 0.7 * b, 0.4); P.h = [0.20, 0, 0.13 * sin(w * 0.5)]; P.s = [0.08, 0.06 * sin(w * 0.5), 0]; break; }
+        case "clink": { const k = t % 0.30 / 0.30, h = abs(cos(k * PI)); to(R, -0.05 - 0.10 * h, 1.02, 0.36, spoon, 0.75, 0.9); to(L, 0.05 + 0.10 * h, 1.02, 0.36, fork, 0.75, -0.9); P.h[2] = 0.10 * sin(t * 10.5 * 0.5); P.s[1] = 0.03 * sin(t * 5.2); break; }
+        case "violin": { const w = sin(t * 3.1); to(L, 0.225, 1.125, 0.26, shoe, 0.12, 1.0); to(R, -0.04 - 0.11 * w, 1.13 + 0.05 * w, 0.30, fork, 0.25, 1.35); P.h = [0.10, 0.18, 0.30]; P.s = [0.02, -0.07 * w, 0]; P.e = 0.85; break; }
+        case "egg": to(R, -0.06 + 0.02 * sin(t * 2.2 + ph), 1.03 + 0.015 * sin(t * 3.7), 0.42, egg, 0.05, 0.1); to(L, 0.42, 1.08 + 0.05 * sin(t * 2.2), 0.05); P.h = [0.16, 0.08, 0.05 * sin(t * 2.2)]; P.g = 0.25; P.s[1] = 0.03 * sin(t * 2.2); break;
+        case "calls": { const k = soft(cl(sin(t * 1.9) * 2 + 0.5)); to(L, 0.175, 1.235, 0.045, roll, 1.25, 0.2); to(R, -0.175, 1.235, 0.045, shoe, 1.25, -0.2); P.h = [0.03, lerp(0.42, -0.42, k), lerp(0.10, -0.10, k)]; P.g = 0.6 * abs(sin(t * 8)); break; }
+        case "cobbler": { const k = t % 0.42 / 0.42, h = abs(cos(k * PI)); to(L, 0.07, 0.94, 0.38, shoe, -0.1, -0.9); to(R, -0.05, 1.00 + 0.18 * h, 0.36, spoon, 0.1 + 0.7 * h, 0.8); P.h = [0.24, 0, 0]; P.s[0] = 0.08; break; }
+        case "noseR": to(R, -0.015 + 0.010 * sin(t * 24), 1.262, 0.215, 0, 1.2, 0.5); P.h[2] = 0.05; break;
+        case "noseL": to(L, 0.015 + 0.010 * sin(t * 24), 1.262, 0.215, 0, 1.2, -0.5); P.h[2] = -0.05; break;
+        case "sneeze": { const a = cl(t / 0.65), b = t > 0.72 ? Math.exp(-(t - 0.72) * 3) * cl((t - 0.72) * 14) : 0; P.h[0] = -0.42 * soft(a) * (t < 0.72 ? 1 : 0) + 0.62 * b; P.s[0] = -0.10 * soft(a) * (t < 0.72 ? 1 : 0) + 0.42 * b; P.g = t < 0.72 ? 0.7 * a : 0.6 * b; P.e = a; to(L, 0.09, lerp(0.95, 1.16, a), 0.27); break; }
+        case "yawn": { const k = soft(bump(t, 0.1, 2.7) * 1.5); to(R, lerp(-0.22, -0.46, k), lerp(0.85, 1.44, k), lerp(0.34, -0.02, k)); to(L, lerp(0.22, 0.40, k), lerp(0.85, 1.50, k), lerp(0.34, 0.02, k)); P.g = k; P.e = k; P.h[0] = -0.28 * k; P.s[0] = -0.06 * k; break; }
+        case "stare": to(R, -0.20, 1.20, 0.27, spoon, 1.35, 0.2); P.g = 0.12; P.h[0] = 0.05; break;
+        case "dessert": { const k = soft(bump(t, 0.2, 1.7) * 1.5), m = t > 1.2 ? cl((t - 1.2) * 3) : 0; to(R, lerp(-0.10, -0.03, k), lerp(0.84, 1.215, k), lerp(0.46, 0.215, k), spoon, lerp(-0.2, 0.15, k), lerp(0.4, 1.5, k)); P.e = m * 0.9; P.h = [0.03 - 0.12 * m, 0, 0.10 * m]; P.g = 0.5 * bump(t, 0.7, 1.2); break; }
+        case "bye": to(R, -0.30 + 0.10 * sin(t * 8 + ph * 6), 1.45, 0.12, 0, 1.4, 0); P.g = 0.3; break;
+    }
+    return P;
+}
+
+// ───────────── what they're made of ─────────────
+const C_ = new THREE.Color();
+/** kind: 0 its own color · 1 their clothes · 2 their hair · 3 their skin · 4 what goes with it. joint: 0 body · 1 head · 2 3 4 right arm, forearm, hand · 5 6 7 left · 8 legs · 9 mouth · 10 eyes */
+const part = (g, joint, kind = 0, col = "#ffffff") => { const n = g.attributes.position.count, s = new Float32Array(n * 2), c = new Float32Array(n * 3); C_.set(col); for (let i = 0; i < n; i++) { s[i * 2] = joint; s[i * 2 + 1] = kind; c.set([C_.r, C_.g, C_.b], i * 3); } g.setAttribute("stuff", new THREE.BufferAttribute(s, 2)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.deleteAttribute("uv"); return g.index ? g.toNonIndexed() : g; };
+const cyl = (a, b, h, n, y = 0, open = false) => new THREE.CylinderGeometry(a, b, h, n, 1, open).translate(0, y, 0), ball = (r, n, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, n, m).scale(sx, sy, sz).translate(x, y, z), cap = (r, n, m, th, x, y, z, tilt = 0) => new THREE.SphereGeometry(r, n, m, 0, 2 * PI, 0, th).rotateX(tilt).translate(x, y, z);
+/** a limb: along y from 0 to 1 (the shader puts it between two points) */
+const limb = (a, b, n) => new THREE.CylinderGeometry(b, a, 1, n, 1, true).translate(0, 0.5, 0);
+/** look: 0 a man, hair cut short · 1 a man without much of it · 2 a lady, her hair up · 3 a lady, her hair down */
+function figure(look, fine) {
+    const L = [], n = fine ? 12 : 6, lady = look > 1, [hx, hy, hz] = HEAD, a = (...q) => L.push(part(...q));
+    // body
+    a(new THREE.CylinderGeometry(lady ? 0.135 : 0.165, lady ? 0.130 : 0.150, 0.30, n, 1, true).scale(1, 1, 0.68).translate(0, 0.90, 0), 0, 1); a(cyl(lady ? 0.130 : 0.150, 0.175, 0.28, n, 0.62, true).scale(1, 1, 0.80), 0, 1); a(cyl(0.05, lady ? 0.135 : 0.165, 0.07, n, 1.08, true).scale(1, 1, 0.70), 0, lady ? 3 : 1); if (fine) a(cyl(0.048, 0.052, 0.10, 8, 1.13, true), 0, 3);
+    if (!lady) { const s = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([-0.062, 1.085, 0.075, 0, 0.80, 0.122, 0.062, 1.085, 0.075, -0.062, 1.085, 0.075, 0, 0.80, 0.122, 0.062, 1.085, 0.075], 3)); s.computeVertexNormals(); L.push(part(s, 0, 0, "#f4efe4")); a(new THREE.ConeGeometry(0.026, 0.05, 4).rotateZ(PI / 2).translate(-0.026, 1.085, 0.092), 0, 4); a(new THREE.ConeGeometry(0.026, 0.05, 4).rotateZ(-PI / 2).translate(0.026, 1.085, 0.092), 0, 4); }
+    else if (fine) a(new THREE.TorusGeometry(0.062, 0.011, 5, 14).rotateX(PI / 2 - 0.25).translate(0, 1.105, 0.006), 0, 4);
+    // head
+    a(ball(HR, fine ? 16 : 8, fine ? 11 : 6, hx, hy, hz, 1, 1.02, 0.95), 1, 3); const H = fine ? [16, 6] : [8, 3];
+    if (look === 0) a(cap(HR * 1.07, ...H, 1.75, hx, hy + 0.010, hz - 0.018, -0.55), 1, 2); else if (look === 1) { a(new THREE.TorusGeometry(HR * 0.93, 0.040, 4, fine ? 12 : 7, PI * 1.15).rotateX(PI / 2).rotateY(PI * 1.075).translate(hx, hy + 0.005, hz - 0.012), 1, 2); if (fine) a(ball(0.030, 8, 5, 0, hy - 0.045, hz + 0.150, 2.1, 0.62, 0.7), 1, 2); }
+    else if (look === 2) { a(cap(HR * 1.08, ...H, 1.72, hx, hy + 0.012, hz - 0.020, -0.60), 1, 2); a(ball(0.082, fine ? 9 : 6, fine ? 7 : 4, 0, hy + 0.175, hz - 0.070), 1, 2); } else { a(cap(HR * 1.09, ...H, 1.72, hx, hy + 0.012, hz - 0.020, -0.60), 1, 2); a(cyl(HR * 1.05, HR * 1.16, 0.20, fine ? 12 : 7, hy - 0.10, true).scale(1, 1, 0.72).translate(0, 0, -0.055), 1, 2); }
+    for (const s of [-1, 1]) { a(ball(fine ? 0.029 : 0.033, fine ? 9 : 4, fine ? 7 : 3, s * 0.062, hy + 0.008, hz + 0.137, 0.85, 1.20, 0.5), 10, 0, "#2a1c18"); if (fine) { a(ball(0.0095, 5, 4, s * 0.062 + 0.008, hy + 0.022, hz + 0.150), 10, 0, "#ffffff"); a(ball(0.022, 6, 4, s * 0.105, hy - 0.040, hz + 0.112, 1, 0.7, 0.5), 1, 0, "#e59a86"); } }
+    if (fine) a(ball(0.020, 7, 5, 0, hy - 0.022, hz + 0.158), 1, 3); a(ball(0.026, fine ? 9 : 5, fine ? 6 : 3, 0, hy - 0.072, hz + 0.132, 1.35, 1, 0.5), 9, 0, "#7a2a2c");
+    // arms, hands
+    for (const j of [2, 5]) { a(limb(0.050, 0.042, fine ? 7 : 4), j, 1); a(limb(0.042, 0.034, fine ? 7 : 4), j + 1, lady ? 3 : 1); a(ball(0.045, fine ? 8 : 5, fine ? 6 : 3), j + 2, 3); }
+    // legs: y 0 the floor … 0.5 the hips
+    if (lady) a(cyl(0.170, 0.235, 0.46, n, 0.27, true), 8, 1); else for (const s of [-1, 1]) a(cyl(0.080, 0.060, 0.48, fine ? 7 : 4, 0.26, true).translate(s * 0.085, 0, 0), 8, 1); for (const s of [-1, 1]) a(ball(0.055, fine ? 7 : 4, fine ? 4 : 3, s * 0.085, 0.03, 0.05, 0.85, 0.6, 1.6), 8, 0, "#241a1e");
+    return mergeGeometries(L, false);
+}
+/** the things. Here `kind` is what has to be in that hand (or on that head) for it to be there at all */
+const inHand = (g, codes, col, f = g) => codes.flatMap(([j, c]) => [part(f.clone(), j, c, col)]);
+export const forkShape = () => mergeGeometries([new THREE.BoxGeometry(0.016, 0.15, 0.010).translate(0, 0.02, 0), new THREE.BoxGeometry(0.056, 0.022, 0.010).translate(0, 0.103, 0), ...[-0.022, 0, 0.022].map(x => new THREE.BoxGeometry(0.011, 0.062, 0.010).translate(x, 0.142, 0))]), spoonShape = () => mergeGeometries([new THREE.BoxGeometry(0.015, 0.15, 0.010).translate(0, 0.02, 0), new THREE.SphereGeometry(0.038, 8, 5).scale(0.85, 1.2, 0.35).translate(0, 0.128, 0)].map(g => g.index ? g.toNonIndexed() : g)), rollShape = () => new THREE.SphereGeometry(0.066, 8, 6).scale(0.85, 1.35, 0.8), shoeShape = () => mergeGeometries([new THREE.SphereGeometry(0.062, 8, 6).scale(0.86, 1.25, 0.75).translate(0, 0.155, 0.006), new THREE.CylinderGeometry(0.036, 0.042, 0.15, 7).scale(1, 1, 0.8).translate(0, 0.045, 0), new THREE.BoxGeometry(0.030, 0.030, 0.085).translate(0, -0.020, -0.062)].map(g => g.index ? g.toNonIndexed() : g));
+export const napkinShape = () => { const p = [], T = [0, 0.125, 0], q = []; for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 4, c = i % 2 === 0; q.push([cos(a) * (c ? 0.225 : 0.165), c ? -0.055 : 0.015, sin(a) * (c ? 0.225 : 0.165)]); } for (let i = 0; i < 8; i++) { const a = q[i], b = q[(i + 1) % 8], m = v => [v[0] * 0.55, 0.095 + v[1] * 0.2, v[2] * 0.55]; p.push(...T, ...m(b), ...m(a), ...m(a), ...m(b), ...b, ...m(a), ...b, ...a); } const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
+export const maskShape = () => { const p = [], n = 6, top = [], low = []; for (let i = 0; i <= n; i++) { const a = -1.35 + 2.7 * i / n; top.push([sin(a) * 0.180, 0.012, cos(a) * 0.182]); low.push([sin(a) * 0.150, -0.075 - 0.095 * cos(a), cos(a) * 0.175 + 0.012]); } for (let i = 0; i < n; i++) p.push(...top[i], ...low[i], ...low[i + 1], ...top[i], ...low[i + 1], ...top[i + 1]); const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
+export const PINK = "#e5667f", SILVER = "#cfd6da", CRUST = "#d8954a", RED = "#c8303f";
+
+const GL = `
+attribute vec2 stuff;attribute vec4 iM,iA,iB,iC,iD,iE,iF,iP;
+vec3 dCol(float c){vec3 v=vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.))/255.;return v*v*(v*.3+.7);}
+vec3 dDir(vec2 a){return vec3(cos(a.x)*sin(a.y),sin(a.x),cos(a.x)*cos(a.y));}
+mat3 dFr(vec3 y){vec3 x=normalize(cross(y,abs(y.z)>.92?vec3(0.,1.,0.):vec3(0.,0.,1.)));return mat3(x,y,cross(x,y));}
+void dR(inout vec2 p,float a){float c=cos(a),s=sin(a);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
+void dHead(inout vec3 p,inout vec3 n){vec3 o=vec3(0.,1.12,0.);p-=o;dR(p.xy,iC.z);dR(n.xy,iC.z);vec2 q=p.yz,m=n.yz;dR(q,iC.x);dR(m,iC.x);p.yz=q;n.yz=m;q=p.zx;m=n.zx;dR(q,iC.y);dR(m,iC.y);p.zx=q;n.zx=m;p+=o;}
+void dArm(float sd,vec3 H,out vec3 S,out vec3 E,out vec3 W){S=vec3(sd*.165,1.01,0.);vec3 d=H-S;float l=clamp(length(d),.06,.58);d=normalize(d);W=S+d*l;vec3 o=normalize(vec3(sd*.9,-1.,-.45));o=normalize(o-d*dot(o,d));E=S+d*l*.5+o*sqrt(max(0.,.0845-l*l*.25));}
+void dSeg(inout vec3 p,inout vec3 n,vec3 a,vec3 b){mat3 m=dFr(normalize(b-a));p=mix(a,b,p.y)+m*vec3(p.x,0.,p.z);n=m*n;}
+void dMove(inout vec3 p,inout vec3 n){
+int j=int(stuff.x+.5);bool gone=iD.w<-.82;
+#ifdef THING
+float c=stuff.y;if(j==1){if(c<2.5){float k=iF.w;k=c<1.5?(k<=1.?k:max(0.,1.-(k-1.)*3.)):max(0.,k-1.);if(k<.02)gone=true;vec3 o=vec3(0.,1.30,.01);p*=k;p=o+(c<1.5?vec3(0.,.120-.10*(1.-k),-.01):vec3(0.,-.03,0.))+p;}
+ else{float f=c<4.5?step(.5,mod(iF.y,2.)):step(1.5,iF.y);if(f<.5)gone=true;}dHead(p,n);}
+else if(j==11){if(abs(iA.w-7.)>.4)gone=true;p+=iE.xyz;}
+else{float w=j==4?iA.w:iB.w;if(abs(w-c)>.4)gone=true;vec3 S,E,W;dArm(j==4?-1.:1.,j==4?iA.xyz:iB.xyz,S,E,W);mat3 m=dFr(dDir(j==4?iE.xy:iE.zw));p=W+m*p;n=m*n;}
+#else
+if(j==1||j==9||j==10){vec3 o=vec3(0.,1.228,.14);if(j==9){p-=o;p.y*=.30+2.2*iC.w;p.x*=1.-.25*iC.w;p.y-=.012*iC.w;p+=o;}if(j==10)p.y=1.308+(p.y-1.308)*(1.-.9*iF.z);dHead(p,n);}
+else if(j>=2&&j<=7){vec3 S,E,W;bool r=j<5;dArm(r?-1.:1.,r?iA.xyz:iB.xyz,S,E,W);int k=r?j:j-3;if(k==2)dSeg(p,n,S,E);else if(k==3)dSeg(p,n,E,W);else p+=W;}
+#endif
+if(j==8){float v=p.y/.5,s=smoothstep(.12,.42,iD.w),fy=smoothstep(.50,.75,iD.w)*.46;vec3 a=vec3(p.x,v>.5?.46+(p.z*.55):v*.92,v>.5?(1.-v)*.76+.0:.38+p.z*.55),b=vec3(p.x,mix(fy,.52+iD.w,v),p.z);a.y-=min(0.,iD.w)*-1.;p=mix(a,b,s);p.z+=iF.x;}
+else{float a=iD.z;vec2 q=p.zx,m=n.zx;dR(q,a);dR(m,a);p.zx=q;n.zx=m;vec3 o=vec3(0.,.52,0.);p-=o;q=p.yz;m=n.yz;dR(q,iD.x);dR(m,iD.x);p.yz=q;n.yz=m;dR(p.xy,iD.y);dR(n.xy,iD.y);p+=o;p.y+=iD.w;p.z+=iF.x;}
+p*=iM.w;vec2 q=p.zx,m=n.zx;dR(q,iM.z);dR(m,iM.z);p.zx=q;n.zx=m;p.xz+=iM.xy;p.y+=iP.w;if(gone)p=vec3(0.,-50.,0.);}
+`;
+function material(thing) {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: thing ? THREE.DoubleSide : THREE.FrontSide }); m.name = thing ? "DinnerThings" : "Diners"; if (thing) m.defines = { THING: 1 };
+    m.onBeforeCompile = s => { s.vertexShader = GL + s.vertexShader.replace("#include <color_vertex>", thing ? "vColor=color;" : "{float k=stuff.y;vColor=k<.5?color:k<1.5?dCol(iP.x):k<2.5?dCol(iP.y):k<3.5?dCol(iP.z):vec3(.85,.62,.22);}").replace("#include <beginnormal_vertex>", "vec3 objectNormal=normal;vec3 dP=position;dMove(dP,objectNormal);").replace("#include <begin_vertex>", "vec3 transformed=dP;"); };
+    m.customProgramCacheKey = () => "diners" + !!thing; return m;
+}
+const HAIR = ["#2a1c18", "#4a3022", "#7a4a26", "#b07a3c", "#8f8a86", "#d8d3ca", "#1d1718", "#93401f"], SKIN = ["#f6d0ae", "#eebf96", "#dba67c", "#c18a60", "#96603f", "#f3c7a2"], GOWN = ["#2e7f8f", "#8d2f57", "#e0a23a", "#4b7a4e", "#c4512f", "#6a4f9c", "#33579b", "#d77f8e", "#f0d9b0"], SUIT = ["#262a3a", "#2f2530", "#3a2f2a", "#24333a", "#4a2a34"];
+const hash = (i, k = 0) => { const s = sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }, num = c => new THREE.Color(c).getHex(), KEYS = ["iM", "iA", "iB", "iC", "iD", "iE", "iF", "iP"];
+
+export class Diners {
+    constructor({ seats, low = false, own = x => x }) {
+        this.seats = seats; const n = this.n = seats.length, g = this.group = new THREE.Group(), mat = own(material(false)), things = own(material(true)); g.name = "Diners";
+        // everybody belongs to one of eight lists: how they're dressed, and whether they sit close by
+        const lists = Array.from({ length: 8 }, () => []); seats.forEach((s, i) => { s.look = s.look ?? Math.floor(hash(i, 3) * 4); lists[s.look + (s.near && !low || s.near === 2 ? 0 : 4)].push(i); }); this.at = new Array(n); this.parts = [];
+        const mesh = (geo, m, L, src) => { const G = own(new THREE.InstancedBufferGeometry()); for (const k in geo.attributes) G.setAttribute(k, geo.attributes[k]); G.instanceCount = L; const A = src || Object.fromEntries(KEYS.map(k => [k, new THREE.InstancedBufferAttribute(new Float32Array(L * 4), 4).setUsage(k === "iM" || k === "iP" ? THREE.StaticDrawUsage : THREE.DynamicDrawUsage)])); for (const k of KEYS) G.setAttribute(k, A[k]); const M = new THREE.Mesh(G, m); M.frustumCulled = false; g.add(M); return { A, M }; };
+        lists.forEach((L, k) => { if (!L.length) return; const p = mesh(own(figure(k % 4, k < 4)), mat, L.length); p.M.name = "Diners" + k; p.n = L.length; this.parts.push(p); L.forEach((i, q) => { this.at[i] = [p, q]; this.fixed(i); }); });
+        // what they've got in their hands: one list of all of them, the same numbers once more
+        const T = this.T = {}, ng = q => (q.index ? q.toNonIndexed() : q), J = c => [[4, c], [7, c]], lay = (name, l) => { const p = mesh(own(mergeGeometries(l, false)), things, n, this.all); if (!this.all) this.all = p.A; p.M.name = "Dinner_" + name; T[name] = p.M; };
+        // (flat ones, seen from both sides: two hundred of them. What isn't in anybody's hand isn't drawn at all: done(used))
+        const quad = (w, y0, y1, x = 0) => new THREE.PlaneGeometry(w, y1 - y0).translate(x, (y0 + y1) / 2, 0).toNonIndexed(), F = mergeGeometries([quad(0.022, -0.055, 0.095), quad(0.066, 0.090, 0.118), quad(0.016, 0.115, 0.180, -0.025), quad(0.016, 0.115, 0.180), quad(0.016, 0.115, 0.180, 0.025)]), S = mergeGeometries([quad(0.020, -0.055, 0.095), new THREE.CircleGeometry(0.040, 6).scale(1, 1.25, 1).translate(0, 0.132, 0).toNonIndexed()]), B = ng(new THREE.SphereGeometry(0.070, 6, 4).scale(0.85, 1.35, 0.8)), H = mergeGeometries([ng(new THREE.SphereGeometry(0.066, 6, 4).scale(0.86, 1.25, 0.75).translate(0, 0.155, 0.006)), ng(new THREE.CylinderGeometry(0.038, 0.046, 0.15, 5, 1, true).translate(0, 0.045, 0)), ng(new THREE.BoxGeometry(0.030, 0.030, 0.085).translate(0, -0.020, -0.062))]);
+        lay("napkin", [part(napkinShape(), 1, 1, PINK), part(maskShape(), 1, 2, PINK)]); lay("silver", [...inHand(F, [...J(fork), ...J(both)], SILVER), ...inHand(S, [...J(spoon), [4, egg]], SILVER), part(F.clone().scale(1, 1.15, 1).rotateY(PI / 2).rotateX(-1.25).translate(-0.178, 1.335, 0.02), 1, 4, SILVER), part(S.clone().rotateZ(PI).translate(0, 1.375, 0.200), 1, 5, SILVER)]);
+        lay("phones", inHand(B, J(roll), CRUST)); lay("dance", [4, 7].map(j => part(B.clone().translate(0, 0.17, 0), j, both, CRUST))); lay("egg", [part(B.clone().rotateX(PI / 2).translate(0, 0.128, -0.055), 4, egg, CRUST)]); lay("air", [part(B.clone(), 11, air, CRUST)]); lay("shoeR", inHand(H, [[4, shoe]], RED)); lay("shoeL", inHand(H, [[7, shoe]], RED)); for (const q of [F, S, B, H]) q.dispose(); seats.forEach((s, i) => this.copies(i, true));
+    }
+    fixed(i) { const s = this.seats[i], [p, q] = this.at[i], k = 0.95 + 0.10 * hash(i, 9); s.k = s.k || k; p.A.iM.setXYZW(q, s.x, s.z, s.ry, s.k); p.A.iP.setXYZW(q, num(s.look > 1 ? GOWN[Math.floor(hash(i, 5) * GOWN.length)] : SUIT[Math.floor(hash(i, 5) * SUIT.length)]), num(HAIR[Math.floor(hash(i, 6) * HAIR.length)]), num(SKIN[Math.floor(hash(i, 7) * SKIN.length)]), s.y || 0); }
+    /** P: what pose() gives, and { raise, fwd, nap: 0 … 1 on the head … 2 before the face, ear, nose } */
+    set(i, P) {
+        const [{ A }, q] = this.at[i], R = P.R, L = P.L; A.iA.setXYZW(q, R[0], R[1], R[2], R[3]); A.iB.setXYZW(q, L[0], L[1], L[2], L[3]); A.iC.setXYZW(q, P.h[0], P.h[1], P.h[2], P.g); A.iD.setXYZW(q, P.s[0], P.s[1], P.s[2], P.raise); if (P.a) A.iE.setXYZW(q, P.a[0], P.a[1], P.a[2], 0); else A.iE.setXYZW(q, R[4][0], R[4][1], L[4][0], L[4][1]); A.iF.setXYZW(q, P.fwd, (P.ear ? 1 : 0) + (P.nose ? 2 : 0), P.e, P.nap); this.copies(i);
+    }
+    copies(i, fixed) { const [{ A }, q] = this.at[i]; for (const k of KEYS) if (fixed || k !== "iM" && k !== "iP") { const a = A[k].array, b = this.all[k].array; for (let j = 0; j < 4; j++) b[i * 4 + j] = a[q * 4 + j]; } if (fixed) this.all.iM.needsUpdate = this.all.iP.needsUpdate = true; }
+    done(used = {}) { for (const k of KEYS) { if (k === "iM" || k === "iP") continue; for (const p of this.parts) p.A[k].needsUpdate = true; this.all[k].needsUpdate = true; } for (const k in this.T) this.T[k].visible = !!used[k]; }
+}
