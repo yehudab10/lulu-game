@@ -16,7 +16,7 @@ def h01(i, k=0): x = math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - ma
 
 # what a thing is made of (features/fivemin/acting.js paints it): the second number of each vertex' uv; the first runs along the hair
 PLAIN, HAIR, WOOL, FLOWERS, FLUFF, GOLD, GLOSS, EYE, SHINE, FOIL, SKINNY = range(11)
-ROBE, CLOTH, STRIPES, CHECKS, CLOTH2, NEWS = 12, 13, 14, 15, 16, 17          # (drawn in a grey of .62, the game gives them their colour: terry cloth `a`, cloth `a`, stripes of `c` on `b`, a tablecloth `a` on `b`, cloth `d`)
+ROBE, CLOTH, PRINT, CHECKS, CLOTH2, NEWS = 12, 13, 14, 15, 16, 17          # (drawn in a grey of .62, the game gives them their colour: terry cloth `a`, cloth `a`, PRINT: dots, a check or small flowers of `c` on `b`, never stripes, a tablecloth `a` on `b`, cloth `d`)
 
 # ───────────── the skeleton ─────────────
 def skeleton(j, more=()):
