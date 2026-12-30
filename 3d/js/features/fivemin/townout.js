@@ -48,7 +48,7 @@ export function make(W) {
     ctx.world.clouds.traverse(o => { if (o.isMesh) T.cloud.add(o.material); }); ctx.scene.traverse(o => { if (o.isMesh && o.name === "atmosClouds") T.cloud.add(o.material); });
     town.coinMesh.visible = false; for (const c of town.coins) c.taken = true; quiet(); window_(); T.warm = warm(town); T.dots = dots(town); spring(town); dark.dullGreens(town.root, ctx.world.ground); ctx.scene.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.uMoon) T.moon = u.uMoon; }); T.glow = horizon(); WN.power = p => dark.power(p.x, p.z) > 0.12 + 0.76 * p.seed;
     T.flip = flip; T.skyT = 0; e8.begin(T); if (e8.been()) { T.phase = "dark"; T.k = 0.3; T.dead.fill(1); F.pow.fill(0); }      // (she comes back in the middle: it's dark already)
-    if (ctx.foot) ctx.foot.stay = true; const lf = dark.local(T.face.x, T.face.z); T.home2 = new Homeward(spot.street, lf.z + 1);
+    if (ctx.foot) ctx.foot.stay = true; const lf = dark.local(T.face.x, T.face.z); T.home2 = new Homeward(spot.street, lf.z + 1, n => n.x > OUT.box[0] && n.x < OUT.box[2] && n.z > OUT.box[1] && n.z < OUT.box[3]);
     return { T, tick, controls, dispose };
 }
 /** What falls out of the houses' windows onto the wet pavement and the street: it goes with them. One draw for the whole town. */
@@ -126,7 +126,7 @@ function controls(ctl, dt) {
     if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { T.idle = 0; if (T.self) { T.self = false; T.home2.off(); } } else if ((T.idle += dt) > OUT.idle) T.self = true;
     if (T.self && !T.stop) return T.home2.drive(ctl, dt);
     ctl.boost = false; const c = ctx.car, p = dark.local(c.pos.x, c.pos.z), B = OUT.box, f = dark.local(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h)), out = p.x < B[0] ? f.x < p.x : p.x > B[2] ? f.x > p.x : p.z < B[1] ? f.z < p.z : p.z > B[3] ? f.z > p.z : false;
-    if (out) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } if (c.speed > OUT.top) ctl.throttle = 0;      // (two in the morning, wet, and somebody beside her who says when to brake)
+    if (out) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop) T.home2.steer(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
     if (T.stop) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
 }
 /** She has stopped outside: the picture comes round until the two of them sit in front of the window. */

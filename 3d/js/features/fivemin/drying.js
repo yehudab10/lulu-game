@@ -7,7 +7,8 @@ import * as A from "../../audio.js";
 import * as old from "./oldstreet.js";
 import * as talk from "./talk.js";
 import * as puddle from "./puddle.js";
-import { Homeward, route } from "./homeward.js";
+import { Homeward } from "./homeward.js";
+import { inTheWay } from "./drrail.js";
 import { hideTagged } from "../town/kit.js";
 import { street, streetPoint, streetCoords, toLocal, toWorld, PL } from "../town/plan.js";
 import { cloneWithColors, models } from "../../models.js";
@@ -51,7 +52,7 @@ const me = () => { const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, {}), n = toL
 function road(p = me()) { let best = null, bs = 5.5; const c = {}; for (const st of PL.STREETS) { streetCoords(st, p.x, p.z, c); const f = p.fx * st.ux + p.fz * st.uz, w = Math.abs(c.d); if (w < bs && Math.abs(f) > 0.9 && c.along > st.a0 && c.along < st.a1) { bs = w; best = { st, along: c.along, d: c.d, dir: Math.sign(f), left: f > 0 ? st.a1 - c.along : c.along - st.a0 }; } } return best; }
 /** She says where to turn, once a corner, in time. */
 function directions(p) {
-    if ((D.dirT = (D.dirT || 0) - 1) > 0) return; D.dirT = 12; if (D.wait || D.vanOn || D.near || D.t < (D.quiet || 0)) return; const to = aim(), W = route(p.x, p.z, p.fx, p.fz, to.street, to.along); if (W.length < 3) return; let i = 1; while (i < W.length - 1) { const a = W[i - 1], b = W[i], c = W[i + 1], ux = b.x - a.x, uz = b.z - a.z, vx = c.x - b.x, vz = c.z - b.z, L = Math.hypot(ux, uz) * Math.hypot(vx, vz) || 1, x = (ux * vz - uz * vx) / L; if (Math.abs(x) > 0.5) { const far = Math.hypot(b.x - p.x, b.z - p.z), key = Math.round(b.x / 20) + ":" + Math.round(b.z / 20); if (far < 46 && far > 9 && D.turned !== key && talk.idle()) { D.turned = key; D.turn = { x: b.x, z: b.z, right: x > 0 }; talk.say(x > 0 ? "goright" : "goleft"); } return; } i++; }
+    if ((D.dirT = (D.dirT || 0) - 1) > 0) return; D.dirT = 12; if (D.wait || D.vanOn || D.near || D.t < (D.quiet || 0)) return; const n = D.home.next(); if (!n || n.far > 36 || n.far < 2) return; const key = Math.round(n.x / 20) + ":" + Math.round(n.z / 20); if (D.turned === key || !talk.idle()) return; D.turned = key; D.turn = { x: n.x, z: n.z, right: n.right }; talk.say(n.right ? "goright" : "goleft");      // (the way the car keeps to if she lets it: what Mirel says and what the wheel does are the same)
 }
 
 // ── the horn ──
@@ -102,7 +103,7 @@ export function controls(ctl, dt) {
     // the kerb in front of the door: the last metres go by themselves, over to the right, and the brake
     if (D.stopped) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; ctl.steer = 0; return; }
     if (D.near && D.left < 24 && D.left > -26) { const p = me(), r = road(p); if (r) { const d = r.d * r.dir, a = Math.asin(cl((-r.st.uz * r.dir) * p.fx + (r.st.ux * r.dir) * p.fz, -1, 1)), want = lerp(3.7, 1.6, cl((D.left - 5) / 13)), top = cl(D.left * 0.42, 0, 6); Object.assign(ctl, { steer: cl(((want - d) * 0.16 - a) * 2.4, -1, 1), throttle: c.speed < top ? 0.35 : 0, brake: D.left < 1 ? 1 : c.speed > top + 0.4 ? 0.45 : 0, hold: D.left < 1, fine: false, analog: true, boost: false, handbrake: false }); return; } }
-    if (D.self) { D.home.drive(ctl, dt, slow || WAY.self); if (D.van && D.van.v < 1 && Math.hypot(D.van.wx - c.pos.x, D.van.wz - c.pos.z) < 20) { ctl.throttle = 0; ctl.brake = 0.8; } return; } const top = slow ? slow + 2 : WAY.top; if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.3); } ctl.boost = false;
+    if (D.self) { D.home.drive(ctl, dt, slow || WAY.self); if (D.van && D.van.v < 1 && Math.hypot(D.van.wx - c.pos.x, D.van.wz - c.pos.z) < 20) { ctl.throttle = 0; ctl.brake = 0.8; } else inTheWay(D, ctl, dt); return; } const top = slow ? slow + 2 : WAY.top; if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.3); } ctl.boost = false; D.home.steer(ctl, dt);
 }
 /** The picture turns a little toward what they're looking at; she goes on driving. */
 function pre(cam) {

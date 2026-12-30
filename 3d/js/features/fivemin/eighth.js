@@ -69,7 +69,7 @@ function rolling(ctl, dt) {
 export function controls(ctl, dt) {
     if (!E) return false; const c = ctx.car; if (E.phase === "in") { rolling(ctl, dt); return true; } if (E.phase !== "drive") { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); c.vx = c.vz = 0; return true; }
     if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { E.idle = 0; if (E.self && E.cuts < 3) { E.self = false; E.home.off(); } } else if ((E.idle += dt) > E8.idle) E.self = true; if (E.self) { E.home.drive(ctl, dt, E8.self); return true; }
-    ctl.boost = false; if (c.speed > E8.top) { ctl.throttle = 0; if (c.speed > E8.top + 1) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
+    ctl.boost = false; E.home.steer(ctl, dt); if (c.speed > E8.top) { ctl.throttle = 0; if (c.speed > E8.top + 1) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
 }
 
 // ── the two of them, on foot ──

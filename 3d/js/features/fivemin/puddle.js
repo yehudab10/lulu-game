@@ -108,7 +108,7 @@ export function make(W, from = "") {
     const M = lay(), w = water(M), sh = sheets(), wave = sheets({ COLS: 40, ROWS: 9, LIFE: 3.4, G: 3.6, whole: 2.2 }), here = new THREE.Group(), o = old.build(ROWS_, { movers: ["BAKERY", "LAUNDRY"], poles: POLES, cars: CARS, wire: [WET.from, WET.to], ladder: "HATS", lines: LINES, gaps: [-160, -80, 6] }); here.name = "smPuddle"; here.matrixAutoUpdate = false; here.add(w.mesh, sh.mesh, wave.mesh); ctx.scene.add(here); wave.mesh.name = "smWave";
     const under = new THREE.Scene(); under.matrixWorldAutoUpdate = true; const frame = new THREE.Group(); frame.add(o.root); under.add(frame);
     const low = ctx.gfx && ctx.gfx.tier === "low", rt = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true, stencilBuffer: false, samples: low ? 0 : 4 });
-    T = { W, S, town, M, w, sh, wave, here, o, under, frame, low, rt: [rt(), rt()], t: 0, ring: 0, ringT: 0, lulu: P.driver(), drops: 0, col: 0, cost: { draws: 0, tris: 0, second: 0 }, move: null, size: new THREE.Vector2(), ears: ears("puddle"), w_: { x: 0, z: 0, fx: 1, fz: 0, a: 0 }, P0: { x: 0, z: 0 }, u: { x: 1, z: 0 }, k: 1, idle: 0, self: false, still: 0, tram: null, sunny: 0, home2: new Homeward(WET.street, 60), dry: null, bus: null,
+    T = { W, S, town, M, w, sh, wave, here, o, under, frame, low, rt: [rt(), rt()], t: 0, ring: 0, ringT: 0, lulu: P.driver(), drops: 0, col: 0, cost: { draws: 0, tris: 0, second: 0 }, move: null, size: new THREE.Vector2(), ears: ears("puddle"), w_: { x: 0, z: 0, fx: 1, fz: 0, a: 0 }, P0: { x: 0, z: 0 }, u: { x: 1, z: 0 }, k: 1, idle: 0, self: false, still: 0, tram: null, sunny: 0, home2: new Homeward(WET.street, 60), ahead: new Homeward(WET.street, WET.to - 8), dry: null, bus: null,
         rows: ROWS_.filter(r => r.side > 0).map(r => [r.at, r.at + r.shops.reduce((q, [, n]) => q + n, 0)]), at, along, narrow: () => (tall() ? -1.5 : 0),
         wide(v) { o.wide.set(v, v > 0 ? 0.5 : tall() ? 0.9 : 0.35); this.wv = v; for (const k of ["BAKERY", "LAUNDRY"]) { const m = o.movers[k]; m.position.z = Math.sign(m.position.z) * o.front; } } };
     frameOn(street(WET.street), 1, null); at(); T.wide(T.narrow()); T.gone = kerb(town, st); if (ctx.foot) ctx.foot.stay = true; side.make(T); if (from === "old") side.enter(); if (from === "dry") { carry(street(dry.WAY.street), 1, dry.WAY.at); dry.begin(T); } return { T, tick, controls, dispose };
@@ -172,7 +172,8 @@ function moving(dt) {
 function controls(ctl, dt) {
     if (!T) return; const O = side.now(); if (O.go || O.side !== "today") return side.controls(ctl, dt); if (T.dry) return dry.controls(ctl, dt);
     if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { if (T.self) T.home2.off(); T.self = false; } if (T.self) { if (T.home2.there) { T.home2 = new Homeward(WET.street, T.home2.along > 0 ? -200 : 60); } return T.home2.drive(ctl, dt, 7.5); }
-    const x = T.w_.x, top = T.move || x > -78 && x < -40 || T.wave.mesh.visible ? 6.5 : WET.top; if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false;
+    const x = T.w_.x, top = T.move || x > -78 && x < -40 || T.wave.mesh.visible ? 6.5 : T.tram || T.tramGone ? 8 : WET.top;      // (from the bell on slowly: something goes by under her, and it wants to be seen)
+     if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false; T.ahead.steer(ctl, dt);
 }
 
 // ── the two pictures ──

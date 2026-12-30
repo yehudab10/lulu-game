@@ -176,6 +176,9 @@ function controls(ctl, dt) {
     if (T.self) { if (!bend && (Math.abs(p.z + 55) > 5 || Math.cos(p.h + Math.PI / 2) < 0.2)) return T.home.drive(ctl, dt, 7); follow(ctl, p, Math.min(top, 7.6)); if (T.near && p.z > g - 2) begin(); return; }      // (nobody's hands: it drives there, and it parks)
     // round the corner and between the two rows the street does most of it: she gives the gas, and leans a little
     if (bend || row) { T.lean = lerp(T.lean || 0, ctl.steer, tau(dt, 4)); follow(ctl, p, null, -T.lean * 0.32 * (row ? 1 : 0)); if (ctl.brake > 0 && c.vF < 0.4) { ctl.brake = 1; ctl.hold = true; } }
+    // (on the avenue: the wheel at rest follows it too. Off it: the way back there)
+    else if (Math.abs(p.z + 55) > 5 || Math.cos(p.h + Math.PI / 2) < 0.2) T.home.steer(ctl, dt);
+    else { T.rest = Math.abs(ctl.steer) > 0.1 ? 0 : (T.rest || 0) + dt; if (T.rest > 0.3 && c.vF > 0.2) { follow(ctl, p, null); ctl.steer *= cl((T.rest - 0.3) / 0.7); } }
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
     // off the avenue there's nothing today: she's held back softly, and turns round
     const n = toLocal(c.pos.x + Math.sin(c.h) * Math.sign(c.vF || 1), c.pos.z + Math.cos(c.h) * Math.sign(c.vF || 1), _n), out = !bend && !row && (p.x > -14 ? n.x > p.x : p.z > -34 ? n.z > p.z : p.z < -76 ? n.z < p.z : false); if (out) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; }
