@@ -473,7 +473,7 @@ export function lobby() {
         step(k = 1) { M.play("lobby-step", { vol: mix(0.5, 1, k) * rnd(0.85, 1), rate: rnd(0.97, 1.04) }); }, glass(open = true) { M.play("glass-door", { take: open ? 1 : 2 }); },
         ticket() { M.play("ticket"); }, ding(big) { M.play(big ? "big-ding" : "ding"); },
         /** The white one. It goes D, F sharp, A, F sharp. */
-        snip(pan = -0.3) { M.play("snip", { take: 1 + snips++ % 4, pan }); },
+        snip(pan = -0.3) { M.play("snip", { take: 1 + snips++ % 4, pan, vol: 0.62 }); /* (a dozen in a row, and still the bang is the loudest thing) */ },
         clock(there, pan = 0) { M.play("clock-hands", { take: there ? 1 : 2, pan }); }, shutter(up, pan = 0.35) { M.play("shutter-pull", { take: up ? 1 : 2, pan }); },
         /** The red one: twelve teeth in two seconds, until somebody says stop. */
         paper(on = true) { if (on === paper) return; paper = on; if (on) { M.play("paper-on"); M.to("paper", 1, { tc: 0.02, late: 0.16 }); } else { M.to("paper", 0, { tc: 0.02 }); M.play("paper-off"); } },
