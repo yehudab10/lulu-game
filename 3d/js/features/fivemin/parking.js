@@ -15,6 +15,7 @@ import * as FOLK from "./people.js";
 import { cue, promptAt } from "./night.js";
 import { ears, fetchHome } from "./ears.js";
 import { Homeward } from "./homeward.js";
+import * as thumbs from "./thumbs.js";
 import { hideTagged } from "../town/kit.js";
 import { nearCarsMesh, setShapeAt, nearCarObject, dropCarObject, SHAPES } from "../town/carshape.js";
 import { street, streetPoint, toLocal, wx, wz, wH, lH } from "../town/plan.js";
@@ -105,6 +106,7 @@ export const gz = () => PK.g + T.at_ * PK.loop, onRow = p => Math.abs(p.x - PK.l
 const cz = () => PK.car + T.at_ * PK.loop;
 function tick(dt) {
     T.t += dt; const c = ctx.car, p = at(), t = T.t; quiet(); near.visible = hero.visible = true; if (T.guest) return void T.guest.tick(dt, T);
+    if (T.park) { thumbs.pedals(false); thumbs.stick("off"); }      // (it swings itself in, and stands: nothing under her thumbs does anything now)
     around(p); if (!T.park && onRow(p)) {
         if (T.passes >= 3 && !T.told && p.z > gz() - PK.sees + 8 && !talk.speaking()) { T.told = true; talk.say("passedagain"); }
     }
@@ -176,6 +178,9 @@ function controls(ctl, dt) {
     if (T.self) { if (!bend && (Math.abs(p.z + 55) > 5 || Math.cos(p.h + Math.PI / 2) < 0.2)) return T.home.drive(ctl, dt, 7); follow(ctl, p, Math.min(top, 7.6)); if (T.near && p.z > g - 2) begin(); return; }      // (nobody's hands: it drives there, and it parks)
     // round the corner and between the two rows the street does most of it: she gives the gas, and leans a little
     if (bend || row) { T.lean = lerp(T.lean || 0, ctl.steer, tau(dt, 4)); follow(ctl, p, null, -T.lean * 0.32 * (row ? 1 : 0)); if (ctl.brake > 0 && c.vF < 0.4) { ctl.brake = 1; ctl.hold = true; } }
+    // (on the avenue: the wheel at rest follows it too. Off it: the way back there)
+    else if (Math.abs(p.z + 55) > 5 || Math.cos(p.h + Math.PI / 2) < 0.2) T.home.steer(ctl, dt);
+    else { T.rest = Math.abs(ctl.steer) > 0.1 ? 0 : (T.rest || 0) + dt; if (T.rest > 0.3 && c.vF > 0.2) { follow(ctl, p, null); ctl.steer *= cl((T.rest - 0.3) / 0.7); } }
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
     // off the avenue there's nothing today: she's held back softly, and turns round
     const n = toLocal(c.pos.x + Math.sin(c.h) * Math.sign(c.vF || 1), c.pos.z + Math.cos(c.h) * Math.sign(c.vF || 1), _n), out = !bend && !row && (p.x > -14 ? n.x > p.x : p.z > -34 ? n.z > p.z : p.z < -76 ? n.z < p.z : false); if (out) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; }
