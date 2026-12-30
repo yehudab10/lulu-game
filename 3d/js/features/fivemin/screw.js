@@ -9,15 +9,15 @@
 import * as THREE from "three";
 import * as P from "./props.js";
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), TIP = 0.082;
-/** Her body at rest (3d/blender/fivemin/bubbe.py): where the lobe is, how near to it everything is that belongs to the old earring. */
-const LOBE = [0.2045, 1.108, 0.044], OLD = { at: [0.204, 1.087, 0.046], r: 0.040, x: 0.196 };
+/** Her body at rest (3d/blender/fivemin/bubbe.py): where the lobe is, the middle of the old earring, and how far no piece of it is from there. */
+const LOBE = [0.2045, 1.108, 0.044], OLD = { at: [0.204, 1.087, 0.046], r: 0.068 };
 /** Lulu, in her own metres, sitting. screw: two fingers at the screw, the other hand on Bubbe's shoulder · palm: open in her lap, something very small in it · hold: held out */
 export function poses(L) {
     const Q = L.def.poses, S0 = Q.sit; if (Q.screw) return; const aim = (S, s, T, f) => { const a = S[s]; for (let i = 0; i < 3; i++) a.h[i] = T.getComponent(i) - f[i] * TIP; a.f = f; };
-    Q.screw = { ...S0, stiff: true, turn: [0.10, 0, 0], spine: [0.13, 0, 0], chest: [0.12, 0, 0], neck: [0.02, 0, 0], head: [0.02, 0, 0.05], R: { h: [-0.05, 1.0, 0.45], e: [-1, -0.8, -0.2], f: [0.05, 0.22, 0.97], p: [0.55, -0.75, 0.1], g: 0.50, ix: 0.36, th: 1.0 }, L: { h: [0.05, 0.90, 0.42], e: [1, -0.6, -0.2], f: [-0.35, 0.05, 0.93], p: [0, -1, 0.05], g: 0.10 },
+    Q.screw = { ...S0, stiff: true, turn: [0.10, 0, 0], spine: [0.16, 0, 0], chest: [0.14, 0.06, 0], neck: [0, 0, 0], head: [-0.06, 0, 0.05], R: { h: [-0.05, 1.0, 0.45], e: [-1, -0.8, -0.2], f: [0.05, 0.22, 0.97], p: [0.55, -0.75, 0.1], g: 0.50, ix: 0.36, th: 1.0 }, L: { h: [0.05, 0.90, 0.42], e: [1, -0.6, -0.2], f: [-0.35, 0.05, 0.93], p: [0, -1, 0.05], g: 0.10 },
         live(S, t, p) { const z = p.fine; if (!z) return; const f = new V(0.10, 0.26, 0.96).normalize().toArray(); aim(S, "R", z.R, f); const c = Math.cos(z.roll), s = Math.sin(z.roll); S.R.p = [0.80 * c + 0.45 * s, -0.45 * c + 0.80 * s, 0.03]; S.L.h = z.L.toArray(); S.head[0] += 0.05 * z.busy; S.head[2] += 0.03 * z.busy; } };
-    Q.palm = { ...S0, spine: [0.08, 0, 0], chest: [0.08, 0, 0], head: [0.10, 0, 0.03], R: { h: [-0.055, 0.905, 0.300], e: [-1, -0.6, -0.4], f: [0.42, 0.10, 0.90], p: [0.05, 0.98, -0.10], g: 0.10, th: 0.15 }, live(S, t, p) { S.R.g = 0.10 + 0.50 * (p.close || 0); S.R.th = 0.15 + 0.6 * (p.close || 0); } };
-    Q.holdout2 = { ...S0, spine: [0.12, 0.06, 0], chest: [0.12, 0.10, 0], head: [-0.02, 0, 0.05], R: { h: [-0.040, 1.040, 0.430], e: [-1, -0.8, -0.2], f: [0.16, 0.12, 0.98], p: [0.05, 0.98, -0.12], g: 0.14, th: 0.2 } };
+    Q.palm = { ...S0, spine: [0.08, 0, 0], chest: [0.08, 0, 0], head: [0.10, 0, 0.03], R: { h: [0.010, 0.690, 0.290], e: [-1, -0.6, -0.4], f: [0.60, 0.10, 0.78], p: [0.05, 0.98, -0.10], g: 0.10, th: 0.15 }, live(S, t, p) { S.R.g = 0.10 + 0.50 * (p.close || 0); S.R.th = 0.15 + 0.6 * (p.close || 0); } };
+    Q.holdout2 = { ...S0, spine: [0.12, 0.06, 0], chest: [0.12, 0.10, 0], head: [-0.02, 0, 0.05], R: { h: [-0.040, 0.830, 0.400], e: [-1, -0.8, -0.2], f: [0.16, 0.12, 0.98], p: [0.05, 0.98, -0.12], g: 0.14, th: 0.2 } };
     const W = Q.stand; Q.palmUp = { ...W, chest: [0.06, 0.06, 0], head: [0.02, 0, 0.05], R: { h: [-0.090, 1.080, 0.330], e: [-1, -0.8, -0.2], f: [0.15, 0.05, 0.98], p: [0.05, 0.98, -0.05], g: 0.12, th: 0.2 }, live: undefined };
 }
 function make() {
@@ -33,8 +33,10 @@ function make() {
 }
 export function screw(b, l) {
     poses(l); const e = { out: 0, push: 0, tug: 0, hold: 0, at: "ear", close: 0, spot: new V(), obj: new THREE.Group(), R: new V(), L: new V(), roll: 0, busy: 0 }, g = make(); e.obj.add(g); e.obj.name = "HerEarring";
-    // the old one goes: its triangles are a small heap by itself below her ear
-    const wear = b.wear.bind(b), p = b.own.attributes.position, at = new V(...OLD.at), v = new V(), lost = i => v.fromBufferAttribute(p, i).distanceTo(at) < OLD.r && v.x > OLD.x, drop = () => { const ix = b.own.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) if (!(lost(ix[i]) && lost(ix[i + 1]) && lost(ix[i + 2]))) keep.push(ix[i], ix[i + 1], ix[i + 2]); e.lost = (ix.length - keep.length) / 3; b.own.setIndex(keep); }; b.wear = o => { wear(o); drop(); return b; }; drop();
+    // the old one goes: whatever hangs together with what hangs there
+    const wear = b.wear.bind(b), p = b.own.attributes.position, at = new V(...OLD.at), v = new V(), lost = new Set(), key = i => [p.getX(i), p.getY(i), p.getZ(i)].map(q => Math.round(q * 2e4)).join(), gone = () => { const ix = b.own.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) if (!lost.has(key(ix[i]))) keep.push(ix[i], ix[i + 1], ix[i + 2]); e.lost = (ix.length - keep.length) / 3; b.own.setIndex(keep); };
+    { const [s0, c] = b.info.parts.all, ix = b.full.array.subarray(s0, s0 + c), up = new Map(), root = k => { while (up.get(k) !== k) { up.set(k, up.get(up.get(k))); k = up.get(k); } return k; }, near = new Map(); for (let i = 0; i < c; i += 3) { const k = [0, 1, 2].map(j => key(ix[i + j])); for (const q of k) if (!up.has(q)) up.set(q, q); up.set(root(k[1]), root(k[0])); up.set(root(k[2]), root(k[0])); } for (let i = 0; i < c; i++) { const k = root(key(ix[i])), d = v.fromBufferAttribute(p, ix[i]).distanceTo(at); near.set(k, Math.max(near.get(k) || 0, d)); } for (const k of up.keys()) if (near.get(root(k)) < OLD.r) lost.add(k); }
+    b.wear = o => { wear(o); gone(); return b; }; gone();
     const ear = new V(...LOBE).sub(b.at0.head); let sw = 0, vs = 0, gl = 0, t = 0; const w = new V(), q = new THREE.Quaternion(); l.fine = e; b.obj.parent.add(e.obj);
     e.nudge = (k = 1) => { vs += 5.5 * k; if (k > 0.5) gl = 1; };
     /** f: which way a hand's fingers point, p: which way its palm looks (its own metres, from the pose) */
