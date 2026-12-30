@@ -63,7 +63,7 @@ export function mouth() {
     const M = {
         /** play(name, { vol, pan −1…1, rate, hz: nothing above that, late: seconds from now, take, secs: let go after so many }) → { end(seconds) } or null */
         play(name, o = {}) {
-            const n = TAKES[name]; let k = o.take; if (n && !k) { do k = 1 + Math.floor(Math.random() * n); while (n > 1 && k === last[name]); last[name] = k; } const id = n ? `${name}-${k}` : name, b = bufs.get(id), v = o.vol ?? 1; if (!b || v < 0.004 || !open()) return null;
+            const n = TAKES[name]; let k = o.take; if (n && !k) { const L = last[name] ||= []; do k = 1 + Math.floor(Math.random() * n); while (n > 1 && L.includes(k)); L.push(k); if (L.length > n >> 1) L.shift(); } /* none of the last few again: of six voices, not one of the last three */ const id = n ? `${name}-${k}` : name, b = bufs.get(id), v = o.vol ?? 1; if (!b || v < 0.004 || !open()) return null;
             const h = chain(b, o), t = ac.currentTime + (o.late || 0); h.g.gain.value = v; h.s.start(t); if (o.secs) { h.g.gain.setTargetAtTime(0, t + o.secs, 0.022); h.s.stop(t + o.secs + 0.16); } once.add(h); h.s.onended = () => { once.delete(h); (h.p || h.g).disconnect(); }; if (io.log) io.log.push([ac.currentTime, id, v, o.late || 0]);
             return { end(s = 0.15) { try { h.g.gain.setTargetAtTime(0, ac.currentTime, s / 3); h.s.stop(ac.currentTime + s * 2); } catch (e) { /* over already */ } } };
         },
@@ -441,7 +441,7 @@ export function windows() {
         step(hard) { const v = (hard ? 1.5 : 1) * rnd(0.8, 1), k = rnd(0.96, 1.04); M.play("hall-step", { vol: v * mix(1, 0.7, open), rate: k }); if (open > 0.05) M.play("hall-step-far", { vol: v * open, rate: k }); },
         lamp(p) { M.play("window-on", { pan: side(p) }); }, lampoff(p) { M.play("window-off", { pan: side(p) }); if (only) only = 2; },
         /** It says it. In the open hall one hears another one say it too, a good way off. */
-        voice(p = 0, metres = 1.2) { const v = clamp(1.9 / (metres + 0.7), 0.05, 1); M.play("window-voice", { vol: v, pan: side(p), hz: mix(7000, 1300, metres / 25), rate: rnd(0.985, 1.015) }); if (open > 0.3) M.play("window-voice", { vol: 0.13 * open, pan: rnd(-0.8, 0.8), hz: 1300, late: rnd(0.7, 1.2), rate: rnd(0.96, 1.03) }); },
+        voice(p = 0, metres = 1.2) { const v = clamp(1.9 / (metres + 0.7), 0.05, 1); M.play("window-voice", { vol: v, pan: side(p), hz: mix(7000, 1300, metres / 25), rate: rnd(0.985, 1.015), late: rnd(0, 0.35) }); if (open > 0.3) M.play("window-voice", { vol: 0.13 * open, pan: rnd(-0.8, 0.8), hz: 1300, late: rnd(0.7, 1.2), rate: rnd(0.96, 1.03) }); },
         /** one knuckle; and for a moment there's nothing at all */
         knock(p) { M.play("window-knock", { pan: side(p) }); nothing(1.2, 0.25); },
         opens() { M.play("hall-opens"); },
