@@ -91,12 +91,12 @@ const SHOTS = {
     two: null,
     hall: { t: [[-30.4, 1.5, 143.6], [-35.9, 6.4, 159.5], 74], w: [[-27.2, 1.55, 144.4], [-36.9, 4.9, 159.5], 58], to: { t: [[-30.7, 1.6, 144.2], [-35.9, 6.6, 159.5], 73], w: [[-27.6, 1.6, 144.9], [-36.9, 5.0, 159.5], 57] }, sec: 9 },
     window: { t: [[-37.9, 1.62, 154.6], [-36.15, 1.08, 151.9], 50], w: [[-38.3, 1.55, 154.7], [-36.0, 1.05, 151.9], 37] },
-    her: { t: [[-34.9, 1.42, 153.1], [-36.35, 0.98, 151.6], 42], w: [[-34.8, 1.38, 153.2], [-36.3, 0.98, 151.55], 32] },
+    her: { t: [[-34.75, 1.62, 149.75], [-36.25, 1.02, 151.75], 50], w: [[-34.7, 1.50, 149.8], [-36.0, 1.02, 151.8], 38] },          // (from the street, over the empty seat: behind her Lulu, and City Hall)
     rear: { t: [[-39.9, 1.75, 153.6], [-36.9, 0.98, 151.7], 52], w: [[-39.7, 1.6, 153.9], [-36.7, 0.98, 151.7], 38] },
     hand: { t: [[-38.9, 1.45, 153.0], [-37.35, 0.92, 151.95], 42], w: [[-38.9, 1.4, 153.1], [-37.3, 0.92, 151.9], 32] },
 };
 /** Through the windshield, from in front of the hood: the two of them. It rides along. */
-function hood(dt, cam) { const c = ctx.car, f = [Math.sin(c.h), Math.cos(c.h)], s = [Math.cos(c.h), -Math.sin(c.h)], t = tall(), F = t ? 3.0 : 2.7, X = t ? 0.05 : 0.35; cam.position.set(c.pos.x + f[0] * F + s[0] * X, t ? 1.95 : 1.75, c.pos.z + f[1] * F + s[1] * X); cam.lookAt(c.pos.x - f[0] * 0.25, 1.12, c.pos.z - f[1] * 0.25); const v = t ? 46 : 33; if (cam.fov !== v) { cam.fov = v; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); }
+function hood(dt, cam) { const c = ctx.car, f = [Math.sin(c.h), Math.cos(c.h)], s = [Math.cos(c.h), -Math.sin(c.h)], t = tall(), F = t ? 3.0 : 2.7, X = t ? 0.05 : 0.35; cam.position.set(c.pos.x + f[0] * F + s[0] * X, t ? 1.95 : 1.75, c.pos.z + f[1] * F + s[1] * X); cam.lookAt(c.pos.x - f[0] * 0.25, t ? 1.16 : 1.27, c.pos.z - f[1] * 0.25); const v = t ? 46 : 33; if (cam.fov !== v) { cam.fov = v; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); }
 function look(dt, cam) { if (N.w) return N.w.look(dt, cam); if (N.hood) return hood(dt, cam); if (N.phase === "drive" || N.phase === "park") return; if (N.pic) B.picture(N, dt, cam); }
 
 // ── every picture ──
