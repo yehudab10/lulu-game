@@ -75,6 +75,8 @@ export const SCENES = {
     hook: { need: async () => { const [P, S, C, M, K] = await Promise.all([import("../apartments/pieces.js"), import("./hookrig.js"), import("../fivemin/couple.js"), import("../fivemin/marisol.js"), import("../fivemin/crowd.js"), import("./hook.js"), PP.ready("kaminer"), ensureModels(["lulu"]), still()]); await Promise.all([P.readyPieces(S.STREET.map(s => s[0])), K.readyCrowd(), C.readyCouple(), M.readyMarisol()]); }, 
         open: async o => { let done; const after = new Promise(r => { done = r; }), s = await (await import("./hook.js")).open({ ...await flat(), next: got => settles(got, { then: done, ...o.room }), ...o }); s.chRoom = after; return s; } },
     rooms: { need: () => Promise.all([import("./settle.js"), still()]), open: hers },
+    // (chapter 3, by itself: nothing leads to it yet)
+    board: walks(() => import("./switchboard.js")),
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */

@@ -1,6 +1,6 @@
-// features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
+// features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md) AND THE FIRST HALF OF CHAPTER 3 (up.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
 import { SAY, WHO } from "../fivemin/lines.js";
-Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
+Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"], fein: ["MRS. FEIN", "#7fd0c4"], caller: ["CALLER", "#ffd98a"] });
 Object.assign(SAY, {
     // 1.3 the lobby and the elevator
     gotthepaper: ["kaminer", "You got the paper. It's real. One coin."], leavecoin: ["kaminer", "When you leave, you get one coin. That way nobody moves in for the money."], youoweme: ["kaminer", "You owe me a coin."], whichisit: ["lulu", "Which one is it?"], onthekey: ["kaminer", "It's on the key."],
@@ -24,5 +24,8 @@ Object.assign(SAY, {
     canhearyou: ["adler", "I can HEAR you!"], nightadler: ["lulu", "Good night, Mrs. Adler."],
     // 1.12 the sign
     iliveupthere: ["lulu", "I live here! Since today!"], congrats: ["signman", "Congratulations."],
+    // 3.2 the switchboard
+    treeoncar: ["caller", "There's a tree on my car."], wherefirewood: ["caller", "Where does a person get firewood?"], lostparrot: ["caller", "I lost a parrot. He says Morris."], iammorris: ["caller", "There's a bird in my kitchen. He knows my name."], toomuchlasagna: ["caller", "I made lasagna for forty. It was Thursday they're coming."], permitshungry: ["caller", "This is Permits. Did anybody order lunch?"],
+    itstopped: ["fein", "It stopped. It never stopped."], thursdayfour: ["fein", "Thursday at four. Four minutes. Standing up."], dontbelate: ["fein", "Don't be late. Don't be EARLY. I didn't say anything."],
 });
 export { SAY, WHO };
