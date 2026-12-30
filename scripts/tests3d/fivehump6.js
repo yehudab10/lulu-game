@@ -1,0 +1,2 @@
+// Story Mode, chapter 6: 6.6 A, the tower's door; the bus again (five/hump.js).
+module.exports = require("./five/hump.js")("fivehump6", ["tower", "arms"]);

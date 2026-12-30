@@ -1,6 +1,6 @@
 // Story Mode, chapter 3, straight back to the bench (features/fivemin/back.js; docs section 5, B). `FIVE=round|sent|loose` runs one part.
 // `round`: out of the drive to the bench, by itself round the block, "Twice.", and on to where she was going · `sent`: round the block already, somewhere else in between · `loose`: she drives off and doesn't come back, and nothing is held against her.
-module.exports = {
+module.exports = require("./five/reach.js")({
   name: "fiveback", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
     const only = process.env.FIVE || "", want = k => !only || only.split(",").includes(k), origin = new URL(t.page.url()).origin, F = "ctx.five", X = "__lulu3d.ctx.five", g = c => t.game(c), B = "window.__B.now()", D = "window.__D.now()", said = id => `${X}.talk.log.includes("${id}")`, log = () => g(`${F}.talk.log`);
@@ -24,4 +24,4 @@ module.exports = {
       if (await t.until(`${X}.S.beat === "spot" && !!${D} && ${D}.t > 0.6`, "she doesn't come back: looking for a spot again", 90000)) { const p = await t.L("window.__at()"); t.check("the car stays where it is", Math.hypot(p.x - 60, p.z + 53.2) < 40, JSON.stringify(p)); const f = await g(`${F}.facts()`), l = await log(); t.check("nothing is held against her", !["with", "back"].includes(f.came) && !l.includes("twice"), JSON.stringify(f)); }
     }
   },
-};
+}, ["tx_sbPull"]);

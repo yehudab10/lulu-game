@@ -83,3 +83,5 @@ def build():
     for z, h in ((-.006, .0045), (.088, .0025)): slab(b, o, Q, W_, U, (.061, .045, h), "#fbf6e6", wL, "book", at=(0, z, h - .0014))
     for i in range(7): slab(b, o, Q, W_, U, (.0008, .034 - .010 * (i == 6), .0002), "#8a98b8", wL, "book", ao=0, at=(-.048 + i * .015, -.006, .0078))
     return J, f.done(), b.done(), groups, extras(J, HC, [.066, .012, .0345, .0375, MY], {"coat": 1, "front0": 1, "front1": 1, "scarf": 1, "shoes": 1, "ruler": 1})
+# what she can have on (kit.unseen: what never shows in any of them goes); what's in her hands by itself
+LOOKS = [{"all", s} | c for s in ("shoes", "socks") for c in ({"coat", "front0", "front1", "scarf", "ruler"}, {"coat", "front1", "lapel1", "vest", "scarf"}, {"coat", "lapel2", "vest", "scarf"}, {"vest", "vestarms", "thighs"})] + [{"pen", "capon"}, {"pen", "capoff"}, {"book"}, {"shut"}, {"rule"}]

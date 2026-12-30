@@ -180,6 +180,134 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | `drive.kitchen` | a steel door hits the wall; behind it a fan and plates, until the scene ends. The timer stops |
 | `drive.flash` | a shutter |
 
+## What you wrote: 5.5 (`write.js`)
+
+`const K = X.cart(M)` with `M` the mouth `voice()` has already. The coins and their notes stay write.js's own; everything here lies under them.
+
+| where | line |
+|---|---|
+| every frame | `K.update(dt, { v, left, high, beam })`: how fast it rolls (m/s) · what's still in it (0…1) · 1 from above, 0 beside it · the angle from the light to where the cart is. It makes the sea, the wheels, the rattling when it's getting empty (from .45 down), and the light going over |
+| the cart's own words | `cart.on "squeak"`: `K.squeak(k)` · `"land"`: `K.land(k)` (with a load in it heavy, at the end a tin) |
+| she pushes, it's stuck, the kicks, the sigh | `K.creak()` · `K.jam()` · `K.kick(k)` · `K.sigh()` |
+
+## The night on the street: 5.1 to 5.4
+
+`night-out` (it comes with `X.load("push")`): air between sleeping houses, and a gutter that isn't quite done. Every frame `N.V.to("night-out", 1, { tc: 0.3 })` in 5.1, 5.2 and 5.3; in 5.4 `(1 - 0.7 * cl(wv, 0, 1)) * (1 - sea)`: at the red light the wind of the ride is gone, and that's what is left. Nobody notices it; without it there's nothing at all between two steps.
+
+5.1 and 5.3 are played in the world, and there Lulu's car idles as long as nobody turns it off: `A.updateEngine(0, 0, 0, 0, false, false)` every frame, as in `ringstreet.js`.
+
+A scene with a set of its own starts the world for a moment, at night in the rain, and that rain is heard till the set draws its first picture (5.7 → 5.8: -47 → -34 dB, a good second here). `stage.js › setup`: `rainLoop(0)` (atmos/sfx.js) right before the set's `enter`.
+
+## The street sweeper: 5.1
+
+`X.load("sweeper")`, `const B = X.sweeper(M)` · every frame `B.update(dt, { m, v, pan })`: metres to him, his speed, where he is · `B.up()` in front of a coin, `B.down()` behind it. The brush loop stops and starts by itself with them. The lift is .75 s of hydraulics and then the clunk; coming down it's .85 s until it's on the street. Three lines are said here, so he should be 12 m away or more while somebody talks.
+
+## Pushing the cart: 5.2 to 5.4 (`push.js`)
+
+The squeak, the clank, the kick and the coins stay as they are. What was missing is the rolling: `const K = X.cart(M)` with the mouth `voice()` has, `X.load("push")` where the scene loads its sounds, and **every frame** `K.push(this.v)` (m/s). Slow it's low and dull, at a run louder and brighter; standing still it's silent, also while the cart is stuck. It has no beat of its own on purpose: that's the squeak's. Fast and downhill (5.4, the ride) it's `K.update(dt, { v, left: 1, high: 0 })` instead, the wheels of 5.5; that one brings the sea along.
+
+## In the car with him: 5.6 (`minivan.js`)
+
+`X.load("minivan")` · every frame `M.to("car-inside", vol, { rate })`: his own car with the windows up, the road a hum in the floor and next to no motor (rate .9 slow … 1.1 fast) · `M.play("his-laugh", { take })`, one man, three times:
+
+| take | what | secs |
+|---|---|---|
+| 1 | one breath, he doesn't believe it | .3 |
+| 2 | it gets him, quietly | 1.9 |
+| 3 | out loud; at 1.2 s he gets his breath, and off again | 2.9 |
+
+All three are equally loud as files, so the scene decides: about .35, .7 and 1.2. They come from a small room already; no filter on them.
+
+## Hold it still: 5.7 (`hold.js`). No music
+
+`W = X.storm("hold"), L = X.lamp(W), E = X.hold(W, L)`; its files: `X.load("hold")` after `fetchSounds("lamp")`.
+
+| where | line |
+|---|---|
+| every frame | `E.update(dt, { cars, beam })`: the cars on the road (when they stand, the road is silent) and how bright the lamp is (0…1) |
+| her hand on the brass · Mirel goes down · the light is back in its place | `E.hand()` · `E.steps()` (nine, 4.9 s) · `E.back()` |
+| a gust starts | `E.gust(dir)`: one hears it come for two seconds (`HOLD.lead`), then it leans on the panes. Instead of `W.gust` |
+| a car is through | `E.horn(i, pan)`, `E.horn("his", pan)`. Thirty different ones, by number |
+| the last car | `E.door()`, and `E.leaves()` when it rolls |
+| nobody comes any more | `E.closes()` when the water starts to come. From then on it gets quiet by itself: the storm, the hum of the lamp. What's left is the water far down |
+| morning · the tea | `E.morning()` · `E.cup()` |
+
+(`python trail.py <out>` makes them again, as `five.py` does.)
+
+### 5.4, down to the water (`ride.js`)
+
+| name | what |
+|---|---|
+| `ride-wind` | loop: thirty miles an hour in the ears. `to("ride-wind", 0.9 * k ** 1.5, { rate: 0.8 + 0.3 * k, hz: 500 + 4000 * k })`, k = v / 13; in the air a little more |
+| `light-clunk` 1, 2 | the relay in the tin box on the pole: take 1 for red, 2 for green. Instead of `bulb-click` |
+
+## The ring of cars: 6.3 (`bigwater.js`), made by `water.py`
+
+`X.load("ringcars")`, on top of what the scene loads. No words of its own: `M.play(name, { take, pan, vol })` and `M.to(name, vol)`.
+
+| name | what |
+|---|---|
+| `near-horn` 1…10 | those who answer, long, short, short, close by. 1 a truck · 2 a bicycle bell · 3 the one that can't stop (3.4 s) · 4…10 cars, 1.0 to 1.3 s. For a hundred of them: take `1 + i % 10`, rate .94…1.06, and 1, 2 and 3 only once each |
+| `pip` 1…5 | over the eight on the road, .11 to .17 s, far off |
+| `engines` | loop: eight engines ticking over, and rain on the hoods |
+| `engines-far` | loop: the same from up there |
+| `lens-turns` | loop: the big light over there. Every frame `X.lens(M, v, { vol, off })`: v 1 as fast as ever … 0 it stands, off: how far it points past her (rad). It goes by, and by again, slower, deeper, and then it doesn't any more. No sound for the stop itself; the rain, the wipers and the engines step back with it (× .4) until all of them answer |
+| `tray-slides` · `tray-lands` | the board over the sill of the door (at .37 it hits) · into somebody's hands |
+| `cart-wet` 1…3 | the squeak of chapter 5, the same wheel, only duller, and a little water; instead of `cart-squeak` |
+
+## After the ring: the bagel, the film, the ramp, 6.3 (`bagel.js`, `schlepin.js`, `landfall.js`), made by `water.py`
+
+They come with the scenes (`NEEDS.bagelsound`, `NEEDS.rampsound` are in the scenes' own lists).
+
+| when | sound |
+|---|---|
+| out of the ring, before the first coin | nothing. From .35 s after she has left it everything goes down within half a second (`bigwater.js › hushed`), and it's quiet for more than a second; the DING of the first coin is the first thing one hears. After that the rest comes back, over two and a half seconds |
+| the line stops | hers is `brake-soft`; then each of the others once, when it brakes in the picture: `brakes`, take 4 is Getz's truck, 5 a small one, and the very last. (`X.brakesback(M)` would play all of them at once, without a picture; it isn't used here) |
+| the bagel comes, and goes | loop `bagel-drifts`: as loud as it's quick and as it's near |
+| Tuvia hooks it on | `chain-up` when he takes it off his shoulder · `chain-hook` 1, 2 · the truck pulls away, and `chain-tight` begins in the same moment: the chain is .59 m too long, at 1.04 s it's tight, in the picture and in the sound |
+| crumbs | `crumb` 1…3 when one falls into the water, and when Lulu pushes one aside |
+| the film | 1.7 s they're there with all their noise; then it goes away, in less than a second. What's left is rain on her car, and a little of the water she drives through |
+| out of the water | `tires-out`, once; `tires-dry` takes over from it |
+| the accordion | single notes, 0.60 s a beat. The longest is two beats, the recordings are 1.6 s: they reach. The left hand plays the tune's own chords (`X.chordAt`), one bass and one chord a bar |
+
+## A bowl of soup: 6.4 (`soup.js`), made by `water.py`
+
+`NEEDS.soupsound`, on top of what the scene has.
+
+| name | what, and when |
+|---|---|
+| `soup-street` | loop, 14 s, two channels: forty people in slippers in a dark street. They talk the way one talks when the lights are out (no word can be understood), a spoon here and there, somebody drinks, at the pot the next bowl is being filled. The shot says how near they are (`NEARBY`); while the light out there speaks, they're far away |
+| `soup-hug` 1…3 | 1: Dina on her neck; a slipper scrapes, and then her feet aren't on the ground any more · 2, 3: the two neighbors; at .47 s a hand comes down on her back |
+| `soup-wool` | the blanket comes round her; and once more, quietly, when Dina has it |
+| `soup-given` | the hot bowl, out of two hands into two others |
+| `soup-sip` 1…5 | from the rim, carefully and a little loudly, and one swallow. There's no spoon in her hand |
+| `soup-crate` | she sits down on the milk crate |
+| `soup-step` 1…5 | a slipper on the sidewalk: every foot that comes down in the picture, hers nearer than the others' |
+| `soup-wall` | the bowl on the wall. The loudest thing in the scene |
+| `soup-grip` | up there, when the two lights move: a hand closes round the brass. `on-brass` (chapter 5) when it has come off and goes back |
+
+The road back has no engines but hers (`N.lone`). In the lamp room there's next to nothing: rain on the panes (.30), the lamp's hum (.45), the sea (.05).
+
+**Measured** from the page itself (played in real time, voice and everything else on two tapes; nobody has listened to it). The voices of 6.3 and 6.4 weren't there yet: a recording of about the same length by the same or a like person stood in. Before the DING 1.2 s at -50 dB, then the coin 30 dB above it. At the film the noise falls by 20 dB within a second. While the bagel man and she call to each other, her engine is off and the rain and the brakes hold back (`N.soft`). Two-channel loops have .35 s of themselves before and after, like the others (`four.py › write2`); the older ones without it are played from their first moment (`M.to`).
+
+## The way across: 6.6 (`rope.js`), made by `water.py`
+
+`X.load("across")`, on top of what the scene loads.
+
+| word | what |
+|---|---|
+| `W = X.wading(M)`, `W.step(who, { pan, vol, hz, out })` | a foot goes into the water; `out`: it comes out again, a few drops. `who`: zaidy (big slippers, slow, flat down) · leibish (feels for the ground first) · bubbe (short, firm) · bathrobe (the hem comes along behind) · fraidy (quick, on her toes). Anybody else walks like Bubbe, lighter. Five of them are nine steps a second: only whoever is nearest to the lens gets its full loudness, the others `(nearest / distance) ** 3` of it |
+
+| name | what |
+|---|---|
+| `rope-tied` | wet rope round the bumper, pulled tight at .74 s |
+| `rope-creak` 1…3 | five hands on it; every wave |
+| `car-lifts` 1…3 | the water gets under the floor, and for a moment nothing holds the car |
+| `kettle` · `kettle-off` | loop: upstairs it whistles · somebody takes it off, 5.4 s till it's quiet (for 6.6 A: `to("kettle", 0, { tc: 0.03 })` and `play("kettle-off")` in the same frame, equally loud) |
+| `window-bangs` | once with all the wind behind it, at 1.02 s once more by itself |
+| `lens-cracks` | rain on hot glass, and at .86 s the crack, quite small. Dark then, not before |
+| `six-drink` | loop, 13 s: six people standing up with something hot. Nobody talks; seen from the car the rain on the roof goes down to .16 with it, or one hears nothing of it |
+
 ## The band (chapter 3, `band.js`)
 
 `fetchHome("ring")` a scene ahead (3 MB, and 1 MB of people; about 44 MB unpacked at most, 10 of them the people, only what plays and what comes next. `b.start()` lets go of every other scene's sounds, and a while after `b.stop()` nothing is left of these). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
@@ -256,6 +384,8 @@ It frightens because it's quiet. So the beds stop by themselves: 1.2 s after a k
 | `windows.crack` · `closet.in` | behind a door something turns, and there's a draft · she's inside, it's all round her |
 | `closet.hum(k)` | every frame, 0 to 1: a tug on its way to her finger; 0 when it's over |
 | `closet.jerk` · `closet.ding` | the tug · a bell a long way off |
+| `ride-wind` | loop: thirty miles an hour in the ears. `to("ride-wind", 0.9 * k ** 1.5, { rate: 0.8 + 0.3 * k, hz: 500 + 4000 * k })`, k = v / 13; in the air a little more |
+| `light-clunk` 1, 2 | the relay in the tin box on the pole: take 1 for red, 2 for green. Instead of `bulb-click` |
 
 ## 4.3 and 4.4, recorded from the page itself
 
@@ -314,3 +444,10 @@ Long, short, short, six times, and a long one. It begins and ends on A flat, the
 ## Making them again
 
 `CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. Chapter 4 is `four.py`, which also wants `DRY=<folder with the voices as they were spoken>`; it prints when the door and the shutter come in the last window (`sound.js › LAST`). A minute of the whole chapter as one file: `node listen.js out.mp3`.
+
+## WIP: 6.7 (nothing rendered)
+
+**6.7 (thirtynine.js, whohas.js on ci/five-six): nothing rendered.** Wanted: the shoe being emptied (`WHO.pour` 7.5 s, a second gulp after 3 s, then drops); the string going tight, thin and high, past the lens (before the cut at `WAY.far` 1.5 s); a fall far inside the building; the DING of chapter 4 (`four.py › bigding`) with more air; the tower clock's jerk (iron), and then a slow loop of it going, which may run on softly to the end; the bus rolling with its door open, the door 2.0 s later. Before the DING a second of real quiet: `lobby-air` and `rain-ground` down from the fall until the bell.
+Sources looked up (Freesound, all CC0 by their page), not listened to or cut yet: tower clock 787509, 473818, 634290, 315753 · water poured on the ground 452656, 464577, 770039 · falls 213068, 875198, 128619 · bus 451690, 768513 · string 851872.
+
+**Tools** (`tools/`, as they were used; they have paths of the old machine in them): `fs.py` search and fetch CC0 recordings · `make5.sh`, `make6.sh` render · `stems2.js` records a scene with voices and the rest apart · `ev6.py`, `clear.py`, `tl.py` measure it · `trace.js` who makes a sound · `peaks.py`. The raw recordings aren't in the repo; `fs.py get <id>` fetches them again by the numbers in the .py files and CREDITS.md.

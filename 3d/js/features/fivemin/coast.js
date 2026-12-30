@@ -5,6 +5,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
+import { freeSkeleton } from "../lulu/person.js";
 import { worldMaterials } from "../../world.js";
 import { ChunkMerger } from "../../merge.js";
 import { own } from "../journey/env.js";
@@ -151,10 +152,10 @@ const FOLK = [{ s: 12500, d: 9.9, kind: "chairs" }, { s: 13112, kind: "kite", y:
 const LOOKS = [["npcMan", { Top: "#e9e2d0", Bottom: "#4a6a86" }], ["npcKid", { Top: "#d3412a", Bottom: "#35506b" }], ["npcWoman", { Top: "#5f9ea8", Bottom: "#33475f" }], ["npcKid", { Top: "#f2c14e", Bottom: "#5b4a3f" }]];
 function folk(f, i) {
     const g = new THREE.Group(), [k, colors] = LOOKS[f.kind === "kite" ? 1 + (i % 2) * 2 : (i % 4) ? 2 : 0], p = spawnPerson(k, { colors }), d = f.d || shore(f.s) - 3.5, a = road().point(f.s, d, {}); g.position.set(a.x, 0, a.z); g.rotation.y = a.h; g.add(p.obj); rim(p.obj); p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
-    if (f.kind === "kite") { p.obj.rotation.y = -1.1; return { g, tick: dt => p.update(dt, { point: true, cheer: Math.sin(U.uT.value * 0.5 + i) > 0.86 }) }; }
+    if (f.kind === "kite") { p.obj.rotation.y = -1.1; return { g, gone: () => freeSkeleton(p.obj), tick: dt => p.update(dt, { point: true, cheer: Math.sin(U.uT.value * 0.5 + i) > 0.86 }) }; }
     const chairs = [], legs = std(); for (let j = 0; j < 4; j++) { const parts = [paint(at(bx(0.56, 0.05, 0.52), 0, 0.36, 0), UMB[(i + j) % 5]), paint(at(bx(0.56, 0.62, 0.05), 0, 0.66, -0.3, -0.32), UMB[(i + j) % 5])]; for (const x of [-0.27, 0.27]) parts.push(paint(at(bx(0.035, 0.78, 0.035), x, 0.34, 0, 0.6), "#f4ecdc"), paint(at(bx(0.035, 0.78, 0.035), x, 0.34, 0, -0.6), "#f4ecdc")); const m = new THREE.Mesh(mergeGeometries(parts), legs); m.position.set(0, 0, 3.4 + j * 1.5); m.rotation.y = -1.57; g.add(m); chairs.push(m); }
     let j = 3, t = 0, z = 3; p.obj.position.z = z; const fold = (m, y) => { m.scale.set(1, 1, 0.16); m.rotation.set(0, 0, 0); m.position.set(0, y, 0.34); };      // (one after the other: she walks out, folds it, carries it back to the pile)
-    return { g, tick: dt => { const c = chairs[Math.max(0, j)], to = f.back ? 0.6 : j < 0 ? 0.6 : 2.7 + j * 1.5, dz = to - z; if (t > 0) { t -= dt; if (t <= 0) { if (f.back) { c.removeFromParent(); g.add(c); c.scale.set(1, 1, 0.16); c.rotation.set(-1.45, 0, 0); c.position.set(0.2, 0.08 + (3 - j) * 0.13, -0.5); f.back = false; j--; } else if (j >= 0) { p.obj.add(c); fold(c, 0.42); f.back = true; } } } else if (Math.abs(dz) < 0.06) { if (j >= 0) t = 0.9; } else { z += Math.sign(dz) * Math.min(Math.abs(dz), 1.25 * dt); p.obj.rotation.y = dz > 0 ? 0 : Math.PI; } p.obj.position.z = z; p.update(dt, { walk: t > 0 || Math.abs(dz) < 0.06 ? 0 : 1.25, point: t > 0, wave: j < 0 }); }, drop: () => { f.back = false; } };
+    return { g, tick: dt => { const c = chairs[Math.max(0, j)], to = f.back ? 0.6 : j < 0 ? 0.6 : 2.7 + j * 1.5, dz = to - z; if (t > 0) { t -= dt; if (t <= 0) { if (f.back) { c.removeFromParent(); g.add(c); c.scale.set(1, 1, 0.16); c.rotation.set(-1.45, 0, 0); c.position.set(0.2, 0.08 + (3 - j) * 0.13, -0.5); f.back = false; j--; } else if (j >= 0) { p.obj.add(c); fold(c, 0.42); f.back = true; } } } else if (Math.abs(dz) < 0.06) { if (j >= 0) t = 0.9; } else { z += Math.sign(dz) * Math.min(Math.abs(dz), 1.25 * dt); p.obj.rotation.y = dz > 0 ? 0 : Math.PI; } p.obj.position.z = z; p.update(dt, { walk: t > 0 || Math.abs(dz) < 0.06 ? 0 : 1.25, point: t > 0, wave: j < 0 }); }, gone: () => { f.back = false; freeSkeleton(p.obj); legs.dispose(); for (const m of chairs) m.geometry.dispose(); } };
 }
 
 // ── all of it, put up and taken down ──
@@ -184,7 +185,7 @@ let walked = -1e9;
 function walk(s) { walked = s; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), k = new THREE.Vector3(); let n = 0; for (const t of C.trees) { if (t.s < s - 45 || t.s > s + 560 || n >= C.N) continue; const p = road().point(t.s, t.d, {}); C.palm.setMatrixAt(n, m.compose(v.set(p.x, 0, p.z), q.setFromAxisAngle(UP, t.r), k.setScalar(t.h))); C.sh.setXYZW(n, p.x, p.z, t.h, 0); n++; } C.palm.count = n; C.palm.instanceMatrix.needsUpdate = true; C.shade.geometry.instanceCount = n; C.sh.needsUpdate = true; }
 export function tick(dt) {
     if (!C || !C.g) return; const s = ctx.car.s; U.uT.value += dt; if (Math.abs(s - walked) > 24) walk(s); C.birds.go(dt, ctx.car);
-    FOLK.forEach((f, i) => { const g = f.s - s, h = C.folk.get(f); if (!h && g < 210 && g > -20) { const o = folk(f, i); C.folk.set(f, o); C.g.add(o.g); } else if (h && (g < -40 || g > 260)) { if (h.drop) h.drop(); h.g.removeFromParent(); C.folk.delete(f); } else if (h) h.tick(dt); });
+    FOLK.forEach((f, i) => { const g = f.s - s, h = C.folk.get(f); if (!h && g < 210 && g > -20) { const o = folk(f, i); C.folk.set(f, o); C.g.add(o.g); } else if (h && (g < -40 || g > 260)) { h.g.removeFromParent(); h.gone(); C.folk.delete(f); } else if (h) h.tick(dt); });
 }
 const _d = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3(), _q = new THREE.Vector3();
 /** Right before the picture is drawn: the sun where this road wants it. `k` = how far along the day is (0…1). Returns how to undo what others read. */
@@ -196,7 +197,7 @@ export function light(k, shell) {
     if (ctx.scene.fog) { U.uHaze.value.copy(ctx.scene.fog.color); U.uFar.value = ctx.scene.fog.far * (ctx.gfx && ctx.gfx.T && ctx.gfx.T.draw || 1); } return () => L.sunOffset.copy(off);
 }
 export function after() {
-    if (!C) return; const M = worldMaterials(), w = ctx.world, c = C; C = null; M.road.color.copy(c.was[0]); M.road.roughness = c.was[1]; M.shoulder.color.copy(c.was[2]); U.uRim.value = 0; for (const h of c.folk.values()) h.g.removeFromParent();
+    if (!C) return; const M = worldMaterials(), w = ctx.world, c = C; C = null; M.road.color.copy(c.was[0]); M.road.roughness = c.was[1]; M.shoulder.color.copy(c.was[2]); U.uRim.value = 0; for (const h of c.folk.values()) { h.g.removeFromParent(); h.gone(); }
     if (c.g) { c.g.removeFromParent(); for (const o of c.g.children) { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material) { if (o.material.uniforms && o.material.uniforms.map) o.material.uniforms.map.value.dispose(); o.material.dispose(); } } } const i = w.reserved.indexOf(c.res); if (i >= 0) w.reserved.splice(i, 1); for (const k of c.skip) ctx.landmarks.skip.delete(k); w.keepBehind = c.kb; w.bare = false; if (ctx.town) ctx.town.wait = false; const sea = own.water; Object.assign(own, { on: false, shore: null, biome: null, water: null }); rebuild(); c.stuff.dispose(); if (sea) sea.dispose(); walked = -1e9;
 }
 /** How far the sun stands from where the car points (radians, + = left): the last shot turns to it. */

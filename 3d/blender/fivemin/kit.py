@@ -175,6 +175,44 @@ def lean(m, parts, but=(), see=1, ring=False):
         M[n] = [(0, d[use])]
     m.M = M; return int(t.sum())
 
+def bent(m, bones, pose, W=None):
+    """the points of m when bones are turned: pose {bone: (x, y, z) in radians, in that order, round where it sits}"""
+    at = {n: p for n, _, p in bones}; M = {}
+    for n, up, p in bones:
+        a = pose.get(n, (0, 0, 0)); R = rot([0, 1, 0], a[1]) @ rot([0, 0, 1], a[2]) @ rot([1, 0, 0], a[0]) if any(a) else np.eye(3); q = np.eye(4); q[:3, :3] = R; q[:3, 3] = p - R @ p; M[n] = M[up] @ q if up else q
+    names = [b[0] for b in bones]; A_ = np.stack([M[n] for n in names])
+    if W is None: W = weights(m, names)
+    V = np.concatenate([m.V, np.ones((len(m.V), 1))], 1); return np.einsum("vb,bij,vj->vi", W, A_, V, optimize=True)[:, :3]
+def weights(m, names):
+    ix = {n: i for i, n in enumerate(names)}; W = np.zeros((len(m.V), len(names)))
+    for i, w in enumerate(m.W):
+        for n, k in w.items(): W[i, ix[n]] = k
+    return W / W.sum(1, keepdims=True)
+_b = lambda n, a: {n + "L": a, n + "R": (a[0], -a[1], -a[2])}
+_sit = {**_b("thigh", (-1.50, 0, 0)), **_b("shin", (1.45, 0, 0)), "skF1": (-1.45, 0, 0), "skF2": (1.35, 0, 0), "skB1": (-1.0, 0, 0), "skB2": (.7, 0, 0)}
+_fist = {q + s + n: ((0, 0, -.75 * g)) for q in ("ix", "fg") for n in "12" for s, g in (("L", 1), ("R", -1))}
+MOVES = [{}, {**_b("arm", (0, 0, -.60)), **_b("fore", (0, 0, -.05))}, _b("arm", (0, 0, 1.7)), {**_b("arm", (0, 0, 2.2)), **_b("fore", (0, 0, .6))}, {**_b("arm", (-1.3, 0, -.4)), "neck": (.15, .5, 0), "head": (.15, .5, .1)}, {**_b("arm", (-.5, 0, -.45)), **_b("fore", (-1.5, 0, -.5)), "neck": (.2, 0, .1), "head": (.25, 0, .15), **_fist},
+    {**_b("arm", (-1.2, .5, -.3)), **_b("fore", (-1.7, 0, -.9)), "head": (-.35, 0, -.2), "neck": (-.15, 0, -.1)}, {**_b("arm", (.6, 0, -.4)), **_b("fore", (-.3, 0, -.3)), "neck": (0, -.5, 0), "head": (-.1, -.5, -.1)}, {**_sit, **_b("arm", (-.45, 0, -.5)), **_b("fore", (-.7, 0, -.4))}, {**_sit, "spine": (.30, 0, 0), "chest": (.25, .2, 0), "head": (-.4, .3, 0), **_b("arm", (-1.0, 0, -.2)), **_b("fore", (-.6, 0, -.6)), **_fist},
+    {"hips": (.35, 0, 0), "spine": (.45, 0, 0), "chest": (.35, 0, .1), "head": (.3, 0, 0), **_b("arm", (-.9, 0, -.4)), "thighL": (-.35, 0, 0), "thighR": (-.35, 0, 0)}, {"spine": (-.22, 0, .12), "chest": (-.18, .3, .12), "head": (-.35, 0, .2), "armL": (0, 0, 1.2), "armR": (.3, 0, .55)}, {"thighL": (-.7, 0, .1), "shinL": (.5, 0, 0), "thighR": (.5, 0, -.1), "shinR": (.6, 0, 0), "footL": (.4, .3, 0), "footR": (-.4, -.3, 0), "skF1": (-.5, 0, 0), "skB1": (.4, 0, 0), "armL": (.5, 0, -.5), "armR": (-.5, 0, .5), "hair": (.15, 0, .15)},
+    # (her hands bent at the wrist, every way: the stump of a hand up a sleeve looks out)
+    *({**_b("arm", (-.8, 0, -.3)), **_b("fore", (-.9, 0, -.3)), **_b("hand", h), "hips": (.3 * i, 0, 0), "spine": (.3 * i, 0, 0), "chest": (.25 * i, 0, 0), "neck": (.35 * i, 0, 0), "head": (.35 * i, 0, 0)} for i, h in ((0, (1.0, 0, 0)), (0, (-1.0, 0, 0)), (1, (0, 1.2, 0)), (1, (0, -1.2, 0)), (0, (0, 0, 1.1)), (0, (0, 0, -1.1)), (0, (.8, .8, .8)), (0, (-.8, -.8, -.8))))]
+def unseen(face, body, bones, looks, rays=56):
+    """what nobody can ever see of a body goes: under her hair, up her sleeves, in her shoes. Not only as she stands there: also with her arms up, sitting, bent over, her head turned (MOVES), in everything she can have on (looks: sets of parts). Called after shade(): it needs .vis"""
+    from mathutils.bvhtree import BVHTree
+    names = [b[0] for b in bones]; F, W, WF = np.concatenate([body.T, face.T + len(body.V)]), weights(body, names), weights(face, names); P = np.concatenate([body.P, face.P]); ok = P != "ink"; n = len(body.T)
+    rnd = np.random.RandomState(9); u, v = rnd.rand(rays), rnd.rand(rays); r = np.sqrt(u); D = np.stack([r * np.cos(6.2832 * v), r * np.sin(6.2832 * v), np.sqrt(1 - u)], 1); B = np.array([[1, 1, 1], [2.7, .15, .15], [.15, 2.7, .15], [.15, .15, 2.7], [1.45, 1.45, .1], [.1, 1.45, 1.45], [1.45, .1, 1.45]]) / 3
+    left = set(np.nonzero(np.array([body.vis[t].max() <= 6 for t in body.T]) & np.isin(body.P, [p for L in looks for p in L]))[0].tolist())
+    for pose in MOVES:
+        V = np.concatenate([bent(body, bones, pose, W), bent(face, bones, pose, WF)]); N = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); N = N / np.maximum(1e-12, np.linalg.norm(N, axis=1, keepdims=True))
+        for L in looks:
+            on = np.isin(P, list(L)); tr = BVHTree.FromPolygons(V.tolist(), F[on & ok].tolist())
+            for t in [t for t in left if on[t]]:
+                k = N[t]; a = nrm(np.cross(k, [0, 1, 0] if abs(k[1]) < .9 else [1, 0, 0])); b = np.cross(k, a); R = D @ np.stack([a, b, k])
+                if any(tr.ray_cast(q, w, 2.)[3] is None for q in B @ V[F[t]] + k * .0015 for w in R): left.discard(t)
+    keep_ = np.ones(n, bool); keep_[list(left)] = False; T, P_ = body.T[keep_], body.P[keep_]; use = np.unique(T); at = np.full(len(body.V), -1); at[use] = np.arange(len(use)); body.T, body.P = at[T], P_
+    for q in ("V", "N", "K", "S", "vis"): setattr(body, q, getattr(body, q)[use])
+    body.W = [body.W[i] for i in use]; return n - len(T)
+
 # ───────────── writing it down ─────────────
 def write(path, name, bones, face, body, extras):
     """face: one, or several that fit the same head (Face, Face1, Face2 …: whoever wears this body shows one of them)"""

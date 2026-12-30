@@ -1,0 +1,129 @@
+// features/fivemin/ride.js — 5.4 DOWN TO THE WATER (state "smDown"; chapter 5, docs/next/five/trail.md). The names of its questions and deeds begin with rd….
+// Lulu in front in the gold, her slippers over the flap; Mirel on the bar behind her, one push with the foot. One leans (thumb, stick, keys), and the cart goes in long curves over all the lanes; lean well, and it's on two wheels. It lays its coins by itself.
+// A red light: Mirel puts her heel down, and it stops exactly at the white line. Four seconds, a click, green. Then faster: the ramp, a bridge (black for a second), the sea, the stars; a bump, and all the coins hang in the air round the two of them, and the light comes over. It rolls out by itself. Behind them, up the whole road: a long gold zigzag.
+// Nobody's hands? Mirel leans, and well. Whoever leans wrong goes over the grass and comes back with leaves in her hair. Nobody falls out.
+import * as THREE from "three";
+import { ctx, registerState, setState } from "../../core/ctx.js";
+import { gfx } from "../../core/quality.js";
+import { input, glyph, rumble, addTouchButton } from "../../input.js";
+import * as HUD from "../../hud.js";
+import * as A from "../../audio.js";
+import * as talk from "./talk.js";
+import * as thumbs from "./thumbs.js";
+import * as FOLK from "./people.js";
+import * as X from "./sound.js";
+import * as P from "./props.js";
+import * as stage from "./stage.js";
+import { teach } from "./row.js";
+import { makeCart, cartReady, HANDLE } from "./cart.js";
+import { promptAt } from "./night.js";
+import { Gold } from "./sheet.js";
+import { slippers } from "./slippers.js";
+import { HIGH, ringing } from "./coinnotes.js";
+import { film } from "./uptown.js";
+import { Clock, tau } from "./trailkit.js";
+import { DH, makeDownhill, ease, cl, lerp, step } from "./downhill.js";
+/** from: where they get in · v: how fast before the light, after it, on the last stretch (m/s) · gets: how fast it comes up to that (1/s) · brake: Mirel's heel (m/s²) · leans: how far off the road's own way it goes at most (rad), how fast it follows · bank: how far over it goes (rad) · hers: with nobody leaning for so long it's Mirel (s), how far out she goes (m), how long her curves are (m)
+ *  red: how long it stays red once they stand (s) · coin: one every so many metres · air: how long the coins hang there (s), how high the cart goes (m) · slow: how slow everything is then · alone: nobody helps her in? Then she climbs in by herself (s) · wrong: from here on Mirel sees to it that they've been on the wrong side (m) · seat: Lulu in the gold, bar: Mirel behind it (up, forward) · loose: coins in the air · rolls: how it slows down by itself (m/s²) */
+export const RD = { from: -20, v: [10.5, 13.5, 13], gets: 0.38, brake: 2.6, leans: [0.60, 2.1], bank: 0.44, hers: [1.3, 6.6, 62], red: 4, coin: 1.35, air: [3.4, 1.25], slow: 0.34, alone: 5, wrong: 74, seat: [0.60, 0.02], bar: [0.21, -0.71], loose: 90, rolls: 0.62 };
+const PI = Math.PI, V3 = THREE.Vector3, _v = new V3(), _w = new V3(), _a = new V3(), _b = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(), ONE = new V3(1, 1, 1), LINE = DH.stop - 0.40;
+let N = null; export const now = () => N;
+export const need = () => Promise.all([FOLK.ready("lulu", "mirel"), X.load("write"), X.load("push"), cartReady(), X.load("ride")]);
+/** Leaves for one head: each lies on the outermost hair there is in its direction (all in the head bone's own meters; info.headc is measured from the feet). */
+function leaves(f) {
+    const B = f.B.head, c = f.info.headc, h = f.at0.head, mid = new V3(c[0] - h.x, c[1] - h.y, c[2] - h.z), P0 = [], g = new THREE.Group(), cs = ["#7c8f35", "#b0612a", "#c98a2b"]; f.obj.updateMatrixWorld(true); _m.copy(B.matrixWorld).invert(); f.obj.traverseVisible(o => { const p = o.isMesh && o.geometry.attributes.position; if (p) for (let i = 0; i < p.count; i++) { const v = o.getVertexPosition(i, new V3()).applyMatrix4(o.matrixWorld).applyMatrix4(_m).sub(mid); if (v.y > 0) P0.push(v); } });
+    for (let i = 0; i < 5; i++) { const s = new THREE.Shape(); s.moveTo(0, -0.05); s.quadraticCurveTo(0.045, 0, 0, 0.065); s.quadraticCurveTo(-0.045, 0, 0, -0.05); const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 6), P.M(cs[i % 3], { side: THREE.DoubleSide, roughness: 0.8 })), a = [2.55, 3.8, 1.35, 5.0, 0.35][i], d = new V3(Math.sin(a) * 0.86, 0.62 + 0.2 * (i % 2), Math.cos(a) * 0.78).normalize(); let best = null, r = 0; for (const v of P0) { const k = v.dot(d); if (k > r && k > 0.985 * v.length()) { r = k; best = v; } } m.position.copy(best || d.clone().multiplyScalar(0.2)).addScaledVector(d, 0.012).add(mid); m.scale.setScalar(1.35); m.quaternion.setFromUnitVectors(_v.set(0, 0, 1), d); m.rotateZ(0.5 - i * 1.4); m.rotateX(0.22); g.add(m); }
+    g.name = "smLeaves"; g.visible = false; B.add(g); return g;
+}
+/** What was in the cart, in the air. */
+function loose() { const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.066, 0.066, 0.014, 14), new THREE.MeshStandardMaterial({ color: "#ffc93d", emissive: "#b87208", emissiveIntensity: 0.75, roughness: 0.28, metalness: 0.45 }), RD.loose), L = []; for (let i = 0; i < RD.loose; i++) { const k = (i + 0.5) / RD.loose; L.push({ a: i * 2.39996, r: 0.34 + 1.25 * Math.sqrt(k) * (0.6 + 0.4 * Math.sin(i * 7.1)), y: 0.55 + 1.75 * ((i * 0.618) % 1), w: 1.5 + 2.6 * ((i * 0.37) % 1), t: i, s: 0.25 + 0.4 * ((i * 0.71) % 1) }); } m.frustumCulled = false; m.visible = false; m.name = "smLoose"; return { m, L }; }
+
+export function enter() {
+    HUD.prompt(""); const H = makeDownhill({ low: gfx.tier === "low" }), sc = H.set.scene, L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart(), V = X.mouth(), gold = new Gold(620, (u, v, o) => H.at(u, v, 0.025, o)); gold.U.uSize.value = 0.42; sc.add(gold.obj, cart.obj, L.obj, M.obj); M.wear({ coat: true, bag: false }); teach(L, M); const lo = loose(); sc.add(lo.m);
+    const D = L.def.poses, F = D.floor; D.rdride ||= { ...F, turn: [-0.06, 0, 0], hips: [0, F.hips[1], 0.02], spine: [0.06, 0, 0], chest: [0.06, 0, 0], neck: [0, 0, 0], head: [-0.10, 0, 0], fL: [0.085, 0.10, 0.60, 0.16, -0.25], fR: [-0.085, 0.13, 0.57, -0.16, -0.2] };
+    const glow = new THREE.PointLight("#ffb54a", 6, 6, 1.5), face = new THREE.PointLight("#ffd9a0", 0, 7, 1.5); glow.position.set(0, 1.5, 0.75); face.position.set(0.7, 1.9, 2.0); cart.obj.add(glow, face); cart.level(1);
+    N = { H, L, M, cart, V, K: X.cart(V), gold, lo, glow, face, shoes: slippers(L), leaf: [leaves(L), leaves(M)], clock: new Clock(), t: 0, s: RD.from, d: -4.6, a: 0, v: 0, lean: 0, bank: 0, y: 0, phase: "in", idle: 9, laid: RD.from + 3, n: 0, cam: "in", grass: 0, shake: 0, k: null }; cart.on = (w, k) => { if (w === "land") N.K.land(k); };
+    pose(0); A.setMusic(null); setState("smDown");
+}
+registerState("smDown", {
+    hud: true, touch: true, pausable: true, world: false, driving: false,
+    enter() { if (!N) return; A.updateEngine(0, 0, 0, 0, false, false); N.stick = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { N.lbl = l.textContent; l.textContent = ""; } N.H.set.show(); },
+    exit() {
+        if (!N) return; HUD.prompt(""); const n = N; N = null; n.clock.off = true; input.stick2d = n.stick; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && n.lbl != null) l.textContent = n.lbl; film(false); n.V.stop(0.7); n.cart.dispose(); if (n.gold.dispose) n.gold.dispose(); n.lo.m.geometry.dispose(); n.lo.m.material.dispose(); n.lo.m.dispose();
+        for (const g of n.leaf) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); g.removeFromParent(); } for (const k in n.shoes) n.shoes[k].traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const p of [n.L, n.M]) { p.hand = p.hand2 = null; p.obj.removeFromParent(); if (p.own) p.own.dispose(); } n.H.dispose(); ctx.view = null;
+    },
+    update(dt) { if (N) tick(dt); },
+});
+addTouchButton({ id: "smDown", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.asks) });
+
+const coin = (m, vol, o = {}) => N.V.play("coin", { ...ringing(m), vol, ...o });
+export const COND = {
+    rdfirst: () => !!N && N.phase === "go" && N.s > RD.from + 26, rdwrong: () => !!N && (N.d > 1.7 && N.s > 30 || N.s > DH.stop - 32), rdstood: () => !!N && N.phase === "red" && N.stood > 0.8, rdclick: () => !!N && N.phase === "red" && N.stood > RD.red, rddone: () => !!N && N.phase === "out",
+};
+export const ACT = {
+    /** ✋ In she goes. */
+    rdin: async () => { const n = N, w = s => N.clock.wait(s); N.asks = true; N.at = 0; await N.clock.until(() => N.got); if (N !== n) return; N.asks = false; HUD.prompt(""); film(true); N.sits = true; N.cart.level(0.9); N.L.pose("rdride", 0); pose(0); N.cart.jolt(0.7, 0.2); N.cart.hop(1); for (let i = 0; i < 7; i++) coin(HIGH(3 + i * 3 % 8), 0.12, { late: 0.03 + i * 0.05 }); rumble(0.4, 0.5, 90); N.L.feel("surprised"); N.cam = "feet"; await w(1.7); if (N !== n) return; N.cam = "both"; N.L.feel("calm"); await w(1.0); },
+    /** One push with the foot. */
+    rdgo: async () => { const n = N, w = s => N.clock.wait(s); N.M.pose("wr_back", 0.25); await w(0.42); if (N !== n) return; N.M.pose("wr_kick", 0.12); N.K.creak(); await w(0.2); if (N !== n) return; N.v = 2.2; N.phase = "go"; N.cam = "ride"; film(false); rumble(0.4, 0.3, 120); await w(0.35); if (N === n) { N.M.pose("stand", 0.3); N.L.feel("surprised"); } },
+    rdclicks: () => { if (N) { N.V.play("light-clunk", { take: 1 }); N.cam = "up"; } }, /** And up, so that one sees what they have written */ rdhigh: () => { if (N) N.high = 0.001; },
+    rdgreen: async () => { const n = N, w = s => N.clock.wait(s); await w(0.5); if (N !== n) return; N.V.play("light-clunk", { take: 2 }); N.H.sig.now("green"); N.H.red.color.set("#35ff96"); await w(0.55); if (N !== n) return; N.M.pose("wr_kick", 0.12); await w(0.2); if (N !== n) return; N.v = 2.6; N.phase = "go"; N.after = true; N.cam = "ride"; film(false); rumble(0.4, 0.3, 120); N.clock.after(0.3, () => N.M.pose("stand", 0.3)); N.clock.after(1.2, () => N.L.feel("laugh")); },
+    rdout: () => stage.fade(1, 1.4),
+};
+export const SETS = { ride: { need, enter } }, PLACES = {};
+export const BEATS = [{ id: "ride", cut: true, from: { set: "ride", mirel: "none" }, steps: [
+    0.9, "getin", 0.2, "inthecart", 0.2, "istandback", ["do", "rdin"], ["do", "rdgo"], ["until", "rdfirst"], "leannow", ["until", "rdwrong"], "wrongside", "thetwos", ["until", "rdstood"], "nobodyhere", 0.2, "itsred", ["until", "rdclick"], ["do", "rdclicks"], 0.35, "hearitclick", ["do", "rdgreen"], ["until", "rddone"], 0.5, "zigzags", ["do", "rdhigh"], 0.9, "whatdidthink", 2.8, ["do", "rdout"] ] }];
+
+// ── who leans, and what the cart does with it (lean: + to the right, d: + to the left) ──
+function leaning(dt) {
+    const on = N.phase === "go" || N.phase === "roll", mx = input.moveX || 0, his = on && Math.abs(mx) > 0.15; if (his) N.idle = 0; else N.idle += dt; const w = N.H.half(N.s), bridge = N.s > DH.under[0] - 34 && N.s < DH.under[1] + 4, lim = bridge ? 6.2 : w - 0.4; let to = 0;
+    // (Mirel's: a curve over all the lanes, as she has always driven it; also when they've never been on the left)
+    const amp = Math.min(RD.hers[1], lim - 1), goal = -amp * Math.cos((N.s + 9) / RD.hers[2] * 2 * PI), must = N.s > RD.wrong && N.s < DH.stop - 34 && !N.wrong; if (his && !must) to = cl(mx, -1, 1); else if (on && (N.idle > RD.hers[0] || must)) to = cl((N.d - (must ? 4.5 : goal)) * 0.42 + N.a * 1.7, -1, 1); if (N.d > 1.7) N.wrong = true;
+    const over = N.d > lim ? N.d - lim : N.d < -lim ? N.d + lim : 0; if (over) to = cl(to + over * 0.55, -1, 1); if (N.braking) to = cl((N.d + 4.0) * 0.2 + N.a * 2.2, -1, 1);
+    N.lean += (to - N.lean) * tau(dt, his ? 5.5 : 3.2); N.a += (-N.lean * RD.leans[0] - N.a) * tau(dt, RD.leans[1]) * cl(N.v / 5); N.d += Math.sin(N.a) * N.v * dt; const hard = bridge ? 8 : w + 3.3; if (Math.abs(N.d) > hard) { N.d = Math.sign(N.d) * hard; if (N.a * N.d > 0) N.a *= 0.5; }
+    // over the grass
+    if (Math.abs(N.d) > w + 0.2 && N.v > 1) { N.grass += dt; N.v -= N.v * 0.35 * dt; N.shake = 1; if ((N.gb = (N.gb || 0) - dt) <= 0) { N.gb = 0.16; N.cart.hop(0.5); rumble(0.5, 0.4, 70); } if (N.grass > 0.45 && !N.leaf[0].visible) { N.leaf[0].visible = N.leaf[1].visible = true; N.L.feel("surprised"); } } N.shake = Math.max(0, N.shake - dt * 3); N.V.to("leaves", N.shake * 0.9, { tc: 0.08, rate: 1.2 });
+}
+function speed(dt) {
+    if (N.phase === "go") {
+        const left = LINE - N.s; if (!N.after && left < N.v * N.v / 2 / RD.brake + 0.1) {
+            if (!N.braking) { N.braking = true; N.M.pose("wr_back", 0.2); N.L.feel("surprised"); N.K.creak(); rumble(0.5, 0.3, 200); } N.v = Math.sqrt(Math.max(0, 2 * RD.brake * Math.max(0, left)));
+            if (left < 0.02) { N.v = 0; N.s = LINE; N.phase = "red"; N.stood = 0; N.braking = false; N.cart.jolt(0.25, 0); N.K.sigh(); N.M.pose("stand", 0.35); N.L.feel("calm"); N.cam = "light"; film(true); }
+        } else N.v += ((N.after ? RD.v[N.s > DH.under[1] ? 2 : 1] : RD.v[0]) - N.v) * RD.gets * dt * (N.v < 3 ? 1.5 : 1);
+        if (N.after && N.s > DH.bump) { N.phase = "air"; N.air = 0; N.k = 0; N.cam = "air"; film(true); N.K.kick(0.8); rumble(0.8, 0.8, 160); N.L.feel("surprised"); }
+    } else if (N.phase === "red") { N.stood += dt; N.lean *= 1 - tau(dt, 6); N.a *= 1 - tau(dt, 5); N.L.look(N.stood > 1.2 && N.stood < 3 ? N.M.B.head : null); }
+    else if (N.phase === "roll") { const rest = DH.end - N.s; N.v = Math.min(N.v, Math.sqrt(Math.max(0, 2 * RD.rolls * rest))); if (N.v < 5.5 && N.cam !== "back") { N.cam = "back"; film(true); } if (N.v < 0.25) { N.v = 0; N.phase = "out"; N.K.sigh(); N.L.look(N.M.B.head); } }
+}
+/** Everything's up, and nobody's in a hurry. */
+function flying(dt) {
+    N.air += dt; const u = N.k = cl(N.air / RD.air[0]); N.y = RD.air[1] * Math.sin(PI * u) ** 0.8; N.lo.m.visible = true; if (!N.laughs && u > 0.42) { N.laughs = true; N.M.feel("laugh"); N.L.feel("laugh"); N.V.play("up-laugh-mirel", { vol: 1 }); N.V.play("up-laugh-lulu", { vol: 0.7, late: 0.9 }); }
+    if ((N.tw = (N.tw || 0) - dt) <= 0 && u > 0.1 && u < 0.85) { N.tw = 0.17; coin(HIGH(6 + (N.tn = (N.tn || 0) + 1) * 3 % 9), 0.13, { pan: Math.sin(N.tn * 2) * 0.7 }); }
+    if (u >= 1) { N.phase = "roll"; N.y = 0; N.k = null; N.lo.m.visible = false; N.cart.hop(1); N.cart.jolt(0.8, 0.3); N.K.land(1); rumble(1, 0.9, 260); for (let i = 0; i < 16; i++) { coin(HIGH(i * 5 % 11), 0.20, { late: i * 0.035, pan: Math.sin(i * 2.4) * 0.6 }); N.gold.add(N.s - 0.6 - (i * 0.37 % 2.2), cl(N.d + 1.5 * Math.sin(i * 2.4), -8, 8)); } N.laid = N.s; N.cam = "ride2"; film(false); }
+}
+/** Where the two of them are, and whose hands are where. On two wheels it turns about the lower ones. */
+function pose(dt) {
+    const H = N.H, o = N.cart.obj, w = H.way(N.s, {}), L = N.L, M = N.M, h = w.h + N.a, u = N.k || 0, air = N.phase === "air"; H.at(N.s, N.d, 0.02 + (Math.abs(N.d) > H.half(N.s) ? 0.09 : 0) + N.y + Math.sin(Math.abs(N.bank)) * 0.19 + 0.012 * N.shake * Math.sin(N.t * 60), o.position); o.rotation.order = "YXZ"; o.rotation.set(Math.atan(w.p) - (air ? 0.22 * Math.cos(PI * u) : 0), h, N.bank); o.updateMatrixWorld(true); o.getWorldQuaternion(_q);
+    const put = (f, x, y, z) => { f.obj.position.set(x, y, z).applyMatrix4(o.matrixWorld); f.obj.rotation.order = "YXZ"; f.obj.quaternion.copy(_q); }, hand = (x, y, z, left) => { _v.set(x, y, z).applyMatrix4(o.matrixWorld); return { x: _v.x, y: _v.y, z: _v.z, w: 1, left, g: 0.8 }; }, float = air ? 0.16 * Math.sin(PI * u) : 0;
+    if (N.sits) { put(L, 0, RD.seat[0] + float, RD.seat[1]); L.hand = hand(0.275, 0.93, 0.16, true); L.hand2 = hand(-0.29, 0.93, 0.16, false); put(M, 0, RD.bar[0] + float * 0.5, RD.bar[1]); } else { L.obj.position.copy(H.at(N.s + 0.35, N.d + 1.05, 0.02, _w)); L.obj.rotation.set(0, h - PI * 0.62, 0); L.look(M.B.head); put(M, 0, 0, -0.90); }
+    M.hand = hand(HANDLE.x, HANDLE.y, HANDLE.z, true); M.hand2 = hand(-HANDLE.x, HANDLE.y, HANDLE.z, false); const who = talk.speaking(), wind = cl(N.v / 1.6, 0, 9); L.update(dt, { talk: who === "lulu", wind }); M.update(dt, { talk: who === "mirel", wind });
+}
+function swirl() { const m = N.lo.m, o = N.cart.obj.matrixWorld, u = N.k || 0, up = ease(u / 0.35) * (1 - ease((u - 0.80) / 0.20)); N.lo.L.forEach((c, i) => { const a = c.a + N.t * c.s * 1.2, r = c.r * up; _v.set(Math.sin(a) * r, 0.62 + c.y * up, Math.cos(a) * r - 0.2).applyMatrix4(o); _q.setFromEuler(_e.set(c.t + N.t * c.w, c.t * 2, N.t * c.w * 0.7)); m.setMatrixAt(i, _m.compose(_v, _q, ONE)); }); m.instanceMatrix.needsUpdate = true; }
+/** A coin every so many metres; toward the sea they ring higher. */
+function lays() { if (N.phase !== "go" && N.phase !== "roll" || N.v < 1.2) return; while (N.s - 0.9 > N.laid) { N.laid += RD.coin; const i = N.n++, m = HIGH(Math.round(lerp(9, 1, cl((N.d + 8.5) / 17)))); N.gold.add(N.laid, N.d - Math.sin(N.a) * 0.9); N.cart.flap(i % 2 === 0); if (i % 2 === 0) coin(m, i % 8 === 0 ? 0.42 : 0.24, { pan: cl(-N.d / 12, -0.6, 0.6) }); if (i % 8 === 0) coin(m - 12, 0.2, { late: 0.01 }); rumble(0.02, 0.12, 12); } }
+function tick(dt) {
+    thumbs.pedals(false); if (N.phase !== "go" && N.phase !== "roll") thumbs.stick("off"); const n = N, H = N.H; N.t += dt; N.clock.tick(dt); if (N !== n) return; leaning(dt); speed(dt); const air = N.phase === "air", v = air ? RD.v[2] * RD.slow : N.v; N.s = Math.min(N.phase === "go" && !N.after ? LINE : DH.end, N.s + v * Math.cos(N.a) * dt); if (air) { flying(dt); N.a *= 1 - tau(dt, 1.5); N.d += (cl(N.d, -5, 5) - N.d) * tau(dt, 1); }
+    N.bank += (N.lean * cl(N.v / 9) * RD.bank * (air ? 0.4 : 1) - N.bank) * tau(dt, 6); N.cart.tick(dt, v, 0); pose(dt); if (N.lo.m.visible) swirl(); lays(); N.gold.tick(dt); const dk = H.dark(N.s); N.glow.intensity = 6 * (1 - 0.98 * dk); N.face.intensity = (N.cam.startsWith("ride") ? 0 : 5) * (1 - dk);
+    const sea = step(DH.under[1], DH.under[1] + 30, N.s); N.K.update(dt, { v: air ? 0 : N.v, left: 0.9, high: 0 }); N.V.to("sea-below", 0.7 * sea, { tc: 0.8 }); const wv = cl((air ? 14 : N.v) / 13, 0, 1.08); N.V.to("ride-wind", 0.9 * wv ** 1.5, { rate: 0.8 + 0.3 * wv, hz: 500 + 4000 * wv, tc: 0.25 }); N.V.to("night-out", (1 - 0.7 * cl(wv, 0, 1)) * (1 - sea), { tc: 0.3 }); N.V.tick(); H.red.intensity = H.sig.is === "red" ? 10 : 10 * (1 - step(DH.stop + 12, DH.stop + 40, N.s)); if (H.lit > 0.5 && sea > 0.5 && !(N.t - (N.ov ?? -9) < 5)) { N.ov = N.t; N.V.play("beam-over", { vol: 0.8 }); }
+    if (N.asks) { N.at += dt; if (N.at > 0.35 && (input.pressed.interact || input.pressed.confirm || N.at > RD.alone)) { input.pressed.interact = input.pressed.confirm = false; N.got = true; } if (!ctx.paused) promptAt(glyph("interact"), _v.set(0, 0.95, 0.1).applyMatrix4(N.cart.obj.matrixWorld), H.set.camera, 26); } look(dt);
+}
+/** Pictures: [from (left, up, ahead of the cart), to, how wide]. */
+const VIEW = {
+    in: { t: [[-2.7, 1.66, 3.1], [0.42, 0.90, -0.05], 56], w: [[-2.0, 1.5, 2.9], [0.25, 0.98, -0.2], 40] }, up: { t: [[0.35, 2.05, -3.9], [-0.55, 2.85, 9.0], 54], w: [[1.6, 1.8, -3.6], [-0.9, 2.5, 9.0], 40] }, feet: { t: [[0.55, 1.22, 2.35], [0.0, 0.98, 0.1], 46], w: [[0.55, 1.15, 2.2], [0, 1.0, 0.1], 38] }, both: { t: [[1.25, 1.75, 3.3], [0.0, 1.16, -0.25], 46], w: [[1.3, 1.6, 3.0], [0, 1.2, -0.25], 36] },
+    light: { t: [[3.0, 1.62, 3.3], [-0.05, 1.16, -0.35], 48], w: [[2.7, 1.55, 3.0], [-0.1, 1.2, -0.35], 38] }, air: { t: [[3.6, 0.75, 3.5], [0, 1.72, -0.3], 58], w: [[3.4, 0.8, 3.1], [0, 1.55, -0.3], 48] }, back: { t: [[0.6, 2.9, 5.6], [0.1, 0.9, -2.6], 52], w: [[1.3, 2.4, 5.0], [0.3, 1.0, -3.0], 42] },
+};
+/** From behind, high enough to see the curves they've still got room for; and for faces, from in front. */
+function look(dt) {
+    const c = N.H.set.camera, H = N.H, tall = c.aspect < 1, o = N.cart.obj, cam = N.cam, was = N.wasCam; if (cam !== was) { N.cut = !(cam === "back" && was === "ride2"); N.wasCam = cam; N.ct = 0; } N.ct += dt; let f, roll = 0;
+    if (cam.startsWith("ride")) { const k = cl(N.v / 13), R = tall ? lerp(4.6, 6.4, k) : lerp(3.6, 4.9, k), y = tall ? lerp(2.7, 3.35, k) : lerp(2.1, 2.45, k); N.cd = N.cut ? N.d : lerp(N.cd ?? N.d, N.d, tau(dt, 6)); H.at(N.s - R, N.cd, y, _v); H.at(N.s + 7, lerp(N.cd, N.d, 0.7) * 0.94, tall ? 0.35 : 0.75, _w); f = (tall ? 58 : 48) + 14 * k; roll = -N.bank * 0.16; }
+    else { const [a, b, fov] = VIEW[cam][tall ? "t" : "w"], y = H.way(N.s, {}), h = y.h + (cam === "back" ? 0 : N.a * 0.5), O = o.position, q = (p, out) => out.set(O.x + Math.cos(h) * p[0] + Math.sin(h) * p[2], O.y - (cam === "air" ? N.y * 0.75 : 0) + p[1] - p[2] * y.p, O.z - Math.sin(h) * p[0] + Math.cos(h) * p[2]); q(a, _v); q(b, _w); f = fov; if (cam === "back" && N.high) { const u = ease((N.high += dt) / 4.6); _v.addScaledVector(q(tall ? [0, 11, 8] : [0, 6.5, 7], _a).sub(O), u); q([-N.d, 0, -34], _b); _w.lerp(_b, u * (tall ? 0.8 : 0.42)); N.gold.U.uSize.value = lerp(0.42, 1.0, u); } }
+    if (N.cut || !N.cp) { N.cp = _v.clone(); N.cl = _w.clone(); N.cf = f; N.cut = false; } else { const k = cam === "back" ? tau(dt, 1.6 + 2 * cl(N.ct - 1)) : 1; N.cp.lerp(_v, k); N.cl.lerp(_w, k); N.cf += (f - N.cf) * tau(dt, 3); } c.position.copy(N.cp); c.up.set(0, 1, 0); c.lookAt(N.cl); c.rotateZ(roll); if (Math.abs(c.fov - N.cf) > 0.01) { c.fov = N.cf; c.updateProjectionMatrix(); } c.updateMatrixWorld(); H.tick(dt, N.s, c, o.position, N.k);
+}
