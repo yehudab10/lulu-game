@@ -10,6 +10,7 @@ import { ensureModels } from "../../models.js";
 import { shared } from "../../core/save.js";
 import * as P from "./props.js";
 import * as CARD from "./card.js";
+import * as NIGHT from "./nightdrive.js";
 import { letGo } from "./acting.js";
 import { tower, enterTower, down } from "./tower.js";
 import * as X from "./sound.js";
@@ -71,6 +72,9 @@ export function mirelTo(where, o = {}) {
 const besideCar = side => { const c = ctx.car, x = -Math.cos(c.h), z = Math.sin(c.h); return new THREE.Vector3(c.pos.x + x * side, 0, c.pos.z + z * side); };
 function mirelTick(dt) {
     const m = W.mirel; if (!m || W.mode === "none") return; const o = m.obj, me = talk.speaking() === "mirel", c = ctx.car;
+    // (two headlights straight in her face: she stops and holds a hand up against them until they've gone by)
+    if (W.mode === "walk" && W.road && c.s > W.ms - 4 && far(c.pos, o.position) < 46) { const q = m.def && m.def.poses; if (q && q.up && !q.glare) q.glare = { ...q.up, spine: [0, 0, 0], neck: [0, 0, 0], head: [0.04, 0, 0] }; if (!W.glare) { W.glare = true; m.pose("glare", 0.35); } m.face(c.pos.x, c.pos.z, dt, 5); m.update(dt, {}); return; }
+    if (W.glare) { W.glare = false; m.pose5(false); }
     if (W.mode === "walk") { W.ms += 0.95 * dt; const p = at(W.ms, -8.7); o.position.set(p.x, 0.03, p.z); o.rotation.y = hAt(W.ms); if (W.armUp > 0) W.armUp -= dt; m.update(dt, { walk: 0.95, wave: W.armUp > 0 }); return; }
     if (W.mode === "own") return;          // (the place itself says where she goes: eighth.js)
     if (W.mode === "path") {        // she goes round to a place, then `then`
@@ -86,8 +90,10 @@ hook("tick", dt => {
     if (!W.on) { if (W.fades) W.fades.step(dt); return; } if (ctx.paused) return; const G = ctx.G; W.t += dt;
     if (G) { G.hearts = G.maxHearts; G.noPullOver = false; } if (W.fades) W.fades.step(dt); mirelTick(dt);
     if (W.road && ctx.state === "playing") {
-        const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 14 ? m : null);
+        const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 14 ? m : null); R.find(W.mode === "walk" || W.mode === "wait" ? m : null, d, W.t);
         if (W.mode === "walk") for (const q of [185, 95]) if (d < q && d > q * 0.6 && !W["saw" + q]) { W["saw" + q] = 1; R.strike(0.75, q > 100 ? 0.3 : 0.55); }      // (twice in a flash: something yellow, by the road. The second time it has legs)
+        // (past the light: said as soon as it's behind her, and again only if she really drives on)
+        if (c.s < AT.light - NIGHT.NEAR.light.over && W.run && c.s < (W.over || 1e9) - 600 && talk.idle()) { W.over = c.s; if (facts().mirel === "car") talk.say("drovebylight"); else talk.say("backlight"); } else if (c.s > AT.light - 20) W.over = 0;
         if (c.s > AT.tree - 22 && W.run && !W.stop) { W.stop = 1; talk.say("tree"); }
     }
     if (W.place && ctx.state === "playing") { W.says = talk.speaking(); W.place.tick(dt); }
@@ -97,6 +103,7 @@ hook("tick", dt => {
 hook("controls", (ctl, dt) => {
     if (!W.on) return; if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.stop) { if (ctx.car.s > AT.tree - 22 && Math.cos(ctx.car.h - hAt(ctx.car.s)) > 0) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } }      // (a tree is a tree: she can turn round)
+    if (W.road) NIGHT.controls(ctl, dt, { her: W.mode === "walk" || W.mode === "wait" ? W.ms : null, light: AT.light });
     if (W.road) ctl.steer = Math.max(-1, Math.min(1, ctl.steer + W.road.push * GUST.steer));
     if (!W.load) return; W.lag += (ctl.steer - W.lag) * Math.min(1, dt * 3.4); W.tail += (W.lag - W.tail) * Math.min(1, dt * 1.7); ctl.steer = Math.max(-1, Math.min(1, W.lag * 1.12 - W.tail * 0.24)); ctl.throttle *= 0.86; ctl.brake *= 0.82;      // (heavy behind: it answers late and swings on)
     W.load.rotation.z = (W.lag - W.tail) * 0.09; W.load.rotation.x = Math.max(-0.05, Math.min(0.05, (ctx.car.accelLong || 0) * 0.004));
@@ -139,7 +146,7 @@ export async function setup(f) {
     const mine = W.run; fetchSounds(f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp"); if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); await cast(); if (f.set) await (SETS[f.set] || night).need(); if (f.place) await PLACES[f.place].need(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
     clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
-    sky(W.night); W.stop = W.saw185 = W.saw95 = 0; if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
+    sky(W.night); W.stop = W.saw185 = W.saw95 = W.over = 0; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
     if (f.tower) enterTower(f.tower, W); if (f.set) (SETS[f.set] || night).enter(f.set);
     if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); } else { A.setMusic(null); fade(0, 1.1); }
 }
