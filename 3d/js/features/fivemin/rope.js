@@ -5,7 +5,7 @@
 // In the dark the five stand still, and nothing else happens to them: nobody slips, nobody is in danger. Halfway they stop anyhow; ✋ is the horn: long, short, short.
 // One sees the start, the middle and the end. Between them the picture is up at the lamp, where time goes by: two small lights that don't move, and something dark that does.
 import * as THREE from "three";
-import { carLamp } from "./carlamp.js";
+import { carLamp, HOOK } from "./carlamp.js";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as HUD from "../../hud.js";
@@ -156,7 +156,7 @@ async function play(n, from) {
     // from the car: a small window, and six of them in it, standing up
     n.phase = "car"; n.P.far(true); n.beam.goes = n.beam.dark = true; n.beam.k = 1; n.beam.on = 0; n.opens = false; n.open = 0; for (const p of n.held) p.f.obj.visible = false; inside(n); cut("window"); await wait(6.5);
     const m = W.mirel; m.sip = false; n.opens = true; await wait(0.8); put(m, -0.9, ROPE.door + 0.4, 0); lit(m); n.opens = false; void walkTo(m, [{ x: -0.35, z: -150, y: 0 }], 1.6); cut("small"); await wait(4.6);
-    for (const p of n.five) p.f.obj.visible = false; put(m, -0.60, -6.3, 0); void walkTo(m, [{ x: -0.55, z: -4.2, y: 0 }, { x: -0.05, z: -3.06, y: 0, h: 0 }], 0.70); cut("comes"); await when(() => !m.path.length, 14); await wait(0.5); void wait(1.3).then(() => n.M.play("hook", { vol: 0.5 })); m.holds = false; await hang(m); void walkTo(m, [{ x: -1.35, z: -2.4, y: 0 }, { x: -1.32, z: -1.25, y: 0, h: 1.05 }], 0.6); await when(() => !m.path.length && m.turn === undefined, 7); m.leans = true; await wait(0.4);
+    for (const p of n.five) p.f.obj.visible = false; put(m, -0.60, -6.3, 0); void walkTo(m, [{ x: -0.55, z: -4.2, y: 0 }, { x: -0.05, z: -3.06, y: 0, h: 0 }], 0.70); cut("comes"); await when(() => m.z > -3.5 || !m.path.length, 14); cut("hangs"); await when(() => !m.path.length && m.turn === undefined, 5); await wait(0.4); m.holds = false; m.look = n.lamp.position; void wait(1.35).then(() => n.M.play("hook", { vol: 0.5 })); await hang(m); m.look = null; await wait(0.7); void walkTo(m, [{ x: -1.35, z: -2.4, y: 0 }, { x: -1.32, z: -1.25, y: 0, h: 1.05 }], 0.6); await when(() => !m.path.length && m.turn === undefined, 7); m.leans = true; await wait(0.4);
     m.look = _headOf({ f: n.P.L }); cut("glass"); n.P.L.look(_headOf(m)); await wait(1.4); await says("yousaidfive", m); await wait(0.7); cut("lulu"); await wait(0.5); n.lt = true; await talk.say("iknowisaid"); await wait(1.2); m.leans = false; beside(m); n.M.play("door-shut", { vol: 0.7 }); cut("both"); await wait(2.4); await timer(n); await wait(1.0); await fade(1, 1.6); if (n.empty) n.empty(); n.log.push("over"); n.over = true;
 }
 const _car = new V(0, 1.0, -2), _feet = new V(-1.0, 0.1, -199.9), _headOf = p => p.f.B.head;
@@ -167,9 +167,8 @@ function sips(p) { if (!p.sip) return; const q = Math.max(0, Math.sin(N.t * 0.55
 /** She has the lamp in her right hand: on dry ground low beside her, in the water with the step for water. */
 function lit(m) { m.lit = true; m.carry = null; m.f.hand = m.f.hand2 = null; N.lamp.visible = true; m.f.lamp(N.lamp); }
 /** She hooks it onto the front of the car (at: how far left or right of its middle). Afterwards it stays there, wherever the car goes. */
-const HOOK = [0.0, 0.80, -2.20];
-async function hang(m) { const c = N.P.car; await m.f.hangs(N.lamp, N.P.fromCar(HOOK[0], HOOK[1] + c.position.y, HOOK[2], new V())); m.lit = false; hooked(); }
-function hooked() { const c = N.P.car; N.P.fromCar(HOOK[0], HOOK[1] + c.position.y, HOOK[2], N.lamp.position); N.lamp.rotation.set(Math.sin(N.t * 3.1) * 0.03, c.rotation.y + PI, 0); N.lamp.visible = true; }
+async function hang(m) { const c = N.P.car; await m.f.hangs(N.lamp, N.P.fromCar(HOOK[0], HOOK[1] + c.position.y, -HOOK[2], new V())); m.lit = false; hooked(); }
+function hooked() { const c = N.P.car; N.P.fromCar(HOOK[0], HOOK[1] + c.position.y, -HOOK[2], N.lamp.position); N.lamp.rotation.set(Math.sin(N.t * 3.1) * 0.03, c.rotation.y, 0); N.lamp.visible = true; }
 /** Where the rope goes round the bumper · how old Feldstein stands there, bent over it */
 const KNOT = [-0.44, 0.40, -2.09], TIED = -0.84, TIES = [KNOT[0] - KNEELS[2] * Math.sin(TIED), KNOT[2] - KNEELS[2] * Math.cos(TIED)];      // (he bends over the bumper, his knot is where the car's is)
 /** Three times round, and through. */
@@ -245,9 +244,10 @@ const SHOT = {
     window: { t: [[0.35, 1.45, -2.7], [0.80, 1.55, -201], 1.5], w: [[0.35, 1.45, -2.7], [0.55, 1.35, -201], 0.95], zoom: 1, k: 0.10 },
     small: { t: [[0.35, 1.45, -2.7], [0.10, 1.2, -201], 5.4], w: [[0.35, 1.45, -2.7], [0.10, 1.2, -201], 3.8], k: 0.10 },
     comes: { t: [[1.55, 1.62, 0.9], [-0.35, 0.72, -5.0], 50], w: [[1.95, 1.45, 0.5], [-0.45, 0.80, -4.6], 38] },
+    hangs: { rel: "car", t: [[-3.25, 1.30, -2.80], [0.25, 0.80, -2.52], 48], w: [[-2.95, 1.22, -3.0], [0.30, 0.86, -2.50], 33], k: 0.5 },
     glass: { t: [[0.42, 1.62, 0.45], [-1.26, 1.10, -1.25], 40], w: [[0.42, 1.60, 0.45], [-1.15, 1.10, -1.20], 32] },
     lulu: { t: [[-1.15, 1.62, -2.7], [-0.38, 1.20, 0.1], 34], w: [[-1.15, 1.58, -2.7], [-0.30, 1.24, 0.1], 26] },
-    both: { t: [[0.10, 1.50, -5.1], [0.0, 0.86, 0], 36], w: [[0.12, 1.30, -4.4], [0.0, 1.0, 0], 25] },
+    both: { t: [[0.10, 1.50, -5.1], [0.0, 0.86, 0], 36], w: [[0.12, 1.20, -5.4], [0.0, 0.86, 0], 25] },
 };
 Object.assign(SHOT, FIRST.SHOT, OVER.SHOT, WHOHAS.SHOT); export { SHOT };
 function view(dt) {
@@ -258,7 +258,7 @@ function view(dt) {
     }
     _m.lookAt(_a, _b, UP); c.position.copy(_a); c.quaternion.setFromRotationMatrix(_m); c.fov = fov * (s.zoom ? 1 - 0.10 * ease(t / 6) : 1); N.snap = false; c.near = /window|small/.test(N.shot) ? 1 : 0.1; c.updateProjectionMatrix(); c.updateMatrixWorld();
     // a little light from beside the lens, so that a face is one: never as much as the lamps behind them give
-    const sun = P.set.sun, dim = N.phase === "walk" || N.phase === "still" ? 0.42 + 0.58 * N.sh : 1, far = /window|small/.test(N.shot), toward = /^(front|back|hands|ankles)$/.test(N.shot), him = N.shot === "him", near = N.each && /^(asks|lulu6|lu|told|malka|dry6|pair|button|lamps6)$/.test(N.shot);
+    const sun = P.set.sun, dim = N.phase === "walk" || N.phase === "still" ? 0.42 + 0.58 * N.sh : 1, far = /window|small/.test(N.shot), toward = /^(front|back|hands|ankles)$/.test(N.shot), him = N.shot === "him", near = N.shot === "hangs" || N.each && /^(asks|lulu6|lu|told|malka|dry6|pair|button|lamps6|shoe7|two7|finger7|me7)$/.test(N.shot);
     // (they walk toward the tower: its light, and the wet road's, lie on them from the front, low, a little warm · at the door it's the little window beside it)
     if (toward) sun.position.set(0.9, 1.5, -6); else if (him) sun.position.set(3.6, 1.6, -2.6); else sun.position.set(_a.x - _b.x, 0, _a.z - _b.z).normalize().multiplyScalar(6).setY(5);
     sun.color.set(toward ? "#ffe6c4" : him ? "#ffcf8e" : "#ffffff"); if (near) sun.color.set("#ffe2bd"); sun.intensity = far ? 0 : (N.shot === "feet6" ? 0.16 : near ? 1.25 : toward ? 1.5 : him ? 1.5 : N.shot === "she6" ? 0.75 : N.shot === "tie" ? 1.5 : /above|top/.test(N.shot) ? 0.2 : 0.55) * dim;

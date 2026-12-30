@@ -34,6 +34,10 @@ export function carLamp({ signal = false } = {}) {
     g.flicker = dt => { t += dt; const a = 1 + 0.06 * sin(t * 9.1) + 0.04 * sin(t * 23.7 + 1); f.scale.set(0.5 + 0.5 * k, (0.5 + 0.5 * k) * a, 0.5 + 0.5 * k); shine(0.90 + 0.10 * a); return a; };
     g.free = () => { g.removeFromParent(); glow.dispose(); fire.dispose(); }; return g.lit(1);
 }
+/** Where it hangs on her car, in the car's own metres (+z: ahead): before the grille, over the bumper. */
+export const HOOK = [0.0, 0.80, 2.20];
+/** From 6.6 on it hangs there, and it burns: on whatever scene has her car in it. car: the object, +z ahead · went: "lulu" the one from the tower, else the one from the window · → { obj, tick(dt), free() } */
+export function hung(car, went, k = 3.2) { const l = carLamp({ signal: went === "lulu" }), p = new THREE.PointLight("#ffba66", k, 7, 1.5); l.at.add(p); l.position.set(...HOOK); l.traverse(o => { if (o.isMesh) o.castShadow = false; }); car.add(l); let t = 0; return { obj: l, light: p, tick(dt) { t += dt; l.rotation.x = Math.sin(t * 3.1) * 0.03; p.intensity = k * l.flicker(dt); }, free() { l.free(); p.removeFromParent(); } }; }
 const LOW = { h: [-0.232, 0.690, 0.110], e: [-0.7, 0.1, -1], f: [-0.10, -0.96, 0.25], p: [0.96, -0.08, 0.10], g: 0.88, ix: 0.86, th: 0.72 };
 export function lamps({ BACK, FEET, ON_ARM, inWater }) {
     const B = { ...BACK, spine: [0.06, 0, 0], chest: [0.10, 0, 0], head: [-0.16, 0, 0] }, W = inWater("mirel", { ...B, fL: [0.050, 0, 0.040, 0.14, 0], fR: [-0.050, 0, -0.020, -0.14, 0] }, { hs: 0.86, e: [0.8, 0, -1], f: [0.80, -0.60, 0.08], p: [-0.60, -0.80, 0] }, LOW);

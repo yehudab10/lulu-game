@@ -2,6 +2,7 @@
 // Mirel sits in the bus door and empties her shoe. It takes a while. Then somebody asks the question, and they run.
 import * as THREE from "three";
 import { fade } from "./stage.js";
+import { facts } from "./state.js";
 import * as A from "../../audio.js";
 import * as B from "./props.js";
 import * as FOLK from "./people.js";
@@ -37,29 +38,32 @@ function water(N) { const m = new THREE.MeshStandardMaterial({ color: "#b9cfe6",
 
 export async function whohas(N) {
     const { P } = N, W = N.who, M = W.mirel, m = M.f, Y = W.bubby, bus = P.bus, lb = P.mb, D = N.drive = { v: 0 }; N.phase = "who"; N.key = true; N.lt = true; P.level(-WHO.dry); P.at(...WHO.car, PI); P.busLamp.userData.k = 6; P.busLamp.position.z = -0.9; lb.step.visible = false; N.road = 0.5; N.beamAt = [0, 17, -640, 13, 0]; N.lightAt = 7;
+    N.lamp.free(); N.lamp = K.lamp(facts().went === "lulu"); K.hooked();      // (she hung it there; from now on it hangs there)
     const spot = (x, z, y = 0, o = new V()) => P.fromBus(x, y, z, o), face = () => K.headOf({ f: P.L }), aboard = new Map(); let shut = 0, shuts = 0, go = 0, pour = null, drops = null;
     // (a blanket out of the bus, folded: it's hard, and wet)
     { const q = B.box(0.40, 0.055, 0.86, "#5b6270", WHO.sit[0] - 0.12, P.mb.DOOR.floor + 0.027, (WHO.sit[1] + WHO.sit[2]) / 2); bus.add(q); K.own(q); }
     N.each = dt => {
         A.updateEngine(0, 0, 0, 0, false, true); shut = lerp(shut, shuts, tau(dt, 3.0)); lb.shut(shut); if (go) { D.b = lerp(D.b || 0, 5.2, tau(dt, 0.55)); bus.position.x += Math.sin(bus.rotation.y) * D.b * dt; bus.position.z += Math.cos(bus.rotation.y) * D.b * dt; bus.rotation.y = lerp(bus.rotation.y, 0.12, tau(dt, 0.6)); }
         for (const [p, [x, y, z]] of aboard) { bus.updateMatrixWorld(); spot(x, z, 0, _a); p.x = _a.x; p.z = _a.z; p.y = y; }
-        if (M.rides) rides(N); if (pour) pour(dt); if (drops) drops(dt);
+        K.hooked(); if (M.rides) rides(N); if (pour) pour(dt); if (drops) drops(dt);
     };
+    // (her purse stands beside her: she needs both hands)
+    let bag = null, hers = null; const purse = () => { bag = m.giveBag(); const g = new THREE.Box3().setFromObject(bag); bag.position.set(M.x + 0.16, -P.deep - g.min.y + 0.004, M.z - 0.23); bag.rotation.y = h + 0.25; P.scene.add(bag); bag.traverse(o => { if (o.isMesh) P.set.own(o.geometry); }); };
     // ── who is where ── the two in the door; everybody else round about, wet to the knees
     const h = PI / 2 + ROPE.bus[2]; for (const k in STAND) { const [x, z] = STAND[k], p = W[k]; K.put(p, x, z, Math.atan2(-3.9 - x, -5.5 - z)); p.look = m.B.head; p.f.pose("stand", 0); p.holds = p.march = false; p.rope = 0; }
     const Mk = W.malka; K.put(Mk, 0, 0, 0); aboard.set(Mk, [-0.62, 0.25, -2.72]); Mk.h = ROPE.bus[2] + 0.35; Mk.look = null; Mk.f.wear({ pad: false, pen: false });
-    { const p = spot(WHO.sit[0] - 0.30, WHO.sit[1]); K.put(M, p.x, p.z, h - 0.10, WHO.pad); m.wear({ shoes: false }); m.soaked(0.35); m.pose("bench", 0); M.sits = true; } Y.f.wear({ umbrella: false }); K.put(Y, -2.05, -7.0, -2.0); Y.look = null;
+    { const p = spot(WHO.sit[0] - 0.30, WHO.sit[1]); K.put(M, p.x, p.z, h - 0.10, WHO.pad); m.wear({ shoes: false }); m.soaked(0.35); purse(); m.pose("bench", 0); M.sits = true; } Y.f.wear({ umbrella: false }); K.put(Y, -2.05, -7.0, -2.0); Y.look = null;
     const shoe = one(1), pair = one(-1), run = water(N); P.scene.add(shoe, pair); K.own(shoe); K.own(pair); pair.position.set(M.x + 0.62, -P.deep, M.z + 0.24); pair.rotation.y = 1.1;
     // ── the shoe: both hands, and it turns over; and there's more in it than one would think ──
     let t = 0, sound = 0; pour = dt => {
         t += dt; const s = Math.sin(M.h), c = Math.cos(M.h), at = (x, y, z) => ({ x: M.x + c * x + s * z, y: y - P.deep + M.y, z: M.z - s * x + c * z }), over = ease((t - 0.6) / 1.0), shake = Math.max(0, Math.sin(t * 2.1)) ** 6 * Math.sin(t * 34) * 0.012 * (t > 3 ? 1 : 0), y = 0.72 + shake, g = at(0.02, y, 0.42); shoe.position.set(g.x, g.y, g.z); shoe.rotation.set(0, M.h + 0.5, 0); shoe.rotateX(lerp(0.1, 2.35, over));
-        m.hand = { ...at(0.13, y + 0.02, 0.38), w: 1, left: true, g: 0.7 }; m.hand2 = { ...at(-0.10, y + 0.01, 0.38), w: 1, left: false, g: 0.7 }; const w = cl((t - 1.1) / 0.3) * (1 - 0.75 * ease((t - WHO.pour + 3) / 3)), top = g.y - 0.02, x = g.x + s * 0.07, z = g.z + c * 0.07, thin = t > WHO.pour;
+        m.hand = { ...at(0.088, y + 0.02, 0.38), w: 1, left: true, g: 0.7 }; m.hand2 = { ...at(-0.045, y + 0.01, 0.38), w: 1, left: false, g: 0.7 }; const w = cl((t - 1.1) / 0.3) * (1 - 0.75 * ease((t - WHO.pour + 3) / 3)), top = g.y - 0.02, x = g.x + s * 0.07, z = g.z + c * 0.07, thin = t > WHO.pour;
         run.s.visible = over > 0.6 && !thin; run.s.position.set(x, top, z); run.s.scale.set(w * (1 + 0.2 * Math.sin(t * 23)), top + P.deep, w * (1 + 0.2 * Math.sin(t * 19 + 1))); const u = t % 0.9, q = top - u * u * 4.9; run.d.visible = thin && q > -P.deep; run.d.position.set(x, q, z);
         if (over > 0.6 && (sound -= dt) < 0) { sound = thin ? 0.9 : 0.42; N.M.play("wade-out", { vol: thin ? 0.12 : 0.28, rate: 1.35 + Math.random() * 0.2, take: 1 + Math.floor(Math.random() * 3) }); P.rings(x, z, 0.3); }
     };
     M.look = shoe.position; m.feel("calm"); K.cut("hump7"); N.log.push("shoe"); void K.walkTo(Y, [{ x: -3.0, y: 0, z: -6.7 }, { x: -3.35, y: 0, z: spot(1, WHO.sit[2]).z, h }], 0.95); await K.when(() => !Y.path.length && Y.turn === undefined, 7);
     { const p = spot(WHO.sit[0] - 0.30, WHO.sit[2]); void Y.f.pose("sit", 0.9); Y.sits = true; const x0 = Y.x, z0 = Y.z, h0 = Y.h, t0 = N.t; Y.carry = () => { const k = ease((N.t - t0) / 0.9); Y.x = lerp(x0, p.x, k); Y.z = lerp(z0, p.z, k); Y.y = WHO.pad * k; Y.h = lerp(h0, h + 0.12, k); }; } await K.wait(1.1);
-    K.cut("shoe7"); N.log.push("sat"); Y.look = shoe.position; await K.wait(3.4);
+    K.cut("shoe7"); N.log.push("sat"); Y.f.wear({ bag: false }); hers = FOLK.handbag(); hers.position.set(Y.x + 0.18, -P.deep, Y.z - 0.30); hers.rotation.y = h - 0.3; P.scene.add(hers); hers.traverse(o => { if (o.isMesh) P.set.own(o.geometry); }); Y.look = shoe.position; await K.wait(3.4);
     // ── four sentences, and sixty years in them ──
     K.cut("two7"); await K.wait(1.0); Y.look = { x: -1.2, y: 0.5, z: -6.2 }; await K.wait(0.5); await K.says("whosaidit", Y); await K.wait(1.1); M.look = K.headOf(Y); await K.wait(0.4); await K.says("didiwanttea", Y); await K.wait(1.4); await K.says("didyougetit", M); await K.wait(0.6); Y.look = K.headOf(M); await K.wait(0.7); await K.says("nonever", Y); await K.wait(1.6);
     // ── a finger with nothing on it ──
@@ -68,7 +72,7 @@ export async function whohas(N) {
     for (const k in ROUND) { const p = W[k], [x, z] = ROUND[k]; p.look = null; K.put(p, x, z, k === "fraidy" ? -2.6 : Math.atan2(-2.5 - x, -4.6 - z)); } K.cut("all7"); N.log.push("quiet"); await K.wait(0.7); let i = 0; for (const k of ["judge", "leibish", "bathrobe", "feldstein", "zaidy", "bubbe", "fraidy"]) { const p = W[k]; void K.when(() => false, 0.16 * i++).then(() => { p.look = Y.f.B.head; p.turn = Math.atan2(Y.x - p.x, Y.z - p.z); }); } M.look = Y.f.B.head; N.lookL = Y.f.B.head; await K.wait(2.1);
     for (const k in ROUND) W[k].x += 0.65; W.bathrobe.z += 0.7; K.cut("me7"); Y.look = null; await K.wait(1.0); Y.look = F.f.B.head; await K.says("dontlookatme", Y); await K.wait(0.55);
     // ── and then they run ── in what they have on their feet
-    F.down = N.t; N.log.push("run"); N.M.play("bus-answers", { vol: 0.8 }); K.cut("run7"); run.off(); pour = null; m.hand2 = null; pair.visible = false; for (const k in STAND) W[k].look = null; Y.look = M.look = N.lookL = null;
+    F.down = N.t; N.log.push("run"); N.M.play("bus-answers", { vol: 0.8 }); K.cut("run7"); run.off(); pour = null; m.hand2 = null; pair.visible = false; bag.visible = hers.visible = false; m.wear({ bag: true }); Y.f.wear({ bag: true }); for (const k in STAND) W[k].look = null; Y.look = M.look = N.lookL = null;
     Y.carry = null; Y.sits = false; void Y.f.pose("stand", 0.35); void m.pose("stand", 0.35); M.sits = false; M.y = Y.y = 0; { const p = spot(1.45, WHO.sit[1]), q = spot(1.40, WHO.sit[2]); M.x = p.x; M.z = p.z; Y.x = q.x; Y.z = q.z; }
     M.carry = () => { const s = Math.sin(M.h), c = Math.cos(M.h), g = { x: M.x + c * 0.20 + s * 0.24, y: 0.92 - P.deep, z: M.z - s * 0.20 + c * 0.24 }; m.hand = { ...g, w: 1, left: true, g: 0.8 }; shoe.position.set(g.x, g.y - 0.08, g.z); shoe.rotation.set(0.5, M.h, 0); }; const [cx, cz] = WHO.car;
     // (hers: to the seat beside Lulu)
