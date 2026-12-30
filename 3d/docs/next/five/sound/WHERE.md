@@ -255,10 +255,34 @@ It frightens because it's quiet. So the beds stop by themselves: 1.2 s after a k
 | `closet.hum(k)` | every frame, 0 to 1: a tug on its way to her finger; 0 when it's over |
 | `closet.jerk` · `closet.ding` | the tug · a bell a long way off |
 
+## What you wrote: 5.5 (`write.js`)
+
+`const K = X.cart(M)` with `M` the mouth `voice()` has already. The coins and their notes stay write.js's own; everything here lies under them.
+
+| where | line |
+|---|---|
+| every frame | `K.update(dt, { v, left, high, beam })`: how fast it rolls (m/s) · what's still in it (0…1) · 1 from above, 0 beside it · the angle from the light to where the cart is. It makes the sea, the wheels, the rattling when it's getting empty (from .45 down), and the light going over |
+| the cart's own words | `cart.on "squeak"`: `K.squeak(k)` · `"land"`: `K.land(k)` (with a load in it heavy, at the end a tin) |
+| she pushes, it's stuck, the kicks, the sigh | `K.creak()` · `K.jam()` · `K.kick(k)` · `K.sigh()` |
+
+## Hold it still: 5.7 (`hold.js`). No music
+
+`W = X.storm("hold"), L = X.lamp(W), E = X.hold(W, L)`; its files: `X.load("hold")` after `fetchSounds("lamp")`.
+
+| where | line |
+|---|---|
+| every frame | `E.update(dt, { cars, beam })`: the cars on the road (when they stand, the road is silent) and how bright the lamp is (0…1) |
+| her hand on the brass · Mirel goes down · the light is back in its place | `E.hand()` · `E.steps()` (nine, 4.9 s) · `E.back()` |
+| a gust starts | `E.gust(dir)`: one hears it come for two seconds (`HOLD.lead`), then it leans on the panes. Instead of `W.gust` |
+| a car is through | `E.horn(i, pan)`, `E.horn("his", pan)`. Thirty different ones, by number |
+| the last car | `E.door()`, and `E.leaves()` when it rolls |
+| nobody comes any more | `E.closes()` when the water starts to come. From then on it gets quiet by itself: the storm, the hum of the lamp. What's left is the water far down |
+| morning · the tea | `E.morning()` · `E.cup()` |
+
 ## Mirel's tune
 
 Long, short, short, six times, and a long one. It begins and ends on A flat, the lower of the horn's two notes. It's there once, when the windows of Midwood light up: each window its bit. Slower light, slower tune; quicker than one can hear it doesn't go. The notes are `X.TUNE` (MIDI, length), if somebody wants to hum it later: then it's already known.
 
 ## Making them again
 
-`CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. Chapter 4 is `four.py`, which also wants `DRY=<folder with the voices as they were spoken>`; it prints when the door and the shutter come in the last window (`sound.js › LAST`). A minute of the whole chapter as one file: `node listen.js out.mp3`.
+`CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. Chapter 4 is `four.py`, which also wants `DRY=<folder with the voices as they were spoken>`; it prints when the door and the shutter come in the last window (`sound.js › LAST`). Chapter 5 is `trail.py`. A minute of the whole chapter as one file: `node listen.js out.mp3`.

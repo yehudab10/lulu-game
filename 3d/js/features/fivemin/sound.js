@@ -9,9 +9,9 @@ import { A as TA, B as TB, notes } from "./tune.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
 const BASE = new URL("../../../assets/fivemin/sound/", import.meta.url).href, IN = 0.17;      // (a file that goes round has .35 s of itself before and behind the round)
 /** what goes round, and after how many seconds */
-export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, "rain-canopy": 9, "rain-bench": 15, polish: 6.981, "room-full": 12, "street-full": 11, "truck-old": 9, "timer-tick": 8, "kitchen-day": 9, stove: 6, "room-night": 10, clock: 8, "hall-air": 11, "hall-town": 13, "window-hum": 8, "string-hum": 3, closet: 9, "lobby-air": 15, paper: 2 };
+export const LOOPS = { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "road-far": 12, nobody: 17, "morning-water": 15, "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, "rain-canopy": 9, "rain-bench": 15, polish: 6.981, "room-full": 12, "street-full": 11, "truck-old": 9, "timer-tick": 8, "kitchen-day": 9, stove: 6, "room-night": 10, clock: 8, "hall-air": 11, "hall-town": 13, "window-hum": 8, "string-hum": 3, closet: 9, "lobby-air": 15, paper: 2 };
 /** what there are several of (never the same one twice in a row) */
-export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6, torch: 2, "step-her": 3, "step-lulu": 3, hey: 3, "hey-men": 3, "hey-all": 3, cheer: 4, "cheer-all": 3, laugh: 4, kids: 3, whistle: 3, "ring-hand": 4, stamp: 3, "stamp-run": 2, "stamp-all": 2, popper: 2, pushed: 4, flash: 2, beep: 3, "foil-coin": 2, "box-in": 2, "tower-lean": 3, "hall-step": 5, "hall-step-far": 5, string: 5, "string-tug": 2, "window-on": 3, "window-off": 2, "window-knock": 3, "window-voice": 6, snip: 4, "clock-hands": 2, "shutter-pull": 2, thick: 3, eye: 5, "lobby-step": 4, "glass-door": 2, "reed-pump-D": 2, "reed-pump-Gm": 2, "reed-pump-Cm": 2, "reed-pump-D7": 2, "reed-62": 2, "reed-63": 2, "reed-66": 2, "reed-67": 2, "reed-69": 2, "reed-70": 2, "reed-72": 2, "reed-74": 2, "reed-75": 2 };
+export const TAKES = { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3, gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6, torch: 2, "step-her": 3, "step-lulu": 3, hey: 3, "hey-men": 3, "hey-all": 3, cheer: 4, "cheer-all": 3, laugh: 4, kids: 3, whistle: 3, "ring-hand": 4, stamp: 3, "stamp-run": 2, "stamp-all": 2, popper: 2, pushed: 4, flash: 2, beep: 3, "foil-coin": 2, "box-in": 2, "tower-lean": 3, "hall-step": 5, "hall-step-far": 5, string: 5, "string-tug": 2, "window-on": 3, "window-off": 2, "window-knock": 3, "window-voice": 6, snip: 4, "clock-hands": 2, "shutter-pull": 2, thick: 3, eye: 5, "lobby-step": 4, "glass-door": 2, "reed-pump-D": 2, "reed-pump-Gm": 2, "reed-pump-Cm": 2, "reed-pump-D7": 2, "reed-62": 2, "reed-63": 2, "reed-66": 2, "reed-67": 2, "reed-69": 2, "reed-70": 2, "reed-72": 2, "reed-74": 2, "reed-75": 2 };
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
 /** what each place fetches */
 export const NEEDS = {
@@ -29,11 +29,12 @@ export const NEEDS = {
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
-    write: ["coin", "sea-storm", "kick", "pulley", "brake-soft", "foil", "handbag", "step-lulu"],      // (write.js)
+    write: ["coin", "sea-storm", "kick", "pulley", "brake-soft", "foil", "handbag", "step-lulu", "sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"],      // (5.5, write.js; the sea and the cart made by trail.py)
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
     windows: ["hall-air", "hall-town", "window-hum", "hall-step", "hall-step-far", "string", "string-letgo", "string-find", "string-tug", "string-jerk", "string-hum", "little-door", "window-on", "window-off", "window-knock", "window-voice", "hall-opens", "hall-all", "hall-bang", "last-late", "last-back", "last-with", "last-down", "last-up", "closet", "ding"],      // (4.4 and 4.5; made by four.py)
     lobby: ["lobby-air", "lobby-step", "glass-door", "ticket", "ding", "snip", "clock-hands", "shutter-pull", "paper-on", "paper", "paper-off", "thick", "eye", "rattle", "big-ding", "far-window", "thick-jerk", "lamps-out", "lamps-on"],      // (4.3 and 4.6; made by four.py)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
+    hold: ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"],      // (5.7, on top of "lamp"; made by trail.py)
     above: ["coin", "horn-van"],      // (5.6, above.js: with lamp)
     them: ["wipe", "gull-call"],      // (5.8, them.js: with lamp)
 };
@@ -50,7 +51,7 @@ export async function load(place) {
     await Promise.all(L.map(async n => { if (bufs.has(n)) return; bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && trim(n, await new C(1, 1, RATE(n)).decodeAudioData(ab)); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } }));
 }
 /** The wedding needs its room for the band: the people are unpacked smaller, the long far ones smallest; and nobody keeps the silence behind a sound. */
-const FAR = new Set(["room-full", "street-full", "train", "applause", "good-nights", "bus-held"]), RATE = n => (FAR.has(n) ? 16000 : NEEDS.ring.includes(n.replace(/-\d$/, "")) && !NEEDS.drive.includes(n.replace(/-\d$/, "")) ? 22050 : 32000);
+const FAR = new Set(["room-full", "street-full", "train", "applause", "good-nights", "bus-held", "road-far", "nobody", "water-closes", "his-leaves", "far-horn-his"]), RATE = n => (FAR.has(n) || n.startsWith("far-horn-") ? 16000 : NEEDS.ring.includes(n.replace(/-\d$/, "")) && !NEEDS.drive.includes(n.replace(/-\d$/, "")) ? 22050 : 32000);
 function trim(n, b) { if (LOOPS[n] || !b) return b; const D = Array.from({ length: b.numberOfChannels }, (_, c) => b.getChannelData(c)), n0 = b.length; let i = n0 - 1; while (i > 0 && D.every(d => Math.abs(d[i]) < 4e-4)) i--; i = Math.min(n0, i + 400); if (i > n0 * 0.95) return b; const o = new AudioBuffer({ length: i, numberOfChannels: D.length, sampleRate: b.sampleRate }); D.forEach((d, c) => o.copyToChannel(d.subarray(0, i), c)); return o; }
 export function free(place) { held.delete(place); const stay = new Set([...held.values()].flat()); for (const n of [...bufs.keys()]) if (!stay.has(n)) bufs.delete(n); }
 export const has = n => !!bufs.get(n);
@@ -90,6 +91,7 @@ const AT = {
     rope:   { roof: 0,    ground: 0.20, her: 0.70, glass: 0,   low: 0.50, howl: 0.36, sea: 0.42, far: 1 },
     lamp:   { roof: 0,    ground: 0,    her: 0,    glass: 1.0, low: 0.34, howl: 0.30, sea: 0.30, far: 1.4, hz: 1500 },
     round:  { roof: 0,    ground: 0,    her: 0,    glass: 0.8, low: 0.42, howl: 0.20, sea: 0.62, far: 3, hz: 2400 },
+    hold:   { roof: 0,    ground: 0,    her: 0,    glass: 0.42, low: 0.20, howl: 0.10, sea: 0.26, far: 3, hz: 2000 },      // (5.7: they have to hear thirty small horns through it)
     ground: { roof: 0,    ground: 0.40, her: 0.18, glass: 0,   low: 0.22, howl: 0.07, sea: 0.50, far: 5 },
 };
 /** Instead of storm.js › sound(), with the same three words update(S), thunder(v, late), stop(), and a few more. S: wind and windZ 0…1, calm, t; on the road also S.gust, S.near (somebody stands by the car) and S.v (how fast the car goes). */
@@ -175,17 +177,63 @@ export function lamp(W) {
         /** THE click. Nothing else may sound for half a second after it: the storm holds its breath */
         click() { M.play("bulb-click", { vol: 1.1 }); W.hush(0.7, 0.28); },
         /** the bulb comes on (half a second after the click) */
-        lit() { M.play("lamp-on"); hum = 1; },
+        lit() { M.play("lamp-on"); hum = 1; }, /** every frame, where the light comes and goes: how bright it is */ dim(k) { hum = clamp(k); },
         /** The beam stands over the sea, for the first time: all but silence, a hum, the glass. Then the storm comes back behind the pane */
         first() { W.at("round"); W.hush(3.4, 0.09); hum = 1; },
         /** every frame: om = how fast it's being turned (rad/s, .46 = as fast as she can). Slow = deep and quiet; the rail has joints: long, short, short */
-        round(dt, om = 0) { const w = Math.abs(om), k = clamp(w / 0.46); M.to("lamp-hum", hum ? 1 : 0, { tc: 0.3 }); M.to("lamp-turn", ran ? 0 : Math.pow(k, 0.7) * 0.85, { rate: 0.55 + k * 0.5, hz: 500 + k * 3800, tc: 0.12 }); if (ran || w < 0.04) return; if ((arc -= w * dt) < 0) { const L = [0.30, 0.15, 0.15]; arc += L[j % 3]; M.play("lamp-joint", { take: 1 + j % 3, vol: (j % 3 ? 0.45 : 0.7) * (0.5 + k * 0.5), rate: 0.9 + k * 0.15 }); j++; } },
+        round(dt, om = 0) { const w = Math.abs(om), k = clamp(w / 0.46); M.to("lamp-hum", +hum, { tc: 0.3 }); M.to("lamp-turn", ran ? 0 : Math.pow(k, 0.7) * 0.85, { rate: 0.55 + k * 0.5, hz: 500 + k * 3800, tc: 0.12 }); if (ran || w < 0.04) return; if ((arc -= w * dt) < 0) { const L = [0.30, 0.15, 0.15]; arc += L[j % 3]; M.play("lamp-joint", { take: 1 + j % 3, vol: (j % 3 ? 0.45 : 0.7) * (0.5 + k * 0.5), rate: 0.9 + k * 0.15 }); j++; } },
         /** a minivan far below starts */
         van(pan = -0.3) { M.play("van-start", { vol: 0.9, pan }); },
         /** The motor: tries, tries again, catches, and runs from then on (3.4 s until it's running evenly) */
         motor() { ran = true; M.to("lamp-turn", 0, { tc: 0.2 }); M.play("motor-catch"); M.to("motor", 0.55, { late: 2.7, tc: 0.7 }); },
         /** from below, by the car: the motor's up there, one hears it go round */
         below(vol = 0.32) { hum = 0; M.to("lamp-hum", 0); M.to("motor", vol, { tc: 1, hz: 900 }); },
+    };
+}
+
+// ───────────────────────── 5.5 · what you wrote ─────────────────────────
+/** The sea, the cart and the lamp going over; the coins and their notes are write.js's own. M: its mouth, so that all of it stops together. Everything here stays under the coins: they're the tune. */
+export function cart(M) {
+    let left = 1, over = 9;
+    return {
+        /** once a turn of the wheel (k: how fast 0…1) · Lulu puts her weight on it · a wheel stands crooked */
+        squeak(k = 0.5) { M.play("cart-squeak", { vol: 0.45 + 0.35 * k, rate: 0.94 + 0.16 * k }); }, creak() { M.play("cart-squeak", { vol: 0.9, rate: 0.74 }); }, jam() { M.play("cart-jam"); },
+        kick(k = 1) { M.play("cart-kick", { vol: 0.55 + 0.45 * k, rate: rnd(0.97, 1.04) }); }, /** it gives a little sigh */ sigh() { M.play("cart-sigh"); },
+        /** after a hop. With a load in it it's heavy; nearly empty it's a tin */
+        land(k = 1) { M.play("cart-land", { take: (Math.random() < 1 - clamp((left - 0.12) / 0.4) ? 4 : 1) + Math.floor(Math.random() * 3), vol: k * mix(1, 0.8, left) }); },
+        /** Every frame. v: how fast it rolls (m/s) · left 0…1: what's still in it · high: 1 from above, 0 beside it · beam: from the light to where the cart is (rad, going down through 0 when it gets there; 0.63 a second) */
+        update(dt, { v = 0, left: l = left, high = 0, beam = null } = {}) {
+            left = clamp(l); const r = clamp(v / 9) ** 0.6, e = clamp((0.45 - left) / 0.45) ** 1.5; M.to("sea-below", mix(0.75, 1, high), { tc: 0.8 });
+            M.to("cart-roll", r * mix(1, 0.55, high), { tc: 0.07, rate: mix(0.72, 1.12, r), hz: mix(6500, 3600, high) }); M.to("cart-tin", r * e * mix(1, 0.85, high), { tc: 0.06, rate: mix(0.9, 1.06, r) });
+            over += dt; if (beam != null && over > 5 && beam > 0 && beam < 0.72) { over = 0; M.play("beam-over", { vol: mix(0.8, 1, high) }); }
+        },
+    };
+}
+
+// ───────────────────────── 5.7 · hold it still ─────────────────────────
+/** W: the storm (at "hold"), L: lamp(W). Rain on the glass and a road full of cars, and from out there thirty small horns, each another one: long, short, short. Then the last one, then the water. And then nobody: that quiet is the scene. No music until it's morning. */
+export function hold(W, L = null) {
+    const M = W.M; let still = 0, quiet = 0, day = 0, dayTo = 0;
+    return {
+        /** a hand comes to lie on the brass · the light finds its place again */
+        hand() { M.play("on-brass"); }, back() { M.play("beam-back"); },
+        /** nine steps go down the stairs (Mirel's; 4.9 s) */
+        steps() { return M.play("steps-down", { vol: 0.9 }); },
+        /** Call it when the gust starts: two seconds one hears it come, then it leans on the panes. dir: where it blows to. Where nobody drives any more it needn't be so loud. */
+        gust(dir = 1) { return M.play("wind-comes", { pan: -0.45 * dir, vol: mix(0.9, 0.5, quiet), rate: rnd(0.985, 1.015) }); },
+        /** One car is through, and says so: which one (0…), or "his" */
+        horn(i, pan = 0.3) { return i === "his" ? M.play("far-horn-his", { pan }) : M.play("far-horn", { take: 1 + i % TAKES["far-horn"], pan: pan + ((i * 7) % 5 - 2) * 0.05, vol: rnd(0.9, 1.05) }); },
+        /** the last car, from right below: its door; and it drives off */
+        door() { return M.play("door-below", { pan: 0.1 }); }, leaves() { return M.play("his-leaves", { pan: 0.15 }); },
+        /** the water starts to come over the road (it takes nine seconds, and next to nothing is heard of it) */
+        closes() { still = 1; return M.play("water-closes"); },
+        /** it's another day. One gull, far out */
+        morning() { still = 0; dayTo = 1; M.play("gull-call", { take: 2, vol: 0.28, pan: -0.5, hz: 1900, late: 1.1 }); }, cup() { return M.play("cup"); },
+        /** Every frame. cars: those on the road ({ v } in m/s): when they stand, the road is silent · beam 0…1: how bright the lamp is (it hums, and in the quiet hardly) */
+        update(dt, { cars = [], beam = 1 } = {}) {
+            quiet += (still - quiet) * (1 - Math.exp(-dt / 3.2)); day += (dayTo - day) * (1 - Math.exp(-dt / 1.5)); let k = 0; for (const c of cars) k += clamp((c.v || 0) / 6); if (quiet > 0.02) W.hush(0.3, mix(1, 0.16, quiet)); if (L) L.dim(clamp(beam) * mix(0.38, 0.07, quiet));
+            M.to("road-far", Math.min(1, k / 16) ** 0.6, { tc: 0.7, pan: 0.12 }); M.to("nobody", quiet * (1 - day), { tc: 0.6 }); M.to("morning-water", day, { tc: 0.8 });
+        },
     };
 }
 
