@@ -13,10 +13,10 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vect
 
 /** list: [{ id, from, n, gap, d: i => metres from the middle }], in the order of data.js › COINS[beat]. */
 export function makeRows(beat, list) {
-    const road = ctx.world.highway, coins = [], rows = {}; for (const r of list) { const R = rows[r.id] = { id: r.id, from: r.from, to: r.from + (r.n - 1) * r.gap, n: r.n, got: 0, missed: 0, on: false, over: false }; for (let i = 0; i < r.n; i++) { const s = r.from + i * r.gap, d = r.d(i), p = road.point(s, d, {}); coins.push({ num: coins.length, R, i, s, d, x: p.x, z: p.z, v: COINS[beat][coins.length] || 1, t: -1, wait: 0, gone: false }); } }
+    const road = ctx.world.highway, coins = [], rows = {}; for (const r of list) { const R = rows[r.id] = { id: r.id, from: r.from, to: r.from + (r.n - 1) * r.gap, n: r.n, arch: r.arch, got: 0, missed: 0, on: false, over: false }; for (let i = 0; i < r.n; i++) { const s = r.from + i * r.gap, d = r.d(i), p = road.point(s, d, {}); coins.push({ num: coins.length, R, i, s, d, x: p.x, z: p.z, v: COINS[beat][coins.length] || 1, t: -1, wait: 0, gone: false }); } }
     if (coins.length !== COINS[beat].length) console.error("[story] coins", beat, coins.length, COINS[beat].length);
     const G = coinParts(), mesh = new THREE.InstancedMesh(G.geo, G.mat, coins.length); mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = 0; ctx.scene.add(mesh);
-    let T = 0, last = null, lastT = -9; const purse = makePurse();
+    let arch = null, T = 0, last = null, lastT = -9; const purse = makePurse();
     // sparks: little gold stars that go with the car and fall behind it
     const SN = 120, sg = new THREE.BufferGeometry(), sp = new Float32Array(SN * 3), sv = [], sk = new Float32Array(SN); let si = 0; for (let i = 0; i < SN; i++) { sv.push([0, 0, 0, 9]); sp[i * 3 + 1] = -50; } sg.setAttribute("position", new THREE.BufferAttribute(sp, 3)); sg.setAttribute("k", new THREE.BufferAttribute(sk, 1));
     const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: 1 } }, vertexShader: "attribute float k; uniform float px; varying float a; void main(){ a = k; vec4 m = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * m; gl_PointSize = px * k * 0.34 / max(0.5, -m.z); }", fragmentShader: "varying float a; void main(){ vec2 p = abs(gl_PointCoord - 0.5) * 2.0; float s = max(0.0, 1.0 - length(p)); float x = max(0.0, 1.0 - p.x * 7.0) * (1.0 - p.y) + max(0.0, 1.0 - p.y * 7.0) * (1.0 - p.x); gl_FragColor = vec4(vec3(1.0, 0.72, 0.22) * s * 1.2 + vec3(1.0, 0.9, 0.6) * x, 1.0) * min(1.0, a * 1.6); }" })); sparks.frustumCulled = false; ctx.scene.add(sparks);
@@ -27,7 +27,7 @@ export function makeRows(beat, list) {
     function take(c) {
         const r = pick(beat, c.num); if (!r) { c.wait = T + 1.5; return; }      // (no room to write: it stays where it is)
         c.t = 0; c.gone = true; c.R.got++; last = c; lastT = T; ring(c); purse.show(r === "new"); const car = ctx.car; if (car.speed > 8 && car.speed < FEEL.top) car.speed = car.speed + FEEL.push;
-        spark(c, c.v > 1 ? 12 : 8); if (c.i === c.R.n - 1 && !c.R.missed) spark(c, 34, 1.7);
+        spark(c, c.v > 1 ? 12 : 8); if (c.i === c.R.n - 1 && !c.R.missed) { spark(c, 34, 1.7); if (c.R.arch) arch = { t: 0, n: c.R.n }; }
     }
     const api = {
         coins, rows, mesh, ears: null, get lastT() { return T - lastT; },
@@ -42,6 +42,8 @@ export function makeRows(beat, list) {
                 if (c.gone) { c.t += dt; const u = Math.min(1, c.t / FEEL.fly), e = u * u; _p.lerp(_to, e); _p.y += Math.sin(u * Math.PI) * 1.1; yaw += u * 14; k *= (1 + 0.35 * Math.sin(u * Math.PI)) * (1 - e * 0.85); }
                 mesh.setMatrixAt(n++, _m.compose(_p, _q.setFromAxisAngle(UP, yaw), _s.setScalar(k)));
             }
+            // (a whole row somebody will ask about: all of it once more, in an arch over the two of them)
+            if (arch) { arch.t += dt; const u = arch.t, fx = Math.sin(car.h), fz = Math.cos(car.h); if (u > 3) arch = null; else for (let i = 0; i < arch.n && n < coins.length; i++) { const w = Math.min(1, Math.max(0, (u - i * 0.05) / 0.4)), o = Math.min(1, Math.max(0, (u - 2.2 - i * 0.04) / 0.4)), e = w * w * (3 - 2 * w) * (1 - o * o), a = Math.PI * (1 - (i + 0.5) / arch.n), x = Math.cos(a) * 2.7 * e; _p.set(P.x - fz * x, 1.35 + Math.sin(a) * 2.5 * e, P.z + fx * x); mesh.setMatrixAt(n++, _m.compose(_p, _q.setFromAxisAngle(UP, car.h + Math.sin(u * 5 + i * 0.5) * 0.7), _s.setScalar(0.15 + 0.85 * e))); } }
             mesh.count = n; mesh.instanceMatrix.needsUpdate = true; purse.tick(dt); sparkle(dt);
         },
         /** The row she's in (or right in front of) leans on the wheel: a gentle hand, less of it the more she steers herself. */

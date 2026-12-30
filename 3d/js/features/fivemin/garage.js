@@ -12,6 +12,7 @@ import { ensureModels, models, registerModels, cloneWithColors } from "../../mod
 import { SKINS } from "../../car.js";
 import * as talk from "./talk.js";
 import { fade } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
@@ -21,8 +22,8 @@ import { ears, fetchHome } from "./ears.js";
 registerModels({ smBubbeHouse: "bubbe_house" });
 /** The garage: half width, depth, height · the opening's half width and height · where the crate stands, where it's put down behind the car, where the car stands (its nose to the street). */
 export const G = { w: 1.75, d: 5.6, h: 2.6, ow: 1.4, oh: 2.2, from: -1.0, to: 2.32, car: 4.95 };
-/** Metres a second with the crate between them; seconds the tipping takes; seconds of nothing before Bubbe does it by herself. */
-export const HAUL = { v: 0.95, tip: 1.7, alone: 9, creep: 0.07 };
+/** Metres a second with the crate between them; seconds the tipping takes; seconds of nothing before Bubbe does it by herself; how long one ✋ keeps it moving, along the floor and up. */
+export const HAUL = { v: 0.95, tip: 1.7, alone: 9, creep: 0.07, tug: 1.15, lift: 0.8 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 let N = null;
 export const garage = { get on() { return !!N; }, get st() { return N; } };
@@ -111,10 +112,10 @@ function tick(dt, Pr) {
         N.v = lerp(N.v, w * 1.5, 1 - Math.exp(-dt * 8)); const nx = N.p.x + dx * N.v * dt, nz = N.p.z + dz * N.v * dt; if (Math.abs(nx) < 1.7 && nz < 6 && nz > N.z + 0.7 && !(Math.abs(nx) < 1.2 && nz > G.car - 2.4)) { N.p.x = nx; N.p.z = nz; lw = N.v; } if (w) N.h += wrap(Math.atan2(dx, dz) - N.h) * Math.min(1, dt * 9); else N.h += wrap(Math.atan2(0 - N.p.x, N.z - N.p.z) - N.h) * Math.min(1, dt * 4);
         if (said("someplace")) { if (d0 < 1.3 || N.idle > 6) N.near = [0]; if (N.near && (use || d0 < 0.45 && go && N.t - (N.gt || (N.gt = N.t)) > 0.5)) { N.phase = "haul"; N.idle = 0; cue("garage.lift", () => { noise(0.2, 0.1, 240); tone(96, 0.3, "triangle", 0.12, 70); }); rumble(0.4, 0.2, 180); } else if (N.idle > HAUL.alone && !N.alone) { N.alone = true; talk.say("haveit"); talk.say("haveit2").then(() => { if (N) N.called = true; }); } if (N.alone) { N.z = Math.min(G.to, N.z + HAUL.creep * dt * (0.6 + 0.6 * Math.max(0, Math.sin(N.t * 2.2)))); if (N.z > N.p.z - 0.8) N.p.z = N.z + 0.8; if (N.z >= G.to) { N.phase = "tip"; N.idle = 0; } } }
     } else if (N.phase === "haul") {
-        let g = go; if (use) N.heave = 0.45; if (N.heave > 0) { N.heave -= dt; g = Math.max(g, 0.9); } if (N.idle > HAUL.alone) g = 0.35; N.v = lerp(N.v, g * HAUL.v, 1 - Math.exp(-dt * 5)); N.z = Math.min(G.to, N.z + N.v * dt); lw = -N.v; bw = N.v; N.near = N.v < 0.1 ? [0] : null;
+        let g = go; if (use) N.heave = HAUL.tug; if (N.heave > 0) { N.heave -= dt; g = Math.max(g, 0.9); } if (N.idle > HAUL.alone) g = 0.35; N.v = lerp(N.v, g * HAUL.v, 1 - Math.exp(-dt * 5)); N.z = Math.min(G.to, N.z + N.v * dt); lw = -N.v; bw = N.v; N.near = N.v < 0.1 ? [0] : null;
         const st = Math.floor(N.z / 0.42); if (st !== N.step) { N.step = st; cue("garage.shuffle", () => noise(0.12, 0.05, 210)); rumble(0.12, 0.1, 50); } if (N.z >= G.to - 0.01) { N.phase = "tip"; N.idle = 0; N.v = 0; cue("garage.setdown", () => { tone(74, 0.22, "triangle", 0.2, 48); noise(0.1, 0.12, 180); }); rumble(0.5, 0.2, 140); }
     } else if (N.phase === "tip") {
-        let g = go; if (use) N.heave = 0.5; if (N.heave > 0) { N.heave -= dt; g = Math.max(g, 1); } if (N.idle > HAUL.alone) g = 0.5; const was = N.u; N.u = clamp(N.u + (g > 0 ? g / HAUL.tip : N.u < 0.45 ? -0.5 : 0) * dt, 0, 1); N.near = g ? null : [0]; if (was < 0.45 && N.u >= 0.45) { cue("garage.edge", () => { noise(0.12, 0.14, 420); tone(130, 0.12, "square", 0.03); }); rumble(0.4, 0.4, 100); }
+        let g = go; if (use) N.heave = HAUL.lift; if (N.heave > 0) { N.heave -= dt; g = Math.max(g, 1); } if (N.idle > HAUL.alone) g = 0.5; const was = N.u; N.u = clamp(N.u + g / HAUL.tip * dt, 0, 1); N.near = g ? null : [0]; if (was < 0.45 && N.u >= 0.45) { cue("garage.edge", () => { noise(0.12, 0.14, 420); tone(130, 0.12, "square", 0.03); }); rumble(0.4, 0.4, 100); }
         if (N.u >= 1) { N.phase = "straps"; N.idle = 0; N.ht = 0; N.n = 0; N.straps[0].visible = true; cue("garage.trunk", () => { tone(62, 0.3, "triangle", 0.26, 40); noise(0.16, 0.16, 150); }); rumble(0.7, 0.3, 220); N.drop = 0.35; }
     } else if (N.phase === "straps") {
         N.ht += dt; if (N.n < 2 && N.ht > 0.45) { N.near = [0]; if (use || N.idle > HAUL.alone * 1.6) { N.sl[N.n] = 0.001; cue("garage.strap", () => { for (let i = 0; i < 5; i++) tone(900 + i * 60, 0.03, "square", 0.022, 0, i * 0.045); noise(0.18, 0.08, 700); }, N.n); rumble(0.35, 0.6, 180); N.n++; N.ht = 0; N.idle = 0; if (N.n < 2) N.straps[1].visible = true; else N.phase = "bye"; N.pull = 0.5; N.drop = 0.18; } }
@@ -125,6 +126,7 @@ function tick(dt, Pr) {
     const Z = G.car - 1.5, on = N.phase === "straps" || N.phase === "bye" || N.phase === "in"; if (N.phase === "tip") { const a = ease(N.u / 0.45), b = ease((N.u - 0.45) / 0.55); T.position.set(0, lerp(a * 0.34, 0.98, b), lerp(N.z + a * 0.12, Z, b)); T.rotation.set(-0.5 * a * (1 - b), 0, 0); } else if (on) { if (N.drop > 0) N.drop -= dt; T.position.set(0, 0.98, Z); T.rotation.set(0, 0, 0); N.S.car.position.y = N.drop > 0 ? -Math.sin(N.drop * 18) * 0.035 : 0; } else { const w = N.phase === "haul" ? N.v / HAUL.v : N.alone ? 0.4 : 0; T.position.set(Math.sin(N.z * 7.5) * 0.02 * w, 0.03 + Math.abs(Math.sin(N.z * 7.5)) * 0.07 * w, N.z); T.rotation.set(0, Math.sin(N.z * 7.5) * 0.035 * w, Math.cos(N.z * 7.5) * 0.03 * w); }
     if (N.phase === "in" && N.away == null && N.ht > 0) S.car.position.y = 0;
     people(dt, lw, bw); if (!N) return; if (N.phase === "in") leave(dt); else view(dt); S.update(dt); if (!N) return;
+    thumbs.stick(/talk|haul|tip/.test(N.phase) ? "on" : "off");
     if (N.near && !ctx.paused && N.phase !== "in") promptAt(glyph("interact"), N.phase === "bye" ? _a.set(-0.95, 1.05, G.car + 0.2) : _a.copy(N.T.position).add(_b.set(N.phase === "straps" ? -0.62 : N.phase === "talk" ? 0.3 : -0.5, N.phase === "straps" ? 0.75 : 0.3, N.phase === "straps" ? (N.n ? 0.25 : -0.2) : 0.42)), S.set.camera, 0);
     else HUD.prompt(ctx.paused || N.phase === "in" ? "" : N.near ? glyph("interact") : N.phase === "talk" && N.idle > 2.2 && N.idle < 3.6 ? moveSign() : "");
 }
