@@ -6,7 +6,7 @@
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
 /** Meters. rows: where · unit: car + truck + gap · tilt: how far up the noses are (rad), axle: what they turn about · bed, cab, hood: [how long, how high] · tw: half a truck's width · near: a truck with nothing on its hook stands so much closer · n: how many in a row · hop: by herself she gets up to the first of these, what needs more than the second she only tries when she's alone · go: how fast the column rolls · rules: the runner's (footrun.js) */
 export const CO = { rows: [-1.5, 1.5], unit: 12.8, tilt: 0.19, axle: 1.44, bed: [2.3, 1.05], cab: [1.7, 2.32], hood: [1.15, 1.5], tw: 1.02, near: 2.3, n: 20, hop: [5.0, 6.6], go: 2.9,
-    rules: { speed: 3.2, g: 10.5, hop: 3.3, jump: 6.1, most: 7.6, floor: 0.5, pull: 0.55, near: 4.4, side: 6, sit: 0.6, alone: 10, aims: true, beat: 0.3 } };
+    rules: { speed: 3.2, g: 9.5, hop: 3.3, jump: 6.1, most: 7.6, floor: 0.5, pull: 0.55, near: 4.4, side: 6, sit: 0.6, alone: 10, aims: true, beat: 0.3 } };
 /** How long she stays where there's something: [at least, until she goes on by herself], seconds */
 export const STAY = { open: [0.7, 1.9], roof: [1.5, 2.9], hers: [0.5, 1.15], wash: [99, 99] };
 /** One thing at a time, seldom two: [left row, right row]. "" an ordinary car · bare: nothing on the hook (over to the other row, or into the mats) · mattress · open: a convertible · roof: its sunroof is just opening · hers: the pink one · none: not there (the minivan stands in front of both).  The empty hooks say which row she's in, so nearly everybody gets nearly everything */
@@ -20,7 +20,7 @@ export const WAY = { z: 194, x: -247.4, hwy: [-250, -205], to: [1, 0.222], lane:
 export class Way {
     constructor() {
         const l = Math.hypot(...WAY.to), [ux, uz] = WAY.to.map(q => q / l), px = WAY.hwy[0] - uz * WAY.lane, pz = WAY.hwy[1] + ux * WAY.lane, k = (WAY.x - px) / ux, cz = pz + uz * k; this.turn = Math.acos(-uz); const T = WAY.r * Math.tan(this.turn / 2); this.d = Math.sign(ux);
-        this.z1 = cz + T; this.arc = WAY.r * this.turn; this.z0 = WAY.z; this.s = this.z0 - this.z1; this.ux = ux; this.uz = uz; this.ex = WAY.x + ux * T; this.ez = cz + uz * T;
+        this.z1 = cz + T; this.arc = WAY.r * this.turn; this.z0 = WAY.z; this.s = this.z0 - this.z1; this.ux = ux; this.uz = uz; this.cx = WAY.x + this.d * WAY.r; this.cz = this.z1; this.ex = WAY.x + ux * T; this.ez = cz + uz * T;
     }
     /** → { x, z, h }: h as three.js turns things that look along +z */
     at(w, x = 0, o = {}) {
