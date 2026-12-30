@@ -18,7 +18,7 @@ import * as COAT from "./coat.js";
 import * as KIT from "./drkit.js";
 import * as TUNE from "./tune.js";
 import { Rows } from "./drrows.js";
-import { Rail, carOn, hands } from "./drrail.js";
+import { Rail, carOn, hands, inTheWay } from "./drrail.js";
 import { Walker } from "./drwalk.js";
 import { Homeward, route } from "./homeward.js";
 import { lot } from "./lot.js";
@@ -167,16 +167,10 @@ function controls(ctl, dt) {
     N.steerTo = ctl.steer; const mine = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (mine) { N.idle = 0; N.self = false; N.hand = null; } else if ((N.idle += dt) > (N.phase === "cake" ? 3.5 : DR.idle) && N.phase !== "after") N.self = true;
     const top = N.phase === "look" ? DR.top.look : N.phase === "after" ? DR.top.after : DR.top.cake; if (N.self) { drives(ctl, p, dt); return true; } if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1.5) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
 }
-/** Somebody from the town across her way: she lets them go first. If the two of them are waiting for each other, she backs up a little; if that doesn't help three times, the other one turns off. */
-function inTheWay(ctl, dt) {
-    const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h), J = N.jam = N.jam || { t: 0, back: 0, n: 0 }; let o = null, best = 5.2 + Math.max(0, c.speed) * 0.7; for (const q of ctx.traffic ? ctx.traffic.cars : []) { const dx = q.x - c.pos.x, dz = q.z - c.pos.z, f = dx * fx + dz * fz; if (f > 0.5 && f < best && Math.abs(dx * fz - dz * fx) < 3.4) { best = f; o = q; } }
-    if (J.back > 0) { J.back -= dt; Object.assign(ctl, { throttle: 0, brake: 0.6, hold: false, steer: 0, fine: false, analog: true, handbrake: false, boost: false }); return true; }
-    if (!o) { if (c.speed > 2) J.t = J.n = 0; return false; } if (c.speed > 0.5) J.t = 0; else if ((J.t += dt) > 2.6) { J.t = 0; if (++J.n > 3) { ctx.traffic.remove(o); J.n = 0; } else J.back = 1.1; } Object.assign(ctl, { throttle: 0, brake: c.speed > 0.4 ? 0.7 : 0, hold: c.speed < 0.5, steer: 0, fine: false, analog: true, handbrake: false, boost: false }); return true;
-}
 /** Nobody's hands: she drives round the block, and later the cake to where it belongs, gently. */
 function drives(ctl, p, dt) {
     const l = N.phase === "look"; if (!N.hand) { const R = new Rail(l ? LOOP : AWAY), n = R.near(p.x, p.z); N.hand = { rail: n.d < 9 ? R : null, s: n.s }; if (!N.hand.rail) N.home = new Homeward(l ? "Avenue L" : "Avenue M", l ? -214 : 112); }
-    if (inTheWay(ctl, dt)) return;
+    if (inTheWay(N, ctl, dt)) return;
     if (!N.hand.rail) { N.home.drive(ctl, dt, 7); if (N.t % 1 < dt) N.hand = null; return; } const b = N.bus && !N.bus.away && Math.abs(p.x + 247) < 8 && p.z > N.bus.g.position.z; if (b && p.z - N.bus.g.position.z < 13) return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: ctx.car.speed < 0.5, steer: 0 }); hands(ctl, N.hand, p, l ? 8.6 : 7.8);
 }
 

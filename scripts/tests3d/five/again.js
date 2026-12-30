@@ -1,11 +1,12 @@
 // Story Mode, chapter 3 (features/fivemin/ch3.js): the page goes away in the middle of a scene, and comes back. "Go on" on the first page: the same scene again, from its beginning, and what was written down before it (whether she came along, whether she drove past, the cake, what was running) is still there.
+// ("five" goes on at the second she left it: the pigeon comes at 21, so the page goes away before that.)
 // In shares (fiveagain1.js …): each names its scenes as [beat, facts, how many seconds in].
 const SEE = require("./witness.js");
 module.exports = (name, list) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
     const origin = new URL(t.page.url()).origin, X = "__lulu3d.ctx.five", g = c => t.game(c), only = (process.env.FIVE || "").split(",").filter(Boolean), last = "__see.log[__see.log.length - 1]";
-    const page = async what => { await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, what, 120000)) return false; await t.page.evaluate(SEE); await t.page.evaluate(() => import("/3d/js/features/fivemin/sit.js").then(m => m.bird())); return true; };          // (the pigeon loads by itself four seconds in; nobody gets to that bench sooner)
+    const page = async what => { await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, what, 120000)) return false; await t.page.evaluate(SEE); return true; };
     if (!await page("the story's page")) return;
     for (const [b, f, sec] of list) {
       if (only.length && !only.includes(b)) continue; const what = b + (f.came ? ", with her" : ""), n = await t.L("__see.log.length");
