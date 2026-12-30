@@ -4,9 +4,10 @@
 import * as THREE from "three";
 import * as FOLK from "./people.js";
 import { mirel62 } from "./sixtytwo.js";
+import { pieceById } from "../clothes/data.js";
 const V3 = THREE.Vector3, PI = Math.PI, lerp = (a, b, k) => a + (b - a) * k;
 export const need = () => FOLK.ready("lulu", "mirel", "mirel62");
-/** left: which hand · sleeve: its color, how rough, how wide · up: how far above the handle's middle the palm's bone lies · z: where along it · deg: how the arm comes (0 = from straight behind her, + = from the right) */
+/** (Lulu's sleeve has the color of what she has on, as the player dressed her.) left: which hand · sleeve: its color, how rough, how wide · up: how far above the handle's middle the palm's bone lies · z: where along it · deg: how the arm comes (0 = from straight behind her, + = from the right) */
 const WHO = {
     lulu: { make: () => FOLK.lulu(), left: false, cloth: "#c98aa0", rough: 0.8, r: [0.033, 0.048], z: -1.50, cuff: "#f0c3d2" },
     young: { make: mirel62, left: false, cloth: "#59603a", rough: 0.34, r: [0.039, 0.060], z: -1.50, cuff: "#4a5030", plain: true },
@@ -44,7 +45,7 @@ function sleeve(q, w) {
 }
 const _u = new V3(0, 1, 0.01), _v = new V3();
 export function hand(who, set) {
-    const w = WHO[who], L = w.make(), out = new THREE.Group(), S = {}; out.name = "Hand_" + who;
+    const L = WHO[who].make(), o = who === "lulu" && L.look_ ? L.look_.outfit : null, piece = o && (pieceById(o.outer) || pieceById(o.top)), w = o ? { ...WHO.lulu, cloth: (piece && piece.color) || "#4FC3F7" } : WHO[who], out = new THREE.Group(), S = {}; out.name = "Hand_" + who;
     for (const how of ["hold", "open"]) { const q = take(L, w, how), m = new THREE.Group(), a = new THREE.Mesh(q.g, q.mat), b = sleeve(q, w); set.own(q.g, b.geometry, b.material); a.frustumCulled = b.frustumCulled = false; m.add(a, b); m.position.copy(q.palm).negate(); const g = new THREE.Group(); g.add(m); g.rotation.y = w.left ? -SIDE : SIDE; g.scale.setScalar(1.16); g.position.y = how === "hold" ? 0.020 : 0.016; out.add(g); S[how] = g; out.names = q.names; }
     if (L.free) L.free(); let k = 1;
     out.on = v => { k = v; S.hold.visible = v > 0.5; S.open.visible = v <= 0.5; const u = 1 - v; out.position.set(0.02 * u, 0.055 * Math.min(1, u * 2), w.z + 0.05 * u); return out; }; out.k = () => k; return out.on(1);
