@@ -474,6 +474,12 @@
    "try": [
     "Five minutes."
    ]
+  },
+  "takingit": {
+   "pick": "~5"
+  },
+  "usedtothink": {
+   "pick": "~7"
   }
  }
 }
