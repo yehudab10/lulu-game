@@ -190,6 +190,12 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | the cart's own words | `cart.on "squeak"`: `K.squeak(k)` · `"land"`: `K.land(k)` (with a load in it heavy, at the end a tin) |
 | she pushes, it's stuck, the kicks, the sigh | `K.creak()` · `K.jam()` · `K.kick(k)` · `K.sigh()` |
 
+## The night on the street: 5.1 to 5.4
+
+`night-out` (it comes with `X.load("push")`): air between sleeping houses, and a gutter that isn't quite done. Every frame `N.V.to("night-out", 1, { tc: 0.3 })` in 5.1, 5.2 and 5.3; in 5.4 `(1 - 0.7 * cl(wv, 0, 1)) * (1 - sea)`: at the red light the wind of the ride is gone, and that's what is left. Nobody notices it; without it there's nothing at all between two steps.
+
+5.1 and 5.3 are played in the world, and there Lulu's car idles as long as nobody turns it off: `A.updateEngine(0, 0, 0, 0, false, false)` every frame, as in `ringstreet.js`.
+
 ## The street sweeper: 5.1
 
 `X.load("sweeper")`, `const B = X.sweeper(M)` · every frame `B.update(dt, { m, v, pan })`: metres to him, his speed, where he is · `B.up()` in front of a coin, `B.down()` behind it. The brush loop stops and starts by itself with them. The lift is .75 s of hydraulics and then the clunk; coming down it's .85 s until it's on the street. Three lines are said here, so he should be 12 m away or more while somebody talks.

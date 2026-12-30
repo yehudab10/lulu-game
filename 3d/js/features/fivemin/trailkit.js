@@ -10,13 +10,14 @@ export const from = (p, l, f) => [p.x + Math.cos(p.h) * l + Math.sin(p.h) * f, p
 
 /** PICTURES. shots: { name: { t: [[l, y, f], [l, y, f], fov], w: the same sideways, to: { t, w }, sec: how long it drifts there } }; pose(): what they're measured from; W(x, z): into the scene's own metres.
  *  .aim(name, sec): cut, or over in so many seconds · .follow(fn, sec): somebody else's lens from now on, fn(dt, cam) */
+/** by: { t: p → [left, ahead] } in a shot (w: sideways): it counts from there instead of from the cart (somebody who doesn't always stand in the same spot). */
 export class Eye {
     constructor(shots, pose, W) { Object.assign(this, { shots, pose, W, name: "", t: 0, sec: 0, k: null, fn: null, was: null }); }
     aim(name, sec = 0) { this.keep(sec); this.name = name; this.fn = null; this.t = 0; this.p = { ...this.pose() }; }
     follow(fn, sec = 0) { this.keep(sec); this.fn = fn; this.name = ""; this.t = 0; }
     keep(sec) { this.sec = sec; this.was = sec && this.last ? { p: this.last.p.clone(), q: this.last.q.clone(), f: this.last.f } : null; }
     look(dt, cam) {
-        this.t += dt; if (this.fn) this.fn(dt, cam); else { const S = this.shots[this.name]; if (!S) return; const k = cam.aspect < 1 ? "t" : "w", s = S[k], e = S.to && S.to[k], d = S.to ? ease((this.t - this.sec) / S.sec) : 0, at = (v, o) => { const [x, z] = from(this.p, v[0], v[2]), q = this.W(x, z); return o.set(q[0], v[1], q[1]); }; at(s[0], _a); at(s[1], _b); let f = s[2]; if (e) { _a.lerp(at(e[0], new V3()), d); _b.lerp(at(e[1], new V3()), d); f = lerp(f, e[2], d); } cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m.lookAt(_a, _b, UP)); cam.fov = f; }
+        this.t += dt; if (this.fn) this.fn(dt, cam); else { const S = this.shots[this.name]; if (!S) return; const k = cam.aspect < 1 ? "t" : "w", s = S[k], e = S.to && S.to[k], d = S.to ? ease((this.t - this.sec) / S.sec) : 0, g = S.by && S.by[k] ? S.by[k](this.p) : null, sh = this.sh; if (g) { if (!sh || sh.n !== this.name) this.sh = { n: this.name, v: g }; else { sh.v[0] += (g[0] - sh.v[0]) * tau(dt, 2); sh.v[1] += (g[1] - sh.v[1]) * tau(dt, 2); } } else this.sh = null; const [gl, ga] = g ? this.sh.v : [0, 0], at = (v, o) => { const [x, z] = from(this.p, v[0] + gl, v[2] + ga), q = this.W(x, z); return o.set(q[0], v[1], q[1]); }; at(s[0], _a); at(s[1], _b); let f = s[2]; if (e) { _a.lerp(at(e[0], new V3()), d); _b.lerp(at(e[1], new V3()), d); f = lerp(f, e[2], d); } cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m.lookAt(_a, _b, UP)); cam.fov = f; }
         if (this.was && this.t < this.sec) { const u = ease(this.t / this.sec), w = this.was; cam.position.lerpVectors(w.p, _a.copy(cam.position), u); cam.quaternion.copy(_q.copy(w.q).slerp(cam.quaternion.clone(), u)); cam.fov = lerp(w.f, cam.fov, u); } else this.was = null;
         cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const l = this.last || (this.last = { p: new V3(), q: new THREE.Quaternion(), f: 50 }); l.p.copy(cam.position); l.q.copy(cam.quaternion); l.f = cam.fov;
     }
