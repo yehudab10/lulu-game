@@ -59,7 +59,7 @@ class Face:
                 def sh(dx, dy): return [loc(g * (r[0] * sx + np.cos(q8) * r[0] * sr * k + dx), r[1] * sy + np.sin(q8) * r[1] * sr * k + dy) for k in (0., 1.)], .0050 + float(bul(g * r[0] * sx + dx, r[1] * sy + dy))
                 s.flat(*sh(0, 0), "#ffffff", True, {"lookX": sh(look[0], 0), "lookY": sh(0, look[1])}, ao=0, kind=SHINE)
             q = np.linspace(-1, 1, n); cv = (1 - np.abs(q) ** 2.2) ** (1 / 2.2); X_ = q * w * 1.08; ks = np.array([0, .4, 1.] if s.lo else [0, .16, .4, .7, 1.])
-            tl_ = {"": 0 * q, "sad": slant * h * (.10 * S(-.1, -1, q) - .34 * S(-.3, 1, q)), "mad": slant * h * (-.34 * S(.3, -1, q) + .05 * S(.1, 1, q)), "ache": h * (.16 * S(.1, -1, q) - .40 * S(-.35, 1, q))}          # (sad: the outer corner of the lid sinks; cross: the inner one)
+            tl_ = {"": 0 * q, "sad": slant * h * (.10 * S(-.1, -1, q) - .34 * S(-.3, 1, q)), "mad": slant * h * (-.34 * S(.3, -1, q) + .05 * S(.1, 1, q)), "ache": h * (.20 * S(.1, -1, q) - .52 * S(-.45, 1, q))}          # (sad: the outer corner of the lid sinks; cross: the inner one)
             ga = h * (.34 * (1 - q ** 2) - .16)
             def upper(t, m=""):
                 top = h * (crease + .42) * cv + h * .05; e = (h * 1.03 * (1 - t) - h * 1.02 * t) * cv + tl_[m] * cv if m != "glad" else ga; R, O = [], []
@@ -76,10 +76,10 @@ class Face:
                 return R, O
             s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))][-3 if s.lo else 0:]), False, {"squint": lower(sq), **({"glad": lower(.35, "glad")} if glad else {}), **({"ache": lower(low + .05)} if s.near else {})}, kind=SKINNY)
             if s.near:          # (water along the lower lid: behind it until `well`)
-                q0 = q; q = np.linspace(-1, 1, 7); m_ = 7; q_ = q * .70; X2 = q_ * w * 1.08; c2 = (1 - np.abs(q_) ** 2.2) ** (1 / 2.2); fat = (.35 + .95 * np.exp(-((q + .30) / .42) ** 2)) * (1 - np.abs(q) ** 6)
+                q0 = q; q = np.linspace(-1, 1, 7); m_ = 7; q_ = q * .70; X2 = q_ * w * 1.08; c2 = (1 - np.abs(q_) ** 2.2) ** (1 / 2.2); fat = (1 - np.abs(q) ** 2.4) * (1 + .10 * np.cos(q * 5 + 1))
                 def wet(t, k):
-                    e = (-h * 1.03 * (1 - t) + h * .55 * t) * c2; up = h * .19 * fat * k; b = bul(X2, e); return [loc(X2, e - h * .05), loc(X2, e + up * .5), loc(X2, e + up)], np.stack([.0066 * k - .0030 * (1 - k) + b, .0084 * k - .0030 * (1 - k) + b, .0060 * k - .0030 * (1 - k) + b])
-                r0, o0 = wet(low, 0); r1, o1 = wet(sq, 0); s.flat(r0, o0, np.array([np.tile(C("#c9b9bb"), (m_, 1)), np.tile(C("#f3f1f4"), (m_, 1)), np.tile(C("#ffffff"), (m_, 1))]), False, {"well": wet(low, 1), "squint": (r1, o1 + .013 * max(0, sq - .2) + .0010), "ache": wet(low + .05, 0)}, ao=0, kind=EYE); q = q0
+                    e = (-h * 1.03 * (1 - t) + h * .55 * t) * c2; up = h * .25 * fat * k; b = bul(X2, e); return [loc(X2, e - h * .05), loc(X2, e + up * .80), loc(X2, e + up)], np.stack([.0066 * k - .0030 * (1 - k) + b, .0084 * k - .0030 * (1 - k) + b, .0060 * k - .0030 * (1 - k) + b])
+                r0, o0 = wet(low, 0); r1, o1 = wet(sq, 0); s.flat(r0, o0, np.array([np.tile(C("#d3cfd6"), (m_, 1)), np.tile(C("#dfe3ec"), (m_, 1)), np.tile(C("#ffffff"), (m_, 1))]), False, {"well": wet(low, 1), "squint": (r1, o1 + .013 * max(0, sq - .2) + .0010), "ache": wet(low + .05, 0)}, ao=0, kind=EYE); q = q0
                 for a_, sz in ((-.34, 1.), (.30, .62)):
                     q8 = np.arange(6) * math.pi / 3; e = lambda t: float((-h * 1.03 * (1 - t) + h * .55 * t) * (1 - abs(a_) ** 2.2) ** (1 / 2.2) + h * .075)
                     def spot(t, k): return [loc(a_ * w + np.cos(q8) * .0040 * sz * z, e(t) + np.sin(q8) * .0019 * sz * z) for z in (0., 1.)], (.0094 if k else -.0030) + float(bul(a_ * w, e(t)))
@@ -94,9 +94,10 @@ class Face:
         n = 5 if s.lo else n; col = C(col); L = bend(pts, n); k = np.linspace(0, 1, n); w = np.interp(k, [0, .25, .75, 1], [.75, 1, .7, .12]) * th
         for g, nm in ((1, "L"), (-1, "R")):
             def rows(dy=0., dx=0.): x, y = L[:, 0] + dx, L[:, 1] + dy; return [np.stack([g * x, y + w * q], -1) for q in (-1, -.35, .35, 1)], np.array([[off - .001] * n, [lift] * n, [lift] * n, [off - .001] * n])
-            s.flat(*rows(), np.array([np.tile(col * .7, (n, 1)), np.tile(col, (n, 1)), np.tile(col * 1.15, (n, 1)), np.tile(col * .9, (n, 1))]), False, {"brow" + nm: rows(up * (1 - .35 * k)), "mad": rows(mad[0] * (1 - k) ** 1.3 + mad[1] * k, -.007 * (1 - k)), "sad": rows(sad[0] * (1 - k) ** 1.5 + sad[1] * k), **({"ache": rows(.021 * (1 - k) ** 1.7 - .013 * k, -.004 * (1 - k))} if s.near else {})}, ao=0, kind=kind)
+            s.flat(*rows(), np.array([np.tile(col * .7, (n, 1)), np.tile(col, (n, 1)), np.tile(col * 1.15, (n, 1)), np.tile(col * .9, (n, 1))]), False, {"brow" + nm: rows(up * (1 - .35 * k)), "mad": rows(mad[0] * (1 - k) ** 1.3 + mad[1] * k, -.007 * (1 - k)), "sad": rows(sad[0] * (1 - k) ** 1.5 + sad[1] * k), **({"ache": rows(.033 * (1 - k) ** 1.6 - .020 * k, -.0075 * (1 - k))} if s.near else {})}, ao=0, kind=kind)
     def mouth(s, y, base, lip="#b8323c", inside="#3a0d12", teeth=.010, gap=None, **exp):
         if s.near and "chin" not in exp: exp["chin"] = dict(c=base.get("c", 0) - .0050, tl=base.get("tl", .007) * .80, tu=base.get("tu", .006) * .92, w=base.get("w", .036) * .90, dy=.0030, o=.0015)
+        if s.near and "ache" not in exp: exp["ache"] = dict(c=base.get("c", 0) - .0085, w=base.get("w", .036) * 1.04, tl=base.get("tl", .007) * .94, dy=.0010)
         if s.near and "half" not in exp: exp["half"] = dict(c=base.get("c", 0) + .0015, one=.0175, w=base.get("w", .036) * 1.10, tl=base.get("tl", .007) * .92)
         """base and every expression: w (half), c (corners up), u / l (how far it opens up / down), tu / tl (lips), p (corner shape), o (pushed out), dy, sk (one side higher). gap: (from, to): a tooth that's out"""
         n = 9 if s.lo else 15; x = -np.cos(np.linspace(0, math.pi, n)); lip = C(lip); B = dict(w=.036, c=.0, u=.0, l=.0, tu=.006, tl=.007, p=.6, o=0., dy=0., sk=0., one=0., bow=.35, t=1.); B.update(base)
