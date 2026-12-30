@@ -10,7 +10,7 @@ export const UPTO = null;
 export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     // 2.1 · the town goes out
     { id: "townout", from: { place: "town", mirel: "car" }, steps: [
-        ["if", "freshout", [["do", "card", "2 · HOME, PLEASE"], ["until", "playsordark"], ["if", "played", ["letthembe"]], ["until", "alldark"], 1.2, "blackout", 0.8, "noblackout", ["do", "outdark"], 0.6]],
+        ["if", "freshout", [["do", "card", "2 · HOME, PLEASE"], ["until", "wentout"], ["if", "sawthem", [["while", "beforefull", ["wereup", "wenttosleep", "allofthem"]]]], ["do", "outsaid"], ["until", "playsordark"], ["if", "played", ["letthembe"]], ["until", "alldark"], 1.2, "blackout", 0.8, "noblackout", ["do", "outdark"], 0.6]],
         // East 8th Street: the lot where her house stood (eighth.js). A part of this beat: whoever is further than this keeps his place
         ["if", "beforelot", [["do", "e8go"], ["until", "e8left"], "goleft", ["until", "e8on"], 0.3, "greendoor", ["until", "e8here"], "nextstreet", ["do", "e8out"], "thisone", ["until", "e8kitchen"], "thekitchen", 0.4, ["do", "e8toroom"], ["until", "e8room"], "myroom", 0.3, "wasbigger",
             ["until", "e8enough"], ["if", "e8tub", ["bathtub"]], 0.5, ["do", "e8booth"], 0.8, ["do", "e8light"], 0.4, "eightdollars", "notparking", "itseight", "ilivehere", "parkinglot", 0.3, "iseethat", ["do", "e8back"], ["until", "e8met", [[6, "comecold", ["do", "e8call"]]]], ["do", "e8hold"], 0.7, "couch", "justtonight", 0.3, ["do", "e8leave"], 1.0, "whatsthursday", "adate", "datedate", "whatsoup"]],
