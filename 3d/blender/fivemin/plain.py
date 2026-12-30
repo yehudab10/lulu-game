@@ -12,7 +12,7 @@ def visage(m, hc, r, skin, my=-.105, nose=(.022, .020, .026), nz=None, jaw=None,
     F.head((0, -.10, 1.), paint, rings=rs[0] if rs else (13 if bald else 11) + (0 if lo else 8), seg=rs[1] if rs else 20 if lo else 34, back=back or (176 if bald else 138)); x, y, a, b = eye
     F.eyes(x, y, a, b, iris=iris, r=pupil, rest=rest, low=.08, tilt=-.05, wing=wing, lashw=.0050, lash="#33241d", look=(.0095, .0095), bulge=.004, crease=.84, sq=.72, wide=.04, slant=1., old=old, shadow=lid, glad=True)
     F.blush(.104, -.064, .034, .026, blush, .7); F.brows([(.026, .070), (.066, .082), (.112, .062)], browth, brow, up=.016, mad=(-.018, .004), sad=(.016, -.013), lift=.0080, off=.0022)
-    F.mouth(my, dict(w=w, c=.003, tu=.0045, tl=.0062, bow=.25), lip=lip, inside="#451218", teeth=.011, smile=dict(w=w * 1.55, c=.0180, tu=.0034, tl=.0046, o=.0015), laugh=dict(w=w * 1.6, c=.0205, u=.005, l=.030, p=.75, tu=.0036, tl=.0048, o=.002), frown=dict(w=w, c=-.0110, dy=.002), open=dict(w=w * .92, u=.004, l=.0250), oo=dict(w=w * .55, u=.006, l=.012, p=.5, o=.007, t=.4),
+    F.mouth(my, dict(w=w, c=.003, tu=.0045, tl=.0062, bow=.25), lip=lip, inside="#451218", teeth=.011, smile=dict(w=w * 1.55, c=.0180, tu=.0034, tl=.0046, o=.0015), laugh=dict(w=w * 1.6, c=.0205, u=.005, l=.029, p=.48, tu=.0036, tl=.0048, o=.002), frown=dict(w=w, c=-.0110, dy=.002), open=dict(w=w * .92, u=.004, l=.0250), oo=dict(w=w * .55, u=.006, l=.012, p=.5, o=.007, t=.4),
             ee=dict(w=w * 1.35, c=.005, u=.004, l=.012, p=.4), press=dict(w=w * .95, c=-.002, tu=.0018, tl=.0024), smirk=dict(w=w * 1.12, c=.007, sk=.009))
     if lines: F.line([(.034, -.050), (.060, -.074), (.066, -.104)], .0026, .45, mv={"smile": ((.010, .006), 1.4), "laugh": ((.012, .006), 1.6)})
     return F
@@ -68,11 +68,19 @@ def wreath(m, F, col, part="all", r=.036, y=(.045, .005), a0=1.42, n=11):
 def tuft(m, c, r, col, part="all", n=6, k=4, w={"head": 1.}, kind=HAIR, R=None):
     c = np.asarray(c, float); V, T = ball(c, r, n, k, R); m.add(V, T, col, w, part, .8, kind=kind, s=lambda v: (v[:, 0] + v[:, 1] * 1.3) * 1.2)
 def beard(m, F, my, col, part="all", long=.09, n=11, off=.014):
-    """from ear to ear, under the mouth, down to a soft point"""
-    c, H = F.c, F.H; P = []; A = np.linspace(-1, 1, n); e0 = math.atan2(my - .026, .19)
+    """from ear to ear, under the mouth, down to a soft point. Its edge leaves room for the widest laugh (below its lower lip, in a round curve): where it crossed the lip, the lip's corners came through it like two teeth"""
+    c, H = F.c, F.H; P = []; A = np.linspace(-1, 1, n); A = np.sort(np.concatenate([A, [g * k for k in (.045, .09, .135, .18) for g in (1, -1) if np.abs(A - g * k).min() > .025]])); e0 = math.atan2(my - .026, .19); D = lambda a, e: np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)]); at = lambda a, e: H.out(c, D(a, e)[None])[0] - c
+    def top(k):
+        a = k * 1.62; e = e0 + (-.02 - e0) * abs(k) ** 1.5; x, y, _ = at(a, e); q = (x / .058) ** 2
+        if q >= 1: return e
+        lip = my + .013 * q ** .9 - .043 * (1 - q) ** .48; lo, hi = e - .6, e
+        if lip >= y: return e
+        for _ in range(24): mid = (lo + hi) / 2; lo, hi = (mid, hi) if at(a, mid)[1] < lip else (lo, mid)
+        return lo
+    E = [top(k) for k in A]
     for t in (0, .22, .5, .78, 1.):
         q = []
-        for k in A: a = k * 1.62; e = (e0 + (-.02 - e0) * abs(k) ** 1.5) * (1 - t) + (-1.22 + .25 * abs(k)) * t; d = np.array([[math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)]]); o = H.out(c, d)[0] + d[0] * off * (.4 if t == 0 else 1.3 if t < 1 else .3); g = max(0, math.cos(k * 1.5)) ** 1.4 * math.sin(math.pi * min(1, t * .86)) ; q.append(o + [0, -long * g, long * .30 * g])
+        for k, e1 in zip(A, E): a = k * 1.62; e = e1 * (1 - t) + (-1.22 + .25 * abs(k)) * t; d = D(a, e)[None]; o = H.out(c, d)[0] + d[0] * off * (.4 if t == 0 else 1.3 if t < 1 else .3); g = max(0, math.cos(k * 1.5)) ** 1.4 * math.sin(math.pi * min(1, t * .86)) ; q.append(o + [0, -long * g, long * .30 * g])
         P.append(q)
     V, T = grid(np.array(P), False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * (V[T].mean(1) - c)).sum() > 0 else T[:, ::-1]; m.add(V, T, col, {"head": 1.}, part, .7, kind=HAIR, s=lambda v: v[:, 0] * 1.4)
 def collar(m, j, R, folds, col, y0, y1, kind=FLUFF, part="all", wd=.034, a0=.10, a1=.52, off=.012):
@@ -84,3 +92,13 @@ def belt(m, j, R, folds, y, col, kind=FLUFF, part="all", r=.013, ends=(.22, .17)
     for g, L in zip((1, -1), ends):
         P = [f(y - .01, .05 * g, r * 1.4), f(y - L * .5, .09 * g, r * 1.2), f(y - L, .12 * g, r)]; V, T = tube(P, [r * .8, r * .7, r * .7], 5); m.add(V, T, col, tw, part, .6, kind=kind); tuft(m, P[-1], (.017, .030, .017), col, part, 5, 3, tw(P[-1]), kind)
 def extras(j, hc, face, wear, **k): return {"wear": wear, "up": j["up"], "fo": j["fo"], "hs": j["hs"], "headc": np.asarray(hc).tolist(), "face": face, **k}
+def dishtowel(m, P, w, part="towel", deep=.010, seed=0):
+    """a dish towel thrown over a shoulder: `P` rows of points from the front hem over the shoulder to the back hem. Small checks all over in one colour (the game's `a` and `b`: kit.py › CHECKS), crumpled, its hems crooked.
+    No bands, no stripes, no fringes, never white: a pale cloth with a stripe on a shoulder is a prayer shawl to whoever knows one"""
+    P = np.asarray(P, float); R, n = P.shape[:2]; o = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); o = nrm(o.reshape(-1, 3)).reshape(R, n, 3); mid = P.mean((0, 1)); o = o * np.sign((o * (P - mid)).sum() or 1)
+    i, j = np.meshgrid(np.linspace(0, 1, R), np.linspace(0, 1, n), indexing="ij"); end = np.abs(i - .5) * 2; c = P.mean(1, keepdims=True); k = (.74 + .26 * end ** 1.5)[..., None]          # (gathered where it lies on the shoulder)
+    fold = .5 + .5 * np.sin(j * 11 + 2.2 * np.sin(i * 7 + seed) + seed) + .35 * np.sin(i * 19 + j * 5 + seed * 2); Q = c + (P - c) * k + o * (deep * np.clip(fold, 0, 1.3) * (.55 + .45 * end))[..., None]
+    Q[0, :, 1] += .016 * np.sin(np.linspace(0, 3.4, n) + seed); Q[-1, :, 1] += .018 * np.cos(np.linspace(0, 2.6, n) + seed)
+    V, T = grid(Q, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * o.reshape(-1, 3)[T[:, 0]]).sum() > 0 else T[:, ::-1]
+    al = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P.mean(1), axis=0), axis=1))]); ac = np.linalg.norm(P[:, -1] - P[:, 0], axis=1).mean(); q = min(4.6, 2.10 / (al[-1] + .02)); u = (j * ac * q).ravel(); v = np.repeat((al - al[-1] / 2) * q / 2.6, n); assert np.abs(v).max() < .42          # (beyond that the checks would run out into stripes)
+    for A, B, K, ao in ((V, T, .62, .75), (V - o.reshape(-1, 3) * .004, T[:, ::-1], .42, .5)): m.add(A, B, np.full(3, K), w, part, ao, kind=CHECKS, s=lambda q: u); m.S[-1][:, 1] = CHECKS + v
