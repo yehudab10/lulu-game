@@ -5,12 +5,12 @@ import * as THREE from "three";
 import { Bag } from "../fivemin/guests.js";
 import { TOP } from "./diners.js";
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, hash = (i, k = 0) => { const s = sin(i * 91.7 + k * 47.3) * 43758.5453; return s - Math.floor(s); };
-/** her table: where its middle is (she sits at 0, 0 and looks along +z), how wide it is */
-export const MINE = [0, 1.12, 0.86], R = 0.84, SEAT = 1.10;
+/** her table: where its middle is (she sits at 0, 0 and looks along +z), how wide it is, and how deep (of that) */
+export const MINE = [0, 0.92, 0.90, 0.72], R = 0.84, SEAT = 1.10;
 export function layout(wide) {
     const tables = [], rows = wide ? [[0.35, [-3.55, 3.55]], [-2.35, [-7.6, -4.6, -1.55, 1.55, 4.6, 7.6]], [-4.95, [-6.1, -3.05, 0, 3.05, 6.1]], [-7.55, [-7.6, -4.6, -1.55, 1.55, 4.6, 7.6]], [-10.15, [-7.6, -4.6, -1.55, 1.55, 4.6, 7.6]]] : [[-1.75, [-1.75, 1.75]], [-4.2, [-2.9, 0, 2.9]], [-6.65, [-1.45, 1.45]], [-9.1, [-2.9, 0, 2.9]], [-11.55, [-2.95, 0, 2.95]], [-14.0, [-2.95, 0, 2.95]], [-16.45, [-2.95, 0, 2.95]], [-18.9, [-2.95, 0, 2.95]], [-21.35, [-2.95, 0, 2.95]]];
     for (const [z, X] of rows) for (const x of X) tables.push([x, z]); const seats = [], at = (tx, tz, a, r = SEAT) => ({ x: tx + sin(a) * r, z: tz + cos(a) * r, ry: a + PI });
-    seats.push({ ...at(MINE[0], MINE[1], PI + 1.02, 1.16), lady: true, look: 2, near: 2, k: 1 }, { ...at(MINE[0], MINE[1], PI - 1.02, 1.16), gent: true, look: 1, near: 2, k: 1.03 });
+    seats.push({ x: -1.03, z: 0.34, ry: 1.02, lady: true, look: 2, near: 2, k: 1 }, { x: 1.03, z: 0.34, ry: -1.02, gent: true, look: 1, near: 2, k: 1.03 });
     tables.forEach(([x, z], t) => { for (let i = 0; i < 8 && seats.length < 200; i++) { const a = PI + (i - 3.5) * 0.70 + (hash(t, i) - 0.5) * 0.10; seats.push({ ...at(x, z, a), t }); } });
     const z1 = wide ? -15.2 : -27.2, stage = { x: 0, z: z1 + 2.1, w: wide ? 9 : 6.4, d: 3.0, y: 0.55 }; for (let i = 0; i < 5; i++) seats.push({ x: (i - 2) * (wide ? 1.55 : 1.10), z: stage.z + (i % 2 ? -0.35 : 0.15), ry: 0, y: stage.y, band: i + 1, look: [0, 1, 0, 1, 0][i], d: 1 });
     const far = Math.max(...seats.map(s => Math.hypot(s.x, s.z))); seats.forEach((s, i) => { s.d = s.band ? 1 : Math.min(1, Math.hypot(s.x, s.z) / far); s.r = hash(i, 1); s.j = hash(i, 2); s.ph = hash(i, 4); s.near = s.near || Math.hypot(s.x, s.z) < 4.6; const a = Math.atan2(-s.x, 0.4 - s.z) - s.ry; s.to = Math.atan2(sin(a), cos(a)); });          // (to: how far they have to turn to see her)
@@ -28,7 +28,7 @@ export class Room {
         // tables: hers, and one twenty-five times
         const T = (r, n) => { const q = new Bag(); q.cyl(r, r + 0.10, TOP - 0.03, "#efe4d0", 0, (TOP - 0.03) / 2, 0, 0, 0, 0, n); q.cyl(r + 0.015, r + 0.015, 0.03, "#fbf5e8", 0, TOP - 0.015, 0, 0, 0, 0, n); q.cyl(0.05, 0.09, 0.20, "#d9b25c", 0, TOP + 0.10, 0, 0, 0, 0, 5); for (let i = 0; i < 3; i++) q.ball(0.085, 0.070, 0.085, ["#e98a96", "#f3c0b4", "#f0d08c"][i], 0.06 * cos(i * 2.1), TOP + 0.24 + 0.02 * (i % 2), 0.06 * sin(i * 2.1), 5); return q; };
         const many = (q, name, M) => { const m = q.done(name); own(m.geometry); const I = new THREE.InstancedMesh(m.geometry, m.material, M.length); M.forEach((e, i) => I.setMatrixAt(i, e)); I.name = name; I.frustumCulled = false; I.castShadow = false; own(I); g.add(I); return I; }, mx = (x, y, z, r = 0, k = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), new THREE.Vector3(k, k, k));
-        many(T(R, low ? 14 : 20), "DinnerTables", L.tables.map(([x, z]) => mx(x, 0, z))); { const q = new Bag(); q.cyl(MINE[2], MINE[2] + 0.12, TOP - 0.03, "#efe4d0", 0, (TOP - 0.03) / 2, 0, 0, 0, 0, 36); q.cyl(MINE[2] + 0.015, MINE[2] + 0.015, 0.03, "#fbf5e8", 0, TOP - 0.015, 0, 0, 0, 0, 36); this.mine = add(q, "HerTable"); this.mine.position.set(MINE[0], 0, MINE[1]); }
+        many(T(R, low ? 14 : 20), "DinnerTables", L.tables.map(([x, z]) => mx(x, 0, z))); { const q = new Bag(); q.cyl(MINE[2], MINE[2] + 0.12, TOP - 0.03, "#efe4d0", 0, (TOP - 0.03) / 2, 0, 0, 0, 0, 36); q.cyl(MINE[2] + 0.015, MINE[2] + 0.015, 0.03, "#fbf5e8", 0, TOP - 0.015, 0, 0, 0, 0, 36); this.mine = add(q, "HerTable"); this.mine.position.set(MINE[0], 0, MINE[1]); this.mine.scale.z = MINE[3]; }
         const sat = L.seats.filter(s => !s.band), c = new Bag(); c.box(0.40, 0.05, 0.40, "#b98a3e", 0, 0.445, -0.02); c.box(0.40, 0.42, 0.035, "#c99a4a", 0, 0.78, -0.225); c.box(0.36, 0.42, 0.34, "#8a6530", 0, 0.21, -0.02); many(c, "DinnerChairs", sat.map(s => mx(s.x, 0, s.z, s.ry)));
         { const q = new Bag(); q.box(0.44, 0.05, 0.42, "#b98a3e", 0, 0.445, -0.03); for (const s of [-1, 1]) { q.box(0.04, 1.08, 0.04, "#c99a4a", s * 0.21, 0.54, -0.24); q.box(0.04, 0.44, 0.04, "#b98a3e", s * 0.19, 0.22, 0.14); } q.box(0.42, 0.10, 0.035, "#c99a4a", 0, 1.03, -0.24); q.box(0.42, 0.06, 0.03, "#c99a4a", 0, 0.78, -0.24); this.chair = add(q, "HerChair"); }
         const p = new Bag(); p.add(new THREE.CylinderGeometry(0.115, 0.075, 0.022, 9, 1, true), "#f7f0e2", 0, 0.011, 0).add(new THREE.CircleGeometry(0.115, 9), "#fbf5ea", 0, 0.022, 0, -PI / 2).add(new THREE.CircleGeometry(0.086, 8), "#e0913f", 0, 0.025, 0, -PI / 2); this.plates = [...sat.map(s => [s.x + sin(s.ry) * 0.47, s.z + cos(s.ry) * 0.47]), [0, 0.49]]; many(p, "DinnerSoup", this.plates.map(([x, z]) => mx(x, TOP, z)));
@@ -40,5 +40,5 @@ export class Room {
     }
     steam(t, k) { this.fog.uniforms.t.value = t; this.fog.uniforms.k.value = k; }
     tick(t) { this.hand.rotation.z = -Math.floor(t) * PI / 30 - Math.min(1, (t % 1) * 9) * PI / 30; }
-    cloth(k, t) { this.mine.scale.set(1 + 0.05 * k * Math.abs(sin(t * 9)), 1, 1 + 0.06 * k * Math.abs(cos(t * 7))); this.mine.rotation.z = 0.012 * k * sin(t * 13); }
+    cloth(k, t) { this.mine.scale.set(1 + 0.05 * k * Math.abs(sin(t * 9)), 1, MINE[3] * (1 + 0.06 * k * Math.abs(cos(t * 7)))); this.mine.rotation.z = 0.012 * k * sin(t * 13); }
 }
