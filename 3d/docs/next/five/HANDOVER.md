@@ -19,11 +19,11 @@
 
 ## What's live
 
-Season 1, "Back in Five Minutes", chapters 1 to 4: https://lulu.boats/3d/storymode.html?storymode=1 (hidden; no button on the title yet). Two scenes by themselves: `&try=write`, `&try=run`. The owner was given both links and asked how they feel; no answer yet. Last landing: 4d5374c12 (every ✋ has a visible button on small phones), checked live in chapter 3; the two places in chapter 4 only by the tests.
+Season 1, "Back in Five Minutes", chapters 1 to 5 (chapter 5 since 2026-12-30, dbac4c0fe, played live upright: 5.1, 5.5, 5.8, no errors): https://lulu.boats/3d/storymode.html?storymode=1 (hidden; no button on the title yet). Two scenes by themselves: `&try=write`, `&try=run`. The owner was given both links and asked how they feel; no answer yet. Last landing: 4d5374c12 (every ✋ has a visible button on small phones), checked live in chapter 3; the two places in chapter 4 only by the tests.
 
 ## How it hangs together
 
-- Feature `3d/js/features/fivemin/`. `switch.js` SWITCH = false, opened by `?storymode=1`. `OPEN` in `index.js` = number of chapters live (now 4). `ch<n>.js` are loaded lazily. For trying: `ctx.five.open = 6; ctx.five.begin(6); ctx.five.play("<beat>")`.
+- Feature `3d/js/features/fivemin/`. `switch.js` SWITCH = false, opened by `?storymode=1`. `OPEN` in `index.js` = number of chapters live (now 5). `ch<n>.js` are loaded lazily. For trying: `ctx.five.open = 6; ctx.five.begin(6); ctx.five.play("<beat>")`.
 - Its own save (`lulu3dSave:storymode`), one purse with the regular game (`door.js`). Only `door.js` and `switch.js` may be imported by the regular game. Not in the iPhone app (test `storyapp`).
 - Its own pack, `3d/play/story/`; `?src=1` loads the source.
 - Voices: `3d/assets/fivemin/voice/<key>.mp3`, played only while the line's text is unchanged. Raw takes and tools: `ci/five-voices`. **Never delete `ci/five-voices` or `ci/story-sound`.**
@@ -55,15 +55,15 @@ friendsswitch, accountsfriends, skytrain, bankcrew3, voiceblock, voice2, lookpas
 
 What the builders report about their own work is marked "reported"; the rest I checked or saw myself.
 
-### Chapter 5 — next to go live. `ci/five-trail` 08c705e29 (WIP)
-All of 5.1 to 5.8 is joined, with voices and sound; it plays from the couch to the end. OPEN is still 4 there.
-1. Read run **52768328443** (fivetmp, fivemem6, fivetrail1; was still going). Last wide run 52760693548: red were fivelast1, fivelast2, fivehome, fivemem6.
-2. **fivemem6:** eight pictures left over after the second time through. Four of 256 are probably the cloths on Mirel's line (`cloth()` in holdhouse.js), now disposed, unconfirmed. Four of 64×64: source unknown; `mem5.js` prints where each canvas is made.
-3. **5.1 sometimes takes about 200 s instead of 32 s** until Mirel comes. It is NOT about coming from chapter 4 (that was a first guess, also still written in a commit message and in fivetmp.js). Not known whether a real player can hit it. `scripts/tests3d/fivetmp.js` traces it; delete that file before landing.
-4. `stage.js` has the two lines against the rain between 5.7 and 5.8, untested: run a set test from each of chapters 1 to 5.
-5. `ci/five-look` f3aecb9f0 (WIP, only syntax-checked) has the newer reach check: merge it. Known in `reach.js`: if a hand vanishes while it's waited for, `R.turning` stays true and blocks later presses; needs a time limit. fivehome's `tx_smTake` (chapter 2) at 390×844 is right at the edge of the picture, not looked at.
-6. Look at (reported weak): 5.2 upright, two tiny people on empty asphalt; 5.3, Bunim's face burnt out, sideways Lulu's head under the text; 5.5, dark faces; 5.8 upright, Lulu's hair over her face.
-7. Then all tests of chapters 1 to 5 + core, platform, storyapp; play it upright yourself; land with OPEN = 5.
+### Chapter 5: LIVE (dbac4c0fe)
+
+Builder's branch: `ci/five-trail` 07c821bbb. All 139 `five*` files + core, platform, storyapp, skip, ux green (runs 52780551412, 52783673591).
+
+Found on the way, worth knowing:
+- **Her picture could be taken away in every chapter.** On a device the game doesn't know yet, `features/lulu/index.js › look()` times fourteen Lulus behind the first page and then lets the picture go (`dropPicture`); the story's Lulu was sometimes made without one. The timing doesn't run on the story's page any more (`window.__luluSave`), and `five/mem5.js` checks it.
+- The beach people of chapter 2 stayed in memory (`coast.js`, `gone()`).
+- `fivering4`, "runs off": whoever gets into her own car there comes back with Mirel, and then the chapter may end at the bench instead of with the last song. Both are right.
+- Still open: 5.8, when the picture slides, its right edge smears for a moment.
 
 ### Chapter 6
 | Piece | Where | State |
