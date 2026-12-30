@@ -1,6 +1,7 @@
 """IMA, Lulu's and Dina's mother. The regular game's Ima (a dark sheitel, a purple top, a long skirt, a gold chain) with Lulu's face, twenty-five years on: the same head, eyes, brows and
 mouth, out of lulu.py; only the lids are heavier. It's two in the morning, she has a dish towel over her shoulder and she's resting."""
 from folk import *
+from plain import dishtowel
 import lulu as L
 SKIN, TOP, SKIRT, HC, MY = L.SKIN * [.985, .96, .95], C("#8a2aa6"), C("#4a466e"), L.HC, L.MY
 J = {**L.J, "hs": .98}
@@ -54,8 +55,8 @@ def towel(m):
     """a dish towel over her left shoulder: always"""
     s = surfof(TR, (6, .8)); X = .135; A, B = [], []
     def line(x): return [s(1.10, math.asin(min(.95, x / .185)), .012), s(1.17, math.asin(min(.95, x / .195)), .014), s(1.24, math.asin(min(.95, x / .195)), .014), np.array([x, 1.312 - .10 * max(0, x - .12), .112]), np.array([x, 1.352 - .22 * max(0, x - .10), .035]), np.array([x, 1.350 - .22 * max(0, x - .10), -.040]), np.array([x, 1.300 - .10 * max(0, x - .12), -.112]), s(1.23, math.pi - math.asin(min(.95, x / .195)), .014), s(1.15, math.pi - math.asin(min(.95, x / .195)), .014)]
-    P = np.array([bend(line(x), 15) for x in np.linspace(.082, .182, 5)]).transpose(1, 0, 2); V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * (V[T].mean(1) - [.12, 1.2, 0])).sum() > 0 else T[:, ::-1]; r = np.repeat(np.arange(15), 5); K = np.where(np.isin(r, (1, 2, 12, 13))[:, None], C("#4a83b8"), C("#f3eee0")); w = lambda p: (lambda k: {"chest": 1 - k, "armL": k})(.35 * float(S(.13, .19, p[0])) * float(S(1.24, 1.32, p[1])))
-    m.add(V, T, K, w, "towel", .8); m.add(V, T[:, ::-1], K * .7, w, "towel", .4)
+    P = np.array([bend(line(x), 15) for x in np.linspace(.082, .182, 6)]).transpose(1, 0, 2)
+    dishtowel(m, P, lambda p: (lambda k: {"chest": 1 - k, "armL": k})(.35 * float(S(.13, .19, p[0])) * float(S(1.24, 1.32, p[1]))), seed=2.6)
 def things(m):
     """a bowl of soup (on the bone `bag`, its middle at the bottom), a ladle (right hand)"""
     w = {"bag": 1.}; a = np.arange(18) * math.pi / 9; P = [[(math.sin(t) * r, y, math.cos(t) * r) for t in a] for r, y in ((.042, 0), (.046, .006), (.066, .022), (.082, .048), (.088, .066), (.082, .066), (.078, .056))]; V, T = fix(*grid(P, True, True, False), (0, .03, 0)); m.add(V, T, lambda v, n: np.where((v[:, 1] > .060)[:, None], C("#4a83b8"), C("#f4efe4")), w, "bowl", .6, crease=40, kind=GLOSS)

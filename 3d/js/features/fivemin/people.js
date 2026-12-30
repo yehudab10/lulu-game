@@ -265,7 +265,7 @@ const mirror = p => { const v = a => a && [-a[0], a[1], a[2], ...a.slice(3)], r 
 // asleep on her arm: her face to her left (asleepR: to her right). A back that goes up and down is all there is to see
 const ASLEEP = { ...I1, stiff: true, table: 0.775, turn: [0.15, 0, 0], spine: [0.33, 0, 0], chest: [0.38, 0, 0], neck: [0.30, 0, 0], head: [-0.488, 1.513, 0.334], L: { h: [0.235, 0.800, 0.520], e: [1, -0.3, 0], f: [-0.62, -0.02, 0.78], p: [0, -1, 0], g: 0.25 }, R: { h: [-0.020, 0.803, 0.480], e: [-1, -0.4, 0], f: [0.86, -0.02, 0.50], p: [0, -1, 0], g: 0.20 }, live(S, t) { const b = sin(t * 1.15); S.chest[0] -= 0.020 * b; S.spine[0] -= 0.012 * b; S.neck[0] += 0.028 * b; } };
 const IMA = {
-    name: "Ima", still: "stand", seat: "sit", mood: "calm", eager: 0.8, style: { hair: "#4a2d26" }, step: { stride: 0.52, lift: 0.030, bob: 0.009, sway: 0.020, roll: 0.040, wide: 0.058, out: 0.14, long: 0.35 },
+    name: "Ima", still: "stand", seat: "sit", mood: "calm", eager: 0.8, style: { hair: "#4a2d26", a: "#d98412", b: "#f7bd3c" }, step: { stride: 0.52, lift: 0.030, bob: 0.009, sway: 0.020, roll: 0.040, wide: 0.058, out: 0.14, long: 0.35 },
     moods: { asleep: { blink: 1, sad: 0.35, open: 0.10 }, half: { heavy: 0.92, sad: 0.55, browL: 0.55, browR: 0.30, open: 0.06, head: [0.04, 0, 0.05] }, calm: { sad: 0.22, heavy: 0.10 }, warm: { smile: 0.62, sad: 0.45, squint: 0.10, head: [0.02, 0, 0.07] }, worried: { sad: 0.95, wide: 0.35, browL: 0.25, browR: 0.25, press: 0.35, head: [0.04, 0, 0.05] }, laugh: { laugh: 0.8, glad: 1, browL: 0.5, browR: 0.5, head: [-0.05, 0, 0.05] } },
     poses: {
         stand: { ...I0, ...IS }, walk: { ...I0, ...IS },
