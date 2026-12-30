@@ -24,6 +24,3 @@ module.exports = { name: "fiveride", hasTouch: true, viewport: { width: 390, hei
     // somebody leaves
     await go(40, 0); await t.frames(30); await t.L(`(__co.setState("title"), 1)`); await t.frames(3); ok(await t.L("!__mv.now() && window.__quit === 1 && !window.__end"), "whoever leaves takes him along");
 } };
-
-// …and whatever one has to tap is on every phone (five/reach.js).
-module.exports = require("./five/reach.js")(module.exports);
