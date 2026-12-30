@@ -85,7 +85,8 @@ const _l = new V(), _r = new V(), _up = new V(0, 1, 0), HOLD = { handL: new V(Ma
 let paper = null;          // confetti: round her head, up, turned, half its length, its colour
 const BITS = [[0.35, 0.85, 0.4, 0.0149, "#fbf3e4"], [-0.55, 0.70, 1.3, 0.0140, "#f6d5de"], [0.95, 0.55, 2.2, 0.0131, "#d3e4f5"], [-1.15, 0.90, 0.2, 0.0149, "#f5e7b4"], [0.05, 1.20, 1.9, 0.0140, "#dcecd6"], [-0.15, 0.50, 2.8, 0.0123, "#fbf3e4"], [1.65, 0.75, 0.9, 0.0149, "#f6d5de"], [-1.75, 0.45, 1.6, 0.0140, "#d3e4f5"], [2.55, 0.80, 2.5, 0.0149, "#fbf3e4"], [-2.60, 0.60, 0.6, 0.0149, "#f5e7b4"], [2.05, 0.95, 1.1, 0.0140, "#fbf3e4"]];
 const NONE = {}, NECK = new V(0.38, 1.365, -0.285), WHEEL = new V(0.38, 1.02, 0.20);
-/** The regular Lulu's sleeves are open at the top, under the collar and her hair. This one's arms come forward and up, and there one would look into the sleeve: the same clothes with those openings closed (the shared shape stays as it is). */
+/** The regular Lulu's sleeves are open at the top, under the collar and her hair. This one's arms come forward and up, and there one would look into the sleeve: the same clothes with those openings closed (the shared shape stays as it is).
+ *  The next Lulu wears the very same one, so it's kept (acting.js › letGo) and its points are its own: a shape that's thrown away after one picture and drawn in the next one comes back empty, and she stood there without a body. */
 const shut = new WeakMap();
 function closed(geo) {
     if (shut.has(geo)) return shut.get(geo); const P = geo.attributes.position, ix = geo.index.array, ids = new Map(), id = new Int32Array(P.count), more = [];
@@ -93,5 +94,5 @@ function closed(geo) {
     const up = i => P.getY(i) > 1.1 && Math.abs(P.getX(i)) > 0.08, edges = new Map(); for (let t = 0; t < ix.length; t += 3) for (let e = 0; e < 3; e++) { const a = ix[t + e], b = ix[t + (e + 1) % 3]; if (up(a) && up(b)) edges.set(id[a] + ">" + id[b], [a, b]); }
     const next = new Map(); for (const [k, [a, b]] of edges) { const [x, y] = k.split(">"); if (x !== y && !edges.has(y + ">" + x)) next.set(id[b], [id[a], a]); }          // (walked the other way round, so the lid looks outwards)
     for (const from of [...next.keys()]) { const ring = []; let at = from; while (next.has(at) && ring.length < 40) { const [to, v] = next.get(at); next.delete(at); ring.push(v); at = to; } if (at !== from || ring.length < 3 || ring.length >= 40) continue; let r = 0; for (const v of ring) r = Math.max(r, Math.hypot(P.getX(v) - P.getX(ring[0]), P.getY(v) - P.getY(ring[0]), P.getZ(v) - P.getZ(ring[0]))); if (r < 0.16) for (let i = 1; i < ring.length - 1; i++) more.push(ring[0], ring[i], ring[i + 1]); }
-    const g = new THREE.BufferGeometry(); for (const n in geo.attributes) g.setAttribute(n, geo.attributes[n]); g.setIndex([...ix, ...more]); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; g.userData = { ...geo.userData, lids: more.length / 3 }; shut.set(geo, g); return g;
+    const g = new THREE.BufferGeometry(); for (const n in geo.attributes) g.setAttribute(n, geo.attributes[n].clone()); g.setIndex([...ix, ...more]); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; g.userData = { ...geo.userData, lids: more.length / 3, kept: true }; shut.set(geo, g); return g;
 }

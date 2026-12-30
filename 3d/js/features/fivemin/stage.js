@@ -68,7 +68,7 @@ function loadOff() { if (W.load) { W.load.removeFromParent(); W.load = null; } }
 /** where: "walk" (along the white line toward Midwood) | "wait" | "car" | "none" */
 export function mirelTo(where, o = {}) {
     if (where === "none") { if (W.mirel) { W.mirel.obj.removeFromParent(); if (ctx.car.attached && ctx.car.attached.passenger === W.seat) ctx.car.attach("passenger", null); } W.mode = "none"; return; }
-    const m = W.mirel || (W.mirel = P.mirel()), ob = m.obj; ob.removeFromParent(); if (ctx.car.attached && ctx.car.attached.passenger === W.seat) ctx.car.attach("passenger", null);
+    const m = W.mirel || (W.mirel = P.mirel()), ob = m.obj; ob.removeFromParent(); ob.visible = true; /* (she may have gone in at a door last) */ if (ctx.car.attached && ctx.car.attached.passenger === W.seat) ctx.car.attach("passenger", null);
     W.mode = where; m.look(null); m.pose5(where === "car");
     if (where === "car") { W.seat = W.seat || new THREE.Group(); W.seat.add(ob); ob.position.set(0, -0.33, 0.02); ob.rotation.set(0, 0, 0); ctx.car.attach("passenger", W.seat); return; }
     scene().add(ob); const p = o.at || at(o.s || AT.walk, o.d != null ? o.d : -8.7); ob.position.set(p.x, 0.03, p.z); ob.rotation.set(0, o.h != null ? o.h : hAt(AT.walk), 0); W.ms = o.s || AT.walk;

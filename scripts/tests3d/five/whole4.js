@@ -3,6 +3,8 @@
 // Every scene comes by itself, once; no line twice; and it begins exactly as it does out of nothing (`Go on` from the first page): the same people, things, sounds, sky. Whatever is there and wasn't there then has been left standing by the scene before (third.js › differ, stayed).
 // FIVE_FROM / FIVE_TO=<beat id> play another stretch.
 const SEE = require("./witness.js"), { differ, stayed } = require("./third.js"), WAY = ["uptown", "steps", "strings", "windows", "closet", "bunim", "resting", "sheresting", "earring", "couch"];
+/** Said as often as it happens: the tape at every window, and Fraidy whenever a tug was missed (here all of them are). */
+const MAY = ["tapefive", "holdit"];
 /** What's written down by the time she gets there. */
 const factsAt = (how, id) => { const f = how === "with" ? { came: "with", cake: "six" } : { came: "late", crossed: "honked", cake: "four" }; if (WAY.indexOf(id) > WAY.indexOf("closet")) f.ticket = 1; return f; };
 module.exports = (name, how, first, last, o = {}) => ({
@@ -15,7 +17,7 @@ module.exports = (name, how, first, last, o = {}) => ({
     for (const [k, id] of want.entries()) { if (!await t.until(`__see.log.some(b => b.id === "${id}" && b.first)`, `${id}: it comes by itself`, 420000)) return void t.check("where it stopped", false, JSON.stringify(await t.L(`[__see.log.map(b => b.id), __lulu3d.state, ${X}.talk.log.slice(-4)]`))); await t.shot(`${k}-${id}`); }
     if (!to && !await t.until(`${X}.S.done.includes(4)`, "the chapter is written down", 300000)) return; const played = secs(), R = JSON.parse(await t.L("JSON.stringify({ log: __see.log, lines: __see.lines })")), ran = R.log.filter(b => b.id !== "end"), said = R.lines.map(l => l[1]);
     for (const b of ran) console.log(`    ${b.id}: ${b.t} s of the story, at ${b.wall} s${b.dark > 0.1 ? `, set up in ${b.dark} s` : ""}; said in it: ${R.lines.filter(l => l[0] === b.id).map(l => l[1]).join(" ")}`);
-    t.check("every scene once, in order, one after the other", ran.map(b => b.id).join(" ") === want.join(" "), ran.map(b => b.id).join(" ")); t.check("no line twice", said.every((x, i) => x === "tapefive" || said.indexOf(x) === i), said.filter((x, i) => said.indexOf(x) !== i).join(" "));
+    t.check("every scene once, in order, one after the other", ran.map(b => b.id).join(" ") === want.join(" "), ran.map(b => b.id).join(" ")); const again = said.filter((x, i) => said.indexOf(x) !== i); t.check("no line twice", again.every(x => MAY.includes(x)), again.join(" "));
     t.check("the wallet is as it was", await g(`JSON.stringify([localStorage.luluSaveV2 && JSON.parse(localStorage.luluSaveV2).totalCoins])`) === money); t.check("nothing went wrong on the way", t.errors.length === errors0, t.errors.slice(errors0, errors0 + 3).join(" | "));
     await t.L("(__see.keep = false, 0)");
     for (const b of ran.slice(1)) { const n = await t.L("__see.log.length"), end = "__see.log[__see.log.length - 1]", lasts = !!b.late && b.id !== to; await start(b.id, b.facts); if (!await t.until(`__see.log.length > ${n} && ${end}.id === "${b.id}" && ${end}.${lasts ? "late" : "first"}`, `${b.id}: out of nothing`, 120000)) return; const q = JSON.parse(await t.L(`JSON.stringify(${end})`)), d = differ(b.first, q.first, b.id).concat(lasts ? stayed(b.late, q.late) : []); t.check(`${b.id} begins as it does out of nothing`, !d.length, d.join(" · ")); }
