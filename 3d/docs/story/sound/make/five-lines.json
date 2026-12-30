@@ -1625,6 +1625,185 @@
     "[Congratulations.] It's a nice building."
    ],
    "pick": "1baqpny~4"
+  },
+  "saytheyknow": {
+   "try": [
+    "There's people here. They say they know you.",
+    "There's people here. ... They say they know you."
+   ]
+  },
+  "smallsign": {
+   "try": [
+    "I parked in front. There's a sign, but it's a small one."
+   ]
+  },
+  "wheresmypot": {
+   "try": [
+    "Where's my pot?",
+    "Very nice. [Where's my pot?]"
+   ]
+  },
+  "adraft": {
+   "try": [
+    "There's a draft here. I'm going over there."
+   ]
+  },
+  "goodhere": {
+   "try": [
+    "Here is good.",
+    "I'll sit. [Here is good.]"
+   ]
+  },
+  "cantsee": {
+   "try": [
+    "I can't see anybody from here."
+   ]
+  },
+  "roomforleg": {
+   "try": [
+    "I'll go there. There's room for the leg."
+   ]
+  },
+  "notstaying": {
+   "try": [
+    "I'm not staying. I'll sit here.",
+    "I'm not staying. ... I'll sit here."
+   ]
+  },
+  "isanybody": {
+   "try": [
+    "Is anybody sitting there?"
+   ]
+  },
+  "sheisnteating": {
+   "try": [
+    "Excuse me. That one isn't eating."
+   ]
+  },
+  "fromhouse": {
+   "try": [
+    "Is that from this building?",
+    "One moment. [Is that from this building?]"
+   ]
+  },
+  "fromcouch": {
+   "try": [
+    "It's from the couch.",
+    "No, no. [It's from the couch.]"
+   ]
+  },
+  "nowobble": {
+   "try": [
+    "Now it doesn't wobble.",
+    "There. [Now it doesn't wobble.]"
+   ]
+  },
+  "needsit": {
+   "try": [
+    "It needs something.",
+    "Very good soup. [It needs something.]"
+   ]
+  },
+  "needsnothing": {
+   "try": [
+    "It needs nothing.",
+    "No. [It needs nothing.]"
+   ]
+  },
+  "verygood": {
+   "try": [
+    "Very good.",
+    "Mm. [Very good.]",
+    "[Very good.] Now it's soup."
+   ]
+  },
+  "delicious": {
+   "try": [
+    "Delicious.",
+    "Mm. [Delicious.]",
+    "[Delicious.] Really."
+   ]
+  },
+  "notbetter": {
+   "try": [
+    "It's not better from up close.",
+    "No. [It's not better from up close.]"
+   ]
+  },
+  "softpart": {
+   "try": [
+    "That was the soft part."
+   ]
+  },
+  "thankyou": {
+   "try": [
+    "Thank you.",
+    "A roll. [Thank you.]",
+    "[Thank you.] That's very nice."
+   ]
+  },
+  "saidno": {
+   "try": [
+    "And I said no.",
+    "So he asked me. [And I said no.]"
+   ]
+  },
+  "saidnotoo": {
+   "try": [
+    "And I said no!",
+    "So he asked me. [And I said no.]"
+   ]
+  },
+  "littlemore": {
+   "try": [
+    "A little more.",
+    "You're thin. [A little more.]"
+   ]
+  },
+  "yousitthere": {
+   "try": [
+    "No, you sit there."
+   ]
+  },
+  "itssigned": {
+   "try": [
+    "It's signed, lady.",
+    "I can't help you. [It's signed, lady.]"
+   ]
+  },
+  "cantakekugel": {
+   "try": [
+    "Can I take the kugel?"
+   ]
+  },
+  "notonorder": {
+   "try": [
+    "Kugel's not on it.",
+    "Let me look. [Kugel's not on it.]"
+   ]
+  },
+  "theresaspot": {
+   "try": [
+    "There's a spot.",
+    "Look. [There's a spot.]"
+   ]
+  },
+  "wellwalk": {
+   "try": [
+    "We'll walk. It's nice out."
+   ]
+  },
+  "isitfar": {
+   "try": [
+    "Is it far?",
+    "We're walking? [Is it far?]"
+   ]
+  },
+  "andthepot": {
+   "try": [
+    "And bring the pot!",
+    "Lulu! [And bring the pot!]"
+   ]
   }
  }
 }

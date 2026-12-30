@@ -1,341 +1,650 @@
 {
-"machines": 5,
+"machines": 3,
 "seeds": 6,
 "batch": 4,
 "jobs": [
 {
-"name": "notmoving.q3e2pd",
-"voice": "l5b",
-"text": "I'm not moving out.",
-"line": "I'm not moving out.",
-"who": "lulu",
-"said": "I'm not moving out."
+"name": "saytheyknow.1w4gpi9",
+"voice": "kam",
+"text": "There's people here. They say they know you.",
+"line": "There's people here. They say they know you.",
+"who": "kaminer",
+"said": "There's people here. They say they know you."
 },
 {
-"name": "notmoving.q3e2pd+1",
-"voice": "l5b",
-"text": "I'm not moving out.",
-"line": "I'm not moving out.",
-"who": "lulu",
-"said": "What? I'm not moving out.",
+"name": "saytheyknow.1w4gpi9+1",
+"voice": "kam",
+"text": "There's people here. They say they know you.",
+"line": "There's people here. They say they know you.",
+"who": "kaminer",
+"said": "There's people here. ... They say they know you."
+},
+{
+"name": "smallsign.t59o87",
+"voice": "i5",
+"text": "I parked in front. There's a sign, but it's a small one.",
+"line": "I parked in front. There's a sign, but it's a small one.",
+"who": "ima",
+"said": "I parked in front. There's a sign, but it's a small one."
+},
+{
+"name": "wheresmypot.1ln59bg",
+"voice": "i5",
+"text": "Where's my pot?",
+"line": "Where's my pot?",
+"who": "ima",
+"said": "Where's my pot?"
+},
+{
+"name": "wheresmypot.1ln59bg+1",
+"voice": "i5",
+"text": "Where's my pot?",
+"line": "Where's my pot?",
+"who": "ima",
+"said": "Very nice. Where's my pot?",
 "part": [
-"What? ",
-"I'm not moving out."
+"Very nice. ",
+"Where's my pot?"
 ]
 },
 {
-"name": "thatsnotyou.1hottcu",
-"voice": "adl",
-"text": "That's not you.",
-"line": "That's not you.",
-"who": "adler",
-"said": "That's not you."
+"name": "adraft.1uhh77g",
+"voice": "b5c",
+"text": "There's a draft here. I'm going over there.",
+"line": "There's a draft here. I'm going over there.",
+"who": "bubbe",
+"said": "There's a draft here. I'm going over there."
 },
 {
-"name": "thatsnotyou.1hottcu+1",
+"name": "goodhere.owtask",
+"voice": "z5",
+"text": "Here is good.",
+"line": "Here is good.",
+"who": "zaidy",
+"said": "Here is good."
+},
+{
+"name": "goodhere.owtask+1",
+"voice": "z5",
+"text": "Here is good.",
+"line": "Here is good.",
+"who": "zaidy",
+"said": "I'll sit. Here is good.",
+"part": [
+"I'll sit. ",
+"Here is good."
+]
+},
+{
+"name": "cantsee.152ouh0",
 "voice": "adl",
-"text": "That's not you.",
-"line": "That's not you.",
+"text": "I can't see anybody from here.",
+"line": "I can't see anybody from here.",
 "who": "adler",
-"said": "No, no. That's not you.",
+"said": "I can't see anybody from here."
+},
+{
+"name": "roomforleg.141ol2s",
+"voice": "guy",
+"text": "I'll go there. There's room for the leg.",
+"line": "I'll go there. There's room for the leg.",
+"who": "six",
+"said": "I'll go there. There's room for the leg."
+},
+{
+"name": "notstaying.1rdgcqc",
+"voice": "kam",
+"text": "I'm not staying. I'll sit here.",
+"line": "I'm not staying. I'll sit here.",
+"who": "kaminer",
+"said": "I'm not staying. I'll sit here."
+},
+{
+"name": "notstaying.1rdgcqc+1",
+"voice": "kam",
+"text": "I'm not staying. I'll sit here.",
+"line": "I'm not staying. I'll sit here.",
+"who": "kaminer",
+"said": "I'm not staying. ... I'll sit here."
+},
+{
+"name": "isanybody.jamony",
+"voice": "r5",
+"text": "Is anybody sitting there?",
+"line": "Is anybody sitting there?",
+"who": "robe",
+"said": "Is anybody sitting there?"
+},
+{
+"name": "sheisnteating.1xg51i8",
+"voice": "i5",
+"text": "Excuse me. That one isn't eating.",
+"line": "Excuse me. That one isn't eating.",
+"who": "ima",
+"said": "Excuse me. That one isn't eating."
+},
+{
+"name": "fromhouse.6no6fj",
+"voice": "kam",
+"text": "Is that from this building?",
+"line": "Is that from this building?",
+"who": "kaminer",
+"said": "Is that from this building?"
+},
+{
+"name": "fromhouse.6no6fj+1",
+"voice": "kam",
+"text": "Is that from this building?",
+"line": "Is that from this building?",
+"who": "kaminer",
+"said": "One moment. Is that from this building?",
+"part": [
+"One moment. ",
+"Is that from this building?"
+]
+},
+{
+"name": "fromcouch.39hq8r",
+"voice": "guy",
+"text": "It's from the couch.",
+"line": "It's from the couch.",
+"who": "six",
+"said": "It's from the couch."
+},
+{
+"name": "fromcouch.39hq8r+1",
+"voice": "guy",
+"text": "It's from the couch.",
+"line": "It's from the couch.",
+"who": "six",
+"said": "No, no. It's from the couch.",
 "part": [
 "No, no. ",
-"That's not you."
+"It's from the couch."
 ]
 },
 {
-"name": "mops.1ivqke+1",
-"voice": "l5b",
-"text": "Mops.",
-"line": "Mops.",
-"who": "lulu",
-"said": "What's in here? Mops.",
-"part": [
-"What's in here? ",
-"Mops."
-]
-},
-{
-"name": "echohello.1b7efoe+2",
-"voice": "l5b",
-"text": "Hello!",
-"line": "Hello!",
-"who": "lulu",
-"said": "Hello! Is anybody here?",
-"part": [
-"",
-"Hello!"
-]
-},
-{
-"name": "thatsmine.ala33t",
-"voice": "l5b",
-"text": "That's mine! THAT'S MINE!",
-"line": "That's mine! THAT'S MINE!",
-"who": "lulu",
-"said": "That's mine! That's mine!"
-},
-{
-"name": "thatsmine.ala33t+2",
-"voice": "l5b",
-"text": "That's mine! THAT'S MINE!",
-"line": "That's mine! THAT'S MINE!",
-"who": "lulu",
-"said": "That's mine! THAT'S MINE!"
-},
-{
-"name": "howlongparts.1oscdd3",
-"voice": "l5b",
-"text": "How long does that take?",
-"line": "How long does that take?",
-"who": "lulu",
-"said": "How long does that take?"
-},
-{
-"name": "canhearyou.alrgj0",
-"voice": "adl",
-"text": "I can HEAR you!",
-"line": "I can HEAR you!",
-"who": "adler",
-"said": "I can hear you!"
-},
-{
-"name": "canhearyou.alrgj0+2",
-"voice": "adl",
-"text": "I can HEAR you!",
-"line": "I can HEAR you!",
-"who": "adler",
-"said": "I can HEAR you! All of it!",
-"part": [
-"",
-"I can HEAR you!"
-]
-},
-{
-"name": "nightadler.wa6zg6",
-"voice": "l5b",
-"text": "Good night, Mrs. Adler.",
-"line": "Good night, Mrs. Adler.",
-"who": "lulu",
-"said": "Good night, Mrs. Adler."
-},
-{
-"name": "tryplatz0.plaa",
-"voice": "plaa",
-"text": "No.",
-"line": "No.",
-"who": "platz",
-"said": "No."
-},
-{
-"name": "tryplatz0.plae",
-"voice": "plae",
-"text": "No.",
-"line": "No.",
-"who": "platz",
-"said": "No."
-},
-{
-"name": "tryplatz1.plaa",
-"voice": "plaa",
-"text": "You move the couch a lot.",
-"line": "You move the couch a lot.",
-"who": "platz",
-"said": "You move the couch a lot."
-},
-{
-"name": "tryplatz1.plae",
-"voice": "plae",
-"text": "You move the couch a lot.",
-"line": "You move the couch a lot.",
-"who": "platz",
-"said": "You move the couch a lot."
-},
-{
-"name": "tryplatz2.plaa",
-"voice": "plaa",
-"text": "No. You do the left.",
-"line": "No. You do the left.",
-"who": "platz",
-"said": "No. You do the left."
-},
-{
-"name": "tryplatz2.plae",
-"voice": "plae",
-"text": "No. You do the left.",
-"line": "No. You do the left.",
-"who": "platz",
-"said": "No. You do the left."
-},
-{
-"name": "tryplatz3.plaa",
-"voice": "plaa",
-"text": "Did you know?",
-"line": "Did you know?",
-"who": "platz",
-"said": "Did you know?"
-},
-{
-"name": "tryplatz3.plae",
-"voice": "plae",
-"text": "Did you know?",
-"line": "Did you know?",
-"who": "platz",
-"said": "Did you know?"
-},
-{
-"name": "tryplatz4.plaa",
-"voice": "plaa",
-"text": "Seven o'clock tomorrow. I have two chairs.",
-"line": "Seven o'clock tomorrow. I have two chairs.",
-"who": "platz",
-"said": "Seven o'clock tomorrow. I have two chairs."
-},
-{
-"name": "tryplatz4.plae",
-"voice": "plae",
-"text": "Seven o'clock tomorrow. I have two chairs.",
-"line": "Seven o'clock tomorrow. I have two chairs.",
-"who": "platz",
-"said": "Seven o'clock tomorrow. I have two chairs."
-},
-{
-"name": "tryplatz5.plaa",
-"voice": "plaa",
-"text": "Lulu?",
-"line": "Lulu?",
-"who": "platz",
-"said": "Lulu?"
-},
-{
-"name": "tryplatz5.plae",
-"voice": "plae",
-"text": "Lulu?",
-"line": "Lulu?",
-"who": "platz",
-"said": "Lulu?"
-},
-{
-"name": "tryplatz6.plaa",
-"voice": "plaa",
-"text": "It has been seven o'clock for nine hours.",
-"line": "It has been seven o'clock for nine hours.",
-"who": "platz",
-"said": "It has been seven o'clock for nine hours."
-},
-{
-"name": "tryplatz6.plae",
-"voice": "plae",
-"text": "It has been seven o'clock for nine hours.",
-"line": "It has been seven o'clock for nine hours.",
-"who": "platz",
-"said": "It has been seven o'clock for nine hours."
-},
-{
-"name": "tryplatz7.plaa",
-"voice": "plaa",
-"text": "The circle was not necessary.",
-"line": "The circle was not necessary.",
-"who": "platz",
-"said": "The circle was not necessary."
-},
-{
-"name": "tryplatz7.plae",
-"voice": "plae",
-"text": "The circle was not necessary.",
-"line": "The circle was not necessary.",
-"who": "platz",
-"said": "The circle was not necessary."
-},
-{
-"name": "trypeg0.peg",
-"voice": "peg",
-"text": "We've tried.",
-"line": "We've tried.",
-"who": "peg",
-"said": "We've tried."
-},
-{
-"name": "trypeg1.peg",
-"voice": "peg",
-"text": "You haven't eaten, love.",
-"line": "You haven't eaten, love.",
-"who": "peg",
-"said": "You haven't eaten, love."
-},
-{
-"name": "trypeg2.peg",
-"voice": "peg",
-"text": "That's enough for me, love.",
-"line": "That's enough for me, love.",
-"who": "peg",
-"said": "That's enough for me, love."
-},
-{
-"name": "trypeg3.peg",
-"voice": "peg",
-"text": "Call first, love. So they know.",
-"line": "Call first, love. So they know.",
-"who": "peg",
-"said": "Call first, love. So they know."
-},
-{
-"name": "trywinston0.winb",
-"voice": "winb",
-"text": "It pulls apart, you know.",
-"line": "It pulls apart, you know.",
-"who": "winston",
-"said": "It pulls apart, you know."
-},
-{
-"name": "trywinston1.winb",
-"voice": "winb",
-"text": "He never gets any sun there.",
-"line": "He never gets any sun there.",
-"who": "winston",
-"said": "He never gets any sun there."
-},
-{
-"name": "trywinston2.winb",
-"voice": "winb",
-"text": "It's late.",
-"line": "It's late.",
-"who": "winston",
-"said": "It's late."
-},
-{
-"name": "trygus0.gus",
-"voice": "gus",
-"text": "Who put the boiler next to me?",
-"line": "Who put the boiler next to me?",
-"who": "gus",
-"said": "Who put the boiler next to me?"
-},
-{
-"name": "trygus1.gus",
-"voice": "gus",
-"text": "It never did THAT.",
-"line": "It never did THAT.",
-"who": "gus",
-"said": "It never did that."
-},
-{
-"name": "trygus2.gus",
-"voice": "gus",
-"text": "Can't you move it?",
-"line": "Can't you move it?",
-"who": "gus",
-"said": "Can't you move it?"
-},
-{
-"name": "gotthepaper.uvxgv1+9",
+"name": "nowobble.sl1fh3",
 "voice": "kam",
-"text": "You got the paper. It's real. One coin.",
-"line": "You got the paper. It's real. One coin.",
+"text": "Now it doesn't wobble.",
+"line": "Now it doesn't wobble.",
 "who": "kaminer",
-"said": "You got the paper. ... It's real. ... One coin."
+"said": "Now it doesn't wobble."
+},
+{
+"name": "nowobble.sl1fh3+1",
+"voice": "kam",
+"text": "Now it doesn't wobble.",
+"line": "Now it doesn't wobble.",
+"who": "kaminer",
+"said": "There. Now it doesn't wobble.",
+"part": [
+"There. ",
+"Now it doesn't wobble."
+]
+},
+{
+"name": "needsit.izfrjh",
+"voice": "b5c",
+"text": "It needs something.",
+"line": "It needs something.",
+"who": "bubbe",
+"said": "It needs something."
+},
+{
+"name": "needsit.izfrjh+1",
+"voice": "b5c",
+"text": "It needs something.",
+"line": "It needs something.",
+"who": "bubbe",
+"said": "Very good soup. It needs something.",
+"part": [
+"Very good soup. ",
+"It needs something."
+]
+},
+{
+"name": "needsnothing.238xey",
+"voice": "i5",
+"text": "It needs nothing.",
+"line": "It needs nothing.",
+"who": "ima",
+"said": "It needs nothing."
+},
+{
+"name": "needsnothing.238xey+1",
+"voice": "i5",
+"text": "It needs nothing.",
+"line": "It needs nothing.",
+"who": "ima",
+"said": "No. It needs nothing.",
+"part": [
+"No. ",
+"It needs nothing."
+]
+},
+{
+"name": "verygood.lrp678",
+"voice": "b5c",
+"text": "Very good.",
+"line": "Very good.",
+"who": "bubbe",
+"said": "Very good."
+},
+{
+"name": "verygood.lrp678+1",
+"voice": "b5c",
+"text": "Very good.",
+"line": "Very good.",
+"who": "bubbe",
+"said": "Mm. Very good.",
+"part": [
+"Mm. ",
+"Very good."
+]
+},
+{
+"name": "verygood.lrp678+2",
+"voice": "b5c",
+"text": "Very good.",
+"line": "Very good.",
+"who": "bubbe",
+"said": "Very good. Now it's soup.",
+"part": [
+"",
+"Very good."
+]
+},
+{
+"name": "delicious.12zag7s",
+"voice": "i5",
+"text": "Delicious.",
+"line": "Delicious.",
+"who": "ima",
+"said": "Delicious."
+},
+{
+"name": "delicious.12zag7s+1",
+"voice": "i5",
+"text": "Delicious.",
+"line": "Delicious.",
+"who": "ima",
+"said": "Mm. Delicious.",
+"part": [
+"Mm. ",
+"Delicious."
+]
+},
+{
+"name": "delicious.12zag7s+2",
+"voice": "i5",
+"text": "Delicious.",
+"line": "Delicious.",
+"who": "ima",
+"said": "Delicious. Really.",
+"part": [
+"",
+"Delicious."
+]
+},
+{
+"name": "notbetter.8utos0",
+"voice": "adl",
+"text": "It's not better from up close.",
+"line": "It's not better from up close.",
+"who": "adler",
+"said": "It's not better from up close."
+},
+{
+"name": "notbetter.8utos0+1",
+"voice": "adl",
+"text": "It's not better from up close.",
+"line": "It's not better from up close.",
+"who": "adler",
+"said": "No. It's not better from up close.",
+"part": [
+"No. ",
+"It's not better from up close."
+]
+},
+{
+"name": "softpart.1x62fev",
+"voice": "r5",
+"text": "That was the soft part.",
+"line": "That was the soft part.",
+"who": "robe",
+"said": "That was the soft part."
+},
+{
+"name": "thankyou.1xe56ci",
+"voice": "z5",
+"text": "Thank you.",
+"line": "Thank you.",
+"who": "zaidy",
+"said": "Thank you."
+},
+{
+"name": "thankyou.1xe56ci+1",
+"voice": "z5",
+"text": "Thank you.",
+"line": "Thank you.",
+"who": "zaidy",
+"said": "A roll. Thank you.",
+"part": [
+"A roll. ",
+"Thank you."
+]
+},
+{
+"name": "thankyou.1xe56ci+2",
+"voice": "z5",
+"text": "Thank you.",
+"line": "Thank you.",
+"who": "zaidy",
+"said": "Thank you. That's very nice.",
+"part": [
+"",
+"Thank you."
+]
+},
+{
+"name": "saidno.etr3b9",
+"voice": "b5c",
+"text": "And I said no.",
+"line": "And I said no.",
+"who": "bubbe",
+"said": "And I said no."
+},
+{
+"name": "saidno.etr3b9+1",
+"voice": "b5c",
+"text": "And I said no.",
+"line": "And I said no.",
+"who": "bubbe",
+"said": "So he asked me. And I said no.",
+"part": [
+"So he asked me. ",
+"And I said no."
+]
+},
+{
+"name": "saidnotoo.etr3b9",
+"voice": "adl",
+"text": "And I said no.",
+"line": "And I said no.",
+"who": "adler",
+"said": "And I said no!"
+},
+{
+"name": "saidnotoo.etr3b9+1",
+"voice": "adl",
+"text": "And I said no.",
+"line": "And I said no.",
+"who": "adler",
+"said": "So he asked me. And I said no.",
+"part": [
+"So he asked me. ",
+"And I said no."
+]
+},
+{
+"name": "littlemore.smpvlh",
+"voice": "i5",
+"text": "A little more.",
+"line": "A little more.",
+"who": "ima",
+"said": "A little more."
+},
+{
+"name": "littlemore.smpvlh+1",
+"voice": "i5",
+"text": "A little more.",
+"line": "A little more.",
+"who": "ima",
+"said": "You're thin. A little more.",
+"part": [
+"You're thin. ",
+"A little more."
+]
+},
+{
+"name": "yousitthere.bje2tn",
+"voice": "adl",
+"text": "No, you sit there.",
+"line": "No, you sit there.",
+"who": "adler",
+"said": "No, you sit there."
+},
+{
+"name": "itssigned.1ihmao",
+"voice": "guyb",
+"text": "It's signed, lady.",
+"line": "It's signed, lady.",
+"who": "driver",
+"said": "It's signed, lady."
+},
+{
+"name": "itssigned.1ihmao+1",
+"voice": "guyb",
+"text": "It's signed, lady.",
+"line": "It's signed, lady.",
+"who": "driver",
+"said": "I can't help you. It's signed, lady.",
+"part": [
+"I can't help you. ",
+"It's signed, lady."
+]
+},
+{
+"name": "cantakekugel.1rnbx1b",
+"voice": "l5b",
+"text": "Can I take the kugel?",
+"line": "Can I take the kugel?",
+"who": "lulu",
+"said": "Can I take the kugel?"
+},
+{
+"name": "notonorder.zpzscc",
+"voice": "guyb",
+"text": "Kugel's not on it.",
+"line": "Kugel's not on it.",
+"who": "driver",
+"said": "Kugel's not on it."
+},
+{
+"name": "notonorder.zpzscc+1",
+"voice": "guyb",
+"text": "Kugel's not on it.",
+"line": "Kugel's not on it.",
+"who": "driver",
+"said": "Let me look. Kugel's not on it.",
+"part": [
+"Let me look. ",
+"Kugel's not on it."
+]
+},
+{
+"name": "theresaspot.fok5nq",
+"voice": "l5b",
+"text": "There's a spot.",
+"line": "There's a spot.",
+"who": "lulu",
+"said": "There's a spot."
+},
+{
+"name": "theresaspot.fok5nq+1",
+"voice": "l5b",
+"text": "There's a spot.",
+"line": "There's a spot.",
+"who": "lulu",
+"said": "Look. There's a spot.",
+"part": [
+"Look. ",
+"There's a spot."
+]
+},
+{
+"name": "wellwalk.1klw5jr",
+"voice": "i5",
+"text": "We'll walk. It's nice out.",
+"line": "We'll walk. It's nice out.",
+"who": "ima",
+"said": "We'll walk. It's nice out."
+},
+{
+"name": "isitfar.qbgoes",
+"voice": "z5",
+"text": "Is it far?",
+"line": "Is it far?",
+"who": "zaidy",
+"said": "Is it far?"
+},
+{
+"name": "isitfar.qbgoes+1",
+"voice": "z5",
+"text": "Is it far?",
+"line": "Is it far?",
+"who": "zaidy",
+"said": "We're walking? Is it far?",
+"part": [
+"We're walking? ",
+"Is it far?"
+]
+},
+{
+"name": "andthepot.4gmobp",
+"voice": "i5",
+"text": "And bring the pot!",
+"line": "And bring the pot!",
+"who": "ima",
+"said": "And bring the pot!"
+},
+{
+"name": "andthepot.4gmobp+1",
+"voice": "i5",
+"text": "And bring the pot!",
+"line": "And bring the pot!",
+"who": "ima",
+"said": "Lulu! And bring the pot!",
+"part": [
+"Lulu! ",
+"And bring the pot!"
+]
 }
 ],
-"castmachines": 0,
-"cast": []
+"castmachines": 3,
+"cast": [
+[
+"feine",
+1
+],
+[
+"feinf",
+1
+],
+[
+"feing",
+1
+],
+[
+"feinh",
+1
+],
+[
+"feine",
+2
+],
+[
+"feinf",
+2
+],
+[
+"feing",
+2
+],
+[
+"feinh",
+2
+],
+[
+"feine",
+3
+],
+[
+"feinf",
+3
+],
+[
+"feing",
+3
+],
+[
+"feinh",
+3
+],
+[
+"feine",
+4
+],
+[
+"feinf",
+4
+],
+[
+"feing",
+4
+],
+[
+"feinh",
+4
+],
+[
+"feine",
+5
+],
+[
+"feinf",
+5
+],
+[
+"feing",
+5
+],
+[
+"feinh",
+5
+],
+[
+"feine",
+6
+],
+[
+"feinf",
+6
+],
+[
+"feing",
+6
+],
+[
+"feinh",
+6
+],
+[
+"feine",
+7
+],
+[
+"feinf",
+7
+],
+[
+"feing",
+7
+],
+[
+"feinh",
+7
+]
+]
 }

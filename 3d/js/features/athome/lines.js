@@ -1,6 +1,6 @@
 // features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
 import { SAY, WHO } from "../fivemin/lines.js";
-Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
+Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
 Object.assign(SAY, {
     // 1.1 the lamp
     inmyeyes: ["dina", "It's in my eyes."], whosthereima: ["ima", "Who's there? Is it morning?"], wantyourside: ["dina", "When you move out, can I have your side?"], notmoving: ["lulu", "I'm not moving out."], butwhenyoudo: ["dina", "But when you do."],
@@ -24,5 +24,19 @@ Object.assign(SAY, {
     canhearyou: ["adler", "I can HEAR you!"], nightadler: ["lulu", "Good night, Mrs. Adler."],
     // 1.12 the sign
     iliveupthere: ["lulu", "I live here! Since today!"], congrats: ["signman", "Congratulations."],
+    // 2.1 the bell
+    saytheyknow: ["kaminer", "There's people here. They say they know you."], smallsign: ["ima", "I parked in front. There's a sign, but it's a small one."], wheresmypot: ["ima", "Where's my pot?"],
+    // 2.2 who sits where
+    adraft: ["bubbe", "There's a draft here. I'm going over there."], goodhere: ["zaidy", "Here is good."], cantsee: ["adler", "I can't see anybody from here."], roomforleg: ["six", "I'll go there. There's room for the leg."], notstaying: ["kaminer", "I'm not staying. I'll sit here."], isanybody: ["robe", "Is anybody sitting there?"], sheisnteating: ["ima", "Excuse me. That one isn't eating."],
+    // 2.2 the three who don't fit, second and third step; three who do; and when six are happy
+    fromhouse: ["kaminer", "Is that from this building?"], fromcouch: ["six", "It's from the couch."], nowobble: ["kaminer", "Now it doesn't wobble."],
+    needsit: ["bubbe", "It needs something."], needsnothing: ["ima", "It needs nothing."], verygood: ["bubbe", "Very good."], delicious: ["ima", "Delicious."],
+    notbetter: ["adler", "It's not better from up close."], softpart: ["robe", "That was the soft part."], thankyou: ["zaidy", "Thank you."],
+    saidno: ["bubbe", "And I said no."], saidnotoo: ["adler", "And I said no."], littlemore: ["ima", "A little more."], yousitthere: ["adler", "No, you sit there."],
+    // 2.4
+    itssigned: ["driver", "It's signed, lady."], cantakekugel: ["lulu", "Can I take the kugel?"], notonorder: ["driver", "Kugel's not on it."],
+    // 2.5
+    theresaspot: ["lulu", "There's a spot."], wellwalk: ["ima", "We'll walk. It's nice out."], isitfar: ["zaidy", "Is it far?"], andthepot: ["ima", "And bring the pot!"],
 });
+Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"] });
 export { SAY, WHO };

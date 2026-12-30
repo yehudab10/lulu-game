@@ -13,7 +13,7 @@ def mp3(l): return f"{OUT2 if l.get('season')==2 else OUT}/{l['key']}.mp3"
 WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
  booth='o5',malka='k5',bubby='y5',man='n6',driveway='w5',sheets='s5',getz='g6',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
  tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',
- kaminer='kam',adler='adl',marisol='wom',street='wom',woman='wom',six='guy',signman='guy',guy='guy',guy2='guyb',platz='plaa',peg='peg',winston='win',connie='con',gus='gus',fein='fei')      # season 2 (a second letter b: the reserve); woman and guy play many small parts      # (tape: Fraidy, on an old tape in City Hall's windows)
+ kaminer='kam',adler='adl',marisol='wom',street='wom',woman='wom',six='guy',signman='guy',guy='guy',guy2='guyb',driver='guyb',robe='r5',platz='plaa',peg='peg',winston='win',connie='con',gus='gus',fein='fei')      # season 2 (a second letter b: the reserve); woman and guy play many small parts      # (tape: Fraidy, on an old tape in City Hall's windows)
 TAKES=H+'/takes-five/say'
 def takes():      # fun-say.py looks for them in the working folder
     os.makedirs('takes/fun',exist_ok=True); f='takes/fun/fun.json'; N=json.load(open(f)) if os.path.exists(f) else {}; W=json.load(open(TAKES+'/words.json'))
@@ -45,6 +45,10 @@ def where(l):
     if l['key'] in('whatfloor','nicefloor','thatsnotyou'): return 'elevator'
     if l['key']=='echohello': return 'empty'
     if b in('h1.3','h1.5','h1.6'): return 'lobby'
+    # chapter 2
+    if l['key']=='saytheyknow': return 'phone'      # (the house phone by the door)
+    if b in('h2.1','h2.2'): return 'room'
+    if l['key']=='andthepot': return 'far below'      # (from the far end of the street)
     if b[0]=='h': return 'out'
     if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'
     if b in('night','window','street') and p=='bubbe': return 'phone'
@@ -114,7 +118,7 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='street': x=echo(x,.5,3000,.12,.03)
     elif w=='below': x=bp(x,180,4500); x=echo(x,.9,1700,.25,.06)      # (darker or wetter than this and nobody hears that it's "push")
     on=np.where(abs(x)>abs(x).max()*.004)[0]; x=x[:on[-1]+1]; b=min(len(x),int((.01 if cut else .03)*SR)); x[-b:]*=np.linspace(1,0,b); x=limit(x*10**((lu-loud(x))/20)); return limit(x*10**((lu-loud(x))/20))
-MEN=('zaidy','leibish','bathrobe','booth','man','getz','accordion','bunim','mendel','bagelman','radio','kaminer','winston','gus','six','signman','guy','guy2')
+MEN=('zaidy','leibish','bathrobe','booth','man','getz','accordion','bunim','mendel','bagelman','radio','kaminer','winston','gus','six','signman','guy','guy2','driver','robe')
 def measure(D,J):      # what fun-say.py doesn't look at: does each sentence end as its punctuation says, are the names right → D/ends.json
     from importlib import import_module; E=import_module('five-end'); f=D+'/ends.json'; R=json.load(open(f)) if os.path.exists(f) else {}
     for n in json.load(open(D+'/heard.json')):
