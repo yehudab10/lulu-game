@@ -530,6 +530,93 @@
   },
   "nevertold": {
    "pick": "~7"
+  },
+  "itsthursday": {
+   "try": [
+    "Thursday.",
+    "Thursday..."
+   ],
+   "lu": -21
+  },
+  "wantthem": {
+   "try": [
+    "I want them.",
+    "I want THEM.",
+    "I want... them."
+   ],
+   "lu": -19
+  },
+  "yesisaw": {
+   "try": [
+    "Yes. I saw.",
+    "Yes... I saw."
+   ]
+  },
+  "youcame": {
+   "try": [
+    "You came.",
+    "You came..."
+   ]
+  },
+  "hadananswer": {
+   "try": [
+    "If they forgot, fine. People forget. They had an answer.",
+    "If they forgot, fine. People forget. They had an ANSWER."
+   ]
+  },
+  "ohokay": {
+   "try": [
+    "Oh... Okay.",
+    "Oh. Okay."
+   ],
+   "lu": -19
+  },
+  "ifyougotin": {
+   "try": [
+    "If you got in..."
+   ]
+  },
+  "isawit": {
+   "try": [
+    "I saw it!",
+    "I SAW it!"
+   ]
+  },
+  "thewholetime": {
+   "try": [
+    "The whole time?",
+    "The whole TIME?"
+   ]
+  },
+  "thatwasme5": {
+   "try": [
+    "That was me?",
+    "That was ME?"
+   ]
+  },
+  "dontyoucome": {
+   "try": [
+    "If it happens again, don't you come for me.",
+    "If it happens again... don't you come for me."
+   ]
+  },
+  "lookwhatcame": {
+   "try": [
+    "Look what came of it.",
+    "Look... what came of it."
+   ]
+  },
+  "wheresmirel": {
+   "try": [
+    "Somebody says, \"Where's Mearil?\" And Etty says, \"Buffalo.\"",
+    "Somebody says, where's Mearil? And Etty says: Buffalo."
+   ]
+  },
+  "backinfivethen": {
+   "try": [
+    "Back in five minutes!",
+    "Back in five minutes!!"
+   ]
   }
  }
 }

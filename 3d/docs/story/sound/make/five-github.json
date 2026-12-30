@@ -1,105 +1,722 @@
 {
-"machines": 1,
+"machines": 5,
 "seeds": 8,
 "batch": 4,
 "jobs": [
 {
-"name": "holdit.tb2dj",
-"voice": "f5",
-"text": "Hold it! HOLD it. Good.",
-"line": "Hold it! HOLD it. …Good.",
-"who": "fraidy",
-"said": "Hold it. Hold it! Good."
-},
-{
-"name": "holdit.tb2dj+1",
-"voice": "f5",
-"text": "Hold it! HOLD it. Good.",
-"line": "Hold it! HOLD it. …Good.",
-"who": "fraidy",
-"said": "Hold it! HOLD it!! ... Good."
-},
-{
-"name": "thetrucks.la7ix",
-"voice": "f5",
-"text": "The trucks. The trucks couldn't turn around there.",
-"line": "The trucks. The trucks couldn't turn around there.",
-"who": "fraidy",
-"said": "The trucks... the trucks couldn't turn around there."
-},
-{
-"name": "thetrucks.la7ix+1",
-"voice": "f5",
-"text": "The trucks. The trucks couldn't turn around there.",
-"line": "The trucks. The trucks couldn't turn around there.",
-"who": "fraidy",
-"said": "The trucks. The trucks couldn't turn around there!"
-},
-{
-"name": "luluno.127xkt8",
-"voice": "f5",
-"text": "LULU!",
-"line": "LULU!",
-"who": "fraidy",
-"said": "LULU!!"
-},
-{
-"name": "luluno.127xkt8+1",
-"voice": "f5",
-"text": "LULU!",
-"line": "LULU!",
-"who": "fraidy",
-"said": "Lulu!!"
-},
-{
-"name": "howlook.uf6o9w",
-"voice": "f5",
-"text": "How does she look?",
-"line": "How does she look?",
-"who": "fraidy",
-"said": "How does she look?"
-},
-{
-"name": "howlook.uf6o9w+1",
-"voice": "f5",
-"text": "How does she look?",
-"line": "How does she look?",
-"who": "fraidy",
-"said": "How does she... look?"
-},
-{
-"name": "eggsonions.cxmqjw",
+"name": "alwaysacurve.1wt9s3a",
 "voice": "l5b",
-"text": "Eggs. Onions. Mirel.",
-"line": "Eggs. Onions. Mirel.",
+"text": "There's usually a curve out here.",
+"line": "There's usually a curve out here.",
 "who": "lulu",
-"said": "Eggs. Onions. Meeril."
+"said": "There's usually a curve out here."
 },
 {
-"name": "eggsonions.cxmqjw+1",
+"name": "wasrows.1jik5p2",
+"voice": "m5a",
+"text": "It was rows. Years and years, rows.",
+"line": "It was rows. Years and years, rows.",
+"who": "mirel",
+"said": "It was rows. Years and years, rows."
+},
+{
+"name": "envelopes.1roqkch",
+"voice": "m5a",
+"text": "They left envelopes by my door. With money in them.",
+"line": "They left envelopes by my door. With money in them.",
+"who": "mirel",
+"said": "They left envelopes by my door. With money in them."
+},
+{
+"name": "whodid.wh8ze3",
 "voice": "l5b",
-"text": "Eggs. Onions. Mirel.",
-"line": "Eggs. Onions. Mirel.",
+"text": "Who did?",
+"line": "Who did?",
 "who": "lulu",
-"said": "Eggz, onions, Mearil."
+"said": "Who did?"
 },
 {
-"name": "zaidygoing.1q08cd4",
-"voice": "b5c",
-"text": "Your Zaidy was going.",
-"line": "Your Zaidy was going.",
-"who": "bubbe",
-"said": "Your Zaydee was going."
+"name": "nobodyknocked.7xk3yj",
+"voice": "m5a",
+"text": "Nobody knocked. So I threw it on the road.",
+"line": "Nobody knocked. So I threw it on the road.",
+"who": "mirel",
+"said": "Nobody knocked. So I threw it on the road."
 },
 {
-"name": "zaidygoing.1q08cd4+1",
-"voice": "b5c",
-"text": "Your Zaidy was going.",
-"line": "Your Zaidy was going.",
-"who": "bubbe",
-"said": "Your Zaidy was going!"
+"name": "turnedaround.dr28pk",
+"voice": "m5a",
+"text": "Then one day somebody turns around for it. A pink car.",
+"line": "Then one day somebody turns around for it. A pink car.",
+"who": "mirel",
+"said": "Then one day somebody turns around for it. A pink car."
+},
+{
+"name": "allbyherself.eciqc5",
+"voice": "m5a",
+"text": "She's laughing. All by herself.",
+"line": "She's laughing. All by herself.",
+"who": "mirel",
+"said": "She's laughing. All by herself."
+},
+{
+"name": "thatwasme5.1c1ktuu",
+"voice": "l5b",
+"text": "That was ME?",
+"line": "That was ME?",
+"who": "lulu",
+"said": "That was me?"
+},
+{
+"name": "thatwasme5.1c1ktuu+1",
+"voice": "l5b",
+"text": "That was ME?",
+"line": "That was ME?",
+"who": "lulu",
+"said": "That was ME?"
+},
+{
+"name": "likedacurve.x1bq6d",
+"voice": "m5a",
+"text": "You liked a curve. So I made curves.",
+"line": "You liked a curve. So I made curves.",
+"who": "mirel",
+"said": "You liked a curve. So I made curves."
+},
+{
+"name": "nowitruns.1hmx7vi",
+"voice": "m5a",
+"text": "There. Now it runs.",
+"line": "There. Now it runs.",
+"who": "mirel",
+"said": "There. Now it runs."
+},
+{
+"name": "whateveryoulike.17dwgd0",
+"voice": "m5a",
+"text": "Go on. Whatever you like.",
+"line": "Go on. Whatever you like.",
+"who": "mirel",
+"said": "Go on. Whatever you like."
+},
+{
+"name": "isthatit.679sjs",
+"voice": "m5a",
+"text": "Is that it?",
+"line": "Is that it?",
+"who": "mirel",
+"said": "Is that it?"
+},
+{
+"name": "thoseareyours.1vtzpru",
+"voice": "m5a",
+"text": "Those are yours.",
+"line": "Those are yours.",
+"who": "mirel",
+"said": "Those are yours."
+},
+{
+"name": "iknowtheyare.ndf4zf",
+"voice": "l5b",
+"text": "I know.",
+"line": "I know.",
+"who": "lulu",
+"said": "I know."
+},
+{
+"name": "thatsthat.uq3tdm",
+"voice": "m5a",
+"text": "All right. That's that.",
+"line": "All right. That's that.",
+"who": "mirel",
+"said": "All right. That's that."
+},
+{
+"name": "bubbebynine.1vf8b19",
+"voice": "m5a",
+"text": "Your Bubbe comes by here at nine.",
+"line": "Your Bubbe comes by here at nine.",
+"who": "mirel",
+"said": "Your Bubbe comes by here at nine."
+},
+{
+"name": "ohokay.1b1crqy",
+"voice": "l5b",
+"text": "Oh. Okay.",
+"line": "…Oh. Okay.",
+"who": "lulu",
+"said": "Oh... Okay."
+},
+{
+"name": "ohokay.1b1crqy+1",
+"voice": "l5b",
+"text": "Oh. Okay.",
+"line": "…Oh. Okay.",
+"who": "lulu",
+"said": "Oh. Okay."
+},
+{
+"name": "justrows.eruhn9",
+"voice": "l5b",
+"text": "It's just rows.",
+"line": "It's just rows.",
+"who": "lulu",
+"said": "It's just rows."
+},
+{
+"name": "wrongwithrows.9b2kvm",
+"voice": "m5a",
+"text": "What's wrong with rows?",
+"line": "What's wrong with rows?",
+"who": "mirel",
+"said": "What's wrong with rows?"
+},
+{
+"name": "givehimlight.enmczp",
+"voice": "m5a",
+"text": "Here comes somebody. Give him some light.",
+"line": "Here comes somebody. Give him some light.",
+"who": "mirel",
+"said": "Here comes somebody. Give him some light."
+},
+{
+"name": "everyday5.1hyjxvd",
+"voice": "m5a",
+"text": "He takes this road every day.",
+"line": "He takes this road every day.",
+"who": "mirel",
+"said": "He takes this road every day."
+},
+{
+"name": "youmissed-1.76y6vr",
+"voice": "m5a",
+"text": "Tuesday you missed one. I stood up here. I pointed.",
+"line": "Tuesday you missed one. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed one. I stood up here. I pointed."
+},
+{
+"name": "youmissed-2.8iyp65",
+"voice": "m5a",
+"text": "Tuesday you missed two. I stood up here. I pointed.",
+"line": "Tuesday you missed two. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed two. I stood up here. I pointed."
+},
+{
+"name": "youmissed-3.1dy55nv",
+"voice": "m5a",
+"text": "Tuesday you missed three. I stood up here. I pointed.",
+"line": "Tuesday you missed three. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed three. I stood up here. I pointed."
+},
+{
+"name": "youmissed-4.15uzb2v",
+"voice": "m5a",
+"text": "Tuesday you missed four. I stood up here. I pointed.",
+"line": "Tuesday you missed four. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed four. I stood up here. I pointed."
+},
+{
+"name": "youmissed-5.esufuj",
+"voice": "m5a",
+"text": "Tuesday you missed five. I stood up here. I pointed.",
+"line": "Tuesday you missed five. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed five. I stood up here. I pointed."
+},
+{
+"name": "youmissed-6.izogoz",
+"voice": "m5a",
+"text": "Tuesday you missed six. I stood up here. I pointed.",
+"line": "Tuesday you missed six. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed six. I stood up here. I pointed."
+},
+{
+"name": "youmissed-7.1f12v2s",
+"voice": "m5a",
+"text": "Tuesday you missed seven. I stood up here. I pointed.",
+"line": "Tuesday you missed seven. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed seven. I stood up here. I pointed."
+},
+{
+"name": "youmissed-8.132aa0x",
+"voice": "m5a",
+"text": "Tuesday you missed all of them. I stood up here. I pointed.",
+"line": "Tuesday you missed all of them. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed all of them. I stood up here. I pointed."
+},
+{
+"name": "yougotall.17cfrui",
+"voice": "m5a",
+"text": "Tuesday you got all of them. I stood up here and clapped.",
+"line": "Tuesday you got all of them. I stood up here and clapped.",
+"who": "mirel",
+"said": "Tuesday you got all of them. I stood up here and clapped."
+},
+{
+"name": "saidhello.91ih4q",
+"voice": "l5b",
+"text": "You could've said hello.",
+"line": "You could've said hello.",
+"who": "lulu",
+"said": "You could've said hello."
+},
+{
+"name": "droveoverit.kseklr",
+"voice": "m5a",
+"text": "I did. You drove over it.",
+"line": "I did. You drove over it.",
+"who": "mirel",
+"said": "I did. You drove over it."
+},
+{
+"name": "keepitthere.1xt3fzo",
+"voice": "m5a",
+"text": "Keep it there a minute. I'll make tea.",
+"line": "Keep it there a minute. I'll make tea.",
+"who": "mirel",
+"said": "Keep it there a minute. I'll make tea."
+},
+{
+"name": "thoughtsotoo.1czqxbh",
+"voice": "m5a",
+"text": "I thought so too. They're through, it's enough.",
+"line": "I thought so too. They're through, it's enough.",
+"who": "mirel",
+"said": "I thought so too. They're through, it's enough."
+},
+{
+"name": "tookitagain.11v241l",
+"voice": "m5a",
+"text": "Then I took it again.",
+"line": "Then I took it again.",
+"who": "mirel",
+"said": "Then I took it again."
+},
+{
+"name": "iletgo.1m65y20",
+"voice": "l5b",
+"text": "I let go. And then I thought there was somebody.",
+"line": "I let go. And then I thought there was somebody.",
+"who": "lulu",
+"said": "I let go. And then I thought there was somebody."
+},
+{
+"name": "letgoalot.3mwslh",
+"voice": "m5a",
+"text": "I let go a lot.",
+"line": "I let go a lot.",
+"who": "mirel",
+"said": "I let go a lot."
+},
+{
+"name": "thatsfivenow.1ovjpwo",
+"voice": "m5a",
+"text": "That's five. It isn't long, is it?",
+"line": "That's five. It isn't long, is it?",
+"who": "mirel",
+"said": "That's five. It isn't long, is it?"
+},
+{
+"name": "twolights.hvjgde",
+"voice": "l5b",
+"text": "There were two lights. By the bend.",
+"line": "There were two lights. By the bend.",
+"who": "lulu",
+"said": "There were two lights. By the bend."
+},
+{
+"name": "twopuddles.1oonxf5",
+"voice": "m5a",
+"text": "That's two puddles.",
+"line": "That's two puddles.",
+"who": "mirel",
+"said": "That's two puddles."
+},
+{
+"name": "roaddips.wkv1tr",
+"voice": "m5a",
+"text": "The road dips there. I looked at them all night.",
+"line": "The road dips there. I looked at them all night.",
+"who": "mirel",
+"said": "The road dips there. I looked at them all night."
+},
+{
+"name": "lastcar.1opixgt",
+"voice": "l5b",
+"text": "The last car. That was my Zaidy.",
+"line": "The last car. That was my Zaidy.",
+"who": "lulu",
+"said": "The last car. That was my Zaidy."
+},
+{
+"name": "showingoff.11ywj5u",
+"voice": "m5a",
+"text": "He drove very nicely. He was showing off.",
+"line": "He drove very nicely. He was showing off.",
+"who": "mirel",
+"said": "He drove very nicely. He was showing off."
+},
+{
+"name": "ifyougotin.1y3tqm4",
+"voice": "l5b",
+"text": "If you got in",
+"line": "If you got in…",
+"who": "lulu",
+"said": "If you got in..."
+},
+{
+"name": "goodseat.14os4pm",
+"voice": "m5a",
+"text": "It was a good seat.",
+"line": "It was a good seat.",
+"who": "mirel",
+"said": "It was a good seat."
+},
+{
+"name": "lookwhatcame.6c93fq",
+"voice": "m5a",
+"text": "Look what came of it.",
+"line": "Look what came of it.",
+"who": "mirel",
+"said": "Look what came of it."
+},
+{
+"name": "lookwhatcame.6c93fq+1",
+"voice": "m5a",
+"text": "Look what came of it.",
+"line": "Look what came of it.",
+"who": "mirel",
+"said": "Look... what came of it."
+},
+{
+"name": "whendry.1039vye",
+"voice": "m5a",
+"text": "When the road was dry I walked home.",
+"line": "When the road was dry I walked home.",
+"who": "mirel",
+"said": "When the road was dry I walked home."
+},
+{
+"name": "acrossfrom.qgcj8e",
+"voice": "m5a",
+"text": "They're all by the bakery, buying rolls. I'm across the street.",
+"line": "They're all by the bakery, buying rolls. I'm across the street.",
+"who": "mirel",
+"said": "They're all by the bakery, buying rolls. I'm across the street."
+},
+{
+"name": "theysawyou.v3bmxh",
+"voice": "l5b",
+"text": "Did they see you?",
+"line": "Did they see you?",
+"who": "lulu",
+"said": "Did they see you?"
+},
+{
+"name": "wheresmirel.5s7ujn",
+"voice": "m5a",
+"text": "Somebody says, 'Where's Mirel?' And Ettie says, 'Buffalo.'",
+"line": "Somebody says, 'Where's Mirel?' And Ettie says, 'Buffalo.'",
+"who": "mirel",
+"said": "Somebody says, \"Where's Mearil?\" And Etty says, \"Buffalo.\""
+},
+{
+"name": "wheresmirel.5s7ujn+1",
+"voice": "m5a",
+"text": "Somebody says, 'Where's Mirel?' And Ettie says, 'Buffalo.'",
+"line": "Somebody says, 'Where's Mirel?' And Ettie says, 'Buffalo.'",
+"who": "mirel",
+"said": "Somebody says, where's Mearil? And Etty says: Buffalo."
+},
+{
+"name": "whybuffalo.wcx8qx",
+"voice": "l5b",
+"text": "Why Buffalo?",
+"line": "Why Buffalo?",
+"who": "lulu",
+"said": "Why Buffalo?"
+},
+{
+"name": "parentsthere.1pv8a6v",
+"voice": "m5a",
+"text": "My parents were in Buffalo.",
+"line": "My parents were in Buffalo.",
+"who": "mirel",
+"said": "My parents were in Buffalo."
+},
+{
+"name": "hadananswer.f4imjh",
+"voice": "m5a",
+"text": "If they forgot, fine. People forget. They had an ANSWER.",
+"line": "If they forgot, fine. People forget. They had an ANSWER.",
+"who": "mirel",
+"said": "If they forgot, fine. People forget. They had an answer."
+},
+{
+"name": "hadananswer.f4imjh+1",
+"voice": "m5a",
+"text": "If they forgot, fine. People forget. They had an ANSWER.",
+"line": "If they forgot, fine. People forget. They had an ANSWER.",
+"who": "mirel",
+"said": "If they forgot, fine. People forget. They had an ANSWER."
+},
+{
+"name": "didntyouyell.1ks026l",
+"voice": "l5b",
+"text": "Why didn't you yell?",
+"line": "Why didn't you yell?",
+"who": "lulu",
+"said": "Why didn't you yell?"
+},
+{
+"name": "gotdark.19wplzy",
+"voice": "m5a",
+"text": "It was getting dark. I had the light to do.",
+"line": "It was getting dark. I had the light to do.",
+"who": "mirel",
+"said": "It was getting dark. I had the light to do."
+},
+{
+"name": "whosupatfour.18vac1i",
+"voice": "m5a",
+"text": "So then the coins. Four in the morning. Who's up at four?",
+"line": "So then the coins. Four in the morning. Who's up at four?",
+"who": "mirel",
+"said": "So then the coins. Four in the morning. Who's up at four?"
+},
+{
+"name": "bunimwas.1d18g3s",
+"voice": "l5b",
+"text": "Bunim was up.",
+"line": "Bunim was up.",
+"who": "lulu",
+"said": "Boonim was up."
+},
+{
+"name": "yesisaw.1283l6q",
+"voice": "m5a",
+"text": "Yes. I saw.",
+"line": "Yes. I saw.",
+"who": "mirel",
+"said": "Yes. I saw."
+},
+{
+"name": "yesisaw.1283l6q+1",
+"voice": "m5a",
+"text": "Yes. I saw.",
+"line": "Yes. I saw.",
+"who": "mirel",
+"said": "Yes... I saw."
+},
+{
+"name": "hadabulb.1acuuyi",
+"voice": "m5a",
+"text": "I had a bulb, you know. Behind the ironing board.",
+"line": "I had a bulb, you know. Behind the ironing board.",
+"who": "mirel",
+"said": "I had a bulb, you know. Behind the ironing board."
+},
+{
+"name": "isawit.1qcnjud",
+"voice": "l5b",
+"text": "I SAW it!",
+"line": "I SAW it!",
+"who": "lulu",
+"said": "I saw it!"
+},
+{
+"name": "isawit.1qcnjud+1",
+"voice": "l5b",
+"text": "I SAW it!",
+"line": "I SAW it!",
+"who": "lulu",
+"said": "I SAW it!"
+},
+{
+"name": "thewholetime.1c4kxsx",
+"voice": "l5b",
+"text": "The whole TIME?",
+"line": "The whole TIME?",
+"who": "lulu",
+"said": "The whole time?"
+},
+{
+"name": "thewholetime.1c4kxsx+1",
+"voice": "l5b",
+"text": "The whole TIME?",
+"line": "The whole TIME?",
+"who": "lulu",
+"said": "The whole TIME?"
+},
+{
+"name": "wouldtheycome.16q5rpy",
+"voice": "m5a",
+"text": "The radio said big water. I wanted to see, would they come.",
+"line": "The radio said big water. I wanted to see, would they come.",
+"who": "mirel",
+"said": "The radio said big water. I wanted to see, would they come."
+},
+{
+"name": "onehour.316t5q",
+"voice": "m5a",
+"text": "I sat in the dark one hour. Then I went for my coat.",
+"line": "I sat in the dark one hour. Then I went for my coat.",
+"who": "mirel",
+"said": "I sat in the dark one hour. Then I went for my coat."
+},
+{
+"name": "soicame.7jqx4i",
+"voice": "l5b",
+"text": "And then I came.",
+"line": "And then I came.",
+"who": "lulu",
+"said": "And then I came."
+},
+{
+"name": "youcame.vfa55g",
+"voice": "m5a",
+"text": "You came.",
+"line": "You came.",
+"who": "mirel",
+"said": "You came."
+},
+{
+"name": "youcame.vfa55g+1",
+"voice": "m5a",
+"text": "You came.",
+"line": "You came.",
+"who": "mirel",
+"said": "You came..."
+},
+{
+"name": "dontyoucome.1go6id6",
+"voice": "m5a",
+"text": "If it happens again, don't you come for me.",
+"line": "If it happens again, don't you come for me.",
+"who": "mirel",
+"said": "If it happens again, don't you come for me."
+},
+{
+"name": "dontyoucome.1go6id6+1",
+"voice": "m5a",
+"text": "If it happens again, don't you come for me.",
+"line": "If it happens again, don't you come for me.",
+"who": "mirel",
+"said": "If it happens again... don't you come for me."
+},
+{
+"name": "whynotme.17w539o",
+"voice": "l5b",
+"text": "What? Why not?",
+"line": "What? Why not?",
+"who": "lulu",
+"said": "What? Why not?"
+},
+{
+"name": "anybodycansend.1mv31q3",
+"voice": "m5a",
+"text": "Anybody can send a girl with a car.",
+"line": "Anybody can send a girl with a car.",
+"who": "mirel",
+"said": "Anybody can send a girl with a car."
+},
+{
+"name": "wantthem.rd9u1e",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "I want them."
+},
+{
+"name": "wantthem.rd9u1e+1",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "I want THEM."
+},
+{
+"name": "wantthem.rd9u1e+2",
+"voice": "m5a",
+"text": "I want THEM.",
+"line": "I want THEM.",
+"who": "mirel",
+"said": "I want... them."
+},
+{
+"name": "ipromise.1ho9f17",
+"voice": "l5b",
+"text": "Okay. I promise.",
+"line": "Okay. I promise.",
+"who": "lulu",
+"said": "Okay. I promise."
+},
+{
+"name": "whatsitnow.tdedqx",
+"voice": "m5a",
+"text": "What's today?",
+"line": "What's today?",
+"who": "mirel",
+"said": "What's today?"
+},
+{
+"name": "itsthursday.jjjchn",
+"voice": "l5b",
+"text": "Thursday.",
+"line": "Thursday.",
+"who": "lulu",
+"said": "Thursday."
+},
+{
+"name": "itsthursday.jjjchn+1",
+"voice": "l5b",
+"text": "Thursday.",
+"line": "Thursday.",
+"who": "lulu",
+"said": "Thursday..."
 }
 ],
-"castmachines": 0,
-"cast": []
+"castmachines": 1,
+"cast": [
+[
+"mendela",
+1
+],
+[
+"mendelb",
+1
+],
+[
+"mendela",
+2
+],
+[
+"mendelb",
+2
+],
+[
+"mendela",
+3
+],
+[
+"mendelb",
+3
+],
+[
+"mendela",
+4
+],
+[
+"mendelb",
+4
+]
+]
 }

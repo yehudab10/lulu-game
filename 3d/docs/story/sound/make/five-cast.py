@@ -37,6 +37,9 @@ WHO=dict(
  bunima=f"A small, neat old man of eighty-four with a light, dry, careful tenor voice, gone thin with age. Formal and kind, chooses each word, leaves a little space after it, a bit ashamed to be taking up anybody's time. Quiet, never comic, never whining. {R}",
  bunimb=f"A gentle old shopkeeper of eighty-four with a soft, medium-low, slightly husky man's voice, polite the way people used to be, a small smile in it, embarrassed about himself, speaking low because it is the middle of the night. Not comic, not a storyteller. {R}",
  bunimc=f"A thoughtful man of eighty-two with a warm, worn, slightly trembling baritone, slow to begin and then very exact, tender when he remembers something and quick to excuse himself. Speaks to one young person right next to him. {R}",
+ # chapter 5: Mendel, Zaidy at twenty, one line. (Calm and low on purpose: a man told to be excited comes out as high as a woman)
+ mendela=f"A young man of twenty-one with an easy, warm baritone, a full chest voice, relaxed and sure of himself, at the wheel of his first car, a smile in it, calling something cheerful over his shoulder. {R}",
+ mendelb=f"A good-natured young man of twenty-two with a deep, slightly rough, slow voice, a grown man's chest voice, confident, showing off a little, calling out of a car window. {R}",
  # (again, lower: a voice told to be high or to shout comes out as a child's, 500 Hz)
  getzb=f"A heavyset baker of fifty-two next to his broken-down truck, a man's full chest voice, a baritone, cracked and out of breath, close to tears, pleading, talking much too fast, starting the next sentence before the last one is done. A grown man. {R}",
  cookb=f"A large, hearty kitchen cook of fifty-five, a woman with a very deep, hoarse, smoky contralto chest voice, calling the news back over her shoulder into the kitchen, thrilled. Loud but low. {R}",
@@ -74,6 +77,7 @@ TXT['mirely']=["Push!","Push! Push!","Push it!","Puuush!"]
 for _w in('getzc','getzd'): TXT[_w]=["I had the door fixed. It opens now, and I have a wedding.","I have four hundred people sitting there, and I'm standing here.","How long is it from here. You have a car, yes?"]
 TXT['manb']=["I'm holding it for my brother-in-law. He's in Queens.","Sunday.","He's a very careful driver. It takes him a while.","I have nowhere to be."]
 for _w in('bunima','bunimb','bunimc'): TXT[_w]=["Sit, sit. That one wobbles.","I had a hat store. Across the street, there. Well, now it's a bank.","Nobody ever asks me which one.","I asked her to go for a walk. She said, maybe. Ask me Thursday."]
+for _w in('mendela','mendelb'): TXT[_w]=["It's a blue car. I washed it.","Sit in the front, there's room.","Back in five minutes.","I know the road. I drive it every day."]
 TXT['mirelz']=["Push!","Then LEFT!","Push it around!","Push!","Then left!"]
 TXT.update(
  booth=["Eight dollars.","It's eight dollars, miss.","I don't make the prices. I sit here.","It's a parking lot, lady."],
