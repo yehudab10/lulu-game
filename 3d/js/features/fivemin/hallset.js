@@ -32,7 +32,8 @@ function oneWindow() {
     const g = new THREE.BufferGeometry(); for (const [n, a, s] of [["position", pos, 3], ["normal", nor, 3], ["uv", uv, 2], ["color", col, 3], ["kind", kind, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); g.setIndex(ix); return g;
 }
 /** What the lamps throw on something at p that looks along n; the red one over the counter; her telephone. */
-const LIT = `uniform vec4 uLamp[4]; uniform vec4 uRed; uniform vec4 uTorch; uniform vec3 uTorchTo; uniform float uAmb;
+const LIT = `uniform vec4 uLamp[4]; uniform vec4 uRed; uniform vec4 uTorch; uniform vec3 uTorchTo; uniform float uAmb; uniform mat4 uTo;
+#define EYE (uTo * vec4(cameraPosition, 1.0)).xyz
 vec3 lit(vec3 p, vec3 n) { vec3 s = vec3(0.012, 0.015, 0.030) * uAmb; for (int i = 0; i < 4; i++) { vec3 d = uLamp[i].xyz - p; float q = dot(d, d); s += vec3(1.0, 0.66, 0.28) * uLamp[i].w * (0.25 + 0.75 * max(0.0, dot(n, d) / sqrt(q + 1e-4))) / (0.5 + q * 1.5); }
  { vec3 d = uRed.xyz - p; float q = dot(d, d); s += vec3(1.0, 0.05, 0.03) * uRed.w * (0.3 + 0.7 * max(0.0, dot(n, d) / sqrt(q + 1e-4))) / (0.4 + q); }
  { vec3 d = uTorch.xyz - p; float q = dot(d, d), l = sqrt(q + 1e-4); s += vec3(0.80, 0.90, 1.0) * uTorch.w * smoothstep(0.72, 0.95, dot(-d / l, uTorchTo)) * (0.2 + 0.8 * max(0.0, dot(n, d) / l)) / (0.6 + q * 0.45); } return s; }
@@ -43,18 +44,15 @@ const PAINT = `float h2(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 
 vec3 paint(float y, vec2 p) { vec3 a = y < 1.02 ? vec3(0.17, 0.24, 0.21) : vec3(0.46, 0.45, 0.37); a = mix(a, vec3(0.10, 0.08, 0.06), smoothstep(0.035, 0.02, abs(y - 1.02))); a = mix(a, vec3(0.11, 0.09, 0.07), 1.0 - smoothstep(0.13, 0.15, y)); return a * (0.80 + 0.30 * ns(p * 1.7) + 0.08 * ns(p * 9.0)); }
 `;
 
-export function hall({ low = false } = {}) {
-    const set = makeSet({ light: "night", sky: "#000000", fov: 50, shadows: false }), sc = set.scene, own = q => set.own(q); set.hemi.intensity = set.sun.intensity = 0; set.keyLevel = 0; set.fill.intensity = 0; sc.userData.vignette = false; sc.userData.bloom = { thr: 0.86, knee: 0.4, k: 0.34 };
-    const U = { uT: { value: 0 }, uMap: { value: own(signs()) }, uLamp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 2, 0, 0)) }, uRed: { value: new THREE.Vector4(0, 2, 2, 0) }, uTorch: { value: new THREE.Vector4() }, uTorchTo: { value: new V3(0, 0, -1) }, uAmb: { value: 1 }, uBack: { value: 0.0 }, uOpen: { value: -1 }, uShut: { value: 0 }, uAll: { value: 1 } };
-    // ── every window
-    const N = H.n, more = H.rows * H.cols + H.end, all = N + 1 + more, geo = own(oneWindow()), sig = new Float32Array(all * 4), far = new Float32Array(all * 2), M = new THREE.Matrix4(), X = new V3(), Y = new V3(), Z = new V3();
+/** What it's painted with: every window (mat), and what's flat: walls with holes for them, the marble, the ceiling. Everything is reckoned in the hall's own metres (uTo: from the world to there). o: { n, first, gap, half, mouth } */
+const paints = (U, own, o) => {
     const mat = own(new THREE.ShaderMaterial({ uniforms: U, vertexColors: true, vertexShader: `attribute vec2 kind; attribute vec4 sig; attribute vec2 far; varying vec3 vP, vN, vC, vL; varying vec2 vU, vK; varying vec4 vS; varying float vH; uniform float uOpen, uShut, uAll, uT;
 void main() { vec3 p = position; vS = sig; vK = kind; vU = uv; vC = color; float open = sig.z; vH = far.x > 0.0 ? (uOpen < 0.0 || far.x > 1e5 ? -1.0 : 2.0) : 1.0;
  if (far.x > 0.0) { float a = uOpen - far.x, on = smoothstep(0.0, 1.0, a); on *= a < 1.4 ? step(0.35, fract(sin(far.y * 57.0 + floor(uT * 17.0)) * 437.5) + on * 0.7) : 1.0; vS = vec4(on * uAll * (0.85 + 0.25 * fract(far.y * 7.3)), on * uAll * step(0.12, fract(far.y * 3.7)), open * (1.0 - uShut), far.y); open = vS.z; }
  if (kind.x > 2.5 && kind.x < 3.5 && kind.y > 0.5) p.y = mix(${SILL.toFixed(2)}, ${TOP.toFixed(2)}, open);
  vL = p; vec4 w = instanceMatrix * vec4(p, 1.0); vP = w.xyz; vN = normalize(mat3(instanceMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * w; }`,
         fragmentShader: `varying vec3 vP, vN, vC, vL; varying vec2 vU, vK; varying vec4 vS; varying float vH; uniform sampler2D uMap; uniform float uBack, uT;
-${LIT}${PAINT}void main() { if (vP.z > uBack || vH < 0.0 || vS.w < -1.5) discard; vec3 c, l = lit(vP, normalize(vN)); float k = vK.x; if (vS.w < -0.5 && k > 1.5 && k < 2.5) discard; float far = distance(cameraPosition, vP), away = exp(-far * 0.011);
+${LIT}${PAINT}void main() { if (vP.z > uBack || vH < 0.0 || vS.w < -1.5) discard; vec3 c, l = lit(vP, normalize(vN)); float k = vK.x; if (vS.w < -0.5 && k > 1.5 && k < 2.5) discard; float far = distance(EYE, vP), away = exp(-far * 0.011);
  float s = exp(-1.9 * distance(vL, vec3(0.0, 2.47, 0.55))) * vS.x * 2.4, g = exp(-3.2 * length((vL - vec3(0.0, 1.08, 0.22)) * vec3(0.55, 1.0, 1.0))) * vS.y * 1.25; if (vH > 1.5) { s *= 0.42; g *= 0.8; } vec3 mine = vec3(1.0, 0.68, 0.27) * s + vec3(1.0, 0.74, 0.38) * g;
  if (k < 0.5) c = vC * vC * (l * 1.6 + mine * (0.35 + 0.65 * step(0.5, vN.y + vN.z)));
  else if (k < 1.5) { vec3 t = texture2D(uMap, vU).rgb; vec2 e = min(vU, 1.0 - vU); c = t * t * (l * 0.5 + vec3(1.35, 1.22, 0.95) * vS.x * (0.86 + 0.18 * smoothstep(0.0, 0.4, e.x) * smoothstep(0.0, 0.5, e.y))) + t * vec3(0.004); }
@@ -62,6 +60,24 @@ ${LIT}${PAINT}void main() { if (vP.z > uBack || vH < 0.0 || vS.w < -1.5) discard
  else if (k < 3.5) { float y = (vL.y - ${TOP.toFixed(2)}) * 17.0, f = fract(y); vec3 n = normalize(vN + vec3(0.0, (f - 0.5) * 1.1, 0.0)); c = vec3(0.16, 0.18, 0.165) * (0.55 + 0.45 * smoothstep(0.0, 0.25, f)) * (lit(vP, n) * 1.5 + mine * 0.8) + vec3(1.0, 0.70, 0.34) * vS.y * 0.05 * smoothstep(0.10, 0.0, f); }
  else { mine *= smoothstep(1.45, 0.75, abs(vL.x)) * smoothstep(3.1, 2.8, vL.y); vec3 a = paint(vL.y, vP.xy + vP.zy); c = a * a * 1.7 * (l * 1.6 + mine); }
  c *= away; ${OUT}}` }));
+    const plain = (frag, more = {}) => own(new THREE.ShaderMaterial({ uniforms: U, vertexShader: "varying vec3 vP, vN; varying vec2 vU; uniform mat4 uTo; void main() { vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vP = (uTo * w).xyz; vN = normalize(mat3(uTo) * mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }", fragmentShader: `varying vec3 vP, vN; varying vec2 vU; uniform float uBack, uT, uOpen, uAll;\n${LIT}${PAINT}void main() { vec3 c; ${frag} }`, ...more }));
+    // (marble slabs, a joint between them. The flatter one looks, the more of the light stands in it, and where it's worn a little less)
+    const floorM = plain(`vec2 q = vP.xz / 1.3, f = abs(fract(q) - 0.5); float v = ns(vP.xz * vec2(1.4, 0.7) + 3.0 * ns(vP.xz * 0.8)), ck = mod(floor(q.x) + floor(q.y), 2.0), w = ns(vP.xz * 2.3 + 7.0); vec3 a = mix(vec3(0.15, 0.17, 0.165), vec3(0.32, 0.31, 0.28), ck) * (0.72 + 0.5 * smoothstep(0.35, 0.75, v)); a *= 1.0 - 0.6 * smoothstep(0.488, 0.496, max(f.x, f.y));
+ vec3 e = normalize(EYE - vP); float fr = 0.24 + 0.62 * pow(1.0 - clamp(e.y, 0.0, 1.0), 2.4); c = a * a * 1.7 * lit(vP, vec3(0.0, 1.0, 0.0)) * 3.2; if (vP.z < ${o.mouth.toFixed(2)} && uOpen > 0.0) c += a * a * vec3(0.05, 0.034, 0.014) * uAll * smoothstep(0.0, 3.0, uOpen); c *= exp(-distance(EYE, vP) * 0.02); gl_FragColor = vec4(c, 1.0 - fr * (0.72 + 0.28 * w));
+#include <colorspace_fragment>
+`, { transparent: true, depthWrite: true });
+    const wallM = plain(`if (vP.z > uBack) discard; { float z = vP.z - ${o.first.toFixed(2)} + (vP.x > 0.0 ? ${o.gap.toFixed(2)} : 0.0), i = floor(-z / ${(2 * o.gap).toFixed(2)} + 0.5); if (abs(vP.x) < ${(o.half + 0.05).toFixed(2)} && i >= 0.0 && i < (vP.x > 0.0 ? ${Math.floor(o.n / 2).toFixed(1)} : ${Math.ceil(o.n / 2).toFixed(1)}) && abs(z + i * ${(2 * o.gap).toFixed(2)}) < 0.62 && vP.y > ${SILL.toFixed(2)} && vP.y < ${TOP.toFixed(2)}) discard; } c = paint(vP.y, vP.zy); c = c * c * 1.7 * lit(vP, normalize(vN)) * 1.6 * exp(-distance(EYE, vP) * 0.011); ${OUT}`);
+    const roofM = plain(`if (vP.z > uBack) discard; c = vec3(0.07, 0.07, 0.06) * lit(vP, vec3(0.0, -1.0, 0.0)) * 1.4; ${OUT}`);
+    return { mat, plain, floorM, wallM, roofM };
+};
+const uniforms = own => ({ uT: { value: 0 }, uMap: { value: own(signs()) }, uLamp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 2, 0, 0)) }, uRed: { value: new THREE.Vector4(0, 2, 2, 0) }, uTorch: { value: new THREE.Vector4() }, uTorchTo: { value: new V3(0, 0, -1) }, uAmb: { value: 1 }, uBack: { value: 0.0 }, uOpen: { value: -1 }, uShut: { value: 0 }, uAll: { value: 1 }, uTo: { value: new THREE.Matrix4() } });
+
+export function hall({ low = false } = {}) {
+    const set = makeSet({ light: "night", sky: "#000000", fov: 50, shadows: false }), sc = set.scene, own = q => set.own(q); set.hemi.intensity = set.sun.intensity = 0; set.keyLevel = 0; set.fill.intensity = 0; sc.userData.vignette = false; sc.userData.bloom = { thr: 0.86, knee: 0.4, k: 0.34 };
+    const U = uniforms(own);
+    // ── every window
+    const N = H.n, more = H.rows * H.cols + H.end, all = N + 1 + more, geo = own(oneWindow()), sig = new Float32Array(all * 4), far = new Float32Array(all * 2), M = new THREE.Matrix4(), X = new V3(), Y = new V3(), Z = new V3();
+    const { mat, plain, floorM, wallM, roofM } = paints(U, own, H);
     geo.setAttribute("sig", new THREE.InstancedBufferAttribute(sig, 4).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute("far", new THREE.InstancedBufferAttribute(far, 2));
     const im = new THREE.InstancedMesh(geo, mat, all); im.frustumCulled = false;
     const put = (i, x, y, z, nx, ny, nz, up) => { Z.set(nx, ny, nz).normalize(); Y.copy(up).addScaledVector(Z, -up.dot(Z)).normalize(); X.crossVectors(Y, Z); M.makeBasis(X, Y, Z).setPosition(x, y, z); im.setMatrixAt(i, M); }, UP = new V3(0, 1, 0);
@@ -74,15 +90,9 @@ ${LIT}${PAINT}void main() { if (vP.z > uBack || vH < 0.0 || vS.w < -1.5) discard
     im.instanceMatrix.needsUpdate = true; sc.add(im);
     // ── in the wet floor: the same ones once more, upside down
     const mir = new THREE.InstancedMesh(geo, mat, all); mir.instanceMatrix = im.instanceMatrix; mir.frustumCulled = false; mir.scale.y = -1; mir.renderOrder = -2; sc.add(mir); if (low) mir.count = N + 1 + (more >> 1);
-    const plain = (frag, o = {}) => own(new THREE.ShaderMaterial({ uniforms: U, vertexShader: "varying vec3 vP, vN; varying vec2 vU; void main() { vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }", fragmentShader: `varying vec3 vP, vN; varying vec2 vU; uniform float uBack, uT, uOpen, uAll;\n${LIT}${PAINT}void main() { vec3 c; ${frag} }`, ...o }));
-    // (marble slabs, a joint between them. The flatter one looks, the more of the light stands in it, and where it's worn a little less)
-    const floorM = plain(`vec2 q = vP.xz / 1.3, f = abs(fract(q) - 0.5); float v = ns(vP.xz * vec2(1.4, 0.7) + 3.0 * ns(vP.xz * 0.8)), ck = mod(floor(q.x) + floor(q.y), 2.0), w = ns(vP.xz * 2.3 + 7.0); vec3 a = mix(vec3(0.15, 0.17, 0.165), vec3(0.32, 0.31, 0.28), ck) * (0.72 + 0.5 * smoothstep(0.35, 0.75, v)); a *= 1.0 - 0.6 * smoothstep(0.488, 0.496, max(f.x, f.y));
- vec3 e = normalize(cameraPosition - vP); float fr = 0.24 + 0.62 * pow(1.0 - clamp(e.y, 0.0, 1.0), 2.4); c = a * a * 1.7 * lit(vP, vec3(0.0, 1.0, 0.0)) * 3.2; if (vP.z < ${H.mouth.toFixed(2)} && uOpen > 0.0) c += a * a * vec3(0.05, 0.034, 0.014) * uAll * smoothstep(0.0, 3.0, uOpen); c *= exp(-distance(cameraPosition, vP) * 0.02); gl_FragColor = vec4(c, 1.0 - fr * (0.72 + 0.28 * w));
-#include <colorspace_fragment>
-`, { transparent: true, depthWrite: true });
     const pl = (w, h, m, x, y, z, rx, ry) => { const q = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), m); q.position.set(x, y, z); q.rotation.set(rx, ry, 0, "YXZ"); sc.add(q); return q; }, fl = pl(70, 170, floorM, 0, 0, -70, -PI / 2, 0); fl.renderOrder = -1;
-    const wallM = plain(`if (vP.z > uBack) discard; { float z = vP.z - ${H.first.toFixed(2)} + (vP.x > 0.0 ? ${H.gap.toFixed(2)} : 0.0), i = floor(-z / ${(2 * H.gap).toFixed(2)} + 0.5); if (abs(vP.x) < ${(H.half + 0.05).toFixed(2)} && i >= 0.0 && i < ${(H.n / 2).toFixed(1)} && abs(z + i * ${(2 * H.gap).toFixed(2)}) < 0.62 && vP.y > ${SILL.toFixed(2)} && vP.y < ${TOP.toFixed(2)}) discard; } c = paint(vP.y, vP.zy); c = c * c * 1.7 * lit(vP, normalize(vN)) * 1.6 * exp(-distance(cameraPosition, vP) * 0.011); ${OUT}`), L = -H.mouth + 14, mid = 7 + H.mouth / 2, walls = [pl(L, H.up, wallM, -H.half, H.up / 2, mid, 0, PI / 2), pl(L, H.up, wallM, H.half, H.up / 2, mid, 0, -PI / 2)];
-    const roofM = plain(`if (vP.z > uBack) discard; c = vec3(0.07, 0.07, 0.06) * lit(vP, vec3(0.0, -1.0, 0.0)) * 1.4; ${OUT}`), roof = pl(2 * H.half, L, roofM, 0, H.up, mid, PI / 2, 0);
+    const L = -H.mouth + 14, mid = 7 + H.mouth / 2, walls = [pl(L, H.up, wallM, -H.half, H.up / 2, mid, 0, PI / 2), pl(L, H.up, wallM, H.half, H.up / 2, mid, 0, -PI / 2)];
+    const roof = pl(2 * H.half, L, roofM, 0, H.up, mid, PI / 2, 0);
     // where the walls stop: what's left and right of the opening, for whoever looks back
     const mouth = new THREE.Group(); sc.add(mouth); for (const [w, h, x, y] of [[32, 24, -H.half - 16, 12], [32, 24, H.half + 16, 12], [2 * H.half, 24 - H.up, 0, H.up + (24 - H.up) / 2]]) { const q = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), wallM); q.position.set(x, y, H.mouth); q.rotation.y = PI; mouth.add(q); }
     // ── behind her: the wall with the little door, and through it the lobby, as she left it: dark, a counter, and the red number. It stands where she has got to when she turns round (windows.js)
@@ -123,4 +133,17 @@ ${LIT}${PAINT}void main() { if (vP.z > uBack || vH < 0.0 || vS.w < -1.5) discard
         },
         dispose() { str.geometry.dispose(); im.dispose(); mir.dispose(); set.dispose(); },
     }; return S;
+}
+
+/** THE SAME HALL WITH THE LAMPS ON (4.6): eleven steps and three windows. set: where it goes (makeSet) → { g, len, at(i), tick(dt), dispose }. The threshold is at g's 0,0,0, the hall goes to -z, at -len is the wall with Fraidy's door. It takes g along wherever that is put or turned; its own three lamps light whoever walks in it. */
+export function shortHall(set, { low = false } = {}) {
+    const O = { n: 3, first: -1.75, gap: 1.75, half: H.half, mouth: -60 }, len = 7.0, gone = [], own = q => (gone.push(q), q), g = new THREE.Group(), U = uniforms(own), { mat, plain, floorM, wallM, roofM } = paints(U, own, O), geo = own(oneWindow()), n = O.n; void plain; set.scene.add(g); U.uBack.value = 0.02;
+    const sig = new Float32Array(n * 4), far = new Float32Array(n * 2), im = new THREE.InstancedMesh(geo, mat, n), mir = new THREE.InstancedMesh(geo, mat, n), M = new THREE.Matrix4(), place = i => ({ x: (i % 2 ? 1 : -1) * O.half, z: O.first - O.gap * i, side: i % 2 ? 1 : -1 }); geo.setAttribute("sig", new THREE.InstancedBufferAttribute(sig, 4)); geo.setAttribute("far", new THREE.InstancedBufferAttribute(far, 2));
+    for (let i = 0; i < n; i++) { const w = place(i); M.makeRotationY(-w.side * PI / 2).setPosition(w.x, 0, w.z); im.setMatrixAt(i, M); sig.set([1, 1, HAND, 0], i * 4); } mir.instanceMatrix = im.instanceMatrix; mir.scale.y = -1; mir.renderOrder = -2; im.frustumCulled = mir.frustumCulled = false; g.add(im, mir); if (low) mir.visible = true;
+    const pl = (w, h, m, x, y, z, rx, ry) => { const q = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), m); q.position.set(x, y, z); q.rotation.set(rx, ry, 0, "YXZ"); g.add(q); return q; }; pl(2 * O.half, len, floorM, 0, 0, -len / 2, -PI / 2, 0).renderOrder = -1; pl(len, H.up, wallM, -O.half, H.up / 2, -len / 2, 0, PI / 2); pl(len, H.up, wallM, O.half, H.up / 2, -len / 2, 0, -PI / 2); pl(2 * O.half, len, roofM, 0, H.up, -len / 2, PI / 2, 0); pl(2 * O.half, H.up, wallM, 0, H.up / 2, -len, 0, 0);
+    const wood = own(new THREE.MeshStandardMaterial({ color: "#6a4630", roughness: 0.55 })), b = (w, h, d, x, y, z) => { const q = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, d)), wood); q.position.set(x, y, z); g.add(q); }; b(0.92, 1.98, 0.05, 0, 0.99, -len + 0.02); for (const e of [-1, 1]) b(0.09, 2.06, 0.12, e * 0.505, 1.03, -len + 0.03); b(1.10, 0.09, 0.12, 0, 2.045, -len + 0.03);
+    const [dw, dh] = H.door; for (const e of [-1, 1]) b(0.09, dh + 0.08, 0.22, e * (dw + 0.045), dh / 2 + 0.04, 0.05); b(2 * dw + 0.2, 0.10, 0.22, 0, dh + 0.05, 0.05); for (const e of [-1, 1]) pl(O.half - dw, H.up, wallM, e * (O.half + dw) / 2, H.up / 2, 0, 0, PI); pl(2 * dw, H.up - dh, wallM, 0, (H.up + dh) / 2, 0, 0, PI);
+    const globe = new THREE.Mesh(own(new THREE.SphereGeometry(0.15, 18, 12)), own(new THREE.MeshBasicMaterial({ color: "#ffe2a4" }))); globe.position.set(0, 2.86, -len / 2); g.add(globe, P.box(0.02, 0.30, 0.02, "#2a2018", 0, 3.12, -len / 2)); const top = new THREE.PointLight("#ffcf8c", 7, 9, 1.4); top.position.set(0, 2.6, -len / 2); g.add(top); for (let i = 0; i < n; i++) { const w = place(i), l = new THREE.PointLight("#ffb457", 3.2, 6, 1.6); l.position.set(w.x - w.side * 0.55, 1.6, w.z); g.add(l); U.uLamp.value[i].set(w.x - w.side * 0.42, 1.5, w.z, 1.25); } U.uLamp.value[3].set(0, 2.7, -len / 2, 4.6);
+    let t = 0; const tick = dt => { t += dt; U.uT.value = t; g.updateWorldMatrix(true, false); U.uTo.value.copy(g.matrixWorld).invert(); }; tick(0);
+    return { g, len, at: place, tick, dispose() { g.removeFromParent(); im.dispose(); mir.dispose(); for (const q of gone) q.dispose(); } };
 }
