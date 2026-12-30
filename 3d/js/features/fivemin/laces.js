@@ -28,7 +28,7 @@ export function hands(L0, SIDES) {
         kneel: { ...L0, stiff: true, hips: [0, -0.510, -0.175], turn: [0.54, 0, 0], spine: [0.26, 0, 0], chest: [0.24, 0, 0], neck: [-0.06, 0, 0], head: [-0.50, 0, 0.03], fL: [0.075, 0.030, -0.245, 0.04, 1.15], fR: [-0.075, 0.030, -0.255, -0.04, 1.15], ...at2(), live(S, t, p) { const Z = p.tying; if (!Z) { const a = 0.004 * sin(t * 1.9); S.L.h[1] += a; S.R.h[1] -= a; return; } for (const s of "LR") { const a = S[s]; _v.copy(Z[s]); p.obj.worldToLocal(_v); for (let i = 0; i < 3; i++) a.h[i] = _v.getComponent(i) - a.f[i] * TIP; } S.head[0] += 0.10 * Z.busy; S.chest[1] += 0.03 * Z.busy * sin(t * 5); } },
     };
     // (on her knees: her left hand takes the lock that hangs in the way back over her shoulder)
-    O.brush = { ...O.kneel, live: null, R: { ...O.kneel.R, h: [-0.105, 0.300, 0.330] }, head: [-0.40, 0.10, -0.10], L: { in: "head", h: [0.235, 1.400, 0.150], e: [1, -0.5, 0.1], f: [-0.20, 0.80, -0.55], p: [-0.90, 0, -0.42], g: 0.25, ix: 0.15, th: 0.3 }, live(S, t) { const k = ease((t - 0.22) / 0.42); S.L.h[0] += 0.020 * k; S.L.h[1] -= 0.060 * k; S.L.h[2] -= 0.215 * k; S.head[2] -= 0.05 * k; } };
+    O.brush = { ...O.kneel, R: { ...O.kneel.R, h: [-0.105, 0.300, 0.330] }, head: [-0.40, 0.10, -0.10], L: { in: "head", h: [0.235, 1.400, 0.150], e: [1, -0.5, 0.1], f: [-0.20, 0.80, -0.55], p: [-0.90, 0, -0.42], g: 0.25, ix: 0.15, th: 0.3 }, live(S, t) { const k = ease((t - 0.22) / 0.42); S.L.h[0] += 0.020 * k; S.L.h[1] -= 0.060 * k; S.L.h[2] -= 0.215 * k; S.head[2] -= 0.05 * k; } };
     return O;
 }
 export const acts4 = { brush: { pose: "brush", secs: 0.85, in: 0.28 }, jerked: { pose: "jerked", face: "surprised", secs: 0.9, in: 0.07 }, tugged: { pose: "fingertug", face: "surprised", secs: 0.55, in: 0.07 } };
