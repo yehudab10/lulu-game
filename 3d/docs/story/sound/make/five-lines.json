@@ -443,10 +443,8 @@
    ]
   },
   "haha": {
-   "try": [
-    "Ha!",
-    "Hah!"
-   ]
+   "file": "haha.flac",
+   "lu": -19
   },
   "lno": {
    "try": [
@@ -516,6 +514,12 @@
     "Your Zaydee was going.",
     "Your Zaidy was going!"
    ]
+  },
+  "whichone": {
+   "pick": "~4"
+  },
+  "hatstore": {
+   "pick": "~9"
   }
  }
 }
