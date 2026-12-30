@@ -5,6 +5,7 @@
 //   sit: it leans against his chair, his hands on his knees          eats: the same, a fork goes up and down (.gives(fork))          asleep: he has both arms round it, his cheek against its top (the first thing that has carried him since April)
 //   joy, joySit: he begins to cry with joy          wave · waveSit
 //   moods: friendly (what he looks like) · puffed · shows · april · looks · thinks · joy · asleep
+//   HIS YARMULKE STAYS OFF IN THE KITCHEN (5.8, 5.9, and whenever they're all together there): wear({ kippah: false }). One of the neighbors at that table wears one, the one with the foil dish: one of him, not three. In his own scenes it's as it was accepted. Please don't turn it back on there.
 import * as THREE from "three";
 import { models } from "../../models.js";
 import { Townsman, both, ease } from "./townmen.js";

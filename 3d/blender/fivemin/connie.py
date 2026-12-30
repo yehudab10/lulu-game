@@ -17,3 +17,4 @@ def build():
     trousers(b, J, [(-.06, .118, 0), (.20, .116, 0), (.50, .092, .002), (.85, .082, 0), (1.0, .080, .008), (1.02, .070, .010)], "#30496f", CLOTH2); shins(b, J, SKIN); slippers(b, J, TURQ, L=.126, W=.056, H=.064, pom="#fbe3a8"); hands(b, J, SKIN, "#d23a4a", fat=1.12)
     for q, g in (("L", 1),): p = np.array(J["sh"]) + AD * (J["up"] + J["fo"] * .96); V, T = tube([p + (TH * math.cos(z) + PN * math.sin(z)) * .036 for z in np.arange(10) * 2 * math.pi / 9], .0075, 5, up=AD, caps=(False, False)); V, T = side(V, T, g); b.add(V, T, TURQ if g > 0 else "#e2567a", {"hand" + q: .4, "fore" + q: .6}, "all", .4, kind=GLOSS)
     return J, f.done(), b.done(), lambda p: {"all"}, extras(J, HC, [.069, .012, .0370, .0405, MY], {})
+LOOKS = [{"all"}]          # (kit.unseen: what nobody ever sees of her goes)
