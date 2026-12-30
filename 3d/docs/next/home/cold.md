@@ -19,9 +19,9 @@
 
 | | The joy one sees | What's won | What it costs |
 |---|---|---|---|
-| **A · The telephone** | all of Midwood goes home at night with its own little house under its arm, and the windows in it are lit | nothing gets pushed about any more, ever | no more sea at the bakery, no bow, no Tuesday table. And Platz finds the notebook: "Did you know?" She puts her shoes on |
-| **B · The chair** | a town that's nicer than it's ever been, corner after corner, and every bit of it for somebody | Platz stays, with her table at the window. The evenings are always a little longer | there's one line in a notebook she can't tell Platz about. And the meeting's a floor below now; she's the one who looks in at windows |
-| **C · Nothing** | a tablecloth, one pot, and everybody from seven chapters eats at that table | it's a table | it's still under there, and it hums. Platz has read the notebook. She passes the salt and says nothing, and neither does Lulu |
+| **A · The telephone** | all of Midwood goes home at night with its own little house under its arm, and the windows in it are lit | everybody's got their own bit, and a finger for the neighbor's sake. Nobody has all of it in front of them any more | no more sea at the bakery, no bow, no Tuesday table. And Platz finds the notebook: "Did you know?" She puts her shoes on |
+| **B · The chair** | a town that's nicer than it's ever been, corner after corner, and every bit of it for somebody | Platz stays, with her table at the window. The evenings are always a little longer | there's one line in a notebook she can't tell Platz about. And the meeting's a floor below now; she's the one who looks in at windows. Any of them would have held it with her. She didn't think of it |
+| **C · Nothing** | a tablecloth, one pot, and everybody from seven chapters eats at that table | it's a table, and all those fingers have got plates to hold | it's still under there, and it hums. Platz has read the notebook. She passes the salt and says nothing, and neither does Lulu |
 
 ## 2. The time plan
 
@@ -31,16 +31,16 @@
 |---|---|---|---|
 | 0:00 | 7.1 Who's that? | **moves, and the eye moves too**; gives a broom back | a little |
 | 1:15 | 7.2 "Stop helping!" *(plainly fun)* | tries to put things right, and it gets worse | a little |
-| 2:35 | 7.3 The edge *(big)* | looks; **takes both hands off** | two lines |
-| 3:55 | 7.4 Uphill *(the big event, first half)* | **runs over a street that's coming toward her** | one line |
-| 7:00 | 7.5 "You do the left." *(the big event, second half)* | **conducts three hundred cars uphill, with somebody**; screws in a leg | a little |
-| 9:45 | 7.6 Cold soup | eats | a little |
-| 10:50 | 7.7 Clear a table | **decides**, or doesn't | **nothing** |
-| 11:50 | 7.8 A · "The big one." | says two words; hands out houses | a little |
+| 2:35 | 7.3 The edge *(big)* | looks; **puts a finger in front of something; takes both hands off** | two lines |
+| 4:15 | 7.4 Uphill *(the big event, first half)* | **runs over a street that's coming toward her** | one line |
+| 7:20 | 7.5 "You do the left." *(the big event, second half)* | **conducts three hundred cars uphill, with somebody**; screws in a leg | a little |
+| 10:05 | 7.6 Cold soup | eats | a little |
+| 11:10 | 7.7 Clear a table | **decides**, or doesn't | **nothing** |
+| 12:10 | 7.8 A · "The big one." | says two words; hands out houses | a little |
 | | 7.8 B · The chair | **mends a whole town with two fingers** | a little |
 | | 7.8 C · "Is anybody using this?" | sets a table | a little |
-| 13:50 | 7.9 The last picture | rings, opens, or reaches in | **nothing** |
-| 15:05 | end | | |
+| 14:10 | 7.9 The last picture | rings, opens, or reaches in | **nothing** |
+| 15:25 | end | | |
 
 *Reserve:* one of the four stretches in 7.4: 40 seconds.
 
@@ -99,7 +99,7 @@
 
 **If nothing:** she straightens her chair. That's enough.
 
-### 7.3 The edge (2:35, 80 s)
+### 7.3 The edge (2:35, 100 s)
 
 *The eye has gone. Something rumbles, like a bowling ball in the apartment overhead. They all turn to the window.*
 
@@ -111,9 +111,23 @@
 
 *✋ Whoever pushes something back up now: it comes back, and three others with it, faster. It's very funny, and it's no use.*
 
+*They're all standing round the table with a plate in one hand. Between the small houses the cups are sliding, too, and one does what one does then: a finger in front, so that it doesn't go over. The young woman has only one hand free, because of the baby. **She puts her finger in front of a small stoop.***
+
+***In the window the lady's house stops.** The others glide on, left and right of it. The lady looks at her stove. She puts down the pot, turns off the flame, and wipes her hands.*
+
+*The young woman looks at her finger. There's icing on it.*
+
+- `foryoutoo` LULU: "It works for YOU?"
+
+*She doesn't know, either. She takes her finger away, and the house goes on its way, quite calmly, with the pot where it belongs.*
+
+*And then there are fingers everywhere between the cake plates. The man from six stops a stoop until somebody's got down off a ladder. The two who are always arguing are holding the same tree. Out there something stands still, here and there, just until somebody's got their hands free, and then it's let go. The bathrobe man, while he's at it, gives the clock shop a little push back up. Three others come, faster. He puts his hand in his pocket.*
+
+***✋ Lulu does it like the young woman:** a finger in front of a house. It holds. In there a man puts his soup down. That was good, and she leaves her finger where it is. Behind it two houses bump together, then three, then a whole block with its laundry.*
+
 - `takehandsoff` PEG: "Love. Take your hands off."
 
-***✋ Let go.** That's all there is to do. Not touching anything, for as long as it takes to breathe in and out. (Four seconds without a touch. Every touch starts them again. After twenty seconds in all she does it by herself.)*
+***✋ Let go.** That's all there is to do. Not touching anything, for as long as it takes to breathe in and out. (Four seconds without a touch. With every touch something stops, and behind it they bump. After twenty seconds in all she does it by herself.)*
 
 *Lulu holds up both hands, away from the table. They're empty. She doesn't know where to put them.*
 
@@ -121,9 +135,11 @@
 
 *Down there, on the long street, there's a dot. Everything's sliding, left and right of it. The dot isn't.*
 
+*(**For the builder:** anybody's finger does it when it's there for somebody out there. Nobody says so, nobody works it out. One sees single fingers between cups, the way one stops something that's sliding, never a hand spread over the town, and never one that pushes except the bathrobe man's. In the window there's only a house that stands still.)*
+
 *She runs. In the elevator she presses L, and before the doors have closed, the elevator arrives somewhere, tips, and opens: they're on the street already. The building has come down to meet her.*
 
-### 7.4 Uphill (3:55, 185 s): the big event, first half
+### 7.4 Uphill (4:15, 185 s): the big event, first half
 
 *The run from chapter 2, only the roofs are houses now, they're coming toward her, and it's uphill. **✋ Stick: left and right. Button: jump.** She runs by herself.*
 
@@ -146,7 +162,7 @@
 
 **If nothing:** she runs, jumps, eats the roll. **Nobody can fall off anything:** whoever misses a stoop lands on an awning, on an armchair, in a hedge, slides back a bit, and there's the next stoop. The dot gets bigger for everybody.
 
-### 7.5 "You do the left." (7:00, 165 s): the big event, second half
+### 7.5 "You do the left." (7:20, 165 s): the big event, second half
 
 *Behind them, below them, the whole town, sliding. Beside Ima in the middle of the road stands Platz, in her socks with the ducks, her feet exactly on the line. She's holding up her ruler against the slope with one eye shut. She came out to look at the sun.*
 
@@ -190,7 +206,7 @@
 
 **If nothing:** Platz does both sides, and moves Lulu's elbow with one finger. It works.
 
-### 7.6 Cold soup (9:45, 65 s)
+### 7.6 Cold soup (10:05, 65 s)
 
 *Night, quite an ordinary one, and it has stars. All along the Parkway the cars are parking. Slippers, front doors. Here and there somebody straightens a hedge.*
 
@@ -219,7 +235,7 @@
 
 **If nothing:** they eat. The pots come by themselves.
 
-### 7.7 Clear a table (10:50, 60 s)
+### 7.7 Clear a table (11:10, 60 s)
 
 *The round room. Lulu's first; the others are still downstairs, waiting for the elevator. Everything stands more or less where it belongs, the small houses a bit crooked, the long street still in it. On the edge five cups. The lamp's hanging quite still. It hums.*
 
@@ -237,7 +253,7 @@
 
 *(No line helps. Whoever sits down or picks up can still get up or hang up again until the hand has passed 12.)*
 
-### 7.8 A · "The big one." (11:50, 120 s)
+### 7.8 A · "The big one." (12:10, 120 s)
 
 *It rings down in the lobby, for quite a long time.*
 
@@ -264,6 +280,8 @@
 
 ***And then they go home.** That's the picture: from above, night, all the streets of Midwood, and along every one of them people walking, in twos and fours, each with a little lit house under their arm. It spreads out from the Parkway Arms, slowly, down every avenue, till there's a grain of light in every window from here to the sea.*
 
+*Halfway down Avenue L a man stops, his house under his arm. The woman next door is standing in front of her door in the dark, going through her bag for the key. He looks at his little house, at the lamp by its steps. He puts a fingertip to it and moves it one notch to the left. Beside him the big one takes a step to the side. She finds the key. "Good night." "Good night."*
+
 *On the table there's still a square of cardboard, a very small pot, the end of a hall, and a notebook on a string. Platz is standing in front of it with her hands behind her back. She reads everything. She reads it to the last line.*
 
 - `didyouknow` PLATZ: "Did you know?"
@@ -275,7 +293,7 @@
 
 - `didntshelikeit` PEG: "Didn't she like it?"
 
-### 7.8 B · The chair (11:50, 120 s)
+### 7.8 B · The chair (12:10, 120 s)
 
 *She sits down. It creaks. It's a comfortable chair.*
 
@@ -287,7 +305,13 @@
 
 *(Nobody's moved Ima. Somebody has moved a table.)*
 
-*After a while they come up the back stairs, one after another, the house: only quickly to get their chair. They see her sitting there. They look at the table, and at her, and it's as if somebody had taken a coat off their shoulders. "You keep it nice, dear." Folding chairs, under every arm. From now on Tuesdays are on the terrace, where there's air and where the plates stay where one puts them. Whoever wants to can come up and look; the door's open. Winston lifts his hat to her. Peg cuts her a big piece. Gus is last.*
+*After a while they come up the back stairs, one after another, the house: only quickly to get their chair. They see her sitting there. They look at the table, and at her, and it's as if somebody had taken a coat off their shoulders. "You keep it nice, dear." Folding chairs, under every arm. From now on Tuesdays are on the terrace, where there's air and where the plates stay where one puts them. Whoever wants to can come up and look; the door's open. Winston lifts his hat to her. Peg cuts her a big piece.*
+
+*The young woman with the baby stays at the table a moment longer. Out there, in front of a dark door, somebody's going through her bag for the key. The young woman has got her finger out already. Then she sees that Lulu's hand is there, and takes hers back, as one does at somebody else's stove. **✋ Lulu moves the lamp one notch to the left.** The woman out there finds her key. The young woman nods. She folds up her chair.*
+
+*(**For the builder:** that's the place where Lulu could have moved over. Nobody says so, and nobody holds it against her. The camera stays for one breath on the edge of the table where there'd be room for a second chair.)*
+
+*Gus is last.*
 
 - `needsdusting` GUS: "It needs dusting. Thursdays. Leave the cars ON."
 
@@ -304,7 +328,7 @@
 
 *She still has something in her hand. It's only this one lamp.*
 
-### 7.8 C · "Is anybody using this?" (11:50, 120 s)
+### 7.8 C · "Is anybody using this?" (12:10, 120 s)
 
 *The hand's on 14. The door opens. In front stands Ima with a pot, because one lets somebody with a pot through. Behind her, up to the ceiling: chairs, bowls, hats, all of Midwood.*
 
@@ -316,7 +340,7 @@
 
 ***The cloth.** White, enormous. She shakes it out once, as one does. It stands in the air like a sail, over the avenue, the bakery, the tall house with its lit windows, and it comes down, slowly, and one sees all the lights through it for a moment, and then it's a tablecloth with a few bumps in it. She smooths it with her forearm. She puts the pot down.*
 
-*✋ Lay the table. Plates come from hand to hand over everybody's heads. The table with all its leaves is exactly long enough. **Everybody's here,** everybody from seven chapters: Marisol with her sandwich, the couple who bought a couch, Mrs. Fein with a whole lunch, the nurse, the man in line, who's in line, the clock man, and the whole house, squeezed in all over the place, Gus next to a tuba, Peg between two people she's never met and already feeding. Everybody's brought their own chair. The hydrant's waiting at the door. Dina's asleep under somebody's coat. From far below somebody knocks with a broom, because of the noise.*
+*✋ Lay the table. Plates come from hand to hand over everybody's heads, somebody holds a pot for somebody, somebody a baby. There isn't a finger free. The table with all its leaves is exactly long enough. **Everybody's here,** everybody from seven chapters: Marisol with her sandwich, the couple who bought a couch, Mrs. Fein with a whole lunch, the nurse, the man in line, who's in line, the clock man, and the whole house, squeezed in all over the place, Gus next to a tuba, Peg between two people she's never met and already feeding. Everybody's brought their own chair. The hydrant's waiting at the door. Dina's asleep under somebody's coat. From far below somebody knocks with a broom, because of the noise.*
 
 - `sitalready` IMA: "Sit. Everybody. It's cold already."
 
@@ -328,9 +352,9 @@
 
 *Neither of them says anything.*
 
-*(If one puts a hand flat on the tablecloth, it hums.)*
+*(If one puts a hand flat on the tablecloth, it hums. It does that for everybody. The man in line has noticed. He takes the salad.)*
 
-### 7.9 The last picture (13:50, 75 s)
+### 7.9 The last picture (14:10, 75 s)
 
 *First, all three, ten seconds: early light, in front of the green awning. A new sign on a pole. After A and C somebody small and upright gets down from a ladder, checks it with a ruler, and goes. After B it's simply standing there in the morning, and she comes by, checks it with her ruler. It's straight. She looks up at the top floor for a moment, and puts the ruler away.*
 
@@ -379,7 +403,7 @@ Whoever breaks off before the end card gets them when the last picture has been 
 |---|---|---|---|---|---|
 | **The eye** (7.1) | the room | the eyeball follows Lulu, the lid blinks | | eye, brow, strand, spoon: one thing outside the window, nothing behind it | the same |
 | **The room that rolls** (7.2) | the room itself | seven things and one bunch of twelve people from wall to wall (one group, moved as one; four of them have faces), all on the same beat | tilts, 4° at most | | the same |
-| **The edge** (7.3, looks back in 7.4) | **one long board with one ring on it,** standing upright behind the last houses, the gap in the ring at the same place as on the table; the lamp with its fringe swings on a cord | the sheet of sea runs back; three blocks of houses drift toward it | tilts 3°, sinks a little | everything between the third block and the edge: the backdrop from chapter 6 | 3 blocks / 2 blocks. **The board and the lamp are the same everywhere; they make the picture** |
+| **The edge** (7.3, looks back in 7.4) | **one long board with one ring on it,** standing upright behind the last houses, the gap in the ring at the same place as on the table; the lamp with its fringe swings on a cord | the sheet of sea runs back; three blocks of houses drift toward it; **one house in front can stand still** while the others go round it | tilts 3°, sinks a little | everything between the third block and the edge: the backdrop from chapter 6 | 3 blocks / 2 blocks. **The board and the lamp are the same everywhere; they make the picture** |
 | **The run** (7.4) | the paving she runs on (it slides past underneath, as a pattern); the sky | **12 houses in two rows,** each a finished block with its trees, hedges and parked cars *baked on*. Whoever's passed behind her comes back in at the front. The gap in the middle is a list | behind her, 3° | from the fourth pair on: haze and backdrop | 12 / 8 houses. No loose cars at all, no crowd: one person per house at most |
 | → one interior | a hall and a kitchen, one set, used twice with other wallpaper | the table and the family | | | the same |
 | → the look back | *a still set of its own:* the edge, the lamp, the backdrop, 30 far roofs in one draw. Lulu on the crest in front of it | the roofs drift, all together, by one number | turns round, stays 4 s, turns back | | 30 / 15 roofs |
@@ -409,7 +433,7 @@ Whoever breaks off before the end card gets them when the last picture has been 
 
 **Big:** a town sliding past Lulu toward a table's edge, and one small woman who gets bigger. Then all of it, uphill, honking.
 **Fun:** "Stop HELPING!" · through somebody's dinner · "Horns are allowed." · "Now I need a leg."
-**Quiet, and more important than both:** two empty hands · the collar · one spoon for three · a pen nobody asks about · the salt.
+**Quiet, and more important than both:** a finger with icing on it · two empty hands · the collar · one spoon for three · a pen nobody asks about · the salt.
 
 **What it must never look like:** a catastrophe. No sirens, no screaming, no dust, no cracks, nobody trapped, no child anywhere in the sliding street. It slides as slowly as one walks; whoever wants to gets off. The sea goes away and stays away, and nobody's near it when it does. Nobody goes over the edge; one beach umbrella does. **And in A they're going home:** in slippers, chatting, in every direction at once, each to their own front door, which one can see. Never a column, no luggage, nothing over a shoulder; the houses are lit.
 
@@ -445,15 +469,18 @@ Why things on Ocean Parkway are never quite level · why the couch's owner has b
 4. In A: handing out, from eight down to three (the clock man, the nurse, Bubbe).
 5. In C: the guests from earlier chapters, from twelve down to six; the rest are backs.
 6. The pots rolling in 7.4. (In 7.6 they come.)
+7. In 7.3 the man from six and the two with the tree. The young woman's finger and the bathrobe man's pocket stay.
 
 *If one of the three endings has to be made cheaper, all three get cheaper.*
 
-**Not to be cut:** the broom goes back · "Stop HELPING!" · the edge with the ring · two empty hands · that she gets bigger · the collar · "No. You do the left." · "This is a leg." · the spoon · "I was in the area." · eight o'clock · "Clear a table." · little lit houses under people's arms · "Did you know?" · Ima on the second chair, seen from outside · the salt · the fringe.
+**Not to be cut:** the broom goes back · "Stop HELPING!" · the edge with the ring · the young woman's finger, and "It works for YOU?" · two empty hands · that she gets bigger · the collar · "No. You do the left." · "This is a leg." · the spoon · "I was in the area." · eight o'clock · "Clear a table." · little lit houses under people's arms · "Did you know?" · Ima on the second chair, seen from outside · the salt · the fringe.
 
 ## 11. What I'm unsure about
 
 - **C and check 9:** Ima, Zaidy and the others sit at that table. It has a cloth on it by then, all of Midwood is there, everybody knows what's underneath because they've all just slid across it, and nobody touches it. What Lulu and Platz don't say across the salt isn't about the table. It's about one line in a notebook.
-- **B is Lulu alone with a town,** and that's the picture check 10 worries about. It holds because the door's open, because she's asked for nothing and gets nothing, because one sees her mend a bench, and because at the end she's the smallest thing in her own picture. If it's ever drawn with her hand spread over the board, it's wrong.
+- **Whether one gets it in 7.3.** Afterward nobody should be able to say that the board belongs to Lulu. Ask testers: "Who can do that?" If they say "she can", the young woman's house stops a second longer and stands nearer the window. No second line. If they ask why it did nothing for Winston in 5, that's a good question, and it doesn't get an answer: he only wanted to see whether it works.
+- **Whether holding and letting go get in each other's way.** They hold until somebody's got their hands free, then they let go; she forgets the second half. If people go on holding, the bumping gets louder.
+- **B is Lulu alone with a town,** and that's the picture check 10 worries about. It holds because the door's open, because she's asked for nothing and gets nothing, because one sees her mend a bench, and because at the end she's the smallest thing in her own picture. It's sad in one more way now: she isn't alone because only she can do it. If it's ever drawn with her hand spread over the board, it's wrong.
 - **Whether they're equal.** C has the best picture, the best joke and everybody in it. A needs its walk home at full length for that reason, B its two minutes in which it really gets nicer. After ten players nobody's way should have fewer than two. If everybody wants C, the look over the salt lasts longer.
 - **B is the only one that hurts,** and only at the very end. If testers don't notice at all that she's sitting outside, the half sandwich comes earlier.
 - **Whether one laughs or sits up straight at the edge.** Both would be best. If only the first, it's too bright out there; if only the second, the lady with the pot goes by sooner.

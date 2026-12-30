@@ -2,7 +2,7 @@
 
 *Spoilers. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. The board and the window that answers: `board.md`. Who's at the table: `the-four.md`, all fifteen checks, the tenth on every picture. How it climbs: `climb.md`.*
 
-*New in `WHO`: `baker` BAKER, `lineman` MAN IN LINE, `neighbor` NEIGHBOR.*
+*New in `WHO`: `baker` BAKER, `lineman` MAN IN LINE. (`neighbor` from chapter 2.)*
 
 ***This page replaces the old chapter 6 completely.*** *Gone, and not to be built: the walk with five pots, Ima's kitchen, the party on the white tablecloth, the four pages and the contract, feeling about under the cloth, the corner Platz folds back, the man with the keys as a scene. (Second version, 2026-12-30: the whole house is at the table, and it goes home one by one.) The telephone, the empty chair, the open front, the sign and the last pictures are in `cold.md` now (chapter 7).*
 
@@ -34,10 +34,10 @@
 | 5:20 | 6.5 "Miss, there's a line." *(plainly fun, and mean)* | walks to the front; **flicks; turns over; picks out** | a little |
 | 7:30 | 6.6 Seven o'clock *(big)* | **pulls down the sun and winds the cord round a nail** | hardly |
 | 9:35 | 6.7 "What is it for?" | **hangs up** | yes |
-| 10:35 | 6.8 One more leaf | does what she's done before | **nothing** |
-| 12:05 | 6.9 It's stuck | pulls | three lines |
-| 12:50 | 6.10 "Good night, Mrs. Adler." | bends down | one line |
-| 13:45 | end | | |
+| 11:05 | 6.8 One more leaf | does what she's done before | **nothing** |
+| 12:35 | 6.9 It's stuck | pulls | three lines |
+| 13:20 | 6.10 "Good night, Mrs. Adler." | bends down | one line |
+| 14:15 | end | | |
 
 *Reserve:* 6.4 is as long as one plays. After 95 seconds without a new find, the smell of rolls comes in at the window.
 
@@ -165,7 +165,7 @@
 
 - `doagain` CONNIE: "Do the HOUSES again!"
 
-*They're standing three deep round the table with their chins on each other's shoulders. (The bell. Somebody at the back looks at the clock, looks at the kids in the doorway, and takes them by the hand. The kids want to stay. They go. Two plates, three.)*
+*They're standing three deep round the table with their chins on each other's shoulders. (The bell. Somebody at the back looks at the clock, looks at the kids in the doorway, and takes them by the hand. The kids want to stay. They go. Two plates, three. Somebody folds the foil back over his dish.)*
 
 **If nothing:** she leans on her elbow, and it's the houses. After that nobody can keep their fingers off them.
 
@@ -225,7 +225,9 @@
 
 **If nothing:** the man from six bumps the lamp with his leg when he turns round. She catches the cord, and there it is, in the right place.
 
-### 6.7 "What is it for?" (9:35, 60 s)
+### 6.7 "What is it for?" (9:35, 90 s)
+
+*(**For the builder:** thirty seconds more than before, and not one more line. They go one at a time. Each time the picture stays on the open door until one can't hear the slippers any more, and only then does the next one move. In between everything on the table still answers the player, and nobody says ooh.)*
 
 *The wall telephone. Nobody at the table moves. It goes on ringing. ✋ Pick up.*
 
@@ -238,22 +240,22 @@
 
 ***✋ Hang up.** (Or wait: she waits, too. One hears her breathing, exactly. Then Lulu says it, and hangs up.* `inaminute` LULU: "In a minute." *)*
 
-*From the kitchen one hears Peg and somebody else washing up. At the table the man from six has fallen asleep over his leg, and Gus, Connie and Winston are sitting here and there, a long way from each other. Winston takes off his hat, which he never does, and holds it on his knees.*
+*For a moment there's only the hum. From the kitchen one hears Peg and somebody else washing up. At the table the man from six has fallen asleep over his leg, and Gus, Connie and Winston are sitting here and there, a long way from each other. Winston takes off his hat, which he never does, and holds it on his knees.*
 
 - `itslate6` WINSTON: "It's late."
 - `isntlate` CONNIE: "It ISN'T late. That's the trouble."
 
-*She isn't laughing. She puts her plate on Winston's plate, and folds up both chairs. He picks up a peg with a hat, she one with earrings. He gives her his arm at the door, and he turns round once more, as if he'd forgotten something, and hasn't.*
+*She isn't laughing. She puts her plate on Winston's plate, and folds up both chairs. He picks up a peg with a hat, she one with earrings. He gives her his arm at the door, and he turns round once more, as if he'd forgotten something, and hasn't. One hears them on the stairs, two flights, three, she's saying something, then nothing.*
 
-*The man from six wakes up, looks at the sun, looks at the clock, says "Good morning," takes his leg and goes.*
+*Lulu blows a cloud away. It goes. She looks round, to see who saw it. The man from six wakes up, looks at the sun, looks at the clock, says "Good morning," takes his leg and goes. The leg knocks on every step.*
 
-*Gus holds out his hand, palm up, to have the lamp's cord, as one holds out one's hand to a child who's been told once already.*
+*Gus is still there. He dusts a roof that has no dust on it. Then he holds out his hand, palm up, to have the lamp's cord, as one holds out one's hand to a child who's been told once already.*
 
 - `myturn` LULU: "It's MY turn."
 
 *He looks at her. He nods. He takes his hand back, feels in his pocket, and puts his pencil down beside her cup, because she might need one. His plate. His peg. His slippers on the stairs, for a long time.*
 
-### 6.8 One more leaf (10:35, 90 s)
+### 6.8 One more leaf (11:05, 90 s)
 
 *The bell. Two short ones. The thing in her fingers trembles. The bell. She shuts her eyes. The bell.*
 
@@ -275,7 +277,7 @@
 
 **If nothing:** the bell goes on for fifteen seconds. Then Lulu does it herself, without looking, the way one shuts a window. **There's no way through this chapter on which it wasn't done.**
 
-### 6.9 It's stuck (12:05, 45 s)
+### 6.9 It's stuck (12:35, 45 s)
 
 *She puts the plate down. She looks round to see who else has seen it. ✋ She takes hold of the leaf and pulls. She pulls with both hands. She puts a foot against the table.*
 
@@ -297,7 +299,7 @@
 
 **If nothing:** she pulls by herself. Peg goes all the same.
 
-### 6.10 "Good night, Mrs. Adler." (12:50, 55 s)
+### 6.10 "Good night, Mrs. Adler." (13:20, 55 s)
 
 *Lulu's alone with it. One chair. A mountain of plates by the sink, all washed. A piece of cake. It hums. She puts both hands in her lap, so that they don't touch anything. She lays her cheek on the tablecloth, beside the small house, and looks in at the top of it. There's a room with a window. In it stands a round table with a lamp over it. At the table sits a very small Lulu, seen from behind, with a spoon in her hair, bent over something.*
 

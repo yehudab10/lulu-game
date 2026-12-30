@@ -2,7 +2,7 @@
 
 *Spoilers. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. "Real" = in the regular game today.*
 
-*New in `WHO`: `robe` MAN IN THE BATHROBE, `driver` TRUCK DRIVER, `peg` PEG, `winston` WINSTON, `connie` CONNIE, `gus` GUS. (`adler`, `kaminer`, `marisol`, `six` from chapter 1. MARISOL is on the roof in 1 and a guest here.)*
+*New in `WHO`: `robe` MAN IN THE BATHROBE, `driver` TRUCK DRIVER, `peg` PEG, `winston` WINSTON, `connie` CONNIE, `gus` GUS, `neighbor` NEIGHBOR (the young woman with the baby). (`adler`, `kaminer`, `marisol`, `six` from chapter 1. MARISOL is on the roof in 1 and a guest here.)*
 
 **In short:** Eight people come to eat, all of them sit down wrong, and Lulu moves them about until the table roars. Then the glasses begin to shake. Outside forty trucks lift forty cars, and she runs after the kugel, over the roofs. When everybody has walked home, a button in the elevator lights up that didn't light before.
 
@@ -157,38 +157,44 @@
 
 *The elevator, alone, with a kugel. The panel: over all the buttons there's one more, small and round, and it's lit. No letter on it. ✋ Press it.*
 
-*The doors open right into a dining room. Warm light, a round table, four people in slippers, soup steaming. Nobody's surprised. There's a fifth plate.*
+*The doors open right into a dining room. Warm light, a round table, a dozen people in slippers, soup steaming. Every chair's taken, and so is the arm of the sofa. Two people are arguing about a tree. A young woman's eating with one hand, because there's a baby asleep on her other shoulder. A big man in an apron is standing at the stove with his back to us. Two are at the window with their plates; one's just coming in with a pot. A neighbor in a yarmulke has brought his own dish, the foil folded back, and is laughing at something so hard that he has to put his fork down.*
+
+*Nobody was expecting her. There's no plate for her. A few of them look up, and somebody's already moving over.*
 
 - `haventeaten` PEG: "You haven't eaten, love."
 - `wasmyparty` LULU: "It was my party."
 - `nobodyeats` PEG: "Nobody eats at their own party. Sit. Make yourself at home."
 
-*A very tall man with a hat on gets up, lifts it, takes the napkin out of her collar and hangs it over a chair as if it were a coat. At a piano a woman with big earrings strikes a chord, a wrong one, and comes to the table. A man with a pencil behind his ear and a feather duster in his cardigan pocket counts the noodles on his plate and pushes it over to her.*
+*A folding chair comes over people's heads, from hand to hand, and gets unfolded: clack. A very tall man with a hat on lifts it, takes the napkin out of her collar and hangs it over the back as if it were a coat. At a piano a woman with big earrings strikes a chord, a wrong one. Somebody passes a spoon along, somebody a glass. On Lulu's left sits a man with a pencil behind his ear and a feather duster in his cardigan pocket. He looks at the empty place in front of her. He counts the noodles on his plate and pushes it over.*
 
 - `takemine` GUS: "Take mine. I ate yesterday."
 - `onthevan` CONNIE: "We saw you from the terrace! On the VAN!"
 - `fineform` WINSTON: "Very fine form."
 
-*✋ The kugel goes in the middle. Gus hands her the knife.*
+*✋ The kugel goes in the middle, between two pots. Somebody hands her a knife.*
 
 - `yourturn2` WINSTON: "It's your turn."
 
-*✋ Cut it: put the knife where one likes, five pieces, any size. Everybody gets the piece one cut them and is content with it. Whoever cuts themselves the biggest gets a nod from Gus. (On the wall behind them hangs a calendar with a truck on it: DOYLE TOWING.)*
+*✋ Cut it: put the knife where one likes, four cuts, any way at all. It doesn't come out even. The pieces go round, some of them get halved on the way, and everybody's content with theirs. Whoever cuts themselves the biggest gets a nod from Gus.*
+
+*On the wall hangs a calendar with a truck on it: DOYLE TOWING. The man sitting under it has his mouth full.*
 
 - `yourtrucks` LULU: "Those are YOUR trucks?"
+*He shakes his head and points his fork past her, at the lady with the cake.*
+
 - `minelove` PEG: "Mine, love. It's on the side. There was a sign, so I get a list."
 - `yoursisdown` PEG: "Yours is downstairs. I took it off the list."
 - `whosigns` LULU: "Who puts up the signs?"
 
-*All four look at the window.*
+*Nobody has an answer to that. The young woman's nearest. She whispers, because of the baby.*
 
-- `nobodysees` GUS: "Nobody gets to see her."
+- `nobodysees` NEIGHBOR: "Nobody gets to see her."
 
-**If nothing:** they eat. Peg puts more on her plate. After 12 s the next one says their line.
+**If nothing:** they eat. Peg puts more on her plate. After 12 s whoever's nearest says the next line.
 
 ### 2.7 The gray car (10:25, 35 s)
 
-*The five of them at the big window, plates in their hands. Down there the empty Parkway. One small gray car comes along it, slowly, past forty free spots. It stops. It backs up. It goes forward a hand's breadth. It stands exactly between two lines, right across from the house.*
+*The two at the window make room for her, and then for everybody else. Down there the empty Parkway. One small gray car comes along it, slowly, past forty free spots. It stops. It backs up. It goes forward a hand's breadth. It stands exactly between two lines, right across from the house.*
 
 - `thatsher` WINSTON: "That's her."
 
@@ -227,7 +233,7 @@ Why there's never a spot on Ocean Parkway · who the trucks belong to · who mig
 **New, biggest first:**
 1. The run: a column along a fixed line, roofs as ground that moves, jumping between them, forty tow trucks (one model, instanced), the music of the roofs.
 2. The guests: pick up, walk over with a plate, sit; two poses each (turned away, turned to), the shared laugh.
-3. The upper dining room and the four, their first looks. **They return in 3 to 7, so they're worth the time.** (From 3 on always among many others: `the-four.md`, check 12.)
+3. The upper dining room, full, and the first looks of Peg, Winston, Connie and Gus. **They return in 3 to 7, so they're worth the time.** Eight others from the town's ordinary people, sitting or standing still (`the-four.md`, check 12). The four never sit side by side, here either.
 4. The hooks and the forty noses, from above.
 5. The empty Parkway (parked cars off, story copy only).
 6. The gray car and Platz in it, seen from far away; close up she isn't needed before chapter 4.
@@ -250,4 +256,5 @@ Why there's never a spot on Ocean Parkway · who the trucks belong to · who mig
 
 - Whether people wonder why Peg isn't ashamed. She shouldn't be: there was a sign, she has the contract, and she took Lulu's off the list. If testers get angry at her here, `minelove` gets shorter ("Mine, love. It's on the side."), not apologetic.
 - Two and a half minutes of running may be half a minute too long. The number of cars decides that.
-- The four have to be liked at once, in two minutes and seven lines. If it doesn't work, a line goes, not one more in.
+- One has to like that room at once, in two minutes and a handful of lines. If it doesn't work, a line goes, not one more in.
+- Whether four faces stick when a dozen people are sitting there. They don't have to yet: one remembers a hat, earrings, noodles and "love". Chapter 3 does the rest.

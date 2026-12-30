@@ -6,7 +6,7 @@
 
 ## Four simple rules carry it
 
-1. **It answers only since she's been sitting there.** For forty years the house has glued and pushed and telephoned, and now and then said "Look at that." Now it happens at once, and only for her. Nobody explains it.
+1. **It answers at once since she wanted a bench back for her grandmother.** For forty years the house has glued and pushed and telephoned, and now and then said "Look at that." Now it happens under her finger, and everybody thinks it's only for her. In 6 it goes along with whatever she likes. **In 7 one sees that it answers anybody who's holding something for somebody.** Nobody explains it.
 2. **The table has leaves,** like a table before a big dinner. With every leaf it gets longer, and it's still a table, with an edge, crumbs and coffee rings. Nobody has noticed that the new end has no leg.
 3. **The kitchen lamp over the table is the evening sun.** Pull it down on its cord and it gets late.
 4. **It's one table, going round in itself.** The eye at the window is hers, the edge beyond Coney Island is this one's, with the ring from her cup. There's nobody bigger.
@@ -23,7 +23,7 @@
 | **6, greedy** | the sun on a nail. She hangs up on Platz | Winston, Connie, Gus go. "It's MY turn." |
 | **6, what can't be taken back** | a leaf in front of the green awning | Peg, with her back to it. "That's enough for me, love." |
 | **the end of 6** | both hands in her lap | nobody. The door's open. An eye |
-| **7** | let go | the house comes back up the stairs by itself, in slippers, because the cups are walking. Then everybody |
+| **7** | a finger in front of something, like everybody's, and then let go | the house comes back up the stairs by itself, in slippers, because the cups are walking. Then everybody |
 
 **The evil belongs to her, and to the player.** Nobody taught her, nobody wanted anything, nobody gains by it. They liked her, and they still went home. (That was the weak spot of the first version: there one could blame four other people.) **And the good belongs to everybody:** in 7 the house comes back although nobody called, and three hundred cars drive uphill.
 
@@ -41,4 +41,4 @@ Nothing gets swapped. **2:** a feather duster in Gus's pocket (the cars were off
 
 - **Her power is over things:** a sea, a bow, a hill, a hydrant, a broom, a lamp. Nobody loses their home; whoever's in a house stays in it, standing up, with a spoon.
 - **No tragedy:** it slides as slowly as one walks, nothing breaks, nothing burns, nobody falls. The sea retreats, it doesn't come. The only thing that goes over the edge is a beach umbrella.
-- **What's left as a danger, and it's ours:** with the four gone from the middle, the only one who has any power is Lulu, a Jewish girl from Brooklyn. Checks 10 and 15 are for that. What helps most isn't a rule: that everybody saw it, that the door's open, that she's silly, and that her mother with a pot is stronger than all of it.
+- **What's left as a danger, and it's ours:** with the four gone from the middle, the only one who has any power is Lulu, a Jewish girl from Brooklyn. Checks 1, 10 and 15 are for that, and above all a finger with icing on it in 7.3: it was never hers alone. What helps most isn't a rule: that everybody saw it, that the door's open, that she's silly, and that her mother with a pot is stronger than all of it.

@@ -37,7 +37,7 @@
 
 ## 3. The script
 
-*Facts written down: `herpeg` (the two dots, where the player put them; it's on her couch in chapter 5), `busat`, `shopat`, `rowat` (where the player left the three pieces; chapter 5 shows exactly that and lets her push them back), `copied` (what the room copied last).*
+*Facts written down: `herpeg` (the two dots, where the player put them; it's on her couch in chapter 5), `busat`, `shopat`, `rowat` (where the player left the three pieces; chapter 5 shows exactly that and lets her push the first two back), `copied` (what the room copied last).*
 
 ### 3.1 Lunch (0:00, 35 s)
 

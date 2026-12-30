@@ -42,15 +42,16 @@ The house's model of its own block. A round table at the top of the Parkway Arms
 | | How | Who, where |
 |---|---|---|
 | **real figures, with a face and hands** (6) | full models, one pose and one small movement each | **the man from six** (left, front): eating, his wooden leg leaning against his chair · **Peg** (left, standing): cutting cake for a line of plates, looking at the plates · **the bathrobe man** (back, center): trumpet on his knees, spaghetti · **Winston** (back, right of him, half hidden by the small house): bent low, hat on, tweezers, a leaf · **Connie** (right, standing): laughing at somebody we don't see, reaching a lasagna across the table · **Gus** (right, front): a heaped plate and a fork, glue on his cardigan, **content.** Both hands full |
-| **simple figures** (7) | the town's ordinary people (`core/people.js`, as in the streets), standing or sitting still, faces turned away or small | a young woman with a baby asleep on her shoulder, between the bathrobe man and Winston · two people arguing about a tree, on the piano bench · two with plates at the window, **their backs to us, looking out at the real street** · one on the floor in front of the sofa, looking for something under it · one just coming through the door, sideways, with a pot |
+| **simple figures** (7) | the town's ordinary people (`core/people.js`, as in the streets), standing or sitting still, faces turned away or small | a young woman with a baby asleep on her shoulder, between the bathrobe man and Winston · two people arguing about a tree, on the piano bench · two with plates at the window, **their backs to us, looking out at the real street** · **a neighbor in a yarmulke** on the arm of the sofa, on the right behind Gus, small: his own dish on his knees, the foil folded back, his own fork, laughing at something the two on the piano bench have said · one just coming through the door, sideways, with a pot |
 | **kids** (2) | the town's children, small | in the doorway, in pajamas with rockets on them, holding on to the frame, one with icing on their chin. They aren't supposed to be up |
 | **only a back** (1) | half a figure, no face | a big man in an apron at the stove, through the kitchen door, in steam |
 | **only an arm** (2) | an arm and a plate, from the picture's edge | front right; and one between Peg and the bathrobe man that wants cake |
 | **only a shadow** (2) | a flat shape on the hall's wall | somebody's hanging up a coat; somebody's coming up the stairs |
 
-*That's twenty, with Lulu twenty-one. **Eight are worth money** (six and the kids), the rest is there already or is a flat shape. On a weak phone: the six, the kids, both arms, both shadows, three of the simple ones. Tilt the picture upright and Peg, the bathrobe man, Winston and Connie are still in it, with other people between them.*
+*That's twenty, with Lulu twenty-one. **Eight are worth money** (six and the kids), the rest is there already or is a flat shape. On a weak phone: the six, the kids, both arms, both shadows, three of the simple ones (the baby, the neighbor with his dish, the one in the door). Tilt the picture upright and Peg, the bathrobe man, Winston and Connie are still in it, with other people between them.*
 
 - **The four are never next to each other.** Between any two of them there's somebody else. None of them is at the center: at the center's the bathrobe man with his spaghetti.
+- **The neighbor with the dish is as ordinary as everybody else.** Dressed like the men on the street outside, no costume, nothing exaggerated. Nobody's looking at him or at the foil, he isn't in the middle or off by himself, and he isn't looking at the board. Whoever sees him sees him; whoever doesn't has missed nothing.
 - **What hands do:** eat, pass, cut, pour, hold a baby. **One** pair of tweezers with a leaf. Nobody points down at the board. **Nobody has a peg in their hand.** The pegs stand at their windows in the small house, six or seven one can make out, tiny.
 - **On the board:** streets, trees, lamps, cars, a bench, a ball, washing. **No little people.** A fork's lying across Ocean Parkway. Somebody has put a cup down on the park.
 - **Under the table:** slippers, of every kind, on feet.
@@ -92,7 +93,7 @@ It's an ordinary wall telephone with a long, twisted cord and a shopping list st
 - **6.2 to 6.4:** "Call first, love. So they know." Connie calls, then Lulu does, then the receiver's dangling and saying hello, and Peg hangs it up.
 - **7.5:** Lulu picks one up by herself.
 
-Nobody explains how the board does it. It only does it for Lulu.
+Nobody explains how the board does it. Up to the end of 6 everybody thinks it only does it for Lulu. In 7.3 one sees that it doesn't.
 
 ## 5. The window that answers
 
@@ -117,9 +118,10 @@ Nobody explains how the board does it. It only does it for Lulu.
 
 | Where | What |
 |---|---|
-| **5** | the ten seconds; everybody; bus stop, awning, row; the house; the lamp; the small pot |
+| **5** | the ten seconds; everybody; bus stop, awning; the house; the lamp; the small pot |
 | **6** | everything (`yourturn.md` 3 has all the moves) |
 | **7.2** | the other way round: what she does on it happens to the room she's in |
+| **7.3** | a finger in front of a small stoop, and it isn't Lulu's. In the window a house stands still until a pot's been put down |
 | **7.8** | A: handed out, piece by piece. B: mended. C: under a tablecloth, with supper on it |
 | **the last picture, B** | her room, small, and the end of the hall |
 

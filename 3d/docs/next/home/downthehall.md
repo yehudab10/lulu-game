@@ -11,7 +11,7 @@
 | | |
 |---|---|
 | **Before** | One has done something really good for somebody, all by oneself. |
-| **After** | One's whole life is standing on somebody's table, with love and glue. It does what one pushes, and it does it for nobody else. It felt magnificent. And down by the green awning there's a small pot that can't be moved, and somebody's been standing outside one's own door every evening. |
+| **After** | One's whole life is standing on somebody's table, with love and glue. It does what one pushes, and, so it seems, for nobody else. It felt magnificent. And down by the green awning there's a small pot that can't be moved, and somebody's been standing outside one's own door every evening. |
 
 **The first half has no shadow.** Not one glance, not one odd note. It's the tenderest thing in the season, and it has to be true all the same: Platz likes that room, and she likes Lulu. That stays true afterward as well.
 
@@ -251,9 +251,9 @@
 
 ***✋ The red awning** (`shopat`). Push it up. Outside, five blocks away, a shop opens like an eye, and three hundred clocks go off at once, right across the evening. Twenty people duck. A small man comes out into the middle of the road and hugs one of them.*
 
-***✋ The buttons** (`rowat`), apart by a finger. Outside a man in a suit has been standing with his key in the air. A car gives a little cough and makes room. He gets in. He drives round the block three times, because he can.*
+*It goes on ringing for quite a while, and it sounds as if a whole street were clapping. Nobody up here says a word. It works, at once, and everybody down there is glad. It's magnificent, and one is right, too.*
 
-*It works, every time, at once, and everybody down there is glad. Up here somebody starts to clap, and then it's all of them, with their mouths open. It's magnificent, and one is right, too.*
+*(**For the builder:** that's the applause. No clapping in the room, and nothing after it: let it ring out.)*
 
 **If nothing:** she bangs her spoon down on the table, and it hits the flag. (She sticks the spoon in her hair afterward, so that it's out of the way. It stays there until the end of chapter 7, and nobody ever says anything about it.)
 
@@ -309,7 +309,7 @@
 ## 4. What's different for whom
 
 - **Whoever furnished Platz's room quite madly:** then it's just that on the board, and she sleeps on it with a straight back.
-- **`busat`, `shopat`, `rowat`:** 5.9 begins from where the player left the three. Whoever left the flag at its old corner (one can) sees it standing by the bakery here: "Connie tidied." isn't said; it's simply there. Then 5.9 is the bench: she pushes that, and Bubbe sits down on it.
+- **`busat`, `shopat`, `rowat`:** 5.9 begins from where the player left the first two; the row simply stands on the board as she left it. Whoever left the flag at its old corner (one can) sees it standing by the bakery here: "Connie tidied." isn't said; it's simply there. Then 5.9 is the bench: she pushes that, and Bubbe sits down on it.
 - **Her own peg:** as she painted it in chapter 3. Whoever didn't touch the brush has one with two dots that aren't quite level.
 - **`goodlamp`:** in 5.8 Connie's "I did the lamp!" is said to that lamp. Without it: `foundyours2` CONNIE: "You found yours! Look at the little COUCH!"
 - **`tilt`:** 5.2 names it, 5.7 shows it.
@@ -327,7 +327,7 @@
 
 **Dark: the small street, and then the small pot.** The first is the blow to the head: one's own home, with one's own crooked picture, on somebody's supper table. The second is the one that stays. `wevetried` is said the way one says it about a drawer that sticks.
 
-**Big: twenty forks.** It's the one moment in the season in which everybody finds something out together, and it has to be both: first one laughs, then one sees Winston push his bus and nothing happens, and it gets cold down one's back. **They're as startled as she is.** From then on everybody in the room looks at her finger. That's the turn: up to here it was a nice thing the house did, and now it's something only she can do.
+**Big: twenty forks.** It's the one moment in the season in which everybody finds something out together, and it has to be both: first one laughs, then one sees Winston push his bus and nothing happens, and it gets cold down one's back. **They're as startled as she is.** From then on everybody in the room looks at her finger. That's the turn: up to here it was a nice thing the house did, and now it's something they think only she can do. (So does she. It isn't so: `cold.md` 7.3.)
 
 ## 6. The holes it closes
 
@@ -338,7 +338,7 @@
 **There:** the empty apartment, furniture, still picture, hook hand (chapter 1) · Platz, her car, coat, sandwich, cloths (chapter 4) · Peg, Winston, Connie, Gus (2, 3), the man from six, the bathrobe man, the town's ordinary people for the rest · the elevator, the hall, the lobby, the street in front · Ima, the pot.
 
 **New, biggest first:**
-1. The board and the full room round it (`board.md` 1, 2), and **the window that answers** (`board.md` 5): bus stop, awning, row, house.
+1. The board and the full room round it (`board.md` 1, 2), and **the window that answers** (`board.md` 5): bus stop, awning, house.
 2. Platz indoors: about fifteen reactions to furniture, nine steps, five stages of raincoat, shoes, socks.
 3. The clock shop as a thing of its own, all round, with a kitchen in it and a bit of sidewalk under it; a gap that closes.
 4. Things that slide along the floor to places, not only swap.
@@ -353,12 +353,11 @@
 ## 8. What gets cut, first to last
 
 1. The barber's chair, the bed with curtains.
-2. The buttons in 5.9 and the man with the key.
-3. The neighbors holding things out of their doors.
-4. The drawer.
-5. `bytheboiler` and its answer.
-6. The house going higher, lower and round: then it goes past once, and she sets it down.
-7. 5.2 down to the picture on the wall; that stays.
+2. The neighbors holding things out of their doors.
+3. The drawer.
+4. `bytheboiler` and its answer.
+5. The house going higher, lower and round: then it goes past once, and she sets it down.
+6. 5.2 down to the picture on the wall; that stays.
 
 **Not to be cut:** twenty forks, one sound · Winston trying it · the beanbag · two chairs · going down to see it from the street, without a word · the shoes on the mat · the bigger half · the hand in the picture · "On a spoon, love. You were dry. Do you like it there?" · the bus stop with its bench under its arm · "They haven't picked up yet." · "I'm EATING!" · the peg that doesn't come up · the silence after "We've tried."
 
@@ -366,7 +365,7 @@
 
 - **Whether 5.7 still frightens** with a kitchen full of people next door. It has to go quiet: the voices sink from the moment she sees the flag, and they're gone when the hook clicks. If it's still too cozy, the kitchen door falls shut by itself.
 - **Whether one's angry that they've left Ima standing there.** They haven't: somebody always holds the door for her. If testers ask, a neighbor with a garbage bag does it in 5.11, far below, in the dark, and she shakes her head.
-- **5.9 has a lot in it for 105 seconds.** If it gets hurried, the buttons go (second on the list above), never the pause while Winston tries it.
+- **5.9 has a flag and an awning, and that's all.** The row of cars is out. If there's time left over, it belongs to the pause while Winston tries it and to the clocks.
 - **Whether "nobody knew" is believed.** The notebook could be read as a plan. That's why its third line's about dusting, and why Winston's try that fails comes at once. If a tester says "they were in on it", Peg's `lookatthat` moves in front of `itneverdid`.
 - Whether Lulu is still angry enough. She's right, she gets what she asked for, and ten seconds later she's enjoying herself. That's the chapter. If it looks as if she'd simply forgotten Platz, `putitback` gets sharper, not the fun smaller.
 - Whether the player looks for the notebook. That's why it always comes into the picture before the cake.

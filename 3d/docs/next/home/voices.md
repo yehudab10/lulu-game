@@ -1,12 +1,12 @@
 # VOICES: ten new ones for the whole season
 
-*For whoever records season 2, 2026-12-30. 244 lines on seven pages, about ten minutes of talk; in a single play-through fewer, because of the three endings and the either/ors. How it's done technically: `3d/docs/story/sound/make/README.md` on `ci/five-voices` (one recording a line, silent when the text has changed). **Record a chapter only when it has been played through with captions once.** Lines change then.*
+*For whoever records season 2, 2026-12-30. 245 lines on seven pages, about ten minutes of talk; in a single play-through fewer, because of the three endings and the either/ors. How it's done technically: `3d/docs/story/sound/make/README.md` on `ci/five-voices` (one recording a line, silent when the text has changed). **Record a chapter only when it has been played through with captions once.** Lines change then.*
 
 ## Already there (from season 1, nothing to look for)
 
 | | Lines | Note |
 |---|---|---|
-| Lulu | 50 | brighter than in season 1. In 5 furious for one sentence, in 6 merrier than ever before, and a bit too loud; from `goodnight6` on small |
+| Lulu | 51 | brighter than in season 1. In 5 furious for one sentence, in 6 merrier than ever before, and a bit too loud; from `goodnight6` on small |
 | Ima | 21 | `inthearea` quite in passing, with a spoon in her hand. `nojacket` as on any other day |
 | Dina | 5 | |
 | Bubbe | 1 | |
@@ -24,7 +24,7 @@
 | 4 | **Peg** (23) | a woman of 70, warm, quick, a little out of breath from the kitchen. Means everything she says | "You haven't eaten, love." · "We've tried." |
 | 5 | **Winston** (11) | a man past 70, deep, unhurried, courteous | "It pulls apart, you know." |
 | 6 | **Connie** (11) | a woman of 70, big, loud, cheerful | "On the VAN!" |
-| 7 | **Gus** (11) | a man past 70, a growl, easily hurt | "Who put the boiler next to me?" |
+| 7 | **Gus** (10) | a man past 70, a growl, easily hurt | "Who put the boiler next to me?" |
 | 8 | **Mrs. Fein** (5) | a woman of 45, whispers everything, even what she needn't | "Don't be late. Don't be EARLY." |
 | 9 | **the woman for everything** | one good, changeable voice, 30 to 60 | Marisol, the nurse, the wife on the couch |
 | 10 | **the man for everything** | the same | the driver, the man from six, the man with a clock, the baker |
@@ -42,7 +42,7 @@
 **The rest goes to small parts from season 1** who are free here and whom nobody will recognize in one sentence: DRIVEWAY, SHEETS, COUSIN, KNEE, COOK, MAN.
 - on the telephone: `treeoncar` `lostparrot` `iammorris` `permitshungry` (the two of a pair are always two voices)
 - the sidewalk: `isthatallowed` `takeittake` `dripping` `herleft` `isthisforme`
-- the neighbor with the baby `enoughforme`
+- the neighbor with the baby `nobodysees` (whispered, the baby's asleep) `enoughforme`
 - the bathrobe man `isanybody` · the host `whatdoyouthink` · the man in line `theresaline` `nicesea` (one person, friendly, in the right)
 - the sidewalk in 6 and 7: `isthisthebeach` `goodevening6` `youare6` (the two are always two voices) `aview` `leaveit6` `myhouse7`
 
@@ -72,6 +72,7 @@ Several takes of each, chosen by ear in the finished scene and not from a list:
 5. `lulu6` PLATZ: a name, asked. She only wants to know whether the line's still open.
 6. `myturn` LULU: a child with a toy. Not evil, not loud. The word she leans on is MY.
 7. `didntask` PEG: kindly. She'd have told her at once.
+7b. `foryoutoo` LULU: astonished, and a little bit robbed. Not glad yet.
 8. `inthearea` IMA: with her mouth nearly full.
 9. `dotheleft` PLATZ: "No. You do the left." The nicest thing she's ever said to anybody, in the voice in which she says "Shoes."
 10. `aleg7`, `needaleg` SIX: out of breath, and he means it.

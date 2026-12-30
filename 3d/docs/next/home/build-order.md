@@ -35,7 +35,7 @@
 | **Cars in rows** that do something together (one instanced mesh, `nearcars.js`) | 2 (hooks) | 3 (closing up), 4 (crossing over), 6 (upside down on the bow), 7 (uphill) | streets |
 | **The pen** and the rows that follow it | 4 | 7, for two | streets |
 | **Platz:** body, hands, coat, car, about forty small actions | 2 (from far away) | 3 (a voice), 4, 5, 7 | people |
-| **Peg, Winston, Connie, Gus** and their dining room | 2 | 3, 4, 5, 6, 7, always among others | people |
+| **Peg, Winston, Connie, Gus** and the upper dining room, eight ordinary people round them from the start | 2 | 3, 4, 5, 6, 7, always among others | people |
 | **The full room:** those four, the man from six, the bathrobe man, two kids in pajamas; the rest are the town's ordinary people, a back, two arms, two shadows (`board.md` 2) | 3 (a dozen of them round the card table) | 5 (all, forks, at the window), 6 (they leave, one by one), 7 (they come back; on the street) | people |
 | **The neighbors** (Kaminer and Mrs. Adler are there; the man from six, the bathrobe, Marisol) | 1 | 2, 4, 7 | people |
 | **A crowd** that parts, copies, eats, stands on roofs | 3 | 4, 6, 7 | people |
