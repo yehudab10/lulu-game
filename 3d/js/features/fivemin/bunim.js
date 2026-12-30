@@ -74,7 +74,7 @@ const BOTH = new Set(["button", "letter", "hatknee", "hathands", "shoes", "windo
 class Old extends Folk {
     /** how high the seat is, in metres: a bench with his cushion on it 0.54 (his feet don't quite reach the floor), a chair 0.46, a kerb no */
     seat(h = 0.54) { this.sh = h - 0.54; return this; }
-    bend(S) { const low = this.face_.name === "ashamed" ? -0.26 : 0; this.lift = (this.lift || 0) + (low - (this.lift || 0)) * 0.12; const d = this.sh; if (!d || !this.sitting) return; S.hips[1] += d; for (const s of "LR") { S[s].h[1] += d; const f = S["f" + s], k = clamp(1 + d / 0.08); if (f[1] > 0.02) { f[1] *= k; f[4] *= k; f[2] += 0.04 * (1 - k); } } }
+    bend(S) { const low = this.face_.name === "ashamed" ? -0.26 : 0; this.gaze = (this.gaze || 0) + (low - (this.gaze || 0)) * 0.12; const d = this.sh; if (!d || !this.sitting) return; S.hips[1] += d; for (const s of "LR") { S[s].h[1] += d; const f = S["f" + s], k = clamp(1 + d / 0.08); if (f[1] > 0.02) { f[1] *= k; f[4] *= k; f[2] += 0.04 * (1 - k); } } }
     dress(what) { const n = what !== "suit"; this.suited = !n; this.wear({ pajamas: n, legdown: n, legup: false, knit: n, open: n, right: false, shut: false, brown: n, loose: n, tied: false, suit: !n, hat: false, kippah: true }); if (!n) { this.ticket(false); this.letter(false); } else if (this.cap) this.hat(null); return this; }
     /** the cardigan: "open" · "right" · "wrong" (one button) */
     button(how = "wrong") { return this.wear({ open: how === "open", right: how === "right", shut: how === "wrong" }); }

@@ -16,8 +16,8 @@ def visage(m, hc, r, skin, my=-.105, nose=(.022, .020, .026), nz=None, jaw=None,
             ee=dict(w=w * 1.35, c=.005, u=.004, l=.012, p=.4), press=dict(w=w * .95, c=-.002, tu=.0018, tl=.0024), smirk=dict(w=w * 1.12, c=.007, sk=.009))
     if lines: F.line([(.034, -.050), (.060, -.074), (.066, -.104)], .0026, .45, mv={"smile": ((.010, .006), 1.4), "laugh": ((.012, .006), 1.6)})
     return F
-def neck(m, j, skin, r=.056):
-    y0, y1 = j["neck"][1] - .02, j["head"][1] + .09; w = lambda p: (lambda k, q: {"chest": 1 - q, "neck": q * (1 - k), "head": q * k})(float(S(j["head"][1] - .02, j["head"][1] + .05, p[1])), float(S(y0, y0 + .05, p[1]))); V, T = tube([(0, y0, -.004), (0, (y0 + y1) / 2, .0), (0, y1, .008)], [r * 1.12, r, r * 1.15], 8, caps=(False, False)); m.add(V, T, C(skin) * [.94, .90, .87], w, "all", kind=SKINNY)
+def neck(m, j, skin, r=.056, s=None):
+    y0, y1 = j["neck"][1] - .02, j["head"][1] + .09; w = lambda p: (lambda k, q: {"chest": 1 - q, "neck": q * (1 - k), "head": q * k})(float(S(j["head"][1] - .02, j["head"][1] + .05, p[1])), float(S(y0, y0 + .05, p[1]))); V, T = tube([(0, y0, -.004), (0, (y0 + y1) / 2, .0), (0, y1, .008)], [r * 1.12, r, r * 1.15], 8, caps=(False, False)); m.add(V, T, C(skin) * [.94, .90, .87], w, "all", kind=SKINNY, s=s)
 def ears(m, hc, skin, x, k=1., y=-.022):
     for g in (1, -1): V, T = ball(hc + [g * x, y, .0], (.014 * k, .036 * k, .026 * k), 6, 4); m.add(V, T, C(skin) * [1, .87, .83], {"head": 1.}, "all", kind=SKINNY)
 def shape(m, j, R, col, kind=PLAIN, part="all", n=16, folds=(6, .4), hem=True, w=None, gap=0., s=ang, dark=.38):
@@ -33,6 +33,9 @@ def arm(m, j, R, col, kind=PLAIN, part="all", to=.96, n=8, rings=7, cuff=None, d
         path = np.array([sh + AD * z for z in t]); e = path[-1]; path = np.concatenate([path, [e - AD * .004, e - AD * .05]]); V, T = tube(path[:rings], [(a, a * 1.05) for a in r], n, up=(0, 0, 1), caps=(True, False)); V, T = side(V, T, g); m.add(V, T, col, armw(j, q, g), part, kind=kind, s=lambda v: np.tile(np.cos(np.arange(n) * 2 * math.pi / n) * .06, 40)[:len(v)])
         V, T = grid([[o + (TH * math.cos(z) + PN * math.sin(z)) * b for z in np.arange(n) * 2 * math.pi / n] for o, b in ((e, r[-1]), (e - AD * .05, r[-1] * .7))]); V, T = side(V, T, g); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); k = (e - AD * .025) * [g, 1, 1]; T = T[:, ::-1] if (f * (k - V[T].mean(1))).sum() < 0 else T; m.add(V, T, C(col) * dark, armw(j, q, g), part, .6, kind=kind)
         if cuff: V, T = tube([sh + AD * (L * to - .035), sh + AD * (L * to - .032), sh + AD * (L * to + .002)], [r[-1] * 1.02, r[-1] * 1.14, r[-1] * 1.16], n, up=(0, 0, 1), caps=(True, True)); V, T = side(V, T, g); m.add(V, T, cuff[0], armw(j, q, g), part, crease=50, kind=cuff[1])
+def wrists(m, j, skin, fat=1.0, part="all"):
+    """a bit of forearm in the sleeve: for whoever bends the wrist far (a hand on a rope), else one sees where the hand ends"""
+    k = j["hs"]; sleeves(m, j, skin, [.0215 * k * fat, .0215 * k * fat, .0205 * k], part, to=1.015, start=j["up"] + j["fo"] * .66, rings=4, n=7, kind=SKINNY, lining=skin, ao=.5, drop=0, wrinkle=0)
 def trousers(m, j, R, col, kind=PLAIN, part="all", n=9, puddle=0., only="LR"):
     """R: [(how far down 0..1, radius, z)]; puddle: too long, they lie on the shoes"""
     th, sn, ft = (np.array(j[q]) for q in ("thigh", "shin", "foot")); K = (th[1] - sn[1]) / (th[1] - ft[1])

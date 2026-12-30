@@ -1,0 +1,1171 @@
+{
+"again": {
+"mark": "56wmfs",
+"said": "Do it again!",
+"secs": 0.82,
+"seed": 8,
+"where": "car"
+},
+"almost": {
+"mark": "130imwj",
+"said": "Almost.",
+"secs": 0.72,
+"seed": 2,
+"where": "car"
+},
+"always": {
+"mark": "5otiao",
+"said": "I never saw it go on. I'm always in there.",
+"secs": 2.58,
+"seed": 8,
+"where": "out"
+},
+"another": {
+"mark": "qk7a1h",
+"said": "So now you have another one. Bring me back the dish.",
+"secs": 2.9,
+"seed": 1,
+"where": "out"
+},
+"around": {
+"mark": "7ice3q",
+"said": "Push it around!",
+"secs": 1.42,
+"seed": null,
+"where": "below"
+},
+"awhile": {
+"mark": "3gfq06",
+"said": "Then a while.",
+"secs": 0.77,
+"seed": 5,
+"where": "out"
+},
+"backlight": {
+"mark": "182h7pr",
+"said": "Oh, no. I passed it.",
+"secs": 1.33,
+"seed": 6,
+"where": "car"
+},
+"bagel": {
+"mark": "1w761ws",
+"said": "It's a bagel, Lulu!",
+"secs": 1.59,
+"seed": 5,
+"where": "car"
+},
+"biglight": {
+"mark": "dyscz",
+"said": "It's a big light.",
+"secs": 1.02,
+"seed": 5,
+"where": "garage"
+},
+"bigtable": {
+"mark": "1xqy7jj",
+"said": "The big table's at the other house. Here I like the window.",
+"secs": 3.22,
+"seed": 4,
+"where": "out"
+},
+"boats": {
+"mark": "1fzvipj",
+"said": "The boats.",
+"secs": 0.7,
+"seed": 7,
+"where": "phone"
+},
+"brake": {
+"mark": "vrxxxk",
+"said": "Brake before the curve. Not in it.",
+"secs": 2.74,
+"seed": 1,
+"where": "car"
+},
+"braking": {
+"mark": "1ogh403",
+"said": "I'm braking!",
+"secs": 0.73,
+"seed": 1,
+"where": "car"
+},
+"bulb": {
+"mark": "qyadrn",
+"said": "A light bulb. For the lighthouse. It was in my Bubbe's garage.",
+"secs": 4.45,
+"seed": 1,
+"where": "car"
+},
+"butwho": {
+"mark": "1ieu865",
+"said": "But who puts them?",
+"secs": 1.11,
+"seed": 1,
+"where": "car"
+},
+"bycar": {
+"mark": "1owe0h2",
+"said": "I'm by the car.",
+"secs": 1.1,
+"seed": 7,
+"where": "street"
+},
+"byhouse": {
+"mark": "idviqu",
+"said": "By the house!",
+"secs": 0.77,
+"seed": 8,
+"where": "car"
+},
+"cantlook": {
+"mark": "pabi7m",
+"said": "I'm driving, Dina, I can't look.",
+"secs": 2.04,
+"seed": 8,
+"where": "car"
+},
+"careful": {
+"mark": "orcnls",
+"said": "So drive carefully. Are you on the stairs?",
+"secs": 2.53,
+"seed": 6,
+"where": "phone"
+},
+"cat": {
+"mark": "1195qq9",
+"said": "I thought I heard a cat.",
+"secs": 1.27,
+"seed": 4,
+"where": "street"
+},
+"catchit": {
+"mark": "1b6ini7",
+"said": "Catch! Slower! Slower, it's hot!",
+"secs": 2.39,
+"seed": null,
+"where": "out"
+},
+"checkagain": {
+"mark": "en807f",
+"said": "Well, check again.",
+"secs": 0.98,
+"seed": 1,
+"where": "car"
+},
+"city": {
+"mark": "3j8fgd",
+"said": "I don't know. The city.",
+"secs": 1.37,
+"seed": 4,
+"where": "car"
+},
+"cold": {
+"mark": "opk9y",
+"said": "Aren't you cold? Come, get in the car.",
+"secs": 2.24,
+"seed": 2,
+"where": "out"
+},
+"comeafter": {
+"mark": "v2dfd8",
+"said": "I can't, Bubbe. I'll come by after. Five minutes!",
+"secs": 3.43,
+"seed": 1,
+"where": "out"
+},
+"comehome": {
+"mark": "13bpydx",
+"said": "You change it, you come right home. Don't go knocking.",
+"secs": 3.02,
+"seed": 4,
+"where": "garage"
+},
+"dog": {
+"mark": "sybq4",
+"said": "I'm walking the dog.",
+"secs": 1.13,
+"seed": 6,
+"where": "street"
+},
+"donttell": {
+"mark": "lpa9nt",
+"said": "Don't tell Eema.",
+"secs": 0.92,
+"seed": 3,
+"where": "car"
+},
+"drivenow": {
+"mark": "1b0sb1",
+"said": "You can drive now. I have my belt on.",
+"secs": 2.23,
+"seed": 5,
+"where": "car"
+},
+"driving": {
+"mark": "1vl1iin",
+"said": "Lululeh! Are you driving? Don't talk if you're driving.",
+"secs": 3.39,
+"seed": 5,
+"where": "speaker"
+},
+"dropit": {
+"mark": "1jfdsw4",
+"said": "So drop it off. The road comes around anyway.",
+"secs": 3.0,
+"seed": 9,
+"where": "car"
+},
+"drovebylight": {
+"mark": "1dpv6tg",
+"said": "We passed it. It's back there.",
+"secs": 1.67,
+"seed": 5,
+"where": "car"
+},
+"dry": {
+"mark": "1j3cd9k",
+"said": "Here, it's dry. I'm Lulu.",
+"secs": 2.84,
+"seed": 9,
+"where": "car"
+},
+"earrings": {
+"mark": "af0y85",
+"said": "Can I have your earrings? Not now. When I'm big.",
+"secs": 2.82,
+"seed": 3,
+"where": "out"
+},
+"ears": {
+"mark": "hho0n5",
+"said": "I'm getting to the ears. He had such ears, I couldn't stop looking.",
+"secs": 4.16,
+"seed": 3,
+"where": "speaker"
+},
+"everybody": {
+"mark": "9868lg",
+"said": "Why is everybody outside?",
+"secs": 1.52,
+"seed": 5,
+"where": "room"
+},
+"frgo": {
+"mark": "43mhd1",
+"said": "Lulu! Go inside, you'll get soaked.",
+"secs": 2.97,
+"seed": 2,
+"where": "street"
+},
+"frweather": {
+"mark": "t978wk",
+"said": "Nothing! The weather.",
+"secs": 1.28,
+"seed": 1,
+"where": "street"
+},
+"frwhat": {
+"mark": "ia3bll",
+"said": "What's everybody looking at?",
+"secs": 1.19,
+"seed": 2,
+"where": "room"
+},
+"ganz": {
+"mark": "1vf1j35",
+"said": "Did I tell you about Mrs. Gonts? At my wedding?",
+"secs": 2.61,
+"seed": 2,
+"where": "phone"
+},
+"ganzchick": {
+"mark": "8qae6m",
+"said": "She says, \"The chicken's dry.\" To me! In the dress!",
+"secs": 3.09,
+"seed": 7,
+"where": "phone"
+},
+"ganzdress": {
+"mark": "1bsnezf",
+"said": "I'm standing there in the dress. She comes over with her plate.",
+"secs": 3.16,
+"seed": 5,
+"where": "phone"
+},
+"ganzdry": {
+"mark": "1sbf77e",
+"said": "It was dry. Are you by the car?",
+"secs": 1.97,
+"seed": 5,
+"where": "phone"
+},
+"ganzgreen": {
+"mark": "18pxb8d",
+"said": "She wore green. To my wedding!",
+"secs": 1.8,
+"seed": 2,
+"where": "phone"
+},
+"ganzsister": {
+"mark": "fkoqhv",
+"said": "She came with her sister. The sister took seconds.",
+"secs": 2.78,
+"seed": 6,
+"where": "phone"
+},
+"ganzyes": {
+"mark": "1ssev5m",
+"said": "Yes.",
+"secs": 0.55,
+"seed": 5,
+"where": "street"
+},
+"garage": {
+"mark": "1w2q0lk",
+"said": "In her garage.",
+"secs": 0.93,
+"seed": 1,
+"where": "car"
+},
+"goesaround": {
+"mark": "uk8dhv",
+"said": "It goes around. Look. It's a bagel.",
+"secs": 2.62,
+"seed": 2,
+"where": "car"
+},
+"goingrain": {
+"mark": "ilhz9w",
+"said": "It's going to rain. Go, go home.",
+"secs": 2.41,
+"seed": 4,
+"where": "out"
+},
+"gooddriver": {
+"mark": "dvae23",
+"said": "You're a good driver. You'll take it out there, you'll change it.",
+"secs": 3.52,
+"seed": 4,
+"where": "phone"
+},
+"gowindow": {
+"mark": "xpecad",
+"said": "Go to the window. Tell me if it's on.",
+"secs": 2.28,
+"seed": 2,
+"where": "phone"
+},
+"hadcar": {
+"mark": "1koro10",
+"said": "Wet, yes. Nobody was hurt. And your Zaidy had a car.",
+"secs": 4.28,
+"seed": 7,
+"where": "speaker"
+},
+"hangup": {
+"mark": "ohoikw",
+"said": "Good. Now I can hang up.",
+"secs": 1.66,
+"seed": 3,
+"where": "phone"
+},
+"hasit": {
+"mark": "cndklu",
+"said": "Dina has it.",
+"secs": 0.77,
+"seed": 2,
+"where": "car"
+},
+"haveit": {
+"mark": "1o7n7uv",
+"said": "I have it. I have it.",
+"secs": 1.8,
+"seed": 5,
+"where": "garage"
+},
+"haveit2": {
+"mark": "9s6mos",
+"said": "Take that end.",
+"secs": 0.82,
+"seed": 8,
+"where": "garage"
+},
+"hello": {
+"mark": "1dzagm4",
+"said": "Hello?",
+"secs": 0.56,
+"seed": 3,
+"where": "out"
+},
+"hereis": {
+"mark": "c1le5p",
+"said": "That's my dish? Good. Here, take.",
+"secs": 2.5,
+"seed": 8,
+"where": "out"
+},
+"holddish": {
+"mark": "g6n9ht",
+"said": "Hold on to the dish, please.",
+"secs": 1.32,
+"seed": 4,
+"where": "car"
+},
+"home": {
+"mark": "12rhx26",
+"said": "Take me home, please. Midwood. East 8th Street.",
+"secs": 3.31,
+"seed": 5,
+"where": "out"
+},
+"honk": {
+"mark": "10kkt67",
+"said": "Honk! You have to honk for the light!",
+"secs": 2.15,
+"seed": 7,
+"where": "car"
+},
+"howlong": {
+"mark": "13ejsce",
+"said": "How long have you been in there?",
+"secs": 1.3,
+"seed": 5,
+"where": "out"
+},
+"huh": {
+"mark": "mx02th",
+"said": "Huh. No coins.",
+"secs": 1.44,
+"seed": 1,
+"where": "car"
+},
+"ifwhat": {
+"mark": "tnamdk",
+"said": "If what's on?",
+"secs": 0.86,
+"seed": 1,
+"where": "room"
+},
+"iknow": {
+"mark": "qvvs6h",
+"said": "I know, I know.",
+"secs": 1.09,
+"seed": 2,
+"where": "car"
+},
+"imabulb": {
+"mark": "1k0wc5a",
+"said": "Bubbe needs a light bulb. Go to bed, Eema. Five minutes.",
+"secs": 4.05,
+"seed": 3,
+"where": "room"
+},
+"imarest": {
+"mark": "1pd4vwm",
+"said": "I'm just resting.",
+"secs": 1.15,
+"seed": 5,
+"where": "room"
+},
+"imawhere": {
+"mark": "5ctevs",
+"said": "Where are you going?",
+"secs": 0.99,
+"seed": 5,
+"where": "room"
+},
+"imfine": {
+"mark": "3866cm",
+"said": "I'm fine, Bubbe.",
+"secs": 1.0,
+"seed": 1,
+"where": "room"
+},
+"init": {
+"mark": "oo0sl",
+"said": "You're in it. You always brake in it.",
+"secs": 2.43,
+"seed": 1,
+"where": "car"
+},
+"inthere": {
+"mark": "17i6qqh",
+"said": "They have one in there?",
+"secs": 1.05,
+"seed": 3,
+"where": "out"
+},
+"inthis": {
+"mark": "11ko119",
+"said": "In this? I just have to drop something off first.",
+"secs": 2.66,
+"seed": 1,
+"where": "car"
+},
+"itslulu": {
+"mark": "125a6fp",
+"said": "It's Lulu! Go back to sleep!",
+"secs": 1.89,
+"seed": 8,
+"where": "speaker"
+},
+"itsoff": {
+"mark": "de2mou",
+"said": "The lighthouse? No. It's off.",
+"secs": 2.89,
+"seed": 1,
+"where": "room"
+},
+"justfinished": {
+"mark": "1khvusu",
+"said": "Bubbe, we just finished the last one.",
+"secs": 2.14,
+"seed": 6,
+"where": "out"
+},
+"justgot": {
+"mark": "1i2ep1d",
+"said": "You just got in the car!",
+"secs": 1.2,
+"seed": 1,
+"where": "car"
+},
+"knocking": {
+"mark": "1qitp94",
+"said": "Knocking where? Who's out there?",
+"secs": 2.29,
+"seed": 2,
+"where": "garage"
+},
+"late": {
+"mark": "14kes4o",
+"said": "It's late, Lulu. Go.",
+"secs": 2.0,
+"seed": 4,
+"where": "garage"
+},
+"laundry": {
+"mark": "1owfd0x",
+"said": "That's laundry, Dina. Nobody lives there.",
+"secs": 2.51,
+"seed": 6,
+"where": "car"
+},
+"lightwater": {
+"mark": "7ync77",
+"said": "The light, Lulu. By the water.",
+"secs": 2.27,
+"seed": 1,
+"where": "phone"
+},
+"longway": {
+"mark": "b9gp2x",
+"said": "This is the long way.",
+"secs": 1.29,
+"seed": 5,
+"where": "car"
+},
+"looked": {
+"mark": "l98oao",
+"said": "You looked.",
+"secs": 0.65,
+"seed": 1,
+"where": "car"
+},
+"looks": {
+"mark": "1xwo46u",
+"said": "So that's what it looks like.",
+"secs": 1.5,
+"seed": 1,
+"where": "out"
+},
+"lookwell": {
+"mark": "1t3q9nw",
+"said": "You look well, Lulu!",
+"secs": 1.39,
+"seed": 2,
+"where": "street"
+},
+"loveroad": {
+"mark": "1fhtjmz",
+"said": "I love this road. You never have to get anywhere.",
+"secs": 3.0,
+"seed": 6,
+"where": "car"
+},
+"made": {
+"mark": "2k4w7n",
+"said": "I made it, and then I went for my coat.",
+"secs": 2.05,
+"seed": 4,
+"where": "out"
+},
+"menow": {
+"mark": "1vilfjh",
+"said": "Me? Now?",
+"secs": 1.21,
+"seed": 8,
+"where": "room"
+},
+"missed-0": {
+"mark": "1uwwmct",
+"said": "You missed none.",
+"secs": 1.08,
+"seed": 4,
+"where": "car"
+},
+"missed-1": {
+"mark": "ommk95",
+"said": "You missed one.",
+"secs": 0.9,
+"seed": 7,
+"where": "car"
+},
+"missed-2": {
+"mark": "1w0zyt7",
+"said": "You missed two.",
+"secs": 0.95,
+"seed": 4,
+"where": "car"
+},
+"missed-3": {
+"mark": "1ohomop",
+"said": "You missed three.",
+"secs": 1.05,
+"seed": 4,
+"where": "car"
+},
+"missed-4": {
+"mark": "1xoro4f",
+"said": "You missed four.",
+"secs": 0.93,
+"seed": 2,
+"where": "car"
+},
+"missed-5": {
+"mark": "5p97eb",
+"said": "You missed five.",
+"secs": 1.03,
+"seed": 8,
+"where": "car"
+},
+"missed-6": {
+"mark": "1vvtz5l",
+"said": "You missed six.",
+"secs": 0.97,
+"seed": 8,
+"where": "car"
+},
+"missed-7": {
+"mark": "12rd3q2",
+"said": "You missed seven.",
+"secs": 1.04,
+"seed": 6,
+"where": "car"
+},
+"missed-8": {
+"mark": "1pmh8un",
+"said": "You missed all of them.",
+"secs": 1.28,
+"seed": 3,
+"where": "car"
+},
+"mybubbe": {
+"mark": "191as36",
+"said": "My Bubbe. She makes them for everybody.",
+"secs": 2.49,
+"seed": 4,
+"where": "car"
+},
+"mydish": {
+"mark": "1yx999q",
+"said": "What was I saying? Do you have my dish?",
+"secs": 2.1,
+"seed": 6,
+"where": "speaker"
+},
+"never": {
+"mark": "19njqeh",
+"said": "You never saw it?",
+"secs": 0.88,
+"seed": 6,
+"where": "out"
+},
+"nobody": {
+"mark": "51t24s",
+"said": "The coins? Nobody. They're just there.",
+"secs": 2.65,
+"seed": 5,
+"where": "car"
+},
+"nostairs": {
+"mark": "1yf8ngl",
+"said": "Lulu? I don't hear stairs.",
+"secs": 1.76,
+"seed": 7,
+"where": "phone"
+},
+"notcity": {
+"mark": "d4ojfx",
+"said": "I don't think it's the city.",
+"secs": 1.39,
+"seed": 5,
+"where": "car"
+},
+"notmine": {
+"mark": "1dy0i28",
+"said": "These aren't mine, sweetheart.",
+"secs": 1.38,
+"seed": 6,
+"where": "out"
+},
+"notroad": {
+"mark": "10jtxrf",
+"said": "This isn't the road.",
+"secs": 1.16,
+"seed": 5,
+"where": "car"
+},
+"notside": {
+"mark": "15ytv7y",
+"said": "Eema says not on that side.",
+"secs": 1.98,
+"seed": 2,
+"where": "car"
+},
+"noyes": {
+"mark": "1h8x0ni",
+"said": "No. Yes. What time is it?",
+"secs": 2.29,
+"seed": 3,
+"where": "room"
+},
+"okay": {
+"mark": "1awbk99",
+"said": "Are you okay? It's one in the morning!",
+"secs": 2.65,
+"seed": 9,
+"where": "car"
+},
+"okayokay": {
+"mark": "1443p56",
+"said": "The rope. Okay. Okay, okay, okay.",
+"secs": 2.0,
+"seed": 5,
+"where": "out"
+},
+"oneseat": {
+"mark": "tt1p86",
+"said": "He had one seat left. And I got in.",
+"secs": 2.25,
+"seed": 7,
+"where": "speaker"
+},
+"ow": {
+"mark": "sgb9s7",
+"said": "Ow! Ow! I have it. Ow!",
+"secs": 2.16,
+"seed": 4,
+"where": "out"
+},
+"pickle": {
+"mark": "10fppmw",
+"said": "You said that at the pickle.",
+"secs": 1.34,
+"seed": 3,
+"where": "car"
+},
+"pressgas": {
+"mark": "1y0b6x6",
+"said": "Lulu. You have to press the gas.",
+"secs": 2.03,
+"seed": 2,
+"where": "car"
+},
+"push": {
+"mark": "11jmd84",
+"said": "Push!",
+"secs": 0.88,
+"seed": null,
+"where": "below"
+},
+"recipe": {
+"mark": "u9wjce",
+"said": "That's the recipe. The kugel's from this morning.",
+"secs": 2.88,
+"seed": 5,
+"where": "out"
+},
+"rope": {
+"mark": "mwew6c",
+"said": "It doesn't fit on the stairs. You take the rope.",
+"secs": 2.79,
+"seed": 1,
+"where": "out"
+},
+"sawyou": {
+"mark": "1p095re",
+"said": "I saw you. Open the door, I'm wet.",
+"secs": 2.52,
+"seed": 2,
+"where": "out"
+},
+"sayears": {
+"mark": "1ulpq0q",
+"said": "Say about the ears!",
+"secs": 1.22,
+"seed": 5,
+"where": "car"
+},
+"says1962": {
+"mark": "1wlnnih",
+"said": "It says nineteen sixty-two on it. Everything says nineteen sixty-two.",
+"secs": 4.21,
+"seed": 1,
+"where": "out"
+},
+"shoes": {
+"mark": "yvn4sd",
+"said": "Put on shoes. There's a bulb in my garage.",
+"secs": 2.78,
+"seed": 6,
+"where": "phone"
+},
+"sitsit": {
+"mark": "1oxyjm5",
+"said": "Sit, sit. I'll come to you.",
+"secs": 1.69,
+"seed": 1,
+"where": "out"
+},
+"sleeping": {
+"mark": "1j46vdp",
+"said": "Were you sleeping?",
+"secs": 0.85,
+"seed": 2,
+"where": "phone"
+},
+"someplace": {
+"mark": "gjjz72",
+"said": "It has to be someplace. Take that end.",
+"secs": 2.11,
+"seed": 5,
+"where": "garage"
+},
+"somewhere": {
+"mark": "gmvv5s",
+"said": "I have to get somewhere. I'm hungry.",
+"secs": 2.18,
+"seed": 7,
+"where": "car"
+},
+"sorry": {
+"mark": "14ybyok",
+"said": "I'm so sorry! I didn't see you!",
+"secs": 1.82,
+"seed": 2,
+"where": "out"
+},
+"soup": {
+"mark": "qdjgoz",
+"said": "Come in, there's soup.",
+"secs": 1.34,
+"seed": 8,
+"where": "out"
+},
+"speaker": {
+"mark": "cgku0e",
+"said": "You're on the speaker, Bubbe. It's fine.",
+"secs": 2.24,
+"seed": 5,
+"where": "car"
+},
+"stairs": {
+"mark": "1q9n0a6",
+"said": "Where are the stairs?",
+"secs": 1.0,
+"seed": 7,
+"where": "out"
+},
+"stayon": {
+"mark": "1gynapf",
+"said": "I'll stay on. I don't like you on stairs.",
+"secs": 2.54,
+"seed": 1,
+"where": "phone"
+},
+"sticks": {
+"mark": "196pr3v",
+"said": "When you put it in, it sticks. Push, then left.",
+"secs": 3.44,
+"seed": 1,
+"where": "car"
+},
+"stitch": {
+"mark": "1b8jpbq",
+"said": "She drops a stitch. Look. Every ninth one.",
+"secs": 2.86,
+"seed": 1,
+"where": "car"
+},
+"storm": {
+"mark": "130vgxb",
+"said": "There was a storm. The whole street, water. Nobody was hurt.",
+"secs": 3.92,
+"seed": 2,
+"where": "speaker"
+},
+"stuff": {
+"mark": "1bky1lj",
+"said": "I know. I don't know. She has a lot of stuff in there.",
+"secs": 3.88,
+"seed": 1,
+"where": "car"
+},
+"sweaterbag": {
+"mark": "1q3cpav",
+"said": "There's a bag behind your seat. Take a sweater.",
+"secs": 2.77,
+"seed": 4,
+"where": "garage"
+},
+"swimming": {
+"mark": "e2cgd3",
+"said": "Are we going swimming?",
+"secs": 1.05,
+"seed": 5,
+"where": "car"
+},
+"taketwo": {
+"mark": "uroefu",
+"said": "So take two.",
+"secs": 0.91,
+"seed": 4,
+"where": "garage"
+},
+"tea": {
+"mark": "19e6eg4",
+"said": "That's your tea up there.",
+"secs": 1.22,
+"seed": 6,
+"where": "out"
+},
+"telling": {
+"mark": "15gbylm",
+"said": "I'm telling Eema.",
+"secs": 1.0,
+"seed": 6,
+"where": "car"
+},
+"thatthird": {
+"mark": "akx5cq",
+"said": "That's the third one.",
+"secs": 0.99,
+"seed": 5,
+"where": "phone"
+},
+"thebulb": {
+"mark": "oujl9x",
+"said": "That's the bulb?",
+"secs": 0.94,
+"seed": 4,
+"where": "garage"
+},
+"there": {
+"mark": "7af0sm",
+"said": "Are we almost there?",
+"secs": 1.18,
+"seed": 7,
+"where": "car"
+},
+"third": {
+"mark": "zrv4zs",
+"said": "Watch the third one.",
+"secs": 1.06,
+"seed": 4,
+"where": "phone"
+},
+"thisweek": {
+"mark": "zyuaxe",
+"said": "You know what this week is?",
+"secs": 1.16,
+"seed": 8,
+"where": "speaker"
+},
+"today": {
+"mark": "tdedqx",
+"said": "What's today?",
+"secs": 0.81,
+"seed": 1,
+"where": "out"
+},
+"toeverybody": {
+"mark": "1e9y7w0",
+"said": "She says that to everybody.",
+"secs": 1.53,
+"seed": 6,
+"where": "out"
+},
+"tree": {
+"mark": "busrqt",
+"said": "Okay. That's a tree.",
+"secs": 1.6,
+"seed": 3,
+"where": "car"
+},
+"walking": {
+"mark": "1cu8r47",
+"said": "I'm walking to Midwood.",
+"secs": 1.28,
+"seed": 9,
+"where": "car"
+},
+"wasnt": {
+"mark": "wphjkt",
+"said": "I wasn't going to.",
+"secs": 1.09,
+"seed": 5,
+"where": "car"
+},
+"watchroad": {
+"mark": "1sl0beh",
+"said": "The bulb. Watch the road, please.",
+"secs": 2.45,
+"seed": 3,
+"where": "car"
+},
+"waved": {
+"mark": "17kuwjt",
+"said": "Somebody waved!",
+"secs": 1.08,
+"seed": 7,
+"where": "car"
+},
+"wearing": {
+"mark": "16ahsqt",
+"said": "I'm wearing a sweater.",
+"secs": 1.37,
+"seed": 5,
+"where": "garage"
+},
+"weekday": {
+"mark": "187hkmy",
+"said": "Tuesday.",
+"secs": 0.66,
+"seed": 6,
+"where": "out"
+},
+"whatboats": {
+"mark": "1bgzj",
+"said": "What boats? It's a highway!",
+"secs": 2.08,
+"seed": 4,
+"where": "room"
+},
+"whatbox": {
+"mark": "1hkcfsj",
+"said": "What's in the box?",
+"secs": 1.15,
+"seed": 2,
+"where": "car"
+},
+"whatdog": {
+"mark": "3berwa",
+"said": "What dog?",
+"secs": 0.66,
+"seed": 8,
+"where": "room"
+},
+"whatis": {
+"mark": "en8jy7",
+"said": "What is it, Bubbe?",
+"secs": 1.08,
+"seed": 2,
+"where": "car"
+},
+"whenwhat": {
+"mark": "b7xf97",
+"said": "When I put what in?",
+"secs": 1.05,
+"seed": 2,
+"where": "car"
+},
+"where": {
+"mark": "rbivyd",
+"said": "Where?",
+"secs": 0.58,
+"seed": 6,
+"where": "car"
+},
+"whofor": {
+"mark": "1otx8ka",
+"said": "Who's it even for?",
+"secs": 1.08,
+"seed": 8,
+"where": "room"
+},
+"whoisit": {
+"mark": "18rfc5b",
+"said": "Who is it?",
+"secs": 0.72,
+"seed": 5,
+"where": "speaker far"
+},
+"whomade": {
+"mark": "yulg1g",
+"said": "Mearil. Who made this?",
+"secs": 2.0,
+"seed": 4,
+"where": "car"
+},
+"whoo": {
+"mark": "qjyjtw",
+"said": "Whoo! Did you see that?",
+"secs": 1.5,
+"seed": 4,
+"where": "car"
+},
+"whoputs": {
+"mark": "n9l0lh",
+"said": "Who puts those there?",
+"secs": 1.09,
+"seed": 2,
+"where": "car"
+},
+"whose": {
+"mark": "1w48i8k",
+"said": "So whose laundry is it?",
+"secs": 1.3,
+"seed": 7,
+"where": "car"
+},
+"whosethen": {
+"mark": "1u26ct2",
+"said": "Whose are they?",
+"secs": 0.86,
+"seed": 2,
+"where": "out"
+},
+"whyfriday": {
+"mark": "wf1so8",
+"said": "Why don't we ever do Friday here?",
+"secs": 1.92,
+"seed": 3,
+"where": "out"
+},
+"whygarage": {
+"mark": "1ac3eig",
+"said": "Why is it in your garage?",
+"secs": 1.57,
+"seed": 4,
+"where": "garage"
+},
+"wrongway": {
+"mark": "1g3dwx6",
+"said": "No, wait. It's the other way.",
+"secs": 1.82,
+"seed": 2,
+"where": "car"
+}
+}
