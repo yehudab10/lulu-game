@@ -257,6 +257,10 @@ It frightens because it's quiet. So the beds stop by themselves: 1.2 s after a k
 | `closet.hum(k)` | every frame, 0 to 1: a tug on its way to her finger; 0 when it's over |
 | `closet.jerk` · `closet.ding` | the tug · a bell a long way off |
 
+## 4.3 and 4.4, recorded from the page itself
+
+Measured on what the page sends to the loudspeaker, played through once in real time (nobody has listened). The files arrive as loud as they were made, give or take three decibels. The bang: 0.53 at its highest, 8.5 s after `windows.all`, as the scene counts it; two seconds later there's hardly anything (−56 LUFS). Two things only showed there and are changed: the scissors, a dozen in a row, stood higher than the bang (0.75, now 0.56, rounder and quieter), and the windows went back and forth between the same two voices, on an exact beat (now none of the last three comes again, and each a little late).
+
 ## The car, uptown: 4.1, 4.2, 4.7
 
 `fetchHome("up")`, `const E = ears("up")`, every frame `E.update({ t, v, near })` (`v` metres a second; `near` 1 at the car to 0 at the door of City Hall: the timer stays in the car), `E.stop()`.
