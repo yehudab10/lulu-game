@@ -480,6 +480,12 @@
   },
   "usedtothink": {
    "pick": "~7"
+  },
+  "withcar": {
+   "pick": "~8"
+  },
+  "whatelse": {
+   "pick": "~8"
   }
  }
 }

@@ -387,7 +387,7 @@
 "coathere": {
 "mark": "xeddnf",
 "said": "There's a coat here.",
-"secs": 1.16,
+"secs": 1.19,
 "seed": 3,
 "where": "out"
 },
@@ -2417,15 +2417,15 @@
 "taketake": {
 "mark": "ezsmed",
 "said": "Take, take. Nobody comes.",
-"secs": 2.83,
-"seed": 6,
+"secs": 2.47,
+"seed": 3,
 "where": "out"
 },
 "taketimer": {
 "mark": "k78sey",
 "said": "Five. Here, take the timer. Take the accordion.",
-"secs": 2.82,
-"seed": 6,
+"secs": 3.18,
+"seed": 2,
 "where": "out"
 },
 "taketwo": {
@@ -2900,8 +2900,8 @@
 "whatelse": {
 "mark": "mcam8h",
 "said": "What else should it be? It's a sweet table!",
-"secs": 2.5,
-"seed": 6,
+"secs": 2.83,
+"seed": 8,
 "where": "out"
 },
 "whatis": {
@@ -3075,7 +3075,7 @@
 "withcar": {
 "mark": "5qw2ar",
 "said": "You! You have a car? Come, come, come!",
-"secs": 2.76,
+"secs": 3.77,
 "seed": 8,
 "where": "out"
 },
