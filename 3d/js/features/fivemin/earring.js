@@ -24,6 +24,8 @@ import { faces, stay } from "./guard.js";
 export const WAIT = { nudge: 4, press: 1.1, then: 0.35, deed: 4.5 }, HUSH = [7, 2.6, 3], LOCK = 6;
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _a = new V(), _b = new V();
 const [CX, CZ] = B.chair, SEAT = 0.10, LU = [-1.67, 0.20], PIC = new V(-2.05, 1.52, 1.72), LOW = new V(-2.15, 0.75, 1.55);
+/** What glows in high quality: the bulb and what's gold, not a cheek and not a tablecloth. */
+const GLOW = { thr: 1.90, knee: 0.35, k: 0.12 };
 let N = null;
 export const earring = { get on() { return !!N; }, get st() { return N; } };
 export const need = () => { fetchHome("nightkitchen"); return Promise.all([F.luluReady(), F.bubbeReady(), ready("earring", "bubCoat"), backReady()]); };
@@ -39,7 +41,7 @@ function poses(b, l) {
 }
 
 export function enter() {
-    HUD.prompt(""); const S = makeBubbes(), set = S.set, L = F.lulu(), Bu = F.bubbe(set); set.scene.add(L.obj, Bu.obj); L.soaked(true); poses(Bu, L); const paper = list(set); paper.visible = false; set.scene.add(paper);
+    HUD.prompt(""); const S = makeBubbes(), set = S.set, L = F.lulu(), Bu = F.bubbe(set); set.scene.add(L.obj, Bu.obj); set.scene.userData.bloom = GLOW; L.soaked(true); poses(Bu, L); const paper = list(set); paper.visible = false; set.scene.add(paper);
     N = { S, set, L, B: Bu, paper, ears: ears("nightkitchen"), t: 0, ht: 0, idle: 0, phase: "door", shot: "door", hall: 0, lp: new V(-4.28, 0, 0.73), lh: PI / 2, ls: 0, bp: new V(-3.05, 0, -0.62), bh: -0.55, bs: 0, way: [], v: 0, near: null, win: null, gave: 0, asked: 0, slips: 0, cam: new V(), look: new V(), fov: 55, snap: true, done: new Set(), runs: [], log0: talk.log.length, moods: {} };
     N.e = gold(Bu, L); N.e.fine(false); Bu.feel("warm"); cut("door"); setState("smEarring");
 }
@@ -79,7 +81,7 @@ const SHOTS = {
     chair: { t: [[-5.62, 1.34, 0.73], [-8.0, 0.98, 0.98], 40], w: [[-5.40, 1.30, 0.73], [-8.0, 1.00, 0.98], 30], who: "", slow: 0.14 },
 };
 const tall = () => N.set.camera.aspect < 1, about = () => { const s = SHOTS[N.shot]; faces(N.set.camera, ...[...s.who].map(k => N[k === "L" ? "L" : "B"])); stay(N.set.camera, N.shot === "close"); };
-function cut(shot) { N.shot = shot; const near = shot === "close"; if (N.e.isFine !== near) N.e.fine(near); N.snap = true; N.st0 = N.t; const s = SHOTS[shot]; N.S.behind(s.back === "street", s.back === "photos"); N.hall = /^(coat|lock|no|please|drawer|coin|leaves|her|seat|chair)$/.test(shot) ? 1 : 0; about(); }
+function cut(shot) { N.shot = shot; const near = shot === "close"; if (N.e.isFine !== near) N.e.fine(near); N.snap = true; N.st0 = N.t; const s = SHOTS[shot]; N.S.behind(s.back === "street", s.back === "photos"); N.L.obj.visible = shot !== "her";          /* (there the lens stands where she does) */ N.hall = /^(coat|lock|no|please|drawer|coin|leaves|her|seat|chair)$/.test(shot) ? 1 : 0; about(); }
 function view(dt) {
     const s = SHOTS[N.shot], [p, l, f] = s[tall() ? "t" : "w"], u = N.t - N.st0; _a.set(...p); _b.set(...l); if (s.aim) { N.e.g.getWorldPosition(_b); } let fov = f; const d = _b.distanceTo(_a); if (s.slow) _a.addScaledVector(_b.clone().sub(_a).normalize(), s.slow * Math.min(1.6, u / 12));
     // (nobody says anything: her hands, and slowly up to her face, and it stays there)
@@ -87,7 +89,7 @@ function view(dt) {
     if (N.shot === "close") { const q = N.e.view(tall(), "ear"); _a.copy(q.from); _b.copy(q.to); fov = q.fov * (1 - 0.04 * ease(u / 3)); if (N.win && N.win.i === 6) fov *= 0.94; }
     if (N.shot === "door") { const k = ease((N.lp.x + 4.0) / 1.9); _b.x = lerp(l[0], -2.7, k); _b.z = lerp(l[2], -0.35, k); _a.z = lerp(p[2], p[2] + 0.25, k); }
     N.cam.copy(_a); N.look.copy(_b); const c = N.set.camera, k = N.snap ? 1 : 1 - Math.exp(-dt * 2.4); N.c = N.c || new V(); N.l = N.l || new V(); N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
-    const q = s.fill; N.S.A.fill = q ? q[3] : 0; if (q) N.S.lights.fill.position.set(q[0], q[1], q[2]);
+    const q = s.fill; N.S.A.fill = q ? q[3] : 0; N.S.A.lamp = N.shot === "close" ? 0.60 : N.shot === "palm" ? 0.46 : 0.80; if (q) N.S.lights.fill.position.set(q[0], q[1], q[2]);
 }
 
 // ───────────── who does what ─────────────
@@ -148,7 +150,7 @@ export const ACT = {
     ershot: s => { if (N) { cut(s); if (s === "zaidy") N.S.A.creak = 0; } },
     /** The number out of her pocket, its back up. */
     erlist: () => { if (!N) return; N.phase = "list"; at3(N.lp, -1.95, -0.20); N.lh = -1.94; N.paper.visible = true; N.L.pose("reads", 0); cue("earring.paper", () => noise(0.08, 0.02, 3000)); },
-    erlistshot: () => { if (N) cut("list"); },
+    erlistshot: () => { if (!N) return; at3(N.bp, -3.05, -1.30); cut("list"); },
     /** She sits down, with her face to the wall. */
     ersit: () => { if (!N) return; N.phase = "sit"; N.paper.visible = false; N.L.pose("stand", 0.3); at3(N.lp, -1.86, 0.06); N.lto = N.lh = -0.28; at3(N.bp, CX, CZ + 0.27); N.by = SEAT; N.bh = 0; N.bto = 0; N.blook = eyes(N.L); N.B.pose("stand", 0).feel("quiet"); cut("sits"); over(0.45).then(() => { if (!N) return; N.B.pose("wall", 0.8); cue("kitchen4.sit", () => { noise(0.12, 0.05, 240); tone(120, 0.12, "sawtooth", 0.01, 90); }); N.blook = PIC; return over(0.8, k => { N.bp.z = CZ + 0.27 * (1 - ease(k)); }); }); },
     erear: () => { if (N) { N.B.pose("earSit", 0.6); N.blook = LOW; } },
