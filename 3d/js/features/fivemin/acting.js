@@ -66,11 +66,11 @@ export const MOODS = {
     knows: { wide: 0.50, browL: 0.30, browR: 0.30, sad: 0.42, press: 0.10, open: 0.05, head: [0.02, 0, 0.02] },
 };
 const SAYS = [{ open: 0.75 }, { ee: 0.75 }, { oo: 0.9 }, { open: 0.4, ee: 0.35 }, { press: 0.8 }, { open: 0.95 }, { oo: 0.45, open: 0.3 }, { ee: 0.45 }], MOUTH = ["smile", "laugh", "open", "oo", "ee", "press", "smirk", "frown", "half"];
-/** What a mood can have besides its shapes: head · then: [secs, the next one] · eyes: [to her left, up], radians beside whatever she looks at, 0.4 is far · still: 1 (no blink, no wandering, nothing) · blinks: 1 (as it begins) */
-export const WAYS = new Set(["head", "then", "eyes", "still", "blinks", "stray"]);
+/** What a mood can have besides its shapes: head · then: [secs, the next one] · eyes: [to her left, up], radians beside whatever she looks at, 0.4 is far · still: 1 (no blink, no wandering, nothing) · blinks: 1 (as it begins) · flutter: lids that are shut, and awake */
+export const WAYS = new Set(["head", "then", "eyes", "still", "blinks", "stray", "flutter"]);
 class Face {
     constructor(mesh, eager, moods) { this.m = mesh; this.own = moods || {}; this.D = mesh.morphTargetDictionary; this.W = mesh.morphTargetInfluences; this.w = {}; this.mood = {}; this.head = new V(); this.hd = new V(); this.t = rnd(0, 50); this.blinkT = rnd(0.8, 3); this.bl = 0; this.talk = 0; this.syl = 0; this.v = {}; this.vt = {}; this.eye = [0, 0]; this.eager = eager || 1; this.beat = 0; this.stress = 0; }
-    feel(name, k = 1) { const M = typeof name === "string" ? this.own[name] || MOODS[name] || {} : name; this.name = name; this.next = M.then ? [M.then[0], M.then[1]] : null; this.mood = {}; for (const q in M) if (!WAYS.has(q) || q === "stray") this.mood[q] = M[q] * k; this.aside = M.eyes || null; this.still = !!M.still; if (M.blinks) this.blinkT = 0; const h = M.head || [0, 0, 0]; this.hd.set(h[0], h[1], h[2]).multiplyScalar(k); }
+    feel(name, k = 1) { const M = typeof name === "string" ? this.own[name] || MOODS[name] || {} : name; this.name = name; this.next = M.then ? [M.then[0], M.then[1]] : null; this.mood = {}; for (const q in M) if (!WAYS.has(q) || q === "stray") this.mood[q] = M[q] * k; this.aside = M.eyes || null; this.still = !!M.still; this.fl = M.flutter || 0; if (M.blinks) this.blinkT = 0; const h = M.head || [0, 0, 0]; this.hd.set(h[0], h[1], h[2]).multiplyScalar(k); }
     update(dt, talk) {
         if (this.next && (this.next[0] -= dt) <= 0) this.feel(this.next[1]);          // (then: [secs, mood]: what a face does by itself after that)
         this.t += dt; const k = 1 - Math.exp(-dt * 8), W = {}; for (const q in this.D) { this.w[q] = lerp(this.w[q] || 0, this.mood[q] || 0, k); W[q] = this.w[q]; } this.head.lerp(this.hd, 1 - Math.exp(-dt * 5));
@@ -81,6 +81,7 @@ class Face {
         const kv = 1 - Math.exp(-dt * 24); for (const q of MOUTH) this.v[q] = lerp(this.v[q] || 0, this.vt[q] || 0, kv); const hush = 1 - 0.62 * this.talk; for (const q of MOUTH) if (q in W) W[q] = W[q] * (q === "smile" || q === "smirk" || q === "frown" || q === "half" ? 1 - 0.35 * this.talk : hush) + wide * this.v[q] * (q === "press" ? 1 : 1 - 0.55 * (this.w.laugh || 0)); if ("browL" in W) { W.browL += this.stress * 0.4 * this.talk; W.browR += this.stress * 0.4 * this.talk; }
         // blinking: when the eyes jump, else every few seconds, sometimes twice
         if (!this.still || this.blinkT <= 0) this.blinkT -= dt; if (this.blinkT <= 0) { this.bl = 0.17; this.blinkT = Math.random() < 0.16 ? 0.28 : rnd(2, 5.5); } if (this.bl > 0) { this.bl -= dt; W.blink = Math.max(W.blink || 0, Math.sin(clamp(1 - this.bl / 0.17) * Math.PI) ** 0.7); }
+        if (this.fl) { const a = Math.max(0, Math.sin(this.t * 1.9)) ** 3; W.blink += this.fl * (0.35 + a) * (0.6 * Math.sin(this.t * 31) + 0.4 * Math.sin(this.t * 19.3 + 1)) - this.fl * 0.8 * a; }
         // the upper lid goes with the eye
         const [ex, ey] = this.eye; W.lookX = ex; W.lookY = ey; if (ey < 0) W.heavy = Math.max(W.heavy, -ey * 0.75); else W.wide = Math.max(W.wide, ey * 0.55); W.heavy *= 1 - clamp(W.blink); W.wide *= 1 - clamp(W.blink); if (W.ache) W.ache *= 1 - 0.7 * clamp(W.blink); W.squint = Math.min(W.squint + 0.3 * W.smile + 0.95 * W.laugh, 1 - 0.95 * clamp(W.blink), 1.35 - W.heavy); if (W.glad) { const q = 1 - W.glad; W.blink = (W.blink || 0) * q; W.heavy *= q; W.wide *= q; W.squint *= q; }
         for (const q in this.D) this.W[this.D[q]] = W[q] || 0;
