@@ -261,6 +261,8 @@ It frightens because it's quiet. So the beds stop by themselves: 1.2 s after a k
 
 Measured on what the page sends to the loudspeaker, played through once in real time (nobody has listened). The files arrive as loud as they were made, give or take three decibels. The bang: 0.53 at its highest, 8.5 s after `windows.all`, as the scene counts it; two seconds later there's hardly anything (−56 LUFS). Two things only showed there and are changed: the scissors, a dozen in a row, stood higher than the bang (0.75, now 0.56, rounder and quieter), and the windows went back and forth between the same two voices, on an exact beat (now none of the last three comes again, and each a little late).
 
+4.8 and 4.9 too, once each, nobody touching anything. The screw was no louder than the clock: now it stands about 15 dB above the room (above 1500 Hz, where it is), and the clock is quieter. Under 4.9 lay the storm of chapter 1, because the house comes with it: `ears("couch")` now stops it, and the dark house went from −25 to −45 LUFS. Two people breathing are at −37, one at −43.
+
 ## The car, uptown: 4.1, 4.2, 4.7
 
 `fetchHome("up")`, `const E = ears("up")`, every frame `E.update({ t, v, near })` (`v` metres a second; `near` 1 at the car to 0 at the door of City Hall: the timer stays in the car), `E.stop()`.
@@ -279,7 +281,7 @@ Measured on what the page sends to the loudspeaker, played through once in real 
 
 ## Bubbe's kitchen by night: 4.8
 
-`fetchHome("nightkitchen")`, `ears("nightkitchen")`, `update({ t, hall })`. No music. The room is there by itself: the clock, the refrigerator (off once, after half a minute, and on again), the tap, never regularly, and very little rain on the pane. At every touch of the screw all of that goes down for a second, as if one held one's breath.
+`fetchHome("nightkitchen")`, `ears("nightkitchen")`, `update({ t, hall })`. No music. The room is there by itself: the clock, the refrigerator (off once, after half a minute, and on again; after that only when Bubbe is silent), the tap, never regularly, and very little rain on the pane. At every touch of the screw all of that goes down for a second, as if one held one's breath.
 
 | cue | what one hears |
 |---|---|
@@ -287,6 +289,7 @@ Measured on what the page sends to the loudspeaker, played through once in real 
 | `earring.give(i)` | 0 to 5: it gives, each time a little longer. 0.27 to 0.38 s, no room on it |
 | `earring.click` | the seventh: push, and 0.25 s later left; it's out at 0.41 |
 | `earring.hand` | into the palm |
+| `earring.paper` `kitchen.chair` | the list, out of a wet pocket · Lulu draws the other chair up |
 | `kitchen4.quiet(true)` `(false)` | the refrigerator stops as if by chance (still within 1 s); after 4 s the tap stops too: clock and rain · first the tap, after 2.6 s the refrigerator |
 | `kitchen4.sit` `.coat(0/1)` `.lock` | a kitchen chair · the sleeves · a hand on brass, it does not turn |
 | `kitchen4.drawer(true/false)` `.roll` `.pick(0/1)` | an old drawer, gold up to the top · one coin, 1.4 s, lies down · picked up, put back |
