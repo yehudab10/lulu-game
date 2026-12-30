@@ -42,6 +42,19 @@ export const VOICES = {
     iliveupthere: ["1atl18r", 1.99],
     congrats: ["1baqpny", 1.01],
 };
+/** what is said in which scene */
+export const SCENES = {
+    "1.1": ["inmyeyes", "whosthereima", "wantyourside", "butwhenyoudo"],
+    "1.2": ["yoursisblue", "whatswrong", "potback", "nowmyside"],
+    "1.3": ["gotthepaper", "leavecoin", "youoweme", "whichisit", "onthekey", "whatfloor", "nicefloor", "mops"],
+    "1.4": ["echohello", "thatsmine"],
+    "1.5": ["inparts", "inapril", "comehere"],
+    "1.6": ["notthatone", "pianos"],
+    "1.7": ["isthatallowed", "bulknight"],
+    "1.8": ["imeating", "nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "isthisforme2", "mysandwich"],
+    "1.10": ["canhearyou", "nightadler"],
+    "1.12": ["iliveupthere", "congrats"],
+};
 voice.more(VOICES, new URL("../../../assets/athome/voice/", import.meta.url).href);
 const nr = n => { const [a, b] = n.split(".").map(Number); return a * 1000 + b; };
 export function hear(n) { const L = Object.keys(SCENES).sort((a, b) => nr(a) - nr(b)), now = L.filter(q => nr(q) <= nr(n)).pop(), next = L.find(q => nr(q) > nr(n)); return voice.lines([...(SCENES[now] || []), ...(SCENES[next] || [])]); }      // (a scene without a line keeps the one before it)
