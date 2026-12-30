@@ -1,12 +1,13 @@
 // features/fivemin/zaidy.js — ZAIDY (Mendel), 84 (chapter 6). He drove the last car, and said five minutes. People.js hands him out; how he's made: 3d/blender/fivemin/zaidy.py.
 //   const z = zaidy(); in his cardigan and slippers. .obj stands on the ground; sitting too, it stays where he'll stand: the seat's front edge is 0.02 m behind it. .seat(0.46): how high it is. .rise(secs), .settle(secs): promises, and .obj doesn't move.
 //   poses, sitting: sit · lean (his hands on his knees, about to)
-//          standing: stand · walk · no (in the bus door, his right hand on the pole, turned back to her on his left; .look(her)) · hold (the left hand on a rope at 0.80) · knock (three, then he waits with his hand half up) · waits (his hand's come down) · cup (both hands round something hot; .glass(true))
+//          standing: stand · walk · no (in the bus door, his right hand on the pole, turned back to her on his left; .look(her)) · wade, hold (a rope in his left hand, water round his ankles: wading.js) · knock (three, then he waits with his hand half up) · waits (his hand's come down) · cup (both hands round something hot; .glass(true))
 //   moods: kind · hears (his name) · no (quiet, and that's that) · almost (he'd like to say it) · swallows (and doesn't) · sorry · five (as he was at twenty) · moved · hot
 //   .silence(secs): he looks, almost says something, and doesn't. A promise. As often as you like; it's never quite the same.
 import * as THREE from "three";
 import { Folk } from "./acting.js";
 import { models } from "../../models.js";
+import { inWater } from "./wading.js";
 const sin = Math.sin, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = clamp(k), k * k * (3 - 2 * k)), both = f => ({ L: f("L", 1), R: f("R", -1) });
 // (he was taller once: it's in his back, a little, and not in his head)
 const B0 = { spine: [0.05, 0, 0], chest: [0.10, 0, 0], neck: [0.02, 0, 0], head: [-0.14, 0, 0], fL: [0.082, 0, 0.026, 0.22, 0], fR: [-0.082, 0, -0.012, -0.24, 0] }, SIDES = both((s, g) => ({ h: [g * 0.266, 0.806, 0.060], e: [g * 0.6, 0, -1], g: 0.34, free: true }));
@@ -31,14 +32,17 @@ const ZAIDY = {
         lean: { ...S0, hips: [0, -0.170, -0.110], spine: [0.26, 0, 0], chest: [0.20, 0, 0], head: [-0.36, 0, 0], ...both((s, g) => ({ h: [g * 0.135, 0.640, 0.095], e: [g, 0.4, -0.7], f: [-0.15 * g, -0.45, 0.88], p: [0, -0.9, -0.45], g: 0.24 })) },
         // in the bus door: out there the water; behind him, on his left, "Mendel. Sit down."
         no: { ...B0, turn: [0, 0.22, 0], spine: [0.04, 0.16, 0], chest: [0.08, 0.20, 0], neck: [0.02, 0.10, 0], head: [-0.12, 0.16, 0], fL: [0.090, 0, -0.030, 0.42, 0], fR: [-0.080, 0, 0.070, -0.08, 0], L: { ...SIDES.L, h: [0.262, 0.808, 0.030], g: 0.45, free: false }, R: { h: [-0.260, 1.150, 0.265], e: [-1, -0.7, -0.1], f: [0.55, 0.10, 0.75], p: [0.80, 0, -0.60], g: 0.86, ix: 0.84, th: 0.85 } },
-        hold: { ...B0, L: { h: [0.262, 0.850, 0.100], e: [1, -0.3, -0.7], f: [0.25, -0.35, 0.90], p: [-0.10, -0.93, -0.34], g: 0.84, ix: 0.84, th: 0.85 }, R: { ...SIDES.R, free: false } },
+// through the water, first of five. His back's straighter than indoors
+        ...inWater("zaidy", { ...B0, spine: [0.05, 0, 0], chest: [0.05, 0, 0], head: [-0.09, 0, 0] }, [0.232, 0.862, 0.052], { h: [-0.276, 0.822, 0.066], e: [-0.7, 0, -1], f: [0.10, -0.86, 0.50], p: [0.94, 0, -0.10], g: 0.62, ix: 0.58, th: 0.5, free: true }),
         knock: { ...B0, hips: [0, -0.004, 0.012], spine: [0.07, 0, 0], L: { ...SIDES.L, free: false }, R: { h: [-0.135, 1.165, 0.335], e: [-1, -0.9, -0.2], f: [0.10, 0.45, 0.88], p: [0.25, -0.85, 0.42], g: 0.92, ix: 0.86, th: 0.8 }, live(S, t) { const q = (t - 0.35) / 0.46, k = q > 0 && q < 3 ? Math.pow(Math.max(0, sin((q % 1) * Math.PI)), 3) : 0, w = ease((t - 2.1) / 0.8); S.R.h[2] += 0.050 * k - 0.075 * w; S.R.h[1] -= 0.075 * w; S.R.g = 0.92 - 0.42 * w; S.R.ix = 0.86 - 0.46 * w; } },
-        waits: { ...B0, head: [-0.17, 0, 0], L: { h: [0.092, 0.908, 0.232], e: [1, -0.2, -0.6], f: [-0.88, -0.12, 0.22], p: [0, -0.22, -0.97], g: 0.42, th: 0.3 }, R: { h: [-0.082, 0.892, 0.196], e: [-1, -0.2, -0.6], f: [0.92, -0.06, 0.20], p: [0, -0.10, -0.99], g: 0.55, th: 0.5 } },
+        waits: { ...B0, head: [-0.17, 0, 0], L: { h: [0.092, 0.908, 0.252], e: [1, -0.2, -0.6], f: [-0.88, -0.12, 0.22], p: [0, -0.22, -0.97], g: 0.42, th: 0.3 }, R: { h: [-0.082, 0.892, 0.222], e: [-1, -0.2, -0.6], f: [0.92, -0.06, 0.20], p: [0, -0.10, -0.99], g: 0.55, th: 0.5 } },
         cup: { ...B0, ...both((s, g) => ({ h: [g * 0.082, 1.060, 0.235], e: [g, -0.8, -0.4], f: [-0.40 * g, 0.42, 0.72], p: [-0.90 * g, 0, -0.42], g: 0.42, ix: 0.40, th: 0.55 })), live(S, t) { const q = t % 6.5, k = ease((q - 2.4) / 0.9) * (1 - ease((q - 4.4) / 0.9)); for (const s of "LR") { S[s].h[1] += 0.135 * k; S[s].h[2] -= 0.030 * k; } S.head[0] += 0.10 * k; } },
     },
 };
 const GLASS = () => { const g = new THREE.Group(), v = (x, y) => new THREE.Vector2(x, y), a = new THREE.Mesh(new THREE.LatheGeometry([v(0, 0.004), v(0.028, 0.004), v(0.030, 0), v(0.033, 0.045), v(0.036, 0.088), v(0.034, 0.088), v(0.031, 0.045), v(0.028, 0.008)], 18), new THREE.MeshStandardMaterial({ color: "#dfeaf0", roughness: 0.12, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })), b = new THREE.Mesh(new THREE.CylinderGeometry(0.0325, 0.0290, 0.062, 18), new THREE.MeshStandardMaterial({ color: "#a8551c", roughness: 0.2, emissive: "#5a2408", emissiveIntensity: 0.35 })); b.position.y = 0.038; g.add(b, a); g.name = "TeaGlass"; return g; };
 class Zaidy extends Folk {
+    /** (the lock over his forehead: last in the list, and left out where shadows are drawn. So near his skin its shadow was a row of teeth) */
+    wear(o) { const P = this.info.parts; if (Object.keys(P).pop() !== "lock") { const q = P.lock; delete P.lock; P.lock = q; } super.wear(o); const m = this.bodyMesh, n = m.geometry.index.count - P.lock[1]; m.onBeforeShadow = () => m.geometry.setDrawRange(0, n); m.onAfterShadow = () => m.geometry.setDrawRange(0, Infinity); return this; }
     /** how high the seat is, in metres */
     seat(h = SEAT) { this.sh = h - SEAT; return this; }
     bend(S) { const d = this.sh; if (!d || !this.sitting) return; S.hips[1] += d; for (const s of "LR") S[s].h[1] += d; }

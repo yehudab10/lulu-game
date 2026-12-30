@@ -16,8 +16,8 @@ def visage(m, hc, r, skin, my=-.105, nose=(.022, .020, .026), nz=None, jaw=None,
             ee=dict(w=w * 1.35, c=.005, u=.004, l=.012, p=.4), press=dict(w=w * .95, c=-.002, tu=.0018, tl=.0024), smirk=dict(w=w * 1.12, c=.007, sk=.009))
     if lines: F.line([(.034, -.050), (.060, -.074), (.066, -.104)], .0026, .45, mv={"smile": ((.010, .006), 1.4), "laugh": ((.012, .006), 1.6)})
     return F
-def neck(m, j, skin, r=.056):
-    y0, y1 = j["neck"][1] - .02, j["head"][1] + .09; w = lambda p: (lambda k, q: {"chest": 1 - q, "neck": q * (1 - k), "head": q * k})(float(S(j["head"][1] - .02, j["head"][1] + .05, p[1])), float(S(y0, y0 + .05, p[1]))); V, T = tube([(0, y0, -.004), (0, (y0 + y1) / 2, .0), (0, y1, .008)], [r * 1.12, r, r * 1.15], 8, caps=(False, False)); m.add(V, T, C(skin) * [.94, .90, .87], w, "all", kind=SKINNY)
+def neck(m, j, skin, r=.056, s=None):
+    y0, y1 = j["neck"][1] - .02, j["head"][1] + .09; w = lambda p: (lambda k, q: {"chest": 1 - q, "neck": q * (1 - k), "head": q * k})(float(S(j["head"][1] - .02, j["head"][1] + .05, p[1])), float(S(y0, y0 + .05, p[1]))); V, T = tube([(0, y0, -.004), (0, (y0 + y1) / 2, .0), (0, y1, .008)], [r * 1.12, r, r * 1.15], 8, caps=(False, False)); m.add(V, T, C(skin) * [.94, .90, .87], w, "all", kind=SKINNY, s=s)
 def ears(m, hc, skin, x, k=1., y=-.022):
     for g in (1, -1): V, T = ball(hc + [g * x, y, .0], (.014 * k, .036 * k, .026 * k), 6, 4); m.add(V, T, C(skin) * [1, .87, .83], {"head": 1.}, "all", kind=SKINNY)
 def shape(m, j, R, col, kind=PLAIN, part="all", n=16, folds=(6, .4), hem=True, w=None, gap=0., s=ang, dark=.38):
