@@ -6,12 +6,12 @@
 //             The same with where she leans (C.lean(p, t)): pull her about, and it goes through the room like through water.
 export const THINGS = ["napkin", "fork", "roll", "spoon", "shoe"];
 /** one thing after the other, and then it's back on the table. In her hands (HAND) or on her */
-export const USES = { napkin: ["head", "mask"], fork: ["ear", "comb", "baton"], roll: ["phone", "toss"], spoon: ["nose", "ding"], shoe: ["wave", "talk"] };
-const HAND = { comb: 1, baton: 1, phone: 1, toss: 1, ding: 1, wave: 1, talk: 1 };
+export const USES = { napkin: ["head", "mask"], fork: ["ear", "comb", "baton"], roll: ["phone", "toss"], spoon: ["nose", "ding"], shoe: ["listens", "hat"] };
+const HAND = { comb: 1, baton: 1, phone: 1, toss: 1, ding: 1, listens: 1, hat: 1 };
 /** two at once: something new */
 export const PAIRS = { "fork+roll": "dance", "fork+spoon": "clink", "fork+shoe": "violin", "roll+spoon": "egg", "roll+shoe": "calls", "shoe+spoon": "cobbler" };
 /** THE NUMBERS, in seconds. cross: how long it takes to the far wall. That's the joke. */
-export const N = { cross: 2.0, lady: 0.95, gent: 1.75, rest: 2.5, first: 3.0, late: 1.1, alone: 1.9, heads: 3.4, empty: 4.2, by: 9, bait: 58, baited: 8, all: 172 };
+export const N = { cross: 2.0, lady: 0.95, gent: 1.75, rest: 2.5, first: 3.0, late: 1.1, alone: 1.9, heads: 3.4, empty: 6, by: 9, bait: 58, baited: 8, waves: 3, knows: 20, stale: 20, long: 150, all: 172 };
 const REST = { nap: 0, ear: false, nose: false, does: "", at: "sit" }, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), HZ = 60, LONG = 1024;
 /** What she does by herself when nobody does anything */
 const SELF = ["nose", "nose", "napkin", "spoon", "chair", "chair", "roll", "roll", "shoe", "fork"];
@@ -19,13 +19,13 @@ const SELF = ["nose", "nose", "napkin", "spoon", "chair", "chair", "roll", "roll
 export class Copy {
     constructor({ seed = 7, cross = N.cross } = {}) {
         let s = seed * 48271 % 2147483647 || 1; this.rnd = () => (s = s * 16807 % 2147483647) / 2147483647; this.cross = cross; this.t = 0; this.now = REST; this.log = [{ t: -99, look: REST, how: "wave" }]; this.happened = []; this.hands = []; this.idle = 0; this.phase = "play"; this.pt = 0; this.tried = new Set(); this.self = 0; this.n = 0; this.beats = []; this.pace = 0.5; this.gusts = []; this.X = new Float32Array(LONG); this.Y = new Float32Array(LONG); this.wrote = 0;
-        this.x = this.y = this.vx = this.vy = 0; this.pull = null; this.stuck = null; this.unders = 0; this.gone = ""; this.copied = ""; this.one = 0; this.done = false; this.sways = 0; this.met = false;
+        this.x = this.y = this.vx = this.vy = 0; this.pull = null; this.stuck = null; this.unders = 0; this.gone = ""; this.copied = ""; this.one = 0; this.done = false; this.sways = 0; this.met = false; this.waves = []; this.fresh = 0; this.kinds = 0;
     }
     says(is, o = {}) { this.happened.push({ is, t: this.t, ...o }); }
     phase_(p) { this.phase = p; this.pt = 0; this.says("phase", { phase: p }); }
     /** she does this now, and from here it goes through the room. how: "wave" | "first" | "up" (slowly, from under the tables) | "back" (from the far wall to her) */
     look(change, how = "wave", secs = 0) {
-        const was = this.now, l = { ...was, ...change }; if (how === "wave" && !this.n) how = "first"; this.n++; this.log.push({ t: this.t, look: l, how }); if (this.log.length > 60) this.log.splice(1, 1); this.now = l; this.one = secs; this.at1 = this.t; this.says("look", { look: l, was, how }); return l;
+        const was = this.now, l = { ...was, ...change }; if (how === "wave" && !this.n) how = "first"; this.n++; this.log.push({ t: this.t, look: l, how }); if (this.log.length > 60) this.log.splice(1, 1); this.now = l; this.one = secs; this.at1 = this.t; if (how === "wave" || how === "first") { const W = this.waves, a = this.t + this.after({ how }, { d: 1, j: 1 }); if (!W.length || a - W[W.length - 1] >= this.cross) W.push(a); } this.says("look", { look: l, was, how }); return l;
     }
     // ── what somebody else sees ──
     after(e, p) { const W = this.cross, late = p.late ? N.late : 0; if (p.d <= 0) return 0; return e.how === "first" ? (p.first || N.rest + N.first * p.d + p.j * 0.4) + late : e.how === "up" ? (e.quick ? 0.4 + 1.5 * p.r : N.alone + N.heads * (0.25 * p.d + 0.75 * p.r)) + late : e.how === "back" ? W * (1 - p.d) + p.j * 0.1 : W * p.d + p.j * 0.16 + late; }
@@ -66,7 +66,9 @@ export class Copy {
     let() { this.pull = null; this.stuck = 0; }
 
     // ── under the table, and what follows ──
-    under() { if (this.n < 4 && !this.unders) { this.look({ at: "under", does: "" }); this.hands = []; this.dive = this.t; this.dips = true; return; } /* (nobody knows yet that everybody copies her: only a dip) */ this.unders++; this.gone = ""; this.tried.add("under"); this.look(this.empties({ at: "under" })); this.dive = this.t; if (this.unders === 1) this.phase_("down"); }
+    /** she has seen it happen: so many waves, one she could tell from the other, have got to the far wall, or enough time has gone by */
+    get knows() { return this.t > N.knows || this.waves.filter(a => a <= this.t).length >= N.waves; }
+    under() { if (!this.unders && !this.knows) { this.tried.add("lift"); this.look({ does: "lift", at: "sit" }, "wave", 1.6); return; } /* (nobody knows yet that everybody copies her: she lifts the cloth, everybody lifts theirs, and it falls back) */ this.unders++; this.gone = ""; this.tried.add("under"); this.look(this.empties({ at: "under" })); this.dive = this.t; if (this.unders === 1) this.phase_("down"); }
     /** …after the first time: down and straight up again is one dip that runs through the room; whoever stays down has an empty room again */
     surfaces() { this.idle = 0; if (this.t - this.dive < this.cross + 0.6) return void this.look({ at: "sit" }); this.look({ at: "sit" }, "up"); this.log[this.log.length - 1].quick = true; this.says("up", { first: false }); }
     comesUp() { this.look({ at: "stand" }, "up"); this.says("up", { first: true }); this.phase_("alone"); }
@@ -78,17 +80,17 @@ export class Copy {
         if (this.one && t - this.at1 > this.one) { this.one = 0; if (this.plays) this.look({ does: this.does() }); }
         if (this.back && t > this.back) { this.back = 0; if (this.plays) { this.gusts.push(t); if (this.gusts.length > 4) this.gusts.shift(); this.says("gust"); if (this.now.nap) { const l = { ...this.now, nap: 0 }; this.log.push({ t, look: l, how: "back" }); this.now = l; } } }
         if (this.now.does === "baton" && t > this.beatAt && this.plays) this.strike(true);
-        if (this.plays && this.now.at === "under") { if (this.dips ? t - this.dive > 0.7 : this.idle > 4.5) { this.dips = false; this.surfaces(); } }
+        if (this.plays && this.now.at === "under") { if (this.idle > 4.5) this.surfaces(); }
         else if (this.plays) {
             if (P === "play" && !this.unders && this.now.at === "sit" && !this.one && (t > N.bait || this.tried.size > 11 && t > 40)) { const id = this.gone = this.use("roll") ? "spoon" : "roll"; this.hands = this.hands.filter(q => q[0] !== id); this.look({ does: this.does(), ...(id === "spoon" ? { nose: false } : {}) }); this.says("falls", { id }); this.phase_("bait"); }
             else if (P === "bait" && this.pt > N.baited && (this.idle > 0.6 || this.pt > N.baited + 6)) this.under();
-            else if (this.met) { if (this.idle > 7 || t > N.all || this.pt > 45 && this.idle > 2.5) { this.look(this.empties({ does: "yawn", at: "sit" }), "wave", 3.2); this.phase_("yawn"); } }
+            else if (this.met) { if (this.idle > 7 || t > N.all || t > N.long && t - this.fresh > N.stale || this.pt > 45 && this.idle > 2.5) { this.look(this.empties({ does: "yawn", at: "sit" }), "wave", 3.2); this.phase_("yawn"); } }
             else if (P === "play" && this.idle > 5.0) this.bySelf();
         } else if (P === "down") { if (this.pt > this.cross + N.late + 0.35) this.phase_("empty"); } else if (P === "empty") { if (this.pt > N.by) this.comesUp(); }
         else if (P === "alone") { if (this.pt > N.alone) this.phase_("heads"); } else if (P === "heads") { if (this.pt > N.heads + N.late + 0.5) this.phase_("gent"); }
         else if (P === "gent") { if (this.pt > 6.5 || this.asks && this.pt > 0.8) this.looksAt(); } else if (P === "stare") { if (this.pt > this.cross + 1.3) this.phase_("gives"); } else if (P === "gives") { if (this.pt > 5.2) { this.met = true; this.idle = 0; this.phase_("play"); this.look({ does: "dessert", at: "sit" }, "wave", 3.4); } }
         else if (P === "yawn") { if (this.pt > 3.0 && !this.up2) { this.up2 = true; this.one = 0; this.look({ does: "", nap: 0, at: "rise" }); this.phase_("leaves"); } } else if (P === "leaves" && this.pt > 6.5 && !this.done) { this.done = true; this.says("done"); }
-        const w = this.now; this.copied = w.does || (w.nose ? "nose" : w.ear ? "ear" : w.nap ? "napkin" : this.copied);
+        if (this.tried.size !== this.kinds) { this.kinds = this.tried.size; this.fresh = t; } const w = this.now; this.copied = w.does || (w.nose ? "nose" : w.ear ? "ear" : w.nap ? "napkin" : this.copied);
     }
     bySelf() { const id = SELF[this.self++ % SELF.length]; this.idle = 0; this.sways = 0; if (id === "nose") return this.nose(); if (id === "chair") { this.climbs(); if (this.now.at === "chair") this.sways = this.t; return; } this.thing(id); }
 }
