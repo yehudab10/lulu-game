@@ -1,0 +1,2 @@
+// Story Mode, chapter 4, the closet: a thumb, upright; one tug missed (came back). What's checked: five/closet.js.
+module.exports = { name: "fivecloset2", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, hasTouch: true, viewport: { width: 390, height: 844 }, run: t => require("./five/closet.js")(t, "thumb") };
