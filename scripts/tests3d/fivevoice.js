@@ -2,9 +2,9 @@
 const fs = require("fs"), path = require("path"), ROOT = path.resolve(__dirname, "../.."), DIR = path.join(ROOT, "3d/assets/fivemin/voice");
 const AGAIN = "make them: python 3d/docs/story/sound/make/five-voice.py make (its README)";
 // (which chapters are spoken by now; what is said in each stands under its headings in lines.js, "// 2.4 two doors")
-const DONE = [1, 2, 3, 4], ids = n => { let sec = ""; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d)\.\d+/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) sec = h[1]; if (i && sec === String(n)) out.push(i[1]); } return out; };
-// (written and spoken, but no scene says it yet: 3.2, with Mirel along)
-const UNSAID = ["crooked"];
+const DONE = [1, 2, 3, 4, 5], ids = n => { let sec = ""; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d)\.\d+/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) sec = h[1]; if (i && sec === String(n)) out.push(i[1]); } return out; };
+// (written and spoken, but no scene says it yet: 3.2, with Mirel along; 5.1 to 5.4 while they are being built, trail.js)
+const UNSAID = ["crooked", "kickit", "kicklower"];
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
 // (fast: "real": the voices play in real time, so the game has to as well, as it does for a player)
@@ -15,7 +15,7 @@ module.exports = {
     // ── the list and the files ──
     const all = await p.evaluate(async ({ done, ids, windows }) => {
       const D = "/3d/js/features/fivemin/", { VOICES } = await import(D + "voices.js"), K = await import(D + "spoken.js"), CH = await (async () => { await import(D + "index.js"); const o = []; for (const n of done) o.push((await import(`${D}ch${n}.js`))["CH" + n]); return o; })(), one = new Set(CH.flatMap(c => c.beats).flatMap(K.linesOf)), L = K.spoken();
-      const src = (await Promise.all(["night", "dish", "garage", "stage", "tower", "day", "townout", "eighth", "kitchen", "puddle", "oldstreet", "drying", "doors", "second", "parking", "bench", "drive", "run", "ringhall", "ringstreet", "late", "back", "uptown", "strings", "windows", "closet", "thirtyeight", "resting", "earring", "couch"].map(n => fetch(D + n + ".js").then(r => r.text())))).join("\n"), called = [...src.matchAll(/talk\.(?:say|aside)\("([a-z0-9]+)"/g)].map(m => m[1]);
+      const src = (await Promise.all(["night", "dish", "garage", "stage", "tower", "day", "townout", "eighth", "kitchen", "puddle", "oldstreet", "drying", "doors", "second", "parking", "bench", "drive", "run", "ringhall", "ringstreet", "late", "back", "uptown", "strings", "windows", "closet", "thirtyeight", "resting", "earring", "couch", "write", "above", "hold", "them"].map(n => fetch(D + n + ".js").then(r => r.text())))).join("\n"), called = [...src.matchAll(/talk\.(?:say|aside)\("([a-z0-9]+)"/g)].map(m => m[1]);
       return { voices: VOICES, none: L.filter(l => (one.has(l.id) || ids.includes(l.id)) && !VOICES[l.key] && !windows.includes(l.id)).map(l => l.key), nowhere: ids.filter(id => !one.has(id) && L.some(l => l.id === id)), old: L.filter(l => VOICES[l.key] && VOICES[l.key][0] !== K.mark(l.text)).map(l => l.key), later: L.filter(l => !one.has(l.id) && !VOICES[l.key]).length, lost: called.filter(id => !one.has(id)), gone: Object.keys(VOICES).filter(k => !L.some(l => l.key === k)) };
     }, { done: DONE, ids: DONE.flatMap(ids).filter(id => !UNSAID.includes(id)), windows: WINDOWS });
     t.check("no line without a voice, as far as it's recorded (chapters " + DONE.join(", ") + ")", !all.none.length, `${all.none.join(" ")} · ${AGAIN}`); t.check("no voice says old words", !all.old.length, `${all.old.join(" ")} · ${AGAIN}`); if (all.later) console.log(`    (${all.later} lines of later chapters have no voice yet)`);
