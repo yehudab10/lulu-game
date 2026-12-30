@@ -1,103 +1,127 @@
 {
-"machines": 3,
-"seeds": 8,
-"batch": 3,
+"machines": 1,
+"seeds": 10,
+"batch": 4,
 "jobs": [
 {
-"name": "brotherinlaw.11cny2j",
-"voice": "n6",
-"text": "I'm holding it for my brother-in-law. He's in Queens.",
-"line": "I'm holding it for my brother-in-law. He's in Queens.",
-"who": "man",
-"said": "I'm holding it for my brother-in-law. He's in Queens."
+"name": "itsaid38.1kpd3y",
+"voice": "p5",
+"text": "It said thirty-eight! I saw it from my window!",
+"line": "It said thirty-eight! I saw it from my window!",
+"who": "bunim",
+"said": "It said thirty-eight! I saw it from my window!"
 },
 {
-"name": "sunday.1ho7ek5",
-"voice": "n6",
-"text": "Sunday.",
-"line": "Sunday.",
-"who": "man",
-"said": "Sunday."
+"name": "ohnever.sodaru",
+"voice": "p5",
+"text": "Oh. Never mind.",
+"line": "Oh. …Never mind.",
+"who": "bunim",
+"said": "Oh. …Never mind."
 },
 {
-"name": "takingit.ij64kp",
-"voice": "n6",
-"text": "You're going? I'm taking it! I'm TAKING it!",
-"line": "You're going? I'm taking it! I'm TAKING it!",
-"who": "man",
-"said": "You're going? I'm taking it! I'm taking it!"
+"name": "sitwobbles.1tfchdy",
+"voice": "p5",
+"text": "Sit, sit. That one wobbles.",
+"line": "Sit, sit. That one wobbles.",
+"who": "bunim",
+"said": "Sit, sit. That one wobbles."
 },
 {
-"name": "withcar.5qw2ar",
-"voice": "g6",
-"text": "You! You have a car? Come, come, come!",
-"line": "You! You have a car? Come, come, come!",
-"who": "getz",
-"said": "You! You have a car? Come, come, come!"
+"name": "hatstore.1atsdbv",
+"voice": "p5",
+"text": "I had a hat store. Across the street, there. Well, now it's a bank.",
+"line": "I had a hat store. Across the street, there. Well, now it's a bank.",
+"who": "bunim",
+"said": "I had a hat store. Across the street, there. Well, now it's a bank."
 },
 {
-"name": "thedoor.5364r4",
-"voice": "g6",
-"text": "The door! It opens! I fixed it, and it opens!",
-"line": "The door! It opens! I fixed it, and it opens!",
-"who": "getz",
-"said": "The door! It opens! I fixed it, and it opens!"
+"name": "couldsee.154gtrv",
+"voice": "p5",
+"text": "From the register I could see the number. Now I see it from the bed.",
+"line": "From the register I could see the number. Now I see it from the bed.",
+"who": "bunim",
+"said": "From the register I could see the number. Now I see it from the bed."
 },
 {
-"name": "whatelse.mcam8h",
-"voice": "g6",
-"text": "What else should it be? It's a sweet table!",
-"line": "What else should it be? It's a sweet table!",
-"who": "getz",
-"said": "What else should it be? It's a sweet table!"
+"name": "in1971.10kjbir",
+"voice": "p5",
+"text": "Once. In 1971. A whole minute.",
+"line": "Once. In 1971. A whole minute.",
+"who": "bunim",
+"said": "Once. In 1971. A whole minute."
 },
 {
-"name": "fourhundred.1o6we39",
-"voice": "g6",
-"text": "I have a wedding. I have four hundred people sitting there.",
-"line": "I have a wedding. I have four hundred people sitting there.",
-"who": "getz",
-"said": "I have a wedding. I have four hundred people sitting there."
+"name": "tiedmyshoe.fgkogf",
+"voice": "p5",
+"text": "I tied my shoe.",
+"line": "I tied my shoe.",
+"who": "bunim",
+"said": "I tied my shoe."
 },
 {
-"name": "ballroomonm.1urjtg5",
-"voice": "g6",
-"text": "The Ballroom, on M, can you how long is it from here?",
-"line": "The Ballroom, on M, can you… how long is it from here?",
-"who": "getz",
-"said": "The Ballroom, on M, can you… how long is it from here?"
+"name": "aboutaletter.16vhglv",
+"voice": "p5",
+"text": "I came in about a letter. I still have it.",
+"line": "I came in about a letter. I still have it.",
+"who": "bunim",
+"said": "I came in about a letter. I still have it."
 },
 {
-"name": "taketimer.k78sey",
-"voice": "g6",
-"text": "Five. Here, take the timer. Take the accordion.",
-"line": "Five. Here, take the timer. Take the accordion.",
-"who": "getz",
-"said": "Five. Here, take the timer. Take the accordion."
+"name": "hermother.mciwel",
+"voice": "p5",
+"text": "Her mother writes, 'Isn't she with you, by the water?' So I knew.",
+"line": "Her mother writes, 'Isn't she with you, by the water?' So I knew.",
+"who": "bunim",
+"said": "Her mother writes, \"Isn't she with you, by the water?\" So I knew."
 },
 {
-"name": "coathere.xeddnf",
-"voice": "g6",
-"text": "There's a coat here.",
-"line": "There's a coat here.",
-"who": "getz",
-"said": "There's a coat here."
+"name": "whichone.10khd6r",
+"voice": "p5",
+"text": "Nobody ever asks me which one.",
+"line": "Nobody ever asks me which one.",
+"who": "bunim",
+"said": "Nobody ever asks me which one."
 },
 {
-"name": "parkwaydown.wgcpg",
-"voice": "g6",
-"text": "Go down the Parkway. Coney Island Avenue is all holes.",
-"line": "Go down the Parkway. Coney Island Avenue is all holes.",
-"who": "getz",
-"said": "Go down the Parkway. Coney Island Avenue is all holes."
+"name": "awalk.18jvrpb",
+"voice": "p5",
+"text": "I asked her to go for a walk. She said, 'Maybe. Ask me Thursday.'",
+"line": "I asked her to go for a walk. She said, 'Maybe. Ask me Thursday.'",
+"who": "bunim",
+"said": "I asked her to go for a walk. She said, \"Maybe. Ask me Thursday.\""
 },
 {
-"name": "taketake.ezsmed",
-"voice": "g6",
-"text": "Take, take. Nobody comes.",
-"line": "Take, take. Nobody comes.",
-"who": "getz",
-"said": "Take, take. Nobody comes."
+"name": "fromabottle.1shb8co",
+"voice": "p5",
+"text": "From a bottle.",
+"line": "From a bottle.",
+"who": "bunim",
+"said": "From a bottle."
+},
+{
+"name": "whatday.tdedqx",
+"voice": "p5",
+"text": "What's today?",
+"line": "What's today?",
+"who": "bunim",
+"said": "What's today?"
+},
+{
+"name": "shesaidthursday.1mpf2am",
+"voice": "p5",
+"text": "She said Thursday.",
+"line": "She said Thursday.",
+"who": "bunim",
+"said": "She said Thursday."
+},
+{
+"name": "sotomorrow.gc5ib9",
+"voice": "p5",
+"text": "Tomorrow, then. I'll put on the good shoes.",
+"line": "Tomorrow, then. I'll put on the good shoes.",
+"who": "bunim",
+"said": "Tomorrow, then. I'll put on the good shoes."
 }
 ],
 "castmachines": 0,

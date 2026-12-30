@@ -27,7 +27,7 @@ def rec(): return json.load(open(REC)) if os.path.exists(REC) else {}
 def said(l):
     t=LINE.get(l['key'],{}).get('said') or l['text']
     for a,b in SPELL.items(): t=re.sub(r'\b'+a+r'\b',b,t)
-    if 'said' not in LINE.get(l['key'],{}): t=re.sub(r"\b[A-Z]{2,}\b",lambda m:m[0].lower(),t); t=t[0].upper()+t[1:]; t=re.sub(r'^…\s*','',t); t=re.sub("'([^']+)'",r'"\1"',t) if ", '" in t else t
+    if 'said' not in LINE.get(l['key'],{}): t=re.sub(r"\b[A-Z]{2,}\b",lambda m:m[0].lower(),t); t=t[0].upper()+t[1:]; t=re.sub(r'^…\s*','',t); t=re.sub(r"(?<!\w)'(.+?)'(?!\w)",r'"\1"',t) if ", '" in t else t
     return t[0].upper()+t[1:]
 def where(l):
     w=LINE.get(l['key'],{}).get('where')
