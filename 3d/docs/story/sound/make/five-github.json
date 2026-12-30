@@ -1,31 +1,103 @@
 {
 "machines": 1,
-"seeds": 10,
+"seeds": 8,
 "batch": 4,
 "jobs": [
 {
-"name": "thedoor.1x0jj98",
-"voice": "g6",
-"text": "That door! I fixed it this morning!",
-"line": "That door! I fixed it this morning!",
-"who": "getz",
-"said": "That door! I fixed it this morning!"
+"name": "holdit.tb2dj",
+"voice": "f5",
+"text": "Hold it! HOLD it. Good.",
+"line": "Hold it! HOLD it. …Good.",
+"who": "fraidy",
+"said": "Hold it. Hold it! Good."
 },
 {
-"name": "leftbench.zfp6ni",
-"voice": "y5",
-"text": "I left the bench.",
-"line": "I left the bench.",
-"who": "bubby",
-"said": "I left the bench."
+"name": "holdit.tb2dj+1",
+"voice": "f5",
+"text": "Hold it! HOLD it. Good.",
+"line": "Hold it! HOLD it. …Good.",
+"who": "fraidy",
+"said": "Hold it! HOLD it!! ... Good."
 },
 {
-"name": "usedtothink.ar9avx",
-"voice": "m5a",
-"text": "I used to think, how does a person just leave?",
-"line": "I used to think, how does a person just leave?",
-"who": "mirel",
-"said": "I used to think, how does a person just leave?"
+"name": "thetrucks.la7ix",
+"voice": "f5",
+"text": "The trucks. The trucks couldn't turn around there.",
+"line": "The trucks. The trucks couldn't turn around there.",
+"who": "fraidy",
+"said": "The trucks... the trucks couldn't turn around there."
+},
+{
+"name": "thetrucks.la7ix+1",
+"voice": "f5",
+"text": "The trucks. The trucks couldn't turn around there.",
+"line": "The trucks. The trucks couldn't turn around there.",
+"who": "fraidy",
+"said": "The trucks. The trucks couldn't turn around there!"
+},
+{
+"name": "luluno.127xkt8",
+"voice": "f5",
+"text": "LULU!",
+"line": "LULU!",
+"who": "fraidy",
+"said": "LULU!!"
+},
+{
+"name": "luluno.127xkt8+1",
+"voice": "f5",
+"text": "LULU!",
+"line": "LULU!",
+"who": "fraidy",
+"said": "Lulu!!"
+},
+{
+"name": "howlook.uf6o9w",
+"voice": "f5",
+"text": "How does she look?",
+"line": "How does she look?",
+"who": "fraidy",
+"said": "How does she look?"
+},
+{
+"name": "howlook.uf6o9w+1",
+"voice": "f5",
+"text": "How does she look?",
+"line": "How does she look?",
+"who": "fraidy",
+"said": "How does she... look?"
+},
+{
+"name": "eggsonions.cxmqjw",
+"voice": "l5b",
+"text": "Eggs. Onions. Mirel.",
+"line": "Eggs. Onions. Mirel.",
+"who": "lulu",
+"said": "Eggs. Onions. Meeril."
+},
+{
+"name": "eggsonions.cxmqjw+1",
+"voice": "l5b",
+"text": "Eggs. Onions. Mirel.",
+"line": "Eggs. Onions. Mirel.",
+"who": "lulu",
+"said": "Eggz, onions, Mearil."
+},
+{
+"name": "zaidygoing.1q08cd4",
+"voice": "b5c",
+"text": "Your Zaidy was going.",
+"line": "Your Zaidy was going.",
+"who": "bubbe",
+"said": "Your Zaydee was going."
+},
+{
+"name": "zaidygoing.1q08cd4+1",
+"voice": "b5c",
+"text": "Your Zaidy was going.",
+"line": "Your Zaidy was going.",
+"who": "bubbe",
+"said": "Your Zaidy was going!"
 }
 ],
 "castmachines": 0,

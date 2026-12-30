@@ -296,12 +296,6 @@
     "I left..."
    ]
   },
-  "noway": {
-   "try": [
-    "No way.",
-    "No way..."
-   ]
-  },
   "nothingforgot": {
    "try": [
     "Nothing.",
@@ -486,6 +480,42 @@
   },
   "whatelse": {
    "pick": "~8"
+  },
+  "eggsonions": {
+   "try": [
+    "Eggs. Onions. Meeril.",
+    "Eggz, onions, Mearil."
+   ]
+  },
+  "howlook": {
+   "try": [
+    "How does she look?",
+    "How does she... look?"
+   ]
+  },
+  "luluno": {
+   "try": [
+    "LULU!!",
+    "Lulu!!"
+   ]
+  },
+  "holdit": {
+   "try": [
+    "Hold it. Hold it! Good.",
+    "Hold it! HOLD it!! ... Good."
+   ]
+  },
+  "thetrucks": {
+   "try": [
+    "The trucks... the trucks couldn't turn around there.",
+    "The trucks. The trucks couldn't turn around there!"
+   ]
+  },
+  "zaidygoing": {
+   "try": [
+    "Your Zaydee was going.",
+    "Your Zaidy was going!"
+   ]
   }
  }
 }
