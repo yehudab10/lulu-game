@@ -15,6 +15,7 @@ import { fade } from "./stage.js";
 import * as thumbs from "./thumbs.js";
 import { cue, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
+import { kugelNote } from "./people.js";
 import { faces } from "./guard.js";
 import * as P from "./props.js";
 import { pick } from "./purse.js";
@@ -36,7 +37,7 @@ export const need = () => (fetchHome(), Promise.all([ensureModels(["bubbeHouse",
 /** The dish itself: glass, empty; or full, under foil, with a strip of tape on it. */
 export function theDish(set, full) {
     const g = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: "#dbe9ee", roughness: 0.12, transparent: true, opacity: full ? 0.9 : 0.72 }); for (const [w, h, d, x, y, z] of [[0.4, 0.02, 0.27, 0, 0, 0], [0.4, 0.08, 0.015, 0, 0.04, 0.13], [0.4, 0.08, 0.015, 0, 0.04, -0.13], [0.015, 0.08, 0.27, 0.2, 0.04, 0], [0.015, 0.08, 0.27, -0.2, 0.04, 0], [0.05, 0.02, 0.12, 0.22, 0.075, 0], [0.05, 0.02, 0.12, -0.22, 0.075, 0]]) g.add(P.box(w, h, d, glass, x, y, z));
-    if (full) { const f = new THREE.PlaneGeometry(0.42, 0.29, 9, 7).rotateX(-Math.PI / 2), p = f.attributes.position; for (let i = 0; i < p.count; i++) { const e = Math.max(Math.abs(p.getX(i)) / 0.21, Math.abs(p.getZ(i)) / 0.145); p.setY(i, e > 0.95 ? 0.07 : 0.098 + Math.sin(i * 7.3) * 0.004); } f.computeVertexNormals(); g.add(new THREE.Mesh(f, new THREE.MeshStandardMaterial({ color: "#dfe4e8", metalness: 0.55, roughness: 0.34, flatShading: true }))); const t = pic(256, 112, (x, w, h) => { x.fillStyle = "#f1e6c4"; x.fillRect(0, 0, w, h); x.fillStyle = "#1f3f8a"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 50px 'Bradley Hand','Segoe Print','Comic Sans MS',Fredoka,cursive"; x.fillText("KUGEL", w / 2, h * 0.32); x.font = "600 32px 'Bradley Hand','Segoe Print','Comic Sans MS',Fredoka,cursive"; x.fillText("since 1962", w / 2, h * 0.75); }), l = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.074), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); l.rotation.set(-Math.PI / 2, 0, 0.09); l.position.set(0, 0.107, 0.02); set.own(t); g.add(l); }
+    if (full) { const f = new THREE.PlaneGeometry(0.42, 0.29, 9, 7).rotateX(-Math.PI / 2), p = f.attributes.position; for (let i = 0; i < p.count; i++) { const e = Math.max(Math.abs(p.getX(i)) / 0.21, Math.abs(p.getZ(i)) / 0.145); p.setY(i, e > 0.95 ? 0.07 : 0.098 + Math.sin(i * 7.3) * 0.004); } f.computeVertexNormals(); g.add(new THREE.Mesh(f, new THREE.MeshStandardMaterial({ color: "#dfe4e8", metalness: 0.55, roughness: 0.34, flatShading: true }))); const l = kugelNote(0.17, 0.0704); l.rotation.set(-Math.PI / 2, 0, 0.09); l.position.set(0, 0.107, 0.02); set.own(l.material.map); g.add(l); }
     g.traverse(o => { if (o.isMesh) set.own(o.geometry, o.material); }); set.scene.add(g); return g;
 }
 

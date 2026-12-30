@@ -16,7 +16,6 @@ import * as thumbs from "./thumbs.js";
 import { cue, promptAt, moveSign } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
-import { pic } from "./block.js";
 import { makeBubbes, B } from "./bubbes.js";
 import { ready, earring as gold, intoCoat } from "./people.js";
 import { faces, stay } from "./guard.js";
@@ -27,10 +26,11 @@ const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, 
 const [CX, CZ] = B.chair, SEAT = 0.10, LU = [-1.67, 0.20], PIC = new V(-2.05, 1.52, 1.72), LOW = new V(-2.15, 0.75, 1.55);
 let N = null;
 export const earring = { get on() { return !!N; }, get st() { return N; } };
-export const need = () => { fetchHome("nightkitchen"); return Promise.all([F.luluReady(), F.bubbeReady(), ready("earring", "bubCoat")]); };
+export const need = () => { fetchHome("nightkitchen"); return Promise.all([F.luluReady(), F.bubbeReady(), ready("earring", "bubCoat"), backReady()]); };
 
-/** The number she took. Its back: a shopping list. */
-function list(set) { const map = set.own(pic(200, 260, (x, w, h) => { x.fillStyle = "#f3e6c4"; x.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { x.fillStyle = "rgba(120,86,40,.07)"; x.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 6, 2); } x.fillStyle = "#1f3f8a"; x.font = "600 44px 'Bradley Hand','Segoe Print','Comic Sans MS',Fredoka,cursive"; x.save(); x.rotate(-0.05); x.fillText("eggs,", 26, 78); x.fillText("onions,", 26, 138); x.font = "700 48px 'Bradley Hand','Segoe Print','Comic Sans MS',Fredoka,cursive"; x.fillText("MIREL!!", 18, 206); x.fillRect(20, 214, 158, 3); x.restore(); x.strokeStyle = "rgba(120,86,40,.35)"; x.beginPath(); x.moveTo(0, 130); x.lineTo(w, 126); x.stroke(); })), m = new THREE.Mesh(new THREE.PlaneGeometry(0.062, 0.081), new THREE.MeshStandardMaterial({ map, roughness: 0.95, side: THREE.DoubleSide })); set.own(m.geometry, m.material); return m; }
+/** The number she took. Its back: a shopping list, in the same hand as the label on the kugel (assets/fivemin/ticket37.jpg). */
+let back = null; const backReady = () => back || (back = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = new URL("../../../assets/fivemin/ticket37.jpg", import.meta.url).href; }));
+function list(set) { const c = document.createElement("canvas"); c.width = 320; c.height = 512; const x = c.getContext("2d"), map = set.own(new THREE.CanvasTexture(c)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; x.fillStyle = "#efe1bd"; x.fillRect(0, 0, 320, 512); backReady().then(i => { if (i) x.drawImage(i, 0, 0, 320, 512); else { x.fillStyle = "#23408f"; x.font = "700 56px Fredoka, cursive"; ["eggs,", "onions,", "MIREL!!"].forEach((t, k) => x.fillText(t, 40, 180 + k * 110)); } map.needsUpdate = true; }); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.0625, 0.100), new THREE.MeshStandardMaterial({ map, roughness: 0.95, side: THREE.DoubleSide })); set.own(m.geometry, m.material); return m; }
 /** nearear.js has how they sit, hold and stand; here: Bubbe's fist held out, and Lulu's hand on her chair, open in her lap or held out to Bubbe. */
 function poses(b, l) {
     const Q = b.def.poses, U = l.def.poses; if (!Q.offer) { const R = Q.lock.R, m = v => [-v[0], v[1], v[2]]; Q.lockL = { ...Q.lock, L: { ...R, h: m(R.h), e: m(R.e), f: m(R.f), p: m(R.p) }, R: Q.fist.R }; Q.offer = { ...Q.fist, stiff: true, chest: [0.06, -0.10, 0], R: { ...Q.fist.R, h: [-0.150, 0.800, 0.340], e: [-1, -0.5, -0.4], f: [0.10, 0.05, 1], p: [0.10, 0.98, 0], g: 0.80 } }; }
@@ -117,7 +117,7 @@ function tick(dt, Pr) {
     e.update(dt); if (N.coat) N.coat.update(dt); if (N.gl) { N.gl = Math.max(0, N.gl - dt / 0.6); e.glint = Math.sin(PI * Math.min(1, (1 - N.gl) * 1.4)); } if (N.coin) rolls(dt); paperIn(); S.update(dt); view(dt); N.ears.update({ t: N.t, hall: N.hall });
     if (N.near && !ctx.paused) promptAt(N.win && N.win.press != null && !N.win.done ? moveSign() : glyph("interact"), N.near === "screw" ? e.ring.getWorldPosition(_c) : N.near, N.set.camera, N.near === "screw" ? (tall() ? 190 : 120) : 34); else HUD.prompt("");
 }
-function paperIn() { const p = N.paper; if (!p.visible) return; N.L.obj.updateWorldMatrix(true, true); N.L.socket("fgR1").getWorldPosition(p.position); p.position.y += 0.048; p.lookAt(N.shot === "list" ? N.set.camera.position : eyes(N.B)); p.rotateZ(0.12); }
+function paperIn() { const p = N.paper; if (!p.visible) return; N.L.obj.updateWorldMatrix(true, true); N.L.socket("fgR1").getWorldPosition(p.position); p.position.y += 0.055; p.lookAt(N.shot === "list" ? N.set.camera.position : eyes(N.B)); p.rotateZ(0.12); }
 
 /** One of the seven. press: the fingers have it; a nudge, any (the last one: left), and it gives. */
 function nudging(dt, use, st) {
