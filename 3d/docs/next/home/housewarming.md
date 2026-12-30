@@ -165,7 +165,7 @@
 - `wasmyparty` LULU: "It was my party."
 - `nobodyeats` PEG: "Nobody eats at their own party. Sit. Make yourself at home."
 
-*A folding chair comes over people's heads, from hand to hand, and gets unfolded: clack. A very tall man with a hat on lifts it, takes the napkin out of her collar and hangs it over the back as if it were a coat. At a piano a woman with big earrings strikes a chord, a wrong one. Somebody passes a spoon along, somebody a glass. On Lulu's left sits a man with a pencil behind his ear and a feather duster in his cardigan pocket. He looks at the empty place in front of her. He counts the noodles on his plate and pushes it over.*
+*A folding chair comes over people's heads, from hand to hand, and gets unfolded: clack. A very tall man lifts his hat to her, takes the napkin out of her collar and hangs it over the back as if it were a coat. At a piano a woman with big earrings strikes a chord, a wrong one. Somebody passes a spoon along, somebody a glass. On Lulu's left sits a man with a pencil behind his ear and a feather duster in his cardigan pocket. He looks at the empty place in front of her. He counts the noodles on his plate and pushes it over.*
 
 - `takemine` GUS: "Take mine. I ate yesterday."
 - `onthevan` CONNIE: "We saw you from the terrace! On the VAN!"
@@ -180,7 +180,8 @@
 *On the wall hangs a calendar with a truck on it: DOYLE TOWING. The man sitting under it has his mouth full.*
 
 - `yourtrucks` LULU: "Those are YOUR trucks?"
-*He shakes his head and points his fork past her, at the lady with the cake.*
+
+*He shakes his head and points his fork past her, at the tiny lady in pearls who's got the ladle.*
 
 - `minelove` PEG: "Mine, love. It's on the side. There was a sign, so I get a list."
 - `yoursisdown` PEG: "Yours is downstairs. I took it off the list."
