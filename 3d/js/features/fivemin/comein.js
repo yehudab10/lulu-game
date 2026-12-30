@@ -1,6 +1,6 @@
 // features/fivemin/comein.js — 6.8 THE WALK, 6.9 THE DOOR, 6.10 THE LAST MINUTE (state "smCome"; chapter 6, docs/next/five/bigwater.md). By itself: storymode.html?storymode=1&try=door (&from=door|kerb: from there on).
 // A ROUGH VERSION: every word, every pause, simple pictures. All of its time is in this file.
-// The street of 1.2 and 5.2 (dish.js › makePlace), at four in the morning, with Bubbe's real rooms behind the door. How somebody stands and looks is comeinpose.js.
+// The street of 1.2 and 5.2 (dish.js › makePlace), at four in the morning, with Bubbe's real rooms behind the door. The pictures are comeinpose.js, the faces and hands at the door atdoor.js.
 // THE HAND: the cart would like to roll. A touch, and Lulu has it; after a while her hand gets tired, and the wheel begins to squeak. Nothing depends on it, nobody asks for it: whoever holds it has it quiet at that door.
 import * as THREE from "three";
 import { registerState, setState, ctx } from "../../core/ctx.js";
@@ -31,6 +31,7 @@ import { faces, stay } from "./guard.js";
 import { waits } from "./waits.js";
 import { sash } from "./second.js";
 import { puts } from "./atdoor.js";
+import { coatReady } from "./lulu.js";
 import { poses, feel, SHOT } from "./comeinpose.js";
 
 /** Seconds. untie: until she does it herself · up: Mirel's hand is up before it knocks · hush: nobody moves, after "No." · mouth: Bubbe's opens and shuts · past: Mirel looks past her · sees: the two pairs of feet · blue: on the kerb nothing happens, at least; most: at most · more: until somebody gets up by herself · dawn: how long the sky takes */
@@ -46,7 +47,7 @@ const COINS = () => { for (let i = 0; i < 8; i++) N.gold.add(-2.05, 12 + i * 5.4
 let N = null; export const now = () => N;
 
 Object.assign(X.NEEDS, { comein: ["cart-squeak", "coin", "knuckle", "front-door", "door-shuts", "one-bird", "sash", "earring-hand", "coin-picked", "coat-sleeve", "bulb-click", "kerb", "strap", "cart-sigh"] });
-export const need = () => { fetchHome(); return Promise.all([D.need(), FOLK.ready("lulu", "mirel", "bubbe", "bunim", "zaidy", "coatHeld", "gem"), ensureModels(SWEEP), X.load("comein"), X.load("push"), cartReady()]); };
+export const need = () => { fetchHome(); return Promise.all([D.need(), FOLK.ready("lulu", "mirel", "bubbe", "bunim", "zaidy", "coatHeld", "gem"), ensureModels(SWEEP), X.load("comein"), X.load("push"), cartReady(), coatReady()]); };
 
 /** Somebody, and where they are: go([[x, z, y?]…], v, face) walks there. */
 function person(key, f) {
@@ -65,11 +66,11 @@ function person(key, f) {
 export function enter({ free = false, empty = null, from = free && new URLSearchParams(location.search).get("from") || "walk" } = {}) {
     HUD.prompt(""); const S = D.makePlace({ again: true, home: true, night: true, lamp: 0, blind: 1 }), sc = S.set.scene, root = new THREE.Group(); sc.add(root); S.update(0, 0, 50); S.snd.stop(); sc.traverse(o => { if (o.name === "StillUp") o.visible = false; }); S.set.hemi.intensity = 0.95; S.set.sun.intensity = 0.42;
     N = { S, root, empty, free, from, V: X.mouth(), Z: waits(), t: 0, st: 0, phase: "", shot: "", snap: true, log: [], said: [], took: [], c: new V3(), l: new V3(), fov: 50, grip: 1, keep: 0, rv: 0, rolls: 0, squeaks: 0, touches: 0, dawn: 0, lamp: 0, door: 0, sash: sash(S), sashK: 1, cart: makeCart({ turn: EA.turn }), cz: 51.6 };
-    N.M = person("mirel", FOLK.mirel()); N.B = person("bubbe", FOLK.bubbe()); N.L = person("lulu", FOLK.lulu()); N.U = person("bunim", FOLK.bunim({ suit: true })); N.Y = person("zaidy", FOLK.zaidy()); poses(N.M.f, N.B.f, N.L.f, N.U.f);
+    N.M = person("mirel", FOLK.mirel()); N.B = person("bubbe", FOLK.bubbe()); N.L = person("lulu", FOLK.lulu()); N.U = person("bunim", FOLK.bunim({ suit: true })); N.Y = person("zaidy", FOLK.zaidy()); poses(N.U.f);
     N.M.f.wear({ coat: true, bag: true }); N.B.f.outside(true); N.B.f.wear({ earring: false }); N.U.f.hat("hands"); N.U.still = "hathands"; for (const p of [N.B, N.Y]) p.f.obj.visible = false; if (N.L.f.glasses) N.L.f.glasses(false);
     N.gold = new Gold(40, (u, v, o) => o.set(u, 0.012, v)); N.gold.U.uSize.value = 0.42; root.add(N.gold.obj); root.add(N.cart.obj); N.cart.level(1); N.cart.on = null;
     N.glow = new THREE.PointLight("#ffb54a", 4, 5.5, 1.6); N.glow.position.set(0, 1.35, 0.1); N.cart.obj.add(N.glow); N.key = new THREE.PointLight("#c8d4ff", 0, 7, 1.3); sc.add(N.key); N.spill = new THREE.SpotLight("#ffc27a", 0, 16, 0.62, 0.5, 1.0); N.spill.position.set(-4.6, 2.5, 56); N.spill.target.position.set(1.4, 0, 56); sc.add(N.spill, N.spill.target);
-    N.coat = FOLK.coatHeld(); N.coat.visible = false; root.add(N.coat); N.arm = FOLK.coatArm(); N.arm.visible = false;
+    N.arm = FOLK.coatArm(); N.arm.visible = false;
     shops(); beam(); A.setMusic(null); S.car.visible = false; setState("smCome"); if (free) stage.fade(0, 0.9); void plays(N, from);
 }
 registerState("smCome", {
@@ -115,8 +116,8 @@ async function walk() {
     // the rope off the bumper; whoever does nothing sees her do it
     cut("untie"); await wait(0.8); N.near = [-1.95, 0.75, 2.15]; await when(() => N.hit, T.untie); N.near = null; hear("strap", { vol: 0.6 }); rumble(0.1, 0.3, 60); await wait(0.45); N.knot = false; push.lean = null; cut("pair"); N.walks = true; await wait(3.0);
     // the coat, held out behind her, and she doesn't look
-    M.own = true; M.f.pose("button", 0.3); await wait(1.5); cut("coat"); M.f.wear({ coat: false }); M.f.pose("cmAway", 0.25); N.coat.visible = true; hear("coat-sleeve", { vol: 0.5 }); N.slow = true; await wait(1.5); N.coat.visible = false; N.arm.visible = true; N.slow = false; L.f.feel("smile"); await wait(0.9); M.own = false; M.walks = null;
-    cut("bank"); N.points = true; await wait(0.5); await line("mystore", 0.7); M.f.look(spot(7.4, 1.6, 28)); await line("greenhat", 0.5); cut("pair2"); M.f.look(null); N.points = false; U.f.look(null); feel(U.f, "hopes"); await line("stillhaveit", 1.2); feel(M.f, "wellgood"); await wait(2.0);
+    M.own = true; M.f.pose("button", 0.3); await wait(1.5); cut("coat"); M.f.wear({ coat: false }); M.f.pose("holdsout", 0.25); N.out = FOLK.coatOut(M.f); hear("coat-sleeve", { vol: 0.5 }); N.slow = true; await wait(1.5); N.out.free(); N.out = null; N.arm.visible = true; N.slow = false; L.f.feel("smile"); await wait(0.9); M.own = false; M.walks = null;
+    cut("bank"); N.points = true; await wait(0.5); await line("mystore", 0.7); M.f.look(spot(7.4, 1.6, 28)); await line("greenhat", 0.5); cut("pair2"); M.f.look(null); N.points = false; U.f.look(null); feel(U.f, "hopes"); await line("stillhaveit", 1.2); feel(M.f, "wellgood1"); await wait(2.0);
     // round the corner; a coin before each door
     N.shops.visible = false; N.S.car.visible = false; N.gold.obj.visible = true; COINS(); push.x = EA.lane; push.z = 37.5; push.h = push.hands = 0; push.s = push.rail.near(EA.lane, 37.5).s; N.pz = 41; cut("street"); feel(U.f, "kind"); feel(M.f, "calm");
     await when(() => N.pz > 52.6); N.walks = false; await when(() => push.v < 0.05 && push.z > 50.2, 6); await wait(0.5);
@@ -129,7 +130,7 @@ async function door(cold) {
     // the ninth, out of the cart; and off she goes
     cut("ninth"); N.keep = N.t + 3.5; void U.go([[-2.05, z + 0.95]], 0.7, 2.2); await M.go([[-1.85, z + 0.35]], 1.1, 1.75); await wait(0.15); M.pose("point", 0.3); M.f.hand = { x: EA.lane, y: 0.98, z: z + 0.1, w: 1, left: false, g: 0.7 }; await wait(0.55); M.f.pinch(FOLK.chocCoin()); coin(HIGH(8), 0.5); M.f.hand = null; M.pose("turncoin", 0.4); await wait(0.9);
     U.pose("shoes", 0.8); feel(U.f, "ashamed"); const go = M.go([[-2.6, 52.0], ...EA.way.map(([x, q]) => [x, q, x < EA.porch ? EA.high : 0.12]), [...AT.M, EA.high]], 1.3, 0); await wait(0.8); cut("goes"); await go;
-    B.put(...AT.in, PI, EA.high); B.pose("fistup", 0); N.fist = FOLK.openHand(B.f); B.f.open = 0; feel(B.f, "caught"); feel(M.f, "up"); cut("hand"); await wait(0.7); M.pose("knock", 0.8); await wait(T.up); M.pose("knocks", 0.2); M.f.knocked = 0; for (const [n, vol] of [[1, 0.9], [2, 0.8]]) { await when(() => M.f.knocked >= n, 1.2); hear("knuckle", { take: n, vol }); } await wait(0.3);
+    M.f.closeup(); B.f.closeup(); B.put(...AT.in, PI, EA.high); B.pose("fistup", 0); N.fist = FOLK.openHand(B.f); B.f.open = 0; feel(B.f, "caught"); feel(M.f, "up"); cut("hand"); await wait(0.7); M.pose("knock", 0.8); await wait(T.up); M.pose("knocks", 0.2); M.f.knocked = 0; for (const [n, vol] of [[1, 0.9], [2, 0.8]]) { await when(() => M.f.knocked >= n, 1.2); hear("knuckle", { take: n, vol }); } await wait(0.3);
     // open, before her hand is down
     hear("front-door", { vol: 0.8 }); void over(0.42, k => { N.door = k; }); void B.go([[...AT.B, EA.high]], 1.6, PI); M.f.look(head(B)); B.f.look(head(M)); await wait(1.4); M.pose("turncoin", 0.7);
     await line("youreup", 0.5); cut("B"); feel(B.f, "warm"); await line("everynightup", 0.35); cut("M"); feel(M.f, "up"); N.keep = Math.min(N.keep, N.t + 0.6); await line("doesntsqueak", 0);
@@ -137,28 +138,28 @@ async function door(cold) {
     await wait(0.45); if (N.t >= N.keep) { squeak(0.75); N.answered = true; await wait(0.3); M.f.look(N.cart.obj); await wait(0.75); M.f.look(head(B)); } else await wait(1.0);
     cut("B"); await line("squeaksqueak", 0.6); feel(B.f, "asking"); await line("ifsheknocks", 0.7);
     cut("M"); feel(M.f, "spot"); M.f.only = 1; M.f.look(spot(-9.5, EA.high, 53.3)); await line("righthere", 0.3); cut("B"); feel(B.f, "idiot"); await line("likeanidiot", 0.6); cut("feet"); M.f.look(spot(-9.5, EA.high, 52.85)); B.f.look(spot(-9.5, EA.high, 53.4)); await wait(T.sees);
-    cut("two"); M.f.only = 0; M.f.look(head(B)); B.f.look(head(M)); feel(M.f, "worthit"); await line("ifalight", 0.6); feel(B.f, "leftoff"); await line("leftitoff", 0.4); hear("one-bird", { vol: 0.6 }); await wait(1.5);
+    cut("two"); M.f.only = 0; M.f.look(head(B)); B.f.look(head(M)); feel(M.f, "old"); await line("ifalight", 0.6); feel(B.f, "leftoff"); await line("leftitoff", 0.4); hear("one-bird", { vol: 0.6 }); await wait(1.5);
     cut("M"); feel(M.f, "old"); await line("yougotold", 0.35); cut("B"); feel(B.f, "knees"); await line("thekneesits", 0.8);
     cut("M"); feel(M.f, "sosay"); await line("sosayit", 1.0); cut("B"); feel(B.f, "keys"); await line("hehadkeys", 0.6); feel(B.f, "no"); await line("itoldhim", 0.9); cut("Mnear"); feel(M.f, "only"); await line("didyouthink", 1.3); cut("Bnear"); feel(B.f, "no"); await wait(0.5); await line("ettieno", 0.7);
     // nobody moves
     cut("far"); N.hush = true; if (N.t >= N.keep) { N.shoe = false; N.U.pose("shoes", 0.2); N.rolls = HAND.every * 2 - 0.10; N.rv = HAND.roll[0]; } await wait(T.hush); N.hush = false;
-    cut("M"); feel(M.f, "old"); await line("walkedhome6", 0.5); await line("askedwhere", 0.4); cut("Bnear"); feel(B.f, "noword"); await wait(T.mouth); await line("whatbuying", 0.6); cut("Mnear"); feel(M.f, "rolls"); await line("rolls", 1.1);
-    cut("two"); M.f.look(inHall()); feel(M.f, "worthit"); await wait(T.past); await line("worthit", 0.35); feel(B.f, "yes"); await line("yesworth", 0.6); cut("M"); feel(M.f, "wellgood"); await line("wellgood", 0.5);
+    cut("M"); feel(M.f, "old"); await line("walkedhome6", 0.5); await line("askedwhere", 0.4); cut("Bnear"); feel(B.f, "noword"); await wait(T.mouth); await line("whatbuying", 0.6); cut("Mnear"); feel(M.f, "rolls"); await wait(0.35); await line("rolls", 1.1);
+    cut("two"); M.f.look(inHall()); await wait(T.past); feel(M.f, "worthit"); void wait(1.3).then(() => M.f.look(head(B))); await line("worthit", 0.35); feel(B.f, "yes"); await line("yesworth", 0.6); cut("M"); feel(M.f, "wellgood"); await wait(0.3); await line("wellgood", 0.5);
     cut("coin"); hear("coin-picked", { vol: 0.35 }); await wait(1.5); cut("M"); M.f.look(head(B)); feel(M.f, "forgive"); await line("dontforgive", 0.6); cut("B"); feel(B.f, "iknow"); await line("bubbeknows", 0.4); cut("M"); await line("onlysaying", 0.5); cut("B"); feel(B.f, "cold"); await line("areyoucold", 0.6);
     // the earring
     cut("palm"); hear("earring-hand", { vol: 0.5 }); await over(1.0, k => { B.f.open = k; }); await wait(1.3);
     cut("ear"); void over(0.8, k => { B.z = lerp(AT.B[1], AT.ear, ease(k)); M.z = lerp(AT.M[1], AT.ear - 0.40, ease(k)); }); feel(M.f, "without"); feel(B.f, "held"); B.pose("holdstill", 0.5); M.f.look(inHall()); B.f.look(null); await wait(0.5); void puts(M.f, B.f); await wait(1.2); hear("earring-hand", { vol: 0.35, rate: 1.4 }); await wait(0.75); hear("earring-hand", { vol: 0.3, rate: 1.7 }); await wait(1.1); feel(M.f, "up"); M.f.look(head(B)); B.f.look(head(M)); void over(1.2, k => { B.z = lerp(AT.ear, AT.B[1], ease(k)); M.z = lerp(AT.ear - 0.40, AT.M[1], ease(k)); }); await line("otherone", 0.25); M.pose("turncoin", 0.7); cut("B"); feel(B.f, "warm"); B.pose("stand", 0.6); await line("itsticks", 0.2); await line("youpushit", 0); feel(B.f, "iknow"); await line("howitopens", 0.8);
-    cut("Mnear"); await wait(0.9); feel(M.f, "wellgood"); await line("leaveitin", 1.2); cut("B"); feel(B.f, "soup"); await line("theressoup", 0.4); cut("two"); feel(M.f, "up"); await line("soupatfour", 0.25); await line("itshot", 1.0); cut("Mnear"); feel(M.f, "five"); await wait(0.5); await line("fiveminutesin", 0.8);
+    cut("Mnear"); await wait(0.9); feel(M.f, "wellgood1"); await line("leaveitin", 1.2); cut("B"); feel(B.f, "soup"); await wait(0.3); await line("theressoup", 0.4); cut("two"); feel(M.f, "up"); await line("soupatfour", 0.25); await line("itshot", 1.0); cut("Mnear"); feel(M.f, "five"); await wait(0.5); await line("fiveminutesin", 0.8);
     // in
-    cut("goesin"); M.f.look(null); B.f.look(null); void B.go([[-8.9, 54.5, EA.high], [-8.7, 55.4, EA.high]], 0.8); await wait(0.4); await M.go([[-9.5, 54.3, EA.high], [-9.3, 55.6, EA.high]], 0.95); void over(0.9, k => { N.door = 1 - k; }); await wait(0.75); hear("door-shuts", { vol: 0.7 }); await wait(1.3); cut("light"); await wait(0.8); hear("bulb-click", { vol: 0.5 }); N.lampTo = 1; await wait(2.0);
+    cut("goesin"); M.f.closeup(false); B.f.closeup(false); M.f.look(null); B.f.look(null); void B.go([[-8.9, 54.5, EA.high], [-8.7, 55.4, EA.high]], 0.8); await wait(0.4); await M.go([[-9.5, 54.3, EA.high], [-9.3, 55.6, EA.high]], 0.95); void over(0.9, k => { N.door = 1 - k; }); await wait(0.75); hear("door-shuts", { vol: 0.7 }); await wait(1.3); cut("light"); await wait(0.8); hear("bulb-click", { vol: 0.5 }); N.lampTo = 1; await wait(2.0);
 }
 
 // ───────────── 6.10 ─────────────
 async function last(cold) {
     const { M, B, U, L } = N, K = AT.K; if (cold) { N.lampTo = 1; COINS(); } N.phase = "kerb"; N.arm.visible = false; M.f.obj.visible = B.f.obj.visible = false; M.f.pinch(null); if (N.fist) N.fist.free();
-    N.rolls = N.rv = 0; N.cz = K.C[1]; N.cart.obj.position.set(K.C[0], 0.03, K.C[1]); N.cart.obj.rotation.set(0, 0, 0); N.cape = true; N.S.rooms.A.blind = 0; L.put(K.L[0] + 0.75, K.L[1], -PI / 2, 0.02); L.pose("stand", 0); U.put(K.U[0] + 0.62, K.U[1], -PI / 2, 0.02); U.pose("hathands", 0); U.f.look(null); feel(U.f, "kind");
+    N.rolls = N.rv = 0; N.cz = K.C[1]; N.cart.obj.position.set(K.C[0], 0.03, K.C[1]); N.cart.obj.rotation.set(0, 0, 0); L.f.wear({ coat: true }); N.S.rooms.A.blind = 0; L.put(K.L[0] + 0.75, K.L[1], -PI / 2, 0.02); L.pose("stand", 0); U.put(K.U[0] + 0.62, K.U[1], -PI / 2, 0.02); U.pose("hathands", 0); U.f.look(null); feel(U.f, "kind");
     cut("kerb"); await wait(1.0); U.pose("cmWipe", 0.5); hear("coat-sleeve", { vol: 0.3 }); await wait(1.9); U.put(K.U[0] + 0.12, K.U[1], PI / 2, 0.02); U.f.hat("knee"); U.pose("cmKerb", 0.7); hear("kerb", { vol: 0.4 }); await wait(0.9); L.f.look(head(U)); await line("sitdoesnt", 0.3);
-    N.near = [K.L[0] + 0.1, 0.35, K.L[1]]; await when(() => N.hit, 12); N.near = null; L.f.look(null); L.put(K.L[0] + 0.12, K.L[1], PI / 2, 0.02); L.pose("cmKerb", 0.7); hear("kerb", { vol: 0.4, rate: 1.15 });
+    N.near = [K.L[0] + 0.1, 0.35, K.L[1]]; await when(() => N.hit, 12); N.near = null; L.f.look(null); L.put(K.L[0] + 0.04, K.L[1], PI / 2, 0.02); L.pose("kerb", 0.7); hear("kerb", { vol: 0.4, rate: 1.15 });
     // nothing happens, as long as one likes
     N.dawnTo = true; cut("sit", { over: 1.4 }); const t0 = N.t; N.nothing = true; await when(() => N.t - t0 > T.blue && N.hit || N.t - t0 > T.most); N.nothing = false; N.sat = +(N.t - t0).toFixed(1);
     // the window, the one she always hands the dish out of
@@ -171,7 +172,7 @@ async function last(cold) {
     await over(1.4, k => title(Math.max(0.01, k))); await wait(1.8); for (let i = 1; i <= 3; i++) { title(1, i); await wait(1.15); } await wait(2.4); await stage.fade(1, 1.6); title(0);
 }
 /** Five heads round a table. */
-function table() { const at = (p, x, z, h, pose) => { const v = N.S.rooms.spot(x, 0, z, new V3()); p.put(v.x, v.z, h, v.y); p.own = false; p.pose(pose, 0); }; at(N.M, -1.80, 0.30, PI / 2, "sit"); at(N.U, -1.80, 0.92, PI / 2, "sit"); at(N.L, -1.10, -0.28, 0, "sit"); at(N.Y, -1.10, 1.50, PI, "sit"); at(N.B, -0.62, -0.62, 0.3, "stand"); N.B.f.act("wag"); feel(N.L.f, "laugh"); feel(N.M.f, "five"); feel(N.Y.f, "five"); N.cape = false; }
+function table() { const at = (p, x, z, h, pose) => { const v = N.S.rooms.spot(x, 0, z, new V3()); p.put(v.x, v.z, h, v.y); p.own = false; p.pose(pose, 0); }; at(N.M, -1.80, 0.30, PI / 2, "sit"); at(N.U, -1.80, 0.92, PI / 2, "sit"); at(N.L, -1.10, -0.28, 0, "sit"); at(N.Y, -1.10, 1.50, PI, "sit"); at(N.B, -0.62, -0.62, 0.3, "stand"); N.B.f.act("wag"); feel(N.L.f, "laugh"); feel(N.M.f, "smile"); feel(N.Y.f, "five"); }
 
 // ───────────── the picture ─────────────
 function view(dt) {
@@ -201,7 +202,7 @@ function walking(dt) {
     const { M, U, L, push } = N, gap = N.pz - push.z; if (N.walks) N.pz += (N.slow ? 0.55 : cl(1.25 - (gap - 2.9) * 0.45, 0.25, 1.75)) * dt; push.halt = N.walks ? push.s + Math.max(0, gap - (N.slow ? 1.2 : 2.0)) : push.s + (N.pz > 50 ? Math.max(0, 51.6 - push.z) : 0); if (N.walks) push.idle = Math.max(push.idle, 4.2);
     for (const p of [M, U]) { const to = N.pz + (p === U ? 0.1 : 0), v = dt ? cl((to - p.z) / dt, 0, 2) : 0; p.v += (v - p.v) * tau(dt, 9); p.z = to; p.steps(); p.stands(dt); }
     if (!N.knot) push.tick(dt, { talk: talk.speaking(), mine: !!N.walks }); else { push.put(0, null); L.f.hand = L.f.hand2 = null; if (L.f.cur.name !== "crouch") L.f.pose("crouch", 0); L.f.obj.position.set(-1.72, 0.02, 2.95); L.f.obj.rotation.y = PI + 0.15; L.f.update(dt, {}); } N.cz = push.z;
-    U.f.hand = N.points ? { x: U.x + 0.38, y: 1.18, z: U.z + 0.28, w: 1, left: true, g: 0.2 } : null; if (N.points) U.f.look(spot(7.4, 1.7, 28)); if (N.coat.visible) { const w = M.f.world().handR.p; N.coat.position.set(M.x + w.x, w.y + 0.03, M.z + w.z); N.coat.rotation.set(0, PI / 2, 0); }
+    U.f.hand = N.points ? { x: U.x + 0.38, y: 1.18, z: U.z + 0.28, w: 1, left: true, g: 0.2 } : null; if (N.points) U.f.look(spot(7.4, 1.7, 28)); if (N.out) N.out.update(dt);
 }
 const _blue = new THREE.Color("#5f7fae"), _day = new THREE.Color("#c4d4ec");
 function tick(dt) {
@@ -210,7 +211,7 @@ function tick(dt) {
         rolling(dt, N.hit); if (N.phase === "door") { N.cart.obj.updateMatrixWorld(true); _a.set(HANDLE.x, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld); L.f.hand = N.grip > 0.02 ? { x: _a.x, y: _a.y, z: _a.z, w: N.grip, left: true, g: 0.8 } : null; L.z = N.cz + N.rolls * 0.6 - 0.98; } else L.f.hand = null;
         for (const p of [M, B, U, L, N.Y]) if (p.f.obj.visible) p.tick(dt);
     }
-    if (N.arm.visible) N.arm.on(L.f); if (N.cape) { const w = L.f.world().chest || L.f.world().head; N.coat.visible = true; if (N.coat.parent !== L.f.obj) L.f.obj.add(N.coat); N.coat.position.set(0, w.p.y + 0.10, w.p.z - 0.13); N.coat.rotation.set(0.10, PI, 0); } else if (N.phase === "kerb") N.coat.visible = false;
+    if (N.arm.visible) N.arm.on(L.f);
     // the light: the kitchen, the sky, and (she drove) the one over the roofs
     const R = S.rooms; if (N.lampTo) N.lamp += (N.lampTo - N.lamp) * tau(dt, 9); R.A.lamp = N.lamp; R.A.door = N.door; N.spill.intensity = 60 * N.lamp; N.sash(N.sashK); if (N.dawnTo) N.dawn = Math.min(1, N.dawn + dt / T.dawn); { const k = ease(N.dawn); S.set.hemi.intensity = lerp(0.95, 1.7, k); S.set.scene.background.set("#0d1526").lerp(_blue, k); if (S.set.scene.fog) S.set.scene.fog.color.copy(S.set.scene.background); S.set.hemi.color.set("#5a72a8").lerp(_day, k * 0.7); }
     N.ray.visible = facts().went === "lulu" && N.phase === "kerb"; if (N.ray.visible) { N.ray.rotation.set(-PI / 2, N.t / 7 * PI * 2, 0); N.ray.material.uniforms.uK.value = 0.9 * (1 - N.dawn * 0.5); }

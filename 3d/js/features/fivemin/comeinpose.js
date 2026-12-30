@@ -1,13 +1,10 @@
-// features/fivemin/comeinpose.js — 6.8 to 6.10 (comein.js): HOW THEY STAND, WHAT'S ON THEIR FACES, AND THE PICTURES. The faces and hands at the door are the artist's (atdoor.js); what's here are stand-ins: the coat held out behind her, the kerb, the handkerchief, the shoe.
+// features/fivemin/comeinpose.js — 6.8 to 6.10 (comein.js): HOW THEY STAND, WHAT'S ON THEIR FACES, AND THE PICTURES. The faces and hands at the door are the artist's (atdoor.js); what's here are stand-ins: Bunim's kerb, his handkerchief, his shoe.
 const both = (hip, far) => ({ sit: true, hips: [0, hip, -0.02], spine: [0.20, 0, 0], chest: [0.14, 0, 0], neck: [0.02, 0, 0], head: [-0.22, 0, 0], fL: [0.09, 0, 0.40 * far, 0.10, 0], fR: [-0.09, 0, 0.36 * far, -0.10, 0] });
 /** A face by its name. */
 export const feel = (f, name) => f.feel(name);
-export function poses(M, B, L, U) {
-    const m = M.def, l = L.def, n = U.def; if (m.poses.cmAway) return;
-    // an arm behind her, with a coat on it
-    m.poses.cmAway = { ...m.poses.stand, R: { h: [-0.10, 0.90, -0.34], e: [-1, 0, -0.4], f: [0, -0.25, -0.95], p: [0, -0.95, 0.2], g: 0.6 } };
+export function poses(U) {
+    const n = U.def; if (n.poses.cmKerb) return;
     // the kerb: low, their feet in the street
-    l.poses.cmKerb = { ...both(-0.665, 1), L: { h: [0.115, 0.520, 0.330], e: [1, 0, -0.5], f: [-0.75, -0.10, 0.60], p: [0, -0.95, -0.2], g: 0.25 }, R: { h: [-0.105, 0.535, 0.330], e: [-1, 0, -0.5], f: [0.75, -0.10, 0.60], p: [0, -0.95, -0.2], g: 0.25 } };
     n.poses.cmKerb = { ...both(-0.500, 0.86), L: { h: [0.105, 0.430, 0.270], e: [1, 0, -0.5], f: [-0.5, -0.2, 0.8], p: [0, -0.95, -0.2], g: 0.3 }, R: { h: [-0.105, 0.430, 0.270], e: [-1, 0, -0.5], f: [0.5, -0.2, 0.8], p: [0, -0.95, -0.2], g: 0.3 } };
     n.poses.cmWipe = { ...n.poses.stand, hips: [0, -0.24, -0.16], turn: [0.5, 0, 0], spine: [0.42, 0, 0], chest: [0.26, 0, 0], head: [-0.25, 0, 0], R: { h: [-0.10, 0.22, 0.40], e: [-1, 0.3, -0.4], f: [0.1, -0.5, 0.85], p: [0, -0.95, -0.2], g: 0.3 }, live(S, t) { S.R.h[0] += 0.10 * Math.sin(t * 7); } };
     // one shining shoe before the wheel
@@ -28,11 +25,11 @@ export const SHOT = {
     two: { t: [[-10.95, 1.55, 51.15], [-9.42, 1.36, 53.30], 38], w: [[-11.15, 1.50, 51.05], [-9.45, 1.34, 53.25], 32], slow: 0.03 },
     M: { face: "M", by: 21, d: [1.20, 1.20], fov: [42, 34], low: 0.05, slow: 0.02 }, Mnear: { face: "M", by: 18, d: [1.12, 1.12], fov: [36, 29], low: 0, slow: 0.02 },
     B: { face: "B", by: 21, d: [1.20, 1.20], fov: [42, 34], low: 0.05, slow: 0.02 }, Bnear: { face: "B", by: 18, d: [1.12, 1.12], fov: [36, 29], low: 0, slow: 0.02 },
-    feet: { stay: 1, t: [[-11.0, 0.86, 51.95], [-9.55, 0.42, 53.10], 48], w: [[-10.9, 0.66, 52.3], [-9.45, 0.48, 53.20], 32] },
+    feet: { stay: 1, t: [[-11.0, 0.86, 51.95], [-9.60, 0.40, 53.02], 58], w: [[-10.9, 0.66, 52.3], [-9.45, 0.48, 53.20], 32] },
     far: { t: [[1.9, 2.55, 49.5], [-4.6, 0.95, 51.95], 50], w: [[1.9, 2.35, 49.5], [-4.9, 1.05, 51.95], 34], slow: 0.03 },
     coin: { stay: 1, t: [[-10.05, 1.55, 53.45], [-9.50, 1.20, 53.02], 40], w: [[-10.05, 1.55, 53.45], [-9.50, 1.24, 53.02], 30] },
     palm: { stay: 1, t: [[-9.62, 1.74, 52.80], [-9.42, 1.16, 53.28], 40], w: [[-9.62, 1.74, 52.80], [-9.42, 1.16, 53.28], 34] },
-    ear: { stay: 1, t: [[-10.55, 1.74, 52.72], [-9.55, 1.46, 53.24], 44], w: [[-10.60, 1.68, 52.70], [-9.55, 1.48, 53.24], 33], slow: 0.03 },
+    ear: { stay: 1, t: [[-10.20, 1.72, 53.06], [-9.60, 1.50, 53.33], 54], w: [[-10.24, 1.70, 53.04], [-9.60, 1.52, 53.32], 40], slow: 0.02 },
     goesin: { t: [[-10.9, 1.62, 50.2], [-9.5, 1.20, 53.6], 44], w: [[-11.1, 1.55, 50.1], [-9.3, 1.25, 53.6], 34] },
     light: { t: [[2.0, 1.9, 48.2], [-3.2, 1.15, 54.2], 50], w: [[2.0, 1.7, 48.2], [-3.4, 1.25, 53.6], 36] },
     kerb: { t: [[2.9, 1.35, 55.8], [-3.3, 0.98, 55.80], 62], w: [[1.7, 1.12, 55.6], [-3.4, 0.98, 55.85], 42] },
