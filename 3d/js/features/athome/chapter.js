@@ -1,0 +1,87 @@
+// features/athome/chapter.js — SEASON 2, CHAPTER 1: ONE SCENE AFTER ANOTHER (docs/next/home/key.md). What fivemin/ch7.js plays, and what the trial page (index.js, &athome=…) opens one by one.
+//     SCENES[id] = { need(), open(o) → a scene, walk, ears }      walk: one walks about in it (walkin.js, the state "smHere"); otherwise it's a picture that stands still (the state "athome") · ears: its sounds (sound.js › NEEDS)
+//     await play(id, o)      the scene, until it's over. o: what it's opened with; o.at(name) is called when she has got somewhere inside it (ch7.js writes it down)
+//     soon(id)               what that one needs is fetched, nobody waits for it            stop()      she has gone to the first page
+// THE CUT from one into the next: the last picture stays on the screen (core/transition.js › freeze) · the old scene is thrown away, all of it · the new one is made · it's there. In this order: some scenes write on materials that
+// are the whole game's and take it back when they go (lampset.js); a figure made before that would wear it for good. And a phone never has two of them in its memory. Except her room: it's behind the wall while it closes (closes.js).
+import { ctx, registerState, setState } from "../../core/ctx.js";
+import { freeze, melt } from "../../core/transition.js";
+import { fingerPlay } from "../../input.js";
+import * as HUD from "../../hud.js";
+import * as A from "../../audio.js";
+import { ensureModels } from "../../models.js";
+import * as F from "../fivemin/neighbors.js";
+import * as PP from "../fivemin/people.js";
+import * as SOUND from "../fivemin/sound.js";
+import { fade } from "../fivemin/stage.js";
+import { NEED } from "./place.js";
+import * as talk from "../fivemin/talk.js";
+import * as W from "./walkin.js";
+import { hear } from "./voices.js";
+
+// ── a picture that stands still ──
+let N = null, next = null;
+registerState("athome", {
+    hud: true, touch: false, pausable: true, world: false, driving: false,
+    enter() { N = next; next = null; if (!N) return; document.body.classList.add("lulu-interior"); fingerPlay(true); A.updateEngine(0, 0, 0, 0, false, false); A.setMusic(null); N.set.show(); },
+    exit() { document.body.classList.remove("lulu-interior"); fingerPlay(false); HUD.prompt(""); const n = N; N = null; if (n) n.free(); ctx.view = null; },
+    // (from the hook into her room: it's there already, behind the wall that has just gone shut)
+    update(dt, P) { if (!N) return; N.update(dt, P); if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); hear(NR.rooms); was.free(); if (N.keep) N.keep(); if (was.chHands) was.chHands(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
+});
+/** Nothing is drawn: what was there last stays there */
+registerState("smHold", { hud: true, touch: false, pausable: false, world: false, driving: false, enter() { ctx.view = { hold: true }; }, exit() { ctx.view = null; } });
+export const now = () => N || W.now();
+export function show(s, walk) { HUD.hideScreen(); if (walk) W.show(s); else { next = s; setState("athome"); } }
+
+// ── one after the other ──
+let turn = 0, on = null, ice = 0; export const seams = [];      // (seams: what each cut was like, in a row; the test reads it)
+const heard = new Set(), never = () => new Promise(() => { });
+/** Which one it is, now */
+export const which = () => (on && now() ? on.id : "");
+/** Nothing yet, and in a moment something: it's dark until then */
+export const wait = () => { fade(1, 0); setState("smHold"); };
+/** It opens. → { id, end: resolves when it's over } as soon as one sees it */
+export async function begin(id, o = {}) {
+    const mine = turn, q = SCENES[id]; await q.need(); if (mine !== turn) return never(); hear(NR[id] === "1.7" && o.from === "fish" ? "1.8" : NR[id]); const first = !now(), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smHold");
+    let res, s; const end = new Promise(r => { res = r; }), me = { id, end }; try { s = await q.open({ ...o, end: res, then: res }); } catch (e) { if (mine === turn) { melt(ice, { ms: 0 }); ice = 0; } throw e; } if (mine !== turn) { (s.free_ || s.free).call(s); return never(); }
+    if (s.chRoom) s.chHands = () => { on = { id: "rooms", end: s.chRoom }; res(); }; on = me; show(s, q.walk); cut.ms = Math.round(performance.now() - t0); if (ice) melt(ice, { ms: 0 }); ice = 0; if (first) fade(0, 0.9); return me;
+}
+/** It plays, until it's over. (Her room, when the hook has just closed the wall before it: it's there already) */
+export async function play(id, o = {}) { const q = on && on.id === id ? on : await begin(id, o); return q.end; }
+export function soon(id) { const q = SCENES[id]; if (!q) return; const mine = turn; setTimeout(() => { if (mine !== turn) return; q.need().catch(e => console.warn("[story] next", id, e)); if (q.ears && SOUND.NEEDS[q.ears]) { heard.add(q.ears); SOUND.load(q.ears); } }, 1500); }
+export function stop() { turn++; on = null; if (ice) melt(ice, { ms: 0 }); ice = 0; for (const k of heard) SOUND.free(k); heard.clear(); }
+
+// ── her apartment ──
+const FLAT = () => import("../fivemin/flat.js"), THINGS = () => import("../fivemin/things.js"), KNOW = () => import("../fivemin/know.js");
+const still = () => Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]);
+/** Which one it is, for the hook: the same rooms */
+export async function flat() { const D = await FLAT(); if (!D.hers()) await D.ask(); const T = (await THINGS()).things(); return T ? { id: T.id, has: T.has } : {}; }
+/** From the hook into the room (1.9 → 1.10): what she has fished is hers now, and lies there in the heap it landed in. What she ever bought is in the boxes. */
+export async function settles(got, o = {}) { const H = await import("./hook.js"), T = (await THINGS()).things(); return hers({ looks: !!(T && T.moved), got: [...new Set([...got, "myroom"])], heap: H.heap, fished: got, wakes: true, decor: {}, moved: true, ...o }); }
+/** Her own rooms, with everything in them that can be pushed about (settle.js): what's in the ledger and in her regular save. o.got: hers from now on · o.heap: it lies as the hook has let it go · o.looks: her apartment is furnished already (she plays it once more, or has lived there in the regular game for a while): what she does with it in this scene is only remembered by the story, every thing there stays where she has put it */
+export async function hers(o = {}) {
+    const [S, T, K, D] = await Promise.all([import("./settle.js"), THINGS(), KNOW(), FLAT(), still()]); if (!D.hers()) await D.ask(); T.brought(o.got || ["myroom"]); const t = o.things || T.things(); o = { ...o }; delete o.got; if (o.heap) o.at = o.heap(o.fished, (await import("../apartments/stuff.js")).planOf(t.id, t.has).lx);
+    return S.open({ ...t, moved: t.moved || !Object.keys(t.decor).length, save: c => { if (!o.looks) T.put(c); if (c.rejected) K.know("rejects", [...new Set([...K.knows("rejects"), c.rejected])].slice(-24)); if (c.at) { K.know("tilt", c.tilt || 0); K.know("goodlamp", t.got.includes("goodlamp")); } }, ...o });
+}
+
+// ── the scenes ──
+const walks = (file, need, ears = "") => ({ walk: true, ears, need: async () => { const M = await file(); await (need ? need(M) : M.need()); }, open: async o => (await file()).open(o) });
+const indoors = who => async () => { const I = await import("./indoors.js"); await I.need(...who); };
+export const SCENES = {
+    lamp: { need: () => Promise.all([import("./lamp.js"), ensureModels(NEED), F.luluReady(), PP.ready("gent")]), open: async o => (await import("./lamp.js")).open(o) },
+    paper: { ears: "homepaper", need: () => Promise.all([import("./paper.js"), import("./paperset.js").then(M => ensureModels(M.NEED)), F.luluReady()]), open: async o => (await import("./paper.js")).open(o) },
+    lobby: walks(() => import("./lobby.js"), null, "homelobby"), empty: walks(() => import("./bare.js"), null, "homeempty"),
+    couch: walks(() => import("./doesntfit.js"), () => Promise.all([indoors(["six"])(), import("../fivemin/velvet.js").then(M => M.readyCouch())])), cupboard: walks(() => import("./cupboard.js"), indoors([])),
+    hook: { need: async () => { const [P, S, C, M, K] = await Promise.all([import("../apartments/pieces.js"), import("./hookrig.js"), import("../fivemin/couple.js"), import("../fivemin/marisol.js"), import("../fivemin/crowd.js"), import("./hook.js"), PP.ready("kaminer"), ensureModels(["lulu"]), still()]); await Promise.all([P.readyPieces(S.STREET.map(s => s[0])), K.readyCrowd(), C.readyCouple(), M.readyMarisol()]); }, 
+        open: async o => { let done; const after = new Promise(r => { done = r; }), s = await (await import("./hook.js")).open({ ...await flat(), next: got => settles(got, { then: done, ...o.room }), ...o }); s.chRoom = after; return s; } },
+    rooms: { need: () => Promise.all([import("./settle.js"), still()]), open: hers },
+    /* chapter 2 (fivemin/ch8.js) */ evening: { ears: "homeglass", need: () => Promise.all([import("./evening.js"), import("../fivemin/guests.js").then(M => M.needGuests()), ensureModels(NEED), F.luluReady()]), open: async o => (await import("./evening.js")).open(o) },
+    sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
+};
+/** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
+const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", evening: "2.1" };
+/** As they come */
+export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
+/** Chapter 2 */
+export const ORDER2 = ["evening"];
+ctx.athome = { play, which, get now() { return now(); } };

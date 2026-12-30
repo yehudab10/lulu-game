@@ -1,0 +1,39 @@
+// features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
+import { SAY, WHO } from "../fivemin/lines.js";
+Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
+Object.assign(SAY, {
+    // 1.3 the lobby and the elevator
+    gotthepaper: ["kaminer", "You got the paper. It's real. One coin."], leavecoin: ["kaminer", "When you leave, you get one coin. That way nobody moves in for the money."], youoweme: ["kaminer", "You owe me a coin."], whichisit: ["lulu", "Which one is it?"], onthekey: ["kaminer", "It's on the key."],
+    whatfloor: ["adler", "What floor? I'm not nosy. I'm on the board."], nicefloor: ["adler", "That's right over me. I'm a light sleeper."], thatsnotyou: ["adler", "That's not you."], mops: ["lulu", "Mops."],
+    // 1.4 nothing in it
+    echohello: ["lulu", "Hello!"], thatsmine: ["lulu", "That's mine! THAT'S MINE!"],
+    // 1.5 it doesn't fit
+    inparts: ["six", "The couch didn't fit. I'm bringing it up in parts. This is a leg."], howlongparts: ["lulu", "How long does that take?"], inapril: ["six", "I started in April."], comehere: ["kaminer", "All right. Come."],
+    // 1.6 the cupboard behind the mailboxes
+    notthatone: ["kaminer", "Not that one. That's for the painters."], pianos: ["kaminer", "It's from 1931. Everybody had a piano."],
+    // 1.7 her wall comes off
+    isthatallowed: ["street", "Is that allowed?"], bulknight: ["kaminer", "It's bulk night."],
+    // 1.8 the hook
+    imeating: ["marisol", "I'm eating. You do it."], nicebreeze: ["street", "There's a breeze up here."], nicetoit: ["street", "Be nice to it! It was my mother's!"], dripping: ["street", "It's dripping! Is that supposed to drip?"], takeittake: ["street", "Take it! Nine years it's in my hall!"],
+    moreleft: ["street", "More left!"], herleft: ["street", "HER left!"], isthisforme: ["street", "Is that for me?"], isthisforme2: ["street", "Is that for me?"], mysandwich: ["marisol", "That's my sandwich."],
+    // 1.1 the lamp
+    inmyeyes: ["dina", "It's in my eyes."], whosthereima: ["ima", "Who's there? Is it morning?"], wantyourside: ["dina", "When you move out, can I have your side?"], notmoving: ["lulu", "I'm not moving out."], butwhenyoudo: ["dina", "But when you do."],
+    // 1.2 a blue paper
+    yoursisblue: ["dina", "Yours is blue."], whatswrong: ["ima", "What's wrong with it?"], potback: ["ima", "It's barley. I need the pot back. The pot I need."], nowmyside: ["dina", "It's MINE!"],
+    // 1.10, 1.11 her rooms
+    canhearyou: ["adler", "I can HEAR you!"], nightadler: ["lulu", "Good night, Mrs. Adler."],
+    // 1.12 the sign
+    iliveupthere: ["lulu", "I live here! Since today!"], congrats: ["signman", "Congratulations."],
+    // 2.1 the bell
+    saytheyknow: ["kaminer", "There's people here. They say they know you."], smallsign: ["ima", "I parked in front. There's a sign, but it's a small one."], wheresmypot: ["ima", "Where's my pot?"],
+    // 2.2 who sits where
+    adraft: ["bubbe", "There's a draft here. I'm going over there."], goodhere: ["zaidy", "Here is good."], cantsee: ["adler", "I can't see anybody from here."], roomforleg: ["six", "I'll go there. There's room for the leg."], notstaying: ["kaminer", "I'm not staying. I'll sit here."], isanybody: ["robe", "Is anybody sitting there?"], sheisnteating: ["ima", "Excuse me. That one isn't eating."],
+    // 2.2 the three who don't fit, second and third step; three who do; and when six are happy
+    fromhouse: ["kaminer", "Is that from this building?"], fromcouch: ["six", "It's from the couch."], nowobble: ["kaminer", "Now it doesn't wobble."],
+    needsit: ["bubbe", "It needs something."], needsnothing: ["ima", "It needs nothing."], verygood: ["bubbe", "Very good."], delicious: ["ima", "Delicious."],
+    notbetter: ["adler", "It's not better from up close."], softpart: ["robe", "That was the soft part."], thankyou: ["zaidy", "Thank you."],
+    saidno: ["bubbe", "And I said no."], saidnotoo: ["adler", "And I said no."], littlemore: ["ima", "A little more."], yousitthere: ["adler", "No, you sit there."],
+    // 2.3 the glasses
+    notme: ["adler", "That's not me."],
+});
+export { SAY, WHO };

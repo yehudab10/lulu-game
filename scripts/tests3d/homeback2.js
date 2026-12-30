@@ -1,0 +1,1 @@
+module.exports = require("./five/homeback.js")("homeback2", [["hmlift", 5, "N.from === 'lift'"], ["hmcupboard", 4], ["hmwall", 6], ["hmhook", 12], ["hmrooms", 8, "N.things.length > 0"], ["hmsign", 6]]);

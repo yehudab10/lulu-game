@@ -14,7 +14,7 @@ for n in [a for a in sys.argv[1:] if not a.startswith("-")] or ALL:
                 g = [o for n, o in q.items() if n in getattr(M, "TOGETHER", ())]
                 for o in [g] * bool(g) + [[o] for o in q.values() if not any(o is z for z in g)]: kit.shade(o, lambda p: {"all", "hair"}, far=getattr(M, "FAR", .32), soft=getattr(M, "SOFT", 0)); [kit.lean(z, ["all", "hair"], see=0) for z in o]
                 getattr(M, "after", lambda k, q: None)(k, q)
-            kit.still(os.path.join(OUT, f"{k}.glb"), "Five" + k.capitalize(), q, getattr(M, "EX", {}).get(k))
+            kit.still(os.path.join(os.path.dirname(OUT) if k == "velvetcouch" else OUT, f"{k}.glb"), "Five" + k.capitalize(), q, getattr(M, "EX", {}).get(k))
         continue
     J, face, body, groups, ex = got; faces = face if isinstance(face, list) else [face]; other = [(q, copy.deepcopy(body)) for q in faces[1:]]; kit.shade([faces[0], body], groups, also=getattr(M, "ALSO", ()))
     for q, b in other: kit.shade([q, b], groups, also=getattr(M, "ALSO", ())); body.vis = np.maximum(body.vis, b.vis)          # (each face under the same hair)

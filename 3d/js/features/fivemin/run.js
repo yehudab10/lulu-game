@@ -46,8 +46,9 @@ export class Run {
         }
         throw new Error("no step " + k);
     }
-    tick(dt) {
-        if (this.dead) return; S.t += dt; talk.tick(dt);
+    /** itself: the scene that's on lets people talk itself (season 2) */
+    tick(dt, itself = false) {
+        if (this.dead) return; S.t += dt; if (!itself) talk.tick(dt);
         for (const w of [...this.waits]) {
             if (w.tok && w.tok.off) { this.waits.delete(w); w.rej(GONE); continue; }
             w.t += dt; if (w.each) w.each(w.t);

@@ -28,7 +28,9 @@ function randSecret() { const u = crypto.getRandomValues(new Uint8Array(24)); le
 function P() {
     let p = save3d.player;
     if (!p || typeof p !== "object" || !ID_RE.test(p.id) || !SECRET_RE.test(p.secret)) {
-        p = save3d.player = { id: randB32(16), secret: randSecret(), made: Date.now() };
+        // (she began in Story Mode and opens the regular game for the first time: she's the same player here, and what she was given there is hers)
+        let o = null; try { o = window.__luluSave ? null : JSON.parse(localStorage.getItem("lulu3dSave:storymode") || "null"); } catch (e) { /* no storage */ } o = o && o.player;
+        p = save3d.player = o && ID_RE.test(o.id) && SECRET_RE.test(o.secret) ? { id: o.id, secret: o.secret, made: o.made || Date.now() } : { id: randB32(16), secret: randSecret(), made: Date.now() };
         saveSoon();
     }
     return p;

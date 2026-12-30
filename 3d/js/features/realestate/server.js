@@ -19,7 +19,7 @@
 //     compensation.
 import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { MP_URL } from "../multiplayer/net.js";
+import { MP_URL } from "../multiplayer/where.js";
 import { registry, S, ownerName } from "./registry.js";
 import { parse, isApt } from "../apartments/data.js";
 
@@ -194,6 +194,10 @@ export async function poll(town) {
     } catch (e) { /* next poll */ }
 }
 
+/** Her own homes as the relay has them, asked now (and the relay knows that she was here) → [{ h, z }] | null (no answer). Nothing in her save changes: that's hello(). */
+export async function mineNow() { const m = me(); if (!SV.on || !m) return null; try { const r = await req("/homes/hello", m); return r.st === 200 && r.j && Array.isArray(r.j.mine) ? r.j.mine.filter(x => x && typeof x.h === "string") : null; } catch (e) { return null; } }
+/** Home `id` was claimed for her on another page: a release of it still waiting here (she had let the same one go) isn't sent, and what the last poll said about it is old. */
+export function hersAgain(id, reg) { settled(id); SV.q = SV.q.filter(x => !(x.op === "release" && x.id === id)); if (reg) { SV.list.delete(id); changedAt.set(id, now()); } saveQ(); }
 /** Every id of that town somebody owns, asked now (whatever town she's in) → a Set | null (no answer). */
 export async function idsIn(town) { try { const r = await req(`/homes/list?town=${encodeURIComponent(town)}`); return r.st === 200 && r.j && Array.isArray(r.j.list) ? new Set(r.j.list.map(x => x && x.h)) : null; } catch (e) { return null; } }
 /** ~2 Hz from index.js: probe / hello / poll / the retry queue. */

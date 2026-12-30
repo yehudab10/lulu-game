@@ -403,6 +403,33 @@ Wholly computed: `hall-air`, `hall-town`, `string-hum`; `hall-all` is computed o
 | [267899](https://freesound.org/people/ChemiCatz/sounds/267899/) | air_rush.wav | ChemiCatz | `ride-wind` | 2026-12-30 |
 | [384701](https://freesound.org/people/bassmosphere/sounds/384701/) | Relay and loud click | bassmosphere | `light-clunk` | 2026-12-29 |
 
+## Season 2, chapter 1 (`home.py`)
+
+The lamp and the blue paper, 1.1 and 1.2. All CC0.
+
+| Freesound | Name there | By | For | Seen |
+|---|---|---|---|---|
+| [128618](https://freesound.org/people/N.A.N.I./sounds/128618/) | plastic bucket drop.wav | N.A.N.I. | `home-basket` | 2026-12-30 |
+| [180742](https://freesound.org/people/martian/sounds/180742/) | house bedroom door1.wav | martian | `home-door`, `home-door-to` | 2026-12-30 |
+| [451412](https://freesound.org/people/kyles/sounds/451412/) | foley paper sheet of white printer paper flap in wind India.flac | kyles | `curb-flutter` | 2026-12-30 |
+| [465683](https://freesound.org/people/WilliamJMeyer/sounds/465683/) | FOLEY_Blanket adjustments_1.wav | WilliamJMeyer | `curb-bed`, `curb-pot`, `curb-seat`, `home-out`, `home-sits`, `home-wash` | 2026-12-30 |
+| [498424](https://freesound.org/people/16H_Panska_Vancura_Daniel/sounds/498424/) | Squeegee3.wav | 16H_Panska_Vancura_Daniel | `curb-drags` | 2026-12-30 |
+| [547024](https://freesound.org/people/bouncyballblue/sounds/547024/) | Door_handle_opening_creak.wav | bouncyballblue | `home-door` | 2026-12-30 |
+| [547980](https://freesound.org/people/coolernow123/sounds/547980/) | Paper Unfolding Quickly | coolernow123 | `curb-face`, `curb-opens`, `curb-snap` | 2026-12-30 |
+| [572104](https://freesound.org/people/The_Frisbee_of_Peace/sounds/572104/) | Thick, Slightly Crumpled Sheet of Paper, Smoothing Out or Straightening.wav | The_Frisbee_of_Peace | `curb-drags`, `curb-off`, `curb-opens` | 2026-12-30 |
+| [635054](https://freesound.org/people/sillygrizzlies/sounds/635054/) | Barefoot Walking Footsteps on Wood | sillygrizzlies | `home-bare`, `home-out` | 2026-12-30 |
+| [637534](https://freesound.org/people/kyles/sounds/637534/) | flap flag throw unfurl dramatically, or laundry sheet or blanket.flac | kyles | `curb-face`, `curb-snap` | 2026-12-30 |
+| [637863](https://freesound.org/people/kyles/sounds/637863/) | switch breaker flip on off click close various.flac | kyles | `home-nudge` | 2026-12-30 |
+| [708198](https://freesound.org/people/RileyB711/sounds/708198/) | Vinyl Player Crackle: Needle onto vinyl in vinyl player, crackle just before music starts. Recorded with ZoomH | RileyB711 | `home-spins` | 2026-12-30 |
+| [709230](https://freesound.org/people/DarkProductions_2016/sounds/709230/) | Windscreen Wiper Sound | DarkProductions_2016 | `curb-snap` | 2026-12-30 |
+| [767354](https://freesound.org/people/DeqstersLab/sounds/767354/) | Official Bedspring Test O.O | DeqstersLab | `curb-bed`, `home-out`, `home-sits` | 2026-12-30 |
+| [780968](https://freesound.org/people/adamcreeper/sounds/780968/) | Brushing teeth | adamcreeper | `curb-teeth` | 2026-12-30 |
+| [789465](https://freesound.org/people/jorgemt/sounds/789465/) | Paper flipping in wind | jorgemt | `curb-flutter`, `curb-gust` | 2026-12-30 |
+| [793364](https://freesound.org/people/Sadiquecat/sounds/793364/) | Trousers rubbing against hard plastic laundry bucket | Sadiquecat | `home-wash` | 2026-12-30 |
+| [828785](https://freesound.org/people/Filmscore/sounds/828785/) | Console Turntable Turned On and Off | Filmscore | `home-spins` | 2026-12-30 |
+| [830204](https://freesound.org/people/Filmscore/sounds/830204/) | Bedroom Door | Filmscore | `home-door`, `home-door-to` | 2026-12-30 |
+| [835823](https://freesound.org/people/BogumilaMerc/sounds/835823/) | pot-lid | BogumilaMerc | `curb-pot`, `curb-seat` | 2026-12-30 |
+
 ## Season 2, chapter 2: roof to roof (`tow.py`)
 
 Computed: the alarms' beep (`tow-beep`), and a short low body under some of the thuds. The notes of the roofs and the horn: The band, above: VCSL marimba (`tow-note`, `tow-bass`) and log drum (`tow-cab`), VSCO 2 trumpet (`tow-horn`).

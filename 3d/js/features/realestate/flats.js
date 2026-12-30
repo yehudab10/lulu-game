@@ -62,6 +62,6 @@ export function boardFlats(day = today()) {
     const L = flatsFor(day).sort((a, b) => valueOf(a, day) - valueOf(b, day)); if (!L.length) return [];
     return [...new Set([L[0], L.find(r => r.rooms === 3), L.slice().sort((a, b) => b.floor - a.floor || a.unit - b.unit)[0]].filter(Boolean))];
 }
-/** What a flat of hers is worth when it isn't its price that says so: the one she was given is worth the coin it cost · one only the relay remembers (a new phone) nothing. null = as any home. */
-export const flatWorth = (id, h) => (h && h.gift ? 1 : isApt(id) && !(h && h.price > 0) ? 0 : null);
+/** What a flat of hers is worth when it isn't its price that says so: the one she was given is worth the coin it cost, and nothing if she had none to pay with · one only the relay remembers (a new phone) nothing. null = as any home. */
+export const flatWorth = (id, h) => (h && h.gift ? (h.paid === 0 ? 0 : 1) : isApt(id) && !(h && h.price > 0) ? 0 : null);
 export { isApt };

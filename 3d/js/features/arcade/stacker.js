@@ -85,8 +85,8 @@ export class Stacker {
         m.cv = cv; m.g = cv.getContext("2d");
         m.tex = rt.own(new THREE.CanvasTexture(cv)); m.tex.colorSpace = THREE.SRGBColorSpace;
         const s = at.screen, mesh = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(0.17, 0.25)), rt.own(new THREE.MeshBasicMaterial({ map: m.tex, toneMapped: false })));
-        mesh.position.set(s.x, s.y, s.z + 0.004); mesh.name = "arcade_miniScreen"; rt.add(mesh);
-        m.screen = s; m.draw(0);
+        mesh.name = "arcade_miniScreen"; rt.add(mesh);
+        m.screen = s; m.place = () => { const a = s.ry || 0; mesh.position.set(s.x + 0.004 * Math.sin(a), s.y, s.z + 0.004 * Math.cos(a)); mesh.rotation.y = a; }; m.place(); m.draw(0);          // (ry: the shelf it's on may stand along another wall)
         rt.timers.push({ min: 0.25, max: 0.25, t: 0.25, gate: false, fn: () => { if (!m.game) m.draw(rt.t); }, idx: "minicab", mine: true });
         return m;
     }
@@ -94,10 +94,10 @@ export class Stacker {
         const me = this, s = this.screen;
         this.game = { rows: [], w: STACK.start, t: 0, over: false, lastX: -1, fall: null };
         let off = null, tap = false, armed = false, over = 0;
-        const P0 = new THREE.Vector3(), L0 = new THREE.Vector3(s.x, s.y, s.z);
+        const P0 = new THREE.Vector3(), L0 = new THREE.Vector3(s.x, s.y, s.z); const ca = Math.cos(s.ry || 0), sa = Math.sin(s.ry || 0);
         const base = rt.updateCamera.bind(rt);
         return rt.runMode({
-            start(r) { r.lulu.obj.visible = false; r.updateCamera = (dt, snap) => { const cam = r.set.camera, k = snap ? 1 : 1 - Math.exp(-dt * 4); cam.position.lerp(P0.set(s.x + 0.12, s.y + 0.12, s.z + 0.75), k); r.camLook.lerp(L0, k); cam.lookAt(r.camLook); }; off = bindPointer({ down: () => { tap = true; } }); },
+            start(r) { r.lulu.obj.visible = false; r.updateCamera = (dt, snap) => { const cam = r.set.camera, k = snap ? 1 : 1 - Math.exp(-dt * 4); cam.position.lerp(P0.set(s.x + 0.12 * ca + 0.75 * sa, s.y + 0.12, s.z - 0.12 * sa + 0.75 * ca), k); r.camLook.lerp(L0, k); cam.lookAt(r.camLook); }; off = bindPointer({ down: () => { tap = true; } }); },
             update(r, dt, P) {
                 if (r.disposed) return true;
                 if (P.back) return true;

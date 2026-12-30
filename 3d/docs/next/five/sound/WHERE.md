@@ -451,3 +451,24 @@ Long, short, short, six times, and a long one. It begins and ends on A flat, the
 Sources looked up (Freesound, all CC0 by their page), not listened to or cut yet: tower clock 787509, 473818, 634290, 315753 · water poured on the ground 452656, 464577, 770039 · falls 213068, 875198, 128619 · bus 451690, 768513 · string 851872.
 
 **Tools** (`tools/`, as they were used; they have paths of the old machine in them): `fs.py` search and fetch CC0 recordings · `make5.sh`, `make6.sh` render · `stems2.js` records a scene with voices and the rest apart · `ev6.py`, `clear.py`, `tl.py` measure it · `trace.js` who makes a sound · `peaks.py`. The raw recordings aren't in the repo; `fs.py get <id>` fetches them again by the numbers in the .py files and CREDITS.md.
+
+## Season 2, 1.1 and 1.2 (`athome/lamp.js`, `athome/paper.js`), made by `home.py`
+
+Played by `athome/lampears.js`; `X.NEEDS.homelamp`, `X.NEEDS.homepaper`. While somebody talks, everything goes down to .4 (8 dB). The house at night (`room-night`, .55), the street (`street-day`, .5) and the bird (`one-bird`, once) were there already.
+
+| name | what, and when |
+|---|---|
+| `home-spins` | loop, 6 s: the record player with the lamp on it, a small tick once a round (3 s). As fast as it's turned; under the basket only its lowest part is left |
+| `home-nudge` 1…3 | a finger on it, a tap, the first push of the stick |
+| `home-sits` 1…3 | Dina throws the cover back and sits up; quieter when she drops again |
+| `home-door`, `home-door-to` | Ima opens the door of the room, carefully, half a second before she says something · and closes it |
+| `home-out`, `home-bare` 1…5 | Dina has had enough: two bare feet on the floor · her steps |
+| `home-wash`, `home-basket` | the laundry falls out · the basket over the lamp: the loudest thing in the room |
+| `curb-teeth` | loop, 5 s: Dina brushes her teeth. Not while she talks |
+| `curb-flutter` | loop, 9 s: the paper under the wiper, with the wind one sees |
+| `curb-drags` | loop, 3 s: it comes, and the blade holds on to it: as loud as one pulls fast |
+| `curb-snap`, `curb-opens` | free: the paper cracks and the blade claps on the glass · it falls open |
+| `curb-gust` | nobody pulls: at 1.3 s it's off |
+| `curb-face`, `curb-off` | on Lulu's face · she takes it off |
+| `curb-pot`, `curb-seat` | the pot goes out of two hands, the lid says something · it stands on the seat (.56 s later) |
+| `curb-bed` 1…4 | every time Dina comes down on the bed, one floor up |

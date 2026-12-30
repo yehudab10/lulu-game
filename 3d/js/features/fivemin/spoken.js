@@ -39,6 +39,14 @@ export const ALSO = {
     thirtynine: ["thatsme38", "yourelate", "didntcall", "soaskme", "itsfriday", "justbunim", "forawalk", "maybewalk"],
     avenuek: ["mystore", "greenhat", "stillhaveit"],
     comein: ["youreup", "everynightup", "doesntsqueak", "ifsheknocks", "righthere", "likeanidiot", "ifalight", "leftitoff", "yougotold", "thekneesits", "sosayit", "hehadkeys", "itoldhim", "didyouthink", "ettieno", "walkedhome6", "askedwhere", "whatbuying", "rolls", "worthit", "yesworth", "wellgood", "dontforgive", "bubbeknows", "onlysaying", "areyoucold", "otherone", "itsticks", "youpushit", "howitopens", "leaveitin", "theressoup", "soupatfour", "fiveminutesin", "sitdoesnt", "comeinsoup", "okaylast"],
+    // season 2, chapter 1 (features/athome: every scene says its own lines; the words are in athome/lines.js)
+    hmlamp: ["inmyeyes", "whosthereima", "wantyourside", "notmoving", "butwhenyoudo"], hmpaper: ["yoursisblue", "whatswrong", "potback", "nowmyside"],
+    hmlobby: ["gotthepaper", "leavecoin", "youoweme", "whichisit", "onthekey", "whatfloor", "nicefloor", "thatsnotyou", "mops"], hmlift: ["whatfloor", "nicefloor", "thatsnotyou", "mops"], hmempty: ["echohello", "thatsmine"],
+    hmcouch: ["inparts", "howlongparts", "inapril", "comehere"], hmcupboard: ["notthatone", "pianos"],
+    hmwall: ["isthatallowed", "bulknight", "imeating", "nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "isthisforme2", "mysandwich"], hmhook: ["nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "isthisforme2", "mysandwich"],
+    hmrooms: ["canhearyou", "nightadler"], hmsign: ["iliveupthere", "congrats"],
+    // season 2, chapter 2 (the evening is one scene with three places to come back to)
+    hmbell: ["saytheyknow", "smallsign", "wheresmypot"], hmseats: ["adraft", "goodhere", "cantsee", "roomforleg", "notstaying", "isanybody", "sheisnteating", "fromhouse", "fromcouch", "nowobble", "needsit", "needsnothing", "verygood", "delicious", "notbetter", "softpart", "thankyou", "saidno", "saidnotoo", "littlemore", "yousitthere"], hmglasses: ["notme"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
