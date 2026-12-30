@@ -20,7 +20,7 @@ import * as P from "./props.js";
 import { wipers } from "./wipers.js";
 import { Walker } from "./drwalk.js";
 import { Rail, carOn } from "./drrail.js";
-import { fetchHome } from "./ears.js";
+import { ears, fetchHome } from "./ears.js";
 import { cue, promptAt } from "./night.js";
 import { world, mirelTo, fade } from "./stage.js";
 import * as thumbs from "./thumbs.js";
@@ -64,10 +64,12 @@ export function make(W, o = {}) {
     const r = root(); N.sig.position.set(UP.light[0], 0, UP.light[1]); N.lamp.position.set(UP.lamp[0], 0, UP.lamp[1]); N.door.position.set(UP.hall[0], UP.hall[2], UP.hall[1] - 0.16); N.door.rotation.y = PI; r.add(N.sig, N.lamp, N.door); N.things.push(N.sig, N.lamp, N.door); N.L.confetti(true); dressed(M);
     N.timer = KIT.timer(3600); N.timer.set(0); N.timer.position.set(...DASH[0]); N.timer.rotation.set(0, DASH[1], 0); N.timer.scale.setScalar(1.35); ctx.car.tilt.add(N.timer); N.timer.visible = !N.late;
     const at = there ? [...UP.car, PI / 2] : UP.from, c = ctx.car; c.place(wx(at[0], at[1]), wz(at[0], at[1]), wH(at[2])); if (!there) { c.vx = Math.sin(c.h) * 4; c.vz = Math.cos(c.h) * 4; } c.syncObject && c.syncObject(); if (ctx.cam) ctx.cam.snap();
-    T.guest = { tick, look, controls, dispose }; return p;
+    wet(T, N.wet); T.guest = { tick, look, controls, dispose }; return p;
 }
 /** Wet through; in her mustard coat, if she got it back under the lamp (late). */
 export function dressed(M) { M.wear({ coat: late(), bag: true, bakery: false, umbrella: false }); if (M.soaked) M.soaked(true); knit(M); return M; }
+/** What one hears here: the wet street, the rain (k), and the timer once it runs. In place of the parkway's; the place stops it when it goes. */
+export function wet(T, k) { T.ears.stop(); T.ears = ears("up"); cue("up.rain", null, k); cue("up.tick", null, !late() && facts().wound != null); }
 /** Where Mirel sits. (Whoever sets the scene up says so after the place has been made; so she's put right in the first picture.) */
 function seats() { const M = N.M; if (!N.late) { mirelTo("car"); return; } mirelTo("none"); (ctx.car.driver.parent || ctx.car.driver).add(M.obj); M.obj.visible = true; M.obj.position.set(...BACK); M.obj.rotation.set(0, -1.15, 0); M.obj.scale.setScalar(1); M.pose("sit", 0); M.feel("blank"); M.look(null); }
 function dispose() { if (!N) return; const n = N; N = null; off(n); thumbs.pedals(true); for (const g of n.things) KIT.drop(g); KIT.drop(n.timer); if (n.key) KIT.drop(n.key); n.wipe.free(); n.L.hand = null; n.L.confetti(false); H.prompt(""); film(false); ctx.car.showDriver(true); }
@@ -118,7 +120,7 @@ function tick(dt, T) {
     const wip = N.t < N.wipeT || N.wet > 0.3; N.wipe.tick(dt, wip && N.phase === "drive");
     const w = B.walk(L, dt); if (N.w) { /* her own feet */ } else if (N.out) L.update(dt, { talk: says === "lulu", walk: w }); else { L.steer = c.steerVal || 0; L.update(dt, { talk: says === "lulu", sit: true, wind: c.speed * 0.4 }); }
     M.update(dt, { talk: says === "mirel", sit: true }); if (N.late && N.t > 0.2) { const b = c.obj; b.updateWorldMatrix(true, false); if (!N.turned) M.look(_w.set(-1.6, 1.25, -7).applyMatrix4(b.matrixWorld)); }
-    T.ears.update({ t: T.t, v: c.speed, row: 0, still: N.phase === "kerb" ? 1 : 0, rain: 1 }); if (!N.late && facts().wound == null) N.timer.set(0); else if (N.wind == null) N.timer.set(left() * 60);
+    T.ears.update({ t: T.t, v: c.speed, near: N.w ? 1 - cl((N.w.z - UP.car[1] - 1) / (UP.hall[1] - UP.car[1] - 1.5)) : 1 }); if (!N.late && facts().wound == null) N.timer.set(0); else if (N.wind == null) N.timer.set(left() * 60);
 }
 on("honk", () => { if (!N || !N.late || N.phase !== "drive" || N.t - N.honkT < 0.9) return; N.honkT = N.t; N.honks++; if (N.honks === 2) { N.wipeT = N.t + 3.2; cue("up.wipers", null); if (facts().crossed === "honked") wave(); } });
 /** A small hand comes up from the back seat, and goes down again. */
@@ -147,7 +149,7 @@ export const ACT = {
     /** She takes the timer off the dashboard and winds it up as far as it goes. The cake of six: it had stopped, and she shakes it first. */
     upwind: async () => {
         const M = N.M, t = N.timer, o = ctx.car.obj, tilt = ctx.car.tilt, from = t.position.clone(), lap = new THREE.Vector3(-0.38, 1.10, 0.04), t0 = N.t, sh = facts().cake === "six" ? 1.1 : 0; shot("her", 0.8); M.look(t); let n = 0; const both = q => { o.updateWorldMatrix(true, false); const f = (x) => { _v.copy(t.position).add(_w.set(x, 0.02, -0.02)); tilt.localToWorld(_v); return { x: _v.x, y: _v.y, z: _v.z, w: q }; }; M.hand = { ...f(0.075), left: true }; M.hand2 = { ...f(-0.075), left: false }; };
-        await new Promise(r => { N.wish = { fn: () => { const u = N.t - t0, a = ease((u - 0.5) / 0.7); t.position.lerpVectors(from, lap, a); t.rotation.set(-0.55 * a, DASH[1] * (1 - a) + PI * 0 + a * (PI + PI), 0); if (sh && u > 1.3 && u < 1.3 + sh) { t.position.y += 0.022 * Math.sin(u * 34); once("shake", () => cue("up.shake", () => noise(0.12, 0.04, 1700))); } const q = cl((u - 1.5 - sh) / 1.9); N.wind = 3600 * ease(q) * 0.999; t.set(N.wind); const c = Math.floor(ease(q) * 22); if (c > n) { n = c; cue("up.wind", () => tone(1500 + c * 14, 0.02, "square", 0.012), c); } both(ease(u / 0.5)); if (u > 3.6 + sh) { facts().wound = S.t; N.wind = null; cue("up.tick", null); r(); return false; } } }; });
+        await new Promise(r => { N.wish = { fn: () => { const u = N.t - t0, a = ease((u - 0.5) / 0.7); t.position.lerpVectors(from, lap, a); t.rotation.set(-0.55 * a, DASH[1] * (1 - a) + PI * 0 + a * (PI + PI), 0); if (sh && u > 1.3 && u < 1.3 + sh) { t.position.y += 0.022 * Math.sin(u * 34); once("shake", () => cue("up.shake", () => noise(0.12, 0.04, 1700))); } const q = cl((u - 1.5 - sh) / 1.9); N.wind = 3600 * ease(q) * 0.999; t.set(N.wind); const c = Math.floor(ease(q) * 22); if (c > n) { n = c; cue("up.wind", () => tone(1500 + c * 14, 0.02, "square", 0.012), c); } both(ease(u / 0.5)); if (u > 3.6 + sh) { facts().wound = S.t; N.wind = null; cue("up.tick", null, true); r(); return false; } } }; });
     },
     upback: async () => { const M = N.M, t = N.timer, from = t.position.clone(), r0 = t.rotation.x, t0 = N.t; await new Promise(r => { N.wish = { fn: () => { const a = ease((N.t - t0) / 0.7); t.position.lerpVectors(from, _w.set(...DASH[0]), a); t.rotation.set(r0 * (1 - a), DASH[1], 0); M.hand = M.hand2 = null; if (a >= 1) { r(); return false; } } }; }); if (N) M.look(null); },
     /** Hers: on foot, to the door. */

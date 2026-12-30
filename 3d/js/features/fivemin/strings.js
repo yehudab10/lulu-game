@@ -35,13 +35,13 @@ export const need = () => { fetchHome("lobby"); return Promise.all([ensureModels
 /** The pictures: from, to, fov; t held upright, w sideways. front: from the street side, the front wall cut away as in the regular game; through: from behind the back wall, which isn't there from that side; the lens stays level. */
 const SHOTS = {
     door: { t: [[-0.10, 1.62, -2.45], [0.25, 1.02, 2.8], 62], w: [[-0.35, 1.55, -2.35], [0.45, 1.10, 2.8], 46] },
-    room: { t: [[1.15, 1.72, 6.6], [1.25, 1.22, -0.6], 58], w: [[0.9, 1.74, 6.0], [1.05, 1.18, -0.6], 42], front: true },
-    harp: { t: [[1.78, 1.56, BEHIND], [1.78, 1.56, 0], 60], w: [[1.78, 1.52, BEHIND], [1.78, 1.52, 0], 41], through: true },
+    room: { t: [[1.45, 1.45, 6.6], [1.62, 1.45, -0.6], 40.5], w: [[0.9, 1.74, 6.0], [1.05, 1.18, -0.6], 42], front: true },
+    harp: { t: [[1.78, 1.56, BEHIND], [1.78, 1.455, 0], 57.5], w: [[1.78, 1.52, BEHIND], [1.78, 1.52, 0], 41], through: true },
     red: { t: [[1.25, 1.55, -0.35], [2.12, 2.02, -2.8], 58], w: [[0.95, 1.50, -0.35], [2.05, 1.98, -2.8], 44] },
 };
 const cut = name => { if (N.shot === name) return; N.shot = name; N.snap = true; N.P.hide(name !== "harp"); faces(N.S.set.camera, N.L); };
 function lens(dt) {
-    const c = N.S.set.camera, s = SHOTS[N.shot], [f, t, v] = tall() ? s.t : s.w; _a.set(...f); _b.set(...t); if (N.shot === "door") _b.x = lerp(_b.x, N.p.x, 0.5); if (N.shot === "room") { const x = cl(N.p.x, -1.6, 2.2); if (N.phase === "to" || x < 0) { _a.x += (x - 1.2) * 0.3; _b.x += (x - 1.2) * 0.5; } } if (N.shot === "harp") _a.x = _b.x = 1.78 + (N.S.S[N.at].x - 1.78) * 0.25;
+    const c = N.S.set.camera, s = SHOTS[N.shot], [f, t, v] = tall() ? s.t : s.w; _a.set(...f); _b.set(...t); if (N.shot === "door") _b.x = lerp(_b.x, N.p.x, 0.5); if (N.shot === "room") { const x = cl(N.p.x, -1.6, 2.2); if (tall()) { const q = Math.min(0, x - 1.2); _a.x += q * 0.55; _b.x += q * 0.75; } else if (N.phase === "to" || x < 0) { _a.x += (x - 1.2) * 0.3; _b.x += (x - 1.2) * 0.5; } } if (N.shot === "harp") _a.x = _b.x = 1.78 + (N.S.S[N.at].x - 1.78) * 0.25;
     if (N.shake > 0) { const y = Math.sin(N.t * 71) * 0.012 * N.shake, x = Math.sin(N.t * 53) * 0.010 * N.shake; _a.y += y; _b.y += y; _a.x += x; _b.x += x; }
     const k = N.snap ? 1 : tau(dt, 4); N.c.lerp(_a, k); N.l.lerp(_b, k); N.fov = lerp(N.fov, v, k); N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.near = s.through ? HL.back + 0.074 - N.c.z : s.front ? N.c.z - HL.front + 0.14 : 0.06; c.fov = N.fov; c.updateProjectionMatrix();
 }
@@ -75,6 +75,7 @@ function sets(id, k = 1) {
 }
 /** She pulls string i. */
 export function pull(i) {
+    if (N.phase !== "harp") return;
     const s = N.S.S[i]; N.idle = 0; N.at = i; if (i === THICK) return thick(); s.to = 1; s.off = 0.24; N.pulls.push(N.t); N.tried.add(s.id); N.log.push([+N.t.toFixed(1), s.id]); N.loop[s.id] = N.t; N.face = 1.6; if (s.id === "snip" && N.wait) { N.wait = false; N.hit = (N.hit || 0) + 1; }
     sets(s.id); cue("hall.pull", () => tone(150 + i * 28, 0.09, "triangle", 0.05), i); rumble(0.15, 0.1, 60); if (!N.ready && N.tried.size >= 3) ready();
 }
@@ -125,7 +126,7 @@ function tick(dt, Pr) {
         if (N.ht > 0.75) once("cut", () => cut("red")); if (N.ht > 1.2) once("38", () => { S.n = 38; N.shake = 1; N.log.push([+N.t.toFixed(1), "38"]); cue("hall.ding", () => { for (const [f, v] of [[587, 0.16], [1175, 0.12], [1760, 0.06], [293.6, 0.12]]) tone(f, 2.4, "sine", v); }, 1); rumble(0.9, 0.6, 500); }); if (N.ht > 2.1) once("back", () => cut("harp")); if (N.ht > 2.65) once("win", () => { N.win = 0; cue("hall.window", () => tone(220, 0.08, "square", 0.02)); }); if (N.win != null) { N.win += dt; S.window = ease(N.win / 0.18); }
         if (N.ht > 4.5) { N.phase = "jerk"; N.ht = 0; N.look = false; S.S[THICK].c.wave(0.5, 1); N.P.hush(); }
     } else if (N.phase === "jerk") {      // …and somebody pulls on the other end
-        stk = "off"; const s = S.S[THICK]; grips(dt); mood = "scared"; if (N.ht > 0.42) once("jerk", () => { s.to = -0.24; s.off = 9; N.jerked = true; L.pose("jerked", 0.07); L.feel("surprised"); N.shake = 1.4; S.n = 37; N.log.push([+N.t.toFixed(1), "jerk"]); cue("hall.jerk", () => { noise(0.12, 0.2, 240); tone(92, 0.35, "sawtooth", 0.12, 48); }); rumble(1, 0.8, 350); }); if (N.ht > 0.42) N.p.z = lerp(GO.stand, GO.stand - 0.12, ease((N.ht - 0.42) / 0.12));
+        stk = "off"; const s = S.S[THICK]; grips(dt); mood = "scared"; if (N.ht > 0.42) once("jerk", () => { s.to = -0.24; s.off = 9; N.jerked = true; L.pose("jerked", 0.07); L.feel("surprised"); N.shake = 1.4; S.n = 37; N.log.push([+N.t.toFixed(1), "jerk"]); cue("hall.jerk", () => { noise(0.12, 0.2, 240); tone(92, 0.35, "sawtooth", 0.12, 48); }); rumble(1, 0.8, 350); }); if (N.ht > 0.42) N.p.z = lerp(GO.stand, GO.stand + 0.10, ease((N.ht - 0.42) / 0.12));
         if (N.ht > 0.95) once("out", () => { N.off = 0; N.dark = true; cue("hall.out", () => { tone(120, 0.5, "sine", 0.10, 40); noise(0.06, 0.12, 900); }); }); if (N.off != null) { N.off += dt; S.lamp = [N.off < 0.44 ? 0.32 : N.off < 0.7 ? 0.2 : N.off < 1.25 ? 0.09 : 0, N.off < 0.15 ? 0.22 : N.off < 0.28 ? 0.1 : 0, N.off < 0.03 ? 0.22 : 0]; } if (N.ht > 2.4) { N.phase = "dark"; N.ht = 0; N.over = true; }
     } else { stk = "off"; mood = "scared"; turn(PI, dt, 5); }
 
