@@ -166,7 +166,7 @@ const BUBBE = {
 /** wear: { house, indoors, apron } (as she comes) · coat: true, apron: false, indoors: false (out in the rain) · dish, umbrella, phone: with the poses dish / give, umbrella, phone */
 export function bubbe() {
     const b = new Folk(models.fiveBubbe, BUBBE), wear = b.wear.bind(b); let label = null;
-    b.wear = o => { const w = Object.assign({}, b.on, o); wear({ ...o, collar: !!w.indoors && !b.near, sleeveL: !!(w.inL ?? w.coat), sleeveR: !!(w.inR ?? w.coat), puffL: !!w.indoors && !(w.inL ?? w.coat), puffR: !!w.indoors && !(w.inR ?? w.coat), hair: !b.near, neck: !b.near, ears: !b.near, earringL: !b.near && w.earring !== false }); if (b.on.dish && !label) { label = note(0.150, 0.062, ["KUGEL", "since 1962"]); label.position.set(0, 0.0915, 0.020); label.rotation.set(-Math.PI / 2, 0, 0.09); b.socket("bag").add(label); } if (label) label.visible = !!b.on.dish; return b; };
+    b.wear = o => { const w = Object.assign({}, b.on, o); wear({ ...o, collar: !!w.indoors && !b.near, sleeveL: !!(w.inL ?? w.coat), sleeveR: !!(w.inR ?? w.coat), puffL: !!w.indoors && !(w.inL ?? w.coat), puffR: !!w.indoors && !(w.inR ?? w.coat), hair: !b.near, neck: !b.near, ears: !b.near, earringL: !b.near && w.earring !== false }); if (b.on.dish && !label) { label = kugelNote(0.150, 0.062); label.position.set(0, 0.0915, 0.020); label.rotation.set(-Math.PI / 2, 0, 0.09); b.socket("bag").add(label); } if (label) label.visible = !!b.on.dish; return b; };
     b.outside = on => b.wear({ coat: on, apron: !on, indoors: !on }); return b;
 }
 // ───────────── LULU ─────────────
@@ -327,14 +327,15 @@ for (const n of ["dish", "show", "cheer", "point"]) { const p = DINA.poses[n], u
 /** Everything she does sitting, she can do standing: dishUp, showUp, cheerUp, pointUp. wear: phone (with show, map) · dish: the full one in its foil, empty: the one she brings back (with dish, show, map, ow) · .ride(car): between the seats of the game's car, behind them */
 export function dina() {
     const d = new Haired(models.fiveDina, DINA, { k: 95, d: 4.6, fall: 0.62, soft: 1.15 }), wear = d.wear.bind(d); let label = null;
-    d.wear = o => { wear(o); if (d.on.dish && !label) { label = note(0.150, 0.062, ["KUGEL", "since 1962"]); label.position.set(0, 0.0915, 0.020); label.rotation.set(-Math.PI / 2, 0, 0.09); d.socket("bag").add(label); } if (label) label.visible = !!d.on.dish; return d; };
+    d.wear = o => { wear(o); if (d.on.dish && !label) { label = kugelNote(0.150, 0.062); label.position.set(0, 0.0915, 0.020); label.rotation.set(-Math.PI / 2, 0, 0.09); d.socket("bag").add(label); } if (label) label.visible = !!d.on.dish; return d; };
     d.ride = (car = ctx.car) => { d.still_ = true; d.obj.position.set(...RIDE); d.obj.rotation.set(0, 0, 0); (car.driver.parent || car.driver).add(d.obj); d.pose("sit", 0); d.update(0, { sit: true }); return d; }; return d;
 }
 const RIDE = [0, 0.72, -1.12];
-/** A strip of masking tape, written on by hand. */
-function note(w, h, lines) {
-    const c = document.createElement("canvas"); c.width = 256; c.height = Math.round(256 * h / w); const g = c.getContext("2d"); g.fillStyle = "#f1e6c4"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#1f3f8a"; g.textAlign = "center"; g.textBaseline = "middle"; g.translate(c.width / 2, c.height / 2); g.rotate(-0.02); g.font = "700 48px 'Bradley Hand','Segoe Print','Comic Sans MS',Fredoka,cursive"; g.fillText(lines[0], 0, -c.height * 0.20); g.font = "600 31px 'Bradley Hand','Segoe Print','Comic Sans MS',Fredoka,cursive"; g.fillText(lines[1], 0, c.height * 0.24);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); m.receiveShadow = true; return m;
+/** The label on the kugel, w × h metres, in Bubbe's own hand (assets/fivemin/kugel.jpg; the back of ticket 37 is in the same one, and one is meant to know it again) */
+export function kugelNote(w, h) {
+    const c = document.createElement("canvas"); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext("2d"); g.fillStyle = "#f1e6c4"; g.fillRect(0, 0, c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const i = new Image(); i.onload = () => { g.drawImage(i, 0, 0, c.width, c.height); t.needsUpdate = true; }; i.onerror = () => { g.fillStyle = "#23408f"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 96px 'Bradley Hand','Segoe Print',Fredoka,cursive"; g.fillText("KUGEL", c.width / 2, c.height * 0.32); g.font = "600 62px 'Bradley Hand','Segoe Print',Fredoka,cursive"; g.fillText("since 1962", c.width / 2, c.height * 0.75); t.needsUpdate = true; }; i.src = new URL("../../../assets/fivemin/kugel.jpg", import.meta.url).href;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); m.receiveShadow = true; return m;
 }
 /** Everybody there is, by the name of their function. */
 export const ALL = Object.keys(KEY).filter(k => k !== "earring" && k !== "intoCoat");          // (those two need somebody: b, l)
