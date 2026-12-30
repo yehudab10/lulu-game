@@ -32,7 +32,7 @@ export const left = () => Math.max(1, HOUR - Math.floor((S.t - (facts().wound ??
 /** The town's own metres. from: where chapter 3 left the car · way: the line it drives · line: where one stands at the red light, the light itself · hall: the middle of City Hall's front door, its threshold and the top step · car: where it stops · lamp: the street lamp over it.
  *  Metres a second: with her foot down, nobody's · seconds: until it drives by itself, how long it's red once she stands there, until Lulu goes in by herself */
 export const UP = { from: [-233.5, 104, 0], way: [[-233.5, 104], [-233.5, 136.5], [-232.6, 141.2], [-229.6, 144.8], [-224.5, 146.7], [-60, 146.75]], line: -89.5, light: [-72.6, 153.1], hall: [-35.75, 159.7, 0.6], car: [-36.25, 151.35], lamp: [-33.85, 152.75], top: 11.5, calm: 8.6, idle: 2.6, red: 4.2, park: -58, alone: 34, key: 6.5 };
-const DASH = [[-0.22, 0.978, 0.385], PI + 0.14], BACK = [-0.36, 1.01 - 0.55 * 0.98 - 0.02, -1.02];
+export const DASH = [[-0.22, 0.978, 0.385], PI + 0.14], BACK = [-0.36, 1.01 - 0.55 * 0.98 - 0.02, -1.02];
 let N = null; export const now = () => N;
 const root = () => K.now().town.root, face = f => f.B.head, tall = () => ctx.camera.aspect < 1, late = () => facts().came === "late" || !facts().came;
 export const need = () => Promise.all([K.need(), FOLK.ready("mirel"), fetchHome("up")]);
@@ -42,7 +42,7 @@ const canvas = (w, h, draw) => { const c = document.createElement("canvas"); c.w
 const soft = () => canvas(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,.4)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
 const glow = (c, k, o = 0.8) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o, fog: false })); s.scale.set(k, k, 1); return s; };
 /** The door by night: glass, a dark hall behind it, and the red number. */
-function door() {
+export function door() {
     const g = new THREE.Group(), t = canvas(416, 544, (x, w, h) => { const q = x.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#2b2118"); q.addColorStop(0.55, "#171210"); q.addColorStop(1, "#0d0b0c"); x.fillStyle = q; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(255,196,120,.16)"; x.beginPath(); x.ellipse(w / 2, h - 20, 170, 46, 0, 0, 7); x.fill(); x.fillStyle = "#1c0806"; x.fillRect(52, 150, 118, 66); x.shadowColor = "#ff2a1a"; x.shadowBlur = 34; x.fillStyle = "#ff3b2a"; x.textAlign = "center"; x.font = "900 58px Arial, sans-serif"; x.fillText("37", 111, 204); x.fillText("37", 111, 204); x.shadowBlur = 0; x.fillStyle = "rgba(255,70,50,.12)"; x.fillRect(20, 110, 190, 320); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4), new THREE.MeshBasicMaterial({ map: t, fog: false })); m.position.set(0, 1.7, 0); g.add(m); const b = (w, h, x, y) => [new THREE.BoxGeometry(w, h, 0.09).translate(x, y, 0.03), "#4E342E"]; g.add(P.fuse([b(0.11, 3.4, -1.27, 1.7), b(0.11, 3.4, 1.27, 1.7), b(0.10, 3.4, -0.66, 1.7), b(0.10, 3.4, 0.66, 1.7), b(2.6, 0.12, 0, 3.36), b(2.6, 0.12, 0, 2.5), b(2.6, 0.16, 0, 0.08), [new THREE.CylinderGeometry(0.022, 0.022, 0.8, 8).translate(0.5, 1.3, 0.12), "#C9A646"]], { roughness: 0.5 })); const r = glow("#ff3b28", 2.6, 0.42); r.position.set(-0.6, 2.25, 0.2); g.add(r); g.name = "smHallDoor"; return g;
 }
@@ -53,23 +53,25 @@ function signal() {
     g.name = "smSignal"; return Object.assign(g, { now(c) { this.is = c; for (const [k, m, h] of L) { m.material.color.set(k === c ? { red: "#ff4a38", amber: "#ffc04a", green: "#63ffb0" }[k] : "#1a1512"); if (k === c) m.material.color.multiplyScalar(1.8); h.visible = k === c; } return this; } });
 }
 /** The lamp the car stands under, and its light. */
-function lamp() { const g = new THREE.Group(); g.add(P.fuse([[new THREE.CylinderGeometry(0.05, 0.08, 4.6, 10).translate(0, 2.3, 0), "#2f3a36"], [new THREE.CylinderGeometry(0.14, 0.17, 0.3, 10).translate(0, 0.15, 0), "#2f3a36"], [new THREE.CylinderGeometry(0.03, 0.03, 1.1, 8).rotateZ(PI / 2).translate(-0.5, 4.52, 0), "#2f3a36"]], { roughness: 0.6 })); const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), new THREE.MeshBasicMaterial({ color: "#ffe2ad", fog: false })), h = glow("#ffc27a", 4.6, 0.5), l = new THREE.PointLight("#ffd39a", 38, 15, 1.9); b.position.set(-1.05, 4.38, 0); h.position.copy(b.position); l.position.set(-1.2, 4.0, -0.4); g.add(b, h, l); g.name = "smHallLamp"; return g; }
+export function lamp() { const g = new THREE.Group(); g.add(P.fuse([[new THREE.CylinderGeometry(0.05, 0.08, 4.6, 10).translate(0, 2.3, 0), "#2f3a36"], [new THREE.CylinderGeometry(0.14, 0.17, 0.3, 10).translate(0, 0.15, 0), "#2f3a36"], [new THREE.CylinderGeometry(0.03, 0.03, 1.1, 8).rotateZ(PI / 2).translate(-0.5, 4.52, 0), "#2f3a36"]], { roughness: 0.6 })); const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), new THREE.MeshBasicMaterial({ color: "#ffe2ad", fog: false })), h = glow("#ffc27a", 4.6, 0.5), l = new THREE.PointLight("#ffd39a", 27, 15, 1.9); b.position.set(-1.05, 4.38, 0); h.position.copy(b.position); l.position.set(-1.2, 4.0, -0.4); g.add(b, h, l); g.name = "smHallLamp"; return g; }
 /** Her car key: a ring, a blade, a black head. */
-function key() { const g = new THREE.Group(), s = P.M("#cfd3d8", { metalness: 0.7, roughness: 0.3 }); g.add(P.box(0.030, 0.038, 0.009, "#1c1d22", 0, 0, 0), P.box(0.009, 0.046, 0.003, s, 0, -0.040, 0)); const r = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.002, 6, 18), s); r.position.y = 0.030; g.add(r); g.name = "smKey"; return g; }
+export function key() { const g = new THREE.Group(), s = P.M("#cfd3d8", { metalness: 0.7, roughness: 0.3 }); g.add(P.box(0.030, 0.038, 0.009, "#1c1d22", 0, 0, 0), P.box(0.009, 0.046, 0.003, s, 0, -0.040, 0)); const r = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.002, 6, 18), s); r.position.y = 0.030; g.add(r); g.name = "smKey"; return g; }
 
 // ── the place ──
 export function make(W, o = {}) {
     const there = o.at === "hall", p = K.make(W, { sky: "night", weather: ["rain", there ? 0.22 : 0.42], night: true, at: ["Avenue K", -120, -1.75, 0, 1], clear: pc => Math.abs(pc.z - 152) < 3 && pc.x > -52 && pc.x < -20 }), T = K.now(), M = W.mirel || (mirelTo("wait"), W.mirel); T.radio = null; T.toot = T.ans = null; T.spot.her.obj.visible = false; T.spot.red.visible = true;
     N = { T, M, L: T.lulu, late: late(), t: 0, at: 0, phase: there ? "kerb" : "drive", idle: 0, honks: 0, honkT: -9, sig: signal().now("red"), lamp: lamp(), door: door(), wipe: wipers(), stood: 0, wet: there ? 0.22 : 0.42, later: [], shots: SHOTS, things: [], key: null };
-    const r = root(); N.sig.position.set(UP.light[0], 0, UP.light[1]); N.lamp.position.set(UP.lamp[0], 0, UP.lamp[1]); N.door.position.set(UP.hall[0], UP.hall[2], UP.hall[1] - 0.16); N.door.rotation.y = PI; r.add(N.sig, N.lamp, N.door); N.things.push(N.sig, N.lamp, N.door); N.L.confetti(true); M.wear({ coat: false, bag: true, bakery: false }); M.soaked && M.soaked(true); knit(M);
+    const r = root(); N.sig.position.set(UP.light[0], 0, UP.light[1]); N.lamp.position.set(UP.lamp[0], 0, UP.lamp[1]); N.door.position.set(UP.hall[0], UP.hall[2], UP.hall[1] - 0.16); N.door.rotation.y = PI; r.add(N.sig, N.lamp, N.door); N.things.push(N.sig, N.lamp, N.door); N.L.confetti(true); dressed(M);
     N.timer = KIT.timer(3600); N.timer.set(0); N.timer.position.set(...DASH[0]); N.timer.rotation.set(0, DASH[1], 0); N.timer.scale.setScalar(1.35); ctx.car.tilt.add(N.timer); N.timer.visible = !N.late;
     const at = there ? [...UP.car, PI / 2] : UP.from, c = ctx.car; c.place(wx(at[0], at[1]), wz(at[0], at[1]), wH(at[2])); if (!there) { c.vx = Math.sin(c.h) * 4; c.vz = Math.cos(c.h) * 4; } c.syncObject && c.syncObject(); if (ctx.cam) ctx.cam.snap();
     T.guest = { tick, look, controls, dispose }; return p;
 }
+/** Wet through; in her mustard coat, if she got it back under the lamp (late). */
+export function dressed(M) { M.wear({ coat: late(), bag: true, bakery: false, umbrella: false }); if (M.soaked) M.soaked(true); knit(M); return M; }
 /** Where Mirel sits. (Whoever sets the scene up says so after the place has been made; so she's put right in the first picture.) */
 function seats() { const M = N.M; if (!N.late) { mirelTo("car"); return; } mirelTo("none"); (ctx.car.driver.parent || ctx.car.driver).add(M.obj); M.obj.visible = true; M.obj.position.set(...BACK); M.obj.rotation.set(0, 0.95, 0); M.obj.scale.setScalar(1); M.pose("sit", 0); M.feel("blank"); M.look(null); }
 function dispose() { if (!N) return; const n = N; N = null; off(n); thumbs.pedals(true); for (const g of n.things) KIT.drop(g); KIT.drop(n.timer); if (n.key) KIT.drop(n.key); n.wipe.free(); n.L.hand = null; n.L.confetti(false); H.prompt(""); film(false); ctx.car.showDriver(true); }
-const film = on => { document.body.classList.toggle("sm-film", on); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "0" : ""; }, off = n => { if (n.w) { n.w.dispose(); n.w = null; } };
+export const film = on => { document.body.classList.toggle("sm-film", on); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "0" : ""; }, off = n => { if (n.w) { n.w.dispose(); n.w = null; } };
 const after = (t, fn) => N.later.push({ t, fn }), wait = t => new Promise(r => after(t, r)), pressed = () => !!(input.pressed.interact || input.pressed.confirm), shot = (n, sec = 0) => B.aim(N, n, sec);
 
 // ── the wheel ──
