@@ -8,4 +8,3 @@ export function slippers(L) {
         g.position.set(0, 0.034 - L.at0["foot" + s].y, 0.040); L.B["foot" + s].add(g); all[s] = g;
     } return all;
 }
-/** A glass of tea, its origin under the middle. */

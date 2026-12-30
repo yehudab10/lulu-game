@@ -37,7 +37,7 @@ export const RISE = { from: 5.4, secs: 10.5, t: [62, 46], w: [46, 40] };
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r), _a = new V(), _b = new V(), _c = new V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), UP = new V(0, 1, 0);
 let N = null; export const water = { get on() { return !!N; }, get st() { return N; } };
 Object.assign(X.NEEDS, { water: ["rain-roof", "rain-ground", "tires-wet", "wipers", "sea-storm", "wind-low", "coin", "splash", "water-run", "relay", "foil"] });
-export const need = () => { X.load("water"); X.load("ringcars"); return Promise.all([F.luluReady(), FOLK.ready("getz"), ensureModels(gfx.tier === "low" ? ["lulu"] : ["lulu", "fiveCart"])]); };
+export const need = () => { X.load("water"); X.load("ringcars"); return Promise.all([F.luluReady(), FOLK.ready("getz"), ensureModels(["lulu", "fiveTow", "fiveCart"])]); };
 
 export function enter() {
     HUD.prompt(""); const low = gfx.tier === "low", way = line(facts().wrote, facts().own), S = makeWater({ low, line: way }), L = F.lulu(), sk = SKINS[ctx.car.skinKey] || SKINS.pink;

@@ -219,6 +219,8 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 | [182474](https://freesound.org/people/keweldog/sounds/182474/) | car horn.wav | keweldog | `far-horn` | 2026-12-30 |
 | [188194](https://freesound.org/people/SpliceSound/sounds/188194/) | Heavy metal light switch, flipping.wav | SpliceSound | `cart-jam` | 2026-12-29 |
 | [254678](https://freesound.org/people/hsaunier10/sounds/254678/) | Car Horn Beeps.mp3 | hsaunier10 | `far-horn` | 2026-12-30 |
+| [320012](https://freesound.org/people/DisasterServices/sounds/320012/) | street sweeper close.WAV | DisasterServices | `sweep-brush` | 2026-12-30 |
+| [342932](https://freesound.org/people/ryansitz/sounds/342932/) | Wading in Shallow Water.wav | ryansitz | `night-out` | 2026-12-30 |
 | [267899](https://freesound.org/people/ChemiCatz/sounds/267899/) | air_rush.wav | ChemiCatz | `ride-wind` | 2026-12-30 |
 | [320012](https://freesound.org/people/DisasterServices/sounds/320012/) | street sweeper close.WAV | DisasterServices | `sweep-brush` | 2026-12-30 |
 | [349922](https://freesound.org/people/DeVern/sounds/349922/) | Car Horn Honk.wav | DeVern | `far-horn` | 2026-12-30 |
@@ -272,29 +274,34 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 
 ## Chapter 6 (`water.py`)
 
-The ring of cars, 6.3, and the way across, 6.6. All CC0. Every horn is a real one, its note held and moved as for chapter 5.
+The ring of cars, the bagel, the drive-in and the ramp, 6.3; the sidewalk, 6.4; the way across, 6.6. All CC0. Every horn is a real one, its note held and moved as for chapter 5; wholly computed: `lens-stops`, `lens-short`.
 
 | Freesound | Name there | By | For | Seen |
 |---|---|---|---|---|
 | [170235](https://freesound.org/people/roachpowder/sounds/170235/) | Stove Water Sizzle | roachpowder | `lens-cracks` | 2026-12-30 |
 | [182474](https://freesound.org/people/keweldog/sounds/182474/) | car horn.wav | keweldog | `near-horn` | 2026-12-30 |
+| [194456](https://freesound.org/people/Eneasz/sounds/194456/) | wet slop plop.wav | Eneasz | `crumb` | 2026-12-30 |
 | [216605](https://freesound.org/people/martian/sounds/216605/) | heavy metal trolley rolling rumbling | martian | `lens-turns` | 2026-12-29 |
 | [232136](https://freesound.org/people/yottasounds/sounds/232136/) | rolling cart 002.wav | yottasounds | `lens-turns` | 2026-12-29 |
 | [238421](https://freesound.org/people/amorralteixe/sounds/238421/) | dish_glass_1.wav | amorralteixe | `tray-lands` | 2026-12-29 |
 | [329744](https://freesound.org/people/humanoide9000/sounds/329744/) | Ice break | humanoide9000 | `lens-cracks` | 2026-12-30 |
-| [342932](https://freesound.org/people/ryansitz/sounds/342932/) | Wading in Shallow Water.wav | ryansitz | `wade`, `wade-out` | 2026-12-28 |
+| [342932](https://freesound.org/people/ryansitz/sounds/342932/) | Wading in Shallow Water.wav | ryansitz | `crumb`, `tires-out`, `wade`, `wade-out` | 2026-12-28 |
 | [349922](https://freesound.org/people/DeVern/sounds/349922/) | Car Horn Honk.wav | DeVern | `near-horn`, `pip` | 2026-12-30 |
 | [369053](https://freesound.org/people/AndrewAlexander/sounds/369053/) | car_idle_loop.wav | AndrewAlexander | `engines`, `engines-far` | 2026-12-29 |
 | [379034](https://freesound.org/people/13FPanska_Stewart_Gerron/sounds/379034/) | Klakson.wav | 13FPanska_Stewart_Gerron | `near-horn` | 2026-12-30 |
 | [383631](https://freesound.org/people/newagesoup/sounds/383631/) | bicycle-bell_19.wav | newagesoup | `near-horn` | 2026-12-30 |
+| [396488](https://freesound.org/people/macdaddyno1/sounds/396488/) | Cars driving on a wet road (3).MP3 | macdaddyno1 | `tires-out` | 2026-12-30 |
 | [436589](https://freesound.org/people/Julien_Matthey/sounds/436589/) | JM_TRANSPORT_EXT_Horn 01a - Car_Short_Mini Countryman.wav | Julien_Matthey | `near-horn`, `pip` | 2026-12-30 |
+| [438057](https://freesound.org/people/craigsmith/sounds/438057/) | G13.1-30-Car on Wet Road.wav | craigsmith | `brakes` | 2026-12-30 |
 | [451697](https://freesound.org/people/kyles/sounds/451697/) | school bus truck int horn honk.flac | kyles | `near-horn` | 2026-12-29 |
 | [453573](https://freesound.org/people/kyles/sounds/453573/) | street sweeper truck Montreal, Canada +bg noises.flac | kyles | `engines`, `engines-far` | 2026-12-30 |
 | [460242](https://freesound.org/people/TheHiraHira/sounds/460242/) | Tea cup set down.mp3 | TheHiraHira | `six-drink` | 2026-12-30 |
 | [464798](https://freesound.org/people/guyburns/sounds/464798/) | Tiny waves lapping #1.m4a | guyburns | `cart-wet` | 2026-12-28 |
 | [465451](https://freesound.org/people/ittou/sounds/465451/) | foley_Cardboard Box Drop.wav | ittou | `tray-lands` | 2026-12-29 |
 | [479994](https://freesound.org/people/craigsmith/sounds/479994/) | R12-42-Old Car Horn.wav | craigsmith | `near-horn` | 2026-12-30 |
+| [481702](https://freesound.org/people/craigsmith/sounds/481702/) | R04-08-Car with Squeaky Brakes.wav | craigsmith | `brakes` | 2026-12-30 |
 | [507937](https://freesound.org/people/wlabarron/sounds/507937/) | Whistling gas kettle coming to the boil | wlabarron | `kettle`, `kettle-off` | 2026-12-30 |
+| [521766](https://freesound.org/people/gecop/sounds/521766/) | Highway drive interior | gecop | `tires-out` | 2026-12-30 |
 | [536959](https://freesound.org/people/SamuelGremaud/sounds/536959/) | STREET SWEEPER - 2 | SamuelGremaud | `engines`, `engines-far` | 2026-12-30 |
 | [545015](https://freesound.org/people/Legnalegna55/sounds/545015/) | Car Horn sound | Legnalegna55 | `near-horn`, `pip` | 2026-12-30 |
 | [545874](https://freesound.org/people/phonoflora/sounds/545874/) | 201122_05 A Nice Cup of Tea.WAV | phonoflora | `six-drink` | 2026-12-30 |
@@ -302,11 +309,15 @@ The ring of cars, 6.3, and the way across, 6.6. All CC0. Every horn is a real on
 | [559470](https://freesound.org/people/Nox_Sound/sounds/559470/) | Foley_Mechanism_Wheel_Moderate_Rusty_Loop_Mono.wav | Nox_Sound | `cart-wet` | 2026-12-30 |
 | [569613](https://freesound.org/people/wanaki/sounds/569613/) | Car Horn_Irritated driver stuck in traffic.wav | wanaki | `near-horn` | 2026-12-30 |
 | [577320](https://freesound.org/people/TRP/sounds/577320/) | Tricycle wheel squeek.wav | TRP | `cart-wet` | 2026-12-30 |
-| [596513](https://freesound.org/people/EugeneEverett/sounds/596513/) | Rope Tightening.wav | EugeneEverett | `car-lifts`, `rope-creak`, `rope-tied` | 2026-12-30 |
-| [637206](https://freesound.org/people/kyles/sounds/637206/) | boat knocks fiberglass water laps on hull.flac | kyles | `car-lifts` | 2026-12-30 |
+| [596513](https://freesound.org/people/EugeneEverett/sounds/596513/) | Rope Tightening.wav | EugeneEverett | `bagel-drifts`, `brakes`, `car-lifts`, `chain-tight`, `rope-creak`, `rope-tied` | 2026-12-30 |
+| [611672](https://freesound.org/people/genel/sounds/611672/) | shaking chain.wav | genel | `chain-hook`, `chain-tight`, `chain-up` | 2026-12-30 |
+| [612964](https://freesound.org/people/sandralaughs/sounds/612964/) | Walking in shallow water to shore.m4a | sandralaughs | `bagel-drifts` | 2026-12-30 |
+| [637206](https://freesound.org/people/kyles/sounds/637206/) | boat knocks fiberglass water laps on hull.flac | kyles | `bagel-drifts`, `car-lifts` | 2026-12-30 |
+| [663921](https://freesound.org/people/smjosephrn/sounds/663921/) | chains dragging and dropping.m4a | smjosephrn | `chain-hook`, `chain-tight` | 2026-12-30 |
 | [679357](https://freesound.org/people/JohanHauskater/sounds/679357/) | rain_on_car_roof_inside.flac | JohanHauskater | `engines` | 2026-12-29 |
 | [705723](https://freesound.org/people/mudflea2/sounds/705723/) | Double car horn | mudflea2 | `near-horn` | 2026-12-30 |
 | [713735](https://freesound.org/people/RyanKingArt/sounds/713735/) | Drinking Lots of Tea | RyanKingArt | `six-drink` | 2026-12-30 |
+| [744443](https://freesound.org/people/callmethefoo/sounds/744443/) | Car Interior 2 | callmethefoo | `tires-out` | 2026-12-30 |
 | [828939](https://freesound.org/people/SpliceSound/sounds/828939/) | 1933 Austin 10 Clifton Roadster horn | SpliceSound | `near-horn`, `pip` | 2026-12-30 |
 | [829588](https://freesound.org/people/DJKaren/sounds/829588/) | Open Window Banging In Wind | DJKaren | `window-bangs` | 2026-12-30 |
 | [849543](https://freesound.org/people/barryshamir/sounds/849543/) | Walking in shallow water | barryshamir | `wade` | 2026-12-30 |
@@ -338,64 +349,39 @@ Wholly computed: `hall-air`, `hall-town`, `string-hum`; `hall-all` is computed o
 
 | Freesound | Name there | By | For | Seen |
 |---|---|---|---|---|
-| [36842](https://freesound.org/people/csproductions/sounds/36842/) | keys.wav | csproductions | `key-hand` | 2026-12-29 |
-| [108844](https://freesound.org/people/orestes910/sounds/108844/) | Deadbolt1.wav | orestes910 | `lock-hand` | 2026-12-30 |
-| [144267](https://freesound.org/people/Zabuhailo/sounds/144267/) | sovietKitchenRefrigerator.wav | Zabuhailo | `fridge`, `fridge-off`, `fridge-on` | 2026-12-30 |
-| [163164](https://freesound.org/people/jacobzeier/sounds/163164/) | heavy cloth rustle.wav | jacobzeier | `blanket`, `chair-next-door`, `chair-sits`, `coat-sleeve`, `cushion`, `floor-sits`, `towel` | 2026-12-29 |
+| [41138](https://freesound.org/people/moxobna/sounds/41138/) | slam.wav | moxobna | `hall-bang` | 2026-12-30 |
+| [51164](https://freesound.org/people/RutgerMuller/sounds/51164/) | Scissors Cutting Air.wav | RutgerMuller | `rattle`, `snip` | 2026-12-30 |
 | [210094](https://freesound.org/people/Soundscape_Leuphana/sounds/210094/) | 20131119_Receipt printer at checkout_ZoomH6YX.wav | Soundscape_Leuphana | `paper-off`, `rattle` | 2026-12-30 |
 | [217181](https://freesound.org/people/lolamadeus/sounds/217181/) | Old Till Printer Feeding Receipt Paper.wav | lolamadeus | `paper`, `paper-off`, `paper-on`, `rattle`, `ticket` | 2026-12-30 |
 | [231438](https://freesound.org/people/6polnic/sounds/231438/) | hamp rope creaks | 6polnic | `string`, `string-find`, `string-letgo`, `string-tug`, `thick`, `thick-jerk` | 2026-12-29 |
-| [329033](https://freesound.org/people/humanoide9000/sounds/329033/) | Coin Rolling 1 | humanoide9000 | `coin-rolls` | 2026-12-30 |
-| [331370](https://freesound.org/people/Lola117/sounds/331370/) | Clock_Kitchen.AIF | Lola117 | `four-ticks`, `lobby-air` | 2026-12-29 |
+| [331370](https://freesound.org/people/Lola117/sounds/331370/) | Clock_Kitchen.AIF | Lola117 | `lobby-air` | 2026-12-29 |
 | [345057](https://freesound.org/people/azumarill/sounds/345057/) | epson receipt printer7 | azumarill | `paper` | 2026-12-30 |
-| [353108](https://freesound.org/people/Kinoton/sounds/353108/) | Analog Stopwatch Winding | Kinoton | `cart-comes`, `earring-hand`, `screw-give`, `screw-slip`, `screw-touch`, `screw-wait` | 2026-12-30 |
-| [364106](https://freesound.org/people/Rudmer_Rotteveel/sounds/364106/) | Wooden_Drawer_open_close_1 (of 2) | Rudmer_Rotteveel | `gold-drawer` | 2026-12-30 |
 | [383487](https://freesound.org/people/Daphne_in_Wonderland/sounds/383487/) | Fluorescent lamp in bathroom on-off.wav | Daphne_in_Wonderland | `hall-opens`, `lamps-out`, `window-off` | 2026-12-30 |
-| [386227](https://freesound.org/people/ldezem/sounds/386227/) | Wood - Wood on wood 4 stereo | ldezem | `hall-bang` | 2026-12-30 |
-| [389693](https://freesound.org/people/Shamewap/sounds/389693/) | Sink Dripping; Near.wav | Shamewap | `drip`, `gray-dawn` | 2026-12-30 |
-| [390167](https://freesound.org/people/megashroom/sounds/390167/) | Scissors Snipping in Air 170427_1459.wav | megashroom | `rattle`, `snip` | 2026-12-30 |
-| [393915](https://freesound.org/people/Hal9000/sounds/393915/) | Impulsional Response Tànger Building Hall | Hal9000 | `hall-bang` (the room it was measured in) | 2026-12-30 |
 | [396467](https://freesound.org/people/weaveofkev/sounds/396467/) | Adding Machine Hand Crank | weaveofkev | `paper-on`, `rattle` | 2026-12-30 |
-| [397994](https://freesound.org/people/reconsider59/sounds/397994/) | Noisy Rolling Metal Cart on Rubber Wheels | reconsider59 | `cart-comes` | 2026-12-29 |
 | [400649](https://freesound.org/people/LampEight/sounds/400649/) | Wood panel small snap drop | LampEight | `little-door`, `string-letgo` | 2026-12-30 |
 | [402459](https://freesound.org/people/LampEight/sounds/402459/) | Door Close Heavy Metal Glass Slow Creak Seal Theatre | LampEight | `glass-door` | 2026-12-30 |
-| [403518](https://freesound.org/people/LamaMakesMusic/sounds/403518/) | Egg-Timer_Spring_Wind-up.wav | LamaMakesMusic | `timer-shake`, `wind-tooth` | 2026-12-29 |
 | [423876](https://freesound.org/people/albertomarun/sounds/423876/) | Cassette Tape Motor | albertomarun | `closet` | 2026-12-30 |
-| [424988](https://freesound.org/people/StarTowerStudio/sounds/424988/) | scissors_close_open.wav | StarTowerStudio | `rattle`, `snip` | 2026-12-30 |
 | [433882](https://freesound.org/people/jodybruchon/sounds/433882/) | Footsteps - wet shoes squeaking on hard floor.wav | jodybruchon | `lobby-step` | 2026-12-30 |
 | [444793](https://freesound.org/people/ross_sinc/sounds/444793/) | Sliding wooden shutter with a clunk.wav | ross_sinc | `hall-bang`, `last-down`, `last-up`, `rattle`, `shutter-pull` | 2026-12-30 |
+| [450378](https://freesound.org/people/kyles/sounds/450378/) | wood shutter door with antique handle knob shut with deadbolt slam rattle various on offmic.flac | kyles | `hall-bang` | 2026-12-30 |
 | [455830](https://freesound.org/people/kyles/sounds/455830/) | shower door heavy glass slide open close thud slam.flac | kyles | `glass-door` | 2026-12-30 |
-| [465683](https://freesound.org/people/WilliamJMeyer/sounds/465683/) | FOLEY_Blanket adjustments_1.wav | WilliamJMeyer | `blanket` | 2026-12-30 |
+| [478238](https://freesound.org/people/Fission9/sounds/478238/) | Planks Clattering | Fission9 | `hall-bang` | 2026-12-30 |
 | [486692](https://freesound.org/people/SpaceJoe/sounds/486692/) | Rain Opening and Closing a Car Door - 2.wav | SpaceJoe | `last-back` | 2026-12-29 |
-| [494569](https://freesound.org/people/775noise/sounds/494569/) | Wooden door knock.wav | 775noise | `pane-knock`, `window-knock` | 2026-12-29 |
-| [507904](https://freesound.org/people/tonyg74/sounds/507904/) | Towel Flutter | tonyg74 | `towel` | 2026-12-29 |
+| [494569](https://freesound.org/people/775noise/sounds/494569/) | Wooden door knock.wav | 775noise | `window-knock` | 2026-12-29 |
 | [527421](https://freesound.org/people/MPierluissi/sounds/527421/) | ROPEMvmt_Rope Zip Slow_MP_9.wav | MPierluissi | `eye`, `string`, `string-find`, `string-jerk`, `string-letgo`, `string-tug`, `thick-jerk` | 2026-12-30 |
-| [554074](https://freesound.org/people/christophe1138/sounds/554074/) | breathingsleeping.wav | christophe1138 | `breath-a`, `breath-b` | 2026-12-30 |
-| [559470](https://freesound.org/people/Nox_Sound/sounds/559470/) | Foley_Mechanism_Wheel_Moderate_Rusty_Loop_Mono.wav | Nox_Sound | `cart-comes` | 2026-12-30 |
-| [565086](https://freesound.org/people/jamesdrake89/sounds/565086/) | Sash Window Open and Close | jamesdrake89 | `window-up` | 2026-12-29 |
-| [573936](https://freesound.org/people/TRP/sounds/573936/) | Fridge hum whirl stops loud clunk bang Saint John 191002.flac | TRP | `fridge-off` | 2026-12-30 |
-| [577320](https://freesound.org/people/TRP/sounds/577320/) | Tricycle wheel squeek.wav | TRP | `cart-comes` | 2026-12-30 |
-| [613312](https://freesound.org/people/eZZin/sounds/613312/) | Coins.wav | eZZin | `coin-picked`, `gold-drawer` | 2026-12-30 |
 | [637863](https://freesound.org/people/kyles/sounds/637863/) | switch breaker flip on off click close various.flac | kyles | `lamps-on`, `lamps-out` | 2026-12-29 |
 | [638895](https://freesound.org/people/Developer_Jake/sounds/638895/) | Fluorescent lightbulb hum buzz (Extended) | Developer_Jake | `window-hum` | 2026-12-30 |
-| [660549](https://freesound.org/people/cfedorek16/sounds/660549/) | Earrings moving; small to large.wav | cfedorek16 | `screw-click` | 2026-12-29 |
-| [677152](https://freesound.org/people/Specttrix/sounds/677152/) | Chair Creak.wav | Specttrix | `chair-next-door` | 2026-12-28 |
-| [679755](https://freesound.org/people/Froey_/sounds/679755/) | Sitting on a sofa | Froey_ | `floor-sits` | 2026-12-30 |
-| [701647](https://freesound.org/people/IENBA/sounds/701647/) | Fabric Flapping | IENBA | `coat-sleeve`, `coin-picked`, `earring-hand`, `key-hand`, `letter`, `lock-hand`, `screw-click`, `screw-touch` | 2026-12-28 |
-| [705327](https://freesound.org/people/Nickisawsome74/sounds/705327/) | Coins and keys rustling | Nickisawsome74 | `coin-picked` | 2026-12-30 |
-| [706440](https://freesound.org/people/Sadiquecat/sounds/706440/) | Flashlight battery compartment unscrew | Sadiquecat | `screw-click`, `screw-give`, `screw-slip`, `screw-wait` | 2026-12-30 |
-| [723568](https://freesound.org/people/CosmoX45/sounds/723568/) | wood drop | CosmoX45 | `last-up`, `rattle`, `shutter-pull` | 2026-12-30 |
-| [732163](https://freesound.org/people/LewisEmmott5/sounds/732163/) | Creaky Chair Sit | LewisEmmott5 | `chair-sits` | 2026-12-30 |
+| [669297](https://freesound.org/people/Jorgemaca/sounds/669297/) | Scissor Cut.mp3 | Jorgemaca | `rattle`, `snip` | 2026-12-30 |
+| [723568](https://freesound.org/people/CosmoX45/sounds/723568/) | wood drop | CosmoX45 | `hall-bang`, `last-up`, `rattle`, `shutter-pull` | 2026-12-30 |
 | [734567](https://freesound.org/people/horraceradishh/sounds/734567/) | Three Medium-Length Wind-ups | horraceradishh | `clock-hands`, `rattle` | 2026-12-30 |
-| [734618](https://freesound.org/people/Vrymaa/sounds/734618/) | Cloth - Lacing, bootlace | Vrymaa | `lace` | 2026-12-30 |
 | [735344](https://freesound.org/people/Vrymaa/sounds/735344/) | Cupboard - Shutters, open close | Vrymaa | `rattle`, `shutter-pull`, `window-knock` | 2026-12-30 |
 | [767055](https://freesound.org/people/ThabzMalik/sounds/767055/) | Fluorescent lights turning on and off | ThabzMalik | `far-window`, `hall-opens`, `lamps-on`, `window-on` | 2026-12-30 |
+| [803551](https://freesound.org/people/agaisgsbs/sounds/803551/) | wooden impact | agaisgsbs | `hall-bang` | 2026-12-30 |
 | [812371](https://freesound.org/people/L0sts1gnal_404/sounds/812371/) | Tape Deck_StartNStop | L0sts1gnal_404 | `last-back`, `last-late`, `last-with`, `window-voice` | 2026-12-30 |
-| [817045](https://freesound.org/people/Sadiquecat/sounds/817045/) | Light Flip switch L-edited R-RAW | Sadiquecat | `lamp-off` | 2026-12-30 |
 | [848306](https://freesound.org/people/tickle_feet_frida/sounds/848306/) | Seatbelt Buckle Body Movement Car Interior Night — 2015 Mazda CX-5 T8 | tickle_feet_frida | `last-back` | 2026-12-29 |
 | [855584](https://freesound.org/people/ApeinCave/sounds/855584/) | Kitchen cupboard door creak open | ApeinCave | `little-door` | 2026-12-30 |
-| [863467](https://freesound.org/people/Robo9418/sounds/863467/) | Paper Crackle | Robo9418 | `letter` | 2026-12-28 |
 | [878006](https://freesound.org/people/StarSoundzzz/sounds/878006/) | steps on marble | StarSoundzzz | `hall-step`, `hall-step-far`, `lobby-step` | 2026-12-30 |
 | [879808](https://freesound.org/people/Qvantor/sounds/879808/) | Service Bell Ding | Qvantor | `big-ding`, `ding`, `rattle`, `ticket` | 2026-12-30 |
-
-`up-laugh-mirel` and `up-laugh-lulu` are made by `3d/docs/story/sound/make/five-laughs.py`, out of [235101](https://freesound.org/people/Reitanna/sounds/235101/) laugh3.wav, Reitanna, and [218308](https://freesound.org/people/SpliceSound/sounds/218308/) Girl, female, laughing, giggling.wav, SpliceSound. Both CC0 1.0, seen 2026-12-30.
+| [112844](https://freesound.org/people/xdrav/sounds/112844/) | rotary_swich_relay.wav | xdrav | `light-clunk` | 2026-12-30 |
+| [267899](https://freesound.org/people/ChemiCatz/sounds/267899/) | air_rush.wav | ChemiCatz | `ride-wind` | 2026-12-30 |
+| [384701](https://freesound.org/people/bassmosphere/sounds/384701/) | Relay and loud click | bassmosphere | `light-clunk` | 2026-12-29 |

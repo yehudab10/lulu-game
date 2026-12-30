@@ -1,0 +1,2 @@
+// Story Mode, chapter 5, the cart: 5.1 and 5.2, sideways, nobody touches anything, and she had come along with Mirel. What's checked: five/trail.js.
+module.exports = { name: "fivetrail3", save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 844, height: 390 }, run: t => require("./five/trail.js")(t, { from: "trail", idle: true, came: "with" }) };

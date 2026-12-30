@@ -148,7 +148,7 @@ const PHASE = {
     // 3.3, 3.4: on foot. The car is where she left it
     foot(dt, p, me) {
         if (N.hold) return; if (N.walk.x > -213 && !N.by) once("there", () => stands());
-        const w = N.walk, d = doorAt(), near = Math.hypot(w.x - d[0], w.z - d[1]) < 1.9; N.ask = near && w.moved > 1.2 ? [p.x, 0.9, p.z] : null; if (N.ask && (pressed() || N.want && w.v > 0)) return inside(); if (w.v || w.still < 0.1) N.idle = 0; else N.idle += dt;
+        const w = N.walk, d = doorAt(), near = Math.hypot(w.x - d[0], w.z - d[1]) < 1.9; N.ask = near && w.moved > 1.2 ? [d[0], 0.9, d[1]] : null; if (N.ask && (pressed() || N.want && w.v > 0)) return inside(); if (w.v || w.still < 0.1) N.idle = 0; else N.idle += dt;
         if (w.hop < 0 && Math.abs(w.x + 210.3) < 0.75 && Math.abs(w.z - 15.35) < 1.8 && Math.abs(Math.sin(w.h)) > 0.4 && w.v > 1) w.hop = 0;
         if (N.first && me.x < -212 && N.idle > 20 || N.first && N.idle > 26) once("by", () => by()); if (w.x > -183 && w.x < -158 && w.z > -46 && w.z < 42 && !N.by && (!talk.speaking() || w.x > -172.5)) once("hole", () => { stands(); shows(); });
         if (N.truck.leaving) lost(dt, me); { const d = Math.hypot(w.x - DR.stop[0], w.z - DR.stop[1]); if (N.truck.off && (d < 5.5 || d < 13 && w.v < 0.5)) N.caught = true; }          // (past him is past him)

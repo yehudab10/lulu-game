@@ -78,7 +78,8 @@ export function mouth() {
             if (o.hz && Math.abs((L.z || 0) - o.hz) > o.hz * 0.02) { L.z = o.hz; for (const h of L.h) h.f.frequency.setTargetAtTime(o.hz, t, tc); } if (!L.wide && o.pan != null && Math.abs((L.p || 0) - o.pan) > 0.02) { L.p = o.pan; for (const h of L.h) if (h.p) h.p.pan.setTargetAtTime(clamp(o.pan, -1, 1), t, tc); }
         },
         /** once a frame: the pause, and the game's own switch */
-        tick(k = 1) { if (!open()) return; const v = ctx.paused ? 0 : k * UP; if (Math.abs(v - level) > 0.004) { level = v; bus.gain.setTargetAtTime(v, ac.currentTime, v < 0.01 ? 0.05 : 0.2); } },
+        tick(k = 1) { const v = ctx.paused ? 0 : k * UP; if (!bus) level = v;      /* (it begins as quiet as it's meant to be, not at full and then down) */
+            if (!open()) return; if (Math.abs(v - level) > 0.004) { level = v; bus.gain.setTargetAtTime(v, ac.currentTime, v < 0.01 ? 0.05 : 0.2); } },
         now: () => (open() ? ac.currentTime : -1),
         stop(s = 0.5) { if (over) return; over = true; if (!bus) return; bus.gain.setTargetAtTime(0, ac.currentTime, s / 3); const b = bus; setTimeout(() => { for (const L of loops.values()) for (const h of L.h) try { h.s.stop(); } catch (e) { /* stopped */ } for (const h of once) try { h.s.stop(); } catch (e) { /* over */ } loops.clear(); once.clear(); b.disconnect(); }, s * 2000); },
     }; return M;
@@ -194,8 +195,8 @@ export function lamp(W) {
 
 // ───────────────────────── chapter 5 ─────────────────────────
 // Its part of the tables above (made by docs/next/five/sound/trail.py). "write": 5.5, "hold": 5.7, on top of "lamp".
-Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "cart-push": 8, "car-inside": 14, sweeper: 10, "sweep-brush": 6, "road-far": 12, nobody: 17, "morning-water": 15 }); Object.assign(TAKES, { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3, "his-laugh": 3 });
-NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.ride = ["leaves", "bulb-click", "up-laugh-mirel", "up-laugh-lulu", "sea-below", "ride-wind", "light-clunk"]; LOOPS["ride-wind"] = 8; TAKES["light-clunk"] = 2; NEEDS.sweeper = ["sweeper", "sweep-brush", "sweep-up", "sweep-down"]; NEEDS.minivan = ["his-laugh", "car-inside"]; NEEDS.push = ["cart-push", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh"]; NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
+Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "cart-push": 8, "car-inside": 14, sweeper: 10, "sweep-brush": 6, "road-far": 12, nobody: 17, "night-out": 19, "morning-water": 15 }); Object.assign(TAKES, { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3, "his-laugh": 3 });
+NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.ride = ["leaves", "up-laugh-mirel", "up-laugh-lulu", "sea-below", "ride-wind", "light-clunk"]; LOOPS["ride-wind"] = 8; TAKES["light-clunk"] = 2; NEEDS.sweeper = ["sweeper", "sweep-brush", "sweep-up", "sweep-down"]; NEEDS.minivan = ["his-laugh", "car-inside"]; NEEDS.push = ["night-out", "cart-push", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh"]; NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
 for (const n of [...files(["far-horn"]), "far-horn-his", "road-far", "nobody", "water-closes", "his-leaves"]) FAR.add(n);      // (all of it far off: unpacked small)
 AT.hold = { roof: 0, ground: 0, her: 0, glass: 0.42, low: 0.20, howl: 0.10, sea: 0.26, far: 3, hz: 2000 };      // (behind the lamp's glass; they have to hear thirty small horns through it)
 
@@ -632,3 +633,18 @@ export function couch() {
         stop(s = 0.8) { M.stop(s); },
     };
 }
+
+// ───────────────────────── chapter 6 · 6.3, the bagel and the ramp ─────────────────────────
+Object.assign(LOOPS, { "bagel-drifts": 8 }); Object.assign(TAKES, { brakes: 5, "chain-hook": 2, crumb: 3 });
+NEEDS.bagelsound = ["brakes", "bagel-drifts", "chain-up", "chain-hook", "chain-tight", "crumb"]; NEEDS.rampsound = ["tires-out"];
+/** A hundred cars stop, one after the other, all the way back. When car i (1 …) brakes, s after Lulu: at first one waits for each of them, then they run together. The last one of all hadn't noticed. */
+export const brakesAt = (i, n = 99) => (i >= n ? brakesAt(n - 1, n) + 1.15 : 0.55 + 0.34 * i ** 0.72 + 0.012 * ((i * 7) % 5));
+/** …and what one hears of it (all of it at once, from now on). Whoever is a truck: 4 for that i. → s till it's quiet again */
+export function brakesback(M, { n = 99, pan = i => (i % 2 ? 0.2 : -0.2), truck = () => false } = {}) {
+    for (let i = 1; i <= n; i++) {
+        const end = i === n, k = 1 / (1 + i / 7); if (!end && i > 40 && i % 2 || !end && i > 70 && i % 4) continue;
+        M.play("brakes", { take: end ? 5 : truck(i) ? 4 : [1, 3, 2, 1, 5, 2, 3][i % 7], late: brakesAt(i, n), vol: end ? 0.42 : 0.95 * k ** 0.8, hz: end ? 2600 : 900 + 6000 * k, pan: pan(i), rate: 0.93 + ((i * 5) % 9) * 0.018 });
+    }
+    return brakesAt(n, n) + 1.2;
+}
+

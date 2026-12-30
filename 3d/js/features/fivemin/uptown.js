@@ -47,7 +47,7 @@ export function door() {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4), new THREE.MeshBasicMaterial({ map: t, fog: false })); m.position.set(0, 1.7, 0); g.add(m); const b = (w, h, x, y) => [new THREE.BoxGeometry(w, h, 0.09).translate(x, y, 0.03), "#4E342E"]; g.add(P.fuse([b(0.11, 3.4, -1.27, 1.7), b(0.11, 3.4, 1.27, 1.7), b(0.10, 3.4, -0.66, 1.7), b(0.10, 3.4, 0.66, 1.7), b(2.6, 0.12, 0, 3.36), b(2.6, 0.12, 0, 2.5), b(2.6, 0.16, 0, 0.08), [new THREE.CylinderGeometry(0.022, 0.022, 0.8, 8).translate(0.5, 1.3, 0.12), "#C9A646"]], { roughness: 0.5 })); const r = glow("#ff3b28", 2.6, 0.42); r.position.set(-0.6, 2.25, 0.2); g.add(r); g.name = "smHallDoor"; return g;
 }
 /** One light over the crossing, on its arm. .now("red" | "green") */
-function signal() {
+export function signal() {
     const g = new THREE.Group(), post = "#3a4440"; g.add(P.fuse([[new THREE.CylinderGeometry(0.07, 0.10, 5.4, 10).translate(0, 2.7, 0), post], [new THREE.CylinderGeometry(0.045, 0.055, 5.6, 8).rotateX(PI / 2).translate(0, 5.25, -2.7), post], [new THREE.BoxGeometry(0.30, 1.02, 0.34).translate(0, 4.75, -5.3), "#1f2422"], [new THREE.BoxGeometry(0.30, 1.02, 0.34).translate(0, 2.7, -0.05), "#1f2422"]], { roughness: 0.6 }));
     const L = []; for (const [y0, z] of [[4.75, -5.3], [2.7, -0.05]]) ["red", "amber", "green"].forEach((c, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.115, 18), new THREE.MeshBasicMaterial({ color: "#111", fog: false })), h = glow({ red: "#ff3526", amber: "#ffb12a", green: "#3dff9a" }[c], 1.7, 0.7); m.position.set(-0.17, y0 + 0.31 - i * 0.31, z); m.rotation.y = -PI / 2; h.position.copy(m.position).x -= 0.1; g.add(m, h); L.push([c, m, h]); });
     g.name = "smSignal"; return Object.assign(g, { now(c) { this.is = c; for (const [k, m, h] of L) { m.material.color.set(k === c ? { red: "#ff4a38", amber: "#ffc04a", green: "#63ffb0" }[k] : "#1a1512"); if (k === c) m.material.color.multiplyScalar(1.8); h.visible = k === c; } return this; } });
@@ -73,6 +73,7 @@ export function wet(T, k) { T.ears.stop(); T.ears = ears("up"); cue("up.rain", n
 /** Where Mirel sits. (Whoever sets the scene up says so after the place has been made; so she's put right in the first picture.) */
 function seats() { const M = N.M; if (!N.late) { mirelTo("car"); return; } mirelTo("none"); (ctx.car.driver.parent || ctx.car.driver).add(M.obj); M.obj.visible = true; M.obj.position.set(...BACK); M.obj.rotation.set(0, -1.15, 0); M.obj.scale.setScalar(1); M.pose("lookback", 0); M.feel("blank"); M.look(null); }
 function dispose() { if (!N) return; const n = N; N = null; off(n); thumbs.pedals(true); for (const g of n.things) KIT.drop(g); KIT.drop(n.timer); if (n.key) KIT.drop(n.key); n.wipe.free(); n.M.lets(); n.L.hand = null; n.L.confetti(false); H.prompt(""); film(false); ctx.car.showDriver(true); }
+export const asks = (n, on) => { n.asks = on; thumbs.under(on); };
 export const film = on => { document.body.classList.toggle("sm-film", on); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = on ? "0" : ""; }, off = n => { if (n.w) { n.w.dispose(); n.w = null; } };
 const after = (t, fn) => N.later.push({ t, fn }), wait = t => new Promise(r => after(t, r)), pressed = () => !!(input.pressed.interact || input.pressed.confirm), shot = (n, sec = 0) => B.aim(N, n, sec);
 
@@ -93,12 +94,12 @@ function controls(ctl, dt) {
 // ── the picture ──
 const SHOTS = {
     two: null,
-    hall: { t: [[-30.4, 1.5, 143.6], [-35.9, 6.4, 159.5], 74], w: [[-27.2, 1.55, 144.4], [-36.9, 4.9, 159.5], 58], to: { t: [[-30.7, 1.6, 144.2], [-35.9, 6.6, 159.5], 73], w: [[-27.6, 1.6, 144.9], [-36.9, 5.0, 159.5], 57] }, sec: 9 },
-    window: { t: [[-37.9, 1.62, 154.6], [-36.15, 1.08, 151.9], 50], w: [[-38.3, 1.55, 154.7], [-36.0, 1.05, 151.9], 37] },
-    her: { t: [[-34.75, 1.62, 149.75], [-36.25, 1.02, 151.75], 50], w: [[-34.7, 1.50, 149.8], [-36.0, 1.02, 151.8], 38] },          // (from the street, over the empty seat: behind her Lulu, and City Hall)
-    wind: { t: [[-37.05, 2.02, 149.55], [-36.36, 1.16, 151.74], 47], w: [[-36.95, 1.92, 150.00], [-36.22, 1.24, 151.74], 38] },          // (over the empty seat, onto the dial: it faces her)
-    rear: { t: [[-41.9, 1.80, 151.70], [-37.6, 1.06, 152.35], 48], w: [[-39.9, 1.64, 151.65], [-37.5, 1.10, 152.15], 40] },          // (over the trunk: there's her face)
-    hand: { t: [[-41.15, 1.70, 151.55], [-37.50, 1.04, 152.36], 44], w: [[-40.10, 1.56, 151.55], [-37.45, 1.16, 152.28], 35] },          // (both of them whole: what goes from one hand to the other is between them)
+    hall: { t: [[-31.6, 1.5, 142.9], [-36.9, 5.4, 159.5], 72], w: [[-27.2, 1.55, 144.4], [-36.9, 4.9, 159.5], 58], to: { t: [[-31.8, 1.6, 143.4], [-36.9, 5.5, 159.5], 71], w: [[-27.6, 1.6, 144.9], [-36.9, 5.0, 159.5], 57] }, sec: 9 },
+    window: { t: [[-34.6, 1.80, 155.9], [-35.86, 1.12, 152.2], 45], w: [[-38.3, 1.55, 154.7], [-36.0, 1.05, 151.9], 37] },
+    her: { t: [[-37.9, 1.62, 154.6], [-36.42, 1.14, 151.9], 44], w: [[-34.7, 1.50, 149.8], [-36.0, 1.24, 151.8], 42] },          // (sideways from the street, over the empty seat: behind her Lulu, and City Hall; upright her face, and the timer)
+    wind: { t: [[-37.6, 2.05, 149.2], [-36.08, 1.17, 152.0], 48], w: [[-36.95, 1.92, 150.00], [-36.22, 1.32, 151.74], 40] },          // (over the empty seat, onto the dial: it faces her)
+    rear: { t: [[-41.9, 1.80, 151.70], [-37.6, 1.20, 152.32], 45], w: [[-39.9, 1.64, 151.65], [-37.5, 1.10, 152.15], 40] },          // (over the trunk: there's her face)
+    hand: { t: [[-41.15, 1.70, 151.55], [-37.50, 1.15, 152.29], 48], w: [[-40.10, 1.56, 151.55], [-37.45, 1.16, 152.28], 35] },          // (both of them whole: what goes from one hand to the other is between them)
 };
 /** Through the windshield, from in front of the hood: the two of them. It rides along. */
 function hood(dt, cam) { const c = ctx.car, f = [Math.sin(c.h), Math.cos(c.h)], s = [Math.cos(c.h), -Math.sin(c.h)], t = tall(), F = t ? 3.0 : 2.7, X = t ? 0.05 : 0.35; cam.position.set(c.pos.x + f[0] * F + s[0] * X, t ? 1.95 : 1.75, c.pos.z + f[1] * F + s[1] * X); cam.lookAt(c.pos.x - f[0] * 0.25, t ? 1.16 : 1.27, c.pos.z - f[1] * 0.25); const v = t ? 46 : 33; if (cam.fov !== v) { cam.fov = v; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); }
@@ -113,7 +114,7 @@ function tick(dt, T) {
         const k = p.x < -150 ? 0.42 : p.x < -70 ? 0.32 : 0.22; if (k !== N.wet) { N.wet = k; ctx.atmos.debug.weather("rain", k); cue("up.rain", null, k); }
     }
     if (N.phase === "park" && N.s >= N.rail.len - 0.05) { N.phase = "kerb"; N.at = 0; A.updateEngine(0, 0, 0, 0, false, false); }
-    if (N.phase === "drive" || N.phase === "park") { if (N.phase === "park") { thumbs.pedals(false); thumbs.stick("off"); } }
+    if (N.phase === "park" || N.phase === "kerb" && !N.w) { thumbs.pedals(false); thumbs.stick("off"); }
     // on foot, to the door
     if (N.w) { const w = N.w; w.x = cl(w.x, UP.hall[0] - 7.5, UP.hall[0] + 7.5); w.z = cl(w.z, 152.5, UP.hall[1] - 0.9); if (!w.way && w.still > UP.alone || N.goes) { if (!w.way) { w.way = { v: 1.6, pts: [[UP.hall[0], 155.4], [UP.hall[0], UP.hall[1] - 1.0]], then: () => { if (N) N.enters = true; } }; } } w.y = lerp(0.05, UP.hall[2], ease((w.z - 154.7) / 1.9)); w.tick(dt, { mine: true, talk: says === "lulu" }); N.near = !N.enters && Math.abs(w.x - UP.hall[0]) < 1.7 && w.z > UP.hall[1] - 2.6; if (N.near && pressed()) { input.pressed.interact = false; N.goes = true; } if (N.enters && !N.inside) { N.inside = true; N.near = false; H.prompt(""); cue("hall.door", () => noise(0.3, 0.05, 420), true); } if (N.near && !N.goes && !ctx.paused) promptAt(glyph("interact"), _v.set(wx(UP.hall[0], UP.hall[1]), 1.9, wz(UP.hall[0], UP.hall[1])), ctx.camera, 0); else if (N.asked) H.prompt(""); N.asked = N.near && !N.goes; }
     if (N.wish) { const q = N.wish; if (q.fn(dt, q) === false) N.wish = null; }
@@ -141,8 +142,8 @@ export const ACT = {
     upturn: () => { N.L.look(face(N.M)); N.M.look(face(N.L)); N.L.obj.rotation.y = Math.atan2(UP.car[0] - (N.late ? 0.8 : 0) - N.L.obj.position.x, UP.car[1] - N.L.obj.position.z); shot(N.late ? "rear" : "window"); }, upher: () => shot(N.late ? "rear" : "her", N.late ? 0 : 0), upboth: () => shot(N.late ? "rear" : "window"),
     /** ✋ The key is still in her hand. Mirel holds hers open; she puts it in, and it closes round it. Whoever waits too long does it by herself. */
     upkey: async () => {
-        const n = N, L = n.L, M = n.M, k = n.key = key(), palm = w => { M.B.propL.getWorldPosition(_v); return { x: _v.x, y: _v.y + 0.07, z: _v.z, w, left: false }; }; shot("hand", 0.7); L.feel("ashamed"); (L.B.handR || L.B.hand).add(k); k.position.set(0, -0.075, 0.02); M.pose("keytake", 0.7); const t0 = n.t; n.asks = true;
-        await new Promise(r => { n.wish = { fn: () => { L.hand = palm(0.45 * ease((n.t - t0) / 0.6)); if (!ctx.paused) promptAt(glyph("interact"), k.getWorldPosition(_w), ctx.camera, 0); if (n.t - t0 > 0.5 && pressed() || n.t - t0 > UP.key) { input.pressed.interact = false; r(); return false; } } }; }); if (N !== n) return; n.asks = false; H.prompt(""); const t1 = n.t; M.look(k);
+        const n = N, L = n.L, M = n.M, k = n.key = key(), palm = w => { M.B.propL.getWorldPosition(_v); return { x: _v.x, y: _v.y + 0.07, z: _v.z, w, left: false }; }; shot("hand", 0.7); L.feel("ashamed"); (L.B.handR || L.B.hand).add(k); k.position.set(0, -0.075, 0.02); M.pose("keytake", 0.7); const t0 = n.t; asks(n, true);
+        await new Promise(r => { n.wish = { fn: () => { L.hand = palm(0.45 * ease((n.t - t0) / 0.6)); if (!ctx.paused) promptAt(glyph("interact"), k.getWorldPosition(_w), ctx.camera, 0); if (n.t - t0 > 0.5 && pressed() || n.t - t0 > UP.key) { input.pressed.interact = false; r(); return false; } } }; }); if (N !== n) return; asks(n, false); H.prompt(""); const t1 = n.t; M.look(k);
         await new Promise(r => { n.wish = { fn: () => { const u = n.t - t1; L.hand = palm(0.45 + 0.55 * ease(u / 0.45) - ease((u - 0.95) / 0.6)); if (u > 0.7) once("given", () => { M.holds(k); k.position.set(0, 0, 0); cue("up.key", () => tone(2300, 0.09, "triangle", 0.03)); rumble(0.1, 0.1, 50); }); if (u > 1.05 && M.cur.name !== "keykeep") M.pose("keykeep", 0.8); if (u > 3.4) { L.hand = null; r(); return false; } } }; }); if (N === n) M.look(null);
     },
     /** She takes the timer off the dashboard and winds it up as far as it goes. The cake of six: it had stopped, and she shakes it first. */
