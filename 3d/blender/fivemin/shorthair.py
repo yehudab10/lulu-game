@@ -12,7 +12,7 @@ def lock(b, F, c, d, L, w, lift, cols, k, sway=0., n=4, hd={"head": 1.}):
     for i in range(n): s = nrm(np.cross(D[i], flow(D[i]) if i < n - 1 else O[i] - O[i - 1])); P.append([O[i] + D[i] * (up[i] - .0026) + s * W[i], O[i] + D[i] * (up[i] + .0014), O[i] + D[i] * (up[i] - .0026) - s * W[i]])
     V, T = grid(P, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * (V[T].mean(1) - c)).sum() > 0 else T[:, ::-1]
     K = np.tile(np.array([C(q) for q in cols]), (n, 1)) * np.interp(np.repeat(t, 3), [0, .4, 1], [.90, 1., 1.03])[:, None]; b.add(V, T, K, hd, "all", .95, kind=HAIR, s=lambda v: (np.arange(len(v)) % 3) * w * 1.6 + k)
-def shorthair(b, F, c, edge, front, tones, body=.006, w=.0085, L=.070, rows=((0., 28), (.20, 21), (.42, 15), (.66, 7)), cover=(.50, .40), seed=0, nu=36, nv=6):
+def shorthair(b, F, c, edge, front, tones, body=.006, w=.0085, L=.070, rows=((0., 27), (.20, 20), (.42, 13), (.66, 5)), cover=(.50, .40), seed=0, nu=36, nv=6):
     """edge(a): how low it goes, `a` round his head from the front (as in cap(), a height) · front(a): the hairline · tones: [(colour, how often), …] · body: how thick it is · cover: how far back his yarmulke sits, how big it is: nothing's drawn under it"""
     R = np.random.default_rng(seed); cols, p = [C(q[0]) for q in tones], np.array([q[1] for q in tones], float); p /= p.sum(); pick = lambda: cols[R.choice(len(cols), p=p)] * (1 + R.normal(0, .03)); ax = rot([1, 0, 0], -cover[0]) @ np.array([0, 1., 0]); under = math.cos(cover[1])
     mean = sum(q * x for q, x in zip(cols, p)); lo = lambda a: float(front(abs(a)) if abs(a) < 1.34 else edge(abs(a))) / .172
