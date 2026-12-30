@@ -12,12 +12,13 @@ const mats = new Map();
 /** Somebody who stands right before the lens is drawn in fewer and fewer dots, down to nothing (guard.js says who, and how much: 0 … 1). In a material of its own, on the same program. */
 export const GONE = "uniform float uGone;\n", GO = "if(uGone>.004&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<uGone)discard;\n";
 function material(style, mine) {
-    const key = JSON.stringify(style || 0); if (!mine && mats.has(key)) return mats.get(key); const S = Object.assign({ petal: "#f3d6e6", petal2: "#f0b83c", lobe: 0.075, grid: 12.7324, hair: "", skin: "#ffffff", a: "#ffffff", b: "#ffffff", c: "#ffffff", d: "#ffffff", wet: 0, deep: 0 }, style);
+    const key = JSON.stringify(style || 0); if (!mine && mats.has(key)) return mats.get(key); const S = Object.assign({ petal: "#f3d6e6", petal2: "#f0b83c", lobe: 0.075, grid: 12.7324, hair: "", skin: "#ffffff", a: "#ffffff", b: "#ffffff", c: "#ffffff", d: "#ffffff", wet: 0, deep: 0, print: 0 }, style);
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }); m.name = "Folk"; const gone = m.userData.gone = { value: 0 }; m.userData.style = style;
     m.onBeforeCompile = s => {
-        s.uniforms.uGone = gone; s.uniforms.uLobe = { value: S.lobe }; s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) }; const hc = new THREE.Color(S.hair || "#ffffff"); s.uniforms.uHair = { value: S.hair ? hc.multiplyScalar(1.61) : hc }; s.uniforms.uC = { value: [S.a, S.b, S.c, S.d].map(q => new THREE.Color(q).multiplyScalar(1.61)) }; s.uniforms.uWet = { value: S.wet }; s.uniforms.uDeep = { value: S.deep }; s.uniforms.uSkin = { value: new THREE.Color(S.skin) };          // (hair that takes a colour is drawn in a grey of 0.62)
+        s.uniforms.uGone = gone; s.uniforms.uLobe = { value: S.lobe }; s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) }; const hc = new THREE.Color(S.hair || "#ffffff"); s.uniforms.uHair = { value: S.hair ? hc.multiplyScalar(1.61) : hc }; s.uniforms.uC = { value: [S.a, S.b, S.c, S.d].map(q => new THREE.Color(q).multiplyScalar(1.61)) }; s.uniforms.uWet = { value: S.wet }; s.uniforms.uDeep = { value: S.deep }; s.uniforms.uPrint = { value: S.print };          // (nightclothes: 0 dots, 1 a check, 2 small flowers, `c` on `b`. Never stripes: on an old man in pajamas they look like a camp uniform)
+        s.uniforms.uSkin = { value: new THREE.Color(S.skin) };          // (hair that takes a colour is drawn in a grey of 0.62)
         s.vertexShader = "attribute vec2 stuff;varying vec2 vStuff;varying vec3 vRest;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvStuff=stuff;vRest=position;");
-        s.fragmentShader = `${GONE}varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2,uHair,uSkin,uC[4];uniform float uWet,uDeep,uLobe;
+        s.fragmentShader = `${GONE}varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2,uHair,uSkin,uC[4];uniform float uWet,uDeep,uPrint,uLobe;
 float fh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
 ` + s.fragmentShader.replace("#include <color_fragment>", `${GO}#include <color_fragment>
@@ -32,7 +33,10 @@ else if(kd==9){vec2 q=vRest.xz*34.+vRest.y*21.;float a=abs(fn(q)-.5)*2.,b=abs(fn
 else if(kd==12){float w=fwidth(cl.y)*300.;diffuseColor.rgb*=uC[0]*(1.+(fn(vRest.xy*300.+vRest.z*210.)-.5)*.42*(1.-smoothstep(.6,2.5,w)));}
 else if(kd==17){vec2 q=vec2(vRest.x*9.,vRest.z*70.),f=fract(q);float w=1.-smoothstep(.3,1.2,fwidth(q.y));diffuseColor.rgb*=1.-.45*mix(.42,step(.45,f.y)*step(.10,f.x)*step(.25,fh(floor(vec2(q.x*7.,q.y)))),w);}
 else if(kd==13)diffuseColor.rgb*=uC[0];else if(kd==16)diffuseColor.rgb*=uC[3];
-else if(kd==14){float q=vStuff.x*26.,e=fwidth(q)*.8,f=abs(fract(q)-.5);diffuseColor.rgb*=mix(uC[2],uC[1],mix(smoothstep(.15-e,.15+e,f),.68,smoothstep(.3,.9,e)));}
+else if(kd==14){vec3 n=abs(cross(dFdx(vRest),dFdy(vRest)));vec2 q=vec2(n.z>max(n.x,n.y)*.9?vRest.x:vRest.z,vRest.y)*(uPrint>1.5?17.:uPrint>.5?14.:27.),w=fwidth(q);float e=max(w.x,w.y)*.8,far=smoothstep(.35,1.1,e),k;
+ if(uPrint>.5&&uPrint<1.5){vec2 f=abs(fract(q)-.5),g=mix(1.-smoothstep(vec2(.25)-e,vec2(.25)+e,f),vec2(.5),far);k=(g.x+g.y)*.5;}
+ else{q.x+=mod(floor(q.y),2.)*.5;vec2 f=fract(q)-.5;float r=length(f),p=uPrint>1.5?.235+.085*cos(atan(f.y,f.x)*5.):.19;k=mix(1.-smoothstep(p-e,p+e,r),uPrint>1.5?.19:.11,far);if(uPrint>1.5)k*=mix(smoothstep(.06-e,.09+e,r),1.,far);}
+ diffuseColor.rgb*=mix(uC[1],uC[2],k);}
 else if(kd==15){vec2 q=vec2(vStuff.x,(vStuff.y-15.)*2.6)*9.,e=fwidth(q)*.8,f=abs(fract(q)-.5),g=mix(1.-smoothstep(vec2(.25)-e,vec2(.25)+e,f),vec2(.5),smoothstep(.3,.9,e));diffuseColor.rgb*=mix(uC[1],uC[0],(g.x+g.y)*.5);}
 else if(kd==18){vec2 q=cl*vec2(1.,1.)*92.;q.x+=mod(floor(q.y),2.)*.5;vec2 i=floor(q),f=fract(q)-.5;float w=1.-smoothstep(.5,1.6,fwidth(q.y)),h=fh(i+3.),g=pow(max(0.,sin(h*6.283+dot(normalize(vViewPosition),vec3(17.,11.,5.))*(1.+h))),42.);diffuseColor.rgb*=uC[0]*mix(1.,.72+.62*h-.55*smoothstep(.36,.52,length(f)),w);gl=g*mix(.06,.75,w);}
 if(kd<5||kd>10)diffuseColor.rgb*=1.-.30*uWet;if(kd==2)diffuseColor.rgb*=1.-uDeep*uWet;`)

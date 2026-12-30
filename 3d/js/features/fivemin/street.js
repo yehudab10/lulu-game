@@ -36,7 +36,7 @@ export const fraidy = () => { const p = new Neighbor(models.fiveFraidy, FRAIDY, 
 // Bent forward from the hips, his knees never quite straight, one hand on his back, as he's walked all his life. In front of him the leash. When he leaves he gets faster and faster, and doesn't run.
 const LF = { fL: [0.040, 0, 0.030, 0.30, 0], fR: [-0.040, 0, -0.020, -0.30, 0] }, L0 = { ...LF, hips: [0, -0.022, -0.030], turn: [0.10, 0, 0], spine: [0.16, 0, 0], chest: [0.20, 0, 0], neck: [0.12, 0, 0], head: [-0.46, 0, 0] }, HOLD = { h: [0.205, 0.840, 0.300], e: [0.8, -0.7, -0.7], f: [-0.10, -0.15, 1], p: [-0.95, -0.2, 0], g: 0.85, th: 0.7 }, BEHIND = { h: [-0.030, 0.880, -0.215], e: [-1, 0.1, -0.6], f: [0.85, 0.15, 0.05], p: [0.05, 0.15, -1], g: 0.45 };
 const LEIBISH = {
-    name: "Leibish", still: "stand", seat: "sit", mood: "polite", eager: 1.1, back: 1.5, style: { a: "#6f8a5e", b: "#c3d2e6", c: "#6684ad" }, step: { stride: 0.50, lift: 0.030, bob: 0.010, sway: 0.012, roll: 0.040, wide: 0.044, out: 0.30, long: 0.42, norun: true },
+    name: "Leibish", still: "stand", seat: "sit", mood: "polite", eager: 1.1, back: 1.5, style: { a: "#6f8a5e", b: "#f4dfae", c: "#c65f42" }, step: { stride: 0.50, lift: 0.030, bob: 0.010, sway: 0.012, roll: 0.040, wide: 0.044, out: 0.30, long: 0.42, norun: true },
     moods: { beam: { laugh: 0.55, smile: 0.6, glad: 1, browL: 0.7, browR: 0.7, head: [-0.05, 0, 0.08] } },
     poses: {
         stand: { ...L0, L: HOLD, R: BEHIND }, walk: { ...L0, spine: [0.20, 0, 0], L: { ...HOLD, h: [0.195, 0.830, 0.330] }, R: BEHIND },
@@ -95,12 +95,12 @@ const ARMS = {
 };
 /** size: [wide, tall, deep]; on: what they wear (the rest is off); stands: two ways to stand, by turns */
 const STREET = [
-    { on: ["robe", "gown", "scarf"], size: [1.06, 0.94, 1.06], stands: ["hug", "mouth"], style: { a: "#8fa3c4", b: "#e6e1ee", c: "#b4a3cf", d: "#b98aa6", hair: "#8d857c" }, step: [0.36, 0.05, 0.2] },
-    { on: ["robe", "pajama", "bald", "beard"], size: [0.95, 1.07, 0.96], stands: ["collar", "hang"], style: { a: "#44566e", b: "#d8d2c0", c: "#93886f", d: "#3f332a", hair: "#a9a49b", skin: "#fff0ea" }, step: [0.62, 0.03, 0.3] },
-    { on: ["coat", "gown", "curls", "specs"], size: [1.12, 0.98, 1.10], stands: ["brow", "hug"], style: { a: "#7a5a46", b: "#f0dfe0", c: "#d9a3b0", d: "#8d5a78", hair: "#a8602f" }, step: [0.42, 0.07, 0.25] },
-    { on: ["shirt", "pajama", "bald", "specs", "paper"], size: [0.98, 1.0, 0.96], stands: ["roof", "roof"], style: { a: "#c8c0ae", b: "#e8d9b8", c: "#a5684a", d: "#6b5140", hair: "#54443a", skin: "#f6dfd2" }, step: [0.54, 0.03, 0.24] },
-    { on: ["coat", "gown", "shower"], size: [0.92, 1.03, 0.93], stands: ["mouth", "brow"], style: { a: "#5f7d5a", b: "#dfe6da", c: "#8fae8b", d: "#8ed0d6", hair: "#6b5a48", skin: "#fbe6d8" }, step: [0.40, 0.03, 0.12] },
-    { on: ["coat", "pajama", "short", "beard"], size: [1.05, 1.03, 1.08], stands: ["hang", "collar"], style: { a: "#3b3a45", b: "#c9d6da", c: "#7f97a4", d: "#4a3a2c", hair: "#7a4a2a" }, step: [0.60, 0.05, 0.28] },
+    { on: ["robe", "gown", "scarf"], size: [1.06, 0.94, 1.06], stands: ["hug", "mouth"], style: { a: "#8fa3c4", b: "#eadcf4", c: "#9a6cc0", print: 2, d: "#b98aa6", hair: "#8d857c" }, step: [0.36, 0.05, 0.2] },
+    { on: ["robe", "pajama", "bald", "beard"], size: [0.95, 1.07, 0.96], stands: ["collar", "hang"], style: { a: "#44566e", b: "#f2d791", c: "#c4742f", d: "#3f332a", hair: "#a9a49b", skin: "#fff0ea" }, step: [0.62, 0.03, 0.3] },
+    { on: ["coat", "gown", "curls", "specs"], size: [1.12, 0.98, 1.10], stands: ["brow", "hug"], style: { a: "#7a5a46", b: "#f8d9d6", c: "#cf5a74", print: 2, d: "#8d5a78", hair: "#a8602f" }, step: [0.42, 0.07, 0.25] },
+    { on: ["shirt", "pajama", "bald", "specs", "paper"], size: [0.98, 1.0, 0.96], stands: ["roof", "roof"], style: { a: "#c8c0ae", b: "#f6dfae", c: "#d58a4a", print: 1, d: "#6b5140", hair: "#54443a", skin: "#f6dfd2" }, step: [0.54, 0.03, 0.24] },
+    { on: ["coat", "gown", "shower"], size: [0.92, 1.03, 0.93], stands: ["mouth", "brow"], style: { a: "#5f7d5a", b: "#d9ecc4", c: "#5c9a58", d: "#8ed0d6", hair: "#6b5a48", skin: "#fbe6d8" }, step: [0.40, 0.03, 0.12] },
+    { on: ["coat", "pajama", "short", "beard"], size: [1.05, 1.03, 1.08], stands: ["hang", "collar"], style: { a: "#3b3a45", b: "#5fa39c", c: "#f3e2b4", d: "#4a3a2c", hair: "#7a4a2a" }, step: [0.60, 0.05, 0.28] },
 ];
 const defs = STREET.map((q, i) => { const st = { ...O0, ...feet(1 + (i % 3) * 0.25, q.step[2]) }; return { name: "Neighbor" + i, still: "stand", seat: "sit", mood: ["scared", "shut", "awe", "doubt", "scared", "awe"][i], style: q.style, step: { stride: q.step[0], lift: 0.018 + (i % 3) * 0.008, bob: 0.010, sway: 0.016 + (i % 2) * 0.014, roll: q.step[1], wide: 0.052 + (i % 3) * 0.010, out: q.step[2], long: 0.3 }, poses: { stand: { ...st, ...ARMS[q.stands[0]] }, other: { ...st, ...ARMS[q.stands[1]] }, walk: { ...st, ...(q.stands[0] === "hang" || q.stands[0] === "brow" || q.stands[0] === "mouth" ? HANG : ARMS[q.stands[0]]) }, sit: { ...st, sit: true, hips: [0, -0.345, 0], fL: [0.040, 0, 0.330, 0.1, 0], fR: [-0.040, 0, 0.325, -0.1, 0], L: { h: [0.100, 0.640, 0.300], e: [1, -0.3, -0.5], f: [-0.5, -0.1, 0.7], p: [-0.1, -0.95, -0.2], g: 0.35 }, R: { h: [-0.100, 0.640, 0.300], e: [-1, -0.3, -0.5], f: [0.5, -0.1, 0.7], p: [0.1, -0.95, -0.2], g: 0.35 } } }, acts: { other: { pose: "other", secs: 4, in: 0.6 } } }; });
 const OFF = Object.fromEntries(["robe", "coat", "gown", "shirt", "pajama", "scarf", "shower", "curls", "bald", "short", "beard", "specs", "paper"].map(k => [k, false]));
