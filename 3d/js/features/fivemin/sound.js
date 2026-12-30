@@ -194,17 +194,17 @@ export function lamp(W) {
 // ───────────────────────── 5.5 · what you wrote ─────────────────────────
 /** The sea, the cart and the lamp going over; the coins and their notes are write.js's own. M: its mouth, so that all of it stops together. Everything here stays under the coins: they're the tune. */
 export function cart(M) {
-    let left = 1, over = 9;
+    let left = 1, over = 9, hops = 0;
     return {
         /** once a turn of the wheel (k: how fast 0…1) · Lulu puts her weight on it · a wheel stands crooked */
         squeak(k = 0.5) { M.play("cart-squeak", { vol: 0.45 + 0.35 * k, rate: 0.94 + 0.16 * k }); }, creak() { M.play("cart-squeak", { vol: 0.9, rate: 0.74 }); }, jam() { M.play("cart-jam"); },
         kick(k = 1) { M.play("cart-kick", { vol: 0.55 + 0.45 * k, rate: rnd(0.97, 1.04) }); }, /** it gives a little sigh */ sigh() { M.play("cart-sigh"); },
         /** after a hop. With a load in it it's heavy; nearly empty it's a tin */
-        land(k = 1) { M.play("cart-land", { take: (Math.random() < 1 - clamp((left - 0.12) / 0.4) ? 4 : 1) + Math.floor(Math.random() * 3), vol: k * mix(1, 0.8, left) }); },
+        land(k = 1) { M.play("cart-land", { take: (Math.random() < 1 - clamp((left - 0.12) / 0.4) ? 4 : 1) + (hops += 1 + Math.floor(Math.random() * 2)) % 3, vol: k * mix(1.5, 0.9, left) }); },
         /** Every frame. v: how fast it rolls (m/s) · left 0…1: what's still in it · high: 1 from above, 0 beside it · beam: from the light to where the cart is (rad, going down through 0 when it gets there; 0.63 a second) */
         update(dt, { v = 0, left: l = left, high = 0, beam = null } = {}) {
             left = clamp(l); const r = clamp(v / 9) ** 0.6, e = clamp((0.45 - left) / 0.45) ** 1.5; M.to("sea-below", mix(0.75, 1, high), { tc: 0.8 });
-            M.to("cart-roll", r * mix(1, 0.55, high), { tc: 0.07, rate: mix(0.72, 1.12, r), hz: mix(6500, 3600, high) }); M.to("cart-tin", r * e * mix(1, 0.85, high), { tc: 0.06, rate: mix(0.9, 1.06, r) });
+            M.to("cart-roll", r * mix(1, 0.75, high), { tc: 0.07, rate: mix(0.72, 1.12, r), hz: mix(6500, 3600, high) }); M.to("cart-tin", r * e * 1.6, { tc: 0.06, rate: mix(0.9, 1.06, r) });
             over += dt; if (beam != null && over > 5 && beam > 0 && beam < 0.72) { over = 0; M.play("beam-over", { vol: mix(0.8, 1, high) }); }
         },
     };
