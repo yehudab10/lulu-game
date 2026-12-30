@@ -55,7 +55,7 @@ vec3 bounced(vec3 p, vec3 c) {
     if (p.x > 8.49 && p.z > -1.67) { o = mix(0.35, 1.0, smoothstep(0.0, 0.20, p.y)); }
     else if (p.x > 0.0 && p.y < 0.05) { vec2 q = vec2(max(0.0, 8.50 - p.x), max(0.0, -1.66 - p.z)); o *= 1.0 - 0.52 * exp(-length(q) / 0.20); }
     else if (p.x > 0.0 && p.x > 9.0 && p.y > 0.9) o *= 1.0 - 0.25 * exp(-(p.y - 0.9) / 0.12);
-    return c * vec3(0.76, 0.72, 0.68) * o + vec3(1.0, 0.72, 0.48) * (4.0 / (1.0 + l * 0.16)) * o;
+    return c * vec3(0.75, 0.67, 0.58) * o + vec3(1.0, 0.62, 0.34) * (4.4 / (1.0 + l * 0.16)) * o;
 }
 `;
 
@@ -103,7 +103,8 @@ export class Bare extends Scene {
         this.isOut = on; const s = this.room; this.house.g.visible = on; for (const o of this.front_) o.visible = !on; this.roof.visible = true;   this.hl.intensity = on || this.inside ? 0 : 1.6; this.glow.intensity = on ? 0 : 5; s.sun.color.set(on ? "#FFCB8C" : "#FFB870"); s.sun.intensity = on ? 3.3 : 5.2; s.hemi.color.set(on ? "#E9DEE6" : "#FFE9D2"); s.hemi.groundColor.set(on ? "#8A6E5C" : "#B08A66"); this.hemi = s.hemi.intensity = on ? 1.15 : 1.85; s.sun.castShadow = gfx.T.shadows && on; const t = on ? OUT : new V3(); s.sun.position.set(t.x + (on ? -21 : -3), t.y + (on ? 18 : 19), t.z + 66); s.sun.target.position.set(t.x, t.y + (on ? 1 : 0), t.z + (on ? 4 : 0)); s.sun.target.updateMatrixWorld(); this.snap = true;
     }
     people() {
-        const L = this.L = this.person("lulu", NB.lulu(), this.room); L.f.obj.traverse(q => { if (q.isMesh) q.castShadow = true; }); this.pot = pot(this.own); this.key = key(this.own, this.apt.label); this.key.rotation.set(0, PI, 0); this.g.add(this.key); this.key.visible = false;
+        const L = this.L = this.person("lulu", NB.lulu(), this.room); L.f.obj.traverse(q => { if (q.isMesh) q.castShadow = true; }); this.pot = pot(this.own); this.pot.traverse(o => { if (o.isMesh) { o.material = this.own(o.material.clone()); o.material.color.setRGB(0.70, 0.95, 1.38); } });          // (the evening is orange, the pot stays gray-blue)
+        this.key = key(this.own, this.apt.label); this.key.rotation.set(0, PI, 0); this.g.add(this.key); this.key.visible = false;
         this.E = bareears(); L.steps = () => this.E.step(this.inside); if (this.from === "door") { L.put(this.X + 0.44, -3.66, 0); this.holds(true); } else { this.swing(0); this.inside = true; L.put(this.X + 0.70, -0.85, 0); this.holds(true); if (this.from === "window") { this.down(); L.put(0.9, 1.2, 0); } } this.solid = this.flat.walls.map(q => ({ ...q })); this.bounds = null;
     }
     holds(on) { const p = this.pot; if (on) { this.L.f.obj.add(p); p.position.set(0.045, 1.015, 0.255); p.rotation.set(0, 0.3, 0); this.L.pose("coatarm", 0.3); } else { this.g.add(p); this.L.pose("stand", 0.4); } this.arm = on; }

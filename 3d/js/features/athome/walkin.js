@@ -76,7 +76,10 @@ export class Scene {
     step(dt, P = {}) {
         dt = Math.min(dt, 0.05); this.t += dt; const use = !!(P.interact || P.confirm), moved = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.22; if (use || moved) this.idle = 0; else this.idle += dt;
         if (this.free) this.stick(dt); if (this.asks && use) { this.asks.hit = true; this.used = true; } if (this.every) this.every(dt, use && !this.used, P); this.used = false; this.Z.tick(dt); for (const p of this.folk) if (p.f.obj.visible && p.set !== false) p.tick(dt); if (this.late) this.late(dt); talk.tick(dt); this.lens(dt); thumbs.stick(this.free ? "on" : this.thumb || "off"); thumbs.pedals(false);
-        const w = this.asks ? this.asks.where : this.spot; this.hot = w || null; if (w && !ctx.paused) { const v = typeof w === "function" ? w() : w; promptAt(glyph("interact"), v.isVector3 ? v : _a.set(...v), this.set.camera, 0); } else HUD.prompt("");
+        let w = this.asks ? this.asks.where : this.spot;
+        // walking about: there's no hand for something that isn't in the picture. Once she stands still, the picture comes round to it
+        if (w && w === this.spot && this.F && this.free) { const v = typeof w === "function" ? w() : w; (v.isVector3 ? _a.copy(v) : _a.set(...v)); const x = _a.x, z = _a.z; _a.project(this.set.camera); if (_a.z > 1 || Math.abs(_a.x) > 0.88 || Math.abs(_a.y) > 0.92) { w = null; if (this.L.v < 0.15) this.yaw += wrap(Math.atan2(x - this.L.x, z - this.L.z) - this.yaw) * tau(dt, 2.6); } }
+        this.hot = w || null; if (w && !ctx.paused) { const v = typeof w === "function" ? w() : w; promptAt(glyph("interact"), v.isVector3 ? v : _a.set(...v), this.set.camera, 0); } else HUD.prompt("");
     }
     free_() { this.gone = true; talk.hush(); HUD.prompt(""); if (this.away) this.away(); for (const { f } of this.folk) { f.hand = f.hand2 = null; f.obj.removeFromParent(); f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); if (f.own) f.own.dispose(); } }
 }
