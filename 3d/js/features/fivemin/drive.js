@@ -25,6 +25,7 @@ import { lot } from "./lot.js";
 import { cue, promptAt } from "./night.js";
 import { fetchHome } from "./ears.js";
 import { facts } from "./state.js";
+import { glance } from "./glance.js";
 import { world, mirelTo, fade } from "./stage.js";
 import { hideTagged } from "../town/kit.js";
 import { toLocal, wx, wz, wH } from "../town/plan.js";
@@ -343,7 +344,7 @@ function bus(dt, p) {
 }
 function moves() { const b = N.bus; if (!b || b.away) return; const [x, z, h] = DR.bus; b.away = true; const k = AXLES / 2, f = [x + Math.sin(h) * k, z + Math.cos(h) * k]; b.rear = [x - Math.sin(h) * k, z - Math.cos(h) * k]; b.rail = new Rail([f, [f[0] + 0.7, f[1] - 1.6], [f[0] + 0.7, f[1] - 5], [-245.1, z - 13], [-246.4, z - 27], [-246.4, 0], [-246.4, -120], [-246.4, -190]]); cue("drive.bus", () => { }); }
 function honk() {
-    const p = K.at({}); if (!["look", "after", "cake"].includes(N.phase)) return; const b = N.bus, dz = p.z - PK.bench[1]; if (N.co && Math.abs(p.x + 243) < 14 && dz > -44 && dz < 38) { if (N.phase === "cake") facts().crossed = "honked"; if (dz > -BY.past && dz < BY.before + 8) N.honked = N.t; N.co.wave(); N.L.look(face(N.co.M)); after(2.4, () => { if (!N.film && !N.walk) N.L.look(null); }); }          // (whoever calls is heard)
+    const p = K.at({}); if (!["look", "after", "cake"].includes(N.phase)) return; const b = N.bus, dz = p.z - PK.bench[1]; if (N.co && Math.abs(p.x + 243) < 14 && dz > -44 && dz < 38) { if (N.phase === "cake") facts().crossed = "honked"; if (dz > -BY.past && dz < BY.before + 8) N.honked = N.t; N.co.wave(); if (p.x < -242 && !N.film && !N.walk) { /* (from the Parkway; in the lane on the other side the parked cars stand in front of her) */ const n = N, co = N.co; glance(co.M.obj, 1.0, () => N === n && N.co === co && !N.film && !N.walk); } N.L.look(face(N.co.M)); after(2.4, () => { if (!N.film && !N.walk) N.L.look(null); }); }          // (whoever calls is heard)
     if (b && !b.away && Math.hypot(p.x - b.g.position.x, p.z - b.g.position.z) < 48) after(0.55, () => { cue("drive.answer", () => A.sfxHorn(true)); after(0.7, () => { A.sfxHorn(false); moves(); }); }); }
 on("honk", () => { if (N) honk(); });
 /** Through the kitchen door. */
@@ -362,7 +363,7 @@ const SHOTS = {
     bite: { t: [[-165.2, 1.5, 219.2], [-166.35, 1.30, 217.2], 38], w: [[-165.2, 1.5, 219.2], [-166.5, 1.34, 217.2], 27] },
     dash: { t: [[-166.9, 1.66, 216.4], [-167.1, 1.05, 217.7], 45], w: [[-166.88, 1.55, 216.45], [-167.08, 1.12, 217.7], 34] },
     dashw: { t: [[-166.76, 2.12, 216.5], [-167.02, 1.04, 217.6], 40], w: [[-166.76, 2.12, 216.55], [-167.0, 1.08, 217.6], 33] },          // (with Mirel in the seat: over both their heads)
-    load: { t: [[-168.7, 2.15, 209.4], [-167.55, 1.05, 219], 56], w: [[-171.0, 1.75, 214.2], [-167.7, 1.0, 218.6], 44] },
+    load: { t: [[-168.6, 1.75, 212.0], [-166.95, 1.05, 218.6], 58], w: [[-171.0, 1.75, 214.2], [-167.7, 1.0, 218.6], 44] },
     door: { t: [[109.6, 2.3, -52.6], [117.5, 1.4, -61.5], 60], w: [[111.4, 2.0, -55.2], [119.2, 1.45, -64], 44] },
 };
 function look(dt, cam) { if (!N) return; if (N.film) B.picture(N, dt, cam); else if (N.walk) N.walk.look(dt, cam); N.rows.draw(cam); }

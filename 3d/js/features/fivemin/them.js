@@ -22,8 +22,8 @@ import * as ALOFT from "./aloft.js";
 import * as P from "./props.js";
 import { Gold } from "./sheet.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r);
-/** done: so much of what one sees is clean, and it's a clean pane · idle: so long nobody wipes, then Mirel does · stroke: how long one ✋ takes, and one of hers (s) · rag: half its width · hand: so long hers waits · stick: how fast the rag goes with it (m/s) */
-export const TH = { done: 0.70, idle: 3.2, stroke: [0.95, 2.1], rag: 0.115, hand: 20, stick: 1.05 };
+/** done: so much of what one sees is clean, and it's a clean pane · idle: so long nobody wipes, then Mirel does · stroke: how long one ✋ takes, and one of hers (s) · rag: half its width · hand: so long hers waits · now: Mirel's own hand is up for so long, once in so long (s) · stick: how fast the rag goes with it (m/s) */
+export const TH = { done: 0.70, idle: 3.2, stroke: [0.95, 2.1], rag: 0.115, hand: 20, now: [2.0, 11], stick: 1.05 };
 /** What's behind each pane: [from, to, how wide upright, sideways] */
 const EYE = [0.05, 27.4, -0.4], VIEWS = [
     [EYE, [0.6, 0, -230], [9.5, 6.4]],                                        // the bend, the two puddles, the gold
@@ -41,7 +41,8 @@ export function enter() {
     const G = saltpane(S), rags = {}; for (const who of ["lulu", "mirel"]) rags[who] = rag(who, S);
     // (the coins Mirel laid on the road to town, one night at four)
     const zig = new Gold(120, (s, v, o) => { const x = round(-s), a = -1.0968, q = 1 / Math.hypot(a, 1); return o.set(x + v * q, 0, s + v * a * q); }); for (let i = 0; i < 110; i++) { const k = i / 11 % 2; zig.add(24 + i * 1.9, (k < 1 ? k : 2 - k) * 9.6 - 4.8, true); } zig.day(1); S.set.scene.add(zig.obj);
-    N = { S, T, H, W, G, U, low, rags, zig, Z: waits(), t: 0, log: [], i: 0, inside: true, on: false, day: 0.42, want: false, hit: false, tap: false, f: { on: false }, last: 0, stroke: null, hers: null, pose: { lulu: [0.16, -0.36], mirel: [-0.16, -0.30] }, share: 0, squeak: 0, still: false, shot: "two" };
+    const crumpled = wad(rags.mirel.cloth.material, S);
+    N = { wad: crumpled, S, T, H, W, G, U, low, rags, zig, Z: waits(), t: 0, log: [], i: 0, inside: true, on: false, day: 0.42, want: false, hit: false, tap: false, f: { on: false }, last: 0, stroke: null, hers: null, pose: { lulu: [0.16, -0.36], mirel: [-0.16, -0.30] }, share: 0, squeak: 0, still: false, shot: "two" };
     G.see(...view(0)); A.setMusic(null); lens(0); setState("smThem"); void play(N);
 }
 const view = i => [VIEWS[i][0], VIEWS[i][1], VIEWS[i][2]];
@@ -55,12 +56,23 @@ addTouchButton({ id: "thHand", emoji: "✋", label: "\u00a0", action: "interact"
 const free = e => !(e.target && e.target.closest && e.target.closest("button,.btn,#touch [id^=tx_]")) && !ctx.paused;
 const FINGER = [["pointerdown", e => { if (!N || !free(e)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
 
-/** A rag with a hand on it, flat on the glass. */
+/** A dish towel, checked all over, with a narrow hem: hers red, Mirel's yellow. */
+function towel(who, S) {
+    const c = document.createElement("canvas"), k = c.getContext("2d"), n = 10, q = 256 / n, ink = who === "lulu" ? "200,52,44" : "226,166,20"; c.width = c.height = 256; k.fillStyle = who === "lulu" ? "#f3e6d8" : "#f7ecc4"; k.fillRect(0, 0, 256, 256); k.fillStyle = `rgba(${ink},.52)`; for (let i = 0; i < n; i += 2) { k.fillRect(i * q, 0, q, 256); k.fillRect(0, i * q, 256, q); }
+    k.strokeStyle = "rgba(90,60,30,.35)"; k.lineWidth = 1.5; k.strokeRect(7, 7, 242, 242); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, side: THREE.DoubleSide }); S.set.own(t, m); return m;
+}
+/** The same towel, crumpled in a fist: one corner stands out. */
+function wad(mat, S) {
+    const g = new THREE.SphereGeometry(1, 28, 20), p = g.attributes.position, u = g.attributes.uv, v = new V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const { x, y, z } = v, f = 0.80 + 0.16 * Math.sin(x * 5 + y * 3.1) * Math.cos(z * 4.3 - y * 2) + 0.12 * Math.sin(y * 9 + z * 7), c = Math.pow(Math.max(0, x * 0.5 + y * 0.8 + z * 0.33), 9); u.setXY(i, 0.5 + 0.22 * x + 0.10 * z, 0.5 + 0.22 * y - 0.08 * z); v.multiplyScalar(0.042 * f); v.x += c * 0.022; v.y += c * 0.050; v.z += c * 0.012; p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; S.set.own(g); return m;
+}
+/** It under a hand, flat on the glass. arm: which way the sleeve goes from there (rad) */
 function rag(who, S) {
     const g = new THREE.Group(), t = new THREE.Group(), h = HANDS.hand(who, S.set, { flat: true }).on(0); h.position.set(0, -0.012, 0); t.add(h); t.rotation.order = "ZXY"; t.rotation.x = PI / 2; t.position.z = 0.045; g.add(t);
-    const w = 0.27, q = new THREE.PlaneGeometry(w, w * 0.86, 22, 18), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / w * 2, y = p.getY(i) / w * 2.3, r = Math.hypot(x, y), wob = 1 + 0.07 * Math.sin(Math.atan2(y, x) * 5 + (who === "lulu" ? 0 : 2)); p.setXYZ(i, p.getX(i) * wob, p.getY(i) * wob, 0.010 + 0.016 * Math.max(0, 1 - r) + 0.007 * Math.sin(x * 7 + y * 3) * r + 0.006 * Math.sin(y * 9 - x * 4) * r); } q.computeVertexNormals();
-    const c = document.createElement("canvas"); c.width = c.height = 128; { const k = c.getContext("2d"); k.fillStyle = who === "lulu" ? "#e9e4d6" : "#dfe6e4"; k.fillRect(0, 0, 128, 128); k.fillStyle = who === "lulu" ? "rgba(196,66,56,.75)" : "rgba(58,104,158,.75)"; for (const v of [12, 20, 104, 112]) { k.fillRect(0, v, 128, 4); k.fillRect(v, 0, 4, 128); } } const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const cloth = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ map: tx, roughness: 0.95, side: THREE.DoubleSide })); S.set.own(q, cloth.material); if (S.set.own) S.set.own(tx); g.add(cloth);
-    g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = o.receiveShadow = false; }); S.room.add(g); return { g, t, cloth, x: 0, y: 0, a: 0, k: 0 };
+    const w = 0.215, q = new THREE.PlaneGeometry(w, w * 0.92, 24, 22), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / w * 2, y = p.getY(i) / w * 2.17, r = Math.hypot(x, y), a = Math.atan2(y, x), wob = 1 + 0.10 * Math.sin(a * 5 + (who === "lulu" ? 0 : 2)) - 0.10 * Math.cos(a * 4); p.setXYZ(i, p.getX(i) * wob, p.getY(i) * wob, 0.010 + 0.018 * Math.max(0, 1 - r) + (0.011 * Math.sin(x * 7 + y * 3) + 0.010 * Math.sin(y * 9 - x * 4)) * (0.35 + r)); } q.computeVertexNormals();
+    const cloth = new THREE.Mesh(q, towel(who, S)); S.set.own(q); g.add(cloth); g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = o.receiveShadow = false; });
+    g.updateMatrixWorld(true); let arm = 0; h.traverse(o => { if (o.name !== "sleeve") return; const [K, R] = o.userData.rings, A = o.geometry.attributes.position, at = i => new V3().fromBufferAttribute(A, i * K).add(new V3().fromBufferAttribute(A, i * K + K / 2)).multiplyScalar(0.5).applyMatrix4(o.matrixWorld), d = at(R >> 1).sub(at(1)); if (o.parent.parent.parent.visible) arm = Math.atan2(d.y, d.x); });
+    S.room.add(g); return { g, t, cloth, arm, a: 0, k: 0 };
 }
 
 // ── wiping ──
@@ -86,13 +98,14 @@ function wiping(dt, use) {
     // Mirel's: she does a corner of her own; when nobody else wipes, she goes on, third by third
     const { hh, x } = n.G.rest(), M = n.hers; if (n.still) { /* (she has stopped) */ } else if (n.on && n.t - n.last > TH.idle && n.G.clean() < TH.done && !M) n.hers = { t: 0, f: band(dirty()) };
     if (n.hers) { const s = n.hers; s.t += dt; if (s.t < 0.4) move("mirel", s.f(0), dt, false, 9); else move("mirel", s.f(cl((s.t - 0.4) / TH.stroke[1])), dt, true, 30); if (s.t > TH.stroke[1] + 0.4 || mine) n.hers = null; }
-    else if (!n.still) { const c = n.rubs || [-Math.min(x - 0.06, 0.55), hh * 0.50], a = n.t * 3.1; move("mirel", [c[0] + Math.cos(a) * 0.05, c[1] + Math.sin(a) * 0.035], dt, n.on, 7); }
-    n.rags.mirel.k += ((n.on || n.rubs ? 1 : 0) - n.rags.mirel.k) * tau(dt, 5); if (!n.on && !n.rubs) n.rags.lulu.k += (0 - n.rags.lulu.k) * tau(dt, 5);
+    // (hers comes up now and then, two rounds, and goes down again: one is to look out)
+    const mine_ = n.rubs || (n.on && (n.t - n.since) % TH.now[1] < TH.now[0]); if (!n.hers && !n.still && mine_) { const c = n.rubs || [-Math.min(x - 0.06, 0.55), hh * 0.42], a = n.t * 5.2; move("mirel", [c[0] + Math.cos(a) * 0.07, c[1] + Math.sin(a) * 0.05], dt, n.on && n.rags.mirel.k > 0.9, 9); }
+    n.rags.mirel.k += ((!n.still && (n.hers || mine_) ? 1 : 0) - n.rags.mirel.k) * tau(dt, 5); if (!n.on && !n.rubs) n.rags.lulu.k += (0 - n.rags.lulu.k) * tau(dt, 5);
     n.share = n.G.clean();
 }
 /** Both rags lie on the glass before the lens (and go down out of the picture when there's nothing to wipe). */
 function lay() {
-    const n = N, a = n.G.yaw; for (const who of ["lulu", "mirel"]) { const r = n.rags[who], p = n.pose[who], q = p[0] / 2.36 + a, R = 2.335; r.g.visible = n.inside && r.k > 0.03; const y = SALT.yc + p[1] - (1 - r.k) * 0.9; r.g.position.set(Math.sin(q) * R, y, -Math.cos(q) * R); r.g.rotation.set(0, -q, 0); r.t.rotation.z = r.a * 0.6 + (who === "lulu" ? -0.10 + cl(p[0] * 1.5, -0.7, 0) : 0.10 + cl(p[0] * 1.5, 0, 0.7)); r.cloth.rotation.z = -r.a * 0.8 + n.t * 0; }
+    const n = N, a = n.G.yaw, H = n.G.rest(); for (const who of ["lulu", "mirel"]) { const r = n.rags[who], p = n.pose[who], q = p[0] / 2.36 + a, R = 2.335; r.g.visible = n.inside && r.k > 0.03; const y = SALT.yc + p[1] - (1 - r.k) * 0.9; r.g.position.set(Math.sin(q) * R, y, -Math.cos(q) * R); r.g.rotation.set(0, -q, 0); const m = who === "lulu" ? 1 : -1, z = Math.atan2(-H.hh - 0.10 - p[1], m * (H.x + 0.12) - p[0]) - r.arm; r.t.rotation.z = Math.atan2(Math.sin(z), Math.cos(z)) + r.a * 0.3; r.cloth.rotation.z = -r.a * 0.8 + (r.t.rotation.z) * 0.35; }
 }
 
 // ── the lens ──
@@ -108,14 +121,14 @@ function tick(dt, Pr) {
     const n = N, { U, T } = n; n.t += dt; const use = !!(Pr && (Pr.interact || Pr.confirm)), tapped = n.tap; n.tap = false; if (n.want && (use || tapped)) n.hit = true; THUMBS.stick(n.on ? "soft" : "off");
     if (n.inside) wiping(dt, use); lay(); n.day += (n.dayTo ?? n.day) > n.day ? Math.min(dt * 0.012, n.dayTo - n.day) : 0; U.uDay.value = n.day; n.T.day(n.day); n.H.day(n.day); n.zig.tick(dt); n.zig.obj.visible = n.i >= 2;
     n.W.update({ t: n.t, wind: 0.08, windZ: 0, calm: 0.10 }); if ((n.gull = (n.gull ?? 5) - dt) < 0) { n.gull = 9 + (n.t * 3.7 % 7); n.W.M.play("gull-call", { vol: 0.22, pan: (n.t % 2) - 1 }); }
-    if (n.rubbing) T.rubs(n.t, n.rags.mirel.cloth); n.G.tick(dt); lens(dt); n.H.tick(dt, n.t); n.S.update(dt, n.t); n.T.tick(dt); n.Z.tick(dt);
+    if (n.holds) { n.dab += ((n.dabs ? 0.92 + 0.08 * Math.sin(n.t * 11) : 0) - n.dab) * tau(dt, 6); T.dabs(n.dab, n.wad); } n.G.tick(dt); lens(dt); n.H.tick(dt, n.t); n.S.update(dt, n.t); n.T.tick(dt); n.Z.tick(dt);
 }
 
 // ── what happens ──
 async function play(n) {
     const gone = () => N !== n, { Z, T, G, U } = n, { wait, when, over } = Z, say = async (...l) => { for (const id of l) { await talk.say(id); if (gone()) return true; } return false; };
     /** A pane: she can wipe it from now on; it's clean when she's done with it, or Mirel is. */
-    const begin = i => { n.i = i; n.on = true; n.did = false; n.last = n.t; n.still = false; n.rubs = null; n.log.push("pane" + (i + 1)); };
+    const begin = i => { n.i = i; n.on = true; n.did = false; n.last = n.since = n.t; n.still = false; n.rubs = null; n.log.push("pane" + (i + 1)); };
     const some = (k = 0.22, max = 5) => when(() => n.share > k, max), clean = async () => { await when(() => n.share >= TH.done && !n.stroke); if (gone()) return; n.log.push("clean" + (n.i + 1)); const d = { k: 0 }; void over(1.1, k => { if (k - d.k > 0.08 || k === 1) { d.k = k; G.fill(k); } }); };
     const next = async i => { n.on = false; n.stroke = n.hers = n.rubs = null; await wait(0.35); if (gone()) return; G.next(i); await over(1.15, k => G.turn(Math.min(k, 0.9999))); if (gone()) return; G.turn(1); G.see(...view(i)); begin(i); };
     n.dayTo = 1; T.M.feel("calm"); T.L.feel("spent"); n.rags.lulu.k = n.rags.mirel.k = 0; await wait(1.3); if (gone()) return;
@@ -123,7 +136,7 @@ async function play(n) {
     begin(0); n.last = n.t + 2; await some(0.25, 7); if (gone()) return; if (await say("whendry")) return; await wait(0.5); if (gone()) return; if (await say("acrossfrom")) return; await clean(); if (gone()) return; await wait(1.4); if (gone()) return;
     // two: Midwood
     await next(1); if (gone()) return; await some(); if (gone()) return; if (await say("theysawyou")) return; await wait(0.5); if (gone()) return; if (await say("wheresmirel", "whybuffalo", "parentsthere")) return; await clean(); if (gone()) return;
-    { const { hh, x } = G.rest(); n.rubs = [-x * 0.25, hh * 0.05]; } n.on = false; n.log.push("rubs"); await wait(1.9); if (gone()) return; n.rubbing = true; T.M.look(_rub); T.L.look(T.headOf(T.M)); T.L.feel("spent"); T.M.feel("polite"); await out("mirel"); if (gone()) return; await wait(0.7); if (gone()) return; if (await say("hadananswer")) return; await wait(1.5); if (gone()) return; await out(null); if (gone()) return; n.rubbing = false; T.rubs(null);
+    { const { hh, x } = G.rest(); n.rubs = [-x * 0.25, hh * 0.05]; } n.on = false; n.log.push("rubs"); await wait(1.9); if (gone()) return; n.holds = true; n.dabs = false; n.dab = 0; T.M.look(_rub); T.L.look(T.headOf(T.M)); T.L.feel("spent"); T.M.feel("polite"); await out("mirel"); if (gone()) return; await wait(0.7); if (gone()) return; if (await say("hadananswer")) return; await wait(0.5); if (gone()) return; n.dabs = true; await wait(1.7); if (gone()) return; n.dabs = false; await wait(0.7); if (gone()) return; await out(null); if (gone()) return; n.holds = false; T.dabs(0, null);
     // three: the dock
     await next(2); if (gone()) return; await some(); if (gone()) return; if (await say("didntyouyell")) return; await wait(0.4); if (gone()) return; if (await say("gotdark")) return; await clean(); if (gone()) return; await wait(1.5); if (gone()) return;
     // four: the road to town
