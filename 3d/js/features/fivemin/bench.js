@@ -88,8 +88,10 @@ export function company(spot, o = {}) {
     return { M, bubby(on) { her.obj.visible = !!on; }, hail(k) { arm.up = k > 1; if (stood === k > 0) return; stood = k > 0; if (!stood) { sat(); return; } M.obj.position.set(AT.hail[0], G, AT.hail[1]); M.obj.rotation.set(0, -0.15, 0); M.pose("stand", 0); M.look(ctx.car.obj); }, wave() { if (stood) return; up = 2.4; M.look(ctx.car.obj); M.pose(o.rain ? "benchRainWave" : "benchWave", 0.3); }, tick(dt) { if (stood) { up = 0; M.face(M.obj.position.x - 1.5, M.obj.position.z + 10, dt, 9); arm.w += ((arm.up ? 1 : 0) - arm.w) * (1 - Math.exp(-dt * 8)); arm.t += dt; const h = M.obj.rotation.y, a = 0.80 + 0.36 * Math.sin(arm.t * 8), p = M.obj.position, o = 0.19 + 0.75 * Math.cos(a), v = K.V(p.x - Math.cos(h) * o, G + 1.04 + 0.75 * Math.sin(a), p.z + Math.sin(h) * o); arm.x = v.x; arm.y = v.y; arm.z = v.z; M.hand = arm.w > 0.02 ? arm : null; }          // (the whole arm, out over the road: hers are short, and straight up it disappears behind her hair)
         if (up > 0 && (up -= dt) <= 0) { M.look(null); M.pose(o.rain ? "benchRain" : "bench", 0.5); } M.update(dt, stood ? { wave: arm.up } : {}); if (her.obj.visible) her.update(dt, {}); }, dispose() { M.hand = null; M.wear({ coat: true, bakery: false, bag: true }); M.soaked(false); M.obj.removeFromParent(); } };
 }
-/** Has she come back to the bench: the car stands beside it, on the side road or on the main road over the grass, or she does on foot. p: { x, z } in the town's metres, v: how fast */
-export const near = (p, v = 0) => Math.abs(p.x + 239.1) < 6.6 && Math.abs(p.z - PK.bench[1]) < 6 && v < 0.8;
+/** Has she come back to the bench: the car stands beside it, on the side road or anywhere on the main road over the grass. p: { x, z } in the town's metres, v: how fast. (What else counts at the wheel: drive.js, beside.) */
+export const near = (p, v = 0) => Math.abs(p.x + 243) < 14 && Math.abs(p.z - PK.bench[1]) < 9 && v < 1.2;
+/** The same on her own two feet: she's there when she's there, running or not. */
+export const close = p => Math.hypot(p.x - PK.bench[0], p.z - PK.bench[1]) < 7.5;
 
 // ── what they do ──
 /** Mirel on the bench, on her half. */

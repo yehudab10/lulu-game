@@ -177,8 +177,8 @@
 "ballroomonm": {
 "mark": "1urjtg5",
 "said": "The Ballroom, on M, can you\u2026 how long is it from here?",
-"secs": 2.8,
-"seed": 6,
+"secs": 3.39,
+"seed": 3,
 "where": "out"
 },
 "barley": {
@@ -240,8 +240,8 @@
 "brotherinlaw": {
 "mark": "11cny2j",
 "said": "I'm holding it for my brother-in-law. He's in Queens.",
-"secs": 3.27,
-"seed": 3,
+"secs": 3.02,
+"seed": 8,
 "where": "out"
 },
 "broughtpeople": {
@@ -730,8 +730,8 @@
 "fourhundred": {
 "mark": "1o6we39",
 "said": "I have a wedding. I have four hundred people sitting there.",
-"secs": 3.0,
-"seed": 3,
+"secs": 3.27,
+"seed": 8,
 "where": "out"
 },
 "frgo": {
@@ -1399,13 +1399,6 @@
 "seed": 2,
 "where": "garage"
 },
-"knoweachother": {
-"mark": "1r7hjet",
-"said": "You two know each other?",
-"secs": 1.09,
-"seed": 2,
-"where": "out"
-},
 "knowhim": {
 "mark": "i0bdrt",
 "said": "Do you know him?",
@@ -1456,10 +1449,10 @@
 "where": "out"
 },
 "leftbench": {
-"mark": "1lra31d",
-"said": "I left the bench. I never leave the bench.",
-"secs": 2.54,
-"seed": 2,
+"mark": "zfp6ni",
+"said": "I left the bench.",
+"secs": 1.3,
+"seed": 5,
 "where": "room"
 },
 "leftonce": {
@@ -1945,13 +1938,6 @@
 "seed": 3,
 "where": "out"
 },
-"noway": {
-"mark": "12v06gx",
-"said": "No way.",
-"secs": 0.62,
-"seed": 8,
-"where": "car"
-},
 "noyes": {
 "mark": "1h8x0ni",
 "said": "No. Yes. What time is it?",
@@ -2053,8 +2039,8 @@
 "parkwaydown": {
 "mark": "wgcpg",
 "said": "Go down the Parkway. Coney Island Avenue is all holes.",
-"secs": 3.38,
-"seed": 8,
+"secs": 3.84,
+"seed": 1,
 "where": "out"
 },
 "passedagain": {
@@ -2396,8 +2382,8 @@
 "sunday": {
 "mark": "1ho7ek5",
 "said": "Sunday.",
-"secs": 0.8,
-"seed": 4,
+"secs": 0.76,
+"seed": 6,
 "where": "out"
 },
 "sure": {
@@ -2452,8 +2438,8 @@
 "takingit": {
 "mark": "ij64kp",
 "said": "You're going? I'm taking it! I'm taking it!",
-"secs": 2.6,
-"seed": 1,
+"secs": 3.64,
+"seed": 5,
 "where": "out"
 },
 "tea": {
@@ -2541,10 +2527,10 @@
 "where": "out"
 },
 "thedoor": {
-"mark": "5364r4",
-"said": "The door! It opens! I fixed it, and it opens!",
-"secs": 3.91,
-"seed": 3,
+"mark": "1x0jj98",
+"said": "That door! I fixed it this morning!",
+"secs": 2.36,
+"seed": 2,
 "where": "out"
 },
 "thedriver": {
@@ -2744,10 +2730,10 @@
 "where": "out"
 },
 "usedtothink": {
-"mark": "nflavu",
-"said": "I used to think about it a lot. How does a person do that?",
-"secs": 3.28,
-"seed": 4,
+"mark": "ar9avx",
+"said": "I used to think, how does a person just leave?",
+"secs": 2.36,
+"seed": 7,
 "where": "out"
 },
 "waitsup": {

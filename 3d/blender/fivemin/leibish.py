@@ -1,4 +1,4 @@
-"""LEIBISH, eighty-four, thin and bent, ears like handles: striped pajamas that were somebody else's, a long cardigan, a flat cap, and in front of him a red leash with a collar on it and no dog.
+"""LEIBISH, eighty-four, thin and bent, ears like handles: dotted pajamas two sizes too long, a long cardigan, a flat cap, and in front of him a red leash with a collar on it and no dog.
 The leash is a rope of eight bones (3d/js/features/fivemin/people.js lets it hang)."""
 from plain import *
 SKIN = C("#f1c3a0"); J = dict(hips=(0, .770, 0), spine=(0, .905, 0), chest=(0, 1.080, 0), neck=(0, 1.245, .004), head=(0, 1.300, .010), hair=(0, 1.55, -.02), sh=(.160, 1.215, 0), up=.200, fo=.206, hs=1.02, thigh=(.074, .770, 0), shin=(.074, .418, 0), foot=(.074, .075, -.008))
@@ -14,7 +14,7 @@ def leash(m):
     h = np.array(J["sh"]) + AD * (J["up"] + J["fo"] + .068 * J["hs"]) + PN * .018; V, T = tube([h + TH * (.050 * math.sin(a)) + PN * (.016 * math.cos(a)) for a in np.arange(9) * math.pi / 4], .0085, 5, up=AD, caps=(False, False)); m.add(V, T, "#c8452f", {"propL": 1.}, "leash", 0)
 def build():
     f, b = Mesh(), Mesh(); F = visage(f, HC, R, SKIN, MY, nose=(.029, .026, .036), jaw=(.120, .112, .122), cheeks=.046, eye=(.060, .014, .033, .040), iris="#5c7f96", brow="#f2f0ea", browth=.0105, blush="#f08a80", lip="#b06058", w=.032, bald=True); neck(b, J, SKIN, .046); ears(b, HC, SKIN, R[0] + .006, 1.35)
-    shape(b, J, SR, G, STRIPES, folds=(5, .3)); trousers(b, J, [(-.06, .088, 0), (.20, .092, 0), (.50, .078, .002), (.80, .076, 0), (.97, .084, .006), (1.06, .070, .012)], G, STRIPES); arm(b, J, [.034, .058, .060, .058, .056], "#6f8a5e", WOOL, to=.95, cuff=("#5d764e", WOOL))
+    shape(b, J, SR, G, PRINT, folds=(5, .3)); trousers(b, J, [(-.06, .088, 0), (.20, .092, 0), (.50, .078, .002), (.80, .076, 0), (.97, .084, .006), (1.06, .070, .012)], G, PRINT); arm(b, J, [.034, .058, .060, .058, .056], "#6f8a5e", WOOL, to=.95, cuff=("#5d764e", WOOL))
     shape(b, J, KR, "#6f8a5e", WOOL, gap=.34, folds=(5, .8), n=17, s=lambda v: np.zeros(len(v))); s = surfof(KR, (5, .8))
     for g in (1, -1): V, T = tube([s(y, g * a, .004) for y, a in ((.606, .34), (.76, .34), (.95, .34), (1.10, .37), (1.20, .55), (1.240, 1.0))], (.006, .017), 5, up=(0, .2, 1)); m_ = b.add(V, T, "#5d764e", torsow(J), "all", .7, kind=WOOL)
     for y in (.78, .92): V, T = ball(s(y, .40, .010), (.015, .015, .007), 6, 3); b.add(V, T, "#5b3a22", torsow(J), "all", .3)

@@ -15,8 +15,8 @@ def build():
     V, T = tube([np.array([math.sin(a) * .112, 1.326 - .026 * math.cos(a), math.cos(a) * .108 + .004]) for a in np.linspace(.25, 2 * math.pi - .25, 11)], [(.030, .015)] * 11, 5, up=(0, 1, 0)); b.add(V, T, G * .84, {"chest": 1.}, "coat", .7, kind=CLOTH)
     for y in (.72, .90, 1.08): V, T = ball(s(y, .17, .004), (.016, .016, .007), 5, 3); b.add(V, T, G * .30, torsow(J), "coat", .3)
     # under it
-    shape(b, J, GN, G, STRIPES, "gown", n=14, folds=(5, .6)); shins(b, J, SKIN * [.98, .94, .93], part="gown", sock=None)
-    trousers(b, J, [(-.05, .098, 0), (.20, .100, 0), (.50, .084, .002), (.80, .080, 0), (.96, .088, .006), (1.05, .074, .012)], G, STRIPES, "pajama"); shape(b, J, SH, G, STRIPES, "shirt", folds=(5, .4)); arm(b, J, [.036, .060, .063, .064, .062], G, STRIPES, "shirt", to=.94); s = surfof(SH, (5, .4))
+    shape(b, J, GN, G, PRINT, "gown", n=14, folds=(5, .6)); shins(b, J, SKIN * [.98, .94, .93], part="gown", sock=None)
+    trousers(b, J, [(-.05, .098, 0), (.20, .100, 0), (.50, .084, .002), (.80, .080, 0), (.96, .088, .006), (1.05, .074, .012)], G, PRINT, "pajama"); shape(b, J, SH, G, PRINT, "shirt", folds=(5, .4)); arm(b, J, [.036, .060, .063, .064, .062], G, PRINT, "shirt", to=.94); s = surfof(SH, (5, .4))
     for y in (.80, .94, 1.08, 1.20): V, T = ball(s(y, .02, .003), (.011, .011, .005), 5, 3); b.add(V, T, "#f4efe2", torsow(J), "shirt", .3)
     # on the head
     cap(b, F, lambda a: .105 - .24 * S(.6, 1.2, abs(a)) - .05 * S(1.8, 2.6, abs(a)), G, "scarf", .016, kind=CLOTH2); tuft(b, H(0, -.105, -.165), (.050, .046, .034), G * .9, "scarf", kind=CLOTH2)
