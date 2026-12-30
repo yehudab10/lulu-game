@@ -38,9 +38,9 @@ const MAKE = {
             k.add(skin(shell(0, 0), 44, 10), "#F4F2EC", 0, 0, 0); k.add(skin(shell(0.035, 0.03), 44, 10, true), "#FFFFFF", 0, 0, 0); const rim = [], N = 44; for (let i = 0; i < N; i++) { const a = i / N * PI * 2; rim.push(new THREE.Vector3(Math.cos(a) * L * end(a) * 1.0, up(1, a) + 0.012, -Math.sin(a) * B)); } k.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true), 66, 0.026, 8, true), "#FFFFFF", 0, 0, 0); k.add(new THREE.CircleGeometry(1, 30), "#F4F2EC", 0, 0.172, 0, { rx: PI / 2, sx: L * 0.62, sy: B * 0.62, sz: 1 });
             for (const a of [-1, 1]) for (const b of [-1, 1]) { k.ball(0.055, "#D8A73A", a * 0.44, 0.17, b * 0.19, { m: "shiny" }); k.cyl(0.03, 0.02, 0.13, "#D8A73A", a * 0.46, 0.09, b * 0.205, { m: "shiny" }, 10); k.ball(0.036, "#D8A73A", a * 0.475, 0.03, b * 0.225, { m: "shiny", sy: 0.7 }); }
             // cushions, every one another
-            k.add(pillow(1.02, 0.20, 0.50, 0.45), "#E7A33E", 0.02, 0.30, 0); k.add(pillow(0.42, 0.42, 0.14, 0.4), "#D9506C", -0.52, 0.56, 0.02, { ry: PI / 2, rx: 0, rz: 0 }); k.add(pillow(0.30, 0.30, 0.12, 0.4), "#3F8E8C", -0.36, 0.50, 0.10, { ry: PI / 2 + 0.35 }); k.add(pillow(0.32, 0.30, 0.12, 0.4), "#7F63B8", 0.50, 0.47, -0.05, { ry: -PI / 2 + 0.3, rx: -0.3 });
+            k.add(pillow(0.96, 0.16, 0.40, 0.45), "#E7A33E", 0.02, 0.33, 0); k.add(pillow(0.42, 0.42, 0.14, 0.4), "#D9506C", -0.52, 0.56, 0.02, { ry: PI / 2, rx: 0, rz: 0 }); k.add(pillow(0.30, 0.30, 0.12, 0.4), "#3F8E8C", -0.36, 0.50, 0.10, { ry: PI / 2 + 0.35 }); k.add(pillow(0.32, 0.30, 0.12, 0.4), "#7F63B8", 0.50, 0.47, -0.05, { ry: -PI / 2 + 0.3, rx: -0.3 });
             k.cyl(0.017, 0.017, 0.26, "#D8A73A", 0.82, 0.66, 0, { m: "shiny" }, 10); k.torus(0.055, 0.015, "#D8A73A", 0.765, 0.79, 0, { m: "shiny" }, PI, 12); for (const b of [-1, 1]) { k.cyl(0.012, 0.012, 0.09, "#D8A73A", 0.82, 0.70, b * 0.06, { m: "shiny", rx: PI / 2 }, 8); k.ball(0.022, b < 0 ? "#4F7FC4" : "#C4504F", 0.82, 0.70, b * 0.11); }
-        }); return { obj, seat: 0.36, tick() { }, act() { } };
+        }); return { obj, seat: 0.43, tick() { }, act() { } };
     },
     boat() {
         const L = 1.30, B = 0.53, w = u => Math.max(0, 1 - Math.abs((u - 0.44) / 0.56) ** (u < 0.44 ? 4.5 : 2.3)) ** 0.75, sheer = u => 0.40 + 0.20 * (u - 0.42) ** 2 * 2.6, keel = u => 0.035 + 0.24 * Math.max(0, (u - 0.72) / 0.28) ** 2;
@@ -48,7 +48,7 @@ const MAKE = {
         const obj = kit("Boat", k => {
             k.add(skin(hull(0, 0), 30, 18), "#2F7F8E", 0, 0, 0); k.add(skin(hull(0.03, 0.035), 30, 18, true), "#C98F57", 0, 0, 0); const rail = s => { const l = []; for (let i = 0; i <= 26; i++) { const u = i / 26; l.push(new THREE.Vector3((u - 0.5) * 2 * L, sheer(u) + 0.005, s * w(u) * B)); } return new THREE.CatmullRomCurve3(l); }; for (const s of [-1, 1]) { k.add(new THREE.TubeGeometry(rail(s), 40, 0.024, 7), "#F1E6CF", 0, 0, 0); k.torus(0.03, 0.009, "#B9A06A", 0.12, 0.47, s * 0.52, { m: "shiny" }, PI * 2, 12); }
             const band = (y0, y1) => (u, v) => { const q = w(u) * B + 0.004; return [(u - 0.5) * 2 * L, sheer(u) - y0 - (y1 - y0) * v, q]; }; for (const s of [-1, 1]) k.add(skin(band(0.05, 0.10), 30, 1, s < 0), "#F1E6CF", 0, 0, 0, { sx: 1, sy: 1, sz: s });
-            for (const x of [-0.62, 0.02, 0.62]) k.box(0.20, 0.028, w(x / 2 / L + 0.5) * B * 1.86, "#DDB07A", x, 0.33, 0); k.box(0.05, 0.10, 0.10, "#DDB07A", 1.15, 0.5, 0);
+            for (const x of [-0.62, 0.02, 0.62]) k.box(0.20, 0.028, w(x / 2 / L + 0.5) * B * 1.62, "#DDB07A", x, 0.33, 0); k.box(0.05, 0.10, 0.05, "#DDB07A", 1.12, 0.52, 0);
             k.add(pillow(0.62, 0.13, 0.66, 0.4), "#F4EBDD", -0.52, 0.41, 0); k.add(pillow(1.35, 0.10, 0.74, 0.5), "#D8574A", 0.30, 0.40, 0); for (let i = -2; i <= 2; i++) k.box(0.05, 0.012, 0.70, "#F1E6CF", 0.30 + i * 0.22, 0.448, 0);
         }); return { obj, seat: 0.45, roll: { x: 0, v: 0 }, tick(t, dt) { const r = this.roll; spring(r, dt, 0, 26, 0.9); obj.rotation.x = clamp(r.x, -0.22, 0.22); obj.position.y = Math.abs(Math.sin(r.x)) * 0.12; }, act() { this.roll.v += (Math.random() < 0.5 ? -1 : 1) * 0.95; } };
     },
@@ -99,11 +99,11 @@ const MAKE = {
     myroom() {
         const obj = new THREE.Group(), p = picture(0.72, 0.54, 512, 384, (g, W, H) => {
             let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647) - 0.5, cr = (c, w, l) => { g.strokeStyle = c; g.lineCap = "round"; for (let n = 0; n < 2; n++) { g.lineWidth = w * (1 - n * 0.4); g.beginPath(); l.forEach(([x, y], i) => { const a = x + r() * 5, b = y + r() * 5; i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); } }, fill = (c, x0, y0, x1, y1) => { for (let y = y0; y < y1; y += 7) cr(c, 5, [[x0 + r() * 8, y], [x1 + r() * 8, y + 5]]); };
-            g.fillStyle = "#FBF3DF"; g.fillRect(0, 0, W, H); g.fillStyle = "rgba(150,110,60,.10)"; for (const x of [W * 0.34, W * 0.67]) g.fillRect(x, 0, 3, H);
-            fill("#F48FB1", 106, 214, 404, 282); cr("#7B3F9E", 9, [[100, 150], [100, 310], [410, 310], [410, 180]]); cr("#7B3F9E", 9, [[100, 210], [410, 210]]); cr("#7B3F9E", 8, [[118, 206], [120, 176], [190, 172], [194, 206]]); cr("#F2B01E", 10, [[186, 118], [196, 62], [228, 96], [256, 48], [284, 96], [316, 62], [326, 118], [186, 118]]); for (const [x, y] of [[196, 56], [256, 42], [316, 56]]) cr("#E53935", 9, [[x, y], [x + 2, y + 2]]);
+            g.fillStyle = "#BFE4F6"; g.fillRect(0, 0, W, H); g.fillStyle = "rgba(40,90,130,.12)"; for (const x of [W * 0.34, W * 0.67]) g.fillRect(x, 0, 3, H);
+            fill("#EC5F9A", 106, 214, 404, 300); cr("#7B3F9E", 9, [[100, 150], [100, 310], [410, 310], [410, 180]]); cr("#7B3F9E", 9, [[100, 210], [410, 210]]); cr("#7B3F9E", 8, [[118, 206], [120, 176], [190, 172], [194, 206]]); cr("#E08A00", 11, [[186, 118], [196, 62], [228, 96], [256, 48], [284, 96], [316, 62], [326, 118], [186, 118]]); for (const [x, y] of [[196, 56], [256, 42], [316, 56]]) cr("#E53935", 9, [[x, y], [x + 2, y + 2]]);
             cr("#1E88E5", 6, [[34, 90], [34, 40], [84, 40], [84, 90], [34, 90]]); cr("#1E88E5", 5, [[59, 40], [59, 90]]); cr("#F2B01E", 7, [[452, 40], [470, 58], [452, 76], [434, 58], [452, 40]]); cr("#43A047", 7, [[20, 344], [490, 340]]);
             g.fillStyle = "#D81B60"; g.font = "700 46px 'Comic Sans MS', Fredoka, cursive"; g.textAlign = "center"; g.save(); g.translate(256, 366); g.rotate(-0.03); g.fillText("MY ROOM", 0, 0); g.restore();
-        }, { side: THREE.FrontSide }); p.position.z = 0.012; obj.add(p); obj.add(kit("Tape", k => { k.box(0.72, 0.54, 0.006, "#D9C7A2", 0, 0, 0.006); k.ball(0.014, "#9AA0A6", 0, 0.285, 0.02, { m: "shiny" }); })); return { obj, tick() { }, act() { } };
+        }, { side: THREE.FrontSide }); p.position.z = 0.012; obj.add(p); obj.add(kit("Tape", k => { k.box(0.72, 0.54, 0.006, "#8FC4DD", 0, 0, 0.006); k.ball(0.014, "#9AA0A6", 0, 0.285, 0.02, { m: "shiny" }); })); return { obj, tick() { }, act() { } };
     },
 };
 /** One of them. on a wall: a plain back, so that there's something to see from the other side (the hall's wall is cut away in the regular game). */

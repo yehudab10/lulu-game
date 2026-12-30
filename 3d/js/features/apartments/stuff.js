@@ -7,17 +7,17 @@ import { parse } from "./data.js";
 
 /** hx, hz: half its width, half its depth · m: how heavy (a chair is 1) · mu: how hard it rubs on the floor · kind: what one does with it · at: where it goes by itself in an apartment with three rooms, [room, x, z, degrees] (room: 0 kitchen, 1 living room, 2 bedroom; x from the room's middle) */
 export const STUFF = {
-    velvet:   { how: "floor", kind: "couch", hx: 1.66, hz: 0.48, h: 0.86, m: 3.4, mu: 0.42, at: [1, -1.05, 0.8, 180] },
+    velvet:   { how: "floor", kind: "couch", hx: 1.66, hz: 0.48, h: 0.86, m: 3.4, mu: 0.42, at: [1, -0.65, 0.8, 180] },
     barber:   { how: "floor", kind: "spin", hx: 0.80, hz: 0.46, h: 1.32, m: 3.6, mu: 0.36, at: [1, 1.7, -0.9, 165] },
-    tub:      { how: "floor", kind: "tub", hx: 0.88, hz: 0.42, h: 0.66, m: 3.2, mu: 0.46, at: [0, 0.3, 0.3, 200] },
-    boat:     { how: "floor", kind: "boat", hx: 1.32, hz: 0.55, h: 0.62, m: 2.0, mu: 0.30, at: [2, 0.3, -0.95, 0] },
+    tub:      { how: "floor", kind: "tub", hx: 0.88, hz: 0.42, h: 0.66, m: 3.2, mu: 0.46, at: [0, 1.35, 0.35, 135] },
+    boat:     { how: "floor", kind: "boat", hx: 1.32, hz: 0.55, h: 0.62, m: 2.0, mu: 0.30, at: [2, 1.35, -0.15, 8] },
     brass:    { how: "floor", kind: "bed", hx: 0.76, hz: 1.04, h: 1.25, m: 2.6, mu: 0.34, at: [2, -1.6, 1.6, 180] },
     popcorn:  { how: "floor", kind: "pop", hx: 0.42, hz: 0.30, h: 1.78, m: 1.3, mu: 0.10, at: [0, 2.2, 2.25, 180] },
-    fish:     { how: "floor", kind: "fish", hx: 0.60, hz: 0.24, h: 1.24, m: 2.4, mu: 0.44, at: [2, 2.6, -0.6, -90] },
-    carpet:   { how: "flat", kind: "rug", hx: 1.45, hz: 1.0, h: 0.02, m: 1, mu: 0.6, at: [1, -0.75, -0.75, 180] },
-    clock:    { how: "wall", kind: "clock", hx: 0.40, hy: 0.40, y: 1.75, at: [1, -1.4, 2.8, 180] },
-    disco:    { how: "hang", kind: "disco", hx: 0.30, hz: 0.30, y: 1.86, at: [1, -2.0, 1.1, 0] },
-    goodlamp: { how: "floor", kind: "lamp", hx: 0.27, hz: 0.27, h: 1.72, m: 0.7, mu: 0.36, at: [1, -2.6, -0.35, 90] },
+    fish:     { how: "floor", kind: "fish", hx: 0.60, hz: 0.24, h: 1.24, m: 2.4, mu: 0.44, at: [2, 1.0, 2.5, 180] },
+    carpet:   { how: "flat", kind: "rug", hx: 1.45, hz: 1.0, h: 0.02, m: 1, mu: 0.6, at: [1, -1.0, -0.75, 180] },
+    clock:    { how: "wall", kind: "clock", hx: 0.40, hy: 0.40, y: 1.75, at: [1, -1.05, 2.8, 180] },
+    disco:    { how: "hang", kind: "disco", hx: 0.30, hz: 0.30, y: 1.86, at: [1, -2.2, 1.1, 0] },
+    goodlamp: { how: "floor", kind: "lamp", hx: 0.27, hz: 0.27, h: 1.72, m: 0.7, mu: 0.36, at: [1, -2.55, 0.65, 180] },
     myroom:   { how: "wall", kind: "art", hx: 0.36, hy: 0.27, y: 1.55, at: [1, 0.2, 2.8, 180] },
 };
 export const ORDER = Object.keys(STUFF), isStuff = k => Object.hasOwn(STUFF, k);
@@ -52,9 +52,11 @@ export function overlap(A, B) {
     let d = 1e9; for (const [P, Q] of [[A, B], [B, A]]) for (let i = 0; i < 2; i++) { const ux = P[i][0] - P[i + 1][0], uz = P[i][1] - P[i + 1][1], l = Math.hypot(ux, uz) || 1; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const p of P) { const t = (p[0] * ux + p[1] * uz) / l; a0 = Math.min(a0, t); a1 = Math.max(a1, t); } for (const p of Q) { const t = (p[0] * ux + p[1] * uz) / l; b0 = Math.min(b0, t); b1 = Math.max(b1, t); } d = Math.min(d, Math.min(a1, b1) - Math.max(a0, b0)); if (d <= 0) return 0; } return d;
 }
 const flatBox = b => [[b.x1, b.z1], [b.x1, b.z0], [b.x0, b.z0], [b.x0, b.z1]];
+/** What hangs on the hall's wall hangs beside the front door, never in it. (door: its middle) */
+export const offDoor = (x, door, hx, lo, hi) => { const w = 0.68 + hx; if (Math.abs(x - door) >= w) return x; const a = door - w, b = door + w; return b > hi || (a >= lo && x < door) ? a : b; };
 /** For what stands on the wall: the wall nearest to x, z that looks the way ry says → its spot on it. */
 function onWall(P, x, z, ry, hx) {
-    const q = ((Math.round(ry / 90) % 4) + 4) % 4, keep = (v, a, b) => (a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v))); if (q === 0 || q === 2) { const i = P.cx.reduce((b, c, j) => (Math.abs(c - x) < Math.abs(P.cx[b] - x) ? j : b), 0); return { x: keep(x, P.cx[i] - W / 2 + 0.1 + hx, P.cx[i] + W / 2 - 0.1 - hx), z: q ? P.z : -P.z, ry: q * 90 }; }
+    const q = ((Math.round(ry / 90) % 4) + 4) % 4, keep = (v, a, b) => (a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v))); if (q === 0 || q === 2) { const i = P.cx.reduce((b, c, j) => (Math.abs(c - x) < Math.abs(P.cx[b] - x) ? j : b), 0); const lo = P.cx[i] - W / 2 + 0.1 + hx, hi = P.cx[i] + W / 2 - 0.1 - hx; return { x: q ? offDoor(keep(x, lo, hi), P.doorX, hx, lo, hi) : keep(x, lo, hi), z: q ? P.z : -P.z, ry: q * 90 }; }
     const L = []; for (let i = 0; i < P.n; i++) L.push(q === 1 ? P.cx[i] - W / 2 + (i ? 0.06 : 0.07) : P.cx[i] + W / 2 - (i < P.n - 1 ? 0.06 : 0.07)); const w = L.reduce((b, c) => (Math.abs(c - x) < Math.abs(b - x) ? c : b)); return { x: w, z: keep(z, -P.z + hx + 0.05, P.z - hx - 0.05), ry: q * 90 };
 }
 /** Where everything stands. What's saved stays where it is, unless something's there now that wasn't (another bed is wider than the one before); what isn't saved goes to the spot it has in the table, or the nearest one that's free. The same things in, the same places out. */

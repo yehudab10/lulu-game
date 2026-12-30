@@ -30,14 +30,14 @@ export function shot(cam, x, lean = 0, wide = isWide()) {
 }
 
 export class Still {
-    constructor({ camera, el = document.getElementById("scene"), stops, places = [], push = "swap", on = {}, scene, mute = false, frame = null, unit = 1, keep = false }) {
-        Object.assign(this, { camera, el, stops, places, push, on, scene, mute, frame, unit, keep }); this.things = []; this.ghosts = []; this.x = 0; this.from = 0; this.to = 0; this.k = 1; this.lean = 0; this.leanTo = 0; this.t = 0; this.drag = null; this.sel = null; this.held = null; this.nav = { x: 0, y: 0, t: 0 }; this.open = true; this.wide = null; this.count = { pick: 0, swap: 0, slide: 0, room: 0, floor: 0 };
+    constructor({ camera, el = document.getElementById("scene"), stops, places = [], push = "swap", on = {}, scene, mute = false, frame = null, unit = 1, keep = false, last = 0 }) {
+        Object.assign(this, { camera, el, stops, places, push, on, scene, mute, frame, unit, keep, last }); this.things = []; this.ghosts = []; this.x = 0; this.from = 0; this.to = 0; this.k = 1; this.lean = 0; this.leanTo = 0; this.t = 0; this.drag = null; this.sel = null; this.held = null; this.nav = { x: 0, y: 0, t: 0 }; this.open = true; this.wide = null; this.count = { pick: 0, swap: 0, slide: 0, room: 0, floor: 0 };
         this.ray = new THREE.Raycaster(); this.q = new THREE.Vector2(); const d = e => this.down(e), m = e => this.move(e), u = e => this.up(e); el.addEventListener("pointerdown", d); el.addEventListener("pointermove", m); el.addEventListener("pointerup", u); el.addEventListener("pointercancel", u);
         this.free = () => { el.removeEventListener("pointerdown", d); el.removeEventListener("pointermove", m); el.removeEventListener("pointerup", u); el.removeEventListener("pointercancel", u); }; this.stop(0);
     }
     // ── the camera ──
     /** The places it can stand at: every half room upright, every room lying down. */
-    get marks() { return this.wide ? this.stops : this.stops.flatMap(x => [x - STILL.up.step / 2, x + STILL.up.step / 2]); }
+    get marks() { return this.wide ? this.stops : this.stops.flatMap((x, i, l) => [x - STILL.up.step / 2, x + STILL.up.step / 2 + (i === l.length - 1 ? this.last : 0)]); }          // (last: the farthest one to the right stands a little farther out: her kitchen is along that wall)
     stop(x) { this.wide = isWide(); const M = this.marks; let i = 0; M.forEach((m, j) => { if (Math.abs(m - x) < Math.abs(M[i] - x) - 1e-6) i = j; }); this.at = i; this.x = this.from = this.to = M[i]; this.k = 1; if (!this.frame) shot(this.camera, this.x, this.lean, this.wide); return this; }
     /** the next half (or whole) room. false: there's none, it only gives a little */
     room(dir) { const M = this.marks, i = this.at + dir; this.from = this.x; this.k = 0; this.count.room++; if (i < 0 || i >= M.length) { this.to = M[this.at]; this.from = this.to + dir * 0.16; this.snd("end"); return false; } this.at = i; this.to = M[i]; this.snd("wood"); if (this.on.room) this.on.room(i, this.to); return true; }
