@@ -45,7 +45,7 @@ export class Rig {
         const F = L ? RIG.full : RIG.empty, w = L ? F.w - F.m * L.m : F.w, c = P === "drop" || P === "grab" || P === "miss" ? 6 : top && this.bumped < 1 ? F.c : L ? F.c * 1.5 : F.c; this.w += (-w * Math.sin(this.a) - ax / RIG.arm * RIG.lag * Math.cos(this.a) - c * this.w) * dt; this.a = clamp(this.a + this.w * dt, -1.15, 1.15);
         if (P === "fish" || P === "back") {
             if (P === "back") { const k = soft(this.pt / this.fall); this.y = this.y0 + (RIG.hang - this.y0) * k; if (this.pt >= this.fall) this.to("fish"); }
-            if (this.go > 0) { this.go += dt; const near = Math.abs(this.hx - clamp(this.aim, -end, end)); if (this.phase === "fish" && (near < 0.30 && Math.abs(this.hv) < 1.7 || this.go > 2.6)) this.press(); }
+            if (this.go > 0) { this.go += dt; const near = Math.abs(this.hx - clamp(this.aim, -end, end)); if (this.phase === "fish" && (near < 0.42 && Math.abs(this.hv) < 2.4 || this.go > 2.6)) this.press(); }
         } else if (P === "drop") {
             const p = this.under(), k = clamp(this.pt / RIG.down), low = p ? p.h * 0.92 : 0.35; this.y = this.y0 + (low - this.y0) * k * k; if (k >= 1) { if (p) { p.at = "hook"; this.load = p; p.off = clamp(this.hx - p.x, -p.hx * 0.7, p.hx * 0.7); p.px = p.x; this.misses = 0; this.strain = 0.30 + 0.09 * p.m; this.say("grab", p); this.to("grab"); } else { this.misses++; this.stat.miss++; this.say("miss", { x: this.hx }); this.to("miss"); } }
         } else if (P === "miss") { const k = soft((this.pt - 0.12) / 0.45); this.y = 0.35 + (RIG.hang - 0.35) * k; if (k >= 1) this.to("fish"); }
