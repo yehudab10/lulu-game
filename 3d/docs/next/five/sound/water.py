@@ -21,13 +21,36 @@ def _many(L,n,seed):      # n engines ticking over, no two at the same speed
     return o/np.sqrt((o**2).mean())
 def engines(L=9.): e=_many(L,8,6001); return np.stack([e[:,c]+.30*rec(679357,3.+14*c,L,900,7000) for c in(0,1)],1)      # a street full of them, in the rain; it falls on warm hoods
 def enginesfar(L=11.): e=_many(L,8,6002); return np.stack([unit(bp(e[:,c],60,420,2))*sea.slow(L,6010+c,5,5.)+.5*unit(noise(L,[[90,-6],[240,0],[700,-9],[1600,-22],[4000,-44]],6020+c)) for c in(0,1)],1)      # the same from up there: a warmth in the dark, next to nothing
-def lens(n,slowly,seed):      # two tons of glass on a ring of rollers: it was always turning, and now it runs out. Far off, over water
-    t=T(n); v=np.clip(1-t/slowly,0,1)**1.5; ph=2*np.pi*np.cumsum(v*7.)/SR; roll_=unit(noise(n,[[70,-4],[180,0],[420,-5],[1100,-16],[3000,-34]],seed))*v**.8*(.75+.25*np.sin(ph)); hum_=sum(g*np.sin(2*np.pi*np.cumsum(60*k*(.35+.65*v))/SR) for k,g in((2,1.),(3,.45),(5,.2)))*v**.6
-    ticks=np.zeros(S(n)); c=nrm(bp(noi(.05,300,2400,seed+2)*en([0,.002,.05],[0,1,0]),260,2400)); w=ph/(2*np.pi)*1.6      # a roller with a flat on it: one hears by it how slow it's getting
-    for q in np.flatnonzero(np.diff(np.floor(w))>0): m=min(len(c),len(ticks)-q); ticks[q:q+m]+=c[:m]*(.4+.6*v[q])
-    return fade(tail(bp(at_(n+.6,(nrm(roll_),0,-3),(nrm(hum_),0,-21),(ticks,0,-9),(nrm(bp(noi(.35,60,420,seed+1)*en([0,.04,.35],[0,1,.0]),50,420)),slowly*.95,-13),(nrm(modes(((310,1.,26),(747,.4,34)),.2)),slowly*.97,-17)),None,1500,1),water,.10,1.0),.05,.8)
+def lensturns(L=5.):      # the lens of chapter 1, tons of brass and glass on little wheels, from half a mile off: so steady that one has stopped hearing it. The page slows it down with the light, and then one hears that it's gone
+    x=unit(five.turn(L)); n=T(L); h=sum(g*np.sin(2*np.pi*f_*n) for f_,g in((98,.8),(147,.5),(196,.35),(294,.16))); y=np.tile(x,3); y=bp(y+.10*fftconvolve(y,water)[:len(y)],70,2600,1)[S(L):2*S(L)]; e=bp(np.tile(y,3),500,2400,1)[S(L):2*S(L)]; return unit(unit(y)+.8*unit(e)+.40*unit(h))
 def trayslides(): return wet(at_(.85,(nrm(bp(speed(f(864763,5.55,6.05),.95),160,5200)*en([0,.08,.36,.5],[.2,1,.9,0])),0,-1),(nrm(modes(((236,1.,14),(560,.5,20),(1240,.2,32)),.25)),.37,-9)),.08,.2)      # a board over the sill of a car door
 def traylands(): return wet(at_(.55,(nrm(blow(465451,8.3,8.7,.22,110,3400,1.05,.12)),.02,-3),(thud(128,.14,26,6101,.25),.02,-2),(nrm(cut(238421,1.85,.25,500,5200,1.1,.01,.12)),.07,-13)),.07,.18)      # two hands under it, and the slices jump
-def wetsqueaks(): return [wet(at_(1.3,(fade(bp(_squeak(j,.98+.04*j),None,4800,1),.01,.08),.03,-5),(nrm(bp(speed(f(464798,a,a+.95),k),200,3400)*en([0,.16,.45,.95],[0,1,.7,0])),0,0)),.08,.25) for j,a,k in((0,4.0,1.15),(2,11.0,1.25),(3,26.0,1.1))]      # the cart, up to its ankles: it pushes the water along in front of it
-E6={'near-horn':(answers,-24,0,48),'pip':(pips,-36,0,40),'engines':(engines,-33,1,48),'engines-far':(enginesfar,-44,1,40),'lens-stops':(lambda: lens(3.4,2.7,6031),-33,0,40),'lens-short':(lambda: lens(1.2,.55,6041),-35,0,40),'tray-slides':(trayslides,-28,0,48),'tray-lands':(traylands,-27,0,48),'cart-wet':(wetsqueaks,-31,0,40)}
+def wetsqueaks(): return [wet(at_(1.1,(fade(bp(_squeak(j,1.02+.03*j),None,2500,1),.01,.08),0,0),(nrm(bp(speed(f(464798,a,a+.8),k),200,1800)*en([0,.16,.45,.8],[0,1,.6,0])),0,-13)),.08,.25) for j,a,k in((0,4.0,1.15),(2,11.0,1.25),(3,26.0,1.1))]      # the cart of chapter 5, the same wheel, and water up to the hub: only duller
+# ═══ 6.6 B · SHE STOPS ═══
+def tame(x,c=12.): e=np.sqrt((x[np.abs(x)>1e-3*np.abs(x).max()]**2).mean())*10**(c/20); return e*np.tanh(x/e)      # a drop that hits the microphone isn't louder than the foot
+def feet():      # five people in six inches of water. One knows by ear who it is
+    def step(i,a,n,k,lo,hi,fi=.012,fo=.16): return nrm(cut(i,a-.05,n,lo,hi,k,fi,fo))
+    o={'zaidy':[[(step(342932,a,.62,.78,90,3000),0,0),(thud(92,.16,20,6200+j,.3),.03,-5)] for j,a in enumerate((.70,4.90,6.58))],      # big slippers, slow, flat down
+     'leibish':[[(step(861369,a,.52,.98,150,3800,.04,.2),0,0)] for a in(5.92,6.42,7.00)],      # he feels for the ground first: there's a cake on his head
+     'bubbe':[[(step(849543,a,.46,1.12,220,5000,.02,.2),0,0),(step(342932,17.90+j*.1,.25,1.2,500,5000,.03,.1),.26,-9)] for j,a in enumerate((4.48,5.24,5.96))],      # short and firm
+     'bathrobe':[[(step(861369,a,.62,.86,90,3400),0,0),(step(342932,b,.40,.9,300,2600,.06,.2),.17,-6)] for a,b in((.98,16.72),(3.62,18.92),(4.82,1.72))],      # the hem comes along behind
+     'fraidy':[[(step(849543,a,.36,1.42,350,6500,.015,.16),0,0)] for a in(6.68,7.36,8.16)]}      # quick, on her toes
+    return [wet(tame(at_(1.0,*q),9.),.06,.2) for who in WHO for q in o[who]]
+WHO=('zaidy','leibish','bubbe','bathrobe','fraidy')
+def drips(): return [wet(at_(.7,(nrm(cut(342932,a,.34,500,6000,k,.05,.16)),0,0)),.06,.2) for a,k in((17.86,1.1),(21.62,1.25),(24.9,1.15))]      # a slipper comes out again
+def ropetied(): return wet(at_(1.3,(nrm(bp(speed(f(596513,10.75,11.55),.85),150,4200)*en([0,.1,.7,.8],[.2,.8,1,0])),0,-3),(thud(120,.10,30,6301,.4),.72,-6),(nrm(bp(speed(f(596513,11.95,12.35),.8),200,3600)*en([0,.05,.4],[0,1,0])),.74,-4)),.05,.2)      # wet hemp round a bumper, and pulled tight
+def ropecreaks(): return [wet(tame(at_(1.4,(nrm(bp(speed(f(596513,a,a+.9),k),130,2600)*en([0,.35,.6,.9],[0,.8,1,0])),0,0)),9.),.05,.2) for a,k in((6.0,.72),(9.0,.66),(13.2,.75))]      # five hands on it
+def carlifts(): return [wet(tame(at_(2.3,(nrm(bp(speed(f(637206,a,a+1.5),.72),45,1100)*en([0,.35,.9,1.5],[0,1,.5,0])),0,0),(thud(58,.30,12,6310+j,.2),.42,-7),(nrm(bp(speed(f(596513,b,b+.5),.45),90,900)*en([0,.2,.5],[0,1,0])),.75,-9)),10.),.04,.2) for j,(a,b) in enumerate(((6.9,20.2),(12.8,18.0),(21.6,14.6)))]      # the water gets under the floor: for a moment nothing is holding her
+def kettle(L=4.): x=rec(507937,22.5,L,500,5200,xf=1.,win=.4,k=.9); return unit(fftconvolve(np.r_[x,x],near)[len(x):2*len(x)]*.4+x)      # upstairs, and nobody's taking it off
+def kettleoff(): return fade(tail(bp(f(507937,30.6,36.0),500,5200)*en([0,.4,5.4],[1,1,.6]),near,.20,.5),.01,.6)      # somebody has
+def cracks(): return fade(tail(at_(2.4,(nrm(bp(f(170235,.0,.9),900,7000)*en([0,.05,.5,.9],[0,1,.6,.25])),0,-9),(nrm(cut(329744,1.02,.30,500,9000,1.05,.001,.14)),.86,-4),(nrm(cut(329744,4.02,.22,900,9000,1.25,.001,.10)),1.02,-11),(modes(((2350,1.,16),(3710,.5,20),(5230,.2,26)),.5),.86,-21)),water,.05,.7),.002,.5)      # rain on glass that's been hot for sixty years: it spits, and then a crack, quite small
+def windowbangs(): return fade(tail(at_(2.4,(nrm(bp(f(829588,1.52,2.6),80,5200)),0,0),(nrm(bp(speed(f(829588,4.92,5.8),1.12),110,3800)),1.02,-9)),yard,.14,.6),.002,.5)      # once with all the wind behind it, once by itself
+def sixdrink(L=13.):      # six people standing up, drinking something hot, seen through a small window from a car in the rain. Nobody talks
+    o=np.zeros((S(L)+S(2.),2)); r=R(6400); P=[(713735,7.55,.75,1.),(713735,11.2,.8,.92),(713735,15.7,.8,1.1),(713735,19.8,.8,.86),(713735,24.3,.7,1.04)]; q=[(.6,0,-.5),(2.9,2,.3),(4.3,1,-.1),(6.7,3,.6),(8.5,4,-.7),(10.4,2,.1)]
+    for t,j,p in q:
+        i,a,n,k=P[j]; y=nrm(cut(i,a,n,300,4200,k,.04,.15)); a_=(p+1)*np.pi/4; s=S(t); o[s:s+len(y)]+=np.outer(y,(np.cos(a_),np.sin(a_)))*.8; c=nrm(cut(460242,onset(460242,2.95,3.05)-.004,.26,300,6000,r.uniform(.85,1.15),.002,.12)); s=S(t+n+r.uniform(.35,.8)); o[s:s+len(c)]+=np.outer(c,(np.cos(a_),np.sin(a_)))*.45
+    y=nrm(bp(f(545874,31.0,34.2),500,6000)*en([0,.2,2.8,3.2],[0,1,.8,0])); s=S(4.9); o[s:s+len(y)]+=np.outer(y,(.5,.8))*.35      # one of them stirs
+    o[:S(2.)]+=o[S(L):]; o=o[:S(L)]; w=np.stack([fftconvolve(np.r_[o[:,c],o[:,c]],near)[S(L):2*S(L)] for c in(0,1)],1); return np.stack([bp(np.tile(o[:,c]+.5*w[:,c],2),160,2600,1)[S(L):] for c in(0,1)],1)
+E6={'near-horn':(answers,-24,0,48),'pip':(pips,-36,0,40),'engines':(engines,-33,1,48),'engines-far':(enginesfar,-44,1,40),'lens-turns':(lensturns,-25,1,40),'tray-slides':(trayslides,-28,0,48),'tray-lands':(traylands,-27,0,48),'cart-wet':(wetsqueaks,-33,0,40),
+ 'wade':(feet,-32,0,48),'wade-out':(drips,-38,0,40),'rope-tied':(ropetied,-30,0,48),'rope-creak':(ropecreaks,-33,0,40),'car-lifts':(carlifts,-29,0,48),'kettle':(kettle,-34,1,48),'kettle-off':(kettleoff,-32,0,48),'lens-cracks':(cracks,-30,0,56),'window-bangs':(windowbangs,-24,0,48),'six-drink':(sixdrink,-40,1,40)}
 if __name__=='__main__': four.render(E6,_a[1],_a[2:])
