@@ -24,8 +24,8 @@ import { isWide } from "./still.js";
 import { Scene, V3, PI, cl, lerp, soft, tau, wrap } from "./walkin.js";
 import { pot, coin, receipt, key, papers, Buttons } from "./lobbythings.js";
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), _v = new V3(), _w = new V3();
-/** Seconds. rolls: the car, till it stands · writes: he takes at least this long over one coin · idle: so long nobody touches anything, then she goes by herself · reads: then Mrs. Adler presses · asks: before a hand is put out without the player */
-export const T = { street: 7.6, rolls: 6.4, writes: 4.2, idle: 4, reads: 9, asks: 7, ride: 3.6 };
+/** Seconds. rolls: the car, till it stands · writes: he takes at least this long over one coin · idle: so long nobody touches anything, then she goes by herself · reads: then Mrs. Adler presses · waits: she does so, too, when somebody only wipes about on them for so long · asks: before a hand is put out without the player */
+export const T = { street: 7.6, rolls: 6.4, writes: 4.2, idle: 4, reads: 9, waits: 26, asks: 7, ride: 3.6 };
 /** Lulu at the desk, Kaminer behind it, what lies on it; in the cab: she, Mrs. Adler, her cart, the buttons */
 const AT = { L: [4.52, -0.98], K: [4.6, -2.33], paper: [4.52, 1.128, -1.93], key: [4.57, 1.128, -1.60], pot: [5.42, 1.126, -1.36], papers: [-1.72, 1.58, -3.965], cabL: [-0.62, -4.92], cabA: [0.66, -5.22], cart: [-0.70, 0, -5.66], buttons: [1.085, 0.98, -4.70] };
 export const need = () => Promise.all([ensureModels(["homesKit", "lulu"]), PP.ready("lulu", "kaminer", "adler", "bathrobe", "homeThings"), FLAT.warm()]);
@@ -160,7 +160,7 @@ export class Lobby extends Scene {
     /** All the buttons. → which one, -1: nobody pressed any */
     async pick(forced) {
         const c = this.buttons, el = document.getElementById("scene"), ray = new THREE.Raycaster(), q = new THREE.Vector2(); let got = null; const down = e => { const r = el.getBoundingClientRect(); q.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(q, this.set.camera); const i = c.hit(ray); if (i >= 0) { c.at = i; got = i; } }; el.addEventListener("pointerdown", down); this.unpick = () => el.removeEventListener("pointerdown", down);
-        this.picks = { nav: 0, i: () => { got = c.at; } }; this.idle = 0; await this.when(() => got != null || (forced != null && this.st > 1 && ((got = forced), true)) || this.idle > T.reads); this.unpick(); this.unpick = null; this.picks = null; this.used = true; return got == null ? -1 : got;
+        this.picks = { nav: 0, i: () => { got = c.at; } }; this.idle = 0; await this.when(() => got != null || (forced != null && this.st > 1 && ((got = forced), true)) || this.idle > T.reads || this.st > T.waits); this.unpick(); this.unpick = null; this.picks = null; this.used = true; return got == null ? -1 : got;
     }
     async doors(to) { const a = this.cab.k; this.E.doors(to > a); await this.Z.over(0.8, k => this.cab.open(lerp(a, to, k))); this.cab.open(to); }
     async ride(f, sec) { const c = this.cab, L0 = this.place === LOBBYF ? 0 : +this.place || 17, n = f === PENTHOUSE.label ? 17 : +f; if (c.k > 0) await this.doors(0); this.rides = 1; const dir = n >= L0 ? 1 : -1; let was = -1; await this.Z.over(sec, (k, t) => { const u = (t * 2.2) % 1; c.pass(dir > 0 ? u : 1 - u); c.g.position.y = Math.sin(t * 31) * 0.003; const i = Math.round(lerp(L0 || 1, n, k)); if (i !== was) { was = i; c.num(i <= 1 ? "L" : i === 13 ? 12 : i, dir); } if (sec - t < 0.35) this.rides = 0; }); this.rides = 0; c.pass(-1); c.g.position.y = 0; c.num(f === LOBBYF ? "L" : f, 0); this.swap(f); }
