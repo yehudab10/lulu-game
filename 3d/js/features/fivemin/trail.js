@@ -18,7 +18,7 @@ import { facts } from "./state.js";
 import { Rail } from "./drrail.js";
 import { Walker } from "./drwalk.js";
 import { Push, PUSH } from "./push.js";
-import { makeCart, HANDLE } from "./cart.js";
+import { makeCart, cartReady, HANDLE } from "./cart.js";
 import { promptAt } from "./night.js";
 import { S as SKY } from "../atmos/common.js";
 import { WN } from "../life/windows.js";
@@ -40,7 +40,7 @@ export const ONE = { out: [[98.6, 198], [94.6, 197.6], [92.9, 191.2], [88.2, 188
 export const TWO = { from: [3, 143.3], to: [-135, 143.3], names: [4.5, 14], hush: 1.3, looks: 3, shoves: 3, run: 8 };
 let N = null;
 export const now = () => N;
-export const need = () => Promise.all([K.need(), FOLK.ready("lulu", "mirel", "ima"), ensureModels(SWEEP), X.load("write"), X.load("push"), X.load("sweeper")]);
+export const need = () => Promise.all([K.need(), FOLK.ready("lulu", "mirel", "ima"), ensureModels(SWEEP), X.load("write"), X.load("push"), cartReady(), X.load("sweeper")]);
 export const need2 = () => Promise.all([need(), FOLK.ready("bunim")]);
 /** Nobody else is up: nobody driving, no bicycles, no dogs, nobody on a stoop, and no light in a window. */
 function asleep() { if (ctx.traffic) for (const c of [...ctx.traffic.cars]) ctx.traffic.remove(c); const L = ctx.town.debug.LIFE; if (L) { for (const b of L.bikes || []) b.obj.visible = false; for (const p of L.people || []) p.p.obj.visible = false; } const m = N.T.town.mats; m.glow.emissiveIntensity = 0.02; if (N.T.town.spill) N.T.town.spill.visible = false; }
@@ -105,8 +105,8 @@ function walking(dt) {
 
 export const SHOTS = {
     both: { t: [[4.5, 1.50, -1.35], [-0.4, 0.96, -1.13], 56], w: [[3.5, 1.35, -1.6], [-0.4, 1.00, -0.85], 40] },
-    her: { t: [[1.05, 1.46, -1.42], [-1.02, 0.93, -0.28], 38], w: [[1.05, 1.42, -1.40], [-0.86, 1.00, -0.30], 34] },
-    lulu: { t: [[0.55, 1.62, 1.55], [-0.02, 1.06, -1.80], 40], w: [[0.75, 1.55, 1.35], [0.16, 1.14, -1.80], 34] },
+    her: { t: [[1.05, 1.46, -1.42], [-1.02, 0.93, -0.28], 38], w: [[1.05, 1.42, -1.40], [-0.86, 1.13, -0.30], 35] },
+    lulu: { t: [[0.55, 1.62, 1.55], [-0.02, 1.06, -1.80], 40], w: [[0.75, 1.55, 1.35], [0.16, 1.24, -1.80], 35] },
     take: { t: [[-3.1, 1.85, -2.9], [-0.15, 0.74, -0.88], 56], w: [[-2.5, 1.60, -2.7], [-0.35, 0.86, -0.5], 42] },
 };
 const shot = (n, sec = 0) => N.eye.aim(n, sec);
@@ -158,9 +158,9 @@ Object.assign(ACT, {
     trbehind: () => { if (N) { const P = N.push; P.far = 0.55; P.cam = null; P.seen = P.t; P.swing = 0; N.eye.follow((dt, cam) => P.look(dt, cam)); } },
 });
 Object.assign(SHOTS, {
-    clock: { t: [[-6.3, 1.6, 10], [21.3, 9.0, 37.0], 42], w: [[-6.3, 1.6, 10], [21.3, 8.0, 38.4], 34] }, hair: { t: [[-2.35, 1.42, 1.75], [-1.05, 1.02, 0.12], 40], w: [[-2.35, 1.38, 1.65], [-0.85, 1.06, 0.12], 33] },
-    her3: { t: [[1.30, 1.50, 1.05], [-1.10, 1.00, 0.02], 42], w: [[1.25, 1.46, 0.95], [-0.80, 1.04, 0.0], 34] }, lulu3: { t: [[-0.40, 1.66, 2.15], [0.02, 1.02, -0.95], 38], w: [[-0.45, 1.50, 1.55], [0.10, 1.14, -0.95], 32] },
-    two3: { t: [[1.9, 1.55, 2.9], [-0.42, 0.93, -0.42], 50], w: [[1.7, 1.45, 2.5], [-0.35, 0.98, -0.42], 38] }, low: { t: [[2.3, 0.95, 1.9], [0.42, 0.72, -0.35], 50], w: [[2.2, 0.90, 1.7], [0.35, 0.76, -0.35], 40] },
+    clock: { t: [[-6.3, 1.6, 10], [21.3, 9.0, 37.0], 42], w: [[-6.3, 1.6, 10], [21.3, 8.0, 38.4], 34] }, hair: { t: [[-2.35, 1.42, 1.75], [-1.05, 1.02, 0.12], 40], w: [[-2.35, 1.38, 1.65], [-0.85, 1.22, 0.12], 36] },
+    her3: { t: [[1.30, 1.50, 1.05], [-1.10, 1.00, 0.02], 42], w: [[1.25, 1.46, 0.95], [-0.80, 1.14, 0.0], 35] }, lulu3: { t: [[-0.40, 1.66, 2.15], [0.02, 1.02, -0.95], 38], w: [[-0.45, 1.50, 1.70], [0.10, 1.32, -0.95], 38] },
+    two3: { t: [[1.9, 1.55, 2.9], [-0.42, 0.93, -0.42], 50], w: [[1.7, 1.45, 2.5], [-0.35, 1.08, -0.42], 38] }, low: { t: [[2.3, 0.95, 1.9], [0.42, 0.72, -0.35], 50], w: [[2.2, 0.90, 1.8], [0.35, 0.92, -0.35], 44] },
 });
 BEATS.push({ id: "light", cut: true, from: { place: "traillight", mirel: "none" }, steps: [
     ["until", "trsays"], "tellyouname", 0.2, "atfour", ["until", "trname"], "itsbunim", ["do", "trhush"], ["until", "trstill"], 0.5, ["do", "trhalts"], 0.7, "wasntbakery", ["do", "trshot", "lulu3"], "whatbakery", ["do", "trshot", "her3"], "wasashamed", ["do", "trshot", "lulu3"], "wentin", ["do", "trshot", "two3"], "gaveanumber", ["do", "trshot", "her3"], "whatnumber", ["do", "trshot", "lulu3"], "thirtyeight", ["do", "trshot", "her3", 0], 0.6, "inline", 0.9,
@@ -173,8 +173,8 @@ function look(dt, cam) { if (!N || !N.eye) return; asleep(); N.eye.look(N.seen =
 function tick(dt) {
     N.t += dt; asleep(); SKY.wet = TR.wet; const says = talk.speaking(), n = N; if (!stage.world.run) talk.tick(dt); N.clock.tick(dt); if (N !== n) return; N.gold.tick(dt); N.fly.tick(dt); N.V.tick();
     if (N.B) { N.B.tick(dt); N.push.mi.h ??= 0; asks3(dt); }
-    if (N.push) { N.push.tick(dt, { talk: says, mine: !N.B || N.phase === "push" || N.phase === "ready" || N.phase === "run" }); const q = N.sweep; if (q) { q.tick(dt, { s: N.push.s, left: PUSH.side, stands: !!N.push.jam, coins: N.gold.L.slice(N.lie ? N.lie.length : 0) }); N.push.front = q.on && q.came && q.far > -16 && q.far < 14; noise(q); if (q.greets !== N.hi) { N.hi = q.greets; N.L.look(q.greets ? q.g : null); if (q.greets) N.M.pose("wave", 0.25); else { N.M.pose("stand", 0.3); N.push.mgo = null; } } } return; }
-    walking(dt); if (!N) return; walks(dt); if (N.phase === "walk") { if (N.stood === 2 && far() < ONE.near) N.phase = "met"; else if (N.stood === 2 && !N.coming && N.w.still > ONE.still) fetches(); }
+    if (N.push) { N.push.tick(dt, { talk: says, mine: !N.B || N.phase === "push" || N.phase === "ready" || N.phase === "run" }); const q = N.sweep; if (q) { q.tick(dt, { s: N.push.s, left: PUSH.side, stands: N.push.hits > 0 || !!N.push.jam && N.push.jam.t > 1.2, coins: N.gold.L.slice(N.lie ? N.lie.length : 0) }); N.push.front = q.on && q.came && q.far > -34 && q.far < 14; noise(q); if (q.greets !== N.hi) { N.hi = q.greets; N.L.look(q.greets ? q.g : null); if (q.greets) N.M.pose("wave", 0.25); else { N.M.pose("stand", 0.3); N.push.mgo = null; } } } return; }
+    walking(dt); if (!N) return; walks(dt); if (N.phase === "walk") { if (N.stood === 2 && (N.coming || far() < ONE.near)) N.phase = "met"; else if (N.stood === 2 && !N.coming && N.w.still > ONE.still) fetches(); }
     if (N.phase === "take") { N.at += dt; const go = -(input.moveY || 0) > 0.4; if (!N.took && N.at > 0.4 && (pressed() || go)) { input.pressed.interact = input.pressed.confirm = false; N.took = "lulu"; } else if (!N.took && N.at > ONE.take) N.took = "mirel"; N.asks = !N.took; if (N.asks && !ctx.paused) { promptAt(glyph("interact"), _v.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld), ctx.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); } }
     const L = N.L, M = N.M; if (!N.w) L.update(dt, { walk: L.walkV || 0, talk: says === "lulu" }); if (!N.stood || N.stood) M.update(dt, { walk: M.walkV || 0, talk: says === "mirel" });
 }

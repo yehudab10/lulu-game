@@ -15,7 +15,7 @@ import * as X from "./sound.js";
 import * as P from "./props.js";
 import * as stage from "./stage.js";
 import { teach } from "./row.js";
-import { makeCart, HANDLE } from "./cart.js";
+import { makeCart, cartReady, HANDLE } from "./cart.js";
 import { promptAt } from "./night.js";
 import { Gold } from "./sheet.js";
 import { slippers } from "./slippers.js";
@@ -25,10 +25,10 @@ import { Clock, tau } from "./trailkit.js";
 import { DH, makeDownhill, ease, cl, lerp, step } from "./downhill.js";
 /** from: where they get in · v: how fast before the light, after it, on the last stretch (m/s) · gets: how fast it comes up to that (1/s) · brake: Mirel's heel (m/s²) · leans: how far off the road's own way it goes at most (rad), how fast it follows · bank: how far over it goes (rad) · hers: with nobody leaning for so long it's Mirel (s), how far out she goes (m), how long her curves are (m)
  *  red: how long it stays red once they stand (s) · coin: one every so many metres · air: how long the coins hang there (s), how high the cart goes (m) · slow: how slow everything is then · alone: nobody helps her in? Then she climbs in by herself (s) · wrong: from here on Mirel sees to it that they've been on the wrong side (m) · seat: Lulu in the gold, bar: Mirel behind it (up, forward) · loose: coins in the air · rolls: how it slows down by itself (m/s²) */
-export const RD = { from: -20, v: [10.5, 13.5, 13], gets: 0.38, brake: 2.6, leans: [0.60, 2.1], bank: 0.44, hers: [1.3, 6.6, 62], red: 4, coin: 1.35, air: [3.4, 1.25], slow: 0.34, alone: 5, wrong: 74, seat: [0.60, 0.02], bar: [0.21, -0.74], loose: 90, rolls: 0.62 };
+export const RD = { from: -20, v: [10.5, 13.5, 13], gets: 0.38, brake: 2.6, leans: [0.60, 2.1], bank: 0.44, hers: [1.3, 6.6, 62], red: 4, coin: 1.35, air: [3.4, 1.25], slow: 0.34, alone: 5, wrong: 74, seat: [0.60, 0.02], bar: [0.21, -0.71], loose: 90, rolls: 0.62 };
 const PI = Math.PI, V3 = THREE.Vector3, _v = new V3(), _w = new V3(), _a = new V3(), _b = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(), ONE = new V3(1, 1, 1), LINE = DH.stop - 0.40;
 let N = null; export const now = () => N;
-export const need = () => Promise.all([FOLK.ready("lulu", "mirel"), X.load("write"), X.load("push"), X.load("ride")]);
+export const need = () => Promise.all([FOLK.ready("lulu", "mirel"), X.load("write"), X.load("push"), cartReady(), X.load("ride")]);
 /** Leaves for one head. */
 function leaves(f) { const c = f.info.headc, g = new THREE.Group(), cs = ["#7c8f35", "#b0612a", "#c98a2b"]; for (let i = 0; i < 5; i++) { const s = new THREE.Shape(); s.moveTo(0, -0.05); s.quadraticCurveTo(0.045, 0, 0, 0.065); s.quadraticCurveTo(-0.045, 0, 0, -0.05); const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 6), P.M(cs[i % 3], { side: THREE.DoubleSide, roughness: 0.8 })), a = 0.5 + i * 1.27, r = 0.18; m.position.set(Math.sin(a) * r * 0.86, c[1] + r * (0.62 + 0.2 * (i % 2)), c[2] + Math.cos(a) * r * 0.78); m.rotation.set(0.9 * Math.cos(a), a, 0.5 - i * 0.4); g.add(m); } g.name = "smLeaves"; g.visible = false; f.B.head.add(g); return g; }
 /** What was in the cart, in the air. */
@@ -99,7 +99,7 @@ function flying(dt) {
 function pose(dt) {
     const H = N.H, o = N.cart.obj, w = H.way(N.s, {}), L = N.L, M = N.M, h = w.h + N.a, u = N.k || 0, air = N.phase === "air"; H.at(N.s, N.d, 0.02 + (Math.abs(N.d) > H.half(N.s) ? 0.09 : 0) + N.y + Math.sin(Math.abs(N.bank)) * 0.19 + 0.012 * N.shake * Math.sin(N.t * 60), o.position); o.rotation.order = "YXZ"; o.rotation.set(Math.atan(w.p) - (air ? 0.22 * Math.cos(PI * u) : 0), h, N.bank); o.updateMatrixWorld(true); o.getWorldQuaternion(_q);
     const put = (f, x, y, z) => { f.obj.position.set(x, y, z).applyMatrix4(o.matrixWorld); f.obj.rotation.order = "YXZ"; f.obj.quaternion.copy(_q); }, hand = (x, y, z, left) => { _v.set(x, y, z).applyMatrix4(o.matrixWorld); return { x: _v.x, y: _v.y, z: _v.z, w: 1, left, g: 0.8 }; }, float = air ? 0.16 * Math.sin(PI * u) : 0;
-    if (N.sits) { put(L, 0, RD.seat[0] + float, RD.seat[1]); L.hand = hand(0.285, 0.95, 0.16, true); L.hand2 = hand(-0.285, 0.95, 0.16, false); put(M, 0, RD.bar[0] + float * 0.5, RD.bar[1]); } else { L.obj.position.copy(H.at(N.s + 0.35, N.d + 1.05, 0.02, _w)); L.obj.rotation.set(0, h - PI * 0.62, 0); L.look(M.B.head); put(M, 0, 0, -0.90); }
+    if (N.sits) { put(L, 0, RD.seat[0] + float, RD.seat[1]); L.hand = hand(0.275, 0.93, 0.16, true); L.hand2 = hand(-0.29, 0.93, 0.16, false); put(M, 0, RD.bar[0] + float * 0.5, RD.bar[1]); } else { L.obj.position.copy(H.at(N.s + 0.35, N.d + 1.05, 0.02, _w)); L.obj.rotation.set(0, h - PI * 0.62, 0); L.look(M.B.head); put(M, 0, 0, -0.90); }
     M.hand = hand(HANDLE.x, HANDLE.y, HANDLE.z, true); M.hand2 = hand(-HANDLE.x, HANDLE.y, HANDLE.z, false); const who = talk.speaking(), wind = cl(N.v / 1.6, 0, 9); L.update(dt, { talk: who === "lulu", wind }); M.update(dt, { talk: who === "mirel", wind });
 }
 function swirl() { const m = N.lo.m, o = N.cart.obj.matrixWorld, u = N.k || 0, up = ease(u / 0.35) * (1 - ease((u - 0.80) / 0.20)); N.lo.L.forEach((c, i) => { const a = c.a + N.t * c.s * 1.2, r = c.r * up; _v.set(Math.sin(a) * r, 0.62 + c.y * up, Math.cos(a) * r - 0.2).applyMatrix4(o); _q.setFromEuler(_e.set(c.t + N.t * c.w, c.t * 2, N.t * c.w * 0.7)); m.setMatrixAt(i, _m.compose(_v, _q, ONE)); }); m.instanceMatrix.needsUpdate = true; }
@@ -120,6 +120,6 @@ const VIEW = {
 function look(dt) {
     const c = N.H.set.camera, H = N.H, tall = c.aspect < 1, o = N.cart.obj, cam = N.cam, was = N.wasCam; if (cam !== was) { N.cut = !(cam === "back" && was === "ride2"); N.wasCam = cam; N.ct = 0; } N.ct += dt; let f, roll = 0;
     if (cam.startsWith("ride")) { const k = cl(N.v / 13), R = tall ? lerp(4.6, 6.4, k) : lerp(3.6, 4.9, k), y = tall ? lerp(2.7, 3.35, k) : lerp(2.1, 2.45, k); N.cd = N.cut ? N.d : lerp(N.cd ?? N.d, N.d, tau(dt, 6)); H.at(N.s - R, N.cd, y, _v); H.at(N.s + 7, lerp(N.cd, N.d, 0.7) * 0.94, tall ? 0.35 : 0.75, _w); f = (tall ? 58 : 48) + 14 * k; roll = -N.bank * 0.16; }
-    else { const [a, b, fov] = VIEW[cam][tall ? "t" : "w"], y = H.way(N.s, {}), h = y.h + (cam === "back" ? 0 : N.a * 0.5), O = o.position, q = (p, out) => out.set(O.x + Math.cos(h) * p[0] + Math.sin(h) * p[2], O.y - (cam === "air" ? N.y * 0.75 : 0) + p[1] - p[2] * y.p, O.z - Math.sin(h) * p[0] + Math.cos(h) * p[2]); q(a, _v); q(b, _w); f = fov; if (cam === "back" && N.high) { const u = ease((N.high += dt) / 4.6); _v.addScaledVector(q([0, 11, 8], _a).sub(O), u); q([-N.d, 0, -34], _b); _w.lerp(_b, u * 0.8); N.gold.U.uSize.value = lerp(0.42, 1.0, u); } }
+    else { const [a, b, fov] = VIEW[cam][tall ? "t" : "w"], y = H.way(N.s, {}), h = y.h + (cam === "back" ? 0 : N.a * 0.5), O = o.position, q = (p, out) => out.set(O.x + Math.cos(h) * p[0] + Math.sin(h) * p[2], O.y - (cam === "air" ? N.y * 0.75 : 0) + p[1] - p[2] * y.p, O.z - Math.sin(h) * p[0] + Math.cos(h) * p[2]); q(a, _v); q(b, _w); f = fov; if (cam === "back" && N.high) { const u = ease((N.high += dt) / 4.6); _v.addScaledVector(q(tall ? [0, 11, 8] : [0, 6.5, 7], _a).sub(O), u); q([-N.d, 0, -34], _b); _w.lerp(_b, u * (tall ? 0.8 : 0.42)); N.gold.U.uSize.value = lerp(0.42, 1.0, u); } }
     if (N.cut || !N.cp) { N.cp = _v.clone(); N.cl = _w.clone(); N.cf = f; N.cut = false; } else { const k = cam === "back" ? tau(dt, 1.6 + 2 * cl(N.ct - 1)) : 1; N.cp.lerp(_v, k); N.cl.lerp(_w, k); N.cf += (f - N.cf) * tau(dt, 3); } c.position.copy(N.cp); c.up.set(0, 1, 0); c.lookAt(N.cl); c.rotateZ(roll); if (Math.abs(c.fov - N.cf) > 0.01) { c.fov = N.cf; c.updateProjectionMatrix(); } c.updateMatrixWorld(); H.tick(dt, N.s, c, o.position, N.k);
 }
