@@ -118,7 +118,7 @@ export class Bare extends Scene {
             // from the window back: all that floor, and she's in the door
             rooms: { up: [1.55, 2.20, 2.55, -0.75, 0.72, -2.4, 62], wide: [2.55, 1.95, 2.50, -0.75, 0.80, -2.0, 50], to: { up: [1.35, 1.95, 2.55, -0.80, 0.78, -2.2, 61], wide: [2.35, 1.75, 2.50, -0.75, 0.82, -1.9, 48] }, sec: 5, about: ["L"] },
             // beside her, over the counter: the pot in her hands, and then on the stove
-            stove: { up: [8.10, 1.52, 0.90, 8.50, 1.10, -1.24, 47], wide: [8.20, 1.50, 0.70, 8.52, 1.14, -1.24, 36], about: ["L"] },
+            stove: { up: [8.10, 1.52, 0.90, 8.62, 1.10, -1.24, 48], wide: [8.20, 1.50, 0.70, 8.52, 1.14, -1.24, 36], about: ["L"] },
             hello: { up: [0.0, 1.35, 2.3, 0.0, 1.10, -1.2, 50], wide: [0.0, 1.35, 2.3, 0.0, 1.1, -1.2, 42] },
             // the glass: the whole Parkway down to the line at the end; and then what's right under it
             glass: { up: [wx, 1.86, 2.38, wx + 0.1, 1.80, 8, 66], wide: [wx, 1.80, 2.30, wx + 0.1, 1.78, 8, 50] }, glass2: { up: [wx, 1.78, 2.66, wx + 0.1, -2.6, 8, 66], wide: [wx, 1.74, 2.66, wx + 0.1, -2.2, 8, 50] },
