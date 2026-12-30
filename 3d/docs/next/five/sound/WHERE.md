@@ -255,6 +255,39 @@ All three are equally loud as files, so the scene decides: about .35, .7 and 1.2
 | `tray-slides` · `tray-lands` | the board over the sill of the door (at .37 it hits) · into somebody's hands |
 | `cart-wet` 1…3 | the squeak of chapter 5, the same wheel, only duller, and a little water; instead of `cart-squeak` |
 
+## After the ring: the bagel, the film, the ramp, 6.3 (`bagel.js`, `schlepin.js`, `landfall.js`), made by `water.py`
+
+They come with the scenes (`NEEDS.bagelsound`, `NEEDS.rampsound` are in the scenes' own lists).
+
+| when | sound |
+|---|---|
+| out of the ring, before the first coin | nothing. From .35 s after she has left it everything goes down within half a second (`bigwater.js › hushed`), and it's quiet for more than a second; the DING of the first coin is the first thing one hears. After that the rest comes back, over two and a half seconds |
+| the line stops | hers is `brake-soft`; then each of the others once, when it brakes in the picture: `brakes`, take 4 is Getz's truck, 5 a small one, and the very last. (`X.brakesback(M)` would play all of them at once, without a picture; it isn't used here) |
+| the bagel comes, and goes | loop `bagel-drifts`: as loud as it's quick and as it's near |
+| Tuvia hooks it on | `chain-up` when he takes it off his shoulder · `chain-hook` 1, 2 · the truck pulls away, and `chain-tight` begins in the same moment: the chain is .59 m too long, at 1.04 s it's tight, in the picture and in the sound |
+| crumbs | `crumb` 1…3 when one falls into the water, and when Lulu pushes one aside |
+| the film | 1.7 s they're there with all their noise; then it goes away, in less than a second. What's left is rain on her car, and a little of the water she drives through |
+| out of the water | `tires-out`, once; `tires-dry` takes over from it |
+| the accordion | single notes, 0.60 s a beat. The longest is two beats, the recordings are 1.6 s: they reach. The left hand plays the tune's own chords (`X.chordAt`), one bass and one chord a bar |
+
+## A bowl of soup: 6.4 (`soup.js`), made by `water.py`
+
+`NEEDS.soupsound`, on top of what the scene has.
+
+| name | what, and when |
+|---|---|
+| `soup-street` | loop, 14 s, two channels: forty people in slippers in a dark street. They talk the way one talks when the lights are out (no word can be understood), a spoon here and there, somebody drinks, at the pot the next bowl is being filled. The shot says how near they are (`NEARBY`); while the light out there speaks, they're far away |
+| `soup-hug` 1…3 | 1: Dina on her neck; a slipper scrapes, and then her feet aren't on the ground any more · 2, 3: the two neighbors; at .47 s a hand comes down on her back |
+| `soup-wool` | the blanket comes round her; and once more, quietly, when Dina has it |
+| `soup-given` | the hot bowl, out of two hands into two others |
+| `soup-sip` 1…5 | from the rim, carefully and a little loudly, and one swallow. There's no spoon in her hand |
+| `soup-crate` | she sits down on the milk crate |
+| `soup-step` 1…5 | a slipper on the sidewalk: every foot that comes down in the picture, hers nearer than the others' |
+| `soup-wall` | the bowl on the wall. The loudest thing in the scene |
+| `soup-grip` | up there, when the two lights move: a hand closes round the brass. `on-brass` (chapter 5) when it has come off and goes back |
+
+The road back has no engines but hers (`N.lone`). In the lamp room there's next to nothing: rain on the panes (.30), the lamp's hum (.45), the sea (.05).
+
 ## The way across: 6.6 (`rope.js`), made by `water.py`
 
 `X.load("across")`, on top of what the scene loads.
@@ -410,19 +443,7 @@ Long, short, short, six times, and a long one. It begins and ends on A flat, the
 
 `CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. Chapter 4 is `four.py`, which also wants `DRY=<folder with the voices as they were spoken>`; it prints when the door and the shutter come in the last window (`sound.js › LAST`). A minute of the whole chapter as one file: `node listen.js out.mp3`.
 
-## WIP: the rest of 6.3, and 6.7 (nobody has heard or tried these in a scene)
-
-**6.3, rendered and in sound.js, not in the scenes yet and not measured there.** `X.load("bagelsound")`, `X.load("rampsound")`. Credits rows are still missing (CREDITS.md, chapter 6): 438057, 481702, 596513, 612964, 637206, 611672, 663921, 194456, 342932, 396488, 521766, 744443.
-
-| where (bagel.js, landfall.js) | sound |
-|---|---|
-| the line stops | `brakes` (5 takes: 4 is the truck, 5 the small one); `X.brakesback(M)` plays the whole hundred at once, the last one late. Theirs calls one per car (`brakes(N, i)`): either is fine, not both |
-| the bagel comes | loop `bagel-drifts` |
-| Tuvia | `chain-up`, `chain-hook` (2), `chain-tight` (the jerk is at 1.04 s; with `jerks(N)`) |
-| crumbs | `crumb` (3) |
-| out of the water | `tires-out` once, instead of `splash`; it hands over to `tires-dry` |
-| the movie | silence, only the rain on the car (decided) |
-| the accordion at 0.60 s a beat | still to check: are the single `reed-` notes enough |
+## WIP: 6.7 (nothing rendered)
 
 **6.7 (thirtynine.js, whohas.js on ci/five-six): nothing rendered.** Wanted: the shoe being emptied (`WHO.pour` 7.5 s, a second gulp after 3 s, then drops); the string going tight, thin and high, past the lens (before the cut at `WAY.far` 1.5 s); a fall far inside the building; the DING of chapter 4 (`four.py › bigding`) with more air; the tower clock's jerk (iron), and then a slow loop of it going, which may run on softly to the end; the bus rolling with its door open, the door 2.0 s later. Before the DING a second of real quiet: `lobby-air` and `rain-ground` down from the fall until the bell.
 Sources looked up (Freesound, all CC0 by their page), not listened to or cut yet: tower clock 787509, 473818, 634290, 315753 · water poured on the ground 452656, 464577, 770039 · falls 213068, 875198, 128619 · bus 451690, 768513 · string 851872.

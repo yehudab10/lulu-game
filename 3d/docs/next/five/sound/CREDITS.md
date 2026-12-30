@@ -274,50 +274,67 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 
 ## Chapter 6 (`water.py`)
 
-The ring of cars, the bagel, the drive-in and the ramp, 6.3; the sidewalk, 6.4; the way across, 6.6. All CC0. Every horn is a real one, its note held and moved as for chapter 5; wholly computed: `lens-stops`, `lens-short`.
+The ring of cars, the bagel, the drive-in and the ramp, 6.3; the sidewalk, 6.4; the way across, 6.6. All CC0. Every horn is a real one, its note held and moved as for chapter 5.
 
 | Freesound | Name there | By | For | Seen |
 |---|---|---|---|---|
+| [163164](https://freesound.org/people/jacobzeier/sounds/163164/) | heavy cloth rustle.wav | jacobzeier | `soup-crate`, `soup-given`, `soup-hug`, `soup-wool` | 2026-12-30 |
 | [170235](https://freesound.org/people/roachpowder/sounds/170235/) | Stove Water Sizzle | roachpowder | `lens-cracks` | 2026-12-30 |
 | [182474](https://freesound.org/people/keweldog/sounds/182474/) | car horn.wav | keweldog | `near-horn` | 2026-12-30 |
+| [189231](https://freesound.org/people/Starvolt/sounds/189231/) | Shuffling 3 Rear.wav | Starvolt | `soup-hug`, `soup-step`, `soup-street` | 2026-12-30 |
 | [194456](https://freesound.org/people/Eneasz/sounds/194456/) | wet slop plop.wav | Eneasz | `crumb` | 2026-12-30 |
 | [216605](https://freesound.org/people/martian/sounds/216605/) | heavy metal trolley rolling rumbling | martian | `lens-turns` | 2026-12-29 |
+| [218335](https://freesound.org/people/SpliceSound/sounds/218335/) | Cereal bowl, pick up, put down on countertop table.wav | SpliceSound | `soup-given` | 2026-12-30 |
 | [232136](https://freesound.org/people/yottasounds/sounds/232136/) | rolling cart 002.wav | yottasounds | `lens-turns` | 2026-12-29 |
+| [235573](https://freesound.org/people/simosco/sounds/235573/) | spoon clanking in ceramic bowl.wav | simosco | `soup-street` | 2026-12-30 |
 | [238421](https://freesound.org/people/amorralteixe/sounds/238421/) | dish_glass_1.wav | amorralteixe | `tray-lands` | 2026-12-29 |
 | [329744](https://freesound.org/people/humanoide9000/sounds/329744/) | Ice break | humanoide9000 | `lens-cracks` | 2026-12-30 |
 | [342932](https://freesound.org/people/ryansitz/sounds/342932/) | Wading in Shallow Water.wav | ryansitz | `crumb`, `tires-out`, `wade`, `wade-out` | 2026-12-28 |
 | [349922](https://freesound.org/people/DeVern/sounds/349922/) | Car Horn Honk.wav | DeVern | `near-horn`, `pip` | 2026-12-30 |
 | [369053](https://freesound.org/people/AndrewAlexander/sounds/369053/) | car_idle_loop.wav | AndrewAlexander | `engines`, `engines-far` | 2026-12-29 |
+| [377041](https://freesound.org/people/MilanKovanda/sounds/377041/) | Eating soup | MilanKovanda | `soup-street` | 2026-12-30 |
+| [378138](https://freesound.org/people/13GPanska_Taborsky_Radovan/sounds/378138/) | Walking in slippers | 13GPanska_Taborsky_Radovan | `soup-step`, `soup-street` | 2026-12-30 |
 | [379034](https://freesound.org/people/13FPanska_Stewart_Gerron/sounds/379034/) | Klakson.wav | 13FPanska_Stewart_Gerron | `near-horn` | 2026-12-30 |
 | [383631](https://freesound.org/people/newagesoup/sounds/383631/) | bicycle-bell_19.wav | newagesoup | `near-horn` | 2026-12-30 |
 | [396488](https://freesound.org/people/macdaddyno1/sounds/396488/) | Cars driving on a wet road (3).MP3 | macdaddyno1 | `tires-out` | 2026-12-30 |
+| [399674](https://freesound.org/people/E0las/sounds/399674/) | Hug02.wav | E0las | `soup-hug` | 2026-12-30 |
+| [405308](https://freesound.org/people/kyles/sounds/405308/) | outdoor community festival crowd ext medium meal time active walla german and english voices eating spoons hit metal bowls3 calm murmur.wav | kyles | `soup-street` | 2026-12-30 |
 | [436589](https://freesound.org/people/Julien_Matthey/sounds/436589/) | JM_TRANSPORT_EXT_Horn 01a - Car_Short_Mini Countryman.wav | Julien_Matthey | `near-horn`, `pip` | 2026-12-30 |
 | [438057](https://freesound.org/people/craigsmith/sounds/438057/) | G13.1-30-Car on Wet Road.wav | craigsmith | `brakes` | 2026-12-30 |
 | [451697](https://freesound.org/people/kyles/sounds/451697/) | school bus truck int horn honk.flac | kyles | `near-horn` | 2026-12-29 |
 | [453573](https://freesound.org/people/kyles/sounds/453573/) | street sweeper truck Montreal, Canada +bg noises.flac | kyles | `engines`, `engines-far` | 2026-12-30 |
+| [453984](https://freesound.org/people/kyles/sounds/453984/) | empty plastic produce crates stack on pickup handling.flac | kyles | `soup-crate` | 2026-12-30 |
 | [460242](https://freesound.org/people/TheHiraHira/sounds/460242/) | Tea cup set down.mp3 | TheHiraHira | `six-drink` | 2026-12-30 |
 | [464798](https://freesound.org/people/guyburns/sounds/464798/) | Tiny waves lapping #1.m4a | guyburns | `cart-wet` | 2026-12-28 |
 | [465451](https://freesound.org/people/ittou/sounds/465451/) | foley_Cardboard Box Drop.wav | ittou | `tray-lands` | 2026-12-29 |
+| [465683](https://freesound.org/people/WilliamJMeyer/sounds/465683/) | FOLEY_Blanket adjustments_1.wav | WilliamJMeyer | `soup-wool` | 2026-12-30 |
 | [479994](https://freesound.org/people/craigsmith/sounds/479994/) | R12-42-Old Car Horn.wav | craigsmith | `near-horn` | 2026-12-30 |
 | [481702](https://freesound.org/people/craigsmith/sounds/481702/) | R04-08-Car with Squeaky Brakes.wav | craigsmith | `brakes` | 2026-12-30 |
 | [507937](https://freesound.org/people/wlabarron/sounds/507937/) | Whistling gas kettle coming to the boil | wlabarron | `kettle`, `kettle-off` | 2026-12-30 |
+| [516924](https://freesound.org/people/mariethompson/sounds/516924/) | rubbing pottery or sandstone.mp3 | mariethompson | `soup-wall` | 2026-12-30 |
+| [520446](https://freesound.org/people/yaplasut1843/sounds/520446/) | sipping coffee1.wav | yaplasut1843 | `soup-sip` | 2026-12-30 |
 | [521766](https://freesound.org/people/gecop/sounds/521766/) | Highway drive interior | gecop | `tires-out` | 2026-12-30 |
+| [527421](https://freesound.org/people/MPierluissi/sounds/527421/) | ROPEMvmt_Rope Zip Slow_MP_9.wav | MPierluissi | `soup-grip` | 2026-12-30 |
+| [528894](https://freesound.org/people/Jae-Aye/sounds/528894/) | Bowl Put Down On Table.wav | Jae-Aye | `soup-wall` | 2026-12-30 |
 | [536959](https://freesound.org/people/SamuelGremaud/sounds/536959/) | STREET SWEEPER - 2 | SamuelGremaud | `engines`, `engines-far` | 2026-12-30 |
 | [545015](https://freesound.org/people/Legnalegna55/sounds/545015/) | Car Horn sound | Legnalegna55 | `near-horn`, `pip` | 2026-12-30 |
 | [545874](https://freesound.org/people/phonoflora/sounds/545874/) | 201122_05 A Nice Cup of Tea.WAV | phonoflora | `six-drink` | 2026-12-30 |
 | [558842](https://freesound.org/people/DigPro120/sounds/558842/) | Car Horn Mercury Marquis.mp3 | DigPro120 | `near-horn`, `pip` | 2026-12-30 |
 | [559470](https://freesound.org/people/Nox_Sound/sounds/559470/) | Foley_Mechanism_Wheel_Moderate_Rusty_Loop_Mono.wav | Nox_Sound | `cart-wet` | 2026-12-30 |
+| [564037](https://freesound.org/people/Dedrendr/sounds/564037/) | Drink slurping sound from a cup | Dedrendr | `soup-sip` | 2026-12-30 |
 | [569613](https://freesound.org/people/wanaki/sounds/569613/) | Car Horn_Irritated driver stuck in traffic.wav | wanaki | `near-horn` | 2026-12-30 |
 | [577320](https://freesound.org/people/TRP/sounds/577320/) | Tricycle wheel squeek.wav | TRP | `cart-wet` | 2026-12-30 |
 | [596513](https://freesound.org/people/EugeneEverett/sounds/596513/) | Rope Tightening.wav | EugeneEverett | `bagel-drifts`, `brakes`, `car-lifts`, `chain-tight`, `rope-creak`, `rope-tied` | 2026-12-30 |
 | [611672](https://freesound.org/people/genel/sounds/611672/) | shaking chain.wav | genel | `chain-hook`, `chain-tight`, `chain-up` | 2026-12-30 |
 | [612964](https://freesound.org/people/sandralaughs/sounds/612964/) | Walking in shallow water to shore.m4a | sandralaughs | `bagel-drifts` | 2026-12-30 |
 | [637206](https://freesound.org/people/kyles/sounds/637206/) | boat knocks fiberglass water laps on hull.flac | kyles | `bagel-drifts`, `car-lifts` | 2026-12-30 |
+| [644389](https://freesound.org/people/frenchiefitz/sounds/644389/) | Ladling soup.m4a | frenchiefitz | `soup-street` | 2026-12-30 |
 | [663921](https://freesound.org/people/smjosephrn/sounds/663921/) | chains dragging and dropping.m4a | smjosephrn | `chain-hook`, `chain-tight` | 2026-12-30 |
 | [679357](https://freesound.org/people/JohanHauskater/sounds/679357/) | rain_on_car_roof_inside.flac | JohanHauskater | `engines` | 2026-12-29 |
 | [705723](https://freesound.org/people/mudflea2/sounds/705723/) | Double car horn | mudflea2 | `near-horn` | 2026-12-30 |
-| [713735](https://freesound.org/people/RyanKingArt/sounds/713735/) | Drinking Lots of Tea | RyanKingArt | `six-drink` | 2026-12-30 |
+| [713735](https://freesound.org/people/RyanKingArt/sounds/713735/) | Drinking Lots of Tea | RyanKingArt | `six-drink`, `soup-sip`, `soup-street` | 2026-12-30 |
 | [744443](https://freesound.org/people/callmethefoo/sounds/744443/) | Car Interior 2 | callmethefoo | `tires-out` | 2026-12-30 |
+| [797930](https://freesound.org/people/SoundsofTheMachine/sounds/797930/) | Brass_Switches_and_Levers_Steampunk/Dieslpunk | SoundsofTheMachine | `soup-grip` | 2026-12-30 |
 | [828939](https://freesound.org/people/SpliceSound/sounds/828939/) | 1933 Austin 10 Clifton Roadster horn | SpliceSound | `near-horn`, `pip` | 2026-12-30 |
 | [829588](https://freesound.org/people/DJKaren/sounds/829588/) | Open Window Banging In Wind | DJKaren | `window-bangs` | 2026-12-30 |
 | [849543](https://freesound.org/people/barryshamir/sounds/849543/) | Walking in shallow water | barryshamir | `wade` | 2026-12-30 |

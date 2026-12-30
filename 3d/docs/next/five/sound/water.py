@@ -52,6 +52,29 @@ def crumbs():      # pillows. They fall in, think it over, and float
 def tiresout():      # the front wheels, the back wheels, and then there's a road under them, and it's loud
     h=bp(f(396488,2.0,2.9),300,7500)*en([0,.05,.45,.9],[.6,1,.5,0]); d=bp(f(521766,21.,23.2),55,1700); e=bp(f(744443,17.,19.2),90,2600); up=en([0,.12,.55,1.6,2.2],[0,.35,1,.9,0]); drip=nrm(cut(342932,9.18,.55,300,5200,.9,.03,.2))
     return fade(tame(at_(2.5,(nrm(h),0,-3),(thud(74,.20,17,6560,.4),.20,-1),(drip,.22,-6),(thud(68,.22,15,6561,.4),.44,-1),(nrm(cut(342932,13.5,.5,300,4200,.8,.03,.2)),.47,-8),(nrm(d+.5*e)*up,.25,0)),10.),.01,.5)
+# ═══ 6.4 · A BOWL OF SOUP ═══
+air=lambda x,w=.05,m=.3: fade(tail(tame(x,11.),yard,w,m),.004,.18)      # a dark street, no cars in it, houses on both sides
+def soupstreet(L=14.):      # forty people in slippers, who have been given soup. They talk the way one talks when the lights are out; one understands no word. Two spoons, somebody drinks, and at the pot the next one is being filled
+    r=R(6600); feet=rec(189231,1.3,L,700,6200,win=1.,k=.35); o=np.zeros((S(L)+S(2.5),2))
+    def lay2(x,t,p,g): a=(p+1)*np.pi/4; s=S(t); o[s:s+len(x)]+=np.outer(x,(np.cos(a),np.sin(a)))*g
+    for j,(t,i,a,n) in enumerate(((.7,235573,.45,.30),(2.6,377041,3.60,.16),(3.9,235573,3.55,.40),(5.6,235573,5.33,.45),(7.1,377041,10.58,.16),(8.6,235573,8.05,.50),(10.3,377041,13.92,.16),(12.5,235573,8.24,.40))): lay2(nrm(cut(i,a,n,350,4200,r.uniform(.88,1.06),.002,.10)),t,r.uniform(-.8,.8),r.uniform(.30,.60))
+    for t,a,n,p in((1.7,7.60,.66,.5),(6.4,15.96,.60,-.3),(11.2,20.10,.60,.7)): lay2(nrm(cut(713735,a,n,300,2800,.96,.08,.14)),t,p,.34)
+    for t,a,n in((4.5,1.38,1.0),(9.3,5.42,.95)): lay2(nrm(cut(644389,a,n,180,3600,.95,.004,.2)),t,-.55,.55)
+    for t,a,p in((.2,3.09,.8),(3.2,3.60,-.7),(3.75,4.14,-.6),(6.9,5.65,.4),(9.0,3.09,-.2),(9.5,3.60,0.),(12.9,4.74,.6)): lay2(nrm(cut(378138,a,.24,110,2600,.94,.004,.1)),t,p,.42)
+    o[:S(2.5)]+=o[S(L):]; o=o[:S(L)]; w=np.stack([fftconvolve(np.r_[o[:,c],o[:,c]],yard)[S(L):2*S(L)] for c in(0,1)],1); talk=[unit(rec(405308,1.+15.6*c,L,150,900,win=1.6,k=.5)) for c in(0,1)]
+    return np.stack([talk[c]*.62+.25*talk[1-c]+.42*np.roll(feet,S(5.3*c))+7.5*bp(np.tile(o[:,c]+.10*w[:,c],2),120,4200,1)[S(L):] for c in(0,1)],1)
+def souphugs():      # wool, and somebody in it. The first is a child who hangs on her neck: a slipper scrapes, and then the feet aren't on the ground any more. The others: a hand comes down on her back as soon as they hold her
+    a=air(at_(1.9,(nrm(cut(189231,2.80,.24,500,4200,.95,.02,.12)),0,-9),(nrm(bp(speed(f(163164,.30,1.05),.86),110,3000)*en([0,.10,.45,.87],[0,1,.8,0])),.10,0),(nrm(bp(f(399674,11.75,12.7),120,2400)*en([0,.15,.5,.95],[0,1,.7,0])),.35,-11),(thud(82,.16,24,6601,.1),.28,-7)))
+    return [a]+[air(at_(1.7,(nrm(bp(speed(f(163164,.30,.95),k),120,2800)*en([0,.10,.4,.65/k],[0,1,.6,0])),0,0),(nrm(bp(f(399674,a,a+.9),120,2200)*en([0,.2,.5,.9],[0,1,.6,0])),.15,-12),(thud(104*k,.12,34,6610+j,.5),.47,-7),(nrm(cut(163164,.045,.12,220,3200,.95*k,.006,.08)),.47,-6))) for j,(a,k) in enumerate(((4.9,.92),(19.7,1.02)))]
+def soupwool(): return air(at_(1.7,(nrm(bp(speed(f(465683,8.25,9.05),.95),90,3600)*en([0,.18,.4,.84],[.05,1,.5,0])),0,0),(nrm(bp(speed(f(163164,.42,1.05),.82),100,2600)*en([0,.12,.5,.76],[0,1,.6,0])),.42,-2)))      # a blanket comes round her shoulders
+def soupgiven(): return air(at_(1.1,(nrm(cut(218335,5.05,.55,200,3600,.90,.004,.2)),0,-1),(nrm(cut(163164,.045,.13,200,2200,.9,.01,.08)),.15,-5),(thud(150,.12,30,6620,.15),.14,-8)))      # out of two hands into two others. It's hot: nobody lets go at once
+def soupsips():      # carefully, from the rim, and a little loudly, because it's hot
+    return [air(at_(1.2,(nrm(bp(speed(f(i,a,a+n),k),240,4200)*en([0,.10,n/k*.8,n/k],[0,.7,1,0])),0,0),(nrm(bp(speed(f(s,b,b+.32),.95),200,2200)*en([0,.04,.24,.33],[0,1,.6,0])),n/k+.10,-7)),.04,.2) for i,a,n,k,s,b in((713735,7.60,.66,.98,564037,4.30),(564037,3.22,.58,.94,713735,12.95),(520446,.46,.62,.92,564037,9.38),(713735,15.96,.60,1.02,713735,17.30),(564037,8.34,.58,.96,564037,4.32))]
+def soupwall():      # a bowl that's half full, on the top of a wall. It's put down on its edge, and then it stands. Nothing rings: the soup keeps it from that
+    a=onset(528894,4.6,5.3)-.004; b=onset(528894,2.9,3.4)-.004; return air(at_(1.5,(nrm(cut(528894,a,.60,85,3800,.97,.002,.15)*en([0,.05,.30,.62],[1,.85,.42,0])),0,0),(thud(92,.20,20,6630,.3),0,-5),(nrm(cut(528894,b,.20,200,4200,1.06,.003,.10)),.13,-9),(nrm(cut(516924,3.,.16,700,4200,1.,.03,.09)),.03,-17)),.08,.4)
+def soupcrate(): return air(at_(1.2,(nrm(cut(453984,15.61,.52,130,3400,.92,.006,.2)),0,0),(nrm(cut(163164,.45,.4,140,2600,.95,.08,.2)),.05,-3)))      # a milk crate, and she's on it
+def soupsteps(): return [air(at_(.55,(nrm(cut(378138,a,.27,85,3600,k,.003,.12)),0,0),(nrm(cut(189231,b,.22,900,5200,1.,.03,.12)),.05,-15)),.05,.25) for a,k,b in((3.09,.96,1.5),(3.605,1.02,4.5),(4.14,.92,7.1),(4.74,1.,9.8),(5.65,1.05,11.1))]      # house slippers on a sidewalk
+def soupgrip(): return tail(at_(1.0,(nrm(bp(speed(f(527421,.2,.7),.72),600,3600)*en([0,.20,.69],[.05,1,0])),0,-3),(nrm(modes(((588*.94,1.,17),(1570*.94,.35,30)),.45)),.21,-6),(nrm(cut(797930,15.33,.30,300,3600,.8,.02,.15)),.16,-8)),dome,.14,.35)      # up there: her hand closes round the brass
 # ═══ 6.6 B · SHE STOPS ═══
 def tame(x,c=12.): e=np.sqrt((x[np.abs(x)>1e-3*np.abs(x).max()]**2).mean())*10**(c/20); return e*np.tanh(x/e)      # a drop that hits the microphone isn't louder than the foot
 def feet():      # five people in six inches of water. One knows by ear who it is
@@ -77,7 +100,8 @@ def sixdrink(L=13.):      # six people standing up, drinking something hot, seen
         i,a,n,k=P[j]; y=nrm(cut(i,a,n,300,4200,k,.04,.15)); a_=(p+1)*np.pi/4; s=S(t); o[s:s+len(y)]+=np.outer(y,(np.cos(a_),np.sin(a_)))*.8; c=nrm(cut(460242,onset(460242,2.95,3.05)-.004,.26,300,6000,r.uniform(.85,1.15),.002,.12)); s=S(t+n+r.uniform(.35,.8)); o[s:s+len(c)]+=np.outer(c,(np.cos(a_),np.sin(a_)))*.45
     y=nrm(bp(f(545874,31.0,34.2),500,6000)*en([0,.2,2.8,3.2],[0,1,.8,0])); s=S(4.9); o[s:s+len(y)]+=np.outer(y,(.5,.8))*.35      # one of them stirs
     o[:S(2.)]+=o[S(L):]; o=o[:S(L)]; w=np.stack([fftconvolve(np.r_[o[:,c],o[:,c]],near)[S(L):2*S(L)] for c in(0,1)],1); return np.stack([bp(np.tile(o[:,c]+.5*w[:,c],2),160,2600,1)[S(L):] for c in(0,1)],1)
-E6={'near-horn':(answers,-24,0,48),'pip':(pips,-36,0,40),'engines':(engines,-33,1,48),'engines-far':(enginesfar,-44,1,40),'lens-turns':(lensturns,-25,1,40),'tray-slides':(trayslides,-28,0,48),'tray-lands':(traylands,-27,0,48),'cart-wet':(wetsqueaks,-33,0,40),
+E64={'soup-street':(soupstreet,-38,1,48),'soup-hug':(souphugs,-31,0,48),'soup-wool':(soupwool,-32,0,48),'soup-given':(soupgiven,-32,0,48),'soup-sip':(soupsips,-33,0,48),'soup-wall':(soupwall,-24,0,64),'soup-crate':(soupcrate,-32,0,48),'soup-step':(soupsteps,-34,0,40),'soup-grip':(soupgrip,-36,0,48)}
+E6={**E64,'near-horn':(answers,-24,0,48),'pip':(pips,-36,0,40),'engines':(engines,-33,1,48),'engines-far':(enginesfar,-44,1,40),'lens-turns':(lensturns,-25,1,40),'tray-slides':(trayslides,-28,0,48),'tray-lands':(traylands,-27,0,48),'cart-wet':(wetsqueaks,-33,0,40),
  'brakes':(brakes,-28,0,48),'bagel-drifts':(drifts,-34,1,40),'chain-up':(chainup,-29,0,48),'chain-hook':(chainhooks,-26,0,48),'chain-tight':(chaintight,-23,0,56),'crumb':(crumbs,-31,0,40),'tires-out':(tiresout,-26,0,48),
  'wade':(feet,-32,0,48),'wade-out':(drips,-38,0,40),'rope-tied':(ropetied,-30,0,48),'rope-creak':(ropecreaks,-33,0,40),'car-lifts':(carlifts,-29,0,48),'kettle':(kettle,-34,1,48),'kettle-off':(kettleoff,-32,0,48),'lens-cracks':(cracks,-30,0,56),'window-bangs':(windowbangs,-24,0,48),'six-drink':(sixdrink,-40,1,40)}
 if __name__=='__main__': four.render(E6,_a[1],_a[2:])
