@@ -219,7 +219,8 @@ function lads(cam) {
 const _e = new V3(), _l = new V3(), _m = new THREE.Matrix4(), UP = new V3(0, 1, 0), WARM = new THREE.Color("#b79ab0"), WARMG = new THREE.Color("#6a4c44");
 /** On a straight stretch, when nobody steers, it goes to the side and down, so that the line comes into the picture as a curve and one sees faces; as soon as she steers it's behind her again. It stays on the road (that's how far the side goes). */
 function look(dt, cam) {
-    if (N.bench) return N.bench.look(dt, cam); const p = N.p, tall = cam.aspect < 1, busy = N.idle < 0.5 && Math.abs(N.w || 0) > 0.5; N.calm = lerp(N.calm, busy ? 0 : 1, tau(dt, busy ? 2.4 : 0.8)); { const on = N.on ?? N.h, off = wrap(N.h - on), side = N.side || 0; N.yaw = N.snap ? N.h : wrap(N.yaw + wrap(on + cl(off, -1.6 - side, 1.6 + side) * lerp(0.45, 1, cl(side)) - N.yaw) * tau(dt, 1.5)); }      // (the picture looks where the street goes, and only half where she goes, unless somebody holds the stick to one side, then it goes round with her: up on the stick is always onward, and whoever turns round doesn't lose the way)
+    if (N.bench) { NEAR.value = SHOP.value = 0; return N.bench.look(dt, cam); }          // (at the bench everything is drawn: nobody looks through anything there)
+    const p = N.p, tall = cam.aspect < 1, busy = N.idle < 0.5 && Math.abs(N.w || 0) > 0.5; N.calm = lerp(N.calm, busy ? 0 : 1, tau(dt, busy ? 2.4 : 0.8)); { const on = N.on ?? N.h, off = wrap(N.h - on), side = N.side || 0; N.yaw = N.snap ? N.h : wrap(N.yaw + wrap(on + cl(off, -1.6 - side, 1.6 + side) * lerp(0.45, 1, cl(side)) - N.yaw) * tau(dt, 1.5)); }      // (the picture looks where the street goes, and only half where she goes, unless somebody holds the stick to one side, then it goes round with her: up on the stick is always onward, and whoever turns round doesn't lose the way)
     N.cy = N.snap ? p.y : lerp(N.cy, p.y, tau(dt, 5));
     const m = N.low = lerp(N.low || 0, N.gone ? 1 : 0, tau(dt, 1.3)), up = cl((p.y - 0.4) / 2), k = N.calm * (1 - up * 0.7), D = lerp(tall ? 8.2 : 6.4, tall ? 8.0 : 5.9, k), lx = Math.cos(N.yaw), lz = -Math.sin(N.yaw); let th = lerp(tall ? 0.42 : 0.62, tall ? 0.66 : 1.08, k) * lerp(1, 0.4, m);
     // (how much room there is to her left before the kerb)
@@ -284,4 +285,4 @@ function dispose() {
 }
 addTouchButton({ id: "rgHop", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!N && !N.bench });
 export const look_ = dt => look(dt, ctx.camera);
-export const dbg = { GO, ground, WAY, S, M, LONG, wayAt, BOARDS, LAMP, GROUPS };
+export const dbg = { near: () => Math.max(NEAR.value, SHOP.value), GO, ground, WAY, S, M, LONG, wayAt, BOARDS, LAMP, GROUPS };
