@@ -819,7 +819,7 @@ export const VOICES = {
     likeanidiot: ["1rytbkz", 2.48],
     ifalight: ["1u4gfmg", 2.34],
     leftitoff: ["6n3du1", 2.91],
-    yougotold: ["1qkihg2", 1.45],
+    yougotold: ["1qkihg2", 1.58],
     thekneesits: ["tdf1rx", 1.17],
     sosayit: ["15pa1m1", 0.78],
     hehadkeys: ["1woavhx", 3.2],
