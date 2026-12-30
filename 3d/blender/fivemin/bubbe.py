@@ -103,7 +103,14 @@ def things(m):
     V, T = grid(R, True, True); T = fix(V, T, Q(0, 0, .2))[1]; pan = lambda v, n: np.where((np.floor((np.arctan2((v - h) @ Y, (v - h) @ X) / (2 * math.pi) * 8 + 8.01)).astype(int) % 2 == 0)[:, None], C("#b8252f"), C("#efe2c6"))
     V2 = V[T].reshape(-1, 3); T2 = np.arange(len(V2)).reshape(-1, 3); mid = V[T].mean(1); k = np.repeat(pan(mid, None), 3, 0); m.add(V2, T2, k, w, "umbrella", .6); m.add(V2, T2[:, ::-1], k * .55, w, "umbrella", .3); V, T = ball(Q(0, 0, .625), (.008, .008, .022), 6, 4); m.add(V, T, "#3a3a40", w, "umbrella")
     h = np.array(J["sh"]) + AD * (J["up"] + J["fo"] + .070 * J["hs"]) + PN * .022; w = {"propL": 1.}; Q = lambda x, y, z: h + AD * x + PN * y + up * z; V, T = tube([Q(0, .004, -.075), Q(0, .010, -.055), Q(0, 0, -.03), Q(0, -.002, .03), Q(0, .010, .055), Q(0, .004, .075)], [(.010, .024), (.019, .026), (.012, .020), (.012, .020), (.019, .026), (.010, .024)], 8, up=PN); m.add(V, T, "#e9d9b2", w, "phone", .7, kind=GLOSS)
+TUCK = (-.150, .440, .200); BONES = [("tuck", "skF1", TUCK)]
+def tucked(m):
+    """where her right hand can take hold of the coat and lift it (the bone `tuck`; at rest it changes nothing): the cloth round that point comes along, less and less, and hangs from it"""
+    for i in np.unique(m.T[np.isin(m.P, ("coat", "house"))]):
+        d = m.V[i] - np.array(TUCK); k = .94 * math.exp(-(d[0] / .125) ** 2 - (d[2] / .16) ** 2) * float(S(.70, .47, m.V[i][1]))
+        if k > .02: m.W[i] = {**{n: q * (1 - k) for n, q in m.W[i].items()}, "tuck": k}
+    return m
 def build():
     f, b = Mesh(), Mesh(); F = face(f); hair(b); wisps(b); glasses(b, F); ears(b); rest(b); house(b); coat(b); hands(b, J, SKIN, None, fat=1.12); things(b)
     up = {"all", "hair", "neck", "ears", "earringL"}; in_, out_ = up | {"house", "puffL", "puffR", "collar", "apron"}, up | {"coat", "sleeveL", "sleeveR", "house"}
-    return J, f.done(), b.done(), lambda p: out_ if p in ("coat", "sleeveL", "sleeveR") else {p} if p in ("dish", "umbrella", "phone") else in_, {"wear": {"hair": 1, "neck": 1, "ears": 1, "earringL": 1, "collar": 1, "house": 1, "puffL": 1, "puffR": 1, "indoors": 1, "apron": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY]}
+    return J, f.done(), tucked(b.done()), lambda p: out_ if p in ("coat", "sleeveL", "sleeveR") else {p} if p in ("dish", "umbrella", "phone") else in_, {"wear": {"hair": 1, "neck": 1, "ears": 1, "earringL": 1, "collar": 1, "house": 1, "puffL": 1, "puffR": 1, "indoors": 1, "apron": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY]}
