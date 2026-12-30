@@ -66,7 +66,7 @@ void main(){
 }
 
 // ── the splash: a sheet of water on each side, thrown up column by column behind the front wheels ──
-function sheets({ COLS = 72, ROWS = 7, LIFE = 2.1, G = 6.4, whole = 1 } = {}) {
+function sheets({ COLS = 72, ROWS = 7, LIFE = 2.1, G = 6.4, whole = 1, street = 0 } = {}) {          // (street: the old street stands in it, for the one high splash; what the wheels throw is water and nothing else)
     const n = COLS * ROWS, g = new THREE.BufferGeometry(), A = { from: 3, way: 4, s: 2 }, at = {}; for (const k in A) { at[k] = new THREE.BufferAttribute(new Float32Array(n * 2 * A[k]), A[k]); at[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, at[k]); } g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 2 * 3), 3));
     const ix = []; for (let q = 0; q < 2; q++) for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS - 1; r++) { const a = q * n + c * ROWS + r, b = q * n + (c + 1) % COLS * ROWS + r; ix.push(a, b, a + 1, b, b + 1, a + 1); } g.setIndex(ix);
     for (let q = 0; q < 2; q++) for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) at.s.setXY(q * n + c * ROWS + r, r / (ROWS - 1), 0); at.way.array.fill(0); for (let i = 0; i < n * 2; i++) at.way.setW(i, -99);
@@ -78,8 +78,8 @@ function sheets({ COLS = 72, ROWS = 7, LIFE = 2.1, G = 6.4, whole = 1 } = {}) {
   if(hard<.05||age<0.)discard;float o=age/${LIFE.toFixed(1)};
   // whole at first, then holes, then drops
   vec2 e=q*vec2(1.5,1.7)-vec2(0.,age*.8);float n=n2(e)*.45+n2(e*2.6+3.)*.33+n2(e*6.5+7.)*.22,cut=mix(.02,.80,pow(o,${whole.toFixed(1)}))+.22*smoothstep(.75,1.,q.y/(hard*.55)),a=smoothstep(cut,cut+.035,n);if(a<.02)discard;
-  vec2 b=vec2(n2(e*2.6+3.1)-n2(e*2.6+2.9),n2(e*2.6+vec2(3.,3.1))-n2(e*2.6+vec2(3.,2.9)));vec2 s=gl_FragCoord.xy/res;vec4 c=look(s+b*.017);float there=smoothstep(.2,.8,c.a);vec3 k=mix(vec3(.86,.90,.92),(c.rgb/max(c.a,.01))*(c.rgb/max(c.a,.01))*1.3,there);
-  float edge=1.-smoothstep(cut+.01,cut+.07,n);k=mix(k,vec3(.96,.98,1.),edge*.55);gl_FragColor=vec4(k,a*mix(mix(.18,.95,there),.66,edge)*(1.-.4*o*o)*smoothstep(2.6,5.2,dist));
+  ${street ? `vec2 b=vec2(n2(e*2.6+3.1)-n2(e*2.6+2.9),n2(e*2.6+vec2(3.,3.1))-n2(e*2.6+vec2(3.,2.9)));vec2 s=gl_FragCoord.xy/res;vec4 c=look(s+b*.017);float there=smoothstep(.2,.8,c.a);vec3 k=mix(vec3(.86,.90,.92),(c.rgb/max(c.a,.01))*(c.rgb/max(c.a,.01))*1.3,there);` : `float there=0.,rib=n2(vec2(e.x*5.,e.y*.8+4.));vec3 k=mix(vec3(.66,.75,.82),vec3(.93,.96,.98),smoothstep(.35,.75,rib));`}
+  float edge=1.-smoothstep(cut+.01,cut+.07,n);k=mix(k,vec3(.96,.98,1.),edge*.55);gl_FragColor=vec4(k,a*mix(${street ? "mix(.18,.95,there)" : ".16+.26*smoothstep(.35,.75,rib)"},.66,edge)*(1.-.4*o*o)*smoothstep(2.6,5.2,dist));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
@@ -109,7 +109,7 @@ const tall = () => ctx.camera.aspect < 1;
 export function make(W, from = "") {
     const A = ctx.atmos.debug; A.time("morning"); A.weather("clear", 1); A.settle(); W.night = false; const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
     const S = D().S, town = S.T, st = street(WET.street); D().place(WET.street, WET.start, 1.75, WET.speed, 1); if (ctx.cam) ctx.cam.snap(); if (ctx.traffic) { ctx.traffic.config.enabled = false; ctx.traffic.clear(); } town.coinMesh.visible = false; for (const c of town.coins) c.taken = true;
-    const M = lay(), w = water(M), sh = sheets(), wave = sheets({ COLS: 40, ROWS: 9, LIFE: 3.4, G: 3.6, whole: 2.2 }), here = new THREE.Group(), o = old.build(ROWS_, { movers: ["BAKERY", "LAUNDRY"], poles: POLES, cars: CARS, wire: [WET.from, WET.to], ladder: "HATS", lines: LINES, gaps: [-160, -80, 6] }); here.name = "smPuddle"; here.matrixAutoUpdate = false; here.add(w.mesh, sh.mesh, wave.mesh); ctx.scene.add(here); wave.mesh.name = "smWave";
+    const M = lay(), w = water(M), sh = sheets(), wave = sheets({ COLS: 40, ROWS: 9, LIFE: 3.4, G: 3.6, whole: 2.2, street: 1 }), here = new THREE.Group(), o = old.build(ROWS_, { movers: ["BAKERY", "LAUNDRY"], poles: POLES, cars: CARS, wire: [WET.from, WET.to], ladder: "HATS", lines: LINES, gaps: [-160, -80, 6] }); here.name = "smPuddle"; here.matrixAutoUpdate = false; here.add(w.mesh, sh.mesh, wave.mesh); ctx.scene.add(here); wave.mesh.name = "smWave";
     const under = new THREE.Scene(); under.matrixWorldAutoUpdate = true; const frame = new THREE.Group(); frame.add(o.root); under.add(frame);
     const low = ctx.gfx && ctx.gfx.tier === "low", rt = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true, stencilBuffer: false, samples: low ? 0 : 4 });
     T = { W, S, town, M, w, sh, wave, here, o, under, frame, low, rt: [rt(), rt()], t: 0, ring: 0, ringT: 0, lulu: P.driver(), drops: 0, col: 0, cost: { draws: 0, tris: 0, second: 0 }, move: null, size: new THREE.Vector2(), ears: ears("puddle"), w_: { x: 0, z: 0, fx: 1, fz: 0, a: 0 }, P0: { x: 0, z: 0 }, u: { x: 1, z: 0 }, k: 1, idle: 0, self: false, still: 0, tram: null, sunny: 0, home2: new Homeward(WET.street, 60), ahead: new Homeward(WET.street, WET.to - 8), dry: null, bus: null,
