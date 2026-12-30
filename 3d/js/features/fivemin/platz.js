@@ -7,7 +7,7 @@
 //   p.baton = [across, up] (-1 … 1)      where the pen points in the pose "conduct"
 //   thing(name) → a Mesh: blanket kettle plant belt glass book driver lunch signs coat fold. lunch(gap) → both halves, cut in the middle; cut(1) the second half taken away · pigeon() → { obj, look(point), peck(), update(dt) } · settle(car): everything on the back seat where it belongs
 // (a pose with `down`: her eyes go down with it, without p.look)
-// She never jokes and she's never sad: level, sure, and once in a while content. Moods: level · content · fond (of a sandwich) · aim (one eye shut, for the ruler) · shut (both) · write · oh (she hadn't considered it)
+// She never jokes and she's never sad: level, sure, and once in a while content. Moods: level · content · fond (of a sandwich) · aim (one eye shut, for the ruler) · shut (both) · write · oh (she hadn't considered it) · think (the pen stops) · annoyed (very quietly: a brow, the lids, no more)
 import * as THREE from "three";
 import { registerModels, ensureModels, models } from "../../models.js";
 import { Folk, folkMaterial } from "./acting.js";
@@ -17,18 +17,18 @@ registerModels({ fivePlatz: "fivemin/platz", ...Object.fromEntries(THINGS.map(k 
 /** readyPlatz() = her alone · readyPlatz("kettle", "pigeon", …) = and these · readyPlatz("all") */
 export const readyPlatz = (...w) => ensureModels(["fivePlatz", ...(w[0] === "all" ? [...THINGS, "pigeon"] : w).flatMap(k => k === "pigeon" ? ["fivePigeonLegs", "fivePigeonBody", "fivePigeonHead"] : ["fivePlatz" + up(k)])]);
 
-const both = f => ({ L: f(1), R: f(-1) }), PEN = { g: 0.62, ix: 0.40, th: 0.62 };
+const both = f => ({ L: f(1), R: f(-1) }), PEN = { g: 0.416, ix: 0.464, th: 0.673 };          // (thumb, first and middle finger on the pen: platz.py puts it there)
 /** two feet side by side, on a line, always */
 const FEET = { fL: [0.052, 0, 0, 0.10, 0], fR: [-0.052, 0, 0, -0.10, 0] }, UP = { stiff: true, spine: [0, 0, 0], chest: [0.02, 0, 0], neck: [0, 0, 0], head: [-0.04, 0, 0], ...FEET };
 const SIDES = both(g => ({ h: [g * 0.205, 0.690, 0.030], e: [g * 0.7, -0.1, -1], g: 0.30 })), REST = g => ({ h: [g * 0.205, 0.690, 0.030], e: [g * 0.7, -0.1, -1], g: 0.30 });
-const FOLDED = { L: { h: [0.075, 0.800, 0.200], e: [1, -0.2, -0.6], f: [-0.90, 0.05, 0.35], p: [-0.1, 0.3, -0.95], g: 0.35 }, R: { h: [-0.060, 0.815, 0.215], e: [-1, -0.2, -0.6], f: [0.92, 0, 0.30], p: [0.1, 0.3, -0.95], g: 0.35 } };
+const FOLDED = { L: { h: [0.070, 0.775, 0.190], e: [1, -0.3, -0.5], f: [-0.72, -0.60, 0.30], p: [-0.40, 0.05, -0.90], g: 0.30, ix: 0.25, th: 0.30 }, R: { h: [-0.052, 0.780, 0.232], e: [-1, -0.3, -0.5], f: [0.80, -0.52, 0.10], p: [0.25, 0.10, -0.96], g: 0.55, ix: 0.50, th: 0.10 } };          // (one hand laid over the other)
 const BEHIND = { L: { h: [0.060, 0.760, -0.215], e: [1, -0.1, -0.5], f: [-0.9, -0.2, -0.1], p: [0.1, 0, 1], g: 0.45 }, R: { h: [-0.055, 0.745, -0.230], e: [-1, -0.1, -0.5], f: [0.9, -0.2, -0.1], p: [-0.1, 0, 1], g: 0.45 } };
-const BOOK = { h: [0.085, 0.900, 0.235], e: [0.8, -1, -0.3], f: [-0.72, 0.15, 0.62], p: [0.05, 0.88, -0.42], g: 0.18, th: 0.35 };
 /** in the car: low, her legs out in front, her back straight all the same. (0 of .obj = the floor under her hips) */
 const LOW = { sit: true, stiff: true, hips: [0, -0.485, 0], spine: [-0.03, 0, 0], chest: [0.02, 0, 0], neck: [0, 0, 0], head: [0, 0, 0], fL: [0.075, -0.03, 0.50, 0.06, -0.25], fR: [-0.075, -0.03, 0.50, -0.06, -0.25] }, KNEES = both(g => ({ h: [g * 0.085, 0.405, 0.265], e: [g, -0.1, -0.7], f: [-0.45 * g, -0.12, 0.85], p: [-0.1 * g, -1, -0.1], g: 0.22 }));
 /** on a chair 0.47 high */
 const CHAIR = { sit: true, stiff: true, hips: [0, -0.190, 0], spine: [-0.01, 0, 0], chest: [0.02, 0, 0], neck: [0, 0, 0], head: [-0.03, 0, 0], fL: [0.070, 0, 0.34, 0.08, 0], fR: [-0.070, 0, 0.34, -0.08, 0] }, LAP = both(g => ({ h: [g * 0.080, 0.690, 0.250], e: [g, -0.2, -0.6], f: [-0.55 * g, -0.15, 0.75], p: [0, -1, -0.2], g: 0.25 }));
-const WR = (y, z) => ({ L: { h: [0.055, y, z], e: [0.8, -1, -0.3], f: [-0.72, 0.15, 0.62], p: [0.05, 0.88, -0.42], g: 0.18, th: 0.35 }, R: { h: [-0.070, y + 0.122, z + 0.052], e: [-1, -0.5, -0.4], f: [0.62, -0.50, 0.42], p: [0.45, -0.70, -0.35], ...PEN } }), scribble = (S, t) => { const q = t % 2.6; if (q < 1.9) { S.R.h[0] += 0.012 * sin(q * 1.6) - 0.004 + 0.004 * sin(t * 21); S.R.h[1] += 0.003 * sin(t * 27); } else S.R.h[1] += 0.016 * sin((q - 1.9) / 0.7 * Math.PI); };
+/** the notebook flat on her left hand, the pen on the page (up: that far above it) */
+const PAD = (y, z) => ({ h: [0.085, y, z], e: [0.8, -1, -0.3], f: [-0.86, 0.10, 0.50], p: [0, 0.90, -0.42], g: -0.013, ix: 0, th: -0.114 }), WR = (y, z, up = 0) => ({ L: PAD(y, z), R: { h: [-0.060 - 0.2 * up, y + 0.123 + up, z - 0.015 + 0.3 * up], e: [-1, -0.5, -0.4], f: [0.465, -0.641, 0.611], p: [0.640, -0.234, -0.732], ...PEN } }), scribble = (S, t) => { const q = t % 2.6; if (q < 1.9) { S.R.h[0] += 0.012 * sin(q * 1.6) - 0.004 + 0.004 * sin(t * 21); S.R.h[1] += 0.003 * sin(t * 27); } else S.R.h[1] += 0.016 * sin((q - 1.9) / 0.7 * Math.PI); };
 const POSES = {
     stand: { ...UP, ...FOLDED }, sides: { ...UP, ...SIDES }, behind: { ...UP, ...BEHIND },
     walk: { spine: [0.02, 0, 0], chest: [0.02, 0, 0], ...both(g => ({ ...REST(g), free: true })) }, stroll: { spine: [0, 0, 0], chest: [0.01, 0, 0], ...BEHIND },
@@ -37,7 +37,9 @@ const POSES = {
     button: { ...UP, ...FOLDED, live(S, t) { const k = clamp(t / 4.6), n = Math.floor(k * 7.99), q = k * 8 - n, y = 0.480 + 0.086 * n, d = 0.010 * sin(q * Math.PI * 2); S.chest[0] = 0.12 * (1 - k) + 0.02; S.head[0] = 0.34 * (1 - k) + 0.10 * (1 - ease(k * 2 - 1)) - 0.04; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.062 + d * g * 0.4, y - 0.020 + (g > 0 ? d : -d), 0.262 - 0.045 * k], e: [g, -0.1 - 0.5 * k, -0.4], f: [-0.62 * g, 0.42, 0.10 - 0.35 * k], p: [-0.3 * g, 0.2, -0.95], g: 0.52, ix: 0.42, th: 0.7 }; } },
     // her watch: back with the sleeve, and a long look
     watch: { ...UP, head: [0.16, 0.12, 0], L: { h: [0.030, 0.985, 0.250], e: [1, -0.5, -0.2], f: [-0.95, 0.12, 0.10], p: [-0.10, -0.55, -0.80], g: 0.35 }, R: { h: [0.045, 0.965, 0.330], e: [-1, -0.4, 0], f: [0.80, 0.30, -0.35], p: [0.25, -0.1, -0.95], g: 0.45, ix: 0.30, th: 0.6 } },
-    book: { ...UP, head: [0.02, 0, 0], ...WR(0.900, 0.235) }, write: { ...UP, head: [0.24, 0.05, 0], down: 0.30, ...WR(0.900, 0.235), live: scribble },
+    book: { ...UP, head: [0.02, 0, 0], ...WR(0.905, 0.235, 0.02) }, write: { ...UP, head: [0.24, 0.05, 0], down: 0.30, ...WR(0.905, 0.235), live: scribble },
+    // the pen stops over the paper
+    think: { ...UP, head: [-0.02, 0, 0], ...WR(0.905, 0.235, 0.045) },
     // everything stands still for one hand
     halt: { ...UP, L: REST(1), R: { h: [-0.200, 1.215, 0.285], e: [-0.6, -1, -0.1], f: [0, 1, 0.06], p: [0, 0.04, 1], g: 0.02, th: 0.1 } },
     // no higher than her shoulder, and there it stays
@@ -53,7 +55,7 @@ const POSES = {
     conduct: { ...UP, L: { h: [0.130, 0.760, 0.140], e: [1, -0.2, -0.6], f: [-0.75, -0.1, 0.5], p: [-0.3, -0.2, -0.9], g: 0.35 }, R: { h: [-0.180, 1.200, 0.260], e: [-0.8, -1, -0.2], ...PEN }, live(S, t, p) { const [x, y] = p.baton || [0, 0.6]; S.chest[1] = -0.16 * x; S.chest[0] -= 0.05 * Math.max(0, y); S.R.h = [-0.205 + 0.190 * x, 1.120 + 0.200 * y, 0.290 - 0.040 * Math.abs(y)]; S.R.f = [0.15 + 0.5 * x, 0.30 + 0.75 * y, 0.75]; S.R.p = [0.75, -0.55, 0.15]; } },
     // ── in the car
     ride: { ...LOW, ...KNEES }, wheel: { ...LOW, live(S, t, p) { const a = clamp(p.steer || 0, -1, 1) * 0.9, r = p.rim; for (const [k, g] of [["L", 1], ["R", -1]]) { const q = (g > 0 ? 0.30 : Math.PI - 0.30) - a, x = 0.158 * cos(q), y = 0.158 * sin(q); S[k] = { h: [r.x + x + g * 0.014, r.y + y * 0.80 - 0.030, r.z + y * 0.60 - 0.058], e: [g, -0.75, -0.3], f: [-0.30 * g, 0.62, 0.70], p: [-0.55 * g, -0.45, 0.66], g: 0.80, th: 0.62 }; } } },
-    carbook: { ...LOW, head: [0, 0, 0], ...WR(0.500, 0.250) }, carwrite: { ...LOW, head: [0.26, 0.05, 0], down: 0.30, ...WR(0.500, 0.250), live: scribble },
+    carbook: { ...LOW, head: [0, 0, 0], ...WR(0.500, 0.250, 0.02) }, carthink: { ...LOW, head: [-0.02, 0, 0], ...WR(0.500, 0.250, 0.045) }, carwrite: { ...LOW, head: [0.26, 0.05, 0], down: 0.30, ...WR(0.500, 0.250), live: scribble },
     // she sits back, by about the width of a finger
     back: { ...LOW, hips: [0, -0.485, -0.012], spine: [-0.07, 0, 0], head: [-0.05, 0, 0], ...KNEES },
     // forward, and up at a window
@@ -64,9 +66,10 @@ const POSES = {
     crumb: { ...LOW, chest: [0.03, 0.16, 0], L: { h: [0.110, 0.455, 0.290], e: [1, -0.2, -0.6], f: [-0.7, 0, 0.6], p: [0, 0.1, -1], g: 0.1 }, R: { h: [-0.075, 0.560, 0.380], e: [-1, -0.7, -0.2], f: [0.10, 0.05, 1], p: [0.5, -0.8, 0], g: 0.55, ix: 0.40, th: 0.7 } },
 };
 const MOODS = {
-    level: { press: 0.20, heavy: 0.10, head: [0, 0, 0] }, content: { smile: 0.42, heavy: 0.16, browL: 0.22, browR: 0.22, head: [0.02, 0, 0.04] }, shut: { blink: 1, smile: 0.26, browL: 0.10, browR: 0.10, head: [-0.02, 0, 0.03] },
+    level: { press: 0.20, heavy: 0.10, head: [0, 0, 0] }, content: { smile: 0.50, squint: 0.30, browL: 0.15, browR: 0.15, head: [0.01, 0, 0.05] }, shut: { blink: 1, smile: 0.26, browL: 0.10, browR: 0.10, head: [-0.02, 0, 0.03] },
     fond: { smile: 0.60, blink: 0.45, sad: 0.15, browL: 0.45, browR: 0.45, head: [0, 0, 0.04] },
-    aim: { wink: 1, press: 0.35, browR: 0.45, browL: -0.45, head: [0, 0, 0.05] }, write: { press: 0.40, heavy: 0.20, head: [0, 0, 0.02] }, oh: { wide: 0.45, browL: 0.65, browR: 0.65, oo: 0.12, head: [0, 0, 0.05] },
+    aim: { wink: 1, press: 0.35, browR: 0.45, browL: -0.45, head: [0, 0, 0.05] }, write: { press: 0.30, browL: 0.22, browR: 0.22, head: [0, 0, 0.02] }, think: { browL: 0.55, browR: 0.10, press: 0.45, squint: 0.12, head: [-0.02, 0, 0.06] }, annoyed: { heavy: 0.48, press: 0.60, mad: 0.28, browL: 0.55, frown: 0.22, head: [0.02, 0, -0.03] },
+    oh: { wide: 0.45, browL: 0.65, browR: 0.65, oo: 0.12, head: [0, 0, 0.05] },
 };
 const STEP = { stride: 0.42, lift: 0.024, bob: 0.005, sway: 0.006, roll: 0.012, wide: 0.044, out: 0.10, long: 0.35 };
 const _a = new V(), _b = new V();
