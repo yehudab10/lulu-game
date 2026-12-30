@@ -30,8 +30,9 @@ export class Onlookers {
     tick(dt, s, x, z) {
         this.t += dt; let j = 0; while (j < this.L.length - this.n && this.L[j].s < s - 9) j++; let k = 0, loud = 0; for (let i = j; i < j + this.n; i++) {
             const W = this.L[i], p = this.P[i % this.n]; if (p.W !== W) { p.W = W; { const o = W.stand ? 0 : 0.06; this.C.put(p, W.x - Math.sin(W.yaw) * o, W.z - Math.cos(W.yaw) * o, W.yaw, W.stand ? W.y : W.y - (p.kid ? 0.62 : 0.84) * p.s); } } const d = Math.hypot(W.x - x, W.z - z), to = Math.atan2(x - W.x, z - W.z) - W.yaw, yaw = cl(Math.atan2(Math.sin(to), Math.cos(to)), -0.95, 0.95), c = p.claps && d < 55, a = Math.sin(this.t * 13 + p.i * 2.1); if (p.claps) loud = Math.max(loud, cl(1.25 - d / 34));
-            p.own = p.own || {}; const O = p.own; O[1] = 0.16; O[2] = yaw; O[7] = W.stand ? 0.06 : 0.48; O[3] = c ? 1.42 + 0.16 * a : 1.22; O[4] = c ? 1.42 - 0.16 * a : 1.22; O[6] = d < 30 ? 0.35 + 0.35 * Math.max(0, Math.sin(this.t * 1.7 + p.i)) : 0.1;
-            if (!p.claps) { const f = (W.stand ? 0.62 : 0.90) * p.s, r = Math.sin(W.yaw), e = Math.cos(W.yaw); this.plates.setMatrixAt(k++, this.M.compose(this.v.set(p.x + r * f, p.y + (W.stand ? 1.13 : 1.0) * p.s, p.z + e * f), this.q.setFromAxisAngle(this.Y, W.yaw), this.one)); }
+            p.own = p.own || {}; const O = p.own; O[1] = 0.16; O[2] = yaw; O[7] = W.stand ? 0.06 : 0.48; const up = !p.claps && p.i % 3 !== 1 && d < 60; O[3] = c ? 1.42 + 0.16 * a : up ? 2.55 + 0.22 * Math.sin(this.t * 7 + p.i) : 0.16; O[4] = c ? 1.42 - 0.16 * a : p.claps ? 0.12 : 1.10;          // (the plate in one hand, the other one waves, or not)
+             O[6] = d < 30 ? 0.35 + 0.35 * Math.max(0, Math.sin(this.t * 1.7 + p.i)) : 0.1;
+            if (!p.claps) { const L = O[7], y0 = 1.03 - 0.8, z0 = 0.54, y = (0.8 + y0 * Math.cos(L) - z0 * Math.sin(L)) * p.s, f = (y0 * Math.sin(L) + z0 * Math.cos(L)) * p.s, r = Math.sin(W.yaw), e = Math.cos(W.yaw), x = -0.17 * p.s; this.plates.setMatrixAt(k++, this.M.compose(this.v.set(p.x + r * f + e * x, p.y + y, p.z + e * f - r * x), this.q.setFromAxisAngle(this.Y, W.yaw), this.one)); }
         } this.plates.count = k; this.plates.instanceMatrix.needsUpdate = true; this.near = loud; this.C.update(dt);
     }
     dispose() { this.C.dispose(); }
