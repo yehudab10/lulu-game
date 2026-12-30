@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Living, USE } from "./living.js";
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), PI = Math.PI;
 Object.assign(USE, {
-    couch: { at: [0, 0.06], sit: true, secs: [6, 9], lie: true }, spin: { at: [0.42, 0.02], sit: true, secs: [7, 9] }, tub: { at: [-0.21, 0], sit: true, legs: true, secs: [6, 9], face: PI / 2, side: 1 }, boat: { at: [-0.34, 0], sit: true, legs: true, secs: [7, 10], face: PI / 2, side: 1 }, bed: { at: [0, 0], sit: true, legs: true, bed: true, secs: [5, 8] },
+    couch: { at: [0, 0.06], sit: true, secs: [6, 9], lie: true }, spin: { at: [0.42, 0.02], sit: true, secs: [7, 9] }, tub: { at: [-0.16, -0.05], sit: true, legs: true, secs: [6, 9], face: PI / 2, side: 1 }, boat: { at: [-0.34, 0], sit: true, legs: true, secs: [7, 10], face: PI / 2, side: 1 }, bed: { at: [0, 0], sit: true, legs: true, bed: true, secs: [5, 8] },
     pop: { at: [0.46, 0.52], back: true, act: "reach", secs: [3.5, 5] }, fish: { at: [0.62, 0.50], back: true, secs: [4.5, 6.5], mood: "doubt", low: 0.95 }, clock: { at: [0, 0.95], back: true, look: true, secs: [3, 4.5], mood: "doubt" }, disco: { at: [0, 0.6], pose: "dance", mood: "laugh", secs: [4, 6] }, boxes: { at: [0, 0.62], back: true, act: "reach", secs: [2, 3] },
 });
 /** On her back, her head on the arm of it: along the thing (z of hers = up). */

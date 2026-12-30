@@ -1,5 +1,5 @@
 """THE GREEN VELVET COUCH from the sidewalk (season 2): as long as a car (3.3 m), a buttoned back with a wave in its top, rolled arms, gold cord, three seat cushions, six turned legs. Somebody's grandmother's, and somebody loved it.
-velvetcouch: all of it in one draw, its feet at 0, front to +z, the seat 0.50 high (3d/js/features/fivemin/couch.js gives it the velvet, and dents where somebody sits). velvetslings: two straps under it and up to a ring at (0, 2.70, 0), for the hook."""
+velvetcouch: all of it in one draw, its feet at 0, front to +z, the seat 0.50 high (3d/js/features/fivemin/velvet.js gives it the velvet, and dents where somebody sits). velvetslings: two straps under it and up to a ring at (0, 2.70, 0), for the hook."""
 from platzthings import *
 THINGS = ("velvetcouch", "velvetslings"); FAR = .30
 VELVET = 28; GREEN, CORD, WOOD, BRASS = C("#1f7d4c"), C("#d8a93a"), C("#6d3f22"), C("#e0b04a")

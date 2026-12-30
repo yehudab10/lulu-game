@@ -13,4 +13,7 @@ export const knows = k => (there(k) ? copy(S.facts[k] !== undefined && (NAMES[k]
 export function know(k, v) { if (!there(k)) return false; if (v === undefined || NAMES[k] !== null && kind(v) !== kind(NAMES[k])) { console.error("[story] a fact of another kind:", k, v); return false; } S.facts[k] = copy(v); saveSoon(); return true; }
 /** From the beginning again: all of them as on the first day. */
 export function forget() { S.facts = {}; for (const k of Object.keys(NAMES)) S.facts[k] = copy(NAMES[k]); saveSoon(); }
+/** All of them as they are, and put back (state.js: she begins again, and later goes back to where she was) */
+export const all = () => copy(S.facts);
+export function restore(f) { forget(); for (const k of Object.keys(NAMES)) if (f && f[k] !== undefined) S.facts[k] = copy(f[k]); saveSoon(); }
 for (const k of Object.keys(NAMES)) if (S.facts[k] === undefined) S.facts[k] = copy(NAMES[k]);

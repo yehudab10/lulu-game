@@ -104,6 +104,6 @@ export class Lamp {
         if (p === "talk" && !this.asked) { this.asked = true; talk.say("wantyourside", 0.45); talk.say("notmoving", 0.3); talk.say("butwhenyoudo", 0.5).then(() => { if (!this.gone) this.go("end"); }); }
         if (p === "end" && this.pt > 1.5 && !this.over) { this.over = true; if (this.o.end) this.o.end(); }
     }
-    free() { this.gone = true; talk.hush(); this.ears.stop(); EARS.free("homepaper"); low(false); card.clear(); this.still.free(); this.L.free(); this.R.free(); this.set.dispose(); }
+    free() { this.gone = true; talk.hush(); this.ears.stop(); if (!this.over) EARS.free("homepaper"); low(false); card.clear(); this.still.free(); this.L.free(); this.R.free(); this.set.dispose(); }
 }
 

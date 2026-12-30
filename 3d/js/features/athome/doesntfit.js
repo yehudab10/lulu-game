@@ -34,7 +34,7 @@ export class DoesntFit extends Indoors {
             hears: { up: [3.62, 1.66, -0.35, 4.66, 1.40, -2.4, 40], wide: [3.35, 1.62, -0.45, 4.50, 1.42, -2.5, 34], about: ["K"] },
             end: { up: [2.75, 1.62, 1.0, 0.05, 1.62, -3.6, 50], wide: [3.1, 1.50, 1.1, 0.15, 1.62, -3.6, 41], about: ["L", "M"] },
             parts: { up: [0.95, 1.62, 1.05, 0.33, 1.40, -2.7, 46], wide: [1.05, 1.62, 0.45, 0.25, 1.42, -2.7, 36], about: ["L", "M"] },
-            asks: { up: [1.95, 1.66, -3.42, -0.05, 1.36, -2.62, 40], wide: [2.05, 1.64, -3.40, 0.10, 1.40, -2.64, 32], about: ["L"] },
+            asks: { up: [1.95, 1.66, -3.42, -0.05, 1.32, -2.90, 52], wide: [2.05, 1.64, -3.40, 0.10, 1.40, -2.64, 32], about: ["L"] },
             april: { up: [0.55, 1.62, -1.55, 0.42, 1.44, -5.0, 38], wide: [0.65, 1.60, -1.35, 0.35, 1.42, -5.0, 30], about: ["M"] },
             shut: { up: [1.55, 1.62, 1.55, -0.05, 1.62, -3.8, 50], wide: [1.75, 1.55, 1.4, 0.05, 1.65, -3.8, 41], about: ["L"] },
             looks: { up: [4.20, 1.52, 0.55, 4.55, 1.92, -2.6, 45], wide: [4.10, 1.50, 0.75, 4.40, 1.98, -2.6, 39], about: ["K"] },
@@ -48,7 +48,7 @@ export class DoesntFit extends Indoors {
         // on end. (How one gets three meters of couch on end in a lobby isn't in the picture)
         await this.hand(at, T.next); this.pushed++; this.door.on = false; this.door.to = 1; scrape(0.7); this.vj += 0.7; await this.wait(0.45); this.at.end = 1; this.jig = 0.10; this.vj = 0; this.door.k = 1; thud(1.2); rumble(0.5, 0.3, 160); this.cut("end"); L.put(-0.30, -2.62, PI); L.pose("push", 0); L.f.feel("doubt"); L.f.look(new V3(-0.4, 3.2, -3.4)); this.door.on = true; this.door.wait = 1.1; K.f.look(this.couch); K.pose("desk", 0);
         M.f.obj.visible = true; M.put(1.15, 2.6, PI); M.f.look(L.f.B.head); const come = M.go([[1.05, -1.4], [0.80, -2.70]], 1.25, -0.75); await this.dinged(); L.f.look(M.f.B.head); await come;
-        this.door.on = false; this.cut("parts"); M.f.act("puffs"); L.f.feel("calm"); await this.wait(0.7); const said = this.say("inparts"); await this.wait(2.3); M.pose("leg", 0.4); M.f.feel("shows"); await said; this.cut("asks"); L.f.look(M.f.B.head); await this.say("howlongparts");
+        this.door.on = false; this.cut("parts"); M.f.act("puffs"); L.f.feel("calm"); await this.wait(0.7); const said = this.say("inparts"); await this.wait(2.3); M.pose("leg", 0.4); M.f.feel("shows"); await said; this.cut("asks"); L.f.look(M.f.B.head); L.f.feel({ wide: 0.45, browL: 0.45, browR: 0.45, blinks: 1 }); await this.say("howlongparts");
         // past it, his stomach in; then he stands there and turns round
         this.cut("april"); M.f.feel("friendly"); M.pose("squeeze", 0.35); M.put(0.52, -3.35, PI - 0.0); await M.go([[0.46, -4.35], [0.32, -5.25]], 0.95); M.pose("stand", 0.4); M.turn = 0.06; this.nudged = true; await this.wait(0.55); M.f.look(L.f.B.head); M.pose("april", 0.35); M.f.feel("april"); await this.wait(0.15);
         const a = this.say("inapril"); await this.wait(1.25); this.door.to = 0; this.door.t = 0; tone(140, 0.7, "triangle", 0.03, 120); await a; await this.when(() => this.door.k < 0.02, 3); this.cut("shut"); L.f.look(null); M.f.obj.visible = false; this.rides = { t: 0.45 }; bell(); await this.wait(1.7);

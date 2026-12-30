@@ -119,7 +119,7 @@ export class Cupboard extends Indoors {
     }
     click(i, k) { this.sw[i].to = k; noise(0.03, 0.20, 2600); tone(k ? 900 : 760, 0.05, "square", 0.05, k ? 500 : 620); rumble(0.25, 0.2, 50); }
     /** beside a switch, so that his finger gets there from the side. (For the upper ones he gets up on something: one doesn't see on what) */
-    at(i) { const [x, y] = this.levers[i], s = this.out(x, y, 0.045); return { s, x: B.at[0] + 0.46, y: Math.max(0, s.y - 1.62), z: s.z - 0.27 }; }
+    at(i) { const [x, y] = this.levers[i], s = this.out(x, y, 0.045); return { s, x: B.at[0] + 0.47, y: s.y - 1.69 /* (his feet aren't in the picture) */, z: s.z - 0.33 }; }
     async comes(i, pose) { const K = this.K, q = this.at(i); K.f.look(q.s); K.put(q.x + 0.25, q.z - 0.95, -PI / 2 + 0.42, q.y); K.pose(pose, 0); K.hand = { x: q.s.x + 0.25, y: q.s.y - 0.15, z: q.s.z - 0.7, w: 1, left: false }; const a = { ...K.hand }, z = K.z, x = K.x; await this.Z.over(0.55, k => { K.x = lerp(x, q.x, k); K.z = lerp(z, q.z, k); K.hand = { ...a, x: lerp(a.x, q.s.x + 0.03, k), y: lerp(a.y, q.s.y + 0.005, k), z: lerp(a.z, q.s.z - 0.02, k) }; }); }
     async goesAway() { const K = this.K, x = K.x, z = K.z, a = { ...K.hand }; await this.Z.over(0.45, k => { K.x = lerp(x, x + 0.25, k); K.z = lerp(z, z - 1.0, k); if (a.x) K.hand = { ...a, z: a.z - 0.9 * k, x: a.x + 0.2 * k }; }); K.hand = null; K.put(-5.62, B.at[2] - LEVER.x - 0.50, -PI / 2 + 0.55, 0); K.pose("back", 0); K.f.look(this.L.f.B.head); }
     /** He points at it. (One comes near for that) */
