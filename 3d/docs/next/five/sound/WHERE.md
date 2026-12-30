@@ -190,6 +190,10 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | the cart's own words | `cart.on "squeak"`: `K.squeak(k)` · `"land"`: `K.land(k)` (with a load in it heavy, at the end a tin) |
 | she pushes, it's stuck, the kicks, the sigh | `K.creak()` · `K.jam()` · `K.kick(k)` · `K.sigh()` |
 
+## The street sweeper: 5.1
+
+`X.load("sweeper")`, `const B = X.sweeper(M)` · every frame `B.update(dt, { m, v, pan })`: metres to him, his speed, where he is · `B.up()` in front of a coin, `B.down()` behind it. The brush loop stops and starts by itself with them. The lift is .75 s of hydraulics and then the clunk; coming down it's .85 s until it's on the street. Three lines are said here, so he should be 12 m away or more while somebody talks.
+
 ## Pushing the cart: 5.2 to 5.4 (`push.js`)
 
 The squeak, the clank, the kick and the coins stay as they are. What was missing is the rolling: `const K = X.cart(M)` with the mouth `voice()` has, `X.load("push")` where the scene loads its sounds, and **every frame** `K.push(this.v)` (m/s). Slow it's low and dull, at a run louder and brighter; standing still it's silent, also while the cart is stuck. It has no beat of its own on purpose: that's the squeak's. Fast and downhill (5.4, the ride) it's `K.update(dt, { v, left: 1, high: 0 })` instead, the wheels of 5.5; that one brings the sea along.
@@ -221,6 +225,20 @@ All three are equally loud as files, so the scene decides: about .35, .7 and 1.2
 | morning · the tea | `E.morning()` · `E.cup()` |
 
 (`python trail.py <out>` makes them again, as `five.py` does.)
+
+## The ring of cars: 6.3 (`bigwater.js`), made by `water.py`
+
+`X.load("ringcars")`, on top of what the scene loads. No words of its own: `M.play(name, { take, pan, vol })` and `M.to(name, vol)`.
+
+| name | what |
+|---|---|
+| `near-horn` 1…10 | those who answer, long, short, short, close by. 1 a truck · 2 a bicycle bell · 3 the one that can't stop (3.4 s) · 4…10 cars, 1.0 to 1.3 s. For a hundred of them: take `1 + i % 10`, rate .94…1.06, and 1, 2 and 3 only once each |
+| `pip` 1…5 | over the eight on the road, .11 to .17 s, far off |
+| `engines` | loop: eight engines ticking over, and rain on the hoods |
+| `engines-far` | loop: the same from up there |
+| `lens-stops` · `lens-short` | the light runs out: it stands at 2.6 s · at .5 s |
+| `tray-slides` · `tray-lands` | the board over the sill of the door (at .37 it hits) · into somebody's hands |
+| `cart-wet` 1…3 | one squeak, in water up to the ankles; instead of `cart-squeak` |
 
 ## The band (chapter 3, `band.js`)
 

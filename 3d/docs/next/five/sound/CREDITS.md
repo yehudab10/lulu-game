@@ -218,6 +218,7 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 | [182474](https://freesound.org/people/keweldog/sounds/182474/) | car horn.wav | keweldog | `far-horn` | 2026-12-30 |
 | [188194](https://freesound.org/people/SpliceSound/sounds/188194/) | Heavy metal light switch, flipping.wav | SpliceSound | `cart-jam` | 2026-12-29 |
 | [254678](https://freesound.org/people/hsaunier10/sounds/254678/) | Car Horn Beeps.mp3 | hsaunier10 | `far-horn` | 2026-12-30 |
+| [320012](https://freesound.org/people/DisasterServices/sounds/320012/) | street sweeper close.WAV | DisasterServices | `sweep-brush` | 2026-12-30 |
 | [349922](https://freesound.org/people/DeVern/sounds/349922/) | Car Horn Honk.wav | DeVern | `far-horn` | 2026-12-30 |
 | [363089](https://freesound.org/people/TheWoodlandNomad/sounds/363089/) | Coins Being Poured | TheWoodlandNomad | `cart-jam`, `cart-kick`, `cart-land`, `cart-sigh` | 2026-12-30 |
 | [376533](https://freesound.org/people/keirofinch/sounds/376533/) | Strong Wind Recorded with Soundfield Microphone Manchester 3 | keirofinch | `wind-comes` | 2026-12-28 |
@@ -226,8 +227,9 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 | [431841](https://freesound.org/people/Audy_Leonard/sounds/431841/) | Car Horn | Audy_Leonard | `far-horn` | 2026-12-30 |
 | [434885](https://freesound.org/people/Sonicorchestra/sounds/434885/) | Shopping Cart 01.wav | Sonicorchestra | `cart-land`, `cart-roll` | 2026-12-30 |
 | [436589](https://freesound.org/people/Julien_Matthey/sounds/436589/) | JM_TRANSPORT_EXT_Horn 01a - Car_Short_Mini Countryman.wav | Julien_Matthey | `far-horn` | 2026-12-30 |
-| [438057](https://freesound.org/people/craigsmith/sounds/438057/) | G13.1-30-Car on Wet Road.wav | craigsmith | `road-far` | 2026-12-30 |
+| [438057](https://freesound.org/people/craigsmith/sounds/438057/) | G13.1-30-Car on Wet Road.wav | craigsmith | `road-far`, `sweep-brush` | 2026-12-30 |
 | [438616](https://freesound.org/people/craigsmith/sounds/438616/) | G37-11-Car Horn Beeps.wav | craigsmith | `far-horn` | 2026-12-30 |
+| [453573](https://freesound.org/people/kyles/sounds/453573/) | street sweeper truck Montreal, Canada +bg noises.flac | kyles | `sweeper` | 2026-12-30 |
 | [457425](https://freesound.org/people/boedie/sounds/457425/) | boedie_alfa_romeo_MiTo_honking_car_horn.wav | boedie | `far-horn` | 2026-12-30 |
 | [460242](https://freesound.org/people/TheHiraHira/sounds/460242/) | Tea cup set down.mp3 | TheHiraHira | `cup` | 2026-12-30 |
 | [464798](https://freesound.org/people/guyburns/sounds/464798/) | Tiny waves lapping #1.m4a | guyburns | `morning-water` | 2026-12-28 |
@@ -236,11 +238,13 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 | [479994](https://freesound.org/people/craigsmith/sounds/479994/) | R12-42-Old Car Horn.wav | craigsmith | `far-horn` | 2026-12-30 |
 | [480641](https://freesound.org/people/craigsmith/sounds/480641/) | R10-56-Footsteps on Metal Staircase.wav | craigsmith | `steps-down` | 2026-12-30 |
 | [481679](https://freesound.org/people/craigsmith/sounds/481679/) | R03-39-Large Old Auto Starts and Leaves.wav | craigsmith | `his-leaves` | 2026-12-30 |
+| [481864](https://freesound.org/people/craigsmith/sounds/481864/) | R18-36-Scrub with Stiff Brush.wav | craigsmith | `sweep-brush`, `sweep-down`, `sweep-up` | 2026-12-30 |
 | [486692](https://freesound.org/people/SpaceJoe/sounds/486692/) | Rain Opening and Closing a Car Door - 2.wav | SpaceJoe | `door-below` | 2026-12-29 |
 | [489398](https://freesound.org/people/IENBA/sounds/489398/) | Seashore | IENBA | `sea-below` | 2026-12-28 |
 | [517673](https://freesound.org/people/danlucaz/sounds/517673/) | Car Horn | danlucaz | `far-horn` | 2026-12-30 |
 | [521127](https://freesound.org/people/C-V/sounds/521127/) | Screwing in light bulb.wav | C-V | `beam-back` | 2026-12-29 |
 | [527421](https://freesound.org/people/MPierluissi/sounds/527421/) | ROPEMvmt_Rope Zip Slow_MP_9.wav | MPierluissi | `on-brass` | 2026-12-30 |
+| [536959](https://freesound.org/people/SamuelGremaud/sounds/536959/) | STREET SWEEPER - 2 | SamuelGremaud | `sweeper` | 2026-12-30 |
 | [539954](https://freesound.org/people/douglasbruce@look.ca/sounds/539954/) | ROLL ABOARD SUITCASE ROLLING ON HARD SURFACE.wav | douglasbruce@look.ca | `cart-push` | 2026-12-30 |
 | [545015](https://freesound.org/people/Legnalegna55/sounds/545015/) | Car Horn sound | Legnalegna55 | `far-horn`, `far-horn-his` | 2026-12-30 |
 | [558842](https://freesound.org/people/DigPro120/sounds/558842/) | Car Horn Mercury Marquis.mp3 | DigPro120 | `far-horn`, `far-horn-his` | 2026-12-30 |
@@ -255,12 +259,42 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 | [685074](https://freesound.org/people/felix.blume/sounds/685074/) | Car driving on asphalt road in the desert with closed window, recorded from the inside | felix.blume | `car-inside` | 2026-12-30 |
 | [705723](https://freesound.org/people/mudflea2/sounds/705723/) | Double car horn | mudflea2 | `far-horn` | 2026-12-30 |
 | [781716](https://freesound.org/people/YannSauvin/sounds/781716/) | Shopping cart rolling outdoors | YannSauvin | `cart-push` | 2026-12-30 |
+| [784981](https://freesound.org/people/SoundsofTheMachine/sounds/784981/) | Motors_Hydraulic_Handycap_Ramp | SoundsofTheMachine | `sweep-down`, `sweep-up` | 2026-12-30 |
 | [825813](https://freesound.org/people/decadylan/sounds/825813/) | Shopping Cart On Sidewalk | decadylan | `cart-roll` | 2026-12-30 |
 | [828939](https://freesound.org/people/SpliceSound/sounds/828939/) | 1933 Austin 10 Clifton Roadster horn | SpliceSound | `far-horn` | 2026-12-30 |
 | [848306](https://freesound.org/people/tickle_feet_frida/sounds/848306/) | Seatbelt Buckle Body Movement Car Interior Night — 2015 Mazda CX-5 T8 | tickle_feet_frida | `door-below` | 2026-12-29 |
 | [848461](https://freesound.org/people/3D_Blanco/sounds/848461/) | Coins and Binder Clips in Metal Pot | 3D_Blanco | `cart-land`, `cart-tin` | 2026-12-30 |
 | [871628](https://freesound.org/people/innov8_Music/sounds/871628/) | Car Horn Skoda Fabia | innov8_Music | `far-horn` | 2026-12-30 |
 | [876000](https://freesound.org/people/SignatureSoundsOrg/sounds/876000/) | Storm_Boelo_Heavy_Wind_Gusts_3 | SignatureSoundsOrg | `wind-comes` | 2026-12-28 |
+
+## Chapter 6 (`water.py`)
+
+The ring of cars, 6.3. All CC0. Every horn is a real one, its note held and moved as for chapter 5; wholly computed: `lens-stops`, `lens-short`.
+
+| Freesound | Name there | By | For | Seen |
+|---|---|---|---|---|
+| [182474](https://freesound.org/people/keweldog/sounds/182474/) | car horn.wav | keweldog | `near-horn` | 2026-12-30 |
+| [238421](https://freesound.org/people/amorralteixe/sounds/238421/) | dish_glass_1.wav | amorralteixe | `tray-lands` | 2026-12-29 |
+| [349922](https://freesound.org/people/DeVern/sounds/349922/) | Car Horn Honk.wav | DeVern | `near-horn`, `pip` | 2026-12-30 |
+| [369053](https://freesound.org/people/AndrewAlexander/sounds/369053/) | car_idle_loop.wav | AndrewAlexander | `engines`, `engines-far` | 2026-12-29 |
+| [379034](https://freesound.org/people/13FPanska_Stewart_Gerron/sounds/379034/) | Klakson.wav | 13FPanska_Stewart_Gerron | `near-horn` | 2026-12-30 |
+| [383631](https://freesound.org/people/newagesoup/sounds/383631/) | bicycle-bell_19.wav | newagesoup | `near-horn` | 2026-12-30 |
+| [436589](https://freesound.org/people/Julien_Matthey/sounds/436589/) | JM_TRANSPORT_EXT_Horn 01a - Car_Short_Mini Countryman.wav | Julien_Matthey | `near-horn`, `pip` | 2026-12-30 |
+| [451697](https://freesound.org/people/kyles/sounds/451697/) | school bus truck int horn honk.flac | kyles | `near-horn` | 2026-12-29 |
+| [453573](https://freesound.org/people/kyles/sounds/453573/) | street sweeper truck Montreal, Canada +bg noises.flac | kyles | `engines`, `engines-far` | 2026-12-30 |
+| [464798](https://freesound.org/people/guyburns/sounds/464798/) | Tiny waves lapping #1.m4a | guyburns | `cart-wet` | 2026-12-28 |
+| [465451](https://freesound.org/people/ittou/sounds/465451/) | foley_Cardboard Box Drop.wav | ittou | `tray-lands` | 2026-12-29 |
+| [479994](https://freesound.org/people/craigsmith/sounds/479994/) | R12-42-Old Car Horn.wav | craigsmith | `near-horn` | 2026-12-30 |
+| [536959](https://freesound.org/people/SamuelGremaud/sounds/536959/) | STREET SWEEPER - 2 | SamuelGremaud | `engines`, `engines-far` | 2026-12-30 |
+| [545015](https://freesound.org/people/Legnalegna55/sounds/545015/) | Car Horn sound | Legnalegna55 | `near-horn`, `pip` | 2026-12-30 |
+| [558842](https://freesound.org/people/DigPro120/sounds/558842/) | Car Horn Mercury Marquis.mp3 | DigPro120 | `near-horn`, `pip` | 2026-12-30 |
+| [559470](https://freesound.org/people/Nox_Sound/sounds/559470/) | Foley_Mechanism_Wheel_Moderate_Rusty_Loop_Mono.wav | Nox_Sound | `cart-wet` | 2026-12-30 |
+| [569613](https://freesound.org/people/wanaki/sounds/569613/) | Car Horn_Irritated driver stuck in traffic.wav | wanaki | `near-horn` | 2026-12-30 |
+| [577320](https://freesound.org/people/TRP/sounds/577320/) | Tricycle wheel squeek.wav | TRP | `cart-wet` | 2026-12-30 |
+| [679357](https://freesound.org/people/JohanHauskater/sounds/679357/) | rain_on_car_roof_inside.flac | JohanHauskater | `engines` | 2026-12-29 |
+| [705723](https://freesound.org/people/mudflea2/sounds/705723/) | Double car horn | mudflea2 | `near-horn` | 2026-12-30 |
+| [828939](https://freesound.org/people/SpliceSound/sounds/828939/) | 1933 Austin 10 Clifton Roadster horn | SpliceSound | `near-horn`, `pip` | 2026-12-30 |
+| [864763](https://freesound.org/people/IENBA/sounds/864763/) | Dragging Cardboard Box | IENBA | `tray-slides` | 2026-12-29 |
 
 ## The band (chapter 3, `assets/fivemin/sound/ring/`)
 
