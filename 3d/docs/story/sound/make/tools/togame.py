@@ -6,5 +6,8 @@ W=lambda t:json.loads(subprocess.run(['node','--no-warnings','--input-type=modul
 w=W(B); m=dict(w)
 for k in K:
     assert m[k]==re.search(r'\["([^"]+)"',RA[k])[1],('words differ',k); RB[k]=RA[k]; os.makedirs(B+O,exist_ok=True); shutil.copy(f'{A}{O}/{k}.mp3',f'{B}{O}/{k}.mp3')
-head,tail=b.split('export const VOICES = {\n'); open(B+v,'w').write(head+'export const VOICES = {\n'+''.join(RB[k]+'\n' for k,_ in w if k in RB)+'};'+tail.split('\n};',1)[1])
+head,tail=b.split('export const VOICES = {\n'); open(B+v,'w').write(head+'export const VOICES = {\n'+''.join(RB[k]+'\n' for k,_ in w if k in RB)+'};'+('\n'+tail).split('\n};',1)[1])
+if S2:      # what's said in which scene, too: only lines that have come over
+    B2=r'export const SCENES = \{\n.*?\};'; s=re.search(B2,a,re.S)[0]; L=[(n,[k for k in json.loads(q) if k in RB]) for n,q in re.findall(r'^    ("[\d.]+"): (\[.*\]),$',s,re.M)]
+    c=open(B+v).read(); c=c.replace(re.search(B2,c,re.S)[0],'export const SCENES = {\n'+''.join(f'    {n}: {json.dumps(q)},\n' for n,q in L if q)+'};'); open(B+v,'w').write(c)
 print('rows',len(row(b)),'->',len(row(open(B+v).read())))
