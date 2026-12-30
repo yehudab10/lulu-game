@@ -25,8 +25,8 @@ export const GO = { alone: 6, idle: 9, free: 60, more: 32, beat: 1 / 3, near: 0.
 const THICK = 4, BEHIND = -5.2;
 /** Where the small pictures are taken from, and where they're put: held upright, sideways */
 const PANES = {
-    snip: { from: [-4.5, 1.72, -0.85], to: [-4.05, 1.68, -2.75], fov: 48, tall: [0.035, 0.172, 0.455, 0.108], wide: [0.022, 0.20, 0.19, 0.27] }, clock: { from: [5.86, 2.34, -1.66], to: [6.2, 2.55, -2.75], fov: 46, tall: [0.51, 0.172, 0.455, 0.108], wide: [0.788, 0.20, 0.19, 0.27] },
-    paper: { from: [0.72, 1.30, 0.98], to: [1.86, 0.72, 1.60], fov: 58, tall: [0.035, 0.286, 0.455, 0.108], wide: [0.022, 0.49, 0.19, 0.27] }, shutter: { from: [5.72, 1.72, 0.75], to: [6.2, 1.70, -1.5], fov: 44, tall: [0.51, 0.286, 0.455, 0.108], wide: [0.788, 0.49, 0.19, 0.27] },
+    snip: { from: [-4.5, 1.72, -0.85], to: [-4.05, 1.68, -2.75], fov: 36, tall: [0.035, 0.122, 0.455, 0.118], wide: [0.020, 0.185, 0.205, 0.29] }, clock: { from: [5.86, 2.34, -1.66], to: [6.2, 2.55, -2.75], fov: 34, tall: [0.51, 0.122, 0.455, 0.118], wide: [0.775, 0.185, 0.205, 0.29] },
+    paper: { from: [0.72, 1.30, 0.98], to: [1.86, 0.72, 1.60], fov: 52, tall: [0.035, 0.247, 0.455, 0.118], wide: [0.020, 0.495, 0.205, 0.29] }, shutter: { from: [5.72, 1.72, 0.75], to: [6.2, 1.70, -1.5], fov: 38, tall: [0.51, 0.247, 0.455, 0.118], wide: [0.775, 0.495, 0.205, 0.29] },
 };
 let N = null; export const now = () => N;
 const tall = () => N.S.set.camera.aspect < 1, _a = new V3(), _b = new V3();
@@ -36,14 +36,14 @@ export const need = () => { fetchHome("lobby"); return Promise.all([ensureModels
 const SHOTS = {
     door: { t: [[-0.10, 1.62, -2.45], [0.25, 1.02, 2.8], 62], w: [[-0.35, 1.55, -2.35], [0.45, 1.10, 2.8], 46] },
     room: { t: [[1.45, 1.45, 6.6], [1.62, 1.45, -0.6], 40.5], w: [[0.9, 1.74, 6.0], [1.05, 1.18, -0.6], 42], front: true },
-    harp: { t: [[1.78, 1.56, BEHIND], [1.78, 1.455, 0], 57.5], w: [[1.78, 1.52, BEHIND], [1.78, 1.52, 0], 41], through: true },
+    harp: { t: [[1.78, 2.0, BEHIND], [1.78, 2.0, 0], 57, 0.45], w: [[1.78, 1.52, BEHIND], [1.78, 1.52, 0], 41], through: true },
     red: { t: [[1.25, 1.55, -0.35], [2.12, 2.02, -2.8], 58], w: [[0.95, 1.50, -0.35], [2.05, 1.98, -2.8], 44] },
 };
 const cut = name => { if (N.shot === name) return; N.shot = name; N.snap = true; N.P.hide(name !== "harp"); faces(N.S.set.camera, N.L); };
 function lens(dt) {
     const c = N.S.set.camera, s = SHOTS[N.shot], [f, t, v] = tall() ? s.t : s.w; _a.set(...f); _b.set(...t); if (N.shot === "door") _b.x = lerp(_b.x, N.p.x, 0.5); if (N.shot === "room") { const x = cl(N.p.x, -1.6, 2.2); if (tall()) { const q = Math.min(0, x - 1.2); _a.x += q * 0.55; _b.x += q * 0.75; } else if (N.phase === "to" || x < 0) { _a.x += (x - 1.2) * 0.3; _b.x += (x - 1.2) * 0.5; } } if (N.shot === "harp") _a.x = _b.x = 1.78 + (N.S.S[N.at].x - 1.78) * 0.25;
     if (N.shake > 0) { const y = Math.sin(N.t * 71) * 0.012 * N.shake, x = Math.sin(N.t * 53) * 0.010 * N.shake; _a.y += y; _b.y += y; _a.x += x; _b.x += x; }
-    const k = N.snap ? 1 : tau(dt, 4); N.c.lerp(_a, k); N.l.lerp(_b, k); N.fov = lerp(N.fov, v, k); N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.near = s.through ? HL.back + 0.074 - N.c.z : s.front ? N.c.z - HL.front + 0.14 : 0.06; c.fov = N.fov; c.updateProjectionMatrix();
+    const k = N.snap ? 1 : tau(dt, 4); N.c.lerp(_a, k); N.l.lerp(_b, k); N.fov = lerp(N.fov, v, k); N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.near = s.through ? HL.back + 0.074 - N.c.z : s.front ? N.c.z - HL.front + 0.14 : 0.06; c.fov = N.fov; c.updateProjectionMatrix(); const low = tall() && s.t[3]; if (low) { c.projectionMatrix.elements[9] = -low; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }          // (looks down without tilting: the cut stays along the wall)
 }
 
 export function enter() {
@@ -87,7 +87,7 @@ function give() { if (N.phase !== "harp") return; N.phase = "all"; N.ht = 0; N.a
 function groove(dt) {
     N.pulls = N.pulls.filter(t => N.t - t < 9); if (N.pulls.length < 5 || N.tried.size < 2) { N.bar = 0; N.wait = false; return; } const was = Math.floor(N.bar / GO.beat); if (!N.wait) N.bar += dt; const n = Math.floor(N.bar / GO.beat); if (n === was) return; once("groove", () => N.log.push([+N.t.toFixed(1), "beat"]));
     const k = n % 8, has = id => N.loop[id] != null && N.t - N.loop[id] < 14, by = id => { const s = N.S.S[CORDS.findIndex(d => d.id === id)]; s.to = 0.6; s.off = 0.14; sets(id, 0.6); };
-    if ((k === 0 || k === 4) && has("clock")) by("clock"); if (k === 2 && has("shutter")) by("shutter"); if (k === 6 && has("snip")) { N.wait = true; N.waited = 0; N.P.wake("snip", 6); }
+    if ((k === 0 || k === 4) && has("clock")) by("clock"); if (k === 2 && has("shutter")) by("shutter"); if (k === 6 && has("snip")) { N.wait = true; N.waited = 0; N.P.wake("snip", 6, false); }
 }
 
 /** Her hand on the string she's at: she goes there, takes it, and what the string does her arm does. */
@@ -135,7 +135,7 @@ function tick(dt, Pr) {
     if (N.snip != null) { N.snip += dt; S.snip = N.snip < 0.09 ? lerp(S.snip, 0.95, tau(dt, 40)) : N.snip < 0.2 ? lerp(S.snip, 0, tau(dt, 60)) : lerp(S.snip, 0.35, tau(dt, 5)); if (N.snip > 1) N.snip = null; } if (N.wait) S.snip = lerp(S.snip, 0.95 + 0.05 * Math.sin(N.t * 9), tau(dt, 14));
     if (N.clock != null) { N.clock += dt; S.clock = N.clock < 0.7 ? cl(N.clock / 0.09) : 1 - cl((N.clock - 0.7) / 0.12); if (N.clock > 0.7 && !N.struck) { N.struck = true; cue("hall.clock", () => tone(700, 0.05, "square", 0.02), false); } if (N.clock > 1) N.clock = null; }
     if (N.shut != null) { N.shut += dt; S.shutter = N.shut < 0.8 ? ease(N.shut / 0.28) : 1 - ease((N.shut - 0.8) / 0.22); if (N.shut > 1.1) N.shut = null; }
-    if (N.paper) { N.paper = Math.min(1, N.paper + dt * 0.105); S.paper = N.paper; if (N.phase === "harp") { N.P.wake("paper", 0.2); if (N.paper > 0.62) once("stop", () => talk.aside("okaystop")); } if (N.paper >= 1 || N.dark) { N.paper = null; cue("hall.paper", null, false); } }
+    if (N.paper) { N.paper = Math.min(1, N.paper + dt * 0.105); S.paper = N.paper; if (N.phase === "harp") { N.P.wake("paper", 0.2, false); if (N.paper > 0.62) once("stop", () => talk.aside("okaystop")); } if (N.paper >= 1 || N.dark) { N.paper = null; cue("hall.paper", null, false); } }
     if (S.slip.visible) { const m = L.B && L.B.handL; if (N.phase === "harp") S.slip.visible = false; else if (m && (N.phase === "to" || N.taking > 1)) { m.updateWorldMatrix(true, false); S.slip.position.setFromMatrixPosition(m.matrixWorld).y += 0.03; S.slip.rotation.y = N.h + PI; } else S.slip.position.set(HL.machine[0], 1.15, HL.machine[1] - 0.17); }
     if (N.v > 0.2 && (N.step += N.v * dt) > 0.62) { N.step = 0; cue("hall.step", () => { tone(330, 0.03, "triangle", 0.03, 200); noise(0.03, 0.03, 1500); }, cl(N.v / 1.6)); }
     thumbs.stick(stk); thumbs.pedals(false); L.obj.position.set(N.p.x, 0, N.p.z); L.obj.rotation.y = N.h; L.hand = hand; if (hand && L.reachOut) L.reachOut(); if (L.look) L.look(N.look ? _b.copy(S.his.position) : null); L.update(dt, { walk: N.v, talk: talk.speaking() === "lulu", mood });
