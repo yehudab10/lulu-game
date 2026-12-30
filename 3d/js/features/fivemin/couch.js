@@ -105,7 +105,7 @@ const SHOTS = {
     note: { t: [[8.56, 1.42, -2.16], [9.06, 0.60, -2.20], 29], w: [[8.56, 1.42, -2.16], [9.06, 0.60, -2.20], 17], who: "", slow: 0.05 },
     window: { t: [[7.16, 1.52, -4.05], [7.66, 1.18, -0.1], 50], w: [[7.16, 1.48, -4.05], [7.62, 1.26, -0.1], 36], who: "L", slow: 0.35, near: [6.5, 1.7, -2.2, "#a9b8c8", 0.9] },
     street: { t: [[5.4, 1.75, 1.2], [-6.2, 0.30, 13.4], 52], w: [[5.4, 1.75, 1.2], [-4.6, 0.55, 13.4], 38], who: "", slow: 0.5 },
-    coins: { t: [[-6.15, 0.42, 9.80], [-3.7, -0.34, 10.20], 46], w: [[-6.15, 0.36, 9.75], [-3.4, -0.25, 10.30], 32], who: "" },
+    coins: { t: [[-6.50, 0.46, 9.80], [-3.7, -0.34, 10.37], 46], w: [[-6.15, 0.36, 9.75], [-3.4, -0.25, 10.30], 32], who: "" },
 };
 const tall = () => N.set.camera.aspect < 1;
 function cut(shot) { N.shot = shot; N.snap = true; N.st0 = N.t; faces(N.set.camera, ...[...SHOTS[shot].who].map(k => N[k])); const out = shot === "street" || shot === "coins"; N.S.out.visible = N.row.visible = out; for (const f of [N.L, N.M, N.I]) if (f !== N.M || !N.gone) f.obj.visible = !out; N.S.near(-3, 10.3); }
