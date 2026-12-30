@@ -625,6 +625,88 @@
   },
   "isthatit": {
    "pick": "~3"
+  },
+  "inline": {
+   "try": [
+    "He was in line?",
+    "He was in LINE?",
+    "Not at the bakery. He was in LINE?"
+   ]
+  },
+  "goon": {
+   "try": [
+    "Go on!",
+    "Go ON.",
+    "Go. Go ON!"
+   ]
+  },
+  "thecoins": {
+   "try": [
+    "The coins. The coins! That's you?",
+    "The coins. The COINS. That's YOU?"
+   ]
+  },
+  "youjustleft": {
+   "try": [
+    "You just left!",
+    "You just LEFT!"
+   ]
+  },
+  "thatshim": {
+   "try": [
+    "That's him! He's up! There's a light on!",
+    "That's HIM! He's up! There's a light on!"
+   ]
+  },
+  "itsearly": {
+   "try": [
+    "It's early!",
+    "It's EARLY."
+   ]
+  },
+  "yourerunning": {
+   "try": [
+    "You're running!",
+    "You're RUNNING!"
+   ]
+  },
+  "leannow": {
+   "try": [
+    "Lean! The other way!",
+    "Lean!... The OTHER way!"
+   ]
+  },
+  "zigzags": {
+   "try": [
+    "That's the zigzags?",
+    "THAT's the zigzags?"
+   ]
+  },
+  "shhsleeping": {
+   "try": [
+    "Shh. People are sleeping.",
+    "Shhh! People are sleeping."
+   ]
+  },
+  "pushpush": {
+   "try": [
+    "Push. Push, push, push.",
+    "Push! Push, push, push!"
+   ],
+   "lu": -19
+  },
+  "nobodyhere": {
+   "try": [
+    "There's nobody here.",
+    "There's... nobody here."
+   ],
+   "lu": -20
+  },
+  "itsred": {
+   "lu": -20
+  },
+  "hearitclick": {
+   "lu": -20
   }
  }
 }

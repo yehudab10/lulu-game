@@ -48,9 +48,12 @@ def where(l):
     if b in('4.3','4.4','4.6'): return 'hall'
     if l['key']=='imsleeping': return 'next door'
     if b in('4.5','4.8','4.9'): return 'room'
+    if b in('5.1','5.2','5.3'): return 'street'
     if l['key']=='backinfivethen': return 'far below'
     if b in('5.6','5.7','5.8'): return 'lamp'
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
+HUSH=dict(lulu='l5w',mirel='m5w')      # the same two, whispering (tools: v2-lines.py › whisper_)
+def hushed(l): return l['beat'] in('5.1','5.2','5.3') and l['key'] not in('yourerunning','imworking') and l['who'] in HUSH      # four in the morning: "People are sleeping."
 LOT=set('thekitchen myroom wasbigger bathtub notparking ilivehere iseethat comecold couch justtonight makealeft'.split())      # said outside the car (makealeft: in chapter 3 as well, on foot)
 def todo(ch,only):
     R=rec(); return [l for l in lines(ch) if (not only or l['key'] in only) and (only or R.get(l['key'],{}).get('mark')!=l['mark'] or not os.path.exists(f"{OUT}/{l['key']}.mp3"))]
@@ -146,7 +149,8 @@ if __name__=='__main__':
         for w,k in q['cast'][nr-1::of]: subprocess.run([sys.executable,H+'/five-cast.py',str(k),w],check=True)
         os.rename('takes/five',sys.argv[3])
     if c=='round':      # the lines for such a round: python five-voice.py round [1|2|3] [machines=6 seeds=4 batch=4 only=… not=… plus=lines of another chapter cast=who,who,… castseeds=5 castmachines=3]
-        out=set(opt.get('not','').split(',')); plus=set(opt.get('plus','').split(',')); here=[l for l in lines(ch) if not only or l['key'] in only]; N=takes(); J=[dict(name=f"{l['key']}.{l['mark']}"+(f'+{i}' if i else ''),voice=v,text=re.sub('…','',l['text']),line=l['text'],who=l['who'],said=t) for l in lines('') if (l['key'] in plus or l['key'] in {q['key'] for q in here}) and l['key'] not in out and 'file' not in LINE.get(l['key'],{}) for v in [LINE.get(l['key'],{}).get('take') or WHO.get(l['who'])] if v in N for i,t in enumerate(LINE.get(l['key'],{}).get('try') or [said(l)])]      # (try: several ways to write it for the machine)
+        out=set(opt.get('not','').split(',')); plus=set(opt.get('plus','').split(',')); here=[l for l in lines(ch) if not only or l['key'] in only]; N=takes(); J=[dict(name=f"{l['key']}.{l['mark']}"+(f'+{i}' if i else ''),voice=v,text=re.sub('…','',l['text']),line=l['text'],who=l['who'],said=t) for l in lines('') if (l['key'] in plus or l['key'] in {q['key'] for q in here}) and l['key'] not in out and 'file' not in LINE.get(l['key'],{}) for v in [LINE.get(l['key'],{}).get('take') or WHO.get(l['who'])] if v in N for i,t in enumerate(LINE.get(l['key'],{}).get('try') or [said(l)])]
+        J+=[{**j,'name':re.split('[+]',j['name'])[0]+'+w'+(j['name'].split('+')[1] if '+' in j['name'] else ''),'voice':HUSH[j['who']]} for j in J if any(j['name'].startswith(l['key']+'.') and hushed(l) for l in here)]      # (try: several ways to write it for the machine)
         json.dump(dict(machines=int(opt.get('machines',6)),seeds=int(opt.get('seeds',4)),batch=int(opt.get('batch',4)),jobs=J,castmachines=int(opt.get('castmachines',3)) if 'cast' in opt else 0,cast=[[w,k] for k in range(1,int(opt.get('castseeds',5))+1) for w in opt.get('cast','').split(',') if w]),open(H+'/five-github.json','w'),ensure_ascii=False,indent=0); print(len(J),'lines')
     if c=='pick': pick([a for a in sys.argv[2:] if os.path.isdir(a)],{l['key']:l for l in lines(ch) if not only or l['key'] in only})
     if c=='pack': pack([l for l in lines(ch) if not only or l['key'] in only])
