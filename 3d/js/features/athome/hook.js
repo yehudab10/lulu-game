@@ -7,6 +7,7 @@
 // HOW IT ENDS  nothing left · the truck has reached the near corner · or Lulu puts the box down: she stands up there with it in her hands, and a tap on her (or on it) makes her lower it to her knees; one more, and it's on the floor.
 //             A controller, keys: down, twice, while one is up there. Then Marisol folds up her paper bag, and the wall goes back (closes.js, 1.9), if there's a room for it to close on (o.next).
 // What it weighs, how it swings, when it lets go: hookrig.js. The house: front.js. The people: sidewalk.js, floors.js. Crane and truck: crane.js. The words: lines.js.
+import { hear } from "./voices.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -112,7 +113,7 @@ export class Hook {
     eaten(p) { this.walk.gone(p); if (p.id === "velvet") this.two.obj.visible = false; p.g.visible = true; p.eat = 0; noise(0.6, 0.20, 500); for (let i = 0; i < 6; i++) { noise(0.06, 0.17, 700 + Math.random() * 900, 0.35 + i * 0.09); tone(120 - i * 8, 0.09, "square", 0.05, 60, 0.35 + i * 0.09); } this.bite = 0; if (p.id === "popcorn") this.burst = 1.5; }
     // ── every frame ──
     update(dt, P) {
-        dt = Math.min(dt, 0.05); this.t += dt; if (this.stop > 0) { this.stop -= dt; dt *= 0.06; } talk.tick(dt); if (this.wall) { const on = this.wall.update(dt); this.put(dt); this.fx.update(dt); if (!on && !this.over) { this.wall.free(); this.over = true; } return; } if (this.film) { const on = this.film.update(dt); this.put(dt); this.fx.update(dt); if (on) return; this.film.free(); this.film = null; if (this.at_) this.at_("hook"); this.cx = this.rig.x; this.cy = 0; this.y1 = null; this.rig.idle = 0; this.look(0, true); return; }
+        dt = Math.min(dt, 0.05); this.t += dt; if (this.stop > 0) { this.stop -= dt; dt *= 0.06; } talk.tick(dt); if (this.wall) { const on = this.wall.update(dt); this.put(dt); this.fx.update(dt); if (!on && !this.over) { this.wall.free(); this.over = true; } return; } if (this.film) { const on = this.film.update(dt); this.put(dt); this.fx.update(dt); if (on) return; this.film.free(); this.film = null; if (this.at_) this.at_("hook"); hear("1.8"); this.cx = this.rig.x; this.cy = 0; this.y1 = null; this.rig.idle = 0; this.look(0, true); return; }
         this.steer(dt, P); const n = Math.max(1, Math.ceil(dt / 0.0125)); for (let i = 0; i < n; i++) this.rig.step(dt / n); if (this.rig.phase === "ride" && this.rig.load.id === "velvet" && this.rig.pt > 1.0 && !this.said.has("nicebreeze")) { this.two.do("breeze"); this.say("nicebreeze"); } this.put(dt); this.look(dt); this.fx.update(dt); this.hum(dt);
     }
     /** the motor and the cable: higher the faster, lower the heavier */

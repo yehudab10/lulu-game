@@ -17,6 +17,7 @@ import { fade } from "../fivemin/stage.js";
 import { NEED } from "./place.js";
 import * as talk from "../fivemin/talk.js";
 import * as W from "./walkin.js";
+import { hear } from "./voices.js";
 
 // ── a picture that stands still ──
 let N = null, next = null;
@@ -25,7 +26,7 @@ registerState("athome", {
     enter() { N = next; next = null; if (!N) return; document.body.classList.add("lulu-interior"); fingerPlay(true); A.updateEngine(0, 0, 0, 0, false, false); A.setMusic(null); N.set.show(); },
     exit() { document.body.classList.remove("lulu-interior"); fingerPlay(false); HUD.prompt(""); const n = N; N = null; if (n) n.free(); ctx.view = null; },
     // (from the hook into her room: it's there already, behind the wall that has just gone shut)
-    update(dt, P) { if (!N) return; N.update(dt, P); if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); was.free(); if (N.keep) N.keep(); if (was.chHands) was.chHands(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
+    update(dt, P) { if (!N) return; N.update(dt, P); if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); hear(NR.rooms); was.free(); if (N.keep) N.keep(); if (was.chHands) was.chHands(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
 });
 /** Nothing is drawn: what was there last stays there */
 registerState("smHold", { hud: true, touch: false, pausable: false, world: false, driving: false, enter() { ctx.view = { hold: true }; }, exit() { ctx.view = null; } });
@@ -41,7 +42,7 @@ export const which = () => (on && now() ? on.id : "");
 export const wait = () => { fade(1, 0); setState("smHold"); };
 /** It opens. → { id, end: resolves when it's over } as soon as one sees it */
 export async function begin(id, o = {}) {
-    const mine = turn, q = SCENES[id]; await q.need(); if (mine !== turn) return never(); const first = !now(), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smHold");
+    const mine = turn, q = SCENES[id]; await q.need(); if (mine !== turn) return never(); hear(NR[id] === "1.7" && o.from === "fish" ? "1.8" : NR[id]); const first = !now(), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smHold");
     let res, s; const end = new Promise(r => { res = r; }), me = { id, end }; try { s = await q.open({ ...o, end: res, then: res }); } catch (e) { if (mine === turn) { melt(ice, { ms: 0 }); ice = 0; } throw e; } if (mine !== turn) { (s.free_ || s.free).call(s); return never(); }
     if (s.chRoom) s.chHands = () => { on = { id: "rooms", end: s.chRoom }; res(); }; on = me; show(s, q.walk); cut.ms = Math.round(performance.now() - t0); if (ice) melt(ice, { ms: 0 }); ice = 0; if (first) fade(0, 0.9); return me;
 }
@@ -76,6 +77,8 @@ export const SCENES = {
     rooms: { need: () => Promise.all([import("./settle.js"), still()]), open: hers },
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
+/** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
+const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12" };
 /** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 ctx.athome = { play, which, get now() { return now(); } };

@@ -14,7 +14,7 @@ module.exports = {
     }); t.check("many materials are the whole game's", n > 100, n);
     const page = () => t.L(`[document.body.className.split(" ").filter(c => /interior|finger/.test(c)).join(), !!document.getElementById("smLow"), +((document.getElementById("ahDark") || {}).style || {}).opacity || 0, !!(__lulu3d.ctx.view)].map(String).join(" ")`), clean = await page();
     for (const id of ["hmlamp", "hmpaper", "hmlobby", "hmlift", "hmempty", "hmcouch", "hmcupboard", "hmwall", "hmhook", "hmrooms", "hmsign"]) {
-      await g(`(ctx.five.begin(7), ctx.five.play("${id}"), 0)`); if (!await t.until(`${X}.S.beat === "${id}" && __leaves.C.which() && __lulu3d.ctx.athome.now.t > ${id === "hmlamp" ? 9 : 4}`, id, 240000)) return; await p.evaluate(() => import("/3d/js/core/ctx.js").then(m => { m.setState("title"); })); await t.frames(6);
+      await g(`(ctx.five.begin(7), ctx.five.play("${id}"), 0)`); if (!await t.until(`${X}.S.beat === "${id}" && __leaves.C.which() && __lulu3d.ctx.athome.now.t > ${id === "hmlamp" ? 9 : 4}`, id, 240000)) return; if (id === "hmlamp") t.check("(as long as the lamp turns, some of them do look different: it's measured where it happens)", (await t.L("__leaves.changed()")).length > 0); await p.evaluate(() => import("/3d/js/core/ctx.js").then(m => { m.setState("title"); })); await t.frames(6);
       const c = await t.L("__leaves.changed()"); t.check(`${id}: every material as it was`, !c.length, c.slice(0, 4).join(" | ")); t.check(`${id}: the page as it was`, await page() === clean, await page());
     }
   },
