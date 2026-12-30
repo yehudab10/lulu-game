@@ -4,7 +4,7 @@ const AGAIN = "make them: python 3d/docs/story/sound/make/five-voice.py make (it
 // (which chapters are spoken by now; what is said in each stands under its headings in lines.js, "// 2.4 two doors")
 const DONE = [1, 2, 3, 4, 5, 6], ids = n => { let sec = ""; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d)\.\d+/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) sec = h[1]; if (i && sec === String(n)) out.push(i[1]); } return out; };
 // (scenes that stand, but whose lines aren't recorded yet)
-const YET = ["6.1", "6.4", "6.8", "6.9", "6.10"], yet = (() => { let on = false; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d\.\d+)/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) on = YET.includes(h[1]); if (i && on) out.push(i[1]); } return out; })();
+const YET = ["6.1", "6.3", "6.4", "6.8", "6.9", "6.10"], yet = (() => { let on = false; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d\.\d+)/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) on = YET.includes(h[1]); if (i && on) out.push(i[1]); } return out; })();
 // (written and spoken, but no scene says it yet: 3.2, with Mirel along)
 const UNSAID = ["crooked"];
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
