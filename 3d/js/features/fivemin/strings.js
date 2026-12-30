@@ -75,6 +75,7 @@ function sets(id, k = 1) {
 }
 /** She pulls string i. */
 export function pull(i) {
+    if (N.phase !== "harp") return;
     const s = N.S.S[i]; N.idle = 0; N.at = i; if (i === THICK) return thick(); s.to = 1; s.off = 0.24; N.pulls.push(N.t); N.tried.add(s.id); N.log.push([+N.t.toFixed(1), s.id]); N.loop[s.id] = N.t; N.face = 1.6; if (s.id === "snip" && N.wait) { N.wait = false; N.hit = (N.hit || 0) + 1; }
     sets(s.id); cue("hall.pull", () => tone(150 + i * 28, 0.09, "triangle", 0.05), i); rumble(0.15, 0.1, 60); if (!N.ready && N.tried.size >= 3) ready();
 }
