@@ -1,6 +1,6 @@
 // Which sound comes when. A test page's Sound.io.log gets every sound with the picture it came in; `check` holds it against a list: [name (without its take), the pictures it belongs to, at least, at most].
 /** (goes into the page) window.__heard: [when, name, how loud, how late, the picture, seconds into it, seconds into the scene] */
-const LISTEN = `(Q, sea) => { const L = window.__heard = Q.io.log = []; L.push = q => { const N = sea.st; return Array.prototype.push.call(L, [...q, N ? N.shot : "", N ? N.st : 0, N ? N.t : 0]); }; }`;
+const LISTEN = `(Q, sea) => { const L = window.__heard = Q.io.log = Q.io.round = []; L.push = q => { const N = sea.st; return Array.prototype.push.call(L, [...q, N ? N.shot : "", N ? N.st : 0, N ? N.t : 0]); }; }`;
 // (a hundred cars, five of them not in the line any more: 95 pairs of brakes, each once. The bagel's sound can come back when it moves again)
 const BAGEL = [["bagel-drifts", "dark|wave|turns|off|bye|crumbs", 1, 4], ["brake-soft", "dark|wave", 1, 1], ["brakes", "dark|wave|scratch|turns|both|man|lulu|comes|round", 60, 95], ["wade", "round", 2, 60], ["chain-up", "hooks", 1, 1], ["chain-hook", "hooks", 2, 2], ["car-pulls", "off", 1, 1], ["chain-tight", "off", 1, 1], ["crumb", "off|bye|crumbs", 5, 80]];
 // what one hears, whoever plays it: Dina on her neck, the blanket and the bowl out of two hands into two others, the bowl on the wall (once), the key; and up there a hand closes round the brass
