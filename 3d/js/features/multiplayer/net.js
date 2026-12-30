@@ -26,8 +26,8 @@ import * as PL from "./place.js";        // 🌍 step 3: rooms by place (only wh
 import { watch } from "../../core/line.js";
 
 const QS = new URLSearchParams(location.search);
-export const MP_URL_LIVE = "wss://lulu-shared-road.lulu-boats-1f4cdd.workers.dev";
-export const MP_URL = (ctx.TEST && QS.get("mpurl")) || MP_URL_LIVE;
+import { MP_URL, MP_URL_LIVE } from "./where.js";
+export { MP_URL, MP_URL_LIVE };
 export const CURATED_NAMES = [
     "Cholent Boy", "Rugelach Queen", "Bubby's Favorite", "Kugel Kid",
     "Shabbos Racer", "Babka Baron", "Gefilte Ghost", "Mitzvah Machine",
