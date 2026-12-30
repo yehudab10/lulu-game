@@ -126,7 +126,7 @@ function room(dt) {
 /** Five settings, all quiet: across the table to the door · over her to the two of them · the guest · at the stove · past her to the table · the table. */
 function view(dt) {
     const t9 = tall(), u = N.t - (N.st0 || 0), d = Math.min(1, u / 14); let fov = 50, r = 2.2;
-    if (N.shot === "asleep") { const k = N.phase === "wake" ? 1 : ease((N.lp.x - 0.7) / 1.2); N.cam.set(t9 ? 4.1 : 4.25, 1.2 + k * 0.08, t9 ? -2.5 : -2.35); N.look.set(lerp(t9 ? 1.5 : 1.3, t9 ? 2.32 : 2.0, k), lerp(0.98, 1.1, k), -0.72); fov = t9 ? 60 : 44;
+    if (N.shot === "asleep") { const k = N.phase === "wake" ? 1 : ease((N.lp.x - 0.7) / 1.2); N.cam.set(t9 ? 4.1 : 4.25, 1.2 + k * 0.08, t9 ? -2.5 : -2.35); N.look.set(lerp(t9 ? 1.78 : 1.3, t9 ? 2.32 : 2.0, k), lerp(0.98, 1.1, k), -0.72); fov = t9 ? 60 : 44;
         // (when Ima lifts her head the lens has gone round the table a little: her, Lulu beside her, and the one by the door)
         const w = N.phase === "wake" ? ease(N.ht / 1.3) : 0; N.cam.lerp(_a.set(t9 ? 3.72 : 3.3, 1.34, t9 ? -3.5 : -3.05), w); N.look.lerp(_a.set(t9 ? 2.25 : 1.62, t9 ? 1.02 : 1.12, -0.7), w); if (w) r = 3.2; }
     else if (N.shot === "mirel") { N.cam.set(1.36, 1.22, t9 ? -0.72 : -0.8); N.look.set(t9 ? 0.1 : 0.05, t9 ? 1.16 : 1.13, -0.56); fov = t9 ? 56 : 48; N.cam.x -= d * 0.15; }          // (from beside Lulu, not through her)
