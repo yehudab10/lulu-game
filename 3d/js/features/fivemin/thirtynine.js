@@ -15,6 +15,7 @@ import * as B from "./props.js";
 import { fade } from "./stage.js";
 import { promptAt } from "./night.js";
 import { faces } from "./guard.js";
+import { hung } from "./carlamp.js";
 import { cord } from "./cord.js";
 import { gfx } from "../../core/quality.js";
 import { makeLobby, HL } from "./lobbyset.js";
@@ -45,7 +46,7 @@ const SHOT = {
     mayors: { t: [[-0.95, 1.98, -0.85], [2.9, 1.42, -1.42], 54], w: [[-0.75, 1.92, -0.55], [2.9, 1.36, -1.42], 38], drift: [0.06, 0, -0.02] },
     down: { t: [[0.98, 1.66, 1.55], [1.30, 0.42, 7.4], 38], w: [[0.98, 1.64, 1.55], [1.30, 0.55, 7.4], 30] },
     ask: { t: [[0.98, 1.34, -0.28], [-0.05, 1.12, 1.80], 55], w: [[0.98, 1.34, -0.28], [-0.14, 1.16, 1.80], 36], drift: [-0.012, 0, 0.018] },
-    maybe: { t: [[-0.22, 1.40, 0.72], [0.16, 1.24, 1.97], 38], w: [[0.06, 1.38, 0.62], [0.06, 1.26, 1.97], 28] },
+    maybe: { t: [[-0.22, 1.40, 0.72], [0.16, 1.24, 1.97], 38], w: [[0.26, 1.38, 0.22], [0.02, 1.25, 1.85], 23] },
     gone: { t: [[0.72, 1.48, 0.10], [-0.20, 1.02, 3.4], 52], w: [[0.95, 1.45, 0.05], [-0.25, 1.06, 3.4], 40] },
     cushion: { t: [[-0.25, 1.22, -1.75], [-1.30, 0.92, 0.30], 46], w: [[-0.15, 1.22, -1.80], [-1.10, 0.98, 0.30], 36] },
     last: { t: [[-2.42, 1.40, 1.50], [0.45, 1.60, -1.2], 48], w: [[-2.62, 1.40, 1.55], [0.55, 1.50, -1.2], 38], drift: [0.02, 0, -0.02] },
@@ -94,13 +95,13 @@ export function enter(o = {}) {
     for (const k in CAST) person(k, CAST[k]()); const b = N.b = person("bunim", FOLK.bunim({ suit: true })); N.lu = person("lulu", L); N.cush = FOLK.cushion(); S.inn.add(N.cush); N.cush.position.set(WAY.him[0], 0.50, WAY.cush); N.cush.rotation.y = PI + 0.05; put(b, ...WAY.him, PI); b.sits = true; b.f.pose("hatknee", 0); b.f.feel("hopes");
     N.way = shortHall(S.set, { low }); N.way.g.position.set(HL.small[0], 0, HL.back); N.front = cityfront(S.set, { x: EX }); N.front.clock(50); N.T = string(); const own = g => { g.traverse(q => { if (q.isMesh) S.set.own(q.geometry, ...[].concat(q.material)); }); return g; };
     // (the bus and her car, once before the house and once as one sees them through the glass)
-    N.bus = minibus(own); S.set.scene.add(N.bus.g); N.bus.g.scale.z = -1; N.bus.lamp.intensity = 5; N.bus.lamp.position.z = 0.2; N.bus.step.visible = false; N.car2 = S.car;
+    N.bus = minibus(own); S.set.scene.add(N.bus.g); N.bus.g.scale.z = -1; N.bus.lamp.intensity = 5; N.bus.lamp.position.z = 0.2; N.bus.step.visible = false; N.car2 = S.car; N.lamp = hung(S.car, facts().went, 2.4);
     for (const k in CAST) N.who[k].f.soaked && k !== "malka" && N.who[k].f.soaked(0.3); L.pose && L.pose("stand", 0); A.setMusic(null); faces(S.set.camera); setState("smThirty"); const q = new URLSearchParams(location.search); void play(N, free && q.get("from") || "hall");
 }
 registerState("smThirty", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; document.body.classList.add("lulu-interior"); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; document.body.classList.remove("lulu-interior"); HUD.prompt(""); const n = N; N = null; n.M.stop(1); n.way.dispose(); n.T.c.dispose(); n.S.dispose(); X.free("lobby"); X.free("who"); ctx.view = null; },
+    exit() { if (!N) return; document.body.classList.remove("lulu-interior"); HUD.prompt(""); const n = N; N = null; n.M.stop(1); n.lamp.free(); n.way.dispose(); n.T.c.dispose(); n.S.dispose(); X.free("lobby"); X.free("who"); ctx.view = null; },
     update(dt, Pr) { if (N) tick(dt, Pr); },
 });
 addTouchButton({ id: "smThirty", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.want) });
@@ -163,7 +164,7 @@ function down(n) {
 
 // ───────────── once a frame ─────────────
 function tick(dt, Pr) {
-    N.t += dt; N.st += dt; const { S } = N, use = !!(Pr.interact || Pr.confirm); for (const r of [...N.w]) { r.t += dt; const y = r.fn(); if (y || r.t >= r.max) { N.w.splice(N.w.indexOf(r), 1); r.res(!!y); } } if (!N) return;
+    N.t += dt; N.st += dt; N.lamp.tick(dt); const { S } = N, use = !!(Pr.interact || Pr.confirm); for (const r of [...N.w]) { r.t += dt; const y = r.fn(); if (y || r.t >= r.max) { N.w.splice(N.w.indexOf(r), 1); r.res(!!y); } } if (!N) return;
     // ── the door is hers ──
     N.want = N.phase === "door" && !!N.asks && !N.opened; if (N.phase === "door" && !N.opened) { N.idle += dt; if (use && N.asks) { N.opened = "lulu"; N.log.push("opened"); } else if (N.idle > WAY.waits && !N.foot) { N.foot = true; N.log.push("malka"); const m = N.who.malka; put(m, 1.75, 4.1, -2.6); void goes(m, [[0.70, 3.52, -2.75]], 1.3).then(() => wait(0.35)).then(() => { if (N && !N.opened) N.opened = "malka"; }); void goes(N.who.lulu, [[1.55, 3.95, -2.3]], 1.2); } }
     { const L = N.lu, h = handle(_h); if (N.opened !== "malka" && (N.phase === "door" || S.door > 0.02 && S.door < 0.98 && N.shot === "along")) L.f.hand = { x: h.x + 0.02, y: h.y - 0.02, z: h.z + 0.14, w: N.asks ? 1 : 0.0, left: false, g: 0.8 }; else L.f.hand = null; if (N.opened === "malka" && N.shot === "along") { const m = N.who.malka; m.x = lerp(m.x, 0.95, tau(dt, 2)); m.z = lerp(m.z, 3.95, tau(dt, 2)); } }

@@ -9,10 +9,10 @@ import { Vector3 } from "three";
 import { Folk } from "./acting.js";
 import { models } from "../../models.js";
 import { inWater } from "./wading.js";
-const sin = Math.sin, cos = Math.cos, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = clamp(k), k * k * (3 - 2 * k)), both = f => ({ L: f("L", 1), R: f("R", -1) });
+const sin = Math.sin, cos = Math.cos, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)); export const ease = k => (k = clamp(k), k * k * (3 - 2 * k)), both = f => ({ L: f("L", 1), R: f("R", -1) });
 const GRIP = [0.063, 0.028]; export const KNOT = [0, 0.40, 0.45];
 /** the wrist, so that a rope through `at` lies in the closed hand (f: which way the fingers go, p: the palm) */
-const on = (at, f, p, hs, more) => { const n = Math.hypot(...f), m = Math.hypot(...p); return { h: at.map((x, i) => x - f[i] / n * GRIP[0] * hs - p[i] / m * GRIP[1]), f, p, g: 0.80, ix: 0.78, th: 0.72, rope: GRIP, ...more }; };
+export const on = (at, f, p, hs, more) => { const n = Math.hypot(...f), m = Math.hypot(...p); return { h: at.map((x, i) => x - f[i] / n * GRIP[0] * hs - p[i] / m * GRIP[1]), f, p, g: 0.80, ix: 0.78, th: 0.72, rope: GRIP, ...more }; };
 /** he gives a little and takes it back; .heave(): a big one */
 const pulls = (S, t, p) => { const k = 0.008 * (0.5 + 0.5 * sin(t * 1.3)) + 0.050 * (p.pull || 0); S.hips[2] -= k; S.hips[1] -= 0.4 * k; S.chest[0] -= 0.6 * k; for (const s of "LR") S[s].h[2] -= k * 0.8; };
 
@@ -76,7 +76,7 @@ const FELD = {
     acts: { flat: { pose: "flat", face: "proud", secs: 2.6 }, hips: { pose: "hips", face: "sees", secs: 3 }, wave: { pose: "wave", face: "grins", secs: 2.4 } },
 };
 
-class Townsman extends Folk {
+export class Townsman extends Folk {
     /** (a hat off: his yarmulke) */
     wear(o) { const h = "cap" in o ? o.cap : "hat" in o ? o.hat : null; return super.wear(h === null ? o : { ...o, kippah: !h }); }
     /** how high the seat is, in metres */
