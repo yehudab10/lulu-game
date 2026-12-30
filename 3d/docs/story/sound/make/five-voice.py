@@ -9,7 +9,8 @@ import numpy as np,soundfile as sf
 ROOT=os.path.abspath(H+'/../../../../..'); OUT=ROOT+'/3d/assets/fivemin/voice'; JS=ROOT+'/3d/js/features/fivemin/voices.js'; REC=H+'/five-voices.json'; D='five-lines'; SR=24000
 # who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
 WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
- booth='o5',malka='k5',bubby='y5',man='n5',driveway='w5',sheets='s5',getz='g5',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5')
+ booth='o5',malka='k5',bubby='y5',man='n5',driveway='w5',sheets='s5',getz='g5',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
+ tape='f5',bunim='p5')      # (tape: Fraidy, on an old tape in City Hall's windows)
 TAKES=H+'/takes-five/say'
 def takes():      # fun-say.py looks for them in the working folder
     os.makedirs('takes/fun',exist_ok=True); f='takes/fun/fun.json'; N=json.load(open(f)) if os.path.exists(f) else {}; W=json.load(open(TAKES+'/words.json'))
@@ -77,7 +78,7 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='street': x=echo(x,.5,3000,.12,.03)
     elif w=='below': x=bp(x,180,4500); x=echo(x,.9,1700,.25,.06)      # (darker or wetter than this and nobody hears that it's "push")
     on=np.where(abs(x)>abs(x).max()*.004)[0]; x=x[:on[-1]+1]; b=min(len(x),int((.01 if cut else .03)*SR)); x[-b:]*=np.linspace(1,0,b); x=limit(x*10**((lu-loud(x))/20)); return limit(x*10**((lu-loud(x))/20))
-MEN=('zaidy','leibish','bathrobe','booth','man','getz','accordion')
+MEN=('zaidy','leibish','bathrobe','booth','man','getz','accordion','bunim')
 def measure(D,J):      # what fun-say.py doesn't look at: does each sentence end as its punctuation says, are the names right → D/ends.json
     from importlib import import_module; E=import_module('five-end'); f=D+'/ends.json'; R=json.load(open(f)) if os.path.exists(f) else {}
     for n in json.load(open(D+'/heard.json')):
@@ -113,7 +114,7 @@ def pack(L):
     json.dump(R,open(REC,'w'),indent=0,sort_keys=True); order=[l['key'] for l in lines('') if l['key'] in R]; head=open(JS).read().split('export')[0]
     open(JS,'w').write(head+'export const VOICES = {\n'+''.join(f'    {json.dumps(k) if "-" in k else k}: ["{R[k]["mark"]}", {R[k]["secs"]}],\n' for k in order)+'};\n'); print(len(order),'recordings,',round(sum(os.path.getsize(f'{OUT}/{k}.mp3') for k in order)/1024),'KB,',round(sum(R[k]['secs'] for k in order)),'s')
 if __name__=='__main__':
-    c=sys.argv[1]; ch=next((a for a in sys.argv[2:] if a in('1','2','3')),''); opt=dict(a.split('=',1) for a in sys.argv[2:] if '=' in a); only=set(opt['only'].split(',')) if 'only' in opt else None
+    c=sys.argv[1]; ch=next((a for a in sys.argv[2:] if a in('1','2','3','4')),''); opt=dict(a.split('=',1) for a in sys.argv[2:] if '=' in a); only=set(opt['only'].split(',')) if 'only' in opt else None
     if c=='list':
         R=rec(); L=lines(ch); T=todo(ch,None); print(len(L),'lines,',len(T),'to make:',' '.join(l['key']+('' if l['key'] not in R else '*') for l in T),'(* its words have changed)'); gone=set(R)-{l['key'] for l in lines('')}; gone and print('no line any more:',*gone)
     if c=='make':

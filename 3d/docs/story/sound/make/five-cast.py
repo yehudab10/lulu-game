@@ -29,6 +29,10 @@ WHO=dict(
  bathrobea=f"A man of fifty with a flat, stuffy, middle-low voice, standing in the street in his bathrobe in the middle of the night, caught and embarrassed, trying to sound normal. {R}",
  # shouts: a voice can't be talked into them out of a quiet take
  mirelx=f"A clear-headed woman of eighty-three with a dry, low, slightly worn alto voice, standing in the street at night in the rain and SHOUTING at the top of her voice to somebody on the top floor of a tall building. Long, loud, cracked shouts, impatient, no fear. {R}",
+ # chapter 4: Bunim, who has been waiting his turn since Chanukah 1961. Nobody to laugh at
+ bunima=f"A small, neat old man of eighty-four with a light, dry, careful tenor voice, gone thin with age. Formal and kind, chooses each word, leaves a little space after it, a bit ashamed to be taking up anybody's time. Quiet, never comic, never whining. {R}",
+ bunimb=f"A gentle old shopkeeper of eighty-four with a soft, medium-low, slightly husky man's voice, polite the way people used to be, a small smile in it, embarrassed about himself, speaking low because it is the middle of the night. Not comic, not a storyteller. {R}",
+ bunimc=f"A thoughtful man of eighty-two with a warm, worn, slightly trembling baritone, slow to begin and then very exact, tender when he remembers something and quick to excuse himself. Speaks to one young person right next to him. {R}",
  # (again, lower: a voice told to be high or to shout comes out as a child's, 500 Hz)
  getzb=f"A heavyset baker of fifty-two next to his broken-down truck, a man's full chest voice, a baritone, cracked and out of breath, close to tears, pleading, talking much too fast, starting the next sentence before the last one is done. A grown man. {R}",
  cookb=f"A large, hearty kitchen cook of fifty-five, a woman with a very deep, hoarse, smoky contralto chest voice, calling the news back over her shoulder into the kitchen, thrilled. Loud but low. {R}",
@@ -63,6 +67,7 @@ TXT=dict(
  mirel=["Brake before the curve. Not in it.","I made it, and then I went for my coat.","Then a while."])
 TXT['mirely']=["Push!","Push! Push!","Push it!","Puuush!"]
 # (what they say here is what they'll be copied from: about ten seconds each, in the mood of their lines)
+for _w in('bunima','bunimb','bunimc'): TXT[_w]=["Sit, sit. That one wobbles.","I had a hat store. Across the street, there. Well, now it's a bank.","Nobody ever asks me which one.","I asked her to go for a walk. She said, maybe. Ask me Thursday."]
 TXT['mirelz']=["Push!","Then LEFT!","Push it around!","Push!","Then left!"]
 TXT.update(
  booth=["Eight dollars.","It's eight dollars, miss.","I don't make the prices. I sit here.","It's a parking lot, lady."],

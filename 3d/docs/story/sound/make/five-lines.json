@@ -4,7 +4,8 @@
   "Ganz": "Gonts",
   "Leibish": "Laybish",
   "Ettie": "Etty",
-  "Ima": "Eema"
+  "Ima": "Eema",
+  "Bunim": "Boonim"
  },
  "line": {
   "bagel": {
@@ -209,8 +210,8 @@
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she—",
-    "Bubby, this is Mihrel, she—"
+    "Bubbe, this is Mearil, she\u2014",
+    "Bubby, this is Mihrel, she\u2014"
    ]
   },
   "bubbeshouse": {
@@ -363,8 +364,8 @@
   },
   "mireldash": {
    "try": [
-    "Mearil—",
-    "Mihrel—"
+    "Mearil\u2014",
+    "Mihrel\u2014"
    ]
   },
   "cameback": {
@@ -444,6 +445,33 @@
   "allofthem": {
    "try": [
     "All of them...?"
+   ]
+  },
+  "haha": {
+   "try": [
+    "Ha!",
+    "Hah!"
+   ]
+  },
+  "lno": {
+   "try": [
+    "No.",
+    "No..."
+   ]
+  },
+  "andthen": {
+   "try": [
+    "And then?"
+   ]
+  },
+  "sorryow": {
+   "try": [
+    "Sorry."
+   ]
+  },
+  "tapefive": {
+   "try": [
+    "Five minutes."
    ]
   }
  }
