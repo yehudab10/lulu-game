@@ -111,8 +111,9 @@ const tall = () => N.set.camera.aspect < 1;
 function cut(shot) { N.shot = shot; N.snap = true; N.st0 = N.t; faces(N.set.camera, ...[...SHOTS[shot].who].map(k => N[k])); const out = shot === "street" || shot === "coins"; N.S.out.visible = N.row.visible = out; for (const f of [N.L, N.M, N.I]) if (f !== N.M || !N.gone) f.obj.visible = !out; N.S.near(-3, 10.3); }
 function view(dt) {
     const s = SHOTS[N.shot], [p, l, f] = s[tall() ? "t" : "w"], u = N.t - N.st0; _a.set(...p); _b.set(...l); if (s.slow) _a.addScaledVector(_c.copy(_b).sub(_a).normalize(), s.slow * Math.min(1.5, u / 8));
+    const up = N.shot === "dark" ? Math.max(0, N.L.B.head.getWorldPosition(_c).y - 1.02) : 0; _b.y += up * 1.3;          // (she gets up: the picture goes with her)
     if (N.shot === "coins") { const k = 1 - ease(u / 3.4); _a.x -= 0.05 * k; _a.y -= 0.22 * k; _b.x -= 1.05 * k; _b.y -= 0.02 * k; }          // (one; then another; then the row)
-    const c = N.set.camera, k = N.snap ? 1 : 1 - Math.exp(-dt * 2.6); N.c = N.c || new V(); N.l = N.l || new V(); N.c.lerp(_a, k); N.l.lerp(_b, k); N.fov += (f - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
+    const c = N.set.camera, k = N.snap ? 1 : 1 - Math.exp(-dt * (up ? 7 : 2.6)); N.c = N.c || new V(); N.l = N.l || new V(); N.c.lerp(_a, k); N.l.lerp(_b, k); N.fov += (f + up * 26 - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
 }
 
 // ───────────── who does what ─────────────

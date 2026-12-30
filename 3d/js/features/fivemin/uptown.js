@@ -95,8 +95,8 @@ const SHOTS = {
     two: null,
     hall: { t: [[-31.6, 1.5, 142.9], [-36.9, 5.4, 159.5], 72], w: [[-27.2, 1.55, 144.4], [-36.9, 4.9, 159.5], 58], to: { t: [[-31.8, 1.6, 143.4], [-36.9, 5.5, 159.5], 71], w: [[-27.6, 1.6, 144.9], [-36.9, 5.0, 159.5], 57] }, sec: 9 },
     window: { t: [[-34.6, 1.80, 155.9], [-35.86, 1.12, 152.2], 45], w: [[-38.3, 1.55, 154.7], [-36.0, 1.05, 151.9], 37] },
-    her: { t: [[-37.9, 1.62, 154.6], [-36.42, 1.14, 151.9], 44], w: [[-34.7, 1.50, 149.8], [-36.0, 1.02, 151.8], 38] },          // (sideways from the street, over the empty seat: behind her Lulu, and City Hall; upright her face, and the timer)
-    wind: { t: [[-37.6, 2.05, 149.2], [-36.08, 1.17, 152.0], 48], w: [[-36.95, 1.92, 150.00], [-36.22, 1.24, 151.74], 38] },          // (over the empty seat, onto the dial: it faces her)
+    her: { t: [[-37.9, 1.62, 154.6], [-36.42, 1.14, 151.9], 44], w: [[-34.7, 1.50, 149.8], [-36.0, 1.24, 151.8], 42] },          // (sideways from the street, over the empty seat: behind her Lulu, and City Hall; upright her face, and the timer)
+    wind: { t: [[-37.6, 2.05, 149.2], [-36.08, 1.17, 152.0], 48], w: [[-36.95, 1.92, 150.00], [-36.22, 1.32, 151.74], 40] },          // (over the empty seat, onto the dial: it faces her)
     rear: { t: [[-41.9, 1.80, 151.70], [-37.6, 1.20, 152.32], 45], w: [[-39.9, 1.64, 151.65], [-37.5, 1.10, 152.15], 40] },          // (over the trunk: there's her face)
     hand: { t: [[-41.15, 1.70, 151.55], [-37.50, 1.15, 152.29], 48], w: [[-40.10, 1.56, 151.55], [-37.45, 1.16, 152.28], 35] },          // (both of them whole: what goes from one hand to the other is between them)
 };

@@ -55,7 +55,7 @@ addTouchButton({ id: "smScrew", emoji: "✋", label: "\u00a0", action: "interact
 
 // ───────────── pictures: t upright, w sideways: [from, to, how wide] · who: whose faces · back: which wall the lens is behind · fill: a small lamp [x, y, z, how strong] · slow: it comes nearer, metres in 12 s ─────────────
 const SHOTS = {
-    door: { t: [[-0.70, 1.46, 0.10], [-3.50, 1.02, 0.03], 74], w: [[-0.85, 1.38, 0.52], [-3.6, 1.10, -0.02], 48], who: "LB", slow: 0.25 },
+    door: { t: [[-0.70, 1.46, 0.42], [-3.40, 1.04, 0.08], 75], w: [[-0.85, 1.38, 0.95], [-3.6, 1.10, 0.10], 48], who: "LB", slow: 0.25 },
     list: { t: [[-3.02, 1.36, 0.14], [-2.27, 1.10, -0.33], 24], w: [[-3.02, 1.36, 0.14], [-2.27, 1.10, -0.33], 18], who: "L", slow: 0.03, fill: [-2.7, 1.6, 0.3, 0.8] },
     sits: { t: [[-0.26, 1.24, 1.02], [-2.0, 1.02, 0.52], 68], w: [[-0.34, 1.18, 1.05], [-2.0, 1.04, 0.42], 46], who: "LB", back: "street", fill: [-0.9, 1.3, 0.9, 0.5], slow: 0.10 },
     // both of them: hers is the face one sees, she's turned away from Lulu
