@@ -97,6 +97,13 @@
 "seed": 2,
 "where": "car"
 },
+"almostlake": {
+"mark": "16mdgx6",
+"said": "Almost!",
+"secs": 0.61,
+"seed": 6,
+"where": "out"
+},
 "almostthursday": {
 "mark": "c1bow1",
 "said": "It's almost Thursday!",
@@ -727,12 +734,26 @@
 "seed": 2,
 "where": "car"
 },
+"didiwanttea": {
+"mark": "x928bh",
+"said": "It was dark. I thought they were asking did I want tea.",
+"secs": 3.8,
+"seed": 8,
+"where": "out"
+},
 "didnothing": {
 "mark": "12z8itj",
 "said": "I didn't do anything.",
 "secs": 1.49,
 "seed": 8,
 "where": "out"
+},
+"didntcall": {
+"mark": "1f7ttiw",
+"said": "They didn't call my number.",
+"secs": 1.51,
+"seed": 4,
+"where": "hall"
 },
 "didntsee": {
 "mark": "1sbkbic",
@@ -776,6 +797,13 @@
 "seed": 5,
 "where": "out"
 },
+"didyougetit": {
+"mark": "14ey24v",
+"said": "Did you get it?",
+"secs": 0.69,
+"seed": 5,
+"where": "out"
+},
 "doeszaidy": {
 "mark": "gwmxob",
 "said": "Does Zaidy know?",
@@ -816,6 +844,13 @@
 "said": "I don't know. Somebody's.",
 "secs": 1.67,
 "seed": 6,
+"where": "out"
+},
+"dontlookatme": {
+"mark": "183a0ck",
+"said": "Don't look at me!",
+"secs": 0.95,
+"seed": 8,
 "where": "out"
 },
 "dontsay": {
@@ -1097,6 +1132,13 @@
 "secs": 1.3,
 "seed": 2,
 "where": "street"
+},
+"forawalk": {
+"mark": "bfirlf",
+"said": "Would you like to go for a walk?",
+"secs": 2.3,
+"seed": 7,
+"where": "hall"
 },
 "forgetwhat": {
 "mark": "hlqg1v",
@@ -2183,6 +2225,13 @@
 "seed": 7,
 "where": "out"
 },
+"itsfriday": {
+"mark": "ph1u69",
+"said": "It's Friday.",
+"secs": 1.22,
+"seed": 1,
+"where": "hall"
+},
 "itslulu": {
 "mark": "125a6fp",
 "said": "It's Lulu! Go back to sleep!",
@@ -2259,6 +2308,13 @@
 "secs": 1.73,
 "seed": 7,
 "where": "room"
+},
+"justbunim": {
+"mark": "z3y5eu",
+"said": "Boonim.",
+"secs": 1.05,
+"seed": 2,
+"where": "hall"
 },
 "justcomfy": {
 "mark": "160xwwv",
@@ -2637,6 +2693,13 @@
 "secs": 0.95,
 "seed": 5,
 "where": "car"
+},
+"maybewalk": {
+"mark": "11kcwe7",
+"said": "Maybe.",
+"secs": 1.07,
+"seed": 1,
+"where": "hall"
 },
 "mendelsit": {
 "mark": "1oekrz8",
@@ -3134,6 +3197,13 @@
 "secs": 2.09,
 "seed": 8,
 "where": "room"
+},
+"nonever": {
+"mark": "mtgzbw",
+"said": "No.",
+"secs": 0.48,
+"seed": 4,
+"where": "out"
 },
 "noodlepotato": {
 "mark": "1wvkxcf",
@@ -3765,6 +3835,13 @@
 "seed": 5,
 "where": "room"
 },
+"soaskme": {
+"mark": "5wsrdi",
+"said": "So ask me.",
+"secs": 1.31,
+"seed": 1,
+"where": "hall"
+},
 "soicame": {
 "mark": "7jqx4i",
 "said": "And then I came.",
@@ -4149,6 +4226,13 @@
 "secs": 2.43,
 "seed": 2,
 "where": "street"
+},
+"thatsme38": {
+"mark": "7stj2c",
+"said": "That's me! \u2026oh.",
+"secs": 1.63,
+"seed": null,
+"where": "hall"
 },
 "thatsthat": {
 "mark": "uq3tdm",
@@ -5060,6 +5144,13 @@
 "seed": 8,
 "where": "room"
 },
+"whohasbunim": {
+"mark": "1j87zv9",
+"said": "Who has bunim?",
+"secs": 1.37,
+"seed": 5,
+"where": "out"
+},
 "whoheldit": {
 "mark": "1idi60h",
 "said": "I know. I always think somebody's going to ask who held the door.",
@@ -5094,6 +5185,13 @@
 "secs": 1.09,
 "seed": 2,
 "where": "car"
+},
+"whosaidit": {
+"mark": "toplv5",
+"said": "That was me. Who said yes.",
+"secs": 1.65,
+"seed": 6,
+"where": "out"
 },
 "whosaidyes": {
 "mark": "1a49hw8",
@@ -5395,6 +5493,13 @@
 "secs": 2.25,
 "seed": 7,
 "where": "car"
+},
+"yourelate": {
+"mark": "hh4hze",
+"said": "You're late.",
+"secs": 1.02,
+"seed": 5,
+"where": "hall"
 },
 "yourerunning": {
 "mark": "12p7mge",

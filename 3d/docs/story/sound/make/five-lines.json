@@ -836,103 +836,127 @@
     "That was me. Who said yes.",
     "That was me, who said yes.",
     "Nobody else. [That was me. Who said yes.]"
-   ]
+   ],
+   "pick": "+2~6"
   },
   "didiwanttea": {
    "try": [
     "It was dark. I thought they were asking did I want tea.",
     "It was dark. I thought they were asking, did I want tea."
-   ]
+   ],
+   "pick": "x928bh~8"
   },
   "didyougetit": {
    "try": [
     "Did you get it?",
     "You said yes to tea. [Did you get it?]",
     "Tea. Well. [Did you get it?]"
-   ]
+   ],
+   "pick": "14ey24v+1~5"
   },
   "nonever": {
    "try": [
     "No.",
     "Did I get the tea? [No.]",
     "You're asking did I get it. [No.] I didn't get it."
-   ]
+   ],
+   "pick": "mtgzbw~4",
+   "lu": -19.5
   },
   "whohasbunim": {
    "try": [
     "Who has Boonim?",
     "Who has BOONIM?!",
-    "Wait. Wait a minute. [Who has Boonim?]"
-   ]
+    "Wait. Wait a minute. [Who has Boonim?]",
+    "We have everybody. Everybody's here. [Who has Boonim?]",
+    "Forget the string. Who has BOONIM? Somebody has to get him.",
+    "[Who has Boonim?] Nobody? Nobody has him?"
+   ],
+   "pick": "+1~5",
+   "lu": -17.0
   },
   "dontlookatme": {
    "try": [
     "Don't look at me!",
     "Don't look at ME!",
     "What? What are you all looking at? [Don't look at me!]"
-   ]
+   ],
+   "pick": "+2~8",
+   "lu": -17.5
   },
   "thatsme38": {
    "try": [
     "That's me! ... Oh.",
     "Thirty-eight! [That's me!] I'm coming!",
     "I'm coming. I'm right... [Oh.] It's you."
-   ]
+   ],
+   "file": "thatsme38.flac"
   },
   "yourelate": {
    "try": [
     "You're late.",
     "Look at the clock. [You're late.]",
     "It's ten to four. [You're late.]"
-   ]
+   ],
+   "pick": "hh4hze+1~5"
   },
   "didntcall": {
    "try": [
     "They didn't call my number.",
     "I was here the whole time. [They didn't call my number.]"
-   ]
+   ],
+   "pick": "1f7ttiw~4"
   },
   "soaskme": {
    "try": [
     "So ask me.",
     "You wanted to ask me something. [So ask me.]",
     "I'm standing here. [So ask me.]"
-   ]
+   ],
+   "pick": "5wsrdi~1"
   },
   "itsfriday": {
    "try": [
     "It's Friday.",
     "I can't ask you today. [It's Friday.]",
     "You know what day it is. [It's Friday.]"
-   ]
+   ],
+   "pick": "+2~1"
   },
   "justbunim": {
    "try": [
     "Boonim.",
     "Look at me. [Boonim.]",
-    "I know who you are. [Boonim.]"
-   ]
+    "I know who you are. [Boonim.]",
+    "That's enough now. [Boonim.] Look at me.",
+    "[Boonim.] Come here.",
+    "Sixty years I know you. [Boonim.] Ask me."
+   ],
+   "pick": "+2~2"
   },
   "forawalk": {
    "try": [
     "Would you like to go for a walk?",
     "Would you like... to go for a walk?",
     "I wanted to ask you something. [Would you like to go for a walk?]"
-   ]
+   ],
+   "pick": "+1~7"
   },
   "maybewalk": {
    "try": [
     "Maybe.",
     "Would I like to? [Maybe.]",
     "I don't know yet. [Maybe.] We'll see."
-   ]
+   ],
+   "pick": "+2~1"
   },
   "almostlake": {
    "try": [
     "Almost!",
     "You're very close! [Almost!]",
     "Is this Lakewood? [Almost!] Keep going!"
-   ]
+   ],
+   "pick": "+2~6"
   },
   "youcoming": {
    "try": [

@@ -1,0 +1,1311 @@
+{
+"forawalk.bfirlf+1~1": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+1.5,
+0.8
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɔːɹ ɹ ɐ w ɑː k",
+"names": []
+},
+"itsfriday.ph1u69~1": {
+"ends": [
+[
+"It's Friday.",
+[
+-1.7,
+0.0
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ aɪ d eɪ",
+"names": []
+},
+"thatsme38.7stj2c~1": {
+"ends": [
+[
+"That's ME!",
+[
+-5.1,
+-4.3
+],
+""
+],
+[
+"oh.",
+[
+-1.2,
+-0.7
+],
+""
+]
+],
+"ipa": "ð æ t s m i oʊ",
+"names": []
+},
+"didntcall.1f7ttiw~1": {
+"ends": [
+[
+"They didn't call my number.",
+[
+-5.2,
+-6.2
+],
+""
+]
+],
+"ipa": "ð eɪ d ɪ d ə n t k ɑː l m aɪ n ʌ m b ɚ",
+"names": []
+},
+"forawalk.bfirlf~1": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+2.0,
+0.2
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɚ ɹ ɐ w ɑː k",
+"names": []
+},
+"whosaidit.toplv5~1": {
+"ends": [
+[
+"That was me.",
+[
+0.0,
+-0.3
+],
+""
+],
+[
+"Who said yes.",
+[
+-0.7,
+0.1
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"whosaidit.toplv5+1~1": {
+"ends": [
+[
+"That was me.",
+[
+1.1,
+1.0
+],
+"hangs"
+],
+[
+"Who said yes.",
+[
+0.7,
+0.7
+],
+"hangs"
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d i j a s",
+"names": []
+},
+"nonever.mtgzbw~1": {
+"ends": [
+[
+"No.",
+[
+-1.4,
+-0.6
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"dontlookatme.183a0ck~1": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.4,
+-1.4
+],
+""
+]
+],
+"ipa": "d oʊ n t l ʊ k æ t m i",
+"names": []
+},
+"dontlookatme.183a0ck+1~1": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.6,
+-0.1
+],
+""
+]
+],
+"ipa": "d ɔ t l ʌ k ʌ t m i",
+"names": []
+},
+"forawalk.bfirlf+1~2": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+4.5,
+1.3
+],
+""
+]
+],
+"ipa": "w ʊ d uː l aɪ k t ə ɡ oʊ f ɚ ɹ ɐ w ɑː k",
+"names": []
+},
+"itsfriday.ph1u69~2": {
+"ends": [
+[
+"It's Friday.",
+[
+-1.5,
+-0.1
+],
+""
+]
+],
+"ipa": "ɪ s f ɹ aɪ d eɪ",
+"names": []
+},
+"thatsme38.7stj2c~2": {
+"ends": [
+[
+"That's ME!",
+[
+-7.6,
+-6.2
+],
+""
+],
+[
+"oh.",
+[
+-2.8,
+-0.8
+],
+""
+]
+],
+"ipa": "ð æ t s m i h oʊ",
+"names": []
+},
+"didntcall.1f7ttiw~2": {
+"ends": [
+[
+"They didn't call my number.",
+[
+-5.3,
+-4.7
+],
+""
+]
+],
+"ipa": "ð eɪ d ɪ d ə n t k ɑː l m aɪ n ʌ m b ɚ",
+"names": []
+},
+"forawalk.bfirlf~2": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+-4.8,
+-4.7
+],
+"falls"
+]
+],
+"ipa": "w dʒ uː l aɪ k t ə ɡ oʊ f ɔːɹ ɹ ɐ w ɑː k",
+"names": []
+},
+"whosaidit.toplv5~2": {
+"ends": [
+[
+"That was me.",
+[
+-3.3,
+-0.9
+],
+""
+],
+[
+"Who said yes.",
+[
+-4.1,
+-3.1
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m iː h uː s ɛ d j ɛ s",
+"names": []
+},
+"whosaidit.toplv5+1~2": {
+"ends": [
+[
+"That was me.",
+[
+-3.3,
+-2.4
+],
+""
+],
+[
+"Who said yes.",
+[
+-1.6,
+-0.9
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m iː h uː s ɛ d j ɛ s",
+"names": []
+},
+"nonever.mtgzbw~2": {
+"ends": [
+[
+"No.",
+[
+-0.2,
+-0.1
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"dontlookatme.183a0ck~2": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-1.0,
+-1.7
+],
+""
+]
+],
+"ipa": "d ɔ t l ʌ k ʌ t m i",
+"names": []
+},
+"dontlookatme.183a0ck+1~2": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-1.1,
+-1.0
+],
+""
+]
+],
+"ipa": "d oʊ n t l ʊ k ɛ t m iː",
+"names": []
+},
+"forawalk.bfirlf+1~3": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+4.2,
+0.6
+],
+""
+]
+],
+"ipa": "w dʒ uː l aɪ k t ə ɡ oʊ f ɚ ɹ ɐ w ɑː k",
+"names": []
+},
+"itsfriday.ph1u69~3": {
+"ends": [
+[
+"It's Friday.",
+[
+-6.0,
+-3.5
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ aɪ d eɪ",
+"names": []
+},
+"thatsme38.7stj2c~3": {
+"ends": [
+[
+"That's ME!",
+[
+4.4,
+2.1
+],
+"climbs"
+],
+[
+"oh.",
+[
+-3.2,
+-4.4
+],
+""
+]
+],
+"ipa": "ð æ t s m i h aʊ",
+"names": []
+},
+"didntcall.1f7ttiw~3": {
+"ends": [
+[
+"They didn't call my number.",
+[
+-9.2,
+-7.7
+],
+""
+]
+],
+"ipa": "ð eɪ d ɪ d ə n t k ɑː l m aɪ n ʌ m b ɚ",
+"names": []
+},
+"forawalk.bfirlf~3": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+2.4,
+0.9
+],
+""
+]
+],
+"ipa": "w u dʒ uː l aɪ k t ə ɡ oʊ f ɔːɹ ɹ ɐ w ɑː k",
+"names": []
+},
+"whosaidit.toplv5~3": {
+"ends": [
+[
+"That was me.",
+[
+-2.1,
+0.0
+],
+""
+],
+[
+"Who said yes.",
+[
+-1.6,
+0.7
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"whosaidit.toplv5+1~3": {
+"ends": [
+[
+"That was me.",
+[
+-0.7,
+-0.9
+],
+""
+],
+[
+"Who said yes.",
+[
+-0.5,
+-0.1
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"nonever.mtgzbw~3": {
+"ends": [
+[
+"No.",
+[
+-2.7,
+-1.8
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"dontlookatme.183a0ck~3": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.8,
+-0.8
+],
+""
+]
+],
+"ipa": "d oʊ n t l ʊ k ʌ t m iː",
+"names": []
+},
+"dontlookatme.183a0ck+1~3": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.2,
+-1.1
+],
+""
+]
+],
+"ipa": "d ɔ n t l ʊ k æ t m i",
+"names": []
+},
+"forawalk.bfirlf+1~4": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+3.0,
+1.6
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɔːɹ ɹ ɐ w ɑː k",
+"names": []
+},
+"itsfriday.ph1u69~4": {
+"ends": [
+[
+"It's Friday.",
+[
+-6.8,
+-6.0
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ aɪ d eɪ",
+"names": []
+},
+"thatsme38.7stj2c~4": {
+"ends": [
+[
+"That's ME!",
+[
+1.4,
+0.8
+],
+"hangs"
+],
+[
+"oh.",
+[
+-3.9,
+-3.3
+],
+""
+]
+],
+"ipa": "ð a t s m i h o",
+"names": []
+},
+"didntcall.1f7ttiw~4": {
+"ends": [
+[
+"They didn't call my number.",
+[
+-4.5,
+-5.4
+],
+""
+]
+],
+"ipa": "ð eɪ d ɪ ə n t k ɑː l m aɪ n ʌ m b ɚ",
+"names": []
+},
+"forawalk.bfirlf~4": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+0.7,
+-0.5
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɚ ɹ ɐ w ɑː k",
+"names": []
+},
+"whosaidit.toplv5~4": {
+"ends": [
+[
+"That was me.",
+[
+2.5,
+1.6
+],
+"climbs"
+],
+[
+"Who said yes.",
+[
+-0.3,
+0.0
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"whosaidit.toplv5+1~4": {
+"ends": [
+[
+"That was me.",
+[
+-2.3,
+-3.1
+],
+""
+],
+[
+"Who said yes.",
+[
+-0.3,
+-0.3
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"nonever.mtgzbw~4": {
+"ends": [
+[
+"No.",
+[
+-2.0,
+-1.0
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"dontlookatme.183a0ck~4": {
+"ends": [
+[
+"Don't look at ME!",
+[
+0.1,
+-1.3
+],
+""
+]
+],
+"ipa": "d n t l ʊ k ʌ t m i",
+"names": []
+},
+"dontlookatme.183a0ck+1~4": {
+"ends": [
+[
+"Don't look at ME!",
+[
+1.3,
+0.7
+],
+"hangs"
+]
+],
+"ipa": "d ɔ n t l ʊ k æ t m i",
+"names": []
+},
+"forawalk.bfirlf+1~5": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+2.5,
+1.2
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɹ ɐ w ɑː k",
+"names": []
+},
+"itsfriday.ph1u69~5": {
+"ends": [
+[
+"It's Friday.",
+[
+-10.8,
+-10.8
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ aɪ d eɪ",
+"names": []
+},
+"thatsme38.7stj2c~5": {
+"ends": [
+[
+"That's ME!",
+[
+-0.2,
+-0.2
+],
+""
+],
+[
+"oh.",
+[
+-10.7,
+-4.5
+],
+""
+]
+],
+"ipa": "ð a s m i h oʊ",
+"names": []
+},
+"didntcall.1f7ttiw~5": {
+"ends": [
+[
+"They didn't call my number.",
+[
+2.2,
+0.8
+],
+"climbs"
+]
+],
+"ipa": "ð eɪ d ɪ d ə n t k ɑː l m aɪ n ʌ m b ɚ",
+"names": []
+},
+"forawalk.bfirlf~5": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+3.9,
+1.9
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɔːɹ ɹ ɐ w ɑː k",
+"names": []
+},
+"whosaidit.toplv5~5": {
+"ends": [
+[
+"That was me.",
+[
+-2.3,
+-4.2
+],
+""
+],
+[
+"Who said yes.",
+[
+-1.0,
+-0.8
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"whosaidit.toplv5+1~5": {
+"ends": [
+[
+"That was me.",
+[
+-2.9,
+-0.7
+],
+""
+],
+[
+"Who said yes.",
+[
+-3.0,
+-0.9
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m iː h uː s ɛ d j ɛ s",
+"names": []
+},
+"nonever.mtgzbw~5": {
+"ends": [
+[
+"No.",
+[
+-0.5,
+-0.3
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"dontlookatme.183a0ck~5": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-1.4,
+-2.1
+],
+""
+]
+],
+"ipa": "d oː t l ʊ k ʌ t m iː",
+"names": []
+},
+"dontlookatme.183a0ck+1~5": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.3,
+-2.0
+],
+""
+]
+],
+"ipa": "d ɔ n t l ʊ k æ t m i",
+"names": []
+},
+"forawalk.bfirlf+1~6": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+0.1,
+0.2
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɚ ɹ ɐ w ɑː k",
+"names": []
+},
+"itsfriday.ph1u69~6": {
+"ends": [
+[
+"It's Friday.",
+[
+1.2,
+1.1
+],
+"hangs"
+]
+],
+"ipa": "ɪ s f ɹ aɪ d eɪ",
+"names": []
+},
+"thatsme38.7stj2c~6": {
+"ends": [
+[
+"That's ME!",
+[
+-0.6,
+-0.5
+],
+""
+],
+[
+"oh.",
+null,
+""
+]
+],
+"ipa": "ð a t m iː h aʊ",
+"names": []
+},
+"didntcall.1f7ttiw~6": {
+"ends": [
+[
+"They didn't call my number.",
+[
+2.3,
+2.4
+],
+"climbs"
+]
+],
+"ipa": "ð eɪ d ɪ d ə n k ɑː l m aɪ n ʌ m b ɚ",
+"names": []
+},
+"forawalk.bfirlf~6": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+0.9,
+-0.4
+],
+""
+]
+],
+"ipa": "w u dʒ uː l aɪ k t ə ɡ oʊ f ɚ ɹ ɐ w ɑː k",
+"names": []
+},
+"whosaidit.toplv5~6": {
+"ends": [
+[
+"That was me.",
+[
+-3.5,
+-3.8
+],
+""
+],
+[
+"Who said yes.",
+[
+-2.0,
+-1.6
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m iː h uː s ɛ d j ɛ s",
+"names": []
+},
+"whosaidit.toplv5+1~6": {
+"ends": [
+[
+"That was me.",
+[
+-4.2,
+-0.7
+],
+""
+],
+[
+"Who said yes.",
+[
+-0.3,
+0.0
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"nonever.mtgzbw~6": {
+"ends": [
+[
+"No.",
+[
+-0.9,
+-0.5
+],
+""
+]
+],
+"ipa": "n aʊ",
+"names": []
+},
+"dontlookatme.183a0ck~6": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-1.0,
+-4.9
+],
+""
+]
+],
+"ipa": "d ɔ n t l ʉ k ʌ t m i",
+"names": []
+},
+"dontlookatme.183a0ck+1~6": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.2,
+-0.1
+],
+""
+]
+],
+"ipa": "d o n t l ʊ k æ t m i",
+"names": []
+},
+"forawalk.bfirlf+1~7": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+7.9,
+1.5
+],
+""
+]
+],
+"ipa": "w ʊ d uː l aɪ k t ə ɡ oʊ f ɔːɹ ɹ ɐ w ɑː k",
+"names": []
+},
+"itsfriday.ph1u69~7": {
+"ends": [
+[
+"It's Friday.",
+[
+-7.6,
+-6.7
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ aɪ d eɪ",
+"names": []
+},
+"thatsme38.7stj2c~7": {
+"ends": [
+[
+"That's ME!",
+[
+2.7,
+1.7
+],
+"climbs"
+],
+[
+"oh.",
+[
+-6.0,
+-4.9
+],
+""
+]
+],
+"ipa": "ð æ s m i o",
+"names": []
+},
+"didntcall.1f7ttiw~7": {
+"ends": [
+[
+"They didn't call my number.",
+[
+0.8,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "ð eɪ d ɪ d ə n t k ɑː l m aɪ n ʌ m b ɚ",
+"names": []
+},
+"forawalk.bfirlf~7": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+0.8,
+-0.5
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɚ ɹ ɐ w ɑː k",
+"names": []
+},
+"whosaidit.toplv5~7": {
+"ends": [
+[
+"That was me.",
+[
+-1.1,
+0.5
+],
+""
+],
+[
+"Who said yes.",
+[
+0.9,
+1.5
+],
+"hangs"
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j æ s",
+"names": []
+},
+"whosaidit.toplv5+1~7": {
+"ends": [
+[
+"That was me.",
+[
+-4.8,
+-2.6
+],
+""
+],
+[
+"Who said yes.",
+[
+-1.0,
+-0.5
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"nonever.mtgzbw~7": {
+"ends": [
+[
+"No.",
+[
+-1.3,
+-1.7
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"dontlookatme.183a0ck~7": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.3,
+-1.0
+],
+""
+]
+],
+"ipa": "d ɔ n t l ʌ k æ t m i",
+"names": []
+},
+"dontlookatme.183a0ck+1~7": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.4,
+-1.7
+],
+""
+]
+],
+"ipa": "d oʊ n t l ʊ k ʌ t m i",
+"names": []
+},
+"forawalk.bfirlf+1~8": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+3.4,
+2.8
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɔːɹ ɹ ɐ w ɑː k",
+"names": []
+},
+"itsfriday.ph1u69~8": {
+"ends": [
+[
+"It's Friday.",
+[
+-11.2,
+-9.0
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ aɪ d eɪ",
+"names": []
+},
+"thatsme38.7stj2c~8": {
+"ends": [
+[
+"That's ME!",
+[
+-8.3,
+-5.5
+],
+""
+],
+[
+"oh.",
+[
+-7.1,
+-6.2
+],
+""
+]
+],
+"ipa": "æ t s m iː h oʊ",
+"names": []
+},
+"didntcall.1f7ttiw~8": {
+"ends": [
+[
+"They didn't call my number.",
+[
+-6.3,
+-6.5
+],
+""
+]
+],
+"ipa": "ð eɪ d ɪ d ə n t k ɑː l m aɪ n ʌ m b ɚ",
+"names": []
+},
+"forawalk.bfirlf~8": {
+"ends": [
+[
+"Would you like to go for a walk?",
+[
+1.9,
+0.8
+],
+""
+]
+],
+"ipa": "w ʊ dʒ uː l aɪ k t ə ɡ oʊ f ɚ ɹ ɐ w ɑː k",
+"names": []
+},
+"whosaidit.toplv5~8": {
+"ends": [
+[
+"That was me.",
+[
+-0.9,
+-0.4
+],
+""
+],
+[
+"Who said yes.",
+[
+-1.1,
+-0.5
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m i h uː s ɛ d j ɛ s",
+"names": []
+},
+"whosaidit.toplv5+1~8": {
+"ends": [
+[
+"That was me.",
+[
+-2.4,
+-3.6
+],
+""
+],
+[
+"Who said yes.",
+[
+-1.5,
+-1.2
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z m iː h uː s ɛ d j ɛ s",
+"names": []
+},
+"nonever.mtgzbw~8": {
+"ends": [
+[
+"No.",
+[
+-0.7,
+-0.3
+],
+""
+]
+],
+"ipa": "n uː",
+"names": []
+},
+"dontlookatme.183a0ck~8": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.4,
+-1.4
+],
+""
+]
+],
+"ipa": "d ɔ n t l ʌ k æ t m i",
+"names": []
+},
+"dontlookatme.183a0ck+1~8": {
+"ends": [
+[
+"Don't look at ME!",
+[
+-0.8,
+-3.0
+],
+""
+]
+],
+"ipa": "d oʊ t l ʌ k ʌ t m i",
+"names": []
+}
+}

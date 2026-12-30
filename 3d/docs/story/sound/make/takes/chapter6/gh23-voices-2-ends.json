@@ -1,0 +1,568 @@
+{
+"maybewalk.11kcwe7~1": {
+"ends": [
+[
+"Maybe.",
+[
+-0.8,
+-0.8
+],
+""
+]
+],
+"ipa": "m iː b i h",
+"names": []
+},
+"justbunim.z3y5eu~1": {
+"ends": [
+[
+"Bunim.",
+[
+-8.0,
+-2.8
+],
+""
+]
+],
+"ipa": "b uː n ə m",
+"names": []
+},
+"soaskme.5wsrdi~1": {
+"ends": [
+[
+"So ask me.",
+[
+-2.0,
+-2.1
+],
+""
+]
+],
+"ipa": "s oʊ æ s k m i",
+"names": []
+},
+"yourelate.hh4hze~1": {
+"ends": [
+[
+"You're late.",
+[
+-3.8,
+-3.7
+],
+""
+]
+],
+"ipa": "j ɔːɹ l eɪ t",
+"names": []
+},
+"almostlake.16mdgx6~1": {
+"ends": [
+[
+"Almost!",
+[
+-4.0,
+-1.2
+],
+""
+]
+],
+"ipa": "ɔː l m oʊ s t",
+"names": []
+},
+"maybewalk.11kcwe7~2": {
+"ends": [
+[
+"Maybe.",
+[
+6.1,
+2.6
+],
+"climbs"
+]
+],
+"ipa": "m eɪ b i",
+"names": []
+},
+"justbunim.z3y5eu~2": {
+"ends": [
+[
+"Bunim.",
+[
+-5.2,
+-2.8
+],
+""
+]
+],
+"ipa": "b uː n e m",
+"names": [
+"Bunim"
+]
+},
+"soaskme.5wsrdi~2": {
+"ends": [
+[
+"So ask me.",
+[
+-4.6,
+-4.8
+],
+""
+]
+],
+"ipa": "s oʊ æ s k m i",
+"names": []
+},
+"yourelate.hh4hze~2": {
+"ends": [
+[
+"You're late.",
+[
+-4.4,
+-2.8
+],
+""
+]
+],
+"ipa": "j ɔːɹ l eɪ t",
+"names": []
+},
+"almostlake.16mdgx6~2": {
+"ends": [
+[
+"Almost!",
+[
+1.1,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "oʊ l m oʊ s t",
+"names": []
+},
+"maybewalk.11kcwe7~3": {
+"ends": [
+[
+"Maybe.",
+[
+1.3,
+1.3
+],
+"hangs"
+]
+],
+"ipa": "m eɪ b i",
+"names": []
+},
+"justbunim.z3y5eu~3": {
+"ends": [
+[
+"Bunim.",
+[
+-4.6,
+-1.9
+],
+""
+]
+],
+"ipa": "b uː n ə m",
+"names": []
+},
+"soaskme.5wsrdi~3": {
+"ends": [
+[
+"So ask me.",
+[
+-2.5,
+-3.8
+],
+""
+]
+],
+"ipa": "s oʊ æ s k m i",
+"names": []
+},
+"yourelate.hh4hze~3": {
+"ends": [
+[
+"You're late.",
+[
+-2.4,
+-2.2
+],
+""
+]
+],
+"ipa": "j ɔːɹ l eɪ t",
+"names": []
+},
+"almostlake.16mdgx6~3": {
+"ends": [
+[
+"Almost!",
+[
+2.7,
+1.3
+],
+"climbs"
+]
+],
+"ipa": "ɑː l m oʊ s t",
+"names": []
+},
+"maybewalk.11kcwe7~4": {
+"ends": [
+[
+"Maybe.",
+[
+1.6,
+0.7
+],
+"climbs"
+]
+],
+"ipa": "m eɪ b i",
+"names": []
+},
+"justbunim.z3y5eu~4": {
+"ends": [
+[
+"Bunim.",
+[
+-9.2,
+-4.9
+],
+""
+]
+],
+"ipa": "b uː n e m",
+"names": [
+"Bunim"
+]
+},
+"soaskme.5wsrdi~4": {
+"ends": [
+[
+"So ask me.",
+[
+-2.1,
+-2.2
+],
+""
+]
+],
+"ipa": "s oʊ æ s k m i",
+"names": []
+},
+"yourelate.hh4hze~4": {
+"ends": [
+[
+"You're late.",
+[
+-2.3,
+-2.3
+],
+""
+]
+],
+"ipa": "j ɜː l eɪ t",
+"names": []
+},
+"almostlake.16mdgx6~4": {
+"ends": [
+[
+"Almost!",
+[
+-2.2,
+-0.3
+],
+""
+]
+],
+"ipa": "ɔː l m oʊ s t",
+"names": []
+},
+"maybewalk.11kcwe7~5": {
+"ends": [
+[
+"Maybe.",
+[
+-2.5,
+-1.7
+],
+""
+]
+],
+"ipa": "m eɪ b i",
+"names": []
+},
+"justbunim.z3y5eu~5": {
+"ends": [
+[
+"Bunim.",
+[
+1.0,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "b uː n m",
+"names": [
+"Bunim"
+]
+},
+"soaskme.5wsrdi~5": {
+"ends": [
+[
+"So ask me.",
+[
+-1.5,
+-6.9
+],
+""
+]
+],
+"ipa": "s oʊ æ s k m i",
+"names": []
+},
+"yourelate.hh4hze~5": {
+"ends": [
+[
+"You're late.",
+[
+-2.4,
+-2.0
+],
+""
+]
+],
+"ipa": "j ɔːɹ l eɪ t",
+"names": []
+},
+"almostlake.16mdgx6~5": {
+"ends": [
+[
+"Almost!",
+[
+1.3,
+1.3
+],
+"hangs"
+]
+],
+"ipa": "ɔː l m oʊ s t",
+"names": []
+},
+"maybewalk.11kcwe7~6": {
+"ends": [
+[
+"Maybe.",
+[
+2.0,
+1.7
+],
+"climbs"
+]
+],
+"ipa": "m eɪ b i",
+"names": []
+},
+"justbunim.z3y5eu~6": {
+"ends": [
+[
+"Bunim.",
+[
+-3.9,
+-1.6
+],
+""
+]
+],
+"ipa": "b uː n ə m",
+"names": []
+},
+"soaskme.5wsrdi~6": {
+"ends": [
+[
+"So ask me.",
+[
+-2.9,
+-4.7
+],
+""
+]
+],
+"ipa": "s oʊ æ s k m i",
+"names": []
+},
+"yourelate.hh4hze~6": {
+"ends": [
+[
+"You're late.",
+[
+-4.3,
+-3.8
+],
+""
+]
+],
+"ipa": "j ɔːɹ l eɪ t",
+"names": []
+},
+"almostlake.16mdgx6~6": {
+"ends": [
+[
+"Almost!",
+[
+-5.9,
+-5.6
+],
+""
+]
+],
+"ipa": "ɔː l m oʊ s t",
+"names": []
+},
+"maybewalk.11kcwe7~7": {
+"ends": [
+[
+"Maybe.",
+[
+3.6,
+1.2
+],
+"climbs"
+]
+],
+"ipa": "m eː b i",
+"names": []
+},
+"justbunim.z3y5eu~7": {
+"ends": [
+[
+"Bunim.",
+[
+-2.6,
+-2.6
+],
+""
+]
+],
+"ipa": "b uː n ɛ m",
+"names": []
+},
+"soaskme.5wsrdi~7": {
+"ends": [
+[
+"So ask me.",
+[
+-0.8,
+-3.0
+],
+""
+]
+],
+"ipa": "s oʊ æ s k m i",
+"names": []
+},
+"yourelate.hh4hze~7": {
+"ends": [
+[
+"You're late.",
+[
+-3.3,
+-3.3
+],
+""
+]
+],
+"ipa": "j ɜː l eɪ t",
+"names": []
+},
+"almostlake.16mdgx6~7": {
+"ends": [
+[
+"Almost!",
+[
+-11.2,
+-6.1
+],
+""
+]
+],
+"ipa": "ɔː l m oʊ s t",
+"names": []
+},
+"maybewalk.11kcwe7~8": {
+"ends": [
+[
+"Maybe.",
+[
+9.7,
+5.7
+],
+"climbs"
+]
+],
+"ipa": "m eɪ b i",
+"names": []
+},
+"justbunim.z3y5eu~8": {
+"ends": [
+[
+"Bunim.",
+[
+-5.5,
+-3.4
+],
+""
+]
+],
+"ipa": "b uː n ə m",
+"names": []
+},
+"soaskme.5wsrdi~8": {
+"ends": [
+[
+"So ask me.",
+[
+-3.0,
+-6.9
+],
+""
+]
+],
+"ipa": "s oʊ æ s k m i",
+"names": []
+},
+"yourelate.hh4hze~8": {
+"ends": [
+[
+"You're late.",
+[
+4.0,
+1.9
+],
+"climbs"
+]
+],
+"ipa": "j ɔːɹ l eɪ t",
+"names": []
+},
+"almostlake.16mdgx6~8": {
+"ends": [
+[
+"Almost!",
+[
+-0.4,
+0.1
+],
+""
+]
+],
+"ipa": "h oː m oʊ s t",
+"names": []
+}
+}

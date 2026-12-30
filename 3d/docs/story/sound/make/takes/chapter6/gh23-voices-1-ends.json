@@ -1,0 +1,690 @@
+{
+"didiwanttea.x928bh~1": {
+"ends": [
+[
+"It was dark.",
+[
+-2.9,
+-1.5
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+-2.6,
+-0.7
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ ɜː ɹ æ s k ɪ ŋ d ɪ d aɪ w ʌ n t t iː",
+"names": []
+},
+"didiwanttea.x928bh+1~1": {
+"ends": [
+[
+"It was dark.",
+[
+-0.9,
+-0.6
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+1.0,
+0.5
+],
+"hangs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː ɹ æ s k ɪ ŋ d ɪ d aɪ w ɔ n t t iː",
+"names": []
+},
+"didyougetit.14ey24v~1": {
+"ends": [
+[
+"…Did you get it?",
+[
+8.6,
+7.1
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː ɡ ɛ ɾ ɪ t",
+"names": []
+},
+"whohasbunim.1j87zv9~1": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-7.0,
+-9.2
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n ə m",
+"names": []
+},
+"whohasbunim.1j87zv9+1~1": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+1.5,
+1.2
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n a m",
+"names": []
+},
+"didiwanttea.x928bh~2": {
+"ends": [
+[
+"It was dark.",
+[
+-1.4,
+-1.2
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+1.7,
+3.5
+],
+"climbs"
+]
+],
+"ipa": "h ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː ɹ æ s k ɪ ŋ d ɪ d aɪ w ɔ n t t iː",
+"names": []
+},
+"didiwanttea.x928bh+1~2": {
+"ends": [
+[
+"It was dark.",
+[
+0.3,
+0.1
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+2.8,
+3.8
+],
+"climbs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɚ ɹ æ s k ɪ ŋ d ɪ d aɪ w ʌ n t t iː",
+"names": []
+},
+"didyougetit.14ey24v~2": {
+"ends": [
+[
+"…Did you get it?",
+[
+-3.5,
+-3.1
+],
+"falls"
+]
+],
+"ipa": "d ɪ dʒ uː ɡ ɛ ɾ ɪ t",
+"names": []
+},
+"whohasbunim.1j87zv9~2": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-11.3,
+-11.0
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n ə m",
+"names": []
+},
+"whohasbunim.1j87zv9+1~2": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-6.0,
+-6.2
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n ɪ m",
+"names": []
+},
+"didiwanttea.x928bh~3": {
+"ends": [
+[
+"It was dark.",
+[
+-2.3,
+-3.3
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+3.7,
+3.0
+],
+"climbs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː æ s k ɪ ŋ d ɪ d aɪ w ʌ n t t iː",
+"names": []
+},
+"didiwanttea.x928bh+1~3": {
+"ends": [
+[
+"It was dark.",
+[
+-1.4,
+0.0
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+0.5,
+2.9
+],
+"hangs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɚ ɹ æ s k ɪ ŋ d ɪ d aɪ w ɔ n t t iː",
+"names": []
+},
+"didyougetit.14ey24v~3": {
+"ends": [
+[
+"…Did you get it?",
+[
+5.7,
+4.0
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː ɡ ɛ ɾ ɪ t",
+"names": []
+},
+"whohasbunim.1j87zv9~3": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-10.7,
+-9.4
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n a m",
+"names": []
+},
+"whohasbunim.1j87zv9+1~3": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+1.6,
+1.5
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n m",
+"names": []
+},
+"didiwanttea.x928bh~4": {
+"ends": [
+[
+"It was dark.",
+[
+-2.5,
+-2.1
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+4.4,
+3.8
+],
+"climbs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɚ ɹ æ s k ɪ ŋ d ɪ d aɪ w ɔ n t t iː",
+"names": []
+},
+"didiwanttea.x928bh+1~4": {
+"ends": [
+[
+"It was dark.",
+[
+-3.0,
+-2.7
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+2.0,
+2.0
+],
+"climbs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː ɹ æ s k ɪ ŋ d ɪ d aɪ w ɔ n t t iː",
+"names": []
+},
+"didyougetit.14ey24v~4": {
+"ends": [
+[
+"…Did you get it?",
+[
+7.1,
+6.2
+],
+""
+]
+],
+"ipa": "d ɪ d uː ɡ ɛ ɾ ɪ t",
+"names": []
+},
+"whohasbunim.1j87zv9~4": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-10.0,
+-12.1
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n ʌ m",
+"names": []
+},
+"whohasbunim.1j87zv9+1~4": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-4.8,
+-10.6
+],
+""
+]
+],
+"ipa": "h uː h æ z b uː n ə m",
+"names": []
+},
+"didiwanttea.x928bh~5": {
+"ends": [
+[
+"It was dark.",
+[
+-5.1,
+-2.6
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+-10.0,
+-8.6
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː ɹ æ s k ɪ ŋ d ᵻ d aɪ w ɔ n t t iː",
+"names": []
+},
+"didiwanttea.x928bh+1~5": {
+"ends": [
+[
+"It was dark.",
+[
+-0.9,
+-1.0
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+1.2,
+1.7
+],
+"hangs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː ɹ æ s k ɪ ŋ d ɪ d aɪ w ʌ n t t iː",
+"names": []
+},
+"didyougetit.14ey24v~5": {
+"ends": [
+[
+"…Did you get it?",
+[
+9.3,
+8.4
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː ɡ ɛ ɾ ɪ t",
+"names": []
+},
+"whohasbunim.1j87zv9~5": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-1.9,
+-10.4
+],
+""
+]
+],
+"ipa": "h uː h æ z b uː n ɪ m",
+"names": []
+},
+"whohasbunim.1j87zv9+1~5": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-13.8,
+-13.4
+],
+""
+]
+],
+"ipa": "h uː h z b uː n ɪ m",
+"names": []
+},
+"didiwanttea.x928bh~6": {
+"ends": [
+[
+"It was dark.",
+[
+-0.4,
+-0.9
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+0.5,
+-0.1
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː ɹ æ s k ɪ ŋ d ɪ d aɪ w ʌ n t t iː",
+"names": []
+},
+"didiwanttea.x928bh+1~6": {
+"ends": [
+[
+"It was dark.",
+[
+-3.4,
+-2.2
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+0.4,
+2.5
+],
+"hangs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː ɹ æ s k ɪ ŋ d ɪ d aɪ w ɔ n t t iː",
+"names": []
+},
+"didyougetit.14ey24v~6": {
+"ends": [
+[
+"…Did you get it?",
+[
+7.9,
+7.9
+],
+""
+]
+],
+"ipa": "d ɪ d uː ɡ ɛ ɾ ɪ t",
+"names": []
+},
+"whohasbunim.1j87zv9~6": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-9.2,
+-8.7
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n m",
+"names": []
+},
+"whohasbunim.1j87zv9+1~6": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-11.7,
+-10.4
+],
+""
+]
+],
+"ipa": "h uː h a z b uː n a m",
+"names": []
+},
+"didiwanttea.x928bh~7": {
+"ends": [
+[
+"It was dark.",
+[
+-2.5,
+-0.2
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+-1.9,
+-0.2
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ ɚ ɹ æ s k ɪ ŋ d ɪ d aɪ w ʌ n t t iː",
+"names": []
+},
+"didiwanttea.x928bh+1~7": {
+"ends": [
+[
+"It was dark.",
+[
+-2.1,
+-1.4
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+5.0,
+5.0
+],
+"climbs"
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɜː ɹ æ s k ɪ ŋ d ɪ d aɪ w ɔ n t t iː",
+"names": []
+},
+"didyougetit.14ey24v~7": {
+"ends": [
+[
+"…Did you get it?",
+[
+9.2,
+8.6
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː ɡ ɛ ɾ ɪ t",
+"names": []
+},
+"whohasbunim.1j87zv9~7": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-18.2,
+-12.8
+],
+""
+]
+],
+"ipa": "h uː h æ z b uː n ə m",
+"names": []
+},
+"whohasbunim.1j87zv9+1~7": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-12.6,
+-12.7
+],
+""
+]
+],
+"ipa": "h uː h ɐ z b uː n ɪ m",
+"names": []
+},
+"didiwanttea.x928bh~8": {
+"ends": [
+[
+"It was dark.",
+[
+-4.6,
+-4.6
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+-2.8,
+-3.5
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɚ ɹ æ s k ɪ ŋ d ɪ d aɪ w ʌ n t t iː",
+"names": []
+},
+"didiwanttea.x928bh+1~8": {
+"ends": [
+[
+"It was dark.",
+[
+-0.6,
+-0.5
+],
+""
+],
+[
+"I thought they were asking did I want tea.",
+[
+-0.4,
+0.0
+],
+""
+]
+],
+"ipa": "h ɪ t w ʌ z d ɑːɹ k aɪ θ ɑː t ð eɪ w ɚ ɹ æ s k ɪ ŋ d ɪ d aɪ w ʌ n t t iː",
+"names": []
+},
+"didyougetit.14ey24v~8": {
+"ends": [
+[
+"…Did you get it?",
+[
+8.8,
+7.7
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː ɡ ɛ ɾ ɪ t",
+"names": []
+},
+"whohasbunim.1j87zv9~8": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-6.3,
+-8.1
+],
+""
+]
+],
+"ipa": "h uː h ɐ z b uː n ɪ m",
+"names": []
+},
+"whohasbunim.1j87zv9+1~8": {
+"ends": [
+[
+"Who has BUNIM?",
+[
+-16.2,
+-12.1
+],
+""
+]
+],
+"ipa": "h uː h æ z b uː n ə m",
+"names": []
+}
+}
