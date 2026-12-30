@@ -1,0 +1,7 @@
+// Story Mode (3d/js/features/fivemin/uptown.js), chapter 4: down the Parkway to City Hall, and what's said at the kerb. Late: Mirel on the back seat. Nobody touches anything, held upright.
+module.exports = require("./five/fourth.js")("fiveup1", { from: "uptown", to: "strings", facts: { came: "late", crossed: "quiet", cake: "four" }, lines: ["isitopen", "alwaysopen", "arentyou", "fromhere", "yougo", "askwhat", "theyknowwhat", "illbe", "gogo"],
+  play: async (t, K) => {
+    if (!await t.until(`${K.up} && ${K.up}.t > 3`, "it rolls by itself", 90000)) return false; await t.shot("1-card"); if (!await t.until(`${K.up}.stood > 1`, "it stands at the red light", 60000)) return false; await t.shot("2-red"); if (!await t.until(`${K.up}.phase === "kerb"`, "City Hall: it stops at the kerb", 60000)) return false;
+    for (const [i, l] of [["3", "isitopen"], ["4", "fromhere"], ["5", "theyknowwhat"], ["6", "illbe"]]) { if (!await t.until(K.said(l), l, 60000)) return false; await t.sleep(700); await t.shot(`${i}-${l}`); }
+    if (!await t.until(`${K.up}.did && ${K.up}.did.has("given")`, "the key changes hands", 40000)) return false; await t.shot("7-key"); t.check("it's in Mirel's hand", await K.g(`${K.up}.key.parent === ${K.up}.M.B.handL`)); if (!await t.until(`!!${K.up}.w`, "on foot", 40000)) return false; await t.sleep(900); await t.shot("8-foot"); if (!await t.until(`${K.up}.enters`, "after half a minute she goes in by herself", 80000)) return false; await t.shot("9-door");
+  } });
