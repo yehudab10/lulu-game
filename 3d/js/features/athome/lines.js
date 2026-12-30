@@ -1,6 +1,6 @@
 // features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
 import { SAY, WHO } from "../fivemin/lines.js";
-Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
+Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
 Object.assign(SAY, {
     // 1.5 it doesn't fit
     inparts: ["six", "The couch didn't fit. I'm bringing it up in parts. This is a leg."], howlongparts: ["lulu", "How long does that take?"], inapril: ["six", "I started in April."], comehere: ["kaminer", "All right. Come."],
@@ -17,5 +17,9 @@ Object.assign(SAY, {
     yoursisblue: ["dina", "Yours is blue."], whatswrong: ["ima", "What's wrong with it?"], potback: ["ima", "It's barley. I need the pot back. The pot I need."], nowmyside: ["dina", "It's MINE!"],
     // 1.12 the sign
     iliveupthere: ["lulu", "I live here! Since today!"], congrats: ["signman", "Congratulations."],
+    // 2.1 the bell
+    saytheyknow: ["kaminer", "There's people here. They say they know you."], smallsign: ["ima", "I parked in front. There's a sign, but it's a small one."], wheresmypot: ["ima", "Where's my pot?"],
+    // 2.2 who sits where
+    adraft: ["bubbe", "There's a draft here. I'm going over there."], goodhere: ["zaidy", "Here is good."], cantsee: ["adler", "I can't see anybody from here."], roomforleg: ["six", "I'll go there. There's room for the leg."], notstaying: ["kaminer", "I'm not staying. I'll sit here."], isanybody: ["robe", "Is anybody sitting there?"], sheisnteating: ["ima", "Excuse me. That one isn't eating."],
 });
 export { SAY, WHO };
