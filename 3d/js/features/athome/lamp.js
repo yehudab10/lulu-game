@@ -83,7 +83,7 @@ export class Lamp {
     dinas(dt, ld) {
         const d = this.d, b = BED.dina, hb = b.z - b.l / 2, o = d.obj, k = ease(this.up); if (!this.out) {
             const w = ld > 0.45; if (this.up < (this.upTo > this.up ? 0.30 : 0.97)) d.pose("lies", this.upTo > this.up ? 0.3 : 0.18); else d.pose(this.up < 0.9 ? "inbed" : w ? (this.n.dina > 1 && this.on === "dina" ? "hide" : "shade") : "inbed", w ? 0.22 : 0.4); d.feel(this.up < 0.5 ? (w ? "wince" : "asleep") : w ? "wince" : talk.speaking() === "dina" ? "want" : "doubt"); if (!d.face_.own.wince) d.face_.own.wince = { squint: 1, blink: 0.35, mad: 0.8, frown: 0.7, head: [0.06, 0.10, 0.05] }; d.look(w || this.up < 0.9 ? null : this.phase === "talk" ? this.head(this.L) : new V(AXIS.x, 0.8, AXIS.z));
-            o.rotation.set(-PI / 2 * (1 - k) * 0.78, 0.10 * k, 0); /* (her head on the pillow, her feet deep in the mattress: her skirt stays under the cover) */ const hip = d.world().hips.p.clone().applyQuaternion(o.quaternion), at = new V(b.x, b.y + lerp(-0.055, 0.075, k), lerp(hb + 0.30 + 0.62, hb + 0.52, k)); o.position.copy(at).sub(hip); d.update(dt, { sit: true, talk: talk.speaking() === "dina" }); return;
+            o.rotation.set(-PI / 2 * (1 - k) * 0.78, 0.10 * k, 0); /* (her head on the pillow, her feet deep in the mattress: her skirt stays under the cover) */ const hip = d.world().hips.p.clone().applyQuaternion(o.quaternion), at = new V(b.x, b.y + lerp(-0.055, 0.075, k), lerp(hb + 0.30 + 0.62, hb + 0.52, k)); o.position.copy(at).sub(hip); d.update(dt, { sit: d.cur.name !== "lies", talk: talk.speaking() === "dina" }); return;
         }
         d.update(dt, { walk: this.walk || 0, talk: talk.speaking() === "dina" });
     }
