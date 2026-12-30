@@ -291,7 +291,7 @@ Everything a string sets off is in D and begins at 0.000 with its beat: whatever
 | cue | what one hears |
 |---|---|
 | `hall.pull(n)` | the string through its brass eye, 0 to 3 thin (D F sharp A B), 4 the thick one |
-| `hall.snip` | steel along steel, and it meets; 0.12 s later the blades come apart |
+| `hall.snip` | steel scrapes along steel, 0.12 s after the call it meets, then the blades come apart. A real pair of scissors, and no room on it |
 | `hall.clock(1)` `(0)` | seven teeth up to five o'clock · down again |
 | `hall.shutter(1)` `(0)` | slat by slat up · down, and it's shut |
 | `hall.paper(true)` `(false)` | it prints, twelve teeth in two seconds, until it's told to stop |
@@ -301,6 +301,8 @@ Everything a string sets off is in D and begins at 0.000 with its beat: whatever
 | `hall.window` `hall.jerk` | across the street, small · from the other end, hard |
 | `hall.out` · `hall.lampson` | → `{ dark: 1.25 }`: eight lamps, the last one takes a moment longer · they catch again |
 | `hall.step(k)` `hall.door(open)` | a wet shoe · heavy glass |
+| `hall.lace(n)` | 4.6, his shoe: left, right, a loop, round, through |
+| `hall.bench` `.letter` `.cushion` | old wood · paper that's nearly cloth · he sits back |
 
 ## The hall of windows and the string: 4.4 and 4.5
 
@@ -324,6 +326,56 @@ It frightens because it's quiet. So the beds stop by themselves: 1.2 s after a k
 | `closet.jerk` · `closet.ding` | the tug · a bell a long way off |
 | `ride-wind` | loop: thirty miles an hour in the ears. `to("ride-wind", 0.9 * k ** 1.5, { rate: 0.8 + 0.3 * k, hz: 500 + 4000 * k })`, k = v / 13; in the air a little more |
 | `light-clunk` 1, 2 | the relay in the tin box on the pole: take 1 for red, 2 for green. Instead of `bulb-click` |
+
+## 4.3 and 4.4, recorded from the page itself
+
+Measured on what the page sends to the loudspeaker, played through once in real time (nobody has listened). The files arrive as loud as they were made, give or take three decibels. The bang: 0.53 at its highest, 8.5 s after `windows.all`, as the scene counts it; two seconds later there's hardly anything (−56 LUFS). Two things only showed there and are changed: the scissors, a dozen in a row, stood higher than the bang (0.75, now 0.56, rounder and quieter), and the windows went back and forth between the same two voices, on an exact beat (now none of the last three comes again, and each a little late).
+
+4.8 and 4.9 too, once each, nobody touching anything. The screw was no louder than the clock: now it stands about 15 dB above the room (above 1500 Hz, where it is), and the clock is quieter. Under 4.9 lay the storm of chapter 1, because the house comes with it: `ears("couch")` now stops it, and the dark house went from −25 to −45 LUFS. Two people breathing are at −37, one at −43.
+
+## The car, uptown: 4.1, 4.2, 4.7
+
+`fetchHome("up")`, `const E = ears("up")`, every frame `E.update({ t, v, near })` (`v` metres a second; `near` 1 at the car to 0 at the door of City Hall: the timer stays in the car), `E.stop()`.
+
+| cue | what one hears |
+|---|---|
+| `up.rain(k)` | how much rain there's left, 0 to 1 |
+| `up.wipers` | one stroke and back |
+| `up.key` | one key, out of one hand and into another |
+| `up.wind(i)` | one tooth of the timer; the higher `i`, the tighter |
+| `up.tick` `(false)` | it ticks · it's over |
+| `up.shake` | it has stopped, she shakes it twice (0.75 s, one call) |
+| `up.door()` `(true)` `(false)` | the car's door · somebody's front door opens, shuts |
+| `up.laugh("mirel")` `("lulu")` | 4.7: Mirel has to laugh (2.5 s), then Lulu (2 s) |
+| `up.knock` `up.towel` `up.bubbe` | knuckles on a pane, from inside · a towel · one knuckle on Bubbe's door |
+
+## Bubbe's kitchen by night: 4.8
+
+`fetchHome("nightkitchen")`, `ears("nightkitchen")`, `update({ t, hall })`. No music. The room is there by itself: the clock, the refrigerator (off once, after half a minute, and on again; after that only when Bubbe is silent), the tap, never regularly, and very little rain on the pane. At every touch of the screw all of that goes down for a second, as if one held one's breath.
+
+| cue | what one hears |
+|---|---|
+| `earring.touch` `.slip` `.wait` | two fingers and very little metal · it slipped · hardly anything |
+| `earring.give(i)` | 0 to 5: it gives, each time a little longer. 0.27 to 0.38 s, no room on it |
+| `earring.click` | the seventh: push, and 0.25 s later left; it's out at 0.41 |
+| `earring.hand` | into the palm |
+| `earring.paper` `kitchen.chair` | the list, out of a wet pocket · Lulu draws the other chair up |
+| `kitchen4.quiet(true)` `(false)` | the refrigerator stops as if by chance (still within 1 s); after 4 s the tap stops too: clock and rain · first the tap, after 2.6 s the refrigerator |
+| `kitchen4.sit` `.coat(0/1)` `.lock` | a kitchen chair · the sleeves · a hand on brass, it does not turn |
+| `kitchen4.drawer(true/false)` `.roll` `.pick(0/1)` | an old drawer, gold up to the top · one coin, 1.4 s, lies down · picked up, put back |
+| `kitchen4.chair` | next door: he's lying quite still, only the chair isn't |
+
+## The couch: 4.9
+
+`fetchHome("couch")`, `ears("couch")`, `update({ t })`. No music.
+
+| cue | what one hears |
+|---|---|
+| `couch.blanket` `.lamp` `.sit` | wool over feet · the switch by the door · down onto the floor |
+| `couch.breath(2)` `(1)` `(0)` | how many are asleep |
+| `couch.four` | the clock, four ticks, each nearer; behind the pane it's gray and wet |
+| `couch.window` | up, and the wet street is in the room |
+| `couch.squeak` | → `{ still: 8.2, secs: 9 }`: the wheel, once a turn, from round the corner, nearer and slower, and then it stands |
 
 ## Mirel's tune
 
