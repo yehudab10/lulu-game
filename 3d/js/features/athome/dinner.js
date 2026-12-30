@@ -21,7 +21,7 @@ export const need = async () => { await Promise.all([ensureModels(["lulu"]), PP.
 export const open = async (o = {}) => new Dinner(o);
 const EATERS = ["winston", "peg", "gus", "robe", "six"], sin = Math.sin, cos = Math.cos, clr = c => new THREE.Color(c);
 /** where her things lie: [x, z, how they're turned] */
-const LIE = { napkin: [-0.56, 0.98, 0.2], fork: [-0.20, 1.06, 0.30], roll: [0.18, 1.05, 0.9], spoon: [0.56, 0.98, -0.3], shoe: [0.66, 1.52, 0.45] }, WIDE = { shoe: [0.92, 1.30, 0.6] }, lie = id => (isWide() && WIDE[id]) || LIE[id];
+const LIE = { napkin: [-0.56, 0.98, 0.2], fork: [-0.20, 1.06, 0.30], roll: [0.18, 1.05, 0.9], spoon: [0.56, 0.98, -0.3], shoe: [0.66, 1.52, 0.45] }, WIDE = { shoe: [1.02, 1.06, 0.6] }, lie = id => (isWide() && WIDE[id]) || LIE[id];
 /** THE PICTURES: from in front of her, the room behind her; and from above. [x, y, z, where to: x, y, z, how wide] */
 const SHOT = { up: { her: [0, 3.75, 3.62, 0, 0.62, -0.95, 62], above: [0, 9.6, 5.4, 0, 0, -7.4, 62] }, wide: { her: [0, 2.95, 3.45, 0, 0.66, -0.45, 50], above: [0, 7.4, 6.4, 0, 0, -4.8, 52] } };
 
@@ -52,7 +52,7 @@ export class Dinner extends Scene {
         const L = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]; for (const [n, f] of L) window.addEventListener(n, f); this.unhand = () => { for (const [n, f] of L) window.removeEventListener(n, f); };
     }
     /** where one of them is on the screen → [x, y] */
-    at(id) { const q = lie(id); return this.px(q ? new V3(q[0], id === "shoe" ? 0.09 : TOP + 0.03, q[1]) : id === "lulu" ? new V3(this.L.x, this.L.y + (this.L.still === "sit" ? 1.02 : 1.25), 0) : id === "chair" ? new V3(-0.36, 0.86, -0.25) : id === "cloth" ? new V3(-0.36, 0.40, MINE[1] + 0.70) : new V3(0, 2.4, -8)); }
+    at(id) { const q = lie(id); return this.px(q ? new V3(q[0], id === "shoe" ? 0.09 : TOP + 0.03, q[1]) : id === "lulu" ? new V3(this.L.x, this.L.y + (this.L.still === "sit" ? 1.02 : 1.25), 0) : id === "chair" ? new V3(-0.40, 0.88, -0.25) : id === "cloth" ? new V3(-0.36, isWide() ? 0.62 : 0.40, MINE[1] + 0.66) : new V3(0, 2.4, -8)); }
     hit(x, y) { let best = "", bd = 1; const u = Math.min(innerWidth, innerHeight), R = { napkin: 0.085, fork: 0.085, roll: 0.085, spoon: 0.085, shoe: 0.09, lulu: 0.16, chair: 0.075, cloth: 0.17 }; for (const id in R) { const [a, b] = this.at(id), r = Math.max(24, R[id] * u), d = Math.hypot((x - a) / (id === "cloth" ? 2.2 : 1), y - b) / r; if (d < bd) { bd = d; best = id; } } return best; }
     tap(id) { this.idle = 0; this.C.tap(id); this.hears(); }
 

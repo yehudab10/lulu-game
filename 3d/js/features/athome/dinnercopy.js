@@ -52,7 +52,7 @@ export class Copy {
     // ── the hand ──
     get plays() { return this.phase === "play" || this.phase === "bait"; }
     tap(id) {
-        const P = this.phase; this.idle = 0; this.touched = true; if (P === "gent") { if (this.pt > 0.8) this.looksAt(); return; } if (P === "empty") { if (this.pt > N.empty) this.comesUp(); else this.says("bump"); return; } if (P === "down") return this.says("bump"); if (!this.plays) return; if (this.now.at === "under") return this.surfaces();
+        const P = this.phase; this.idle = 0; this.touched = true; if (P === "gent") { if (this.pt > 0.8) this.looksAt(); else this.asks = true; return; } if (P === "empty") { if (this.pt > N.empty) this.comesUp(); else this.says("bump"); return; } if (P === "down") return this.says("bump"); if (!this.plays) return; if (this.now.at === "under") return this.surfaces();
         if (THINGS.includes(id)) return this.thing(id); if (id === "cloth") return this.under(); if (id === "chair") return this.climbs(); if (this.now.does === "baton") return this.strike(); if (id === "lulu") this.nose();
     }
     climbs() { this.tried.add("chair"); this.sways = 0; this.look({ at: this.now.at === "chair" ? "sit" : "chair", does: this.does() }); }
@@ -70,7 +70,7 @@ export class Copy {
     /** …after the first time: down and straight up again is one dip that runs through the room; whoever stays down has an empty room again */
     surfaces() { this.idle = 0; if (this.t - this.dive < this.cross + 0.6) return void this.look({ at: "sit" }); this.look({ at: "sit" }, "up"); this.log[this.log.length - 1].quick = true; this.says("up", { first: false }); }
     comesUp() { this.look({ at: "stand" }, "up"); this.says("up", { first: true }); this.phase_("alone"); }
-    looksAt() { this.look({ does: "stare" }); this.phase_("stare"); }
+    looksAt() { this.asks = false; this.look({ does: "stare" }); this.phase_("stare"); }
     tick(dt) {
         const t = this.t += dt, P = this.phase, tx = this.pull ? this.pull.x : 0, ty = this.pull ? this.pull.y : 0, up = this.now.at === "chair"; this.pt += dt; if (!this.pull) this.idle += dt;
         for (const [k, v, to] of [["x", "vx", tx], ["y", "vy", ty]]) { this[v] += ((to - this[k]) * (this.pull ? 190 : 90) - this[v] * (this.pull ? 20 : 7)) * dt; this[k] += this[v] * dt; }          // (let go, she swings back and past it)
@@ -86,7 +86,7 @@ export class Copy {
             else if (P === "play" && this.idle > 5.0) this.bySelf();
         } else if (P === "down") { if (this.pt > this.cross + N.late + 0.35) this.phase_("empty"); } else if (P === "empty") { if (this.pt > N.by) this.comesUp(); }
         else if (P === "alone") { if (this.pt > N.alone) this.phase_("heads"); } else if (P === "heads") { if (this.pt > N.heads + N.late + 0.5) this.phase_("gent"); }
-        else if (P === "gent") { if (this.pt > 6.5) this.looksAt(); } else if (P === "stare") { if (this.pt > this.cross + 1.3) this.phase_("gives"); } else if (P === "gives") { if (this.pt > 5.2) { this.met = true; this.idle = 0; this.phase_("play"); this.look({ does: "dessert", at: "sit" }, "wave", 3.4); } }
+        else if (P === "gent") { if (this.pt > 6.5 || this.asks && this.pt > 0.8) this.looksAt(); } else if (P === "stare") { if (this.pt > this.cross + 1.3) this.phase_("gives"); } else if (P === "gives") { if (this.pt > 5.2) { this.met = true; this.idle = 0; this.phase_("play"); this.look({ does: "dessert", at: "sit" }, "wave", 3.4); } }
         else if (P === "yawn") { if (this.pt > 3.0 && !this.up2) { this.up2 = true; this.one = 0; this.look({ does: "", nap: 0, at: "rise" }); this.phase_("leaves"); } } else if (P === "leaves" && this.pt > 6.5 && !this.done) { this.done = true; this.says("done"); }
         const w = this.now; this.copied = w.does || (w.nose ? "nose" : w.ear ? "ear" : w.nap ? "napkin" : this.copied);
     }
