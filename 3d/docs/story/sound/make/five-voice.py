@@ -50,8 +50,6 @@ def where(l):
     if b in('4.5','4.8','4.9'): return 'room'
     if b in('5.1','5.2','5.3'): return 'street'
     if l['key'] in('mendelsit','zaidyno'): return 'bus'
-    if l['key']=='yousaidfive': return 'glass'
-    if l['key']=='iknowisaid': return 'car'
     if l['key']=='backinfivethen': return 'far below'
     if b in('5.6','5.7','5.8'): return 'lamp'
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
@@ -85,7 +83,6 @@ def treat(x,w,lu=-18.,cut=False):
     on=np.where(abs(x)>abs(x).max()*.02)[0]; x=x[max(0,on[0]-int(.02*SR)):on[-1]+int((.0 if cut else .1)*SR)].astype(float); x=bp(x,75,11000); a,b=int(.006*SR),int((.012 if cut else .07)*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b)
     if w in('car','ride'): x=echo(x,.09,3500,.13)
     elif w=='bus': x=echo(x,.2,3800,.16,.008)
-    elif w=='glass': x=echo(bp(x,120,2600),.09,2600,.13)      # she's outside, one sits in the car
     elif w=='speaker': x=np.tanh(2.2*flat(bp(x,260,4300),.35)/abs(x).max())/2.2; x=echo(peak(peak(x,900,3),2300,3),.1,3500,.25)
     elif w=='speaker far': x=echo(x,.45,2600,.9,.02); x=bp(x,260,2600); x=echo(x,.1,3000,.2)
     elif w=='phone': x=peak(flat(bp(x,320,3500,3),.35),1600,3)
@@ -117,8 +114,9 @@ def pick(dirs,L):      # the best of all takes of a line, with what's wrong coun
             h=json.load(open(d+'/heard.json')); e=json.load(open(d+'/ends.json'))
             for t,r in h.items():
                 if re.split('[~+]',t)[0]!=n or t not in e: continue
-                bad=[w for w in (E_.judge(q,g) for q,g,_ in e[t]['ends']) if w]+[b for b in N(l['text'],e[t]['ipa']) if not (b=='Bubbe' and 'bubb' in r['heard'].lower() and 'b l ʌ b i' not in e[t]['ipa'])]+(['spelled out'] if re.search(r'\b[A-Z]-[A-Z]\b',r['heard']) else []); high=max(0,abs(12*np.log2((r['hz'] or 1)/A[r['voice']]))-2); C.append((r['sc']-.25*high-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
+                bad=[w for w in (E_.judge(q,g) for q,g,_ in e[t]['ends']) if w]+[b for b in N(l['text'],e[t]['ipa']) if not (b=='Bubbe' and 'bubb' in r['heard'].lower() and 'b l ʌ b i' not in e[t]['ipa'])]+(['spelled out'] if re.search(r'\b[A-Z]-[A-Z]\b',r['heard']) else []); high=(6 if r['hz']>140 else 0) if r['voice'] in HUSH.values() else max(0,abs(12*np.log2((r['hz'] or 1)/A[r['voice']]))-2); C.append((r['sc']-.25*high-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
         if k in LINE and 'pick' in LINE[k]: C=[c for c in C if c[1].endswith(LINE[k]['pick']+'.wav')] or C
+        if hushed(l): C=[c for c in C if '+w' in c[1]] or C
         if not C: continue
         C.sort(key=lambda c:-c[0]); s,f,r,bad,e=C[0]; shutil.copy(f,f'{D}/{n}.wav'); H_[n]={**r,'from':f}; print(f"{k:12} {s:5.2f} of {len(C)} | {r['hz']} Hz like {r['like']} ok {r['ok']} {' '.join(bad).upper():8} | {l['text']} → {r['heard']}")
     json.dump(H_,open(D+'/heard.json','w'),ensure_ascii=False,indent=0)
@@ -127,7 +125,7 @@ def pack(L):
     for l in L:
         k=l['key']; o=LINE.get(k,{}); f=f"{H}/takes-five/shouts/{o['file']}" if 'file' in o else f"{D}/{k}.{l['mark']}.wav"
         if not os.path.exists(f): print('no take for',k); continue
-        x,sr=sf.read(f); assert sr==SR; w=where(l); y=treat(x,w,o.get('lu',-18.),l['text'].endswith('—')); t=f'{D}/_.wav'; sf.write(t,y,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',t,'-ac','1','-ar',str(SR),'-c:a','libmp3lame','-b:a','48k','-map_metadata','-1',f'{OUT}/{k}.mp3'],check=True)
+        x,sr=sf.read(f); assert sr==SR; w=where(l); y=treat(x,w,o.get('lu',-20. if hushed(l) else -18.),l['text'].endswith('—')); t=f'{D}/_.wav'; sf.write(t,y,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',t,'-ac','1','-ar',str(SR),'-c:a','libmp3lame','-b:a','48k','-map_metadata','-1',f'{OUT}/{k}.mp3'],check=True)
         h=heard.get(f"{k}.{l['mark']}",{}); R[k]=dict(mark=l['mark'],secs=round(len(y)/SR,2),said=said(l),where=w,seed=h.get('s'))
     now={l['key'] for l in lines('')}
     for k in [k for k in R if k not in now]: del R[k]; os.path.exists(f'{OUT}/{k}.mp3') and os.remove(f'{OUT}/{k}.mp3'); print('no such line any more:',k)

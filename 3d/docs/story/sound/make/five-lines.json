@@ -738,6 +738,94 @@
     "So come in, you're letting the wet in.",
     "So come in. You're letting the wet in."
    ]
+  },
+  "goesround": {
+   "try": [
+    "Look at that. The light goes around, so they go around."
+   ]
+  },
+  "thenstopit": {
+   "try": [
+    "Then stop it!",
+    "Then STOP it!!"
+   ]
+  },
+  "howdoiget": {
+   "try": [
+    "How do I get them to come after me?"
+   ]
+  },
+  "themagain": {
+   "try": [
+    "Not me. Them.",
+    "Not me. THEM."
+   ]
+  },
+  "mgood6": {
+   "try": [
+    "Good.",
+    "Good. That's good."
+   ]
+  },
+  "illbesix": {
+   "try": [
+    "And I'll be\u2014",
+    "And I'll be..."
+   ]
+  },
+  "fiveminutes6": {
+   "try": [
+    "Five minutes.",
+    "How long? Five minutes."
+   ]
+  },
+  "okfive": {
+   "try": [
+    "Five minutes.",
+    "Okay. Five minutes."
+   ]
+  },
+  "sayhello6": {
+   "try": [
+    "Say hello.",
+    "Say hello!"
+   ]
+  },
+  "justyou": {
+   "try": [
+    "Just you.",
+    "Just... you."
+   ]
+  },
+  "justme": {
+   "try": [
+    "Just me.",
+    "Just... me."
+   ]
+  },
+  "somebodywent": {
+   "try": [
+    "Thank God! Somebody went!",
+    "Thank God! Somebody WENT!!"
+   ]
+  },
+  "iknowasked": {
+   "try": [
+    "I know.",
+    "I know. I know."
+   ]
+  },
+  "tillwind": {
+   "try": [
+    "But then nobody gets out there till the wind turns.",
+    "But then... nobody gets out there till the wind turns."
+   ]
+  },
+  "gooddriver6": {
+   "try": [
+    "You're a good driver, Lululeh.",
+    "You're a good driver, Lulu-leh."
+   ]
   }
  }
 }

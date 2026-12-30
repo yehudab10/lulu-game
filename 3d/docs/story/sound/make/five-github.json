@@ -1,103 +1,287 @@
 {
-"machines": 1,
+"machines": 2,
 "seeds": 10,
 "batch": 4,
 "jobs": [
 {
-"name": "mendelsit.1oekrz8",
+"name": "goesround.scekrl",
+"voice": "m5a",
+"text": "Look at that. The light goes around, so they go around.",
+"line": "Look at that. The light goes around, so they go around.",
+"who": "mirel",
+"said": "Look at that. The light goes around, so they go around."
+},
+{
+"name": "thenstopit.lffu5i",
+"voice": "l5b",
+"text": "Then STOP it!",
+"line": "Then STOP it!",
+"who": "lulu",
+"said": "Then stop it!"
+},
+{
+"name": "thenstopit.lffu5i+1",
+"voice": "l5b",
+"text": "Then STOP it!",
+"line": "Then STOP it!",
+"who": "lulu",
+"said": "Then STOP it!!"
+},
+{
+"name": "holdittoo.ws7r1t",
+"voice": "m5a",
+"text": "I'll stop it. Then I have to stay and hold it.",
+"line": "I'll stop it. Then I have to stay and hold it.",
+"who": "mirel",
+"said": "I'll stop it. Then I have to stay and hold it."
+},
+{
+"name": "howdoiget.149tuxr",
+"voice": "l5b",
+"text": "How do I get them to come after me?",
+"line": "How do I get them to come after me?",
+"who": "lulu",
+"said": "How do I get them to come after me?"
+},
+{
+"name": "sayhello6.1qmu1he",
+"voice": "m5a",
+"text": "Say hello.",
+"line": "Say hello.",
+"who": "mirel",
+"said": "Say hello."
+},
+{
+"name": "sayhello6.1qmu1he+1",
+"voice": "m5a",
+"text": "Say hello.",
+"line": "Say hello.",
+"who": "mirel",
+"said": "Say hello!"
+},
+{
+"name": "whatpromised.6lhqaf",
+"voice": "m5a",
+"text": "What did you promise me?",
+"line": "What did you promise me?",
+"who": "mirel",
+"said": "What did you promise me?"
+},
+{
+"name": "themagain.nbzsra",
+"voice": "l5b",
+"text": "Not me. Them.",
+"line": "Not me. Them.",
+"who": "lulu",
+"said": "Not me. Them."
+},
+{
+"name": "themagain.nbzsra+1",
+"voice": "l5b",
+"text": "Not me. Them.",
+"line": "Not me. Them.",
+"who": "lulu",
+"said": "Not me. THEM."
+},
+{
+"name": "mgood6.1hlgrfm",
+"voice": "m5a",
+"text": "Good.",
+"line": "Good.",
+"who": "mirel",
+"said": "Good."
+},
+{
+"name": "mgood6.1hlgrfm+1",
+"voice": "m5a",
+"text": "Good.",
+"line": "Good.",
+"who": "mirel",
+"said": "Good. That's good."
+},
+{
+"name": "illbesix.m0ostz",
+"voice": "l5b",
+"text": "And I'll be",
+"line": "And I'll be…",
+"who": "lulu",
+"said": "And I'll be—"
+},
+{
+"name": "illbesix.m0ostz+1",
+"voice": "l5b",
+"text": "And I'll be",
+"line": "And I'll be…",
+"who": "lulu",
+"said": "And I'll be..."
+},
+{
+"name": "fiveminutes6.1m9a13y",
+"voice": "m5a",
+"text": "Five minutes.",
+"line": "Five minutes.",
+"who": "mirel",
+"said": "Five minutes."
+},
+{
+"name": "fiveminutes6.1m9a13y+1",
+"voice": "m5a",
+"text": "Five minutes.",
+"line": "Five minutes.",
+"who": "mirel",
+"said": "How long? Five minutes."
+},
+{
+"name": "okfive.1m9a13y",
+"voice": "l5b",
+"text": "Five minutes.",
+"line": "Five minutes.",
+"who": "lulu",
+"said": "Five minutes."
+},
+{
+"name": "okfive.1m9a13y+1",
+"voice": "l5b",
+"text": "Five minutes.",
+"line": "Five minutes.",
+"who": "lulu",
+"said": "Okay. Five minutes."
+},
+{
+"name": "undersoon.15a17z4",
+"voice": "k5",
+"text": "Two, three minutes and you can't drive that, sweetheart.",
+"line": "Two, three minutes and you can't drive that, sweetheart.",
+"who": "malka",
+"said": "Two, three minutes and you can't drive that, sweetheart."
+},
+{
+"name": "towerstood.15dktrj",
+"voice": "k5",
+"text": "The tower's fine. It stood the last time.",
+"line": "The tower's fine. It stood the last time.",
+"who": "malka",
+"said": "The tower's fine. It stood the last time."
+},
+{
+"name": "tillwind.1k1wfp3",
+"voice": "k5",
+"text": "But then nobody gets out there till the wind turns.",
+"line": "But then nobody gets out there till the wind turns.",
+"who": "malka",
+"said": "But then nobody gets out there till the wind turns."
+},
+{
+"name": "tillwind.1k1wfp3+1",
+"voice": "k5",
+"text": "But then nobody gets out there till the wind turns.",
+"line": "But then nobody gets out there till the wind turns.",
+"who": "malka",
+"said": "But then... nobody gets out there till the wind turns."
+},
+{
+"name": "gooddriver6.19v7i4r",
 "voice": "b5c",
-"text": "Mendel. Sit down.",
-"line": "Mendel. Sit down.",
+"text": "You're a good driver, Lululeh.",
+"line": "You're a good driver, Lululeh.",
 "who": "bubbe",
-"said": "Mendel. Sit down."
+"said": "You're a good driver, Lululeh."
 },
 {
-"name": "mendelsit.1oekrz8+1",
+"name": "gooddriver6.19v7i4r+1",
 "voice": "b5c",
-"text": "Mendel. Sit down.",
-"line": "Mendel. Sit down.",
+"text": "You're a good driver, Lululeh.",
+"line": "You're a good driver, Lululeh.",
 "who": "bubbe",
-"said": "Mendel... sit down."
+"said": "You're a good driver, Lulu-leh."
 },
 {
-"name": "zaidyno.mtgzbw",
-"voice": "z5",
-"text": "No.",
-"line": "No.",
-"who": "zaidy",
-"said": "No."
-},
-{
-"name": "zaidyno.mtgzbw+1",
-"voice": "z5",
-"text": "No.",
-"line": "No.",
-"who": "zaidy",
-"said": "Sit down? No."
-},
-{
-"name": "zaidyno.mtgzbw+2",
-"voice": "z5",
-"text": "No.",
-"line": "No.",
-"who": "zaidy",
-"said": "No. I'm not sitting down."
-},
-{
-"name": "itsmendel6.7a1a8r",
-"voice": "z5",
-"text": "Mirel. It's Mendel. I said five minutes.",
-"line": "Mirel. It's Mendel. I said five minutes.",
-"who": "zaidy",
-"said": "Mearil. It's Mendel. I said five minutes."
-},
-{
-"name": "itsmendel6.7a1a8r+1",
-"voice": "z5",
-"text": "Mirel. It's Mendel. I said five minutes.",
-"line": "Mirel. It's Mendel. I said five minutes.",
-"who": "zaidy",
-"said": "Mearil... It's Mendel... I said five minutes."
-},
-{
-"name": "lettingwetin.vse70w",
+"name": "justyou.152lw4u",
 "voice": "m5a",
-"text": "So come in, you're letting the wet in.",
-"line": "…So come in, you're letting the wet in.",
+"text": "Just you.",
+"line": "Just you.",
 "who": "mirel",
-"said": "So come in, you're letting the wet in."
+"said": "Just you."
 },
 {
-"name": "lettingwetin.vse70w+1",
+"name": "justyou.152lw4u+1",
 "voice": "m5a",
-"text": "So come in, you're letting the wet in.",
-"line": "…So come in, you're letting the wet in.",
+"text": "Just you.",
+"line": "Just you.",
 "who": "mirel",
-"said": "So come in. You're letting the wet in."
+"said": "Just... you."
 },
 {
-"name": "yousaidfive.1e7g52k",
+"name": "justme.6g6m8z",
+"voice": "l5b",
+"text": "Just me.",
+"line": "Just me.",
+"who": "lulu",
+"said": "Just me."
+},
+{
+"name": "justme.6g6m8z+1",
+"voice": "l5b",
+"text": "Just me.",
+"line": "Just me.",
+"who": "lulu",
+"said": "Just... me."
+},
+{
+"name": "askednotto.mgzo1z",
 "voice": "m5a",
-"text": "You said five minutes.",
-"line": "You said five minutes.",
+"text": "I asked you not to.",
+"line": "I asked you not to.",
 "who": "mirel",
-"said": "You said five minutes."
+"said": "I asked you not to."
 },
 {
-"name": "yousaidfive.1e7g52k+1",
-"voice": "m5a",
-"text": "You said five minutes.",
-"line": "You said five minutes.",
-"who": "mirel",
-"said": "You said... five minutes."
-},
-{
-"name": "iknowisaid.ndf4zf",
+"name": "iknowasked.ndf4zf",
 "voice": "l5b",
 "text": "I know.",
 "line": "I know.",
 "who": "lulu",
 "said": "I know."
+},
+{
+"name": "iknowasked.ndf4zf+1",
+"voice": "l5b",
+"text": "I know.",
+"line": "I know.",
+"who": "lulu",
+"said": "I know. I know."
+},
+{
+"name": "thestove.10gnecm",
+"voice": "m5a",
+"text": "Wait. The stove.",
+"line": "Wait. The stove.",
+"who": "mirel",
+"said": "Wait. The stove."
+},
+{
+"name": "somebodywent.5rgzt1",
+"voice": "b5c",
+"text": "Thank God! Somebody WENT!",
+"line": "Thank God! Somebody WENT!",
+"who": "bubbe",
+"said": "Thank God! Somebody went!"
+},
+{
+"name": "somebodywent.5rgzt1+1",
+"voice": "b5c",
+"text": "Thank God! Somebody WENT!",
+"line": "Thank God! Somebody WENT!",
+"who": "bubbe",
+"said": "Thank God! Somebody WENT!!"
+},
+{
+"name": "everybodydry.1unoa89",
+"voice": "m5a",
+"text": "Good evening. Is everybody dry?",
+"line": "Good evening. Is everybody dry?",
+"who": "mirel",
+"said": "Good evening. Is everybody dry?"
 }
 ],
 "castmachines": 0,
