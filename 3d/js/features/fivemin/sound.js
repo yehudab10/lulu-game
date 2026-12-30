@@ -29,7 +29,7 @@ export const NEEDS = {
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
-    write: ["coin", "sea-storm", "kick"],      // (write.js)
+    write: ["coin", "sea-storm", "kick", "pulley", "brake-soft", "foil", "handbag", "step-lulu"],      // (write.js)
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
 };

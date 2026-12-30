@@ -480,6 +480,22 @@ export const SAY = {
     sitfront: ["lulu", "You can sit in front."],
     finehere: ["mirel", "I'm fine here, thank you."],
     cityhallplease: ["mirel", "City Hall, please. Somebody should go in there."],
+    // 5.5 what you wrote
+    alwaysacurve: ["lulu", "There's usually a curve out here."],
+    wasrows: ["mirel", "It was rows. Years and years, rows."],
+    envelopes: ["mirel", "They left envelopes by my door. With money in them."],
+    whodid: ["lulu", "Who did?"],
+    nobodyknocked: ["mirel", "Nobody knocked. So I threw it on the road."],
+    turnedaround: ["mirel", "Then one day somebody turns around for it. A pink car."],
+    allbyherself: ["mirel", "She's laughing. All by herself."],
+    thatwasme5: ["lulu", "That was ME?"],
+    likedacurve: ["mirel", "You liked a curve. So I made curves."],
+    nowitruns: ["mirel", "There. Now it runs."],
+    whateveryoulike: ["mirel", "Go on. Whatever you like."],
+    isthatit: ["mirel", "Is that it?"],
+    thoseareyours: ["mirel", "Those are yours."],
+    iknowtheyare: ["lulu", "I know."],
+    thatsthat: ["mirel", "All right. That's that."],
 };
 /** What she can answer (choice.js). */
 export const ANSWER = { with: "Come with me.", back: "Back in five minutes.", noodle: "Noodle.", potato: "Potato.", forgot: "I forgot.", onway: "I was on my way.", sorry: "I'm sorry.", coat: "Put the coat round her." };
