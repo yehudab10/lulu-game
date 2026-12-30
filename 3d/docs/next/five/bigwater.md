@@ -1,6 +1,6 @@
 # Chapter 6: BIG WATER
 
-*Spoilers, the last ones. The page to build from, 2026-12-29. For chapter 6 the wording here counts, also where `story.md`, `setpieces.md` 9 or `chapters5and6.md` has an older one; the door is the same here and in `people.md` 4c. Not to be built before the owner has played 1 to 3. Times are targets, nobody has played it.*
+*Spoilers, the last ones. The page to build from, 2026-12-29. For chapter 6 the wording here counts, also where `story.md`, `setpieces.md` 9 or `chapters5and6.md` has an older one; the door is the same here and in `people.md` 4c. Released for building 2026-12-30 (the owner: "keep pushing to the site until we're done with season 2"), after the chapter before it stands. Times are targets, nobody has played it.*
 
 **In short:** A hundred cars go round in the dark because a light goes round. Mirel holds it still, Lulu says hello, and the circle opens into a line. Then a bus stands at the water with everybody in it who once didn't go, and they all look at Lulu. After that a string breaks its habit, a door opens at four in the morning, and somebody comes in for soup.
 

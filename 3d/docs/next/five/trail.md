@@ -1,6 +1,6 @@
 # Chapter 5: THE TRAIL
 
-*Spoilers. The page to build from, 2026-12-29. For chapter 5 the wording here counts, also where `story.md`, `setpieces.md` 7 and 8 or `people.md` has an older one. Not to be built before the owner has played 1 to 3. Times are targets, nobody has played it. Distances are read off the plans (`midwood.js`, `world.js`), not walked.*
+*Spoilers. The page to build from, 2026-12-29. For chapter 5 the wording here counts, also where `story.md`, `setpieces.md` 7 and 8 or `people.md` has an older one. Released for building 2026-12-30 (the owner: "keep pushing to the site until we're done with season 2"), after the chapter before it stands. Times are targets, nobody has played it. Distances are read off the plans (`midwood.js`, `world.js`), not walked.*
 
 **In short:** Four in the morning. The coins on the road have been Mirel all along. Lulu pushes her cart, rides it down to the sea, and writes something across the empty highway in gold. Then she stands at the lamp in 1962 and finds out how long one can believe in five minutes.
 
