@@ -107,6 +107,6 @@ function view(dt) {
 }
 function sounds(dt) {
     const { M, me, S } = N, e = N.ears, v = cl(me.v / 12), still = N.still || 0, q = 1 - still, wet = (me.y < 0.02 ? 1 : 0) * (1 - 0.88 * still); /* (still: the noise has gone away. Rain on her car is all there is, and a little of the water she drives through) */ M.tick(); const inCar = /car/.test((N.D.SHOT[N.shot] || {}).rel || ""); M.to("rain-roof", (inCar ? 0.40 : 0.10) * N.rain * q + 0.12 * still, { tc: 0.35 }); M.to("rain-ground", (inCar ? 0.20 : 0.34 * (N.soft || 1)) * N.rain * q, { tc: 0.35, wide: 1 }); M.to("tires-wet", v * 0.5 * wet, { tc: 0.3 }); M.to("water-run", cl(me.v / 10) * 0.30 * wet, { tc: 0.4 }); M.to("wipers", inCar ? 0.26 * N.rain * q : 0, { tc: 0.4 }); M.to("engines", N.lone ? 0 : (0.27 + 0.09 * v) * e * q, { tc: still ? 0.4 : 0.9 }); M.to("sea-storm", 0.07 * q, { tc: still ? 0.4 : 1.2, wide: 1, hz: 900 }); M.to("wind-low", 0.07 * N.rain * q, { tc: still ? 0.4 : 1.2, wide: 1 });
-    A.updateEngine(me.v * lerp(0.4, 1, e), 0.15, 0, 0, false, e > 0.02 && still < 0.6); if (N.D.sounds) N.D.sounds(N, dt);
+    A.updateEngine(me.v * lerp(0.4, 1, e), 0.15, 0, 0, false, e > 0.02 && still < 0.6 && !(N.soft < 1)); /* (one turns the engine off to hear what somebody calls over the water) */ if (N.D.sounds) N.D.sounds(N, dt);
 }
 export { fade, rumble, FOLK, X, soft };
