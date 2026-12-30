@@ -552,5 +552,7 @@ export function couch() {
 
 // ───────────────────────── chapter 6 · 6.3, the ring of cars ─────────────────────────
 // (made by docs/next/five/sound/water.py; a list of its own, on top of the scene's NEEDS.water)
-Object.assign(LOOPS, { engines: 9, "engines-far": 11 }); Object.assign(TAKES, { "near-horn": 10, pip: 5, "cart-wet": 3 });
-NEEDS.ringcars = ["near-horn", "pip", "engines", "engines-far", "lens-stops", "lens-short", "tray-slides", "tray-lands", "cart-wet"]; FAR.add("engines-far"); for (const n of files(["pip"])) FAR.add(n);
+Object.assign(LOOPS, { engines: 9, "engines-far": 11, "lens-turns": 5 }); Object.assign(TAKES, { "near-horn": 10, pip: 5, "cart-wet": 3 });
+NEEDS.ringcars = ["near-horn", "pip", "engines", "engines-far", "lens-turns", "tray-slides", "tray-lands", "cart-wet"]; FAR.add("engines-far"); for (const n of files(["pip"])) FAR.add(n);
+/** The big light over there, turning. v: 1 as fast as ever, 0 it stands · off: how far it points past her (rad). It goes by, and by again; and then it doesn't any more: that's all there is to hear of its stopping. */
+export const lens = (M, v, { vol = 1, off = 3.14 } = {}) => { v = clamp(v); const by = Math.exp(-((off / 0.55) ** 2)); M.to("lens-turns", vol * v ** 1.2 * (0.14 + 0.86 * by), { rate: 0.55 + 0.45 * v, hz: 300 + (500 + 1700 * by) * v, tc: 0.12 }); };
