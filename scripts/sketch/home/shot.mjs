@@ -1,4 +1,4 @@
-// A sketch bench for season 2: NODE_PATH=/opt/node-tools/node_modules scripts/testslot.sh node scripts/sketch/home/shot.mjs scripts/sketch/home/<table-upright|table-wide|table-under|eye-wide|eye-upright|eye-follows|platz|platzposes|platzride|car|faces>.mjs out.jpg
+// A sketch bench for season 2: NODE_PATH=/opt/node-tools/node_modules scripts/testslot.sh node scripts/sketch/home/shot.mjs scripts/sketch/home/<table-upright|table-wide|table-weak|eye-wide|eye-upright|eye-follows|platz|platzposes|platzride|car|faces>.mjs out.jpg
 // Stays off main. Nothing in the game loads it.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; const { chromium } = createRequire("/opt/node-tools/node_modules/")("playwright");
 const B = path.dirname(new URL(import.meta.url).pathname), ROOT = path.join(B, "../../.."), T = { ".js": "text/javascript", ".html": "text/html", ".glb": "model/gltf-binary", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webp": "image/webp" };

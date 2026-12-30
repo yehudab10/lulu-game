@@ -16,6 +16,7 @@ def build():
     for q in (-.04, .06, .16, .25): V, T = ball(c(y(q), .25, .010), (.011, .011, .006), 7, 3); b.add(V, T, "#5b3a1e", tw, "all", .3, kind=GLOSS)
     # the burn hole: brown round the edge, the shirt behind it
     for r, col, o in ((.027, "#8a5a1c", .0030), (.020, "#3a2110", .0045), (.0125, "#b9c4cc", .0060)): disc(b, c, y(.300), .62, r, col, tw, o, wob=.14, n=11)
+    for q, a, r in ((.135, -.62, .024), (.085, -.70, .013), (.205, -.50, .009)): disc(b, c, y(q), a, r, "#fbfaf4", tw, .0060, wob=.22, n=11, kind=GLOSS)          # (glue, from the last tree)
     for g in (1, -1): pocket(b, c, y(.02), g * .75, .20, .080, MUST, tw, .006, False, kind=WOOL)
     men.pants(b, J, "#4c5358", CLOTH, "all", 1.04, [(J["hips"][1] - .05, .176, .176, .168, 0, 0), (J["hips"][1] - .015, .194, .192, .184, 0, 0), (J["hips"][1] + .06, .190, .198, .172, .002, 0)]); slippers(b, J, "#4a6b8a", L=.130, W=.054, H=.064, heel=True, kind=FLUFF); hands(b, J, SKIN, None, fat=1.10)
     return J, f.done(), b.done(), lambda p: {"all"}, extras(J, HC, [.067, .012, .0345, .0375, MY], {})
