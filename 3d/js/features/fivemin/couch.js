@@ -74,7 +74,7 @@ function paper(set, lines) {
 function coins(set) { const g = new THREE.CylinderGeometry(0.058, 0.058, 0.010, 26), I = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#ffc63f", emissive: "#a86a08", emissiveIntensity: 0.75, metalness: 0.45, roughness: 0.28 }), 8), m = new THREE.Matrix4(), q = new THREE.Quaternion(); for (let i = 0; i < 8; i++) I.setMatrixAt(i, m.compose(new V(C.row[0] + i * C.row[2], -H.step + 0.014, C.row[1] + 0.05 * Math.sin(i * 2.3)), q.setFromEuler(new THREE.Euler(0, i, 0)), new V(1, 1, 1))); set.own(g, I.material, I); I.frustumCulled = false; I.castShadow = false; return I; }
 
 export function enter() {
-    HUD.prompt(""); const S = makeHome({ chair: [TX + 0.86, TZ + 0.1, -PI / 2], bare: true, next: C.door }), set = S.set, L = F.lulu(), I = F.ima(set), M = F.mirel(set); I.pose("asleepR", 0); set.scene.add(L.obj, I.obj, M.obj);
+    HUD.prompt(""); const S = makeHome({ chair: [TX + 0.86, TZ + 0.1, -PI / 2], bare: true, next: C.door }), set = S.set, L = F.lulu(), I = F.ima(set), M = F.mirel(set); I.pose("asleepR", 0); set.scene.add(L.obj, I.obj, M.obj); set.scene.userData.bloom = { thr: 1.25, knee: 0.4, k: 0.26 };
     for (const o of [S.up, S.frame, S.shoes, S.out, S.car]) o.visible = false; S.inside = true; S.next = 1e9; S.U.uIn.value = 999; { const h = S.out.getObjectByName("myhouse"); if (h) h.visible = false; }
     const room = parlor(set), cover = blanket(set), row = coins(set); row.visible = false; set.scene.add(row);
     // three bowls, washed, upside down on a towel
