@@ -57,7 +57,7 @@ const FINGER = [["pointerdown", e => { if (!N || !free(e)) return; N.tap = true;
 
 /** A rag with a hand on it, flat on the glass. */
 function rag(who, S) {
-    const g = new THREE.Group(), t = new THREE.Group(), h = HANDS.hand(who, S.set, { flat: true }).on(0); h.position.set(0, -0.012, 0); t.add(h); t.rotation.x = PI / 2; t.position.z = 0.045; g.add(t);
+    const g = new THREE.Group(), t = new THREE.Group(), h = HANDS.hand(who, S.set, { flat: true }).on(0); h.position.set(0, -0.012, 0); t.add(h); t.rotation.order = "ZXY"; t.rotation.x = PI / 2; t.position.z = 0.045; g.add(t);
     const w = 0.27, q = new THREE.PlaneGeometry(w, w * 0.86, 22, 18), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / w * 2, y = p.getY(i) / w * 2.3, r = Math.hypot(x, y), wob = 1 + 0.07 * Math.sin(Math.atan2(y, x) * 5 + (who === "lulu" ? 0 : 2)); p.setXYZ(i, p.getX(i) * wob, p.getY(i) * wob, 0.010 + 0.016 * Math.max(0, 1 - r) + 0.007 * Math.sin(x * 7 + y * 3) * r + 0.006 * Math.sin(y * 9 - x * 4) * r); } q.computeVertexNormals();
     const c = document.createElement("canvas"); c.width = c.height = 128; { const k = c.getContext("2d"); k.fillStyle = who === "lulu" ? "#e9e4d6" : "#dfe6e4"; k.fillRect(0, 0, 128, 128); k.fillStyle = who === "lulu" ? "rgba(196,66,56,.75)" : "rgba(58,104,158,.75)"; for (const v of [12, 20, 104, 112]) { k.fillRect(0, v, 128, 4); k.fillRect(v, 0, 4, 128); } } const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const cloth = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ map: tx, roughness: 0.95, side: THREE.DoubleSide })); S.set.own(q, cloth.material); if (S.set.own) S.set.own(tx); g.add(cloth);
     g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = o.receiveShadow = false; }); S.room.add(g); return { g, t, cloth, x: 0, y: 0, a: 0, k: 0 };
@@ -92,7 +92,7 @@ function wiping(dt, use) {
 }
 /** Both rags lie on the glass before the lens (and go down out of the picture when there's nothing to wipe). */
 function lay() {
-    const n = N, a = n.G.yaw; for (const who of ["lulu", "mirel"]) { const r = n.rags[who], p = n.pose[who], q = p[0] / 2.4 + a, R = 2.375; r.g.visible = n.inside && r.k > 0.03; const y = SALT.yc + p[1] - (1 - r.k) * 0.9; r.g.position.set(Math.sin(q) * R, y, -Math.cos(q) * R); r.g.rotation.set(0, -q, 0); r.t.rotation.z = r.a + (who === "lulu" ? 0.12 : -0.12) + cl(p[0] * 1.9, -0.8, 0.8); r.cloth.rotation.z = -r.a * 0.8 + n.t * 0; }
+    const n = N, a = n.G.yaw; for (const who of ["lulu", "mirel"]) { const r = n.rags[who], p = n.pose[who], q = p[0] / 2.36 + a, R = 2.335; r.g.visible = n.inside && r.k > 0.03; const y = SALT.yc + p[1] - (1 - r.k) * 0.9; r.g.position.set(Math.sin(q) * R, y, -Math.cos(q) * R); r.g.rotation.set(0, -q, 0); r.t.rotation.z = r.a * 0.6 + (who === "lulu" ? -0.10 + cl(p[0] * 1.5, -0.7, 0) : 0.10 + cl(p[0] * 1.5, 0, 0.7)); r.cloth.rotation.z = -r.a * 0.8 + n.t * 0; }
 }
 
 // ── the lens ──

@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { gfx } from "../../core/quality.js";
 import { END, NOISE } from "./storm.js";
-const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), R = 2.40, EDGE = PI / 8;
+const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), R = 2.36, EDGE = PI / 8;
 /** yc: the middle · eye: how far from the lamp's middle the lens stands · fov: upright, sideways · size: the part of the pane that remembers (m) · n: in so many little squares */
 export const SALT = { yc: 2.12, eye: 1.0, fov: [48, 41], size: [2.0, 1.7], n: 128 };
 export function saltpane(S) {
@@ -25,7 +25,7 @@ vec3 white(vec4 s){vec3 a=mix(vec3(.30,.34,.40),vec3(.60,.63,.68),s.y),b=mix(vec
         const inn = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, defines: { OCT: low ? 2 : 4 }, vertexShader: V, fragmentShader: `${HEAD}uniform sampler2D uView;uniform float uHas;
 void main(){vec4 s=salt();vec2 uv=vP/uHalf*.5+.5;vec3 w=white(s);vec3 veil=textureLod(uView,uv,${low ? "4." : "5."}).rgb;w=mix(w,w*.62+veil*.42,uHas*.7);
 // (wet for a moment after the rag: it swims, then it dries clear)
-vec2 sw=(vec2(vn(vP*38.),vn(vP*31.+9.))-.5)*.018*s.w;vec3 v=textureLod(uView,uv+sw,s.w*1.6).rgb;v=v*(1.-.05*s.w)+vec3(.020,.022,.024)+vec3(.05,.046,.042)*smoothstep(.18,.0,abs(vP.x*.8+vP.y-.35))*uDay;gl_FragColor=vec4(mix(w,v,s.x*uHas),1.);${END}}` }));
+vec2 sw=(vec2(vn(vP*38.),vn(vP*31.+9.))-.5)*0.010*s.w;vec3 v=textureLod(uView,uv+sw,s.w*1.6).rgb;v=v*(1.-.05*s.w)+vec3(.020,.022,.024)+vec3(.05,.046,.042)*smoothstep(.18,.0,abs(vP.x*.8+vP.y-.35))*uDay;gl_FragColor=vec4(mix(w,v,s.x*uHas),1.);${END}}` }));
         const out = i ? null : new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, transparent: true, depthWrite: false, defines: { OCT: low ? 2 : 4 }, vertexShader: V, fragmentShader: `${HEAD}void main(){vec4 s=salt();gl_FragColor=vec4(white(s),(1.-s.x)*clamp(.66+s.y*.4,0.,.98)+.035);${END}}` }));
         const g = new THREE.Group(); g.position.y = SALT.yc; for (const m of [inn, out]) if (m) { m.frustumCulled = false; S.set.own(m.geometry, m.material); g.add(m); } if (out) { out.visible = false; out.renderOrder = 8; } group.add(g); return { g, inn, out };
     };
