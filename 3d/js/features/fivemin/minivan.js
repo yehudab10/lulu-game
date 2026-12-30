@@ -113,15 +113,15 @@ function car(S) {
 // [from, to, fov] in the car's own metres; t: the phone upright, w: sideways; on: so much it also looks where the gold goes on (0 … 1)
 const SHOTS = {
     doze: { t: [[-0.22, 1.37, 1.04], [0.55, 1.24, 0], 62], w: [[-0.40, 1.38, 1.00], [0.36, 1.33, 0], 44] },
-    behind: { t: [[-0.02, 1.62, -2.34], [0.08, 1.14, 1.20], 56], w: [[-0.02, 1.64, -1.98], [0.02, 1.16, 1.2], 44], on: 0.45 },
+    behind: { t: [[0.02, 1.62, -2.34], [0.24, 1.14, 1.20], 56], w: [[-0.02, 1.64, -1.98], [0.02, 1.16, 1.2], 44], on: 0.45 },
     face: { t: [[0.10, 1.40, 1.06], [0.37, 1.34, 0], 54], w: [[0.04, 1.42, 1.10], [0.28, 1.39, 0], 43] },
-    road: { t: [[-0.16, 1.54, -1.14], [0.26, 1.14, 1.2], 62], w: [[-0.14, 1.56, -1.06], [0.14, 1.20, 1.2], 50], on: 0.7 },
+    road: { t: [[0.02, 1.56, -1.88], [0.36, 1.12, 1.2], 55], w: [[-0.14, 1.56, -1.06], [0.14, 1.20, 1.2], 50], on: 0.7 },
     close: { t: [[0.60, 1.31, 1.02], [0.38, 1.36, 0], 52], w: [[0.64, 1.33, 1.06], [0.26, 1.41, 0], 44] },
 };
 const UP = new V3(0, 1, 0), _p = new V3(), _l = new V3(), _u = new V3();
 function lens(dt) {
     const n = N, c = n.S.set.camera, [a, b, f] = SHOTS[n.shot][c.aspect < 1 ? "t" : "w"], t = n.t, k = n.v / RIDE.fast; n.in += dt; const push = Math.min(1, n.in / 6) * 0.05;
-    _p.set(a[0] + sin(t * 0.7) * 0.006, a[1] + sin(t * 7.3) * 0.0018 * k + sin(t * 1.1) * 0.004, a[2]); _l.set(b[0], b[1], b[2]); _p.lerp(_l, push); n.car.g.localToWorld(_p); n.car.g.localToWorld(_l); if (SHOTS[n.shot].on) { const w = n.way ? vWay(n.u + 14) : 0, q = Math.atan2(w - n.at[1], 14) - Math.atan2(cos(n.yaw), sin(n.yaw)) * -1; n.look = dt && n.in > dt * 1.5 ? n.look + (cl(q, -0.5, 0.5) - n.look) * tau(dt, 2.2) : cl(q, -0.5, 0.5); _l.sub(_p).applyAxisAngle(UP, n.look * SHOTS[n.shot].on * (c.aspect < 1 ? 0.25 : 1)).add(_p); } _u.set(0, 1, 0).transformDirection(n.car.g.matrixWorld); c.up.copy(_u); c.position.copy(_p); c.lookAt(_l); if (c.fov !== f) c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
+    _p.set(a[0] + sin(t * 0.7) * 0.006, a[1] + sin(t * 7.3) * 0.0018 * k + sin(t * 1.1) * 0.004, a[2]); _l.set(b[0], b[1], b[2]); _p.lerp(_l, push); n.car.g.localToWorld(_p); n.car.g.localToWorld(_l); if (SHOTS[n.shot].on) { const w = n.way ? vWay(n.u + 14) : 0, q = Math.atan2(w - n.at[1], 14) - Math.atan2(cos(n.yaw), sin(n.yaw)) * -1; n.look = dt && n.in > dt * 1.5 ? n.look + (cl(q, -0.5, 0.5) - n.look) * tau(dt, 2.2) : cl(q, -0.5, 0.5); _l.sub(_p).applyAxisAngle(UP, n.look * SHOTS[n.shot].on * (c.aspect < 1 ? 0.1 : 1)).add(_p); } _u.set(0, 1, 0).transformDirection(n.car.g.matrixWorld); c.up.copy(_u); c.position.copy(_p); c.lookAt(_l); if (c.fov !== f) c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
 }
 const cut = s => { N.shot = s; N.in = 0; N.log.push(s); };
 
