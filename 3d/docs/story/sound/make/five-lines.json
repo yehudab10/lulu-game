@@ -1329,18 +1329,21 @@
    "try": [
     "It's in my eyes.",
     "Lulu. [It's in my eyes.]"
-   ]
+   ],
+   "pick": "+1~5"
   },
   "whosthereima": {
    "try": [
     "Who's there? Is it morning?",
     "Hm? [Who's there? Is it morning?]"
-   ]
+   ],
+   "pick": "+1~2"
   },
   "wantyourside": {
    "try": [
     "When you move out, can I have your side?"
-   ]
+   ],
+   "pick": "1f5b6ih~4"
   },
   "notmoving": {
    "try": [
@@ -1353,70 +1356,82 @@
     "But when you do.",
     "I know you're not. [But when you do.]",
     "[But when you do.] Can I?"
-   ]
+   ],
+   "pick": "18etd86~6"
   },
   "yoursisblue": {
    "try": [
     "Yours is blue.",
     "Everybody else has a yellow one. [Yours is blue.]"
-   ]
+   ],
+   "pick": "+1~5"
   },
   "whatswrong": {
    "try": [
     "What's wrong with it?",
     "One coin? [What's wrong with it?]"
-   ]
+   ],
+   "pick": "yjthia~6"
   },
   "potback": {
    "try": [
     "It's barley. I need the pot back. The pot I need."
-   ]
+   ],
+   "pick": "1hpyaem~2"
   },
   "nowmyside": {
    "try": [
     "It's mine!",
     "[It's mine!] The whole bed!",
     "Look, Lulu! [It's mine!]"
-   ]
+   ],
+   "pick": "+1~4"
   },
   "gotthepaper": {
    "try": [
     "You got the paper. It's real. One coin."
-   ]
+   ],
+   "pick": "uvxgv1~5"
   },
   "leavecoin": {
    "try": [
     "When you leave, you get one coin. That way nobody moves in for the money."
-   ]
+   ],
+   "pick": "1isgcx9~6"
   },
   "youoweme": {
    "try": [
     "You owe me a coin.",
     "That's all right. [You owe me a coin.]"
-   ]
+   ],
+   "pick": "6ryrmv~6"
   },
   "whichisit": {
    "try": [
     "Which one is it?",
     "There are so many keys. [Which one is it?]"
-   ]
+   ],
+   "pick": "u7hzhk~4"
   },
   "onthekey": {
    "try": [
     "It's on the key.",
     "You can read? [It's on the key.]",
     "[It's on the key.] It's always on the key."
-   ]
+   ],
+   "pick": "16mu7en~5"
   },
   "whatfloor": {
    "try": [
     "What floor? I'm not nosy. I'm on the board."
-   ]
+   ],
+   "pick": "cczbpo~5"
   },
   "nicefloor": {
    "try": [
     "That's right over me. I'm a light sleeper."
-   ]
+   ],
+   "pick": "2wczhg~6"
   },
   "thatsnotyou": {
    "try": [
@@ -1429,26 +1444,30 @@
     "Mops.",
     "What's in here? [Mops.]",
     "Not this one either. [Mops.] And a bucket."
-   ]
+   ],
+   "pick": "1ivqke~1"
   },
   "echohello": {
    "try": [
     "Hello!",
     "Hellooo!",
     "[Hello!] Is anybody here?"
-   ]
+   ],
+   "pick": "1b7efoe~1"
   },
   "thatsmine": {
    "try": [
     "That's mine! That's mine!",
     "Hey! [That's mine! That's mine!]",
     "That's mine! THAT'S MINE!"
-   ]
+   ],
+   "pick": "+1~5"
   },
   "inparts": {
    "try": [
     "The couch didn't fit. I'm bringing it up in parts. This is a leg."
-   ]
+   ],
+   "pick": "ooli4e~2"
   },
   "howlongparts": {
    "try": [
@@ -1459,74 +1478,86 @@
    "try": [
     "I started in April.",
     "A while. [I started in April.]"
-   ]
+   ],
+   "pick": "+1~1"
   },
   "comehere": {
    "try": [
     "All right. Come.",
     "[All right. Come.] I'll show you something."
-   ]
+   ],
+   "pick": "19hhymi~3"
   },
   "notthatone": {
    "try": [
     "Not that one. That's for the painters."
-   ]
+   ],
+   "pick": "ky1gl8~1"
   },
   "pianos": {
    "try": [
     "It's from nineteen thirty-one. Everybody had a piano."
-   ]
+   ],
+   "pick": "1drh408~2"
   },
   "isthatallowed": {
    "try": [
     "Is that allowed?",
     "Look at that. [Is that allowed?]"
    ],
-   "as": "sheets"
+   "as": "sheets",
+   "pick": "14na9mj~1"
   },
   "bulknight": {
    "try": [
     "It's bulk night.",
     "Tonight, yes. [It's bulk night.]"
-   ]
+   ],
+   "pick": "1ylw0tm~2"
   },
   "imeating": {
    "try": [
     "I'm eating. You do it."
-   ]
+   ],
+   "pick": "1i7pvvh~4"
   },
   "nicebreeze": {
    "try": [
     "There's a breeze up here.",
     "Oh, that's nice. [There's a breeze up here.]"
    ],
-   "as": "woman"
+   "as": "woman",
+   "pick": "1xq6xgc~6"
   },
   "nicetoit": {
    "try": [
     "Be nice to it! It was my mother's!"
    ],
-   "as": "woman"
+   "as": "woman",
+   "pick": "fxq11c~1"
   },
   "dripping": {
    "try": [
     "It's dripping! Is that supposed to drip?",
     "It's dripping. Is that supposed to drip?"
    ],
-   "as": "man"
+   "as": "man",
+   "pick": "+1~2"
   },
   "takeittake": {
    "try": [
     "Take it! Nine years it's in my hall!"
    ],
-   "as": "driveway"
+   "as": "driveway",
+   "pick": "rck4jq~4"
   },
   "moreleft": {
    "try": [
     "More left!",
     "No, no! [More left!] A little more!"
    ],
-   "as": "woman"
+   "as": "woman",
+   "pick": "c04n4w~1"
   },
   "herleft": {
    "try": [
@@ -1534,35 +1565,40 @@
     "Not your left. [HER left!]",
     "Whose left? [HER left!] Not yours!"
    ],
-   "as": "cook"
+   "as": "cook",
+   "pick": "1qkbnqk~2"
   },
   "isthisforme": {
    "try": [
     "Is that for me?",
     "Oh! [Is that for me?]"
    ],
-   "as": "knee"
+   "as": "knee",
+   "pick": "+1~2"
   },
   "isthisforme2": {
    "try": [
     "Is that for me?",
     "Oh! [Is that for me?]"
    ],
-   "as": "guy2"
+   "as": "guy2",
+   "pick": "1tzoq2m~4"
   },
   "mysandwich": {
    "try": [
     "That's my sandwich.",
     "Excuse me. [That's my sandwich.]",
     "[That's my sandwich.] The other half is yours."
-   ]
+   ],
+   "pick": "2z31ex~4"
   },
   "canhearyou": {
    "try": [
     "I can hear you!",
     "Every step! [I can HEAR you!]",
     "[I can HEAR you!] All of it!"
-   ]
+   ],
+   "pick": "+1~5"
   },
   "nightadler": {
    "try": [
@@ -1570,19 +1606,22 @@
     "All right. [Good night, Mrs. Adler.]",
     "Oh. Sorry. [Good night, Mrs. Adler.]"
    ],
-   "lu": -21
+   "lu": -21,
+   "pick": "+1~3"
   },
   "iliveupthere": {
    "try": [
     "I live here! Since today!"
-   ]
+   ],
+   "pick": "1atl18r~5"
   },
   "congrats": {
    "try": [
     "Congratulations.",
     "Since today? [Congratulations.]",
     "[Congratulations.] It's a nice building."
-   ]
+   ],
+   "pick": "1baqpny~4"
   }
  }
 }

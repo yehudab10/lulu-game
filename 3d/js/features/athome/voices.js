@@ -1,0 +1,61 @@
+// features/athome/voices.js — MADE BY docs/story/sound/make/five-voice.py, don't edit: which lines of season 2 have a recording (3d/assets/athome/voice/<key>.mp3). key: [what its words are remembered by (fivemin/spoken.js › mark), seconds]
+//     hear("1.3")      a scene begins: fetch what's said in it and in the next one. Nobody waits for it; talk.say() speaks by itself when the recording is there
+import * as voice from "../fivemin/voice.js";
+export const VOICES = {
+    inmyeyes: ["1hib0jd", 1.08],
+    whosthereima: ["1jt6jjy", 1.84],
+    wantyourside: ["1f5b6ih", 2.39],
+    butwhenyoudo: ["18etd86", 1.09],
+    yoursisblue: ["1gapha3", 1.08],
+    whatswrong: ["yjthia", 0.74],
+    potback: ["1hpyaem", 3.89],
+    nowmyside: ["k4e0y4", 0.67],
+    gotthepaper: ["uvxgv1", 2.63],
+    leavecoin: ["1isgcx9", 4.95],
+    youoweme: ["6ryrmv", 1.69],
+    whichisit: ["u7hzhk", 0.91],
+    onthekey: ["16mu7en", 1.12],
+    whatfloor: ["cczbpo", 2.9],
+    nicefloor: ["2wczhg", 2.67],
+    thatsnotyou: ["1hottcu", 0.96],
+    mops: ["1ivqke", 0.71],
+    echohello: ["1b7efoe", 1.18],
+    thatsmine: ["ala33t", 2.05],
+    inparts: ["ooli4e", 4.21],
+    inapril: ["t94xy", 1.17],
+    comehere: ["19hhymi", 1.59],
+    notthatone: ["ky1gl8", 2.76],
+    pianos: ["1drh408", 3.27],
+    isthatallowed: ["14na9mj", 0.64],
+    bulknight: ["1ylw0tm", 1.13],
+    imeating: ["1i7pvvh", 1.59],
+    nicebreeze: ["1xq6xgc", 1.08],
+    nicetoit: ["fxq11c", 2.0],
+    dripping: ["1ok3tuh", 2.57],
+    takeittake: ["rck4jq", 2.5],
+    moreleft: ["c04n4w", 0.79],
+    herleft: ["1qkbnqk", 0.75],
+    isthisforme: ["1tzoq2m", 1.18],
+    isthisforme2: ["1tzoq2m", 0.69],
+    mysandwich: ["2z31ex", 1.0],
+    canhearyou: ["alrgj0", 0.93],
+    nightadler: ["wa6zg6", 1.54],
+    iliveupthere: ["1atl18r", 1.99],
+    congrats: ["1baqpny", 1.01],
+};
+/** what is said in which scene */
+export const SCENES = {
+    "1.1": ["inmyeyes", "whosthereima", "wantyourside", "butwhenyoudo"],
+    "1.2": ["yoursisblue", "whatswrong", "potback", "nowmyside"],
+    "1.3": ["gotthepaper", "leavecoin", "youoweme", "whichisit", "onthekey", "whatfloor", "nicefloor", "thatsnotyou", "mops"],
+    "1.4": ["echohello", "thatsmine"],
+    "1.5": ["inparts", "inapril", "comehere"],
+    "1.6": ["notthatone", "pianos"],
+    "1.7": ["isthatallowed", "bulknight"],
+    "1.8": ["imeating", "nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "isthisforme2", "mysandwich"],
+    "1.10": ["canhearyou", "nightadler"],
+    "1.12": ["iliveupthere", "congrats"],
+};
+voice.more(VOICES, new URL("../../../assets/athome/voice/", import.meta.url).href);
+const nr = n => { const [a, b] = n.split(".").map(Number); return a * 1000 + b; };
+export function hear(n) { const L = Object.keys(SCENES).sort((a, b) => nr(a) - nr(b)), now = L.filter(q => nr(q) <= nr(n)).pop(), next = L.find(q => nr(q) > nr(n)); return voice.lines([...(SCENES[now] || []), ...(SCENES[next] || [])]); }      // (a scene without a line keeps the one before it)

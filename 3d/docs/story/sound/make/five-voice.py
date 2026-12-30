@@ -39,6 +39,13 @@ def where(l):
     w=LINE.get(l['key'],{}).get('where')
     if w: return w
     b,p=l['beat'],l['who']
+    # season 2, chapter 1
+    if b in('h1.1',): return 'room'
+    if l['key']=='canhearyou': return 'next door'      # (through the floor)
+    if l['key'] in('whatfloor','nicefloor','thatsnotyou'): return 'elevator'
+    if l['key']=='echohello': return 'empty'
+    if b in('h1.3','h1.5','h1.6'): return 'lobby'
+    if b[0]=='h': return 'out'
     if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'
     if b in('night','window','street') and p=='bubbe': return 'phone'
     if b in('night','window') and p in('lulu','ima'): return 'room'
@@ -58,12 +65,6 @@ def where(l):
     if l['key'] in('mendelsit','zaidyno'): return 'bus'
     if l['key']=='annoyed': return 'speaker'      # (the car's radio)
     if l['key'] in LOBBY: return 'hall'
-    # season 2, chapter 1
-    if b in('h1.1',): return 'room'
-    if l['key']=='canhearyou': return 'next door'      # (through the floor)
-    if l['key'] in('whatfloor','nicefloor','thatsnotyou'): return 'elevator'
-    if l['key']=='echohello': return 'empty'
-    if b in('h1.3','h1.5','h1.6'): return 'lobby'
     if l['key']=='backinfivethen': return 'far below'
     if b in('5.6','5.7','5.8'): return 'lamp'
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
