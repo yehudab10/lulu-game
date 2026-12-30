@@ -1,16 +1,16 @@
-// features/fivemin/try.js — ONE THING BY ITSELF, to put a real thumb on it: storymode.html?storymode=1&try=write (the cart and a street), &try=run (over parked cars). Straight into it, out with "Back to the game"; the story's own place, its facts and its save stay as they are.
+// features/fivemin/try.js — ONE THING BY ITSELF, to put a real thumb on it: storymode.html?storymode=1&try=write (the cart and a street), &try=push (the cart, walking), &try=run (over parked cars). Straight into it, out with "Back to the game"; the story's own place, its facts and its save stay as they are.
 import { ctx, addMenuItem, setState } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import * as stage from "./stage.js";
 import { icon } from "../../core/icons.js";
-const THINGS = { write: () => import("./write.js"), run: () => import("./overcars.js") };
-/** Which one this page was opened for: "write", "run", or "" for everything else there might be in the address. */
+const THINGS = { write: () => import("./write.js"), push: () => import("./trail.js"), run: () => import("./overcars.js") };
+/** Which one this page was opened for: "write", "push", "run", or "" for everything else there might be in the address. */
 export const wanted = (() => { const q = new URLSearchParams(location.search), w = q.get("try"); return q.get("storymode") === "1" && Object.hasOwn(THINGS, w || "") ? w : ""; })();
 /** In the place of the first page. door: back to the game */
 export async function start(door) {
     stage.fade(1, 0); H.hideScreen(); addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Back to the game`, action: door });
     try {
         const M = await THINGS[wanted](); await M.need(); if (ctx.state !== "title") return;
-        M.enter({ free: true, empty: () => H.showScreen("", [{ label: "Play it again", action: () => { H.hideScreen(); stage.fade(1, 0.5).then(() => setState("title")); } }, { label: "Back to the game", cls: "ghost", action: door }], { cls: "sm-title" }) }); stage.fade(0, 1.2);
+        await M.enter({ free: true, empty: () => H.showScreen("", [{ label: "Play it again", action: () => { H.hideScreen(); stage.fade(1, 0.5).then(() => setState("title")); } }, { label: "Back to the game", cls: "ghost", action: door }], { cls: "sm-title" }) }); stage.fade(0, 1.2);
     } catch (e) { console.error("[story] try", wanted, e); stage.fade(0, 0); door(); }
 }
