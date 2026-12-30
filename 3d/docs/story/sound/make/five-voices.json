@@ -709,8 +709,8 @@
 "doeszaidy": {
 "mark": "gwmxob",
 "said": "Does Zaidy know?",
-"secs": 0.91,
-"seed": 6,
+"secs": 1.05,
+"seed": 8,
 "where": "room"
 },
 "dog": {
@@ -849,7 +849,7 @@
 "eggsonions": {
 "mark": "cxmqjw",
 "said": "Eggs. Onions. Mearil.",
-"secs": 1.96,
+"secs": 2.14,
 "seed": 2,
 "where": "room"
 },
@@ -1311,8 +1311,8 @@
 "hatstore": {
 "mark": "1atsdbv",
 "said": "I had a hat store. Across the street, there. Well, now it's a bank.",
-"secs": 4.76,
-"seed": 9,
+"secs": 4.46,
+"seed": 3,
 "where": "hall"
 },
 "haveaseat": {
@@ -1472,8 +1472,8 @@
 "holdit": {
 "mark": "tb2dj",
 "said": "Hold it! hold it. \u2026Good.",
-"secs": 1.85,
-"seed": 1,
+"secs": 2.03,
+"seed": 3,
 "where": "room"
 },
 "holdmybag": {
@@ -2494,8 +2494,8 @@
 "nevertold": {
 "mark": "q8hsiu",
 "said": "You never told him?",
-"secs": 0.88,
-"seed": 6,
+"secs": 0.98,
+"seed": 7,
 "where": "room"
 },
 "newcar": {
@@ -3579,8 +3579,8 @@
 "thetrucks": {
 "mark": "la7ix",
 "said": "The trucks. The trucks couldn't turn around there.",
-"secs": 2.37,
-"seed": 2,
+"secs": 3.07,
+"seed": 6,
 "where": "room"
 },
 "theydidnt": {
@@ -4335,8 +4335,8 @@
 "zaidygoing": {
 "mark": "1q08cd4",
 "said": "Your Zaidy was going.",
-"secs": 1.12,
-"seed": 6,
+"secs": 1.18,
+"seed": 3,
 "where": "room"
 }
 }

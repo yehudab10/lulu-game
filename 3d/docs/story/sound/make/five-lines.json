@@ -483,7 +483,8 @@
    "try": [
     "Eggs. Onions. Meeril.",
     "Eggz, onions, Mearil."
-   ]
+   ],
+   "pick": "+1~2"
   },
   "howlook": {
    "try": [
@@ -501,25 +502,34 @@
    "try": [
     "Hold it. Hold it! Good.",
     "Hold it! HOLD it!! ... Good."
-   ]
+   ],
+   "pick": "+1~3"
   },
   "thetrucks": {
    "try": [
     "The trucks... the trucks couldn't turn around there.",
     "The trucks. The trucks couldn't turn around there!"
-   ]
+   ],
+   "pick": "la7ix~6"
   },
   "zaidygoing": {
    "try": [
     "Your Zaydee was going.",
     "Your Zaidy was going!"
-   ]
+   ],
+   "pick": "1q08cd4~3"
   },
   "whichone": {
    "pick": "~4"
   },
   "hatstore": {
-   "pick": "~9"
+   "pick": "~3"
+  },
+  "doeszaidy": {
+   "pick": "~8"
+  },
+  "nevertold": {
+   "pick": "~7"
   }
  }
 }
