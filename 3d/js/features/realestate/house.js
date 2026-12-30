@@ -273,7 +273,7 @@ function placeHere(slot, opt) {
     show(CUR.rt, slot, opt);
     return true;
 }
-const pickerApi = () => ({
+export const pickerApi = () => ({
     owns: (s, o) => !!(ctx.decor && ctx.decor.owns(s, o)),
     placed: s => placedHere(s) || (s === "play" ? "none" : null),
     place: (s, o) => placeHere(s, o),

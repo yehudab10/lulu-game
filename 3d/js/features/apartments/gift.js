@@ -88,7 +88,7 @@ async function next(id, why) {
 /** What she brought home and where she put it (t: { id, got, at, moved, decor: { slot: option } }). What she has brought home is hers for good: it's never taken off the list here. → it's in her save */
 export function stuff(t) {
     const X = RE.stuff, id = RE.owned[t.id] ? t.id : givenId(); X.got = ORDER.filter(k => X.got.includes(k) || (t.got || []).includes(k)); if (!id) { saveNow(); return true; }
-    X.home = id; X.at[id] = placesOf(t.at); if (t.moved) X.in[id] = 1; const D = RE.decor[id] || (RE.decor[id] = {}); for (const [slot, opt] of Object.entries(t.decor || {})) if (CHOSEN[slot] && ctx.decor && ctx.decor.owns(slot, opt)) D[slot] = opt; saveNow(); emit("apartments:stuff", { id }); return true;
+    X.home = id; X.at[id] = placesOf(t.at); if (t.moved) X.in[id] = 1; const D = RE.decor[id] || (t.moved || Object.keys(t.decor || {}).length ? (RE.decor[id] = {}) : {}); for (const [slot, opt] of Object.entries(t.decor || {})) if (CHOSEN[slot] && ctx.decor && ctx.decor.owns(slot, opt)) D[slot] = opt; saveNow(); emit("apartments:stuff", { id }); return true;
 }
 /** Everything of `from` is in `to` now. */
 export function carry(from, to, reg = false) {
