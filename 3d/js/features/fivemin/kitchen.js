@@ -42,7 +42,7 @@ function steam(set, k = 1) {
 }
 
 export function enter() {
-    HUD.prompt(""); const S = makeHome({ chair: [AT.lulu[0], AT.lulu[1], Math.PI + SIDE], bare: true }), set = S.set, L = F.lulu(), I = F.ima(set), M = F.knit(F.mirel(set)); I.pose("asleepR", 0); set.scene.add(L.obj, I.obj, M.obj);
+    HUD.prompt(""); const S = makeHome({ chair: [AT.lulu[0], AT.lulu[1], Math.PI + SIDE], bare: true }), set = S.set, L = F.lulu().glasses(false), I = F.ima(set), M = F.knit(F.mirel(set)); I.pose("asleepR", 0); set.scene.add(L.obj, I.obj, M.obj);
     S.up.visible = S.frame.visible = S.shoes.visible = false; S.out.visible = false; S.inside = true; S.U.uIn.value = 2.4; S.next = 1e9; S.car.visible = false;
     const bm = bowl(set), bl = bowl(set), sl = spoon(set), sm = spoon(set), pud = new THREE.Mesh(new THREE.CircleGeometry(0.34, 26), new THREE.MeshStandardMaterial({ color: "#4b3a2a", roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false })); pud.rotation.x = -Math.PI / 2; pud.position.set(0.12, 0.008, -0.56); pud.scale.setScalar(0.01); set.own(pud.geometry, pud.material);
     const st = [steam(set, 1.5), steam(set, 0.8), steam(set, 0.8)]; set.scene.add(bm, bl, sl, sm, pud, ...st); bm.position.set(AT.bowlM[0], 0.768, AT.bowlM[1]); bl.position.set(AT.bowlL[0], 0.768, AT.bowlL[1]); for (const o of [bm, bl, sl, sm]) o.visible = false;

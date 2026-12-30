@@ -3,7 +3,7 @@ import * as THREE from "three";
 import * as PP from "./people.js";
 
 /** Lulu (people.js, lulu.js), in what the player wears. `.reachOut()` puts a palm where `.hand` says from the next picture on (both hands, also in a car that moves);
- *  `.telephone(on)`: at her ear, standing or sitting; `.barefoot(on)`: socks; `.glasses(on)`: the sunglasses in her hair. */
+ *  `.telephone(on)`: at her ear, standing or sitting; `.barefoot(on)`: no shoes, her feet are what her tights are; `.glasses(on)`: the sunglasses in her hair. */
 export const luluReady = () => PP.ready("lulu", "ima", "dina");
 const HERE = new THREE.Vector3();
 /** `.hand = { x, y, z, w, left }; .reachOut()`: from the next picture on the palm is there (kept in her own metres, so it also holds in a car that moves). Both hands. */
@@ -15,7 +15,7 @@ export function lulu() {
     const L = palms(PP.lulu()), up = L.update.bind(L); let mood = "calm", socks = false, tel = false; L.obj.rotation.order = "YXZ"; if (!L.def.acts.shoe) L.def.acts = { ...L.def.acts, shoe: { pose: "breath", secs: 1.7, in: 0.3 } };
     L.update = (dt, o = {}) => {
         const m = o.mood || "calm"; if (m !== mood) L.feel(mood = m); if (tel && !L.act_ && L.cur.name !== (o.sit ? "phoneSit" : "phone")) L.pose(o.sit ? "phoneSit" : "phone", 0.4);
-        const q = { walk: o.walk || 0, talk: !!o.talk, sit: !!o.sit }; if (o.wind !== undefined) q.wind = o.wind; up(dt, q); const pal = L.doll && L.doll.look && L.doll.look.pal, U = L.doll && L.doll.U && L.doll.U.luPal; if (pal && U && (socks || L.sock)) { U.value[6].set(socks ? "#efe2e6" : pal[5]); L.sock = socks; }
+        const q = { walk: o.walk || 0, talk: !!o.talk, sit: !!o.sit }; if (o.wind !== undefined) q.wind = o.wind; up(dt, q); const pal = L.doll && L.doll.look && L.doll.look.pal, U = L.doll && L.doll.U && L.doll.U.luPal; if (pal && U && (socks || L.sock)) { U.value[6].set(socks ? pal[4] : pal[5]); L.sock = socks; }
     };
     const wear = L.wear.bind(L); let bare = false, had = !!(L.on && L.on.shades); L.wear = w => { if ("shades" in w) { had = w.shades; if (bare) w = { ...w, shades: false }; } return wear(w); };
     /** The sunglasses in her hair: off, on. `.shades`: whether she has any there at all (not with every hair, not under a hat). */

@@ -41,7 +41,7 @@ const turnTo = (o, y, k) => { let d = y - o.rotation.y; while (d > Math.PI) d -=
 /** at: "rope" · "lamp" · "round" */
 export function enterTower(at, world) {
     W = world; H.prompt(""); const S = makeStorm(); T = { S, set: S.set, phase: at, t: 0, cam: new THREE.Vector3(), look: new THREE.Vector3(), snap: true, near: null, fov: 60, kick: 0, slow: 0 };
-    T.lulu = F.lulu(); T.set.camera.near = 0.08; T.set.camera.far = 900; S.far = facts().mirel === "passed"; if (S.far) S.her = DIM.out; S.seat((at === "rope" || at === "yard") && !S.far); S.mirel.obj.visible = !S.far || at === "round" || at === "ground";
+    T.lulu = F.lulu().glasses(false); T.set.camera.near = 0.08; T.set.camera.far = 900; S.far = facts().mirel === "passed"; if (S.far) S.her = DIM.out; S.seat((at === "rope" || at === "yard") && !S.far); S.mirel.obj.visible = !S.far || at === "round" || at === "ground";
     if (at === "rope") ropeIn(); else if (at === "yard") yardIn(); else { lampIn(at !== "lamp"); if (at === "ground") groundIn(); }
     setState("smTower");
 }
@@ -129,10 +129,10 @@ function rope(dt, Pr) {
     const home = -T.winK * 0.75; T.vx += (-(9.8 / Math.max(3, L)) * (T.sx - home) - T.vx * (0.5 + T.winK * 1.2)) * dt; T.sx += T.vx * dt; if (gap < 0 && T.vx < 0) { const v = -T.vx; T.sx -= gap; T.vx = v * 0.32; if (v > 0.5) { T.ears.knock(v); rumble(0.6, 0.6, 140, true); T.shake = 0.05; T.pend -= Math.min(0.35, v * 0.16); } }
     if (T.y > (facts().climb || 0) + 2.5) facts().climb = Math.min(T.y, ROPE.top - 2);
     // the wave over the road
-    if (!T.did.wave && T.y > ROPE.wave && !T.gust) { T.did.wave = 1; T.wave = 0; S.wave.visible = true; T.ears.wave(); } if (T.wave != null) { T.wave += dt; const w = T.wave, f = w < 3.1 ? lerp(-14, 40, 1 - Math.pow(1 - w / 3.1, 1.7)) : lerp(40, -14, ease(Math.min(1, (w - 3.7) / 4.5))); S.U.uFront.value = w < 3.7 && w >= 3.1 ? 40 : f; if (w > 2.9 && !T.did.horn) { T.did.horn = 1; horn(); } if (w > 8.3) { T.wave = null; S.wave.visible = false; } }
-    const waveK = T.waveK = lerp(T.waveK || 0, T.wave != null && T.wave < 5.2 ? 1 : 0, 1 - Math.exp(-dt * 2.6));
+    if (!T.did.wave && T.y > ROPE.wave && !T.gust) { T.did.wave = 1; T.wave = 0; S.wave.visible = true; T.ears.wave(); } if (T.wave != null) { T.wave += dt; const w = T.wave, f = w < 3.1 ? lerp(-14, WASH, 1 - Math.pow(1 - w / 3.1, 1.7)) : lerp(WASH, -14, ease(Math.min(1, (w - 3.7) / 4.1))); S.U.uFront.value = w < 3.7 && w >= 3.1 ? WASH : f; if (w > 2.9 && !T.did.horn) { T.did.horn = 1; horn(); } if (w > 8.3) { T.wave = null; S.wave.visible = false; } }
+    const waveK = T.waveK = lerp(T.waveK || 0, T.wave != null && T.wave < 6.3 ? 1 : 0, 1 - Math.exp(-dt * 2.6));
     // out over the sea
-    if (!T.did.swing && T.y > ROPE.swing && (T.wave == null || T.wave > 5)) { T.wave = null; S.wave.visible = false; T.did.swing = 1; T.swing = { t: 0 }; T.pend = 0; T.gust = null; } let ax = 0; const sw = T.swing; if (sw) { sw.t += dt; const t = sw.t, top = 1.12; ax = t < 1.1 ? -0.1 * Math.sin(t / 1.1 * Math.PI) : t < 3.0 ? top * ease((t - 1.1) / 1.9) : t < 5.4 ? top + 0.04 * Math.sin((t - 3) * 2.6) : t < 7.4 ? lerp(top, -0.3, ease((t - 5.4) / 2)) : t < 9 ? lerp(-0.3, 0.12, ease((t - 7.4) / 1.6)) : lerp(0.12, 0, ease(Math.min(1, (t - 9) / 1.2))); S.windZ = t < 5 ? Math.min(1, t) : Math.max(0, 1 - (t - 5)); if (t > 2.75 && !sw.hit) { sw.hit = 1; const at = T.bulb.localToWorld(_b.set(0, 1.75, 0)).clone(); S.strike(at.x - 60, at.z - 190, 0.45, at); T.lit = 2.5; T.zap = 1; T.ember = 1; T.out = 1; T.shake = 0.12; rumble(1, 1, 420, true); T.ears.lit(); } if (t > 10.2) { T.swing = null; S.windZ = 0; T.idle = 0; } }
+    if (!T.did.swing && T.y > ROPE.swing && (T.wave == null || T.wave > 6.3)) { T.wave = null; S.wave.visible = false; T.did.swing = 1; T.swing = { t: 0 }; T.pend = 0; T.gust = null; } let ax = 0; const sw = T.swing; if (sw) { sw.t += dt; const t = sw.t, top = 1.12; ax = t < 1.1 ? -0.1 * Math.sin(t / 1.1 * Math.PI) : t < 3.0 ? top * ease((t - 1.1) / 1.9) : t < 5.4 ? top + 0.04 * Math.sin((t - 3) * 2.6) : t < 7.4 ? lerp(top, -0.3, ease((t - 5.4) / 2)) : t < 9 ? lerp(-0.3, 0.12, ease((t - 7.4) / 1.6)) : lerp(0.12, 0, ease(Math.min(1, (t - 9) / 1.2))); S.windZ = t < 5 ? Math.min(1, t) : Math.max(0, 1 - (t - 5)); if (t > 2.75 && !sw.hit) { sw.hit = 1; const at = T.bulb.localToWorld(_b.set(0, 1.75, 0)).clone(); S.strike(at.x - 60, at.z - 190, 0.45, at); T.lit = 2.5; T.zap = 1; T.ember = 1; T.out = 1; T.shake = 0.12; rumble(1, 1, 420, true); T.ears.lit(); } if (t > 10.2) { T.swing = null; S.windZ = 0; T.idle = 0; } }
     S.dark = lerp(S.dark, T.out && T.lit < 0.3 ? 1 : 0, 1 - Math.exp(-dt * 1.6)); S.calm = 1 - S.dark * 0.55; T.ember = Math.max(T.out ? 0.1 : 0, T.ember - dt * (T.ember > 0.5 ? 0.13 : 0.07)); T.warm.intensity = 9 * (1 - S.dark); T.lampBox.material.color.setRGB(1, 0.66, 0.26).multiplyScalar(1 - 0.93 * (T.out ? 1 : 0));
     T.ears.update(dt, { vx: T.vx, win: T.winK, ember: T.ember, dark: S.dark }); T.ex = ax; S.wind = wind; const lit = T.lit > 0 ? (T.lit -= dt, Math.min(1, T.lit * 1.6) * (0.86 + 0.14 * Math.sin(T.t * 41))) : 0; { const g = T.bulb.getObjectByName("glass").material; g.emissive.set("#fff0c4"); g.emissiveIntensity = 0.05 + lit * 1.5 + S.flash * 0.25; g.opacity = 0.42 + lit * 0.55; const w = T.bulb.getObjectByName("wire").material; w.emissive.set("#ffcf70"); w.emissiveIntensity = lit * 8 + S.dark * T.ember * 6; T.glow.intensity = lit * 46 + S.dark * T.ember * 6.5; T.glow.color.set(lit > 0.02 ? "#fff1cf" : "#ff9a4d"); if (!lit && S.dark > 0.1) { g.emissive.set("#ff8a3a"); g.emissiveIntensity = S.dark * T.ember * 0.2; } }
     // where the rope's end is
@@ -166,6 +166,8 @@ function arms(dt, hook, lean) {
 }
 /** Out there, after the lightning: she lets go of the bulb and has a look at her own hand. How far it is up, t seconds after the rope began to swing. */
 const HAND = [0.04, 0.58, 0.72], palm = t => ease(clamp((t - 6.5) / 0.5, 0, 1)) * (1 - ease(clamp((t - 9.3) / 0.5, 0, 1)));
+/** How far the wave comes: over the road, round her tires, not over her headlights. */
+const WASH = 35;
 const HAUL = [-0.51, 0.45];      // where the hauling rope passes her, in the crate's own metres
 /** Long, short, short, from the car down there. */
 function horn() { T.ears.horn(); }

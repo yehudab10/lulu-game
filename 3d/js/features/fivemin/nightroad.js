@@ -111,7 +111,7 @@ vec4 m=modelViewMatrix*vec4(p,1.);float px=size*projectionMatrix[1][1]*uPx/max(.
     const spot = new THREE.SpotLight("#ffe6b8", 150, 95, 0.46, 0.8, 1.05), dash = new THREE.PointLight("#ffc98a", 1.5, 3.2, 1.6), warm = new THREE.PointLight("#ffcf96", 0, 9, 1.4); set.scene.add(spot, spot.target); dash.position.set(0, 1.12, 0.75); set.scene.add(warm); set.scene.add(car.obj); car.tilt.add(dash);
     // (nothing of the regular world is out there tonight: nothing to run into that one can't see, and nobody gets out in this — foot/ reads `riding` as "not hers to get out of")
     for (const ch of ctx.world.activeChunks()) ch.colliders.length = 0; const hadOW = ctx.openworld; ctx.openworld = { riding: true, hopOut() { } };
-    const lulu = P.driver();
+    const lulu = P.driver({ night: true });
 
     const O = new THREE.Vector3(), a = {}, b = {}, C = new THREE.Vector3(), L = new THREE.Vector3(), T1 = new THREE.Vector3(), T2 = new THREE.Vector3(), lp = hw.point(light, lightD, {}); let i0 = null, dir = -1, snap = true, hit = 0, nextHit = 1.2, headL = null, lean = 0;
     const S = {

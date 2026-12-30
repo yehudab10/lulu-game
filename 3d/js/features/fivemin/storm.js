@@ -176,11 +176,11 @@ col=mix(col,vec3(.03,.045,.075)+uFlash*vec3(.14,.19,.36),smoothstep(140.,410.,d)
     const wg = new THREE.PlaneGeometry(74, 60, 74, 60); wg.rotateX(-Math.PI / 2); wg.translate(22, 0, 20);
     const wave = add(new THREE.Mesh(wg, shader({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: `uniform float uT,uFront;varying vec3 vW;varying float vB;
 ${NOISE}
-void main(){vec3 p=position;float f=uFront+(vn(vec2(p.x*.16,uT*.35))-.5)*7.-pow(abs(p.x-20.)*.045,2.)*2.;float b=f-p.z;vB=b;float up=smoothstep(-.6,.5,b);float lip=exp(-(b-1.1)*(b-1.1)/1.32);p.y=.16+up*(.26+.95*lip+.1*sin(p.z*1.2-uT*4.+p.x*.4));if(b<-.6)p.y=-.6;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: `varying vec3 vW;varying float vB;uniform float uT,uFlash;
+void main(){vec3 p=position;float f=uFront+(vn(vec2(p.x*.16,uT*.35))-.5)*7.-pow(abs(p.x-20.)*.045,2.)*2.;float b=f-p.z;vB=b;float up=smoothstep(-.6,.5,b);float lip=exp(-(b-1.1)*(b-1.1)/1.32);p.y=.06+up*(.13+.42*lip+.05*sin(p.z*1.2-uT*4.+p.x*.4));if(b<-.6)p.y=-.6;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: `varying vec3 vW;varying float vB;uniform float uT,uFlash;
 ${NOISE}${BEAM}
 void main(){if(vB<-.35)discard;float n=fbm(vW.xz*.9+vec2(0.,-uT*1.3)),n2=vn(vW.xz*3.1+uT*.7);float lip=exp(-(vB-.7)*(vB-.7)/1.21);float foam=clamp(lip*(.55+n)+smoothstep(.52,.74,n)*.75*exp(-max(0.,vB)*.07),0.,1.);
 vec3 col=mix(vec3(.012,.04,.055),vec3(.30,.36,.42),foam*.8)*(1.+uFlash*4.);
-vec2 h=vW.xz-vec2(16.,27.6);float hx=max(h.x,0.),w=1.+hx*.17,cone=step(0.,h.x)*exp(-h.y*h.y/(w*w))*exp(-hx*.045);float body=.5+.9*lip+.35*n2;col+=cone*(vec3(.06,1.05,.52)*body*1.5+vec3(.9,1.,.75)*foam*.9);col+=beamAt(vW.xz)*vec3(.6,.75,.68)*(.25+foam);
+vec2 h=vW.xz-vec2(16.,27.6);float hx=max(h.x,0.),w=1.+hx*.17,cone=step(0.,h.x)*exp(-h.y*h.y/(w*w))*exp(-hx*.045);float body=.5+.9*lip+.35*n2;col+=cone*vec3(1.,.86,.55)*(.10+.30*body*body+foam*1.1);col+=beamAt(vW.xz)*vec3(.6,.75,.68)*(.25+foam);
 float a=clamp(.62+foam*.4+cone*.3,0.,1.)*smoothstep(-.35,.25,vB)*smoothstep(-11.,-4.,vW.z)*(1.-smoothstep(24.,36.,abs(vW.x-22.)));gl_FragColor=vec4(col,a);${END}}` })));
     wave.frustumCulled = false; wave.visible = false; wave.renderOrder = 2;
 
