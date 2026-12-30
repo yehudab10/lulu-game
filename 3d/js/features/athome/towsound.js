@@ -12,15 +12,15 @@ export class Sound {
     note(m, vol, o = {}) { let k = 0; for (let i = 1; i < 4; i++) if (Math.abs(AT[i] - m) < Math.abs(AT[k] - m)) k = i; this.M.play("tow-note", { take: k + 1, rate: 2 ** ((m - AT[k]) / 12), vol, ...o }); }
     get bar() { return Math.floor(this.i / 8) % 4; }
     beat(vol, streak, last) {
-        const e = this.i % 8, b = this.bar; this.note(67 + TUNE[b][e], vol); if (streak >= 3 && e % 4 === 0) this.M.play("tow-bass", { rate: 2 ** ((43 + ROOT[b][e >> 2] - 48) / 12), vol: 0.5 }); if (streak >= 5 && e % 2) this.M.play("tow-beep", { rate: 2 ** ((79 + TUNE[b][e - 1] - 84) / 12), vol: 0.07, pan: e % 4 === 1 ? -0.6 : 0.6, hz: 2600 });
-        if (last && streak >= 1 && e === 0) { this.M.play("tow-horn", { take: b + 1, vol: 0.55, pan: -0.25 }); this.horn = (this.horn || 0) + 1; }
+        const e = this.i % 8, b = this.bar; this.note(67 + TUNE[b][e], vol); if (streak >= 3 && e % 4 === 0) this.M.play("tow-bass", { rate: 2 ** ((43 + ROOT[b][e >> 2] - 48) / 12), vol: 0.42 }); if (streak >= 5 && e % 2) this.M.play("tow-beep", { rate: 2 ** ((79 + TUNE[b][e - 1] - 84) / 12), vol: 0.07, pan: e % 4 === 1 ? -0.6 : 0.6, hz: 2600 });
+        if (last && streak >= 1 && e === 0) { this.M.play("tow-horn", { take: b + 1, vol: 0.42, pan: -0.25 }); this.horn = (this.horn || 0) + 1; }
     }
     /** once a frame, while she runs: air: she's in the air · last: the last third */
-    tick(dt, { air = false, streak = 0, last = false } = {}) { this.c += dt; if (this.c < BEAT) return; this.c -= BEAT; this.i++; if (streak >= 1 && (!air || streak >= 2)) this.beat(air ? 0.22 : 0.34, streak, last); }
+    tick(dt, { air = false, streak = 0, last = false } = {}) { this.c += dt; if (this.c < BEAT) return; this.c -= BEAT; this.i++; if (streak >= 1 && (!air || streak >= 2)) this.beat(air ? 0.17 : 0.27, streak, last); }
     /** She comes down on something */
     lands(p, T, a, own, streak, last) {
-        const U = T && T.U, k = U && T.kind === "car" ? SIZE[U.id] * (U.what === "hers" ? 1.3 : 1) : 1; this.M.play(FILE[p] || "tow-roof", { vol: 0.85 * a, rate: k * (HOW[p] || 1) }); if (!U) return;
-        if (this.c > BEAT / 2) this.i++; this.c = 0; if (own) this.beat(0.8, streak, last); else { this.note(67 + TUNE[this.bar][this.i % 8], 0.20); }
+        const U = T && T.U, k = U && T.kind === "car" ? SIZE[U.id] * (U.what === "hers" ? 1.3 : 1) : 1; this.M.play(FILE[p] || "tow-roof", { vol: a, rate: k * (HOW[p] || 1) }); if (!U) return;
+        if (this.c > BEAT / 2) this.i++; this.c = 0; if (own) this.beat(0.66, streak, last); else this.note(67 + TUNE[this.bar][this.i % 8], 0.18);
     }
     step(p, T) { const U = T && T.U; this.M.play(FILE[p] || "tow-roof", { vol: 0.13, rate: (U && T.kind === "car" ? SIZE[U.id] : 1) * (HOW[p] || 1) * rnd(1.10, 1.25), hz: 5000 }); }
     jump() { this.M.play("sleeve", { vol: 0.5, rate: rnd(1, 1.2) }); } hop() { this.M.play("sleeve", { vol: 0.28 }); }
