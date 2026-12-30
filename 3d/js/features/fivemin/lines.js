@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"], bunim: ["BUNIM", "#8fb4dc"], tape: ["A WINDOW", "#ffd27a"] };
+export const WHO = { lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BUBBY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"], bunim: ["BUNIM", "#8fb4dc"], tape: ["A WINDOW", "#ffd27a"], mendel: ["MENDEL", "#a9c08f"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -646,6 +646,22 @@ export const SAY = {
     morningjust: ["lulu", "We'll go to Bubbe's in the morning. You and me."],
     ninesharp: ["mirel", "Nine o'clock."],
     closewindow: ["ima", "Who's up? It's cold."],
+    // 5.7 hold it still
+    keepitthere: ["mirel", "Keep it there a minute. I'll make tea."],
+    backinfivethen: ["mendel", "Back in five minutes!"],
+    thoughtsotoo: ["mirel", "I thought so too. They're through, it's enough."],
+    tookitagain: ["mirel", "Then I took it again."],
+    iletgo: ["lulu", "I let go. And then I thought there was somebody."],
+    letgoalot: ["mirel", "I let go a lot."],
+    thatsfivenow: ["mirel", "That's five. It isn't long, is it?"],
+    twolights: ["lulu", "There were two lights. By the bend."],
+    twopuddles: ["mirel", "That's two puddles."],
+    roaddips: ["mirel", "The road dips there. I looked at them all night."],
+    lastcar: ["lulu", "The last car. That was my Zaidy."],
+    showingoff: ["mirel", "He drove very nicely. He was showing off."],
+    ifyougotin: ["lulu", "If you got in…"],
+    goodseat: ["mirel", "It was a good seat."],
+    lookwhatcame: ["mirel", "Look what came of it."],
 };
 /** What she can answer (choice.js). */
 export const ANSWER = { with: "Come with me.", back: "Back in five minutes.", noodle: "Noodle.", potato: "Potato.", forgot: "I forgot.", onway: "I was on my way.", sorry: "I'm sorry.", coat: "Put the coat round her." };

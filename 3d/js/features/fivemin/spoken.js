@@ -20,6 +20,8 @@ export const ALSO = {
     puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard", "goright", "goleft"], second: ["goaround"], parking: ["passedagain"],
     // chapter 4
     closet: ["holdit", "draft", "tantefraidy", "youpulled", "inwindows", "atape", "soundedme", "soundslike", "retired", "holdthis", "whatsitfor", "stays37", "ifletgo", "then38", "sugar", "ourroad", "itstops", "busturned", "abagel", "anoval", "whybend", "thetrucks", "thebusdid", "getout", "lighton", "sixtyyears", "whosethese", "tookanumber", "nonames", "and38", "bunim38", "haveaseat", "andtheclock", "atfive", "herwriting", "myglasses", "stringback", "luluno", "inmycar", "howlook", "comesee", "ofcoursecome", "justsaid", "draftagain"],
+    // chapter 5
+    hold: ["keepitthere", "backinfivethen", "thoughtsotoo", "tookitagain", "iletgo", "letgoalot", "thatsfivenow", "twolights", "twopuddles", "roaddips", "lastcar", "showingoff", "ifyougotin", "goodseat", "lookwhatcame"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
