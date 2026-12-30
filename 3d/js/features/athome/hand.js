@@ -18,8 +18,8 @@ export function armOnly(L, on = true) {
 /** From the wrist to where two fingertips meet, in her meters. */
 export const TIPS = 0.105;
 export class Hand {
-    constructor({ size = 1, sleeve = 1.2 } = {}) {
-        const L = this.L = F.lulu(), me = this; this.size = size; this.sleeve = sleeve; this.g = new THREE.Group(); this.g.add(L.obj); this.want = null; this.grip = { g: 0.3, ix: 0.34, th: 0.62 }; const P = L.def.poses; P.athomeHand = { ...P.stand, stiff: true, live(S, t, p) { if (p !== L || !me.want) return; const q = me.want; S.R = { h: q.h, e: q.e, f: q.f, p: q.p, ...me.grip }; } }; L.pose("athomeHand", 0); this.sh = L.at0.armR.clone(); L.fade = () => {};          // (she isn't drawn, only her arm: nobody's face can come too near the lens)
+    constructor({ size = 1, sleeve = 1.2, thin = 1 } = {}) {
+        const L = this.L = F.lulu(), me = this; this.size = size; this.sleeve = sleeve; this.thin = thin; this.g = new THREE.Group(); this.g.add(L.obj); this.want = null; this.grip = { g: 0.3, ix: 0.34, th: 0.62 }; const P = L.def.poses; P.athomeHand = { ...P.stand, stiff: true, live(S, t, p) { if (p !== L || !me.want) return; const q = me.want; S.R = { h: q.h, e: q.e, f: q.f, p: q.p, ...me.grip }; } }; L.pose("athomeHand", 0); this.sh = L.at0.armR.clone(); L.fade = () => {};          // (she isn't drawn, only her arm: nobody's face can come too near the lens)
     }
     /** tip: where the fingertips are · f: which way they point · palm: which way the palm looks · fore: from the wrist to the elbow · up: from the elbow to the shoulder (directions in the world) */
     put(tip, f, palm, fore, up, dt = 1 / 30) {
@@ -27,6 +27,6 @@ export class Hand {
         const loc = v => v.clone().applyQuaternion(I).toArray(), h = w.clone().sub(this.g.position).applyQuaternion(I).divideScalar(s), mid = w.clone().add(Sh).multiplyScalar(0.5); this.want = { h: h.toArray(), f: loc(f), p: loc(palm), e: loc(E.sub(mid).normalize()) }; this.pull(false); L.update(dt, {}); armOnly(L); this.g.updateMatrixWorld(true); this.sh.setFromMatrixPosition(L.B.armR.matrixWorld).sub(this.g.position).applyQuaternion(I).divideScalar(s); this.pull(true);
     }
     /** Her sleeve goes on for a while longer than her arm: so that it leaves the picture and doesn't end in it. */
-    pull(on) { const { armR: A, foreR: E } = this.L.B, [a, e] = this.at || (this.at = [A.position.clone(), E.position.clone()]); A.position.copy(a); E.position.copy(e); if (!on) return; const x = e.clone().multiplyScalar(this.sleeve / this.size / e.length()); E.position.add(x); A.position.sub(x.applyQuaternion(A.quaternion)); this.g.updateMatrixWorld(true); }
+    pull(on) { const { armR: A, foreR: E } = this.L.B, [a, e] = this.at || (this.at = [A.position.clone(), E.position.clone()]); A.position.copy(a); E.position.copy(e); if (!on) return; const x = e.clone().multiplyScalar(this.sleeve / this.size / e.length()); E.position.add(x); A.position.sub(x.applyQuaternion(A.quaternion)); if (this.thin !== 1) { const W = this.L.B.handR, q = W.position.toArray().map(Math.abs), i = q.indexOf(Math.max(...q)), k = this.thin; E.scale.set(k, k, k).setComponent(i, 1); W.scale.set(1 / k, 1 / k, 1 / k).setComponent(i, 1); } this.g.updateMatrixWorld(true); }
     free() { armOnly(this.L, false); this.L.free(); this.g.removeFromParent(); }
 }
