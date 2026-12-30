@@ -1,0 +1,86 @@
+{
+"notmoving.q3e2pd+1~1": {
+"ends": [
+[
+"I'm not moving out.",
+[
+-0.1,
+1.2
+],
+""
+]
+],
+"ipa": "aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"notmoving.q3e2pd+1~2": {
+"ends": [
+[
+"I'm not moving out.",
+[
+1.6,
+1.4
+],
+"climbs"
+]
+],
+"ipa": "h aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"notmoving.q3e2pd+1~3": {
+"ends": [
+[
+"I'm not moving out.",
+[
+-3.5,
+-3.5
+],
+""
+]
+],
+"ipa": "h aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"notmoving.q3e2pd+1~4": {
+"ends": [
+[
+"I'm not moving out.",
+[
+2.2,
+1.6
+],
+"climbs"
+]
+],
+"ipa": "h aɪ n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"notmoving.q3e2pd+1~5": {
+"ends": [
+[
+"I'm not moving out.",
+[
+1.9,
+2.2
+],
+"climbs"
+]
+],
+"ipa": "h aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"notmoving.q3e2pd+1~6": {
+"ends": [
+[
+"I'm not moving out.",
+[
+1.4,
+1.5
+],
+"hangs"
+]
+],
+"ipa": "t aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+}
+}

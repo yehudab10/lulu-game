@@ -1,0 +1,761 @@
+{
+"notmoving.q3e2pd~1": {
+"ends": [
+[
+"I'm not moving out.",
+[
+-1.8,
+-2.5
+],
+""
+]
+],
+"ipa": "h aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"nightadler.wa6zg6~1": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-2.6,
+-3.6
+],
+""
+],
+[
+"Adler.",
+[
+0.5,
+0.4
+],
+"hangs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ɪ z æ b l ɚ ɹ",
+"names": []
+},
+"thatsnotyou.1hottcu~1": {
+"ends": [
+[
+"That's not you.",
+[
+3.7,
+2.4
+],
+"climbs"
+]
+],
+"ipa": "ð æ s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0~1": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-10.5,
+-8.1
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"tryplatz0.plae~1": {
+"ends": [
+[
+"No.",
+[
+-4.3,
+-3.7
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"tryplatz5.plae~1": {
+"ends": [
+[
+"Lulu?",
+[
+4.0,
+3.8
+],
+""
+]
+],
+"ipa": "l ʉ l uː",
+"names": []
+},
+"tryplatz3.plae~1": {
+"ends": [
+[
+"Did you know?",
+[
+0.2,
+0.5
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plae~1": {
+"ends": [
+[
+"No.",
+[
+3.8,
+1.0
+],
+"climbs"
+],
+[
+"You do the left.",
+[
+-4.2,
+-1.2
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notmoving.q3e2pd~2": {
+"ends": [
+[
+"I'm not moving out.",
+[
+-3.8,
+-4.5
+],
+""
+]
+],
+"ipa": "h aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"nightadler.wa6zg6~2": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-4.6,
+-4.5
+],
+""
+],
+[
+"Adler.",
+[
+-0.5,
+-0.5
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ b l ɚ",
+"names": []
+},
+"thatsnotyou.1hottcu~2": {
+"ends": [
+[
+"That's not you.",
+[
+-2.7,
+-0.1
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0~2": {
+"ends": [
+[
+"I can HEAR you!",
+[
+3.5,
+4.3
+],
+"climbs"
+]
+],
+"ipa": "aɪ k ə n h ɪɹ ɹ j uː",
+"names": []
+},
+"tryplatz0.plae~2": {
+"ends": [
+[
+"No.",
+null,
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"tryplatz5.plae~2": {
+"ends": [
+[
+"Lulu?",
+[
+5.5,
+4.5
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plae~2": {
+"ends": [
+[
+"Did you know?",
+[
+4.7,
+4.3
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plae~2": {
+"ends": [
+[
+"No.",
+[
+-3.4,
+-1.0
+],
+""
+],
+[
+"You do the left.",
+[
+-3.2,
+-2.7
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notmoving.q3e2pd~3": {
+"ends": [
+[
+"I'm not moving out.",
+[
+-2.6,
+-4.4
+],
+""
+]
+],
+"ipa": "h aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"nightadler.wa6zg6~3": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-1.4,
+-2.2
+],
+""
+],
+[
+"Adler.",
+[
+1.7,
+0.3
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"thatsnotyou.1hottcu~3": {
+"ends": [
+[
+"That's not you.",
+[
+-2.5,
+-1.4
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0~3": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-14.8,
+-8.6
+],
+""
+]
+],
+"ipa": "aɪ k ʌ n h iː j uː",
+"names": []
+},
+"tryplatz0.plae~3": {
+"ends": [
+[
+"No.",
+[
+-3.0,
+-1.2
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"tryplatz5.plae~3": {
+"ends": [
+[
+"Lulu?",
+[
+4.2,
+3.1
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"tryplatz3.plae~3": {
+"ends": [
+[
+"Did you know?",
+[
+-4.7,
+-2.7
+],
+"falls"
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plae~3": {
+"ends": [
+[
+"No.",
+[
+-2.2,
+-1.1
+],
+""
+],
+[
+"You do the left.",
+[
+-4.4,
+-3.9
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notmoving.q3e2pd~4": {
+"ends": [
+[
+"I'm not moving out.",
+[
+0.8,
+1.4
+],
+"hangs"
+]
+],
+"ipa": "h aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"nightadler.wa6zg6~4": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-1.4,
+-1.3
+],
+""
+],
+[
+"Adler.",
+[
+0.8,
+0.8
+],
+"hangs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"thatsnotyou.1hottcu~4": {
+"ends": [
+[
+"That's not you.",
+[
+-3.9,
+-3.9
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0~4": {
+"ends": [
+[
+"I can HEAR you!",
+[
+0.9,
+1.3
+],
+"hangs"
+]
+],
+"ipa": "aɪ k ə n h ɪ j uː",
+"names": []
+},
+"tryplatz0.plae~4": {
+"ends": [
+[
+"No.",
+[
+-5.3,
+-2.3
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plae~4": {
+"ends": [
+[
+"Lulu?",
+[
+5.4,
+4.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"tryplatz3.plae~4": {
+"ends": [
+[
+"Did you know?",
+[
+5.2,
+4.2
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plae~4": {
+"ends": [
+[
+"No.",
+[
+-3.9,
+-0.9
+],
+""
+],
+[
+"You do the left.",
+[
+-5.4,
+-4.6
+],
+""
+]
+],
+"ipa": "n aʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notmoving.q3e2pd~5": {
+"ends": [
+[
+"I'm not moving out.",
+[
+-2.7,
+-2.7
+],
+""
+]
+],
+"ipa": "h aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"nightadler.wa6zg6~5": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-1.8,
+-3.0
+],
+""
+],
+[
+"Adler.",
+[
+2.4,
+1.4
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ɪ z æ d l ɚ",
+"names": []
+},
+"thatsnotyou.1hottcu~5": {
+"ends": [
+[
+"That's not you.",
+[
+4.7,
+3.6
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0~5": {
+"ends": [
+[
+"I can HEAR you!",
+[
+1.8,
+2.5
+],
+"climbs"
+]
+],
+"ipa": "aɪ k ʌ n h ɪɹ j uː",
+"names": []
+},
+"tryplatz0.plae~5": {
+"ends": [
+[
+"No.",
+null,
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"tryplatz5.plae~5": {
+"ends": [
+[
+"Lulu?",
+[
+2.2,
+1.1
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plae~5": {
+"ends": [
+[
+"Did you know?",
+[
+0.2,
+0.7
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plae~5": {
+"ends": [
+[
+"No.",
+[
+-5.0,
+-3.3
+],
+""
+],
+[
+"You do the left.",
+[
+-3.4,
+-3.2
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notmoving.q3e2pd~6": {
+"ends": [
+[
+"I'm not moving out.",
+[
+-6.6,
+-6.8
+],
+""
+]
+],
+"ipa": "aɪ m n ɑː t m uː v ɪ ŋ aʊ t",
+"names": []
+},
+"nightadler.wa6zg6~6": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-6.7,
+-6.3
+],
+""
+],
+[
+"Adler.",
+[
+3.0,
+2.4
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"thatsnotyou.1hottcu~6": {
+"ends": [
+[
+"That's not you.",
+[
+2.2,
+1.5
+],
+"climbs"
+]
+],
+"ipa": "ð æ s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0~6": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-14.8,
+-11.2
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"tryplatz0.plae~6": {
+"ends": [
+[
+"No.",
+null,
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"tryplatz5.plae~6": {
+"ends": [
+[
+"Lulu?",
+[
+3.2,
+2.3
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plae~6": {
+"ends": [
+[
+"Did you know?",
+[
+-0.3,
+1.8
+],
+""
+]
+],
+"ipa": "d ɪ d dʒ uː n oʊ",
+"names": []
+},
+"tryplatz2.plae~6": {
+"ends": [
+[
+"No.",
+[
+-3.2,
+-0.9
+],
+""
+],
+[
+"You do the left.",
+[
+-4.1,
+-3.8
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+}
+}

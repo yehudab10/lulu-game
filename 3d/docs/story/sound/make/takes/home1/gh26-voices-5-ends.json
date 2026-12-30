@@ -1,0 +1,2405 @@
+{
+"tryplatz1.plab~1": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-0.8,
+-1.1
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plab~1": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-1.0,
+-1.3
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plab~1": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.1,
+-3.8
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɔːɹ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plab~1": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-1.5,
+-1.7
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.6,
+-1.0
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plab~1": {
+"ends": [
+[
+"No.",
+[
+-2.8,
+-1.3
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plab~1": {
+"ends": [
+[
+"Lulu?",
+[
+1.5,
+1.5
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plab~1": {
+"ends": [
+[
+"Did you know?",
+[
+1.8,
+1.4
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plab~1": {
+"ends": [
+[
+"No.",
+[
+-2.7,
+-2.4
+],
+""
+],
+[
+"You do the left.",
+[
+-1.1,
+-2.5
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8~1": {
+"ends": [
+[
+"Not that one.",
+[
+-8.5,
+-8.1
+],
+""
+],
+[
+"That's for the painters.",
+[
+-0.8,
+-0.6
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɔːɹ ð ə p eɪ n ɾ ɚ z",
+"names": []
+},
+"onthekey.16mu7en~1": {
+"ends": [
+[
+"It's on the key.",
+[
+-10.1,
+-7.1
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi~1": {
+"ends": [
+[
+"All right.",
+[
+-2.3,
+-1.7
+],
+""
+],
+[
+"Come.",
+[
+-8.7,
+-5.5
+],
+""
+]
+],
+"ipa": "ɑːɹ ɹ aɪ k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm~1": {
+"ends": [
+[
+"It's bulk night.",
+[
+-2.5,
+-1.6
+],
+""
+]
+],
+"ipa": "ɪ t b ʌ l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv~1": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-7.4,
+-6.6
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"whatswrong.yjthia~1": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-9.6,
+-9.3
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"whosthereima.1jt6jjy~1": {
+"ends": [
+[
+"Who's there?",
+[
+-11.1,
+-9.9
+],
+""
+],
+[
+"Is it morning?",
+[
+8.5,
+7.8
+],
+""
+]
+],
+"ipa": "h uː z ð eɪ ɹ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"trypeg0.pegb~1": {
+"ends": [
+[
+"We've tried.",
+[
+-4.1,
+-2.9
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"trypeg1.pegb~1": {
+"ends": [
+[
+"You haven't eaten, love.",
+[
+-0.9,
+-2.9
+],
+""
+]
+],
+"ipa": "j uː h æ v ɐ n iː d ə n l ʌ v",
+"names": []
+},
+"trypeg2.pegb~1": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+0.0,
+-1.1
+],
+""
+]
+],
+"ipa": "ð æ t s ɪ n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"trypeg3.pegb~1": {
+"ends": [
+[
+"Call first, love.",
+[
+-0.9,
+-0.9
+],
+""
+],
+[
+"So they know.",
+[
+-3.2,
+-2.7
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"dripping.1ok3tuh~1": {
+"ends": [
+[
+"It's dripping!",
+[
+-4.2,
+-4.7
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+4.5,
+2.7
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"dripping.1ok3tuh+1~1": {
+"ends": [
+[
+"It's dripping!",
+[
+1.2,
+0.4
+],
+"hangs"
+],
+[
+"Is that supposed to drip?",
+[
+6.2,
+4.4
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ s t ə d ɹ ɪ p",
+"names": []
+},
+"inparts.ooli4e+b~1": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-2.4,
+-2.4
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-2.3,
+-4.8
+],
+""
+],
+[
+"This is a leg.",
+[
+-2.0,
+-2.4
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"isthisforme.1tzoq2m~1": {
+"ends": [
+[
+"Is that for me?",
+[
+3.9,
+4.5
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m iː",
+"names": []
+},
+"tryplatz1.plab~2": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-0.2,
+-0.4
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plab~2": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+0.1,
+-4.3
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plab~2": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-1.5,
+-3.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plab~2": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.6,
+0.0
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.1,
+0.1
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plab~2": {
+"ends": [
+[
+"No.",
+[
+-3.3,
+-1.4
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plab~2": {
+"ends": [
+[
+"Lulu?",
+[
+-9.1,
+-4.7
+],
+"falls"
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plab~2": {
+"ends": [
+[
+"Did you know?",
+[
+4.0,
+2.8
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plab~2": {
+"ends": [
+[
+"No.",
+[
+-3.2,
+-1.9
+],
+""
+],
+[
+"You do the left.",
+[
+-1.2,
+-1.4
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8~2": {
+"ends": [
+[
+"Not that one.",
+[
+0.7,
+-0.1
+],
+""
+],
+[
+"That's for the painters.",
+[
+-0.8,
+-0.5
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n t ɚ z",
+"names": []
+},
+"onthekey.16mu7en~2": {
+"ends": [
+[
+"It's on the key.",
+[
+-8.6,
+-5.1
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi~2": {
+"ends": [
+[
+"All right.",
+[
+-1.2,
+-0.7
+],
+""
+],
+[
+"Come.",
+[
+-10.2,
+-7.0
+],
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm~2": {
+"ends": [
+[
+"It's bulk night.",
+[
+-1.6,
+-2.1
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv~2": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-7.1,
+-7.7
+],
+""
+]
+],
+"ipa": "j uː oʊ m iː ɐ k oɪ n",
+"names": []
+},
+"whatswrong.yjthia~2": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-13.3,
+-10.8
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"whosthereima.1jt6jjy~2": {
+"ends": [
+[
+"Who's there?",
+[
+0.2,
+0.8
+],
+""
+],
+[
+"Is it morning?",
+[
+12.4,
+6.8
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɹ ɪ z ɪ t m oːɹ n ɪ ŋ",
+"names": []
+},
+"trypeg0.pegb~2": {
+"ends": [
+[
+"We've tried.",
+[
+-4.5,
+-3.4
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"trypeg1.pegb~2": {
+"ends": [
+[
+"You haven't eaten, love.",
+[
+-0.2,
+-1.8
+],
+""
+]
+],
+"ipa": "j uː h æ v ə n iː t ə n l ʌ v",
+"names": []
+},
+"trypeg2.pegb~2": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+0.4,
+-0.5
+],
+""
+]
+],
+"ipa": "ð æ t s ɪ n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"trypeg3.pegb~2": {
+"ends": [
+[
+"Call first, love.",
+[
+-1.5,
+-2.8
+],
+""
+],
+[
+"So they know.",
+[
+-2.9,
+-2.8
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"dripping.1ok3tuh~2": {
+"ends": [
+[
+"It's dripping!",
+[
+-14.0,
+-7.2
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+6.9,
+4.7
+],
+""
+]
+],
+"ipa": "ɪ t d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"dripping.1ok3tuh+1~2": {
+"ends": [
+[
+"It's dripping!",
+[
+-5.5,
+-4.7
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+4.5,
+1.2
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"inparts.ooli4e+b~2": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-3.0,
+-5.5
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-4.7,
+-4.5
+],
+""
+],
+[
+"This is a leg.",
+[
+-4.8,
+-4.8
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"isthisforme.1tzoq2m~2": {
+"ends": [
+[
+"Is that for me?",
+[
+4.3,
+4.7
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m i",
+"names": []
+},
+"tryplatz1.plab~3": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-2.3,
+-2.7
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plab~3": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.4,
+-2.8
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plab~3": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-2.0,
+-2.2
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɔːɹ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plab~3": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-2.4,
+-3.0
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.2,
+-0.6
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɔː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plab~3": {
+"ends": [
+[
+"No.",
+[
+-2.0,
+-1.2
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plab~3": {
+"ends": [
+[
+"Lulu?",
+[
+6.7,
+5.9
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"tryplatz3.plab~3": {
+"ends": [
+[
+"Did you know?",
+[
+0.0,
+0.0
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plab~3": {
+"ends": [
+[
+"No.",
+[
+-1.8,
+-0.9
+],
+""
+],
+[
+"You do the left.",
+[
+-1.0,
+-1.4
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8~3": {
+"ends": [
+[
+"Not that one.",
+[
+-6.7,
+-3.9
+],
+""
+],
+[
+"That's for the painters.",
+[
+-6.8,
+-4.7
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n ɾ ɚ z",
+"names": []
+},
+"onthekey.16mu7en~3": {
+"ends": [
+[
+"It's on the key.",
+[
+-4.6,
+-4.8
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi~3": {
+"ends": [
+[
+"All right.",
+[
+-4.4,
+-4.4
+],
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm~3": {
+"ends": [
+[
+"It's bulk night.",
+[
+-4.0,
+-4.0
+],
+""
+]
+],
+"ipa": "ɪ t s b ɔː k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv~3": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-14.4,
+-12.8
+],
+""
+]
+],
+"ipa": "j uː oʊ m iː ɐ k oɪ n",
+"names": []
+},
+"whatswrong.yjthia~3": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-13.3,
+-13.1
+],
+""
+]
+],
+"ipa": "w ʌ t ɹ ɔ ŋ w ɪ ð ɪ t",
+"names": []
+},
+"whosthereima.1jt6jjy~3": {
+"ends": [
+[
+"Who's there?",
+[
+2.7,
+2.4
+],
+""
+],
+[
+"Is it morning?",
+[
+7.9,
+5.3
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɹ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"trypeg0.pegb~3": {
+"ends": [
+[
+"We've tried.",
+[
+-4.5,
+-3.0
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"trypeg1.pegb~3": {
+"ends": [
+[
+"You haven't eaten, love.",
+[
+-0.9,
+-3.5
+],
+""
+]
+],
+"ipa": "j uː h æ v ɐ n iː d ə n l ʌ v",
+"names": []
+},
+"trypeg2.pegb~3": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-0.2,
+-6.1
+],
+""
+]
+],
+"ipa": "ð æ t ə n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"trypeg3.pegb~3": {
+"ends": [
+[
+"Call first, love.",
+[
+-2.2,
+-2.1
+],
+""
+],
+[
+"So they know.",
+[
+-3.2,
+-2.8
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"dripping.1ok3tuh~3": {
+"ends": [
+[
+"It's dripping!",
+[
+-7.8,
+-6.3
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+4.0,
+3.6
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"dripping.1ok3tuh+1~3": {
+"ends": [
+[
+"It's dripping!",
+[
+4.3,
+3.3
+],
+"climbs"
+],
+[
+"Is that supposed to drip?",
+[
+2.8,
+1.6
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"inparts.ooli4e+b~3": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-4.3,
+-5.4
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-3.0,
+-5.2
+],
+""
+],
+[
+"This is a leg.",
+[
+-3.1,
+-3.3
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"isthisforme.1tzoq2m~3": {
+"ends": [
+[
+"Is that for me?",
+[
+2.1,
+3.2
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m iː",
+"names": []
+},
+"tryplatz1.plab~4": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-2.3,
+-3.7
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plab~4": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.9,
+-3.0
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plab~4": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.9,
+-4.0
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plab~4": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.4,
+-1.2
+],
+""
+],
+[
+"I have two chairs.",
+[
+-3.2,
+-3.7
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plab~4": {
+"ends": [
+[
+"No.",
+[
+-1.6,
+-1.3
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plab~4": {
+"ends": [
+[
+"Lulu?",
+[
+1.3,
+1.3
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plab~4": {
+"ends": [
+[
+"Did you know?",
+[
+-0.2,
+0.0
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plab~4": {
+"ends": [
+[
+"No.",
+[
+-3.1,
+-2.3
+],
+""
+],
+[
+"You do the left.",
+[
+-2.1,
+-2.3
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8~4": {
+"ends": [
+[
+"Not that one.",
+[
+-9.6,
+-8.7
+],
+""
+],
+[
+"That's for the painters.",
+[
+0.7,
+-1.1
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɔːɹ ð ə p eɪ n ɾ ɚ z",
+"names": []
+},
+"onthekey.16mu7en~4": {
+"ends": [
+[
+"It's on the key.",
+[
+-8.8,
+-6.3
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi~4": {
+"ends": [
+[
+"All right.",
+null,
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑː ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm~4": {
+"ends": [
+[
+"It's bulk night.",
+[
+-3.3,
+-3.6
+],
+""
+]
+],
+"ipa": "ɪ t s b ʌ l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv~4": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-8.2,
+-7.7
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"whatswrong.yjthia~4": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-12.4,
+-9.8
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɔ ŋ w ɪ ð ɪ t",
+"names": []
+},
+"whosthereima.1jt6jjy~4": {
+"ends": [
+[
+"Who's there?",
+[
+-13.7,
+-13.0
+],
+""
+],
+[
+"Is it morning?",
+[
+6.0,
+5.3
+],
+""
+]
+],
+"ipa": "h uː z ð eɪ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"trypeg0.pegb~4": {
+"ends": [
+[
+"We've tried.",
+[
+-1.9,
+-0.9
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"trypeg1.pegb~4": {
+"ends": [
+[
+"You haven't eaten, love.",
+[
+-2.3,
+-1.8
+],
+""
+]
+],
+"ipa": "j uː h æ v ə n iː t ə n l ʌ v",
+"names": []
+},
+"trypeg2.pegb~4": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-1.1,
+-2.5
+],
+""
+]
+],
+"ipa": "ð æ t s ɪ n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"trypeg3.pegb~4": {
+"ends": [
+[
+"Call first, love.",
+[
+-2.3,
+-3.3
+],
+""
+],
+[
+"So they know.",
+[
+-4.0,
+-3.8
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"dripping.1ok3tuh~4": {
+"ends": [
+[
+"It's dripping!",
+[
+-3.5,
+-4.3
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+5.7,
+1.5
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"dripping.1ok3tuh+1~4": {
+"ends": [
+[
+"It's dripping!",
+[
+-3.0,
+-3.5
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+0.7,
+1.6
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"inparts.ooli4e+b~4": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-2.4,
+-2.8
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-2.5,
+-4.0
+],
+""
+],
+[
+"This is a leg.",
+[
+-2.4,
+-2.4
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"isthisforme.1tzoq2m~4": {
+"ends": [
+[
+"Is that for me?",
+[
+0.8,
+1.7
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m i",
+"names": []
+},
+"tryplatz1.plab~5": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.6,
+-2.6
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plab~5": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.7,
+-1.7
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plab~5": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.3,
+-5.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plab~5": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-2.0,
+-2.8
+],
+""
+],
+[
+"I have two chairs.",
+[
+-3.4,
+-1.5
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plab~5": {
+"ends": [
+[
+"No.",
+[
+-3.6,
+-2.2
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plab~5": {
+"ends": [
+[
+"Lulu?",
+[
+2.5,
+2.1
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plab~5": {
+"ends": [
+[
+"Did you know?",
+[
+3.6,
+3.4
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plab~5": {
+"ends": [
+[
+"No.",
+[
+-1.3,
+-0.8
+],
+""
+],
+[
+"You do the left.",
+[
+-1.8,
+-2.6
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8~5": {
+"ends": [
+[
+"Not that one.",
+[
+-2.4,
+-2.5
+],
+""
+],
+[
+"That's for the painters.",
+[
+-2.2,
+-0.8
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n ɾ ɚ z",
+"names": []
+},
+"onthekey.16mu7en~5": {
+"ends": [
+[
+"It's on the key.",
+[
+-8.4,
+-5.6
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi~5": {
+"ends": [
+[
+"All right.",
+[
+2.8,
+1.7
+],
+"climbs"
+],
+[
+"Come.",
+[
+-6.8,
+-6.8
+],
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm~5": {
+"ends": [
+[
+"It's bulk night.",
+[
+-7.6,
+-6.0
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv~5": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-8.6,
+-7.6
+],
+""
+]
+],
+"ipa": "j uː oʊ m iː ɐ k oɪ n",
+"names": []
+},
+"whatswrong.yjthia~5": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-9.6,
+-10.8
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"whosthereima.1jt6jjy~5": {
+"ends": [
+[
+"Who's there?",
+[
+-13.9,
+-13.2
+],
+""
+],
+[
+"Is it morning?",
+[
+7.3,
+6.4
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɪ z ɪ t m oːɹ n ɪ ŋ",
+"names": []
+},
+"trypeg0.pegb~5": {
+"ends": [
+[
+"We've tried.",
+[
+-2.5,
+-1.3
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"trypeg1.pegb~5": {
+"ends": [
+[
+"You haven't eaten, love.",
+[
+-0.6,
+-1.7
+],
+""
+]
+],
+"ipa": "j uː h æ v ə n iː t ə n l ʌ v",
+"names": []
+},
+"trypeg2.pegb~5": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-1.3,
+-1.5
+],
+""
+]
+],
+"ipa": "ð æ t s ɪ n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"trypeg3.pegb~5": {
+"ends": [
+[
+"Call first, love.",
+[
+-1.0,
+-2.7
+],
+""
+],
+[
+"So they know.",
+[
+-2.6,
+-3.1
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"dripping.1ok3tuh~5": {
+"ends": [
+[
+"It's dripping!",
+[
+-3.3,
+-5.3
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+5.8,
+3.0
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"dripping.1ok3tuh+1~5": {
+"ends": [
+[
+"It's dripping!",
+[
+-4.2,
+-4.0
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+4.9,
+1.6
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ s t ə d ɹ ɪ p",
+"names": []
+},
+"inparts.ooli4e+b~5": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-5.2,
+-5.2
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-0.5,
+-2.3
+],
+""
+],
+[
+"This is a leg.",
+[
+-4.9,
+-4.9
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"isthisforme.1tzoq2m~5": {
+"ends": [
+[
+"Is that for me?",
+[
+3.4,
+3.4
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m iː",
+"names": []
+},
+"tryplatz1.plab~6": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-2.9,
+-2.8
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plab~6": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.6,
+-0.7
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plab~6": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-1.1,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plab~6": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+0.0,
+-0.3
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.6,
+-0.7
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plab~6": {
+"ends": [
+[
+"No.",
+[
+-1.5,
+-1.2
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plab~6": {
+"ends": [
+[
+"Lulu?",
+[
+-3.1,
+-3.1
+],
+"falls"
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"tryplatz3.plab~6": {
+"ends": [
+[
+"Did you know?",
+[
+3.1,
+2.4
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plab~6": {
+"ends": [
+[
+"No.",
+[
+-1.2,
+-0.8
+],
+""
+],
+[
+"You do the left.",
+[
+0.4,
+-0.8
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8~6": {
+"ends": [
+[
+"Not that one.",
+[
+-0.3,
+-0.8
+],
+""
+],
+[
+"That's for the painters.",
+[
+-3.4,
+-3.6
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ə n ð æ t s f ɜː ð ə p eɪ n t ɚ z",
+"names": []
+},
+"onthekey.16mu7en~6": {
+"ends": [
+[
+"It's on the key.",
+[
+-8.2,
+-8.4
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi~6": {
+"ends": [
+[
+"All right.",
+[
+-0.6,
+-1.2
+],
+""
+],
+[
+"Come.",
+[
+-6.7,
+-6.1
+],
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm~6": {
+"ends": [
+[
+"It's bulk night.",
+[
+2.9,
+2.3
+],
+"climbs"
+]
+],
+"ipa": "ɪ t s b ʌ l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv~6": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-8.0,
+-8.1
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"whatswrong.yjthia~6": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-8.2,
+-7.7
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"whosthereima.1jt6jjy~6": {
+"ends": [
+[
+"Who's there?",
+[
+-9.9,
+-9.2
+],
+""
+],
+[
+"Is it morning?",
+[
+8.5,
+7.4
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"trypeg0.pegb~6": {
+"ends": [
+[
+"We've tried.",
+[
+-2.5,
+-1.5
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"trypeg1.pegb~6": {
+"ends": [
+[
+"You haven't eaten, love.",
+[
+0.1,
+-5.8
+],
+""
+]
+],
+"ipa": "j uː h æ v ə n iː t ə n l ʌ v",
+"names": []
+},
+"trypeg2.pegb~6": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+0.0,
+-0.6
+],
+""
+]
+],
+"ipa": "ð æ t ə n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"trypeg3.pegb~6": {
+"ends": [
+[
+"Call first, love.",
+[
+-1.1,
+-2.7
+],
+""
+],
+[
+"So they know.",
+[
+-3.5,
+-3.5
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"dripping.1ok3tuh~6": {
+"ends": [
+[
+"It's dripping!",
+[
+-5.8,
+-2.1
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+1.6,
+0.1
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"dripping.1ok3tuh+1~6": {
+"ends": [
+[
+"It's dripping!",
+[
+1.4,
+-0.1
+],
+""
+],
+[
+"Is that supposed to drip?",
+[
+0.1,
+1.3
+],
+""
+]
+],
+"ipa": "ɪ t s d ɹ ɪ p ɪ ŋ ɪ z ð æ t s ə p oʊ z t ə d ɹ ɪ p",
+"names": []
+},
+"inparts.ooli4e+b~6": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-3.1,
+-2.9
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-1.1,
+-3.2
+],
+""
+],
+[
+"This is a leg.",
+[
+-4.0,
+-5.1
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t æ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"isthisforme.1tzoq2m~6": {
+"ends": [
+[
+"Is that for me?",
+[
+3.2,
+2.7
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m i",
+"names": []
+}
+}

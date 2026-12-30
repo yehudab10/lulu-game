@@ -1,0 +1,506 @@
+{
+"mysandwich.2z31ex+1~1": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-3.0,
+-4.0
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"moreleft.c04n4w+1~1": {
+"ends": [
+[
+"More left!",
+[
+-8.2,
+-6.6
+],
+""
+]
+],
+"ipa": "oʊ m ɔːɹ l ɛ f t",
+"names": []
+},
+"nicebreeze.1xq6xgc+1~1": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-1.3,
+-8.8
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɹ iː z ʌ p h ɪɹ ɹ",
+"names": []
+},
+"congrats.1baqpny+2~1": {
+"ends": [
+[
+"Congratulations.",
+[
+-4.5,
+-5.0
+],
+""
+]
+],
+"ipa": "k ə n ɡ ɹ æ dʒ uː ʊ l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy+1~1": {
+"ends": [
+[
+"I started in April.",
+[
+-1.2,
+-1.2
+],
+""
+]
+],
+"ipa": "l aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"congrats.1baqpny+1~1": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.2,
+-4.8
+],
+""
+]
+],
+"ipa": "k ə n ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"mysandwich.2z31ex+1~2": {
+"ends": [
+[
+"That's my sandwich.",
+[
+0.6,
+1.8
+],
+"hangs"
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"moreleft.c04n4w+1~2": {
+"ends": [
+[
+"More left!",
+[
+-12.6,
+-10.3
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"nicebreeze.1xq6xgc+1~2": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+6.2,
+6.5
+],
+"climbs"
+]
+],
+"ipa": "ð ɛ z ɐ b ɹ iː z ʌ p h iː",
+"names": []
+},
+"congrats.1baqpny+2~2": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.7,
+-4.6
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy+1~2": {
+"ends": [
+[
+"I started in April.",
+[
+-3.5,
+-3.8
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"congrats.1baqpny+1~2": {
+"ends": [
+[
+"Congratulations.",
+[
+-5.1,
+-6.4
+],
+""
+]
+],
+"ipa": "k ə n ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"mysandwich.2z31ex+1~3": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-2.2,
+-3.0
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"moreleft.c04n4w+1~3": {
+"ends": [
+[
+"More left!",
+[
+-4.2,
+-4.4
+],
+""
+]
+],
+"ipa": "n oʊ m ɔːɹ l ɛ f t",
+"names": []
+},
+"nicebreeze.1xq6xgc+1~3": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-1.1,
+-8.0
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ɐ b ɹ iː z ʌ p h ɪɹ ɹ",
+"names": []
+},
+"congrats.1baqpny+2~3": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.7,
+-4.3
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy+1~3": {
+"ends": [
+[
+"I started in April.",
+[
+-2.8,
+-3.8
+],
+""
+]
+],
+"ipa": "l aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"congrats.1baqpny+1~3": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.8,
+-5.3
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"mysandwich.2z31ex+1~4": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-5.4,
+-4.2
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"moreleft.c04n4w+1~4": {
+"ends": [
+[
+"More left!",
+[
+-4.4,
+-2.3
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"nicebreeze.1xq6xgc+1~4": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-9.1,
+-4.7
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɹ iː z ʌ p h ɪ ɹ",
+"names": []
+},
+"congrats.1baqpny+2~4": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.7,
+-5.2
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy+1~4": {
+"ends": [
+[
+"I started in April.",
+[
+-3.7,
+-3.9
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"congrats.1baqpny+1~4": {
+"ends": [
+[
+"Congratulations.",
+[
+-6.4,
+-7.3
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ ʊ l eɪ ʃ ə n z",
+"names": []
+},
+"mysandwich.2z31ex+1~5": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-7.3,
+-6.1
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"moreleft.c04n4w+1~5": {
+"ends": [
+[
+"More left!",
+[
+2.8,
+2.0
+],
+"climbs"
+]
+],
+"ipa": "m oːɹ l ɛ f t",
+"names": []
+},
+"nicebreeze.1xq6xgc+1~5": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-12.0,
+-9.3
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɹ iː z ʌ p h iː ɹ",
+"names": []
+},
+"congrats.1baqpny+2~5": {
+"ends": [
+[
+"Congratulations.",
+[
+-7.5,
+-8.3
+],
+""
+]
+],
+"ipa": "k ə n ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy+1~5": {
+"ends": [
+[
+"I started in April.",
+[
+-5.1,
+-5.0
+],
+""
+]
+],
+"ipa": "l aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"congrats.1baqpny+1~5": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.5,
+-6.6
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"mysandwich.2z31ex+1~6": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-1.1,
+-1.0
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"moreleft.c04n4w+1~6": {
+"ends": [
+[
+"More left!",
+[
+0.3,
+0.2
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"nicebreeze.1xq6xgc+1~6": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+0.6,
+-4.3
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɹ iː z ʌ p h iː ɹ",
+"names": []
+},
+"congrats.1baqpny+2~6": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.4,
+-3.4
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy+1~6": {
+"ends": [
+[
+"I started in April.",
+[
+-1.9,
+-1.0
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"congrats.1baqpny+1~6": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.1,
+-4.8
+],
+""
+]
+],
+"ipa": "k ə n ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+}
+}

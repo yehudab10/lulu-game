@@ -1,0 +1,554 @@
+{
+"onthekey.16mu7en+1~1": {
+"ends": [
+[
+"It's on the key.",
+[
+-8.9,
+-5.9
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"bulknight.1ylw0tm+1~1": {
+"ends": [
+[
+"It's bulk night.",
+[
+-4.0,
+-4.8
+],
+""
+]
+],
+"ipa": "ɪ t s b ʌ l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+1~1": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-17.2,
+-15.3
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"whosthereima.1jt6jjy+1~1": {
+"ends": [
+[
+"Who's there?",
+[
+-9.5,
+-9.4
+],
+""
+],
+[
+"Is it morning?",
+[
+9.9,
+8.2
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɹ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"whatswrong.yjthia+1~1": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-14.2,
+-8.9
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"isthisforme.1tzoq2m+1~1": {
+"ends": [
+[
+"Is that for me?",
+[
+1.8,
+2.7
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m iː",
+"names": []
+},
+"onthekey.16mu7en+1~2": {
+"ends": [
+[
+"It's on the key.",
+[
+-3.5,
+-3.1
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"bulknight.1ylw0tm+1~2": {
+"ends": [
+[
+"It's bulk night.",
+[
+-3.1,
+-3.3
+],
+""
+]
+],
+"ipa": "ɪ t s b ʌ l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+1~2": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-9.7,
+-8.6
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"whosthereima.1jt6jjy+1~2": {
+"ends": [
+[
+"Who's there?",
+[
+-15.9,
+-13.9
+],
+""
+],
+[
+"Is it morning?",
+[
+9.2,
+7.8
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɹ ɪ z ɪ t m oːɹ n ɪ ŋ",
+"names": []
+},
+"whatswrong.yjthia+1~2": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-15.6,
+-14.1
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"isthisforme.1tzoq2m+1~2": {
+"ends": [
+[
+"Is that for me?",
+[
+3.2,
+3.2
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m iː",
+"names": []
+},
+"onthekey.16mu7en+1~3": {
+"ends": [
+[
+"It's on the key.",
+[
+-6.7,
+-6.8
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"bulknight.1ylw0tm+1~3": {
+"ends": [
+[
+"It's bulk night.",
+[
+-3.8,
+-3.3
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+1~3": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-7.7,
+-6.1
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"whosthereima.1jt6jjy+1~3": {
+"ends": [
+[
+"Who's there?",
+[
+-14.1,
+-13.9
+],
+""
+],
+[
+"Is it morning?",
+[
+6.6,
+6.6
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"whatswrong.yjthia+1~3": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-8.1,
+-12.5
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"isthisforme.1tzoq2m+1~3": {
+"ends": [
+[
+"Is that for me?",
+[
+0.8,
+-2.0
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m iː",
+"names": []
+},
+"onthekey.16mu7en+1~4": {
+"ends": [
+[
+"It's on the key.",
+[
+-7.4,
+-4.9
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"bulknight.1ylw0tm+1~4": {
+"ends": [
+[
+"It's bulk night.",
+[
+-3.0,
+-2.2
+],
+""
+]
+],
+"ipa": "t b ɔ l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+1~4": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-9.1,
+-11.4
+],
+""
+]
+],
+"ipa": "d iː j uː oʊ m iː ɐ k oɪ n",
+"names": []
+},
+"whosthereima.1jt6jjy+1~4": {
+"ends": [
+[
+"Who's there?",
+[
+-5.5,
+-3.2
+],
+""
+],
+[
+"Is it morning?",
+[
+8.7,
+6.5
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɹ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"whatswrong.yjthia+1~4": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-10.9,
+-13.3
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"isthisforme.1tzoq2m+1~4": {
+"ends": [
+[
+"Is that for me?",
+[
+2.1,
+2.7
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m iː",
+"names": []
+},
+"onthekey.16mu7en+1~5": {
+"ends": [
+[
+"It's on the key.",
+[
+-11.0,
+-8.8
+],
+""
+]
+],
+"ipa": "ɪ s ɔ n ð ə k iː",
+"names": []
+},
+"bulknight.1ylw0tm+1~5": {
+"ends": [
+[
+"It's bulk night.",
+[
+0.2,
+-0.1
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+1~5": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-7.3,
+-7.7
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"whosthereima.1jt6jjy+1~5": {
+"ends": [
+[
+"Who's there?",
+[
+-14.7,
+-14.2
+],
+""
+],
+[
+"Is it morning?",
+[
+10.5,
+8.4
+],
+""
+]
+],
+"ipa": "h uː z ð ɛ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"whatswrong.yjthia+1~5": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-14.8,
+-11.6
+],
+""
+]
+],
+"ipa": "w ʌ t s ɹ ɑː ŋ w ɪ ð ɪ t",
+"names": []
+},
+"isthisforme.1tzoq2m+1~5": {
+"ends": [
+[
+"Is that for me?",
+[
+5.4,
+5.4
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m iː",
+"names": []
+},
+"onthekey.16mu7en+1~6": {
+"ends": [
+[
+"It's on the key.",
+[
+-10.4,
+-7.4
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"bulknight.1ylw0tm+1~6": {
+"ends": [
+[
+"It's bulk night.",
+[
+-6.9,
+-6.2
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+1~6": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-6.2,
+-6.4
+],
+""
+]
+],
+"ipa": "j uː oʊ m iː ɐ k oɪ n",
+"names": []
+},
+"whosthereima.1jt6jjy+1~6": {
+"ends": [
+[
+"Who's there?",
+[
+-17.1,
+-16.8
+],
+""
+],
+[
+"Is it morning?",
+[
+7.9,
+6.0
+],
+""
+]
+],
+"ipa": "h uː z ð eɪ ɪ z ɪ t m ɔːɹ n ɪ ŋ",
+"names": []
+},
+"whatswrong.yjthia+1~6": {
+"ends": [
+[
+"What's wrong with it?",
+[
+-14.1,
+-12.6
+],
+""
+]
+],
+"ipa": "w ʌ s ɹ ɔ ŋ w ɪ ð ɪ t",
+"names": []
+},
+"isthisforme.1tzoq2m+1~6": {
+"ends": [
+[
+"Is that for me?",
+[
+2.7,
+4.1
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɜː m iː",
+"names": []
+}
+}

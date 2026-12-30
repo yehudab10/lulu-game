@@ -1,0 +1,902 @@
+{
+"thatsmine.ala33t+1~1": {
+"ends": [
+[
+"That's mine!",
+[
+-8.6,
+-7.1
+],
+""
+],
+[
+"THAT'S MINE!",
+[
+-10.3,
+-9.2
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ n ð æ t m aɪ n",
+"names": []
+},
+"nightadler.wa6zg6+1~1": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-3.1,
+-2.7
+],
+""
+],
+[
+"Adler.",
+[
+0.4,
+-0.1
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ ɹ",
+"names": []
+},
+"nightadler.wa6zg6+2~1": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-1.7,
+-2.3
+],
+""
+],
+[
+"Adler.",
+[
+0.2,
+-0.1
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ɪ z æ d l ɚ",
+"names": []
+},
+"canhearyou.alrgj0+1~1": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-9.1,
+-4.2
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"inmyeyes.1hib0jd+1~1": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-9.5,
+-7.4
+],
+""
+]
+],
+"ipa": "ɪ t s ɪ n m aɪ aɪ z",
+"names": []
+},
+"nowmyside.k4e0y4+2~1": {
+"ends": [
+[
+"It's MINE!",
+[
+-14.7,
+-10.0
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"butwhenyoudo.18etd86+2~1": {
+"ends": [
+[
+"But when you do.",
+[
+-13.7,
+-11.9
+],
+""
+]
+],
+"ipa": "p oɜ w ei5 n j y5 tɕ i.5",
+"names": []
+},
+"nowmyside.k4e0y4+1~1": {
+"ends": [
+[
+"It's MINE!",
+[
+-13.3,
+-9.9
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"mysandwich.2z31ex+2~1": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-5.0,
+-0.6
+],
+""
+]
+],
+"ipa": "ð æ t m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"thatsmine.ala33t+1~2": {
+"ends": [
+[
+"That's mine!",
+[
+-10.3,
+-6.8
+],
+""
+],
+[
+"THAT'S MINE!",
+[
+-11.3,
+-9.9
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ n ð æ t m aɪ n",
+"names": []
+},
+"nightadler.wa6zg6+1~2": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-6.7,
+-4.5
+],
+""
+],
+[
+"Adler.",
+[
+4.1,
+3.3
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"nightadler.wa6zg6+2~2": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-2.2,
+-2.4
+],
+""
+],
+[
+"Adler.",
+[
+-0.8,
+0.0
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"canhearyou.alrgj0+1~2": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-9.5,
+-5.0
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"inmyeyes.1hib0jd+1~2": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-1.7,
+-4.4
+],
+""
+]
+],
+"ipa": "ɪ t s ɪ n m aɪ aɪ z",
+"names": []
+},
+"nowmyside.k4e0y4+2~2": {
+"ends": [
+[
+"It's MINE!",
+[
+-13.8,
+-10.1
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"butwhenyoudo.18etd86+2~2": {
+"ends": [
+[
+"But when you do.",
+[
+-11.3,
+-5.7
+],
+""
+]
+],
+"ipa": "p ʌ w ʌ n j uː t y5",
+"names": []
+},
+"nowmyside.k4e0y4+1~2": {
+"ends": [
+[
+"It's MINE!",
+[
+-17.8,
+-13.7
+],
+""
+]
+],
+"ipa": "ɪ t m aɪ n",
+"names": []
+},
+"mysandwich.2z31ex+2~2": {
+"ends": [
+[
+"That's my sandwich.",
+[
+2.9,
+1.7
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"thatsmine.ala33t+1~3": {
+"ends": [
+[
+"That's mine!",
+[
+-9.1,
+-7.1
+],
+""
+],
+[
+"THAT'S MINE!",
+[
+-10.2,
+-8.4
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ n ð æ t s m aɪ n",
+"names": []
+},
+"nightadler.wa6zg6+1~3": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-0.9,
+-7.6
+],
+""
+],
+[
+"Adler.",
+[
+-0.7,
+-0.8
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"nightadler.wa6zg6+2~3": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-2.8,
+-2.8
+],
+""
+],
+[
+"Adler.",
+[
+0.1,
+0.2
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ b l ɚ",
+"names": []
+},
+"canhearyou.alrgj0+1~3": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-12.1,
+-5.8
+],
+""
+]
+],
+"ipa": "aɪ k ʌ n h ɪɹ j uː",
+"names": []
+},
+"inmyeyes.1hib0jd+1~3": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-2.6,
+-2.8
+],
+""
+]
+],
+"ipa": "ɪ t ɪ n m aɪ aɪ z",
+"names": []
+},
+"nowmyside.k4e0y4+2~3": {
+"ends": [
+[
+"It's MINE!",
+[
+-3.7,
+-13.1
+],
+""
+]
+],
+"ipa": "ɪ t m aɪ n",
+"names": []
+},
+"butwhenyoudo.18etd86+2~3": {
+"ends": [
+[
+"But when you do.",
+[
+2.4,
+2.6
+],
+"climbs"
+]
+],
+"ipa": "b ʌ w ɛ j uː d uː",
+"names": []
+},
+"nowmyside.k4e0y4+1~3": {
+"ends": [
+[
+"It's MINE!",
+[
+-16.0,
+-9.1
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"mysandwich.2z31ex+2~3": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-3.8,
+-2.7
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"thatsmine.ala33t+1~4": {
+"ends": [
+[
+"That's mine!",
+[
+-15.5,
+-7.9
+],
+""
+],
+[
+"THAT'S MINE!",
+[
+-13.8,
+-9.8
+],
+""
+]
+],
+"ipa": "s m aɪ n ð æ t s m aɪ n",
+"names": []
+},
+"nightadler.wa6zg6+1~4": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-2.9,
+-2.6
+],
+""
+],
+[
+"Adler.",
+[
+5.4,
+4.2
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ ɹ",
+"names": []
+},
+"nightadler.wa6zg6+2~4": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-1.5,
+-2.3
+],
+""
+],
+[
+"Adler.",
+[
+0.7,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ ɹ",
+"names": []
+},
+"canhearyou.alrgj0+1~4": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-11.2,
+-4.2
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"inmyeyes.1hib0jd+1~4": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-2.3,
+-16.2
+],
+""
+]
+],
+"ipa": "ɪ s ɪ n m aɪ aɪ z",
+"names": []
+},
+"nowmyside.k4e0y4+2~4": {
+"ends": [
+[
+"It's MINE!",
+[
+-10.6,
+-12.4
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"butwhenyoudo.18etd86+2~4": {
+"ends": [
+[
+"But when you do.",
+[
+2.6,
+2.3
+],
+"climbs"
+]
+],
+"ipa": "p oɜ w ei5 n j y5 tɕ y5",
+"names": []
+},
+"nowmyside.k4e0y4+1~4": {
+"ends": [
+[
+"It's MINE!",
+[
+-14.0,
+-10.0
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"mysandwich.2z31ex+2~4": {
+"ends": [
+[
+"That's my sandwich.",
+[
+2.4,
+2.3
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"thatsmine.ala33t+1~5": {
+"ends": [
+[
+"That's mine!",
+[
+-13.8,
+-10.0
+],
+""
+],
+[
+"THAT'S MINE!",
+[
+-16.0,
+-8.8
+],
+""
+]
+],
+"ipa": "a t s m aɪ n ð æ t s m aɪ n",
+"names": []
+},
+"nightadler.wa6zg6+1~5": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-0.7,
+-1.8
+],
+""
+],
+[
+"Adler.",
+[
+-0.5,
+-0.3
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ɪ z æ d l ɚ",
+"names": []
+},
+"nightadler.wa6zg6+2~5": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-2.1,
+-4.2
+],
+""
+],
+[
+"Adler.",
+[
+3.0,
+2.0
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"canhearyou.alrgj0+1~5": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-15.7,
+-10.5
+],
+""
+]
+],
+"ipa": "aɪ k ə n h ɪɹ j uː",
+"names": []
+},
+"inmyeyes.1hib0jd+1~5": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-2.7,
+-5.9
+],
+""
+]
+],
+"ipa": "ɪ t ɪ n m aɪ aɪ z",
+"names": []
+},
+"nowmyside.k4e0y4+2~5": {
+"ends": [
+[
+"It's MINE!",
+[
+-8.4,
+-11.6
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"butwhenyoudo.18etd86+2~5": {
+"ends": [
+[
+"But when you do.",
+[
+5.7,
+3.7
+],
+"climbs"
+]
+],
+"ipa": "b ʌ t w ʌ n j uː d uː",
+"names": []
+},
+"nowmyside.k4e0y4+1~5": {
+"ends": [
+[
+"It's MINE!",
+[
+0.4,
+0.0
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"mysandwich.2z31ex+2~5": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-9.0,
+-7.9
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"thatsmine.ala33t+1~6": {
+"ends": [
+[
+"That's mine!",
+[
+-9.2,
+-7.4
+],
+""
+],
+[
+"THAT'S MINE!",
+[
+-9.6,
+-7.2
+],
+""
+]
+],
+"ipa": "ð a t s m aɪ n ð a t s m aɪ n",
+"names": []
+},
+"nightadler.wa6zg6+1~6": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-5.9,
+-5.3
+],
+""
+],
+[
+"Adler.",
+[
+2.0,
+1.2
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"nightadler.wa6zg6+2~6": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-4.4,
+-3.6
+],
+""
+],
+[
+"Adler.",
+[
+-0.4,
+-0.4
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ɪ z æ d l ɚ",
+"names": []
+},
+"canhearyou.alrgj0+1~6": {
+"ends": [
+[
+"I can HEAR you!",
+[
+0.1,
+0.3
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"inmyeyes.1hib0jd+1~6": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-1.8,
+-7.8
+],
+""
+]
+],
+"ipa": "ɪ t s ɪ n m aɪ aɪ z",
+"names": []
+},
+"nowmyside.k4e0y4+2~6": {
+"ends": [
+[
+"It's MINE!",
+[
+-17.0,
+-10.8
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"butwhenyoudo.18etd86+2~6": {
+"ends": [
+[
+"But when you do.",
+[
+5.1,
+4.3
+],
+"climbs"
+]
+],
+"ipa": "b ʌ w ɛ n j uː d uː",
+"names": []
+},
+"nowmyside.k4e0y4+1~6": {
+"ends": [
+[
+"It's MINE!",
+[
+-15.3,
+-11.5
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"mysandwich.2z31ex+2~6": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-2.1,
+-2.1
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+}
+}

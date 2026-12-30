@@ -1,0 +1,2783 @@
+{
+"notthatone.ky1gl8+b~1": {
+"ends": [
+[
+"Not that one.",
+[
+-3.1,
+-3.2
+],
+""
+],
+[
+"That's for the painters.",
+[
+-6.4,
+-5.7
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n t ɚ z",
+"names": []
+},
+"gotthepaper.uvxgv1+b~1": {
+"ends": [
+[
+"You got the paper.",
+[
+4.5,
+4.4
+],
+"climbs"
+],
+[
+"It's real.",
+[
+-6.7,
+-5.0
+],
+""
+],
+[
+"One coin.",
+[
+-7.0,
+-6.6
+],
+""
+]
+],
+"ipa": "j uː ɡ a t ð ə p eɪ p ɚ ɪ t s ɹ iː l w ʌ n k oɪ n",
+"names": []
+},
+"pianos.1drh408+b~1": {
+"ends": [
+[
+"It's from 1931.",
+[
+-3.8,
+-5.8
+],
+""
+],
+[
+"Everybody had a piano.",
+[
+-5.8,
+-6.9
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ ʌ m n aɪ n t iː n θ ɜː ɾ i w ʌ n ɛ v ɹ i b ʌ d i h æ d ɐ p i æ n oʊ",
+"names": []
+},
+"leavecoin.1isgcx9+b~1": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+0.8,
+2.0
+],
+"hangs"
+],
+[
+"That way nobody moves in for the money.",
+[
+-4.6,
+-7.5
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ d i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"onthekey.16mu7en+b~1": {
+"ends": [
+[
+"It's on the key.",
+[
+-7.6,
+-6.2
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi+b~1": {
+"ends": [
+[
+"All right.",
+null,
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑː ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm+b~1": {
+"ends": [
+[
+"It's bulk night.",
+[
+-4.6,
+-4.5
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+b~1": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-6.8,
+-6.8
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"thatsnotyou.1hottcu+b~1": {
+"ends": [
+[
+"That's not you.",
+[
+-0.9,
+-4.0
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0+b~1": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-4.0,
+-14.9
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"nicefloor.2wczhg+b~1": {
+"ends": [
+[
+"That's right over me.",
+[
+-5.2,
+-9.2
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+-13.1,
+-7.6
+],
+""
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m iː aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo+b~1": {
+"ends": [
+[
+"What floor?",
+[
+11.8,
+11.3
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-14.5,
+-12.2
+],
+""
+],
+[
+"I'm on the board.",
+[
+-11.3,
+-9.3
+],
+""
+]
+],
+"ipa": "w ʌ t f l oʊ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryfein1.feib~1": {
+"ends": [
+[
+"Thursday at four.",
+[
+4.7,
+3.1
+],
+"climbs"
+],
+[
+"Four minutes.",
+[
+4.4,
+3.5
+],
+"climbs"
+],
+[
+"Standing up.",
+[
+3.5,
+2.9
+],
+"climbs"
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feib~1": {
+"ends": [
+[
+"Don't be late.",
+[
+-1.1,
+-0.1
+],
+""
+],
+[
+"Don't be early.",
+[
+-0.2,
+-0.6
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-2.4,
+-3.4
+],
+""
+]
+],
+"ipa": "d oʊ n t p i l eɪ t d oʊ n t p i ɜː l i aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryconnie0.conb~1": {
+"ends": [
+[
+"You move something!",
+[
+-10.8,
+-14.1
+],
+""
+]
+],
+"ipa": "j uː m uː v s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.conb~1": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-6.8,
+-4.2
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.conb~1": {
+"ends": [
+[
+"It isn't late.",
+[
+5.3,
+1.9
+],
+"climbs"
+],
+[
+"That's the trouble.",
+[
+-6.6,
+-2.5
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"trywinston2.win~1": {
+"ends": [
+[
+"It's late.",
+[
+-4.0,
+-4.0
+],
+""
+]
+],
+"ipa": "h ɪ t s l eɪ t",
+"names": []
+},
+"trywinston0.win~1": {
+"ends": [
+[
+"It pulls apart, you know.",
+[
+0.6,
+-3.9
+],
+""
+]
+],
+"ipa": "ɪ t p ʊ l z ɐ p ɑːɹ t j uː n oʊ",
+"names": []
+},
+"trywinston1.win~1": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-2.8,
+-4.2
+],
+""
+]
+],
+"ipa": "h iː n ɛ v ɚ ɡ ɛ t s ɛ n i s ʌ n ð ɛ",
+"names": []
+},
+"isthatallowed.14na9mj~1": {
+"ends": [
+[
+"Is that allowed?",
+[
+8.5,
+8.5
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɐ l aʊ d",
+"names": []
+},
+"tryplatz0.plac~1": {
+"ends": [
+[
+"No.",
+[
+-3.2,
+-1.7
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"tryplatz5.plac~1": {
+"ends": [
+[
+"Lulu?",
+[
+-3.8,
+-2.4
+],
+"falls"
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plac~1": {
+"ends": [
+[
+"Did you know?",
+[
+3.7,
+3.2
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː n oʊ",
+"names": []
+},
+"tryplatz2.plac~1": {
+"ends": [
+[
+"No.",
+[
+-1.9,
+-1.6
+],
+""
+],
+[
+"You do the left.",
+[
+-1.1,
+-1.2
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8+b~2": {
+"ends": [
+[
+"Not that one.",
+[
+-1.4,
+-3.3
+],
+""
+],
+[
+"That's for the painters.",
+[
+-6.0,
+-4.1
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n t ɚ z",
+"names": []
+},
+"gotthepaper.uvxgv1+b~2": {
+"ends": [
+[
+"You got the paper.",
+null,
+""
+],
+[
+"It's real.",
+[
+-9.1,
+-6.8
+],
+""
+],
+[
+"One coin.",
+[
+-8.0,
+-7.3
+],
+""
+]
+],
+"ipa": "j uː ɡ a t ð ə p eɪ p ɚ ɪ t s ɹ iː əl w ʌ n k oɪ n",
+"names": []
+},
+"pianos.1drh408+b~2": {
+"ends": [
+[
+"It's from 1931.",
+[
+-4.7,
+-5.6
+],
+""
+],
+[
+"Everybody had a piano.",
+[
+-4.6,
+-6.2
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ ʌ m n aɪ n t iː n θ ɜː ɾ i w ʌ n ɛ v ɹ i b ʌ d i h æ d ɐ p i æ n oʊ",
+"names": []
+},
+"leavecoin.1isgcx9+b~2": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-5.7,
+-8.4
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-2.4,
+-5.8
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ ɾ i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"onthekey.16mu7en+b~2": {
+"ends": [
+[
+"It's on the key.",
+[
+-2.8,
+-2.9
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi+b~2": {
+"ends": [
+[
+"All right.",
+[
+-6.2,
+-5.3
+],
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm+b~2": {
+"ends": [
+[
+"It's bulk night.",
+[
+-4.0,
+-3.5
+],
+""
+]
+],
+"ipa": "ɪ t b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+b~2": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-6.7,
+-6.9
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"thatsnotyou.1hottcu+b~2": {
+"ends": [
+[
+"That's not you.",
+[
+11.2,
+9.6
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0+b~2": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-15.5,
+-7.1
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː ɹ j uː",
+"names": []
+},
+"nicefloor.2wczhg+b~2": {
+"ends": [
+[
+"That's right over me.",
+[
+0.6,
+-0.2
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+-1.3,
+-3.3
+],
+""
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m i aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo+b~2": {
+"ends": [
+[
+"What floor?",
+[
+12.6,
+7.2
+],
+""
+],
+[
+"I'm not nosy.",
+[
+8.5,
+6.6
+],
+"climbs"
+],
+[
+"I'm on the board.",
+[
+-10.3,
+-10.1
+],
+""
+]
+],
+"ipa": "h w ʌ t f l oʊ ɹ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryfein1.feib~2": {
+"ends": [
+[
+"Thursday at four.",
+[
+2.0,
+1.7
+],
+"climbs"
+],
+[
+"Four minutes.",
+[
+1.9,
+1.8
+],
+"climbs"
+],
+[
+"Standing up.",
+[
+2.2,
+1.5
+],
+"climbs"
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feib~2": {
+"ends": [
+[
+"Don't be late.",
+[
+-2.8,
+-0.7
+],
+""
+],
+[
+"Don't be early.",
+[
+-0.7,
+-1.3
+],
+""
+],
+[
+"I didn't say anything.",
+[
+0.4,
+-2.3
+],
+""
+]
+],
+"ipa": "d oʊ n b i l eɪ t d oʊ n t b i ɜː l i aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryconnie0.conb~2": {
+"ends": [
+[
+"You move something!",
+[
+-0.7,
+-5.5
+],
+""
+]
+],
+"ipa": "j uː m uː v s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.conb~2": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-14.7,
+-14.1
+],
+""
+]
+],
+"ipa": "r eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.conb~2": {
+"ends": [
+[
+"It isn't late.",
+[
+-4.0,
+-9.2
+],
+""
+],
+[
+"That's the trouble.",
+[
+0.6,
+-0.5
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"trywinston2.win~2": {
+"ends": [
+[
+"It's late.",
+[
+-3.0,
+-2.2
+],
+""
+]
+],
+"ipa": "ɪ t s l eɪ t",
+"names": []
+},
+"trywinston0.win~2": {
+"ends": [
+[
+"It pulls apart, you know.",
+[
+-0.3,
+-3.4
+],
+""
+]
+],
+"ipa": "ɪ t p ʊ l z ɐ p ɑːɹ t j uː n oʊ",
+"names": []
+},
+"trywinston1.win~2": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-0.3,
+-0.7
+],
+""
+]
+],
+"ipa": "h iː n ɛ v ɚ ɡ ɛ t s ɛ n i s ʌ n ð ɛ ɹ",
+"names": []
+},
+"isthatallowed.14na9mj~2": {
+"ends": [
+[
+"Is that allowed?",
+[
+3.3,
+3.3
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɐ l aʊ d",
+"names": []
+},
+"tryplatz0.plac~2": {
+"ends": [
+[
+"No.",
+[
+-3.2,
+-1.6
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plac~2": {
+"ends": [
+[
+"Lulu?",
+[
+0.6,
+0.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"tryplatz3.plac~2": {
+"ends": [
+[
+"Did you know?",
+[
+1.6,
+0.9
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plac~2": {
+"ends": [
+[
+"No.",
+[
+-4.3,
+-1.8
+],
+""
+],
+[
+"You do the left.",
+[
+-3.0,
+-3.1
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8+b~3": {
+"ends": [
+[
+"Not that one.",
+[
+-2.8,
+-3.0
+],
+""
+],
+[
+"That's for the painters.",
+[
+-6.5,
+-5.2
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n t ɚ z",
+"names": []
+},
+"gotthepaper.uvxgv1+b~3": {
+"ends": [
+[
+"You got the paper.",
+[
+-4.5,
+-4.5
+],
+""
+],
+[
+"It's real.",
+[
+-8.5,
+-6.8
+],
+""
+],
+[
+"One coin.",
+[
+-6.2,
+-6.8
+],
+""
+]
+],
+"ipa": "j uː ɡ a t ð ə p eɪ p ɚ ɪ t s ɹ iː əl l w ʌ n k oɪ n",
+"names": []
+},
+"pianos.1drh408+b~3": {
+"ends": [
+[
+"It's from 1931.",
+[
+-5.7,
+-5.8
+],
+""
+],
+[
+"Everybody had a piano.",
+[
+-6.7,
+-7.3
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ ʌ m n aɪ n t iː n θ ɜː ɾ i w ʌ n ɛ v ɹ i b ʌ d i h æ d ɐ p i æ n oʊ",
+"names": []
+},
+"leavecoin.1isgcx9+b~3": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-5.6,
+-6.4
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-2.6,
+-5.9
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ə ɾ i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"onthekey.16mu7en+b~3": {
+"ends": [
+[
+"It's on the key.",
+[
+-6.2,
+-5.2
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi+b~3": {
+"ends": [
+[
+"All right.",
+null,
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑː ɹ aɪ d k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm+b~3": {
+"ends": [
+[
+"It's bulk night.",
+[
+-4.3,
+-3.5
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+b~3": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-6.4,
+-5.5
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"thatsnotyou.1hottcu+b~3": {
+"ends": [
+[
+"That's not you.",
+[
+6.1,
+3.5
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0+b~3": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-5.3,
+-14.1
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"nicefloor.2wczhg+b~3": {
+"ends": [
+[
+"That's right over me.",
+[
+-8.2,
+-8.0
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+-4.5,
+-6.1
+],
+""
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m iː aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo+b~3": {
+"ends": [
+[
+"What floor?",
+[
+2.7,
+2.5
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-3.1,
+2.8
+],
+""
+],
+[
+"I'm on the board.",
+[
+3.0,
+3.2
+],
+"climbs"
+]
+],
+"ipa": "w ʌ t f l oːɹ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryfein1.feib~3": {
+"ends": [
+[
+"Thursday at four.",
+[
+-1.9,
+-3.3
+],
+""
+],
+[
+"Four minutes.",
+[
+-3.9,
+-2.1
+],
+""
+],
+[
+"Standing up.",
+[
+-2.3,
+-1.5
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feib~3": {
+"ends": [
+[
+"Don't be late.",
+[
+1.0,
+0.9
+],
+"hangs"
+],
+[
+"Don't be early.",
+[
+-1.4,
+-0.7
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-0.7,
+-1.9
+],
+""
+]
+],
+"ipa": "d oʊ n t p i l eɪ t d oʊ n t p i ɜː l i aɪ d ɪ d n s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryconnie0.conb~3": {
+"ends": [
+[
+"You move something!",
+[
+-3.1,
+-19.4
+],
+""
+]
+],
+"ipa": "j uː m uː v z s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.conb~3": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-11.7,
+-10.0
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.conb~3": {
+"ends": [
+[
+"It isn't late.",
+[
+1.2,
+-1.9
+],
+""
+],
+[
+"That's the trouble.",
+null,
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"trywinston2.win~3": {
+"ends": [
+[
+"It's late.",
+[
+-2.2,
+-1.5
+],
+""
+]
+],
+"ipa": "ɪ t s l eɪ t",
+"names": []
+},
+"trywinston0.win~3": {
+"ends": [
+[
+"It pulls apart, you know.",
+[
+0.0,
+-3.9
+],
+""
+]
+],
+"ipa": "ɪ t p ʊ l z ɐ p ɑːɹ t j uː n oʊ",
+"names": []
+},
+"trywinston1.win~3": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-1.1,
+-2.9
+],
+""
+]
+],
+"ipa": "h iː n ɛ v ɚ ɡ ɛ t s ɛ n i s ʌ n ð ɛ",
+"names": []
+},
+"isthatallowed.14na9mj~3": {
+"ends": [
+[
+"Is that allowed?",
+[
+3.0,
+3.9
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɐ l aʊ d",
+"names": []
+},
+"tryplatz0.plac~3": {
+"ends": [
+[
+"No.",
+[
+-3.9,
+-2.0
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plac~3": {
+"ends": [
+[
+"Lulu?",
+[
+1.4,
+0.8
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plac~3": {
+"ends": [
+[
+"Did you know?",
+[
+0.1,
+0.0
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plac~3": {
+"ends": [
+[
+"No.",
+[
+-2.2,
+-1.6
+],
+""
+],
+[
+"You do the left.",
+[
+-2.4,
+-2.4
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8+b~4": {
+"ends": [
+[
+"Not that one.",
+[
+-3.7,
+-3.7
+],
+""
+],
+[
+"That's for the painters.",
+[
+-5.1,
+-3.6
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n t ɾ ɚ z",
+"names": []
+},
+"gotthepaper.uvxgv1+b~4": {
+"ends": [
+[
+"You got the paper.",
+[
+-0.5,
+-0.1
+],
+""
+],
+[
+"It's real.",
+[
+-7.1,
+-2.3
+],
+""
+],
+[
+"One coin.",
+[
+-8.2,
+-6.3
+],
+""
+]
+],
+"ipa": "j uː ɡ a t ð ə p eɪ p ɚ ɹ ɪ t s ɹ iː w ʌ n k oɪ n",
+"names": []
+},
+"pianos.1drh408+b~4": {
+"ends": [
+[
+"It's from 1931.",
+[
+-5.5,
+-6.1
+],
+""
+],
+[
+"Everybody had a piano.",
+[
+-4.8,
+-5.4
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ ʌ m n aɪ n t iː n θ ɜː ɾ i w ʌ n ɛ v i b ʌ d i h æ d ɐ p i æ n oʊ",
+"names": []
+},
+"leavecoin.1isgcx9+b~4": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-6.5,
+-7.8
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-4.4,
+-8.5
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ ɾ i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"onthekey.16mu7en+b~4": {
+"ends": [
+[
+"It's on the key.",
+[
+-2.2,
+-3.0
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi+b~4": {
+"ends": [
+[
+"All right.",
+[
+-0.6,
+-0.5
+],
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm+b~4": {
+"ends": [
+[
+"It's bulk night.",
+[
+-3.0,
+-2.9
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+b~4": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-5.6,
+-5.9
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"thatsnotyou.1hottcu+b~4": {
+"ends": [
+[
+"That's not you.",
+[
+8.7,
+7.6
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0+b~4": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-3.3,
+-10.0
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"nicefloor.2wczhg+b~4": {
+"ends": [
+[
+"That's right over me.",
+[
+-8.4,
+-3.9
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+1.4,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m iː aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo+b~4": {
+"ends": [
+[
+"What floor?",
+[
+5.4,
+5.2
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-7.8,
+-8.0
+],
+""
+],
+[
+"I'm on the board.",
+[
+-14.6,
+-13.7
+],
+""
+]
+],
+"ipa": "w ʌ t f l oʊ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryfein1.feib~4": {
+"ends": [
+[
+"Thursday at four.",
+[
+2.1,
+1.9
+],
+"climbs"
+],
+[
+"Four minutes.",
+[
+0.7,
+0.1
+],
+"hangs"
+],
+[
+"Standing up.",
+[
+-1.7,
+-1.6
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f oːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feib~4": {
+"ends": [
+[
+"Don't be late.",
+[
+-3.6,
+-2.7
+],
+""
+],
+[
+"Don't be early.",
+[
+-1.0,
+-1.7
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-0.2,
+-1.5
+],
+""
+]
+],
+"ipa": "d oʊ n t p i l eɪ t d oʊ n t p i ɜː l i aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryconnie0.conb~4": {
+"ends": [
+[
+"You move something!",
+[
+-4.8,
+-8.8
+],
+""
+]
+],
+"ipa": "j uː m uː v s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.conb~4": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-3.4,
+-6.6
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.conb~4": {
+"ends": [
+[
+"It isn't late.",
+[
+1.6,
+-2.4
+],
+""
+],
+[
+"That's the trouble.",
+[
+-0.2,
+0.2
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"trywinston2.win~4": {
+"ends": [
+[
+"It's late.",
+[
+-3.3,
+-2.6
+],
+""
+]
+],
+"ipa": "ɪ s l eɪ t",
+"names": []
+},
+"trywinston0.win~4": {
+"ends": [
+[
+"It pulls apart, you know.",
+[
+0.6,
+-3.9
+],
+""
+]
+],
+"ipa": "ɪ t p əl l z ɐ p ɑːɹ t j uː n oʊ",
+"names": []
+},
+"trywinston1.win~4": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-2.2,
+-5.9
+],
+""
+]
+],
+"ipa": "h iː n ɛ v ɚ ɡ ɛ t s ɛ n i s ʌ n ð ɛ ɹ",
+"names": []
+},
+"isthatallowed.14na9mj~4": {
+"ends": [
+[
+"Is that allowed?",
+[
+7.5,
+4.9
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɐ l aʊ d",
+"names": []
+},
+"tryplatz0.plac~4": {
+"ends": [
+[
+"No.",
+[
+-2.8,
+-1.3
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plac~4": {
+"ends": [
+[
+"Lulu?",
+[
+2.0,
+1.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"tryplatz3.plac~4": {
+"ends": [
+[
+"Did you know?",
+[
+5.5,
+5.5
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː n oʊ",
+"names": []
+},
+"tryplatz2.plac~4": {
+"ends": [
+[
+"No.",
+[
+1.2,
+0.2
+],
+"hangs"
+],
+[
+"You do the left.",
+[
+-2.1,
+-1.9
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8+b~5": {
+"ends": [
+[
+"Not that one.",
+[
+-5.5,
+-7.1
+],
+""
+],
+[
+"That's for the painters.",
+[
+-5.0,
+-3.0
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n t ɚ z",
+"names": []
+},
+"gotthepaper.uvxgv1+b~5": {
+"ends": [
+[
+"You got the paper.",
+[
+-2.7,
+-2.0
+],
+""
+],
+[
+"It's real.",
+[
+-7.0,
+-4.8
+],
+""
+],
+[
+"One coin.",
+[
+-6.1,
+-5.8
+],
+""
+]
+],
+"ipa": "j uː ɡ a t ð ə p eɪ p ɚ ɪ t s ɹ iː l w ʌ n k oɪ n",
+"names": []
+},
+"pianos.1drh408+b~5": {
+"ends": [
+[
+"It's from 1931.",
+[
+-3.3,
+-5.5
+],
+""
+],
+[
+"Everybody had a piano.",
+[
+-3.1,
+-3.8
+],
+""
+]
+],
+"ipa": "ɪ t f ɹ ʌ m n aɪ n t iː n θ ɜː ɾ i w ʌ n ɛ v ɹ i b ʌ d i h æ d ɐ p æ n oʊ",
+"names": []
+},
+"leavecoin.1isgcx9+b~5": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-6.0,
+-5.6
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-2.8,
+-4.3
+],
+""
+]
+],
+"ipa": "w ɛ n uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ ɾ i m uː v z ɪ n f ɜː ð ə m ʌ n i",
+"names": []
+},
+"onthekey.16mu7en+b~5": {
+"ends": [
+[
+"It's on the key.",
+[
+-6.8,
+-6.3
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi+b~5": {
+"ends": [
+[
+"All right.",
+null,
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t k ʌ m",
+"names": []
+},
+"bulknight.1ylw0tm+b~5": {
+"ends": [
+[
+"It's bulk night.",
+[
+-5.1,
+-5.3
+],
+""
+]
+],
+"ipa": "ɪ t s b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+b~5": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-5.8,
+-6.4
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"thatsnotyou.1hottcu+b~5": {
+"ends": [
+[
+"That's not you.",
+[
+-5.3,
+-6.3
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0+b~5": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-6.9,
+-9.4
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː j uː",
+"names": []
+},
+"nicefloor.2wczhg+b~5": {
+"ends": [
+[
+"That's right over me.",
+[
+-6.9,
+-6.6
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+5.3,
+6.7
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m iː aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo+b~5": {
+"ends": [
+[
+"What floor?",
+[
+11.1,
+9.9
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-14.6,
+-9.3
+],
+""
+],
+[
+"I'm on the board.",
+[
+-10.4,
+-9.8
+],
+""
+]
+],
+"ipa": "w ʌ t f l oʊ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b d",
+"names": []
+},
+"tryfein1.feib~5": {
+"ends": [
+[
+"Thursday at four.",
+[
+-2.5,
+-1.7
+],
+""
+],
+[
+"Four minutes.",
+[
+-1.0,
+-0.4
+],
+""
+],
+[
+"Standing up.",
+[
+0.2,
+0.0
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feib~5": {
+"ends": [
+[
+"Don't be late.",
+[
+-2.6,
+-1.1
+],
+""
+],
+[
+"Don't be early.",
+[
+0.0,
+-1.5
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-0.8,
+-3.6
+],
+""
+]
+],
+"ipa": "d oʊ n t p i l eɪ t d oʊ n t p i ɜː l i aɪ d ɪ ə n s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryconnie0.conb~5": {
+"ends": [
+[
+"You move something!",
+[
+-17.1,
+-11.4
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.conb~5": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-6.0,
+-5.4
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.conb~5": {
+"ends": [
+[
+"It isn't late.",
+[
+-12.3,
+-6.9
+],
+""
+],
+[
+"That's the trouble.",
+null,
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"trywinston2.win~5": {
+"ends": [
+[
+"It's late.",
+[
+-3.0,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ s l eɪ t",
+"names": []
+},
+"trywinston0.win~5": {
+"ends": [
+[
+"It pulls apart, you know.",
+[
+-0.3,
+-6.4
+],
+""
+]
+],
+"ipa": "h ɪ t p əl l z ɐ p ɑːɹ t j uː n oʊ",
+"names": []
+},
+"trywinston1.win~5": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-1.1,
+-3.1
+],
+""
+]
+],
+"ipa": "h iː n ɛ v ɚ ɡ ɛ t s ɛ n i s ʌ n ð ɛ",
+"names": []
+},
+"isthatallowed.14na9mj~5": {
+"ends": [
+[
+"Is that allowed?",
+[
+4.5,
+4.5
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɐ l aʊ d",
+"names": []
+},
+"tryplatz0.plac~5": {
+"ends": [
+[
+"No.",
+[
+-3.0,
+-1.9
+],
+""
+]
+],
+"ipa": "n",
+"names": []
+},
+"tryplatz5.plac~5": {
+"ends": [
+[
+"Lulu?",
+[
+0.7,
+0.6
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plac~5": {
+"ends": [
+[
+"Did you know?",
+[
+1.5,
+1.5
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plac~5": {
+"ends": [
+[
+"No.",
+[
+-1.8,
+-1.7
+],
+""
+],
+[
+"You do the left.",
+[
+-1.5,
+-1.5
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"notthatone.ky1gl8+b~6": {
+"ends": [
+[
+"Not that one.",
+[
+-7.8,
+-7.8
+],
+""
+],
+[
+"That's for the painters.",
+[
+-6.3,
+-4.0
+],
+""
+]
+],
+"ipa": "n ɑː t ð æ t w ʌ n ð æ t s f ɜː ð ə p eɪ n t ɚ z",
+"names": []
+},
+"gotthepaper.uvxgv1+b~6": {
+"ends": [
+[
+"You got the paper.",
+[
+-8.4,
+-8.2
+],
+""
+],
+[
+"It's real.",
+[
+-7.3,
+-5.6
+],
+""
+],
+[
+"One coin.",
+[
+-4.3,
+-6.2
+],
+""
+]
+],
+"ipa": "j uː ɡ a t ə p eɪ p ɚ ɪ t s ɹ iː l w ʌ n k oɪ n",
+"names": []
+},
+"pianos.1drh408+b~6": {
+"ends": [
+[
+"It's from 1931.",
+[
+-1.5,
+-2.6
+],
+""
+],
+[
+"Everybody had a piano.",
+[
+-5.6,
+-5.6
+],
+""
+]
+],
+"ipa": "ɪ t s f ɹ ʌ m n aɪ n t iː n θ ɜː ɾ i w ʌ n ɛ v ɹ i b ʌ d i h æ d ɐ p i æ n oʊ",
+"names": []
+},
+"leavecoin.1isgcx9+b~6": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+2.1,
+-2.2
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-1.8,
+-3.2
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ d i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"onthekey.16mu7en+b~6": {
+"ends": [
+[
+"It's on the key.",
+[
+-8.4,
+-5.4
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi+b~6": {
+"ends": [
+[
+"All right.",
+null,
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑ ɹ aɪ t k a m",
+"names": []
+},
+"bulknight.1ylw0tm+b~6": {
+"ends": [
+[
+"It's bulk night.",
+[
+-2.8,
+-2.6
+],
+""
+]
+],
+"ipa": "ɪ t b ɑː l k n aɪ t",
+"names": []
+},
+"youoweme.6ryrmv+b~6": {
+"ends": [
+[
+"You owe me a coin.",
+[
+-6.2,
+-6.4
+],
+""
+]
+],
+"ipa": "j uː oʊ m i ɐ k oɪ n",
+"names": []
+},
+"thatsnotyou.1hottcu+b~6": {
+"ends": [
+[
+"That's not you.",
+[
+-2.3,
+-2.4
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t j uː",
+"names": []
+},
+"canhearyou.alrgj0+b~6": {
+"ends": [
+[
+"I can HEAR you!",
+[
+-21.3,
+-18.1
+],
+""
+]
+],
+"ipa": "aɪ k ə n h iː ɹ j uː",
+"names": []
+},
+"nicefloor.2wczhg+b~6": {
+"ends": [
+[
+"That's right over me.",
+[
+1.0,
+0.5
+],
+"hangs"
+],
+[
+"I'm a light sleeper.",
+[
+-6.2,
+-14.0
+],
+""
+]
+],
+"ipa": "ð æ t s ɹ aɪ t ɾ oʊ v ɚ m i aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo+b~6": {
+"ends": [
+[
+"What floor?",
+[
+3.8,
+2.5
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-10.8,
+-10.8
+],
+""
+],
+[
+"I'm on the board.",
+[
+-14.4,
+-11.4
+],
+""
+]
+],
+"ipa": "w ʌ t f l oːɹ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryfein1.feib~6": {
+"ends": [
+[
+"Thursday at four.",
+[
+1.7,
+1.1
+],
+"climbs"
+],
+[
+"Four minutes.",
+[
+1.6,
+0.7
+],
+"climbs"
+],
+[
+"Standing up.",
+[
+-0.9,
+-0.6
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feib~6": {
+"ends": [
+[
+"Don't be late.",
+[
+-1.6,
+-1.2
+],
+""
+],
+[
+"Don't be early.",
+[
+-0.8,
+-0.1
+],
+""
+],
+[
+"I didn't say anything.",
+[
+0.2,
+-1.0
+],
+""
+]
+],
+"ipa": "d oʊ n p i l eɪ t d oʊ n p i ɜː l i aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryconnie0.conb~6": {
+"ends": [
+[
+"You move something!",
+[
+5.9,
+6.1
+],
+"climbs"
+]
+],
+"ipa": "j uː m uː v s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.conb~6": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-0.4,
+0.9
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.conb~6": {
+"ends": [
+[
+"It isn't late.",
+[
+1.9,
+1.3
+],
+"climbs"
+],
+[
+"That's the trouble.",
+[
+-4.6,
+-3.9
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"trywinston2.win~6": {
+"ends": [
+[
+"It's late.",
+[
+-6.3,
+-4.7
+],
+""
+]
+],
+"ipa": "h ɪ t s l eɪ t",
+"names": []
+},
+"trywinston0.win~6": {
+"ends": [
+[
+"It pulls apart, you know.",
+[
+2.9,
+-1.4
+],
+"climbs"
+]
+],
+"ipa": "ɪ t p əl l z ɐ p ɑːɹ t j uː n oʊ",
+"names": []
+},
+"trywinston1.win~6": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-0.8,
+-2.7
+],
+""
+]
+],
+"ipa": "h iː n ɛ v ɚ ɡ ɛ t s ɛ n i s ʌ n ð ɛ ɹ",
+"names": []
+},
+"isthatallowed.14na9mj~6": {
+"ends": [
+[
+"Is that allowed?",
+[
+6.9,
+6.2
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɐ l aʊ d",
+"names": []
+},
+"tryplatz0.plac~6": {
+"ends": [
+[
+"No.",
+[
+-4.6,
+-2.6
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plac~6": {
+"ends": [
+[
+"Lulu?",
+[
+0.6,
+0.5
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plac~6": {
+"ends": [
+[
+"Did you know?",
+[
+-2.3,
+-0.1
+],
+"falls"
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plac~6": {
+"ends": [
+[
+"No.",
+[
+-0.9,
+-0.8
+],
+""
+],
+[
+"You do the left.",
+[
+-2.6,
+-2.4
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+}
+}

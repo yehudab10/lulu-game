@@ -1,0 +1,566 @@
+{
+"tryplatz1.plaa~1": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.5,
+-2.1
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plaa~1": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+0.3,
+-1.1
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plaa~1": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-1.0,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plaa~1": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.6,
+-1.2
+],
+""
+],
+[
+"I have two chairs.",
+[
+-2.5,
+-1.4
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"gotthepaper.uvxgv1+9~1": {
+"ends": [
+[
+"You got the paper.",
+[
+-6.6,
+-5.9
+],
+""
+],
+[
+"It's real.",
+[
+-5.6,
+-3.3
+],
+""
+],
+[
+"One coin.",
+[
+-8.6,
+-7.7
+],
+""
+]
+],
+"ipa": "j uː ɡ ɑː t ð ə p eɪ p ɚ ɪ t s ɹ iː w ʌ n k oɪ n",
+"names": []
+},
+"tryplatz1.plaa~2": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.6,
+-1.8
+],
+""
+]
+],
+"ipa": "h uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plaa~2": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.3,
+-1.5
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plaa~2": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.3,
+-1.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plaa~2": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+0.5,
+-0.4
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.7,
+-1.6
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ ɛ z",
+"names": []
+},
+"gotthepaper.uvxgv1+9~2": {
+"ends": [
+[
+"You got the paper.",
+[
+-3.7,
+-1.8
+],
+""
+],
+[
+"It's real.",
+[
+-5.7,
+-4.7
+],
+""
+],
+[
+"One coin.",
+[
+-9.0,
+-7.9
+],
+""
+]
+],
+"ipa": "j uː ɡ a t ə p eɪ p ɚ ɪ t s ɹ iː l w ʌ n k oɪ n",
+"names": []
+},
+"tryplatz1.plaa~3": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.5,
+-2.0
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plaa~3": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-1.0,
+-1.7
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plaa~3": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.3,
+-1.8
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plaa~3": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.4,
+-1.4
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.4,
+-1.6
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h ɐ v t uː tʃ eɪ z",
+"names": []
+},
+"gotthepaper.uvxgv1+9~3": {
+"ends": [
+[
+"You got the paper.",
+[
+-4.6,
+-1.0
+],
+""
+],
+[
+"It's real.",
+[
+-3.1,
+-2.9
+],
+""
+],
+[
+"One coin.",
+[
+-6.1,
+-5.0
+],
+""
+]
+],
+"ipa": "j uː ɡ ɑː t ə p eɪ p ɚ ɪ t s ɹ iː əl l w ʌ n k oɪ n",
+"names": []
+},
+"tryplatz1.plaa~4": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.2,
+-2.2
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plaa~4": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+0.0,
+-2.0
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plaa~4": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.1,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plaa~4": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+0.4,
+-0.5
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.3,
+-1.3
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɔː ɹ oʊ aɪ h v t uː tʃ eɪ z",
+"names": []
+},
+"gotthepaper.uvxgv1+9~4": {
+"ends": [
+[
+"You got the paper.",
+[
+3.0,
+1.3
+],
+"climbs"
+],
+[
+"It's real.",
+[
+3.4,
+3.1
+],
+"climbs"
+],
+[
+"One coin.",
+[
+-5.9,
+-1.8
+],
+""
+]
+],
+"ipa": "j uː ɡ a t ð ə p eɪ p ɚ ɹ ɪ t s ɹ iː w ʌ n k oɪ n",
+"names": []
+},
+"tryplatz1.plaa~5": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.7,
+-3.0
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plaa~5": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.2,
+-0.7
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plaa~5": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.1,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plaa~5": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.8,
+-1.8
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.5,
+-1.5
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɔː ɹ oʊ aɪ h ɐ v t uː tʃ eɪ z",
+"names": []
+},
+"gotthepaper.uvxgv1+9~5": {
+"ends": [
+[
+"You got the paper.",
+[
+-7.4,
+-4.6
+],
+""
+],
+[
+"It's real.",
+[
+2.4,
+0.2
+],
+"climbs"
+],
+[
+"One coin.",
+[
+-5.1,
+-3.8
+],
+""
+]
+],
+"ipa": "j uː ɡ ɑː t ð ə p eɪ p ɚ ɪ t s ɹ iː l w ʌ n k oɪ n",
+"names": []
+},
+"tryplatz1.plaa~6": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.4,
+-2.0
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plaa~6": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.4,
+-0.9
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plaa~6": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.1,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plaa~6": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.2,
+-1.0
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.0,
+-1.2
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"gotthepaper.uvxgv1+9~6": {
+"ends": [
+[
+"You got the paper.",
+[
+1.0,
+0.4
+],
+"hangs"
+],
+[
+"It's real.",
+[
+-6.4,
+-4.2
+],
+""
+],
+[
+"One coin.",
+[
+-5.4,
+-4.9
+],
+""
+]
+],
+"ipa": "j uː ɡ ɑː t ð ə p eɪ p ɚ ɹ ɪ t s ɹ iː l w ʌ n k oɪ n",
+"names": []
+}
+}

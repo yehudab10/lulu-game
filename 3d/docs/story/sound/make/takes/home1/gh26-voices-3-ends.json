@@ -1,0 +1,2438 @@
+{
+"nicetoit.fxq11c~1": {
+"ends": [
+[
+"Be nice to it!",
+[
+-14.1,
+-10.7
+],
+""
+],
+[
+"It was my mother's!",
+[
+-7.8,
+-7.1
+],
+""
+]
+],
+"ipa": "b iː n aɪ s t ə ɪ t ɪ t w ʌ z m aɪ m ʌ ð ɚ z",
+"names": []
+},
+"moreleft.c04n4w~1": {
+"ends": [
+[
+"More left!",
+[
+-6.8,
+-6.0
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"mysandwich.2z31ex~1": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-6.1,
+-7.3
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh~1": {
+"ends": [
+[
+"I'm eating.",
+[
+3.5,
+1.8
+],
+"climbs"
+],
+[
+"You do it.",
+[
+-6.8,
+-4.9
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicebreeze.1xq6xgc~1": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-4.7,
+-7.9
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɹ iː z ʌ p h ɪɹ",
+"names": []
+},
+"tryplatz1.plad~1": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.4,
+-2.3
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plad~1": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+0.0,
+-2.1
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plad~1": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.6,
+-1.0
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plad~1": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.1,
+-1.1
+],
+""
+],
+[
+"I have two chairs.",
+[
+0.3,
+0.2
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plad~1": {
+"ends": [
+[
+"No.",
+[
+-1.7,
+-0.2
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plad~1": {
+"ends": [
+[
+"Lulu?",
+[
+0.8,
+0.4
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plad~1": {
+"ends": [
+[
+"Did you know?",
+[
+0.4,
+-0.1
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plad~1": {
+"ends": [
+[
+"No.",
+[
+-1.3,
+-0.3
+],
+""
+],
+[
+"You do the left.",
+[
+-1.3,
+-1.1
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"inparts.ooli4e~1": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-2.7,
+-2.3
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-1.5,
+-1.3
+],
+""
+],
+[
+"This is a leg.",
+[
+-7.1,
+-7.2
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t æ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"congrats.1baqpny~1": {
+"ends": [
+[
+"Congratulations.",
+[
+-4.7,
+-6.9
+],
+""
+]
+],
+"ipa": "k ə n ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy~1": {
+"ends": [
+[
+"I started in April.",
+[
+-4.1,
+-3.9
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"trygus1.gusb~1": {
+"ends": [
+[
+"It never did THAT.",
+[
+-2.2,
+-2.0
+],
+""
+]
+],
+"ipa": "ɪ t n ɛ v ɚ d ɪ d ð æ t",
+"names": []
+},
+"trygus2.gusb~1": {
+"ends": [
+[
+"Can't you move it?",
+[
+4.7,
+3.2
+],
+""
+]
+],
+"ipa": "k æ n t uː m uː v ɪ t",
+"names": []
+},
+"trygus0.gusb~1": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-5.4,
+-6.2
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m iː",
+"names": []
+},
+"nowmyside.k4e0y4~1": {
+"ends": [
+[
+"It's MINE!",
+[
+-16.4,
+-11.4
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"yoursisblue.1gapha3~1": {
+"ends": [
+[
+"Yours is blue.",
+[
+-7.5,
+-8.7
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"inmyeyes.1hib0jd~1": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-11.7,
+-10.5
+],
+""
+]
+],
+"ipa": "ɪ t s ɪ n m aɪ aɪ z",
+"names": []
+},
+"butwhenyoudo.18etd86~1": {
+"ends": [
+[
+"But when you do.",
+[
+6.3,
+4.4
+],
+"climbs"
+]
+],
+"ipa": "b ʌ t w ɛ n j uː d uː",
+"names": []
+},
+"mysandwich.2z31ex+b~1": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-0.4,
+-0.5
+],
+""
+]
+],
+"ipa": "ð æ t m aɪ s æ n d w ɪ dʒ",
+"names": []
+},
+"imeating.1i7pvvh+b~1": {
+"ends": [
+[
+"I'm eating.",
+[
+-2.3,
+-1.6
+],
+""
+],
+[
+"You do it.",
+[
+-2.3,
+-1.0
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicetoit.fxq11c~2": {
+"ends": [
+[
+"Be nice to it!",
+[
+-5.9,
+-10.1
+],
+""
+],
+[
+"It was my mother's!",
+[
+5.5,
+5.5
+],
+"climbs"
+]
+],
+"ipa": "b iː n aɪ s t ə ɪ t ɪ t w ʌ z m aɪ m ʌ ð ɚ z",
+"names": []
+},
+"moreleft.c04n4w~2": {
+"ends": [
+[
+"More left!",
+[
+-5.7,
+-4.3
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"mysandwich.2z31ex~2": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-4.2,
+-3.1
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh~2": {
+"ends": [
+[
+"I'm eating.",
+[
+-10.6,
+-4.4
+],
+""
+],
+[
+"You do it.",
+[
+-7.0,
+-4.2
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicebreeze.1xq6xgc~2": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-4.7,
+-3.1
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɹ iː z ʌ p h iː ɹ",
+"names": []
+},
+"tryplatz1.plad~2": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.1,
+-2.5
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plad~2": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.4,
+-0.8
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plad~2": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.6,
+-1.6
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plad~2": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+1.6,
+0.1
+],
+"climbs"
+],
+[
+"I have two chairs.",
+[
+0.5,
+0.6
+],
+"hangs"
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɑː ɹ oʊ aɪ h v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plad~2": {
+"ends": [
+[
+"No.",
+[
+-2.3,
+-0.5
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plad~2": {
+"ends": [
+[
+"Lulu?",
+[
+2.7,
+1.6
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"tryplatz3.plad~2": {
+"ends": [
+[
+"Did you know?",
+[
+1.4,
+1.2
+],
+""
+]
+],
+"ipa": "d ɪ dʒ uː n oʊ",
+"names": []
+},
+"tryplatz2.plad~2": {
+"ends": [
+[
+"No.",
+[
+-1.3,
+-0.6
+],
+""
+],
+[
+"You do the left.",
+[
+-2.4,
+-2.4
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"inparts.ooli4e~2": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-2.9,
+-2.2
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-2.6,
+-2.5
+],
+""
+],
+[
+"This is a leg.",
+[
+-6.7,
+-5.5
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"congrats.1baqpny~2": {
+"ends": [
+[
+"Congratulations.",
+[
+-6.5,
+-7.7
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ ʊ l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy~2": {
+"ends": [
+[
+"I started in April.",
+[
+-2.7,
+-1.4
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"trygus1.gusb~2": {
+"ends": [
+[
+"It never did THAT.",
+[
+-3.6,
+-3.4
+],
+""
+]
+],
+"ipa": "ɪ t n ɛ v ɚ d ɪ d ð æ t",
+"names": []
+},
+"trygus2.gusb~2": {
+"ends": [
+[
+"Can't you move it?",
+[
+2.5,
+1.5
+],
+""
+]
+],
+"ipa": "k æ n t j uː m uː v ɪ t",
+"names": []
+},
+"trygus0.gusb~2": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-8.2,
+-7.5
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m i",
+"names": []
+},
+"nowmyside.k4e0y4~2": {
+"ends": [
+[
+"It's MINE!",
+[
+-18.7,
+-15.3
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"yoursisblue.1gapha3~2": {
+"ends": [
+[
+"Yours is blue.",
+[
+-14.3,
+-11.2
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"inmyeyes.1hib0jd~2": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-12.9,
+-8.6
+],
+""
+]
+],
+"ipa": "ɪ t ɪ n m aɪ aɪ z",
+"names": []
+},
+"butwhenyoudo.18etd86~2": {
+"ends": [
+[
+"But when you do.",
+[
+-6.6,
+-6.1
+],
+""
+]
+],
+"ipa": "b ʌ t w ɛ n j uː d uː l",
+"names": []
+},
+"mysandwich.2z31ex+b~2": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-1.6,
+-1.9
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh+b~2": {
+"ends": [
+[
+"I'm eating.",
+[
+-2.0,
+-1.4
+],
+""
+],
+[
+"You do it.",
+[
+-4.0,
+-2.9
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicetoit.fxq11c~3": {
+"ends": [
+[
+"Be nice to it!",
+[
+-4.8,
+-11.1
+],
+""
+],
+[
+"It was my mother's!",
+[
+-4.8,
+-4.6
+],
+""
+]
+],
+"ipa": "b iː n aɪ s t uː ɪ t ɪ t w ʌ z m aɪ m ʌ ð ɚ z",
+"names": []
+},
+"moreleft.c04n4w~3": {
+"ends": [
+[
+"More left!",
+[
+-4.8,
+-2.9
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"mysandwich.2z31ex~3": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-4.1,
+-3.0
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh~3": {
+"ends": [
+[
+"I'm eating.",
+[
+-11.3,
+-6.4
+],
+""
+],
+[
+"You do it.",
+[
+-12.4,
+-4.4
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicebreeze.1xq6xgc~3": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-1.6,
+-3.3
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɹ iː z ʌ p h ɹ",
+"names": []
+},
+"tryplatz1.plad~3": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-0.7,
+-2.8
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plad~3": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.4,
+-2.1
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plad~3": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-1.9,
+-3.4
+],
+""
+]
+],
+"ipa": "ɪ t h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plad~3": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+1.3,
+0.0
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.7,
+-2.4
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɔː ɹ oʊ aɪ h æ v t uː tʃ ɛ z",
+"names": []
+},
+"tryplatz0.plad~3": {
+"ends": [
+[
+"No.",
+[
+-2.3,
+-1.3
+],
+""
+]
+],
+"ipa": "n oʊ",
+"names": []
+},
+"tryplatz5.plad~3": {
+"ends": [
+[
+"Lulu?",
+[
+6.1,
+5.6
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"tryplatz3.plad~3": {
+"ends": [
+[
+"Did you know?",
+[
+-0.6,
+-0.4
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plad~3": {
+"ends": [
+[
+"No.",
+[
+-3.8,
+-2.0
+],
+""
+],
+[
+"You do the left.",
+[
+-2.2,
+-2.2
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"inparts.ooli4e~3": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-3.4,
+-2.0
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-1.4,
+-1.3
+],
+""
+],
+[
+"This is a leg.",
+[
+-5.1,
+-4.9
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"congrats.1baqpny~3": {
+"ends": [
+[
+"Congratulations.",
+[
+-3.0,
+-5.0
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy~3": {
+"ends": [
+[
+"I started in April.",
+[
+-6.8,
+-6.6
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"trygus1.gusb~3": {
+"ends": [
+[
+"It never did THAT.",
+[
+-2.9,
+-4.5
+],
+""
+]
+],
+"ipa": "ɪ t n ɛ v ɚ d ɪ d ð æ t",
+"names": []
+},
+"trygus2.gusb~3": {
+"ends": [
+[
+"Can't you move it?",
+[
+2.6,
+1.7
+],
+""
+]
+],
+"ipa": "k æ n t j uː m uː v ɪ t",
+"names": []
+},
+"trygus0.gusb~3": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-4.6,
+-4.8
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m iː",
+"names": []
+},
+"nowmyside.k4e0y4~3": {
+"ends": [
+[
+"It's MINE!",
+[
+-13.9,
+-9.5
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"yoursisblue.1gapha3~3": {
+"ends": [
+[
+"Yours is blue.",
+[
+-9.1,
+-8.9
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"inmyeyes.1hib0jd~3": {
+"ends": [
+[
+"It's in my eyes.",
+[
+2.0,
+-3.4
+],
+""
+]
+],
+"ipa": "ɪ t s ɪ n m aɪ aɪ z",
+"names": []
+},
+"butwhenyoudo.18etd86~3": {
+"ends": [
+[
+"But when you do.",
+[
+0.7,
+2.1
+],
+"hangs"
+]
+],
+"ipa": "b ʌ t w ɛ n j uː d uː",
+"names": []
+},
+"mysandwich.2z31ex+b~3": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-1.5,
+-1.7
+],
+""
+]
+],
+"ipa": "ð æ t m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh+b~3": {
+"ends": [
+[
+"I'm eating.",
+[
+-3.6,
+-2.9
+],
+""
+],
+[
+"You do it.",
+[
+-3.4,
+-3.4
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicetoit.fxq11c~4": {
+"ends": [
+[
+"Be nice to it!",
+[
+-5.1,
+-10.6
+],
+""
+],
+[
+"It was my mother's!",
+[
+-10.1,
+-9.6
+],
+""
+]
+],
+"ipa": "b iː n aɪ s t ə ɪ t ɪ t w ʌ z m aɪ m ʌ ð ɚ z",
+"names": []
+},
+"moreleft.c04n4w~4": {
+"ends": [
+[
+"More left!",
+[
+-6.2,
+-3.8
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"mysandwich.2z31ex~4": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-8.1,
+-5.1
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh~4": {
+"ends": [
+[
+"I'm eating.",
+[
+-8.2,
+-4.0
+],
+""
+],
+[
+"You do it.",
+[
+-2.0,
+-1.5
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicebreeze.1xq6xgc~4": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-0.4,
+3.2
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ɐ b ɹ iː z ʌ p h iː",
+"names": []
+},
+"tryplatz1.plad~4": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.8,
+-2.0
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plad~4": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+0.1,
+-0.3
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plad~4": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.3,
+-2.1
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plad~4": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.6,
+-1.8
+],
+""
+],
+[
+"I have two chairs.",
+[
+0.2,
+0.1
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plad~4": {
+"ends": [
+[
+"No.",
+[
+0.4,
+0.3
+],
+"hangs"
+]
+],
+"ipa": "n o",
+"names": []
+},
+"tryplatz5.plad~4": {
+"ends": [
+[
+"Lulu?",
+[
+6.7,
+4.5
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"tryplatz3.plad~4": {
+"ends": [
+[
+"Did you know?",
+[
+3.1,
+2.6
+],
+""
+]
+],
+"ipa": "d ɪ d uː n oʊ",
+"names": []
+},
+"tryplatz2.plad~4": {
+"ends": [
+[
+"No.",
+[
+-1.4,
+-0.4
+],
+""
+],
+[
+"You do the left.",
+[
+-2.9,
+-2.2
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"inparts.ooli4e~4": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-0.3,
+-0.1
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-1.1,
+-0.9
+],
+""
+],
+[
+"This is a leg.",
+[
+-6.3,
+-6.1
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"congrats.1baqpny~4": {
+"ends": [
+[
+"Congratulations.",
+[
+-6.5,
+-6.2
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy~4": {
+"ends": [
+[
+"I started in April.",
+[
+-7.7,
+-8.0
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"trygus1.gusb~4": {
+"ends": [
+[
+"It never did THAT.",
+[
+-3.2,
+-3.7
+],
+""
+]
+],
+"ipa": "ɪ t n ɛ v ɚ d ɪ d ð æ t",
+"names": []
+},
+"trygus2.gusb~4": {
+"ends": [
+[
+"Can't you move it?",
+[
+5.9,
+3.8
+],
+""
+]
+],
+"ipa": "k æ n t j uː m uː v ɪ t",
+"names": []
+},
+"trygus0.gusb~4": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-3.9,
+-5.4
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m iː",
+"names": []
+},
+"nowmyside.k4e0y4~4": {
+"ends": [
+[
+"It's MINE!",
+[
+-9.8,
+-7.6
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"yoursisblue.1gapha3~4": {
+"ends": [
+[
+"Yours is blue.",
+[
+-15.0,
+-10.4
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"inmyeyes.1hib0jd~4": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-6.4,
+-0.5
+],
+""
+]
+],
+"ipa": "ɪ t s ɪ n m aɪ aɪ z",
+"names": []
+},
+"butwhenyoudo.18etd86~4": {
+"ends": [
+[
+"But when you do.",
+[
+6.5,
+6.2
+],
+"climbs"
+]
+],
+"ipa": "b ʌ t w ɛ n j uː d uː",
+"names": []
+},
+"mysandwich.2z31ex+b~4": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-0.2,
+-0.8
+],
+""
+]
+],
+"ipa": "ð æ s m aɪ s æ n w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh+b~4": {
+"ends": [
+[
+"I'm eating.",
+[
+-0.6,
+0.0
+],
+""
+],
+[
+"You do it.",
+[
+-3.4,
+-1.7
+],
+""
+]
+],
+"ipa": "æ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicetoit.fxq11c~5": {
+"ends": [
+[
+"Be nice to it!",
+[
+-12.6,
+-10.7
+],
+""
+],
+[
+"It was my mother's!",
+[
+3.1,
+2.3
+],
+"climbs"
+]
+],
+"ipa": "b iː n aɪ s t uː ɪ t ɪ t w ʌ z m aɪ m ʌ ð ɚ z",
+"names": []
+},
+"moreleft.c04n4w~5": {
+"ends": [
+[
+"More left!",
+[
+-7.2,
+-6.6
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"mysandwich.2z31ex~5": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-15.2,
+-10.6
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh~5": {
+"ends": [
+[
+"I'm eating.",
+[
+-5.4,
+-1.3
+],
+""
+],
+[
+"You do it.",
+[
+-11.0,
+-8.0
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicebreeze.1xq6xgc~5": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+0.4,
+-0.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɹ iː z ʌ p h iː",
+"names": []
+},
+"tryplatz1.plad~5": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+1.1,
+0.0
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plad~5": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.6,
+-2.1
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plad~5": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.5,
+-1.2
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plad~5": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+0.2,
+-0.5
+],
+""
+],
+[
+"I have two chairs.",
+[
+0.1,
+-0.4
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plad~5": {
+"ends": [
+[
+"No.",
+[
+-0.9,
+-0.8
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"tryplatz5.plad~5": {
+"ends": [
+[
+"Lulu?",
+[
+3.6,
+3.5
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plad~5": {
+"ends": [
+[
+"Did you know?",
+[
+3.3,
+3.0
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plad~5": {
+"ends": [
+[
+"No.",
+[
+-1.8,
+-1.0
+],
+""
+],
+[
+"You do the left.",
+[
+-1.7,
+-1.7
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"inparts.ooli4e~5": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-4.1,
+-4.0
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-2.9,
+-5.7
+],
+""
+],
+[
+"This is a leg.",
+[
+-4.4,
+-5.3
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"congrats.1baqpny~5": {
+"ends": [
+[
+"Congratulations.",
+[
+-7.6,
+-9.0
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy~5": {
+"ends": [
+[
+"I started in April.",
+[
+-6.6,
+-6.6
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"trygus1.gusb~5": {
+"ends": [
+[
+"It never did THAT.",
+[
+-5.2,
+-4.7
+],
+""
+]
+],
+"ipa": "ɪ t n ɛ v ɚ d ɪ d ð æ t",
+"names": []
+},
+"trygus2.gusb~5": {
+"ends": [
+[
+"Can't you move it?",
+[
+3.5,
+1.7
+],
+""
+]
+],
+"ipa": "k æ n t j uː m uː v ɪ t",
+"names": []
+},
+"trygus0.gusb~5": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-7.3,
+-7.9
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m i",
+"names": []
+},
+"nowmyside.k4e0y4~5": {
+"ends": [
+[
+"It's MINE!",
+[
+-8.9,
+-11.0
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ n",
+"names": []
+},
+"yoursisblue.1gapha3~5": {
+"ends": [
+[
+"Yours is blue.",
+[
+7.3,
+5.7
+],
+"climbs"
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"inmyeyes.1hib0jd~5": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-7.3,
+-6.0
+],
+""
+]
+],
+"ipa": "ɪ t s ɪ n m aɪ aɪ z",
+"names": []
+},
+"butwhenyoudo.18etd86~5": {
+"ends": [
+[
+"But when you do.",
+[
+-13.0,
+-8.4
+],
+""
+]
+],
+"ipa": "w ʌ t w ʌ n j uː d uː",
+"names": []
+},
+"mysandwich.2z31ex+b~5": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-0.9,
+-0.5
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh+b~5": {
+"ends": [
+[
+"I'm eating.",
+[
+0.3,
+0.3
+],
+""
+],
+[
+"You do it.",
+[
+-4.7,
+-2.0
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicetoit.fxq11c~6": {
+"ends": [
+[
+"Be nice to it!",
+[
+-4.8,
+-8.9
+],
+""
+],
+[
+"It was my mother's!",
+[
+-13.8,
+-10.1
+],
+""
+]
+],
+"ipa": "b iː n aɪ s t ə ɪ t ɪ t w ʌ z m aɪ m ʌ ð ɚ z",
+"names": []
+},
+"moreleft.c04n4w~6": {
+"ends": [
+[
+"More left!",
+[
+-2.1,
+-2.2
+],
+""
+]
+],
+"ipa": "m ɔːɹ l ɛ f t",
+"names": []
+},
+"mysandwich.2z31ex~6": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-4.4,
+-2.8
+],
+""
+]
+],
+"ipa": "ð æ t m aɪ s æ n d w ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh~6": {
+"ends": [
+[
+"I'm eating.",
+[
+-6.3,
+-5.2
+],
+""
+],
+[
+"You do it.",
+[
+-7.2,
+-5.5
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+},
+"nicebreeze.1xq6xgc~6": {
+"ends": [
+[
+"There's a breeze up here.",
+[
+-3.1,
+-2.6
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɹ iː z ʌ p h iː",
+"names": []
+},
+"tryplatz1.plad~6": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+0.3,
+-2.0
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plad~6": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.6,
+-2.8
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plad~6": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.2,
+-2.8
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plad~6": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.8,
+-1.4
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.0,
+-0.9
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"tryplatz0.plad~6": {
+"ends": [
+[
+"No.",
+[
+-0.9,
+0.0
+],
+""
+]
+],
+"ipa": "n o",
+"names": []
+},
+"tryplatz5.plad~6": {
+"ends": [
+[
+"Lulu?",
+[
+3.8,
+2.4
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tryplatz3.plad~6": {
+"ends": [
+[
+"Did you know?",
+[
+2.4,
+2.3
+],
+""
+]
+],
+"ipa": "d ɪ d j uː n oʊ",
+"names": []
+},
+"tryplatz2.plad~6": {
+"ends": [
+[
+"No.",
+[
+-1.0,
+-0.1
+],
+""
+],
+[
+"You do the left.",
+[
+-0.3,
+-0.5
+],
+""
+]
+],
+"ipa": "n oʊ j uː d uː ð ə l ɛ f t",
+"names": []
+},
+"inparts.ooli4e~6": {
+"ends": [
+[
+"The couch didn't fit.",
+[
+-3.3,
+-3.3
+],
+""
+],
+[
+"I'm bringing it up in parts.",
+[
+-3.3,
+-3.3
+],
+""
+],
+[
+"This is a leg.",
+[
+-4.6,
+-5.0
+],
+""
+]
+],
+"ipa": "ð ə k aʊ tʃ d ɪ d ə n t f ɪ t aɪ m b ɹ ɪ ŋ ɪ ŋ ɪ ɾ ʌ p ɪ n p ɑːɹ t s ð ɪ s ɪ z ɐ l ɛ ɡ",
+"names": []
+},
+"congrats.1baqpny~6": {
+"ends": [
+[
+"Congratulations.",
+[
+-5.8,
+-6.5
+],
+""
+]
+],
+"ipa": "k ə ŋ ɡ ɹ æ dʒ uː l eɪ ʃ ə n z",
+"names": []
+},
+"inapril.t94xy~6": {
+"ends": [
+[
+"I started in April.",
+[
+-1.7,
+-0.7
+],
+""
+]
+],
+"ipa": "aɪ s t ɑːɹ ɾ ᵻ d ɪ n eɪ p ɹ əl",
+"names": []
+},
+"trygus1.gusb~6": {
+"ends": [
+[
+"It never did THAT.",
+[
+-5.2,
+-5.6
+],
+""
+]
+],
+"ipa": "ɪ t n ɛ v ɚ d ɪ d ð æ t",
+"names": []
+},
+"trygus2.gusb~6": {
+"ends": [
+[
+"Can't you move it?",
+[
+1.4,
+0.0
+],
+""
+]
+],
+"ipa": "k æ n t j uː m uː v ɪ t",
+"names": []
+},
+"trygus0.gusb~6": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-5.3,
+-4.6
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m iː",
+"names": []
+},
+"nowmyside.k4e0y4~6": {
+"ends": [
+[
+"It's MINE!",
+[
+-8.9,
+-9.0
+],
+""
+]
+],
+"ipa": "ɪ s m aɪ n",
+"names": []
+},
+"yoursisblue.1gapha3~6": {
+"ends": [
+[
+"Yours is blue.",
+[
+-10.5,
+-8.7
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"inmyeyes.1hib0jd~6": {
+"ends": [
+[
+"It's in my eyes.",
+[
+-7.7,
+-7.6
+],
+""
+]
+],
+"ipa": "ɪ t s ɪ n m aɪ aɪ z",
+"names": []
+},
+"butwhenyoudo.18etd86~6": {
+"ends": [
+[
+"But when you do.",
+[
+-10.2,
+-9.3
+],
+""
+]
+],
+"ipa": "b ʌ w ɛ n j uː d uː",
+"names": []
+},
+"mysandwich.2z31ex+b~6": {
+"ends": [
+[
+"That's my sandwich.",
+[
+-0.5,
+-0.5
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ s æ n m ɪ tʃ",
+"names": []
+},
+"imeating.1i7pvvh+b~6": {
+"ends": [
+[
+"I'm eating.",
+[
+-3.5,
+-3.2
+],
+""
+],
+[
+"You do it.",
+[
+-4.5,
+-3.5
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ j uː d uː ɪ t",
+"names": []
+}
+}

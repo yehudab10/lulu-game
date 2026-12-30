@@ -1,0 +1,706 @@
+{
+"onthekey.16mu7en+2~1": {
+"ends": [
+[
+"It's on the key.",
+[
+-8.0,
+-4.8
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi+1~1": {
+"ends": [
+[
+"All right.",
+null,
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɑː l ɹ aɪ t k ʌ m",
+"names": []
+},
+"butwhenyoudo.18etd86+1~1": {
+"ends": [
+[
+"But when you do.",
+[
+-12.8,
+-8.0
+],
+""
+]
+],
+"ipa": "b ʌ w ɛ n j uː d uː",
+"names": []
+},
+"yoursisblue.1gapha3+1~1": {
+"ends": [
+[
+"Yours is blue.",
+[
+-10.2,
+-8.3
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"whichisit.u7hzhk+1~1": {
+"ends": [
+[
+"Which one is it?",
+[
+-10.4,
+-8.7
+],
+"falls"
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"mops.1ivqke+2~1": {
+"ends": [
+[
+"Mops.",
+[
+4.5,
+3.9
+],
+"climbs"
+]
+],
+"ipa": "m aː",
+"names": []
+},
+"isthisforme2.1tzoq2m+1~1": {
+"ends": [
+[
+"Is that for me?",
+[
+0.9,
+0.8
+],
+""
+]
+],
+"ipa": "z æ t f ɚ m iː",
+"names": []
+},
+"herleft.1qkbnqk+1~1": {
+"ends": [
+[
+"HER left!",
+[
+-0.1,
+0.7
+],
+""
+]
+],
+"ipa": "h ɚ l ɛ f t",
+"names": []
+},
+"herleft.1qkbnqk+2~1": {
+"ends": [
+[
+"HER left!",
+[
+-3.3,
+-1.0
+],
+""
+]
+],
+"ipa": "h ɜː l ɛ f t",
+"names": []
+},
+"onthekey.16mu7en+2~2": {
+"ends": [
+[
+"It's on the key.",
+[
+-2.0,
+-3.0
+],
+""
+]
+],
+"ipa": "ɪ t s ɑː n ð ə k iː",
+"names": []
+},
+"butwhenyoudo.18etd86+1~2": {
+"ends": [
+[
+"But when you do.",
+[
+-13.8,
+-9.9
+],
+""
+]
+],
+"ipa": "p ʌ w ɛ n j uː d uː",
+"names": []
+},
+"yoursisblue.1gapha3+1~2": {
+"ends": [
+[
+"Yours is blue.",
+[
+-10.3,
+-9.7
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"whichisit.u7hzhk+1~2": {
+"ends": [
+[
+"Which one is it?",
+[
+-10.4,
+-9.8
+],
+"falls"
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"mops.1ivqke+2~2": {
+"ends": [
+[
+"Mops.",
+[
+2.8,
+2.4
+],
+"climbs"
+]
+],
+"ipa": "m aː",
+"names": []
+},
+"isthisforme2.1tzoq2m+1~2": {
+"ends": [
+[
+"Is that for me?",
+[
+3.1,
+3.0
+],
+""
+]
+],
+"ipa": "ð æ t f ɚ m i",
+"names": []
+},
+"herleft.1qkbnqk+1~2": {
+"ends": [
+[
+"HER left!",
+[
+-3.4,
+-2.1
+],
+""
+]
+],
+"ipa": "h ɚ l ɛ f t",
+"names": []
+},
+"herleft.1qkbnqk+2~2": {
+"ends": [
+[
+"HER left!",
+[
+-4.6,
+-2.5
+],
+""
+]
+],
+"ipa": "d h ɜː l ɛ f t",
+"names": []
+},
+"onthekey.16mu7en+2~3": {
+"ends": [
+[
+"It's on the key.",
+[
+-11.3,
+-9.1
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"comehere.19hhymi+1~3": {
+"ends": [
+[
+"All right.",
+null,
+""
+],
+[
+"Come.",
+null,
+""
+]
+],
+"ipa": "ɔ ɹ aɪ t k ʌ m",
+"names": []
+},
+"butwhenyoudo.18etd86+1~3": {
+"ends": [
+[
+"But when you do.",
+[
+8.2,
+7.2
+],
+"climbs"
+]
+],
+"ipa": "b ʌ t w ɛ n j uː d uː",
+"names": []
+},
+"yoursisblue.1gapha3+1~3": {
+"ends": [
+[
+"Yours is blue.",
+[
+-6.5,
+-6.6
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"whichisit.u7hzhk+1~3": {
+"ends": [
+[
+"Which one is it?",
+[
+-14.1,
+-10.0
+],
+"falls"
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"mops.1ivqke+2~3": {
+"ends": [
+[
+"Mops.",
+[
+7.8,
+4.3
+],
+"climbs"
+]
+],
+"ipa": "m aː",
+"names": []
+},
+"isthisforme2.1tzoq2m+1~3": {
+"ends": [
+[
+"Is that for me?",
+[
+2.0,
+1.8
+],
+""
+]
+],
+"ipa": "z ð æ t f ɚ m i",
+"names": []
+},
+"herleft.1qkbnqk+1~3": {
+"ends": [
+[
+"HER left!",
+[
+-13.4,
+-12.7
+],
+""
+]
+],
+"ipa": "t h ɜː l æ f",
+"names": []
+},
+"herleft.1qkbnqk+2~3": {
+"ends": [
+[
+"HER left!",
+[
+1.6,
+2.9
+],
+"climbs"
+]
+],
+"ipa": "h ɜː l æ f",
+"names": []
+},
+"onthekey.16mu7en+2~4": {
+"ends": [
+[
+"It's on the key.",
+[
+-6.8,
+-4.7
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"butwhenyoudo.18etd86+1~4": {
+"ends": [
+[
+"But when you do.",
+[
+3.5,
+3.7
+],
+"climbs"
+]
+],
+"ipa": "b ʌ w ɛ n j uː d uː",
+"names": []
+},
+"yoursisblue.1gapha3+1~4": {
+"ends": [
+[
+"Yours is blue.",
+[
+-11.3,
+-10.2
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"whichisit.u7hzhk+1~4": {
+"ends": [
+[
+"Which one is it?",
+[
+1.7,
+1.4
+],
+""
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"mops.1ivqke+2~4": {
+"ends": [
+[
+"Mops.",
+[
+-4.2,
+-4.3
+],
+""
+]
+],
+"ipa": "m aː",
+"names": []
+},
+"isthisforme2.1tzoq2m+1~4": {
+"ends": [
+[
+"Is that for me?",
+[
+1.9,
+1.1
+],
+""
+]
+],
+"ipa": "ɪ z ð æ t f ɚ m i",
+"names": []
+},
+"herleft.1qkbnqk+1~4": {
+"ends": [
+[
+"HER left!",
+[
+-6.6,
+-5.7
+],
+""
+]
+],
+"ipa": "h ɜː l aː f",
+"names": []
+},
+"herleft.1qkbnqk+2~4": {
+"ends": [
+[
+"HER left!",
+[
+0.6,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "t ɚ l ɛ f t",
+"names": []
+},
+"onthekey.16mu7en+2~5": {
+"ends": [
+[
+"It's on the key.",
+[
+-7.5,
+-5.1
+],
+""
+]
+],
+"ipa": "ɪ t s ɔ n ð ə k iː",
+"names": []
+},
+"butwhenyoudo.18etd86+1~5": {
+"ends": [
+[
+"But when you do.",
+[
+-12.2,
+-8.0
+],
+""
+]
+],
+"ipa": "p ʌ w ɛ n j uː d uː",
+"names": []
+},
+"yoursisblue.1gapha3+1~5": {
+"ends": [
+[
+"Yours is blue.",
+[
+-9.8,
+-9.8
+],
+""
+]
+],
+"ipa": "j ɔːɹ z ɪ z b l uː",
+"names": []
+},
+"whichisit.u7hzhk+1~5": {
+"ends": [
+[
+"Which one is it?",
+[
+1.6,
+1.6
+],
+""
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"mops.1ivqke+2~5": {
+"ends": [
+[
+"Mops.",
+[
+-3.2,
+-4.6
+],
+""
+]
+],
+"ipa": "m aː",
+"names": []
+},
+"isthisforme2.1tzoq2m+1~5": {
+"ends": [
+[
+"Is that for me?",
+[
+3.2,
+3.0
+],
+""
+]
+],
+"ipa": "z a f ɚ m iː",
+"names": []
+},
+"herleft.1qkbnqk+1~5": {
+"ends": [
+[
+"HER left!",
+[
+-1.7,
+-1.4
+],
+""
+]
+],
+"ipa": "h ɚ l ɛ f t",
+"names": []
+},
+"herleft.1qkbnqk+2~5": {
+"ends": [
+[
+"HER left!",
+[
+-1.6,
+-0.5
+],
+""
+]
+],
+"ipa": "h ɜː l ɛ f t",
+"names": []
+},
+"onthekey.16mu7en+2~6": {
+"ends": [
+[
+"It's on the key.",
+[
+-12.2,
+-8.5
+],
+""
+]
+],
+"ipa": "ɪ s ɔ n ð ə k iː h ɪ t",
+"names": []
+},
+"butwhenyoudo.18etd86+1~6": {
+"ends": [
+[
+"But when you do.",
+[
+9.8,
+12.3
+],
+"climbs"
+]
+],
+"ipa": "b ʌ w ɛ n j uː d uː",
+"names": []
+},
+"yoursisblue.1gapha3+1~6": {
+"ends": [
+[
+"Yours is blue.",
+[
+-7.2,
+-6.2
+],
+""
+]
+],
+"ipa": "j ɜː z ɪ z b l uː",
+"names": []
+},
+"whichisit.u7hzhk+1~6": {
+"ends": [
+[
+"Which one is it?",
+[
+-10.7,
+-9.5
+],
+"falls"
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"mops.1ivqke+2~6": {
+"ends": [
+[
+"Mops.",
+[
+3.3,
+0.3
+],
+"climbs"
+]
+],
+"ipa": "m a p s",
+"names": []
+},
+"isthisforme2.1tzoq2m+1~6": {
+"ends": [
+[
+"Is that for me?",
+[
+2.2,
+2.4
+],
+""
+]
+],
+"ipa": "ð æ t f ɚ m i",
+"names": []
+},
+"herleft.1qkbnqk+1~6": {
+"ends": [
+[
+"HER left!",
+[
+-12.8,
+-12.0
+],
+""
+]
+],
+"ipa": "t h ɜː l ɛ f t",
+"names": []
+},
+"herleft.1qkbnqk+2~6": {
+"ends": [
+[
+"HER left!",
+[
+-5.2,
+-0.5
+],
+""
+]
+],
+"ipa": "h ɚ l ɛ f t",
+"names": []
+}
+}

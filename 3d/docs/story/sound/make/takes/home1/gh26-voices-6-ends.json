@@ -1,0 +1,1598 @@
+{
+"tryplatz1.plac~1": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.0,
+-3.0
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plac~1": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.4,
+-2.2
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plac~1": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.7,
+-2.8
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plac~1": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.2,
+-1.2
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.6,
+-1.9
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"iliveupthere.1atl18r~1": {
+"ends": [
+[
+"I live here!",
+[
+2.3,
+-3.8
+],
+""
+],
+[
+"Since today!",
+[
+-6.3,
+-6.2
+],
+""
+]
+],
+"ipa": "h aɪ l ɪ v h iː s ɪ n s t ə d eɪ",
+"names": []
+},
+"mops.1ivqke~1": {
+"ends": [
+[
+"Mops.",
+[
+-5.1,
+-4.4
+],
+""
+]
+],
+"ipa": "m ɑː b s",
+"names": []
+},
+"echohello.1b7efoe~1": {
+"ends": [
+[
+"Hello!",
+[
+-14.3,
+-8.7
+],
+""
+]
+],
+"ipa": "h ə l oʊ",
+"names": []
+},
+"echohello.1b7efoe+1~1": {
+"ends": [
+[
+"Hello!",
+[
+-9.1,
+-4.3
+],
+""
+]
+],
+"ipa": "h ə l oʊ",
+"names": []
+},
+"whichisit.u7hzhk~1": {
+"ends": [
+[
+"Which one is it?",
+[
+5.1,
+5.1
+],
+""
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ",
+"names": []
+},
+"nicefloor.2wczhg~1": {
+"ends": [
+[
+"That's right over me.",
+[
+-2.0,
+-0.4
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+-11.0,
+-6.9
+],
+""
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m i aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo~1": {
+"ends": [
+[
+"What floor?",
+[
+9.7,
+2.4
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-15.5,
+-9.6
+],
+""
+],
+[
+"I'm on the board.",
+[
+-9.9,
+-7.5
+],
+""
+]
+],
+"ipa": "w ʌ t f l oːɹ ɹ a m n ɑː t n oʊ z i a m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryconnie0.con~1": {
+"ends": [
+[
+"You move something!",
+[
+-0.7,
+-8.7
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m t ɪ ŋ",
+"names": []
+},
+"tryconnie1.con~1": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-3.7,
+-10.0
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.con~1": {
+"ends": [
+[
+"It isn't late.",
+[
+-4.0,
+-6.3
+],
+""
+],
+[
+"That's the trouble.",
+[
+-6.3,
+-5.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"leavecoin.1isgcx9~1": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-2.0,
+0.6
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-5.9,
+-8.3
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ d i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"tryplatz1.plac~2": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.5,
+-2.2
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plac~2": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.5,
+-1.7
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plac~2": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.4,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ d h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plac~2": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-1.3,
+-1.7
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.5,
+-1.0
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"iliveupthere.1atl18r~2": {
+"ends": [
+[
+"I live here!",
+[
+-7.0,
+-7.0
+],
+""
+],
+[
+"Since today!",
+[
+-8.5,
+-8.1
+],
+""
+]
+],
+"ipa": "aɪ l ɪ v h iː s ɪ n s t ə d eɪ",
+"names": []
+},
+"mops.1ivqke~2": {
+"ends": [
+[
+"Mops.",
+[
+2.6,
+1.1
+],
+"climbs"
+]
+],
+"ipa": "m ɑ b s",
+"names": []
+},
+"echohello.1b7efoe~2": {
+"ends": [
+[
+"Hello!",
+[
+-6.9,
+-5.7
+],
+""
+]
+],
+"ipa": "h o l oʊ",
+"names": []
+},
+"echohello.1b7efoe+1~2": {
+"ends": [
+[
+"Hello!",
+[
+1.2,
+0.7
+],
+"hangs"
+]
+],
+"ipa": "h ʌ l oʊ",
+"names": []
+},
+"whichisit.u7hzhk~2": {
+"ends": [
+[
+"Which one is it?",
+[
+4.1,
+4.2
+],
+""
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"nicefloor.2wczhg~2": {
+"ends": [
+[
+"That's right over me.",
+[
+2.9,
+3.1
+],
+"climbs"
+],
+[
+"I'm a light sleeper.",
+[
+4.4,
+4.7
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m i æ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo~2": {
+"ends": [
+[
+"What floor?",
+[
+2.1,
+1.9
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-11.6,
+-10.0
+],
+""
+],
+[
+"I'm on the board.",
+[
+-6.5,
+-5.3
+],
+""
+]
+],
+"ipa": "w ʌ t f l oːɹ ɹ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryconnie0.con~2": {
+"ends": [
+[
+"You move something!",
+[
+-2.8,
+-7.3
+],
+""
+]
+],
+"ipa": "j uː m uː v s ʌ m t ɪ ŋ",
+"names": []
+},
+"tryconnie1.con~2": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-4.6,
+-2.7
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.con~2": {
+"ends": [
+[
+"It isn't late.",
+[
+-2.7,
+-3.4
+],
+""
+],
+[
+"That's the trouble.",
+[
+-9.1,
+-9.0
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"leavecoin.1isgcx9~2": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-0.3,
+-1.7
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-2.5,
+-3.1
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ d i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"tryplatz1.plac~3": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-2.0,
+-3.9
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plac~3": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-1.4,
+-2.1
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plac~3": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.9,
+-2.0
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plac~3": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.2,
+-1.3
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.8,
+-1.9
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɑː ɹ oʊ aɪ h v t uː tʃ eɪ z",
+"names": []
+},
+"iliveupthere.1atl18r~3": {
+"ends": [
+[
+"I live here!",
+[
+0.8,
+-3.9
+],
+""
+],
+[
+"Since today!",
+[
+5.8,
+5.3
+],
+"climbs"
+]
+],
+"ipa": "aɪ l ɪ v h ɪ s ɪ n s t ə d eɪ",
+"names": []
+},
+"mops.1ivqke~3": {
+"ends": [
+[
+"Mops.",
+[
+3.4,
+-0.5
+],
+"climbs"
+]
+],
+"ipa": "m aː b s",
+"names": []
+},
+"echohello.1b7efoe~3": {
+"ends": [
+[
+"Hello!",
+[
+-10.5,
+-7.0
+],
+""
+]
+],
+"ipa": "h ɛ l oʊ",
+"names": []
+},
+"echohello.1b7efoe+1~3": {
+"ends": [
+[
+"Hello!",
+[
+0.2,
+0.3
+],
+""
+]
+],
+"ipa": "h ʌ l oʊ",
+"names": []
+},
+"whichisit.u7hzhk~3": {
+"ends": [
+[
+"Which one is it?",
+[
+5.1,
+4.7
+],
+""
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"nicefloor.2wczhg~3": {
+"ends": [
+[
+"That's right over me.",
+[
+-2.1,
+-1.5
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+-11.5,
+-4.5
+],
+""
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m i aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo~3": {
+"ends": [
+[
+"What floor?",
+[
+8.6,
+6.6
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-13.7,
+-9.8
+],
+""
+],
+[
+"I'm on the board.",
+[
+-8.7,
+-6.3
+],
+""
+]
+],
+"ipa": "w ʌ t f l oːɹ ɹ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryconnie0.con~3": {
+"ends": [
+[
+"You move something!",
+[
+-2.6,
+-5.2
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.con~3": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-9.3,
+-9.2
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.con~3": {
+"ends": [
+[
+"It isn't late.",
+[
+0.0,
+0.4
+],
+""
+],
+[
+"That's the trouble.",
+[
+-3.0,
+-1.6
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"leavecoin.1isgcx9~3": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-6.7,
+-7.2
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-6.0,
+-6.4
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ d i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"tryplatz1.plac~4": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.2,
+-1.4
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plac~4": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-1.0,
+-1.3
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plac~4": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-1.6,
+-3.6
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plac~4": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-2.1,
+-2.7
+],
+""
+],
+[
+"I have two chairs.",
+[
+-3.2,
+-2.5
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ə k l ɑː k t ə m ɑːɹ ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"iliveupthere.1atl18r~4": {
+"ends": [
+[
+"I live here!",
+[
+0.2,
+0.3
+],
+""
+],
+[
+"Since today!",
+[
+-7.7,
+-5.5
+],
+""
+]
+],
+"ipa": "aɪ l ɪ v h ɪ s ɪ n s t ə d eɪ",
+"names": []
+},
+"mops.1ivqke~4": {
+"ends": [
+[
+"Mops.",
+[
+-0.6,
+-1.7
+],
+""
+]
+],
+"ipa": "m ɑː p s",
+"names": []
+},
+"echohello.1b7efoe~4": {
+"ends": [
+[
+"Hello!",
+[
+10.1,
+7.8
+],
+"climbs"
+]
+],
+"ipa": "h ə l oʊ",
+"names": []
+},
+"echohello.1b7efoe+1~4": {
+"ends": [
+[
+"Hello!",
+[
+12.1,
+5.1
+],
+"climbs"
+]
+],
+"ipa": "h ʌ l oʊ",
+"names": []
+},
+"whichisit.u7hzhk~4": {
+"ends": [
+[
+"Which one is it?",
+[
+-5.1,
+-4.3
+],
+"falls"
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"nicefloor.2wczhg~4": {
+"ends": [
+[
+"That's right over me.",
+[
+-5.0,
+-2.7
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+-12.4,
+-6.8
+],
+""
+]
+],
+"ipa": "æ t ɹ aɪ ɾ oʊ v ɚ m i aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo~4": {
+"ends": [
+[
+"What floor?",
+[
+0.7,
+0.6
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-9.1,
+-6.8
+],
+""
+],
+[
+"I'm on the board.",
+[
+-3.9,
+-4.0
+],
+""
+]
+],
+"ipa": "w ʌ t f l oːɹ h ʌ m n ɑː n oʊ z i ʌ m ɔ n ð ə b oːɹ d",
+"names": []
+},
+"tryconnie0.con~4": {
+"ends": [
+[
+"You move something!",
+[
+-3.1,
+-10.1
+],
+""
+]
+],
+"ipa": "j uː m uː v s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.con~4": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-6.8,
+-6.7
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.con~4": {
+"ends": [
+[
+"It isn't late.",
+[
+0.5,
+1.0
+],
+"hangs"
+],
+[
+"That's the trouble.",
+[
+-5.5,
+-5.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"leavecoin.1isgcx9~4": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-10.6,
+-9.8
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-0.2,
+-1.8
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ d i m uː v z ɪ n f ɜː ð ə m ʌ n i",
+"names": []
+},
+"tryplatz1.plac~5": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.5,
+-3.5
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plac~5": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-1.7,
+-2.3
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plac~5": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.4,
+-3.1
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plac~5": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-1.5,
+-1.8
+],
+""
+],
+[
+"I have two chairs.",
+[
+-1.9,
+-1.5
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɑː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"iliveupthere.1atl18r~5": {
+"ends": [
+[
+"I live here!",
+[
+-4.9,
+-6.9
+],
+""
+],
+[
+"Since today!",
+[
+-6.9,
+-5.2
+],
+""
+]
+],
+"ipa": "aɪ l ɪ v h ɪɹ s ɪ n s t ə d eɪ",
+"names": []
+},
+"mops.1ivqke~5": {
+"ends": [
+[
+"Mops.",
+[
+-3.1,
+-3.2
+],
+""
+]
+],
+"ipa": "m ɑː p s",
+"names": []
+},
+"echohello.1b7efoe~5": {
+"ends": [
+[
+"Hello!",
+[
+-8.2,
+-8.6
+],
+""
+]
+],
+"ipa": "h ʌ l oʊ",
+"names": []
+},
+"echohello.1b7efoe+1~5": {
+"ends": [
+[
+"Hello!",
+[
+-9.7,
+-8.1
+],
+""
+]
+],
+"ipa": "h ɛ l oʊ",
+"names": []
+},
+"whichisit.u7hzhk~5": {
+"ends": [
+[
+"Which one is it?",
+[
+2.5,
+2.5
+],
+""
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"nicefloor.2wczhg~5": {
+"ends": [
+[
+"That's right over me.",
+[
+-6.8,
+-6.7
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+-14.0,
+-9.6
+],
+""
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m i aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo~5": {
+"ends": [
+[
+"What floor?",
+[
+7.4,
+2.8
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-13.9,
+-7.5
+],
+""
+],
+[
+"I'm on the board.",
+[
+-6.7,
+-5.5
+],
+""
+]
+],
+"ipa": "w ʌ t f l oʊ aɪ m n ɑː t n oʊ z i aɪ m ɔ n ð ə b ɔːɹ d",
+"names": []
+},
+"tryconnie0.con~5": {
+"ends": [
+[
+"You move something!",
+[
+-1.2,
+-6.6
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ",
+"names": []
+},
+"tryconnie1.con~5": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-0.5,
+-2.0
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.con~5": {
+"ends": [
+[
+"It isn't late.",
+[
+-1.9,
+-0.2
+],
+""
+],
+[
+"That's the trouble.",
+[
+-3.0,
+-3.0
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"leavecoin.1isgcx9~5": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-4.3,
+-3.0
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-1.1,
+-2.3
+],
+""
+]
+],
+"ipa": "w ɛ n ɲ j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ d i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+},
+"tryplatz1.plac~6": {
+"ends": [
+[
+"You move the couch a lot.",
+[
+-1.5,
+-4.3
+],
+""
+]
+],
+"ipa": "j uː m uː v ð ə k aʊ tʃ ɐ l ɑː t",
+"names": []
+},
+"tryplatz7.plac~6": {
+"ends": [
+[
+"The circle was not necessary.",
+[
+-0.1,
+-1.6
+],
+""
+]
+],
+"ipa": "ð ə s ɜː k əl w ʌ z n ɑː t n ɛ s ə s ɛ ɹ i",
+"names": []
+},
+"tryplatz6.plac~6": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-1.6,
+-3.1
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"tryplatz4.plac~6": {
+"ends": [
+[
+"Seven o'clock tomorrow.",
+[
+-0.8,
+-1.2
+],
+""
+],
+[
+"I have two chairs.",
+[
+-2.3,
+-1.7
+],
+""
+]
+],
+"ipa": "s ɛ v ə n ɐ k l ɑː k t ə m ɔː ɹ oʊ aɪ h æ v t uː tʃ eɪ z",
+"names": []
+},
+"iliveupthere.1atl18r~6": {
+"ends": [
+[
+"I live here!",
+[
+-2.0,
+-5.0
+],
+""
+],
+[
+"Since today!",
+[
+-4.1,
+-2.7
+],
+""
+]
+],
+"ipa": "aɪ l ɪ v h ɪɹ s ɪ n s t ə d eɪ",
+"names": []
+},
+"mops.1ivqke~6": {
+"ends": [
+[
+"Mops.",
+[
+2.1,
+1.3
+],
+"climbs"
+]
+],
+"ipa": "m a p s",
+"names": []
+},
+"echohello.1b7efoe~6": {
+"ends": [
+[
+"Hello!",
+[
+0.3,
+1.6
+],
+""
+]
+],
+"ipa": "h ʌ l oʊ",
+"names": []
+},
+"echohello.1b7efoe+1~6": {
+"ends": [
+[
+"Hello!",
+[
+-2.6,
+-2.4
+],
+""
+]
+],
+"ipa": "h ɛ l oʊ",
+"names": []
+},
+"whichisit.u7hzhk~6": {
+"ends": [
+[
+"Which one is it?",
+[
+0.8,
+1.2
+],
+""
+]
+],
+"ipa": "w ɪ tʃ w ʌ n ɪ z ɪ t",
+"names": []
+},
+"nicefloor.2wczhg~6": {
+"ends": [
+[
+"That's right over me.",
+[
+-6.0,
+-3.7
+],
+""
+],
+[
+"I'm a light sleeper.",
+[
+-11.9,
+-5.1
+],
+""
+]
+],
+"ipa": "ð æ t s ɹ aɪ ɾ oʊ v ɚ m i aɪ m ɐ l aɪ t s l iː p ɚ",
+"names": []
+},
+"whatfloor.cczbpo~6": {
+"ends": [
+[
+"What floor?",
+[
+3.7,
+1.6
+],
+""
+],
+[
+"I'm not nosy.",
+[
+-9.5,
+-6.2
+],
+""
+],
+[
+"I'm on the board.",
+[
+-3.4,
+-4.1
+],
+""
+]
+],
+"ipa": "w ʌ t f l oːɹ aɪ m n ɑː t n oʊ z i aɪ m ɑː n ð ə b oːɹ d",
+"names": []
+},
+"tryconnie0.con~6": {
+"ends": [
+[
+"You move something!",
+[
+-5.8,
+-12.5
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m t ɪ ŋ",
+"names": []
+},
+"tryconnie1.con~6": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-0.3,
+-0.3
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"tryconnie2.con~6": {
+"ends": [
+[
+"It isn't late.",
+[
+-2.3,
+-3.1
+],
+""
+],
+[
+"That's the trouble.",
+[
+-5.2,
+-5.5
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"leavecoin.1isgcx9~6": {
+"ends": [
+[
+"When you leave, you get one coin.",
+[
+-8.6,
+-6.9
+],
+""
+],
+[
+"That way nobody moves in for the money.",
+[
+-3.4,
+-5.1
+],
+""
+]
+],
+"ipa": "w ɛ n j uː l iː v j uː ɡ ɛ t w ʌ n k oɪ n ð æ t w eɪ n oʊ b ʌ d i m uː v z ɪ n f ɚ ð ə m ʌ n i",
+"names": []
+}
+}
