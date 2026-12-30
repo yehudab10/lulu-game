@@ -108,15 +108,18 @@ function street(dt, hand) {
 }
 
 // ───────────── what happens ─────────────
+/** (whoever leaves in the middle: it ends there. Nothing that comes later belongs to anybody) */
+const GONE = {};
 async function plays(n) {
-    cut("noon"); if (!n.free) void fade(0, 1.1); CARD.chapter("6 · BIG WATER"); await wait(OUT.noon); await fade(1, 0.7); if (N !== n) return; n.noon.dispose(); n.noon = null; n.phase = "street"; n.S.set.show(); cut("street"); void fade(0, 0.9); await wait(5.0);
-    cut("dina"); await wait(0.45); await talk.say("youcoming"); await wait(0.25);
-    cut("lulu"); await wait(0.55); n.M.play("strap", { vol: 0.5 }); await wait(0.55); n.L.pose("stand", 0.4); n.L.look(n.dina.B.head); n.turnTo = -0.95; await wait(0.35); n.L.act("wave", 2.4); await talk.say("rightbehind"); await wait(0.7);
+    const on = async p => { const r = await p; if (N !== n) throw GONE; return r; };
+    cut("noon"); if (!n.free) void fade(0, 1.1); CARD.chapter("6 · BIG WATER"); await on(wait(OUT.noon)); await on(fade(1, 0.7)); n.noon.dispose(); n.noon = null; n.phase = "street"; n.S.set.show(); cut("street"); void fade(0, 0.9); await on(wait(5.0));
+    cut("dina"); await on(wait(0.45)); await on(talk.say("youcoming")); await on(wait(0.25));
+    cut("lulu"); await on(wait(0.55)); n.M.play("strap", { vol: 0.5 }); await on(wait(0.55)); n.L.pose("stand", 0.4); n.L.look(n.dina.B.head); n.turnTo = -0.95; await on(wait(0.35)); n.L.act("wave", 2.4); await on(talk.say("rightbehind")); await on(wait(0.7));
     // the others drive off; she's at the wheel
-    n.away = true; n.sat = true; F.atWheel(n.L, n.S.car); n.key = true; n.M.play("door-shut", { vol: 0.6 }); n.dina.pose("want", 0); n.dina.feel("calm"); seat(n.wagon.g, n.dina, 0.40, 1.03, -1.58, PI); cut("wheel"); n.phase = "ready"; await wait(0.6); n.M.play("starts-up", { vol: 0.5 }); n.asks = 0; const by = await when(() => n.gave, OUT.alone); n.asks = null; n.want = false; n.log.push(by ? "drive" : "drives by herself"); n.phase = "goes"; n.goes = true; await wait(3.3); await fade(1, 0.8); if (N !== n) return; n.log.push("over"); n.over = true; if (n.empty) n.empty();
+    n.away = true; n.sat = true; F.atWheel(n.L, n.S.car); n.key = true; n.M.play("door-shut", { vol: 0.6 }); n.dina.pose("want", 0); n.dina.feel("calm"); seat(n.wagon.g, n.dina, 0.40, 1.03, -1.58, PI); cut("wheel"); n.phase = "ready"; await on(wait(0.6)); n.M.play("starts-up", { vol: 0.5 }); n.asks = 0; const by = await on(when(() => n.gave, OUT.alone)); n.asks = null; n.want = false; n.log.push(by ? "drive" : "drives by herself"); n.phase = "goes"; n.goes = true; await on(wait(3.3)); await on(fade(1, 0.8)); n.log.push("over"); n.over = true; if (n.empty) n.empty();
 }
 export function enter({ free = false, empty = null } = {}) {
-    HUD.prompt(""); N = { free, empty, M: X.mouth(), t: 0, st: 0, w: [], log: [], phase: "noon", shot: "", folk: [], want: false }; makeStreet(); N.noon = makeNoon(); N.S.set.hide(); A.setMusic(null); setState("smOut"); void plays(N);
+    HUD.prompt(""); N = { free, empty, M: X.mouth(), t: 0, st: 0, w: [], log: [], phase: "noon", shot: "", folk: [], want: false }; makeStreet(); N.noon = makeNoon(); N.S.set.hide(); A.setMusic(null); setState("smOut"); plays(N).catch(e => { if (e !== GONE) throw e; });
 }
 registerState("smOut", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
