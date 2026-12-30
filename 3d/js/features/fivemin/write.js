@@ -18,6 +18,7 @@ import { fade } from "./stage.js";
 import { promptAt } from "./night.js";
 import * as P from "./props.js";
 import * as ROW from "./row.js";
+import { slippers } from "./slippers.js";
 import { makeShore } from "./shore.js";
 import { FIRST, LANES, ROW as THREE8, own } from "./line.js";
 import { faces } from "./guard.js";
@@ -96,7 +97,7 @@ function oneTap(u, v) {
 // ── there ──
 /** o: { at: "row" (before it) | "write" | "after", free: true (nothing is kept, and nothing was there), empty(): the cart is empty, and it has been quiet for a while } */
 export function enter(o = {}) {
-    HUD.prompt(""); const S = makeSheet(), f = facts(), ink = new Ink(o.free || o.at === "row" ? "" : f.wrote), L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart(), gold = new Gold(SHEET.cart + 60); const tip = new THREE.Group(); tip.add(M.obj); S.set.scene.add(gold.obj, cart.obj, L.obj, tip); for (const q of [L.obj, M.obj]) P.foot(q); const start = { u: 2.6, v: FIRST[0][1] };
+    HUD.prompt(""); const S = makeSheet(), f = facts(), ink = new Ink(o.free || o.at === "row" ? "" : f.wrote), L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart(), gold = new Gold(SHEET.cart + 60); const tip = new THREE.Group(); tip.add(M.obj); S.set.scene.add(gold.obj, cart.obj, L.obj, tip); for (const q of [L.obj, M.obj]) P.foot(q); if (!o.free) for (const q of Object.values(slippers(L))) q.traverse(m => { if (m.isMesh) S.set.own(m.geometry, m.material); }); const start = { u: 2.6, v: FIRST[0][1] };
     if (!o.free && o.at !== "row") for (const [u, v] of FIRST) gold.add(u, v, true); const old = ink.n ? reread(ink, gold) : null, p = old || start; if (o.at === "after" && !ink.n) for (const v of LANES) for (let i = 0; i < THREE8.n; i++) gold.add(THREE8.from + i * SHEET.gap, v, true);
     N = { S, W: makeShore(S), L, M, tip, cart, gold, ink, trail: trail(S.set), rip: ripples(S.set), pen: new Pen({ u: p.u + (old ? 1.2 : 0), v: p.v, left: SHEET.cart - ink.n, has: gold.L }), free: !!o.free, empty: o.empty || null, open: !o.at || o.at === "write", mode: !o.at || o.at === "write" ? "write" : "near", k: !o.at || o.at === "write" ? 1 : 0, lift: null, t: 0, idle: 0, at: 0, pv: 0, glide: null, wait: 9, turn: null, a: o.at === "row" ? 1.9 : 1.2, heard: [], lulu: [p.u - 1.2, p.v], saved: ink.n, mu: p.u - 3, mv: 0.4, mw: 0, V: voice(), slot: 0, rang: [], strum: 0, waits: [], P: null, cam: null, hers: null, ask: null }; N.first = true; N.pen.again = (i, late) => { N.gold.ring(i, late); N.V.again(note(N.gold.L[i].v), late); };
     cart.on = (w, k) => { if (!N) return; if (w === "land") N.V.clank(k); else if (w === "squeak" && N.mode === "near" && !N.runs) N.V.squeak(k); }; ROW.teach(L, M); M.wear({ coat: true, bag: true }); N.hands = hands(); if (o.at === "row") ROW.before(N); if (o.at === "after") { N.runs = true; ROW.after(N); for (const [u, v] of own(ink.n ? ink.text : "", N.own)) gold.add(u, v, true); } if (!N.free && N.mode === "write" && ink.n) N.touched = true; faces(S.set.camera); setState("smWrite");
