@@ -14,7 +14,7 @@ const turnBox = b => Object.assign({}, b, { x0: -b.x1, x1: -b.x0, z0: -b.z1, z1:
 function others(k, P, has) {
     const c = [P.bx + W / 2 - 0.33, 2.05]; k.box(0.55, 2.05, 1.05, "#EFE7F1", c[0], 1.025, c[1]); k.box(0.59, 0.06, 1.11, "#C9A0B4", c[0], 2.08, c[1]); k.box(0.012, 1.9, 0.012, "#C9A0B4", c[0] - 0.28, 1.0, c[1]); for (const s of [-1, 1]) k.ball(0.025, "#C9A227", c[0] - 0.29, 1.02, c[1] + s * 0.07, { m: "shiny" });
     if (has.play) { const x = P.lx + 2.68; k.box(0.55, 1.1, 1.45, "#5D4037", x, 0.55, -1.15); k.box(0.26, 0.05, 1.36, "#5D4037", x - 0.36, 0.68, -1.15); k.box(0.2, 0.03, 1.26, "#FFFDF6", x - 0.37, 0.715, -1.15); k.box(0.3, 0.46, 0.7, "#6D4C41", x - 0.85 + 0.35, 0.23, -1.15); }
-    if (has.gold) { const x = P.lx - 2.5, z = 1.1, g = "#E8B923", m = { m: "shiny" }; k.cyl(0.9, 1.0, 0.18, "#AD1457", x, 0.09, z, {}, 28); k.cyl(0.32, 0.22, 0.45, g, x, 0.42, z, m, 20); k.box(0.6, 0.5, 0.24, g, x, 0.9, z - 0.36, m); }
+    if (has.gold) { const x = P.lx - 2.1, z = 2.02, g = "#E8B923", m = { m: "shiny" }; k.cyl(0.9, 1.0, 0.18, "#AD1457", x, 0.09, z, {}, 28); k.cyl(0.32, 0.22, 0.45, g, x, 0.42, z, m, 20); k.box(0.6, 0.5, 0.24, g, x, 0.9, z + 0.36, m); }
 }
 /** The model's leaf stands ajar, onto nothing. Here she's at home: it's shut, and one sees its inside. */
 function shut(door, r) {

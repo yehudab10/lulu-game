@@ -149,7 +149,7 @@ function build(rt) {
             //  house: the door's paint, the porch, the mailbox, the front yard — yard.js draws those on the street)
             const cs = couchSpot(V), cslot = slotById("couch");
             if (cslot) rt.hot({ id: "slot:couch", x: cs.x, z: cs.z, r: cs.r, label: () => `${cslot.icon} Couch — decorate`, action: r => pickHere(r, "couch", cs) });
-            rt.hot({ id: "slot:outside", x: lx - 1.7, z: 1.5, r: 1.0, label: flat ? "🚪 Do up your front door" : "🏡 Decorate the outside", action: r => pickOutside(r) });
+            rt.hot({ id: "slot:outside", x: flat ? lx - 0.1 : lx - 1.7, z: flat ? 2.1 : 1.5, r: 1.0, label: flat ? "🚪 Do up your front door" : "🏡 Decorate the outside", action: r => pickOutside(r) });
         }
         // her closet in her room (features/clothes) — the front corner, clear of the decorating spots and the boxes
         if (!visit && !tn) { try { if (ctx.clothes && ctx.clothes.placeCloset) ctx.clothes.placeCloset(rt, { x: bx + W / 2 - 0.33, z: 2.05, ry: -Math.PI / 2, col: B.col, where: "home" }); } catch (e) { console.error("[realestate] closet", e); } }
@@ -201,7 +201,7 @@ function build(rt) {
             if (tl) rt.wait(1.4).then(() => { if (!rt.disposed && rt.byId.realtor) rt.bubble(tl, rt.byId.realtor.p.obj, 3.4); });
         } catch (e) { console.warn("[realestate] viewing realtor", e); }
     }
-    if (owner && !visit && !V.tenant && ctx.chopper && ctx.chopper.gold) try { rt.data.goldTick = ctx.chopper.gold.house(rt, { x: lx - 2.5, z: 1.1, ry: 0.5 }); } catch (e) { console.warn("[realestate] gold", e); }          // (ci/chopper: the toilet that knows her name)
+    if (owner && !visit && !V.tenant && ctx.chopper && ctx.chopper.gold) try { rt.data.goldTick = ctx.chopper.gold.house(rt, { x: lx - 2.1, z: 2.02, ry: Math.PI - 0.3 }); } catch (e) { console.warn("[realestate] gold", e); }          // (ci/chopper: the toilet that knows her name. Beside the kitchen's doorway, not in it)
     if (V.stuff) settled(rt);
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;

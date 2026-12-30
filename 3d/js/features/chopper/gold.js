@@ -50,9 +50,9 @@ export function house(rt, at) {
     const o = b.build("GoldToilet", { shadow: true }); for (const c of o.children) if (rt.own && c.geometry) rt.own(c.geometry); const lid = new THREE.Group(), lb = new Bag(); lb.cyl(0.33, 0.33, 0.045, g, 0, 0.02, 0.28, { sz: 1.1, m: "shiny" }, 22); lb.torus(0.2, 0.012, "#FFF3C4", 0, 0.05, 0.28, { rx: Math.PI / 2, m: "glow" }, Math.PI * 2, 20); lid.add(lb.build("GoldLid")); lid.position.set(0, 0.76, -0.2); o.add(lid);
     // (a room has no sky to shine back: this gold is lit a little from inside)
     const gm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.35, emissive: "#7A5200", emissiveIntensity: 0.55, name: "GoldIndoors" }); if (rt.own) rt.own(gm); o.traverse(q => { if (q.isMesh && q.material.name === "DecorShiny") q.material = gm; });
-    o.position.set(at.x, 0, at.z); o.rotation.y = at.ry || 0; rt.add(o); if (rt.cols) rt.cols.push({ id: "goldtoilet", x0: at.x - 0.85, x1: at.x + 0.85, z0: at.z - 0.8, z1: at.z + 0.6, on: true });
+    const s = Math.cos(at.ry || 0) < 0 ? -1 : 1; o.position.set(at.x, 0, at.z); o.rotation.y = at.ry || 0; rt.add(o); if (rt.cols) rt.cols.push({ id: "goldtoilet", x0: at.x - 0.85, x1: at.x + 0.85, z0: at.z - (s < 0 ? 0.6 : 0.8), z1: at.z + (s < 0 ? 0.8 : 0.6), on: true });
     let open = 0, want = 0, hold = 0; const tick = dt => { if (hold > 0 && (hold -= dt) <= 0) want = 0; open += (want - open) * Math.min(1, dt * 5); lid.rotation.x = -1.75 * open; };
-    rt.hot({ id: "goldtoilet", x: at.x, z: at.z + 1.0, r: 1.2, label: L.gold.hot, action: () => { want = 1; hold = 5; [523, 659, 784].forEach((f, i) => tone(f, 0.18, "triangle", 0.07, 0, i * 0.09)); rt.bubble(greeting(), o, 4.4); emit("gold:hello", {}); } });
+    rt.hot({ id: "goldtoilet", x: at.x, z: at.z + s * 1.0, r: 1.2, label: L.gold.hot, action: () => { want = 1; hold = 5; [523, 659, 784].forEach((f, i) => tone(f, 0.18, "triangle", 0.07, 0, i * 0.09)); rt.bubble(greeting(), o, 4.4); emit("gold:hello", {}); } });
     return tick;
 }
 export const debug = { G, GOLD };

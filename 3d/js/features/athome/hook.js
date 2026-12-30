@@ -17,7 +17,7 @@ import { isWide } from "./still.js";
 import { tone, noise } from "./sound.js";
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => (k = clamp(k), k * k * (3 - 2 * k)), TOP = RIG.top, FL = 3, PI = Math.PI;
 /** Where the camera hangs. at: how high over what it looks at, d: how far from the house, fov, look: how high it looks (over the ground, over the room's floor) */
-export const VIEW = { up: { fov: 50, street: { d: 19, y: 5.6, look: 3.5 }, top: { d: 17.5, y: 2.6, look: 0.9 } }, wide: { fov: 40, street: { d: 14.5, y: 3.9, look: 2.4 }, top: { d: 12.5, y: 2.6, look: 1.3 } }, lead: 0.10 };
+export const VIEW = { up: { fov: 50, street: { d: 19, y: 5.4, look: 4.2 }, top: { d: 17.5, y: 2.6, look: 0.9 } }, wide: { fov: 40, street: { d: 14.5, y: 3.9, look: 2.4 }, top: { d: 12.5, y: 2.6, look: 1.3 } }, lead: 0.10 };
 /** Where each thing slides to: x, z, how it's turned. It's a heap: she'll put it where she likes in the next scene. */
 const SLOT = { velvet: [-1.15, -4.85, 0], brass: [1.95, -4.3, 0], fish: [-2.4, -3.75, 70], barber: [0.1, -3.45, 15], popcorn: [2.65, -2.6, -20], tub: [-1.75, -2.35, 25], boat: [1.05, -1.75, 8], carpet: [-0.95, -1.05, 0], goodlamp: [-2.75, -2.9, 0], clock: [-2.6, -1.2, 0], disco: [2.55, -1.15, 0] };
 const PLANE = 2.7, NEAR = 1.25;          // (how far from the house it hangs, down on the sidewalk and up at the room)

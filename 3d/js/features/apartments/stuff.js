@@ -38,7 +38,7 @@ export function planOf(id, o = {}) {
     for (let i = 1; i < n; i++) { const x = cx[i] - W / 2; box(walls, "wall", x - 0.06, x + 0.06, -z, GAP[0]); box(walls, "wall", x - 0.06, x + 0.06, GAP[1], z); box(zones, "gap", x - 0.42, x + 0.42, GAP[0], GAP[1], { x }); }
     // the kitchen stands along the house's side wall, so that one sees its front from the hall and from the window
     const K = KITCHEN(X0, n); for (const q of K) box(fixed, q.name, q.x - q.d / 2, q.x + q.d / 2, q.z - q.w / 2, q.z + q.w / 2, { tin: true });
-    box(fixed, "heat", win.x + win.w / 2 - 1.37, win.x + win.w / 2 - 0.11, -z, -z + 0.21, { tin: true }); box(fixed, "closet", bx + 2.47, X1, 1.5, 2.6); if (o.play) box(fixed, "play", lx + 2.05, lx + 3.05, -1.94, -0.36); if (o.gold) box(fixed, "gold", lx - 3.04, lx - 1.6, 0.3, 1.75);
+    box(fixed, "heat", win.x + win.w / 2 - 1.37, win.x + win.w / 2 - 0.11, -z, -z + 0.21, { tin: true }); box(fixed, "closet", bx + 2.47, X1, 1.5, 2.6); if (o.play) box(fixed, "play", lx + 2.05, lx + 3.05, -1.94, -0.36); if (o.gold) box(fixed, "gold", lx - 2.98, lx - 1.22, 1.38, 2.8);
     box(zones, "door", doorX - 0.62, doorX + 0.62, z - 0.95, z); box(zones, "closet", bx + 1.85, bx + 2.47, 1.6, 2.5);
     return { id, n, cx, li, lx, bx, X0, X1, z, doorX, walls, fixed, zones, kitchen: K, gap: GAP };
 }
