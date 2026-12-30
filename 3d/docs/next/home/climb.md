@@ -58,7 +58,7 @@ She leans down to the small house, to the top floor, to see how she looks up the
 3. **The run.** Down, out, and uphill, against a town that's coming toward her. *✋ Chapter 2's run, only the roofs are houses now:* from stoop to porch to roof, across the bakery, along the unrolling bow, through somebody's dinner. The long street lies ahead, and on it, small, always the same size, somebody with a pot. Everything slides past her left and right. She's walking. **For the first time she gets bigger.** Lulu slips, slides, grabs hold: and stops. Ima has her by the collar. "You're out without a jacket."
 4. **The pen.** Platz is there, in socks with ducks, reading the slope with her ruler. A seesaw needs weight at the other end. She feels in her pockets for her pen. **Lulu has it. She's had it since chapter 4.** She gives it back. PLATZ: "No. You do the left." *✋ And now three hundred cars, trucks, six buses, the sweeper, horns allowed for once, headlights on, uphill, both sides of the Parkway at once,* round the houses, under the bow, past Ima, who stands in the middle like a post with a pot in one arm and Lulu's collar in the other hand. The four are on four telephones and have never been so useful: trucks hook up houses, forty noses; awnings open like sails; street lamps show the way. The table tips back. It sways. It needs one leg. The man from six comes up the hill, out of breath.
    > "This is a leg."
-   
+
    It fits.
 
 **The drop.** Quiet. Sidewalk, night, it's *allowed* to be late. Three of them on the curb, one pot, one spoon (out of Lulu's hair). "I was in the area," says Ima. She's walked nine hours. "It's gotten cold." Lulu eats it cold.
@@ -79,10 +79,9 @@ As in `BRIEF.md`, plus **one thing that shows off:** a small lamp with a fringe 
 
 ## What changes in chapters 1 to 4
 
-They climb. Nothing gets swapped. Three small things, so that power and evil have a first step to stand on, and no line warns about any of them:
+They climb. Nothing gets swapped. Two small things in 3 and 4, so that power and evil have a first step to stand on, and no line warns about either:
 - **3, the dinner, the last thing they copy:** somebody's sitting on her chair. *✋ She looks at him.* Two hundred people look at him. He gets up and gives her his dessert.
-- **4, the avenue:** Platz forgets her pen in Lulu's hand, and Lulu doesn't say so. On the terrace she lifts it, only to try it, no higher than her glass. Far down a single car flinches.
-- **4, the terrace:** then of course the pen's in 7.
+- **4, the avenue:** Platz forgets her pen in Lulu's hand, and Lulu doesn't say so. On the terrace she lifts it, only to try it, no higher than her glass. Far down a single car flinches. (In 7 she gives it back.)
 - *And 5 loses the paper about the curb, and "Tomorrow I sign something."* Platz has been invited for Tuesday at eight, because there's cake. In 6 it's seven o'clock all evening, so eight never comes.
 
 ## Checked against `the-four.md` and rule 9b
