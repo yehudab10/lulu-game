@@ -23,17 +23,17 @@ import { note, read } from "./wrote.js";
 import { HIGH, LOW, ringing } from "./coinnotes.js";
 const V3 = THREE.Vector3, PI = Math.PI, sin = Math.sin, cos = Math.cos, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** lane: where he drives while he isn't looking (where something is written: over the first of it; he's dozing) · doze, slow: how fast, asleep and staring (m/s) · fast: no faster than that along the line · wide: so far to the side a coin still rings (m) · beat: never two of them nearer than that (s) */
-export const RIDE = { lane: -3.5, doze: 3.4, slow: 1.7, least: 4.2, fast: 8.5, wide: 2.4, beat: 0.084 };
-X.NEEDS.ride = ["engine-idle", "tires-dry", "coin"];
+export const RIDE = { lane: -3.5, doze: 3.4, slow: 0.7, least: 2.6, fast: 8.5, wide: 2.4, beat: 0.084 };
+if (!X.NEEDS.minivan.includes("coin")) X.NEEDS.minivan.push("coin");
 let N = null; export const now = () => N;
-export const need = () => { X.load("ride"); return FOLK.ready("gent"); };
+export const need = () => { X.load("minivan"); return FOLK.ready("gent"); };
 
 // ───────────── HIM ─────────────
 // No name. A white shirt since this morning, his sleeves up, his tie over his shoulder.
-const WHEEL = { y: 0.785, z: 0.435, r: 0.185, tip: 0.46 }, SEAT = { x: 0.38, y: 0.33, z: 0 };
+const WHEEL = { y: 0.775, z: 0.385, r: 0.172, tip: 0.46 }, SEAT = { x: 0.38, y: 0.26, z: 0 };
 /** A place on the rim: a = how far round from the top (rad; plus: to his right) */
 const rim = (a, out = 0) => { const r = WHEEL.r + out; return [-sin(a) * r, WHEEL.y + cos(a) * r * cos(WHEEL.tip), WHEEL.z + cos(a) * r * sin(WHEEL.tip)]; };
-const held = (g, a) => { const [x, y, z] = rim(a, 0.012); return { h: [x, y - 0.030, z - 0.040], e: [g, -0.9, -0.3], f: [-0.40 * g, 0.62, 0.68], p: [-0.30 * g, -0.55, 0.78], g: 0.80, th: 0.6 }; };
+const held = (g, a) => { const [x, y, z] = rim(a, 0.012); return { h: [x, y - 0.022, z - 0.034], e: [g, -0.9, -0.3], f: [-0.40 * g, 0.62, 0.68], p: [-0.30 * g, -0.55, 0.78], g: 0.80, th: 0.6 }; };
 const SIT = { sit: true, hips: [0, -0.270, -0.020], spine: [-0.03, 0, 0], chest: [0.05, 0, 0], neck: [0.03, 0, 0], head: [-0.07, 0, 0], fL: [0.090, 0.05, 0.470, 0.10, -0.15], fR: [-0.075, 0.05, 0.500, -0.06, -0.20] };
 const TWO = { ...SIT, L: held(1, -1.25), R: held(-1, 1.25), live(S, t, p) { steer(S, p); } };
 /** both hands go round with the wheel, and he leans into it a little */
@@ -43,11 +43,11 @@ const HIM = {
     name: "His", still: "doze", seat: "doze", mood: "gone", eager: 1.1, step: { stride: 0.7, lift: 0.04, bob: 0, sway: 0, roll: 0 }, style: { d: "#2c3347", hair: "#4a2f1e", skin: "#fdeadd" },
     moods: {
         gone: { heavy: 0.92, sad: 0.35, frown: 0.18, head: [0.04, 0, 0] }, start: { wide: 0.9, browL: 0.8, browR: 0.8, open: 0.18, head: [-0.03, 0, 0] }, asks: { wide: 0.45, browL: 0.95, browR: 0.30, sad: 0.25, open: 0.12, head: [0.02, 0, 0.04] }, sees: { wide: 0.65, browL: 0.7, browR: 0.7, sad: 0.35, open: 0.30, smile: 0.15 },
-        smile: { smile: 0.80, browL: 0.6, browR: 0.6, squint: 0.15, sad: 0.2 }, laugh: { laugh: 0.75, smile: 0.4, browL: 0.7, browR: 0.7, squint: 0.35 }, loud: { laugh: 1, browL: 0.8, browR: 0.8, squint: 0.55, blink: 0.25, head: [-0.10, 0, 0.03] },
+        smile: { smile: 0.80, browL: 0.6, browR: 0.6, squint: 0.15, sad: 0.2 }, laugh: { laugh: 0.85, browL: 0.7, browR: 0.7, squint: 0.35 }, loud: { laugh: 1, browL: 0.8, browR: 0.8, squint: 0.55, blink: 0.25, head: [-0.10, 0, 0.03] },
     },
     poses: {
         // his cheek in his hand, the elbow on the door
-        doze: { ...SIT, hips: [0.030, -0.285, 0.020], turn: [0, 0.05, -0.05], spine: [0.10, 0, -0.08], chest: [0.14, 0.04, -0.07], neck: [0.06, 0, -0.08], head: [0.02, -0.04, -0.20], L: { in: "head", h: [0.176, 1.432, 0.066], e: [0.75, -1, 0.15], f: [-0.14, 0.96, 0.05], p: [-0.94, -0.10, 0.22], g: 0.42, th: 0.2 }, R: held(-1, 1.9), live(S, t) { const q = 0.5 + 0.5 * sin(t * 0.9); S.head[0] += 0.045 * q; S.chest[0] += 0.015 * q; } },
+        doze: { ...SIT, hips: [0.030, -0.285, 0.020], turn: [0, 0.05, -0.05], spine: [0.10, 0, -0.08], chest: [0.14, 0.04, -0.07], neck: [0.06, 0, -0.08], head: [0.02, -0.20, -0.16], L: { in: "head", h: [0.176, 1.432, 0.066], e: [0.75, -1, 0.15], f: [-0.14, 0.96, 0.05], p: [-0.94, -0.10, 0.22], g: 0.42, th: 0.2 }, R: held(-1, 1.9), live(S, t) { const q = 0.5 + 0.5 * sin(t * 0.9); S.head[0] += 0.045 * q; S.chest[0] += 0.015 * q; } },
         // both hands, bolt upright
         up: { ...TWO, spine: [0.02, 0, 0], chest: [0.02, 0, 0], neck: [0.05, 0, 0], head: [-0.06, 0, 0] },
         peer: { ...TWO, hips: [0, -0.268, 0.030], spine: [0.10, 0, 0], chest: [0.08, 0, 0], neck: [0.08, 0, 0], head: [-0.16, 0, 0] },
@@ -88,12 +88,12 @@ function car(S) {
     // the doors up to the glass, the posts, the roof
     for (const s of [1, -1]) { H(mv(soft(0.09, 0.62, 3.2, 0.03), s * 0.83, 0.80, -0.75), TRIM); H(mv(soft(0.15, 0.05, 1.25, 0.02), s * 0.80, 1.085, 0.05), "#2a2d35"); H(mv(soft(0.14, 0.06, 0.50, 0.02), s * 0.75, 0.93, 0.10), "#2a2d35"); for (const [a, b, w, d] of [[[0.80, 1.08, 1.02], [0.66, 1.79, 0.36], 0.07, 0.10], [[0.83, 1.08, -0.62], [0.68, 1.81, -0.58], 0.05, 0.12], [[0.83, 1.08, -1.62], [0.68, 1.80, -1.58], 0.05, 0.13], [[0.83, 1.05, -2.42], [0.66, 1.78, -2.22], 0.07, 0.16], [[0.665, 1.80, 0.36], [0.665, 1.80, -2.25], 0.07, 0.07]]) H(rod([a[0] * s, a[1], a[2]], [b[0] * s, b[1], b[2]], w, d), LIGHT); }
     // (and a window in the roof: the stars come along)
-    for (const [w, d, x, z] of [[1.38, 0.34, 0, 0.21], [1.38, 1.40, 0, -1.62], [0.24, 0.98, 0.57, -0.44], [0.24, 0.98, -0.57, -0.44]]) H(mv(new THREE.BoxGeometry(w, 0.04, d), x, 1.845, z), "#8b8a8c"); H(rod([0.66, 1.80, 0.37], [-0.66, 1.80, 0.37], 0.10, 0.06), LIGHT); H(rod([0.66, 1.78, -2.24], [-0.66, 1.78, -2.24], 0.10, 0.08), LIGHT); H(mv(soft(1.62, 0.42, 0.10, 0.04), 0, 0.88, -2.42), TRIM); for (const x of [0.38, -0.38]) H(mv(soft(0.44, 0.17, 0.02, 0.03), x, 1.755, 0.26, 1.18), "#97948f"); H(mv(new THREE.CylinderGeometry(0.010, 0.010, 0.10, 6), 0, 1.755, 0.42), "#23262e"); H(mv(soft(0.25, 0.075, 0.03, 0.03), 0, 1.695, 0.41, 0.12, 0.18), "#23262e");
+    for (const [w, d, x, z] of [[1.38, 0.34, 0, 0.21], [1.38, 0.34, 0, -2.12], [1.38, 0.07, 0, -0.92], [0.20, 2.0, 0.59, -0.95], [0.20, 2.0, -0.59, -0.95]]) H(mv(new THREE.BoxGeometry(w, 0.04, d), x, 1.845, z), "#8b8a8c"); H(rod([0.66, 1.80, 0.37], [-0.66, 1.80, 0.37], 0.10, 0.06), LIGHT); H(rod([0.66, 1.78, -2.24], [-0.66, 1.78, -2.24], 0.10, 0.08), LIGHT); H(mv(soft(1.62, 0.42, 0.10, 0.04), 0, 0.88, -2.42), TRIM); for (const x of [0.38, -0.38]) H(mv(soft(0.44, 0.17, 0.02, 0.03), x, 1.790, 0.24, 1.42), "#97948f"); H(mv(new THREE.CylinderGeometry(0.010, 0.010, 0.10, 6), 0, 1.755, 0.42), "#23262e"); H(mv(soft(0.25, 0.075, 0.03, 0.03), 0, 1.695, 0.41, 0.12, 0.18), "#23262e");
     // two seats in front, the bench behind them
     for (const x of [SEAT.x, -SEAT.x]) { C(mv(soft(0.50, 0.16, 0.54, 0.06), x, 0.56, 0.06, -0.10), CLOTH); C(mv(soft(0.48, 0.64, 0.15, 0.07), x, 0.95, -0.295, -0.16), CLOTH); C(mv(soft(0.27, 0.17, 0.10, 0.05), x, 1.365, -0.375, -0.10), CLOTH); for (const s of [0.06, -0.06]) H(mv(new THREE.CylinderGeometry(0.007, 0.007, 0.12, 6), x + s, 1.265, -0.365), "#9aa0a8"); }
     C(mv(soft(1.50, 0.18, 0.52, 0.07), 0, 0.60, -1.28), "#434957"); C(mv(soft(1.50, 0.62, 0.15, 0.07), 0, 0.96, -1.62, -0.18), "#434957");
-    // and on it the two that are always in it: a red one and a green one, with belts; a duck stayed behind, and half a cracker
-    [[0.40, "#b8433c", "#e9dcc4"], [-0.40, "#3d8a77", "#ead9b8"]].forEach(([x, c, inn], i) => {
+    // and on it the two that are always in it: a red one and a blue one, with belts; a duck stayed behind, and half a cracker
+    [[0.40, "#b8433c", "#e9dcc4"], [-0.40, "#3f78a8", "#ead9b8"]].forEach(([x, c, inn], i) => {
         C(mv(soft(0.44, 0.20, 0.42, 0.07), x, 0.76, -1.24, -0.08), c); C(mv(soft(0.42, 0.62, 0.12, 0.09), x, 1.08, -1.46, -0.20), c); C(mv(soft(0.29, 0.50, 0.05, 0.08), x, 1.06, -1.385, -0.20), inn); C(mv(soft(0.30, 0.05, 0.30, 0.06), x, 0.862, -1.20, -0.06), inn);
         for (const s of [1, -1]) { C(mv(soft(0.075, 0.25, 0.24, 0.03), x + s * 0.205, 1.275, -1.40, -0.16, s * -0.10), c); C(mv(soft(0.06, 0.14, 0.36, 0.025), x + s * 0.215, 0.90, -1.24), c); H(rod([x + s * 0.060, 1.23, -1.385], [x + s * 0.030, 0.93, -1.245], 0.030, 0.008), "#1d1f25"); } H(mv(soft(0.055, 0.045, 0.02, 0.01), x, 0.925, -1.235), "#d5342c"); void i;
     });
@@ -105,23 +105,23 @@ function car(S) {
     const cup = new THREE.Group(); cup.position.set(0.035, 0.745, 0.40); g.add(cup); add(P.fuse([[mv(new THREE.CylinderGeometry(0.041, 0.030, 0.120, 18), 0, 0.060), "#e9e3d6"], [mv(new THREE.CylinderGeometry(0.0425, 0.036, 0.050, 18), 0, 0.066), "#9a6b43"], [mv(new THREE.CylinderGeometry(0.041, 0.044, 0.012, 18), 0, 0.126), "#2b2b2f"], [mv(new THREE.CylinderGeometry(0.036, 0.038, 0.008, 18), 0, 0.134), "#2b2b2f"]], { roughness: 0.7 }), cup);
     // the instruments: two small dials and a clock, they light his shirt from below
     const lit = (w, h, c, k, x, y, z, rx) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }))); m.position.set(x, y, z); m.rotation.set(rx, PI, 0); return m; }; lit(0.30, 0.055, "#7fd3e8", 0.55, SEAT.x, 1.098, 0.602, -0.25); lit(0.07, 0.020, "#ffb14a", 0.9, 0, 0.990, 0.578, -0.2);
-    const dial = new THREE.PointLight("#8fd4ee", 0.10, 1.6, 2); dial.position.set(SEAT.x, 1.10, 0.50); const gold = new THREE.PointLight("#ffb04a", 0, 5, 1.6); gold.position.set(0.15, 1.18, 1.25); const road = new THREE.PointLight("#a9b9e6", 0.55, 4, 1.4); road.position.set(-0.10, 1.35, 1.10); g.add(dial, gold, road);
+    const dial = new THREE.PointLight("#8fd4ee", 0.10, 1.6, 2); dial.position.set(SEAT.x, 1.10, 0.50); const gold = new THREE.PointLight("#ffb04a", 0, 5, 1.6); gold.position.set(0.15, 1.18, 1.25); const road = new THREE.PointLight("#a9b9e6", 0.80, 4, 1.4); road.position.set(-0.10, 1.35, 1.10); g.add(dial, gold, road);
     const back = new THREE.Object3D(); back.position.set(-0.45, 1.30, -4); g.add(back); return { g, turn, cup, gold, back };
 }
 
 // ───────────── THE LENS ─────────────
-// [from, to, fov] in the car's own metres; t: the phone upright, w: sideways
+// [from, to, fov] in the car's own metres; t: the phone upright, w: sideways; on: so much it also looks where the gold goes on (0 … 1)
 const SHOTS = {
-    doze: { t: [[-0.24, 1.42, 1.02], [0.44, 1.33, 0], 62], w: [[-0.40, 1.44, 1.00], [0.32, 1.36, 0], 42] },
-    behind: { t: [[-0.06, 1.58, -1.72], [0.10, 1.20, 1.20], 62], w: [[-0.10, 1.56, -1.36], [0.06, 1.24, 1.2], 50] },
-    face: { t: [[0.10, 1.46, 1.06], [0.37, 1.42, 0], 52], w: [[0.06, 1.47, 1.04], [0.28, 1.42, 0], 38] },
-    road: { t: [[-0.10, 1.60, -1.02], [0.17, 1.18, 1.2], 62], w: [[-0.12, 1.58, -0.98], [0.10, 1.26, 1.2], 48] },
-    loud: { t: [[0.58, 1.38, 1.00], [0.37, 1.44, 0], 50], w: [[0.62, 1.40, 0.98], [0.26, 1.42, 0], 38] },
+    doze: { t: [[-0.22, 1.37, 1.04], [0.55, 1.24, 0], 62], w: [[-0.40, 1.38, 1.00], [0.36, 1.33, 0], 44] },
+    behind: { t: [[-0.02, 1.62, -2.34], [0.08, 1.14, 1.20], 56], w: [[-0.02, 1.64, -1.98], [0.02, 1.16, 1.2], 44], on: 0.45 },
+    face: { t: [[0.10, 1.40, 1.06], [0.37, 1.34, 0], 54], w: [[0.04, 1.42, 1.10], [0.28, 1.39, 0], 43] },
+    road: { t: [[-0.16, 1.54, -1.14], [0.26, 1.14, 1.2], 62], w: [[-0.14, 1.56, -1.06], [0.14, 1.20, 1.2], 50], on: 0.7 },
+    close: { t: [[0.60, 1.31, 1.02], [0.38, 1.36, 0], 52], w: [[0.64, 1.33, 1.06], [0.26, 1.41, 0], 44] },
 };
-const _p = new V3(), _l = new V3(), _u = new V3();
+const UP = new V3(0, 1, 0), _p = new V3(), _l = new V3(), _u = new V3();
 function lens(dt) {
     const n = N, c = n.S.set.camera, [a, b, f] = SHOTS[n.shot][c.aspect < 1 ? "t" : "w"], t = n.t, k = n.v / RIDE.fast; n.in += dt; const push = Math.min(1, n.in / 6) * 0.05;
-    _p.set(a[0] + sin(t * 0.7) * 0.006, a[1] + sin(t * 7.3) * 0.0018 * k + sin(t * 1.1) * 0.004, a[2]); _l.set(b[0], b[1], b[2]); _p.lerp(_l, push); n.car.g.localToWorld(_p); n.car.g.localToWorld(_l); _u.set(0, 1, 0).transformDirection(n.car.g.matrixWorld); c.up.copy(_u); c.position.copy(_p); c.lookAt(_l); if (c.fov !== f) c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
+    _p.set(a[0] + sin(t * 0.7) * 0.006, a[1] + sin(t * 7.3) * 0.0018 * k + sin(t * 1.1) * 0.004, a[2]); _l.set(b[0], b[1], b[2]); _p.lerp(_l, push); n.car.g.localToWorld(_p); n.car.g.localToWorld(_l); if (SHOTS[n.shot].on) { const w = n.way ? vWay(n.u + 14) : 0, q = Math.atan2(w - n.at[1], 14) - Math.atan2(cos(n.yaw), sin(n.yaw)) * -1; n.look = dt && n.in > dt * 1.5 ? n.look + (cl(q, -0.5, 0.5) - n.look) * tau(dt, 2.2) : cl(q, -0.5, 0.5); _l.sub(_p).applyAxisAngle(UP, n.look * SHOTS[n.shot].on * (c.aspect < 1 ? 0.4 : 1)).add(_p); } _u.set(0, 1, 0).transformDirection(n.car.g.matrixWorld); c.up.copy(_u); c.position.copy(_p); c.lookAt(_l); if (c.fov !== f) c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
 }
 const cut = s => { N.shot = s; N.in = 0; N.log.push(s); };
 
@@ -129,20 +129,21 @@ const cut = s => { N.shot = s; N.in = 0; N.log.push(s); };
 function close(quit) { const n = N; if (!n) return; N = null; n.W.stop(0.4); n.gold.dispose && n.gold.dispose(); n.S.set.dispose(); ctx.view = null; if (quit && n.o.quit) n.o.quit(); }
 registerState("smRide", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
-    enter() { if (!N) return; document.body.classList.add("lulu-interior"); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; document.body.classList.remove("lulu-interior"); close(!N.over); },
+    enter() { if (!N) return; N.born = false; document.body.classList.add("lulu-interior"); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
+    exit() { if (!N) return; document.body.classList.remove("lulu-interior"); if (!N.born) close(!N.over); },
     update(dt) { if (N) tick(dt); },
 });
 export function ride(o = {}) {
-    if (N) close(true); HUD.prompt(""); const S = makeSheet(), L = lines(o.wrote, o.own).filter(c => c.stroke !== -1).sort((a, b) => a.u - b.u), any = read(o.wrote || "").length > 0, his = any ? L : L.filter(c => c.stroke === -2), W = X.mouth(), cam = S.set.camera; cam.near = 0.05; S.U.uNear.value = 1; S.set.hemi.intensity = 0.85; S.set.sun.intensity = 0.35;
+    if (N) close(!N.over); HUD.prompt(""); const S = makeSheet(), L = lines(o.wrote, o.own).filter(c => c.stroke !== -1).sort((a, b) => a.u - b.u), any = read(o.wrote || "").length > 0, his = any ? L : L.filter(c => c.stroke === -2), W = X.mouth(), cam = S.set.camera; cam.near = 0.05; S.U.uNear.value = 1; S.set.hemi.intensity = 0.85; S.set.sun.intensity = 0.35;
     const shore = makeShore(S), gold = new Gold(L.length + 8); for (const c of L) c.i = gold.add(c.u, c.v, true); S.set.scene.add(gold.obj); S.set.own(...gold.obj.children.flatMap(m => [m.geometry, m.material]));
     const mine = L.filter(c => c.stroke === -2), end = L.filter(c => c.stroke !== -2 && (any || c.u < 20)).at(-1), first = L[0].u;
-    N = { S, L, o, any, W, shore, gold, mine, first, end: end ? end.u : first, way: his.length ? road(his) : null, car: car(S), him: him(S), Z: waits(), t: 0, from: any ? cl(L[0].v, -5, 5) : RIDE.lane, u: first - 1.5 - RIDE.doze * 2.6, v: RIDE.doze, want: RIDE.doze, on: null, next: 0, dings: 0, ding: 9, flash: 0, steer: 0, yaw: PI / 2, shot: "doze", in: 0, log: ["doze"], over: false };
+    N = { S, L, o, any, W, shore, gold, mine, first, end: end ? end.u : first, way: his.length ? road(his) : null, car: car(S), him: him(S), Z: waits(), t: 0, from: any ? cl(L[0].v, -5, 5) : RIDE.lane, u: first - 1.5 - RIDE.doze * 2.6, v: RIDE.doze, want: RIDE.doze, on: null, next: 0, dings: 0, ding: 9, flash: 0, steer: 0, yaw: PI / 2, shot: "doze", in: 0, log: ["doze"], over: false, born: true };
     N.car.g.add(N.him.obj); const n = N; place(0); n.him.update(0, { sit: true }); lens(0); void fade(1, 0); setState("smRide"); return new Promise(res => { n.res = res; void play(n); });
 }
 
 // ───────────── HE DRIVES ─────────────
-const vAt = u => { const n = N, W = n.way; if (n.on == null || !W) return n.from; const i = cl(u / 2, 0, W.length - 1.001), k = i | 0; return lerp(n.from, lerp(W[k][1], W[k + 1][1], i - k), ease((u - n.on) / 13)); };
+const vWay = u => { const W = N.way, i = cl(u / 2, 0, W.length - 1.001), k = i | 0; return lerp(W[k][1], W[k + 1][1], i - k); };
+const vAt = u => { const n = N; return n.on == null || !n.way ? n.from : lerp(n.from, vWay(u), ease((u - n.on) / n.soon)); };
 function place(dt) { const n = N, g = n.car.g, v = vAt(n.u), m = (vAt(n.u + 1.6) - vAt(n.u - 0.4)) / 2, yaw = Math.atan2(1, -m), d = dt > 0 ? (yaw - n.yaw) / dt : 0; n.at = [n.u, v]; n.yaw = yaw; n.steer += (cl(d * 2.2 / Math.max(2, n.v) * 3.4, -1.1, 1.1) - n.steer) * (dt ? tau(dt, 7) : 1); n.lean = lerp(n.lean || 0, cl(d * n.v * 0.010, -0.05, 0.05), dt ? tau(dt, 4) : 1); g.position.set(n.u, sin(n.t * 9.1) * 0.0015 * n.v / 4, -v); g.rotation.set(0, yaw, 0, "YXZ"); g.rotation.z = -n.lean; g.updateMatrixWorld(true); n.car.turn.rotation.z = -n.steer * 1.0; n.him.steer = n.steer; }
 /** The coins under his wheels: each one leaps, and says the note it was laid with. */
 function rings(dt) {
@@ -151,29 +152,28 @@ function rings(dt) {
     }
 }
 function tick(dt) {
-    THUMBS.stick("off"); const n = N, k = n.v / RIDE.fast; n.t += dt; n.v += cl(n.want - n.v, -3.2 * dt, 3.4 * dt); n.u += n.v * dt; place(dt); rings(dt); n.car.cup.rotation.z = sin(n.t * 11) * 0.012 * k + n.flash * 0.02 * sin(n.t * 40); n.car.gold.intensity = 0.10 + 1.5 * n.flash;
-    n.him.update(dt, { sit: true }); lens(dt); const cam = n.S.set.camera; n.S.tick(dt); n.S.U.uA.value = 0; n.gold.beam(0, 0.85); n.gold.tick(dt); n.shore.tick(dt, 0, cam, 0, n.at); n.W.tick(); n.W.to("engine-idle", 0.20 + 0.10 * k, { rate: 0.95 + 0.35 * k, hz: 700, tc: 0.3 }); n.W.to("tires-dry", 0.05 + 0.34 * k, { rate: 0.62 + 0.30 * k, hz: 1500, tc: 0.3 }); n.Z.tick(dt);
+    THUMBS.stick("off"); const n = N, k = n.v / RIDE.fast; n.t += dt; n.v += cl(n.want - n.v, -3.2 * dt, 3.4 * dt); n.u += n.v * dt; place(dt); rings(dt); n.car.cup.rotation.z = sin(n.t * 11) * 0.012 * k + n.flash * 0.02 * sin(n.t * 40); n.car.gold.intensity = 0.22 + 1.5 * n.flash;
+    n.him.update(dt, { sit: true }); lens(dt); const cam = n.S.set.camera; n.S.tick(dt); n.S.U.uA.value = 0; n.gold.beam(0, 0.85); n.gold.tick(dt); n.shore.tick(dt, 0, cam, 0, n.at); n.W.tick(); n.W.to("car-inside", 0.34 + 0.36 * k, { rate: 0.88 + 0.22 * k, tc: 0.3 }); n.Z.tick(dt);
 }
 
 // ───────────── WHAT HAPPENS ─────────────
 async function play(n) {
-    const gone = () => N !== n, { Z, him: H } = n, { wait, when } = Z, ahead = () => n.car.g.localToWorld(_far.set(0.2, 0.9, 9)).clone(), laugh = (take, vol = 0.8) => n.W.play("his-laugh", { take, vol });
+    const gone = () => N !== n, { Z, him: H } = n, { wait, when } = Z, laugh = (take, vol) => n.W.play("his-laugh", { take, vol });
     await 0; if (gone()) return; void fade(0, 0.7); await when(() => n.dings > 0, 5); if (gone()) return;
     // ding
     n.want = RIDE.slow; await wait(0.12); if (gone()) return; H.feel("start"); H.pose("up", 0.28); n.log.push("up"); await wait(1.05); if (gone()) return;
     // in front of him, in the light, somebody has written all over the road
     cut("behind"); H.pose("peer", 0.5); await wait(1.5); if (gone()) return; H.feel("asks"); H.pose("back", 0.55); H.look(n.car.back); n.log.push("back"); await wait(1.45); if (gone()) return; H.look(null); H.pose("up", 0.45); H.feel("sees"); await wait(0.45); if (gone()) return;
-    if (!n.way) { cut("face"); H.pose("up", 0.4); await wait(1.2); if (gone()) return; H.feel("smile"); laugh(1, 0.5); await wait(1.9); if (gone()) return; return over(n); }
+    if (!n.way) { n.want = 3; await when(() => n.dings > 5, 3); if (gone()) return; cut("face"); H.pose("up", 0.4); await when(() => n.dings > 7, 3); if (gone()) return; await wait(0.7); if (gone()) return; H.feel("smile"); laugh(1, 0.35); await wait(1.7); if (gone()) return; return over(n); }
     // and he follows it
-    n.on = n.u + 0.5; H.pose("drive", 0.5); n.log.push("follows"); const own0 = n.mine.length ? n.mine[0].u : 1e9, to = n.mine.length ? own0 - 3 : n.end; n.want = cl((to - n.u) / 8.5, RIDE.least, RIDE.fast); await when(() => n.u > to, 2.3); if (gone()) return;
-    cut("face"); H.pose("up", 0.7); await wait(0.5); if (gone()) return; H.feel("smile"); laugh(1, 0.6); await when(() => n.u > to, 1.2); if (gone()) return; H.feel("laugh"); H.pose("laugh", 0.5); laugh(2); n.log.push("laughs"); await when(() => n.u > to + 2, 2.4); if (gone()) return;
+    n.on = n.u; H.pose("drive", 0.5); n.log.push("follows"); const own0 = n.mine.length ? n.mine[0].u : 1e9, to = n.mine.length ? own0 - 3 : n.end; n.soon = cl((to - n.u) * 0.6, 6, 13); n.want = cl((to - n.u) / 8.5, RIDE.least, RIDE.fast); await wait(1.0); if (gone()) return; await when(() => n.u > to, 1.4); if (gone()) return;
+    cut("face"); H.pose("up", 0.7); await wait(0.5); if (gone()) return; H.feel("smile"); laugh(1, 0.4); await wait(0.8); if (gone()) return; await when(() => n.u > to, 0.4); if (gone()) return; H.feel("laugh"); H.pose("laugh", 0.5); laugh(2, 0.7); n.log.push("laughs"); await when(() => n.u > to + 2, 2.4); if (gone()) return;
     if (n.u < to - 4) { cut("road"); await when(() => n.u > to, 3.6); if (gone()) return; }
     // the last ones aren't from a cart: they're Lulu's (however much lies before them: with the cut he's there)
-    if (n.mine.length) { if (n.u < own0 - 5) jump(own0 - 5); n.want = 5; cut("loud"); await when(() => n.next < n.L.length ? n.L[n.next].u > own0 + 1 : true, 3); if (gone()) return; H.feel("loud"); H.pose("loud", 0.35); laugh(3, 0.95); n.log.push("loud"); await when(() => n.next >= n.L.length, 4); if (gone()) return; await wait(1.5); if (gone()) return; }
-    else { cut("loud"); await wait(2.2); if (gone()) return; }
+    if (n.mine.length) { if (n.u < own0 - 5) jump(own0 - 5); n.want = 4; cut("close"); await when(() => n.next < n.L.length ? n.L[n.next].u > own0 + 1 : true, 3); if (gone()) return; H.feel("loud"); H.pose("loud", 0.35); laugh(3, 1.2); n.log.push("loud"); await when(() => n.next >= n.L.length, 4); if (gone()) return; await wait(1.5); if (gone()) return; }
+    else { cut("close"); await wait(2.2); if (gone()) return; }
     return over(n);
 }
-const _far = new V3();
 /** further on, between two pictures */
 function jump(u) { const n = N; n.u = u; n.on = Math.min(n.on, u - 14); while (n.next < n.L.length && n.L[n.next].u <= u + 1.5) n.next++; n.yaw = Math.atan2(1, -(vAt(u + 1.6) - vAt(u - 0.4)) / 2); n.steer = 0; place(0); n.log.push("jump"); }
 async function over(n) { await fade(1, 0.45); if (N !== n) return; n.over = true; n.log.push("over"); n.res({ u: n.u }); }
