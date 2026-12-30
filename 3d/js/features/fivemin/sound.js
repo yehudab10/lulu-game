@@ -78,7 +78,8 @@ export function mouth() {
             if (o.hz && Math.abs((L.z || 0) - o.hz) > o.hz * 0.02) { L.z = o.hz; for (const h of L.h) h.f.frequency.setTargetAtTime(o.hz, t, tc); } if (!L.wide && o.pan != null && Math.abs((L.p || 0) - o.pan) > 0.02) { L.p = o.pan; for (const h of L.h) if (h.p) h.p.pan.setTargetAtTime(clamp(o.pan, -1, 1), t, tc); }
         },
         /** once a frame: the pause, and the game's own switch */
-        tick(k = 1) { if (!open()) return; const v = ctx.paused ? 0 : k * UP; if (Math.abs(v - level) > 0.004) { level = v; bus.gain.setTargetAtTime(v, ac.currentTime, v < 0.01 ? 0.05 : 0.2); } },
+        tick(k = 1) { const v = ctx.paused ? 0 : k * UP; if (!bus) level = v;      /* (it begins as quiet as it's meant to be, not at full and then down) */
+            if (!open()) return; if (Math.abs(v - level) > 0.004) { level = v; bus.gain.setTargetAtTime(v, ac.currentTime, v < 0.01 ? 0.05 : 0.2); } },
         now: () => (open() ? ac.currentTime : -1),
         stop(s = 0.5) { if (over) return; over = true; if (!bus) return; bus.gain.setTargetAtTime(0, ac.currentTime, s / 3); const b = bus; setTimeout(() => { for (const L of loops.values()) for (const h of L.h) try { h.s.stop(); } catch (e) { /* stopped */ } for (const h of once) try { h.s.stop(); } catch (e) { /* over */ } loops.clear(); once.clear(); b.disconnect(); }, s * 2000); },
     }; return M;
