@@ -717,13 +717,15 @@
     "No.",
     "Sit down? No.",
     "No. I'm not sitting down."
-   ]
+   ],
+   "pick": "mtgzbw~9"
   },
   "mendelsit": {
    "try": [
     "Mendel. Sit down.",
     "Mendel... sit down."
-   ]
+   ],
+   "pick": "8~4"
   },
   "yousaidfive": {
    "try": [
