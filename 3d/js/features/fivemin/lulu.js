@@ -7,11 +7,12 @@ import { ctx } from "../../core/ctx.js";
 import { save3d, shared } from "../../core/save.js";
 import { pieceById, SLOTS } from "../clothes/data.js";
 import { Doll, MAKERS, DEBUG, loadShapes } from "../lulu/doll.js";
-import { lookOf, HAIRS, HAIR } from "../lulu/wardrobe.js";
+import { lookOf, shapeOf, HAIRS, HAIR } from "../lulu/wardrobe.js";
 import { clothOf } from "../lulu/cloth.js";
 import { getPicture, pictureNow } from "../lulu/newlulu.js";
 import { Haired } from "./hair.js";
 import { GONE, GO } from "./acting.js";
+import { wrapped } from "./mustard.js";
 const V = THREE.Vector3;
 // what she would carry stays at home: in the story her hands are for the story
 const CARRY = { coffee: 1, pocketbook: 1, tote: 1 }, HANDY = /^(nurse|lawyer|bt|bcba|advisor|candidate|fin|corp|reporter)C?$/;
@@ -24,10 +25,14 @@ export function fromSave() {
 }
 /** her clothes' files and her picture, so nothing pops in later */
 export function preload(o = fromSave()) { const l = look5(o.outfit, o.hair).parts.map(p => p[0]).filter(s => !s.includes(":")), base = look5({}, "sheitel").parts.map(p => p[0]); return Promise.all([loadShapes([...new Set([...l, ...base])]), loadShapes(l, 0), getPicture()]); }
+/** MIREL'S COAT, ON HER ({ mustard: true } in an outfit: chapter 6): closed over whatever she wears, as the regular game's long coat is (that's whose rules it goes by), in place of her own; what lies on her shoulders or hangs from them stays off, what's in her hair stays */
+const MUSTARD = "#d79a22", UPTOP = /^(shades|enormes|headband|crown|ballcap|claw|hairbow|sculpt)/, under = o => { o = Object.assign({}, o); if (!o.mustard) return o; const a = pieceById(o.acc); o.outer = "lk_coat"; if (a && !UPTOP.test(shapeOf(a) || "")) delete o.acc; if (o.jw) o.jw = (o.jw.match(/[a-z]\d*/g) || []).filter(q => /^[eh]/.test(q)).join(""); if (!o.jw) delete o.jw; return o; };
+/** everything she needs for l.wear({ coat: true }), so that it's there at once */
+export const coatReady = (o = fromSave()) => preload(Object.assign({}, o, { outfit: Object.assign({}, o.outfit, { mustard: true }) }));
 /** wardrobe.js' answer without her head, her hands and her hair: those are ours */
 function look5(outfit, hair) {
-    const o = Object.assign({}, outfit), L = lookOf(o, { hair }), out = Object.assign({}, L); out.up = !(L.parts.find(p => p[0] === hair) || [0, []])[1].includes("topshades"); out.tower = !(L.parts.find(p => p[0] === hair) || [0, []])[1].includes("tower");
-    out.parts = L.parts.filter(([s]) => s !== "head" && !HAIRS[s] && !CARRY[s] && !s.startsWith("jw:")).map(([s, h]) => (HANDY.test(s) ? [s, [...h, "prop", "bag", "held"]] : [s, h])); return out;
+    const o = under(outfit), L = lookOf(o, { hair }), out = Object.assign({}, L); out.up = !(L.parts.find(p => p[0] === hair) || [0, []])[1].includes("topshades"); out.tower = !(L.parts.find(p => p[0] === hair) || [0, []])[1].includes("tower");
+    out.parts = L.parts.filter(([s]) => s !== "head" && !HAIRS[s] && !CARRY[s] && !s.startsWith("jw:")).map(([s, h]) => (HANDY.test(s) ? [s, [...h, "prop", "bag", "held"]] : [o.mustard && s === "wool" ? "mustard" : s, h])); if (o.mustard) { out.pal = L.pal.slice(); out.pal[6] = MUSTARD; } return out;
 }
 // (her jewelry is made to measure over the regular Lulu's head and neck, which aren't in our list: they're put back for the measuring only. Rings stay in the box: these hands have fingers.)
 const ORDER = ["hips", "spine", "chest", "neck", "head", "armL", "foreL", "armR", "foreR", "thighL", "shinL", "footL", "thighR", "shinR", "footR"], PROXY = { Hips: "hips", ThighL: "thighL", ShinL: "shinL", FootL: "footL", ThighR: "thighR", ShinR: "shinR", FootR: "footR", ForeArmL: "foreL", ForeArmR: "foreR" }, TILT = 40 * Math.PI / 180;
@@ -41,9 +46,11 @@ export class Story extends Haired {
     /** Clothes of the regular game, by their ids ({ top, skirt, tights, shoes, outer, acc }). What isn't loaded yet comes when it's here; until then she has on what she had. */
     dress(outfit = {}) {
         if (!this.doll) this.sew(); const L = look5(outfit, this.hair); this.outfit = outfit; const go = () => { this.wear({ shades: L.up && this.hair === "sheitel", tower: this.hair === "avigail" && L.tower }); Object.assign(this.cl.userData, { hem: L.hem, trousers: L.trousers, knee: L.hem > 0.4 ? L.knee : 0, carries: false }); };
-        const raw = L.parts.map(p => p[0]); (this.fine ? Promise.all([loadShapes(raw), loadShapes(raw, 0)]) : loadShapes(raw)).then(() => { if (this.outfit !== outfit) return null; if (this.fine) { L.parts = L.parts.map(([s, h]) => [LOW.test(s) && !h.length ? "mid:" + s : s, h]); this.doll.lod(tris(L.parts, 0) > 3100 ? 1 : 0); } if (this.doll.level) L.parts = L.parts.map(([s, h]) => [s, h.filter(b => b !== "skirthip")]);          /* (in the middle level a sweater's hem and the skirt under it leave a finger of daylight) */ return this.doll.wear(L); }).then(() => { if (this.outfit !== outfit) return; go(); this.drape = clothOf(this.cl, { bones: [], boneInverses: [] }); this.clothMesh.visible = true; this.dressed = outfit; if (outfit.jw) this.jewels(L, outfit.jw); }).catch(e => { console.warn("[story] her clothes", e); if (outfit !== NONE) this.dress(NONE); }); return this;
+        const raw = L.parts.map(p => p[0]); (this.fine ? Promise.all([loadShapes(raw), loadShapes(raw, 0)]) : loadShapes(raw)).then(() => { if (this.outfit !== outfit) return null; if (this.fine) { L.parts = L.parts.map(([s, h]) => [LOW.test(s) && !h.length ? "mid:" + s : s, h]); this.doll.lod(tris(L.parts, 0) > 3100 ? 1 : 0); } if (this.doll.level) L.parts = L.parts.map(([s, h]) => [s, h.filter(b => b !== "skirthip")]);          /* (in the middle level a sweater's hem and the skirt under it leave a finger of daylight) */ return this.doll.wear(L); }).then(() => { if (this.outfit !== outfit) return; go(); this.drape = clothOf(this.cl, { bones: [], boneInverses: [] }); this.clothMesh.visible = true; this.dressed = outfit; const jw = under(outfit).jw; if (jw) this.jewels(L, jw, outfit); }).catch(e => { console.warn("[story] her clothes", e); if (outfit !== NONE) this.dress(NONE); }); return this;
     }
-    jewels(L, code) { const hair = this.hair; Promise.all([import("../jewels/worn.js"), loadShapes(["head", hair], 0), loadShapes(["head", hair], 1)]).then(async ([W]) => { await W.loadPieces(); if (!MAKERS.has("five")) MAKERS.set("five", { ready: () => true, load: () => null, make: (name, parts, lod, levelOf) => { const [, h, c] = name.split(":"); return W.make("jw:" + c, [["head", []], [h, h === "sheitel" ? ["topshades"] : []], ...parts.filter(p => !p[0].includes(":"))], lod, levelOf); } }); if (this.hair !== hair || !this.outfit || this.outfit.jw !== code) return; const l = Object.assign({}, L, { parts: [...L.parts, ["five:" + hair + ":" + code, []]] }); if (/h\d/.test(code)) this.wear({ shades: false }); this.doll.wear(l); }).catch(e => console.warn("[story] her jewelry", e)); }
+    /** wear({ coat: true }): Mirel's coat over what she has on; false: off again. (await coatReady() before) */
+    wear(o) { const { coat, ...q } = o; super.wear(q); if (coat !== undefined && this.outfit && !!this.outfit.mustard !== !!coat) this.dress(Object.assign({}, this.outfit, { mustard: !!coat })); return this; }
+    jewels(L, code, outfit) { const hair = this.hair; Promise.all([import("../jewels/worn.js"), loadShapes(["head", hair], 0), loadShapes(["head", hair], 1)]).then(async ([W]) => { await W.loadPieces(); if (!MAKERS.has("five")) MAKERS.set("five", { ready: () => true, load: () => null, make: (name, parts, lod, levelOf) => { const [, h, c] = name.split(":"); return W.make("jw:" + c, [["head", []], [h, h === "sheitel" ? ["topshades"] : []], ...parts.filter(p => !p[0].includes(":"))], lod, levelOf); } }); if (this.hair !== hair || this.outfit !== outfit) return; const l = Object.assign({}, L, { parts: [...L.parts, ["five:" + hair + ":" + code, []]] }); if (/h\d/.test(code)) this.wear({ shades: false }); this.doll.wear(l); }).catch(e => console.warn("[story] her jewelry", e)); }
     fade(k) { super.fade(k); if (this.clothMesh) this.clothMesh.material.userData.gone.value = this.gone || 0; }
     /** the regular Lulu's clothes hang on their own 21 joints; here each of them is one of our bones, looked at from where theirs rests (their arms hang straight down, ours rest 40 degrees out) */
     sew() {
@@ -51,7 +58,7 @@ export class Story extends Haired {
         const T = q => new THREE.Matrix4().makeTranslation(-q.x, -q.y, -q.z), inv = ORDER.map(n => { const s = n.endsWith("L") ? 1 : -1, sh = this.at0["arm" + (s > 0 ? "L" : "R")]; return n.startsWith("arm") ? new THREE.Matrix4().makeRotationZ(s * TILT).multiply(T(sh)) : n.startsWith("fore") ? new THREE.Matrix4().makeRotationZ(s * TILT).multiply(T(new V(sh.x, sh.y - this.len.up, sh.z))) : T(this.at0[n]); }), bind = new THREE.Matrix4().makeTranslation(0, -0.80, 0);
         const bones = [...ORDER.map(n => this.B[n]), P.SkF1, P.SkF2, P.SkB1, P.SkB2, P.HangL, P.HangR]; for (let i = 0; i < 4; i++) inv.push(bind.clone()); inv.push(new THREE.Matrix4(), new THREE.Matrix4());
         const m = this.clothMesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial()); m.name = "LuluWears"; m.visible = false; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.obj.add(m); m.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4());
-        const low = !!(ctx.gfx && ctx.gfx.tier === "low"); this.doll = new Doll(m, pictureNow(), low); this.doll.face(-1, -1); { const w = m.material, was = w.onBeforeCompile, key = w.customProgramCacheKey, gone = w.userData.gone = { value: 0 }; w.onBeforeCompile = function (s, r) { was.call(this, s, r); s.uniforms.uGone = gone; s.fragmentShader = GONE + s.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/, q => q + GO); }; w.customProgramCacheKey = () => key() + "gone"; } this.doll.own(closed); this.fine = this.look_.near !== false && !low; this.doll.lod(1); if (!pictureNow()) getPicture().then(() => { this.doll.mesh.material.map = pictureNow(); this.doll.mesh.material.needsUpdate = true; });
+        const low = !!(ctx.gfx && ctx.gfx.tier === "low"); this.doll = new Doll(m, pictureNow(), low); this.doll.face(-1, -1); { const w = m.material, was = w.onBeforeCompile, key = w.customProgramCacheKey, gone = w.userData.gone = { value: 0 }; w.onBeforeCompile = function (s, r) { was.call(this, s, r); s.uniforms.uGone = gone; s.fragmentShader = GONE + s.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/, q => q + GO); }; w.customProgramCacheKey = () => key() + "gone"; } this.doll.own(g => closed(this.outfit && this.outfit.mustard ? lap(g) : g)); this.fine = this.look_.near !== false && !low; this.doll.lod(1); if (!pictureNow()) getPicture().then(() => { this.doll.mesh.material.map = pictureNow(); this.doll.mesh.material.needsUpdate = true; });
     }
     /** eleven pale bits of paper in her hair, wherever it is just now (one mesh on her head) */
     confetti(on = true) {
@@ -75,13 +82,13 @@ export class Story extends Haired {
     detail(l) { this.doll.lod(l); return this; }
     after(dt, o, w, run) {
         if (this.load) { const W = this.world(), at = (k, v) => v.copy(HOLD[k]).applyQuaternion(W[k].q).add(W[k].p), a = at("handL", _l), b = at("handR", _r); this.load.position.addVectors(a, b).multiplyScalar(0.5); this.load.rotation.set(-0.06, Math.atan2(-(a.z - b.z), a.x - b.x), 0); }
-        if (!this.doll) return; const W = this.world(); for (const n in PROXY) { this.P[n].position.copy(W[PROXY[n]].p); this.P[n].quaternion.copy(W[PROXY[n]].q); } if (this.drape && this.clothMesh.visible) this.cl.updateWorldMatrix(true, true), this.drape(Math.max(dt, 1e-4)); this.blow(dt, o.wind === undefined ? this.wind : o.wind, W);
+        if (!this.doll) return; const W = this.world(); for (const n in PROXY) { this.P[n].position.copy(W[PROXY[n]].p); this.P[n].quaternion.copy(W[PROXY[n]].q); } if (this.drape && this.clothMesh.visible) this.cl.updateWorldMatrix(true, true), this.drape(Math.max(dt, 1e-4)), wrapped(this, dt); this.blow(dt, o.wind === undefined ? this.wind : o.wind, W);
     }
     /** Put her at the wheel of the game's car (ctx.car): the little one in the seat isn't drawn any more. She goes where the car goes. → her */
     drive(car = ctx.car) { this.leave(); const back = this.seat = []; car.driver.traverse(o => { if (o.isMesh) { back.push([o, o.visible, null]); o.visible = false; } }); for (const h of car.hairs || []) h.traverse(o => { if (o.isMesh) { back.push([o, null, o.layers.mask]); o.layers.disableAll(); } }); this.still_ = true; this.pose("drive", 0); this.update(0, { sit: true }); const n = this.world().neck.p; this.obj.position.set(NECK.x - n.x, NECK.y - n.y, NECK.z - n.z); this.rim = WHEEL.clone().sub(this.obj.position); this.obj.rotation.set(0, 0, 0); car.driver.add(this.obj); this.pose("drive", 0); return this; }
     /** out of the car: she's nobody's child until you add her somewhere, and the little one in the seat is drawn again (car.driver.visible = false for an empty seat) */
     leave() { if (!this.seat) return this; for (const [o, v, l] of this.seat) { if (v !== null) o.visible = v; if (l !== null) o.layers.mask = l; } this.seat = null; this.rim = null; this.still_ = false; this.obj.removeFromParent(); this.pose("stand", 0); return this; }
-    free() { this.leave(); if (this.doll) this.doll.free(); this.obj.removeFromParent(); }
+    free() { this.leave(); if (this.wrap && this.wrap.mine) this.wrap.mine.dispose(); if (this.doll) this.doll.free(); this.obj.removeFromParent(); }
 }
 // (from her knees down the middle level is as good as the near one: a third fewer triangles)
 if (!MAKERS.has("mid")) MAKERS.set("mid", { ready: () => true, load: () => null, make: (name, parts, lod, levelOf) => levelOf(name.slice(4), Math.max(1, lod)) });
@@ -91,6 +98,15 @@ const _l = new V(), _r = new V(), _up = new V(0, 1, 0), HOLD = { handL: new V(Ma
 let paper = null;          // confetti: round her head, up, turned, half its length, its colour
 const BITS = [[0.35, 0.85, 0.4, 0.0149, "#fbf3e4"], [-0.55, 0.70, 1.3, 0.0140, "#f6d5de"], [0.95, 0.55, 2.2, 0.0131, "#d3e4f5"], [-1.15, 0.90, 0.2, 0.0149, "#f5e7b4"], [0.05, 1.20, 1.9, 0.0140, "#dcecd6"], [-0.15, 0.50, 2.8, 0.0123, "#fbf3e4"], [1.65, 0.75, 0.9, 0.0149, "#f6d5de"], [-1.75, 0.45, 1.6, 0.0140, "#d3e4f5"], [2.55, 0.80, 2.5, 0.0149, "#fbf3e4"], [-2.60, 0.60, 0.6, 0.0149, "#f5e7b4"], [2.05, 0.95, 1.1, 0.0140, "#fbf3e4"], [-0.90, -0.10, 0.5, 0.0149, "#f5e7b4"], [-0.75, -0.62, 1.9, 0.0140, "#f6d5de"]];
 const NONE = {}, NECK = new V(0.38, 1.365, -0.285), WHEEL = new V(0.38, 1.02, 0.20);
+/** Mirel's coat stays shut down to the shins, so what's deep inside it isn't drawn (skirt, legs), and what looks out below begins just inside its hem: when she sits down low, it all came out through the coat on her knees */
+const laps = new WeakMap(), lerp = THREE.MathUtils.lerp, TUCK = 0.405, COATED = [[0.36, 0.312, 0.291], [0.50, 0.282, 0.259], [0.65, 0.254, 0.230], [0.80, 0.230, 0.202], [0.90, 0.216, 0.184], [1.10, 0.203, 0.164]];
+function lap(geo) {
+    if (laps.has(geo)) return laps.get(geo); const P = geo.attributes.position.clone(), J = geo.attributes.skinIndex, ix = geo.index.array, keep = [], n = P.count, deep = new Uint8Array(n), leg = i => deep[i] && /^(thigh|shin)/.test(ORDER[J.getX(i)]);
+    for (let i = 0; i < n; i++) { const y = P.getY(i); if (y < TUCK || y > 1.0 || /^(arm|fore)/.test(ORDER[J.getX(i)])) continue; let k = 1; while (COATED[k][0] < y) k++; const a = COATED[k - 1], b = COATED[k], t = (y - a[0]) / (b[0] - a[0]); if (Math.hypot(P.getX(i) / lerp(a[1], b[1], t), P.getZ(i) / lerp(a[2], b[2], t)) < 0.88) deep[i] = y < 0.80 ? 2 : 1; }
+    for (let t = 0; t < ix.length; t += 3) { const [a, b, c] = [ix[t], ix[t + 1], ix[t + 2]]; if (!(deep[a] && deep[b] && deep[c] && deep[a] + deep[b] + deep[c] > 3) && !leg(a) && !leg(b) && !leg(c)) keep.push(a, b, c); }
+    for (let i = 0; i < n; i++) if (deep[i] === 2) P.setY(i, TUCK);
+    const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, k === "position" ? P : geo.attributes[k]); g.setIndex(keep); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; g.userData = { ...geo.userData }; laps.set(geo, g); return g;
+}
 /** The regular Lulu's sleeves are open at the top, under the collar and her hair. This one's arms come forward and up, and there one would look into the sleeve: the same clothes with those openings closed (the shared shape stays as it is).
  *  The next Lulu wears the very same one, so it's kept (acting.js › letGo) and its points are its own: a shape that's thrown away after one picture and drawn in the next one comes back empty, and she stood there without a body. */
 const shut = new WeakMap();
