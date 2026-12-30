@@ -40,7 +40,7 @@ export const ONE = { out: [[98.6, 198], [94.6, 197.6], [92.9, 191.2], [88.2, 188
 export const TWO = { from: [3, 143.3], to: [-135, 143.3], names: [4.5, 14], hush: 1.3, looks: 3, shoves: 3, run: 8 };
 let N = null;
 export const now = () => N;
-export const need = () => Promise.all([K.need(), FOLK.ready("lulu", "mirel", "ima"), ensureModels(SWEEP), X.load("write"), X.load("push")]);
+export const need = () => Promise.all([K.need(), FOLK.ready("lulu", "mirel", "ima"), ensureModels(SWEEP), X.load("write"), X.load("push"), X.load("sweeper")]);
 export const need2 = () => Promise.all([need(), FOLK.ready("bunim")]);
 /** Nobody else is up: nobody driving, no bicycles, no dogs, nobody on a stoop, and no light in a window. */
 function asleep() { if (ctx.traffic) for (const c of [...ctx.traffic.cars]) ctx.traffic.remove(c); const L = ctx.town.debug.LIFE; if (L) { for (const b of L.bikes || []) b.obj.visible = false; for (const p of L.people || []) p.p.obj.visible = false; } const m = N.T.town.mats; m.glow.emissiveIntensity = 0.02; if (N.T.town.spill) N.T.town.spill.visible = false; }
@@ -178,8 +178,8 @@ function tick(dt) {
     if (N.phase === "take") { N.at += dt; const go = -(input.moveY || 0) > 0.4; if (!N.took && N.at > 0.4 && (pressed() || go)) { input.pressed.interact = input.pressed.confirm = false; N.took = "lulu"; } else if (!N.took && N.at > ONE.take) N.took = "mirel"; N.asks = !N.took; if (N.asks && !ctx.paused) { promptAt(glyph("interact"), _v.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld), ctx.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); } }
     const L = N.L, M = N.M; if (!N.w) L.update(dt, { walk: L.walkV || 0, talk: says === "lulu" }); if (!N.stood || N.stood) M.update(dt, { walk: M.walkV || 0, talk: says === "mirel" });
 }
-/** What one hears of the sweeper: water under tires, an engine, the brush on the ground. */
-function noise(q) { const k = q.on ? 1 / (1 + (q.far / 9) ** 2) : 0; N.V.to("tires-wet", 0.34 * k, { hz: 1500, tc: 0.25, rate: 0.62 }); if (q.on && q.lifts !== N.lifted) { N.lifted = q.lifts; N.V.play("pulley", { rate: 0.75, vol: 0.10 * k, hz: 1200 }); } }
+/** What one hears of the sweeper (sound.js): his engine, the brush, up in front of a coin and down behind it. While somebody speaks he stays farther off. */
+function noise(q) { const B = N.ears || (N.ears = X.sweeper(N.V)); if (!q.on) return; const m = Math.max(Math.abs(q.far), talk.speaking() ? 12 : 3); B.update(1 / 30, { m, v: q.v, pan: cl(q.far / 30, -0.5, 0.5) }); if (q.was) B.up(); else B.down(); }
 function dispose() {
     if (!N) return; const n = N; N = null; n.clock.off = true; n.back(); if (n.w) n.w.dispose(); if (n.push) n.push.dispose(); else n.cart.dispose(); if (n.sweep) n.sweep.free(); if (n.house) { n.house.dispose(); } if (n.B) n.B.free(); n.fly.free(); n.V.stop(0.6); if (n.T.town.spill) n.T.town.spill.visible = true; film(false); HUD.prompt("");
     if (n.gold.dispose) n.gold.dispose(); n.gold.obj.removeFromParent(); for (const k in n.shoes) n.shoes[k].traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const f of [n.L, n.M]) { f.hand = f.hand2 = null; f.obj.removeFromParent(); if (f.own) f.own.dispose(); } ctx.car.showDriver(true);
