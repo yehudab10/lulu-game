@@ -180,6 +180,66 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | `drive.kitchen` | a steel door hits the wall; behind it a fan and plates, until the scene ends. The timer stops |
 | `drive.flash` | a shutter |
 
+## What you wrote: 5.5 (`write.js`)
+
+`const K = X.cart(M)` with `M` the mouth `voice()` has already. The coins and their notes stay write.js's own; everything here lies under them.
+
+| where | line |
+|---|---|
+| every frame | `K.update(dt, { v, left, high, beam })`: how fast it rolls (m/s) · what's still in it (0…1) · 1 from above, 0 beside it · the angle from the light to where the cart is. It makes the sea, the wheels, the rattling when it's getting empty (from .45 down), and the light going over |
+| the cart's own words | `cart.on "squeak"`: `K.squeak(k)` · `"land"`: `K.land(k)` (with a load in it heavy, at the end a tin) |
+| she pushes, it's stuck, the kicks, the sigh | `K.creak()` · `K.jam()` · `K.kick(k)` · `K.sigh()` |
+
+## The street sweeper: 5.1
+
+`X.load("sweeper")`, `const B = X.sweeper(M)` · every frame `B.update(dt, { m, v, pan })`: metres to him, his speed, where he is · `B.up()` in front of a coin, `B.down()` behind it. The brush loop stops and starts by itself with them. The lift is .75 s of hydraulics and then the clunk; coming down it's .85 s until it's on the street. Three lines are said here, so he should be 12 m away or more while somebody talks.
+
+## Pushing the cart: 5.2 to 5.4 (`push.js`)
+
+The squeak, the clank, the kick and the coins stay as they are. What was missing is the rolling: `const K = X.cart(M)` with the mouth `voice()` has, `X.load("push")` where the scene loads its sounds, and **every frame** `K.push(this.v)` (m/s). Slow it's low and dull, at a run louder and brighter; standing still it's silent, also while the cart is stuck. It has no beat of its own on purpose: that's the squeak's. Fast and downhill (5.4, the ride) it's `K.update(dt, { v, left: 1, high: 0 })` instead, the wheels of 5.5; that one brings the sea along.
+
+## In the car with him: 5.6 (`minivan.js`)
+
+`X.load("minivan")` · every frame `M.to("car-inside", vol, { rate })`: his own car with the windows up, the road a hum in the floor and next to no motor (rate .9 slow … 1.1 fast) · `M.play("his-laugh", { take })`, one man, three times:
+
+| take | what | secs |
+|---|---|---|
+| 1 | one breath, he doesn't believe it | .3 |
+| 2 | it gets him, quietly | 1.9 |
+| 3 | out loud; at 1.2 s he gets his breath, and off again | 2.9 |
+
+All three are equally loud as files, so the scene decides: about .35, .7 and 1.2. They come from a small room already; no filter on them.
+
+## Hold it still: 5.7 (`hold.js`). No music
+
+`W = X.storm("hold"), L = X.lamp(W), E = X.hold(W, L)`; its files: `X.load("hold")` after `fetchSounds("lamp")`.
+
+| where | line |
+|---|---|
+| every frame | `E.update(dt, { cars, beam })`: the cars on the road (when they stand, the road is silent) and how bright the lamp is (0…1) |
+| her hand on the brass · Mirel goes down · the light is back in its place | `E.hand()` · `E.steps()` (nine, 4.9 s) · `E.back()` |
+| a gust starts | `E.gust(dir)`: one hears it come for two seconds (`HOLD.lead`), then it leans on the panes. Instead of `W.gust` |
+| a car is through | `E.horn(i, pan)`, `E.horn("his", pan)`. Thirty different ones, by number |
+| the last car | `E.door()`, and `E.leaves()` when it rolls |
+| nobody comes any more | `E.closes()` when the water starts to come. From then on it gets quiet by itself: the storm, the hum of the lamp. What's left is the water far down |
+| morning · the tea | `E.morning()` · `E.cup()` |
+
+(`python trail.py <out>` makes them again, as `five.py` does.)
+
+## The ring of cars: 6.3 (`bigwater.js`), made by `water.py`
+
+`X.load("ringcars")`, on top of what the scene loads. No words of its own: `M.play(name, { take, pan, vol })` and `M.to(name, vol)`.
+
+| name | what |
+|---|---|
+| `near-horn` 1…10 | those who answer, long, short, short, close by. 1 a truck · 2 a bicycle bell · 3 the one that can't stop (3.4 s) · 4…10 cars, 1.0 to 1.3 s. For a hundred of them: take `1 + i % 10`, rate .94…1.06, and 1, 2 and 3 only once each |
+| `pip` 1…5 | over the eight on the road, .11 to .17 s, far off |
+| `engines` | loop: eight engines ticking over, and rain on the hoods |
+| `engines-far` | loop: the same from up there |
+| `lens-stops` · `lens-short` | the light runs out: it stands at 2.6 s · at .5 s |
+| `tray-slides` · `tray-lands` | the board over the sill of the door (at .37 it hits) · into somebody's hands |
+| `cart-wet` 1…3 | one squeak, in water up to the ankles; instead of `cart-squeak` |
+
 ## The band (chapter 3, `band.js`)
 
 `fetchHome("ring")` a scene ahead (3 MB, and 1 MB of people; about 44 MB unpacked at most, 10 of them the people, only what plays and what comes next. `b.start()` lets go of every other scene's sounds, and a while after `b.stop()` nothing is left of these). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
