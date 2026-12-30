@@ -209,8 +209,8 @@
   },
   "thismirel": {
    "try": [
-    "Bubby, this is Mearil, she\u2014",
-    "Buhbee, this is Mearil, she\u2014"
+    "Bubbe, this is Mearil, she—",
+    "Bubby, this is Mihrel, she—"
    ]
   },
   "bubbeshouse": {
@@ -285,8 +285,8 @@
   },
   "sure": {
    "try": [
-    "Sure.",
-    "Sure..."
+    "Sure!",
+    "Oh, sure."
    ]
   },
   "ileft": {
@@ -321,19 +321,19 @@
   },
   "tookfour": {
    "try": [
-    "Four.",
+    "Four!",
     "Four..."
    ]
   },
   "mfour": {
    "try": [
-    "Four.",
+    "Four!",
     "Four..."
    ]
   },
   "tooksix": {
    "try": [
-    "Six.",
+    "Six!",
     "Six..."
    ]
   },
@@ -345,8 +345,8 @@
   },
   "twice": {
    "try": [
-    "Twice.",
-    "Twice!"
+    "Twice!",
+    "Twice..."
    ]
   },
   "abus": {
@@ -363,8 +363,8 @@
   },
   "mireldash": {
    "try": [
-    "Mearil\u2014",
-    "Mearil."
+    "Mearil—",
+    "Mihrel—"
    ]
   },
   "cameback": {
@@ -399,8 +399,7 @@
   },
   "mgood": {
    "try": [
-    "Good.",
-    "Good..."
+    "Good!"
    ]
   },
   "iwaved": {
@@ -424,6 +423,28 @@
   "thenleft": {
    "file": "thenleft.flac",
    "lu": -18
+  },
+  "goright": {
+   "try": [
+    "Right here!",
+    "Right, here."
+   ]
+  },
+  "isthatfive": {
+   "try": [
+    "Is THAT five?"
+   ]
+  },
+  "sayseven": {
+   "try": [
+    "Say: seven.",
+    "Say seven!"
+   ]
+  },
+  "allofthem": {
+   "try": [
+    "All of them...?"
+   ]
   }
  }
 }
