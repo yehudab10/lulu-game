@@ -1,7 +1,42 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "f93c850e807096c9",
+ "key": "5acb40120ea1ab38",
  "builds": [
+  {
+   "at": 1798606274650,
+   "files": [
+    "lod.7a9172e9b4.js",
+    "spatial.4c35589415.js",
+    "hud.2f56b8a8b3.js",
+    "core-dialog.148121addf.js",
+    "foot-lines.21f03da486.js",
+    "foot-index.28eab92490.js",
+    "interiors-bar.cb0b0cc0de.js",
+    "interiors-police.4113f4c7a0.js",
+    "atmos-dress.513da17fef.js",
+    "life-radio.bd8c006109.js",
+    "town-cars.9baf03e486.js",
+    "manhattan-data.ae98d7d1c4.js",
+    "deadsea-layout.5b2947c2f1.js",
+    "world-path.ee4fb904f0.js",
+    "exits-index.6fcb0433f7.js",
+    "moves-index.bf45099ccb.js",
+    "play-poses.52614c2325.js",
+    "landmarks-data.c1f82629aa.js",
+    "fivemin-hair.8fc7a8fc35.js",
+    "fivemin-stage.13bfe15d35.js",
+    "app.d944680244.js",
+    "ch2.b0e7715363.js",
+    "data.832b18e590.js",
+    "screens.cc2f7bdbf7.js",
+    "worn.7eb8859631.js",
+    "sound.dc0c9f7bbe.js",
+    "parking.1db184979b.js",
+    "ch3.d4ca0923ab.js",
+    "pieces.8b58614922.js",
+    "crowd.5fa5f95252.js"
+   ]
+  },
   {
    "at": 1798605327738,
    "files": [

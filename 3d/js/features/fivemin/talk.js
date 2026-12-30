@@ -36,6 +36,8 @@ export function show(id, long = 0) { const p = say(id, 0.1), q = Q[Q.length - 1]
 export function aside(id) { const p = say(id, 0.6), a = Q.pop(); if (!a) return p; a.aside = true; if (cur && !cur.on) { Q.unshift(cur); cur = null; } Q.unshift(a); return p; }
 export const speaking = () => (cur && cur.on ? cur.l[0] : null);
 export const idle = () => !cur && !Q.length;
+/** A breath before it, where the page has "…": somebody's thinking, or somebody has trailed off. (Only spoken: a reader has his own time.) */
+const BREATH = 0.35; let trails = false;
 let still = false;
 /** quiet(true): a picture that wants no word over it. The line that's up goes (whoever waited for it goes on), and none begins until quiet(false). */
 export function quiet(on) { still = on; if (on && cur && cur.on) { if (cur.said) { cur.said = false; voice.stop(); } cur.t = Math.max(cur.t, cur.dur + 0.001); } }
@@ -49,8 +51,8 @@ export function tick(dt) {
     if (!c.on) {
         if (still) return;
         if (!c.aside && holdFn()) { c.wait = 0; return; }
-        c.wait += dt; if (busyFn() && c.wait < 7) return;
-        c.on = true; log.push(c.id); const [name, col] = WHO[c.l[0]], b = box(); b.innerHTML = ""; const h = document.createElement("b"); h.style.color = col; h.textContent = name; const w = document.createElement("span"); w.textContent = c.l[1]; b.append(h, w); b.classList.toggle("mute", c.l[2] === "mute"); b.classList.add("on");
+        c.wait += dt; if (busyFn() && c.wait < 7) return; if (!c.shown && c.wait < BREATH && (trails || c.l[1].startsWith("…")) && voice.will(c.id, c.n, c.l[1])) return;
+        c.on = true; trails = /…[?!.]*$/.test(c.l[1]); log.push(c.id); const [name, col] = WHO[c.l[0]], b = box(); b.innerHTML = ""; const h = document.createElement("b"); h.style.color = col; h.textContent = name; const w = document.createElement("span"); w.textContent = c.l[1]; b.append(h, w); b.classList.toggle("mute", c.l[2] === "mute"); b.classList.add("on");
         const v = c.shown ? 0 : voice.say(c.id, c.n, c.l[1]); if (v) { c.said = true; spoken(c, v); }
     }
     c.t += dt; if (c.t > c.dur && c.said && voice.sounding() && c.t < c.cap) c.dur = c.t;      // (never gone before the voice is, whatever the clocks say)
