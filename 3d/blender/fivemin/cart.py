@@ -109,11 +109,17 @@ def heap():
     e = lambda t: np.sign(t) * abs(t) ** .55; hill = lambda a, k: 1 + .05 * math.sin(a * 3 + 1 + k * 4) * (.2 < k < .9)
     surf = lambda t, a: (lambda y, k: np.array([e(math.sin(a)) * k * hill(a, k), y * (1 + .03 * math.sin(a * 2 + k * 5) * (0 < y < .99)), e(math.cos(a)) * k * hill(a, k)]))(*(np.interp(t, np.linspace(0, 1, len(Y)), [q[i] for q in Y]) for i in (0, 1)))
     V, T = fix(*grid([[surf(i / (len(Y) - 1), a) for a in np.arange(n) * 2 * math.pi / n] for i in range(len(Y))]), (0, .4, 0)); g.add(V, T, lambda v, q: L * (.62 + .30 * S(.1, .8, v[:, 1]))[:, None], {}, "all", 0.)
-    for i in range(15):
-        t = .50 + .49 * (i + .5) / 15; a = i * 2.39996 + rnd.rand() * .5; p = surf(t, a) * K; f = [surf(min(1, max(0, t + x)), a + y) * K for x, y in ((.03, 0), (-.03, 0), (0, .1), (0, -.1))]; nn = nrm(np.cross(f[0] - f[1], f[2] - f[3]) + 1e-9); nn = nn if nn @ (p - [0, .2, 0]) > 0 else -nn; nn = nrm(nn + (rnd.rand(3) - .5) * .75 + [0, .30, 0]); r_ = .046 + .006 * rnd.rand(); X = nrm(np.cross(nn, [.3, .1, 1])); Z = np.cross(nn, X); c = L * (.84 + .22 * rnd.rand()); m_ = 8; an = np.arange(m_) * 2 * math.pi / m_ + rnd.rand()
-        ring = lambda k, z: [p + nn * .004 + (X * math.cos(t) + Z * math.sin(t)) * r_ * k + nn * z for t in an]; Q = np.array(ring(1, -.009) + ring(1, .005) + ring(.72, .0035)); j1 = lambda j: (j + 1) % m_
-        T = [t for j in range(m_) for t in ((j, j1(j), m_ + j1(j)), (j, m_ + j1(j), m_ + j), (m_ + j, m_ + j1(j), 2 * m_ + j1(j)), (m_ + j, 2 * m_ + j1(j), 2 * m_ + j))] + [(2 * m_, 2 * m_ + j, 2 * m_ + j + 1) for j in range(1, m_ - 1)]; T = np.array(T); f = np.cross(Q[T[-1, 1]] - Q[T[-1, 0]], Q[T[-1, 2]] - Q[T[-1, 0]]); T = T if f @ nn > 0 else T[:, ::-1]
-        g.add(Q / K, T, np.concatenate([np.tile(c * .70, (m_, 1)), np.tile(c * 1.06, (m_, 1)), np.tile(c * .84, (m_, 1))]), {}, "all", 0., s=lambda v, i=i: np.full(len(v), (i + 1) / 16.))
+    def coin(p, nn, r_, c, i, rim):
+        """rim: with the raised edge (those on top); without it the pattern does that (cartmodel.js)"""
+        nn = nrm(nn); X = nrm(np.cross(nn, [.3, .1, 1])); Z = np.cross(nn, X); m_ = 8; an = np.arange(m_) * 2 * math.pi / m_ + rnd.rand(); ring = lambda k, z: [p + (X * math.cos(t) + Z * math.sin(t)) * r_ * k + nn * z for t in an]; Q = np.array(ring(1, -.005) + ring(1, .009) + (ring(.72, .0075) if rim else [])); top = 2 * m_ if rim else m_; j1 = lambda j: (j + 1) % m_
+        T = [t for j in range(m_) for t in ((j, j1(j), m_ + j1(j)), (j, m_ + j1(j), m_ + j)) + (((m_ + j, m_ + j1(j), 2 * m_ + j1(j)), (m_ + j, 2 * m_ + j1(j), 2 * m_ + j)) if rim else ())] + [(top, top + j, top + j + 1) for j in range(1, m_ - 1)]; T = np.array(T); f = np.cross(Q[T[-1, 1]] - Q[T[-1, 0]], Q[T[-1, 2]] - Q[T[-1, 0]]); T = T if f @ nn > 0 else T[:, ::-1]
+        g.add(Q / K, T, np.concatenate([np.tile(c * k, (m_, 1)) for k in ((.70, 1.06, .84) if rim else (.70, 1.02))]), {}, "all", 0., s=lambda v: np.full(len(v), (i + 1) / 26.))
+    def out(t, a): p = surf(t, a) * K; f = [surf(min(1, max(0, t + x)), a + y) * K for x, y in ((.03, 0), (-.03, 0), (0, .1), (0, -.1))]; nn = nrm(np.cross(f[0] - f[1], f[2] - f[3]) + 1e-9); return p, nn if nn @ (p - [0, .2, 0]) > 0 else -nn
+    for i in range(8): p, nn = out(.62 + .37 * (i + .5) / 8, i * 2.39996 + rnd.rand() * .5); coin(p, nn + (rnd.rand(3) - .5) * .75 + [0, .30, 0], .046 + .006 * rnd.rand(), L * (.84 + .22 * rnd.rand()), i, True)
+    # at its edge, so that it isn't one smooth thing seen from above: some half out of it, some on their rims; and in the basket's four corners those that rolled off
+    for i, (a, t, o, up, tw) in enumerate(((.30, .50, .020, .9, .6), (1.10, .58, .026, 1.3, -.7), (1.75, .47, .022, .5, .8), (2.55, .56, .024, 1.2, -.5), (3.45, .50, .024, .8, .7), (4.20, .60, .022, 1.4, -.6), (4.95, .48, .026, .6, -.8), (5.75, .55, .022, 1.0, .5))):
+        p, nn = out(t, a); side = nrm(np.cross(nn, [0, 1, 0])); coin(p + nrm(nn * [1, .2, 1]) * o, nn * .6 + [0, up, 0] + side * tw, .049 + .005 * rnd.rand(), L * (.80 + .24 * rnd.rand()), 8 + i, False)
+    for i, (x, z, y, q) in enumerate(((.225, .345, .405, .5), (-.222, .350, .420, -.4), (.226, -.352, .400, -.6), (-.224, -.345, .415, .4), (.205, .372, .350, 1.4), (-.210, -.375, .355, -1.3))): coin(np.array([x, y, z]), np.array([-np.sign(x) * .35 + q * .3, 1, -np.sign(z) * .30]), .047, L * (.78 + .22 * rnd.rand()), 16 + i, False)
     return g.done()
 EX = {}
 def after(k, q):
