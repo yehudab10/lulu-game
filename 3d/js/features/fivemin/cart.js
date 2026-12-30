@@ -10,10 +10,10 @@ export const HANDLE = { y: 0.98, z: -0.66, x: 0.2 }, WHEEL = { r: 0.09, turn: 1.
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 /** turn: so many metres go to one turn of the wheel that squeaks (left out: WHEEL.turn) */
 export function makeCart({ turn: per = WHEEL.turn } = {}) {
-    const { g, body, wheels, flap, gold } = cartModel();
+    const { g, body, wheels, flap, gold } = cartModel();  g.userData.full = 1;
     let full = 1, open = 0, want = 0, y = 0, vy = 0, turn = 0, lean = 0, steer = 0, jig = 0, jam = 0, bad = 0, jz = 0, vz = 0, jw = 0, vw = 0, sag = 0;
     const C = { obj: g, on: null,
-        level(k) { full = cl(k); }, flap(o) { want = o ? 1 : 0; },
+        level(k) { full = g.userData.full = cl(k); }, flap(o) { want = o ? 1 : 0; },
         hop(k = 1) { if (y > 0.02) return; vy = 1.5 * Math.sqrt(k); jig = Math.max(jig, k); },
         jam(o) { bad = o ? 1 : 0; if (o) { vz = -1.6; jig = Math.max(jig, 0.7); } }, jolt(k = 1, w = 0) { vz += 1.5 * k; vw += 3.2 * w * k; jig = Math.max(jig, 1.3 * k); C.hop(0.7 * k); }, sigh() { sag = 1; },
         tick(dt, v = 0, w = 0) {
