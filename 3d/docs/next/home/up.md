@@ -1,10 +1,10 @@
 # Chapter 3: UP
 
-*Spoilers. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. "Real" = in the regular game today. The table and the four: `the-four.md`, all ten checks.*
+*Spoilers. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. "Real" = in the regular game today. Who's at the table: `the-four.md`, all fifteen checks.*
 
 *New in `WHO`: `fein` MRS. FEIN, `caller` CALLER, `doorman` DOORMAN, `host` HOST, `platz` THE DOOR (only here; from chapter 4 PLATZ).*
 
-**In short:** To get four minutes with the Commissioner, Lulu runs City Hall's switchboard for one lunch. From then on she's "Thursday at four", and that changes everything. At night she plays a little game with the neighbors. In the morning the lights are green, the parked cars move over and the hydrant takes a step aside. In the evening two hundred people put napkins on their heads because she did. Only one door doesn't open by itself.
+**In short:** To get four minutes with the Commissioner, Lulu runs City Hall's switchboard for one lunch. From then on she's "Thursday at four", and that changes everything. On Tuesday evening she gets into a supper with half the house and pushes three small things about on a table. In the morning the lights are green, the parked cars move over and the hydrant takes a step aside. In the evening two hundred people put napkins on their heads because she did. Only one door doesn't open by itself.
 
 ## 1. The turn
 
@@ -37,7 +37,7 @@
 
 ## 3. The script
 
-*Facts written down: `busat`, `shopat`, `rowat` (where the player left the three pieces; chapter 5 shows exactly that and lets her push them back), `copied` (what the room copied last).*
+*Facts written down: `herpeg` (the two dots, where the player put them; it's on her couch in chapter 5), `busat`, `shopat`, `rowat` (where the player left the three pieces; chapter 5 shows exactly that and lets her push them back), `copied` (what the room copied last).*
 
 ### 3.1 Lunch (0:00, 35 s)
 
@@ -81,14 +81,16 @@
 
 *The still picture, evening. Lulu on the couch. Across the street a shop: CLOCKS, OPEN ALL NIGHT. It strikes eight, all of it, three hundred alarm clocks at once. Everything in her room rattles.*
 
-*Cut: the elevator. The second small button is lit. ✋ The four round a card table with a green cloth, in slippers. A cake with one piece missing. On the cloth stand little wooden houses, a street made of ribbon, a thimble for a fountain, coat buttons for cars. All of it old, mended, played with a hundred times.*
+*Cut: the elevator. The second small button is lit. ✋ A long room next to a kitchen, warm, loud. It's Tuesday. People in slippers are going through it with bowls and pots, up a few steps at the back, where there's clatter and laughter from behind an open door; a kid in pajamas comes down the steps and gets carried up again. In the middle a card table with a green cloth, and round it, on, beside and behind the chairs, a dozen people with plates: Gus, a young woman with a baby, the man from six, Connie, the bathrobe man, somebody's uncle, Winston; Peg comes by with the cake. On the cloth stand little wooden houses, a street made of ribbon, a thimble for a fountain, coat buttons for cars. All of it old, mended, handled a hundred times. It smells of glue.*
 
 - `gusislosing` PEG: "There you are, love. Gus is losing."
 - `gusearly` GUS: "It's early."
 - `whatdoido` LULU: "What do I do?"
 - `movesomething` CONNIE: "You move something!"
 
-*Winston pulls out a chair for her, and waits until she's sitting.*
+*Somebody pushes a clothes-peg, a brush and a jar of paint over to her. Everybody makes their own. **✋ Two dots.** Peg takes it away on a saucer, to dry by the window.*
+
+*Winston gives her his chair, and waits until she's sitting.*
 
 - `yourturn3` WINSTON: "It's your turn."
 
@@ -96,9 +98,9 @@
 
 - `ifthebus` LULU: "If the bus stopped here, my mother could come."
 
-*✋ **The bus stop,** a matchstick with a flag. It slides along the ribbon, with a tick at every notch. Put it where one likes along that stretch; the awning is the nicest place, and everybody at the table can see that. Applause. Connie strikes a chord on the piano behind her without turning round.*
+*✋ **The bus stop,** a matchstick with a flag. It slides along the ribbon, with a tick at every notch. Put it where one likes along that stretch; the awning is the nicest place, and everybody can see that. Applause, with forks. Connie strikes a chord on the piano behind her without turning round.*
 
-*It strikes a quarter past. Everybody at the table puts their fingers in their ears, with practice.*
+*It strikes a quarter past. Everybody puts their fingers in their ears, with practice, the uncle with a chicken leg.*
 
 *✋ **The clock shop,** a house with a red awning. Push the awning down. It snaps shut. Peg cuts a piece of cake and puts it in front of Lulu.*
 
@@ -110,7 +112,7 @@
 
 **If nothing:** Winston takes his time, and says so by looking kindly. After 20 s Connie grabs Lulu's hand and pushes with it.
 
-*(**For the builder:** no people stand on this table, not one. Nothing on it is lit, nothing matches the real street exactly, and the camera sits low, among the cups. Whoever guesses it has guessed it. Nobody helps them.)*
+*(**For the builder:** it's the corner of the big model that's down here because the glue has to dry. Nobody's playing for anything and nobody knows that it does anything; they're having supper. Never the four of them alone, never side by side. No people stand on this table, not one (her peg goes on the windowsill, not on the cloth). Nothing on it is lit, nothing matches the real street exactly, and the camera sits low, among the cups. Whoever guesses it has guessed it. Nobody helps them.)*
 
 ### 3.4 Everything makes way (4:40, 200 s): the big event
 
@@ -177,7 +179,7 @@
 - *a sneeze: like a wave on a beach, there and back*
 - ***under the table: the room is empty.*** *Two hundred plates of soup are steaming. A clock ticks. Lulu comes up. Nobody. Then, slowly, two hundred heads with napkins on.*
 
-*Along the wall stand Peg, Winston, Connie and Gus in slippers, with plates. They're the only ones who don't join in, because they're eating. Peg waves with a chicken leg.*
+*Here and there among the tables, in slippers, with plates, half the house: Winston by the band, the bathrobe man under a palm, Peg at the buffet, Gus and the man from six at two different ends of the room. They're the only ones who don't join in, because they're eating. Peg waves with a chicken leg.*
 
 *And one more thing. She comes back to her place from a round of the tables, and on her chair sits a gentleman with a dessert. He hasn't noticed. **✋ She looks at him.** That's all. Two hundred people look at him, spoons in the air. He gets up. He gives her the chair. He gives her the dessert, too. It's very good.*
 
@@ -233,13 +235,13 @@ Why the lights on Avenue J are sometimes all green · why the parked cars there 
 
 ## 7. There already, and new
 
-**There:** City Hall's lobby and Mrs. Fein (`cityhall`, `secretary`; she's as leaky here as there) · the gold room, its tables and forty guests (`gala`, `hall.js`), far figures for a crowd (`gala/party.js`, 400 of them) · Avenue J, its traffic and parked cars in one draw (`nearcars.js`), lights, shops · the elevator · the four's room next to the one in chapter 2 · Ima with voice.
+**There:** City Hall's lobby and Mrs. Fein (`cityhall`, `secretary`; she's as leaky here as there) · the gold room, its tables and forty guests (`gala`, `hall.js`), far figures for a crowd (`gala/party.js`, 400 of them) · Avenue J, its traffic and parked cars in one draw (`nearcars.js`), lights, shops · the elevator · the room next to the dining room in chapter 2 · Ima with voice.
 
 **New, biggest first:**
 1. Cars that move up: a row that closes from one end, a gap at any door, both curbs in a wave; the lights, the truck, the pane, the hydrant with legs.
 2. The room that copies: one gesture, carried on table by table, seven of them, a crowd that ducks and comes up again.
 3. The switchboard: cords, lamps, six voices on the line, the murmur at the end.
-4. The card table with three pieces. **Small on purpose. It isn't a small version of the board in chapter 5.**
+4. The card table with three pieces, and about a dozen people round it (four with faces, the rest the town's ordinary ones; they come back in 5). **Small on purpose. It isn't a small version of the board in chapter 5.**
 5. The rope, the escalator, the presents, the corridor of doors.
 
 **To try first, with gray boxes:**

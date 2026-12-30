@@ -1,17 +1,17 @@
 # Chapter 5: DOWN THE HALL
 
-*Spoilers, the biggest ones. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. The table, the ten seconds and the first drawing: `board.md`. The four: `the-four.md`, all ten checks. How the end of the season climbs: `climb.md`.*
+*Spoilers, the biggest ones. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. The table, the ten seconds and the first drawing: `board.md`. Who's at the table: `the-four.md`, all fifteen checks. How the end of the season climbs: `climb.md`.*
 
 *New in `WHO`: `clockman` MAN WITH A CLOCK.*
 
-**In short:** Lulu furnishes a home for somebody who only answers with her feet. When everything's right, Commissioner Platz takes off her shoes. Then Lulu goes upstairs to say thank you. Nobody's in, and there's a table. She's furious, she says "Put it back.", and somebody pulls out a chair for her. By the end of the evening a house has gone past the window, because she lifted it.
+**In short:** Lulu furnishes a home for somebody who only answers with her feet. When everything's right, Commissioner Platz takes off her shoes. Then Lulu goes upstairs to say thank you, and it turns out the whole house has supper there on Tuesdays, round a model of its own block, and she's in it. She says "Put it back.", somebody pulls out a chair for her, she pushes a matchstick, and outside the bus stop gets up and walks. Twenty people drop their forks. Nobody knew it could do that.
 
 ## 1. The turn
 
 | | |
 |---|---|
 | **Before** | One has done something really good for somebody, all by oneself. |
-| **After** | It was somebody's move. One has sat down at the same table, for a good reason, and it felt magnificent. And at the very bottom of the board stands one small woman whom nobody can push around, and she's been standing outside one's own door. |
+| **After** | One's whole life is standing on somebody's table, with love and glue. It does what one pushes, and it does it for nobody else. It felt magnificent. And down by the green awning there's a small pot that can't be moved, and somebody's been standing outside one's own door every evening. |
 
 **The first half has no shadow.** Not one glance, not one odd note. It's the tenderest thing in the season, and it has to be true all the same: Platz likes that room, and she likes Lulu. That stays true afterward as well.
 
@@ -29,9 +29,9 @@
 | 6:30 | 5.6 The last button | goes up with a plate | one line |
 | 7:05 | 5.7 The small street *(the dark one)* | **opens a small front; does what one always does** | **nothing** |
 | 8:40 | 5.8 "You found yours!" | looks round, asks | yes |
-| 9:55 | 5.9 "Put it back." | **pushes on the table, and outside, large, it happens** | a little |
-| 11:40 | 5.10 A house goes past *(the big event)* | **lifts a house by its roof** | two lines |
-| 12:50 | 5.11 Every evening | looks out of the window; **points at somebody, and nothing happens** | five lines, then **nothing** |
+| 9:55 | 5.9 "Put it back." *(the big event, first half)* | **pushes on the table, and outside, large, it happens** | a little |
+| 11:40 | 5.10 A house goes past *(the big event, second half)* | **lifts a house by its roof** | two lines |
+| 12:50 | 5.11 Every evening | pushes a lamp; **points at a small pot, and nothing happens** | five lines, then **nothing** |
 | 14:10 | end | | |
 
 *Reserve:* 5.3 ends by itself when she's at the window; quick players are a minute earlier.
@@ -52,13 +52,13 @@
 
 *Platz chews. She looks up at the house, at the one window with the lamp, for quite a while.*
 
-- `tomorrowfour` PLATZ: "Tomorrow at four. I'll look at it."
+- `tuesdayfour` PLATZ: "Tuesday at four. I'll look at it."
 
 **If nothing:** the window comes down by itself: she's seen Lulu standing there the whole time.
 
 ### 5.2 "Yours first." (0:50, 35 s)
 
-*Four o'clock, to the second. Lulu opens her own door, and Platz stands there, raincoat buttoned, the plant under her arm.*
+*Tuesday, four o'clock, to the second. Lulu opens her own door, and Platz stands there, raincoat buttoned, the plant under her arm.*
 
 - `yoursfirst` PLATZ: "Yours first, please. For comparison."
 
@@ -131,11 +131,13 @@
 
 *They eat. The other windows come on across the street, and for once she isn't looking up at them, she's looking across.*
 
-- `meetingtomorrow` PLATZ: "Tomorrow at eight there's a meeting. It says all welcome."
+- `meetingtonight` PLATZ: "At eight there's a meeting. It says all welcome."
 - `nobodygoes` LULU: "Nobody goes to that."
 - `itsayscake` PLATZ: "It says there is cake."
 
-*Outside a light goes from red to green. Platz has shut her eyes. She sits quite upright, with a cup in her hand, and she's asleep. ✋ Take the cup from her. ✋ The lamp? It stays on. Lulu goes out on tiptoe, past the shoes.*
+*She means to go. She looks at her watch: 7:20.*
+
+*Outside a light goes from red to green. Platz has shut her eyes. She sits quite upright, with a cup in her hand, and she's asleep. (She's going to miss it. She's never missed anything.) ✋ Take the cup from her. ✋ The lamp? It stays on. Lulu goes out on tiptoe, past the shoes.*
 
 **If nothing:** they sit there. It may last. It's nice.
 
@@ -143,79 +145,79 @@
 
 *Lulu's kitchen, half past eight. She takes a kugel out of the oven. (On the stove beside it stand four pots.) She puts a dish towel over it and goes to the elevator.*
 
-*The panel: over the three small lit buttons a fourth. It's always been there. Now it's lit. ✋*
+*The panel: over the three small buttons a fourth. It's always been there, and it's always been lit. Somebody's stuck a paper slice of cake beside it, years ago. ✋*
 
 - `itsme5` LULU *(before the doors have quite opened)*: "I just wanted to say…"
 
-*Nobody's there.*
+*A door that stands open, wedged with a slipper. A coat stand bent double under coats.*
 
 ### 5.7 The small street (7:05, 95 s): the dark one
 
-*A large room, half dark. A coat stand with a hat on it. A piano with its lid up. A table with cups that are still steaming. And another table, a big round one, with its own light coming up from it, very fine and golden, as from a town one sees from an airplane.*
+*A large room, and nobody in it. The lamp's been turned down. On the piano, on the windowsill, on the arm of the sofa stand plates, half eaten, still steaming. The folding chairs have been shoved together against the wall, because otherwise one can't get to the kitchen. From the kitchen next door come light, clatter and a great many voices all giving advice at once: somebody's cake won't come out of its pan.*
 
-***✋ She walks toward it.*** *It hums. Little cars are moving. There's a street of ribbon, no: a street. Lamps. Trees with every leaf on them. She smiles; one has to. A corner with a bakery. A clock shop, its red awning down. A matchstick with a flag, in front of a green awning.*
+*And in the middle a table, a big round one, with its own light coming up from it, very fine and golden, as from a town one sees from an airplane.*
 
-*She doesn't smile any more. She looks at the flag.*
+***✋ She walks toward it,** the kugel in her arms. It hums. Little cars are moving. There's a street of ribbon, no: a street. Lamps. Trees with every leaf on them. Somebody's put down a cup on the park. She smiles; one has to. A corner with a bakery. A clock shop, its red awning down. A matchstick with a flag, in front of a green awning.*
+
+*She doesn't smile any more. She looks at the flag. The voices next door have gone quite far away.*
 
 *In the middle stands the house, up to her hip, with all its windows lit. On the edge of its front there's a small brass hook.*
 
 *✋ The hook.*
 
-***Now the ten seconds, step by step as in `board.md` 3:*** *the front swings open · the still picture, home, the lamp, the picture on the wall as crooked as ever, Lulu on the couch · quiet · ✋ the player points, the couch comes up and wobbles, **and there's a hand in the picture** · back, back, back.*
+***Now the ten seconds, step by step as in `board.md` 3:*** *the front swings open · the still picture, home, the lamp, the picture on the wall as crooked as ever, Lulu on the couch · quiet · ✋ the player points, the couch comes up and wobbles, **and there's a hand in the picture** · back, back, back. (The small Lulu's sitting on the floor now. Lulu knows her. She painted those two dots herself.)*
 
 *No music. Only the humming, and somewhere under it, tiny, a broom knocking three times.*
 
 *✋ Look about, as long as one likes, about thirty seconds are planned:*
-- ***The other rooms.*** *Somebody's in every one. By a radiator Mrs. Adler with her broom. "I'm on the board." (It isn't said. One hears it anyway.) The man with the leg. Kaminer, asleep.*
-- ***The end of her own hall.*** *A room with a table at the window and two chairs. On one of them somebody very upright, in socks. In front of the door two shoes as big as grains of rice.*
-- ***The drawer*** *under the table's edge: tissue paper. In it the small couches, beds and lamps she'd taken off their spots again. All of them. Dusted.*
-- ***The pad*** *beside it, a pencil on a string, somebody's careful handwriting:*
+- ***The other rooms.*** *There's nobody in them, and one knows everybody. By a radiator leans a broom like a splinter. "I'm on the board." (It isn't said. One hears it anyway.) In the lobby a bunch of keys on a hook. At a few windows stands a clothes-peg with two dots: one with a hat, one with pearls, one with a trumpet.*
+- ***The end of her own hall.*** *A room with a table at the window and two chairs, a plant with a seat belt. In front of the door two shoes as big as grains of rice.*
+- ***The drawer*** *under the table's edge: tissue paper. In it the small couches, beds and lamps she'd taken off their spots again. All of them. Somebody made every one, in an evening each.*
+- ***The notebook*** *beside it on a string, glue on the cover, every line in another handwriting:*
 
-> *Paper on the pink car.*
-> *A light in her window.*
-> *Take the cars.*
-> *Give Platz a friend.*
+> *Paper for the empty apartment? Did it. On the pink car.*
+> *My good lamp's down on the sidewalk, for whoever wants it.*
+> *Sunday: cars off, for dusting.*
+> *Somebody should be friends with Platz.*
 
-*(That last one she finds in any case: whatever the player looks at, she sees the pad before the lift bell rings.)*
+*(That last line she finds in any case: whatever the player looks at, she sees the notebook before the cake's out of its pan.)*
 
-**If nothing:** her eye at the small window; then she reads the pad.
+**If nothing:** her eye at the small window; then she reads the notebook.
 
 ### 5.8 "You found yours!" (8:40, 75 s)
 
-*Ding. Light. The four of them, in slippers, with a cake. They see her at the table, and all four are simply glad.*
+***Plop.** A cheer. The kitchen door bursts open, somebody turns up the lamp, and out they come, all of them, sideways because of the plates: twenty people in slippers, one cake. They see her at the table, and all twenty are simply glad.*
 
-- `thereyouare5` PEG: "There you are, love! We were getting the cake."
+- `thereyouare5` PEG: "There you are, love! The cake was stuck."
 - `foundyours` CONNIE: "You found yours! Isn't it good? I did the lamp!"
 
-*They sit down round the table as they always do. (**This is the picture from `board.md` 2.**) A cup gets put into Lulu's hand. Connie finds a peg with earrings and holds it up next to her face. Gus looks for his.*
+*They sit down where there's room, and where there isn't. Somebody eats standing up. Somebody reaches past her for the butter. In the doorway two kids in pajamas are trying to be invisible. A cup gets put into Lulu's hand. (**This is the picture from `board.md` 2.**) Gus bends down to his own window.*
 
-- `bytheboiler` GUS: "I'm by the boiler again."
-- `youliked` CONNIE: "You LIKED it by the boiler!"
+- `bytheboiler` GUS: "Who put the boiler next to me?"
+- `youliked` CONNIE: "You LIKE the boiler!"
 
 *Lulu's still got the small couch in her other hand.*
 
-- `youmovedme` LULU: "You moved me."
-- `everybodygets` PEG: "Everybody gets moved, love. Do you like it there?"
+- `youmovedme` LULU: "That's ME. You put me in there."
+- `onaspoon` PEG: "On a spoon, love. You were dry. Do you like it there?"
 
 *That's the worst of it. She does.*
 
-- `andplatz` LULU: "And her?"
+- `andplatz` LULU: "And Platz?"
 - `alwayslookingup` WINSTON: "She was always looking up. We thought, somebody should ask her in."
 - `andyoudid` PEG: "And you did."
-- `whatsitfor5` LULU: "What for?"
-- `thecurb5` GUS: "The curb. As far as you can see. Last year it was the laundry room."
 
-*(He means it kindly, and he pushes the sugar over to her.)*
+*It's quite true, and it was nice of her, and they're all beaming at her. A lady she's never seen before pats her arm. Somebody asks whether the kugel's for everybody.*
 
-**If nothing:** they talk on. They're happy to explain anything one looks at.
+**If nothing:** they talk on. They're happy to explain anything one looks at, all of them at once, and who glued it.
 
-### 5.9 "Put it back." (9:55, 105 s)
+### 5.9 "Put it back." (9:55, 105 s): the big event, first half
 
 *Lulu sets the couch down in the small room. It's crooked. Her ears are red.*
 
 - `putitback` LULU: "Put it back. All of it."
 
-*Nobody's offended. Peg pulls out a chair, the fifth, and dusts the seat with her napkin.*
+*It gets quieter. They don't know what she means. Peg pulls out a chair and dusts the seat with her napkin.*
 
 - `yourself5` PEG: "Put it back yourself, love. It's your turn."
 
@@ -224,26 +226,38 @@
 - `whyisshewalking` LULU: "That's my Bubbe. Why's she WALKING?"
 - `flagsyours` GUS: "The flag's yours. Last Tuesday."
 
-*✋ She sits down.*
+*Somebody's cousin at the bus company was telephoned about it at the time, and it was done by the morning, and they'd said "Look at that." Connie's already at the wall with the receiver, dialing. They'll have it back by Thursday.*
 
-***✋ Push the flag** (`busat`), tick, tick, tick, along the ribbon to its old corner. Connie has jumped up to help and is already at the wall with the receiver, dialing.*
+***✋ She sits down, and she pushes the flag** (`busat`), hard, tick, tick, tick, along the ribbon to its old corner.*
 
-***And outside, large:** the bus stop pulls its pole out of the sidewalk, takes its bench under its arm and sets off. It walks under the trees at an even pace, like somebody going home from work, and stops right in front of the shopping cart. Bubbe looks it up and down. She sits.*
+***And outside, large:** the bus stop pulls its pole out of the sidewalk, takes its bench under its arm and sets off.*
+
+***Twenty forks hit twenty plates.** It's one sound.*
+
+*Then all of them are at the window, plates in hand, foreheads against the glass, the kids between their legs. It walks under the trees at an even pace, like somebody going home from work, and stops right in front of the shopping cart. Bubbe looks it up and down. She sits.*
 
 - `havenotpicked` CONNIE *(the receiver at her ear)*: "They haven't picked up yet."
-- `callfirst` PEG: "We always call first, love. So they know."
+- `itneverdid` GUS: "It never did THAT."
 
-*Connie waits until somebody answers, says thank you, dear, and hangs up. Lulu looks at the tip of her finger.*
+*Nobody breathes. Then Winston walks to the table, bends down, and pushes his own bus, one notch, with one finger. Twenty heads go round to the window. Nothing. Connie gives a lamp a nudge. Nothing. Gus blows on a tree.*
 
-***✋ The red awning** (`shopat`). Push it up. Outside, five blocks away, a shop opens like an eye, and three hundred clocks go off at once, right across the evening. A small man comes out into the middle of the road and hugs one of them.*
+*They all look at Lulu's finger. She looks at it, too. There's a bit of glue on it.*
+
+- `lookatthat` PEG: "The bench came back once. We said, look at that."
+
+*(One can see them all counting back. Forty years of it.)*
+
+*Somebody has sat down on the floor. Somebody laughs, much too high. The bathrobe man is holding his trumpet in front of him like a tray. And from the door, from somebody who ought to be in bed, in a whisper: again.*
+
+***✋ The red awning** (`shopat`). Push it up. Outside, five blocks away, a shop opens like an eye, and three hundred clocks go off at once, right across the evening. Twenty people duck. A small man comes out into the middle of the road and hugs one of them.*
 
 ***✋ The buttons** (`rowat`), apart by a finger. Outside a man in a suit has been standing with his key in the air. A car gives a little cough and makes room. He gets in. He drives round the block three times, because he can.*
 
-*It works, the first time, at once, and everybody down there is glad. The four applaud. It's magnificent, and one is right, too.*
+*It works, every time, at once, and everybody down there is glad. Up here somebody starts to clap, and then it's all of them, with their mouths open. It's magnificent, and one is right, too.*
 
-**If nothing:** Lulu pushes the flag with the handle of her spoon. (She sticks the spoon in her hair afterward, so that it's out of the way. It stays there until the end of chapter 7, and nobody ever says anything about it.)
+**If nothing:** she bangs her spoon down on the table, and it hits the flag. (She sticks the spoon in her hair afterward, so that it's out of the way. It stays there until the end of chapter 7, and nobody ever says anything about it.)
 
-### 5.10 A house goes past (11:40, 70 s): the big event
+### 5.10 A house goes past (11:40, 70 s): the big event, second half
 
 *The clock shop stands behind the big building. On the table, in the light of the lamp with the fringe, it's in the shade.*
 
@@ -251,7 +265,7 @@
 
 ***✋ Take hold of the roof with two fingers, and lift.** It's got a bit of sidewalk on it and its cellar steps. It ticks.*
 
-*Everybody at the table looks at the window.*
+*Twenty people hold on to each other's sleeves.*
 
 ***And there it comes.** From below, over the treetops: a weathercock, a chimney, a roof, a red awning, two floors with a light in the kitchen, a cellar door that swings, five squares of sidewalk with a parking meter on them. It goes past the window from left to right, as near as a bus and in no hurry, and it's ringing. In the kitchen a man with a napkin round his neck stands with a spoon in his hand. He sees them. He opens the window.*
 
@@ -263,26 +277,26 @@
 
 *(Outside one never sees what does it. No finger, no hand, no shadow. A house goes for a walk, that's all.)*
 
-**If nothing:** Winston lifts his hat to the little house, politely. Lulu lifts the roof, as one lifts a lid to see what's cooking.
+**If nothing:** Lulu lifts the roof, as one lifts a lid to see what's cooking.
 
 ### 5.11 Every evening (12:50, 80 s)
 
-*Connie has been looking at a street lamp for a while with her head to one side. She puts out a finger and pushes it, by the width of that finger. She takes the telephone off the wall, as one does.*
+*Now they all know something. A little more sun here, the hedge there, could you, would you, only if you like. Connie has her head to one side.*
 
-- `alittleleft` CONNIE: "It's me. The one on the corner. A little left. Thank you, dear."
+- `alittleleft` CONNIE: "That one on the corner. A little left."
 
-*✋ The window. Down there the lamp by the front door goes out, strolls three meters to the left, and takes its time about lighting up again. The street in front of the house is dark. By the door, where the bells are, one can still just make out somebody. A small woman with a pot. She's ringing.*
+***✋ Push it,** by the width of a finger. Nobody telephones. In the window the lamp by the front door goes out, strolls three meters to the left, and takes its time about lighting up again. The street in front of the house is dark. By the door, where the bells are, one can still just make out somebody. A small woman with a pot. She's ringing.*
 
-*Gus bends down over the board. In front of the green awning stands a peg with a pot.*
+*Gus has got out his duster. He bends down over the board. In front of the green awning, on the step, stands a pot as big as a pea, with a dish towel on it.*
 
-- `whoseisthat` GUS: "Whose is that?"
-- `themother` PEG: "The mother. She comes every evening."
-- `cantyoumove` GUS: "Can't you move her?"
+- `whoseisthat` GUS: "Whose pot is that?"
+- `themother` PEG: "The mother's. She comes every evening."
+- `cantyoumove` GUS: "Can't you move it?"
 - `wevetried` PEG: "We've tried."
 
-***From here on nobody says anything, until the end of the chapter: fifty seconds.*** *No glance between the four, no cake, no cup, no sound out of anybody. They sit there and look at the board, quite friendly. The camera is on Lulu.*
+***From here on nobody says anything, until the end of the chapter: fifty seconds.*** *They mean the dusting. They look at the small pot, quite friendly, and then, one after another, over at Lulu, because she's gone so still. No cup, no fork. The camera is on her.*
 
-*Lulu looks at the peg. **✋ Point at it, as at everything. It doesn't come up. It doesn't wobble.** Again. It stands there with its pot. She has just carried a house round the building with two fingers.*
+*Lulu looks at the pot. **✋ Point at it, as at everything. It doesn't come up. It doesn't wobble.** Again. It stands there. She has just carried a house round the building with two fingers.*
 
 *She goes. The elevator, down, all the floors. The lobby, half dark. The glass door. Nobody's there. On the step stands a pot with a dish towel tied over it. ✋ She lays her hand on it. It's still warm.*
 
@@ -290,12 +304,13 @@
 
 *Black. End card, without a sentence.*
 
-**If nothing:** the peg stands there, the camera stays on it for ten seconds. Then Lulu goes by herself.
+**If nothing:** her sleeve catches the lamp. The pot stands there, the camera stays on it for ten seconds. Then Lulu goes by herself.
 
 ## 4. What's different for whom
 
 - **Whoever furnished Platz's room quite madly:** then it's just that on the board, and she sleeps on it with a straight back.
-- **`busat`, `shopat`, `rowat`:** 5.9 begins from where the player left the three. Whoever left the flag at its old corner (one can) sees it standing by the bakery here: "Connie tidied." isn't said; it's simply there.
+- **`busat`, `shopat`, `rowat`:** 5.9 begins from where the player left the three. Whoever left the flag at its old corner (one can) sees it standing by the bakery here: "Connie tidied." isn't said; it's simply there. Then 5.9 is the bench: she pushes that, and Bubbe sits down on it.
+- **Her own peg:** as she painted it in chapter 3. Whoever didn't touch the brush has one with two dots that aren't quite level.
 - **`goodlamp`:** in 5.8 Connie's "I did the lamp!" is said to that lamp. Without it: `foundyours2` CONNIE: "You found yours! Look at the little COUCH!"
 - **`tilt`:** 5.2 names it, 5.7 shows it.
 - **Never moved a couch in chapter 1:** the drawer holds what was in the heap instead. It's never empty: everybody has swapped something.
@@ -308,11 +323,11 @@
 
 **Fun: nine floorboards.** Its joke is thoroughness: she gives every bit of nonsense a fair trial. Its tenderness is that one looks at a pair of shoes for four minutes.
 
-**Beautiful: from below.** It's the one moment in the season nobody planned. The four gave her a friend; that she'd go down to see what her own light looks like from the street isn't on any pad.
+**Beautiful: from below.** It's the one moment in the season nobody planned. That somebody should be friends with her stands in a notebook. That she'd go down to see what her own light looks like from the street doesn't stand anywhere.
 
-**Dark: the small street, and then the peg with the pot.** The first is the blow to the head. The second is the one that stays. `wevetried` is said the way one says it about a drawer that sticks.
+**Dark: the small street, and then the small pot.** The first is the blow to the head: one's own home, with one's own crooked picture, on somebody's supper table. The second is the one that stays. `wevetried` is said the way one says it about a drawer that sticks.
 
-**Big: the house that goes past.** It's the first thing in the season that can't be done with a telephone and a truck. Nobody says so. `havenotpicked` and `callfirst` are the turn: the four could always do it like this. They're only polite.
+**Big: twenty forks.** It's the one moment in the season in which everybody finds something out together, and it has to be both: first one laughs, then one sees Winston push his bus and nothing happens, and it gets cold down one's back. **They're as startled as she is.** From then on everybody in the room looks at her finger. That's the turn: up to here it was a nice thing the house did, and now it's something only she can do.
 
 ## 6. The holes it closes
 
@@ -320,10 +335,10 @@
 
 ## 7. There already, and new
 
-**There:** the empty apartment, furniture, still picture, hook hand (chapter 1) · Platz, her car, coat, sandwich, cloths (chapter 4) · the four (2, 3) · the elevator, the hall, the lobby, the street in front · Ima, the pot.
+**There:** the empty apartment, furniture, still picture, hook hand (chapter 1) · Platz, her car, coat, sandwich, cloths (chapter 4) · Peg, Winston, Connie, Gus (2, 3), the man from six, the bathrobe man, the town's ordinary people for the rest · the elevator, the hall, the lobby, the street in front · Ima, the pot.
 
 **New, biggest first:**
-1. The board (`board.md`), and **the window that answers** (`board.md` 5): bus stop, awning, row, house.
+1. The board and the full room round it (`board.md` 1, 2), and **the window that answers** (`board.md` 5): bus stop, awning, row, house.
 2. Platz indoors: about fifteen reactions to furniture, nine steps, five stages of raincoat, shoes, socks.
 3. The clock shop as a thing of its own, all round, with a kitchen in it and a bit of sidewalk under it; a gap that closes.
 4. Things that slide along the floor to places, not only swap.
@@ -345,11 +360,14 @@
 6. The house going higher, lower and round: then it goes past once, and she sets it down.
 7. 5.2 down to the picture on the wall; that stays.
 
-**Not to be cut:** the beanbag · two chairs · going down to see it from the street, without a word · the shoes on the mat · the bigger half · the hand in the picture · "Everybody gets moved, love. Do you like it there?" · the bus stop with its bench under its arm · "They haven't picked up yet." and its answer · "I'm EATING!" · the peg that doesn't come up · the silence after "We've tried."
+**Not to be cut:** twenty forks, one sound · Winston trying it · the beanbag · two chairs · going down to see it from the street, without a word · the shoes on the mat · the bigger half · the hand in the picture · "On a spoon, love. You were dry. Do you like it there?" · the bus stop with its bench under its arm · "They haven't picked up yet." · "I'm EATING!" · the peg that doesn't come up · the silence after "We've tried."
 
 ## 9. What I'm unsure about
 
-- **Whether one still hears `callfirst` for what it is,** in the middle of so much joy. It's meant to pass by. Whoever plays a second time hears it. If nobody ever notices, Connie holds the receiver a second longer.
+- **Whether 5.7 still frightens** with a kitchen full of people next door. It has to go quiet: the voices sink from the moment she sees the flag, and they're gone when the hook clicks. If it's still too cozy, the kitchen door falls shut by itself.
+- **Whether one's angry that they've left Ima standing there.** They haven't: somebody always holds the door for her. If testers ask, a neighbor with a garbage bag does it in 5.11, far below, in the dark, and she shakes her head.
+- **5.9 has a lot in it for 105 seconds.** If it gets hurried, the buttons go (second on the list above), never the pause while Winston tries it.
+- **Whether "nobody knew" is believed.** The notebook could be read as a plan. That's why its third line's about dusting, and why Winston's try that fails comes at once. If a tester says "they were in on it", Peg's `lookatthat` moves in front of `itneverdid`.
 - Whether Lulu is still angry enough. She's right, she gets what she asked for, and ten seconds later she's enjoying herself. That's the chapter. If it looks as if she'd simply forgotten Platz, `putitback` gets sharper, not the fun smaller.
-- Whether the player looks for the pad. That's why it always comes into the picture before the bell.
-- Whether anybody's angry at the four now. They may be. Nobody in the game says they shouldn't.
+- Whether the player looks for the notebook. That's why it always comes into the picture before the cake.
+- Whether anybody's angry at the house now, for the notebook's last line. They may be. Platz will be hurt by it, too.

@@ -163,7 +163,7 @@
 - `wasmyparty` LULU: "It was my party."
 - `nobodyeats` PEG: "Nobody eats at their own party. Sit. Make yourself at home."
 
-*A very tall man with a hat on gets up, lifts it, takes the napkin out of her collar and hangs it over a chair as if it were a coat. At a piano a woman with big earrings strikes a chord, a wrong one, and comes to the table. A man with a pencil behind his ear counts the noodles on his plate and pushes it over to her.*
+*A very tall man with a hat on gets up, lifts it, takes the napkin out of her collar and hangs it over a chair as if it were a coat. At a piano a woman with big earrings strikes a chord, a wrong one, and comes to the table. A man with a pencil behind his ear and a feather duster in his cardigan pocket counts the noodles on his plate and pushes it over to her.*
 
 - `takemine` GUS: "Take mine. I ate yesterday."
 - `onthevan` CONNIE: "We saw you from the terrace! On the VAN!"
@@ -227,7 +227,7 @@ Why there's never a spot on Ocean Parkway · who the trucks belong to · who mig
 **New, biggest first:**
 1. The run: a column along a fixed line, roofs as ground that moves, jumping between them, forty tow trucks (one model, instanced), the music of the roofs.
 2. The guests: pick up, walk over with a plate, sit; two poses each (turned away, turned to), the shared laugh.
-3. The upper dining room and the four, their first looks. **They return in 3, 4, 5 and 6, so they're worth the time.**
+3. The upper dining room and the four, their first looks. **They return in 3 to 7, so they're worth the time.** (From 3 on always among many others: `the-four.md`, check 12.)
 4. The hooks and the forty noses, from above.
 5. The empty Parkway (parked cars off, story copy only).
 6. The gray car and Platz in it, seen from far away; close up she isn't needed before chapter 4.

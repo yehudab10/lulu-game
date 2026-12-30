@@ -1,75 +1,95 @@
-# THE FOUR: they're the co-op board
+# THE HOUSE AT THE TABLE (the file is still called `the-four.md`)
 
-*Spoilers. Accepted by the coordinator, 2026-12-30. It changes four things in `../five/second-story.md`. The twist, the board, the choice and both endings stay.*
+*Spoilers. Second version, 2026-12-30, decided by the coordinator after the first drawing. It changes several things in `../five/second-story.md`; the twist, the board, the choice and the endings stay. Where an older page still speaks of four people who know something, this one wins.*
 
-## What's wrong with the outline as it stands
+## Why it changed twice
 
-Take the jokes away and this is left: four rich people nobody sees sit at the top of a house in a Jewish part of Brooklyn, move people about like pieces, hand somebody the Mayor, and plant a friend on a city official. One of them is a landlady called Luxenbaum. That is the old slander's own picture, and good intentions don't show on a screenshot. "They're kind" and "mixed names" aren't enough. The shape has to change.
+**The outline:** four rich people nobody sees sit at the top of a house in a Jewish part of Brooklyn, move people about like pieces, hand somebody the Mayor and plant a friend on a city official. Take the jokes away and that's the old slander's own picture.
 
-## The shape: they're the co-op board
+**The first version of this page:** the four are the co-op board, with cake and slippers. Better. The first drawing of it was lovely, and two people who knew nothing about the game both said they'd sit down there, and both hesitated. What they hesitated at:
 
-**The four are the board of an apartment house.** Everybody who has ever lived in one knows that power: which color the hallway is, who may have a dog, why there's no bench. It's the pettiest power in New York, everybody in the building knows who has it, and nobody envies them.
+1. little people without a name, standing like pawns on a real, very Jewish neighborhood;
+2. a *small* group round a town, and somebody held up between two fingers;
+3. the skeleton under it: a few people move the pieces, the real street changes, and one finds out later. That's harmless only if nobody hides anything, nobody gains by it, nobody means it, and it's small. **"They should be as startled as she is."** Ours had known for forty years, and only telephoned out of politeness.
 
-It's also already in the game. These lines are live today:
+So three things go: the four by themselves, the knowing, and the little people.
 
-- Kaminer, the super: "They changed the numbers on the doors. **The board voted.**" · "The board voted for a floor or a garden."
-- The realtor: "**The board has to meet the tenant first.** The board hasn't met anybody since 1987."
-- Mrs. Adler, in the elevator: "What floor? I'm not nosy. **I'm on the board.**"
+## The shape: it's the whole house, and nobody knew
 
-In chapter 5 it turns out there's a board. It's on a table, and Mrs. Adler is on it, by the radiator. She heard it once from somebody who'd heard it, took it for an honor, and has been telling everybody for years. She has never seen it. That can fill holes the regular game really has: why a floor grows overnight, why the numbers change, why there's no thirteen, why nobody may rent out. And it's fair: the player has heard the answer in the first elevator ride.
+**It's the house's model of its own block.** Tuesday evenings at eight there's a potluck on the top floor of the Parkway Arms, twenty people more or less, coming and going with plates. Somebody's always at the stove. There are kids in pajamas in the doorway who ought to be in bed. The door stands open. In the middle there's a table, and on the table there's the block, and for forty years everybody who's come has glued something onto it: a tree, a bench, a lamp with a grain of light. If there's a new awning on Avenue J, somebody makes a new awning. If somebody would like the bench farther left, they put it farther left, and it stays there until somebody else would like it farther right.
 
-**It hangs in the lobby.** From chapter 1 on there's a paper on the wall:
+**Nobody knew that it does anything.** Now and then the real bench *was* farther left a while later. The city had been. Or somebody had telephoned, and a man had come with a truck. They said "Look at that," and had more cake.
+
+**It only answers at once since Lulu's been sitting there.** Why, nobody explains, nobody asks twice, and there's no hint anywhere. (In chapter 5 Connie tries it with her finger, then Winston. Nothing. Then they all look at Lulu's.) When the bus stop gets up and walks, twenty people drop their forks.
+
+**So what's evil in this season is hers,** and the player's. Nobody showed her, nobody asked her to, nobody gains by it. In chapter 6 they put down their plates one after another: "That's enough for me, love." They take their own peg off the board and go home, and the door stays open. Nobody forbids her anything. At the end she's sitting there alone.
+
+### It hangs in the lobby
+
+From chapter 1 on there's a paper on the wall:
 
 > BOARD MEETING · TUESDAY, 8:00 · TOP FLOOR · ALL WELCOME · THERE IS CAKE
 
-Under it hang the older ones. Nobody goes, because who goes to a board meeting? The secret was never a secret. Anybody could have walked in on any Tuesday and seen themselves, and had cake. Lulu walks past it for four chapters, and so does the player.
+*They call it the board because it's a board.* Lulu thinks nobody goes to that. Everybody goes to that. After the bus stop there's a second paper: EXTRA MEETING · WEDNESDAY, 8:00.
 
-## The four things that change
+These lines are live in the regular game today, and they all fit:
 
-| In the outline | Now | Why |
-|---|---|---|
-| "The Comfortables", four rich neighbors with a name for themselves | **the board**. They call it "the meeting" | a rich circle with a name is a society |
-| Mrs. Luxenbaum is one of them, and gives Lulu the apartment | **Mrs. Luxenbaum isn't in season 2 at all.** Kaminer gives out the key | a landlady with a Jewish name must not sit at that table. She's also Lulu's rival in the regular game, with an ending of her own |
-| *Give her the Mayor* on the pad; the Commissioner is about to give them "every curb in Midwood" | **No politician is ever moved, called or owed.** The board ends where the view from the terrace ends. They want the curb out front, "as far as you can see from the terrace" | moving a mayor is the slander itself. A curb is a curb |
-| The four move the others | **All four stand on the board too**, and move each other: "Gus put me by the boiler in March. I was furious." | nobody is above it. They think being moved is ordinary neighborliness, and that's darker than any plan |
+- Kaminer, the super: "They changed the numbers on the doors. **The board voted.**" · "The board voted for a floor or a garden." *(Somebody glued one on.)*
+- The realtor: "**The board has to meet the tenant first.** The board hasn't met anybody since 1987." *(He's never been up.)*
+- Mrs. Adler, in the elevator: "What floor? I'm not nosy. **I'm on the board.**" *(In a way. By a radiator on the board stands a tiny broom. Somebody made it because one always hears it. She's never been upstairs; it's too loud for her.)*
+- "Nineteen years I live here. I never saw who's up top. I saw a hat once." *(That's Winston. Whoever says it has never gone up on a Tuesday either.)*
 
-The way to the Mayor's calendar in chapter 3 stays. Lulu gets there by herself, through Mrs. Fein, and the four have nothing to do with it: "The Mayor? He never comes to meetings."
+## Who's there
 
-## Who they are
+**About twenty, never the same twenty.** No Jewish names among them, and nobody ever remarks on anybody's name, origin, food or accent. Four of them one gets to know, because they talk the most and the player's already had supper with them:
 
-No Jewish names among them, and nobody ever remarks on anybody's name, origin, food or accent. Elsewhere in the building live people of every kind; Jews too, like Ima and Lulu, as neighbors.
-
-| | Owns | Looks | Is |
+| | Has | Looks | Is |
 |---|---|---|---|
-| **Peg Doyle** | Doyle Towing | 70, tiny, tracksuit and pearls, slippers | the warmest. Cuts the cake, forgets nobody's birthday. She likes Lulu most |
-| **Winston Baptiste** | the Baptiste bus, one line, six buses | tall, always in his hat, indoors too | courteous, slow, takes ten minutes over a move |
-| **Connie Caruso** | Caruso Lamps & Signs | big earrings, reading glasses on a chain | plays the piano badly between turns, cheats a little |
-| **Gus Pappas** | Pappas Awnings | cardigan with a burn hole, a pencil behind his ear | keeps the score, sulks when he loses |
+| **Peg Doyle** | Doyle Towing | 70, tiny, tracksuit and pearls, slippers | the warmest. Cuts the cake, forgets nobody's birthday. She likes Lulu most, and she's the last to go |
+| **Winston Baptiste** | the Baptiste bus, one line, six buses | tall, always in his hat, indoors too | courteous, slow, takes ten minutes to glue a leaf |
+| **Connie Caruso** | Caruso Lamps & Signs | big earrings, reading glasses on a chain | laughs loudest, plays the piano badly, made most of the lamps |
+| **Gus Pappas** | Pappas Awnings | cardigan with a burn hole, a pencil behind his ear, a feather duster in his pocket | grumbles, dusts, shares |
 
-- **What they're polite about** (chapter 5 on): the board really does it. They'd never have needed the trucks or the telephone. "We always call first, love. So they know." It's good manners, and it's the darkest line of the season. **5** shows the first move without a call (Connie's still dialing, and outside the bus stop's already walking). In **6** Peg hangs up a receiver Lulu has left dangling. In **7** they call first again, with half of Midwood sliding: "We're pulling your house. So you know." Until 5 the next point holds, and the player's meant to believe it:
-- **How it works is on their trucks,** in big letters. Peg's trucks tow, Winston's bus stops where Winston says, Connie's people move a lamp, Gus takes down an awning. A telephone, four companies, nobody bribed.
-- **What they want:** this season they're playing for the curb out front. Last year it was the laundry room. All four are over seventy, all four have a car, and none of them has had a parking spot since 1998. Under that lies the outline's reason, which only Peg says: they haven't wanted anything for years, and Lulu wants things so loudly.
-- **What they can't move:** Ima. And the Commissioner, who takes no cake, no call and no favor. That's why she needed a friend.
-- **The pad** now reads: *Paper on the pink car. A light in her window. Take the cars. Give Platz a friend.* The first one the player pulled out from under the wiper in chapter 1. The second is why a good lamp stood on the sidewalk with nobody beside it: Platz parks across the street every night and looks up at whichever window has a light in it. (True for whoever took another lamp, too: there's always one.)
-- **The regular game already fits:** "Nineteen years I live here. I never saw who's up top. I saw a hat once." That's Winston.
+**The others,** by a thing they've got: the man from six and his leg · the bathrobe man and his trumpet · a young woman with a baby asleep on her shoulder · a big man in an apron, always at the stove, always from behind · a couple who are arguing about a tree · two kids in pajamas with rockets on them · whoever's just coming in with a pot. They aren't extras round four important people. In every picture somebody else is at the center.
 
-What it costs: a little glamor. A co-op board isn't the high life. So the high life of chapters 3 and 4 (terrace, parties, doors) belongs to *Lulu's* rise and to everybody who suddenly wants to know her. The four stand at those parties in slippers, holding plates.
+- **Four companies, big letters on the trucks.** Peg's trucks tow when there's a sign, Winston's bus stops where Winston says, Connie's people move a lamp, Gus takes down an awning. It's their work, by day, for whoever orders it. It has nothing to do with the table, except that it's why nobody ever wondered.
+- **What they want from it: nothing.** It's Tuesday, there's lasagna. (The curb out front, last year's laundry room: gone. Nobody's playing for anything.)
+- **Pegs.** Everybody who comes makes their own, out of a clothes-peg, with two dots, and a thing that's theirs. **One only ever touches one's own.** Lulu paints hers in chapter 3. Peg carried it upstairs when it was dry: "On a spoon, love."
+- **What isn't there is there as a thing.** Whoever doesn't come to the table has no peg. Of Mrs. Adler there's a broom by a radiator, of Kaminer a bunch of keys as big as a comma, of Platz two shoes on a mat and a plant with a seat belt. Of Ima a pot. Nobody made that one.
+- **The one thing that can't be moved is that pot.** It's in front of the green awning every evening, it doesn't come up, and they've tried, because of the dusting. (They're not leaving Ima out in the dark. Every evening somebody holds the door for her and asks her up. She says thank you, she was only in the area, and puts the pot down. Nobody says so in the game; if a tester's angry about it, one sees it once, in 5.11, small, through the window.)
+- **The notebook** on a string under the edge, in twenty kinds of handwriting. What's on the open page:
 
-## Checked on every page
+> *Paper for the empty apartment? Did it. On the pink car.*
+> *My good lamp's down on the sidewalk, for whoever wants it.*
+> *Sunday: cars off, for dusting.*
+> *Somebody should be friends with Platz.*
 
-1. Put four Jewish names in their place and read it again. Could it stand in a pamphlet? Then it's out.
-2. Does anything they do reach farther than the terrace can see? Out.
+*The first line is just somebody with a paper and a windshield. The second is Connie, who gave away a lamp and thought no more of it; that's why nobody stood beside it. **The third is the housewarming:** Gus lifted forty buttons off the table to dust, and forty tow trucks came. There'd been a sign, there was a list, so nobody wondered. The fourth is only a kind thought. It's the one that hurts.*
+
+**What it costs:** the darkest line. "We always call first, love. So they know." said by people who've always known. It lives on in another place: in 6 Peg asks Lulu to do it ("Call first, love. So they know."), Lulu does, and then she doesn't any more; in 7 she picks up a receiver by herself, with half of Midwood sliding: "It's Lulu. We're pulling your house. So you know."
+
+The way to the Mayor's calendar in chapter 3 stays. Lulu gets there by herself, through Mrs. Fein, and the house has nothing to do with it. **Mrs. Luxenbaum isn't in season 2 at all.** No politician is ever moved, called or owed.
+
+## Checked on every page: fifteen
+
+1. Put Jewish names in their place and read it again. Could it stand in a pamphlet? Then it's out.
+2. Does anything on the table reach farther than the terrace can see (and, from 6 on, as far as Coney Island's beach)? Out.
 3. Is a politician, judge, policeman, bank, newspaper, vote or school moved, paid or owed? Out.
-4. Do they hold, count or hand out money? Out.
-5. Does somebody know something about them that isn't on the paper in the lobby or on a truck? Then somebody in the building says it aloud.
+4. Does anybody hold, count or hand out money, pay for anything, or gain by it? Out.
+5. Does somebody know something about the table that isn't said aloud in front of everybody? Out.
 6. The words that never fall: run, control, behind, secret, own (about the city or people), puppet, strings, power, "they" with nobody named.
-7. **The screenshot alone.** Four people round a table with little figures, no caption. So: cake and coffee cups in every picture of it; their own figures in it; slippers; Lulu's hand always in it too; the light warm, never from below; the board has visible street signs and ends at a table's edge. No strings, web, globe, map of the city or the world, no hand hovering big over a person.
-8. No oath, sign, greeting, costume, chosen number, or anybody at the head of the table. It's a round table.
+7. **The screenshot alone.** Cake, plates and coffee cups in every picture of the table; slippers; Lulu's hand always in it too; the light warm, never from below; visible street signs; the table's edge. No strings, web, globe, map of the city or the world, no hand hovering big over anything that lives.
+8. No oath, sign, greeting, costume, chosen number, or anybody at the head of the table.
+9. **Mrs. Adler, Kaminer, Ima, Bubbe and Lulu's whole side don't belong to the table.** They've never been upstairs, move nothing, and know no more than anybody on the street. (The one supper at the end of 7, road C, has a cloth on it, and by then everybody's there.)
+10. **When Lulu plays** (chapters 5 to 7): she's a Jewish girl over a small town. She only ever wants it nicer, never to own or rule it. What she moves is things. When she's large she's silly and lit warm. Never her hand over anybody, never a fist, never the town in her palm. Her mother is stronger. **She's never seen large over the street, least of all from below, and outside there's never a hand, a finger or a shadow. The eye at the window (end of 6, beginning of 7) is the only large thing in the season, and it's silly:** a crumb in the lashes, a spoon in the hair. **When she's alone at the table** (end of 6) she isn't doing anything: chin on the cloth, both hands in her lap, a piece of cake in front of her, the door open.
+11. **Nobody knew.** Not Peg, not Winston, not the one who smiles. No look between two of them, no "she's found out", no line that sounds different the second time because somebody had known. When it happens, they're as startled as Lulu, and louder.
+12. **No small group.** Never fewer than a dozen at the table while there's something to discover, and never the four alone round it, or side by side at it. The door's open in every picture in which one sees a door. From the middle of 6 on there are fewer, because they go home, and one sees them go. **Never empty chairs round the table, never places laid for people who aren't there** (`../DARK.md`): everybody brings a folding chair and takes it along again.
+13. **No nameless peg.** On the board stand things, and besides them only the pegs of people who are in the room right now. Nobody else is ever represented by a little figure. No faces on them but two dots.
+14. **Nobody holds a peg up.** Nobody touches another's, nobody lifts one to look at it, no person between two fingers, ever. One's own: put down, picked up, into the pocket.
+15. **Nobody bigger.** Nobody asks who's moving *us*, nobody looks up at the ceiling, there are no other tables anywhere. The edge beyond Coney Island and the eye at the window are this one table and this one Lulu, going round in themselves, and one can see it by the ring from her cup and the spoon in her hair.
 
-9. **Mrs. Adler is only ever a piece.** She doesn't sit at the table, moves nothing, has never been upstairs, and knows no more than anybody else in the building. The same goes for Kaminer, Ima, Bubbe and Lulu's whole side.
+*And of what the board does: nobody is ever moved into, out of or away from a home by it.*
 
-10. **When Lulu plays** (chapters 5 to 7), the same holds for her, twice over: she's a Jewish girl over a small town. She only ever wants it nicer, never to own or rule it. Her power is over things. When she's large she's silly and lit warm. Never her hand over people, never a fist, never the town in her palm; the table's edge, the cake or the cups are in every picture. And her mother is stronger. **She's never seen large over the street, least of all from below, and outside there's never a hand, a finger or a shadow. The eye at the window (end of 6, beginning of 7) is the only large thing in the season, and it's silly:** a crumb in the lashes, a spoon in the hair.
+## If a drawing makes somebody hesitate again
 
-## What stays risky, and the way out
-
-Point 7. Even so, a stranger could cut one unlucky picture out of chapter 5. **If the first drawing of that table makes anybody hesitate, there's a second shape:** no table of four. It's a potluck, twenty neighbors with plates standing round the board, everybody moves everybody, and Connie moves the lamp that turns the street dark. (Mrs. Adler isn't there. Check 9 holds.) More figures to build, no small group left to misread, and "all of them, always" is an even bigger shock. The four then remain the four best-known faces in it, and chapters 3 to 6 need only other names on a few lines. **Order: one drawing of the table first; the coordinator looks at it before anything else of chapter 5 is built.**
+**Then the table goes down into the lobby,** between the mailboxes and Kaminer's desk, where everybody has to squeeze past it with their shopping. No top floor, no room of its own. That costs the window that answers (it becomes the glass front door, and it's smaller), and the elevator at the end of 7. It isn't needed as things stand. **Order as before: one drawing first (`board.md` 2), looked at by somebody who knows nothing; then the rest.**

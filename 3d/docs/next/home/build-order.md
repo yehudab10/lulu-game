@@ -19,7 +19,7 @@
 
 **Test 4 is tried on the weakest phone there is, first.** If it's big there with eight boxes, a horizon and a sound, it's big everywhere.
 
-**In parallel, no code at all:** the drawing of the table (`board.md` 2) goes to the coordinator, and a second one, just as early: **the eye at the window** (check 10; is it silly at first sight?). And voices 1, 4 and 2 (Platz, Peg, Kaminer) are looked for, with the three trial sentences each.
+**In parallel, no code at all:** the second drawing of the table (`board.md` 2: the full kitchen, twenty people, no little figures) goes to the coordinator and to two people who know nothing, and one more, just as early: **the eye at the window** (check 10; is it silly at first sight?). And voices 1, 4 and 2 (Platz, Peg, Kaminer) are looked for, with the three trial sentences each.
 
 ## What several chapters share
 
@@ -35,7 +35,8 @@
 | **Cars in rows** that do something together (one instanced mesh, `nearcars.js`) | 2 (hooks) | 3 (closing up), 4 (crossing over), 6 (upside down on the bow), 7 (uphill) | streets |
 | **The pen** and the rows that follow it | 4 | 7, for two | streets |
 | **Platz:** body, hands, coat, car, about forty small actions | 2 (from far away) | 3 (a voice), 4, 5, 7 | people |
-| **The four,** their dining room, their table; in slippers on the street at the end | 2 | 3, 4, 5, 6, 7 | people |
+| **Peg, Winston, Connie, Gus** and their dining room | 2 | 3, 4, 5, 6, 7, always among others | people |
+| **The full room:** those four, the man from six, the bathrobe man, two kids in pajamas; the rest are the town's ordinary people, a back, two arms, two shadows (`board.md` 2) | 3 (a dozen of them round the card table) | 5 (all, forks, at the window), 6 (they leave, one by one), 7 (they come back; on the street) | people |
 | **The neighbors** (Kaminer and Mrs. Adler are there; the man from six, the bathrobe, Marisol) | 1 | 2, 4, 7 | people |
 | **A crowd** that parts, copies, eats, stands on roofs | 3 | 4, 6, 7 | people |
 | **The board** | 5 (three small pieces in 3 are something else) | 6, 7 | house |
@@ -44,7 +45,7 @@
 | **The sign, the ladder, the screwdriver** | 1 | 4, 7 | streets |
 | **Pots,** always the same one | 1 | 2, 3, 5, 6, 7 | rooms |
 
-**Facts in the save from the beginning,** even if nobody reads them until later: `tilt`, `rejects`, `goodlamp`, `seats`, `busat`, `shopat`, `rowat`, `looped`, `slowed`, `pen`, `platzroom`, `housesat`, `followed`, `longstreet`, `ending`. Whoever builds chapter 1 creates all of these names. A missing one costs the reveal in chapter 5.
+**Facts in the save from the beginning,** even if nobody reads them until later: `tilt`, `rejects`, `herpeg`, `goodlamp`, `seats`, `busat`, `shopat`, `rowat`, `looped`, `slowed`, `pen`, `platzroom`, `housesat`, `followed`, `longstreet`, `ending`. Whoever builds chapter 1 creates all of these names. A missing one costs the reveal in chapter 5.
 
 ## Four that can work side by side
 
@@ -52,14 +53,14 @@
 
 | | Rooms | House | Streets | People |
 |---|---|---|---|---|
-| **Round 0** | test 1 *(running)* | test 2 *(running)*, then test 3 | cars as one, then test 4 | first drawings: Platz, the four, the table, the eye |
+| **Round 0** | test 1 *(running)* | test 2 *(running)*, then test 3 | cars as one, then test 4 | first drawings: Platz *(done)*, Peg, Winston, Connie, Gus *(done)*, the table *(again)*, the eye |
 | **Round 1** | the apartment, furnishing, eleven pieces of furniture | her wall, the cupboard, rides past the windows, the hook | the curb full of furniture, truck, sign; then the tow column and **the runner** | Marisol, the couple, the sidewalk; then the eight guests |
 | → | **Chapter 1 can be joined** | | | |
-| **Round 2** | guests moved by the hand; 3's presents | the four's rooms, the elevator's small buttons | everything makes way | the four; the switchboard's scene; the room that copies |
+| **Round 2** | guests moved by the hand; 3's presents | the four's rooms, the elevator's small buttons | everything makes way | Peg, Winston, Connie, Gus; a dozen people round a card table; the switchboard's scene; the room that copies |
 | → | **Chapter 2, then 3** | | | |
 | **Round 3** | Platz's empty apartment; sliding along the floor | **the board,** then **the window that answers** | the gray car, driving properly, the other side of the street | **Platz** (starts in round 1 already; she takes the longest) |
 | → | **Chapter 4** | | | |
-| **Round 4** | the lamp with the cord; the fourth wall from inside | bus stop, awning, house; the sea, the bow, the sun; the leaves | **the sliding street,** the edge, the look back | the four at the table; roofs full of people |
+| **Round 4** | the lamp with the cord; the fourth wall from inside | bus stop, awning, house; the sea, the bow, the sun; the leaves | **the sliding street,** the edge, the look back | **the full room:** forks, everybody at the window, going home; roofs full of people |
 | → | **Chapter 5, then 6** | | | |
 | **Round 5** | the last pictures; the cloth; the four gifts across | the whole front; the room that rolls; handing out, mending | three hundred cars uphill | cold soup; forty people at a long table; going home |
 | → | **Chapter 7** | | | |
@@ -76,10 +77,10 @@
 - **Chapter 4 only when 5's nearly done.** It ends on an open door, and between them there should be days, not weeks.
 - **5, 6 and 7 together,** or at most a day apart. After "We've tried." nobody should have to wait for weeks, and after the eye nobody should have to wait at all. If it has to be split: between 5 and 6. Never between 6 and 7.
 - Voices come after the first play-through with captions, chapter by chapter (`voices.md`).
-- **After chapter 1: the test player who knows nothing.** Questions: did you want to go on fishing · what does the living room look like · do you know that you have an apartment in the regular game? **After 3:** why did everything make way? **After 4:** what's she like? **After 6:** what was the most annoying thing? (The bell.) Whose fault is the long street? (*Mine.*) **After 7:** what did you choose, and would you do it again?
+- **After chapter 1: the test player who knows nothing.** Questions: did you want to go on fishing · what does the living room look like · do you know that you have an apartment in the regular game? **After 3:** why did everything make way? **After 4:** what's she like? **After 6:** what was the most annoying thing? (The bell.) Whose fault is the long street? (*Mine.*) Where did everybody go? (*Home.*) Did the neighbors know? (*No.* If two of five say yes, 5.9 isn't right yet.) **After 7:** what did you choose, and would you do it again?
 
 ## If it all takes too long
 
 Whole pieces that can go without the season falling over, in this order: the switchboard (3.2; Lulu waits, Mrs. Fein eats, the calendar opens all the same) · the sign for nothing and "double-parked" (4.2) · the hill, the honker, the big wheel (6) · the terrace becomes a window (4.7) · the walk to the bakery (6.5; the man says it up to the window) · the room that rolls (7.2; the floor jerks once, and that's it) · one of the two houses one runs through (7.4).
 
-**Never:** the hook, the guests, the run, everything makes way, "Look like a car.", the other side of the street, nine floorboards, the small street, the house that goes past, the bow, the leaf in front of Ima, the edge, the collar, "You do the left.", the open front, or one of the three endings.
+**Never:** the hook, the guests, the run, everything makes way, "Look like a car.", the other side of the street, nine floorboards, the small street, the house that goes past, the bow, the leaf in front of Ima, the edge, the collar, "You do the left.", the open front, twenty forks, the room that empties, or one of the three endings.

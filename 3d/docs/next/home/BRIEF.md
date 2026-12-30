@@ -7,7 +7,7 @@
 - "maybe in story mode the game will have the player get their own house which would carry over to the main world as well, and they're also decorate it somewhat in story mode in some way- maybe along with some other features that wouldn't be so utilized in open world"
 - "Nah, don't give them a home, give them an apartment instead" · "Everyone who gets that far will genuinely own an individual house. The game will make sure to assign them a house that isn't already owned by someone else."
 - "for one chapter Lulu needs to get rlly close to someone powerful … she'll end up utilizing power and connections and will be able to attended high end meetings and parties and have so much power, and maybe it'll carry over to the main world in a sense"
-- "Maybe even a cult … except this would be even darker. Just throwing ideas out there." *(It became four kind neighbors and a board: `the-four.md`.)*
+- "Maybe even a cult … except this would be even darker. Just throwing ideas out there." *(It became a whole house at supper, round a model of its own block, and nobody knows what it does: `the-four.md`.)*
 - "I also want the wording to be smooth and not sound like AI." · "big, beautiful things, maybe dark things"
 
 - **"I'd only add that season 2 should really get progressively epic and evil and fun and powerful"** *(2026-12-30)*
@@ -22,8 +22,8 @@
 | **2 · Housewarming** | forty cars lift their noses at once and drive off round the bend | the kindest woman in the house owns the trucks | guests who think it was their own idea; a run over forty roofs | she can put people beside each other, and they laugh |
 | **3 · Up** | a whole avenue opens like a zipper | she likes it. She looks at a man, and he gives up his chair and his dessert | click, click, click, click; two hundred napkins, an empty room | doors, lights and hydrants make way for her name |
 | **4 · Commissioner Platz** | all of Midwood turns over to the other side, like a page | she keeps a pen that isn't hers, and it works | "Look like a car."; an avenue that follows one's finger | hundreds of cars go where she points, because somebody lent her that |
-| **5 · Down the Hall** | a house floats past the window, ringing | it was all a move, the friend too. And she sits down at the table, for a good reason | furniture tried out by a very serious woman; lifting a roof with two fingers | whatever she touches on the table happens outside |
-| **6 · Your Turn** | the sea at the bakery, Ocean Parkway tied in a bow, a sun on a string | she's petty, then greedy. She hangs up on her friend. She puts a longer street between herself and her mother, and it can't be taken out again | the biggest toy in the game, and it's hers alone | streets, shoreline, the hour of the day. Even the four are afraid of her |
+| **5 · Down the Hall** | a house floats past the window, ringing | her whole life is standing on somebody's supper table, the friend's in a notebook. And she sits down at it, for a good reason | furniture tried out by a very serious woman; lifting a roof with two fingers | whatever she touches on the table happens outside. Only for her. Twenty people drop their forks |
+| **6 · Your Turn** | the sea at the bakery, Ocean Parkway tied in a bow, a sun on a string | she's petty, then greedy. She hangs up on her friend. She puts a longer street between herself and her mother, and it can't be taken out again. One after another they put down their plates and go home | the biggest toy in the game, and it's hers alone | streets, shoreline, the hour of the day. And nobody left in the room to say so |
 | **7 · It's Getting Cold** | the horizon's the edge of a table, the whole town slides toward it, three hundred cars go uphill | somebody huge does to her what she did. It has her face | running over sliding roofs; "This is a leg." | everybody at once, on her side; and then the hardest thing: letting go, and what one does with it all afterward |
 
 **The quiet steps in between** are the drops before each climb, and they stay: "Take mine. I ate yesterday." (2) · the door that doesn't open (3) · "Are my four minutes over?" (4) · nine floorboards, shoes, "She comes every evening." (5) · no knock from below (6) · cold soup on a curb, the bell (7).
@@ -32,11 +32,11 @@
 
 ## The story in short
 
-Everybody on Lulu's street gets a parking ticket. Lulu gets a blue paper: three rooms, one coin. The apartment is real, and hers in both worlds. At her housewarming forty tow trucks take every car on the block. So she goes after the one person who can stop that, Commissioner Platz of Parking, and the neighbors on the top floor help her: four rich, kind people who make up the building's board. It works, and it's wonderful. Doors open, cars move over. Platz turns out to be somebody she really likes. Platz lives in her car, so Lulu furnishes her a home, down the hall.
+Everybody on Lulu's street gets a parking ticket. Lulu gets a blue paper: three rooms, one coin. The apartment is real, and hers in both worlds. At her housewarming forty tow trucks take every car on the block. So she goes after the one person who can stop that, Commissioner Platz of Parking, and some very nice older neighbors with soup and slippers cheer her on. It works, and it's wonderful. Doors open, cars move over. Platz turns out to be somebody she really likes. Platz lives in her car, so Lulu furnishes her a home, down the hall.
 
-Then she sees the board. It's on a table. Her building stands in the middle, open in front, and she's in it, on the couch the player picked. The paper on the car was a move. The towing was a move. The friend was a move. And the bus stop she shifted herself one evening, for fun, is why Bubbe walks home now.
+Then she sees the board. It's on a table on the top floor, where the whole house has supper on Tuesdays, and it's a model of the block that everybody's been gluing at for forty years. Her building stands in the middle, open in front, and she's in it, on the couch the player picked. Beside it hangs a notebook: *Sunday: cars off, for dusting. Somebody should be friends with Platz.* And the bus stop she shifted herself one evening, for fun, is why Bubbe walks home now. She pushes it back. Outside it gets up and walks. Nobody knew it could do that, and it does it for nobody else.
 
-So she sits down herself, to put it right. She's better at it than the four ever were. The sea comes to the bakery, the avenue gets tied in a bow, it's seven o'clock for as long as she likes, and when her mother rings downstairs, she makes the street longer. Then somebody very large looks in at the window, and it's her. The town tips, and only Ima with her pot doesn't slide. When it's all standing again, there are still two things within reach: a telephone, and an empty chair.
+So she stays sitting there, first to put things right. The sea comes to the bakery, the avenue gets tied in a bow, it's seven o'clock for as long as she likes, and one after another the neighbors say "That's enough for me, love," and go home. When her mother rings downstairs, she makes the street longer. Then somebody very large looks in at the window, and it's her. The town tips, and only Ima with her pot doesn't slide. When it's all standing again, there are still two things within reach: a telephone, and the chair.
 
 ## The chapters, by what the hands do
 
@@ -72,14 +72,14 @@ So she sits down herself, to put it right. She's better at it than the four ever
 
 **Platz carries the season.** By the end of chapter 4 one is fond of her for things one has seen: she eats in the car with a cloth on her knees; she slows down outside lit windows and says it's because of the hydrant; she gives herself a ticket. Nobody says she's lonely, not even Lulu.
 
-**Nobody warns.** No friend with a bad feeling, no odd music, no look between the four. Until chapter 5 everything is exactly as nice as it seems.
+**Nobody warns.** No friend with a bad feeling, no odd music, no look between two neighbors. (There's nothing to know: they don't either.) Until chapter 5 everything is exactly as nice as it seems.
 
 ## Rules for this season
 
 1. **The hands first.** A page with more than about 40 lines gets looked at again.
 2. **Furnishing is a toy before it's a choice.** Things answer when they're touched, Lulu uses whatever is put down, and there's no list with prices in the story.
 3. **The still picture.** Her living room is always seen from the same place, a little above, where the front wall ought to be. Never a word about it, no edge, no frame. What to try first and the second way: `camera.md` (comes with chapter 2).
-4. **The four:** `the-four.md`, and its ten checks on every page. They say "It's your turn." They never say "I hope" or "good luck".
+4. **The house at the table:** `the-four.md`, and its fifteen checks on every page. Never four of them alone round the board, nobody knew, no nameless little people, nobody bigger. They say "It's your turn." They never say "I hope" or "good luck".
 5. **Her apartment's number is never said aloud,** in any chapter, because it differs. It stands on the key.
 6. **Coins:** she pays one, once. Nothing in the season pays coins. The things from the sidewalk are hers for good in both worlds, once per save, and can't be sold.
 7. **Furniture on the sidewalk is never what's left of somebody.** Beside every piece stands its owner, alive, cheerful and glad to be rid of it. No suitcases, shoes, photographs, children's things, books or candlesticks among it, no evictions. (One lamp has no owner. See below.)
@@ -92,21 +92,23 @@ So she sits down herself, to put it right. She's better at it than the four ever
 
 | In chapter 1 | Later |
 |---|---|
-| The blue paper is on **her** car only (never yellow, never a mark) | 5: first line on the pad |
-| **The good lamp**, which nobody stands beside | 2: the lit window the gray car looks up at. 4: "That one. With the lamp." 5: second line on the pad, *A light in her window* |
+| The blue paper is on **her** car only (never yellow, never a mark) | 5: first line in the notebook. Somebody simply put it there |
+| **The good lamp**, which nobody stands beside | 2: the lit window the gray car looks up at. 4: "That one. With the lamp." 5: second line in the notebook. It was Connie's, she gave it away |
 | There's one free spot, right in front of the door | 2: towed. End: hers for good |
-| The paper in the lobby about the meeting | 5: Platz has read it. 6: it stays seven, so eight doesn't come. 7: it's eight, and everybody comes up |
-| "I'm on the board." | 5: her figure by the radiator |
+| The paper in the lobby about the meeting | 5: everybody's there but Platz, who's asleep. 6: an extra one, for Wednesday; it stays seven, so eight doesn't come. 7: it's eight, and everybody comes up |
+| "I'm on the board." | 5: a tiny broom by a radiator |
 | The front that opens, the row of little switches, the big handle | 5 the hook, 7 "The big one" |
 | The man from six: "This is a leg." | 7: the leg the table needs |
 | The hook lifts two people along with the couch, and they like it | 5 |
 | How crooked the picture hangs (`tilt` in the save) | 5: just as crooked, the size of a stamp |
 | What she took off its spot again | 5: in the drawer below |
 | Ima wants her pot back | 3: two, three on the stove. 5: "She comes every evening." 7: they come rolling down the hill. "There should be six." |
-| Mrs. Adler's broom | 5: from the board one hears it, tiny. 6: in Lulu's pocket; no knock. 7: given back |
+| Mrs. Adler's broom | 5: it stands on the board, a splinter. 6: in Lulu's pocket; no knock. 7: given back |
 | "Mops." | 4: no mops. 5: Platz's door |
 
-**Planted later, paid in 7:** the run over the roofs (2) · the gentleman on her chair (3) → "It's MY turn." (6) · Platz's pen, and the one car that gave a start (4) → "You do the left." · the spoon in her hair (5.9) → the eye, then the soup · the table without a leg (6.2) · "We always call first, love." (5.9) → "We're pulling your house. So you know."
+**Planted later, paid in 5:** the feather duster (2) → forty cars · her own peg, two dots (3) → on the couch.
+
+**Planted later, paid in 7:** the run over the roofs (2) · the gentleman on her chair (3) → "It's MY turn." (6) · Platz's pen, and the one car that gave a start (4) → "You do the left." · the spoon in her hair (5.9) → the eye, then the soup · the table without a leg (6.2) · her cup without a saucer (6.2) → the ring on the horizon · "Call first, love. So they know." (6.2) → "It's Lulu. We're pulling your house. So you know."
 
 ## What crosses over
 
@@ -116,7 +118,7 @@ So she sits down herself, to put it right. She's better at it than the four ever
 
 ## The week
 
-*The story's own calendar; nothing plays on a Shabbos.* Chapter 1: a Thursday. Chapter 2: the Sunday after. Chapter 3: Monday at City Hall, **Tuesday** evening the card game, Wednesday the drive and the dinner, Thursday at 3:58. Chapter 4: Thursday at four until Friday, first light; then **Sunday** evening on the terrace. Chapter 5: Sunday night, Monday at four, Monday evening. Chapter 6: **Tuesday**, late afternoon, then seven o'clock for nine hours. Chapter 7: the same Tuesday. The sun goes down after all, and at eight there's a board meeting, as the paper in the lobby has said all along. The last pictures: the evenings after that, none of them a Friday.
+*The story's own calendar; nothing plays on a Shabbos.* Chapter 1: a Thursday. Chapter 2: the Sunday after. Chapter 3: Monday at City Hall, **Tuesday** evening the card game, Wednesday the drive and the dinner, Thursday at 3:58. Chapter 4: Thursday at four until Friday, first light; then **Sunday** evening on the terrace. Chapter 5: Sunday night, **Tuesday** at four, Tuesday evening: at eight there's a board meeting, as the paper in the lobby has said all along. Chapter 6: **Wednesday**, late afternoon, then seven o'clock for nine hours. Chapter 7: the same Wednesday. The sun goes down after all, and at eight there's the extra meeting. The last pictures: the evenings after that, none of them a Friday.
 
 ## How we work
 

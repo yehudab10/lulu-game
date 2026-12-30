@@ -1,6 +1,6 @@
 # VOICES: ten new ones for the whole season
 
-*For whoever records season 2, 2026-12-30. 242 lines on seven pages, about ten minutes of talk; in a single play-through fewer, because of the three endings and the either/ors. How it's done technically: `3d/docs/story/sound/make/README.md` on `ci/five-voices` (one recording a line, silent when the text has changed). **Record a chapter only when it has been played through with captions once.** Lines change then.*
+*For whoever records season 2, 2026-12-30. 244 lines on seven pages, about ten minutes of talk; in a single play-through fewer, because of the three endings and the either/ors. How it's done technically: `3d/docs/story/sound/make/README.md` on `ci/five-voices` (one recording a line, silent when the text has changed). **Record a chapter only when it has been played through with captions once.** Lines change then.*
 
 ## Already there (from season 1, nothing to look for)
 
@@ -21,10 +21,10 @@
 | 1 | **Platz** (42, and THE DOOR 1) | a woman of 55, clear, level, rather low, exact at the ends of words. No accent, no military, not cold. **Never a joke in the voice, never sadness either.** The nicest sentences are said like the others, only a little slower | "You move the couch a lot." · "Stand here, please. Look like a car." · "No." |
 | 2 | **Kaminer** (13) | a man of 60, dry, hoarse, slow | "It's bulk night." · "It's on the key." |
 | 3 | **Mrs. Adler** (7) | a woman past 70, small and sharp, enjoys herself | "What floor? I'm not nosy. I'm on the board." |
-| 4 | **Peg** (21) | a woman of 70, warm, quick, a little out of breath from the kitchen. Means everything she says | "You haven't eaten, love." · "We've tried." |
+| 4 | **Peg** (23) | a woman of 70, warm, quick, a little out of breath from the kitchen. Means everything she says | "You haven't eaten, love." · "We've tried." |
 | 5 | **Winston** (11) | a man past 70, deep, unhurried, courteous | "It pulls apart, you know." |
 | 6 | **Connie** (11) | a woman of 70, big, loud, cheerful | "On the VAN!" |
-| 7 | **Gus** (12) | a man past 70, a growl, easily hurt | "They don't come out. That's why we stopped." |
+| 7 | **Gus** (11) | a man past 70, a growl, easily hurt | "Who put the boiler next to me?" |
 | 8 | **Mrs. Fein** (5) | a woman of 45, whispers everything, even what she needn't | "Don't be late. Don't be EARLY." |
 | 9 | **the woman for everything** | one good, changeable voice, 30 to 60 | Marisol, the nurse, the wife on the couch |
 | 10 | **the man for everything** | the same | the driver, the man from six, the man with a clock, the baker |
@@ -42,6 +42,7 @@
 **The rest goes to small parts from season 1** who are free here and whom nobody will recognize in one sentence: DRIVEWAY, SHEETS, COUSIN, KNEE, COOK, MAN.
 - on the telephone: `treeoncar` `lostparrot` `iammorris` `permitshungry` (the two of a pair are always two voices)
 - the sidewalk: `isthatallowed` `takeittake` `dripping` `herleft` `isthisforme`
+- the neighbor with the baby `enoughforme`
 - the bathrobe man `isanybody` · the host `whatdoyouthink` · the man in line `theresaline` `nicesea` (one person, friendly, in the right)
 - the sidewalk in 6 and 7: `isthisthebeach` `goodevening6` `youare6` (the two are always two voices) `aview` `leaveit6` `myhouse7`
 
@@ -51,7 +52,7 @@
 
 | How it sounds | Lines |
 |---|---|
-| through the house phone | `saytheyknow` `lobby6` `forthepainters` · on the wall telephone `ninehours` `forwhat6` `lulu6` `isthisaman` · on the radio `pullyourhouse` |
+| through the house phone | `saytheyknow` `lobby6` `forthepainters` · on the wall telephone `ninehours` `forwhat6` `lulu6` `isthisaman` · into the receiver on the street, we hear only her side: `pullyourhouse` |
 | on the switchboard, small and scratchy | the six callers |
 | through a door | `threefiftyeight` |
 | through a floor, from below | `canhearyou` `itsallforyou` `heresatable` |
@@ -63,9 +64,11 @@
 Several takes of each, chosen by ear in the finished scene and not from a list:
 
 1. `wevetried` PEG: like about a drawer that sticks. Not sinister, not sorry. **The most important line of the season.** The one before it (`cantyoumove`) is a real question.
-2. `callfirst` PEG: like "One takes one's shoes off." Politeness. It must be possible not to hear it.
+2. `itneverdid` GUS: he's frightened. It's the only line in the season in which somebody of the house is, and it's what proves that nobody knew. `havenotpicked` CONNIE right before it: she hasn't got there yet.
 3. `notover` PLATZ: "No." After a long look at a watch. No smile one can hear.
-4. `everybodygets` PEG: it's meant to comfort.
+4. `onaspoon` PEG: proud of how careful she was.
+4b. `enoughlove` PEG: as one says it about cake. Not hurt, not strict. She pats somebody's shoulder while she says it.
+4c. `callfirst` PEG and `pullyourhouse` LULU: one sentence in two mouths. Peg says it like "Wash your hands." Lulu says it slowly, because she means it.
 5. `lulu6` PLATZ: a name, asked. She only wants to know whether the line's still open.
 6. `myturn` LULU: a child with a toy. Not evil, not loud. The word she leans on is MY.
 7. `didntask` PEG: kindly. She'd have told her at once.
@@ -77,8 +80,8 @@ Several takes of each, chosen by ear in the finished scene and not from a list:
 13. `usingthis` IMA: as in a cafeteria.
 14. `wheresleep`, `didntshelikeit` PEG: the first like "Has anybody eaten?", the second honestly at a loss.
 
-**Sounds that matter as much as voices:** the *clack* of a leaf · the bell, two short ones, always the same recording · click, click, click, click (cars, buttons, houses: one sound in three sizes) · tick on the table and THUMP outside · three hundred clocks · the hum.
+**Sounds that matter as much as voices:** twenty forks, *one* sound · plates being put on plates, softly, more often from scene to scene (6) · the *clack* of a leaf · the bell, two short ones, always the same recording · click, click, click, click (cars, buttons, houses: one sound in three sizes) · tick on the table and THUMP outside · three hundred clocks · the hum.
 
 ## Never
 
-No accent played for laughs, nobody "sounds rich", nobody of the four sounds like a villain or like a conspirator, not for one syllable. Women don't sing or hum. Crowds are recorded without words one could understand.
+No accent played for laughs, nobody "sounds rich", nobody of the house sounds like a villain, or as if they knew more than they're saying, not for one syllable. Women don't sing or hum. Crowds are recorded without words one could understand.
