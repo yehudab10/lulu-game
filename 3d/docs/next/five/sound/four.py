@@ -64,14 +64,16 @@ def everyone():
         u=(j+.5)/330; d=9+165*u**1.5; put(d,.35+abs(r.normal(.1,.28))+d/50+r.uniform(0,.10)*(1+d/50),r.uniform(-1,1)*min(1,.45+d/40),.62/(1+d/9)*r.uniform(.5,1),j,max(1100,4600/(1+d/60)))
     for j in range(120): d=r.uniform(60,170); put(d,4.0+r.normal(0,.16)+(d-60)/200,r.uniform(-1,1),.085*r.uniform(.5,1),j,1000)      # and it comes back from the other end
     w=np.stack([fftconvolve(o[:,c],vast[:,c])[:len(o)] for c in(0,1)],1); o=(o+.42*w)[:S(n)]; return o*np.interp(T(n)[:len(o)],[0,.02,5.7,6.7,n],[0,1,1,.2,0])[:,None]**1.3
-def bang():      # .45 s of wood on its way down, so that nobody is hit out of nowhere; then one stroke. Dull, wide, and all at once
-    r=R(1780); n=4.6; a=ALL['shut']-ALL['fall']; o=np.zeros((S(n),2)); L=[(nrm(bp(f(803551,.70,1.03),45,3200)),1.),(nrm(blow(723568,.0,.1,.22,60,3000,.72,.12)),.8),(nrm(blow(41138,4.8,5.1,.40,50,2600,.86,.25)),.9),(nrm(blow(450378,5.6,6.2,.35,70,3400,.85,.2)),.8),(nrm(blow(478238,1.5,1.7,.40,70,2600,.7,.25)),.45)]; sl=[unit(bp(f(444793,x,x+.8),140,3000)) for x in(1.1,3.3,5.4,7.2,11.3)]
+def _hall2():      # a real one: somebody has measured the hall of the Tànger building
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f"{os.environ['CC0']}/393915.mp3",'-ss','10','-t','3.2','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(float); i=int(np.argmax(np.abs(x[:,0]))); x=x[i+S(.004):i+S(2.4)].copy(); x[-S(.6):]*=np.linspace(1,0,S(.6))[:,None]; return x/np.sqrt((x**2).sum(0).mean())
+def bang():      # wood that meets its sill, and then the room that answers
+    r=R(1785); n=4.6; a=ALL['shut']-ALL['fall']; o=np.zeros((S(n),2)); K=[nrm(cut(386227,onset(386227,c,c+.3)-.002,.16,90,8000,k,.0006,.08)) for c,k in((0.,.62),(2.9,.70),(5.9,.58),(8.9,.66))]+[nrm(blow(444793,11.95,12.3,.18,80,5000,.9,.1)),nrm(blow(444793,10.2,10.5,.18,80,5000,.85,.1))]; sl=[unit(bp(f(444793,x,x+.8),140,3000)) for x in(1.1,3.3,5.4,7.2,11.3)]
     def put(y,t,p,g):
         i=S(t); m=min(len(y),len(o)-i); o[i:i+m,0]+=y[:m]*g*np.cos((p+1)*np.pi/4); o[i:i+m,1]+=y[:m]*g*np.sin((p+1)*np.pi/4)
-    for j in range(60): y=speed(sl[j%5],r.uniform(.8,1.3))[:S(a)]; e=np.linspace(0,1,len(y))**2.2; put(fade(y*e,.02,.02),max(0,a-len(y)/SR+r.normal(0,.02)),r.uniform(-1,1),.022)
-    for j in range(300):
-        u=(j+.5)/300; d=3+170*u**1.7; y,g=L[int(r.integers(5))]; y=bp(speed(y,r.uniform(.72,1.12)),None,max(420,3000/(1+d/34)),1); put(y,a+abs(r.normal(0,.011))+d/343*.55,r.uniform(-1,1),g/(1+d/9)*r.uniform(.5,1))
-    put(thud(74,.35,17,1781,0),a,0,1.5); put(modes(((168,1.,22),(231,.8,26),(318,.6,30),(455,.45,36),(690,.3,44)),.3),a+.004,0,1.6); w=np.stack([fftconvolve(o[:,c],vast[:,c])[:len(o)] for c in(0,1)],1); o=np.stack([bp(q,85,None) for q in(o+.34*w).T],1); o=np.tanh(o/np.abs(o).max()*1.4); o[-S(3.2):]*=np.linspace(1,0,S(3.2))[:,None]**2; return o
+    for j in range(60): y=speed(sl[j%5],r.uniform(.8,1.3))[:S(a)]; e=np.linspace(0,1,len(y))**3; put(fade(y*e,.02,.02),max(0,a-len(y)/SR+r.normal(0,.02)),r.uniform(-1,1),.016)
+    for j in range(8): put(K[j%6],a+(0 if j<2 else .0025*j),(-1)**j*(.2+.1*j),(1.,.9,.55,.5,.45,.4,.35,.3)[j])      # the near ones: one hears that it's wood
+    for j in range(260): u=(j+.5)/260; d=8+160*u**1.7; put(bp(speed(K[int(r.integers(6))],r.uniform(.8,1.15)),None,max(500,4200/(1+d/40)),1),a+abs(r.normal(0,.008))+d/343*.5,r.uniform(-1,1),.55/(1+d/9)*r.uniform(.5,1))
+    h=_hall2(); w=np.stack([fftconvolve(o[:,c],h[:,c])[:len(o)] for c in(0,1)],1); v=np.stack([fftconvolve(o[:,c],vast[:,c])[:len(o)] for c in(0,1)],1); q=np.sqrt((o**2).sum()); o=o+.75*w*q/np.sqrt((w**2).sum())+.22*v*q/np.sqrt((v**2).sum()); o=np.stack([bp(x,70,None) for x in o.T],1); o=np.tanh(o/np.abs(o).max()*1.5); o[-S(2.6):]*=np.linspace(1,0,S(2.6))[:,None]**1.6; return o
 # The last one, very near. It says what she said
 def herself(name,ajar=.62): return behind(tape(dry(name),1.,1790,.35),ajar)
 def last(kind):
@@ -95,11 +97,9 @@ def wood(h,g=1.,d=34): return g*modes(((h,1.,d),(h*2.76,.42,d*1.9),(h*5.4,.16,d*
 def small(h,d=9,n=.5): return modes(((h,1.,d),(h*2.0,.30,d*1.3),(h*3.01,.34,d*2.),(h*4.7,.12,d*3.)),n)
 def dryly(x,w=.13,more=.55): return fade(tail(x,bp(lob1,300),w,more),.0004,more*.7)
 SNIP=(12,16,19,16)
-def snips():      # scissors as long as she is: the blades meet (that's the beat), ring, and come apart again
-    x=f(669297,.60,.85); i=int(np.argmax(np.abs(x))); b=nrm(fade(speed(bp(x[max(0,i-S(.003)):][:S(.10)],300,9500),.62),.0008,.06)); o=[]
-    for j,s in enumerate(SNIP):
-        a=(.413,.934,1.402,2.32)[j]; sl=nrm(cut(51164,a-.014,.15,260,10000,.74,.002,.05)); k=int(np.argmax(np.abs(sl)))/SR      # steel along steel, and it meets
-        o.append(dryly(at_(.75,(sl,0,0),(b,k-.003,-3),(small(D(s+24),18,.35),k,-21),(small(D(s+12),14,.4),k,-23),(nrm(cut(51164,a+.13,.10,300,9000,.7,.003,.05)),k+.12,-13))))
+def snips():      # scissors as long as she is: steel scrapes along steel, it meets (.12 s after the pull), it comes apart again. No room on it at all, or one doesn't know it for scissors; and the note is only underneath
+    o=[]
+    for j,s in enumerate(SNIP): k=(.90,.92,.88,.91)[j]; x=speed(f(424988,.02,.50),k); i=int(np.argmax(np.abs(x[:S(.2)]))); q=i/SR; b=nrm(cut(390167,(.13,.50,.87,1.17)[j]-.012,.10,250,10000,.92,.002,.05)); y=fade(at_(.72,(nrm(.8*np.tanh(nrm(x)/.8)),0,0),(b,q-.012,-13),(nrm(small(D(s+24),14,.4)),q,-33),(nrm(small(D(s+12),12,.4)),q,-31)),.0004,.12); o.append(y)      # (heard in the scene, twelve in a row: the click stood higher than the bang in 4.4, so it's a little rounder)
     return o
 CLICKS=(.671,.755,.822,.881,.936,1.0,1.047,1.109,1.177,1.222,1.271,1.319)
 def clocks():      # the hands: seven teeth up to five o'clock, and it's five; back down again the same way, only tired
@@ -156,9 +156,94 @@ def lobbyair(L=15.):      # marble at night, a clock somewhere in it, and the ra
     c=np.real(np.fft.ifft(np.fft.fft(c)*np.fft.fft(np.pad(lob1,(0,len(c)-len(lob1)))))); return x+3.2*nrm(c)
 def wetsteps(): return [fade(tail(at_(.45,(nrm(cut(878006,onset(878006,a-.06,a+.14)-.004,.20,300,8000,k,.002,.10)),0,0),(nrm(cut(433882,b,.16,500,7000,1.,.02,.08)),.03,-10)),bp(lob1,340),.13,1.),.001,.8) for a,k,b in((1.43,1.,3.1),(2.09,1.04,6.2),(2.73,.97,9.4),(3.42,1.02,12.5))]
 def glassdoor(): return [fade(tail(at_(2.2,(nrm(bp(f(455830,.25,1.5),260,6500)*np.interp(T(1.25),[0,.2,.9,1.25],[0,1,.6,0])[:len(f(455830,.25,1.5))]),0,0),(nrm(blow(402459,8.6,9.,.2,80,3500,1.,.1)),0,-5)),lob1,.22,.9),.002,.8),fade(tail(at_(1.8,(nrm(bp(f(455830,8.6,9.55),90,5200)*np.linspace(.1,1,len(f(455830,8.6,9.55)))),0,-7),(nrm(blow(455830,9.5,9.8,.35,45,3800,.85,.2)),.93,0)),lob1,.24,1.1),.002,.8)]
+class en:      # x * en([seconds], [how loud]), however long x has turned out
+    __array_ufunc__=None
+    def __init__(s,at,v): s.a,s.v=at,v
+    def __rmul__(s,x): return x*np.interp(np.arange(len(x))/SR,s.a,s.v)
+# ═══ 4.8 · BUBBE'S KITCHEN, ELEVEN AT NIGHT ═══
+# The room is what one hears when nobody says anything. What Lulu has between two fingers is nearer than anybody's voice: no room on it at all
+kit=room(.38,3.4,5200,91,.8)[:,0]
+def fridge(L=10.): return unit(rec(144267,2.2,L,60,1100,xf=1.4,win=.8,k=.4))
+def fridgeoff():      # it stops, the way they do: a shudder, a small clunk somewhere inside, and one only now hears that it had been on
+    x=bp(f(144267,8.0,9.3),60,1100); r=rms(x); h=x*en([0,.25,.75,1.3],[1,.9,.25,0]); return fade(tail(at_(1.9,(h/r*.1,0,0),(nrm(bp(f(573936,5.30,5.60),90,2600)),.30,-22),(nrm(blow(573936,6.95,7.1,.35,60,900,.9,.2)),.62,-15)),kit,.10,.4),.02,.5)
+def fridgeon(): x=bp(f(144267,.10,2.2),60,1300); return fade(tail(x*en([0,.02,1.3,2.1],[.5,.9,1,0]),kit,.08,.3),.006,.4)
+DRIPS=(1.56,3.02,4.48,5.96,7.42,8.90)
+def drips(): return [fade(tail(nrm(cut(389693,onset(389693,a-.08,a+.16)-.004,.22,330,7000,k,.002,.14)),kit,.20,.4),.001,.25) for a,k in zip(DRIPS,(1.,1.03,.97,1.05,.95,1.01))]
+THREAD=(3.62,4.22,4.92,5.52,6.02,6.52)
+def _thread(j,n,k,lo=1500):      # a very small thread giving, between two fingernails. (Even little steps, and it's a camera; a note in it, and it's a duck)
+    r=R(2100+j); y=bp(f(706440,THREAD[j%6]-.05,THREAD[j%6]+n*k+.05),lo,9500); y=speed(y,k)[:S(n)]; e=np.sqrt(np.convolve(y**2,np.ones(960)/960,'same'))+1e-6; y=y/e**.8; y=rms(y)*2.4*np.tanh(y/rms(y)/2.4); return fade(y*np.interp(np.arange(len(y))/SR,np.linspace(0,n,14),r.uniform(.3,1,14)*np.linspace(1,.7,14)),.03,min(.10,n*.4))
+def _tooth4(a,k=1.): return nrm(cut(353108,onset(353108,a,a+.25)-.002,.035,2200,12000,k,.0006,.02))
+def gives():      # seven would be six: it gives a little, and sits fast. Each time a little further, a little more willingly
+    o=[]
+    for j in range(6):
+        n=(.27,.30,.28,.33,.31,.38)[j]; o.append(fade(at_(.62,(nrm(_thread(j,n,.62+.03*j)),0,0),(_tooth4((5.2,6.6,8.0,10.6,12.5,14.8)[j],.62),n*(.45,.62,.38,.7,.5,.8)[j],(-15,-14,-17,-13,-16,-18)[j]),(nrm(modes(((4180+170*j,1.,46),(6620+90*j,.5,60)),.15)),n*(.45,.62,.38,.7,.5,.8)[j],(-27,-26,-29,-25,-28,-30)[j])),.0006,.10))
+    return o
+def touches(): return [fade(at_(.35,(nrm(bp(f(701647,a,a+.16),700,7000)*np.hanning(len(f(701647,a,a+.16)))),0,-3),(_tooth4(b,1.1),.09,-6),(_tooth4(b+.3,1.2),.125,-12)),.004,.08) for a,b in((4.1,5.3),(5.45,10.7),(10.2,12.6))]
+def slips4(): return [fade(at_(.35,(_tooth4(a,k),0,0),(nrm(_thread(j,.07,1.)),.008,-6),(_tooth4(a+.4,k*1.15),.075,-9)),.0006,.08) for j,(a,k) in enumerate(((5.3,1.15),(10.8,1.),(12.7,1.25)))]
+def clicks4():      # push. Then left: and it's out. Two quick parts and one breath between them
+    return fade(at_(.95,(nrm(bp(f(701647,4.1,4.26),400,5000)*np.hanning(len(f(701647,4.1,4.26)))),0,-9),(thud(310,.05,90,2031,.3),.03,-9),(nrm(_thread(2,.17,.8)),.25,-8),(nrm(cut(660549,4.18,.09,1200,9000,.8,.0008,.06)),.41,0),(nrm(modes(((2310,1.,70),(3870,.6,80),(5210,.5,70)),.14)),.411,-3)),.0006,.15)
+def waits4(): return [fade(at_(.4,(_tooth4(a,.7),.02,0),(nrm(_thread(j+3,.05,.8)),.06,-9)),.001,.1) for j,a in enumerate((6.7,14.9,1.6))]
+def inhand(): return fade(at_(.7,(_tooth4(6.7,.8),.03,-3),(_tooth4(8.1,.95),.10,-9),(nrm(modes(((5030,.6,60),(8200,.3,80)),.10)),.032,-17),(nrm(bp(f(701647,10.2,10.46),260,3600)*np.hanning(len(f(701647,10.2,10.46)))),0,0)),.004,.2)
+def sits4(): return [fade(tail(at_(1.6,(nrm(bp(f(732163,a,a+.7),200,4200)*en([0,.1,.45,.7],[.2,1,.6,0])),.05,-3),(thud(92,.16,30,2040+j,.1),.04,-9),(nrm(cut(163164,.42,.45,130,3400,.95,.06,.2)),.0,-7)),kit,.20,.4),.004,.4) for j,a in enumerate((4.35,8.1))]
+def coats4(): return [fade(tail(at_(1.5,(nrm(cut(163164,a,.62,130,5200,k,.10,.24)),0,0),(nrm(bp(f(701647,b,b+.5),240,4600)*np.hanning(len(f(701647,b,b+.5)))),.30,-4)),kit,.12,.3),.02,.3) for a,k,b in((.30,.98,4.0),(.42,.90,10.0))]
+def lock4(): return fade(tail(at_(.6,(nrm(bp(f(701647,5.4,5.56),300,4000)*np.hanning(len(f(701647,5.4,5.56)))),0,-8),(nrm(cut(108844,onset(108844,2.2,2.6)-.004,.08,500,7000,.85,.002,.05)),.07,0)),kit,.22,.4),.002,.3)
+def drawers4():      # old wood on old wood, and it's heavier than a drawer in a hall has any business to be: gold, up to the top
+    gold=lambda a,n,g,at: (nrm(bp(f(613312,a,a+n),700,9000)*en([0,.05,n*.4,n],[.2,1,.45,0])),at,g)
+    return [fade(tail(at_(2.4,(nrm(bp(f(364106,.0,1.0),90,5000)),0,0),(thud(70,.14,26,2050,.05),.76,-6),gold(.55,.9,-4,.30),gold(2.0,.8,-9,.80)),kit,.24,.5),.01,.5),fade(tail(at_(2.2,gold(.75,.7,-8,.05),(nrm(bp(f(364106,2.8,4.12),90,4600)),0,0),(thud(64,.18,22,2051,.05),1.08,-3),gold(1.2,.6,-9,1.08)),kit,.24,.5),.01,.5)]
+def rolls4():      # one, over the edge: it lands, runs along the boards, leans over and lies down
+    t=T(1.05); spin=bp(f(329033,.45,1.5),500,9500)[:len(t)]*np.interp(t,[0,.1,.7,1.05],[.25,.5,.45,.15]); w=np.zeros(S(.42)); q=0.; d=.050; j=0
+    y=nrm(cut(329033,.225,.05,800,9500,1.1,.0008,.03))
+    while q<.36 and d>.006: i=S(q); m=min(len(y),len(w)-i); w[i:i+m]+=y[:m]*(.9**j); q+=d; d*=.86; j+=1
+    return fade(tail(at_(2.1,(nrm(cut(329033,.225,.12,700,10000,1.,.0008,.06)),0,-1),(nrm(spin),.10,-7),(nrm(w),1.02,-6)),kit,.22,.5),.0006,.4)
+def picks4(): return [fade(tail(at_(.6,(nrm(cut(705327,a,.09,1400,11000,k,.001,.05)),.05,-3),(nrm(bp(f(701647,4.1,4.24),600,5000)*np.hanning(len(f(701647,4.1,4.24)))),0,-10)),kit,.12,.3),.002,.2) for a,k in((2.05,.95),)]+[fade(tail(at_(.9,(nrm(cut(705327,2.05,.09,1400,11000,1.,.001,.05)),0,-3),(nrm(bp(f(613312,3.05,3.4),900,9000)*en([0,.03,.35],[.5,1,0])),.03,0)),kit,.16,.4),.001,.3)]
+def zaidy4(): return fade(tail(bp(at_(1.7,(nrm(bp(f(677152,3.0,4.0),160,3000)*en([0,.1,.6,1.],[.2,1,.6,0])),0,0),(nrm(cut(163164,.42,.45,110,2000,.85,.08,.2)),.45,-8)),None,1100,1),kit,.45,.6),.01,.5)      # through an open door: he's lying quite still, only the chair isn't
+# ═══ 4.9 · THE COUCH, ONE O'CLOCK, AND FOUR ═══
+def blanket4(): return fade(tail(at_(1.9,(nrm(bp(f(465683,2.0,2.9),260,6000)*en([0,.15,.6,.9],[.1,1,.6,0])),0,0),(nrm(cut(163164,.42,.6,260,5600,.9,.12,.3)),.40,0)),kit,.10,.3),.03,.5)
+def lamp4(): return fade(tail(at_(.6,(nrm(cut(817045,onset(817045,3.0,3.3)-.003,.16,160,9000,.95,.0008,.06)),0,0)),kit,.20,.4),.0008,.3)
+def floor4(): return fade(tail(at_(1.6,(nrm(cut(163164,.30,.7,110,3600,.9,.10,.3)),0,-2),(thud(66,.16,28,2060,.05),.42,-5),(nrm(cut(679755,1.0-.02,.45,70,2400,1.,.01,.25)),.62,-4)),kit,.12,.3),.03,.5)
+def _breath(i,a,b,k,lo,hi,L): x=bp(speed(f(i,a,b),k),lo,hi); x=np.r_[x,np.zeros(max(0,S(L)-len(x)))][:S(L)]; w=S(.12); x[:w]*=np.linspace(0,1,w); x[-w:]*=np.linspace(1,0,w); return x
+def breatha(): return unit(_breath(554074,.9,9.4,1.10,300,2600,7.7))      # asleep, or very good at it: slow and even
+def breathb(): return unit(_breath(554074,.9,9.4,1.27,360,2900,6.7))
+def ticks4():      # the clock again, four times, nearer than all night. Then one is awake
+    P=[(nrm(cut(331370,onset(331370,2.+j,2.95+j)-.003,.13,170,7000,.96,.001,.07)),j*1.,-6+2*j) for j in range(4)]; return fade(tail(at_(4.2,*P),kit,.24,.5),.001,.5)
+def window4(): return fade(tail(at_(1.5,(nrm(cut(565086,12.6,.7,140,4200,.92,.12,.25)),0,-3),(nrm(blow(565086,13.5,13.75,.3,80,2600,.9,.2)),.72,-8)),kit,.18,.4),.02,.4)
+def dawn(L=14.):      # wet, gray, nobody: what's left of the rain falls off things
+    x=unit(noise(L,[[60,-6],[150,0],[500,-10],[1800,-20],[6000,-34]],2070)*slow(L,2071,4,3.)); r=R(2072); c=np.zeros(S(L))
+    for q in range(15): y=nrm(cut(389693,onset(389693,DRIPS[q%6]-.08,DRIPS[q%6]+.16)-.004,.2,500,6000,r.uniform(.8,1.3),.002,.12))*r.uniform(.15,1); i=S(r.uniform(0,L-.4)); c[i:i+len(y)]+=y
+    return .35*x+1.7*bp(np.real(np.fft.ifft(np.fft.fft(c)*np.fft.fft(np.pad(yard[:len(c)],(0,max(0,len(c)-len(yard)))))))+c,300,None)
+def _squeak(j,k=1.):      # one wheel, once a turn. It wants oil. (Clean, it was somebody whistling; so it's an old rusty wheel, and the note only sits on top of it)
+    a,n=((2.36,.50),(6.42,.50),(7.52,.52))[j%3]; b,m=((1.12,.50),(2.38,.42),(3.12,.42))[j%3]; x=nrm(fade(speed(bp(f(559470,a,a+n),650,9000),k),.03,.12)); y=nrm(fade(speed(bp(f(577320,b,b+m),700,9000),k*.80),.03,.10)); return at_(.62,(x,0,0),(y,.03,-11))
+def squeaks():      # round the corner, coming nearer, getting slower; and then it stands still. It would be under the window
+    r=R(2080); P=[]; q=.15; d=.92; j=0; L=9.; W=[]
+    while q<8.0: near_=q/8.; y=bp(_squeak(j,1.02-.10*near_+r.uniform(-.01,.01)),None,2300+5200*near_,1); P.append((y,q,-17+15*near_)); W.append(q); q+=d; d*=1.115; j+=1
+    x=at_(L,*P); g=bp(f(559470,.2,2.2),260,6000)+.6*bp(f(397994,4.,6.),300,6000)[:len(bp(f(559470,.2,2.2),260,6000))]; g=np.tile(g,6)[:S(L)+10]; rol=np.interp(np.cumsum(np.interp(T(L),[0,L],[1.05,.6])),np.arange(len(g)),g)*np.interp(T(L),[0,7.2,8.0,8.25,L],[.10,1,.8,0,0]); x=x+.42*rol/np.abs(rol).max(); y=nrm(cut(353108,onset(353108,2.9,3.1)-.002,.05,600,5000,.4,.001,.03))*.12; i=S(8.22); x[i:i+len(y)]+=y; return fade(tail(x,yard,.14,.6),.02,.5)
+# ═══ 4.6 · THIRTY-EIGHT ═══
+def laces():      # left, right, a loop, round, through. A flat old lace on a good shoe: the first two are pulls, the third is only fingers, the fourth is quick, and the last one sits
+    o=[]
+    for a,n,k,g in((.38,.42,.95,0),(2.30,.40,1.02,0),(6.62,.36,.85,-5),(1.22,.36,1.25,-3),(14.30,.80,.95,1)): x=bp(f(734618,a,a+n),700,8000); o.append(fade(tail(at_(n+.35,(nrm(speed(x,k)*np.interp(np.arange(len(speed(x,k)))/SR*k/n,[0,.2,.7,1],[.3,1,.8,.1])),0,g)),bp(lob1,300),.05,.3),.006,.2))
+    o[4]=o[4]+0; i=S(.62); y=nrm(cut(734618,16.12,.10,240,6000,1.,.002,.06))*.7; o[4][i:i+len(y)]+=y; return o
+def letter4():      # it has been folded so often that it's more like cloth
+    y=bp(f(863467,1.2,2.6),650,4200); q=np.sqrt(np.convolve(y**2,np.ones(1200)/1200,'same'))+1e-5; y=y/q**.6*en([0,.2,.6,.9,1.4],[.2,1,.35,.8,.1]); return fade(tail(at_(1.7,(nrm(y),0,-8),(nrm(bp(f(701647,4.0,4.7),450,3800)*en([0,.2,.7],[.1,1,.1])),.05,0),(nrm(bp(f(701647,10.0,10.5),600,3600)*en([0,.2,.5],[.1,1,.1])),.80,-3)),bp(lob1,300),.05,.3),.03,.4)
+def cushion4(): return fade(tail(at_(1.1,(nrm(cut(163164,.42,.4,90,2400,.85,.05,.2)),0,-2),(nrm(noi(.5,180,1500,2090)*en([0,.12,.5],[.2,1,0])),.08,-6),(thud(74,.14,32,2091,.05),.05,-6)),bp(lob1,200),.07,.4),.01,.4)
+# ═══ 4.1, 4.2, 4.7 · THE CAR, UPTOWN ═══
+def keyhand():      # one key, no bunch: out of one hand and into another
+    return fade(at_(.7,(nrm(cut(36842,onset(36842,.05,.2)-.003,.09,900,9000,1.,.001,.05)),.02,0),(nrm(cut(36842,onset(36842,1.25,1.4)-.003,.10,900,9000,1.1,.001,.06)),.16,-6),(nrm(bp(f(701647,4.0,4.3),260,3600)*np.hanning(len(f(701647,4.0,4.3)))),.05,-5)),.003,.2)
+def windteeth(): return [fade(at_(.16,(nrm(cut(403518,onset(403518,a,a+.13)-.002,.055,300,9000,k,.0006,.03)),0,0)),.0006,.05) for a,k in((8.55,1.),(8.85,1.03),(9.15,.98),(9.45,1.01),(9.75,1.04))]
+def timershake():      # it has stopped, in all that cake; so she shakes it, twice
+    P=[]
+    for j,(at,g) in enumerate(((0,0),(.185,-4),(.40,-1),(.585,-5))): P+=[(nrm(cut(403518,.17+.13*(j%3),.09,350,8000,.9+.06*j,.001,.05)),at,g),(nrm(modes(((2650,1.,22),(4120,.5,28)),.3)),at+.01,g-19)]
+    return fade(at_(1.1,*P),.001,.2)
+def paneknock():      # two knuckles, from inside, and one is outside in the wet
+    P=[(nrm(at_(.3,(nrm(blow(494569,a,a+.12,.12,380,5200,1.15,.07)),0,-3),(nrm(modes(((410,1.,34),(960,.6,44),(1730,.35,55)),.2)),0,-2))),t,g) for a,t,g in((.26,0,-2),(.48,.17,0),(1.70,.34,-1))]; return fade(tail(bp(at_(1.1,*P),None,3800,1),yard,.20,.4),.0006,.4)
+def towel4(): return fade(at_(1.5,(nrm(bp(f(507904,5.4,6.2),160,5200)*en([0,.12,.5,.8],[.2,1,.4,0])),0,0),(nrm(cut(163164,.30,.55,200,4600,1.,.08,.2)),.42,-3),(nrm(cut(163164,.42,.45,200,4600,1.05,.08,.2)),.80,-6)),.02,.3)
 E4={'hall-air':(hallair,-47,1,32),'hall-town':(townhum,-41,1,40),'window-hum':(windowhum,-43,1,32),'hall-step':(steps,-42,0,40),'hall-step-far':(stepsfar,-45,0,40),'string':(thestring,-39,0,40),'string-letgo':(letgo4,-37,0,40),'string-find':(found4,-37,0,40),'string-tug':(tugs,-34,0,40),'string-jerk':(jerk4,-28,0,40),'string-hum':(stringhum,-34,1,40),
- 'little-door':(littledoor,-32,0,40),'window-on':(lampon4,-37,0,40),'window-off':(lampoff4,-39,0,40),'window-knock':(knock4,-35,0,40),'window-voice':(voices,-26,0,40),'hall-opens':(opens4,-33,0,56),'hall-all':(everyone,-22,0,72),'hall-bang':(bang,-19,0,64),'last-late':(lambda: last('late'),-24,0,48),'last-back':(lambda: last('back'),-25,0,48),'last-with':(lambda: last('with'),-24,0,48),'last-down':(lastdown,-33,0,40),'last-up':(lastup,-31,0,40),'closet':(closet,-40,1,40),'ding':(ding,-23,0,48),
- 'snip':(snips,-26,0,48),'clock-hands':(clocks,-28,0,48),'shutter-pull':(shutters,-26,0,48),'ticket':(ticketed,-25,0,48),'paper-on':(paperstarts,-28,0,40),'paper':(papers,-30,1,48),'paper-off':(paperstops,-28,0,40),'thick':(stiffs,-27,0,40),'eye':(pulls,-32,0,40),'rattle':(rattle,-20,0,56),'big-ding':(bigding,-19,0,72),'far-window':(farwindow,-40,0,40),'thick-jerk':(bigjerk,-23,0,48),
+ 'little-door':(littledoor,-32,0,40),'window-on':(lampon4,-37,0,40),'window-off':(lampoff4,-39,0,40),'window-knock':(knock4,-35,0,40),'window-voice':(voices,-26,0,40),'hall-opens':(opens4,-33,0,56),'hall-all':(everyone,-22,0,72),'hall-bang':(bang,-22.4,0,64),'last-late':(lambda: last('late'),-24,0,48),'last-back':(lambda: last('back'),-25,0,48),'last-with':(lambda: last('with'),-24,0,48),'last-down':(lastdown,-33,0,40),'last-up':(lastup,-31,0,40),'closet':(closet,-40,1,40),'ding':(ding,-23,0,48),
+ 'snip':(snips,-29,0,48),'clock-hands':(clocks,-28,0,48),'shutter-pull':(shutters,-26,0,48),'ticket':(ticketed,-25,0,48),'paper-on':(paperstarts,-28,0,40),'paper':(papers,-30,1,48),'paper-off':(paperstops,-28,0,40),'thick':(stiffs,-27,0,40),'eye':(pulls,-32,0,40),'rattle':(rattle,-20,0,56),'big-ding':(bigding,-19,0,72),'far-window':(farwindow,-40,0,40),'thick-jerk':(bigjerk,-23,0,48),
+ 'lace':(laces,-37,0,48),'letter':(letter4,-41,0,48),'cushion':(cushion4,-37,0,40),
+ 'key-hand':(keyhand,-34,0,48),'wind-tooth':(windteeth,-34,0,48),'timer-shake':(timershake,-32,0,48),'pane-knock':(paneknock,-32,0,40),'towel':(towel4,-34,0,48),
+ 'fridge':(fridge,-46,1,40),'fridge-off':(fridgeoff,-40,0,40),'fridge-on':(fridgeon,-43,0,40),'drip':(drips,-42,0,40),'screw-touch':(touches,-46,0,56),'screw-give':(gives,-40,0,64),'screw-slip':(slips4,-46,0,56),'screw-click':(clicks4,-35,0,64),'screw-wait':(waits4,-52,0,56),'earring-hand':(inhand,-40,0,56),
+ 'chair-sits':(sits4,-34,0,40),'coat-sleeve':(coats4,-34,0,40),'lock-hand':(lock4,-36,0,48),'gold-drawer':(drawers4,-28,0,48),'coin-rolls':(rolls4,-30,0,56),'coin-picked':(picks4,-34,0,56),'chair-next-door':(zaidy4,-38,0,40),
+ 'blanket':(blanket4,-36,0,40),'lamp-off':(lamp4,-32,0,48),'floor-sits':(floor4,-35,0,40),'breath-a':(breatha,-44,1,40),'breath-b':(breathb,-46,1,40),'four-ticks':(ticks4,-37,0,40),'window-up':(window4,-34,0,40),'gray-dawn':(dawn,-43,1,40),'cart-comes':(squeaks,-30,0,56),
  'lamps-out':(allout,-27,0,48),'lamps-on':(allon,-28,0,48),'lobby-air':(lobbyair,-40,1,40),'lobby-step':(wetsteps,-39,0,40),'glass-door':(glassdoor,-28,0,40)}
 def write2(d,k,x,kb):      # two channels: only what's all around her
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-ar','32000','-c:a','libmp3lame','-b:a',f'{kb}k',f'{d}/{k}.mp3'],input=x.astype(np.float32).tobytes(),check=True)

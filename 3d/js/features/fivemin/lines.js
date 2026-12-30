@@ -182,8 +182,12 @@ export const SAY = {
     backlight: ["lulu", "Oh, no. I passed it.", "mine"],
     wrongway: ["lulu", "No, wait. It's the other way.", "mine"],
     tree: ["lulu", "Okay. That's a tree.", "mine"],
+    fiveisaid: ["lulu", "Five minutes, I said."],
     // ═══ chapter 2 ═══
     // 2.1 the town goes out
+    wereup: ["mirel", "They were up. I saw them."],
+    wenttosleep: ["lulu", "They went to sleep."],
+    allofthem: ["mirel", "All of them?"],
     blackout: ["lulu", "Is it a blackout?"],
     noblackout: ["mirel", "No."],
     letthembe: ["mirel", "Let them be. They have to get up in the morning."],
