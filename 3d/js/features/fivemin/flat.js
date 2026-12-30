@@ -21,7 +21,7 @@ const S = store("fiveflat", { id: "", who: "", own: false, told: false });
 const GAME = "lulu3dSave", disk = k => { try { return read(localStorage.getItem(k)); } catch (e) { return null; } }, obj = o => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
 const late = (p, s, v) => Promise.race([Promise.resolve(p).catch(() => v), new Promise(r => setTimeout(() => r(v), s * 1000))]);
 const out = (id, more) => { const a = parse(id); return Object.assign({ id, label: a.label, said: spoken(a) }, more); };
-GIFT.wait = 2.5; GIFT.most = 6;          // (the super writes a receipt in the meantime, slowly)
+GIFT.wait = 2.5; GIFT.claim = 5; GIFT.most = 7;          // (the super writes a receipt in the meantime, slowly)
 let paid = 0; HOST.coins = () => Math.min(GIFT.price, balance()); HOST.spend = n => { paid = n; return true; };
 
 /** The player she is over there (whoever has never opened the regular game: the one she is here, and core/player.js takes that one over). → her id */

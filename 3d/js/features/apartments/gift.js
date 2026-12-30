@@ -21,7 +21,7 @@ import { topNow } from "../realestate/flats.js";
 
 /** given: when · id: the one she had last · renum: the label the super still has to say · told: said once */
 export const S = store("apartments", { given: 0, id: "", renum: "", told: {} });
-export const GIFT = { price: 1, wait: 4, most: 10, tries: 60, order: null, moves: 0 };          // (wait: seconds for one answer · most: for all of them, then the next one it is, unasked · order: a test's own list of ids to try first)
+export const GIFT = { price: 1, wait: 4, claim: 6, most: 16, tries: 60, order: null, moves: 0 };          // (wait: seconds for one answer · claim: for the one that counts: a relay asked twice within three seconds has it asked again · most: for all of them, then the next one it is, unasked · order: a test's own list of ids to try first)
 /** Whose purse it is (Story Mode's page has another one) · is she standing in apartment `id` right now (index.js)? */
 export const HOST = { coins: () => wallet.coins, spend: n => wallet.spend(n), inside: () => false };
 
@@ -39,7 +39,7 @@ async function pick(not = [], first = []) {
     for (const id of new Set(first.concat(order()))) {
         if (!parse(id) || not.includes(id) || registry.ownerOf(id) || (theirs && theirs.has(id))) continue;
         if (!SV.on || ++n > GIFT.tries || performance.now() > end) return { id, reg: false };
-        const c = await late(claim(id), GIFT.wait, { ok: true, server: false }); if (c.ok) return { id, reg: !!c.server }; if (c.why === "full" || c.why === "cap") return { id, reg: false };
+        const c = await late(claim(id), GIFT.claim, { ok: true, server: false }); if (c.ok) return { id, reg: !!c.server }; if (c.why === "full" || c.why === "cap") return { id, reg: false };
     } return null;
 }
 export const record = (id, more = {}) => { const a = parse(id); return Object.assign({ town: TOWN, address: a.address, street: HOUSE.street, number: HOUSE.number, kind: "apartment", label: "three-room apartment", rooms: 3, model: "apartment", lx: 9000 + a.floor, lz: a.unit, price: GIFT.price, paid: GIFT.price, gift: true, day: today(), via: "given" }, more); };
