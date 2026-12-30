@@ -228,7 +228,7 @@ const row2 = (from = 0) => N.coins.put(ROW2.slice(from).map(([x, z], i) => ({ x,
 /** Getz's truck, for the ears: how far away, on which side of the picture (−1…1), how fast. */
 function hears() { const t = N.truck; if (!t || !t.g.visible || t.off) return null; t.g.getWorldPosition(_v); const d = _v.distanceTo(ctx.camera.position), e = ctx.camera.matrixWorld.elements; return { truck: d, truckPan: cl(((_v.x - e[12]) * e[0] + (_v.z - e[14]) * e[2]) / Math.max(4, d), -1, 1), truckV: t.v }; }
 /** One coin; and when she has it, the others are there. */
-function first() { const s = N.spot, p = K.at({}), q = s && s.main ? [-228.4, 35.3] : [p.x - Math.cos(p.h) * 2.7 + Math.sin(p.h) * 3, p.z + Math.sin(p.h) * 2.7 + Math.cos(p.h) * 3]; N.first = true; N.coins.fall(q[0], q[1], -1, [0, 0], 0.55); cue("drive.coin", () => A.sfxCoin(0), 0, note(0)); if (!s || !s.main) after(7, () => once("by", () => by())); }
+function first() { const s = N.spot, p = K.at({}), q = s && s.main ? [-228.4, 35.3] : [p.x - Math.cos(p.h) * 2.7 + Math.sin(p.h) * 3, p.z + Math.sin(p.h) * 2.7 + Math.cos(p.h) * 3]; N.first = true; N.pling = q; N.coins.fall(q[0], q[1], -1, [0, 0], 0.55); cue("drive.coin", () => A.sfxCoin(0), 0, note(0)); if (!s || !s.main) after(7, () => once("by", () => by())); }
 function coins(dt, me) {
     for (const c of N.coins.tick(dt, me, N.walk ? 1.05 : 2.6)) { N.picked++; rumble(0, 0.2, 34); cue("drive.coin", () => tone(note(c.n)), Math.max(0, c.n), note(c.n)); if (c.n === -1 && N.spot && N.spot.main) { N.coins.put(ROW1.map(([x, z], i) => ({ x, z, n: i, wait: 0.1 + i * 0.07 })), 0.55); row2(); } }
 }
@@ -376,7 +376,7 @@ const enter = (id, f) => () => { if (!N) take(id); if (N.setup) N.setup(); N.sce
 export const ACT = {
     drspot: async () => { await need(); if (!N || N.scene) take(N ? "spot" : null); if (N.setup) N.setup(); N.scene = "spot"; }, drgold: enter("gold"), drsheets: enter("sheets"), drchase: enter("chase"),
     drgetz: enter("getz", () => { if (N.phase !== "film") halts(); }), drminutes: enter("minutes", () => { film(null); busOn(); if (N.getz) { pose(N.getz, "waveon", "stand"); after(5, () => N && N.getz && pose(N.getz, "stand")); } N.to = DR.sky.minutes; go("cake"); /* from the bench: she's on the Parkway already, and the timer has run on */ const f = facts(); if (f.past != null) { put(-244.8, f.past ? 66 : 101, Math.PI); N.clock_ = f.clock; if (f.past && N.bus) { N.bus.g.removeFromParent(); for (const q of N.bus.S) q.off = true; N.bus = null; } } }),
-    drout: () => out(), drpling: () => first(), drwalk: () => { if (N.phase === "in" && !N.walk) out(); },
+    drout: () => out(), drpling: () => first(), drturn: () => { const q = N.pling; N.L.look(K.V(q[0], 0.1, q[1], new THREE.Vector3())); after(1.4, () => N && N.L.look(null)); }, drwalk: () => { if (N.phase === "in" && !N.walk) out(); },
     drhi: () => { film("hi", 1.2); N.L.look(face(N.getz)); return goes(N.getz, [[-167.1, 222.5]], 2.4, Math.PI).then(() => { pose(N.getz, "stand"); N.getz.look(face(N.L)); }); },
     drtalk: () => { if (N.film !== "bite") film("talk"); return goes(N.getz, [[-168.6, 220.6], [-168.75, 217.3]], 2.8, Q90).then(() => { pose(N.getz, "stand"); N.getz.look(face(N.L)); N.L.look(face(N.getz)); }); },
     drbite: async () => {          // held up, bitten, held up again: a piece is missing, and it's brown
@@ -403,7 +403,7 @@ const open_ = dt => { if (N && N.opening != null && N.kit.door) { N.opening += d
 const W_ = ["thatschoc", "howdoyou", "itssoft", "sitincar"];
 export const BEATS = [
     { id: "spot", early: "straight", from: { place: "drspot", mirel: "car" }, enter: "drspot", steps: [["until", "drparked"], "itfits", 1.2] },          // 3.2
-    { id: "gold", early: "straight", from: { place: "drgold", mirel: "car" }, enter: "drgold", steps: [["do", "drwalk"], 1.3, ["do", "drpling"], 0.5, "noway", ["if", "withher", [["until", "drcoin", [[3, ["do", "drwalk"]]]], ["if", "drhas", W_]]], ["until", "drwall"]] },          // 3.3 as far as the wall
+    { id: "gold", early: "straight", from: { place: "drgold", mirel: "car" }, enter: "drgold", steps: [["do", "drwalk"], 1.3, ["do", "drpling"], 0.5, ["do", "drturn"], 1.45, ["if", "withher", [["until", "drcoin", [[3, ["do", "drwalk"]]]], ["if", "drhas", W_]]], ["until", "drwall"]] },          // 3.3 as far as the wall
     { id: "sheets", early: "soon", from: { place: "drsheets", mirel: "car" }, enter: "drsheets", steps: [["until", "drhit"], 0.5, "yourdoor"] },          // 3.3 from the wall on
     { id: "chase", early: "soon", from: { place: "drchase", mirel: "car" }, enter: "drchase", steps: [["until", "drcaught"]] },          // 3.4
     { id: "getz", early: "soon", from: { place: "drgetz", mirel: "car" }, enter: "drgetz", steps: [["until", "drfilm"], ["do", "drhi"], "thedoor", ["do", "drbite"], ["if", "withher", [], ["chocolate"]], ["do", "drface"], ["if", "withher", [], ["whatelse"]], "fourhundred", "ballroomonm", "fiveminutes", ["if", "withher", ["sayseven"]], ["do", "drtimer"], "taketimer", ["go", "drmusician"], ["do", "drload", 1], ["do", "drload", 2], ["go", "drcarry"], 1.6, ["if", "withher", ["giveithere"], ["coathere", "putontop"]], ["until", "drloaded"], ["do", "drface"], "parkwaydown", ["do", "drshut"]] },          // 3.5, till the timer runs
