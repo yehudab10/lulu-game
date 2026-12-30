@@ -151,7 +151,7 @@ void main(){float a=pow(h,2.2)*.30*smoothstep(0.,.8,e);a*=.75+.5*vn(vec2(vW.x*3.
 
     const S = {
         set, U, nt: NT, sweepL, inn, up, down, out, door, frame, phone, face, glow, lamp, night, shoes, car, wheel, blink, beams, spot, parked, drape, bed, cover, snd, t: 0, flash: 0, fl: 0, flT: 0, wind: 0.2, windZ: 0, calm: 0.35, next: 1e9, open: 0, lit: 0,
-        strike(k = 1, late = 1.1, hold = 0.3) { const x = 190 + Math.random() * 60, z = -40 + Math.random() * 90; U.uAt.value.set(x, 70, z); bolt.make(new THREE.Vector3(x, 160, z), new THREE.Vector3(x + Math.random() * 40, 0, z + 20), 0.7); S.fl = hold; S.flT = 0; S.pow = k; snd.thunder(0.35 * k, late); },
+        strike(k = 1, late = 1.1, hold = 0.3) { const x = 190 + Math.random() * 60, z = -40 + Math.random() * 90; U.uAt.value.set(x, 70, z); bolt.make(new THREE.Vector3(x, 160, z), new THREE.Vector3(x + Math.random() * 40, 0, z + 20)); S.fl = hold; S.flT = 0; S.pow = k; snd.thunder(0.35 * k, late); },
         /** The light of the sea, once over her ceiling: a = where it points (−1 … 1), k = how strong. */
         sweep(a, k) { const f = a * 1.02; U.uSd.value.set(Math.sin(f), 0.34, -Math.cos(f)).normalize(); U.uSk.value.set(1.0, 0.9, 0.7).multiplyScalar(k * 1.15); sweepL.position.set(wx + Math.sin(f) * 2.4, H.up + 1.9, -2.3); sweepL.intensity = 0.55 + k * 1.9; },
         /** She stands at (x, z): which lamps are real, what's drawn. */
@@ -159,7 +159,7 @@ void main(){float a=pow(h,2.2)*.30*smoothstep(0.,.8,e);a*=.75+.5*vn(vec2(vW.x*3.
         carAt(x, dir) { car.position.set(x, Y, H.kerb + 1.2); car.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; U.uCar.value.set(x, dir, H.kerb + 1.2, U.uCar.value.w); for (const o of out.children) if (o.isInstancedMesh && o.userData.xs) { o.userData.xs.forEach(([px, z], i) => { const hide = z < H.mid && (px - x) * dir > -6.4 && (px - x) * dir < 19, m = _m; o.getMatrixAt(i, m); const e = m.elements; if (o.userData.y0 == null) o.userData.y0 = e[13]; e[13] = o.userData.y0 - (hide ? 50 : 0); o.setMatrixAt(i, m); }); o.instanceMatrix.needsUpdate = true; } },
         lights(on) { beams.visible = on; const c = car.position, d = car.rotation.y > 0 ? 1 : -1; spot.position.set(c.x + d * 2, 0.75, c.z); spot.target.position.set(c.x + d * 22, 0.9, c.z + 0.6); spot.intensity = on ? 55 : 0; U.uHead.value = on ? 1 : 0; },
         update(dt) {
-            S.t += dt; U.uT.value = S.t; U.uCam.value.copy(cam.position); if ((S.next -= dt) < 0) { S.next = 8 + Math.random() * 7; S.strike(0.6 + Math.random() * 0.4, 0.8 + Math.random() * 1.6); } U.uFlash.value = flick(S, dt) * (S.pow || 1); if (bolt.mesh) bolt.mesh.visible = S.flash > 0.45 && out.visible;
+            S.t += dt; U.uT.value = S.t; U.uCam.value.copy(cam.position); if ((S.next -= dt) < 0) { S.next = 8 + Math.random() * 7; S.strike(0.6 + Math.random() * 0.4, 0.8 + Math.random() * 1.6); } U.uFlash.value = flick(S, dt) * (S.pow || 1); bolt.show(S); if (bolt.mesh && !out.visible) bolt.mesh.visible = false;
             const w = U.uWind.value, fl = U.uFall.value; w.set(-2 - S.wind * 9, -24, -1.5); fl.addScaledVector(w, dt); fl.set(fl.x % 40, fl.y % 40, fl.z % 40); set.sun.intensity = out.visible && !S.inside ? S.flash * 3.4 : 0; set.hemi.intensity = (S.inside ? 0.46 : 0.55) + S.flash * (S.inside ? 0.5 : 1.7);
             U.uLk.value.set(0.42, 0.25, 0.10).multiplyScalar(0.55).add(_v.set(0.5, 0.62, 1.0).multiplyScalar(S.flash * 1.6)); door.rotation.y = S.open * 1.62; rain.visible = out.visible; sky.position.copy(cam.position); S.snd.update(S);
         },

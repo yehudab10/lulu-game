@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
 import { ctx } from "../../core/ctx.js";
+import { save3d } from "../../core/save.js";
 import { cloneWithColors, models } from "../../models.js";
 import { SKINS } from "../../car.js";
 import * as X from "./sound.js";
@@ -43,18 +44,34 @@ ${light}
 void main(){float b=min(lightAt(vW),.6);gl_FragColor=vec4((vec3(.10,.13,.19)+uFlash*vec3(.3,.36,.5)+b*vec3(1.1,1.05,.9))*a,1.);${END}}` })));
     rain.frustumCulled = false; rain.renderOrder = 4; return rain;
 }
+/** THE LIGHTNING ITSELF: a crooked thread with branches, as wide on the screen near as far off, a white core in a blue glow. There at once, gone in a tenth of a second, and what stays is its afterglow. */
 export function boltOf(set) {
-    const boltM = set.own(new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5.6, 7), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide })); let bolt = null;
-    return { get mesh() { return bolt; }, dispose() { if (bolt) bolt.geometry.dispose(); }, make(a, b, w) {
-        if (bolt) { set.scene.remove(bolt); bolt.geometry.dispose(); } const pt = [], id = [], L = a.distanceTo(b), rr = () => Math.random() - 0.5;
-        const strand = (A, B, wd, n, amp) => { const ps = [A.clone()]; for (let i = 1; i < n; i++) ps.push(A.clone().lerp(B, i / n).add(V3(rr() * amp, rr() * amp * 0.3, rr() * amp))); ps.push(B.clone()); const side = B.clone().sub(A).cross(set.camera.position.clone().sub(A)).normalize(); ps.forEach((p, i) => { const w2 = wd * (1 - i / ps.length * 0.6), k = pt.length / 3; pt.push(...p.clone().addScaledVector(side, w2).toArray(), ...p.clone().addScaledVector(side, -w2).toArray()); if (i) id.push(k - 2, k - 1, k, k, k - 1, k + 1); }); return ps; };
-        const m = strand(a, b, w, 16, L * 0.1); for (const i of [4, 7, 10]) strand(m[i], m[i].clone().add(V3(rr() * L * 0.5, -L * (0.15 + Math.random() * 0.2), rr() * L * 0.2)), w * 0.45, 7, L * 0.06);
-        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pt, 3)); g.setIndex(id); bolt = new THREE.Mesh(g, boltM); bolt.frustumCulled = false; set.scene.add(bolt);
-    } };
+    const M = set.own(new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, uniforms: { k: { value: 0 }, g: { value: 0 } }, vertexShader: "attribute vec2 e;varying vec2 q;void main(){q=e;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}", fragmentShader: `varying vec2 q;uniform float k,g;void main(){float d=q.x*q.x;vec3 c=vec3(1.,1.05,1.2)*(5.*exp(-d*30.)*k)+vec3(.30,.42,1.)*(exp(-d*5.)-.0067)*(k*.55+g*.42);gl_FragColor=vec4(c*q.y,1.);${END}}` })); let bolt = null;
+    const rr = () => Math.random() - 0.5, any = () => V3(rr(), rr() * 0.5, rr()).normalize();
+    return { get mesh() { return bolt; }, dispose() { if (bolt) bolt.geometry.dispose(); },
+        /** How much of it one sees, out of flick(): the thread and the afterglow. */
+        show(S) { const f = S.flT, on = S.f0 ? 1 : 0; M.uniforms.k.value = on * (f < 0.1 ? 1 : Math.exp(-(f - 0.1) / 0.05)) * (soft() ? 0.4 : 1); M.uniforms.g.value = on * Math.exp(-f / 0.3); if (bolt) bolt.visible = !!on && f < 1.4; },
+        /** a, b: from where to where; into: b is near the lens (then the thread gets finer kinks the closer it comes). */
+        make(a, b, into) {
+            if (bolt) { set.scene.remove(bolt); bolt.geometry.dispose(); } const pt = [], e = [], id = [], eye = set.camera.position, _s = V3(0, 0, 0), _t = V3(0, 0, 0);
+            const strand = (A, B, n, fat, ratio, kids) => {
+                const ps = []; let wander = any(), next = any(); for (let i = 0; i <= n; i++) { const u = ratio > 1 ? 1 - (Math.pow(ratio, n - i) - 1) / (Math.pow(ratio, n) - 1) : i / n; ps.push(A.clone().lerp(B, u)); }
+                const way = A.distanceTo(B); for (let i = 1; i < n; i++) { if (i % 5 === 0) { wander = next; next = any(); } const p = ps[i], step = p.distanceTo(ps[i + 1]), free = Math.min(p.distanceTo(B), way * 0.4), h = (i % 5) / 5; p.addScaledVector(wander, free * 0.13 * (1 - h)).addScaledVector(next, free * 0.13 * h).addScaledVector(any(), step * 0.42); }
+                ps.forEach((p, i) => { const q = ps[Math.min(n, i + 1)], o = ps[Math.max(0, i - 1)], side = _s.copy(q).sub(o).cross(_t.copy(eye).sub(p)).normalize(), w = p.distanceTo(eye) * 0.011 * fat, l = kids ? 1 : 1 - i / n * 0.85, k = pt.length / 3; pt.push(p.x + side.x * w, p.y + side.y * w, p.z + side.z * w, p.x - side.x * w, p.y - side.y * w, p.z - side.z * w); e.push(1, l * Math.min(1, fat), -1, l * Math.min(1, fat)); if (i) id.push(k - 2, k - 1, k, k, k - 1, k + 1); });
+                if (kids) for (let j = 0; j < kids; j++) { const i = Math.min(n - 2, Math.floor(n * (0.16 + 0.72 * (j + Math.random() * 0.6) / kids))), p = ps[i], d = _t.copy(B).sub(A).normalize().clone(), len = p.distanceTo(eye) * (0.16 + Math.random() * 0.2); d.addScaledVector(any(), 0.95).normalize(); const end = p.clone().addScaledVector(d, len); strand(p, end, 9, 0.62, 1, 0); if (j % 2) { const m = p.clone().lerp(end, 0.45); strand(m, m.clone().addScaledVector(d.addScaledVector(any(), 0.9).normalize(), len * 0.45), 5, 0.4, 1, 0); } }
+            };
+            strand(a, b, into ? 34 : 24, into ? 1.9 : 1.1, into ? 1.13 : 1, 6);
+            const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pt, 3)); g.setAttribute("e", new THREE.Float32BufferAttribute(e, 2)); g.setIndex(id); bolt = new THREE.Mesh(g, M); bolt.frustumCulled = false; bolt.renderOrder = 2; set.scene.add(bolt);
+        } };
 }
 export const cone = (len, r0, r1, op, col) => { const g = new THREE.CylinderGeometry(r1, r0, len, 22, 1, true); g.translate(0, len / 2, 0); g.rotateX(Math.PI / 2); return new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { k: { value: op }, c: { value: new THREE.Color(col) }, l: { value: len } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: "varying float z;varying float e;uniform float l;void main(){z=position.z/l;vec4 m=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);e=abs(dot(n,normalize(-m.xyz)));gl_Position=projectionMatrix*m;}", fragmentShader: `varying float z;varying float e;uniform float k;uniform vec3 c;void main(){float a=k*pow(max(0.,1.-z),2.4)*smoothstep(0.,.75,e);gl_FragColor=vec4(c*a,1.);${END}}` })); };
-/** How bright the lightning is now: it flickers, stays for S.fl seconds, dies down. */
-export function flick(S, dt) { if (S.fl > 0) { S.flT += dt; S.fl -= dt; const f = S.flT; S.flash = f < 0.07 ? 1 : f < 0.12 ? 0.25 : f < 0.24 ? 1.1 : 0.75 + 0.2 * Math.sin(f * 33); } else S.flash = Math.max(0, S.flash - dt * 1.9 * (0.3 + S.flash)); return S.flash; }
+/** ⚙️ "calm", or the phone's own wish for less movement: the sky brightens instead of flashing. */
+export const soft = () => { try { return !!(save3d.settings && save3d.settings.calm) || matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+/** How bright the lightning makes the world: ONE flash each time (no flicker: that's bad for some eyes), half of it stays for S.fl seconds, then it dies down. */
+export function flick(S, dt) {
+    if (S.fl > 0) { S.f0 = S.fl; S.fl = 0; S.flT = 0; } if (!S.f0) return S.flash = 0; const f = S.flT += dt, s = soft();
+    S.flash = Math.min(1, f / (s ? 0.3 : 0.04)) * (0.5 + 0.55 * Math.exp(-f / 0.13)) * (f < S.f0 ? 1 : Math.exp(-(f - S.f0) / 0.3)) * (s ? 0.35 : 1); if (f > S.f0 + 2) { S.f0 = 0; S.flash = 0; } return S.flash;
+}
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function makeStorm() {
@@ -192,10 +209,10 @@ void main(){vec3 c;float a=1.;if(kd<.5){c=vec3(.012,.018,.032)+uFlash*vec3(.04,.
     const S = {
         set, U, WIN, top, room, car, heads, mirel, beam, spot, lantern, wave, wind: 0, windZ: 0, fl: 0, flT: 0, flash: 0, t: 0, calm: 1, next: 6, dip: 0, dark: 0, her: DIM.her, sound: X.storm("yard"),
         /** Lightning from (x, z)'s side; it stays light for `hold` seconds; `to`: into something. */
-        strike(x = 90 + Math.random() * 160, z = -170 - Math.random() * 90, hold = 0.35, to = null) { U.uAt.value.set(x, 90, z); bolt.make(V3(x, 190, z), to || V3(x + (Math.random() - 0.5) * 60, 0, z), to ? 0.16 : 0.8); S.fl = hold; S.flT = 0; S.into = !!to; S.next = 5 + Math.random() * 6; set.sun.position.set(x * 0.25, 46, z * 0.25); S.sound.thunder(to ? 1 : 0.35 + Math.random() * 0.4, 0, to ? 0 : Math.hypot(x, z)); },
+        strike(x = 90 + Math.random() * 160, z = -170 - Math.random() * 90, hold = 0.35, to = null) { U.uAt.value.set(x, 90, z); if (to) bolt.make(V3(lerp(to.x, x, 0.42), to.y + 105, lerp(to.z, z, 0.42)), to, true); else bolt.make(V3(x, 190, z), V3(x + (Math.random() - 0.5) * 60, 0, z)); S.fl = hold; S.flT = 0; S.into = !!to; S.next = (to ? 16 : 5) + Math.random() * 6; set.sun.position.set(x * 0.25, 46, z * 0.25); S.sound.thunder(to ? 1 : 0.35 + Math.random() * 0.4, 0, to ? 0 : Math.hypot(x, z)); },
         update(dt) {
             S.t += dt; U.uT.value = S.t; U.uCam.value.copy(set.camera.position); if ((S.next -= dt) < 0) S.strike();
-            U.uFlash.value = flick(S, dt); if (bolt.mesh) bolt.mesh.visible = S.flash > 0.45;
+            U.uFlash.value = flick(S, dt) * (S.into ? 0.6 : 1); bolt.show(S);
             set.sun.intensity = (0.42 + S.flash * (S.into ? 1.6 : 6)) * (1 - S.dark * 0.8); set.hemi.intensity = (0.5 + S.flash * 1.6) * (1 - S.dark * 0.7); const w = U.uWind.value, fl = U.uFall.value; w.set(-3 - S.wind * 15, -25, 2 - S.windZ * 15); fl.addScaledVector(w, dt); fl.set(fl.x % 40, fl.y % 40, fl.z % 40);
             steam.forEach(s => { const k = (S.t * 0.3 + s.userData.k) % 1; s.position.set(0.1 + Math.sin(k * 6 + s.userData.k * 9) * 0.05, 1.14 + k * 0.5, 0.85); s.material.opacity = 0.32 * Math.sin(k * Math.PI); s.scale.setScalar(0.6 + k * 1.6); }); roomL.intensity = 13 + Math.sin(S.t * 9) * 0.4;
             S.sound.update(S);
