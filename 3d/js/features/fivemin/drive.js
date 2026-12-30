@@ -184,7 +184,7 @@ function controls(ctl, dt) {
     const c = ctx.car, p = K.at({}); if (!N) return true; ctl.boost = false; if (N.rail_) { const R = N.rail_, left = R.len - N.rs, push = Math.max(ctl.throttle, ctl.brake), V = N.rv ? N.rv(push) : 4; N.rspd = lerp(N.rspd ?? c.speed, Math.min(V, 0.5 + left * 1.5), tau(dt, 4)); N.rs = carOn(R, N.rs, N.rspd, ctl, dt); return true; }
     if (N.hold || !["look", "after", "cake"].includes(N.phase)) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); { const k = N.dim ? Math.exp(-dt * 6) : 0; c.vx *= k; c.vz *= k; } return true; }
     N.steerTo = ctl.steer; const mine = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (mine) { N.idle = 0; N.self = false; N.hand = null; } else if ((N.idle += dt) > (N.phase === "cake" ? 3.5 : DR.idle) && N.phase !== "after") N.self = true;
-    const top = N.phase === "look" ? DR.top.look : N.phase === "after" ? DR.top.after : DR.top.cake; if (N.self) { drives(ctl, p, dt); return true; } keeps(ctl, p, dt); if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1.5) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
+    const top = N.phase === "look" ? DR.top.look : N.phase === "after" ? DR.top.after : DR.top.cake; if (N.self) { drives(ctl, p, dt); behind(ctl, p); return true; } keeps(ctl, p, dt); behind(ctl, p); if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1.5) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
 }
 /** The gas is hers, and the wheel is at rest: the car keeps to the street and takes the corners (as in chapter 2). While one looks for a spot that's round the block; after it, behind the truck; with the cake, down the Parkway. The moment she steers, she steers, and it begins again from where she is. */
 const LINES = { look: [() => LOOP, "Avenue L", -214], after: [() => AFTER, "E 8th St", 200], cake: [() => AWAY, "Avenue M", 112] }, AFTER = [[-226, 46.75], [-180, 46.75], [-171.5, 48], [-167.6, 53], [-166.75, 62], [-166.75, 217]];
@@ -200,6 +200,8 @@ function keeps(ctl, p, dt) {
     // (somebody pulls out just ahead: she waits for that, as one does)
     if (N.phase === "look" && s && !s.in && s.o) { const f = (s.x - p.x) * Math.sin(s.h) + (s.z - p.z) * Math.cos(s.h); if (f > 0 && f < 40 && Math.cos(p.h - s.h) > 0.6) slower(ctl, 2.2 + Math.sqrt(4.4 * Math.max(0, f - 9))); }
 }
+/** The bus takes its time over the turn: whoever is behind it, with or without a foot on the gas, stays behind it. */
+function behind(ctl, p) { const b = N.phase === "cake" && N.bus; if (!b || !b.away) return; const g = b.g.position, d = p.z - g.z; if (d > 0 && d < 50 && Math.cos(p.h) < -0.5 && Math.abs(p.x - g.x) < (b.s < 16 ? 7 : 2.7)) { slower(ctl, b.v + (d > 12 ? Math.sqrt(4 * (d - 12)) : (d - 12) * 0.8)); if (b.v < 0.5 && d < 12.5) ctl.throttle = 0; } }
 function slower(ctl, v) { const k = ctx.car.vF - v; if (k > -0.4) ctl.throttle *= cl((0.4 - k) / 0.8); if (k > 0.4) ctl.brake = Math.max(ctl.brake, cl(k * 0.25, 0, 0.6)); }
 /** Nobody's hands: she drives round the block, and later the cake to where it belongs, gently. */
 function drives(ctl, p, dt) {
