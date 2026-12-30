@@ -98,7 +98,7 @@ const SHOTS = {
     her: { t: [[-37.9, 1.62, 154.6], [-36.42, 1.14, 151.9], 44], w: [[-34.7, 1.50, 149.8], [-36.0, 1.02, 151.8], 38] },          // (sideways from the street, over the empty seat: behind her Lulu, and City Hall; upright her face, and the timer)
     wind: { t: [[-37.6, 2.05, 149.2], [-36.08, 1.17, 152.0], 48], w: [[-36.95, 1.92, 150.00], [-36.22, 1.24, 151.74], 38] },          // (over the empty seat, onto the dial: it faces her)
     rear: { t: [[-41.9, 1.80, 151.70], [-37.6, 1.20, 152.32], 45], w: [[-39.9, 1.64, 151.65], [-37.5, 1.10, 152.15], 40] },          // (over the trunk: there's her face)
-    hand: { t: [[-41.15, 1.70, 151.55], [-37.50, 1.15, 152.22], 47], w: [[-40.10, 1.56, 151.55], [-37.45, 1.16, 152.28], 35] },          // (both of them whole: what goes from one hand to the other is between them)
+    hand: { t: [[-41.15, 1.70, 151.55], [-37.50, 1.15, 152.29], 48], w: [[-40.10, 1.56, 151.55], [-37.45, 1.16, 152.28], 35] },          // (both of them whole: what goes from one hand to the other is between them)
 };
 /** Through the windshield, from in front of the hood: the two of them. It rides along. */
 function hood(dt, cam) { const c = ctx.car, f = [Math.sin(c.h), Math.cos(c.h)], s = [Math.cos(c.h), -Math.sin(c.h)], t = tall(), F = t ? 3.0 : 2.7, X = t ? 0.05 : 0.35; cam.position.set(c.pos.x + f[0] * F + s[0] * X, t ? 1.95 : 1.75, c.pos.z + f[1] * F + s[1] * X); cam.lookAt(c.pos.x - f[0] * 0.25, t ? 1.16 : 1.27, c.pos.z - f[1] * 0.25); const v = t ? 46 : 33; if (cam.fov !== v) { cam.fov = v; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); }
