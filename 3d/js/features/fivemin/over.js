@@ -33,7 +33,7 @@ export const SHOT = {
     lamps6: { t: [[2.5, 1.66, -200.3], [-0.42, 0.98, -197.1], 52], w: [[3.1, 1.45, -199.9], [-0.15, 1.05, -197.1], 34] },
     aloft: { t: [[3.6, 0.95, -193.6], [-1.4, 13.0, -207], 62], w: [[3.8, 0.95, -192.0], [-2.3, 11.0, -207], 52] },
     hooks: { t: [[2.35, 1.60, -196.1], [0.05, 0.82, -198.9], 46], w: [[2.7, 1.45, -196.0], [-0.1, 0.92, -198.9], 33] },
-    pair: { rel: "car", t: [[0.10, 1.50, -5.1], [0.0, 0.86, 0], 36], w: [[0.12, 1.30, -4.4], [0.0, 1.0, 0], 25] },
+    pair: { rel: "car", t: [[0.10, 1.50, -5.1], [0.0, 0.86, 0], 36], w: [[0.12, 1.20, -5.4], [0.0, 0.86, 0], 25] },
     drop: { rel: "car", t: [[0.55, 2.85, 5.8], [0.0, 0.50, -5.5], 50], w: [[0.9, 2.2, 5.6], [0.0, 0.80, -6], 38] },
     near6: { rel: "car", t: [[-0.7, 2.7, 6.2], [1.5, 0.95, -9], 52], w: [[-0.9, 2.1, 5.8], [1.5, 1.1, -9], 38] },
     crawl: { t: [[1.0, 27.6, -206.2], [-0.4, 0, -112], 13], w: [[1.0, 27.6, -206.2], [-0.4, 0, -112], 8] },
@@ -118,7 +118,7 @@ export async function across(N, from) {
         P.uRoad = 0; K.cut("strip"); N.log.push("light"); const G = N.mirror = glass(N); W.malka.turn = PI; void K.wait(5).then(() => { if (N.phase === "over") W.malka.f.obj.visible = false; });
         const way = rolls(N, -1, DRIVE.stop[1], DRIVE.stop[0], DRIVE.out, { y0: DRIVE.dry, next: 4.6 }); await K.when(() => P.me.z < -72);
         // in the mirror: a lamp, a door, somebody
-        for (const k of ["judge", "feldstein"]) W[k].f.obj.visible = false; const Z = W.zaidy; Z.sits = false; Z.f.pose("stand", 0); Z.look = null; K.inBus(Z, 0.80, 0); P.busLamp.userData.k = 0; N.sash = false; N.noLulu = true; G.obj.visible = true; K.cut("glance"); await K.wait(0.7); P.busLamp.userData.k = 16; N.M.play("lamp-off", { vol: 0.10 }); await K.wait(3.0); N.log.push("seen"); N.noLulu = false; N.mirror = null; G.obj.visible = false; P.busLamp.userData.k = 2; K.cut("strip");
+        for (const k of ["judge", "feldstein"]) W[k].f.obj.visible = false; const Z = W.zaidy; Z.sits = false; Z.f.pose("stand", 0); Z.look = null; K.inBus(Z, 0.80, 0); P.busLamp.position.z = -1.2; P.busLamp.userData.k = 0; N.sash = false; N.noLulu = true; G.obj.visible = true; K.cut("glance"); await K.wait(0.7); P.busLamp.userData.k = 16; N.M.play("lamp-off", { vol: 0.10 }); await K.wait(3.0); N.log.push("seen"); N.noLulu = false; N.mirror = null; G.obj.visible = false; P.busLamp.userData.k = 2; K.cut("strip");
         await K.when(() => P.me.z < -168); mirelOut(N); K.cut("arrive"); await way; await K.wait(0.5);
     } else { P.at(...DRIVE.stop, 0); D.lx = 0; N.cy = -DRIVE.deep; mirelOut(N); }
     D.on = false; D.v = 0; N.phase = "tower"; const eyes = K.headOf({ f: P.L }), back = P.fromCar(0.35, 0.95, 1.1, new V());
@@ -137,7 +137,7 @@ export async function across(N, from) {
         P.at(P.me.x, -128, PI); D.top = 8; D.wave = null; P.wave(1, 1, 0); K.cut("crawl"); await K.wait(4.6); D.top = DRIVE.home;
     }
     // the bus, all lit up; and out of one window two arms
-    D.lx = 0; P.level(0.09); P.busLamp.userData.k = 7; N.sash = true; row(N); { const b = W.bubbe; K.inBus(b, 0.80, 1.35); b.h = PI / 2 + ROPE.bus[2]; b.sits = false; b.y = 0.40; b.carry = () => waving(N, b); b.f.pose("arms", 0); b.look = eyes; b.f.feel("moved"); }
+    D.lx = 0; P.level(0.09); P.busLamp.userData.k = 6; N.sash = true; row(N); P.busLamp.position.z = 0.35; { const b = W.bubbe; K.inBus(b, 0.78, 1.35); b.h = PI / 2 + ROPE.bus[2]; b.sits = false; b.y = 0.40; b.carry = () => waving(N, b); b.f.pose("arms", 0); b.look = eyes; b.f.feel("moved"); }
     P.at(0, -36, PI); D.v = DRIVE.home; K.cut("near6"); const way = rolls(N, 1, DRIVE.bus[1], DRIVE.bus[0], DRIVE.home + 0.6, { lamp: true, next: 1.2 }); await K.when(() => P.me.z > -15.5 || D.done); N.log.push("arms"); K.cut("arms6"); await K.wait(0.25); await K.says("somebodywent", W.bubbe); await K.wait(0.5); if (!D.done) K.cut("pair"); await way; D.on = false; await K.wait(0.6);
     M.look = K.headOf(W.bubbe); K.cut("dry6"); await K.wait(1.1); await K.says("everybodydry", M); await K.wait(1.6);
     // nobody answers. The lamp goes out again; one sees only their feet
@@ -158,4 +158,4 @@ function drips(N, p) { const g = new THREE.SphereGeometry(0.007, 8, 6), m = new 
 /** The box goes from his hands into hers, and down on her lap. */
 function hands(N, L, M) { const t0 = N.t, box = L.box, a = new V(), b = new V(); L.carry = () => { const t = N.t - t0, k = ease((t - 0.8) / 1.5), d = ease((t - 2.4) / 0.9); N.given = t > 3.4 ? 2 : k; N.P.fromBus(1.24, 0, (N.P.DOOR.z[0] + N.P.DOOR.z[1]) / 2 + 1.30, a); a.y = 1.20; const s = Math.sin(M.h), c = Math.cos(M.h), at = (x, y, z) => b.set(M.x + c * x + s * z, y, M.z - s * x + c * z); at(-0.40, 1.10, 0.12); const hi = a.clone().lerp(b, k); at(0, M.y - N.P.deep + 0.62, 0.34); box.position.lerpVectors(hi, b, d); box.rotation.y = lerp(L.h, M.h, k); box.visible = true; const e = 1 - ease((t - 2.2) / 0.5), g = ease((t - 0.3) / 0.8), q = box.position; if (e > 0.01) L.f.hand2 = { x: q.x - 0.02, y: q.y + 0.03, z: q.z - 0.15, w: e, left: false, g: 0.2 }; else L.f.hand2 = null; if (e > 0.01) L.f.hand = { x: q.x - 0.02, y: q.y + 0.03, z: q.z + 0.15, w: e, left: true, g: 0.2 }; else L.f.hand = null; M.f.hand = { x: q.x + c * 0.15, y: q.y + 0.03, z: q.z - s * 0.15, w: g, left: true, g: 0.2 }; M.f.hand2 = { x: q.x - c * 0.15, y: q.y + 0.03, z: q.z + s * 0.15, w: g, left: false, g: 0.2 }; }; }
 /** Her two arms, out of the window. */
-export function waving(N, p) { const s = Math.sin(p.h), c = Math.cos(p.h), y = p.y - N.P.deep, w = Math.sin(N.t * 7.5) * 0.09; p.f.hand = { x: p.x + s * 0.52 + c * 0.25, y: y + 1.02 + w, z: p.z + c * 0.52 - s * 0.25, w: 1, left: true, g: 0.05 }; p.f.hand2 = { x: p.x + s * 0.52 - c * 0.25, y: y + 1.02 - w, z: p.z + c * 0.52 + s * 0.25, w: 1, left: false, g: 0.05 }; }
+export function waving(N, p) { const s = Math.sin(p.h), c = Math.cos(p.h), y = p.y - N.P.deep, w = Math.sin(N.t * 7.5) * 0.09; p.f.hand = { x: p.x + s * 0.68 + c * 0.25, y: y + 1.13 + w, z: p.z + c * 0.68 - s * 0.25, w: 1, left: true, g: 0.05 }; p.f.hand2 = { x: p.x + s * 0.68 - c * 0.25, y: y + 1.13 - w, z: p.z + c * 0.68 + s * 0.25, w: 1, left: false, g: 0.05 }; }
