@@ -127,7 +127,7 @@
   "haveit": {
    "try": [
     "I have it. I have it.",
-    "I have it! I have it."
+    "I have it, I have it."
    ]
   },
   "hello": {
@@ -175,6 +175,111 @@
   },
   "frweather": {
    "pick": "~1"
+  },
+  "always": {
+   "try": [
+    "I never saw it go on. I'm always in there.",
+    "I never... saw it go on. I'm always in there."
+   ]
+  },
+  "itslululu": {
+   "try": [
+    "Tahnta Fraidy? It's Lulu!",
+    "Tanta Fraidy? It's Lulu!"
+   ]
+  },
+  "canhear": {
+   "try": [
+    "I can hear you, Tahnta Fraidy.",
+    "I can hear you, Tanta Fraidy."
+   ]
+  },
+  "datedate": {
+   "try": [
+    "Like a date date?",
+    "Like a DATE date?",
+    "Like, a date-date?"
+   ]
+  },
+  "catchagain": {
+   "try": [
+    "Lululeh! Catch! Slower, it's\u2014",
+    "LULULEH! CATCH! Slower, it's\u2014"
+   ]
+  },
+  "thismirel": {
+   "try": [
+    "Bubby, this is Mearil, she\u2014",
+    "Buhbee, this is Mearil, she\u2014"
+   ]
+  },
+  "bubbeshouse": {
+   "try": [
+    "That's my Bubby's house.",
+    "That's my Buhbee's house."
+   ]
+  },
+  "helloettie": {
+   "try": [
+    "Hello, Etty.",
+    "Hello. Etty."
+   ]
+  },
+  "noblackout": {
+   "try": [
+    "No.",
+    "No..."
+   ]
+  },
+  "knowno": {
+   "try": [
+    "No.",
+    "No..."
+   ]
+  },
+  "iknowit": {
+   "try": [
+    "I know.",
+    "I know..."
+   ]
+  },
+  "makealeft": {
+   "try": [
+    "Make a left."
+   ]
+  },
+  "couldve": {
+   "try": [
+    "Eema. You could've gone to bed.",
+    "Eema, you could've gone to bed."
+   ]
+  },
+  "didthey": {
+   "try": [
+    "Did they all just...?",
+    "Did they all just?"
+   ]
+  },
+  "whatisthat": {
+   "try": [
+    "What is that?!",
+    "What is THAT?"
+   ]
+  },
+  "neverspot": {
+   "said": "I never get a spot here. Never! Not once!"
+  },
+  "dontknow": {
+   "try": [
+    "I don't know this woman.",
+    "I don't know this woman!"
+   ]
+  },
+  "myearrings": {
+   "try": [
+    "She's wearing my earrings.",
+    "She's wearing my earrings..."
+   ]
   }
  }
 }

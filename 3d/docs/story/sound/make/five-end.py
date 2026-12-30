@@ -53,4 +53,4 @@ if __name__=='__main__':
     else: J=[(*a.split('=',1),'') for a in sys.argv[1:]]
     for f,t,p in J:
         if not os.path.exists(f): continue
-        x,sr=librosa.load(f,sr=None); R=sentences(x,sr,t,p in('zaidy','leibish','bathrobe')); print(f"{'!' if any(r[2] for r in R) else ' '} {os.path.basename(f):24}",' | '.join(f"{q} {g or ''}{' '+w.upper() if w else ''}" for q,g,w in R),flush=True)
+        x,sr=librosa.load(f,sr=None); R=sentences(x,sr,t,p in V.MEN if p else False); print(f"{'!' if any(r[2] for r in R) else ' '} {os.path.basename(f):24}",' | '.join(f"{q} {g or ''}{' '+w.upper() if w else ''}" for q,g,w in R),flush=True)

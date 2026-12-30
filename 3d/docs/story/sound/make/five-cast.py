@@ -29,6 +29,21 @@ WHO=dict(
  bathrobea=f"A man of fifty with a flat, stuffy, middle-low voice, standing in the street in his bathrobe in the middle of the night, caught and embarrassed, trying to sound normal. {R}",
  # shouts: a voice can't be talked into them out of a quiet take
  mirelx=f"A clear-headed woman of eighty-three with a dry, low, slightly worn alto voice, standing in the street at night in the rain and SHOUTING at the top of her voice to somebody on the top floor of a tall building. Long, loud, cracked shouts, impatient, no fear. {R}",
+ mirely=f"A tough, clear-headed old woman of eighty-three with a dry, low, worn alto voice, down in the street in the rain, SHOUTING one word up to the top of a tall building, loud and long, with a hard clear SH at the end. {R}",
+ # who only comes into chapter 2 or 3
+ booth=f"A bored man of sixty alone in a parking lot booth at two in the morning, talking through a small sliding window. A flat, tired, dry, middle-low voice, not unfriendly, says the price and nothing else. {R}",
+ malka=f"A friendly, unhurried parking officer, a woman of forty-eight, with a firm, sunny, middle-range, slightly nasal voice. She calls everybody sweetheart and writes the ticket anyway. {R}",
+ bubby=f"A small, round old woman of eighty-eight on a park bench, feeding pigeons, with a high, thin, creaky, cozy voice, slow, content, a bit deaf, repeating things as if they were news. {R}",
+ man=f"A stubborn, good-natured man of forty-five standing in an empty parking spot with his arms spread, a loud, round, middle-range voice, perfectly sure he's right. {R}",
+ driveway=f"An indignant woman of fifty-five calling down from her window to a car that is blocking her driveway, a sharp, loud, high-strung voice. {R}",
+ sheets=f"A brisk, exasperated woman of thirty-eight hanging out laundry in her yard, calling out to somebody who is about to run through it, a strong, dark, quick voice, giving up in the middle. {R}",
+ getz=f"A baker of fifty in a panic beside his broken truck, a high, breathless, tearful tenor voice, starting a second sentence before the first one is done, desperate and very kind. {R}",
+ accordion=f"A tired, kind musician of sixty-two squeezed into the back seat with his accordion, a soft, deep, slow, slightly hoarse voice, patient with everybody. {R}",
+ cook=f"A large, hearty kitchen cook of fifty, a woman with a big, deep, hoarse voice, shouting the news back over her shoulder into a noisy kitchen, thrilled. {R}",
+ aunt=f"The bride's aunt, sixty, a woman who runs everything at the wedding, a commanding, rich, dark alto voice, quick orders, no doubt in it, warm underneath. {R}",
+ knee=f"A woman of sixty-seven at a wedding table, comfortable and a little sly, a slow, dry, breathy, medium-low voice, saying no because of her knee and already smiling. {R}",
+ bride=f"A bride of twenty at her own wedding, out of breath from dancing, very young and very happy, a light, clear, laughing voice, everything at once. {R}",
+ cousin=f"A polite young woman of twenty-three, a little embarrassed, with a soft, quiet, middle-range voice, on her way out and wanting nobody to mind. {R}",
  bubbex=f"An old woman of eighty-three with a low, soft, round voice, leaning out of her window and calling out loudly and urgently to a child who is about to drop a hot dish. Fast, loud, worried and bossy. {R}")
 TXT=dict(
  ima=["I'm just resting.","I was resting. What time is it? Did you eat?","Sit, sit. Give me the coat, it's soaking.","All right. Sit. It's barley.","You're letting it get cold."],
@@ -40,6 +55,22 @@ TXT=dict(
  dina=["It goes around. Look. It's a bagel. It's a BAGEL, Lulu.","But who puts them? I don't think it's the city.","Can I have your earrings? Not now. When I'm big."],
  bubbe=["Did I tell you about Mrs. Ganz? At my wedding? I'm standing there in the dress. She comes over with her plate. She says, \"The chicken's dry.\" To me! In the dress! …It was dry. Are you by the car?","That's all it was. I wanted him to come back and sit down."],
  mirel=["Brake before the curve. Not in it.","I made it, and then I went for my coat.","Then a while."])
+TXT['mirely']=["Push!","Push! Push!","Push it!","Puuush!"]
+# (what they say here is what they'll be copied from: about ten seconds each, in the mood of their lines)
+TXT.update(
+ booth=["Eight dollars.","It's eight dollars, miss.","I don't make the prices. I sit here.","It's a parking lot, lady."],
+ malka=["That's a hydrant, sweetheart.","Since always. You have to move it.","I'm writing it slowly. Take your time.","He's around the corner with the truck."],
+ bubby=["Sit, sit. I'm here anyway.","That one's mine. With the foot.","He comes every day. He knows me.","Everybody got thin. Look at them."],
+ man=["I'm holding it for my brother-in-law. He's in Queens.","Sunday.","He's a very careful driver. It takes him a while.","You're going? I'm taking it!"],
+ driveway=["That's my driveway!","You can't stop there! I have to get out!","Did you see the sign? It's a big sign!"],
+ sheets=["Not through the sheets!","Fine. Through the sheets.","I just washed those! All of them!","Go, go, watch the pillowcases!"],
+ getz=["The door! It opens! I fixed it, and it opens!","I have a wedding. I have four hundred people sitting there.","How long is it from here? You have a car? Come, come!"],
+ accordion=["Slow, slow, slow.","I have to go in. They're paying me inside.","It's all right. I have it on my knees.","Take the corner like it's asleep."],
+ cook=["She's here! She said five minutes!","Fine, it's six! She's here!","Put the plates out! All of them! Come on!"],
+ aunt=["Nobody's dancing! You, with the cake. Do something.","Are you the bride's side or the groom's?","It's too hot in here. Everybody out, go around the block!"],
+ knee=["Me? I have a knee.","All right. One.","I'm watching the coats. Somebody has to watch the coats.","Oh, that's a nice one."],
+ bride=["Come! Come, come, come!","Five minutes! We'll come right back for you!","I can't feel my feet! Did you eat something?"],
+ cousin=["I'm just going to see where my mother is.","It was so nice to meet you. Really.","She was right here a second ago."])
 TXT['mirelx']=["Push!","Puuush!","Push it around!","Push it arouuund!"]; TXT['bubbex']=["Catch! Slower! Slower, it's hot!","Catch! Catch! Slower, it's hot!","Lulu! Catch! Slower! It's, it's hot!"]
 TXT['lulue']=TXT['luluf']=["No. Yes. What time is it?","I'm driving, Dina, I can't look.","The coins? Nobody. They're just there.","I don't know. She has a lot of stuff in there.","I said five minutes, and there was this cake, and… I forgot."]      # a take that starts with "Whoo!" is a child's all the way through: 420 to 560 Hz
 def text(w): return ' ... '.join(TXT.get(w) or TXT[w[:-1]]).replace('Ganz','Gahnz').replace('BAGEL','bagel')

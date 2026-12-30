@@ -1,14 +1,15 @@
 """THE LINES OF STORY MODE, SPOKEN: one recording a line of 3d/js/features/fivemin/lines.js. It remembers the words each was made from, so after a change only that line is made again.
-python five-voice.py list [1|2]                 what is missing, changed, or has no line any more (makes nothing)
-python five-voice.py make [1|2] [seeds=3] [batch=4] [only=key,key]     says those (fun-say.py), picks, treats, packs → 3d/assets/fivemin/voice/*.mp3 + js/features/fivemin/voices.js
-python five-voice.py pack [1|2] [only=…]        the same from the takes that are here already (after a change of WHERE, TAKE or loudness)
-python five-voice.py hear out.json [1|2]        reads every packed recording back: words (faster-whisper), loudness, who it is, how fast
-chapter 1: what ch1.js says; 2: all the rest. Run it in the working folder of setup.sh. The takes stay there: five-lines/<key>.<what its words are remembered by>.wav"""
+python five-voice.py list [1|2|3]                 what is missing, changed, or has no line any more (makes nothing)
+python five-voice.py make [1|2|3] [seeds=3] [batch=4] [only=key,key]     says those (fun-say.py), picks, treats, packs → 3d/assets/fivemin/voice/*.mp3 + js/features/fivemin/voices.js
+python five-voice.py pack [1|2|3] [only=…]        the same from the takes that are here already (after a change of WHERE, TAKE or loudness)
+python five-voice.py hear out.json [1|2|3]        reads every packed recording back: words (faster-whisper), loudness, who it is, how fast
+1, 2, 3: a chapter. Run it in the working folder of setup.sh. The takes stay there: five-lines/<key>.<what its words are remembered by>.wav"""
 import sys,os,re,json,glob,subprocess; H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); sys.dont_write_bytecode=True
 import numpy as np,soundfile as sf
 ROOT=os.path.abspath(H+'/../../../../..'); OUT=ROOT+'/3d/assets/fivemin/voice'; JS=ROOT+'/3d/js/features/fivemin/voices.js'; REC=H+'/five-voices.json'; D='five-lines'; SR=24000
 # who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
-WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5')
+WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
+ booth='o5',malka='k5',bubby='y5',man='n5',driveway='w5',sheets='s5',getz='g5',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5')
 TAKES=H+'/takes-five/say'
 def takes():      # fun-say.py looks for them in the working folder
     os.makedirs('takes/fun',exist_ok=True); f='takes/fun/fun.json'; N=json.load(open(f)) if os.path.exists(f) else {}; W=json.load(open(TAKES+'/words.json'))
@@ -38,7 +39,10 @@ def where(l):
     if b=='garage': return 'garage'
     if b in('bulb','round'): return 'below'
     if b in('road','ride','hitch','alone'): return 'car'
-    return 'out'
+    if b in('2.1','2.3','2.5','2.6') and p in('lulu','mirel') and l['key'] not in LOT: return 'car'
+    if b=='2.2': return 'room'
+    return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
+LOT=set('thekitchen myroom wasbigger bathtub notparking ilivehere iseethat comecold couch justtonight makealeft'.split())      # said outside the car (makealeft: in chapter 3 as well, on foot)
 def todo(ch,only):
     R=rec(); return [l for l in lines(ch) if (not only or l['key'] in only) and (only or R.get(l['key'],{}).get('mark')!=l['mark'] or not os.path.exists(f"{OUT}/{l['key']}.mp3"))]
 # ── treating a line ──
@@ -73,7 +77,7 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='street': x=echo(x,.5,3000,.12,.03)
     elif w=='below': x=bp(x,180,4500); x=echo(x,.9,1700,.25,.06)      # (darker or wetter than this and nobody hears that it's "push")
     on=np.where(abs(x)>abs(x).max()*.004)[0]; x=x[:on[-1]+1]; b=min(len(x),int((.01 if cut else .03)*SR)); x[-b:]*=np.linspace(1,0,b); x=limit(x*10**((lu-loud(x))/20)); return limit(x*10**((lu-loud(x))/20))
-MEN=('zaidy','leibish','bathrobe')
+MEN=('zaidy','leibish','bathrobe','booth','man','getz','accordion')
 def measure(D,J):      # what fun-say.py doesn't look at: does each sentence end as its punctuation says, are the names right → D/ends.json
     from importlib import import_module; E=import_module('five-end'); f=D+'/ends.json'; R=json.load(open(f)) if os.path.exists(f) else {}
     for n in json.load(open(D+'/heard.json')):
@@ -109,7 +113,7 @@ def pack(L):
     json.dump(R,open(REC,'w'),indent=0,sort_keys=True); order=[l['key'] for l in lines('') if l['key'] in R]; head=open(JS).read().split('export')[0]
     open(JS,'w').write(head+'export const VOICES = {\n'+''.join(f'    {json.dumps(k) if "-" in k else k}: ["{R[k]["mark"]}", {R[k]["secs"]}],\n' for k in order)+'};\n'); print(len(order),'recordings,',round(sum(os.path.getsize(f'{OUT}/{k}.mp3') for k in order)/1024),'KB,',round(sum(R[k]['secs'] for k in order)),'s')
 if __name__=='__main__':
-    c=sys.argv[1]; ch=next((a for a in sys.argv[2:] if a in('1','2')),''); opt=dict(a.split('=',1) for a in sys.argv[2:] if '=' in a); only=set(opt['only'].split(',')) if 'only' in opt else None
+    c=sys.argv[1]; ch=next((a for a in sys.argv[2:] if a in('1','2','3')),''); opt=dict(a.split('=',1) for a in sys.argv[2:] if '=' in a); only=set(opt['only'].split(',')) if 'only' in opt else None
     if c=='list':
         R=rec(); L=lines(ch); T=todo(ch,None); print(len(L),'lines,',len(T),'to make:',' '.join(l['key']+('' if l['key'] not in R else '*') for l in T),'(* its words have changed)'); gone=set(R)-{l['key'] for l in lines('')}; gone and print('no line any more:',*gone)
     if c=='make':
@@ -124,9 +128,13 @@ if __name__=='__main__':
         os.makedirs(sys.argv[3],exist_ok=True); json.dump([j for b in mine[nr-1][1] for j in b],open('share.json','w'),ensure_ascii=False)
         if mine[nr-1][1]: subprocess.run([sys.executable,H+'/fun-say.py','feels','share.json',sys.argv[3],f"seeds={q['seeds']}",f"batch={q['batch']}"],check=True)
         if mine[nr-1][1]: measure(sys.argv[3],{j['name']:j for j in q['jobs']})
-    if c=='round':      # the lines for such a round: python five-voice.py round [1|2] [machines=6 seeds=4 batch=4 only=… not=…]
-        out=set(opt.get('not','').split(',')); N=takes(); J=[dict(name=f"{l['key']}.{l['mark']}"+(f'+{i}' if i else ''),voice=v,text=re.sub('…','',l['text']),line=l['text'],who=l['who'],said=t) for l in lines(ch) if (not only or l['key'] in only) and l['key'] not in out and 'file' not in LINE.get(l['key'],{}) for v in [LINE.get(l['key'],{}).get('take') or WHO[l['who']]] if v in N for i,t in enumerate(LINE.get(l['key'],{}).get('try') or [said(l)])]      # (try: several ways to write it for the machine)
-        json.dump(dict(machines=int(opt.get('machines',6)),seeds=int(opt.get('seeds',4)),batch=int(opt.get('batch',4)),jobs=J),open(H+'/five-github.json','w'),ensure_ascii=False,indent=0); print(len(J),'lines')
+    if c=='cast':      # one machine's part of a casting (the same workflow): python five-voice.py cast jobs.json out nr of
+        q=json.load(open(sys.argv[2])); nr,of=int(sys.argv[4]),int(sys.argv[5])
+        for w,k in q['cast'][nr-1::of]: subprocess.run([sys.executable,H+'/five-cast.py',str(k),w],check=True)
+        os.rename('takes/five',sys.argv[3])
+    if c=='round':      # the lines for such a round: python five-voice.py round [1|2|3] [machines=6 seeds=4 batch=4 only=… not=… plus=lines of another chapter cast=who,who,… castseeds=5 castmachines=3]
+        out=set(opt.get('not','').split(',')); plus=set(opt.get('plus','').split(',')); here=[l for l in lines(ch) if not only or l['key'] in only]; N=takes(); J=[dict(name=f"{l['key']}.{l['mark']}"+(f'+{i}' if i else ''),voice=v,text=re.sub('…','',l['text']),line=l['text'],who=l['who'],said=t) for l in lines('') if (l['key'] in plus or l['key'] in {q['key'] for q in here}) and l['key'] not in out and 'file' not in LINE.get(l['key'],{}) for v in [LINE.get(l['key'],{}).get('take') or WHO[l['who']]] if v in N for i,t in enumerate(LINE.get(l['key'],{}).get('try') or [said(l)])]      # (try: several ways to write it for the machine)
+        json.dump(dict(machines=int(opt.get('machines',6)),seeds=int(opt.get('seeds',4)),batch=int(opt.get('batch',4)),jobs=J,castmachines=int(opt.get('castmachines',3)) if 'cast' in opt else 0,cast=[[w,k] for k in range(1,int(opt.get('castseeds',5))+1) for w in opt.get('cast','').split(',') if w]),open(H+'/five-github.json','w'),ensure_ascii=False,indent=0); print(len(J),'lines')
     if c=='pick': pick([a for a in sys.argv[2:] if os.path.isdir(a)],{l['key']:l for l in lines(ch) if not only or l['key'] in only})
     if c=='pack': pack([l for l in lines(ch) if not only or l['key'] in only])
     if c=='hear':
