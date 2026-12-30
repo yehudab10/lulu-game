@@ -9,16 +9,18 @@ const V = THREE.Vector3, Q = THREE.Quaternion, clamp = (x, a = 0, b = 1) => Math
 // ───────────── what they're made of ─────────────
 // One material for everybody. The vertex says what it is: hair, wool, a flowered housecoat, terry cloth, gold, patent leather, an eye, skin (kit.py: PLAIN …).
 const mats = new Map();
-function material(style) {
-    const key = JSON.stringify(style || 0); if (mats.has(key)) return mats.get(key); const S = Object.assign({ petal: "#f3d6e6", petal2: "#f0b83c", grid: 12.7324, hair: "", skin: "#ffffff", a: "#ffffff", b: "#ffffff", c: "#ffffff", d: "#ffffff", wet: 0, deep: 0 }, style);
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }); m.name = "Folk";
+/** Somebody who stands right before the lens is drawn in fewer and fewer dots, down to nothing (guard.js says who, and how much: 0 … 1). In a material of its own, on the same program. */
+export const GONE = "uniform float uGone;\n", GO = "if(uGone>.004&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<uGone)discard;\n";
+function material(style, mine) {
+    const key = JSON.stringify(style || 0); if (!mine && mats.has(key)) return mats.get(key); const S = Object.assign({ petal: "#f3d6e6", petal2: "#f0b83c", grid: 12.7324, hair: "", skin: "#ffffff", a: "#ffffff", b: "#ffffff", c: "#ffffff", d: "#ffffff", wet: 0, deep: 0 }, style);
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }); m.name = "Folk"; const gone = m.userData.gone = { value: 0 }; m.userData.style = style;
     m.onBeforeCompile = s => {
-        s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) }; const hc = new THREE.Color(S.hair || "#ffffff"); s.uniforms.uHair = { value: S.hair ? hc.multiplyScalar(1.61) : hc }; s.uniforms.uC = { value: [S.a, S.b, S.c, S.d].map(q => new THREE.Color(q).multiplyScalar(1.61)) }; s.uniforms.uWet = { value: S.wet }; s.uniforms.uDeep = { value: S.deep }; s.uniforms.uSkin = { value: new THREE.Color(S.skin) };          // (hair that takes a colour is drawn in a grey of 0.62)
+        s.uniforms.uGone = gone; s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) }; const hc = new THREE.Color(S.hair || "#ffffff"); s.uniforms.uHair = { value: S.hair ? hc.multiplyScalar(1.61) : hc }; s.uniforms.uC = { value: [S.a, S.b, S.c, S.d].map(q => new THREE.Color(q).multiplyScalar(1.61)) }; s.uniforms.uWet = { value: S.wet }; s.uniforms.uDeep = { value: S.deep }; s.uniforms.uSkin = { value: new THREE.Color(S.skin) };          // (hair that takes a colour is drawn in a grey of 0.62)
         s.vertexShader = "attribute vec2 stuff;varying vec2 vStuff;varying vec3 vRest;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvStuff=stuff;vRest=position;");
-        s.fragmentShader = `varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2,uHair,uSkin,uC[4];uniform float uWet,uDeep;
+        s.fragmentShader = `${GONE}varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2,uHair,uSkin,uC[4];uniform float uWet,uDeep;
 float fh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
-` + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+` + s.fragmentShader.replace("#include <color_fragment>", `${GO}#include <color_fragment>
 int kd=int(vStuff.y+.5);float gl=0.;if(kd==1||kd==11)diffuseColor.rgb*=uHair;else if(kd==10)diffuseColor.rgb*=uSkin;
 vec2 cl=vStuff.x>.5&&kd!=1?vec2(vRest.z,(vRest.y-abs(vRest.x))*.72):vec2(atan(vRest.x,vRest.z+.02)*.2,vRest.y);
 if(kd==1){float w=fwidth(vStuff.x)*260.;float a=fn(vec2(vStuff.x*150.,3.)),b=fn(vec2(vStuff.x*430.,9.));diffuseColor.rgb*=1.+((a-.5)*${S.hair ? ".42" : ".75"}+(b-.5)*${S.hair ? ".30" : ".40"})*(1.-smoothstep(.6,2.6,w));${S.hair ? "float c=fn(vec2(vStuff.x*34.,5.));diffuseColor.rgb*=.80+.42*c;" : ""}}
@@ -40,7 +42,7 @@ roughnessFactor=kd==5?.26:kd==18?.30:kd==6?.34:kd==7?.95:kd==9?.30:kd==1?.62:kd=
 if(kd==8)totalEmissiveRadiance+=vec3(.62);else if(kd==7)totalEmissiveRadiance+=diffuseColor.rgb*.13;else if(kd==18)totalEmissiveRadiance+=(diffuseColor.rgb*2.+.35)*gl;else if(kd==17)totalEmissiveRadiance+=diffuseColor.rgb*.10;else if(kd==5)totalEmissiveRadiance+=diffuseColor.rgb*.16;else if(kd==10)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.045,.035);`);
     };
     m.customProgramCacheKey = () => "folk" + !!S.hair + S.grid;          // (the colours are numbers, not code: a street full of people is one program)
-     mats.set(key, m); return m;
+    if (!mine) mats.set(key, m); return m;
 }
 
 export { material as folkMaterial };          // (for things that belong to them)
@@ -90,6 +92,8 @@ function between(o, g, k) {
 /** What the card keeps of everybody's bones goes when a scene is over (whoever plays on gets it back with the next picture): it stayed behind, three a visit. */
 const SEEN = new Set();
 /** (their own shapes too, and what they had on them: a veil, a plate. What all copies of somebody share stays: userData.kept) */
+/** Everybody who has moved in this scene. */
+export const everybody = () => SEEN;
 export function letGo() { for (const f of SEEN) { f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); if (f.own) f.own.dispose(); } SEEN.clear(); }
 export class Folk {
     /** g: the loaded .glb's scene; def: { poses, still, walk, moods, eager, style, step } (people.js) */
@@ -124,6 +128,12 @@ export class Folk {
     look(at) { this.target = at; return this; }
     /** A place on her to put something: "handL", "handR", "head", "bag" … (an Object3D that moves along) */
     socket(n) { return this.B[n]; }
+    /** k: 0 she's there … 1 she isn't drawn (what she holds goes at the half). Her shadow stays. */
+    fade(k) {
+        k = k < 0.01 ? 0 : k > 0.99 ? 1 : k; const was = this.gone || 0; if (k === was) return; this.gone = k; const now = this.bodyMesh.material; if (now !== this.goneM && now !== this.goneW) { if (this.goneM) this.goneM.dispose(); const m = this.goneM = material(now.userData.style, true); this.goneW = now; this.own.addEventListener("dispose", () => m.dispose()); }
+        this.goneM.userData.gone.value = k; const mat = k ? this.goneM : this.goneW; for (const o of [this.bodyMesh, this.faceMesh]) if (o.material === this.goneM || o.material === this.goneW) o.material = mat;
+        if (k > 0.5 !== was > 0.5) this.obj.traverse(o => { if ((o.isMesh || o.isSprite) && o !== this.bodyMesh && o !== this.faceMesh && !(o.material.userData && o.material.userData.gone)) { if (k > 0.5) o.layers.disable(0); else o.layers.enable(0); } });
+    }
     /** what the game's other people answer to, too (core/people.js): turn toward a point on the ground; sit or stand at once; the head */
     face(x, z, dt = 1, rate = 6) { const o = this.obj; let d = Math.atan2(x - o.position.x, z - o.position.z) - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y += d * Math.min(1, dt * rate); }
     pose5(sit) { this.act_ = null; this.pose(sit ? this.def.seat : this.def.still, 0); this.update(0, { sit }); }

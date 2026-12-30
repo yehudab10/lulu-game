@@ -16,9 +16,10 @@ import { Homeward } from "./homeward.js";
 import { lot, LOT } from "./lot.js";
 import { cue } from "./night.js";
 import { hear } from "./ears.js";
+import { faces, unwatch } from "./guard.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Where she's put down for it, and again nearer if she drives off; where the car turns in (metres along the street); where it stands in the lot (x, z); after it, back on E 15th. Speeds m/s, times s. */
-export const E8 = { from: ["Avenue L", -143, -1], near: ["E 8th St", 56, 1], along: 86, turn: [70, 96], stand: [LOT.way, 7.9], back: ["E 15th St", 112, 1], top: 8.5, self: 8, idle: 4, lost: 26, door: [1.5, 1.75], kitchen: [1.35, -2.5], room: [-1.9, -4.3], tub: [2.4, -5.5], tubs: [1.0, 4.4, -8.2, -4.0], late: 11 };
+export const E8 = { from: ["Avenue L", -143, -1], near: ["E 8th St", 56, 1], along: 86, turn: [70, 96], stand: [LOT.way, 7.9], back: ["E 15th St", 112, 1], top: 8.5, self: 8, idle: 4, lost: 26, door: [1.5, 1.75], kitchen: [1.35, -2.5], room: [-1.9, -4.3], tub: [2.4, -5.5], tubs: [1.0, 4.4, -8.2, -4.0], late: 11, moon: [0.85, 1.35] };
 let T = null, E = null;
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _e = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 const D = () => ctx.town.debug;
@@ -35,9 +36,9 @@ async function go() {
     E = { lot: L, phase: "drive", t: 0, pt: 0, cuts: 0, idle: 2.5, self: false, way: null, home: new Homeward("E 8th St", E8.along), shots: {}, k: 0, light: 0, beam: new THREE.Vector3(), lx: 0, lz: 0, spd: 0, hands: 0, cam: new THREE.Vector3(), look: new THREE.Vector3(), puddle: puddle(), torch: torch(), beam2: beams() };
     L.g.add(E.puddle.m, E.torch.g, E.beam2.m); T.L.g.visible = false; put(E8.from); fade(0, 0.9);
 }
-/** What the rain left in front of the door: black, with the headlights lying in it. In the morning it's bigger. */
+/** What the rain left in front of the door: the night sky, thin enough that one sees the asphalt through it, with the headlights lying in it. In the morning it's bigger. */
 function puddle() {
-    const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), im = x.createImageData(128, 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const u = i / 63.5 - 1, v = j / 63.5 - 1, w = Math.atan2(v, u), r = Math.hypot(u, v) + 0.05 * Math.sin(w * 3 + 1) + 0.035 * Math.sin(w * 5 + 2) + 0.02 * Math.sin(w * 11), a = cl((0.88 - r) * 16), k = 4 * (j * 128 + i), s = Math.pow(cl(1 - Math.abs(u + 0.16) * 1.25), 2) * 0.62 * cl((0.84 - r) * 2.6); im.data[k] = 10 + 92 * s; im.data[k + 1] = 14 + 88 * s; im.data[k + 2] = 22 + 76 * s; im.data[k + 3] = 245 * a; } x.putImageData(im, 0, 0);
+    const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), im = x.createImageData(128, 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const u = i / 63.5 - 1, v = j / 63.5 - 1, w = Math.atan2(v, u), r = Math.hypot(u, v) + 0.05 * Math.sin(w * 3 + 1) + 0.035 * Math.sin(w * 5 + 2) + 0.02 * Math.sin(w * 11), a = cl((0.88 - r) * 16), k = 4 * (j * 128 + i), s = Math.pow(cl(1 - Math.abs(u + 0.16) * 1.25), 2) * 0.62 * cl((0.84 - r) * 2.6); im.data[k] = 30 + 150 * s; im.data[k + 1] = 40 + 142 * s; im.data[k + 2] = 66 + 112 * s; im.data[k + 3] = 165 * a; } x.putImageData(im, 0, 0);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); m.position.set(1.5, 0.062, 3.6); m.name = "smNightPuddle"; return { m, t };
 }
 /** The car's two lights along the ground, for the phones that have no real ones: they lie over the doorstep and the lines behind it. */
@@ -103,8 +104,8 @@ function mirel(dt) {
 }
 function lulu(dt) {
     const L = E.L; if (!L) return; let x = input.moveX || 0, y = -(input.moveY || 0), l = Math.min(1, Math.hypot(x, y)), says = talk.speaking(); const mine = E.free && E.phase !== "hold" && !E.called; if (l < 0.2 || !mine) l = 0; let v = 0; const h = E.lhv || (E.lhv = { v: E.lh });
-    if (l) { E.hands++; E.still = 0; E.lw = null; E.used = true; const f = _w.copy(E.look).sub(E.cam).setY(0).normalize(), n = Math.hypot(x, y), wx = (f.x * y - f.z * x) / n, wz = (f.z * y + f.x * x) / n, g = E.lot.g.rotation.y, a = wrap(Math.atan2(wx, wz) - g); h.v += wrap(a - h.v) * tau(dt, 9); E.spd = lerp(E.spd, 2.1 * l, tau(dt, 8)); v = E.spd; const p = back(L.obj.position, _w); p.x += Math.sin(a) * v * dt; p.z += Math.cos(a) * v * dt; keep(p); step(L.obj, p.x, p.z, h.v); }
-    else { E.spd = 0; E.still = (E.still || 0) + dt; if (E.lw && E.lw.length) v = follow(L.obj, E.lw, 1.7, dt, h); else { const to = E.phase === "booth" && says !== "mirel" ? [LOT.booth[0], LOT.booth[1]] : E.M ? back(E.M.obj.position, _w).toArray().filter((q, i) => i !== 1) : null; if (to) { const p = back(L.obj.position, _v), a = Math.atan2(to[0] - p.x, to[1] - p.z); h.v += wrap(a - h.v) * tau(dt, 3); step(L.obj, p.x, p.z, h.v); } } }
+    if (l) { E.hands++; E.still = 0; E.lw = null; E.used = true; if (!E.held) (E.fr || (E.fr = new THREE.Vector3())).copy(E.look).sub(E.cam).setY(0).normalize(); E.held = true; const f = _w.copy(E.fr), n = Math.hypot(x, y), wx = (f.x * y - f.z * x) / n, wz = (f.z * y + f.x * x) / n, g = E.lot.g.rotation.y, a = wrap(Math.atan2(wx, wz) - g); h.v += wrap(a - h.v) * tau(dt, 9); E.spd = lerp(E.spd, 2.1 * l, tau(dt, 8)); v = E.spd; const p = back(L.obj.position, _w); p.x += Math.sin(a) * v * dt; p.z += Math.cos(a) * v * dt; keep(p); step(L.obj, p.x, p.z, h.v); }
+    else { E.held = false; E.spd = 0; E.still = (E.still || 0) + dt; if (E.lw && E.lw.length) v = follow(L.obj, E.lw, 1.7, dt, h); else { const to = E.phase === "booth" && says !== "mirel" ? [LOT.booth[0], LOT.booth[1]] : E.M ? back(E.M.obj.position, _w).toArray().filter((q, i) => i !== 1) : null; if (to) { const p = back(L.obj.position, _v), a = Math.atan2(to[0] - p.x, to[1] - p.z); h.v += wrap(a - h.v) * tau(dt, 3); step(L.obj, p.x, p.z, h.v); } } }
     const p = back(L.obj.position, _w); E.lx = p.x; E.lz = p.z; const b = E8.tubs; E.tub = p.x > b[0] && p.x < b[1] && p.z > b[2] && p.z < b[3] ? (E.tub || 0) + dt : 0; L.look(E.phase === "booth" ? E.torch.glare : E.M && !v ? E.M.B.head : null); L.pose(v ? "walk" : "stand", 0.35); shoe("lulu", L.obj, v, dt); L.update(dt, { walk: v, talk: says === "lulu" });
 }
 /** The lot has edges, a car in it, a booth and an old woman. */
@@ -123,30 +124,43 @@ export function tick(dt) {
 function lamp(dt) {
     const o = E.torch; E.light = lerp(E.light, E.shine ? 1 : 0, tau(dt, E.shine ? 14 : 6)); o.g.visible = E.light > 0.01; for (const m of E.lot.hut.lit) m.emissive.copy(m.color).multiplyScalar(0.16 * E.light); const hut = E.lot.hut.pane; hut.position.x = lerp(hut.position.x, E.open ? 0.28 : -0.33, tau(dt, 5)); if (!o.g.visible) return;
     const who = talk.speaking() === "mirel" || !E.L ? E.M : E.L, q = who ? back(who.obj.position, _w) : _w.set(0, 0, 0); E.beam.x = lerp(E.beam.x, q.x + Math.sin(E.t * 1.7) * 0.12, tau(dt, 4)); E.beam.z = lerp(E.beam.z, q.z + Math.sin(E.t * 2.3) * 0.1, tau(dt, 4)); E.beam.y = 0.7;
-    const g = o.glare.position, d = g.distanceTo(E.beam), k = E.light; o.glare.scale.setScalar(2.5 * k * (1 + 0.04 * Math.sin(E.t * 3.1))); o.spot.position.set(E.beam.x, 0.07, E.beam.z); o.spot.rotation.y = Math.atan2(E.beam.x - g.x, E.beam.z - g.z); o.spot.scale.set(3.4, 1, 5); o.spot.material.opacity = 0.5 * k; o.ray.scale.set(1.15, 1.15, d * 1.1); o.ray.lookAt(at(E.beam.x, E.beam.z, 0.7, _v)); o.ray.material.opacity = 0.17 * k;
+    const g = o.glare.position, d = g.distanceTo(E.beam), k = E.light; o.glare.scale.setScalar(2.5 * k * (1 + 0.04 * Math.sin(E.t * 3.1))); o.spot.position.set(E.beam.x, 0.07, E.beam.z); o.spot.rotation.y = Math.atan2(E.beam.x - g.x, E.beam.z - g.z); o.spot.scale.set(3.4, 1, 5); o.spot.material.opacity = 0.5 * k; o.ray.scale.set(1.15, 1.15, d * 1.1); o.ray.lookAt(at(E.beam.x, E.beam.z, 0.7, _v)); o.ray.material.opacity = (E.cutKey === "beam" ? 0.035 : 0.17) * k; /* (from in front one looks down the whole length of it: hardly any) */
 }
 
 // ── the picture ──
 /** Everything in the lot's own metres: where it stands, what it looks at, how wide. */
 function shot(tall) {
-    const M = E.M ? back(E.M.obj.position, new THREE.Vector3()) : new THREE.Vector3(1.5, 0, 1), L = E.L ? new THREE.Vector3(E.lx, 0, E.lz) : M; const mx = (M.x + L.x) / 2, mz = (M.z + L.z) / 2;
-    if (E.phase === "car") return [[4.6, tall ? 2.7 : 2.3, tall ? 15.6 : 14.4], [1.4, tall ? 0.6 : 0.7, -1], tall ? 58 : 40];
-    if (E.phase === "hold") return tall ? [[6.2, 1.65, 11.4], [2.75, 1.0, 8.05], 56] : [[5.5, 1.55, 10.5], [2.6, 1.05, 8.0], 38];
-    if (E.phase === "booth") return tall ? [[8.4, 1.9, -1.4], [-1.6, 1.1, -5.2], 64] : [[7.2, 1.75, -1.6], [-2.8, 1.25, -5.1], 34];
-    if (E.phase !== "back" && (E.mat === "door" || !E.mat)) return tall ? [[5.0, 2.2, 7.0], [lerp(M.x, L.x, 0.5), 0.85, lerp(M.z, L.z, 0.5)], 60] : [[5.6, 1.75, 5.3], [lerp(M.x, L.x, 0.4), 0.85, lerp(M.z, L.z, 0.4)], 38];
-    return tall ? [[3.9, 2.8, 8.2], [mx, 0.7, mz], 62] : [[3.9, 2.2, 6.2], [mx, 0.75, mz], 37];
+    const M = E.M ? back(E.M.obj.position, new THREE.Vector3()) : new THREE.Vector3(1.5, 0, 1), L = E.L ? new THREE.Vector3(E.lx, 0, E.lz) : M, k = frame();
+    if (k === "car") return [[4.6, tall ? 2.7 : 2.1, tall ? 15.6 : 13.6], [tall ? 0.3 : 0.6, tall ? 0.6 : 0.75, -1], tall ? 62 : 40];
+    if (k === "hold") return tall ? [[6.2, 1.65, 11.4], [2.75, 1.0, 8.05], 56] : [[5.5, 1.55, 10.5], [2.6, 1.05, 8.0], 38];
+    if (k === "booth") return tall ? [[8.4, 1.9, -1.4], [-1.6, 1.1, -5.2], 64] : [[7.2, 1.75, -1.6], [-2.8, 1.25, -5.1], 34];
+    if (k === "beam") return [[-6.3, 1.5, -7.0], [lerp(M.x, L.x, 0.35), tall ? 0.95 : 1.05, lerp(M.z, L.z, 0.35)], tall ? 58 : 34];
+    if (k === "back") return [[tall ? 8.4 : 7.4, 1.8, tall ? 11.4 : 10.0], [lerp(M.x, L.x, 0.35), 0.9, lerp(M.z, L.z, 0.35)], tall ? 58 : 38];
+    if (!E.free) return [[-0.5, 1.35, tall ? -4.0 : -3.1], [lerp(M.x, 1.5, 0.35), tall ? 0.95 : 1.05, M.z], tall ? 52 : 36];
+    return [[Math.max(-7.5, M.x - (tall ? 4.2 : 3.5)), 1.75, Math.max(-9.0, M.z - (tall ? 4.6 : 3.9))], [lerp(M.x, L.x, tall ? 0.5 : 0.35), 0.85, lerp(M.z, L.z, tall ? 0.5 : 0.35)], tall ? 62 : 40];
+}
+/** Which picture it is: from behind the car; from inside the house that isn't there (they come toward the lens, the car's two lights behind them), back before her as she goes on; the booth, over their shoulders, and the
+ *  two of them in its light, as soon as one of them speaks; their way back; at the car. Between two of these there's a cut. */
+function frame() {
+    if (E.phase === "car" || E.phase === "in") return "car"; if (E.phase === "hold" || E.phase === "back") return E.phase; if (E.phase !== "booth") return "house"; const w = talk.speaking(); if (w) E.ours = w === "mirel" || w === "lulu"; return E.ours ? "beam" : "booth";
 }
 export function look(dt, cam) {
-    if (!E) return; const on = E.phase === "drive" || E.phase === "in" && E.way.q < E.way.dur * 0.55 ? 0 : 1; if (!on) { E.k = 0; return; } if (ctx.paused) return; const was = E.phase === "in" ? (E.phase = "car", 1) : 0, [a, b, f] = shot(cam.aspect < 1), k0 = E.k; if (was) E.phase = "in"; E.k = Math.min(1, E.k + dt / 2.2); const A = at(a[0], a[2], a[1], _v), B = at(b[0], b[2], b[1], _w), key = E.phase === "hold" || E.phase === "booth" ? E.phase : "", cut = key !== E.cutKey; E.cutKey = key;
-    if (!k0 || cut) { E.cam.copy(k0 ? A : cam.position); if (k0) { E.look.copy(B); E.fov = f; } else { cam.getWorldDirection(E.look).multiplyScalar(9).add(cam.position); E.fov = cam.fov; } }
-    const r = E.phase === "car" || E.phase === "in" ? 1.5 : 1.7; E.cam.lerp(A, tau(dt, r)); E.look.lerp(B, tau(dt, r + 0.5)); E.fov = lerp(E.fov, f, tau(dt, r)); cam.position.copy(E.cam); cam.quaternion.setFromRotationMatrix(_m.lookAt(E.cam, E.look, UP)); T.fov = cam.fov; cam.fov = E.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    if (!E) return; const on = E.phase === "drive" || E.phase === "in" && E.way.q < E.way.dur * 0.55 ? 0 : 1; if (!on) { E.k = 0; return; } if (ctx.paused) return; const [a, b, f] = shot(cam.aspect < 1), k0 = E.k, key = frame(), cut = !!E.cutKey && key !== E.cutKey; E.k = Math.min(1, E.k + dt / 2.2); const A = at(a[0], a[2], a[1], _v), B = at(b[0], b[2], b[1], _w); E.cutKey = key;
+    if (!k0 || cut) { E.cam.copy(k0 ? A : cam.position); if (k0) { E.look.copy(B); E.fov = f; } else { cam.getWorldDirection(E.look).multiplyScalar(9).add(cam.position); E.fov = cam.fov; } faces(cam, E.phase === "car" || E.phase === "in" ? null : E.M); }
+    const r = key === "car" ? 1.5 : 1.7; E.cam.lerp(A, tau(dt, r)); E.look.lerp(B, tau(dt, r + 0.5)); E.fov = lerp(E.fov, f, tau(dt, r)); cam.position.copy(E.cam); cam.quaternion.setFromRotationMatrix(_m.lookAt(E.cam, E.look, UP)); T.fov = cam.fov; cam.fov = E.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
+/** A moon, now that the rain is over, always from where the lens stands, so that one sees their faces; at the booth it's the flashlight that does it. (No lights of its own: one more would make every shader anew.) */
+export function moon(L, k) {
+    if (!E || k < 0.01) return; const key = E.cutKey || "car", d = (key === "house" ? _v.set(-0.55, 0.8, -0.75) : key === "booth" || key === "beam" ? _v.set(-1, lerp(0.75, 0.22, E.light), -0.12) : _v.set(0.5, 0.8, 0.75)).normalize(), t = key === "beam" ? E.light : 0; d.transformDirection(E.lot.g.matrixWorld);
+    L.hemi.intensity = Math.max(L.hemi.intensity, lerp(L.hemi.intensity, E8.moon[0] * (key === "booth" ? 1.4 : 1), k)); L.sun.intensity = lerp(L.sun.intensity, E8.moon[1] * (1 + 0.5 * t), k); L.sun.color.set("#a9c0ee").lerp(_c.set("#fff0cf"), t); L.sun.position.copy(L.sun.target.position).addScaledVector(d, 80); L.sun.updateMatrixWorld();
+}
+const _c = new THREE.Color();
 /** How much more light the air has while they're out of the car (nobody could see their faces). */
 export const air = () => (!E || E.phase === "drive" ? 0 : E.phase === "hold" ? 1.7 : 1);
 
 // ── home ──
 async function leave() { await fade(1, 0.7); if (!T) return; const M = T.W.mirel; if (M) P.foot(M.obj, false); luluIn(); mirelTo("car"); done(); facts().out = 2; T.L.g.visible = true; T.home2.off(); put(E8.back); fade(0, 0.9); }
-function done() { if (!E) return; const e = E; if (e.out) luluIn(); E = null; for (const o of [e.puddle.m, e.beam2.m, e.torch.spot, e.torch.ray, e.torch.glare]) { o.removeFromParent(); if (o !== e.torch.glare) o.geometry.dispose(); o.material.dispose(); } e.puddle.t.dispose(); e.beam2.t.dispose(); if (ctx.carDoors && ctx.carDoors.has(ctx.car.obj, -1)) ctx.carDoors.set(ctx.car.obj, -1, 0); e.torch.t.dispose(); e.lot.dispose(); }
+function done() { if (!E) return; const e = E; unwatch(ctx.camera); if (e.out) luluIn(); E = null; for (const o of [e.puddle.m, e.beam2.m, e.torch.spot, e.torch.ray, e.torch.glare]) { o.removeFromParent(); if (o !== e.torch.glare) o.geometry.dispose(); o.material.dispose(); } e.puddle.t.dispose(); e.beam2.t.dispose(); if (ctx.carDoors && ctx.carDoors.has(ctx.car.obj, -1)) ctx.carDoors.set(ctx.car.obj, -1, 0); e.torch.t.dispose(); e.lot.dispose(); }
 export function dispose() { if (T && T.W.mirel) P.foot(T.W.mirel.obj, false); done(); T = null; }
 export const now = () => E;
 export const COND = {
