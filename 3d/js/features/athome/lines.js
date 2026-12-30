@@ -7,6 +7,10 @@ Object.assign(SAY, {
     whatfloor: ["adler", "What floor? I'm not nosy. I'm on the board."], nicefloor: ["adler", "That's right over me. I'm a light sleeper."], thatsnotyou: ["adler", "That's not you."], mops: ["lulu", "Mops."],
     // 1.4 nothing in it
     echohello: ["lulu", "Hello!"], thatsmine: ["lulu", "That's mine! THAT'S MINE!"],
+    // 1.5 it doesn't fit
+    inparts: ["six", "The couch didn't fit. I'm bringing it up in parts. This is a leg."], howlongparts: ["lulu", "How long does that take?"], inapril: ["six", "I started in April."], comehere: ["kaminer", "All right. Come."],
+    // 1.6 the cupboard behind the mailboxes
+    notthatone: ["kaminer", "Not that one. That's for the painters."], pianos: ["kaminer", "It's from 1931. Everybody had a piano."],
     // 1.7 her wall comes off
     isthatallowed: ["street", "Is that allowed?"], bulknight: ["kaminer", "It's bulk night."],
     // 1.8 the hook
@@ -16,5 +20,9 @@ Object.assign(SAY, {
     inmyeyes: ["dina", "It's in my eyes."], whosthereima: ["ima", "Who's there? Is it morning?"], wantyourside: ["dina", "When you move out, can I have your side?"], notmoving: ["lulu", "I'm not moving out."], butwhenyoudo: ["dina", "But when you do."],
     // 1.2 a blue paper
     yoursisblue: ["dina", "Yours is blue."], whatswrong: ["ima", "What's wrong with it?"], potback: ["ima", "It's barley. I need the pot back. The pot I need."], nowmyside: ["dina", "It's MINE!"],
+    // 1.10, 1.11 her rooms
+    canhearyou: ["adler", "I can HEAR you!"], nightadler: ["lulu", "Good night, Mrs. Adler."],
+    // 1.12 the sign
+    iliveupthere: ["lulu", "I live here! Since today!"], congrats: ["signman", "Congratulations."],
 });
 export { SAY, WHO };

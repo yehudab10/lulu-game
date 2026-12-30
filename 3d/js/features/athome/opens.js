@@ -40,7 +40,7 @@ export class Opens {
     /** seven pictures, four cuts */
     look() {
         const N = this.N, t = this.t, A = AT_, w = isWide(), c = N.cam, S = (p, l, f, sun = 13) => { const s = N.shake; c.position.set(p[0] + Math.sin(t * 61) * s, p[1] + Math.sin(t * 53) * s, p[2]); c.lookAt(...l); if (Math.abs(c.fov - f) > 0.01) { c.fov = f; c.updateProjectionMatrix(); } N.light(l[0], l[1], l[2], sun); }, mix = (a, b, k) => a.map((x, i) => lerp(x, b[i], k));
-        if (t < A.line - 0.3) { const k = soft(span(t, 1.8, A.line - 0.2)); return w ? S([-5.4, lerp(6.6, 12.5, k), 1.1], [-4.6, 0.6, lerp(6.2, 6.6, k)], 54, 14) : S([-4.3, lerp(6.8, 15.5, k), 1.1], [-3.7, 0.6, lerp(5.0, 6.6, k)], 60, 14); }
+        if (t < A.line - 0.3) { const k = soft(span(t, 1.8, A.line - 0.2)); return w ? S([-5.4, lerp(6.6, 12.5, k), 1.1], [-4.6, 0.6, lerp(6.2, 6.6, k)], 54, 14) : S([-3.3, lerp(6.8, 15.5, k), 1.1], [-2.7, 0.6, lerp(5.0, 6.6, k)], 60, 14); }
         if (t < A.back + 4.6) {
             // the piece of wall, from the air; a slow drift to the left, so that one sees in; then farther and farther back
             const k = soft(span(t, A.line - 0.3, A.back)), b = soft(span(t, A.back, A.whole)), b2 = Math.pow(b, 1.4), near = w ? [lerp(0.8, -2.6, k), T0 + lerp(0.2, 2.0, k), lerp(11.6, 10.4, k)] : [lerp(1.0, -2.9, k), T0 + lerp(-0.6, 2.4, k), lerp(20.5, 18.2, k)], far = w ? [-10, 20, 86] : [-7, 25, 70]; return S(mix(near, far, b2), mix([0, T0 + 1.3, 0], [0, w ? 29.5 : 27.0, 0], soft(b)), w ? lerp(38, 46, b) : lerp(46, 50, b), lerp(9, 33, soft(b)));
