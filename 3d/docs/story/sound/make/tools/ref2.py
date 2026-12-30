@@ -1,0 +1,6 @@
+exec(open('tools/ref.py').read().split("cut('takes")[0])
+cut('takes/five/ima_5.wav','i5',[(4.88,6.7),(2.72,4.2),(10.42,13.3)],"Careful, it's from my wedding. What do you mean, which white? Nobody knows. We're afraid to throw it out.")
+cut('takes/five/leibishb_3.wav','e5',[(0,3.3),(4.15,5.1),(8.7,9.95),(11.15,13.65)],"Look at you! You look so well! Doesn't she look well? One minute. I'm walking the dog. Thank you. You look well too.")
+cut('takes/five/zaidya_3.wav','z5',[(0,2.55),(3.9,5.25),(5.8,8.8)],"Who is it? I'm not sleeping. It was a blue car. Tell her I said good night. What time is it?")
+cut('takes/five/bathrobea_3.wav','r5',[(0,1.5),(2.05,4.2),(4.7,7.55),(8.3,9.45)],"I thought I heard a cat. It's nothing, I was just looking. I came down for the garbage. That's all. Good night.")
+json.dump(D,open('takes/fun/fun.json','w'),indent=0)

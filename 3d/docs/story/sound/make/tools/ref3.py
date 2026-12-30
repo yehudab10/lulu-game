@@ -1,0 +1,7 @@
+exec(open('tools/ref.py').read().split("cut('takes")[0])
+cut('bent/fraidya_7-.86-.94.wav','f5',[(0,1.8),(2.4,3.7),(4.1,6.1),(8.75,10.55)],"Go inside, you'll get soaked. Nothing! The weather. I'm not home, I'm in the bath! Oh, she sounds the same.")
+json.dump(D,open('takes/fun/fun.json','w'),indent=0)
+import os; o='/home/user/story-sound/3d/docs/story/sound/make/takes-five/say/'; W=json.load(open(o+'words.json')); x,sr=sf.read('takes/fun/f5.wav'); sf.write(o+'f5.flac',x,sr); W['f5']=D['f5']; json.dump(W,open(o+'words.json','w'),indent=0)
+os.makedirs('five-lines',exist_ok=True); os.makedirs(o+'../shouts',exist_ok=True)
+def one(src,name,a,b): x,sr=sf.read(src); y=x[int(a*sr):int(b*sr)]; sf.write(f'five-lines/{name}.wav',y,sr); sf.write(o+f'../shouts/{name}.flac',y,sr); print(name,len(y)/sr)
+one('bent/mirelx_8-.75-.97.wav','push',.88,1.62); one('bent/mirelx_8-.75-.97.wav','around',2.88,4.08); one('bent/bubbex_8-.72-.96.wav','catchit',0,2.6)

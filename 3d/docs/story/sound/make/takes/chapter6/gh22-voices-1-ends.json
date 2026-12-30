@@ -1,0 +1,580 @@
+{
+"somebodywent.5rgzt1~1": {
+"ends": [
+[
+"Thank God!",
+[
+-3.6,
+-3.0
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-2.6,
+-1.1
+],
+""
+]
+],
+"ipa": "θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r~1": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+2.2,
+-2.8
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ ɐ ɡ ʊ d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1+1~1": {
+"ends": [
+[
+"Thank God!",
+[
+-5.8,
+-2.8
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-10.8,
+-8.7
+],
+""
+]
+],
+"ipa": "ð eɪ w ɛ n t ð eɪ w ɛ n t θ æ ŋ ɡ ɑː d s ʌ m b ʌ ɾ i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r+1~1": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-1.7,
+-7.6
+],
+""
+]
+],
+"ipa": "j uː n oʊ s ʌ m θ ɪ ŋ j ɔːɹ ɹ ɡ ə d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1~2": {
+"ends": [
+[
+"Thank God!",
+[
+-10.1,
+-9.8
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-11.2,
+-11.6
+],
+""
+]
+],
+"ipa": "θ eɪ ŋ ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r~2": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-1.7,
+-2.4
+],
+""
+]
+],
+"ipa": "j oʊ ɹ ɐ ɡ ʌ d d ɹ aɪ v ɚ l uː l uː l ɛ",
+"names": []
+},
+"somebodywent.5rgzt1+1~2": {
+"ends": [
+[
+"Thank God!",
+[
+-5.5,
+-5.1
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-2.8,
+-2.9
+],
+""
+]
+],
+"ipa": "ð eɪ w ɛ n t ð eɪ w ɛ n t θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r+1~2": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-3.1,
+-5.6
+],
+""
+]
+],
+"ipa": "j uː n oʊ s ʌ m θ ɪ ŋ j oʊ ɹ ɐ ɡ ə d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1~3": {
+"ends": [
+[
+"Thank God!",
+[
+-2.2,
+-2.2
+],
+""
+],
+[
+"Somebody WENT!",
+[
+3.5,
+-0.8
+],
+"climbs"
+]
+],
+"ipa": "θ æ ŋ k ɡ ɑː d s ʌ m b ʌ ɾ i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r~3": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+0.6,
+-0.2
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ ɐ ɡ ʌ d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1+1~3": {
+"ends": [
+[
+"Thank God!",
+[
+-4.0,
+-4.7
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-3.2,
+-2.5
+],
+""
+]
+],
+"ipa": "ð eɪ w ɛ n t ð eɪ w ɛ n t θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r+1~3": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-0.4,
+-6.9
+],
+""
+]
+],
+"ipa": "j uː n oʊ s ʌ m θ ɪ ŋ j ɔːɹ ɹ ɐ ɡ ʊ d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1~4": {
+"ends": [
+[
+"Thank God!",
+[
+-7.4,
+-7.4
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-8.2,
+-8.5
+],
+""
+]
+],
+"ipa": "θ æ ŋ k ɡ ɑː d s ʌ m b ʌ ɾ i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r~4": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-0.4,
+-6.8
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ ɐ ɡ ʊ d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1+1~4": {
+"ends": [
+[
+"Thank God!",
+[
+-3.8,
+-4.4
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-8.4,
+-7.6
+],
+""
+]
+],
+"ipa": "ð eɪ w ɛ n t ð eɪ w ɛ n t θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r+1~4": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-1.5,
+-3.2
+],
+""
+]
+],
+"ipa": "j uː n oʊ s ʌ m θ ɪ ŋ j ɔːɹ ɹ ɐ ɡ ʊ d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1~5": {
+"ends": [
+[
+"Thank God!",
+[
+-6.9,
+-6.3
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-5.5,
+-5.8
+],
+""
+]
+],
+"ipa": "θ æ ŋ ɡ ɑː d s ʌ m b ʌ ɾ i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r~5": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+0.2,
+0.1
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ ɐ ɡ ʌ d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1+1~5": {
+"ends": [
+[
+"Thank God!",
+[
+-3.9,
+-4.4
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-5.6,
+-5.3
+],
+""
+]
+],
+"ipa": "ð eɪ w ɛ n t ð eɪ w ɛ n t θ æ ŋ k ɡ ɑː d s ʌ m b ʌ ɾ i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r+1~5": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-2.0,
+-9.1
+],
+""
+]
+],
+"ipa": "j uː n oʊ s ʌ m θ ɪ ŋ j oʊ ɹ ɐ ɡ ə d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1~6": {
+"ends": [
+[
+"Thank God!",
+[
+-4.2,
+-4.0
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-3.6,
+-2.2
+],
+""
+]
+],
+"ipa": "θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r~6": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-0.5,
+-6.5
+],
+""
+]
+],
+"ipa": "j oʊ ɹ ɐ ɡ ə d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1+1~6": {
+"ends": [
+[
+"Thank God!",
+[
+-4.8,
+-3.6
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-2.0,
+-2.4
+],
+""
+]
+],
+"ipa": "ð eɪ w ɛ n t ð eɪ w ɛ n t θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r+1~6": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-5.1,
+-3.9
+],
+""
+]
+],
+"ipa": "j uː n oʊ s ʌ m θ ɪ ŋ j ɔːɹ ɹ ɐ ɡ ʊ d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1~7": {
+"ends": [
+[
+"Thank God!",
+[
+-9.9,
+-9.4
+],
+""
+],
+[
+"Somebody WENT!",
+[
+2.1,
+0.9
+],
+"climbs"
+]
+],
+"ipa": "θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r~7": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-0.6,
+-1.8
+],
+""
+]
+],
+"ipa": "j oʊ ɹ ɐ ɡ ʊ d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1+1~7": {
+"ends": [
+[
+"Thank God!",
+[
+-4.6,
+-4.4
+],
+""
+],
+[
+"Somebody WENT!",
+[
+3.9,
+3.9
+],
+"climbs"
+]
+],
+"ipa": "ð eɪ w ɛ n t ð eɪ w ɛ n t θ æ ŋ k ɡ ɑː d s ʌ m b ʌ ɾ i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r+1~7": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-3.3,
+-9.3
+],
+""
+]
+],
+"ipa": "j uː n oʊ s ʌ m θ ɪ ŋ j oʊ ɹ ɐ ɡ ʊ d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+},
+"somebodywent.5rgzt1~8": {
+"ends": [
+[
+"Thank God!",
+[
+-3.9,
+-3.7
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-3.0,
+-2.8
+],
+""
+]
+],
+"ipa": "θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r~8": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-0.6,
+-1.4
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ ɐ ɡ ʌ d d ɹ aɪ v ɚ l uː l uː eɪ",
+"names": [
+"Lululeh"
+]
+},
+"somebodywent.5rgzt1+1~8": {
+"ends": [
+[
+"Thank God!",
+[
+-5.2,
+-5.3
+],
+""
+],
+[
+"Somebody WENT!",
+[
+-6.8,
+-6.9
+],
+""
+]
+],
+"ipa": "ð eɪ w ɛ n t ð eɪ w ɛ n t θ æ ŋ k ɡ ɑː d s ʌ m b ʌ d i w ɛ n t",
+"names": []
+},
+"gooddriver6.19v7i4r+1~8": {
+"ends": [
+[
+"You're a good driver, Lululeh.",
+[
+-0.5,
+-4.3
+],
+""
+]
+],
+"ipa": "j uː n oʊ s ʌ m θ ɪ ŋ j ɔːɹ ɹ ɐ ɡ ə d d ɹ aɪ v ɚ l uː l uː l eɪ",
+"names": []
+}
+}

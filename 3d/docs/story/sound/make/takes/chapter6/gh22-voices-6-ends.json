@@ -1,0 +1,786 @@
+{
+"iknowisaid.ndf4zf+1~1": {
+"ends": [
+[
+"I know.",
+[
+-5.5,
+-7.1
+],
+""
+]
+],
+"ipa": "h aɪ n oʊ aɪ d ɪ d s eɪ ɪ t",
+"names": []
+},
+"iknowasked.ndf4zf+1~1": {
+"ends": [
+[
+"I know.",
+[
+-6.0,
+-3.5
+],
+""
+]
+],
+"ipa": "j uː d ɪ d æ s k m iː h aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z+1~1": {
+"ends": [
+[
+"Just me.",
+[
+-7.1,
+-8.8
+],
+""
+]
+],
+"ipa": "ð ɜː z n oʊ b ʌ d i ɛ l s dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf+2~1": {
+"ends": [
+[
+"I know.",
+[
+-0.6,
+1.4
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z~1": {
+"ends": [
+[
+"Just me.",
+[
+-4.6,
+-4.0
+],
+""
+]
+],
+"ipa": "dʒ a s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf~1": {
+"ends": [
+[
+"I know.",
+[
+-5.6,
+-4.4
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ m s ɑː ɹ i",
+"names": []
+},
+"iknowisaid.ndf4zf~1": {
+"ends": [
+[
+"I know.",
+[
+-6.8,
+-6.8
+],
+""
+]
+],
+"ipa": "j ʉ ɹ aɪ t h aɪ n oʊ",
+"names": []
+},
+"iknowisaid.ndf4zf+1~2": {
+"ends": [
+[
+"I know.",
+[
+-2.0,
+-7.0
+],
+""
+]
+],
+"ipa": "h aɪ n oʊ h aɪ d ɪ d s eɪ ɪ t",
+"names": []
+},
+"iknowasked.ndf4zf+1~2": {
+"ends": [
+[
+"I know.",
+[
+1.4,
+2.9
+],
+"hangs"
+]
+],
+"ipa": "j uː d ɪ d æ s k m i h aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z+1~2": {
+"ends": [
+[
+"Just me.",
+[
+-8.7,
+-7.7
+],
+""
+]
+],
+"ipa": "ð ɛ z n oʊ b ʌ d i ɛ l s dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf+2~2": {
+"ends": [
+[
+"I know.",
+[
+2.7,
+1.9
+],
+"climbs"
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z~2": {
+"ends": [
+[
+"Just me.",
+[
+-12.5,
+-10.4
+],
+""
+]
+],
+"ipa": "dʒ a s m iː",
+"names": []
+},
+"iknowasked.ndf4zf~2": {
+"ends": [
+[
+"I know.",
+[
+0.8,
+-0.8
+],
+""
+]
+],
+"ipa": "h aɪ n oʊ aɪ m s ɑː ɹ i",
+"names": []
+},
+"iknowisaid.ndf4zf~2": {
+"ends": [
+[
+"I know.",
+[
+-8.9,
+-6.3
+],
+""
+]
+],
+"ipa": "j ɜː ɹ aɪ t aɪ n oʊ",
+"names": []
+},
+"iknowisaid.ndf4zf+1~3": {
+"ends": [
+[
+"I know.",
+[
+-4.0,
+-2.5
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ d ɪ d s eɪ ɪ t",
+"names": []
+},
+"iknowasked.ndf4zf+1~3": {
+"ends": [
+[
+"I know.",
+[
+-1.7,
+3.0
+],
+""
+]
+],
+"ipa": "j uː d ɪ d æ s k m i aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z+1~3": {
+"ends": [
+[
+"Just me.",
+[
+-9.0,
+-9.5
+],
+""
+]
+],
+"ipa": "ð ɜː z n oʊ b ʌ d i ɛ l s dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf+2~3": {
+"ends": [
+[
+"I know.",
+[
+-5.3,
+-3.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z~3": {
+"ends": [
+[
+"Just me.",
+[
+-8.2,
+-7.6
+],
+""
+]
+],
+"ipa": "dʒ a s m iː",
+"names": []
+},
+"iknowasked.ndf4zf~3": {
+"ends": [
+[
+"I know.",
+[
+-0.6,
+-1.0
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ m s ɔ ɹ i",
+"names": []
+},
+"iknowisaid.ndf4zf~3": {
+"ends": [
+[
+"I know.",
+[
+-6.2,
+-5.5
+],
+""
+]
+],
+"ipa": "j ɚ ɹ aɪ t aɪ n aʊ",
+"names": []
+},
+"iknowisaid.ndf4zf+1~4": {
+"ends": [
+[
+"I know.",
+[
+-0.7,
+1.9
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ d ɪ d s eɪ ɪ t",
+"names": []
+},
+"iknowasked.ndf4zf+1~4": {
+"ends": [
+[
+"I know.",
+[
+-4.2,
+-2.9
+],
+""
+]
+],
+"ipa": "j uː d ɪ d æ s k m i aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z+1~4": {
+"ends": [
+[
+"Just me.",
+[
+-6.8,
+-4.9
+],
+""
+]
+],
+"ipa": "ð ɜː z n oʊ b ʌ d i ɛ l s dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf+2~4": {
+"ends": [
+[
+"I know.",
+[
+-9.8,
+-6.7
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z~4": {
+"ends": [
+[
+"Just me.",
+[
+-6.9,
+-3.3
+],
+""
+]
+],
+"ipa": "dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf~4": {
+"ends": [
+[
+"I know.",
+[
+-3.2,
+-2.3
+],
+""
+]
+],
+"ipa": "aɪ n oʊ ɐ m s ɑː ɹ i",
+"names": []
+},
+"iknowisaid.ndf4zf~4": {
+"ends": [
+[
+"I know.",
+[
+-7.1,
+-7.3
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aɪ t h aɪ n oʊ",
+"names": []
+},
+"iknowisaid.ndf4zf+1~5": {
+"ends": [
+[
+"I know.",
+[
+-0.2,
+-1.3
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aɪ d ɪ d s eɪ ɪ t",
+"names": []
+},
+"iknowasked.ndf4zf+1~5": {
+"ends": [
+[
+"I know.",
+[
+-7.0,
+-3.4
+],
+""
+]
+],
+"ipa": "j uː d ɪ d æ s k m i aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z+1~5": {
+"ends": [
+[
+"Just me.",
+[
+-7.5,
+-6.0
+],
+""
+]
+],
+"ipa": "ð ɜː z n oʊ b ʌ d i ɛ l s dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf+2~5": {
+"ends": [
+[
+"I know.",
+[
+0.4,
+1.0
+],
+"hangs"
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z~5": {
+"ends": [
+[
+"Just me.",
+[
+-7.2,
+-5.7
+],
+""
+]
+],
+"ipa": "dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf~5": {
+"ends": [
+[
+"I know.",
+[
+-5.5,
+-5.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ ʌ m s ɑː ɹ i",
+"names": []
+},
+"iknowisaid.ndf4zf~5": {
+"ends": [
+[
+"I know.",
+[
+-5.0,
+-4.9
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aɪ t aɪ n oʊ",
+"names": []
+},
+"iknowisaid.ndf4zf+1~6": {
+"ends": [
+[
+"I know.",
+[
+-5.5,
+-6.3
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ d ɪ d s eɪ ɪ t",
+"names": []
+},
+"iknowasked.ndf4zf+1~6": {
+"ends": [
+[
+"I know.",
+[
+-12.2,
+-2.8
+],
+""
+]
+],
+"ipa": "j uː d ɪ d æ s k m i h aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z+1~6": {
+"ends": [
+[
+"Just me.",
+[
+-10.1,
+-8.4
+],
+""
+]
+],
+"ipa": "ð ɛ z n oʊ b ʌ d i ɛ l s dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf+2~6": {
+"ends": [
+[
+"I know.",
+[
+-11.3,
+-7.4
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z~6": {
+"ends": [
+[
+"Just me.",
+[
+-9.7,
+-6.6
+],
+""
+]
+],
+"ipa": "dʒ a s m iː",
+"names": []
+},
+"iknowasked.ndf4zf~6": {
+"ends": [
+[
+"I know.",
+[
+1.3,
+-1.1
+],
+""
+]
+],
+"ipa": "h aɪ n oʊ aɪ m s ɑ ɹ i",
+"names": []
+},
+"iknowisaid.ndf4zf~6": {
+"ends": [
+[
+"I know.",
+[
+-8.6,
+-7.4
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aɪ t aɪ n oʊ",
+"names": []
+},
+"iknowisaid.ndf4zf+1~7": {
+"ends": [
+[
+"I know.",
+[
+-3.0,
+-3.2
+],
+""
+]
+],
+"ipa": "h aɪ n oʊ aɪ d ɪ d s eɪ ɪ t",
+"names": []
+},
+"iknowasked.ndf4zf+1~7": {
+"ends": [
+[
+"I know.",
+[
+-1.5,
+1.1
+],
+""
+]
+],
+"ipa": "j uː d ɪ d æ s k m i aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z+1~7": {
+"ends": [
+[
+"Just me.",
+[
+-10.3,
+-8.7
+],
+""
+]
+],
+"ipa": "ð ɛ z n oʊ b ʌ d i ɛ l s dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf+2~7": {
+"ends": [
+[
+"I know.",
+[
+0.7,
+1.9
+],
+"hangs"
+]
+],
+"ipa": "h aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z~7": {
+"ends": [
+[
+"Just me.",
+[
+-5.2,
+-3.8
+],
+""
+]
+],
+"ipa": "dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf~7": {
+"ends": [
+[
+"I know.",
+[
+-1.3,
+-1.7
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ m s ɑː ɹ i",
+"names": []
+},
+"iknowisaid.ndf4zf~7": {
+"ends": [
+[
+"I know.",
+[
+-4.4,
+-5.0
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aɪ t aɪ n oʊ",
+"names": []
+},
+"iknowisaid.ndf4zf+1~8": {
+"ends": [
+[
+"I know.",
+[
+-5.6,
+-5.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ d ɪ d s eɪ ɪ t",
+"names": []
+},
+"iknowasked.ndf4zf+1~8": {
+"ends": [
+[
+"I know.",
+[
+-3.3,
+-3.1
+],
+""
+]
+],
+"ipa": "j uː d ɪ d æ s k m i h aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z+1~8": {
+"ends": [
+[
+"Just me.",
+[
+-9.8,
+-11.0
+],
+""
+]
+],
+"ipa": "ð ɜː z n oʊ b ʌ d i ɛ l s dʒ ʌ s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf+2~8": {
+"ends": [
+[
+"I know.",
+[
+-6.5,
+-5.7
+],
+""
+]
+],
+"ipa": "aɪ n oʊ",
+"names": []
+},
+"justme.6g6m8z~8": {
+"ends": [
+[
+"Just me.",
+[
+-8.6,
+-7.3
+],
+""
+]
+],
+"ipa": "tʃ a s t m iː",
+"names": []
+},
+"iknowasked.ndf4zf~8": {
+"ends": [
+[
+"I know.",
+[
+-12.6,
+-9.6
+],
+""
+]
+],
+"ipa": "h aɪ n oʊ aɪ m s ɑː ɹ i",
+"names": []
+},
+"iknowisaid.ndf4zf~8": {
+"ends": [
+[
+"I know.",
+[
+-4.2,
+-2.8
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aɪ t aɪ n oʊ",
+"names": []
+}
+}

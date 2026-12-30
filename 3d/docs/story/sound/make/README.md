@@ -78,3 +78,12 @@ One recording a line of `3d/js/features/fivemin/lines.js`, in `3d/assets/fivemin
 - `python five-voice.py pack 1` treats and packs again without speaking. `python five-voice.py hear out.json 1` reads everything back.
 - Every line comes out at -18 LUFS, which is what `sound.js` was mixed under.
 - 1.5 with its voices and sounds as one mp3, played by the game's own code: `3d/docs/next/five/sound/listen-ride.js`.
+
+## Where chapter 6 stands (paused on 2026-12-30, WIP)
+
+- **Done:** 6.2, 6.5, 6.6 (28 lines), ready to join as e99ca2011 on `ci/five-voices-six` (on top of ci/five-six 2afea2822). Which take each line uses: `pick` or `file` in `five-lines.json`; `five-voices.json` says what it was made from.
+- **Not begun, words final:** 6.7, 14 lines (`whosaidit` … `maybewalk`, in lines.js on ci/five-six fd39e2045; how they're said: `3d/docs/next/five/bigwater.md`, "How they say it"). `thatsme38` is one recording with half a second of nothing before "…oh.". Those words aren't in this branch's lines.js yet: copy the block over first.
+- **Not begun, words final:** the bagel, 3 lines on ci/five-water 5274952ee: `isthislakewood` and `thankslady` (`bagelman`), `almostlake` (Lulu, cheerful, called across water). The man needs a new voice: elderly, polite, not the least bit surprised, he asks like somebody on a train platform. So first a description and a text for him in `five-cast.py`, `round 6 cast=… castseeds=5` (the take that's chosen goes to `takes-five/say/`, its words into `words.json`, his name into `WHO` in `five-voice.py`), and only then a round for his two lines.
+- **Who speaks with which voice:** `WHO` in `five-voice.py` → `takes-five/say/<name>.flac` + `words.json`; whispering: `HUSH`. Bunim is number 2 (`p5`); 1 and 3 are kept for the owner's ear in `3d/docs/next/five/voices/`.
+- **Raw takes** (only on ci/five-voices, never to be landed): `takes/chapter6/` (gh20 to gh22 = the three rounds, with `heard` and `ends`), `takes/chapter6-cuts/` (sentences cut out of them), `takes/chosen/` (the chosen take of every line of chapters 1 to 6 before it's treated; `pack` wants them as `five-lines/<key>.<mark>.wav` in the working folder). The takes of chapters 1 to 5 that weren't chosen are not kept.
+- `tools/`: the small scripts for looking at takes, as they were in the working folder (paths in them point there). `run.sh five-voice.py …` starts one; `show.py` lists takes, `wt.py` the weight of each word, `cut7.py` cuts a sentence out at the pauses, `who.py` compares voices.
