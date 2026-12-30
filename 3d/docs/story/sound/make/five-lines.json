@@ -617,6 +617,12 @@
     "Back in five minutes!",
     "Back in five minutes!!"
    ]
+  },
+  "whateveryoulike": {
+   "lu": -20
+  },
+  "iknowtheyare": {
+   "lu": -19
   }
  }
 }
