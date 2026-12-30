@@ -8,8 +8,8 @@ import { END, NOISE } from "./storm.js";
 import { WATER, HIT } from "./bagelset.js";
 import * as P from "./props.js";
 const V = THREE.Vector3, PI = Math.PI;
-/** z: where the road is nearest to it · at: the middle of the screen from there [x, z], low: how high its lower edge is · n: which way it looks · slows: how fast they go while they look, waits: till they drive in by themselves · movie: from … to (s), and from where the word is */
-export const FILM = { z: -120, at: [26, -16], low: 1.3, n: [-0.80, 0.60], slows: 3.4, waits: 5, movie: [4.3, 13.4, 13.5, 18] };
+/** z: where the road is nearest to it · at: the middle of the screen from there [x, z], low: how high its lower edge is · n: which way it looks · slows: how fast they go while they look, waits: till they drive in by themselves · hush: when the noise goes away (s) · movie: from … to (s), and from where the word is */
+export const FILM = { z: -120, at: [26, -16], low: 1.3, n: [-0.80, 0.60], slows: 3.4, waits: 5, movie: [4.3, 13.4, 13.5, 18], hush: 1.7 };
 const cam = (d, h, s = 0) => [FILM.at[0] + FILM.n[0] * d + FILM.n[1] * s, h, FILM.at[1] + FILM.n[1] * d - FILM.n[0] * s];
 const SHOT = {
     sees: { rel: "car", t: [[-1.5, 3.5, -7.8], [4.6, 2.4, 14], 58], w: [[-1.0, 2.7, -7.2], [3.6, 2.4, 14], 44], go: { secs: 5, late: 1.0, t: [[-1.7, 3.3, -7.4], [7.0, 2.9, 14], 56], w: [[-1.2, 2.5, -6.8], [5.6, 2.8, 14], 42] } },
@@ -17,7 +17,7 @@ const SHOT = {
     across: { rel: "at", t: [cam(92, 14.0), [11, 1.0, -4.5], 35], w: [cam(80, 11.0), [10, 2.6, -4], 25], drift: [-0.12, 0, -0.16] },
     word: { rel: "at", t: [cam(84, 13.0), [15.5, 1.2, -8], 33], w: [cam(74, 10.0), [14.5, 2.0, -7.4], 26], drift: [0.12, 0, -0.09] },
 };
-Object.assign(X.NEEDS, { schlep: ["rain-roof", "rain-ground", "tires-wet", "wipers", "sea-storm", "wind-low", "coin", "splash", "water-run"] });
+Object.assign(X.NEEDS, { schlep: ["rain-roof", "rain-ground", "tires-wet", "wipers", "sea-storm", "wind-low", "coin", "water-run"] });
 export const need = () => { X.load("schlep"); return all(); };
 const CARS = 12;
 
@@ -46,14 +46,14 @@ float hole=1.-torn*.62*smoothstep(.35,.62,e*.5+g*.5);c=c*in_.x*in_.y*F*hole+c*fo
     },
     tick(N, dt) {
         const f = N.film, [a, b, c, d] = FILM.movie; f.t += dt; if (f.word) { if (f.t >= d) f.t = c + 0.01; } else if (f.t >= (N.whole ? b : 8.95)) f.t = a; const k = Math.floor(f.t * 12); if (k !== f.at) { f.at = k; frameOf(f.g, f.t); f.tex.needsUpdate = true; } f.col.lerp(COL.set(f.word ? "#7fa0b8" : f.t < 9 ? "#d08a66" : "#a9d3ea"), tau(dt, 5));
-        // the noise goes away
-        N.ears = lerp(N.ears, 0.10, tau(dt, 0.9)); N.rain = lerp(N.rain, 0.12, tau(dt, 0.9));
+        // they come with all their noise; and then it goes away
+        if (N.t > FILM.hush) N.still = lerp(N.still || 0, 1, tau(dt, 3));
         const L = N.list, C = N.cars; let n = 0; for (let i = 0; i < L.length && n < CARS; i++) { const q = L[i]; if (q.z > FILM.z + 46 || q.z < FILM.z - 40) continue; C[n++].set(q.x, q.z, q.h, cl((i ? N.T.v[i] : N.v) / 5)); } while (n < CARS) C[n++].set(0, 1e4, 0, 0);
     },
     lights(N) { const s = N.set.sun, near = cl(1.35 - Math.hypot(N.me.x - FILM.at[0], N.me.z - FILM.z - FILM.at[1]) / 90), wob = 0.88 + 0.12 * Math.sin(N.t * 9.3) * Math.sin(N.t * 5.1); s.color.copy(N.film.col); if (!/across|word/.test(N.shot)) { s.position.set(FILM.at[0] - N.me.x, 9, FILM.z + FILM.at[1] - N.me.z); s.intensity = 2.3 * near * wob; N.set.hemi.intensity = 1.25; } else { s.position.set(-FILM.n[0], 0.7, -FILM.n[1]); s.intensity = 1.7 * wob; N.set.hemi.intensity = 0.55; } },
 };
 const COL = new THREE.Color();
-export const enter = () => { const N = opens(DEF); N.ears = N.rain = 0.7; };
+export const enter = () => { const N = opens(DEF); N.ears = N.rain = 1; };
 
 export async function movie() {
     const N = sea.st, alive = () => sea.st === N; N.eyes = new V(FILM.at[0], FILM.low + 6, FILM.z + FILM.at[1]); cut("sees"); N.want = FILM.slows; N.hard = 1.5; await wait(3.4); if (!alive()) return;
