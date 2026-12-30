@@ -37,7 +37,7 @@ export const note = v => cl(Math.floor((v + SHEET.half) / (2 * SHEET.half) * 10)
 // ── the pen ──
 /** THE HAND. wet: how fast the line comes after the thumb (1/s): what's shaky is rounded off, and one doesn't feel it. back: she stays this far behind the thumb (m), so that she knows a corner before she's in it.
  *  How fast she lays: slow + backlog × eager, up to top; far behind (m): up to rush. hop: how fast she runs to where the next stroke begins. corner: how sharp a bend gets a coin of its own (rad). */
-export const HAND = { wet: 38, back: 0.7, slow: 2.6, eager: 1.5, top: 9.5, rush: 14.25, far: [14, 45], hop: 17, acc: 46, corner: 0.9 };
+export const HAND = { wet: 38, back: 1, slow: 2.6, eager: 1.5, top: 9.5, rush: 14.25, far: [14, 45], hop: 17, acc: 46, corner: 0.9 };
 export class Pen {
     constructor(o = {}) { this.path = []; this.i = 0; this.u = o.u ?? 4; this.v = o.v ?? 0; this.h = o.h || 0; this.speed = 0; this.left = o.left ?? SHEET.cart; this.down = false; this.last = null; this.gold = false; this.dist = 0; }
     /** The thumb is down, at a place on the road. */
@@ -53,7 +53,7 @@ export class Pen {
     get behind() { const l = this.path[this.path.length - 1]; if (!l || this.i >= this.path.length) return 0; const p = this.path[this.i]; return l.s - p.s + hyp(p.u - this.u, p.v - this.v); }
     get idle() { return this.i >= this.path.length && !this.down; }
     /** How sharply the line turns at node i, looked at half a metre to both sides. */
-    turn(i) { const P = this.path, c = P[i]; if (c.w != null) return c.w; let a = i, b = i; while (a > 0 && !P[a].start && c.s - P[a].s < 0.55) a--; while (b < P.length - 1 && !P[b].end && P[b].s - c.s < 0.55) b++; if (a === i || b === i) return 0; const x = Math.atan2(c.v - P[a].v, c.u - P[a].u), y = Math.atan2(P[b].v - c.v, P[b].u - c.u); const w = Math.abs(Math.atan2(Math.sin(y - x), Math.cos(y - x))); return b === P.length - 1 && !P[b].end ? w : c.w = w; }
+    turn(i) { const P = this.path, c = P[i]; if (c.w != null) return c.w; let a = i, b = i; while (a > 0 && !P[a].start && c.s - P[a].s < 0.55) a--; while (b < P.length - 1 && !P[b].end && P[b].s - c.s < 0.55) b++; if (c.s - P[a].s < 0.3 || P[b].s - c.s < 0.3) return 0; const x = Math.atan2(c.v - P[a].v, c.u - P[a].u), y = Math.atan2(P[b].v - c.v, P[b].u - c.u); const w = Math.abs(Math.atan2(Math.sin(y - x), Math.cos(y - x))); return b === P.length - 1 && !P[b].end ? w : c.w = w; }
     /** Is node j the point of a corner? */
     bend(j) { const P = this.path, p = P[j]; if (p.start || p.end || this.turn(j) < HAND.corner) return false; const m = this.turn(j); for (let k = j - 5; k <= j + 5; k++) if (k !== j && k > this.path.from && P[k] && Math.abs(P[k].s - p.s) < 0.45 && !P[k].start && (this.turn(k) > m || this.turn(k) === m && k < j)) return false; return true; }
     /** One frame. lay(u, v, fresh, late): a coin, `late` seconds into this frame; it answers where the coin really lies. */
