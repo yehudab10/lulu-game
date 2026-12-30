@@ -113,10 +113,11 @@ function rope(dt, Pr) {
     const S = T.S, x = input.moveX || 0, act = !!(Pr.interact || Pr.confirm); let p = 0, press = act; if (T.first > 0 && (T.first -= dt) <= 0) S.strike(-70, -230, 0.6);
     if (Math.abs(x) < 0.3) T.edge = 0; else if (Math.abs(x) > 0.5 && T.edge !== Math.sign(x)) { T.edge = Math.sign(x); p = T.edge; } if (T.taps) { p = T.taps; T.taps = 0; press = true; } if (p > 0) press = true;
     // (✋ is one pull with whichever hand is free; whatever is held down, the stick to any side, ✋, a finger, goes on pulling hand over hand, slower. In the wind she holds on)
-    let easy = 1; if (!T.gust && !T.swing && !T.kick) { if (act && !p) p = -T.last || 1; if (!p && T.t - T.lastT > ROPE.held && T.intro <= 0 && (Math.hypot(x, input.moveY || 0) > 0.5 || input.interactHeld || T.fingers && T.fingers.size)) { p = -T.last || 1; easy = ROPE.easy; } }
+    const held = Math.hypot(x, input.moveY || 0) > 0.5 || input.interactHeld || !!(T.fingers && T.fingers.size); let easy = 1; if (!T.gust && !T.swing && !T.kick) { if (act && !p) p = -T.last || 1; if (!p && T.t - T.lastT > ROPE.held && T.intro <= 0 && held) { p = -T.last || 1; easy = ROPE.easy; } }
     if (T.intro > 0) { T.intro -= dt; if (T.intro < 1.9 && p) T.intro = 0; else p = 0; }
     const wall = wallR(T.y + 0.4), gap = DIM.px + T.sx - 0.98 - wall, L = DIM.pivot - T.HK - T.y; T.idle += dt; T.gap = gap;
     // the wall comes: feet first, and off again
+    if (held && gap < 0.6) press = true;      // (a hand that's down has her feet up as well, only later)
     if (press && !T.kick && T.vx < -0.25 && gap < 1.25 && (T.gust || gap < 0.5)) { T.kick = 0.5; T.vx = 3.1; T.pend += 1.15; T.slow = 0.13; T.shake = 0.05; p = 0; T.good = 2; T.did.kick = 1; T.ears.kick(); rumble(0.9, 0.5, 160, true); T.lastT = T.t; T.idle = 0; if (T.gust) T.gust.t = 99; }
     if (T.kick > 0) T.kick = Math.max(0, T.kick - dt); if (p && !T.kick) pull(p, easy);
     // gusts
