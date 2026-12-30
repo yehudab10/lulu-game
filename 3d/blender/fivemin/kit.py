@@ -159,9 +159,11 @@ def shade(meshes, groups, rays=110, far=.32, also=()):
                 n = m.N[i]; a = nrm(np.cross(n, [0, 1, 0] if abs(n[1]) < .9 else [1, 0, 0])); b = np.cross(n, a); q = m.V[i] + n * .004; m.vis[i] = sum(tr.ray_cast(q, a * d[0] + b * d[1] + n * d[2], 2.)[3] is None for d in D)
         a = np.clip(1 - (1 - m.occ) * 1.12 * m.AO, .12, 1)[:, None]; sky = (.86 + .14 * S(-1, .5, m.N[:, 1]))[:, None]; m.K = np.clip(m.K * a ** np.array([.78, 1.02, 1.0]) * (1 - (1 - sky) * m.AO[:, None]), 0, 1)
 
-def lean(m, parts, but=(), see=1):
-    """what nobody can ever see (under the hair, inside a curl) goes"""
-    k = m.S[m.T[:, 0], 1]; t = np.isin(m.P, parts) & ~np.isin(k, but) & (m.vis[m.T].max(1) <= see); T, P = m.T[~t], m.P[~t]; use = np.unique(T); at = np.full(len(m.V), -1); at[use] = np.arange(len(use)); m.T, m.P = at[T], P
+def lean(m, parts, but=(), see=1, ring=False):
+    """what nobody can ever see (under the hair, inside a curl) goes; ring: only where the triangles beside it are hidden too (between curls one sees the middle of a triangle whose corners are all covered)"""
+    vis = m.vis
+    if ring: q = vis[m.T].max(1); vis = np.array(vis); np.maximum.at(vis, m.T.ravel(), np.repeat(q, 3))
+    k = m.S[m.T[:, 0], 1]; t = np.isin(m.P, parts) & ~np.isin(k, but) & (vis[m.T].max(1) <= see); T, P = m.T[~t], m.P[~t]; use = np.unique(T); at = np.full(len(m.V), -1); at[use] = np.arange(len(use)); m.T, m.P = at[T], P
     for q in ("V", "N", "K", "S", "vis"): setattr(m, q, getattr(m, q)[use])
     m.W = [m.W[i] for i in use]; M = {}
     for n, L in m.M.items():
