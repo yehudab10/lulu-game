@@ -22,7 +22,7 @@ def ears(m, hc, skin, x, k=1., y=-.022):
     for g in (1, -1): V, T = ball(hc + [g * x, y, .0], (.014 * k, .036 * k, .026 * k), 6, 4); m.add(V, T, C(skin) * [1, .87, .83], {"head": 1.}, "all", kind=SKINNY)
 def shape(m, j, R, col, kind=PLAIN, part="all", n=16, folds=(6, .4), hem=True, w=None, gap=0., s=ang, dark=.38):
     """round the body, from the hem (the first row) up. gap: how far it stands open in front (radians each side)"""
-    w = torsow(j) if w is None else w; s = s if kind in (HAIR, STRIPES, CHECKS) else None
+    w = torsow(j) if w is None else w; s = s if kind in (HAIR, PRINT, CHECKS) else None
     if gap:
         A = np.linspace(gap, 2 * math.pi - gap, n); f = surfof(R, folds); V, T = grid([[f(r[0], a) for a in A] for r in R], False); q = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T[:, ::-1] if (q * V[T].mean(1) * [1, 0, 1]).sum() < 0 else T; m.add(V, T, col, w, part, kind=kind, s=s); m.add(V, T[:, ::-1], C(col) * dark, w, part, .5, kind=PLAIN if kind < 12 else kind, s=s); return
     V, T = fix(*grid(shell(R, n, folds))); m.add(V, T, col, w, part, kind=kind, s=s)
