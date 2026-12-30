@@ -1,4 +1,4 @@
-// features/fivemin/cart.js — MIREL'S CART (chapter 5; 5.1 to 5.4 push it and ride it, 5.5 writes with it). The model is a gray box: the artist's comes in its place, with the same names in it (smFlap, smGold, smWheelFL …).
+// features/fivemin/cart.js — THE CART. The model is a gray box; a real one comes in its place, with the same names in it (smFlap, smGold, smWheelFL …).
 // It stands on y = 0 and looks along +z. The handle is behind: HANDLE.
 //   const c = makeCart(); scene.add(c.obj); c.level(0…1): how much gold is in it; c.flap(true): open; c.hop(k): everything in it jumps; c.tick(dt, metres a second, how it turns)
 //   c.on = (what, k) => …: "squeak" (once a turn of the wheel, k: how fast 0…1), "land" (after a hop)

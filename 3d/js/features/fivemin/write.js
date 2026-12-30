@@ -1,5 +1,5 @@
-// features/fivemin/write.js — WHAT YOU WROTE (chapter 5.5): the highway from above, and one thumb. Where the thumb goes, Lulu comes running after it with the cart, and it leaves gold; near the sea it rings high,
-// near the land low, and at every eighth coin the cart hops: that's the beat. Nothing is asked, nothing is counted on the screen, nothing can go wrong. The words and the last eight come around it.
+// features/fivemin/write.js — WRITING: the highway from above, and one thumb. Where the thumb goes, Lulu comes running after it with the cart, and it leaves gold; near the sea it rings high,
+// near the land low, and at every eighth coin the cart hops: that's the beat. Nothing is asked, nothing is counted on the screen, nothing can go wrong.
 // (state "smWrite"; the numbers: wrote.js, the picture: sheet.js, the cart: cart.js)
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
@@ -17,9 +17,9 @@ import { makeCart, HANDLE } from "./cart.js";
 import { Ink, Pen, note, read as readAll, SHEET } from "./wrote.js";
 import { Gold, LAMP, VIEW, at, hang, makeSheet, under } from "./sheet.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
-/** big: how much bigger than life the two and the cart are from up here · Lulu behind the cart (m) · the sheet moves on: when less than this much of it is empty (0…1), so long after the thumb is up (s), so far (what was written last lies there, 0…1; the phone sideways, upright), how fast · side: one sees this much more of the sea's side (m; sideways, upright) ·
+/** big: how much bigger than life Lulu and the cart are from up here · her: how much Mirel is, and lean: how far she's tipped toward the lens (rad), or one would see nothing but her hair · Lulu behind the cart (m) · the sheet moves on: when less than this much of it is empty (0…1), so long after the thumb is up (s), so far (what was written last lies there, 0…1; the phone sideways, upright), how fast · side: one sees this much more of the sea's side (m; sideways, upright) ·
  *  edge: with the thumb this near the edge the paper comes along (0…1), so fast (m/s) · two: a second finger within so long is a hand that pushes (s) · stick: how fast with a stick or keys (m/s) */
-export const WR = { big: 1.55, arm: 0.9, on: 0.38, wait: 0.7, to: [0.3, 0.42], side: [0.75, 1.35], pan: 2.6, edge: 0.13, pull: 9, two: 0.35, stick: 7 };
+export const WR = { big: 1.55, her: 1.75, lean: 0.65, arm: 0.9, on: 0.38, wait: 0.7, to: [0.3, 0.42], side: [0.75, 1.35], pan: 2.6, edge: 0.13, pull: 9, two: 0.35, stick: 7 };
 /** The low notes under it, one every eight coins; with the ten above them it's never wrong. (A flat, F, D flat, E flat, as the radio in chapter 1.) */
 /** Everything rings on one grid (s): three to a coin when she runs as she likes to, two when she hurries. One doesn't hear it, one hears that it's music. */
 const GRID = 0.0421;
@@ -28,7 +28,7 @@ let N = null;
 export const now = () => N;
 export const need = () => Promise.all([FOLK.ready("lulu", "mirel"), X.load("write")]);
 
-/** What one hears. Every note is written down, too (N.heard: tests, and the cars play it again). */
+/** What one hears. Every note is written down, too (N.heard). */
 function voice() {
     const M = X.mouth(), play = (m, vol, late, pan) => { const take = m < 74 ? 1 : m < 86 ? 2 : 3; M.play("coin", { take, rate: 2 ** ((m - 56 - take * 12) / 12), vol, late, pan }); }; let last = -1, same = 0, k = 0;
     return { M,
@@ -36,13 +36,15 @@ function voice() {
         coin(v, i, late, pan, own = true) { const n = note(v), m = HIGH(n); same = n === last ? same + 1 : 0; last = n; k++; const beat = i % 8 === 0, half = i % 4 === 0, vol = beat ? 0.95 : half ? 0.74 : 0.56 + 0.1 * (i % 2); play(m, vol * (same > 3 ? 0.85 : 1), late, pan * 0.6); if (same > 1 && i % 2) play(m + (same % 4 === 1 ? 7 : 12), 0.2, late + 0.012, pan * 0.6); if (own && N) N.heard.push([N.t + late, m, vol]); if (beat) { const b = LOW[Math.floor(i / 8) % LOW.length]; play(b + 12, 0.5, late, 0); play(b, 0.62, late, 0); if (own && N) N.heard.push([N.t + late, b, 0.6]); } },
         /** under the thumb itself, before the gold is there: the same note, far away; she plays it after one */
         touch(v, k) { const m = HIGH(note(v)); M.play("coin", { take: m < 74 ? 1 : m < 86 ? 2 : 3, rate: 2 ** ((m - 56 - (m < 74 ? 1 : m < 86 ? 2 : 3) * 12) / 12), vol: 0.2 * k, hz: 2600, late: Math.max(0, Math.ceil(N.t / GRID) * GRID - N.t) }); N.heard.push([N.t, m, 0.12 * k, 1]); },
+        /** over a coin that lies there already: it rings again */
+        again(n, late) { if (N.t - (N.at2 || -1) < GRID * 1.9) return; N.at2 = N.t; play(HIGH(n), 0.34, Math.max(0, Math.ceil((N.t + late) / GRID) * GRID - N.t), 0); },
         soft(n) { play(HIGH(n), 0.13, 0, 0.3); if (N) N.heard.push([N.t, HIGH(n), 0.13]); },
         tick(sea = 1) { M.tick(); M.to("sea-storm", 0.13 * sea, { hz: 850, tc: 0.8, rate: 0.72 }); }, clank(k) { const e = N ? 1 - N.pen.left / SHEET.cart : 0; M.play("kick", { vol: (0.18 + 0.3 * e * e) * k, rate: 1.4 + 0.9 * e }); }, stop() { M.stop(0.8); } };
 }
-/** The line the thumb leaves on the wet road, until the gold is there: a soft spot of light every hand's breadth. */
+/** The line the thumb leaves on the wet road, until the gold is there: a soft spot of light every hand's breadth (the brighter one counts: rubbing in one place doesn't make it whiter). */
 function trail(set) {
     const CAP = 1600, g = new THREE.PlaneGeometry(1, 1), S = new THREE.InstancedBufferAttribute(new Float32Array(CAP).fill(-1e6), 1), U = { uDone: { value: 0 }, uTip: { value: 0 }, uT: { value: 0 } }; g.rotateX(-Math.PI / 2); g.setAttribute("aS", S);
-    const m = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: `attribute float aS;uniform float uDone,uTip,uT;varying vec2 p;varying float vA,vK;void main(){p=position.xz*2.;float d=aS-uDone;vK=exp(-abs(aS-uTip)*.7);vA=smoothstep(-.3,.5,d)*(.085+.02*sin(aS*2.2-uT*7.));gl_Position=vA<.001?vec4(2.,2.,2.,1.):projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position*(1.05+.3*vK),1.);}`, fragmentShader: "varying vec2 p;varying float vA,vK;void main(){float r=dot(p,p),a=max(0.,1.-r);gl_FragColor=vec4(mix(vec3(.36,.60,1.),vec3(.85,.93,1.),vK)*a*a*vA*(1.+.35*vK),1.);\n#include <colorspace_fragment>\n}" }), CAP); m.count = 0; m.frustumCulled = false; m.position.y = 0.02; m.renderOrder = 0; set.own(g, m.material); set.scene.add(m);
+    const m = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, vertexShader: `attribute float aS;uniform float uDone,uTip,uT;varying vec2 p;varying float vA,vK;void main(){p=position.xz*2.;float d=aS-uDone;vK=exp(-abs(aS-uTip)*.7);vA=smoothstep(-.3,.5,d)*(.66+.08*sin(aS*2.2-uT*7.));gl_Position=vA<.001?vec4(2.,2.,2.,1.):projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position*(1.05+.3*vK),1.);}`, fragmentShader: "varying vec2 p;varying float vA,vK;void main(){float r=dot(p,p),a=max(0.,1.-r);gl_FragColor=vec4(mix(vec3(.36,.60,1.),vec3(.85,.93,1.),max(vK,a*a*a*.6))*a*vA*(1.+.35*vK),1.);\n#include <colorspace_fragment>\n}" }), CAP); m.count = 0; m.frustumCulled = false; m.position.y = 0.02; m.renderOrder = 0; set.own(g, m.material); set.scene.add(m);
     let n = 0, q = 0; const M4 = new THREE.Matrix4();
     return { m, tick(dt, pen) {
         U.uT.value += dt; const L = pen.path; if (L !== this.L) { this.L = L; n = 0; q = 0; S.array.fill(-1e6); S.needsUpdate = true; } const was = n = Math.max(n, pen.i - 4);
@@ -70,11 +72,11 @@ function ripples(set) {
 const ripple = (u, v) => N.rip.hit(u, v);
 
 // ── there ──
-/** o: { u: where she stands on the sheet, closed: true (the hand doesn't write yet) } */
+/** o: { u: where she stands on the sheet, closed: true (the hand doesn't write yet), free: true (nothing is kept, and nothing was there), empty(): the cart is empty, and it has been quiet for a while } */
 export function enter(o = {}) {
-    HUD.prompt(""); const S = makeSheet(), f = facts(), ink = new Ink(f.wrote), L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart(), last = ink.n ? null : { u: o.u ?? 5, v: -1.5 }, gold = new Gold(); S.set.scene.add(gold.obj, cart.obj, L.obj, M.obj); const old = ink.n ? reread(ink, gold) : null, p = old || last;
-    N = { S, L, M, cart, gold, ink, trail: trail(S.set), rip: ripples(S.set), pen: new Pen({ u: p.u + (old ? 1.2 : 0), v: p.v, left: SHEET.cart - ink.n }), open: !o.closed, t: 0, idle: 0, at: 0, pv: 0, glide: null, wait: 9, turn: null, a: 1.2, heard: [], lulu: [p.u - 1.2, p.v], saved: ink.n, mu: p.u - 3, mv: 0.4, own: [], V: voice(), slot: 0, rang: [], strum: 0 }; N.first = true;
-    cart.on = (w, k) => { if (w === "land" && N) N.V.clank(k); }; for (const q of [L.obj, cart.obj, M.obj]) q.scale.setScalar(WR.big); M.wear({ coat: true, bag: true }); N.hands = hands(); faces(S.set.camera); setState("smWrite");
+    HUD.prompt(""); const S = makeSheet(), f = facts(), ink = new Ink(o.free ? "" : f.wrote), L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart(), last = ink.n ? null : { u: o.u ?? 5, v: -1.5 }, gold = new Gold(); const tip = new THREE.Group(); tip.add(M.obj); S.set.scene.add(gold.obj, cart.obj, L.obj, tip); const old = ink.n ? reread(ink, gold) : null, p = old || last;
+    N = { S, L, M, tip, cart, gold, ink, trail: trail(S.set), rip: ripples(S.set), pen: new Pen({ u: p.u + (old ? 1.2 : 0), v: p.v, left: SHEET.cart - ink.n, has: gold.L }), free: !!o.free, empty: o.empty || null, open: !o.closed, t: 0, idle: 0, at: 0, pv: 0, glide: null, wait: 9, turn: null, a: 1.2, heard: [], lulu: [p.u - 1.2, p.v], saved: ink.n, mu: p.u - 3, mv: 0.4, own: [], V: voice(), slot: 0, rang: [], strum: 0 }; N.first = true; N.pen.again = (i, late) => { N.gold.ring(i, late); N.V.again(note(N.gold.L[i].v), late); };
+    cart.on = (w, k) => { if (w === "land" && N) N.V.clank(k); }; for (const q of [L.obj, cart.obj, M.obj]) q.scale.setScalar(WR.big); tip.scale.setScalar(WR.her); M.obj.scale.setScalar(1); M.wear({ coat: true, bag: true }); N.hands = hands(); faces(S.set.camera); setState("smWrite");
 }
 const reread = (ink, gold) => { let l = null; for (const c of readAll(ink.text)) { gold.add(c.u, c.v, true); l = c; } return l; };
 registerState("smWrite", {
@@ -84,7 +86,7 @@ registerState("smWrite", {
     update(dt, P) { if (N) tick(dt, P); },
 });
 /** Into the save: after every stroke, and in a long one every sixteen coins. */
-function keep(all) { const f = facts(); if (f.wrote === N.ink.text || !N.ink.n) return; if (all || N.ink.n - N.saved >= 16) { f.wrote = N.ink.text; N.saved = N.ink.n; saveSoon(); } }
+function keep(all) { if (N.free) return; const f = facts(); if (f.wrote === N.ink.text || !N.ink.n) return; if (all || N.ink.n - N.saved >= 16) { f.wrote = N.ink.text; N.saved = N.ink.n; saveSoon(); } }
 function lay(u, v, fresh, late) {
     const p = N.ink.add(u, v, fresh), i = N.ink.n - 1, s = _a.set(p.u, 0, -p.v).project(N.S.set.camera).x; let slot = Math.ceil((N.t + late) / GRID - 0.15); if (slot <= N.slot) slot = N.slot + 1; if (slot * GRID - N.t - late > 0.13) slot = Math.ceil((N.t + late) / GRID); N.slot = slot; late = Math.max(0, slot * GRID - N.t);
     N.gold.add(p.u, p.v, false, late); N.V.coin(p.v, i, late, cl(s, -1, 1)); if (i % 8 === 0) { N.cart.hop(1); rumble(0.35, 0.3, 40); } else rumble(0.05, 0.22, 12); return p;
@@ -105,7 +107,7 @@ function tick(dt, P) {
     if (N.byStick) { const d = N.tip[0] - N.at, r = half * 0.45; if (Math.abs(d) > r) N.at = cl(N.at + (d - Math.sign(d) * r) * tau(dt, 4), half - 8, SHEET.len + 4 - half); }
     // …and with the thumb up it moves on by itself, when there isn't much of it left
     if (!pen.down && !N.hands.F.size && !N.byStick) { N.wait += dt; const end = pen.path.length ? Math.max(...pen.path.slice(-160).map(p => p.u)) : pen.u; if (!N.glide && N.touched && N.wait > WR.wait && end - (N.at - half) > (1 - WR.on) * 2 * half) N.glide = Math.min(end - lerp(...WR.to, N.turn) * 2 * half + half, SHEET.len + 4 - half); if (N.glide != null) { const d = N.glide - N.at; N.gv = lerp(N.gv || 0, cl(d * WR.pan, -26, 26), tau(dt, 5)); N.at += N.gv * dt; if (Math.abs(d) < 0.03) { N.glide = null; N.gv = 0; } } else if (Math.abs(N.pv) > 0.002) { N.at = cl(N.at + N.pv, 0, SHEET.len); N.pv *= Math.exp(-dt * 6); } } else { N.gv = 0; if (!N.pan) N.pv = 0; }
-    pen.tick(dt, lay); if (!pen.left && N.open) { N.open = false; pen.down = false; pen.path = []; pen.i = 0; }
+    pen.tick(dt, lay); if (!pen.left && !N.open && N.empty && N.idle > 6 && !N.hands.F.size) { const f = N.empty; N.empty = null; f(); } if (!pen.left && N.open) { N.idle = 0; N.open = false; pen.down = false; pen.path = []; pen.i = 0; }
     if (pen.down) { const L = pen.path, l = L[L.length - 1]; if (N.felt == null || l.s < N.felt) N.felt = l.s - 9; while (l.s - N.felt >= SHEET.gap) { N.felt = Math.max(N.felt + SHEET.gap, l.s - SHEET.gap); if (N.t - (N.ft || -1) > 0.05) { N.ft = N.t; N.V.touch(l.v, cl((pen.behind - 2) / 5)); rumble(0, 0.12, 8); } } }
     // done, for now: she pushes on out of what's written, to where the next of it might begin
     if (!pen.idle) N.off = null; else if (N.touched && !N.byStick && N.wait > 0.35) { if (!N.off) { const L = pen.path.slice(-160); N.off = L.length ? [cl(Math.max(...L.map(p => p.u)) + 2.3, 0.6, SHEET.len + 3), pen.v] : [pen.u, pen.v]; } const du = N.off[0] - pen.u, dv = N.off[1] - pen.v, d = Math.hypot(du, dv), w = Math.min(d, cl(d * 2.2, 0.6, 5.5) * dt); if (d > 0.05) { pen.u += du / d * w; pen.v += dv / d * w; pen.h = Math.atan2(dv, du); pen.speed = w / dt; } }
@@ -115,7 +117,7 @@ function tick(dt, P) {
     at(pen.u, pen.v, 0, N.cart.obj.position); N.cart.obj.rotation.y = hb + Math.PI / 2; N.cart.level(pen.left / SHEET.cart); N.cart.flap(pen.gold); N.cart.tick(dt, v, cl(wrap(N.h - hb) * 6, -6, 6)); at(R[0], R[1], 0, N.L.obj.position); N.L.obj.rotation.y = hb + Math.PI / 2; N.cart.obj.updateMatrixWorld();
     for (const [k, s] of [["hand", 1], ["hand2", -1]]) { _a.set(HANDLE.x * s, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld); N.L[k] = { x: _a.x, y: _a.y, z: _a.z, w: 1, left: s > 0, g: 0.8 }; } N.L.update(dt, { walk: Math.min(v / WR.big, 6.5), talk: talk.speaking() === "lulu" });
     // Mirel, up the middle, her bag on her arm. She looks where it rings
-    const want = Math.min(SHEET.len - 4, Math.max(N.mu, N.at - 1.5)), go = cl((want - N.mu) * 0.5, 0, 1.15); N.mu += go * dt; const near = Math.abs(pen.v - N.mv) < 1.3 && Math.abs(pen.u - N.mu) < 3; N.ms = lerp(N.ms || 0, near ? (pen.v > N.mv ? -1.5 : 1.5) : 0, tau(dt, 2)); at(N.mu, N.mv + N.ms, 0, N.M.obj.position); N.M.obj.rotation.y = lerp(N.M.obj.rotation.y || 0, Math.PI / 2, tau(dt, 4)); N.M.look(N.cart.obj); N.M.update(dt, { walk: go / WR.big, talk: talk.speaking() === "mirel" });
+    const want = Math.min(SHEET.len - 4, Math.max(N.mu, N.at - 1.5)), go = cl((want - N.mu) * 0.5, 0, 1.15); N.mu += go * dt; const near = Math.abs(pen.v - N.mv) < 1.3 && Math.abs(pen.u - N.mu) < 3; N.ms = lerp(N.ms || 0, near ? (pen.v > N.mv ? -1.5 : 1.5) : 0, tau(dt, 2)); at(N.mu, N.mv + N.ms, 0, N.tip.position); { const a = N.turn * Math.PI / 2; N.tip.quaternion.setFromAxisAngle(_b.set(Math.cos(a), 0, -Math.sin(a)), -WR.lean); } N.M.obj.rotation.y = lerp(N.M.obj.rotation.y || 0, Math.PI / 2, tau(dt, 4)); N.M.look(N.cart.obj); N.M.update(dt, { walk: go / WR.big, talk: talk.speaking() === "mirel" });
     // the lamp goes round, and all the gold flashes
     { const a = N.a; N.a -= Math.PI * 2 / LAMP.every * dt; strum(a, N.a); } S.U.uA.value = N.a; N.gold.beam(N.a, 1); N.gold.tick(dt); S.tick(dt); N.rip.tick(dt); N.trail.tick(dt, pen); N.G = hang(cam, N.at, N.turn, { v: lerp(...WR.side, N.turn) }); N.V.tick();
 }
