@@ -24,7 +24,7 @@ export async function open(n = which, o = {}) {
 /** Her own apartment, with everything in it that can be pushed about (settle.js): what's in the ledger and in her regular save. &all=1: she has brought home all eleven pieces · &day=30: how long until dark */
 async function hers(o) {
     const [S, T, K, D] = await Promise.all([import("./settle.js"), import("../fivemin/things.js"), import("../fivemin/know.js"), import("../fivemin/flat.js")]); if (!D.hers()) await D.ask(); T.brought(Q.get("all") ? S.ALL : ["myroom"]); const t = o.things || T.things();
-    return S.open({ ...t, moved: t.moved || !Object.keys(t.decor).length, day: +Q.get("day") || 0, save: c => { T.put(c); if (c.at) { K.know("tilt", c.tilt || 0); K.know("goodlamp", t.got.includes("goodlamp")); } }, ...o });
+    return S.open({ ...t, moved: t.moved || !Object.keys(t.decor).length, day: +Q.get("day") || 0, save: c => { T.put(c); if (c.rejected) K.know("rejects", [...new Set([...K.knows("rejects"), c.rejected])].slice(-24)); if (c.at) { K.know("tilt", c.tilt || 0); K.know("goodlamp", t.got.includes("goodlamp")); } }, ...o });
 }
 ctx.athome = { open, STILL, FEEL, shot, input, get now() { return N; } };
 open().catch(e => console.error("[athome]", e));

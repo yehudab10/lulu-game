@@ -50,9 +50,9 @@ export class Rig {
             const p = this.under(), k = clamp(this.pt / RIG.down), low = p ? p.h * 0.92 : 0.35; this.y = this.y0 + (low - this.y0) * k * k; if (k >= 1) { if (p) { p.at = "hook"; this.load = p; p.off = clamp(this.hx - p.x, -p.hx * 0.7, p.hx * 0.7); p.px = p.x; this.misses = 0; this.strain = 0.30 + 0.09 * p.m; this.say("grab", p); this.to("grab"); } else { this.misses++; this.stat.miss++; this.say("miss", { x: this.hx }); this.to("miss"); } }
         } else if (P === "miss") { const k = soft((this.pt - 0.12) / 0.45); this.y = 0.35 + (RIG.hang - 0.35) * k; if (k >= 1) this.to("fish"); }
         else if (P === "grab") { if (this.pt >= this.strain) { this.y0 = L.h * 0.92; this.w += (this.hx >= L.x ? 1 : -1) * (0.35 + Math.abs(L.off) * 0.8); this.secs = 2.15 + 0.13 * L.m; this.lead = 0.55; this.home = 0; this.say("lift", L); this.to("ride"); } }
-        else if (P === "ride") { const k = this.pt / this.secs, e = k < 0.25 ? 1.35 * k * k / 0.5 * 1.1 : 0; const q = clamp(k); this.y = this.y0 + (RIG.top + L.h + 0.55 - this.y0) * (q * q * (3 - 2 * q) * 0.85 + q * q * q * 0.15); void e; if (k >= 1) { const W = Math.sqrt(w), amp = Math.hypot(RIG.arm * this.a, RIG.arm * this.w / W), s = Math.sign(this.w) || (this.hx >= 0 ? -1 : 1); if (amp < RIG.swing) this.w = s * Math.sqrt(Math.max(0, (RIG.swing / RIG.arm) ** 2 - this.a ** 2)) * W; this.want = 0; this.aim = null; this.to("swing"); } }
+        else if (P === "ride") { const k = this.pt / this.secs, q = clamp(k); this.y = this.y0 + (RIG.top + L.h + 0.55 - this.y0) * (q * q * (3 - 2 * q) * 0.85 + q * q * q * 0.15); if (k >= 1) { const W = Math.sqrt(w), amp = Math.hypot(RIG.arm * this.a, RIG.arm * this.w / W), s = Math.sign(this.w) || (this.hx >= 0 ? -1 : 1); if (amp < RIG.swing) this.w = s * Math.sqrt(Math.max(0, (RIG.swing / RIG.arm) ** 2 - this.a ** 2)) * W; this.want = 0; this.aim = null; this.to("swing"); } }
         else if (P === "swing") { const W = Math.sqrt(w), amp = RIG.arm * Math.hypot(this.a, this.w / W); if (amp < RIG.still && Math.abs(this.want) < 0.1) this.w *= 1 + dt * 0.6; if (this.idle > 7 && this.pt > 6 && Math.abs(this.hx) < this.fits() * 0.6) { this.stat.own++; this.into(); this.idle = 0; } }
-        else if (P === "in") { if (this.pt > 0.95) { this.y0 = this.y; this.fall = 1.45; this.home = this.last != null ? this.last : 0; this.to("back"); } }
+        else if (P === "in") { if (this.pt > 0.95) { this.y0 = this.y; this.fall = 1.45; this.to("back"); } }
         // nobody touches anything: Marisol's elbow is on the lever
         if (P === "fish" && this.idle > RIG.alone && this.go <= 0) { const p = this.pieces.filter(p => p.at === "street" && !p.good).sort((a, b) => (a.first || 9) - (b.first || 9) || Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0]; if (p) { this.point(p.x, true); this.stat.own++; this.idle = RIG.alone - 3; } }
         this.eat(dt);
@@ -62,4 +62,4 @@ export class Rig {
     get left() { return this.pieces.filter(p => p.at === "street").length; }
 }
 /** What lies there, from the near corner to the far one (stuff.js says how big they are). first: what nobody goes home without. */
-export const STREET = [["goodlamp", -15.6], ["brass", -12.8], ["tub", -9.9], ["clock", -7.5], ["fish", -5.2], ["velvet", -1.4], ["barber", 2.6], ["carpet", 5.4], ["popcorn", 8.0], ["boat", 11.0], ["disco", 13.9]];
+export const STREET = [["goodlamp", -15.6], ["brass", -12.8], ["tub", -9.9], ["disco", -7.5], ["fish", -5.2], ["velvet", -1.4], ["barber", 2.6], ["carpet", 5.4], ["popcorn", 8.0], ["boat", 11.0], ["clock", 13.9]];
