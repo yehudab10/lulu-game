@@ -156,7 +156,8 @@ function idle(dt) {
 }
 /** The trolley. In the water it comes from behind and goes through under her; over there it comes the other way, on its own rails. */
 function trams(dt) {
-    const m = T.o.movers.TROLLEY, O = side.now(), x = T.w_.x - (O.side === "today" ? 0 : O.off), R = T.tram; if (O.side === "old" && !T.tram2 && x > -168) { T.tram2 = 1; T.tram = { x: x + 96, way: -1 }; } if (!R) { m.visible = false; return; }
+    const m = T.o.movers.TROLLEY, O = side.now(), see = !!T.tram && T.tram.way > 0 && !O.go; T.down = lerp(T.down || 0, see && T.tram.x > T.w_.x - 13 && T.tram.x < T.w_.x + 34 ? 1 : 0, 1 - Math.exp(-dt * 1.6)); if (see) for (const q of T.town.trains || []) q.obj.visible = false; const      // (nothing goes by up there while one is to look down)
+        x = T.w_.x - (O.side === "today" ? 0 : O.off), R = T.tram; if (O.side === "old" && !T.tram2 && x > -168) { T.tram2 = 1; T.tram = { x: x + 96, way: -1 }; } if (!R) { m.visible = false; return; }
     if (O.go && R.way > 0) { T.tram = null; m.visible = false; return; } R.x += (R.way > 0 ? ctx.car.speed + 5 : -8.5) * dt; m.visible = true; m.position.set(R.x, 0, R.way > 0 ? 0.35 : -2.0); m.rotation.y = R.way > 0 ? 0 : Math.PI; const d = R.x - x; if (R.way > 0 ? !R.rang && d > -24 : !R.rang && d < 24) { R.rang = 1; hear(R.way > 0 ? "puddle.trolley" : "puddle.tram", -0.5); } if (R.way > 0 ? d > 105 : d < -40) { T.tram = null; m.visible = false; } if (R.way > 0 && d > 14 && !T.tramGone) T.tramGone = T.t;
     if (R.way > 0 && Math.abs(d) < 9 && Math.random() < dt * 9) ringAt(R.x + (Math.random() - 0.5) * 9, 0.35 + (Math.random() - 0.5) * 2, 0.5);
 }
@@ -185,7 +186,7 @@ hook("tick", () => { if (T && ctx.camera) upright(ctx.camera); }, 1050);
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; if (!upright(cam)) { LEFT.p0.copy(cam.position); LEFT.q0.copy(cam.quaternion); } }, 9000);
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; LEFT.p.copy(cam.position); LEFT.q.copy(cam.quaternion); }, -300);
 /** She looks down into it: the picture stands a little higher here, and leans over. */
-hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; const up = cam.aspect < 1, k = 1 - T.sunny, O = side.now(), low = up && O ? 1 - (O.lift || 0) : 1; cam.position.y -= (up ? 0.75 : 0.5) * k; cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, (up ? -0.075 : -0.05) * k * low)); cam.updateMatrixWorld(); const L = ctx.lights; if (L) { L.sun.intensity *= 1 - 0.5 * k; L.hemi.intensity *= 1 + 0.1 * k; L.hemi.color.lerp(COOL, 0.55 * k); L.sun.color.lerp(COOL, 0.35 * k); } }, 50);
+hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; const up = cam.aspect < 1, k = 1 - T.sunny, O = side.now(), low = up && O ? 1 - (O.lift || 0) : 1; cam.position.y -= (up ? 0.75 : 0.5) * k; cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, (up ? -0.075 : -0.05) * k * low)); if (T.down > 0.002) { cam.position.y += T.down * (up ? 1.7 : 1.2); cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, T.down * (up ? -0.15 : -0.13))); } cam.updateMatrixWorld(); const L = ctx.lights; if (L) { L.sun.intensity *= 1 - 0.5 * k; L.hemi.intensity *= 1 + 0.1 * k; L.hemi.color.lerp(COOL, 0.55 * k); L.sun.color.lerp(COOL, 0.35 * k); } }, 50);
 function picture(cam, i) {
     const r = ctx.renderer, was = r.getRenderTarget(), sa = r.shadowMap.autoUpdate, a = r.getClearAlpha(), au = r.info.autoReset; r.getClearColor(_c); { const O = side.now(), rolled = O.side === "between"; T.frame.scale.y = i || rolled ? 1 : -1; T.frame.rotation.x = rolled ? Math.PI : 0; T.frame.position.x = rolled ? O.off : 0; T.frame.updateMatrix(); } const d0 = r.info.render.calls, t0 = r.info.render.triangles;
     try { r.info.autoReset = false; r.shadowMap.autoUpdate = false; r.setClearColor(0, 0); r.setRenderTarget(T.rt[i]); r.clear(); ctx.rawRender(T.under, cam); } finally { r.setRenderTarget(was); r.setClearColor(_c, a); r.shadowMap.autoUpdate = sa; r.info.autoReset = au; }
@@ -214,11 +215,11 @@ function busOff(t) { if (t.bus && ctx.traffic.cars.includes(t.bus)) ctx.traffic.
 const busBy = () => !T.bus || T.t - T.busT > 6 || T.bx > T.w_.x + 3;
 
 const _bv = new THREE.Vector3(), O_ = () => side.now();
-export const COND = { pdbakery: () => !!T && T.w_.x > -100, pdnear: () => !!T && T.w_.x > -71, pdset: () => !!T && !T.move, pdcar: () => !!T && T.w_.x > -30, pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x - 3),
+export const COND = { pdbakery: () => !!T && T.w_.x > -100, pdnear: () => !!T && T.w_.x > -71, pdset: () => !!T && !T.move, pdcar: () => !!T && T.w_.x > -34, pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x + 2),
     /** Over the edge: she's in the water, moving, and the trolley is far ahead. Whoever won't: the bus. */
     pdedge: () => { if (!T || !T.tramGone) return false; if (ctx.car.speed > 3 && Math.abs(T.w_.a) < 0.5 && T.k > 0.9 && T.M.at(T.w_.x + 3, T.w_.z) > 0.5) return true; if (T.t - T.tramGone > 9 && T.k > 0.9 && Math.abs(T.w_.z) < 5) { busOn(); if (T.t - T.tramGone > 10 && busBy()) { T.splashed = 1; return true; } } return false; },
     pdgirls: () => side.girls() < 13, pdpast: () => side.past(), pdout: () => { const O = O_(); return !!T && O.side === "old" && T.w_.x > side.SIDE.out; }, ...dry.COND };
-export const ACT = { pdmove: () => { if (T && !T.move) T.move = { t: 0, bx: T.o.movers.BAKERY.position.x, lx: T.o.movers.LAUNDRY.position.x }; }, pdbell: () => { if (!T) return; hear("puddle.bell"); T.tram = { x: T.w_.x - 34, way: 1 }; side.warm(); },
+export const ACT = { pdmove: () => { if (T && !T.move) T.move = { t: 0, bx: T.o.movers.BAKERY.position.x, lx: T.o.movers.LAUNDRY.position.x }; }, pdbell: () => { if (!T) return; hear("puddle.bell"); T.tram = { x: T.w_.x - 19, way: 1 }; side.warm(); },
     pdtip: () => { if (T.splashed) { hear("puddle.high", -0.6); for (let i = 0; i < 30; i++) { const k = i / 29; T.wave.throw_(0, T.w_.x - 4 + k * 9, T.w_.z - 1.4, 0.35, 0.55, 6.4 * (0.5 + 0.5 * Math.sin(Math.PI * k)), T.t + k * 0.2, 0.3); } T.wave.last = T.t + 0.2; T.wave.end(0, T.t + 0.21); } T.self = false; return side.tip("in"); },
     pdsay: () => { const O = O_(); if (O) O.said = true; }, pdback: () => side.tip("back", () => { if (T.bus) busOff(T); carry(street(dry.WAY.street), 1, dry.WAY.at); dry.begin(T); }), ...dry.ACT };
 export const now = () => T;

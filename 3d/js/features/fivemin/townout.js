@@ -136,7 +136,7 @@ function look(dt, cam) {
     // (while it all comes back and goes for good, the picture stands higher: one sees to the end of the street)
     const up = T.phase === "full" || T.phase === "roll" && T.front > 20 ? 1 : 0; T.lift = lerp(T.lift || 0, up, 1 - Math.exp(-dt * (up ? 0.9 : 1.6))); if (T.lift > 0.002) { cam.position.y += T.lift * 5.2; cam.position.x -= Math.sin(ctx.car.h) * T.lift * 3; cam.position.z -= Math.cos(ctx.car.h) * T.lift * 3; cam.quaternion.multiply(_q.setFromAxisAngle(_e.set(1, 0, 0), -T.lift * 0.17)); cam.updateMatrixWorld(); }
     // ("That one's on.": while she says it, the picture turns to it)
-    if (T.phase === "dark" && talk.speaking() && talk.log[talk.log.length - 1] === "thatones") T.one = 4; T.one = Math.max(0, (T.one || 0) - dt); T.oneK = lerp(T.oneK || 0, T.one > 0 && !T.stop && T.near > 12 ? 1 : 0, 1 - Math.exp(-dt * 2.2)); if (T.oneK > 0.004) { _m.lookAt(cam.position, _v.set(T.L.win.position.x, cam.aspect < 1 ? 1.2 : 1.6, T.L.win.position.z), UP); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), T.oneK * 0.8); cam.updateMatrixWorld(); }
+    if (T.phase === "dark" && talk.speaking() && talk.log[talk.log.length - 1] === "thatones") { T.one = 4; T.oneS = 1; } else if (T.phase === "dark" && !T.oneS && COND.sees()) { T.oneS = 1; T.one = 4; } T.one = Math.max(0, (T.one || 0) - dt); T.oneK = lerp(T.oneK || 0, T.one > 0 && !T.stop && T.near > 12 ? 1 : 0, 1 - Math.exp(-dt * 2.2)); if (T.oneK > 0.004) { _m.lookAt(cam.position, _v.set(T.L.win.position.x, cam.aspect < 1 ? 1.2 : 1.6, T.L.win.position.z), UP); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), T.oneK * 0.8); cam.updateMatrixWorld(); }
     e8.look(dt, cam); if (!T.stop || ctx.paused) return; T.turn = Math.min(1, (T.turn || 0) + dt / 3.4); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = String(1 - cl(T.turn * 3)); const k = ease(T.turn), c = ctx.car.pos, w = T.L.win.position, dx = w.x - c.x, dz = w.z - c.z, r = Math.hypot(dx, dz) || 1, tall = cam.aspect < 1, far = 5.4, back = tall ? 0.7 : 2.6;
     _e.set(c.x - dx / r * far - Math.sin(ctx.car.h) * back, tall ? 2.9 : 2.2, c.z - dz / r * far - Math.cos(ctx.car.h) * back); _m.lookAt(_e, _v.set(w.x, tall ? 1.7 : 2.1, w.z), UP); cam.position.lerp(_e, k); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), k); const fov = cam.fov; cam.fov = lerp(fov, tall ? 44 : 29, k); cam.updateProjectionMatrix(); T.fov = fov; cam.updateMatrixWorld();
 }
@@ -159,8 +159,10 @@ function ears() {
     };
 }
 export const COND = {
-    ...e8.COND, alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && !e8.now() && T.L.sky > 0.3 && (T.near < 25 || T.near < 85 && inView() && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 13, T.face.z + T.spot.nz * 13)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
+    ...e8.COND, alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && !e8.now() && T.L.sky > 0.3 && (T.near < 25 || T.near < 60 && inView() && facing() > 0.26 && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 3, T.face.z + T.spot.nz * 3)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
 };
+/** How squarely one looks at the pane itself, not only at its light on the street (1: right in front of it). */
+const facing = () => { const dx = ctx.car.pos.x - T.face.x, dz = ctx.car.pos.z - T.face.z; return (dx * T.spot.nx + dz * T.spot.nz) / (Math.hypot(dx, dz) || 1); };
 function inView() { _v.copy(T.L.win.position).project(ctx.camera); return _v.z < 1 && Math.abs(_v.x) < 0.8 && _v.y < 0.6 && _v.y > -0.6; }
 export const ACT = { ...e8.ACT, tstop: () => { if (T) T.stop = true; } };
 export const now = () => T;

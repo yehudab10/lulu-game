@@ -100,6 +100,7 @@ function tick(dt) {
     d.p.obj.rotation.set(0, d.yaw, roll); d.p.look(D.waves > 0 && D.waves < 5 && D.wash ? D.wash.who.obj : null); d.p.update(dt, { sit: true, talk: who === "dina" || who === "both", wind: v * AIR });
     D.L.steer = car.steerVal || 0; D.L.look(D.waves > 0.8 && D.waves < 2.6 && D.wash ? D.wash.who.obj : null); D.L.update(dt, { sit: true, talk: who === "lulu" || who === "both", wind: v * AIR });
     const l2 = D.R.rows.row2; if (l2.over && !D.cheer) { D.cheer = 1; if (!l2.missed) { hands("cheer", "laugh", 2.4); D.L.act("laugh"); } }
+    if (!D.whoo && talk.speaking() === "lulu" && talk.log[talk.log.length - 1] === "whoo") { D.whoo = 1; D.R.arch(l2.n); }      // ("Did you see that?": yes, there it is)
     // the laundry by the little house, and who is behind it
     if (!D.wash && Math.abs(s - DAY.light) < 520) { D.wash = laundry(); ctx.scene.add(D.wash); } if (D.wash) { for (const c of D.wash.cloths) c.blow(D.t); D.wash.who.update(dt, { wave: D.waves > 0 && D.waves < 4.2 }); if (Math.abs(s - DAY.light) > 700) { D.wash.removeFromParent(); D.wash = null; } } if (D.waves > 0) D.waves += dt;
     // balloons over the water, geese over the last curve
