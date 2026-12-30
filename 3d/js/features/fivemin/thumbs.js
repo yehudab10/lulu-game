@@ -5,6 +5,8 @@ const S = { stick: "on", pedals: true }, on = { stick: "on", pedals: true }; let
 /** stick: "on" · "soft" · "off" */
 export const stick = how => { S.stick = how; }, pedals = there => { S.pedals = there; };
 export const thumbs = on;
+/** Something in a film wants a ✋ (or can be driven, or walked): a film hides everything under the thumbs, and for as long as that it's there after all; what there is of it, the two above say. */
+export const under = there => { const tc = document.getElementById("touch"); if (tc) tc.style.opacity = there ? "1" : "0"; };
 /** Once a frame (stage.js); `there`: the story has the screen. */
 export function tick(there) {
     if (!css) { css = document.createElement("style"); css.textContent = "#stickZone,.pedals{transition:opacity .35s}body.sm-stick-soft #stickZone,body.sm-stick-off #stickZone,body.sm-nopedals .pedals{opacity:0}body.sm-stick-off #stickZone,body.sm-nopedals .pedals,body.sm-nopedals .pedals *{pointer-events:none!important}"; document.head.appendChild(css); }

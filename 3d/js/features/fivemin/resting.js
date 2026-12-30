@@ -19,7 +19,7 @@ import { cue, promptAt } from "./night.js";
 import { world, mirelTo, fade } from "./stage.js";
 import * as thumbs from "./thumbs.js";
 import * as HOUSE from "./imahouse.js";
-import { UP, DASH, HOUR, left, door, lamp, key, dressed, film, asks, under, wet } from "./uptown.js";
+import { UP, DASH, HOUR, left, door, lamp, key, dressed, film, asks, wet } from "./uptown.js";
 import { wx, wz, wH } from "../town/plan.js";
 const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _n = {};
 /** The town's own metres. home: from City Hall round the corner to her mother's, on the wrong side of an empty street · bubbe: round the block to East 15th. ima, there: where the car stands [x, z, heading].
@@ -101,7 +101,7 @@ export const ACT = {
     rsno: () => { N.M.look(null); }, rsdrive: () => { const L = N.L; L.look(null); shot(null); drives(RS.home, 0, () => { N.phase = "ima"; N.where = "ima"; }); },
     rswindow: () => { if (N.phase !== "ima") { N.phase = "ima"; } N.M.look(N.house ? N.house.win() : null); N.L.look(null); shot("house"); }, rsseat: () => { N.M.look(face(N.L)); N.L.look(face(N.M)); shot("seat"); },
     /** She's out, and up the path. From here on the player may drive. */
-    rsgoes: () => { const M = N.M, h = N.house; M.look(null); cue("up.door", () => A.sfxCarDoor("shut")); mirelTo("none"); M.pose5(false); M.pose("stand", 0); M.feel("calm"); B.stand(M, [94.3, 198.3], h ? h.way[0] : [100, 198]); N.goes = true; B.go(M, h ? h.way : [[100, 198]], 1.05); N.L.look(M.obj); shot("path"); under(true); /* (the pedals: she can go; the ✋: the door) */ N.phase = "free"; N.at = 0; },
+    rsgoes: () => { const M = N.M, h = N.house; M.look(null); cue("up.door", () => A.sfxCarDoor("shut")); mirelTo("none"); M.pose5(false); M.pose("stand", 0); M.feel("calm"); B.stand(M, [94.3, 198.3], h ? h.way[0] : [100, 198]); N.goes = true; B.go(M, h ? h.way : [[100, 198]], 1.05); N.L.look(M.obj); shot("path"); thumbs.under(true); /* (the pedals: she can go; the ✋: the door) */ N.phase = "free"; N.at = 0; },
     /** East 15th. She gets out, and knocks. */
     rsknock: async () => { await fade(1, 0.7); cue("up.knock", () => { for (let i = 0; i < 3; i++) tone(300, 0.08, "triangle", 0.12, 200, i * 0.24); }); await wait(1.1); },
 };
