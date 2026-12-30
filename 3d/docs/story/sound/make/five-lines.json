@@ -1,831 +1,847 @@
 {
- "spell": {
-  "Mirel": "Mearil",
-  "Ganz": "Gonts",
-  "Leibish": "Laybish",
-  "Ettie": "Etty",
-  "Ima": "Eema",
-  "Bunim": "Boonim"
- },
- "line": {
-  "bagel": {
-   "said": "It's a bagel, Lulu!"
-  },
-  "itslulu": {
-   "said": "It's Lulu! Go back to sleep!",
-   "try": [
-    "It's Lulu! Go back to sleep!",
-    "It's LULU!! Go back to sleep!"
-   ]
-  },
-  "ganzchick": {
-   "said": "She says, \"The chicken's dry.\" To me! In the dress!"
-  },
-  "says1962": {
-   "said": "It says nineteen sixty-two on it. Everything says nineteen sixty-two."
-  },
-  "ow": {
-   "said": "Ow! Ow! I have it. Ow!",
-   "try": [
-    "Ow! Ow! I have it. Ow!",
-    "Ow. Ow. I have it. Ow."
-   ]
-  },
-  "inthis": {
-   "said": "In this? I just have to drop something off first."
-  },
-  "thebulb": {
-   "said": "That's the bulb?",
-   "try": [
-    "That's the bulb?",
-    "That is the bulb?",
-    "That's the BULB?"
-   ]
-  },
-  "inthere": {
-   "said": "They have one in there?"
-  },
-  "push": {
-   "file": "push.flac",
-   "lu": -18
-  },
-  "around": {
-   "file": "around.flac",
-   "lu": -20
-  },
-  "catchit": {
-   "file": "catchit.flac"
-  },
-  "whatis": {
-   "try": [
-    "What is it, Bubby?",
-    "What is it, Buhbee?",
-    "What is it, Bubbee?"
-   ]
-  },
-  "imfine": {
-   "try": [
-    "I'm fine, Bubby.",
-    "I'm fine, Buhbee.",
-    "I'm fine. Bubby."
-   ]
-  },
-  "notside": {
-   "try": [
-    "Eema says not on that side.",
-    "Eemah says: not on that side."
-   ]
-  },
-  "mybubbe": {
-   "try": [
-    "My Bubby. She makes them for everybody.",
-    "My Buhbee. She makes them for everybody."
-   ]
-  },
-  "looked": {
-   "try": [
-    "You looked.",
-    "You looked!"
-   ]
-  },
-  "boats": {
-   "try": [
-    "The boats.",
-    "The boats!"
-   ]
-  },
-  "speaker": {
-   "try": [
-    "You're on the speaker, Bubby. It's fine.",
-    "You're on the speaker, Buhbee. It's fine."
-   ]
-  },
-  "comeafter": {
-   "try": [
-    "I can't, Bubby. I'll come by after. Five minutes!",
-    "I can't. Bubby, I'll come by after. Five minutes!"
-   ]
-  },
-  "imabulb": {
-   "try": [
-    "Bubby needs a light bulb. Go to bed, Eema. Five minutes.",
-    "Buhbee needs a light bulb. Go to bed, Eema. Five minutes."
-   ]
-  },
-  "sayears": {
-   "try": [
-    "Say about the ears!",
-    "Say about the... ears!",
-    "Say about thee ears!"
-   ]
-  },
-  "telling": {
-   "try": [
-    "I'm telling Ima.",
-    "I'm telling Eema."
-   ]
-  },
-  "haveit": {
-   "try": [
-    "I have it. I have it.",
-    "I have it, I have it."
-   ]
-  },
-  "hello": {
-   "try": [
-    "Hello?",
-    "Hello?!",
-    "Hellooo?"
-   ]
-  },
-  "where": {
-   "try": [
-    "Where?",
-    "Where?!",
-    "Whe-ere?"
-   ]
-  },
-  "menow": {
-   "try": [
-    "Me? Now?",
-    "Me?! Now?!"
-   ]
-  },
-  "okayokay": {
-   "try": [
-    "The rope. Okay. Okay, okay, okay.",
-    "The rope! Okay. Okay, okay, okay."
-   ]
-  },
-  "ganzyes": {
-   "try": [
-    "Yes.",
-    "Yes..."
-   ]
-  },
-  "missed-6": {
-   "try": [
-    "You missed six."
-   ]
-  },
-  "donttell": {
-   "said": "Don't tell Ima."
-  },
-  "cat": {
-   "pick": "~4"
-  },
-  "frweather": {
-   "pick": "~1"
-  },
-  "always": {
-   "try": [
-    "I never saw it go on. I'm always in there.",
-    "I never... saw it go on. I'm always in there."
-   ]
-  },
-  "itslululu": {
-   "try": [
-    "Tahnta Fraidy? It's Lulu!",
-    "Tanta Fraidy? It's Lulu!"
-   ]
-  },
-  "canhear": {
-   "try": [
-    "I can hear you, Tahnta Fraidy.",
-    "I can hear you, Tanta Fraidy."
-   ]
-  },
-  "datedate": {
-   "try": [
-    "Like a date date?",
-    "Like a DATE date?",
-    "Like, a date-date?"
-   ]
-  },
-  "catchagain": {
-   "try": [
-    "Lululeh! Catch! Slower, it's\u2014",
-    "LULULEH! CATCH! Slower, it's\u2014"
-   ]
-  },
-  "thismirel": {
-   "try": [
-    "Bubbe, this is Mearil, she\u2014",
-    "Bubby, this is Mihrel, she\u2014"
-   ]
-  },
-  "bubbeshouse": {
-   "try": [
-    "That's my Bubby's house.",
-    "That's my Buhbee's house."
-   ]
-  },
-  "helloettie": {
-   "try": [
-    "Hello, Eh-tee.",
-    "Hello, Et-tee.",
-    "Hello, Ettee.",
-    "Hello, Ehtie."
-   ]
-  },
-  "noblackout": {
-   "try": [
-    "No.",
-    "No..."
-   ]
-  },
-  "knowno": {
-   "try": [
-    "No.",
-    "No..."
-   ]
-  },
-  "iknowit": {
-   "try": [
-    "I know.",
-    "I know..."
-   ]
-  },
-  "makealeft": {
-   "try": [
-    "Make a left."
-   ]
-  },
-  "couldve": {
-   "try": [
-    "Eema. You could've gone to bed.",
-    "Eema, you could've gone to bed."
-   ]
-  },
-  "didthey": {
-   "try": [
-    "Did they all just...?",
-    "Did they all just?"
-   ]
-  },
-  "whatisthat": {
-   "try": [
-    "What is that?!",
-    "What is THAT?"
-   ]
-  },
-  "neverspot": {
-   "said": "I never get a spot here. Never! Not once!"
-  },
-  "dontknow": {
-   "try": [
-    "I don't know this woman.",
-    "I don't know this woman!"
-   ]
-  },
-  "myearrings": {
-   "try": [
-    "She's wearing my earrings.",
-    "She's wearing my earrings..."
-   ]
-  },
-  "sure": {
-   "try": [
-    "Sure!",
-    "Oh, sure."
-   ]
-  },
-  "ileft": {
-   "try": [
-    "I left.",
-    "I left..."
-   ]
-  },
-  "nothingforgot": {
-   "try": [
-    "Nothing.",
-    "Nothing..."
-   ]
-  },
-  "raisins": {
-   "try": [
-    "With raisins?",
-    "With... raisins?"
-   ]
-  },
-  "withcrust": {
-   "try": [
-    "With a crust?",
-    "With a... crust?"
-   ]
-  },
-  "tookfour": {
-   "try": [
-    "Four!",
-    "Four..."
-   ]
-  },
-  "mfour": {
-   "try": [
-    "Four!",
-    "Four..."
-   ]
-  },
-  "tooksix": {
-   "try": [
-    "Six!",
-    "Six..."
-   ]
-  },
-  "imsorry": {
-   "try": [
-    "I'm sorry.",
-    "I'm sorry..."
-   ]
-  },
-  "twice": {
-   "try": [
-    "Twice!",
-    "Twice..."
-   ]
-  },
-  "abus": {
-   "try": [
-    "That was... there was a bus.",
-    "That was, there was a bus."
-   ]
-  },
-  "yestraffic": {
-   "try": [
-    "Yes.",
-    "Yes..."
-   ]
-  },
-  "mireldash": {
-   "try": [
-    "Mearil\u2014",
-    "Mihrel\u2014"
-   ],
-   "pick": "6i~3"
-  },
-  "cameback": {
-   "try": [
-    "You came back?!",
-    "You came BACK?"
-   ]
-  },
-  "itfits": {
-   "try": [
-    "It fits!",
-    "It FITS!"
-   ]
-  },
-  "yourdoor": {
-   "try": [
-    "Hey! Your door! Hey!",
-    "HEY! Your DOOR! HEY!"
-   ]
-  },
-  "youleaving": {
-   "try": [
-    "Are you leaving? You're leaving?!",
-    "Are you leaving? You're LEAVING?"
-   ]
-  },
-  "iforgot": {
-   "try": [
-    "I said five minutes, and there was this cake, and... I forgot.",
-    "I said five minutes, and there was this cake, and. I forgot."
-   ]
-  },
-  "mgood": {
-   "try": [
-    "Good!"
-   ]
-  },
-  "iwaved": {
-   "try": [
-    "I waved.",
-    "I waved..."
-   ]
-  },
-  "acrust": {
-   "try": [
-    "With a crust.",
-    "With a crust..."
-   ]
-  },
-  "thatsfive": {
-   "try": [
-    "That's five.",
-    "That's five!"
-   ]
-  },
-  "thenleft": {
-   "file": "thenleft.flac",
-   "lu": -18
-  },
-  "goright": {
-   "try": [
-    "Right here!",
-    "Right, here."
-   ]
-  },
-  "isthatfive": {
-   "try": [
-    "Is THAT five?"
-   ]
-  },
-  "sayseven": {
-   "try": [
-    "Say: seven.",
-    "Say seven!"
-   ]
-  },
-  "allofthem": {
-   "try": [
-    "All of them...?"
-   ]
-  },
-  "haha": {
-   "file": "haha.flac",
-   "lu": -19
-  },
-  "lno": {
-   "try": [
-    "No.",
-    "No..."
-   ]
-  },
-  "andthen": {
-   "try": [
-    "And then?"
-   ]
-  },
-  "sorryow": {
-   "try": [
-    "Sorry."
-   ]
-  },
-  "tapefive": {
-   "try": [
-    "Five minutes."
-   ]
-  },
-  "takingit": {
-   "pick": "~5"
-  },
-  "usedtothink": {
-   "pick": "~7"
-  },
-  "withcar": {
-   "pick": "~8"
-  },
-  "whatelse": {
-   "pick": "~8"
-  },
-  "eggsonions": {
-   "try": [
-    "Eggs. Onions. Meeril.",
-    "Eggz, onions, Mearil."
-   ],
-   "pick": "+1~2"
-  },
-  "howlook": {
-   "try": [
-    "How does she look?",
-    "How does she... look?"
-   ]
-  },
-  "luluno": {
-   "try": [
-    "LULU!!",
-    "Lulu!!"
-   ]
-  },
-  "holdit": {
-   "try": [
-    "Hold it. Hold it! Good.",
-    "Hold it! HOLD it!! ... Good."
-   ],
-   "pick": "+1~3"
-  },
-  "thetrucks": {
-   "try": [
-    "The trucks... the trucks couldn't turn around there.",
-    "The trucks. The trucks couldn't turn around there!"
-   ],
-   "pick": "la7ix~6"
-  },
-  "zaidygoing": {
-   "try": [
-    "Your Zaydee was going.",
-    "Your Zaidy was going!"
-   ],
-   "pick": "1q08cd4~3"
-  },
-  "whichone": {
-   "pick": "~4"
-  },
-  "hatstore": {
-   "pick": "~3"
-  },
-  "doeszaidy": {
-   "pick": "~8"
-  },
-  "nevertold": {
-   "pick": "~7"
-  },
-  "itsthursday": {
-   "try": [
-    "Thursday.",
-    "Thursday..."
-   ],
-   "lu": -21
-  },
-  "wantthem": {
-   "file": "wantthem.flac",
-   "lu": -19.0
-  },
-  "yesisaw": {
-   "try": [
-    "Yes. I saw.",
-    "Yes... I saw."
-   ]
-  },
-  "youcame": {
-   "try": [
-    "You came.",
-    "You came..."
-   ]
-  },
-  "hadananswer": {
-   "try": [
-    "If they forgot, fine. People forget. They had an answer.",
-    "If they forgot, fine. People forget. They had an ANSWER."
-   ]
-  },
-  "ohokay": {
-   "try": [
-    "Oh... Okay.",
-    "Oh. Okay."
-   ],
-   "lu": -19
-  },
-  "ifyougotin": {
-   "try": [
-    "If you got in..."
-   ]
-  },
-  "isawit": {
-   "try": [
-    "I saw it!",
-    "I SAW it!"
-   ]
-  },
-  "thewholetime": {
-   "try": [
-    "The whole time?",
-    "The whole TIME?"
-   ]
-  },
-  "thatwasme5": {
-   "try": [
-    "That was me?",
-    "That was ME?"
-   ]
-  },
-  "dontyoucome": {
-   "try": [
-    "If it happens again, don't you come for me.",
-    "If it happens again... don't you come for me."
-   ]
-  },
-  "lookwhatcame": {
-   "try": [
-    "Look what came of it.",
-    "Look... what came of it."
-   ]
-  },
-  "wheresmirel": {
-   "try": [
-    "Somebody says, \"Where's Mearil?\" And Etty says, \"Buffalo.\"",
-    "Somebody says, where's Mearil? And Etty says: Buffalo."
-   ]
-  },
-  "backinfivethen": {
-   "try": [
-    "Back in five minutes!",
-    "Back in five minutes!!"
-   ],
-   "pick": "+1~2",
-   "lu": -19.5
-  },
-  "whateveryoulike": {
-   "lu": -20
-  },
-  "iknowtheyare": {
-   "lu": -19,
-   "pick": "~2"
-  },
-  "isthatit": {
-   "pick": "~3"
-  },
-  "inline": {
-   "file": "inline.flac",
-   "lu": -19.0
-  },
-  "goon": {
-   "try": [
-    "Go on!",
-    "Go ON.",
-    "Go. Go ON!"
-   ]
-  },
-  "thecoins": {
-   "try": [
-    "The coins. The coins! That's you?",
-    "The coins. The COINS. That's YOU?"
-   ]
-  },
-  "youjustleft": {
-   "try": [
-    "You just left!",
-    "You just LEFT!"
-   ]
-  },
-  "thatshim": {
-   "try": [
-    "That's him! He's up! There's a light on!",
-    "That's HIM! He's up! There's a light on!"
-   ]
-  },
-  "itsearly": {
-   "try": [
-    "It's early!",
-    "It's EARLY."
-   ]
-  },
-  "yourerunning": {
-   "try": [
-    "You're running!",
-    "You're RUNNING!"
-   ]
-  },
-  "leannow": {
-   "try": [
-    "Lean! The other way!",
-    "Lean!... The OTHER way!"
-   ]
-  },
-  "zigzags": {
-   "try": [
-    "That's the zigzags?",
-    "THAT's the zigzags?"
-   ]
-  },
-  "shhsleeping": {
-   "try": [
-    "Shh. People are sleeping.",
-    "Shhh! People are sleeping."
-   ]
-  },
-  "pushpush": {
-   "try": [
-    "Push. Push, push, push.",
-    "Push! Push, push, push!"
-   ],
-   "lu": -20,
-   "pick": "+w1~6"
-  },
-  "nobodyhere": {
-   "try": [
-    "There's nobody here.",
-    "There's... nobody here."
-   ],
-   "lu": -20
-  },
-  "itsred": {
-   "lu": -20
-  },
-  "hearitclick": {
-   "lu": -20
-  },
-  "itsmendel6": {
-   "try": [
-    "Mearil. It's Mendel. I said five minutes.",
-    "Mearil... It's Mendel... I said five minutes."
-   ]
-  },
-  "zaidyno": {
-   "try": [
-    "No.",
-    "Sit down? No.",
-    "No. I'm not sitting down."
-   ],
-   "pick": "mtgzbw~9"
-  },
-  "mendelsit": {
-   "try": [
-    "Mendel. Sit down.",
-    "Mendel... sit down."
-   ],
-   "pick": "8~4"
-  },
-  "yousaidfive": {
-   "try": [
-    "You said five minutes.",
-    "You said... five minutes."
-   ]
-  },
-  "lettingwetin": {
-   "try": [
-    "So come in, you're letting the wet in.",
-    "So come in. You're letting the wet in."
-   ]
-  },
-  "goesround": {
-   "try": [
-    "Look at that. The light goes around, so they go around."
-   ]
-  },
-  "thenstopit": {
-   "try": [
-    "Then stop it!",
-    "Then STOP it!!"
-   ]
-  },
-  "howdoiget": {
-   "try": [
-    "How do I get them to come after me?"
-   ]
-  },
-  "themagain": {
-   "try": [
-    "Not me. Them.",
-    "Not me. THEM."
-   ]
-  },
-  "mgood6": {
-   "try": [
-    "Good.",
-    "Good. That's good."
-   ]
-  },
-  "illbesix": {
-   "try": [
-    "And I'll be\u2014",
-    "And I'll be..."
-   ]
-  },
-  "fiveminutes6": {
-   "try": [
-    "Five minutes.",
-    "How long? Five minutes."
-   ]
-  },
-  "okfive": {
-   "try": [
-    "Five minutes.",
-    "Okay. Five minutes."
-   ]
-  },
-  "sayhello6": {
-   "try": [
-    "Say hello.",
-    "Say hello!"
-   ]
-  },
-  "justyou": {
-   "try": [
-    "Just you.",
-    "Just... you."
-   ]
-  },
-  "justme": {
-   "try": [
-    "Just me.",
-    "Just... me."
-   ]
-  },
-  "somebodywent": {
-   "try": [
-    "Thank God! Somebody went!",
-    "Thank God! Somebody WENT!!"
-   ]
-  },
-  "iknowasked": {
-   "try": [
-    "I know.",
-    "I know. I know."
-   ]
-  },
-  "tillwind": {
-   "try": [
-    "But then nobody gets out there till the wind turns.",
-    "But then... nobody gets out there till the wind turns."
-   ]
-  },
-  "gooddriver6": {
-   "try": [
-    "You're a good driver, Lululeh.",
-    "You're a good driver, Lulu-leh."
-   ]
-  }
- }
+"spell": {
+"Mirel": "Mearil",
+"Ganz": "Gonts",
+"Leibish": "Laybish",
+"Ettie": "Etty",
+"Ima": "Eema",
+"Bunim": "Boonim"
+},
+"line": {
+"bagel": {
+"said": "It's a bagel, Lulu!"
+},
+"itslulu": {
+"said": "It's Lulu! Go back to sleep!",
+"try": [
+"It's Lulu! Go back to sleep!",
+"It's LULU!! Go back to sleep!"
+]
+},
+"ganzchick": {
+"said": "She says, \"The chicken's dry.\" To me! In the dress!"
+},
+"says1962": {
+"said": "It says nineteen sixty-two on it. Everything says nineteen sixty-two."
+},
+"ow": {
+"said": "Ow! Ow! I have it. Ow!",
+"try": [
+"Ow! Ow! I have it. Ow!",
+"Ow. Ow. I have it. Ow."
+]
+},
+"inthis": {
+"said": "In this? I just have to drop something off first."
+},
+"thebulb": {
+"said": "That's the bulb?",
+"try": [
+"That's the bulb?",
+"That is the bulb?",
+"That's the BULB?"
+]
+},
+"inthere": {
+"said": "They have one in there?"
+},
+"push": {
+"file": "push.flac",
+"lu": -18
+},
+"around": {
+"file": "around.flac",
+"lu": -20
+},
+"catchit": {
+"file": "catchit.flac"
+},
+"whatis": {
+"try": [
+"What is it, Bubby?",
+"What is it, Buhbee?",
+"What is it, Bubbee?"
+]
+},
+"imfine": {
+"try": [
+"I'm fine, Bubby.",
+"I'm fine, Buhbee.",
+"I'm fine. Bubby."
+]
+},
+"notside": {
+"try": [
+"Eema says not on that side.",
+"Eemah says: not on that side."
+]
+},
+"mybubbe": {
+"try": [
+"My Bubby. She makes them for everybody.",
+"My Buhbee. She makes them for everybody."
+]
+},
+"looked": {
+"try": [
+"You looked.",
+"You looked!"
+]
+},
+"boats": {
+"try": [
+"The boats.",
+"The boats!"
+]
+},
+"speaker": {
+"try": [
+"You're on the speaker, Bubby. It's fine.",
+"You're on the speaker, Buhbee. It's fine."
+]
+},
+"comeafter": {
+"try": [
+"I can't, Bubby. I'll come by after. Five minutes!",
+"I can't. Bubby, I'll come by after. Five minutes!"
+]
+},
+"imabulb": {
+"try": [
+"Bubby needs a light bulb. Go to bed, Eema. Five minutes.",
+"Buhbee needs a light bulb. Go to bed, Eema. Five minutes."
+]
+},
+"sayears": {
+"try": [
+"Say about the ears!",
+"Say about the... ears!",
+"Say about thee ears!"
+]
+},
+"telling": {
+"try": [
+"I'm telling Ima.",
+"I'm telling Eema."
+]
+},
+"haveit": {
+"try": [
+"I have it. I have it.",
+"I have it, I have it."
+]
+},
+"hello": {
+"try": [
+"Hello?",
+"Hello?!",
+"Hellooo?"
+]
+},
+"where": {
+"try": [
+"Where?",
+"Where?!",
+"Whe-ere?"
+]
+},
+"menow": {
+"try": [
+"Me? Now?",
+"Me?! Now?!"
+]
+},
+"okayokay": {
+"try": [
+"The rope. Okay. Okay, okay, okay.",
+"The rope! Okay. Okay, okay, okay."
+]
+},
+"ganzyes": {
+"try": [
+"Yes.",
+"Yes..."
+]
+},
+"missed-6": {
+"try": [
+"You missed six."
+]
+},
+"donttell": {
+"said": "Don't tell Ima."
+},
+"cat": {
+"pick": "~4"
+},
+"frweather": {
+"pick": "~1"
+},
+"always": {
+"try": [
+"I never saw it go on. I'm always in there.",
+"I never... saw it go on. I'm always in there."
+]
+},
+"itslululu": {
+"try": [
+"Tahnta Fraidy? It's Lulu!",
+"Tanta Fraidy? It's Lulu!"
+]
+},
+"canhear": {
+"try": [
+"I can hear you, Tahnta Fraidy.",
+"I can hear you, Tanta Fraidy."
+]
+},
+"datedate": {
+"try": [
+"Like a date date?",
+"Like a DATE date?",
+"Like, a date-date?"
+]
+},
+"catchagain": {
+"try": [
+"Lululeh! Catch! Slower, it's—",
+"LULULEH! CATCH! Slower, it's—"
+]
+},
+"thismirel": {
+"try": [
+"Bubbe, this is Mearil, she—",
+"Bubby, this is Mihrel, she—"
+]
+},
+"bubbeshouse": {
+"try": [
+"That's my Bubby's house.",
+"That's my Buhbee's house."
+]
+},
+"helloettie": {
+"try": [
+"Hello, Eh-tee.",
+"Hello, Et-tee.",
+"Hello, Ettee.",
+"Hello, Ehtie."
+]
+},
+"noblackout": {
+"try": [
+"No.",
+"No..."
+]
+},
+"knowno": {
+"try": [
+"No.",
+"No..."
+]
+},
+"iknowit": {
+"try": [
+"I know.",
+"I know..."
+]
+},
+"makealeft": {
+"try": [
+"Make a left."
+]
+},
+"couldve": {
+"try": [
+"Eema. You could've gone to bed.",
+"Eema, you could've gone to bed."
+]
+},
+"didthey": {
+"try": [
+"Did they all just...?",
+"Did they all just?"
+]
+},
+"whatisthat": {
+"try": [
+"What is that?!",
+"What is THAT?"
+]
+},
+"neverspot": {
+"said": "I never get a spot here. Never! Not once!"
+},
+"dontknow": {
+"try": [
+"I don't know this woman.",
+"I don't know this woman!"
+]
+},
+"myearrings": {
+"try": [
+"She's wearing my earrings.",
+"She's wearing my earrings..."
+]
+},
+"sure": {
+"try": [
+"Sure!",
+"Oh, sure."
+]
+},
+"ileft": {
+"try": [
+"I left.",
+"I left..."
+]
+},
+"nothingforgot": {
+"try": [
+"Nothing.",
+"Nothing..."
+]
+},
+"raisins": {
+"try": [
+"With raisins?",
+"With... raisins?"
+]
+},
+"withcrust": {
+"try": [
+"With a crust?",
+"With a... crust?"
+]
+},
+"tookfour": {
+"try": [
+"Four!",
+"Four..."
+]
+},
+"mfour": {
+"try": [
+"Four!",
+"Four..."
+]
+},
+"tooksix": {
+"try": [
+"Six!",
+"Six..."
+]
+},
+"imsorry": {
+"try": [
+"I'm sorry.",
+"I'm sorry..."
+]
+},
+"twice": {
+"try": [
+"Twice!",
+"Twice..."
+]
+},
+"abus": {
+"try": [
+"That was... there was a bus.",
+"That was, there was a bus."
+]
+},
+"yestraffic": {
+"try": [
+"Yes.",
+"Yes..."
+]
+},
+"mireldash": {
+"try": [
+"Mearil—",
+"Mihrel—"
+],
+"pick": "6i~3"
+},
+"cameback": {
+"try": [
+"You came back?!",
+"You came BACK?"
+]
+},
+"itfits": {
+"try": [
+"It fits!",
+"It FITS!"
+]
+},
+"yourdoor": {
+"try": [
+"Hey! Your door! Hey!",
+"HEY! Your DOOR! HEY!"
+]
+},
+"youleaving": {
+"try": [
+"Are you leaving? You're leaving?!",
+"Are you leaving? You're LEAVING?"
+]
+},
+"iforgot": {
+"try": [
+"I said five minutes, and there was this cake, and... I forgot.",
+"I said five minutes, and there was this cake, and. I forgot."
+]
+},
+"mgood": {
+"try": [
+"Good!"
+]
+},
+"iwaved": {
+"try": [
+"I waved.",
+"I waved..."
+]
+},
+"acrust": {
+"try": [
+"With a crust.",
+"With a crust..."
+]
+},
+"thatsfive": {
+"try": [
+"That's five.",
+"That's five!"
+]
+},
+"thenleft": {
+"file": "thenleft.flac",
+"lu": -18
+},
+"goright": {
+"try": [
+"Right here!",
+"Right, here."
+]
+},
+"isthatfive": {
+"try": [
+"Is THAT five?"
+]
+},
+"sayseven": {
+"try": [
+"Say: seven.",
+"Say seven!"
+]
+},
+"allofthem": {
+"try": [
+"All of them...?"
+]
+},
+"haha": {
+"file": "haha.flac",
+"lu": -19
+},
+"lno": {
+"try": [
+"No.",
+"No..."
+]
+},
+"andthen": {
+"try": [
+"And then?"
+]
+},
+"sorryow": {
+"try": [
+"Sorry."
+]
+},
+"tapefive": {
+"try": [
+"Five minutes."
+]
+},
+"takingit": {
+"pick": "~5"
+},
+"usedtothink": {
+"pick": "~7"
+},
+"withcar": {
+"pick": "~8"
+},
+"whatelse": {
+"pick": "~8"
+},
+"eggsonions": {
+"try": [
+"Eggs. Onions. Meeril.",
+"Eggz, onions, Mearil."
+],
+"pick": "+1~2"
+},
+"howlook": {
+"try": [
+"How does she look?",
+"How does she... look?"
+]
+},
+"luluno": {
+"try": [
+"LULU!!",
+"Lulu!!"
+]
+},
+"holdit": {
+"try": [
+"Hold it. Hold it! Good.",
+"Hold it! HOLD it!! ... Good."
+],
+"pick": "+1~3"
+},
+"thetrucks": {
+"try": [
+"The trucks... the trucks couldn't turn around there.",
+"The trucks. The trucks couldn't turn around there!"
+],
+"pick": "la7ix~6"
+},
+"zaidygoing": {
+"try": [
+"Your Zaydee was going.",
+"Your Zaidy was going!"
+],
+"pick": "1q08cd4~3"
+},
+"whichone": {
+"pick": "~4"
+},
+"hatstore": {
+"pick": "~3"
+},
+"doeszaidy": {
+"pick": "~8"
+},
+"nevertold": {
+"pick": "~7"
+},
+"itsthursday": {
+"try": [
+"Thursday.",
+"Thursday..."
+],
+"lu": -21
+},
+"wantthem": {
+"file": "wantthem.flac",
+"lu": -19.0
+},
+"yesisaw": {
+"try": [
+"Yes. I saw.",
+"Yes... I saw."
+]
+},
+"youcame": {
+"try": [
+"You came.",
+"You came..."
+]
+},
+"hadananswer": {
+"try": [
+"If they forgot, fine. People forget. They had an answer.",
+"If they forgot, fine. People forget. They had an ANSWER."
+]
+},
+"ohokay": {
+"try": [
+"Oh... Okay.",
+"Oh. Okay."
+],
+"lu": -19
+},
+"ifyougotin": {
+"try": [
+"If you got in..."
+]
+},
+"isawit": {
+"try": [
+"I saw it!",
+"I SAW it!"
+]
+},
+"thewholetime": {
+"try": [
+"The whole time?",
+"The whole TIME?"
+]
+},
+"thatwasme5": {
+"try": [
+"That was me?",
+"That was ME?"
+]
+},
+"dontyoucome": {
+"try": [
+"If it happens again, don't you come for me.",
+"If it happens again... don't you come for me."
+]
+},
+"lookwhatcame": {
+"try": [
+"Look what came of it.",
+"Look... what came of it."
+]
+},
+"wheresmirel": {
+"try": [
+"Somebody says, \"Where's Mearil?\" And Etty says, \"Buffalo.\"",
+"Somebody says, where's Mearil? And Etty says: Buffalo."
+]
+},
+"backinfivethen": {
+"try": [
+"Back in five minutes!",
+"Back in five minutes!!"
+],
+"pick": "+1~2",
+"lu": -19.5
+},
+"whateveryoulike": {
+"lu": -20
+},
+"iknowtheyare": {
+"lu": -19,
+"pick": "~2"
+},
+"isthatit": {
+"pick": "~3"
+},
+"inline": {
+"file": "inline.flac",
+"lu": -19.0
+},
+"goon": {
+"try": [
+"Go on!",
+"Go ON.",
+"Go. Go ON!"
+]
+},
+"thecoins": {
+"try": [
+"The coins. The coins! That's you?",
+"The coins. The COINS. That's YOU?"
+]
+},
+"youjustleft": {
+"try": [
+"You just left!",
+"You just LEFT!"
+]
+},
+"thatshim": {
+"try": [
+"That's him! He's up! There's a light on!",
+"That's HIM! He's up! There's a light on!"
+]
+},
+"itsearly": {
+"try": [
+"It's early!",
+"It's EARLY."
+]
+},
+"yourerunning": {
+"try": [
+"You're running!",
+"You're RUNNING!"
+]
+},
+"leannow": {
+"try": [
+"Lean! The other way!",
+"Lean!... The OTHER way!"
+]
+},
+"zigzags": {
+"try": [
+"That's the zigzags?",
+"THAT's the zigzags?"
+]
+},
+"shhsleeping": {
+"try": [
+"Shh. People are sleeping.",
+"Shhh! People are sleeping."
+]
+},
+"pushpush": {
+"try": [
+"Push. Push, push, push.",
+"Push! Push, push, push!"
+],
+"lu": -20,
+"pick": "+w1~6"
+},
+"nobodyhere": {
+"try": [
+"There's nobody here.",
+"There's... nobody here."
+],
+"lu": -20
+},
+"itsred": {
+"lu": -20
+},
+"hearitclick": {
+"lu": -20
+},
+"itsmendel6": {
+"try": [
+"Mearil. It's Mendel. I said five minutes.",
+"Mearil... hah... It's Mendel... hah... I said five minutes.",
+"Mearil. (panting) It's Mendel. (panting) I said... five minutes."
+]
+},
+"zaidyno": {
+"try": [
+"Should I sit down? No.",
+"No. Not now.",
+"Thank you. No."
+]
+},
+"mendelsit": {
+"try": [
+"Mendel. Sit down.",
+"Mendel... sit down."
+],
+"pick": "8~4"
+},
+"yousaidfive": {
+"try": [
+"You said five minutes.",
+"You said... five minutes."
+]
+},
+"lettingwetin": {
+"try": [
+"So come in, you're letting the wet in.",
+"So come in. You're letting the wet in."
+]
+},
+"goesround": {
+"try": [
+"Look at that. The light goes around, so they go around."
+]
+},
+"thenstopit": {
+"try": [
+"Then stop it!",
+"Then STOP it!!"
+]
+},
+"howdoiget": {
+"try": [
+"How do I get them to come after me?"
+]
+},
+"themagain": {
+"try": [
+"Not me. Them.",
+"Not me. THEM."
+]
+},
+"mgood6": {
+"try": [
+"All right. Good.",
+"You see? You did it. Good. Now go home.",
+"Yes. Good. That's what I wanted."
+]
+},
+"illbesix": {
+"try": [
+"And I'll be—",
+"And I'll be..."
+]
+},
+"fiveminutes6": {
+"try": [
+"Five minutes.",
+"Go. I'll be right there. Five minutes."
+]
+},
+"okfive": {
+"try": [
+"Five minutes.",
+"Okay. Five minutes."
+]
+},
+"sayhello6": {
+"try": [
+"Say hello.",
+"What do you do? You go up to them. Say hello.",
+"Say hello. That's all. Say hello."
+]
+},
+"justyou": {
+"try": [
+"Just you.",
+"Nobody else came? Just you."
+]
+},
+"justme": {
+"try": [
+"Just me.",
+"There's nobody else. Just me."
+]
+},
+"somebodywent": {
+"try": [
+"Thank God!! Somebody WENT!!!",
+"They went! They went! Thank God! Somebody went!"
+]
+},
+"iknowasked": {
+"try": [
+"I know. I'm sorry.",
+"You did ask me. I know.",
+"I know."
+]
+},
+"tillwind": {
+"try": [
+"But then nobody gets out there till the wind turns.",
+"But then... nobody gets out there till the wind turns."
+]
+},
+"gooddriver6": {
+"try": [
+"You're a good driver, Lululeh.",
+"You know something? You're a good driver, Lululeh."
+]
+},
+"thestove": {
+"try": [
+"Wait. The stove.",
+"Wait... The stove is still on.",
+"Hold on. Wait. The stove."
+]
+},
+"iknowisaid": {
+"try": [
+"You're right. I know.",
+"I know. I did say it."
+]
+}
+}
 }

@@ -1,0 +1,249 @@
+{
+"machines": 6,
+"seeds": 8,
+"batch": 4,
+"jobs": [
+{
+"name": "sayhello6.1qmu1he",
+"voice": "m5a",
+"text": "Say hello.",
+"line": "Say hello.",
+"who": "mirel",
+"said": "Say hello."
+},
+{
+"name": "sayhello6.1qmu1he+1",
+"voice": "m5a",
+"text": "Say hello.",
+"line": "Say hello.",
+"who": "mirel",
+"said": "What do you do? You go up to them. Say hello."
+},
+{
+"name": "sayhello6.1qmu1he+2",
+"voice": "m5a",
+"text": "Say hello.",
+"line": "Say hello.",
+"who": "mirel",
+"said": "Say hello. That's all. Say hello."
+},
+{
+"name": "mgood6.1hlgrfm",
+"voice": "m5a",
+"text": "Good.",
+"line": "Good.",
+"who": "mirel",
+"said": "All right. Good."
+},
+{
+"name": "mgood6.1hlgrfm+1",
+"voice": "m5a",
+"text": "Good.",
+"line": "Good.",
+"who": "mirel",
+"said": "You see? You did it. Good. Now go home."
+},
+{
+"name": "mgood6.1hlgrfm+2",
+"voice": "m5a",
+"text": "Good.",
+"line": "Good.",
+"who": "mirel",
+"said": "Yes. Good. That's what I wanted."
+},
+{
+"name": "fiveminutes6.1m9a13y",
+"voice": "m5a",
+"text": "Five minutes.",
+"line": "Five minutes.",
+"who": "mirel",
+"said": "Five minutes."
+},
+{
+"name": "fiveminutes6.1m9a13y+1",
+"voice": "m5a",
+"text": "Five minutes.",
+"line": "Five minutes.",
+"who": "mirel",
+"said": "Go. I'll be right there. Five minutes."
+},
+{
+"name": "gooddriver6.19v7i4r",
+"voice": "b5c",
+"text": "You're a good driver, Lululeh.",
+"line": "You're a good driver, Lululeh.",
+"who": "bubbe",
+"said": "You're a good driver, Lululeh."
+},
+{
+"name": "gooddriver6.19v7i4r+1",
+"voice": "b5c",
+"text": "You're a good driver, Lululeh.",
+"line": "You're a good driver, Lululeh.",
+"who": "bubbe",
+"said": "You know something? You're a good driver, Lululeh."
+},
+{
+"name": "justyou.152lw4u",
+"voice": "m5a",
+"text": "Just you.",
+"line": "Just you.",
+"who": "mirel",
+"said": "Just you."
+},
+{
+"name": "justyou.152lw4u+1",
+"voice": "m5a",
+"text": "Just you.",
+"line": "Just you.",
+"who": "mirel",
+"said": "Nobody else came? Just you."
+},
+{
+"name": "justme.6g6m8z",
+"voice": "l5b",
+"text": "Just me.",
+"line": "Just me.",
+"who": "lulu",
+"said": "Just me."
+},
+{
+"name": "justme.6g6m8z+1",
+"voice": "l5b",
+"text": "Just me.",
+"line": "Just me.",
+"who": "lulu",
+"said": "There's nobody else. Just me."
+},
+{
+"name": "iknowasked.ndf4zf",
+"voice": "l5b",
+"text": "I know.",
+"line": "I know.",
+"who": "lulu",
+"said": "I know. I'm sorry."
+},
+{
+"name": "iknowasked.ndf4zf+1",
+"voice": "l5b",
+"text": "I know.",
+"line": "I know.",
+"who": "lulu",
+"said": "You did ask me. I know."
+},
+{
+"name": "iknowasked.ndf4zf+2",
+"voice": "l5b",
+"text": "I know.",
+"line": "I know.",
+"who": "lulu",
+"said": "I know."
+},
+{
+"name": "thestove.10gnecm",
+"voice": "m5a",
+"text": "Wait. The stove.",
+"line": "Wait. The stove.",
+"who": "mirel",
+"said": "Wait. The stove."
+},
+{
+"name": "thestove.10gnecm+1",
+"voice": "m5a",
+"text": "Wait. The stove.",
+"line": "Wait. The stove.",
+"who": "mirel",
+"said": "Wait... The stove is still on."
+},
+{
+"name": "thestove.10gnecm+2",
+"voice": "m5a",
+"text": "Wait. The stove.",
+"line": "Wait. The stove.",
+"who": "mirel",
+"said": "Hold on. Wait. The stove."
+},
+{
+"name": "somebodywent.5rgzt1",
+"voice": "b5c",
+"text": "Thank God! Somebody WENT!",
+"line": "Thank God! Somebody WENT!",
+"who": "bubbe",
+"said": "Thank God!! Somebody WENT!!!"
+},
+{
+"name": "somebodywent.5rgzt1+1",
+"voice": "b5c",
+"text": "Thank God! Somebody WENT!",
+"line": "Thank God! Somebody WENT!",
+"who": "bubbe",
+"said": "They went! They went! Thank God! Somebody went!"
+},
+{
+"name": "zaidyno.mtgzbw",
+"voice": "z5",
+"text": "No.",
+"line": "No.",
+"who": "zaidy",
+"said": "Should I sit down? No."
+},
+{
+"name": "zaidyno.mtgzbw+1",
+"voice": "z5",
+"text": "No.",
+"line": "No.",
+"who": "zaidy",
+"said": "No. Not now."
+},
+{
+"name": "zaidyno.mtgzbw+2",
+"voice": "z5",
+"text": "No.",
+"line": "No.",
+"who": "zaidy",
+"said": "Thank you. No."
+},
+{
+"name": "itsmendel6.7a1a8r",
+"voice": "z5",
+"text": "Mirel. It's Mendel. I said five minutes.",
+"line": "Mirel. It's Mendel. I said five minutes.",
+"who": "zaidy",
+"said": "Mearil. It's Mendel. I said five minutes."
+},
+{
+"name": "itsmendel6.7a1a8r+1",
+"voice": "z5",
+"text": "Mirel. It's Mendel. I said five minutes.",
+"line": "Mirel. It's Mendel. I said five minutes.",
+"who": "zaidy",
+"said": "Mearil... hah... It's Mendel... hah... I said five minutes."
+},
+{
+"name": "itsmendel6.7a1a8r+2",
+"voice": "z5",
+"text": "Mirel. It's Mendel. I said five minutes.",
+"line": "Mirel. It's Mendel. I said five minutes.",
+"who": "zaidy",
+"said": "Mearil. (panting) It's Mendel. (panting) I said... five minutes."
+},
+{
+"name": "iknowisaid.ndf4zf",
+"voice": "l5b",
+"text": "I know.",
+"line": "I know.",
+"who": "lulu",
+"said": "You're right. I know."
+},
+{
+"name": "iknowisaid.ndf4zf+1",
+"voice": "l5b",
+"text": "I know.",
+"line": "I know.",
+"who": "lulu",
+"said": "I know. I did say it."
+}
+],
+"castmachines": 0,
+"cast": []
+}
