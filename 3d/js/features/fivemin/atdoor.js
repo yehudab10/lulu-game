@@ -33,7 +33,7 @@ export function bubbes6({ R0, BELLY }) {
     const opens = (S, t, p) => { const k = clamp(p.open || 0), go = ease(k / 0.55), f = ease((k - 0.38) / 0.62), a = S.R; a.h = mix(a.h, OPEN.h, go); a.f = mix(a.f, OPEN.f, go); a.p = mix(a.p, OPEN.p, go); if (k > 0) { a.g = 0.95 - 0.80 * f; a.ix = 0.92 - 0.82 * f; a.th = 0.05 + 0.10 * f; } };
     return {
         fistup: { ...R0, L: HANG, R: FIST, live: opens },
-        holdstill: { ...R0, stiff: true, spine: [0.02, 0, 0], chest: [0.02, 0, 0], head: [-0.05, 0, 0], L: { ...HANG, g: 0.55 }, R: FIST, live(S, t, p) { opens(S, t, p); S.R.h[1] -= 0.075; S.R.h[0] -= 0.030; } },
+        holdstill: { ...R0, stiff: true, spine: [0.02, 0, 0], chest: [0.02, 0, 0], head: [-0.05, 0, 0], L: { ...HANG, g: 0.55 }, R: FIST, live(S, t, p) { opens(S, t, p); S.R.h[1] -= 0.075; S.R.h[0] -= 0.030; const u = t % 3.4 / 3.4, a = u < 0.38 ? ease(u / 0.38) : 1 - ease((u - 0.38) / 0.62); S.chest[0] -= 0.045 * a; S.head[0] += 0.020 * a; S.R.h[1] += 0.010 * a; } },
     };
 }
 /** Mirel puts it into Bubbe's ear */
