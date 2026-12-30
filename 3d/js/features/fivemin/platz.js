@@ -7,7 +7,7 @@
 //   p.baton = [across, up] (-1 … 1)      where the pen points in the pose "conduct"
 //   thing(name) → a Mesh: blanket kettle plant belt glass book driver lunch signs coat fold. lunch(gap) → both halves, cut in the middle; cut(1) the second half taken away · pigeon() → { obj, look(point), peck(), update(dt) } · settle(car): everything on the back seat where it belongs
 // (a pose with `down`: her eyes go down with it, without p.look)
-// She never jokes and she's never sad: level, sure, and once in a while content. Moods: level · content · fond (of a sandwich) · aim (one eye shut, for the ruler) · shut (both) · write · oh (she hadn't considered it) · think (the pen stops) · annoyed (very quietly: a brow, the lids, no more)
+// She never jokes and she's never sad: level, sure, and once in a while content. Moods: level · content · fond (of a sandwich) · aim (one eye shut, for the ruler) · shut (both) · write · oh (she hadn't considered it) · think (the pen stops) · busy (cloth, paper, ruler) · soft (she's chewing) · held (a smile she keeps to herself) · annoyed (very quietly: a brow, the lids, no more)
 import * as THREE from "three";
 import { registerModels, ensureModels, models } from "../../models.js";
 import { Folk, folkMaterial } from "./acting.js";
@@ -69,6 +69,8 @@ const MOODS = {
     level: { press: 0.20, heavy: 0.10, head: [0, 0, 0] }, content: { smile: 0.50, squint: 0.30, browL: 0.15, browR: 0.15, head: [0.01, 0, 0.05] }, shut: { blink: 1, smile: 0.26, browL: 0.10, browR: 0.10, head: [-0.02, 0, 0.03] },
     fond: { smile: 0.60, blink: 0.45, sad: 0.15, browL: 0.45, browR: 0.45, head: [0, 0, 0.04] },
     aim: { wink: 1, press: 0.35, browR: 0.45, browL: -0.45, head: [0, 0, 0.05] }, write: { press: 0.30, browL: 0.22, browR: 0.22, head: [0, 0, 0.02] }, think: { browL: 0.55, browR: 0.10, press: 0.45, squint: 0.12, head: [-0.02, 0, 0.06] }, annoyed: { heavy: 0.48, press: 0.60, mad: 0.28, browL: 0.55, frown: 0.22, head: [0.02, 0, -0.03] },
+    // busy isn't annoyed: her brows lie level, her lids are only as low as her eyes · soft: she's chewing, and it's good · held: a smile she doesn't let out, for nobody but the pigeon
+    busy: { sad: 0.95, wide: 0.42, smile: 0.24, browL: 0.12, browR: 0.22, head: [-0.05, 0, 0] }, soft: { smile: 0.46, sad: 0.50, squint: 0.16, browL: 0.24, browR: 0.46, head: [-0.02, 0, 0.04] }, held: { smile: 0.62, press: 0.55, sad: 0.44, squint: 0.24, browL: 0.34, browR: 0.54, head: [0, 0, 0.02] },
     oh: { wide: 0.45, browL: 0.65, browR: 0.65, oo: 0.12, head: [0, 0, 0.05] },
 };
 const STEP = { stride: 0.42, lift: 0.024, bob: 0.005, sway: 0.006, roll: 0.012, wide: 0.044, out: 0.10, long: 0.35 };
