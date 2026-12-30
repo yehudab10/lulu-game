@@ -10,9 +10,12 @@ module.exports = async function run(t, part) {
       requestAnimationFrame(loop); const n = window.__C.now(); if (!n) return; Z.log = n.log.slice(); Z.u = n.u; Z.held = Math.max(0, Z.held || 0); const c = n.S.set.camera;
       for (const [k, f] of [["Fraidy", n.F], ["Lulu", n.L]]) if (!(k === "Lulu" && n.arm)) { const d = G.distance(f, c.position); if (d < Z.near) { Z.near = d; Z.who = k + " " + n.shot; } }
       if (part === "idle") return; const tug = !!n.pull; if (n.want && !n.tracing && (Z.wait++ > 6)) { if (tug && part === "thumb" && Z.miss) { if (!Z.missing) Z.missing = true; } else if (!Z.hold) { Z.wait = 0; Z.hold = 5; if (part === "pad") press(true); else { const right = n.pick ? 0.75 : 0.5; ev("pointerdown", innerWidth * right, innerHeight * 0.6); } } } if (!n.pull && Z.missing) { Z.missing = false; Z.miss = 0; } if (!n.want) Z.wait = 0;
-      if (Z.hold && !--Z.hold) { if (part === "pad") press(false); else ev("pointerup", innerWidth * 0.5, innerHeight * 0.6); }
+      if (Z.hold && !--Z.hold) { if (part === "pad") press(false); else if (!Z.down) ev("pointerup", innerWidth * 0.5, innerHeight * 0.6); }
       if (n.tracing && part === "pad") { const d = n.S.way.dir(n.u); pad.axes[0] = d.x; pad.axes[1] = d.z; } else pad.axes[0] = pad.axes[1] = 0;
-      if (part === "thumb") { if (n.tracing) { n.S.way.p(Math.min(n.top, n.u + 0.03), v).project(c); const off = n.u > n.S.way.road ? 150 : 0, x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight + off; if (!Z.down) { Z.down = true; ev("pointerdown", x, y); } else ev("pointermove", x, y); } else if (Z.down) { Z.down = null; ev("pointerup", 200, 400); } }
+      if (part === "thumb") {          // (down the road with the thumb on the line; along the pencil well below it, in short strokes, as one does who wants to see something)
+        if (n.tracing && n.u < n.S.way.road - 1e-3) { n.S.way.p(Math.min(n.top, n.u + 0.03), v).project(c); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; if (!Z.down) { Z.down = 1; ev("pointerdown", x, y); } else ev("pointermove", x, y); }
+        else if (n.tracing) { const d = n.S.way.dir(n.u); if (!Z.down) { Z.down = 1; Z.at = [innerWidth * 0.5, innerHeight * 0.88]; ev("pointerdown", ...Z.at); } else if (Z.down++ > 26) { Z.down = 0; ev("pointerup", ...Z.at); } else { Z.at = [Z.at[0] + d.x * 7, Z.at[1] + d.z * 7]; ev("pointermove", ...Z.at); } }
+        else if (Z.down) { Z.down = 0; ev("pointerup", 200, 400); } }
     }; loop();
   }, part);
   await g(`(${F}.talk.log.length = 0, ${F}.begin(4), Object.assign(${F}.facts(), { came: "${came}", ticket: 0 }), ${F}.play("closet"))`); if (!await t.until(`!!${N}`, "she's in the closet", 150000)) return;
