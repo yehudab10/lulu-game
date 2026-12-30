@@ -5,21 +5,15 @@ import * as THREE from "three";
 import * as FOLK from "./people.js";
 import { knit } from "./neighbors.js";
 import * as talk from "./talk.js";
+import { slippers } from "./slippers.js";
 import * as P from "./props.js";
 import { faces } from "./guard.js";
 const V3 = THREE.Vector3, PI = Math.PI, TAU = PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-/** Where they stand (metres from the middle of the lamp), how high the step is, how far each is turned to the other one. */
 /** Where her hand is when she wipes her nose, from the middle of her head (m) */
 export const DAB = [0.02, 0.115, 0.26];
+/** Where they stand (metres from the middle of the lamp), how high the step is, how far each is turned to the other one. */
 export const STAND = { x: 0.33, z: -1.42, step: 0.85, turn: 0.42 };
 export const need = () => FOLK.ready("lulu", "mirel");
-/** Ima's slippers: she came down in them. */
-export function slippers(L) {
-    const all = {}, wool = P.M("#8fb3cf", { roughness: 1 }), white = P.M("#f4efe6", { roughness: 1 }); for (const s of ["L", "R"]) {
-        const g = new THREE.Group(), a = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), wool), b = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.013, 8, 18), white), c = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), white); a.scale.set(0.070, 0.062, 0.146); a.position.set(0, -0.012, 0.024); const toe = new THREE.Mesh(a.geometry, wool); toe.scale.set(0.064, 0.050, 0.076); toe.position.set(0, -0.018, 0.108); g.add(toe); b.scale.setScalar(1.22); b.rotation.x = PI / 2 - 0.2; b.position.set(0, 0.034, -0.040); c.position.set(0, 0.046, 0.044); g.add(a, b, c);
-        g.position.set(0, 0.034 - L.at0["foot" + s].y, 0.040); L.B["foot" + s].add(g); all[s] = g;
-    } return all;
-}
 /** A glass of tea, its origin under the middle. */
 export function glassOf() { const g = new THREE.Group(); g.add(P.cyl(0.026, 0.022, 0.060, new THREE.MeshStandardMaterial({ color: "#a8501a", emissive: "#6b2b08", emissiveIntensity: 0.5, roughness: 0.15 }), 0, 0.034, 0, 18), P.cyl(0.029, 0.025, 0.080, new THREE.MeshStandardMaterial({ color: "#eef4f6", roughness: 0.08, transparent: true, opacity: 0.25, depthWrite: false }), 0, 0.044, 0, 18), P.cyl(0.045, 0.042, 0.006, "#e9e2d2", 0, 0.002, 0, 22)); return g; }
 
