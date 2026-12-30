@@ -2,6 +2,11 @@
 import { SAY, WHO } from "../fivemin/lines.js";
 Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
 Object.assign(SAY, {
+    // 1.3 the lobby and the elevator
+    gotthepaper: ["kaminer", "You got the paper. It's real. One coin."], leavecoin: ["kaminer", "When you leave, you get one coin. That way nobody moves in for the money."], youoweme: ["kaminer", "You owe me a coin."], whichisit: ["lulu", "Which one is it?"], onthekey: ["kaminer", "It's on the key."],
+    whatfloor: ["adler", "What floor? I'm not nosy. I'm on the board."], nicefloor: ["adler", "That's right over me. I'm a light sleeper."], thatsnotyou: ["adler", "That's not you."], mops: ["lulu", "Mops."],
+    // 1.4 nothing in it
+    echohello: ["lulu", "Hello!"], thatsmine: ["lulu", "That's mine! THAT'S MINE!"],
     // 1.7 her wall comes off
     isthatallowed: ["street", "Is that allowed?"], bulknight: ["kaminer", "It's bulk night."],
     // 1.8 the hook
