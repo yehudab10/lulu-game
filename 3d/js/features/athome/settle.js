@@ -10,7 +10,7 @@ import { input, rumble } from "../../input.js";
 import { Particles } from "../interiors/fx.js";
 import * as F from "../fivemin/neighbors.js";
 import * as talk from "../fivemin/talk.js";
-import { SAY, WHO } from "../fivemin/lines.js";
+import "./lines.js";
 import { Still } from "./still.js";
 import { Home } from "./home.js";
 import { Floor } from "./push.js";
@@ -25,8 +25,7 @@ import { Kit } from "../decor/props.js";
 import { dark } from "./closes.js";
 import { pot, open as openPot, ladle, rolled, POT } from "./imaspot.js";
 const V = THREE.Vector3, RAD = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => (k = clamp(k), k * k * (3 - 2 * k)), pick = l => l[Math.floor(Math.random() * l.length)];
-if (!WHO.adler) WHO.adler = ["MRS. ADLER", "#b9d3a0"];
-SAY.canhearyou = ["adler", "I can HEAR you!"]; SAY.nightadler = ["lulu", "Good night, Mrs. Adler."];
+
 export const DAY = { secs: 145, idle: 11, again: 6, night: 25, hello: 3.2 };          // (until dark · hello: as long as nobody has touched anything, something in the middle hops this often · nobody has touched anything: she starts herself · and goes on · the evening, if nobody touches the lamp)
 
 /** What a thing sounds like when it bumps into something (v: how fast), and while it's pushed: [how dark, how loud, how often]. */
