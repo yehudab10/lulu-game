@@ -1,10 +1,10 @@
-// features/fivemin/try.js — ONE THING BY ITSELF, to put a real thumb on it: storymode.html?storymode=1&try=write. Straight into it, out with "Back to the game"; the story's own place, its facts and its save stay as they are.
+// features/fivemin/try.js — ONE THING BY ITSELF, to put a real thumb on it: storymode.html?storymode=1&try=write (the cart and a street), &try=run (over parked cars). Straight into it, out with "Back to the game"; the story's own place, its facts and its save stay as they are.
 import { ctx, addMenuItem, setState } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import * as stage from "./stage.js";
 import { icon } from "../../core/icons.js";
-const THINGS = { write: () => import("./write.js") };
-/** Which one this page was opened for: "write", or "" for everything else there might be in the address. */
+const THINGS = { write: () => import("./write.js"), run: () => import("./overcars.js") };
+/** Which one this page was opened for: "write", "run", or "" for everything else there might be in the address. */
 export const wanted = (() => { const q = new URLSearchParams(location.search), w = q.get("try"); return q.get("storymode") === "1" && Object.hasOwn(THINGS, w || "") ? w : ""; })();
 /** In the place of the first page. door: back to the game */
 export async function start(door) {
