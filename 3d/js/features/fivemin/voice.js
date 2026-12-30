@@ -8,16 +8,20 @@ import { mark, keyOf, keysOf, soon, PLACE } from "./spoken.js";
 import { S } from "./state.js";
 import { VOICES } from "./voices.js";
 const BASE = new URL("../../../assets/fivemin/voice/", import.meta.url).href, UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55; a line comes out at −18 LUFS, as sound.js expects it)
+/** Another season's list and folder (athome/voices.js) */
+const AT = new Map(); export function more(list, base) { for (const k in list) { VOICES[k] = list[k]; AT.set(k, base); } }
 /** where it comes out; a test puts its own in */
-export const io = { get: synth, fetch: k => fetch(`${BASE}${k}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null), () => null), log: null };
+export const io = { get: synth, fetch: k => fetch(`${AT.get(k) || BASE}${k}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null), () => null), log: null };
 
 const fits = (key, text) => !!VOICES[key] && VOICES[key][0] === mark(text);
 // ── which of them now: the scene she's in and the two after it (and where it may jump to) ──
 const bufs = new Map(); let want = new Set();
 function env(b) { const d = b.getChannelData(0), n = Math.round(b.sampleRate / 25), o = new Float32Array(Math.ceil(d.length / n)); for (let i = 0; i < o.length; i++) { let s = 0, m = Math.min(d.length, (i + 1) * n); for (let j = i * n; j < m; j++) s += d[j] * d[j]; o[i] = Math.sqrt(s / Math.max(1, m - i * n)); } const top = [...o].sort((x, y) => x - y)[Math.floor(o.length * 0.9)] || 1; return o.map(v => Math.min(1, v / top)); }
 /** Fetch what's said in this scene and the next ones, let go of the rest. Nobody waits for it. */
-export function scene(beats, i) {
-    want = new Set(soon(beats, i).flatMap(keysOf).filter(k => VOICES[k])); for (const k of [...bufs.keys()]) if (!want.has(k)) bufs.delete(k);
+export const scene = (beats, i) => lines(soon(beats, i).flatMap(keysOf));
+/** The same for a list of lines (season 2) */
+export function lines(keys) {
+    want = new Set(keys.filter(k => VOICES[k])); for (const k of [...bufs.keys()]) if (!want.has(k)) bufs.delete(k);
     const C = window.OfflineAudioContext; if (!C || S.voices === false) return Promise.resolve();
     return Promise.all([...want].map(async k => { if (bufs.has(k)) return; bufs.set(k, null); try { const ab = await io.fetch(k), b = ab && await new C(1, 1, 24000).decodeAudioData(ab); if (b && want.has(k)) bufs.set(k, { b, env: env(b) }); else if (!bufs.get(k)) bufs.delete(k); } catch (e) { bufs.delete(k); } }));
 }
