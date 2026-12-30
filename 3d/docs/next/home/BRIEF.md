@@ -12,7 +12,7 @@
 
 ## The story in short
 
-Everybody on Lulu's street gets a parking ticket. Lulu gets a yellow paper: three rooms, one coin. The apartment is real, and hers in both worlds. At her housewarming forty tow trucks take every car on the block. So she goes after the one person who can stop that, Commissioner Platz of Parking, and the neighbors on the top floor help her: four rich, kind people who make up the building's board. It works, and it's wonderful. Doors open, cars move over. Platz turns out to be somebody she really likes. Platz lives in her car, so Lulu furnishes her a home, down the hall.
+Everybody on Lulu's street gets a parking ticket. Lulu gets a blue paper: three rooms, one coin. The apartment is real, and hers in both worlds. At her housewarming forty tow trucks take every car on the block. So she goes after the one person who can stop that, Commissioner Platz of Parking, and the neighbors on the top floor help her: four rich, kind people who make up the building's board. It works, and it's wonderful. Doors open, cars move over. Platz turns out to be somebody she really likes. Platz lives in her car, so Lulu furnishes her a home, down the hall.
 
 Then she sees the board. It's on a table. Her building stands in the middle, open in front, and she's in it, on the couch the player picked. The paper on the car was a move. The towing was a move. The friend was a move. And the bus stop she shifted herself one evening, for fun, is why Bubbe walks home now.
 
@@ -64,13 +64,14 @@ Platz is about to sign the curb over to the four. There are two things within re
 7. **Furniture on the sidewalk is never what's left of somebody.** Beside every piece stands its owner, alive, cheerful and glad to be rid of it. No suitcases, shoes, photographs, children's things, books or candlesticks among it, no evictions. (One lamp has no owner. See below.)
 8. **An open front is never a place to fall from.** A chain across, nobody leans out, nobody jokes about falling or jumping (the regular game's line about 1974 isn't used).
 9. **No child is ever on the board,** on a hook or in a tow truck.
+9b. **Lists, officials and people moved at night add up fast** (`../DARK.md`), and this season is made of them. So: Platz has no uniform, cap, badge, boots or accent, and gives nobody orders; nobody is ever fetched, sorted or taken; people out at night are cheerful, at home on their street, and go back to bed; no stripes, searchlights, yellow marks, names on lists, or "I only do my job".
 10. Whoever hasn't played season 1 misses nothing. Whoever has gets their lamp on the first picture, and nothing more: nobody in this season tells what happened there.
 
 ## What must not be forgotten: planted in 1, paid later
 
 | In chapter 1 | Later |
 |---|---|
-| The yellow paper is on **her** car only | 5: first line on the pad |
+| The blue paper is on **her** car only (never yellow, never a mark) | 5: first line on the pad |
 | **The good lamp**, which nobody stands beside | 2: the lit window the gray car looks up at. 4: "That one. With the lamp." 5: second line on the pad, *A light in her window* |
 | There's one free spot, right in front of the door | 2: towed. End: hers for good |
 | The paper in the lobby about the meeting | 5 |

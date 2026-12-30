@@ -22,7 +22,7 @@ Nothing here is a warning. The player should put the phone down thinking: I have
 | Time | Scene | What the player does | Spoken |
 |---|---|---|---|
 | 0:00 | 1.1 The lamp | **turns a lamp away, and it always hits somebody** | a little |
-| 0:40 | 1.2 A yellow paper | pulls it from under the wiper | a little |
+| 0:40 | 1.2 A blue paper | pulls it from under the wiper | a little |
 | 1:15 | 1.3 The lobby | gives one coin, takes a key | yes |
 | 1:55 | the elevator | **finds her own button, her own door** | a little |
 | 2:35 | 1.4 Nothing in it | walks through empty rooms; looks out; shouts | two lines |
@@ -55,7 +55,7 @@ Nothing here is a warning. The player should put the phone down thinking: I have
 *✋ Push it round. Wherever it points, there's somebody. The door:*
 - `whosthereima` IMA *(from the hall)*: "Who's there? Is it morning?"
 
-*The window: across the street a man in pajamas puts up his hands. The wall: now the whole room is bright. Lulu herself: she lies there lit up, with her eyes open.*
+*The window: across the street a man with a midnight sandwich stops in the middle of a bite. The wall: now the whole room is bright. Lulu herself: she lies there lit up, with her eyes open.*
 
 - `wantyourside` DINA: "When you move out, can I have your side?"
 - `notmoving` LULU: "I'm not moving out."
@@ -63,11 +63,11 @@ Nothing here is a warning. The player should put the phone down thinking: I have
 
 **If nothing:** the lamp goes round twice more, then Dina gets up and puts a laundry basket over it. Little squares of light all over the room.
 
-### 1.2 A yellow paper (0:40, 35 s)
+### 1.2 A blue paper (0:40, 35 s)
 
-*Morning, sun. The curb in front of Ima's: nine cars, on every windshield an orange ticket. On the pink one a yellow paper. Dina on the steps with a toothbrush in her mouth.*
+*Morning, sun. The curb in front of Ima's: nine cars, on every windshield an orange ticket. On the pink one a blue paper. Dina on the steps with a toothbrush in her mouth.*
 
-- `yoursisyellow` DINA: "Yours is yellow."
+- `yoursisblue` DINA: "Yours is blue."
 
 *✋ Pull it out from under the wiper. It fills the picture:*
 

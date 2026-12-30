@@ -127,7 +127,7 @@
 
 *The driver leans out of the cab, a clipboard in his hand.*
 
-- `itssigned` DRIVER: "It's signed, lady. I only drive."
+- `itssigned` DRIVER: "It's signed, lady."
 
 *The paper, large: forty license plates, a signature like a ruler. BY ORDER OF THE COMMISSIONER OF PARKING. T. PLATZ.*
 
@@ -142,12 +142,12 @@
 
 - `theresaspot` LULU: "There's a spot."
 
-*In front of the awning they're all standing in their coats, in a row, looking at the curb.*
+*In front of the awning stands the whole party with their plates still in their hands, eating, all talking at once.*
 
 - `wellwalk` IMA: "We'll walk. It's nice out."
 - `isitfar` ZAIDY: "Is it far?"
 
-*They go, under the trees, small and slow, Zaidy on Bubbe's arm, Dina balancing on the curb because there's nothing on it. From far away:*
+*They stroll off under the trees with their plates. The bathrobe man goes along to the corner and plays them something quick. Dina balances on the curb because for once there's nothing on it. From far away:*
 
 - `andthepot` IMA: "And bring the pot!"
 
