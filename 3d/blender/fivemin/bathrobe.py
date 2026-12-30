@@ -1,5 +1,5 @@
 """THE MAN IN THE BATHROBE, sixty. Big, a stomach, thin bare shins under a robe that stops at the knee, black socks, house shoes. A yarmulke, a wreath of hair that has been slept on.
-He's out on the street in chapter 1 and in chapter 6, and seen from near in season 2, with his trumpet (homethings.py). His cheeks can blow (`puff`). Parts: kippah."""
+He's out on the street in chapter 1 and in chapter 6, and seen from near in season 2, with his trumpet (homethings.py). His cheeks can blow (`puff`). Parts: kippah (off in the kitchen of season 2: bathrobe.js says why)."""
 from plain import *
 from tuvia import slope
 from judge import yarmulke
