@@ -36,8 +36,8 @@ export const note = v => cl(Math.floor((v + SHEET.half) / (2 * SHEET.half) * 10)
 
 // ── the pen ──
 /** THE HAND. wet: how fast the line comes after the thumb (1/s): what's shaky is rounded off, and one doesn't feel it. back: she stays this far behind the thumb (m), so that she knows a corner before she's in it.
- *  How fast she lays: slow + backlog × eager, up to top; far behind (m): up to rush. hop: how fast she runs to where the next stroke begins. corner: how sharp a bend gets a coin of its own (rad). */
-export const HAND = { wet: 38, back: 1, slow: 2.6, eager: 1.5, top: 9.5, rush: 14.25, far: [7, 22], hop: 22, acc: 46, corner: 0.9 };
+ *  How fast she lays: slow + backlog × eager, up to top; that far behind (m: from the second on, until the first): rush, half as fast again, so that the beat stays a beat. hop: how fast she runs to where the next stroke begins. corner: how sharp a bend gets a coin of its own (rad). */
+export const HAND = { wet: 38, back: 1, slow: 2.6, eager: 1.5, top: 9.5, rush: 14.25, far: [4, 11], hop: 22, acc: 46, corner: 0.9 };
 export class Pen {
     constructor(o = {}) { this.path = []; this.i = 0; this.u = o.u ?? 4; this.v = o.v ?? 0; this.h = o.h || 0; this.speed = 0; this.left = o.left ?? SHEET.cart; this.down = false; this.last = null; this.gold = false; this.dist = 0; }
     /** The thumb is down, at a place on the road. */
@@ -58,7 +58,7 @@ export class Pen {
     bend(j) { const P = this.path, p = P[j]; if (p.start || p.end || this.turn(j) < HAND.corner) return false; const m = this.turn(j); for (let k = j - 5; k <= j + 5; k++) if (k !== j && k > this.path.from && P[k] && Math.abs(P[k].s - p.s) < 0.45 && !P[k].start && (this.turn(k) > m || this.turn(k) === m && k < j)) return false; return true; }
     /** One frame. lay(u, v, fresh, late): a coin, `late` seconds into this frame; it answers where the coin really lies. */
     tick(dt, lay) {
-        if (this.down) this.soft(dt); const P = this.path; P.from = 0; const B = Math.max(0, this.behind - (this.down ? HAND.back : 0)), p0 = P[this.i], fly = !!p0 && !!p0.start, far = cl((B - HAND.far[0]) / (HAND.far[1] - HAND.far[0]), 0, 1), want = !p0 ? 0 : fly ? HAND.hop : B <= 0 ? 0 : Math.min(HAND.top + (HAND.rush - HAND.top) * far, HAND.slow + B * HAND.eager);
+        if (this.down) this.soft(dt); const P = this.path; P.from = 0; const B = Math.max(0, this.behind - (this.down ? HAND.back : 0)), p0 = P[this.i], fly = !!p0 && !!p0.start; this.fast = B > HAND.far[this.fast ? 0 : 1]; const want = !p0 ? 0 : fly ? HAND.hop : B <= 0 ? 0 : this.fast ? HAND.rush : Math.min(HAND.top, HAND.slow + B * HAND.eager);
         this.speed += cl(want - this.speed, -HAND.acc * 1.6 * dt, HAND.acc * dt); this.gold = !!p0 && !fly; const all = p0 ? Math.min(this.speed * dt, fly ? 99 : B) : 0, sp = Math.max(0.5, this.speed); let go = all;
         while (this.i < P.length) {
             const p = P[this.i], du = p.u - this.u, dv = p.v - this.v, d = hyp(du, dv), s = Math.min(d, go, 0.08), t = Math.min(dt, (all - go) / sp); if (d > 0.005 && go <= 1e-6) break;
