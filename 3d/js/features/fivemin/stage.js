@@ -10,6 +10,7 @@ import { ensureModels } from "../../models.js";
 import { shared } from "../../core/save.js";
 import * as P from "./props.js";
 import * as CARD from "./card.js";
+import "./guard.js";
 import { letGo } from "./acting.js";
 import { tower, enterTower, down } from "./tower.js";
 import * as X from "./sound.js";
