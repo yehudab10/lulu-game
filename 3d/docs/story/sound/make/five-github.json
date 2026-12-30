@@ -1,55 +1,143 @@
 {
-"machines": 2,
-"seeds": 10,
-"batch": 3,
+"machines": 3,
+"seeds": 8,
+"batch": 4,
 "jobs": [
 {
-"name": "wantthem.rd9u1e",
+"name": "kickit.6dzcsp",
 "voice": "m5a",
-"text": "I want THEM.",
-"line": "I want THEM.",
+"text": "It does eight, and then it jams. Kick it.",
+"line": "It does eight, and then it jams. Kick it.",
 "who": "mirel",
-"said": "I don't want you. I want THEM."
+"said": "It does eight, and then it jams. Kick it."
 },
 {
-"name": "wantthem.rd9u1e+1",
+"name": "kicklower.19wz3x8",
 "voice": "m5a",
-"text": "I want THEM.",
-"line": "I want THEM.",
+"text": "Lower.",
+"line": "Lower.",
 "who": "mirel",
-"said": "Not you. I want THEM!"
+"said": "Lower."
 },
 {
-"name": "wantthem.rd9u1e+2",
+"name": "envelopes.1roqkch",
 "voice": "m5a",
-"text": "I want THEM.",
-"line": "I want THEM.",
+"text": "They left envelopes by my door. With money in them.",
+"line": "They left envelopes by my door. With money in them.",
 "who": "mirel",
-"said": "I don't want a girl with a car. I want them. Them!"
+"said": "They left envelopes by my door. With money in them."
 },
 {
-"name": "wantthem.rd9u1e+3",
-"voice": "m5a",
-"text": "I want THEM.",
-"line": "I want THEM.",
-"who": "mirel",
-"said": "It's not you I want. I want THEM."
+"name": "whodid.wh8ze3",
+"voice": "l5b",
+"text": "Who did?",
+"line": "Who did?",
+"who": "lulu",
+"said": "Who did?"
 },
 {
-"name": "wantthem.rd9u1e+4",
+"name": "nobodyknocked.7xk3yj",
 "voice": "m5a",
-"text": "I want THEM.",
-"line": "I want THEM.",
+"text": "Nobody knocked. So I threw it on the road.",
+"line": "Nobody knocked. So I threw it on the road.",
 "who": "mirel",
-"said": "You came. But I want THEM."
+"said": "Nobody knocked. So I threw it on the road."
 },
 {
-"name": "wantthem.rd9u1e+5",
+"name": "nowitruns.1hmx7vi",
 "voice": "m5a",
-"text": "I want THEM.",
-"line": "I want THEM.",
+"text": "There. Now it runs.",
+"line": "There. Now it runs.",
 "who": "mirel",
-"said": "Who do I want? I want THEM."
+"said": "There. Now it runs."
+},
+{
+"name": "thoseareyours.1vtzpru",
+"voice": "m5a",
+"text": "Those are yours.",
+"line": "Those are yours.",
+"who": "mirel",
+"said": "Those are yours."
+},
+{
+"name": "iknowtheyare.ndf4zf",
+"voice": "l5b",
+"text": "I know.",
+"line": "I know.",
+"who": "lulu",
+"said": "I know."
+},
+{
+"name": "youmissed-1.76y6vr",
+"voice": "m5a",
+"text": "Tuesday you missed one. I stood up here. I pointed.",
+"line": "Tuesday you missed one. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed one. I stood up here. I pointed."
+},
+{
+"name": "youmissed-2.8iyp65",
+"voice": "m5a",
+"text": "Tuesday you missed two. I stood up here. I pointed.",
+"line": "Tuesday you missed two. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed two. I stood up here. I pointed."
+},
+{
+"name": "youmissed-6.izogoz",
+"voice": "m5a",
+"text": "Tuesday you missed six. I stood up here. I pointed.",
+"line": "Tuesday you missed six. I stood up here. I pointed.",
+"who": "mirel",
+"said": "Tuesday you missed six. I stood up here. I pointed."
+},
+{
+"name": "tookitagain.11v241l",
+"voice": "m5a",
+"text": "Then I took it again.",
+"line": "Then I took it again.",
+"who": "mirel",
+"said": "Then I took it again."
+},
+{
+"name": "letgoalot.3mwslh",
+"voice": "m5a",
+"text": "I let go a lot.",
+"line": "I let go a lot.",
+"who": "mirel",
+"said": "I let go a lot."
+},
+{
+"name": "twopuddles.1oonxf5",
+"voice": "m5a",
+"text": "That's two puddles.",
+"line": "That's two puddles.",
+"who": "mirel",
+"said": "That's two puddles."
+},
+{
+"name": "showingoff.11ywj5u",
+"voice": "m5a",
+"text": "He drove very nicely. He was showing off.",
+"line": "He drove very nicely. He was showing off.",
+"who": "mirel",
+"said": "He drove very nicely. He was showing off."
+},
+{
+"name": "goodseat.14os4pm",
+"voice": "m5a",
+"text": "It was a good seat.",
+"line": "It was a good seat.",
+"who": "mirel",
+"said": "It was a good seat."
+},
+{
+"name": "gotdark.19wplzy",
+"voice": "m5a",
+"text": "It was getting dark. I had the light to do.",
+"line": "It was getting dark. I had the light to do.",
+"who": "mirel",
+"said": "It was getting dark. I had the light to do."
 }
 ],
 "castmachines": 0,
