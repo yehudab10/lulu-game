@@ -41,7 +41,9 @@ export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ le
 
 // ───────────────────────── the player ─────────────────────────
 /** where it comes out; a test puts its own in */
-export const io = { get: synth, fetch: n => fetch(`${BASE}${n}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null), () => null), log: null };
+/** The net can be gone for a moment, and then everything that's on its way is lost at once, a whole place: so twice more, a little later. (A file that isn't there isn't asked for again) */
+const again = (u, k = 0) => fetch(u).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => (k > 1 ? null : new Promise(r => setTimeout(r, 400 + 1200 * k)).then(() => again(u, k + 1))));
+export const io = { get: synth, fetch: n => again(`${BASE}${n}.mp3`), log: null };
 const UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55 on its way out; a file at vol 1 should come out as loud as it is)
 const bufs = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
