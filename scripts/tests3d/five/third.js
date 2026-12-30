@@ -42,7 +42,8 @@ module.exports = (name, how, first, last) => ({
   },
 });
 /** What may be different: the crowd is drawn finer or coarser as they come nearer; whoever has looked for a spot has seen the chair in it, and the truck comes when she does (whoever is quick meets it before the wall, so the sheets begin with it: the chase has to be right again all the same); with Mirel along she sets off at the hydrant, out of nothing a few houses on; while they're at the bench the car stands at the Ballroom with the coat in it; under the lamp the canopy is out of sight, streets away; four hundred at the bench are the same four hundred who came up the mall, and out of nothing they're others. */
-const MAY = /^(rg(Near|Far|Tiny)|smRow)$/, WALK = /^(smChair|smTruck|Face|Body)$/, ALSO = { gold: WALK, sheets: /^(smChair|smTruck|smChocolate|Face|Body|film|touch)$/, chase: WALK, getz: /^smChair$/, again: /^asks$/, lamp: /^smCanopy$/, chain: /^(rg|Coat|Face|Body|LuluWears|Hydrant|smRow|guest)/ };
+// (people: "Face" and "Body", with their name before it: "FiveMirel Face")
+const MAY = /^(rg(Near|Far|Tiny)|smRow)$/, WALK = /^(smChair|smTruck|(\w+ )?(Face|Body))$/, ALSO = { gold: WALK, sheets: /^(smChair|smTruck|smChocolate|(\w+ )?(Face|Body)|film|touch)$/, chase: WALK, getz: /^smChair$/, again: /^asks$/, lamp: /^smCanopy$/, chain: /^(rg|Coat|(\w+ )?(Face|Body)$|LuluWears|Hydrant|smRow|guest)/ };
 /** What's different: a, she came from the scene before; b, out of nothing. */
 function differ(a, b, id) {
   const out = [], j = JSON.stringify, may = k => MAY.test(k) || !!ALSO[id] && ALSO[id].test(k); for (const k of ["state", "rain", "night", "driver", "carseen", "seat", "mode", "place", "guest", "film", "touch", "card", "prompt", "asks"]) if (!may(k) && j(a[k]) !== j(b[k])) out.push(`${k}: ${j(a[k])}, not ${j(b[k])}`);
