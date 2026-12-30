@@ -1,5 +1,6 @@
 // features/fivemin/late.js — THE COAT, AND THE BENCH (chapter 3.9 to its end). The car stands under the canopy of the Ballroom; it rains. On the passenger seat lies the coat. She gets in, and the game does nothing. Nobody says anything, nothing is
 // pointed at, nothing sounds but the rain; the car is hers the whole time. Then Avenue M, the Parkway, a row of yellow lamps with one white one in it, and who's sitting under it.
+import { inTheWay } from "./drrail.js";
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { input, glyph, addTouchButton } from "../../input.js";
@@ -118,6 +119,7 @@ function controls(ctl, dt) {
     if (N.phase !== "car") { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); c.vx = c.vz = 0; return true; }
     const hands = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (hands) { N.idle = 0; if (N.self) { N.self = false; N.home.off(); } } else if (c.speed < 0.6 && !N.self) { N.idle += dt; if (N.at > CT.self && N.idle > 6) N.self = true; } else if (!N.self) N.idle = N.moved ? N.idle + dt : 0; if (c.speed > 3) N.moved = true; if (N.moved && N.idle > 14) N.self = true;
     const bend = p.x < -217 && p.x > -240 && p.z > -64 && p.z < -36, on = row(p), g = K.gz(), here = on && p.z > g - 24 && p.z < g + PK.reach, top = here ? CT.slow : on ? CT.row : bend ? 6.5 : CT.top;
+    if (N.self && inTheWay(N, ctl, dt)) return true;
     if (N.self) { if (!bend && !on && (Math.abs(p.z + 55) > 6 || Math.cos(p.h + Math.PI / 2) < 0.2)) N.home.drive(ctl, dt, 8); else K.follow(ctl, p, Math.min(top, bend || on ? 7.6 : 10)); if (N.near && p.z > g - 9) input.pressed.interact = true; return true; }
     if (on || bend && Math.sin(p.h) < 0.3 && ctl.steer > -0.6 && !N.past) { N.lean = lerp(N.lean || 0, ctl.steer, tau(dt, 4)); K.follow(ctl, p, null, -N.lean * 0.32 * (on ? 1 : 0)); if (ctl.brake > 0 && c.vF < 0.4) { ctl.brake = 1; ctl.hold = true; } }
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
