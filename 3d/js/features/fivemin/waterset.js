@@ -6,7 +6,7 @@ import { makeSet } from "../../core/sets.js";
 import { nearCarsMesh, truckMesh, setShapeAt } from "../town/carshape.js";
 import { END, NOISE, rainOf } from "./storm.js";
 import { RING } from "./waterpath.js";
-const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), num = v => ({ value: v });
+const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, num = v => ({ value: v });
 /** Where the lighthouse stands, how high its lamp is · how many cars are cars (low, else) · as far as they are */
 export const SEA = { tower: [-34, 196], lamp: 27, real: [7, 9], far: 62 };
 const PAINT = ["#dfe3e6", "#30343c", "#8d949c", "#3e5f86", "#c9ccc8", "#54705a", "#b7a27a", "#7a3b36", "#efe9dc", "#4f8d97", "#c99a3a", "#45618c"], KIND = ["sedan", "minivan", "suv", "sedan", "wagon", "minivan", "sedan", "suv", "wagon", "sedan"];
@@ -96,7 +96,7 @@ void main(){float n=vn(vec2(v.x*7.-uT*7.,v.y*3.+v.x*4.-uT*2.)),f=vn(vec2(v.x*24.
         /** list[i] = { x, z, h, lamp: 0…1+, brake: 0…1 }: 0 is hers (its body is the scene's). */
         put(list) {
             order.length = 0; const c = cam.position; for (let i = 0; i < N; i++) {
-                const q = list[i], fx = Math.sin(q.h), fz = Math.cos(q.h); for (let j = 0; j < 4; j++) { const k = i * 4 + j, red = j > 1; pos[k * 3] = q.x; pos[k * 3 + 1] = 0; pos[k * 3 + 2] = q.z; dir[k * 4] = fx; dir[k * 4 + 1] = fz; dir[k * 4 + 2] = j % 2 ? 1 : -1; dir[k * 4 + 3] = red ? 1 : 0; amp[k] = red ? (i || U.uUp.value > 0.2 ? 0.42 + 0.9 * (q.brake || 0) : 0) : 0.9 * q.lamp; }      // (her own car has its taillights)
+                const q = list[i], fx = Math.sin(q.h), fz = Math.cos(q.h); for (let j = 0; j < 4; j++) { const k = i * 4 + j, red = j > 1; const o = i || red ? 0 : -0.62; pos[k * 3] = q.x + fx * o; pos[k * 3 + 1] = 0; pos[k * 3 + 2] = q.z + fz * o; dir[k * 4] = fx; dir[k * 4 + 1] = fz; dir[k * 4 + 2] = j % 2 ? 1 : -1; dir[k * 4 + 3] = red ? 1 : 0; amp[k] = red ? (i || U.uUp.value > 0.2 ? 0.42 + 0.9 * (q.brake || 0) : 0) : 0.9 * (i ? q.lamp : Math.max(q.lamp - 1, lerp(0.22, 1, U.uUp.value) * q.lamp)); }      // (her own car has its taillights)
                 throwM.setMatrixAt(i, M.compose(P.set(q.x + fx * 2.3, 0.03, q.z + fz * 2.3), Q.setFromAxisAngle(UP, q.h), sc.set(1, Math.max(0.001, q.lamp), 1))); if (i) { const d = Math.hypot(q.x - c.x, q.z - c.z); if (d < SEA.far && c.y < 95) { q.d = d; q.i = i; order.push(q); } }
             }
             { const b = list[N - 1], k = PN - 2; pos[k * 3] = b.x; pos[k * 3 + 2] = b.z; dir.set([Math.sin(b.h), Math.cos(b.h), 0, 2], k * 4); amp[k] = 0.95; const n = Math.hypot(b.x - c.x, b.z - c.z); veil.visible = n < 160 && c.y < 90; veil.position.set(b.x, 0, b.z); veil.rotation.y = b.h; }

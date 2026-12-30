@@ -23,8 +23,8 @@ import { makeWater, SEA } from "./waterset.js";
 
 /** Metres a second: the ring; when the light lies down in it; when it waits to be led · on the line by itself, at first and from above; with the gas, with the brake · how fast the wheel turns her (rad a second), how far from the middle she may draw (m) */
 export const SPEED = { ring: 6.2, slow: 1.15, line: 9.5, far: 13.5, gas: 1.35, brake: 0.6, turn: 0.85, off: 26 };
-/** Where the ring's gap is when she comes (rad: 0 is right, a quarter turn is up) · where the light stops · where she goes out of it. Seconds: till the man blinks at her, till she goes in by herself · till he honks for her · the answer, once round · till she's nudged out */
-export const AT = { gap: -2.72, light: -0.76, out: 0 }, WAIT = { blink: 3.2, go: 6, horn: 5.5, round: 6.4, out: 7 };
+/** Where the ring's gap is when she comes (rad: 0 is right, a quarter turn is up) · where the light stops · where she goes out of it. Seconds: how long the light only lies there · till the man blinks at her, till she goes in by herself · till he honks for her · the answer, once round · till she's nudged out */
+export const AT = { gap: -2.72, light: -0.84, out: 0 }, WAIT = { lies: 2.6, blink: 3.2, go: 6, horn: 5.5, round: 6.4, out: 7 };
 /** How the lens goes up: when it starts, how long it takes (s after she's out) · the angle at the bottom, at the top (upright, sideways). */
 export const RISE = { from: 6.2, secs: 11.5, t: [62, 46], w: [46, 40] };
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r), _a = new V(), _b = new V(), _c = new V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), UP = new V(0, 1, 0);
@@ -80,7 +80,7 @@ function tick(dt, Pr) {
     ph = N.phase;
     // ── the light: round and round; slower; it stops ──
     const B = N.beam, to = Math.atan2(LIE[0] - SEA.tower[0], -(LIE[1] - SEA.tower[1])); if (ph === "ring" && !B.set) { B.set = 1; const secs = (AT.light - 0.34 - N.head) * RING.r / SPEED.ring, d = wrap(to - 2.1 - B.a), n = Math.round((0.8 * secs - d) / (2 * PI)); B.rate = Math.max(0.3, (d + 2 * PI * n) / secs); }
-    if (ph === "stops" || B.lie > 0 && B.lie < 1) { if (!B.v) { let d = wrap(to - B.a); while (d < 1.2) d += 2 * PI; B.v = d; B.from = B.a; B.k = 0; } B.k = Math.min(1, B.k + dt / (B.v / 0.40)); B.a = B.from + B.v * (1 - (1 - B.k) ** 2); B.lie = clamp((B.k - 0.55) / 0.45); if (B.k >= 1 && ph === "stops") { B.lie = 1; phase("hello"); } } else if (!B.lie) B.a += dt * (B.rate || 0.80);
+    if (ph === "stops" || B.lie > 0 && B.lie < 1) { if (!B.v) { let d = wrap(to - B.a); while (d < 1.2) d += 2 * PI; B.v = d; B.from = B.a; B.k = 0; } B.k = Math.min(1, B.k + dt / (B.v / 0.40)); B.a = B.from + B.v * (1 - (1 - B.k) ** 2); B.lie = clamp((B.k - 0.55) / 0.45); if (B.k >= 1 && ph === "stops") { B.lie = 1; N.lay = (N.lay || 0) + dt; if (N.lay > WAIT.lies) phase("hello"); } } else if (!B.lie) B.a += dt * (B.rate || 0.80);
     // ── hello ──
     const done = toot(dt, use);
     if (ph === "hello") {
@@ -101,14 +101,14 @@ function tick(dt, Pr) {
     const L = N.list; L[0].x = me.x; L[0].z = me.z; L[0].h = me.h; L[0].on = N.toot && N.toot.on ? 1.8 : 1; const cr = N.v; for (let i = 0; i < L.length; i++) { const q = L[i]; q.lamp += (q.on - q.lamp) * tau(dt, 26); q.brake += ((ph !== "line" && cr < 2.6 ? 0.55 + 0.45 * Math.max(0, Math.sin(N.t * 0.7 + i * 1.9)) : 0) - q.brake) * tau(dt, 4); }
     // ── her car ──
     const c = N.car; c.position.set(me.x, -0.02 + Math.sin(N.t * 9) * 0.006 * Math.min(1, me.v), me.z); c.rotation.set(0, me.h, 0); N.body.rotation.z = lerp(N.body.rotation.z, clamp(N.turn * 0.05), tau(dt, 5)); c.visible = N.S.cam.position.y < 130; N.L.steer = clamp(N.turn * 1.2); N.L.obj.visible = N.S.cam.position.y < 26; if (N.L.obj.visible) N.L.update(dt, { sit: true, idle: false }); A.updateEngine(me.v, gas, 0, 0, false, N.up < 0.7);
-    { const w = S.wings, g = /line|in$/.test(ph) ? clamp((me.v - 1.5) / 9, 0, 1.15) : 0; S.WU.uGoes.value += (g - S.WU.uGoes.value) * tau(dt, 4); w.position.set(me.x, 0, me.z); w.rotation.y = me.h; w.visible = S.WU.uGoes.value > 0.02 && N.up < 0.5; }
+    { const w = S.wings, g = /line|in$/.test(ph) ? clamp((me.v - 1.5) / 9, 0, 1.15) : 0; S.WU.uGoes.value += (g - S.WU.uGoes.value) * tau(dt, 4); w.position.set(me.x, 0, me.z); w.rotation.y = me.h; w.visible = (S.WU.uGoes.value > 0.02 || N.t < 0.4) && N.up < 0.5; }      // (drawn once at the start, so that nothing has to be made ready when she turns out)
     shine(dt); view(dt); S.U.uMe.value.set(me.x, me.z, me.h, clamp(me.v / 5)); S.U.uGo.value = -me.z; S.put(L); S.update(dt); N.gold.tick(dt); N.gold.obj.visible = N.S.U.uUp.value < 0.75; sounds();
     for (const r of [...N.runs]) { r.t += dt; if (r.when()) { N.runs.splice(N.runs.indexOf(r), 1); r.res(); } }
     thumbs.pedals(ph === "line" && N.up < 0.6); thumbs.stick(ph === "out" || ph === "line" && N.up < 0.12 ? "on" : "soft"); if (N.near && !ctx.paused) promptAt(glyph("interact"), N.shot === "face" ? _a.set(me.x + Math.sin(me.h) * 1.7, 0.95, me.z + Math.cos(me.h) * 1.7) : _a.set(me.x, 1.85, me.z), S.cam, 46); else HUD.prompt("");
 }
 const _s = {};
-/** Where the light lies down: out there, a little beside where the road begins. */
-const LIE = [96, -760];
+/** Where the light lies down: through the ring, twenty metres to her left, and on into the dark (not on her: that comes later). */
+const LIE = [341, -760];
 
 // ───────────── the line ─────────────
 /** She draws. No hand on it: from coin to coin. A hand: where she wants, but never back, and never out of the picture; and as soon as it lets go, the gold has the wheel again. */
@@ -136,14 +136,14 @@ function shine() {
     if (N.phase === "line" || B.go > 0) {      // (ahead of her: as wide as a car, and where the road goes)
         const g = N.phase === "line" ? 1 : B.go, z = me.z, x1 = N.way.x(z - 9), x2 = N.way.x(z - 46), up = N.up; ax = lerp(me.x, x1, g); az = lerp(me.z, z - 8, g); bx = lerp(me.x, x2, g); bz = lerp(me.z, z - lerp(46, 60, up), g); w = lerp(4.6, lerp(2.0, 3.4, up), g);
     } else if (B.ahead > 0) { const k = B.ahead; ax = lerp(tx + dx * 40, me.x, k); az = lerp(tz + dz * 40, me.z, k); bx = lerp(tx + dx * far, me.x, k); bz = lerp(tz + dz * far, me.z, k); w = lerp(5, 4.6, k); }
-    else { ax = tx + dx * 40; az = tz + dz * 40; bx = tx + dx * far; bz = tz + dz * far; w = 5; high = (1 - B.lie) * 0.25; }
+    else { ax = tx + dx * 40; az = tz + dz * 40; bx = tx + dx * far; bz = tz + dz * far; w = 3.7; high = (1 - B.lie) * 0.25; }
     N.bk = lerp(N.bk ?? 1, B.on, 0.5); S.light(ax, az, bx, bz, w, N.bk * lerp(0.62, 1, Math.max(B.lie, B.ahead)) * (N.phase === "line" ? 0.72 - 0.17 * N.up : 1), high); if (B.ahead > 0.5 && N.phase !== "line" && !(B.go > 0)) S.U.uOn.value *= 1.15; S.U.uRoad.value = N.phase === "line" ? ease((N.t - N.out) / 4) : 0;
 }
 /** The pictures from the water, upright and sideways. [to her right, up, behind her, the point one looks at: to her right, up, ahead of her]; face: [how far round (rad), up, in front of her, aside, up] */
 const PIC = {
     wait: { t: [0.5, 4.3, 7.6, 0, -0.6, 22], w: [0.6, 3.0, 6.6, 0, 0.0, 20] },
     ring: { t: [2.9, 3.0, 6.0, -3.2, 0.8, 9], w: [2.5, 2.3, 5.4, -3.0, 0.8, 9] },
-    lies: { t: [3.6, 4.4, 6.2, -8.0, 0.3, 11], w: [3.4, 3.2, 5.6, -8.5, 0.7, 11] },
+    lies: { t: [3.0, 7.4, 8.0, -7.0, -0.8, 16], w: [3.6, 5.4, 7.6, -5.5, 0, 16] },
     face: { t: [-0.14, 1.75, 5.6, 0.2, 2.3], w: [-0.20, 1.6, 4.6, 0.5, 1.55] },
     out: { t: [0.7, 3.3, 7.0, 0, 0.5, 12], w: [0.6, 2.4, 6.0, 0, 0.7, 12] },
 }, SHOT = { come: "wait", gap: "wait", in: "ring", ring: "ring", stops: "lies", hello: "face", answer: "face", round: "face", out: "out", line: "out" }, CUT = new Set(["face", "out"]), _w = new THREE.Color("#fff0cf");
@@ -155,6 +155,7 @@ function view(dt) {
     if (shot === "face") {      // (from in front: her, the man behind her, and over them, far away, the tower)
         let ax = me.x - SEA.tower[0], az = me.z - SEA.tower[1]; const l = Math.hypot(ax, az), w = q[0], c0 = Math.cos(w), s0 = Math.sin(w); ax /= l; az /= l; const bx = ax * c0 - az * s0, bz = ax * s0 + az * c0; _a.set(me.x + bx * q[2], q[1], me.z + bz * q[2]); _b.set(me.x - bx * 6 + bz * q[3], q[4], me.z - bz * 6 - bx * q[3]);
     } else { _a.set(me.x + rx * q[0] - fx * q[2], q[1], me.z + rz * q[0] - fz * q[2]); _b.set(me.x + rx * q[3] + fx * q[5], q[4], me.z + rz * q[3] + fz * q[5]); }
+    if (shot === "wait") { const h = 1 - ease(N.t / 5.2); _a.y += 25 * h; _a.x -= fx * 20 * h; _a.z -= fz * 20 * h; _b.x += fx * 26 * h; _b.z += fz * 26 * h; }      // (over a last rise: all of it lies there)
     _m.lookAt(_a, _b, UP); _q.setFromRotationMatrix(_m);
     { const s = S.set.sun, on = N.beam.ahead * (shot === "face" ? 1 : 0); s.position.set(_a.x - me.x, 0, _a.z - me.z).normalize().multiplyScalar(6).setY(5); s.intensity = lerp(0.9, 1.9, on * N.beam.on); s.color.set("#c9d6ff").lerp(_w, on); }
     if (k <= 0) { c.position.copy(_a); c.quaternion.copy(_q); c.fov = R[0]; S.U.uUp.value = 0; N.roll = 0; } else {
@@ -163,7 +164,7 @@ function view(dt) {
         z0 = Math.min(z0, me.z); z0 -= 34 + (z1 - z0) * 0.07; const pad = 26, wide = Math.max(60, x1 - x0) + pad * 2, long = z1 - z0 + pad, fov = lerp(R[0], R[1], k), asp = c.aspect, tan = Math.tan(fov * PI / 360), a = lerp(1, 0, N.roll); const fitT = Math.max(long / 2 / tan, wide / 2 / tan / asp), fitW = Math.max(wide / 2 / tan, long / 2 / tan / asp), fit = Math.exp(lerp(Math.log(fitW), Math.log(fitT), a)); N.fit = N.fit ? N.fit + (fit - N.fit) * tau(dt, 1.2) : fit;
         const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; if (!N.mid) N.mid = { x: mx, z: mz }; N.mid.x += (mx - N.mid.x) * tau(dt, 1.2); N.mid.z += (mz - N.mid.z) * tau(dt, 1.2);
         const y = Math.exp(lerp(Math.log(_a.y), Math.log(N.fit), k)), g = (y - _a.y) / Math.max(1, N.fit - _a.y), tip = ease(k * 1.7), back = Math.min(17, y * 0.36); _c.set(lerp(lerp(_a.x, me.x - fx * back, tip), N.mid.x, g), y, lerp(lerp(_a.z, me.z - fz * back, tip), N.mid.z, g)); c.position.copy(_c);
-        _p.setFromAxisAngle(_a.set(1, 0, 0), -PI / 2).multiply(_r.setFromAxisAngle(_a.set(0, 0, 1), -PI / 2 * N.roll)); c.quaternion.copy(_q).slerp(_p, tip); c.fov = fov; S.U.uUp.value = ease((y - 22) / 130); const n = 1 - ease((y - 20) / 62); S.set.hemi.intensity = n; S.set.sun.intensity *= n; N.own.intensity = 26 * (1 - n);
+        _p.setFromAxisAngle(_a.set(1, 0, 0), -PI / 2).multiply(_r.setFromAxisAngle(_a.set(0, 0, 1), PI / 2 * N.roll)); c.quaternion.copy(_q).slerp(_p, tip); c.fov = fov; S.U.uUp.value = ease((y - 22) / 130); const n = 1 - ease((y - 20) / 62); S.set.hemi.intensity = n; S.set.sun.intensity *= n; N.own.intensity = 26 * (1 - n);
     }
     c.updateProjectionMatrix(); c.updateMatrixWorld();
 }
