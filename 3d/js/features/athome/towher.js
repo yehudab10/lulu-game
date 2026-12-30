@@ -3,8 +3,9 @@ import * as THREE from "three";
 import * as FOLK from "../fivemin/people.js";
 import { Particles } from "../interiors/fx.js";
 import { build } from "./towtruck.js";
+import { napkin } from "./towend.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _o = {}, _p = {};
-const PI = Math.PI, NAPKIN = [0, 0.16, 0.135];
+const PI = Math.PI;
 /** behind her, above her feet, field of view: upright, lying down */
 export const LENS = [[5.7, 3.5, 66], [5.1, 2.5, 47]];
 export class Her {
@@ -18,7 +19,7 @@ export class Her {
         P.runDuck = { ...P.crouch, live: null, hips: [0, -0.34, -0.02], turn: [0.26, 0, 0], fL: [0.085, 0, 0.13, 0.12, 0], fR: [-0.085, 0, 0.07, -0.14, 0] };
         const on = (g, y) => { const o = new THREE.Mesh(own(g), mat); o.frustumCulled = false; o.position.y = y; o.visible = false; L.B.head.add(o); return o; };
         this.mat = on(build([["box", 0, 0.025, 0, 0.44, 0.05, 0.56, "#3C4048"], ["box", 0, 0.056, 0, 0.36, 0.012, 0.48, "#575C66"], ["box", 0, -0.03, 0.27, 0.42, 0.12, 0.04, "#3C4048"]]), 0.47); this.leaves = on(build([[0.1, 0.01, 0.05, 0.13, 0.1, "#7E9A46"], [-0.12, 0.02, -0.02, 0.12, 0.09, "#99A44E"], [0, 0.05, -0.12, 0.1, 0.13, "#6B8A3F"], [0.02, 0.07, 0.12, 0.1, 0.1, "#8A9C48"]].map(([x, y, z, w, d, c]) => ["box", x, y, z, w, 0.02, d, c, 1, 0.2, x])), 0.44);
-        this.foam = on(build([[0, 0.06, 0, 0.15], [0.13, 0.0, 0.05, 0.11], [-0.13, 0.01, 0.03, 0.12], [0.04, 0.0, -0.13, 0.12], [-0.05, 0.10, 0.06, 0.09], [0.07, 0.02, 0.12, 0.09]].map(([x, y, z, r], i) => ["ball", x, y, z, r, i % 2 ? "#FFFFFF" : "#EAF3FA", 1.15])), 0.40); this.napkin = new THREE.Mesh(own(build([["slab", 0, 0.012, [[-0.095, 0], [0.095, 0], [0.12, -0.20], [0, -0.27], [-0.12, -0.20]], "#F8F5EE", 1.7, 0]]).rotateY(PI / 2)), mat); this.napkin.position.set(...NAPKIN); this.napkin.rotation.x = -0.16; this.napkin.visible = false; L.B.chest.add(this.napkin);          // (still in her collar)
+        this.foam = on(build([[0, 0.06, 0, 0.15], [0.13, 0.0, 0.05, 0.11], [-0.13, 0.01, 0.03, 0.12], [0.04, 0.0, -0.13, 0.12], [-0.05, 0.10, 0.06, 0.09], [0.07, 0.02, 0.12, 0.09]].map(([x, y, z, r], i) => ["ball", x, y, z, r, i % 2 ? "#FFFFFF" : "#EAF3FA", 1.15])), 0.40); this.napkin = napkin(own); this.napkin.visible = false; L.B.chest.add(this.napkin);          // (still in her collar)
         this.spot = new THREE.Mesh(own(new THREE.CircleGeometry(0.42, 18).rotateX(-Math.PI / 2)), own(new THREE.MeshBasicMaterial({ color: "#0c0a14", transparent: true, opacity: 0.34, depthWrite: false }))); this.spot.renderOrder = 1; root.add(this.spot); this.fx = new Particles({ own, add: o => root.add(o) }); this.cx = this.cy = this.cw = this.dip = this.wide_ = 0; this.v = new THREE.Vector3(); this.q = new THREE.Vector3();
     }
     at(r) { this.cx = r.x * 0.6; this.cy = r.y; this.cw = r.w; this.yaw = null; }

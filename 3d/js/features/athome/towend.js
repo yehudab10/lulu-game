@@ -1,6 +1,8 @@
 // features/athome/towend.js — WHAT'S AT THE FRONT OF THE COLUMN: the kugel under its foil, steaming a little, and the paper with forty license plates on it.
 import * as THREE from "three";
 import { build } from "./towtruck.js";
+/** The napkin in her collar, since the table: into chest, as it is */
+export function napkin(own) { const m = new THREE.Mesh(own(build([["slab", 0, 0.012, [[-0.095, 0], [0.095, 0], [0.12, -0.20], [0, -0.27], [-0.12, -0.20]], "#F8F5EE", 1.7, 0]]).rotateY(Math.PI / 2)), own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }))); m.position.set(0, 0.16, 0.135); m.rotation.x = -0.16; return m; }
 /** A round dish, foil over it, folded round the rim; three puffs of steam. The origin is under it */
 export function kugel(own) {
     const g = new THREE.Group(), R = i => 1 + 0.035 * Math.sin(i * 7.3) + 0.02 * Math.sin(i * 3.1), P = [[0, 0.098], [0.05, 0.096], [0.10, 0.088], [0.135, 0.070], [0.152, 0.048], [0.168, 0.052], [0.170, 0.036], [0.150, 0.030]], geo = own(new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), 22)), a = geo.attributes.position;
