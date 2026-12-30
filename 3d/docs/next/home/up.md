@@ -1,6 +1,6 @@
 # Chapter 3: UP
 
-*Spoilers. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. "Real" = in the regular game today. The table and the four: `the-four.md`, all nine checks.*
+*Spoilers. The page to build from, 2026-12-30. For this chapter the wording here counts. Times are targets, nobody has played it. "Real" = in the regular game today. The table and the four: `the-four.md`, all ten checks.*
 
 *New in `WHO`: `fein` MRS. FEIN, `caller` CALLER, `doorman` DOORMAN, `host` HOST, `platz` THE DOOR (only here; from chapter 4 PLATZ).*
 
@@ -37,7 +37,7 @@
 
 ## 3. The script
 
-*Facts written down: `busat`, `shopat`, `rowat` (where the player left the three pieces; chapter 5 shows exactly that, chapter 6 walks past it), `copied` (what the room copied last).*
+*Facts written down: `busat`, `shopat`, `rowat` (where the player left the three pieces; chapter 5 shows exactly that and lets her push them back), `copied` (what the room copied last).*
 
 ### 3.1 Lunch (0:00, 35 s)
 
@@ -179,6 +179,10 @@
 
 *Along the wall stand Peg, Winston, Connie and Gus in slippers, with plates. They're the only ones who don't join in, because they're eating. Peg waves with a chicken leg.*
 
+*And one more thing. She comes back to her place from a round of the tables, and on her chair sits a gentleman with a dessert. He hasn't noticed. **✋ She looks at him.** That's all. Two hundred people look at him, spoons in the air. He gets up. He gives her the chair. He gives her the dessert, too. It's very good.*
+
+*(It's a joke, and it goes by quickly. Nobody's cross with him; he eats standing up and seems honored. It's the first step of something one only sees in chapter 6.)*
+
 *Nothing says when it's over. When Lulu yawns, everybody yawns. When she goes, they get up.*
 
 **If nothing:** she scratches her nose. Two hundred people scratch their noses. She notices, tries the other side, and then it goes on by itself until somebody takes over.
@@ -251,7 +255,7 @@ Why the lights on Avenue J are sometimes all green · why the parked cars there 
 4. The presents.
 5. The corridor's doors springing open; then it's only quiet.
 
-**Not to be cut:** the building taking a breath · "It's early." · the three pieces, moved *by the player* · click, click, click, click · "I don't need anything there. Go there anyway." · "It goes up." · the empty room · the door that doesn't open.
+**Not to be cut:** the gentleman on her chair · the building taking a breath · "It's early." · the three pieces, moved *by the player* · click, click, click, click · "I don't need anything there. Go there anyway." · "It goes up." · the empty room · the door that doesn't open.
 
 ## 9. What I'm unsure about
 

@@ -1,6 +1,8 @@
 # HOW IT CLIMBS: the new end of the season, chapter 5 to 7
 
-*Spoilers, all of them. A proposal, 2026-12-30, to be read before any scene gets written. The owner: "I'd only add that season 2 should really get progressively epic and evil and fun and powerful." The staircase is in `BRIEF.md`. Where this page and `downthehall.md` / `yourturn.md` differ, those two get rewritten to match this one.*
+*Spoilers, all of them. Accepted by the coordinator, 2026-12-30. **The scenes stand in `downthehall.md` (5), `yourturn.md` (6) and `cold.md` (7), and where they differ from this page, they win.** This page stays as the why.*
+
+*The owner: "I'd only add that season 2 should really get progressively epic and evil and fun and powerful." The staircase is in `BRIEF.md`.*
 
 **In one breath:** Chapter 5 ends with Lulu sitting down at the board, to put things right. In chapter 6 she's the best player it has ever had, and she puts a street between herself and her mother, because the bell keeps ringing. In chapter 7 somebody enormous looks in at the window, with a spoon in her hair, and does to Lulu everything Lulu has done. The town tips. Only one person doesn't slide.
 
@@ -8,6 +10,8 @@
 1. **The four telephone. They wouldn't have to.** "We always call first, love. So they know." Lulu calls at first, too. Then it's quicker without.
 2. **The table has leaves,** like a table before a big dinner. With every leaf it gets longer, and it's still a table, with an edge, crumbs and coffee rings. Nobody has noticed that the new end has no leg.
 3. **The kitchen lamp over the table is the evening sun.** Pull it down on its cord and it gets late.
+
+**What came out differently in the scenes:** the clocks stand still along with the sun, and go on to eight at the very end, so the meeting from the lobby paper does take place, and that's why everybody comes up · Ima sends her: "Go on up. Clear a table." · the elevator that stops at every floor is the time one has to choose · in the chair's ending the four take their chairs along (no empty chairs at a table: `../DARK.md`), and at Platz's second chair sits Ima, while Lulu looks in · outside there's never a hand, only the eye.
 
 ## 5 · DOWN THE HALL (about 14 min)
 

@@ -14,7 +14,7 @@
 
 ## The staircase
 
-*The owner's four words, one step per chapter. **Every row has to be clearly bigger than the one above it;** whoever changes a chapter checks it against its neighbors. Seven chapters. 5 to 7: `climb.md` (a proposal; `downthehall.md` and `yourturn.md` get rewritten once it's been read).*
+*The owner's four words, one step per chapter. **Every row has to be clearly bigger than the one above it;** whoever changes a chapter checks it against its neighbors. Seven chapters. Why 5 to 7 are the way they are: `climb.md`. The scenes: `downthehall.md`, `yourturn.md`, `cold.md`.*
 
 | | Epic | Evil | Fun | Powerful |
 |---|---|---|---|---|
@@ -50,11 +50,11 @@ So she sits down herself, to put it right. She's better at it than the four ever
 | **6 · Your Turn** | play the board: push a shoreline, tie a bow, hang up the sun | | the sea, the bow, seven o'clock |
 | **7 · It's Getting Cold** | let go; run over sliding houses; send three hundred cars uphill; then pick up, sit down, or do nothing | the favor, the spot out front, the lamp with the cord | the edge of the table |
 
-*Chapters 2 to 6 are the plan and get their own page each. No two chapters share a main game. The hands of 1 come back only once, on purpose, in 5.*
+*Each has its own page. No two chapters share a main game; 7 takes up the run from 2 and the pen from 4 once more, on purpose, larger. The hands of 1 come back only once, on purpose, in 5.*
 
 ## Who's in it
 
-*New speakers for `lines.js › WHO`: `kaminer`, `adler`, `marisol`, `six`, `street`, `signman`, later `platz`, `peg`, `winston`, `connie`, `gus`, `fein`.*
+*New speakers for `lines.js › WHO`: `kaminer`, `adler`, `marisol`, `six`, `street`, `signman`, later `platz`, `peg`, `winston`, `connie`, `gus`, `fein`; small ones are named at the top of each page (in 5 and 6 `clockman`, `baker`, `lineman`).*
 
 | Who | How they talk | For the voice |
 |---|---|---|
@@ -95,26 +95,29 @@ So she sits down herself, to put it right. She's better at it than the four ever
 | The blue paper is on **her** car only (never yellow, never a mark) | 5: first line on the pad |
 | **The good lamp**, which nobody stands beside | 2: the lit window the gray car looks up at. 4: "That one. With the lamp." 5: second line on the pad, *A light in her window* |
 | There's one free spot, right in front of the door | 2: towed. End: hers for good |
-| The paper in the lobby about the meeting | 5 |
+| The paper in the lobby about the meeting | 5: Platz has read it. 6: it stays seven, so eight doesn't come. 7: it's eight, and everybody comes up |
 | "I'm on the board." | 5: her figure by the radiator |
-| The front that opens, the row of little switches, the big handle | 5 the hook, 6 "The big one" |
+| The front that opens, the row of little switches, the big handle | 5 the hook, 7 "The big one" |
+| The man from six: "This is a leg." | 7: the leg the table needs |
 | The hook lifts two people along with the couch, and they like it | 5 |
 | How crooked the picture hangs (`tilt` in the save) | 5: just as crooked, the size of a stamp |
 | What she took off its spot again | 5: in the drawer below |
-| Ima wants her pot back | 5: "She comes every evening." |
-| Mrs. Adler's broom | 5: from the board one hears it, tiny |
+| Ima wants her pot back | 3: two, three on the stove. 5: "She comes every evening." 7: they come rolling down the hill. "There should be six." |
+| Mrs. Adler's broom | 5: from the board one hears it, tiny. 6: in Lulu's pocket; no knock. 7: given back |
 | "Mops." | 4: no mops. 5: Platz's door |
+
+**Planted later, paid in 7:** the run over the roofs (2) · the gentleman on her chair (3) → "It's MY turn." (6) · Platz's pen, and the one car that gave a start (4) → "You do the left." · the spoon in her hair (5.9) → the eye, then the soup · the table without a leg (6.2) · "We always call first, love." (5.9) → "We're pulling your house. So you know."
 
 ## What crosses over
 
 - **From chapter 1, at once:** the apartment (`ctx.apartments.give()`), its furniture and pictures, both ways, and the things she fished off the sidewalk. The end card says it in one sentence.
-- **From the end:** a parking spot out front that's always free · Platz in her contacts with a favor · one step up in standing. Until then nobody hears of them.
+- **From the end, the same after all three:** a parking spot out front that's always free · **the lamp with the cord,** for her apartment, to be had nowhere else: pull it, and outside her own window it's evening, or morning, or seven o'clock, to look at only · Platz in her contacts with a favor · one step up in standing. Until then nobody hears of them.
 - **Whoever stops after chapter 1** has an ordinary home with the ordinary camera. Nothing there is new or hints at more. (Kaminer, Mrs. Adler and the penthouse say what they say there today.)
 
 ## The week
 
-*The story's own calendar; nothing plays on a Shabbos.* Chapter 1: a Thursday. Chapter 2: the Sunday after. Chapter 3: Monday at City Hall, **Tuesday** evening the card game, Wednesday the drive and the dinner, Thursday at 3:58. Chapter 4: Thursday at four until Friday, first light; then **Sunday** evening on the terrace. Chapter 5: Sunday night, Monday at four, Monday evening. Chapter 6: **Tuesday**, and that evening at eight there's a board meeting, as the paper in the lobby has said all along. (That's never pointed out.)
+*The story's own calendar; nothing plays on a Shabbos.* Chapter 1: a Thursday. Chapter 2: the Sunday after. Chapter 3: Monday at City Hall, **Tuesday** evening the card game, Wednesday the drive and the dinner, Thursday at 3:58. Chapter 4: Thursday at four until Friday, first light; then **Sunday** evening on the terrace. Chapter 5: Sunday night, Monday at four, Monday evening. Chapter 6: **Tuesday**, late afternoon, then seven o'clock for nine hours. Chapter 7: the same Tuesday. The sun goes down after all, and at eight there's a board meeting, as the paper in the lobby has said all along. The last pictures: the evenings after that, none of them a Friday.
 
 ## How we work
 
-Branch `ci/five`, this folder, docs only. One page per chapter in the form of `../five/number37.md`: `key.md` (1), then `housewarming.md`, `up.md`, `platz.md`, `downthehall.md`, `yourturn.md`, and `camera.md` and `board.md` for the two weakest things, `voices.md` for the recording, `build-order.md` for who builds what when. Line ids are unique across both seasons.
+Branch `ci/five`, this folder, docs only. One page per chapter in the form of `../five/number37.md`: `key.md` (1), then `housewarming.md`, `up.md`, `platz.md`, `downthehall.md`, `yourturn.md` (6), `cold.md` (7), `climb.md` for why the end climbs like this, and `camera.md` and `board.md` for the two weakest things, `voices.md` for the recording, `build-order.md` for who builds what when. Line ids are unique across both seasons.

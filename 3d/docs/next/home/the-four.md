@@ -46,7 +46,8 @@ No Jewish names among them, and nobody ever remarks on anybody's name, origin, f
 | **Connie Caruso** | Caruso Lamps & Signs | big earrings, reading glasses on a chain | plays the piano badly between turns, cheats a little |
 | **Gus Pappas** | Pappas Awnings | cardigan with a burn hole, a pencil behind his ear | keeps the score, sulks when he loses |
 
-- **How it works is on their trucks,** in big letters. Peg's trucks tow, Winston's bus stops where Winston says, Connie's people move a lamp, Gus takes down an awning. A telephone, four companies, no magic, nobody bribed.
+- **What they're polite about** (chapter 5 on): the board really does it. They'd never have needed the trucks or the telephone. "We always call first, love. So they know." It's good manners, and it's the darkest line of the season. **5** shows the first move without a call (Connie's still dialing, and outside the bus stop's already walking). In **6** Peg hangs up a receiver Lulu has left dangling. In **7** they call first again, with half of Midwood sliding: "We're pulling your house. So you know." Until 5 the next point holds, and the player's meant to believe it:
+- **How it works is on their trucks,** in big letters. Peg's trucks tow, Winston's bus stops where Winston says, Connie's people move a lamp, Gus takes down an awning. A telephone, four companies, nobody bribed.
 - **What they want:** this season they're playing for the curb out front. Last year it was the laundry room. All four are over seventy, all four have a car, and none of them has had a parking spot since 1998. Under that lies the outline's reason, which only Peg says: they haven't wanted anything for years, and Lulu wants things so loudly.
 - **What they can't move:** Ima. And the Commissioner, who takes no cake, no call and no favor. That's why she needed a friend.
 - **The pad** now reads: *Paper on the pink car. A light in her window. Take the cars. Give Platz a friend.* The first one the player pulled out from under the wiper in chapter 1. The second is why a good lamp stood on the sidewalk with nobody beside it: Platz parks across the street every night and looks up at whichever window has a light in it. (True for whoever took another lamp, too: there's always one.)
@@ -67,7 +68,7 @@ What it costs: a little glamor. A co-op board isn't the high life. So the high l
 
 9. **Mrs. Adler is only ever a piece.** She doesn't sit at the table, moves nothing, has never been upstairs, and knows no more than anybody else in the building. The same goes for Kaminer, Ima, Bubbe and Lulu's whole side.
 
-10. **When Lulu plays** (chapters 5 to 7), the same holds for her, twice over: she's a Jewish girl over a small town. She only ever wants it nicer, never to own or rule it. Her power is over things. When she's large she's silly and lit warm. Never her hand over people, never a fist, never the town in her palm; the table's edge, the cake or the cups are in every picture. And her mother is stronger.
+10. **When Lulu plays** (chapters 5 to 7), the same holds for her, twice over: she's a Jewish girl over a small town. She only ever wants it nicer, never to own or rule it. Her power is over things. When she's large she's silly and lit warm. Never her hand over people, never a fist, never the town in her palm; the table's edge, the cake or the cups are in every picture. And her mother is stronger. **She's never seen large over the street, least of all from below, and outside there's never a hand, a finger or a shadow. The eye at the window (end of 6, beginning of 7) is the only large thing in the season, and it's silly:** a crumb in the lashes, a spoon in the hair.
 
 ## What stays risky, and the way out
 

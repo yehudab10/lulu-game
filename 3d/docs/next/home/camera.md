@@ -4,7 +4,7 @@
 
 ## What it is
 
-In Story Mode her living room is always seen from **one** place. The camera stands a little outside the front wall, a little above, and looks in, as one looks into a doll's house. In chapter 5 it turns out that that's exactly what it is: the camera pulls back, and the edge of a small wooden room comes into the picture. In chapter 6 it does what it has never done. It goes in, turns round, and there's a fourth wall with a window in it.
+In Story Mode her living room is always seen from **one** place. The camera stands a little outside the front wall, a little above, and looks in, as one looks into a doll's house. In chapter 5 it turns out that that's exactly what it is: the camera pulls back, and the edge of a small wooden room comes into the picture. In chapter 7 it does what it has never done. It goes in, turns round, and there's a fourth wall with a window in it.
 
 That only works if by then one has stopped noticing. **So it must never annoy, and never draw attention to itself.**
 
@@ -50,7 +50,8 @@ Never longer than two and a half minutes at a stretch. Then the story goes out o
 | 2 | 3:10 | the guests |
 | 3, 4 | half a minute each, evening and morning | what has changed; invitations, a new lamp |
 | 5 | Platz's apartment, the same picture. Then the small one | |
-| 6 | the last two pictures | |
+| 6 | the first picture, five pots on the stove. And its opposite: the eye at the window in the round room stands exactly where this camera stands | |
+| 7 | the last picture, all three ways; after A and C it goes in and turns round | |
 
 **At least eight times before chapter 5,** always the same place to the centimeter (one for upright, one for lying down). The numbers stand in *one* place in the code, and the small room on the board uses them too, multiplied by its scale. Then the change from one to the other can't be seen, because there is none.
 

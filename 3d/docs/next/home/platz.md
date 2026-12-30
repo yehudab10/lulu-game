@@ -39,7 +39,7 @@
 
 ## 3. The script
 
-*Facts written down: `capped` (she put the cap on her pen), `slowed` (the player slowed down unasked), `looped` (a loop with the pen).*
+*Facts written down: `pen` (always true at the end: she's still got it), `capped` (she put the cap on her pen), `slowed` (the player slowed down unasked), `looped` (a loop with the pen).*
 
 ### 4.1 Four minutes (0:00, 75 s)
 
@@ -167,6 +167,8 @@
 - `thatwasstraight` PLATZ: "That was straight."
 - *After a circle:* `thecircle` PLATZ: "The circle was not necessary." *(She has turned away to say it.)*
 
+*She walks back to the car, counting. Lulu's still standing in the road with the pen in her hand. She looks at it. She looks after Platz. She puts it in her pocket. (Nobody mentions it. It comes back in chapter 7.)*
+
 **If nothing:** she stands behind Lulu and moves her elbow with one finger. The ripple runs all the same, once, and it's beautiful.
 
 ### 4.6 Four screws (11:00, 45 s)
@@ -192,6 +194,8 @@
 *A terrace over all the roofs, lanterns on strings, two hundred people and a cake in the shape of a parking spot. Everybody from the dinner, Mrs. Fein with a whole plate of lunch, Kaminer on a chair, asleep, the man from six with his leg. Down on the Parkway there's a car at every inch of the curb, and nobody's towing it. When Lulu steps out, they all turn round. ✋ Walk: they part, they pat her shoulder, somebody puts a drink in her hand, somebody takes it away and gives her a better one. It's the best evening so far.*
 
 *Somewhere it opens out, and she's standing at the hedge, chest high, with the whole city below her. ✋ Look down.*
+
+*But first, because nobody's looking: **✋ the pen.** She takes it out of her pocket and lifts it, only to try it, no higher than the rim of her glass. Far down on the Parkway a single parked car gives a start and puts its lights on. She puts the pen away at once.*
 
 *Across the street a small gray car. The light's on inside. Platz is spreading a cloth on her knees. She unwraps a sandwich. She measures, and cuts it in half. She lays one half on the passenger seat, on a second cloth.*
 
@@ -285,7 +289,7 @@ Why one side of a Midwood street is always full and the other one empty · where
 4. The people at the wheel: only the first two rows, silhouettes behind.
 5. The terrace smaller; the hedge and the look down stay.
 
-**Not to be cut:** the rectangle on the floor · the cap on the pen · "Look like a car." · that she turns her back when the nurse thanks her luck · her own ticket · the two cloths · "There's a hydrant." · "You move the couch a lot." · "No." · the page turning · that she drives round the block and parks again · the second half of the sandwich.
+**Not to be cut:** the rectangle on the floor · the cap on the pen · "Look like a car." · that she turns her back when the nurse thanks her luck · her own ticket · the two cloths · "There's a hydrant." · "You move the couch a lot." · "No." · the page turning · that she drives round the block and parks again · the second half of the sandwich · the pen that stays in Lulu's pocket, and the one car that gives a start.
 
 ## 10. What I'm unsure about
 
