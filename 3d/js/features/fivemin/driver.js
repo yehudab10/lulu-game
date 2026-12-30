@@ -32,7 +32,7 @@ const DRIVER = {
 };
 let PAD = null;
 /** the clipboard, with a paper full of lines on it: forty of them, two columns */
-const pad = () => { if (!PAD) { const b = new Bag(); b.box(0.240, 0.330, 0.010, "#8a6a44", 0, 0, 0).box(0.212, 0.280, 0.004, "#f4eedf", 0, -0.014, 0.0065).box(0.100, 0.030, 0.014, "#8d9698", 0, 0.148, 0.010).box(0.060, 0.016, 0.020, "#a9b2b5", 0, 0.164, 0.010); for (let i = 0; i < 20; i++) for (const s of [-1, 1]) b.box(0.068 + 0.012 * ((i * 7 + s) % 3) / 2, 0.0042, 0.0012, "#56606a", s * 0.052, 0.098 - i * 0.0108, 0.0088); b.box(0.080, 0.005, 0.0012, "#2f4f7a", 0.040, -0.134, 0.0088, 0, 0, 0.10); PAD = b.done("Clipboard"); } const m = new THREE.Mesh(PAD.geometry, PAD.material); m.name = "Clipboard"; m.castShadow = true; return m; };
+const pad = () => { if (!PAD) { const b = new Bag(); b.box(0.240, 0.330, 0.010, "#8a6a44", 0, 0, 0).box(0.212, 0.280, 0.004, "#f4eedf", 0, -0.014, 0.0065).box(0.100, 0.030, 0.014, "#8d9698", 0, 0.148, 0.010).box(0.060, 0.016, 0.020, "#a9b2b5", 0, 0.164, 0.010); for (let i = 0; i < 20; i++) for (const s of [-1, 1]) b.box(0.068 + 0.012 * ((i * 7 + s) % 3) / 2, 0.0042, 0.0012, "#56606a", s * 0.052, 0.098 - i * 0.0108, 0.0088); b.box(0.080, 0.005, 0.0012, "#2f4f7a", 0.040, -0.134, 0.0088, 0, 0, 0.10); PAD = b.done("Clipboard"); const g = PAD.geometry; if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i)); } const m = new THREE.Mesh(PAD.geometry, PAD.material); m.name = "Clipboard"; m.castShadow = true; return m; };
 const _v = new V();
 class Driver extends Folk {
     constructor(...a) { super(...a); this.board = pad(); this.obj.add(this.board); this.from = null; this.k = 1; }
