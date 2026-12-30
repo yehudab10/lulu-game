@@ -132,7 +132,7 @@ function view(dt) {
     else if (N.shot === "mirel") { N.cam.set(1.36, 1.22, t9 ? -0.72 : -0.8); N.look.set(t9 ? 0.1 : 0.05, t9 ? 1.16 : 1.13, -0.56); fov = t9 ? 56 : 48; N.cam.x -= d * 0.15; }          // (from beside Lulu, not through her)
     else if (N.shot === "stove") { N.cam.set(t9 ? 4.2 : 4.0, 1.45, t9 ? -1.55 : -2.1); N.look.set(4.13, t9 ? 1.1 : 1.26, -4.6); fov = t9 ? 64 : 44; N.cam.z -= d * 0.2; }
     else if (N.shot === "watch") { N.cam.set(5.05, 1.66, -7.2); N.look.set(t9 ? 3.98 : 3.85, 1.14, -3.4); fov = t9 ? 46 : 35; N.cam.z += d * 0.4; }
-    else { const c = N.phase === "chair" && !N.bowls, b = N.phase === "chair" && !!N.bowls, w = c ? 0 : N.soup && N.n + (N.eat > 0 ? 1 : 0) > 0 ? 1 : 0.4; N.cam.set(2.35, 1.42, -3.95); N.look.set(t9 ? c ? 3.22 : b ? 2.86 : 2.45 + w * 0.6 : 2.9, c ? 1.05 : 0.98, -0.95); fov = t9 ? c ? 54 : b ? 64 : 48 : 38; N.cam.z += d * 0.3; r = 1.6; }
+    else { const c = N.phase === "chair" && !N.bowls, b = N.phase === "chair" && !!N.bowls, w = c ? 0 : N.soup && N.n + (N.eat > 0 ? 1 : 0) > 0 ? 1 : 0.4; N.cam.set(2.35, 1.42, -3.95); N.look.set(t9 ? c ? 3.22 : b ? 2.86 : 2.85 + w * 0.2 : 2.9, c ? 1.05 : 0.98, -0.95); fov = t9 ? c ? 54 : b ? 64 : 50 : 38; N.cam.z += d * 0.3; r = 1.6; }
     lens(fov, dt, r);
 }
 export const COND = { kwoken: () => !N || N.phase !== "in" && N.ht > 0.7, kseated: () => !N || N.phase === "table", keaten: () => !N || !!N.gone };
