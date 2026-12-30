@@ -1,8 +1,8 @@
 // features/fivemin/mirelnight.js — MIREL, CHAPTER 4: in Lulu's car, and later on the couch. (Poses for people.js; she's m = mirel().)
 //   IN THE CAR   from the back seat, sideways, somebody outside: m.pose("keytake") an open hand · m.pose("keykeep") closed round it, the other one over that: that's how she sits and waits
 //                m.holds(key): something small in her left hand (key.position, key.rotation as you like them; null: gone) · m.pose("keyhold"): held out over the front seat
-//                m.pose("lookback"): out over the trunk, an arm on the back of the seat (her .obj turned -1.15, as in uptown.js) · m.act("wave1"): that hand goes up once and down again
-//                In front: await m.picks(lulu, { on }): two bits out of her hair, a look, and into the handbag; on("pick", 0 | 1), on("bag")
+//                m.pose("lookback"): out over the trunk, one hand on the other (her .obj turned -1.15, as in uptown.js); m.look(point): where to
+//                In front: await m.picks(lulu, { on }): two bits out of her hair (11 and 12; l.confetti(true) and l.pose("hairsit") first), a look, and into the handbag; on("pick", 0 | 1), on("bag")
 //                await m.takes(timer) off the dashboard · await m.shakes() at her ear · await m.winds(k => …) k = 0 … 1, as far as it goes · await m.puts() back where it was. on: o.on("grab" | "shake" | "click" | "down")
 //   ASLEEP       (ready("mirel", "mirelShoes")) const s = m.sleeps(): on her side on a couch that runs along z, its back at +x, her coat over her, her shoes off, her eyes shut (she talks like that, too).
 //                Her .obj: on top of the couch, 0.14 m from its foot, turned 0; her head is at z -1.75, on a pillow; her feet at -0.65. What's in front (x < -0.35) hangs over the edge
