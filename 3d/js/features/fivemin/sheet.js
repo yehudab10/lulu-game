@@ -62,7 +62,7 @@ if(v>shore){float d=v-shore,w=sin(d*1.5-uT*1.1+n*5.+sin(p.x*.11)*2.);float foam=
 else if(av>8.15+.18*(n-.5)){float s=v>0.?smoothstep(8.25,9.,v):0.;c=mix(mix(vec3(.010,.024,.016),vec3(.022,.046,.024),g*.6+n*.5),vec3(.085,.078,.068)*(.55+.5*fine),s);c*=.75+.6*n;c+=b*mix(vec3(.07,.11,.035),vec3(.26,.22,.14),s)*(.6+.6*g);}
 else{float pud=smoothstep(.42,.72,n);c=mix(vec3(.011,.014,.023)*(.70+.6*fine),vec3(.008,.013,.030),pud);vec2 rr=r+(vec2(n,vn(p*.9+uT*.15))-.5)*.008;c+=vec3(.78,.86,1.)*stars(rr,15.)*mix(.10,.62,pud)+vec3(.8,.85,1.)*stars(rr+3.3,34.)*mix(.05,.30,pud);
 float pn=.55+.45*vn(p*5.)*1.2,ln=0.;ln+=smoothstep(.10,.06,abs(av-6.72));ln+=smoothstep(.09,.055,abs(av-3.5))*step(fract(p.x/9.),.36);c=mix(c,vec3(.20,.215,.235)*pn,clamp(ln,0.,1.)*.62);float y=smoothstep(.075,.045,abs(av-.16));c=mix(c,vec3(.26,.165,.03)*pn,y*.66);c*=1.-.35*smoothstep(7.6,8.15,av);
-vec2 gc=floor(p*5.),gf=fract(p*5.)-.5;float gl=step(.95,h1(gc+3.))*smoothstep(.30,.05,length(gf))*(.5+.5*sin(uT*9.+h1(gc)*40.));c+=b*(vec3(.19,.135,.062)*(.82+.3*fine)+vec3(.10,.08,.05)*pud+vec3(1.,.85,.55)*gl*.55);}
+vec2 gc=floor(p*5.),gf=fract(p*5.)-.5;float gl=step(.95,h1(gc+3.))*smoothstep(.30,.05,length(gf))*(.5+.5*sin(uT*9.+h1(gc)*40.));c+=b*(vec3(.19,.135,.062)*(.82+.3*fine)+vec3(.05,.045,.03)*pud+vec3(1.,.85,.55)*gl*.55);}
 c=mix(c,c*1.2+vec3(.05,.06,.085),uGray);gl_FragColor=vec4(c,1.);${END}}` })); set.own(geo, road.material); set.scene.add(road);
     return { set, U, gold: null,
         /** once a frame; the lamp goes round by itself */

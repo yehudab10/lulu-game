@@ -37,13 +37,13 @@ export const note = v => cl(Math.floor((v + SHEET.half) / (2 * SHEET.half) * 10)
 // ── the pen ──
 /** THE HAND. wet: how fast the line comes after the thumb (1/s): what's shaky is rounded off, and one doesn't feel it. back: she stays this far behind the thumb (m), so that she knows a corner before she's in it.
  *  How fast she lays: slow + backlog × eager, up to top; far behind (m): up to rush. hop: how fast she runs to where the next stroke begins. corner: how sharp a bend gets a coin of its own (rad). */
-export const HAND = { wet: 38, back: 1, slow: 2.6, eager: 1.5, top: 9.5, rush: 14.25, far: [14, 45], hop: 17, acc: 46, corner: 0.9 };
+export const HAND = { wet: 38, back: 1, slow: 2.6, eager: 1.5, top: 9.5, rush: 14.25, far: [7, 22], hop: 22, acc: 46, corner: 0.9 };
 export class Pen {
     constructor(o = {}) { this.path = []; this.i = 0; this.u = o.u ?? 4; this.v = o.v ?? 0; this.h = o.h || 0; this.speed = 0; this.left = o.left ?? SHEET.cart; this.down = false; this.last = null; this.gold = false; this.dist = 0; }
     /** The thumb is down, at a place on the road. */
     press(u, v) { this.down = true; this.raw = [u, v]; this.f = [u, v]; this.put(u, v, { start: true }); }
     /** dt: seconds since the last one */
-    move(u, v, dt) { if (!this.down) return; this.raw = [u, v]; this.soft(Math.max(0.001, dt)); }
+    move(u, v, dt) { if (!this.down) return; const [a, b] = this.raw, n = Math.min(60, Math.max(1, Math.ceil(hyp(u - a, v - b) / 0.1))), d = Math.max(0.001, dt) / n; for (let k = 1; k <= n; k++) { this.raw = [a + (u - a) * k / n, b + (v - b) * k / n]; this.soft(d); } }      // (a quick thumb is seen every half metre: in between it's drawn, too)
     soft(dt) { const k = 1 - Math.exp(-dt * HAND.wet), [u, v] = this.raw, f = this.f; f[0] += (u - f[0]) * k; f[1] += (v - f[1]) * k; const l = this.path[this.path.length - 1]; if (hyp(f[0] - l.u, f[1] - l.v) > 0.11) this.put(f[0], f[1]); }
     lift() { if (!this.down) return; const l = this.path[this.path.length - 1], [u, v] = this.raw, d = hyp(u - l.u, v - l.v); if (d > 0.05) for (let k = 1, n = Math.ceil(d / 0.12); k <= n; k++) this.put(l.u + (u - l.u) * k / n, l.v + (v - l.v) * k / n); this.path[this.path.length - 1].end = true; this.down = false; }
     /** A second finger came: that wasn't meant as writing. */
