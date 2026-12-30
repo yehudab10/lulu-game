@@ -14,11 +14,10 @@ import * as X from "./sound.js";
 import { facts } from "./state.js";
 import { fade, fetchSounds } from "./stage.js";
 import * as THUMBS from "./thumbs.js";
-import { makeHold, ROAD, wide } from "./holdset.js";
+import { lines, makeHold, ROAD, wide } from "./holdset.js";
 import * as HANDS from "./holdhand.js";
 import { horn } from "./holdhorn.js";
 import { looks } from "./holdcars.js";
-import { read } from "./wrote.js";
 import * as ALOFT from "./aloft.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** lead: one sees the wind come for so long · every: from one gust to the next · push: how far it moves the light (radians; empty: once nobody's there any more) · help: so long the cars wait, then she does it herself
@@ -44,8 +43,7 @@ export function enter() {
     N = { S, H, arm, W, L: X.lamp(W), low, t: 0, w: [], log: [], shot: "", c: new V3(), l: new V3(), fov: 60, from: null, phase: "before", th: 0, goal: 0, rate: 7, armA: 0, holds: true, touch: 0, lastTouch: -9, brace: 0, off: 0, gust: null, next: 1e9, side: 1, cars: [], out: 0, through: 0, total: 0, wait: 0, fetched: false, two: 0, still: 0, calm: 0.5, beam: 1, want: false, tap: false, f: { on: false }, res: null, wind: 0 };
     S.U.uWind.value.set(-2, -27, 1); S.lay(written()); A.setMusic(null); cut("out"); arms(0); lens(0); setState("smHold"); void play(N);
 }
-/** What she wrote on the road (5.5). Nothing: the coins lie there anyway, in rows. */
-const written = () => { const L = read(facts().wrote); return L.length ? L : standin(); }, standin = () => Array.from({ length: 170 }, (_, i) => { const u = 26 + i * 1.18; return { u, v: Math.sin(u * 0.115) * 3.1 + Math.sin(u * 0.31) * 0.9 }; });
+const written = () => lines(facts().wrote);
 registerState("smHold", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); for (const [k, f] of FINGER) addEventListener(k, f, true); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
@@ -156,7 +154,7 @@ async function morning(n) {
     await press(5); if (gone()) return; glide("bend", 2.8); n.log.push("look"); await wait(3.4); if (gone()) return; if (await say("roaddips")) return; await wait(1.4); if (gone()) return; glide("hands", 2.4); await wait(2.2); if (gone()) return;
     if (await say("lastcar", "showingoff", "ifyougotin", "goodseat")) return; await wait(0.8); if (gone()) return;
     // the one picture of the two of them: she gives her the tea, and looks at her, from the slippers up
-    await fade(1, 0.35); if (gone()) return; const T = n.U2 = ALOFT.aloft(S); H.lulu.visible = H.mirel.visible = false; S.tea.visible = false; T.show(true).give(0); T.M.feel("proud"); T.L.feel("spent"); T.L.look(T.tea); T.M.look(T.tea); T.day(U.uDay.value); T.tick(0); cut("gives"); lens(0); n.log.push("tea"); await fade(0, 0.5); if (gone()) return;
+    await fade(1, 0.35); if (gone()) return; const T = n.U2 = ALOFT.aloft(S); H.lulu.visible = H.mirel.visible = false; S.tea.visible = false; T.show(true).give(0); T.M.feel("proud"); T.L.feel("spent"); T.L.look(T.tea); T.M.look(T.tea); T.day(U.uDay.value); T.post.visible = false; T.tick(0); cut("gives"); lens(0); n.log.push("tea"); await fade(0, 0.5); if (gone()) return;
     await over(1.7, k => T.give(k)); if (gone()) return; T.L.look(T.headOf(T.M)); T.L.feel("smile"); await wait(0.5); if (gone()) return; T.upward(0); await wait(0.7); if (gone()) return; await over(2.6, k => T.upward(k)); if (gone()) return; T.M.feel("warm"); n.log.push("up");
     await say("lookwhatcame"); await wait(1.6); if (gone()) return; await fade(1, 1.2, "#e9ecee");
 }

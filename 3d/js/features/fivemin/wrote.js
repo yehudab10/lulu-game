@@ -1,8 +1,7 @@
-// features/fivemin/wrote.js — WHAT SHE WROTE (chapter 5.5): the coins on the road, as numbers. No picture in here and no sound: the page that writes (write.js), the man who drives along it (5.6)
-// and the hundred cars in chapter 6 all have it from this file. u: metres along the road, from the light toward Lakewood; v: metres across, the sea's side is plus.
+// features/fivemin/wrote.js — WHAT'S WRITTEN, as numbers: no picture in here and no sound. u: metres along the road; v: metres across, the sea's side is plus.
 // It stays in this story's save on this device (facts().wrote) and goes nowhere else: not to the relay, not into the regular game.
-/** How long and how wide the sheet is (m; half: to the road's edge, out: as far as the cart gets) · metres from coin to coin · how many are in the cart. */
-export const SHEET = { len: 240, half: 7, out: 8.4, gap: 1.2, cart: 480 };
+/** How long and how wide the sheet is (m; half: to the road's edge, out: as far as the cart gets) · metres from coin to coin · nearer than that to one that's there already, none is laid (0.8 of a coin) · how many are in the cart. */
+export const SHEET = { len: 240, half: 7, out: 8.4, gap: 1.2, near: 0.72, cart: 480 };
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), hyp = Math.hypot;
 
 // ── small in the save ──
@@ -23,14 +22,6 @@ export function read(text) {
     while (i < text.length) { if (text[i] === "!") { a = at(i + 1) * N + at(i + 2); b = at(i + 3) * N + at(i + 4); i += 5; s++; } else { a += at(i) - MID; b += at(i + 1) - MID; i += 2; } if (!Number.isFinite(a + b) || s < 0 || L.length > 600) break; L.push({ u: a * STEP, v: b * STEP - V0, stroke: s }); }
     return L;
 }
-/** THE CARS' LINE: for each bit of road the middle of all the coins there, rounded off until a minivan can do it. → [[u, v], …], every 2 m from 0 to the end; where nothing lies it goes straight on. */
-export function road(coins, o = {}) {
-    if (typeof coins === "string") coins = read(coins);
-    const D = 2, n = SHEET.len / D + 1, wide = o.wide || 4.5, L = new Array(n).fill(null); for (let i = 0; i < n; i++) { let w = 0, s = 0; for (const c of coins) { const d = (c.u - i * D) / wide; if (d > 2.6 || d < -2.6) continue; const k = Math.exp(-d * d); w += k; s += k * c.v; } if (w > 0.08) L[i] = s / w; }
-    if (!L.some(v => v != null)) return L.map((_, i) => [i * D, 0]);
-    for (let i = 0; i < n; i++) if (L[i] == null) { let a = i, b = i; while (a >= 0 && L[a] == null) a--; while (b < n && L[b] == null) b++; L[i] = a < 0 ? L[b] : b >= n ? L[a] : L[a] + (L[b] - L[a]) * (i - a) / (b - a); }
-    let q = L.map(v => cl(v, -5.6, 5.6)); for (let k = 0; k < 6; k++) q = q.map((v, i) => (q[Math.max(0, i - 1)] + 2 * v + q[Math.min(n - 1, i + 1)]) / 4); const max = 0.42 * D; for (let i = 1; i < n; i++) q[i] = cl(q[i], q[i - 1] - max, q[i - 1] + max); for (let i = n - 2; i >= 0; i--) q[i] = cl(q[i], q[i + 1] - max, q[i + 1] + max); return q.map((v, i) => [i * D, v]);
-}
 /** The note of a place: ten of them, from the land's edge up to the sea's. */
 export const note = v => cl(Math.floor((v + SHEET.half) / (2 * SHEET.half) * 10), 0, 9);
 
@@ -39,7 +30,8 @@ export const note = v => cl(Math.floor((v + SHEET.half) / (2 * SHEET.half) * 10)
  *  How fast she lays: slow + backlog × eager, up to top; that far behind (m: from the second on, until the first): rush, half as fast again, so that the beat stays a beat. hop: how fast she runs to where the next stroke begins. corner: how sharp a bend gets a coin of its own (rad). */
 export const HAND = { wet: 38, back: 1, slow: 2.6, eager: 1.5, top: 9.5, rush: 14.25, far: [4, 11], hop: 22, acc: 46, corner: 0.9 };
 export class Pen {
-    constructor(o = {}) { this.path = []; this.i = 0; this.u = o.u ?? 4; this.v = o.v ?? 0; this.h = o.h || 0; this.speed = 0; this.left = o.left ?? SHEET.cart; this.down = false; this.last = null; this.gold = false; this.dist = 0; }
+    /** has: the coins that lie there already */
+    constructor(o = {}) { this.has = (o.has || []).map(c => [c.u, c.v]); this.path = []; this.i = 0; this.u = o.u ?? 4; this.v = o.v ?? 0; this.h = o.h || 0; this.speed = 0; this.left = o.left ?? SHEET.cart; this.down = false; this.last = null; this.gold = false; this.dist = 0; }
     /** The thumb is down, at a place on the road. */
     press(u, v) { this.down = true; this.raw = [u, v]; this.f = [u, v]; this.put(u, v, { start: true }); }
     /** dt: seconds since the last one */
@@ -64,10 +56,16 @@ export class Pen {
             const p = P[this.i], du = p.u - this.u, dv = p.v - this.v, d = hyp(du, dv), s = Math.min(d, go, 0.08), t = Math.min(dt, (all - go) / sp); if (d > 0.005 && go <= 1e-6) break;
             if (d > 1e-6) { this.u += du / d * s; this.v += dv / d * s; if (s > 0) this.h = Math.atan2(dv, du); } go -= s; this.dist += s; const there = d - s <= 0.005;
             if (p.start) { if (there) { this.coin(p.u, p.v, true, t, lay); this.i++; } continue; }
-            const L = this.last, q = L ? hyp(this.u - L.u, this.v - L.v) : 9; if (q >= SHEET.gap) this.coin(this.u, this.v, false, t, lay); else if (there && (p.end ? q > SHEET.gap * 0.5 : q > SHEET.gap * 0.45 && this.bend(this.i))) this.coin(p.u, p.v, false, t, lay);
+            const L = this.last, q = L ? hyp(this.u - L.u, this.v - L.v) : 9, tip = there && (p.end || this.bend(this.i)); if (tip ? q > SHEET.near : q >= SHEET.gap && !this.ahead()) this.coin(this.u, this.v, false, t, lay);
             if (there) this.i++;
         }
         if (this.idle && P.length > 3000) { this.path = []; this.i = 0; }
     }
-    coin(u, v, fresh, late, lay) { if (this.left <= 0) return; this.left--; this.last = lay(u, v, fresh, late) || { u, v }; }
+/** Does a corner or the end of the stroke come so soon that the next coin belongs there? */
+    ahead() { const P = this.path, p = P[this.i], s0 = p.s - hyp(p.u - this.u, p.v - this.v); for (let j = this.i; j < P.length && !P[j].start && P[j].s - s0 < SHEET.near; j++) if (P[j].end || this.bend(j)) return true; return false; }
+    /** One coin; where one lies already it's as good as written: that one rings (this.again(i, late)), and nothing leaves the cart. */
+    coin(u, v, fresh, late, lay) {
+        if (this.left <= 0) return; this.fresh ||= fresh; let i = -1, d = SHEET.near; for (let k = 0; k < this.has.length; k++) { const w = hyp(this.has[k][0] - u, this.has[k][1] - v); if (w < d) { d = w; i = k; } } if (i >= 0) { this.last = { u, v }; if (this.again) this.again(i, late); return; }
+        this.left--; this.last = lay(u, v, this.fresh, late) || { u, v }; this.fresh = false; this.has.push([this.last.u, this.last.v]);
+    }
 }

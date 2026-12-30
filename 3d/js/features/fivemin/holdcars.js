@@ -1,7 +1,7 @@
 // features/fivemin/holdcars.js — THE CARS OF 1962, FROM ABOVE AND FROM BEHIND (chapter 5: hold.js; chapter 6: the hundred): round, long behind, a mattress, suitcases or an upside-down table on the roof; and their lights. Nobody is in them.
-//   const cars = makeCars(add, shader, { max, light, where, big })   then once a frame   cars(list)
+//   const cars = makeCars(add, shader, { max, light, where, big, bare })   then once a frame   cars(list)
 //   add(mesh): takes it into the scene · shader(o): a ShaderMaterial with the scene's own uniforms; it needs uCam (vec3), uPx (pixels a metre is wide one metre off), uMin (the smallest dot, px)
-//   light: GLSL with float lying(vec2 xz): how much of the lamp lies there · where(car, at, dir): puts its place and the way it drives (length 1, y 0) into the two vectors; false: only its lights are seen
+//   light: GLSL with float lying(vec2 xz): how much of the lamp lies there · where(car, at, dir): puts its place and the way it drives (length 1, y 0) into the two vectors; false: only its lights are seen · bare: lights only, for all of them
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { END } from "./storm.js";
@@ -9,7 +9,7 @@ const V3 = THREE.Vector3, PI = Math.PI;
 export const COLORS = ["#7a2b26", "#4f8d97", "#c99a3a", "#cfc8b4", "#2f4a38", "#45618c", "#8a4d2c", "#5d6b3e", "#a8a396", "#6d3f58"];
 /** What the i-th one looks like: its color, and what's on its roof (0 a mattress, 1 suitcases, 2 a table, -1 nothing). */
 export const looks = i => ({ col: COLORS[(i * 7 + (i >> 3)) % COLORS.length], load: [0, -1, 1, -1, 2, 1, -1, 0, -1, -1, 1][i % 11] });
-export function makeCars(add, shader, { max = 44, light, where, big = 1 }) {
+export function makeCars(add, shader, { max = 44, light, where, big = 1, bare = false }) {
     // ── the string: roofs with things on them, and their lights ──
     const MAX = max, tint = (g, c, body = 0) => { const n = g.attributes.position.count, a = new Float32Array(n * 4), k = new THREE.Color(c); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b, body], i * 4); g = g.index ? g.toNonIndexed() : g; const m = g.attributes.position.count, b = new Float32Array(m * 4); for (let i = 0; i < m; i++) b.set([k.r, k.g, k.b, body], i * 4); g.setAttribute("c", new THREE.BufferAttribute(b, 4)); g.deleteAttribute("uv"); return g; };
     const box = (w, h, d, x, y, z, c, b) => tint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c, b);
@@ -34,7 +34,7 @@ void main(){vec3 n=normalize(vN),V=normalize(uCam-vW);float L=lying(vW.xz),t=max
     return function cars(list, more = []) {
         let n = 0; cnt.fill(0); lc.fill(0); for (const c of list) {
             if (n >= MAX) break; const gone = where(c, at, dir) === false; side.set(-dir.z, 0, dir.x); Q.setFromAxisAngle(UP, Math.atan2(-dir.x, -dir.z)); M.compose(at, Q, one);
-            if (!gone) { bodies.setMatrixAt(n, M); bodies.setColorAt(n, col.set(c.col)); if (c.load >= 0) { const m = loads[c.load]; m.setMatrixAt(cnt[c.load]++, M); } } else bodies.setMatrixAt(n, M.makeScale(0, 0, 0)); patches.setMatrixAt(n, M.compose(at, Q, sc.set(1, c.lamp, 1)));
+            if (!gone && !bare) { bodies.setMatrixAt(n, M); bodies.setColorAt(n, col.set(c.col)); if (c.load >= 0) { const m = loads[c.load]; m.setMatrixAt(cnt[c.load]++, M); } } else bodies.setMatrixAt(n, M.makeScale(0, 0, 0)); patches.setMatrixAt(n, M.compose(at, Q, sc.set(1, c.lamp, 1)));
             const lit = c.lamp, w = 0.98, f = 4.4; for (const [e, g] of [[-1, 0], [1, 1]]) { bead(n * 4 + g, at.x + dir.x * f + side.x * e * w, 0.1, at.z + dir.z * f + side.z * e * w, YEL, 0.85 * lit); bead(n * 4 + 2 + g, at.x - dir.x * 2.65 + side.x * e * 0.86, 0.85, at.z - dir.z * 2.65 + side.z * e * 0.86, RED, (0.10 + 1.15 * c.brake) * lit); } n++;
         }
         bodies.count = patches.count = n; bodies.instanceMatrix.needsUpdate = patches.instanceMatrix.needsUpdate = true; if (bodies.instanceColor) bodies.instanceColor.needsUpdate = true; loads.forEach((m, i) => { m.count = cnt[i]; m.instanceMatrix.needsUpdate = true; });

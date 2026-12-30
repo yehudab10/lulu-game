@@ -33,6 +33,7 @@ export const NEEDS = {
     windows: ["hall-air", "hall-town", "window-hum", "hall-step", "hall-step-far", "string", "string-letgo", "string-find", "string-tug", "string-jerk", "string-hum", "little-door", "window-on", "window-off", "window-knock", "window-voice", "hall-opens", "hall-all", "hall-bang", "last-late", "last-back", "last-with", "last-down", "last-up", "closet", "ding"],      // (4.4 and 4.5; made by four.py)
     lobby: ["lobby-air", "lobby-step", "glass-door", "ticket", "ding", "snip", "clock-hands", "shutter-pull", "paper-on", "paper", "paper-off", "thick", "eye", "rattle", "big-ding", "far-window", "thick-jerk", "lamps-out", "lamps-on"],      // (4.3 and 4.6; made by four.py)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
+    above: ["coin", "horn-van"],      // (5.6, above.js: with lamp)
 };
 export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ length: TAKES[n] }, (_, i) => `${n}-${i + 1}`) : [n])))];
 

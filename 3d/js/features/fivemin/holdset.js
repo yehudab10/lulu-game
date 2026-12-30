@@ -8,6 +8,7 @@ import { makeSet } from "../../core/sets.js";
 import { END, NOISE, rainOf } from "./storm.js";
 import * as P from "./props.js";
 import { Gold } from "./sheet.js";
+import { read } from "./wrote.js";
 import { makeCars } from "./holdcars.js";
 const V3 = THREE.Vector3, PI = Math.PI, TAU = PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k));
 /** eye: how high the lens of the lamp is · from: where u = 0 lies · bend: where the road leaves the light · half: half the road's width · two: where the two lights are, and how far apart
@@ -17,14 +18,21 @@ export const place = (u, v, out = new V3()) => out.set(-v, 0, -(ROAD.from + u));
 const over = s => Math.max(0, s - ROAD.bend);
 /** x of the middle of the road where it's s metres from the tower (measured along −z), and how it slants there */
 export const mid = s => over(s) ** 2 / ROAD.turn, slant = s => 2 * over(s) / ROAD.turn;
+/** ROUND THE TOWER: seen from the lamp the road runs straight away from it; from above (uRound 1) it bends round the tower's foot and goes on to Midwood. How far over it lies there, and how it slants */
+export const RND = { from: 34, k: 62 };
+export const round = s => { const o = Math.max(0, RND.from - s), l = Math.min(o, RND.from); return l * l / RND.k + (o - l) * 2 * RND.from / RND.k; }, roundSlant = s => -2 * Math.min(Math.max(0, RND.from - s), RND.from) / RND.k;
+/** place(), on the road that goes round */
+export const placeRound = (u, v, out = new V3()) => out.set(round(ROAD.from + u) - v, 0, -(ROAD.from + u));
+/** What lies on the road: what she wrote there (5.5; wrote.js). Nothing: the coins lie there anyway, in three straight rows of eight. */
+export const lines = text => { const L = read(text); return L.length ? L : Array.from({ length: 24 }, (_, i) => ({ u: 38 + (i >> 3) * 74 + (i % 8) * 4.6, v: [1.75, -1.75, 1.75][i >> 3], stroke: i >> 3 })); };
 /** Half as wide as the light lies on the ground, r metres off */
 export const wide = r => 4.7 + r * 0.021;
-export const LIGHT = `uniform float uTh,uBeam,uEnd,uWider;float lying(vec2 q){float r=length(q),a=atan(q.x,-q.y)-uTh;float l=a*r/((4.7+r*.021)*uWider);return uBeam*exp(-l*l*l*l*.9)*smoothstep(10.,30.,r)*(1.-smoothstep(246.,300.,r))*(.72+uEnd*smoothstep(90.,240.,r));}
+export const LIGHT = `uniform float uTh,uBeam,uEnd,uWider;float lying(vec2 q){float r=length(q),a=atan(q.x,-q.y)-uTh;a=mod(a+3.14159,6.28318)-3.14159;float l=a*r/((4.7+r*.021)*uWider);return uBeam*exp(-l*l*l*l*.9)*smoothstep(10.,30.,r)*(1.-smoothstep(246.,300.,r))*(.72+uEnd*smoothstep(90.,240.,r));}
 `;
 
-export function makeHold({ low = false } = {}) {
+export function makeHold({ low = false, where = place } = {}) {
     const set = makeSet({ light: "night", sky: "#04070f", fov: 60, shadows: false }), scene = set.scene; scene.userData.vignette = false; set.keyLevel = 0; set.camera.near = 0.08; set.camera.far = 1400;
-    const U = { uT: { value: 0 }, uTh: { value: 0 }, uBeam: { value: 1 }, uWet: { value: 0 }, uRoad: { value: ROAD.half }, uDay: { value: 0 }, uPale: { value: 0 }, uStars: { value: 1 }, uGust: { value: new THREE.Vector4(-900, 1, 0, 0) }, uTwo: { value: 0 }, uEnd: { value: 0.4 }, uWider: { value: 1 }, uFlash: { value: 0 }, uCam: { value: new V3() }, uWind: { value: new V3(-3, -26, 2) }, uFall: { value: new V3() }, uPx: { value: 1000 }, uMin: { value: 2 } };
+    const U = { uT: { value: 0 }, uTh: { value: 0 }, uBeam: { value: 1 }, uWet: { value: 0 }, uRoad: { value: ROAD.half }, uDay: { value: 0 }, uPale: { value: 0 }, uStars: { value: 1 }, uGust: { value: new THREE.Vector4(-900, 1, 0, 0) }, uTwo: { value: 0 }, uEnd: { value: 0.4 }, uWider: { value: 1 }, uRound: { value: 0 }, uHigh: { value: 0 }, uFlash: { value: 0 }, uCam: { value: new V3() }, uWind: { value: new V3(-3, -26, 2) }, uFall: { value: new V3() }, uPx: { value: 1000 }, uMin: { value: 2 } };
     const S_ = {};
     const shader = o => new THREE.ShaderMaterial(Object.assign({ uniforms: U, defines: { OCT: low ? 2 : 4 }, fog: false }, o));
     const add = (m, p = scene) => { m.traverse(o => { if (o.isMesh || o.isPoints || o.isLineSegments) { set.own(o.geometry, o.material); o.frustumCulled = false; } }); p.add(m); return m; };
@@ -41,11 +49,11 @@ void main(){vec3 d=normalize(vP);vec3 c=heaven(d);float cl=fbm(d.xz/(max(d.y,0.)
 
     // ── the ground: water, and the road in it ──
     const gg = new THREE.PlaneGeometry(2400, 2400, 1, 1); gg.rotateX(-PI / 2);
-    add(new THREE.Mesh(gg, shader({ vertexShader: "varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}", fragmentShader: `varying vec3 vW;uniform float uT,uWet,uRoad,uDay,uPale,uTwo;uniform vec3 uCam;uniform vec4 uGust;
+    add(new THREE.Mesh(gg, shader({ vertexShader: "varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}", fragmentShader: `varying vec3 vW;uniform float uT,uWet,uRoad,uDay,uPale,uTwo,uRound,uHigh;uniform vec3 uCam;uniform vec4 uGust;
 ${NOISE}${LIGHT}${SKY}
 float mark(float d,float w){return 1.-smoothstep(w,w+max(.05,fwidth(d)*1.2),abs(d));}
 void main(){vec2 q=vW.xz;float r=length(q),s=-q.y;vec3 V=normalize(uCam-vW);float D=length(uCam-vW),fine=exp(-D*.012),midd=exp(-D*.0045);
-float o=max(0.,s-${ROAD.bend.toFixed(1)}),sl=2.*o/${ROAD.turn.toFixed(1)},x=(q.x-o*o/${ROAD.turn.toFixed(1)})/sqrt(1.+sl*sl);
+float o=max(0.,s-${ROAD.bend.toFixed(1)}),o2=max(0.,${RND.from.toFixed(1)}-s)*uRound,ol=min(o2,${RND.from.toFixed(1)}),sl=2.*o/${ROAD.turn.toFixed(1)}-2.*ol/${RND.k.toFixed(1)},x=(q.x-o*o/${ROAD.turn.toFixed(1)}-ol*ol/${RND.k.toFixed(1)}-(o2-ol)*${(2 * RND.from / RND.k).toFixed(4)})/sqrt(1.+sl*sl);
 // water: small steep waves, and the wind on it: a dark stripe that comes over, ruffled along its front
 float g1=vn(q*vec2(.10,.17)+vec2(uT*.35,uT*.12)),g2=fbm(q*vec2(.42,.62)+vec2(uT*1.1,-uT*.35)),g3=vn(q*2.1+vec2(uT*2.3,uT*.9));
 float gx=(q.x-uGust.x)*uGust.y+(g1-.5)*16.+s*.03,band=smoothstep(3.,-4.,gx)*smoothstep(-34.,-16.,gx)*uGust.z,lip=exp(-gx*gx*.05)*uGust.z;
@@ -61,7 +69,8 @@ float film=smoothstep(.50,.78,vn(q*vec2(.5,.16)+3.))*uWet;vec3 road=A*(L*warm*2.
 road=mix(road,vec3(.105,.108,.115)*tar*1.35+lines*.32,uDay);
 float fw=max(length(dFdx(q)),length(dFdy(q))),px1=1.-smoothstep(.25,.8,fw),px2=1.-smoothstep(.08,.26,fw);
 // now: grass beside it, the sea a way off
-float ny=vn(q*.06+7.),shoreL=-(${NOW.shore.toFixed(1)}+ny*3.6+min(o,30.)*.6),land=smoothstep(shoreL-1.5,shoreL+1.5,q.x);vec3 grass=mix(vec3(.0045,.0065,.0048),vec3(.135,.155,.085),uDay)*(.50+.42*vn(q*vec2(.09,.05)+2.)+.34*vn(q*.45)+.55*(vn(q*1.7)-.5)*px1+.7*(vn(q*5.5)-.5)*px2)*mix(vec3(1.),vec3(1.16,1.04,.78),smoothstep(.45,.75,vn(q*.21+9.))*uDay)+L*vec3(.10,.115,.06)*(.6+.8*vn(q*1.4));float sand=exp(-pow((q.x-shoreL-2.5)/3.5,2.));grass=mix(grass,mix(vec3(.010,.0095,.008),vec3(.36,.32,.25),uDay),sand*.8);
+vec2 qa=mat2(.80,.60,-.60,.80)*q,qb=mat2(.34,.94,-.94,.34)*q;
+float ny=vn(q*.06+7.),shoreL=-(${NOW.shore.toFixed(1)}+ny*3.6+min(o,30.)*.6),land=smoothstep(shoreL-1.5,shoreL+1.5,q.x);vec3 grass=mix(vec3(.0045,.0065,.0048),vec3(.135,.155,.085),uDay)*(.50+.42*vn(q*vec2(.09,.05)+2.)+.34*vn(q*.45)+.55*(vn(qa*1.7)*.6+vn(qb*2.6)*.4-.5)*px1+.7*(vn(qb*5.5)-.5)*px2*(1.-uHigh))*mix(vec3(1.),vec3(1.16,1.04,.78),smoothstep(.45,.75,vn(q*.21+9.))*uDay)+L*vec3(.10,.115,.06)*(.6+.45*vn(qa*1.3)+.35*vn(qb*.7));float surf=smoothstep(.45,.9,vn(vec2(q.x*.5+uT*.25,s*.16))*.6+vn(vec2(q.x*1.7-uT*.4,s*.5))*.5)*exp(-pow((q.x-shoreL+1.6+1.1*sin(uT*.5+s*.05))/1.7,2.));float sand=exp(-pow((q.x-shoreL-2.5)/3.5,2.));grass=mix(grass,mix(vec3(.010,.0095,.008),vec3(.36,.32,.25),uDay),sand*.8);
 vec3 side=mix(mix(water,grass,land),water,uWet);vec3 col=mix(side,road,on);col+=uWet*L*warm*.35*exp(-pow((abs(x)-half_)*1.6,2.))*step(.2,uRoad)*(.4+g3);
 // two puddles at the bend, with the sky in them
 {vec2 c=vec2(abs(x)-${ROAD.two[1].toFixed(2)},(s-${ROAD.two[0].toFixed(1)})*.36);float e=length(c)+(vn(q*1.1+vec2(3.,8.))-.5)*.50+(vn(q*3.1)-.5)*.16,wetR=1.-smoothstep(.95,1.75,e),pd=1.-smoothstep(.93,1.0,e);
@@ -69,7 +78,7 @@ vec2 m=vec2(q.x,s*.22)*.55+vec2(uT*.02,0.);float cd=smoothstep(.40,.72,vn(m*1.5)
 up*=1.-.55*smoothstep(.80,.93,e);col=mix(col,col*.52,wetR*(1.-uWet)*uDay);col=mix(col,mix(col*.4,up,uDay),pd*(1.-uWet));}
 // the two at the bend lie on the water, too: a faint streak toward her
 {float k=0.;for(int i=0;i<2;i++){float dx=q.x-(i==0?-1.:1.)*${ROAD.two[1].toFixed(2)},dd=${ROAD.two[0].toFixed(1)}-s,dy=max(0.,dd);k+=step(0.,dd)*exp(-abs(dx)/(.55+dy*.022))*exp(-dy*.045)*(.35+1.3*smoothstep(.45,.75,g2*.6+g3*.4));}col+=vec3(1.,.55,.14)*k*uTwo*.30*uWet;}
-float far=smoothstep(260.,900.,D);col=mix(col,heaven(normalize(vec3(-V.x,.004,-V.z)))*mix(1.,.94,uDay),far*mix(.9,.8,uDay));gl_FragColor=vec4(col,1.);${END}}` })));
+col+=uHigh*(1.-uDay)*(col*1.3+mix(mix(vec3(.004,.009,.014)*(.6+.9*g1),vec3(.012,.018,.012)*(.5+.9*vn(q*.06+7.)),land),vec3(.0125,.0135,.0165)*(.75+.5*tg)+lines*.055,on)+vec3(.10,.13,.16)*surf*(1.-on)*(1.-uWet));float far=smoothstep(260.,900.,D)*(1.-uHigh);col=mix(col,heaven(normalize(vec3(-V.x,.004,-V.z)))*mix(1.,.94,uDay),far*mix(.9,.8,uDay));gl_FragColor=vec4(col,1.);${END}}` })));
 
     // ── grass that stands up, where the lens comes near it by day: along the road's edge, below the tower and at the bend ──
     { const n = low ? 2100 : 4200, p = [], h = []; for (let j = 0; j < 6; j++) { const a = j * 1.05 + 0.3, x = Math.cos(a) * 0.10, z = Math.sin(a) * 0.10, l = 0.55 + (j * 7 % 5) * 0.12, w = 0.035; p.push(x - w * Math.sin(a), 0, z + w * Math.cos(a), x + w * Math.sin(a), 0, z - w * Math.cos(a), x * 3.4, l, z * 3.4); h.push(0, 0, 1); }
@@ -107,7 +116,7 @@ void main(){float m=vn(vec2(vW.x*.12+uT*1.6,r*.05-uT*.9))*.5+.6;float a=exp(-e*e
     const near = new THREE.PointLight("#ffdca8", 5, 9, 1.4); near.position.set(0.25, 3.1, -0.35); room.add(near); const fill = new THREE.PointLight("#8fa6d8", 0.6, 6, 1.4); fill.position.set(-0.8, 2.2, -0.2); room.add(fill); set.hemi.color.set("#6f86b8"); set.hemi.groundColor.set("#10131c"); set.sun.intensity = 0;
     // gold on the road: what somebody wrote there (write.js), or a line that stands in for it
     // (none in the two puddles: they'd hide them)
-    let gold = null; function lay(pts) { if (gold) { gold.dispose(); gold = null; } if (!pts || !pts.length) return; const [z, w] = ROAD.two; gold = new Gold(pts.length, place); for (const p of pts) if (Math.abs(p.u + ROAD.from - z) > 3.4 || Math.abs(Math.abs(p.v) - w) > 1.7) gold.add(p.u, p.v, true); scene.add(gold.obj); }
+    let gold = null; function lay(pts) { if (gold) { gold.dispose(); gold = null; } if (!pts || !pts.length) return; const [z, w] = ROAD.two; gold = new Gold(pts.length, where); for (const p of pts) if (Math.abs(p.u + ROAD.from - z) > 3.4 || Math.abs(Math.abs(p.v) - w) > 1.7) gold.add(p.u, p.v, true); scene.add(gold.obj); }
     // a stool, and tea on it (`tea`: it's there in the morning)
     const tea = new THREE.Group(); tea.position.set(-0.17, 1.52, -1.16); tea.visible = false; room.add(tea); add(P.cyl(0.17, 0.17, 0.028, "#7d5836", 0, -0.014, 0, 26), tea); for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + 0.4, l = P.cyl(0.014, 0.018, 0.9, "#5f4128", Math.cos(a) * 0.13, -0.46, Math.sin(a) * 0.13, 8); add(l, tea); }
     add(P.cyl(0.036, 0.031, 0.082, new THREE.MeshStandardMaterial({ color: "#a8501a", emissive: "#6b2b08", emissiveIntensity: 0.55, roughness: 0.15 }), 0.02, 0.046, 0, 20), tea); add(P.cyl(0.040, 0.035, 0.108, new THREE.MeshStandardMaterial({ color: "#eef4f6", roughness: 0.08, transparent: true, opacity: 0.22, depthWrite: false }), 0.02, 0.060, 0, 20), tea); add(P.cyl(0.062, 0.058, 0.007, "#e9e2d2", 0.02, 0.004, 0, 24), tea);
@@ -115,7 +124,7 @@ void main(){float m=vn(vec2(vW.x*.12+uT*1.6,r*.05-uT*.9))*.5+.6;float a=exp(-e*e
 ${NOISE}
 void main(){float x=(v.x-.5)*2.+(vn(vec2(v.y*3.-uT*.5,3.))-.5)*1.3*v.y;float a=exp(-x*x*(16.-9.*v.y))*smoothstep(0.,.12,v.y)*(1.-smoothstep(.35,1.,v.y))*(.45+.8*vn(vec2(v.x*3.,v.y*4.-uT*.9)));gl_FragColor=vec4(vec3(.95,.96,1.),a*.55);${END}}` })), tea); steam.position.set(0.02, 0.29, 0); steam.renderOrder = 7;
     const S = {
-        tea, lay, get gold() { return gold; }, set, U, room, tiller, near, fill, cars, rain, hills, brass, iron, add,
+        tea, lay, shader, get gold() { return gold; }, set, U, room, tiller, near, fill, cars, rain, hills, brass, iron, add,
         update(dt, t) {
             const c = set.camera, h = innerHeight * Math.min(2, devicePixelRatio || 1); if (gold) { gold.tick(dt); gold.day(U.uDay.value); gold.beam(U.uTh.value - PI / 2, U.uBeam.value * (1 - U.uDay.value) * 0.5, [0, 0]); } U.uT.value = t; S_.grass.visible = U.uDay.value > 0.05 && U.uWet.value < 0.5; U.uWider.value = 1 + 0.5 * (1 - U.uWet.value); U.uCam.value.copy(c.position); U.uFall.value.addScaledVector(U.uWind.value, dt); U.uPx.value = h / (2 * Math.tan(c.fov * PI / 360)); U.uMin.value = Math.max(1.6, h / 420); tiller.rotation.y = -U.uTh.value;
             const d = U.uDay.value, b = U.uBeam.value; near.intensity = 5 * b * (1 - d * 0.75) + 0.25; fill.intensity = 0.35 + d * 2.2; fill.color.set("#8fa6d8").lerp(_day, d); set.hemi.color.set("#6f86b8").lerp(_day, d); set.hemi.intensity = 0.16 + d * 1.15;

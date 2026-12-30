@@ -1,5 +1,5 @@
-// features/fivemin/sheet.js — THE SHEET OF PAPER (chapter 5.5, 5.6): the empty highway from straight above, wet and black with stars in it, the sea along one side; and the gold that lies on it.
-// Coordinates as in wrote.js: u along the road, v across. In this scene x = u, z = -v. Another scene (the lamp room, chapter 6) says with place(u, v, out) where a point of the sheet lies in it.
+// features/fivemin/sheet.js — THE SHEET OF PAPER: the empty highway from straight above, wet and black with stars in it, the sea along one side; and the gold that lies on it.
+// Coordinates as in wrote.js: u along the road, v across. In this scene x = u, z = -v; another one says with place(u, v, out) where a point of the sheet lies in it.
 //   coins(text, place) → an Object3D with everything that was written, .ring(i): that one rings, .tick(dt), .beam(...), .day(0…1), .dispose()
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";

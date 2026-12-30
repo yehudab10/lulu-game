@@ -10,6 +10,7 @@ import { input, glyph } from "../../input.js";
 import * as PP from "./people.js";
 import * as P from "./props.js";
 import * as talk from "./talk.js";
+import { facts } from "./state.js";
 import { makeRows } from "./rows.js";
 import * as X from "./sound.js";
 import * as coast from "./coast.js";
@@ -41,7 +42,7 @@ const road = () => ctx.world.highway, lerp = (a, b, k) => a + (b - a) * k, ease 
 
 function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 /** A cloth on a line: w × h metres, moved by the wind every frame. */
-function cloth(w, h, draw) {
+export function cloth(w, h, draw) {
     const g = new THREE.PlaneGeometry(w, h, 10, 6), t = canvasTex(256, Math.round(256 * h / w), draw), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.95, emissive: "#ffb070", emissiveMap: t, emissiveIntensity: 0.42 })); m.castShadow = true; g.translate(0, -h / 2, 0); const base = g.attributes.position.array.slice();
     m.blow = T => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], k = -y / h; p.setZ(i, (0.32 + Math.sin(T * 3.1 + x * 1.7) * 0.2 + Math.sin(T * 5.3 + x * 3.1 + y * 2) * 0.09) * k * h * 0.55); p.setY(i, y * (1 - k * 0.06)); } p.needsUpdate = true; g.computeVertexNormals(); }; return m;
 }
@@ -99,7 +100,7 @@ function tick(dt) {
     if (d.phone.visible) { d.phone.rotation.set(-0.12, Math.sin(D.t * 2.1) * 0.12, Math.sin(D.t * 1.7) * 0.05); d.phone.position.set(-0.36, 1.95 + Math.sin(D.t * 2.6) * 0.02, -0.98); const q = d.phone.localToWorld(_l.set(0.02, -0.15, 0)); d.p.hand = { x: q.x, y: q.y, z: q.z, w: 1, left: false, g: 0.6 }; } else d.p.hand = null;
     d.p.obj.rotation.set(0, d.yaw, roll); d.p.look(D.waves > 0 && D.waves < 5 && D.wash ? D.wash.who.obj : null); d.p.update(dt, { sit: true, talk: who === "dina" || who === "both", wind: v * AIR });
     D.L.steer = car.steerVal || 0; D.L.look(D.waves > 0.8 && D.waves < 2.6 && D.wash ? D.wash.who.obj : null); D.L.update(dt, { sit: true, talk: who === "lulu" || who === "both", wind: v * AIR });
-    const l2 = D.R.rows.row2; if (l2.over && !D.cheer) { D.cheer = 1; if (!l2.missed) { hands("cheer", "laugh", 2.4); D.L.act("laugh"); } }
+    const l2 = D.R.rows.row2; if (l2.over && !D.cheer) { D.cheer = 1; facts().missed = l2.missed; if (!l2.missed) { hands("cheer", "laugh", 2.4); D.L.act("laugh"); } }
     if (!D.whoo && talk.speaking() === "lulu" && talk.log[talk.log.length - 1] === "whoo") { D.whoo = 1; D.R.arch(l2.n); }      // ("Did you see that?": yes, there it is)
     // the laundry by the little house, and who is behind it
     if (!D.wash && Math.abs(s - DAY.light) < 520) { D.wash = laundry(); ctx.scene.add(D.wash); } if (D.wash) { for (const c of D.wash.cloths) c.blow(D.t); D.wash.who.update(dt, { wave: D.waves > 0 && D.waves < 4.2 }); if (Math.abs(s - DAY.light) > 700) { D.wash.removeFromParent(); D.wash = null; } } if (D.waves > 0) D.waves += dt;
