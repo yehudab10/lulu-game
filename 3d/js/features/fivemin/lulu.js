@@ -27,6 +27,8 @@ export function fromSave() {
 export function preload(o = fromSave()) { const l = look5(o.outfit, o.hair).parts.map(p => p[0]).filter(s => !s.includes(":")), base = look5({}, "sheitel").parts.map(p => p[0]); return Promise.all([loadShapes([...new Set([...l, ...base])]), loadShapes(l, 0), getPicture()]); }
 /** MIREL'S COAT, ON HER ({ mustard: true } in an outfit: chapter 6): closed over whatever she wears, as the regular game's long coat is (that's whose rules it goes by), in place of her own; what lies on her shoulders or hangs from them stays off, what's in her hair stays */
 const MUSTARD = "#d79a22", UPTOP = /^(shades|enormes|headband|crown|ballcap|claw|hairbow|sculpt)/, under = o => { o = Object.assign({}, o); if (!o.mustard) return o; const a = pieceById(o.acc); o.outer = "lk_coat"; if (a && !UPTOP.test(shapeOf(a) || "")) delete o.acc; if (o.jw) o.jw = (o.jw.match(/[a-z]\d*/g) || []).filter(q => /^[eh]/.test(q)).join(""); if (!o.jw) delete o.jw; return o; };
+/** the same outfit without what sits on her head or in her hair (null: there's nothing there) */
+export const offHead = o => { const a = pieceById(o.acc); if (!a || !UPTOP.test(shapeOf(a) || "")) return null; o = Object.assign({}, o); delete o.acc; return o; };
 /** everything she needs for l.wear({ coat: true }), so that it's there at once */
 export const coatReady = (o = fromSave()) => preload(Object.assign({}, o, { outfit: Object.assign({}, o.outfit, { mustard: true }) }));
 /** wardrobe.js' answer without her head, her hands and her hair: those are ours */

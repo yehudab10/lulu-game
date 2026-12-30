@@ -27,7 +27,8 @@ import { sweep, beams, TURN, STEP } from "./towlight.js";
 import { soft } from "../fivemin/storm.js";
 import { windows, Onlookers, wash } from "./towstreet.js";
 import { readyCrowd } from "../fivemin/crowd.js";
-import { preload as clothes, fromSave } from "../fivemin/lulu.js";
+import { beehive } from "./beehive.js";
+import { preload as clothes } from "../fivemin/lulu.js";
 const PI = Math.PI, V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), C = new THREE.Color(), Y = new V3(0, 1, 0), X = new V3(1, 0, 0), ZZ = new V3(0, 0, 1);
 const PAINT = ["#A9B2B8", "#8C3A34", "#3F5674", "#D5CFC0", "#4F6A50", "#B0966A", "#5E7488", "#2F343B", "#C7CBCB"], PINK = "#F0A2C6";
 const EYE = [-226.6, 9.6, 190.5];
@@ -35,7 +36,7 @@ const EYE = [-226.6, 9.6, 190.5];
 export const CURB = { rows: [-235.9, -231.2], tail: EYE[2] - 0.5, eye: EYE, look: [-233.7, 0.6, EYE[2] - 19.5], drop: 0.13, up: 0.55 };
 let N = null; export const now = () => N;
 const Q = () => new URLSearchParams(location.search);
-export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_minivan"]), FOLK.ready("lulu", "driver", "kaminer", "adler", "bathrobe", "homeThings"), readyCrowd(), clothes({ ...fromSave(), hair: "avigail" }), void fetches()]);
+export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_minivan"]), FOLK.ready("lulu", "driver", "kaminer", "adler", "bathrobe", "homeThings"), readyCrowd(), clothes(), void fetches()]);
 
 /** A convertible, its top down: the sedan's measures, in the car's own meters */
 function openCar() {
@@ -62,7 +63,7 @@ class Tow {
         this.sun = many(build([["box", 0, 0, 0, 0.98, 0.05, 0.86, "#15181C"], ["box", 0, 0.045, -0.80, 0.86, 0.03, 0.72, "#7E97A8"], ["box", 0, 0.035, 0.45, 1.04, 0.05, 0.05, "#8D9698"], ["box", 0.5, 0.03, -0.3, 0.04, 0.04, 1.5, "#8D9698"], ["box", -0.5, 0.03, -0.3, 0.04, 0.04, 1.5, "#8D9698"]]), 2);
         // a low branch, its foot at 0, reaching out along -x over one row
         this.branch = many(build([["box", -2.6, -0.16, 0, 5.4, 0.15, 0.17, "#4A3C31", 1, 0, 0.06], ["box", -4.3, -0.42, 0.28, 1.5, 0.07, 0.07, "#4A3C31", 1, 0.2, 0.25], ["box", -3.3, -0.05, -0.35, 1.3, 0.07, 0.07, "#4A3C31", 1, -0.3, -0.3], ...Array.from({ length: 17 }, (_, i) => { const u = i / 16, a = i * 2.4; return ["tuft", -1.7 - 3.9 * u, -0.22 - 0.16 * u + 0.17 * Math.sin(a), 0.42 * Math.cos(a), 0.30 + 0.10 * Math.sin(i * 1.7), ["#4E6E3A", "#5E8045", "#6F914E"][i % 3], 1, 0.8]; })]), 3);
-        this.glow = glows(low ? 150 : 230, own); root.add(this.glow.mesh); this.cOr = new THREE.Color("#FF9A30"); this.cRed = new THREE.Color("#FF4A36"); this.cLamp = new THREE.Color("#FFE2A0"); this.C = column(SHAPES); this.way = new Way(); this.her = new Her(root, this.way, own, mat); this.snd = new Sound(); this.air = beams(this.cap, own); root.add(this.air.mesh); this.sweep = sweep(T.root, this.way); this.street(mat); this.key = new THREE.PointLight("#FFD9B0", 0, 6, 1.3); root.add(this.key);
+        this.glow = glows(low ? 150 : 230, own); root.add(this.glow.mesh); this.cOr = new THREE.Color("#FF9A30"); this.cRed = new THREE.Color("#FF4A36"); this.cLamp = new THREE.Color("#FFE2A0"); this.C = column(SHAPES); this.way = new Way(); this.her = new Her(root, this.way, own, mat); this.hive = beehive(this.her.L); this.snd = new Sound(); this.air = beams(this.cap, own); root.add(this.air.mesh); this.sweep = sweep(T.root, this.way); this.street(mat); this.key = new THREE.PointLight("#FFD9B0", 0, 6, 1.3); root.add(this.key);
         this.M = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.q2 = new THREE.Quaternion(); this.p = new V3(); this.one = new V3(1, 1, 1); this.big = new V3(1.3, 1.1, 1.3); this.face = new THREE.Quaternion(); this.pt = {}; this.off = this.fingers(); fingerPlay(true); this.car(this.way.at(0, 0, {}));
     }
     /** The light, the people at their windows, the car wash */
@@ -90,7 +91,7 @@ class Tow {
         else if (n === "soft") { SND.soft(); rumble(0.4, 0.2, 140); h.L.pose("floor", 0.1); h.puff(r, 5, "#6B6F7A", 14); } else if (n === "leaves") { SND.leaves(); h.puff({ x: r.x, w: r.w, y: r.y + 1.3 }, 9, "#8EA04A", 12); } else if (n === "duck") SND.leaves(); else if (n === "off" && a[0] === "mat") { SND.flap(); h.puff({ x: r.x, w: r.w, y: r.y + 1.5 }, 12, "#3C4048", 4); }
     }
     /** Dry-cleaned, and her hair's up */
-    L_up() { this.her.L.hairdo("avigail"); this.up = true; }
+    L_up() { this.hive.on(); this.up = true; }
     // ── once a frame ──
     tick(dt) {
         this.t += dt; if (!stage.world.run) talk.tick(dt); thumbs.stick("off"); thumbs.pedals(false); this.quiet(); this.Z.tick(dt); if (this.O && this.phase === "run") { this.rt += dt; const O = this.O, r = O.r; O.update(dt, this.hand()); this.roll = this.her.roll = O.roll; const S = r.w + O.roll; this.last = S > this.way.s - 20; this.snd.tick(dt, { air: !r.on, streak: O.streak, last: this.last }); this.her.draw(dt, r, O); if (O.hold && O.hold.kind === "wash") this.her.suds(dt, r); this.car(this.way.at(S, 0, this.pt)); }
@@ -127,7 +128,7 @@ class Tow {
         cars.count = n; trucks.count = names.count = k; hooks.count = h; this.bed.count = b; this.hole.count = o; this.branch.count = l; this.sun.count = u; for (const m of [this.sun, cars, trucks, names, hooks, this.bed, this.hole, this.branch]) m.instanceMatrix.needsUpdate = true; cars.instanceColor.needsUpdate = cars.geometry.attributes.ishape.needsUpdate = true; glow.done(); this.air.done();
     }
     free() {
-        this.off(); fingerPlay(false); this.snd.stop(); this.sweep.free(); this.lookers.dispose(); for (const { p } of this.neighbors || []) p.free ? p.free() : p.own && p.own.dispose(); this.her.L.free(); if (this.driver && this.driver.own) this.driver.own.dispose(); if (this.sheet) this.sheet.remove(); for (const x of this.trash) x.dispose(); const g = this.cars.geometry; for (const k of Object.keys(g.attributes)) if (k !== "ishape") g.deleteAttribute(k); g.dispose(); this.root.removeFromParent(); this.eve.free(); HUD.prompt("");
+        this.off(); fingerPlay(false); this.snd.stop(); this.sweep.free(); this.lookers.dispose(); for (const { p } of this.neighbors || []) p.free ? p.free() : p.own && p.own.dispose(); this.hive.free(); this.her.L.free(); if (this.driver && this.driver.own) this.driver.own.dispose(); if (this.sheet) this.sheet.remove(); for (const x of this.trash) x.dispose(); const g = this.cars.geometry; for (const k of Object.keys(g.attributes)) if (k !== "ishape") g.deleteAttribute(k); g.dispose(); this.root.removeFromParent(); this.eve.free(); HUD.prompt("");
     }
 }
 hook("prerender", (dt, cam) => { if (N && ctx.state === "playing") N.look(ctx.paused ? 0 : dt, cam || ctx.camera); }, 50);
@@ -157,7 +158,7 @@ function run() { N.curb = false; N.alarm = 0; N.live = null; N.lift = N.drop = N
 /** x to the right, y up, z ahead of something in the column that stands at w → the town's own meters */
 const beside = (w, x, y, z) => { const p = N.way.at(w + N.roll, 0, {}), s = Math.sin(p.h), k = Math.cos(p.h); return [p.x + s * z - k * x, y, p.z + k * z + s * x]; };
 /** The minivan, the first in line. The window's open a crack; on the dashboard something round, in foil. She's at that window, and the lens looks in through the windshield */
-const DASH = [0.40, 1.075, 0.98], AT_V = { she: [1.24, 0.06, 0.72], up: [[0.10, 1.74, 2.52], [0.63, 1.43, 0.90], 58], wide: [[-0.10, 1.70, 2.62], [0.56, 1.34, 0.92], 36] };
+const DASH = [0.40, 1.075, 0.98], AT_V = { she: [1.24, 0.06, 0.72], up: [[0.10, 1.78, 2.56], [0.72, 1.47, 0.90], 60], wide: [[-0.10, 1.70, 2.62], [0.56, 1.34, 0.92], 36] };
 async function van() {
     const V = N.C.van, U = V, s = SHAPES.minivan, h = N.her, L = h.L, P = N.way.at(U.carW + N.roll, 0, {}), o = N.van = new THREE.Group(), glass = N.own(new THREE.MeshStandardMaterial({ color: "#b8cfe0", transparent: true, opacity: 0.13, roughness: 0.08, depthWrite: false, side: THREE.DoubleSide })); U.mine = true;
     o.add(new THREE.Mesh(N.own(openVan(PAINT[(U.i * 5 + U.r * 4) % 9])), N.trucks.material)); const pane = new THREE.Mesh(N.own(new THREE.PlaneGeometry(s.W * 2 - 0.26, Math.hypot(s.zA - s.zB, s.roof - s.belt))), glass); pane.position.set(0, (s.belt + s.roof) / 2, (s.zA + s.zB) / 2); pane.rotation.x = -Math.atan2(s.zA - s.zB, s.roof - s.belt); pane.renderOrder = 3; o.add(pane); o.position.set(P.x, CO.axle * Math.sin(CO.tilt) + 0.02, P.z); o.rotation.set(-CO.tilt, P.h, 0, "YXZ"); N.root.add(o); o.updateMatrixWorld(true); N.sweep.light(o);
@@ -174,9 +175,11 @@ async function van() {
     D_.obj.visible = false; o.visible = false; U.mine = false; L.look(null); const c = beside(U.truckW, -6.6, 0.12, 2.0); L.obj.position.set(...c); L.obj.rotation.y = P.h - PI / 2 - 0.3; N.near = U.truckW - 8; N.fill = 6; N.stop = 0.45; N.keyAt = null; N.shot = stands([beside(U.truckW, -9.3, 2.0, -2.2), beside(U.truckW, -4.0, 1.25, 7), 58], [beside(U.truckW, -9.6, 1.8, -3.4), beside(U.truckW, -3.5, 1.45, 7), 42]); let v = 0; N.live = dt => { live(dt); v = Math.min(7.5, v + dt * 1.6); N.roll += v * dt; }; await wait(9);
 }
 async function plays(from) {
-    const n = N; if (from !== "run" && from !== "van") { await hooks(); await out(); } run(); if (from === "van") { N.L_up(); const V = N.C.van.car; N.O.r.put(V, 0.45); N.O.there = true; N.O.roll = N.roll = STREET.stop - N.C.end; N.O.go = 0; } await when(() => N.O.there && N.O.r.speed === 0 && N.O.go === 0); await wait(0.5); await van(); await stage.fade(1, 1.2); if (N !== n) return; n.done = true; if (n.o.empty) { n.o.empty(); stage.fade(0, 0.8); }
+    const n = N; if (from !== "run" && from !== "van") { await hooks(); await out(); } run(); if (from === "van") { N.L_up(); const V = N.C.van.car; N.O.r.put(V, 0.45); N.O.there = true; N.O.roll = N.roll = STREET.stop - N.C.end; N.O.go = 0; } await when(() => N.O.there && N.O.r.speed === 0 && N.O.go === 0); await wait(0.5); await van(); await stage.fade(1, 1.2); if (N !== n) return; n.done = true; if (n.o.then) n.o.then(); else if (n.o.empty) { n.o.empty(); stage.fade(0, 0.8); }
 }
 const take = () => { if (N && N.take && !ctx.paused) N.took = true; };
 addTouchButton({ id: "smKugel", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.take) });
-const PLACES = { tow: { need, make(W) { N = new Tow(W, make.o || {}); void plays(Q().get("from") || ""); return { T: N, tick: dt => N && N.tick(dt), controls(ctl) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); ctx.car.vx = ctx.car.vz = 0; }, dispose() { const n = N; N = null; if (n) n.free(); } }; } } }, make = { o: {} };
-export async function enter(o = {}) { make.o = o; stage.extend({ PLACES }); await stage.setup({ place: "tow", mirel: "none" }); ctx.tow = { get now() { return N; }, input }; }
+export const PLACES = { tow: { need, make(W) { N = new Tow(W, make.o || {}); void plays(make.o.from ?? (make.o.then ? "" : Q().get("from") || "")); return { T: N, tick: dt => N && N.tick(dt), controls(ctl) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); ctx.car.vx = ctx.car.vz = 0; }, dispose() { const n = N; N = null; if (n) n.free(); } }; } } }, make = { o: {} };
+/** what the place opens with next: { then: when it's over (the picture is black, whoever comes next brings it back), from: where in it } */
+export const opens = (o = {}) => { make.o = o; };
+export async function enter(o = {}) { opens(o); stage.extend({ PLACES }); await stage.setup({ place: "tow", mirel: "none" }); ctx.tow = { get now() { return N; }, input }; }
