@@ -20,7 +20,7 @@ import { Gold } from "./sheet.js";
 import { horn } from "./holdhorn.js";
 import { RING, LONG, Thread, Convoy, line, round } from "./waterpath.js";
 import { makeWater, SEA } from "./waterset.js";
-import { ringFolk } from "./ringfolk.js";
+import { ringFolk } from "./ringcars.js";
 import * as FOLK from "./people.js";
 import { GRID, HIGH, LOW, ringing } from "./coinnotes.js";
 import { CAR_U } from "../town/carshape.js";

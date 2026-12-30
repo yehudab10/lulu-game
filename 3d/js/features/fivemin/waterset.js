@@ -6,12 +6,12 @@ import { makeSet } from "../../core/sets.js";
 import { nearCarsMesh, truckMesh, setShapeAt } from "../town/carshape.js";
 import { END, NOISE, rainOf } from "./storm.js";
 import { RING } from "./waterpath.js";
-import { WHOSE, brideMesh } from "./ringfolk.js";
+import { WHOSE, brideMesh } from "./ringcars.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, num = v => ({ value: v });
 /** Where the lighthouse stands, how high its lamp is · how many cars are cars (low, else) · as far as they are */
 export const SEA = { tower: [-34, 196], lamp: 27, real: [6, 9], far: 62 };
 const PAINT = ["#dfe3e6", "#30343c", "#8d949c", "#3e5f86", "#c9ccc8", "#54705a", "#b7a27a", "#7a3b36", "#efe9dc", "#4f8d97", "#c99a3a", "#45618c"], KIND = ["sedan", "minivan", "suv", "sedan", "wagon", "minivan", "sedan", "suv", "wagon", "sedan"];
-/** The i-th car behind her. 1: the man in the minivan · 100: the bride · none: somebody else draws it (ringfolk.js) · hook: its nose hangs on the one before it */
+/** The i-th car behind her. 1: the man in the minivan · 100: the bride · none: somebody else draws it (ringcars.js) · hook: its nose hangs on the one before it */
 export const carOf = i => (i === 1 ? { shape: "minivan", col: "#2e6a52" } : i === RING.cars ? { shape: "sedan", col: "#f3efe6", veil: true } : i === WHOSE.getz || i === WHOSE.tow ? { none: true } : i % 17 === 2 && i !== 53 ? { truck: true, col: PAINT[i % 12] } : { shape: KIND[(i * 7 + 3) % 10], col: PAINT[(i * 5 + (i >> 2)) % 12], hook: i > WHOSE.tow && i <= WHOSE.tow + WHOSE.hook });
 
 /** tower: where the lighthouse stands · isle: the rock under it · cars: how many come behind hers (the veil is on the hundredth only) */
