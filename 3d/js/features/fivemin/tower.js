@@ -17,15 +17,18 @@ import * as talk from "./talk.js";
 import { facts } from "./state.js";
 import { DO } from "./lines.js";
 import { fade, fetchSounds } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { moveSign } from "./night.js";
 import { makeStorm, DIM, BAY, wallR } from "./storm.js";
 
 const TAU = Math.PI * 2, G = DIM.gallery, UP = new THREE.Vector3(0, 1, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
-/** The rope: metres a good pull is worth, how long an arm takes, where things happen (metres up). */
-export const ROPE = { from: 7.6, pull: 0.56, dark: 0.36, soon: 0.42, late: 1.25, bird: 8.5, gusts: [9.9, 14.9], wave: 13.5, swing: 16.4, top: 23.1, gust: 2.6, warn: 1.0, idle: 7 };
+/** The rope: metres a good pull is worth (in the dark · too soon after the last one · twice with the same hand), how long an arm takes, where things happen (metres up).
+ *  held: whoever holds something down gets a pull every so many seconds, worth `easy` of a good one. */
+export const ROPE = { from: 7.6, pull: 0.98, dark: 0.74, early: 0.5, same: 0.4, held: 0.95, easy: 0.62, soon: 0.42, late: 1.25, bird: 8.5, gusts: [9.9, 14.9], wave: 13.5, swing: 16.4, top: 23.1, gust: 2.6, warn: 1.0, idle: 7 };
 /** The bulb. push: how long leaning on it takes; tap: how far one tap goes; stay: how long it stays down by itself, give: how slowly it comes up after that; turn: how long all of it to the left takes, flick: what one small push to the left is worth; from: how little of the stick counts.
- *  Whoever doesn't find it is called: after so many wrong tries, or so long (first), the other half of it so much later (then), and again (every). After `sure` seconds whatever she does with her hands is right. */
-export const BULB = { push: 0.3, tap: 0.6, stay: 3.4, give: 0.3, turn: 1.6, flick: 0.1, from: 0.05, tries: 2, first: 9, then: 4.5, every: 11, sure: 40 };
+ *  Whoever doesn't find it is called: after so many wrong tries, or so long (first), the other half of it so much later (then), and again (every). After `sure` seconds whatever she does with her hands is right.
+ *  told: once she has heard "Then LEFT!", a tap of ✋ on a bulb that's down turns it, too, so far (hold: held down, how fast, of a full push). */
+export const BULB = { push: 0.3, tap: 0.6, stay: 3.4, give: 0.3, turn: 1.6, flick: 0.1, from: 0.05, tries: 2, first: 9, then: 4.5, every: 11, sure: 40, told: 0.34, hold: 0.4 };
 /** The light: how fast one can walk it round (rad/s). */
 export const ROUND = { speed: 0.46, heavy: 1.5, idle: 30 };
 let T = null, W = null;
@@ -43,19 +46,22 @@ export function enterTower(at, world) {
 }
 registerState("smTower", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
-    enter() { if (!T) return; T.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { T.lbl = l.textContent; l.textContent = ""; } A.updateEngine(0, 0, 0, 0, false, false); addEventListener("pointerdown", tap, true); T.set.show(); },
-    exit() { if (!T) return; removeEventListener("pointerdown", tap, true); input.stick2d = T.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && T.lbl != null) l.textContent = T.lbl; H.prompt(""); const t = T; T = null; t.lulu.free(); t.S.dispose(); ctx.view = null; },
+    enter() { if (!T) return; T.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { T.lbl = l.textContent; l.textContent = ""; } A.updateEngine(0, 0, 0, 0, false, false); addEventListener("pointerdown", tap, true); for (const n of LET) addEventListener(n, letGo, true); T.set.show(); },
+    exit() { if (!T) return; removeEventListener("pointerdown", tap, true); for (const n of LET) removeEventListener(n, letGo, true); input.stick2d = T.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && T.lbl != null) l.textContent = T.lbl; H.prompt(""); const t = T; T = null; t.lulu.free(); t.S.dispose(); ctx.view = null; },
     update(dt, Pr) { if (T) tick(dt, Pr); },
 });
 addTouchButton({ id: "smUse", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(T && (T.near || T.phase === "rope" || T.hands === "wrestle")) });
 // (fingers: a tap on the left half is the left hand, on the right half the right one)
-function tap(e) { if (!T || T.phase !== "rope" || ctx.paused || e.pointerType === "mouse" || e.target && e.target.closest && e.target.closest("button,.tbtn,#screen,.tb")) return; T.taps = e.clientX < innerWidth / 2 ? -1 : 1; }
+function tap(e) { if (!T || T.phase !== "rope" || ctx.paused || e.pointerType === "mouse" || e.target && e.target.closest && e.target.closest("button,.tbtn,#screen,.tb")) return; T.taps = e.clientX < innerWidth / 2 ? -1 : 1; (T.fingers = T.fingers || new Set()).add(e.pointerId); }
+const LET = ["pointerup", "pointercancel"]; function letGo(e) { if (T && T.fingers) T.fingers.delete(e.pointerId); }
 
 function lens(x, y, z, lx, ly, lz, fov, dt, rate) { const k = T.snap ? 1 : 1 - Math.exp(-dt * rate), c = T.set.camera; T.cam.lerp(_a.set(x, y, z), k); T.look.lerp(_a.set(lx, ly, lz), k); T.fov += (fov - T.fov) * k; T.snap = false; c.position.copy(T.cam); if (T.shake > 0) { const s = T.shake; c.position.x += Math.sin(T.t * 37) * s; c.position.y += Math.sin(T.t * 43 + 1) * s; } c.up.set(T.roll || 0, 1, 0).normalize(); c.lookAt(T.look); c.fov = T.fov; c.updateProjectionMatrix(); }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion(), tall = () => T.set.camera.aspect < 1;
+/** Does the stick do anything just now? */
+const works = () => T.phase === "yard" ? !T.hooked : T.phase === "rope" ? T.intro <= 1.9 && !T.swing && !T.end : T.phase === "round" ? !T.end : T.phase === "ground" ? T.film <= 0 && (T.mood === "wait" || T.mood === "comes") : T.hands === "wrestle";
 function tick(dt, Pr) {
     if (T.slow > 0) { T.slow -= dt; dt *= 0.3; } T.t += dt; T.shake = Math.max(0, (T.shake || 0) - dt * 0.25); T.S.update(dt); T.S.mirel.update(dt, { sit: T.S.sits });
-    if (T.phase === "yard") yard(dt, Pr); else if (T.phase === "rope") rope(dt, Pr); else if (T.phase === "round") round(dt); else if (T.phase === "ground") ground(dt); else lamp(dt, Pr);
+    if (T.phase === "yard") yard(dt, Pr); else if (T.phase === "rope") rope(dt, Pr); else if (T.phase === "round") round(dt); else if (T.phase === "ground") ground(dt); else lamp(dt, Pr); if (T) thumbs.stick(works() ? "on" : "off");
 }
 
 // ────────────────────────────── 0 · by the car ──────────────────────────────
@@ -94,9 +100,9 @@ function bird(dt) {
     if (!b.sat) { b.sat = 1; T.ears.gull("sits"); T.vx += 0.12; } if (!b.said && b.t > 5 && T.idle > 2.2) { b.said = 1; T.ears.gull("call"); } const g = T.gust ? Math.min(1, T.gust.t) : 0; b.k = lerp(b.k || 0, g, Math.min(1, dt * 7)); b.sit(b.k * (0.8 + 0.2 * Math.sin(b.t * 31))); o.position.copy(seat); const look = T.winK > 0.4 ? -2.2 : Math.sin(b.t * 0.9) > 0.35 ? -1.35 : 0.15; b.y = lerp(b.y == null ? -0.5 : b.y, look, Math.min(1, dt * 5)); o.rotation.set(b.k * -0.35, yaw + b.y, g * 0.3 * Math.sin(b.t * 9));
 }
 /** One arm: side −1 / +1 (left / right as one sees it). */
-function pull(side) {
+function pull(side, easy = 1) {
     const since = T.t - T.lastT, same = side === T.last; T.idle = 0; T.pulls++; if (T.gust && T.gust.t > ROPE.warn * 0.6 || T.swing) { T.pend -= T.swing ? 0 : 0.3; T.good = 0; T.ears.slip(1, side); rumble(0.15, 0.7, 180); T.lastT = T.t; T.last = side; T[side < 0 ? "armL" : "armR"] = 0.35; return; }
-    const early = since < ROPE.soon, worth = same ? 0.16 : early ? 0.34 : (S_dark() ? ROPE.dark : ROPE.pull) * (since < ROPE.late ? 1 + Math.min(4, T.good) * 0.055 : 0.92); T.good = same || early ? 0 : since < ROPE.late ? T.good + 1 : 0; T.pend += worth; T.last = side; T.lastT = T.t; if (S_dark() && !same) { T.ember = Math.min(1, T.ember + (early ? 0.05 : 0.17 + Math.min(4, T.good) * 0.03)); } T[side < 0 ? "armL" : "armR"] = 1; T.vx += side * 0.13;
+    const early = since < ROPE.soon, worth = same ? ROPE.same : early ? ROPE.early : easy * (S_dark() ? ROPE.dark : ROPE.pull) * (since < ROPE.late ? 1 + Math.min(4, T.good) * 0.055 : 0.92); T.good = same || early ? 0 : since < ROPE.late ? T.good + 1 : 0; T.pend += worth; T.last = side; T.lastT = T.t; if (S_dark() && !same) { T.ember = Math.min(1, T.ember + (early ? 0.05 : 0.17 + Math.min(4, T.good) * 0.03)); } T[side < 0 ? "armL" : "armR"] = 1; T.vx += side * 0.13;
     if (same || early) { T.ears.slip(0.3, side); rumble(0.1, 0.25, 60); } else { T.ears.pull(side, T.good); rumble(0.5, 0.15, 110); }
 }
 /** After the lightning there's nothing left but the rope, and a little fire in the wire: it lives on her pulling. */
@@ -104,11 +110,13 @@ const S_dark = () => T.S.dark > 0.3;
 function rope(dt, Pr) {
     const S = T.S, x = input.moveX || 0, act = !!(Pr.interact || Pr.confirm); let p = 0, press = act; if (T.first > 0 && (T.first -= dt) <= 0) S.strike(-70, -230, 0.6);
     if (Math.abs(x) < 0.3) T.edge = 0; else if (Math.abs(x) > 0.5 && T.edge !== Math.sign(x)) { T.edge = Math.sign(x); p = T.edge; } if (T.taps) { p = T.taps; T.taps = 0; press = true; } if (p > 0) press = true;
+    // (✋ is one pull with whichever hand is free; whatever is held down, the stick to any side, ✋, a finger, goes on pulling hand over hand, slower. In the wind she holds on)
+    let easy = 1; if (!T.gust && !T.swing && !T.kick) { if (act && !p) p = -T.last || 1; if (!p && T.t - T.lastT > ROPE.held && T.intro <= 0 && (Math.hypot(x, input.moveY || 0) > 0.5 || input.interactHeld || T.fingers && T.fingers.size)) { p = -T.last || 1; easy = ROPE.easy; } }
     if (T.intro > 0) { T.intro -= dt; if (T.intro < 1.9 && p) T.intro = 0; else p = 0; }
     const wall = wallR(T.y + 0.4), gap = DIM.px + T.sx - 0.98 - wall, L = DIM.pivot - T.HK - T.y; T.idle += dt; T.gap = gap;
     // the wall comes: feet first, and off again
     if (press && !T.kick && T.vx < -0.25 && gap < 1.25 && (T.gust || gap < 0.5)) { T.kick = 0.5; T.vx = 3.1; T.pend += 1.15; T.slow = 0.13; T.shake = 0.05; p = 0; T.good = 2; T.did.kick = 1; T.ears.kick(); rumble(0.9, 0.5, 160, true); T.lastT = T.t; T.idle = 0; if (T.gust) T.gust.t = 99; }
-    if (T.kick > 0) T.kick = Math.max(0, T.kick - dt); if (p && !T.kick) pull(p);
+    if (T.kick > 0) T.kick = Math.max(0, T.kick - dt); if (p && !T.kick) pull(p, easy);
     // gusts
     for (const k of ROPE.gusts) if (!T.gust && !T.swing && T.y > k && !T.did["g" + k]) { T.did["g" + k] = 1; T.gust = { t: 0 }; S.sound.gust(0.4); }
     let wind = 0.1 + 0.08 * Math.sin(T.t * 0.9), lean = clamp(x, -1, 1); if (T.gust) { const g = T.gust; g.t += dt; const k = g.t < ROPE.warn ? ease(g.t / ROPE.warn) * 0.75 : g.t < ROPE.warn + ROPE.gust ? 1 : Math.max(0, 1 - (g.t - ROPE.warn - ROPE.gust) / 0.7); wind = Math.max(wind, k); if (g.t > ROPE.warn) T.vx -= dt * k * (3.3 - Math.max(0, lean) * 2.1); if (k > 0.9) T.shake = Math.max(T.shake, 0.012); if (g.t > ROPE.warn + ROPE.gust + 0.7) T.gust = null; }
@@ -183,6 +191,8 @@ function wrestle(dt, Pr) {
     const s = T.st, B = BULB, g = T.fresh, x = input.moveX || 0, y = input.moveY || 0, much = v => clamp((v - B.from) / (0.36 - B.from), 0, 1), dx = input.lookDX || 0, dy = Math.abs(input.lookDY || 0), tap = !!(Pr.interact || Pr.confirm); s.t += dt; s.callT -= dt; s.sq -= dt;
     let lean = input.interactHeld ? 1 : much(Math.abs(y)), left = much(-x), right = much(x), flick = 0; const side = left > 0 ? -1 : right > 0 ? 1 : 0; if (side !== s.edge) { s.edge = side; if (side < 0) flick = B.flick; }
     const busy = lean > 0 || side || tap || Math.abs(dx) + dy > 0.004; s.none = busy ? 0 : s.none + dt; const sure = s.t > B.sure && busy; if (sure) { lean = 1; left = Math.max(left, right, tap ? 1 : 0.6); right = 0; if (tap) flick = 0.2; }
+    // (the hand button has no left. Pressing on a bulb that's down already is a try, too; and once she has been told, it means left)
+    if (tap && s.depth >= 1 && !side && !sure) { if (s.told && s.t > s.told) flick = B.told; else s.tries += 0.5; } if (s.told && s.t > s.told && s.depth >= 1 && input.interactHeld && !tap) left = Math.max(left, B.hold);
     // down
     const was = s.depth; s.depth = Math.min(1, s.depth + lean * dt / B.push + (tap ? B.tap : 0) + dy * 1.3); if (s.depth >= 1) { if (was < 1) { s.downs++; s.spark = 1; T.lamp.pushed(); rumble(0.8, 0.3, 130, true); } if (lean || tap || was < 1) s.stay = B.stay; }
     const down = s.depth > 0.35, more = left * dt / B.turn + flick + Math.max(0, -dx) * 0.55;
@@ -196,7 +206,7 @@ function wrestle(dt, Pr) {
     { const k = wrong ? 0 : s.depth > 0.9 ? 0.16 + 0.84 * s.shown : 0.45 * s.shown, f = k * (0.82 + 0.18 * Math.sin(s.t * (31 - 14 * s.shown)) * Math.sin(s.t * 7.3)) + s.spark * 0.22 * (wrong ? 0 : 1); s.lit = lerp(s.lit || 0, f, 1 - Math.exp(-dt * 16)); const w = g.getObjectByName("wire").material, q = g.getObjectByName("glass").material; w.emissive.set("#ffb050"); w.emissiveIntensity = s.lit * 9; q.emissive.set("#ff9a45"); q.emissiveIntensity = s.lit * 0.75; T.lampL.intensity = 7 + s.lit * 9; }
     const o = T.lulu.obj; o.rotation.x = 0.06 + s.depth * 0.2; T.lulu.update(dt, { mood: lean > 0 || more > 0 ? "strain" : "calm" }); T.wob = x;
     // from down there: the one half of it, and if that wasn't enough, the other
-    if (s.callT <= 0 && s.turn < 0.95 && talk.idle()) { if (!s.called ? s.tries >= B.tries || s.t > B.first : more <= 0) { const other = s.called % 2 === 1; s.called++; other ? talk.say("thenleft") : talk.say("push"); s.callT = other ? B.every : s.downs ? 1.8 : B.then; } }
+    if (s.callT <= 0 && s.turn < 0.95 && talk.idle()) { if (!s.called ? s.tries >= B.tries || s.t > B.first : more <= 0) { const other = s.called % 2 === 1; s.called++; if (other) { talk.say("thenleft"); s.told = s.told || s.t + 0.6; } else talk.say("push"); s.callT = other ? B.every : s.downs ? 1.8 : B.then; } }
     if (s.turn >= 1) { T.hands = "click"; T.ht = 0; o.rotation.x = 0; s.depth = 1; g.position.y = 0.4; g.rotation.set(0, 2.6, 0); T.lampL.intensity = 7; T.lamp.click(); rumble(1, 0.6, 180, true); T.clicked = true; }
 }
 // ────────────────────────────── 3 · once round ──────────────────────────────

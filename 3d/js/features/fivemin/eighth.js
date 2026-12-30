@@ -9,6 +9,7 @@ import * as talk from "./talk.js";
 import * as P from "./props.js";
 import * as FOLK from "./people.js";
 import { fade, mirelTo } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { facts } from "./state.js";
 import { moveSign } from "./night.js";
 import { Homeward } from "./homeward.js";
@@ -116,6 +117,7 @@ export function tick(dt) {
         if (on && l.z > E8.turn[0] + 6 && l.z < E8.turn[1]) turnIn(); else if (E.pt > E8.lost || l.z > E8.turn[1] + 6 || l.z < 20 || l.x < -200 || l.x > -90) { E.cut = true; E.cuts++; fade(1, 0.5).then(() => { if (!E) return; put(E8.near); E.on8 = true; E.home.off(); E.pt = 0; E.cut = false; fade(0, 0.7); }); }          // (she drove past, or somewhere else: all these streets look alike in the dark, and here it is again)
     }
     if (E.shut > 0 && (E.shut -= dt) <= 0) door(-1, false); if (E.phase === "walk" && E.pt > 1.5) luluOut(); mirel(dt); lulu(dt); lamp(dt, p); { const b = E.beam2.m; b.visible = E.phase !== "drive" && !ctx.lights.spot; E.lot.jamb.emissive.set("#2f7d4d").multiplyScalar(b.material.opacity * 1.1); b.material.opacity = lerp(b.material.opacity, b.visible && (E.phase !== "in" || E.way.q > E.way.dur * 0.7) ? 0.5 : 0, tau(dt, 2)); }
+    if (E.phase !== "drive") { thumbs.pedals(false); thumbs.stick(E.L && E.free && E.phase !== "hold" && !E.called ? "on" : "off"); }
     const ask = E.L && E.free && !E.used && E.phase === "walk" && E.mat === "kitchen" && !ctx.paused; if (ask !== E.ask) { E.ask = ask; H.prompt(ask ? moveSign() : ""); }
 }
 function lamp(dt) {

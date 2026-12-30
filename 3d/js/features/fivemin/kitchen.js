@@ -10,6 +10,7 @@ import { ensureModels } from "../../models.js";
 import * as talk from "./talk.js";
 import { fetchHome } from "./ears.js";
 import { fade } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { cue, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
@@ -69,18 +70,18 @@ function tick(dt, Pr) {
     once("car", () => A.sfxCarDoor("shut")); S.open = lerp(S.open, N.t > 0.7 && N.t < 5.6 ? 1 : 0, 1 - Math.exp(-dt * (N.t < 5.6 ? 4.5 : 6))); if (N.t > 0.7) once("door", () => cue("home.door", () => { noise(0.4, 0.07, 320); tone(140, 0.35, "sawtooth", 0.015, 190); })); if (N.t > 6.0) once("shut", () => cue("home.doorshut", () => { noise(0.1, 0.1, 160); tone(70, 0.18, "triangle", 0.12, 44); }));
     if (N.phase === "in") {      // the door, the two of them, and nobody wakes up
         
-        const hot = N.t > 2.6; if (!hot) { if (N.t > 1.0) lw = goes(N.lp, "lh", 0.62, -0.78, 1.15, dt); } else { const far = Math.hypot(1.98 - N.lp.x, -0.66 - N.lp.z); if (use) N.auto = true; const v = N.auto ? 1.25 : go ? go * 1.35 : N.idle > WAIT.walk ? 0.8 : 0; if (v) lw = goes(N.lp, "lh", 1.98, -0.66, v, dt); if (far > 0.05) N.near = N.auto ? null : [0]; else { N.phase = "wake"; N.ht = 0; } }
+        const hot = N.t > 2.6; if (!hot) { if (N.t > 1.0) lw = goes(N.lp, "lh", 0.62, -0.78, 1.15, dt); } else { const far = Math.hypot(1.98 - N.lp.x, -0.66 - N.lp.z); if (use) N.auto = true; const v = N.auto ? 1.7 : go ? go * 1.35 : N.idle > WAIT.walk ? 0.8 : 0; if (v) lw = goes(N.lp, "lh", 1.98, -0.66, v, dt); if (N.auto) reach(L, 2.52, 1.12, -0.80, 0.35 + 0.65 * ease(1 - far / 1.4), false); if (far > 0.05) N.near = N.auto ? null : [0]; else { N.phase = "wake"; N.ht = 0; } } thumbs.stick(!hot ? "off" : N.auto || lw && !go ? "soft" : "on");
     } else if (N.phase === "wake") {
-        turn("lh", Math.PI / 2 + 0.15, dt); const k = ease(N.ht / 0.35) * (1 - ease((N.ht - 2.6) / 0.6)); if (k > 0.02) reach(L, 2.52, 1.12, -0.80, k, false); if (N.ht > 0.45) once("touch", () => { cue("kitchen.shoulder", () => noise(0.09, 0.03, 260)); rumble(0.15, 0.1, 90); }); if (N.ht > 0.55 && I.cur.name === "asleepR") { I.pose("half", 1.1).feel("half"); }
+        turn("lh", Math.PI / 2 + 0.15, dt); const k = ease(N.auto ? 1 : N.ht / 0.35) * (1 - ease((N.ht - 2.6) / 0.6)); if (k > 0.02) reach(L, 2.52, 1.12, -0.80, k, false); if (N.ht > 0.45) once("touch", () => { cue("kitchen.shoulder", () => noise(0.09, 0.03, 260)); rumble(0.15, 0.1, 90); }); if (N.ht > 0.55 && I.cur.name === "asleepR") { I.pose("half", 1.1).feel("half"); }
         if (N.shot === "mirel") { turn("lh", -Math.PI / 2 - 0.1, dt); I.feel("worried"); }
     } else if (N.phase === "stove") {
         N.lp.set(...at3(2.5, -2.95)); N.lh = 0.9; turn("ih", N.stir ? Math.PI : Math.atan2(N.mp.x - N.ip.x, N.mp.z - N.ip.z), dt, 4); turn("mh", Math.atan2(N.ip.x - N.mp.x, N.ip.z - N.mp.z), dt);
     } else if (N.phase === "chair") {
-        mo.sit = true; if (N.sat == null) { N.near = N.ht > 0.6 ? [0] : null; turn("lh", -1.9, dt); if (N.ht > 0.6 && (use || go) || N.called && N.ht - N.called > 2.4) { N.sat = 0; N.near = null; N.from = N.lp.clone(); cue("kitchen.chair", () => { noise(0.22, 0.09, 300); tone(150, 0.2, "sawtooth", 0.015, 120); }); rumble(0.25, 0.1, 120); } }
+        mo.sit = true; if (N.sat == null) { N.near = N.ht > 0.3 ? [0] : null; turn("lh", -1.9, dt); if (use) N.wants = true; if (N.ht > 0.3 && (N.wants || go) || N.called && N.ht - N.called > 2.4) { N.sat = 0; N.near = null; N.from = N.lp.clone(); cue("kitchen.chair", () => { noise(0.22, 0.09, 300); tone(150, 0.2, "sawtooth", 0.015, 120); }); rumble(0.25, 0.1, 120); } }
         else { N.sat = Math.min(1, N.sat + dt / 0.75); sitting(); if (N.sat >= 1) { N.phase = "table"; N.ht = 0; } }
         if (N.bowls) serving(dt);
     } else if (N.phase === "table") { mo.sit = true; sitting(); if (N.bowls) serving(dt); if (N.soup) spoons(dt, use || go && !N.wasgo); }
-    N.wasgo = go;
+    N.wasgo = go; if (N.phase !== "in") thumbs.stick("off");
     if ((N.phase === "in" || N.phase === "wake") && N.t > 1.9) { mw = goes(N.mp, "mh", 0.1, -0.56, 0.85, dt); if (!mw) turn("mh", 1.5, dt, 3); }
     // Ima, wherever she's wanted
     if (N.imaGo) { const [x, z] = N.way[0] || []; if (x == null) N.imaGo = false; else { iw = goes(N.ip, "ih", x, z, 0.85, dt); if (!iw) N.way.shift(); } }
@@ -102,8 +103,8 @@ function serving(dt) {
 }
 /** Three of them. The third is Mirel's, too. */
 function spoons(dt, use) {
-    if (!N.served) return; if (N.eat > 0) { const was = N.eat; N.eat += dt / WAIT.eat; if (was < 0.18 && N.eat >= 0.18) cue("kitchen.spoon", () => { tone(1900, 0.05, "sine", 0.02); tone(2500, 0.05, "sine", 0.012, 0, 0.03); }, N.n); if (N.eat >= 1) { N.eat = 0; N.n++; N.ht = 0; N.idle = 0; N.bl.soup.position.y -= 0.004; } }
-    else if (N.n < 3) { N.near = N.ht > 0.35 ? [0] : null; if (N.ht > 0.35 && use || N.idle > WAIT.spoon) { N.eat = 0.001; if (N.n === 2) N.meat = -0.25; rumble(0.08, 0.05, 60); } }
+    if (use) N.more = true; if (!N.served) return; if (N.eat > 0) { const was = N.eat; N.eat += dt / WAIT.eat; if (was < 0.18 && N.eat >= 0.18) cue("kitchen.spoon", () => { tone(1900, 0.05, "sine", 0.02); tone(2500, 0.05, "sine", 0.012, 0, 0.03); }, N.n); if (N.eat >= 1) { N.eat = 0; N.n++; N.ht = 0; N.idle = 0; N.bl.soup.position.y -= 0.004; } }
+    else if (N.n < 3) { N.near = N.ht > 0.35 ? [0] : null; if (N.ht > 0.35 && N.more || N.idle > WAIT.spoon) { N.eat = 0.001; N.more = false; if (N.n === 2) N.meat = -0.25; rumble(0.08, 0.05, 60); } }
     if (N.n === 1 && !N.eat) once("takes", () => { N.M.pose("spoon", 0.7); }); if (N.meat !== 0) { N.meat = Math.min(1, N.meat + dt / (WAIT.eat * 1.25)); if (N.meat === 1) N.meat = 0; }
     if (N.n >= 3 && N.ht > 0.5) once("over", () => fade(1, 1.5).then(() => { if (N) N.gone = true; }));
 }

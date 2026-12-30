@@ -8,6 +8,7 @@ import * as A from "../../audio.js";
 import { tone, noise } from "../interiors/fx.js";
 import * as talk from "./talk.js";
 import { fade } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
@@ -86,7 +87,7 @@ function tick(dt, Pr) {
             if (N.back && !N.round && N.t - N.backT > 1.6) { const n = N; N.round = true; fade(1, 0.6).then(() => { if (N !== n) return; Object.assign(N, { z: 22, x: SEC.start, v: SEC.roll, vx: 0, past: false, back: false, round: false, arr: false, gasT: 0, snap: true, lz: null }); fade(0, 0.7); }); } }
         else if (d < 4.5 && said("fromsweater") && talk.speaking() !== "mirel") { N.phase = "arm"; N.ht = 0; N.idle = 0; N.snap = true; }
     } else if (ph === "arm") {      // the car rolls, the dish is there, the hand is free
-        tx = SEC.at; want = d > 0.05 ? Math.min(SEC.creep, 0.18 + d * 0.8) : 0; if (N.took == null) { if (N.ht > 0.55 && d < 1.9) { N.near = "dish"; if (use || N.ht > SEC.alone && d < 0.6) { N.took = N.t; N.near = null; } } } else if (N.t - N.took > 0.42) { N.phase = "held"; N.ht = 0; N.hot = true; cue("dish.foil", () => noise(0.12, 0.04, 3200)); rumble(0.25, 0.4, 130); }
+        tx = SEC.at; want = d > 0.05 ? Math.min(SEC.creep, 0.18 + d * 0.8) : 0; if (N.took == null) { if (use) N.want = true; if (N.ht > 0.55 && d < 1.9) { N.near = "dish"; if (N.want || N.ht > SEC.alone && d < 0.6) { N.took = N.t; N.near = null; } } } else if (N.t - N.took > 0.42) { N.phase = "held"; N.ht = 0; N.hot = true; cue("dish.foil", () => noise(0.12, 0.04, 3200)); rumble(0.25, 0.4, 130); }
     } else if (ph === "held") {      // she pulls. It doesn't come
         want = d > 0.4 ? 0.7 : 0; tx = SEC.at; if (N.tug > 0) { N.tug += dt / 0.8; if (N.tug >= 1) N.tug = 0; } else if (N.ht > 0.35 && N.ht < SEC.sees + 0.5) { N.near = "dish"; if (use) { N.tug = 0.001; N.near = null; cue("dish.tug", () => noise(0.1, 0.05, 1900), 1); rumble(0.12, 0.25, 120); } }
     } else if (ph === "road") { want = 0; if (N.hush != null && N.t - N.hush > SEC.quiet) { if (!N.free) { N.free = true; S.snd.stop(); } if (gas > 0.3 || N.t - N.hush > SEC.quiet + SEC.goes) { N.phase = "off"; N.ht = 0; } } }
@@ -96,6 +97,7 @@ function tick(dt, Pr) {
     S.car.position.set(N.x, Math.sin(N.t * 11) * 0.004 * Math.min(1, N.v) + Math.sin(N.t * 47) * 0.0012, N.z); S.car.rotation.set(0, N.h, 0); S.body.rotation.z = lerp(S.body.rotation.z, N.vx * 0.012 + (N.lean || 0) * 0.012, tau(dt, 6)); S.car.updateMatrixWorld(true); { const far = N.black ? clamp((N.t - N.dk) / 1.6) : 0; A.updateEngine(N.v * (1 - far), far ? 0 : gas, 0, 0, false, (N.hush == null || !!N.free) && far < 1); }      // (one motor at a time: in the four seconds it's the close one of second.hush; then it's gone round the corner)
    
     bubbe(dt); lulu(dt); mirel(dt); things(dt); view(dt); S.update(dt, N.x, N.z);
+    thumbs.stick(N.phase === "drive" || N.phase === "road" && N.free ? "on" : N.phase === "off" ? "soft" : "off");
     if (N.near && !ctx.paused) { N.B.socket("bag").getWorldPosition(_a); promptAt(glyph("interact"), _a, S.set.camera, 46); } else if (N.free && N.phase === "road" && N.t - N.hush > SEC.quiet + 1 && !ctx.paused) promptAt(moveSign(), inCar(0, 0.7, 1.4), S.set.camera, 0); else HUD.prompt("");
 }
 function bubbe(dt) {

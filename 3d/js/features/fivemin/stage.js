@@ -21,12 +21,13 @@ import * as coast from "./coast.js";
 import * as night from "./night.js";
 import * as garage from "./garage.js";
 import * as dish from "./dish.js";
+import * as thumbs from "./thumbs.js";
 import { setSeasonPin, setColdPin } from "../life/common.js";
 import { WIND } from "../life/wind.js";
 import { LEAVES } from "../atmos/life.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
-export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 19180, tree: 19640 };
+export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 18800, tree: 19640 };
 const W = { on: false, night: false, load: null, mirel: null, mode: "", lit: false, flash: 6, lag: 0, tail: 0, t: 0, honk: 0, things: [], road: null, day: null };
 export const world = W;
 const _p = {}, _v = new THREE.Vector3(), road = () => ctx.world.highway;
@@ -87,7 +88,7 @@ function mirelTick(dt) {
 
 // ── every frame ──
 hook("tick", dt => {
-    if (!W.on) { if (W.fades) W.fades.step(dt); return; } if (ctx.paused) return; const G = ctx.G; W.t += dt;
+    if (!W.on) { if (W.fades) W.fades.step(dt); thumbs.tick(false); return; } if (ctx.paused) return; const G = ctx.G; W.t += dt;
     if (G) { G.hearts = G.maxHearts; G.noPullOver = false; } if (W.fades) W.fades.step(dt); mirelTick(dt);
     if (W.road && ctx.state === "playing") {
         const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 14 ? m : null); R.find(W.mode === "walk" || W.mode === "wait" ? m : null, d, W.t);
@@ -98,7 +99,7 @@ hook("tick", dt => {
     }
     if (W.place && ctx.state === "playing") { W.says = talk.speaking(); W.place.tick(dt); }
     if (W.day && ctx.state === "playing") { W.day.tick(dt); day.later(); }
-    CARD.tick(dt); if (W.run) W.run.tick(dt);
+    CARD.tick(dt); if (W.run) W.run.tick(dt); thumbs.tick(true);
 });
 hook("controls", (ctl, dt) => {
     if (!W.on) return; if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
@@ -154,7 +155,7 @@ export async function setup(f) {
 // ── questions ──
 export const COND = {
     ...day.COND, ...night.COND, ...garage.COND, ...dish.COND,
-    moved: () => ctx.car.speed > 4, dark: () => W.t > 0 && ctx.car.s < AT.start - 420,
+    moved: () => ctx.car.speed > 4, dark: () => W.t > 0 && ctx.car.s < AT.start - 240,
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
     near: () => { const m = W.mirel; return !!m && (W.mode === "path" || W.mode === "car" || far(ctx.car.pos, m.obj.position) < 30); },

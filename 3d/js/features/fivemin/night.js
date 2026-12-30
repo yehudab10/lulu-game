@@ -13,6 +13,7 @@ import * as talk from "./talk.js";
 import { hear, fetchHome } from "./ears.js";
 import { SAY } from "./lines.js";
 import { fade } from "./stage.js";
+import * as thumbs from "./thumbs.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
 import { H, stairY, makeHome, NEED } from "./homeset.js";
@@ -20,7 +21,7 @@ import { H, stairY, makeHome, NEED } from "./homeset.js";
 /** Seconds: how far apart the light comes, when it comes first, how long one pass takes, how long after the missing one the phone rings, how long it rings before she takes it asleep. */
 export const LIGHT = { every: 10, first: 2.5, pass: 2.3, ring: 1.7, sleepy: 9 };
 /** Metres a second: about the house in the dark, down the stairs, in the rain; how slow the talk may make her; seconds of nothing before her feet go by themselves. */
-export const WALK = { home: 1.5, stairs: 1.05, rain: 2.6, least: 0.3, alone: 26 };
+export const WALK = { home: 1.5, stairs: 1.05, rain: 2.6, least: 0.3, alone: 26, again: 6 };
 /** What's still to be said before she may be at a place (the third step from the bottom, the car): she walks as long as it takes, and doesn't notice. */
 export const PACE = { step: ["shoes", "menow", "gooddriver", "whofor", "boats", "whatboats", "careful", "stayon", "imfine", "third"], car: ["ganz", "ganzyes", "ganzdress", "ganzchick"] };
 /** Who stands in the street: name, x, z, how they're turned (0 = all the same way: along the street, up, toward the water). */
@@ -73,6 +74,8 @@ function free(x, z) {
     }
     const [tx, tz] = H.table; if (x < SW + 0.02) return Math.abs(x) < SW - 0.16 ? z > SZ0 && z < 0.6 : z > SZ1 + 0.1 && z < -0.25 && x > LX0 + 0.55; if (z > -0.3 || z < LZ0 + 0.95 || x > LX1 - 0.3) return false; if (x < SW + 0.35 && z < SZ1 + 0.3) return false; return Math.hypot(x - tx, z - tz) > 1.12;
 }
+/** So long with no hand on her, and her feet go by themselves; whoever has seen that once needn't wait for it again. Not while somebody by the road is talking to her. */
+const alone = () => N.chat && talk.speaking() && N.out ? 99 : N.auto ? WALK.again : WALK.alone;
 /** The next corner on her way, and how far it still is to a z on the stairs or to the car. */
 function goal() {
     const p = N.p; if (N.out) { if (p.z < H.walk[0] + 0.2 && Math.abs(p.x) < 3.7) return _g.set(p.z < 3.5 ? 0 : p.x * 0.7, 0, H.walk[0] + 1.3); return _g.set(N.carX - N.side * 1.2, 0, clamp(p.z, H.walk[0] + 0.7, H.walk[1] - 0.7)); }
@@ -124,23 +127,23 @@ function lens(fov, dt, rate, hard = false) { const c = N.S.set.camera, k = N.sna
 
 // ── on her feet ──
 function tick(dt, Pr) {
-    N.t += dt; const S = N.S; if (N.phase === "bed" || N.phase === "ring" || N.phase === "sit") bed(dt, Pr); else if (N.phase === "walk") walk(dt, Pr); else drive(dt);
+    N.t += dt; const S = N.S; if (N.phase === "bed" || N.phase === "ring" || N.phase === "sit") bed(dt, Pr); else if (N.phase === "walk") walk(dt, Pr); else drive(dt); if (N && N.phase !== "walk") thumbs.stick(N.phase === "sit" && talk.log.includes("gowindow", N.log0) ? "on" : "off");
     const who = talk.speaking(), i = N.ima; if (S.inn.visible) { if (who === "ima") N.imaT = N.t; const up = N.imaT && N.t - N.imaT < 7.5, w = up ? "half" : "asleep"; if (w !== N.imaIs) { if (N.imaIs) i.pose(w, up ? 0.9 : 2.2).feel(w); N.imaIs = w; } i.look(up ? _a.set(N.p.x, 1.5, N.p.z).clone() : null); i.update(dt, { sit: true, talk: who === "ima" }); }
     const said = talk.log[talk.log.length - 1]; if (said !== N.said) { N.said = said; const q = F.GESTURE[said], f = q && N.folk.find(o => o.id === q[0]); if (f) f.act(q[1]); }
     if (S.out.visible) N.folk.forEach((f, i) => { f.t0 += dt; const me = who === f.id && who, m = N.chat === f.id; let turn = 0; if (m && f.id !== "leibish" || me) { let d = wrap(Math.atan2(N.p.x - f.obj.position.x, N.p.z - f.obj.position.z) - f.obj.rotation.y); turn = clamp(d, -1.1, 1.1); } f.k = lerp(f.k == null ? 1 : f.k, m && me ? 0 : 1, 1 - Math.exp(-dt * 4)); f.tw = lerp(f.tw || 0, m && me ? turn : 0, 1 - Math.exp(-dt * 4)); if (f.id === "leibish" && N.leash > 0) { f.k = -0.9; f.tw = -0.3; } f.update(dt, { talk: me, look: f.k, turn: f.tw }); S.U.uWho.value[i].set(f.obj.position.x, f.obj.position.z); });
     if (N.leash > 0) N.leash -= dt; S.U.uWho.value[9].set(N.out ? N.p.x : 0, N.out ? N.p.z : -99); S.near(N.p.x, N.p.z); S.update(dt);
-    if (N.near && !ctx.paused) { if (N.phase === "ring") _a.copy(S.phone.position); else if (N.hail) _a.copy(N.hail.obj.position).setY(N.hail.obj.position.y + 0.95); else _a.set(N.carX, 0.8, H.kerb + 0.5); promptAt(glyph("interact"), _a, S.set.camera, N.phase === "ring" ? 44 : 0); } else HUD.prompt(ctx.paused ? "" : N.phase === "walk" && !talk.speaking() && N.idle > 5 && N.idle < WALK.alone && !N.win ? glyph("move") : "");
+    if (N.near && !ctx.paused) { if (N.phase === "ring") _a.copy(S.phone.position); else if (N.hail) _a.copy(N.hail.obj.position).setY(N.hail.obj.position.y + 0.95); else _a.set(N.carX, 0.8, H.kerb + 0.5); promptAt(glyph("interact"), _a, S.set.camera, N.phase === "ring" ? 44 : 0); } else HUD.prompt(ctx.paused ? "" : N.phase === "walk" && !talk.speaking() && N.idle > 5 && !N.auto && !N.win ? moveSign() : "");
 }
 function walk(dt, Pr) {
     const S = N.S, L = N.L, p = N.p, use = Pr.interact || Pr.confirm; let x = input.moveX || 0, y = -(input.moveY || 0), l = Math.hypot(x, y); if (l < 0.18) { x = y = l = 0; } else if (l > 1) { x /= l; y /= l; l = 1; }
-    if (l) N.idle = 0; else N.idle += dt; if (!l || N.held && x * N.hx + y * N.hy < -0.2) { N.held = false; N.off = 0; } const stairs = onStairs(), st9 = tall();
+    let by = false; if (l) { N.idle = 0; if (N.auto) N.auto = 0.01; } else N.idle += dt; if (!l || N.held && x * N.hx + y * N.hy < -0.2) { N.held = false; N.off = 0; } const stairs = onStairs(), st9 = tall();
     // at the window: she looks out until somebody tells her to put on shoes; then back, or to the side, and she's off
-    if (N.win) { const may = N.done.has("mayleave") || said("menow"); if (may && !l) N.rel = 1; if (may && (l > 0.4 && (y < 0.5 || N.rel) || N.idle > WALK.alone)) { N.win = 0; N.seen = true; N.off = wrap(N.cy - Math.PI); N.held = l > 0; N.hx = x; N.hy = y; N.cy = Math.PI; N.snap = true; } else { l = 0; } }
+    if (N.win) { const may = N.done.has("mayleave") || said("menow"); if (may && !l) N.rel = 1; if (may && (l > 0.4 && (y < 0.5 || N.rel) || N.idle > alone())) { N.win = 0; N.seen = true; N.off = wrap(N.cy - Math.PI); N.held = l > 0; N.hx = x; N.hy = y; N.cy = Math.PI; N.snap = true; } else { l = 0; } }
     else if (N.lv && !N.seen && p.z > -0.95 && Math.abs(p.x - H.win[0]) < 0.45) { N.win = 1; N.lookAt = "sea"; N.v = 0; }
     // which way she means: as one sees it (over a cut the hand keeps its meaning until it lets go)
     let dx = 0, dz = 0; const g = goal(), gx = g.x - p.x, gz = g.z - p.z, gl = Math.hypot(gx, gz) || 1; if (N.hop > 0) l = 0;
     if (l) { const a = N.cy + N.off, s = Math.sin(a), c = Math.cos(a); dx = s * y - c * x; dz = c * y + s * x; const q = Math.hypot(dx, dz) || 1; dx /= q; dz /= q; const d = (dx * gx + dz * gz) / gl, w = d > 0.25 ? (N.out ? 0.35 : 0.72) * ease((d - 0.25) / 0.5) : 0; dx = lerp(dx, gx / gl, w); dz = lerp(dz, gz / gl, w); const q2 = Math.hypot(dx, dz) || 1; dx /= q2; dz /= q2; }
-    else if (N.idle > WALK.alone && !N.win && !N.hop) { dx = gx / gl; dz = gz / gl; l = 0.62; }
+    else if (N.idle > alone() && !N.win && !N.hop) { dx = gx / gl; dz = gz / gl; N.auto = Math.min(1, (N.auto || 0.01) + dt * 0.8); l = 0.62 * N.auto; by = true; }
     // somebody in her way: she goes round, on the side with more room (never nose to nose with a neighbour, stuck)
     if (l && N.out) for (const f of N.folk) { const rx = f.obj.position.x - p.x, rz = f.obj.position.z - p.z, on = rx * dx + rz * dz, off = rz * dx - rx * dz; if (on < -0.1 || on > 1.7 || Math.abs(off) > 0.72) continue; const room = (10.3 - f.obj.position.z) * dx, k = Math.abs(off) > 0.3 ? -Math.sign(off) : Math.abs(dx) > 0.3 ? Math.sign(room) || 1 : 1, w = (0.35 + (0.72 - Math.abs(off)) * 1.1) * clamp((1.9 - on) * 1.2, 0, 1), sx = -dz * k * w, sz = dx * k * w; dx += sx; dz += sz; const q3 = Math.hypot(dx, dz) || 1; dx /= q3; dz /= q3; }
     // as long as the talk
@@ -148,7 +151,7 @@ function walk(dt, Pr) {
     N.v = lerp(N.v, l * N.top, 1 - Math.exp(-dt * 8)); if (l) { N.dx = dx; N.dz = dz; let d = wrap(Math.atan2(dx, dz) - N.h); N.h += d * Math.min(1, dt * 9); }
     const ox = p.x, oz = p.z; if (N.v > 0.03) { const s = N.v * dt, nx = p.x + (N.dx || 0) * s, nz = p.z + (N.dz || 0) * s; if (free(nx, nz)) { p.x = nx; p.z = nz; } else if (free(nx, p.z)) p.x = nx; else if (free(p.x, nz)) p.z = nz; else if (l && (N.dx * gx + N.dz * gz) / gl > -0.35 && free(p.x + gx / gl * s, p.z + gz / gl * s)) { p.x += gx / gl * s; p.z += gz / gl * s; } else { const px = -(N.dz || 0), pz = N.dx || 0; for (const q of [1, -1]) if (free(p.x + px * q * s * 0.8 + (N.dx || 0) * s * 0.3, p.z + pz * q * s * 0.8 + (N.dz || 0) * s * 0.3)) { p.x += px * q * s * 0.8 + (N.dx || 0) * s * 0.3; p.z += pz * q * s * 0.8 + (N.dz || 0) * s * 0.3; break; } } }
     if (dt > 0 && N.v > 0.2 && Math.hypot(p.x - ox, p.z - oz) < N.v * dt * 0.15) N.v *= 0.5; if (N.out && N.v < 0.7 && Math.abs(N.carX - p.x) < 3) N.h += wrap(-N.h) * Math.min(1, dt * 5);      // (up against something: she stands; by the car she turns to it)
-    places(dt, use, stairs); if (!N) return; const o = L.obj; o.scale.setScalar(1); N.y = lerp(N.y, floorY(p.x, p.z), 1 - Math.exp(-dt * 14)); o.position.set(p.x, N.y, p.z); o.rotation.set(0, N.h, 0); L.update(dt, { walk: N.v, talk: talk.speaking() === "lulu", idle: false }); if (N.phoneOn) ear(dt); else { L.telephone(false); S.glow.intensity *= 0.9; }
+    thumbs.stick(N.win && !(N.done.has("mayleave") || said("menow")) ? "off" : by ? "soft" : "on"); places(dt, use, stairs); if (!N) return; const o = L.obj; o.scale.setScalar(1); N.y = lerp(N.y, floorY(p.x, p.z), 1 - Math.exp(-dt * 14)); o.position.set(p.x, N.y, p.z); o.rotation.set(0, N.h, 0); L.update(dt, { walk: N.v, talk: talk.speaking() === "lulu", idle: false }); if (N.phoneOn) ear(dt); else { L.telephone(false); S.glow.intensity *= 0.9; }
     if (N.lv) { const l = S.sweepL; l.color.set("#9db4e6"); l.position.set(H.win[0], H.up + 1.7, -0.5); l.intensity = N.win ? 0 : 1.6; } else S.sweepL.intensity = 0;
     view(dt, st9, stairs);
 }
@@ -161,7 +164,7 @@ function places(dt, use, stairs) {
     if (stairs) { const i = Math.floor((p.z - SZ0) / RUN); if (i !== N.stepI) { N.stepI = i; if (i !== SN - 3) cue("home.step", () => noise(0.06, 0.03, 260), i); } }
     // downstairs: the lamp, and somebody who's only resting
     S.lamp.intensity = lerp(S.lamp.intensity, !N.out && (p.z > SZ0 + 0.6 && Math.abs(p.x) < SW || !N.lv) ? 9.5 + Math.sin(N.t * 7) * 0.15 : 0, 1 - Math.exp(-dt * 3)); S.night.intensity = N.lv && p.z < HZ1 + 1.4 ? 1.1 : 0;
-    if (!N.lv && !N.out && !N.done.has("ima")) { const d = Math.hypot(p.x - H.table[0], p.z - H.table[1] - 0.7); N.wait = N.v < 0.12 && N.idle < WALK.alone ? (N.wait || 0) + dt : 0; if (d < 2.0 || N.wait > 1.5 && p.z > SZ1 - 0.45) { N.done.add("ima"); for (const id of ["imawhere", "imabulb", "imarest"]) talk.say(id); } }
+    if (!N.lv && !N.out && !N.done.has("ima")) { const d = Math.hypot(p.x - H.table[0], p.z - H.table[1] - 0.7); N.wait = N.v < 0.12 && N.idle < alone() ? (N.wait || 0) + dt : 0; if (d < 2.0 || N.wait > 1.5 && p.z > SZ1 - 0.45) { N.done.add("ima"); for (const id of ["imawhere", "imabulb", "imarest"]) talk.say(id); } }
     const op = !N.lv && !N.out && p.z > -1.15 || N.out && N.t - (N.outT || 0) < 1.1; if (op && !N.op) { N.op = 1; cue("home.door", () => { noise(0.5, 0.09, 320); tone(140, 0.4, "sawtooth", 0.02, 190); }); } S.open = lerp(S.open, op ? 1 : 0, 1 - Math.exp(-dt * (op ? 5 : 9))); if (N.op && !op && S.open < 0.12 && !N.shut) { N.shut = 1; cue("home.doorshut", () => { noise(0.14, 0.2, 160); tone(70, 0.2, "triangle", 0.2, 44); }); }
     if (!N.lv && !N.out && p.z > 0.35) { outside(); N.outT = N.t; S.next = 2.6; }
     S.calm = lerp(S.calm, N.out ? 0.85 : S.open > 0.3 ? 0.6 : 0.3, 1 - Math.exp(-dt * 2)); if (!N.out) return;
@@ -169,7 +172,7 @@ function places(dt, use, stairs) {
     if (Math.abs(p.x) > (p.x < 0 ? 3 : 1.5) && p.z > H.walk[0] && !N.went) { N.went = 1; if (p.x > 0) { N.side = 1; N.carX = 48; S.carAt(48, -1); } } const d = (N.carX - p.x) * N.side; if (d > 31) { const want = Math.max(31, 7 + left(PACE.car) * 2.35), to = clamp(want, 31, 60); if (Math.abs(to - d) > 0.4 && !S.blink.visible) { N.carX = p.x + N.side * lerp(d, to, 1 - Math.exp(-dt * 0.9)); S.carAt(N.carX, -N.side); } }
     N.blinkT = (N.blinkT == null ? 1.1 : N.blinkT) - dt; if (N.blinkT < 0) { N.blinkT = d < 9 ? 99 : N.v < 0.2 || (N.dx || 0) * N.side < 0 ? 5 : 11; N.bl = 1.3; cue("home.carkey", () => { tone(1900, 0.05, "square", 0.02); tone(1900, 0.05, "square", 0.02, 0, 0.16); }, d); } N.bl = Math.max(0, (N.bl || 0) - dt); const on = N.bl > 0 && N.bl % 0.55 > 0.22; S.blink.visible = on; S.U.uCar.value.w = on ? 1 : 0;
     // somebody beside her: she stops, or puts out a hand
-    let who = null, best = 1.75; for (const f of N.folk) { if (!CHAT[f.id] || N.done.has(f.id)) continue; const q = Math.hypot(f.obj.position.x - p.x, f.obj.position.z - p.z); if (q < best) { best = q; who = f; } } N.beside = who && N.v < 0.25 ? (N.beside || 0) + dt : 0; N.hail = who; if (who && !N.near) { N.near = [() => 0]; if (use || N.beside > 0.9 && N.idle < WALK.alone) { N.done.add(who.id); N.chat = who.id; N.near = null; for (const id of CHAT[who.id]) if (typeof id === "string") talk.say(id).then(() => { if (N && id === "whatdog") N.leash = 1.5; }); } }
+    let who = null, best = 1.75; for (const f of N.folk) { if (!CHAT[f.id] || N.done.has(f.id)) continue; const q = Math.hypot(f.obj.position.x - p.x, f.obj.position.z - p.z); if (q < best) { best = q; who = f; } } N.beside = who && N.v < 0.25 ? (N.beside || 0) + dt : 0; N.hail = who; if (who && !N.near) { N.near = [() => 0]; if (use || N.beside > 0.9 && N.idle < alone()) { N.done.add(who.id); N.chat = who.id; N.near = null; for (const id of CHAT[who.id]) if (typeof id === "string") talk.say(id).then(() => { if (N && id === "whatdog") N.leash = 1.5; }); } }
     // the car
     if (N.phoneOn === false && d < 5.5) { N.near = [() => 0]; N.hail = null; if (use || d < 3.1 && N.v > 0.2 || (N.byCar = (N.byCar || 0) + dt) > 7) aboard(); }
 }

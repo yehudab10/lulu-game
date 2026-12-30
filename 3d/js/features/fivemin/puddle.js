@@ -15,7 +15,7 @@ import { PL, street, streetCoords, streetPoint, toLocal, toWorld } from "../town
 import { Homeward } from "./homeward.js";
 import { ensureModels } from "../../models.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
-export const WET = { street: "Avenue J", from: -240, to: 170, wide: 5.55, cell: 0.4, y: 0.1, rings: 8, start: -196, speed: 9, top: 13 };
+export const WET = { street: "Avenue J", from: -240, to: 170, wide: 5.55, cell: 0.4, y: 0.1, rings: 8, start: -196, speed: 9, top: 13, ask: 15, self: 25 };      // (ask, self: standing still so long (s), and Mirel says something; and the car goes)
 let T = null;
 export const need = () => (fetchHome("puddle"), Promise.all([ctx.town.load("midwood"), side.need(), ensureModels(["foot_bus", "van", "sedan", "truck"]).catch(() => { /* then nobody drives by */ })]));
 const D = () => ctx.town.debug;
@@ -152,12 +152,12 @@ function tick(dt) {
 const ringAt = (x, z, k) => T.w.u.ring.value[T.ring++ % WET.rings].set(x, z, T.t, k);
 /** Nobody touches anything: Mirel hums a while, asks what they're waiting for, and then the car goes by itself. */
 function idle(dt) {
-    if (!T.self && !T.dry) { T.still = ctx.car.speed < 1.2 ? T.still + dt : 0; if (T.still > 58 && !T.asked && talk.idle()) { T.asked = 1; talk.say("onlywater").then(() => { if (T) T.self = true; }); } }
+    if (!T.self && !T.dry) { T.still = ctx.car.speed < 1.2 ? T.still + dt : 0; T.hushT = talk.idle() ? (T.hushT || 0) + dt : 0; if (T.still > WET.ask && !T.asked && T.hushT > 1.5) { T.asked = 1; talk.say("onlywater"); } if (T.asked && T.still > WET.self && T.hushT > 0.5) T.self = true; }
 }
 /** The trolley. In the water it comes from behind and goes through under her; over there it comes the other way, on its own rails. */
 function trams(dt) {
     const m = T.o.movers.TROLLEY, O = side.now(), x = T.w_.x - (O.side === "today" ? 0 : O.off), R = T.tram; if (O.side === "old" && !T.tram2 && x > -168) { T.tram2 = 1; T.tram = { x: x + 96, way: -1 }; } if (!R) { m.visible = false; return; }
-    if (O.go && R.way > 0) { T.tram = null; m.visible = false; return; } R.x += (R.way > 0 ? Math.max(10.5, ctx.car.speed + 5) : -8.5) * dt; m.visible = true; m.position.set(R.x, 0, R.way > 0 ? 0.35 : -2.0); m.rotation.y = R.way > 0 ? 0 : Math.PI; const d = R.x - x; if (R.way > 0 ? !R.rang && d > -24 : !R.rang && d < 24) { R.rang = 1; hear(R.way > 0 ? "puddle.trolley" : "puddle.tram", -0.5); } if (R.way > 0 ? d > 105 : d < -40) { T.tram = null; m.visible = false; } if (R.way > 0 && d > 14 && !T.tramGone) T.tramGone = T.t;
+    if (O.go && R.way > 0) { T.tram = null; m.visible = false; return; } R.x += (R.way > 0 ? ctx.car.speed + 5 : -8.5) * dt; m.visible = true; m.position.set(R.x, 0, R.way > 0 ? 0.35 : -2.0); m.rotation.y = R.way > 0 ? 0 : Math.PI; const d = R.x - x; if (R.way > 0 ? !R.rang && d > -24 : !R.rang && d < 24) { R.rang = 1; hear(R.way > 0 ? "puddle.trolley" : "puddle.tram", -0.5); } if (R.way > 0 ? d > 105 : d < -40) { T.tram = null; m.visible = false; } if (R.way > 0 && d > 14 && !T.tramGone) T.tramGone = T.t;
     if (R.way > 0 && Math.abs(d) < 9 && Math.random() < dt * 9) ringAt(R.x + (Math.random() - 0.5) * 9, 0.35 + (Math.random() - 0.5) * 2, 0.5);
 }
 /** Mirel had it the wrong way round: the bakery gets up, shakes itself, and goes across; the laundry goes the other way, and they pass each other in the middle of the street. */
@@ -214,7 +214,7 @@ function busOff(t) { if (t.bus && ctx.traffic.cars.includes(t.bus)) ctx.traffic.
 const busBy = () => !T.bus || T.t - T.busT > 6 || T.bx > T.w_.x + 3;
 
 const _bv = new THREE.Vector3(), O_ = () => side.now();
-export const COND = { pdbakery: () => !!T && T.w_.x > -100, pdnear: () => !!T && T.w_.x > -71, pdset: () => !!T && !T.move, pdcar: () => !!T && T.w_.x > -30, pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x + 3),
+export const COND = { pdbakery: () => !!T && T.w_.x > -100, pdnear: () => !!T && T.w_.x > -71, pdset: () => !!T && !T.move, pdcar: () => !!T && T.w_.x > -30, pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x - 3),
     /** Over the edge: she's in the water, moving, and the trolley is far ahead. Whoever won't: the bus. */
     pdedge: () => { if (!T || !T.tramGone) return false; if (ctx.car.speed > 3 && Math.abs(T.w_.a) < 0.5 && T.k > 0.9 && T.M.at(T.w_.x + 3, T.w_.z) > 0.5) return true; if (T.t - T.tramGone > 9 && T.k > 0.9 && Math.abs(T.w_.z) < 5) { busOn(); if (T.t - T.tramGone > 10 && busBy()) { T.splashed = 1; return true; } } return false; },
     pdgirls: () => side.girls() < 13, pdpast: () => side.past(), pdout: () => { const O = O_(); return !!T && O.side === "old" && T.w_.x > side.SIDE.out; }, ...dry.COND };
