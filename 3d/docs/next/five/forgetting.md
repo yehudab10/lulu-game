@@ -105,7 +105,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 - `whencoming` LULU: "When's he coming?"
 - `sunday` MAN: "Sunday."
 
-*Avenue L: a gap, a woman at a window.*
+*Avenue L: a gap, a woman at a window. Only if she missed the chair or the man: two disappointments are enough, the third is no longer funny.*
 - `mydriveway` DRIVEWAY: "That's my driveway!"
 - `justlooking` LULU: "I KNOW! I'm just looking at it!"
 
@@ -117,7 +117,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 
 *The motor stops. A lovely sound. Finished.*
 
-**If nothing, or she looks elsewhere:** after 80 s the next car beside her pulls out, wherever she is. The municipal lot says FULL.
+**If nothing, or she looks elsewhere:** after 56 s the next car beside her pulls out, wherever she is (on the last stretch before the good one up to 20 s later, so that nobody is handed the poorer spot). The municipal lot says FULL.
 
 ### 3.3 Gold (2:15, 65 s)
 
@@ -171,7 +171,7 @@ Whoever ignores Getz's advice and takes Coney Island Avenue misses the 5:40 row.
 
 - *It leans:* `staystay` LULU: "No, no, no. Stay." / `slowslow` ACCORDION: "Slow, slow, slow."
 
-*The Parkway. Just past the bench a bus stands across the lane and doesn't know where it wants to go. One has to stop, and honks, as one does.*
+*The Parkway. A good bit past the bench (its middle at z 68, 11 m farther than at first, so that there's room to stop beside her) a bus stands across the lane and doesn't know where it wants to go. One has to stop, and honks, as one does.*
 - `comeonbus` LULU: "Come ON, bus."
 - *The bus answers and moves. Remember `honked: true / false` for 3.10.*
 
