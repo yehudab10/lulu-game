@@ -1,6 +1,6 @@
 // features/fivemin/rope.js — 6.6 B, FIVE PEOPLE ON A ROPE (state "smRope", played on ropeset.js; docs/next/five/bigwater.md). Lulu has stopped at the turn-off and stays in the car. Zaidy gets up. A PROTOTYPE:
 //   storymode.html?storymode=1&try=rope   (&deep=shin, &deep=knee: the water higher, to compare; &from=set|above|half|end|door|car: from there on)
-// Zaidy, the Judge and old Feldstein are played by other people until they're made (CAST).
+// The Judge and old Feldstein are played by other people until they're made (HOLD).
 // THE HANDS keep her headlights on them. They stay by themselves; a wave lifts the car, and the light slides off the road. One nudge (✋, or the stick) and it's back; whoever does nothing: the car settles, and it comes back alone.
 // In the dark the five stand still, and nothing else happens to them: nobody slips, nobody is in danger. Halfway they stop anyhow; ✋ is the horn: long, short, short.
 // One sees the start, the middle and the end. Between them the picture is up at the lamp, where time goes by: two small lights that don't move, and something dark that does.
@@ -31,11 +31,11 @@ export const LEG = { set: [-8.6, 6.4], half: [-92.5, 3.8], on: [-96.3, 2.4], end
 const V = THREE.Vector3, PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _a = new V(), _b = new V(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new V(0, 1, 0);
 let N = null; export const rope = { get on() { return !!N; }, get st() { return N; } };
 Object.assign(X.NEEDS, { rope: ["rain-roof", "rain-ground", "rain-her", "sea-storm", "wind-low", "engine-off", "splash", "wave-road", "gust", "knock", "window", "glass", "stair", "front-door", "lamp-off", "lamp-hum", "spoon", "door-open", "door-shut", "hook"] });
-export const need = () => { X.load("rope"); return Promise.all([F.luluReady(), ensureModels(["lulu"]), FOLK.ready("bunim", "leibish", "bubbe", "bathrobe", "fraidy", "gent", "malka", "benchBubby", "mirel")]); };
+export const need = () => { X.load("rope"); return Promise.all([F.luluReady(), ensureModels(["lulu"]), FOLK.ready("zaidy", "leibish", "bubbe", "bathrobe", "fraidy", "gent", "malka", "benchBubby", "mirel")]); };
 
 // ───────────── who ─────────────
-/** In the order they climb down. (zaidy: Bunim in his cardigan stands in for him; judge, feldstein: two guests of the wedding) */
-const CAST = { zaidy: () => FOLK.bunim().ticket(false), leibish: () => FOLK.leibish(), bubbe: () => { const b = FOLK.bubbe(); b.outside(true); return b; }, bathrobe: () => FOLK.bathrobe(), fraidy: () => FOLK.fraidy() }, HOLD = { feldstein: () => FOLK.gent(1), judge: () => FOLK.gent(2), malka: () => FOLK.malka(), bubby: () => FOLK.benchBubby() };
+/** In the order they climb down. (judge, feldstein: two guests of the wedding) */
+const CAST = { zaidy: () => FOLK.zaidy().seat(0.47), leibish: () => FOLK.leibish(), bubbe: () => { const b = FOLK.bubbe(); b.outside(true); return b; }, bathrobe: () => FOLK.bathrobe(), fraidy: () => FOLK.fraidy() }, HOLD = { feldstein: () => FOLK.gent(1), judge: () => FOLK.gent(2), malka: () => FOLK.malka(), bubby: () => FOLK.benchBubby() };
 /** Not in a straight line: how far each one walks beside the middle (m) */
 const SIDE = [0.10, -0.24, 0.22, -0.28, 0.16], FIVE = Object.keys(CAST), AHEAD = Object.keys(HOLD);
 /** Somebody of ours: a figure, and where it is. path: points it walks through, one after the other. */
@@ -49,7 +49,7 @@ function moves(p, dt) {
     if (q) { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), last = p.path.length === 1; want = last ? Math.min(p.top, 0.12 + d * 1.6) : p.top; if (d > 0.02) p.h += wrap(Math.atan2(dx, dz) - p.h) * tau(dt, 5); const s = Math.min(d, p.v * dt); if (d > 1e-4) { p.x += dx / d * s; p.z += dz / d * s; } if (q.y !== undefined) p.y = lerp(p.y, q.y, d < 0.02 ? 1 : cl(s / Math.max(d, s) * 1.6)); if (d - s < 0.02) { p.path.shift(); if (!p.path.length) { if (q.h !== undefined) p.turn = q.h; const r = p.res; p.res = null; if (r) r(); } } }
     else if (p.march) { want = N.pace; p.z += (N.lead + p.slot * WAY.gap - p.z) * tau(dt, 3); p.x += (p.side - p.x) * tau(dt, 1.2); p.h += wrap(PI - p.h) * tau(dt, 4); }
     else if (p.turn !== undefined) { const d = wrap(p.turn - p.h); p.h += d * tau(dt, 4); if (Math.abs(d) < 0.01) p.turn = undefined; }
-    p.v = lerp(p.v, want, tau(dt, 6)); f.obj.position.set(p.x, p.y - N.P.deep, p.z); f.obj.rotation.y = p.h; for (const m of f.inWater) m.visible = p.y < 0.05;
+    p.v = lerp(p.v, want, tau(dt, 6)); if (p.holds && f.def.poses.hold) { const on = p.v < 0.06 && p.rope > 0.7, is = f.cur.name === "hold"; if (on && !is && f.cur.name !== "walk") f.pose("hold", 0.6); else if (!on && is) f.pose("stand", 0.4); } f.obj.position.set(p.x, p.y - N.P.deep, p.z); f.obj.rotation.y = p.h; for (const m of f.inWater) m.visible = p.y < 0.05;
     // the left hand on the rope: beside them, at the height of the hip; it goes a little up and down with the step
     p.rope = lerp(p.rope, p.holds ? 1 : 0, tau(dt, 4)); if (p.rope > 0.01) { const s = Math.sin(p.h), c = Math.cos(p.h), hx = 0.27, hz = 0.17, y = 0.80 + 0.012 * Math.sin(N.t * 2.1 + p.slot * 1.7); p.grip = p.grip || new V(); p.grip.set(p.x + c * hx + s * hz, y + p.y - N.P.deep, p.z - s * hx + c * hz); f.hand = { x: p.grip.x, y: p.grip.y, z: p.grip.z, w: p.rope, left: true, g: 0.88 }; } else f.hand = null;
     if (p.carry) p.carry(p); f.look(p.look); f.update(dt, { walk: p.v < 0.06 ? 0 : p.v, talk: p.talk && talk.speaking() === p.talk });
@@ -64,7 +64,7 @@ export function enter({ free = false, empty = null } = {}) {
     N.who = {}; for (const k of FIVE) N.who[k] = person(k, CAST[k]); for (const k of AHEAD) N.who[k] = person(k, HOLD[k]); N.who.mirel = person("mirel", () => FOLK.mirel()); N.five = FIVE.map((k, i) => Object.assign(N.who[k], { slot: i, side: SIDE[i] })); N.held = AHEAD.map(k => N.who[k]);
     box(N.who.leibish); N.lamp = lamp(); for (const p of N.five) p.f.feel(p.key === "bubbe" ? "worried" : p.f.def.mood);
     const R = { r: 0.012, colour: "#8d7a55", rough: 0.9 }; N.r1 = cord(Array.from({ length: 9 }, (_, i) => [0, 0, i]), { ...R, seg: 56, sag: 0.13 }); N.r2 = cord(Array.from({ length: 7 }, (_, i) => [0, 0, i]), { ...R, seg: 48, sag: 0.10 }); for (const r of [N.r1, N.r2]) { P.scene.add(r.m); P.set.own(r.m.geometry, r.m.material); r.m.visible = false; }
-    A.setMusic(null); faces(P.cam); setState("smRope"); void play(N, free && q.get("from") || "roof");
+    if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRope"); void play(N, free && q.get("from") || "roof");
 }
 registerState("smRope", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
@@ -98,11 +98,12 @@ async function play(n, from) {
         // the key; the rain on the roof; the door over there, and the light up there that waits
         n.key = true; cut("roof"); await wait(1.0); n.M.play("engine-off", { vol: 0.8 }); await wait(4.6); cut("top"); await wait(4.2);
         // nobody moves. Then somebody does
-        inBus(W.zaidy, 0.05, 1.30); W.zaidy.h = PI; W.bubbe.f.obj.visible = false; inBus(W.bubbe, -0.58, 1.35); W.bubbe.h = PI / 2 + 0.7; W.bubbe.f.pose("sit", 0); W.bubbe.sits = true; inBus(W.leibish, 0.58, 2.5); inBus(W.bathrobe, -0.58, 3.65); inBus(W.fraidy, -0.58, 2.5); for (const k of ["leibish", "bathrobe", "fraidy"]) { W[k].f.pose("sit", 0); W[k].sits = true; W[k].h = PI + ROPE.bus[2]; } W.leibish.box.visible = true; cut("bus"); await wait(5.6);
-        void walkTo(W.zaidy, [{ ...N.P.fromBus(0.50, 0, -1.9), y: N.P.DOOR.floor, h: PI / 2 + 0.1 }], 0.42).then(() => { }); await wait(2.4); await says("mendelsit", W.bubbe); cut("no"); W.zaidy.look = _headOf(W.bubbe); await wait(0.9); await says("zaidyno", W.zaidy); await wait(0.7); W.zaidy.look = null;
+        inBus(W.zaidy, 0.55, 1.11); W.zaidy.h = ROPE.bus[2]; W.zaidy.f.pose("sit", 0); W.zaidy.sits = true; W.bubbe.f.obj.visible = false; inBus(W.bubbe, -0.58, 1.35); W.bubbe.h = 0.55; W.bubbe.f.pose("sit", 0); W.bubbe.sits = true; inBus(W.leibish, 0.58, 2.5); inBus(W.bathrobe, -0.58, 3.65); inBus(W.fraidy, -0.58, 2.5); for (const k of ["leibish", "bathrobe", "fraidy"]) { W[k].f.pose("sit", 0); W[k].sits = true; W[k].h = ROPE.bus[2]; } W.leibish.box.visible = true; cut("bus"); await wait(4.4);
+        const Z = W.zaidy; void Z.f.pose("lean", 0.7); await wait(1.2); await Z.f.rise(1.8); Z.sits = false; void walkTo(Z, [{ ...N.P.fromBus(0.55, 0, -1.55), y: N.P.DOOR.floor }, { ...N.P.fromBus(0.72, 0, -2.02), y: N.P.DOOR.floor, h: PI / 2 }], 0.42); await when(() => !Z.path.length, 4); await wait(0.2); await says("mendelsit", W.bubbe);
+        Z.f.pose("no", 0.6).feel("hears"); Z.look = _headOf(W.bubbe); cut("no"); await wait(1.1); Z.f.feel("no"); await wait(0.4); await says("zaidyno", Z); await wait(0.8); Z.look = null; Z.f.pose("stand", 0.5); await wait(0.3);
         // he climbs down; then the cake; then for a long moment nobody
         cut("down"); const off = (p, i) => walkTo(p, [...down(p), { x: p.side - 0.9 + i * 0.1, y: 0, z: -7.6 + i * 0.5 }, { x: p.side, y: 0, z: LEG.set[0] + p.slot * WAY.gap, h: PI }], 0.5).then(() => { p.holds = true; }), stand = (p, dz = 0) => { p.f.pose("stand", 0.5); p.sits = false; inBus(p, 0.30, dz); };
-        n.log.push("first"); void off(W.zaidy, 0); await wait(4.2); stand(W.leibish); n.log.push("second"); void off(W.leibish, 1); await wait(6.6); cut("nobody"); await wait(3.0); stand(W.bubbe); n.log.push("third"); cut("she"); void off(W.bubbe, 2); await wait(3.6); stand(W.bathrobe); void off(W.bathrobe, 3); await wait(3.0); stand(W.fraidy); const last = off(W.fraidy, 4); await wait(2.4);
+        n.log.push("first"); void off(W.zaidy, 0); await wait(4.2); stand(W.leibish); n.log.push("second"); void off(W.leibish, 1); await wait(7.4); cut("nobody"); await wait(3.0); stand(W.bubbe); n.log.push("third"); cut("she"); void off(W.bubbe, 2); await wait(3.6); stand(W.bathrobe); void off(W.bathrobe, 3); await wait(3.0); stand(W.fraidy); const last = off(W.fraidy, 4); await wait(2.4);
         for (const p of n.held) { put(p, p.at[0], p.at[1]); p.holds = true; } n.ropes = true; cut("start"); await Promise.race([last, wait(7)]); await wait(0.3);
     }
     for (const p of n.held) { put(p, p.at[0], p.at[1]); p.holds = true; } n.ropes = true; n.key = true;
@@ -115,11 +116,11 @@ async function play(n, from) {
     }
     if (!skip("end")) { order(["zaidy", "bubbe", "leibish", "bathrobe", "fraidy"]); march(LEG.end[0]); cut("toward"); n.next = 2.2; await leg(LEG.end); }
     if (!skip("door")) {
-        n.phase = "door"; const spot = { zaidy: [-0.98, -200.12], bubbe: [0.02, -199.42], leibish: [-1.86, -199.30], bathrobe: [-1.40, -198.45], fraidy: [-0.38, -198.35] }; if (skip("end")) { order(["zaidy", "bubbe", "leibish", "bathrobe", "fraidy"]); march(LEG.end[0] - 4); } for (const p of n.five) { const [x, z] = spot[p.key]; p.march = p.holds = false; void walkTo(p, [{ x, z, y: 0, h: PI + (x + 0.98) * 0.25 }], 0.6); } W.leibish.head = false; n.dropped = [-0.62, n.lead]; cut("step"); await wait(3.0);
-        const z = W.zaidy; for (let i = 0; i < 3; i++) { z.f.hand2 = { x: -0.98, y: 1.02 - n.P.deep + 0.09, z: ROPE.door + 0.17, w: 1, left: false, g: 0.9 }; z.f.snap(0.12); n.M.play("knock", { vol: 0.7, take: 1 + i % 3 }); await wait(0.34); z.f.hand2 = { x: -0.98, y: 1.02, z: ROPE.door + 0.30, w: 1, left: false, g: 0.9 }; await wait(0.22); } await wait(1.0); z.f.hand2 = null; cut("him"); await wait(0.7); await says("itsmendel6", z); await wait(2.6);
+        n.phase = "door"; const spot = { zaidy: [-0.98, -200.12], bubbe: [0.35, -199.70], leibish: [-1.86, -199.30], bathrobe: [-1.40, -198.45], fraidy: [-0.38, -198.35] }; if (skip("end")) { order(["zaidy", "bubbe", "leibish", "bathrobe", "fraidy"]); march(LEG.end[0] - 4); } for (const p of n.five) { const [x, z] = spot[p.key]; p.march = p.holds = false; void walkTo(p, [{ x, z, y: 0, h: PI + (x + 0.98) * 0.25 }], 0.6); } W.leibish.head = false; n.dropped = [-0.62, n.lead]; cut("step"); await wait(3.0);
+        const z = W.zaidy; await when(() => !z.path.length && z.turn === undefined, 3); z.f.pose("knock", 0.5); await wait(0.55); for (let i = 0; i < 3; i++) { n.M.play("knock", { vol: 0.7, take: 1 + i }); await wait(0.36); } await wait(1.3); cut("him"); z.f.feel("almost"); await wait(1.0); z.f.feel("sorry"); await says("itsmendel6", z); z.f.pose("waits", 0.8); await z.f.silence(2.4);
         // above them the light goes: off the road, out over the sea; a window; a small crack; dark
         cut("up"); n.beam.goes = true; await wait(4.0); n.M.play("window", { vol: 0.9 }); await wait(1.3); n.M.play("glass", { vol: 0.35 }); n.beam.dark = true; await wait(2.0); cut("wait"); for (let i = 0; i < 9; i++) { n.M.play("stair", { vol: 0.10 + 0.05 * i, hz: 900 + i * 260, take: 1 + i % 5 }); await wait(i < 6 ? 0.42 : 0.55); }
-        put(W.mirel, -0.96, ROPE.door - 0.62, 0, 0.12); W.mirel.f.soaked(false); n.M.play("front-door", { vol: 0.8 }); n.opens = true; await wait(1.6); cut("she6"); W.mirel.look = _headOf(z); await wait(2.0); cut("them"); await wait(2.6); W.mirel.look = _feet; cut("she6"); await wait(1.0); W.mirel.look = _headOf(z); await says("lettingwetin", W.mirel); await wait(0.8);
+        put(W.mirel, -0.96, ROPE.door - 0.62, 0, 0.12); W.mirel.f.soaked(false); n.M.play("front-door", { vol: 0.8 }); n.opens = true; await wait(1.6); put(W.bubbe, 0.90, -199.62, PI); /* (not in front of the lens) */ cut("she6"); W.mirel.look = _headOf(z); await wait(2.0); const was = n.five.map(p => [p, p.x, p.z]), near = { bubbe: [-0.50, -199.40], leibish: [-1.50, -199.30], bathrobe: [-1.28, -198.50], fraidy: [-0.62, -198.35] }; for (const p of n.five) { if (near[p.key]) put(p, ...near[p.key], PI); p.look = _headOf(W.mirel); } cut("them"); await wait(2.8); for (const [p, x, z] of was) put(p, x, z, PI); W.mirel.look = _feet; cut("she6"); await wait(1.0); W.mirel.look = _headOf(z); await says("lettingwetin", W.mirel); z.f.feel("moved"); await wait(0.8);
     }
     // from the car: a small window, and six of them in it, standing up
     n.phase = "car"; n.P.far(true); n.beam.goes = n.beam.dark = true; n.beam.k = 1; n.beam.on = 0; n.opens = false; n.open = 0; for (const p of n.held) p.f.obj.visible = false; inside(n); cut("window"); await wait(6.5);
@@ -134,7 +135,7 @@ function inside(n) { const at = { zaidy: [0.52, -2.05, 0.6], bubbe: [0.98, -1.75
 function sips(p) { if (!p.sip) return; const q = Math.max(0, Math.sin(N.t * 0.55 + p.phase)) ** 3, s = Math.sin(p.h), c = Math.cos(p.h); p.f.hand2 = { x: p.x - c * 0.05 + s * 0.20, y: lerp(0.92, 1.10, q), z: p.z + s * 0.05 + c * 0.20, w: 1, left: false, g: 0.7 }; }
 function lit(m) { m.carry = () => { const s = Math.sin(m.h), c = Math.cos(m.h), sw = Math.sin(N.t * 2.6) * 0.012 * Math.min(1, m.v * 2), x = m.x - c * 0.24 + s * 0.22, z = m.z + s * 0.24 + c * 0.22, y = 0.80 - N.P.deep; m.f.hand2 = { x, y, z, w: 1, left: false, g: 0.9 }; N.lamp.position.set(x + sw, y - 0.29, z + s * 0.03 + c * 0.03); }; }
 /** In the front. */
-function beside(m) { m.look = null; m.path = []; m.turn = undefined; m.f.pose("sit", 0); m.sits = true; N.P.L.obj.updateWorldMatrix(true, false); _a.setFromMatrixPosition(N.P.L.obj.matrixWorld); Object.assign(m, { x: -_a.x, y: _a.y + N.P.deep, z: _a.z, h: PI }); N.P.L.look(null); }
+function beside(m) { m.look = null; m.path = []; m.turn = undefined; m.f.pose("sit", 0); m.sits = true; N.P.L.obj.updateWorldMatrix(true, false); _a.setFromMatrixPosition(N.P.L.obj.matrixWorld); Object.assign(m, { x: -_a.x, y: _a.y + N.P.deep + 0.15, z: _a.z, h: PI }); N.P.L.look(null); }
 function hang() { N.lamp.position.set(0.0, 0.50 - N.P.deep, -2.62); }
 
 // ───────────── once a frame ─────────────
@@ -146,7 +147,7 @@ function tick(dt, Pr) {
     const dist = Math.max(6, -N.lead), walking = N.phase === "walk"; if (walking && !N.wave && (N.next -= dt) <= 0) { N.wave = { t: 0, side: N.side }; N.side = -N.side; N.next = WAY.every; N.M.play("gust", { vol: 0.35, pan: 0.5 * N.wave.side }); N.log.push("wave"); }
     if (N.wave) { const G = N.wave; G.t += dt; const k = G.t < WAY.lead ? G.t / WAY.lead - 1 : (G.t - WAY.lead) / 1.6; P.wave(k, G.side, Math.max(ROPE.door + 40, N.shot === "above" ? -30 : N.lead - 6)); if (!G.hit && G.t >= WAY.lead) { G.hit = true; N.lifted = 1; N.M.play("wave-road", { vol: 0.5, pan: -0.2 * G.side }); if (N.brace > 0) { N.log.push("held"); rumble(0.25, 0.2, 140); } else if (walking) { N.goal = -G.side * cl(WAY.slide / dist, 0.02, 0.22); N.rate = 2.6; N.off = 0; N.log.push("off"); rumble(0.4, 0.3, 200); } } if (k >= 1) N.wave = null; } else P.wave(1, 1, 0);
     N.brace = Math.max(0, N.brace - dt); if (hand && walking) { if (N.goal) { N.goal = 0; N.rate = 6; N.log.push("nudged"); rumble(0.2, 0.3, 60); N.M.play("lamp-off", { vol: 0.12 }); } else if (use || !N.stuck) N.brace = WAY.lead + 0.4; } N.stuck = stick;
-    if (N.goal) { N.off += dt; if (N.off > 0.7) N.want = walking; if (N.off > WAY.help || !walking) { N.goal = 0; N.rate = 1.6; N.log.push("settled"); } } N.th += (N.goal - N.th) * tau(dt, N.rate); N.lifted = Math.max(0, N.lifted - dt * 0.55);
+    if (N.goal) { N.off += dt; if (N.off > WAY.help || !walking) { N.goal = 0; N.rate = 1.6; N.log.push("settled"); } else N.want = N.off > 0.7; } N.th += (N.goal - N.th) * tau(dt, N.rate); N.lifted = Math.max(0, N.lifted - dt * 0.55);
     const dark = Math.abs(N.th) * dist > WAY.off; N.dark = dark; const lift = Math.sin(N.lifted * PI) * 0.045; P.car.position.y = -P.deep + lift; P.car.rotation.z = lift * 0.7 * -N.side; P.car.rotation.y = PI + N.th * 0.35; P.car.rotation.x = -lift * 0.25;
     // ── they walk, or they stand ──
     N.pace = lerp(N.pace, N.go && !dark ? WAY.v : 0, tau(dt, dark ? 4 : 1.8)); N.lead -= N.pace * dt * (N.phase === "above" ? N.fast || 1 : 1);
@@ -155,10 +156,10 @@ function tick(dt, Pr) {
     if (N.phase === "hello" && !N.honked) { N.idle += dt; if (!N.horn) { N.want = N.idle > 0.6; if (N.want && hand || N.idle > WAY.hello) { N.horn = { t: 0, i: 0 }; N.log.push(hand ? "hello" : "hello by itself"); } } else { const H = N.horn; H.t += dt; let on = false; for (const [a, l] of LSS) if (H.t >= a && H.t < a + l) on = true; if (on !== H.on) { H.on = on; A.sfxHorn(on); if (on) rumble(0.25, 0.2, 120); } N.on = on ? 1.25 : 1; if (H.t > 1.7) { A.sfxHorn(false); N.on = 1; N.honked = true; } } }
     // ── light ──
     const B0 = N.beam; if (B0.goes) B0.k = Math.min(1, B0.k + dt / 4.6); const a = lerp(Math.atan2(-340, 60), Math.atan2(-160, -300), ease(B0.k)); if (B0.dark) B0.on = Math.max(0, B0.on - dt * 5) * (Math.random() < 0.4 ? 0.6 : 1); const wide = N.shot === "above" ? 9 : 13; P.beam(Math.sin(a) * 330, 0, ROPE.door - 7 + Math.cos(a) * 330, wide, B0.on);
-    const who = N.shot === "above" ? 40 : /bus|no|down|nobody|she$/.test(N.shot) ? 5 : dist; P.lights(N.th, (N.key ? 1 : 0.9) * N.on, who, SHOT[N.shot] && SHOT[N.shot].k || 1); N.sh = lerp(N.sh, dark ? 0 : 1, tau(dt, 6)); P.shade([...N.five, ...N.held].filter(p => p.f.obj.visible && p.y < 0.05), N.sh); P.busLamp.intensity = 5.5; N.open = lerp(N.open, N.opens ? 1 : 0, tau(dt, 3.2)); P.door(N.open); N.lamp.light.intensity = N.lamp.visible ? 3.2 + 0.25 * Math.sin(N.t * 11) + 0.2 * Math.sin(N.t * 17.3) : 0;
-    ropes(dt); P.L.look(N.phase === "car" && N.shot !== "window" ? P.L.target : null); P.L.obj.visible = !/above|up|wait|she6|them|him|step/.test(N.shot); if (P.L.obj.visible) P.L.update(dt, { sit: true, idle: false, talk: N.lt && talk.speaking() === "lulu" });
+    const who = N.shot === "above" ? 40 : /bus|no|down|nobody|she$/.test(N.shot) ? 5 : dist; P.lights(N.th, (N.key ? 1 : 0.9) * N.on, who, SHOT[N.shot] && SHOT[N.shot].k || 1); N.sh = lerp(N.sh, dark ? 0 : 1, tau(dt, 6)); P.shade([...N.five, ...N.held].filter(p => p.f.obj.visible && p.y < 0.05), N.sh); P.busLamp.intensity = N.shot === "no" ? 2.6 : 5.0; N.open = lerp(N.open, N.opens ? 1 : 0, tau(dt, 3.2)); P.door(N.open); N.lamp.light.intensity = N.lamp.visible ? 3.2 + 0.25 * Math.sin(N.t * 11) + 0.2 * Math.sin(N.t * 17.3) : 0;
+    ropes(dt); P.L.look(N.phase === "car" && N.shot !== "window" ? P.L.target : null); P.L.obj.visible = !/above|up|wait|she6|them|him|step/.test(N.shot); N.who.mirel.f.obj.visible = N.who.mirel.f.obj.visible && !/them|lulu/.test(N.shot) || /she6|both|glass/.test(N.shot); if (P.L.obj.visible) P.L.update(dt, { sit: true, idle: false, talk: N.lt && talk.speaking() === "lulu" });
     view(dt); P.update(dt); sounds();
-    thumbs.pedals(false); thumbs.stick("soft"); if (N && N.empty) { thumbs.tick(true); talk.tick(dt); } if (N.want && !ctx.paused) promptAt(glyph("interact"), N.phase === "hello" ? _a.set(0.55, 0.12, N.lead - 0.7) : _a.set(Math.sin(N.th) * dist * 0.4, 0.25, N.lead + 0.4), P.cam, 40); else HUD.prompt("");
+    thumbs.pedals(false); thumbs.stick("soft"); if (N.empty) talk.tick(dt); /* (in the story run.js does) */ if (N.want && !ctx.paused) promptAt(glyph("interact"), N.phase === "hello" ? _a.set(0.55, 0.12, N.lead - 0.7) : _a.set(Math.sin(N.th) * dist * 0.4, 0.25, N.lead + 0.4), P.cam, 40); else HUD.prompt("");
 }
 /** The rope: through the five, back into the water; and out of it again to the ones who hold it, and to her bumper. */
 function ropes(dt) {
@@ -172,29 +173,29 @@ const SHOT = {
     roof: { t: [[1.15, 2.55, 6.4], [0, 1.5, -30], 52], w: [[1.5, 2.05, 5.6], [0.4, 1.7, -30], 36], drift: [0, 0, -0.10] },
     top: { t: [[1.0, 27.6, -206.2], [-0.4, 0, -10], 13], w: [[1.0, 27.6, -206.2], [-0.4, 0, -10], 9] },
     above: { rel: "look", t: [[1.0, 27.6, -206.2], [-0.4, 0, 6], 10], w: [[1.0, 27.6, -206.2], [-0.4, 0, 6], 6.5] },
-    bus: { t: [[1.0, 1.25, -7.6], [-4.0, 1.25, -5.0], 46], w: [[0.6, 1.25, -7.2], [-4.2, 1.30, -4.7], 34], k: 0.55 },
-    no: { t: [[-2.75, 1.60, -4.55], [-4.60, 1.52, -5.55], 40], w: [[-2.75, 1.58, -4.55], [-4.60, 1.54, -5.62], 30], k: 0.75 },
-    down: { t: [[0.6, 0.85, -8.6], [-3.1, 0.75, -5.6], 50], w: [[0.2, 0.75, -8.8], [-2.9, 0.80, -5.7], 36], k: 0.8 },
-    nobody: { t: [[0.5, 1.15, -4.4], [-4.3, 1.15, -5.0], 40], w: [[0.5, 1.15, -4.4], [-4.3, 1.20, -4.9], 28], k: 0.7 },
-    she: { t: [[0.3, 0.70, -4.1], [-3.4, 0.86, -5.7], 44], w: [[0.3, 0.70, -4.1], [-3.2, 0.92, -5.7], 34], k: 0.8 },
+    bus: { t: [[0.9, 1.30, -4.6], [-4.6, 1.25, -6.6], 40], w: [[0.9, 1.30, -4.6], [-4.4, 1.35, -7.0], 34], k: 0.55 },
+    no: { t: [[-5.05, 1.66, -7.30], [-4.60, 1.48, -5.45], 40], w: [[-5.05, 1.64, -7.30], [-4.50, 1.58, -5.5], 27], k: 0.45 },
+    down: { t: [[1.0, 0.85, -4.4], [-3.4, 0.85, -5.8], 44], w: [[1.0, 0.80, -4.4], [-3.0, 0.95, -6.2], 36], k: 0.8 },
+    nobody: { t: [[0.4, 1.15, -4.9], [-4.4, 1.20, -6.2], 38], w: [[0.4, 1.15, -4.9], [-4.4, 1.25, -6.6], 30], k: 0.7 },
+    she: { t: [[0.0, 0.66, -4.2], [-3.4, 0.90, -5.8], 44], w: [[0.0, 0.66, -4.2], [-3.1, 0.95, -6.0], 36], k: 0.8 },
     start: { t: [[2.3, 1.9, 2.6], [-0.7, 0.55, -8.0], 50], w: [[2.7, 1.55, 1.8], [-0.9, 0.75, -8.0], 34] },
     ankles: { rel: 1, t: [[-1.55, 0.34, -0.9], [0.0, 0.40, 1.6], 52], w: [[-1.75, 0.30, -0.7], [0.0, 0.42, 1.5], 38], go: 1 },
     front: { rel: 1, t: [[1.0, 1.95, -3.9], [-0.02, 0.66, 1.4], 48], w: [[1.7, 1.15, -3.4], [-0.25, 0.88, 1.9], 38], go: 0.85 },
-    hands: { rel: 1, t: [[-1.75, 1.05, -0.9], [-0.15, 0.78, 1.7], 46], w: [[-2.0, 1.0, -0.6], [-0.1, 0.80, 1.9], 34] },
+    hands: { rel: 1, t: [[-2.45, 1.15, -0.9], [-0.15, 0.74, 1.8], 46], w: [[-2.0, 1.0, -0.6], [-0.1, 0.80, 1.9], 34] },
     back: { rel: 1, t: [[1.05, 2.05, -3.7], [-0.02, 0.92, 3.4], 44], w: [[1.25, 1.45, -3.0], [-0.1, 1.0, 5.0], 34] },
     toward: { rel: 1, t: [[0.95, 1.75, 7.4], [-0.35, 1.25, -6.0], 46], w: [[1.5, 1.45, 7.2], [-0.2, 1.25, -6.0], 32], go: 0.8 },
     step: { t: [[1.35, 1.45, -196.4], [-0.9, 0.95, -200.6], 48], w: [[1.6, 1.35, -196.6], [-0.7, 1.02, -200.6], 36] },
-    him: { t: [[-2.25, 1.30, -200.78], [-0.98, 1.10, -200.06], 40], w: [[-2.35, 1.28, -200.80], [-0.90, 1.12, -200.0], 30], k: 0.8 },
+    him: { t: [[-2.75, 1.26, -200.76], [-1.02, 1.12, -200.36], 40], w: [[-2.75, 1.26, -200.76], [-0.84, 1.16, -200.08], 27], k: 0.8 },
     up: { t: [[2.1, 0.75, -194.4], [-1.6, 13.5, -207], 62], w: [[2.6, 0.75, -192.2], [-2.5, 11.5, -207], 52] },
     wait: { t: [[1.35, 1.45, -196.4], [-0.9, 0.95, -200.6], 44], w: [[1.6, 1.35, -196.6], [-0.7, 1.02, -200.6], 33] },
-    she6: { t: [[-0.30, 1.42, -198.55], [-1.02, 1.12, -201.5], 38], w: [[-0.35, 1.38, -198.7], [-0.90, 1.14, -201.5], 27] },
-    them: { t: [[-0.86, 1.66, -201.32], [-0.90, 0.72, -199.3], 64], w: [[-0.88, 1.52, -201.30], [-0.92, 0.88, -199.3], 52], k: 0.8 },
+    she6: { t: [[-0.26, 1.48, -199.25], [-0.98, 1.08, -201.5], 44], w: [[-0.24, 1.44, -199.25], [-1.02, 1.12, -201.3], 32] },
+    them: { t: [[-0.96, 1.62, -202.35], [-0.99, 0.86, -199.6], 55], w: [[-0.96, 1.50, -202.1], [-0.97, 0.92, -199.6], 38], k: 0.8 },
     window: { t: [[0.35, 1.45, -2.7], [0.80, 1.55, -201], 1.5], w: [[0.35, 1.45, -2.7], [0.55, 1.35, -201], 0.95], zoom: 1, k: 0.10 },
     small: { t: [[0.35, 1.45, -2.7], [0.10, 1.2, -201], 5.4], w: [[0.35, 1.45, -2.7], [0.10, 1.2, -201], 3.8], k: 0.10 },
     comes: { t: [[1.55, 1.62, 0.9], [-0.35, 0.72, -5.0], 50], w: [[1.95, 1.45, 0.5], [-0.45, 0.80, -4.6], 38] },
-    glass: { t: [[0.42, 1.28, 0.45], [-1.24, 1.10, -1.25], 44], w: [[0.42, 1.24, 0.45], [-1.15, 1.12, -1.20], 34] },
-    lulu: { t: [[-1.05, 1.42, -2.3], [-0.38, 0.98, 0.1], 36], w: [[-1.05, 1.36, -2.3], [-0.34, 1.0, 0.1], 26] },
-    both: { t: [[0.10, 1.35, -4.3], [0.0, 0.92, 0], 36], w: [[0.12, 1.25, -4.0], [0.0, 0.94, 0], 25] },
+    glass: { t: [[0.42, 1.62, 0.45], [-1.26, 1.10, -1.25], 40], w: [[0.42, 1.60, 0.45], [-1.15, 1.10, -1.20], 32] },
+    lulu: { t: [[-1.15, 1.62, -2.7], [-0.38, 1.20, 0.1], 34], w: [[-1.15, 1.58, -2.7], [-0.30, 1.24, 0.1], 26] },
+    both: { t: [[0.10, 1.50, -5.1], [0.0, 0.86, 0], 36], w: [[0.12, 1.30, -4.4], [0.0, 1.0, 0], 25] },
 };
 export { SHOT };
 function view(dt) {

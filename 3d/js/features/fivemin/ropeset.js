@@ -13,7 +13,7 @@ const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Ma
 /** How deep the water is over the road (m): the page says ankles; the other two are only there to be compared (try=rope&deep=shin) */
 export const DEEP = { ankle: 0.09, shin: 0.20, knee: 0.36 };
 /** door: where the door is · bus [x, z, turned]: where the minibus stands · lamps: where her two headlights are · room: the little house at the tower's foot, x from, to, how deep, how high; its door and its window, x from, to */
-export const ROPE = { door: -201, bus: [-5.1, -3.6, 0.10], lamps: [0.62, 0.72, -2.36], room: [-2.1, 2.1, 3.4, 2.5], way: [-1.45, -0.50, 1.95], win: [0.25, 1.45, 1.02, 1.80] };
+export const ROPE = { door: -201, bus: [-5.1, -7.5, -0.10], lamps: [0.62, 0.72, -2.36], room: [-2.1, 2.1, 3.4, 2.5], way: [-1.45, -0.50, 1.95], win: [0.25, 1.45, 1.02, 1.80] };
 
 export function makePlace({ low = false, deep = DEEP.ankle } = {}) {
     const S = makeWater({ low, line: { x: () => 0, end: -ROPE.door + 2, coins: [] }, tower: [0, ROPE.door - 7.4], isle: false, cars: 0 }), set = S.set, scene = S.scene, std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o)), lit = (c, k) => std(c, { emissive: c, emissiveIntensity: k });
@@ -23,7 +23,7 @@ export function makePlace({ low = false, deep = DEEP.ankle } = {}) {
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink, car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); car.rotation.y = PI; car.position.y = -deep; scene.add(car); const L = F.lulu(); F.atWheel(L, body);
 
     // ── Malka's minibus ── only as much of it as one sees from outside: a floor, a roof, a side with windows, an open door in it, benches, and one lamp
-    const bus = new THREE.Group(), DOOR = { z: [-2.35, -1.45], floor: 0.40, step: 0.19 }; bus.position.set(ROPE.bus[0], -deep, ROPE.bus[1]); bus.rotation.y = ROPE.bus[2]; scene.add(bus); {
+    const bus = new THREE.Group(), DOOR = { z: [-2.35, -1.45], floor: 0.40, step: 0.19 }; bus.position.set(ROPE.bus[0], -deep, ROPE.bus[1]); bus.rotation.y = ROPE.bus[2]; bus.scale.z = -1; /* (it comes from the tower's side: its front looks at her) */ scene.add(bus); {
         const W = 1.05, H = 2.45, z0 = -3.1, z1 = 3.1, cream = std("#d9cda9", { roughness: 0.45 }), band = std("#7d2f38", { roughness: 0.45 }), dark = std("#15171c"), inside = std("#8d8468"), rub = std("#101114"), glass = std("#0d1420", { roughness: 0.15, transparent: true, opacity: 0.42 }), G = [], box = (w, h, d, m, x, y, z) => { const o = B.box(w, h, d, m, x, y, z); G.push(o); return o; };
         box(W * 2, 0.10, z1 - z0, dark, 0, DOOR.floor - 0.05, 0); box(W * 2, 0.08, z1 - z0, cream, 0, H, 0); box(W * 2 - 0.1, 0.02, z1 - z0 - 0.1, inside, 0, H - 0.05, 0);
         // far side, back, front
@@ -32,7 +32,7 @@ export function makePlace({ low = false, deep = DEEP.ankle } = {}) {
         // the side one sees: from the door back, and the bit before it
         box(0.06, 0.70, z1 - DOOR.z[1], cream, W, 0.62, (z1 + DOOR.z[1]) / 2); box(0.05, 0.12, z1 - DOOR.z[1], band, W + 0.01, 0.86, (z1 + DOOR.z[1]) / 2); box(0.06, H - 0.3, DOOR.z[0] - z0, cream, W, 0.30 + (H - 0.3) / 2, (DOOR.z[0] + z0) / 2); box(0.08, 0.16, DOOR.z[1] - DOOR.z[0] + 0.1, cream, W, H - 0.12, (DOOR.z[0] + DOOR.z[1]) / 2);
         for (const [a, b] of [[-1.40, 0.1], [0.1, 1.6], [1.6, z1]]) box(0.02, H - 1.09, b - a, glass, W, 0.97 + (H - 0.97) / 2, (a + b) / 2);
-        box(0.42, 0.05, DOOR.z[1] - DOOR.z[0], std("#3a3d44"), W + 0.12, DOOR.step, (DOOR.z[0] + DOOR.z[1]) / 2); const rail = B.cyl(0.018, 0.018, 1.1, std("#c9cdd2", { metalness: 0.6, roughness: 0.3 }), W - 0.05, 1.1, DOOR.z[1] - 0.05, 10); G.push(rail);
+        box(0.42, 0.05, DOOR.z[1] - DOOR.z[0], std("#3a3d44"), W + 0.12, DOOR.step, (DOOR.z[0] + DOOR.z[1]) / 2); const rail = B.cyl(0.018, 0.018, 1.1, std("#c9cdd2", { metalness: 0.6, roughness: 0.3 }), W - 0.05, 1.1, DOOR.z[0] + 0.05, 10); G.push(rail);
         // the door, folded back along the side
         box(0.05, 1.85, 0.44, cream, W + 0.10, 1.32, DOOR.z[0] - 0.27);
         for (let i = 0; i < 3; i++) { const z = -0.55 + i * 1.15; for (const x of [-0.58, 0.58]) { box(0.80, 0.10, 0.44, std("#4a2f36"), x, 0.82, z); box(0.80, 0.40, 0.09, std("#4a2f36"), x, 1.02, z + 0.24); } }
