@@ -15,8 +15,9 @@
 import { store, saveSoon } from "../../core/save.js";
 import { isApt, parse as aptOf, TOWN as APT_TOWN } from "../apartments/data.js";
 
-const S = store("realestate", { owned: {}, sold: [], spent: 0, earned: 0, bought: 0, bills: {}, mortgage: {}, rent: {}, days: {}, met: {}, decor: {}, log: [] });
+const S = store("realestate", { owned: {}, sold: [], spent: 0, earned: 0, bought: 0, bills: {}, mortgage: {}, rent: {}, days: {}, met: {}, decor: {}, log: [], stuff: { got: [], at: {}, in: {}, home: "" } });          // (stuff: what stands in her apartment, features/apartments/stuff.js)
 // (a hand-edited / old save: keep it sane)
+{ const X = S.stuff && typeof S.stuff === "object" ? S.stuff : (S.stuff = {}); if (!Array.isArray(X.got)) X.got = []; for (const k of ["at", "in"]) if (!X[k] || typeof X[k] !== "object") X[k] = {}; if (typeof X.home !== "string") X.home = ""; }
 for (const k of ["owned", "bills", "mortgage", "rent", "days", "met", "decor"]) if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
 for (const k of ["sold", "log"]) if (!Array.isArray(S[k])) S[k] = [];
 for (const [id, h] of Object.entries(S.owned)) if (!h || typeof h !== "object" || typeof h.town !== "string") delete S.owned[id];

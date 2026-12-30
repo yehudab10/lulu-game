@@ -1,0 +1,80 @@
+// features/apartments/stuff.js — WHAT STANDS IN HER APARTMENT, AND WHERE. Numbers only, no three.js: the regular game (stand.js) and Story Mode's still picture (athome/flatroom.js) both ask here,
+// so a couch stands on the same spot in both. All of it in the rooms' own meters (realestate/rooms.js: the window's wall at z = -2.8, the hall's at +2.8; ry: 0 = its face to the hall).
+//     STUFF              the eleven pieces from the sidewalk and her drawing: hers once and for good, in no shop, in no list of things one can sell
+//     planOf(id, o)      the walls, what's built in, and where nothing may stay standing (a doorway, the front door)
+//     arrange(plan, items, at)      items: [{ key, how, hx, hz, … }] (how: "floor" | "flat" | "wall" | "hang"), at: what's saved, { key: [cm, cm, degrees] } → { key: { x, z, ry, y } }
+import { parse } from "./data.js";
+
+/** hx, hz: half its width, half its depth · m: how heavy (a chair is 1) · mu: how hard it rubs on the floor · kind: what one does with it · at: where it goes by itself in an apartment with three rooms, [room, x, z, degrees] (room: 0 kitchen, 1 living room, 2 bedroom; x from the room's middle) */
+export const STUFF = {
+    velvet:   { how: "floor", kind: "couch", hx: 1.66, hz: 0.48, h: 0.86, m: 3.4, mu: 0.42, at: [1, -0.05, 0.25, 180] },
+    barber:   { how: "floor", kind: "spin", hx: 0.80, hz: 0.46, h: 1.32, m: 3.6, mu: 0.36, at: [1, 1.7, -0.9, 165] },
+    tub:      { how: "floor", kind: "tub", hx: 0.88, hz: 0.42, h: 0.66, m: 3.2, mu: 0.46, at: [1, -2.2, 0.85, 90] },
+    boat:     { how: "floor", kind: "boat", hx: 1.32, hz: 0.55, h: 0.62, m: 2.0, mu: 0.30, at: [2, 0.3, -0.95, 0] },
+    brass:    { how: "floor", kind: "bed", hx: 0.76, hz: 1.04, h: 1.25, m: 2.6, mu: 0.34, at: [2, -1.6, 1.6, 180] },
+    popcorn:  { how: "floor", kind: "pop", hx: 0.42, hz: 0.30, h: 1.78, m: 1.3, mu: 0.10, at: [1, -2.4, 2.25, 180] },
+    fish:     { how: "floor", kind: "fish", hx: 0.60, hz: 0.24, h: 1.24, m: 2.4, mu: 0.44, at: [2, 2.6, -0.6, -90] },
+    carpet:   { how: "flat", kind: "rug", hx: 1.45, hz: 1.0, h: 0.02, m: 1, mu: 0.6, at: [1, -0.6, 0.2, 0] },
+    clock:    { how: "wall", kind: "clock", hx: 0.40, hy: 0.40, y: 1.75, at: [1, -1.4, 2.8, 180] },
+    disco:    { how: "hang", kind: "disco", hx: 0.30, hz: 0.30, y: 1.86, at: [1, -2.0, 1.1, 0] },
+    goodlamp: { how: "floor", kind: "lamp", hx: 0.27, hz: 0.27, h: 1.72, m: 0.7, mu: 0.36, at: [1, -2.6, -0.5, 90] },
+    myroom:   { how: "wall", kind: "art", hx: 0.36, hy: 0.27, y: 1.55, at: [1, 0.2, 2.8, 180] },
+};
+export const ORDER = Object.keys(STUFF), isStuff = k => Object.hasOwn(STUFF, k);
+/** What came with the keys: they're only there as long as she hasn't moved in (moved: false). boxes: from Ima's, by the door; the second pile's in the bedroom. */
+export const BARE = {
+    boxes: { how: "floor", kind: "boxes", hx: 0.44, hz: 0.38, h: 1.2, m: 1.0, mu: 0.4, at: [1, 2.45, 2.2, 190] }, boxes2: { how: "floor", kind: "boxes", hx: 0.44, hz: 0.38, h: 0.95, m: 0.8, mu: 0.4, at: [2, 1.2, 0.9, 0], once: true },
+    bean: { how: "floor", kind: "couch", hx: 0.40, hz: 0.40, h: 0.54, m: 0.5, mu: 0.7, at: [1, 0.6, -0.8, 23], once: true }, floor: { how: "floor", kind: "lamp", hx: 0.24, hz: 0.24, h: 1.71, m: 0.6, mu: 0.4, at: [1, 2.72, -2.35, 0], once: true }, mat: { how: "flat", kind: "rug", hx: 1.3, hz: 0.9, h: 0.02, m: 0.6, mu: 0.6, at: [1, 0.2, 0.3, 0], once: true },
+};
+/** decor's own pieces (one of a kind in a home): how heavy they are; how big they are is measured when they've been made (stand.js › measure) */
+export const CHOSEN = { bed: { kind: "bed", m: 2.4, mu: 0.4 }, couch: { kind: "couch", m: 2.6, mu: 0.42 }, shelf: { kind: "shelf", m: 1.6, mu: 0.45 }, rug: { kind: "rug", m: 0.6, mu: 0.6 }, lamp: { kind: "lamp", m: 0.7, mu: 0.4 }, art: { kind: "art", m: 1, mu: 1 } };
+
+const W = 6.2, D = 5.6, RAD = Math.PI / 180, GAP = [-0.1, 1.3];
+/** o: { play: something to play stands in its corner (realestate/playcorner.js), gold: so does that toilet (chopper/gold.js) } */
+export function planOf(id, o = {}) {
+    const a = parse(id) || { front: true }, n = a.front ? 3 : 2, cx = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * W), li = n - 2, lx = cx[li], bx = cx[n - 1], X0 = cx[0] - W / 2, X1 = cx[n - 1] + W / 2, z = D / 2, walls = [], fixed = [], zones = [], doorX = lx + 1.3, win = n === 3 ? { x: lx - 0.15, w: 4.3 } : { x: lx + 1.45, w: 2.7 };
+    const box = (l, k, x0, x1, z0, z1, more) => l.push(Object.assign({ k, x0, x1, z0, z1 }, more));
+    box(walls, "wall", X0 - 1, X1 + 1, -z - 1, -z); box(walls, "wall", X0 - 1, X1 + 1, z, z + 1); box(walls, "wall", X0 - 1, X0 + 0.07, -z, z); box(walls, "wall", X1 - 0.07, X1 + 1, -z, z);
+    for (let i = 1; i < n; i++) { const x = cx[i] - W / 2; box(walls, "wall", x - 0.06, x + 0.06, -z, GAP[0]); box(walls, "wall", x - 0.06, x + 0.06, GAP[1], z); box(zones, "gap", x - 0.42, x + 0.42, GAP[0], GAP[1], { x }); }
+    // the kitchen stands along the house's side wall, so that one sees its front from the hall and from the window
+    const K = KITCHEN(X0, n); for (const q of K) box(fixed, q.name, q.x - q.d / 2, q.x + q.d / 2, q.z - q.w / 2, q.z + q.w / 2, { tin: true });
+    box(fixed, "heat", win.x + win.w / 2 - 1.37, win.x + win.w / 2 - 0.11, -z, -z + 0.21, { tin: true }); box(fixed, "closet", bx + 2.47, X1, 1.5, 2.6); if (o.play) box(fixed, "play", lx + 2.05, lx + 3.05, -1.94, -0.36); if (o.gold) box(fixed, "gold", lx - 3.04, lx - 1.6, 0.3, 1.75);
+    box(zones, "door", doorX - 0.62, doorX + 0.62, z - 0.95, z); box(zones, "closet", bx + 1.85, bx + 2.47, 1.6, 2.5);
+    return { id, n, cx, li, lx, bx, X0, X1, z, doorX, walls, fixed, zones, kitchen: K, gap: GAP };
+}
+/** Stove, counter, fridge: middles, w along the wall, d out into the room. */
+export const KITCHEN = X0 => [{ name: "Fridge", x: X0 + 0.45, z: -2.32, w: 0.82, d: 0.74 }, { name: "Counter", x: X0 + 0.42, z: -0.52, w: 2.66, d: 0.68 }, { name: "Stove", x: X0 + 0.44, z: 1.24, w: 0.82, d: 0.72 }];
+
+/** The four corners of a thing that stands at x, z, turned ry (radians, as three.js turns it). */
+export const corners = (x, z, ry, hx, hz) => { const c = Math.cos(ry), s = Math.sin(ry); return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [x + a * hx * c + b * hz * s, z - a * hx * s + b * hz * c]); };
+/** How deep two of them stand in each other (0: not at all). */
+export function overlap(A, B) {
+    let d = 1e9; for (const [P, Q] of [[A, B], [B, A]]) for (let i = 0; i < 2; i++) { const ux = P[i][0] - P[i + 1][0], uz = P[i][1] - P[i + 1][1], l = Math.hypot(ux, uz) || 1; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const p of P) { const t = (p[0] * ux + p[1] * uz) / l; a0 = Math.min(a0, t); a1 = Math.max(a1, t); } for (const p of Q) { const t = (p[0] * ux + p[1] * uz) / l; b0 = Math.min(b0, t); b1 = Math.max(b1, t); } d = Math.min(d, Math.min(a1, b1) - Math.max(a0, b0)); if (d <= 0) return 0; } return d;
+}
+const flatBox = b => [[b.x1, b.z1], [b.x1, b.z0], [b.x0, b.z0], [b.x0, b.z1]];
+/** For what stands on the wall: the wall nearest to x, z that looks the way ry says → its spot on it. */
+function onWall(P, x, z, ry, hx) {
+    const q = ((Math.round(ry / 90) % 4) + 4) % 4, keep = (v, a, b) => (a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v))); if (q === 0 || q === 2) { const i = P.cx.reduce((b, c, j) => (Math.abs(c - x) < Math.abs(P.cx[b] - x) ? j : b), 0); return { x: keep(x, P.cx[i] - W / 2 + 0.1 + hx, P.cx[i] + W / 2 - 0.1 - hx), z: q ? P.z : -P.z, ry: q * 90 }; }
+    const L = []; for (let i = 0; i < P.n; i++) L.push(q === 1 ? P.cx[i] - W / 2 + (i ? 0.06 : 0.07) : P.cx[i] + W / 2 - (i < P.n - 1 ? 0.06 : 0.07)); const w = L.reduce((b, c) => (Math.abs(c - x) < Math.abs(b - x) ? c : b)); return { x: w, z: keep(z, -P.z + hx + 0.05, P.z - hx - 0.05), ry: q * 90 };
+}
+/** Where everything stands. What's saved stays where it is, unless something's there now that wasn't (another bed is wider than the one before); what isn't saved goes to the spot it has in the table, or the nearest one that's free. The same things in, the same places out. */
+export function arrange(P, items, at = {}) {
+    const out = {}, taken = [...P.walls, ...P.fixed].map(flatBox), zones = P.zones.map(flatBox), room = r => (r >= 1 && P.n === 2 ? P.cx[r - 1] : r === 0 && P.n === 2 ? P.cx[0] + 1.2 : P.cx[r]), num = v => Array.isArray(v) && v.length >= 3 && v.every(Number.isFinite);
+    const list = items.slice().sort((a, b) => !!num(at[b.key]) - !!num(at[a.key]) || (a.key < b.key ? -1 : 1));
+    for (const T of list) {
+        const s = num(at[T.key]) ? at[T.key] : null, d = T.at, x0 = s ? s[0] / 100 : d ? room(d[0]) + d[1] : T.x, z0 = s ? s[1] / 100 : d ? d[2] : T.z, r0 = s ? s[2] : d ? d[3] : T.ry || 0;
+        if (T.how === "wall") { out[T.key] = Object.assign(onWall(P, x0, z0, r0, T.hx), { y: s && s[3] ? s[3] / 100 : T.y, tilt: (s && s[4]) || 0 }); continue; }
+        if (T.how === "hang") { const i = P.cx.reduce((b, c, j) => (Math.abs(c - x0) < Math.abs(P.cx[b] - x0) ? j : b), 0), m = W / 2 - 0.1 - T.hx; out[T.key] = { x: Math.min(P.cx[i] + m, Math.max(P.cx[i] - m, x0)), z: Math.min(P.z - T.hz - 0.1, Math.max(-P.z + T.hz + 0.1, z0)), ry: 0, y: T.y }; continue; }
+        const bad = (x, z, r, slack) => { const c = corners(x, z, r * RAD, T.hx, T.hz); let b = 0; for (const t of taken) { const o = overlap(c, t); if (o > slack) b += o; } if (T.how === "floor" && !s) for (const t of zones) { const o = overlap(c, t); if (o > slack) b += o; } return b; };
+        if (T.how === "flat") { let x = x0, z = z0; const c = corners(0, 0, r0 * RAD, T.hx, T.hz), ex = Math.max(...c.map(q => q[0])), ez = Math.max(...c.map(q => q[1])), i = P.cx.reduce((b, k, j) => (Math.abs(k - x) < Math.abs(P.cx[b] - x) ? j : b), 0); if (!s) x = Math.min(P.cx[i] + W / 2 - 0.1 - ex, Math.max(P.cx[i] - W / 2 + 0.1 + ex, x)); z = Math.min(P.z - 0.05 - ez, Math.max(-P.z + 0.05 + ez, z)); out[T.key] = { x, z, ry: r0, y: 0 }; continue; }
+        let best = [x0, z0, r0]; if (bad(x0, z0, r0, s ? 0.05 : 0.01)) {
+            let bd = 1e9; for (let x = P.X0 + 0.3; x < P.X1; x += 0.1) for (let z = -P.z + 0.3; z < P.z; z += 0.1) for (const t of [0, 90, 180, 270]) { const e = Math.hypot(x - x0, z - z0) + (t ? 0.9 : 0); if (e < bd - 1e-9 && !bad(x, z, (r0 + t) % 360, 0.01)) { bd = e; best = [x, z, (r0 + t) % 360]; } }
+        }
+        out[T.key] = { x: best[0], z: best[1], ry: best[2], y: 0 }; taken.push(corners(best[0], best[1], best[2] * RAD, T.hx, T.hz));
+    }
+    return out;
+}
+/** As it goes into a save: whole centimeters, whole degrees. */
+export const packed = (T, p) => (T.how === "wall" ? [Math.round(p.x * 100), Math.round(p.z * 100), Math.round(p.ry), Math.round(p.y * 100), Math.round((p.tilt || 0) * 10) / 10] : [Math.round(p.x * 100), Math.round(p.z * 100), ((Math.round(p.ry) % 360) + 360) % 360]);
+/** Only what could be a place, whatever a save or a ledger says. */
+export function placesOf(o) { const out = {}; if (o && typeof o === "object" && !Array.isArray(o)) for (const k of Object.keys(o)) if ((isStuff(k) || Object.hasOwn(BARE, k) || Object.hasOwn(CHOSEN, k)) && Array.isArray(o[k]) && o[k].length >= 3 && o[k].length <= 5 && o[k].every(v => Number.isFinite(v) && Math.abs(v) < 2000)) out[k] = o[k].slice(); return out; }

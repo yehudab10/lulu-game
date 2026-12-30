@@ -95,7 +95,7 @@ ctx.apartments = {
     elevator: { stopAt: f => E.stopAt(f), get riding() { return E.phase === "ride"; } },
     /** The super, while she's in the lobby: he hands her the key to apartment `id` and says which one ("Fourteen C."), or `line`. → a promise */
     super: { name: SUPER.name, hand: (id, line) => IN.handKey(IN.NOW.rt, parse(id), line) },
-    /** An apartment nobody owns, hers for one coin, once (gift.js) · take, paidFor: the same, given on Story Mode's page (features/fivemin/door.js). */
-    give: () => GF.give(), take: g => GF.take(g), paidFor: (id, n) => GF.paidFor(id, n), get given() { return GF.givenId(); },
+    /** An apartment nobody owns, hers for one coin, once (gift.js) · take, paidFor, stuff: the same, given (and furnished) on Story Mode's page (features/fivemin/door.js). */
+    give: () => GF.give(), take: g => GF.take(g), paidFor: (id, n) => GF.paidFor(id, n), stuff: t => GF.stuff(t), get given() { return GF.givenId(); },
     debug: Object.assign(IN.debug, { IN, E, GF, toFlat, spot, grow, word, HOST: IN.HOST, anyDoor: false }),
 };

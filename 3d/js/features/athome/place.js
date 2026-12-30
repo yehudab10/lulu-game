@@ -28,6 +28,16 @@ export const couch = (R, id) => () => { const c = slotById("couch").opts.find(o 
 export const piece = (R, slot, id) => () => stand(own(R, buildOption("inside", slot, id)), slot === "art");
 export const fromKit = n => () => stand(kit(n), n === "Picture" || n === "Poster");
 
+/** What the sun comes through. cx: the rooms' middles, windows: like WINDOWS, from the left. → { shade, patch } */
+export function makeShade(R, g, cx, windows) {
+    // the front wall with its windows, and a ceiling: never drawn, only there for the light. Whatever stands round the house, the room is lit the same
+    const L = [], box = (x0, x1, y0, y1, z0, z1) => { const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); b.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); L.push(b); }, X0 = cx[0] - W / 2 - 0.1, X1 = cx[cx.length - 1] + W / 2 + 0.1, z0 = FRONT, z1 = FRONT + 0.1; let x = X0;
+    for (const w of windows) { const a = w.x - w.w / 2, b = w.x + w.w / 2, lo = w.y - w.h / 2, hi = w.y + w.h / 2; box(x, a, -0.1, WALL + 0.2, z0, z1); box(a, b, -0.1, lo, z0, z1); box(a, b, hi, WALL + 0.2, z0, z1); for (let i = 1; i < w.n; i++) box(a + i * w.w / w.n - 0.035, a + i * w.w / w.n + 0.035, lo, hi, z0, z1); box(a, b, w.y + 0.18, w.y + 0.24, z0, z1); x = b; } box(x, X1, -0.1, WALL + 0.2, z0, z1); box(X0, X1, WALL + 0.1, WALL + 0.2, BACK - 0.3, z1); box(X0 - 0.1, X0, 0, WALL + 0.2, BACK - 0.3, z1); box(X1, X1 + 0.1, 0, WALL + 0.2, BACK - 0.3, z1);
+    const shade = new THREE.Mesh(R.own(mergeGeometries(L, false)), R.own(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); shade.castShadow = true; shade.name = "Shade"; g.add(shade);
+    // LOW has no shadows: there the sun on the floor is drawn, a few pale panes; and a soft dark spot under each thing (one.js › spots)
+    let patch = null; if (!gfx.T.shadows) { const S = SUN, P = [], on = (px, py) => [px - S.x / S.z * (py * S.z / S.y), 0.012, FRONT - py * S.z / S.y]; for (const w of windows) for (let i = 0; i < w.n; i++) for (const [a, b] of [[w.y - w.h / 2, w.y + 0.18], [w.y + 0.24, w.y + w.h / 2]]) { const q = w.w / w.n, l = w.x - w.w / 2 + i * q + 0.035, r = l + q - 0.07, c = [on(l, a), on(r, a), on(r, b), on(l, b)]; if (c[2][2] < BACK) continue; for (const k of [0, 1, 2, 0, 2, 3]) P.push(...c[k]); } const b = R.own(new THREE.BufferGeometry()); b.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); patch = new THREE.Mesh(b, R.own(new THREE.MeshBasicMaterial({ color: "#FFDFA0", transparent: true, opacity: 0.30, depthWrite: false, blending: THREE.AdditiveBlending }))); patch.name = "SunPatch"; g.add(patch); }
+    return { shade, patch };
+}
 /** The rooms. R = { own(x), add(o), cols, spots, data, scene }: → { g, sun(light), patch } */
 export function makePlace(R) {
     const g = new THREE.Group(); g.name = "Place"; const list = [], B = rooms({ own: R.own, add: o => { list.push(o); g.add(o); }, cols: [], spots: {}, data: {} }, 3, { floors: ["#D9D6CE", "#A8764A", "#B58457"], walls: ["#F3EDE0", "#F1E7D6", "#EADFD8"], door: 1 });
@@ -35,12 +45,7 @@ export function makePlace(R) {
     for (const o of list) if (Math.abs(o.position.z - FRONT) < 0.01 && o !== B.door) o.visible = false; B.door.position.set(2.42, 0, BACK + 0.03);
     // one mesh a material instead of one a board
     const by = new Map(); for (const o of list) if (o.isMesh && o.visible) { o.updateMatrix(); const k = o.material; if (!by.has(k)) by.set(k, []); by.get(k).push(o.geometry.clone().applyMatrix4(o.matrix)); o.removeFromParent(); } for (const [m, l] of by) { const q = new THREE.Mesh(R.own(mergeGeometries(l, false)), m); l.forEach(x => x.dispose()); q.receiveShadow = true; q.name = "Rooms"; g.add(q); }
-    // the front wall with its windows, and a ceiling: never drawn, only there for the light. Whatever stands round the house, the room is lit the same
-    const L = [], box = (x0, x1, y0, y1, z0, z1) => { const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); b.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); L.push(b); }, X0 = CX[0] - W / 2 - 0.1, X1 = CX[2] + W / 2 + 0.1, z0 = FRONT, z1 = FRONT + 0.1; let x = X0;
-    for (const w of WINDOWS) { const a = w.x - w.w / 2, b = w.x + w.w / 2, lo = w.y - w.h / 2, hi = w.y + w.h / 2; box(x, a, -0.1, WALL + 0.2, z0, z1); box(a, b, -0.1, lo, z0, z1); box(a, b, hi, WALL + 0.2, z0, z1); for (let i = 1; i < w.n; i++) box(a + i * w.w / w.n - 0.035, a + i * w.w / w.n + 0.035, lo, hi, z0, z1); box(a, b, w.y + 0.18, w.y + 0.24, z0, z1); x = b; } box(x, X1, -0.1, WALL + 0.2, z0, z1); box(X0, X1, WALL + 0.1, WALL + 0.2, BACK - 0.3, z1); box(X0 - 0.1, X0, 0, WALL + 0.2, BACK - 0.3, z1); box(X1, X1 + 0.1, 0, WALL + 0.2, BACK - 0.3, z1);
-    const shade = new THREE.Mesh(R.own(mergeGeometries(L, false)), R.own(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); shade.castShadow = true; shade.name = "Shade"; g.add(shade);
-    // LOW has no shadows: there the sun on the floor is drawn, a few pale panes; and a soft dark spot under each thing (index.js)
-    let patch = null; if (!gfx.T.shadows) { const S = SUN, P = [], on = (px, py) => [px - S.x / S.z * (py * S.z / S.y), 0.012, FRONT - py * S.z / S.y]; for (const w of WINDOWS) for (let i = 0; i < w.n; i++) for (const [a, b] of [[w.y - w.h / 2, w.y + 0.18], [w.y + 0.24, w.y + w.h / 2]]) { const q = w.w / w.n, l = w.x - w.w / 2 + i * q + 0.035, r = l + q - 0.07, c = [on(l, a), on(r, a), on(r, b), on(l, b)]; if (c[2][2] < BACK) continue; for (const k of [0, 1, 2, 0, 2, 3]) P.push(...c[k]); } const b = R.own(new THREE.BufferGeometry()); b.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); patch = new THREE.Mesh(b, R.own(new THREE.MeshBasicMaterial({ color: "#FFDFA0", transparent: true, opacity: 0.30, depthWrite: false, blending: THREE.AdditiveBlending }))); patch.name = "SunPatch"; g.add(patch); }
+    const { shade, patch } = makeShade(R, g, CX, WINDOWS);
     R.add(g); return { g, B, shade, patch };
 }
 /** The room's light on a set (core/sets.js): the sun through the window, a warm room. The shadow's box is just as big as the rooms and is the same whatever else stands in the scene. */

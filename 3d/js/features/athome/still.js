@@ -2,7 +2,7 @@
 // a camera, and is told what happened (o.on). Every picture of this kind goes through here, so all of them are taken from the same spot to the centimeter.
 //     const st = new Still({ camera, el, stops: [x …], places: [{ x, z, ry }], push: "swap" | "slide", on: { pick, land, floor, room, hold } });
 //     (frame: an Object3D in whose own meters everything here is said, e.g. a table on which 1 is 2 cm · unit: how many of those a "hand's breadth" is made of)
-//     st.add({ id, at: [x, y, z], ry, looks: [() => Object3D …], i, wall, flat, person, place, pull });     pull: { start(D), move(p, dt, D), end(D) }: this one isn't swapped and doesn't slide, it does something of its own when it's pushed;
+//     st.add({ id, at: [x, y, z], ry, looks: [() => Object3D …], i, wall, flat, person, place, pull });     pull: { start(D), move(p, dt, D), end(D) }: this one isn't swapped and doesn't slide, it does something of its own when it's pushed; low: it stays on the floor, and tap(D) is asked for when it was only touched; the thing's free: whoever pushes it says where it is (push.js)
 //                                                                                                     p is where the finger is, at the height it was taken hold of.      every frame: st.update(dt, P)
 // FINGER / MOUSE  on a thing: it comes up and wobbles · push "swap": a push left / right, and the next one takes its place · push "slide": it goes along the floor with the finger, to the nearest place
 //                 on the floor: somebody goes there · a push beside the things: the picture leans, and then the next half of the apartment comes along
@@ -47,12 +47,14 @@ export class Still {
         const T = Object.assign({ i: 0, ry: 0, looks: [], made: [], y: 0, vy: 0, wob: 0, ph: Math.random() * 6, sq: 0, vs: 0, up: false, rest: 0 }, o); T.g = new THREE.Group(); T.g.name = "Thing_" + T.id; T.in = new THREE.Group(); T.g.add(T.in); T.p = new V(...o.at); if (T.place != null) { const q = this.places[T.place]; T.p.set(q.x, T.p.y, q.z); T.ry = q.ry || 0; } T.to = T.p.clone(); T.ryTo = T.ry; T.box = new THREE.Box3(); if (T.obj) { T.box.copy(o.box); } else this.show(T, T.i); this.scene.add(T.g); this.things.push(T); this.put(T); return T;
     }
     show(T, i) { if (T.look) T.look.visible = false; const L = T.made[i] || (T.made[i] = T.looks[i]()); if (L.parent !== T.in) T.in.add(L); L.position.copy(L.userData.home || (L.userData.home = L.position.clone())); L.scale.setScalar(1); L.visible = true; T.look = L; T.i = i; T.box.copy(L.userData.box); }
-    put(T) { const a = T.wob * Math.sin(T.ph), b = T.wob * 0.7 * Math.sin(T.ph * 0.83 + 1); T.g.position.set(T.p.x, T.p.y + T.y, T.p.z); if (T.wall) { T.g.position.y = T.p.y; T.g.position.z = T.p.z + T.y; T.g.rotation.set(0, b * 0.6, (T.tilt || 0) + a, "YXZ"); } else T.g.rotation.set(b, T.ry, a, "YXZ"); T.in.scale.set(1 + T.sq * 0.5, 1 - T.sq, 1 + T.sq * 0.5); }
+    put(T) { const a = T.wob * Math.sin(T.ph), b = T.wob * 0.7 * Math.sin(T.ph * 0.83 + 1); T.g.position.set(T.p.x, T.p.y + T.y, T.p.z); if (T.wall) { T.g.position.y = T.p.y; T.g.position.z = T.p.z + T.y; T.g.rotation.set(0, b * 0.6, (T.tilt || 0) + a, "YXZ"); } else T.g.rotation.set(b + (T.lx || 0), T.ry, a + (T.lz || 0), "YXZ"); T.in.scale.set(1 + T.sq * 0.5, 1 - T.sq, 1 + T.sq * 0.5); }
     /** What is under this point of the screen → { T, at } or { floor: point } */
     pick(x, y) {
-        const r = this.el.getBoundingClientRect(); this.q.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); this.camera.updateMatrixWorld(); this.ray.setFromCamera(this.q, this.camera); let best = null, bd = 1e9; const m = new THREE.Matrix4(), R = new THREE.Ray(), h = new V(), B = new THREE.Box3();
-        for (const T of this.things) { if (T.off) continue; T.g.updateMatrixWorld(); m.copy(T.g.matrixWorld).invert(); R.copy(this.ray.ray).applyMatrix4(m); B.copy(T.box).expandByScalar(T.flat ? 0 : 0.07 * (this.frame ? this.unit : 1)); if (!R.intersectBox(B, h)) continue; const d = h.applyMatrix4(T.g.matrixWorld).distanceTo(this.ray.ray.origin) + (T.flat ? 0.4 : 0) + (T.shy || 0); if (d < bd) { bd = d; best = { T, at: h.clone() }; } }
-        const f = this.floorAt(); return best || { floor: f };
+        const r = this.el.getBoundingClientRect(); this.q.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); this.camera.updateMatrixWorld(); this.ray.setFromCamera(this.q, this.camera); let best = null, bd = 1e9; const all = [], m = new THREE.Matrix4(), R = new THREE.Ray(), h = new V(), B = new THREE.Box3();
+        for (const T of this.things) { if (T.off) continue; T.g.updateMatrixWorld(); m.copy(T.g.matrixWorld).invert(); R.copy(this.ray.ray).applyMatrix4(m); B.copy(T.box).expandByScalar(T.flat ? 0 : 0.07 * (this.frame ? this.unit : 1)); if (!R.intersectBox(B, h)) continue; const d = h.applyMatrix4(T.g.matrixWorld).distanceTo(this.ray.ray.origin) + (T.flat ? 0.4 : 0) + (T.shy || 0); all.push({ T, d, at: h.clone() }); if (d < bd) { bd = d; best = all[all.length - 1]; } }
+        // (one box before the other: what's really there counts, not the air over the arm of a couch)
+        if (this.push === "free" && all.length > 1 && !best.T.person) { let q = null, qd = 1e9; for (const o of all) { let d = o.T.person ? o.d : 1e9; if (!o.T.person) { const l = this.ray.intersectObject(o.T.in, true).find(i => i.object.visible); if (l) d = l.distance + (o.T.flat ? 0.4 : 0); } if (d < qd) { qd = d; q = o; } } if (q) best = q; }
+        const f = this.floorAt(); return best ? { T: best.T, at: best.at } : { floor: f };
     }
     /** where the finger's line meets the floor (or a level h above it) */
     floorAt(h = 0) { let R = this.ray.ray; if (this.frame) { this.frame.updateWorldMatrix(true, false); R = R.clone().applyMatrix4(this.frame.matrixWorld.clone().invert()); } const o = R.origin, d = R.direction; if (d.y > -0.02) return null; return o.clone().addScaledVector(d, (h - o.y) / d.y); }
@@ -71,27 +73,29 @@ export class Still {
     nearest(x, z, T) { let b = 0, d = 1e9; this.places.forEach((q, i) => { const e = Math.hypot(q.x - x, (q.z - z) * 0.9) - (T && T.place === i ? 0.12 : 0); if (e < d) { d = e; b = i; } }); return b; }
 
     // ── a finger, a mouse ──
-    down(e) { if (!this.open || this.drag) return; const h = this.pick(e.clientX, e.clientY); this.sel = null; for (const T of this.things) if (T.up) this.drop(T); this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: this.t, T: h.T || null, floor: h.floor, h: h.at ? clamp(this.frame ? this.frame.worldToLocal(h.at.clone()).y : h.at.y, 0, 1.6 * this.unit) : 0, off: null, far: 0 }; try { this.el.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } if (h.T && h.T.pull) { this.lift(h.T); this.start(h.T, this.floorOf(e, this.drag.h)); } else if (h.T) { this.drag.off = this.floorOf(e, this.drag.h).sub(h.T.p); this.lift(h.T); } if (this.on.touch) this.on.touch(h); }
+    down(e) { if (!this.open || this.drag) return; const h = this.pick(e.clientX, e.clientY); this.sel = null; for (const T of this.things) if (T.up) this.drop(T); this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: this.t, T: h.T || null, floor: h.floor, h: h.at ? clamp(this.frame ? this.frame.worldToLocal(h.at.clone()).y : h.at.y, 0, 1.6 * this.unit) : 0, off: null, far: 0 }; try { this.el.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } if (h.T && h.T.pull) { if (!h.T.pull.low) this.lift(h.T); this.start(h.T, this.floorOf(e, this.drag.h), h.at); } else if (h.T) { this.drag.off = this.floorOf(e, this.drag.h).sub(h.T.p); this.lift(h.T); } if (this.on.touch) this.on.touch(h); }
     /** (along the floor a thing goes at the height it was taken hold of: so it stays under the finger, however far away it is) */
     floorOf(e, h = 0) { const r = this.el.getBoundingClientRect(); this.q.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); this.ray.setFromCamera(this.q, this.camera); return this.floorAt(h) || new V(this.x, 0, -2.4); }
     move(e) {
         const D = this.drag; if (!D || D.id !== e.pointerId || !this.open) return; const dx = e.clientX - D.x0, dy = e.clientY - D.y0; D.x = e.clientX; D.y = e.clientY; D.far = Math.max(D.far, Math.hypot(dx, dy)); const T = D.T;
         if (!T) { this.leanTo = -clamp(dx / 110, -1, 1) * STILL.lean; if (Math.abs(dx) > FEEL.roomPx && !D.done) { D.done = true; this.room(dx < 0 ? 1 : -1); this.leanTo = 0; } return; }
-        T.rest = FEEL.settle; if (T.pull) { if (this.pulled === T) this.at_.copy(this.floorOf(e, D.h)); return; } if (T.person) return;
+        T.rest = FEEL.settle; if (T.pull) { if (this.pulled === T) this.at_.copy(this.floorOf(e, D.h)); if (T.pull.low) this.edge(e, D); return; } if (T.person) return;
         if (this.push === "swap" || T.wall || T.place == null) { const q = dx - (D.used || 0); if (Math.abs(q) > (D.used ? 90 : FEEL.swapPx)) { D.used = dx; this.swap(T, Math.sign(q)); } return; }
         // (along the floor: it goes with the finger, from the first moment. Whether that was a quick push or a slow one is settled when the finger's up)
-        if (D.far > 8) { const f = this.floorOf(e, D.h).sub(D.off), x0 = this.stops[0] - 2.4, x1 = this.stops[this.stops.length - 1] + 2.4; T.to.set(clamp(f.x, x0, x1), T.p.y, clamp(f.z, -2.2, 1.6)); T.follow = true; const r = this.el.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; if ((k < 0.07 || k > 0.93) && !this.wide && this.k >= 1 && this.t - (D.roomT || -9) > 0.9) { D.roomT = this.t; this.room(k < 0.5 ? -1 : 1); } }
+        if (D.far > 8) { const f = this.floorOf(e, D.h).sub(D.off), x0 = this.stops[0] - 2.4, x1 = this.stops[this.stops.length - 1] + 2.4; T.to.set(clamp(f.x, x0, x1), T.p.y, clamp(f.z, -2.2, 1.6)); T.follow = true; this.edge(e, D); }
     }
+    /** A thing in hand, and the finger at the picture's edge: the next half of the apartment comes along */
+    edge(e, D) { const r = this.el.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; D.side = 0; const m = this.wide ? 0.05 : 0.08; if (k >= m && k <= 1 - m && (D.sideW = null, true) || this.wide && !(D.T.pull && D.T.pull.low)) return; D.side = k < 0.5 ? -1 : 1; if (D.T.pull) { const w = D.sideW || (D.sideW = { s: 0, t: 0 }); if (w.s !== D.side) { w.s = D.side; w.t = this.t; } if (this.t - w.t < 0.35) return; } if (this.k >= 1 && this.t - (D.roomT || -9) > 0.9 && this.marks[this.at + D.side] != null) { D.roomT = this.t; this.room(D.side); } }
     up(e) {
-        const D = this.drag; if (!D || D.id !== e.pointerId) return; this.drag = null; this.leanTo = 0; const T = D.T; if (T && T.pull) { this.stop_(T); T.rest = 0; return; }
+        const D = this.drag; if (!D || D.id !== e.pointerId) return; this.drag = null; this.leanTo = 0; const T = D.T; if (T && T.pull) { const tap = T.pull.tap && D.far < 12 && this.t - D.t < 0.45; this.stop_(T, tap); T.rest = 0; if (tap) T.pull.tap(D); return; }
         if (!T) { if (D.far < 12 && D.floor && this.on.floor) { this.count.floor++; this.snd("tap"); this.on.floor(D.floor.x, D.floor.z); } return; }
         if (T.follow) { T.follow = false; this.toPlace(T, this.nearest(T.to.x, T.to.z, T)); T.rest = 0.3; return; }
         T.rest = Math.min(T.rest, 0.8);
     }
 
     /** Somebody has taken hold of a thing that does something of its own; and lets go of it. (The same for a finger and a stick.) */
-    start(T, p) { this.pulled = T; this.at_ = p.clone(); if (T.pull.start) T.pull.start(p); }
-    stop_(T) { if (this.pulled !== T) return; this.pulled = null; if (T.pull.end) T.pull.end(this.at_); }
+    start(T, p, hit = null) { this.pulled = T; this.at_ = p.clone(); if (T.pull.start) T.pull.start(p, hit); }
+    stop_(T, tap = false) { if (this.pulled !== T) return; this.pulled = null; if (T.pull.end) T.pull.end(this.at_, tap); }
 
     // ── a stick, keys ──
     screen(T, v = new V()) { v.copy(T.p); v.y += (T.box.min.y + T.box.max.y) / 2; if (this.frame) v.applyMatrix4(this.frame.matrixWorld); return v.project(this.camera); }
@@ -115,6 +119,7 @@ export class Still {
     update(dt, P = null) {
         this.t += dt; if (this.wide !== isWide()) this.stop(this.x); if (P && this.open && input.device !== "touch") this.pad(dt, P); else if (!this.drag) this.leanTo = 0;
         if (this.k < 1) { this.k = Math.min(1, this.k + dt / 0.5); this.x = this.from + (this.to - this.from) * ease(this.k); } this.lean += (this.leanTo - this.lean) * (1 - Math.exp(-dt * 9)); if (Math.abs(this.lean) < 0.004 && !this.leanTo) this.lean = 0; if (!this.keep) shot(this.camera, this.x, this.lean, this.wide);
+        if (this.pulled && this.pulled.pull.low && this.drag && this.drag.T === this.pulled) { const D = this.drag; this.at_.copy(this.floorOf({ clientX: D.x, clientY: D.y }, D.h)); if (D.side) this.edge({ clientX: D.x, clientY: D.y }, D); }          // (the picture slides under a finger that keeps still)
         if (this.pulled && this.pulled.pull.move) this.pulled.pull.move(this.at_, dt);
         for (const T of this.things) this.step(T, dt);
         this.ghosts = this.ghosts.filter(G => { G.k += dt / 0.17; const k = clamp(G.k), o = G.o; o.position.x = G.x + G.dir * 0.85 * k * Math.cos(G.T.ry); o.position.y = G.y + 0.25 * Math.sin(k * 2.2); o.scale.setScalar(Math.max(0.02, 1 - k * k)); if (G.k < 1) return true; o.position.copy(o.userData.home); o.scale.setScalar(1); if (G.T.look !== o) o.visible = false; return false; });
@@ -122,7 +127,7 @@ export class Still {
     step(T, dt) {
         const U = this.unit, held = this.drag && this.drag.T === T, lift = FEEL.lift * U * (T.high || 1) * (T.wall ? 0.7 : T.flat ? 0.6 : 1); T.ph += dt * 15; const base = T.up ? 0.013 : 0; T.wob += (base - T.wob) * (1 - Math.exp(-dt * (T.up ? 3.2 : 9))); if (T.up && !held && this.sel !== T) { T.rest -= dt; if (T.rest <= 0) this.drop(T); }
         for (let i = 0; i < 2; i++) { const h = dt / 2; if (T.up) { T.vy += ((lift - T.y) * 420 - T.vy * 21) * h; T.y += T.vy * h; } else if (T.y > 0 || T.vy > 0) { T.vy -= (T.wall ? 9 : 17) * U * h; T.y += T.vy * h; if (T.y <= 0) { const v = -T.vy / U; T.y = 0; T.vy = v > 1.6 && !T.flat ? v * 0.22 * U : 0; if (v > 0.5) this.land(T, v); } } T.vs += (-T.sq * 520 - T.vs * 17) * h; T.sq += T.vs * h; }
-        if (T.p.x !== T.to.x || T.p.z !== T.to.z || T.ry !== T.ryTo) { const k = 1 - Math.exp(-dt * (T.follow ? 16 : 9)), dx = T.to.x - T.p.x, dz = T.to.z - T.p.z; T.p.x += dx * k; T.p.z += dz * k; let a = T.ryTo - T.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); T.ry += a * k; T.wob = Math.max(T.wob, Math.min(0.05, Math.hypot(dx, dz) * 0.05)); if (Math.hypot(dx, dz) < 0.004 && Math.abs(a) < 0.004) { T.p.x = T.to.x; T.p.z = T.to.z; T.ry = T.ryTo; if (T.moved && !T.follow) { T.moved = false; if (!T.up && T.y <= 0) this.land(T, 1); else T.rest = 0; } } }
+        if (!T.free && (T.p.x !== T.to.x || T.p.z !== T.to.z || T.ry !== T.ryTo)) { const k = 1 - Math.exp(-dt * (T.follow ? 16 : 9)), dx = T.to.x - T.p.x, dz = T.to.z - T.p.z; T.p.x += dx * k; T.p.z += dz * k; let a = T.ryTo - T.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); T.ry += a * k; T.wob = Math.max(T.wob, Math.min(0.05, Math.hypot(dx, dz) * 0.05)); if (Math.hypot(dx, dz) < 0.004 && Math.abs(a) < 0.004) { T.p.x = T.to.x; T.p.z = T.to.z; T.ry = T.ryTo; if (T.moved && !T.follow) { T.moved = false; if (!T.up && T.y <= 0) this.land(T, 1); else T.rest = 0; } } }
         this.put(T);
     }
     land(T, v) { T.vs += Math.min(3.2, v * 1.1) * (T.wall ? 0.3 : 1); const big = v > 1.2; this.snd(T.wall ? "knock" : "thump", T, v); rumble(clamp(v * 0.16, 0, 0.6), 0.1, 90); if (this.on.land) this.on.land(T, { swapped: !!T.new, hard: big }); T.new = false; }

@@ -17,6 +17,7 @@ import { SV, MOVE, claim, release, idsIn, hersAgain } from "../realestate/server
 import { S as ART } from "../gallery/own.js";
 import { hash, today } from "../realestate/market.js";
 import { SWITCH, FLOORS, FRONT, TOWN, HOUSE, idOf, parse, floorList, spoken } from "./data.js";
+import { ORDER, CHOSEN, placesOf } from "./stuff.js";
 import { topNow } from "../realestate/flats.js";
 
 /** given: when · id: the one she had last · renum: the label the super still has to say · told: said once */
@@ -84,10 +85,16 @@ async function next(id, why) {
     const p = await pick([id]); if (!p) return; while (HOST.inside(id)) await new Promise(r => setTimeout(r, 400));          // (not while she's standing in it)
     if (!RE.owned[id]) { if (p.reg) release(p.id); return; } carry(id, p.id, p.reg); if (why === "seized") release(id);
 }
+/** What she brought home and where she put it (t: { id, got, at, moved, decor: { slot: option } }). What she has brought home is hers for good: it's never taken off the list here. → it's in her save */
+export function stuff(t) {
+    const X = RE.stuff, id = RE.owned[t.id] ? t.id : givenId(); X.got = ORDER.filter(k => X.got.includes(k) || (t.got || []).includes(k)); if (!id) { saveNow(); return true; }
+    X.home = id; X.at[id] = placesOf(t.at); if (t.moved) X.in[id] = 1; const D = RE.decor[id] || (RE.decor[id] = {}); for (const [slot, opt] of Object.entries(t.decor || {})) if (CHOSEN[slot] && ctx.decor && ctx.decor.owns(slot, opt)) D[slot] = opt; saveNow(); emit("apartments:stuff", { id }); return true;
+}
 /** Everything of `from` is in `to` now. */
 export function carry(from, to, reg = false) {
     const h = registry.release(from, "moved"); if (!h) return false; const o = Object.assign({}, h); for (const k of ["seized", "lost", "ruled", "reg"]) delete o[k];
     for (const k of ["decor", "bills"]) if (RE[k] && RE[k][from]) { RE[k][to] = RE[k][from]; delete RE[k][from]; }
+    { const X = RE.stuff; if (X) { for (const k of ["at", "in"]) if (X[k] && X[k][from]) { X[k][to] = X[k][from]; delete X[k][from]; } if (X.home === from) X.home = to; } }
     for (const a of ART.own) { if (a.k === "house:" + from) a.k = "house:" + to; if (a.was && a.was[0] === "house:" + from) a.was[0] = "house:" + to; }
     registry.claim(to, record(to, Object.assign(o, { address: parse(to).address, lx: 9000 + parse(to).floor, lz: parse(to).unit, reg })));
     const st = ctx.home && ctx.home.startAt; if (st && st.key === from) ctx.home.setStartAt(Object.assign({}, st, { key: to, label: parse(to).address }));

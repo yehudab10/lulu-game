@@ -7,8 +7,8 @@
 import { startAtFor } from "./goto.js";
 import { friendDecor } from "./party.js";
 import * as THREE from "three";
-import { ctx, emit } from "../../core/ctx.js";
-import { saveSoon } from "../../core/save.js";
+import { ctx, emit, on } from "../../core/ctx.js";
+import { saveSoon, save3d } from "../../core/save.js";
 import { defineInterior, pick, pool } from "../interiors/engine.js";
 import { rooms, movingBoxes, W, D } from "./rooms.js";
 import { VIEWING, MINE, PATTER, TENANTS, does } from "./data.js";
@@ -19,7 +19,8 @@ import { slotById, optOf, PLAY } from "../decor/data.js";
 import { showPlay, playCorner, picture } from "./playcorner.js";
 import { disposeObj } from "../decor/props.js";
 import { furnish } from "./furnish.js";
-import { shell, bare, gaze } from "../apartments/flat.js";
+import { shell, fill, stuffOf, gaze } from "../apartments/flat.js";
+import { CHOSEN } from "../apartments/stuff.js";
 import { isApt } from "../apartments/data.js";
 import { YARD_SLOTS } from "./yard.js";
 import { openPicker, pickerTick, pickerOpen, closePicker } from "../decor/picker.js";
@@ -54,6 +55,7 @@ export function nameHouse(rec, mode, owner = null) {
     if (ctx.interiors.realestateHouse) ctx.interiors.realestateHouse.name = HOUSE_DEF.name;
 }
 
+const LOOK = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const ROOMS = { 2: ["living", "bedroom"], 3: ["kitchen", "living", "bedroom"] };
 function build(rt) {
     const rec = CUR.rec, mode = CUR.mode || "viewing";
@@ -74,7 +76,7 @@ function build(rt) {
     // (a wreck she fixed and kept — features/wrecks: the colors she painted, the floor she polished)
     const LK = owner && !visit && rec && (S.owned[rec.id] || {}).look, lkc = i => (LK && LK[i] && WRECK_COLORS[LK[i]] ? WRECK_COLORS[LK[i]].c : null);
     if (lkc(1)) wallM.color.set(lkc(1));
-    const F = flat ? shell(rt, { id: rec.id, wallM, hour: skyHour() }) : null;          // (an apartment: its own rooms, with the window — features/apartments/flat.js, which Story Mode's page builds too)
+    const F = flat ? shell(rt, { id: rec.id, wallM, hour: skyHour(), has: hasIn(rec, mode) }) : null;          // (an apartment: its own rooms, with the window — features/apartments/flat.js, which Story Mode's page builds too)
     if (F && rt.set.hemi) { rt.set.hemi.intensity *= 1.8; if (rt.set.sun) rt.set.sun.intensity *= 1.15; }          // (a wall of window)
     const B = F ? F.B : rooms(rt, n, {
         floors: TT ? kinds.map(k => tf(k) || "#B58457") : n === 3 ? ["#ECEFF1", "#B58457", "#C79A6A"] : ["#B58457", "#C79A6A"],
@@ -95,7 +97,7 @@ function build(rt) {
     const bx = B.cx[n - 1];
     if (owner) {
         const tn = !visit && rec && S.rent[rec.id] && S.rent[rec.id].tenant != null ? TENANTS[S.rent[rec.id].tenant % TENANTS.length] : null;
-        V.tenant = tn; V.bx = bx; V.cache = {}; V.objs = {}; V.B = B; V.lx = lx; V.bz = bz; if (F) { V.couchX = F.couchX; V.wallC = F.wallC; bare(rt, Object.assign(V, { bx })); }
+        V.tenant = tn; V.bx = bx; V.cache = {}; V.objs = {}; V.B = B; V.lx = lx; V.bz = bz; if (F) { V.couchX = F.couchX; V.wallC = F.wallC; V.plan = F.plan; }
         if (!F) B.put("Rug", lx + 0.2, 0.3);
         if (!tn && !F) B.put("BeanBag", lx + 0.6, -0.8, 0.4, 0.8, 0.8);
         if (!F) B.put("FloorLamp", lx + 2.2, bz + 0.45, 0, 0.3, 0.3);
@@ -118,7 +120,9 @@ function build(rt) {
         // decorations she placed here (features/decor's catalogue + props; the room is decor's size)
         // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rdc)
         const fdc = visit && rec ? friendDecor(rec.id) : null;
-        for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) show(rt, id, o); }
+        // (in an apartment every thing stands where she put it: features/apartments/stand.js)
+        if (F) { const D = {}; for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) D[id] = o; } V.onStuff = () => settled(rt); fill(rt, V, { decor: D, ...(visit || tn ? {} : stuffOf(S, rec.id)), bare: !tn, ok: () => !rt.disposed }); settled(rt); }
+        else for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) show(rt, id, o); }
         // 🕹️ (features/arcade) the mini cabinet she won for her shelf PLAYS — its ✋ and its little screen are the arcade's
         if (!visit && !tn && placedHere("shelf") === "arcade_minicab" && ctx.arcade && ctx.arcade.miniCab) {
             try { ctx.arcade.miniCab(rt, { x: bx + 2.4, z: -1.75, screen: { x: bx + 2.4, y: 0.87, z: -2.41 } }); } catch (e) { console.warn("[realestate] mini cabinet", e); }
@@ -171,7 +175,7 @@ function build(rt) {
         if (!F) { const pc = B.put("Picture", lx - 0.6, bz + 0.02, 0); pc.position.y = 1.7; }
     }
     // ── hotspots ──
-    rt.hot({ id: "fridge", x: kx + 1.0, z: bz + 1.2, r: 1.0, label: "🧊 Look in the fridge", action: r => r.say("Lulu", owner ? pick(["One pickle. My pickle. In MY fridge.", "Empty! Like my bank account. But in a fun way.", "It hums. We're friends now."]) : pick(["The sellers left a kugel. Is that… a sign? It's a sign.", "Seltzer, ketchup and one mysterious jar. A classic."]), { emoji: "🧊" }) });
+    rt.hot({ id: "fridge", x: F ? F.fridge.x : kx + 1.0, z: F ? F.fridge.z : bz + 1.2, r: 1.0, label: "🧊 Look in the fridge", action: r => r.say("Lulu", owner ? pick(["One pickle. My pickle. In MY fridge.", "Empty! Like my bank account. But in a fun way.", "It hums. We're friends now."]) : pick(["The sellers left a kugel. Is that… a sign? It's a sign.", "Seltzer, ketchup and one mysterious jar. A classic."]), { emoji: "🧊" }) });
     rt.hot({ id: "window", x: F ? F.win.x + F.win.w / 2 - 0.7 : lx - 2.2, z: bz + 0.9, r: 1.0, label: "🪟 Look out the window", action: r => F ? gaze(r, F) : r.say("Lulu", pick(["The neighbors are watching me look at them. Mutual. Healthy.", "A view of the street! And a man walking a very small dog. Charming.", rec && rec.nbLine ? "I can see the neighbors from here. Oh. OH. That's what she meant." : "Trees! A tree. One tree. Love it."]), { emoji: "🪟" }) });
     // ci/hometown's home start: "start my day here" (opt-in; the family house stays the default — dinner is at Ima's)
     if (owner && !visit && !V.tenant && rec && ctx.home && ctx.home.setStartAt) {
@@ -198,6 +202,7 @@ function build(rt) {
         } catch (e) { console.warn("[realestate] viewing realtor", e); }
     }
     if (owner && !visit && !V.tenant && ctx.chopper && ctx.chopper.gold) try { rt.data.goldTick = ctx.chopper.gold.house(rt, { x: lx - 2.5, z: 1.1, ry: 0.5 }); } catch (e) { console.warn("[realestate] gold", e); }          // (ci/chopper: the toilet that knows her name)
+    if (V.stuff) settled(rt);
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
     rt.wait(0.8).then(() => { if (!rt.disposed && owner && !V.tenant) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(flat ? MINE.flat : MINE.inside), rt.lulu.obj, 2.8); });
@@ -218,6 +223,7 @@ const roomAt = (V, x) => { let best = 0; V.cx.forEach((c, i) => { if (Math.abs(x
 function tick(rt, dt) {
     if (rt.data.spotTick) rt.data.spotTick(dt);
     if (rt.data.goldTick) rt.data.goldTick(dt);
+    if (rt.data.V && rt.data.V.stuff) { const L = rt.lulu.obj.position, T = rt.data.V.stuff, f = T.places.fish; T.tick(rt.t, dt, f ? { fish: { look: LOOK.set(L.x - f.x, 0, L.z - f.z).applyAxisAngle(UP, -f.ry * Math.PI / 180) } } : {}); }
     if (rt.data.V && rt.data.V.flat) { const v = rt.data.V.flat.view; v.update(dt, rt.set.camera); if ((rt.data.skyT = (rt.data.skyT || 0) - dt) <= 0) { rt.data.skyT = 5; v.set(skyHour()); } }
     const V = rt.data.V, rel = rt.byId.realtor;
     if (!V || V.owner || !rel) return;
@@ -293,10 +299,19 @@ function show(rt, slot, opt) {
         return;
     }
     if (slot === "play") return showPlay(rt, opt);
+    if (V.stuff && CHOSEN[slot]) { V.stuff.choose(slot, opt); V.stuff.settle(); return settled(rt); }
     furnish(rt, V, slot, opt);
 }
+/** (an apartment) Its things have found their places: nobody walks through them, and one changes a thing from in front of it, wherever it stands. */
+function settled(rt) {
+    const T = rt.data.V && rt.data.V.stuff; if (!T || rt.disposed) return; rt.cols = rt.cols.filter(c => !c.stuff).concat(T.cols()); const at = (id, k, far) => { const h = rt.hots.find(h => h.id === id), q = h && T.front(k, far); if (q) { h.x = q.x; h.z = q.z; h.look = q.look; } };
+    for (const k of Object.keys(CHOSEN)) at("slot:" + k, k); at("boxes", "boxes", 0.5);
+}
+const hasIn = (rec, mode) => ({ play: mode === "owner" && !!((S.decor[rec.id] || {}).play && S.decor[rec.id].play !== "none"), gold: mode === "owner" && !!(save3d.f && save3d.f.chopper && save3d.f.chopper.toilet) });
+/** Story Mode has put something somewhere (features/apartments › stuff): if she's standing in there, she sees it. */
+on("apartments:stuff", ({ id }) => { const rt = CUR.rt, V = rt && !rt.disposed && rt.data.V; if (!V || !V.stuff || CUR.mode !== "owner" || !CUR.rec || CUR.rec.id !== id || V.tenant) return; const X = stuffOf(S, id); V.stuff.bare(!X.moved); for (const k of Object.keys(CHOSEN)) V.stuff.choose(k, placedHere(k)); V.stuff.settle(X.at); settled(rt); V.stuff.bring(X.got, () => !rt.disposed).then(() => { if (!rt.disposed) { V.stuff.settle(X.at); settled(rt); } }).catch(e => console.error("[realestate] her things", e)); });
 function trim(rt, slot) {
-    const V = rt && rt.data.V, cache = V && V.cache && V.cache[slot];
+    const V = rt && rt.data.V, cache = V && V.cache && V.cache[slot]; if (V && V.stuff && CHOSEN[slot]) return show(rt, slot, placedHere(slot));
     if (!cache) return;
     const keep = placedHere(slot);
     for (const k of Object.keys(cache)) if (k !== keep) { disposeObj(cache[k]); delete cache[k]; }
@@ -317,7 +332,7 @@ async function pickOutside(rt) {
     return pickHere(rt, ids[i], { x: V.lx - 1.7, z: 1.5, r: 1.0, look: [V.lx - 1.7, 1.2, 2.8] });
 }
 function pickHere(rt, id, spot = null) {
-    const slot = CUR.rec && isApt(CUR.rec.id) && HALLWAY[id] ? Object.assign({}, slotById(id), HALLWAY[id]) : slotById(id), sp = spot || spotOf(id, rt.data.V.bx);
+    const slot = CUR.rec && isApt(CUR.rec.id) && HALLWAY[id] ? Object.assign({}, slotById(id), HALLWAY[id]) : slotById(id), T = rt.data.V.stuff, sp = (T && CHOSEN[id] && T.front(id)) || spot || spotOf(id, rt.data.V.bx);
     if (!slot || !sp) return;
     rt.focusAt = new THREE.Vector3(sp.look[0], sp.look[1] - 1.3, sp.look[2]);
     rt.faceTo = { x: sp.look[0], z: sp.look[2] };
