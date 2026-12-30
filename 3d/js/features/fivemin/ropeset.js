@@ -84,7 +84,7 @@ vec4 p=modelMatrix*vec4(transformed,1.);w=p.xyz;c=color.rgb;float a=max(p.y,0.);
         /** How deep the road lies under the water now. */
         level(d) { this.deep = d; car.position.y = bus.position.y = -d; H.obj.position.y = -d; H.obj.visible = d < 0.03; foot.position.y = Math.max(-0.02, -d - 0.02); }, hump: H, others: me,
         /** Her car: where it is, and how far it's turned (0: toward the tower). */
-        at(x, z, turn = 0) { Object.assign(at0, { x, z, turn }); car.position.x = x; car.position.z = z; H.pool.position.x = x - Math.sin(turn) * 2.1; H.pool.position.z = z - Math.cos(turn) * 2.1; H.pool.rotation.y = turn; Object.assign(me[0], { x, z, h: PI + turn }); }, me: at0,
+        at(x, z, turn = 0) { Object.assign(at0, { x, z, turn }); car.position.x = x; car.position.z = z; H.pool.visible = (H.pool.material.uniforms.uK.value = H.way.visible ? 1 : H.obj.visible ? cl((z + 8.5) / 5) : 0) > 0.01; H.pool.position.x = x - Math.sin(turn) * 2.1; H.pool.position.z = z - Math.cos(turn) * 2.1; H.pool.rotation.y = turn; Object.assign(me[0], { x, z, h: PI + turn }); }, me: at0,
         /** A point as seen from her car (x to its right as it looks at the tower, z behind it) → the world's */
         fromCar(x, y, z, out = new V3()) { const c = Math.cos(at0.turn), s = Math.sin(at0.turn); return out.set(at0.x + x * c + z * s, y, at0.z - x * s + z * c); },
         S, set, scene, cam: S.cam, car, body, L, bus, busLamp, DOOR, foot, hinge, stove, spill, head, deep, low,
@@ -102,8 +102,8 @@ vec4 p=modelMatrix*vec4(transformed,1.);w=p.xyz;c=color.rgb;float a=max(p.y,0.);
         mirror,
         /** Whoever stands in the water is in it a second time. */
         reflect(f) { for (const o of [f.bodyMesh, f.faceMesh]) { const m = new THREE.SkinnedMesh(o.geometry, mirror); m.name = "smInWater"; m.bind(o.skeleton, o.bindMatrix); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.frustumCulled = false; m.renderOrder = -2; o.parent.add(m); (f.inWater = f.inWater || []).push(m); } },
-        /** k: −1 it hasn't come yet … 0 it's under them … 1 it has gone by · side: where it comes from · z: where one looks */
-        wave(k, side, z) { crest.visible = Math.abs(k) < 1; WU.uK.value = 1 - Math.abs(k) ** 3; crest.position.set(-side * k * 17, 0.015, z); crest.scale.x = side < 0 ? 1 : -1; },
+        /** seen: how much light there is on it · k: −1 it hasn't come yet … 0 it's under them … 1 it has gone by · side: where it comes from · z: where one looks */
+        wave(k, side, z, seen = 1) { crest.visible = Math.abs(k) < 1; WU.uK.value = (1 - Math.abs(k) ** 3) * seen; crest.position.set(-side * k * 17, 0.015, z); crest.scale.x = side < 0 ? 1 : -1; },
         rings(x, z, size = 1) { const i = nr++ % NR; ring.setMatrixAt(i, M.compose(P.set(x, 0.012, z), Q.identity(), sc.setScalar(size))); ring.instanceMatrix.needsUpdate = true; rk.array[i] = 0; },
         beam(ax, ay, az, w, on) { const b = S.BU; b.uQ.value.set(ax, ay, az); b.uR.value.set(0.7, w); b.uK.value = on; S.eye.material.uniforms.uK.value = 0.12 + 1.1 * on; },
         update(dt) { for (let i = 0; i < NR; i++) if (rk.array[i] < 2) rk.array[i] += dt / 1.5; rk.needsUpdate = true; S.put(me); S.update(dt); },

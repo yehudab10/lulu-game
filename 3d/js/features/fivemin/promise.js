@@ -14,7 +14,7 @@ export const WORD = { up: 0.34, from: 19, mirel: [0.12, -4.9], ring: [-95, -34],
 
 export const SHOT = {
     coat: { rel: "car", t: [[1.05, 2.15, 5.4], [-0.05, 1.05, -8], 47], w: [[1.5, 1.75, 5.0], [-0.1, 1.25, -8], 34] },
-    circle: { rel: "car", t: [[2.45, 1.70, -5.0], [-1.2, 1.40, -5.45], 50], w: [[2.7, 1.55, -4.7], [-1.5, 1.52, -5.35], 32], k: 0.7 },
+    circle: { rel: "car", t: [[3.0, 1.72, -5.0], [-1.2, 1.42, -5.35], 48], w: [[2.7, 1.55, -4.7], [-1.5, 1.52, -5.35], 32], k: 0.7 },
     told: { rel: "car", t: [[-1.45, 1.78, 1.5], [0.02, 1.10, -4.9], 32], w: [[-1.75, 1.60, 1.3], [0.30, 1.22, -4.9], 26], k: 0.8 },
     lu: { rel: "car", t: [[0.62, 1.66, -2.95], [-0.36, 1.24, 0.1], 33], w: [[0.62, 1.60, -2.95], [-0.20, 1.26, 0.1], 25] },
     button: { rel: "car", t: [[1.0, 1.52, -2.5], [0.12, 1.14, -4.9], 33], w: [[1.0, 1.46, -2.5], [-0.12, 1.24, -4.9], 25], k: 0.7 },
@@ -26,7 +26,7 @@ export async function promise(N) {
     N.each = dt => {
         const d = P.me.z; D.v = Math.min(D.v, Math.sqrt(Math.max(0, d) * 2 * 1.9)); if (d < 0.02) D.v = 0; P.at(0, Math.max(0, d - D.v * dt)); P.S.U.uMe.value.set(0, P.me.z, PI, 0); A.updateEngine(D.v, 0, 0, 0, false, true);
         N.head += WORD.v * dt; for (let i = 1; i < P.others.length; i++) { const q = round(N.head, i * RING.gap, P.others[i]); q.x += WORD.ring[0]; q.z += WORD.ring[1]; q.lamp = 1; q.brake = 0.35 + 0.35 * Math.max(0, Math.sin(N.t * 0.7 + i * 1.9)); }
-        spin += WORD.turn * dt; N.beamAt = [Math.sin(spin) * 330, 0, -208 - Math.cos(spin) * 330, 13, 1]; N.lightAt = Math.max(5, P.me.z + 5); if (D.timer) D.timer(dt);
+        spin += WORD.turn * dt; N.beamAt = [Math.sin(spin) * 330, 17, -208 - Math.cos(spin) * 330, 13, 1]; N.lightAt = Math.max(5, P.me.z + 5); if (D.timer) D.timer(dt);
     };
     // one hand up, like a policeman. She doesn't step aside
     K.put(M, ...WORD.mirel, 0); m.pose("stop", 0); m.soaked(0.5); M.look = face(); K.cut("coat"); await K.when(() => P.me.z <= 0.05, 9); await K.wait(1.0);
