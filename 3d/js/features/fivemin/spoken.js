@@ -32,6 +32,8 @@ export const ALSO = {
     write: ["isthatit"],
     // chapter 6
     bagel: ["isthislakewood", "almostlake", "thankslady"], soup: ["longway6", "eatwhile", "thelady", "somebodygot6", "whereto", "justback", "thatsforyou"],
+    promise: ["goesround", "thenstopit", "holdittoo", "howdoiget", "sayhello6", "whatpromised", "themagain", "mgood6", "illbesix", "fiveminutes6", "okfive"],
+    turnoff: ["undersoon", "towerstood", "tillwind", "gooddriver6", "justyou", "justme", "askednotto", "iknowasked", "thestove", "somebodywent", "everybodydry", "mendelsit", "zaidyno", "itsmendel6", "lettingwetin", "yousaidfive", "iknowisaid"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
