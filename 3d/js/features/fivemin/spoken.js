@@ -18,6 +18,8 @@ export const ALSO = {
     garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree", "drovebylight"], alone: ["tree", "backlight"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
     // chapter 2
     puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard", "goright", "goleft"], second: ["goaround"], parking: ["passedagain"],
+    // chapter 4
+    earring: ["doingit"], couch: ["closewindow"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */

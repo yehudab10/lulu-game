@@ -79,7 +79,7 @@ const SHOTS = {
     chair: { t: [[-5.62, 1.34, 0.73], [-8.0, 0.98, 0.98], 40], w: [[-5.40, 1.30, 0.73], [-8.0, 1.00, 0.98], 30], who: "", slow: 0.14 },
 };
 const tall = () => N.set.camera.aspect < 1, about = () => { const s = SHOTS[N.shot]; faces(N.set.camera, ...[...s.who].map(k => N[k === "L" ? "L" : "B"])); stay(N.set.camera, N.shot === "close"); };
-function cut(shot) { N.shot = shot; const near = shot === "close"; if (N.e.isFine !== near) N.e.fine(near); N.snap = true; N.st0 = N.t; const s = SHOTS[shot]; N.S.behind(s.back === "street", s.back === "photos"); N.hall = /^(coat|lock|no|please|drawer|coin|leaves|her|seat|chair)$/.test(shot) ? 1 : 0; about(); }
+function cut(shot) { N.shot = shot; const near = shot === "close"; if (N.e.isFine !== near) N.e.fine(near); N.snap = true; N.st0 = N.t; const s = SHOTS[shot]; N.S.behind(s.back === "street", s.back === "photos"); N.L.obj.visible = shot !== "her";          /* (there the lens stands where she does) */ N.hall = /^(coat|lock|no|please|drawer|coin|leaves|her|seat|chair)$/.test(shot) ? 1 : 0; about(); }
 function view(dt) {
     const s = SHOTS[N.shot], [p, l, f] = s[tall() ? "t" : "w"], u = N.t - N.st0; _a.set(...p); _b.set(...l); if (s.aim) { N.e.g.getWorldPosition(_b); } let fov = f; const d = _b.distanceTo(_a); if (s.slow) _a.addScaledVector(_b.clone().sub(_a).normalize(), s.slow * Math.min(1.6, u / 12));
     // (nobody says anything: her hands, and slowly up to her face, and it stays there)
@@ -148,7 +148,7 @@ export const ACT = {
     ershot: s => { if (N) { cut(s); if (s === "zaidy") N.S.A.creak = 0; } },
     /** The number out of her pocket, its back up. */
     erlist: () => { if (!N) return; N.phase = "list"; at3(N.lp, -1.95, -0.20); N.lh = -1.94; N.paper.visible = true; N.L.pose("reads", 0); cue("earring.paper", () => noise(0.08, 0.02, 3000)); },
-    erlistshot: () => { if (N) cut("list"); },
+    erlistshot: () => { if (!N) return; at3(N.bp, -3.05, -1.30); cut("list"); },
     /** She sits down, with her face to the wall. */
     ersit: () => { if (!N) return; N.phase = "sit"; N.paper.visible = false; N.L.pose("stand", 0.3); at3(N.lp, -1.86, 0.06); N.lto = N.lh = -0.28; at3(N.bp, CX, CZ + 0.27); N.by = SEAT; N.bh = 0; N.bto = 0; N.blook = eyes(N.L); N.B.pose("stand", 0).feel("quiet"); cut("sits"); over(0.45).then(() => { if (!N) return; N.B.pose("wall", 0.8); cue("kitchen4.sit", () => { noise(0.12, 0.05, 240); tone(120, 0.12, "sawtooth", 0.01, 90); }); N.blook = PIC; return over(0.8, k => { N.bp.z = CZ + 0.27 * (1 - ease(k)); }); }); },
     erear: () => { if (N) { N.B.pose("earSit", 0.6); N.blook = LOW; } },
