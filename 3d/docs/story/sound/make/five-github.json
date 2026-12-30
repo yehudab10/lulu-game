@@ -4,124 +4,28 @@
 "batch": 4,
 "jobs": [
 {
-"name": "itsaid38.1kpd3y",
-"voice": "p5",
-"text": "It said thirty-eight! I saw it from my window!",
-"line": "It said thirty-eight! I saw it from my window!",
-"who": "bunim",
-"said": "It said thirty-eight! I saw it from my window!"
+"name": "thedoor.1x0jj98",
+"voice": "g6",
+"text": "That door! I fixed it this morning!",
+"line": "That door! I fixed it this morning!",
+"who": "getz",
+"said": "That door! I fixed it this morning!"
 },
 {
-"name": "ohnever.sodaru",
-"voice": "p5",
-"text": "Oh. Never mind.",
-"line": "Oh. …Never mind.",
-"who": "bunim",
-"said": "Oh. …Never mind."
+"name": "leftbench.zfp6ni",
+"voice": "y5",
+"text": "I left the bench.",
+"line": "I left the bench.",
+"who": "bubby",
+"said": "I left the bench."
 },
 {
-"name": "sitwobbles.1tfchdy",
-"voice": "p5",
-"text": "Sit, sit. That one wobbles.",
-"line": "Sit, sit. That one wobbles.",
-"who": "bunim",
-"said": "Sit, sit. That one wobbles."
-},
-{
-"name": "hatstore.1atsdbv",
-"voice": "p5",
-"text": "I had a hat store. Across the street, there. Well, now it's a bank.",
-"line": "I had a hat store. Across the street, there. Well, now it's a bank.",
-"who": "bunim",
-"said": "I had a hat store. Across the street, there. Well, now it's a bank."
-},
-{
-"name": "couldsee.154gtrv",
-"voice": "p5",
-"text": "From the register I could see the number. Now I see it from the bed.",
-"line": "From the register I could see the number. Now I see it from the bed.",
-"who": "bunim",
-"said": "From the register I could see the number. Now I see it from the bed."
-},
-{
-"name": "in1971.10kjbir",
-"voice": "p5",
-"text": "Once. In 1971. A whole minute.",
-"line": "Once. In 1971. A whole minute.",
-"who": "bunim",
-"said": "Once. In 1971. A whole minute."
-},
-{
-"name": "tiedmyshoe.fgkogf",
-"voice": "p5",
-"text": "I tied my shoe.",
-"line": "I tied my shoe.",
-"who": "bunim",
-"said": "I tied my shoe."
-},
-{
-"name": "aboutaletter.16vhglv",
-"voice": "p5",
-"text": "I came in about a letter. I still have it.",
-"line": "I came in about a letter. I still have it.",
-"who": "bunim",
-"said": "I came in about a letter. I still have it."
-},
-{
-"name": "hermother.mciwel",
-"voice": "p5",
-"text": "Her mother writes, 'Isn't she with you, by the water?' So I knew.",
-"line": "Her mother writes, 'Isn't she with you, by the water?' So I knew.",
-"who": "bunim",
-"said": "Her mother writes, \"Isn't she with you, by the water?\" So I knew."
-},
-{
-"name": "whichone.10khd6r",
-"voice": "p5",
-"text": "Nobody ever asks me which one.",
-"line": "Nobody ever asks me which one.",
-"who": "bunim",
-"said": "Nobody ever asks me which one."
-},
-{
-"name": "awalk.18jvrpb",
-"voice": "p5",
-"text": "I asked her to go for a walk. She said, 'Maybe. Ask me Thursday.'",
-"line": "I asked her to go for a walk. She said, 'Maybe. Ask me Thursday.'",
-"who": "bunim",
-"said": "I asked her to go for a walk. She said, \"Maybe. Ask me Thursday.\""
-},
-{
-"name": "fromabottle.1shb8co",
-"voice": "p5",
-"text": "From a bottle.",
-"line": "From a bottle.",
-"who": "bunim",
-"said": "From a bottle."
-},
-{
-"name": "whatday.tdedqx",
-"voice": "p5",
-"text": "What's today?",
-"line": "What's today?",
-"who": "bunim",
-"said": "What's today?"
-},
-{
-"name": "shesaidthursday.1mpf2am",
-"voice": "p5",
-"text": "She said Thursday.",
-"line": "She said Thursday.",
-"who": "bunim",
-"said": "She said Thursday."
-},
-{
-"name": "sotomorrow.gc5ib9",
-"voice": "p5",
-"text": "Tomorrow, then. I'll put on the good shoes.",
-"line": "Tomorrow, then. I'll put on the good shoes.",
-"who": "bunim",
-"said": "Tomorrow, then. I'll put on the good shoes."
+"name": "usedtothink.ar9avx",
+"voice": "m5a",
+"text": "I used to think, how does a person just leave?",
+"line": "I used to think, how does a person just leave?",
+"who": "mirel",
+"said": "I used to think, how does a person just leave?"
 }
 ],
 "castmachines": 0,
