@@ -75,7 +75,7 @@ module.exports = (name, parts) => ({
     if (want("quick")) { await fresh(); await g(`${F}.begin(1)`); await g(`(${F}.facts().mirel = "car", ${F}.play("foot"))`); await t.until(`__lulu3d.state === "smTower"`, "straight to the tower", 20000); await t.frames(30); await t.shot("3-yard"); if (await toFoot()) if (await climb(true)) await ending(); }
     if (want("idle")) {
       await fresh();
-      await g(`(${F}.begin(1), ${F}.play("ride"))`); await t.until(`${F_()}.talk.log.includes("drivenow")`, "she does nothing: Mirel says something", 90000); t.check("…and nothing else happens to her", (await beat()) === "ride");
+      await g(`(${F}.begin(1), ${F}.play("ride"))`); await t.until(`${F_()}.talk.log.includes("drivenow")`, "she does nothing: Mirel says something", 90000); t.check("…and nothing else happens to her", (await beat()) === "ride"); { const s0 = await g("ctx.car.s"); await t.until(`!${F_()}.talk.speaking() && __lulu3d.ctx.car.speed > 4`, "only then, and soon after it, the car sets off by itself", 12000); await t.until(`${F_()}.talk.log.includes("whatbox")`, "and it goes on", 20000); t.check("a stretch down the road", s0 - await g("ctx.car.s") > 5); }
       await g(`(${F}.facts().mirel = "car", ${F}.facts().up = 1, ${F}.play("outside"))`); await t.until(`${F_()}.talk.log.includes("cold")`, "at the end Mirel comes over by herself", 90000);
     }
     if (want("alone")) {

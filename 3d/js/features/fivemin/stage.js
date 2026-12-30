@@ -102,10 +102,14 @@ hook("tick", dt => {
     if (W.day && ctx.state === "playing") { W.day.tick(dt); day.later(); }
     CARD.tick(dt); if (W.run) W.run.tick(dt); thumbs.tick(true);
 });
+/** Mirel is in the car, and hasn't yet said that one can drive (and nobody has driven): the car doesn't set off by itself into the middle of it. */
+function belt() {
+    if (!W.run || !facts() || S.beat !== "ride") { W.belt = null; return false; } const b = W.belt; if (!b) return true; if (b.ok) return false; return talk.log.indexOf("drivenow", b.n) < 0 || !!talk.speaking();
+}
 hook("controls", (ctl, dt) => {
     if (!W.on) return; if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.stop) { if (ctx.car.s > AT.tree - 22 && Math.cos(ctx.car.h - hAt(ctx.car.s)) > 0) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } }      // (a tree is a tree: she can turn round)
-    if (W.road) NIGHT.controls(ctl, dt, { her: W.mode === "walk" || W.mode === "wait" ? W.ms : null, light: AT.light });
+    if (W.road) NIGHT.controls(ctl, dt, { her: W.mode === "walk" || W.mode === "wait" ? W.ms : null, light: AT.light, wait: belt() });
     if (W.road) ctl.steer = Math.max(-1, Math.min(1, ctl.steer + W.road.push * GUST.steer));
     if (!W.load) return; W.lag += (ctl.steer - W.lag) * Math.min(1, dt * 3.4); W.tail += (W.lag - W.tail) * Math.min(1, dt * 1.7); ctl.steer = Math.max(-1, Math.min(1, W.lag * 1.12 - W.tail * 0.24)); ctl.throttle *= 0.86; ctl.brake *= 0.82;      // (heavy behind: it answers late and swings on)
     W.load.rotation.z = (W.lag - W.tail) * 0.09; W.load.rotation.x = Math.max(-0.05, Math.min(0.05, (ctx.car.accelLong || 0) * 0.004));
@@ -156,7 +160,7 @@ export async function setup(f) {
 // ── questions ──
 export const COND = {
     ...day.COND, ...night.COND, ...garage.COND, ...dish.COND,
-    moved: () => ctx.car.speed > 4, dark: () => W.t > 0 && ctx.car.s < AT.start - 240,
+    moved: () => { if (!W.belt) W.belt = { n: talk.log.length }; return ctx.car.speed > 4 ? W.belt.ok = true : false; }, dark: () => W.t > 0 && ctx.car.s < AT.start - 240,
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
     near: () => { const m = W.mirel; return !!m && (W.mode === "path" || W.mode === "car" || far(ctx.car.pos, m.obj.position) < 30); },
