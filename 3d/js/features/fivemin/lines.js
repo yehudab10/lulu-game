@@ -818,7 +818,6 @@ export const SAY = {
     youreup: ["mirel", "You're up."],
     everynightup: ["bubbe", "I'm up every night. Your wheel squeaks."],
     doesntsqueak: ["mirel", "It doesn't squeak."],
-    squeaksqueak: ["bubbe", "Four o'clock, up the block, squeak, squeak. And then it stops."],
     ifsheknocks: ["bubbe", "And I stand here. I think, if she knocks, I'll open."],
     righthere: ["mirel", "Here? Right here?"],
     likeanidiot: ["bubbe", "Behind the door. In my coat, like an idiot."],
@@ -849,7 +848,6 @@ export const SAY = {
     leaveitin: ["mirel", "So leave it in."],
     theressoup: ["bubbe", "There's soup."],
     soupatfour: ["mirel", "At four in the morning?"],
-    itshot: ["bubbe", "It's on the stove. It's hot."],
     fiveminutesin: ["mirel", "Five minutes."],
     // 6.10 the last minute
     sitdoesnt: ["bunim", "Sit. This one doesn't wobble."],

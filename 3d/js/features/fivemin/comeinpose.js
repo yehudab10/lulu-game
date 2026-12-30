@@ -1,40 +1,52 @@
-// features/fivemin/comeinpose.js — 6.8 to 6.10 (comein.js): HOW THEY STAND, WHAT'S ON THEIR FACES, AND THE PICTURES. The faces and hands at the door are the artist's (atdoor.js); what's here are stand-ins: Bunim's kerb, his handkerchief, his shoe.
-const both = (hip, far) => ({ sit: true, hips: [0, hip, -0.02], spine: [0.20, 0, 0], chest: [0.14, 0, 0], neck: [0.02, 0, 0], head: [-0.22, 0, 0], fL: [0.09, 0, 0.40 * far, 0.10, 0], fR: [-0.09, 0, 0.36 * far, -0.10, 0] });
+// features/fivemin/comeinpose.js — 6.8 to 6.10 (comein.js, avenuek.js): THE PICTURES, who says what for how long, and a street that has been rained on. The faces and hands at the door are the artist's (atdoor.js), the kerb is bunim.js.
+import * as THREE from "three";
+import * as talk from "./talk.js";
+import * as voice from "./voice.js";
+import { SAY } from "./lines.js";
+import { KERB, FAR } from "./block.js";
 /** A face by its name. */
 export const feel = (f, name) => f.feel(name);
-export function poses(U) {
-    const n = U.def; if (n.poses.cmKerb) return;
-    // the kerb: low, their feet in the street
-    n.poses.cmKerb = { ...both(-0.500, 0.86), L: { h: [0.105, 0.430, 0.270], e: [1, 0, -0.5], f: [-0.5, -0.2, 0.8], p: [0, -0.95, -0.2], g: 0.3 }, R: { h: [-0.105, 0.430, 0.270], e: [-1, 0, -0.5], f: [0.5, -0.2, 0.8], p: [0, -0.95, -0.2], g: 0.3 } };
-    n.poses.cmWipe = { ...n.poses.stand, hips: [0, -0.24, -0.16], turn: [0.5, 0, 0], spine: [0.42, 0, 0], chest: [0.26, 0, 0], head: [-0.25, 0, 0], R: { h: [-0.10, 0.22, 0.40], e: [-1, 0.3, -0.4], f: [0.1, -0.5, 0.85], p: [0, -0.95, -0.2], g: 0.3 }, live(S, t) { S.R.h[0] += 0.10 * Math.sin(t * 7); } };
-    // one shining shoe before the wheel
-    n.poses.cmShoe = { ...n.poses.hathands, fL: [0.05, 0.03, 0.34, 0.05, -0.25], hips: [-0.03, -0.01, -0.02] };
+
+/** How long somebody takes to say it, until these voices are made (then a line is as long as its voice): measured on everything they've said so far. [seconds, a word, a stop] */
+const PACE = { mirel: [0.02, 0.200, 0.357], bubbe: [-0.23, 0.216, 0.377], bunim: [0.56, 0.163, 0.329], lulu: [0, 0.205, 0.344] };
+export const long = id => { const [who, s] = SAY[id], [a, w, p] = PACE[who]; return Math.max(0.5, a + w * s.split(/\s+/).length + p * (s.match(/[.?!,…—]/g) || []).length); };
+/** say(id, after): somebody says it, and then nobody says anything for `after` seconds. n.said: the lines so far · n.took: [line, when, how long, and after it] */
+export const speaker = (n, now) => async (id, after = 0.25) => {
+    const s = SAY[id][1], t0 = n.t, spoken = voice.will(id, 0, s); n.said.push(id); await (spoken ? talk.say(id, 0.05) : talk.show(id, long(id) + (s.endsWith("—") ? 0 : 0.15))); if (now() !== n) return new Promise(() => {}); n.took.push([id, +t0.toFixed(2), +(n.t - t0).toFixed(2), after]); if (after) await n.Z.wait(after);
+};
+
+/** The rain has stopped: a dark road, puddles, and in it whatever is lit, long and thin, toward the lens. → a frame: (how bright the kitchen is, how much day it is, the camera) */
+export function wetten(S) {
+    const sc = S.set.scene, map = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), r = i => { const q = Math.sin(i * 91.7 + 3.1) * 43758.5453; return q - Math.floor(q); }; x.fillStyle = "#777"; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 26; i++) for (const [ox, oy] of [[0, 0], [256, 0], [0, 256], [256, 256]]) { const a = r(i) * 256 - ox / 2, b = r(i + 60) * 256 - oy / 2, w = 14 + r(i + 9) * 34, g = x.createRadialGradient(a, b, 2, a, b, w); g.addColorStop(0, "rgba(24,24,24,.9)"); g.addColorStop(0.6, "rgba(30,30,30,.6)"); g.addColorStop(1, "rgba(40,40,40,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 50); return S.set.own(t); })();
+    sc.traverse(o => { const p = o.isMesh && o.geometry.type === "PlaneGeometry" && o.geometry.parameters; if (!p || p.height !== 200) return; const m = o.material; if (Math.abs(p.width - (FAR - KERB)) < 0.01) { m.color.set("#7d8494"); m.roughness = 0.75; m.roughnessMap = map; m.needsUpdate = true; } else if (p.width < 2) { m.color.set("#a7abb8"); m.roughness = 0.5; } });
+    const img = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 256; const x = c.getContext("2d"), d = x.createImageData(64, 256); for (let j = 0; j < 256; j++) for (let i = 0; i < 64; i++) { const u = Math.abs(i / 63 * 2 - 1), v = j / 255, rip = 0.72 + 0.28 * Math.sin(v * 60 + Math.sin(i * 0.5 + v * 23) * 1.8), k = (1 - u * u) ** 2 * Math.min(1, v * 9) * (1 - v) ** 1.3 * rip, o = (j * 64 + i) * 4; d.data[o] = d.data[o + 1] = d.data[o + 2] = 255; d.data[o + 3] = 255 * k; } x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.flipY = false; return S.set.own(t); })();
+    const streak = (x, z, w, color, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ map: img, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); S.set.own(m.geometry, m.material); m.position.set(x, 0.014, z); m.scale.x = w; m.renderOrder = 2; m.name = "smStreak"; sc.add(m); return { m, k }; };
+    const pane = streak(KERB, 56, 1.7, "#ffb765", 0.85), lamps = [47, 72].map(z => streak(FAR - 0.6, z, 0.9, "#ffc98a", 0.5));
+    return (lamp, day, cam) => { for (const q of [pane, ...lamps]) { const p = q.m.position, dx = cam.position.x - p.x, dz = cam.position.z - p.z; q.m.rotation.y = Math.atan2(dx, dz); q.m.scale.z = Math.max(0.5, Math.hypot(dx, dz) * 0.8); q.m.material.opacity = q.k * (q === pane ? lamp * (1 - day * 0.55) : 1 - day * 0.8); } };
 }
 
-/** t upright, w sideways: [from, to, how wide] · rel: goes along with the two who walk ahead · slow: comes nearer (m in 3 s) · stay: it doesn't move over for anybody's face · face: somebody's face, `by` degrees beside whoever they're talking to, d metres away [upright, sideways] */
+/** t upright, w sideways: [from, to, how wide] · slow: comes nearer (m in 3 s) · stay: it doesn't move over for anybody's face · face: somebody's face, `by` degrees beside whoever they're talking to, d metres away [upright, sideways] · see: whose faces have to be seen · key: how much light from beside the lens */
 export const SHOT = {
-    untie: { t: [[1.5, 1.15, 5.0], [-1.6, 0.62, 2.7], 50], w: [[1.2, 1.05, 4.9], [-1.5, 0.72, 2.9], 36] },
-    pair: { rel: 1, t: [[0.4, 1.45, 4.4], [-1.05, 1.02, -0.6], 50], w: [[0.6, 1.35, 3.9], [-0.95, 1.05, -0.8], 36] },
-    coat: { rel: 1, t: [[-3.0, 1.45, -0.9], [-0.7, 0.98, -0.75], 56], w: [[-2.9, 1.35, -0.9], [-0.7, 0.98, -0.75], 40] },
-    bank: { rel: 1, t: [[-3.4, 1.60, -3.4], [1.9, 1.75, 4.2], 60], w: [[-3.4, 1.55, -3.0], [2.0, 1.65, 3.6], 42] },
-    pair2: { rel: 1, t: [[-0.9, 1.40, 3.0], [-1.1, 1.18, 0], 44], w: [[-0.8, 1.35, 2.9], [-1.1, 1.12, 0], 32] },
-    street: { rel: 1, t: [[1.6, 2.7, -7.6], [-2.0, 0.9, 2.0], 52], w: [[1.6, 2.2, -6.4], [-1.9, 1.0, 2.0], 40] },
-    ninth: { t: [[1.7, 1.55, 51.7], [-1.8, 0.92, 51.75], 56], w: [[1.3, 1.45, 51.6], [-1.8, 1.0, 51.8], 40] },
+    street: { key: 2.0, t: [[1.6, 2.3, 39.4], [-1.9, 0.9, 49.0], 48], w: [[1.7, 1.9, 40.4], [-1.9, 0.95, 48.6], 40] },
+    ninth: { key: 2.0, t: [[1.7, 1.55, 51.7], [-1.8, 0.92, 51.75], 56], w: [[1.3, 1.45, 51.6], [-1.8, 1.0, 51.8], 40] },
     goes: { t: [[1.9, 1.9, 47.6], [-4.4, 1.10, 52.2], 60], w: [[1.6, 1.8, 47.4], [-4.6, 1.15, 52.0], 44] },
-    hand: { t: [[-11.55, 1.52, 51.85], [-9.62, 1.24, 52.95], 46], w: [[-11.70, 1.45, 51.85], [-9.75, 1.28, 52.95], 36], slow: 0.04 },
-    two: { t: [[-10.95, 1.55, 51.15], [-9.42, 1.36, 53.30], 38], w: [[-11.15, 1.50, 51.05], [-9.45, 1.34, 53.25], 32], slow: 0.03 },
+    hand: { key: 2.6, t: [[-10.95, 1.50, 52.50], [-9.62, 1.46, 52.98], 40], w: [[-11.10, 1.46, 52.45], [-9.70, 1.46, 52.95], 32], slow: 0.05 },
+    opens: { key: 2.6, t: [[-10.75, 1.62, 51.55], [-9.46, 1.38, 53.35], 42], w: [[-10.95, 1.56, 51.35], [-9.46, 1.36, 53.30], 34], slow: 0.03 },
+    two: { key: 2.6, see: "MB", t: [[-10.95, 1.55, 51.15], [-9.42, 1.36, 53.30], 38], w: [[-11.15, 1.50, 51.05], [-9.45, 1.34, 53.25], 32], slow: 0.03 },
     M: { face: "M", by: 21, d: [1.20, 1.20], fov: [42, 34], low: 0.05, slow: 0.02 }, Mnear: { face: "M", by: 18, d: [1.12, 1.12], fov: [36, 29], low: 0, slow: 0.02 },
     B: { face: "B", by: 21, d: [1.20, 1.20], fov: [42, 34], low: 0.05, slow: 0.02 }, Bnear: { face: "B", by: 18, d: [1.12, 1.12], fov: [36, 29], low: 0, slow: 0.02 },
-    feet: { stay: 1, t: [[-11.0, 0.70, 51.95], [-9.58, 0.24, 53.02], 50], w: [[-10.9, 0.66, 52.3], [-9.45, 0.48, 53.20], 32] },
+    feet: { key: 2.6, t: [[-11.0, 1.25, 50.7], [-9.52, 0.98, 53.10], 40], w: [[-10.9, 0.66, 52.3], [-9.45, 0.48, 53.20], 32] },
+    past: { key: 2.2, see: "M", t: [[-10.25, 1.58, 54.65], [-9.58, 1.44, 53.0], 40], w: [[-10.25, 1.55, 54.65], [-9.60, 1.46, 53.0], 32], slow: 0.03 },
     far: { t: [[1.9, 2.55, 49.5], [-4.6, 0.95, 51.95], 50], w: [[1.9, 2.35, 49.5], [-4.9, 1.05, 51.95], 34], slow: 0.03 },
-    coin: { stay: 1, t: [[-10.05, 1.55, 53.45], [-9.50, 1.20, 53.02], 40], w: [[-10.05, 1.55, 53.45], [-9.50, 1.24, 53.02], 30] },
-    palm: { stay: 1, t: [[-9.62, 1.74, 52.80], [-9.42, 1.16, 53.28], 40], w: [[-9.62, 1.74, 52.80], [-9.42, 1.16, 53.28], 34] },
-    ear: { stay: 1, t: [[-10.30, 1.72, 52.98], [-9.58, 1.46, 53.20], 60], w: [[-10.24, 1.70, 53.04], [-9.60, 1.52, 53.32], 40], slow: 0.02 },
-    goesin: { t: [[-10.9, 1.62, 50.2], [-9.5, 1.20, 53.6], 44], w: [[-11.1, 1.55, 50.1], [-9.3, 1.25, 53.6], 34] },
-    light: { t: [[2.0, 1.9, 48.2], [-3.2, 1.15, 54.2], 50], w: [[2.0, 1.7, 48.2], [-3.4, 1.25, 53.6], 36] },
-    kerb: { t: [[2.9, 1.35, 55.8], [-3.3, 0.98, 55.80], 62], w: [[1.7, 1.12, 55.6], [-3.4, 0.98, 55.85], 42] },
-    sit: { t: [[2.6, 1.15, 55.8], [-3.3, 1.02, 55.80], 60], w: [[1.3, 0.98, 55.8], [-3.4, 0.98, 55.85], 40], slow: 0.02 },
-    okay: { t: [[-0.9, 1.42, 56.2], [-2.55, 1.36, 54.95], 38], w: [[-0.9, 1.44, 56.3], [-2.55, 1.46, 54.95], 32] },
+    coin: { key: 2.6, stay: 1, t: [[-10.02, 1.48, 53.38], [-9.58, 1.17, 52.96], 34], w: [[-10.02, 1.48, 53.38], [-9.58, 1.18, 52.96], 24] },
+    palm: { key: 2.6, stay: 1, t: [[-9.62, 1.70, 52.86], [-9.42, 1.13, 53.27], 25], w: [[-9.62, 1.70, 52.86], [-9.42, 1.13, 53.27], 18] },
+    ear: { key: 2.6, see: "MB", t: [[-10.85, 1.66, 52.70], [-9.56, 1.42, 53.06], 40], w: [[-10.70, 1.62, 52.70], [-9.56, 1.50, 53.06], 30], slow: 0.02 },
+    goesin: { key: 2.6, t: [[-10.9, 1.62, 50.2], [-9.5, 1.20, 53.6], 44], w: [[-11.1, 1.55, 50.1], [-9.3, 1.25, 53.6], 34] },
+    light: { t: [[2.2, 1.7, 52.6], [-3.6, 1.20, 55.0], 58], w: [[2.2, 1.6, 52.4], [-3.6, 1.35, 54.6], 42] },
+    kerb: { key: 1.6, t: [[2.9, 1.35, 55.8], [-3.3, 0.98, 55.80], 62], w: [[1.7, 1.12, 55.6], [-3.4, 0.98, 55.85], 42] },
+    sit: { key: 1.6, t: [[2.6, 1.15, 55.8], [-3.3, 1.02, 55.80], 60], w: [[1.3, 0.98, 55.8], [-3.4, 0.98, 55.85], 40], slow: 0.02 },
+    arm: { key: 1.6, t: [[1.7, 1.30, 55.9], [-3.6, 1.22, 55.85], 54], w: [[1.0, 1.12, 55.8], [-3.6, 1.16, 55.85], 38] },
+    okay: { key: 2.0, t: [[-0.9, 1.42, 56.2], [-2.55, 1.36, 54.95], 38], w: [[-0.9, 1.44, 56.3], [-2.55, 1.46, 54.95], 32] },
     in: { t: [[2.4, 1.75, 57.2], [-4.6, 1.15, 53.0], 60], w: [[1.6, 1.60, 57.4], [-5.0, 1.15, 53.2], 46] },
     alone: { t: [[2.5, 1.35, 55.4], [-3.2, 1.05, 56.4], 54], w: [[1.6, 1.15, 55.3], [-3.3, 1.02, 56.3], 44] },
     window: { t: [[-0.6, 1.62, 55.9], [-5.2, 1.52, 56.15], 34], w: [[-0.9, 1.60, 55.9], [-5.2, 1.52, 56.15], 27] },
