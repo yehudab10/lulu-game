@@ -1,0 +1,2 @@
+const c = (n, cam, low, o = {}) => ({ light: "day", cam, who: [{ who1: "zaidy", pose: "wade", mood: "no", look: [0, 1.3, 9], js: `m.face_.blinkT = 99; m.wetTo(${low});`, steps: [[100 + n, { walk: .5 }]], ...o }] });
+export default { w: 560, h: 560, cols: 4, cells: [0, 7, 14, 21, 42].map(n => c(n, [.9, .85, 1.35, 0, .66, .05, 26], .14)).concat([c(0, [1.2, .5, 1.9, 0, .34, 0, 26], .14), c(0, [1.2, .5, 1.9, 0, .34, 0, 26], .32), c(0, [1.2, .5, 1.9, 0, .34, 0, 26], 0)]) };

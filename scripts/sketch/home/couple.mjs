@@ -1,0 +1,15 @@
+// the couple on the green velvet couch
+const js = `
+const C = await import("/3d/js/features/fivemin/velvet.js"), P = await import("/3d/js/features/fivemin/couple.js"); await C.readyCouch(); await P.readyCouple(); const V = THREE.Vector3, S = new THREE.Scene(); S.background = new THREE.Color(q.sky || "#cfe3ec"); S.add(new THREE.HemisphereLight("#f4f7ff", "#a8947a", 1.6)); const sun = new THREE.DirectionalLight("#ffe9c4", 2.7); sun.position.set(...(q.sunp || [-4, 5, 6])); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, far: 20 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .014; S.add(sun);
+if (!q.high) { const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: q.floor_ || "#a9a6a2", roughness: .95 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; S.add(g); }
+const c = C.couch(); S.add(c.obj); c.obj.position.y = q.high || 0; if (q.tilt) c.obj.rotation.set(0, q.tilt[1], q.tilt[0]); if (q.high) c.slings(true);
+let p; if (q.act) { p = P.couple().on(c); for (const [a, secs, x] of q.act) { p[Array.isArray(a) ? "go" : "do"](...(Array.isArray(a) ? a : [a])); for (let i = 0; i < secs * 60; i++) { for (const k of [p.her, p.him]) { k.face_.blinkT = 99; k.jump = 9; k.dart = [0, 0]; } p.update(1 / 60, { talk: x === "talk" }); S.updateMatrixWorld(true); } } }
+if (q.lulu) { await window.PP.ready("lulu"); const l = window.PP.lulu({ hair: q.lulu }); C.lounge(l, c, 1); l.feel("smile"); if (l.doll) for (let i = 0; i < 400 && !(l.clothMesh.visible && l.doll.look && l.outfit === l.look_.outfit); i++) await new Promise(r => setTimeout(r, 25)); for (let i = 0; i < 40; i++) { l.face_.blinkT = 99; l.update(1 / 30, {}); } }
+if (q.do) new Function("p", "c", "THREE", "S", q.do)(p, c, THREE, S); S.updateMatrixWorld(true); q.scene = S;
+`;
+const W = [0, 1.35, 6.4, 0, .62, 0, 30], N = [.35, 1.25, 3.4, 0, .82, .1, 30];
+const L = [{ cam: W }, { cam: [-2.6, 1.9, 4.2, -.1, .50, 0, 34] }, { cam: [.5, .95, 1.7, .25, .62, -.2, 36] }, { cam: [2.2, 1.6, -4.6, 0, .55, 0, 34] },
+  { act: [["bounce", 1.0]], cam: N }, { act: [["bounce", 3.05]], cam: N }, { act: [["bounce", 3.36]], cam: N }, { act: [["sit", 1.5]], cam: N },
+  { act: [["ride", 2.0]], high: 20, tilt: [.05, .25], cam: [.5, 20.2, 6.4, 0, 21.05, 0, 34] }, { act: [["breeze", 1.4, "talk"]], high: 20, cam: [.4, 21.0, 3.0, 0, 20.85, .1, 32] }, { act: [["take", 2.6]], cam: [0, 1.6, 7.6, 0, .75, 0, 34] }, { act: [["take", 4.2]], cam: [0, 1.6, 7.6, 0, .75, 0, 34] },
+  { act: [["take", 5.6]], cam: [0, 1.6, 7.6, 0, .75, 0, 34] }, { act: [["off", 2.4]], cam: [.4, 1.35, 4.8, 0, .85, .8, 30], floor_: "#b98a5a", sky: "#f0e2c4" }, { act: [["off", 1], ["thanks", 1.45]], cam: [.4, 1.35, 4.8, 0, .85, .8, 30], floor_: "#b98a5a", sky: "#f0e2c4" }, { lulu: "sheitel", cam: [0, 1.5, 5.6, 0, .55, 0, 32], floor_: "#b98a5a", sky: "#f0e2c4" } ];
+export default { w: 480, h: 400, cols: 4, cells: L.map(x => ({ ...x, who: [{ who1: "peg", js }] })) };

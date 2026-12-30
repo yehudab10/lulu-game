@@ -1,0 +1,16 @@
+// 6.9: the door from the street, no light in the house, a street lamp behind Mirel. +z = the street
+const set = `if (!window.DR || window.DR.q !== q) { window.DR = { q }; const S = new THREE.Scene(); S.background = new THREE.Color("#0b101c"); S.add(new THREE.HemisphereLight("#6d80b8", "#2a2430", .95)); const M = (c, r = .9) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), bx = (w, h, d, c, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; S.add(b); return b; };
+const mo = new THREE.DirectionalLight("#9db4f2", 1.0); mo.position.set(-3.2, 4.2, 4.6); mo.castShadow = true; mo.shadow.mapSize.set(2048, 2048); Object.assign(mo.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: .5, far: 20 }); mo.shadow.bias = -.0005; mo.shadow.normalBias = .015; S.add(mo);
+const lamp = new THREE.PointLight("#ffbe7a", 26, 12, 1.6); lamp.position.set(1.5, 2.6, 3.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.003; lamp.shadow.normalBias = .02; S.add(lamp);
+const fill = new THREE.PointLight("#a9b8ea", 2.6, 4, 1.4); fill.position.set(.1, 1.95, -.75); S.add(fill);
+const W = "#8a5548", F = "#3f5b52"; bx(3, 3.6, .2, W, -2.05, 1.8, -.1); bx(3, 3.6, .2, W, 2.05, 1.8, -.1); bx(1.1, 1.5, .2, W, 0, 2.85, -.1); for (const s of [-1, 1]) bx(.08, 1.78, .26, F, s * .59, .36 + .87, -.1); bx(1.26, .08, .26, F, 0, 2.14, -.1); bx(1.2, .36, 3, "#6b5140", 0, .18, -1.5); bx(1.3, .18, .9, "#8d8a86", 0, .09, .55); bx(8, .02, 8, "#4a4c55", 0, -.01, 4);
+bx(1.2, 1.8, .05, "#2a2630", 0, 1.2, -2.6); bx(.05, 1.8, 2.5, "#3a3038", -.62, 1.2, -1.4); bx(.05, 1.8, 2.5, "#3a3038", .62, 1.2, -1.4); const leaf = bx(.05, 1.70, 1.02, "#46655b", -.55, 1.22, -.74); q.scene = S; } m.face_.blinkT = 99; q.scene.add(m.obj);`;
+const N = [[80, {}]];
+export const cell = o => ({ cam: o.cam, who: [{ who1: "bubbe", y: .36, z: -.20, yaw: o.yb ?? 0, mood: o.b, pose: o.pb, look: o.lb || [0, 1.43, 1.0], steps: N, js: "m.outside(true); m.wear({ earring: false });" + set }, { who1: "mirel", y: .18, z: .82, yaw: Math.PI + (o.ym ?? 0), mood: o.m, pose: o.pm, look: o.lm || [0, 1.50, -.2], steps: N, js: set }] });
+// over Mirel's shoulder at Bubbe; over Bubbe's shoulder at Mirel; the two of them from the side
+export const onB = (b, o = {}) => cell({ b, m: "calm", cam: [-.62, 1.50, 1.30, .0, 1.440, -.15, o.f || 18], ...o }), onM = (m, o = {}) => cell({ m, b: "calm", cam: [.50, 1.50, -.72, 0, 1.445, .80, o.f || 19], ...o }), two = (b, m, o = {}) => cell({ b, m, cam: [2.3, 1.45, 1.6, 0, 1.28, .12, 30], ...o });
+const B = ["iamup", "idiot", "leftoff", "knees", "keys", "no", "yes", "iknow", "cold", "soup"], M = ["up", "spot", "old", "sosay", "asks", "rolls", "wellgood", "forgive", "without", "five"];
+const down = [0, .9, .1];
+export default process.env.F === "tall" ? { w: 390, h: 700, cols: 6, cells: [onB("iamup", { f: 24 }), onB("no", { f: 24 }), onB("soup", { f: 24 }), onM("up", { f: 24 }), onM("wellgood", { f: 24 }), onM("five", { f: 24 })] }
+  : process.env.F === "M" ? { w: 560, h: 420, cols: 5, cells: M.map(q => onM(q, q === "spot" ? { lm: [0, .95, -.1] } : q === "wellgood" ? { lm: [.35, 1.45, -2] } : {})) }
+  : { w: 560, h: 420, cols: 5, cells: B.map(q => onB(q, q === "keys" ? { lb: [.15, 1.22, .5] } : {})) };

@@ -1,0 +1,10 @@
+const set = "const g = new THREE.Mesh(new THREE.BoxGeometry(4, .115, 2), new THREE.MeshStandardMaterial({ color: '#a9a49c', roughness: 1 })); g.position.set(0, .0575, -1.05); g.receiveShadow = g.castShadow = true; if (!window.KB) { window.KB = 1; } m.face_.blinkT = 99; m.K = g;";
+const add = "queueMicrotask(() => 0); const o = m.obj, h = o.onAfterRender; ";
+const kerbAt = "const k = new THREE.Group(); k.add(g); m.update2 = m.update; let on = false; m.update = (d, q) => { if (!on && m.obj.parent) { m.obj.parent.add(k); on = true; } m.update2(d, q); };";
+const B = (cam, o) => ({ light: o.light || "night", cam, floor: 4, who: [{ who1: "bunim", opts: { suit: true }, x: o.x || 0, z: o.z || 0, yaw: o.yaw || 0, pose: o.pose, mood: o.mood || "kind", look: o.look || [.6, 1.0, 3], steps: o.steps || [[90, {}]], js: set + kerbAt + "m.hat(null);" + (o.js || "") }, ...(o.also || [])] });
+const L = { who1: "lulu", x: .52, pose: "kerb", mood: "tender", look: [-.3, .9, 3], steps: [[90, {}]], js: "m.face_.blinkT = 99; if (PP.coatReady) await PP.coatReady(); m.wear({ coat: true }); for (let i = 0; i < 200 && !m.clothMesh.visible; i++) { m.update(1 / 60, {}); await new Promise(r => setTimeout(r, 25)); }" };
+const F = [1.6, .95, 3.0, .22, .50, 0, 30], S = [-2.7, .85, .9, 0, .55, 0, 30];
+export default { w: 330, h: 330, cols: 4, cells: [
+ B([-1.9, 1.0, .5, 0, .55, 0, 36], { pose: "wipes", yaw: Math.PI, z: .37, js: "m.hanky(true);", look: [0, .1, -.1], steps: [[70, {}]] }), B([-1.2, .9, -1.6, 0, .45, .15, 34], { pose: "wipes", yaw: Math.PI, z: .37, js: "m.hanky(true);", look: [0, .1, -.1], steps: [[82, {}]] }),
+ B(S, { z: .30, js: "m.low(2.2);", steps: [[66, {}]] }), B(S, { z: .30, js: "m.low(2.2);", steps: [[240, {}]] }),
+ B(F, { pose: "kerb", also: [L] }), B([.3, .8, 2.3, .26, .55, 0, 34], { pose: "kerb", also: [L], mood: "sorry", light: "day" }), B([-1.6, .7, 1.6, 0, .4, .1, 32], { pose: "shoe", z: .5, js: "m.hat('hands');", look: [0, .2, 1.2] }), B([-.9, 1.0, 2.6, 0, .72, .4, 34], { pose: "shoe", z: .5, js: "m.hat('hands');", look: [.6, 1.2, 3] })] };

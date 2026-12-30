@@ -1,0 +1,9 @@
+const rope = "const T = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 3, 8), new THREE.MeshStandardMaterial({ color: '#b59a6a', roughness: 1 })); T.rotation.x = Math.PI / 2; T.position.set(WD.ROPES.mirel.x, WD.ROPES.mirel.y, 0); m.obj.add(T);";
+const lamp = (s, more = "") => `m.face_.blinkT = 99; const l = window.LL = PP.carLamp({ signal: ${s} }); m.lamp(l); const p = new THREE.PointLight('#ffb866', 1.6, 5, 1.5); p.position.y = .03; l.at.add(p);` + more;
+const M = (o) => ({ light: o.day ? "day" : "night", cam: o.cam, who: [{ who1: "mirel", pose: o.pose, mood: o.mood || "calm", look: o.look || [0, 1.2, 4], steps: o.steps || [[80, {}]], js: lamp(!!o.sig, o.js) }] });
+const box = "const c = new THREE.Mesh(new THREE.BoxGeometry(1.6, .7, 1.2), new THREE.MeshStandardMaterial({ color: '#e58fb0', roughness: .5 })); c.position.set(0, .45, 1.07); m.obj.add(c); m.hangs(LL, new THREE.Vector3(-.10, .84, .45));";
+const wind = "const c = new THREE.Mesh(new THREE.BoxGeometry(1.4, .86, 1.2), new THREE.MeshStandardMaterial({ color: '#e58fb0', roughness: .5 })); c.position.set(.2, .43, .98); m.obj.add(c); m.lamp(null);";
+const A = [-1.3, 1.1, 2.6, 0, .72, 0, 34], S = [2.4, 1.0, .9, 0, .75, .15, 32], R = [-2.2, 1.05, 1.2, 0, .75, .2, 34];
+export default { w: 300, h: 390, cols: 5, cells: [
+ M({ cam: A, pose: "lamplow" }), M({ cam: A, pose: "lamplow", sig: 1 }), M({ cam: [1.2, 1.1, 2.6, 0, .72, 0, 34], pose: "hold", js: rope }), M({ cam: S, pose: "wade", js: rope, steps: [[95, { walk: .5 }]] }), M({ cam: [-.75, .62, .75, -.2, .45, .1, 30], pose: "lamplow" }),
+ M({ cam: R, js: box, steps: [[52, {}]], look: [-.1, .85, .45] }), M({ cam: R, js: box, steps: [[84, {}]], look: [-.1, .85, .45] }), M({ cam: R, js: box, steps: [[185, {}]], look: [0, 1.3, 3] }), M({ cam: S, pose: "leanin", js: wind, look: [.1, 1.0, 1.4] }), M({ cam: [.4, 1.3, 2.4, 0, 1.0, .2, 30], pose: "leanin", js: wind, look: [.2, 1.1, 1.8], mood: "worthwait" })] };
