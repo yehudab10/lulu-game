@@ -251,9 +251,6 @@ All three are equally loud as files, so the scene decides: about .35, .7 and 1.2
 | `pip` 1…5 | over the eight on the road, .11 to .17 s, far off |
 | `engines` | loop: eight engines ticking over, and rain on the hoods |
 | `engines-far` | loop: the same from up there |
-| `lens-stops` · `lens-short` | the light runs out: it stands at 2.6 s · at .5 s |
-| `tray-slides` · `tray-lands` | the board over the sill of the door (at .37 it hits) · into somebody's hands |
-| `cart-wet` 1…3 | one squeak, in water up to the ankles; instead of `cart-squeak` |
 | `lens-turns` | loop: the big light over there. Every frame `X.lens(M, v, { vol, off })`: v 1 as fast as ever … 0 it stands, off: how far it points past her (rad). It goes by, and by again, slower, deeper, and then it doesn't any more. No sound for the stop itself; the rain, the wipers and the engines step back with it (× .4) until all of them answer |
 | `tray-slides` · `tray-lands` | the board over the sill of the door (at .37 it hits) · into somebody's hands |
 | `cart-wet` 1…3 | the squeak of chapter 5, the same wheel, only duller, and a little water; instead of `cart-squeak` |
@@ -412,3 +409,22 @@ Long, short, short, six times, and a long one. It begins and ends on A flat, the
 ## Making them again
 
 `CC0=<folder with the recordings of CREDITS.md> python five.py <out> [name …]`, then the .mp3 to `3d/assets/fivemin/sound/`. Chapter 4 is `four.py`, which also wants `DRY=<folder with the voices as they were spoken>`; it prints when the door and the shutter come in the last window (`sound.js › LAST`). A minute of the whole chapter as one file: `node listen.js out.mp3`.
+
+## WIP: the rest of 6.3, and 6.7 (nobody has heard or tried these in a scene)
+
+**6.3, rendered and in sound.js, not in the scenes yet and not measured there.** `X.load("bagelsound")`, `X.load("rampsound")`. Credits rows are still missing (CREDITS.md, chapter 6): 438057, 481702, 596513, 612964, 637206, 611672, 663921, 194456, 342932, 396488, 521766, 744443.
+
+| where (bagel.js, landfall.js) | sound |
+|---|---|
+| the line stops | `brakes` (5 takes: 4 is the truck, 5 the small one); `X.brakesback(M)` plays the whole hundred at once, the last one late. Theirs calls one per car (`brakes(N, i)`): either is fine, not both |
+| the bagel comes | loop `bagel-drifts` |
+| Tuvia | `chain-up`, `chain-hook` (2), `chain-tight` (the jerk is at 1.04 s; with `jerks(N)`) |
+| crumbs | `crumb` (3) |
+| out of the water | `tires-out` once, instead of `splash`; it hands over to `tires-dry` |
+| the movie | silence, only the rain on the car (decided) |
+| the accordion at 0.60 s a beat | still to check: are the single `reed-` notes enough |
+
+**6.7 (thirtynine.js, whohas.js on ci/five-six): nothing rendered.** Wanted: the shoe being emptied (`WHO.pour` 7.5 s, a second gulp after 3 s, then drops); the string going tight, thin and high, past the lens (before the cut at `WAY.far` 1.5 s); a fall far inside the building; the DING of chapter 4 (`four.py › bigding`) with more air; the tower clock's jerk (iron), and then a slow loop of it going, which may run on softly to the end; the bus rolling with its door open, the door 2.0 s later. Before the DING a second of real quiet: `lobby-air` and `rain-ground` down from the fall until the bell.
+Sources looked up (Freesound, all CC0 by their page), not listened to or cut yet: tower clock 787509, 473818, 634290, 315753 · water poured on the ground 452656, 464577, 770039 · falls 213068, 875198, 128619 · bus 451690, 768513 · string 851872.
+
+**Tools** (`tools/`, as they were used; they have paths of the old machine in them): `fs.py` search and fetch CC0 recordings · `make5.sh`, `make6.sh` render · `stems2.js` records a scene with voices and the rest apart · `ev6.py`, `clear.py`, `tl.py` measure it · `trace.js` who makes a sound · `peaks.py`. The raw recordings aren't in the repo; `fs.py get <id>` fetches them again by the numbers in the .py files and CREDITS.md.
