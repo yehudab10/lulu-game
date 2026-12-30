@@ -25,12 +25,12 @@ let P, OUT, HTML, BUILD; const page = p => { P = p; OUT = path.join(ROOT, p.dir)
 // (MIN was 90e3 until 2026-12-27: with 2,114 files that made 167 chunks at the start, now 138. Raising it renames every chunk: everybody downloads the game once more, so not often)
 const KEEP = 4, KEEP_H = 24, MIN = 140e3, MAX = 420e3, ONE_IN = 9;
 const TOOLS = { esbuild: "0.25.12", rollup: "4.53.3" };
-// (Story Mode is a page of its own, never in the pack: the iPhone app plays the pack. A story file in here stops the build)
+// (Story Mode, season 2 in features/athome with it, is a page of its own, never in the game's pack: the iPhone app plays the pack. A story file in here stops the build)
 const STORY = f => /(^|\/)features\/(story\/|athome\/|fivemin\/(?!(door|switch)\.js$))/.test(f.split(path.sep).join("/"));
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const walk = (d, out = []) => { for (const f of fs.readdirSync(d).sort()) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (f.endsWith(".js")) out.push(p); } return out; };
 /** What the pack was made from: every source file, this script, the tools. */
-const sourceKey = () => { const h = crypto.createHash("sha256"); for (const f of walk(JS)) if (P.story ? !/features\/(story|athome)\//.test(f.split(path.sep).join("/")) : !STORY(f)) h.update(path.relative(JS, f) + "\0").update(fs.readFileSync(f)); h.update(fs.readFileSync(__filename)); return h.digest("hex").slice(0, 16); };
+const sourceKey = () => { const h = crypto.createHash("sha256"); for (const f of walk(JS)) if (P.story ? !/features\/story\//.test(f.split(path.sep).join("/")) : !STORY(f)) h.update(path.relative(JS, f) + "\0").update(fs.readFileSync(f)); h.update(fs.readFileSync(__filename)); return h.digest("hex").slice(0, 16); };
 const readBuild = () => { try { return JSON.parse(fs.readFileSync(BUILD, "utf8")); } catch (e) { return null; } };
 /** The builds players have had, newest first: [{ at, files }] — main's list, not this branch's own tries (those were never live). */
 function liveBuilds() {

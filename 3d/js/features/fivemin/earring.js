@@ -74,7 +74,7 @@ const SHOTS = {
     no: { t: [[-5.62, 1.40, 0.10], [-5.48, 1.02, -2.10], 38], w: [[-5.62, 1.36, 0.10], [-5.42, 1.05, -2.10], 30], who: "BL", fill: [-5.0, 1.6, -1.3, 0.9], slow: 0.12 },
     please: { t: [[-4.94, 1.30, -2.50], [-5.22, 1.16, -1.15], 52], w: [[-4.94, 1.30, -2.50], [-5.26, 1.15, -1.15], 38], who: "LB", fill: [-4.9, 1.6, -1.9, 1.0], slow: 0.08 },
     drawer: { t: [[-5.16, 1.72, 0.14], [-4.92, 0.72, -1.00], 52], w: [[-5.16, 1.72, 0.14], [-4.92, 0.78, -0.98], 40], who: "", fill: [-5.0, 1.45, -0.7, 1.2], slow: 0.06 },
-    coin: { t: [[-4.98, 1.46, 1.58], [-5.14, 0.62, -0.62], 56], w: [[-4.98, 1.40, 1.58], [-5.12, 0.78, -0.62], 44], who: "", fill: [-5.1, 1.5, 0.1, 1.0] },
+    coin: { t: [[-4.98, 1.46, 1.58], [-5.14, 0.62, -0.62], 56], w: [[-4.98, 1.40, 1.58], [-5.12, 0.56, -0.62], 50], who: "", fill: [-5.1, 1.5, 0.1, 1.0] },
     leaves: { t: [[-5.72, 1.36, -0.30], [-5.16, 1.26, -1.92], 40], w: [[-5.72, 1.36, -0.30], [-5.22, 1.26, -1.92], 32], who: "L", fill: [-5.5, 1.6, -1.1, 1.0], slow: 0.08 },
     her: { t: [[-5.62, 1.20, -2.40], [-5.14, 1.00, -0.98], 36], w: [[-5.62, 1.20, -2.40], [-5.10, 1.01, -0.98], 28], who: "B", fill: [-5.6, 1.5, -1.7, 0.9], slow: 0.12 },
     seat: { t: [[-4.50, 1.06, 0.18], [-6.02, 0.80, -0.56], 48], w: [[-4.46, 1.06, 0.18], [-6.02, 0.90, -0.52], 38], who: "B", fill: [-4.9, 1.5, -0.2, 1.0], slow: 0.10 },
@@ -111,7 +111,7 @@ function tick(dt, Pr) {
     if (N.bway && N.bway.length) { bw = goes(N.bp, "bh", N.bway[0][0], N.bway[0][1], N.bv || 0.75, dt); if (!bw) { N.bway.shift(); if (!N.bway.length && N.bthen) { const f = N.bthen; N.bthen = null; f(); } } } else if (N.bto != null) turn("bh", N.bto, dt, 4);
     if (N.lway && N.lway.length) { lw = goes(N.lp, "lh", N.lway[0][0], N.lway[0][1], 0.9, dt); if (!lw) N.lway.shift(); } else if (N.lto != null) turn("lh", N.lto, dt, 5);
     if (N.win) nudging(dt, use, st);
-    if (N.deed) { const d = N.deed; d.t += dt; if (d.t > 0.3) N.near = d.at; if (use && d.t > 0.3 || d.t > d.secs || st && N.st && d.t > 0.3) { N.deed = null; N.near = null; rumble(0.2, 0.1, 80); Promise.resolve(d.f && d.f()).then(d.res); } }
+    if (N.deed) { const d = N.deed; d.t += dt; if (d.t > 0.3) N.near = typeof d.at === "function" ? d.at() : d.at; if (use && d.t > 0.3 || d.t > d.secs || st && N.st && d.t > 0.3) { N.deed = null; N.near = null; rumble(0.2, 0.1, 80); Promise.resolve(d.f && d.f()).then(d.res); } }
     // Lulu
     const sat = N.ls > 0; L.obj.position.set(N.lp.x, N.ly || 0, N.lp.z); L.obj.rotation.set(0, N.lh, 0); L.update(dt, { walk: lw, sit: sat || undefined, talk: who === "lulu", mood: N.lm || "late" }); L.look(N.llook === undefined ? eyes(Bu) : N.llook);
     // Bubbe
@@ -172,7 +172,7 @@ export const ACT = {
     /** Click. It lies in her hand. */
     erend: async () => { if (!N) return; const { L, e } = N; e.hold(false); e.give("palm"); L.pose("palmLap", 0); L.close = 0; cut("palm"); N.lm = "hears"; cue("earring.hand", () => tone(2100, 0.06, "sine", 0.02)); N.palm = true; over(6, k => { if (N.palm) L.close = 0.5 * ease(k); }); N.B.hush = false; N.B.pose("earSit", 0.8).feel("plain"); N.blook = PIC; await over(1.0); if (N) cue("kitchen4.quiet", null, false); },
     /** Lulu holds it out. */
-    ergive: async () => { if (!N) return; N.palm = false; const { L } = N, c = L.close || 0; await deed(N.e.g.getWorldPosition(new V()), () => { }); if (!N) return; L.pose("offerLap", 0.6); await over(0.6, k => { L.close = c * (1 - k); }); if (N) { N.B.pose("wall", 0.6); N.B.hush = true; N.blook = undefined; } },
+    ergive: async () => { if (!N) return; N.palm = false; const { L } = N, c = L.close || 0; const g = new V(); await deed(() => N.e.g.getWorldPosition(g), () => { }); /* (her palm still comes up, and the lens with it: the hand stays on it) */ if (!N) return; L.pose("offerLap", 0.6); await over(0.6, k => { L.close = c * (1 - k); }); if (N) { N.B.pose("wall", 0.6); N.B.hush = true; N.blook = undefined; } },
     /** Her coat. */
     ercoat: async () => {
         if (!N) return; const { B: Bu, L, e } = N; N.phase = "hall"; N.ls = 0; N.ly = N.by = 0; N.S.guest.visible = false; Bu.hush = false; at3(N.bp, -5.42, -1.18); N.bh = N.bto = PI; Bu.obj.position.copy(N.bp); Bu.obj.rotation.y = PI; Bu.pose("stand", 0).feel("shut"); N.blook = null; e.give("held"); e.g.visible = false; N.S.A.coat = false;
