@@ -1,0 +1,2 @@
+// Story Mode, chapter 5, the second half in one go, from the picture from above to the white one: nobody touches anything, upright. What's checked: five/aloft.js.
+module.exports = { name: "fivehalf", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, viewport: { width: 390, height: 844 }, run: t => require("./five/aloft.js")(t, "idle", "all") };
