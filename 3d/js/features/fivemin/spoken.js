@@ -17,6 +17,9 @@ export const ALSO = {
     garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree", "drovebylight"], alone: ["tree", "backlight"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
     // chapter 2
     puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard", "goright", "goleft"], second: ["goaround"], parking: ["passedagain"],
+    // chapter 3 (the bench, the drive, the wedding: tests3d/five/third.js › ASIDE is the same list, read off a game)
+    spot: ["spotspot", "youleaving", "leftonce", "achair", "brotherinlaw", "whencoming", "sunday", "hascar", "mydriveway", "justlooking"], gold: ["withcar"], sheets: ["notsheets", "withcar"], chase: ["takingit", "honkathim", "withcar"],
+    minutes: ["holdingcake", "slowslow", "staystay", "comeonbus"], ring: ["whoseside", "thedriver", "nobodydances", "imwatching", "badknee", "allrightone", "leftbench", "moreofthis", "everybodyout"], hundred: ["makealeft"], still: ["taketake"], coat: ["tookherhome"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
