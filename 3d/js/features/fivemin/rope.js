@@ -29,6 +29,7 @@ import { RING } from "./waterpath.js";
 import { towed } from "./ringcars.js";
 import * as FIRST from "./promise.js";
 import * as OVER from "./over.js";
+import * as WHOHAS from "./whohas.js";
 
 /** v: how fast they walk (m/s) · gap: from one to the next · lead: one sees a wave come for so long · every: from wave to wave · slide: how far beside them the light ends up (m) · off: from here on it's dark for them (m)
  *  help: so long it stays off if nobody does anything · hello: so long till she honks by herself · lift: how high a foot comes out of the water */
@@ -38,7 +39,7 @@ export const LEG = { set: [-8.6, 6.4], half: [-92.5, 3.8], on: [-96.3, 2.4], end
 const V = THREE.Vector3, PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _a = new V(), _b = new V(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new V(0, 1, 0);
 let N = null; export const rope = { get on() { return !!N; }, get st() { return N; } };
 Object.assign(X.NEEDS, { rope: ["rain-roof", "rain-ground", "rain-her", "sea-storm", "wind-low", "engine-off", "splash", "wave-road", "gust", "knock", "window", "stair", "front-door", "lamp-off", "lamp-hum", "spoon", "door-open", "door-shut", "hook", "stove", "motor", "motor-catch", "drip", "timer-ring", "handbag", "cart-wet"], promise: ["cart-wet", "rain-roof", "rain-ground", "rain-her", "sea-storm", "wind-low", "timer-wind", "handbag", "step-her"] });
-export const need = () => { X.load("rope"); X.load("across"); return Promise.all([F.luluReady(), ensureModels(["lulu"]), FOLK.ready("zaidy", "leibish", "bubbe", "bathrobe", "fraidy", "judge", "feldstein", "malka", "benchBubby", "mirel")]); };
+export const need = () => { X.load("rope"); X.load("across"); X.load("who"); return Promise.all([F.luluReady(), ensureModels(["lulu"]), FOLK.ready("zaidy", "leibish", "bubbe", "bathrobe", "fraidy", "judge", "feldstein", "malka", "benchBubby", "mirel", "mirelShoes")]); };
 
 const need5 = () => { X.load("promise"); return Promise.all([F.luluReady(), ensureModels(["lulu"]), FOLK.ready("mirel")]); };
 
@@ -76,18 +77,19 @@ const wetNow = () => 0.12 + 0.24 * cl((-N.lead - 8) / 186);
 const sideOf = p => p.side + (p.grasp.x - 0.28);
 const panOf = q => { _a.set(q.x, 0.5, q.z).applyMatrix4(N.P.cam.matrixWorldInverse); return cl(_a.x / (Math.abs(_a.z) + 2), -0.8, 0.8); };
 
-export const enter = o => opens(o), enter5 = o => opens(o, true);
-function opens({ free = false, empty = null } = {}, first = false) {
+export const enter = o => opens(o), enter5 = o => opens(o, true), enter7 = o => opens({ ...o, from: "who" });
+function opens({ free = false, empty = null, from = "hump" } = {}, first = false) {
     HUD.prompt(""); const q = new URLSearchParams(location.search), low = gfx.tier === "low", P = makePlace({ low, deep: DEEP[free && q.get("deep")] || DEEP.ankle, cars: first ? RING.cars : 0 });
     N = { P, low, empty, free, M: X.mouth(), t: 0, w: [], log: [], phase: "still", shot: "", fov: 50, snap: true, c: new V(), l: new V(), lead: LEG.set[0], pace: 0, go: 0, th: 0, goal: 0, rate: 5, on: 1, wave: null, next: 1e9, side: 1, brace: 0, off: 0, lifted: 0, horn: null, bright: 1, sh: 0, open: 0, beam: { x: -340, z: -220, on: 1, k: 0 }, want: false, near: p => Math.hypot(p.x - P.cam.position.x, p.z - P.cam.position.z) < 14 };
     N.tied = towed(low); P.scene.add(N.tied.cart);   N.first = first; P.S.U.uRoad.value = 0.5; if (first) { N.who = { mirel: person("mirel", () => FOLK.mirel()) }; N.five = []; N.held = []; N.lamp = lamp(); if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRope"); void FIRST.promise(N); return; }
     N.who = {}; for (const k of FIVE) N.who[k] = person(k, CAST[k]); for (const k of AHEAD) N.who[k] = person(k, HOLD[k]); N.who.mirel = person("mirel", () => FOLK.mirel()); N.five = FIVE.map((k, i) => Object.assign(N.who[k], { slot: i, side: SIDE[i] })); N.held = AHEAD.map(k => N.who[k]);
     box(N.who.leibish); N.lamp = lamp(); N.knot = knot(); for (const p of N.five) p.f.feel(p.key === "bubbe" ? "worried" : p.f.def.mood);
     const R = { r: 0.012, colour: "#8d7a55", rough: 0.9 }; N.r1 = cord(Array.from({ length: 9 }, (_, i) => [0, 0, i]), { ...R, seg: 56, sag: 0.10 }); N.r2 = cord(Array.from({ length: 7 }, (_, i) => [0, 0, i]), { ...R, seg: 48, sag: 0.10 }); for (const r of [N.r1, N.r2]) { const q = r.m.geometry.index.array; for (let i = 0; i < q.length; i += 3) [q[i], q[i + 1]] = [q[i + 1], q[i]]; /* (cord.js winds them inward: thin ones don't show it, a rope in the light does) */ P.scene.add(r.m); P.set.own(r.m.geometry, r.m.material); r.m.visible = false; }
-    if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRope"); void begins(N, free && q.get("from") || "hump");
+    if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRope"); void begins(N, free && q.get("from") || from);
 }
 /** The turn-off; and then the one way or the other. */
 async function begins(n, from) {
+    if (from === "who") return WHOHAS.whohas(n);
     if (/^(over|tower|home|arms)$/.test(from)) { if (from === "over") n.P.level(-OVER.DRIVE.dry); return OVER.across(n, from); }
     if (from === "hump") { if (await OVER.turnoff(n) === "lulu") return OVER.across(n, "over"); OVER.hides(n); n.each = n.drive = n.beamAt = n.lookL = n.ears = n.road = undefined; n.lt = n.sash = n.told = false; n.P.at(0, 0, 0); n.rise = 0; for (const p of [...n.five, ...n.held]) { p.sits = false; p.look = null; p.f.hand = p.f.hand2 = null; p.f.pose("stand", 0); p.f.obj.visible = false; } from = "roof"; }
     return play(n, from);
@@ -95,7 +97,7 @@ async function begins(n, from) {
 registerState("smRope", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); { const l = document.querySelector("#stickZone span"); if (l) { N.lbl = l.textContent; l.textContent = ""; } } A.updateEngine(0, 0, 0, 0, false, false); N.P.set.show(); },
-    exit() { if (!N) return; input.stick2d = N.was; document.body.classList.remove("lulu-interior"); { const l = document.querySelector("#stickZone span"); if (l && N.lbl != null) l.textContent = N.lbl; } HUD.prompt(""); const n = N; N = null; A.sfxHorn(false); n.M.stop(1); n.tied.free(); n.tied.cart.traverse(o => { if (o.isMesh) { if (!o.geometry.userData.kept) o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } }); n.P.dispose(); X.free(n.first ? "promise" : "rope"); X.free("across"); A.updateEngine(0, 0, 0, 0, false, false); ctx.view = null; },
+    exit() { if (!N) return; input.stick2d = N.was; document.body.classList.remove("lulu-interior"); { const l = document.querySelector("#stickZone span"); if (l && N.lbl != null) l.textContent = N.lbl; } HUD.prompt(""); const n = N; N = null; A.sfxHorn(false); n.M.stop(1); n.tied.free(); n.tied.cart.traverse(o => { if (o.isMesh) { if (!o.geometry.userData.kept) o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } }); n.P.dispose(); X.free(n.first ? "promise" : "rope"); X.free("across"); X.free("who"); A.updateEngine(0, 0, 0, 0, false, false); ctx.view = null; },
     update(dt, Pr) { if (N) tick(dt, Pr); },
 });
 addTouchButton({ id: "smRopeHand", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.want) });
@@ -242,7 +244,7 @@ const SHOT = {
     lulu: { t: [[-1.15, 1.62, -2.7], [-0.38, 1.20, 0.1], 34], w: [[-1.15, 1.58, -2.7], [-0.30, 1.24, 0.1], 26] },
     both: { t: [[0.10, 1.50, -5.1], [0.0, 0.86, 0], 36], w: [[0.12, 1.30, -4.4], [0.0, 1.0, 0], 25] },
 };
-Object.assign(SHOT, FIRST.SHOT, OVER.SHOT); export { SHOT };
+Object.assign(SHOT, FIRST.SHOT, OVER.SHOT, WHOHAS.SHOT); export { SHOT };
 function view(dt) {
     const P = N.P, c = P.cam, up = c.aspect < 1, s = SHOT[N.shot]; if (!s) return; const [from, to, fov] = s[up ? "t" : "w"], d = up && s.up || s.drift || [0, 0, 0], t = N.st, pan = up && s.up ? 1 : 0;
     if (s.rel === "car") { const y = N.shot === "glance" ? P.car.position.y : Math.max(N.cy ?? -P.deep, 0), k = N.sx = N.snap ? N.each && P.me.x : lerp(N.sx, P.me.x, tau(dt, 3)), tn = P.me.turn, sw = 0.012, at = (q, o, dy = 0) => { P.fromCar(q[0] + d[0] * t, q[1] + dy + y, q[2] + d[2] * t, o); if (N.drive && N.drive.on && q[2] > 1.5) { o.x = k + q[0] * Math.sign(Math.cos(tn)); } return o; }; at(from, _a, d[1] * t); at(to, _b); if (N.shot !== "glance") _a.y += Math.sin(N.t * 0.83) * sw; }
@@ -261,5 +263,5 @@ function sounds() {
     const { M } = N, car = N.ears ? !/aloft|crawl|arms6|feet6|cake6|lamps6|hooks|good|eight/.test(N.shot) : /roof|start|window|small|comes|glass|lulu/.test(N.shot), top = /above|top|crawl/.test(N.shot), out = !car && !top; M.tick(); const win = /window|small/.test(N.shot); M.to("rain-roof", win ? 0.16 : car ? 0.42 : 0, { tc: win ? 0.6 : 0.12 }); M.to("six-drink", win ? 1.8 : 0, { tc: 0.5, hz: 2600 }); /* (the ear goes along with the lens) */ M.to("rain-ground", out ? 0.26 : 0.08, { tc: 0.12, wide: 1 }); M.to("rain-her", out ? 0.22 : 0, { tc: 0.12 }); M.to("sea-storm", top ? 0.16 : 0.10, { tc: 0.3, wide: 1, hz: top ? 2400 : 900 }); M.to("wind-low", top ? 0.24 : 0.12, { tc: 0.3, wide: 1 }); if (N.spins) M.to("motor", top || N.shot === "aloft" ? 0.4 : 0.06, { tc: 0.4 }); M.to("lamp-hum", top && !N.beam.dark ? 0.20 : 0, { tc: 0.15 });
 }
 const till = () => new Promise(res => { const n = N; if (!n || n.over) res(); else n.empty = res; });
-export const BEATS = [{ id: "promise", cut: true, from: { set: "promise", mirel: "none" }, steps: [["do", "rpover"]] }, { id: "turnoff", cut: true, from: { set: "rope", mirel: "none" }, steps: [["do", "rpover"]] }];
-export const COND = {}, ACT = { /** The scene plays itself, to its end. */ rpover: till }, PLACES = {}, SETS = { promise: { need: need5, enter: enter5 }, rope: { need, enter } };
+export const BEATS = [{ id: "promise", cut: true, from: { set: "promise", mirel: "none" }, steps: [["do", "rpover"]] }, { id: "turnoff", cut: true, from: { set: "rope", mirel: "none" }, steps: [["do", "rpover"]] }, { id: "whohas", cut: true, from: { set: "whohas", mirel: "none" }, steps: [["do", "rpover"]] }];
+export const COND = {}, ACT = { /** The scene plays itself, to its end. */ rpover: till }, PLACES = {}, SETS = { promise: { need: need5, enter: enter5 }, rope: { need, enter }, whohas: { need, enter: () => enter7() } };

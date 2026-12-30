@@ -692,6 +692,21 @@ export const SAY = {
     lettingwetin: ["mirel", "…So come in, you're letting the wet in."],
     yousaidfive: ["mirel", "You said five minutes."],
     iknowisaid: ["lulu", "I know."],
+    // 6.7 who has Bunim
+    whosaidit: ["bubby", "That was me. Who said yes."],
+    didiwanttea: ["bubby", "It was dark. I thought they were asking did I want tea."],
+    didyougetit: ["mirel", "…Did you get it?"],
+    nonever: ["bubby", "No."],
+    whohasbunim: ["fraidy", "Who has BUNIM?"],
+    dontlookatme: ["bubby", "Don't look at ME!"],
+    thatsme38: ["bunim", "That's ME! …oh."],
+    yourelate: ["mirel", "You're late."],
+    didntcall: ["bunim", "They didn't call my number."],
+    soaskme: ["mirel", "So ask me."],
+    itsfriday: ["bunim", "It's Friday."],
+    justbunim: ["mirel", "Bunim."],
+    forawalk: ["bunim", "Would you like to go for a walk?"],
+    maybewalk: ["mirel", "Maybe."],
 };
 /** What she can answer (choice.js). */
 export const ANSWER = { with: "Come with me.", back: "Back in five minutes.", noodle: "Noodle.", potato: "Potato.", forgot: "I forgot.", onway: "I was on my way.", sorry: "I'm sorry.", coat: "Put the coat round her." };

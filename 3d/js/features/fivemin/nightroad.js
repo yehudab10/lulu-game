@@ -26,7 +26,8 @@ float lineAt(float s){float q=(s-uLight-22.)/25.;return 6.95+17.*exp(-q*q);}
 float headAt(vec3 p){vec2 q=p.xz-uCar.xy;float f=dot(q,uCar.zw)-1.9,r=q.y*uCar.z-q.x*uCar.w;if(f<0.)return 0.;float w=.95+f*.2,h=(p.y-.7)/(.62+f*.075);return uHead*exp(-r*r/(w*w))*exp(-h*h)*smoothstep(0.,3.,f)/(1.+f*f*.0011);}
 `;
 
-export function makeRoad({ light, d: lightD }) {
+/** after: the storm has gone by (6.7): no gusts, no lightning, a few drops */
+export function makeRoad({ light, d: lightD, after = false }) {
     const low = gfx.tier === "low", set = makeSet({ light: "night", sky: "#050a16", shadows: false }), cam = set.camera, hw = ctx.world.highway, car = ctx.car, home = car.obj.parent;
     const V3 = () => ({ value: new THREE.Vector3() }), V4 = () => ({ value: new THREE.Vector4() }), num = v => ({ value: v });
     const U = { uT: num(0), uFlash: num(0), uAt: { value: new THREE.Vector3(120, 60, -260) }, uCam: V3(), uEye: V3(), uOrg: V3(), uWind: { value: new THREE.Vector3(-4, -26, 3) }, uFall: V3(), uR: { value: Array.from({ length: K }, () => new THREE.Vector4()) }, uS0: num(0), uLight: num(light - BASE), uCar: V4(), uHead: num(1), uGust: num(0), uSpeed: num(0), uHome: num(0), uPane: V4(), uPx: num(400), uHit: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 9, 0, 0)) }, uSide: { value: new THREE.Vector2() } };
@@ -84,7 +85,7 @@ col=mix(col,vec3(.024,.036,.062)+uFlash*vec3(.14,.19,.36),smoothstep(110.,330.,d
 void main(){vec3 T,N,p;float a,size;if(position.x<2.5){vec4 q=uHit[int(position.x+.5)];float t=q.y-r.w*.35;vec3 b=onRoad((q.x+(r.x-.5)*(9.+q.z*9.)-uS0)/${F1},q.w,T,N);float up=(5.+r.y*r.y*11.)*(.5+q.z*.75),c=max(t,0.);p=b+vec3(0.,-.6+up*c-5.2*c*c,0.)-N*(c*(1.5+r.z*5.)+c*c*(2.2+uGust*3.))+T*(r.x-.5)*c*5.;float mist=step(.72,r.w);vS=mist>.5?r.x*40.+1.:0.;a=step(0.,t)*(1.-smoothstep(mist>.5?.35:1.1,mist>.5?1.25:2.3,t))*step(-.8,p.y)*mix(.65+.35*r.y,.55,mist);size=mix(.10+.2*r.w*r.w,(1.1+c*2.6)*(.7+.6*r.z),mist);vC=vec3(.17,.20,.25)*(1.-mist*.2)+uFlash*vec3(.40,.47,.62)+min(headAt(p),.5)*vec3(1.1,1.05,.85);}
 else{float t=fract(uT*1.7+r.x)*.62;vec3 F=vec3(uCar.z,0.,uCar.w),R=vec3(-uCar.w,0.,uCar.z);p=vec3(uCar.x,0.,uCar.y)-F*(1.5+t*uSpeed*(.35+.4*r.y))+R*(r.z<.5?-.78:.78)*(1.+t*(.5+r.w))+vec3(0.,.1+t*(1.2+r.w*2.2)-t*t*3.4,0.)-vec3(uSide.x,0.,uSide.y)*t*t*(2.+uGust*6.);a=smoothstep(5.,22.,uSpeed)*(1.-t/.62)*.42;size=.16+t*1.5;vS=r.x*40.+1.;vC=vec3(.10,.11,.135)+vec3(.13,.012,.008)*exp(-t*5.)+uFlash*vec3(.2,.24,.34);}
 vec4 m=modelViewMatrix*vec4(p,1.);float px=size*projectionMatrix[1][1]*uPx/max(.5,-m.z);if(vS<.5)a*=min(1.,px/1.6);gl_PointSize=clamp(px,1.6,150.);vA=a*smoothstep(1.,4.,-m.z);gl_Position=projectionMatrix*m;}`, fragmentShader: `varying vec3 vC;varying float vA,vS;${NOISE}void main(){vec2 q=gl_PointCoord*2.-1.;float a=max(0.,1.-dot(q,q));if(vS>.5){float n=vn(q*2.3+vS*7.)*.6+vn(q*5.7+vS*3.)*.4;a*=smoothstep(.34,.78,n+a*.18);}a*=vA;gl_FragColor=vec4(vC,a);${END}}` })), root); spray.frustumCulled = false; spray.renderOrder = 3;
-    rainOf(add, shader, low, `${HEAD}uniform vec3 uOrg;float lightAt(vec3 p){return headAt(p-uOrg)*1.1;}`); const bolt = boltOf(set);
+    const rain = rainOf(add, shader, low, `${HEAD}uniform vec3 uOrg;float lightAt(vec3 p){return headAt(p-uOrg)*1.1;}`); const bolt = boltOf(set); if (after) rain.geometry.setDrawRange(0, low ? 160 : 380);
 
     // ── rocks along the water, posts whose little glass eyes only the headlights wake ──
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), X3 = new THREE.Vector3(), S3 = new THREE.Vector3(), NR = low ? 70 : 120, NP = 52;
@@ -115,7 +116,7 @@ vec4 m=modelViewMatrix*vec4(p,1.);float px=size*projectionMatrix[1][1]*uPx/max(.
 
     const O = new THREE.Vector3(), a = {}, b = {}, C = new THREE.Vector3(), L = new THREE.Vector3(), T1 = new THREE.Vector3(), T2 = new THREE.Vector3(), lp = hw.point(light, lightD, {}); let i0 = null, dir = -1, snap = true, hit = 0, nextHit = 1.2, headL = null, lean = 0;
     const S = {
-        set, U, fl: 0, flT: 0, flash: 0, t: 0, calm: 1, next: 5, wind: 0.2, windZ: 0, sound: X.storm("road"), gust: null, nextGust: 7, push: 0, g: 0, near: 0,
+        set, U, fl: 0, flT: 0, flash: 0, t: 0, calm: after ? 0.25 : 1, next: after ? 1e9 : 5, wind: 0.2, windZ: 0, sound: X.storm("road"), gust: null, nextGust: after ? 1e9 : 7, push: 0, g: 0, near: 0,
         /** Lightning: `side` radians from straight ahead (+ = over the sea). */
         strike(side = 0.25 + Math.random() * 0.9, hold = 0.35, loud = 0) { const h = car.h + side, x = Math.sin(h), z = Math.cos(h), D = 250, p = cam.position, over = car.h + 1.7, r = () => (Math.random() - 0.5) * 50; U.uAt.value.set(x * D, 85, z * D); bolt.make(new THREE.Vector3(p.x + x * D, 185, p.z + z * D), new THREE.Vector3(p.x + x * D + r(), 0, p.z + z * D + r())); S.fl = hold; S.flT = 0; S.next = 8 + Math.random() * 9; set.sun.position.set(car.pos.x + Math.sin(over) * 30 + x * 14, 34, car.pos.z + Math.cos(over) * 30 + z * 14); set.sun.target.position.copy(car.pos); S.sound.thunder(loud || 0.35 + Math.random() * 0.4, 0, D, Math.sin(side)); },
         /** The car's cell of the grid moves on: the road under it, posts, rocks. */

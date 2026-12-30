@@ -266,6 +266,7 @@ export const lens = (M, v, { vol = 1, off = 3.14 } = {}) => { v = clamp(v); cons
 
 // ───────────────────────── chapter 6 · 6.6, the way across ─────────────────────────
 Object.assign(LOOPS, { kettle: 4, "six-drink": 13 }); Object.assign(TAKES, { wade: 15, "wade-out": 3, "rope-creak": 3, "car-lifts": 3 });
+NEEDS.who = ["string-tug", "string-hum", "string-letgo", "rope-creak", "crate-slide", "dish-falls", "door-fall", "door-shut", "bus-goes", "bus-answers", "wade-out", "rain-ground"];      // (6.7, with "lobby")
 NEEDS.across = ["wade", "wade-out", "rope-tied", "rope-creak", "car-lifts", "kettle", "kettle-off", "lens-cracks", "window-bangs", "six-drink"];
 const WADES = ["zaidy", "leibish", "bubbe", "bathrobe", "fraidy"];
 /** Feet in water up to the ankles. One knows by ear who it is; Mirel walks like Bubbe, only lighter. */

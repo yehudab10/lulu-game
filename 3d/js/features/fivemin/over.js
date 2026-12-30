@@ -150,7 +150,7 @@ export async function across(N, from) {
 function mirelOut(N) { const M = N.who.mirel; K.put(M, -0.98, -201.25, 0, 0.12); M.f.soaked(false); M.f.pose("stand", 0); N.opens = true; N.open = 1; M.look = K.headOf({ f: N.P.L }); }
 /** In the front, wherever the car goes. */
 const _l = new V(), _q = new THREE.Quaternion();
-function rides(N) { const M = N.who.mirel, C = N.P.car; N.P.L.obj.updateWorldMatrix(true, false); _l.setFromMatrixPosition(N.P.L.obj.matrixWorld); C.worldToLocal(_l); _l.x = -_l.x; _l.y += 0.15; C.localToWorld(_l); Object.assign(M, { x: _l.x, y: _l.y + N.P.deep, z: _l.z, h: C.rotation.y }); }
+export function rides(N) { const M = N.who.mirel, C = N.P.car; N.P.L.obj.updateWorldMatrix(true, false); _l.setFromMatrixPosition(N.P.L.obj.matrixWorld); C.worldToLocal(_l); _l.x = -_l.x; _l.y += 0.15; C.localToWorld(_l); Object.assign(M, { x: _l.x, y: _l.y + N.P.deep, z: _l.z, h: C.rotation.y }); }
 /** They sit in a row; through the door one sees no more of them than their feet. */
 function row(N) { N.P.busLamp.position.z = -1.6; const W = N.who, r = ROPE.bus[2], at = ["bathrobe", "zaidy", "fraidy", "leibish"]; W.leibish.carry = null; W.leibish.box.visible = false; W.leibish.f.hand2 = null; W.leibish.f.wear({ box: false }); at.forEach((k, i) => { const p = W[k]; K.inBus(p, -0.42, -0.60 + i * 0.44); p.h = PI / 2 + r; p.f.pose("sit", 0); p.sits = true; p.look = null; p.f.soaked(k === "fraidy" ? 1 : 0.3); }); K.inBus(W.bubbe, 0.60, 1.35); return W.fraidy; }
 /** One pair is dripping. (It's too dark in there to tell whose) */

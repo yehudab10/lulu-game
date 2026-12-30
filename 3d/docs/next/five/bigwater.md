@@ -444,7 +444,7 @@
 
 *Not taken, from `story.md`: "You coming?" "No. I'm here." It's a good sentence, and one hears that somebody wrote it.*
 
-### How they say it (6.2, 6.5, 6.6)
+### How they say it (6.2, 6.5, 6.6, 6.7)
 
 For whoever records the voices. The scenes wait for the end of a line; none of them hangs on an exact length. Up to about 3 s each, `itsmendel6` may take 5.
 
@@ -491,6 +491,24 @@ For whoever records the voices. The scenes wait for the end of a line; none of t
 | `lettingwetin` | she looks at all of them first. Dry, a little cross, nothing moved in the voice |
 | `yousaidfive` | beside the windshield, about 1.5 m from the ear, outside: the car is open, so don't dull it. A statement, not a reproach |
 | `iknowisaid` | small and straight |
+
+**6.7**, three places. First outside on the damp road, light rain, the sea far off. Then nobody says anything for twenty seconds. Then the lobby of City Hall: a big stone room, empty, with some echo.
+
+| Line | How |
+|---|---|
+| `whosaidit`, `didiwanttea` | the bubby, sitting right beside Mirel in the bus door. She's been carrying it for sixty years, and says it like something about the weather. No excuse, no tears |
+| `didyougetit` | Mirel has stopped with the shoe. It takes her a moment (the three dots), and then it's a real question: the tea |
+| `nonever` | just that |
+| `whohasbunim` | Fraidy, still looking at her finger; she gets louder in the middle of it. The only shout |
+| `dontlookatme` | at once, offended, a little too loud |
+| `thatsme38` | Bunim: the first half jumps up, pure joy, three days of waiting. Then half a second of nothing. `…oh.` is very small: he's seen who is standing there. One recording, with the gap in it |
+| `yourelate` | Mirel, 4 m away. Not hard. She has been practising it since 1962 |
+| `didntcall` | he means it exactly as he says it |
+| `soaskme` | quiet, level, one step in front of him |
+| `itsfriday` | he's looking for a way out, and he's right, too |
+| `justbunim` | his name, and nothing else in it than that she knows him |
+| `forawalk` | the sentence from the letter. Slow. He's afraid of every word of it |
+| `maybewalk` | light. She's already turning round |
 
 ## 4. What's different for whom
 
