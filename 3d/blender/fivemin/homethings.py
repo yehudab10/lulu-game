@@ -1,5 +1,6 @@
 """WHAT THE NEIGHBORS HAVE WITH THEM (season 2), each a mesh of its own in one file, seen from near, each on y = 0: Trolley, the shopping cart Mrs. Adler takes to the avenue (she stands behind it at -z, its bar .90 high at z -.17);
-Broom, her broom, standing on its bristles; Chair, her own chair, with its cushion (looks along +z, its seat .455 high); Leg, one leg of a couch (the man from six's; it stands on its foot, .62 high, the bolt on top)."""
+Broom, her broom, standing on its bristles; Chair, her own chair, with its cushion (looks along +z, its seat .455 high); Leg, one leg of a couch (the man from six's; it stands on its foot, .62 high, the bolt on top); Trumpet (the man in the bathrobe's: its bell looks along +z,
+its valves up, y = 0 is the bottom of them, its mouthpiece ends at (0, .090, -.232)); Ladder and Slider, the two halves of a ladder that slides together, and a Screwdriver (standing on its tip): the man's who puts up a sign."""
 from kit import *
 from cart import wire, block
 from folk import side
@@ -58,4 +59,32 @@ def leg():
     m = Mesh(); W = C("#7a4526"); rows = [(.0240, .006), (.0290, .016), (.0300, .034), (.0240, .046), (.0210, .054), (.0265, .064), (.0270, .072), (.0205, .084), (.0250, .160), (.0350, .260), (.0395, .330), (.0360, .372), (.0265, .398), (.0375, .412), (.0385, .424), (.0280, .438), (.0270, .446), (.0385, .458), (.0400, .464)]
     turned(m, (0, 0, 0), rows, lambda v, q: W * (.84 + .30 * np.exp(-((v[:, 1] - .27) / .11) ** 2) + .05 * np.sin(v[:, 0] * 160 + v[:, 1] * 22))[:, None], 14, s=None); block(m, (0, .530, 0), (.040, .068, .040), W * .92, "all", kind=GLOSS); turned(m, (0, 0, 0), [(.0245, 0), (.0250, .008)], "#3d5a45", 14, kind=PLAIN); turned(m, (0, 0, 0), [(.0165, .597), (.0165, .601)], "#9aa0a4", 6, crease=20); turned(m, (0, 0, 0), [(.0068, .600), (.0068, .626), (.0050, .630)], "#b4b9bd", 7, crease=30)
     return m.done()
-def build(): return {"homethings": {"Trolley": trolley(), "Broom": broom(), "Chair": chair(), "Leg": leg()}}
+def trumpet():
+    """brass, older than he is. It has been polished where he holds it, and dropped once: that's the dent"""
+    m = Mesh(); B, D, N = C("#e0a93a"), C("#b57f26"), C("#d5d9dc"); gold = lambda v, q: B * (.86 + .14 * S(0, .10, v[:, 1]))[:, None]
+    def pipe(P, r, n=8, caps=(True, True), col=gold, k=None): P = bend(P, k) if k else np.asarray(P, float); V, T = tube(P, r if np.ndim(r) else [r] * len(P), n, up=(1, 0, 0), caps=caps); m.add(V, T, col, {}, "all", .7, kind=GOLD)
+    Y, y0, x = .090, .026, .0135
+    pipe([(0, Y, -.232), (0, Y, -.228), (0, Y, -.219), (0, Y, -.204), (0, Y, -.180), (0, Y, -.160)], [.0125, .0135, .0120, .0058, .0062, .0070], 10, col=N)          # (the mouthpiece)
+    pipe([(0, Y, -.172), (x * .6, Y, -.10), (x * 1.5, Y, -.03), (x * 1.5, Y, .10), (x * 1.5, Y - .002, .150), (x * 1.5, Y - .016, .172), (x * 1.5, (Y + y0) / 2, .180), (x * 1.5, y0 + .016, .172), (x * 1.5, y0 + .002, .150), (x * 1.5, y0, .10), (x * 1.0, y0, .036)], .0066, 7, k=15)          # (to the slide, and back to the first valve)
+    pipe([(-x, y0, -.030), (-x * 1.5, y0, -.08), (-x * 1.5, y0 + .003, -.126), (-x * 1.5, y0 + .018, -.150), (-x * 1.5, (Y + y0) / 2, -.158), (-x * 1.5, Y - .018, -.150), (-x * 1.5, Y - .003, -.126), (-x * 1.5, Y, -.08), (-x * 1.5, Y, .10)], .0074, 7, k=13)
+    a = np.arange(18) * math.pi / 9; c = lambda z: np.array([-x * 1.5 * (1 - S(.08, .24, z)), Y, z]); P = [[c(z) + [math.sin(t) * r, math.cos(t) * r, 0] for t in a] for z, r in ((.08, .0078), (.14, .0098), (.19, .0130), (.225, .0190), (.250, .0280), (.268, .0420), (.279, .0600), (.284, .0720), (.2875, .0735), (.2865, .0710))]; V, T = grid(P, True); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f[:, :2] * (V[T].mean(1) - c(.2))[:, :2]).sum() > 0 else T[:, ::-1]; q = V[:, 2] > .2; d = np.exp(-((V[:, 0] - .045) ** 2 + (V[:, 1] - Y - .035) ** 2) / .014 ** 2) * q; V = V - np.array([.004, .003, -.004]) * d[:, None]; m.add(V, T, gold, {}, "all", .8, kind=GOLD)
+    P = [[c(z) + [math.sin(t) * r, math.cos(t) * r, 0] for t in a] for z, r in ((.2865, .0710), (.281, .0590), (.270, .0410), (.252, .0265), (.222, .0165), (.18, .010))]; V, T = grid(P, True, False, True); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f[:, 2]).sum() > 0 else T[:, ::-1]; m.add(V, T, lambda v, _: D * (.45 + .55 * S(.18, .285, v[:, 2]))[:, None], {}, "all", .8, kind=GOLD)
+    for i, z in enumerate((-.030, 0, .030)):
+        turned(m, (0, 0, z), [(.0118, -.006), (.0140, -.003), (.0140, .004), (.0128, .006), (.0128, .098), (.0142, .100), (.0142, .108), (.0100, .112)], gold, 10, kind=GOLD); turned(m, (0, 0, z), [(.0052, .108), (.0052, .130)], N, 6, kind=GOLD); turned(m, (0, 0, z), [(.0095, .124), (.0112, .127), (.0112, .133), (.0090, .137)], "#f3ead2", 9, kind=GLOSS)
+        s_ = 1 if i != 1 else -1; pipe([(s_ * .008, .066, z), (s_ * .030, .066, z), (s_ * .038, .058, z), (s_ * .038, .050, z), (s_ * .030, .042, z), (s_ * .008, .042, z)], .0046, 6)
+    for z in (.075, -.105): pipe([(x * 1.5 * (z > 0) + x * .4 * (z < 0), Y, z), (-x * 1.5, Y, z)], .0032, 5, col=D)
+    pipe([(x * 1.5, Y + .004, .052), (x * 1.5, Y + .022, .058), (x * 1.5, Y + .026, .070), (x * 1.5, Y + .014, .076)], .0026, 5, col=D)          # (for his little finger)
+    return m.done()
+RUNG, WIDE = .28, .19
+def ladder(top=False):
+    """aluminum, one half. Rungs every .28; the upper one (top) runs in front of the lower one (+z), and has two rubber caps that lean on things"""
+    m = Mesh(); A, D = C("#b9c0c4"), C("#8b9398"); H, x, z = 1.56, WIDE - (.020 if top else 0), .034 if top else 0
+    for g in (1, -1):
+        P = [[(g * x + a * .013, y, z + b * .024) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y in (0 if top else .02, H)]; V, T = fix(*grid(P, True, True, True), (g * x, H / 2, z)); m.add(V, T, A * (.94 if top else 1), {}, "all", .9, crease=30, kind=GLOSS)
+        block(m, (g * x, H if top else .016, z), (.018, .022, .031) if top else (.022, .018, .034), "#26282c", "all", kind=PLAIN)
+        if not top: block(m, (g * x, 1.44, .030), (.017, .030, .046), "#d8662a", "all", kind=PLAIN)          # (what holds the two together)
+    for i in range(1, 6): wire(m, [(-x, i * RUNG, z), (x, i * RUNG, z)], .0125, 8, col=D, up=(0, 1, 0))
+    return m.done()
+def screwdriver():
+    m = Mesh(); turned(m, (0, 0, 0), [(.0012, 0), (.0034, .006), (.0034, .118)], "#c3c8cc", 7, crease=40, kind=GOLD); turned(m, (0, 0, 0), [(.0080, .112), (.0115, .118), (.0100, .132), (.0135, .160), (.0140, .196), (.0120, .212), (.0060, .218)], "#d8542a", 9, kind=GLOSS); return m.done()
+def build(): return {"homethings": {"Trolley": trolley(), "Broom": broom(), "Chair": chair(), "Leg": leg(), "Trumpet": trumpet(), "Ladder": ladder(), "Slider": ladder(True), "Screwdriver": screwdriver()}}

@@ -1,0 +1,39 @@
+"""THE MAN ON THE LADDER, fifty-five (season 2), who puts up what others decide. Long and thin, a yellow hard hat, an orange vest over a blue work shirt, a belt with a pouch, a pencil behind his ear. He means it when he congratulates somebody.
+His ladder and his screwdriver: homethings.py. Parts: hat (his hard hat), tool (the screwdriver, while it's in the pouch)."""
+import men
+from tuvia import slope
+from wedding import *
+SKIN = C("#a56f4e"); J = dict(hips=(0, .885, 0), spine=(0, 1.030, 0), chest=(0, 1.215, 0), neck=(0, 1.385, .004), head=(0, 1.452, .012), hair=(0, 1.72, -.02), sh=(.186, 1.342, 0), up=.232, fo=.232, hs=1.10, thigh=(.082, .878, 0), shin=(.080, .478, .002), foot=(.080, .082, -.008))
+HC = np.array([0, 1.630, .022]); R = (.164, .200, .170); MY = -.118; DENIM, VEST, PANTS, HAT, HAIRC, TEE = C("#4c6b88"), C("#ea7430"), C("#3d434d"), C("#f0bd2e"), C("#35302e"), C("#59636d")
+SH = [(.862, .160, .148, .148, 0, 0), (.95, .168, .156, .150, 0, 0), (1.09, .176, .154, .148, 0, 0), (1.21, .183, .142, .146, 0, 0), (1.292, .176, .118, .128, 0, 0), (1.342, .138, .092, .102, .002, 0), (1.374, .082, .070, .076, .005, 0), (1.394, .062, .060, .064, .008, 0)]; FO = (5, .5)
+def helmet(b):
+    ax = rot([1, 0, 0], -.09); o = HC + [0, .102, -.008]; a = np.arange(20) * math.pi / 10; Q = lambda k, y, f=0.: [o + ax @ np.array([math.sin(t) * R[0] * k, y - .010 * max(0, math.cos(t)) * (f > 0), math.cos(t) * R[2] * k * 1.06 + f * max(0, math.cos(t)) ** 1.5]) for t in a]
+    V, T = fix(*grid([Q(1.05, -.006), Q(1.17, -.010, .045), Q(1.19, -.003, .048), Q(1.10, .008, .004), Q(1.085, .045), Q(.99, .088), Q(.78, .124), Q(.42, .146), Q(.05, .152)], True, False, True), o + [0, .04, 0]); b.add(V, T, HAT, hd, "hat", .8, kind=GLOSS)
+    P = [o + ax @ np.array([0, y, z * 1.06]) for z, y in ((R[2] * 1.05, .030), (R[2] * 1.02, .082), (R[2] * .74, .131), (R[2] * .30, .153), (-R[2] * .30, .153), (-R[2] * .74, .131), (-R[2] * 1.02, .082), (-R[2] * 1.05, .030))]; V, T = tube(P, [(.004, .012)] + [(.010, .017)] * 6 + [(.004, .012)], 6, up=(0, 1, .001)); b.add(V, T, HAT * 1.04, hd, "hat", .7, kind=GLOSS)
+def build():
+    f, b = Mesh(), Mesh(); tw = torsow(J); H = lambda x, y, z: HC + [x, y, z]
+    F = visage(f, HC, R, SKIN, MY, nose=(.0290, .0290, .036), jaw=(.128, .128, .136), cheeks=.050, eye=(.062, .012, .0335, .0375), iris="#3a2518", pupil=(.0245, .0280), brow="#38302c", browth=.0120, blush="#c4694c", lip="#8c4a42", w=.036, lo=False, wing=0., old=.6, rest=.24, lid="#83553c", lines=False, bald=True, back=165, rs=(17, 28))
+    F.line([(-.046, .086), (0, .092), (.046, .085)], .0017, .28, sides=(1,), mv={"browL": ((0, .005), 1.9), "browR": ((0, .005), 1.9)})
+    for q, c in ((.020, .030), (.006, .004)): F.line([(.098, q), (.110, (q + c) / 2 + .001), (.121, c)], .0016, .34, mv={"smile": ((0, 0), 1.8), "laugh": ((0, 0), 2.1)})
+    F.line([(.042, -.062), (.058, -.082), (.064, -.110)], .0026, .45, mv={"smile": ((.010, .006), 1.4), "laugh": ((.014, .004), 1.6)})
+    p = f.V[0] - HC; e = S(-.056, -.110, p[:, 1]) * S(.0, .06, p[:, 2]); f.K[0] = f.K[0] * (1 - .16 * e[:, None]) + C("#4a3a34") * .16 * e[:, None]
+    neck(b, J, SKIN, .052, s=lambda v: np.full(len(v), OWN)); b.AO[-1][:] = .25; ears(b, HC, SKIN, R[0] - .001, 1.22); paws(b, J, SKIN, fat=1.02); wrists(b, J, SKIN)
+    cap(b, F, lambda a: np.interp(abs(a), [0, .95, 1.10, 1.28, 1.36, 1.46, 1.75, 1.95, 2.3, math.pi], [.150, .140, .100, -.030, -.026, .046, .044, -.046, -.080, -.090]), lambda v, n: HAIRC + (C("#8c857e") - HAIRC) * (.75 * S(.05, .13, np.abs(v[:, 0])) * S(.09, .0, v[:, 1] - HC[1]))[:, None], "all", .010, 27, 4, top=.006); helmet(b)
+    e = H(R[0] + .008, .006, .0); V, T = tube([e + [0, .006, .078], e + [.004, .010, .060], e + [.006, .020, -.050]], [(.0006, .0006), (.0046, .0046), (.0046, .0046)], 6); b.add(V, T, "#e2a02c", hd, "all", .3, crease=50)          # (the pencil)
+    men.pants(b, J, PANTS, CLOTH, "all", .92, [(.835, .152, .146, .148, 0, 0), (.862, .170, .160, .160, 0, 0), (.905, .176, .164, .160, 0, 0), (.916, .168, .156, .152, 0, 0)])
+    shoes(b, J, "#8a5a34", "#2c2622", L=.140, W=.052, H=.066, open_=.10, back=.062, n=12, sock="#7a4f2e", sockh=.10, kind=PLAIN)
+    s = surfof(SH, FO); shape(b, J, SH, DENIM, CLOTH, "all", n=16, folds=FO, hem=False); slope(b, J, [(-.036, .012, .028), (-.002, .046, .018), (.045, .060, .011), (.13, .062, .003), (.232, .056, 0), (.34, .053, 0), (.435, .050, 0)], DENIM, CLOTH, n=9, cuff=(.044, DENIM * .86))
+    V, T = tube([(math.sin(a) * .066, 1.392 - .012 * math.cos(a), .008 + math.cos(a) * .064) for a in np.linspace(-math.pi, math.pi, 11)], [(.006, .012)] * 11, 5, up=(0, 1, 0), caps=(False, False)); b.add(V, T, TEE, {'neck': .5, 'chest': .5}, "all", .6, kind=KNIT)
+    for g in (1, -1): V, T = tube([s(y, g * a, o) for y, a, o in ((1.318, .10, .006), (1.350, .46, .012), (1.380, 1.1, .014), (1.398, 2.2, .010), (1.402, 3.1416, .008))], [(.004, .010), (.006, .026), (.007, .027), (.007, .022), (.007, .020)], 5, up=(0, .3, 1)); b.add(V, T, DENIM * .92, tw, "all", .7, kind=CLOTH)
+    # the vest: open in front, as nobody is supposed to wear it. Plain, no bands
+    VE = [(y, x + d, f_ + d, k + d, z, 0) for (y, x, f_, k, z, _), d in zip([(.900, .166, .154, .150, 0, 0), (.98, .170, .156, .150, 0, 0), (1.09, .176, .154, .148, 0, 0), (1.21, .183, .142, .146, 0, 0), (1.292, .170, .118, .128, 0, 0), (1.336, .136, .094, .104, .002, 0), (1.362, .098, .078, .086, .004, 0)], (.026, .024, .020, .016, .015, .014, .012))]; v_ = surfof(VE, FO); G_ = [.30, .28, .25, .30, .50, .72, .90]
+    V, T = grid([[v_(r[0], a) for a in np.linspace(g, 2 * math.pi - g, 17)] for r, g in zip(VE, G_)], False); q = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T[:, ::-1] if (q * V[T].mean(1) * [1, 0, 1]).sum() < 0 else T; b.add(V, T, VEST, tw, "all", kind=CLOTH); b.add(V, T[:, ::-1], VEST * .5, tw, "all", .5)
+    for g in (1, -1):
+        V, T = tube([v_(r[0], g * a, .002) for r, a in zip(VE, G_)], [(.005, .008)] * len(VE), 4, up=(0, .1, 1)); b.add(V, T, VEST * .72, tw, "all", .6, kind=CLOTH)
+        V, T = fix(*grid([[v_(y, g * (.62 + .20 * x), o * (.4 if abs(x) == 1 else 1)) for x in (-1, 0, 1)] for y, o in ((.945, .003), (.955, .010), (1.03, .011), (1.035, .004))], False), (0, 1, 0)); b.add(V, T, VEST * .88, tw, "all", .7, kind=CLOTH)
+    belt_ = [v_(.905, a, .004) + [0, -.012, 0] for a in np.linspace(0, 2 * math.pi, 17)]; V, T = tube(belt_, [(.022, .006)] * 17, 4, up=(0, 1, 0), caps=(False, False)); b.add(V, T, "#6a4426", tw, "all", .7); V, T = fix(*grid([[v_(.893 + y, x, o) for x, y in ((-.12, -.026), (.12, -.026), (.12, .026), (-.12, .026))] for o in (.010, .018)], True, False, True), v_(.893, 0, 0)); b.add(V, T, "#c9b27a", tw, "all", .4, crease=40, kind=GOLD)
+    hw = {"hips": .6, "thighR": .4}; c = v_(.86, -1.12, .034); D = nrm(np.array([-.90, 0, .43])); X = np.array([.43, 0, .90])          # (the pouch, on his right)
+    ring = lambda w_, d, y, up=0.: [c + X * math.copysign(abs(math.sin(t)) ** .6, math.sin(t)) * w_ + D * math.copysign(abs(math.cos(t)) ** .6, math.cos(t)) * d + [0, y + up * (math.cos(t) < 0), 0] for t in np.arange(10) * math.pi / 5]
+    V, T = fix(*grid([ring(.046, .022, -.090), ring(.056, .030, -.080), ring(.060, .034, .030, .022), ring(.052, .026, .030, .022), ring(.048, .022, -.02)], True, True, True), c - [0, .03, 0]); b.add(V, T, "#7f5430", hw, "all", .8)
+    e = c + X * .018; V, T = tube([e + [0, -.01, 0], e + [0, .034, 0], e + [0, .046, 0], e + [0, .080, 0], e + [0, .094, 0], e + [0, .100, 0]], [.009, .011, .0135, .0140, .0120, .006], 8); b.add(V, T, "#d8542a", hw, "tool", .6, kind=GLOSS); e = c - X * .024; V, T = tube([e + [0, -.01, 0], e + [.002, .052, -.004]], [(.004, .010), (.005, .012)], 4); b.add(V, T, "#aab1b6", hw, "all", .5, kind=GOLD)
+    return J, f.done(), b.done(), lambda p: {"all", "hat"}, extras(J, HC, [.062, .012, .0335, .0375, MY], {"hat": 1, "tool": 1})

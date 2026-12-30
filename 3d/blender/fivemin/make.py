@@ -2,7 +2,7 @@
 import copy, importlib, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.normpath(os.path.join(HERE, "..", "..", "assets", "fivemin"))
 import bpy, numpy as np, kit
-ALL = ["mirel", "bubbe", "lulu", "ima", "dina", "fraidy", "leibish", "bathrobe", "neighbors", "mirel62", "ettie62", "fraidy62", "leibish62", "hatter", "passers", "benchbubby", "hydrant", "coats", "malka", "bride", "aunt", "knee", "guests", "men", "getz", "bunim", "zaidy", "nearear", "bubcoat", "asleep", "cart", "judge", "feldstein", "tuvia", "kaminer", "bagelman", "adler", "six", "homethings", "peg", "winston", "connie", "gus", "robe", "kid", "platz", "platzcar", "platzthings", "velvet", "wife", "husband", "marisol", "cranebox", "crowd"]
+ALL = ["mirel", "bubbe", "lulu", "ima", "dina", "fraidy", "leibish", "bathrobe", "neighbors", "mirel62", "ettie62", "fraidy62", "leibish62", "hatter", "passers", "benchbubby", "hydrant", "coats", "malka", "bride", "aunt", "knee", "guests", "men", "getz", "bunim", "zaidy", "nearear", "bubcoat", "asleep", "cart", "judge", "feldstein", "tuvia", "kaminer", "bagelman", "adler", "six", "homethings", "signman", "peg", "winston", "connie", "gus", "robe", "kid", "platz", "platzcar", "platzthings", "velvet", "wife", "husband", "marisol", "cranebox", "crowd"]
 for n in [a for a in sys.argv[1:] if not a.startswith("-")] or ALL:
     M = importlib.import_module(n); got = M.build()
     if hasattr(got, "bones"): kit.shade([got.m], M.groups, far=.30); kit.jointed(os.path.join(OUT, f"{n}.glb"), "Five" + n.capitalize(), got.bones, {"Car": got.m, "Glass": got.g}, got.extras); continue          # (stiff parts that move)
