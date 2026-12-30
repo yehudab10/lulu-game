@@ -24,11 +24,11 @@ The friend is Bubbe. The driver is Zaidy. **It's the family's favorite story: ho
 
 **3 · A Spot.** `forgetting.md`. The ring gets too big for the Ballroom, and Lulu leads **four hundred** over the roofs of Avenue M. *Ends:* the bench, and only here the title.
 
-**4 · Number 37.** City Hall by night. Mirel stays outside: "I've seen it from here." The display's cord runs through the dark, past more windows than the hall has, and behind each a voice says **"Five minutes."** At its end, thermos, string round her finger, sits **Tante Fraidy** (real: `purpose/simcha.js`). "I retired in 2009. I come in for the string." In the drawer is the road plan, a line with a circle over it in red pencil, and stapled to it 37 numbered tickets, one for everybody who wanted the circle. No names. On the back of 37, in Bubbe's hand: *eggs, onions, MIREL!!* Bunim, 38, wanted the road left alone. So thirty-eight never stays; when it does come up, the string has slipped. On the wall Mayor Katz, "paved it again" (real). FRAIDY: "He was so proud. He never said why." Then Bubbe's kitchen. *Ends:* "Don't say a time." At four the couch is empty.
+**4 · Number 37.** (`number37.md`; it counts where it differs.) City Hall by night. Mirel stays outside: "I've seen it from here." The display's cord runs through the dark, past more windows than the hall has, and behind each a voice says **"Five minutes."** At its end, thermos, string round her finger, sits **Tante Fraidy** (real: `purpose/simcha.js`). "I retired in 2009. I come in for the string." In the drawer is the road plan, a line with a circle over it in red pencil, and stapled to it 37 numbered tickets, one for everybody who wanted the circle. No names. On the back of 37, in Bubbe's hand: *eggs, onions, MIREL!!* Bunim, 38, wanted the road left alone. So thirty-eight never stays; when it does come up, the string has slipped. On the wall Mayor Katz, "paved it again" (real). FRAIDY: "He was so proud. He never said why." Then Bubbe's kitchen. *Ends:* "Don't say a time." At four the couch is empty.
 
-**5 · The Trail.** Thursday, 4 am. Mirel is on East 34th with a cart, laying coins. The player pushes. On East 15th her hand goes up to knock, and comes down. "If there's ever a light on, I'll knock." At City Hall's corner Lulu tells her about 38. The cart stops. "He wasn't at the bakery," says Mirel. "I thought he was ashamed. He was in LINE?" Then the empty highway: the player writes **whatever they like** across it in gold, the last eight perhaps out of their own purse, and from the tower they watch a tired man in a minivan follow it and laugh. Up there Lulu puts her hand on the lamp beside Mirel's, and it's 1962, and she has to **hold it still**. Until she lets go. Then Mirel says the rest, and asks for one thing: "If it happens again, don't you come for me. Anybody can send a girl with a car. *Them.*" Lulu promises. *Ends:* "What's today?" "Thursday." The sea is coming over the road.
+**5 · The Trail.** (`trail.md`; it counts where it differs.) Thursday, 4 am. Mirel is on East 34th with a cart, laying coins. The player pushes. On East 15th her hand goes up to knock, and comes down. "If there's ever a light on, I'll knock." At City Hall's corner Lulu tells her about 38. The cart stops. "He wasn't at the bakery," says Mirel. "I thought he was ashamed. He was in LINE?" Then the empty highway: the player writes **whatever they like** across it in gold, the last eight perhaps out of their own purse, and from the tower they watch a tired man in a minivan follow it and laugh. Up there Lulu puts her hand on the lamp beside Mirel's, and it's 1962, and she has to **hold it still**. Until she lets go. Then Mirel says the rest, and asks for one thing: "If it happens again, don't you come for me. Anybody can send a girl with a car. *Them.*" Lulu promises. *Ends:* "What's today?" "Thursday." The sea is coming over the road.
 
-**6 · Big Water.** The exits are drowned and dark. Past the lighthouse a hundred cars go round and round, each behind the taillights in front, the first behind the last. Mirel turns the motor off and holds the beam by hand. Before Lulu drives off, she says it herself: "Five minutes." Second promise. She gets into the ring. Long, short, short. Nothing. Again. Then the beam answers. Then every car. **The ring opens** and becomes a line behind her, through the sea, along a curve of coins under the water, past a floating bagel and a drive-in that's still showing its movie, to Lakewood's ramp. The player has known how to follow a curve since the first minute.
+**6 · Big Water.** (`bigwater.md`; it counts where it differs, the last scene too.) The exits are drowned and dark. Past the lighthouse a hundred cars go round and round, each behind the taillights in front, the first behind the last. Mirel turns the motor off and holds the beam by hand. Before Lulu drives off, she says it herself: "Five minutes." Second promise. She gets into the ring. Long, short, short. Nothing. Again. Then the beam answers. Then every car. **The ring opens** and becomes a line behind her, through the sea, along a curve of coins under the water, past a floating bagel and a drive-in that's still showing its movie, to Lakewood's ramp. The player has known how to follow a curve since the first minute.
 
 Then the last car is out, and Lulu drives back along the coins as far as the turn-off, a hump of dry road two hundred metres from the tower. A minibus from Midwood is standing there with the nine who are left, engine running. The tower stood in sixty-two, it'll stand tonight; everybody says so. But in a few minutes the road is gone until the wind turns, and nobody can say when that is.
 
@@ -38,7 +38,7 @@ Two promises, and she can keep one. No menu: **drive out to her, or stop across 
 
 **She drives.** The beam comes down and lies on the road in front of her, all the way out. In the mirror the light goes on inside the bus. A door. Then the rain is in between, and she'll never know whose. Mirel is dry in ten minutes. She looks into the car, past Lulu. "Just you." "Just me." "I asked you not to." Back at the edge Bubbe leans out: "Thank God! Somebody went!" That's the sentence from sixty-two. *Hurts:* nobody will ever know if they'd have done it, they least of all. *Right:* you don't leave a woman of 83 out there to make a point. *Stays:* the light, the curves. The board: **it's on. one went.**
 
-**She stops.** Once every spring a pair of headlights stops at the turn-off, stands there as long as it takes to eat a cake, and turns round. So Mirel knows headlights that stop. In the bus nobody moves. Then Zaidy gets up. BUBBE: "Mendel. Sit down." ZAIDY: "No." Five of nine get out, Bubbe third. A rope, water to the knee. If Lulu goes too, it's "somebody went" again; all she can do is keep her headlights on them. The player holds them on, with the same hand that held the lamp. At the door: "Mirel. It's Mendel. I said five minutes." For a long time nothing. "…So come in, you're letting the wet in." They drink the tea standing, and all go back along the rope. *Hurts:* when she let go of the beam the salt got into the lamp, and it never burns again; and out there she saw it was Lulu who stopped. *Right:* it's the only thing she ever asked for. *Stays:* coins, but in the story's own copy only straight rows. The curves were trust. (In the regular game the coins stay as they are.) The board: **it's off. we went.**
+**She stops.** Once every spring a pair of headlights stops at the turn-off, stands there as long as it takes to eat a cake, and turns round. So Mirel knows headlights that stop. In the bus nobody moves. Then Zaidy gets up. BUBBE: "Mendel. Sit down." ZAIDY: "No." Five of nine get out, Bubbe third. A rope, water to the ankles. If Lulu goes too, it's "somebody went" again; all she can do is keep her headlights on them. The player holds them on, with the same hand that held the lamp. At the door: "Mirel. It's Mendel. I said five minutes." For a long time nothing. "…So come in, you're letting the wet in." They drink the tea standing, and all go back along the rope. *Hurts:* when she let go of the beam the salt got into the lamp, and it never burns again; and out there she saw it was Lulu who stopped. *Right:* it's the only thing she ever asked for. *Stays:* coins, but in the story's own copy only straight rows. The curves were trust. (In the regular game the coins stay as they are.) The board: **it's off. we went.**
 
 *Test:* I'd guess two in three drive. Neither is just worse: one breaks the promise about *them*, the other breaks "five minutes", on purpose. Whoever freezes gets the second road after 40 seconds: Zaidy gets up by himself, and Lulu didn't stop anybody. It costs the lamp all the same.
 
@@ -60,13 +60,13 @@ Two promises, and she can keep one. No menu: **drive out to her, or stop across 
 - **Leibish** did go, a few days later, with a cake. He saw washing on the line and thought: she's managing. He bakes it again every spring and eats it in the car, at the turn-off.
 - And there was an answer: "By her parents, in Buffalo." Bunim wrote to Buffalo. Her mother wrote back: *Isn't she with you, by the water?*
 
-**Why she never knocked.** On the fourth day she walked home. She stood across from the bakery, in this coat. They were buying rolls. Somebody said, "Where's Mirel?" and her best friend said, "Buffalo." *"If they'd forgotten me, that I'd understand. They had an ANSWER."* She has a library card, a boat, a dentist in Lakewood. She's no hermit, she's insulted. **It cost her** Bunim, whom she took for one of them, and pushed her cart past for sixty-odd years. "And I picked four in the morning. Who opens at four in the morning? That part was me."
+**Why she never knocked.** When the road was dry she walked home. She stood across from the bakery, in this coat. They were buying rolls. Somebody said, "Where's Mirel?" and her best friend said, "Buffalo." *"If they'd forgotten me, that I'd understand. They had an ANSWER."* She has a library card, a boat, a dentist in Lakewood. She's no hermit, she's insulted. **It cost her** Bunim, whom she took for one of them, and pushed her cart past for sixty-odd years. "And I picked four in the morning. Who opens at four in the morning? That part was me."
 
 **Why the bulb failed.** It burned out, as bulbs do. This year's stood in Bubbe's garage; everybody thought somebody else had taken it. But Mirel had a spare, behind the ironing board. The radio said big water by Thursday. "I wanted to see if they'd come. I sat in the dark one hour. Then I took my coat. I was tired of being right."
 
 **The loop.** Fraidy took the paper round, Kessler stamped it, Feldstein bent it, by Chanukah, at night, with one steamroller, from the lighthouse over the empty land till he came out behind Lakewood. "You start at the end and you don't stop. A road wants to go home." On a road that ends you have to get out and say hello. On a circle you can wave. Mirel: "I was the last stop. Whoever came, came to ME. They made me scenery. The first winter I put the kettle on for every headlight."
 
-**What Lulu loses.** "I love this road. You never have to get anywhere." She says five minutes to everybody and means it each time. She loses the story she likes best, and then learns it's about her. MIREL: "It was a good seat. You're from it." At the end Dina calls out of the car, "You coming?", and for the first time she says: "No. I'm here."
+**What Lulu loses.** "I love this road. You never have to get anywhere." She says five minutes to everybody and means it each time. She loses the story she likes best, and then learns it's about her. MIREL: "It was a good seat. Look what came of it." At the end Dina calls out of the car, "You coming?", and for the first time she says: "No. I'm here."
 
 ---
 
@@ -257,8 +257,6 @@ BUBBE: "It's late, Lulu. Go."
 
 *Night, storm, wipers. The car is heavy behind and swings late. No coins. Where this afternoon the long curve lay, the headlights find only wet road.*
 LULU: "Huh. No coins."
-*(About twelve seconds later, only if nobody is in sight yet. Small, to herself:)*
-LULU: "Five minutes, I said."
 
 *Shortly before the light, on the shoulder: a small figure in a mustard coat with big buttons, collar up, handbag, walking along the white line toward Midwood. Red hair, wet. Lulu stops, or honks and she stops.*
 
@@ -352,11 +350,6 @@ MIREL: "Then a while."
 
 *Midwood, wet. The street is full of warm windows. As the headlights reach the first house, its windows go out. Then the next house. Whichever street the player takes goes dark ahead of the car, and comes on again far behind it. Headlights off, and wait: one window lights up. Headlights on: gone. Then the shop signs, the street lamps, and then the whole town at once. Only the car's two lights are left. Mirel looks straight ahead.*
 
-*(About ten seconds in, when the first houses have gone out behind them. Not for whoever plays with the switch.)*
-MIREL: "They were up. I saw them."
-LULU: "They went to sleep."
-MIREL: "All of them?"
-*(Nobody answers. Everything comes back on, and then it goes for good.)*
 LULU: "Is it a blackout?"
 MIREL: "No."
 *(They drive.)*
@@ -442,7 +435,7 @@ MIREL: "Drive slower."
 
 *Then the sun comes out and the puddles shrink. The last one lies in the parking lot on East 8th, just big enough for a green door.*
 
-**If nothing:** she hums. After a minute: "What are we waiting for? It's only water." The puddles lie on whatever street the player takes; whoever drives round them all gets the trolley's bell from behind and is tipped over by the bus's splash.
+**If nothing:** she drums on her handbag with two fingers. After a minute: "What are we waiting for? It's only water." The puddles lie on whatever street the player takes; whoever drives round them all gets the trolley's bell from behind and is tipped over by the bus's splash.
 
 ***The horn.*** *(Dry road, today.)*
 MIREL: "You always honk two. Two is 'move.'"
@@ -542,7 +535,7 @@ MIREL: "She's wearing my earrings."
 *They drive. Sun. Lulu's hand goes to the radio and comes back. The player just drives; every street leads to the Parkway.*
 
 LULU: "She knows you. She obviously knows you."
-MIREL: "Make a right."
+MIREL: "Make a left."
 LULU: "I'm going back there. I'm going to ask her."
 MIREL: "Not now. Let her have her lunch."
 
@@ -560,6 +553,6 @@ LULU: "I never get a spot here. NEVER. Not once!"
 
 *The camera is low, on the kerb side. Between the car and the bench stands something small and red.*
 
-*Cut. End of chapter 2. Chapter 3 begins on the same picture, with Malka's voice (`forgetting.md`, section 2).*
+*Cut. End of chapter 2. Chapter 3 begins on the same picture, with Malka's voice (`forgetting.md`, 3.1).*
 
 **If nothing, or she parks somewhere else:** there is no somewhere else. After three rounds: MIREL: "There. By the bench. You passed it again."

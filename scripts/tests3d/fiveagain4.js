@@ -1,0 +1,2 @@
+// Story Mode (3d/js/features/fivemin/), chapter 4: a reload in the middle of a scene, the drive, the kerb, the strings, the hall. What it does is in five/again.js.
+module.exports = require("./five/again.js")("fiveagain4", [["uptown", { came: "late", cake: "four", crossed: "honked" }, 6], ["steps", { came: "with", cake: "six" }, 7], ["steps", { came: "late", cake: "four", crossed: "honked" }, 7], ["strings", { came: "late", cake: "four" }, 9], ["windows", { came: "back", cake: "four", sent: 1 }, 7]], 4);

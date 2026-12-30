@@ -127,7 +127,7 @@ Then the sun comes out and the puddles shrink. The last one lies in the parking 
 
 **For the story.** It's the best three minutes of the game, and that's its job. In chapter 6 a hundred cars will follow her the same way.
 
-**And whoever leads the chain to Ocean Parkway** brings the whole wedding to the bench. Mirel is pulled up and dances one round as if she were nineteen. Then, one after another, very nicely, they have to get back. This could replace the table for ten in `forgetting.md`, section 5; that writer decides. From the Ballroom the Parkway is simply a dark street at the end. No line points to it.
+**And whoever leads the chain to Ocean Parkway** brings the whole wedding to the bench. Mirel is pulled up and dances one round as if she were nineteen. Then, one after another, very nicely, they have to get back. It replaces the table for ten (decided: `forgetting.md`, section 5, G; the chain's route is in 3.8). From the Ballroom the Parkway is simply a dark street at the end. No line points to it.
 
 **Uses.** The Ballroom, Avenue M, the ring from `foot/wedding.js`.
 
@@ -139,7 +139,7 @@ Then the sun comes out and the puddles shrink. The last one lies in the parking 
 
 ## 6 · "Five minutes" (chapter 4, about 2 minutes, funny and then not)
 
-Lulu has pulled at the cord under the display. 38 comes up for a moment, all the lamps go out, and the cord leads off into the dark.
+*(Played out in `number37.md`, 4.4, which counts where it differs.)* Lulu has pulled at the cord under the display. 38 comes up for a moment, all the lamps go out, and the cord leads off into the dark.
 
 **First three seconds.** Dark. One little sign shines: BACK IN 5 MINUTES. Behind the shutter a voice says, as it always has: "Five minutes."
 
@@ -168,6 +168,8 @@ Lulu has pulled at the cord under the display. 38 comes up for a moment, all the
 ---
 
 ## 7 · What you wrote (chapter 5, about 3 minutes, beautiful, nothing at stake)
+
+*To build from: `trail.md`, 5.5, 5.6 and section 4, how one writes. It counts where it differs.*
 
 **First three seconds.** Half past four, no wind, the wet highway empty and full of stars. Every ten seconds the beam comes over, and each time all the coins behind the cart flash, back to the edge of the town.
 
@@ -199,6 +201,8 @@ It's better than laying only her own, because pushing a cart should cost nothing
 
 ## 8 · Hold it still (chapter 5, 1 to 5 minutes, dark)
 
+*To build from: `trail.md`, 5.7. No button is held: the light stays by itself, the wind moves it, and letting go is doing nothing. What makes it hard are two small lights at the bend.*
+
 Up in the lamp room Lulu puts her hand on the brass handle, beside Mirel's. The stars go out. It's 1962, it's raining, and the hand on the handle is nineteen.
 
 **First three seconds.** From the tower, night: a string of headlights, small as beads, creeping along a road one can't see, away from us. Where the beam lies there's a road. Where it doesn't, there's water.
@@ -228,6 +232,8 @@ Then she says the rest: the bakery, Buffalo, and what she wants if it happens ag
 ---
 
 ## 9 · The ring opens (chapter 6, about 5 minutes, the biggest)
+
+*To build from: `bigwater.md`, 6.3 and 6.6. It counts where it differs: the ring lies where the bus used to turn round, the cars circle because the light does, and the line they make is the one the player drew.*
 
 **First three seconds.** From the last hill: the sea has come over the highway, flat and black from one side to the other, and out in the middle of it a ring of a hundred lights is turning, quite slowly.
 

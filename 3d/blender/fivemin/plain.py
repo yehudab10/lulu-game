@@ -33,10 +33,11 @@ def arm(m, j, R, col, kind=PLAIN, part="all", to=.96, n=8, rings=7, cuff=None, d
         path = np.array([sh + AD * z for z in t]); e = path[-1]; path = np.concatenate([path, [e - AD * .004, e - AD * .05]]); V, T = tube(path[:rings], [(a, a * 1.05) for a in r], n, up=(0, 0, 1), caps=(True, False)); V, T = side(V, T, g); m.add(V, T, col, armw(j, q, g), part, kind=kind, s=lambda v: np.tile(np.cos(np.arange(n) * 2 * math.pi / n) * .06, 40)[:len(v)])
         V, T = grid([[o + (TH * math.cos(z) + PN * math.sin(z)) * b for z in np.arange(n) * 2 * math.pi / n] for o, b in ((e, r[-1]), (e - AD * .05, r[-1] * .7))]); V, T = side(V, T, g); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); k = (e - AD * .025) * [g, 1, 1]; T = T[:, ::-1] if (f * (k - V[T].mean(1))).sum() < 0 else T; m.add(V, T, C(col) * dark, armw(j, q, g), part, .6, kind=kind)
         if cuff: V, T = tube([sh + AD * (L * to - .035), sh + AD * (L * to - .032), sh + AD * (L * to + .002)], [r[-1] * 1.02, r[-1] * 1.14, r[-1] * 1.16], n, up=(0, 0, 1), caps=(True, True)); V, T = side(V, T, g); m.add(V, T, cuff[0], armw(j, q, g), part, crease=50, kind=cuff[1])
-def trousers(m, j, R, col, kind=PLAIN, part="all", n=9, puddle=0.):
+def trousers(m, j, R, col, kind=PLAIN, part="all", n=9, puddle=0., only="LR"):
     """R: [(how far down 0..1, radius, z)]; puddle: too long, they lie on the shoes"""
     th, sn, ft = (np.array(j[q]) for q in ("thigh", "shin", "foot")); K = (th[1] - sn[1]) / (th[1] - ft[1])
     for q, g in (("L", 1), ("R", -1)):
+        if q not in only: continue
         P = [th + (sn - th) * (t / K) + [0, 0, z] if t < K else sn + (ft - sn) * ((t - K) / (1 - K)) + [0, 0, z] for t, _, z in R]; V, T = tube(P, [(a * 1.04, a) for _, a, _ in R], n, up=(0, 0, 1), caps=(False, True))
         def w(p, q=q): k = float(S(sn[1] + .05, sn[1] - .05, p[1])); f = float(S(ft[1] + .03, ft[1] - .02, p[1])) * .8; return {"thigh" + q: 1 - k, "shin" + q: k * (1 - f), "foot" + q: k * f}
         V, T = side(V, T, g); m.add(V, T, col, w, part, kind=kind, s=lambda v: np.tile(np.cos(np.arange(n) * 2 * math.pi / n) * .09, 40)[:len(v)])
