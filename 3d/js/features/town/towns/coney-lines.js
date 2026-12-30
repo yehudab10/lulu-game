@@ -29,7 +29,7 @@ export const GOSSIP = {
     honk: [], cops: [], stopSign: [], crash: [], jack: [], sidewalk: [], geese: [], oneway: [], asp: [], train: [],
 };
 export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [
-    "CONEY ISLAND?! Wear a hat. The wind there took your Zaidy's hat in 1958 and we never saw it again.",
+    "CONEY ISLAND?! Wear a hat. The wind there took your Zaidy's hat in 1968 and we never saw it again.",
     "If you find a hat, brown, size 7 and a half, it's his.",
 ] };
 export { PEOPLE } from "../../coney/data.js";

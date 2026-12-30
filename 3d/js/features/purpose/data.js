@@ -186,7 +186,7 @@ export const GIFTS = {
     bubbe: {
         like: {
             il_halva: "REAL halva. Not the Brooklyn lie. Come here. I'm telling the whole block who brought it.",
-            il_bomba: "Bomba! Your Zeidy, alav hashalom, ate these by the bag. Wait till Mrs. Fruchter hears MY granddaughter was in Israel.",
+            il_bomba: "Bomba! Your Zeidy eats these by the bag. Wait till Mrs. Fruchter hears MY granddaughter was in Israel.",
             "*": "From Eretz Yisroel? For your Bubbe? I'm telling everyone. EVERYONE. Fraidy! FRAIDY! Look what she brought!" } },
 };
 

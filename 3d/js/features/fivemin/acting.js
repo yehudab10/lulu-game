@@ -134,7 +134,7 @@ export class Folk {
     /** wet through: darker, and it shines. deep: how much darker still what's knitted gets (0 … 1) */
     soaked(on = true, deep = 0) { const m = material(Object.assign({}, this.def.style, { wet: +on, deep: on ? deep : 0 })); this.faceMesh.material = this.bodyMesh.material = m; return this; }
     /** Wet from below, up to h metres (0: dry): hems, trouser legs, slippers. A material of its own, so it can change with every picture. */
-    wetTo(h) { if (!this.lowM) { const was = this.goneW || this.bodyMesh.material, m = this.lowM = material(was.userData.style, true); this.own.addEventListener("dispose", () => m.dispose()); if (this.goneM) { this.goneM.dispose(); this.goneM = null; this.gone = 0; } this.goneW = m; this.faceMesh.material = this.bodyMesh.material = m; } this.lowM.userData.low.value = h; return this; }
+    wetTo(h) { if (!this.lowM) { if (this.gone) this.fade(0); const was = this.goneW || this.bodyMesh.material, m = this.lowM = material(was.userData.style, true); this.own.addEventListener("dispose", () => m.dispose()); if (this.goneM) { this.goneM.dispose(); this.goneM = null; this.gone = 0; } this.goneW = m; this.faceMesh.material = this.bodyMesh.material = m; } this.lowM.userData.low.value = h; return this; }
     /** Into a pose (people.js › poses) in `secs`. It stays until the next one. */
     pose(name, secs = 0.45) { if (this.cur && this.cur.name === name) return this; const p = this.def.poses[name]; if (!p) { console.error("[story] no pose", this.def.name, name); return this; } this.snap(secs); this.cur = p; this.cur.name = name; this.pt = 0; return this; }
     /** Something short that comes back by itself: act("laugh"). */
@@ -147,7 +147,7 @@ export class Folk {
     socket(n) { return this.B[n]; }
     /** k: 0 she's there … 1 she isn't drawn (what she holds goes at the half). Her shadow stays. */
     fade(k) {
-        k = k < 0.01 ? 0 : k > 0.99 ? 1 : k; const was = this.gone || 0; if (k === was) return; this.gone = k; const now = this.bodyMesh.material; if (now !== this.goneM && now !== this.goneW) { if (this.goneM) this.goneM.dispose(); const m = this.goneM = material(now.userData.style, true); m.userData.low = now.userData.low; this.goneW = now; this.own.addEventListener("dispose", () => m.dispose()); }
+        k = k < 0.01 ? 0 : k > 0.99 ? 1 : k; const was = this.gone || 0; if (k === was) return; this.gone = k; const now = this.bodyMesh.material; if (!this.goneM || now !== this.goneM && now !== this.goneW) { if (this.goneM) this.goneM.dispose(); const m = this.goneM = material(now.userData.style, true); m.userData.low = now.userData.low; this.goneW = now; this.own.addEventListener("dispose", () => m.dispose()); }
         this.goneM.userData.gone.value = k; const mat = k ? this.goneM : this.goneW; for (const o of [this.bodyMesh, this.faceMesh]) if (o.material === this.goneM || o.material === this.goneW) o.material = mat;
         if (k > 0.5 !== was > 0.5) this.obj.traverse(o => { if ((o.isMesh || o.isSprite) && o !== this.bodyMesh && o !== this.faceMesh && !(o.material.userData && o.material.userData.gone)) { if (k > 0.5) o.layers.disable(0); else o.layers.enable(0); } });
     }
