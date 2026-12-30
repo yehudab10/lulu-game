@@ -40,8 +40,8 @@ class Face:
             for q, d in s.skinmorphs(V).items(): D[q] = D.get(q, 0) + d
         return s.m.add(V, T, k.reshape(-1, 3), s.w, "ink", ao, N, D, kind=kind)
     # one eye: white, iris, two lids, lashes. x is outward, so both sides are one drawing
-    def eyes(s, x, y, w, h, iris="#4a2a18", r=(.028, .031), rest=.12, low=.03, lid=None, shadow=None, lash="#2a1712", white="#f4efe6", tilt=.0, bulge=.004, look=(.013, .012), wing=.10, lashw=.0055, crease=.82, old=0., sq=.42, wide=-.14, slant=0., glad=False):
-        """glad: also the shape of eyes that laugh, shut into arcs from below"""
+    def eyes(s, x, y, w, h, iris="#4a2a18", r=(.028, .031), rest=.12, low=.03, lid=None, shadow=None, lash="#2a1712", white="#f4efe6", tilt=.0, bulge=.004, look=(.013, .012), wing=.10, lashw=.0055, crease=.82, old=0., sq=.42, wide=-.14, slant=0., glad=False, wink=0):
+        """wink: 1 or -1, the eye (her left, her right) that can also shut by itself; glad: also the shape of eyes that laugh, shut into arcs from below"""
         lid = s.skin * .93 if lid is None else C(lid); n = 7 if s.lo else 11; M = 10 if s.lo else 18; ct, st = math.cos(tilt), math.sin(tilt)
         for g in (1, -1):
             loc = lambda a, b: np.stack([g * (x + np.asarray(a) * ct - np.asarray(b) * st), y + np.asarray(a) * st + np.asarray(b) * ct], -1); bul = lambda a, b: bulge * np.clip(1 - (np.asarray(a) / w) ** 2 - (np.asarray(b) / h) ** 2, 0, 1)
@@ -66,15 +66,15 @@ class Face:
                 for k in ks: b = top + (e - top) * k; R.append(loc(X_, b)); O.append((-.0012 if k == 0 else .0100 if k > .3 else .0080) + bul(X_, b) * (k > 0) - .003 * np.abs(q) ** 6)
                 return R, O
             sha = C(shadow) if shadow else lid * .93; kc = [np.tile(s.skin, (n, 1)), np.tile(s.skin * [.80, .70, .66], (n, 1)), np.tile(mix(lid, sha, .45), (n, 1)), np.tile(sha, (n, 1)), np.tile(sha * .92, (n, 1))]
-            s.flat(*upper(rest), np.array(kc[::2] if s.lo else kc), False, {"blink": upper(1.), "wide": upper(wide), "heavy": upper(.5), **({"glad": upper(1., "glad")} if glad else {}), **({"sad": upper(rest, "sad"), "mad": upper(rest, "mad")} if slant else {}), **({"ache": upper(rest + .04, "ache")} if s.near else {})}, kind=SKINNY)
+            s.flat(*upper(rest), np.array(kc[::2] if s.lo else kc), False, {"blink": upper(1.), "wide": upper(wide), "heavy": upper(.5), **({"wink": upper(1.)} if g == wink else {}), **({"glad": upper(1., "glad")} if glad else {}), **({"sad": upper(rest, "sad"), "mad": upper(rest, "mad")} if slant else {}), **({"ache": upper(rest + .04, "ache")} if s.near else {})}, kind=SKINNY)
             def lash_(t, m=""):
                 e = (h * 1.03 * (1 - t) - h * 1.02 * t) * cv + tl_[m] * np.maximum(cv, .55) if m != "glad" else ga; th = lashw * (.35 + .65 * S(-1, .6, q)); xx = X_ + np.where(q > .9, w * wing, 0); up = np.where(q > .9, h * wing * (1.1 - t * 1.6), 0); return [loc(xx, e - th * .25 + up), loc(xx, e + th + up)], np.stack([.0112 + bul(X_, e), .0118 + bul(X_, e)])
-            s.flat(*lash_(rest), C(lash), False, {"blink": lash_(1.), "wide": lash_(wide), "heavy": lash_(.5), **({"glad": lash_(1., "glad")} if glad else {}), **({"sad": lash_(rest, "sad"), "mad": lash_(rest, "mad")} if slant else {}), **({"ache": lash_(rest + .04, "ache")} if s.near else {})}, ao=0)
+            s.flat(*lash_(rest), C(lash), False, {"blink": lash_(1.), "wide": lash_(wide), "heavy": lash_(.5), **({"wink": lash_(1.)} if g == wink else {}), **({"glad": lash_(1., "glad")} if glad else {}), **({"sad": lash_(rest, "sad"), "mad": lash_(rest, "mad")} if slant else {}), **({"ache": lash_(rest + .04, "ache")} if s.near else {})}, ao=0)
             def lower(t, m=""):
                 bot = -h * 1.22 * cv - h * .04; e = (-h * 1.03 * (1 - t) + h * .55 * t) * cv if m != "glad" else ga; R, O = [], []
                 for k in ((0, .5, 1.) if s.lo else (0, .3, .72, 1.)): b = bot + (e - bot) * k; R.append(loc(X_, b)); O.append((-.0012 if k == 0 else .0062 + .013 * max(0, t - .2)) + bul(X_, b) * (k > 0) - .003 * np.abs(q) ** 6)
                 return R, O
-            s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))][-3 if s.lo else 0:]), False, {"squint": lower(sq), **({"glad": lower(.35, "glad")} if glad else {}), **({"ache": lower(low + .05)} if s.near else {})}, kind=SKINNY)
+            s.flat(*lower(low), np.array([np.tile(s.skin * (1 - old * .12), (n, 1)), np.tile(s.skin * [.95, .88, .86], (n, 1)), np.tile(s.skin * [.97, .90, .88], (n, 1)), np.tile(s.skin * [.62, .42, .38], (n, 1))][-3 if s.lo else 0:]), False, {**({"wink": lower(.05)} if g == wink else {}), "squint": lower(sq), **({"glad": lower(.35, "glad")} if glad else {}), **({"ache": lower(low + .05)} if s.near else {})}, kind=SKINNY)
             if s.near:          # (water along the lower lid: behind it until `well`)
                 q0 = q; q = np.linspace(-1, 1, 7); m_ = 7; q_ = q * .70; X2 = q_ * w * 1.08; c2 = (1 - np.abs(q_) ** 2.2) ** (1 / 2.2); fat = (1 - np.abs(q) ** 2.4) * (1 + .10 * np.cos(q * 5 + 1))
                 def wet(t, k):

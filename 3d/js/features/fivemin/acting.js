@@ -83,7 +83,7 @@ class Face {
         if (!this.still || this.blinkT <= 0) this.blinkT -= dt; if (this.blinkT <= 0) { this.bl = 0.17; this.blinkT = Math.random() < 0.16 ? 0.28 : rnd(2, 5.5); } if (this.bl > 0) { this.bl -= dt; W.blink = Math.max(W.blink || 0, Math.sin(clamp(1 - this.bl / 0.17) * Math.PI) ** 0.7); }
         if (this.fl) { const a = Math.max(0, Math.sin(this.t * 1.9)) ** 3; W.blink += this.fl * (0.35 + a) * (0.6 * Math.sin(this.t * 31) + 0.4 * Math.sin(this.t * 19.3 + 1)) - this.fl * 0.8 * a; }
         // the upper lid goes with the eye
-        const [ex, ey] = this.eye; W.lookX = ex; W.lookY = ey; if (ey < 0) W.heavy = Math.max(W.heavy, -ey * 0.75); else W.wide = Math.max(W.wide, ey * 0.55); W.heavy *= 1 - clamp(W.blink); W.wide *= 1 - clamp(W.blink); if (W.ache) W.ache *= 1 - 0.7 * clamp(W.blink); W.squint = Math.min(W.squint + 0.3 * W.smile + 0.95 * W.laugh, 1 - 0.95 * clamp(W.blink), 1.35 - W.heavy); if (W.glad) { const q = 1 - W.glad; W.blink = (W.blink || 0) * q; W.heavy *= q; W.wide *= q; W.squint *= q; }
+        const [ex, ey] = this.eye; W.lookX = ex; W.lookY = ey; if (ey < 0) W.heavy = Math.max(W.heavy, -ey * 0.75); else W.wide = Math.max(W.wide, ey * 0.55); W.heavy *= 1 - clamp(W.blink); W.wide *= 1 - clamp(W.blink); if (W.ache) W.ache *= 1 - 0.7 * clamp(W.blink); W.squint = Math.min(W.squint + 0.3 * W.smile + 0.95 * W.laugh, 1 - 0.95 * clamp(W.blink), 1.35 - W.heavy); if (W.wink) W.wink *= Math.max(0, 1 - clamp(W.blink) - 0.34 * W.heavy + 0.26 * W.wide); if (W.glad) { const q = 1 - W.glad; W.blink = (W.blink || 0) * q; W.heavy *= q; W.wide *= q; W.squint *= q; }
         for (const q in this.D) this.W[this.D[q]] = W[q] || 0;
     }
 }

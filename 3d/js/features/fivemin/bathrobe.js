@@ -4,6 +4,7 @@
 //   door: the elevator opens, it's in his hands before him (mood seen)          play · high (over the roofs, a signal) · playSit (for one person): it's at his lips, his fingers and cheeks go (moods plays, soft: his eyes shut)          hides: behind his back, and he rises on his toes (nothing)
 //   asks: "Is anybody sitting there?" (asks)          tray: before him on both hands          push: one finger, a little push up (helps; b.hand says where)          pocket: that hand's in his pocket (wasntme)
 //   chair: at a table, on a seat 0.465 high, .obj where his feet are: the trumpet on his knees          eats: the same, a fork (eats)          tells: he shows how big, and every time it's bigger (tells)
+//   HIS YARMULKE STAYS OFF IN THE KITCHEN (5.8, 5.9, and whenever they're all together there): wear({ kippah: false }). One of the neighbors at that table wears one, the one with the foil dish: one of him, not three. In his own scenes it's as it was accepted. Please don't turn it back on there.
 import { models } from "../../models.js";
 import { inWater } from "./wading.js";
 import { Neighbor } from "./street.js";
