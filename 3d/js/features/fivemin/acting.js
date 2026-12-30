@@ -2,6 +2,7 @@
 // Two draws a person: the face (its expressions are morph targets) and the rest (what somebody wears or holds is a choice of triangles in one mesh: wear()).
 import * as THREE from "three";
 import * as SK from "three/addons/utils/SkeletonUtils.js";
+import { level } from "./voice.js";
 
 const V = THREE.Vector3, Q = THREE.Quaternion, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = clamp(k), k * k * (3 - 2 * k)), rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -60,8 +61,10 @@ class Face {
     update(dt, talk) {
         this.t += dt; const k = 1 - Math.exp(-dt * 8), W = {}; for (const q in this.D) { this.w[q] = lerp(this.w[q] || 0, this.mood[q] || 0, k); W[q] = this.w[q]; } this.head.lerp(this.hd, 1 - Math.exp(-dt * 5));
         // (words: a new shape every seventh of a second, a breath between phrases; no two alike)
-        this.talk = lerp(this.talk, talk ? 1 : 0, 1 - Math.exp(-dt * (talk ? 14 : 9))); if (talk) { this.syl -= dt; if (this.syl <= 0) { this.beat++; const rest = this.beat > 7 && Math.random() < 0.22; if (rest) this.beat = 0; this.vt = rest ? { press: 0.15 } : SAYS[Math.floor(Math.random() * SAYS.length)]; this.syl = rest ? rnd(0.16, 0.3) : rnd(0.085, 0.165) / this.eager; if (Math.random() < 0.3) this.stress = 1; } } else this.vt = {}; this.stress *= Math.exp(-dt * 5);
-        const kv = 1 - Math.exp(-dt * 24); for (const q of MOUTH) this.v[q] = lerp(this.v[q] || 0, this.vt[q] || 0, kv); const hush = 1 - 0.62 * this.talk; for (const q of MOUTH) if (q in W) W[q] = W[q] * (q === "smile" || q === "smirk" || q === "frown" ? 1 - 0.35 * this.talk : hush) + this.v[q] * (q === "press" ? 1 : 1 - 0.55 * (this.w.laugh || 0)); if ("browL" in W) { W.browL += this.stress * 0.4 * this.talk; W.browR += this.stress * 0.4 * this.talk; }
+        // (a line somebody says aloud: the mouth goes with the voice, and is shut when the voice is)
+        const lv = talk ? level() : null, say = talk && (lv === null || lv > 0.12), wide = lv === null ? 1 : 0.45 + 0.65 * lv;
+        this.talk = lerp(this.talk, talk ? 1 : 0, 1 - Math.exp(-dt * (talk ? 14 : 9))); if (say) { this.syl -= dt; if (this.syl <= 0) { this.beat++; const rest = this.beat > 7 && Math.random() < 0.22; if (rest) this.beat = 0; this.vt = rest ? { press: 0.15 } : SAYS[Math.floor(Math.random() * SAYS.length)]; this.syl = rest ? rnd(0.16, 0.3) : rnd(0.085, 0.165) / this.eager; if (Math.random() < 0.3) this.stress = 1; } } else this.vt = {}; this.stress *= Math.exp(-dt * 5);
+        const kv = 1 - Math.exp(-dt * 24); for (const q of MOUTH) this.v[q] = lerp(this.v[q] || 0, this.vt[q] || 0, kv); const hush = 1 - 0.62 * this.talk; for (const q of MOUTH) if (q in W) W[q] = W[q] * (q === "smile" || q === "smirk" || q === "frown" ? 1 - 0.35 * this.talk : hush) + wide * this.v[q] * (q === "press" ? 1 : 1 - 0.55 * (this.w.laugh || 0)); if ("browL" in W) { W.browL += this.stress * 0.4 * this.talk; W.browR += this.stress * 0.4 * this.talk; }
         // blinking: when the eyes jump, else every few seconds, sometimes twice
         this.blinkT -= dt; if (this.blinkT <= 0) { this.bl = 0.17; this.blinkT = Math.random() < 0.16 ? 0.28 : rnd(2, 5.5); } if (this.bl > 0) { this.bl -= dt; W.blink = Math.max(W.blink || 0, Math.sin(clamp(1 - this.bl / 0.17) * Math.PI) ** 0.7); }
         // the upper lid goes with the eye
