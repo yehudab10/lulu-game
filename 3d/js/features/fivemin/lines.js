@@ -807,6 +807,14 @@ export const SAY = {
     isthislakewood: ["bagelman", "Is this Lakewood?"],
     almostlake: ["lulu", "Almost!"],
     thankslady: ["bagelman", "Thank you!"],
+    // 6.4 a bowl of soup
+    longway6: ["dina", "That was the LONG way."],
+    eatwhile: ["ima", "Eat. It's barley."],
+    thelady: ["aunt", "And the lady with the light? Did somebody get her?"],
+    somebodygot6: ["knee", "Somebody got her."],
+    whereto: ["dina", "Where are you going?"],
+    justback: ["lulu", "Back."],
+    thatsforyou: ["dina", "That's for you."],
     // 6.6 the way across, when she stops
     mendelsit: ["bubbe", "Mendel. Sit down."],
     zaidyno: ["zaidy", "No."],

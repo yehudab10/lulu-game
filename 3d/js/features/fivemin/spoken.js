@@ -30,6 +30,8 @@ export const ALSO = {
     hold: ["keepitthere", "backinfivethen", "thoughtsotoo", "tookitagain", "iletgo", "letgoalot", "thatsfivenow", "twolights", "twopuddles", "roaddips", "lastcar", "showingoff", "ifyougotin", "goodseat", "lookwhatcame"],
     them: ["whendry", "acrossfrom", "theysawyou", "wheresmirel", "whybuffalo", "parentsthere", "hadananswer", "didntyouyell", "gotdark", "whosupatfour", "bunimwas", "yesisaw", "hadabulb", "isawit", "thewholetime", "wouldtheycome", "onehour", "soicame", "youcame", "dontyoucome", "whynotme", "anybodycansend", "wantthem", "ipromise", "whatsitnow", "itsthursday"],
     write: ["isthatit"],
+    // chapter 6
+    bagel: ["isthislakewood", "almostlake", "thankslady"], soup: ["longway6", "eatwhile", "thelady", "somebodygot6", "whereto", "justback", "thatsforyou"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
