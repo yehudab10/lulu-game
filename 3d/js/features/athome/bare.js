@@ -2,7 +2,7 @@
 // The door opens and the light falls into the hall. Three empty rooms, evening sun across the floor, one big window; and below it a sidewalk full of furniture.
 // ONE WORLD: her rooms as the still picture has them (flatroom.js, the window at +z), behind their door the regular game's hall (apartments/parts.js), before their window the house's front, thirty meters of air and Bulk Night (front.js, sidewalk.js). Only one side of the window is drawn at a time: out(true | false).
 // THE LIGHT: there's nothing in here but light, so it's worked out, not baked: every wall and floor asks whether the sun reaches it, through the four panes, past Lulu, and out in the hall through the door as far as it's open. The same on every device.
-// THE HANDS   the stick walks her, every step answers · ✋ at the stove: the pot · ✋ anywhere else: "Hello!" · ✋ at the window (both hands free) · ✋ the sash. Whoever does nothing: she does it all by herself, one after the other, and down there the couple gets up and takes the couch by its ends.
+// THE HANDS   the stick walks her, every step answers · ✋ at the stove: the pot · ✋ anywhere else: "Hello!" · ✋ at the window (both hands free) · ✋ the sash. Whoever does nothing: she does it all by herself, one after the other, and down there the couple gets up and takes the couch by its ends (they do that anyhow; then one sees it).
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -45,6 +45,17 @@ float sunny(vec3 p) {
     vec2 d = uHer.xy - p.xz, s = uSun.xz; float l = dot(s, s), k = dot(d, s) / l; if (k > 0.0) { float o = abs(d.x * s.y - d.y * s.x) / sqrt(l), y = p.y + k * uSun.y, r = y < 0.92 ? mix(0.27, 0.15, y / 0.92) : y < 1.24 ? 0.20 : y < 1.62 ? 0.215 * sqrt(max(0.0, 1.0 - pow((y - 1.40) / 0.23, 2.0))) : 0.0; a *= 1.0 - uHer.z * smoothstep(-0.03 - 0.012 * k, 0.03 + 0.012 * k, r - o) * step(y, 1.63); }
     return a;
 }
+// The side rooms get no sun, only what the big room's floor sends in at the door: warm, and less and less of it. Their corners are darker, and so is the floor before stove and counter.
+vec3 bounced(vec3 p, vec3 c) {
+    float x = abs(p.x); if (x < 3.09 || x > 9.3 || p.z < -2.9 || p.z > 2.9) return c;
+    vec3 d = vec3(x - 3.1, p.y - 0.5, p.z + 0.62); float l = dot(d, d);
+    vec3 h = vec3(9.2 - x, x - 3.1, min(2.8 - p.z, p.z + 2.8)), w = vec3(min(h.x, h.y), h.z, min(p.y, 2.71 - p.y)); float lo = min(w.x, min(w.y, w.z)), hi = max(w.x, max(w.y, w.z)), mid = w.x + w.y + w.z - lo - hi;
+    float o = 1.0 - 0.34 * exp(-max(0.0, mid) / 0.30);
+    if (p.x > 8.49 && p.z > -1.67) { o = mix(0.35, 1.0, smoothstep(0.0, 0.20, p.y)); }
+    else if (p.x > 0.0 && p.y < 0.05) { vec2 q = vec2(max(0.0, 8.50 - p.x), max(0.0, -1.66 - p.z)); o *= 1.0 - 0.52 * exp(-length(q) / 0.20); }
+    else if (p.x > 0.0 && p.x > 9.0 && p.y > 0.9) o *= 1.0 - 0.25 * exp(-(p.y - 0.9) / 0.12);
+    return c * vec3(0.76, 0.72, 0.68) * o + vec3(1.0, 0.72, 0.48) * (4.0 / (1.0 + l * 0.16)) * o;
+}
 `;
 
 export class Bare extends Scene {
@@ -56,7 +67,7 @@ export class Bare extends Scene {
     }
     /** A copy of what it's made of that knows where the sun gets in */
     sunny(root, more = "") {
-        const M = new Map(), U = this.U; root.traverse(o => { if (!o.isMesh || !o.material.isMeshStandardMaterial || o.material.transparent) return; let m = M.get(o.material); if (!m) { m = this.own(o.material.clone()); m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = "varying vec3 vSunP;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvSunP = (modelMatrix * vec4(transformed, 1.0)).xyz;"); s.fragmentShader = SUNNY + s.fragmentShader.replace("void main() {", "void main() {\n" + more).replace("#include <lights_fragment_begin>", THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );", `getDirectionalLightInfo( directionalLight, directLight );\n#if UNROLLED_LOOP_INDEX == 0\ndirectLight.color *= ${more ? "3.4" : "2.0"} * sunny(vSunP);\n#endif\n`)); }; m.customProgramCacheKey = () => "sunny" + more; M.set(o.material, m); } o.material = m; o.receiveShadow = false; });
+        const M = new Map(), U = this.U; root.traverse(o => { if (!o.isMesh || !o.material.isMeshStandardMaterial || o.material.transparent) return; let m = M.get(o.material); if (!m) { m = this.own(o.material.clone()); m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = "varying vec3 vSunP;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvSunP = (modelMatrix * vec4(transformed, 1.0)).xyz;"); s.fragmentShader = SUNNY + s.fragmentShader.replace("void main() {", "void main() {\n" + more).replace("#include <lights_fragment_begin>", THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );", `getDirectionalLightInfo( directionalLight, directLight );\n#if UNROLLED_LOOP_INDEX == 0\ndirectLight.color *= ${more ? "3.4" : "2.0"} * sunny(vSunP);\n#endif\n`) + (more ? "" : "\n#if defined( RE_IndirectDiffuse )\nirradiance = bounced(vSunP, irradiance);\n#endif\n")); }; m.customProgramCacheKey = () => "sunny" + more; M.set(o.material, m); } o.material = m; o.receiveShadow = false; });
     }
     rooms() {
         const g = this.g = new THREE.Group(), own = this.own; this.set = this.room; const F = this.flat = makeFlat({ own, add: o => g.add(o) }, { id: this.id }), V = F.V; if (F.shade) F.shade.visible = F.shade.castShadow = false; if (F.patch) F.patch.visible = false; this.room.add(g); this.X = -F.plan.doorX;
@@ -95,7 +106,7 @@ export class Bare extends Scene {
         L.steps = () => { const e = this.inside ? 1 : 0; noise(0.03, 0.09, 1500); if (e) { noise(0.035, 0.05, 1100, 0.13); noise(0.04, 0.026, 850, 0.27); noise(0.05, 0.012, 650, 0.43); } }; if (this.from === "door") { L.put(this.X + 0.44, -3.66, 0); this.holds(true); } else { this.swing(0); this.inside = true; L.put(this.X + 0.70, -0.85, 0); this.holds(true); if (this.from === "window") { this.down(); L.put(0.9, 1.2, 0); } } this.solid = this.flat.walls.map(q => ({ ...q })); this.bounds = null;
     }
     holds(on) { const p = this.pot; if (on) { this.L.f.obj.add(p); p.position.set(0.045, 1.015, 0.255); p.rotation.set(0, 0.3, 0); this.L.pose("coatarm", 0.3); } else { this.g.add(p); this.L.pose("stand", 0.4); } this.arm = on; }
-    down() { this.holds(false); this.pot.position.set(...this.stove); this.pot.rotation.set(0, 0.4, 0); this.potOn = true; }
+    down() { this.holds(false); this.pot.position.set(...this.stove); this.pot.rotation.set(0, PI / 2, 0); this.potOn = true; }
     walls = L => { const x = L.x, r = x < -3.1 ? [-9.15, -3.25] : x > 3.1 ? [3.25, 9.15] : [-2.95, 2.95]; if (L.z < -2.7) return null; const across = this.F && Math.abs(this.c.x) > 3.1 !== Math.abs(x) > 3.1; if (Math.abs(Math.abs(x) - 3.1) < (across ? 1.3 : 0.55) && L.z > -1.4 && L.z < 0.2) { r[0] = Math.min(r[0], x - 4); r[1] = Math.max(r[1], x + 4); r[0] = Math.max(-9.1, r[0]); r[1] = Math.min(9.1, r[1]); return { x0: r[0], x1: r[1], z0: Math.max(-1.15, L.z - 0.7), z1: Math.min(0, L.z + 0.7) }; } return { x0: r[0], x1: r[1], z0: -2.6, z1: 2.55 }; };
 
     shots() {
@@ -104,6 +115,8 @@ export class Bare extends Scene {
             hall: { up: [X - 1.55, 2.25, -5.82, X + 0.12, 0.78, -3.6, 58], wide: [X - 1.9, 2.05, -5.85, X + 0.35, 0.92, -3.4, 46], to: { up: [X - 1.35, 2.15, -5.82, X + 0.10, 0.84, -3.4, 56], wide: [X - 1.65, 1.95, -5.85, X + 0.33, 0.95, -3.2, 44] }, sec: 4.5, about: ["L"] },
             // from the window back: all that floor, and she's in the door
             rooms: { up: [1.55, 2.20, 2.55, -0.75, 0.72, -2.4, 62], wide: [2.55, 1.95, 2.50, -0.75, 0.80, -2.0, 50], to: { up: [1.35, 1.95, 2.55, -0.80, 0.78, -2.2, 61], wide: [2.35, 1.75, 2.50, -0.75, 0.82, -1.9, 48] }, sec: 5, about: ["L"] },
+            // beside her, over the counter: the pot in her hands, and then on the stove
+            stove: { up: [8.10, 1.52, 0.90, 8.50, 1.10, -1.24, 47], wide: [8.20, 1.50, 0.70, 8.52, 1.14, -1.24, 36], about: ["L"] },
             hello: { up: [0.0, 1.35, 2.3, 0.0, 1.10, -1.2, 50], wide: [0.0, 1.35, 2.3, 0.0, 1.1, -1.2, 42] },
             // the glass: the whole Parkway down to the line at the end; and then what's right under it
             glass: { up: [wx, 1.86, 2.38, wx + 0.1, 1.80, 8, 66], wide: [wx, 1.80, 2.30, wx + 0.1, 1.78, 8, 50] }, glass2: { up: [wx, 1.78, 2.66, wx + 0.1, -2.6, 8, 66], wide: [wx, 1.74, 2.66, wx + 0.1, -2.2, 8, 50] },
@@ -111,7 +124,8 @@ export class Bare extends Scene {
             ends: { up: [cx + 0.5, cy + 8.6, cz + 12.2, cx, cy + 0.7, cz, 42], wide: [cx + 1.2, cy + 7.6, cz + 12, cx, cy + 0.7, cz, 24] },
             sash: { up: [this.WX + 0.55, 1.12, OUT.z + 2.45, this.WX + 0.04, 1.30, OUT.z - 0.4, 46], wide: [this.WX + 1.0, 1.10, OUT.z + 2.3, this.WX + 0.30, 1.32, OUT.z - 0.4, 37], about: ["L"] },
             shout: { up: [this.WX + 0.45, 1.02, OUT.z + 2.5, this.WX + 0.04, 1.30, OUT.z + 0.1, 41], wide: [this.WX + 0.95, 1.0, OUT.z + 2.4, this.WX + 0.42, 1.30, OUT.z, 34], about: ["L"] },
-            heard: { up: [cx + 0.5, cy + 9.4, cz + 13.0, cx, cy + 1.3, cz, 46], wide: [cx + 1.2, cy + 8.2, cz + 12.4, cx, cy + 1.0, cz, 28] },
+            // over the awning, from her side of the street: all those faces, and two of them with their hands under a couch
+            heard: { up: [cx - 4.5, cy + 6.6, OUT.z + 2.3, cx + 0.05, cy + 0.7, cz, 43], wide: [cx - 4.0, cy + 6.6, OUT.z + 3.6, cx - 0.30, cy + 0.6, cz, 37], to: { up: [cx - 4.6, cy + 6.4, OUT.z + 2.4, cx + 0.05, cy + 0.7, cz, 41], wide: [cx - 4.1, cy + 6.4, OUT.z + 3.7, cx - 0.30, cy + 0.6, cz, 35.5] }, sec: 4 },
         };
         this.on.echohello = () => { this.L.f.feel("laugh"); this.L.f.look(null); for (const [d, v] of [[0.55, 0.05], [0.95, 0.028], [1.4, 0.014]]) { tone(520, 0.32, "triangle", v, 400, d); } }; this.on.thatsmine = () => { this.L.f.feel("surprised"); this.shouts = this.t; };
     }
@@ -127,7 +141,9 @@ export class Bare extends Scene {
             if (!this.potOn) { const way = L.x < 2.6 ? [[2.55, -0.62], [3.7, -0.62], at] : [at]; L.go(way, 1.25, PI / 2).then(ok => { if (ok) this.puts(); }); } else if (!this.greeted) { if (L.x > 2.6) L.go([[3.7, -0.62], [2.4, -0.62], [0.6, -0.5]], 1.25, 0.5).then(ok => { if (ok) this.greets(); }); else this.greets(); } else L.go([[-0.6, 1.9]], 1.2, 0).then(ok => { if (ok) this.toWin = true; }); return false;
         }); this.roam = false; this.free = false; this.spot = null;
     }
-    async puts() { if (this.busy || this.potOn) return; this.busy = true; this.free = false; const L = this.L, S = this.stove; L.h = L.turn = Math.atan2(S[0] - L.x, S[2] - L.z); L.f.look(new V3(...S)); const p = this.pot; await this.wait(0.15); const a = p.getWorldPosition(new V3()), b = new V3(...S); this.holds(false); p.position.copy(a); L.pose("hold", 0.2); await this.Z.over(0.55, k => { p.position.lerpVectors(a, b, soft(k)); p.position.y += Math.sin(k * PI) * 0.10; }); this.down(); tone(330, 0.5, "triangle", 0.12, 322); tone(1240, 0.7, "sine", 0.035, 1230); noise(0.05, 0.16, 1200); rumble(0.3, 0.2, 60); L.pose("stand", 0.4); L.f.feel("proud"); await this.wait(0.8); L.f.look(null); L.f.feel("calm"); this.busy = false; this.free = true; this.idle = Math.min(this.idle, T.idle); }
+    async puts() { if (this.busy || this.potOn) return; this.busy = true; this.free = false; const L = this.L, S = this.stove; L.h = L.turn = Math.atan2(S[0] - L.x, S[2] - L.z); L.f.look(new V3(...S)); const p = this.pot; const a = p.getWorldPosition(new V3()), b = new V3(...S), up = new V3(a.x + 0.07, a.y + 0.06, S[2]); this.holds(false); p.position.copy(a); L.pose("hold", 0.2);
+        const both = () => { for (const [k, s] of [["hand", 1], ["hand2", -1]]) L[k] = { x: p.position.x - 0.01, y: p.position.y + 0.12, z: p.position.z + s * 0.165, w: 1, left: s < 0 }; }; p.rotation.set(0, PI / 2, 0); both(); this.cut("stove");
+        await this.Z.over(0.35, k => { p.position.lerpVectors(a, up, soft(k)); both(); }); await this.wait(0.55); await this.Z.over(0.60, k => { p.position.lerpVectors(up, b, soft(k)); p.position.y += Math.sin(k * PI) * 0.05; L.bow = 0.10 * soft(k); both(); }); this.down(); tone(330, 0.5, "triangle", 0.12, 322); tone(1240, 0.7, "sine", 0.035, 1230); noise(0.05, 0.16, 1200); rumble(0.3, 0.2, 60); await this.wait(0.25); L.hand = L.hand2 = null; L.pose("stand", 0.4); L.f.feel("proud"); await this.Z.over(0.4, k => { L.bow = 0.10 * (1 - soft(k)); }); await this.wait(0.6); L.f.look(null); L.f.feel("calm"); this.follow({ yaw: L.h }); this.busy = false; this.free = true; this.idle = Math.min(this.idle, T.idle); }
     /** The rooms say it, too; then somebody under them does */
     async greets() {
         if (this.busy) return; this.busy = true; this.greeted = true; this.free = false; const L = this.L; L.stop(); L.f.feel("smile"); L.f.look(null); await this.say("echohello"); await this.wait(1.5); L.f.feel("calm"); for (let i = 0; i < 3; i++) { tone(92, 0.13, "sine", 0.34, 58); noise(0.05, 0.14, 300); rumble(0.4, 0.3, 70); this.shake = 0.011; this.hop = 1; if (i === 0) { L.f.feel("surprised"); L.f.look(new V3(L.x + Math.sin(L.h) * 0.4, 0, L.z + Math.cos(L.h) * 0.4)); } await this.wait(0.33); } await this.wait(0.9); L.f.look(null); L.f.feel("calm"); this.busy = false; this.free = true; this.idle = Math.min(this.idle, T.idle - 1);
@@ -136,16 +152,16 @@ export class Bare extends Scene {
         const { L } = this; await L.go([[-0.6, 1.95]], 1.3, 0); L.f.look(null); this.cut("glass", 1.3); await this.wait(0.62); L.f.obj.visible = false; await this.wait(2.2); this.murmur = 1; this.cut("glass2", 1.25); await this.wait(1.15); this.out(true); L.put(this.WX, 2.42, 0); this.cut("down"); await this.wait(0.7); this.cut("couch", 3.4); await this.wait(5.0);
         // that's what she looks like from out there
         L.f.obj.visible = true; L.f.feel("awe"); L.f.look(new V3(OUT.x - 1.4, -9, OUT.z + 5)); this.cut("sash"); L.hand = this.at(-0.20, 0); L.hand2 = this.at(0.20, 0); let ok = await this.hand(() => new V3(this.WX, WIN.y - WIN.h / 2 + 0.10, OUT.z), T.sash);
-        if (!ok) { this.two.do("take"); this.cut("ends"); await this.wait(4.4); this.taken = true; this.cut("sash"); await this.wait(0.35); }
+        this.two.do("lift"); if (ok) this.hurry = 1.55; else { this.cut("ends"); await this.wait(4.7); this.cut("sash"); await this.wait(0.35); }
         noise(0.35, 0.14, 700); tone(210, 0.4, "sawtooth", 0.035, 330); rumble(0.4, 0.3, 160); await this.Z.over(0.62, k => { this.up = soft(k) * 0.80; L.hand = this.at(-0.20, this.up); L.hand2 = this.at(0.20, this.up); }); tone(130, 0.1, "square", 0.08, 80); this.murmur = 2; L.hand = L.hand2 = null; await this.Z.over(0.35, k => { this.lean = soft(k); }); this.cut("shout"); L.hand = { x: this.WX - 0.30, y: 0.78, z: OUT.z + 0.02, w: 1, left: false }; L.hand2 = { x: this.WX + 0.30, y: 0.78, z: OUT.z + 0.02, w: 1, left: true };
-        const c = this.walk.c, me = c.here(new V3(this.WX, 1.4, OUT.z + 0.3)); const p = this.say("thatsmine"); await this.wait(1.25); c.first(me, [-1.4, Z]); await this.wait(0.15); c.all(me, 1.1); this.two.look(new V3(this.WX, 1.4, OUT.z + 0.3)); await p; this.cut("heard"); await this.wait(2.6); this.done = true; if (this.o.then) this.o.then(this);
+        const c = this.walk.c, me = c.here(new V3(this.WX, 1.4, OUT.z + 0.3)); const p = this.say("thatsmine"); await this.wait(1.25); c.first(me, [-1.4, Z]); await this.wait(0.15); c.all(me, 1.1); for (const q of ["her", "him"]) this.two[q].feel("caught"); this.two.look(new V3(this.WX, 1.4, OUT.z + 0.3)); await p; await this.when(() => this.two.done, 2); this.hurry = 1; this.cut("heard"); await this.wait(3.6); this.done = true; if (this.o.then) this.o.then(this);
     }
     /** her hands on the sash */
     at(dx, y) { return { x: this.WX + dx, y: WIN.y - WIN.h / 2 + 0.10 + y, z: OUT.z - 0.33, w: 1, left: dx > 0 }; }
 
     every(dt, use) {
         const L = this.L, S = this.stove; this.spot = null; if (this.roam && !this.busy) { const s = !this.potOn && Math.hypot(L.x - S[0], L.z - S[2]) < 1.25, w = this.potOn && L.z > 1.35 && L.x > -2.4 && L.x < 2.6; if (s) { this.spot = new V3(S[0], S[1] + 0.10, S[2]); if (use) void this.puts(); } else if (w) { this.spot = new V3(cl(L.x, -1.4, 1.7), 1.30, 2.75); if (use) this.toWin = true; } else if (!this.greeted) { this.spot = new V3(L.x, 2.02, L.z); if (use) void this.greets(); } else if (use && this.t > (this.again || 0)) { this.again = this.t + 1.6; for (const [d, v] of [[0, 0.05], [0.3, 0.028], [0.62, 0.014]]) tone(520, 0.3, "triangle", v, 400, d); } }
-        this.U.uHer.value.set(L.x, L.z, L.f.obj.visible && !this.isOut ? 1 : 0); if (this.isOut) { this.walk.update(dt, { cam: this.room.camera }); this.two.update(dt); if (this.sash) this.sash.position.y = this.sy + (this.up || 0); }
+        this.U.uHer.value.set(L.x, L.z, L.f.obj.visible && !this.isOut ? 1 : 0); if (this.isOut) { this.walk.update(dt, { cam: this.room.camera }); this.two.update(dt * (this.hurry || 1)); if (this.sash) this.sash.position.y = this.sy + (this.up || 0); }
         if (!this.isOut) { this.dk = this.dk == null ? this.dark || 0 : this.dk + ((this.dark || 0) - this.dk) * tau(dt, 30); this.room.hemi.intensity = lerp(this.hemi, 0.62, this.dk); this.glow.intensity = 5 * (1 - this.dk); }
         if (this.hop > 0) { this.hop = Math.max(0, this.hop - dt * 6); if (this.potOn) this.pot.position.y = S[1] + 0.012 * Math.sin(this.hop * PI); } if (this.murmur && (this.mn = (this.mn || 0) - dt) < 0) { this.mn = 0.16 + Math.random() * 0.3; noise(0.12, 0.012 * this.murmur, 420 + Math.random() * 500); }
     }

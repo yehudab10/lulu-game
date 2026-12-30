@@ -1,7 +1,7 @@
 // features/fivemin/couple.js — THE COUPLE ON THE COUCH (season 2, chapter 1). couple() → c: c.her, c.him, two Folk (acting.js). Made in 3d/blender/fivemin/wife.py and husband.py: two draws each. Not used by the game yet.
 //   c.on(couch)          both sit on it, side by side, and stay on it wherever it goes, on the hook too (velvet.js; it must already be in the scene)
 //   c.do(what)           "bounce" she tries it, then he does, turn and turn about · "sit" hand in hand · "ride" the same with nothing under their feet · "breeze" (her line: "There's a breeze up here.")
-//                        "take" they get up, each takes one end, and they lift it (5.2 s; c.done tells) · "drop" they put it down · "off" they get up in Lulu's room and look round · "thanks" he lifts his cap
+//                        "take" they get up, each takes one end, and they lift it (5.2 s; c.done tells) · "lift" the same as far as their hands are under it, and there they stay (4.6 s), a finger above the ground · "drop" they put it down · "off" they get up in Lulu's room and look round · "thanks" he lifts his cap
 //   c.go(x, z)           side by side, there (in the couch's parent's metres); c.done when they're there
 //   c.look(point)        both; null: at each other when they bounce or sit, else straight on
 //   c.update(dt, { talk: true })      talk: she speaks
@@ -28,7 +28,7 @@ function poses({ hip, x, y, tall, s }) {
         arm: { ...stand, [near]: { h: [s * 0.225, hip + 0.02, 0.09], e: [s * 0.6, -0.1, -1], g: 0.45 } },
     };
 }
-const MOODS = { glee: { smile: 1, glad: 0.15, browL: 0.60, browR: 0.60, open: 0.22, head: [-0.05, 0, 0] }, amused: { smile: 0.85, squint: 0.15, browL: 0.40, browR: 0.30, head: [0, 0, 0.04] }, try: { press: 0.35, browL: 0.65, browR: 0.25, head: [0.03, 0, 0] }, sunny: { smile: 0.85, squint: 0.30, browL: 0.35, browR: 0.35, head: [-0.06, 0, 0] }, shut: { smile: 0.80, blink: 1, browL: 0.45, browR: 0.45, head: [-0.17, 0, 0.05] }, heave: { press: 0.7, mad: 0.25, squint: 0.35, head: [0, 0, 0] }, thanks: { smile: 0.95, browL: 0.55, browR: 0.55, head: [0.07, 0, 0] } };
+const MOODS = { caught: { wide: 0.55, open: 0.24, browL: 0.90, browR: 0.90, head: [-0.10, 0, 0] }, glee: { smile: 1, glad: 0.15, browL: 0.60, browR: 0.60, open: 0.22, head: [-0.05, 0, 0] }, amused: { smile: 0.85, squint: 0.15, browL: 0.40, browR: 0.30, head: [0, 0, 0.04] }, try: { press: 0.35, browL: 0.65, browR: 0.25, head: [0.03, 0, 0] }, sunny: { smile: 0.85, squint: 0.30, browL: 0.35, browR: 0.35, head: [-0.06, 0, 0] }, shut: { smile: 0.80, blink: 1, browL: 0.45, browR: 0.45, head: [-0.17, 0, 0.05] }, heave: { press: 0.7, mad: 0.25, squint: 0.35, head: [0, 0, 0] }, thanks: { smile: 0.95, browL: 0.55, browR: 0.55, head: [0.07, 0, 0] } };
 const HER = { hip: 0.690, x: 0.190, tall: 0.92, s: -1 }, HIM = { hip: 0.860, x: 0.150, tall: 1.10, s: 1 };
 const herP = poses(HER), himP = poses(HIM);
 herP.breeze = { ...herP.air, spine: [-0.05, 0, 0], chest: [-0.04, 0, 0], L: { h: [0.235, 1.070, 0.215], e: [0.7, -1, -0.3], f: [0.25, 0.85, 0.35], p: [0.05, -0.35, 1], g: 0.08, th: 0.1 } }; herP.thanks = { ...herP.stand, spine: [0.10, 0, 0], L: { h: [0.030, 0.985, 0.205], e: [1, -0.6, -0.2], f: [-0.85, 0.35, 0.1], p: [-0.1, -0.1, -1], g: 0.12 } };
@@ -42,9 +42,9 @@ class Couple {
     on(c) { this.couch = c; c.obj.parent.add(this.obj); this.seated = true; for (const [k, s] of [["her", 1], ["him", -1]]) { this[k].obj.position.set(s * X, 0, Z); this[k].obj.rotation.set(0, 0, 0); } this.base = null; this.do("sit", 0); return this; }
     look(p) { this.at = p; return this; }
     do(what, secs = 0.5) {
-        const { her, him } = this; this.what = what; this.t = 0; this.step = -1; this.done = !["take", "drop", "thanks", "off"].includes(what); const P = (a, b, m, n) => { her.pose(a, secs); him.pose(b, secs); her.feel(m); him.feel(n || m); };
+        const { her, him } = this; this.what = what; this.t = 0; this.step = -1; this.done = !["take", "lift", "drop", "thanks", "off"].includes(what); const P = (a, b, m, n) => { her.pose(a, secs); him.pose(b, secs); her.feel(m); him.feel(n || m); };
         if (what === "bounce") P("bounce", "bounce", "try", "amused"); else if (what === "sit") P("hands", "hands", "amused"); else if (what === "ride") P("air", "air", "sunny"); else if (what === "breeze") P("breeze", "breeze", "shut", "amused");
-        if (what === "take") { this.base = this.couch.obj.position.y; this.seated = false; } if (what === "off") this.seated = false; return this;
+        if (what === "take" || what === "lift") { this.base = this.couch.obj.position.y; this.seated = false; } if (what === "off") this.seated = false; return this;
     }
     go(x, z, v = 0.85) { this.what = "go"; this.to = [x, z]; this.v = v; this.done = false; this.seated = false; this.him.wear({ cap: true, capoff: false }); this.her.feel("amused"); this.him.feel("amused"); return this; }
     /** up and down on the cushion: she by herself first, then he comes in on the other beat */
@@ -56,11 +56,11 @@ class Couple {
         // the springs
         this.phase += dt * 2 * PI * 0.80; for (const [k, i, late] of [["her", 0, 0.25], ["him", 1, 2.6]]) { const h = this.hop[k], want = w === "bounce" && this.t > late ? 1 : 0; h.a = lerp(h.a, want, 1 - Math.exp(-dt * (want ? 2.5 : 5))); const q = this.phase + i * PI / 2, up = Math.abs(Math.sin(q)), y = h.a * (0.135 * up - 0.040) * (i ? 0.75 : 1); h.v = dt ? clamp((y - h.y) / dt, -1, 1) : 0; h.y = y; if (c) { const sat = this[k].sitting ? ease(this[k].u) : 0; c.press(i, (i ? -1 : 1) * X, Z - 0.02, sat * clamp(0.042 - y * 1.0, -0.012, 0.085), 0.20); } if (w === "bounce" && this.t > late + 0.9 && this[k].face_.name !== "glee") this[k].feel("glee"); }
         // getting up and taking it away
-        if (w === "take") {
+        if (w === "take" || w === "lift") {
             const t = this.t, W = (p, s) => { const o = p.obj; if (t < 0.7) { o.position.z = lerp(Z, 0.80, ease(t / 0.7)); return; } p.way = p.way || 0; const L = [[s * 1.99, 0.80], [s * 1.99, 0]]; if (p.way < 2) { if (this.walk(p, L[p.way][0], L[p.way][1], s > 0 ? 1.15 : 1.25, dt)) p.way++; } else p.face(0, 0, dt, 9); };
-            once(0, () => { her.way = him.way = 0; her.pose("stand", 0.7); him.pose("stand", 0.7); her.feel("amused"); him.feel("amused"); }); W(her, 1); W(him, -1); if (t > 3.45) once(1, () => { her.pose("grip", 0.5); him.pose("grip", 0.5); her.feel("heave"); him.feel("heave"); }); if (t > 4.35) once(2, () => { her.pose("carry", 0.8); him.pose("carry", 0.8); }); this.lift = 0.28 * ease((t - 4.40) / 0.75); if (t > 5.2) this.done = true; }
+            once(0, () => { her.way = him.way = 0; her.pose("stand", 0.7); him.pose("stand", 0.7); her.feel("amused"); him.feel("amused"); }); W(her, 1); W(him, -1); if (t > 3.45) once(1, () => { her.pose("grip", 0.5); him.pose("grip", 0.5); her.feel("heave"); him.feel("heave"); }); if (w === "lift") { this.lift = 0.02 * ease((t - 4.0) / 0.4); if (t > 4.6) this.done = true; } else { if (t > 4.35) once(2, () => { her.pose("carry", 0.8); him.pose("carry", 0.8); }); this.lift = 0.28 * ease((t - 4.40) / 0.75); if (t > 5.2) this.done = true; } }
         if (w === "drop") { once(0, () => { her.pose("grip", 0.6); him.pose("grip", 0.6); }); this.lift = Math.min(this.lift, 0.28 * (1 - ease((this.t - 0.05) / 0.55))); if (this.t > 0.75) once(1, () => { her.pose("stand", 0.5); him.pose("stand", 0.5); her.feel("amused"); him.feel("amused"); }); if (this.t > 1.3) this.done = true; }
-        if ((w === "take" || w === "drop") && c) c.obj.position.y = this.base + this.lift;
+        if ((w === "take" || w === "lift" || w === "drop") && c) c.obj.position.y = this.base + this.lift;
         // in Lulu's living room
         if (w === "off") { once(0, () => { her.pose("arm", 0.8); him.pose("arm", 0.8); her.feel("glee", 0.6); him.feel("amused"); }); const k = ease(this.t / 0.8); her.obj.position.z = him.obj.position.z = lerp(Z, 0.82, k); const a = Math.max(0, this.t - 0.8); her.gz = Math.sin(a * 1.25) * 0.85; him.gz = Math.sin(a * 1.0 + 0.3) * -0.75 * ease(a); if (this.t > 5) this.done = true; }
         if (w === "thanks") { once(0, () => { her.pose("thanks", 0.5); her.feel("thanks"); him.feel("thanks"); him.pose("capup", 0.45); }); const off = this.t > 0.42 && this.t < 2.15; if (off !== !!him.on.capoff) him.wear({ cap: !off, capoff: off }); if (this.t > 2.25) once(1, () => { him.pose("arm", 0.5); her.pose("arm", 0.5); }); if (this.t > 2.75) this.done = true; }

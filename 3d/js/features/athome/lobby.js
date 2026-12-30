@@ -1,4 +1,4 @@
-// features/athome/lobby.js — 1.3 THE LOBBY AND THE ELEVATOR (chapter 1, docs/next/home/key.md): storymode.html?storymode=1&athome=lobby · &from=street | desk | lift | hall · &purse=0 (an empty purse, for a look) · &floor=9 (press that one for me)
+// features/athome/lobby.js — 1.3 THE LOBBY AND THE ELEVATOR (chapter 1, docs/next/home/key.md): storymode.html?storymode=1&athome=lobby · &from=street | desk | lift | hall · &floor=9 (press that one for me)
 // The regular game's own house (apartments/parts.js: lobby, cab, hall), nobody from its services. The apartment is asked for while Kaminer writes (fivemin/flat.js › ask): what's on the tag is what she's got, in both worlds.
 // THE HANDS   the stick walks her · ✋ the coin · the elevator's buttons: a finger, or stick and ✋ · ✋ the key in a door. Whoever does nothing: she walks by herself, Mrs. Adler reads the tag and presses, and up there Lulu goes past her own door and comes back.
 // THE COIN    one, real, once: flat.js takes it out of the purse (or doesn't, if there's none, or if she has the key already). Nothing here gives anything back.
@@ -16,7 +16,7 @@ import * as NB from "../fivemin/neighbors.js";
 import { trolley, trumpet } from "../fivemin/homethings.js";
 import { Rail } from "../fivemin/drrail.js";
 import * as FLAT from "../fivemin/flat.js";
-import { balance } from "../fivemin/purse.js";
+import { balance, ledger } from "../fivemin/purse.js";
 import { BUTTON } from "../fivemin/adler.js";
 import { Front, H } from "./front.js";
 import { isWide } from "./still.js";
@@ -33,7 +33,7 @@ export async function open(o = {}) { await need(); return new Lobby(o); }
 
 export class Lobby extends Scene {
     constructor(o) {
-        super(o); this.from = o.from || Q.get("from") || "street"; const purse = o.purse ?? Q.get("purse"); this.has = (purse == null ? balance() : +purse) >= 1; const h = FLAT.hers(); this.again = !!(h && h.real);
+        super(o); this.from = o.from || Q.get("from") || "street"; const h = FLAT.hers(), was = ledger().home; this.has = balance() >= 1 || !!(h && h.real && !(was && was.paid === 0));          // (the scene once more: the coin she gave is the coin she gave)
         this.L = null; if (this.from === "street") this.street(); this.inside(); this.shots(); if (this.from !== "street") this.use(this.room, this.walls); this.go(() => this.plays());
     }
 
@@ -74,7 +74,7 @@ export class Lobby extends Scene {
             desk: { up: [5.52, 1.80, 0.40, 4.60, 1.28, -1.95, 45], wide: [6.05, 1.70, 0.10, 4.50, 1.30, -1.75, 38], about: ["K", "L"] },
             kaminer: { up: [4.92, 1.74, -0.84, 4.58, 1.47, -2.33, 38], wide: [5.10, 1.70, -0.62, 4.42, 1.46, -2.33, 31], about: ["K"] },
             lulu: { up: [3.78, 1.62, -3.05, 4.56, 1.42, -0.95, 31], wide: [3.75, 1.60, -3.05, 4.80, 1.42, -0.98, 25], about: ["L"] },
-            coin: { up: [2.15, 1.94, -1.40, 4.50, 1.22, -1.56, 54], wide: [2.55, 1.84, -1.36, 4.50, 1.22, -1.56, 36], about: ["K", "L"] },
+            coin: { up: [3.58, 1.92, -0.92, 4.52, 1.38, -1.63, 54], wide: [3.42, 1.74, -1.60, 4.55, 1.38, -1.62, 35], about: ["K", "L"] },
             writes: { up: [3.72, 1.98, -0.98, 4.56, 1.22, -2.06, 44], wide: [3.42, 1.86, -1.12, 4.60, 1.28, -2.10, 31], to: { up: [3.80, 1.90, -1.08, 4.56, 1.21, -2.06, 41], wide: [3.55, 1.78, -1.20, 4.60, 1.26, -2.10, 29] }, sec: 5, about: ["K"] },
             tag: { up: [4.542, 1.64, -1.24, 4.540, 1.12, -1.598, 38], wide: [4.540, 1.56, -1.30, 4.540, 1.12, -1.598, 24], to: { up: [4.542, 1.60, -1.27, 4.543, 1.12, -1.600, 33], wide: [4.542, 1.52, -1.33, 4.543, 1.12, -1.600, 21] }, sec: 2.6 },
             opens: { up: [2.0, 1.62, 0.0, 0.22, 1.10, -4.9, 40], wide: [2.7, 1.62, -0.2, 0.25, 1.20, -4.7, 32], about: ["A"] },
@@ -111,7 +111,7 @@ export class Lobby extends Scene {
         const { L, K } = this; this.free = false; if (this.from === "desk") { L.put(...AT.L, PI); this.cut("desk"); } await L.go([[...AT.L]], 1.2, PI); this.cut("desk"); L.put(...AT.L, PI); this.holds(false); L.f.look(K.f.B.head); K.f.look(L.f.B.head);
         await this.wait(0.35); await this.say("gotthepaper"); this.cut("kaminer"); await this.say("leavecoin");
         // one coin
-        K.f.desk = { z: 0.46 }; K.pose("palm", 0.45); this.cut("coin"); L.pose("stand", 0.3); L.hand = { x: 4.60, y: 1.20, z: -1.30, w: 0.9, left: false }; const palm = () => _v.copy(this.palm()).setY(this.palm().y + 0.15);
+        K.f.desk = { z: 0.46 }; K.pose("palm", 0.45); this.cut("coin"); L.pose("stand", 0.3); L.hand = { x: 4.60, y: 1.24, z: -1.42, w: 0.95, left: false }; const palm = () => _v.copy(this.palm()).setY(this.palm().y + 0.15);
         if (this.has) { this.coin.visible = true; this.inHand = this.coin; } await this.hand(palm, T.asks); await this.drops();
         if (!this.has) { this.cut("kaminer"); K.f.look(this.palm()); await this.wait(0.5); K.f.look(L.f.B.head); await this.say("youoweme"); }
         // he writes, and in the meantime somebody looks which one is free
@@ -152,9 +152,9 @@ export class Lobby extends Scene {
     atPress(far, side, fov) { const w = this.pressed; return [w.x - far, w.y + 0.20, Math.min(w.z + side, -4.26), w.x - 0.10, w.y + 0.02, w.z - 0.07, fov]; }
     async herPress(i) {
         // her pose points at one place (BUTTON, in her own metres): she stands where that is the button, and what's missing in height comes out of her back, her knees and her toes
-        const me = this, c = this.buttons, A = this.A, w = this.pressed = c.where(i, new V3()), to = [w.x - BUTTON[2] + 0.005, w.z + BUTTON[0]], dy = w.y - BUTTON[1], up = Math.max(0, dy), low = Math.max(0, -dy); this.cut("presses");
+        const me = this, c = this.buttons, A = this.A, w = this.pressed = c.where(i, new V3()), side = !isWide() ? 0.02 : w.y > 1.13 ? 0.02 : 0.13, to = [w.x - BUTTON[2] + 0.005, w.z + BUTTON[0] - side], dy = w.y - BUTTON[1], up = Math.max(0, dy), low = Math.max(0, -dy); this.cut("presses");
         if (Math.hypot(A.x - to[0], A.z - to[1]) > 0.4) A.put(to[0] - 0.16, to[1] - 0.14, 1.2); A.f.look(w.clone()); await A.go([to], 0.9, PI / 2); await this.wait(0.3);
-        A.f.bend = S => { const k = soft(me.leans); S.R.h[1] += dy * k; S.hips[1] += (Math.min(0.05, up) - low * 0.18) * k; S.spine[0] += low * 0.5 * k; }; this.leans = 0; A.f.act("press"); await this.Z.over(0.46, k => { this.leans = k; }); c.light(i); this.click(); await this.wait(0.26); await this.Z.over(0.4, k => { this.leans = 1 - k; }); delete A.f.bend;
+        A.f.bend = S => { const k = soft(me.leans); S.R.h[0] -= side * k; S.R.h[1] += dy * k; S.hips[1] += (Math.min(0.05, up) - low * 0.18) * k; S.spine[0] += low * 0.5 * k; }; this.leans = 0; A.f.act("press"); await this.Z.over(0.46, k => { this.leans = k; }); c.light(i); this.click(); await this.wait(0.26); await this.Z.over(0.4, k => { this.leans = 1 - k; }); delete A.f.bend;
         void A.go([[AT.cabA[0], isWide() ? -5.50 : AT.cabA[1]]], 0.7, -0.75);
     }
     /** All the buttons. → which one, -1: nobody pressed any */
@@ -187,6 +187,8 @@ export class Lobby extends Scene {
         const L = this.L; if (this.out && this.front) { this.way += dt; const r = this.rail, k = this.way / T.rolls, u = k < 0.5 ? (1 - (1 - k * 2) ** 1.35) * 0.76 : k < 0.58 ? 0.76 : 0.76 + 0.24 * soft((k - 0.58) / 0.42), p = r.at(cl(u) * r.len), c = this.front.pink; if (c) { c.position.set(p.x, -0.19, p.z); c.rotation.y = p.h; } }
         if (this.scribes) { this.scribes.t += dt; this.slip.write(cl(this.scribes.t / 5)); if ((this.sn = (this.sn || 0) - dt) < 0) { this.sn = 0.13 + Math.random() * 0.1; noise(0.05, 0.03, 3000); } } if (this.pushes) { this.pushes.t += dt; this.key.position.z = AT.key[2] - 0.14 * (1 - soft(this.pushes.t / 0.5)); }
         if (this.picks) { const c = this.buttons, x = (P && P.right ? 1 : 0) - (P && P.left ? 1 : 0), y = (P && P.up ? 1 : 0) - (P && P.down ? 1 : 0); if (x || y) c.move(-x * -1, y); if (use) this.picks.i(); } if (this.buttons) this.lays(), this.buttons.tick(dt, !!this.picks);
+        // the papers by the elevator: nobody points at them. Whoever stops there and looks can read them: the lens goes to beside her head
+        if (this.F && this.place === LOBBYF) { const [x, y, z] = AT.papers, F = this.F, near = this.free && L.v < 0.15 && Math.abs(L.x - x) < 0.8 && L.z < -2.3 && Math.abs(wrap(L.h - PI)) < 0.9; this.stops = near ? (this.stops || 0) + dt : 0; if (this.stops > 0.6) { const s = L.x > x + 0.25 ? -1 : 1; F.eye = [L.x + s * 0.62, 1.66, Math.max(-2.85, L.z + 0.12)]; F.to = [x + s * 0.03, y - 0.02, z]; F.eyes = [42, 30]; } else F.eye = null; }
         // the hall: which door is she at
         this.spot = null; if (this.hallway && !this.busy) { this.lamp.position.x += (L.x - this.lamp.position.x) * tau(dt, 3); let d = null; for (const q of this.hall.doors) if (Math.abs(L.x - q.x) < 0.72 && Math.abs(L.z - q.z) < 1.25) d = q; const mop = Math.hypot(L.x - CLOSET.x, L.z - CLOSET.z) < 1.5; if (d) { this.spot = _w.set(d.x, 1.15, d.z - d.side * 0.1).clone(); if (use) void this.tryKey(d); } else if (mop && !this.mopped) { this.spot = new V3(CLOSET.x + 0.1, 1.15, CLOSET.z); if (use && !this.mopped) { this.mopped = true; this.say("mops"); tone(120, 0.12, "square", 0.05); } } if (mop && !this.mopped && this.idle < 1 && Math.abs(L.x - CLOSET.x) < 0.85) { this.mopped = true; this.say("mops"); } }
         for (const u in this.lit || {}) { const q = this.lit[u]; if (q.on > 0) q.on -= dt; const on = q.on > 0; q.t = cl(q.t + (on ? dt : -dt) * 2.2); q.feet.visible = q.t > 0.01; q.feet.position.x = -0.62 * (1 - soft(q.t)); } if (this.jig > 0) this.jig = Math.max(0, this.jig - dt * 6);
