@@ -34,7 +34,7 @@ export const LIGHT = `uniform float uTh,uBeam,uEnd,uWider;float lying(vec2 q){fl
 
 export function makeHold({ low = false, where = place } = {}) {
     const set = makeSet({ light: "night", sky: "#04070f", fov: 60, shadows: false }), scene = set.scene; scene.userData.vignette = false; set.keyLevel = 0; set.camera.near = 0.08; set.camera.far = 1400;
-    const U = { uT: { value: 0 }, uTh: { value: 0 }, uBeam: { value: 1 }, uWet: { value: 0 }, uRoad: { value: ROAD.half }, uDay: { value: 0 }, uPale: { value: 0 }, uStars: { value: 1 }, uGust: { value: new THREE.Vector4(-900, 1, 0, 0) }, uTwo: { value: 0 }, uEnd: { value: 0.4 }, uWider: { value: 1 }, uRound: { value: 0 }, uHigh: { value: 0 }, uFlood: { value: 0 }, uFlash: { value: 0 }, uCam: { value: new V3() }, uWind: { value: new V3(-3, -26, 2) }, uFall: { value: new V3() }, uPx: { value: 1000 }, uMin: { value: 2 } };
+    const U = { uT: { value: 0 }, uTh: { value: 0 }, uBeam: { value: 1 }, uWet: { value: 0 }, uRoad: { value: ROAD.half }, uDay: { value: 0 }, uPale: { value: 0 }, uStars: { value: 1 }, uGust: { value: new THREE.Vector4(-900, 1, 0, 0) }, uTwo: { value: 0 }, uTwoAt: { value: new THREE.Vector2(0, ROAD.two[0]) }, uEnd: { value: 0.4 }, uWider: { value: 1 }, uRound: { value: 0 }, uHigh: { value: 0 }, uFlood: { value: 0 }, uFlash: { value: 0 }, uCam: { value: new V3() }, uWind: { value: new V3(-3, -26, 2) }, uFall: { value: new V3() }, uPx: { value: 1000 }, uMin: { value: 2 } };
     const S_ = {};
     const shader = o => new THREE.ShaderMaterial(Object.assign({ uniforms: U, defines: { OCT: low ? 2 : 4 }, fog: false }, o));
     const add = (m, p = scene) => { m.traverse(o => { if (o.isMesh || o.isPoints || o.isLineSegments) { set.own(o.geometry, o.material); o.frustumCulled = false; } }); p.add(m); return m; };
@@ -51,7 +51,7 @@ void main(){vec3 d=normalize(vP);vec3 c=heaven(d);float cl=fbm(d.xz/(max(d.y,0.)
 
     // ── the ground: water, and the road in it ──
     const gg = new THREE.PlaneGeometry(2400, 2400, 1, 1); gg.rotateX(-PI / 2);
-    add(new THREE.Mesh(gg, shader({ vertexShader: "varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}", fragmentShader: `varying vec3 vW;uniform float uT,uWet,uRoad,uDay,uPale,uTwo,uRound,uHigh,uFlood;uniform vec3 uCam;uniform vec4 uGust;
+    add(new THREE.Mesh(gg, shader({ vertexShader: "varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}", fragmentShader: `varying vec3 vW;uniform float uT,uWet,uRoad,uDay,uPale,uTwo,uRound,uHigh,uFlood;uniform vec2 uTwoAt;uniform vec3 uCam;uniform vec4 uGust;
 ${NOISE}${LIGHT}${SKY}
 float mark(float d,float w){return 1.-smoothstep(w,w+max(.05,fwidth(d)*1.2),abs(d));}
 void main(){vec2 q=vW.xz;float r=length(q),s=-q.y;vec3 V=normalize(uCam-vW);float D=length(uCam-vW),fine=exp(-D*.012),midd=exp(-D*.0045);
@@ -81,7 +81,7 @@ if(uFlood>0.){float fr=mix(-15.,46.,uFlood)+(vn(vec2(s*.09,uT*.25))-.5)*7.+(vn(v
 vec2 m=vec2(q.x,s*.22)*.55+vec2(uT*.02,0.);float cd=smoothstep(.40,.72,vn(m*1.5)*.6+vn(m*3.7)*.4);vec3 up=heaven(normalize(vec3(-V.x+(vn(q*2.+uT*.7)-.5)*.01,.34+.5*clamp(-c.y,-1.,1.)*.5,-V.z)));up=mix(up*vec3(.72,.90,1.22),vec3(.98,.84,.76),cd*.75)*(1.08);
 up*=1.-.55*smoothstep(.80,.93,e);col=mix(col,col*.52,wetR*(1.-uWet)*uDay);col=mix(col,mix(col*.4,up,uDay),pd*(1.-uWet));}
 // the two at the bend lie on the water, too: a faint streak toward her
-{float k=0.;for(int i=0;i<2;i++){float dx=q.x-(i==0?-1.:1.)*${ROAD.two[1].toFixed(2)},dd=${ROAD.two[0].toFixed(1)}-s,dy=max(0.,dd);k+=step(0.,dd)*exp(-abs(dx)/(.55+dy*.022))*exp(-dy*.045)*(.35+1.3*smoothstep(.45,.75,g2*.6+g3*.4));}col+=vec3(1.,.55,.14)*k*uTwo*.30*uWet;}
+{float k=0.;for(int i=0;i<2;i++){float dx=q.x-uTwoAt.x-(i==0?-1.:1.)*${ROAD.two[1].toFixed(2)},dd=uTwoAt.y-s,dy=max(0.,dd);k+=step(0.,dd)*exp(-abs(dx)/(.55+dy*.022))*exp(-dy*.045)*(.35+1.3*smoothstep(.45,.75,g2*.6+g3*.4));}col+=vec3(1.,.55,.14)*k*uTwo*.30*uWet;}
 col+=uHigh*(1.-uDay)*(col*1.3+mix(mix(vec3(.004,.009,.014)*(.6+.9*g1),vec3(.012,.018,.012)*(.5+.9*vn(q*.06+7.)),land),vec3(.0125,.0135,.0165)*(.75+.5*tg)+lines*.055,on)+vec3(.10,.13,.16)*surf*(1.-on)*(1.-uWet));float far=smoothstep(260.,900.,D)*(1.-uHigh);col=mix(col,heaven(normalize(vec3(-V.x,.004,-V.z)))*mix(1.,.94,uDay),far*mix(.9,.8,uDay));gl_FragColor=vec4(col,1.);${END}}` })));
 
     // ── grass that stands up, where the lens comes near it by day: along the road's edge, below the tower and at the bend ──
@@ -106,7 +106,7 @@ void main(){float m=vn(vec2(vW.x*.12+uT*1.6,r*.05-uT*.9))*.5+.6;float a=exp(-e*e
     const rain = rainOf(add, shader, low, `${LIGHT}float lightAt(vec3 p){float r=length(p.xz);return lying(p.xz)*step(p.y,${(ROAD.eye + 1).toFixed(1)}*(1.-r/280.))*.8+(length(p-vec3(0.,${ROAD.eye.toFixed(1)},0.))<9.?.10:0.);}`); rain.visible = false;
 
     // ── the string (holdcars.js): along the road, round the bend and away ──
-    const string = makeCars(add, shader, { max: 44, light: LIGHT, big: 1.75, where(c, at, dir) { const h = slant(c.s), q = 1 / Math.hypot(1, h); dir.set(h * q, 0, -q); at.set(mid(c.s) + (c.off || 0) * q, 0, -c.s); return c.s <= ROAD.bend + 58; } }), cars = list => { const [z, w] = ROAD.two, k = U.uTwo.value; string(list, [[mid(z) - w, 0.1, -z, k], [mid(z) + w, 0.1, -z, k]]); };
+    const string = makeCars(add, shader, { max: 44, light: LIGHT, big: 1.75, where(c, at, dir) { const h = slant(c.s), q = 1 / Math.hypot(1, h); dir.set(h * q, 0, -q); at.set(mid(c.s) + (c.off || 0) * q, 0, -c.s); return c.s <= ROAD.bend + 58; } }), cars = list => { const w = ROAD.two[1], { x, y: z } = U.uTwoAt.value, k = U.uTwo.value; string(list, [[mid(z) + x - w, 0.1, -z, k], [mid(z) + x + w, 0.1, -z, k]]); };          /* (uTwoAt: where the two are; they stand at the bend. In chapter 6 they move: soup.js) */
     const _day = new THREE.Color("#e6e4e0"), M = new THREE.Matrix4(), at = new V3();
 
     // ── the lamp room round the lens: a sill, iron between the panes, the carriage with the tiller ──

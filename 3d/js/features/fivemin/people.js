@@ -13,19 +13,23 @@ import { dances } from "./wedding.js";
 import { hands, acts4 } from "./laces.js";
 import { bubbes, lulus } from "./nearear.js";
 import { nights, able } from "./mirelnight.js";
-import { Folk, MOODS } from "./acting.js";
+import { Folk, MOODS, WAYS } from "./acting.js";
 import { Story, preload } from "./lulu.js";
 import { Haired } from "./hair.js";
-export { fraidy, leibish, bathrobe, neighbor, NEIGHBORS } from "./street.js";
+import { inWater } from "./wading.js";
+import { givesCoat, onKerb } from "./mustard.js";
+import { mirels6, bubbes6, puts } from "./atdoor.js";
+import { lamps, lampBearer } from "./carlamp.js";
+export { fraidy, leibish, neighbor, NEIGHBORS } from "./street.js"; export { bathrobe } from "./bathrobe.js";
 export { girls, mirel62, ettie62, skater, hurry, hatter, passer, PASSERS, skates, LIGHT62 } from "./sixtytwo.js";          // (1962)
-export { malka } from "./malka.js"; export { coatSeat, coatHeld, coatArm, chocCoin } from "./coats.js"; export { mirelShoes } from "./mirelnight.js";          // (chapter 3)
+export { malka } from "./malka.js"; export { coatSeat, coatHeld, coatArm, chocCoin } from "./coats.js"; export { coatOut } from "./mustard.js"; export { mirelShoes } from "./mirelnight.js";          // (chapter 3)
 export { bride, aunt, knee, cousin, guest, GUESTS } from "./wedding.js";           // (chapter 3: the ring)
 export { getz, spot, accordion, cook, aprons, APRONS, gent } from "./men.js";          // (chapter 3: what drives, and the kitchen)
-export { laces } from "./laces.js"; export { earring, gem, bubCoat, intoCoat } from "./nearear.js"; export { bunim, cushion } from "./bunim.js";          // (chapters 4 to 6)
+export { laces } from "./laces.js"; export { earring, gem, bubCoat, intoCoat } from "./nearear.js"; export { openHand } from "./atdoor.js"; export { carLamp } from "./carlamp.js"; export { bunim, cushion } from "./bunim.js"; export { zaidy } from "./zaidy.js"; export { judge, feldstein } from "./townmen.js"; export { tuvia } from "./towman.js"; export { kaminer } from "./kaminer.js"; export { bagelman } from "./bagelman.js"; export { adler } from "./adler.js"; export { six } from "./six.js"; export { signman } from "./signman.js"; export { trolley, broom, ownChair, couchLeg, trumpet, ladder, screwdriver } from "./homethings.js";          // (chapters 4 to 6)
 export { benchBubby, handbag, hydrant } from "./benchbubby.js";          // (Ocean Parkway)
-registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina", fiveFraidy: "fivemin/fraidy", fiveLeibish: "fivemin/leibish", fiveBathrobe: "fivemin/bathrobe", fiveNeighbors: "fivemin/neighbors", fiveMirel62: "fivemin/mirel62", fiveEttie62: "fivemin/ettie62", fiveFraidy62: "fivemin/fraidy62", fiveLeibish62: "fivemin/leibish62", fiveHatter: "fivemin/hatter", fivePassers: "fivemin/passers", fiveBenchBubby: "fivemin/benchbubby", fiveHydrant: "fivemin/hydrant", fiveCoatseat: "fivemin/coatseat", fiveCoatflat: "fivemin/coatflat", fiveCoatheld: "fivemin/coatheld", fiveMalka: "fivemin/malka", fiveBride: "fivemin/bride", fiveAunt: "fivemin/aunt", fiveKnee: "fivemin/knee", fiveGuests: "fivemin/guests", fiveMen: "fivemin/men", fiveGetz: "fivemin/getz", fiveBunim: "fivemin/bunim", fiveNearear: "fivemin/nearear", fiveNearhand: "fivemin/nearhand", fiveNearearlow: "fivemin/nearearlow", fiveNearhandlow: "fivemin/nearhandlow", fiveBubcoat: "fivemin/bubcoat", fiveCoatover: "fivemin/coatover", fiveMirelshoes: "fivemin/mirelshoes" });
+registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina", fiveFraidy: "fivemin/fraidy", fiveLeibish: "fivemin/leibish", fiveBathrobe: "fivemin/bathrobe", fiveNeighbors: "fivemin/neighbors", fiveMirel62: "fivemin/mirel62", fiveEttie62: "fivemin/ettie62", fiveFraidy62: "fivemin/fraidy62", fiveLeibish62: "fivemin/leibish62", fiveHatter: "fivemin/hatter", fivePassers: "fivemin/passers", fiveBenchBubby: "fivemin/benchbubby", fiveHydrant: "fivemin/hydrant", fiveCoatseat: "fivemin/coatseat", fiveCoatflat: "fivemin/coatflat", fiveCoatheld: "fivemin/coatheld", fiveMalka: "fivemin/malka", fiveBride: "fivemin/bride", fiveAunt: "fivemin/aunt", fiveKnee: "fivemin/knee", fiveGuests: "fivemin/guests", fiveMen: "fivemin/men", fiveGetz: "fivemin/getz", fiveBunim: "fivemin/bunim", fiveZaidy: "fivemin/zaidy", fiveJudge: "fivemin/judge", fiveFeldstein: "fivemin/feldstein", fiveTuvia: "fivemin/tuvia", fiveKaminer: "fivemin/kaminer", fiveBagelman: "fivemin/bagelman", fiveAdler: "fivemin/adler", fiveSix: "fivemin/six", fiveHomethings: "fivemin/homethings", fiveSignman: "fivemin/signman", fiveNearear: "fivemin/nearear", fiveNearhand: "fivemin/nearhand", fiveNearearlow: "fivemin/nearearlow", fiveNearhandlow: "fivemin/nearhandlow", fiveBubcoat: "fivemin/bubcoat", fiveCoatover: "fivemin/coatover", fiveMirelshoes: "fivemin/mirelshoes" });
 const KEY = { mirel: "fiveMirel", bubbe: "fiveBubbe", lulu: "fiveLulu", ima: "fiveIma", dina: "fiveDina", fraidy: "fiveFraidy", leibish: "fiveLeibish", bathrobe: "fiveBathrobe", neighbor: "fiveNeighbors",
-    mirel62: "fiveMirel62", ettie62: "fiveEttie62", girls: ["fiveMirel62", "fiveEttie62"], skater: "fiveFraidy62", skates: "fiveFraidy62", hurry: "fiveLeibish62", hatter: "fiveHatter", passer: "fivePassers", benchBubby: "fiveBenchBubby", handbag: "fiveBenchBubby", hydrant: "fiveHydrant", coatSeat: ["fiveCoatseat", "fiveCoatflat"], coatHeld: "fiveCoatheld", chocCoin: [], malka: "fiveMalka", bride: "fiveBride", aunt: "fiveAunt", knee: "fiveKnee", cousin: "fiveGuests", guest: "fiveGuests", getz: "fiveGetz", spot: "fiveMen", accordion: "fiveMen", cook: "fiveGuests", aprons: ["fiveGuests", "fiveMen"], gent: "fiveMen", bunim: "fiveBunim", cushion: [], earring: ["fiveNearear", "fiveNearhand"], gem: "fiveNearear", bubCoat: "fiveBubcoat", intoCoat: "fiveBubcoat", mirelShoes: ["fiveMirelshoes", "fiveCoatover"] };
+    mirel62: "fiveMirel62", ettie62: "fiveEttie62", girls: ["fiveMirel62", "fiveEttie62"], skater: "fiveFraidy62", skates: "fiveFraidy62", hurry: "fiveLeibish62", hatter: "fiveHatter", passer: "fivePassers", benchBubby: "fiveBenchBubby", handbag: "fiveBenchBubby", hydrant: "fiveHydrant", coatSeat: ["fiveCoatseat", "fiveCoatflat"], coatHeld: "fiveCoatheld", coatOut: "fiveCoatheld", chocCoin: [], malka: "fiveMalka", bride: "fiveBride", aunt: "fiveAunt", knee: "fiveKnee", cousin: "fiveGuests", guest: "fiveGuests", getz: "fiveGetz", spot: "fiveMen", accordion: "fiveMen", cook: "fiveGuests", aprons: ["fiveGuests", "fiveMen"], gent: "fiveMen", bunim: "fiveBunim", zaidy: "fiveZaidy", judge: "fiveJudge", feldstein: "fiveFeldstein", tuvia: "fiveTuvia", kaminer: "fiveKaminer", bagelman: "fiveBagelman", adler: ["fiveAdler", "fiveHomethings"], six: ["fiveSix", "fiveHomethings"], signman: ["fiveSignman", "fiveHomethings"], homeThings: "fiveHomethings", cushion: [], earring: ["fiveNearear", "fiveNearhand"], gem: "fiveNearear", bubCoat: "fiveBubcoat", intoCoat: "fiveBubcoat", mirelShoes: ["fiveMirelshoes", "fiveCoatover"] };
 /** (what a weak phone loads instead: gfx.tier low) */
 const lighter = k => (gfx.tier === "low" && (k === "fiveNearear" || k === "fiveNearhand") ? k + "low" : k);
 export const ready = (...who) => { if (!who.length) who = Object.keys(KEY); return Promise.all([ensureModels([...new Set(who.flatMap(k => KEY[k]).map(lighter))]), who.includes("lulu") ? preload() : null]); };          // (Lulu: her clothes, too · mirelShoes: also what m.sleeps() needs)
@@ -42,7 +46,18 @@ const IN_LAP = { L: { h: [0.082, 0.640, 0.185], e: [1, -0.2, -0.6], f: [-0.82, -
 const MIREL = {
     name: "Mirel", still: "stand", seat: "sit", mood: "proud", eager: 1,
     // polite: a smile that isn't one, only the mouth does it. blank: nothing on her face at all
-    moods: { polite: { smile: 0.62, press: 0.35, heavy: 0.16, browL: 0.30, browR: 0.30, head: [-0.03, 0, 0.03] }, blank: { heavy: 0.10, head: [0, 0, 0] }, nineteen: { smile: 1, open: 0.16, wide: 0.55, browL: 0.65, browR: 0.65, head: [-0.05, 0, 0.03] } }, step: { stride: 0.46, lift: 0.035, bob: 0.008, sway: 0.016, roll: 0.035, wide: 0.026, out: 0.16, long: 0.35 },
+    moods: { polite: { smile: 0.62, press: 0.35, heavy: 0.16, browL: 0.30, browR: 0.30, head: [-0.03, 0, 0.03] }, blank: { heavy: 0.10, head: [0, 0, 0] }, nineteen: { smile: 1, open: 0.16, wide: 0.55, browL: 0.65, browR: 0.65, head: [-0.05, 0, 0.03] },
+        // the door, four in the morning (6.9). Her face gives nothing away; what there is, is in the eyes
+        up: { browL: 0.42, browR: 0.12, ache: 0.22, press: 0.25, head: [0.02, 0, 0] }, spot: { ache: 0.60, heavy: 0.05, open: 0.08, head: [0.02, 0, 0] },
+        old: { half: 0.35, ache: 0.55, heavy: 0.22, squint: 0.12, well: 0.35, head: [0.02, 0, 0.07] }, sosay: { mad: 0.55, press: 0.75, squint: 0.15, browL: -0.15, browR: -0.15, head: [0.05, 0, 0] },
+        // nothing: not a lid, not a breath, and the eyes stay on her as if she were a window
+        only: { wide: 0.50, browL: -0.35, browR: -0.35, still: 1, eyes: [0, 0.05], head: [-0.01, 0, 0] },
+        // rolls: still nothing; then it hurts, for half a second; and then she won't have it
+        rolls: { wide: 0.35, browL: -0.30, browR: -0.30, still: 1, head: [0, 0, 0], then: [0.45, "rollshurt"] }, rollshurt: { ache: 1.35, squint: 0.20, frown: 0.10, well: 0.55, still: 1, head: [0.05, 0, 0.02], then: [0.70, "rollsno"] }, rollsno: { press: 0.90, mad: 0.30, browL: -0.25, browR: -0.25, well: 0.45, blinks: 1, head: [-0.03, 0, 0] },
+        // past her, into the hall; her chin first. Then back to her, for the answer
+        worthit: { heavy: 0.42, ache: 0.45, press: 0.15, head: [-0.17, -0.10, 0.13], then: [1.30, "worthwait"] }, worthwait: { heavy: 0.20, ache: 0.60, press: 0.35, blinks: 1, head: [-0.12, 0, 0.11] },
+        wellgood: { ache: 1, chin: 0.90, well: 0.90, heavy: 0.16, head: [0.02, 0, 0], then: [0.90, "wellgood1"] }, wellgood1: { ache: 0.70, press: 0.60, chin: 0.45, well: 1, blinks: 1, head: [-0.05, 0, 0] },
+        forgive: { ache: 0.25, browL: 0.10, browR: 0.10, press: 0.40, well: 0.75, still: 1, head: [-0.04, 0, 0] }, without: { ache: 0.40, heavy: 0.36, well: 0.55, head: [0.01, 0, 0.05] }, five: { half: 1, ache: 0.42, well: 0.60, squint: 0.08, head: [-0.02, 0, 0.04]} }, step: { stride: 0.46, lift: 0.035, bob: 0.008, sway: 0.016, roll: 0.035, wide: 0.026, out: 0.16, long: 0.35 },
     poses: {
         stand: { ...BACK, ...FEET, turn: [0, 0.10, 0.02], hips: [-0.012, 0, 0], L: ON_ARM, R: { h: [-0.02, 0.815, 0.225], e: [-0.9, -0.5, -0.4], f: [0.85, -0.15, 0.25], p: [0.1, -0.8, -0.55], g: 0.35 } },
         // (on the white line, in the beam: one hand up, flat. It isn't a request.)
@@ -97,14 +112,18 @@ const MIREL = {
     },
     acts: { laugh: { pose: "laugh", face: "laugh", secs: 1.5, in: 0.22 }, laughSit: { pose: "laughSit", face: "laugh", secs: 1.5, in: 0.22 }, hair: { pose: "hair", face: "smile", secs: 2.4 }, hairSit: { pose: "mirror", face: "smile", secs: 2.6 }, wipe: { pose: "polish", face: "calm", secs: 2.4 }, wipeSit: { pose: "wipe", face: "angry", secs: 2.4 }, look: { pose: "look", face: "shut", secs: 2.2 }, lookSit: { pose: "lookSit", face: "shut", secs: 2.4 }, bow: { pose: "bow", secs: 0.9, in: 0.35 }, horn: { pose: "horn", face: "proud", secs: 2.6 }, knock: { pose: "knock", face: "shut", secs: 3 }, button: { pose: "button", face: "calm", secs: 2.6 }, stop: { pose: "stop", face: "proud", secs: 2.5 } },
 };
+Object.assign(MIREL.poses, givesCoat(MIREL.poses.stand));          // (6.8)
 /** from standing in front of a bench to standing (or the other way round): the same picture, another place for .obj */
 function shift(m, d) { const o = m.obj; o.position.x += sin(o.rotation.y) * d * o.scale.z; o.position.z += cos(o.rotation.y) * d * o.scale.z; if (d > 0) m.pose("stand", 0); else m.pose("benchUp", 0); m.update(0, {}); }
+Object.assign(MIREL.poses, mirels6({ BACK, FEET, ON_ARM }), lamps({ BACK, FEET, ON_ARM, inWater }));
 /** wear: { coat: false }: the sweater Bubbe knitted, over a black skirt · { bakery: true }: a bakery bag over her curls, tied under her chin · { shoes: false }: in her stockings (mirelShoes(): the two by themselves) · { bag } as ever.
  *  On a bench (town_mw_bench): the poses bench…; .rise(secs) up from it, .settle(secs) down on it · .sure(): the smile that isn't one, half a second too long, and then nothing */
 export function mirel() {
     const m = new Folk(models.fiveMirel, MIREL), wear = m.wear.bind(m), update = m.update.bind(m), soaked = m.soaked.bind(m); let smile = 0, wet = false;
     m.wear = o => { const w = { ...m.on, ...o }; wear({ ...o, scarf: !!w.coat, sweater: !w.coat, hairB: !!w.hair && !w.bakery, bare: !w.shoes }); if (wet) soaked(wet, w.coat ? 0 : 0.62); return m; };
     m.soaked = (on = true) => { wet = on; return soaked(on, m.on.coat ? 0 : 0.62); };          // (the sweater, after hours in the rain: nearly black)
+    m.closeup = (on = true) => { m.faceMesh.receiveShadow = !on; return m; };
+    lampBearer(m); m.putsIn = b => puts(m, b);          // (6.9: the earring, into Bubbe's ear)
     const wait = secs => new Promise(res => { m.after_ = [secs, res]; });
     // (up: her .obj goes the 0.30 m forward with her at the end, down: at the start; what one sees stays where it is)
     m.rise = async (secs = 1.7) => { m.pose("benchLean", secs * 0.42); await wait(secs * 0.45); m.pose("benchUp", secs * 0.50); await wait(secs * 0.52); shift(m, OFF); return m; };
@@ -114,7 +133,7 @@ export function mirel() {
     // "Hold my bag." It's off her arm, and an Object3D that hangs from its handles: lulu.carry(m.giveBag()). Back: m.wear({ bag: true })
     m.giveBag = () => { const o = new THREE.Group(); o.name = "MirelsBag"; o.add(m.loose("bag")); m.wear({ bag: false }); return o; };
     m.sure = () => { m.feel("polite"); smile = 1.9; return m; };
-    m.update = (dt, o) => { if (smile > 0 && (smile -= dt) <= 0 && m.face_.name === "polite") m.feel("blank"); update(dt, o); const a = m.after_; if (a && (a[0] -= dt) <= 0) { m.after_ = null; a[1](); } };
+    m.update = (dt, o) => { if (smile > 0 && (smile -= dt) <= 0 && m.face_.name === "polite") m.feel("blank"); if (m.puts_) m.puts_.step(dt); update(dt, o); m.swingLamp(dt); const a = m.after_; if (a && (a[0] -= dt) <= 0) { m.after_ = null; a[1](); } };
     return able(m);          // (chapter 4: mirelnight.js)
 }
 Object.assign(MIREL.poses, nights(SEAT, ON_BAG));
@@ -136,7 +155,21 @@ const R0 = { spine: [0.05, 0, 0], chest: [0.05, 0, 0], neck: [0.02, 0, 0], head:
 const DISH = { L: { h: [0.222, 0.712, 0.245], e: [1, -0.6, -0.5], f: [-0.25, -0.15, 0.95], p: [-0.85, 0.45, -0.15], g: 0.18, th: 0.5 }, R: { h: [-0.222, 0.712, 0.245], e: [-1, -0.6, -0.5], f: [0.25, -0.15, 0.95], p: [0.85, 0.45, -0.15], g: 0.18, th: 0.5 }, bag: [0, 0.690, 0.345] };
 const B1 = { sit: true, hips: [0, -0.215, 0], spine: [0.04, 0, 0], chest: [0.05, 0, 0], head: [-0.07, 0, 0], fL: [0.092, 0, 0.268, 0.16, 0], fR: [-0.092, 0, 0.260, -0.16, 0] }, B2 = { L: { h: [0.080, 0.520, 0.262], e: [1, -0.3, -0.5], f: [-0.80, -0.10, 0.55], p: [-0.15, -0.95, -0.25], g: 0.3 }, R: { h: [-0.085, 0.530, 0.268], e: [-1, -0.3, -0.5], f: [0.80, -0.10, 0.55], p: [0.15, -0.95, -0.25], g: 0.3 } };
 const BUBBE = {
-    name: "Bubbe", still: "stand", seat: "sit", mood: "warm", eager: 1.25, step: { stride: 0.40, lift: 0.030, bob: 0.010, sway: 0.030, roll: 0.075, wide: 0.070, out: 0.22, long: 0.45 },
+    name: "Bubbe", still: "stand", seat: "sit", mood: "warm", eager: 1.25,
+    // the door, four in the morning (6.9): she has stood behind it so often that she knows how it goes, and now it's true
+    // (the names with a 1 come by themselves: then)
+    moods: { caught: { wide: 0.62, ache: 0.95, browL: 0.55, browR: 0.55, open: 0.42, still: 1, head: [-0.09, 0, 0], then: [0.90, "caught1"] }, caught1: { wide: 0.45, ache: 1, press: 0.60, blinks: 1, head: [-0.03, 0, 0] },
+        idiot: { ache: 0.95, press: 0.50, head: [0.04, 0, 0], then: [0.75, "idiot1"] }, idiot1: { ache: 1.15, press: 1.05, heavy: 0.12, eyes: [-0.34, -0.34], head: [0.09, -0.16, 0.05] },
+        leftoff: { ache: 1.10, press: 0.20, frown: 0.12, heavy: 0.10, eyes: [-0.30, -0.36], head: [0.11, -0.14, 0.03], then: [1.40, "leftoff1"] }, leftoff1: { ache: 1.15, open: 0.10, wide: 0.15, eyes: [0, 0.18], blinks: 1, head: [0.10, 0, 0] },
+        knees: { smile: 0.55, half: 0.25, ache: 0.55, heavy: 0.12, head: [0.02, 0, 0.11] },
+        keys: { ache: 1.10, frown: 0.25, heavy: 0.20, eyes: [-0.12, -0.42], head: [0.13, -0.05, 0], then: [1.60, "keys1"] }, keys1: { ache: 1.20, frown: 0.12, chin: 0.45, well: 0.70, eyes: [0, 0.22], blinks: 1, head: [0.10, 0, 0] },
+        no: { ache: 0.45, press: 0.62, wide: 0.05, head: [0, 0, 0] },
+        noword: { ache: 1, open: 0.42, wide: 0.15, eyes: [0, 0.10], head: [0.05, 0, 0], then: [0.42, "noword1"] }, noword1: { ache: 1, press: 0.60, eyes: [0, -0.20], head: [0.09, 0, 0], then: [0.50, "noword2"] }, noword2: { ache: 1.10, open: 0.20, eyes: [0, 0.10], head: [0.12, 0, 0], then: [0.28, "asking"] },
+        asking: { ache: 1.25, chin: 0.50, open: 0.10, well: 1, eyes: [0, 0.30], head: [0.17, 0, 0.03] }, yes: { ache: 0.75, press: 0.15, well: 1, eyes: [0, 0.24], still: 1, head: [0.13, 0, 0], then: [1.10, "yes1"] }, yes1: { ache: 0.80, press: 0.45, well: 1, blinks: 1, eyes: [0, 0.10], head: [0.05, 0, 0] },
+        iknow: { ache: 0.80, press: 0.85, heavy: 0.30, well: 0.50, eyes: [0, -0.30], head: [0.13, 0, 0.02], then: [0.80, "iknow1"] }, iknow1: { ache: 0.90, press: 0.45, well: 0.80, eyes: [0, 0.16], head: [0.07, 0, 0] },
+        cold: { ache: 0.95, open: 0.10, well: 0.90, eyes: [0, 0.10], head: [0.06, 0, 0.09] }, held: { flutter: 0.10, blink: 0.74, ache: 0.95, press: 0.20, well: 0.40, still: 1, head: [-0.13, 0, 0], then: [1.90, "held1"] }, held1: { flutter: 0.05, blink: 0.94, ache: 1.10, chin: 0.35, still: 1, head: [-0.13, 0, 0.03] },
+        // the first real smile of the whole night: it's a second in coming
+        soup: { ache: 0.95, chin: 0.30, well: 1, head: [0.04, 0, 0], then: [0.35, "soup1"] }, soup1: { smile: 1.20, ache: 0.30, well: 1, browL: 0.50, browR: 0.50, head: [-0.06, 0, 0.11]} }, step: { stride: 0.40, lift: 0.030, bob: 0.010, sway: 0.030, roll: 0.075, wide: 0.070, out: 0.22, long: 0.45 },
     poses: {
         stand: { ...R0, ...BELLY },
         // the window, both arms out: come here, take, sit, eat
@@ -159,6 +192,8 @@ const BUBBE = {
         oy: { ...R0, head: [0.03, 0, 0.06], L: { in: "head", h: [0.165, 0.975, 0.215], e: [0.9, -0.9, 0], f: [-0.02, 0.96, -0.25], p: [-0.88, 0, -0.48], g: 0.08 }, R: { in: "head", h: [-0.165, 0.975, 0.215], e: [-0.9, -0.9, 0], f: [0.02, 0.96, -0.25], p: [0.88, 0, -0.48], g: 0.08 }, live(S, t) { S.head[2] += 0.07 * sin(t * 2.4); } },
         // two fingers in the blind
         blind: { ...R0, ...BELLY, spine: [0.12, 0, 0], chest: [0.08, 0, 0], head: [-0.04, 0, 0.06], R: { h: [-0.085, 1.075, 0.330], e: [-0.8, -1, 0], f: [0.55, 0.20, 0.80], p: [0.25, -0.95, 0.05], g: 0.9, ix: 0.06, th: 0.25 } },
+        // through the water: the coat held up out of it (`tuck`: how far her hand has pulled it)
+        ...inWater("bubbe", { ...R0, spine: [0.06, 0, 0], chest: [0.04, 0, 0], head: [-0.09, 0, 0] }, { hs: 0.90, e: [0.8, 0.1, -1], f: [0.72, -0.68, 0.10], p: [-0.68, -0.72, 0] }, { h: [-0.222, 0.622, 0.200], e: [-1, 0.1, -0.7], f: [0.24, -0.92, 0.28], p: [0.62, -0.10, -0.78], g: 0.90, ix: 0.88, th: 0.75 }, { more: { tuck: [-0.012, 0.112, 0.046] }, busy: { h: [0.185, 0.600, 0.205], e: [1, 0, -0.7], f: [-0.24, -0.92, 0.28], p: [-0.62, -0.10, -0.78], g: 0.88, th: 0.7 } }),
         // in a kitchen chair: both feet just reach the floor, her hands on her apron
         sit: { ...R0, ...B1, ...B2 },
         earSit: { ...R0, ...B1, ...B2, head: [0.02, -0.16, 0.10], L: { in: "head", h: [0.250, 0.985, 0.088], e: [0.9, -0.8, 0.1], f: [-0.30, 0.92, -0.28], p: [-0.80, -0.35, -0.45], g: 0.45, ix: 0.34, th: 0.75 }, live(S, t) { S.L.h[2] += 0.004 * sin(t * 3.1); S.L.h[1] += 0.003 * sin(t * 2.3); } },
@@ -168,11 +203,15 @@ const BUBBE = {
     },
     acts: { earSit: { pose: "earSit", face: "shut", secs: 2.6, in: 0.55 }, ear: { pose: "ear", face: "shut", secs: 2.6, in: 0.55 }, wag: { pose: "wag", face: "doubt", secs: 2 }, shoo: { pose: "shoo", face: "warm", secs: 2.2 }, oy: { pose: "oy", face: "surprised", secs: 2 } },
 };
+Object.assign(BUBBE.poses, bubbes6({ R0, BELLY }));
 /** wear: { house, indoors, apron } (as she comes) · coat: true, apron: false, indoors: false (out in the rain) · dish, umbrella, phone: with the poses dish / give, umbrella, phone */
 export function bubbe() {
     const b = new Folk(models.fiveBubbe, BUBBE), wear = b.wear.bind(b); let label = null;
     b.wear = o => { const w = Object.assign({}, b.on, o); wear({ ...o, collar: !!w.indoors && !b.near, sleeveL: !!(w.inL ?? w.coat), sleeveR: !!(w.inR ?? w.coat), puffL: !!w.indoors && !(w.inL ?? w.coat), puffR: !!w.indoors && !(w.inR ?? w.coat), hair: !b.near, neck: !b.near, ears: !b.near, earringL: !b.near && w.earring !== false }); if (b.on.dish && !label) { label = kugelNote(0.150, 0.062); label.position.set(0, 0.0915, 0.020); label.rotation.set(-Math.PI / 2, 0, 0.09); b.socket("bag").add(label); } if (label) label.visible = !!b.on.dish; return b; };
-    b.outside = on => b.wear({ coat: on, apron: !on, indoors: !on }); return b;
+    // (a face from very near: no shadow ON it. A lamp's shadow map is too coarse for that, its edge gets teeth)
+    b.closeup = (on = true) => { b.faceMesh.receiveShadow = !on; return b; };
+    b.outside = on => b.wear({ coat: on, apron: !on, indoors: !on });
+    if (b.B.tuck) { const r = b.G.tuck.rest, at = [0, 0, 0]; b.after = dt => { const to = b.cur.tuck || [0, 0, 0], k = dt ? 1 - Math.exp(-dt * 9) : 1; for (let i = 0; i < 3; i++) at[i] += (to[i] - at[i]) * k; b.B.tuck.position.set(r.x + at[0], r.y + at[1], r.z + at[2]); }; b.after(0); } return b;
 }
 // ───────────── LULU ─────────────
 // Quick and light on her feet, a little pigeon-toed; the head is always a bit ahead of the rest of her. When it gets serious she gets smaller, not bigger.
@@ -249,7 +288,7 @@ const LULU = {
     // on the floor beside a couch, her back against it (.obj: where her back is), her knees up, her arms round them. She's very tired
     LULU.poses.floor = { ...L0, stiff: true, sit: true, knee: [0, 1, 0.5], hips: [0, -0.745, 0.135], turn: [-0.10, 0, 0], spine: [0.12, 0, 0.02], chest: [0.15, 0, 0.03], neck: [0.04, 0, 0.05], head: [0.04, 0.05, 0.13], fL: [0.075, 0, 0.610, 0.10, -0.12], fR: [-0.075, 0, 0.560, -0.08, -0.06], L: { h: [0.085, 0.395, 0.420], e: [1, 0.1, -0.4], f: [-0.93, -0.16, 0.30], p: [-0.12, -0.92, -0.35], g: 0.28, th: 0.2 }, R: { h: [-0.075, 0.420, 0.427], e: [-1, 0.1, -0.4], f: [0.94, -0.14, 0.28], p: [0.10, -0.94, -0.30], g: 0.24, th: 0.2 } };
     // at the wheel, and somebody on her right has something to do in her hair: she holds still, and helps a little
-    { const D = LULU.poses.drive; LULU.poses.hairsit = { ...D, turn: [0.04, 0, 0.03], spine: [0.07, 0, 0.07], chest: [0.08, 0, 0.08], neck: [0.02, 0, 0.05], head: [-0.02, 0.03, 0.13] }; } Object.assign(LULU.poses, hands(L0, SIDES)); Object.assign(LULU.acts, acts4); Object.assign(LULU.poses, lulus(L0, L1, LAP, SIDES)); Object.assign(BUBBE.poses, bubbes({ R0, BELLY, B1, B2 })); }          // (chapter 4: laces.js)
+    { const D = LULU.poses.drive; LULU.poses.hairsit = { ...D, turn: [0.04, 0, 0.03], spine: [0.07, 0, 0.07], chest: [0.08, 0, 0.08], neck: [0.02, 0, 0.05], head: [-0.02, 0.03, 0.13] }; } Object.assign(LULU.poses, hands(L0, SIDES), onKerb); Object.assign(LULU.acts, acts4); Object.assign(LULU.poses, lulus(L0, L1, LAP, SIDES)); Object.assign(BUBBE.poses, bubbes({ R0, BELLY, B1, B2 })); }          // (chapter 4: laces.js)
 /** She comes as the player has her (the regular save: clothes, jewelry, hairdo, hair colour). lulu({ outfit, hair, color }): as you say.
  *  .dress({ top: id … }) · .hairdo("bouncy") · update(dt, { wind: 6 }) or .wind = 6: metres a second from in front, or [x, y, z] · .drive(car): into the driver's seat, .steer = -1 … 1 · .hand = { x, y, z, w, left }: a hand to a point of the world (.hand2: the other one)
  *  .confetti(): thirteen pale bits in her hair, in whichever she wears; confetti(false): out · .carry(thing): an Object3D whose origin is the middle between her two hands, carry(null): put down (it stays where it was) */
@@ -347,5 +386,5 @@ export function kugelNote(w, h) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); m.receiveShadow = true; return m;
 }
 /** Everybody there is, by the name of their function. */
-export const ALL = Object.keys(KEY).filter(k => k !== "earring" && k !== "intoCoat");          // (those two need somebody: b, l)
-export { MOODS };
+export const ALL = Object.keys(KEY).filter(k => !["earring", "intoCoat", "coatOut", "homeThings"].includes(k));          // (those need somebody: b, l, m)
+export { MOODS, WAYS };
