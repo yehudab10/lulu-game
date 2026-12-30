@@ -15,6 +15,7 @@ import { fade } from "./stage.js";
 import * as thumbs from "./thumbs.js";
 import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
+import { faces } from "./guard.js";
 import * as P from "./props.js";
 import { NOISE, END, skyOf, rainOf, boltOf, flick } from "./storm.js";
 import { ears, fetchHome } from "./ears.js";
@@ -92,7 +93,7 @@ export function enter() {
     HUD.prompt(""); const S = makePlace(), L = F.lulu(), B = F.bubbe(S.set, { night: true }), Um = umbrella(S.set), T = new THREE.Group(), load = P.load(); load.traverse(o => { if (o.isMesh) S.set.own(o.geometry, o.material); }); T.add(load, crate(S.set)); S.set.scene.add(T, Um, L.obj, B.obj);
     const straps = [0, 1].map(i => load.getObjectByName("strap" + i)); for (const s of straps) s.visible = false;
     N = { S, L, B, Um, T, straps, phase: "talk", t: 0, ht: 0, z: G.from, v: 0, u: 0, idle: 0, p: new THREE.Vector3(1.15, 0, 2.35), h: Math.PI + 0.3, wv: 0, bz: G.from - 0.55, bx: -0.92, bh: 0, near: null, n: 0, sl: [0, 0], cam: new THREE.Vector3(), look: new THREE.Vector3(), fov: 50, snap: true, done: new Set(), log0: talk.log.length, step: 0, push: 0 };
-    S.next = 4.5; setState("smGarage");
+    S.next = 4.5; faces(N.S.set.camera); setState("smGarage");
 }
 registerState("smGarage", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

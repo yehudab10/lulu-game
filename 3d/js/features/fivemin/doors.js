@@ -15,6 +15,7 @@ import * as thumbs from "./thumbs.js";
 import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
 import * as FOLK from "./people.js";
+import { faces } from "./guard.js";
 import * as P from "./props.js";
 import { makeStreet, FAR } from "./block.js";
 
@@ -102,7 +103,7 @@ export function enter(set = "doors") {
     const chair = new THREE.Group(); chair.add(P.box(0.05, 0.9, 0.05, "#3a2a1c", 0, 0.45, -0.19), P.box(0.05, 0.9, 0.05, "#3a2a1c", 0, 0.45, 0.19), P.box(0.05, 0.1, 0.4, "#3a2a1c", 0, 0.84, 0), P.box(0.05, 0.08, 0.4, "#3a2a1c", 0, 0.6, 0)); chair.visible = false; chair.traverse(o => { if (o.isMesh) { o.castShadow = false; S.set.own(o.geometry, o.material); } }); sc.add(chair);
     const gl = P.glasses("#6b6670"); gl.lens.roughness = 0.8; gl.scale.setScalar(1.35); gl.visible = false; gl.traverse(o => { if (o.isMesh) S.set.own(o.geometry, o.material); }); sc.add(gl);
     N = { S, L, M, Fr, Le, chair, gl, at, mode: "street", shot: "street", t: 0, ht: 0, idle: 0, near: null, ran: at === "street" ? 0 : 99, which: "", done: new Set(at === "fraidy2" ? ["leibish"] : at === "leibish2" ? ["fraidy"] : at === "glasses" ? ["fraidy", "leibish"] : []), once: new Set(), p: new V3(X + 0.42, Y, at === "street" ? -2.6 : at.startsWith("leibish") ? DOOR.leibish - 1 : DOOR.fraidy - 1), h: 0, v: 0, m: new V3(X - 0.36, Y, 0), mh: 0, mv: 0, lh: 0, cam: new V3(), look: new V3(), snap: true, kn: 0, open: 0, tip: 0, lv: 0, log0: talk.log.length };
-    N.m.z = N.p.z - 0.25; S.cur.run(N.ran); setState("smDoors"); if (at.startsWith("fraidy")) knock("fraidy"); else if (at.startsWith("leibish")) knock("leibish"); else if (at === "glasses") ACT.dglasses();
+    N.m.z = N.p.z - 0.25; S.cur.run(N.ran); faces(N.S.set.camera); setState("smDoors"); if (at.startsWith("fraidy")) knock("fraidy"); else if (at.startsWith("leibish")) knock("leibish"); else if (at === "glasses") ACT.dglasses();
 }
 registerState("smDoors", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

@@ -30,6 +30,8 @@ export function makeRows(beat, list) {
         spark(c, c.v > 1 ? 12 : 8); if (c.i === c.R.n - 1 && !c.R.missed) { spark(c, 34, 1.7); if (c.R.arch) arch = { t: 0, n: c.R.n }; }
     }
     const api = {
+        /** All of a row once more, in an arch over the car (again: only if the last one is over). */
+        arch(n = 8) { if (!arch || arch.t > 2.2) arch = { t: 0, n }; },
         coins, rows, mesh, ears: null, get lastT() { return T - lastT; },
         tick(dt) {
             T += dt; const car = ctx.car, P = car.pos, s = car.s; let n = 0; _to.set(P.x, 1.35, P.z);

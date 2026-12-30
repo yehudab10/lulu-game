@@ -15,6 +15,7 @@ import { fade } from "./stage.js";
 import * as thumbs from "./thumbs.js";
 import { cue, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
+import { faces } from "./guard.js";
 import * as P from "./props.js";
 import { pick } from "./purse.js";
 import { makePurse } from "./rows.js";
@@ -68,7 +69,7 @@ export function enter() {
     F.atWheel(L, S.body);
     const dg = new THREE.Group(); dg.add(D.obj); D.obj.position.y = -0.45; S.body.add(dg, P.box(1.0, 0.36, 0.14, "#f3ead6", -0.12, 1.12, -1.5)); K.visible = false; B.wear({ dish: false }).pose("arms", 0);
     N = { S, L, D, B, E, K, dg, phase: "drive", t: 0, z: -6, x: ST.start, v: RIDE.roll, vx: 0, h: 0, near: null, idle: 0, ht: 0, purse: makePurse(), cam: new THREE.Vector3(), look: new THREE.Vector3(), fov: 55, snap: true, b: { x: ST.wall - 0.04, z: ST.win, y: 0.4, h: Math.PI / 2, v: 0, at: "window" }, lean: 0, leanTo: 0, full: false, latch: false, log0: talk.log.length, gasT: 0, got: 0 };
-    A.setMusic(null); setState("smDish"); cue("dish.street", () => { });
+    A.setMusic(null); faces(N.S.set.camera); setState("smDish"); cue("dish.street", () => { });
 }
 registerState("smDish", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

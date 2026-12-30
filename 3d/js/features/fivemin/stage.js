@@ -11,6 +11,7 @@ import { shared } from "../../core/save.js";
 import * as P from "./props.js";
 import * as CARD from "./card.js";
 import * as NIGHT from "./nightdrive.js";
+import "./guard.js";
 import { letGo } from "./acting.js";
 import { tower, enterTower, down } from "./tower.js";
 import * as X from "./sound.js";
@@ -28,6 +29,8 @@ import { LEAVES } from "../atmos/life.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 18800, tree: 19640 };
+/** "Five minutes, I said.": only while Mirel is this far off (m); one that is still waiting for quiet hands nearer than `late` isn't said any more. */
+const ALONE = { from: 300, late: 220 };
 const W = { on: false, night: false, load: null, mirel: null, mode: "", lit: false, flash: 6, lag: 0, tail: 0, t: 0, honk: 0, things: [], road: null, day: null };
 export const world = W;
 const _p = {}, _v = new THREE.Vector3(), road = () => ctx.world.highway;
@@ -101,10 +104,14 @@ hook("tick", dt => {
     if (W.day && ctx.state === "playing") { W.day.tick(dt); day.later(); }
     CARD.tick(dt); if (W.run) W.run.tick(dt); thumbs.tick(true);
 });
+/** Mirel is in the car, and hasn't yet said that one can drive (and nobody has driven): the car doesn't set off by itself into the middle of it. */
+function belt() {
+    if (!W.run || !facts() || S.beat !== "ride") { W.belt = null; return false; } const b = W.belt; if (!b) return true; if (b.ok) return false; return talk.log.indexOf("drivenow", b.n) < 0 || !!talk.speaking();
+}
 hook("controls", (ctl, dt) => {
     if (!W.on) return; if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.stop) { if (ctx.car.s > AT.tree - 22 && Math.cos(ctx.car.h - hAt(ctx.car.s)) > 0) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } }      // (a tree is a tree: she can turn round)
-    if (W.road) NIGHT.controls(ctl, dt, { her: W.mode === "walk" || W.mode === "wait" ? W.ms : null, light: AT.light });
+    if (W.road) NIGHT.controls(ctl, dt, { her: W.mode === "walk" || W.mode === "wait" ? W.ms : null, light: AT.light, wait: belt() });
     if (W.road) ctl.steer = Math.max(-1, Math.min(1, ctl.steer + W.road.push * GUST.steer));
     if (!W.load) return; W.lag += (ctl.steer - W.lag) * Math.min(1, dt * 3.4); W.tail += (W.lag - W.tail) * Math.min(1, dt * 1.7); ctl.steer = Math.max(-1, Math.min(1, W.lag * 1.12 - W.tail * 0.24)); ctl.throttle *= 0.86; ctl.brake *= 0.82;      // (heavy behind: it answers late and swings on)
     W.load.rotation.z = (W.lag - W.tail) * 0.09; W.load.rotation.x = Math.max(-0.05, Math.min(0.05, (ctx.car.accelLong || 0) * 0.004));
@@ -155,8 +162,10 @@ export async function setup(f) {
 // ── questions ──
 export const COND = {
     ...day.COND, ...night.COND, ...garage.COND, ...dish.COND,
-    moved: () => ctx.car.speed > 4, dark: () => W.t > 0 && ctx.car.s < AT.start - 240,
-    met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
+    moved: () => { if (!W.belt) W.belt = { n: talk.log.length }; return ctx.car.speed > 4 ? W.belt.ok = true : false; }, dark: () => W.t > 0 && ctx.car.s < AT.start - 240,
+    /** Nobody at the roadside yet, and not soon either. */
+    nobodyyet: () => W.mode === "walk" && ctx.car.s - W.ms > ALONE.from,
+    met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (ctx.car.s - W.ms < ALONE.late) talk.drop("fiveisaid"); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
     near: () => { const m = W.mirel; return !!m && (W.mode === "path" || W.mode === "car" || far(ctx.car.pos, m.obj.position) < 30); },
     incar: () => ctx.state === "playing", half: () => ctx.car.s < 16750 || ctx.car.s > AT.tree - 80, board: () => ctx.car.s < AT.board + 75, atlight: () => { const near = Math.abs(ctx.car.s - AT.light) < 48; W.stood = near && ctx.car.speed < 1.2 ? (W.stood || 0) + 1 / 60 : 0; return W.stood > 0.4; },

@@ -15,6 +15,7 @@ import * as FOLK from "./people.js";
 import { cue, promptAt } from "./night.js";
 import { ears, fetchHome } from "./ears.js";
 import { Homeward } from "./homeward.js";
+import * as thumbs from "./thumbs.js";
 import { hideTagged } from "../town/kit.js";
 import { nearCarsMesh, setShapeAt, nearCarObject, dropCarObject, SHAPES } from "../town/carshape.js";
 import { street, streetPoint, toLocal, wx, wz, wH, lH } from "../town/plan.js";
@@ -105,6 +106,7 @@ export const gz = () => PK.g + T.at_ * PK.loop, onRow = p => Math.abs(p.x - PK.l
 const cz = () => PK.car + T.at_ * PK.loop;
 function tick(dt) {
     T.t += dt; const c = ctx.car, p = at(), t = T.t; quiet(); near.visible = hero.visible = true; if (T.guest) return void T.guest.tick(dt, T);
+    if (T.park) { thumbs.pedals(false); thumbs.stick("off"); }      // (it swings itself in, and stands: nothing under her thumbs does anything now)
     around(p); if (!T.park && onRow(p)) {
         if (T.passes >= 3 && !T.told && p.z > gz() - PK.sees + 8 && !talk.speaking()) { T.told = true; talk.say("passedagain"); }
     }

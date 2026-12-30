@@ -19,6 +19,7 @@ import { DO } from "./lines.js";
 import { fade, fetchSounds } from "./stage.js";
 import * as thumbs from "./thumbs.js";
 import { moveSign } from "./night.js";
+import { faces } from "./guard.js";
 import { makeStorm, DIM, BAY, wallR } from "./storm.js";
 
 const TAU = Math.PI * 2, G = DIM.gallery, UP = new THREE.Vector3(0, 1, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
@@ -79,6 +80,7 @@ function yard(dt, Pr) {
 
 // ────────────────────────────── 1 · up the outside ──────────────────────────────
 function ropeIn() {
+    faces(T.S.set.camera, T.lulu);
     { const Q = T.lulu.def.poses; Q.kick = Q.kick || { ...Q.sit, fL: [0.09, 0.30, 0.60, 0.05, -0.3], fR: [-0.09, 0.20, 0.62, -0.05, -0.3] }; }      // (feet out, for the wall)
     T.S.sound.at("rope"); if (!T.ears) T.ears = X.rope(T.S.sound.M); const S = T.S, g = T.rig = new THREE.Group(), own = o => { o.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); return o; }, wood = P.M("#a5814f", { roughness: 0.6 }), dark = P.M("#7d5e36", { roughness: 0.6 }), line = P.M("#d8c9a0", { roughness: 0.8 });
     g.add(own(P.box(1.5, 0.52, 0.86, wood, 0, -0.27, 0))); for (const y of [-0.05, -0.49]) g.add(own(P.box(1.56, 0.08, 0.92, dark, 0, y, 0))); for (const x of [-0.73, 0.73]) g.add(own(P.box(0.09, 0.5, 0.92, dark, x, -0.27, 0)));
@@ -111,10 +113,11 @@ function rope(dt, Pr) {
     const S = T.S, x = input.moveX || 0, act = !!(Pr.interact || Pr.confirm); let p = 0, press = act; if (T.first > 0 && (T.first -= dt) <= 0) S.strike(-70, -230, 0.6);
     if (Math.abs(x) < 0.3) T.edge = 0; else if (Math.abs(x) > 0.5 && T.edge !== Math.sign(x)) { T.edge = Math.sign(x); p = T.edge; } if (T.taps) { p = T.taps; T.taps = 0; press = true; } if (p > 0) press = true;
     // (✋ is one pull with whichever hand is free; whatever is held down, the stick to any side, ✋, a finger, goes on pulling hand over hand, slower. In the wind she holds on)
-    let easy = 1; if (!T.gust && !T.swing && !T.kick) { if (act && !p) p = -T.last || 1; if (!p && T.t - T.lastT > ROPE.held && T.intro <= 0 && (Math.hypot(x, input.moveY || 0) > 0.5 || input.interactHeld || T.fingers && T.fingers.size)) { p = -T.last || 1; easy = ROPE.easy; } }
+    const held = Math.hypot(x, input.moveY || 0) > 0.5 || input.interactHeld || !!(T.fingers && T.fingers.size); let easy = 1; if (!T.gust && !T.swing && !T.kick) { if (act && !p) p = -T.last || 1; if (!p && T.t - T.lastT > ROPE.held && T.intro <= 0 && held) { p = -T.last || 1; easy = ROPE.easy; } }
     if (T.intro > 0) { T.intro -= dt; if (T.intro < 1.9 && p) T.intro = 0; else p = 0; }
     const wall = wallR(T.y + 0.4), gap = DIM.px + T.sx - 0.98 - wall, L = DIM.pivot - T.HK - T.y; T.idle += dt; T.gap = gap;
     // the wall comes: feet first, and off again
+    if (held && gap < 0.6) press = true;      // (a hand that's down has her feet up as well, only later)
     if (press && !T.kick && T.vx < -0.25 && gap < 1.25 && (T.gust || gap < 0.5)) { T.kick = 0.5; T.vx = 3.1; T.pend += 1.15; T.slow = 0.13; T.shake = 0.05; p = 0; T.good = 2; T.did.kick = 1; T.ears.kick(); rumble(0.9, 0.5, 160, true); T.lastT = T.t; T.idle = 0; if (T.gust) T.gust.t = 99; }
     if (T.kick > 0) T.kick = Math.max(0, T.kick - dt); if (p && !T.kick) pull(p, easy);
     // gusts
@@ -163,6 +166,7 @@ function horn() { T.ears.horn(); }
 
 // ────────────────────────────── 2 · the bulb ──────────────────────────────
 function lampIn(done) {
+    faces(T.S.set.camera);
     T.phase = "lamp"; if (T.ears) T.ears.end(); T.S.sound.at("lamp"); fetchSounds("lamp"); T.lamp = X.lamp(T.S.sound); T.tune = X.tune(T.S.sound.M); T.hands = null; T.ht = 0; T.snap = true; const top = T.top = new THREE.Group(); top.position.y = G; T.set.add(top); const own = o => { o.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); return o; };
     top.add(own(P.cyl(2.42, 2.42, 0.06, "#565d68", 0, 0.03, 0, 40)), own(P.cyl(0.46, 0.6, 0.5, "#3a4048", 0, 0.28, 0, 28)), own(P.cyl(0.33, 0.33, 0.12, P.M("#b98d3e", { metalness: 0.5, roughness: 0.4 }), 0, 0.57, 0, 24)));
     // the head that turns: a brass mirror behind the bulb, and a bar to lean on
@@ -237,6 +241,7 @@ function leave() { T.end = 3; fade(1, 0.45, "#fffaf0").then(() => { if (!T) retu
 
 // ────────────────────────────── 4 · from outside ──────────────────────────────
 function groundIn() {
+    faces(T.S.set.camera, T.lulu, T.S.mirel);
     const S = T.S, o = T.lulu.obj, m = S.mirel.obj; T.phase = "ground"; T.hands = null; T.snap = true; T.roll = 0; T.ht = 0; T.film = 6.8; T.spd = 0; T.k = 1; T.a = Math.atan2(S.her[1], S.her[0]) - 2.0; S.calm = 0.8; S.next = 14; S.sound.at("ground"); T.lamp.below(); S.thin(1); S.sheet(false); S.open(null); for (const q of S.top) q.visible = true; S.U.uSeg.value.fill(1); S.seat(false); m.visible = true; T.lampL.intensity = 0; T.head.traverse(q => { q.castShadow = false; });
     T.lulu.pose("stand", 0); o.removeFromParent(); T.set.add(o); o.scale.setScalar(1); const a = Math.atan2(m.position.z, m.position.x); o.position.set(Math.cos(a) * 7.4, 0.004, Math.sin(a) * 7.4); P.foot(o); o.rotation.set(0, Math.PI / 2 - a, 0); T.at = null; T.mood = "wait";
     const w = T.fill = new THREE.PointLight("#ffc98a", 16, 16, 1.5); w.position.set(m.position.x * 0.9 + 1.5, 2.6, m.position.z * 0.93); T.set.add(w); T.own = new THREE.PointLight("#ffcf96", 5, 8, 1.5); T.set.add(T.own); if (W) W.lit = true;
@@ -252,6 +257,11 @@ export const down = {
     aboard: async () => { T.mood = "go"; T.ht = 0; await new Promise(res => { T.after = res; }); await fade(1, 0.4); if (!T) return; T.S.far = false; T.S.seat(true); P.foot(T.lulu.obj, false); F.atWheel(T.lulu, T.S.car); T.mood = "car"; T.snap = true; T.fill.position.set(DIM.car[0] + 2.2, 2.4, DIM.car[1] + 3); T.fill.intensity = 11; T.S.sound.door(false); await fade(0, 0.5); },
 };
 const far2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), stepTo = (o, x, z, v, stop, dt) => { const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d <= stop) return 0; const s = Math.min(d - stop, v * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; turnTo(o, Math.atan2(dx, dz), dt * 7); return v; };
+/** She goes round somebody who stands in her way, on the side one sees (at: where the lens is). */
+function past(m, o, at, dt) {
+    const x = m.position.x - o.position.x, z = m.position.z - o.position.z, d = Math.hypot(x, z) || 1, R = 0.95; if (d > 1.7) return; const q = at || [m.position.x, m.position.z], side = (q[0] - o.position.x) * -z + (q[1] - o.position.z) * x > 0 ? 1 : -1, k = Math.min(1, (1.7 - d) / 0.5), f = (Math.sin(m.rotation.y) * -x + Math.cos(m.rotation.y) * -z) / d;
+    if (f > -0.2) { m.position.x += -z / d * side * 1.1 * k * dt; m.position.z += x / d * side * 1.1 * k * dt; } const x2 = m.position.x - o.position.x, z2 = m.position.z - o.position.z, d2 = Math.hypot(x2, z2) || 1; if (d2 < R) { m.position.x = o.position.x + x2 / d2 * R; m.position.z = o.position.z + z2 / d2 * R; }
+}
 /** She walks where the stick says, as one sees it; round the tower, the car, the little house. */
 function steer(dt, can) {
     const o = T.lulu.obj, [cx, cz] = DIM.car; let x = input.moveX || 0, y = -(input.moveY || 0), l = Math.hypot(x, y); if (l < 0.15 || !can) x = y = l = 0; else if (l > 1) { x /= l; y /= l; l = 1; } T.spd = (T.spd || 0) + (l * 3.4 - (T.spd || 0)) * Math.min(1, dt * 8); if (l) { let fx = T.look.x - T.cam.x, fz = T.look.z - T.cam.z; const q = Math.hypot(fx, fz) || 1; fx /= q; fz /= q; T.hx = fx * y - fz * x; T.hz = fz * y + fx * x; turnTo(o, Math.atan2(T.hx, T.hz), dt * 10); }
@@ -263,12 +273,13 @@ function ground(dt) {
     const car = DIM.car, cx = car[0], cz = car[1], n = Math.hypot(m.position.x, m.position.z) || 1, ox = m.position.x / n, oz = m.position.z / n;
     if (T.mood === "car") { M.update(dt, { sit: true, talk: who === "mirel" }); T.lulu.update(dt, { sit: true, talk: who === "lulu" }); lens(cx + (t9 ? 4.4 : 4.6), 1.55, cz + (t9 ? 7.2 : 4.6), cx - (t9 ? 0.9 : 1.6), t9 ? 3.6 : 2.5, cz - 6, t9 ? 74 : 56, dt, 1.2); H.prompt(""); return; }
     // Mirel: her face up, until somebody comes
-    let mv = 0; if (T.mood === "comes") { mv = stepTo(m, o.position.x, o.position.z, 1.3, 1.9, dt); if (!mv) T.mood = "talk"; } else if (T.mood === "go") { mv = stepTo(m, S.far ? o.position.x + 1 : cx - 0.2, S.far ? o.position.z + 0.5 : cz - 1.7, 1.35, 0.25, dt); if ((!mv || T.ht > 2.6) && T.after) { const f = T.after; T.after = null; f(); } } else turnTo(m, T.mood === "wait" ? Math.atan2(-m.position.x, -m.position.z) : Math.atan2(o.position.x - m.position.x, o.position.z - m.position.z), dt * 4); M.pose(T.mood === "wait" ? "up" : mv ? "walk" : "stand"); M.update(dt, { walk: mv, talk: who === "mirel" });
+    let mv = 0; if (T.mood === "comes") { mv = stepTo(m, o.position.x, o.position.z, 1.3, 1.9, dt); if (!mv) T.mood = "talk"; } else if (T.mood === "go") { mv = stepTo(m, cx - 0.2, cz - 1.7, 1.35, 0.25, dt); past(m, o, T.at, dt); if ((!mv || T.ht > 3.4) && T.after) { const f = T.after; T.after = null; f(); } } else turnTo(m, T.mood === "wait" ? Math.atan2(-m.position.x, -m.position.z) : Math.atan2(o.position.x - m.position.x, o.position.z - m.position.z), dt * 4); M.pose(T.mood === "wait" ? "up" : mv ? "walk" : "stand"); M.update(dt, { walk: mv, talk: who === "mirel" });
     // Lulu: where one steers her
     const l = steer(dt, !(T.film > 0 || T.mood === "talk" || T.mood === "go"));
-    if ((T.mood === "talk" || T.mood === "comes") && !l) turnTo(o, Math.atan2(m.position.x - o.position.x, m.position.z - o.position.z), dt * 6); T.lulu.update(dt, { walk: T.spd, talk: who === "lulu" }); T.own.position.set(lerp(o.position.x, T.cam.x, 0.35), 2.1, lerp(o.position.z, T.cam.z, 0.35));
+    if (T.mood === "go") { T.spd = 0; if (T.ht > 1.7) T.spd = stepTo(o, m.position.x, m.position.z, 1.3, 1.0, dt); }          // (and Lulu after her)
+    if ((T.mood === "talk" || T.mood === "comes" || T.mood === "go" && !T.spd) && !l) turnTo(o, Math.atan2(m.position.x - o.position.x, m.position.z - o.position.z), dt * 6); T.lulu.update(dt, { walk: T.spd, talk: who === "lulu" }); T.own.position.set(lerp(o.position.x, T.cam.x, 0.35), 2.1, lerp(o.position.z, T.cam.z, 0.35));
     if (T.film > 0) { const k = 1 - T.film / 6.8, b = (t9 ? 6.4 : 5.2) - k * 1.4, sd = t9 ? 2.1 : 1.9; lens(m.position.x + ox * b - oz * sd, 1.0 + k * 0.5, m.position.z + oz * b + ox * sd, m.position.x * 0.4, t9 ? 12.5 : 10.2, m.position.z * 0.4, t9 ? 80 : 64, dt, 6); }
-    else if (T.mood === "wait") { const dx = m.position.x - o.position.x, dz = m.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; lens(o.position.x - ux * 4.6 - uz * 1.1, 2.3, o.position.z - uz * 4.6 + ux * 1.1, o.position.x + ux * 5, 1.5, o.position.z + uz * 5, t9 ? 74 : 58, dt, 2.6); }
+    else if (T.mood === "wait" || T.mood === "comes" && far2(o.position, m.position) > 4) { const dx = m.position.x - o.position.x, dz = m.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; lens(o.position.x - ux * 4.6 - uz * 1.1, 2.3, o.position.z - uz * 4.6 + ux * 1.1, o.position.x + ux * 5, 1.5, o.position.z + uz * 5, t9 ? 74 : 58, dt, 2.6); }
     else { const mx = (o.position.x + m.position.x) / 2, mz = (o.position.z + m.position.z) / 2; if (!T.at) { let ax = -(m.position.z - o.position.z), az = m.position.x - o.position.x; const q = Math.hypot(ax, az) || 1; ax /= q; az /= q; if (ax * ox + az * oz < 0) { ax = -ax; az = -az; } T.at = [mx + ax * (t9 ? 6.0 : 3.6) + ox * 1.2, mz + az * (t9 ? 6.0 : 3.6) + oz * 1.2, mx - ax * 0.5, mz - az * 0.5]; } const A4 = T.at; lens(A4[0], 1.35, A4[1], A4[2], t9 ? 1.9 : 1.55, A4[3], t9 ? 66 : 50, dt, 2.2); }
     H.prompt(!ctx.paused && T.film <= 0 && T.mood === "wait" && T.spd < 0.1 && T.ht > 14 ? moveSign() : "");
 }
