@@ -35,7 +35,7 @@ export class Switchboard extends Scene {
     }
     // ── the picture: the board as big as it fits, under the strip where they talk ──
     /** → [pixels in one meter, the pixel its upper edge is at] */
-    fits() { const W = innerWidth, H = innerHeight, S = this.S_; if (isWide()) { const s = Math.min(W / (S.w + 0.07), (H - 100) / (S.h + 0.03)); return [s, Math.max(80, (H - S.h * s) / 2 + 24)]; } const s = Math.min(W / (S.w + 0.035), (H - 200) / S.h), top = Math.max(168, Math.min(H * 0.26, H - S.h * s - 90)); return [s, top]; }
+    fits() { const W = innerWidth, H = innerHeight, S = this.S_; if (isWide()) { const s = Math.min(W / (S.w + 0.07), (H - 100) / (S.h + 0.03)); return [s, Math.max(80, (H - S.h * s) / 2 + 24)]; } const s = Math.min(W / (S.w + 0.035), (H - 215) / S.h), top = Math.max(184, Math.min(H * 0.26, H - S.h * s - 90)); return [s, top]; }
     shots() { const f = () => { const [s, top] = this.fits(), y = (top - innerHeight / 2) / s; return [0, y, D, 0, y, 0, 2 * Math.atan(innerHeight / s / 2 / D) * 180 / PI]; }; this.SHOTS = { board: { up: f, wide: f } }; }
     /** her elbow, gray: a sleeve that comes in from the side */
     elbow() { const k = new Kit(); k.cyl(0.045, 0.058, 0.42, "#00897B", 0.17, -0.13, 0.02, { rz: 0.92 }, 16); k.ball(0.050, "#00897B", 0, 0, 0.02, {}, 16); k.cyl(0.042, 0.050, 0.40, "#00897B", 0.19, 0.10, 0.06, { rz: -1.05 }, 16); this.arm = k.build("Elbow", { shadow: true }); this.arm.traverse(q => { if (q.geometry) this.own(q.geometry); }); this.arm.visible = false; this.room.add(this.arm); }
