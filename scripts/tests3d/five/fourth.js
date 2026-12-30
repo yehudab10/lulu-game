@@ -1,0 +1,20 @@
+// Story Mode, chapter 4 (features/fivemin/ch4.js), scene by scene, each file one way through one stretch and under three minutes.
+//   module.exports = require("./five/fourth.js")(name, { from: beat, to: the beat after it, facts, wide, hands: code run in the page, play: async (t, K) => …, lines: [...], after: async (t, K) => … })
+// Pictures of every moment that counts are saved on the way (t.shot).
+module.exports = (name, o) => ({
+  name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || o.look || "low" } }, hasTouch: true, viewport: o.wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
+  async run(t) {
+    const origin = new URL(t.page.url()).origin, X = "__lulu3d.ctx.five", t0 = Date.now(); await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "the story's page", 120000)) return;
+    const money = await t.game(`JSON.stringify([localStorage.luluSaveV2 && JSON.parse(localStorage.luluSaveV2).totalCoins])`), errors0 = t.errors.length;
+    await t.page.evaluate(() => { window.__f4 = {}; return Promise.all(["uptown", "strings", "thirtyeight", "resting"].map(m => import("/3d/js/features/fivemin/" + m + ".js").then(q => { window.__f4[m] = q; }))); }); if (o.hands) await t.page.evaluate(o.hands);
+    await t.game(`(ctx.five.open = 4, ctx.five.talk.log.length = 0, ctx.five.begin(4), Object.assign(ctx.five.facts(), ${JSON.stringify(o.facts || {})}), ctx.five.play("${o.from}"), 0)`);
+    const K = { X, up: "__f4.uptown.now()", hl: "__f4.strings.now()", th: "__f4.thirtyeight.now()", rs: "__f4.resting.now()", said: id => `${X}.talk.log.includes("${id}")`, g: c => t.L(c), json: async c => JSON.parse(await t.L(`JSON.stringify(${c})`)) };
+    if (await o.play(t, K) === false) return void t.check("where it stopped", false, JSON.stringify(await K.json(`[${X}.S.beat, __lulu3d.state, ${X}.talk.log.slice(-5)]`)));
+    if (o.to && !await t.until(`${X}.S.beat === "${o.to}"`, `and on: ${o.to}`, 60000)) return; const log = await K.json(`${X}.talk.log`); console.log(`    ${log.join(" ")}`);
+    if (o.lines) { const want = o.lines.filter(l => !l.startsWith("?")), may = o.lines.map(l => l.replace("?", "")), got = log.filter(l => may.includes(l)); t.check("every line, in its order", want.every(l => got.includes(l)) && got.every((l, i) => !i || may.indexOf(l) >= may.indexOf(got[i - 1])), got.join(" ")); t.check("no line twice, and none that isn't there yet", got.length === new Set(got).size && log.slice(0, got.length).every(l => may.includes(l)), log.join(" ")); }
+    if (o.after) await o.after(t, K); t.check("the wallet is as it was", await t.game(`JSON.stringify([localStorage.luluSaveV2 && JSON.parse(localStorage.luluSaveV2).totalCoins])`) === money); t.check("nothing went wrong on the way", t.errors.length === errors0, t.errors.slice(errors0, errors0 + 3).join(" | ")); console.log(`    ${Math.round((Date.now() - t0) / 1000)} s`);
+  },
+});
+/** Somebody who plays: gas down the Parkway, ✋ when there's something to do, the stick to the door. */
+module.exports.HANDS = `(async () => { const { ctx, hook, emit } = await import("/3d/js/core/ctx.js"), { input } = await import("/3d/js/input.js"), H = window.__h4 = { gas: 0, honk: 0, wave: 0, t: 0 }; hook("controls", ctl => { const n = __f4.uptown.now(); if (!n || n.phase !== "drive") return; H.gas++; ctl.throttle = 0.45; }, 1000);
+  hook("tick", dt => { const n = __f4.uptown.now(); H.t += dt; input.moveX = input.moveY = 0; if (!n) return; if (n.asks && n.at > 1 || n.near) input.pressed.interact = true; if (H.toot && n.phase === "drive" && n.t > 4 && H.honk < 3 && H.t - (H.last || 0) > 1.6) { H.last = H.t; H.honk++; emit("honk", {}); } if (n.M.hand && n.phase === "drive") H.wave = Math.max(H.wave, n.M.hand.w); const w = n.w; if (w && !n.enters && !w.way) { const a = Math.atan2(-35.75 - w.x, (w.z < 154 ? 155 : 159) - w.z) - w.cy; input.moveX = -Math.sin(a); input.moveY = -Math.cos(a); } }, 900); })()`;

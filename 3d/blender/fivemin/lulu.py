@@ -7,7 +7,7 @@ SKIN = C("#ffd2b0"); HC = np.array([0, 1.594, .0066]); HR = np.array([.209, .218
 J = dict(hips=(0, .80, 0), spine=(0, .95, 0), chest=(0, 1.14, 0), neck=(0, 1.33, 0), head=(0, 1.40, 0), hair=(0, 1.70, -.03), sh=(.220, 1.300, 0), up=.210, fo=.222, hs=.96, thigh=(.095, .80, 0), shin=(.095, .44, 0), foot=(.095, .085, 0))
 # the chains her hair hangs on: name -> (angle round her head, 0 = the front), each a joint at 1.555 and one at 1.40
 LOCKS = {"hLF": .98, "hLB": 2.20, "hB": math.pi, "hRB": -2.20, "hRF": -.98}; Y1, Y2, Y3 = 1.555, 1.400, 1.225
-ALSO = ({"all", "sheitel"}, {"all", "avigail"}, {"all", "bouncy"}, {"all", "avigail", "tower"})
+ALSO = tuple({"all", "handL", "handR"} | q for q in ({"sheitel"}, {"avigail"}, {"bouncy"}, {"avigail", "tower"}))
 def lockat(a, y, r=.205): return np.array([math.sin(a) * r, y, HC[2] + math.cos(a) * r * .97])
 BONES = [q for n, a in LOCKS.items() for q in ((n + "1", "head", lockat(a, Y1)), (n + "2", n + "1", lockat(a, Y2)))] + [("hT1", "head", (0, 1.80, -.02)), ("hT2", "hT1", (0, 2.08, -.02))]
 
@@ -120,6 +120,6 @@ def rest(m):
     V, T = tube([(0, 1.325, -.006), (0, 1.36, -.006), (0, 1.40, -.003), (0, 1.445, .0), (0, 1.48, .006)], [(.066, .086), (.060, .063), (.058, .059), (.062, .064), (.07, .075)], 12, up=(0, 0, 1), caps=(False, False)); m.add(V, T, SKIN * [.98, .93, .90], lambda p: {"head": float(S(1.38, 1.44, p[1])), "neck": float(S(1.32, 1.375, p[1])) * (1 - float(S(1.38, 1.44, p[1]))), "chest": 1 - float(S(1.32, 1.375, p[1]))}, "all", kind=SKINNY)
     for g in (1, -1): V, T = ball(HC + [g * .196, -.020, .004], (.016, .034, .024), 7, 5); m.add(V, T, SKIN * [.99, .90, .87], {"head": 1.}, "all", kind=SKINNY)
 def build():
-    f, b = Mesh(), Mesh(); F = face(f); rest(b); hands(b, J, SKIN, None, "all", fat=.93); sheitel(b); bouncy(b); avigail(b); shades(b)
+    f, b = Mesh(), Mesh(); F = face(f); rest(b); hands(b, J, SKIN, None, "hand", fat=.93); sheitel(b); bouncy(b); avigail(b); shades(b)
     hairs = {"sheitel": {"all", "sheitel", "shades"}, "bouncy": {"all", "bouncy"}, "avigail": {"all", "avigail", "tower"}, "tower": {"all", "avigail", "tower"}, "shades": {"all", "sheitel", "shades"}}
-    return J, f.done(), b.done(), lambda p: hairs.get(p, {"all", "sheitel"}), {"wear": {"sheitel": 1, "shades": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY], "locks": {n: [lockat(a, y).round(4).tolist() for y in (Y1, Y2, Y3)] for n, a in LOCKS.items()}}
+    return J, f.done(), b.done(), lambda p: hairs.get(p, {"all", "sheitel"}) | {"handL", "handR"}, {"wear": {"handL": 1, "handR": 1, "sheitel": 1, "shades": 1}, "up": J["up"], "fo": J["fo"], "hs": J["hs"], "headc": HC.tolist(), "face": [float(q) for q in F.eye] + [MY], "locks": {n: [lockat(a, y).round(4).tolist() for y in (Y1, Y2, Y3)] for n, a in LOCKS.items()}}

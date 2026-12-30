@@ -1,0 +1,31 @@
+// Story Mode, chapter 4, the hall of windows (features/fivemin/windows.js). `run(t, part)`: idle: nobody touches anything, she gets there all the same (came late) · knock: she knocks, turns round, stands in the lobby, comes back, and the last window opens (came back) · with: a thumb upright, along the string (came with).
+module.exports = async function run(t, part) {
+  const origin = new URL(t.page.url()).origin, F = "ctx.five", X = "__lulu3d.ctx.five", N = "window.__W.now()", g = c => t.game(c), log = () => g(`${F}.talk.log`), came = { idle: "late", knock: "back", with: "with" }[part];
+  await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "the story's page", 120000)) return;
+  await t.page.evaluate(async () => {
+    window.__W = await import("/3d/js/features/fivemin/windows.js"); const { input } = await import("/3d/js/input.js"); const Z = window.__z = { log: [], minZ: 9, dark: 0, near: 9, x: 0, y: 0, hand: 0, max: 0 }; const G = await import("/3d/js/features/fivemin/guard.js");
+    const pad = window.__pad = { id: "Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)", index: 0, connected: true, mapping: "standard", timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, touched: false, value: 0 })) }; Z.pad = () => { navigator.getGamepads = () => [pad, null, null, null]; }; void input;
+    const loop = () => { requestAnimationFrame(loop); const n = window.__W.now(); if (!n) return; Z.minZ = Math.min(Z.minZ, n.p.z); Z.log = n.log.slice(); Z.said = n.said.size; Z.knocks = n.knocks; if (n.phase === "off") Z.max = Math.max(Z.max, n.p.z - n.S.back.position.z); if (n.door != null) Z.kind = n.kind; const c = n.S.set.camera.position; if (n.L.obj.visible && n.phase !== "off") Z.near = Math.min(Z.near, G.distance(n.L, c)); if (n.phase === "last") Z.open = n.S.get(n.S.N, 2); };
+    loop();
+  });
+  const Z = "window.__z", start = async () => { await g(`(${F}.talk.log.length = 0, ${F}.begin(4), Object.assign(${F}.facts(), { came: "${came}" }), ${F}.play("windows"))`); return t.until(`!!${N} && ${N}.phase === "string"`, "she's inside, the string in her hand", 150000); };
+  const far = async z => { await t.L(`(() => { const n = ${N}; n.p.z = ${z}; n.far = ${z}; n.hand = [${z} - 0.3, ${z} - 0.1]; })()`); };
+  if (part === "with") { await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`); } if (!await start()) return;
+  const stick = async (x, y) => { if (part === "with") await t.page.evaluate(([x, y]) => { const z = document.getElementById("stickZone"), r = document.getElementById("stickBase").getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, ev = (n, a, b) => z.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, pointerType: "touch", pointerId: 41, clientX: a, clientY: b })); if (x || y) { ev("pointerdown", cx, cy); ev("pointermove", cx + x * 60, cy - y * 60); } else ev("pointerup", cx, cy); }, [x, y]); else await t.L(`(${Z}.pad(), __pad.axes[0] = ${x}, __pad.axes[1] = ${-y}, 0)`); };
+  if (part === "idle") {
+    if (!await t.until(`${N}.p.z < -4.4`, "the string pulls her on, a hand's breadth at a time", 90000)) return; t.check("two windows have said it", await t.L(`${Z}.said`) >= 1); await far(-36.6);
+  } else if (part === "with") {
+    await stick(0, 0.95); if (!await t.until(`${N}.p.z < -9`, "along the string", 90000)) return; t.check("each one she passes says it", await t.L(`${Z}.said`) === 3 || await t.L(`${Z}.said`) === 4, String(await t.L(`${Z}.said`))); await far(-33);
+  } else {
+    await stick(0, 1); if (!await t.until(`${N}.p.z < -10`, "along the string", 90000)) return; await stick(0, 0);
+    await t.L(`(${Z}.pad(), __pad.buttons[0].pressed = true, __pad.buttons[0].value = 1, 0)`); if (!await t.until(`${N}.knocks === 1`, "she knocks", 40000)) return; await t.L(`(__pad.buttons[0].pressed = false, __pad.buttons[0].value = 0, 0)`);
+    if (!await t.until(`${N}.phase === "string"`, "somebody has answered, and she has the string again", 60000)) return; const l = await log(); t.check("she asks, and the one behind her says it", l.join(" ").endsWith("anybodyin tapefive"), l.join(" "));
+    await stick(0, -1); if (!await t.until(`${N}.phase === "off" && ${N}.p.z > ${N}.S.back.position.z + 0.9`, "she turns round: after ten steps she's in the lobby", 60000)) return; await stick(0, 0); const b = await t.L(`${N}.S.back.position.z`); t.check("wherever she was", b < -1 && b > -6, String(b)); await t.frames(20);
+    await stick(0, -1); if (!await t.until(`${N}.phase === "string"`, "and back: the string is there", 90000)) { return; } await stick(0, 1); if (!await t.until(`${N}.p.z < ${b} - 3`, "on along it", 60000)) return; await far(-36.6);
+  }
+  if (!await t.until(`${Z}.log.includes("opens")`, "the walls stop", 60000)) return; if (!await t.until(`${N}.phase === "all"`, "all of them", 90000)) return; if (!await t.until(`${N}.done.has("bang")`, "every shutter at once", 90000)) return;
+  t.check("black: no lamp, no sign", await t.L(`(() => { const S = ${N}.S; return S.U.uAll.value === 0 && S.lamps.every(l => l.intensity < 0.02) || ${N}.phase !== "all"; })()`));
+  if (!await t.until(`${N}.phase === "last"`, "one lamp, close by", 60000)) return; if (!await t.until(`${N} && ${N}.phase === "string" && ${N}.done.has("says")`, "it has said what she said", 60000)) return;
+  const l = await log(), want = { idle: "backinfive", knock: "backinfive imbackhere", with: "comeon" }[part]; t.check("in her own words", l.join(" ").endsWith("tapefive " + want), l.join(" ")); const open = await t.L(`${Z}.open`); t.check("the shutter", part === "idle" ? open < 0.02 : part === "knock" ? open > 0.98 : Math.abs(open - 0.13) < 0.01, String(open));
+  if (part !== "idle") await stick(0, part === "with" ? 0.95 : 1); if (!await t.until(`!${N} || ${N}.phase === "door"`, "under a door, and there's light", 90000)) return; if (!await t.until(`__lulu3d.ctx.five.S.beat === "closet"`, "she's through", 60000)) return; const near = await t.L(`${Z}.near`); t.check("nothing nearer to the lens than 0.6 m", near >= 0.59, near.toFixed(2));
+};

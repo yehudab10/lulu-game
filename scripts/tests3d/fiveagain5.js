@@ -1,0 +1,2 @@
+// Story Mode (3d/js/features/fivemin/), chapter 4: a reload in the middle of a scene, the closet, Bunim, the way home. What it does is in five/again.js.
+module.exports = require("./five/again.js")("fiveagain5", [["closet", { came: "with", cake: "six" }, 9], ["bunim", { came: "late", cake: "four", ticket: 1 }, 14], ["resting", { came: "late", cake: "four", ticket: 1 }, 8], ["resting", { came: "with", cake: "six", ticket: 1, wound: 1 }, 8], ["sheresting", { came: "late", cake: "four", ticket: 1 }, 9]], 4);

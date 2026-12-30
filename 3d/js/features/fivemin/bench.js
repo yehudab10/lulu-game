@@ -19,6 +19,7 @@ import { facts } from "./state.js";
 import { ANSWER } from "./lines.js";
 import { world, mirelTo } from "./stage.js";
 import { wH } from "../town/plan.js";
+import { SEE } from "../../core/seethrough.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, PK = K.PK, UP = new THREE.Vector3(0, 1, 0);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4();
 /** Where people are (the town's own metres: +x to the road, +z the way the car looks; the pavement is PK.ground high). */
@@ -56,7 +57,7 @@ export function aim(Q, name, sec = 0) { const S = Q.shots[name]; Q.pic = { S, t:
 export function picture(Q, dt, cam) {
     const p = Q.pic; if (!p) return; p.t += dt; const k = cam.aspect < 1 ? "t" : "w", S = p.S, u = p.sec > 0 ? ease(p.t / p.sec) : 1, d = S.to ? ease((p.t - p.sec) / S.sec) : 0, s = S[k], e = S.to && S.to[k]; K.V(...s[0], _a); K.V(...s[1], _b); let f = s[2]; if (e) { _a.lerp(K.V(...e[0], _c), d); _b.lerp(K.V(...e[1], _c), d); f = lerp(f, e[2], d); }
     if (p.from && u < 1) { _a.lerpVectors(p.from[0], _a, u); _b.lerpVectors(p.from[1], _b, u); f = lerp(p.from[2], f, u); } Q.cam = Q.cam || [new THREE.Vector3(), new THREE.Vector3(), f]; Q.cam[0].copy(_a); Q.cam[1].copy(_b); Q.cam[2] = f;
-    cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m.lookAt(_a, _b, UP)); cam.fov = f; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.position.copy(_a); cam.quaternion.setFromRotationMatrix(_m.lookAt(_a, _b, UP)); cam.fov = f; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); SEE.off();      // (the leaves thin out between the chase camera and the car: this is another lens, and all it left of a crown was scraps round the moon)
 }
 export const shot = (name, sec) => aim(N, name, sec), look = (dt, cam) => picture(N, dt, cam);
 

@@ -26,7 +26,7 @@ export const need = () => { fetchHome("second"); return Promise.all([D.need(), F
 
 // ── what 1.2 didn't need: a window that shuts, a blind, a dish that has fallen ──
 /** The lower half of the window: k = 0 up (as always), 1 down. */
-function sash(S) {
+export function sash(S) {
     const { x, z, half, y0, y1 } = S.window, g = new THREE.Group(), w = "#f4efe3", h = y1 - y0 - 0.02; g.add(P.box(0.05, 0.06, half * 2, w, 0, 0.03, 0), P.box(0.05, 0.05, half * 2, w, 0, h * 0.52, 0), P.box(0.05, 0.05, half * 2, w, 0, h, 0), P.box(0.05, h, 0.05, w, 0, h / 2, half - 0.03), P.box(0.05, h, 0.05, w, 0, h / 2, 0.03 - half));
     const p = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, h).rotateY(Math.PI / 2).translate(0, h / 2, 0), new THREE.MeshStandardMaterial({ color: "#a9bfcb", roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.2, depthWrite: false })); p.castShadow = false; g.add(p); S.own(g); S.set.scene.add(g);
     return k => { g.position.set(x - 0.04, lerp(y1 - 0.265, y0 + 0.01, k), z); };
