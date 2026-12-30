@@ -149,7 +149,7 @@ export const ACT = {
     wrPush: N => push(N), wrKick: N => kicked(N), wrTwice: N => twice(N),
     async wrPockets(N) {
         N.M.look(null); N.M.pose("wr_dig", 0.4); N.V.rustle(); await wait(N, 1.15); N.things = pockets(facts().came === "late" || !facts().came); N.thingK = 0; N.S.set.scene.add(N.things.g); N.M.pose("wr_show", 0.4); N.L.look(N.things.g.children[0]); await wait(N, 0.42); N.thingK = 1; N.F = [N.P.mirel.u, N.P.mirel.v]; unwatch(N.S.set.camera); shot(N, "palm", 0); N.V.foil(); await wait(N, 3.3);
-        shot(N, "end", 0); N.F = [N.A.e, 0]; void wait(N, 0.06).then(() => faces(N.S.set.camera)); await wait(N, 0.7); N.thingK = 0; N.M.pose("wr_dig", 0.35); await wait(N, 0.55); N.M.pose("stand", 0.4); N.M.look(null); N.L.look(null); N.things.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } }); N.things.T.dispose(); N.things.g.removeFromParent(); N.things = null;
+        shot(N, "end", 0); N.F = [N.A.e, 0]; void wait(N, 0.06).then(() => faces(N.S.set.camera)); await wait(N, 0.7); N.thingK = 0; N.M.pose("wr_dig", 0.35); await wait(N, 0.55); N.M.pose("stand", 0.4); N.M.look(null); N.L.look(null); emptied(N);
     },
     /** Her purse. Nobody says a word about it. */
     async wrPurse(N) { N.quiet = 0; N.can = () => N.own < 8 && balance() >= 1; if (!N.can()) { N.none = true; N.due = ROW.nobody + 2.6; return; } N.purse = purse(); N.L.socket("handL").add(N.purse); N.purse.position.set(-0.012, -0.075, 0.045); N.purse.scale.setScalar(1.45); N.L.pose("wr_purse", 0.45); N.V.clasp(); await wait(N, 0.35); ask(N, v => { N.L.socket("handL").getWorldPosition(v); return v; }, () => { N.giving++; N.unpaid = (N.unpaid || 0) + 1; N.quiet = 0; if (N.own + N.giving >= 8 || balance() - N.unpaid < 1) unask(N); void give(N); }, { stay: true, after: 0.6, dy: 74 }); },
@@ -157,6 +157,10 @@ export const ACT = {
     async wrTurn(N) { N.due = N.gave ? 5.9 : 2.6; unask(N); putAway(N); if (!N.gave) return; const l = N.P.lulu, m = N.P.mirel; N.M.look(N.L.socket("head")); N.L.look(N.M.socket("head")); l.to = { u: l.u, v: l.v, h: Math.atan2(m.v - l.v, m.u - l.u), sp: 1 }; await wait(N, 0.35); shot(N, "yours", 1.5); await wait(N, 1.2); },
     async wrAway(N) { unask(N); putAway(N); },
 };
+/** What was in her pockets: away, with all it's made of. */
+function emptied(N) { if (!N.things) return; N.things.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } }); N.things.T.dispose(); N.things.g.removeFromParent(); N.things = null; }
+/** She leaves in the middle of it (write.js, close). */
+export function left(N) { emptied(N); putAway(N); }
 function putAway(N) { if (!N.purse) return; N.purse.removeFromParent(); N.purse.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); N.purse = null; N.L.pose("stand", 0.4); }
 async function give(N) {
     if (N.busy) return; N.busy = true; shot(N, "give", 1.2); N.follow = () => [N.P.lulu.u, N.P.lulu.v]; N.M.look(N.L.obj);

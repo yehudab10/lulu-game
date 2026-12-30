@@ -101,7 +101,7 @@ export function enter(o = {}) {
 }
 const reread = (ink, gold) => { let l = null; for (const c of readAll(ink.text)) { gold.add(c.u, c.v, true); l = c; } return l; };
 let stick0 = false;
-function close() { const n = N; keep(true); N = null; n.waits.length = 0; n.hands.off(); n.V.stop(); n.L.free(); if (n.M.own) n.M.own.dispose(); n.cart.dispose(); n.gold.dispose(); n.S.set.dispose(); }
+function close() { const n = N; keep(true); N = null; n.waits.length = 0; ROW.left(n); n.hands.off(); n.V.stop(); n.L.free(); if (n.M.own) n.M.own.dispose(); n.cart.dispose(); n.gold.dispose(); n.S.set.dispose(); }
 registerState("smWrite", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.born = false; fingerPlay(true); stick0 = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
