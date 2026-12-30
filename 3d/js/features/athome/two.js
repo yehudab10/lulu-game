@@ -48,7 +48,7 @@ export class Two {
         this.phase = ph; this.pt = 0; const S = this.still, C = this.cam; S.open = ph === "still"; S.keep = ph !== "still" && ph !== "hand"; HUD.prompt("");
         if (ph === "hook") { this.around.swing(0); this.bend = 0.4; }
         if (ph === "swing") { this.creak(); rumble(0.3, 0.2, 300); }
-        if (ph === "still") { this.around.swing(2.35); this.stand(this.couch); this.bend = 0; this.min = 9; S.stop(-1.55); C.near = 0.1; C.updateProjectionMatrix(); }
+        if (ph === "still") { this.around.swing(2.35); this.stand(this.couch); this.bend = 0; this.min = 9; S.stop(-1.55); C.near = 0.1; C.far = 60; C.updateProjectionMatrix(); }          // (near and far as in one.js: otherwise a row of pixels along the rug rounds the other way)
         if (ph === "back") { this.p0 = C.position.clone(); this.q0 = C.quaternion.clone(); this.f0 = C.fov; noise(1.2, 0.05, 240); }
     }
     creak() { for (let i = 0; i < 9; i++) tone(190 - i * 9 + (i % 3) * 14, 0.13, "sawtooth", 0.018, 150 - i * 6, i * 0.12); noise(0.9, 0.07, 300, 0.1); tone(70, 0.5, "sine", 0.2, 40, 1.0); }
@@ -70,7 +70,7 @@ export class Two {
     back(dt) {
         const C = this.cam, k = this.phase === "end" ? 1 : clamp(this.pt / T2.back), u = ease(k) * 0.72 + k * 0.28, w = isWide(), T = this.T, K = HOUSE.K; if (k >= 1 && this.phase === "back") this.go("end");
         // as far again every so many moments, so it neither rushes at the start nor crawls at the end
-        const d0 = 6.2, d = d0 * (T2.end[w ? 1 : 0] / d0) ** u, a = T2.turn * ease((u - 0.02) / 0.5), e0 = (w ? STILL.wide : STILL.up).down * Math.PI / 180, e = lerp(e0, T2.rise, ease(u * 1.9)), f0 = new V(0, 0, -1).applyQuaternion(this.q0), aim = this.p0.clone().addScaledVector(f0, d0), q = ease((u - 0.25) / 0.65); aim.lerp(new V(w ? 4 : 3, w ? -2 : -4, 8), q); const a0 = Math.atan2(-f0.x, -f0.z), A = a0 + a; C.position.set(aim.x + Math.sin(A) * Math.cos(e) * d, aim.y + Math.sin(e) * d, aim.z + Math.cos(A) * Math.cos(e) * d); C.lookAt(aim); C.near = clamp(d * 0.02, 0.1, 2); C.fov = this.f0; C.updateProjectionMatrix();
+        const d0 = 6.2, d = d0 * (T2.end[w ? 1 : 0] / d0) ** u, a = T2.turn * ease((u - 0.02) / 0.5), e0 = (w ? STILL.wide : STILL.up).down * Math.PI / 180, e = lerp(e0, T2.rise, ease(u * 1.9)), f0 = new V(0, 0, -1).applyQuaternion(this.q0), aim = this.p0.clone().addScaledVector(f0, d0), q = ease((u - 0.25) / 0.65); aim.lerp(new V(w ? 4 : 3, w ? -2 : -4, 8), q); const a0 = Math.atan2(-f0.x, -f0.z), A = a0 + a; C.position.set(aim.x + Math.sin(A) * Math.cos(e) * d, aim.y + Math.sin(e) * d, aim.z + Math.cos(A) * Math.cos(e) * d); C.lookAt(aim); C.near = clamp(d * 0.02, 0.1, 2); C.far = 900; C.fov = this.f0; C.updateProjectionMatrix();
         // the shadow's box grows with what one sees
         const c = this.set.sun.shadow.camera, g = clamp((d - 9) / 30), n = Math.max(1, d / 30); Object.assign(c, { left: lerp(-10.4, -34 * n, g), right: lerp(10.4, 34 * n, g), top: lerp(5.4, 34 * n, g), bottom: lerp(-5.4, -34 * n, g), near: lerp(2, -60 * n, g), far: lerp(18, 90 * n, g) }); c.updateProjectionMatrix(); this.set.sun.shadow.normalBias = lerp(0.02, 0.10 * n, g); this.d = d;
         // she's as large as she really is before one sees more of her than an arm; then she takes the thing out and looks at it

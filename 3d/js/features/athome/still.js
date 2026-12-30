@@ -52,7 +52,8 @@ export class Still {
         for (const T of this.things) { if (T.off) continue; T.g.updateMatrixWorld(); m.copy(T.g.matrixWorld).invert(); R.copy(this.ray.ray).applyMatrix4(m); B.copy(T.box).expandByScalar(T.flat ? 0 : 0.07); if (!R.intersectBox(B, h)) continue; const d = h.applyMatrix4(T.g.matrixWorld).distanceTo(this.ray.ray.origin) + (T.flat ? 0.4 : 0); if (d < bd) { bd = d; best = { T, at: h.clone() }; } }
         const f = this.floorAt(); return best || { floor: f };
     }
-    floorAt() { const o = this.ray.ray.origin, d = this.ray.ray.direction; if (d.y > -0.02) return null; return o.clone().addScaledVector(d, -o.y / d.y); }
+    /** where the finger's line meets the floor (or a level h above it) */
+    floorAt(h = 0) { const o = this.ray.ray.origin, d = this.ray.ray.direction; if (d.y > -0.02) return null; return o.clone().addScaledVector(d, (h - o.y) / d.y); }
     /** Up it comes, and wobbles. */
     lift(T, k = 1) { if (!T) return; const was = T.up; T.up = true; T.rest = FEEL.settle; T.high = k; if (!was) { T.wob = 0.075 * (T.flat ? 0.4 : 1); T.ph = 0; T.vy = 0.6; this.count.pick++; this.snd("up", T); rumble(0.12, 0.25, 70); if (this.on.pick) this.on.pick(T); } }
     drop(T) { if (T && T.up) { T.up = false; T.vy = 0; } }
@@ -68,15 +69,16 @@ export class Still {
     nearest(x, z, T) { let b = 0, d = 1e9; this.places.forEach((q, i) => { const e = Math.hypot(q.x - x, (q.z - z) * 0.9) - (T && T.place === i ? 0.12 : 0); if (e < d) { d = e; b = i; } }); return b; }
 
     // ── a finger, a mouse ──
-    down(e) { if (!this.open || this.drag) return; const h = this.pick(e.clientX, e.clientY); this.sel = null; for (const T of this.things) if (T.up) this.drop(T); this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: this.t, now: performance.now(), T: h.T || null, floor: h.floor, off: h.T ? this.floorOf(e).sub(h.T.p) : null, far: 0 }; try { this.el.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } if (h.T) this.lift(h.T); if (this.on.touch) this.on.touch(h); }
-    floorOf(e) { const r = this.el.getBoundingClientRect(); this.q.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); this.ray.setFromCamera(this.q, this.camera); return this.floorAt() || new V(this.x, 0, -2.4); }
+    down(e) { if (!this.open || this.drag) return; const h = this.pick(e.clientX, e.clientY); this.sel = null; for (const T of this.things) if (T.up) this.drop(T); this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: this.t, now: performance.now(), T: h.T || null, floor: h.floor, h: h.at ? clamp(h.at.y, 0, 1.6) : 0, off: null, far: 0 }; try { this.el.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } if (h.T) { this.drag.off = this.floorOf(e, this.drag.h).sub(h.T.p); this.lift(h.T); } if (this.on.touch) this.on.touch(h); }
+    /** (along the floor a thing goes at the height it was taken hold of: so it stays under the finger, however far away it is) */
+    floorOf(e, h = 0) { const r = this.el.getBoundingClientRect(); this.q.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); this.ray.setFromCamera(this.q, this.camera); return this.floorAt(h) || new V(this.x, 0, -2.4); }
     move(e) {
         const D = this.drag; if (!D || D.id !== e.pointerId || !this.open) return; const dx = e.clientX - D.x0, dy = e.clientY - D.y0; D.x = e.clientX; D.y = e.clientY; D.far = Math.max(D.far, Math.hypot(dx, dy)); const T = D.T;
         if (!T) { this.leanTo = -clamp(dx / 110, -1, 1) * STILL.lean; if (Math.abs(dx) > FEEL.roomPx && !D.done) { D.done = true; this.room(dx < 0 ? 1 : -1); this.leanTo = 0; } return; }
         T.rest = FEEL.settle; if (T.person) return;
         if (this.push === "swap" || T.wall || T.place == null) { const q = dx - (D.used || 0); if (Math.abs(q) > (D.used ? 90 : FEEL.swapPx)) { D.used = dx; this.swap(T, Math.sign(q)); } return; }
         // (along the floor: it goes with the finger, from the first moment. Whether that was a quick push or a slow one is settled when the finger's up)
-        if (D.far > 8) { const f = this.floorOf(e).sub(D.off), x0 = this.stops[0] - 2.4, x1 = this.stops[this.stops.length - 1] + 2.4; T.to.set(clamp(f.x, x0, x1), T.p.y, clamp(f.z, -2.2, 1.6)); T.follow = true; const r = this.el.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; if ((k < 0.07 || k > 0.93) && !this.wide && this.k >= 1 && this.t - (D.roomT || -9) > 0.9) { D.roomT = this.t; this.room(k < 0.5 ? -1 : 1); } }
+        if (D.far > 8) { const f = this.floorOf(e, D.h).sub(D.off), x0 = this.stops[0] - 2.4, x1 = this.stops[this.stops.length - 1] + 2.4; T.to.set(clamp(f.x, x0, x1), T.p.y, clamp(f.z, -2.2, 1.6)); T.follow = true; const r = this.el.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; if ((k < 0.07 || k > 0.93) && !this.wide && this.k >= 1 && this.t - (D.roomT || -9) > 0.9) { D.roomT = this.t; this.room(k < 0.5 ? -1 : 1); } }
     }
     up(e) {
         const D = this.drag; if (!D || D.id !== e.pointerId) return; this.drag = null; this.leanTo = 0; const T = D.T, dx = D.x - D.x0, dy = D.y - D.y0, secs = (performance.now() - D.now) / 1000;
