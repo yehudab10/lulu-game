@@ -25,6 +25,7 @@ import { lot } from "./lot.js";
 import { cue, promptAt } from "./night.js";
 import { fetchHome } from "./ears.js";
 import { facts } from "./state.js";
+import { glance } from "./glance.js";
 import { world, mirelTo, fade } from "./stage.js";
 import { hideTagged } from "../town/kit.js";
 import { toLocal, wx, wz, wH } from "../town/plan.js";
@@ -343,7 +344,7 @@ function bus(dt, p) {
 }
 function moves() { const b = N.bus; if (!b || b.away) return; const [x, z, h] = DR.bus; b.away = true; const k = AXLES / 2, f = [x + Math.sin(h) * k, z + Math.cos(h) * k]; b.rear = [x - Math.sin(h) * k, z - Math.cos(h) * k]; b.rail = new Rail([f, [f[0] + 0.7, f[1] - 1.6], [f[0] + 0.7, f[1] - 5], [-245.1, z - 13], [-246.4, z - 27], [-246.4, 0], [-246.4, -120], [-246.4, -190]]); cue("drive.bus", () => { }); }
 function honk() {
-    const p = K.at({}); if (!["look", "after", "cake"].includes(N.phase)) return; const b = N.bus, dz = p.z - PK.bench[1]; if (N.co && Math.abs(p.x + 243) < 14 && dz > -44 && dz < 38) { if (N.phase === "cake") facts().crossed = "honked"; if (dz > -BY.past && dz < BY.before + 8) N.honked = N.t; N.co.wave(); N.L.look(face(N.co.M)); after(2.4, () => { if (!N.film && !N.walk) N.L.look(null); }); }          // (whoever calls is heard)
+    const p = K.at({}); if (!["look", "after", "cake"].includes(N.phase)) return; const b = N.bus, dz = p.z - PK.bench[1]; if (N.co && Math.abs(p.x + 243) < 14 && dz > -44 && dz < 38) { if (N.phase === "cake") facts().crossed = "honked"; if (dz > -BY.past && dz < BY.before + 8) N.honked = N.t; N.co.wave(); if (p.x < -242 && !N.film && !N.walk) { /* (from the Parkway; in the lane on the other side the parked cars stand in front of her) */ const n = N, co = N.co; glance(co.M.obj, 1.0, () => N === n && N.co === co && !N.film && !N.walk); } N.L.look(face(N.co.M)); after(2.4, () => { if (!N.film && !N.walk) N.L.look(null); }); }          // (whoever calls is heard)
     if (b && !b.away && Math.hypot(p.x - b.g.position.x, p.z - b.g.position.z) < 48) after(0.55, () => { cue("drive.answer", () => A.sfxHorn(true)); after(0.7, () => { A.sfxHorn(false); moves(); }); }); }
 on("honk", () => { if (N) honk(); });
 /** Through the kitchen door. */

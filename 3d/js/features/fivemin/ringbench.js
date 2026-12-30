@@ -52,7 +52,7 @@ function way(s) {
     o.push([s.x, s.z]); return o;
 }
 /** And off again, down to Avenue M. */
-function off(d) { const s = d.slot, o = []; if (s.x < -242.2) o.push([-244.3, 96], [-243.8, 74], [-244.1, 34]); else if (s.x > -236.9) o.push([-233.8 + rnd(d.k) * 0.8, 97], [-233.8 - rnd(d.k + 5) * 0.8, 74], [-233.6, 34]); else if (s.z > 104.6) o.push([-242.9, s.z - 1], [-243.6, 104], [-243.9, 96], [-243.6, 60], [-243.8, 34]); else o.push([-239.8 + (rnd(d.k) - 0.5) * 2.4, 93], [-239.8 + (rnd(d.k + 3) - 0.5) * 2.4, 72], [-239.8, 34]); return o; }
+function off(d) { const s = d.slot, o = []; if (s.x < -242.2) o.push([-244.3, 96], [-243.8, 74], [-244.1, 34]); else if (s.x > -236.9) o.push([-233.8 + rnd(d.k) * 0.8, 97], [-233.8 - rnd(d.k + 5) * 0.8, 74], [-233.6, 34]); else if (s.z > 104.6) o.push([-243.8, s.z - 1], [-243.8, 104], [-243.9, 96], [-243.6, 60], [-243.8, 34]); else o.push([-239.8 + (rnd(d.k) - 0.5) * 2.4, 93], [-239.8 + (rnd(d.k + 3) - 0.5) * 2.4, 72], [-239.8, 34]); return o; }
 
 // ── from the ring to the bench ──
 export const need = () => Promise.all([B.need(), fetchHome("late"), fetchHome("ring"), FOLK.ready("mirel", "lulu", "benchBubby", "bride", "aunt", "knee", "cousin", "accordion")]);
