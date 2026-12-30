@@ -17,7 +17,7 @@ import { isWide } from "./still.js";
 import { tone, noise } from "./sound.js";
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => (k = clamp(k), k * k * (3 - 2 * k)), TOP = RIG.top, FL = 3, PI = Math.PI;
 /** Where the camera hangs. at: how high over what it looks at, d: how far from the house, fov, look: how high it looks (over the ground, over the room's floor) */
-export const VIEW = { up: { fov: 50, street: { d: 19, y: 5.4, look: 4.2 }, top: { d: 17.5, y: 2.6, look: 0.9 } }, wide: { fov: 40, street: { d: 14.5, y: 3.9, look: 2.4 }, top: { d: 12.5, y: 2.6, look: 1.3 } }, lead: 0.10 };
+export const VIEW = { up: { fov: 50, street: { d: 19, y: 5.4, look: 4.2 }, top: { d: 17.5, y: 2.6, look: 0.9 } }, wide: { fov: 40, street: { d: 14.5, y: 3.9, look: 2.4 }, top: { d: 10.8, y: 2.5, look: 1.35 } }, lead: 0.10 };
 /** Where each thing slides to: x, z, how it's turned. It's a heap: she'll put it where she likes in the next scene. */
 const SLOT = { velvet: [-1.15, -4.85, 0], brass: [1.95, -4.3, 0], fish: [-2.4, -3.75, 70], barber: [0.1, -3.45, 15], popcorn: [2.65, -2.6, -20], tub: [-1.75, -2.35, 25], boat: [1.05, -1.75, 8], carpet: [-0.95, -1.05, 0], goodlamp: [-2.75, -2.9, 0], clock: [-2.6, -1.2, 0], disco: [2.55, -1.15, 0] };
 const PLANE = 2.7, NEAR = 1.25;          // (how far from the house it hangs, down on the sidewalk and up at the room)
@@ -41,7 +41,7 @@ export class Hook {
         const who = at.filter(q => q[2] < 5 && (q[2] !== 1)); this.back = inst(new THREE.CapsuleGeometry(0.26, 0.5, 4, 10), own(new THREE.MeshBasicMaterial({ color: "#8A6650" })), who.length); this.who = who;
         // her room
         const fl = M("#B98254"), wl = M("#EFE4D2"); box(2 * a, 0.2, 5.8, fl, 0, y0 - 0.1, -2.9); box(2 * a, 2.7, 0.2, wl, 0, y0 + 1.35, -5.8); for (const s of [-1, 1]) box(0.2, 2.7, 5.6, wl, s * (a + 0.02), y0 + 1.35, -2.85); box(2 * a, 0.16, 5.8, wl, 0, y1 + 0.08, -2.9); for (const s of [-1, 1]) box(0.14, 2.9, 0.3, trim, s * (a + 0.05), y0 + 1.35, 0.08); box(2 * a + 0.4, 0.2, 0.36, trim, 0, y0 - 0.12, 0.1); box(0.9, 2.05, 0.06, M("#7A4A2E"), 2.4, y0 + 1.03, -5.68, false);
-        const L = this.lamp = new THREE.PointLight("#FFD9A0", 26, 13, 1.6); L.position.set(0, y0 + 2.2, -1.6); set.add(L);
+        const L = this.lamp = new THREE.PointLight("#FFD9A0", 13, 13, 1.4); L.position.set(0, y0 + 2.2, -1.6); set.add(L);
         // the chain across her open front, and she herself: a pink bean with the box in her hands
         { const k = new Kit(); for (const s of [-1, 1]) k.cyl(0.03, 0.03, 0.95, "#6B6F75", s * (a - 0.12), 0.47, 0); for (let i = 0; i < 24; i++) { const u = (i + 0.5) / 24 * 2 - 1; k.ball(0.028, "#8A8F96", u * (a - 0.12), 0.62 + 0.26 * u * u, 0); } const q = this.chain = k.build("Chain", { shadow: false }); q.position.set(0, y0, -0.16); set.add(q); q.traverse(o => o.geometry && own(o.geometry)); }
         this.lulu = this.bean("#D9417E", 1); this.lulu.position.set(-2.6, y0, -0.7); this.lx = -2.6;
