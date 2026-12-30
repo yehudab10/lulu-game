@@ -12,6 +12,7 @@ import * as A from "../../audio.js";
 import { ensureModels } from "../../models.js";
 import { gfx } from "../../core/quality.js";
 import { fade } from "./stage.js";
+import { ROPE as HAND } from "./wading.js";
 import * as thumbs from "./thumbs.js";
 import * as talk from "./talk.js";
 import { promptAt } from "./night.js";
@@ -40,7 +41,9 @@ const CAST = { zaidy: () => FOLK.zaidy().seat(0.47), leibish: () => FOLK.leibish
 const SIDE = [0.10, -0.24, 0.22, -0.28, 0.16], FIVE = Object.keys(CAST), AHEAD = Object.keys(HOLD);
 /** Somebody of ours: a figure, and where it is. path: points it walks through, one after the other. */
 function person(key, make) {
-    const f = make(); f.soaked(true); f.def = { ...f.def, step: { ...f.def.step, lift: Math.max(WAY.lift, (f.def.step || {}).lift || 0) } }; N.P.scene.add(f.obj); N.P.set.own(f.own); const p = { key, f, x: 0, y: 0, z: 0, h: PI, v: 0, path: [], top: WAY.v, rope: 0, look: null, foot: 0, talk: false, side: 0 }; f.obj.visible = false; N.P.reflect(f); return p;
+    const f = make(), wades = !!f.def.poses.wade; f.soaked(wades ? 0.3 : 1); f.def = { ...f.def, step: { ...f.def.step, lift: Math.max(WAY.lift, (f.def.step || {}).lift || 0) } }; N.P.scene.add(f.obj); N.P.set.own(f.own); const p = { key, f, x: 0, y: 0, z: 0, h: PI, v: 0, path: [], top: WAY.v, rope: 0, look: null, foot: 0, talk: false, side: 0 }; f.obj.visible = false; N.P.reflect(f); p.wades = wades; p.wet = 0;
+    if (wades) f.splash = (s, x, z, out) => { if (p.y < 0.05) foot(p, x, z, out); };
+    return p;
 }
 const put = (p, x, z, h = PI, y = 0) => { Object.assign(p, { x, z, y, h, v: 0, path: [] }); p.f.obj.visible = true; return p; };
 const walkTo = (p, pts, v = WAY.v) => new Promise(res => { p.path = pts.map(q => ({ ...q })); p.top = v; p.res = res; });
@@ -49,13 +52,18 @@ function moves(p, dt) {
     if (q) { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), last = p.path.length === 1; want = last ? Math.min(p.top, 0.12 + d * 1.6) : p.top; if (d > 0.02) p.h += wrap(Math.atan2(dx, dz) - p.h) * tau(dt, 5); const s = Math.min(d, p.v * dt); if (d > 1e-4) { p.x += dx / d * s; p.z += dz / d * s; } if (q.y !== undefined) p.y = lerp(p.y, q.y, d < 0.02 ? 1 : cl(s / Math.max(d, s) * 1.6)); if (d - s < 0.02) { p.path.shift(); if (!p.path.length) { if (q.h !== undefined) p.turn = q.h; const r = p.res; p.res = null; if (r) r(); } } }
     else if (p.march) { want = N.pace; p.z += (N.lead + p.slot * WAY.gap - p.z) * tau(dt, 3); p.x += (p.side - p.x) * tau(dt, 1.2); p.h += wrap(PI - p.h) * tau(dt, 4); }
     else if (p.turn !== undefined) { const d = wrap(p.turn - p.h); p.h += d * tau(dt, 4); if (Math.abs(d) < 0.01) p.turn = undefined; }
-    p.v = lerp(p.v, want, tau(dt, 6)); if (p.holds && f.def.poses.hold) { const on = p.v < 0.06 && p.rope > 0.7, is = f.cur.name === "hold"; if (on && !is && f.cur.name !== "walk") f.pose("hold", 0.6); else if (!on && is) f.pose("stand", 0.4); } f.obj.position.set(p.x, p.y - N.P.deep, p.z); f.obj.rotation.y = p.h; for (const m of f.inWater) m.visible = p.y < 0.05;
+    p.v = lerp(p.v, want, tau(dt, 6)); if (p.wades) { const is = /^(wade|hold)$/.test(f.cur.name), to = p.holds ? "wade" : is ? "stand" : ""; if (to && f.cur.name !== to) f.pose(to, 0.6); } f.obj.position.set(p.x, p.y - N.P.deep, p.z); f.obj.rotation.y = p.h; for (const m of f.inWater) m.visible = p.y < 0.05;
     // the left hand on the rope: beside them, at the height of the hip; it goes a little up and down with the step
-    p.rope = lerp(p.rope, p.holds ? 1 : 0, tau(dt, 4)); if (p.rope > 0.01) { const s = Math.sin(p.h), c = Math.cos(p.h), hx = 0.27, hz = 0.17, y = 0.80 + 0.012 * Math.sin(N.t * 2.1 + p.slot * 1.7); p.grip = p.grip || new V(); p.grip.set(p.x + c * hx + s * hz, y + p.y - N.P.deep, p.z - s * hx + c * hz); f.hand = { x: p.grip.x, y: p.grip.y, z: p.grip.z, w: p.rope, left: true, g: 0.88 }; } else f.hand = null;
+    p.rope = lerp(p.rope, p.holds ? 1 : 0, tau(dt, 4)); if (p.rope > 0.01) { const s = Math.sin(p.h), c = Math.cos(p.h), own = p.wades, hx = own ? HAND.x : 0.27, hz = own ? HAND.z : 0.17, y = own ? HAND.y : 0.80 + 0.012 * Math.sin(N.t * 2.1 + p.slot * 1.7); p.grip = p.grip || new V(); p.grip.set(p.x + c * hx + s * hz, y + p.y - N.P.deep, p.z - s * hx + c * hz); f.hand = own ? null : { x: p.grip.x, y: p.grip.y, z: p.grip.z, w: p.rope, left: true, g: 0.88 }; } else f.hand = null;
     if (p.carry) p.carry(p); f.look(p.look); f.update(dt, { walk: p.v < 0.06 ? 0 : p.v, talk: p.talk && talk.speaking() === p.talk });
     // (a foot comes down in the water: a ring, and one hears it)
-    if (p.y < 0.05 && p.v > 0.12) { const k = Math.floor(f.ph * 2); if (k !== p.foot) { p.foot = k; const g = k ? 0.07 : -0.07; N.P.rings(p.x + Math.cos(p.h) * g, p.z - Math.sin(p.h) * g, 0.8); if (N.near(p)) N.M.play("splash", { vol: 0.10 + 0.04 * Math.random(), hz: 2600, rate: 1.25 + Math.random() * 0.3, pan: panOf(p), secs: 0.5 }); } }
+    if (!p.wades && p.y < 0.05 && p.v > 0.12) { const k = Math.floor(f.ph * 2); if (k !== p.foot) { p.foot = k; const g = k ? 0.07 : -0.07; foot(p, p.x + Math.cos(p.h) * g, p.z - Math.sin(p.h) * g); } }
+    if (p.wades) { p.wet = p.holds ? Math.max(p.wet, wetNow()) : p.wet; if (p.wet > 0.02 && Math.abs(p.wet - (p.was || 0)) > 0.004) f.wetTo(p.was = p.wet); }
 }
+/** A foot goes in, or comes out: a ring, and one hears it. */
+function foot(p, x, z, out) { N.P.rings(x, z, out ? 0.5 : 0.8); if (N.near(p)) N.M.play("splash", { vol: (out ? 0.05 : 0.10) + 0.04 * Math.random(), hz: out ? 3400 : 2600, rate: (out ? 1.5 : 1.25) + Math.random() * 0.3, pan: panOf(p), secs: out ? 0.3 : 0.5 }); }
+/** How high they're wet by now: it climbs with the way, in cloth it does (0.12 m at the car, 0.36 at the door) */
+const wetNow = () => 0.12 + 0.24 * cl((-N.lead - 8) / 186);
 const panOf = q => { _a.set(q.x, 0.5, q.z).applyMatrix4(N.P.cam.matrixWorldInverse); return cl(_a.x / (Math.abs(_a.z) + 2), -0.8, 0.8); };
 
 export function enter({ free = false, empty = null } = {}) {
@@ -164,7 +172,7 @@ function tick(dt, Pr) {
 /** The rope: through the five, back into the water; and out of it again to the ones who hold it, and to her bumper. */
 function ropes(dt) {
     N.r1.m.visible = N.r2.m.visible = !!N.ropes; if (!N.ropes) return; const G = N.five.filter(p => p.grip && p.rope > 0.5).map(p => p.grip), d = N.P.deep;
-    if (G.length > 1) { const a = G[0], z = G[G.length - 1], n = 6, L = [[a.x + 0.05, 0.60, a.z - 0.10], [a.x + 0.02, 0.70, a.z - 0.06], ...G.map(g => [g.x, g.y - 0.01, g.z])]; while (L.length < n + 1) L.push(L[L.length - 1]); L.push([z.x + 0.08, 0.10, z.z + 2.2], [z.x + 0.16, -d - 0.05, z.z + 3.2]); N.r1.set(L); } else if (N.dropped) N.r1.set([[-0.36, 1.10, ROPE.door + 0.10], [-0.33, 0.55, ROPE.door + 0.14], [-0.2, 0.03, ROPE.door + 0.5], [0.3, 0.0, ROPE.door + 1.6], [0.4, -d, ROPE.door + 3]]); else N.r1.m.visible = false;
+    if (G.length > 1) { const a = G[0], z = G[G.length - 1], n = 6, L = [[a.x + 0.05, 0.34, a.z - 0.05], [a.x + 0.05, 0.62, a.z - 0.075], ...G.map(g => [g.x, g.y - 0.01, g.z])]; while (L.length < n + 1) L.push(L[L.length - 1]); L.push([z.x + 0.08, 0.10, z.z + 2.2], [z.x + 0.16, -d - 0.05, z.z + 3.2]); N.r1.set(L); } else if (N.dropped) N.r1.set([[-0.36, 1.10, ROPE.door + 0.10], [-0.33, 0.55, ROPE.door + 0.14], [-0.2, 0.03, ROPE.door + 0.5], [0.3, 0.0, ROPE.door + 1.6], [0.4, -d, ROPE.door + 3]]); else N.r1.m.visible = false;
     const H = N.held.filter(p => p.grip).map(p => p.grip); if (H.length === 4) { N.r2.set([[-0.55, -d - 0.05, -7.4], [-1.0, 0.12, -5.6], ...H.map(g => [g.x, g.y - 0.01, g.z]), [-0.98, 0.42, -1.7]]); } N.r1.tick(dt); N.r2.tick(dt);
 }
 
