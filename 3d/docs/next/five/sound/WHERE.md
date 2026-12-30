@@ -196,6 +196,8 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 
 5.1 and 5.3 are played in the world, and there Lulu's car idles as long as nobody turns it off: `A.updateEngine(0, 0, 0, 0, false, false)` every frame, as in `ringstreet.js`.
 
+A scene with a set of its own starts the world for a moment, at night in the rain, and that rain is heard till the set draws its first picture (5.7 → 5.8: -47 → -34 dB, a good second here). `stage.js › setup`: `rainLoop(0)` (atmos/sfx.js) right before the set's `enter`.
+
 ## The street sweeper: 5.1
 
 `X.load("sweeper")`, `const B = X.sweeper(M)` · every frame `B.update(dt, { m, v, pan })`: metres to him, his speed, where he is · `B.up()` in front of a coin, `B.down()` behind it. The brush loop stops and starts by itself with them. The lift is .75 s of hydraulics and then the clunk; coming down it's .85 s until it's on the street. Three lines are said here, so he should be 12 m away or more while somebody talks.
