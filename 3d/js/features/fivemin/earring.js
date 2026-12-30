@@ -25,7 +25,7 @@ export const WAIT = { nudge: 4, press: 1.1, then: 0.35, deed: 4.5 }, HUSH = [7, 
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _a = new V(), _b = new V();
 const [CX, CZ] = B.chair, SEAT = 0.10, LU = [-1.67, 0.20], PIC = new V(-2.05, 1.52, 1.72), LOW = new V(-2.15, 0.75, 1.55);
 /** What glows in high quality: the bulb and what's gold, not a cheek and not a tablecloth. */
-const GLOW = { thr: 1.30, knee: 0.35, k: 0.20 };
+const GLOW = { thr: 1.90, knee: 0.35, k: 0.12 };
 let N = null;
 export const earring = { get on() { return !!N; }, get st() { return N; } };
 export const need = () => { fetchHome("nightkitchen"); return Promise.all([F.luluReady(), F.bubbeReady(), ready("earring", "bubCoat"), backReady()]); };
@@ -89,7 +89,7 @@ function view(dt) {
     if (N.shot === "close") { const q = N.e.view(tall(), "ear"); _a.copy(q.from); _b.copy(q.to); fov = q.fov * (1 - 0.04 * ease(u / 3)); if (N.win && N.win.i === 6) fov *= 0.94; }
     if (N.shot === "door") { const k = ease((N.lp.x + 4.0) / 1.9); _b.x = lerp(l[0], -2.7, k); _b.z = lerp(l[2], -0.35, k); _a.z = lerp(p[2], p[2] + 0.25, k); }
     N.cam.copy(_a); N.look.copy(_b); const c = N.set.camera, k = N.snap ? 1 : 1 - Math.exp(-dt * 2.4); N.c = N.c || new V(); N.l = N.l || new V(); N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
-    const q = s.fill; N.S.A.fill = q ? q[3] : 0; N.S.A.lamp = N.shot === "close" ? 0.62 : N.shot === "palm" ? 0.72 : 0.86; if (q) N.S.lights.fill.position.set(q[0], q[1], q[2]);
+    const q = s.fill; N.S.A.fill = q ? q[3] : 0; N.S.A.lamp = N.shot === "close" ? 0.60 : N.shot === "palm" ? 0.46 : 0.80; if (q) N.S.lights.fill.position.set(q[0], q[1], q[2]);
 }
 
 // ───────────── who does what ─────────────
