@@ -38,14 +38,14 @@ def bag(b, s, yy, a, wd, h, col, w, part="pk", btn="#7d6a4c", off=.009):
     A = [a - wd, a, a + wd]; sewn(b, s, [yy - h, yy - h * .30], A, off, col * .965, w, part); sewn(b, s, [yy - h * .40, yy + .008], [a - wd * 1.08, a, a + wd * 1.08], off + .006, col * 1.03, w, part); p = s(yy - h * .23, a, off + .006); knob(b, p, nrm(p * [1, 0, 1]), .0085, btn, w(p), part, 6)
 def sleeves2(b, j, col, cuff, part, lining):
     """a sleeve set in at the shoulder: it starts round, a little below the seam, and has a crease where the elbow bends"""
-    L = j["up"] + j["fo"]; sh = np.array(j["sh"]); t = [-.022, -.004, .018, .050, .095, .140, .178, .216, .262, L * .955]; r = [.022, .043, .0555, .0615, .0600, .0580, .0590, .0570, .0545, .0530]; n = 10; low = [.020, .014, .007] + [0] * 7
+    L = j["up"] + j["fo"]; sh = np.array(j["sh"]); t = [-.022, -.004, .018, .050, .095, .140, .178, .216, .262, L * .925]; r = [.022, .043, .0555, .0615, .0600, .0580, .0590, .0535, .0465, .0390]; n = 10; low = [.020, .014, .007] + [0] * 7
     for q, g in (("L", 1), ("R", -1)):
         w = armw(j, q, g); P = [sh + AD * z - np.array([.012 * (d > 0), d, 0]) for z, d in zip(t, low)]; V, T = tube(P, [(a, a * 1.04) for a in r], n, up=TH, caps=(True, False)); V, T = side(V, T, g); b.add(V, T, col, w, part, kind=CLOTH)
         e = P[-1]; O = lambda o, a: [o + (TH * math.cos(z) + PN * math.sin(z)) * a for z in np.arange(n) * 2 * math.pi / n]
-        V, T = grid([O(e - AD * .036, .050), O(e - AD * .034, .0600), O(e + AD * .004, .0610), O(e + AD * .005, .0545)]); V, T = fix(V, T, e - AD * .016); V, T = side(V, T, g); b.add(V, T, cuff, w, part, .9, crease=50, kind=CLOTH)
-        V, T = grid([O(e + AD * .004, .0550), O(e - AD * .030, .0460), O(e - AD * .058, .0240), O(e - AD * .060, .0004)]); V, T = fix(V, T, e - AD * .02); V, T = side(V, T[:, ::-1], g); b.add(V, T, lining, w, part, .55)
+        V, T = grid([O(e - AD * .036, .0385), O(e - AD * .034, .0455), O(e + AD * .006, .0415), O(e + AD * .008, .0365)]); V, T = fix(V, T, e - AD * .016); V, T = side(V, T, g); b.add(V, T, cuff, w, part, .9, crease=50, kind=CLOTH)
+        V, T = grid([O(e + AD * .007, .0368), O(e - AD * .004, .0320), O(e - AD * .014, .0150), O(e - AD * .015, .0004)]); V, T = fix(V, T, e - AD * .004); V, T = side(V, T[:, ::-1], g); b.add(V, T, lining, w, part, .35)          # (shallow: the wrist fills it; a deep one is a black hole with a stick in it)
         c = e - AD * .016; X = nrm(PN * -.35 + TH * -.9)          # (a tab with a button, on the outside)
-        p = c + X * .0605; V, T = ball(p, (.0085, .0085, .0040), 6, 3, np.stack([AD, nrm(np.cross(X, AD)), X], 1)); V, T = side(V, T, g); b.add(V, T, "#7d6a4c", w, part, .4, kind=GLOSS)
+        p = c + X * .0440; V, T = ball(p, (.0085, .0085, .0040), 6, 3, np.stack([AD, nrm(np.cross(X, AD)), X], 1)); V, T = side(V, T, g); b.add(V, T, "#7d6a4c", w, part, .4, kind=GLOSS)
 def head_():
     """a head of her own: round like everybody's in the street, and a chin, a nose with a bridge, and cheeks that have begun to come down"""
     e = lambda x, y_, z, a, b_, d, k=.05: ("e", HC + [x, y_, z], (a, b_, d), k)
@@ -99,7 +99,7 @@ def build():
         c = VV[TT[t]].mean(0); a = abs(math.atan2(c[0], c[2]))
         if c[1] > y(.38) and a < .52: b.P[t] = "front0"
         elif c[1] > y(.29) and a < .52 or y(.17) < c[1] <= y(.29) and a < .262: b.P[t] = "front1"
-    sleeves2(b, J, COAT, COAT * 1.03, "coat", COAT * .40); s = surfof(CO, (5, .4))
+    sleeves2(b, J, COAT, COAT * 1.03, "coat", COAT * .58); s = surfof(CO, (5, .4))
     for part, a_, b_, n in (("coat", .336, y(.17), 7), ("front1", y(.17), y(.38), 4), ("front0", y(.38), y(.462), 3)): sewn(b, s, np.linspace(a_, b_, n), [-.13, .13], .006, COAT * 1.03, tw, part)
     for q in np.linspace(.400, y(.400), 8): p = s(q, .005, .006); knob(b, p, nrm(p * [1, 0, 1]), .0118, B, tw(p), "front0" if q > y(.38) else "front1" if q > y(.2) else "coat")
     sewn(b, s, np.linspace(.336, y(-.04), 4), [math.pi - .07, math.pi, math.pi + .07], .005, COAT * .97, tw, "coat"); sewn(b, s, [y(.16), y(.30), y(.44)], [math.pi - .035, math.pi + .035], .0030, COAT * .96, tw, "coat")          # (the fold at the back she can walk with, and the seam above it)
@@ -130,7 +130,7 @@ def build():
         w = {"foot" + q: 1.}; V, T = tube([o + p_ for p_ in ([0, .050, -.052], [0, .046, -.030], [0, .044, .005], [0, .036, .050], [0, .029, .092], [0, .027, .118])], [(.020, .026), (.034, .034), (.038, .036), (.030, .040), (.025, .041), (.016, .028)], 8, up=(0, 1, 0)); V, T = side(V, T, g); b.add(V, T, "#8fc4e6", w, "socks", .7, kind=WOOL); V, T = ball(o + [0, .028, .106], (.034, .022, .024), 8, 5); V, T = side(V, T, g); b.add(V, T, "#f2efe2", w, "socks", .7, kind=WOOL)
         for z, yy, sx in ((.052, .070, 0.), (.010, .058, .034), (.010, .058, -.034), (.070, .044, .034)):
             c = o + [sx, yy, z]; V, T = ball(c, (.0085 if sx else .015, .0085 if not sx else .012, .016), 6, 3); V, T = side(V, T, g); b.add(V, T, "#ffd23c", w, "socks", .2, kind=PLAIN); V, T = ball(c + [0 if not sx else sx * .10, .010, .013], .0088, 5, 3); V, T = side(V, T, g); b.add(V, T, "#ffd23c", w, "socks", .2); V, T = ball(c + [0 if not sx else sx * .14, .009, .0225], (.0050, .0032, .0062), 4, 2); V, T = side(V, T, g); b.add(V, T, "#f0761e", w, "socks", .2)
-    hands_(b, J); wrists(b, J, SKIN, .90)
+    hands_(b, J); wrists(b, J, SKIN, 1.10)
     # ── a wristwatch, on the left, over the cuff, where one can look at it
     wr = np.array(J["sh"]) + AD * (J["up"] + J["fo"]); c = wr - AD * .022; O = -PN; V, T = tube([c + (O * math.cos(a) + TH * math.sin(a) * .92) * .0335 for a in np.arange(11) * math.pi / 5], [(.0085, .0022)] * 11, 4, up=AD, caps=(False, False)); w = {"handL": .5, "foreL": .5}; b.add(V, T, "#4a3428", w, "all", .3)
     V, T = tube([c + O * .030, c + O * .0385], .0165, 10, up=AD); b.add(V, T, "#c9ced6", w, "all", .2, crease=40, kind=GOLD); V, T = tube([c + O * .0385, c + O * .0390], .0135, 10, up=AD); b.add(V, T, "#fbf6e6", w, "all", 0, crease=40)
