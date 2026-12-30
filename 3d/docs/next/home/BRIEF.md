@@ -1,0 +1,94 @@
+# MAKE YOURSELF AT HOME: Story Mode, season 2
+
+*Spoilers. 2026-12-30. The outline is `../five/second-story.md`; where this page or `the-four.md` disagrees with it, these win. Everything in `../five/BRIEF.md` › Rules and `../five/voice.md` holds here too and isn't repeated. Nobody has played any of it.*
+
+## What the owner said
+
+- "maybe in story mode the game will have the player get their own house which would carry over to the main world as well, and they're also decorate it somewhat in story mode in some way- maybe along with some other features that wouldn't be so utilized in open world"
+- "Nah, don't give them a home, give them an apartment instead" · "Everyone who gets that far will genuinely own an individual house. The game will make sure to assign them a house that isn't already owned by someone else."
+- "for one chapter Lulu needs to get rlly close to someone powerful … she'll end up utilizing power and connections and will be able to attended high end meetings and parties and have so much power, and maybe it'll carry over to the main world in a sense"
+- "Maybe even a cult … except this would be even darker. Just throwing ideas out there." *(It became four kind neighbors and a board: `the-four.md`.)*
+- "I also want the wording to be smooth and not sound like AI." · "big, beautiful things, maybe dark things"
+
+## The story in short
+
+Everybody on Lulu's street gets a parking ticket. Lulu gets a yellow paper: three rooms, one coin. The apartment is real, and hers in both worlds. At her housewarming forty tow trucks take every car on the block. So she goes after the one person who can stop that, Commissioner Platz of Parking, and the neighbors on the top floor help her: four rich, kind people who make up the building's board. It works, and it's wonderful. Doors open, cars move over. Platz turns out to be somebody she really likes. Platz lives in her car, so Lulu furnishes her a home, down the hall.
+
+Then she sees the board. It's on a table. Her building stands in the middle, open in front, and she's in it, on the couch the player picked. The paper on the car was a move. The towing was a move. The friend was a move. And the bus stop she shifted herself one evening, for fun, is why Bubbe walks home now.
+
+Platz is about to sign the curb over to the four. There are two things within reach: a telephone, and an empty chair.
+
+## The chapters, by what the hands do
+
+| | The hands, first of all | New in the regular game for whoever skipped it | The big one |
+|---|---|---|---|
+| **1 · The Key** | a crane's hook: fish furniture off the sidewalk and swing it into an open room; then put it where you like | a home of one's own, furnishing, hanging a picture | her wall comes off |
+| **2 · Housewarming** | seat people who can't stand each other; then run across the roofs of towed cars, against the traffic | the seating chart, friends' tables | the big tow |
+| **3 · Up** | keep Mrs. Fein's desk going while she has her lunch; in the evenings slide three small pieces | City Hall's calendar | everything makes way |
+| **4 · Commissioner Platz** | drive the way she likes it, exactly; with her pen, conduct an avenue | parties, being known | the other side of the street |
+| **5 · Down the Hall** | furnish for somebody else, with her feet as the only answer; then open the small front by its hook | | the small street |
+| **6 · Your Turn** | walk. Carry a tray round a room where everybody owes you. Pick up the telephone, or sit down | the favor, the spot out front | the big one: the whole front opens |
+
+*Chapters 2 to 6 are the plan and get their own page each. No two chapters share a main game. The hands of 1 come back only once, on purpose, in 5.*
+
+## Who's in it
+
+*New speakers for `lines.js › WHO`: `kaminer`, `adler`, `marisol`, `six`, `street`, `signman`, later `platz`, `peg`, `winston`, `connie`, `gus`, `fein`.*
+
+| Who | How they talk | For the voice |
+|---|---|---|
+| **Lulu, Ima, Dina, Bubbe** | as in `voice.md`. Here Lulu wants things and says so. Ima is the only one who asks what's wrong with it | the voices they have |
+| **Kaminer**, the super (real) | Tired, exact, has seen worse. Answers the question and nothing around it. Never surprised: "It's bulk night." | a man of 60, dry, a little hoarse, never in a hurry |
+| **Mrs. Adler** (real), lives below Lulu | Says she isn't nosy. Hears everything. Speaks through the ceiling with a broom | a woman past 70, small, sharp, pleased with herself |
+| **Marisol**, crane driver | Eating. Two words at a time, with her mouth half full | a woman of 35, low, relaxed |
+| **The man from six** (real) | Has been bringing up a couch in parts for months and thinks that's normal | a man of 50, friendly, out of breath |
+| **Commissioner Platz** | Whole sentences, exact numbers, no small talk. Reports a sandwich like an accident. Asks what a thing is *for*. Never says she likes something: she stays a minute longer | a woman of 55, clear, level, low; no joke in the voice, ever |
+| **Peg Doyle** | Calls everybody "love", feeds them, interrupts herself to cut cake | a woman of 70, warm, quick |
+| **Winston Baptiste** | Very polite. Long pauses. "Take your time." | a man past 70, deep, slow |
+| **Connie Caruso** | Talks across the table, loud, about somebody else's turn | a woman of 70, big, cheerful |
+| **Gus Pappas** | Counts under his breath, sulks, shares his pencil | a man past 70, grumbling, soft |
+| **Mrs. Fein** (real), the Mayor's secretary | Tells you more than she should and regrets it halfway | a woman of 45, whispering when it's loud |
+
+**Platz carries the season.** By the end of chapter 4 one is fond of her for things one has seen: she eats in the car with a cloth on her knees; she slows down outside lit windows and says it's because of the hydrant; she gives herself a ticket. Nobody says she's lonely, not even Lulu.
+
+**Nobody warns.** No friend with a bad feeling, no odd music, no look between the four. Until chapter 5 everything is exactly as nice as it seems.
+
+## Rules for this season
+
+1. **The hands first.** A page with more than about 40 lines gets looked at again.
+2. **Furnishing is a toy before it's a choice.** Things answer when they're touched, Lulu uses whatever is put down, and there's no list with prices in the story.
+3. **The still picture.** Her living room is always seen from the same place, a little above, where the front wall ought to be. Never a word about it, no edge, no frame. What to try first and the second way: `camera.md` (comes with chapter 2).
+4. **The four:** `the-four.md`, and its eight checks on every page. They say "It's your turn." They never say "I hope" or "good luck".
+5. **Her apartment's number is never said aloud,** in any chapter, because it differs. It stands on the key.
+6. **Coins:** she pays one, once. Nothing in the season pays coins. The things from the sidewalk are hers for good in both worlds, once per save, and can't be sold.
+7. **Furniture on the sidewalk is never what's left of somebody.** Beside every piece stands its owner, alive, cheerful and glad to be rid of it. No suitcases, shoes, photographs, children's things, books or candlesticks among it, no evictions. (One lamp has no owner. See below.)
+8. **An open front is never a place to fall from.** A chain across, nobody leans out, nobody jokes about falling or jumping (the regular game's line about 1974 isn't used).
+9. **No child is ever on the board,** on a hook or in a tow truck.
+10. Whoever hasn't played season 1 misses nothing. Whoever has gets their lamp on the first picture, and nothing more: nobody in this season tells what happened there.
+
+## What must not be forgotten: planted in 1, paid later
+
+| In chapter 1 | Later |
+|---|---|
+| The yellow paper is on **her** car only | 5: first line on the pad |
+| **The good lamp**, which nobody stands beside | 5: second line on the pad. 5 also: the tiny lamp that darkens the street |
+| There's one free spot, right in front of the door | 2: towed. End: hers for good |
+| The paper in the lobby about the meeting | 5 |
+| "I'm on the board." | 5: her figure by the radiator |
+| The front that opens, the row of little switches, the big handle | 5 the hook, 6 "The big one" |
+| The hook lifts two people along with the couch, and they like it | 5 |
+| How crooked the picture hangs (`tilt` in the save) | 5: just as crooked, the size of a stamp |
+| What she took off its spot again | 5: in the drawer below |
+| Ima wants her pot back | 5: "She comes every evening." |
+| Mrs. Adler's broom | 5: from the board one hears it, tiny |
+| "Mops." | 4: no mops. 5: Platz's door |
+
+## What crosses over
+
+- **From chapter 1, at once:** the apartment (`ctx.apartments.give()`), its furniture and pictures, both ways, and the things she fished off the sidewalk. The end card says it in one sentence.
+- **From the end:** a parking spot out front that's always free · Platz in her contacts with a favor · one step up in standing. Until then nobody hears of them.
+- **Whoever stops after chapter 1** has an ordinary home with the ordinary camera. Nothing there is new or hints at more. (Kaminer, Mrs. Adler and the penthouse say what they say there today.)
+
+## How we work
+
+Branch `ci/five`, this folder, docs only. One page per chapter in the form of `../five/number37.md`: `key.md` (1), then `housewarming.md`, `up.md`, `platz.md`, `downthehall.md`, `yourturn.md`, and `camera.md` and `board.md` for the two weakest things. Line ids are unique across both seasons.
