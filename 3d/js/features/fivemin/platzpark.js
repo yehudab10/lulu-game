@@ -3,6 +3,7 @@
 //   o.from (40)     how many metres before the spot she comes into it       o.speed (3.4) m/s       o.lane (2.3) how far out she drives       o.house: a world point she looks up at (E.house later, too)       o.light: true = a small lamp of its own over the seats, else put the scene's there: E.lampAt(v)
 //   what happens, in order (E.now is its name; E.on = name => … when it begins): comes · over (too far, by less than a metre) · back · inch (a hand's breadth) · stands · lamp · cloth · corner · takes · unwrap · cut · away (one half) · up · stays
 //   E.at.stays = seconds till then; E.skip("lamp") = everything up to there has happened (behind a cut). Without a name: to the end
+//   E.cams(wide) → { in, front }: { at, to, fov } in the car's own metres (car.obj.localToWorld): through the windshield on her and her lap, and from over the hood. car.glazed(false) for `in`
 import * as THREE from "three";
 import { spread, lunch } from "./platz.js";
 import { paper, rolls, flat } from "./platzlunch.js";
@@ -28,6 +29,7 @@ const POSES = {
     eveUp: { ...LOW, spine: [0.20, 0, 0], chest: [0.14, 0, 0], neck: [-0.10, 0, 0], head: [-0.30, 0, 0], live(S, t, p) { const r = p.rim; for (const [k, g] of [["L", 1], ["R", -1]]) { const q = g > 0 ? 0.95 : PI - 0.95, x = 0.158 * Math.cos(q), y = 0.158 * sin(q); S[k] = { h: [r.x + x + g * 0.020, r.y + y * 0.80 - 0.012, r.z + y * 0.60 - 0.062], e: [g, -0.9, -0.2], f: [-0.45 * g, 0.40, 0.80], p: [-0.35 * g, -0.72, 0.60], g: 0.70, th: 0.55 }; } S.spine[0] += 0.006 * sin(t * 1.3); } },
 };
 const PARKS = { lamp: 1.1, cloth: 2.2, corner: 3.9, takes: 4.9, unwrap: 5.8, cut: 7.9, away: 10.2, up: 12.6, stays: 13.9, end: 20 };
+const CAMS = wide => wide ? { in: { at: [-0.10, 1.52, 1.10], to: [0.33, 0.86, 0.02], fov: 46 }, front: { at: [0.33, 1.45, 2.5], to: [0.33, 1.02, 0.1], fov: 30 } } : { in: { at: [0.20, 1.50, 1.22], to: [0.33, 0.84, 0.04], fov: 62 }, front: { at: [0.33, 1.45, 2.5], to: [0.33, 0.98, 0.1], fov: 44 } };
 export function evening(p, car, o = {}) {
     Object.assign(p.def.poses, POSES); const S = p.eve = { cloth: 0, takes: 0, l: 0, r: 0, cut: 0, away: 0, shut: 0, high: 0 }, from = o.from ?? 40, v = o.speed ?? 3.4, lane = o.lane ?? 2.3, side = car.driver, obj = new THREE.Group(); obj.name = "Evening"; obj.add(car.obj); car.obj.position.set(0, 0, 0); car.obj.rotation.set(0, 0, 0);
     p.in(car, "driver"); p.holds({ pen: 0, book: 0, rule: false }).coat(0).pose("eveCloth", 0); for (let i = 0; i < 4; i++) p.update(1 / 30, { sit: true });
@@ -38,7 +40,7 @@ export function evening(p, car, o = {}) {
     // when: how long each part of the driving takes
     const t0 = Math.max(0, from + OVER - SLOW) / v, tOver = t0 + 2 * SLOW / v, tBack = tOver + 0.75, tInch = tBack + 2.1 + 0.55, tStands = tInch + 0.95, AT = { comes: 0, over: tOver, back: tBack, inch: tInch, stands: tStands }; for (const k in PARKS) AT[k] = tStands + PARKS[k];
     const NAMES = Object.keys(AT).filter(k => k !== "end"), zAt = t => t < t0 ? -from + v * t : t < tOver ? OVER - SLOW * (1 - (t - t0) / (tOver - t0)) ** 2 : t < tBack ? OVER : t < tInch ? lerp(OVER, BACK, ease((t - tBack) / 2.1)) : lerp(BACK, 0, ease((t - tInch) / 0.75)), xAt = z => lane * (1 - ease((z + 12.5) / 11)), q = new V();
-    const E = { obj, t: 0, now: "", at: AT, secs: AT.end, done: false, cloth, pack, lunch: l, lamp: 0, on: null, house: o.house || null, lampAt: u => car.obj.localToWorld(u.copy(LAMP)) };
+    const E = { obj, t: 0, now: "", at: AT, secs: AT.end, done: false, cloth, pack, lunch: l, lamp: 0, on: null, house: o.house || null, cams: CAMS, lampAt: u => car.obj.localToWorld(u.copy(LAMP)) };
     let z = zAt(0), nod = 0, nodV = 0, was = 0; const k = (n, a, b) => clamp((E.t - AT[n] - a) / (b - a)), look = (x, y, zz, only) => { p.only = only; p.look(car.obj.localToWorld(new V(x, y, zz))); }, lap = () => { p.only = 0.9; p.look(side.localToWorld(new V(0, 0.44, MID))); }, pose = (n, s) => p.pose(n, s);
     const HOUSE = () => E.house || car.obj.localToWorld(new V(7, 9, 14));
     const GO = {
