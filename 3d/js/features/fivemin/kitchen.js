@@ -42,7 +42,7 @@ function steam(set, k = 1) {
 }
 
 export function enter() {
-    HUD.prompt(""); const S = makeHome({ chair: [AT.lulu[0], AT.lulu[1], Math.PI + SIDE], bare: true }), set = S.set, L = F.lulu(), I = F.ima(set), M = F.knit(F.mirel(set)); I.pose("asleepR", 0); set.scene.add(L.obj, I.obj, M.obj);
+    HUD.prompt(""); const S = makeHome({ chair: [AT.lulu[0], AT.lulu[1], Math.PI + SIDE], bare: true }), set = S.set, L = F.lulu().glasses(false), I = F.ima(set), M = F.knit(F.mirel(set)); I.pose("asleepR", 0); set.scene.add(L.obj, I.obj, M.obj);
     S.up.visible = S.frame.visible = S.shoes.visible = false; S.out.visible = false; S.inside = true; S.U.uIn.value = 2.4; S.next = 1e9; S.car.visible = false;
     const bm = bowl(set), bl = bowl(set), sl = spoon(set), sm = spoon(set), pud = new THREE.Mesh(new THREE.CircleGeometry(0.34, 26), new THREE.MeshStandardMaterial({ color: "#4b3a2a", roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false })); pud.rotation.x = -Math.PI / 2; pud.position.set(0.12, 0.008, -0.56); pud.scale.setScalar(0.01); set.own(pud.geometry, pud.material);
     const st = [steam(set, 1.5), steam(set, 0.8), steam(set, 0.8)]; set.scene.add(bm, bl, sl, sm, pud, ...st); bm.position.set(AT.bowlM[0], 0.768, AT.bowlM[1]); bl.position.set(AT.bowlL[0], 0.768, AT.bowlL[1]); for (const o of [bm, bl, sl, sm]) o.visible = false;
@@ -132,7 +132,7 @@ function view(dt) {
     else if (N.shot === "mirel") { N.cam.set(1.36, 1.22, t9 ? -0.72 : -0.8); N.look.set(t9 ? 0.1 : 0.05, t9 ? 1.16 : 1.13, -0.56); fov = t9 ? 56 : 48; N.cam.x -= d * 0.15; }          // (from beside Lulu, not through her)
     else if (N.shot === "stove") { N.cam.set(t9 ? 4.2 : 4.0, 1.45, t9 ? -1.55 : -2.1); N.look.set(4.13, t9 ? 1.1 : 1.26, -4.6); fov = t9 ? 64 : 44; N.cam.z -= d * 0.2; }
     else if (N.shot === "watch") { N.cam.set(5.05, 1.66, -7.2); N.look.set(t9 ? 3.98 : 3.85, 1.14, -3.4); fov = t9 ? 46 : 35; N.cam.z += d * 0.4; }
-    else { const c = N.phase === "chair" && !N.bowls, b = N.phase === "chair" && !!N.bowls, w = c ? 0 : N.soup && N.n + (N.eat > 0 ? 1 : 0) > 0 ? 1 : 0.4; N.cam.set(2.35, 1.42, -3.95); N.look.set(t9 ? c ? 3.22 : b ? 2.86 : 2.45 + w * 0.6 : 2.9, c ? 1.05 : 0.98, -0.95); fov = t9 ? c ? 54 : b ? 64 : 48 : 38; N.cam.z += d * 0.3; r = 1.6; }
+    else { const c = N.phase === "chair" && !N.bowls, b = N.phase === "chair" && !!N.bowls, w = c ? 0 : N.soup && N.n + (N.eat > 0 ? 1 : 0) > 0 ? 1 : 0.4; N.cam.set(2.35, 1.42, -3.95); N.look.set(t9 ? c ? 3.22 : b ? 2.86 : 2.85 + w * 0.2 : 2.9, c ? 1.05 : 0.98, -0.95); fov = t9 ? c ? 54 : b ? 64 : 50 : 38; N.cam.z += d * 0.3; r = 1.6; }
     lens(fov, dt, r);
 }
 export const COND = { kwoken: () => !N || N.phase !== "in" && N.ht > 0.7, kseated: () => !N || N.phase === "table", keaten: () => !N || !!N.gone };

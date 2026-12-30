@@ -1,5 +1,6 @@
 // features/fivemin/back.js — WHOEVER COMES BACK TO THE BENCH (chapter 3, docs section 5). The question is asked in ch3.js; here are the scenes. B · straight back: she has only just sat down.
 // Played on the same bench, with the same means (bench.js): this file only has what's different. It comes in from the street she was driving in, or from nothing (a reload). Names begin with sb.
+import { planeGone } from "../atmos/life.js";
 import { ctx } from "../../core/ctx.js";
 import { input, glyph, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
@@ -39,7 +40,7 @@ const SHOT = {
 };
 /** The street is ours again: whoever was playing in it goes, the car stands at the hydrant, the two sit there. */
 export function set() {
-    let n = N(), T = K.now(); if (!n) { if (T.guest) { T.guest.dispose(); T.guest = null; } n = B.take({ mirel: "bench", nobody: true }); } if (n.first) { const f = n.first; n.first = null; f(); } Object.assign(n.shots, SHOT); if (n.malka) { n.malka.obj.visible = false; } n.L.feel("calm"); n.her.room(true, true); n.her.look(null); return n;
+    planeGone(); let n = N(), T = K.now(); if (!n) { if (T.guest) { T.guest.dispose(); T.guest = null; } n = B.take({ mirel: "bench", nobody: true }); } if (n.first) { const f = n.first; n.first = null; f(); } Object.assign(n.shots, SHOT); if (n.malka) { n.malka.obj.visible = false; } n.L.feel("calm"); n.her.room(true, true); n.her.look(null); return n;
 }
 const stand = (f, at, to) => B.stand(f, at, to);
 /** Down the lane by the bench, near enough to stop. */

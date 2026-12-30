@@ -17,7 +17,8 @@ class Neighbor extends Haired {
 // She ran out as she was. One hand keeps the tablecloth shut under her chin; short quick steps, the points of it swing a moment later.
 const FF = { fL: [0.062, 0, 0.012, 0.20, 0], fR: [-0.062, 0, -0.006, -0.20, 0] }, F0 = { ...FF, spine: [0.07, 0, 0], chest: [0.09, 0, 0], neck: [0.03, 0, 0], head: [-0.13, 0, 0] }, SHUT = { in: "head", h: [-0.055, 1.085, 0.232], e: [-0.45, -1, -0.1], f: [0.55, 0.80, -0.22], p: [0.35, 0.05, -0.93], g: 0.80, th: 0.7 }, HUG = { h: [0.020, 0.890, 0.215], e: [0.35, -1, -0.2], f: [-0.95, 0.10, 0.10], p: [-0.1, 0, -1], g: 0.35 };
 const FRAIDY = {
-    name: "Fraidy", still: "stand", seat: "sit", mood: "scared", eager: 1.35, style: { a: "#b8322d", b: "#f4efe3", c: "#b8322d", petal: "#f3d6e6", petal2: "#f0c04a" }, step: { stride: 0.32, lift: 0.022, bob: 0.007, sway: 0.022, roll: 0.075, wide: 0.050, out: 0.18, long: 0.45 },
+    // (dots on her housecoat, lobe: 0. The little flowers, which look like stars from a few metres off, are Bubbe's and Ettie's and nobody else's)
+    name: "Fraidy", still: "stand", seat: "sit", mood: "scared", eager: 1.35, style: { a: "#b8322d", b: "#f4efe3", c: "#b8322d", petal: "#f3d6e6", petal2: "#f3d6e6", lobe: 0 }, step: { stride: 0.32, lift: 0.022, bob: 0.007, sway: 0.022, roll: 0.075, wide: 0.050, out: 0.18, long: 0.45 },
     poses: {
         stand: { ...F0, R: SHUT, L: HUG }, walk: { ...F0, spine: [0.13, 0, 0], R: SHUT, L: HUG },
         // "Nothing! The weather."
