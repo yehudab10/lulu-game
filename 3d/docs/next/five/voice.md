@@ -31,6 +31,8 @@
 9. **Characters who know the theme.** "And you know she isn't." Nobody in this story knows what it's about.
 10. **One mouth for everybody:** dry, short, wise. That's the writer.
 
+11. **"So" at the start of a sentence** from everybody. In chapters 3 to 6 only Bubbe and Mirel begin with it.
+
 ## The check, for every line
 
 1. Cover the name. Who is it? If it could be three people, change it.

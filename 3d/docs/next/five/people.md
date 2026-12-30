@@ -20,7 +20,7 @@ Nobody in the story ever draws up this table. The player may.
 
 ## 1. MIREL, 83
 
-**How she talks.** Short, and first. She doesn't ask, she tells you what you were about to do. When she's really angry she gets more polite. From chapter 4 on she has a phrase for the whole town: **"They got held up."** She says it like a weather report.
+**How she talks.** Short, and first. She doesn't ask, she tells you what you were about to do. When she's really angry she gets more polite.
 
 **Good at.** Lamps, knots, weather, laying a straight line by eye in the dark, telling who is driving by the headlights. "The one with one eye. He visits his mother on Tuesdays. He goes home fast."
 
@@ -158,6 +158,8 @@ She has sat on Ocean Parkway "since 1994" and drives her Buick in the left lane,
 ---
 
 ## 4a. Bubbe's kitchen
+
+*(With ids and hands in `number37.md`, 4.8, which counts for chapter 4.)*
 
 *After the bench, after City Hall. Night. The lamp over the table. Through the open door the back of Zaidy's chair.*
 
@@ -305,7 +307,7 @@ ZAIDY: I'm sleeping.
 
 ## 4b. The bench
 
-*Played out in `forgetting.md` up to the moment the car stops. From there, this is the scene.*
+*Played out in `forgetting.md` up to the moment the car stops. From there, this is the scene. (Since 2026-12-29, evening, `forgetting.md` has these lines with their ids, and for chapter 3 the wording there counts. The drive, the couch and the note are only here.)*
 
 ### If the player forgot
 
@@ -444,9 +446,11 @@ MIREL: So what happens now? I don't know this part.
 
 ## 4c. The door
 
-*Friday, four in the morning, East 15th Street, on both roads of chapter 6 (the tower can't be reached until the wind turns, so Mirel is on Ima's couch). If the old people went out to her: in the tower nobody said much except "Where's a towel?", and Mirel and Bubbe looked at each other's shoes.*
+*With ids and hands in `bigwater.md`, 6.9; the words are the same.*
 
-*Mirel and Lulu with the cart. Eight coins lie along the kerb. The player holds the cart; the street slopes, and whoever lets go hears the wheel squeak. That's all there is to do. No lines for Lulu.*
+*Friday, four in the morning, East 15th Street, on both roads of chapter 6. They come from City Hall, on foot: Mirel and Bunim in front, Lulu behind them with the cart. Mirel has given Lulu her coat to hold; she's wearing the green sweater, the one Bubbe knitted. If the old people went out to her: in the tower nobody said much except "Where's a towel?", and Mirel and Bubbe looked at each other's shoes.*
+
+*Eight coins lie along the kerb. The cart wants to roll; a touch now and then keeps it, no button is held, and whoever forgets it hears the wheel squeak. That's all there is to do. No lines for Lulu, and none for Bunim, who stands beside the cart and looks at his shoes.*
 
 *(Mirel goes up to the step with the ninth. She stands there. Her hand goes up. In chapter 5 we saw it come down again. No light in the house.)*
 
@@ -492,7 +496,7 @@ BUBBE: No.
 
 *(Nobody moves. The player holds the cart.)*
 
-MIREL: I walked home, you know. The fourth day. You were in the bakery.
+MIREL: I walked home, you know. When it was dry. You were in the bakery.
 
 MIREL: Somebody asked you where I was. I was across the street.
 
@@ -544,7 +548,7 @@ MIREL: Five minutes.
 
 *(She goes in. She still has the ninth coin in her hand. The door closes. In the kitchen a light goes on.)*
 
-*(Lulu sits down on the kerb by the cart. It gets blue, then pink. The first bus. The baker's shutter. The player may leave whenever they like. The light in the kitchen is still on.)*
+*(What comes after it: `bigwater.md`, 6.10, the last minute.)*
 
 ---
 
