@@ -1,6 +1,15 @@
 // features/athome/callsounds.js — WHAT ONE HEARS ON MRS. FEIN'S LINE (3.2; switchboard.js): everybody who calls and says nothing has a sound of their own, and the six who do say something a way of talking.
 //     sounds(who, up, vol) → seconds. up: how much higher (1: as they are · 1.12: they're asking politely · 1.5: they've found each other)
 import { tone, noise } from "./sound.js";
+import * as X from "../fivemin/sound.js";
+// THE RECORDINGS, wherever there's one: [file, how loud, seconds, again after …]. They're season 1's and those of the other stories; without them (or before they're here) what's written below is heard instead.
+const J = "../../story/jerusalem/sound/", E = "../../story/egypt/sound/";
+export const REC = { rooster: [J + "cock", 0.75, 2.1], snore: [J + "snore", 1.0, 1.3], clap: [J + "clap", 0.7, 0.4, [0.13, 0.25, 0.40, 0.52, 0.66]], dog: [E + "dog-bark", 0.8, 0.6, [0.42]], baby: [E + "baby-wakes", 0.9, 1.4], wrench: [E + "metal-tap", 0.9, 0.4, [0.24, 0.48]], drip: ["drip", 1.0, 0.6, [0.42, 0.84]], knock: ["knock", 0.8, 1.0], creak: ["creak", 0.8, 1.3], kettle: ["kettle", 0.7, 1.1], cups: ["cup", 0.9, 1.2], whistle: ["whistle", 0.6, 0.9] };
+Object.assign(X.TAKES, { [J + "snore"]: 6, [E + "baby-wakes"]: 3, [E + "metal-tap"]: 4 }); X.NEEDS.homeboard = [...Object.values(REC).map(r => r[0]), "ring-car", "ring-night", "his-laugh", "laugh", "room-full", "paper"];
+let M = null;
+/** The scene's own ear: tick(dt, k) once a frame (k: 1 the town is talking) · rings(n), laughs(n): on the benches */
+export function ears() { X.load("homeboard"); const mine = M = X.mouth(); return { tick(dt, k = 0) { mine.tick(); mine.to("room-full", 0.55 * k, { tc: 1.1, hz: 1500 }); void dt; }, rings(n) { if (!mine.play(n > 1 ? "ring-night" : "ring-car", { vol: 0.7, secs: 1.0, pan: -0.4 })) for (const w of [0, 0.12, 0.40, 0.52]) tone(n > 1 ? 1050 : 880, 0.09, "square", 0.03, 0, w); }, laughs(n) { if (!mine.play(n > 1 ? "laugh" : "his-laugh", { vol: 0.7, pan: -0.4 })) for (let i = 0; i < 4; i++) tone(230 - i * 14, 0.10, "triangle", 0.07, 190, i * 0.14); }, stop() { mine.stop(); if (M === mine) M = null; X.free("homeboard"); } }; }
+function recorded(who, up, vol) { const r = REC[who]; if (!r || !M) return 0; const o = { vol: r[1] * vol, rate: 1 + (up - 1) * 0.5, secs: r[2] }; if (!M.play(r[0], o)) return 0; for (const w of r[3] || []) M.play(r[0], { ...o, late: w }); return r[2]; }
 /** somebody talking behind a wall: n syllables round f */
 const talks = (f, n, up, v, form = "triangle") => { for (let i = 0; i < n; i++) tone(f * up * (1 + 0.13 * Math.sin(i * 2.4 + n)) * (i === n - 1 ? 1.12 : 1), 0.10, form, 0.05 * v, f * up * (i === n - 1 ? 1.35 : 0.94), i * 0.125); return n * 0.125; };
 const V = {
@@ -15,11 +24,9 @@ const V = {
     bee: (u, v) => { for (let i = 0; i < 6; i++) tone((180 + 26 * Math.sin(i * 1.7)) * u, 0.13, "sawtooth", 0.030 * v, 190 * u, i * 0.12); return 0.8; }, flower: (u, v) => { tone(330 * u, 0.30, "triangle", 0.06 * v, 620 * u); noise(0.14, 0.18 * v, 1900, 0.36); return 0.6; },
     nobody: (u, v) => { tone(150 * u, 0.22, "triangle", 0.10 * v, 235 * u); return 0.3; },          // (somebody asleep: "huh?")
 };
-export const sounds = (who, up = 1, vol = 1) => (V[who] || V.nobody)(up, vol);
+export const sounds = (who, up = 1, vol = 1) => recorded(who, up, vol) || (V[who] || V.nobody)(up, vol);
 export const plug = () => { noise(0.025, 0.20, 1500); tone(210, 0.06, "square", 0.05, 130); }, pop = () => { tone(300, 0.08, "sine", 0.16, 720); noise(0.02, 0.10, 2200, 0.05); }, buzz = i => { tone(310 + i % 6 * 28, 0.05, "square", 0.012); tone(310 + i % 6 * 28, 0.05, "square", 0.012, 0, 0.08); };
 /** The n-th two who've found each other: one step up every time */
 const UP = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
 export const meet = n => { const f = 262 * 2 ** (UP[Math.min(UP.length, n) - 1] / 12); tone(f, 0.5, "triangle", 0.12); tone(f * 1.5, 0.6, "sine", 0.07, 0, 0.07); tone(f * 2, 0.7, "sine", 0.05, 0, 0.14); };
-export const chord = () => [131, 196, 262, 330, 392, 523].forEach((f, i) => { tone(f, 3.2, "sine", 0.06, 0, i * 0.03); tone(f * 1.003, 3.0, "triangle", 0.018, 0, i * 0.03); });
-/** A town talking, far away */
-export const murmur = () => { for (let i = 0; i < 3; i++) { const f = 120 + Math.random() * 190; tone(f, 0.11, "triangle", 0.011, f * (0.85 + Math.random() * 0.4), Math.random() * 0.2); } };
+export const chord = () => [131, 196, 262, 330, 392, 523].forEach((f, i) => { tone(f, 3.2, "sine", 0.045, 0, i * 0.03); tone(f * 1.003, 3.0, "triangle", 0.018, 0, i * 0.03); });

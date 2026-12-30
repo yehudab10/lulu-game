@@ -8,16 +8,19 @@ import { input, rumble } from "../../input.js";
 import * as talk from "../fivemin/talk.js";
 import { Particles } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
-import { Scene, V3, PI, cl, lerp, soft, tau } from "./walkin.js";
+import { Scene, V3, PI, cl, lerp, soft, tau, wrap } from "./walkin.js";
 import { isWide } from "./still.js";
 import { Indoors } from "./indoors.js";
 import { Board, WHO, OFFICE, HOLES, place } from "./calls.js";
 import { BoardSet, icon, GOLD, CX } from "./boardset.js";
+import { Hall, needHall, DESK } from "./hallset.js";
+import { Fein, needFein } from "./fein.js";
+import { Bag } from "../fivemin/guests.js";
 import * as SND from "./callsounds.js";
 import { tone, noise } from "./sound.js";
-export const need = async () => { };
-export const open = async (o = {}) => new Switchboard(o);
-const DARK = "#33251D", PALE = "#FFF3D6", DIM = "#8A765F", CORDS = ["#B5483C", "#2F6F73", "#8E5A9B", "#C9772E", "#4B6FA5", "#6E7F3A"], D = 1.6;
+export const need = () => Promise.all([needHall(), needFein()]);
+export const open = async (o = {}) => { await need(); return new Switchboard(o); };
+const DARK = "#33251D", PALE = "#FFF3D6", DIM = "#8A765F", HEAD = 1.36, CORDS = ["#B5483C", "#2F6F73", "#8E5A9B", "#C9772E", "#4B6FA5", "#6E7F3A"], D = 1.6;
 /** What somebody has caught shows on their lamp. t: seconds, p: their own beat → { x, y, r, sx, sy, dim } */
 const HAS = {
     hic: t => { const k = t % 1.25; return k < 0.22 ? { y: 0.014 * Math.sin(k / 0.22 * PI) } : null; }, jump: t => { const k = t % 1.9; return k < 0.3 ? { sx: 1 - 0.3 * Math.sin(k / 0.3 * PI), sy: 1 - 0.3 * Math.sin(k / 0.3 * PI) } : null; }, sleep: t => ({ r: -0.45, y: -0.003 + 0.002 * Math.sin(t * 1.6), dim: 0.45 + 0.2 * Math.sin(t * 1.6) }), wake: t => ({ sy: 1 + 0.12 * Math.max(0, Math.sin(t * 5)) }),
@@ -31,14 +34,22 @@ const FALLS = { leaves: ["#6FA04A", 3, -0.12, 0.012], saw: ["#E0BE84", 5, -0.18,
 export class Switchboard extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#5d5347" }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0.5; s.hemi.color.set("#FFF3DE"); s.hemi.groundColor.set("#8A7460"); s.hemi.intensity = 1.7; s.sun.color.set("#FFEBC8"); s.sun.intensity = 1.5; s.sun.position.set(-1.2, 2.2, 3.4); s.sun.target.position.set(0, -0.4, 0); s.sun.target.updateMatrixWorld(); Object.assign(s.sun.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 0.5, far: 8 }); s.sun.shadow.camera.updateProjectionMatrix();
-        this.S_ = new BoardSet(s, own); this.S_.lay(isWide()); this.fx = new Particles(s); this.B = new Board({ seed: o.seed || 7 }); this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.look = Array.from({ length: HOLES }, () => ({ pop: 0, wave: 9, wk: "", gold: 0, on: 0 })); this.cord = []; this.flying = []; this.late_ = []; this.hold = null; this.sel = -1; this.finale = null; this.elbow(); this.shots(); this.use(s, null); this.finger(); this.cut("board"); this.go(() => this.plays());
+        this.S_ = new BoardSet(s, own, "open"); { const H = this.H = new Hall(own, { low: true }); s.add(H.g); H.D.visible = H.floor.visible = false; const F = this.F_ = new Fein(own); s.add(F.obj); this.goes_ = []; this.ears = SND.ears(); } this.S_.lay(isWide()); this.fx = new Particles(s); this.B = new Board({ seed: o.seed || 7 }); this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.look = Array.from({ length: HOLES }, () => ({ pop: 0, wave: 9, wk: "", gold: 0, on: 0 })); this.cord = []; this.flying = []; this.late_ = []; this.hold = null; this.sel = -1; this.finale = null; this.elbow(); this.shots(); this.use(s, null); this.finger(); this.cut("board"); this.go(() => this.plays());
     }
     // ── the picture: the board as big as it fits, under the strip where they talk ──
     /** → [pixels in one meter, the pixel its upper edge is at] */
-    fits() { const W = innerWidth, H = innerHeight, S = this.S_; if (isWide()) { const s = Math.min(W / (S.w + 0.07), (H - 100) / (S.h + 0.03)); return [s, Math.max(80, (H - S.h * s) / 2 + 24)]; } const s = Math.min(W / (S.w + 0.035), (H - 215) / S.h), top = Math.max(184, Math.min(H * 0.26, H - S.h * s - 90)); return [s, top]; }
-    shots() { const f = () => { const [s, top] = this.fits(), y = (top - innerHeight / 2) / s; return [0, y, D, 0, y, 0, 2 * Math.atan(innerHeight / s / 2 / D) * 180 / PI]; }; this.SHOTS = { board: { up: f, wide: f } }; }
-    /** her elbow, gray: a sleeve that comes in from the side */
-    elbow() { const k = new Kit(); k.cyl(0.045, 0.058, 0.42, "#00897B", 0.17, -0.13, 0.02, { rz: 0.92 }, 16); k.ball(0.050, "#00897B", 0, 0, 0.02, {}, 16); k.cyl(0.042, 0.050, 0.40, "#00897B", 0.19, 0.10, 0.06, { rz: -1.05 }, 16); this.arm = k.build("Elbow", { shadow: true }); this.arm.traverse(q => { if (q.geometry) this.own(q.geometry); }); this.arm.visible = false; this.room.add(this.arm); }
+    fits() { const W = innerWidth, H = innerHeight, S = this.S_; if (isWide()) { const s = Math.min(W / (S.w + 0.07), (H - 100) / (S.h + 0.03)); return [s, Math.max(80, (H - S.h * s) / 2 + 24)]; } const s = Math.min(W / (S.w + 0.035), (H - 215) / S.h), top = Math.max(184, Math.min(H * 0.36, H - S.h * s - 34)); return [s, top]; }
+    shots() { const f = () => { const [s, top] = this.fits(), y = (top - innerHeight / 2) / s; return [0, y, D, 0, y, 0, 2 * Math.atan(innerHeight / s / 2 / D) * 180 / PI]; }; this.SHOTS = { board: { up: f, wide: f }, desk: { up: [0.12, 1.42, 1.22, 0.06, 1.24, -0.56, 47], wide: [-0.22, 1.40, 1.05, 0.26, 1.22, -0.56, 40] }, near: { up: [0.12, 1.50, 1.20, 0.04, 1.12, -0.46, 40], wide: [-0.12, 1.50, 1.15, 0.06, 1.06, -0.46, 34] }, benches: { up: [0.70, 2.00, -0.55, -1.75, 0.92, -4.7, 46], wide: [0.70, 1.75, -0.75, -1.75, 0.98, -4.5, 34] } }; }
+    /** Mrs. Fein over the upper edge of the board: held upright she sits above it, sideways she looks in over the corner. And the lines go where she isn't */
+    sits() {
+        const W = innerWidth, H = innerHeight, k = W + "x" + H; if (this.finale === "after" || k === this.sat) return; this.sat = k; const [s, top] = this.fits(), w = isWide(), cy = (top - H / 2) / s, face = w ? 104 : Math.min(176, Math.max(100, (top - 88) * 0.80)), m = face / 0.36, z = -0.95, pm = s * D / (D - z), X = w ? Math.min(66, W * 0.09) : W * 0.5, Y = w ? top - face * 0.20 : 22 + face * 0.5, h = HEAD, F = this.F_.obj;
+        F.scale.setScalar(this.F_.k * m / pm); F.position.set((X - W / 2) / pm, cy + (H / 2 - Y) / pm - h * m / pm, z); F.rotation.y = w ? 0.42 : 0; this.joint = [(X - W / 2) / s, w ? 0.05 : 0.10]; const g = this.H.g; g.position.set(0, F.position.y + 0.42, -1.6); this.lines_(w ? "" : `@media (max-aspect-ratio:1/1){#smTalk#smTalk{top:auto;bottom:calc(100% - ${Math.round(top - 8)}px)}}`);
+    }
+    lines_(css) { let e = document.getElementById("smFein"); if (!css) { if (e) e.remove(); return; } if (!e) { e = document.createElement("style"); e.id = "smFein"; document.head.appendChild(e); } e.textContent = css; }
+    /** her elbow: it comes down over the upper edge, sleeve and all, and she's put a napkin under it */
+    elbow() {
+        const A = this.arm = new THREE.Group(), own = this.own, bars = this.bars = (() => { const b = new Bag(), c = "#00897B"; for (const [q, z] of [[0.035, 0.0], [-0.035, 0.035]]) { const v = new V3(1, q, z); b.rod([0, 0, 0], [v.x, v.y, v.z], 0.038, c, 14); } for (const u of [0.10, 0.19, 0.31]) b.rod([u, u * 0.055, 0], [u + 0.018, u * 0.055, 0], 0.0405, "#007a6d", 14); return b.done("Sleeve"); })(), t = new Bag(); own(bars.geometry); t.ball(0.044, 0.044, 0.044, "#00897B", 0, 0, 0, 16); const tip = t.done("Elbow"), n = new Bag(); own(tip.geometry); n.box(0.15, 0.13, 0.004, "#FFF6E0", 0, -0.005, 0, 0, 0, 0.35).box(0.11, 0.004, 0.005, "#E6D3A6", 0, 0.040, 0.001, 0, 0, 0.35).box(0.11, 0.004, 0.005, "#E6D3A6", 0, -0.050, 0.001, 0, 0, 0.35); const nap = this.nap = n.done("Napkin"); own(nap.geometry); nap.position.z = -0.045; A.add(bars, tip, nap); A.visible = false; this.room.add(A);
+    }
 
     // ── a finger: down on a lamp, and it's in. Up again somewhere else: the other end, too ──
     finger() {
@@ -88,36 +99,62 @@ export class Switchboard extends Scene {
     /** a cord whose plugs have come out: it falls down onto the desk */
     flies(c) { this.cord.splice(this.cord.indexOf(c), 1); const A = this.S_.at(c.a), Z = c.open ? [c.lx, c.ly] : this.S_.at(c.b); this.flying.push({ col: c.col, t: 0, p: [[...A], [...Z]], v: [[(Math.random() - 0.5) * 0.7, 0.5 + Math.random() * 0.3], [(Math.random() - 0.5) * 0.7, 0.6 + Math.random() * 0.3]] }); }
     pulls(e) {
-        const c = this.cord.find(q => !q.gold && !q.open && q.a === e.a && q.b === e.b); if (c) this.flies(c); SND.pop(); rumble(0.25, 0.2, 60);
-        for (const [i, k] of e.got) { this.look[i].pop = 1.3; const G = { jump: "hop", wake: "hop", howl: "howl", sleep: "hush", hic: "hop", crack: "howl", sneeze: "hop", wail: "howl", knock: "hop", stamp: "hop" }[k]; if (G) this.waves(i, G); const f = FALLS[k], [x, y] = this.S_.lampAt(i); for (let j = 0; j < (f ? 14 : 0); j++) this.fx.emit(x + (Math.random() - 0.5) * 0.05, y, 0.03, (Math.random() - 0.5) * 0.3, 0.12 + Math.random() * 0.2, 0.05, f[3] * (0.7 + Math.random() * 0.6), 1.1, f[0], f[2] < 0 ? 0.7 : -0.1); }
+        // what the one has goes over to the other, along the cord; only then the plugs come out
+        const c = this.cord.find(q => !q.gold && !q.open && q.a === e.a && q.b === e.b), G2 = e.got, far = G2.length ? 0.62 : 0; if (c) c.talk = false; for (const [i, k] of G2) { const o = i === e.a ? e.b : e.a; this.goes_.push({ t: 0, a: o, b: i, who: this.B.holes[o].who, k }); this.F_.look(this.S_.g.localToWorld(new V3(...this.S_.at(i), 0))); this.eyes_ = this.t + 1.8; }
+        this.late_.push([this.t + far, () => { if (c && this.cord.includes(c)) this.flies(c); SND.pop(); rumble(0.25, 0.2, 60); this.gets(G2); }]);
+    }
+    gets(got) {
+        for (const [i, k] of got) { this.look[i].pop = 1.3; this.look[i].big = 1.5; this.look[i].what = k; const G = { jump: "hop", wake: "hop", howl: "howl", sleep: "hush", hic: "hop", crack: "howl", sneeze: "hop", wail: "howl", knock: "hop", stamp: "hop" }[k]; if (G) this.waves(i, G); const f = FALLS[k], [x, y] = this.S_.lampAt(i); for (let j = 0; j < (f ? 14 : 0); j++) this.fx.emit(x + (Math.random() - 0.5) * 0.05, y, 0.03, (Math.random() - 0.5) * 0.3, 0.12 + Math.random() * 0.2, 0.05, f[3] * (0.7 + Math.random() * 0.6), 1.1, f[0], f[2] < 0 ? 0.7 : -0.1); }
     }
     /** something goes over the whole board, from here */
     waves(i, k) { const [a, b] = place(i, this.S_.wide); this.look.forEach((q, j) => { const [u, v] = place(j, this.S_.wide); q.wave = -Math.hypot(u - a, v - b) * 0.055; q.wk = k; }); if (k === "howl") for (let j = 0; j < 4; j++) SND.sounds("dog", 0.8 + j * 0.16, 0.16); if (k === "hop") tone(90, 0.14, "sine", 0.12, 60); }
     meets(e) {
-        const c = this.joins(e.a, e.b); c.gold = true; c.talk = false; c.lump = { t: 0, from: 0 }; c.twang = 1; this.look[e.a].gold = this.look[e.b].gold = 0.001; this.look[e.a].pop = this.look[e.b].pop = 1.9; SND.meet(e.n); this.late_.push([this.t + 0.12, () => SND.sounds(e.who[0], 1.5, 0.6)], [this.t + 0.55, () => SND.sounds(e.who[1], 1.6, 0.6)]); rumble(0.5, 0.5, 120);
+        this.F_.feel({ smile: 0.9, glad: 0.6, browL: 0.5, browR: 0.5 }); this.mood_ = this.t + 1.3; const c = this.joins(e.a, e.b); c.gold = true; c.talk = false; c.lump = { t: 0, from: 0 }; c.twang = 1; this.look[e.a].gold = this.look[e.b].gold = 0.001; this.look[e.a].pop = this.look[e.b].pop = 1.9; SND.meet(e.n); this.late_.push([this.t + 0.12, () => SND.sounds(e.who[0], 1.5, 0.6)], [this.t + 0.55, () => SND.sounds(e.who[1], 1.6, 0.6)]); rumble(0.5, 0.5, 120);
         for (const i of [e.a, e.b]) { const [x, y] = this.S_.lampAt(i); for (let j = 0; j < 12; j++) { const a = j / 12 * 2 * PI; this.fx.emit(x, y, 0.045, Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0.06, 0.007 + Math.random() * 0.005, 0.55, GOLD, 0); } }
     }
-    /** The last one's in. A breath; then all that's left on the desk goes in by itself, faster and faster; forty gold lamps, and nothing blinks */
+    /** The last one's in. All that's left on the desk goes in by itself, faster and faster. Then a breath in which there's nothing at all; then forty gold lamps, and a town talking */
     async ends() {
         this.finale = "hush"; this.ring_(false); talk.hush(); for (const c of this.cord.filter(q => !q.gold)) this.flies(c); await this.wait(0.55); const L = this.B.holes.filter(h => h.lamp !== "gold").map(h => h.i), n = L.length / 2; for (let k = 0; k < n; k++) { const a = L.shift(), b = L.splice(Math.floor((k * 7 + 5) % L.length), 1)[0]; this.out_(a); const c = this.joins(a, b); c.gold = c.self = true; this.look[a].gold = this.look[b].gold = 0.001; this.look[a].pop = this.look[b].pop = 1.4; for (const i of [a, b]) this.B.holes[i].lamp = "gold"; tone(262 * 2 ** (k * 1.5 / 12), 0.25, "triangle", 0.08); rumble(0.2, 0.2, 30); await this.wait(lerp(0.34, 0.07, k / Math.max(1, n - 1))); }
-        await this.wait(0.12); this.finale = "gold"; SND.chord(); this.glow = 1; rumble(0.6, 0.4, 500); await this.wait(2.6); await this.say("itstopped"); await this.wait(1.2);
+        await this.wait(0.25); this.finale = "breath"; this.F_.at("holds"); this.F_.look(null); await this.wait(1.25);
+        this.finale = "gold"; this.glow = 1; SND.chord(); rumble(0.6, 0.4, 500); this.F_.look(this.S_.g.localToWorld(new V3(0, -0.3, 0))); this.F_.feel({ wide: 0.7, browL: 0.8, browR: 0.8, open: 0.25 }); await this.wait(2.4); await this.after();
+    }
+    /** In the lobby, as one saw it before: it has stopped. Somebody's phone rings on a bench, and he goes home. Then a second. The 37 is still a 37 */
+    async after() {
+        const F = this.F_, H = this.H, C = H.people, L = H.waiting.filter(p => p.x < 0).sort((p, q) => Math.abs(p.x) - Math.abs(q.x) || q.z - p.z), one = L[0], two = L[2]; this.finale = "after"; this.lines_(""); this.S_.g.visible = false; this.arm.visible = false; H.g.position.set(0, 0, 0); H.D.visible = H.floor.visible = true; F.obj.scale.setScalar(F.k); H.gold = true; H.lights(this.room); this.room.sun.target.position.set(0, 0, -1); this.room.sun.target.updateMatrixWorld(); Object.assign(this.room.sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 16 }); this.room.sun.shadow.camera.updateProjectionMatrix(); F.obj.position.set(0.02, 0, -0.56); F.obj.rotation.y = 0; C.area[3] = 6;
+        this.cut("desk"); F.look(null); await this.wait(0.5); F.says = true; await this.say("itstopped"); F.says = false;
+        const goes = async (p, n) => { const x0 = p.x, z0 = p.z, y0 = p.yaw; this.ears.rings(n); this.phone(p); await this.wait(0.55); C.set(p, { armR: 1.85, gape: 0.5, pitch: 0.05, yaw: 0 }); await this.wait(0.5); this.ears.laughs(n); await this.wait(0.8); C.set(p, { sit: 0, gape: 0.3 }); this.Z.over(6, k => { const t = k * 6, q = soft(t / 0.55); C.put(p, lerp(x0, x0 + 0.52, q), z0 + 1.2 * Math.max(0, t - 0.55), lerp(y0, 0, soft((t - 0.35) / 0.5))); if (t > 0.6 && p.own.stride !== 0.8) C.set(p, { stride: 0.8, armR: 0.2 }); if (t > 0.6) this.call.visible = false; }); };
+        this.cut("benches"); await this.wait(0.35); F.at("holds"); await goes(one, 1); await this.wait(1.1); await goes(two, 2); await this.wait(1.9);
+        // the big book, with one line in it
+        this.book(); this.cut("near"); F.at("writes"); F.look(this.page); F.feel({ press: 0.4, browL: 0.3, browR: 0.3 }); await this.wait(0.9); F.says = true; await this.say("thursdayfour"); F.says = false; noise(0.10, 0.03, 3200); noise(0.14, 0.03, 2700, 0.16); await this.wait(0.5); F.at("whispers"); F.look(this.room.camera); F.feel({ squint: 0.35, browL: 0.8, browR: 0.2, smile: 0.2 }); await this.wait(0.35); F.says = true; await this.say("dontbelate"); F.says = false;
+        C.set("all", { gape: 0.35, pitch: -0.04, yaw: p => Math.max(-1.3, Math.min(1.3, wrap(Math.atan2(-0.3 - p.x, 1.2 - p.z) - p.yaw))) }); this.cut("benches"); await this.wait(0.7); await this.say("shehasthursday"); await this.wait(0.8);
+    }
+    /** the phone in somebody's right hand, lit */
+    phone(p) { if (!this.call) { const b = new Bag(); b.box(0.075, 0.145, 0.012, "#1d1d22", 0, 0, 0); const m = this.call = b.done("Phone"), l = new THREE.Mesh(this.own(new THREE.PlaneGeometry(0.066, 0.13)), this.own(new THREE.MeshBasicMaterial({ color: "#FFE9A8" }))); this.own(m.geometry); l.position.z = -0.0065; l.rotation.y = PI; m.add(l); this.H.g.add(m); } const s = p.s, a = 1.85, x = -0.19 * s, z = Math.sin(a) * 0.56 * s, c = Math.cos(p.yaw), n = Math.sin(p.yaw), m = this.call; m.visible = true; m.position.set(p.x + x * c + z * n, (1.215 - 0.275 - Math.cos(a) * 0.56 + 0.05) * s, p.z - x * n + z * c); m.rotation.set(0, p.yaw, 0); }
+    book() { const b = new Bag(); b.box(0.46, 0.016, 0.31, "#7A2F2A", 0, 0.008, 0).box(0.215, 0.018, 0.29, "#FBF3DC", -0.110, 0.024, 0).box(0.215, 0.018, 0.29, "#FBF3DC", 0.110, 0.024, 0).box(0.15, 0.002, 0.005, "#3A2A6A", -0.105, 0.034, -0.05); for (let i = 0; i < 6; i++) b.box(0.18, 0.001, 0.0016, "#CDBE98", 0.110, 0.0335, -0.10 + i * 0.036).box(0.18, 0.001, 0.0016, "#CDBE98", -0.110, 0.0335, -0.012 + i * 0.026); const m = this.page = b.done("Book"); this.own(m.geometry); this.room.add(m); m.position.set(0.0, DESK, -0.13); m.rotation.y = 0.05; }
+    /** what she's doing while others work: she chews, looks down now and then, and up when two have found each other */
+    fein(dt) {
+        const F = this.F_; this.H.update(dt); this.sits(); F.update(dt); this.ears.tick(dt, this.finale === "gold" || this.finale === "after" ? 1 : 0); if (this.finale) return;
+        if (this.arm_) { this.eyes_ = this.t + 0.8; F.look(this.S_.g.localToWorld(new V3(...this.S_.at(this.arm_.i), 0))); } else if (this.t > (this.eyes_ || 0)) { this.eyes_ = this.t + 2.2 + 2.2 * Math.random(); const C = this.B.holes.filter(h => h.lamp === "call"), h = C.length && Math.random() < 0.6 ? C[Math.floor(Math.random() * C.length)] : null; F.look(h ? this.S_.g.localToWorld(new V3(...this.S_.at(h.i), 0)) : F.lunch); }
+        if (this.t > (this.mood_ || 0)) { this.mood_ = 1e9; F.feel({ smile: 0.35, cheeks: 0.4 }); }
     }
     ring_(on) { this.S_.ring.visible = on; }
 
     every(dt, use) {
         const B = this.B, S = this.S_; if (S.lay(isWide())) { for (const c of this.cord) if (c.open) [c.lx, c.ly] = [S.at(c.a)[0], S.at(c.a)[1] - 0.12]; }
         if (this.playing) { B.tick(dt); this.hears(); this.steers(dt); if (this.sel < 0 || !(B.holes[this.sel].lamp === "call" || B.holes[this.sel].lamp === "open" || this.sel >= 36)) { const L = B.holes.filter(h => h.lamp === "call"), [a, b] = this.sel < 0 ? [0, -0.3] : S.at(this.sel); this.sel = (L.sort((p, q) => Math.hypot(S.at(p.i)[0] - a, S.at(p.i)[1] - b) - Math.hypot(S.at(q.i)[0] - a, S.at(q.i)[1] - b))[0] || { i: this.sel }).i; } if (use && this.sel >= 0) this.tap(this.sel); }
-        const due = this.late_.filter(q => q[0] <= this.t); this.late_ = this.late_.filter(q => q[0] > this.t); for (const q of due) q[1](); if (this.finale === "gold" && Math.random() < dt * 7) SND.murmur(); if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * 0.55); { const [x, y] = S.at(OFFICE.complaints); S.card.position.set(x, y - 0.001, 0.014); S.card.rotation.z = -0.05 + 0.35 * (this.swing || 0) * Math.sin(this.t * 9); }
+        const due = this.late_.filter(q => q[0] <= this.t); this.late_ = this.late_.filter(q => q[0] > this.t); for (const q of due) q[1](); if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * 0.55); { const [x, y] = S.at(OFFICE.complaints); S.card.position.set(x, y - 0.001, 0.014); S.card.rotation.z = -0.05 + 0.35 * (this.swing || 0) * Math.sin(this.t * 9); }
         // the lamps
         for (const h of B.holes) {
-            const q = this.look[h.i], t = this.t + h.i * 0.37; q.pop = Math.max(0, q.pop - dt * 2.6); q.wave += dt; let x = 0, y = 0, r = 0, sx = 1, sy = 1, dim = 0, k; const G = h.lamp === "gold", ic = h.who && h.heard ? icon(h.who) : -1;
+            const q = this.look[h.i], t = this.t + h.i * 0.37; q.pop = Math.max(0, q.pop - dt * 2.6); q.wave += dt; q.big = Math.max(0, (q.big || 0) - dt); const B_ = q.big ? Math.min(1, q.big / 0.35, (1.5 - q.big) / 0.15) : 0; let x = 0, y = 0, r = 0, sx = 1, sy = 1, dim = 0, k; const G = h.lamp === "gold", ic = h.who && h.heard ? icon(h.who) : -1;
             if (G) { q.gold = Math.min(1, q.gold + dt * 5); k = 1; } else if (h.lamp === "call") k = h.heard ? 0.72 + 0.28 * Math.sin(t * 5) : Math.sin(t * 9) > -0.1 ? 1 : 0.12; else if (h.lamp === "open") k = 1; else if (h.lamp === "busy") k = h.who ? 0.86 + 0.14 * Math.sin(t * 14) : 0.42; else k = 0;
-            if (!G && h.who) for (const e of h.has) { const m = HAS[e] && HAS[e](t); if (m) { x += m.x || 0; y += m.y || 0; r += m.r || 0; sx *= m.sx || 1; sy *= m.sy || 1; dim = Math.max(dim, m.dim || 0); } const f = FALLS[e]; if (f && Math.random() < f[1] * dt) { const [a, b] = S.lampAt(h.i); this.fx.emit(a + (Math.random() - 0.5) * 0.05, b - 0.01, 0.03, (Math.random() - 0.5) * 0.08, f[2], 0.02, f[3], 1.0, f[0], f[2] < 0 ? 0.25 : -0.05); } }
+            if (!G && h.who) for (const e of h.has) { const L_ = B_ && e === q.what, m = HAS[e] && HAS[e](L_ ? 1.5 - q.big : t); if (m) { const f = L_ ? 1 + 2.2 * B_ : 1, w = v => Math.max(0.45, 1 + ((v || 1) - 1) * f); x += (m.x || 0) * f; y += (m.y || 0) * f; r += (m.r || 0) * f; sx *= w(m.sx); sy *= w(m.sy); dim = Math.max(dim, m.dim || 0); } const f = FALLS[e]; if (f && Math.random() < f[1] * dt) { const [a, b] = S.lampAt(h.i); this.fx.emit(a + (Math.random() - 0.5) * 0.05, b - 0.01, 0.03, (Math.random() - 0.5) * 0.08, f[2], 0.02, f[3], 1.0, f[0], f[2] < 0 ? 0.25 : -0.05); } }
             if (q.wave > 0 && q.wave < 0.9) { const e = Math.sin(q.wave / 0.9 * PI); if (q.wk === "hop") y += 0.012 * Math.max(0, Math.sin(q.wave / 0.35 * PI)) * (q.wave < 0.35); else if (q.wk === "howl" && !G) { k = Math.max(k, 0.75 * e); sy *= 1 + 0.18 * e; } else if (q.wk === "hush") dim = Math.max(dim, 0.85 * e); }
-            const s = 1 + 0.20 * Math.min(1.4, q.pop); this.C = this.C || new THREE.Color(); const c = this.C.set(DARK); if (k > 0) c.lerp(this.C2 || (this.C2 = new THREE.Color(PALE)), k); if (G) c.set(PALE).lerp(this.C3 || (this.C3 = new THREE.Color(GOLD)), q.gold); c.multiplyScalar((1 - dim * 0.7) * (this.glow && G ? 1.0 + 0.10 * Math.sin(this.t * 0.9) : 1)); S.lamp(h.i, { col: c, icon: ic, x, y, r, sx: sx * s, sy: sy * s });
+            const s = (1 + 0.20 * Math.min(1.4, q.pop)) * (1 + 0.42 * B_); this.C = this.C || new THREE.Color(); const c = this.C.set(DARK); if (k > 0) c.lerp(this.C2 || (this.C2 = new THREE.Color(PALE)), k); if (G) c.set(PALE).lerp(this.C3 || (this.C3 = new THREE.Color(GOLD)), q.gold); c.multiplyScalar((1 - dim * 0.7) * (this.finale === "breath" ? 0.42 : this.glow && G ? 1.0 + 0.10 * Math.sin(this.t * 0.9) : 1)); S.lamp(h.i, { col: c, icon: ic, x, y, r, sx: sx * s, sy: sy * s, z: 0.03 * B_ });
         }
+        for (let j = 0; j < 4; j++) { const q = this.goes_[j]; if (!q) { S.goes(j, 0, 0, 0); continue; } q.t += dt / 0.62; if (q.t >= 1) { this.goes_.splice(j, 1); S.goes(j, 0, 0, 0); continue; } const [x, y] = S.along(q.a, q.b, soft(q.t)); S.goes(j, x, y, 0.62 + 0.22 * Math.sin(q.t * PI), q.who ? icon(q.who) : -1, "#FFE2A0"); }
+        this.fein(dt);
         this.strings(dt); void DIM; void cl; void CX;
-        { const A = this.arm_; if (A) { A.t += dt; const [x, y] = S.at(A.i), k = A.t < 0.22 ? soft(A.t / 0.22) : 1 - soft((A.t - 0.42) / 0.4); this.arm.visible = k > 0; this.arm.position.set(lerp(S.w / 2 + 0.45, x + 0.045, k), y - 0.02 - 0.05 * (1 - k), 0.10); if (A.t > 0.85) { this.arm_ = null; this.arm.visible = false; } } }
+        { const A = this.arm_; if (A) { A.t += dt; const [x, y] = S.at(A.i), k = A.t < 0.22 ? soft(A.t / 0.22) : 1 - soft((A.t - 0.42) / 0.4), J = this.joint, ex = J[0] + (isWide() ? 0.10 : x < J[0] ? -0.19 : 0.19), ey = J[1], X = lerp(ex, x, k), Y = lerp(ey, y - 0.015, k), dx = ex - X, dy = ey - Y, l = Math.max(0.12, Math.hypot(dx, dy)); this.arm.visible = k > 0; this.arm.position.set(X, Y, 0.11); this.bars.scale.set(l, 1, 1); this.bars.rotation.z = Math.atan2(dy, dx); this.nap.visible = k > 0.4; if (A.t > 0.85) { this.arm_ = null; this.arm.visible = false; } } }
         S.ring.visible = input.device !== "touch" && this.playing && !this.P.in && this.sel >= 0; if (S.ring.visible) { const [x, y] = S.lampAt(this.sel); S.ring.position.set(x, y, 0.024); }
     }
     /** the cords as they are now */
@@ -129,6 +166,6 @@ export class Switchboard extends Scene {
         for (const f of this.flying) { f.t += dt; f.p.forEach((p, i) => { const v = f.v[i]; v[1] -= 4.2 * dt; p[0] += v[0] * dt; p[1] += v[1] * dt; }); out.push({ a: f.p[0], b: f.p[1], sag: 0.05, col: f.col, loose: true, z: 0.03 }); } this.flying = this.flying.filter(f => f.t < 0.8); S.cords = out.slice(0, 21); S.draw();
     }
     late() { }
-    away() { this.unhand(); this.S_.body && this.S_.body.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.room.dispose(); }
+    away() { this.unhand(); this.lines_(""); this.ears.stop(); this.H.free(); this.F_.free(); this.S_.body && this.S_.body.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.room.dispose(); }
 }
 for (const k of ["px", "ray"]) Switchboard.prototype[k] = Indoors.prototype[k];
