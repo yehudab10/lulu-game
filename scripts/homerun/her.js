@@ -28,7 +28,7 @@ export class Her {
     /** roll, pitch: off level, in radians · far: how much further back (a big jump, the end) */
     lens(dt, r, { wide, roll = 0, pitch = 0, floor = 1.6, close = 0, speed = 0 } = {}) {
         const [back, up, fov0] = LENS[+wide], f = k => 1 - Math.exp(-dt * k), c = this.cam, low = !close && (r.sitting || (r.flying || !r.on) && r.y < 1.3); const big = this.big && r.vy > -9 && !r.on ? 1 : 0; this.wide_ = (this.wide_ || 0) + (big - (this.wide_ || 0)) * f(big ? 5 : 2.5); const fov = fov0 + this.wide_ * 7; if (Math.abs(c.fov - fov) > 0.05) { c.fov = fov; c.updateProjectionMatrix(); }
-        this.cx += (r.x * (wide ? 0.6 : 0.62) - this.cx) * f(6); this.cy += ((low ? floor : r.y) - this.cy) * f(r.on ? 4 : low ? 6 : 2.4); this.dip += ((low ? 1 : 0) - this.dip) * f(low ? 8 : 4); this.cw += (r.w - this.cw) * f(14); void speed;
+        this.cx += (r.x * (wide ? 0.6 : 0.62) - this.cx) * f(6); this.cy += ((low ? floor : r.y) - this.cy) * f(r.on ? 4 : low ? 6 : this.big ? (wide ? 6 : 3.4) : 2.4); if (!low) this.cy = Math.min(this.cy, r.y + (wide ? 0.8 : 1.5)); this.dip += ((low ? 1 : 0) - this.dip) * f(low ? 8 : 4); this.cw += (r.w - this.cw) * f(14); void speed;
         c.up.set(0, 1, 0); c.position.set(this.cx, this.cy + lerp(up, 1.8, close) + this.wide_ * 0.5, -this.cw + lerp(back, 3.6, close) - this.dip * 1.5); c.lookAt(this.off.set(this.cx, this.cy + lerp(0.8, 1.0, close) - this.dip * 2.2 - this.wide_ * 0.6, -this.cw - 6)); if (pitch) c.rotateX(pitch); if (roll) c.rotateZ(-roll); c.updateMatrixWorld(); this.min = Math.min(this.min, this.L.B.head.getWorldPosition(this.off).distanceTo(c.position) - 0.24);
     }
 }
