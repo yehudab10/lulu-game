@@ -59,7 +59,7 @@ export function purse() { const g = new THREE.Group(), b = new THREE.Mesh(new TH
 export const SHOT = {
     tower: { t: [[31, 1.25, -2.4], [-1, 11.6, 0.6], 58], w: [[27, 1.3, -5.5], [-3, 9.2, 2.6], 56] },
     two: { t: [[5.9, 1.62, 0.9], [0.1, 0.90, 0.40], 39], w: [[4.5, 1.5, -1.5], [-0.3, 0.95, 0.55], 33] },
-    kick: { t: [[0.6, 1.0, -4.7], [-0.62, 0.72, 0.1], 38], w: [[0.9, 0.86, -3.9], [-0.55, 0.74, 0.1], 34] },
+    kick: { t: [[0.45, 1.0, -4.7], [-0.33, 0.80, 0.1], 45], w: [[0.9, 0.86, -3.9], [-0.55, 0.74, 0.1], 34] },
     talk: { t: [[4.8, 1.42, 1.5], [-0.7, 1.02, 0.36], 37], w: [[3.0, 1.38, -1.2], [-0.8, 1.10, 0.40], 33] },
     end: { t: [[6.4, 2.05, 1.1], [-0.9, 0.98, -0.06], 40], w: [[5.4, 1.75, -1.6], [-0.6, 0.98, 0.6], 34] },
     palm: { t: [[0.80, 1.33, -0.22], [0.30, 0.885, -0.105], 30], w: [[0.80, 1.33, -0.22], [0.29, 0.905, -0.105], 21] },
@@ -95,7 +95,7 @@ export function near(N, dt, Pr) {
     // pushing it: they lean, it rolls, and at every coin's place there's a coin
     if (N.roll != null) { const end = FIRST[7][0] + 0.12, to = pen.u < end ? ROW.push * N.roll : 0; N.v = lerp(N.v, to, tau(dt, 1.9)); pen.u += N.v * dt; if (N.laid < 8 && pen.u >= FIRST[N.laid][0] - 0.1) { const [u, v] = FIRST[N.laid]; N.gold.add(u, v); N.V.row(N.laid++); rumble(0.05, 0.2, 12); if (N.laid === 8) stuck(N); } } else N.v = 0;
     if (N.holds) { const b = ROW.behind; l.u = pen.u - Math.cos(N.h) * b; l.v = pen.v - Math.sin(N.h) * b; l.h = N.h; l.w = N.v; if (N.roll != null && !N.kicking) { const on = N.v > 0.35 || N.laid >= 8; if (N.leans !== !on) { N.leans = !on; L.pose(on ? "walk" : "wr_lean", 0.35); } } }
-    else step(l, dt); if (N.beside) { m.to = null; const v = pen.v + BESIDE, u = pen.u - 0.42, du = u - m.u; m.w = lerp(m.w, cl(du * 3 + N.v, 0, 1.4), tau(dt, 6)); m.u += m.w * dt; m.v = lerp(m.v, v, tau(dt, 3)); m.h += wrap(N.h - m.h) * tau(dt, 6); } else step(m, dt);
+    else step(l, dt); if (N.beside) { m.to = null; const v = pen.v + BESIDE, u = pen.u - 0.42, du = u - m.u; m.w = lerp(m.w, cl(du * 3 + N.v, 0, 1.4), tau(dt, 6)); m.u += m.w * dt; m.v = lerp(m.v, v, tau(dt, 3)); m.h += wrap(N.h - m.h) * tau(dt, 6); } else step(m, dt); if (!N.holds && (l.w || m.w)) { const du = m.u - l.u, dv = m.v - l.v, d = Math.hypot(du, dv); if (d < 0.58) { const k = (0.58 - d) * tau(dt, 12) / Math.max(d, 0.05); m.u += du * k; m.v += (dv || 0.02) * k; } }
     at(pen.u, pen.v, 0, cart.obj.position); cart.obj.rotation.y = N.h + Math.PI / 2; cart.level(pen.left / SHEET.cart); cart.flap(N.roll != null && N.laid < 8); cart.tick(dt, N.v, 0); cart.obj.updateMatrixWorld();
     for (const [k, s] of [["hand", 1], ["hand2", -1]]) { if (!N.holds) { L[k] = null; continue; } _a.set(HANDLE.x * s, HANDLE.y, HANDLE.z).applyMatrix4(cart.obj.matrixWorld); L[k] = { x: _a.x, y: _a.y, z: _a.z, w: 1, left: s > 0, g: 0.8 }; }
     at(l.u, l.v, 0, L.obj.position); L.obj.rotation.y = l.h + Math.PI / 2; at(m.u, m.v, 0, N.tip.position); M.obj.rotation.y = m.h + Math.PI / 2; for (const [q, x, who] of [[L, l, "lulu"], [M, m, "mirel"]]) { if (x.w > 0.05 && !N.holds || who === "mirel" && x.w > 0.05) { if (q.cur.name !== "walk") q.pose("walk", 0.25); } else if (q.cur.name === "walk" && !(who === "lulu" && N.holds)) q.pose("stand", 0.3); q.update(dt, { walk: x.w, talk: says === who }); }

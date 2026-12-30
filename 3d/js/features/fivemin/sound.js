@@ -29,16 +29,14 @@ export const NEEDS = {
     second: ["dish-falls", "sash", "blind", "slats-part", "slats-back", "engine-idle"],
     road: [...WEATHER, "thunder-far", "rain-roof", "tires-wet", "wipers", "breaker", "door-open", "door-shut", "wipe"],
     tower: [...WEATHER, "thunder-near", "rain-her", "breaker", "wave-road", "horn-far", "strap", "hook", "pull", "slip", "creak", "pulley", "knock", "kick", "glass", "gull-call", "gull-wings", "gull-sits", "her-room", "in-bulb", "ember"],
-    write: ["coin", "sea-storm", "kick", "pulley", "brake-soft", "foil", "handbag", "step-lulu"],      // (write.js)
+    write: ["coin", "sea-storm", "kick"],      // (write.js)
     town: ["tires-wet", "lamp-hum", "room-night", "bulb-click", "lamp-joint", "door-open", "door-shut", "booth-window", "torch", "sleeve", "step-her", "step-lulu"],      // (2.1, townout.js › ears: borrowed for now)
     windows: ["hall-air", "hall-town", "window-hum", "hall-step", "hall-step-far", "string", "string-letgo", "string-find", "string-tug", "string-jerk", "string-hum", "little-door", "window-on", "window-off", "window-knock", "window-voice", "hall-opens", "hall-all", "hall-bang", "last-late", "last-back", "last-with", "last-down", "last-up", "closet", "ding"],      // (4.4 and 4.5)
     lobby: ["lobby-air", "lobby-step", "glass-door", "ticket", "ding", "snip", "clock-hands", "shutter-pull", "paper-on", "paper", "paper-off", "thick", "eye", "rattle", "big-ding", "far-window", "thick-jerk", "lamps-out", "lamps-on", "lace", "bench-sit", "letter", "cushion"],      // (4.3 and 4.6; this and what follows is made by four.py)
     up: ["rain-ground", "rain-her", "tires-wet", "wipe", "key-hand", "wind-tooth", "timer-shake", "timer-tick", "pane-knock", "towel", "door-shut", "door-opens", "door-shuts", "knuckle", "up-laugh-mirel", "up-laugh-lulu"],      // (4.1, 4.2, 4.7)
-    nightkitchen: ["clock", "rain-glass", "fridge", "fridge-off", "fridge-on", "drip", "screw-touch", "screw-give", "screw-slip", "screw-click", "screw-wait", "earring-hand", "chair-sits", "coat-sleeve", "lock-hand", "gold-drawer", "coin-rolls", "coin-picked", "chair-next-door"],      // (4.8)
+    nightkitchen: ["clock", "rain-glass", "fridge", "fridge-off", "fridge-on", "drip", "screw-touch", "screw-give", "screw-slip", "screw-click", "screw-wait", "earring-hand", "chair-sits", "coat-sleeve", "lock-hand", "gold-drawer", "coin-rolls", "coin-picked", "chair-next-door", "letter", "chair-out"],      // (4.8)
     couch: ["clock", "rain-glass", "blanket", "lamp-off", "floor-sits", "breath-a", "breath-b", "four-ticks", "window-up", "gray-dawn", "cart-comes"],      // (4.9)
     lamp: [...WEATHER, "thunder-far", "rain-glass", "rain-her", "bulb-unscrew", "bulb-old-down", "bulb-seat", "bulb-push", "bulb-wrong", "bulb-turn", "bulb-click", "lamp-on", "lamp-hum", "lamp-turn", "lamp-joint", "window", "van-start", "motor-catch", "motor"],
-    above: ["coin", "horn-van"],      // (5.6, above.js: with lamp)
-    them: ["wipe", "gull-call"],      // (5.8, them.js: with lamp)
 };
 export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ length: TAKES[n] }, (_, i) => `${n}-${i + 1}`) : [n])))];
 
@@ -168,7 +166,7 @@ export function rope(M) {
 // ───────────────────────── 1.6 · bulb and light ─────────────────────────
 /** W: the storm (its mouth, and hush) */
 export function lamp(W) {
-    const M = W.M; let sq = 0, arc = 0, j = 0, hum = 0, ran = false;
+    const M = W.M; let sq = 0, arc = 0, j = 0, hum = 0, ran = false, soft = 1;
     return {
         old() { M.play("bulb-unscrew"); }, down() { M.play("bulb-old-down", { pan: 0.4 }); }, seat() { M.play("bulb-seat"); },
         /** pushed in as far as it goes */
@@ -180,17 +178,70 @@ export function lamp(W) {
         /** THE click. Nothing else may sound for half a second after it: the storm holds its breath */
         click() { M.play("bulb-click", { vol: 1.1 }); W.hush(0.7, 0.28); },
         /** the bulb comes on (half a second after the click) */
-        lit() { M.play("lamp-on"); hum = 1; },
+        lit() { M.play("lamp-on"); hum = 1; }, /** every frame, where the light comes and goes: how bright it is; and how loud it may be when it turns */ dim(k, turns = 1) { hum = clamp(k); soft = turns; },
         /** The beam stands over the sea, for the first time: all but silence, a hum, the glass. Then the storm comes back behind the pane */
         first() { W.at("round"); W.hush(3.4, 0.09); hum = 1; },
         /** every frame: om = how fast it's being turned (rad/s, .46 = as fast as she can). Slow = deep and quiet; the rail has joints: long, short, short */
-        round(dt, om = 0) { const w = Math.abs(om), k = clamp(w / 0.46); M.to("lamp-hum", hum ? 1 : 0, { tc: 0.3 }); M.to("lamp-turn", ran ? 0 : Math.pow(k, 0.7) * 0.85, { rate: 0.55 + k * 0.5, hz: 500 + k * 3800, tc: 0.12 }); if (ran || w < 0.04) return; if ((arc -= w * dt) < 0) { const L = [0.30, 0.15, 0.15]; arc += L[j % 3]; M.play("lamp-joint", { take: 1 + j % 3, vol: (j % 3 ? 0.45 : 0.7) * (0.5 + k * 0.5), rate: 0.9 + k * 0.15 }); j++; } },
+        round(dt, om = 0) { const w = Math.abs(om), k = clamp(w / 0.46); M.to("lamp-hum", +hum, { tc: 0.3 }); M.to("lamp-turn", ran ? 0 : Math.pow(k, 0.7) * 0.85 * soft, { rate: 0.55 + k * 0.5, hz: 500 + k * 3800, tc: 0.12 }); if (ran || w < 0.04) return; if ((arc -= w * dt) < 0) { const L = [0.30, 0.15, 0.15]; arc += L[j % 3]; M.play("lamp-joint", { take: 1 + j % 3, vol: soft * (j % 3 ? 0.45 : 0.7) * (0.5 + k * 0.5), rate: 0.9 + k * 0.15 }); j++; } },
         /** a minivan far below starts */
         van(pan = -0.3) { M.play("van-start", { vol: 0.9, pan }); },
         /** The motor: tries, tries again, catches, and runs from then on (3.4 s until it's running evenly) */
         motor() { ran = true; M.to("lamp-turn", 0, { tc: 0.2 }); M.play("motor-catch"); M.to("motor", 0.55, { late: 2.7, tc: 0.7 }); },
         /** from below, by the car: the motor's up there, one hears it go round */
         below(vol = 0.32) { hum = 0; M.to("lamp-hum", 0); M.to("motor", vol, { tc: 1, hz: 900 }); },
+    };
+}
+
+// ───────────────────────── chapter 5 ─────────────────────────
+// Its part of the tables above (made by docs/next/five/sound/trail.py). "write": 5.5, "hold": 5.7, on top of "lamp".
+Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "road-far": 12, nobody: 17, "morning-water": 15 }); Object.assign(TAKES, { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3 });
+NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
+for (const n of [...files(["far-horn"]), "far-horn-his", "road-far", "nobody", "water-closes", "his-leaves"]) FAR.add(n);      // (all of it far off: unpacked small)
+AT.hold = { roof: 0, ground: 0, her: 0, glass: 0.42, low: 0.20, howl: 0.10, sea: 0.26, far: 3, hz: 2000 };      // (behind the lamp's glass; they have to hear thirty small horns through it)
+
+// ───────────────────────── 5.5 · what you wrote ─────────────────────────
+/** The sea, the cart and the lamp going over; the coins and their notes are write.js's own. M: its mouth, so that all of it stops together. Everything here stays under the coins: they're the tune. */
+export function cart(M) {
+    let left = 1, over = 9, hops = 0;
+    return {
+        /** once a turn of the wheel (k: how fast 0…1) · Lulu puts her weight on it · a wheel stands crooked */
+        squeak(k = 0.5) { M.play("cart-squeak", { vol: 0.45 + 0.35 * k, rate: 0.94 + 0.16 * k }); }, creak() { M.play("cart-squeak", { vol: 0.9, rate: 0.74 }); }, jam() { M.play("cart-jam"); },
+        kick(k = 1) { M.play("cart-kick", { vol: 0.55 + 0.45 * k, rate: rnd(0.97, 1.04) }); }, /** it gives a little sigh */ sigh() { M.play("cart-sigh"); },
+        /** after a hop. With a load in it it's heavy; nearly empty it's a tin */
+        land(k = 1) { M.play("cart-land", { take: (Math.random() < 1 - clamp((left - 0.12) / 0.4) ? 4 : 1) + (hops += 1 + Math.floor(Math.random() * 2)) % 3, vol: k * mix(1.5, 0.9, left) }); },
+        /** Every frame. v: how fast it rolls (m/s) · left 0…1: what's still in it · high: 1 from above, 0 beside it · beam: from the light to where the cart is (rad, going down through 0 when it gets there; 0.63 a second) */
+        update(dt, { v = 0, left: l = left, high = 0, beam = null } = {}) {
+            left = clamp(l); const r = clamp(v / 9) ** 0.6, e = clamp((0.45 - left) / 0.45) ** 1.15; M.to("sea-below", mix(0.75, 1, high), { tc: 0.8 });
+            M.to("cart-roll", r * mix(1, 0.75, high), { tc: 0.07, rate: mix(0.72, 1.12, r), hz: mix(6500, 3600, high) }); M.to("cart-tin", r * e * 2.6, { tc: 0.06, rate: mix(0.9, 1.06, r) });
+            over += dt; if (beam != null && over > 5 && beam > 0 && beam < 0.72) { over = 0; M.play("beam-over", { vol: mix(0.8, 1, high) }); }
+        },
+    };
+}
+
+// ───────────────────────── 5.7 · hold it still ─────────────────────────
+/** W: the storm (at "hold"), L: lamp(W). Rain on the glass and a road full of cars, and from out there thirty small horns, each another one: long, short, short. Then the last one, then the water. And then nobody: that quiet is the scene. No music until it's morning. */
+export function hold(W, L = null) {
+    const M = W.M; let still = 0, quiet = 0, day = 0, dayTo = 0;
+    return {
+        /** a hand comes to lie on the brass · the light finds its place again */
+        hand() { M.play("on-brass"); }, back() { M.play("beam-back"); },
+        /** nine steps go down the stairs (Mirel's; 4.9 s) */
+        steps() { return M.play("steps-down", { vol: 0.9 }); },
+        /** Call it when the gust starts: two seconds one hears it come, then it leans on the panes. dir: where it blows to. Where nobody drives any more it needn't be so loud. */
+        gust(dir = 1) { return M.play("wind-comes", { pan: -0.45 * dir, vol: mix(0.9, 0.5, quiet), rate: rnd(0.985, 1.015) }); },
+        /** One car is through, and says so: which one (0…), or "his" */
+        horn(i, pan = 0.3) { return i === "his" ? M.play("far-horn-his", { pan }) : M.play("far-horn", { take: 1 + i % TAKES["far-horn"], pan: pan + ((i * 7) % 5 - 2) * 0.05, vol: rnd(0.9, 1.05) }); },
+        /** the last car, from right below: its door; and it drives off */
+        door() { return M.play("door-below", { pan: 0.1 }); }, leaves() { return M.play("his-leaves", { pan: 0.15 }); },
+        /** the water starts to come over the road (it takes nine seconds, and next to nothing is heard of it) */
+        closes() { still = 1; return M.play("water-closes"); },
+        /** it's another day. One gull, far out */
+        morning() { still = 0; dayTo = 1; M.play("gull-call", { take: 2, vol: 0.28, pan: -0.5, hz: 1900, late: 1.1 }); }, cup() { return M.play("cup"); },
+        /** Every frame. cars: those on the road ({ v } in m/s): when they stand, the road is silent · beam 0…1: how bright the lamp is (it hums, and in the quiet hardly) */
+        update(dt, { cars = [], beam = 1 } = {}) {
+            quiet += (still - quiet) * (1 - Math.exp(-dt / 3.2)); day += (dayTo - day) * (1 - Math.exp(-dt / 1.5)); let k = 0; for (const c of cars) k += clamp((c.v || 0) / 6); if (quiet > 0.02) W.hush(0.3, mix(1, 0.16, quiet)); if (L) L.dim(clamp(beam) * mix(0.38, 0.07, quiet), mix(1, 0.22, quiet));
+            M.to("road-far", Math.min(1, k / 16) ** 0.6, { tc: 0.7, pan: 0.12 }); M.to("nobody", quiet * (1 - day), { tc: 0.6 }); M.to("morning-water", day, { tc: 0.8 });
+        },
     };
 }
 
@@ -519,15 +570,17 @@ export function nightkitchen() {
         /** Every frame. hall 0…1: she's in the hall, the kitchen behind her */
         update(dt, S = {}) {
             T += dt; M.tick(); hold = Math.max(0, hold - dt); const h = clamp(S.hall || 0), b = hold > 0 ? 0.4 : 1, tc = hold > 0 ? 0.09 : 0.7, hz = mix(14000, 2600, h);
-            if (still) { if (T - tDry > 4) dry = true; } else if (on2 && T > on2) { on2 = 0; cool(1); next = T + 60; } else if (!on2 && T > next) { if (run) { cool(0); on2 = T + 17; } }
-            M.to("clock", 0.8 * b * mix(1, 0.5, h), { tc, hz, pan: 0.35 }); M.to("fridge", run * b * mix(1, 0.55, h), { tc: hold > 0 ? 0.09 : run ? 0.9 : 0.25, hz, pan: -0.4 }); M.to("rain-glass", 0.09 * b, { tc, hz: 2600, wide: 1 });
-            if ((drip -= dt) < 0) { drip = rnd(2.6, 5.2); if (!dry && !hold) M.play("drip", { vol: rnd(0.6, 1) * mix(1, 0.45, h), pan: -0.25, hz }); }
+            if (still) { if (T - tDry > 4) dry = true; } else if (on2 && T > on2) { on2 = 0; cool(1); next = 1e9; } else if (!on2 && T > next) { if (run) { cool(0); on2 = T + 17; } }
+            M.to("clock", 0.5 * b * mix(1, 0.5, h), { tc, hz, pan: 0.35 }); M.to("fridge", run * b * mix(1, 0.55, h), { tc: hold > 0 ? 0.09 : run ? 0.9 : 0.25, hz, pan: -0.4 }); M.to("rain-glass", 0.09 * b, { tc, hz: 2600, wide: 1 });
+            if ((drip -= dt) < 0) { drip = rnd(2.6, 5.2); if (!dry && !hold) M.play("drip", { vol: rnd(0.45, 0.8) * mix(1, 0.45, h), pan: -0.25, hz }); }
         },
-        touch() { near("screw-touch", {}, 0.5); }, give(i = 0) { near("screw-give", { take: 1 + clamp(Math.round(i), 0, 5) }, 1.1); }, slip() { near("screw-slip", {}, 0.4); }, wait() { near("screw-wait", {}, 0.4); },
+        touch() { near("screw-touch", { vol: 1.5 }, 0.5); }, give(i = 0) { near("screw-give", { take: 1 + clamp(Math.round(i), 0, 5), vol: 2 }, 1.1); }, slip() { near("screw-slip", { vol: 1.6 }, 0.4); }, wait() { near("screw-wait", {}, 0.4); },
         /** push, and a quarter of a second later left: it's out */
-        click() { near("screw-click", {}, 1.6); }, hand() { near("earring-hand"); },
+        click() { near("screw-click", { vol: 1.6 }, 1.6); }, hand() { near("earring-hand"); },
         /** The refrigerator stops, as if by chance; four seconds later the tap does too. false: they come back, one after the other. */
-        quiet(on = true) { if (on) { still = true; tDry = T; on2 = 0; cool(0); } else if (still) { still = dry = false; drip = 1.4; on2 = T + 2.6; } },
+        quiet(on = true) { if (on) { still = true; tDry = T; on2 = 0; cool(0); } else if (still) { still = dry = false; drip = 1.4; on2 = T + 2.6; next = 1e9; } },
+        /** the list out of a wet pocket · Lulu draws the other chair up */
+        paper() { M.play("letter", { secs: 0.75, vol: 0.9, hz: 7000 }); }, guest() { M.play("chair-out", { pan: -0.12, vol: 0.7 }); },
         sit() { M.play("chair-sits"); }, coat(i = 0) { M.play("coat-sleeve", { take: i ? 2 : 1 }); }, lock() { near("lock-hand", { pan: 0 }, 0.6); }, drawer(open = true) { M.play("gold-drawer", { take: open ? 1 : 2 }); }, roll() { M.play("coin-rolls", { pan: 0.15 }); }, pick(back) { M.play("coin-picked", { take: back ? 2 : 1 }); }, chair() { M.play("chair-next-door", { pan: -0.55 }); },
         stop(s = 0.8) { M.stop(s); },
     };
@@ -538,7 +591,7 @@ export function couch() {
     const M = mouth(); let who = 0, dawn = 0, open = 0;
     return {
         M, at() { /* only one place */ },
-        update() { M.tick(); M.to("clock", dawn ? 0.5 : 0.3, { tc: 1, pan: -0.5, hz: 2600 }); M.to("rain-glass", dawn ? 0 : 0.08, { tc: 1.5, hz: 2400, wide: 1 }); M.to("breath-a", who > 1 ? 0.9 : 0, { tc: 1.6, pan: 0.35 }); M.to("breath-b", who > 0 ? 0.8 : 0, { tc: 1.6, pan: -0.1 }); M.to("gray-dawn", dawn * mix(0.35, 1, open), { tc: 0.8, wide: 1, hz: mix(1100, 12000, open) }); },
+        update() { M.tick(); M.to("clock", dawn ? 0.5 : who ? 0.16 : 0.3, { tc: 1, pan: -0.5, hz: 2600 }); M.to("rain-glass", dawn ? 0 : 0.08, { tc: 1.5, hz: 2400, wide: 1 }); M.to("breath-a", who > 1 ? 2.2 : 0, { tc: 1.6, pan: 0.35 }); M.to("breath-b", who > 0 ? 2 : 0, { tc: 1.6, pan: -0.1 }); M.to("gray-dawn", dawn * mix(0.35, 1, open), { tc: 0.8, wide: 1, hz: mix(1100, 12000, open) }); },
         blanket() { M.play("blanket"); }, lamp() { M.play("lamp-off"); }, sit() { M.play("floor-sits"); },
         /** how many are asleep: 2, then 1, then 0 */
         breath(n = 2) { who = n; },

@@ -247,12 +247,14 @@ E4={'hall-air':(hallair,-47,1,32),'hall-town':(townhum,-41,1,40),'window-hum':(w
  'lamps-out':(allout,-27,0,48),'lamps-on':(allon,-28,0,48),'lobby-air':(lobbyair,-40,1,40),'lobby-step':(wetsteps,-39,0,40),'glass-door':(glassdoor,-28,0,40)}
 def write2(d,k,x,kb):      # two channels: only what's all around her
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-ar','32000','-c:a','libmp3lame','-b:a',f'{kb}k',f'{d}/{k}.mp3'],input=x.astype(np.float32).tobytes(),check=True)
-if __name__=='__main__':
-    d=_b[1]; os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
-    for n in _b[2:] or list(E4):
-        fn,lu,lp,kb=E4[n]; X=fn(); many=isinstance(X,list); X=X if many else [X]; Q={k:v for k,v in Q.items() if v['of']!=n}
+def render(E,d,names):
+    os.makedirs(d,exist_ok=True); tj=f'{d}/table.json'; Q=json.load(open(tj)) if os.path.exists(tj) else {}
+    for n in names or list(E):
+        fn,lu,lp,kb=E[n]; X=fn(); many=isinstance(X,list); X=X if many else [X]; Q={k:v for k,v in Q.items() if v['of']!=n}
         for i,x in enumerate(X,1):
             k=f'{n}-{i}' if many else n; assert np.isfinite(x).all() and rms(x)>1e-6,(k,'empty'); x=x-x.mean(0); two=x.ndim==2; me=lambda y: float(pl.Meter(SR).integrated_loudness(y)) if two else float(LU(y)); x=x*dB(lu-me(x)); p=np.abs(x).max(); x=.80*np.tanh(x/.80) if p>.5 else x
             write2(d,k,x,kb) if two else write(d,k,x,kb,lp); Q[k]=dict(of=n,secs=round(len(x)/SR,3),lufs=round(me(x),1),peak=round(float(20*np.log10(np.abs(x).max())),1),kb=round(os.path.getsize(f'{d}/{k}.mp3')/1024,1),loop=lp); print(k,*list(Q[k].values())[1:],flush=True)
         json.dump(Q,open(tj,'w'),indent=0)
+if __name__=='__main__':
+    render(E4,_b[1],_b[2:])
     if TIMES: print(json.dumps(TIMES))

@@ -2,8 +2,8 @@
 const fs = require("fs"), path = require("path"), ROOT = path.resolve(__dirname, "../.."), DIR = path.join(ROOT, "3d/assets/fivemin/voice");
 const AGAIN = "make them: python 3d/docs/story/sound/make/five-voice.py make (its README)";
 // (which chapters are spoken by now; what is said in each stands under its headings in lines.js, "// 2.4 two doors")
-const DONE = [1, 2, 3, 4, 5], ids = n => { let sec = ""; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d)\.\d+/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) sec = h[1]; if (i && sec === String(n)) out.push(i[1]); } return out; };
-// (written and spoken, but no scene says it yet: 3.2, with Mirel along)
+const DONE = [1, 2, 3, 4, 5], ids = n => { let sec = ""; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d)(?!\.[1-4] (?:eight coins|east 15th|a light on|down to the water))\.\d+/) || (/^    \/\/ 5\.[1-4]/.test(l) ? ["", "later"] : null), i = l.match(/^    ([a-z0-9]+): \[/); if (h) sec = h[1]; if (i && sec === String(n)) out.push(i[1]); } return out; };
+// (written and spoken, but no scene says it yet: 3.2, with Mirel along; 5.1 to 5.4 aren't asked for yet: they are being recorded)
 const UNSAID = ["crooked"];
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];

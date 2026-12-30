@@ -180,6 +180,32 @@ They come with the place `"town"` and need no `ears()`: `cue("lot.…")` is enou
 | `drive.kitchen` | a steel door hits the wall; behind it a fan and plates, until the scene ends. The timer stops |
 | `drive.flash` | a shutter |
 
+## What you wrote: 5.5 (`write.js`)
+
+`const K = X.cart(M)` with `M` the mouth `voice()` has already. The coins and their notes stay write.js's own; everything here lies under them.
+
+| where | line |
+|---|---|
+| every frame | `K.update(dt, { v, left, high, beam })`: how fast it rolls (m/s) · what's still in it (0…1) · 1 from above, 0 beside it · the angle from the light to where the cart is. It makes the sea, the wheels, the rattling when it's getting empty (from .45 down), and the light going over |
+| the cart's own words | `cart.on "squeak"`: `K.squeak(k)` · `"land"`: `K.land(k)` (with a load in it heavy, at the end a tin) |
+| she pushes, it's stuck, the kicks, the sigh | `K.creak()` · `K.jam()` · `K.kick(k)` · `K.sigh()` |
+
+## Hold it still: 5.7 (`hold.js`). No music
+
+`W = X.storm("hold"), L = X.lamp(W), E = X.hold(W, L)`; its files: `X.load("hold")` after `fetchSounds("lamp")`.
+
+| where | line |
+|---|---|
+| every frame | `E.update(dt, { cars, beam })`: the cars on the road (when they stand, the road is silent) and how bright the lamp is (0…1) |
+| her hand on the brass · Mirel goes down · the light is back in its place | `E.hand()` · `E.steps()` (nine, 4.9 s) · `E.back()` |
+| a gust starts | `E.gust(dir)`: one hears it come for two seconds (`HOLD.lead`), then it leans on the panes. Instead of `W.gust` |
+| a car is through | `E.horn(i, pan)`, `E.horn("his", pan)`. Thirty different ones, by number |
+| the last car | `E.door()`, and `E.leaves()` when it rolls |
+| nobody comes any more | `E.closes()` when the water starts to come. From then on it gets quiet by itself: the storm, the hum of the lamp. What's left is the water far down |
+| morning · the tea | `E.morning()` · `E.cup()` |
+
+(`python trail.py <out>` makes them again, as `five.py` does.)
+
 ## The band (chapter 3, `band.js`)
 
 `fetchHome("ring")` a scene ahead (3 MB, and 1 MB of people; about 44 MB unpacked at most, 10 of them the people, only what plays and what comes next. `b.start()` lets go of every other scene's sounds, and a while after `b.stop()` nothing is left of these). `const b = band()`, `b.start()`, every frame `b.update(dt)`.
