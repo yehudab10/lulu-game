@@ -104,7 +104,7 @@ function glass(N) {
 
 // ───────────── 6.6 A ─────────────
 export async function across(N, from) {
-    const { P } = N, W = N.who, M = W.mirel, m = M.f, AT = ["over", "tower", "home", "arms"], at = AT.indexOf(from), skip = k => at > AT.indexOf(k), D = N.drive = { turn: 0, ...N.drive, v: (N.drive && N.drive.v) || 0 }; N.phase = "over"; N.key = N.lt = true; N.want = false; N.lookL = null; N.ears = "car"; if (!W.bubby.sits && !skip("over")) seats(N, null); for (const p of [...N.five, ...N.held]) p.look = null;
+    const { P } = N, W = N.who, M = W.mirel, m = M.f, AT = ["over", "tower", "home", "arms"], at = AT.indexOf(from), skip = k => at > AT.indexOf(k), D = N.drive = { turn: 0, ...N.drive, v: (N.drive && N.drive.v) || 0 }; N.lamp.free(); N.lamp = K.lamp(true); /* (the old one from the tower) */ N.phase = "over"; N.key = N.lt = true; N.want = false; N.lookL = null; N.ears = "car"; if (!W.bubby.sits && !skip("over")) seats(N, null); for (const p of [...N.five, ...N.held]) p.look = null;
     // the light lets go of the road to Lakewood, and lies down in front of her
     let near = skip("over") ? 1 : 0, spin = 0, a0 = Math.atan2(-340, 60); const S = P.S.U, far = [Math.sin(a0) * 330, ROPE.door - 7 + Math.cos(a0) * 330];
     N.each = dt => {
@@ -112,7 +112,7 @@ export async function across(N, from) {
         if (N.spins) { spin += 0.52 * dt * ease(N.spins += dt / 3); const a = PI - 0.4 + spin; N.beamAt = [Math.sin(a) * 330, 17, ROPE.door - 7 + Math.cos(a) * 330, 13, 1]; }
         else { const k = ease(near), x = D.lx || 0, z = P.me.z; N.beamAt = [lerp(far[0], x, k), 0, lerp(far[1], z - 9, k), lerp(13, 1.7, k), lerp(1, 0.55, k)]; }
         N.strip = !N.spins && near > 0.35 ? { k: ease((near - 0.35) / 0.65) * (D.on || D.dir < 0 ? 1 : 0), x: D.lx || 0 } : null; if (P.sill) P.sill(N.sash ? 1 : 0);
-        N.lightAt = N.phase === "over" ? cl(P.me.z - ROPE.door, 5, 60) : 5; if (N.hung) { P.fromCar(0, 0.50 + N.P.car.position.y, -2.20, N.lamp.position); N.lamp.visible = true; } if (M.rides) rides(N);
+        N.lightAt = N.phase === "over" ? cl(P.me.z - ROPE.door, 5, 60) : 5; if (N.hung) K.hooked(); if (M.rides) rides(N);
     };
     if (!skip("over")) {
         P.uRoad = 0; K.cut("strip"); N.log.push("light"); const G = N.mirror = glass(N); W.malka.turn = PI; void K.wait(5).then(() => { if (N.phase === "over") W.malka.f.obj.visible = false; });
@@ -128,7 +128,7 @@ export async function across(N, from) {
         // the car, in front of her door, with its lights on. For a while
         K.put(M, -0.95, -197.55, 1.0); M.look = P.fromCar(0.3, 0.6, -2.3, new V()); K.cut("lamps6"); await K.wait(3.4); await K.says("thestove", M); M.look = null; void K.walkTo(M, [{ x: -0.95, z: -199.6, y: 0 }, { x: -0.95, z: -201.7, y: 0.12 }], 1.2); await K.when(() => !M.path.length, 5); N.log.push("in"); M.f.obj.visible = false; N.lookL = null;
         N.noLulu = true; K.cut("aloft"); N.M.to("kettle", 0.30, { tc: 0.05 }); await K.wait(1.6); N.M.to("kettle", 0, { tc: 0.03 }); N.M.play("kettle-off", { vol: 0.30 }); await K.wait(1.9); N.M.play("stove", { vol: 0.3 }); await K.wait(0.5); N.M.play("motor-catch", { vol: 0.7 }); await K.wait(0.6); N.spins = 0.01; N.log.push("turns"); await K.wait(3.0); N.noLulu = false;
-        K.put(M, -0.95, -201.2, 0, 0.12); K.lit(M); N.lamp.visible = true; void K.walkTo(M, [{ x: -0.9, z: -199.9, y: 0 }, { x: 0.40, z: -198.45, y: 0, h: 0.12 }], 0.95); K.cut("hooks"); await K.when(() => !M.path.length && M.turn === undefined, 8); await K.wait(0.3); M.carry = null; m.f && 0; M.f.hand2 = null; N.hung = true; N.M.play("hook", { vol: 0.5 }); await K.wait(1.2);
+        K.put(M, -0.95, -201.2, 0, 0.12); K.lit(M); void K.walkTo(M, [{ x: -0.9, z: -199.9, y: 0 }, { x: 0.40, z: -198.45, y: 0, h: 0.12 }], 0.95); K.cut("hooks"); await K.when(() => !M.path.length && M.turn === undefined, 8); await K.wait(0.3); void K.wait(1.3).then(() => N.M.play("hook", { vol: 0.5 })); await K.hang(M); N.hung = true;
     } else { N.spins = 1; N.hung = true; }
     // home: in the front, both of them; a ring of water, no more
     P.door(0); N.opens = false; N.phase = "home"; M.f.obj.visible = true; M.carry = null; M.f.hand2 = null; K.sits(M); M.rides = true; M.look = null; D.dir = 1; D.turn = 0; D.x1 = 0; D.lx = 0; D.v = 1.5; W.zaidy.f.obj.visible = false;
