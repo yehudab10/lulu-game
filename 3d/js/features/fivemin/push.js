@@ -23,7 +23,7 @@ const PI = Math.PI, V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Ma
 /** What one hears. log: every note, with its time. */
 function voice(P) {
     const M = X.mouth(), K = X.cart(M), log = [], play = (m, vol, late = 0, pan = 0) => { const take = m < 74 ? 1 : m < 86 ? 2 : 3; M.play("coin", { take, rate: 2 ** ((m - 56 - take * 12) / 12), vol, late, pan }); };
-    return { M, log, roll(v) { K.push(v); }, /** at a run the squeaks run together into one long one */ long(k) { M.play("pulley", { take: 1 + (this.n = (this.n || 0) + 1) % 3, rate: 2.15 + 0.12 * k, vol: 0.20 * k, hz: 6000 }); }, coin(i) { play(NOTE(i), 0.72); if (i === 7) play(NOTE(i) - 12, 0.3, 0.02); log.push(["coin", P.t, NOTE(i)]); }, squeak(k, i) { M.play("pulley", { take: 1 + i % 3, rate: 1.75 + 0.5 * k + (i % 3 === 2 ? 0.12 : 0), vol: 0.17 + 0.10 * k, hz: 5200 }); log.push(["squeak", P.t]); },
+    return { M, log, roll(v) { K.push(v); }, /** at a run the squeaks run together into one long one */ long(k) { M.play("pulley", { take: 1 + (this.n = (this.n || 0) + 1) % 3, rate: 2.15 + 0.12 * k, vol: 0.20 * k, hz: 6000 }); }, coin(i) { play(NOTE(i), P.says ? 0.44 : 0.72); if (i === 7) play(NOTE(i) - 12, 0.3, 0.02); log.push(["coin", P.t, NOTE(i)]); }, squeak(k, i) { M.play("pulley", { take: 1 + i % 3, rate: 1.75 + 0.5 * k + (i % 3 === 2 ? 0.12 : 0), vol: 0.17 + 0.10 * k, hz: 5200 }); log.push(["squeak", P.t]); },
         heave() { M.play("pulley", { rate: 1.2, vol: 0.18, hz: 4000 }); }, clank() { M.play("kick", { vol: 0.8, rate: 1.75 }); M.play("kick", { vol: 0.45, rate: 2.6, late: 0.07 }); for (let i = 0; i < 4; i++) play(80 + STEPS[i * 2 % 5], 0.07, 0.05 + i * 0.04); log.push(["clank", P.t]); },
         kick(hit) { M.play("kick", { vol: hit ? 0.9 : 0.55, rate: hit ? 1.25 : 2.1 }); if (hit) for (let i = 0; i < 7; i++) play(80 + STEPS[i * 3 % 5], 0.11, 0.10 + i * 0.045, (i % 3 - 1) * 0.4); log.push([hit ? "kick" : "miss", P.t]); }, land() { for (let i = 0; i < 5; i++) play(68 + STEPS[i * 2 % 5] + 12, 0.10, i * 0.03); M.play("kick", { vol: 0.3, rate: 1.9 }); }, step(k) { M.play("step-lulu", { vol: 0.35 * k }); }, tick() { M.tick(); }, stop() { M.stop(0.6); } };
 }
@@ -57,7 +57,7 @@ export class Push {
     // ── a frame ──
     /** mine: the player's hands count · talk: who's speaking. → metres a second */
     tick(dt, { mine = true, talk = null } = {}) {
-        this.t += dt; thumbs.pedals(false); const mx = input.moveX || 0, my = -(input.moveY || 0), l = Math.min(1, Math.hypot(mx, my)), back = my < -0.35 && Math.abs(mx) < 0.8, go = mine && l > 0.18 && !back, tap = mine && (input.pressed.interact || input.pressed.confirm); if (tap) { input.pressed.interact = false; this.kick("lulu"); }
+        this.says = talk; this.t += dt; thumbs.pedals(false); const mx = input.moveX || 0, my = -(input.moveY || 0), l = Math.min(1, Math.hypot(mx, my)), back = my < -0.35 && Math.abs(mx) < 0.8, go = mine && l > 0.18 && !back, tap = mine && (input.pressed.interact || input.pressed.confirm); if (tap) { input.pressed.interact = false; this.kick("lulu"); }
         if (go || tap || back) { this.idle = 0; if (this.hers) { this.hers = false; this.say("yours"); } } else if (!this.jam && (this.idle += dt) > PUSH.hers && this.v < 0.3 && !this.hers) { this.hers = true; this.say("helps"); }
         if (this.jam) { this.jam.t += dt; if (this.jam.t > PUSH.kicks && !this.foot && !this.stuck) this.kick("mirel"); }
         // how much she wants it to go, and what that does with something this heavy

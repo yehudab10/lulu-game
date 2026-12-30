@@ -22,6 +22,7 @@ import { makeCart, cartReady, HANDLE } from "./cart.js";
 import { promptAt } from "./night.js";
 import { S as SKY } from "../atmos/common.js";
 import { WN } from "../life/windows.js";
+import * as A from "../../audio.js";
 import { Gold } from "./sheet.js";
 import { slippers } from "./slippers.js";
 import { HIGH, ringing } from "./coinnotes.js";
@@ -180,7 +181,7 @@ function controls(ctl) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true,
 const pressed = () => !!(input.pressed.interact || input.pressed.confirm);
 function look(dt, cam) { if (!N || !N.eye) return; asleep(); N.eye.look(N.seen == null ? 0 : N.t - N.seen, cam); N.seen = N.t; }
 function tick(dt) {
-    N.t += dt; asleep(); SKY.wet = TR.wet; const says = talk.speaking(), n = N; if (!stage.world.run) talk.tick(dt); N.clock.tick(dt); if (N !== n) return; N.gold.tick(dt); N.fly.tick(dt); N.V.tick();
+    N.t += dt; asleep(); SKY.wet = TR.wet; const says = talk.speaking(), n = N; if (!stage.world.run) talk.tick(dt); N.clock.tick(dt); if (N !== n) return; N.gold.tick(dt); N.fly.tick(dt); A.updateEngine(0, 0, 0, 0, false, false); N.V.to("night-out", 1, { tc: 0.3 }); N.V.tick();
     // (a street lamp's worth of light on their faces, from where one looks: while she's down behind the cart, and while they run)
     { const on = N.duck && (N.eye.name === "low" || N.eye.runs), q = N.lit, c = ctx.camera.position, m = N.M.obj.position, d = Math.hypot(c.x - m.x, c.z - m.z) || 1; q.intensity += ((on ? N.eye.runs ? 8 : 4.2 : 0) - q.intensity) * tau(dt, 6); if (on) q.position.set(m.x + (c.x - m.x) / d * 1.25, m.y + (N.eye.runs ? 1.35 : 1.15), m.z + (c.z - m.z) / d * 1.25); }
     if (N.B) { N.B.tick(dt); N.push.mi.h ??= 0; asks3(dt); }
