@@ -1,0 +1,10 @@
+const P=await import("/3d/js/features/fivemin/people.js"); await P.ready("bagelman"); const T=L.THREE, day=L.stage("day"), night=L.stage("dusk"); const p=P.bagelman(); const run=(s,o={})=>{for(let i=0;i<s*60;i++)p.update(1/60,o);};
+const dough=new T.Mesh(new T.TorusGeometry(4.6,1.9,20,60),new T.MeshStandardMaterial({color:"#c98a45",roughness:.8})); const G=new T.Group(); G.add(dough); dough.position.y=2.72-.02; p.obj.position.set(0,-.22,.95); G.add(p.obj); G.position.y=1.0;
+const open=()=>{for(let i=0;i<200&&p.faceMesh.morphTargetInfluences[p.faceMesh.morphTargetDictionary.blink]>.05;i++)p.update(1/60,{});};
+day.add(G); const a=[]; run(1); for(const y of [0,.8,Math.PI/2,-.8]){ p.obj.rotation.y=y; dough.visible=false; open(); a.push(L.shot(day,{p:[0,1.35,5.2],t:[0,1.28,.95],fov:30},420,560)); } p.obj.rotation.y=0; dough.visible=true;
+const c=[]; for(const q of ["calm","polite","asks","thanks","bye"]){ p.feel(q); run(1.5); open(); c.push(L.shot(day,{p:[0,1.72,2.7],t:[0,1.80,.9],fov:24},340,340)); }
+const d=[]; for(const [q,t,f] of [["about",2.2,"calm"],["ask",1,"asks"],["thanks",.5,"thanks"],["thanks",1.1,"thanks"],["bye",1.2,"bye"]]){ p.pose("sit",0); run(.2); p.pose(q,.4); p.feel(f); run(t); open(); d.push(L.shot(day,{p:[.7,1.1,4.1],t:[0,1.3,.95],fov:32},340,440)); }
+day.remove(G); night.add(G); p.pose("sit",0); p.feel("polite"); G.position.y=3.5; const e=[]; p.look(new T.Vector3(2,1.2,11)); run(2); open(); const lamp=new T.SpotLight("#fff3d6",260,40,.5,.6,1.4); lamp.position.set(-1,.8,12); lamp.intensity=90; lamp.target=p.obj; night.add(lamp); 
+e.push(L.shot(night,{p:[1.5,1.7,10.5],t:[0,4.1,0],fov:42},860,560)); p.pose("ask",.3); p.feel("asks"); run(1,{talk:true}); open(); e.push(L.shot(night,{p:[1,2.6,6.4],t:[0,4.4,0],fov:26},860,560));
+let n=0; p.obj.traverse(o=>{if(o.isMesh)n+=o.geometry.index.count/3;}); const v=new T.Vector3(), W=k=>p.obj.worldToLocal(p.socket(k).getWorldPosition(v)).toArray().map(x=>+x.toFixed(3));
+return {img:L.sheet([a,c,d,e]),log:{n,propR:W("propR"),footL:W("footL"),hips:W("hips"),head:W("head")}};

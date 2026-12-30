@@ -1,0 +1,7 @@
+const P=await import("/3d/js/features/fivemin/people.js"), LU=await import("/3d/js/features/fivemin/lulu.js"); await P.ready("lulu"); await LU.coatReady(); const T=L.THREE, day=L.stage("day");
+const run=(p,s,o={})=>{for(let i=0;i<s*60;i++)p.update(1/60,o);}; const dressed=async l=>{for(let i=0;i<300&&l.dressed!==l.outfit;i++)await new Promise(r=>setTimeout(r,20));};
+const l=P.lulu(); const base={sit:true,knee:[0,1,0.5],hips:[0,-0.655,-0.03],spine:[0.20,0,0],chest:[0.16,0,0],neck:[0.02,0,0],head:[-0.24,0,0],fL:[0.060,0,0.375,0.06,0],fR:[-0.060,0,0.345,-0.06,0],L:{h:[0.075,0.450,0.330],e:[1,-0.1,-0.4],f:[-0.90,-0.15,0.35],p:[-0.1,-0.9,-0.4],g:0.35},R:{h:[-0.075,0.470,0.345],e:[-1,-0.1,-0.4],f:[0.90,-0.15,0.35],p:[0.1,-0.9,-0.4],g:0.35}};
+l.def.poses.k1=base; day.add(l.obj); const rows=[],log={};
+const slab=new T.Mesh(new T.BoxGeometry(4,.15,2),new T.MeshStandardMaterial({color:"#a9a6a0"})); slab.position.set(0,.075,-1.0); day.add(slab);
+let q=0; for(const [coat,pose] of [[true,"k1"],[true,"k1"]]){ l.wear({coat}); await dressed(l); slab.visible=pose!=="floor"; l.pose(pose,0); run(l,1.5); const r=[]; for(const [p,t] of q++?[[[0,1.0,1.7],[0,.5,.1]],[[1.0,.55,1.4],[0,.42,.1]],[[1.6,.5,.2],[0,.35,.1]],[[-1.3,1.2,1.0],[0,.4,.1]]]:[[[0,.9,3.0],[0,.5,0]],[[2.1,.9,1.9],[0,.45,0]],[[2.9,.7,0],[0,.45,.1]],[[1.6,1.3,-2.6],[0,.45,0]]]) r.push(L.shot(day,{p,t,fov:30},420,420)); rows.push(r); const w=l.world(); log[coat+pose]=["thighL","shinL","footL","handL"].map(k=>w[k]&&w[k].p.toArray().map(v=>+v.toFixed(3))); }
+return {img:L.sheet(rows),log};

@@ -1,0 +1,7 @@
+const P=await import("/3d/js/features/fivemin/people.js"), LU=await import("/3d/js/features/fivemin/lulu.js"); await P.ready("lulu"); await LU.coatReady(); const T=L.THREE, day=L.stage("day");
+const run=(p,s,o={})=>{for(let i=0;i<s*60;i++)p.update(1/60,o);}; const dressed=async l=>{for(let i=0;i<300&&l.dressed!==l.outfit;i++)await new Promise(r=>setTimeout(r,20));};
+const l=P.lulu(); l.def.poses.k1={sit:true,knee:[0,1,0.5],hips:[0,-0.655,-0.03],spine:[0.20,0,0],chest:[0.16,0,0],neck:[0.02,0,0],head:[-0.24,0,0],fL:[0.060,0,0.375,0.06,0],fR:[-0.060,0,0.345,-0.06,0],L:{h:[0.375,0.450,0.030],e:[1,-0.1,-0.4],f:[-0.90,-0.15,0.35],p:[-0.1,-0.9,-0.4],g:0.35},R:{h:[-0.375,0.470,0.045],e:[-1,-0.1,-0.4],f:[0.90,-0.15,0.35],p:[0.1,-0.9,-0.4],g:0.35}};
+day.add(l.obj); l.wear({coat:true}); await dressed(l); const rows=[],log={}; const W=l.doll.wear.bind(l.doll); let LL=null; l.doll.wear=x=>{LL=x;return W(x);}; l.wear({coat:false}); await dressed(l); l.wear({coat:true}); await dressed(l); log.parts=LL.parts;
+for(const f of [p=>true,p=>/must/.test(p[0]),p=>!/must/.test(p[0])]){ await W({...LL,parts:LL.parts.filter(f)}); l.pose("k1",0); run(l,1.5); const r=[]; for(const [p,t] of [[[0,1.4,1.7],[0,.5,.1]],[[1.0,.75,1.4],[0,.42,.1]],[[1.7,.45,.1],[0,.35,.1]],[[1.0,1.7,.4],[0,.4,.1]]]) r.push(L.shot(day,{p,t,fov:30},420,420)); rows.push(r); }
+const g=l.clothMesh.geometry; log.tri=g.index.count/3; log.sk=["SkF1","SkF2","SkB1","SkB2"].map(n=>{const e=l.P[n].matrix.elements;return e.map(v=>+v.toFixed(2)).join(" ");});
+return {img:L.sheet(rows),log};
