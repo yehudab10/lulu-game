@@ -933,6 +933,276 @@
     "You're very close! [Almost!]",
     "Is this Lakewood? [Almost!] Keep going!"
    ]
+  },
+  "youcoming": {
+   "try": [
+    "Are you coming?",
+    "We're leaving! [Are you coming?]"
+   ]
+  },
+  "rightbehind": {
+   "try": [
+    "I'm right behind you!",
+    "Go, go! [I'm right behind you!]"
+   ]
+  },
+  "isthislakewood": {
+   "try": [
+    "Is this Lakewood?",
+    "Excuse me. [Is this Lakewood?]",
+    "Good evening. [Is this Lakewood?]"
+   ]
+  },
+  "thankslady": {
+   "try": [
+    "Thank you!",
+    "That's very kind of you. [Thank you.]",
+    "[Thank you.] Good night.",
+    "Oh, good. [Thank you!]"
+   ]
+  },
+  "longway6": {
+   "try": [
+    "That was the long way.",
+    "That was the LONG way.",
+    "That wasn't the short way. [That was the LONG way.]"
+   ]
+  },
+  "eatwhile": {
+   "try": [
+    "Eat. It's barley.",
+    "Sit down. Here. [Eat. It's barley.]"
+   ]
+  },
+  "thelady": {
+   "try": [
+    "And the lady with the light? Did somebody get her?",
+    "And the lady with the light? Did somebody get HER?"
+   ]
+  },
+  "somebodygot6": {
+   "try": [
+    "Somebody got her.",
+    "I think so. [Somebody got her.]",
+    "Oh, sure. [Somebody got her.]"
+   ]
+  },
+  "whereto": {
+   "try": [
+    "Where are you going?",
+    "Lulu? [Where are you going?]"
+   ]
+  },
+  "justback": {
+   "try": [
+    "Back.",
+    "Where am I going? [Back.]",
+    "I have to go back. [Back.]"
+   ]
+  },
+  "thatsforyou": {
+   "try": [
+    "That's for you.",
+    "Lulu, look. [That's for you.]"
+   ]
+  },
+  "mystore": {
+   "try": [
+    "That was my store. Across there. Well, now it's a bank.",
+    "That was my store. Across there. Well... now it's a bank."
+   ]
+  },
+  "greenhat": {
+   "try": [
+    "There was a green one in the window.",
+    "There was a green one... in the window."
+   ]
+  },
+  "stillhaveit": {
+   "try": [
+    "I still have it.",
+    "The green one? [I still have it.]"
+   ]
+  },
+  "youreup": {
+   "try": [
+    "You're up.",
+    "It's four in the morning. [You're up.]"
+   ]
+  },
+  "doesntsqueak": {
+   "try": [
+    "It doesn't squeak.",
+    "My wheel? [It doesn't squeak.]"
+   ]
+  },
+  "ifsheknocks": {
+   "try": [
+    "And I stand here. I think, if she knocks, I'll open.",
+    "And I stand here. I think: if she knocks, I'll open."
+   ]
+  },
+  "righthere": {
+   "try": [
+    "Here? Right here?",
+    "Where did you stand? [Here? Right here?]",
+    "Behind the door. [Here? Right here?] All night?"
+   ]
+  },
+  "likeanidiot": {
+   "try": [
+    "Behind the door. In my coat, like an idiot.",
+    "In the hall. [Behind the door. In my coat, like an idiot.]"
+   ]
+  },
+  "yougotold": {
+   "try": [
+    "You got old, Etty.",
+    "Let me look at you. [You got old, Etty.]",
+    "Look at you. In your coat. [You got old, Etty.] So did I."
+   ]
+  },
+  "thekneesits": {
+   "try": [
+    "It's mostly the knees.",
+    "I'm not so old. [It's mostly the knees.]"
+   ]
+  },
+  "sosayit": {
+   "try": [
+    "So say it.",
+    "You want to tell me something. [So say it.]"
+   ]
+  },
+  "itoldhim": {
+   "try": [
+    "I told him somebody got you.",
+    "And I stopped him. [I told him somebody got you.]"
+   ]
+  },
+  "didyouthink": {
+   "try": [
+    "Did you think somebody got me?",
+    "Did you think... somebody got me?"
+   ]
+  },
+  "ettieno": {
+   "try": [
+    "No.",
+    "Did I think so? [No.]",
+    "You want to know what I thought. [No.] I didn't.",
+    "Did I think somebody got you? [No.] I knew."
+   ]
+  },
+  "whatbuying": {
+   "try": [
+    "What was I buying?",
+    "In the bakery. [What was I buying?]"
+   ]
+  },
+  "rolls": {
+   "try": [
+    "Rolls.",
+    "What were you buying? [Rolls.]",
+    "It was a big bag. [Rolls.]"
+   ]
+  },
+  "worthit": {
+   "try": [
+    "Was he worth it?",
+    "Sixty years, Etty. [Was he worth it?]"
+   ]
+  },
+  "yesworth": {
+   "try": [
+    "Yes.",
+    "Was he worth it? [Yes.]",
+    "I'll tell you the truth. [Yes.] He was."
+   ]
+  },
+  "wellgood": {
+   "try": [
+    "Well. Good.",
+    "So he was worth it. [Well. Good.]"
+   ]
+  },
+  "dontforgive": {
+   "try": [
+    "I don't forgive you.",
+    "I want to tell you something. [I don't forgive you.]",
+    "Listen to me. [I don't forgive you.] I'm only saying."
+   ]
+  },
+  "bubbeknows": {
+   "try": [
+    "I know.",
+    "You don't forgive me. [I know.]",
+    "You don't have to tell me. [I know.]"
+   ]
+  },
+  "onlysaying": {
+   "try": [
+    "I'm only saying, so you know.",
+    "I'm only saying. So you know."
+   ]
+  },
+  "otherone": {
+   "try": [
+    "Where's the other one?",
+    "That's one. [Where's the other one?]"
+   ]
+  },
+  "youpushit": {
+   "try": [
+    "It doesn't stick. You push, and then\u2014",
+    "It doesn't stick. You push, and then...",
+    "[It doesn't stick. You push, and then] you turn it to the left."
+   ]
+  },
+  "howitopens": {
+   "try": [
+    "I know how it opens, Mearil.",
+    "I know how it OPENS, Mearil."
+   ]
+  },
+  "leaveitin": {
+   "try": [
+    "So leave it in.",
+    "It won't come out? [So leave it in.]"
+   ]
+  },
+  "theressoup": {
+   "try": [
+    "There's soup.",
+    "Come in, sit down. [There's soup.]",
+    "You're cold. [There's soup.]"
+   ]
+  },
+  "soupatfour": {
+   "try": [
+    "At four in the morning?",
+    "Soup? [At four in the morning?]"
+   ]
+  },
+  "fiveminutesin": {
+   "try": [
+    "Five minutes.",
+    "I can't stay long. [Five minutes.]",
+    "All right. All right. [Five minutes.]"
+   ]
+  },
+  "comeinsoup": {
+   "try": [
+    "Lululeh! Come in, there's soup!",
+    "Lululeh! Come IN! There's soup!"
+   ]
+  },
+  "okaylast": {
+   "try": [
+    "Okay.",
+    "Soup? [Okay.]",
+    "I'm coming, Bubby. [Okay.]"
+   ]
   }
  }
 }
