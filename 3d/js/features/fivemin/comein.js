@@ -27,7 +27,7 @@ import { Gold } from "./sheet.js";
 import { HIGH, ringing } from "./coinnotes.js";
 import { SWEEP, sweeper, ease, wrap, tau } from "./trailkit.js";
 import { EA } from "./east.js";
-import { faces } from "./guard.js";
+import { faces, stay } from "./guard.js";
 import { waits } from "./waits.js";
 import { sash } from "./second.js";
 import { puts } from "./atdoor.js";
@@ -181,7 +181,7 @@ function view(dt) {
     if (N.over && N.st < N.over) { const k = ease(N.st / N.over); _a.lerpVectors(N.was_.c, _c.copy(_a), k); _b.lerpVectors(N.was_.l, _c.copy(_b), k); fov = lerp(N.was_.f, fov, k); }
     N.c.copy(_a); N.l.copy(_b); N.fov = fov; N.snap = false; c.position.set(_a.x, _a.y + Math.sin(N.t * 0.8) * 0.004, _a.z); c.quaternion.setFromRotationMatrix(_m.lookAt(c.position, _b, UP)); c.fov = fov; c.near = 0.06; c.updateProjectionMatrix(); c.updateMatrixWorld();
     // a little light from beside the lens for a face; the lamp in the street does the rest
-    const near = !!s.face || /^(two|ear|palm|coin|hand|feet|goesin)$/.test(N.shot); N.key.position.set(lerp(_a.x, _b.x, 0.15) - 0.5, _a.y + 0.75, lerp(_a.z, _b.z, 0.15)); N.key.intensity += ((near ? 2.6 : N.push || N.shot === "okay" ? 2.0 : 0) - N.key.intensity) * (N.st < 0.05 ? 1 : tau(dt, 6)); const pair = /^(two|ear)$/.test(N.shot); faces(c, pair || N.shot === "coin" ? N.M.f : s.face ? N[s.face].f : null, pair || N.shot === "palm" ? N.B.f : null);
+    const near = !!s.face || /^(two|ear|palm|coin|hand|feet|goesin)$/.test(N.shot); N.key.position.set(lerp(_a.x, _b.x, 0.15) - 0.5, _a.y + 0.75, lerp(_a.z, _b.z, 0.15)); N.key.intensity += ((near ? 2.6 : N.push || N.shot === "okay" ? 2.0 : 0) - N.key.intensity) * (N.st < 0.05 ? 1 : tau(dt, 6)); const pair = /^(two|ear)$/.test(N.shot); faces(c, pair || N.shot === "coin" ? N.M.f : s.face ? N[s.face].f : null, pair || N.shot === "palm" ? N.B.f : null); if (s.stay) stay(c);
 }
 
 // ───────────── every picture ─────────────
@@ -215,8 +215,8 @@ function tick(dt) {
     const R = S.rooms; if (N.lampTo) N.lamp += (N.lampTo - N.lamp) * tau(dt, 9); R.A.lamp = N.lamp; R.A.door = N.door; N.spill.intensity = 60 * N.lamp; N.sash(N.sashK); if (N.dawnTo) N.dawn = Math.min(1, N.dawn + dt / T.dawn); { const k = ease(N.dawn); S.set.hemi.intensity = lerp(0.95, 1.7, k); S.set.scene.background.set("#0d1526").lerp(_blue, k); if (S.set.scene.fog) S.set.scene.fog.color.copy(S.set.scene.background); S.set.hemi.color.set("#5a72a8").lerp(_day, k * 0.7); }
     N.ray.visible = facts().went === "lulu" && N.phase === "kerb"; if (N.ray.visible) { N.ray.rotation.set(-PI / 2, N.t / 7 * PI * 2, 0); N.ray.material.uniforms.uK.value = 0.9 * (1 - N.dawn * 0.5); }
     if (N.sweep) N.sweep.tick(dt, { s: 90, stands: true, left: 0, coins: [{ u: AT.K.C[0] + 0.45, v: N.cz + 0.35 }] }); N.gold.tick(dt); N.V.tick(); S.update(dt, 0, N.push ? N.pz : 52); S.snd.stop(); view(dt);
-    // ✋: only where something's under it. At the door it's there while the cart rolls
-    const slips = N.phase === "door" && N.t > N.keep + 0.3 && N.rolls > 0.03 && N.rolls < HAND.roll[1], seen = slips && /^(ninth|goes|far)$/.test(N.shot); N.asks = !ctx.paused && (!!N.near || slips || !!N.nothing);
+    // ✋: only where something's under it. At the door it's there all the time, like the handle: it doesn't come and go, it doesn't ask
+    const slips = N.phase === "door" && N.t > N.keep + 0.3 && N.rolls > 0.03 && N.rolls < HAND.roll[1], seen = slips && /^(ninth|goes|far)$/.test(N.shot); N.asks = !ctx.paused && (!!N.near || N.phase === "door" || !!N.nothing);
     if (!ctx.paused && (N.near || seen)) { if (N.near) _a.set(...N.near); else _a.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld); promptAt(glyph("interact"), _a, S.set.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); }
 }
 
