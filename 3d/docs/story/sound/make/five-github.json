@@ -1,8 +1,32 @@
 {
-"machines": 2,
-"seeds": 12,
+"machines": 5,
+"seeds": 10,
 "batch": 4,
 "jobs": [
+{
+"name": "justback.gxkdxg+3",
+"voice": "l5b",
+"text": "Back.",
+"line": "Back.",
+"who": "lulu",
+"said": "I'm not staying, Dina. Back.",
+"part": [
+"I'm not staying, Dina. ",
+"Back."
+]
+},
+{
+"name": "justback.gxkdxg+4",
+"voice": "l5b",
+"text": "Back.",
+"line": "Back.",
+"who": "lulu",
+"said": "I'm going back, Dina. Back. I'll be right there.",
+"part": [
+"I'm going back, Dina. ",
+"Back."
+]
+},
 {
 "name": "whohasbunim.1j87zv9+3",
 "voice": "f5",
@@ -69,6 +93,270 @@
 "part": [
 "Sixty years I know you. ",
 "Boonim."
+]
+},
+{
+"name": "youreup.1rtxhu5+2",
+"voice": "m5a",
+"text": "You're up.",
+"line": "You're up.",
+"who": "mirel",
+"said": "There's no light on. You're up.",
+"part": [
+"There's no light on. ",
+"You're up."
+]
+},
+{
+"name": "youreup.1rtxhu5+3",
+"voice": "m5a",
+"text": "You're up.",
+"line": "You're up.",
+"who": "mirel",
+"said": "You're up. I didn't think you'd be up.",
+"part": [
+"",
+"You're up."
+]
+},
+{
+"name": "yougotold.1qkihg2+3",
+"voice": "m5a",
+"text": "You got old, Ettie.",
+"line": "You got old, Ettie.",
+"who": "mirel",
+"said": "You got old, Ettee."
+},
+{
+"name": "yougotold.1qkihg2+4",
+"voice": "m5a",
+"text": "You got old, Ettie.",
+"line": "You got old, Ettie.",
+"who": "mirel",
+"said": "Hello, Etty. You got old, Etty.",
+"part": [
+"Hello, Etty. ",
+"You got old, Etty."
+]
+},
+{
+"name": "yougotold.1qkihg2+5",
+"voice": "m5a",
+"text": "You got old, Ettie.",
+"line": "You got old, Ettie.",
+"who": "mirel",
+"said": "You got old... Etty."
+},
+{
+"name": "yougotold.1qkihg2+6",
+"voice": "m5a",
+"text": "You got old, Ettie.",
+"line": "You got old, Ettie.",
+"who": "mirel",
+"said": "You got old, Et-tee."
+},
+{
+"name": "sosayit.15pa1m1+2",
+"voice": "m5a",
+"text": "So say it.",
+"line": "So say it.",
+"who": "mirel",
+"said": "I'm listening. So say it.",
+"part": [
+"I'm listening. ",
+"So say it."
+]
+},
+{
+"name": "sosayit.15pa1m1+3",
+"voice": "m5a",
+"text": "So say it.",
+"line": "So say it.",
+"who": "mirel",
+"said": "I'm standing here. So say it.",
+"part": [
+"I'm standing here. ",
+"So say it."
+]
+},
+{
+"name": "didyouthink.1tubqcy+2",
+"voice": "m5a",
+"text": "Did you think somebody got me?",
+"line": "Did you think somebody got me?",
+"who": "mirel",
+"said": "I want to know one thing. Did you think somebody got me?",
+"part": [
+"I want to know one thing. ",
+"Did you think somebody got me?"
+]
+},
+{
+"name": "didyouthink.1tubqcy+3",
+"voice": "m5a",
+"text": "Did you think somebody got me?",
+"line": "Did you think somebody got me?",
+"who": "mirel",
+"said": "That's what you told him. Did you think somebody got me?",
+"part": [
+"That's what you told him. ",
+"Did you think somebody got me?"
+]
+},
+{
+"name": "ettieno.mtgzbw+4",
+"voice": "b5c",
+"text": "No.",
+"line": "No.",
+"who": "bubbe",
+"said": "I'm telling you the truth. No.",
+"part": [
+"I'm telling you the truth. ",
+"No."
+]
+},
+{
+"name": "ettieno.mtgzbw+5",
+"voice": "b5c",
+"text": "No.",
+"line": "No.",
+"who": "bubbe",
+"said": "No. I knew nobody got you.",
+"part": [
+"",
+"No."
+]
+},
+{
+"name": "ettieno.mtgzbw+6",
+"voice": "b5c",
+"text": "No.",
+"line": "No.",
+"who": "bubbe",
+"said": "I told him that. I didn't think so. No.",
+"part": [
+"I told him that. I didn't think so. ",
+"No."
+]
+},
+{
+"name": "rolls.9oi7ob+3",
+"voice": "m5a",
+"text": "Rolls.",
+"line": "Rolls.",
+"who": "mirel",
+"said": "I saw you through the window. Rolls.",
+"part": [
+"I saw you through the window. ",
+"Rolls."
+]
+},
+{
+"name": "rolls.9oi7ob+4",
+"voice": "m5a",
+"text": "Rolls.",
+"line": "Rolls.",
+"who": "mirel",
+"said": "You bought a whole bag. Rolls. A dozen.",
+"part": [
+"You bought a whole bag. ",
+"Rolls."
+]
+},
+{
+"name": "yesworth.1ssev5m+3",
+"voice": "b5c",
+"text": "Yes.",
+"line": "Yes.",
+"who": "bubbe",
+"said": "I'm not going to lie to you. Yes.",
+"part": [
+"I'm not going to lie to you. ",
+"Yes."
+]
+},
+{
+"name": "yesworth.1ssev5m+4",
+"voice": "b5c",
+"text": "Yes.",
+"line": "Yes.",
+"who": "bubbe",
+"said": "I thought about it every night. Yes. He was worth it.",
+"part": [
+"I thought about it every night. ",
+"Yes."
+]
+},
+{
+"name": "yesworth.1ssev5m+5",
+"voice": "b5c",
+"text": "Yes.",
+"line": "Yes.",
+"who": "bubbe",
+"said": "You want to know was he worth it. Yes.",
+"part": [
+"You want to know was he worth it. ",
+"Yes."
+]
+},
+{
+"name": "theressoup.1wyagqs+3",
+"voice": "b5c",
+"text": "There's soup.",
+"line": "There's soup.",
+"who": "bubbe",
+"said": "There's soup. Sit down.",
+"part": [
+"",
+"There's soup."
+]
+},
+{
+"name": "theressoup.1wyagqs+4",
+"voice": "b5c",
+"text": "There's soup.",
+"line": "There's soup.",
+"who": "bubbe",
+"said": "Don't stand in the door like that. There's soup.",
+"part": [
+"Don't stand in the door like that. ",
+"There's soup."
+]
+},
+{
+"name": "okaylast.1n2nttx+3",
+"voice": "l5b",
+"text": "Okay.",
+"line": "Okay.",
+"who": "lulu",
+"said": "It's fine. I'm coming. Okay.",
+"part": [
+"It's fine. I'm coming. ",
+"Okay."
+]
+},
+{
+"name": "okaylast.1n2nttx+4",
+"voice": "l5b",
+"text": "Okay.",
+"line": "Okay.",
+"who": "lulu",
+"said": "Okay. I'm coming in.",
+"part": [
+"",
+"Okay."
+]
+},
+{
+"name": "okaylast.1n2nttx+5",
+"voice": "l5b",
+"text": "Okay.",
+"line": "Okay.",
+"who": "lulu",
+"said": "There's soup? That's nice. Okay.",
+"part": [
+"There's soup? That's nice. ",
+"Okay."
 ]
 }
 ],

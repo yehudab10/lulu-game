@@ -962,20 +962,23 @@
    "try": [
     "Are you coming?",
     "We're leaving! [Are you coming?]"
-   ]
+   ],
+   "pick": "+1~8"
   },
   "rightbehind": {
    "try": [
     "I'm right behind you!",
     "Go, go! [I'm right behind you!]"
-   ]
+   ],
+   "pick": "+1~4"
   },
   "isthislakewood": {
    "try": [
     "Is this Lakewood?",
     "Excuse me. [Is this Lakewood?]",
     "Good evening. [Is this Lakewood?]"
-   ]
+   ],
+   "pick": "9avyqo~7"
   },
   "thankslady": {
    "try": [
@@ -983,82 +986,97 @@
     "That's very kind of you. [Thank you.]",
     "[Thank you.] Good night.",
     "Oh, good. [Thank you!]"
-   ]
+   ],
+   "pick": "+1~8"
   },
   "longway6": {
    "try": [
     "That was the long way.",
     "That was the LONG way.",
     "That wasn't the short way. [That was the LONG way.]"
-   ]
+   ],
+   "pick": "+2~8"
   },
   "eatwhile": {
    "try": [
     "Eat. It's barley.",
     "Sit down. Here. [Eat. It's barley.]"
-   ]
+   ],
+   "pick": "1xi071~4"
   },
   "thelady": {
    "try": [
     "And the lady with the light? Did somebody get her?",
     "And the lady with the light? Did somebody get HER?"
-   ]
+   ],
+   "pick": "+1~8"
   },
   "somebodygot6": {
    "try": [
     "Somebody got her.",
     "I think so. [Somebody got her.]",
     "Oh, sure. [Somebody got her.]"
-   ]
+   ],
+   "pick": "+1~4"
   },
   "whereto": {
    "try": [
     "Where are you going?",
     "Lulu? [Where are you going?]"
-   ]
+   ],
+   "pick": "+1~5"
   },
   "justback": {
    "try": [
     "Back.",
     "Where am I going? [Back.]",
-    "I have to go back. [Back.]"
+    "I have to go back. [Back.]",
+    "I'm not staying, Dina. [Back.]",
+    "I'm going back, Dina. [Back.] I'll be right there."
    ]
   },
   "thatsforyou": {
    "try": [
     "That's for you.",
     "Lulu, look. [That's for you.]"
-   ]
+   ],
+   "pick": "+1~8"
   },
   "mystore": {
    "try": [
     "That was my store. Across there. Well, now it's a bank.",
     "That was my store. Across there. Well... now it's a bank."
-   ]
+   ],
+   "pick": "hgzfrj~5"
   },
   "greenhat": {
    "try": [
     "There was a green one in the window.",
     "There was a green one... in the window."
-   ]
+   ],
+   "pick": "+1~7"
   },
   "stillhaveit": {
    "try": [
     "I still have it.",
     "The green one? [I still have it.]"
-   ]
+   ],
+   "pick": "+1~7"
   },
   "youreup": {
    "try": [
     "You're up.",
-    "It's four in the morning. [You're up.]"
+    "It's four in the morning. [You're up.]",
+    "There's no light on. [You're up.]",
+    "[You're up.] I didn't think you'd be up."
    ]
   },
   "doesntsqueak": {
    "try": [
     "It doesn't squeak.",
     "My wheel? [It doesn't squeak.]"
-   ]
+   ],
+   "pick": "1pnyra2~1"
   },
   "ifsheknocks": {
    "try": [
@@ -1071,43 +1089,55 @@
     "Here? Right here?",
     "Where did you stand? [Here? Right here?]",
     "Behind the door. [Here? Right here?] All night?"
-   ]
+   ],
+   "pick": "+2~2"
   },
   "likeanidiot": {
    "try": [
     "Behind the door. In my coat, like an idiot.",
     "In the hall. [Behind the door. In my coat, like an idiot.]"
-   ]
+   ],
+   "pick": "1rytbkz~8"
   },
   "yougotold": {
    "try": [
     "You got old, Etty.",
     "Let me look at you. [You got old, Etty.]",
-    "Look at you. In your coat. [You got old, Etty.] So did I."
+    "Look at you. In your coat. [You got old, Etty.] So did I.",
+    "You got old, Ettee.",
+    "Hello, Etty. [You got old, Etty.]",
+    "You got old... Etty.",
+    "You got old, Et-tee."
    ]
   },
   "thekneesits": {
    "try": [
     "It's mostly the knees.",
     "I'm not so old. [It's mostly the knees.]"
-   ]
+   ],
+   "pick": "tdf1rx~5"
   },
   "sosayit": {
    "try": [
     "So say it.",
-    "You want to tell me something. [So say it.]"
+    "You want to tell me something. [So say it.]",
+    "I'm listening. [So say it.]",
+    "I'm standing here. [So say it.]"
    ]
   },
   "itoldhim": {
    "try": [
     "I told him somebody got you.",
     "And I stopped him. [I told him somebody got you.]"
-   ]
+   ],
+   "pick": "+1~4"
   },
   "didyouthink": {
    "try": [
     "Did you think somebody got me?",
-    "Did you think... somebody got me?"
+    "Did you think... somebody got me?",
+    "I want to know one thing. [Did you think somebody got me?]",
+    "That's what you told him. [Did you think somebody got me?]"
    ]
   },
   "ettieno": {
@@ -1115,98 +1145,119 @@
     "No.",
     "Did I think so? [No.]",
     "You want to know what I thought. [No.] I didn't.",
-    "Did I think somebody got you? [No.] I knew."
+    "Did I think somebody got you? [No.] I knew.",
+    "I'm telling you the truth. [No.]",
+    "[No.] I knew nobody got you.",
+    "I told him that. I didn't think so. [No.]"
    ]
   },
   "whatbuying": {
    "try": [
     "What was I buying?",
     "In the bakery. [What was I buying?]"
-   ]
+   ],
+   "pick": "1dr3qdc~7"
   },
   "rolls": {
    "try": [
     "Rolls.",
     "What were you buying? [Rolls.]",
-    "It was a big bag. [Rolls.]"
+    "It was a big bag. [Rolls.]",
+    "I saw you through the window. [Rolls.]",
+    "You bought a whole bag. [Rolls.] A dozen."
    ]
   },
   "worthit": {
    "try": [
     "Was he worth it?",
     "Sixty years, Etty. [Was he worth it?]"
-   ]
+   ],
+   "pick": "5ju53v~2"
   },
   "yesworth": {
    "try": [
     "Yes.",
     "Was he worth it? [Yes.]",
-    "I'll tell you the truth. [Yes.] He was."
+    "I'll tell you the truth. [Yes.] He was.",
+    "I'm not going to lie to you. [Yes.]",
+    "I thought about it every night. [Yes.] He was worth it.",
+    "You want to know was he worth it. [Yes.]"
    ]
   },
   "wellgood": {
    "try": [
     "Well. Good.",
     "So he was worth it. [Well. Good.]"
-   ]
+   ],
+   "pick": "1cc2tr4~8"
   },
   "dontforgive": {
    "try": [
     "I don't forgive you.",
     "I want to tell you something. [I don't forgive you.]",
     "Listen to me. [I don't forgive you.] I'm only saying."
-   ]
+   ],
+   "pick": "1v52143~1"
   },
   "bubbeknows": {
    "try": [
     "I know.",
     "You don't forgive me. [I know.]",
     "You don't have to tell me. [I know.]"
-   ]
+   ],
+   "pick": "+1~2"
   },
   "onlysaying": {
    "try": [
     "I'm only saying, so you know.",
     "I'm only saying. So you know."
-   ]
+   ],
+   "pick": "+1~8"
   },
   "otherone": {
    "try": [
     "Where's the other one?",
     "That's one. [Where's the other one?]"
-   ]
+   ],
+   "pick": "5tvf4c~4"
   },
   "youpushit": {
    "try": [
     "It doesn't stick. You push, and then\u2014",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
-   ]
+   ],
+   "pick": "+2~4"
   },
   "howitopens": {
    "try": [
     "I know how it opens, Mearil.",
     "I know how it OPENS, Mearil."
-   ]
+   ],
+   "pick": "xhbe8q~2"
   },
   "leaveitin": {
    "try": [
     "So leave it in.",
     "It won't come out? [So leave it in.]"
-   ]
+   ],
+   "pick": "+1~7"
   },
   "theressoup": {
    "try": [
     "There's soup.",
     "Come in, sit down. [There's soup.]",
-    "You're cold. [There's soup.]"
+    "You're cold. [There's soup.]",
+    "[There's soup.] Sit down.",
+    "Don't stand in the door like that. [There's soup.]"
    ]
   },
   "soupatfour": {
    "try": [
     "At four in the morning?",
     "Soup? [At four in the morning?]"
-   ]
+   ],
+   "pick": "+1~3"
   },
   "fiveminutesin": {
    "try": [
@@ -1219,14 +1270,42 @@
    "try": [
     "Lululeh! Come in, there's soup!",
     "Lululeh! Come IN! There's soup!"
-   ]
+   ],
+   "pick": "1xgkg3w~5"
   },
   "okaylast": {
    "try": [
     "Okay.",
     "Soup? [Okay.]",
-    "I'm coming, Bubby. [Okay.]"
+    "I'm coming, Bubby. [Okay.]",
+    "It's fine. I'm coming. [Okay.]",
+    "[Okay.] I'm coming in.",
+    "There's soup? That's nice. [Okay.]"
    ]
+  },
+  "annoyed": {
+   "pick": "1r8xl1u~8"
+  },
+  "everynightup": {
+   "pick": "1evwfq9~2"
+  },
+  "ifalight": {
+   "pick": "1u4gfmg~8"
+  },
+  "walkedhome6": {
+   "pick": "120wspw~1"
+  },
+  "askedwhere": {
+   "pick": "10cj8fa~6"
+  },
+  "areyoucold": {
+   "pick": "13x6edx~2"
+  },
+  "itsticks": {
+   "pick": "19uz9l7~8"
+  },
+  "sitdoesnt": {
+   "pick": "13q5pjm~7"
   }
  }
 }
