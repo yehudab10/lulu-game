@@ -16,7 +16,7 @@ function material(style, mine) {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }); m.name = "Folk"; const gone = m.userData.gone = { value: 0 }; m.userData.style = style;
     m.onBeforeCompile = s => {
         s.uniforms.uGone = gone; s.uniforms.uP1 = { value: new THREE.Color(S.petal) }; s.uniforms.uP2 = { value: new THREE.Color(S.petal2) }; const hc = new THREE.Color(S.hair || "#ffffff"); s.uniforms.uHair = { value: S.hair ? hc.multiplyScalar(1.61) : hc }; s.uniforms.uC = { value: [S.a, S.b, S.c, S.d].map(q => new THREE.Color(q).multiplyScalar(1.61)) }; s.uniforms.uWet = { value: S.wet }; s.uniforms.uDeep = { value: S.deep }; s.uniforms.uPrint = { value: S.print };          // (nightclothes: 0 dots, 1 a check, 2 small flowers, `c` on `b`. Never stripes: on an old man in pajamas they look like a camp uniform)
-        s.uniforms.uSkin = { value: new THREE.Color(S.skin) };          // (hair that takes a colour is drawn in a grey of 0.62)
+        s.uniforms.uSkin = { value: new THREE.Color(...[].concat(S.skin)) };          // (hair that takes a colour is drawn in a grey of 0.62)
         s.vertexShader = "attribute vec2 stuff;varying vec2 vStuff;varying vec3 vRest;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvStuff=stuff;vRest=position;");
         s.fragmentShader = `${GONE}varying vec2 vStuff;varying vec3 vRest;uniform vec3 uP1,uP2,uHair,uSkin,uC[4];uniform float uWet,uDeep,uPrint;
 float fh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}

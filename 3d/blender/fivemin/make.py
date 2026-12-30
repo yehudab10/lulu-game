@@ -2,12 +2,18 @@
 import copy, importlib, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.normpath(os.path.join(HERE, "..", "..", "assets", "fivemin"))
 import bpy, numpy as np, kit
-ALL = ["mirel", "bubbe", "lulu", "ima", "dina", "fraidy", "leibish", "bathrobe", "neighbors", "mirel62", "ettie62", "fraidy62", "leibish62", "hatter", "passers", "benchbubby", "hydrant", "coats", "malka", "bride", "aunt", "knee", "guests", "men", "getz", "bunim"]
+ALL = ["mirel", "bubbe", "lulu", "ima", "dina", "fraidy", "leibish", "bathrobe", "neighbors", "mirel62", "ettie62", "fraidy62", "leibish62", "hatter", "passers", "benchbubby", "hydrant", "coats", "malka", "bride", "aunt", "knee", "guests", "men", "getz", "bunim", "nearear", "bubcoat"]
 for n in [a for a in sys.argv[1:] if not a.startswith("-")] or ALL:
     M = importlib.import_module(n); got = M.build()
     if isinstance(got, kit.Mesh): got = {n: got}
     if isinstance(got, dict):          # (things: without bones)
-        for k, q in got.items(): kit.shade([q], lambda p: {"all"}, far=getattr(M, "FAR", .32)); kit.still(os.path.join(OUT, f"{k}.glb"), "Five" + k.capitalize(), q)
+        for k, q in got.items():
+            if not isinstance(q, dict): kit.shade([q], lambda p: {"all"}, far=getattr(M, "FAR", .32))
+            else:          # (several in one file: from very near. What TOGETHER names throws its shade on the others)
+                g = [o for n, o in q.items() if n in getattr(M, "TOGETHER", ())]
+                for o in [g] * bool(g) + [[o] for o in q.values() if not any(o is z for z in g)]: kit.shade(o, lambda p: {"all", "hair"}, far=getattr(M, "FAR", .32), soft=getattr(M, "SOFT", 0)); [kit.lean(z, ["all", "hair"], see=0) for z in o]
+                getattr(M, "after", lambda k, q: None)(k, q)
+            kit.still(os.path.join(OUT, f"{k}.glb"), "Five" + k.capitalize(), q, getattr(M, "EX", {}).get(k))
         continue
     J, face, body, groups, ex = got; faces = face if isinstance(face, list) else [face]; other = [(q, copy.deepcopy(body)) for q in faces[1:]]; kit.shade([faces[0], body], groups, also=getattr(M, "ALSO", ()))
     for q, b in other: kit.shade([q, b], groups, also=getattr(M, "ALSO", ())); body.vis = np.maximum(body.vis, b.vis)          # (each face under the same hair)
