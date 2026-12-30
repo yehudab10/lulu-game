@@ -15,6 +15,7 @@ import * as thumbs from "../fivemin/thumbs.js";
 import { waits } from "../fivemin/waits.js";
 import { Runner } from "../fivemin/footrun.js";
 import { Evening } from "./evetown.js";
+import { SILL, READS } from "../fivemin/driver.js";
 import { nearCarsMesh, setShapeAt, SHAPES } from "../town/carshape.js";
 import { column, Over, CO, Way, WAY, STREET } from "./towline.js";
 import { build, truckParts, hookParts, doors, glows, HINGE, BAR } from "./towtruck.js";
@@ -34,7 +35,7 @@ const EYE = [-226.6, 9.6, 190.5];
 export const CURB = { rows: [-235.9, -231.2], tail: EYE[2] - 0.5, eye: EYE, look: [-233.7, 0.6, EYE[2] - 19.5], drop: 0.13, up: 0.55 };
 let N = null; export const now = () => N;
 const Q = () => new URLSearchParams(location.search);
-export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_minivan"]), FOLK.ready("lulu", "signman", "kaminer", "adler", "bathrobe", "homeThings"), readyCrowd(), clothes({ ...fromSave(), hair: "avigail" }), void fetches()]);
+export const need = () => Promise.all([ctx.town.load("midwood"), ensureModels(["town_minivan"]), FOLK.ready("lulu", "driver", "kaminer", "adler", "bathrobe", "homeThings"), readyCrowd(), clothes({ ...fromSave(), hair: "avigail" }), void fetches()]);
 
 /** A convertible, its top down: the sedan's measures, in the car's own meters */
 function openCar() {
@@ -166,11 +167,11 @@ async function van() {
     await over(0.32, q => hand(DASH[0] + 0.34 - 0.18 * ease(q), DASH[1] + 0.20 - 0.14 * ease(q), DASH[2] - 0.06, 1, 0.08 + 0.3 * q)); N.snd.foil(); rumble(0.1, 0.2, 60); await wait(0.25); await over(0.75, q => { const e = ease(q); k.obj.position.set(DASH[0] + 0.42 * e, DASH[1] + 0.17 * Math.sin(Math.min(1, q * 1.6) * PI / 2), DASH[2] - 0.10 * e); hand(k.obj.position.x + 0.16, k.obj.position.y + 0.06, k.obj.position.z - 0.06, 1, 0.38); }); await wait(0.1);
     L.hand = null; k.obj.removeFromParent(); k.obj.scale.setScalar(1); N.keyAt = null; N.key.distance = 6; N.fill = 7; L.pose("hold", 0); L.carry(k.obj); N.live = dt => { k.tick(dt, N.t); L.update(dt, { walk: 0, mood: "calm" }); };
     // by the cab, he leans out
-    const F = U.truckW + CO.bed[0] + 0.62, D_ = N.driver = FOLK.signman(); N.root.add(D_.obj); D_.obj.position.set(...beside(F, -0.30, 0.75, 0)); D_.obj.rotation.set(0, P.h + PI / 2, 0, "YXZ"); D_.obj.rotateX(0.78); D_.pose && D_.pose("stand", 0); L.pose("hold", 0); L.obj.position.set(...beside(F, -2.15, 0.02, 0.10)); L.obj.rotation.y = P.h - PI / 2;
-    N.shot = stands([beside(F, -3.35, 1.95, 1.75), beside(F, -1.25, 1.55, -0.05), 56], [beside(F, -3.6, 1.8, 2.0), beside(F, -1.35, 1.55, 0), 40]); const cb = N.board = new THREE.Mesh(N.own(build([["box", 0, 0, 0, 0.26, 0.35, 0.012, "#8A6A44"], ["box", 0, -0.012, 0.009, 0.225, 0.29, 0.006, "#F7F1E1"], ["box", 0, 0.155, 0.012, 0.10, 0.03, 0.014, "#8D9698"]])), N.trucks.material), cp = beside(F, -1.52, 1.30, 0.42); cb.position.set(...cp); cb.rotation.set(-0.5, P.h - PI / 2 - 0.35, 0.1, "YXZ"); N.root.add(cb); { const w = N.root.localToWorld(new V3(cp[0], cp[1] - 0.12, cp[2])); D_.hand = { x: w.x, y: w.y, z: w.z, w: 1, left: false, g: 0.8 }; } D_.look && D_.look(L.B.head); L.look(D_.B.head); const live = N.live; N.live = dt => { live(dt); D_.update(dt, { walk: 0, mood: "calm" }); D_.obj.updateMatrixWorld(true); };
-    await wait(0.5); await talk.say("itssigned"); const Pp = N.sheet = paper(); await wait(3.6); Pp.remove(); N.sheet = null; await talk.say("cantakekugel"); await wait(0.9); await talk.say("notonorder"); await wait(0.6);
+    const F = U.truckW + CO.bed[0] + 0.62, D_ = N.driver = FOLK.driver(), sill = CO.cab[1] - 0.58; N.root.add(D_.obj); D_.obj.position.set(...beside(F, -(CO.tw - SILL[2] + 0.02), sill - SILL[1], 0)); D_.obj.rotation.y = P.h + PI / 2; D_.pose("leans", 0); L.pose("hold", 0); L.obj.position.set(...beside(F, -2.15, 0.02, 0.10)); L.obj.rotation.y = P.h - PI / 2;
+    N.shot = stands([beside(F, -3.35, 1.95, 1.75), beside(F, -1.25, 1.55, -0.05), 56], [beside(F, -3.6, 1.8, 2.0), beside(F, -1.35, 1.55, 0), 40]); D_.look(L.B.head); L.look(D_.B.head); const live = N.live; N.live = dt => { live(dt); D_.update(dt, { walk: 0, talk: talk.speaking() === "driver" }); D_.obj.updateMatrixWorld(true); };
+    await wait(0.5); D_.pose("shows"); D_.feel("signed"); await talk.say("itssigned"); const Pp = N.sheet = paper(); await wait(3.6); Pp.remove(); N.sheet = null; D_.pose("leans"); await talk.say("cantakekugel"); D_.look(null); D_.pose("reads"); D_.feel("reads"); await wait(READS + 0.5); D_.look(L.B.head); D_.feel("sorry"); await talk.say("notonorder"); D_.act && D_.act("eh"); await wait(1.1);
     // she's off at the corner, and they all go past her
-    D_.obj.visible = N.board.visible = false; o.visible = false; U.mine = false; L.look(null); const c = beside(U.truckW, -6.6, 0.12, 2.0); L.obj.position.set(...c); L.obj.rotation.y = P.h - PI / 2 - 0.3; N.near = U.truckW - 8; N.fill = 6; N.stop = 0.45; N.keyAt = null; N.shot = stands([beside(U.truckW, -9.3, 2.0, -2.2), beside(U.truckW, -4.0, 1.25, 7), 58], [beside(U.truckW, -9.6, 1.8, -3.4), beside(U.truckW, -3.5, 1.45, 7), 42]); let v = 0; N.live = dt => { live(dt); v = Math.min(7.5, v + dt * 1.6); N.roll += v * dt; }; await wait(9);
+    D_.obj.visible = false; o.visible = false; U.mine = false; L.look(null); const c = beside(U.truckW, -6.6, 0.12, 2.0); L.obj.position.set(...c); L.obj.rotation.y = P.h - PI / 2 - 0.3; N.near = U.truckW - 8; N.fill = 6; N.stop = 0.45; N.keyAt = null; N.shot = stands([beside(U.truckW, -9.3, 2.0, -2.2), beside(U.truckW, -4.0, 1.25, 7), 58], [beside(U.truckW, -9.6, 1.8, -3.4), beside(U.truckW, -3.5, 1.45, 7), 42]); let v = 0; N.live = dt => { live(dt); v = Math.min(7.5, v + dt * 1.6); N.roll += v * dt; }; await wait(9);
 }
 async function plays(from) {
     const n = N; if (from !== "run" && from !== "van") { await hooks(); await out(); } run(); if (from === "van") { const V = N.C.van.car; N.O.r.put(V, 0.45); N.O.there = true; N.O.roll = N.roll = STREET.stop - N.C.end; N.O.go = 0; } await when(() => N.O.there && N.O.r.speed === 0 && N.O.go === 0); await wait(0.5); await van(); await stage.fade(1, 1.2); if (N !== n) return; n.done = true; if (n.o.empty) { n.o.empty(); stage.fade(0, 0.8); }
