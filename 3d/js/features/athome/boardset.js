@@ -31,7 +31,8 @@ export const icon = who => NAMES.indexOf(who);
 
 const COL = 24, RING = 5;
 export class BoardSet {
-    constructor(set, own) {
+    constructor(set, own, bare = false) {
+        this.bare = bare; // (bare: without the wall behind it and the desk below)
         this.g = new THREE.Group(); set.add(this.g); this.own = own; this.wide = null; this.M = new THREE.Matrix4(); this.C = new THREE.Color(); this.cords = [];
         const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(own(geo), own(mat), n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.g.add(m); return m; };
         this.rims = inst(new THREE.TorusGeometry(LAMP + 0.002, 0.0042, 8, 28), new THREE.MeshStandardMaterial({ color: "#B08A3E", roughness: 0.4, metalness: 0.3 }), HOLES);
@@ -48,7 +49,7 @@ export class BoardSet {
     /** what stands still: the board, its frame, the plates of the four offices */
     lay(wide) {
         if (wide === this.wide) return false; this.wide = wide; if (this.body) { this.body.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.body.removeFromParent(); }
-        const n = wide ? 12 : 6, cy = this.cy = wide ? CY.wide : CY.up, w = this.w = n * CX, h = this.h = (wide ? 4 : 7) * cy + (wide ? 0.026 : 0.030), k = new Kit(), wood = "#6B4129", dark = "#2E211B"; k.box(w + 0.03, h + 0.02, 0.02, dark, 0, -h / 2, -0.012); for (const s of [-1, 1]) k.box(0.022, h + 0.06, 0.05, wood, s * (w / 2 + 0.024), -h / 2, 0.004); k.box(w + 0.09, 0.026, 0.055, wood, 0, 0.018, 0.004); k.box(w + 0.40, 0.030, 0.22, wood, 0, -h - 0.022, 0.09); k.box(w + 0.40, 0.9, 0.02, "#4F2F1D", 0, -h - 0.48, 0.17); k.box(w * 3, 2.4, 0.02, "#7E7160", 0, 0, -0.10);
+        const n = wide ? 12 : 6, cy = this.cy = wide ? CY.wide : CY.up, w = this.w = n * CX, h = this.h = (wide ? 4 : 7) * cy + (wide ? 0.026 : 0.030), k = new Kit(), wood = "#6B4129", dark = "#2E211B"; k.box(w + 0.03, h + 0.02, 0.02, dark, 0, -h / 2, -0.012); for (const s of [-1, 1]) k.box(0.022, h + 0.06, 0.05, wood, s * (w / 2 + 0.024), -h / 2, 0.004); k.box(w + 0.09, 0.026, 0.055, wood, 0, 0.018, 0.004); if (!this.bare) k.box(w + 0.40, 0.030, 0.22, wood, 0, -h - 0.022, 0.09); if (!this.bare) k.box(w + 0.40, 0.9, 0.02, "#4F2F1D", 0, -h - 0.48, 0.17); if (!this.bare) { k.box(w * 3, 2.4, 0.02, "#7E7160", 0, 0, -0.10); }
         for (let r = 1; r < (wide ? 4 : 7); r++) k.box(w + 0.01, 0.0022, 0.004, "#1C1310", 0, -r * cy, 0); this.body = k.build("Board", { shadow: true }); this.g.add(this.body);
         const W = 1024, S = W / w, T = this.own(pic(W, Math.round(0.030 * S), (x, a, b) => { x.clearRect(0, 0, a, b); x.textAlign = "center"; x.textBaseline = "middle"; for (const [q, i] of Object.entries(OFFICE)) { const u = (place(i, wide)[0] + 0.5) * CX * S, z = Math.min(0.145, w / 4 - 0.008) * S; x.fillStyle = "#C9A04A"; x.fillRect(u - z / 2, 0, z, b); x.fillStyle = "#2B1B0E"; x.font = `700 ${Math.round(b * 0.74)}px Fredoka, Arial`; x.fillText(q.toUpperCase(), u, b * 0.54); } })), p = new THREE.Mesh(this.own(new THREE.PlaneGeometry(w, 0.030)), this.own(new THREE.MeshBasicMaterial({ map: T, transparent: true, color: "#e8e0d0" }))); if (this.plate) this.plate.removeFromParent(); this.plate = p; p.position.set(0, -h + 0.0165, 0.003); this.g.add(p);
         for (let i = 0; i < HOLES; i++) { const [x, y] = this.at(i); this.M.makeTranslation(x, y, 0.002); this.nuts.setMatrixAt(i, this.M); this.M.makeTranslation(x, y, 0.0025); this.pits.setMatrixAt(i, this.M); } for (const m of [this.nuts, this.pits]) m.instanceMatrix.needsUpdate = true;

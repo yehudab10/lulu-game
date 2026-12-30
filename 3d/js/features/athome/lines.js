@@ -26,6 +26,7 @@ Object.assign(SAY, {
     iliveupthere: ["lulu", "I live here! Since today!"], congrats: ["signman", "Congratulations."],
     // 3.2 the switchboard
     treeoncar: ["caller", "There's a tree on my car."], wherefirewood: ["caller", "Where does a person get firewood?"], lostparrot: ["caller", "I lost a parrot. He says Morris."], iammorris: ["caller", "There's a bird in my kitchen. He knows my name."], toomuchlasagna: ["caller", "I made lasagna for forty. It was Thursday they're coming."], permitshungry: ["caller", "This is Permits. Did anybody order lunch?"],
+    wantcommish: ["fein", "The Commissioner? Everybody wants the Commissioner."], whenisshe: ["lulu", "When does she have time?"], aftermylunch: ["fein", "After my lunch. I haven't finished a lunch since Tuesday."],
     itstopped: ["fein", "It stopped. It never stopped."], thursdayfour: ["fein", "Thursday at four. Four minutes. Standing up."], dontbelate: ["fein", "Don't be late. Don't be EARLY. I didn't say anything."],
     // 3.3 the card room
     gusislosing: ["peg", "There you are, love. Gus is losing."], gusearly: ["gus", "It's early."], whatdoido: ["lulu", "What do I do?"], movesomething: ["connie", "You move something!"], yourturn3: ["winston", "It's your turn."], ifthebus: ["lulu", "If the bus stopped here, my mother could come."], didiwin: ["lulu", "Did I win?"], onlytuesday: ["winston", "It's only Tuesday."], justthecorner: ["gus", "That's just the corner. The rest is upstairs."],
