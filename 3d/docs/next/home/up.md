@@ -146,7 +146,7 @@
 
 ### 3.5 Mail (8:00, 25 s)
 
-*The still picture, afternoon. It's become quite full in her room: flowers, a fruit basket, somebody has sent a small fountain. An envelope slides in under the door. Then two. Then they come like a deck of cards.*
+*The still picture, afternoon. It's become quite full in her room: flowers, a fruit basket, somebody has sent a small fountain. On the stove stand two pots now, one on top of the other; nobody looks at them. An envelope slides in under the door. Then two. Then they come like a deck of cards.*
 
 - `itsallforyou` ADLER *(through the floor)*: "It's all for YOU!"
 
@@ -189,7 +189,7 @@
 
 *The still picture, night, the lamp. Lulu sits on the couch between a fountain and a fruit basket, the napkin still on her head. Across the street the clock shop is dark. It's so quiet one can hear the fountain. She takes the napkin off, looks at it, and puts it back on.*
 
-*No line. One knock from below.*
+*On the stove there are three pots. No line. One knock from below.*
 
 ### 3.8 Thursday, 3:58 (11:40, 45 s)
 
@@ -256,5 +256,6 @@ Why the lights on Avenue J are sometimes all green · why the parked cars there 
 ## 9. What I'm unsure about
 
 - Whether the way from the card table to the bus at the door is too short. The third test above decides, and it can be changed by moving one scene.
+- The pots on the stove (two, then three): Ima leaves one every evening, and Lulu's out. It mustn't be pointed out; chapter 5 needs it to have been there. In chapter 1 it's one.
 - The man in the suit with his keys. He's meant for whoever plays a second time. If a tester asks about him the first time, he goes.
 - Six people on the telephone are six voices for one sentence each. Three people with two each would do.

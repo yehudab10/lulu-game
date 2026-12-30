@@ -267,7 +267,7 @@ Nothing here is a warning. The player should put the phone down thinking: I have
 
 ## 5. The big one, the fun one
 
-**Big: her wall comes off.** Nobody speaks for twenty seconds. If only one thing in this chapter gets a week of work, it's the line of light running round the bricks and the sun going in.
+**Big: her wall comes off.** Nobody speaks for twenty seconds. If only one thing in this chapter gets extra time, it's the line of light running round the bricks and the sun going in.
 
 **Fun: the hook.** Easy to understand, never quite under control. It must feel heavy: the cable hums, the thing lags behind the stick, the thump shakes the pictures at Mrs. Adler's. The truck is why one hurries, and nothing is lost by losing to it.
 

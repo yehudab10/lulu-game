@@ -27,7 +27,7 @@ Platz is about to sign the curb over to the four. There are two things within re
 | **3 · Up** | keep Mrs. Fein's switchboard going while she has her lunch; slide three small pieces; at a party, do something silly and two hundred people copy it | City Hall's calendar, parties, being known | everything makes way |
 | **4 · Commissioner Platz** | drive the way she likes it, exactly; with her pen, conduct an avenue | how the streets of the regular game are really parked | the other side of the street |
 | **5 · Down the Hall** | furnish for somebody else, with her feet as the only answer; then open the small front by its hook | | the small street |
-| **6 · Your Turn** | walk. Carry a tray round a room where everybody owes you. Pick up the telephone, or sit down | the favor, the spot out front | the big one: the whole front opens |
+| **6 · Your Turn** | balance five pots through Midwood. Then pick up the telephone, sit down and feel about under a tablecloth, or do nothing | the favor, the spot out front | the big one: the whole front opens |
 
 *Chapters 2 to 6 are the plan and get their own page each. No two chapters share a main game. The hands of 1 come back only once, on purpose, in 5.*
 
@@ -90,6 +90,10 @@ Platz is about to sign the curb over to the four. There are two things within re
 - **From the end:** a parking spot out front that's always free · Platz in her contacts with a favor · one step up in standing. Until then nobody hears of them.
 - **Whoever stops after chapter 1** has an ordinary home with the ordinary camera. Nothing there is new or hints at more. (Kaminer, Mrs. Adler and the penthouse say what they say there today.)
 
+## The week
+
+*The story's own calendar; nothing plays on a Shabbos.* Chapter 1: a Thursday. Chapter 2: the Sunday after. Chapter 3: Monday at City Hall, **Tuesday** evening the card game, Wednesday the drive and the dinner, Thursday at 3:58. Chapter 4: Thursday at four until Friday, first light; then **Sunday** evening on the terrace. Chapter 5: Sunday night, Monday at four, Monday evening. Chapter 6: **Tuesday**, and that evening at eight there's a board meeting, as the paper in the lobby has said all along. (That's never pointed out.)
+
 ## How we work
 
-Branch `ci/five`, this folder, docs only. One page per chapter in the form of `../five/number37.md`: `key.md` (1), then `housewarming.md`, `up.md`, `platz.md`, `downthehall.md`, `yourturn.md`, and `camera.md` and `board.md` for the two weakest things. Line ids are unique across both seasons.
+Branch `ci/five`, this folder, docs only. One page per chapter in the form of `../five/number37.md`: `key.md` (1), then `housewarming.md`, `up.md`, `platz.md`, `downthehall.md`, `yourturn.md`, and `camera.md` and `board.md` for the two weakest things, `voices.md` for the recording, `build-order.md` for who builds what when. Line ids are unique across both seasons.

@@ -187,7 +187,7 @@
 
 ### 4.7 The terrace (11:45, 70 s)
 
-*Evening. The elevator, the third small button. ✋ The doors open, and there's the sky.*
+*Sunday evening. The elevator, the third small button. ✋ The doors open, and there's the sky.*
 
 *A terrace over all the roofs, lanterns on strings, two hundred people and a cake in the shape of a parking spot. Everybody from the dinner, Mrs. Fein with a whole plate of lunch, Kaminer on a chair, asleep, the man from six with his leg. Down on the Parkway there's a car at every inch of the curb, and nobody's towing it. When Lulu steps out, they all turn round. ✋ Walk: they part, they pat her shoulder, somebody puts a drink in her hand, somebody takes it away and gives her a better one. It's the best evening so far.*
 
@@ -289,7 +289,7 @@ Why one side of a Midwood street is always full and the other one empty · where
 
 ## 10. What I'm unsure about
 
-- Whether there are too many small good deeds one after another (the wall, the nurse, the old man). If she starts to seem like a saint, the sign for nothing goes, and she tickets somebody who truly begs her not to, and is right.
+- Whether there are too many small good deeds one after another (the wall, the nurse, the old man). If she starts to seem like a saint, the sign for nothing goes (the coordinator's word, too; the nurse stays). Then the screwdriver turns up by itself in 4.6: she feels in one pocket after another, a tape, a whistle, a second ruler, and there it is. And the trunk with all the signs is seen there for the first time.
 - Whether Peg's question is already a wink. She means it, as she means everything. The line has to be recorded as if she'd asked whether somebody had eaten.
 - The second half of the sandwich is for Lulu, who's upstairs, and one has to see that at once. If anybody thinks of somebody who's missing or gone, it goes: then Platz just eats and looks up.
 - Her first name is on the paper in chapter 2, only as a T. I'd like her to say it herself, once, in chapter 5.

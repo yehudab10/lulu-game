@@ -56,7 +56,7 @@ Never longer than two and a half minutes at a stretch. Then the story goes out o
 
 ## Try this first
 
-*One day. A gray room, four things from the regular game, Lulu's idle poses, pointing, pushing, leaning. No story.*
+*A gray room, four things from the regular game, Lulu's idle poses, pointing, pushing, leaning. No story.*
 
 Five people who know nothing, three minutes each. Nobody explains anything. What counts:
 
