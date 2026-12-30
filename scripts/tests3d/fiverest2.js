@@ -1,0 +1,7 @@
+// Story Mode (3d/js/features/fivemin/resting.js), chapter 4: she came along; the true minutes; and at her mother's Lulu doesn't wait, held sideways. Mirel finds the door by herself.
+module.exports = require("./five/fourth.js")("fiverest2", { wide: true, from: "resting", to: "earring", facts: { came: "with", cake: "six" }, lines: ["minutesleft", "whatsaid", "saidfivemin", "amaninside", "notonight", "sheresting", "tobubbe", "whereiscouch"],
+  hands: `(async () => { const { hook } = await import("/3d/js/core/ctx.js"); window.__r4 = 0; hook("controls", ctl => { const n = __f4.resting.now(); if (!n || n.phase !== "drive" && n.phase !== "free") return; __r4++; ctl.throttle = 0.5; }, 1000); })()`,
+  play: async (t, K) => {
+    const N = K.rs; await t.L(`(${K.X}.S.facts.wound = ${K.X}.S.t - 420, 0)`); if (!await t.until(K.said("minutesleft"), "the timer", 90000)) return false; await t.shot("1-minutes"); t.check("the true number", await K.g("[52, 53].includes(__f4.uptown.left())"), String(await K.g("__f4.uptown.left()"))); if (!await t.until(`${N}.phase === "ima"`, "East 34th", 90000)) return false; t.check("she drove", await K.g("__r4 > 60")); if (!await t.until(K.said("whereiscouch"), "I know where the couch is", 40000)) return false; await t.shot("2-couch");
+    if (!await t.until(`${N}.phase === "drive"`, "off at once", 40000)) return false; await t.page.waitForTimeout(2500); await t.shot("3-off"); if (!await t.until(`${N}.phase === "bubbe"`, "East 15th", 60000)) return false; await t.shot("4-bubbe");
+  } });

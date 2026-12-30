@@ -17,6 +17,8 @@ import * as F from "./neighbors.js";
 import * as thumbs from "./thumbs.js";
 import { faces } from "./guard.js";
 import { dressed } from "./uptown.js";
+import { gfx } from "../../core/quality.js";
+import { shortHall } from "./hallset.js";
 import { makeLobby, HL } from "./lobbyset.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** him: where he sits (his .obj), facing the number · cush: his cushion · beside: where she stands · door: he at the glass, she next to him · seconds: until she walks by herself, until he ties it himself, until her hands go on by themselves */
@@ -26,31 +28,33 @@ const tall = () => N.S.set.camera.aspect < 1, _a = new V3(), _b = new V3(), CAR 
 export const need = () => { fetchHome("lobby"); return Promise.all([ensureModels(["lulu"]), F.luluReady(), FOLK.ready("mirel", "bunim", "cushion")]); };
 /** From, to, fov; t held upright, w sideways. */
 const SHOTS = {
+    hall: { t: [[8.78, 1.52, -3.35], [8.30, 1.10, -8.2], 62], w: [[8.95, 1.50, -3.35], [8.25, 1.16, -8.2], 46] },
     come: { t: [[1.05, 1.46, -2.45], [-1.05, 0.86, 0.20], 54], w: [[1.30, 1.45, -2.45], [-0.75, 0.90, 0.35], 42] },
-    him: { t: [[-0.62, 1.18, -1.10], [-1.32, 1.00, 0.18], 46], w: [[-0.52, 1.20, -1.15], [-1.12, 1.20, 0.18], 39] },
-    stand: { t: [[0.55, 1.42, -2.20], [-1.55, 0.98, -0.15], 50], w: [[0.62, 1.40, -2.05], [-1.42, 1.10, -0.15], 40] },
+    him: { t: [[-0.62, 1.18, -1.10], [-1.32, 1.12, 0.18], 48], w: [[-0.52, 1.20, -1.15], [-1.12, 1.20, 0.18], 39] },
+    over: { t: [[-0.70, 1.66, -1.85], [-1.27, 1.08, 0.18], 40], w: [[-0.50, 1.62, -1.80], [-1.00, 1.16, 0.18], 31] },          // (she's on her knees: over her head)
+    stand: { t: [[0.75, 1.46, -2.45], [-1.66, 1.02, -0.20], 60], w: [[0.62, 1.40, -2.05], [-1.42, 1.10, -0.15], 40] },
     two: { t: [[0.72, 1.28, -1.85], [-1.12, 0.74, -0.12], 50], w: [[0.62, 1.22, -1.70], [-0.98, 0.86, -0.02], 41] },
     shoe: { t: [[-0.86, 0.60, 0.05], [-1.29, 0.13, -0.26], 44], w: [[-0.86, 0.58, 0.05], [-1.28, 0.15, -0.245], 33] },          // (nothing between the lens and her fingers)
-    letter: { t: [[-2.04, 1.34, -0.62], [-1.34, 0.94, 0.12], 52], w: [[-2.04, 1.34, -0.60], [-1.30, 1.06, 0.12], 40] },
+    letter: { t: [[-0.70, 1.86, -1.62], [-1.29, 0.96, 0.10], 46], w: [[-0.55, 1.84, -1.62], [-1.10, 1.04, 0.10], 36] },
     her: { t: [[-2.45, 1.10, -0.16], [-1.36, 0.80, -0.62], 48], w: [[-2.45, 1.06, -0.12], [-1.24, 0.92, -0.64], 40] },
     look: { t: [[-1.05, 1.62, -2.35], [-0.25, 0.86, 3.2], 50], w: [[-0.70, 1.55, -2.35], [-0.30, 0.92, 3.2], 38] },
     out: { t: [[0.72, 1.58, -1.05], [0.10, 0.98, 4.6], 48], w: [[0.86, 1.52, -0.55], [0.02, 1.0, 4.6], 38] },
     face: { t: [[1.02, 1.46, 2.50], [-0.16, 1.24, 2.20], 48], w: [[1.10, 1.44, 2.50], [-0.12, 1.36, 2.22], 38] },
     door: { t: [[1.35, 1.50, 0.35], [-0.42, 1.06, 2.35], 52], w: [[1.40, 1.46, 0.75], [-0.35, 1.12, 2.40], 40] },
 };
-const cut = (name, sec = 0) => { if (name === "two" && N && !N.knees) name = "stand"; if (!N || N.shot === name) return; N.shot = name; N.snap = !sec; N.glide = sec || 1; faces(N.S.set.camera, ...(["him", "face", "letter"].includes(name) ? [N.b] : ["two", "stand", "look", "door", "come"].includes(name) ? [N.b, N.L] : name === "shoe" ? [] : [N.L])); };
+const cut = (name, sec = 0) => { if (N && name === "two" && !N.knees) name = "stand"; if (N && name === "him" && N.knees) name = "over"; if (!N || N.shot === name) return; N.shot = name; N.snap = !sec; N.glide = sec || 1; faces(N.S.set.camera, ...(["him", "face"].includes(name) ? [N.b] : ["her", "hall"].includes(name) ? [N.L] : [N.b, N.L])); };
 function lens(dt) { const c = N.S.set.camera, s = SHOTS[N.shot], [f, t, v] = tall() ? s.t : s.w; _a.set(...f); _b.set(...t); const k = N.snap ? 1 : tau(dt, 2.6 / N.glide); N.c.lerp(_a, k); N.l.lerp(_b, k); N.fov = lerp(N.fov, v, k); N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.near = 0.06; c.fov = N.fov; c.updateProjectionMatrix(); }
 
 export function enter() {
     HUD.prompt(""); const her = dressed(FOLK.mirel()), S = makeLobby({ back: facts().came === "late", her }), L = F.lulu(), b = FOLK.bunim(), cu = FOLK.cushion(); S.set.scene.add(L.obj, b.obj); S.inn.add(cu); her.feel("calm"); her.pose("sit", 0); cu.position.set(TH.him[0], 0.50, TH.cush); cu.rotation.y = PI + 0.05;
-    b.obj.position.set(TH.him[0], 0, TH.him[1]); b.obj.rotation.y = PI; b.pose("puff", 0); b.feel("breath"); S.paper = 1; S.window = 1; S.n = 37; S.snip = 0.35;
-    N = { S, L, b, her, ears: ears("lobby"), t: 0, ht: 0, idle: 0, phase: "come", p: new V3(2.55, 0, -0.75), h: -PI / 2, v: 0, step: 0, c: new V3(), l: new V3(), fov: 50, snap: true, glide: 1, done: new Set(), later: [], may: 0, did: 0, busy: false, self: false, auto: false, mood: "calm", bh: PI, bv: 0, bway: null };
-    N.shot = ""; cut("come"); lens(0); cue("hall.lampson", () => tone(140, 0.4, "sine", 0.05, 190)); setState("smBunim");
+    b.obj.position.set(TH.him[0], 0, TH.him[1]); b.obj.rotation.y = PI; b.pose("puff", 0); b.feel("breath"); S.paper = 1; S.window = 1; S.small = 1; S.n = 37; S.snip = 0.35;
+    N = { S, L, b, her, ears: ears("lobby"), t: 0, ht: 0, idle: 0, phase: "hall", way: shortHall(S.set, { low: gfx.tier === "low" }), p: new V3(8.4, 0, -9.2), h: 0, v: 0, step: 0, c: new V3(), l: new V3(), fov: 50, snap: true, glide: 1, done: new Set(), later: [], may: 0, did: 0, busy: false, self: false, auto: false, mood: "calm", bh: PI, bv: 0, bway: null };
+    N.way.g.position.set(HL.small[0], 0, HL.back); N.shot = ""; cut("hall"); lens(0); cue("hall.lampson", () => tone(140, 0.4, "sine", 0.05, 190)); setState("smBunim");
 }
 registerState("smBunim", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { N.lbl = l.textContent; l.textContent = ""; } A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; input.stick2d = N.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && N.lbl != null) l.textContent = N.lbl; HUD.prompt(""); const n = N; N = null; if (n.tie) n.tie.free(); n.ears.stop(); n.S.dispose(); ctx.view = null; },
+    exit() { if (!N) return; input.stick2d = N.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && N.lbl != null) l.textContent = N.lbl; HUD.prompt(""); const n = N; N = null; if (n.tie) n.tie.free(); if (n.way) n.way.dispose(); n.ears.stop(); n.S.dispose(); ctx.view = null; },
     update(dt, Pr) { if (N) tick(dt, Pr); },
 });
 addTouchButton({ id: "smBunim", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.near) });
@@ -69,14 +73,16 @@ async function moves() { if (N.busy) return; const k = N.did + 1, n = N; N.busy 
 
 function tick(dt, Pr) {
     N.t += dt; N.ht += dt; for (const q of [...N.later]) if ((q[0] -= dt) <= 0) { N.later.splice(N.later.indexOf(q), 1); q[1](); if (!N) return; } const S = N.S, L = N.L, b = N.b, who = talk.speaking(), use = !!(Pr.interact || Pr.confirm), stick = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3; if (use || stick || who) N.idle = who && !use && !stick ? Math.min(N.idle, 0.6) : 0; else N.idle += dt; N.near = null; N.v = 0; let stk = "off";
-    if (N.phase === "come") {      // to him. (She's there as soon as she's near.)
+    if (N.phase === "hall") {      // back up the hall: with the light on it's eleven steps
+        N.way.tick(dt); goes(8.4, -3.0, 1.62, dt); if (N.p.z > -4.35) { const w = N.way; N.way = null; w.dispose(); cut("come"); N.phase = "come"; N.ht = 0; N.p.set(2.55, 0, -0.75); N.h = -PI / 2; S.small = 0; }
+    } else if (N.phase === "come") {      // to him. (She's there as soon as she's near.)
         stk = "soft"; const [x, z] = TH.beside, d = Math.hypot(TH.him[0] - N.p.x, TH.him[1] - N.p.z); if (!walks(dt)) { if (use || N.idle > TH.alone || N.ht > 14) N.auto = true; if (N.auto) goes(x, z, TH.v, dt); } if (d < 1.35) { N.phase = "by"; N.ht = 0; }
     } else if (N.phase === "by") { if (goes(...TH.beside, 1.3, dt)) turn(at(...TH.him), dt, 7); }
     else if (N.phase === "ask") {      // his shoe
         turn(at(...TH.him), dt, 7); N.near = [TH.him[0] + 0.07, 0.30, TH.him[1] - 0.42]; if (use) { N.phase = "kneel"; kneel(); } else if (N.idle > TH.self) { N.phase = "self"; alone(); }
     } else if (N.phase === "kneel") {
         const more = N.did < N.may && !N.busy; if (more && N.tie) { N.near = [TH.him[0] + 0.07, 0.24, TH.him[1] - 0.46]; if (use || !who && N.idle > TH.on) moves(); } if (N.back && N.t > N.back && !N.busy) { N.back = 0; cut(N.next || "two"); }
-    } else if (N.phase === "door") { const w = N.way; if (w && w.length) { if (goes(...w[0], 1.55, dt)) w.shift(); } else turn(at(N.b.obj.position.x + 0.25, N.b.obj.position.z + 0.5), dt, 5); }
+    } else if (N.phase === "door") { const w = N.path; if (w && w.length) { if (goes(...w[0], 1.55, dt)) w.shift(); } else turn(at(N.b.obj.position.x + 0.25, N.b.obj.position.z + 0.5), dt, 5); }
     hisFeet(dt); if (N.v > 0.2 && (N.step += N.v * dt) > 0.62) { N.step = 0; cue("hall.step", () => { tone(330, 0.03, "triangle", 0.03, 200); noise(0.03, 0.03, 1500); }, cl(N.v / 1.6)); } if (N.bv > 0.2 && (N.bstep = (N.bstep || 0) + N.bv * dt) > 0.40) { N.bstep = 0; cue("hall.step", () => noise(0.03, 0.02, 900), 0.35); }
     thumbs.stick(stk); thumbs.pedals(false); b.update(dt, { walk: N.bv, talk: who === "bunim" }); if (!N.tie || !N.knees) { L.obj.position.set(N.p.x, 0, N.p.z); L.obj.rotation.y = N.h; } L.update(dt, { walk: N.v, talk: who === "lulu", mood: N.mood }); if (N.tie) N.tie.update(dt); S.update(dt); N.ears.update({ t: N.t, dark: 0 }); lens(dt); const n = N.near; promptAt(n ? glyph("interact") : "", n ? _b.set(...n) : null, S.set.camera, 0);
 }
@@ -84,7 +90,7 @@ function kneel() { N.mood = "calm"; N.tie = FOLK.laces(N.b, N.L); N.tie.place();
 /** He ties it himself. One wouldn't call it a bow. */
 async function alone() { N.self = true; N.b.pose("lean", 0.8); N.b.look(null); cut("two", 1.2); const n = N; await wait(2.4); if (N !== n) return; N.b.wear({ loose: false, tied: true }); cue("hall.lace", () => noise(0.05, 0.03, 1700), 2); N.b.pose("sit", 0.8); N.did = 9; N.down = true; }
 
-export const COND = { thhere: () => !N || N.phase !== "come", thon: () => !N || N.down && (N.self || N.did >= N.may && !N.busy), thown: () => !!N && N.self };
+export const COND = { thhere: () => !N || !["hall", "come"].includes(N.phase), thon: () => !N || N.down && (N.self || N.did >= N.may && !N.busy), thown: () => !!N && N.self };
 export const ACT = {
     thpuff: () => { if (N) { N.b.act && N.b.look(N.L.B.head); N.b.feel("itsme"); N.b.pose("thatsme", 0.3); } }, thsorry: () => { cut("two"); N.mood = "sad"; N.L.look(N.b.B.head); N.b.look(N.L.B.head); N.b.feel("hopes"); N.b.pose("sit", 0.6); }, thback: () => { cut("him"); N.b.feel("relieved"); N.b.pose("back", 0.7); N.mood = "calm"; },
     thpat: () => { N.b.feel("kind"); N.b.act("pat"); cue("hall.bench", null); }, thshoe: () => { cut("two"); N.b.look(null); N.b.pose("lace", 0.6); N.L.look(_b.set(TH.him[0] + 0.06, 0.1, TH.him[1] - 0.5).clone()); }, thask: () => { N.phase = "ask"; N.may = 1; N.idle = 0; N.L.look(null); },
@@ -95,7 +101,7 @@ export const ACT = {
     thstop: () => { N.mood = "surprised"; N.L.look(N.b.B.head); cut(N.self ? "two" : "her", 0); }, thcar: () => { N.L.look(CAR); N.b.look(CAR); N.b.feel("itsme"); N.mood = "happy"; cut("look"); },
     /** Up, and to the glass door; his hair; the cardigan, by one button. */
     thgo: async () => {
-        const n = N, b = N.b; if (N.tie) { N.tie.free(); N.tie = null; } N.b.wear({ loose: false, tied: true }); N.p.x = N.knees ? -0.98 : N.p.x; N.p.z = N.knees ? -0.80 : N.p.z; N.knees = false; N.L.pose("stand", 0.45); N.L.look(CAR); N.phase = "door"; N.way = [[-0.30, -0.42], [-0.42, 0.9], TH.she]; cut("two"); b.look(null); cue("hall.cushion", null); await b.rise(1.5); if (N !== n) return; N.bh = b.obj.rotation.y; after(0.8, () => cut("out")); await sends([[-0.55, -0.36], [-0.12, 0.10], TH.glass], 0.04); if (N !== n) return; b.pose("glass", 0.6); b.look(CAR); await wait(1.7); if (N !== n) return;
+        const n = N, b = N.b; if (N.tie) { N.tie.free(); N.tie = null; } N.b.wear({ loose: false, tied: true }); N.p.x = N.knees ? -0.98 : N.p.x; N.p.z = N.knees ? -0.80 : N.p.z; N.knees = false; N.L.pose("stand", 0.45); N.L.look(CAR); N.phase = "door"; N.path = [[-0.30, -0.42], [-0.42, 0.9], TH.she]; cut("two"); b.look(null); cue("hall.cushion", null); await b.rise(1.5); if (N !== n) return; N.bh = b.obj.rotation.y; after(0.8, () => cut("out")); await sends([[-0.55, -0.36], [-0.12, 0.10], TH.glass], 0.04); if (N !== n) return; b.pose("glass", 0.6); b.look(CAR); await wait(1.7); if (N !== n) return;
         cut("face"); b.feel("hopes"); b.pose("hair", 0.4); await wait(2.1); if (N !== n) return; b.pose("button", 0.4); b.look(null); await wait(1.45); if (N !== n) return; b.button("wrong"); await wait(0.45); if (N !== n) return; b.pose("glass", 0.5); b.look(CAR); cut("door");
     },
     thsay: () => { N.b.look(N.L.B.head); N.L.look(N.b.B.head); }, ththurs: () => { N.b.feel("relieved"); N.b.look(null); cut("face"); },
@@ -104,7 +110,7 @@ export const ACT = {
 };
 export const PLACES = {}, SETS = { hlbunim: { need, enter } };
 const go = (...a) => ["go", ...a], on = ["until", "thon"];
-export const BUNIM = { id: "bunim", cut: true, from: { set: "hlbunim" }, steps: [0.7, go("thpuff"), "itsaid38", ["until", "thhere"], go("thsorry"), "thatwasme", go("thback"), "ohnever", go("thpat"), "sitwobbles", go("thshoe"), "yourshoe", go("thask"), on,
+export const BUNIM = { id: "bunim", cut: true, from: { set: "hlbunim" }, steps: [2.0, go("thpuff"), "itsaid38", ["until", "thhere"], go("thsorry"), "thatwasme", go("thback"), "ohnever", go("thpat"), "sitwobbles", go("thshoe"), "yourshoe", go("thask"), on,
     go("thlook", "show"), go("thmay", 2, "him"), "hatstore", "couldsee", on, go("thcut", "him"), go("thmay", 3, "him"), "itcameup", "in1971", go("thlook", "lulu"), "whatdidyoudo", "tiedmyshoe", on,
     go("thcut", "letter"), go("thfeel", "sorry"), go("thletter", true), "aboutaletter", "hermother", go("thmay", 4, "two"), "sincechanukah", go("thletter", false), go("thlook", "lulu"), go("thfeel", "kind"), "whichone", on, go("thcut", "him"), go("thfeel", "hopes"), "awalk", go("thstop"), "redhair", go("thcut", "him"), "fromabottle", go("thcar"), "sheshere", go("thmay", 5, "look"), on, ["do", "thgo"],
     go("thsay"), "whatday", "itswednesday", "shesaidthursday", "almostthursday", go("ththurs"), "sotomorrow", ["do", "thsits"]] };
