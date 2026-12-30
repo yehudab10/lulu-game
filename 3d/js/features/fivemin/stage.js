@@ -92,7 +92,7 @@ function mirelTick(dt) {
 
 // ── every frame ──
 hook("tick", dt => {
-    if (!W.on) { if (W.fades) W.fades.step(dt); thumbs.tick(false); return; } if (ctx.paused) return; const G = ctx.G; W.t += dt;
+    if (!W.on) { if (W.fades) W.fades.step(dt); thumbs.tick(/^sm/.test(ctx.state)); /* (sm…: one thing by itself, try.js) */ return; } if (ctx.paused) return; const G = ctx.G; W.t += dt;
     if (G) { G.hearts = G.maxHearts; G.noPullOver = false; } if (W.fades) W.fades.step(dt); mirelTick(dt);
     if (W.road && ctx.state === "playing") {
         const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 25 ? m : null); R.find(W.mode === "walk" || W.mode === "wait" ? m : null, d, W.t);

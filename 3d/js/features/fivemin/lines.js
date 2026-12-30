@@ -660,6 +660,38 @@ export const SAY = {
     thoseareyours: ["mirel", "Those are yours."],
     iknowtheyare: ["lulu", "I know."],
     thatsthat: ["mirel", "All right. That's that."],
+    // 6.2 five minutes
+    goesround: ["mirel", "Look at that. The light goes around, so they go around."],
+    thenstopit: ["lulu", "Then STOP it!"],
+    holdittoo: ["mirel", "I'll stop it. Then I have to stay and hold it."],
+    howdoiget: ["lulu", "How do I get them to come after me?"],
+    sayhello6: ["mirel", "Say hello."],
+    whatpromised: ["mirel", "What did you promise me?"],
+    themagain: ["lulu", "Not me. Them."],
+    mgood6: ["mirel", "Good."],
+    illbesix: ["lulu", "And I'll be…"],
+    fiveminutes6: ["mirel", "Five minutes."],
+    okfive: ["lulu", "Five minutes."],
+    // 6.5 the turn-off
+    undersoon: ["malka", "Two, three minutes and you can't drive that, sweetheart."],
+    towerstood: ["malka", "The tower's fine. It stood the last time."],
+    tillwind: ["malka", "But then nobody gets out there till the wind turns."],
+    gooddriver6: ["bubbe", "You're a good driver, Lululeh."],
+    // 6.6 the way across, when she drives
+    justyou: ["mirel", "Just you."],
+    justme: ["lulu", "Just me."],
+    askednotto: ["mirel", "I asked you not to."],
+    iknowasked: ["lulu", "I know."],
+    thestove: ["mirel", "Wait. The stove."],
+    somebodywent: ["bubbe", "Thank God! Somebody WENT!"],
+    everybodydry: ["mirel", "Good evening. Is everybody dry?"],
+    // 6.6 the way across, when she stops
+    mendelsit: ["bubbe", "Mendel. Sit down."],
+    zaidyno: ["zaidy", "No."],
+    itsmendel6: ["zaidy", "Mirel. It's Mendel. I said five minutes."],
+    lettingwetin: ["mirel", "…So come in, you're letting the wet in."],
+    yousaidfive: ["mirel", "You said five minutes."],
+    iknowisaid: ["lulu", "I know."],
 };
 /** What she can answer (choice.js). */
 export const ANSWER = { with: "Come with me.", back: "Back in five minutes.", noodle: "Noodle.", potato: "Potato.", forgot: "I forgot.", onway: "I was on my way.", sorry: "I'm sorry.", coat: "Put the coat round her." };
