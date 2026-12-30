@@ -98,7 +98,7 @@ export function skates() { const m = skater(), out = new THREE.Group(); out.name
 // Very fast, and he doesn't run. One hand on his back already.
 const L0 = { turn: [0.03, 0, 0], spine: [0.04, 0, 0], chest: [0.03, 0, 0], neck: [0.05, 0, 0], head: [-0.12, 0, 0], fL: [0.045, 0, 0.030, 0.26, 0], fR: [-0.045, 0, -0.020, -0.26, 0] }, L_BACK = { h: [-0.035, 0.965, -0.205], e: [-1, 0.1, -0.6], f: [0.85, 0.15, 0.05], p: [0.05, 0.15, -1], g: 0.45 }, L_SWING = { h: [0.265, 0.870, 0.050], e: [0.5, 0, -1], g: 0.45, free: true };
 const LEIBISH = {
-    name: "Leibish62", still: "stand", seat: "stand", mood: "beam", glad: "beam", eager: 1.1, style: { a: "#6f8a5e", b: "#c3d2e6", c: "#6684ad" }, step: { stride: 0.84, lift: 0.040, bob: -0.030, up: 0.030, sway: 0.012, roll: 0.045, wide: 0.036, out: 0.22, long: 0.10, norun: true },
+    name: "Leibish62", still: "stand", seat: "stand", mood: "beam", glad: "beam", eager: 1.1, style: { a: "#6f8a5e", b: "#f4dfae", c: "#c65f42" }, step: { stride: 0.84, lift: 0.040, bob: -0.030, up: 0.030, sway: 0.012, roll: 0.045, wide: 0.036, out: 0.22, long: 0.10, norun: true },
     moods: { beam: { laugh: 0.55, smile: 0.6, glad: 1, browL: 0.7, browR: 0.7, head: [-0.05, 0, 0.08] } },
     poses: {
         stand: { ...L0, L: L_SWING, R: L_BACK }, walk: { ...L0, spine: [0.08, 0, 0], L: L_SWING, R: L_BACK },

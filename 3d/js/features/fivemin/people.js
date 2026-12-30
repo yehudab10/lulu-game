@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { registerModels, ensureModels, models } from "../../models.js";
 import { ctx } from "../../core/ctx.js";
 import { dances } from "./wedding.js";
+import { hands, acts4 } from "./laces.js";
 import { Folk, MOODS } from "./acting.js";
 import { Story, preload } from "./lulu.js";
 import { Haired } from "./hair.js";
@@ -17,7 +18,7 @@ export { girls, mirel62, ettie62, skater, hurry, hatter, passer, PASSERS, skates
 export { malka } from "./malka.js"; export { coatSeat, coatHeld, coatArm, chocCoin } from "./coats.js";          // (chapter 3)
 export { bride, aunt, knee, cousin, guest, GUESTS } from "./wedding.js";           // (chapter 3: the ring)
 export { getz, spot, accordion, cook, aprons, APRONS, gent } from "./men.js";          // (chapter 3: what drives, and the kitchen)
-export { bunim, cushion } from "./bunim.js";          // (chapters 4 to 6)
+export { laces } from "./laces.js"; export { bunim, cushion } from "./bunim.js";          // (chapters 4 to 6)
 export { benchBubby, handbag, hydrant } from "./benchbubby.js";          // (Ocean Parkway)
 registerModels({ fiveMirel: "fivemin/mirel", fiveBubbe: "fivemin/bubbe", fiveLulu: "fivemin/lulu", fiveIma: "fivemin/ima", fiveDina: "fivemin/dina", fiveFraidy: "fivemin/fraidy", fiveLeibish: "fivemin/leibish", fiveBathrobe: "fivemin/bathrobe", fiveNeighbors: "fivemin/neighbors", fiveMirel62: "fivemin/mirel62", fiveEttie62: "fivemin/ettie62", fiveFraidy62: "fivemin/fraidy62", fiveLeibish62: "fivemin/leibish62", fiveHatter: "fivemin/hatter", fivePassers: "fivemin/passers", fiveBenchBubby: "fivemin/benchbubby", fiveHydrant: "fivemin/hydrant", fiveCoatseat: "fivemin/coatseat", fiveCoatflat: "fivemin/coatflat", fiveCoatheld: "fivemin/coatheld", fiveMalka: "fivemin/malka", fiveBride: "fivemin/bride", fiveAunt: "fivemin/aunt", fiveKnee: "fivemin/knee", fiveGuests: "fivemin/guests", fiveMen: "fivemin/men", fiveGetz: "fivemin/getz", fiveBunim: "fivemin/bunim" });
 const KEY = { mirel: "fiveMirel", bubbe: "fiveBubbe", lulu: "fiveLulu", ima: "fiveIma", dina: "fiveDina", fraidy: "fiveFraidy", leibish: "fiveLeibish", bathrobe: "fiveBathrobe", neighbor: "fiveNeighbors",
@@ -238,7 +239,7 @@ const LULU = {
     holdout: { ...L0, ...SIDES, hips: [0.020, -0.012, 0], turn: [0, 0.14, 0.02], spine: [0.03, 0.18, -0.03], chest: [0.03, 0.22, -0.03], neck: [0.02, 0.20, 0], head: [-0.07, 0.42, 0.04], fL: [0.110, 0, -0.030, 0.55, 0], fR: [-0.085, 0, 0.070, 0.05, 0], L: { h: [0.530, 1.130, -0.190], e: [0.4, -1, 0.1], f: [0.85, 0.05, -0.50], p: [0.10, 0.96, 0.10], g: 0.10, th: 0.1 }, live(S, t) { const a = sin(t * 5.2); S.L.h[1] += 0.012 * a; S.L.g += 0.12 * Math.max(0, a); } },
     // somebody else's handbag, by its handles, a little away from her (.carry(mirel.giveBag())); holdbag: the same under another name
     bag: { ...L0, hips: [0, 0, -0.012], spine: [-0.02, 0, 0], chest: [0.02, 0, 0], neck: [0.05, 0, 0], head: [0.10, 0, 0.07], fL: [0.062, 0, 0.010, -0.10, 0], fR: [-0.062, 0, 0, 0.12, 0], L: { h: [0.052, 1.045, 0.300], e: [1, -0.3, -0.5], f: [-0.72, -0.05, 0.62], p: [-0.30, -0.92, -0.2], g: 0.82, th: 0.7 }, R: { h: [-0.052, 1.045, 0.300], e: [-1, -0.3, -0.5], f: [0.72, -0.05, 0.62], p: [0.30, -0.92, -0.2], g: 0.82, th: 0.7 }, live(S, t) { const q = t % 5, a = q > 3.2 && q < 4.3 ? sin((q - 3.2) / 1.1 * PI) : 0; S.head[0] -= 0.13 * a; S.head[1] += 0.45 * a; S.L.h[1] += 0.010 * a; S.R.h[1] += 0.010 * a; } },
-}); LULU.poses.holdbag = LULU.poses.bag; }
+}); LULU.poses.holdbag = LULU.poses.bag; Object.assign(LULU.poses, hands(L0, SIDES)); Object.assign(LULU.acts, acts4); }          // (chapter 4: laces.js)
 /** She comes as the player has her (the regular save: clothes, jewelry, hairdo, hair colour). lulu({ outfit, hair, color }): as you say.
  *  .dress({ top: id … }) · .hairdo("bouncy") · update(dt, { wind: 6 }) or .wind = 6: metres a second from in front, or [x, y, z] · .drive(car): into the driver's seat, .steer = -1 … 1 · .hand = { x, y, z, w, left }: a hand to a point of the world (.hand2: the other one)
  *  .confetti(): eleven pale bits in her hair, in whichever she wears; confetti(false): out · .carry(thing): an Object3D whose origin is the middle between her two hands, carry(null): put down (it stays where it was) */

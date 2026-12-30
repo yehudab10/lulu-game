@@ -12,12 +12,12 @@ def flat3(b, r, col, w, part, kind=PLAIN, ao=.7):
     for g in (1, -1): V, T = fix(*grid([[np.array([g * x, y, z]) for x, y, z in q] for q in r], False), (0, 1.05, -.05)); b.add(V, T, col, w, part, ao, kind=kind)
 def lace(b, part, q, g, loose, col):
     """over the tongue, and then: a neat bow, or two ends lying on the floor"""
-    o = np.array(J["foot"]) * [g, 0, 1]; w = {"foot" + q: 1.}; t = lambda P, r: b.add(*tube([o + p for p in (np.array(P) if r else bend(np.array(P), 9))], r or [.0030] * 8 + [.0038], 4, up=(0, 1, 0)), col, w, part, .4)
+    o = np.array(J["foot"]) * [g, 0, 1]; w = {"foot" + q: 1.}; t = lambda P, r: b.add(*tube([o + p for p in (np.array(P) if r else bend(np.array(P), 9))], r or [.0032] * 8 + [.0038], 4, up=(0, 1, 0)), col, w, part, .4)
     for z, y in ((.090, .051), (.076, .056), (.062, .062)): t([(-.020, y - .006, z), (0, y + .003, z + .002), (.020, y - .006, z)], [.0030, .0038, .0030])
     if loose:
         t([(.010, .066, .060), (.034, .056, .058), (.052, .020, .058), (.066, .005, .074), (.060, .004, .108), (.078, .004, .134)], 0); t([(-.010, .066, .060), (-.034, .054, .052), (-.052, .018, .044), (-.070, .005, .044), (-.096, .004, .036), (-.112, .004, .058)], 0)
     else:
-        for s in (1, -1): t([(0, .069, .064), (s * .022, .080, .062), (s * .040, .068, .070), (s * .030, .060, .080), (0, .068, .068)], [.0032, .0036, .0040, .0036, .0030]); t([(0, .068, .068), (s * .016, .062, .088), (s * .024, .046, .106)], [.0030, .0030, .0036])
+        for s in (1, -1): t([(0, .070, .064), (s * .014, .080, .060), (s * .032, .079, .062), (s * .040, .068, .072), (s * .028, .059, .080), (s * .012, .063, .075), (0, .069, .068)], 0); t([(0, .068, .068), (s * .015, .063, .086), (s * .021, .053, .101), (s * .030, .040, .108)], 0)
         b.add(*ball(o + [0, .070, .067], (.0075, .0065, .0070), 6, 4), col, w, part, .4)
 def hat(b, col, part):
     """he made it himself. Its origin: the middle of the brim (HC + [0, .056, -.004])"""
@@ -41,8 +41,10 @@ def build():
         zz = .118 if i < 3 else .060; P = [F.H.out(HC, nrm(np.array([[x, y, zz]])))[0] + nrm([x, y, zz]) * .010 for x, y in ((x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2 + .004), (x1, y1), ((x1 + x2) / 2, (y1 + y2) / 2 + .006), (x2, y2))]; V, T = tube(bend(P, 7), [(.003, r * .6), (.008, r * .95), (.011, r), (.011, r), (.009, r * .9), (.005, r * .7), (.002, r * .2)], 6, up=(0, .6, 1)); b.add(V, T, SILVER * (1.10 + .05 * (i % 2)), hd, "all", .7, kind=HAIR, s=lambda v, i=i: np.tile(np.cos(np.arange(6) * math.pi / 3) * .05 + i * .13, 12)[:len(v)])
     ax = rot([1, 0, 0], -.50); a = np.arange(16) * math.pi / 8; V, T = fix(*grid([[HC + ax @ np.array([math.sin(t) * .172 * math.sin(e), .012 + .182 * math.cos(e), math.cos(t) * .170 * math.sin(e)]) + [0, .010, 0] for t in a] for e in (.62, .58, .40, .20, .02)], True, False, True), HC); b.add(V, T, "#1a1b24", hd, "kippah", .7)
     # ── by night
-    shape(b, J, SH, G, STRIPES, "pajamas", n=16, hem=False); s = surfof(SH, (5, .3)); trousers(b, J, [(-.06, .084, 0), (.10, .090, 0), (.30, .086, 0), (.50, .078, .002), (.75, .070, 0), (.90, .066, -.002), (.955, .067, -.004)], G, STRIPES, "pajamas", n=10)
-    flat3(b, (((.003, 1.140, .078), (.010, 1.108, .108), (.030, 1.066, .140)), ((.034, 1.172, .066), (.046, 1.140, .088), (.058, 1.082, .130)), ((.064, 1.176, .004), (.080, 1.150, .012), (.092, 1.118, .030))), "#eef2f8", {"chest": .8, "neck": .2}, "pajamas")
+    PJ, PIPE = C("#f2cf7c"), "#fffaf0"; shape(b, J, SH, PJ, PLAIN, "pajamas", n=16, hem=False); s = surfof(SH, (5, .3)); trousers(b, J, [(-.06, .084, 0), (.10, .090, 0), (.30, .086, 0), (.50, .078, .002), (.75, .070, 0), (.90, .066, -.002), (.955, .067, -.004)], PJ, PLAIN, "pajamas", n=10)          # (plain, warm, with a white piping. No stripes, ever: kit.py › PRINT)
+    flat3(b, (((.003, 1.140, .078), (.010, 1.108, .108), (.030, 1.066, .140)), ((.034, 1.172, .066), (.046, 1.140, .088), (.058, 1.082, .130)), ((.064, 1.176, .004), (.080, 1.150, .012), (.092, 1.118, .030))), PJ * 1.06, {"chest": .8, "neck": .2}, "pajamas")
+    for g in (1, -1): V, T = tube([np.array(p) * [g, 1, 1] + [0, 0, .001] for p in ((.003, 1.140, .078), (.010, 1.108, .109), (.030, 1.064, .142), (.058, 1.080, .132), (.092, 1.116, .032))], .0036, 4, up=(0, 0, 1)); b.add(V, T, PIPE, {"chest": .8, "neck": .2}, "pajamas", .4)
+    V, T = tube([s(y, -.075, .002) for y in (1.09, 1.03, .94, .82, .71)], .0036, 4, up=(0, 0, 1)); b.add(V, T, PIPE, tw, "pajamas", .4)
     for y in (.99, .91): V, T = ball(s(y, 0, .003), (.0085, .0085, .004), 7, 3); b.add(V, T, "#ffffff", tw, "pajamas", .3)
     zero = lambda v: np.zeros(len(v)); sleeves(b, J, BLUE, [.030, .054, .053, .049, .049, .047, .049], "knit", to=.95, start=-.030, n=11, cuff=(.040, .007, BLUE * .85), kind=WOOL, lining=BLUE * .55); BTN = "#26364e"
     def knit(part, skew, shut):

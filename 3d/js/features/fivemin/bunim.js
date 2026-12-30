@@ -11,12 +11,12 @@ import { Folk } from "./acting.js";
 import { models } from "../../models.js";
 const sin = Math.sin, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = clamp(k), k * k * (3 - 2 * k)), at = { L: 1, R: -1 }, both = f => ({ L: f("L", 1), R: f("R", -1) });
 const OFF = 0.280, B0 = { spine: [0.07, 0, 0], chest: [0.13, 0, 0], neck: [0.03, 0, 0], head: [-0.19, 0, 0], fL: [0.058, 0, 0.022, 0.24, 0], fR: [-0.058, 0, -0.004, -0.24, 0] };
-const SIDES = both((s, g) => ({ h: [g * 0.232, 0.758, 0.060], e: [g * 0.6, 0, -1], g: 0.35, free: true })), S0 = { sit: true, hips: [0, -0.085, -0.020], spine: [0.05, 0, 0], chest: [0.12, 0, 0], neck: [0.03, 0, 0], head: [-0.16, 0, 0], fL: [0.062, 0.052, 0.262, 0.10, 0.42], fR: [-0.062, 0.052, 0.250, -0.12, 0.42] };
+const SIDES = both((s, g) => ({ h: [g * 0.232, 0.758, 0.060], e: [g * 0.6, 0, -1], g: 0.35, free: true })), S0 = { sit: true, hips: [0, -0.066, -0.020], spine: [0.05, 0, 0], chest: [0.12, 0, 0], neck: [0.03, 0, 0], head: [-0.16, 0, 0], fL: [0.062, 0.082, 0.262, 0.10, 0.52], fR: [-0.062, 0.082, 0.248, -0.12, 0.52] };
 // (the ticket lives in his right hand; the left one lies on the other knee)
 const KNEES = { L: { h: [0.092, 0.698, 0.232], e: [1, -0.2, -0.6], f: [-0.30, -0.20, 0.90], p: [-0.06, -0.97, -0.20], g: 0.28 }, R: { h: [-0.082, 0.728, 0.226], e: [-1, -0.3, -0.5], f: [0.35, -0.05, 0.90], p: [0.75, -0.62, 0.05], g: 0.62, ix: 0.52, th: 0.95 } };
 const breathe = (S, t, a, w = 6.4) => { const b = sin(t * w); S.chest[0] -= 0.050 * b * a; S.head[0] += 0.036 * b * a; for (const s of "LR") S[s].h[1] += 0.005 * b * a; };
 const BUNIM = {
-    name: "Bunim", still: "stand", seat: "sit", mood: "kind", eager: 0.95, step: { stride: 0.36, lift: 0.026, bob: 0.007, sway: 0.014, roll: 0.030, wide: 0.052, out: 0.20, long: 0.45 }, style: { b: "#eaf0f8", c: "#7f9cc4" },
+    name: "Bunim", still: "stand", seat: "sit", mood: "kind", eager: 0.95, step: { stride: 0.36, lift: 0.026, bob: 0.007, sway: 0.014, roll: 0.030, wide: 0.052, out: 0.20, long: 0.45 }, 
     moods: {
         kind: { smile: 0.42, squint: 0.22, sad: 0.22, browL: 0.20, browR: 0.20, head: [0, 0, 0.05] }, polite: { smile: 0.35, press: 0.25, sad: 0.15, browL: 0.35, browR: 0.35, head: [0.03, 0, 0.02] },
         // (sad, gently: about somebody else)
@@ -24,8 +24,8 @@ const BUNIM = {
         breath: { open: 0.38, sad: 0.35, wide: 0.20, browL: 0.35, browR: 0.35, head: [-0.02, 0, 0] }, itsme: { wide: 0.85, open: 0.45, smile: 0.55, browL: 0.95, browR: 0.95, head: [-0.08, 0, 0] },
         // (never mind: the shoulders come down, he's nearly glad)
         relieved: { smile: 0.55, heavy: 0.36, sad: 0.42, browL: 0.10, browR: 0.10, head: [0.03, 0, 0.07] },
-        // he knows what he did, and doesn't look at anybody
-        ashamed: { stray: 1, sad: 1, heavy: 0.46, press: 0.42, frown: 0.42, head: [0.17, 0.05, 0.05] },
+        // he knows what he did, and looks at the floor in front of him (LOW)
+        ashamed: { sad: 0.92, heavy: 0.16, press: 0.40, frown: 0.26, head: [0.16, 0.05, 0.05] },
         // it could still come. One mustn't look at it too hard
         hopes: { sad: 0.72, wide: 0.34, browL: 0.72, browR: 0.58, smile: 0.30, open: 0.05, head: [-0.05, 0, 0.07] },
     },
@@ -35,9 +35,9 @@ const BUNIM = {
         puff: { ...S0, spine: [0.10, 0, 0], chest: [0.16, 0, 0], head: [-0.24, 0, 0], ...KNEES, L: { h: [0.030, 0.985, 0.145], e: [1, -0.8, 0], f: [-0.93, 0.25, 0.02], p: [-0.05, 0, -1], g: 0.06, th: 0.15 }, live(S, t) { breathe(S, t, 0.45 + 0.55 * Math.exp(-t * 0.12), 7.2); } },
         // up before he knows it, the ticket in the air
         thatsme: { hips: [0, -0.050, 0.120], turn: [0.10, 0, 0], spine: [0.05, 0, 0], chest: [-0.01, 0.06, 0], neck: [-0.02, 0, 0], head: [-0.20, -0.04, 0], fL: [0.070, 0, 0.215, 0.14, 0], fR: [-0.070, 0, 0.170, -0.16, 0], L: { h: [0.240, 0.790, 0.080], e: [0.8, 0.2, -1], f: [0.30, -0.35, 0.88], p: [-0.10, -0.90, -0.30], g: 0.12 }, R: { h: [-0.292, 1.350, 0.225], e: [-0.9, -0.8, 0.1], f: [-0.10, 0.97, 0.20], p: [0.30, -0.18, 0.93], g: 0.70, ix: 0.10, th: 0.85 }, live(S, t) { S.R.h[0] += 0.018 * sin(t * 12) * Math.exp(-t * 0.7); } },
-        back: { ...S0, hips: [0, -0.085, -0.045], spine: [-0.02, 0, 0], chest: [0.07, 0, 0], head: [-0.06, 0, 0.02], ...KNEES, live(S, t) { const k = Math.exp(-t * 0.8); S.chest[0] += 0.07 * k * sin(Math.min(t, 1.2) * 2.6); } },
+        back: { ...S0, hips: [0, -0.066, -0.045], spine: [-0.02, 0, 0], chest: [0.07, 0, 0], head: [-0.06, 0, 0.02], ...KNEES, live(S, t) { const k = Math.exp(-t * 0.8); S.chest[0] += 0.07 * k * sin(Math.min(t, 1.2) * 2.6); } },
         pat: { ...S0, spine: [0.05, 0.10, -0.07], chest: [0.10, 0.12, -0.07], head: [-0.10, 0.22, 0.04], ...KNEES, L: { h: [0.330, 0.625, 0.110], e: [0.8, 0.4, -1], f: [0.45, -0.12, 0.86], p: [0, -1, -0.12], g: 0.10 }, live(S, t) { const q = t < 1.3 ? Math.max(0, sin(t * 9.6)) : 0; S.L.h[1] += 0.045 * q; } },
-        lace: { ...S0, spine: [-0.03, 0, 0], chest: [0.08, 0, 0], head: [-0.17, 0, 0], fR: [-0.072, 0.012, 0.405, -0.08, -0.12], ...KNEES, L: { h: [0.110, 0.640, 0.180], e: [1, -0.1, -0.7], f: [0.10, -0.30, 0.94], p: [-0.10, -0.94, -0.30], g: 0.22 } },
+        lace: { ...S0, hips: [0, -0.066, 0.010], spine: [-0.09, 0, 0], chest: [0.05, 0, 0], head: [-0.10, 0, 0], fR: [-0.072, 0.050, 0.440, -0.08, -0.16], ...KNEES, R: { ...KNEES.R, h: [-0.100, 0.730, 0.170] }, L: { h: [0.120, 0.660, 0.140], e: [1, -0.1, -0.7], f: [0.10, -0.30, 0.94], p: [-0.10, -0.94, -0.30], g: 0.22 } },
         // soft like cloth; he knows it by heart, so he looks over it
         letter: { ...S0, chest: [0.09, 0, 0], head: [-0.12, 0, 0.03], L: { h: [0.092, 0.850, 0.262], e: [1, -0.9, -0.3], f: [-0.45, 0.45, 0.72], p: [-0.60, 0.42, -0.62], g: 0.50, ix: 0.40, th: 0.80 }, R: { h: [-0.092, 0.850, 0.262], e: [-1, -0.9, -0.3], f: [0.45, 0.45, 0.72], p: [0.60, 0.42, -0.62], g: 0.50, ix: 0.40, th: 0.80 }, live(S, t) { S.L.h[1] += 0.004 * sin(t * 2.3); S.R.h[1] += 0.004 * sin(t * 2.3 + 0.7); } },
         lean: { ...S0, hips: [0, -0.075, 0.060], fL: [0.062, 0, 0.270, 0.10, 0], fR: [-0.062, 0, 0.262, -0.12, 0], spine: [0.24, 0, 0], chest: [0.20, 0, 0], head: [-0.36, 0, 0], ...both((s, g) => ({ h: [g * 0.120, 0.690, 0.235], e: [g, 0.4, -0.7], f: [-0.10 * g, -0.45, 0.88], p: [0, -0.9, -0.45], g: 0.22 })) },
@@ -72,9 +72,9 @@ function letter() {
 }
 const BOTH = new Set(["button", "letter", "hatknee", "hathands", "shoes", "window"]);
 class Old extends Folk {
-    /** how high the seat is, in metres: a bench with his cushion on it 0.54 (his heels don't quite reach the floor), a chair 0.46, a kerb no */
+    /** how high the seat is, in metres: a bench with his cushion on it 0.54 (his feet don't quite reach the floor), a chair 0.46, a kerb no */
     seat(h = 0.54) { this.sh = h - 0.54; return this; }
-    bend(S) { const d = this.sh; if (!d || !this.sitting) return; S.hips[1] += d; for (const s of "LR") { S[s].h[1] += d; const f = S["f" + s], k = clamp(1 + d / 0.08); if (f[1] > 0.02) { f[1] *= k; f[4] *= k; f[2] += 0.05 * (1 - k); } } }
+    bend(S) { const low = this.face_.name === "ashamed" ? -0.26 : 0; this.lift = (this.lift || 0) + (low - (this.lift || 0)) * 0.12; const d = this.sh; if (!d || !this.sitting) return; S.hips[1] += d; for (const s of "LR") { S[s].h[1] += d; const f = S["f" + s], k = clamp(1 + d / 0.08); if (f[1] > 0.02) { f[1] *= k; f[4] *= k; f[2] += 0.04 * (1 - k); } } }
     dress(what) { const n = what !== "suit"; this.suited = !n; this.wear({ pajamas: n, knit: n, open: n, right: false, shut: false, brown: n, loose: n, tied: false, suit: !n, hat: false, kippah: true }); if (!n) { this.ticket(false); this.letter(false); } else if (this.cap) this.hat(null); return this; }
     /** the cardigan: "open" · "right" · "wrong" (one button) */
     button(how = "wrong") { return this.wear({ open: how === "open", right: how === "right", shut: how === "wrong" }); }
