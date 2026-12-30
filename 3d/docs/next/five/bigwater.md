@@ -444,6 +444,54 @@
 
 *Not taken, from `story.md`: "You coming?" "No. I'm here." It's a good sentence, and one hears that somebody wrote it.*
 
+### How they say it (6.2, 6.5, 6.6)
+
+For whoever records the voices. The scenes wait for the end of a line; none of them hangs on an exact length. Up to about 3 s each, `itsmendel6` may take 5.
+
+**6.2**, outside at night, light rain, the sea on both sides. Mirel stands 3 to 4 m in front of the open car, Lulu sits in it. There's no time.
+
+| Line | How |
+|---|---|
+| `goesround` | Mirel looks at it as at a mistake somebody else made |
+| `thenstopit` | loud |
+| `holdittoo` | plain. She's just worked out what it costs, and says it like a price |
+| `howdoiget` | really asking |
+| `sayhello6` | as if that were obvious |
+| `whatpromised` | slower, looking straight at her |
+| `themagain` | at once, no smile |
+| `mgood6` | short |
+| `illbesix` | she breaks off by herself: she hears what she's about to say |
+| `fiveminutes6`, `okfive` | the promise the whole chapter hangs on. Quiet, equal, no weight laid on it |
+
+**6.5**, outside, a minibus idling beside us.
+
+| Line | How |
+|---|---|
+| `undersoon`, `towerstood`, `tillwind` | Malka, bent down at the car door, 1 m away: kind, tired, not trying to persuade anybody. `tillwind` is the hard one, and she says it gently |
+| `gooddriver6` | Bubbe out of a bus window, 4 m away, warm, and she means it. It must not sound like a hint |
+
+**6.6 A**
+
+| Line | How |
+|---|---|
+| `justyou`, `justme` | Mirel at the car door by the tower, 1 m, rain. Nobody raises a voice |
+| `askednotto` | not angry; it's the one thing she asked for |
+| `iknowasked` | small, no excuse |
+| `thestove` | she turns round while saying it; practical again |
+| `somebodywent` | Bubbe, both arms out of a bus window, 6 m, as loud as she can, overjoyed |
+| `everybodydry` | Mirel from the front seat, perfectly polite. The politeness is the whole line |
+
+**6.6 B**
+
+| Line | How |
+|---|---|
+| `mendelsit` | in the bus, engine off, rain on the roof. Not loud: she's said it for sixty years, and it has always worked |
+| `zaidyno` | quiet, no anger, at once. The first time it doesn't work |
+| `itsmendel6` | at a closed door, in the rain, close to the wood. A pause after each sentence. He doesn't make it pretty |
+| `lettingwetin` | she looks at all of them first. Dry, a little cross, nothing moved in the voice |
+| `yousaidfive` | beside the windshield, about 1.5 m from the ear, outside: the car is open, so don't dull it. A statement, not a reproach |
+| `iknowisaid` | small and straight |
+
 ## 4. What's different for whom
 
 | Fact | What changes |
