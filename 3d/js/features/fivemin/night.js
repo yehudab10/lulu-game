@@ -15,7 +15,7 @@ import { SAY } from "./lines.js";
 import { fade } from "./stage.js";
 import * as F from "./neighbors.js";
 import * as P from "./props.js";
-import { faces } from "./guard.js";
+import { faces, distance } from "./guard.js";
 import { H, stairY, makeHome, NEED } from "./homeset.js";
 
 /** Seconds: how far apart the light comes, when it comes first, how long one pass takes, how long after the missing one the phone rings, how long it rings before she takes it asleep. */
@@ -49,7 +49,7 @@ export function enter(at = "bed") {
     for (const [id, x, z, turn] of STAND) { const f = typeof id === "string" ? F[id](S.set) : F.neighbour(S.set, id); f.id = id; f.home = Math.PI / 2 + 0.12 + turn; f.obj.position.set(x, -H.step, z); f.obj.rotation.y = f.home; S.out.add(f.obj); N.folk.push(f); f.t0 = Math.abs(x) * 0.37; f.update(0.03, {}); }
     S.carAt(N.carX, 1); S.out.visible = false; S.next = 9;
     if (at === "bed") { N.phase = "bed"; lieDown(); } else if (at === "window") { put(H.win[0] - 0.12, -0.62, 1, 0); N.win = 1; N.lookAt = "sea"; } else if (at === "street") { put(0, 1.6, 0, 0); outside(); S.open = 0.2; } else { put(N.carX + 9, 11, 0, -Math.PI / 2); outside(); N.yaw = N.cy = -Math.PI / 2; }
-    if (at !== "bed") S.drape(0, 0); setState("smHome");
+    if (at !== "bed") S.drape(0, 0); faces(N.S.set.camera); setState("smHome");
 }
 const put = (x, z, lv, h) => { N.lv = lv; N.p.set(x, 0, z); N.y = floorY(x, z); N.h = h; N.yaw = N.cy = h; };
 function outside() { N.out = true; N.lv = 0; N.S.snd.at("street"); }
@@ -121,7 +121,10 @@ function ear(dt) {
     const f = _b.set(-0.42, 1.46, 0.5).applyQuaternion(_q2).add(o.position); S.glow.position.copy(f); S.glow.intensity = lerp(S.glow.intensity, N.win ? 0.12 : N.out ? 1.5 : 1.8, 0.1); S.U.uMe.value.set(f.x, f.y, f.z, N.out ? 0.16 : 0);
 }
 const _e = new THREE.Euler(), _c = new THREE.Color();
-function lens(fov, dt, rate, hard = false) { const c = N.S.set.camera, k = N.snap || hard ? 1 : 1 - Math.exp(-dt * rate); N.c = N.c || N.cam.clone(); N.l = N.l || N.look.clone(); N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix(); }
+function lens(fov, dt, rate, hard = false) { const c = N.S.set.camera, k = N.snap || hard ? 1 : 1 - Math.exp(-dt * rate); N.c = N.c || N.cam.clone(); N.l = N.l || N.look.clone(); N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c);
+    // (from her room she turns into the hall: the lens sees her through the doorway, never through the wall beside it)
+    { const z0 = RZ0, u = (N.p.z - z0) / (N.p.z - N.c.z); if (N.lv && !N.win && N.p.z < z0 && N.c.z > z0 && u > 0.05) { const [dx, dw] = H.door, x = lerp(N.p.x, N.c.x, u), w = Math.max(dx - dw + 0.14, Math.min(dx + dw - 0.14, x)); c.position.x += (w - x) / u; } }
+    c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix(); }
 
 // ── on her feet ──
 function tick(dt, Pr) {
@@ -176,6 +179,8 @@ function places(dt, use, stairs) {
 }
 /** The lens goes behind her, low; it knows the corners before she does. */
 function view(dt, t9, stairs) {
+    // (behind her, she's whom it's about and never fades; only at the window the lens goes past her, and she's out of its way until it's behind her again)
+    { const c = N.S.set.camera; if (N.win) { if (N.hers) { N.hers = false; faces(c); } } else if (!N.hers && N.c && !N.L.gone && distance(N.L, c.position) > 1) { N.hers = true; faces(c, N.L); } }
     const S = N.S, p = N.p, U = N.y; let want = 0, back = t9 ? 2.5 : 2.2, h = t9 ? 1.72 : 1.62, ahead = 2.6, lookY = t9 ? 1.02 : 1.12, fov = t9 ? 74 : 60;
     if (N.out) { want = N.went || p.z > H.walk[0] - 0.4 ? N.side * Math.PI / 2 : 0; back = t9 ? 3.5 : 3.2; h = 1.75; ahead = 7; lookY = t9 ? 1.25 : 1.3; fov = t9 ? 70 : 56; } else if (N.win || N.lv && !N.seen) want = 0; else if (N.lv && p.z > HZ1 - 0.1 && p.x > 1) want = Math.PI; else if (N.lv && p.x > 0.28) want = -Math.PI / 2; else { want = 0; if (stairs) { h = 2.0; lookY = 0.55; ahead = 2.9; back = t9 ? 2.3 : 2.1; } }
     N.cy += wrap(want - N.cy) * (1 - Math.exp(-dt * (N.out ? 2.2 : 3.1))); N.peek = lerp(N.peek || 0, stairs && p.z > SZ0 + 2.2 && p.z < SZ1 - 0.1 || !N.lv && !N.out && p.z < -0.9 ? 1 : 0, 1 - Math.exp(-dt * 1.9)); const s = Math.sin(N.cy + N.peek * (t9 ? 0.78 : 0.55)), c = Math.cos(N.cy + N.peek * (t9 ? 0.78 : 0.55)), low = !N.lv && !N.out || stairs && p.z > SZ0 + 1.7; N.lk = lerp(N.lk || 0, low ? 1 : 0, 1 - Math.exp(-dt * 1.8));

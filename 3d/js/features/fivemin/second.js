@@ -10,6 +10,7 @@ import * as talk from "./talk.js";
 import { fade } from "./stage.js";
 import { cue, moveSign, promptAt } from "./night.js";
 import * as F from "./neighbors.js";
+import { faces } from "./guard.js";
 import * as P from "./props.js";
 import * as D from "./dish.js";
 import { fetchHome } from "./ears.js";
@@ -65,7 +66,7 @@ export function enter() {
     } B.wear({ dish: false }).pose("arms", 0);
     N = { S, L, M, B, K, sash: sash(S), blind: blind(S), down: fallen(S), st: [steam(S, 1), steam(S, 0.7), steam(S, 0.85)], phase: "drive", t: 0, ht: 0, z: -6, x: SEC.start, v: SEC.roll, vx: 0, h: 0, near: null, idle: 0, gasT: 0, cam: new V3(), look: new V3(), fov: 55, snap: true, shot: "", bx: S.window.x - 0.04, lean: 0, wk: 0, bk: 0, gap: 0, pull: 0, hush: null, log0: talk.log.length };
     N.sash(0); N.blind.set(0, 0); N.st[0].position.set(-2.95, 0.1, 56.12); N.st[1].position.set(-2.88, 0.06, 56.46); N.st[2].position.set(-3.03, 0.14, 56.02);
-    A.setMusic(null); setState("smSecond"); cue("dish.street", () => { });
+    A.setMusic(null); faces(N.S.set.camera); setState("smSecond"); cue("dish.street", () => { });
 }
 registerState("smSecond", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

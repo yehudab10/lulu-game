@@ -18,6 +18,7 @@ import { facts } from "./state.js";
 import { DO } from "./lines.js";
 import { fade, fetchSounds } from "./stage.js";
 import { moveSign } from "./night.js";
+import { faces } from "./guard.js";
 import { makeStorm, DIM, BAY, wallR } from "./storm.js";
 
 const TAU = Math.PI * 2, G = DIM.gallery, UP = new THREE.Vector3(0, 1, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
@@ -72,6 +73,7 @@ function yard(dt, Pr) {
 
 // ────────────────────────────── 1 · up the outside ──────────────────────────────
 function ropeIn() {
+    faces(T.S.set.camera, T.lulu);
     { const Q = T.lulu.def.poses; Q.kick = Q.kick || { ...Q.sit, fL: [0.09, 0.30, 0.60, 0.05, -0.3], fR: [-0.09, 0.20, 0.62, -0.05, -0.3] }; }      // (feet out, for the wall)
     T.S.sound.at("rope"); if (!T.ears) T.ears = X.rope(T.S.sound.M); const S = T.S, g = T.rig = new THREE.Group(), own = o => { o.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); return o; }, wood = P.M("#a5814f", { roughness: 0.6 }), dark = P.M("#7d5e36", { roughness: 0.6 }), line = P.M("#d8c9a0", { roughness: 0.8 });
     g.add(own(P.box(1.5, 0.52, 0.86, wood, 0, -0.27, 0))); for (const y of [-0.05, -0.49]) g.add(own(P.box(1.56, 0.08, 0.92, dark, 0, y, 0))); for (const x of [-0.73, 0.73]) g.add(own(P.box(0.09, 0.5, 0.92, dark, x, -0.27, 0)));
@@ -154,6 +156,7 @@ function horn() { T.ears.horn(); }
 
 // ────────────────────────────── 2 · the bulb ──────────────────────────────
 function lampIn(done) {
+    faces(T.S.set.camera);
     T.phase = "lamp"; if (T.ears) T.ears.end(); T.S.sound.at("lamp"); fetchSounds("lamp"); T.lamp = X.lamp(T.S.sound); T.tune = X.tune(T.S.sound.M); T.hands = null; T.ht = 0; T.snap = true; const top = T.top = new THREE.Group(); top.position.y = G; T.set.add(top); const own = o => { o.traverse(q => { if (q.isMesh) T.set.own(q.geometry, q.material); }); return o; };
     top.add(own(P.cyl(2.42, 2.42, 0.06, "#565d68", 0, 0.03, 0, 40)), own(P.cyl(0.46, 0.6, 0.5, "#3a4048", 0, 0.28, 0, 28)), own(P.cyl(0.33, 0.33, 0.12, P.M("#b98d3e", { metalness: 0.5, roughness: 0.4 }), 0, 0.57, 0, 24)));
     // the head that turns: a brass mirror behind the bulb, and a bar to lean on
@@ -220,6 +223,7 @@ function leave() { T.end = 3; fade(1, 0.45, "#fffaf0").then(() => { if (!T) retu
 
 // ────────────────────────────── 4 · from outside ──────────────────────────────
 function groundIn() {
+    faces(T.S.set.camera, T.lulu, T.S.mirel);
     const S = T.S, o = T.lulu.obj, m = S.mirel.obj; T.phase = "ground"; T.hands = null; T.snap = true; T.roll = 0; T.ht = 0; T.film = 6.8; T.spd = 0; T.k = 1; T.a = Math.atan2(S.her[1], S.her[0]) - 2.0; S.calm = 0.8; S.next = 14; S.sound.at("ground"); T.lamp.below(); S.thin(1); S.sheet(false); S.open(null); for (const q of S.top) q.visible = true; S.U.uSeg.value.fill(1); S.seat(false); m.visible = true; T.lampL.intensity = 0; T.head.traverse(q => { q.castShadow = false; });
     T.lulu.pose("stand", 0); o.removeFromParent(); T.set.add(o); o.scale.setScalar(1); const a = Math.atan2(m.position.z, m.position.x); o.position.set(Math.cos(a) * 7.4, 0.004, Math.sin(a) * 7.4); P.foot(o); o.rotation.set(0, Math.PI / 2 - a, 0); T.at = null; T.mood = "wait";
     const w = T.fill = new THREE.PointLight("#ffc98a", 16, 16, 1.5); w.position.set(m.position.x * 0.9 + 1.5, 2.6, m.position.z * 0.93); T.set.add(w); T.own = new THREE.PointLight("#ffcf96", 5, 8, 1.5); T.set.add(T.own); if (W) W.lit = true;

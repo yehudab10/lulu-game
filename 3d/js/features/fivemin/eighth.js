@@ -15,7 +15,7 @@ import { Homeward } from "./homeward.js";
 import { lot, LOT } from "./lot.js";
 import { cue } from "./night.js";
 import { hear } from "./ears.js";
-import { faces } from "./guard.js";
+import { faces, unwatch } from "./guard.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Where she's put down for it, and again nearer if she drives off; where the car turns in (metres along the street); where it stands in the lot (x, z); after it, back on E 15th. Speeds m/s, times s. */
 export const E8 = { from: ["Avenue L", -143, -1], near: ["E 8th St", 56, 1], along: 86, turn: [70, 96], stand: [LOT.way, 7.9], back: ["E 15th St", 112, 1], top: 8.5, self: 8, idle: 4, lost: 26, door: [1.5, 1.75], kitchen: [1.35, -2.5], room: [-1.9, -4.3], tub: [2.4, -5.5], tubs: [1.0, 4.4, -8.2, -4.0], late: 11, moon: [0.85, 1.35] };
@@ -158,7 +158,7 @@ export const air = () => (!E || E.phase === "drive" ? 0 : E.phase === "hold" ? 1
 
 // ── home ──
 async function leave() { await fade(1, 0.7); if (!T) return; const M = T.W.mirel; if (M) P.foot(M.obj, false); luluIn(); mirelTo("car"); done(); facts().out = 2; T.L.g.visible = true; T.home2.off(); put(E8.back); fade(0, 0.9); }
-function done() { if (!E) return; const e = E; faces(ctx.camera); if (e.out) luluIn(); E = null; for (const o of [e.puddle.m, e.beam2.m, e.torch.spot, e.torch.ray, e.torch.glare]) { o.removeFromParent(); if (o !== e.torch.glare) o.geometry.dispose(); o.material.dispose(); } e.puddle.t.dispose(); e.beam2.t.dispose(); if (ctx.carDoors && ctx.carDoors.has(ctx.car.obj, -1)) ctx.carDoors.set(ctx.car.obj, -1, 0); e.torch.t.dispose(); e.lot.dispose(); }
+function done() { if (!E) return; const e = E; unwatch(ctx.camera); if (e.out) luluIn(); E = null; for (const o of [e.puddle.m, e.beam2.m, e.torch.spot, e.torch.ray, e.torch.glare]) { o.removeFromParent(); if (o !== e.torch.glare) o.geometry.dispose(); o.material.dispose(); } e.puddle.t.dispose(); e.beam2.t.dispose(); if (ctx.carDoors && ctx.carDoors.has(ctx.car.obj, -1)) ctx.carDoors.set(ctx.car.obj, -1, 0); e.torch.t.dispose(); e.lot.dispose(); }
 export function dispose() { if (T && T.W.mirel) P.foot(T.W.mirel.obj, false); done(); T = null; }
 export const now = () => E;
 export const COND = {
