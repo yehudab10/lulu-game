@@ -106,7 +106,7 @@ export const PEOPLE = {
     ], sunset: "Don't move. Stand there. There! …You're in it now. Small, pink, next to the water. It needed that." },
 };
 export const SHELLS = { need: 12, found: ["A pink one!", "Oh, that's a good one.", "This one sounds like the ocean. The ocean's right there, but still."] };
-export const HAT = { find: "A brown hat. Size… seven and a half. NO WAY.", bubbe: "WHERE did you find it?! Sixty-odd years! Zaidy is putting it on. Zaidy is not taking it off. Zaidy says come for supper." };
+export const HAT = { find: "A brown hat. Size… seven and a half. NO WAY.", bubbe: "WHERE did you find it?! Fifty-odd years! Zaidy is putting it on. Zaidy is not taking it off. Zaidy says come for supper." };
 export const SUNSET = { at: "Nobody say anything. Just look at it.", after: "Okay. I needed that." };
 /** What people on the benches say to each other as she goes by. */
 export const OVERHEARD = {
