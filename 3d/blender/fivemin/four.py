@@ -1,4 +1,4 @@
-"""THE FOUR and PLATZ, a first sketch (season 2): what their files share. peg.py, winston.py, connie.py, gus.py, platz.py put them together. Everybody is over fifty, in slippers, an ordinary face each: the same size of nose, no feature bigger than
+"""THE FOUR, a first sketch (season 2): what their files (and platz.py) share. peg.py, winston.py, connie.py, gus.py put them together. Everybody is over fifty, in slippers, an ordinary face each: the same size of nose, no feature bigger than
 it would be on anybody else's; what tells them apart is their outline, their hair and what they've got on."""
 from wedding import *
 def bones_(hip, k=1., w=1., hs=1., neck=.150):

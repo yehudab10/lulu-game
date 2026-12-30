@@ -2,15 +2,17 @@
 import copy, importlib, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.normpath(os.path.join(HERE, "..", "..", "assets", "fivemin"))
 import bpy, numpy as np, kit
-ALL = ["mirel", "bubbe", "lulu", "ima", "dina", "fraidy", "leibish", "bathrobe", "neighbors", "mirel62", "ettie62", "fraidy62", "leibish62", "hatter", "passers", "benchbubby", "hydrant", "coats", "malka", "bride", "aunt", "knee", "guests", "men", "getz", "peg", "winston", "connie", "gus", "platz"]
+ALL = ["mirel", "bubbe", "lulu", "ima", "dina", "fraidy", "leibish", "bathrobe", "neighbors", "mirel62", "ettie62", "fraidy62", "leibish62", "hatter", "passers", "benchbubby", "hydrant", "coats", "malka", "bride", "aunt", "knee", "guests", "men", "getz", "peg", "winston", "connie", "gus", "platz", "platzcar", "platzthings"]
 for n in [a for a in sys.argv[1:] if not a.startswith("-")] or ALL:
     M = importlib.import_module(n); got = M.build()
+    if hasattr(got, "bones"): kit.shade([got.m], M.groups, far=.30); kit.jointed(os.path.join(OUT, f"{n}.glb"), "Five" + n.capitalize(), got.bones, {"Car": got.m, "Glass": got.g}, got.extras); continue          # (stiff parts that move)
     if isinstance(got, kit.Mesh): got = {n: got}
     if isinstance(got, dict):          # (things: without bones)
         for k, q in got.items(): kit.shade([q], lambda p: {"all"}, far=getattr(M, "FAR", .32)); kit.still(os.path.join(OUT, f"{k}.glb"), "Five" + k.capitalize(), q)
         continue
     J, face, body, groups, ex = got; faces = face if isinstance(face, list) else [face]; other = [(q, copy.deepcopy(body)) for q in faces[1:]]; kit.shade([faces[0], body], groups, also=getattr(M, "ALSO", ()))
     for q, b in other: kit.shade([q, b], groups, also=getattr(M, "ALSO", ())); body.vis = np.maximum(body.vis, b.vis)          # (each face under the same hair)
+    for a, b in getattr(M, "MERGE", {}).items(): body.P[body.P == a] = b          # (a part only for the light in the corners: pockets don't blacken the coat between them)
     print("hidden:", *(kit.lean(q, ["all"]) for q in faces), kit.lean(body, ["hair", "hairB", "sheitel", "bouncy", "avigail"])); o = np.argsort(body.P, kind="stable"); body.T, body.P = body.T[o], body.P[o]          # (the parts one after the other: people.js chooses by range)
     parts, i = {}, 0
     for p in sorted(set(body.P)): c = int((body.P == p).sum()); parts[p] = [i * 3, c * 3]; i += c
