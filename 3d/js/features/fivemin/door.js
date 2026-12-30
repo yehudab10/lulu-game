@@ -10,7 +10,7 @@ export { SWITCH, open };
  *  numbers, and only numbers that stand here count. Take none away and move none once players have it; new ones go at the end. */
 const row = (n, v = 1) => Array(n).fill(v);
 export const COINS = { "1.1": [...row(8), ...row(8), ...row(8, 2), ...row(12), ...row(8), ...row(8), ...row(56)],
-    "1.2": row(9) };      // (eight along the kerb of East 15th, the ninth on Bubbe's step)
+    "1.2": row(9), "5.1": row(8) };      // (eight along the kerb of East 15th, the ninth on Bubbe's step)
 /** What the story sells: story things only, nothing the regular game buys back (engine.md › One purse). { id: price } */
 export const SHOP = Object.fromEntries(Array.from({ length: 8 }, (_, i) => ["own" + (i + 1), 1]));      // (row.js: eight single coins, each once)
 

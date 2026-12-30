@@ -1,39 +1,144 @@
-// features/fivemin/trail.js — 5.1 TO 5.4, WITH THE CART THROUGH THE TOWN (chapter 5, docs/next/five/trail.md). The names of its questions and deeds begin with tr….
-// So far: Avenue K at half past four in the morning, and the cart in one's hands (push.js). storymode.html?storymode=1&try=push opens it by itself; the scenes come next.
+// features/fivemin/trail.js — 5.1 EIGHT COINS and 5.3 A LIGHT ON (chapter 5, docs/next/five/trail.md): with the cart through the town, at half past four in the morning. The names of its questions and deeds begin with tr….
+//   5.1 (place "trail"): East 34th. Lulu comes down in slippers; eight coins; round the corner Mirel, and the cart. ✋ The handle; along Avenue K (push.js); eight, and it jams; the sweeper. Whoever stands still: Mirel comes up the street with the cart and puts it in front of her.
+//   5.2 is east.js, 5.4 ride.js. storymode.html?storymode=1&try=push opens the pushing by itself (place "push").
+import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
-import { addTouchButton } from "../../input.js";
+import { input, glyph, addTouchButton } from "../../input.js";
+import * as HUD from "../../hud.js";
+import { ensureModels } from "../../models.js";
 import * as K from "./parking.js";
 import * as FOLK from "./people.js";
 import * as X from "./sound.js";
 import * as talk from "./talk.js";
 import * as stage from "./stage.js";
+import * as CARD from "./card.js";
+import * as HOUSE from "./imahouse.js";
+import { pick } from "./purse.js";
+import { facts } from "./state.js";
 import { Rail } from "./drrail.js";
+import { Walker } from "./drwalk.js";
 import { Push, PUSH } from "./push.js";
-import { makeCart } from "./cart.js";
+import { makeCart, HANDLE } from "./cart.js";
+import { promptAt } from "./night.js";
 import { S as SKY } from "../atmos/common.js";
-import * as THREE from "three";
+import { WN } from "../life/windows.js";
 import { Gold } from "./sheet.js";
 import { slippers } from "./slippers.js";
+import { HIGH, ringing } from "./coinnotes.js";
+import { film } from "./uptown.js";
+import { Eye, Clock, sweeper, SWEEP, flying, gone, from, wrap, tau } from "./trailkit.js";
 import { wx, wz } from "../town/plan.js";
-/** The town's own metres: along Avenue K, on the right of the yellow line, from Lulu's street down toward the Parkway · where the kerbs of the streets that cross it are (along the line) · how wet it still is */
-export const TR = { from: [34, 143.6], to: [-226, 143.6], room: [3.3, 0.9], car: [96, 140.4], cross: [5, -80, -165], wet: 0.8 };
+const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, G = 0.05, _v = new THREE.Vector3();
+/** The town's own metres. The try: along Avenue K, on the right of the yellow line · room: how far one gets off the line, left and right · car: where hers stands · cross: the streets that cross it · wet: how wet it still is */
+export const TR = { from: [34, 143.6], to: [-226, 143.6], room: [3.3, 0.9], car: [91.2, 195], cross: [5, -80, -165], wet: 0.8 };
+/** 5.1. out: down the path, past the front of her car · coins: where the first lies, and how far to the next · street: how far she may go · comes: Mirel's way round the corner · stands: the cart, waiting [x, z, h]; on: where it goes from there
+ *  seconds: until Mirel comes to somebody who stands still, until she puts Lulu's hands on it · near: that close to the cart, and they meet (m) */
+export const ONE = { out: [[98.6, 198], [94.6, 197.6], [92.9, 191.2], [88.2, 188.6]], coins: [86.6, 183.6, -3.9], street: [80.6, 91.6, 144, 200], comes: [[60, 147.9], [70, 147.9], [83.6, 148.2]], stands: [83.6, 148.2, PI / 2], on: [[88.2, 147.3], [94, 146.7], [112, 146.6], [152, 146.6]], still: 13, take: 9, near: 5.2 };
 let N = null;
 export const now = () => N;
-export const need = () => Promise.all([K.need(), FOLK.ready("lulu", "mirel"), X.load("write")]);
-/** Nobody else is up: no bicycles, no dogs, nobody on a stoop. */
-function asleep() { const L = ctx.town.debug.LIFE; if (!L) return; for (const b of L.bikes || []) b.obj.visible = false; for (const p of L.people || []) p.p.obj.visible = false; }
-export function make(W) {
-    const p = K.make(W, { sky: "night", weather: ["clear", 1], night: true, at: ["Avenue K", -60, -1.75, 0, -1] }), T = K.now(); T.radio = null; T.toot = T.ans = null; T.spot.her.obj.visible = false; ctx.atmos.headlights(0);
-    const root = T.town.root, L = FOLK.lulu(), M = FOLK.mirel(), rail = new Rail([TR.from, [(TR.from[0] + TR.to[0]) / 2, TR.from[1]], TR.to]), gold = new Gold(400, (u, v, o) => o.set(u, 0.045, v)); gold.U.uSize.value = 0.42; root.add(gold.obj); M.wear({ coat: true, bag: true }); const shoes = slippers(L);
-    const c = ctx.car; c.place(wx(...TR.car), wz(...TR.car), 0); c.vx = c.vz = 0; c.syncObject && c.syncObject(); ctx.car.showDriver(false);
-    const glow = new THREE.PointLight("#ffb54a", 5, 5.5, 1.6); glow.name = "smGlow"; N = { T, L, M, gold, glow, shoes, t: 0, lines: [] }; N.push = new Push({ L, M, cart: makeCart({ turn: PUSH.turn }), gold, root, rail, s: 1.4, room: TR.room, stops: TR.cross.flatMap(x => [TR.from[0] - x - 7.5]) }); N.push.on = heard; glow.position.set(0, 1.35, 0.1); N.push.cart.obj.add(glow); T.guest = { tick, look: (dt, cam) => N.push.look(dt, cam), controls, dispose }; return p;
+export const need = () => Promise.all([K.need(), FOLK.ready("lulu", "mirel", "ima"), ensureModels(SWEEP), X.load("write")]);
+/** Nobody else is up: no bicycles, no dogs, nobody on a stoop, and no light in a window. */
+function asleep() { const L = ctx.town.debug.LIFE; if (L) { for (const b of L.bikes || []) b.obj.visible = false; for (const p of L.people || []) p.p.obj.visible = false; } const m = N.T.town.mats; m.glow.emissiveIntensity = 0.02; if (N.T.town.spill) N.T.town.spill.visible = false; }
+const root = () => N.T.town.root, late = () => facts().came === "late" || !facts().came;
+
+function place(W, at, clear) {
+    const p = K.make(W, { sky: "night", weather: ["clear", 1], night: true, at, clear }), T = K.now(); T.radio = null; T.toot = T.ans = null; T.spot.her.obj.visible = false; ctx.atmos.headlights(0);
+    const r = T.town.root, L = FOLK.lulu(), M = FOLK.mirel(), gold = new Gold(400, (u, v, o) => o.set(u, 0.045, v)), power = WN.power; gold.U.uSize.value = 0.42; r.add(gold.obj, L.obj, M.obj); M.wear({ coat: true, bag: true }); WN.power = () => false;
+    const c = ctx.car; c.place(wx(...TR.car), wz(...TR.car), PI); c.vx = c.vz = 0; c.syncObject && c.syncObject(); c.showDriver(false);
+    const glow = new THREE.PointLight("#ffb54a", 5, 5.5, 1.6), cart = makeCart({ turn: PUSH.turn }); glow.name = "smGlow"; glow.position.set(0, 1.35, 0.1); cart.obj.add(glow); r.add(cart.obj);
+    N = { T, L, M, gold, cart, V: X.mouth(), shoes: slippers(L), t: 0, clock: new Clock(), lines: [], phase: "", picked: 0, back: () => { WN.power = power || null; }, fly: flying(r) }; N.after = (t, fn) => N.clock.after(t, fn); T.guest = { tick, look, controls, dispose }; return p;
 }
-function heard(what, a, b) { if (what === "clank" && a === 1) after(0.55, () => say("kickit")); if (what === "kick" && !a) after(0.35, () => N.push.jam && say("kicklower")); if (what === "kick" && a) { talk.drop("kickit"); talk.drop("kicklower"); } if (N.heard) N.heard(what, a, b); }
-const say = id => { if (N && !N.lines.includes(id)) { N.lines.push(id); void talk.say(id); } }, after = (t, fn) => { (N.later = N.later || []).push({ t, fn }); };
+const coin = (m, vol, late_ = 0) => N.V.play("coin", { ...ringing(m), vol, late: late_ });
+/** The cart where p says, and nobody at it. */
+function park(p) { N.pose = { x: p.x, z: p.z, h: p.h }; const o = N.cart.obj; o.position.set(p.x, 0.03, p.z); o.rotation.y = p.h; o.updateWorldMatrix(true, true); }
+const spot = (l, f) => { const [x, z] = from(N.pose, l, f); return { x, z }; }, stand = (f, q, to) => { f.obj.position.set(q.x, G, q.z); if (to) f.obj.rotation.set(0, Math.atan2(to.x - q.x, to.z - q.z), 0); };
+const W = (x, z) => [wx(x, z), wz(x, z)];
+/** They walk there by themselves, and look at something then: { f, x, z, v, to } */
+function walks(dt) { for (const g of [...N.going || []]) { const o = g.f.obj, dx = g.x - o.position.x, dz = g.z - o.position.z, d = Math.hypot(dx, dz); if (d > 0.06) { const s = Math.min(d, g.v * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; o.rotation.y += wrap(Math.atan2(dx, dz) - o.rotation.y) * tau(dt, 9); g.f.walkV = g.v; if (g.f === N.M && !g.on) { g.on = true; N.M.pose("walk", 0.25); } } else { const a = Math.atan2(g.to.x - g.x, g.to.z - g.z), e = wrap(a - o.rotation.y); o.rotation.y += e * tau(dt, 8); g.f.walkV = 0; if (Math.abs(e) < 0.08) { N.going.splice(N.going.indexOf(g), 1); if (g.on) N.M.pose("stand", 0.3); g.res(); } } } }
+const goes = (f, q, to, v = 1.5) => new Promise(res => (N.going = N.going || []).push({ f, x: q.x, z: q.z, to, v, res }));
+
+// ── the pushing by itself (try) ──
+function trying(W_) {
+    const p = place(W_, ["Avenue K", -60, -1.75, 0, -1]), rail = new Rail([TR.from, [(TR.from[0] + TR.to[0]) / 2, TR.from[1]], TR.to]); N.phase = "push"; N.gets = true; begins(rail, 1.4, { stops: TR.cross.flatMap(x => [TR.from[0] - x - 7.5]) }, 0); return p;
+}
+/** From here on it's push.js's. */
+function begins(rail, s, o = {}, over = 1.3) {
+    N.push = new Push({ L: N.L, M: N.M, cart: N.cart, gold: N.gold, root: root(), rail, s, room: TR.room, ...o }); N.push.on = heard; N.phase = "push"; N.pose = N.push; const f = (dt, cam) => N.push.look(dt, cam); if (N.eye) N.eye.follow(f, over); else N.eye = Object.assign(new Eye(SHOTS, () => N.pose, W), { fn: f });
+}
+function heard(what, a, b) {
+    if (what === "clank" && a === 1) N.after(0.55, () => say("kickit")); if (what === "kick" && !a) N.after(0.35, () => N.push.jam && say("kicklower")); if (what === "kick" && a) { talk.drop("kickit"); talk.drop("kicklower"); }
+    if (what === "coin" && N.sweep && !N.sweep.t && N.push.total >= 4) N.sweep.go(N.push.s + 72); if (N.heard) N.heard(what, a, b);
+}
+const say = id => { if (N && !N.lines.includes(id)) { N.lines.push(id); void talk.say(id); } };
+
+// ── 5.1 ──
+function one(W_) {
+    const p = place(W_, ["Avenue K", 60, -1.75, 0, -1], pc => pc.x > 74 && pc.x < 162 && pc.z > 136 && pc.z < 154 || Math.abs(pc.x - 86) < 8 && pc.z > 184 && pc.z < 206); N.phase = "out"; const h = N.house = HOUSE.house(ctx.scene); if (h) { h.g.visible = false; h.at(null); }
+    for (let i = 0; i < 8; i++) N.gold.add(ONE.coins[0] + 0.35 * Math.sin(i * 2.1), ONE.coins[1] + ONE.coins[2] * i, true); N.lie = N.gold.L.map((c, i) => ({ ...c, i }));
+    const a = ONE.out[0], w = N.w = new Walker(N.L, N.T.town, [a[0], a[1], -PI / 2], { zone: (x, z) => Math.abs(x - 88) < 26 && z > 130 && z < 214 }); w.way = { v: 2.1, pts: ONE.out.slice(1), then: () => { if (N) N.phase = "walk"; } };
+    N.eye = Object.assign(new Eye(SHOTS, () => N.pose, W), { fn: (dt, cam) => N.w && N.w.look(dt, cam) }); N.rail = new Rail(ONE.comes); N.s = 0; N.cart.level(1); N.cart.on = (what, k) => { if (what === "squeak") N.V.play("pulley", { take: 1 + (N.sq = (N.sq || 0) + 1) % 3, rate: 1.95, vol: 0.02 + 0.22 / (1 + (far() / 9) ** 2), hz: lerp(5200, 1500, cl(far() / 40)) }); }; hers(0, 0); N.sweep = null; return p;
+}
+const far = () => Math.hypot(N.pose.x - N.L.obj.position.x, N.pose.z - N.L.obj.position.z);
+/** Mirel pushes it herself, along N.rail. */
+function hers(dt, v) {
+    N.s = Math.min(N.rail.len, N.s + v * dt); const a = N.rail.at(N.s, {}), M = N.M; N.cart.tick(dt, v, 0); park(a); const q = spot(0, -0.80); stand(M, q); M.obj.rotation.y = a.h; const o = N.cart.obj.matrixWorld; for (const [k, s] of [["hand", 1], ["hand2", -1]]) { _v.set(HANDLE.x * 0.8 * s, HANDLE.y, HANDLE.z).applyMatrix4(o); M[k] = { x: _v.x, y: _v.y, z: _v.z, w: 1, left: s > 0, g: 0.8 }; } M.walkV = v; return N.s >= N.rail.len - 0.02;
+}
+const SIDE = [-1.02, -0.28], BEHIND = [0.12, -1.85];
+function lets() { const M = N.M; M.hand = M.hand2 = null; M.walkV = 0; M.pose("stand", 0.3); N.stood = 1; void goes(M, spot(...SIDE), spot(...BEHIND), 1.2).then(() => { if (N) N.stood = 2; }); }
+/** Nobody comes? Then she does: up the street, once round, and the handle is in front of Lulu. */
+function fetches() { const l = N.L.obj.position, z = cl(l.z - 2.3, 158, 196), p = N.pose; N.stood = 0; N.coming = true; N.M.pose("stand", 0.2); N.going = []; N.rail = new Rail([[p.x, p.z], [87.6, 149.6], [89.3, 154], [89.3, (154 + z) / 2], [89.2, z - 2.6], [88.2, z - 1.2], [87.0, z - 1.6], [86.6, z - 3.4]], p.h, PI); N.s = 0; }
+function walking(dt) {
+    const w = N.w, l = N.L.obj.position; if (N.phase === "walk") { const S = ONE.street; w.x = cl(w.x, S[0], S[1]); w.z = cl(w.z, S[2], S[3]); }
+    if (w) { w.tick(dt, { mine: N.phase === "walk", talk: talk.speaking() === "lulu" }); for (const c of N.lie) if (!c.got && Math.hypot(c.u - w.x, c.v - w.z) < 0.95) { c.got = true; gone(N.gold, c.i); N.fly.go(c.u, c.v, w); coin(HIGH(N.picked), 0.7); facts().picked = ++N.picked; pick("5.1", c.i); } }
+    if (N.stood) return; const go = N.coming || N.t > 3.5 && (l.z < 181 || N.t > 9 || N.s > 0); if (go) { const end = N.rail.len - N.s, v = N.v = Math.min((N.v || 0) + dt, 1.45, 0.25 + end * 0.9); N.cart.flap(false); if (N.mw !== true) { N.mw = true; N.M.pose("walk", 0.3); } if (hers(dt, v)) { N.mw = false; N.v = 0; lets(); } }
+}
+
+export const SHOTS = {
+    both: { t: [[4.5, 1.50, -1.35], [-0.4, 0.96, -1.13], 56], w: [[3.5, 1.35, -1.6], [-0.4, 1.00, -0.85], 40] },
+    her: { t: [[1.05, 1.46, -1.42], [-1.02, 0.93, -0.28], 38], w: [[1.05, 1.42, -1.40], [-0.86, 1.00, -0.30], 34] },
+    lulu: { t: [[0.55, 1.62, 1.55], [-0.02, 1.06, -1.80], 40], w: [[0.75, 1.55, 1.35], [0.16, 1.14, -1.80], 34] },
+    take: { t: [[-3.1, 1.85, -2.9], [-0.15, 0.74, -0.88], 56], w: [[-2.5, 1.60, -2.7], [-0.35, 0.86, -0.5], 42] },
+};
+const shot = (n, sec = 0) => N.eye.aim(n, sec);
+export const COND = {
+    trmet: () => !!N && N.phase === "met", trpicked: () => !!N && (N.picked || facts().picked || 0) > 0, trlate: late, trhands: () => !!N && N.phase === "push", trswept: () => !!N && N.sweep && N.sweep.by && N.sweep.far > 2,
+    trgoes: () => !!N && N.push && N.push.hits > 0 && N.push.t - N.swept > 2.2 && N.push.laid >= 1,
+};
+export const ACT = {
+    trcard: () => { delete facts().picked; CARD.chapter("5 · THE TRAIL"); },
+    /** They stand there: she sees who it is. */
+    trmeet: async () => { const n = N; film(true); HUD.prompt(""); const w = N.w; if (w.way) w.way = null; w.dispose(); N.w = null; const L = N.L; shot("both", 0.9); await goes(L, spot(...BEHIND), spot(...SIDE), Math.min(3.4, 1.4 + far() * 0.35)); if (N !== n) return; if (N.stood < 2) await N.clock.until(() => N.stood === 2); if (N !== n) return; L.look(N.M.B.head); N.M.look(L.B.head); L.feel("surprised"); await N.clock.wait(0.35); shot("her"); N.M.look(L.B.handR); await N.clock.wait(0.7); if (N === n) N.M.look(L.B.head); },
+    trshot: (n, sec = 0) => { if (N) shot(n, sec); }, trpose: (who, p, t = 0.3) => { if (N) N[who === "lulu" ? "L" : "M"].pose(p, t); }, trfeel: (who, m) => { if (N) N[who === "lulu" ? "L" : "M"].feel(m); },
+    /** ✋ The handle. */
+    trtake: async () => {
+        const n = N; N.phase = "take"; N.at = 0; shot("take", 0.8); N.L.look(null); film(false); await N.clock.until(() => N.took); if (N !== n) return; HUD.prompt(""); N.asked = false; const L = N.L, a = spot(...BEHIND), b = spot(0, -PUSH.behind); L.pose("stand", 0.2);
+        if (N.took === "mirel") { const M = N.M; void goes(M, spot(-0.72, -0.72), spot(0, -PUSH.behind), 1.1); } await N.clock.over(0.75, k => { L.obj.position.set(lerp(a.x, b.x, k), G, lerp(a.z, b.z, k)); L.obj.rotation.y += wrap(N.pose.h - L.obj.rotation.y) * 0.2; L.walkV = 1; }); if (N !== n) return; if (N.took === "mirel") { const o = N.cart.obj.matrixWorld; _v.set(-0.2, HANDLE.y + 0.03, HANDLE.z).applyMatrix4(o); N.M.hand = { x: _v.x, y: _v.y, z: _v.z, w: 1, left: false, g: 0.4 }; await N.clock.wait(1.1); if (N !== n) return; N.M.hand = null; }
+        N.going = []; const p = N.pose, f = [Math.sin(p.h), Math.cos(p.h)], back = [p.x - f[0] * 1.5, p.z - f[1] * 1.5], pts = N.coming ? [back, [p.x, p.z], [86.6, (p.z + 156) / 2], [86.8, 154.5], [88.6, 149.4], [92.6, 147.1], ...ONE.on.slice(2)] : [back, [p.x, p.z], ...ONE.on]; const m = N.M.obj, r = new Rail(pts); N.sweep = sweeper(root(), r); begins(r, 1.5, { stops: [] }); Object.assign(N.push.mi, { x: m.position.x, z: m.position.z, h: m.rotation.y, new: false }); N.L.feel("calm");
+    },
+    trswept: () => { if (N) N.swept = N.push.t; }, trout: () => stage.fade(1, 1.1),
+};
+export const BEATS = [{ id: "trail", cut: true, from: { place: "trail", mirel: "none" }, steps: [
+    ["do", "trcard"], ["until", "trmet"], ["do", "trmeet"], ["if", "trpicked", ["justputdown"], ["walkedpast"]], ["do", "trshot", "lulu"], ["do", "trfeel", "lulu", "surprised"], 0.25, "thecoins", ["do", "trshot", "her"], "shhsleeping", ["do", "trshot", "lulu"], "everynight", ["do", "trshot", "her"], 0.3, "notfriday",
+    ["do", "trshot", "both"], ["if", "trlate", ["youjustleft", 0.3, "foldedit"], ["leftanote", 0.3, "supposedup"]], ["if", "trpicked", [["do", "trshot", "lulu"], "wantback"]], ["do", "trshot", "her"], "thisstreet", 0.4, "havework", ["do", "trtake"], ["until", "trswept"], "thesweeper", "liftsbrush", 0.4, "neverasked", ["do", "trswept"], ["until", "trgoes"], ["do", "trout"] ] }];
+
+// ── every picture ──
 function controls(ctl) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); ctx.car.vx = ctx.car.vz = 0; return true; }
-function tick(dt) { N.t += dt; asleep(); SKY.wet = TR.wet; if (!stage.world.run) talk.tick(dt); for (const q of [...N.later || []]) if ((q.t -= dt) <= 0) { N.later.splice(N.later.indexOf(q), 1); q.fn(); } N.gold.tick(dt); N.push.tick(dt, { talk: talk.speaking() }); }
-function dispose() { if (!N) return; const n = N; N = null; n.push.dispose(); n.gold.dispose && n.gold.dispose(); n.gold.obj.removeFromParent(); for (const k in n.shoes) n.shoes[k].traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const f of [n.L, n.M]) { f.obj.removeFromParent(); if (f.own) f.own.dispose(); } ctx.car.showDriver(true); }
-addTouchButton({ id: "smPush", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.push.near) });
-export const PLACES = { trail: { need, make } };
+const pressed = () => !!(input.pressed.interact || input.pressed.confirm);
+function look(dt, cam) { if (!N || !N.eye) return; asleep(); N.eye.look(N.seen == null ? 0 : N.t - N.seen, cam); N.seen = N.t; }
+function tick(dt) {
+    N.t += dt; asleep(); SKY.wet = TR.wet; const says = talk.speaking(), n = N; if (!stage.world.run) talk.tick(dt); N.clock.tick(dt); if (N !== n) return; N.gold.tick(dt); N.fly.tick(dt); N.V.tick();
+    if (N.push) { N.push.tick(dt, { talk: says }); const q = N.sweep; if (q) { q.tick(dt, { s: N.push.s, left: PUSH.side, stands: !!N.push.jam, coins: N.gold.L.slice(N.lie ? N.lie.length : 0) }); N.push.front = q.on && q.came && q.far > -16 && q.far < 14; noise(q); if (q.greets !== N.hi) { N.hi = q.greets; N.L.look(q.greets ? q.g : null); if (q.greets) N.M.pose("wave", 0.25); else { N.M.pose("stand", 0.3); N.push.mgo = null; } } } return; }
+    walking(dt); if (!N) return; walks(dt); if (N.phase === "walk") { if (N.stood === 2 && far() < ONE.near) N.phase = "met"; else if (N.stood === 2 && !N.coming && N.w.still > ONE.still) fetches(); }
+    if (N.phase === "take") { N.at += dt; const go = -(input.moveY || 0) > 0.4; if (!N.took && N.at > 0.4 && (pressed() || go)) { input.pressed.interact = input.pressed.confirm = false; N.took = "lulu"; } else if (!N.took && N.at > ONE.take) N.took = "mirel"; N.asks = !N.took; if (N.asks && !ctx.paused) { promptAt(glyph("interact"), _v.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld), ctx.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); } }
+    const L = N.L, M = N.M; if (!N.w) L.update(dt, { walk: L.walkV || 0, talk: says === "lulu" }); if (!N.stood || N.stood) M.update(dt, { walk: M.walkV || 0, talk: says === "mirel" });
+}
+/** What one hears of the sweeper: water under tires, an engine, the brush on the ground. */
+function noise(q) { const k = q.on ? 1 / (1 + (q.far / 9) ** 2) : 0; N.V.to("tires-wet", 0.34 * k, { hz: 1500, tc: 0.25, rate: 0.62 }); if (q.on && q.lifts !== N.lifted) { N.lifted = q.lifts; N.V.play("pulley", { rate: 0.75, vol: 0.10 * k, hz: 1200 }); } }
+function dispose() {
+    if (!N) return; const n = N; N = null; n.clock.off = true; n.back(); if (n.w) n.w.dispose(); if (n.push) n.push.dispose(); else n.cart.dispose(); if (n.sweep) n.sweep.free(); if (n.house) { n.house.dispose(); } n.fly.free(); n.V.stop(0.6); if (n.T.town.spill) n.T.town.spill.visible = true; film(false); HUD.prompt("");
+    if (n.gold.dispose) n.gold.dispose(); n.gold.obj.removeFromParent(); for (const k in n.shoes) n.shoes[k].traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const f of [n.L, n.M]) { f.hand = f.hand2 = null; f.obj.removeFromParent(); if (f.own) f.own.dispose(); } ctx.car.showDriver(true);
+}
+addTouchButton({ id: "smPush", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && (N.push && N.push.near || N.asks)) });
+export const PLACES = { trail: { need, make: one }, push: { need, make: trying } };
 /** By itself (try.js) */
-export async function enter() { stage.extend({ PLACES }); await stage.setup({ place: "trail" }); }
+export async function enter() { stage.extend({ PLACES }); await stage.setup({ place: "push" }); }
