@@ -39,7 +39,7 @@ They eat by themselves, each in their own time, from the first frame. If nothing
 | `ladle` | 5 | Peg: one more bowl, over the mother, to her place. *again*: four bowls, after that Peg only ladles | `ladle` 1.7, `passed`, `down` |
 | `foil` | 2.4 | the foil comes off, into a ball, beside her plate | `foil` 0.65 |
 | `cut` | 0.9 | the knife goes down, right where it is. *again*, as often as one likes | `cut` 0.3 (how many pieces there are now) |
-| `round` | 10.8 | the pieces go round, each on a small plate; if there are too few, the biggest get halved; hers last. Whoever cut herself the biggest gets a nod from Gus | `piece` ×8, `nod` |
+| `round` | 10.8 | the pieces go round, each on a small plate; if there are too few (or she never cut at all), the biggest get halved; hers last. Whoever cut herself the biggest gets a nod from Gus | `piece` ×8, `nod` |
 | `nothim` | 3.6 | the man under the calendar shakes his head, mouth full, and points his fork past her at Peg. *again* | `points` 1.7 |
 | `window` | 9.4 | 2.7: the two at the window step apart, she comes between them, then Winston, Connie and Gus | `there` 5.7 |
 
