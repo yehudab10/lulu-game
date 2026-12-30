@@ -33,6 +33,21 @@ Script: `guests.js`. The scene says where somebody is and when; these say how th
 
 Any pose of their own works too: `robe` `play` (the trumpet), `marisol` `bites`, `adler` `minds`.
 
+**Two beside each other: `g.does("pair", { with: other, side })`,** once for each of the two. Each has their own part; they're in step however late the second one is called. Across a corner works too. Whoever does something else breaks off, and what was lent goes back.
+
+| Two | What they do |
+|---|---|
+| bubbe + adler | both tell it, at once, a hand on the other's arm |
+| ima + marisol | the sandwich out of her hand, a full plate beside her, a second one into her hands (7 s) |
+| kaminer + zaidy | they nod off, start, and sleep, head against head (from 3 s) |
+| six + marisol | she draws on the cloth with a fork how the couch gets up the stairs (4.5 s); he cries with joy (from 6 s). The drawing stays |
+| robe + zaidy, robe + kaminer | he plays, eyes shut; the other taps along (Kaminer: one finger). One beat is 0.92 s |
+| adler + robe, *no* | every 5.4 s he lifts the trumpet, and she knocks twice at a ceiling that isn't there |
+| bubbe + ima, *no* | each salts the other one's soup, in turn, every 6 s |
+| kaminer + six, *no* | he looks at the leg |
+
+Any other two just turn to each other.
+
 **What they arrive with:** bubbe a bowl · zaidy his slippers · adler her chair (`chair(OWN)` takes over from it) · six his leg · marisol a sandwich · robe his trumpet · the others nothing. Six and robe have no hand left for a fork; they eat off the plate.
 
 **All together**
