@@ -82,7 +82,7 @@ Found on the way, worth knowing:
 
 **Joined:** all of chapter 6 with chapter 5, the figures and the voices so far is `ci/five-join` (worktree `/home/user/w/join`, the coordinator's). Helpers go on in their own branches, small commits, and it's merged from there. Cut in 6.8–6.10: "Four o'clock, up the block…" and "It's on the stove. It's hot."
 
-**New tests for the whole chapter** (coordinator): `fivewhole61/62/63` (every seam, both roads, to the first page) and `fivemem7/8` (nothing stays behind). **Before landing:** voices for 6.1, 6.4, 6.8–6.10 (then empty `YET` in `fivevoice.js`), all `five*` files + core, platform, storyapp, skip, ux on the final commit, `OPEN = 6` (set in the join).
+**New tests for the whole chapter** (coordinator): `fivewhole61/62/63` (every seam, both roads, to the first page) and `fivemem7/8` (nothing stays behind). **All of chapter 6 is accepted by the coordinator** (6.8 to 6.10 on 12-30) and joined on `ci/five-join`. **Before landing:** voices for 6.1, 6.4, 6.8–6.10 (then empty `YET` in `fivevoice.js`), all `five*` files + core, platform, storyapp, skip, ux on the final commit, `OPEN = 6` (set in the join).
 GitHub's nightly run on main began at 16:20 UTC on 12-30 and held all machines for hours: test here in the slots meanwhile, never cancel that run.
 
 ### Season 2
@@ -90,7 +90,9 @@ GitHub's nightly run on main began at 16:20 UTC on 12-30 and held all machines f
 - Landed on the way (6735a7c09, 2026-12-30): the golden toilet out of the kitchen doorway, the three lines about Zaidy, the smear in 5.8, the FEATURES + ARCHITECTURE entries.
 - **People** (`ci/people-two`): all figures of chapter 1 finished. Triangles down on `ci/table`, to be merged over. Now Platz: first the still figure and three expressions.
 - **The kitchen drawings** (`ci/table` af2ef1b5a): accepted by two readers who knew nothing; what to watch when it's built stands at the end of `../home/board.md`.
-- **The run, cars as one, the sliding street** (`ci/home-run`): gray boxes, just begun.
+- **The run, cars as one, the sliding street** (`ci/home-run` 90321146b, `scripts/homerun/`): the gray trials are accepted (strips seen). Decided: touch = jump, a push sideways = the other row; the tow column stands still; the pen ends after three or four strokes and a second row waits for the first; the curb is only a beat inside the drive (the gap opens where she slows down); the street has 8 boxes, the look back turns, calm = a cut. **Open: nobody has played them on a phone.** Now the real run of chapter 2 (2.4) is being built there.
+- **Chapter 1 is shared out:** 1.1 + 1.2 on `ci/home-lamp`, 1.3 + 1.4 on `ci/home-lobby`, 1.5 to 1.12 on `ci/home-rooms`. The coordinator joins them.
+- **Two live bugs** on `ci/five-leaves`: the leaves in 5.4 float above the heads; `overcars.js`' jump can overshoot into the next gap.
 - Then on by `../home/build-order.md`.
 
 ### Small things, for later
