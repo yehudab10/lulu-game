@@ -1,0 +1,2 @@
+const V = [[.75, .20, 1.25], [1.45, .10, .25], [-1.0, .45, -1.1], [0, .62, -1.30], [.35, 1.35, -.55], [.9, 1.0, .75]], c = (n, h) => V.map(v => ({ who: [{ who1: n }], cam: [v[0], h + v[1], v[2], 0, h, 0, 24], light: "day", bg: "#f3e6c8", ground: "#c9a878" })), f = (n, h) => V.slice(1, 5).map(v => ({ who: [{ who1: n }], cam: [v[0] * 2.6, h + v[1] * 2.6, v[2] * 2.6, 0, h - .05, 0, 24], light: "dusk", bg: "#8a6a5a", ground: "#7a4a30" }));
+export default { w: 340, h: 340, cols: 6, cells: [...c("zaidy", 1.45), ...c("kaminer", 1.55)] };
