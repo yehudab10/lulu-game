@@ -8,7 +8,6 @@ import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, rumble, addTouchButton } from "../../input.js";
 import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
-import { tone, noise } from "../interiors/fx.js";
 import * as talk from "./talk.js";
 import * as X from "./sound.js";
 import { facts } from "./state.js";
@@ -26,7 +25,7 @@ const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Ma
 export const HOLD = { lead: 2.0, every: 8, push: 0.088, empty: 0.040, help: 3.6, let: 2.2, slide: 6, far: 0.46, dark: 5, hair: 0.0125, five: 300, cars: 27, gap: 9.6, v: 6.2, intro: 8 };
 const HIS = "#2e6a52";
 let N = null; export const now = () => N;
-export const need = () => { fetchSounds("lamp"); return Promise.all([HANDS.need(), ALOFT.need()]); };
+export const need = () => { fetchSounds("lamp"); X.load("hold"); return Promise.all([HANDS.need(), ALOFT.need()]); };
 
 // ── the pictures ── [from, to, how wide] upright · the same sideways
 const SHOT = {
@@ -39,8 +38,8 @@ const SHOT = {
 
 export function enter() {
     HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ low }), H = {}; for (const k of ["lulu", "young", "mirel"]) { H[k] = HANDS.hand(k, S.set); H[k].visible = false; }
-    const arm = new THREE.Group(); arm.position.copy(S.tiller.position); S.room.add(arm); arm.add(H.lulu, H.young, H.mirel); const W = X.storm("lamp");
-    N = { S, H, arm, W, L: X.lamp(W), low, t: 0, w: [], log: [], shot: "", c: new V3(), l: new V3(), fov: 60, from: null, phase: "before", th: 0, goal: 0, rate: 7, armA: 0, holds: true, touch: 0, lastTouch: -9, brace: 0, off: 0, gust: null, next: 1e9, side: 1, cars: [], out: 0, through: 0, total: 0, wait: 0, fetched: false, two: 0, still: 0, calm: 0.5, beam: 1, want: false, tap: false, f: { on: false }, res: null, wind: 0 };
+    const arm = new THREE.Group(); arm.position.copy(S.tiller.position); S.room.add(arm); arm.add(H.lulu, H.young, H.mirel); const W = X.storm("hold"), L = X.lamp(W);
+    N = { S, H, arm, W, L, E: X.hold(W, L), low, t: 0, w: [], log: [], shot: "", c: new V3(), l: new V3(), fov: 60, from: null, phase: "before", th: 0, goal: 0, rate: 7, armA: 0, holds: true, touch: 0, lastTouch: -9, brace: 0, off: 0, gust: null, next: 1e9, side: 1, cars: [], out: 0, through: 0, total: 0, wait: 0, fetched: false, two: 0, still: 0, calm: 0.5, beam: 1, want: false, tap: false, f: { on: false }, res: null, wind: 0 };
     S.U.uWind.value.set(-2, -27, 1); S.lay(written()); A.setMusic(null); cut("out"); arms(0); lens(0); setState("smHold"); void play(N);
 }
 const written = () => lines(facts().wrote, facts().own);
@@ -73,11 +72,11 @@ function steer(dt) {
     if (!n.steers) { n.steers = true; n.lastTouch = n.t; n.touch++; n.catch = 0; if (n.phase === "letting") nudge(); if (n.gust && n.gust.t < HOLD.lead) n.brace = HOLD.lead + 0.5; } n.lastTouch = n.t; n.off = 0;
     if (n.goal === 0) { n.catch += d; if (Math.abs(n.catch) < 0.028) return true; n.goal = Math.sign(n.catch) * 0.006; n.catch = 0; return true; } const g = n.goal + d; if (g * n.goal <= 0) { n.goal = 0; n.catch = 0; n.brace = Math.max(n.brace, 1); click(); return true; } n.goal = cl(g, -0.42, 0.42); n.rate = 13; return true;
 }
-const click = () => { tone(520, 0.05, "triangle", 0.05, 380); noise(0.04, 0.03, 2200); rumble(0.2, 0.3, 40); };
+const click = () => { N.E.back(); rumble(0.2, 0.3, 40); };
 function wind(dt) {
-    const n = N, P = n.phase, U = n.S.U, G = n.gust; if (!G) { n.wind = Math.max(0, n.wind - dt * 0.5); U.uGust.value.set(-900, 1, 0, 0); if (holding(P) && Math.abs(n.goal) < 0.01 && (n.next -= dt) <= 0) { n.gust = { t: 0, dir: n.side }; n.side = n.gusts % 3 === 1 ? -n.side : n.side; n.gusts = (n.gusts || 0) + 1; n.W.gust(-0.5 * n.gust.dir, 1.2); n.log.push("gust"); } return; }
+    const n = N, P = n.phase, U = n.S.U, G = n.gust; if (!G) { n.wind = Math.max(0, n.wind - dt * 0.5); U.uGust.value.set(-900, 1, 0, 0); if (holding(P) && Math.abs(n.goal) < 0.01 && (n.next -= dt) <= 0) { n.gust = { t: 0, dir: n.side }; n.side = n.gusts % 3 === 1 ? -n.side : n.side; n.gusts = (n.gusts || 0) + 1; n.E.gust(n.gust.dir); n.log.push("gust"); } return; }
     G.t += dt; const k = G.t / HOLD.lead; U.uGust.value.set(-G.dir * (6 + 118 * (1 - k)), G.dir, ease(G.t / 0.35) * (1 - ease((G.t - HOLD.lead - 0.9) / 0.9)), 0); n.wind = G.t < HOLD.lead ? 0.25 + 0.4 * ease(k) : Math.max(0.2, 1 - (G.t - HOLD.lead) * 0.5); U.uWind.value.x = lerp(U.uWind.value.x, G.dir * (4 + 15 * n.wind), tau(dt, 3));
-    if (!G.hit && G.t >= HOLD.lead) { G.hit = true; if (n.brace > 0) { n.shiver = 1; n.log.push("held"); rumble(0.35, 0.25, 160); } else { n.goal = G.dir * (P === "empty" ? HOLD.empty : HOLD.push * (P === "last" ? 0.8 : 1)); n.rate = 3.4; n.log.push("pushed"); rumble(0.5, 0.35, 220); } tone(74, 0.4, "sine", 0.05, 58); }
+    if (!G.hit && G.t >= HOLD.lead) { G.hit = true; if (n.brace > 0) { n.shiver = 1; n.log.push("held"); rumble(0.35, 0.25, 160); } else { n.goal = G.dir * (P === "empty" ? HOLD.empty : HOLD.push * (P === "last" ? 0.8 : 1)); n.rate = 3.4; n.log.push("pushed"); rumble(0.5, 0.35, 220); } }
     if (G.t > HOLD.lead + 1.8) { n.gust = null; n.next = P === "empty" && n.shut < 1 ? 1e3 : HOLD.every - HOLD.lead - 1.8 + (n.touch * 7 % 5) * 0.2; }
 }
 function light(dt) {
@@ -88,7 +87,7 @@ function light(dt) {
     // (nobody on the road any more: the light slides away)
     if (P === "empty" && n.seen && n.off > HOLD.let && mine > HOLD.let) { n.phase = "letting"; n.lt = 0; n.sl = [n.th, Math.sign(n.th || 1)]; n.log.push("letgo"); }
     if (n.phase === "letting") { n.lt += dt; const k = cl(n.lt / HOLD.slide); n.goal = n.th = lerp(n.sl[0], n.sl[1] * HOLD.far, k * k * (1.6 - 0.6 * k)); n.beam = 1 - ease((k - 0.55) / 0.45); if (n.lt > HOLD.slide + HOLD.dark) { n.phase = "done"; n.kind = n.fetched ? "again" : "once"; n.log.push(n.kind); } } else if (n.phase !== "done" && n.phase !== "turn") n.beam += (1 - n.beam) * tau(dt, 2.6);
-    n.S.U.uTh.value = n.th + n.shiver * n.shiver * 0.006 * Math.sin(n.t * 31); n.S.U.uBeam.value = n.beam; n.L.round(dt, Math.abs(n.th - was) / Math.max(dt, 1e-3) * 0.6);
+    n.S.U.uTh.value = n.th + n.shiver * n.shiver * 0.006 * Math.sin(n.t * 31); n.S.U.uBeam.value = n.beam; n.L.round(dt, Math.abs(n.th - was) / Math.max(dt, 1e-3) * 0.6); n.E.update(dt, { cars: n.cars || [], beam: n.beam });
     // the two at the bend: there while the light lies on them, gone at a hair's breadth
     if (P === "empty") n.still += dt; const there = n.phase === "empty" && n.shut >= 1 && n.still > (n.seen ? 0.9 : 5.2) && Math.abs(n.th) < HOLD.hair && n.beam > 0.8; if (there && !n.seen) { n.seen = true; n.log.push("two"); n.next = Math.max(n.next, 6.5); glide("stare", 34); } if (!there && Math.abs(n.th) >= HOLD.hair) n.still = Math.min(n.still, 0.3); n.two += ((there ? 1 : 0) - n.two) * tau(dt, there ? 1.7 : 22); n.S.U.uTwo.value = n.two * (0.93 + 0.07 * Math.sin(n.t * 2.3));
 }
@@ -102,7 +101,7 @@ function drive(dt) {
     for (let i = 0; i < L.length; i++) {
         const c = L[i], a = L[i - 1], past = c.s > ROAD.bend - 3; let v = c.vmax || HOLD.v; if (!past && !lies(c.s + 5)) v = 0; if (a) { const g = a.s - c.s - 6.4; v = Math.min(v, Math.max(0, g * 1.5)); if (!past && a.br > 0.5 && a.seen > 0.20) v = 0; } if (c.v < 0.1 && a && a.v < 0.5 && !past) v = 0;
         c.v += cl(v - c.v, -7.5 * dt, 2.6 * dt); c.s += Math.max(0, c.v) * dt; const br = v < c.v - 0.5 || c.v < 0.35 ? 1 : 0; c.seen = br === c.br ? c.seen + dt : 0; c.br = br; c.brake += (br - c.brake) * tau(dt, 16); c.lamp = 1 - ease((c.s - ROAD.bend - 26) / 26);
-        if (!c.said && c.s > ROAD.bend + 20) { c.said = true; n.through++; n.log.push("through"); horn(c.last ? "his" : c.i, 0.30); }
+        if (!c.said && c.s > ROAD.bend + 20) { c.said = true; n.through++; n.log.push("through"); if (!n.E.horn(c.last ? "his" : c.i, 0.30)) horn(c.last ? "his" : c.i, 0.30); }
     }
     while (L.length && L[0].s > ROAD.bend + 62) L.shift(); n.S.cars(L);
 }
@@ -129,25 +128,25 @@ const over = (sec, f) => { let t = 0; return when(dt => { t += dt || 0; f(ease(t
 async function play(n) {
     const gone = () => N !== n, { S, H } = n, U = S.U; await wait(2.2); if (gone()) return; await talk.say("keepitthere"); if (gone()) return;
     // her hand on the brass, and Mirel's steps go down the stairs
-    n.want = true; await press(HOLD.intro); if (gone()) return; H.lulu.visible = true; H.lulu.on(0); H.lulu.position.x = 0.45; await over(0.55, k => { H.lulu.position.x = lerp(0.42, 0, k); H.lulu.position.y = lerp(0.10, 0.03, k); }); if (gone()) return; H.lulu.on(1); click();
-    for (let i = 0; i < 9; i++) { const v = 0.05 * (1 - i / 10); when(() => false, 0.45 + i * 0.52).then(() => { if (N === n) { noise(0.09, v, 260 - i * 12); tone(88 - i * 2, 0.10, "sine", v * 1.4, 60); } }); } await wait(1.6); if (gone()) return;
+    n.want = true; await press(HOLD.intro); if (gone()) return; H.lulu.visible = true; H.lulu.on(0); H.lulu.position.x = 0.45; await over(0.55, k => { H.lulu.position.x = lerp(0.42, 0, k); H.lulu.position.y = lerp(0.10, 0.03, k); }); if (gone()) return; H.lulu.on(1); n.E.hand(); rumble(0.2, 0.3, 40);
+    n.E.steps(); await wait(1.6); if (gone()) return;
     // the stars go out. Rain. Then the lamp dips, and it's another one, and another hand
     void over(4.2, k => { U.uStars.value = 1 - k; }); await wait(2.4); if (gone()) return; S.rain.visible = true; n.calm = 0.9; await wait(1.5); if (gone()) return; n.phase = "turn"; await over(0.45, k => { n.beam = 1 - k; }); if (gone()) return;
     H.lulu.visible = false; H.young.visible = true; S.lay(null); U.uWet.value = 1; U.uRoad.value = ROAD.half; string(); await wait(0.55); if (gone()) return; n.L.lit(); await over(0.7, k => { n.beam = k; }); if (gone()) return;
     n.phase = "cars"; n.want = true; n.next = 4.2; n.log.push("cars");
     await when(() => n.out >= n.total && n.cars.length && n.cars[n.cars.length - 1].s > 150 || !n.cars.length); if (gone()) return;
     // the last car, from right below, the door on the other side only just shut
-    n.phase = "last"; n.next = Math.max(n.next, 13); noise(0.12, 0.16, 190); tone(96, 0.14, "sine", 0.14, 60); await wait(1.5); if (gone()) return; { const c = carNo(99); Object.assign(c, { s: 20, v: 0.5, vmax: 9.0, last: true, col: HIS, load: -1, off: 0 }); n.cars.push(c); n.total++; n.out++; } await wait(1.1); if (gone()) return; n.talked = true; n.log.push("voice"); void talk.say("backinfivethen");
+    n.phase = "last"; n.next = Math.max(n.next, 13); n.E.door(); await wait(1.5); if (gone()) return; n.E.leaves(); { const c = carNo(99); Object.assign(c, { s: 20, v: 0.5, vmax: 9.0, last: true, col: HIS, load: -1, off: 0 }); n.cars.push(c); n.total++; n.out++; } await wait(1.1); if (gone()) return; n.talked = true; n.log.push("voice"); void talk.say("backinfivethen");
     await when(() => n.through >= n.total); if (gone()) return; n.log.push("allthrough"); n.want = true;
     // and nobody. The water closes, from the sides, without a sound
-    n.phase = "empty"; n.still = -1e3; n.shut = 0; n.next = 1e3; await wait(2.6); if (gone()) return; n.calm = 0.35; await over(9, k => { U.uRoad.value = lerp(ROAD.half, -6, k); U.uEnd.value = 0.4 - 0.62 * k; }); if (gone()) return; n.shut = 1; n.still = 0; n.next = 12; n.log.push("closed");
+    n.phase = "empty"; n.still = -1e3; n.shut = 0; n.next = 1e3; await wait(2.6); if (gone()) return; n.calm = 0.35; n.E.closes(); await over(9, k => { U.uRoad.value = lerp(ROAD.half, -6, k); U.uEnd.value = 0.4 - 0.62 * k; }); if (gone()) return; n.shut = 1; n.still = 0; n.next = 12; n.log.push("closed");
     await when(() => n.phase === "done"); if (gone()) return; n.want = false; facts().waited = n.kind; await morning(n); if (gone()) return; if (n.res) n.res();
 }
 /** No cut: it's as dark as it can be, and out of it the morning comes, and there are two hands on the brass. */
 async function morning(n) {
     const gone = () => N !== n, { S, H } = n, U = S.U; if (n.kind === "five") { await over(9, k => { U.uDay.value = k * 0.55; n.beam = 1 - 0.8 * k; }); if (gone()) return; await fade(1, 0.8, "#dfe3e6"); if (gone()) return; } else { n.calm = 0.12; await wait(1.4); if (gone()) return; }
     U.uWet.value = 0; U.uPale.value = 0; U.uTwo.value = n.two = 0; S.rain.visible = false; n.cars = []; n.goal = n.th = 0; n.armA = 0; n.holds = true; n.beam = 0.25; H.young.visible = false; H.lulu.visible = H.mirel.visible = true; H.lulu.on(1).position.set(0, 0, -1.435); S.tea.visible = true; U.uEnd.value = 0.4; H.mirel.on(1).position.set(0, 0, -1.565); S.lay(written()); cut("hands"); n.calm = 0.1; U.uStars.value = 0;
-    if (n.kind === "five") { U.uDay.value = 0.8; void fade(0, 1.6, "#dfe3e6"); void over(3, k => { U.uDay.value = 0.8 + 0.2 * k; }); } else void over(4.5, k => { U.uDay.value = k * 0.92; }); n.log.push("morning"); await wait(n.kind === "five" ? 1.6 : 3.2); if (gone()) return;
+    if (n.kind === "five") { U.uDay.value = 0.8; void fade(0, 1.6, "#dfe3e6"); void over(3, k => { U.uDay.value = 0.8 + 0.2 * k; }); } else void over(4.5, k => { U.uDay.value = k * 0.92; }); n.E.morning(); n.log.push("morning"); await wait(n.kind === "five" ? 1.6 : 3.2); if (gone()) return;
     const say = async (...l) => { for (const id of l) { await talk.say(id); if (gone()) return true; } return false; };
     if (await say(...{ once: ["thoughtsotoo", "tookitagain"], again: ["iletgo", "letgoalot"], five: ["thatsfivenow"] }[n.kind])) return; await wait(0.8); if (gone()) return; if (await say("twolights", "twopuddles")) return;
     // look
@@ -155,7 +154,7 @@ async function morning(n) {
     if (await say("lastcar", "showingoff", "ifyougotin", "goodseat")) return; await wait(0.8); if (gone()) return;
     // the one picture of the two of them: she gives her the tea, and looks at her, from the slippers up
     await fade(1, 0.35); if (gone()) return; const T = n.U2 = ALOFT.aloft(S); H.lulu.visible = H.mirel.visible = false; S.tea.visible = false; T.show(true).give(0); T.M.feel("proud"); T.L.feel("spent"); T.L.look(T.tea); T.M.look(T.tea); T.day(U.uDay.value); T.post.visible = false; T.tick(0); cut("gives"); lens(0); n.log.push("tea"); await fade(0, 0.5); if (gone()) return;
-    await over(1.7, k => T.give(k)); if (gone()) return; T.L.look(T.headOf(T.M)); T.L.feel("smile"); await wait(0.5); if (gone()) return; T.upward(0); await wait(0.7); if (gone()) return; await over(2.6, k => T.upward(k)); if (gone()) return; T.M.feel("warm"); n.log.push("up");
+    await over(1.7, k => T.give(k)); if (gone()) return; n.E.cup(); T.L.look(T.headOf(T.M)); T.L.feel("smile"); await wait(0.5); if (gone()) return; T.upward(0); await wait(0.7); if (gone()) return; await over(2.6, k => T.upward(k)); if (gone()) return; T.M.feel("warm"); n.log.push("up");
     await say("lookwhatcame"); await wait(1.6); if (gone()) return; await fade(1, 1.2, "#e9ecee");
 }
 export const COND = {}, PLACES = {}, SETS = { hold: { need, enter } };
