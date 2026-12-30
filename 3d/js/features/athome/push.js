@@ -59,8 +59,10 @@ export class Floor {
     }
     out(b, h) {
         b.zone = false; for (const q of this.gaps) { let lo = 1e9, hi = -1e9, a = 1e9, c = -1e9; for (const p of b.P) { lo = Math.min(lo, p[0]); hi = Math.max(hi, p[0]); a = Math.min(a, p[1]); c = Math.max(c, p[1]); } if (lo > q.x + 0.42 || hi < q.x - 0.42 || a > q.z1 || c < q.z0) continue; if (lo > q.x + 0.06 && Math.min(c, q.z1) - Math.max(a, q.z0) < 0.6 || hi < q.x - 0.06 && Math.min(c, q.z1) - Math.max(a, q.z0) < 0.6) continue; b.zone = true; const d = b.dir || (b.dir = Math.sign((lo + hi) / 2 - q.x) || 1); if (b.vx * d < 1.1) b.vx += d * (b.mu * G + 5) * h; b.w *= 0.96; return; }
-        for (const q of this.zones) { const over = this.deep(b, q); if (over < 0.04) continue; b.zone = true; const [ux, uz] = q.to || [0, -1]; if (!b.told) { b.told = true; if (this.on.no) this.on.no(b, q); } if (b.vx * ux + b.vz * uz < 1.0) { b.vx += ux * (b.mu * G + 4) * h; b.vz += uz * (b.mu * G + 4) * h; } return; } b.dir = 0; b.told = false;
+        for (const q of this.zones) { const over = this.deep(b, q); if (over < 0.04) continue; b.zone = true; const [ux, uz] = b.exit || (b.exit = this.exit(b, q)); if (!b.told) { b.told = true; if (this.on.no) this.on.no(b, q); } if (b.vx * ux + b.vz * uz < 1.0) { b.vx += ux * (b.mu * G + 4) * h; b.vz += uz * (b.mu * G + 4) * h; } return; } b.dir = 0; b.told = false; b.exit = null;
     }
+    /** The shortest way out of there that isn't through a wall: along it, rather than back into the room. */
+    exit(b, q) { let lo = 1e9, hi = -1e9, a = 1e9, c = -1e9; for (const p of b.P) { lo = Math.min(lo, p[0]); hi = Math.max(hi, p[0]); a = Math.min(a, p[1]); c = Math.max(c, p[1]); } const to = q.to || [0, -1], L = [[1, 0, q.x1 - lo], [-1, 0, hi - q.x0], [...to, (to[0] ? (to[0] > 0 ? q.x1 - lo : hi - q.x0) : to[1] > 0 ? q.z1 - a : c - q.z0) * 1.15]].sort((p, r) => p[2] - r[2]), w = L.find(([x, z, d]) => { const n = this.shape({ x: b.x + x * d, z: b.z + z * d, a: b.a, hx: b.hx - 0.03, hz: b.hz - 0.03 }); return !this.walls.some(k => { const t = this.sat(n, k); return t && t.d > 0.04; }); }) || L[0]; return [w[0], w[1]]; }
     deep(b, q) { const Q = q.q || (q.q = this.shape({ x: (q.x0 + q.x1) / 2, z: (q.z0 + q.z1) / 2, a: 0, hx: (q.x1 - q.x0) / 2, hz: (q.z1 - q.z0) / 2 })), s = this.sat(b, Q); return s ? s.d : 0; }
 
     // ── two boxes ──

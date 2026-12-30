@@ -7,17 +7,17 @@ import { parse } from "./data.js";
 
 /** hx, hz: half its width, half its depth · m: how heavy (a chair is 1) · mu: how hard it rubs on the floor · kind: what one does with it · at: where it goes by itself in an apartment with three rooms, [room, x, z, degrees] (room: 0 kitchen, 1 living room, 2 bedroom; x from the room's middle) */
 export const STUFF = {
-    velvet:   { how: "floor", kind: "couch", hx: 1.66, hz: 0.48, h: 0.86, m: 3.4, mu: 0.42, at: [1, -0.05, 0.25, 180] },
+    velvet:   { how: "floor", kind: "couch", hx: 1.66, hz: 0.48, h: 0.86, m: 3.4, mu: 0.42, at: [1, -1.05, 0.8, 180] },
     barber:   { how: "floor", kind: "spin", hx: 0.80, hz: 0.46, h: 1.32, m: 3.6, mu: 0.36, at: [1, 1.7, -0.9, 165] },
-    tub:      { how: "floor", kind: "tub", hx: 0.88, hz: 0.42, h: 0.66, m: 3.2, mu: 0.46, at: [1, -2.2, 0.85, 90] },
+    tub:      { how: "floor", kind: "tub", hx: 0.88, hz: 0.42, h: 0.66, m: 3.2, mu: 0.46, at: [0, 0.3, 0.3, 200] },
     boat:     { how: "floor", kind: "boat", hx: 1.32, hz: 0.55, h: 0.62, m: 2.0, mu: 0.30, at: [2, 0.3, -0.95, 0] },
     brass:    { how: "floor", kind: "bed", hx: 0.76, hz: 1.04, h: 1.25, m: 2.6, mu: 0.34, at: [2, -1.6, 1.6, 180] },
-    popcorn:  { how: "floor", kind: "pop", hx: 0.42, hz: 0.30, h: 1.78, m: 1.3, mu: 0.10, at: [1, -2.4, 2.25, 180] },
+    popcorn:  { how: "floor", kind: "pop", hx: 0.42, hz: 0.30, h: 1.78, m: 1.3, mu: 0.10, at: [0, 2.2, 2.25, 180] },
     fish:     { how: "floor", kind: "fish", hx: 0.60, hz: 0.24, h: 1.24, m: 2.4, mu: 0.44, at: [2, 2.6, -0.6, -90] },
-    carpet:   { how: "flat", kind: "rug", hx: 1.45, hz: 1.0, h: 0.02, m: 1, mu: 0.6, at: [1, -0.6, 0.2, 0] },
+    carpet:   { how: "flat", kind: "rug", hx: 1.45, hz: 1.0, h: 0.02, m: 1, mu: 0.6, at: [1, -0.75, -0.75, 180] },
     clock:    { how: "wall", kind: "clock", hx: 0.40, hy: 0.40, y: 1.75, at: [1, -1.4, 2.8, 180] },
     disco:    { how: "hang", kind: "disco", hx: 0.30, hz: 0.30, y: 1.86, at: [1, -2.0, 1.1, 0] },
-    goodlamp: { how: "floor", kind: "lamp", hx: 0.27, hz: 0.27, h: 1.72, m: 0.7, mu: 0.36, at: [1, -2.6, -0.5, 90] },
+    goodlamp: { how: "floor", kind: "lamp", hx: 0.27, hz: 0.27, h: 1.72, m: 0.7, mu: 0.36, at: [1, -2.6, -0.35, 90] },
     myroom:   { how: "wall", kind: "art", hx: 0.36, hy: 0.27, y: 1.55, at: [1, 0.2, 2.8, 180] },
 };
 export const ORDER = Object.keys(STUFF), isStuff = k => Object.hasOwn(STUFF, k);

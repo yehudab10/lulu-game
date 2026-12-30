@@ -19,9 +19,9 @@ export class Stuff {
     constructor({ own = x => x, add, plan, shadow = true }) { Object.assign(this, { own, add, plan, shadow }); this.items = new Map(); this.kept = {}; this.places = {}; this.got = []; }
     put(it) { const was = this.items.get(it.key); if (was && was !== it) was.obj.visible = false; this.items.set(it.key, it); if (!it.obj.parent) this.add(it.obj); it.obj.visible = true; if (this.shadow && !it.dressed) { it.dressed = true; it.obj.traverse(m => { if (m.isMesh) { if (it.how !== "flat" && !(m.material.transparent && m.material.opacity < 0.9)) m.castShadow = true; m.receiveShadow = true; } }); } return it; }
     drop(key) { const it = this.items.get(key); if (it) { it.obj.visible = false; this.items.delete(key); } }
-    /** decor's choice for a spot; null: nothing (a bed: the mattress on the floor, as long as she hasn't moved in) */
+    /** decor's choice for a spot; null: nothing (a bed: the mattress on the floor, as long as she has no other) */
     choose(slot, opt) {
-        const k = slot + ":" + (opt || ""); this.chosen = Object.assign({}, this.chosen, { [slot]: opt || null }); let it = this.kept[k]; if (it === undefined) it = this.kept[k] = this.make(slot, opt); if (it) this.put(it); else this.drop(slot); return it;
+        const k = slot + ":" + (opt || ""); this.chosen = Object.assign({}, this.chosen, { [slot]: opt || null }); if (slot === "bed" && !opt && !this.first && this.got.includes("brass")) { this.drop("bed"); return null; } let it = this.kept[k]; if (it === undefined) it = this.kept[k] = this.make(slot, opt); if (it) this.put(it); else this.drop(slot); return it;
     }
     make(slot, opt) {
         const C = CHOSEN[slot], sl = slotById(slot), o = opt && optOf(sl, opt), P = this.plan; if (!C) return null; let m = null, at = null, how = slot === "art" ? "wall" : slot === "rug" ? "flat" : "floor";
@@ -37,11 +37,11 @@ export class Stuff {
     /** what came with the keys. on: she hasn't moved in yet */
     bare(on) {
         this.first = !!on; const make = { boxes: () => boxes(3, 2), boxes2: () => boxes(2, 5), bean: () => kit("BeanBag"), floor: () => kit("FloorLamp"), mat: () => kit("Rug") };
-        for (const [k, B] of Object.entries(BARE)) if (on || !B.once) { if (!this.kept[k]) this.kept[k] = Object.assign({ key: k, y: 0 }, B, { obj: stand(make[k](), B.how) }); this.put(this.kept[k]); } else this.drop(k); if (!(this.chosen && this.chosen.bed)) { if (on) this.choose("bed", null); else this.drop("bed"); }
+        for (const [k, B] of Object.entries(BARE)) if (on || !B.once) { if (!this.kept[k]) this.kept[k] = Object.assign({ key: k, y: 0 }, B, { obj: stand(make[k](), B.how) }); this.put(this.kept[k]); } else this.drop(k); if (!(this.chosen && this.chosen.bed)) this.choose("bed", null);
     }
     /** what she brought home. Its places are held for it at once; what it looks like comes when it's loaded */
     async bring(keys, ok = () => true) {
-        this.got = ORDER.filter(k => keys.includes(k)); if (!this.got.length) return; const P = await import("./pieces.js"); await P.readyPieces(this.got); if (!ok()) return;
+        this.got = ORDER.filter(k => keys.includes(k)); if (!this.got.length) return; if (!(this.chosen && this.chosen.bed)) this.choose("bed", null); const P = await import("./pieces.js"); await P.readyPieces(this.got); if (!ok()) return;
         for (const k of this.got) if (!this.items.has(k)) { const p = P.makePiece(k), S = STUFF[k], g = new THREE.Group(); g.add(p.obj); const h = S.how; g.userData.box = h === "wall" ? new THREE.Box3(new V(-S.hx, -S.hy, 0), new V(S.hx, S.hy, 0.16)) : h === "hang" ? new THREE.Box3(new V(-S.hx, -S.hx, -S.hz), new V(S.hx, S.hx, S.hz)) : new THREE.Box3(new V(-S.hx, 0, -S.hz), new V(S.hx, S.h, S.hz)); this.put(Object.assign({ key: k, y: 0 }, S, { obj: g, piece: p })); }
     }
     /** Everything where it belongs: at: what's saved. → { key: { x, z, ry, y } } */
@@ -54,8 +54,10 @@ export class Stuff {
         const out = []; for (const it of this.items.values()) { if (it.how !== "floor" || it.h < 0.2) continue; const p = this.places[it.key]; if (!p) continue; const a = p.ry * RAD, c = Math.cos(a), s = Math.sin(a), sq = Math.abs(Math.sin(2 * a)) < 0.12, n = sq ? 1 : Math.max(1, Math.round(Math.max(it.hx, it.hz) / Math.min(it.hx, it.hz))), wide = it.hx >= it.hz;
             for (let i = 0; i < n; i++) { const k = ((i + 0.5) / n * 2 - 1), u = wide ? k * it.hx : 0, v = wide ? 0 : k * it.hz, hx = (wide ? it.hx / n : it.hx), hz = (wide ? it.hz : it.hz / n), f = sq ? 1 : 0.86, x = p.x + u * c + v * s, z = p.z - u * s + v * c, w = (Math.abs(c) * hx + Math.abs(s) * hz) * f, d = (Math.abs(s) * hx + Math.abs(c) * hz) * f; out.push({ id: "stuff:" + it.key + (n > 1 ? i : ""), stuff: true, x0: x - w, x1: x + w, z0: z - d, z1: z + d, on: true }); } } return out;
     }
-    /** Where one stands in front of a thing. */
-    front(key, far = 0.55) { const it = this.items.get(key), p = this.places[key]; if (!it || !p) return null; const a = p.ry * RAD, B = this.plan, t = it.how === "wall" ? 0.9 : it.hz + far; for (const [u, v] of [[0, t], [it.hx + far, 0], [-it.hx - far, 0], [0, -t]]) { const x = p.x + u * Math.cos(a) + v * Math.sin(a), z = p.z - u * Math.sin(a) + v * Math.cos(a); if (Math.abs(z) < B.z - 0.45 && x > B.X0 + 0.4 && x < B.X1 - 0.4) return { x, z, look: [p.x, it.how === "floor" ? Math.min(1, it.h / 2) : p.y || 0.1, p.z] }; } return { x: p.x, z: 0.6, look: [p.x, 0.6, p.z] }; }
+    /** What she sleeps in, where its foot end is and which way it's turned (its head: away from there). null: nowhere */
+    bed() { const k = ["brass", "bed"].find(k => this.items.has(k)), p = k && this.places[k]; if (!p) return null; const it = this.items.get(k), a = p.ry * RAD, d = it.hz - 0.1; return { key: k, x: p.x + d * Math.sin(a), foot: p.z + d * Math.cos(a), ry: a, top: 0.62 }; }
+    /** Where one stands in front of a thing (beside: next to it, if there's room). */
+    front(key, far = 0.55, beside = false) { const it = this.items.get(key), p = this.places[key]; if (!it || !p) return null; const a = p.ry * RAD, B = this.plan, t = it.how === "wall" ? 0.9 : it.hz + far; const w = [[0, t], [it.hx + far, 0], [-it.hx - far, 0], [0, -t]]; if (beside) w.push(w.shift()); for (const [u, v] of w) { const x = p.x + u * Math.cos(a) + v * Math.sin(a), z = p.z - u * Math.sin(a) + v * Math.cos(a); if (Math.abs(z) < B.z - 0.45 && x > B.X0 + 0.4 && x < B.X1 - 0.4) return { x, z, look: [p.x, it.how === "floor" ? Math.min(1, it.h / 2) : p.y || 0.1, p.z] }; } return { x: p.x, z: 0.6, look: [p.x, 0.6, p.z] }; }
     tick(t, dt, o = {}) { for (const it of this.items.values()) { if (it.piece) it.piece.tick(t, dt, o[it.key] || {}); else if (it.lit) animate(it.obj.children[0], t, dt); } }
     free() { for (const it of new Set([...this.items.values(), ...Object.values(this.kept)])) if (it) { if (it.piece) it.piece.free(); disposeObj(it.obj); } this.items.clear(); this.kept = {}; }
 }

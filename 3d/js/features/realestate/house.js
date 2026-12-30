@@ -205,7 +205,7 @@ function build(rt) {
     if (V.stuff) settled(rt);
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
-    rt.wait(0.8).then(() => { if (!rt.disposed && owner && !V.tenant) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(flat ? MINE.flat : MINE.inside), rt.lulu.obj, 2.8); });
+    rt.wait(0.8).then(() => { if (!rt.disposed && owner && !V.tenant) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(flat ? (V.stuff && V.stuff.got.length ? MINE.flat.slice(1) : MINE.flat) : MINE.inside), rt.lulu.obj, 2.8); });
 }
 
 /** The realtor's first line in a viewing, by the house's type (homes/types.js — what it was like when a family lived here). */
@@ -304,8 +304,8 @@ function show(rt, slot, opt) {
 }
 /** (an apartment) Its things have found their places: nobody walks through them, and one changes a thing from in front of it, wherever it stands. */
 function settled(rt) {
-    const T = rt.data.V && rt.data.V.stuff; if (!T || rt.disposed) return; rt.cols = rt.cols.filter(c => !c.stuff).concat(T.cols()); const at = (id, k, far) => { const h = rt.hots.find(h => h.id === id), q = h && T.front(k, far); if (q) { h.x = q.x; h.z = q.z; h.look = q.look; } };
-    for (const k of Object.keys(CHOSEN)) at("slot:" + k, k); at("boxes", "boxes", 0.5);
+    const T = rt.data.V && rt.data.V.stuff; if (!T || rt.disposed) return; rt.cols = rt.cols.filter(c => !c.stuff).concat(T.cols()); const at = (id, k, far, beside) => { const h = rt.hots.find(h => h.id === id), q = h && T.front(k, far, beside); if (q) { h.x = q.x; h.z = q.z; h.look = q.look; } };
+    for (const k of Object.keys(CHOSEN)) at("slot:" + k, k); at("boxes", "boxes", 0.5); const b = T.bed(); if (b) { at("perks:bed", b.key, 0.4, true); at("slot:bed", b.key); }
 }
 const hasIn = (rec, mode) => ({ play: mode === "owner" && !!((S.decor[rec.id] || {}).play && S.decor[rec.id].play !== "none"), gold: mode === "owner" && !!(save3d.f && save3d.f.chopper && save3d.f.chopper.toilet) });
 /** Story Mode has put something somewhere (features/apartments › stuff): if she's standing in there, she sees it. */
