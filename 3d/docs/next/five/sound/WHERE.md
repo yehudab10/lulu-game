@@ -274,6 +274,7 @@ Measured on what the page sends to the loudspeaker, played through once in real 
 | `up.tick` `(false)` | it ticks · it's over |
 | `up.shake` | it has stopped, she shakes it twice (0.75 s, one call) |
 | `up.door()` `(true)` `(false)` | the car's door · somebody's front door opens, shuts |
+| `up.laugh("mirel")` `("lulu")` | 4.7: Mirel has to laugh (2.5 s), then Lulu (2 s) |
 | `up.knock` `up.towel` `up.bubbe` | knuckles on a pane, from inside · a towel · one knuckle on Bubbe's door |
 
 ## Bubbe's kitchen by night: 4.8
