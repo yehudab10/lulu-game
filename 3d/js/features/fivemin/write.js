@@ -23,7 +23,7 @@ import { slippers } from "./slippers.js";
 import { makeShore } from "./shore.js";
 import { FIRST, LANES, ROW as THREE8, own } from "./line.js";
 import { faces } from "./guard.js";
-import { makeCart, HANDLE } from "./cart.js";
+import { makeCart, cartReady, HANDLE } from "./cart.js";
 import { Ink, Pen, note, read as readAll, SHEET } from "./wrote.js";
 import { Gold, LAMP, VIEW, at, hang, makeSheet, under } from "./sheet.js";
 /** up, down: how long the picture takes (s) · coin: how big the gold is from close by (1: as big as from above) · alone: with nobody writing for so long, Mirel lays a row (s), and how fast (m/s) · still: she has written, and stands so long: is that it? (s); yes: nobody answers that either (s) · end: the cart is empty, and that has been heard (s) · wait: at the very end the light comes round, after so long at the latest (s) */
@@ -34,7 +34,7 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) =>
 export const WR = { big: 1.55, her: 1.75, lean: 0.65, arm: 0.9, on: 0.38, wait: 0.7, to: [0.3, 0.42], side: [0.75, 1.35], pan: 2.6, edge: 0.13, pull: 9, two: 0.35, stick: 7 };
 let N = null;
 export const now = () => N;
-export const need = () => Promise.all([FOLK.ready("lulu", "mirel"), X.load("write")]);
+export const need = () => Promise.all([FOLK.ready("lulu", "mirel"), X.load("write"), cartReady()]);
 
 /** What one hears. Every note is written down, too (N.heard). */
 function voice() {

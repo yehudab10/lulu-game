@@ -194,10 +194,20 @@ export function lamp(W) {
 
 // ───────────────────────── chapter 5 ─────────────────────────
 // Its part of the tables above (made by docs/next/five/sound/trail.py). "write": 5.5, "hold": 5.7, on top of "lamp".
-Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "cart-push": 8, "car-inside": 14, "road-far": 12, nobody: 17, "morning-water": 15 }); Object.assign(TAKES, { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3, "his-laugh": 3 });
-NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.minivan = ["his-laugh", "car-inside"]; NEEDS.push = ["cart-push", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh"]; NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
+Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "cart-push": 8, "car-inside": 14, sweeper: 10, "sweep-brush": 6, "road-far": 12, nobody: 17, "morning-water": 15 }); Object.assign(TAKES, { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3, "his-laugh": 3 });
+NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.ride = ["leaves", "bulb-click", "up-laugh-mirel", "up-laugh-lulu", "sea-below"]; NEEDS.sweeper = ["sweeper", "sweep-brush", "sweep-up", "sweep-down"]; NEEDS.minivan = ["his-laugh", "car-inside"]; NEEDS.push = ["cart-push", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh"]; NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
 for (const n of [...files(["far-horn"]), "far-horn-his", "road-far", "nobody", "water-closes", "his-leaves"]) FAR.add(n);      // (all of it far off: unpacked small)
 AT.hold = { roof: 0, ground: 0, her: 0, glass: 0.42, low: 0.20, howl: 0.10, sea: 0.26, far: 3, hz: 2000 };      // (behind the lamp's glass; they have to hear thirty small horns through it)
+
+// ───────────────────────── 5.1 · the sweeper ─────────────────────────
+/** He comes toward them, lifts his brush in front of every coin and puts it down behind it. update every frame: m, how far away he is (metres) · v, how fast he drives (m/s) · pan. The brush is heard while it's down. */
+export function sweeper(M) {
+    let down = true, g = 0, side = 0;
+    return {
+        update(dt, { m = 30, v = 2, pan = 0 } = {}) { g = clamp(9 / Math.max(4, m)) ** 0.9; side = pan; const far = clamp((m - 6) / 50), hz = mix(7000, 1400, far); M.to("sweeper", g * 1.3, { tc: 0.15, pan, rate: mix(0.9, 1.08, clamp(v / 4)), hz }); M.to("sweep-brush", down ? g * 1.3 : 0, { tc: down ? 0.10 : 0.18, pan, rate: mix(0.92, 1.05, clamp(v / 4)), hz }); },
+        up() { if (down) M.play("sweep-up", { vol: g, pan: side }); down = false; }, down() { if (!down) M.play("sweep-down", { vol: g, pan: side }); down = true; },
+    };
+}
 
 // ───────────────────────── 5.5 · what you wrote ─────────────────────────
 /** The sea, the cart and the lamp going over; the coins and their notes are write.js's own. M: its mouth, so that all of it stops together. Everything here stays under the coins: they're the tune. */
@@ -246,6 +256,11 @@ export function hold(W, L = null) {
         },
     };
 }
+
+// ───────────────────────── chapter 6 · 6.3, the ring of cars ─────────────────────────
+// (made by docs/next/five/sound/water.py; a list of its own, on top of the scene's NEEDS.water)
+Object.assign(LOOPS, { engines: 9, "engines-far": 11 }); Object.assign(TAKES, { "near-horn": 10, pip: 5, "cart-wet": 3 });
+NEEDS.ringcars = ["near-horn", "pip", "engines", "engines-far", "lens-stops", "lens-short", "tray-slides", "tray-lands", "cart-wet"]; FAR.add("engines-far"); for (const n of files(["pip"])) FAR.add(n);
 
 // ───────────────────────── Mirel's ─────────────────────────
 // Long, short, short: six times, and a long one to end on. A flat, the horn's own two notes in it. The windows of Midwood play it, each one its bit, as fast as the light gets there (never faster than one can hear); the last note waits for her.

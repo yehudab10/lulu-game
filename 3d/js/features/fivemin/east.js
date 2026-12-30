@@ -15,7 +15,7 @@ import * as stage from "./stage.js";
 import { fetchHome } from "./ears.js";
 import { Rail } from "./drrail.js";
 import { Push, PUSH } from "./push.js";
-import { makeCart, HANDLE } from "./cart.js";
+import { makeCart, cartReady, HANDLE } from "./cart.js";
 import { promptAt } from "./night.js";
 import { Gold } from "./sheet.js";
 import { slippers } from "./slippers.js";
@@ -27,7 +27,7 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) =>
  *  roll: how fast the cart gets away, and how far at most · up: how long her hand stays there (s) */
 export const EA = { lane: -1.15, from: 6.6, stops: 51.6, step: [-3.72, 0.40, 53.02], there: [-3.55, 52.38], door: [-9.52, 52.82], way: [[-4.4, 51.5], [-6.0, 50.9], [-7.4, 51.3], [-9.5, 52.0]], high: 0.36, porch: -6.55, turn: 1.8, roll: [0.34, 1.35], up: 8 };
 let N = null; export const now = () => N;
-export const need = () => { fetchHome(); return Promise.all([D.need(), FOLK.ready("lulu", "mirel"), X.load("write")]); };
+export const need = () => { fetchHome(); return Promise.all([D.need(), FOLK.ready("lulu", "mirel"), X.load("write"), X.load("push"), cartReady()]); };
 export function enter() {
     HUD.prompt(""); const S = D.makePlace({ again: true, home: true, night: true, lamp: 0, blind: 1 }), sc = S.set.scene, L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart({ turn: EA.turn }), root = new THREE.Group(); sc.add(root); S.update(0, 0, 50); S.snd.stop(); S.set.scene.traverse(o => { if (o.name === "StillUp") o.visible = false; }); S.set.hemi.intensity = 0.95; S.set.sun.intensity = 0.42; S.car.visible = false;
     const gold = new Gold(400, (u, v, o) => o.set(u, Math.hypot(u - EA.step[0], v - EA.step[2]) < 0.3 ? EA.step[1] : 0.012, v)); gold.U.uSize.value = 0.42; root.add(gold.obj); M.wear({ coat: true, bag: true }); const glow = new THREE.PointLight("#ffb54a", 5, 5.5, 1.6), moon = new THREE.PointLight("#9db8ff", 0, 6, 1.4); glow.position.set(0, 1.35, 0.1); cart.obj.add(glow); moon.position.set(-10.9, 2.2, 50.6); sc.add(moon);
@@ -44,13 +44,13 @@ addTouchButton({ id: "smEast", emoji: "✋", label: "\u00a0", action: "interact"
 
 // ── pictures: t upright, w sideways ──
 export const SHOTS = {
-    both: { t: [[2.0, 1.58, 53.3], [-1.70, 0.93, 51.22], 60], w: [[1.5, 1.42, 53.3], [-1.75, 1.02, 51.2], 38] },
+    both: { t: [[2.0, 1.58, 53.3], [-1.70, 0.93, 51.22], 60], w: [[1.5, 1.42, 53.3], [-1.75, 1.10, 51.2], 39] },
     ninth: { t: [[-0.10, 1.62, 53.55], [-1.95, 0.90, 51.75], 44], w: [[0.05, 1.50, 53.6], [-1.80, 1.00, 51.75], 36] },
     step: { t: [[-1.75, 1.75, 50.3], [-3.66, 0.56, 52.75], 48], w: [[-1.45, 1.55, 50.5], [-3.55, 0.72, 52.75], 38] },
     walk: { t: [[2.2, 2.2, 45.4], [-4.5, 1.15, 51.75], 62], w: [[1.6, 2.0, 45.6], [-4.9, 1.15, 51.9], 44] },
     hand: { t: [[-11.55, 1.52, 51.95], [-9.62, 1.22, 52.95], 46], w: [[-11.70, 1.45, 52.00], [-9.75, 1.28, 52.95], 36], to: { t: [[-11.25, 1.50, 52.12], [-9.62, 1.25, 52.95], 44], w: [[-11.45, 1.44, 52.12], [-9.75, 1.30, 52.95], 34] }, sec: 9 },
-    her: { t: [[-2.52, 1.46, 49.85], [-2.38, 0.95, 52.0], 38], w: [[-2.62, 1.42, 49.95], [-2.12, 1.02, 52.0], 33] },
-    lulu: { t: [[-0.55, 1.66, 53.75], [-1.16, 1.10, 50.65], 38], w: [[-0.45, 1.58, 53.6], [-1.32, 1.16, 50.65], 32] },
+    her: { t: [[-2.52, 1.46, 49.85], [-2.38, 0.95, 52.0], 38], w: [[-2.62, 1.42, 49.95], [-2.12, 1.10, 52.0], 34] },
+    lulu: { t: [[-0.55, 1.66, 53.75], [-1.16, 1.10, 50.65], 38], w: [[-0.45, 1.58, 53.6], [-1.32, 1.23, 50.65], 33] },
     looks: { t: [[0.15, 1.55, 56.3], [-2.92, 0.76, 52.45], 56], w: [[-0.3, 1.40, 55.6], [-3.05, 0.80, 52.5], 38] },
 };
 const shot = (n, sec = 0) => N.eye.aim(n, sec), coin = (m, vol) => N.V.play("coin", { ...ringing(m), vol });

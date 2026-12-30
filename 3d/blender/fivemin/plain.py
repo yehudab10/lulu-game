@@ -84,3 +84,13 @@ def belt(m, j, R, folds, y, col, kind=FLUFF, part="all", r=.013, ends=(.22, .17)
     for g, L in zip((1, -1), ends):
         P = [f(y - .01, .05 * g, r * 1.4), f(y - L * .5, .09 * g, r * 1.2), f(y - L, .12 * g, r)]; V, T = tube(P, [r * .8, r * .7, r * .7], 5); m.add(V, T, col, tw, part, .6, kind=kind); tuft(m, P[-1], (.017, .030, .017), col, part, 5, 3, tw(P[-1]), kind)
 def extras(j, hc, face, wear, **k): return {"wear": wear, "up": j["up"], "fo": j["fo"], "hs": j["hs"], "headc": np.asarray(hc).tolist(), "face": face, **k}
+def dishtowel(m, P, w, part="towel", deep=.010, seed=0):
+    """a dish towel thrown over a shoulder: `P` rows of points from the front hem over the shoulder to the back hem. Small checks all over in one colour (the game's `a` and `b`: kit.py › CHECKS), crumpled, its hems crooked.
+    No bands, no stripes, no fringes, never white: a pale cloth with a stripe on a shoulder is a prayer shawl to whoever knows one"""
+    P = np.asarray(P, float); R, n = P.shape[:2]; o = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); o = nrm(o.reshape(-1, 3)).reshape(R, n, 3); mid = P.mean((0, 1)); o = o * np.sign((o * (P - mid)).sum() or 1)
+    i, j = np.meshgrid(np.linspace(0, 1, R), np.linspace(0, 1, n), indexing="ij"); end = np.abs(i - .5) * 2; c = P.mean(1, keepdims=True); k = (.74 + .26 * end ** 1.5)[..., None]          # (gathered where it lies on the shoulder)
+    fold = .5 + .5 * np.sin(j * 11 + 2.2 * np.sin(i * 7 + seed) + seed) + .35 * np.sin(i * 19 + j * 5 + seed * 2); Q = c + (P - c) * k + o * (deep * np.clip(fold, 0, 1.3) * (.55 + .45 * end))[..., None]
+    Q[0, :, 1] += .016 * np.sin(np.linspace(0, 3.4, n) + seed); Q[-1, :, 1] += .018 * np.cos(np.linspace(0, 2.6, n) + seed)
+    V, T = grid(Q, False); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * o.reshape(-1, 3)[T[:, 0]]).sum() > 0 else T[:, ::-1]
+    al = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P.mean(1), axis=0), axis=1))]); ac = np.linalg.norm(P[:, -1] - P[:, 0], axis=1).mean(); q = min(4.6, 2.10 / (al[-1] + .02)); u = (j * ac * q).ravel(); v = np.repeat((al - al[-1] / 2) * q / 2.6, n); assert np.abs(v).max() < .42          # (beyond that the checks would run out into stripes)
+    for A, B, K, ao in ((V, T, .62, .75), (V - o.reshape(-1, 3) * .004, T[:, ::-1], .42, .5)): m.add(A, B, np.full(3, K), w, part, ao, kind=CHECKS, s=lambda q: u); m.S[-1][:, 1] = CHECKS + v
