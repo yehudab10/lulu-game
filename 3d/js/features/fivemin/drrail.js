@@ -26,3 +26,9 @@ export function hands(ctl, r, p, v) {
     const R = r.rail; let s = r.s || 0, best = 1e9, at = s; for (const q of R.P) if (q.s > s - 4 && q.s < s + 22) { const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < best) { best = d; at = q.s; } } if (best > 200) { const n = R.near(p.x, p.z); at = n.s; } r.s = at; const c = ctx.car, t = R.at(at + 4.2 + c.speed * 0.32, _a), da = wrap(Math.atan2(t.x - p.x, t.z - p.z) - p.h), left = R.len - at, V = Math.min(v, Math.abs(da) > 0.35 ? 5.5 : v, Math.max(0.8, left * 0.6));
     Object.assign(ctl, { steer: cl(-da * 2.4, -1, 1), fine: false, analog: true, pull: 0, throttle: c.speed < V ? 0.42 : 0, brake: c.speed > V + 1 ? 0.4 : 0, hold: false, handbrake: false, boost: false });
 }
+/** N remembers how long (N.jam). Somebody from the town across her way: she lets them go first. If the two of them are waiting for each other, she backs up a little; if that doesn't help three times, the other one turns off. */
+export function inTheWay(N, ctl, dt) {
+    const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h), J = N.jam = N.jam || { t: 0, back: 0, n: 0 }; let o = null, best = 5.2 + Math.max(0, c.speed) * 0.7; for (const q of ctx.traffic ? ctx.traffic.cars : []) { const dx = q.x - c.pos.x, dz = q.z - c.pos.z, f = dx * fx + dz * fz; if (f > 0.5 && f < best && Math.abs(dx * fz - dz * fx) < 3.4) { best = f; o = q; } }
+    if (J.back > 0) { J.back -= dt; Object.assign(ctl, { throttle: 0, brake: 0.6, hold: false, steer: 0, fine: false, analog: true, handbrake: false, boost: false }); return true; }
+    if (!o) { if (c.speed > 2) J.t = J.n = 0; return false; } if (c.speed > 0.5) J.t = 0; else if ((J.t += dt) > 2.6) { J.t = 0; if (++J.n > 3) { ctx.traffic.remove(o); J.n = 0; } else J.back = 1.1; } Object.assign(ctl, { throttle: 0, brake: c.speed > 0.4 ? 0.7 : 0, hold: c.speed < 0.5, steer: 0, fine: false, analog: true, handbrake: false, boost: false }); return true;
+}
