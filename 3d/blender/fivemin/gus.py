@@ -1,4 +1,4 @@
-"""GUS PAPPAS, past 70: a cardigan with a burn hole in it, a pencil behind his ear. He's losing."""
+"""GUS PAPPAS, past 70: a cardigan with a burn hole in it, a pencil behind his ear, a feather duster in his pocket. He's losing."""
 import men
 from four import *
 J = bones_(.735, .90, 1.02, 1.02); SKIN = C("#e3ab84"); HC = np.array([0, J["head"][1] + .158, .022]); R = (.176, .174, .170); MY = -.102; GREY, MUST, SHIRT = C("#8e8a86"), C("#c08a2e"), C("#dfe9f0"); men.HC = HC; men.J = J
@@ -16,7 +16,11 @@ def build():
     for q in (-.04, .06, .16, .25): V, T = ball(c(y(q), .25, .010), (.011, .011, .006), 7, 3); b.add(V, T, "#5b3a1e", tw, "all", .3, kind=GLOSS)
     # the burn hole: brown round the edge, the shirt behind it
     for r, col, o in ((.027, "#8a5a1c", .0030), (.020, "#3a2110", .0045), (.0125, "#b9c4cc", .0060)): disc(b, c, y(.300), .62, r, col, tw, o, wob=.14, n=11)
-    for q, a, r in ((.135, -.62, .024), (.085, -.70, .013), (.205, -.50, .009)): disc(b, c, y(q), a, r, "#fbfaf4", tw, .0060, wob=.22, n=11, kind=GLOSS)          # (glue, from the last tree)
+    for q, a, r in ((.135, -.62, .024), (.085, -.70, .013), (.205, -.50, .009)): disc(b, c, y(q), a, r, "#fbfaf4", tw, .0060, "glue", wob=.22, n=11, kind=GLOSS)          # (glue, from the last tree: wear({ glue: true }), not in every room)
     for g in (1, -1): pocket(b, c, y(.02), g * .75, .20, .080, MUST, tw, .006, False, kind=WOOL)
+    # the feather duster: its handle in the right pocket, its feathers up beside his elbow
+    p = c(y(.06), -.80, .016); d = np.array([-.30, 1., .34]); d = d / np.linalg.norm(d); u = np.cross(d, [0, 0, 1.]); u = u / np.linalg.norm(u); v = np.cross(d, u); at = lambda k, r=0., a=0.: p + d * k + (u * math.cos(a) + v * math.sin(a)) * r
+    V, T = tube([at(-.075), at(.060)], [.0085, .0085], 6); b.add(V, T, "#8a4a2a", tw, "duster", .5, kind=GLOSS); V, T = tube([at(.045), at(.062)], [.0125, .0125], 7); b.add(V, T, "#e8b53c", tw, "duster", .5, kind=GLOSS)
+    for i, (k, r, w_) in enumerate([(.095, .022, .029)] * 5 + [(.132, .034, .035)] * 6 + [(.170, .019, .031)] * 4): a = i * 2.4; V, T = ball(at(k, r, a), (w_, w_ * 1.25, w_), 6, 4); b.add(V, T, ["#4f9aa0", "#68b3b4", "#3f868e"][i % 3], tw, "duster", .6, kind=FLUFF)
     men.pants(b, J, "#4c5358", CLOTH, "all", 1.04, [(J["hips"][1] - .05, .176, .176, .168, 0, 0), (J["hips"][1] - .015, .194, .192, .184, 0, 0), (J["hips"][1] + .06, .190, .198, .172, .002, 0)]); slippers(b, J, "#4a6b8a", L=.130, W=.054, H=.064, heel=True, kind=FLUFF); hands(b, J, SKIN, None, fat=1.10)
-    return J, f.done(), b.done(), lambda p: {"all"}, extras(J, HC, [.067, .012, .0345, .0375, MY], {})
+    return J, f.done(), b.done(), lambda p: {"all", p}, extras(J, HC, [.067, .012, .0345, .0375, MY], {"duster": 1})

@@ -265,8 +265,8 @@ export function dina() {
 export const SPOTS = wide => (wide ? [[-0.84, -0.53, 0], [0.84, -0.53, 0], [0, 0.53, PI], [0.28, -0.53, 0], [-0.28, -0.53, 0]] : [[0.03, -0.53, 0.4], [-0.59, 0.53, PI - 0.5], [0.66, 0.53, PI - 0.4], [-0.59, -0.53, 0.5]]);
 
 // ───────────── what they sit on ─────────────
-const C_ = new THREE.Color(); let MAT = null; const mat = () => MAT || (MAT = Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), { name: "GuestThings" }));
-class Bag {
+const C_ = new THREE.Color(); let MAT = null; export const mat = () => MAT || (MAT = Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), { name: "GuestThings" }));
+export class Bag {
     constructor() { this.l = []; }
     add(g, col, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { g.applyMatrix4(new THREE.Matrix4().compose(new V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new V(1, 1, 1))); const n = g.attributes.position.count, a = new Float32Array(n * 3); C_.set(col); for (let i = 0; i < n; i++) a.set([C_.r, C_.g, C_.b], i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); g.deleteAttribute("uv"); this.l.push(g.index ? g.toNonIndexed() : g); return this; }
     box(w, h, d, c, x, y, z, rx, ry, rz) { return this.add(new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz); }
@@ -293,15 +293,15 @@ export const OWN = 7;
 export function chair(i) { const [name, h, f] = CHAIRS[i]; let m; if (f) { const b = new Bag(); f(b); m = b.done("Chair_" + name); } else m = ownChair(); m.userData.seat = h; m.userData.at = 0; return m; }
 
 // ───────────── what they sit at ─────────────
-const cloth = (a, b, n) => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = a; x.fillRect(0, 0, 64, 64); if (b) { x.globalAlpha = 0.55; x.fillStyle = b; x.fillRect(0, 0, 32, 64); x.fillRect(0, 0, 64, 32); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(n, n); t.anisotropy = 4; return t; };
+export const cloth = (a, b, n) => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = a; x.fillRect(0, 0, 64, 64); if (b) { x.globalAlpha = 0.55; x.fillStyle = b; x.fillRect(0, 0, 32, 64); x.fillRect(0, 0, 64, 32); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(n, n); t.anisotropy = 4; return t; };
 /** a cloth over a table: flat, and hanging down all round in soft folds */
-function drape(w, d, top, fall, M, seed) {
+export function drape(w, d, top, fall, M, seed) {
     const per = 2 * (w + d), rows = 4, n = 80, pos = [], uv = [], ix = [], ring = u => { let s = u * per; if (s < w) return [s - w / 2, d / 2, 0, 1]; s -= w; if (s < d) return [w / 2, d / 2 - s, 1, 0]; s -= d; if (s < w) return [w / 2 - s, -d / 2, 0, -1]; s -= w; return [-w / 2, s - d / 2, -1, 0]; };
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= n; i++) { const u = (i % n) / n, [x, z, a, b] = ring(u), k = j / rows, f = k * (0.012 + 0.014 * sin(u * per * 21 + seed) + 0.008 * sin(u * per * 9 + seed * 2)), y = top - fall * k * (1 + 0.05 * sin(u * per * 7 + seed)); pos.push(x + a * f, y, z + b * f); uv.push(x + a * k * fall, z + b * k * fall); if (j < rows && i < n) { const q = j * (n + 1) + i; ix.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); } }
     const o = pos.length / 3; for (const [x, z] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { pos.push(x * w / 2, top, z * d / 2); uv.push(x * w / 2, z * d / 2); } ix.push(o, o + 1, o + 2, o, o + 2, o + 3); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, M); m.castShadow = m.receiveShadow = true; return m;
 }
 export const LONG = 2.44, WIDE = 0.76;
-const lathe = (b, r, c, x = 0, y = 0, z = 0, n = 18) => b.add(new THREE.LatheGeometry(r.map(q => new THREE.Vector2(...q)), n), c, x, y, z), RIM = [[0.001, 0.004], [0.068, 0.004], [0.106, 0.016], [0.109, 0.020], [0.070, 0.011], [0.001, 0.010]];
+export const lathe = (b, r, c, x = 0, y = 0, z = 0, n = 18) => b.add(new THREE.LatheGeometry(r.map(q => new THREE.Vector2(...q)), n), c, x, y, z), RIM = [[0.001, 0.004], [0.068, 0.004], [0.106, 0.016], [0.109, 0.020], [0.070, 0.011], [0.001, 0.010]];
 let KEEP = null; /** what's laid nine times: made once */
 const things = () => { if (KEEP) return KEEP; const dish = food => { const b = new Bag(); lathe(b, RIM, "#f7f3ea"); if (food) { b.ball(0.026, 0.020, 0.024, "#ecca7c", 0.036, 0.026, 0.018, 7).ball(0.024, 0.019, 0.026, "#e2ba66", 0.046, 0.025, -0.022, 7).ball(0.044, 0.013, 0.024, "#c9824a", -0.026, 0.022, 0.026, 8); for (let i = 0; i < 5; i++) b.ball(0.019, 0.010, 0.014, ["#6fae4c", "#8cc25e", "#d9503f"][i % 3], -0.030 + 0.022 * cos(i * 2.4), 0.022 + 0.004 * (i % 2), -0.030 + 0.018 * sin(i * 2.4), 5); } const g = b.done("x").geometry; return g; };
     const s = new Bag(); lathe(s, [[0.001, 0.0], [0.026, 0.0], [0.046, 0.022], [0.054, 0.042], [0.050, 0.042], [0.042, 0.030]], "#4a83b8", 0, 0, 0, 14); s.cyl(0.047, 0.047, 0.002, "#eebf55", 0, 0.034, 0, 0, 0, 0, 14).ball(0.017, 0.011, 0.017, "#fff0c8", 0.012, 0.037, 0.008, 6); const f = new Bag(); f.rod([0, -0.075, 0], [0, 0.055, 0], 0.0032, "#d5dade", 5).box(0.018, 0.018, 0.003, "#d5dade", 0, 0.062, 0); for (const x of [-1, 0, 1]) f.box(0.0032, 0.034, 0.0028, "#d5dade", x * 0.0072, 0.086, 0);
