@@ -7,7 +7,7 @@
 //   stepDown(p, { steps, secs, pole })     down into the water, sideways, a hand on the pole. A promise. See there
 export const ROPE = { x: 0.28, y: 0.80, z: 0.07 };
 /** (whoever is taller has it higher; how far in front of them the hand is, is their own affair: the rope runs through there too) */
-export const ROPES = { zaidy: ROPE, bubbe: { x: 0.34, y: 0.67, z: 0.13 }, leibish: { x: 0.29, y: 0.82, z: 0.13 }, bathrobe: { x: 0.37, y: 0.92, z: 0.13 }, fraidy: { x: 0.36, y: 0.80, z: 0.17 }, judge: { x: 0.35, y: 0.93, z: 0.13 }, feldstein: { x: 0.38, y: 0.77, z: 0.16 }, tuvia: { x: 0.37, y: 0.90, z: 0.14 } };
+export const ROPES = { zaidy: ROPE, bubbe: { x: 0.34, y: 0.67, z: 0.13 }, leibish: { x: 0.29, y: 0.82, z: 0.13 }, bathrobe: { x: 0.37, y: 0.92, z: 0.13 }, fraidy: { x: 0.36, y: 0.80, z: 0.17 }, mirel: { x: 0.32, y: 0.80, z: 0.13 }, judge: { x: 0.35, y: 0.93, z: 0.13 }, feldstein: { x: 0.38, y: 0.77, z: 0.16 }, tuvia: { x: 0.37, y: 0.90, z: 0.14 } };
 /** stride: two steps, in metres (at 0.5 m/s one step is stride / 1.16 s). lift: as above. press: how much of the weight goes over the foot that stands. hem: how far a hem goes along with the knee (1: it lies on it). push: how far the body waits behind the step and then goes after it */
 export const WALKS = {
     // he goes first. Long, even steps, each one finished before the next; the arm goes with it
@@ -18,6 +18,8 @@ export const WALKS = {
     leibish: { stride: 0.60, lift: 0.130, press: 0.020, push: 0.006, bob: 0.003, roll: 0.010, wide: 0.062, out: 0.20, hem: 0.42, water: 1 },
     // the stomach first, and no hurry. He pushes the water, it doesn't push him
     bathrobe: { stride: 0.84, lift: 0.138, press: 0.046, push: 0.030, bob: 0.014, roll: 0.040, wide: 0.098, out: 0.26, hem: 0.80, water: 1 },
+    // she walks it as she walks everything: the lamp in the other hand, and nobody is asked
+    mirel: { stride: 0.60, lift: 0.130, press: 0.020, push: 0.010, bob: 0.007, roll: 0.026, wide: 0.066, out: 0.16, hem: 0.90, water: 1 },
     // quick and neat, her knees high: these are her good slippers
     fraidy: { stride: 0.50, lift: 0.136, press: 0.018, push: 0.008, bob: 0.010, roll: 0.034, wide: 0.066, out: 0.12, hem: 0.80, water: 1 },
     // long legs, and he looks where he puts them
