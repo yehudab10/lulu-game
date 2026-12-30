@@ -109,7 +109,7 @@ export class Four {
         return {
             step: T => SND.step(T.bow || T.ground ? 3 : T.k), hop: () => { SND.hop(); this.air(); }, jump: () => { SND.jump(); rumble(0.1, 0.3, 60); this.air(); }, bump: () => { SND.bump(); rumble(0.3, 0.3, 80); this.air(); },
             land: (T, v, own) => {
-                if (T.bow && this.postW === null) this.postW = this.run.w + BOW - BOW / this.run.R.speed * this.G.slide + T4.street; if (T.bow && !this.ground) { this.ground = { x: 0, w: T.w + BOW / 2 + 198, hw: 5.2, hl: 200, y: 0, vx: 0, vw: -this.G.slide, rail: true, ground: true, bumps: [] }; this.pot = [0, 1, 2, 3].map(i => ({ x: [0.3, -1.6, 1.5, -0.2][i], w: T.w + BOW / 2 + 34 + i * 17, ph: i * 2 })); }
+                if (T.bow && this.postW === null) this.postW = this.run.w + BOW - BOW / this.run.R.speed * this.G.slide + T4.street; if (T.bow && !this.ground) { this.ground = { x: 0, w: T.w + BOW / 2 + 198, hw: 3.6, hl: 200, y: 0, vx: 0, vw: -this.G.slide, rail: true, ground: true, bumps: [] }; this.pot = [0, 1, 2, 3].map(i => ({ x: [0.3, -1.6, 1.5, -0.2][i], w: T.w + BOW / 2 + 34 + i * 17, ph: i * 2 })); }
                 if (v > 0.5) { SND.land(T.k === undefined ? 1 : T.k, v); this.puff(v); rumble(clamp(v * 0.05), 0.1, 70); } if (!T.bow && !T.ground && v > 0.5) { SND.note(TUNE[this.tune % TUNE.length], own); this.tune = own || this.run.alone ? this.tune + 1 : this.tune; } this.L.pose("stand", 0.10); this.foot = -(this.foot || 1);
             },
             soft: T => { this.miss++; SND.soft(); rumble(0.4, 0.2, 140); this.L.pose("crouch", 0.10); if (T.loose) { this.chairT = T; this.chair.visible = true; this.chairAge = 0; } }, up: () => { SND.up(); this.air(); },
