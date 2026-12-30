@@ -30,9 +30,9 @@ const SHOT = {
     wide: { t: [[0.10, 1.50, 3.05], [0.00, 1.32, -0.4], 52], w: [[0.10, 1.35, 2.30], [0.00, 1.18, -0.4], 42] },
     fraidy: { t: [[-0.42, 1.36, 0.72], [0.66, 1.04, -0.36], 40], w: [[-0.42, 1.34, 0.66], [0.52, 1.06, -0.36], 32] },
     lulu: { t: [[0.42, 1.36, 0.98], [-0.60, 1.26, -0.32], 47], w: [[0.42, 1.36, 0.88], [-0.46, 1.34, -0.34], 32] },
-    hands: { t: [[0.03, 1.45, 2.80], [0.03, 1.24, -0.3], 52], w: [[-0.02, 1.40, 1.36], [0.0, 1.22, -0.3], 40] },
+    hands: { t: [[0.03, 1.45, 2.85], [0.0, 1.24, -0.3], 58], w: [[-0.02, 1.40, 1.36], [0.0, 1.22, -0.3], 40] },
     tug: { t: [[0.34, 1.44, 1.30], [-0.33, 1.38, -0.30], 50], w: [[0.22, 1.36, 1.62], [-0.05, 1.28, -0.3], 42] },
-    drawers: { t: [[-0.06, 1.20, 1.42], [-0.02, 0.70, 0.02], 50], w: [[-0.10, 1.05, 0.95], [0.0, 0.68, 0.05], 38] },
+    drawers: { t: [[-0.06, 1.20, 1.42], [-0.02, 0.72, 0.02], 45], w: [[-0.10, 1.05, 0.95], [0.0, 0.68, 0.05], 38] },
     roll: { t: [[0.0, 2.05, 1.15], [0.0, 0.74, -0.34], 52], w: [[0.0, 1.75, 0.95], [0.0, 0.74, -0.40], 46] },
     whole: { t: [[0.0, 2.62, -0.13], [0.0, 0.74, -0.40], 50], w: [[0.0, 2.02, -0.08], [0.0, 0.74, -0.40], 48] },
     tickets: { t: [[0.17, 1.63, 0.25], [0.205, 0.75, -0.030], 27], w: [[0.17, 1.63, 0.25], [0.205, 0.75, -0.035], 16] },
@@ -190,7 +190,7 @@ function paperwork(dt) {
 function lens(dt) {
     const n = N, c = n.S.set.camera, tall = ctx.camera.aspect < 1; let e, l, f;
     if (n.shot === "follow") { const W = n.S.way; W.p(Math.min(1, n.u + 0.035), _d); n.fx = n.fx ? n.fx.lerp(_d, tau(dt, 2.6)) : _d.clone(); const x = cl(n.fx.x, -0.14, tall ? 0.14 : 0.04), z = n.fx.z, back = ease((n.u - 0.80) / 0.2), h = lerp(tall ? 1.26 : 1.24, tall ? 1.72 : 1.36, back); e = _g.set(x * (1 - 0.7 * back), C.top + h, lerp(z + 0.30, -0.12, back)); l = _q.set(x * (1 - 0.7 * back), C.top, lerp(z + 0.045, -0.38, back)); f = tall ? 50 : lerp(35, 42, back); }
-    else if (n.shot === "wind") { const p = n.lf || HERS; e = _g.set(p.x + 0.20, p.y + 0.16, p.z + 0.78); l = _q.set(p.x + 0.035, p.y + 0.02, p.z); f = tall ? 34 : 24; }
+    else if (n.shot === "wind") { const p = n.lf || HERS; e = _g.set(p.x + 0.20, p.y + 0.16, p.z + 0.78); l = _q.set(p.x + 0.035, p.y + 0.02, p.z); f = tall ? 28 : 24; }
     else { const s = SHOT[n.shot][tall ? "t" : "w"]; e = _g.set(...s[0]); l = _q.set(...s[1]); f = s[2]; }
     if (n.from) { const q = n.from; q.t += dt; const k = ease(q.t / q.sec); n.c.lerpVectors(q.c, e, k); n.l.lerpVectors(q.l, l, k); n.fov = lerp(q.f, f, k); if (q.t >= q.sec) n.from = null; } else { n.c.copy(e); n.l.copy(l); n.fov = f; } if (n.snap) { n.snap = false; n.from = null; n.c.copy(e); n.l.copy(l); n.fov = f; }
     n.S.face.position.copy(n.c); n.S.face.intensity = FACE[n.shot] ?? 0.12;

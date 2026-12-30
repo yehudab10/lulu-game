@@ -60,13 +60,13 @@ function off() { shot(null); H.prompt(""); N.near = null; drives(RS.bubbe, PI, (
 // ── the picture ──
 const from = (x, y, z, X, Y, Z, f) => [[x, y, z], [X, Y, Z], f];
 const SHOTS = {
-    key: { t: from(-34.05, 2.12, 151.62, -36.80, 1.16, 151.24, 45), w: from(-34.75, 1.84, 151.80, -36.75, 1.30, 151.28, 31) },          // (from the sidewalk, over the empty seat: both of them, and what goes from one hand to the other)
+    key: { t: from(-34.05, 2.12, 151.62, -36.80, 1.30, 151.12, 48), w: from(-34.75, 1.84, 151.80, -36.75, 1.30, 151.28, 31) },          // (from the sidewalk, over the empty seat: both of them, and what goes from one hand to the other)
     // City Hall, through the windshield: the two of them
-    front: { t: from(-32.95, 1.98, 151.40, -36.7, 1.16, 151.36, 45), w: from(-33.2, 1.78, 151.10, -36.7, 1.27, 151.36, 34) }, frontL: { t: from(-33.5, 2.80, 151.50, -36.9, 1.10, 151.36, 45), w: from(-33.5, 2.62, 151.25, -36.8, 1.26, 151.36, 33) },          // (L: she's in the back; from higher up, over the seat)
+    front: { t: from(-32.95, 1.98, 151.40, -36.7, 1.42, 151.36, 45), w: from(-33.2, 1.78, 151.10, -36.7, 1.27, 151.36, 34) }, frontL: { t: from(-33.5, 2.80, 151.50, -36.9, 1.36, 151.24, 46), w: from(-33.5, 2.62, 151.25, -36.8, 1.26, 151.36, 33) },          // (L: she's in the back; from higher up, over the seat)
     hers: { t: from(-34.4, 1.55, 149.9, -36.6, 1.04, 151.65, 48), w: from(-34.4, 1.48, 149.8, -36.3, 1.06, 151.6, 37) }, over: { t: from(-34.15, 1.72, 150.5, -37.0, 1.02, 151.5, 47), w: from(-34.2, 1.62, 150.3, -36.7, 1.06, 151.5, 36) },
     // her mother's: from the street, past the car, the path and the door
-    house: { t: from(79.6, 2.15, 191.2, 102.5, 1.7, 197.4, 50), w: from(83.0, 1.85, 188.6, 100.5, 2.0, 198.4, 40) }, seatL: { t: from(89.7, 2.75, 198.2, 91.15, 1.12, 194.6, 47), w: from(89.9, 2.55, 198.0, 91.2, 1.28, 194.6, 35) }, seat: { t: from(93.1, 1.72, 198.2, 91.2, 1.08, 194.7, 44), w: from(92.9, 1.62, 198.0, 91.0, 1.14, 194.7, 34) },
-    path: { t: from(92.2, 1.75, 196.4, 103.8, 1.50, 197.7, 54), w: from(92.8, 1.70, 192.2, 103.2, 1.55, 198.6, 36), to: { t: from(92.8, 1.75, 200.0, 103.8, 1.55, 197.0, 48), w: from(94.0, 1.70, 193.4, 103.4, 1.55, 198.5, 28) }, sec: 9 },
+    house: { t: from(79.6, 2.15, 191.2, 102.5, 2.2, 197.4, 50), w: from(83.0, 1.85, 188.6, 100.5, 2.0, 198.4, 40) }, seatL: { t: from(89.7, 2.75, 198.2, 91.15, 1.36, 194.6, 47), w: from(89.9, 2.55, 198.0, 91.2, 1.28, 194.6, 35) }, seat: { t: from(93.1, 1.72, 198.2, 91.2, 1.36, 194.7, 45), w: from(92.9, 1.62, 198.0, 91.0, 1.14, 194.7, 34) },
+    path: { t: from(92.2, 1.75, 196.4, 103.8, 1.95, 198.1, 54), w: from(92.8, 1.70, 192.2, 103.2, 1.55, 198.6, 36), to: { t: from(92.8, 1.75, 200.0, 103.8, 1.95, 197.9, 48), w: from(94.0, 1.70, 193.4, 103.4, 1.55, 198.5, 28) }, sec: 9 },
 };
 function look(dt, cam) { if (N.pic_ && N.pic) B.picture(N, dt, cam); }
 

@@ -3,6 +3,7 @@
 // Whenever something new can be tapped (an answer, a hand on a thing in the picture, a button, a pedal; the hand again when it belongs to another thing), the wait it turned up in is interrupted, the window
 // becomes each of the phones for two frames, and it's measured there: all of it in the window, nothing lying over it, big enough for a thumb, and the thing the hand is for is in the picture, too.
 // (a hand that is only there for a moment is measured where it was. Whoever plays with a controller has the thumb's buttons on the screen all the same, and nobody presses one before it's measured)
+// (played sideways, it's measured sideways: turning a phone round is a way for the picture, and it takes its time)
 // The second argument: what has to have turned up on the way, or nothing was measured. `up: true`: played upright, whatever the test is played in otherwise.
 const PHONES = [[320, 640], [360, 740], [390, 844]];
 const PAGE = `(async () => { if (window.__reach) return; const R = window.__reach = { seen: {}, wait: new Map(), at: new Map(), pend: [], fresh: () => R.pend.length > 0 }, L3 = window.__lulu3d, ctx = L3.ctx, S = ctx.five.S, D = "/3d/js/features/fivemin/";
@@ -24,9 +25,9 @@ const PAGE = `(async () => { if (window.__reach) return; const R = window.__reac
 module.exports = (base, want = [], o = {}) => ({ ...base, hasTouch: true, ...(o.up ? { viewport: { width: 390, height: 844 } } : {}), async run(t0) {
   const t = { ...t0 }, page = t0.page, met = new Set(), tries = {}; let seen = {};
   const look = async () => {
-    const was = page.viewportSize(), R = {}; for (const [w, h] of PHONES) { await page.setViewportSize({ width: w, height: h }); await t0.frames(2); for (const r of await page.evaluate("__reach.measure()")) (R[r.k] = R[r.k] || []).push({ ...r, at: `${w} × ${h}: ${r.gone ? "gone" : r.bad.join(", ") || "good"}${r.at ? ` (${r.at})` : ""}`, ok: !r.gone && !r.bad.length }); }
+    const was = page.viewportSize(), side = was.width > was.height, R = {}; for (const [w, h] of side ? PHONES.map(q => [q[1], q[0]]) : PHONES) { await page.setViewportSize({ width: w, height: h }); await t0.frames(2); for (const r of await page.evaluate("__reach.measure()")) (R[r.k] = R[r.k] || []).push({ ...r, at: `${w} × ${h}: ${r.gone ? "gone" : r.bad.join(", ") || "good"}${r.at ? ` (${r.at})` : ""}`, ok: !r.gone && !r.bad.length }); }
     await page.setViewportSize(was); await t0.frames(1);
-    for (const [k, L] of Object.entries(R)) { const [beat, id] = k.split("|"); if (L.some(r => r.gone) && !L.some(r => r.bad && r.bad.length) && (tries[k] = (tries[k] || 0) + 1) < 4) continue; await page.evaluate(k => __reach.mark(k), k); met.add(id); if (L.some(r => r.gone) && !L.some(r => r.bad && r.bad.length)) { console.log(`    ${beat}: ${id} is never there for long: ${L.map(r => r.at).join(" · ")}`); continue; } t0.check(`${beat}: ${id} can be tapped on every phone`, L.every(r => r.ok), L.filter(r => !r.ok).map(r => r.at).join(" · ")); }
+    for (const [k, L] of Object.entries(R)) { const [beat, id] = k.split("|"); if (L.some(r => r.gone) && !L.some(r => r.bad && r.bad.length) && (tries[k] = (tries[k] || 0) + 1) < 4) continue; await page.evaluate(k => __reach.mark(k), k); met.add(id); if (L.some(r => r.gone) && !L.some(r => r.bad && r.bad.length)) { console.log(`    ${beat}: ${id} is never there for long: ${L.map(r => r.at).join(" · ")}`); continue; } t0.check(`${beat}: ${id} can be tapped on every phone${side ? ", held sideways" : ""}`, L.every(r => r.ok), L.filter(r => !r.ok).map(r => r.at).join(" · ")); }
     await page.evaluate("__reach.done()"); seen = await page.evaluate("__reach.seen");
   };
   t.until = async (code, label, timeout) => { for (;;) {
