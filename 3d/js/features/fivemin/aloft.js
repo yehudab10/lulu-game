@@ -51,15 +51,15 @@ export function aloft(S) {
         upward(k) { root.updateWorldMatrix(true, true); L.B.head.getWorldPosition(b); at(L, 0, 0.05, 0.10, a); M.look(look.lerpVectors(a, b, k)); },
         shot(name) {
             const y = room.position.y + Y, x = STAND.x, z = STAND.z; return {
-                two: { t: [[0.05, y + 1.24, z - 2.66], [0.02, y + 1.12, z], 53], w: [[0.22, y + 1.22, z - 2.25], [0, y + 1.10, z], 47] },
-                gives: { t: [[0.10, y + 1.24, z - 2.64], [0.02, y + 1.06, z], 53], w: [[0.22, y + 1.20, z - 2.05], [0, y + 1.08, z], 48] },
+                two: { t: [[0.05, y + 1.24, z - 2.66], [0.02, y + 1.12, z], 53], w: [[0.22, y + 1.26, z - 2.30], [0, y + 1.29, z], 49] },
+                gives: { t: [[0.10, y + 1.24, z - 2.64], [0.02, y + 1.06, z], 53], w: [[0.22, y + 1.24, z - 2.20], [0, y + 1.24, z], 50] },
                 hands: { t: [[0.10, y + 0.92, z - 1.62], [0.02, y + 0.80, z], 34], w: [[0.20, y + 0.96, z - 1.45], [0, y + 0.82, z], 30] },
                 mirel: { t: [[0.42, y + 1.16, z - 1.55], [-x + 0.01, y + 1.07, z], 36], w: [[-0.28, y + 1.16, z - 1.60], [-x + 0.16, y + 1.10, z], 34] },
                 lulu: { t: [[-0.42, y + 1.20, z - 1.55], [x - 0.01, y + 1.14, z], 36], w: [[0.28, y + 1.20, z - 1.60], [x - 0.16, y + 1.18, z], 34] },
             }[name];
         },
         tick(dt, o = {}) {
-            if (!root.visible) return; const who = talk.speaking(), night = 1 - day; front.intensity = 1.5 * night + 1.1 * day; front.color.set("#ffd9a6").lerp(_w, day); cool.intensity = 0.7 * night + 1.0 * day; glass.emissiveIntensity = 0.9 * night + 0.12; bulb.material.color.set("#ffe9bd").multiplyScalar(0.35 + 0.65 * night);
+            if (!root.visible) return; const who = talk.speaking(), night = 1 - day; front.intensity = 2.3 * night + 1.1 * day; front.color.set("#ffd9a6").lerp(_w, day); cool.intensity = 0.7 * night + 1.0 * day; glass.emissiveIntensity = 0.9 * night + 0.12; bulb.material.color.set("#ffe9bd").multiplyScalar(0.35 + 0.65 * night);
             if (teaK >= 0) {
                 const k = teaK * teaK * (3 - 2 * teaK), g = 0.045, wM = cl(1.25 - teaK * 1.6), wL = cl((teaK - 0.35) * 2.6); at(M, 0.02, 0.86, 0.27, a); at(L, 0.0, 0.92, 0.25, b); q.lerpVectors(a, b, k); q.y += Math.sin(k * PI) * 0.03; tea.position.copy(q); root.worldToLocal(tea.position);
                 for (const [f, w] of [[M, wM], [L, wL]]) { const s = Math.sin(f.obj.rotation.y), c = Math.cos(f.obj.rotation.y), H = (e, left) => ({ x: q.x + c * e, y: q.y + 0.035, z: q.z - s * e, w, left, g: 0.42 }); f.hand = w > 0.01 ? H(-g, false) : null; f.hand2 = w > 0.01 ? H(g, true) : null; }

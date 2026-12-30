@@ -47,9 +47,9 @@ export const SHOTS = {
     both: { t: [[2.0, 1.58, 53.3], [-1.70, 0.93, 51.22], 60], w: [[1.5, 1.42, 53.3], [-1.75, 1.10, 51.2], 39] },
     ninth: { t: [[-0.10, 1.62, 53.55], [-1.95, 0.90, 51.75], 44], w: [[0.05, 1.50, 53.6], [-1.80, 1.00, 51.75], 36] },
     step: { t: [[-2.55, 1.50, 55.00], [-3.50, 0.80, 52.45], 50], w: [[-2.45, 1.40, 54.75], [-3.36, 0.86, 52.45], 40] },
-    walk: { t: [[2.2, 2.2, 45.4], [-4.5, 1.15, 51.75], 62], w: [[1.6, 2.0, 45.6], [-4.9, 1.15, 51.9], 44] },
+    walk: { t: [[4.4, 2.5, 43.2], [-2.5, 1.15, 50.2], 66], w: [[1.6, 2.0, 45.6], [-4.9, 1.15, 51.9], 44] },
     hand: { t: [[-11.55, 1.52, 51.95], [-9.62, 1.22, 52.95], 46], w: [[-11.70, 1.45, 52.00], [-9.75, 1.28, 52.95], 36], to: { t: [[-11.25, 1.50, 52.12], [-9.62, 1.25, 52.95], 44], w: [[-11.45, 1.44, 52.12], [-9.75, 1.30, 52.95], 34] }, sec: 9 },
-    her: { t: [[-2.52, 1.46, 49.85], [-2.38, 0.95, 52.0], 38], w: [[-2.62, 1.42, 49.95], [-2.12, 1.10, 52.0], 34] },
+    her: { t: [[-2.52, 1.46, 49.80], [-2.38, 1.03, 52.0], 39], w: [[-2.62, 1.42, 49.95], [-2.12, 1.10, 52.0], 34] },
     lulu: { t: [[-0.55, 1.66, 53.75], [-1.16, 1.10, 50.65], 38], w: [[-0.45, 1.58, 53.6], [-1.32, 1.23, 50.65], 33] },
     looks: { t: [[0.15, 1.55, 56.3], [-2.92, 0.76, 52.45], 56], w: [[-0.3, 1.40, 55.6], [-3.05, 0.80, 52.5], 38] },
 };
@@ -95,7 +95,7 @@ function rolling(dt, tap) {
 }
 function tick(dt) {
     N.t += dt; const n = N, says = talk.speaking(); thumbs.pedals(false); N.clock.tick(dt); if (N !== n) return; const tap = N.phase !== "push" && pressed(); if (N.phase === "up" && N.up && tap && N.t - (N.deedAt || 0) > 0.6) deed(); rolling(dt, tap); N.gold.tick(dt); N.push.tick(dt, { talk: says, mine: N.phase === "push" }); N.V.to("night-out", 1, { tc: 0.3 }); N.V.tick();
-    if (N.phase === "push" && !N.push.away) { const z = N.push.z + 4, q = _v.set(-6.5, 1.3, z); if (N.t > (N.look || 0)) { N.look = N.t + 3.4; N.M.look(Math.sin(N.t * 1.7) > -0.4 ? q.clone() : null); } } const m = N.phase === "up" || N.phase === "hold" && N.mx < -5 ? 2.6 : 0; N.moon.intensity += (m - N.moon.intensity) * tau(dt, 2);
-    N.asks = N.push.near || !ctx.paused && (N.sees || N.up); if (!ctx.paused && !N.push.near) { if (N.sees || N.up) { _v.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld); if (N.up) _v.set(EA.door[0], 0.95, EA.door[1]); promptAt(glyph("interact"), _v, N.S.set.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); } }
+    if (N.phase === "push" && !N.push.away) { const z = N.push.z + 4, q = _v.set(-6.5, 1.3, z); if (N.t > (N.look || 0)) { N.look = N.t + 3.4; N.M.look(Math.sin(N.t * 1.7) > -0.4 ? q.clone() : null); } } const near = N.phase === "talk", m = near ? 1.5 : N.phase === "up" || N.phase === "hold" && N.mx < -5 ? 2.6 : 0; if (near && !N.close) { N.close = true; N.moon.position.set(-2.95, 1.30, 50.2); N.moon.color.set("#e6dcff"); /* (by the cart: a little light on her face from the front) */ } N.moon.intensity += (m - N.moon.intensity) * tau(dt, 2);
+    let sees = false; if (N.sees && N.phase === "hold") { const h = _v.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld).project(N.S.set.camera); sees = h.z < 1 && Math.abs(h.x) < 0.92 && Math.abs(h.y) < 0.92; } /* (a hand for the cart only in a picture that has the cart in it) */ N.asks = N.push.near || !ctx.paused && (sees || N.up); if (!ctx.paused && !N.push.near) { if (sees || N.up) { _v.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld); if (N.up) _v.set(EA.door[0], 0.95, EA.door[1]); promptAt(glyph("interact"), _v, N.S.set.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); } }
     const cam = N.S.set.camera; N.eye.look(dt, cam);
 }
