@@ -6,10 +6,12 @@
 // Each file has BEATS, COND, ACT, PLACES, SETS of its own; here they're only put in order. Names: wr… (5.5), ab… (5.6), hd… (5.7), th… (5.8). A name belongs to one file only.
 // FACTS.  from before: came "with" | "back" | "late" · crossed "honked" | … · cake "four" | "six" · missed: how many coins in 1.1 · crate: she stopped at the window in 1.6.
 //   new: wrote: what she wrote on the road (wrote.js, line.js; "": nothing) · own: how many of the last coins are hers, 0 … 8 · waited: "once" | "again" | "five" (hold)
+import * as trail from "./trail.js";
+import * as east from "./east.js";
 import * as write from "./write.js";
 import * as above from "./above.js";
 import * as hold from "./hold.js";
 import * as them from "./them.js";
-const ALL = [write, above, hold, them], all = k => Object.assign({}, ...ALL.map(m => m[k] || {}));
-export const CH5 = { n: 5, name: "THE TRAIL", upto: null, beats: [...write.BEATS, ...above.BEATS, ...hold.BEATS, ...them.BEATS] };
+const ALL = [trail, east, write, above, hold, them], all = k => Object.assign({}, ...ALL.map(m => m[k] || {}));
+export const CH5 = { n: 5, name: "THE TRAIL", upto: null, beats: [...trail.BEATS, ...east.BEATS, ...write.BEATS, ...above.BEATS, ...hold.BEATS, ...them.BEATS] };
 export const COND = all("COND"), ACT = all("ACT"), PLACES = all("PLACES"), SETS = all("SETS");
