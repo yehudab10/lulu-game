@@ -1,4 +1,4 @@
-// features/fivemin/strings.js — 4.3 THE STRINGS and 4.6 THIRTY-EIGHT, both in the lobby of City Hall (chapter 4), state "smHall": the room is lobbyset.js. The names of its questions and deeds begin with hl….
+// features/fivemin/strings.js — 4.3 THE STRINGS, in the lobby of City Hall (chapter 4), state "smHall": the room is lobbyset.js. The names of its questions and deeds begin with hl….
 // 4.3: in by the glass door, a number out of the machine, and beside the red 37 five strings. Each does something in another room, and one sees it there (panes.js). ✋ or a finger on the string itself; two at once, quickly: after a while it all falls into a beat, and the scissors
 // wait for the player. After three of them, or a minute, the thick one gives: 38. Then somebody pulls it back. Whoever does nothing takes a number, stands before the strings, and the thick one takes her hand.
 import * as THREE from "three";
@@ -16,6 +16,7 @@ import * as FOLK from "./people.js";
 import * as F from "./neighbors.js";
 import * as thumbs from "./thumbs.js";
 import { faces } from "./guard.js";
+import { dressed } from "./uptown.js";
 import { makeLobby, HL, STRINGS as CORDS } from "./lobbyset.js";
 import { panes } from "./panes.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
@@ -46,7 +47,7 @@ function lens(dt) {
 }
 
 export function enter() {
-    HUD.prompt(""); const her = FOLK.mirel(), S = makeLobby({ back: facts().came === "late", her }), L = F.lulu(); S.set.scene.add(L.obj); her.feel("calm"); her.pose("sit", 0);
+    HUD.prompt(""); const her = dressed(FOLK.mirel()), S = makeLobby({ back: facts().came === "late", her }), L = F.lulu(); S.set.scene.add(L.obj); her.feel("calm"); her.pose("sit", 0);
     N = { S, L, her, P: panes(S.set, PANES), ears: ears("lobby"), t: 0, ht: 0, idle: 0, phase: "in", p: new V3(0.05, 0, 2.35), h: PI, v: 0, at: 0, face: 0, shake: 0, c: new V3(), l: new V3(), fov: 50, snap: true, done: new Set(), tried: new Set(), log: [], pulls: [], loop: {}, bar: 0, wait: false, auto: false, step: 0 };
     N.shot = ""; cut("door"); lens(0); setState("smHall");
 }
@@ -145,5 +146,4 @@ export const ACT = {};
 export const PLACES = {};
 export const SETS = { hlstrings: { need, enter } };
 export const STRINGS = { id: "strings", cut: true, from: { set: "hlstrings" }, steps: [0.9, "hellocity", ["until", "hlnumber"], "fourtwelve", ["until", "hlgave"], "whosthat", 0.6] };
-export const BUNIM = { id: "bunim", cut: true, from: { place: "sthall", mirel: "car" }, steps: ["itsaid38", "thatwasme", "ohnever", "sitwobbles", "yourshoe", "hatstore", "couldsee", "itcameup", "in1971", "whatdidyoudo", "tiedmyshoe", "aboutaletter", "hermother", "sincechanukah", "whichone", "awalk", "redhair", "fromabottle", "sheshere", "whatday", "itswednesday", "shesaidthursday", "almostthursday", "sotomorrow", 0.6] };
-export const BEATS = [STRINGS, BUNIM];
+export const BEATS = [STRINGS];

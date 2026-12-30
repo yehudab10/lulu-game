@@ -164,6 +164,4 @@ The people in the street are our own made voices (`make/street-talk.py`); wicker
 
 The scene of `look/corner.html`, drawn again by the look's own code with mouths that follow the voices. Its credits: `3d/blender/story/base/CREDITS.md`.
 
-**The casting for "Back in Five Minutes"** (`3d/docs/next/five/voices/`): Qwen3-TTS 1.7B VoiceDesign and Base (Apache 2.0), from written descriptions (`make/five-cast.py`), no recording of a person as a model. Rain, wipers, motor, belt and door are computed (`make/five-demo.py`); the thunder is the sea scene's (`CREDITS-SEA.md`).
-
 **The lines of Story Mode in the game** (`3d/assets/fivemin/voice/`, made by `make/five-voice.py`; whose take is whose: `WHO` there, the takes in `make/takes-five/`): Qwen3-TTS 1.7B VoiceDesign and Base (Apache 2.0, read on the model's page), every voice from a written description (`make/five-cast.py`), no recording of a person as a model. Fraidy and the three shouts were made lower with the WORLD vocoder (pyworld, MIT). Phone, car speaker, rooms and distance are computed. Checked with faster-whisper small.en (MIT), SpeechBrain ECAPA (Apache 2.0) and wav2vec2-lv-60-espeak-cv-ft (Apache 2.0); nothing of those is in the game.
