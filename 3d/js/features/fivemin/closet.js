@@ -19,7 +19,7 @@ import { fade } from "./stage.js";
 import { makeCloset, C } from "./closetset.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** lead: one sees a tug come for so long · grace: and so long after it's there it still counts · elbow: who does nothing for so long is helped · draw: the finger's fastest, plans' lengths a second · help: after so many seconds of trying any push will do */
-export const GO = { lead: 1.45, grace: 0.45, elbow: 8, draw: 0.62, stick: 0.40, help: 40, near: 0.13 };
+export const GO = { lead: 1.45, grace: 0.45, elbow: 8, draw: 0.34, stick: 0.26, help: 40, near: 0.13 };
 const LULU = [-0.61, -0.30], FRAIDY = C.chair, HERS = new V3(0.27, 0.96, -0.22), UP = new V3(0, 1, 0);
 let N = null; export const now = () => N;
 export const need = () => { fetchHome("windows"); return FOLK.ready("lulu", "fraidy"); };
@@ -108,7 +108,7 @@ function asks(n, dt) {
     const W = n.S.way, f = n.finger, c = n.S.set.camera; let go = 0; W.dir(n.u, _d);
     const x = input.moveX || 0, y = input.moveY || 0, l = Math.hypot(x, y); if (l > 0.2) { const k = (x * _d.x + y * _d.z) / l; if (k > 0.1 || n.tries > GO.help) go = Math.max(go, GO.stick * Math.min(1, l) * dt * (n.tries > GO.help ? 1 : 0.35 + 0.65 * k)); n.tries += dt; n.still = 0; }
     if (f.on) {          // (where the thumb is on the paper; and if it's somewhere else, which way it's drawing)
-        n.tries += dt; _r.set(f.x / innerWidth * 2 - 1, 1 - f.y / innerHeight * 2); ray.setFromCamera(_r, c); if (ray.ray.intersectPlane(table, _g)) { let best = n.u, bd = GO.near * (n.tries > GO.help ? 3 : 1); for (let k = 0; k <= 22; k++) { const u = n.u + k * 0.0075; if (u > n.top) break; const d = W.p(u, _t).distanceTo(_g); if (d < bd - 0.0005) { bd = d; best = u; } } if (best > n.u) { go = Math.max(go, Math.min(best - n.u, GO.draw * dt)); n.still = 0; } }
+        n.tries += dt; _r.set(f.x / innerWidth * 2 - 1, 1 - f.y / innerHeight * 2); ray.setFromCamera(_r, c); if (ray.ray.intersectPlane(table, _g)) { let best = n.u, bd = GO.near * (n.tries > GO.help ? 3 : 1); for (let k = 0; k <= 22; k++) { const u = Math.min(n.top, n.u + k * 0.0075), d = W.p(u, _t).distanceTo(_g); if (d < bd - 0.0005) { bd = d; best = u; } } if (best > n.u) { go = Math.max(go, Math.min(best - n.u, GO.draw * dt)); n.still = 0; } }
         const m = Math.hypot(f.dx, f.dy); if (m > 0.5) { const per = 2 * Math.tan(c.fov * PI / 360) * (c.position.y - C.top) / innerHeight, k = (f.dx * _d.x + f.dy * _d.z) * per; if (k > 0) { go = Math.max(go, Math.min(k * 1.25 / W.len, GO.draw * dt)); n.still = 0; } else if (n.tries > GO.help) go = Math.max(go, GO.draw * 0.5 * dt); } }
     f.dx = f.dy = 0; if (n.hit) { n.hit = false; n.push = Math.min(n.top, Math.max(n.push || 0, n.u) + 0.115); n.still = 0; } if (n.push > n.u) go = Math.max(go, Math.min(n.push - n.u, 0.34 * dt)); return go;
 }
@@ -188,7 +188,7 @@ function paperwork(dt) {
 }
 function lens(dt) {
     const n = N, c = n.S.set.camera, tall = ctx.camera.aspect < 1; let e, l, f;
-    if (n.shot === "follow") { const W = n.S.way; W.p(Math.min(1, n.u + 0.035), _d); n.fx = n.fx ? n.fx.lerp(_d, tau(dt, 2.6)) : _d.clone(); const x = cl(n.fx.x, -0.14, 0.14), z = n.fx.z, back = ease((n.u - 0.80) / 0.2), h = lerp(tall ? 1.26 : 0.80, tall ? 1.72 : 1.10, back); e = _g.set(x * (1 - 0.7 * back), C.top + h, lerp(z + 0.30, -0.12, back)); l = _q.set(x * (1 - 0.7 * back), C.top, lerp(z + 0.045, -0.38, back)); f = 50; }
+    if (n.shot === "follow") { const W = n.S.way; W.p(Math.min(1, n.u + 0.035), _d); n.fx = n.fx ? n.fx.lerp(_d, tau(dt, 2.6)) : _d.clone(); const x = cl(n.fx.x, -0.14, tall ? 0.14 : 0.04), z = n.fx.z, back = ease((n.u - 0.80) / 0.2), h = lerp(tall ? 1.26 : 1.24, tall ? 1.72 : 1.36, back); e = _g.set(x * (1 - 0.7 * back), C.top + h, lerp(z + 0.30, -0.12, back)); l = _q.set(x * (1 - 0.7 * back), C.top, lerp(z + 0.045, -0.38, back)); f = tall ? 50 : lerp(35, 42, back); }
     else if (n.shot === "wind") { const p = n.lf || HERS; e = _g.set(p.x + 0.20, p.y + 0.16, p.z + 0.78); l = _q.set(p.x + 0.035, p.y + 0.02, p.z); f = tall ? 34 : 24; }
     else { const s = SHOT[n.shot][tall ? "t" : "w"]; e = _g.set(...s[0]); l = _q.set(...s[1]); f = s[2]; }
     if (n.from) { const q = n.from; q.t += dt; const k = ease(q.t / q.sec); n.c.lerpVectors(q.c, e, k); n.l.lerpVectors(q.l, l, k); n.fov = lerp(q.f, f, k); if (q.t >= q.sec) n.from = null; } else { n.c.copy(e); n.l.copy(l); n.fov = f; } if (n.snap) { n.snap = false; n.from = null; n.c.copy(e); n.l.copy(l); n.fov = f; }
