@@ -26,4 +26,4 @@ def shorthair(b, F, c, edge, front, tones, body=.006, w=.0085, L=.070, rows=((0.
         for i in range(m):
             a = ((i + .5 * (r % 2)) / m * 2 - 1) * math.pi + R.normal(0, .04); y0 = lo(a) + (.22 if abs(a) > 1.34 else .0); y = min(.985, y0 + (.985 - y0) * (h + R.normal(0, .02))); g = math.sqrt(1 - y * y); d = np.array([math.sin(a) * g, y, math.cos(a) * g]); l = L * R.uniform(.80, 1.12); end = nrm(d + flow(d) * l * .5 / .172); col = pick()
             if d @ ax > under and end @ ax > under: continue
-            hi = (.0055 + .004 * (r == 0)) * float(S(1.2, .5, abs(a))) * (r < 2); z = body * (.78 + .07 * r); lock(b, F, c, d, l, w * R.uniform(.80, 1.25), (z - .003, z + .0030 + hi, z + .0012), (col * .84, col, pick() * .84), R.uniform(0, 3), R.normal(0, .35))
+            hi = (.0055 + .004 * (r == 0)) * float(S(1.2, .5, abs(a))) * (r < 2); z = body * (.78 + .07 * r); lock(b, F, c, d, l, w * R.uniform(.80, 1.25), (z - .0055, z + .0020 + hi, z + .0006), (col * .84, col, pick() * .84), R.uniform(0, 3), R.normal(0, .16))
