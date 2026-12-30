@@ -68,7 +68,7 @@ const runner = () => pic(128, 512, (x, w, h) => { x.fillStyle = "#6a2f34"; x.fil
 
 // ───────────── shapes ─────────────
 /** A box with soft corners in plan and a small bevel: cushions, a refrigerator, a chair. */
-function soft(w, h, d, r = 0.05, b = 0.012, seg = 4) { const s = new THREE.Shape(), x = w / 2 - b, z = d / 2 - b, q = Math.min(r, x, z); s.moveTo(-x + q, -z); s.lineTo(x - q, -z); s.quadraticCurveTo(x, -z, x, -z + q); s.lineTo(x, z - q); s.quadraticCurveTo(x, z, x - q, z); s.lineTo(-x + q, z); s.quadraticCurveTo(-x, z, -x, z - q); s.lineTo(-x, -z + q); s.quadraticCurveTo(-x, -z, -x + q, -z); const g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: seg }); g.rotateX(-PI / 2).translate(0, -h / 2 + b, 0); return g; }
+export function soft(w, h, d, r = 0.05, b = 0.012, seg = 4) { const s = new THREE.Shape(), x = w / 2 - b, z = d / 2 - b, q = Math.min(r, x, z); s.moveTo(-x + q, -z); s.lineTo(x - q, -z); s.quadraticCurveTo(x, -z, x, -z + q); s.lineTo(x, z - q); s.quadraticCurveTo(x, z, x - q, z); s.lineTo(-x + q, z); s.quadraticCurveTo(-x, z, -x, z - q); s.lineTo(-x, -z + q); s.quadraticCurveTo(-x, -z, -x + q, -z); const g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: seg }); g.rotateX(-PI / 2).translate(0, -h / 2 + b, 0); return g; }
 const lathe = (pts, n = 18) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n);
 const pipe = (pts, r, n = 5, k = 12) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), k, r, n);
 

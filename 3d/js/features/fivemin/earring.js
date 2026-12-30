@@ -35,7 +35,7 @@ function list(set) { const map = set.own(pic(200, 260, (x, w, h) => { x.fillStyl
 function poses(b, l) {
     const Q = b.def.poses, U = l.def.poses; if (!Q.offer) { const R = Q.lock.R, m = v => [-v[0], v[1], v[2]]; Q.lockL = { ...Q.lock, L: { ...R, h: m(R.h), e: m(R.e), f: m(R.f), p: m(R.p) }, R: Q.fist.R }; Q.offer = { ...Q.fist, stiff: true, chest: [0.06, -0.10, 0], R: { ...Q.fist.R, h: [-0.150, 0.800, 0.340], e: [-1, -0.5, -0.4], f: [0.10, 0.05, 1], p: [0.10, 0.98, 0], g: 0.80 } }; }
     const low = (p, h) => ({ ...U.unscrew, spine: [0.12, 0, 0], chest: [0.12, 0, 0], head: [0.06, 0, 0.03], R: { ...p.R, h }, live: p.live }); U.palmLap || Object.assign(U, { palmLap: low(U.palm, [0.000, 0.720, 0.330]), offerLap: low(U.palm, [0.055, 0.900, 0.400]), reads: { ...U.stand, head: [0.10, 0, 0.03], R: { h: [-0.055, 1.045, 0.330], e: [-1, -0.9, -0.2], f: [0.22, 0.72, 0.62], p: [0.55, 0.30, -0.72], g: 0.62, ix: 0.45, th: 0.9 } } });
-    Object.assign(b.def.moods || (b.def.moods = {}), { quiet: { heavy: 0.20, sad: 0.18, press: 0.10, head: [0.02, 0, 0.02] }, away: { heavy: 0.26, sad: 0.42, press: 0.24, browL: 0.10, browR: 0.10, head: [0.03, 0, 0.02] }, held: { heavy: 0.30, sad: 0.72, press: 0.62, browL: 0.18, browR: 0.18, head: [0.05, 0, 0.02] }, plain: { heavy: 0.28, sad: 0.60, press: 0.10, head: [0.01, 0, 0] }, fond: { smile: 0.42, sad: 0.35, squint: 0.20, heavy: 0.10, head: [-0.02, 0, 0.05] } }); b.face_.own = b.def.moods; l.def.moods.hears = { sad: 0.55, browL: 0.36, browR: 0.36, head: [0, 0, 0.03] };
+    Object.assign(b.def.moods || (b.def.moods = {}), { quiet: { heavy: 0.20, sad: 0.18, press: 0.10, head: [0.02, 0, 0.02] }, away: { heavy: 0.26, sad: 0.42, press: 0.24, browL: 0.10, browR: 0.10, head: [0.03, 0, 0.02] }, held: { heavy: 0.30, sad: 0.72, press: 0.62, browL: 0.18, browR: 0.18, head: [0.05, 0, 0.02] }, plain: { heavy: 0.28, sad: 0.60, press: 0.10, head: [0.01, 0, 0] }, fond: { smile: 0.42, sad: 0.35, squint: 0.20, heavy: 0.10, head: [-0.02, 0, 0.05] } }); b.face_.own = b.def.moods; l.def.moods.hears = { sad: 0.95, browL: 0.62, browR: 0.62, wide: 0.22, head: [0, 0, 0.03] };
 }
 
 export function enter() {
@@ -59,7 +59,7 @@ const SHOTS = {
     // both of them: hers is the face one sees, she's turned away from Lulu
     two: { t: [[-2.46, 1.24, 2.50], [-1.93, 1.00, 0.50], 46], w: [[-2.55, 1.20, 2.36], [-1.80, 1.04, 0.42], 31], who: "BL", back: "photos", fill: [-1.85, 1.05, 1.30, 0.62], slow: 0.16 },
     face: { t: [[-2.32, 1.10, 2.26], [-2.02, 0.99, 0.72], 36], w: [[-2.32, 1.10, 2.26], [-1.98, 1.01, 0.66], 26], who: "B", back: "photos", fill: [-2.10, 1.05, 1.14, 0.55], slow: 0.12 },
-    lulu: { t: [[-1.32, 1.20, 1.90], [-1.85, 1.06, 0.40], 27], w: [[-1.32, 1.20, 1.90], [-1.90, 1.06, 0.40], 21], who: "L", back: "photos", fill: [-1.85, 1.05, 1.30, 0.62], slow: 0.08 },
+    lulu: { t: [[-1.32, 1.20, 1.90], [-1.85, 1.06, 0.40], 32], w: [[-1.32, 1.20, 1.90], [-1.90, 1.06, 0.40], 21], who: "L", back: "photos", fill: [-1.85, 1.05, 1.30, 0.62], slow: 0.08 },
     close: { t: [[-1.10, 1.02, 0.30], [-1.84, 0.99, 0.72], 17], w: [[-1.10, 1.02, 0.30], [-1.84, 0.99, 0.72], 14], who: "BL", fill: [-2.10, 1.05, 1.14, 0.55] },
     // over their heads: everybody on that wall
     wall: { t: [[-2.52, 1.42, -1.00], [-1.98, 1.20, 1.6], 50], w: [[-2.60, 1.45, -0.95], [-1.95, 1.22, 1.6], 42], who: "", slow: 0.30 },
