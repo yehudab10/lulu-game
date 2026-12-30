@@ -1,6 +1,6 @@
 # VOICES: ten new ones for the whole season
 
-*For whoever records season 2, 2026-12-30. 203 lines on six pages, about nine minutes of talk; in a single play-through fewer, because of the three endings and the either/ors. How it's done technically: `3d/docs/story/sound/make/README.md` on `ci/five-voices` (one recording a line, silent when the text has changed). **Record a chapter only when it has been played through with captions once.** Lines change then.*
+*For whoever records season 2, 2026-12-30. 204 lines on six pages, about nine minutes of talk; in a single play-through fewer, because of the three endings and the either/ors. How it's done technically: `3d/docs/story/sound/make/README.md` on `ci/five-voices` (one recording a line, silent when the text has changed). **Record a chapter only when it has been played through with captions once.** Lines change then.*
 
 ## Already there (from season 1, nothing to look for)
 
@@ -36,11 +36,11 @@
 | Marisol: `imeating` `mysandwich` | the man from six: `inparts` `inapril` `roomforleg` |
 | the wife on the couch: `nicebreeze` | the man on the ladder: `congrats` |
 | the nurse: `everyevening` | the truck driver: `itssigned` `notonorder` |
-| on the telephone: `wherefirewood` `toomuchlasagna` `permitshungry` | the doorman: `thursdaythisway` |
+| on the telephone: `wherefirewood` `toomuchlasagna` | the doorman: `thursdaythisway` |
 | the sidewalk: `nicetoit` `moreleft` `thatsthursday` `shehasthursday` | the man with a clock: `itcamedown` `somebodysleeps` |
 
 **The rest goes to small parts from season 1** who are free here and whom nobody will recognize in one sentence: DRIVEWAY, SHEETS, COUSIN, KNEE, COOK, MAN.
-- on the telephone: `treeoncar` `lostparrot` `iammorris`
+- on the telephone: `treeoncar` `lostparrot` `iammorris` `permitshungry` (the two of a pair are always two voices)
 - the sidewalk: `isthatallowed` `takeittake` `dripping` `herleft` `isthisforme`
 - the bathrobe man `isanybody` · the host `whatdoyouthink` `anythingatall` · the man with keys `itwashere` `whodoesthat`
 
