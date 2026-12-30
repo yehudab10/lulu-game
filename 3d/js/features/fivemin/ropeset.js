@@ -26,7 +26,7 @@ export function makePlace({ low = false, deep = DEEP.ankle, cars = 0 } = {}) {
 
     // ── Malka's minibus ── only as much of it as one sees from outside: a floor, a roof, a side with windows, an open door in it, benches, and one lamp
     let sash = null; const bus = new THREE.Group(), DOOR = { z: [-2.35, -1.45], floor: 0.40, step: 0.19 }; bus.position.set(ROPE.bus[0], -deep, ROPE.bus[1]); bus.rotation.y = ROPE.bus[2]; bus.scale.z = -1; /* (it comes from the tower's side: its front looks at her) */ scene.add(bus); {
-        const W = 1.05, H = 2.45, z0 = -3.1, z1 = 3.1, cream = std("#d9cda9", { roughness: 0.45 }), band = std("#7d2f38", { roughness: 0.45 }), dark = std("#15171c"), inside = std("#8d8468"), rub = std("#101114"), glass = std("#0d1420", { roughness: 0.15, transparent: true, opacity: 0.42 }), G = [], box = (w, h, d, m, x, y, z) => { const o = B.box(w, h, d, m, x, y, z); G.push(o); return o; };
+        const W = 1.05, H = 2.45, z0 = -3.1, z1 = 3.1, cream = std("#d9cda9", { roughness: 0.45 }), band = std("#7d2f38", { roughness: 0.45 }), dark = std("#15171c"), inside = std("#8d8468"), rub = std("#101114"), glass = std("#0d1420", { roughness: 0.42, transparent: true, opacity: 0.42 }), G = [], box = (w, h, d, m, x, y, z) => { const o = B.box(w, h, d, m, x, y, z); G.push(o); return o; };
         box(W * 2, 0.10, z1 - z0, dark, 0, DOOR.floor - 0.05, 0); box(W * 2, 0.08, z1 - z0, cream, 0, H, 0); box(W * 2 - 0.1, 0.02, z1 - z0 - 0.1, inside, 0, H - 0.05, 0);
         // far side, back, front
         box(0.06, 0.70, z1 - z0, cream, -W, 0.62, 0); box(0.05, 0.12, z1 - z0, band, -W - 0.01, 0.86, 0); box(W * 2, 0.95, 0.06, cream, 0, 0.75, z0); box(W * 2, 0.95, 0.06, cream, 0, 0.75, z1); for (const x of [-W, W]) for (const z of [z0, -1.40, 0.1, 1.6, z1]) box(0.07, H - 0.97, 0.09, cream, x, 0.97 + (H - 0.97) / 2, z);
@@ -105,7 +105,7 @@ vec4 p=modelMatrix*vec4(transformed,1.);w=p.xyz;c=color.rgb;float a=max(p.y,0.);
         /** seen: how much light there is on it · k: −1 it hasn't come yet … 0 it's under them … 1 it has gone by · side: where it comes from · z: where one looks */
         wave(k, side, z, seen = 1) { crest.visible = Math.abs(k) < 1; WU.uK.value = (1 - Math.abs(k) ** 3) * seen; crest.position.set(-side * k * 17, 0.015, z); crest.scale.x = side < 0 ? 1 : -1; },
         rings(x, z, size = 1) { const i = nr++ % NR; ring.setMatrixAt(i, M.compose(P.set(x, 0.012, z), Q.identity(), sc.setScalar(size))); ring.instanceMatrix.needsUpdate = true; rk.array[i] = 0; },
-        beam(ax, ay, az, w, on) { const b = S.BU; b.uQ.value.set(ax, ay, az); b.uR.value.set(0.7, w); b.uK.value = on; S.eye.material.uniforms.uK.value = 0.12 + 1.1 * on; },
+        beam(ax, ay, az, w, on) { const b = S.BU; b.uQ.value.set(ax, ay, az); b.uR.value.set(0.7, w); b.uK.value = on; b.uSoft.value = 2.6 * Math.min(1, w / 9); S.eye.material.uniforms.uK.value = 0.12 + 1.1 * on; },
         update(dt) { for (let i = 0; i < NR; i++) if (rk.array[i] < 2) rk.array[i] += dt / 1.5; rk.needsUpdate = true; S.put(me); S.update(dt); },
         dispose() { shades.dispose(); ring.dispose(); S.dispose(); },
     };

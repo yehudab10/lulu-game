@@ -14,7 +14,7 @@ export const WORD = { up: 0.34, from: 19, mirel: [0.12, -4.9], ring: [-95, -34],
 
 export const SHOT = {
     coat: { rel: "car", t: [[1.05, 2.15, 5.4], [-0.05, 1.05, -8], 47], w: [[1.5, 1.75, 5.0], [-0.1, 1.25, -8], 34] },
-    circle: { rel: "car", t: [[3.0, 1.72, -5.0], [-1.2, 1.42, -5.35], 48], w: [[2.7, 1.55, -4.7], [-1.5, 1.52, -5.35], 32], k: 0.7 },
+    circle: { rel: "car", t: [[0.95, 1.66, -2.95], [-0.62, 1.38, -4.95], 50], w: [[0.95, 1.60, -2.95], [-0.95, 1.46, -4.95], 32], k: 0.7 },
     told: { rel: "car", t: [[-1.45, 1.78, 1.5], [0.02, 1.10, -4.9], 32], w: [[-1.75, 1.60, 1.3], [0.30, 1.22, -4.9], 26], k: 0.8 },
     lu: { rel: "car", t: [[0.62, 1.66, -2.95], [-0.36, 1.24, 0.1], 33], w: [[0.62, 1.60, -2.95], [-0.20, 1.26, 0.1], 25] },
     button: { rel: "car", t: [[1.0, 1.52, -2.5], [0.12, 1.14, -4.9], 33], w: [[1.0, 1.46, -2.5], [-0.12, 1.24, -4.9], 25], k: 0.7 },
@@ -30,7 +30,7 @@ export async function promise(N) {
     };
     // one hand up, like a policeman. She doesn't step aside
     K.put(M, ...WORD.mirel, 0); m.pose("stop", 0); m.soaked(0.5); M.look = face(); K.cut("coat"); await K.when(() => P.me.z <= 0.05, 9); await K.wait(1.0);
-    m.pose("stand", 0.6); M.look = { x: -60, y: 0.6, z: -30 }; M.turn = -1.0; K.cut("circle"); await K.wait(1.3); await K.says("goesround", M); await K.wait(0.25);
+    m.pose("stand", 0.6); M.look = { x: -60, y: 1.0, z: 4 }; M.turn = -1.0; K.cut("circle"); await K.wait(1.3); await K.says("goesround", M); await K.wait(0.25);
     K.cut("lu"); P.L.pose && (N.lookL = K.headOf(M)); await talk.say("thenstopit"); M.look = face(); M.turn = 0.08; K.cut("told"); await K.wait(0.35); await K.says("holdittoo", M); await K.wait(0.35);
     K.cut("lu"); await talk.say("howdoiget"); K.cut("told"); await K.says("sayhello6", M); await K.wait(0.4);
     // the coat, up to the top. Once more she turns round

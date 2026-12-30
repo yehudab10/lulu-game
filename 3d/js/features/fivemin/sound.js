@@ -549,3 +549,8 @@ export function couch() {
         stop(s = 0.8) { M.stop(s); },
     };
 }
+
+// ───────────────────────── chapter 6 · 6.3, the ring of cars ─────────────────────────
+// (made by docs/next/five/sound/water.py; a list of its own, on top of the scene's NEEDS.water)
+Object.assign(LOOPS, { engines: 9, "engines-far": 11 }); Object.assign(TAKES, { "near-horn": 10, pip: 5, "cart-wet": 3 });
+NEEDS.ringcars = ["near-horn", "pip", "engines", "engines-far", "lens-stops", "lens-short", "tray-slides", "tray-lands", "cart-wet"]; FAR.add("engines-far"); for (const n of files(["pip"])) FAR.add(n);
