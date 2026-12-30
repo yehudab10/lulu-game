@@ -35,18 +35,18 @@ def held(i,a,b,n,k=1.):      # one real note, for as long as it's wanted: how it
         u=int(m*.25); p=x[u:int(m*.9)]; y=stretch(p,(S(n)-u+S(.1))/len(p)); y*=rms(p)/rms(y[S(.03):S(.03)+len(p)]); X=S(.03); c=np.correlate(y[X:X+S(.03)+X],x[u+X:u+2*X],'valid'); y=y[int(c.argmax()):]; w=np.linspace(0,1,X); x=np.r_[x[:u+X],x[u+X:u+2*X]*(1-w)+y[X:2*X]*w,y[2*X:]]
     return x[:S(n)]
 # where each of the recordings holds its note, and which it is (Hz)
-NOTE={'63':(162541,10.22,10.50,332),'tape':(479994,2.24,3.10,369),'austin':(828939,1.68,2.40,558),'marquis':(558842,.46,.92,413),'long':(431841,5.2,7.2,427),'two':(545015,5.0,5.46,418),'pair':(705723,.0,.64,422),'round':(371833,.08,.60,395),'reed':(379034,1.32,1.90,418),'mini':(436589,.02,.56,499),'high':(254678,.40,.74,410),'road':(684521,2.86,4.56,402),'alfa':(457425,1.16,1.44,400),'plain':(517673,.04,1.32,440),'dull':(570217,2.52,3.42,388),'nose':(182474,1.28,2.58,397),'toy':(88465,.26,.72,412),'thin':(871628,.32,.56,497),'small':(94868,1.12,1.48,431),'hard':(349922,2.54,2.94,395),'beeps':(438616,4.74,5.04,279),'bright':(66585,.42,.74,332)}
+NOTE={'63':(162541,10.22,10.50,332),'tape':(479994,2.24,3.10,369),'austin':(828939,1.68,2.40,558),'marquis':(558842,.46,.92,413),'long':(431841,5.2,7.2,427),'two':(545015,5.0,5.46,418),'pair':(705723,.0,.64,422),'reed':(379034,1.32,1.90,418),'mini':(436589,.02,.56,499),'high':(254678,.40,.74,410),'road':(684521,2.86,4.56,402),'alfa':(457425,1.16,1.44,400),'plain':(517673,.04,1.32,440),'dull':(570217,2.52,3.42,388),'nose':(182474,1.28,2.58,397),'toy':(88465,.26,.72,412),'thin':(871628,.32,.56,497),'small':(94868,1.12,1.48,431),'hard':(349922,2.54,2.94,395),'beeps':(438616,4.74,5.04,279),'bright':(66585,.42,.74,332)}
 # thirty cars: which recording (or two of them, a third or so apart), its note (midi; near the notes of A flat, and never quite on one), how it's pressed: how long the long one is, how fast it goes on, how dull it is with distance
 CARS=[('63',61.1,1.,.52,1.),('dull',68.2,1.,.44,.9),('two',65.15,1.,.55,1.1),('nose',72.1,1.,.40,.8),('tape',63.2,1.,.50,1.),('toy',70.0,1.,.36,.9),('long',67.8,1.,.60,1.2),('mini',60.9,1.,.46,1.),('austin',72.9,1.,.50,1.),('road',65.0,1.,.42,.85),
- ('pair',69.9,1.,.46,.9),('beeps',62.8,1.,.38,.8),('hard',68.1,1.,.52,1.05),('marquis',64.9,1.,.58,1.15),('thin',73.1,1.,.36,.8),(('plain','dull',4),60.1,1.,.50,1.),('small',70.2,1.,.40,.9),(('nose','round',3),65.2,1.,.48,1.),('high',62.9,1.,.44,.95),('reed',67.1,1.,.54,1.1),
- (('road','reed',5),61.2,1.,.46,.9),('bright',71.8,1.,.40,.85),('alfa',64.2,1.,.50,1.),(('dull','hard',4),68.0,1.,.42,.9),('round',63.1,1.,.56,1.2),(('mini','plain',3),70.1,1.,.44,.95),(('hard','long',4),62.0,1.,.40,.8),(('round','nose',5),66.9,1.,.52,1.),('two',60.0,1.,.46,1.),(('reed','dull',4),72.0,1.,.38,.85)]
+ ('pair',69.9,1.,.46,.9),('beeps',62.8,1.,.38,.8),('hard',68.1,1.,.52,1.05),('marquis',64.9,1.,.58,1.15),('thin',73.1,1.,.36,.8),(('hard','tape',4),60.1,1.,.50,1.),('small',70.2,1.,.40,.9),(('marquis','tape',4),65.2,1.,.48,1.),('high',62.9,1.,.44,.95),('reed',67.1,1.,.54,1.1),
+ (('road','reed',5),61.2,1.,.46,.9),('bright',71.8,1.,.40,.85),('alfa',64.2,1.,.50,1.),(('dull','hard',4),68.0,1.,.42,.9),('hard',63.1,1.,.56,1.2),(('mini','plain',3),70.1,1.,.44,.95),(('hard','long',4),62.0,1.,.40,.8),(('hard','nose',5),66.9,1.,.52,1.),(('tape','reed',4),60.0,1.,.46,1.),(('reed','dull',4),72.0,1.,.38,.85)]
+def steady(x,k=.85): e=np.sqrt(np.convolve(np.pad(x*x,S(.03),'edge'),np.hanning(S(.06)),'same')[S(.03):-S(.03)]); return x/np.maximum(e,.06*e.max())**k      # as loud at the end as at the beginning: a horn is on or it's off
 def says(who,m,L,gap,j,lo=230,hi=None):      # long, short, short. In no two cars does the same hand press
-    r=R(5100+j); L=L*r.uniform(.96,1.04); a=.155*gap*r.uniform(.9,1.15); s1=.135*r.uniform(.85,1.2); s2=.165*r.uniform(.9,1.25); P=((0,L),(L+a,s1),(L+a+s1+a*.8,s2)); n=L+2*a+s1+s2+.1; o=np.zeros(S(n)+400)
+    r=R(5100+j); L=L*r.uniform(.96,1.04); a=.155*gap*r.uniform(.9,1.15); s1=.135*r.uniform(.85,1.2); s2=.165*r.uniform(.9,1.25); P=((0,L),(L+a,s1),(L+a+s1+a*.8,s2)); n=L+2*a+s1+s2+.1; o=np.zeros(S(n)+400); hi=hi or r.uniform(1150,2100)
     V=[(who,m)] if isinstance(who,str) else [(who[0],m),(who[1],m+who[2]+.08)]
-    for w,mm in V:
-        i,a0,b0,h=NOTE[w]; k=440*2**((mm-69)/12)/h; x=nrm(held(i,a0,b0,L+.1,k))
-        for t,d in P: y=fade(x[:S(d)].copy(),.004,.022); q=S(t); o[q:q+len(y)]+=y*(1. if w==V[0][0] else .8)
-    hi=hi or r.uniform(1150,2100); return bp(bp(o,lo,hi,2),None,hi*1.7,1)
+    x=sum(g*nrm(bp(held(NOTE[w][0],NOTE[w][1],NOTE[w][2],L+.1,440*2**((mm-69)/12)/NOTE[w][3]),lo,hi,2)) for (w,mm),g in zip(V,(1.,.6))); x=steady(x)
+    for t,d in P: y=fade(x[S(.012):S(.012)+S(d)].copy(),.006,.022); q=S(t); o[q:q+len(y)]+=y
+    return bp(o,None,hi*1.7,1)
 def overwater(x,seed,wet=.075,more=1.0): return fade(tail(x*np.interp(np.arange(len(x))/len(x),np.linspace(0,1,40),slow(1.,seed,3,3.)[::SR//40][:40]),water,wet,more),.003,.5)      # (the wind takes a little of it, now and then)
 def farhorns(): return [overwater(says(w,m,L,g,j),5200+j) for j,(w,m,_,L,g) in enumerate(CARS)]
 def hishorn(): return overwater(says(('marquis','two',4),68.0,.70,1.35,77,220,2300),5277,.085,1.3)      # A flat and the C above it, as everybody in Midwood knows it. He takes his time
