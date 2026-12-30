@@ -1,0 +1,1 @@
+import { cell, Up } from "./stop.mjs"; export default { w: 585, h: 1266, cols: 1, cells: [cell(Up)] };
