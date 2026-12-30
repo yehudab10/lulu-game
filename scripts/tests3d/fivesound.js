@@ -46,6 +46,6 @@ module.exports = {
     t.check("4.3: whatever a string sets off begins at once, one can beat time with it (steel scrapes a tenth of a second before it meets)", Object.entries(three.at).every(([n, v]) => v >= 0 && v < (n.startsWith("snip") ? 100 : 25)), JSON.stringify(three.at));
     const mute = await go(`X => (${say})(X, () => null, false)`); t.check("without sound all of it does nothing, and nothing breaks", mute.n === 0, String(mute.n));
     const loud = await go(`X => { const ac = new OfflineAudioContext(2, 32000, 32000), out = ac.createGain(); out.connect(ac.destination); return (${say})(X, () => ({ ac, out }), true); }`);
-    t.check("with sound: thunder 250 m off on the road comes late, by its metres", loud.late > 1.2 && loud.late < 3.5, String(loud.late)); const later = await go(`X => ["write", "hold", "push", "minivan"].flatMap(p => X.NEEDS[p])`), never = loud.never.filter(n => !later.includes(n)); t.check("every file that's fetched is also played somewhere (chapter 5: fivesound5)", !never.length, JSON.stringify({ ...loud, never }));
+    t.check("with sound: thunder 250 m off on the road comes late, by its metres", loud.late > 1.2 && loud.late < 3.5, String(loud.late)); const later = await go(`X => ["write", "hold", "push", "minivan", "sweeper", "ringcars"].flatMap(p => X.NEEDS[p])`), never = loud.never.filter(n => !later.includes(n)); t.check("every file that's fetched is also played somewhere (chapter 5: fivesound5)", !never.length, JSON.stringify({ ...loud, never }));
   },
 };

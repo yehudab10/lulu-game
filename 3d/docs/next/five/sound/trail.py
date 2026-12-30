@@ -21,6 +21,12 @@ def cartkicks(): return [tail(at_(1.1,(nrm(cut(401346,a,.22,120,3000,1.,.002,.12
 def cartsighs(): return tail(at_(1.3,(nrm(speed(noi(.8,380,2600,5760)*en([0,.05,.25,.8],[.0,1.,.4,0]),1.)),0,-9),(nrm(bp(_squeak(1,.62),None,3000,1)[:S(.5)]),.05,-8),(thud(88,.2,18,5761,.2),.42,-2),(nrm(_coins(363089,3.3,.5,500,4200,7.)),.43,-9)),near,.08,.2)
 def beamover():      # the light comes over: nothing one could call a sound. The air gives way a little, from the land to the sea
     n=2.8; e=np.sin(np.pi*np.clip(T(n)/2.4,0,1))**2; c=np.clip(T(n)/2.4,0,1); x=unit(noise(n,[[140,-8],[320,0],[800,-7],[2200,-17],[5000,-30]],5770))*e+.3*unit(noise(n,[[900,-6],[2000,0],[4200,-10]],5771))*e**3; return np.stack([fade(x*np.cos(c*np.pi/2),.05,.3),fade(x*np.sin(c*np.pi/2),.05,.3)],1)
+# ═══ 5.1 · THE SWEEPER ═══
+def sweeper(L=10.): return unit(rec(536959,6.,L,65,1500,win=1.,k=.5)+.25*rec(453573,22.,L,200,2400,win=1.,k=.5))      # a big slow engine at four in the morning, and its fan
+def _scrub(a,L): r=rec(481864,a,L,700,6500,win=.25,k=.8); t=T(L)[:len(r)]; return unit(r*(.80+.20*np.sin(2*np.pi*round(L*2.5)/L*t)**2))      # the round brush: two and a half turns a second
+def sweepbrush(L=6.): return unit(.32*_scrub(2.5,L)+1.*rec(320012,6.5,L,500,6000,win=.6,k=.6)+.45*rec(438057,8.,L,900,6500,win=.6,k=.7))      # on a wet street
+def sweepup(): x=nrm(bp(f(784981,9.75,11.15),110,3600)*en([0,.06,1.1,1.4],[.0,1,1,.0])); y=bp(f(481864,3.,3.6),700,5200)*en([0,.30,.6],[1,.6,0]); return tail(at_(1.7,(x,.05,0),(nrm(y),0,-9)),near,.08,.25)      # it lets go of the street, and there it hangs
+def sweepdown(): x=nrm(bp(speed(f(784981,8.6,9.5),.86),110,3200)*en([0,.06,.75,1.0],[.0,1,.9,.0])); y=bp(f(481864,3.8,4.5),700,5600)*en([0,.05,.7],[0,1,.0]); return tail(at_(1.8,(x,0,-4),(thud(84,.18,18,5511,.3),.88,0),(nrm(y),.90,-5)),near,.08,.25)
 # ═══ 5.6 · THE MAN IN THE MINIVAN ═══
 def hislaughs():      # one man, one evening, nobody acting. He doesn't believe it; it gets him; his head goes back
     L=611480; one=bp(cut(L,1.905,.36,250,3600,1.,.012,.20),None,2600,1); two=bp(cut(L,11.80,2.02,110,4600,1.,.03,.14),None,3800,1); a=cut(L,2.262,1.20,100,7000,1.,.004,.05); b=cut(L,3.80,1.78,100,7000,1.,.05,.12)
@@ -90,6 +96,6 @@ def nobody(L=17.):      # and then nobody. A lot of water that isn't doing anyth
     return np.stack(o,1)
 def morning(L=15.): return np.stack([unit(noise(L,[[60,-8],[160,-1],[420,0],[1100,-8],[2600,-19],[6000,-38]],5620+s)*slow(L,5630+s,5,6.))+.8*unit(ring(bp(f(464798,(3.,24.)[s],(3.,24.)[s]+L+2.),220,3600),L,2.)) for s in(0,1)],1)
 def cupgiven(): return tail(at_(1.3,(nrm(cut(460242,onset(460242,.95,1.1)-.004,.30,500,9000,1.,.002,.12)),0,-2),(nrm(cut(460242,onset(460242,2.95,3.05)-.004,.30,300,9000,1.,.002,.14)),.62,-7)),dome,.10,.3)
-E5={'sea-below':(seabelow,-40,1,40),'cart-roll':(cartroll,-36,1,40),'cart-push':(cartpush,-34,1,40),'cart-tin':(carttin,-36,1,48),'cart-land':(cartlands,-31,0,48),'cart-squeak':(cartsqueaks,-38,0,40),'cart-jam':(cartjams,-25,0,48),'cart-kick':(cartkicks,-25,0,48),'cart-sigh':(cartsighs,-31,0,40),'beam-over':(beamover,-41,0,40),
+E5={'sweeper':(sweeper,-34,1,40),'sweep-brush':(sweepbrush,-34,1,48),'sweep-up':(sweepup,-28,0,48),'sweep-down':(sweepdown,-28,0,48),'sea-below':(seabelow,-40,1,40),'cart-roll':(cartroll,-36,1,40),'cart-push':(cartpush,-34,1,40),'cart-tin':(carttin,-36,1,48),'cart-land':(cartlands,-31,0,48),'cart-squeak':(cartsqueaks,-38,0,40),'cart-jam':(cartjams,-25,0,48),'cart-kick':(cartkicks,-25,0,48),'cart-sigh':(cartsighs,-31,0,40),'beam-over':(beamover,-41,0,40),
  'his-laugh':(hislaughs,-24,0,56),'car-inside':(carinside,-38,1,40),'far-horn':(farhorns,-33,0,32),'far-horn-his':(hishorn,-28.5,0,40),'wind-comes':(windcomes,-28,0,48),'beam-back':(backon,-36,0,40),'on-brass':(onbrass,-38,0,40),'steps-down':(stepsdown,-34,0,40),'road-far':(roadfar,-42,1,32),'door-below':(hisdoor,-32,0,40),'his-leaves':(hisleaves,-32,0,40),'water-closes':(closes,-50,0,48),'nobody':(nobody,-48,1,40),'morning-water':(morning,-42,1,48),'cup':(cupgiven,-36,0,40)}
 if __name__=='__main__': four.render(E5,_a[1],_a[2:])
