@@ -137,7 +137,7 @@ function shot(tall) {
     if (k === "beam") return [[-6.3, 1.5, -7.0], [lerp(M.x, L.x, 0.35), tall ? 0.95 : 1.05, lerp(M.z, L.z, 0.35)], tall ? 58 : 34];
     if (k === "back") return [[tall ? 8.4 : 7.4, 1.8, tall ? 11.4 : 10.0], [lerp(M.x, L.x, 0.35), 0.9, lerp(M.z, L.z, 0.35)], tall ? 58 : 38];
     if (!E.free) return [[-0.5, 1.35, tall ? -4.0 : -3.1], [lerp(M.x, 1.5, 0.35), tall ? 0.95 : 1.05, M.z], tall ? 52 : 36];
-    return [[Math.max(-7.5, M.x - (tall ? 4.2 : 3.5)), 1.75, Math.max(-9.0, M.z - (tall ? 4.6 : 3.9))], [lerp(M.x, L.x, tall ? 0.5 : 0.35), 0.85, lerp(M.z, L.z, tall ? 0.5 : 0.35)], tall ? 62 : 40];
+    return [[Math.max(-7.5, M.x - (tall ? 4.2 : 3.5)), 1.75, Math.max(-9.0, M.z - (tall ? 4.6 : 3.9))], [lerp(M.x, L.x, tall ? 0.5 : 0.35), 0.85, lerp(M.z, L.z, tall ? 0.5 : 0.35)], tall ? 62 + 15 * cl((Math.hypot(M.x - L.x, M.z - L.z) - 2) / 2.5) : 40];      // (held upright: the further apart they stand the wider, so that neither is cut off)
 }
 /** Which picture it is: from behind the car; from inside the house that isn't there (they come toward the lens, the car's two lights behind them), back before her as she goes on; the booth, over their shoulders, and the
  *  two of them in its light, as soon as one of them speaks; their way back; at the car. Between two of these there's a cut. */
