@@ -19,7 +19,7 @@ def build():
     # flour, raspberry: it's been a day
     for y, a, r, c in ((.62, .35, .030, "#d98a92"), (.70, -.42, .022, "#c9a46c"), (.52, -.15, .026, "#d9b98a")): sh_ = surfof(APR, (6, .4)); P = [sh_(y + math.cos(t) * r * (1 + .22 * math.cos(3 * t + a * 9)), a + math.sin(t) * r * 4.2, .0205) for t in np.arange(8) * math.pi / 4]; V = np.array(P + [np.mean(P, 0) + [0, 0, .001]]); T = np.array([[i, (i + 1) % 8, 8] for i in range(8)]); V, T = fix(V, T, (0, .7, -.2)); b.add(V, T, c, tw, "all", 0)
     # the towel: over his left shoulder, in front and behind
-    P = [[p + np.array([dx, .003 * math.cos(dx * 90), 0]) for dx in (-.042, -.014, .014, .042)] for p in (s(1.03, .60, .018), s(1.12, .66, .018), s(1.20, .86, .022), np.array([.140, 1.292, .010]), s(1.20, 2.30, .024), s(1.10, 2.50, .022), s(1.00, 2.52, .020))]; V, T = grid(P, False); q = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (q * (V[T].mean(1) - [.10, 1.1, 0])).sum() > 0 else T[:, ::-1]
-    b.add(V, T, lambda v, n: np.where((np.abs(v[:, 1] - 1.045) < .012)[:, None], C("#3f74b8"), C("#fdfbf4")), {"chest": .85, "armL": .15}, "towel", .7, kind=FLUFF); b.add(V - [0, .004, 0], T[:, ::-1], "#d9d5ca", {"chest": .85, "armL": .15}, "towel", .7)
+    line = lambda x: bend([s(1.03, .60 + x / .235, .050), s(1.12, .67 + x / .215, .044), s(1.20, .84 + x / .180, .036), np.array([.136 + x * .75, 1.302 - max(0, x) * .3, .010]), s(1.20, 2.28 - x / .180, .024), s(1.12, 2.48 - x / .210, .022), s(1.05, 2.52 - x / .225, .020)], 10)
+    dishtowel(b, np.array([line(x) for x in np.linspace(-.058, .058, 6)]).transpose(1, 0, 2), {"chest": .85, "armL": .15}, seed=1.)
     hands(b, J, SKIN, None, fat=1.18)
     return J, f.done(), b.done(), lambda p: {"all", "towel"}, extras(J, HC, [.068, .012, .0350, .0385, MY], {"towel": 1})
