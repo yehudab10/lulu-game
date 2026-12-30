@@ -19,7 +19,7 @@ import { blocksSight } from "../town/cops.js";
 import * as e8 from "./eighth.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 /** Where she comes in (street, metres along it, lane), how long each part is at least and at most (s), how far the light reaches (m). */
-export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, box: [-318, -262, 218, 292] };
+export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, words: 9, patience: 9, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, box: [-318, -262, 218, 292] };
 let T = null;
 export const need = () => ctx.town.load("midwood");
 const D = () => ctx.town.debug, map = () => D().S.T;
@@ -101,7 +101,7 @@ function tick(dt) {
     T.beam = lerp(T.beam ?? 1, T.on ? 1 : 0, 1 - Math.exp(-dt * 16)); ctx.atmos.headlights(T.beam, ctx.lights.spot ? 1 : lerp(2.6, 1.2, T.k));      // (a phone on the low setting has no real beam, only the light on the road: more of that)
     const go = n => { T.phase = n; T.pt = 0; T.run = 0; }, over = q => T.pt > q[0] && T.run > q[2] || T.pt > q[1] + Math.min(35, T.flips * 9);      // (whoever plays with the windows may)
     if (T.phase === "houses" && over(OUT.houses)) go("shops");
-    else if (T.phase === "shops" && over(OUT.shops) && (view(p, fx, fz) > 110 || T.pt > OUT.shops[1])) { go("full"); T.off.fill(0); T.ears.full(); }
+    else if (T.phase === "shops" && over(OUT.shops) && !(T.words && T.t - T.words < OUT.patience) && (view(p, fx, fz) > 110 || T.pt > OUT.shops[1])) { go("full"); T.off.fill(0); T.ears.full(); }
     else if (T.phase === "full" && T.pt > OUT.full) { go("roll"); T.dir = [Math.round(fx), Math.round(fz)]; const o = T.from = [p.x, p.z]; for (const b of T.rows) b.a = (b.x - o[0]) * T.dir[0] + (b.z - o[1]) * T.dir[1]; T.rows.sort((a, b) => b.a - a.a); T.far = Math.min(270, view(p, fx, fz) + 30); T.n = 0; T.ears.hush(); }
     if (T.phase === "roll") {      // everything had come back on, all at once; and now from the far end of town toward her: quick where it's far, slower the nearer it comes, and the last block is hers
         // (a front that comes down her own street, piece by piece, goes over her, and takes what is behind her last)
@@ -159,10 +159,13 @@ function ears() {
     };
 }
 export const COND = {
+    /** The first houses have gone out, and she has looked back at them (or it's too late for that: whoever plays with the switch, or has it all behind her, hears nothing about it). While they talk the town waits with coming back on. */
+    wentout: () => !!T && (T.flips > 0 || !["houses", "shops"].includes(T.phase) || T.t > OUT.words && T.on && T.off.some(q => q > 0)),
+    sawthem: () => { const y = !!T && !T.flips && T.on && COND.beforefull(); if (y) T.words = T.t; return y; }, beforefull: () => !!T && (T.phase === "houses" || T.phase === "shops"),
     ...e8.COND, alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && !e8.now() && T.L.sky > 0.3 && (T.near < 25 || T.near < 60 && inView() && facing() > 0.26 && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 3, T.face.z + T.spot.nz * 3)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
 };
 /** How squarely one looks at the pane itself, not only at its light on the street (1: right in front of it). */
 const facing = () => { const dx = ctx.car.pos.x - T.face.x, dz = ctx.car.pos.z - T.face.z; return (dx * T.spot.nx + dz * T.spot.nz) / (Math.hypot(dx, dz) || 1); };
 function inView() { _v.copy(T.L.win.position).project(ctx.camera); return _v.z < 1 && Math.abs(_v.x) < 0.8 && _v.y < 0.6 && _v.y > -0.6; }
-export const ACT = { ...e8.ACT, tstop: () => { if (T) T.stop = true; } };
+export const ACT = { ...e8.ACT, tstop: () => { if (T) T.stop = true; }, outsaid: () => { if (T) T.words = 0; } };
 export const now = () => T;

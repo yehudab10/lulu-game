@@ -11,7 +11,7 @@
 //   minutes → ring    minutes ends on a white screen (stage.fade(1, …, "#fff")); ring's place is its own (cut) and clears it. The coat stays in the car with the tower on it: COAT.set({ squashed: true }).
 //   still → coat      "coat" is a cut and sets up everything by itself: the dark, wherever one was. Confetti, rain, the photo's sleeve: late.js needs nothing handed over.
 //   hundred → arrives whoever runs on up the Parkway. "arrives" ends with everybody round the bench; "chain" (mine) begins with broughtpeople / havetosit.
-//   early: "<beat>"   on any beat of drive.js or ring.js: she's back at the bench in the middle of it (bench.near: the car stands beside it, or she does) → that beat. The question is asked here, nothing to do in the scenes. What was running is in facts().link, and there it goes on.
+//   early: "<beat>"   on any beat of drive.js or ring.js: she's back at the bench in the middle of it (bench.near, drive.beside: the car stops beside it, or she does) → that beat. The question is asked here, nothing to do in the scenes. What was running is in facts().link, and there it goes on.
 // FACTS.  came: "with" | "back" | "late" (written here) · crossed: "honked" | "quiet" | missing: never passed the bench (minutes) · cake: "four" | "six" (minutes) · link: see above. With her along (came "with" or "back") the lines are other ones: the COND "withher".
 import { ctx } from "../../core/ctx.js";
 import * as bench from "./bench.js";
@@ -34,7 +34,7 @@ export const CH3 = { n: 3, name: "A SPOT", upto: UPTO, beats: [...bench.BEATS, s
     { id: "withher", from: { place: "seated", mirel: "car" }, steps: drive.BEATS[0].steps.length ? [["beat", "spot"]] : [1.5, ["beat", "end"]] },
     ...ring.ARRIVES, ...EARLY, { id: "end", steps: [] },
 ] };
-const at = () => { if (ring.left()) return true; const c = ctx.car, f = drive.onfoot && drive.onfoot(); return f ? bench.near(f) : bench.near(toLocal(c.pos.x, c.pos.z, {}), c.speed); };          // (drive.onfoot(): { x, z } in the town's metres, null at the wheel)
+const at = () => { if (ring.left()) return true; const c = ctx.car, f = drive.onfoot && drive.onfoot(); return f ? bench.close(f) : drive.now() ? drive.beside() : bench.near(toLocal(c.pos.x, c.pos.z, {}), c.speed); };          // (drive.onfoot(): { x, z } in the town's metres, null at the wheel)
 const along = () => ["with", "back"].includes(facts().came);
 const mine = { COND: { bcaway: () => along() || !at(), withher: along }, ACT: { bclink: id => { facts().link = id; } } };
 export const COND = { ...bench.COND, ...late.COND, ...early.COND, ...sit.COND, ...four.COND, ...drive.COND, ...ring.COND, ...mine.COND };
