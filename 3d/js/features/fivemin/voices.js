@@ -168,4 +168,5 @@ export const VOICES = {
     backlight: ["182h7pr", 1.33],
     wrongway: ["1g3dwx6", 1.82],
     tree: ["busrqt", 1.6],
+    fiveisaid: ["gv3kcy", 1.69],
 };
