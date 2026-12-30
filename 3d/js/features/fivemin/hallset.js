@@ -1,0 +1,121 @@
+// features/fivemin/hallset.js — THE HALL OF WINDOWS (4.4): one window of City Hall, hundreds of times. windows.js plays in it.
+// Metres. The little door is at 0,0,0, the hall goes to -z, the string hangs on her right at H.string. One window is one geometry with a shader of its own: every one of them is drawn in one go (their mirror image in the wet floor in a second),
+// and what they do is three numbers: how bright the sign is, how bright the lamp behind the shutter, how far the shutter is open. The light is theirs: what they throw on the walls, the ledges and the marble is worked out where it falls (uLamp: the nearest).
+import * as THREE from "three";
+import { makeSet } from "../../core/sets.js";
+import * as P from "./props.js";
+const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = i => { const q = Math.sin(i * 91.7 + 2.3) * 43758.5453; return q - Math.floor(q); };
+/** n: windows in the corridor, by turns left and right, one every `gap` metres, the first at `first` · half, up: how wide and high it is · string: where it hangs [x, y] · mouth: there the walls stop · door: half its width, its height
+ *  the hall behind that: `rows` round the vault, `cols` one behind the other, `pitch` apart, `r` how far away */
+export const H = { n: 14, gap: 2.6, first: -2.4, half: 1.55, up: 3.25, string: [0.40, 1.05], door: [0.47, 2.02], rows: 15, cols: 30, pitch: 3.1, r: [17, 15] };
+H.mouth = H.first - H.gap * (H.n - 1) - 1.75;
+/** The lit gap under a shutter: the ledge, the top, and how far it is open by day (a hand's breadth). */
+const SILL = 1.06, TOP = 2.04; export const HAND = 0.13;
+export const at = i => ({ x: (i % 2 ? 1 : -1) * H.half, z: H.first - H.gap * i, side: i % 2 ? 1 : -1 });
+
+const tex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const signs = () => tex(512, 224, (c, w, h) => { c.fillStyle = "#ffc94d"; c.fillRect(0, 0, w, h); c.fillStyle = "#f4b22e"; for (let i = 0; i < 40; i++) c.fillRect(rnd(i) * w, rnd(i + 50) * h, 30, 2); c.strokeStyle = "#3a2408"; c.lineWidth = 7; c.strokeRect(12, 12, w - 24, h - 24); c.fillStyle = "#33200a"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 66px Fredoka, 'Arial Rounded MT Bold', system-ui, sans-serif"; c.fillText("BACK IN", w / 2, 72); c.font = "700 80px Fredoka, 'Arial Rounded MT Bold', system-ui, sans-serif"; c.fillText("5 MINUTES", w / 2, 154); });
+
+/** One window, its front to +z, its foot at 0,0,0. kind: 0 wood and stone · 1 the sign's face · 2 what's behind the shutter · 3 the shutter (k 1: its lower edge) · 4 the wall round it */
+function oneWindow() {
+    const pos = [], nor = [], uv = [], col = [], kind = [], ix = [], c = new THREE.Color();
+    const quad = (o, u, v, n, colr, k, ks = [0, 0, 0, 0]) => { const b = pos.length / 3; c.set(colr); [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([s, t], i) => { pos.push(o[0] + u[0] * s + v[0] * t, o[1] + u[1] * s + v[1] * t, o[2] + u[2] * s + v[2] * t); nor.push(...n); uv.push(s, t); col.push(c.r, c.g, c.b); kind.push(k, ks[i]); }); ix.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+    const box = (w, h, d, x, y, z, colr) => { const X = x - w / 2, Y = y - h / 2, Z = z - d / 2; quad([X, Y, Z + d], [w, 0, 0], [0, h, 0], [0, 0, 1], colr, 0); quad([X, Y + h, Z + d], [w, 0, 0], [0, 0, -d], [0, 1, 0], colr, 0); quad([X, Y, Z], [w, 0, 0], [0, 0, d], [0, -1, 0], colr, 0); quad([X + w, Y, Z + d], [0, 0, -d], [0, h, 0], [1, 0, 0], colr, 0); quad([X, Y, Z], [0, 0, d], [0, h, 0], [-1, 0, 0], colr, 0); };
+    const wood = "#6b4630", dark = "#4b3122", brass = "#b58a3c", stone = "#b9b0a2";
+    // the wall, with a hole in it for the window
+    for (const [x0, y0, x1, y1] of [[-1.45, 0, 1.45, SILL], [-1.45, SILL, -0.62, TOP], [0.62, SILL, 1.45, TOP], [-1.45, TOP, 1.45, 3.1]]) quad([x0, y0, 0.01], [x1 - x0, 0, 0], [0, y1 - y0, 0], [0, 0, 1], "#ffffff", 4);
+    quad([-0.62, SILL, -0.16], [1.24, 0, 0], [0, TOP - SILL, 0], [0, 0, 1], "#ffffff", 2); quad([-0.62, SILL, 0.01], [1.24, 0, 0], [0, 0, -0.17], [0, 1, 0], "#ffffff", 2);
+    quad([-0.62, SILL, -0.03], [1.24, 0, 0], [0, TOP - SILL, 0], [0, 0, 1], "#7d857f", 3, [1, 1, 0, 0]);
+    box(1.52, 0.05, 0.34, 0, SILL - 0.025, 0.16, stone); box(1.36, 0.09, 0.10, 0, SILL - 0.10, 0.06, dark); box(0.11, 1.12, 0.12, -0.67, 1.60, 0.06, wood); box(0.11, 1.12, 0.12, 0.67, 1.60, 0.06, wood); box(1.60, 0.11, 0.17, 0, 2.11, 0.08, wood); box(1.66, 0.035, 0.22, 0, 2.185, 0.10, dark); box(1.24, 0.60, 0.05, 0, 0.55, 0.02, wood); box(1.02, 0.40, 0.03, 0, 0.55, 0.05, dark);
+    box(0.98, 0.45, 0.10, 0, 2.47, 0.09, dark); quad([-0.455, 2.27, 0.143], [0.91, 0, 0], [0, 0.40, 0], [0, 0, 1], "#ffffff", 1); box(0.06, 0.02, 0.12, 0.42, SILL + 0.012, 0.24, brass);
+    const g = new THREE.BufferGeometry(); for (const [n, a, s] of [["position", pos, 3], ["normal", nor, 3], ["uv", uv, 2], ["color", col, 3], ["kind", kind, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); g.setIndex(ix); return g;
+}
+/** What the lamps throw on something at p that looks along n; the red one over the counter; her telephone. */
+const LIT = `uniform vec4 uLamp[4]; uniform vec4 uRed; uniform vec4 uTorch; uniform vec3 uTorchTo; uniform float uAmb;
+vec3 lit(vec3 p, vec3 n) { vec3 s = vec3(0.030, 0.036, 0.060) * uAmb; for (int i = 0; i < 4; i++) { vec3 d = uLamp[i].xyz - p; float q = dot(d, d); s += vec3(1.0, 0.66, 0.28) * uLamp[i].w * (0.25 + 0.75 * max(0.0, dot(n, d) / sqrt(q + 1e-4))) / (0.5 + q * 1.5); }
+ { vec3 d = uRed.xyz - p; float q = dot(d, d); s += vec3(1.0, 0.05, 0.03) * uRed.w * (0.3 + 0.7 * max(0.0, dot(n, d) / sqrt(q + 1e-4))) / (0.4 + q); }
+ { vec3 d = uTorch.xyz - p; float q = dot(d, d), l = sqrt(q + 1e-4); s += vec3(0.80, 0.90, 1.0) * uTorch.w * smoothstep(0.72, 0.95, dot(-d / l, uTorchTo)) * (0.2 + 0.8 * max(0.0, dot(n, d) / l)) / (0.6 + q * 0.45); } return s; }
+`;
+const OUT = `gl_FragColor = vec4(max(c, 0.0), 1.0);\n#include <colorspace_fragment>\n`;
+/** Old paint above, a darker band below, a line between them; the marble's veins. */
+const PAINT = `float h2(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+vec3 paint(float y, vec2 p) { vec3 a = y < 1.02 ? vec3(0.17, 0.24, 0.21) : vec3(0.46, 0.45, 0.37); a = mix(a, vec3(0.10, 0.08, 0.06), smoothstep(0.035, 0.02, abs(y - 1.02))); a = mix(a, vec3(0.11, 0.09, 0.07), 1.0 - smoothstep(0.13, 0.15, y)); return a * (0.80 + 0.30 * ns(p * 1.7) + 0.08 * ns(p * 9.0)); }
+`;
+
+export function hall({ low = false } = {}) {
+    const set = makeSet({ light: "night", sky: "#000000", fov: 50, shadows: false }), sc = set.scene, own = q => set.own(q); set.hemi.intensity = set.sun.intensity = 0; set.keyLevel = 0; set.fill.intensity = 0; sc.userData.vignette = false; sc.userData.bloom = { thr: 0.86, knee: 0.4, k: 0.34 };
+    const U = { uT: { value: 0 }, uMap: { value: own(signs()) }, uLamp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 2, 0, 0)) }, uRed: { value: new THREE.Vector4(0, 2, 2, 0) }, uTorch: { value: new THREE.Vector4() }, uTorchTo: { value: new V3(0, 0, -1) }, uAmb: { value: 1 }, uBack: { value: 0.0 }, uOpen: { value: -1 }, uShut: { value: 0 }, uAll: { value: 1 } };
+    // ── every window
+    const N = H.n, more = H.rows * H.cols, all = N + 1 + more, geo = own(oneWindow()), sig = new Float32Array(all * 4), far = new Float32Array(all * 2), M = new THREE.Matrix4(), X = new V3(), Y = new V3(), Z = new V3();
+    const mat = own(new THREE.ShaderMaterial({ uniforms: U, vertexColors: true, vertexShader: `attribute vec2 kind; attribute vec4 sig; attribute vec2 far; varying vec3 vP, vN, vC, vL; varying vec2 vU, vK; varying vec4 vS; uniform float uOpen, uShut, uAll, uT;
+void main() { vec3 p = position; vS = sig; vK = kind; vU = uv; vC = color; float open = sig.z;
+ if (far.x > 0.0) { float a = uOpen - far.x, on = smoothstep(0.0, 1.0, a); on *= a < 1.4 ? step(0.35, fract(sin(far.y * 57.0 + floor(uT * 17.0)) * 437.5) + on * 0.7) : 1.0; vS = vec4(on * uAll * (0.85 + 0.25 * fract(far.y * 7.3)), on * uAll * step(0.12, fract(far.y * 3.7)), open * (1.0 - uShut), far.y); open = vS.z; }
+ if (kind.x > 2.5 && kind.x < 3.5 && kind.y > 0.5) p.y = mix(${SILL.toFixed(2)}, ${TOP.toFixed(2)}, open);
+ vL = p; vec4 w = instanceMatrix * vec4(p, 1.0); vP = w.xyz; vN = normalize(mat3(instanceMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * w; }`,
+        fragmentShader: `varying vec3 vP, vN, vC, vL; varying vec2 vU, vK; varying vec4 vS; uniform sampler2D uMap; uniform float uBack, uT;
+${LIT}${PAINT}void main() { if (vP.z > uBack) discard; vec3 c, l = lit(vP, normalize(vN)); float k = vK.x, far = distance(cameraPosition, vP), away = exp(-far * 0.011);
+ float s = exp(-1.9 * distance(vL, vec3(0.0, 2.47, 0.34))) * vS.x * 1.5, g = exp(-3.2 * length((vL - vec3(0.0, 1.08, 0.22)) * vec3(0.55, 1.0, 1.0))) * vS.y * 1.25; vec3 mine = vec3(1.0, 0.68, 0.27) * s + vec3(1.0, 0.74, 0.38) * g;
+ if (k < 0.5) c = vC * vC * (l * 1.6 + mine * (0.35 + 0.65 * step(0.5, vN.y + vN.z)));
+ else if (k < 1.5) { vec3 t = texture2D(uMap, vU).rgb; vec2 e = min(vU, 1.0 - vU); c = t * t * (l * 0.5 + vec3(1.05, 0.98, 0.80) * vS.x * (0.86 + 0.18 * smoothstep(0.0, 0.4, e.x) * smoothstep(0.0, 0.5, e.y))) + t * vec3(0.004); }
+ else if (k < 2.5) { float b = smoothstep(${TOP.toFixed(2)}, ${SILL.toFixed(2)}, vL.y); c = vec3(1.0, 0.70, 0.34) * (0.55 + 0.75 * b) * vS.y + vec3(0.02, 0.018, 0.015) * l; }
+ else if (k < 3.5) { float y = (vL.y - ${TOP.toFixed(2)}) * 17.0, f = fract(y); vec3 n = normalize(vN + vec3(0.0, (f - 0.5) * 1.1, 0.0)); c = vec3(0.16, 0.18, 0.165) * (0.55 + 0.45 * smoothstep(0.0, 0.25, f)) * (lit(vP, n) * 1.5 + mine * 0.8) + vec3(1.0, 0.70, 0.34) * vS.y * 0.05 * smoothstep(0.10, 0.0, f); }
+ else { vec3 a = paint(vL.y, vP.xy + vP.zy); c = a * a * 1.7 * (l * 1.6 + mine); }
+ c *= away; ${OUT}}` }));
+    geo.setAttribute("sig", new THREE.InstancedBufferAttribute(sig, 4).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute("far", new THREE.InstancedBufferAttribute(far, 2));
+    const im = new THREE.InstancedMesh(geo, mat, all); im.frustumCulled = false;
+    const put = (i, x, y, z, nx, ny, nz, up) => { Z.set(nx, ny, nz).normalize(); Y.copy(up).addScaledVector(Z, -up.dot(Z)).normalize(); X.crossVectors(Y, Z); M.makeBasis(X, Y, Z).setPosition(x, y, z); im.setMatrixAt(i, M); }, UP = new V3(0, 1, 0);
+    for (let i = 0; i < N; i++) { const w = at(i); put(i, w.x, 0, w.z, -w.side, 0, 0, UP); sig[i * 4 + 2] = HAND; }
+    put(N, 0, -50, 0, 1, 0, 0, UP); sig[N * 4 + 2] = HAND;          // (the last one: nowhere, until it's dark)
+    // the vault: up the left side, over her head, down the right one. Each stands upright for whoever comes up the middle, and the ones overhead look down
+    { let i = N + 1; for (let r = 0; r < H.rows; r++) { const a = (r + 0.5) / H.rows * PI, up = new V3(); for (let c = 0; c < H.cols; c++, i++) { const z = H.mouth - 1.6 - c * H.pitch - (r % 2) * 0.5 * H.pitch, wob = (rnd(i) - 0.5) * 0.5, q = Math.max(0, Math.sin(a) - 0.12), x = Math.cos(a) * (H.r[0] + wob); up.set(-q * Math.cos(a), Math.max(0.02, Math.abs(Math.cos(a))), -q * 0.25); put(i, x, q * H.r[1], z, -Math.cos(a), -q * 0.92, 0.10, up); sig[i * 4 + 2] = HAND; far[i * 2] = 0.02 + (H.mouth - z) * 0.026 + 0.35 * q + rnd(i + 7) * 0.5; far[i * 2 + 1] = rnd(i * 3 + 1); } } }
+    im.instanceMatrix.needsUpdate = true; sc.add(im);
+    // ── in the wet floor: the same ones once more, upside down
+    const mir = new THREE.InstancedMesh(geo, mat, all); mir.instanceMatrix = im.instanceMatrix; mir.frustumCulled = false; mir.scale.y = -1; mir.renderOrder = -2; sc.add(mir); if (low) mir.count = N + 1 + (more >> 1);
+    const plain = (frag, o = {}) => own(new THREE.ShaderMaterial({ uniforms: U, vertexShader: "varying vec3 vP, vN; varying vec2 vU; void main() { vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }", fragmentShader: `varying vec3 vP, vN; varying vec2 vU; uniform float uBack, uT, uOpen, uAll;\n${LIT}${PAINT}void main() { vec3 c; ${frag} }`, ...o }));
+    // (marble slabs, a joint between them. The flatter one looks, the more of the light stands in it, and where it's worn a little less)
+    const floorM = plain(`vec2 q = vP.xz / 1.3, f = abs(fract(q) - 0.5); float v = ns(vP.xz * vec2(1.4, 0.7) + 3.0 * ns(vP.xz * 0.8)), ck = mod(floor(q.x) + floor(q.y), 2.0), w = ns(vP.xz * 2.3 + 7.0); vec3 a = mix(vec3(0.15, 0.17, 0.165), vec3(0.32, 0.31, 0.28), ck) * (0.72 + 0.5 * smoothstep(0.35, 0.75, v)); a *= 1.0 - 0.6 * smoothstep(0.488, 0.496, max(f.x, f.y));
+ vec3 e = normalize(cameraPosition - vP); float fr = 0.16 + 0.62 * pow(1.0 - clamp(e.y, 0.0, 1.0), 2.4); c = a * a * 1.7 * lit(vP, vec3(0.0, 1.0, 0.0)) * 1.7; if (vP.z < ${H.mouth.toFixed(2)} && uOpen > 0.0) c += a * a * vec3(0.05, 0.034, 0.014) * uAll * smoothstep(0.0, 3.0, uOpen); c *= exp(-distance(cameraPosition, vP) * 0.02); gl_FragColor = vec4(c, 1.0 - fr * (0.72 + 0.28 * w));
+#include <colorspace_fragment>
+`, { transparent: true, depthWrite: true });
+    const pl = (w, h, m, x, y, z, rx, ry) => { const q = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), m); q.position.set(x, y, z); q.rotation.set(rx, ry, 0, "YXZ"); sc.add(q); return q; }, fl = pl(70, 170, floorM, 0, 0, -70, -PI / 2, 0); fl.renderOrder = -1;
+    const wallM = plain(`if (vP.z > uBack) discard; c = paint(vP.y, vP.zy); c = c * c * 1.7 * lit(vP, normalize(vN)) * 1.6 * exp(-distance(cameraPosition, vP) * 0.011); ${OUT}`), L = -H.mouth + 14, mid = 7 + H.mouth / 2, walls = [pl(L, H.up, wallM, -H.half, H.up / 2, mid, 0, PI / 2), pl(L, H.up, wallM, H.half, H.up / 2, mid, 0, -PI / 2)];
+    const roofM = plain(`if (vP.z > uBack) discard; c = vec3(0.10, 0.10, 0.085) * lit(vP, vec3(0.0, -1.0, 0.0)) * 1.4; ${OUT}`), roof = pl(2 * H.half, L, roofM, 0, H.up, mid, PI / 2, 0);
+    // where the walls stop: what's left and right of the opening, for whoever looks back
+    const mouth = new THREE.Group(); sc.add(mouth); for (const [w, h, x, y] of [[32, 24, -H.half - 16, 12], [32, 24, H.half + 16, 12], [2 * H.half, 24 - H.up, 0, H.up + (24 - H.up) / 2]]) { const q = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), wallM); q.position.set(x, y, H.mouth); q.rotation.y = PI; mouth.add(q); }
+    // ── behind her: the wall with the little door, and through it the lobby, as she left it: dark, a counter, and the red number. It stands where she has got to when she turns round (windows.js)
+    const back = new THREE.Group(); sc.add(back); { const [dw, dh] = H.door, m = plain(`c = paint(vP.y, vP.xy); c = c * c * 1.7 * lit(vP, normalize(vN)) * 1.6; ${OUT}`), q = (w, h, x, y, z, ry = PI, mm = m) => { const e = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), mm); e.position.set(x, y, z); e.rotation.y = ry; back.add(e); return e; };
+        q(H.half - dw, H.up, -(H.half + dw) / 2, H.up / 2, 0); q(H.half - dw, H.up, (H.half + dw) / 2, H.up / 2, 0); q(2 * dw, H.up - dh, 0, (H.up + dh) / 2, 0); const wood = own(new THREE.MeshStandardMaterial({ color: "#5a3b28", roughness: 0.6 })), b = (w, h, d, x, y, z, mm = wood) => { const e = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, d)), mm); e.position.set(x, y, z); back.add(e); return e; };
+        for (const e of [-1, 1]) b(0.09, dh + 0.08, 0.22, e * (dw + 0.045), dh / 2 + 0.04, 0.05); b(2 * dw + 0.2, 0.10, 0.22, 0, dh + 0.05, 0.05); const leaf = b(2 * dw, dh, 0.05, -dw - 0.02, dh / 2, dw + 0.05); leaf.rotation.y = 1.45;
+        const stone = own(new THREE.MeshStandardMaterial({ color: "#8a8378", roughness: 0.5 })); b(7.5, 1.06, 0.6, -1.2, 0.53, 1.95); b(7.6, 0.06, 0.75, -1.2, 1.09, 1.95, stone); for (const x of [-4.6, 1.6]) { b(1.9, 0.09, 0.5, x, 0.46, 7.2); b(0.1, 0.46, 0.4, x - 0.8, 0.23, 7.2); b(0.1, 0.46, 0.4, x + 0.8, 0.23, 7.2); }
+        const num = own(tex(256, 160, (c, w, h) => { c.fillStyle = "#170303"; c.fillRect(0, 0, w, h); c.fillStyle = "#ff3a26"; c.font = "700 128px 'Courier New', monospace"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("37", w / 2, h / 2 + 8); })), face = own(new THREE.MeshBasicMaterial({ map: num })); b(0.80, 0.50, 0.14, -2.0, 2.45, 1.75); for (const e of [1, -1]) { const f = new THREE.Mesh(own(new THREE.PlaneGeometry(0.72, 0.44)), face); f.position.set(-2.0, 2.45, 1.75 + e * 0.075); f.rotation.y = e > 0 ? 0 : PI; back.add(f); }
+        // the street door's glass, a long way over there: rain, a lamp, and under it something small and long with somebody in it
+        const glass = plain(`vec2 p = vU; vec3 n = mix(vec3(0.030, 0.045, 0.11), vec3(0.012, 0.018, 0.055), p.y); float d = distance(p * vec2(1.5, 1.0), vec2(1.02, 0.74)); n += vec3(1.0, 0.72, 0.36) * (0.05 / (0.02 + d * d * 9.0)) * 0.5; float car = step(abs(p.x - 0.66), 0.13) * step(0.20, p.y) * step(p.y, 0.29) + step(abs(p.x - 0.67), 0.065) * step(0.29, p.y) * step(p.y, 0.36); n = mix(n, vec3(0.34, 0.07, 0.15) * 0.6, min(1.0, car)); n = mix(n, vec3(0.85, 0.62, 0.30) * 0.5, step(distance(p * vec2(1.5, 1.0), vec2(1.03, 0.325)), 0.022)); n += vec3(0.09, 0.10, 0.13) * step(0.985, h2(vec2(floor(p.x * 90.0), 1.0))) * step(0.8, fract(p.y * 2.0 + uT * 1.3 + p.x * 31.0)); if (abs(p.x - 0.5) < 0.012) n *= 0.1; c = n; ${OUT}`); q(3.2, 2.5, -1.6, 1.45, 9.4, PI, glass); }
+    // ── the string: thick, dark with hands, and it shines a little where a light falls on it
+    const cord = own(new THREE.MeshStandardMaterial({ color: "#6b4a34", roughness: 0.38, emissive: "#2a1a10", emissiveIntensity: 0.35 })), str = new THREE.Mesh(new THREE.BufferGeometry(), cord); str.frustumCulled = false; sc.add(str);
+    function rope(list, r = 0.009) { const curve = new THREE.CatmullRomCurve3(list.map(q => new V3(...q)), false, "centripetal"); str.geometry.dispose(); str.geometry = new THREE.TubeGeometry(curve, Math.min(400, list.length * 5), r, 6); }
+    // ── what falls on people: the same lamps, for whoever isn't made of these shaders
+    const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight("#ffb457", 0, 9, 1.6); sc.add(l); return l; }), red = new THREE.PointLight("#ff2a18", 0, 7, 1.6), torch = new THREE.SpotLight("#d8e8ff", 0, 14, 0.62, 0.6, 1.4), dim = new THREE.HemisphereLight("#7f92c8", "#2a2018", 0.34); sc.add(red, torch, torch.target, dim);
+    // ── the last one's little room, for the one time a shutter goes up; and the door the string goes under
+    const room = new THREE.Group(); room.visible = false; sc.add(room); { const wall = own(new THREE.MeshBasicMaterial({ color: "#a8763c" })), side = own(new THREE.MeshBasicMaterial({ color: "#8a5e2f" })), w = (x, y, z, ry, ww, hh, mm) => { const e = new THREE.Mesh(own(new THREE.PlaneGeometry(ww, hh)), mm); e.position.set(x, y, z); e.rotation.y = ry; room.add(e); }; w(0, 1.3, -1.5, 0, 1.7, 2.6, wall); w(-0.85, 1.3, -0.80, PI / 2, 1.4, 2.6, side); w(0.85, 1.3, -0.80, -PI / 2, 1.4, 2.6, side); const b = (ww, h, d, x, y, z) => room.add(P.box(ww, h, d, "#7a4a2a", x, y, z)); b(0.42, 0.05, 0.42, 0.10, 0.92, -0.95); b(0.42, 0.50, 0.05, 0.10, 1.20, -1.14); for (const [x, z] of [[-0.09, -0.77], [0.29, -0.77], [-0.09, -1.14], [0.29, -1.14]]) b(0.05, 0.92, 0.05, x, 0.46, z); const bulb = new THREE.Mesh(own(new THREE.SphereGeometry(0.055, 14, 10)), own(new THREE.MeshBasicMaterial({ color: "#fff1c4" }))); bulb.position.set(-0.30, 1.86, -0.85); const l = new THREE.PointLight("#ffcf86", 1.6, 4, 1.4); l.position.set(-0.30, 1.8, -0.8); room.add(bulb, P.box(0.012, 0.7, 0.012, "#1c1712", -0.30, 2.25, -0.85), l); }
+    const end = new THREE.Group(); end.visible = false; sc.add(end); { const [dw, dh] = [0.46, 2.0], wood = own(new THREE.MeshStandardMaterial({ color: "#6a4630", roughness: 0.55 })), wm = plain(`c = paint(vP.y, vP.xy); c = c * c * 1.7 * (lit(vP, normalize(vN)) * 1.6 + vec3(1.0, 0.62, 0.26) * 0.22 * exp(-length((vP - vec3(0.0, 0.0, vP.z)) * vec3(0.9, 1.6, 0.0)) * 2.2)); ${OUT}`); for (const [w, h, x, y] of [[3, 3.25, -1.5 - dw, 1.625], [3, 3.25, 1.5 + dw, 1.625], [2 * dw, 3.25 - dh, 0, (3.25 + dh) / 2]]) { const q = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), wm); q.position.set(x, y, 0); end.add(q); }
+        const hinge = new THREE.Group(), leaf = new THREE.Mesh(own(new THREE.BoxGeometry(2 * dw - 0.01, dh - 0.03, 0.045)), wood), panel = own(new THREE.MeshStandardMaterial({ color: "#5a3a26", roughness: 0.6 })); leaf.position.set(dw, dh / 2 + 0.015, 0); hinge.position.set(-dw, 0, -0.03); hinge.add(leaf); for (const [y, h] of [[0.55, 0.7], [1.42, 0.8]]) { const q = new THREE.Mesh(own(new THREE.BoxGeometry(0.62, h, 0.06)), panel); q.position.set(dw, y, 0); hinge.add(q); } hinge.add(P.box(0.05, 0.05, 0.06, "#c9a04a", 2 * dw - 0.08, 1.0, 0.05)); end.hinge = hinge; end.add(hinge);
+        for (const e of [-1, 1]) { const q = new THREE.Mesh(own(new THREE.BoxGeometry(0.09, dh + 0.06, 0.12)), wood); q.position.set(e * (dw + 0.045), dh / 2 + 0.03, 0.02); end.add(q); } const t = new THREE.Mesh(own(new THREE.BoxGeometry(2 * dw + 0.18, 0.09, 0.12)), wood); t.position.set(0, dh + 0.045, 0.02); end.add(t);
+        const crack = new THREE.Mesh(own(new THREE.PlaneGeometry(2 * dw, 0.022)), own(new THREE.MeshBasicMaterial({ color: "#ffcf7c" }))), inn = new THREE.Mesh(own(new THREE.PlaneGeometry(2 * dw, dh)), own(new THREE.MeshBasicMaterial({ color: "#f6b765" }))); crack.position.set(0, 0.012, 0.004); inn.position.set(0, dh / 2, -0.09); end.add(crack, inn);
+        const spill = new THREE.Mesh(own(new THREE.PlaneGeometry(1.5, 1.1).rotateX(-PI / 2)), own(new THREE.ShaderMaterial({ uniforms: { k: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "varying vec2 v; uniform float k; void main() { float x = abs(v.x - 0.5) * 2.0, y = v.y; gl_FragColor = vec4(vec3(1.0, 0.66, 0.28) * k * smoothstep(1.0, 0.2, x + (1.0 - y) * 0.3) * pow(y, 2.2) * 0.75, 1.0);\n#include <colorspace_fragment>\n}" }))); spill.position.set(0, 0.006, 0.55); end.spill = spill.material.uniforms.k; end.add(spill); const l = new THREE.PointLight("#ffb860", 0, 5, 1.5); l.position.set(0, 0.25, 0.35); end.l = l; end.add(l); }
+
+    const S = {
+        set, U, im, rope, str, back, room, end, lamps, red, torch, dim, N, at: null,
+        sign(i, v) { sig[i * 4] = v; }, lamp(i, v) { sig[i * 4 + 1] = v; }, open(i, v) { sig[i * 4 + 2] = v; }, get(i, k) { return sig[i * 4 + k]; },
+        /** The last window: beside her, looking across the hall. */
+        last(x, z, side) { put(N, x, 0, z, -side, 0, 0, UP); im.instanceMatrix.needsUpdate = true; room.position.set(x, 0, z); room.rotation.y = -side * PI / 2; S.at = { x, z, side }; },
+        /** Nothing of the hall any more (it's black: nobody sees it go). */
+        gone() { im.count = N + 1; mir.count = N + 1; mouth.visible = roof.visible = false; for (const w of walls) w.visible = false; for (let i = 0; i < N; i++) S.sign(i, 0), S.lamp(i, 0); },
+        /** Which of them light this place: from where she is. */
+        glow(p, t) {
+            U.uT.value = t; const c = []; for (let i = 0; i <= N; i++) { const s = sig[i * 4], l = sig[i * 4 + 1]; if (s < 0.01 && l < 0.01) continue; const w = i < N ? at(i) : S.at; if (!w) continue; const d = Math.hypot(w.z - p.z, w.x - p.x); if (d < 12) c.push([w, d, s, l, sig[i * 4 + 2]]); } c.sort((a, b) => a[1] / (0.3 + a[3]) - b[1] / (0.3 + b[3]));
+            for (let k = 0; k < 4; k++) { const q = c[k], u = U.uLamp.value[k], L = lamps[k]; if (!q) { u.w = 0; if (L) L.intensity = 0; continue; } const [w, , s, l, o] = q, big = 0.55 + 1.2 * cl(o); u.set(w.x - w.side * 0.42, 1.25 + 1.05 * s / (s + l * 1.6 + 0.01), w.z, 0.42 * s + 0.95 * l * big); if (L) { L.position.set(u.x - w.side * 0.12, u.y, u.z); L.intensity = 1.5 * s + 3.4 * l * big; } }
+            geo.attributes.sig.needsUpdate = true;
+        },
+        dispose() { str.geometry.dispose(); im.dispose(); mir.dispose(); set.dispose(); },
+    }; return S;
+}
