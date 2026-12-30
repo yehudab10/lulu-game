@@ -66,7 +66,7 @@ const roll = (S, t, p) => {
 };
 const F_OUT = s => { const g = s === "L" ? 1 : -1; return { h: [g * 0.325, 0.835, 0.060], e: [g * 0.4, 0.1, -1], f: [g * 0.75, -0.40, 0.35], p: [0, -1, 0], g: 0.12, out: true }; }, F0 = { stiff: true, spine: [0.02, 0, 0], chest: [0.02, 0, 0], neck: [0.02, 0, 0], head: [-0.06, 0, 0] }, F_CHIN = { in: "head", h: [-0.050, 1.035, 0.195], e: [-0.6, -1, -0.1], f: [0.55, 0.75, -0.30], p: [0.35, 0.05, -0.93], g: 0.65, th: 0.6 };
 const FRAIDY = {
-    name: "Fraidy62", still: "stand", seat: "stand", mood: "smile", glad: "glad", eager: 1.35, style: { a: "#b8322d", b: "#f4efe3", petal: "#f3d6e6", petal2: "#f0c04a" }, moods: { glad: { laugh: 0.95, glad: 0.7, browL: 0.8, browR: 0.8, head: [-0.06, 0, 0.06] } },
+    name: "Fraidy62", still: "stand", seat: "stand", mood: "smile", glad: "glad", eager: 1.35, style: { a: "#b8322d", b: "#f4efe3", petal: "#f3d6e6", petal2: "#f3d6e6", lobe: 0 }, moods: { glad: { laugh: 0.95, glad: 0.7, browL: 0.8, browR: 0.8, head: [-0.06, 0, 0.06] } },
     poses: {
         stand: { ...F0, L: { h: [0.225, 0.740, 0.05], e: [0.6, 0, -1], g: 0.3 }, R: F_CHIN, fL: [0.055, 0, 0.040, 0.15, 0], fR: [-0.060, 0, -0.030, -0.85, 0] },
         skate: { ...F0, L: F_OUT("L"), R: F_OUT("R"), live: roll },
