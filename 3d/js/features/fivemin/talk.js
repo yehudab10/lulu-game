@@ -10,7 +10,7 @@ export const log = [];           // (what was said, in order: the test reads it)
 function box() {
     if (el) return el;
     const st = document.createElement("style");
-    st.textContent = `#smTalk{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateY(-6px);max-width:min(560px,calc(100vw - 148px));padding:9px 18px 11px;border-radius:14px;background:rgba(8,12,22,.72);color:#fdf6e6;
+    st.textContent = `#smTalk{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateY(-6px);max-width:min(560px,calc(100vw - 148px));padding:9px 18px 11px;border-radius:14px;background:rgba(8,12,22,.9);color:#fdf6e6;
 font:600 19px/1.3 Fredoka,system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:30;text-wrap:balance}
 #touch{transition:opacity .5s}.sm-film #touch{opacity:0;pointer-events:none}
 #smTalk.on{opacity:1;transform:none}#smTalk.mute span{font-style:italic;opacity:.62}#smTalk b{display:block;font-size:12px;letter-spacing:.09em;margin-bottom:1px}

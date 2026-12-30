@@ -2,6 +2,7 @@
 // right in front of the bench. It goes in at the first try. What stands between the car and the bench, small and red, only the player sees. Chapter 3 begins on this picture (spotted() has all of it).
 // Whoever drives past comes by again: a hundred metres of this street look like the next hundred, and it's always the same bench. Whoever does nothing is driven there, and it parks.
 import * as THREE from "three";
+import { planeWait } from "../atmos/life.js";
 import { ctx, hook } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
@@ -167,7 +168,8 @@ export function follow(ctl, p, v, off = 0) {
     if (x < PK.lane + 0.5) x += off; const da = wrap(Math.atan2(x - p.x, z - p.z) - p.h); ctl.steer = cl(-da * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; ctl.pull = 0; if (v != null) { ctl.throttle = ctx.car.speed < v ? 0.4 : 0; ctl.brake = ctx.car.speed > v + 1 ? 0.35 : 0; ctl.hold = false; ctl.handbrake = false; }
 }
 function controls(ctl, dt) {
-    if (!T) return; const c = ctx.car, p = at(), k = T.park; ctl.boost = false; if (T.guest && T.guest.controls(ctl, dt, T)) return;
+    if (!T) return; if (!T.guest) planeWait(20);          // (the last picture here is chapter 3's first)
+    const c = ctx.car, p = at(), k = T.park; ctl.boost = false; if (T.guest && T.guest.controls(ctl, dt, T)) return;
     if (k) {
         if (T.still != null) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); c.vx = c.vz = 0; return; }
         const a = pose(k.t, _a); k.t += dt; const b = pose(k.t, _b), d = Math.max(dt, 1e-3); k.u = b.u || 0; c.pos.x = wx(b.x, b.z) - (c.vx = (wx(b.x, b.z) - wx(a.x, a.z)) / d) * dt; c.pos.z = wz(b.x, b.z) - (c.vz = (wz(b.x, b.z) - wz(a.x, a.z)) / d) * dt; c.h = wH(b.h + (k.s > 0 ? 0 : Math.PI));
