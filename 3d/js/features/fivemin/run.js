@@ -8,6 +8,7 @@
 import * as talk from "./talk.js";
 import { scene } from "./voice.js";
 import { mark, S } from "./state.js";
+import { gone, stands } from "./loading.js";
 const GONE = Symbol("gone");
 export class Run {
     constructor(chapter, stage) { this.ch = chapter; this.stage = stage; this.waits = new Set(); this.dead = false; this.beat = null; }
@@ -17,14 +18,16 @@ export class Run {
             while (i < B.length && !this.dead) {
                 const b = this.beat = B[i]; mark(this.ch.n, b.id); scene(B, i);
                 if (f || b.cut) await this.stage.setup(b.from || {}); if (this.dead) return; f = false;      // (cut: another day, another place: always from nothing. dead: she went away while it was loading; there's nobody there to begin with)
-                if (b.enter) await this.stage.act(b.enter, []);
+                if (b.enter) await this.stage.act(b.enter, []); stands();
                 const to = await this.steps(b.steps, null);
                 if (b.id === this.ch.upto) break;
                 i = to ? B.findIndex(q => q.id === to) : i + 1; if (i < 0) throw new Error("no beat " + to);
             }
             if (!this.dead) this.stage.over(this.ch.n);
-        } catch (e) { if (e !== GONE) console.error("[story]", this.beat && this.beat.id, e); }
+        } catch (e) { if (e !== GONE) this.fails(this.beat && this.beat.id, e, true); }
     }
+    /** Something went wrong. What didn't come: index.js › lost. Without the scene itself (all) nothing goes on either, whatever it was. */
+    fails(what, e, all = false) { const miss = gone(e); if (!miss) console.error("[story]", what, e); if (!this.dead && (all || miss) && this.stage.lost) this.stage.lost(e); }
     /** Resolves when fn() is true (looked at every tick); rejects when the run — or the talk it belongs to — is over. */
     until(fn, tok, each = null) { return new Promise((res, rej) => this.waits.add({ fn, tok, res, rej, t: 0, each })); }
     async steps(list, tok) { for (const s of list) { const to = await this.step(s, tok); if (to) return to; } return null; }
@@ -33,14 +36,14 @@ export class Run {
         if (typeof s === "string") { let d = false; talk.say(s).then(() => { d = true; }); return void await this.until(() => d, tok); }
         if (typeof s === "number") { let t = 0; return void await this.until(dt => (t += dt) >= s, tok); }
         const [k, a, b, c] = s, C = n => this.stage.cond(n);
-        if (k === "until") { const idle = (b || []).map(q => ({ at: q[0], steps: q.slice(1), did: false })); return void await this.until(() => C(a), tok, (t) => { for (const q of idle) if (!q.did && t > q.at && talk.idle()) { q.did = true; this.steps(q.steps, tok).catch(() => { }); break; } }); }
+        if (k === "until") { const idle = (b || []).map(q => ({ at: q[0], steps: q.slice(1), did: false })); return void await this.until(() => C(a), tok, (t) => { for (const q of idle) if (!q.did && t > q.at && talk.idle()) { q.did = true; this.steps(q.steps, tok).catch(e => { if (e !== GONE) this.fails(a, e); }); break; } }); }
         if (k === "do") { const r = this.stage.act(a, s.slice(2)); if (r && r.then) { let d = false, er = null; r.then(() => { d = true; }, e => { er = e; d = true; }); await this.until(() => d, tok); if (er) throw er; } return; }
-        if (k === "go") { const r = this.stage.act(a, s.slice(2)); if (r && r.catch) r.catch(e => console.error("[story]", a, e)); return; }
+        if (k === "go") { const r = this.stage.act(a, s.slice(2)); if (r && r.catch) r.catch(e => { if (e !== GONE) this.fails(a, e); }); return; }
         if (k === "if") return this.steps(C(a) ? b : c || [], tok);
         if (k === "beat") return a;
         if (k === "while") {
             const t2 = { off: false }; let done = false, to = null, ok = true;
-            this.steps(b, t2).then(r => { to = r; done = true; }, e => { if (e !== GONE) console.error("[story]", e); done = true; });
+            this.steps(b, t2).then(r => { to = r; done = true; }, e => { if (e !== GONE) this.fails(k, e); done = true; });
             await this.until(() => done || !(ok = C(a)), tok);
             if (!done) { t2.off = true; talk.hush(); return this.steps(c || [], tok); } return to;
         }

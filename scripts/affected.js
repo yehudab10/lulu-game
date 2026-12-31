@@ -45,7 +45,7 @@ function changed() {
 }
 
 // ── the tests and what they touch ──
-const tests = fs.readdirSync(TESTS).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3)).sort();
+const tests = fs.readdirSync(TESTS).filter(f => f.endsWith(".js") && !/\bbyname: true\b/.test(fs.readFileSync(path.join(TESTS, f), "utf8"))).map(f => f.slice(0, -3)).sort();          // (byname: only when it's asked for, or changed itself: suiteplan.js)
 const testSrc = Object.fromEntries(tests.map(t => [t, fs.readFileSync(path.join(TESTS, t + ".js"), "utf8")]));
 const features = fs.readdirSync(FEAT).filter(d => fs.statSync(path.join(FEAT, d)).isDirectory());
 const walk = d => fs.readdirSync(d).flatMap(f => { const p = path.join(d, f); return fs.statSync(p).isDirectory() ? walk(p) : p.endsWith(".js") ? [p] : []; });
