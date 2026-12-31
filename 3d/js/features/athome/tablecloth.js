@@ -7,7 +7,7 @@ import { TOP } from "./fullroom.js";
 import { LAST, LONG, FRONTS } from "./coldtable.js";
 import { LEAF } from "./leafbeach.js";
 import { SEAMS, WOOD, LAMPS, HOUSES, ROW, HOUSE } from "./boardplan.js";
-const { min, max, abs, sin, cos, PI, hypot, exp, atan2 } = Math, cl = (x, a = 0, b = 1) => min(b, max(a, x)), HANG = 0.36, ease = k => (k = cl(k), k * k * (3 - 2 * k)), lerp = (a, b, k) => a + (b - a) * k;
+const { min, max, abs, sin, cos, PI, hypot, exp, atan2 } = Math, cl = (x, a = 0, b = 1) => min(b, max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), lerp = (a, b, k) => a + (b - a) * k;
 /** the rim: the round table, its left end shoved out by the beach leaf and its front by the last one. How far (x, z) is inside it (minus: outside) */
 export const inside = (x, z) => { const X = x < SEAMS.x ? min(x + LEAF, SEAMS.x) : x, Z = z > SEAMS.z ? max(z - LAST, SEAMS.z) : z; return WOOD - hypot(X, Z); };
 /** the way round, `out` meters outside it, in equal steps */
