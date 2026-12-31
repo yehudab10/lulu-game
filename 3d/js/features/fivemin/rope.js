@@ -92,7 +92,7 @@ function opens({ free = false, empty = null, from = "hump" } = {}, first = false
 async function begins(n, from) {
     if (/^(over|tower|arms)$/.test(from)) { if (from === "over") n.P.level(-OVER.DRIVE.dry); await OVER.across(n, from); return asks(n); }
     if (from === "hump") { if (await OVER.turnoff(n) === "lulu") { await OVER.across(n, "over"); return asks(n); } OVER.hides(n); n.each = n.drive = n.beamAt = n.lookL = n.ears = n.road = undefined; n.lt = n.sash = n.told = false; n.P.at(0, 0, 0); n.rise = 0; for (const p of [...n.five, ...n.held]) { p.sits = false; p.look = null; p.f.hand = p.f.hand2 = null; p.f.pose("stand", 0); p.f.obj.visible = false; } from = "roof"; }
-    if (from !== "who") await play(n, from); return asks(n);
+    if (from === "who") return WHOHAS.who(n); await play(n, from); return asks(n);
 }
 /** Both ways end here: a moment of dark, and everybody is at the bus (whohas.js). */
 async function asks(n) { if (N !== n) return; await fade(1, 0.35); if (N === n) await WHOHAS.who(n); }

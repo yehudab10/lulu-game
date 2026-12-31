@@ -15,7 +15,7 @@ import { ROPE } from "./ropeset.js";
 const V = THREE.Vector3, PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), _a = new V();
 /** dry: how high the hump still is · waits: so long nobody does anything, then they get up by themselves · gone: from here on she has driven on (z) · hump, out, home: how fast at most (m/s) · lit: half the strip's width · edge: how far beside the middle her car can get · every, lead: waves · push: how hard
  *  help: so long beside the light, then it comes to her · stop: where the car stands at the tower [x, z] · bus: … and at the bus, when they come back */
-export const DRIVE = { dry: 0.045, waits: 20, gone: -2.6, hump: 2.4, out: 7.2, home: 4.2, lit: 1.45, edge: 3.2, every: 5.4, lead: 1.9, push: 2.1, help: 1.8, stop: [0.55, -195.4], bus: [-2.42, -5.6], deep: 0.17 };
+export const DRIVE = { dry: 0.045, waits: 20, gone: -2.6, hump: 2.4, out: 8.4, home: 4.2, lit: 1.45, edge: 3.2, every: 5.4, lead: 1.9, push: 2.1, help: 1.8, stop: [0.55, -195.4], bus: [-2.42, -5.6], deep: 0.17 };
 
 export const SHOT = {
     signal: { rel: "car", t: [[1.05, 2.1, 5.2], [-0.5, 0.95, -8], 50], w: [[1.6, 1.8, 5.0], [-1.2, 1.15, -8], 38] },
@@ -76,7 +76,7 @@ function steer(N, dt) {
     // the light lies on the road; when she has lost it, it comes to her, and leads her back
     const on = Math.abs(mx) > 0.15, off = P.me.x - D.lx, out = !D.lamp && Math.abs(off) > DRIVE.lit; D.dark = out ? D.dark + dt : 0; if (out && !D.out) N.log.push("dark"); if (!out && D.out) N.log.push(D.came ? "fetched" : "back"); D.out = out; if (out && D.dark > DRIVE.help) { D.came = true; D.lx += (P.me.x - D.lx) * tau(dt, 1.6); } else { D.lx -= D.lx * tau(dt, 0.35); if (!out) D.came = false; }
     const goal = lerp(D.x1, D.lx, near), auto = cl((P.me.x - goal) * 0.055 * (near < 0.9 ? 3 : 1), -0.20, 0.20), way = on ? -mx * 0.24 * -D.dir : auto; D.turn = lerp(D.turn, way, tau(dt, on ? 4.5 : 2.0)); D.shove *= Math.exp(-dt * 1.35);
-    const slow = out ? 0.42 : 1, hump = Math.abs(P.me.z + 6) < 9 ? 0.45 : 1, want = Math.min(D.top * (1 + 0.18 * g) * (1 - 0.55 * b) * slow * hump, 0.12 + Math.max(0, left) * 0.55); D.v += cl(want - D.v, -4 * dt, 1.5 * dt); if (left < 0.03) { D.v = 0; if (!D.done) { D.done = true; D.turn = 0; } }
+    const slow = out ? 0.42 : 1, hump = Math.abs(P.me.z + 6) < 9 ? 0.45 : 1, want = Math.min(D.top * (1 + 0.30 * g) * (1 - 0.55 * b) * slow * hump, 0.12 + Math.max(0, left) * 0.55); D.v += cl(want - D.v, -4 * dt, 1.5 * dt); if (left < 0.03) { D.v = 0; if (!D.done) { D.done = true; D.turn = 0; } }
     // (turn: how far the nose points beside the road, to the left of someone who looks at the tower)
     const z = P.me.z + D.dir * Math.cos(D.turn) * D.v * dt, x = cl(P.me.x + (-Math.sin(D.turn) * D.v + D.shove) * dt, -DRIVE.edge - (near < 0.9 ? 3 : 0), DRIVE.edge); P.at(x, z, D.dir < 0 ? D.turn : PI - D.turn); P.L.steer = cl(-D.turn * 5 * (D.dir < 0 ? 1 : -1), -1, 1);
     const wet = ease((HUMPZ - z) / 5.5); N.cy = lerp(D.y0 ?? -P.deep, -DRIVE.deep, wet) + Math.sin(N.t * 9) * 0.005 * Math.min(1, D.v); A.updateEngine(D.v, g, 0, 0, false, true); P.S.U.uMe.value.set(x, z, D.dir < 0 ? PI : 0, cl(D.v / 5)); if (D.v > 1 && (D.ring = (D.ring || 0) - D.v * dt) < 0) { D.ring = 2.2; for (const s of [-0.8, 0.8]) P.rings(x + s, z + D.dir * -1.4, 1.5); }
@@ -110,11 +110,11 @@ export async function across(N, from) {
         const way = rolls(N, -1, DRIVE.stop[1], DRIVE.stop[0], DRIVE.out, { y0: DRIVE.dry, next: 3.4 }); await K.when(() => P.me.z < -72);
         // in the mirror: a lamp, a door, somebody
         for (const k of ["judge", "feldstein"]) W[k].f.obj.visible = false; const Z = W.zaidy; Z.sits = false; Z.f.pose("stand", 0); Z.look = null; K.inBus(Z, 0.80, 0); P.busLamp.position.z = -1.2; P.busLamp.userData.k = 0; N.sash = false; N.noLulu = true; G.obj.visible = true; K.cut("glance"); await K.wait(0.4); P.busLamp.userData.k = 16; N.M.play("lamp-off", { vol: 0.10 }); await K.wait(2.0); N.log.push("seen"); N.noLulu = false; N.mirror = null; G.obj.visible = false; P.busLamp.userData.k = 2; K.cut("strip");
-        await K.when(() => P.me.z < -176); mirelOut(N); K.cut("arrive"); void K.walkTo(M, [{ x: -1.0, z: -199.3, y: 0 }], 1.0); await way;
+        await K.when(() => P.me.z < -176); mirelOut(N); K.cut("arrive"); const over = K.walkTo(M, [{ x: -1.0, z: -199.3, y: 0 }, { x: -0.74, z: -196.55, y: 0, h: 1.05 }], 1.25); await way; await K.wait(0.5); void over;
     } else { P.at(...DRIVE.stop, 0); D.lx = 0; N.cy = -DRIVE.deep; mirelOut(N); }
     D.on = false; D.v = 0; N.phase = "tower"; const eyes = K.headOf({ f: P.L }), back = P.fromCar(0.35, 0.95, 1.1, new V());
     if (!skip("tower")) {
-        M.look = eyes; K.cut("arrive"); void K.walkTo(M, [{ x: -0.74, z: -196.55, y: 0, h: 1.05 }], 1.3); await K.when(() => !M.path.length && M.turn === undefined, 5);
+        M.look = eyes; if (skip("over")) { K.cut("arrive"); void K.walkTo(M, [{ x: -0.74, z: -196.55, y: 0, h: 1.05 }], 1.3); } await K.when(() => !M.path.length && M.turn === undefined, 5);
         N.lookL = K.headOf(M); K.cut("asks"); await K.wait(0.3); M.look = back; await K.wait(0.9); M.look = eyes; await K.wait(0.3); await K.says("justyou", M); await K.wait(0.2); K.cut("lulu6"); await K.wait(0.2); await talk.say("justme"); await K.wait(0.2); K.cut("asks"); await K.says("askednotto", M); await K.wait(0.3); K.cut("lulu6"); await talk.say("iknowasked"); await K.wait(0.5);
         // nobody holds the light any more: it goes round again
         M.f.obj.visible = false; M.look = N.lookL = null; N.noLulu = true; K.cut("aloft"); N.M.play("motor-catch", { vol: 0.7 }); await K.wait(0.3); N.spins = 0.01; N.log.push("turns"); await K.wait(2.6); N.noLulu = false;

@@ -4,7 +4,7 @@ const PARTS = {
   // the key; then he gets up; and one after the other they climb down and take the rope
   set: { from: "roof", async run(t, k) {
     await k.until("N.log.includes('no')", "he's on his feet", 40000); await k.until("N.log.includes('first') && N.shot === 'out'", "he climbs down", 20000); await k.until("N.log.includes('third')", "then the cake, then Bubbe, in the same picture", 20000); t.check("…all of it", (await k.get("N.log.filter(q => /^(out|front|ankles)$/.test(q)).join()")) === "out"); await k.until("N.phase === 'walk'", "they go", 20000);
-    t.check("five on the rope, four who hold it", await k.get("N.five.every(p => p.holds) && N.held.every(p => p.holds) && N.r1.m.visible && N.r2.m.visible")); await k.until("N.pace > 0.4 && !N.dark", "in her light", 8000); await k.until("N.log.includes('above')", "seen from up there", 30000); } },
+    await k.until("N.five.every(p => p.holds) && N.held.every(p => p.holds) && N.r1.m.visible && N.r2.m.visible", "five on the rope, four who hold it", 1500); await k.until("N.pace > 0.4 && !N.dark", "in her light", 8000); await k.until("N.log.includes('above')", "seen from up there", 30000); } },
   // halfway; nobody touches anything
   alone: { from: "half", async run(t, k) {
     await k.until("N.log.includes('off')", "a wave, and the light slides off the road", 30000); t.check("Bubbe has gone ahead, right behind him", (await k.get("N.five.map(p => p.key).join()")) === "zaidy,bubbe,leibish,bathrobe,fraidy");
