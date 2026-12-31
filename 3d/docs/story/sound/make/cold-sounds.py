@@ -20,13 +20,20 @@ def blink():      # a lid as big as an awning
     for i,k in enumerate((1.,.9)): out(f'eye-blink-{i+1}',np.r_[rumble(.16,380*k,1500*k,lambda q:np.sin(np.pi*q)**1.2),np.zeros(s(.05)),rumble(.20,300*k,1200*k,lambda q:np.sin(np.pi*q)**1.2)*.7],-15,.03)
 # ── 7.2 ──
 def rolls():      # folding chairs, a cake stand, a piano, everything on casters goes to one wall
-    for i,t in enumerate((1.7,1.5)):
+    for i,t in enumerate((1.6,1.6)):
         X=np.zeros(s(t)); put(X,drag(t,300,1500,29),0,.18); q=np.linspace(0,1,s(t)); v=np.clip(np.sin(np.pi*q**1.3),0,1)
         for c in range(5):      # casters
             n=R.uniform(0,.1); f=R.uniform(420,980)
             while n<t*.95: g=float(np.interp(n/t,q,v)); put(X,ring([f,f*1.62],[.008,.006],[1.,.5],.04),n,.25*g); n+=R.uniform(.022,.045)/(.35+g)
         for c in('chair-out','chair-under'): put(X,cut(pitch(lib(c),R.uniform(.9,1.2)),0,.6,.02,.2),R.uniform(.05,.5)*t,.3)
         out(f'room-rolls-{i+1}',room(X,.35,.15,300,3500),-7,.1)
+def bunch():      # twelve pairs of slippers from wall to wall, 1.6 s, eight small steps: the first time each for themselves, the second nearly, the third time all together
+    st=soft(); P=[(R.uniform(.85,1.2),R.uniform(-1,1),R.uniform(.5,1.)) for _ in range(12)]
+    for i,loose in enumerate((.105,.045,.010)):
+        X=np.zeros(s(2.1))
+        for p,(k,d,g) in enumerate(P):
+            for j in range(8): a=max(0,.06+.19*j+loose*(d+R.uniform(-.5,.5))); y=st[(p+j)%6]; put(X,pitch(y,k),a,g*(.6+.4*np.sin(np.pi*(j+.5)/8))); put(X,ring([330*k,520*k],[.02,.014],[1.,.5],.12),a+.02,.16*g)
+        out(f'slippers-bunch-{i+1}',room(high(X,230),.35,.15,300,3500),-7,.1)
 def lands():      # … and is there: chairs, twelve people in a bunch, and the piano gives a chord
     X=np.zeros(s(2.2)); [put(X,wood(k,1.5),a,g) for k,a,g in((.9,0,1.),(1.1,.05,.7),(.8,.11,.6),(1.25,.17,.35))]; put(X,click(.008,350,2600),0,.7)
     for m,g in((50,.5),(55,.7),(59,.6),(62,.8),(65,.6),(69,.4)):      # wire that's been shaken, not played: all at once, a little out of tune
@@ -61,6 +68,27 @@ def houses():      # houses that slide into one another, down there: two, three,
         out(f'houses-bump-{i+1}',room(X,.5,.22,300,3000),-7-i%2,.12)
     for i,k in enumerate((1.,1.1)): X=np.zeros(s(.35)); put(X,drag(.12,420*k,1700,40)*np.linspace(1,0,s(.12)),0,.15); put(X,ring([470*k,760*k,1220*k],[.020,.014,.008],[1.,.6,.3],.12),.10,.7); out(f'finger-stops-{i+1}',X,-15,.05)
 # ── 7.5 ──
+G=196.; NOTES=[(1.5,2),(2,2.5),(1,1.5),(2.25,3),(2.5,10/3),(3,4)]      # times G: D+G, G+B, the buses G+D, A+D, B+E, D+G. Five notes that go with each other in every order (G A B D E)
+def horn(f,t,k):      # one horn of a car: a reed that needs a moment, bright (as near-horn-1: the third partial is the loudest)
+    T=np.arange(s(t))/SR; q=2*np.pi*np.cumsum(f*(1-.018*np.exp(-T/.03)))/SR; x=sum(10**(d/20)*np.sin(h*q+h*h*.7)*(k if h>3 else 1.) for h,d in zip(range(1,11),(-2,-2,0,-5,-6,-11,-13,-17,-20,-24)) if f*h<9000); n=s(.018); m=s(.07); e=np.ones(len(x)); e[:n]=np.linspace(0,1,n); e[-m:]*=np.linspace(1,0,m)**1.5; return x*e
+def row_loop(i,L=8.):      # one row, honking as hard as it can: ten cars, each of them long, short, long, on a circle of 8 s
+    X=np.zeros(s(L))
+    for c in range(10):
+        k=2**(R.uniform(-9,9)/1200); br=R.uniform(.45,1.1); at=R.uniform(0,L); end=at+L-.15; g=R.uniform(.6,1.)
+        while at<end-.3:
+            t=min(R.choice([.35,.5,1.1,1.7,2.4]),end-at)
+            for r in NOTES[i]: ring_put(X,horn(G*r*k,t,br),at,g)
+            at+=t+R.uniform(.06,.22)
+    n=np.random.default_rng(i+40); h=n.standard_normal(s(.5))*np.exp(-np.arange(s(.5))/SR*11); h=band(h,300,3000); h/=np.sqrt((h**2).sum()); wet=np.fft.irfft(np.fft.rfft(X)*np.fft.rfft(np.r_[h,np.zeros(len(X)-len(h))]),len(X)); X=X+.35*wet; return high(np.r_[X,X],170)[len(X):]
+def horns300():      # six layers of the same length: start them together, open them one after the other
+    L=[row_loop(i) for i in range(6)]; L=[x/rms(band(x,300,5000)) for x in L]; a=abs(sum(L)).max()
+    for i,x in enumerate(L): loop(f'horns-row-{i+1}',x,-2.5,64,to=a)      # (all six at full volume: peak -2.5)
+    for i in range(6):      # … and the row itself, coming up from below: 2.4 s, there at 1.9
+        X=np.zeros(s(2.6)); at=0.
+        for c in range(7):
+            t=R.uniform(.22,.6); y=sum(horn(G*r*2**(R.uniform(-9,9)/1200),t,.8) for r in NOTES[i]); q=at/2.; put(X,low(y,1300+6000*q**1.5),at,.16+.84*q**1.6); at+=R.uniform(.24,.32)
+        out(f'row-comes-{i+1}',room(X,.7,.3,300,3000),-9,.3)
+    X=np.zeros(s(2.4)); [put(X,horn(G*r*2**(R.uniform(-9,9)/1200),.30+R.uniform(0,.05),.8),0,.12) for v in NOTES for r in v for _ in range(3)]; X[s(.36):]=0; x=room(X,1.5,.5,280,2600,pre=.03); x[:s(.02)]*=np.linspace(0,1,s(.02)); out('horns-stop',x,-3.5,.6,64)      # three hundred cars hold their breath: the last third of a second, and what the houses give back
 def level():      # everything comes to rest, with one long creak; the page: "and then it's quiet, all the way down to the sea"
     X=np.zeros(s(4.6)); a,b=lib('creak-1'),lib('creak-2'); z=np.arange(s(3.4))/SR; f=360-150*(z/3.4)**.7; g=np.sin(2*np.pi*np.cumsum(f)/SR); p=np.sign(np.sin(2*np.pi*np.cumsum(34-22*(z/3.4))/SR))*.5+.5; w=band(p*R.standard_normal(len(z)),260,1500); put(X,(w/rms(w)*.28+g*p*.22)*np.minimum(1,z/.25)*(1-z/3.4)**.7,0)
     put(X,pitch(a,.42),.1,.8); put(X,pitch(b,.46),1.2,.7); put(X,pitch(a,.36),2.1,.45); put(X,low(wood(.8,3.),1200),3.45,.8); put(X,low(wood(.95,2.),1200),3.62,.25); out('town-levels',room(X,.8,.25,260,2400,pre=.03),-6,.4,64)
@@ -110,4 +138,4 @@ def notch():      # a small lamp is moved one notch to the left; the next house 
 def cloth():      # shaken out once, and it stands in the air like a sail; and comes down, slowly
     X=np.zeros(s(1.5)); y=lib('sheet'); put(X,cut(pitch(y,.62),0,.8,.004,.4),0,1.); put(X,click(.01,350,3500),.02,1.); put(X,cut(pitch(y,.85),.05,.5,.02,.3),.12,.5); put(X,rumble(1.1,300,1300,lambda q:(1-q)**1.7*np.minimum(1,q/.05)),.05,.16); out('cloth-shakes',room(high(X,230),.6,.2,280,3500),-4,.25)
     L=3.4; X=np.zeros(s(L+.4)); put(X,rumble(L,320,1500,lambda q:np.sin(np.pi*q**1.4)**1.3*(1+.35*np.sin(2*np.pi*3.1*q))),0,.22); put(X,cut(pitch(y,.7),.15,.8,.15,.4),L-.75,.20); put(X,rumble(.5,400,2600,lambda q:q**.5*(1-q)**2),L-.35,.25); out('cloth-comes-down',room(X,.5,.15,300,3000),-14,.4)
-if __name__=='__main__': main({'slippers-come':come,'crumb-lands':crumb,'knock-above':above,'eye-blink':blink,'room-rolls':rolls,'room-lands':lands,'cups-in-air':air,'gale-crumb':gale,'rumble-above':bowling,'sea-leaves':leaves,'bow-lies-down':bow,'houses-bump':houses,'town-levels':level,'leg-turns':leg7,'awnings-open':tarps,'pot-lies-down':pot,'clock-throat':throat,'floor-ding':lift,'dial-tone':tone,'house-clack':big,'lamp-notch':notch,'cloth-shakes':cloth},sys.argv)
+if __name__=='__main__': main({'slippers-come':come,'crumb-lands':crumb,'knock-above':above,'eye-blink':blink,'room-rolls':rolls,'room-lands':lands,'slippers-bunch':bunch,'horns-300':horns300,'cups-in-air':air,'gale-crumb':gale,'rumble-above':bowling,'sea-leaves':leaves,'bow-lies-down':bow,'houses-bump':houses,'town-levels':level,'leg-turns':leg7,'awnings-open':tarps,'pot-lies-down':pot,'clock-throat':throat,'floor-ding':lift,'dial-tone':tone,'house-clack':big,'lamp-notch':notch,'cloth-shakes':cloth},sys.argv)
