@@ -36,7 +36,7 @@ export const need = () => Promise.all([ensureModels(["homesKit", "lulu"]), PP.re
 export async function open(o = {}) { await need(); return new Bare(o); }
 
 const SUNNY = `
-uniform vec3 uSun; uniform vec4 uWin; uniform vec4 uGap; uniform vec3 uHer; varying vec3 vSunP;
+uniform float uRest; uniform vec3 uSun; uniform vec4 uWin; uniform vec4 uGap; uniform vec3 uHer; varying vec3 vSunP;
 float sunny(vec3 p) {
     float t = (2.8 - p.z) / uSun.z; vec3 q = p + uSun * t; float e = 0.012 + 0.006 * t, u = (q.x - uWin.x) / uWin.y * 4.0;
     float a = smoothstep(-e, e, q.x - uWin.x) * smoothstep(-e, e, uWin.x + uWin.y - q.x) * smoothstep(-e, e, q.y - uWin.z) * smoothstep(-e, e, uWin.w - q.y);
@@ -55,7 +55,7 @@ vec3 bounced(vec3 p, vec3 c) {
     if (p.x > 8.49 && p.z > -1.67) { o = mix(0.35, 1.0, smoothstep(0.0, 0.20, p.y)); }
     else if (p.x > 0.0 && p.y < 0.05) { vec2 q = vec2(max(0.0, 8.50 - p.x), max(0.0, -1.66 - p.z)); o *= 1.0 - 0.52 * exp(-length(q) / 0.20); }
     else if (p.x > 0.0 && p.x > 9.0 && p.y > 0.9) o *= 1.0 - 0.25 * exp(-(p.y - 0.9) / 0.12);
-    return c * vec3(0.75, 0.67, 0.58) * o + vec3(1.0, 0.62, 0.34) * (4.4 / (1.0 + l * 0.16)) * o;
+    return c * vec3(0.75, 0.67, 0.58) * o + vec3(1.0, 0.62, 0.34) * (4.4 * uRest / (1.0 + l * 0.16)) * o;
 }
 `;
 
@@ -63,7 +63,7 @@ export class Bare extends Scene {
     constructor(o) {
         super(o); this.from = o.from || Q.get("from") || "door"; const h = FLAT.hers(), id = o.id || Q.get("id") || (h && h.id) || "midwood:9010:3"; this.id = parse(id) && parse(id).front ? id : "midwood:9010:3"; this.apt = parse(this.id); this.lit = [];
         const low = gfx.tier === "low", s = this.room = makeSet({ light: "day", shadows: gfx.T.shadows }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; Object.assign(s.sun.shadow.camera, { near: 5, far: 150, left: -17, right: 17, top: 17, bottom: -17 }); s.sun.shadow.camera.updateProjectionMatrix(); s.sun.shadow.bias = -0.0009; s.sun.shadow.normalBias = 0.04; s.camera.far = 480;
-        this.U = { uSun: { value: SUN }, uWin: { value: new THREE.Vector4(0.15 - WIN.w / 2, WIN.w, WIN.y - WIN.h / 2, WIN.y + WIN.h / 2) }, uGap: { value: new THREE.Vector4(0, 0, 2.1, 0) }, uHer: { value: new V3(0, 0, 1) } };
+        this.U = { uSun: { value: SUN }, uWin: { value: new THREE.Vector4(0.15 - WIN.w / 2, WIN.w, WIN.y - WIN.h / 2, WIN.y + WIN.h / 2) }, uGap: { value: new THREE.Vector4(0, 0, 2.1, 0) }, uHer: { value: new V3(0, 0, 1) }, uRest: { value: 1 } };          // (uRest: how much of the sun gets into the side rooms)
         this.rooms(); this.corridor(); this.below(low); this.people(); this.shots(); this.out(false); this.use(s, this.walls); this.go(() => this.plays());
     }
     /** A copy of what it's made of that knows where the sun gets in */

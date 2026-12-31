@@ -61,12 +61,13 @@ export async function settles(got, o = {}) { const H = await import("./hook.js")
 /** Her own rooms, with everything in them that can be pushed about (settle.js): what's in the ledger and in her regular save. o.got: hers from now on · o.heap: it lies as the hook has let it go · o.looks: her apartment is furnished already (she plays it once more, or has lived there in the regular game for a while): what she does with it in this scene is only remembered by the story, every thing there stays where she has put it */
 export async function hers(o = {}) {
     const [S, T, K, D] = await Promise.all([import("./settle.js"), THINGS(), KNOW(), FLAT(), still()]); if (!D.hers()) await D.ask(); T.brought(o.got || ["myroom"]); const t = o.things || T.things(); o = { ...o }; delete o.got; if (o.heap) o.at = o.heap(o.fished, (await import("../apartments/stuff.js")).planOf(t.id, t.has).lx);
-    return S.open({ ...t, moved: t.moved || !Object.keys(t.decor).length, save: c => { if (!o.looks) T.put(c); if (c.rejected) K.know("rejects", [...new Set([...K.knows("rejects"), c.rejected])].slice(-24)); if (c.at) { K.know("tilt", c.tilt || 0); K.know("goodlamp", t.got.includes("goodlamp")); } }, ...o });
+    const make = o.make; delete o.make; const go = make ? async q => { const s = new make(q); await s.ready; return s; } : S.open; return go({ ...t, moved: t.moved || !Object.keys(t.decor).length, save: c => { if (!o.looks) T.put(c); if (c.rejected) K.know("rejects", [...new Set([...K.knows("rejects"), c.rejected])].slice(-24)); if (c.at) { K.know("tilt", c.tilt || 0); K.know("goodlamp", t.got.includes("goodlamp")); } }, ...o });
 }
 
 // ── the scenes ──
 const walks = (file, need, ears = "") => ({ walk: true, ears, need: async () => { const M = await file(); await (need ? need(M) : M.need()); }, open: async o => (await file()).open(o) });
 const indoors = who => async () => { const I = await import("./indoors.js"); await I.need(...who); };
+const room = file => ({ need: async () => Promise.all([(await file()).need(), still()]), open: async o => (await file()).open(o) });          // (her own room, in chapter 3: stays.js)
 export const SCENES = {
     lamp: { need: () => Promise.all([import("./lamp.js"), ensureModels(NEED), F.luluReady(), PP.ready("gent")]), open: async o => (await import("./lamp.js")).open(o) },
     paper: { ears: "homepaper", need: () => Promise.all([import("./paper.js"), import("./paperset.js").then(M => ensureModels(M.NEED)), F.luluReady()]), open: async o => (await import("./paper.js")).open(o) },
@@ -77,10 +78,15 @@ export const SCENES = {
     rooms: { need: () => Promise.all([import("./settle.js"), still()]), open: hers },
     /* chapter 2 (fivemin/ch8.js) */ evening: { ears: "homeglass", need: () => Promise.all([import("./evening.js"), import("../fivemin/guests.js").then(M => M.needGuests()), ensureModels(NEED), F.luluReady()]), open: async o => (await import("./evening.js")).open(o) },
     newbutton: walks(() => import("./newbutton.js"), null, "homebutton"),
+    // (chapter 3, scene by scene: nothing leads to it yet)
+    lunch: walks(() => import("./lunch.js")), board: walks(() => import("./switchboard.js")), cards: walks(() => import("./cards.js")), thursday: walks(() => import("./thursday.js")),
+    eight: room(() => import("./eight.js")), lift: walks(() => import("./lift.js")), mail: room(() => import("./mail.js")), napkin: room(() => import("./napkin.js")),
+    // (chapter 4)
+    screws: walks(() => import("./screws.js")), terrace: walks(() => import("./terrace.js")), nomops: walks(() => import("./nomops.js")),
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
-const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", evening: "2.1", newbutton: "2.6" };
+const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6", screws: "4.6", terrace: "4.7", nomops: "4.8" };
 /** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 /** Chapter 2 */
