@@ -7,10 +7,10 @@ export const HER = { half: 4.4, room: 3.35, rear: 2.5, v: 2.7, back: 2.1, quick:
 export const CARS = {
     van: { hx: 0.95, hz: 2.3, from: [2.1, -34, 0], out: [-10, 0.5], stands: [4.6, 7.6, 0], way: [[4.6, 7.6, 0], [4.1, 5.7, 0.36], [1.75, 3.5, 0.62], [0.75, 2.2, 0.48], [0.1, 1.5, 0]], secs: 2.5, holds: 0.40, till: 0.62, platz: [-0.2, -0.9, 0.35], back: true },
     taxi: { hx: 0.92, hz: 2.2, from: [2.2, -34, 0], out: [-15, -7], stands: [2.75, -6.6, 0], way: [[2.75, -6.6, 0], [2.6, -4.9, -0.34], [1.8, -3.2, -0.60], [0.8, -2.0, -0.42], [0.1, -1.3, 0]], secs: 2.1, holds: 0.40, till: 0.62, platz: [-0.2, 1.2, 2.8], back: false },
-    tiny: { hx: 0.62, hz: 1.2, from: [2.0, -30, 0], out: [-10, -2], stands: [2.7, -1.6, 0], way: [[2.7, -1.6, 0], [2.9, 0.3, -0.45], [2.4, 1.5, -1.2], [1.4, 1.68, -1.5], [0.15, 1.68, -1.55]], secs: 1.8, holds: 0.80, till: 0.86, platz: [-0.75, 1.68, 1.57], back: false, side: true },
+    tiny: { hx: 0.62, hz: 1.2, from: [2.0, -30, 0], out: [-13, -6], stands: [2.7, -4.6, 0], way: [[2.7, -4.6, 0], [2.85, -2.8, -0.45], [2.4, -1.6, -1.15], [1.4, -1.42, -1.5], [0.15, -1.42, -1.55]], secs: 1.8, holds: 0.80, till: 0.86, platz: [-0.75, -1.42, 1.57], back: false, side: true },
 };
-/** The lens, low, at the front end and out in the lane, about as high as a car's roof; it goes along with her a little. In the spot's meters: at + with her z, to + with her z, field of view: upright, lying down. (she's never less than a quarter of the picture upright, a third lying down) */
-export const LENS = [{ at: [2.2, 1.90, 4.75], k: 0.94, to: [0.98, 0.80, 0.0], q: 0.92, fov: 59 }, { at: [2.3, 1.75, 4.9], k: 0.70, to: [0.95, 0.80, 0.0], q: 0.70, fov: 42 }];
+/** The lens, low, at the front end and out in the lane, about as high as a car's roof; it goes along with her a little. In the spot's meters: at + with her z, to + with her z, field of view: upright, lying down. (upright she stands left and low, a fifth of the picture, and whoever's trying is beside her; lying down she's never less than a third) */
+export const LENS = [{ at: [2.3, 1.80, 6.85], k: 0.97, to: [1.33, 2.0, 0.0], q: 0.97, fov: 59.5 }, { at: [2.3, 1.75, 4.9], k: 0.70, to: [0.95, 0.80, 0.0], q: 0.70, fov: 42 }];
 /** (the van needs the place where the lens is, if nobody stops it: then it goes over to the curb, over the trunk of the car in front) */
 /** (and nobody drives through it: it gives way, back along the street, as far as it has to) */
 export const apart = (c, x, z) => { const [a, b, h] = c.p, dx = x - a, dz = z - b, u = Math.abs(dx * Math.cos(h) - dz * Math.sin(h)) - c.C.hx, v = Math.abs(dx * Math.sin(h) + dz * Math.cos(h)) - c.C.hz; return Math.hypot(Math.max(0, u), Math.max(0, v)) + Math.min(0, Math.max(u, v)); };
