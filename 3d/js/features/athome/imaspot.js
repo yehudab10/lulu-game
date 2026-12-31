@@ -5,6 +5,8 @@ import { pot } from "./lobbythings.js";
 export { pot };
 /** where it stands on the boxes (from their middle, in their own meters), and which way its handle with the drawing looks */
 export const POT = [0.02, 0.925, 0.02];
+/** ON HER ARM (6.1): it sits on her left palm, against her ribs: where its bottom is, in her own meters, and that arm: from below, so that nothing goes through its rim */
+export const TUCK = [0.268, 0.915, 0.238], ROUND = { h: [0.300, 0.884, 0.262], e: [0.75, -0.45, -0.75], f: [-0.10, 0.08, 0.99], p: [0, 1, -0.08], g: 0.42, ix: 0.36, th: 0.3 };
 /** the soup in it, for when its lid is off: a disk inside the rim */
 const built = (k, name, own) => { const o = k.build(name, { shadow: true }); o.traverse(q => { if (q.geometry) own(q.geometry); }); return o; };
 /** Open: barley soup, and no lid */

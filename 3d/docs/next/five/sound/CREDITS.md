@@ -466,4 +466,4 @@ The sounds of 7.1 to 7.3 and 7.5 to 7.8 are made by `3d/docs/story/sound/make/co
 
 For 7.6, made by `3d/docs/story/sound/make/cold-pots.py`: `pot-home-1…5`, computed throughout (each clank at the moment `3d/js/features/athome/coldpots.js` gives the picture).
 
-For 6.6, made by `3d/docs/story/sound/make/roof-sounds.py`: `roof-party` (`good-nights`, `cheer-all-1…2`, `hey-all-1…2` in snippets too short for a word, `laugh-1…4`, `his-laugh-1…2`, `glasses`, `cup`, `bowl`, `ding`, `chair-out`, `chair-sits-1…2`), `sill-window` (`creak-1`). Computed throughout: `roof-trumpet` (a tune of the season's own), `grating-sit`, `peel-tomato`.
+For 6.6, made by `3d/docs/story/sound/make/roof-sounds.py`: `roof-party` (`good-nights`, `cheer-all-1…2`, `hey-all-1…2` in snippets too short for a word, `laugh-1…4`, `his-laugh-1…2`, `glasses`, `cup`, `bowl`, `ding`, `chair-out`, `chair-sits-1…2`), `sill-window` (`creak-1`). Computed throughout: `roof-trumpet` (a tune of the season's own), `grating-sit`, `peel-tomato`; for 6.8, `long-street`.

@@ -87,13 +87,20 @@ export const SCENES = {
     eight: room(() => import("./eight.js")), lift: walks(() => import("./lift.js")), mail: room(() => import("./mail.js")), napkin: room(() => import("./napkin.js")),
     /* 3.6 */ dinnerway: walks(() => import("./dinnerway.js")), dinner: walks(() => import("./dinner.js")),
     // (chapter 4)
-    screws: walks(() => import("./screws.js")), terrace: walks(() => import("./terrace.js")), nomops: walks(() => import("./nomops.js")),
+    screws: walks(() => import("./screws.js")), terrace: walks(() => import("./terrace.js")), nomops: walks(() => import("./nomops.js")), lastpicture: room(() => import("./lastpicture.js")),
     // (chapter 5)
     yoursfirst: room(() => import("./yoursfirst.js")),
     nine: { need: async () => (await import("./nine.js")).need(), open: async o => (await import("./nine.js")).open(o) }, below: { need: async () => (await import("./below.js")).need(), open: async o => (await import("./below.js")).open(o) }, lastbutton: walks(() => import("./lastbutton.js")), shoes: { need: async () => (await import("./shoes.js")).need(), open: async o => (await import("./shoes.js")).open(o) }, small: room(() => import("./smallstreet.js")),
     /* (5.8 to 5.11, the full room, in one piece and out into the dark. o.pic: "putback" | "past" | "every": from there on) */ full: { ...walks(() => import("./full.js"), null, "foundyours"), dark: true, open: async o => (await import("./full.js")).open({ pic: "all", on: "1", ...o }) },
     // (chapter 6, fivemin/ch12.js: whoever brings a scene writes its line here, under the name ch12.js has for it)
+    onlylamp: walks(() => import("./onlylamp.js"), null, "homelast"), lamproom: walks(() => import("./lamproom.js"), null, "lamp61"),
     seven: walks(() => import("./seven.js"), null, "seven66"),
+    forwhat: walks(() => import("./forwhat.js"), null, "forwhat67"),
+    moreleaf: walks(() => import("./moreleaf.js"), null, "leaf68"),
+    stuck: walks(() => import("./stuck.js"), null, "stuck69"),
+    /* (6.10: it ends in the black) */ goodnight: { ...walks(() => import("./goodnight.js"), null, "night610"), dark: true },
+    // (chapter 7. 7.1: whosthat.js, bigeye.js)
+    eye: walks(() => import("./whosthat.js"), null, "who71"),
     sea: walks(() => import("./seascene.js"), null, "sea62"), bow: walks(() => import("./bow.js"), null, "bow63"), doagain: walks(() => import("./doagain.js")), rolls: walks(() => import("./forrolls.js")), line: walks(() => import("./line.js")),
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
     // (chapter 7. 7.2: rollroom.js, coldtable.js)
@@ -109,9 +116,9 @@ export const SCENES = {
     /* 7.8 A: whoever kept everybody's things apart (fivemin/ch13.js: "told") */ told: { walk: true, ears: "told", need: async () => (await import("./told.js")).need(), open: async o => (await import("./told.js")).open(o) },
     /* 7.8 C: whoever went to the cold table with Ima's pot in their head (fivemin/ch13.js: "nothing") */ nothing: { walk: true, ears: "usingthis", need: async () => (await import("./usingthis.js")).need(), open: async o => (await import("./usingthis.js")).open(o) },
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
-}; SCENES.clear = SCENES.cleartable;          // (its trial address)
+}; SCENES.clear = SCENES.cleartable; SCENES.whosthat = SCENES.eye;          // (its trial address)
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
-const NR = { clear: "7.7", yoursfirst: "5.2", lastbutton: "5.6", nine: "5.3", below: "5.4", shoes: "5.5", small: "5.7", full: "5.8", lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", dinnerway: "3.6", dinner: "3.6", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6", across: "4.5", screws: "4.6", terrace: "4.7", nomops: "4.8", onlylamp: "6.1", sea: "6.2", bow: "6.3", doagain: "6.4", rolls: "6.5", line: "6.5", seven: "6.6", forwhat: "6.7", moreleaf: "6.8", stuck: "6.9", goodnight: "6.10", eye: "7.1", helps: "7.2", edge: "7.3", roofs: "7.4", supper: "7.4", bath: "7.4", avenue: "7.4", left: "7.5", cleartable: "7.7", told: "7.8", kept: "7.8", nothing: "7.8", lastpicture: "7.9" };
+const NR = { lamproom: "6.1", whosthat: "7.1", clear: "7.7", yoursfirst: "5.2", lastbutton: "5.6", nine: "5.3", below: "5.4", shoes: "5.5", small: "5.7", full: "5.8", lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", dinnerway: "3.6", dinner: "3.6", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6", across: "4.5", screws: "4.6", terrace: "4.7", nomops: "4.8", onlylamp: "6.1", sea: "6.2", bow: "6.3", doagain: "6.4", rolls: "6.5", line: "6.5", seven: "6.6", forwhat: "6.7", moreleaf: "6.8", stuck: "6.9", goodnight: "6.10", eye: "7.1", helps: "7.2", edge: "7.3", roofs: "7.4", supper: "7.4", bath: "7.4", avenue: "7.4", left: "7.5", cleartable: "7.7", told: "7.8", kept: "7.8", nothing: "7.8", lastpicture: "7.9" };
 /** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 /** Chapter 2 */
@@ -119,5 +126,5 @@ export const ORDER2 = ["evening", "newbutton"];
 /** Uphill (7.4) */
 export const UPHILL = ["edge", "roofs", "supper", "bath", "avenue"];
 /** Which row a scene stands in: chapter 1, the evening of 3.6 (the way in, and dinner), 6.5, or uphill */
-export const rowOf = id => [ORDER, ["dinnerway", "dinner"], ["rolls", "line"], UPHILL].find(r => r.includes(id)) || [id];
+export const rowOf = id => [ORDER, ["dinnerway", "dinner"], ["rolls", "line"], ["onlylamp", "lamproom"], UPHILL].find(r => r.includes(id)) || [id];
 ctx.athome = { play, which, get now() { return now(); } };

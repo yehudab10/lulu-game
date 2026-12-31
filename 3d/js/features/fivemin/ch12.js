@@ -5,10 +5,10 @@ import { S, mark } from "./state.js";
 import { knows, know } from "./know.js";
 import { world as W } from "./stage.js";
 /** THE CHAPTER, as it goes. A beat whose scene isn't there yet is left out by itself: whoever brings one writes its line into chapter.js › SCENES, under the name it has here in OF, and nothing else here. */
-const ROW = ["htlamp", "htsea", "htbow", "htevery", "htrolls", "htline", "htseven", "htforwhat", "htleaf", "htstuck", "htnight"];
+const ROW = ["htlamp", "htroom", "htsea", "htbow", "htevery", "htrolls", "htline", "htseven", "htforwhat", "htleaf", "htstuck", "htnight"];
 /** beat → [what chapter.js calls the scene, what it's opened with] */
 const OF = {
-    /* 6.1 */ htlamp: ["onlylamp"], /* 6.2 */ htsea: ["sea"], /* 6.3 */ htbow: ["bow"], /* 6.4 */ htevery: ["doagain"], /* 6.5, down in the street and then upstairs */ htrolls: ["rolls"], htline: ["line"], /* 6.6 */ htseven: ["seven"], /* 6.7 */ htforwhat: ["forwhat"],
+    /* 6.1, the stove and the elevator, and then upstairs */ htlamp: ["onlylamp"], htroom: ["lamproom"], /* 6.2 */ htsea: ["sea"], /* 6.3 */ htbow: ["bow"], /* 6.4 */ htevery: ["doagain"], /* 6.5, down in the street and then upstairs */ htrolls: ["rolls"], htline: ["line"], /* 6.6 */ htseven: ["seven"], /* 6.7 */ htforwhat: ["forwhat"],
     /* 6.8 */ htleaf: ["moreleaf"], /* 6.9 */ htstuck: ["stuck"], /* 6.10 */ htnight: ["goodnight"],
 };
 /** How far she is inside a scene (o.at(name)) → the beat that begins there */

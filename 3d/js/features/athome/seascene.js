@@ -27,6 +27,7 @@ import { BELL } from "./bowears.js";
 import { PLACES, LENS as LENS63 } from "./bow.js";
 import { AFTER } from "./answers.js";
 import { crowd } from "./bowroom.js";
+import { hangs } from "./hairspoon.js";
 import * as talk from "../fivemin/talk.js";
 const ease = k => (k = cl(k), k * k * (3 - 2 * k));
 export const need = () => Promise.all([needFullroom(), readyOutside()]);
@@ -42,7 +43,7 @@ void LENS63;
 export class Sea extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows, wide = isWide(); this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] };
-        const u = this.u = fullroom({ wide, apart: true }); layout62(u); this.SH = shots62(u); s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); B.flag(PLAN.RIBBON.x[0] + 0.02, true); u.board.add(B.obj); const V = this.V = windowView({ wide, low, places: PLACES[wide ? "wide" : "up"] }); V.shopStands(1, AFTER); V.hour(17.2); V.update(0.05); u.view.add(V.obj); u.obj.updateMatrixWorld(true); this.T = tableLeaf(u, B, { cut: "x", w: LEAF }); this.Be = leafBeach(this.T, { low }); this.W = sea(V, { low }); this.F_ = seaFolk(V, this.W, { low, bench: PLACES[wide ? "wide" : "up"].bench[0] }); this.R = bigWheel(V, { low }); this.Ph = phone63(u); this.Bb = brassBell(u); this.Cu = cupRing(this.T.half, CUP); this.E = ears62(); this.was_ = []; this.edge = OFF; this.come = 0; this.Ph.at = "away";
+        const u = this.u = fullroom({ wide, apart: true, shades: true }); layout62(u); hangs(u.who.lulu.p, x => s.own(x)); this.SH = shots62(u); s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); B.flag(PLAN.RIBBON.x[0] + 0.02, true); u.board.add(B.obj); const V = this.V = windowView({ wide, low, places: PLACES[wide ? "wide" : "up"] }); V.shopStands(1, AFTER); V.hour(17.2); V.update(0.05); u.view.add(V.obj); u.obj.updateMatrixWorld(true); this.T = tableLeaf(u, B, { cut: "x", w: LEAF }); this.Be = leafBeach(this.T, { low }); this.W = sea(V, { low }); this.F_ = seaFolk(V, this.W, { low, bench: PLACES[wide ? "wide" : "up"].bench[0] }); this.R = bigWheel(V, { low }); this.Ph = phone63(u); this.Bb = brassBell(u); this.Cu = cupRing(this.T.half, CUP); this.E = ears62(); this.was_ = []; this.edge = OFF; this.come = 0; this.Ph.at = "away";
         const h = this.hand_ = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.5, ix: 0.4, th: 0.5 }; s.add(h.g); this.at = new V3(-1.2, TOP + 0.1, 0.9); this.SHOTS = { ...LENS62, ...this.SH }; this.use(s, null); this.k = { pull: 0, leaf: 0, sea: 0 }; this.v = { pull: 0, leaf: 0, sea: 0 }; this.move = "pull"; this.own = false; this.goal = 0; this.hold = false; this.rests = 0; this.beat = "pull"; u.scene("table62"); u.update(1 / 30); this.cut("table"); this.finger(); this.spot = () => this.place(this.move, _b);
     }
     /** where the hand has something to do */
