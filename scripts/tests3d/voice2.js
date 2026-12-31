@@ -1,12 +1,12 @@
 // 🎙️ VOICE CHAT, THREE AT ONCE (features/voice, ci/voice): three pages on the LOCAL relay, a real mesh.
 //   everybody hears everybody · the leader goes, the others talk on on the same call · a block: never a call, with the others it goes on · "off" in Settings ends it all
-const { startRelay, guestPage, hostPage, setWallCap, sleep } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, sleep, loudest } = require("../lib/party3d.js");
 const PORT = 30000 + (process.pid % 20000), Q = `&enable=party,foot,town,openworld,friends&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, VP = { width: 480, height: 300 }, LOW = { settings: { quality: "low" } };
 const save = n => ({ totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink", mpName: n });
 const D = `ctx.voice.debug()`, st = u => `(${D}.peers.find(p => p.uid === "${u}") || {}).st`;
 const pcs = P => P.game(`${D}.peers.map(p => p.uid + p.n).sort().join()`);
 /** "She is heard": waits for real sound (the same loudness as ever), up to 12 s: a machine with twelve pages on it plays in bits. */
-const hears = (P, u) => P.L(`new Promise(r => { let m = 0; const end = Date.now() + 12000, t = setInterval(() => { const q = __lulu3d.ctx.voice.debug().peers.find(p => p.uid === "${u}"); m = Math.max(m, q ? q.lvl : 0); if (m > 0.012 || Date.now() > end) { clearInterval(t); r(m); } }, 60); })`);
+const hears = (P, u) => loudest(P, u, 12000, 0.012);
 module.exports = {
   name: "voice2", fast: "real", viewport: VP, query: Q, save2d: save("Kugel Kid"), save3d: LOW,
   async run(t) {

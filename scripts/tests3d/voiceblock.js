@@ -2,7 +2,7 @@
 // between A and B on EITHER page, and H talks to both of them all the time. Watched from inside every 20 ms (a call that is up for a moment counts), not looked at once at the end.
 //   B joins the voice after A (her key went to the whole group: A called her) · A's friends-id comes late (not known = "not blocked": a whole call) · blocked in the middle of a call, and while one is being set up ·
 //   a reload, with the block only on the server and its answer slow · lifted: they hear each other again.      VOICE_THROTTLE=4 slows the pages' processors
-const { startRelay, guestPage, hostPage, setWallCap, sleep } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, sleep, loudest } = require("../lib/party3d.js");
 const PORT = 30000 + (process.pid % 20000), Q = `&enable=party,foot,town,openworld,friends&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, VP = { width: 320, height: 240 }, LOW = { settings: { quality: "low" } };
 const save = n => ({ totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink", mpName: n });
 const D = `ctx.voice.debug()`, st = u => `(${D}.peers.find(p => p.uid === "${u}") || {}).st`, SLOW = +process.env.VOICE_THROTTLE || 0;
@@ -15,7 +15,7 @@ const WATCH = u => `(() => { clearInterval(window.__w); const W = window.__seen 
 const TALK = `ctx.voice.tap().then(() => ctx.voice.mic === "live" ? 0 : ctx.voice.tap()).then(() => 1)`;
 const BLOCK = (f, on = true) => `import("./js/features/friends/store.js").then(m => { m.${on ? "block" : "unblock"}(${JSON.stringify(f)}, "Kugel Kid"); return m.isBlocked(${JSON.stringify(f)}); })`;
 /** "She is heard": waits for real sound (the same loudness as ever), up to 12 s: a machine with twelve pages on it plays in bits. */
-const hears = (P, u) => P.L(`new Promise(r => { let m = 0; const end = Date.now() + 12000, t = setInterval(() => { const q = __lulu3d.ctx.voice.debug().peers.find(p => p.uid === "${u}"); m = Math.max(m, q ? q.lvl : 0); if (m > 0.012 || Date.now() > end) { clearInterval(t); r(m); } }, 60); })`);
+const hears = (P, u) => loudest(P, u, 12000, 0.012);
 module.exports = {
   name: "voiceblock", fast: "real", viewport: VP, query: Q, save2d: save("Kugel Kid"), save3d: LOW,
   async run(t) {
