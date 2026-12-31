@@ -31,6 +31,7 @@ import { rainLoop } from "../atmos/sfx.js";
 import { setSeasonPin, setColdPin } from "../life/common.js";
 import { WIND } from "../life/wind.js";
 import { LEAVES } from "../atmos/life.js";
+import { again } from "./loading.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 18800, tree: 19640 };
@@ -130,7 +131,7 @@ hook("prerender", () => {
     if (!W.on) return; const L = ctx.landmarks && ctx.landmarks.debug.LIVE.get("lighthouse"); if (!L) return;
     if (L.sm !== W.lit) { L.sm = W.lit; L.group.traverse(o => { if (o.name === "landmark-lit") o.visible = W.lit; }); }
 }, 5);
-hook("prerender", (dt, cam) => { if (W.on && W.day && ctx.state === "playing" && !ctx.paused) { W.day.gild(); W.day.view(dt, cam || ctx.camera); } }, -60);
+hook("prerender", (dt, cam) => { if (W.on && W.day && ctx.state === "playing") { day.ungild(); W.day.gild(); /* (behind the pause menu, too: without it the sky turned green there. Never twice without taking it off) */ W.day.view(ctx.paused ? 0 : dt, cam || ctx.camera); } }, -60);
 hook("tick", day.ungild, 1000);
 on("honk", () => { W.honk = W.t; if (W.day) W.day.honk(); });
 on("chunk:build", ({ chunk }) => { if (!W.on) return; chunk.coins.length = 0; if (chunk.hearts) for (const h of chunk.hearts) { h.taken = true; if (h.obj) h.obj.visible = false; } });
@@ -160,7 +161,7 @@ const placeOff = () => { if (W.place) { const p = W.place; W.place = null; p.dis
 const HEARD = { day: ["day", "home"], home: ["home", "road"], road: ["road", "tower"], rope: ["tower", "lamp"], lamp: ["lamp", "road"], town: ["town"], none: [] };
 export function fetchSounds(at) { for (const k in X.NEEDS) if (HEARD[at].includes(k)) X.load(k); else X.free(k); }
 export async function setup(f) {
-    const mine = W.run; fetchSounds(f.sounds || (f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp")); if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); await cast(); if (f.set) await (SETS[f.set] || night).need(); if (f.place) await PLACES[f.place].need(); if (W.run !== mine) return;      // (she went back to the title meanwhile)
+    const mine = W.run; fetchSounds(f.sounds || (f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp")); if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); const more = { pauses: [1200] }; await again(cast, more); if (f.set) await again(() => (SETS[f.set] || night).need(), more); if (f.place) await again(() => PLACES[f.place].need(), more); if (W.run !== mine) return;      // (she went back to the title meanwhile)
     clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
     sky(W.night); W.stop = W.saw185 = W.saw95 = W.over = 0; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});

@@ -36,7 +36,7 @@ export const need = () => Promise.all([ensureModels(["homesKit", "lulu"]), PP.re
 export async function open(o = {}) { await need(); return new Bare(o); }
 
 const SUNNY = `
-uniform vec3 uSun; uniform vec4 uWin; uniform vec4 uGap; uniform vec3 uHer; varying vec3 vSunP;
+uniform float uRest; uniform vec3 uSun; uniform vec4 uWin; uniform vec4 uGap; uniform vec3 uHer; varying vec3 vSunP;
 float sunny(vec3 p) {
     float t = (2.8 - p.z) / uSun.z; vec3 q = p + uSun * t; float e = 0.012 + 0.006 * t, u = (q.x - uWin.x) / uWin.y * 4.0;
     float a = smoothstep(-e, e, q.x - uWin.x) * smoothstep(-e, e, uWin.x + uWin.y - q.x) * smoothstep(-e, e, q.y - uWin.z) * smoothstep(-e, e, uWin.w - q.y);
@@ -55,7 +55,7 @@ vec3 bounced(vec3 p, vec3 c) {
     if (p.x > 8.49 && p.z > -1.67) { o = mix(0.35, 1.0, smoothstep(0.0, 0.20, p.y)); }
     else if (p.x > 0.0 && p.y < 0.05) { vec2 q = vec2(max(0.0, 8.50 - p.x), max(0.0, -1.66 - p.z)); o *= 1.0 - 0.52 * exp(-length(q) / 0.20); }
     else if (p.x > 0.0 && p.x > 9.0 && p.y > 0.9) o *= 1.0 - 0.25 * exp(-(p.y - 0.9) / 0.12);
-    return c * vec3(0.75, 0.67, 0.58) * o + vec3(1.0, 0.62, 0.34) * (4.4 / (1.0 + l * 0.16)) * o;
+    return c * vec3(0.75, 0.67, 0.58) * o + vec3(1.0, 0.62, 0.34) * (4.4 * uRest / (1.0 + l * 0.16)) * o;
 }
 `;
 
@@ -63,7 +63,7 @@ export class Bare extends Scene {
     constructor(o) {
         super(o); this.from = o.from || Q.get("from") || "door"; const h = FLAT.hers(), id = o.id || Q.get("id") || (h && h.id) || "midwood:9010:3"; this.id = parse(id) && parse(id).front ? id : "midwood:9010:3"; this.apt = parse(this.id); this.lit = [];
         const low = gfx.tier === "low", s = this.room = makeSet({ light: "day", shadows: gfx.T.shadows }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; Object.assign(s.sun.shadow.camera, { near: 5, far: 150, left: -17, right: 17, top: 17, bottom: -17 }); s.sun.shadow.camera.updateProjectionMatrix(); s.sun.shadow.bias = -0.0009; s.sun.shadow.normalBias = 0.04; s.camera.far = 480;
-        this.U = { uSun: { value: SUN }, uWin: { value: new THREE.Vector4(0.15 - WIN.w / 2, WIN.w, WIN.y - WIN.h / 2, WIN.y + WIN.h / 2) }, uGap: { value: new THREE.Vector4(0, 0, 2.1, 0) }, uHer: { value: new V3(0, 0, 1) } };
+        this.U = { uSun: { value: SUN }, uWin: { value: new THREE.Vector4(0.15 - WIN.w / 2, WIN.w, WIN.y - WIN.h / 2, WIN.y + WIN.h / 2) }, uGap: { value: new THREE.Vector4(0, 0, 2.1, 0) }, uHer: { value: new V3(0, 0, 1) }, uRest: { value: 1 } };          // (uRest: how much of the sun gets into the side rooms)
         this.rooms(); this.corridor(); this.below(low); this.people(); this.shots(); this.out(false); this.use(s, this.walls); this.go(() => this.plays());
     }
     /** A copy of what it's made of that knows where the sun gets in */
@@ -81,11 +81,13 @@ export class Bare extends Scene {
     }
     /** The regular game's hall, stood so that its door is hers; the leaf is cut out of it and hangs on hinges */
     corridor() {
-        const own = this.own, a = this.apt, d = DOORS[a.unit - 1], h = this.hall = buildHall(own, a.floor); h.g.position.set(this.X - d.x, 0, DZ); this.g.add(h.g); const cut = `if (abs(vSunP.x - ${this.X.toFixed(3)}) < 0.452 && vSunP.y > 0.035 && vSunP.y < 2.09 && vSunP.z > -3.24 && vSunP.z < -2.90) discard;`; h.g.updateMatrixWorld(true); this.sunny(h.g, cut);
+        const own = this.own, a = this.apt, d = DOORS[a.unit - 1], h = this.hall = buildHall(own, a.floor); h.g.position.set(this.X - d.x, 0, DZ); this.g.add(h.g); const cut = `if (abs(vSunP.x - ${this.X.toFixed(3)}) < 0.4605 && vSunP.y > 0.006 && vSunP.y < 2.101 && vSunP.z > -3.24 && vSunP.z < -2.90) discard;`; h.g.updateMatrixWorld(true); this.sunny(h.g, cut);
         // (its color: what the hall painted it)
         let col = "#5A2A2A"; { const c = ["#4B2F24", "#5A2A2A", "#2F4B43", "#33415C", "#6B4A2B"]; const m = h.g.children.find(o => o.isMesh && o.name === "" && o.geometry.attributes.color && (() => { const P = o.geometry.attributes.position, C = o.geometry.attributes.color; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i) - d.x) < 0.4601 && Math.abs(P.getX(i) - d.x) > 0.4599 && P.getY(i) < 2.11 && Math.abs(P.getZ(i) - d.z + 0.05) < 0.001) { col = "#" + new THREE.Color(C.getX(i), C.getY(i), C.getZ(i)).getHexString(); return true; } return false; })()); void m; void c; }
         const L = this.leaf = new THREE.Group(), k = new Kit(), dark = "#" + new THREE.Color(col).multiplyScalar(0.8).getHexString(), m = { m: "shiny" }; k.box(0.905, 2.07, 0.055, col, 0.4525, 1.06, 0); for (const [y, q] of [[0.55, 0.62], [1.5, 0.72]]) k.box(0.62, q, 0.072, dark, 0.4525, y, 0); for (const s of [-1, 1]) { k.ball(0.042, "#C99F45", 0.80, 1.02, s * 0.075, m); k.cyl(0.013, 0.013, 0.07, "#C99F45", 0.80, 1.02, s * 0.04, { ...m, rx: PI / 2 }, 8); } k.cyl(0.018, 0.018, 0.09, "#222222", 0.4525, 1.72, 0, { rx: PI / 2 }, 8);
         const o = k.build("Leaf", { shadow: true }); o.traverse(q => q.geometry && own(q.geometry)); L.add(o); const n = plate(own, 0.30, 0.15, 128, (g, W, HH) => { g.fillStyle = "#B8923F"; g.fillRect(0, 0, W, HH); g.fillStyle = "#1E1A15"; g.fillRect(4, 4, W - 8, HH - 8); g.fillStyle = "#F3E3B4"; g.font = "700 44px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(a.floor + a.letter, W / 2, HH / 2 + 2); }); n.position.set(0.4525, 1.88, -0.040); n.rotation.y = PI; L.add(n); L.position.set(this.X - 0.4525, 0, DZ - 1.12); this.g.add(L); this.sunny(o); this.swing(0);
+        // (the hall's leaf was a finger wider than this one: all of it is cut out, or its edges would stand there with light behind them; between leaf and frame there's wood)
+        const J = new Kit(), wd = "#CFC4AE"; for (const s of [-1, 1]) J.box(0.022, 2.11, 0.09, wd, s * 0.4645, 1.055, 0); J.box(0.95, 0.022, 0.09, wd, 0, 2.107, 0); const jo = J.build("Jamb", { shadow: true }); jo.traverse(q => q.geometry && own(q.geometry)); jo.position.set(this.X, 0, DZ - 1.12); this.g.add(jo); this.sunny(jo);
         this.hl = new THREE.PointLight("#FFE8C4", 5, 12, 1.4); this.hl.position.set(this.X - 1.5, 2.1, -4.6); this.g.add(this.hl); this.glow = new THREE.PointLight("#FFC98A", 5, 10, 1.3); this.glow.position.set(0.2, 0.7, -0.9); this.g.add(this.glow);
     }
     /** The door, 0 … 1: in it goes, and the light with it */

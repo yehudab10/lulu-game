@@ -1,5 +1,4 @@
 // features/fivemin/guests.js — THE EIGHT WHO COME TO EAT (season 2, chapter 2), what they sit on and what they sit at. Only bodies and things: who belongs beside whom, what's said and when is somebody else's. Not used by the game yet.
-// What they can do, name by name: guests.md beside this script.
 //   await needGuests("dina", "lulu");  const g = guest("zaidy")          names: GUESTS, and "lulu"
 //   WHERE somebody is, and when, is the scene's: it moves and turns g.obj and the chairs. HOW the body does it is ours. Every call says what's so from now on; none waits for another, none has to be finished, and nothing jumps:
 //     g.sits(chair)  at once, on that chair, wherever it stands · g.sits(chair, secs)  down onto it, g.obj stays where it is (the chair comes in under them) · g.rises(secs)  up, with the plate in one hand (push the chair 0.30 back)
