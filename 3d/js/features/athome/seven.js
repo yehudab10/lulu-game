@@ -85,8 +85,13 @@ export class Seven extends Scene {
     }
     // ── the light: the table at once, the street half a second later
     light(dt) {
-        const C = this.C, Q = this.past; Q.push([this.t, C.p]); while (Q.length > 1 && Q[1][0] <= this.t - HALF) Q.shift(); this.out += cl(Q[0][1] - this.out, -1.3 * dt, 1.3 * dt); if (this.lit_ === undefined || Math.abs(this.out - this.lit_) > 0.0005) { this.lit_ = this.out; this.V.hour(hourAt(this.out)); this.D.sets(this.out); } this.T.sets(C.p);
+        const C = this.C, Q = this.past; Q.push([this.t, C.p]); while (Q.length > 1 && Q[1][0] <= this.t - HALF) Q.shift(); this.out += cl(Q[0][1] - this.out, -1.3 * dt, 1.3 * dt); if (this.lit_ === undefined || Math.abs(this.out - this.lit_) > 0.0005) { this.lit_ = this.out; this.V.hour(hourAt(this.out)); this.V.mat.color.multiply(_col.setRGB(1 + 0.22 * at(this.out), 1 + 0.04 * at(this.out), 1 - 0.16 * at(this.out))); this.D.sets(this.out); } this.golds(this.out); this.T.sets(C.p);
         const d = LIFTS[this.wide ? "wide" : "up"] - SINKS * C.p, [x, y, z] = this.at0, s = Math.sin(0.05 * this.swing) * (HIGH - y); this.lamp.position.set(s, d, 0); const a = this.room.three && this.room.three[0]; if (a) a.position.set(x + s, y - 0.1 + d, z);
+    }
+    /** the room at p: noon; toward seven the light gets lower and golden; AT seven, and only there, everything's gold and the shade is blue; and then it's evening */
+    golds(p) {
+        const S = this.room, w = 0.45 * cl(p) ** 2 * (1 - cl((p - 1) / 0.3)) + 0.55 * at(p), e = cl((p - 1.05) / 0.3); if (!this.noon) this.noon = { s: S.sun.color.clone(), i: S.sun.intensity, h: S.hemi.color.clone(), g: S.hemi.groundColor.clone(), j: S.hemi.intensity, k: S.key && S.key.color.clone() }; if (Math.abs(w - (this.w_ ?? 9)) + Math.abs(e - (this.e_ ?? 9)) < 1e-3) return; this.w_ = w; this.e_ = e; const N = this.noon;
+        S.sun.color.copy(N.s).lerp(_col.set("#ff8a1e"), w * 0.92).lerp(_col.set("#7a6cc0"), e * 0.6); S.sun.intensity = N.i * (1 + 0.55 * w - 0.45 * e); if (N.k) S.key.color.copy(N.k).lerp(_col.set("#ff9a4a"), w * 0.85).lerp(_col.set("#8a80c8"), e * 0.6); S.hemi.color.copy(N.h).lerp(_col.set("#e08a94"), w * 0.85).lerp(_col.set("#6a6ab0"), e * 0.7); S.hemi.groundColor.copy(N.g).lerp(_col.set("#5a3a78"), w * 0.7); S.hemi.intensity = N.j * (1 - 0.22 * w - 0.30 * e);
     }
     /** her hand: on the end of the cord while anybody pulls it; otherwise near by */
     poses(dt) {
@@ -100,5 +105,7 @@ export class Seven extends Scene {
     }
     away() { this.unhand(); this.H.free(); this.hand_.free(); this.K.dispose(); this.R.dispose(); this.D.dispose(); this.T.dispose(); this.G.removeFromParent(); this.fringe.removeFromParent(); this.mine.forEach(o => o.dispose()); this.B.dispose(); this.V.dispose(); this.u.dispose(); this.room.dispose(); }
 }
+/** how much it's exactly seven: a hand's width farther up or down there's next to nothing left of it */
+const at = p => Math.exp(-(((p - 1) / 0.13) ** 2)), _col = new THREE.Color();
 const [_a, _b, _c, _d, _e, _f, _g, _h] = Array.from({ length: 8 }, () => new V3());
 Seven.prototype.px = Indoors.prototype.px; Seven.prototype.ray = Indoors.prototype.ray;
