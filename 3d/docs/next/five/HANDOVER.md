@@ -4,24 +4,24 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 12:27 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 13:50 UTC (read this first; what's further down is older)
 
-**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 9: season 1 whole, season 2 chapters 1 to 3). Main is ec1fa9eb7. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
+**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 10: season 1 whole, season 2 chapters 1 to 4). Main is 5ad1648b9; chapter 4 was played on the live site from the end of chapter 3 to its own end, no errors. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
 
 **LEARNED TODAY:** chapters loaded on the same page share ACT, COND, PLACES and SETS (`stage.js › extend`). ch8 and ch9 both had `hmout`; whoever came from chapter 2 never saw the drive of chapter 3, and no test noticed, because all of them open a chapter by itself. `fivenames` loads every open chapter on one page. After each landing play FROM THE CHAPTER BEFORE on the live site (`/home/user/w/scratch/goon4.cjs`), not only the new one by itself.
 
 **Landing next, in this order:**
-1. **Chapter 4**: `ci/home-platz` 7500b0473, all ten scenes with voices, `OPEN` 10. Played through by the coordinator, both things found are repaired. ada20a006a8c4bdcd is playing it with all hands and from chapter 3 into it (`ci/five-slow`); dde285227 of `ci/five-stuck` (the sound waits a second after a touch) comes along.
+1. Small: 463a82617 on `ci/story-next` ("Lulu's eyes" in the gray car), goes with the next landing.
 2. **Chapter 5** as soon as it's joined, then 6 and 7 together (or at most a day apart; never 6 without 7).
 
 **Being built:**
-- **5.1 to 5.7** `ci/home-five` (a9a46d216cf57e032): 5.7 finished, move and all; the crooked couch for 5.9 as well. Now 5.3.
+- **5.1, 5.2** `ci/home-cake` (ada20a006a8c4bdcd), just begun. **5.3 to 5.7** `ci/home-five` (a9a46d216cf57e032): 5.3 and 5.7's main part finished; to come: 5.7 before the front opens, the hall beat, 5.4, 5.5, 5.6.
 - **5.8 to 5.11** `ci/home-full` (a7e69e75a726a2c48): 5.8 to 5.10 accepted (eb0164b3f). 5.11 being built, six notes given (the pot must be the same one everywhere). Then this helper joins chapter 5 (`ch11.js`).
 - **Board and window** `ci/home-board` (af4431def5480d6f5): finished (6c00eac4e). Now 6.6, 6.8, 6.10 on `ci/home-seven`, and the little brass bell for all of chapter 6.
 - **Chapter 6** `ci/home-turn` (a0511fc612d02016e): 6.3 accepted (1ebcf4286), two repairs; then 6.2 (the table opens in the middle), 6.4. `ci/home-line` (a3ffcb6af4303632c): 6.5 being built in full, then 6.7, 6.9, 6.1.
-- **Chapter 7** `ci/home-slide` f89092741 (aa0cfde9503343e27): slide, dinner, bathroom, silence accepted; next one runner (footrun.js), 7.4 in one piece, 7.3, 7.5. 7.1, 7.2, 7.6 to 7.9 have nobody yet.
+- **Chapter 7** `ci/home-slide` 883961297 (aa0cfde9503343e27): 7.4 plays in one piece and is accepted, three notes given (look back, hitches, "she's getting bigger"); now 7.3, then 7.5. 7.1, 7.2, 7.6 to 7.9 have nobody yet.
 - **Voices** (a22eae59b797f3a30): chapter 5 done, chapter 6 being recorded, then chapter 7 as the page stands (no new speakers).
-- **ada20a006a8c4bdcd**: chapter 4 with all hands.
+- **The gray trials** (athome two/three/four/around/runner/blocks/town.js) stay off main; the slide's files are slide.js and slideshape.js.
 
 **For everybody who builds something that's pressed:** `nobody-stuck.md` first.
 **Disk here:** about 9 GB free for everybody; remove finished worktrees (clean, pushed, nothing running) and old pictures. Never `voices`.
