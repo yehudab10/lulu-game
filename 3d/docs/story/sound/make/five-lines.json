@@ -2709,6 +2709,190 @@
     "I just wanted to say",
     "Hello? [I just wanted to say] thank you."
    ]
+  },
+  "thereyouare5": {
+   "try": [
+    "There you are, love! The cake was stuck.",
+    "Oh! [There you are, love! The cake was stuck.]",
+    "There you are, love!... The cake was stuck."
+   ]
+  },
+  "foundyours": {
+   "try": [
+    "You found yours! Isn't it good? I did the lamp!",
+    "Look! [You found yours! Isn't it good? I did the lamp!]",
+    "You FOUND yours! Isn't it good? I did the lamp!"
+   ]
+  },
+  "foundyours2": {
+   "try": [
+    "You found yours! Look at the little COUCH!",
+    "Look! [You found yours! Look at the little COUCH!]",
+    "You found yours! Look at the little couch!"
+   ]
+  },
+  "bytheboiler": {
+   "try": [
+    "Who put the boiler next to me?",
+    "Hey. [Who put the boiler next to me?]",
+    "Now what's this? [Who put the boiler next to me?]"
+   ]
+  },
+  "youliked": {
+   "try": [
+    "You LIKE the boiler!",
+    "Oh, Gus! [You LIKE the boiler!]",
+    "You like the boiler!",
+    "[You LIKE the boiler!] You said so!"
+   ]
+  },
+  "youmovedme": {
+   "try": [
+    "That's ME. You put me in there.",
+    "That's me. You put me in there.",
+    "But... [That's me. You put me in there.]"
+   ]
+  },
+  "onaspoon": {
+   "try": [
+    "On a spoon, love. You were dry. Do you like it there?",
+    "Of course. [On a spoon, love. You were dry. Do you like it there?]",
+    "On a spoon, love... You were dry... Do you like it there?",
+    "With both hands. [On a spoon, love. You were dry. Do you like it there?]"
+   ]
+  },
+  "andplatz": {
+   "try": [
+    "And Platz?",
+    "Oh. [And Platz?]",
+    "And... Platz?",
+    "[And Platz?] What about her?"
+   ]
+  },
+  "alwayslookingup": {
+   "try": [
+    "She was always looking up. We thought, somebody should ask her in.",
+    "Well. [She was always looking up. We thought, somebody should ask her in.]",
+    "She was always looking up... We thought, somebody should ask her in."
+   ]
+  },
+  "andyoudid": {
+   "try": [
+    "And you did.",
+    "Somebody should. [And you did.]",
+    "[And you did.] That was nice of you, love."
+   ]
+  },
+  "putitback": {
+   "try": [
+    "Put it back. All of it.",
+    "No. [Put it back. All of it.]",
+    "Put it back... All of it."
+   ]
+  },
+  "yourself5": {
+   "try": [
+    "Put it back yourself, love. It's your turn.",
+    "Here. [Put it back yourself, love. It's your turn.]",
+    "Put it back yourself, love... It's your turn."
+   ]
+  },
+  "whyisshewalking": {
+   "try": [
+    "That's my Bubbe. Why's she WALKING?",
+    "That's my Bubbe... Why's she WALKING?",
+    "Wait. [That's my Bubbe. Why's she WALKING?]"
+   ]
+  },
+  "flagsyours": {
+   "try": [
+    "The flag's yours. Last Tuesday.",
+    "Well. [The flag's yours. Last Tuesday.]",
+    "The flag's yours... Last Tuesday."
+   ]
+  },
+  "havenotpicked": {
+   "try": [
+    "They haven't picked up yet.",
+    "It's ringing. [They haven't picked up yet.]",
+    "[They haven't picked up yet.] I'll wait."
+   ]
+  },
+  "itneverdid": {
+   "try": [
+    "It never did THAT.",
+    "It never did that.",
+    "Oh, no. [It never did THAT.]",
+    "It... it never did that.",
+    "I don't understand. [It never did THAT.]"
+   ]
+  },
+  "lookatthat": {
+   "try": [
+    "The bench came back once. We said, look at that.",
+    "The bench came back once... We said, look at that.",
+    "Wait. [The bench came back once. We said, look at that.]"
+   ]
+  },
+  "again5": {
+   "try": [
+    "Again.",
+    "Did you see that? [Again.]",
+    "[Again.] Please.",
+    "Do it. [Again.] Do it again."
+   ]
+  },
+  "nosunthere": {
+   "try": [
+    "He never gets any sun there.",
+    "Poor man. [He never gets any sun there.]",
+    "[He never gets any sun there.] It's a pity."
+   ]
+  },
+  "imeating5": {
+   "try": [
+    "I'm EATING!",
+    "What is it now? [I'm EATING!]",
+    "Hey! [I'm EATING!]",
+    "I'm eating!"
+   ]
+  },
+  "alittleleft": {
+   "try": [
+    "That one on the corner. A little left.",
+    "Ooh. [That one on the corner. A little left.]",
+    "That one on the corner... A little left."
+   ]
+  },
+  "whoseisthat": {
+   "try": [
+    "Whose pot is that?",
+    "Hm. [Whose pot is that?]",
+    "What's this? [Whose pot is that?]"
+   ]
+  },
+  "themother": {
+   "try": [
+    "The mother's. She comes every evening.",
+    "Oh, that. [The mother's. She comes every evening.]",
+    "The mother's... She comes every evening."
+   ]
+  },
+  "cantyoumove": {
+   "try": [
+    "Can't you move it?",
+    "It's in the way. [Can't you move it?]",
+    "I have to dust. [Can't you move it?]"
+   ]
+  },
+  "wevetried": {
+   "try": [
+    "We've tried.",
+    "It sticks. [We've tried.]",
+    "No, love. [We've tried.]",
+    "The drawer? [We've tried.]",
+    "Oh, [we've tried.] It won't."
+   ]
   }
  }
 }

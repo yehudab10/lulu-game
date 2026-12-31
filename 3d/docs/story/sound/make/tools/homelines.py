@@ -13,6 +13,7 @@ def block(b,no):
     return '\n'.join(o)
 WAY={'3.4':'rightatyourdoor closer thatsthursday fish4 idontneed'}      # chapter 3's big event: waylines.js
 CH4={'4.1':('ci/home-platz','platzlines','fourminutes4 signinfront whatisitfor idontknow4 itdoesntsay youdrive'),'4.2':('ci/home-platz','platzlines','standhere everyevening sixfortyone doubleparked'),'4.5':('ci/home-pen','penlines','itstwofiftyeight oneavenue thatwasstraight thecircle')}      # chapter 4: every builder's own file
+CH4.update({n:('ci/home-full','fulllines',k) for n,k in {'5.8':'thereyouare5 foundyours foundyours2 bytheboiler youliked youmovedme onaspoon andplatz alwayslookingup andyoudid','5.9':'putitback yourself5 whyisshewalking flagsyours havenotpicked itneverdid lookatthat again5','5.10':'nosunthere imeating5','5.11':'alittleleft whoseisthat themother cantyoumove wevetried'}.items()})      # chapter 5, the full room (again5 is said in 5.9)
 # chapter 5: the words out of the page itself (docs/next/home/downthehall.md on ci/five), until its branches have them. (Its builder, 2026-12-31: 5.1 to 5.7 stay as they stand)
 CH5=['5.1','5.2','5.3','5.5','5.6']; MORE={'5.3':'yesplatz: ["platz", "Yes."],'}      # (yesplatz: a spare one, unused for now)
 def page(no,D={}):
@@ -21,4 +22,4 @@ def page(no,D={}):
 def tow(no):
     b,f,T=(*CH4[no][:2],{no:CH4[no][2]}) if no in CH4 else ('ci/home-three','waylines',WAY) if no in WAY else ('ci/home-table','towlines',TOW); t=show(b,P.replace('lines',f)); return f'    // {no}\n    '+' '.join(re.search(rf'\b{k}: \["[^"]+", "[^"]+"\]',t)[0]+',' for k in T[no].split())
 subprocess.run(['git','-C',R,'fetch','-q','origin'],check=True); head=show('ci/home-three').split('Object.assign(SAY, {')[0]; import os; os.makedirs(f'{R}/3d/js/features/athome',exist_ok=True)
-open(f'{R}/{P}','w').write(head+'Object.assign(SAY, {\n'+'\n'.join([block(b,n) for n,b in SRC.items()]+[tow(n) for n in [*TOW,*WAY,*CH4]]+[page(n) for n in CH5])+'\n});\nObject.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"], clockman: ["MAN WITH A CLOCK", "#d8c39a"] });\nexport { SAY, WHO };\n')
+open(f'{R}/{P}','w').write(head+'Object.assign(SAY, {\n'+'\n'.join([block(b,n) for n,b in SRC.items()]+[tow(n) for n in [*TOW,*WAY,*CH4]]+[page(n) for n in CH5])+'\n});\nObject.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"], clockman: ["MAN WITH A CLOCK", "#d8c39a"], kid5: ["FROM THE DOOR", "#a9c8f0"] });\nexport { SAY, WHO };\n')

@@ -79,6 +79,8 @@ WHO=dict(
  nursec=f"A young nurse of twenty-seven at the end of a double shift, sleepy, open, friendly, a clear medium voice, half laughing because she can hardly believe it. {R}",
  clocka=f"A small, round man of sixty-six with a bright, slightly nasal, quick tenor voice, a clockmaker, indignant in a friendly way because somebody disturbs him at supper; he calls out of his kitchen window, clear and lively, never angry. {R}",
  clockb=f"A man of seventy who mends clocks, with a warm, reedy, crackly high baritone, exact and a little fussy, easily surprised and quickly pleased; he calls across a street from his window with a spoon in his hand. {R}",
+ kida=f"A small child of five in pajamas, wide awake although it's long past bedtime, with a tiny, high, clear, breathy voice, speaking very softly so that no grown-up hears, full of wonder. {R}",
+ kidb=f"A little boy of six with a high, soft, husky voice, who should be in bed, half whispering from a doorway, excited and trying hard to be quiet. {R}",
  clerka=f"A young office clerk of twenty-four, a man with a light, thin, tired tenor voice, on the telephone at a desk, hungry, hopeful, polite, hardly any energy left. {R}",
  clerkb=f"A young woman of twenty-three at a city office on the telephone, a flat, light, sleepy, slightly nasal voice, bored and hungry, dragging her words a little. {R}",
  grana=f"A big-hearted grandmother of seventy on the telephone in her kitchen, a loud, warm, full, chesty, rough old voice, laughing at her own mistake, talking fast to a stranger as if to family. {R}",
@@ -181,6 +183,7 @@ for _w in('platze','platzf','platzg','platzh'): TXT[_w]=["You move the couch a l
 for _w in('platzi','platzj','platzk','platzl'): TXT[_w]=["What is it for?","Stand here, please. Look like a car.","I was double-parked.","You have four minutes. Please don't lean on that.","It doesn't say.","You drive. I look."]
 for _w in('nursea','nurseb','nursec'): TXT[_w]=["Every evening there's a spot! I'm so lucky!","I just got off. Twelve hours. I can't feel my feet.","Every evening! Right in front of my house!"]
 for _w in('clocka','clockb'): TXT[_w]=["Just a minute, I'm having my supper!","The soup is getting cold.","It's ten to five. No, it isn't. It's ten past.","Who's moving my house?","That's better. Now I can see what I'm eating."]
+for _w in('kida','kidb'): TXT[_w]=["Did you see that?","It walked. It really walked.","Again.","I'm not tired.","Do it again. Please."]
 for _w in('clerka','clerkb'): TXT[_w]=["This is Permits. Did anybody order lunch?","No, nobody told me. I'm by myself up here.","Is there any lunch left? Anything. I'm not picky."]
 for _w in('grana','granb'): TXT[_w]=["I made lasagna for forty. It was Thursday they're coming.","Darling, you should see my kitchen. I can't close the door.","Come and eat! Bring somebody! Bring everybody!"]
 TXT['mirelx']=["Push!","Puuush!","Push it around!","Push it arouuund!"]; TXT['bubbex']=["Catch! Slower! Slower, it's hot!","Catch! Catch! Slower, it's hot!","Lulu! Catch! Slower! It's, it's hot!"]

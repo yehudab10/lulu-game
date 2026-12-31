@@ -119,6 +119,7 @@ One recording a line of `3d/js/features/fivemin/lines.js`, in `3d/assets/fivemin
 - **Cut takes are in `voices-N/cut`**: give `pick` those folders as well. If a chosen take is in none of them, it stops (it used to take another one without a word).
 - **A machine that hangs:** cancel the run, what it has spoken is uploaded anyway; `tools/meas.py <folder> <the round's five-github.json>` does the measuring and cutting here. It leaves out the check of names (that model isn't here).
 - **Lines in files of their own** (`towlines.js`, `waylines.js`, `platzlines.js`, `penlines.js`): `togame.py` finds every `*lines.js` by itself and takes only the words; `homelines.py` has to be told (`WAY`, `CH4`).
+- **Rooms full of people** (chapter 5): `murmur-twenty.mp3` (round 14 s) = `tools/murmur.py out.mp3 14 20 -27 4`, `kitchen-far.mp3` (12 s, behind a wall) = `… 12 14 -30 12 wall`. Made of the season's own invented voices, cut into syllables and shuffled, laid on a circle; no outside recording in them. `tools/loopcheck.py` measures the seam, how even it is, and whether the word recognizer finds a word (none, as it is, loud or slowed down).
 - **A pitch ending on a finished file can mislead** ("falls" for a question): look at the curve, `tools/contour.py`.
 
 ## Season 1, gone over once more (2026-12-31)

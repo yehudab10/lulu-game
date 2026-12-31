@@ -74,6 +74,14 @@ Object.assign(SAY, {
     standhere: ["platz", "Stand here, please. Look like a car."], everyevening: ["nurse", "Every evening there's a spot! I'm so lucky!"], sixfortyone: ["platz", "It's six forty-one. Get in, please."], doubleparked: ["platz", "I was double-parked."],
     // 4.5
     itstwofiftyeight: ["platz", "It is two fifty-eight. Shoes."], oneavenue: ["platz", "One avenue. Gently, please."], thatwasstraight: ["platz", "That was straight."], thecircle: ["platz", "The circle was not necessary."],
+    // 5.8
+    thereyouare5: ["peg", "There you are, love! The cake was stuck."], foundyours: ["connie", "You found yours! Isn't it good? I did the lamp!"], foundyours2: ["connie", "You found yours! Look at the little COUCH!"], bytheboiler: ["gus", "Who put the boiler next to me?"], youliked: ["connie", "You LIKE the boiler!"], youmovedme: ["lulu", "That's ME. You put me in there."], onaspoon: ["peg", "On a spoon, love. You were dry. Do you like it there?"], andplatz: ["lulu", "And Platz?"], alwayslookingup: ["winston", "She was always looking up. We thought, somebody should ask her in."], andyoudid: ["peg", "And you did."],
+    // 5.9
+    putitback: ["lulu", "Put it back. All of it."], yourself5: ["peg", "Put it back yourself, love. It's your turn."], whyisshewalking: ["lulu", "That's my Bubbe. Why's she WALKING?"], flagsyours: ["gus", "The flag's yours. Last Tuesday."], havenotpicked: ["connie", "They haven't picked up yet."], itneverdid: ["gus", "It never did THAT."], lookatthat: ["peg", "The bench came back once. We said, look at that."], again5: ["kid5", "Again."],
+    // 5.10
+    nosunthere: ["winston", "He never gets any sun there."], imeating5: ["clockman", "I'm EATING!"],
+    // 5.11
+    alittleleft: ["connie", "That one on the corner. A little left."], whoseisthat: ["gus", "Whose pot is that?"], themother: ["peg", "The mother's. She comes every evening."], cantyoumove: ["gus", "Can't you move it?"], wevetried: ["peg", "We've tried."],
     // 5.1
     emptyapartment: ["lulu", "There's an apartment. On my floor. It's empty."], haveacar: ["platz", "I have a car."], justlook: ["lulu", "You could just look at it."], tuesdayfour: ["platz", "Tuesday at four. I'll look at it."], 
     // 5.2
@@ -85,5 +93,5 @@ Object.assign(SAY, {
     // 5.6
     itsme5: ["lulu", "I just wanted to say…"], 
 });
-Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"], clockman: ["MAN WITH A CLOCK", "#d8c39a"] });
+Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"], clockman: ["MAN WITH A CLOCK", "#d8c39a"], kid5: ["FROM THE DOOR", "#a9c8f0"] });
 export { SAY, WHO };
