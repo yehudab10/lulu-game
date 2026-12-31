@@ -116,7 +116,7 @@ export function cast(o = {}) {
     build(); SL.g.visible = true; SL.on = true; SL.phase = "cast"; const K = SL.K = SEA.begin(B.S.id); SL.M = { x: 178, z: 318, a: 1.2, rock: 0 }; Object.assign(SL, { t: 0, pt: 0, view: SL.view || 0, yaw: 0, pitch: 0, c: null, l: null, horns: 0, hornT: 0, sayT: 0, met: 0, hitBuoys: 0, alarmT: 0, v0: 0, tried: !own, lookT: 0, own }); SL.wake.pts.length = 0; SL.dip.fill(0);
     if (SL.wake.bow) { SL.wake.bow.geometry.dispose(); SL.wake.bow.removeFromParent(); SL.wake.bow = null; }
     B.away = "sailing"; if (B.plank) B.plank.visible = false; document.body.classList.add("yacht-sail"); 
-    const ok = ctx.foot.script({ noPickups: true, footY: HELM.y, update: (dt, P) => tick(dt, P || {}, me, F), camera: dt => camera(dt, me), abort: () => done(me, F, true) });
+    const ok = ctx.foot.script({ noPickups: true, footY: HELM.y, pet: () => (SL.petBy ? SL.petBy(1319) : null), update: (dt, P) => tick(dt, P || {}, me, F), camera: dt => camera(dt, me), abort: () => done(me, F, true) });
     if (!ok) { done(me, F, true); return false; }
     SND.horn(1.4, 0.1); setTimeout(() => SND.splash(0.8), 700); capSays(next("cast", T.cast), 3.4); emit("yacht:cast", { own }); return true;
 }

@@ -10,7 +10,7 @@ const HERDER = mine => `(() => { const F = ctx.foot.debug.F, mine = ${JSON.strin
   const q = m => Math.hypot(m.x - G.gate.x, m.z - G.gate.z), m = rest.reduce((a, b) => (q(b) > q(a) ? b : a)), d = q(m) || 1, ux = (m.x - G.gate.x) / d, uz = (m.z - G.gate.z) / d, dx = m.x + ux * 2.2 - F.pos.x, dz = m.z + uz * 2.2 - F.pos.z, l = Math.hypot(dx, dz), v = l > 9 ? 9 : 3.2;
   if (l > 0.1) { F.pos.x += dx / l * Math.min(l, v * dt); F.pos.z += dz / l * Math.min(l, v * dt); F.lulu.obj.rotation.y = Math.atan2(-ux, -uz); } }; return true; })()`;
 module.exports = {
-  name: "animalsherdmp", viewport: { width: 480, height: 300 }, query: Q, save2d: SAVE("Sheep Walker"), save3d: SAVE3D,
+  name: "animalsherdmp", fast: "real", viewport: { width: 480, height: 300 }, query: Q, save2d: SAVE("Sheep Walker"), save3d: SAVE3D,
   async run(t) {
     const relay = await startRelay(PORT); setWallCap(3 * 60000); let B = null;
     try {
@@ -30,9 +30,12 @@ module.exports = {
       await A.until(`Object.values(${S}.peers).some(p => p.onScreen)`, "A sees B on the street", 60000); await B.until(`Object.values(${S}.peers).some(p => p.onScreen)`, "B sees A", 60000);
       const pos = P => P.game(`${LS}.G ? ${LS}.G.mem.map(m => [+m.x.toFixed(1), +m.z.toFixed(1), !!m.up]) : null`);
       await A.game(HERDER(["sheep"])); await B.game(HERDER(["chicken"]));
+      // (where they were at one and the same moment: both pages write it down as they go. Asked one after the other, a slow page's answer came from half a second later, and a sheep runs 3.7 m in a second)
+      const was = (P, at) => P.game(`(() => { const L = window.__herd; let b = null; for (const q of L) if (!b || Math.abs(q[0] - ${at}) < Math.abs(b[0] - ${at})) b = q; return b && b[1]; })()`);
+      for (const P of [A, B]) await P.game(`(() => { const L = window.__herd = [], f = () => { const G = ${LS}.G; if (G) { L.push([Date.now(), G.mem.map(m => [+m.x.toFixed(1), +m.z.toFixed(1), !!m.up])]); if (L.length > 400) L.shift(); } requestAnimationFrame(f); }; f(); return true; })()`);
       let worst = 0, n = 0, moved = 0, who = { a: 0, b: 0 }; const p0 = await pos(A);
       for (let i = 0; i < 14; i++) {
-        await Promise.all([A.frames(12), B.frames(12)]); const [x, y] = await Promise.all([pos(A), pos(B)]); if (!x || !y) break;
+        await Promise.all([A.frames(12), B.frames(12)]); const at = Date.now() - 60, [x, y] = await Promise.all([was(A, at), was(B, at)]); if (!x || !y) break;
         const off = x.map((q, k) => (q[2] || y[k][2] ? 0 : Math.hypot(q[0] - y[k][0], q[1] - y[k][1]))).sort((p, q) => p - q); worst = Math.max(worst, off[4]); n++; moved = Math.max(moved, ...x.map((q, k) => Math.hypot(q[0] - p0[k][0], q[1] - p0[k][1])));
         who.a = Math.max(who.a, await A.game(`${LS}.G ? ${LS}.G.mem.filter(m => m.have).length : 0`)); who.b = Math.max(who.b, await B.game(`${LS}.G ? ${LS}.G.mem.filter(m => m.have).length : 0`));
       }

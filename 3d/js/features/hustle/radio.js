@@ -129,6 +129,9 @@ export function apply() {
     R.songT = songSecs(want);
 }
 
+// (she gets in: the game asks for its driving song, her station a frame later. Asked before any song starts, not one bar of the other is heard)
+if (typeof A.onSong === "function") A.onSong(apply);
+
 /** Next station (dir ±1). Static, the ticker, the save. */
 export function cycle(dir = 1) {
     const i = STATIONS.findIndex(s => s.id === S.station);
@@ -278,7 +281,7 @@ export function radioTick(dt, P) {
 // ── lifecycle ─────────────────────────────────────────────────────────────
 on("state", ({ to }) => {
     if (IN_CAR.has(to)) apply();
-    else { R.ov.on = false; R.queue.length = 0; }
+    else { R.ov.on = false; R.queue.length = 0; R.fade = null; }      // (out of the car between two songs: the next time she gets in, nothing is left half faded)
     if (to !== "playing") { R.queue.length = 0; R.showT = 0; tickerHide(true); }     // the ticker is a driving thing
 });
 on("run:start", () => { R.news = {}; R.queue.length = 0; R.msgT = rand(...RADIO.firstMsg); R.dovT = S.station === "dovid" ? 9 : 0; tickerHide(true); });

@@ -30,7 +30,7 @@ const SHOT = {
 };
 Object.assign(X.NEEDS, { soup: ["rain-roof", "rain-ground", "tires-wet", "wipers", "sea-storm", "wind-low", "coin", "water-run", "key-hand", "car-unlock", "rain-glass", "lamp-hum", "on-brass", ...X.NEEDS.soupsound] });
 const NEARBY = { hug: 0.55, bowl: 0.8, wall: 0.45, puts: 0.40, stays: 0.75 };
-export const need = () => { X.load("soup"); return Promise.all([all("ima", "dina", "aunt", "knee", "cousin"), ALOFT.need()]); };
+export const need = () => Promise.all([X.load("soup"), all("ima", "dina", "aunt", "knee", "cousin"), ALOFT.need()]);          // (waited for, a second and a half at most: its first sound belongs to its first picture, and was left out when it came later)
 
 // ── how they stand ──
 const hand = (h, e, f, p, g, th = 0.3) => ({ h, e, f, p, g, th }), two = (w, h, z, k = 1) => ({ L: hand([w, h, z], [1, -0.7, -0.5], [-0.62, 0.05, 0.78], [-0.62, 0.62, -0.45], 0.3, 0.2), R: hand([-w, h, z], [-1, -0.7, -0.5], [0.62, 0.05, 0.78], [0.62, 0.62, -0.45], 0.3, 0.2) });

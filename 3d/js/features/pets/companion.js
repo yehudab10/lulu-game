@@ -5,7 +5,8 @@
 //   aloof  (a cat)     follows when it feels like it: lets her get away, then is suddenly there; sits, looks elsewhere
 //   hop    (a rabbit)  hops along just behind
 //   shoulder (a parrot) rides her shoulder (the caller parents it; this only animates)
-// No collisions, no pathfinding: it is company, not an obstacle (it steps round HER, and `opts.clamp` keeps it in a room).
+// No collisions: it is company, not an obstacle (it steps round HER, `opts.clamp` keeps it in a room; outdoors ground.js › settle is that clamp:
+// the ground under it, a deck's edge; `opts.reach` moves the spot it is after to where one can stand, `opts.path` leads it round when there is no straight way).
 import * as THREE from "three";
 import { makeAnimal } from "./rig.js";
 import { SPECIES, SIZE } from "./data.js";
@@ -36,20 +37,21 @@ export class Companion {
         this.animal = makeAnimal(this.sp, { look: this.look, wear: opts.wear || null, tier: opts.tier, scale: SIZE[this.sp + "." + this.look] || SIZE[this.sp] || 1 });
         this.group = this.animal.group;
         this.x = 0; this.z = 0; this.y = 0; this.h = 0; this.v = 0;
+        this.fresh = true; this.gx = 0; this.gz = 0; this.gy = null;          // (ground.js: just put here · where it last stood, and how high)
         this.state = "follow"; this.stillT = 0; this.side = Math.random() < 0.5 ? 1 : -1; this.sideT = 6; this.lookT = 3; this.lookBack = 0;
         this.lagT = 0; this.going = false; this.busy = null; this.busyT = 0; this.placed = false; this.mood = 0; this.remote = !!opts.remote;
         this.sniffT = 6 + Math.random() * 8; this.sniffing = 0; this.wagT = 0;
     }
     get shoulder() { return this.style === "shoulder"; }
-    place(x, z, h) { this.x = x; this.z = z; if (h != null) this.h = h; this.placed = true; this.v = 0; this.sync(); }
+    place(x, z, h) { this.x = x; this.z = z; if (h != null) this.h = h; this.placed = true; this.fresh = true; this.v = 0; this.sync(); }
     sync() { this.group.position.set(this.x, this.y, this.z); this.group.rotation.y = this.h; }
     setMood(m) { this.mood = m; this.animal.mood(m); }
     /** A one-shot the pet does where it stands (a trick, being petted): clip + seconds; the brain waits for it. */
     act(clip, secs, onEnd) { this.busy = clip; this.busyT = secs || (this.animal.clips[clip] && this.animal.clips[clip].dur) || 1.4; this.animal.set(clip, { restart: true, once: true, then: this.state === "sit" || this.state === "wait" ? "sit" : "idle", onEnd }); this.v = 0; }
-    /** Walk toward (tx, tz) at up to vmax; → the distance left. */
-    goto(tx, tz, vmax, dt, stop = 0.12) {
+    /** Walk toward (tx, tz) at up to vmax; → the distance left. (on: it is one point of a longer way, no slowing down for it) */
+    goto(tx, tz, vmax, dt, stop = 0.12, on = false) {
         const dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz);
-        const want = d < stop ? 0 : Math.min(vmax, d * 2.6 + 0.25);
+        const want = d < stop ? 0 : on ? vmax : Math.min(vmax, d * 2.6 + 0.25);
         this.v += (want - this.v) * Math.min(1, dt * (want > this.v ? 5 : 9));
         if (d > 1e-4 && this.v > 0.01) {
             const k = Math.min(1, this.v * dt / d); this.x += dx * k; this.z += dz * k;
@@ -75,7 +77,11 @@ export class Companion {
         }
         if (dHer > K.far) { const b = Math.atan2(this.x - her.x, this.z - her.z); this.place(her.x - Math.sin(her.h) * 1.6 + Math.sin(b) * 0.2, her.z - Math.cos(her.h) * 1.6, her.h); }      // (it never gets left behind)
         if (this.busy) { this.busyT -= dt; if (this.busyT <= 0) this.busy = null; A.lookAt(_v.set(her.x, (her.y || 0) + 1.3, her.z)); A.wag(1); return this.finish(dt, opts); }
-        const moving = her.speed > 0.35;
+        const moving = her.speed > 0.35, step = opts.path && opts.path(this);
+        if (step) {                                                             // (up a stair after her, round the pool)
+            this.sniffing = 0; this.stillT = 0; this.state = "follow"; this.goto(step.x, step.z, Math.min(Math.max(K.vmax, her.speed * 1.2), Math.max(1.8, her.speed * 1.25 + 0.6, dHer * 1.2)), dt, 0.05, true);
+            A.move(this.v); A.lookAt(null); return this.finish(dt, opts);
+        }
         this.stillT = moving ? 0 : this.stillT + dt;
         this.sideT -= dt; if (this.sideT <= 0 && moving) { this.sideT = 7 + Math.random() * 9; if (Math.random() < 0.35) this.side = -this.side; }
         const fx = Math.sin(her.h), fz = Math.cos(her.h), rx = fz, rz = -fx;
@@ -94,6 +100,7 @@ export class Companion {
             if (K.lag) vmax = this.stillT > 0.8 ? (dHer > 2 ? 3.6 : 1.5) : 0;      // (a cat: a beat, then it strolls over to her side — in its own time)
             this.going = false; this.lagT = 0;
         }
+        if (opts.reach) { const q = opts.reach(this, tx, tz); tx = q.x; tz = q.z; }
         // a sniff at something on the way (a dog, a rabbit), only at a stroll
         if (this.sniffing > 0) { this.sniffing -= dt; vmax = 0; if (dHer > 4.5 || her.speed > 3.2) this.sniffing = 0; }
         else if (moving && !K.lag && her.speed < 2.6 && !opts.calm) { this.sniffT -= dt; if (this.sniffT <= 0) { this.sniffT = 9 + Math.random() * 14; this.sniffing = 1.6 + Math.random(); } }
@@ -120,14 +127,15 @@ export class Companion {
         }
         return this.finish(dt, opts);
     }
-    /** ANOTHER player's pet, one frame: go where the wire says (tx, tz, heading) in the state it says. */
-    puppet(tx, tz, th, letter, dt) {
+    /** ANOTHER player's pet, one frame: go where the wire says (tx, tz, heading) in the state it says. ground(c, dt) → the height of the ground under it. */
+    puppet(tx, tz, th, letter, dt, ground = null) {
         const A = this.animal;
         if (!this.placed || Math.hypot(tx - this.x, tz - this.z) > 12) this.place(tx, tz, th);
         if (this.shoulder || letter === STATE.car || letter === STATE.perch) { A.set(letter === STATE.car ? "ride" : this.shoulder ? "perch" : "idle"); A.update(dt); return; }
         if (this.busy) { this.busyT -= dt; if (this.busyT <= 0) this.busy = null; A.update(dt); this.sync(); return; }
-        const d = this.goto(tx, tz, 8, dt, 0.1), up = HIGH[letter] || 0;
-        this.y += (up - this.y) * Math.min(1, dt * 7);
+        const fresh = this.fresh; this.goto(tx, tz, 8, dt, 0.1);
+        const up = (HIGH[letter] || 0) + (ground ? ground(this, dt) : 0);
+        this.y = fresh ? up : this.y + (up - this.y) * Math.min(1, dt * (HIGH[letter] ? 7 : 16)); this.fresh = false;
         if (this.v > 0.15) A.move(this.v);
         else { this.h += wrap(th - this.h) * Math.min(1, dt * 5); A.set(letter === STATE.sit || letter === STATE.wait ? "sit" : letter === STATE.lie ? "lie" : "idle"); A.wag(letter === STATE.sit && !this.K.lag ? 0.4 : 0); }
         A.update(dt); this.sync();
