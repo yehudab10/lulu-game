@@ -44,7 +44,7 @@ export class Pen {
     update(dt, P) {
         dt = Math.min(dt, 0.05); this.t += dt; const mx = input.moveX || 0, my = input.moveY || 0, R = this.R; if (P && input.device !== "touch") { if (Math.hypot(mx, my) > 0.25) { if (my < -0.85 && !this.was) R.halt(); else if (Math.abs(my) < 0.85 || R.halted <= 0) { this.sx = cl((this.sx ?? R.L.px) + mx * 10 * dt, -PEN.side, PEN.side); R.draw(this.sx, my * 8 * dt); }; this.was = my < -0.85; } else { this.sx = undefined; this.was = false; } if (P.confirm || P.interact || P.jump) R.tap(R.P.filter(p => p.x < 0).length ? -1 : 1, -16); }
         if (this.I && !this.I.on && this.t - this.I.t > GRAY.tap[0]) { this.I.on = true; R.draw((this.I.x - innerWidth / 2) * this.I.s, 0); }
-        R.update(dt, this.held); const L = R.L; this.sway = near(this.sway, L.x / PEN.side, 1 - Math.exp(-dt * 1.6)); this.lens(); const ax = -Math.atan2(L.x, 7), ay = R.halted > 0 ? 1.25 : 0.12; this.aim[0] = near(this.aim[0], ax, 1 - Math.exp(-dt * 12)); this.aim[1] = near(this.aim[1], ay, 1 - Math.exp(-dt * 14)); this.arm.rotation.set(this.aim[1], this.aim[0], 0); this.her.rotation.y = this.aim[0] * 0.4; this.draw();
+        R.update(dt, this.held); const L = R.L; const by = R.P.filter(p => p.z < 8 && p.z > -28); this.sway = near(this.sway, by.length ? by.reduce((q, p) => q + p.x, 0) / by.length / PEN.side : 0, 1 - Math.exp(-dt * 1.6));          /* (the lens leans to where the nearest ones are) */ this.lens(); const ax = -Math.atan2(L.x, 7), ay = R.halted > 0 ? 1.25 : 0.12; this.aim[0] = near(this.aim[0], ax, 1 - Math.exp(-dt * 12)); this.aim[1] = near(this.aim[1], ay, 1 - Math.exp(-dt * 14)); this.arm.rotation.set(this.aim[1], this.aim[0], 0); this.her.rotation.y = this.aim[0] * 0.4; this.draw();
     }
     draw() {
         const R = this.R, M = this.M, o = this.o3, e = this.cam.position, Q = this.lamps; let i = 0; Q.begin(this.cam);
@@ -55,6 +55,6 @@ export class Pen {
         }
         this.cars.instanceMatrix.needsUpdate = true; Q.done();
     }
-    lens() { const L = GRAY.lens[innerWidth > innerHeight ? 1 : 0], c = this.cam; if (c.fov !== L.f || c.aspect !== innerWidth / innerHeight) { c.fov = L.f; c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); } c.position.set(L.p[0] + this.sway * 0.7, L.p[1], L.p[2]); c.lookAt(L.a[0] + this.sway * 1.1, L.a[1], L.a[2]); c.updateMatrixWorld(); }
+    lens() { const L = GRAY.lens[innerWidth > innerHeight ? 1 : 0], c = this.cam; if (c.fov !== L.f || c.aspect !== innerWidth / innerHeight) { c.fov = L.f; c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); } c.position.set(L.p[0] + this.sway * 0.3, L.p[1], L.p[2]); c.lookAt(L.a[0] + this.sway * 0.45, L.a[1], L.a[2]); c.updateMatrixWorld(); }
     free() { this.off(); this.lamps.free(); for (const x of this.trash) x.dispose(); this.cars.dispose(); this.set.dispose(); HUD.prompt(""); }
 }
