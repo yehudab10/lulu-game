@@ -214,7 +214,7 @@ function drives(ctl, p, dt) {
 }
 
 // ── 3.2: it fits ──
-function leaves(c, main) { const o = N.rows.leave(c, 3.0, main ? [[c.x - 24, 43.25], [c.x - 50, 43.1], [c.x - 80, 43]] : null); N.spot = { x: c.x, z: c.z, h: c.h, main, o, free: false }; N.next = N.t + 45; cue("drive.lights", () => { }); talk.say("youleaving"); }
+function leaves(c, main) { const o = N.rows.leave(c, 3.0, main ? [[c.x - 24, 43.25], [c.x - 50, 43.1], [c.x - 80, 43]] : null); N.spot = { x: c.x, z: c.z, h: c.h, main, o, free: false }; N.next = N.t + 45; cue("drive.lights", () => { }); once("leaving", () => says("youleaving")); }          // (once: the second time its lamps say it)
 /** Wherever she turns in from and whatever she does with the wheel: one sweep, and it stands there. The gas and the brake only say how fast. */
 function park(p) {
     const s = N.spot, fx = Math.sin(s.h), fz = Math.cos(s.h), lx = fz, lz = -fx, q = (f, l) => [s.x + fx * f + lx * l, s.z + fz * f + lz * l], f = (p.x - s.x) * fx + (p.z - s.z) * fz; let R; if (s.main && f < -4.2) R = [[p.x, p.z], q(Math.max(f * 0.55, -5.2), 2.2), q(-1.9, 0.45), q(0.35, 0)]; else R = [[p.x, p.z], ...(f < 2.5 ? [q((f + 5.7) / 2, 2.75)] : []), [...q(5.9, 2.6), 1], q(3.0, 1.75), q(1.2, 0.35), q(0, 0)];
