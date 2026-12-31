@@ -6,11 +6,11 @@ module.exports = {
   name: "worldkit", fast: false, viewport: { width: 480, height: 270 }, query: "&enable=all&pets=1&worldkit=1",
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
-    await t.L(`Promise.all([import("./js/features/interiors/worldkit.js"), import("./js/features/interiors/worldlist.js"), import("./js/features/interiors/roomkit.js")]).then(([a, b, c]) => { window.__wk = a; window.__wl = b.WORLDLIST; window.__rk = c; return import("./js/core/ahead.js"); }).then(m => { window.__need = m.NEEDS; return true; })`);
-    await t.until(`window.__wk.WORLD.over.includes("play")`, "the list has gone out", 120000);
-    const W = await t.L(`Object.assign({ play: window.__wl.play.length + window.__need.play.length, coney: window.__wl.coney.length }, window.__wk.WORLD)`);
-    t.check(`on the title, all of it: ${W.made} of ${W.play}`, W.made === W.play && W.drawn > 15 && W.asked.join() === "play", JSON.stringify(W));
-    await t.until(`__lulu3d.ctx.town.standing.some(b => b.ready)`, "her street stands", 120000); await t.frames(30);
+    await t.L(`Promise.all([import("./js/features/interiors/worldkit.js"), import("./js/features/interiors/worldlist.js"), import("./js/features/interiors/roomkit.js")]).then(([a, b, c]) => { window.__wk = a; window.__wl = b.WORLDLIST; window.__rk = c; return import("./js/core/ahead.js"); }).then(m => { window.__need = m.NEEDS; window.__ah = m; return true; })`);
+    // (a feature that loads after the title came up adds its own: so all of it, and the look round at the end, have to be over)
+    await t.until(`__lulu3d.ctx.town.standing.some(b => b.ready) && window.__wk.WORLD.scene > 0 && window.__ah.aheadLeft() === 0`, "her street stands and all of it has gone out", 240000); await t.frames(30);
+    const W = await t.L(`Object.assign({ play: window.__wl.play.length + window.__need.play.length, coney: window.__wl.coney.length + window.__need.coney.length }, window.__wk.WORLD)`);
+    t.check(`on the title, all of it: ${W.made} of ${W.play}`, W.made === W.play && W.of === W.made && W.drawn > 15 && W.asked.join() === "play", JSON.stringify(W));
     await t.L(`(window.__had = new Set(__lulu3d.renderer.info.programs.map(p => p.cacheKey)), 1)`);
     await t.L(`document.querySelector("#screenCard #play").click()`); await t.frames(60);
     const again = await t.L(`(() => { const r = __lulu3d.renderer, L = new Set(window.__wl.play.map(x => JSON.stringify(x))), key = s => JSON.stringify(s), out = new Map(); let n = 0;
