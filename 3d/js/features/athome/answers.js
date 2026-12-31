@@ -14,7 +14,7 @@ export { readyOutside };
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 /** he opens his mouth so many seconds after he's been disturbed */
 export const SAYS = 1.25;
-export const HALF = 0.5, EVENING = 20.4, LATE = 20.75;
+export const HALF = 0.5, EVENING = 20.4, LATE = 20.75, AFTER = 4.4;
 const PI = Math.PI, V3 = THREE.Vector3, { sin, cos } = Math, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), mix = (a, b, k) => a + (b - a) * k;
 /** the street's own meters, z from the house on (away from us is minus): sidewalk, small road, green, the Parkway, the promenade, small road, the far sidewalk, houses. (In the order of the board, not to its scale: the Parkway's squeezed, so that the far side is near enough to be looked at) */
 export const DEEP = { near: [0, -2.6], small: [-2.6, -4.6], green: [-4.6, -5.6], parkway: [-5.6, -10.2], prom: [-10.2, -12.0], far: [-12.0, -13.8], walk: [-13.8, -16.2], houses: -16.8 };
@@ -25,7 +25,7 @@ const HOURS = [[16, "#fff6e6", "#86b4de", "#bcd6ea", "#f6e8ca", 0], [18, "#ffe6c
 /** how it hangs in the window: down, away, tipped toward us (as from the eighth floor), how large */
 const HANG = { up: { y: -3.9, z: -1.2, tip: 0.30, s: 0.60, x: -0.5 }, wide: { y: -3.9, z: -1.2, tip: 0.30, s: 0.60, x: 0 } };
 /** the way of the bus stop: from … to (x), and the cart that's waiting there (upright it's shorter: there one sees two meters of street between the heads). Nothing stands in front of it: no tree, no lamp post; it's its LEGS one has to see */
-const FAR = { up: -1.5, wide: 0.1, z: -17.2, s: 1.20, after: 4.4 }, NEAR = { s: 0.66, y: 0, z: -2.6 }, WAYS = { up: { from: -1.9, to: 1.0, cart: 2.9, z: -15.0 }, wide: { from: -3.4, to: 2.0, cart: 4.0, z: -15.0 } }, BIG = 1.5, STEP = 0.92 * BIG, PACE = 1.55;
+const FAR = { up: -1.5, wide: 0.1, z: -17.2, s: 1.20, after: AFTER }, NEAR = { s: 0.66, y: 0, z: -2.6 }, WAYS = { up: { from: -1.9, to: 1.0, cart: 2.9, z: -15.0 }, wide: { from: -3.4, to: 2.0, cart: 4.0, z: -15.0 } }, BIG = 1.5, STEP = 0.92 * BIG, PACE = 1.55;
 /** 5.11, THE LOOK DOWN at our own front door (V.leans(true), and the lens V.down): straight from above nobody would know a small woman with a pot. So for this one picture the street tips away from the lens: one sees it at STEEP, not at PITCH. eye: in the view's own meters · x: what's in the middle, d: how far away (both in the street's meters) · less: the lens looks so much higher than at that, or half the picture's the ledge */
 const LEAN = { eye: [0, 1.30, -0.35], pitch: 62 * PI / 180, steep: 44 * PI / 180, up: { d: 13.4, fov: 60, x: -0.82, less: 17 * PI / 180 }, wide: { d: 9.0, fov: 42, x: -0.90, less: 4 * PI / 180 } };
 /** 5.10: the lamp that belongs to the one at the edge of the board, and as far as it goes (boardplan.js: TIPS) */
@@ -117,7 +117,7 @@ export function windowView({ wide = true, low = false, loose = false, places = n
         /** Bubbe comes along with the cart, from lamp to lamp, at her own pace (V.here: she's there); or by hand, 0 … 1 (on: from there by herself); null: she's long since home (5.11) */
         comes(x, on = false) { away = x === null; coming = x === undefined || on; comes = away ? 1 : cl(x || 0); sits(); return U; }, get here() { return comes >= 1; }, /** on her bench she looks up, 0 … 1: her chin's seen from the eighth floor */ looksUp(k) { chin = ease(k); sits(); return U; },
         /** the clock shop, far off across the street: open 0 (its awning down over it) … 1 */
-        shopStands(k) { stands = 1; open = cl(k); if (!fly) { st.add(shop); shop.visible = true; shop.position.set(far, 0, FAR.z); shop.rotation.set(0, 0, 0); shop.scale.setScalar(FAR.s); } lids(open); if (eats) eats.mesh.visible = false; near(); return U; }, get shopOpen() { return open; },
+        shopStands(k, x) { if (x !== undefined) far = x; stands = 1; open = cl(k); if (!fly) { st.add(shop); shop.visible = true; shop.position.set(far, 0, FAR.z); shop.rotation.set(0, 0, 0); shop.scale.setScalar(FAR.s); } lids(open); if (eats) eats.mesh.visible = false; near(); return U; }, get shopOpen() { return open; },
         /** it opens like an eye, and everything in it goes off at once; the small man comes out into the road */
         opens() { U.shopStands(0); rings = 0; return U; },
         flies(p) { fly = p; if (p) { stands = 0; rings = -1; if (man) man.mesh.visible = false; obj.add(shop); shop.visible = true; shop.scale.setScalar(NEAR.s); lids(1); if (eats) eats.mesh.visible = true; shop.position.set(p.x, p.y + NEAR.y, NEAR.z); } else { upset = -1; far = FAR.after; U.shopStands(1); } return U; }, strolls() { stroll = 0; return U; },
