@@ -44,7 +44,7 @@ export class Helps extends Scene {
         const sh = R.B.parts.shop.g; sh.rotation.y = 0.45; this.shop = sh;
     }
     /** k 0 … 1: what she's done to it */
-    thing(id, k) { const q = this.fx[id], P = this.X[id]; if (q) q.k = k; if (id === "shop") this.shop.rotation.y = 0.45 * (1 - soft(k)); if (id === "book") { q.g.position.set(P.at[0] + P.pull[0] * soft(k), P.at[1] - 0.012 * k, P.at[2] + P.pull[2] * soft(k)); this.hill.scale.y = 1 - 0.93 * soft(k * 1.3 - 0.3); } if (id === "crumb") { q.g.position.set(P.at[0] + 0.9 * k * k, P.at[1] + 0.10 * Math.sin(PI * Math.min(1, k)), P.at[2] - 0.25 * k); q.g.rotation.z = -9 * k; q.g.visible = k < 0.98; } if (id === "leaf") q.g.position.set(P.at[0], P.at[1], P.at[2] + P.pull[2] * k); if (id === "knot") { q.g.scale.setScalar(KNOT * Math.max(0.001, 1 - soft(k))); } }
+    thing(id, k) { const q = this.fx[id], P = this.X[id]; if (q) q.k = k; if (id === "shop") this.shop.rotation.y = 0.45 * (1 - soft(k)); if (id === "book") { q.g.position.set(P.at[0] + P.pull[0] * soft(k), P.at[1] - 0.012 * k, P.at[2] + P.pull[2] * soft(k)); this.hill.scale.y = 1 - 0.93 * soft(k * 1.3 - 0.3); this.hill.visible = k < 0.98; } if (id === "crumb") { q.g.position.set(P.at[0] + 0.9 * k * k, P.at[1] + 0.10 * Math.sin(PI * Math.min(1, k)), P.at[2] - 0.25 * k); q.g.rotation.z = -9 * k; q.g.visible = k < 0.98; } if (id === "leaf") q.g.position.set(P.at[0], P.at[1], P.at[2] + P.pull[2] * k); if (id === "knot") { q.g.scale.setScalar(KNOT * Math.max(0.001, 1 - soft(k))); } }
     // ── the end of it: she at the long end, Gus under the table, the others on the far side
     lean7() {
         const u = this.u, w = this.wide, N = (x, z, ry, how, more = {}) => ({ xz: [x, z], ry, how, ...more }), hang = "hangs", at = (x, z) => Math.atan2(-1.2 - x, 0.6 - z), H = { mood: { wide: 0.3, browL: 0.5, browR: 0.5 } }, her = this.herend = [-2.24, 0.16], ry = PI / 2, D = this.D = { lean: 0, off: 0 };
@@ -77,7 +77,7 @@ export class Helps extends Scene {
             const L = this.left; if (!L.includes(this.sel)) this.sel = L[0]; const x = input.moveX || 0, y = input.moveY || 0; if (Math.hypot(x, y) > 0.5) { if (!this.held) { this.held = true; this.rests = 0; const [a, b] = this.px(this.place(this.sel, _b)); let best = null, m = 1e9; for (const n of L) if (n !== this.sel) { const [c, d] = this.px(this.place(n, _b)), dx = c - a, dy = d - b, on = dx * x + dy * y, off = Math.abs(dx * y - dy * x); if (on > 6 && on + 2 * off < m) { m = on + 2 * off; best = n; } } if (best) this.sel = best; } } else this.held = false;
             if (use && !hammering()) this.does(this.sel);
         }
-        this.spot = this.picks && !this.chose && this.sel ? () => this.place(this.sel, _b).setY(_b.y + 0.03) : null; this.R.update(dt); this.moves(dt); this.E.tick(dt);
+        this.spot = this.picks && !this.chose && this.sel ? () => this.place(this.sel, _b).add(_d.set(this.sel === "knot" ? -0.14 : 0, 0.02, this.sel === "knot" || this.sel === "lean" ? 0 : 0.17)) : null; this.R.update(dt); this.moves(dt); this.E.tick(dt);
     }
     /** her hand: hovers by what's next, takes hold, does it */
     moves(dt) {
