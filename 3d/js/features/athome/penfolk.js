@@ -24,7 +24,7 @@ export class Folks {
     /** she has it: it lies in her right hand and points where the pen points. aim: [aside, up], the way she stands. from, k: where it's held out to her, and how much she still reaches for it there */
     takes() { if (!this.pen) this.pen = this.D.gives(this.S) || null; }
     points(aim, w, from, k = 0) {
-        const L = this.L, y = L.obj.rotation.y - aim[0], c = Math.cos(aim[1]), d = this.b.set(Math.sin(y) * c, Math.sin(aim[1]), Math.cos(y) * c), s = L.obj.position; to = [s.x - Math.cos(L.obj.rotation.y) * 0.13 + d.x * 0.40, 1.06 + d.y * 0.36, s.z + Math.sin(L.obj.rotation.y) * 0.13 + d.z * 0.40], [x, y1, z] = k > 0 ? to.map((v, i) => near(v, from[i], k)) : to; L.hand = w > 0.01 ? { x, y: y1, z, w, left: false, g: 0.62 } : null;
+        const L = this.L, y = L.obj.rotation.y - aim[0], c = Math.cos(aim[1]), d = this.b.set(Math.sin(y) * c, Math.sin(aim[1]), Math.cos(y) * c), s = L.obj.position, to = [s.x - Math.cos(L.obj.rotation.y) * 0.13 + d.x * 0.40, 1.06 + d.y * 0.36, s.z + Math.sin(L.obj.rotation.y) * 0.13 + d.z * 0.40], [x, y1, z] = k > 0 ? to.map((v, i) => near(v, from[i], k)) : to; L.hand = w > 0.01 ? { x, y: y1, z, w, left: false, g: 0.62 } : null;
         if (this.pen && w > 0.3) { L.obj.updateWorldMatrix(true, true); L.socket("propR").getWorldPosition(this.a); this.pen.position.copy(this.a).addScaledVector(d, 0.045); this.pen.quaternion.setFromUnitVectors(this.b.clone().set(0, 1, 0), d.negate()); this.tip = this.a.clone().addScaledVector(d, -0.10); }
     }
     update(dt, eye, { walk = 0, steers = () => 0 } = {}) { this.t += dt; this.L.update(dt, { walk }); this.D.update(dt, { walk }); for (const d of this.all) d.update(dt, eye, steers(d.slot)); }
