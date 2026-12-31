@@ -86,13 +86,13 @@ export const SCENES = {
     // (chapter 4)
     screws: walks(() => import("./screws.js")), terrace: walks(() => import("./terrace.js")), nomops: walks(() => import("./nomops.js")),
     // (chapter 5)
-    nine: { need: async () => (await import("./nine.js")).need(), open: async o => (await import("./nine.js")).open(o) }, below: { need: async () => (await import("./below.js")).need(), open: async o => (await import("./below.js")).open(o) }, small: room(() => import("./smallstreet.js")),
+    nine: { need: async () => (await import("./nine.js")).need(), open: async o => (await import("./nine.js")).open(o) }, below: { need: async () => (await import("./below.js")).need(), open: async o => (await import("./below.js")).open(o) }, shoes: { need: async () => (await import("./shoes.js")).need(), open: async o => (await import("./shoes.js")).open(o) }, small: room(() => import("./smallstreet.js")),
     /* (5.8 to 5.11, the full room, in one piece and out into the dark. o.pic: "putback" | "past" | "every": from there on) */ full: { ...walks(() => import("./full.js"), null, "foundyours"), dark: true, open: async o => (await import("./full.js")).open({ pic: "all", on: "1", ...o }) },
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
-const NR = { nine: "5.3", below: "5.4", small: "5.7", full: "5.8", lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", dinnerway: "3.6", dinner: "3.6", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6", across: "4.5", screws: "4.6", terrace: "4.7", nomops: "4.8" };
+const NR = { nine: "5.3", below: "5.4", shoes: "5.5", small: "5.7", full: "5.8", lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", dinnerway: "3.6", dinner: "3.6", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6", across: "4.5", screws: "4.6", terrace: "4.7", nomops: "4.8" };
 /** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 /** Chapter 2 */
