@@ -166,7 +166,7 @@ const PHASE = {
 };
 /** Nobody comes: the man with the four hundred guests goes and looks for a car himself. */
 function lost(dt, me) {
-    N.lostT = (N.lostT || 0) + dt; const q = N.asks; if (q) { const o = q.g.obj.position, d = Math.hypot(o.x - me.x, o.z - me.z), y = d < 7.5 && q.said; q.still = me.v < 0.5 && d < 9 ? q.still + dt : 0; if (!N.ask || N.ask === q.ask) N.ask = q.ask = y ? [o.x, 1.35, o.z] : null; if (q.said && (q.still > 0.5 || y && N.ask === q.ask && pressed())) { q.ask = N.ask = null; N.asks = null; return void rideWith(q); } if (d > 17 && q.there) { N.asks = null; if (N.ask === q.ask) N.ask = null; free(q.g); if (N.fetch === q.g) N.fetch = null; if (q.old) q.old.obj.visible = true; N.getz = q.old; N.lostT = 45; } return; }          // (she runs on: then he lets her)
+    N.lostT = (N.lostT || 0) + dt; const q = N.asks; if (q) { const o = q.g.obj.position, d = Math.hypot(o.x - me.x, o.z - me.z), y = d < 7.5 && q.said; q.still = me.v < 0.5 && d < 9 ? q.still + dt : 0; if (!N.ask || N.ask === q.ask) N.ask = q.ask = y ? [o.x, 1.35, o.z] : null; if (q.said && (q.still > 0.5 || N.lets && d < 17 || y && N.ask === q.ask && pressed())) { q.ask = N.ask = null; N.asks = null; return void rideWith(q); } if (d > 17 && q.there) { N.asks = null; if (N.ask === q.ask) N.ask = null; free(q.g); if (N.fetch === q.g) N.fetch = null; if (q.old) q.old.obj.visible = true; N.getz = q.old; N.lets = (N.lets || 0) + 1; N.lostT = 75; } return; }          // (she runs on: then he lets her; the next time he doesn't)
     const home = N.walk && me.x < -226 && me.z > 38 && me.z < 135; if (!N.caught && !N.took && (N.idle > 14 || N.lostT > 95 && !home && (N.walk || me.v < 4))) fetches(me);          // (not on the way up to the bench)
 }
 
