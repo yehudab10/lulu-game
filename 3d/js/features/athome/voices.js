@@ -69,6 +69,8 @@ export const VOICES = {
     themother: ["17xgeht", 2.45],
     cantyoumove: ["2788d4", 0.82],
     wevetried: ["1d95c7b", 0.83],
+    leaveit6: ["1bq1k1w", 2.44],
+    goodnight6: ["wa6zg6", 1.37],
 };
 /** what is said in which scene */
 export const SCENES = {
@@ -86,6 +88,8 @@ export const SCENES = {
     "5.9": ["putitback", "yourself5", "whyisshewalking", "flagsyours", "havenotpicked", "itneverdid", "lookatthat", "again5"],
     "5.10": ["nosunthere", "imeating5"],
     "5.11": ["alittleleft", "whoseisthat", "themother", "cantyoumove", "wevetried"],
+    "6.6": ["leaveit6"],
+    "6.10": ["goodnight6"],
 };
 voice.more(VOICES, new URL("../../../assets/athome/voice/", import.meta.url).href);
 const nr = n => { const [a, b] = n.split(".").map(Number); return a * 1000 + b; };
