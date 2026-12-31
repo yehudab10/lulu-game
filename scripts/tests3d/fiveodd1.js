@@ -1,2 +1,2 @@
 // Story Mode: people who don't play the way one should. What they do, and what's measured: five/stubborn.js.
-module.exports = require("./five/stubborn.js").list("fiveby4", [["nobody", 4], ["hand", 4]]);
+module.exports = require("./five/stubborn.js").list("fiveodd1", [["hand", 1]]);
