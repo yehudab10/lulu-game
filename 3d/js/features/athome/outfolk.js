@@ -8,12 +8,12 @@ import { everybody } from "../fivemin/acting.js";
 import { trolley, grips } from "../fivemin/homethings.js";
 import { clockman, readyClockman } from "../fivemin/clockman.js";
 import { Bag } from "../fivemin/guests.js";
-const V3 = THREE.Vector3, STEPS = 8;
+export const STEPS = 8; const V3 = THREE.Vector3;
 /** what the figures' material makes out of a point's color (acting.js › material: hair and cloth that take a color are drawn in a gray of 0.62); without its patterns, nobody sees those from up here */
 function dyes(style) { const S = { hair: "", skin: "#ffffff", a: "#ffffff", b: "#ffffff", c: "#ffffff", d: "#ffffff", ...style }, C = (q, k = 1.61) => new THREE.Color(...[].concat(q)).multiplyScalar(k), a = C(S.a), b = C(S.b), hair = S.hair ? C(S.hair) : C("#ffffff", 1), two = (p, q, k) => p.clone().lerp(q, k), K = { 1: hair, 11: hair, 10: C(S.skin, 1), 12: a, 13: a, 18: a, 16: C(S.d), 14: two(b, C(S.c), 0.11), 15: two(b, a, 0.5) }; return (kd, c) => K[kd] ? c.multiply(K[kd]) : c; }
 export const readyOutside = () => Promise.all([PP.ready("bubbe", "ima", "homeThings"), readyClockman()]);
 /** f: the figure; things: an Object3D of what it has with it, in its own meters · yaw: which way it looks most of the time (the light's painted on for that) · size · walk: { pose, speed } · looks: { name: { pose, sit, …wear } } */
-function reads(f, bake, { name, things, along, yaw, size, walk, looks, mood = "calm" }) {
+export function reads(f, bake, { name, things, along, yaw, size, walk, looks, mood = "calm" }) {
     const v = new V3(), n = new V3(), turn = new THREE.Matrix4().makeRotationY(yaw), parts = []; f.look(null); f.feel(mood); things && things.updateMatrixWorld(true);
     // which points one sees at all (what she isn't wearing isn't there)
     for (const m of [f.bodyMesh, f.faceMesh]) { const at = new Map(), ix = m.geometry.index; for (let i = 0; i < ix.count; i++) { const q = ix.getX(i); if (!at.has(q)) at.set(q, at.size); } parts.push({ m, ids: [...at.keys()], ix: Array.from(ix.array, q => at.get(q)) }); }
@@ -29,7 +29,7 @@ function reads(f, bake, { name, things, along, yaw, size, walk, looks, mood = "c
     everybody().delete(f); f.obj.traverse(q => { if (q.isSkinnedMesh) q.skeleton.dispose(); }); f.own.dispose(); f.dispose && f.dispose();
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setIndex(index); bake(g); g.deleteAttribute("normal"); const mesh = new THREE.Mesh(g); mesh.name = name; mesh.frustumCulled = false; mesh.scale.setScalar(size); mesh.rotation.y = yaw;
     const A = g.attributes.position, inv = new THREE.Matrix4(); let stay = null, was = "", now = ""; const mix = (a, b, k) => { for (let i = 0; i < N * 3; i++) pos[i] = a[i] + (b[i] - a[i]) * k; A.needsUpdate = true; };
-    const p = { mesh, way, pics, walks(d) { const q = ((d / way) % 1 + 1) % 1 * STEPS, i = Math.floor(q) % STEPS; was = ""; mix(round[i], round[(i + 1) % STEPS], q - Math.floor(q)); return p; }, is(a, b = a, k = 0) { const s = a + b + k.toFixed(3); if (s !== was) { was = s; mix(pics[a], pics[b], k); } return p; },
+    const p = { mesh, way, pics, round, walks(d) { const q = ((d / way) % 1 + 1) % 1 * STEPS, i = Math.floor(q) % STEPS; was = ""; mix(round[i], round[(i + 1) % STEPS], q - Math.floor(q)); return p; }, is(a, b = a, k = 0) { const s = a + b + k.toFixed(3); if (s !== was) { was = s; mix(pics[a], pics[b], k); } return p; },
         /** out of its hands: every time the mesh has moved, the thing's put back to where it stands */
         stays(M) { if (!M && !stay) return p; mesh.updateMatrix(); const s = M ? M.elements.join() + mesh.matrix.elements.join() : ""; if (s === now) return p; now = s; stay = M; if (!M) pos.set(has, N * 3); else { inv.copy(mesh.matrix).invert().multiply(M); for (let i = 0; i < has.length; i += 3) v.fromArray(has, i).applyMatrix4(inv).toArray(pos, N * 3 + i); } A.needsUpdate = true; return p; },
         dispose() { mesh.removeFromParent(); g.dispose(); } }; return p;
