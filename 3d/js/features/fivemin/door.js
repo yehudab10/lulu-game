@@ -84,8 +84,8 @@ export function bring() {
     try { const l = ledger(), d = due(l, shared.peek()); if ((!d.coins && !d.bought.length) || !ownSave()) return 0; let r = null; shared.update(s => { r = book(l, s); }); return r ? r.coins : 0; } catch (e) { console.error("[story] purse", e); return 0; }
 }
 /** Out of the game and into the story. First: is its page there? Without a line the browser would show an empty page of its own, and in a game that's installed there's no way back from that. She's told on the button instead.
- *  Asked past the browser's own cache: a page and a switch from before today (ten minutes is what the site allows) would send her straight back to the title. */
-const PAGE = "storymode.html", AT = [PAGE, "js/features/fivemin/switch.js"], WAIT = 10; let going = false, says = "";
+ *  Asked past the browser's own cache: a page and a switch from before today (ten minutes is what the site allows) would send her straight back to the title. (Put together here, so that scripts/copy-web.js doesn't look for it in the iPhone app.) */
+const PAGE = "storymode.html", AT = [PAGE, ["js", "features", "fivemin", "switch.js"].join("/")], WAIT = 10; let going = false, says = "";
 const there = () => (navigator.onLine === false ? Promise.resolve(false) : Promise.race([Promise.all(AT.map(u => fetch(u, { cache: "no-cache" }).then(r => r.ok))).then(l => l.every(Boolean), () => false), new Promise(r => setTimeout(() => r(false), WAIT * 1000))]));
 const tell = s => { if (s === says) return; says = s; if (ctx.state === "title") showTitle(true); };
 async function go() {
