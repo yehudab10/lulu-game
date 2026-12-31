@@ -29,7 +29,9 @@ export class Ending {
     /** where something small can stand and be seen */
     shelf() { const S = this.S, T = S.things.filter(q => q.body && !q.flat && q.box.max.y > 0.45 && q.box.max.y < 1.5 && !["lamp", "couch", "bed", "tub", "boat", "spin"].includes(q.kind)).sort((a, b) => Math.abs(a.p.x - S.mid) - Math.abs(b.p.x - S.mid))[0]; return T ? [T.p.x, T.box.max.y, T.p.z] : [S.stove.x + 0.62, S.stove.y, S.stove.z]; }
     street() {
-        const S = this.S, own = S.R.own, F = this.F = new FarStreet(own, { low: gfx.tier === "low", across: ACROSS, dim: 0.95 }); F.E.skip("stays"); F.E.update(0.1); F.star.visible = true; F.g.position.set(S.win.x, DOWN, 3.4); S.set.add(F.g); F.g.visible = false; F.star.material.opacity = 1; F.star.scale.setScalar(3); const l = this.inCar = new THREE.PointLight("#FFB45C", 9, 2.6, 1.1); l.position.set(0, 1.12, 0.1); F.car.obj.add(l);
+        const S = this.S, own = S.R.own, F = this.F = new FarStreet(own, { low: gfx.tier === "low", across: ACROSS, dim: 0.95 }); F.E.skip("stays"); F.E.update(0.1); F.star.visible = true; F.g.position.set(S.win.x, DOWN, 3.4); S.set.add(F.g); F.g.visible = false; F.star.material.opacity = 1; F.star.scale.setScalar(3); const l = this.inCar = new THREE.PointLight("#FFB45C", 9, 2.6, 1.1); l.position.set(0, 1.12, 0.1);
+        // (the car's lamps are always there, at nothing if need be: one lamp more or less in a picture, and the graphics card has to build everything anew; that's two seconds of standing still. So they hang beside the car, not in it, and stay when it goes)
+        const G = this.lamps_ = new THREE.Group(); G.matrixAutoUpdate = false; S.set.add(G); G.add(l); const spots = []; F.car.obj.traverse(o => { if (o.isSpotLight) spots.push(o); }); for (const o of spots) G.add(o, o.target); this.spots = spots;
         const c = document.createElement("canvas"); c.width = 4; c.height = 128; this.c2 = c.getContext("2d"); const t = this.tex = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; const m = this.sky = new THREE.Mesh(own(new THREE.PlaneGeometry(900, 260)), own(new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, fog: false, toneMapped: false, depthWrite: false }))); m.position.set(0, 60, 300); m.rotation.y = PI; m.renderOrder = -1; m.visible = false; S.set.add(m);
         this.mats = new Map(); F.g.traverse(o => { if (o.isMesh && o.name !== "PlatzCar" && !o.isInstancedMesh && o.material.color && (o.parent.name === "Far" || o.material.name === "glow")) for (const q of [].concat(o.material)) if (!this.mats.has(q)) this.mats.set(q, q.color.clone()); });
         const D = F.p.def.poses, low = { ...D.ride }; for (const o of [F.E.cloth, F.E.pack]) o.visible = false; F.car.driver.traverse(o => { if (o !== F.car.driver && o.parent === F.car.driver && o !== F.p.obj) o.visible = false; });
@@ -44,7 +46,7 @@ export class Ending {
         const t = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; const m = this.wet = new THREE.Mesh(own(new THREE.PlaneGeometry(2 * X, 30).rotateX(-PI / 2)), own(new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }))); m.rotation.y = PI; m.scale.x = -1; m.material.side = THREE.DoubleSide; m.position.set(0, -0.15, ACROSS - 13.8); F.g.add(m);
     }
     /** her light in there */
-    lit(k) { const F = this.F; this.on_ = k; F.car.lights(this.drives ? 1 : 0, k); F.star.material.opacity = k; F.star.visible = !this.close; F.lit.material.opacity = 0.5 * k; this.inCar.intensity = 9 * k; if (F.E.lampAt) F.car.obj.traverse(o => { if (o.isSpotLight) o.intensity = k; }); }
+    lit(k) { const F = this.F; this.on_ = k; F.car.lights(this.drives ? 1 : 0, k); F.star.material.opacity = k; F.star.visible = !this.close; F.lit.material.opacity = 0.5 * k; this.inCar.intensity = 9 * k; this.lamps(k); }
     /** the hour, 0 … 1 (SKY): outside, and in her room */
     light(k) {
         this.hour = k; const x = this.c2, [a, b, q] = between(SKY, k), g = x.createLinearGradient(0, 0, 0, 128), c = new THREE.Color(), C = i => "#" + c.set(a[i]).lerp(new THREE.Color(b[i]), q).getHexString(); g.addColorStop(0, C(1)); g.addColorStop(0.55, C(2)); g.addColorStop(0.80, C(3)); g.addColorStop(1, C(3)); x.fillStyle = g; x.fillRect(0, 0, 4, 128); this.tex.needsUpdate = true;
@@ -56,7 +58,7 @@ export class Ending {
     /** it pulls out and goes, k metres along */
     park(m) { const F = this.F, o = F.E.obj; o.position.set(m, -0.19, ACROSS - 2.4 * soft(m / 9)); o.rotation.y = PI / 2 + 0.22 * Math.sin(PI * cl(m / 9)); for (const q of [F.star, F.lit]) q.position.x = m; F.star.position.z = o.position.z - 0.9; F.lit.position.z = o.position.z; F.car.steer = m > 0 && m < 9 ? Math.cos(PI * m / 9) * 0.5 : 0; F.p.steer = -F.car.steer; }
     /** she signals, and drives out of the picture; the wet road stays */
-    async off(secs, waits, far = false) { const S = this.S, F = this.F, p = F.p; this.grip = 0; p.pose("wheel", waits > 0.3 ? 0.3 : 0); p.look(this.of(0.4, 1.0, 14)); p.feel("level"); F.car.blink = 1; this.drives = true; this.lit(1); this.ticks = true; await S.wait(waits); this.ticks = false; noise(0.7, 0.05, 260); await S.Z.over(secs - waits, k => { const m = (far ? 26 : 8) * k * k; F.car.roll = m; this.park(m); }); F.car.blink = 0; F.car.obj.visible = false; F.lit.material.opacity = 0; }
+    async off(secs, waits, far = false) { const S = this.S, F = this.F, p = F.p; this.grip = 0; p.pose("wheel", waits > 0.3 ? 0.3 : 0); p.look(this.of(0.4, 1.0, 14)); p.feel("level"); F.car.blink = 1; this.drives = true; this.lit(1); this.ticks = true; await S.wait(waits); this.ticks = false; noise(0.7, 0.05, 260); await S.Z.over(secs - waits, k => { const m = (far ? 26 : 8) * k * k; F.car.roll = m; this.park(m); }); F.car.blink = 0; F.car.obj.visible = false; F.lit.material.opacity = 0; this.inCar.intensity = 0; this.lamps(0); }
     // ── down there, close ──
     /** a point of the car's own metres (x > 0 her side, z to the front), as it stands in its spot, in the world */
     of(x, y, z) { return new V3(this.pane + z, DOWN - 0.19 + y, FAR - x); }
@@ -90,7 +92,7 @@ export class Ending {
     zoom(k) { const S = this.S, q = soft(k), w = this.zo, p = new V3(lerp(this.at.x, this.pane, soft(cl(k * 1.5))), lerp(this.at.y, 1.92, q), lerp(this.at.z, 3.7, q)), to = new V3(this.at.x, this.at.y - Math.tan(0.17) * 80, this.at.z + 80).lerp(w, soft(cl(k * 1.4))); this.lens(p, to, Math.exp(lerp(Math.log(this.f1), Math.log(S.wide ? 8 : 11), q))); this.k_ = k; }
     async moves(to, secs) { const a = this.k_; await this.S.Z.over(secs, k => this.zoom(lerp(a, to, soft(k)))); }
     /** the little lamp over the mirror (platzpark.js) */
-    lamps(k) { this.F.car.obj.traverse(o => { if (o.isSpotLight) o.intensity = k; }); }
+    lamps(k) { for (const o of this.spots) o.intensity = k; }
     tock() { tone(1900, 0.03, "square", 0.02, 1500); noise(0.02, 0.05, 2600); }
     /** a day goes by outside her window */
     async day_(secs) { this.far(); this.zoom(0.42); await this.days(secs); }
@@ -124,6 +126,6 @@ export class Ending {
     holds(p, pot, r, y, a = 0) { p.obj.updateWorldMatrix(true, false); const m = p.obj.worldToLocal(pot.getWorldPosition(new V3())); for (const [k, g] of [["hand", 1], ["hand2", -1]]) { const h = p.obj.localToWorld(new V3(m.x + r * g * Math.cos(a), m.y + y, m.z - r * g * Math.sin(a))); p[k] = { x: h.x, y: h.y, z: h.z, w: 1, left: g > 0, g: 0.4 }; } }
     /** she in the car */
     inCar_(dt) { const F = this.F, p = F.p, q = this.potC, k = this.lift || 0; if (!this.close || !p.obj.visible) return; q.position.set(lerp(0, 0.62, k), lerp(0.53, 0.62, k), lerp(0.165, 0.20, k)); if (this.grip) this.holds(p, q, 0.135, 0.08); else p.hand = p.hand2 = null; p.update(dt, { sit: true }); }
-    every(dt) { this.t += dt; this.inCar_(dt); this.folk(dt); const F = this.F; if (F.g.visible) F.update(dt); if (this.ticks && (this.tk = (this.tk || 0) - dt) < 0) { this.tk = 0.42; tone(this.tq = this.tq === 900 ? 760 : 900, 0.02, "square", 0.012); } }
+    every(dt) { this.t += dt; this.inCar_(dt); this.F.car.obj.updateWorldMatrix(true, false); this.lamps_.matrix.copy(this.F.car.obj.matrixWorld); this.folk(dt); const F = this.F; if (F.g.visible) F.update(dt); if (this.ticks && (this.tk = (this.tk || 0) - dt) < 0) { this.tk = 0.42; tone(this.tq = this.tq === 900 ? 760 : 900, 0.02, "square", 0.012); } }
     away() { this.F.dispose(); this.P.obj.removeFromParent(); if (this.P.own) this.P.own.dispose(); }
 }

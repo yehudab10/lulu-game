@@ -31,7 +31,9 @@ export const TITLE = "MAKE YOURSELF AT HOME.", LINE = "The spot out front is you
 const FILES = { told: () => import("./lasttold.js"), kept: () => import("./lastkept.js"), nothing: () => import("./lastnothing.js") };
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), which = o => [o.ending, Q.get("ending"), knows("curb") || knows("ending"), "nothing"].find(e => FILES[e]);
 export const need = async (o = {}) => { const [M] = await Promise.all([FILES[which(o)](), import("./settle.js"), import("./lastmorning.js").then(q => q.need())]); await M.need(); };
-export async function open(o = {}) { await need(o); const way = which(o), M = await FILES[way](), B = await import("./lastmorning.js"); return hers({ ...o, make: class extends LastPicture { constructor(q) { super(q, way, M.Ending, B.Morning); } } }); }
+export async function open(o = {}) { await need(o); const way = which(o), M = await FILES[way](), B = await import("./lastmorning.js"); const s = await hers({ ...o, make: class extends LastPicture { constructor(q) { super(q, way, M.Ending, B.Morning); } } });
+    // (every shader, picture and shape is on the graphics card before it begins, also the street that only comes later: nothing stands still while the lens turns round)
+    const { warm } = await import("./slideshape.js"); if (s && s.dawn) { await warm({ set: s.dawn.street }, 2); await warm({ set: s.dawn.hall }, 1); } if (s) await warm(s); return s; }
 /** What goes across to the regular game, once per save (door.js › give, if it's there already) → true if something was hers for the first time just now */
 const gives = () => { try { const f = DOOR["give"], n = f && f({ sign: SIGN }); return !!(n && n.length); } catch (e) { console.error("[story] give", e); return false; } };
 
