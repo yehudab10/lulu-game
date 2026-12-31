@@ -4,7 +4,25 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 21:00 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 22:15 UTC (read this first; what's further down is older)
+
+**OWNER, newest (their sister has played season 1 to the end, the owner watched):** (a) in the drives one doesn't know where to go, and the best way turns out to be to touch nothing; natural hints instead, Mirel giving directions that are TRUE; (b) the last two chapters too slow and repetitive (rain, coins, driving back and forth), "figure out something else maybe, or make it more fast-paced"; (c) too much talking there; (d) the world flip looks great but has no reason. "Fix season 1, and keep this in mind for season 2." Chapters 1 to 4, the water, the wedding: good.
+
+**LIVE:** 615b993cb = season 2's chapter 5 (`OPEN` 11; in the app since 21:51 UTC; played through live without an error). 3ee133e3c = AUTO picture quality for iPads (`core/quality.js`), "Go on" on the first page from its first moment (`fivemin/index.js › newer`, test `fivemore`), `nolag` counts only its own mesh.
+
+**WHO BUILDS WHAT**
+- ab7f3a43c1ecf00b1, `ci/story-hints` (worktree hints): one module that says the way truly, all drives of season 1 but 2.3; list and interface first.
+- a3ffcb6af4303632c, `ci/story-faster`: season 1's chapters 5 and 6 from 14 and 16 minutes to 8 and 9, speech 40 % less; page `faster.md` first. (6.7, 6.9 of season 2 are finished: ci/home-line f644581f6.)
+- afc81a1069b63bfe7, `ci/story-flip`: 2.3's hang (29 shaders in one frame → 0 at 5206f51a6; the way back and HIGH still open), lands alone; THEN 2.3 gets its reason: up here Mirel's directions are worthless, down there they're right, and that's how the house is found.
+- a7d51cfe99c2c4b87, `ci/ipad-smooth`: the wait after PLAY, then Coney's pieces during the train ride (`coney/index.js`).
+- af941cf1b2e11fdbe, `ci/nightly-red`: only accountsfriends left.
+- aa0cfde9503343e27, `ci/home-finger`: season 1's ✋, then plays chapter 7 from 7.1.
+- Season 2, chapter 6: a0511fc612d02016e joins it (`ci/home-turn` + ci/home-line) and sends ONE commit; the coordinator plays it from the end of chapter 5.
+- Season 2, chapter 7: a22eae59b797f3a30 holds it together (`ci/home-ends`; 7.6 to 7.8 C played on 8ebe8e4de: accepted with five notes); 7.8 A ada20a006a8c4bdcd, 7.8 B a9a46d216cf57e032, 7.9 frame and A a7e69e75a726a2c48 (`ci/home-last`), 7.1 af4431def5480d6f5; the gifts are finished: `ci/home-gifts` 140883126.
+
+**NEXT LANDINGS:** home-finger alone; 2.3's hang alone; PLAY / Coney; season 1's hints and cuts slice by slice; chapters 6 and 7 of season 2 together, never 6 without 7.
+
+## STATE 2026-12-31, 21:00 UTC (older)
 
 **OWNER, this evening:** bugs from the iPad app (pet missing on the yacht's deck, music overlapping in the car and in stores, Coney Island's water should look like Story Mode's, "performance is also important", "send out another few agents to work on fixing bugs or improving looks"); a car in 2.6 that wouldn't move after a wrong turn; and "When the world spins over into the past … the screen kinda lags for 2-3 secs … get rid of that lag somehow without ruining the quality" (iPad Pro 11 2018 and a newer iPhone). "Feel free to continue with what u were doing."
 
