@@ -294,7 +294,8 @@ GitHub → **Actions** → **App updates (stable channel)** → **Run workflow**
 ### What can ship over the air, and what needs the App Store
 **Over the air (just land it on `main`, green):** anything under `3d/` (code, CSS, models, the vendored
 three.js), `index.html`, `classic.html` + `game.js` + `style.css`, the music, icons inside the web game — every
-file `scripts/copy-web.js` stages into `www/`.
+file `scripts/copy-web.js` stages into `www/`. (Story Mode's models, voices and sounds aren't staged: the app fetches
+them from lulu.boats while she plays, `3d/js/core/far.js`.)
 
 **Needs an App Store release:** adding / removing / updating a Capacitor plugin (`package.json`
 dependencies), `capacitor.config.json`, anything in `Info.plist` (permission texts, orientations, keys),

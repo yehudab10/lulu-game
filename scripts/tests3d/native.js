@@ -240,8 +240,9 @@ module.exports = {
       return out;
     })()`);
     t.check("app bundle: every registered model, the music and Classic 2D are in www/", missing.length === 0, missing.slice(0, 5).join(" | "));
-    t.check("app bundle: it plays the pack, and carries no other source than the starter and the notes", await t.L(`window.__lulu3dPack === true`)
-      && fs.readdirSync(path.join(ROOT, "www", "3d", "js"), { recursive: true }).filter(f => String(f).endsWith(".js")).length === 2);
+    const src = fs.readdirSync(path.join(ROOT, "www", "3d", "js"), { recursive: true }).map(f => String(f).split(path.sep).join("/")).filter(f => f.endsWith(".js")).sort().join();
+    t.check("app bundle: it plays the pack, and carries no other source than the starter, the notes and Story Mode's switch", await t.L(`window.__lulu3dPack === true`)
+      && src === "features/fivemin/switch.js,features/whatsnew/notes.js,main.js", src);
     t.check("app bundle: everything the page loaded came from www/", await t.L(`performance.getEntriesByType("resource").filter(e => e.name.startsWith(location.origin) && !new URL(e.name).pathname.startsWith("/www/")).length === 0`));
 
     // ATT → AdMob.initialize (after the ~1.2 s launch delay)

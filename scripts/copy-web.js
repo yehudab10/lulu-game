@@ -62,24 +62,27 @@ const ROOT_FILES = [
 ];
 
 // The 3D game: these files + directories, recursively, minus the excludes.
-const THREE_D = ["index.html", "style3d.css", "js", "play", "vendor", "assets"];
+const THREE_D = ["index.html", "storymode.html", "style3d.css", "js", "play", "vendor", "assets"];
 // 📦 the pack (scripts/pack.js): only today's chunks — the few older builds in 3d/play/ are for web pages opened just before a landing
-const PACK = (() => { try { const b = JSON.parse(fs.readFileSync(path.join(ROOT, "3d/play/build.json"), "utf8")); return new Set(b.off ? [] : b.builds[0].files || b.builds[0]); } catch (e) { return new Set(); } })();
-const STORY = /^3d\/(story(mode)?\.html$|js\/features\/(story|athome)(\/|$)|js\/features\/fivemin\/(?!(door|switch)\.js$)|play\/story(\/|$)|assets\/(story|fivemin|athome)(\/|$))/;      // (Story Mode: the website only, until the owner says otherwise. No page, no code, no model of it in the app: test storyapp)
-const EXCLUDE = [STORY, /\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
+const today = f => { try { const b = JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")); return b.off ? [] : b.builds[0].files || b.builds[0]; } catch (e) { return []; } };
+const PACK = new Set([...today("3d/play/build.json"), ...today("3d/play/story/build.json").map(f => "story/" + f)]);
+// (The older story, 3d/story.html, stays at home: no page, no code, no models. STORY MODE is in the app since the owner said so, 2026-12-31; its models, voices and sounds come from the website
+// while she plays (3d/js/core/far.js, which has the same FAR), so an update stays small enough for any connection.)
+const STORY = /^3d\/(story\.html$|js\/features\/story(\/|$)|assets\/story(\/|$))/, FAR = /^3d\/assets\/(?:fivemin|athome)\/.*\.(?:glb|mp3)$/;
+const EXCLUDE = [STORY, FAR, /\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
   /(^|\/)3d\/assets\/music\/show-[\w-]+\.mp3$/];      // (the theater's songs: the app plays them from lulu.boats when she's in her seat — features/broadway/sound.js)
 
 // The app plays the pack like the web does, so of the source it carries only what is asked for by name: the starter, and the notes
 // (scripts/ota-channel.js reads them for the update box). Everything else in 3d/js is still CHECKED below, just not shipped (25 MB of
 // 147). `--with-source` = all of it (the test adhold imports modules). No pack (pack.js --off) = the source IS the game.
-const SOURCE = !PACK.size || process.argv.includes("--with-source"), SHIP_JS = new Set(["3d/js/main.js", "3d/js/features/whatsnew/notes.js"]);
+const SOURCE = !PACK.size || process.argv.includes("--with-source"), SHIP_JS = new Set(["3d/js/main.js", "3d/js/features/fivemin/switch.js", "3d/js/features/whatsnew/notes.js"]);
 const leftOut = rel => !SOURCE && /^3d\/js\/.*\.js$/.test(rel) && !SHIP_JS.has(rel);
 
 function copyTree(src, dst, stats) {
   const st = fs.statSync(src);
   const rel = path.relative(ROOT, src).split(path.sep).join("/");
   if (leftOut(rel)) { stats.source++; return; }
-  if (EXCLUDE.some(re => re.test(rel)) || (rel.startsWith("3d/play/") && !PACK.has(path.basename(rel)))) { stats.skipped.push(rel); return; }
+  if (EXCLUDE.some(re => re.test(rel)) || (/^3d\/play\/.*\.\w+$/.test(rel) && !PACK.has(rel.slice(8)))) { stats.skipped.push(rel); return; }
   if (st.isDirectory()) {
     fs.mkdirSync(dst, { recursive: true });
     for (const f of fs.readdirSync(src)) copyTree(path.join(src, f), path.join(dst, f), stats);
@@ -145,6 +148,9 @@ function checkRefs() {
   const html = fs.readFileSync(path.join(www3d, "index.html"), "utf8");
   const mapM = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
   const imap = mapM ? JSON.parse(mapM[1]).imports || {} : {};
+  // (Story Mode's page has a map of its own; its chunks have names of their own, too: play/story/)
+  const mapS = /<script type="importmap">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(www3d, "storymode.html"), "utf8")), imapS = mapS ? JSON.parse(mapS[1]).imports || {} : {};
+  for (const [k, v] of Object.entries(imapS)) if (k.startsWith("./play/story/")) { imap[k] = v; need(path.join(pageDir, v), path.join(www3d, "storymode.html"), "import map"); }
   const resolveBare = spec => {
     if (imap[spec]) return path.join(pageDir, imap[spec]);
     const pre = Object.keys(imap).filter(k => k.endsWith("/") && spec.startsWith(k)).sort((a, b) => b.length - a.length)[0];
@@ -171,6 +177,7 @@ function checkRefs() {
         if (/^\.{0,2}\//.test(spec) && chunk.startsWith("play/")) { if (PACK.size) need(path.join(pageDir, imap["./" + chunk] || chunk), file, "import (pack)"); }
         // (the starter's other way in, ?src=1: a web page's; the app's page always takes the pack)
         else if (!SOURCE && chunk === "js/app.js" && path.relative(pageDir, file) === path.join("js", "main.js")) continue;
+        else if (!SOURCE && chunk === "js/features/athome/index.js" && path.basename(file) === "storymode.html") continue;      // (a builder's trial page)
         else if (/^\.{0,2}\//.test(spec)) need(path.resolve(path.dirname(file), spec), file, "import");
         else { const r = resolveBare(spec); if (r) need(r, file, "import (map)"); else problems.push(`${path.relative(OUT, file)} → unmapped bare import "${spec}"`); }
       }
@@ -211,7 +218,9 @@ function checkRefs() {
         if (importSpecs.has(u) || isExternal(u)) continue;
         // a bare word like "photo.png" in a download name isn't a URL the game fetches
         if (!/^\.{0,2}\//.test(u) && !u.includes("/")) continue;
-        const target = path.resolve(pageDir, u);
+        // (new URL("…", import.meta.url): from the file itself, not from the page)
+        const own = /^\s*,\s*import\.meta\.url/.test(src.slice(m.index + m[0].length, m.index + m[0].length + 24));
+        const target = own ? path.resolve(OUT, path.relative(inside(file) ? OUT : ROOT, path.resolve(path.dirname(file), u))) : path.resolve(pageDir, u);
         if (!inside(target)) { problems.push(`${path.relative(OUT, file)} → "${u}" points outside www/`); continue; }
         need(target, file, "path string");
       }
@@ -229,7 +238,7 @@ function checkRefs() {
   // Leftovers that must NOT ship.
   for (const f of walk(OUT)) {
     const rel = path.relative(OUT, f).split(path.sep).join("/");
-    if (/^3d\/(blender|docs)\//.test(rel) || /\.(md|blend\d*|py)$/i.test(rel) || STORY.test(rel)) problems.push(`must not ship: ${rel}`);
+    if (/^3d\/(blender|docs)\//.test(rel) || /\.(md|blend\d*|py)$/i.test(rel) || STORY.test(rel) || FAR.test(rel)) problems.push(`must not ship: ${rel}`);
   }
   return { problems, scanned };
 }

@@ -11,6 +11,7 @@ import { hand, UNDER, SIDE, GLASS } from "../fivemin/upstairs.js";
 import { needFullroom, fullroom, HOW, DOWN, stood, TOP, HIGH, BACK, FRONT, WIN, SILL, TOPS } from "./fullroom.js";
 import { dollhouse } from "./dollhouse.js";
 import { NIGHT, needNight, nightly } from "./nightclothes.js";
+import { hangs } from "./hairspoon.js";
 import { bigBoard } from "./board.js";
 import { coldtable, FRONTS } from "./coldtable.js";
 export const needRoll = () => Promise.all([needFullroom(), needNight()]);
@@ -41,7 +42,7 @@ const WIDTH = { piano: 1.46, cart: 0.62, chair0: 0.46, chair1: 0.46, chair2: 0.4
 const FACES = [{ wide: 0.75, browL: 0.9, browR: 0.9, open: 0.35, smile: 0.2 }, { wide: 0.35, browL: 0.5, browR: 0.3, press: 0.35, smile: 0.15 }, { smile: 0.12, squint: 0.12, browL: 0.15, browR: 0.15 }];
 
 export function rollRoom({ wide = true, low = false, people = true } = {}) {
-    const me = ROOMS[wide ? "wide" : "up"], [x0, x1] = [me.half[0] + 0.10, me.half[1] - 0.10], mine = [], own = q => { mine.push(q); return q; }, u = fullroom({ wide, apart: true, people, measures: { half: me.half, win: me.win, kitchen: me.kitchen, door: me.door }, open: true, door: false, cast: NIGHT }), obj = u.obj, dressed_ = people && nightly(u.who, own), B = bigBoard({ wide, low, light: true }); u.dummies(false); u.view.children[0].visible = true; /* (what's outside is still gray) */ u.board.add(B.obj); B.shop({ x: 0.30, y: 0, z: 0.03 }); const C = coldtable(u, B, { low, sea: 0.55 }), mat = new Bag().box(1, 1, 1, "#ffffff", 0, 0, 0).done("x").material;
+    const me = ROOMS[wide ? "wide" : "up"], [x0, x1] = [me.half[0] + 0.10, me.half[1] - 0.10], mine = [], own = q => { mine.push(q); return q; }, u = fullroom({ wide, apart: true, people, measures: { half: me.half, win: me.win, kitchen: me.kitchen, door: me.door }, open: true, door: false, cast: NIGHT }), obj = u.obj, dressed_ = people && nightly(u.who, own), spoon_ = u.who.lulu && hangs(u.who.lulu.p, own), B = bigBoard({ wide, low, light: true }); u.dummies(false); u.view.children[0].visible = true; /* (what's outside is still gray) */ u.board.add(B.obj); B.shop({ x: 0.30, y: 0, z: 0.03 }); const C = coldtable(u, B, { low, sea: 0.55 }), mat = new Bag().box(1, 1, 1, "#ffffff", 0, 0, 0).done("x").material;
     const put = (b, n, to = obj) => { const m = b.done(n); own(m.geometry); m.castShadow = false; m.receiveShadow = false; to.add(m); return m; }, many = (n, m, count) => { const I = own(new THREE.InstancedMesh(own(m.geometry), m.material, count)); I.name = n; I.frustumCulled = false; I.castShadow = I.receiveShadow = false; return I; };
     // ── things on casters: the piano, the stand with the cakes. And the hall's door with a lit hall painted behind it, which can go round the walls
     const piano = new THREE.Group(), cart = new THREE.Group(), door = new THREE.Group(), hat = new THREE.Group(); obj.add(piano, cart, door);
@@ -119,5 +120,5 @@ export function rollRoom({ wide = true, low = false, people = true } = {}) {
         settle() { R.t = 99; for (const k in items) { const q = items[k]; q.x = q.home; q.v = q.flail = q.lean = q.dir = 0; q.ry = look(q.x, q.z); } return R; },
         dispose() { mine.forEach(q => q.dispose && q.dispose()); doll.dispose(); C.dispose(); B.dispose(); u.dispose(); },
     };
-    for (const k in items) items[k].flail = 0; void mat; void dressed_; R.update(0); return R;
+    for (const k in items) items[k].flail = 0; void mat; void dressed_; void spoon_; R.update(0); return R;
 }
