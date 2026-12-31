@@ -4,16 +4,22 @@
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { Kit } from "../decor/props.js";
-import { Hand } from "./hand.js";
 import { KNOCK } from "./lineears.js";
 const V3 = THREE.Vector3, PI = Math.PI, K = 76, UP = 2.92, W = 6.2, { sin, max, min } = Math, cl = (x, a = 0, b = 1) => min(b, max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k));
 /** the broom, 2 m long in its own house: its stick's up, its bristles are down */
-const BROOM = { long: 2.02, x: 0.62, z: 1.75, lean: 0.10, up: 0.80 };
+const BROOM = { long: 2.02, x: 0.62, z: 2.80, lean: 0.10, up: 0.80 };
 export function broomG(k, s = 1) { return k.cyl(0.050 * s, 0.050 * s, 1.72 * s, "#C08B4E", 0, 1.16 * s, 0, {}, 8).box(0.60 * s, 0.10 * s, 0.17 * s, "#B5483C", 0, 0.38 * s, 0).box(0.56 * s, 0.16 * s, 0.15 * s, "#E3B94E", 0, 0.27 * s, 0).box(0.66 * s, 0.20 * s, 0.16 * s, "#D9A93E", 0, 0.10 * s, 0); }
 /** one of the wooden people, his feet on y */
 function peg(k, x, y, z, s, more) { const w = "#E3BE88"; k.ball(0.0165 * s, w, x, y + 0.098 * s, z, {}, 14).cyl(0.0105 * s, 0.0105 * s, 0.045 * s, w, x, y + 0.066 * s, z, {}, 12); for (const u of [-1, 1]) { k.cyl(0.0052 * s, 0.0052 * s, 0.046 * s, w, x + u * 0.0075 * s, y + 0.025 * s, z, { rz: u * 0.06 }, 8); k.ball(0.0030 * s, "#2B211C", x + u * 0.0060 * s, y + 0.100 * s, z + 0.0150 * s, {}, 6); } if (more) more(k, x, y + 0.098 * s, z, s); }
 const kit = () => { const mine = []; return { mine, done(q, name, to, shadow = false) { const o = q.build(name, { shadow }); o.traverse(m => m.geometry && mine.push(m.geometry)); to.add(o); return o; } }; };
 
+/** Two of her fingers, as large as they are: here a hand would hide everything. The index finger from the left, the thumb from the right, down from above, their nails to us; they meet in 0, and k says how far they're apart */
+function fingers(to, mine) {
+    const g = new THREE.Group(), own = x => { mine.push(x); return x; }, skin = own(new THREE.MeshStandardMaterial({ color: "#f3c3a0", roughness: 0.75 })), nail = own(new THREE.MeshStandardMaterial({ color: "#f6cfc6", roughness: 0.35 })), up = new V3(0, 1, 0); g.name = "Fingers"; to.add(g);
+    const one = (r, ax, at, turn) => { const f = new THREE.Group(), put = (geo, m, p) => { const o = new THREE.Mesh(own(geo), m); o.position.copy(p); f.add(o); return o; }, A = new V3(...ax).normalize(), c = new THREE.CatmullRomCurve3([new V3(0, 0, 0), A.clone().multiplyScalar(0.018), A.clone().multiplyScalar(0.038).add(new V3(0, 0.003, 0.004)), A.clone().multiplyScalar(0.10).add(new V3(0, 0.020, 0.020))]); put(new THREE.TubeGeometry(c, 14, r, 18), skin, new V3()); const e = put(new THREE.SphereGeometry(r, 18, 12), skin, new V3()); e.scale.set(1, 1, 1);
+        const N = put(new THREE.SphereGeometry(1, 18, 12), nail, A.clone().multiplyScalar(0.0035).add(new V3(turn * r * 0.30, 0, r * 0.71))); N.scale.set(r * 0.64, r * 0.95, r * 0.40); N.quaternion.setFromUnitVectors(up, A); N.rotateY(turn * 0.35); f.at = at; g.add(f); return f; };
+    const I = one(0.0056, [-0.34, 0.90, 0.24], [-0.0058, 0.0004], 1), T = one(0.0066, [0.60, 0.76, 0.26], [0.0068, -0.0022], -1); return { g, apart(k) { I.position.set(I.at[0] - 0.0075 * k, I.at[1] + 0.002 * k, 0); T.position.set(T.at[0] + 0.0075 * k, T.at[1] + 0.001 * k, 0); } };
+}
 export function broomhouse() {
     const { mine, done } = kit(), set = makeSet({ light: "indoor", shadows: false, sky: "#2a1c14" }), g = new THREE.Group(); g.scale.setScalar(1 / K); set.add(g); set.sun.color.set("#ffe2bd"); set.sun.position.set(1.2, 2.2, 3.6); set.sun.intensity = 1.5; set.hemi.color.set("#fff0d8"); set.hemi.groundColor.set("#b08a6a"); set.hemi.intensity = 1.5;
     { // her room in the middle, and round it whatever's round it: a house that's been cut open
@@ -29,20 +35,20 @@ export function broomhouse() {
     const lamp = new THREE.Group(); lamp.position.set(-0.9, UP - 0.24, 1.3); g.add(lamp); done(new Kit().cyl(0.02, 0.02, 0.42, "#4A4F55", 0, -0.21, 0, {}, 6).cone(0.32, 0.26, "#E8B83A", 0, -0.52, 0, {}, 16).ball(0.11, "#FFF0C0", 0, -0.66, 0, { m: "glow" }, 8), "RoomLamp", lamp);
     const broom = new THREE.Group(); g.add(broom); done(broomG(new Kit()), "Broom", broom); const rest = new V3(BROOM.x, 0.02, BROOM.z); broom.position.copy(rest); broom.rotation.z = -BROOM.lean;
     const dust = new THREE.Group(); g.add(dust); done(new Kit().ball(0.05, "#F3EFE4", 0, 0, 0, {}, 5).ball(0.035, "#F3EFE4", 0.22, 0.10, 0.05, {}, 5).ball(0.04, "#F3EFE4", -0.18, 0.06, -0.05, {}, 5), "Plaster", dust); dust.visible = false;
-    const H = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }), at = new V3(), far = new V3(0.105, 0.012, 0.20), held = new V3(); H.grip = { g: 0.55, ix: 0.10, th: 0.55 }; H.g.visible = false; set.add(H.g); let kn = -1, tk = -1, got = null, sw = 0, t = 0, off = null; const F = new V3(-0.36, -0.30, -0.88).normalize(), P = new V3(-0.80, -0.10, 0.36), fore = new V3(0.34, 0.30, 0.89).normalize(), up = new V3(0.40, 0.42, 0.81).normalize(); P.addScaledVector(F, -P.dot(F)).normalize(); set.camera.near = 0.008;
-    const B = { set, g, get taken() { return tk > 0.62; }, get gone() { return tk > 1.35; }, SHOTS: { broom: { up: [0.004, 0.030, 0.168, 0.002, 0.0195, 0.010, 30], wide: [0.006, 0.030, 0.150, 0.004, 0.0175, 0.010, 22] } },
-        /** the middle of its stick, in the set's meters */ hold(o = new V3()) { return broom.localToWorld(o.set(0, 1.42, 0)); }, knocks() { kn = 0; return B; }, take(f) { if (tk < 0) { tk = 0; got = f; H.g.visible = true; at.copy(far); } return B; },
+    const at = new V3(), far = new V3(0.012, 0.085, 0.070), held = new V3(), H = fingers(set.scene, mine); H.g.visible = false; let kn = -1, tk = -1, got = null, sw = 0, t = 0, off = null; set.camera.near = 0.008;
+    const B = { set, g, get taken() { return tk > 0.62; }, get gone() { return tk > 1.35; }, SHOTS: { broom: { up: [0.010, 0.062, 0.640, 0.0035, 0.0190, 0.010, 6.6], wide: [0.016, 0.055, 0.600, 0.003, 0.0185, 0.010, 4.7] } },
+        /** the middle of its stick, in the set's meters */ hold(o = new V3()) { return broom.localToWorld(o.set(0, 1.42, 0)); }, knocks() { kn = 0; return B; }, take(f) { if (tk < 0) { tk = 0; got = f; H.g.visible = true; at.copy(far); H.g.position.copy(far); H.apart(1); } return B; },
         update(dt) {
             t += dt; let y = 0; if (kn >= 0 && !off) { const was = kn; kn += dt; for (const s of KNOCK.at) { const d = kn + 0.09 - s; if (d > 0 && d < 0.09) y = BROOM.up * sin(d / 0.09 * PI / 2); else if (d >= 0.09 && d < 0.36) y = BROOM.up * (1 - ((d - 0.09) / 0.27) ** 2); if (was < s && kn >= s) { sw = 0.5; dust.visible = true; dust.position.set(BROOM.x + 0.2, UP - 0.28, BROOM.z); } } if (kn > 1.25) kn = -1; }
             sw *= Math.exp(-dt * 1.6); lamp.rotation.z = sw * 0.5 * sin(t * 9); if (dust.visible && (dust.position.y -= dt * 2.6) < 0.05) dust.visible = false;
             if (tk < 0) { broom.position.y = rest.y + y; broom.rotation.z = -BROOM.lean + 0.05 * sin(t * 23) * (y > 0.02 ? 1 : 0); }
-            else { const was = tk; tk += dt; const go = ease(tk / 0.52), out = ease((tk - 0.98) / 0.80); if (!off) { broom.position.y = rest.y + y; broom.updateWorldMatrix(true, false); B.hold(held); } H.grip.g = 0.55 + 0.10 * go; H.grip.ix = 0.08 + 0.28 * ease((tk - 0.46) / 0.16); H.grip.th = 0.42 + 0.26 * ease((tk - 0.46) / 0.16); if (was < 0.62 && tk >= 0.62) { off = held.clone(); broom.position.y = max(rest.y, broom.position.y); B.hold(off); if (got) got(); }
-                const c = off || held; at.lerpVectors(far, c, go); if (out > 0) at.set(c.x + 0.030 * out, c.y + 0.004 * sin(cl(out * 1.6) * PI) + 0.006 * out, c.z + 0.115 * out); if (off) { const d = _a.copy(at).sub(off).multiplyScalar(K); broom.position.set(rest.x + d.x, broom.position.y, rest.z + d.z); if (out > 0) broom.position.y = B.y0 + d.y; else B.y0 = broom.position.y; broom.rotation.z = -BROOM.lean - 0.35 * out; } H.put(_b.copy(at).add(_c.set(0.001, 0, 0.003)), F, P, fore, up, dt); }
+            else { const was = tk; tk += dt; const go = ease(tk / 0.52), out = ease((tk - 0.98) / 0.80); if (!off) { broom.position.y = rest.y + y; broom.updateWorldMatrix(true, false); B.hold(held); } H.apart(1 - ease((tk - 0.44) / 0.18)); if (was < 0.62 && tk >= 0.62) { off = held.clone(); broom.position.y = max(rest.y, broom.position.y); B.hold(off); if (got) got(); }
+                const c = off || held; at.lerpVectors(far, c, go); if (out > 0) at.set(c.x + 0.010 * out, c.y - 0.006 * sin(cl(out * 2.2) * PI) + 0.052 * out, c.z + 0.075 * out); if (off) { const d = _a.copy(at).sub(off).multiplyScalar(K); broom.position.set(rest.x + d.x, broom.position.y, rest.z + d.z); if (out > 0) broom.position.y = B.y0 + d.y; else B.y0 = broom.position.y; broom.rotation.z = -BROOM.lean + 0.25 * out; } H.g.position.copy(at); }
             return B; },
-        dispose() { H.free(); mine.forEach(x => x.dispose()); set.dispose(); } };
+        dispose() { mine.forEach(x => x.dispose()); set.dispose(); } };
     return B;
 }
-const [_a, _b, _c] = [new V3(), new V3(), new V3()];
+const _a = new V3();
 
 /** from the ninth to the third: what's behind each window, and who's at it */
 const ST = 0.30, FLOOR = { 9: ["#A8624A", null], 8: ["#C7B48C", "pan"], 7: ["#8FB3A0", "scarf"], 6: ["#5C5876", "cap"], 5: ["#8A7FA8", "pearls"], 4: ["#D8A15C", "plate"], 3: ["#86A8B8", null], 2: ["#7A6440", null], 10: ["#7A5446", null] };
