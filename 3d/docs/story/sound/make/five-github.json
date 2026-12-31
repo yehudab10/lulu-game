@@ -1,81 +1,153 @@
 {
-"machines": 1,
-"seeds": 8,
-"batch": 4,
-"jobs": [
-{
-"name": "nowetfeet.1fulkwy",
-"voice": "bka",
-"text": "No wet feet in the store!",
-"line": "No wet feet in the store!",
-"who": "baker",
-"said": "No wet feet in the store!"
-},
-{
-"name": "nowetfeet.1fulkwy+1",
-"voice": "bka",
-"text": "No wet feet in the store!",
-"line": "No wet feet in the store!",
-"who": "baker",
-"said": "Hey! No wet feet in the store!",
-"part": [
-"Hey! ",
-"No wet feet in the store!"
-]
-},
-{
-"name": "nowetfeet.1fulkwy+2",
-"voice": "bka",
-"text": "No wet feet in the store!",
-"line": "No wet feet in the store!",
-"who": "baker",
-"said": "No wet feet in the STORE!"
-},
-{
-"name": "theresaline.g3miya",
-"voice": "lna",
-"text": "Miss. There's a line.",
-"line": "Miss. There's a line.",
-"who": "lineman",
-"said": "Miss. There's a line."
-},
-{
-"name": "theresaline.g3miya+1",
-"voice": "lna",
-"text": "Miss. There's a line.",
-"line": "Miss. There's a line.",
-"who": "lineman",
-"said": "Miss... There's a line."
-},
-{
-"name": "theresaline.g3miya+2",
-"voice": "lna",
-"text": "Miss. There's a line.",
-"line": "Miss. There's a line.",
-"who": "lineman",
-"said": "Miss? Miss. There's a line.",
-"part": [
-"Miss? ",
-"Miss. There's a line."
-]
-},
-{
-"name": "nicesea.1c1qgc4",
-"voice": "lna",
-"text": "It's a very nice sea. There's a line.",
-"line": "It's a very nice sea. There's a line.",
-"who": "lineman",
-"said": "It's a very nice sea. There's a line."
-},
-{
-"name": "nicesea.1c1qgc4+1",
-"voice": "lna",
-"text": "It's a very nice sea. There's a line.",
-"line": "It's a very nice sea. There's a line.",
-"who": "lineman",
-"said": "It's a very nice sea... There's a line."
-}
-],
-"castmachines": 0,
-"cast": []
+ "machines": 2,
+ "seeds": 7,
+ "batch": 4,
+ "jobs": [
+  {
+   "name": "leaveit6.1bq1k1w",
+   "voice": "guy",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "guy",
+   "said": "LEAVE it! Lulu! Leave it like THAT!"
+  },
+  {
+   "name": "lv0guyb.trial",
+   "voice": "guyb",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "guyb",
+   "said": "LEAVE it! Lulu! Leave it like THAT!"
+  },
+  {
+   "name": "lv0q5.trial",
+   "voice": "q5",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "q5",
+   "said": "LEAVE it! Lulu! Leave it like THAT!"
+  },
+  {
+   "name": "leaveit6.1bq1k1w+1",
+   "voice": "guy",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "guy",
+   "said": "HEY! Up THERE! LEAVE it! LULU! Leave it like THAT!",
+   "part": [
+    "HEY! Up THERE! ",
+    "LEAVE it! LULU! Leave it like THAT!"
+   ]
+  },
+  {
+   "name": "lv1guyb.trial",
+   "voice": "guyb",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "guyb",
+   "said": "HEY! Up THERE! LEAVE it! LULU! Leave it like THAT!",
+   "part": [
+    "HEY! Up THERE! ",
+    "LEAVE it! LULU! Leave it like THAT!"
+   ]
+  },
+  {
+   "name": "lv1q5.trial",
+   "voice": "q5",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "q5",
+   "said": "HEY! Up THERE! LEAVE it! LULU! Leave it like THAT!",
+   "part": [
+    "HEY! Up THERE! ",
+    "LEAVE it! LULU! Leave it like THAT!"
+   ]
+  },
+  {
+   "name": "leaveit6.1bq1k1w+2",
+   "voice": "guy",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "guy",
+   "said": "LEAVE IT! LULU! LEAVE IT LIKE THAT!"
+  },
+  {
+   "name": "lv2guyb.trial",
+   "voice": "guyb",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "guyb",
+   "said": "LEAVE IT! LULU! LEAVE IT LIKE THAT!"
+  },
+  {
+   "name": "lv2q5.trial",
+   "voice": "q5",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "q5",
+   "said": "LEAVE IT! LULU! LEAVE IT LIKE THAT!"
+  },
+  {
+   "name": "leaveit6.1bq1k1w+3",
+   "voice": "guy",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "guy",
+   "said": "Hey, Lulu! Lulu! LEAVE it! Lulu! Leave it like THAT! It's perfect!",
+   "part": [
+    "Hey, Lulu! Lulu! ",
+    "LEAVE it! Lulu! Leave it like THAT!"
+   ]
+  },
+  {
+   "name": "lulu6.17kwz26+4",
+   "voice": "plaa",
+   "text": "Lulu?",
+   "line": "Lulu?",
+   "who": "platz",
+   "said": "It has been seven o'clock for nine hours. Lulu?",
+   "part": [
+    "It has been seven o'clock for nine hours. ",
+    "Lulu?"
+   ]
+  },
+  {
+   "name": "lulu6.17kwz26+5",
+   "voice": "plaa",
+   "text": "Lulu?",
+   "line": "Lulu?",
+   "who": "platz",
+   "said": "Good evening. This is Platz. I am still here. Lulu?",
+   "part": [
+    "Good evening. This is Platz. I am still here. ",
+    "Lulu?"
+   ]
+  },
+  {
+   "name": "lulu6.17kwz26+6",
+   "voice": "plaa",
+   "text": "Lulu?",
+   "line": "Lulu?",
+   "who": "platz",
+   "said": "I am sitting by the telephone. I will wait. Lulu? Are you still there?",
+   "part": [
+    "I am sitting by the telephone. I will wait. ",
+    "Lulu?"
+   ]
+  },
+  {
+   "name": "lulu6.17kwz26+7",
+   "voice": "plaa",
+   "text": "Lulu?",
+   "line": "Lulu?",
+   "who": "platz",
+   "said": "What is it for? I see. Lulu? Hello?",
+   "part": [
+    "What is it for? I see. ",
+    "Lulu?"
+   ]
+  }
+ ],
+ "castmachines": 0,
+ "cast": []
 }

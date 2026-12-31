@@ -3080,9 +3080,11 @@
   "leaveit6": {
    "try": [
     "LEAVE it! Lulu! Leave it like THAT!",
-    "Leave it! Lulu! Leave it like that!"
+    "HEY! Up THERE! [LEAVE it! LULU! Leave it like THAT!]",
+    "LEAVE IT! LULU! LEAVE IT LIKE THAT!",
+    "Hey, Lulu! Lulu! [LEAVE it! Lulu! Leave it like THAT!] It's perfect!"
    ],
-   "as": "man"
+   "as": "guy"
   },
   "ninehours": {
    "try": [
@@ -3101,7 +3103,11 @@
     "Lulu?",
     "Hello? [Lulu?]",
     "Are you there? [Lulu?]",
-    "[Lulu?] Are you still there?"
+    "[Lulu?] Are you still there?",
+    "It has been seven o'clock for nine hours. [Lulu?]",
+    "Good evening. This is Platz. I am still here. [Lulu?]",
+    "I am sitting by the telephone. I will wait. [Lulu?] Are you still there?",
+    "What is it for? I see. [Lulu?] Hello?"
    ]
   },
   "inaminute": {
