@@ -1,6 +1,7 @@
 """ZAIDY (Mendel), 84 (chapter 6). He drove the last car, and said five minutes. He was a big young man; his cardigan still is. White hair that won't lie down, the front of it as it was at twenty; brows darker than it; Lulu's eyes.
 The cardigan's sleeve, his skin and his hair are the ones over the back of the chair in 4.8 (bubbes.js). One of its buttons is off Bubbe's coat. Parts: kippah, lock (it casts no shadow: zaidy.js)."""
 import men
+from shorthair import shorthair
 from wedding import *
 SKIN = C("#f0b892"); J = dict(hips=(0, .765, 0), spine=(0, .900, 0), chest=(0, 1.060, 0), neck=(0, 1.222, .012), head=(0, 1.272, .024), hair=(0, 1.53, -.02), sh=(.170, 1.180, .002), up=.196, fo=.198, hs=1.08, thigh=(.078, .752, 0), shin=(.075, .415, .002), foot=(.073, .078, -.010))
 HC = np.array([0, 1.434, .036]); R = (.168, .186, .168); MY = -.104; WHITE, SNOW, BROWN, PANTS = C("#f5efe0"), C("#efeff2"), C("#7a5a3c"), C("#4c4a50"); hd_ = {"head": 1.}
@@ -11,18 +12,6 @@ def lock(b, F, P, r, col, k=0., off=.010, flat=.42, n=8, part="all"):
     """a strand of hair lying on his head: points (x, y, z, how far off it)"""
     Q = [F.H.out(HC, nrm(np.array([[x, y, z]])))[0] + nrm([x, y, z]) * (off + o) for x, y, z, o in P]; t = np.linspace(0, 1, n); w = r * (np.sin(np.clip(t * .94 + .05, 0, 1) * math.pi) ** .55 * .92 + .08) * (1 - .25 * t)
     V, T = tube(bend(Q, n), [(q * flat, q) for q in w], 6, up=nrm(np.array(P[len(P) // 2][:3]))); b.add(V, T, C(col), hd_, part, .75, kind=HAIR, s=lambda v: (np.arange(len(v)) % 6) * .021 + k)
-def swept(b, F):
-    """all of it combed back with his hand: one sheet from the edge of his forehead over the crown to the nape, in waves, strands that end where they like"""
-    n, m = 51, 12; P = []; U = np.linspace(-1, 1, n)
-    for j in range(m):
-        t = j / (m - 1); r = []
-        for i, u in enumerate(U):
-            a = u * 1.30; y0 = np.interp(abs(a), [0, .40, .78, 1.04, 1.30], [.134, .129, .114, .080, .036]); d0 = nrm([math.sin(a) * .160, y0, math.cos(a) * .160]); q = math.pi - abs(u) * .98; w = 1 + math.sin(i * 1.7) * .035 + math.sin(i * .61 + 1) * .030; d1 = nrm([math.sin(q) * np.sign(u) * .16, -.088 + .010 * abs(u), math.cos(q) * .16])
-            o = math.acos(float(np.clip(d0 @ d1, -1, 1))); tt = t * (1 + (w - 1) * t); d = nrm((math.sin((1 - tt) * o) * d0 + math.sin(tt * o) * d1) / math.sin(o) + np.array([0, .30, 0]) * math.sin(t * math.pi) * (1 - u * u))
-            ph = u * 8.5 * math.pi + (.8 - .7 * abs(u)) * math.sin(t * 5.2 + u * 1.5) + .5 * math.sin(u * 9); clump = .5 + .5 * math.cos(ph); up = S(0, .16, t) * (1 - .80 * S(.72, 1, t)); soft = .55 + .45 * math.sin(u * 5.3 + 1.1); r.append(F.H.out(HC, d[None])[0] + d * (.0025 + up * (.0062 + .0034 * clump * soft) + .0065 * math.exp(-((t - .16) / .13) ** 2) * (1 - .5 * u * u)))
-        P.append(r)
-    V, T = grid(P, False); c = HC + [0, 0, -.01]; f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); T = T if (f * (V[T].mean(1) - c)).sum() > 0 else T[:, ::-1]
-    k = np.tile(np.linspace(0, 1, n), m); b.add(V, T, lambda v, q: SNOW * (.92 + .16 * S(-.1, .9, q[:, 1]))[:, None], hd_, "all", 1., kind=HAIR, s=lambda v: k * 1.7)
 def ribbed(b, P, half, col, part="all", w=None, thick=.0065, up=(0, .3, 1), long=False):
     """a band of ribs along P, `half` wide each side. long: the ribs run along it (a front band, a collar), else across (a cuff, a hem)"""
     n = 6; V, T = tube(P, [(thick, half)] * len(P), n, up=up); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.asarray(P), axis=0), axis=1))]); x = np.sin(np.arange(n) * 2 * math.pi / n) * half
@@ -60,9 +49,9 @@ def face(f):
 def build():
     men.HC = HC; men.J = J; f, b = Mesh(), Mesh(); tw = torsow(J); F = face(f); neck(b, J, SKIN, .054, s=lambda v: np.full(len(v), OWN)); hands(b, J, SKIN, None, fat=1.08)
     for g in (1, -1): Q = rot([0, 1, 0], -g * .34); V, T = ball(HC + [g * (R[0] + .006), -.024, .000], (.0135, .048, .034), 8, 5, Q); b.add(V, T, SKIN * [1, .89, .84], hd_, "all", .9, kind=SKINNY); V, T = ball(HC + [g * (R[0] + .012), -.020, .007], (.0115, .031, .020), 6, 4, Q); b.add(V, T, SKIN * [.92, .70, .62], hd_, "all", .8, kind=SKINNY)
-    # his hair: all of it's still there
-    lo = lambda a: np.interp(abs(a), [0, .40, .78, 1.04, 1.22, 1.36, 1.72, 1.95, 2.3, math.pi], [.142, .137, .122, .088, .060, .048, .042, -.026, -.070, -.084]); cap(b, F, lo, SNOW * .84, "all", .001, 24, 4, top=.0); swept(b, F)
-    for P, q, c, k in (([(-.014, .150, .100, -.004), (-.036, .149, .124, .008), (-.062, .131, .140, .017), (-.082, .103, .148, .012), (-.080, .080, .148, .006)], .0215, 1.05, .4), ([(-.036, .147, .092, -.004), (-.062, .141, .117, .007), (-.090, .114, .130, .013), (-.104, .084, .130, .006)], .0185, .98, .9)): lock(b, F, P, q, SNOW * c, k, flat=.24, n=10, part="lock")          # (what has always come down in front)
+    # his hair: all of it's still there, white with gray in it, cut short
+    lo = lambda a: np.interp(abs(a), [0, .40, .78, 1.04, 1.22, 1.36, 1.72, 1.95, 2.3, math.pi], [.142, .137, .122, .088, .060, .048, .042, -.026, -.070, -.084]); shorthair(b, F, HC, lo, lambda a: np.interp(a, [0, .40, .78, 1.04, 1.30], [.140, .135, .120, .086, .044]), [(SNOW * 1.10, 6), ("#e4e4e8", 4), ("#c6c7cc", 2.4), ("#a6a8af", 1.0)], body=.010, w=.0092, seed=4)
+    for P, q, c, k in (([(-.014, .150, .100, -.004), (-.036, .149, .124, .008), (-.062, .131, .140, .017), (-.082, .103, .148, .012), (-.080, .080, .148, .006)], .0215, 1.05, .4), ([(-.036, .147, .092, -.004), (-.062, .141, .117, .007), (-.090, .114, .130, .013), (-.104, .084, .130, .006)], .0185, .98, .9)): lock(b, F, P, q, SNOW * c, k, flat=.24, n=8, part="lock")          # (what has always come down in front)
     ax = rot([1, 0, 0], -.50); a = np.arange(20) * math.pi / 10; D = lambda t, e: nrm(ax @ np.array([math.sin(t) * math.sin(e), math.cos(e), math.cos(t) * math.sin(e)])); V, T = fix(*grid([[F.H.out(HC, D(t, e)[None])[0] + D(t, e) * o for t in a] for e, o in ((.47, .004), (.462, .0165), (.35, .0190), (.20, .0195), (.02, .0195))], True, False, True), HC); b.add(V, T, "#2a3348", hd_, "kippah", .7)
     # a shirt without a tie, the top button open; the cardigan, bought for somebody larger
     shape(b, J, SH, WHITE, PLAIN, "all", n=18, hem=False); b.S[-1][b.V[-1][:, 1] > 1.13, 0] = OWN; s = surfof(SH, (6, .4))

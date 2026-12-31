@@ -37,6 +37,8 @@ export class Home extends Living {
     where(T) { const w = T.box.max.x; if (T.kind !== "couch" || w < 1.3) return 0; return clamp(Math.round((this.still.x - T.p.x) * Math.cos(T.ry) / 0.9), -1, 1) * 0.9; }
     full(x, z, T) { return this.floor.list.some(b => b !== T.body && Math.abs((x - b.x) * b.c - (z - b.z) * b.s) < b.hx + 0.15 && Math.abs((x - b.x) * b.s + (z - b.z) * b.c) < b.hz + 0.15); }
     choose() { if (this.next && this.next.gone) this.next = null; return super.choose(); }
+    /** The picture has gone somewhere else: she comes along, quickly, to a free spot in it (half: how wide it is there, about) */
+    comes(x, half = 0.55, near = true) { const B = this.bounds, s = Math.sign(this.p.x - x) || 1; let b = null, d = 1e9; for (const u of [s, 0, -s]) for (const z of [0.9, 0.4, -0.3, -1.0, 1.4]) { const X = clamp(x + u * half, B.x0, B.x1); if (z > B.z1 || this.full(X, z, {})) continue; const e = Math.hypot(X - this.p.x, z - this.p.z); if (e < d) { d = e; b = [X, z]; } } if (!b) return false; this.next = null; this.go(b[0], b[1], { U: USE.spot, near }); this.quick = 1.7; return true; }
     // ── sitting, lying, turning with it ──
     get chair() { const T = this.on_; return T && T.kind === "spin" && T.piece ? (this.seat_ || 0) : -1; }
     arrive() { const w = this.then; super.arrive(); const T = this.on_; this.lying = false; if (!T) return; if (T.kind === "spin") { this.seat_ = Math.random() < 0.5 ? 0 : 1; } if (!this.tried.has(T.id)) { this.tried.add(T.id); if (this.U.sit) this.t += 2.5; } if (this.U.lie && T.box.max.x - T.box.min.x > 2.6 && Math.random() < 0.7) this.lying = true; if (T.kind === "bed" && Math.abs(Math.sin(T.ry)) > 0.6 && Math.random() < 0.6) this.lying = true; void w; }

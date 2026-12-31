@@ -23,6 +23,8 @@ const _a = new V3(), _b = new V3(), _c = new V3();
 let N = null; export const now = () => N;
 export function show(n) { N = n; setState("smHere"); }
 
+/** Seconds of walking about without anything having come of it */
+const LOST = 75;
 export class Scene {
     constructor(o = {}) { this.o = o; this.t = 0; this.idle = 0; this.st = 0; this.Z = waits(); this.folk = []; this.on = {}; this.SHOTS = {}; this.said = []; this.solid = []; this.free = false; this.hot = null; this.asks = null; this.snap = true; this.shot = ""; this.c = new V3(); this.l = new V3(0, 0, -1); this.fov = 50; this.over = 0; this.F = null; this.speed = 1.55; this.shake = 0; talk.hush(); }
     use(set, box = null) { this.set = set; this.box = box; this.snap = true; set.camera.near = 0.06; if (N === this) set.show(); }
@@ -74,8 +76,10 @@ export class Scene {
     }
 
     step(dt, P = {}) {
-        dt = Math.min(dt, 0.05); this.t += dt; const use = !!(P.interact || P.confirm), moved = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.22; if (use || moved) this.idle = 0; else this.idle += dt;
-        if (this.free) this.stick(dt); if (this.asks && use) { this.asks.hit = true; this.used = true; } if (this.every) this.every(dt, use && !this.used, P); this.used = false; this.Z.tick(dt); for (const p of this.folk) if (p.f.obj.visible && p.set !== false) p.tick(dt); if (this.late) this.late(dt); talk.tick(dt); this.lens(dt); thumbs.stick(this.free ? "on" : this.thumb || "off"); thumbs.pedals(false);
+        dt = Math.min(dt, 0.05); this.t += dt; const use = !!(P.interact || P.confirm), moved = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.22;
+        // (somebody who walks and walks and comes nowhere, with a thumb that never lets go: after a while she goes by herself, as if there were none)
+        this.lost = this.free ? (this.lost || 0) + dt : 0; const lost = this.lost > LOST; if (use && this.hot) this.lost = Math.min(this.lost, LOST - 8); if ((use || moved) && !lost) this.idle = 0; else this.idle += dt;
+        if (this.free && !lost) this.stick(dt); if (this.asks && use) { this.asks.hit = true; this.used = true; } if (this.every) this.every(dt, use && !this.used, P); this.used = false; this.Z.tick(dt); for (const p of this.folk) if (p.f.obj.visible && p.set !== false) p.tick(dt); if (this.late) this.late(dt); talk.tick(dt); this.lens(dt); thumbs.stick(this.free ? "on" : this.thumb || "off"); thumbs.pedals(false);
         let w = this.asks ? this.asks.where : this.spot;
         // walking about: there's no hand for something that isn't in the picture. Once she stands still, the picture comes round to it
         if (w && w === this.spot && this.F && this.free) { const v = typeof w === "function" ? w() : w; (v.isVector3 ? _a.copy(v) : _a.set(...v)); const x = _a.x, z = _a.z; _a.project(this.set.camera); if (_a.z > 1 || Math.abs(_a.x) > 0.88 || Math.abs(_a.y) > 0.92) { w = null; if (this.L.v < 0.15) this.yaw += wrap(Math.atan2(x - this.L.x, z - this.L.z) - this.yaw) * tau(dt, 2.6); } }
