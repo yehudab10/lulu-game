@@ -1,0 +1,7 @@
+const fs = require("fs"), OUT = process.env.OUT;
+module.exports = { name: "zzmail", save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: +(process.env.VW || 390), height: +(process.env.VH || 844) }, async run(t) {
+  const p = t.page, origin = new URL(p.url()).origin, A = "ctx.athome.now", g = c => t.game(c); fs.mkdirSync(OUT, { recursive: true });
+  await p.goto(`${origin}/3d/storymode.html?test&storymode=1&athome=cupboard`); await t.until("window.__lulu3d && !!((__lulu3d.ctx.athome || {}).now || {}).levers", "the cupboard", 150000); await t.until("(document.elementFromPoint(innerWidth / 2, innerHeight * 0.6) || {}).id === 'scene'", "loaded", 30000);
+  await g(`(() => { const N = ${A}; N.real = N.step.bind(N); N.step = () => { }; N.o.then = null; return 1; })()`);
+  for (let i = 0; i < 26; i++) { console.log(i, JSON.stringify(await g(`(async () => { const N = ${A}, V = N.set.camera.position; const at = k => { const v = N[k].f.B.head.getWorldPosition(V.clone()).project(N.set.camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }; if (${i}) for (let i = 0; i < 10; i++) { N.real(1 / 30, {}); for (let k = 0; k < 8; k++) await 0; } return [N.t.toFixed(1), N.shot, at("L"), at("K"), N.K.x.toFixed(1), N.L.x.toFixed(1)]; })()`))); await t.frames(2); await p.screenshot({ path: `${OUT}/m-${String(i).padStart(2, "0")}.jpg`, type: "jpeg", quality: 80 }); }
+} };
