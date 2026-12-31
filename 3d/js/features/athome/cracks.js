@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { buildHall, HALL, DOORS } from "../apartments/parts.js";
 import { Bag } from "../fivemin/guests.js";
+import { thing } from "../fivemin/platz.js";
 import { fromKit } from "./place.js";
 import { isWide } from "./still.js";
 import { pic } from "./front.js";
@@ -25,7 +26,7 @@ export class Cracks {
             const b = new Bag(), dark = "#" + new THREE.Color(COL[i]).multiplyScalar(0.8).getHexString(); b.box(WD * 2, DH, 0.05, COL[i], WD, DH / 2, 0); for (const [y, hh] of [[0.55, 0.62], [1.5, 0.72]]) b.box(WD * 1.35, hh, 0.062, dark, WD, y, 0); b.ball(0.045, 0.045, 0.045, "#B8923F", WD * 2 - 0.12, 1.02, -0.07, 12); const leaf = b.done("Leaf" + i); own(leaf.geometry); const hinge = d.hinge = new THREE.Group(); hinge.position.set(-WD * d.side, 0, 0.02); if (d.side < 0) hinge.scale.x = -1; if (d.side < 0) leaf.material = own(leaf.material.clone()), leaf.material.side = THREE.DoubleSide; hinge.add(leaf); g.add(hinge);
             const o = d.thing = new THREE.Group(); o.add(this["make_" + d.what](own)); g.add(o);
         });
-        Object.assign(this, { p, L }); s.add(p.obj); s.add(L.obj); const o = p.obj, l = L.obj; this.was = [o.position.clone(), o.rotation.y, l.position.clone(), l.rotation.y]; p.pose("walk", 0); L.pose("walk", 0); this.at(0);
+        Object.assign(this, { p, L }); s.add(p.obj); s.add(L.obj); const o = p.obj, l = L.obj; this.was = [o.position.clone(), o.rotation.y, l.position.clone(), l.rotation.y]; p.pose("walk", 0); L.pose("walk", 0); { /* (Platz's plant, in both of Lulu's hands, as in 5.2) */ const g = this.plant = new THREE.Group(); g.add(thing("plant")); s.add(g); } this.at(0);
     }
     make_chair() { const c = fromKit("Chair")(); c.rotation.set(0, PI * 0.9, 0); return c; }
     make_shade(own) { const g = new THREE.Group(), m = new THREE.Mesh(own(new THREE.CylinderGeometry(0.13, 0.27, 0.30, 32, 1, true)), own(new THREE.MeshStandardMaterial({ color: "#E58A6B", roughness: 0.85, side: THREE.DoubleSide }))); m.rotation.x = -0.25; g.add(m); g.position.y = 1.08; return g; }
@@ -37,8 +38,8 @@ export class Cracks {
     get turn_() { const t = this.t; return 0.55 * (soft((t - 1.7) / 0.5) - soft((t - 2.5) / 0.4)) - 0.5 * (soft((t - 2.8) / 0.4) - soft((t - 3.6) / 0.4)); }
     get turnL_() { return 0; }
     update(dt) {
-        this.t += dt; const t = this.t, w = isWide(), c = this.set.camera, x = w ? 2.6 - 0.80 * t : 3.9 - 0.55 * t; /* (upright one sees the doors from farther away) */ this.at(t); this.p.update(dt, { walk: 1.05 }); this.L.update(dt, { walk: 1.05 }); c.position.set(x, 1.62, mid + (w ? 0.15 : 0.05)); c.fov = w ? 42 : 60; c.updateProjectionMatrix(); c.lookAt(x - 6, 1.05, mid); c.updateMatrixWorld(); return t >= CRACK.secs;
+        this.t += dt; const t = this.t, w = isWide(), c = this.set.camera, x = w ? 2.6 - 0.80 * t : 3.9 - 0.55 * t; /* (upright one sees the doors from farther away) */ this.at(t); this.p.update(dt, { walk: 1.05 }); { const L = this.L, v = new V3(); L.obj.updateMatrixWorld(true); this.plant.position.copy(L.obj.localToWorld(v.set(0, 0.86, 0.30))); this.plant.rotation.y = L.obj.rotation.y; for (const g of [1, -1]) { L.obj.localToWorld(v.set(0.085 * g, 0.88, 0.30)); L.hand = { x: v.x, y: v.y, z: v.z, w: 1, left: g > 0 }; L.reachOut(); } } this.L.update(dt, { walk: 1.05 }); c.position.set(x, 1.62, mid + (w ? 0.15 : 0.05)); c.fov = w ? 42 : 60; c.updateProjectionMatrix(); c.lookAt(x - 6, 1.05, mid); c.updateMatrixWorld(); return t >= CRACK.secs;
     }
-    back(set) { const [a, b, c, d] = this.was; set.add(this.p.obj); set.add(this.L.obj); this.p.obj.position.copy(a); this.p.obj.rotation.y = b; this.L.obj.position.copy(c); this.L.obj.rotation.y = d; }
+    back(set) { this.L.hand = null; const [a, b, c, d] = this.was; set.add(this.p.obj); set.add(this.L.obj); this.p.obj.position.copy(a); this.p.obj.rotation.y = b; this.L.obj.position.copy(c); this.L.obj.rotation.y = d; }
     dispose() { this.set.dispose(); }
 }
