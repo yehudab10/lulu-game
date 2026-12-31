@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { ctx, hook } from "../../core/ctx.js";
 import { gfx } from "../../core/quality.js";
 import { ensureModels } from "../../models.js";
+import { SEE } from "../../core/seethrough.js";
 import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
 import * as stage from "../fivemin/stage.js";
@@ -41,7 +42,7 @@ class Gray {
     constructor(W, o) {
         this.o = o; this.eve = new Evening(W, { time: 0.556, bright: { hemi: 1.5, sun: 0.85 } }); const T = this.eve.town, low = gfx.tier === "low"; this.trash = []; const own = this.own = x => (this.trash.push(x), x), root = this.root = new THREE.Group(); root.name = "smGraycar"; T.root.add(root); this.Z = waits(); this.t = 0; this.M = mouth(); this.C = curb(root, own, low, (row, z) => row === 1 && z > 170); root.add(corner(own)); this.dark(T);
         const p = this.p = platz(), car = this.car = platzCar(); settle(car); car.sky({ top: "#30323a", low: "#66625e", ground: "#1b1a1d", gloss: 0.5 }); /* (the evening is blue; the car isn't) */ car.mats[0].color.setRGB(1.14, 1.04, 0.86); const E = this.E = evening(p, car, { from: FROM, light: true }); this.w = root.localToWorld(new V3(...WINDOW)); E.house = this.w; E.obj.position.set(SPOT[0], 0.03, SPOT[1]); root.add(E.obj);
-        const s = this.shade = new THREE.Mesh(own(new THREE.PlaneGeometry(1.9, 3.7).rotateX(-PI / 2)), own(new THREE.MeshBasicMaterial({ map: soft(own), transparent: true, depthWrite: false }))); s.renderOrder = 3; s.position.y = 0.02; car.obj.add(s); E.on = n => this.hears(n); this.shot = "top"; this.v = new V3(); this.q = new V3(); this.face = new THREE.Quaternion(); this.near = 0; this.go = false; this.under();
+        const s = this.shade = new THREE.Mesh(own(new THREE.PlaneGeometry(1.9, 3.7).rotateX(-PI / 2)), own(new THREE.MeshBasicMaterial({ map: soft(own), transparent: true, depthWrite: false }))); s.renderOrder = 3; s.position.y = 0.02; car.obj.add(s); E.on = n => this.hears(n); this.shot = "top"; this.v = new V3(); this.q = new V3(); this.face = new THREE.Quaternion(); this.near = 0; this.go = false; this.eve.car({ x: SPOT[0], z: SPOT[1] + 6, h: 0 });
     }
     /** It's late: nearly everybody's in bed, and one window has its lamp on */
     dark(T) {
@@ -59,12 +60,10 @@ class Gray {
             const z = E.obj.position.z + this.car.obj.position.z, k = ease((E.t - E.at.over + 4.5) / 6.5); this.near += (k - this.near) * tau(dt, 2.5); if (dt === 0 && this.near === 0) this.near = k; v.set(...L.at); q.set(lerp(-234.2, SPOT[0] + 0.1, this.near), 0.5, lerp(Math.max(SPOT[1] - 17, Math.min(z + 6, SPOT[1] - 3)), SPOT[1] + 0.2, this.near)); f = lerp(L.far, L.near, this.near);
         } else if (this.shot === "her") { v.set(...L.at); this.car.obj.updateWorldMatrix(true, false); q.set(...L.to); this.car.obj.localToWorld(q); this.root.worldToLocal(q); f = L.fov * (1 - 0.10 * ease((E.t - E.at.lamp) / 14)); }
         else { v.set(...L.at); this.car.obj.updateWorldMatrix(true, false); this.car.obj.localToWorld(v); this.root.worldToLocal(v); q.set(WINDOW[0], WINDOW[1] + L.off[1], WINDOW[2] + L.off[0]); }
-        this.root.localToWorld(v); this.root.localToWorld(q); cam.up.set(0, 1, 0); cam.position.copy(v); cam.lookAt(q); if (Math.abs(cam.fov - f) > 0.005) { cam.fov = f; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); this.root.getWorldQuaternion(this.face).invert().multiply(cam.quaternion); this.C.tick(this.face, SPOT[0], SPOT[1], 0.8); this.seen = v.copy(this.w).project(cam);
+        this.root.localToWorld(v); this.root.localToWorld(q); cam.up.set(0, 1, 0); cam.position.copy(v); cam.lookAt(q); if (Math.abs(cam.fov - f) > 0.005) { cam.fov = f; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); SEE.off(); /* (nothing stands in front of anything here: no tree need fade) */ this.root.getWorldQuaternion(this.face).invert().multiply(cam.quaternion); this.C.tick(this.face, SPOT[0], SPOT[1], 0.8); this.seen = v.copy(this.w).project(cam);
     }
-    /** the town lets what stands between the lens and her own car fade: that one's right below the lens, so that nothing does */
-    under() { const L = LENS[this.shot][0].at; this.eve.car(this.shot === "seat" ? { x: SPOT[0] + 1.5, z: SPOT[1] + 1, h: 0 } : { x: L[0] - 0.8, z: L[2] - 0.8, h: 0 }); }
-    cut(n) { this.shot = n; this.under(); this.car.glazed(n === "top"); this.p.obj.visible = n !== "seat"; }
-    dispose() { this.M.stop(0.6); free("graycar"); this.E.stop(); this.p.free(); this.car.free ? this.car.free() : this.car.dispose && this.car.dispose(); for (const x of this.trash) x.dispose(); this.root.removeFromParent(); this.eve.free(); HUD.prompt(""); }
+    cut(n) { this.shot = n; this.car.glazed(n === "top"); this.p.obj.visible = n !== "seat"; }
+    dispose() { this.M.stop(0.6); free("graycar"); this.E.stop(); this.p.obj.removeFromParent(); this.car.dispose(); for (const x of this.trash) x.dispose(); this.root.removeFromParent(); this.eve.free(); HUD.prompt(""); }
 }
 hook("prerender", (dt, cam) => { if (N && ctx.state === "playing") N.look(ctx.paused ? 0 : dt, cam || ctx.camera); }, 50);
 async function plays(from) {

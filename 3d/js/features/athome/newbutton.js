@@ -68,7 +68,7 @@ class NewButton extends Scene {
         const at = n => { const o = u.who[n].obj.position; return [o.x, o.z]; }, [wx, wz] = at("winston"), [cx, cz] = at("connie"), [mx, mz] = at("mother");
         set("four", w ? null : [0.55, 1.62, 0.50, -0.22, 1.12, -1.5, 60], [0.62, 1.66, 0.96, 0.10, 1.10, -1.6, 46]); set("winston", [wx + 0.62, 1.66, wz + 1.42, wx + 0.02, 1.38, wz, 52], [wx + 0.95, 1.55, wz + 1.35, wx + 0.24, 1.32, wz, 40]); set("connie", [cx - 0.82, 1.62, cz + 1.36, cx - 0.02, 1.30, cz, 56], [cx - 0.98, 1.56, cz + 1.06, cx - 0.05, 1.18, cz, 40]);
         if (w) { S.window = { up: [0.42, 1.78, 0.10, -0.86, 1.34, -2.55, 46] }; const c = S.calendar.up; S.calendar = { up: [c[0] - 0.35, c[1], c[2], c[3], c[4] + 0.22, c[5], 44] }; }
-        set("mother", [mx - 1.0, 1.42, mz + 0.42, mx, 1.10, mz - 0.02, 46], [mx - 1.12, 1.40, mz + 0.62, mx - 0.05, 1.08, mz, 36]);
+        set("mother", [mx - 1.0, 1.42, mz + 0.42, mx, 1.10, mz - 0.02, 46], [mx - 1.12, 1.44, mz + 0.62, mx - 0.05, 1.20, mz, 40]);
     }
     // ── what one hears ──
     sounds(a) {
@@ -133,7 +133,7 @@ class NewButton extends Scene {
     async cutting() {
         const l = this.who("lulu"); this.cut("hands"); this.start("foil"); await this.done("foil"); this.at3 = [0.012, 0.018, 0.35]; this.cuts = 0; this.u.cutting = true; await this.wait(0.35); void this.say("yourturn2"); this.thumb = "soft"; l.feel({ smile: 0.34, browL: 0.55, browR: 0.55, head: [0, 0, 0.03] }); let more = false; const at = () => { const K = this.u.K.obj; return this._v.set(K.position.x, K.position.y + 0.02, K.position.z - 0.19); };
         while (this.cuts < 4) {
-            this.idle = 0; const t = this.t; let ok = false; for (;;) { ok = await this.hand(at, 0.5); if (ok || !this.drag && this.idle > T.knife) break; if (this.idle > T.more && !more) { more = true; this.start("ladle"); } } if (!ok) break; void t; this.did.push(["cut", [...this.at3]]); this.u.knife(...this.at3); this.u.start("cut"); this.cuts++; await this.when(() => this.u.is("cut") === 2, 2);
+            this.idle = 0; const t = this.t; let ok = false; for (;;) { ok = await this.hand(at, 0.5); if (ok || !this.drag && this.idle > (this.waits ?? T.knife)) break; if (this.idle > T.more && !more) { more = true; this.start("ladle"); } } if (!ok) break; void t; this.did.push(["cut", [...this.at3]]); this.u.knife(...this.at3); this.u.start("cut"); this.cuts++; await this.when(() => this.u.is("cut") === 2, 2);
             const [, , a] = this.at3; if (this.cuts < 4) this.at3 = [[-0.035, 0.022], [0.030, -0.036], [-0.018, -0.030]][this.cuts - 1].concat(a + 1.05); this.u.knife(...this.at3);
         }
         this.cuts = null; l.feel({ wide: 0.4, browL: 0.6, browR: 0.6, smile: 0.3 }); this.thumb = "off"; this.u.cutting = false; await this.wait(0.5); this.u.mine = this.mine(); this.start("round"); await this.wait(4.6); this.cut("four"); await this.wait(4.4); this.cut(this.u.biggest ? "gus" : "her"); await this.done("round");
