@@ -55,13 +55,13 @@
    ]
   },
   "around": {
-   "file": "around.flac",
    "lu": -20,
    "try": [
     "Push it around!",
     "No, no! [Push it around!]",
     "PUSH! PUSH IT AROUND!"
-   ]
+   ],
+   "pick": "7ice3q~2"
   },
   "catchit": {
    "file": "catchit.flac"
@@ -499,7 +499,8 @@
     "Sorry.",
     "Ow! [Sorry.]",
     "[Sorry.] Sorry, Bubbee."
-   ]
+   ],
+   "pick": "pcb5fw~1"
   },
   "tapefive": {
    "try": [
@@ -2031,6 +2032,9 @@
     "There she is. [That's her.]",
     "[That's her.] In the gray car."
    ]
+  },
+  "hessleeping": {
+   "pick": "1fqojl9+0q~4"
   }
  }
 }

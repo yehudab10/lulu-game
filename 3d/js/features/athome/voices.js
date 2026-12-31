@@ -68,7 +68,7 @@ export const VOICES = {
     saidnotoo: ["etr3b9", 0.9],
     littlemore: ["smpvlh", 1.0],
     yousitthere: ["bje2tn", 1.22],
-    thekugel: ["k9avj6", 1.29],
+    thekugel: ["k9avj6", 1.34],
     itssigned: ["1ihmao", 1.04],
     cantakekugel: ["1rnbx1b", 1.06],
     notonorder: ["zpzscc", 0.96],

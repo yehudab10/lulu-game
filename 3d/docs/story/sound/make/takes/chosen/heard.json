@@ -8785,17 +8785,17 @@
 "sorryow.pcb5fw": {
 "off": 0,
 "ok": 1.0,
-"pace": 0.91,
-"swing": 0.9,
-"hz": 366,
-"like": 0.51,
-"secs": 0.55,
-"s": 4,
-"sc": 5.88,
+"pace": 0.99,
+"swing": 1.9,
+"hz": 274,
+"like": 0.56,
+"secs": 0.59,
+"s": 1,
+"sc": 5.94,
 "voice": "l5b",
 "take": "plain",
 "heard": "Sorry.",
-"from": "gh10/voices-1/sorryow.pcb5fw~4.wav"
+"from": "v1/r2/voices-1/sorryow.pcb5fw~1.wav"
 },
 "inslippers.8a0s84": {
 "off": 0,
@@ -9025,17 +9025,17 @@
 "hessleeping.1fqojl9": {
 "off": 0,
 "ok": 1.0,
-"pace": 0.99,
-"swing": 1.1,
-"hz": 238,
-"like": 0.51,
-"secs": 1.39,
-"s": 7,
-"sc": 5.75,
-"voice": "b5c",
+"pace": 0.92,
+"swing": 3.3,
+"hz": 179,
+"like": 0.68,
+"secs": 1.29,
+"s": 4,
+"sc": 6.55,
+"voice": "b5q",
 "take": "plain",
 "heard": "He's sleeping, Lulu.",
-"from": "gh10/voices-4/hessleeping.1fqojl9~7.wav"
+"from": "v1/r1/voices-5/hessleeping.1fqojl9+0q~4.wav"
 },
 "dontsay.167t0ew": {
 "off": 0,
@@ -13855,5 +13855,20 @@
 "take": "plain",
 "heard": "No, you sit there.",
 "from": "g6/voices-1/yousitthere.bje2tn~3.wav"
+},
+"around.7ice3q": {
+"off": 0,
+"ok": 1.0,
+"pace": 0.78,
+"swing": 3.6,
+"hz": 287,
+"like": 0.57,
+"secs": 0.88,
+"s": 2,
+"sc": 6.1,
+"voice": "m5a",
+"take": "plain",
+"heard": "Push it around.",
+"from": "v1/r2/voices-5/around.7ice3q~2.wav"
 }
 }

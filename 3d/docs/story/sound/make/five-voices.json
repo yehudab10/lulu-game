@@ -254,8 +254,8 @@
 "around": {
 "mark": "7ice3q",
 "said": "Push it around!",
-"secs": 1.42,
-"seed": null,
+"secs": 1.38,
+"seed": 2,
 "where": "below"
 },
 "aroundblock": {
@@ -1920,8 +1920,8 @@
 "hessleeping": {
 "mark": "1fqojl9",
 "said": "He's sleeping, Lulu.",
-"secs": 1.54,
-"seed": 7,
+"secs": 1.36,
+"seed": 4,
 "where": "room"
 },
 "hethinks": {
@@ -4545,8 +4545,8 @@
 "sorryow": {
 "mark": "pcb5fw",
 "said": "Sorry.",
-"secs": 0.64,
-"seed": 4,
+"secs": 0.69,
+"seed": 1,
 "where": "room"
 },
 "sosayit": {
@@ -5035,9 +5035,9 @@
 "thekugel": {
 "mark": "k9avj6",
 "said": "The kugel's in the car.",
-"secs": 1.29,
+"secs": 1.34,
 "seed": 1,
-"where": "out"
+"where": "room"
 },
 "thelady": {
 "mark": "19i0puy",
