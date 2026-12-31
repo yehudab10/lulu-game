@@ -12,5 +12,7 @@ import * as thirtynine from "./thirtynine.js";
 import * as avenuek from "./avenuek.js";
 import * as comein from "./comein.js";
 const ALL = [everybody, lastrise, bigwater, bagel, schlepin, soup, rope, whodrive, thirtynine, avenuek, comein], all = k => Object.assign({}, ...ALL.map(m => m[k] || {})), beat = (m, id) => m.BEATS.filter(b => b.id === id);
-export const CH6 = { n: 6, name: "BIG WATER", upto: null, beats: [...everybody.BEATS, ...lastrise.BEATS, ...beat(rope, "promise"), ...bigwater.BEATS, ...bagel.BEATS, ...schlepin.BEATS, ...soup.BEATS, ...beat(rope, "turnoff"), ...beat(rope, "whohas"), ...whodrive.BEATS, ...thirtynine.BEATS, ...avenuek.BEATS, ...comein.BEATS] };
+/** Scenes that a save may still name and that aren't in the list any more (or won't be soon: it only counts for those that aren't) → where she goes on (run.js › whereIs). A name stays in here for good. */
+const gone = { behindthem: "lastrise", ramp: "soup", whohas: "thirtynine", whodrive: "thirtynine", avenuek: "comein" };
+export const CH6 = { n: 6, name: "BIG WATER", upto: null, gone, beats: [...everybody.BEATS, ...lastrise.BEATS, ...beat(rope, "promise"), ...bigwater.BEATS, ...bagel.BEATS, ...schlepin.BEATS, ...soup.BEATS, ...beat(rope, "turnoff"), ...beat(rope, "whohas"), ...whodrive.BEATS, ...thirtynine.BEATS, ...avenuek.BEATS, ...comein.BEATS] };
 export const COND = all("COND"), ACT = all("ACT"), PLACES = all("PLACES"), SETS = all("SETS");
