@@ -1,0 +1,5 @@
+import sys,numpy as np,soundfile as sf,parselmouth as P; from parselmouth.praat import call; M='/home/user/w/voices/3d/docs/story/sound/make'; sys.path.insert(0,M); N=sys.argv[1].split(','); sys.argv=['x']
+from importlib import import_module; V=import_module('five-voice'); E=import_module('fun-say').ear(); u=lambda e:e/np.linalg.norm(e); nm={}; [nm.setdefault(t,w) for w,t in V.WHO.items()]; R={t:u(E(*sf.read(f'{M}/takes-five/say/{t}.flac'))) for t in [*nm,*N]}
+for n in N:
+    x,sr=sf.read(f'{M}/takes-five/say/{n}.flac'); s=P.Sound(x,sr); g=s.to_pitch_ac(time_step=.01,pitch_floor=70,pitch_ceiling=500).selected_array['frequency']; v=g[g>0]; hn=call(call(s,'To Harmonicity (cc)',.01,75,.1,1.),'Get mean',0,0)
+    print(n,'%.0f Hz hoarse %.1f'%(np.median(v),hn),'all:',' '.join(f'{nm[k]} {a:.2f}' for a,k in sorted(((float(R[n]@w),k) for k,w in R.items() if k in nm and k!=n and k!='plaa'),reverse=True)[:7]),'| peg %.2f lulu %.2f bubbe %.2f kaminer %.2f'%tuple(float(R[n]@R[V.WHO[q]]) for q in('peg','lulu','bubbe','kaminer')))

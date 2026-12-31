@@ -1,0 +1,602 @@
+{
+"pr0plaf.trial~1": {
+"ends": [
+[
+"What is it for?",
+[
+-7.7,
+-7.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f oːɹ",
+"names": []
+},
+"pr2plaf.trial~1": {
+"ends": [
+[
+"I was double-parked.",
+[
+0.8,
+0.2
+],
+"hangs"
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plaf.trial~1": {
+"ends": [
+[
+"Stand here, please.",
+[
+-4.2,
+-3.4
+],
+""
+],
+[
+"Look like a car.",
+[
+-3.0,
+-2.8
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plai.trial~1": {
+"ends": [
+[
+"What is it for?",
+[
+-2.1,
+-3.0
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"pr2plai.trial~1": {
+"ends": [
+[
+"I was double-parked.",
+[
+0.2,
+-0.5
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plai.trial~1": {
+"ends": [
+[
+"Stand here, please.",
+[
+-0.7,
+-0.5
+],
+""
+],
+[
+"Look like a car.",
+[
+-1.5,
+-1.8
+],
+""
+]
+],
+"ipa": "s t æ n d h iː p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plaf.trial~2": {
+"ends": [
+[
+"What is it for?",
+[
+0.0,
+-0.2
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"pr2plaf.trial~2": {
+"ends": [
+[
+"I was double-parked.",
+[
+-3.6,
+-2.9
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plaf.trial~2": {
+"ends": [
+[
+"Stand here, please.",
+[
+1.6,
+1.7
+],
+"climbs"
+],
+[
+"Look like a car.",
+[
+-2.6,
+-2.2
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪɹ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plai.trial~2": {
+"ends": [
+[
+"What is it for?",
+[
+3.2,
+2.6
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"pr2plai.trial~2": {
+"ends": [
+[
+"I was double-parked.",
+[
+-3.4,
+-3.4
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plai.trial~2": {
+"ends": [
+[
+"Stand here, please.",
+[
+-1.2,
+-1.1
+],
+""
+],
+[
+"Look like a car.",
+[
+-1.3,
+-1.8
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plaf.trial~3": {
+"ends": [
+[
+"What is it for?",
+[
+-3.0,
+-1.1
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"pr2plaf.trial~3": {
+"ends": [
+[
+"I was double-parked.",
+[
+0.2,
+-0.2
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plaf.trial~3": {
+"ends": [
+[
+"Stand here, please.",
+[
+1.4,
+-0.1
+],
+""
+],
+[
+"Look like a car.",
+[
+-3.7,
+-4.4
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plai.trial~3": {
+"ends": [
+[
+"What is it for?",
+[
+-1.5,
+-3.5
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"pr2plai.trial~3": {
+"ends": [
+[
+"I was double-parked.",
+[
+-2.7,
+-3.1
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plai.trial~3": {
+"ends": [
+[
+"Stand here, please.",
+[
+-0.5,
+0.1
+],
+""
+],
+[
+"Look like a car.",
+[
+-0.2,
+-0.1
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plaf.trial~4": {
+"ends": [
+[
+"What is it for?",
+[
+-2.5,
+-2.4
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f oːɹ",
+"names": []
+},
+"pr2plaf.trial~4": {
+"ends": [
+[
+"I was double-parked.",
+[
+-1.5,
+-1.4
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plaf.trial~4": {
+"ends": [
+[
+"Stand here, please.",
+[
+-2.8,
+-1.1
+],
+""
+],
+[
+"Look like a car.",
+[
+-0.4,
+-0.9
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪɹ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plai.trial~4": {
+"ends": [
+[
+"What is it for?",
+[
+-1.8,
+-4.3
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f oːɹ",
+"names": []
+},
+"pr2plai.trial~4": {
+"ends": [
+[
+"I was double-parked.",
+[
+-1.4,
+-1.9
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plai.trial~4": {
+"ends": [
+[
+"Stand here, please.",
+[
+-3.0,
+-2.7
+],
+""
+],
+[
+"Look like a car.",
+[
+-1.7,
+-1.6
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪɹ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plaf.trial~5": {
+"ends": [
+[
+"What is it for?",
+[
+-2.0,
+-1.3
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f oːɹ",
+"names": []
+},
+"pr2plaf.trial~5": {
+"ends": [
+[
+"I was double-parked.",
+[
+-1.5,
+-1.6
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plaf.trial~5": {
+"ends": [
+[
+"Stand here, please.",
+[
+0.1,
+-2.2
+],
+""
+],
+[
+"Look like a car.",
+[
+-4.8,
+-4.9
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪɹ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plai.trial~5": {
+"ends": [
+[
+"What is it for?",
+[
+-2.3,
+-3.2
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"pr2plai.trial~5": {
+"ends": [
+[
+"I was double-parked.",
+[
+-2.2,
+-2.1
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plai.trial~5": {
+"ends": [
+[
+"Stand here, please.",
+[
+-0.6,
+-0.3
+],
+""
+],
+[
+"Look like a car.",
+[
+-1.3,
+-1.6
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪɹ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plaf.trial~6": {
+"ends": [
+[
+"What is it for?",
+[
+-11.6,
+-10.7
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f oːɹ",
+"names": []
+},
+"pr2plaf.trial~6": {
+"ends": [
+[
+"I was double-parked.",
+[
+-1.2,
+-1.3
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ k t",
+"names": []
+},
+"pr1plaf.trial~6": {
+"ends": [
+[
+"Stand here, please.",
+[
+-1.6,
+-0.6
+],
+""
+],
+[
+"Look like a car.",
+[
+-2.7,
+-1.6
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪɹ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+},
+"pr0plai.trial~6": {
+"ends": [
+[
+"What is it for?",
+[
+-3.6,
+-3.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"pr2plai.trial~6": {
+"ends": [
+[
+"I was double-parked.",
+[
+-1.0,
+-1.2
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z d ʌ b əl p ɑːɹ t",
+"names": []
+},
+"pr1plai.trial~6": {
+"ends": [
+[
+"Stand here, please.",
+[
+-5.5,
+-1.9
+],
+""
+],
+[
+"Look like a car.",
+[
+-1.3,
+-1.5
+],
+""
+]
+],
+"ipa": "s t æ n d h ɪɹ p l iː z l ʊ k l aɪ k ɐ k ɑːɹ",
+"names": []
+}
+}
