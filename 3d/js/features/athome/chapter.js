@@ -94,6 +94,7 @@ export const SCENES = {
     seven: walks(() => import("./seven.js"), null, "seven66"),
     forwhat: walks(() => import("./forwhat.js"), null, "forwhat67"),
     moreleaf: walks(() => import("./moreleaf.js"), null, "leaf68"),
+    stuck: walks(() => import("./stuck.js"), null, "stuck69"),
     sea: walks(() => import("./seascene.js"), null, "sea62"), bow: walks(() => import("./bow.js"), null, "bow63"), doagain: walks(() => import("./doagain.js")), rolls: walks(() => import("./forrolls.js")), line: walks(() => import("./line.js")),
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
