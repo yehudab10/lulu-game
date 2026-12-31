@@ -19,7 +19,8 @@ import { Indoors } from "./indoors.js";
 import { Hand } from "./hand.js";
 import { layout62 } from "./searoom.js";
 import { crowd } from "./bowroom.js";
-import { layout61, shots61, things, TUCK, SPOT, DISH, HER } from "./lampfolk.js";
+import { TUCK } from "./imaspot.js";
+import { layout61, shots61, things, SPOT, DISH, HER } from "./lampfolk.js";
 import { PLACES } from "./bow.js";
 import { hangs } from "./hairspoon.js";
 import "./turnlines.js";
@@ -36,7 +37,7 @@ const AT = { lamp: [D3(0.42, -0.58, -0.70), D3(0.62, -0.70, 0.35), D3(-0.10, 0.5
 export class LampRoom extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows, wide = isWide(), own = this.own = x => { s.own(x); return x; }; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.D = { puts: 0, merry: 0 }; this.M = X.mouth(); this.loud = 0.7;
-        const u = this.u = fullroom({ wide, shades: true }); layout62(u); layout61(u, this.D); hangs(u.who.lulu.p, own); u.merry = u.hers = u.beat63 = 0; s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); B.flag(PLAN.RIBBON.x[0] + 0.02, true); B.stroll(1).pot(false).update(0.02); u.board.add(B.obj); const V = this.V = windowView({ wide, low, places: PLACES[wide ? "wide" : "up"] }); V.shopStands(1, AFTER); V.hour(17.2); V.update(0.05); u.view.add(V.obj); u.obj.updateMatrixWorld(true);
+        const u = this.u = fullroom({ wide, shades: true }); layout62(u); layout61(u, this.D); hangs(u.who.lulu.p, own); u.merry = u.hers = u.beat63 = 0; s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); B.flag(PLAN.RIBBON.x[0] + 0.02, true); B.stroll(1).update(0.02); /* (the pot as big as a pea has stood on the step since Sunday) */ u.board.add(B.obj); const V = this.V = windowView({ wide, low, places: PLACES[wide ? "wide" : "up"] }); V.shopStands(1, AFTER); V.hour(17.2); V.update(0.05); u.view.add(V.obj); u.obj.updateMatrixWorld(true);
         const T = this.T = things(own); u.obj.add(T.pot, T.napkin, T.plate); u.who.winston.obj.add(T.board); { const k = u.who.winston.obj.scale.y; T.board.scale.setScalar(1 / k); T.board.position.set(-0.235 / k, 0.915 / k, 0.10 / k); } T.napkin.position.set(SPOT[0], TOP, SPOT[1]); T.plate.position.set(DISH[0], TOP, DISH[1]);
         this.barks(); this.trots(); const h = this.hand_ = new Hand({ size: 0.86, sleeve: 1.2, thin: 0.72 }); h.grip = { g: 0.86, ix: 0.05, th: 0.7 }; s.add(h.g); h.g.visible = false; this.tip = new V3(); this.near = 0; this.k = { lamp: 0, bench: 0 }; this.goal = 0; this.move = null; this.SHOTS = { ...shots61(u, this.D), ...this.closes() }; this.beat = "win"; this.use(s, null); this.finger(); this.go(() => this.plays());
     }
@@ -47,7 +48,7 @@ export class LampRoom extends Scene {
     /** the pictures at the board, and the one straight down out of the window */
     closes() {
         const l = this.lampAt, x = l.x + 0.02, y = TOP + 0.05, z = l.z, b = this.from, mx = (b.x + this.to.x) / 2, mz = (b.z + this.to.z) / 2, d = this.V.down, X = this.u.L.win, q = [X + d.at[0], SILL + d.at[1], BACK + d.at[2], X + d.to[0], SILL + d.to[1], BACK + d.to[2], d.fov];
-        return { lamp: { up: [x - 0.012, y + 0.17, z + 0.42, x - 0.010, y - 0.005, z, 42], wide: [x + 0.04, y + 0.14, z + 0.38, x + 0.05, y - 0.005, z, 34] }, bench: { up: [mx + 0.10, TOP + 1.22, mz + 1.24, mx + 0.05, TOP, mz + 0.02, 53], wide: [mx + 0.05, TOP + 0.95, mz + 1.12, mx, TOP, mz + 0.06, 42] }, leans: { up: q, wide: q } };
+        return { lamp: { up: [x + 0.020, y + 0.115, z + 0.330, x + 0.020, y + 0.016, z, 40], wide: [x + 0.04, y + 0.14, z + 0.38, x + 0.05, y - 0.005, z, 34] }, bench: { up: [mx + 0.10, TOP + 1.22, mz + 1.24, mx + 0.05, TOP, mz + 0.02, 53], wide: [mx + 0.05, TOP + 0.95, mz + 1.12, mx, TOP, mz + 0.06, 42] }, leans: { up: q, wide: q } };
     }
     // ── a finger: it takes the thing along, as far as it goes on the glass
     ends() { const m = this.move, a = m === "lamp" ? _a.copy(this.lampAt) : _a.copy(this.from), b = m === "lamp" ? _b.copy(this.lampAt).setX(this.lampAt.x + 0.039) : _b.copy(this.to); a.y += TOP + 0.04; b.y += TOP + 0.04; const p = this.px(a), q = this.px(b); return [q[0] - p[0], q[1] - p[1]]; }
@@ -69,8 +70,8 @@ export class LampRoom extends Scene {
         if (m === "bench") _d.add(_c.set(0.046 + 0.16 * o, -0.012 + 0.30 * o, 0.006 + 0.30 * o)); else _d.add(_c.set(-0.012 + 0.075 * sugar - 0.10 * o, -0.012 + 0.030 * sugar + 0.24 * o, 0.012 - 0.030 * sugar + 0.30 * o)); this.tip.copy(_d); H.put(this.tip, ...A, dt);
     }
     // ── the pot: under her arm, then on its napkin. She walks in with it
-    pots() { const p = this.T.pot, l = this.u.who.lulu, e = soft(this.D.puts); p.visible = l.obj.visible; if (!p.visible) return; _a.set(TUCK[0], TUCK[1] / 1, TUCK[2]); l.obj.updateMatrixWorld(true); l.obj.localToWorld(_a); this.u.obj.worldToLocal(_a); _b.set(SPOT[0], TOP + 0.004, SPOT[1]); p.position.lerpVectors(_a, _b, e); p.position.y += 0.16 * Math.sin(e * PI); p.rotation.y = l.obj.rotation.y + 0.4; this.T.napkin.visible = this.u.now !== "door61"; }
-    shows(n) { this.u.scene(n); this.u.says(null); this.u.view.visible = n === "win61" || this.shot === "leans"; }
+    pots() { const p = this.T.pot, l = this.u.who.lulu, e = soft(this.D.puts); p.visible = l.obj.visible; if (!p.visible) return; _a.set(TUCK[0], TUCK[1] / 1, TUCK[2]); l.obj.updateMatrixWorld(true); l.obj.localToWorld(_a); this.u.obj.worldToLocal(_a); _b.set(SPOT[0], TOP + 0.004, SPOT[1]); p.position.lerpVectors(_a, _b, e); p.position.y += 0.16 * Math.sin(e * PI); p.rotation.y = l.obj.rotation.y + 0.9; this.T.napkin.visible = this.u.now !== "door61"; }
+    shows(n) { this.u.scene(n); this.u.says(null); this.u.view.visible = n === "win61" || this.shot === "leans" || this.u.wide && (n === "door61" || n === "go61"); }
     sees(n) { this.V.leans(n === "leans"); this.V.caller(null); this.post.visible = this.bench.visible = n === "leans"; this.u.view.visible = n === "leans"; this.cut(n); }
     /** out there: it goes out, strolls back to the bells and comes on again; the bench can't wait */
     async strolls() {
