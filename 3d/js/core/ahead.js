@@ -21,7 +21,15 @@ const queue = [];               // { root, job, q }
 export const worldView = () => SCREEN(ctx.scene, () => ctx.camera, true);
 /** q.draws, for a crowd nobody stands in yet too (count 0: its first member would bring the first draw with it). */
 export function* drawAll(q, L, V, all = false) {
-    for (const o of L) { const it = q.draws([o], V, all); for (;;) { const none = o.isInstancedMesh && !o.count; if (none) o.count = 1; let r; try { r = it.next(); } finally { if (none) o.count = 0; } if (r.done) break; yield r.value; } }
+    for (const o of L) {
+        const it = q.draws([o], V, all);
+        for (;;) {
+            const none = o.isInstancedMesh && !o.count, own = none && Object.getOwnPropertyDescriptor(o, "onBeforeRender"); let r;
+            if (none) { o.count = 1; o.onBeforeRender = () => { }; }          // (town/nearcars.js empties itself there)
+            try { r = it.next(); } finally { if (none) { o.count = 0; if (own) Object.defineProperty(o, "onBeforeRender", own); else delete o.onBeforeRender; } }
+            if (r.done) break; yield r.value;
+        }
+    }
 }
 /** What the sun's pass draws with (core/warm.js › warmShadows has built them), drawn once: things, crowds, baked shadows, Lulu. */
 export function* shadowDraws(q) {
@@ -34,10 +42,10 @@ export function* shadowDraws(q) {
         try { yield* q.draws(L, V); } finally { for (const o of L) if (o.geometry !== many.geometry) o.geometry.dispose(); m.dispose(); crowd.dispose(); many.dispose(); if (bones) bones.dispose(); }
     }
 }
-/** One of each shader under `root`, seen or not. */
+/** One of each shader under `root`, seen or not (of those with a shape to draw). */
 export function oneOfEach(root) {
-    const had = new Set(), P = ctx.renderer.properties;
-    return things([root]).filter(o => { const p = P.get(Array.isArray(o.material) ? o.material[0] : o.material).currentProgram; if (!p) return false; const k = p.id + (o.isInstancedMesh ? "i" : "") + (o.isSkinnedMesh ? "s" : ""); return !had.has(k) && !!had.add(k); });
+    const had = new Set(), P = ctx.renderer.properties, L = things([root]).filter(o => { const g = o.geometry; return g && g.attributes.position && g.attributes.position.count > 2 && g.drawRange.count > 2 && (!g.index || g.index.count > 2); });
+    return L.filter(o => { const p = P.get(Array.isArray(o.material) ? o.material[0] : o.material).currentProgram; if (!p) return false; const k = p.id + (o.isInstancedMesh ? "i" : "") + (o.isSkinnedMesh ? "s" : ""); return !had.has(k) && !!had.add(k); });
 }
 /** A job of one's own in the queue (a generator for core/rehearse.js); `first`: before the places. → its key, for stopAhead. */
 export function rehearse(key, job, first = false) { if (AHEAD.on && !queue.some(e => e.root === key)) { const e = { root: key, job, q: null }; first && queue.length && !queue[0].q ? queue.unshift(e) : queue.push(e); AHEAD.roots++; } return key; }

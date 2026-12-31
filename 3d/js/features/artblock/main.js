@@ -38,7 +38,7 @@ function load() {
 }
 // (▶ PLAY puts her on this street: its four shaders are built while the title stands there, with pictures of one pixel · core/ahead.js)
 for (const make of [m => blockMaterial(m), m => blockMaterial(m, true), m => peopleWanted() && folkMaterial(m, U), () => makeShade(1)]) needs("play", () => {
-    if (!AB.on || !wanted(AB)) return null; const dot = () => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
+    if (!wanted(AB)) return null; const dot = () => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
     const map = dot(); map.colorSpace = THREE.SRGBColorSpace; if (formatOf(ctx.renderer)) map.userData.mask = dot(); const m = make(map); return m && (m.isMesh ? m : new THREE.Mesh(new THREE.PlaneGeometry(), m));
 });
 function near() { const T = ctx.town && ctx.town.built; if (!T || !wanted(AB) || !ctx.town.def || ctx.town.def.id !== BLOCK.town) return null; return T; }
