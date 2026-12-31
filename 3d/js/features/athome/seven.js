@@ -25,7 +25,7 @@ export const open = async (o = {}) => { await need(); return new Seven(o); };
 /** the clock that belongs to where the cord is: one number, as everywhere out there */
 export const hourAt = p => p < 1 ? lerp(16, 19, p) : lerp(19, 20.4, (p - 1) / (MOST - 1));
 /** low and near: so that the rim of the lamp ends above the window and doesn't hang in it, and over the roofs there's sky for the sun to go down in */
-export const LENS = { cord: { up: [0.26, 1.45, 2.55, -0.16, 0.94, -1.0, 60], wide: [0.24, 1.36, 2.95, 0.12, 1.02, -1.0, 40] } };
+export const LENS = { cord: { up: [0.26, 1.45, 2.55, -0.16, 0.71, -1.0, 60], wide: [0.24, 1.36, 2.95, 0.12, 0.88, -1.0, 44] } };
 /** where the cord comes down (over the front edge of the table), the nail in that edge; how far the end goes, how far the lamp */
 const AT = { up: [0.27, 1.51], wide: [0.62, 1.44] }, NAILY = TOP - 0.03, ENDY = 1.34, GOES = 0.56, SINKS = 0.22, LIFTS = { up: 0.12, wide: 0.24 }, WOUND = 0.0165;
 export class Seven extends Scene {
