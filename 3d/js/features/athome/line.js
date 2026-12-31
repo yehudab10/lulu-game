@@ -39,7 +39,7 @@ LENS.joke = { up: [0.02, 1.56, 0.85, -0.10, 0.90, -1.85, 41], wide: [0.22, 1.46,
 /** THE SECONDS. hydrant: so long at the most until the strip's turn · of the strip, as long as it's being played with: Connie · the man in the apron · turns: then he gets his place at last (enough: she's played with it, and has let go of it), last: so long that takes at the most, and then it knocks · quiet: from the moment the broom's gone to the first word */
 /** where the hydrant stands while the man in the apron looks at it (and how much further on is the one it belongs to) */
 const LOOKED = { up: [-2.6, -4.4], wide: [-2.0, -5.0] };
-export const T65 = { come: 1.1, hydrant: 38, connie: 9, laugh: 3.4, apron: 18, turns: 32, enough: 20, lets: 4.5, last: 24, bends: 7, takes: 6, quiet: 2.6 };
+export const T65 = { come: 1.1, hydrant: 38, connie: 9, laugh: 3.4, apron: 18, turns: 32, enough: 20, lets: 4.5, last: 29, bends: 7, takes: 6, quiet: 2.6 };
 /** the lamps of 6.4, except the ones that would stand in front of the bakery */ const LIGHTS = POSTS.filter(x => Math.abs(x) > 3);
 /** the bow, over the bakery and not in front of it, as it was down in the street a moment ago: where its crossing is, and how large it still is from here */
 const HANGS = { up: [0.15, 1.95], wide: [0.15, 1.80], s: 0.7 }, BOW = w => { const S = STANDS[w ? "wide" : "up"], [x, y] = HANGS[w ? "wide" : "up"], k = HANGS.s; return { at: [x - S.at[0] * k, y - S.at[1] * k, S.at[2] * (1 - k)], s: k }; };
