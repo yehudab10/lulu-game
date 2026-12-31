@@ -18,7 +18,7 @@ const NOWHERE = `if (T < 26) { gas(T > 4 && T % 6 < 5 && ctx.car.speed < 0.05 &&
 // (never put her further than 95 m from a car that's pulling out: it's taken away then, drrows.js, and its spot never counts as free. In the game she can't get that far in the five seconds that takes)
 const PARTS = {
   nowhere: ["nobody", "keys", NOWHERE, 122], again: ["hand", "keys", `${NOWHERE} if (T > 62) once("back", () => put(-190, 146.75, Math.PI / 2, 6)); if (T > 26) gas(T > 70);`, 150],
-  missed: ["nobody", "keys", `const l = n.rows.last; if (T < 1) gas(true); if (T > 1.5) once("a", () => put(l.x + 40, 43.25, -Math.PI / 2, 6)); if (l.off && n.spot && n.spot.main && n.spot.o.t > 3.2) once("b", () => { put(-233.5, 118, 0, 6); n.next = n.t; }); if (st.b && n.spot && !n.spot.main && n.spot.o && n.spot.o.t > 3.2) once("c", () => { const s = n.spot; put(s.x + Math.sin(s.h) * 20 + Math.cos(s.h) * -2.9, s.z + Math.cos(s.h) * 20 + Math.sin(s.h) * 2.9, s.h, 6); }); if (T > 1 && !st.c) gas(true); if (st.c) gas(false);`, 200],
+  missed: ["nobody", "keys", `const l = n.rows.last; if (T < 1) gas(true); if (T > 1.5) once("a", () => put(l.x + 40, 43.25, -Math.PI / 2, 6)); if (l.off && n.spot && n.spot.main && n.spot.o.t > 3.2) once("b", () => { put(-233.5, 118, 0, 6); n.next = n.t; }); if (st.b && n.spot && !n.spot.main && n.spot.o && n.spot.o.t > 3.2) once("c", () => { const s = n.spot; put(s.x + Math.sin(s.h) * 20 + Math.cos(s.h) * 2.9, s.z + Math.cos(s.h) * 20 - Math.sin(s.h) * 2.9, s.h, 6); }); if (T > 1 && !st.c) gas(true); if (st.c) gas(false);`, 200],
   gas: ["nobody", "keys", "gas(true);", 122],
   right1: ["hand", "pad", "gas(true);", 122], right2: ["hand", "touch", "gas(true);", 122], right3: ["hand", "keys", "gas(true);", 122],
 };
