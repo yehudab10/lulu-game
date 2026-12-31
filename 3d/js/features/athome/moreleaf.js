@@ -2,7 +2,7 @@
 //     open(o) → the scene; o.end(): it's over (6.9 begins at this last picture)
 // The room is 6.6's (seven.js): the lamp down, its cord wound, seven o'clock and it stays that. Only the table comes apart here: across, right in front of the green awning; its front half comes toward us, and the leaf goes in from the right.
 //     bell    two short ones every four seconds. The kitchen: Peg dries a plate and doesn't turn round. The pot before the awning, a hand that doesn't even try. The leaf that leans there
-//     pull    ✋ the front half toward us          leaf    ✋ in it goes. THE SAME MOVE AS IN 6.2 (seascene.js › MOVES: as far, as fast, the same sound); only the directions are others
+//     pull    ✋ the front half toward us          bow     out in the window the big bow lies down          leaf    ✋ in it goes. THE SAME MOVE AS IN 6.2 (seascene.js › MOVES: as far, as fast, the same sound); only the directions are others
 //     clack   in the middle of a ring, and the ring breaks off. Half a second later the row across the way parts (longstreet.js)
 //     hers    TEN SECONDS that belong to nobody but her, and nothing makes them shorter: blossoms, the houses' tune, a bite of cake, her feet up. Nothing in it is odd
 //     window  the long street, the dot. It's walking
@@ -31,24 +31,26 @@ export const W68 = 0.42;
 export const LENS68 = { table: { up: [0.10, 1.95, 2.60, -0.12, 0.86, -0.55, 60], wide: [0.24, 1.50, 2.95, 0.05, 0.90, -1.0, 46] }, kitchen: { up: [-2.30, 1.56, -0.20, -2.50, 1.10, -3.4, 40], wide: [-2.05, 1.52, -0.35, -2.50, 1.24, -3.4, 30] }, hers: { up: [0.18, 2.18, 3.55, -0.08, 0.92, -0.30, 58], wide: [0.24, 1.55, 3.05, 0.02, 0.86, -1.0, 48] }, leans: { up: [1.45, 1.75, 4.35, 0.82, 0.50, 0.85, 56], wide: [1.60, 1.40, 3.90, 0.90, 0.52, 0.9, 34] } };
 /** the two moves: which way on the screen (x to the right, y down); everything else is 6.2's. waits: seconds nobody does anything before she does it */
 export const MOVES68 = { pull: { ...MOVES.pull, way: [0, 1], waits: 6 }, leaf: { ...MOVES.leaf, way: [-1, 0], waits: 4 } };
-/** seconds. every: from one bell to the next · opens: from the clack till the row begins to part, how long that takes · HERS: from the clack to her first step toward the window · there: how long that takes · look: how long one looks */
-export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.6, look: 23.5, enough: 14 };
+/** seconds. every: from one bell to the next · opens: from the clack till the row begins to part, how long that takes · HERS: from the clack to her first step toward the window · there: how long that takes · look: how long one looks · after: how long one still sees the avenue once the bow lies in it */
+export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.6, look: 23.5, enough: 14, after: 1.4 };
 /** what the dot does, from the moment the lens is at the window: [from second, what]. In between she goes on walking, always as fast */
 export const PACE = 1.60, DOT = { stops: 9.4, arm: 9.9, number: 11.2, nods: 12.3, up: 13.5, goes: 15.2 };
 export class MoreLeaf extends Seven {
     constructor(o) {
-        super(o); const C = this.C, w = this.wide; C.p = C.raw = this.out = 1; C.turns = 2; C.tied = true; this.past.length = 0; this.since = 0; Object.assign(this.SHOTS, LENS68);
+        super(o); const C = this.C, w = this.wide; C.p = C.raw = this.out = 1; C.turns = 2; C.tied = true; this.past.length = 0; this.since = 0; Object.assign(this.SHOTS, LENS68, { bow: { up: [-0.40, 1.62, -0.62, -0.47, 1.60, -2.75, 74], wide: [-0.30, 1.78, -0.50, -0.46, 1.50, -2.75, 60] } });
         this.Lf = tableLeaf(this.u, this.B, { cut: "z", w: W68 }); this.F_ = leafTrees(this.Lf, { low: this.low }); this.St = longStreet(this.V, { wide: w, low: this.low }); this.St.comes(); this.E8 = ears68(); this.said_ = []; this.things8(); this.glues(); this.birds = this.V.obj.getObjectByName("Pigeons"); this.bubbe = this.V.obj.getObjectByName("Bubbe");
         const p = this.V.obj.localToWorld(this.St.opens(1).at("dot", new V3())), mid = this.St.obj, e = this.V.obj.localToWorld(new V3(mid.position.x + (w ? 0.10 : 0.22), 1.42, w ? 0.25 : 0.05)); this.St.opens(0); this.SHOTS.win = { up: [e.x, e.y, e.z, e.x - 0.05, e.y - 0.20, e.z - 10, 46], wide: [e.x + 0.30, e.y, e.z, e.x + 0.18, e.y - 0.15, e.z - 10, 34] }; this.SHOTS.dot = { up: [e.x, e.y, e.z, p.x + 0.26, p.y + 0.42, p.z, 14], wide: [e.x - 0.40, e.y, e.z, p.x + 0.20, p.y + 0.30, p.z, 9.5] };
         const q = this.B.obj.localToWorld(this.B.at("pot", new V3())); this.potAt = q; this.SHOTS.pot = { up: [q.x + 0.21, q.y + 0.36, q.z + 0.90, q.x + 0.030, q.y + 0.020, q.z, 24], wide: [q.x + 0.30, q.y + 0.30, q.z + 0.95, q.x + 0.045, q.y + 0.035, q.z, 17.5] };
-        this.k = { pull: 0, leaf: 0 }; this.goal = this.rests = 0; this.move = null; this.own8 = this.hold = this.let_ = false; this.beat = "bell"; this.belled = 3.2; this.at8 = new V3(0.5, TOP + 0.3, 1.9); this.cut("table"); this.light(0); this.go(() => this.plays());
+        this.k = { pull: 0, leaf: 0 }; this.goal = this.rests = 0; this.move = null; this.own8 = this.hold = this.let_ = false; this.beat = "bell"; this.belled = 3.2; this.at8 = new V3(0.5, TOP + 0.3, 1.9); this.cut("table"); this.light(0); if (o.after) this.after(); else this.go(() => this.plays());
     }
     *makes(o) { const g = roofing(this.V, o); this.r0 = g.next().value; }
-    /** THE BOW COMES UNDONE, AND NOBODY MEANT IT TO: the seam runs right under it. As the front half comes toward her the loops slip out, and it lies down in its avenue again; half a second later the big one outside does the same (it reads the table's own line). Once the big one lies there it is simply the street under the water, and is not drawn any more */
+    /** THE BOW COMES UNDONE, AND NOBODY MEANT IT TO: the seam runs right under it. As the front half comes toward her the loops slip out, and it lies down in its avenue again. The big one outside does exactly the same (it reads what the table's line has written down), but it waits until one is looking: the lens is on the window then and not on her hand. Its cars set themselves back on the road and drive on. FROM THEN ON IT'S GONE, in 6.9, in 6.10 and in chapter 7: where it lay there's the avenue it always was */
     unties(dt) {
-        const X = this.X, T = X.tie; if (!T) return; const p = this.k.pull; X.small.obj.position.z = this.Lf.gap; if (p > 0.10 && this.slips == null) { this.slips = 0; T.C = T.M = T.T = 0; T.tied = false; this.said_.push("undone"); } if (this.slips == null) return; this.slips += dt; const a = this.slips; T.C = T.M = T.T = T.U = 0; T.idle = 0; T.t = Math.min(T.t, 0.6 * (1 - ease(a / 0.5))); T.m = Math.min(T.m, 1 - ease((a - 0.15) / 0.75)); T.c = Math.min(T.c, 1 - ease((a - 0.55) / 0.75)); T.u = 1 - ease((a - 1.0) / 1.0);
-        const big = a < 3.3; X.bow.obj.visible = X.bow.shade.visible = big;
+        const X = this.X, T = X.tie; if (!T) return; const p = this.k.pull; X.small.obj.position.z = this.Lf.gap; if (p > 0.10 && this.slips == null) { this.slips = 0; T.C = T.M = T.T = 0; T.tied = false; X.bow.pace(0).rights(true); this.said_.push("undone"); } if (this.slips == null) return; this.slips += dt; const a = this.slips; T.C = T.M = T.T = T.U = 0; T.idle = 0; T.t = Math.min(T.t, 0.6 * (1 - ease(a / 0.5))); T.m = Math.min(T.m, 1 - ease((a - 0.15) / 0.75)); T.c = Math.min(T.c, 1 - ease((a - 0.55) / 0.75)); { const x = cl((a - 1.0) / 3.5); T.u = 1 - (x < 0.25 ? 1.6 * x : 0.4 + 0.8 * (x - 0.25)); }          /* (its ends first; in the second stretch the middle comes down, and that takes its time) */
+        if (this.shot === "bow" && this.st > 0.35) X.bow.pace(1);
     }
+    /** how much of the big one is still in the air, 0 … 1 */
+    aloft() { let k = 0; if (this.X.bow && !this.nobow) for (const f of this.X.bow.F) k = Math.max(k, f.k); return k; }
     /** what never moves here is drawn in one go: the board behind the seam, its half before it, the room, the leaf */
     glues() {
         const F = this.Lf, B = this.B.obj, S = this.room.scene, V = this.V.obj, was = F.leaf.visible, at = (o, ...n) => n.map(k => o.getObjectByName(k)).filter(Boolean); F.leaf.visible = true;
@@ -84,6 +86,10 @@ export class MoreLeaf extends Seven {
     async plays() {
         await this.wait(1.7); this.beat = "kitchen"; this.cut("kitchen"); await this.wait(2.7); this.beat = "pot"; this.cut("pot"); await this.wait(2.6); this.beat = "leans"; this.cut("leans"); await this.wait(1.4); this.cut("table"); this.next8("pull");
     }
+    /** open({ after: true }): THE ROOM AS 6.8 LEAVES IT, without playing it (6.9, 6.10): the leaf's in, its trees are out, the bell hangs still, there's no bow any more, and out there goes the long street with her in it. From there on the lens belongs to whoever opened it */
+    after() {
+        const T = this.Lf, X = this.X; this.k.pull = this.k.leaf = this.comes = 1; T.open(1); T.lies(1); T.shuts(1); this.slips = 99; if (X.tie) { Object.assign(X.tie, { C: 0, M: 0, T: 0, U: 0, c: 0, m: 0, t: 0, u: 0, tied: false }); X.bow.obj.visible = X.bow.shade.visible = false; } this.nobow = true; this.K.stop(); this.St.opens(1).near(true); this.F_.wakes(0); for (let i = 0; i < 150; i++) this.F_.update(0.1); this.piece.visible = false; this.rest_.visible = true; this.t0 = this.t - 60; this.t1 = this.t - 40; this.beat = "after"; this.done = true;
+    }
     rings() { this.belled = 0; this.E8.bell(); this.K.ring(); this.said_.push("bell"); }
     /** the clack: always in the middle of a ring */
     clacks() {
@@ -107,7 +113,7 @@ export class MoreLeaf extends Seven {
         if (m) {
             /* (a finger that rubs back and forth and gets nowhere: after a while she does it) */ if ((this.tried += dt) > T68.enough) this.own8 = true; const M = MOVES68[m], along = x * M.way[0] + y * M.way[1]; if (along > 0.4 && this.let_ && !given()) { this.rests = 0; this.goal = cl(this.goal + along * dt / M.secs); } if (this.rests > (m === "leaf" && this.alone ? 0.5 : M.waits)) { if (!this.own8) this.alone = true; this.own8 = true; }
             if (this.own8 || (this.goal > 0.55 && !this.hold)) this.goal = cl(this.goal + dt / M.secs); const heavy = { pull: 7, leaf: 16 }[m]; this.k[m] += (this.goal - this.k[m]) * tau(dt, heavy); if (this.goal >= 1 && this.k[m] > 0.985) this.k[m] = 1; if (m === "pull" && this.k.pull > 0.02 && !this.heard) { this.heard = true; this.E8.pulls(); }
-            if (m === "pull") { T.open(this.k.pull); if (this.k.pull >= 1) { this.said_.push("open"); this.next8(null); this.jolt = 1; rumble(0.6, 0.5, 120); this.go(async () => { await this.wait(0.35); T.lies(0); this.comes = 0; await this.when(() => (this.comes = cl(this.comes + this.dt_ / 0.45)) >= 1); this.next8("leaf"); }); } }
+            if (m === "pull") { T.open(this.k.pull); if (this.k.pull >= 1) { this.said_.push("open"); this.next8(null); this.jolt = 1; rumble(0.6, 0.5, 120); this.go(async () => { await this.wait(0.35); T.lies(0); this.comes = 0; await this.when(() => (this.comes = cl(this.comes + this.dt_ / 0.45)) >= 1); if (this.X.tie) { this.beat = "bow"; this.cut("bow"); await this.when(() => this.aloft() < 0.01); this.said_.push("lies"); await this.wait(T68.after); this.nobow = true; this.X.bow.obj.visible = this.X.bow.shade.visible = false; this.cut("table"); } this.next8("leaf"); }); } }
             else { T.lies(this.k.leaf); const quiet = this.belled > 1.35; if (this.k.leaf > 0.45 && quiet) this.rings(); if (this.k.leaf >= 1 && this.belled > 0.12) this.clacks(); }
         }
         this.dt_ = dt; this.leans8(); this.hop = (this.hop ?? 9) + dt; this.B.obj.position.y = this.hop < 0.24 ? 0.003 * Math.sin(this.hop / 0.24 * PI) : 0; if (this.jolt > 0.01) { this.jolt *= Math.exp(-dt * 7); this.shake = 0.004 * this.jolt; }
