@@ -19,7 +19,7 @@ export async function open(n = which, o = {}) {
     C.stop(); if (!C.now()) while (ctx.state !== "title") await new Promise(r => setTimeout(r, 60));      // (the page is still on its way)
     if (n === "way") { const M = await import("./way.js"); await M.need(); return M.enter(o); }          /* (3.4: a place in the town, not a room: fivemin/stage.js) */
     if (n === "backseat") return C.show(await (await import("./backtry.js")).open({ wakes: Q.get("wakes"), ...o }), true);          /* (4.5, its first six seconds) */
-    if (n === "seven") return C.show(await (await import("./seven.js")).open(o), true);          /* (6.6, the lamp on its cord alone, in gray) */
+    if (n === "seven") return C.show(await (await import("./seven.js")).open({ roofs: Q.get("roofs") === "1", ...o }), true);          /* (6.6, the lamp on its cord alone, in gray) */
     if (n === "bow") return C.show(await (await import("./bow.js")).open({ quick: Q.get("quick") === "1", ...o }), true);          /* (6.3, the hand alone, in gray) */
     if (n === "fullroom") return C.show(await (await import("./full.js")).open({ pic: Q.get("pic") || "", lamp: Q.get("lamp") || "", ...o }), true);          /* (chapter 5, in gray) */
     if (n === "home") { await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]); const all = Q.get("all") ? (await import("./settle.js")).ALL : ["myroom"], s = await C.hers({ got: all, day: +Q.get("day") || 0, ...(Q.get("night") === "1" ? { then: () => row("sign") } : {}), ...o }); return C.show(s); }
