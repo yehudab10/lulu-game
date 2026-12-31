@@ -60,7 +60,7 @@ export class Mail extends Stays {
     }
     /** the pot in her arm, the ladle in it; she's on her feet */
     potted() {
-        const h = this.L.obj; this.ladle.visible = this.pot.visible = true; h.updateMatrixWorld(true); this.pot.position.set(0, 0.60 + LAG, 0.30).applyMatrix4(h.matrixWorld); this.pot.quaternion.copy(h.quaternion); this.soup_ = (this.soup_ || new V3()).copy(this.pot.position); this.soup_.y += 0.19; const B = this.L.B.handR; if (!B) return; B.getWorldPosition(_a); const e = soft((h.worldToLocal(_b.copy(_a)).y - 0.93 - LAG) / 0.13); _b.set(-0.02, 0.70 + LAG, 0.30).lerp(_c.set(0, 1.10 + LAG, 0.27), e).applyMatrix4(h.matrixWorld); const d = _b.subVectors(_a, _b).normalize(); this.ladle.quaternion.setFromUnitVectors(UP, d); this.ladle.position.copy(_a).addScaledVector(d, -0.20);
+        const h = this.L.obj; if (!this.set_) return void super.potted(); this.lid.visible = false; this.ladle.visible = this.pot.visible = true; h.updateMatrixWorld(true); this.pot.position.set(0, 0.60 + LAG, 0.30).applyMatrix4(h.matrixWorld); this.pot.quaternion.copy(h.quaternion); this.soup_ = (this.soup_ || new V3()).copy(this.pot.position); this.soup_.y += 0.19; const B = this.L.B.handR; if (!B) return; B.getWorldPosition(_a); const e = soft((h.worldToLocal(_b.copy(_a)).y - 0.93 - LAG) / 0.13); _b.set(-0.02, 0.70 + LAG, 0.30).lerp(_c.set(0, 1.10 + LAG, 0.27), e).applyMatrix4(h.matrixWorld); const d = _b.subVectors(_a, _b).normalize(); this.ladle.quaternion.setFromUnitVectors(UP, d); this.ladle.position.copy(_a).addScaledVector(d, -0.20);
     }
     away() { this.unhand && this.unhand(); this.ear && this.ear.stop(); X.free("homemail"); }
 }

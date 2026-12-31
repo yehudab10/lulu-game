@@ -90,14 +90,14 @@ export class Cards extends Scene {
             this.pegs.visible = true; w.lulu.obj.visible = false; this.cut("dots"); await this.wait(0.5); this.step_ = "dots"; this.brush.visible = true; this.quiet = 0; await this.when(() => this.peg.dots.length > 1, 1e6); this.step_ = ""; this.fact("herpeg", this.peg.dots.map(d => [...d])); await this.wait(0.9); this.brush.visible = false; tone(660, 0.1, "sine", 0.05, 880); await this.wait(0.7); w.peg.takes(true); this.leaves_ = 0.001; this.cut("sill"); await this.wait(2.2); this.leaves_ = 0; w.peg.takes(false); this.pegs.position.copy(u.sill);
             // Winston gives her his chair, and waits till she's sitting
             this.cut("winston"); w.winston.look = "lulu"; w.winston.up(); w.lulu.obj.position.set(-0.10, 0, 1.15); u.eyes(w.winston); await this.wait(0.5); noise(0.5, 0.10, 420); await this.Z.over(0.8, k => u.chair(soft(k))); await this.wait(0.3); await this.say("yourturn3");
-        } else w.winston.up(); u.chair(1);
+        } else { w.winston.up(); for (const d of (this.o.knows && this.o.knows("herpeg")) || []) this.peg.dot(...d); this.pegs.visible = true; this.pegs.position.copy(u.sill); } u.chair(1); if (this.o.at) this.o.at("table");
         w.lulu.obj.visible = false; this.cut("table"); await this.wait(0.4); await this.say("ifthebus");
         // the bus stop
         await this.turn("flag", () => this.slid); this.fact("busat", +this.C.flag.toFixed(3)); forks(22); w.connie.at("chord"); this.wait(1.7).then(() => { if (!this.gone) w.connie.at(); }); for (const f of [262, 330, 392, 523]) tone(f, 0.9, "triangle", 0.09, 0, 0.6); this.cheer(0.9); if (isWide()) { await this.wait(0.35); this.shows_(true); await this.wait(1.6); this.shows_(false); } else await this.wait(1.7); await this.quarter();
         // the clock shop
         await this.turn("awn", () => this.C.awn >= 1, 0.7); this.fact("shopat", +this.C.awn.toFixed(2)); this.cheer(0.5); await this.serves(); await this.wait(0.7);
         // the buttons
-        await this.turn("row", () => this.C.closed() >= ROW - 1, 0.9); this.fact("rowat", this.C.row.map(v => +v.toFixed(3))); this.cheer(1); await this.wait(1.0); this.plays_ = false; this.step_ = "";
+        await this.turn("row", () => this.C.closed() >= ROW - 1, 0.9); this.fact("rowat", this.C.row.map(v => +v.toFixed(3))); this.cheer(1); await this.wait(1.0); /* (however she has left all three of them, in the end) */ this.fact("busat", +this.C.flag.toFixed(3)); this.fact("shopat", +this.C.awn.toFixed(2)); this.fact("rowat", this.C.row.map(v => +v.toFixed(3))); this.plays_ = false; this.step_ = "";
         await this.say("didiwin"); await this.say("onlytuesday"); w.lulu.obj.visible = true; this.hand_.g.visible = false; this.cut("gus"); w.gus.writes(true); await this.say("justthecorner"); await this.wait(0.5); this.cut("room"); await this.wait(1.6); this.end();
     }
     /** one piece: till it's where the player leaves it, and nobody touches it for a moment. Nobody comes: Connie takes her hand */

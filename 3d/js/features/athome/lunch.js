@@ -11,6 +11,7 @@ import { Indoors } from "./indoors.js";
 import { Hall, needHall } from "./hallset.js";
 import { Fein, needFein, phones, plug } from "./fein.js";
 import * as SND from "./callsounds.js";
+import * as card from "../fivemin/card.js";
 import { tone, noise } from "./sound.js";
 export const need = () => Promise.all([needHall(), needFein(), PP.ready("lulu")]);
 export const open = async (o = {}) => { await need(); return new Lunch(o); };
@@ -46,10 +47,11 @@ export class Lunch extends Scene {
     }
     end() { this.done = true; if (this.o.then) this.o.then(this); }
     every(dt) {
+        if (this.o.card) { if (!this.carded && this.t > 0.15) { this.carded = true; card.chapter("3 · UP"); } card.tick(dt); }
         this.H.update(dt); this.F_.update(dt); if (this.t > (this.ring_ || 0)) { this.ring_ = this.t + (this.loud ? 0.35 : 0.9) + Math.random() * 0.5; SND.buzz(Math.floor(Math.random() * 36)); }
         // the cord, from the board into her hand
         const on = this.F_.plug.visible; this.cord.visible = on; if (on) { const a = this.F_.tip(new V3()), S = this.H.S, b = S.g.localToWorld(new V3(-S.w / 2 + 0.06, -S.h - 0.03, 0.10)), m = a.clone().add(b).multiplyScalar(0.5); m.y = Math.min(a.y, b.y) - 0.10; if (!this.was || this.was.distanceTo(a) > 0.002) { this.was = a.clone(); this.cord.geometry.dispose(); this.cord.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 20, 0.0055, 6); } }
     }
-    away() { this.unhand(); this.cord.geometry.dispose(); this.H.free(); this.F_.free(); this.room.dispose(); }
+    away() { this.unhand(); if (this.o.card) card.clear(); this.cord.geometry.dispose(); this.H.free(); this.F_.free(); this.room.dispose(); }
 }
 for (const k of ["px", "ray"]) Lunch.prototype[k] = Indoors.prototype[k];

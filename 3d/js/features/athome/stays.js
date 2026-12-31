@@ -21,7 +21,7 @@ const SEATS = ["couch", "tub", "boat", "spin", "bed"];
 export class Stays extends Settle {
     constructor(o) {
         super({ ...o, save: null, day: 1e9, pot: "stove", wakes: false, then: null }); this.next_ = o.then || null; this.wave = null; this.Z = waits(); this.said = []; this.asks = null; this.hour = o.hour ?? 1; this.life.wait = 1e9; const st = this.still; st.keep = true; st.mute = true; st.on.floor = () => { }; st.on.room = null; st.on.land = () => { }; st.on.pick = () => { }; Object.defineProperty(st, "marks", { get: () => [this.mid || 0] });
-        this.ready = this.ready.then(() => { this.things.forEach(T => { T.pull = { low: true, start() { }, move() { }, end() { }, tap: () => this.taps(T) }; }); this.life.me.pull = { low: true, start() { }, move() { }, end() { }, tap: () => this.taps(this.life.me) }; this.life.wait = 1e9; this.life.path = []; this.life.phase = "idle"; this.dusk = this.hour; this.lid.visible = false; this.sets(); st.stop(this.mid); this.update(0.001, null); this.idle = 0; this.t = 0; const f = this.script(); f().catch(e => { if (!this.gone) console.error("[story] " + this.constructor.name, e); }); });
+        this.ready = this.ready.then(() => { this.things.forEach(T => { T.pull = { low: true, start() { }, move() { }, end() { }, tap: () => this.taps(T) }; }); this.life.me.pull = { low: true, start() { }, move() { }, end() { }, tap: () => this.taps(this.life.me) }; this.life.wait = 1e9; this.life.path = []; this.life.phase = "idle"; this.dusk = this.hour; this.sets(); this.set_ = true; st.stop(this.mid); this.update(0.001, null); this.idle = 0; this.t = 0; const f = this.script(); f().catch(e => { if (!this.gone) console.error("[story] " + this.constructor.name, e); }); });
     }
     /** what stands where, before one sees it */
     sets() { }
@@ -39,7 +39,7 @@ export class Stays extends Settle {
     follows() { const k = innerWidth >= innerHeight; if (k !== this.was_) { this.was_ = k; this.middle(this.at0 ?? this.life.p.x); } }
     // (settle.js' day: nobody pushes anything, nobody sits down by herself, nothing gets dark)
     hello() { } alone() { } hanging() { } night_() { } keep() { } unpack() { } touch() { this.idle = 0; } knock() { }
-    potday() { }
+    potted() { super.potted(); if (this.pots_) this.lid.visible = false; }
     /** a thing on the floor, on the nearest free spot to one of these places */
     place(obj, wants, r, more = 0) {
         const st = this.still, B = this.flat.bounds, H = this.life.p, L = this.floor.list.filter(b => !b.off), box = this.stood || (this.stood = []), free = (x, z) => x > B.x0 - 0.25 + r && x < B.x1 + 0.25 - r && z > B.z0 - 0.28 + r && z < 1.75 && !L.some(b => { const u = Math.abs((x - b.x) * b.c - (z - b.z) * b.s), v = Math.abs((x - b.x) * b.s + (z - b.z) * b.c); return u < b.hx + r && v < b.hz + r; }) && !box.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + r + 0.02) && !(z > H.z - 0.1 && Math.abs(x - H.x) < 0.36 + r * 0.6 && z < H.z + 1.6) && !(Math.abs(x - (this.flat.door.position.x * -1)) < 0.55 + r && z < -1.5);
@@ -55,7 +55,7 @@ export class Stays extends Settle {
     looks(A) { this.seen = A; if (A) A.show(); else this.set.show(); }
     update(dt, P) {
         dt = Math.min(dt, 0.05); const use = !!(P && (P.interact || P.confirm)), d = this.dusk; if (use && this.asks) this.asks.hit = true; if (this.sat_) { const S = this.life; S.t = 1e9; S.wait = 1e9; } else if (!this.life.path.length && this.life.phase !== "walk") this.life.wait = 1e9; const c = this.life.chair; if (c >= 0 && this.life.on_) { const q = this.life.on_.piece.chairs[c]; q.v += (-Math.atan2(Math.sin(q.x), Math.cos(q.x)) * 26 - q.v * 6) * dt; }
-        this.again = 9; this.pump = 0; const p = P && { ...P, confirm: false, interact: false }; super.update(dt, p); if (this.dusk !== d && d < 1) this.dusk = this.hour; this.Z.tick(dt); if (this.every) this.every(dt, use); if (this.seen) this.seen.update(dt); if (this.gone) return;
+        this.again = 9; this.pump = 0; const p = P && { ...P, confirm: false, interact: false }; super.update(dt, p); if (this.dusk !== d && d < 1) this.dusk = this.hour; this.Z.tick(dt); if (this.every && this.set_) this.every(dt, use); if (this.seen) this.seen.update(dt); if (this.gone) return;
         const w = this.asks && this.asks.where; if (w && !ctx.paused && !this.seen) { const v = typeof w === "function" ? w() : w; promptAt(glyph("interact"), v, this.set.camera, 0); } else HUD.prompt("");
     }
     /** It's over: the last picture stays until the next one is there */
