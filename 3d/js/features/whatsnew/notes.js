@@ -26,6 +26,8 @@ export const NOTES = [
       text: "Hop in the car, walk into a shop, change the station: the old song steps aside before the new one starts." },
     { id: "coney-sea", date: "2026-12-31", kind: "small", emoji: "🌊", title: "The sea at Coney Island", where: "midwood:coneyQ",
       text: "The waves roll in, leave their foam on the sand and run out again. See it when the sun goes down. Bring a sweater." },
+    { id: "heard-that", date: "2026-12-31", kind: "small", emoji: "🔔", title: "Did you hear that?",
+      text: "People used to skip the good part of some lines. Now a clank clanks, a jingle jingles, and a man who tips his hat tips it." },
     { id: "story-slow-drive", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story takes a drive",
       text: "Season two has a fourth chapter. You drive, and there's no hurry at all. Go on takes you straight there." },
     { id: "story-thursday", date: "2026-12-31", kind: "small", emoji: "🌙", title: "One more story chapter",
