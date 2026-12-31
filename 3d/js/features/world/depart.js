@@ -91,6 +91,8 @@ hook("runStart", (G, opts) => {
     G.introStart = () => startAtHome(opts);
 }, -100);
 
+hook("startRoad", (G, opts) => !(wantsDeparture(G, opts) && home.site === "town" && !(ctx.region && ctx.region.abroad)));
+
 /** ctx.home.startAt, when a day may start there: { town, door: {x, z}, face, label, car?: {x, z, h}, exitS } | null. */
 function altStart(opts = {}) {
     const H = ctx.home, a = H && H.startAt;

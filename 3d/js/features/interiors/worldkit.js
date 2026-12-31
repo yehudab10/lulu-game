@@ -22,8 +22,11 @@ NEEDS.play.push(() => { const p = () => ({ geometry: new THREE.BoxGeometry(), ma
 export function worldAhead(name) {
     if (!WORLD.on || WORLD.asked.includes(name) || !(WORLDLIST[name] || NEEDS[name])) return; WORLD.asked.push(name);
     // (a function: a feature's own, its mesh and its material stay as they are · { t: … }: a twin, gone again)
-    const L = [...(NEEDS[name] || []), ...(WORLDLIST[name] || [])]; WORLD.of += L.length;
-    rehearse("shaders:" + name, function* (q) {
+    const L = [...NEEDS[name] || [], ...(WORLDLIST[name] || [])]; go(name, name, L);
+}
+function go(key, name, L) {
+    WORLD.of += L.length;
+    rehearse("shaders:" + key, function* (q) {
         const V = worldView(), all = [];
         for (const s of L) { const t = performance.now(), mine = typeof s === "function"; try { const o = mine ? s() : twin(s); if (o) { all.push([o, mine]); ask(o); } } catch (e) { console.warn("[worldkit]", e); } WORLD.made++; WORLD.ms = Math.max(WORLD.ms, performance.now() - t); yield 1; }
         for (const [o, mine] of all) {
@@ -31,11 +34,16 @@ export function worldAhead(name) {
             yield* drawAll(q, [o], V); WORLD.drawn++;
             if (!mine) { o.geometry.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.skeleton) o.skeleton.dispose(); }
         }
-        // (…and what stands in the world already without having been in a picture: her garage, the meters, a crowd nobody is in yet · the shadows)
-        if (name === "play") { yield* drawAll(q, oneOfEach(ctx.scene), V); yield* shadowDraws(q); }
-        WORLD.over.push(name);
+        if (key === "play") yield* shadowDraws(q);
+        if (key === name) WORLD.over.push(name);
     }, true);
 }
+let late = 0; on("ahead:needs", e => { if (WORLD.asked.includes(e.moment)) go(e.moment + ++late, e.moment, [e.make]); });
+// (…and when all that is over, and her street too: what stands in the world by then without having been in a picture — her garage, the meters, a crowd nobody is in yet)
+const HAD = new Set(); on("ahead:idle", e => {
+    if (!WORLD.on || ctx.state !== "title" || e.last === "standing") return;
+    rehearse("standing", function* (q) { for (let i = 0; i < 20; i++) yield "frame"; yield* drawAll(q, oneOfEach(ctx.scene, HAD), worldView()); WORLD.scene = (WORLD.scene || 0) + 1; });
+});
 function ask(o) {
     const r = ctx.renderer, was = r.getRenderTarget(); r.setRenderTarget(ctx.drawTarget ? ctx.drawTarget() : null);
     try { r.compile({ traverse(cb) { cb(o); }, traverseVisible() { } }, ctx.camera, ctx.scene); holdShaders(r); }          // (held before its material goes)

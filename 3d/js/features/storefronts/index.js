@@ -82,7 +82,7 @@ function refresh(later = false) {
     const look = () => { buildLook(); buildBoards(); hiddenPins(); };
     if (later) soon("storefronts", look); else look();
 }
-on("town:enter", e => refresh(!!(e && e.drove)));
+on("town:enter", e => refresh(!!(e && e.later)));
 on("town:built", e => { if (ctx.town && ctx.town.active && e && e.town === ctx.town.id) refresh(); });
 on("town:leave", () => { clearLook(); F.town = null; F.list = []; F.near = null; });
 on("title", () => { clearLook(); F.town = null; F.list = []; });

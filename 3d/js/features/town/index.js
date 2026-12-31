@@ -517,8 +517,8 @@ function enterTown(e = null, opts = {}) {
     if (party) ctx.openworld.seeded(def.id, () => startLife(T, def));
     // (🌍 online, no group: the same townsfolk, geese and e-bikes for everyone — the world seed; they then live on the
     //  world clock, shared.js)
-    else if (sharedTown()) sharedSeeded(def.id + ":life", () => startLife(T, def));
-    else startLife(T, def);
+    else if (sharedTown()) sharedSeeded(def.id + ":life", () => startLife(T, def, !!opts.home));
+    else startLife(T, def, !!opts.home);
     S.lifeShared = !party && sharedTown();
     addActor(whileIn());
     // the trip bar becomes the street chip
@@ -558,7 +558,7 @@ function enterTown(e = null, opts = {}) {
         later(5, () => gossip("enter"));
         if (!S.bubbe.has(def.id) && def.lines.BUBBE) { S.bubbe.add(def.id); later(11, () => phoneText(def.lines.BUBBE, 0)); later(26, () => phoneText(def.lines.BUBBE, 1, true)); }
     }
-    emit("town:enter", { town: def.id, exitS: S.exitS, attached: !!en, drove: !!(en && opts.drove), quiet: !!opts.quiet, home: !!opts.home });
+    emit("town:enter", { town: def.id, exitS: S.exitS, attached: !!en, drove: !!(en && opts.drove), later: !!((en && opts.drove) || opts.home), quiet: !!opts.quiet, home: !!opts.home });          // (later: what isn't right in front of her may go up in one of the next frames: core/soon.js)
     if (!opts.quiet) emit("stat", { id: "townVisits", n: 1 });
     return true;
 }

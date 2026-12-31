@@ -5,13 +5,13 @@
 // and draws each thing once where nobody sees it (core/rehearse.js does the work, this is its queue for the open world).
 // The place comes up whole, as before; what isn't sent by then goes at its first draw, as before. ?ahead=0 = off. Test: scripts/tests3d/sendahead.js.
 import * as THREE from "three";
-import { ctx, hook } from "./ctx.js";
+import { ctx, hook, emit } from "./ctx.js";
 import { Rehearsal, SCREEN, things } from "./rehearse.js";
 
 /** What a moment needs that no list can describe: a feature's own material. `make()` → a mesh with it (features/interiors/worldkit.js asks for its
  *  shader while the title stands there). Into the scene with it, or not: as the feature likes; the material is the one it will use. */
-export const NEEDS = { play: [] };
-export function needs(moment, make) { NEEDS[moment].push(make); }
+export const NEEDS = { play: [], coney: [] };
+export function needs(moment, make) { NEEDS[moment].push(make); emit("ahead:needs", { moment, make }); }          // (a feature may load after the title came up)
 
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("ahead") : null;
 export const AHEAD = { on: Q !== "0", roots: 0, done: 0, worst: 0, draws: 0, textures: 0 };
@@ -42,9 +42,9 @@ export function* shadowDraws(q) {
         try { yield* q.draws(L, V); } finally { for (const o of L) if (o.geometry !== many.geometry) o.geometry.dispose(); m.dispose(); crowd.dispose(); many.dispose(); if (bones) bones.dispose(); }
     }
 }
-/** One of each shader under `root`, seen or not (of those with a shape to draw). */
-export function oneOfEach(root) {
-    const had = new Set(), P = ctx.renderer.properties, L = things([root]).filter(o => { const g = o.geometry; return g && g.attributes.position && g.attributes.position.count > 2 && g.drawRange.count > 2 && (!g.index || g.index.count > 2); });
+/** One of each shader under `root`, seen or not (of those with a shape to draw); `had`: which have had their turn already. */
+export function oneOfEach(root, had = new Set()) {
+    const P = ctx.renderer.properties, L = things([root]).filter(o => { const g = o.geometry; return g && g.attributes.position && g.attributes.position.count > 2 && g.drawRange.count > 2 && (!g.index || g.index.count > 2); });
     return L.filter(o => { const p = P.get(Array.isArray(o.material) ? o.material[0] : o.material).currentProgram; if (!p) return false; const k = p.id + (o.isInstancedMesh ? "i" : "") + (o.isSkinnedMesh ? "s" : ""); return !had.has(k) && !!had.add(k); });
 }
 /** A job of one's own in the queue (a generator for core/rehearse.js); `first`: before the places. → its key, for stopAhead. */
@@ -61,7 +61,7 @@ function tick() {
     if (!queue.length || !ctx.renderer || !ctx.rawRender || !ctx.scene || ctx.skipping) return;
     const e = queue[0]; if (!e.q) e.q = new Rehearsal(e.job);
     e.q.tick(); const c = e.q.count; AHEAD.worst = Math.max(AHEAD.worst, c.worst);
-    if (e.q.done) { queue.shift(); AHEAD.done++; AHEAD.draws += c.draws; AHEAD.textures += c.textures; }
+    if (e.q.done) { queue.shift(); AHEAD.done++; AHEAD.draws += c.draws; AHEAD.textures += c.textures; if (!queue.length) emit("ahead:idle", { last: e.root }); }
 }
 hook("prerender", tick);
 hook("prerenderView", tick);
