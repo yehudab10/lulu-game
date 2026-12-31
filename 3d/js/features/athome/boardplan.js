@@ -23,7 +23,7 @@ export const STEP = 0.034;
 /** held upright, the house stands 0.04 farther left, and so does everything in the row beside it: the clock shop has to be in its shade */
 export const beside = wide => wide ? 0 : HOUSE.up[0] - HOUSE.wide[0];
 /** IMA'S POT, the gray steel one from chapter 1, which stands on the player's own stove, too (apartments/pieces.js › imaPot: the same colors, the same size), and the yellow dish towel over it: on the board, in her arms (outfolk.js) and on the step (doorstep.js). Nobody says so; the player has to see it. small: how much brighter it is on the board, so that it stands out against the house */
-export const POT = { pot: "#7B8A93", grip: "#3A3F44", small: 1.9, cloth: "#e6cf8c", knot: "#d9bf78" };
+export const POT = { pot: "#7B8A93", grip: "#3A3F44", small: 1.5, cloth: "#e6cf8c", knot: "#d9bf78" };
 /** what can be moved, or answers. h: how high it is; lamp, pot: x from the middle of the house; by: how far the lamp strolls in 5.11 (3 m at 1:76, away from the door) */
 export const MOVES = { shop: { x: 0.088, z: -0.100, w: 0.10, d: 0.08, h: 0.10 }, lamp: { x: -0.036, z: -0.036, h: 0.10, by: -0.039 }, pot: { x: 0.010, z: -0.040, h: 0.012 } };
 /** the row on the right that moves up when the shop's gone; the last one's the bakery, on the corner of Avenue J: [x, z, w, d, h, kind] · how far they move */
