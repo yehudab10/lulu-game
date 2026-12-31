@@ -46,6 +46,7 @@ import * as SFX from "./sfx.js";
 import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers, dropOwnDrivers } from "./cars.js";
 import { LIFE, PEOPLE_MODELS, startLife, stopLife, tickLife, luluSay, gossip, honked, crime, patrolSees, talkSpot, grazeAt, bikeAt, buildTour, TALK_HOOKS, talkTo } from "./life.js";
 import { dissolve } from "../../core/transition.js";
+import { sendAhead } from "../../core/ahead.js";
 import { blocksSight, copRoute, copSpawn, hideSpot, searchPoint, prowlPoint } from "./cops.js";
 import { PK, setupParked, tickParked, clearParked } from "./parked.js";
 import { X, FIT, exitClear, exitFitS, planExit, clearExits, exitAt, rampPhase, SPAN, HALF as RAMP_HALF, onRampSpot, rampRoute, laneAt, crossRoads, X_FAR, ACC1 } from "./exit.js";
@@ -314,6 +315,8 @@ function advanceBuilds(ms = BUILD_MS, target = null) {
         }
     });
 }
+/** Its shapes and pictures go to the graphics card a little a frame, before she's there (core/ahead.js; the signs' sheet once it is packed). */
+const toCard = T => sendAhead(T.root, () => !!T.sheet && T.sheet.state === "packing");
 function finishBuild(en, T) {
     en.T = T; en.ready = true; en.gen = null;
     try { setupNearCars(T); } catch (e) { console.error("[town] near cars", e); }          // (here, on the way up to it: it took 30 ms in the frame she drove in)
@@ -324,6 +327,7 @@ function finishBuild(en, T) {
     T.coins.forEach((c, i) => { _m.compose(_p.set(c.x, 1.05, c.z), _q.identity(), _s.setScalar(c.value > 1 ? 1.25 : 1)); T.coinMesh.setMatrixAt(i, _m); });
     T.coinMesh.instanceMatrix.needsUpdate = true;
     cullClusters(T, true);
+    toCard(T);
     emit("town:built", { town: en.def.id, exitS: en.exitS, ms: +en.ms.toFixed(1), steps: en.steps, worst: +en.worst.toFixed(2) });
 }
 function dropBuilt(en) {
@@ -1254,6 +1258,7 @@ ctx.town = {
                     F.T = r.value; F.ready = true; F.gen = null;
                     // (its shaders compile now, against the game scene, frames before she sees it — core/warm.js)
                     if (ctx.scene) { F.T.root.userData.warmIn = ctx.scene; if (F.T.coinMesh) F.T.coinMesh.userData.warmIn = ctx.scene; }
+                    toCard(F.T);
                     break;
                 }
                 if (performance.now() - t0 > ms) break;

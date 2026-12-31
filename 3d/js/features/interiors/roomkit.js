@@ -14,6 +14,8 @@ import { makeSet } from "../../core/sets.js";
 import { keep } from "../../core/kept.js";
 import { shade } from "./ground.js";
 import { npcPatch } from "../lulu/npc.js";
+import { crowdMaterial } from "../homes/rig.js";
+import { readBoth } from "../../core/twoway.js";
 import { KITLIST } from "./kitlist.js";
 
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomkit");
@@ -54,7 +56,8 @@ export function flatSun(set) {
 // one entry = what a shader is made from: the kind of material, which pictures it has, how the shape is drawn
 const MAPS = ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "alphaMap", "lightMap", "bumpMap"];
 /** What a drawn mesh's shader is made from (scripts/roomkit.js asks this of every mesh of every room). → null: one with a patch of its own */
-export function specOf(o, m) {
+export function specOf(o, m, world = false) {
+    if (world && o.geometry && (m.isMeshLambertMaterial || m.isPointsMaterial || m.isLineBasicMaterial || m.isMeshStandardMaterial || m.isMeshBasicMaterial)) return worldSpec(o, m);
     const own = k => Object.prototype.hasOwnProperty.call(m, k), g = o.geometry, a = g && g.attributes;
     if (!a || !a.position || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || m.isMeshPhysicalMaterial || o.isBatchedMesh || o.morphTargetInfluences) return null;
     const npc = own("customProgramCacheKey") && /^npcSkin\d/.test(m.customProgramCacheKey());
@@ -77,15 +80,29 @@ export function specOf(o, m) {
     if (o.isInstancedMesh) s.inst = o.instanceColor ? 2 : 1;
     return s;
 }
+/** …and of what stands out in the world (worldkit.js): more kinds of material, and the patches many things share by their name. */
+const PATCHES = { readBoth: 1, homesCrowd5: 1 };
+function worldSpec(o, m) {
+    const own = k => Object.prototype.hasOwnProperty.call(m, k), key = own("customProgramCacheKey") ? m.customProgramCacheKey() : "", ck = key.replace(/\|$/, "");
+    if ((own("onBeforeCompile") || key) && !PATCHES[ck]) return null;
+    if (m.isMeshPhysicalMaterial || m.envMap || o.isBatchedMesh || o.morphTargetInfluences || !o.geometry.attributes.position) return null;
+    const a = o.geometry.attributes, s = { t: m.isMeshStandardMaterial ? "s" : m.isMeshLambertMaterial ? "l" : m.isPointsMaterial ? "p" : m.isLineBasicMaterial ? "n" : "b", side: m.side }, maps = MAPS.filter(k => m[k]);
+    if (ck) s.patch = ck; if (maps.length) s.maps = maps; if (m.vertexColors) s.vc = 1; if (a.color) s.color = a.color.itemSize; if (a.uv1) s.uv1 = 1; if (a.tangent) s.tan = 1;
+    if (m.flatShading) s.flat = 1; if (m.transparent) s.tr = 1; if (m.blending !== THREE.NormalBlending) s.bl = m.blending; if (m.alphaTest > 0) s.at = 1; if (!m.toneMapped) s.tm = 0; if (!m.fog) s.fog = 0;
+    if (s.t === "p" && !m.sizeAttenuation) s.sa = 0; if (o.isSkinnedMesh) s.skin = 1; if (o.isInstancedMesh) s.inst = o.instanceColor ? 2 : 1;
+    return s;
+}
 let dot = null;
 /** A mesh nobody sees that asks for that shader. */
 export function twin(s) {
     if (!dot) { dot = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); dot.needsUpdate = true; keep(dot, "roomkit"); }
-    const m = s.t === "s" ? new THREE.MeshStandardMaterial() : new THREE.MeshBasicMaterial();
+    const K = { s: THREE.MeshStandardMaterial, l: THREE.MeshLambertMaterial, p: THREE.PointsMaterial, n: THREE.LineBasicMaterial }[s.t] || THREE.MeshBasicMaterial, m = s.patch === "homesCrowd5" ? crowdMaterial().clone() : new K();
+    if (s.patch === "homesCrowd5") { m.onBeforeCompile = crowdMaterial().onBeforeCompile; m.customProgramCacheKey = crowdMaterial().customProgramCacheKey; }      // (clone() leaves the patch behind)
+    if (s.sa === 0) m.sizeAttenuation = false;
     m.side = s.side; m.vertexColors = !!s.vc; m.transparent = !!s.tr; if (s.bl != null) m.blending = s.bl; if (s.at) m.alphaTest = 0.5;
     if (s.tm === 0) m.toneMapped = false; if (s.fog === 0) m.fog = false; if (s.flat) m.flatShading = true;
     for (const k of s.maps || []) m[k] = dot;
-    if (s.ground) shade(m); if (s.npc) npcPatch(m);
+    if (s.ground) shade(m); if (s.npc) npcPatch(m); if (s.patch === "readBoth") readBoth(m);
     const g = new THREE.BufferGeometry(), at = (n, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(3 * k), k));
     at("position", 3); at("normal", 3); at("uv", 2); if (s.uv1) at("uv1", 2); if (s.color) at("color", s.color); if (s.tan) at("tangent", 4);
     let o;
@@ -93,6 +110,7 @@ export function twin(s) {
         g.setAttribute("skinIndex", new THREE.BufferAttribute(new Uint16Array(12), 4)); at("skinWeight", 4);
         o = new THREE.SkinnedMesh(g, m); const b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b]));
     } else if (s.inst) { o = new THREE.InstancedMesh(g, m, 1); if (s.inst === 2) o.setColorAt(0, m.color); }
+    else if (s.t === "p") o = new THREE.Points(g, m); else if (s.t === "n") o = new THREE.Line(g, m);
     else o = new THREE.Mesh(g, m);
     o.receiveShadow = true; o.frustumCulled = false;
     return o;
