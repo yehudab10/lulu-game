@@ -6,7 +6,7 @@ import * as X from "../fivemin/sound.js";
 import { needUpstairs } from "../fivemin/upstairs.js";
 import { LastButton } from "./lastbutton.js";
 import { Bag } from "../fivemin/guests.js";
-import { pot } from "./imaspot.js";
+import { pot, TUCK, ROUND } from "./imaspot.js";
 import { pic } from "./front.js";
 import { AT } from "./ride.js";
 import { hangs } from "./hairspoon.js";
@@ -17,8 +17,6 @@ export const open = async (o = {}) => { await need(); return new OnlyLamp(o); };
 /** Seconds: the five pots, before her hands come · it's under her arm, and one sees that it's there · how long one sees her in the elevator before the buttons · up · before the door that stands open */
 export const T6 = { pots: 1.5, tucked: 1.1, starts: 0.9, up: 1.6, there: 0.7 };
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
-/** the pot under her left arm: where its middle is (her own meters), and that arm round it; the other one hangs */
-const TUCK = [0.275, 0.80, 0.075], ROUND = { h: [0.335, 0.815, 0.235], e: [1, -0.15, -0.55], f: [-0.70, -0.30, 0.62], p: [-0.55, 0.45, -0.70], g: 0.25 };
 export class OnlyLamp extends LastButton {
     kitchen() {
         super.kitchen(); const s = this.cook, own = x => { s.own(x); return x; }; s.hemi.color.set("#ffe2b8"); s.sun.color.set("#ffc27a"); s.sun.intensity = 1.7;
@@ -35,7 +33,7 @@ export class OnlyLamp extends LastButton {
     }
     /** L, down in the panel: that one works, too. (ride.js has her arm go to whichever is `one`) */
     downs() {
-        const R = this.ride, c = R.buttons, tap = R.tap.bind(R), o = new THREE.Object3D(); c.g.add(o); this.L6 = { o, lamp: { emissiveIntensity: 0 }, cap: { position: { z: 0 } } }; R.tap = e => { const el = document.getElementById("scene"); if (this.shot === "panel" && this.asks && e.target === el && !this.seen) { const q = el.getBoundingClientRect(), y = new THREE.Raycaster(); y.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), this.set.camera); if (c.hit(y) === 0) { o.position.copy(c.b[0].h.position); c.light(0); R.one = this.L6; R.lays(); this.asks.hit = true; this.doorstep(); return; } } tap(e); };
+        const R = this.ride, c = R.buttons, tap = R.tap.bind(R), o = new THREE.Object3D(); c.g.add(o); this.L6 = { o, f: [0.22, 0.62, 0.75], lamp: { emissiveIntensity: 0 }, cap: { position: { z: 0 } } }; R.tap = e => { const el = document.getElementById("scene"); if (this.shot === "panel" && this.asks && e.target === el && !this.seen) { const q = el.getBoundingClientRect(), y = new THREE.Raycaster(); y.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), this.set.camera); if (c.hit(y) === 0) { o.position.copy(c.b[0].h.position); o.position.y -= 0.026; /* (from below, at its rim: one sees which one it is) */ c.light(0); R.one = this.L6; R.lays(); this.asks.hit = true; this.doorstep(); return; } } tap(e); };
     }
     doorstep() { return this.step6 ||= import("./doorstep.js").then(async M => { await M.needDown(); return M; }); }
     /** the lobby, the glass door, the bells: one can hardly see them. The lamp's over there, where she has pushed it, and shines on a bit of sidewalk. She gets back in */
@@ -43,6 +41,7 @@ export class OnlyLamp extends LastButton {
         const f = this.her, L = this.L, p = this.fifth, R = this.ride, M = await this.doorstep(); if (this.gone) return; const C = this.C6 = new (class extends M.Down { outs() { this.H = { free() {} }; this.ima = this.street = { dispose() {} }; } })(), s = C.inside, own = x => { s.own(x); return x; }; C.L.obj.visible = false; C.cab.open(1);
         C.hall.g.traverse(q => { if (q.isMesh && q.material.isMeshBasicMaterial && !q.material.map) { q.material.transparent = true; q.material.opacity = 0.22; q.material.color.set("#1b2340"); } });
         { const b = new Bag(); b.box(9, 0.02, 7, "#26242f", 0, -0.02, 8.2).rod([0.52, 0, 5.5], [0.52, 1.05, 5.5], 0.035, "#3a3630", 8).box(0.34, 0.46, 0.05, "#5a4a30", 0.52, 1.24, 5.5); for (let i = 0; i < 8; i++) b.ball(0.016, 0.016, 0.012, "#8a7444", 0.44 + (i % 2) * 0.16, 1.09 + Math.floor(i / 2) * 0.10, 5.47, 8); b.rod([2.15, 0, 9.4], [2.15, 2.5, 9.4], 0.045, "#2e3236", 7); const m = b.done("Outside6"); own(m.geometry); m.castShadow = false; s.add(m); const dusk = new THREE.Mesh(own(new THREE.PlaneGeometry(14, 5)), own(new THREE.MeshBasicMaterial({ color: "#4c5478" }))); dusk.position.set(0, 3.45, 13); dusk.rotation.y = Math.PI; s.add(dusk); const w = own(new THREE.MeshBasicMaterial({ color: "#ffe9b0" })), l = new THREE.Mesh(own(new THREE.SphereGeometry(0.17, 18, 12)), w); l.position.set(2.15, 2.6, 9.4); s.add(l); const g = own(new THREE.CircleGeometry(1.5, 30)), pool = new THREE.Mesh(g, own(new THREE.MeshBasicMaterial({ color: "#8a6a3a" }))); pool.rotation.x = -PI / 2; pool.position.set(2.15, 0.005, 9.4); s.add(pool); }
+        { const q = new THREE.PointLight("#ffd9a0", 3.2, 5.5, 1.3); q.position.set(0.25, 1.95, 0.15); s.add(q); } /* (the elevator's light, behind the lens: on her hair, and on her face when she comes back) */
         this.SHOTS.lobby6 = { up: [0.62, 1.62, 0.20, 0.20, 1.14, 4.6, 54], wide: [0.95, 1.55, 0.75, 0.62, 1.14, 4.6, 42] }; R.rides = false; s.add(f.obj, p); this.use(s, null); Object.assign(L, { x: 0.05, z: 1.5, h: 0, to: 0 }); this.cut("lobby6"); this.M.play("ding", { vol: 0.42 }); f.pose("tuckWalk", 0); L.way = [[-0.06, 3.35]]; L.top = 1.35; await this.when(() => !L.way.length, 4); f.pose("tuck", 0.3); f.look(new V3(0.52, 1.15, 5.5)); f.feel({ press: 0.6, sad: 0.35 }); await this.wait(1.9);
         f.look(null); f.pose("tuckWalk", 0.2); L.way = [[0.05, 1.7]]; await this.when(() => !L.way.length, 4); f.pose("tuck", 0); f.feel({ smile: 0.35 }); this.room.add(f.obj, p); this.use(this.room, null); C.dispose(); this.C6 = null;
     }
@@ -50,12 +49,12 @@ export class OnlyLamp extends LastButton {
     pastes() { const o = this.ride.small[3].o.position; const w = innerWidth >= innerHeight; this.paper.position.set(o.x + (w ? -0.265 : 0.265), o.y - (w ? 0.17 : 0.29), 0.006); /* (held upright, her head's on the left) */ this.cake.position.set(o.x + 0.165, o.y + 0.004, 0.012); }
     async plays() {
         const f = this.her, L = this.L, M = this.M, p = this.fifth, D = f.def.poses; f.wear({ bag: false, shades: true }); hangs(f, x => (this.room.own(x), x)); this.pan.held = false; this.pan.towel.obj.visible = this.pan.obj.visible = false; this.glow.intensity = 0; this.oven.visible = false; f.def = { ...f.def, poses: { ...D, tuck: { ...D.stand, L: ROUND }, tuckWalk: { ...D.walk, L: ROUND } } };
-        const side = (n, s, at) => this.at[n].copy(at).add(new V3(-s * 0.150, -0.02, 0.03)), under = () => f.obj.localToWorld(new V3(...TUCK)); this.carry = () => { p.position.copy(under()); p.rotation.y = L.h + 0.4; };
+        const side = (n, s, at) => this.at[n].copy(at).add(new V3(-s * 0.150, -0.02, 0.03)), under = () => f.obj.localToWorld(new V3(...TUCK)); this.carry = () => { p.position.copy(under()); p.rotation.y = L.h + 0.9; };
         if (Q.get("pic") !== "lift") {
             this.use(this.cook, null); this.cook.add(f.obj); f.pose("stand", 0); f.feel({ smile: 0.35 }); Object.assign(L, { x: 0, z: 1.00, h: PI, to: PI }); this.cut("five"); f.look(p); await this.wait(T6.pots);
             // the top one: with both hands, over, and under her arm
             this.at = { l: new V3(), r: new V3(), wl: 0, wr: 0 }; const on = () => { side("l", 1, p.position); side("r", -1, p.position); }; await this.Z.over(0.45, k => { on(); this.at.wl = this.at.wr = soft(k); }); M.play("dish-give", { vol: 0.45 }); const a = this.at5, b = new V3(0, 1.36, 0.52); await this.Z.over(0.55, k => { p.position.lerpVectors(a, b, soft(k)); on(); }); f.look(null); f.pose("tuck", 0.5);
-            await this.Z.over(0.55, k => { const e = soft(k); p.position.lerpVectors(b, under(), e); p.rotation.y = lerp(0.12, L.h + 0.4, e); on(); this.at.wr = 1 - soft(k * 1.6); this.at.wl = 1 - e; }); this.at = null; this.held = true; f.feel({ smile: 0.7, glad: 0.4 }); await this.wait(T6.tucked);
+            await this.Z.over(0.55, k => { const e = soft(k); p.position.lerpVectors(b, under(), e); p.rotation.y = lerp(0.12, L.h + 0.9, e); on(); this.at.wr = 1 - soft(k * 1.6); this.at.wl = 1 - e; }); this.at = null; this.held = true; f.feel({ smile: 0.7, glad: 0.4 }); await this.wait(T6.tucked);
         }
         const R = this.ride; this.held = true; this.room.add(f.obj, p); this.use(this.room, null); Object.assign(L, { x: AT.cab[0], z: AT.cab[1], h: AT.cab[2], to: AT.cab[2] }); f.pose("tuck", 0); R.lights(true, this.near, this.far); this.downs(); Object.assign(L, { x: AT.cab[0], z: AT.cab[1], h: AT.cab[2], to: AT.cab[2] }); await R.starts({ p: f }, T6.starts); if (R.one === this.L6) { await this.wait(1.3); await this.lobby(); this.seen = true; R.one = R.small[3]; R.buttons.dark(0); Object.assign(L, { x: AT.cab[0], z: AT.cab[1], h: AT.cab[2], to: AT.cab[2] }); await R.starts({ p: f }, 0.6); } f.feel({ smile: 0.5, glad: 0.3 }); await this.wait(T6.up);
         R.arrives(); f.look(null); await this.wait(0.35); R.lights(false); this.loud = 0.5; this.hz = 1500; await R.doors(1); await this.wait(0.25); this.cut("there"); f.pose("tuckWalk", 0.3); L.way = [[-0.12, 2.6], [-0.10, 1.10]]; L.top = 1.15; this.loud = 0.8; this.hz = 2300; await this.when(() => !L.way.length, 5); f.pose("tuck", 0.3); await this.wait(T6.there); this.done = true; if (this.o.end) this.o.end(); if (this.o.then) this.o.then(this);

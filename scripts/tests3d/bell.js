@@ -38,8 +38,9 @@ module.exports = {
       }
       await g(`(__said.length = 0, ctx.storefronts.debug.act(__f), ctx.foot.pos.x += 30, 1)`); await t.frames(60);
       t.check("she walks off: nobody talks to an empty street", (await g(`__said.length`)) === 0 && (await g(`ctx.storefronts.debug.BELL.q.length`)) === 0);
+      // (what comes out of the window: somebody walking by may say hello, too)
       await g(`(ctx.foot.pos.x -= 30, __hr(23), 1)`); await t.frames(20); await g(`(__said.length = 0, ctx.storefronts.debug.act(__f), 1)`); await t.frames(40);
-      const late = await g(`({ s: __said.map(x => x.text), T: window.__b.TENANTS.late })`);
+      const late = await g(`({ s: __said.filter(x => x.up).map(x => x.text), T: window.__b.TENANTS.late })`);
       t.check("eleven at night: the machine, or whoever is still there", late.s.length === 1 && late.T.dentist.concat(late.T.office).includes(late.s[0]), JSON.stringify(late.s));
       const c1 = await t.L(`window.__w.coins`); t.check("no coins either way", c0 === c1, `${c0} → ${c1}`);
     }

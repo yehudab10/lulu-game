@@ -100,7 +100,7 @@ on("boot", () => {
         if (!B.R || B.away) return 0; const u = x - WX, v = z - WZ; if (u < -9 || u > 160 || v < -9 || v > 9) return 0;
         const F = FOOT(), y = F ? F.y || 0 : 0; if (F && Math.abs(F.pos.x - x) + Math.abs(F.pos.z - z) < 1e-4) { const l = B.last, h = floorAt(B.R, u, v, l ? l.y + 0.2 : y); return h != null ? h : l && Math.hypot(u - l.u, v - l.v) < 1.5 ? l.y : 0; }          // (a step over the edge, before keep() below takes it back: the deck goes on under it)
         return y > 0.3 ? solidAt(B.S || SHIPS[0], B.R, u, v, y) : 0;
-    });
+    }, { top: true, stand(x, z, y) { if (!B.R || B.away) return undefined; const u = x - WX, v = z - WZ; return inZone(u, v) ? (ok(B.R, u, v, y) ? floorAt(B.R, u, v, y) : null) : undefined; } });          // (her pet's feet: the same decks, the same rails)
     if (ctx.foot.addLid) ctx.foot.addLid((x, z) => { const F = B.S && !B.away && ctx.yacht.aboard && FOOT(); return F ? lidAt(x - WX, z - WZ, F.y || 0) : 0; });
     ctx.foot.addSpot({ id: "yacht", r: 4, pos: near, label: () => (hit ? (typeof hit.label === "function" ? hit.label() : hit.label) : ""), act() { const h = hit; if (h) h.act(); } });
     if (ctx.useit && ctx.useit.seats) ctx.useit.seats(seats);

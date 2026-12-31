@@ -7,11 +7,9 @@ import { Bag, lathe } from "../fivemin/guests.js";
 import { hand, REST, PLATE, TOP } from "../fivemin/upstairs.js";
 import { BACK, HOW, stood } from "./fullroom.js";
 import { merry } from "./bowroom.js";
-import { pot } from "./imaspot.js";
+import { pot, TUCK, ROUND } from "./imaspot.js";
 import { LEAF } from "./leafbeach.js";
 const PI = Math.PI, V = THREE.Vector3, _v = new V(), N = (x, z, ry, how, more = {}) => ({ xz: [x, z], ry, how, ...more }), ease = k => (k = Math.min(1, Math.max(0, k)), k * k * (3 - 2 * k)), lerp = (a, b, k) => a + (b - a) * k;
-/** the pot under her left arm (onlylamp.js has it the same): where its middle is, in her own meters, and that arm round it */
-export const TUCK = [0.275, 0.80, 0.075], ROUND = { h: [0.335, 0.815, 0.235], e: [1, -0.15, -0.55], f: [-0.70, -0.30, 0.62], p: [-0.55, 0.45, -0.70], g: 0.25 };
 /** on the table's edge, on a napkin: x, z · the plate in front of her */
 export const SPOT = [-0.31, 1.27], DISH = [0.03, 1.36], HER = [0.02, 1.80];
 const quiet = { wide: 0.30, browL: 0.6, browR: 0.6, press: 0.15 };

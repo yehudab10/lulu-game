@@ -124,11 +124,25 @@ module.exports = {
       const tryAll = () => { m.uiReset(); const p0 = m.uiStats.played; const any = m.UI_SOUNDS.some(n => m.ui(n)); return { any, played: m.uiStats.played - p0, voices: m.uiVoices() }; };
       a.setMuted(true); out.off = tryAll(); a.setMuted(false);
       a.holdAll(true); out.held = tryAll(); a.holdAll(false);
-      await new Promise(r => setTimeout(r, 50)); m.uiReset(); out.back = m.ui("pick");
       return out; })`);
+    // (the sound's own thread wakes up in 2–5 ms of REAL time; the page's timers run on the test's fast clock: so we look from out here)
+    const nap = ms => new Promise(r => setTimeout(r, ms));
+    const back = async () => { for (let i = 0; i < 40; i++) { if (await t.L(`${U}.then(m => (m.uiReset(), m.ui("pick")))`)) return true; await nap(50); } return false; };
+    const acState = () => t.L(`${AU}.then(a => a.sharedAudio().state)`);
+    silent.back = await back();
     t.check("⚙️ Sound off: nothing sounds", !silent.off.any && silent.off.voices === 0, JSON.stringify(silent.off));
     t.check("an ad holding the sound (the iOS app's interrupted path): nothing sounds", !silent.held.any && silent.held.voices === 0, JSON.stringify(silent.held));
     t.check("…and sound comes back after", silent.back === true, JSON.stringify(silent));
+    // an iPad says "running" until the pause has gone through: a hold let go of before that
+    await t.L(`${AU}.then(a => { const ac = a.sharedAudio(); Object.defineProperty(ac, "state", { configurable: true, get: () => "running" }); a.holdAll(true); a.holdAll(false); delete ac.state; return true; })`);
+    await nap(300);
+    t.check("a hold as short as a blink (the context still says 'running'): sound comes back by itself", (await acState()) === "running" && await back(), await acState());
+    // …and an ad that comes while the sound is still waking up
+    await t.L(`${AU}.then(a => (a.holdAll(true), true))`); await nap(300);
+    await t.L(`${AU}.then(a => (a.holdAll(false), a.holdAll(true), true))`); await nap(300);
+    t.check("a hold while the sound is still waking up holds", (await acState()) === "suspended", await acState());
+    await t.L(`${AU}.then(a => (a.holdAll(false), true))`);
+    t.check("…and lets go again", await back(), await acState());
 
     // ── offline: the sounds themselves, objectively (nobody can listen) ──
     const off = await t.L(`${U}.then(async m => { const bad = [], SR = 48000, LONG = new Set(["reward", "start"]), lvl = 1.8 * 0.8 * 0.9;

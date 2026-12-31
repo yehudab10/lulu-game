@@ -19,6 +19,7 @@ import { live, isOn, S, wearDefs, along } from "./index.js";
 import { W, worldApi, seatY, seatScale } from "./world.js";
 import * as R from "./rules.js";
 import { lookup } from "./names.js";
+import { under } from "./ground.js";
 
 const MAX = 4, SEAT = [-0.52, 0.6, -0.3], SHOULDER = [-0.42, 1.36, 0.0];
 export const N = { pups: new Map(), lastShow: -9, lastPat: -9, t: 0, near: null, sent: 0, got: 0, log: [], wait: [] };
@@ -37,7 +38,7 @@ export function wireNow() {
     else if (W.where === "shoulder") { letter = STATE.perch; h = 0; }
     else if (W.room && W.room.waits) { letter = STATE.wait; const f = ctx.foot && ctx.foot.pos; if (!f) return null; dx = c.x - f.x; dz = c.z - f.z; }
     else if (W.room) { const rt = room(); if (!rt || !rt.lulu) return null; dx = c.x - rt.lulu.obj.position.x; dz = c.z - rt.lulu.obj.position.z; }
-    else if (W.where === "foot") { const f = ctx.foot && ctx.foot.pos; if (!f || !c.group.visible) return null; dx = c.x - f.x; dz = c.z - f.z; }
+    else if (W.where === "foot") { const f = ctx.foot && ctx.foot.pos; if (!f || !c.group.visible) return null; if (!ctx.foot.petAt) { dx = c.x - f.x; dz = c.z - f.z; } }
     else return null;
     const q = v => Math.max(-400, Math.min(400, Math.round(v * 10)));
     return [R.toWire(p), letter, q(dx), q(dz), Math.round((((h % 6.2832) + 6.2832) % 6.2832) * 100)];
@@ -72,6 +73,7 @@ function pup(key, pe) {
     P.seen = N.t; P.letter = pe[1];
     return P;
 }
+const FEET = { y: 0, rt: null }, ground = (c, dt) => (FEET.rt ? (FEET.rt.groundAt ? FEET.rt.groundAt(c.x, c.z) || 0 : 0) : under(c, FEET.y, dt));
 /** Put a puppet where its owner says: base = her place on THIS screen (+ what to hang it on for a car / a shoulder). */
 function drive(P, pe, base, dt, o) {
     const c = P.comp, g = c.group, letter = pe[1];
@@ -92,7 +94,9 @@ function drive(P, pe, base, dt, o) {
     }
     if (g.parent !== o.scene) { o.scene.add(g); c.placed = false; g.scale.setScalar(c.animal.scale); g.rotation.set(0, 0, 0); c.animal.flap(0); if (c.animal.blob) c.animal.blob.visible = true; }
     g.visible = true;
-    c.puppet(base.x + pe[2] / 10, base.z + pe[3] / 10, pe[4] / 100, letter, dt);
+    const ride = o.seat >= 0 && ctx.mp && ctx.mp.sitSpot && ctx.mp.sitSpot(o.seat, o.person && o.person.parent), at = ride && ride.pet;          // (its owner is at a ship's wheel: it sits where that seat keeps a pet)
+    if (at) { c.x = at.x; c.y = at.y; c.z = at.z; c.h = at.h; c.v = 0; c.fresh = true; c.animal.set(c.animal.clips.sit ? "sit" : "idle"); c.animal.update(dt); c.sync(); }
+    else { FEET.y = o.y || 0; FEET.rt = o.rt || null; c.puppet(base.x + pe[2] / 10, base.z + pe[3] / 10, pe[4] / 100, letter, dt, ground); }
     if (o.scene === ctx.scene) c.walkOn(o.person ? o.person.userData.person || null : null, !!o.person && letter !== STATE.wait && !c.busy, dt);
     P.x = c.x; P.z = c.z;
 }
@@ -104,7 +108,7 @@ function tick(dt) {
         ctx.mp.eachGhost((id, p, g) => {
             if (!p.pe) return;
             const shown = g.shown && g.obj.visible;
-            if (shown) want.push({ who: p.un ? { room: p.room || (ctx.mp.roomPath ? ctx.mp.roomPath() : ""), rid: p.id, t: p.un } : null, key: id, pe: p.pe, base: g.obj.position, d: cam ? g.obj.position.distanceToSquared(cam) : 0, o: { scene: ctx.scene, car: p.m === 0 ? g.obj : null, person: g.person ? g.person.obj : null, speed: p.drawnMps || 0 } });
+            if (shown) want.push({ who: p.un ? { room: p.room || (ctx.mp.roomPath ? ctx.mp.roomPath() : ""), rid: p.id, t: p.un } : null, key: id, pe: p.pe, base: g.obj.position, d: cam ? g.obj.position.distanceToSquared(cam) : 0, o: { scene: ctx.scene, car: p.m === 0 ? g.obj : null, person: g.person ? g.person.obj : null, speed: p.drawnMps || 0, y: p.f ? p.f[2] / 10 : 0, seat: p.f && p.f[0] === 11 && p.f.length > 3 ? p.f[3] : -1 } });
         });
         // a pet WAITING at a door stays where it sat down while its owner is inside (her ghost is gone; her pet isn't)
         const peers = ctx.mp._debug && ctx.mp._debug.peers;
@@ -112,14 +116,14 @@ function tick(dt) {
     }
     if (rt && rt.ready && !rt.disposed && ctx.mp && ctx.mp.roomPeers) {
         let peers = []; try { peers = ctx.mp.roomPeers() || []; } catch (e) { peers = []; }
-        for (const p of peers) if (p.pe && p.in && p.pe[1] !== STATE.wait && p.pe[1] !== STATE.car) want.push({ who: p.un ? { room: p.room || (ctx.mp.roomPath ? ctx.mp.roomPath() : ""), rid: p.id, t: p.un } : null, key: "r:" + p.id, pe: p.pe, base: { x: p.in[2] / 100, z: p.in[3] / 100 }, d: 0, o: { scene: rt.set.scene, car: null, person: null } });
+        for (const p of peers) if (p.pe && p.in && p.pe[1] !== STATE.wait && p.pe[1] !== STATE.car) want.push({ who: p.un ? { room: p.room || (ctx.mp.roomPath ? ctx.mp.roomPath() : ""), rid: p.id, t: p.un } : null, key: "r:" + p.id, pe: p.pe, base: { x: p.in[2] / 100, z: p.in[3] / 100 }, d: 0, o: { scene: rt.set.scene, car: null, person: null, rt } });
     }
     if (!rt && party() && ctx.party.members && ctx.party.remoteCar) {
         let ms = []; try { ms = ctx.party.members() || []; } catch (e) { ms = []; }
         for (const m of ms) {
             const uid = m && (m.uid || m.id || m), pr = uid && ctx.party.peer(uid), rc = uid && ctx.party.remoteCar(uid), pe = pr && pr.x && pr.x.pe;
             if (!pe || !rc || !rc.shown || !valid(pe)) continue;
-            want.push({ key: "pt:" + uid, pe, base: { x: rc.x, z: rc.z }, d: cam ? cam.distanceToSquared(_v.set(rc.x, 0, rc.z)) : 0, o: { scene: ctx.scene, car: !rc.foot && rc.v ? rc.v.root : null, person: rc.walker ? rc.walker.obj : null, speed: rc.speed || 0 } });
+            want.push({ key: "pt:" + uid, pe, base: { x: rc.x, z: rc.z }, d: cam ? cam.distanceToSquared(_v.set(rc.x, 0, rc.z)) : 0, o: { scene: ctx.scene, car: !rc.foot && rc.v ? rc.v.root : null, person: rc.walker ? rc.walker.obj : null, speed: rc.speed || 0, y: rc.footY || 0, seat: rc.anim === 11 ? rc.prop : -1 } });
         }
     }
     want.sort((a, b) => a.d - b.d);
@@ -129,7 +133,7 @@ function tick(dt) {
         if (!P) continue;
         keep.add(w.key);
         if (w.who) P.who = w.who;
-        if (w.hold) { P.comp.puppet(P.x, P.z, P.comp.h, STATE.wait, dt); continue; }
+        if (w.hold) { FEET.y = P.comp.gy || 0; FEET.rt = null; P.comp.puppet(P.x, P.z, P.comp.h, STATE.wait, dt, ground); continue; }
         drive(P, w.pe, w.base, dt, w.o);
     }
     for (const [key, P] of N.pups) if (!keep.has(key)) { P.comp.dispose(); N.pups.delete(key); }
@@ -203,4 +207,4 @@ if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); else on("boot", () => 
 
 /** The names of the farm animals other players near her have along (the herd doesn't draw those twice). */
 export const guests = () => { const o = []; for (const P of N.pups.values()) if (P.d.sp === "goat" || P.d.sp === "goose") o.push(P.name); return o; };
-export const netDebug = () => ({ sent: N.sent, got: N.got, log: N.log.slice(), mine: wireNow(), pups: [...N.pups.values()].map(P => ({ key: P.key, sp: P.d.sp, look: P.d.look, name: P.name, shown: nameFor(P), typed: P.d.cn || 0, wear: P.d.wear, letter: P.letter, x: +P.x.toFixed(2), z: +P.z.toFixed(2), clip: P.comp.animal.clip, visible: P.comp.group.visible, attached: P.comp.group.parent && P.comp.group.parent !== ctx.scene ? (P.comp.group.parent.type || "obj") : "" })) });
+export const netDebug = () => ({ sent: N.sent, got: N.got, log: N.log.slice(), mine: wireNow(), pups: [...N.pups.values()].map(P => ({ key: P.key, sp: P.d.sp, look: P.d.look, name: P.name, shown: nameFor(P), typed: P.d.cn || 0, wear: P.d.wear, letter: P.letter, x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +P.comp.y.toFixed(2), clip: P.comp.animal.clip, visible: P.comp.group.visible, attached: P.comp.group.parent && P.comp.group.parent !== ctx.scene ? (P.comp.group.parent.type || "obj") : "" })) });

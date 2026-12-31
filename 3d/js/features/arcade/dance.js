@@ -112,7 +112,7 @@ export class Dance {
         const song = SONGS2[(opts.song | 0) % SONGS2.length], seed = opts.seed != null ? opts.seed : (Math.random() * 1e9) >>> 0;
         this.game = { pad, song, seed, chart: danceChart(song, seed), presses: [], hit: new Set(), score: 0, t: 0, flash: 0, judge: "", other: null };
         const prevMusic = AU.musicSrc();
-        try { AU.setMusic(song.src); AU.restartMusic(); } catch (e) { /* no audio */ }
+        try { AU.setMusic(song.src, { cut: true }); AU.restartMusic(); } catch (e) { /* no audio */ }
         let stepAway = false, off = null, taps = [], over = 0;
         const end = STEP.lead + STEP.secs + 1.5;
         return rt.runMode({

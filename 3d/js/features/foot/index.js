@@ -42,7 +42,7 @@ import { lungeTick, lungeClear, seeStars } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
 import { dropCrumb, target as chaseGoal, stride, walkOff } from "./pursuer.js";
-import { clearYaw, JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock, FLOORS, LIDS } from "./jump.js";
+import { clearYaw, JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock, standAt, FLOORS, LIDS } from "./jump.js";
 import { freeSkeleton } from "../lulu/person.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
@@ -3088,7 +3088,11 @@ ctx.foot = {
     /** 🪜 Raised ground she walks up onto: fn(x, z) (world) → metres above the street, 0 = none. → remove(). */
     /** Raised ground at (x, z): its height, 0 = the street. */
     floorAt(x, z) { let h = 0; for (const f of FLOORS) h = Math.max(h, f(x, z) || 0); return h; },
-    addFloor(fn) { FLOORS.push(fn); return () => { const i = FLOORS.indexOf(fn); if (i >= 0) FLOORS.splice(i, 1); }; },
+    /** o.stand(x, z, y): the same ground for other feet than hers (jump.js › standAt) — a deck with an edge, one deck over another. */
+    addFloor(fn, o = null) { if (o && o.stand) { fn.stand = o.stand; fn.top = !!o.top; } if (fn.top) FLOORS.unshift(fn); else FLOORS.push(fn); return () => { const i = FLOORS.indexOf(fn); if (i >= 0) FLOORS.splice(i, 1); }; },
+    standAt,
+    /** A script that carries her somewhere (a ship's wheel) says where her pet sits meanwhile: script({ pet: () → { x, y, z, h } }). */
+    get petAt() { const s = F && F.phase === "script" && F.script; return s && s.pet ? s.pet() : null; },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's

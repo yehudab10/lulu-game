@@ -97,3 +97,5 @@ registerState("smHere", {
 // (a finger right on the ✋ in the picture, while she walks about: that sign lies on top of the picture, so nobody heard of it. Where a scene waits for a hand (asks), night.js does it)
 addEventListener("pointerdown", e => { if (N && N.free && N.hot && !N.asks && !ctx.paused && e.target.closest && e.target.closest(".prompt")) N.onSign = true; });
 addTouchButton({ id: "smHere", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.hot) });
+// (a finger right on the ✋ in the picture, while she walks about: that sign lies on top of the picture, so nobody heard of it. Where a scene waits for a hand (asks), night.js does it)
+addEventListener("pointerdown", e => { if (N && N.free && N.hot && !N.asks && !ctx.paused && e.target.closest && e.target.closest(".prompt")) N.onSign = true; });
