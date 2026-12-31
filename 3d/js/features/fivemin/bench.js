@@ -20,6 +20,7 @@ import { ANSWER } from "./lines.js";
 import { world, mirelTo } from "./stage.js";
 import { wH } from "../town/plan.js";
 import { SEE } from "../../core/seethrough.js";
+import { again } from "./loading.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, PK = K.PK, UP = new THREE.Vector3(0, 1, 0);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4();
 /** Where people are (the town's own metres: +x to the road, +z the way the car looks; the pavement is PK.ground high). */
@@ -110,7 +111,7 @@ export function luluIn() { ctx.car.showDriver(true); N.L.go = null; N.edge = fal
 export const face = f => f.B.head, door = (k, sec) => { const D = ctx.carDoors, c = ctx.car.model; if (D && D.has(c, -1)) sec ? D.swing(c, -1, k, sec) : D.set(c, -1, k); };
 export const ACT = {
     /** Malka comes along the pavement; the picture gets up off the ground, and there she is. */
-    bcbegin: async () => { if (!N) { await need(); if (!K.now()) return; take(); } shot("low"); N.name = "low"; },          // (straight on from 2.6: who comes now has to be fetched first; till then its last picture stands)
+    bcbegin: async () => { if (!N) { await again(need); if (!K.now()) return; take(); } shot("low"); N.name = "low"; },          // (straight on from 2.6: who comes now has to be fetched first; till then its last picture stands)
     bccard: () => { CARD.chapter("3 · A SPOT"); },
     bcmalka: async () => { const K_ = N.malka = malka(); K_.feel("polite"); stand(K_, AT.malkaIn, AT.malka); K_.update(0, {}); N.M.look(face(K_)); N.L.look(face(K_)); cue("bench.steps", () => { }); const p = go(K_, [AT.malka], 1.75, [-236.2, 101.9]); setTimeout_(1.1, () => shot("rise", 2.4)); await p; K_.look(face(N.M)); },
     bcface: () => shot("malka"),
