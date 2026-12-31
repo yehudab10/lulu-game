@@ -9,6 +9,7 @@ import * as talk from "./talk.js";
 import * as puddle from "./puddle.js";
 import { Homeward } from "./homeward.js";
 import { inTheWay } from "./drrail.js";
+import { given } from "./lap.js";
 import { hideTagged } from "../town/kit.js";
 import { street, streetPoint, streetCoords, toLocal, toWorld, PL } from "../town/plan.js";
 import { cloneWithColors, models } from "../../models.js";
@@ -16,11 +17,11 @@ import { playHorn } from "../garage/sound.js";
 import { hear } from "./ears.js";
 import { lot } from "./lot.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
-/** by: the way Mirel takes her there: past the lot, up to the shops, down the long street where the van is; each at the latest after so long (s), wherever she is by then. No van yet at the end of it: once more round the block. */
+/** by: the way Mirel takes her there: past the lot, up to the shops, down the long street where the van is; each at the latest after so long on the move (s), wherever she is by then. Never the wrong way up a one-way street: past the lot they stand double-parked on the other side, and she scraped along them for 45 s. No van yet at the end of it: once more round the block. */
 const BY = [["E 8th St", 116, 62], ["Avenue J", -112, 55], ["Coney Island Ave", 163, 60]];
 const aim = () => D.goal && D.leg < BY.length ? { street: BY[D.leg][0], along: BY[D.leg][1] } : D.goal;
-const go = leg => { D.leg = leg; D.legT = D.t; const a = aim(); D.home = new Homeward(a.street, a.along); };
-function legs(r) { const b = BY[D.leg]; if (b && (D.t - D.legT > b[2] || r && r.st.name === b[0] && Math.abs(r.along - b[1]) < 14)) { const again = D.leg === 2 && !D.vanGone && D.laps < 1; if (again && D.vanOn) return; if (again) D.laps++; go(again ? 1 : D.leg + 1); } }
+const go = leg => { D.leg = leg; D.legT = 0; const a = aim(); D.home = new Homeward(a.street, a.along, null, true); };
+function legs(r, dt) { const b = BY[D.leg]; if (ctx.car.speed > 1.5) D.legT += dt; if (b && (D.legT > b[2] || r && r.st.name === b[0] && Math.abs(r.along - b[1]) < 14)) { const again = D.leg === 2 && !D.vanGone && D.laps < 1; if (again && D.vanOn) return; if (again) D.laps++; go(again ? 1 : D.leg + 1); } }
 /** at: where she comes up; goal: Fraidy's kerb; top: how fast; late: after so long it's whatever house she's next to (s); short: so far before the kerb she waits (m). */
 export const WAY = { street: "Avenue L", at: -238, goal: { street: "E 15th St", along: 200 }, top: 11, self: 7.2, late: 300, pool: 4.6, short: 9 };
 let D = null, T = null;
@@ -102,13 +103,13 @@ export function tick(dt) {
 }
 /** Fraidy's: E 15th; and if she never gets there, the next house she comes to. */
 function goal(p, dt) {
-    legs(road(p));
+    legs(road(p), dt);
     const st = street(D.goal.street), c = streetCoords(st, p.x, p.z, {}), r = road(p), left = r && r.st === st ? (D.goal.along - c.along) * r.dir : 1e9; D.left = left; if (!D.near && D.t > WAY.late && r && r.left > 60 && !D.vanOn) { D.goal = { street: r.st.name, along: r.along + r.dir * 42 }; go(99); room(); return; }
     D.off1 = left > 90 ? D.off1 + dt : 0; if (D.near && !D.stopped && (left < -26 || D.off1 > 4) && r && r.left > 55) { D.goal = { street: r.st.name, along: r.along + r.dir * 40 }; go(99); room(); }      // (she drove past: then it's the next one. All these houses look alike)
     if (D.near && ctx.car.speed < 0.6 && left < 20) D.stopped = true;
 }
 export function controls(ctl, dt) {
-    if (!D) return; const c = ctx.car; if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { D.idle = 0; if (D.self) { D.self = false; D.home.off(); } } else if ((D.idle += dt) > 5) D.self = true; const see = D.pool && D.pool.w.mesh.visible && D.pool.d < 25 && D.pool.seen < 5, slow = D.near ? 6 : see ? 4 : D.halling && D.hallT < 7 && D.lookAt ? 5 : D.vanOn ? 2.4 : 0;
+    if (!D) return; const c = ctx.car; if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { D.idle = 0; if (D.self) { D.self = false; D.home.off(); } } else if ((D.idle += dt) > 5 || given()) D.self = true; const see = D.pool && D.pool.w.mesh.visible && D.pool.d < 25 && D.pool.seen < 5, slow = D.near ? 6 : see ? 4 : D.halling && D.hallT < 7 && D.lookAt ? 5 : D.vanOn ? 2.4 : 0;
     // the kerb in front of the door: the last metres go by themselves, over to the right, and the brake
     if (D.stopped) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; ctl.steer = 0; return; }
     if (D.near && D.left < 24 && D.left > -26) { const p = me(), r = road(p); if (r) { const d = r.d * r.dir, a = Math.asin(cl((-r.st.uz * r.dir) * p.fx + (r.st.ux * r.dir) * p.fz, -1, 1)), want = lerp(3.7, 1.6, cl((D.left - 5) / 13)), top = cl(D.left * 0.42, 0, 6); Object.assign(ctl, { steer: cl(((want - d) * 0.16 - a) * 2.4, -1, 1), throttle: c.speed < top ? 0.35 : 0, brake: D.left < 1 ? 1 : c.speed > top + 0.4 ? 0.45 : 0, hold: D.left < 1, fine: false, analog: true, boost: false, handbrake: false }); return; } }
