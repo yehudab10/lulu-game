@@ -14,7 +14,7 @@ def build():
         # (the back of her head: curls all the way down to the collar. A gap between them looked like a face from behind)
         (H(0, .010, -.098), (.148, .128, .100)), (H(.066, .040, -.150), (.076, .060, .052)), (H(-.066, .052, -.150), (.076, .062, .052)), (H(.004, -.024, -.162), (.078, .058, .050)), (H(.116, -.022, -.100), (.054, .060, .062)), (H(-.116, -.016, -.100), (.054, .060, .062)), (H(.064, -.084, -.128), (.066, .046, .050)), (H(-.062, -.078, -.130), (.066, .048, .050))], WHITE)
     shape(b, J, SU, MINT, FLUFF, n=20, folds=(5, .3)); arm(b, J, [.040, .062, .062, .058, .050, .046], MINT, FLUFF, to=.93, cuff=(MINT * .86, WOOL)); s = surfof(SU, (5, .3))
-    V, T = tube([s(y(q), 0, .004) for q in (-.03, .10, .25, .38, .455)], [(.003, .0075)] * 5, 4, up=(0, 0, 1)); b.add(V, T, CREAM, tw, "all", .5)          # (the zip)
+    V, T = tube([s(y(q), 0, .004) for q in (-.03, .10, .25, .38, .455)], [(.003, .0075)] * 5, 4, up=(0, 0, 1)); b.add(V, T, MINT * .55, tw, "all", .5)          # (the zip: as green as the suit. In cream it made a small white cross with the pearls)
     V, T = tube([(math.sin(a) * .066, y(.505) + .010 * -math.cos(a), math.cos(a) * .064 + .003) for a in np.linspace(.16, 2 * math.pi - .16, 15)], [(.012, .020)] * 15, 6, up=(0, 1, 0)); b.add(V, T, MINT * .86, {"chest": .6, "neck": .4}, "all", .7, kind=WOOL)
     string(b, [s(y(.462) - .050 * max(0, math.cos(a)) ** 1.5, a, .016) for a in np.arange(18) * math.pi / 9], .0118, "#fbf5ea", tw)
     trousers(b, J, [(-.06, .090, 0), (.20, .092, 0), (.50, .074, .002), (.85, .066, 0), (.98, .060, .004), (1.0, .046, .004)], MINT, FLUFF); shins(b, J, SKIN)
