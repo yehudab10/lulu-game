@@ -9,10 +9,12 @@ const V = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), 
 export const needFolk = () => Promise.all([FOLK.ready("lulu", "neighbor", "ima"), readyPlatz()]);
 /** where a driver's head is in a car, its own meters; in a higher car it's higher (penlook.js › sitter has the same) */
 export const HEAD = [0.37, 1.235, -0.27], UP = { sedan: 0, minivan: 0.16, suv: 0.22, wagon: 0 };
+/** a little smaller than on foot: with curlers, too, they fit under a sedan's roof */
+const SIZE = 0.92;
 /** somebody at the wheel of car `slot` */
 class Driver {
-    constructor(S, fleet, f) { this.F = fleet; this.f = atWheel(f); if (f.soaked) f.soaked(false); for (const n of ["thighL", "thighR", "shinL", "shinR"]) if (f.B[n]) f.B[n].scale.setScalar(0.03); this.g = new THREE.Group(); this.g.matrixAutoUpdate = false; this.g.add(f.obj); S.add(this.g); this.slot = -1; f.update(0, {}); f.obj.updateMatrixWorld(true); const h = f.B.head.getWorldPosition(new V()); f.obj.position.set(HEAD[0] - h.x, HEAD[1] - h.y - 0.03, HEAD[2] - h.z); this.y = f.obj.position.y; this.h0 = 0; }
-    into(slot, shape) { if (slot === this.slot) return; if (this.slot >= 0) this.F.full(this.slot); this.slot = slot; if (slot >= 0) { this.F.empty(slot); this.f.obj.position.y = this.y + (UP[shape] || 0); } }
+    constructor(S, fleet, f) { this.F = fleet; this.f = atWheel(f); if (f.soaked) f.soaked(false); for (const n of ["thighL", "thighR", "shinL", "shinR"]) if (f.B[n]) f.B[n].scale.setScalar(0.03); this.g = new THREE.Group(); this.g.matrixAutoUpdate = false; this.in = new THREE.Group(); this.in.scale.setScalar(SIZE); this.in.add(f.obj); this.g.add(this.in); S.add(this.g); this.slot = -1; f.update(0, {}); f.obj.updateMatrixWorld(true); /* (HEAD is the middle of a head, and the joint is at the neck) */ const c = f.info.headc, b = f.at0.head, h = f.B.head.localToWorld(new V(0, c[1] - b.y, c[2] - b.z)); this.in.position.set(HEAD[0] - h.x, HEAD[1] - h.y - 0.03, HEAD[2] - h.z); this.y = this.in.position.y; this.h0 = 0; }
+    into(slot, shape) { if (slot === this.slot) return; if (this.slot >= 0) this.F.full(this.slot); this.slot = slot; if (slot >= 0) { this.F.empty(slot); this.in.position.y = this.y + (UP[shape] || 0); } }
     update(dt, eye, steer = 0) { const g = this.g; if (this.slot < 0) { g.visible = false; return; } this.F.car.getMatrixAt(this.slot, g.matrix); g.matrixWorldNeedsUpdate = true; const e = g.matrix.elements, d = Math.hypot(eye.x - e[12], eye.y - e[13], eye.z - e[14]); g.visible = d < 60; if (!g.visible) return; this.f.steer = near(this.f.steer, cl(steer, -1, 1), 1 - Math.exp(-dt * 6)); this.f.update(dt, {}); }
 }
 export class Folks {
