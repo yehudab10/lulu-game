@@ -12,11 +12,12 @@ import * as talk from "../fivemin/talk.js";
 import { CAST_, baby, hand, REST, SIDE } from "../fivemin/upstairs.js";
 import { crowd, readyCrowd } from "../fivemin/crowd.js";
 import { Bag } from "../fivemin/guests.js";
-import { needFullroom, fullroom, sat, stood, TOP, BACK } from "./fullroom.js";
+import { needFullroom, fullroom, sat, stood, TOP, BACK, FRONT, HIGH } from "./fullroom.js";
 import { bigBoard } from "./board.js";
 import { coldtable } from "./coldtable.js";
 import { edge } from "./tablecloth.js";
-import { Clear, FLOORS, places } from "./clearatable.js";
+import { Clear, FLOORS, PAST, places } from "./clearatable.js";
+import { dusk, PIANO, CART } from "./dollhouse.js";
 import { nightTown, SPOTS } from "./nighttown.js";
 import { keptthings, NEXT, ROUND } from "./keptthings.js";
 import { Scene, V3, PI, cl, lerp, soft, tau } from "./walkin.js";
@@ -34,9 +35,12 @@ class Kept extends Scene {
         super(o); const low = this.low = !gfx.T.shadows, wide = this.wide = isWide(), s = this.room = makeSet({ light: "indoor", shadows: !low, sky: "#1d1622" }), own = this.own = x => { s.own(x); return x; }; own.push = own;
         const u = this.u = fullroom({ wide, apart: true, people: false, open: true, coats: false, measures: wide ? { door: [2.25, 3.25], half: [-4.3, 4.0] } : { door: [1.95, 2.85], half: [-2.9, 3.5] } }); s.add(u.obj); u.lights(s); u.dummies(false); for (const q of u.obj.children) if (q.name === "Chairs" || q.name === "Laid") q.visible = false; this.L_ = u.L;
         const B = this.B = bigBoard({ wide, low }); u.board.add(B.obj); B.lit(1); const C = this.C = coldtable(u, B, { low }), T = this.T = nightTown({ low }); u.view.add(T.obj);
-        Clear.prototype.dial.call(this, own); this.lift.visible = false; this.angleTo(FLOORS.length - 1.35); this.needle.rotation.z = this.angle;
+        Clear.prototype.dial.call(this, own); this.lift.visible = false; this.needle.rotation.z = this.angle = this.to_ = PAST;
         // ── her, on the chair from 7.7
         const P = places(u.L, wide), [cx, cz] = P.seat, ry = P.ry; this.seat = [cx, cz, ry]; let f0 = 0, d = 9; for (let i = 0; i < 400; i++) { const e = edge(i / 400, 0.34), q = Math.hypot(e.x - cx, e.z - cz); if (q < d) { d = q; f0 = i / 400; } } this.f0 = f0; const K = this.K = keptthings(own, { C, low, f0, wide }); u.obj.add(K.obj);
+        // the room as in 7.7: evening in the corners, something dark under the table and her chair; what rolled about in 7.2 (upright it stands behind us)
+        { const [x0, x1] = u.L.half, S = wide ? [[x0 + 0.52, -0.55, PI / 2 + 0.10, PIANO()], [x1 - 0.40, -0.02, -0.45, CART()]] : [], L0 = u.L.lamp, under = (x, z, a, b, rx, rz, k) => k * Math.pow(Math.max(0, 1 - Math.hypot((x - a) / rx, (z - b) / rz)), 0.8); for (const [x, z, a, b] of S) { const m = b.done("Stands"); own(m.geometry); m.castShadow = false; m.position.set(x, 0, z); m.rotation.y = a; u.obj.add(m); }
+            const m = dusk({ half: u.L.half, back: BACK, front: FRONT, high: HIGH, at: (x, z, y) => { const far = Math.hypot(x - L0[0], (z - L0[2]) * 0.92, y * 0.5), k = 0.62 * soft(cl((far - 1.9) / 3.6)); return y > 0.02 ? k : Math.max(k, k * 0.6 + under(x, z, -0.2, 0.25, 2.25, 1.75, 0.75) + under(x, z, cx, cz, 0.42, 0.42, 0.55) + S.reduce((q, [a, b]) => q + under(x, z, a, b, 0.62, 0.8, 0.7), 0)); } }); own(m.geometry); own(m.material); u.obj.add(m); }
         const f = PP.lulu({}), k = f.obj.scale.y, base = { neck: [0.02, 0, 0], ...sat(k, f, SEAT), L: REST(k, 1) }, tips = (x, y, z, more) => hand(k, -1, [x, y, z], [1, -0.4, -0.5], [0.10, -0.24, 0.95], [0.1, -0.97, -0.1], more), two = { g: 0.72, ix: 0.10, th: 0.35 };
         f.def = { ...f.def, poses: { ...f.def.poses, does: { ...base, spine: [0.22, -0.06, 0], chest: [0.20, -0.08, 0], head: [0.22, -0.06, 0.05], R: tips(0.06, TOP + 0.12, 0.60, two) }, rests: { ...base, spine: [0.04, 0, 0], chest: [0.04, 0, 0], head: [-0.02, 0, 0], R: REST(k, -1) }, takes: { ...base, spine: [0.02, 0, 0], chest: [0.02, 0.10, 0], head: [-0.06, 0.25, 0], R: REST(k, -1), L: hand(k, 1, [0.26, 1.00, 0.26], [1, -0.6, -0.3], [0.35, 0.10, 0.9], [-0.3, 0.9, 0.1], { g: 0.3 }) },
             has: { ...base, spine: [0.04, 0, 0], chest: [0.04, 0, 0], head: [0.05, 0.10, 0], R: REST(k, -1), L: hand(k, 1, [0.24, 0.94, 0.24], [1, -0.7, -0.4], [-0.35, 0.30, 0.85], [-0.8, 0.2, 0.4], { g: 0.85, th: 0.8 }) } } };
