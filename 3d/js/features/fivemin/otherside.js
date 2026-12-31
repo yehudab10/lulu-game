@@ -78,13 +78,13 @@ function* getReady(q) {
     while (O && O.side === "today" && !O.go) { if (O.px && (O.wait || O.T.tram || O.T.tramGone)) { const t = target(); if (t.width !== O.px[0] || t.height !== O.px[1]) { t.setSize(...O.px); ctx.renderer.initRenderTarget(t); yield "frame"; } } q.ready = true; yield O.wait ? 0 : 30; l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC); }
     // over there: the way back
     q.ready = true; while (O && (O.side !== "old" || O.go)) yield 5; if (!O || O.over) return; yield 60; q.ready = false;
-    { const s = street(dry.WAY.street), p = streetPoint(s, dry.WAY.at, 0, {}), w = toWorld(p.x, p.z, {}), at = new THREE.Vector3(w.x, 0, w.z); l = round(80, at); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC, true); yield* q.shaders(l, SCR); yield* q.draws(l, SCR); if (O.T.lot) { l = things([O.T.lot.g]); yield* q.shaders(l, PIC); yield* q.shaders(l, SCR); yield* q.draws(l, PIC, true); yield* q.draws(l, SCR); } yield* dry.ahead(q, PIC, SCR); }
+    { const s = street(dry.WAY.street), p = streetPoint(s, dry.WAY.at, 0, {}), w = toWorld(p.x, p.z, {}), at = new THREE.Vector3(w.x, 0, w.z); l = round(130, at); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC, true); l = town(); yield "frame"; yield* q.shaders(l, SCR); yield* q.draws(l, SCR); if (O.T.lot) { l = things([O.T.lot.g]); yield* q.shaders(l, PIC); yield* q.shaders(l, SCR); yield* q.draws(l, PIC, true); yield* q.draws(l, SCR); } yield* dry.ahead(q, PIC, SCR); }
     while (O && !O.over) { q.ready = true; yield O.wait ? 0 : 30; if (O.go) continue; l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC); }
 }
 /** (all of it at once: whatever isn't there yet) */
 export function warm() { if (!O || O.over) return; if (!O.two) { O.two = O.T.o.twin(); O.root.add(O.two.g); } target(); if (!O.folk) { O.folk = folk(); for (const p of O.folk.next) p(); } if (!O.folk.g.parent) O.root.add(O.folk.g); if (!O.over_) { O.over_ = above(); ctx.scene.add(O.over_.g); } }
 /** Resolves once everything is there. A scene that begins over here is still dark then; so it is where the browser can't build a shader beside the game. (null: nobody has to wait) */
-export const ready = () => (O && !O.q.ready && (O.side === "old" || !beside()) ? new Promise(res => { O.q.hurry = true; O.wait = { t: 0, go: res, dark: true }; }) : null);
+export const ready = () => (O && !O.q.ready && (O.side === "old" || !beside()) ? new Promise(res => { O.q.hurry = O.q.blind = true; O.wait = { t: 0, go: () => { if (O) O.q.blind = false; res(); }, dark: true }; }) : null);
 hook("prerender", () => { if (!O || !O.q || ctx.state !== "playing") return; O.q.tick(); }, 9000.5);
 /** Another graphics level: other shaders. */
 on("gfx", () => { if (!O || O.over || O.tier === (ctx.gfx && ctx.gfx.tier)) return; O.tier = ctx.gfx && ctx.gfx.tier; if (O.rt) { O.rt.dispose(); O.rt = null; target(); } O.q.end(); if (!O.go) { O.q = new Rehearsal(getReady); O.q.hurry = !!O.wait; } });
@@ -144,7 +144,7 @@ export const girls = () => (O && O.folk ? O.folk.gi.x - (O.T.w_.x - O.off) : 1e9
 export const past = () => !!O && O.side === "old" && girls() < -7;
 
 export function tick(dt) {
-    if (!O) return; O.t += dt; if (!O.over && (O.go || O.side === "old" || O.T.tram)) skyWait(20); if (O.wait && (O.q.ready || (O.wait.t += dt) > (O.side === "old" ? 2.5 : WAIT))) { const w = O.wait; O.wait = null; w.go(); } rolling(dt); if (!O.go && O.stir > 0) O.stir = Math.max(0, O.stir - dt * 2.4); if (O.two && O.root.visible) { const x = O.T.w_.x - O.off, see = ctx.gfx && ctx.gfx.tier === "low" ? 90 : 135; for (const b of O.T.o.bits) b.visible = Math.abs(b.userData.mid - x) < see; O.two.sync(); } people(dt);
+    if (!O) return; O.t += dt; if (!O.over && (O.go || O.side === "old" || O.T.tram)) skyWait(20); if (O.wait && (O.q.ready || (O.wait.t += dt) > (O.side === "old" && !O.wait.dark ? 2.5 : WAIT))) { const w = O.wait; O.wait = null; w.go(); } rolling(dt); if (!O.go && O.stir > 0) O.stir = Math.max(0, O.stir - dt * 2.4); if (O.two && O.root.visible) { const x = O.T.w_.x - O.off, see = ctx.gfx && ctx.gfx.tier === "low" ? 90 : 135; for (const b of O.T.o.bits) b.visible = Math.abs(b.userData.mid - x) < see; O.two.sync(); } people(dt);
     O.lift = lerp(O.lift || 0, O.side === "old" && !O.go ? 1 : 0, 1 - Math.exp(-dt * 1.6));
     O.close = lerp(O.close, O.side === "old" && O.said && girls() > -0.6 ? 1 : 0, 1 - Math.exp(-dt * 1.2));
 }
