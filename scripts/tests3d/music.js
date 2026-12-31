@@ -78,7 +78,7 @@ module.exports = {
     const hide = h => t.L(`(Object.defineProperty(document, "hidden", { configurable: true, get: () => ${h} }), document.dispatchEvent(new Event("visibilitychange")), true)`);
     await set("../court.mp3"); await hide(true); await wait(900);
     st = await now(); t.check("the app in the background: silence", silent(st), JSON.stringify(st));
-    await hide(false); await wait(1200);
+    await hide(false); await t.L(`import("./js/core/screens.js").then(m => (m.resume(), true))`); await wait(1200);       // (the game paused itself: ▶ goes on)
     st = await now(); e = await ear(); t.check("…back again: the wanted song, alone", only(st, "../court.mp3") && alone(e), JSON.stringify([st, e]));
     await fresh(300);
     await set("../walking.mp3"); await wait(250); await t.L(`${AUDIO}.then(m => (m.toggleMusic(), true))`); await wait(900);
@@ -99,9 +99,10 @@ module.exports = {
     const mf = () => t.L(`${AUDIO}.then(m => m.musicMuffleInfo())`), foot = k => t.L(`${AUDIO}.then(m => (m.setMusicMuffle(${k}), true))`);
     await t.L(`(Object.defineProperty(navigator, "userAgent", { configurable: true, get: () => "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148" }), ${AUDIO}.then(m => (m.debugReprobe(), true)))`);
     await wait(400); await t.L(`(window.__cmes = 0, window.__cme = AudioContext.prototype.createMediaElementSource, AudioContext.prototype.createMediaElementSource = function (el) { window.__cmes++; return window.__cme.call(this, el); }, true)`);
-    await set("../salon.mp3"); await wait(700); await foot(0.72); await wait(500);
+    await set("../salon.mp3"); await wait(700); await g(`(ctx.paused = true, true)`); await foot(0.72);      // (paused: features/feel sets the muffle in every frame she drives) await wait(500);
     st = await now(); t.check("iPad, on foot: a little quieter, not through the page's sound chain", (await t.L(`window.__cmes`)) === 0 && st.playing.length === 1 && st.playing[0].vol < 0.27 && st.playing[0].vol > 0.15, JSON.stringify([st, await mf()]));
     await foot(0); await wait(500); st = await now(); t.check("iPad: …and as it was in the car", Math.abs(st.playing[0].vol - 0.32) < 0.01, JSON.stringify(st));
+    await g(`(ctx.paused = false, true)`);
     await t.L(`(AudioContext.prototype.createMediaElementSource = window.__cme, delete navigator.userAgent, ${AUDIO}.then(m => (m.debugReprobe(), true)))`); await wait(400);
 
     // ── an iPhone: volume can't be set; a set reads back until the next task, then it's 1 again ──
