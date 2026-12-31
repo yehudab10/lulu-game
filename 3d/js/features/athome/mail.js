@@ -29,10 +29,12 @@ export class Mail extends Stays {
     listen() { const el = document.getElementById("scene"), f = e => { if (this.asks && !ctx.paused) { this.wants = this.nearest(e.clientX, e.clientY); this.asks.hit = true; } }; el.addEventListener("pointerdown", f); this.unhand = () => el.removeEventListener("pointerdown", f); }
     /** which one a finger means: the nearest that lies there */
     nearest(x, y) { let b = null, d = 1e9; for (const m of this.mail) if (m.on && m.i !== this.up_) { _v.set(m.x, m.y, m.z).project(this.set.camera); const e = Math.hypot((_v.x + 1) / 2 * innerWidth - x, (1 - _v.y) / 2 * innerHeight - y); if (e < d) { d = e; b = m.i; } } return b; }
+    /** (well inside the picture: a thumb has to fit) */
+    shown(m) { _v.set(m.x, m.y, m.z).project(this.set.camera); return Math.abs(_v.x) < (innerWidth >= innerHeight ? 0.6 : 0.78) && Math.abs(_v.y) < 1 - 60 / innerHeight; }
     /** those one can still see beside the card, the nearest first */
     get beside() { const w = innerWidth >= innerHeight, c = this.set.camera, L = this.mail.filter(q => q.on && q.i !== this.up_), out = L.filter(m => { _v.set(m.x, m.y, m.z).project(c); return Math.abs(_v.x) < 0.88 && _v.y > -0.88 && (w ? Math.abs(_v.x) > 0.62 : _v.y < -0.30); }); return (out.length ? out : L).sort((a, b) => b.z - a.z); }
     /** the one the hand is over: on top, near the front, in the picture */
-    get first() { if (this.f_ == null) this.f_ = this.mail.filter(m => m.on && Math.abs(m.x - this.mid) < (innerWidth >= innerHeight ? 1.6 : 0.6)).sort((a, b) => b.z + b.y * 9 - a.z - a.y * 9)[0]; return this.f_; }
+    get first() { if (this.f_ == null) this.f_ = this.mail.filter(m => m.on && this.shown(m)).sort((a, b) => b.z + b.y * 9 - a.z - a.y * 9)[0]; return this.f_; }
     script() {
         return async () => {
             const M = this.mail, L = this.L, S = this.life; this.corner(this.kitchen); await this.wait(T.pots); this.corner(null); await this.wait(T.first); this.comes(M[0]); L.look(new V3(M[0].x, 0.62, M[0].z + 0.15)); await this.wait(0.8); this.stop_ = true; await this.wait(T.two - 0.8); this.comes(M[1]); await this.wait(0.22); this.comes(M[2]); await this.wait(T.rest); L.look(null);
