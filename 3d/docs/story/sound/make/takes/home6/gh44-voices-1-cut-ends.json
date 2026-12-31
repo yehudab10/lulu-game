@@ -1,0 +1,598 @@
+{
+"lulu6.17kwz26+7~1": {
+"ends": [
+[
+"Lulu?",
+[
+1.8,
+1.1
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+4~1": {
+"ends": [
+[
+"Lulu?",
+[
+4.3,
+2.9
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"lulu6.17kwz26+5~1": {
+"ends": [
+[
+"Lulu?",
+[
+2.6,
+1.9
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+6~1": {
+"ends": [
+[
+"Lulu?",
+[
+3.1,
+2.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lv1q5.trial~1": {
+"ends": [
+[
+"LEAVE it!",
+null,
+""
+],
+[
+"Lulu!",
+[
+12.0,
+4.9
+],
+"climbs"
+],
+[
+"Leave it like THAT!",
+[
+-4.8,
+-0.9
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"lulu6.17kwz26+7~2": {
+"ends": [
+[
+"Lulu?",
+[
+2.0,
+1.7
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"lulu6.17kwz26+4~2": {
+"ends": [
+[
+"Lulu?",
+[
+0.5,
+0.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+5~2": {
+"ends": [
+[
+"Lulu?",
+[
+-2.3,
+-0.6
+],
+"falls"
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+6~2": {
+"ends": [
+[
+"Lulu?",
+[
+4.1,
+2.6
+],
+""
+]
+],
+"ipa": "d l uː l uː",
+"names": []
+},
+"lv1q5.trial~2": {
+"ends": [
+[
+"LEAVE it!",
+[
+-4.8,
+-4.9
+],
+""
+],
+[
+"Lulu!",
+[
+-5.5,
+-2.1
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-4.8,
+-1.6
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"lulu6.17kwz26+7~3": {
+"ends": [
+[
+"Lulu?",
+[
+1.3,
+0.6
+],
+""
+]
+],
+"ipa": "l uː",
+"names": []
+},
+"lulu6.17kwz26+4~3": {
+"ends": [
+[
+"Lulu?",
+[
+2.6,
+1.9
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+5~3": {
+"ends": [
+[
+"Lulu?",
+[
+2.4,
+1.4
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+6~3": {
+"ends": [
+[
+"Lulu?",
+[
+4.6,
+3.8
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"lv1q5.trial~3": {
+"ends": [
+[
+"LEAVE it!",
+[
+0.0,
+-2.0
+],
+""
+],
+[
+"Lulu!",
+[
+6.3,
+5.9
+],
+"climbs"
+],
+[
+"Leave it like THAT!",
+[
+-9.8,
+-7.0
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"lulu6.17kwz26+7~4": {
+"ends": [
+[
+"Lulu?",
+[
+1.0,
+0.4
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+4~4": {
+"ends": [
+[
+"Lulu?",
+[
+7.6,
+5.7
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+5~4": {
+"ends": [
+[
+"Lulu?",
+[
+0.4,
+0.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+6~4": {
+"ends": [
+[
+"Lulu?",
+[
+0.6,
+0.1
+],
+""
+]
+],
+"ipa": "t l uː l uː",
+"names": []
+},
+"lv1q5.trial~4": {
+"ends": [
+[
+"LEAVE it!",
+[
+2.6,
+0.0
+],
+"climbs"
+],
+[
+"Lulu!",
+[
+5.2,
+1.7
+],
+"climbs"
+],
+[
+"Leave it like THAT!",
+[
+-10.1,
+-7.2
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"lulu6.17kwz26+7~5": {
+"ends": [
+[
+"Lulu?",
+[
+4.8,
+2.8
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+4~5": {
+"ends": [
+[
+"Lulu?",
+[
+-0.4,
+0.0
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+5~5": {
+"ends": [
+[
+"Lulu?",
+[
+3.0,
+2.1
+],
+""
+]
+],
+"ipa": "l l ʉ",
+"names": []
+},
+"lulu6.17kwz26+6~5": {
+"ends": [
+[
+"Lulu?",
+[
+2.9,
+2.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lv1q5.trial~5": {
+"ends": [
+[
+"LEAVE it!",
+null,
+""
+],
+[
+"Lulu!",
+[
+8.0,
+3.3
+],
+"climbs"
+],
+[
+"Leave it like THAT!",
+[
+-3.2,
+-3.0
+],
+""
+]
+],
+"ipa": "v ɛ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"lulu6.17kwz26+7~6": {
+"ends": [
+[
+"Lulu?",
+[
+0.9,
+0.3
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"lulu6.17kwz26+4~6": {
+"ends": [
+[
+"Lulu?",
+[
+0.5,
+0.1
+],
+""
+]
+],
+"ipa": "b l uː l ʉ",
+"names": []
+},
+"lulu6.17kwz26+5~6": {
+"ends": [
+[
+"Lulu?",
+[
+0.7,
+0.4
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+6~6": {
+"ends": [
+[
+"Lulu?",
+[
+1.8,
+1.1
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"lv1q5.trial~6": {
+"ends": [
+[
+"LEAVE it!",
+[
+-2.0,
+-1.3
+],
+""
+],
+[
+"Lulu!",
+[
+-4.0,
+-2.3
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-0.6,
+-1.4
+],
+""
+]
+],
+"ipa": "v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"lulu6.17kwz26+7~7": {
+"ends": [
+[
+"Lulu?",
+[
+1.3,
+0.9
+],
+""
+]
+],
+"ipa": "l ʉ l uː",
+"names": []
+},
+"lulu6.17kwz26+4~7": {
+"ends": [
+[
+"Lulu?",
+[
+-2.4,
+-1.4
+],
+"falls"
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"lulu6.17kwz26+5~7": {
+"ends": [
+[
+"Lulu?",
+[
+2.5,
+1.5
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+6~7": {
+"ends": [
+[
+"Lulu?",
+[
+0.8,
+0.6
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"lv1q5.trial~7": {
+"ends": [
+[
+"LEAVE it!",
+[
+8.7,
+1.5
+],
+"climbs"
+],
+[
+"Lulu!",
+[
+-9.1,
+-4.4
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-4.8,
+-0.8
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+}
+}

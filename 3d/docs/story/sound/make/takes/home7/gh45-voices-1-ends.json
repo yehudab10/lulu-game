@@ -1,0 +1,1589 @@
+{
+"pullyourhouse.1qyyg58~1": {
+"ends": [
+[
+"It's Lulu.",
+[
+-0.8,
+-1.2
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-5.9,
+-7.1
+],
+""
+],
+[
+"So you know.",
+[
+-1.4,
+-0.7
+],
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʊ l ɪ ŋ j h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+1~1": {
+"ends": [
+[
+"It's Lulu.",
+[
+-9.5,
+-4.8
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-4.2,
+-4.4
+],
+""
+],
+[
+"So you know.",
+[
+-4.7,
+-4.3
+],
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɔːɹ h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w~1": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w1~1": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p oʊ l ɪ ŋ j ɚ h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"sitalready.1n8e4ct~1": {
+"ends": [
+[
+"Sit.",
+[
+-0.6,
+-0.4
+],
+""
+],
+[
+"Everybody.",
+[
+0.2,
+-0.1
+],
+""
+],
+[
+"It's cold already.",
+[
+-8.4,
+-7.9
+],
+""
+]
+],
+"ipa": "s ɪ t ɛ v ɹ i b ʌ d i ɪ t s k oʊ l d ɔː l ɹ ɛ d i",
+"names": []
+},
+"nojacket.1h8x9lj+1~1": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+4.8,
+3.8
+],
+"climbs"
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"clearatable.ix253r~1": {
+"ends": [
+[
+"Go on up.",
+[
+-1.1,
+-0.8
+],
+""
+],
+[
+"Clear a table.",
+[
+-10.7,
+-10.9
+],
+""
+]
+],
+"ipa": "ɡ oʊ ɔ n ʌ p k l iː ɹ ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj+2~1": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-1.7,
+-4.7
+],
+""
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d ð ə s uː p",
+"names": []
+},
+"nojacket.1h8x9lj~1": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+5.6,
+2.6
+],
+"climbs"
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"usingthis.1bci0ey~1": {
+"ends": [
+[
+"Is anybody using this?",
+[
+2.8,
+4.5
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ d i j uː z ɪ ŋ ð ɪ s",
+"names": []
+},
+"heresatable.3dczih~1": {
+"ends": [
+[
+"Here's a table!",
+[
+-9.7,
+-11.3
+],
+""
+]
+],
+"ipa": "h iː z ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj~1": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-13.1,
+-11.9
+],
+""
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə k oʊ l d",
+"names": []
+},
+"inthearea.rexi0q~1": {
+"ends": [
+[
+"I was in the area.",
+[
+-6.6,
+-6.6
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z ɪ n ð ɪ ɛ ɹ i ɐ",
+"names": []
+},
+"shouldbesix.k8v43l~1": {
+"ends": [
+[
+"There should be six.",
+[
+0.9,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "ð ɛɹ ʃ ə d b iː s ɪ k s",
+"names": []
+},
+"pullyourhouse.1qyyg58~2": {
+"ends": [
+[
+"It's Lulu.",
+[
+-7.5,
+-3.6
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-4.6,
+-5.5
+],
+""
+],
+[
+"So you know.",
+[
+6.0,
+5.9
+],
+"climbs"
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʊ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+1~2": {
+"ends": [
+[
+"It's Lulu.",
+[
+3.1,
+3.4
+],
+"climbs"
+],
+[
+"We're pulling your house.",
+[
+-10.2,
+-9.5
+],
+""
+],
+[
+"So you know.",
+[
+-12.2,
+-7.4
+],
+""
+]
+],
+"ipa": "h ɪ t s l uː l uː w ɜː p ʊ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w~2": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p oʊ l ɪ ŋ j ɚ h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w1~2": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "h ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"sitalready.1n8e4ct~2": {
+"ends": [
+[
+"Sit.",
+null,
+""
+],
+[
+"Everybody.",
+[
+0.2,
+-0.2
+],
+""
+],
+[
+"It's cold already.",
+[
+-7.1,
+-7.4
+],
+""
+]
+],
+"ipa": "s ɪ t ɛ v ɹ i b ʌ d i h ɪ t s k oʊ l d ɔː l ɹ ɛ d i",
+"names": []
+},
+"nojacket.1h8x9lj+1~2": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+2.2,
+2.1
+],
+"climbs"
+]
+],
+"ipa": "j oʊ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"clearatable.ix253r~2": {
+"ends": [
+[
+"Go on up.",
+[
+-9.1,
+-7.9
+],
+""
+],
+[
+"Clear a table.",
+[
+-1.0,
+-3.1
+],
+""
+]
+],
+"ipa": "ɡ oʊ ɑː n ʌ p k l iː ɹ ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj+2~2": {
+"ends": [
+[
+"It's gotten cold.",
+[
+2.6,
+2.1
+],
+"climbs"
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d ð ə s uː p",
+"names": []
+},
+"nojacket.1h8x9lj~2": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+-7.4,
+-8.1
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"usingthis.1bci0ey~2": {
+"ends": [
+[
+"Is anybody using this?",
+[
+4.4,
+3.0
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ d i j uː z ɪ ŋ ð ɪ s",
+"names": []
+},
+"heresatable.3dczih~2": {
+"ends": [
+[
+"Here's a table!",
+[
+-14.9,
+-13.0
+],
+""
+]
+],
+"ipa": "h ɪɹ ɹ z ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj~2": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-11.7,
+-8.4
+],
+""
+]
+],
+"ipa": "ɪ t ɡ ɑː t ə n k oʊ l d",
+"names": []
+},
+"inthearea.rexi0q~2": {
+"ends": [
+[
+"I was in the area.",
+[
+-6.0,
+-9.0
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z ɪ n ð ɪ ɛ ɹ ɐ",
+"names": []
+},
+"shouldbesix.k8v43l~2": {
+"ends": [
+[
+"There should be six.",
+[
+3.9,
+3.9
+],
+"climbs"
+]
+],
+"ipa": "ð ɛɹ ʃ ʊ d b iː s ɪ k s",
+"names": []
+},
+"pullyourhouse.1qyyg58~3": {
+"ends": [
+[
+"It's Lulu.",
+[
+-6.6,
+-3.6
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-6.7,
+-6.5
+],
+""
+],
+[
+"So you know.",
+[
+4.8,
+4.1
+],
+"climbs"
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+1~3": {
+"ends": [
+[
+"It's Lulu.",
+[
+-13.4,
+-8.4
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-8.1,
+-7.6
+],
+""
+],
+[
+"So you know.",
+[
+-3.9,
+-3.1
+],
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʊ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w~3": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p oʊ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w1~3": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"sitalready.1n8e4ct~3": {
+"ends": [
+[
+"Sit.",
+null,
+""
+],
+[
+"Everybody.",
+[
+0.9,
+0.1
+],
+"hangs"
+],
+[
+"It's cold already.",
+[
+-7.9,
+-7.6
+],
+""
+]
+],
+"ipa": "s ɪ t ɛ v ɹ i b ʌ d i ɪ t s k oʊ l d ɔː l ɹ ɛ d i",
+"names": []
+},
+"nojacket.1h8x9lj+1~3": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+-5.6,
+-3.7
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"clearatable.ix253r~3": {
+"ends": [
+[
+"Go on up.",
+[
+0.5,
+0.4
+],
+"hangs"
+],
+[
+"Clear a table.",
+[
+-10.4,
+-8.8
+],
+""
+]
+],
+"ipa": "ɡ oʊ ɔ n ʌ p k l iː ɹ ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj+2~3": {
+"ends": [
+[
+"It's gotten cold.",
+[
+6.4,
+2.5
+],
+"climbs"
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d ð ə s uː p",
+"names": []
+},
+"nojacket.1h8x9lj~3": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+2.0,
+0.1
+],
+"climbs"
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"usingthis.1bci0ey~3": {
+"ends": [
+[
+"Is anybody using this?",
+[
+5.6,
+6.2
+],
+""
+]
+],
+"ipa": "h ɪ z ɛ n i b ʌ d i j uː z ɪ ŋ ð ɪ s",
+"names": []
+},
+"heresatable.3dczih~3": {
+"ends": [
+[
+"Here's a table!",
+[
+-1.9,
+-2.7
+],
+""
+]
+],
+"ipa": "h ɪ ɹ z ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj~3": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-3.7,
+-2.3
+],
+""
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d",
+"names": []
+},
+"inthearea.rexi0q~3": {
+"ends": [
+[
+"I was in the area.",
+[
+-4.1,
+-3.9
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z ɪ n ð ɪ ɛ ɹ ɐ",
+"names": []
+},
+"shouldbesix.k8v43l~3": {
+"ends": [
+[
+"There should be six.",
+[
+4.2,
+5.0
+],
+"climbs"
+]
+],
+"ipa": "ð ɛ ʃ ə d b iː s ɪ k s",
+"names": []
+},
+"pullyourhouse.1qyyg58~4": {
+"ends": [
+[
+"It's Lulu.",
+[
+-12.0,
+-6.5
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-2.9,
+-4.6
+],
+""
+],
+[
+"So you know.",
+[
+-9.1,
+-5.1
+],
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+1~4": {
+"ends": [
+[
+"It's Lulu.",
+[
+-12.5,
+-7.3
+],
+""
+],
+[
+"We're pulling your house.",
+[
+5.4,
+5.1
+],
+"climbs"
+],
+[
+"So you know.",
+[
+-8.6,
+-7.0
+],
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʊ l ɪ ŋ j ɚ h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w~4": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p oʊ l ɪ ŋ j ɚ h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w1~4": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɚ h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"sitalready.1n8e4ct~4": {
+"ends": [
+[
+"Sit.",
+null,
+""
+],
+[
+"Everybody.",
+[
+-0.4,
+-0.5
+],
+""
+],
+[
+"It's cold already.",
+[
+-4.0,
+-3.5
+],
+""
+]
+],
+"ipa": "s ɪ t ɛ v ɹ i b ʌ d i ɪ t s k oʊ l d ɑː l ɹ ɛ d i",
+"names": []
+},
+"nojacket.1h8x9lj+1~4": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+0.6,
+0.5
+],
+"hangs"
+]
+],
+"ipa": "j oʊ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"clearatable.ix253r~4": {
+"ends": [
+[
+"Go on up.",
+[
+5.8,
+4.5
+],
+"climbs"
+],
+[
+"Clear a table.",
+[
+-8.2,
+-3.3
+],
+""
+]
+],
+"ipa": "ɡ oʊ ɑː n ʌ p k l iː ɹ ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj+2~4": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-3.9,
+-4.4
+],
+""
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d ð ə s uː p",
+"names": []
+},
+"nojacket.1h8x9lj~4": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+-3.5,
+-5.5
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"usingthis.1bci0ey~4": {
+"ends": [
+[
+"Is anybody using this?",
+[
+1.6,
+0.7
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ d i j uː z ɪ ŋ ð ɪ s",
+"names": []
+},
+"heresatable.3dczih~4": {
+"ends": [
+[
+"Here's a table!",
+[
+-0.8,
+-2.0
+],
+""
+]
+],
+"ipa": "h ɪ ɹ ɪ z ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj~4": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-7.6,
+-5.8
+],
+""
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d",
+"names": []
+},
+"inthearea.rexi0q~4": {
+"ends": [
+[
+"I was in the area.",
+[
+-2.9,
+-5.6
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z ɪ n ð ɪ ɛ ɹ ɐ",
+"names": []
+},
+"shouldbesix.k8v43l~4": {
+"ends": [
+[
+"There should be six.",
+[
+-2.0,
+-2.1
+],
+""
+]
+],
+"ipa": "ð ɛɹ ʃ ə d b iː s ɪ k s",
+"names": []
+},
+"pullyourhouse.1qyyg58~5": {
+"ends": [
+[
+"It's Lulu.",
+[
+-0.1,
+0.1
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-2.8,
+-4.0
+],
+""
+],
+[
+"So you know.",
+[
+3.4,
+3.2
+],
+"climbs"
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɚ h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+1~5": {
+"ends": [
+[
+"It's Lulu.",
+[
+-12.0,
+-2.7
+],
+""
+],
+[
+"We're pulling your house.",
+[
+2.0,
+2.0
+],
+"climbs"
+],
+[
+"So you know.",
+[
+-13.7,
+-7.8
+],
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʊ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w~5": {
+"ends": [
+[
+"It's Lulu.",
+[
+0.3,
+0.1
+],
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p oʊ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w1~5": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p oʊ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"sitalready.1n8e4ct~5": {
+"ends": [
+[
+"Sit.",
+[
+-0.8,
+-0.6
+],
+""
+],
+[
+"Everybody.",
+[
+0.2,
+0.0
+],
+""
+],
+[
+"It's cold already.",
+[
+-10.1,
+-7.6
+],
+""
+]
+],
+"ipa": "s ɪ t ɛ v ɹ i b ʌ d i ɪ t s k oʊ l d ɔː l ɹ ɛ d i",
+"names": []
+},
+"nojacket.1h8x9lj+1~5": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+4.3,
+5.4
+],
+"climbs"
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"clearatable.ix253r~5": {
+"ends": [
+[
+"Go on up.",
+[
+-3.3,
+-3.0
+],
+""
+],
+[
+"Clear a table.",
+[
+-3.6,
+-5.3
+],
+""
+]
+],
+"ipa": "ɡ oʊ ɑː n ʌ p k l iː ɹ ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj+2~5": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-8.3,
+-3.6
+],
+""
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d ð ə s uː p",
+"names": []
+},
+"nojacket.1h8x9lj~5": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+-9.5,
+-6.0
+],
+""
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"usingthis.1bci0ey~5": {
+"ends": [
+[
+"Is anybody using this?",
+[
+1.4,
+1.3
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ d i j uː z ɪ ŋ ð ɪ s",
+"names": []
+},
+"heresatable.3dczih~5": {
+"ends": [
+[
+"Here's a table!",
+[
+-10.5,
+-10.9
+],
+""
+]
+],
+"ipa": "h ɪɹ ɹ z ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj~5": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-8.9,
+-4.6
+],
+""
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d",
+"names": []
+},
+"inthearea.rexi0q~5": {
+"ends": [
+[
+"I was in the area.",
+[
+-5.2,
+-4.1
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z ɪ n ð ɪ ɛ ɹ i ɐ",
+"names": []
+},
+"shouldbesix.k8v43l~5": {
+"ends": [
+[
+"There should be six.",
+[
+-2.1,
+-0.7
+],
+""
+]
+],
+"ipa": "ð ɛ ʃ ʊ d b iː s ɪ k s",
+"names": []
+},
+"pullyourhouse.1qyyg58~6": {
+"ends": [
+[
+"It's Lulu.",
+[
+-9.5,
+-7.0
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-5.2,
+-5.6
+],
+""
+],
+[
+"So you know.",
+[
+-10.8,
+-9.7
+],
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʊ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+1~6": {
+"ends": [
+[
+"It's Lulu.",
+[
+-5.5,
+-4.3
+],
+""
+],
+[
+"We're pulling your house.",
+[
+-5.1,
+-6.6
+],
+""
+],
+[
+"So you know.",
+[
+-6.3,
+-4.9
+],
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɚ h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w~6": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"pullyourhouse.1qyyg58+w1~6": {
+"ends": [
+[
+"It's Lulu.",
+null,
+""
+],
+[
+"We're pulling your house.",
+null,
+""
+],
+[
+"So you know.",
+null,
+""
+]
+],
+"ipa": "ɪ t s l uː l uː w ɜː p ʌ l ɪ ŋ j ɜː h aʊ s s oʊ j uː n oʊ",
+"names": []
+},
+"sitalready.1n8e4ct~6": {
+"ends": [
+[
+"Sit.",
+null,
+""
+],
+[
+"Everybody.",
+[
+-0.3,
+-0.3
+],
+""
+],
+[
+"It's cold already.",
+[
+-4.8,
+-3.7
+],
+""
+]
+],
+"ipa": "s ɪ t ɛ v ɹ i b ʌ d i ɪ t s k oʊ l d ɔː l ɹ ɛ d i",
+"names": []
+},
+"nojacket.1h8x9lj+1~6": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+5.3,
+0.3
+],
+"climbs"
+]
+],
+"ipa": "j ɔːɹ ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"clearatable.ix253r~6": {
+"ends": [
+[
+"Go on up.",
+[
+-8.9,
+-8.3
+],
+""
+],
+[
+"Clear a table.",
+[
+-1.9,
+-3.2
+],
+""
+]
+],
+"ipa": "ɡ oʊ ɑː n ʌ p k l iː ɹ ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj+2~6": {
+"ends": [
+[
+"It's gotten cold.",
+[
+0.9,
+-2.2
+],
+""
+]
+],
+"ipa": "ɪ t s ɡ ɑː t ə n k oʊ l d ð ə s uː p",
+"names": []
+},
+"nojacket.1h8x9lj~6": {
+"ends": [
+[
+"You're out without a JACKET.",
+[
+1.4,
+1.3
+],
+"hangs"
+]
+],
+"ipa": "j uː ɹ aʊ t w ɪ ð aʊ ɾ ɐ dʒ æ k ɪ t",
+"names": []
+},
+"usingthis.1bci0ey~6": {
+"ends": [
+[
+"Is anybody using this?",
+[
+3.5,
+6.3
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ d i j uː z ɪ ŋ ð ɪ s",
+"names": []
+},
+"heresatable.3dczih~6": {
+"ends": [
+[
+"Here's a table!",
+[
+-2.3,
+-2.5
+],
+""
+]
+],
+"ipa": "h ɪ ɹ z ɐ t eɪ b əl",
+"names": []
+},
+"gottencold.if24aj~6": {
+"ends": [
+[
+"It's gotten cold.",
+[
+-8.8,
+-6.8
+],
+""
+]
+],
+"ipa": "h ɪ t s ɡ ɑː t ə n k oʊ l d",
+"names": []
+},
+"inthearea.rexi0q~6": {
+"ends": [
+[
+"I was in the area.",
+[
+-6.0,
+-6.2
+],
+""
+]
+],
+"ipa": "aɪ w ʌ z ɪ n ð ɪ ɛ ɹ ɐ",
+"names": []
+},
+"shouldbesix.k8v43l~6": {
+"ends": [
+[
+"There should be six.",
+[
+1.3,
+-1.6
+],
+""
+]
+],
+"ipa": "ð ɛɹ ʃ ə d b iː s ɪ k s",
+"names": []
+}
+}

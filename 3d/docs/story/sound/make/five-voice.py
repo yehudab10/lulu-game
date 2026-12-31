@@ -70,6 +70,7 @@ def where(l):
     # chapter 7
     if l['key'] in('lobby6','forthepainters','isthisaman'): return 'phone'
     if l['key']=='heresatable': return 'next door'      # (through the floor)
+    if l['key'].startswith('goodevening7'): return 'room'      # (his own dinner table)
     if b in('h7.4','h7.5','h7.6') or l['key']=='myhouse7': return 'street'
     if b[:3]=='h7.': return 'room'
     # chapter 6

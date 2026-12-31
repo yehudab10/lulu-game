@@ -1934,23 +1934,23 @@
 "goodevening7": {
 "mark": "17v4q3y",
 "said": "Good evening.",
-"secs": 1.32,
-"seed": 1,
-"where": "street"
+"secs": 0.68,
+"seed": 5,
+"where": "room"
 },
 "goodevening7b": {
 "mark": "17v4q3y",
 "said": "Good evening.",
-"secs": 0.6,
+"secs": 0.57,
 "seed": 4,
-"where": "street"
+"where": "room"
 },
 "goodevening7c": {
 "mark": "17v4q3y",
 "said": "Good evening.",
-"secs": 0.69,
+"secs": 0.6,
 "seed": 2,
-"where": "street"
+"where": "room"
 },
 "goodhere": {
 "mark": "owtask",

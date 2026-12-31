@@ -1,0 +1,674 @@
+{
+"didntsay6.qqxg5c+2~1": {
+"ends": [
+[
+"You didn't SAY!",
+[
+8.4,
+6.0
+],
+"climbs"
+]
+],
+"ipa": "h j uː d ɪ d ə n t s eɪ",
+"names": []
+},
+"giveitback.1jt28cg+1~1": {
+"ends": [
+[
+"I'll give it back.",
+[
+-6.0,
+-4.3
+],
+""
+]
+],
+"ipa": "ɑː l ɡ ɪ v ɪ t b æ k",
+"names": []
+},
+"inaminute.1a3vq8v+1~1": {
+"ends": [
+[
+"In a minute.",
+[
+-8.1,
+-8.0
+],
+""
+]
+],
+"ipa": "ɪ n ɐ m ɪ n ɪ t",
+"names": []
+},
+"myturn.4lxp7f+1~1": {
+"ends": [
+[
+"It's MY turn.",
+[
+-1.4,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ t ɜː n",
+"names": []
+},
+"didntask.18pgfwn+1~1": {
+"ends": [
+[
+"You didn't ask, love.",
+[
+-5.0,
+-6.6
+],
+""
+]
+],
+"ipa": "j uː d ɪ d ə n t æ s k l ʌ v",
+"names": []
+},
+"enoughlove.fxayd9+1~1": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-0.4,
+-2.3
+],
+""
+]
+],
+"ipa": "ð æ t s ᵻ n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"itslate6.1k9bu5o+1~1": {
+"ends": [
+[
+"It's late.",
+[
+-3.1,
+-3.0
+],
+""
+]
+],
+"ipa": "ɪ t s l eɪ t",
+"names": []
+},
+"thatishers.1vb7k9y+1~1": {
+"ends": [
+[
+"That's hers, you know.",
+[
+4.5,
+0.6
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s h ɜː z j uː n oʊ",
+"names": []
+},
+"didntsay6.qqxg5c+2~2": {
+"ends": [
+[
+"You didn't SAY!",
+[
+6.2,
+4.7
+],
+"climbs"
+]
+],
+"ipa": "j uː d ɪ n t s eɪ",
+"names": []
+},
+"giveitback.1jt28cg+1~2": {
+"ends": [
+[
+"I'll give it back.",
+[
+-6.7,
+-5.0
+],
+""
+]
+],
+"ipa": "ɑː l ɡ ɪ v ɪ t b æ k",
+"names": []
+},
+"inaminute.1a3vq8v+1~2": {
+"ends": [
+[
+"In a minute.",
+[
+-7.6,
+-7.2
+],
+""
+]
+],
+"ipa": "ɪ n ɐ m ɪ n ɪ t",
+"names": []
+},
+"myturn.4lxp7f+1~2": {
+"ends": [
+[
+"It's MY turn.",
+[
+-5.8,
+-5.2
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ t ɜː n",
+"names": []
+},
+"didntask.18pgfwn+1~2": {
+"ends": [
+[
+"You didn't ask, love.",
+[
+-2.8,
+-4.0
+],
+""
+]
+],
+"ipa": "j uː d ɪ d ə n t æ s k l ʌ v",
+"names": []
+},
+"enoughlove.fxayd9+1~2": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-1.2,
+-2.3
+],
+""
+]
+],
+"ipa": "ð æ t s ᵻ n ʌ f f ɚ m i l ʌ v",
+"names": []
+},
+"itslate6.1k9bu5o+1~2": {
+"ends": [
+[
+"It's late.",
+[
+-5.3,
+-5.5
+],
+""
+]
+],
+"ipa": "ɪ t s l eɪ t",
+"names": []
+},
+"thatishers.1vb7k9y+1~2": {
+"ends": [
+[
+"That's hers, you know.",
+[
+-0.3,
+-0.6
+],
+""
+]
+],
+"ipa": "ð æ t s h ɜː z j uː n oʊ",
+"names": []
+},
+"didntsay6.qqxg5c+2~3": {
+"ends": [
+[
+"You didn't SAY!",
+[
+-12.6,
+-10.9
+],
+""
+]
+],
+"ipa": "j uː d ɪ d n s eɪ",
+"names": []
+},
+"giveitback.1jt28cg+1~3": {
+"ends": [
+[
+"I'll give it back.",
+[
+-6.6,
+-6.5
+],
+""
+]
+],
+"ipa": "h ɔ l ɡ ɪ v ɪ t b æ k",
+"names": []
+},
+"inaminute.1a3vq8v+1~3": {
+"ends": [
+[
+"In a minute.",
+[
+4.7,
+4.8
+],
+"climbs"
+]
+],
+"ipa": "ɪ n ɐ m ɪ n ɪ t",
+"names": []
+},
+"myturn.4lxp7f+1~3": {
+"ends": [
+[
+"It's MY turn.",
+[
+-1.8,
+-5.3
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ t ɜː n",
+"names": []
+},
+"didntask.18pgfwn+1~3": {
+"ends": [
+[
+"You didn't ask, love.",
+[
+-3.5,
+-5.3
+],
+""
+]
+],
+"ipa": "j uː d ɪ d ə n t æ s k l ʌ v",
+"names": []
+},
+"enoughlove.fxayd9+1~3": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-1.0,
+-2.8
+],
+""
+]
+],
+"ipa": "ð æ t s ᵻ n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"itslate6.1k9bu5o+1~3": {
+"ends": [
+[
+"It's late.",
+[
+-3.0,
+-2.5
+],
+""
+]
+],
+"ipa": "ɪ t s l eɪ t",
+"names": []
+},
+"thatishers.1vb7k9y+1~3": {
+"ends": [
+[
+"That's hers, you know.",
+[
+-1.3,
+-1.7
+],
+""
+]
+],
+"ipa": "ð æ t s h ɜː z j uː n oʊ",
+"names": []
+},
+"didntsay6.qqxg5c+2~4": {
+"ends": [
+[
+"You didn't SAY!",
+[
+6.0,
+2.5
+],
+"climbs"
+]
+],
+"ipa": "j uː d ɪ n s eɪ",
+"names": []
+},
+"giveitback.1jt28cg+1~4": {
+"ends": [
+[
+"I'll give it back.",
+[
+-3.8,
+-4.2
+],
+""
+]
+],
+"ipa": "ɑː l ɡ ɪ v ɪ t b æ k",
+"names": []
+},
+"inaminute.1a3vq8v+1~4": {
+"ends": [
+[
+"In a minute.",
+[
+3.0,
+2.9
+],
+"climbs"
+]
+],
+"ipa": "ɪ n ɐ m ɪ n ɪ t",
+"names": []
+},
+"myturn.4lxp7f+1~4": {
+"ends": [
+[
+"It's MY turn.",
+[
+-2.8,
+-7.1
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ t ɜː n",
+"names": []
+},
+"didntask.18pgfwn+1~4": {
+"ends": [
+[
+"You didn't ask, love.",
+[
+-2.4,
+-4.1
+],
+""
+]
+],
+"ipa": "j uː d ɪ d ə n t æ s k l ʌ v",
+"names": []
+},
+"enoughlove.fxayd9+1~4": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-1.4,
+-4.3
+],
+""
+]
+],
+"ipa": "ð æ t s ᵻ n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"itslate6.1k9bu5o+1~4": {
+"ends": [
+[
+"It's late.",
+[
+-1.2,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ t s l eɪ t",
+"names": []
+},
+"thatishers.1vb7k9y+1~4": {
+"ends": [
+[
+"That's hers, you know.",
+[
+-0.7,
+-0.9
+],
+""
+]
+],
+"ipa": "ð æ t s h ɜː z j uː n oʊ",
+"names": []
+},
+"didntsay6.qqxg5c+2~5": {
+"ends": [
+[
+"You didn't SAY!",
+[
+7.4,
+5.3
+],
+"climbs"
+]
+],
+"ipa": "j uː d ɪ d ə n t s eɪ",
+"names": []
+},
+"giveitback.1jt28cg+1~5": {
+"ends": [
+[
+"I'll give it back.",
+[
+-4.6,
+-3.1
+],
+""
+]
+],
+"ipa": "ɑː l ɡ ɪ v ɪ t b æ k",
+"names": []
+},
+"inaminute.1a3vq8v+1~5": {
+"ends": [
+[
+"In a minute.",
+[
+-3.6,
+-3.7
+],
+""
+]
+],
+"ipa": "h ɪ n ɐ m ɪ n ɪ t",
+"names": []
+},
+"myturn.4lxp7f+1~5": {
+"ends": [
+[
+"It's MY turn.",
+[
+-1.5,
+-2.9
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ t ɜː n",
+"names": []
+},
+"didntask.18pgfwn+1~5": {
+"ends": [
+[
+"You didn't ask, love.",
+[
+-2.2,
+-3.3
+],
+""
+]
+],
+"ipa": "j uː d ɪ d ə n t æ s k l ʌ v",
+"names": []
+},
+"enoughlove.fxayd9+1~5": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-2.2,
+-4.3
+],
+""
+]
+],
+"ipa": "ð æ t s ɪ n ʌ f ɚ m i l ʌ v",
+"names": []
+},
+"itslate6.1k9bu5o+1~5": {
+"ends": [
+[
+"It's late.",
+[
+0.4,
+0.3
+],
+"hangs"
+]
+],
+"ipa": "ɪ t s l eɪ t",
+"names": []
+},
+"thatishers.1vb7k9y+1~5": {
+"ends": [
+[
+"That's hers, you know.",
+[
+1.4,
+-0.8
+],
+""
+]
+],
+"ipa": "ð æ t s h ɜː z j uː n oʊ",
+"names": []
+},
+"didntsay6.qqxg5c+2~6": {
+"ends": [
+[
+"You didn't SAY!",
+[
+-10.5,
+-9.5
+],
+""
+]
+],
+"ipa": "j uː d ɪ d ə n t s eɪ",
+"names": []
+},
+"giveitback.1jt28cg+1~6": {
+"ends": [
+[
+"I'll give it back.",
+[
+-7.4,
+-6.3
+],
+""
+]
+],
+"ipa": "h ɑː l ɡ ɪ v ɪ t b æ k",
+"names": []
+},
+"inaminute.1a3vq8v+1~6": {
+"ends": [
+[
+"In a minute.",
+[
+-9.4,
+-7.1
+],
+""
+]
+],
+"ipa": "s ɪ n ɐ m ɪ n ɪ t",
+"names": []
+},
+"myturn.4lxp7f+1~6": {
+"ends": [
+[
+"It's MY turn.",
+[
+0.3,
+-2.2
+],
+""
+]
+],
+"ipa": "ɪ t s m aɪ t ɜː n",
+"names": []
+},
+"didntask.18pgfwn+1~6": {
+"ends": [
+[
+"You didn't ask, love.",
+[
+-2.8,
+-4.2
+],
+""
+]
+],
+"ipa": "j uː d ɪ d ə n t æ s k l ʌ v",
+"names": []
+},
+"enoughlove.fxayd9+1~6": {
+"ends": [
+[
+"That's enough for me, love.",
+[
+-0.7,
+-3.5
+],
+""
+]
+],
+"ipa": "ð æ t s ᵻ n ʌ f f ɚ m iː l ʌ v",
+"names": []
+},
+"itslate6.1k9bu5o+1~6": {
+"ends": [
+[
+"It's late.",
+[
+-1.0,
+-1.3
+],
+""
+]
+],
+"ipa": "ɪ t s l eɪ t",
+"names": []
+},
+"thatishers.1vb7k9y+1~6": {
+"ends": [
+[
+"That's hers, you know.",
+[
+-1.0,
+-2.7
+],
+""
+]
+],
+"ipa": "ð æ t s h ɜː z j uː n oʊ",
+"names": []
+}
+}

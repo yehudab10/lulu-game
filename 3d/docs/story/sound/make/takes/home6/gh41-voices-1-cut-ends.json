@@ -1,0 +1,734 @@
+{
+"forwhat6.tqrkby+1~1": {
+"ends": [
+[
+"What is it for?",
+[
+-0.9,
+-1.9
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f oːɹ",
+"names": []
+},
+"lulu6.17kwz26+3~1": {
+"ends": [
+[
+"Lulu?",
+[
+2.2,
+1.5
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"ninehours.b297o3+1~1": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.7,
+-2.1
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26+1~1": {
+"ends": [
+[
+"Lulu?",
+[
+0.7,
+0.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+2~1": {
+"ends": [
+[
+"Lulu?",
+[
+3.5,
+2.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"madethesea.1pptr8p+1~1": {
+"ends": [
+[
+"I know.",
+[
+0.5,
+-0.1
+],
+""
+],
+[
+"I made the sea.",
+[
+-2.3,
+-1.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ m eɪ d ð ə s iː",
+"names": []
+},
+"onlythelamp.16on50i+1~1": {
+"ends": [
+[
+"Only the lamp.",
+[
+-8.1,
+-8.3
+],
+""
+],
+[
+"By the door.",
+[
+-7.8,
+-5.7
+],
+""
+],
+[
+"One minute.",
+[
+-7.4,
+-3.7
+],
+""
+]
+],
+"ipa": "oʊ n l i ð ə l æ m p b aɪ ð ə d oʊ w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"forwhat6.tqrkby+1~2": {
+"ends": [
+[
+"What is it for?",
+[
+-0.2,
+-0.7
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"lulu6.17kwz26+3~2": {
+"ends": [
+[
+"Lulu?",
+[
+3.0,
+2.1
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"ninehours.b297o3+1~2": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.3,
+-3.1
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26+1~2": {
+"ends": [
+[
+"Lulu?",
+[
+3.0,
+1.5
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"lulu6.17kwz26+2~2": {
+"ends": [
+[
+"Lulu?",
+[
+-1.1,
+-0.6
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"madethesea.1pptr8p+1~2": {
+"ends": [
+[
+"I know.",
+[
+-1.1,
+-1.0
+],
+""
+],
+[
+"I made the sea.",
+[
+-3.4,
+-1.9
+],
+""
+]
+],
+"ipa": "h aɪ n oʊ aɪ m eɪ d ð ə s iː",
+"names": []
+},
+"onlythelamp.16on50i+1~2": {
+"ends": [
+[
+"Only the lamp.",
+[
+-5.6,
+-6.3
+],
+""
+],
+[
+"By the door.",
+[
+-4.9,
+-4.9
+],
+""
+],
+[
+"One minute.",
+[
+-4.4,
+-0.2
+],
+""
+]
+],
+"ipa": "oʊ n l i ð ə l æ m p b aɪ ð ə d oʊ w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"forwhat6.tqrkby+1~3": {
+"ends": [
+[
+"What is it for?",
+[
+0.4,
+0.4
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"lulu6.17kwz26+3~3": {
+"ends": [
+[
+"Lulu?",
+[
+4.4,
+4.1
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"ninehours.b297o3+1~3": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.4,
+-2.5
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26+1~3": {
+"ends": [
+[
+"Lulu?",
+[
+4.9,
+3.5
+],
+""
+]
+],
+"ipa": "l ʉ l uː",
+"names": []
+},
+"lulu6.17kwz26+2~3": {
+"ends": [
+[
+"Lulu?",
+[
+0.9,
+0.5
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"madethesea.1pptr8p+1~3": {
+"ends": [
+[
+"I know.",
+[
+1.5,
+0.7
+],
+"hangs"
+],
+[
+"I made the sea.",
+[
+-4.6,
+-4.3
+],
+""
+]
+],
+"ipa": "h w aɪ n oʊ aɪ m eɪ d ð ə s iː",
+"names": []
+},
+"onlythelamp.16on50i+1~3": {
+"ends": [
+[
+"Only the lamp.",
+[
+-6.5,
+-4.5
+],
+""
+],
+[
+"By the door.",
+[
+-3.6,
+-3.6
+],
+""
+],
+[
+"One minute.",
+[
+-8.7,
+-4.5
+],
+""
+]
+],
+"ipa": "oʊ n l i ð ə l æ m p b aɪ ð ə d oːɹ w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"forwhat6.tqrkby+1~4": {
+"ends": [
+[
+"What is it for?",
+[
+-0.2,
+-1.3
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"lulu6.17kwz26+3~4": {
+"ends": [
+[
+"Lulu?",
+[
+1.5,
+0.5
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"ninehours.b297o3+1~4": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.7,
+-1.9
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26+1~4": {
+"ends": [
+[
+"Lulu?",
+[
+0.4,
+0.3
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"lulu6.17kwz26+2~4": {
+"ends": [
+[
+"Lulu?",
+[
+2.1,
+1.2
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"madethesea.1pptr8p+1~4": {
+"ends": [
+[
+"I know.",
+[
+-3.6,
+-2.4
+],
+""
+],
+[
+"I made the sea.",
+[
+-6.2,
+-5.0
+],
+""
+]
+],
+"ipa": "aɪ n oʊ h aɪ m eɪ d ð ə s iː",
+"names": []
+},
+"onlythelamp.16on50i+1~4": {
+"ends": [
+[
+"Only the lamp.",
+[
+-4.8,
+-5.0
+],
+""
+],
+[
+"By the door.",
+[
+-2.5,
+-2.4
+],
+""
+],
+[
+"One minute.",
+[
+-5.2,
+-3.4
+],
+""
+]
+],
+"ipa": "h oʊ n l i ð ə l æ m p b aɪ ð ə d oʊ w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"forwhat6.tqrkby+1~5": {
+"ends": [
+[
+"What is it for?",
+[
+-0.3,
+-0.2
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"lulu6.17kwz26+3~5": {
+"ends": [
+[
+"Lulu?",
+[
+-3.8,
+-2.5
+],
+"falls"
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"ninehours.b297o3+1~5": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-1.8,
+-3.2
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26+1~5": {
+"ends": [
+[
+"Lulu?",
+[
+2.1,
+1.2
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu6.17kwz26+2~5": {
+"ends": [
+[
+"Lulu?",
+[
+3.2,
+2.3
+],
+""
+]
+],
+"ipa": "l i l ʉ",
+"names": []
+},
+"madethesea.1pptr8p+1~5": {
+"ends": [
+[
+"I know.",
+[
+-1.0,
+-0.3
+],
+""
+],
+[
+"I made the sea.",
+[
+-6.6,
+-5.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ m eɪ d ð ə s iː",
+"names": []
+},
+"onlythelamp.16on50i+1~5": {
+"ends": [
+[
+"Only the lamp.",
+[
+-8.2,
+-7.2
+],
+""
+],
+[
+"By the door.",
+[
+-2.9,
+-3.2
+],
+""
+],
+[
+"One minute.",
+[
+-7.0,
+-4.1
+],
+""
+]
+],
+"ipa": "oʊ n l i ð ə l æ m p b aɪ ð ə d oːɹ w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"forwhat6.tqrkby+1~6": {
+"ends": [
+[
+"What is it for?",
+[
+-1.2,
+-4.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f oːɹ",
+"names": []
+},
+"lulu6.17kwz26+3~6": {
+"ends": [
+[
+"Lulu?",
+[
+2.3,
+1.6
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"ninehours.b297o3+1~6": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.2,
+-1.5
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26+1~6": {
+"ends": [
+[
+"Lulu?",
+[
+3.5,
+2.5
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"lulu6.17kwz26+2~6": {
+"ends": [
+[
+"Lulu?",
+[
+2.6,
+1.3
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"madethesea.1pptr8p+1~6": {
+"ends": [
+[
+"I know.",
+[
+-1.9,
+-1.5
+],
+""
+],
+[
+"I made the sea.",
+[
+-2.1,
+-1.1
+],
+""
+]
+],
+"ipa": "aɪ n oʊ aɪ m eɪ d ð ə s iː",
+"names": []
+},
+"onlythelamp.16on50i+1~6": {
+"ends": [
+[
+"Only the lamp.",
+[
+1.5,
+-1.4
+],
+""
+],
+[
+"By the door.",
+[
+-6.0,
+-4.9
+],
+""
+],
+[
+"One minute.",
+[
+-6.0,
+-5.0
+],
+""
+]
+],
+"ipa": "oʊ n l i ð ə l æ m p b aɪ ð ə d oːɹ w ʌ n m ɪ n ɪ t",
+"names": []
+}
+}

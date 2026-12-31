@@ -1,0 +1,2591 @@
+{
+"leaveit6.1bq1k1w~1": {
+"ends": [
+[
+"LEAVE it!",
+[
+-8.3,
+-6.3
+],
+""
+],
+[
+"Lulu!",
+[
+-5.5,
+-7.1
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-3.9,
+-6.3
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"leaveit6.1bq1k1w+1~1": {
+"ends": [
+[
+"LEAVE it!",
+[
+-0.7,
+-0.7
+],
+""
+],
+[
+"Lulu!",
+[
+2.6,
+1.6
+],
+"climbs"
+],
+[
+"Leave it like THAT!",
+[
+-6.7,
+-7.8
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"goodnight6.wa6zg6~1": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-0.5,
+-0.7
+],
+""
+],
+[
+"Adler.",
+[
+2.3,
+0.9
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"goodnight6.wa6zg6+w~1": {
+"ends": [
+[
+"Good night, Mrs.",
+null,
+""
+],
+[
+"Adler.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"cinguyb.trial~1": {
+"ends": [
+[
+"Come in!",
+[
+-6.2,
+-5.4
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helguyb.trial~1": {
+"ends": [
+[
+"Hello?",
+[
+4.5,
+1.4
+],
+""
+],
+[
+"Hello?",
+[
+9.7,
+3.7
+],
+""
+]
+],
+"ipa": "h ʌ l oʊ h ʌ l oʊ",
+"names": []
+},
+"gnnguyb.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+-0.6,
+-0.8
+],
+""
+],
+[
+"Good night!",
+[
+-0.6,
+-1.2
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"cint5.trial~1": {
+"ends": [
+[
+"Come in!",
+[
+-8.8,
+-6.5
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helt5.trial~1": {
+"ends": [
+[
+"Hello?",
+[
+6.8,
+6.6
+],
+""
+],
+[
+"Hello?",
+[
+1.4,
+1.4
+],
+""
+]
+],
+"ipa": "h ɛ l oʊ h ɛ l oʊ",
+"names": []
+},
+"gnnt5.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+-2.7,
+-2.7
+],
+""
+],
+[
+"Good night!",
+[
+-0.5,
+-1.1
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"cinh5.trial~1": {
+"ends": [
+[
+"Come in!",
+[
+-17.4,
+-18.0
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helh5.trial~1": {
+"ends": [
+[
+"Hello?",
+[
+0.3,
+2.6
+],
+""
+],
+[
+"Hello?",
+[
+-0.6,
+0.9
+],
+""
+]
+],
+"ipa": "h a l aː h a l aː",
+"names": []
+},
+"gnncon.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+-3.1,
+-2.0
+],
+""
+],
+[
+"Good night!",
+[
+-3.6,
+-3.6
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnngus.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+-5.5,
+-5.5
+],
+""
+],
+[
+"Good night!",
+[
+-5.7,
+-5.4
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnwom.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+2.8,
+2.5
+],
+"climbs"
+],
+[
+"Good night!",
+[
+-3.5,
+-2.5
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"gnnguy.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+-5.1,
+-4.2
+],
+""
+],
+[
+"Good night!",
+[
+-6.8,
+-4.7
+],
+""
+]
+],
+"ipa": "ɡ d n t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnnurb.trial~1": {
+"ends": [
+[
+"Good night!",
+null,
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ʌ n aɪ t ɡ ʌ n aɪ t",
+"names": []
+},
+"gnnw5.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+-6.4,
+-3.1
+],
+""
+],
+[
+"Good night!",
+[
+-7.2,
+-4.8
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnkam.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+7.8,
+5.7
+],
+"climbs"
+],
+[
+"Good night!",
+[
+-1.1,
+-0.9
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n t ɡ ə d n aɪ t",
+"names": []
+},
+"gnna5.trial~1": {
+"ends": [
+[
+"Good night!",
+[
+1.8,
+1.3
+],
+"climbs"
+],
+[
+"Good night!",
+[
+2.5,
+1.4
+],
+"climbs"
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"cins5.trial~1": {
+"ends": [
+[
+"Come in!",
+[
+-0.6,
+-1.4
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"leaveit6.1bq1k1w~2": {
+"ends": [
+[
+"LEAVE it!",
+[
+-3.2,
+-0.7
+],
+""
+],
+[
+"Lulu!",
+[
+4.8,
+1.4
+],
+"climbs"
+],
+[
+"Leave it like THAT!",
+[
+1.4,
+1.3
+],
+"hangs"
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"leaveit6.1bq1k1w+1~2": {
+"ends": [
+[
+"LEAVE it!",
+[
+-6.7,
+-2.5
+],
+""
+],
+[
+"Lulu!",
+[
+-3.4,
+-3.3
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-1.3,
+-2.2
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"goodnight6.wa6zg6~2": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-3.9,
+-3.4
+],
+""
+],
+[
+"Adler.",
+[
+1.2,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ ɹ",
+"names": []
+},
+"goodnight6.wa6zg6+w~2": {
+"ends": [
+[
+"Good night, Mrs.",
+null,
+""
+],
+[
+"Adler.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"cinguyb.trial~2": {
+"ends": [
+[
+"Come in!",
+[
+-3.2,
+-3.0
+],
+""
+]
+],
+"ipa": "k a m eː n",
+"names": []
+},
+"helguyb.trial~2": {
+"ends": [
+[
+"Hello?",
+[
+3.7,
+3.0
+],
+""
+],
+[
+"Hello?",
+[
+-2.3,
+-1.6
+],
+"falls"
+]
+],
+"ipa": "h ʌ l oʊ h ʌ l oʊ",
+"names": []
+},
+"gnnguyb.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+-0.1,
+-1.0
+],
+""
+],
+[
+"Good night!",
+[
+-4.7,
+-4.6
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"cint5.trial~2": {
+"ends": [
+[
+"Come in!",
+[
+-5.7,
+-5.2
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helt5.trial~2": {
+"ends": [
+[
+"Hello?",
+[
+7.5,
+7.3
+],
+""
+],
+[
+"Hello?",
+[
+-11.7,
+-10.0
+],
+"falls"
+]
+],
+"ipa": "h ɛ l oʊ h ɛ l oʊ",
+"names": []
+},
+"gnnt5.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+-4.1,
+-2.3
+],
+""
+],
+[
+"Good night!",
+[
+-5.7,
+-3.7
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"cinh5.trial~2": {
+"ends": [
+[
+"Come in!",
+[
+-13.9,
+-13.6
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helh5.trial~2": {
+"ends": [
+[
+"Hello?",
+[
+1.7,
+1.6
+],
+""
+],
+[
+"Hello?",
+[
+-17.1,
+-16.0
+],
+"falls"
+]
+],
+"ipa": "h ɛ l oʊ h ʌ l oʊ",
+"names": []
+},
+"gnncon.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+2.6,
+2.2
+],
+"climbs"
+],
+[
+"Good night!",
+[
+-5.4,
+-5.2
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnngus.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+1.0,
+0.5
+],
+"hangs"
+],
+[
+"Good night!",
+[
+-5.4,
+-4.1
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnwom.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+-9.7,
+-5.9
+],
+""
+],
+[
+"Good night!",
+[
+-14.0,
+-8.7
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnnguy.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+-4.9,
+-4.9
+],
+""
+],
+[
+"Good night!",
+[
+-6.5,
+-6.5
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnnurb.trial~2": {
+"ends": [
+[
+"Good night!",
+null,
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"gnnw5.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+-2.3,
+-0.3
+],
+""
+],
+[
+"Good night!",
+[
+-2.1,
+-0.2
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnkam.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+-5.4,
+-4.6
+],
+""
+],
+[
+"Good night!",
+[
+-0.3,
+-0.2
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnna5.trial~2": {
+"ends": [
+[
+"Good night!",
+[
+-2.2,
+-1.2
+],
+""
+],
+[
+"Good night!",
+[
+0.2,
+-0.1
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"cins5.trial~2": {
+"ends": [
+[
+"Come in!",
+[
+2.1,
+0.2
+],
+"climbs"
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"leaveit6.1bq1k1w~3": {
+"ends": [
+[
+"LEAVE it!",
+[
+-7.8,
+-4.2
+],
+""
+],
+[
+"Lulu!",
+[
+-5.5,
+-3.1
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-5.9,
+-5.3
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"leaveit6.1bq1k1w+1~3": {
+"ends": [
+[
+"LEAVE it!",
+[
+-7.9,
+-2.9
+],
+""
+],
+[
+"Lulu!",
+[
+-1.4,
+-1.2
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-3.9,
+-4.1
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"goodnight6.wa6zg6~3": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-4.5,
+-3.9
+],
+""
+],
+[
+"Adler.",
+[
+3.5,
+2.2
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ɪ z æ d l ɚ",
+"names": []
+},
+"goodnight6.wa6zg6+w~3": {
+"ends": [
+[
+"Good night, Mrs.",
+null,
+""
+],
+[
+"Adler.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"cinguyb.trial~3": {
+"ends": [
+[
+"Come in!",
+[
+-4.5,
+-2.3
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helguyb.trial~3": {
+"ends": [
+[
+"Hello?",
+[
+8.0,
+5.3
+],
+""
+],
+[
+"Hello?",
+[
+11.7,
+5.5
+],
+""
+]
+],
+"ipa": "h ɐ l h ɐ l oʊ",
+"names": []
+},
+"gnnguyb.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+-2.6,
+-2.3
+],
+""
+],
+[
+"Good night!",
+[
+-1.1,
+-0.5
+],
+""
+]
+],
+"ipa": "ɡ d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"cint5.trial~3": {
+"ends": [
+[
+"Come in!",
+[
+-8.9,
+-5.2
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helt5.trial~3": {
+"ends": [
+[
+"Hello?",
+[
+-6.4,
+-6.1
+],
+"falls"
+],
+[
+"Hello?",
+[
+-11.5,
+-8.3
+],
+"falls"
+]
+],
+"ipa": "h ə l oʊ h ə l oʊ",
+"names": []
+},
+"gnnt5.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+-3.3,
+-2.9
+],
+""
+],
+[
+"Good night!",
+[
+-6.2,
+-3.1
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"cinh5.trial~3": {
+"ends": [
+[
+"Come in!",
+[
+-15.5,
+-15.2
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helh5.trial~3": {
+"ends": [
+[
+"Hello?",
+[
+-4.4,
+-3.4
+],
+"falls"
+],
+[
+"Hello?",
+[
+-18.8,
+-17.8
+],
+"falls"
+]
+],
+"ipa": "h ʌ n aʊ h ʌ n aː",
+"names": []
+},
+"gnncon.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+-0.7,
+-0.5
+],
+""
+],
+[
+"Good night!",
+[
+-1.8,
+-1.0
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnngus.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+6.4,
+1.3
+],
+"climbs"
+],
+[
+"Good night!",
+[
+4.6,
+1.9
+],
+"climbs"
+]
+],
+"ipa": "ɡ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnnwom.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+-7.1,
+-7.0
+],
+""
+],
+[
+"Good night!",
+[
+-10.4,
+-9.9
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnnguy.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+-5.1,
+-4.8
+],
+""
+],
+[
+"Good night!",
+[
+-0.5,
+-0.3
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnnurb.trial~3": {
+"ends": [
+[
+"Good night!",
+null,
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n t",
+"names": []
+},
+"gnnw5.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+-4.5,
+-3.3
+],
+""
+],
+[
+"Good night!",
+[
+2.1,
+1.4
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"gnnkam.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+1.3,
+0.0
+],
+""
+],
+[
+"Good night!",
+[
+-0.5,
+-0.6
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnna5.trial~3": {
+"ends": [
+[
+"Good night!",
+[
+-2.0,
+-1.4
+],
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"cins5.trial~3": {
+"ends": [
+[
+"Come in!",
+[
+2.6,
+1.4
+],
+"climbs"
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"leaveit6.1bq1k1w~4": {
+"ends": [
+[
+"LEAVE it!",
+[
+-8.1,
+-6.9
+],
+""
+],
+[
+"Lulu!",
+[
+-4.6,
+-3.0
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-3.7,
+-3.8
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"leaveit6.1bq1k1w+1~4": {
+"ends": [
+[
+"LEAVE it!",
+[
+-7.9,
+-4.6
+],
+""
+],
+[
+"Lulu!",
+[
+-6.6,
+-4.0
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-7.3,
+-7.3
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"goodnight6.wa6zg6~4": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+0.8,
+0.8
+],
+"hangs"
+],
+[
+"Adler.",
+[
+1.0,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ ɹ",
+"names": []
+},
+"goodnight6.wa6zg6+w~4": {
+"ends": [
+[
+"Good night, Mrs.",
+null,
+""
+],
+[
+"Adler.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"cinguyb.trial~4": {
+"ends": [
+[
+"Come in!",
+[
+-1.9,
+-2.0
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helguyb.trial~4": {
+"ends": [
+[
+"Hello?",
+[
+0.8,
+0.1
+],
+""
+],
+[
+"Hello?",
+[
+10.7,
+2.1
+],
+""
+]
+],
+"ipa": "h ɛ l oʊ h ɛ l oʊ",
+"names": []
+},
+"gnnguyb.trial~4": {
+"ends": [
+[
+"Good night!",
+[
+-3.7,
+-3.4
+],
+""
+],
+[
+"Good night!",
+[
+-3.9,
+-3.0
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"cint5.trial~4": {
+"ends": [
+[
+"Come in!",
+[
+-12.3,
+-9.9
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helt5.trial~4": {
+"ends": [
+[
+"Hello?",
+[
+2.5,
+2.8
+],
+""
+],
+[
+"Hello?",
+[
+-15.1,
+-12.6
+],
+"falls"
+]
+],
+"ipa": "h ɛ l oʊ h ɛ l oʊ",
+"names": []
+},
+"gnnt5.trial~4": {
+"ends": [
+[
+"Good night!",
+[
+-1.1,
+-1.2
+],
+""
+],
+[
+"Good night!",
+[
+-0.5,
+-0.7
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"cinh5.trial~4": {
+"ends": [
+[
+"Come in!",
+[
+-15.1,
+-15.7
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helh5.trial~4": {
+"ends": [
+[
+"Hello?",
+[
+6.6,
+6.6
+],
+""
+],
+[
+"Hello?",
+[
+-11.0,
+-11.4
+],
+"falls"
+]
+],
+"ipa": "h ɛ l h ɛ l oʊ",
+"names": []
+},
+"gnncon.trial~4": {
+"ends": [
+[
+"Good night!",
+[
+-6.8,
+-6.9
+],
+""
+],
+[
+"Good night!",
+[
+-4.1,
+-4.8
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnngus.trial~4": {
+"ends": [
+[
+"Good night!",
+[
+-7.7,
+-7.1
+],
+""
+],
+[
+"Good night!",
+[
+-9.0,
+-5.7
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnwom.trial~4": {
+"ends": [
+[
+"Good night!",
+null,
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"gnnguy.trial~4": {
+"ends": [
+[
+"Good night!",
+[
+-6.3,
+-5.8
+],
+""
+],
+[
+"Good night!",
+[
+-7.0,
+-6.3
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnnurb.trial~4": {
+"ends": [
+[
+"Good night!",
+null,
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnnw5.trial~4": {
+"ends": [
+[
+"Good night!",
+null,
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ʊ d n t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnkam.trial~4": {
+"ends": [
+[
+"Good night!",
+[
+-1.6,
+-1.2
+],
+""
+],
+[
+"Good night!",
+[
+0.1,
+0.1
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnna5.trial~4": {
+"ends": [
+[
+"Good night!",
+[
+2.2,
+0.4
+],
+"climbs"
+],
+[
+"Good night!",
+[
+0.6,
+0.4
+],
+"hangs"
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"cins5.trial~4": {
+"ends": [
+[
+"Come in!",
+[
+-16.3,
+-16.2
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"leaveit6.1bq1k1w~5": {
+"ends": [
+[
+"LEAVE it!",
+[
+-6.1,
+-4.4
+],
+""
+],
+[
+"Lulu!",
+[
+1.4,
+1.6
+],
+"hangs"
+],
+[
+"Leave it like THAT!",
+[
+5.9,
+0.3
+],
+"climbs"
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"leaveit6.1bq1k1w+1~5": {
+"ends": [
+[
+"LEAVE it!",
+[
+-4.9,
+-2.2
+],
+""
+],
+[
+"Lulu!",
+[
+-0.9,
+-1.0
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-3.1,
+-3.2
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"goodnight6.wa6zg6~5": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-3.0,
+-3.1
+],
+""
+],
+[
+"Adler.",
+[
+0.4,
+0.4
+],
+"hangs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"goodnight6.wa6zg6+w~5": {
+"ends": [
+[
+"Good night, Mrs.",
+null,
+""
+],
+[
+"Adler.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ᵻ z æ d l ɚ",
+"names": []
+},
+"cinguyb.trial~5": {
+"ends": [
+[
+"Come in!",
+[
+-9.6,
+-8.4
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helguyb.trial~5": {
+"ends": [
+[
+"Hello?",
+[
+8.4,
+4.7
+],
+""
+],
+[
+"Hello?",
+[
+-2.9,
+-2.6
+],
+"falls"
+]
+],
+"ipa": "h ɛ l oʊ h e l oʊ",
+"names": []
+},
+"gnnguyb.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-1.8,
+0.0
+],
+""
+],
+[
+"Good night!",
+[
+-5.1,
+-5.0
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"cint5.trial~5": {
+"ends": [
+[
+"Come in!",
+[
+-3.1,
+-1.3
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helt5.trial~5": {
+"ends": [
+[
+"Hello?",
+[
+7.0,
+6.3
+],
+""
+],
+[
+"Hello?",
+[
+-11.0,
+-9.7
+],
+"falls"
+]
+],
+"ipa": "h ɛ l oʊ h ɛ l oʊ",
+"names": []
+},
+"gnnt5.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-5.2,
+-2.4
+],
+""
+],
+[
+"Good night!",
+[
+-5.3,
+-2.6
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ ɡ ʌ d n aɪ",
+"names": []
+},
+"cinh5.trial~5": {
+"ends": [
+[
+"Come in!",
+[
+-18.2,
+-18.6
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helh5.trial~5": {
+"ends": [
+[
+"Hello?",
+[
+5.3,
+4.2
+],
+""
+],
+[
+"Hello?",
+[
+4.1,
+3.7
+],
+""
+]
+],
+"ipa": "h ɛ l h ɛ l aʊ",
+"names": []
+},
+"gnncon.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-2.7,
+-1.6
+],
+""
+],
+[
+"Good night!",
+[
+-6.9,
+-6.1
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnngus.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-3.2,
+-3.5
+],
+""
+],
+[
+"Good night!",
+[
+-1.9,
+-2.2
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnwom.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-4.3,
+-4.3
+],
+""
+],
+[
+"Good night!",
+[
+-0.8,
+-0.8
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnnguy.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-6.0,
+-4.4
+],
+""
+],
+[
+"Good night!",
+[
+-7.6,
+-5.7
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnnurb.trial~5": {
+"ends": [
+[
+"Good night!",
+null,
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ʌ n t ɡ ə d n aɪ t",
+"names": []
+},
+"gnnw5.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-4.2,
+-3.1
+],
+""
+],
+[
+"Good night!",
+[
+-2.0,
+-1.4
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnkam.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-2.6,
+-2.6
+],
+""
+],
+[
+"Good night!",
+[
+-7.7,
+-6.4
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnna5.trial~5": {
+"ends": [
+[
+"Good night!",
+[
+-0.1,
+-0.1
+],
+""
+],
+[
+"Good night!",
+[
+-0.2,
+-0.2
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"cins5.trial~5": {
+"ends": [
+[
+"Come in!",
+[
+-12.6,
+-13.1
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"leaveit6.1bq1k1w~6": {
+"ends": [
+[
+"LEAVE it!",
+[
+-7.2,
+-4.5
+],
+""
+],
+[
+"Lulu!",
+[
+-8.5,
+-7.9
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-4.1,
+-7.8
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"leaveit6.1bq1k1w+1~6": {
+"ends": [
+[
+"LEAVE it!",
+[
+-1.9,
+-0.1
+],
+""
+],
+[
+"Lulu!",
+[
+-3.7,
+-2.6
+],
+""
+],
+[
+"Leave it like THAT!",
+[
+-5.1,
+-4.6
+],
+""
+]
+],
+"ipa": "l iː v ɪ t l uː l uː l iː v ɪ t l aɪ k ð æ t",
+"names": []
+},
+"goodnight6.wa6zg6~6": {
+"ends": [
+[
+"Good night, Mrs.",
+[
+-0.2,
+-1.4
+],
+""
+],
+[
+"Adler.",
+[
+2.0,
+1.6
+],
+"climbs"
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ɪ z æ d l ɚ ɹ",
+"names": []
+},
+"goodnight6.wa6zg6+w~6": {
+"ends": [
+[
+"Good night, Mrs.",
+null,
+""
+],
+[
+"Adler.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t m ɪ s ɪ z æ d l ɚ",
+"names": []
+},
+"cinguyb.trial~6": {
+"ends": [
+[
+"Come in!",
+[
+-6.0,
+-4.5
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helguyb.trial~6": {
+"ends": [
+[
+"Hello?",
+[
+5.7,
+3.3
+],
+""
+],
+[
+"Hello?",
+[
+6.7,
+4.6
+],
+""
+]
+],
+"ipa": "h ʌ l oʊ h ʌ l oʊ",
+"names": []
+},
+"gnnguyb.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+-2.8,
+-2.8
+],
+""
+],
+[
+"Good night!",
+[
+-1.6,
+-2.1
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"cint5.trial~6": {
+"ends": [
+[
+"Come in!",
+[
+-13.2,
+-11.8
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helt5.trial~6": {
+"ends": [
+[
+"Hello?",
+[
+1.7,
+1.7
+],
+""
+],
+[
+"Hello?",
+[
+-11.9,
+-9.4
+],
+"falls"
+]
+],
+"ipa": "h ɛ l oʊ h ə l oʊ",
+"names": []
+},
+"gnnt5.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+-1.8,
+-2.4
+],
+""
+],
+[
+"Good night!",
+[
+-3.7,
+-3.8
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"cinh5.trial~6": {
+"ends": [
+[
+"Come in!",
+[
+-15.4,
+-15.9
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+},
+"helh5.trial~6": {
+"ends": [
+[
+"Hello?",
+[
+-14.3,
+-12.2
+],
+"falls"
+],
+[
+"Hello?",
+[
+-13.4,
+-15.7
+],
+"falls"
+]
+],
+"ipa": "h a l aː h a n aː",
+"names": []
+},
+"gnncon.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+-1.7,
+-1.5
+],
+""
+],
+[
+"Good night!",
+[
+-2.1,
+-1.2
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnngus.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+3.2,
+0.7
+],
+"climbs"
+],
+[
+"Good night!",
+[
+-0.5,
+0.0
+],
+""
+]
+],
+"ipa": "ɡ ʌ d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnnwom.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+-5.1,
+-3.9
+],
+""
+],
+[
+"Good night!",
+[
+-9.3,
+-7.7
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"gnnguy.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+-2.0,
+-1.9
+],
+""
+],
+[
+"Good night!",
+[
+-0.8,
+-1.3
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnnurb.trial~6": {
+"ends": [
+[
+"Good night!",
+null,
+""
+],
+[
+"Good night!",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ʌ d n aɪ t",
+"names": []
+},
+"gnnw5.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+0.5,
+0.5
+],
+"hangs"
+],
+[
+"Good night!",
+[
+3.3,
+1.3
+],
+"climbs"
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"gnnkam.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+0.4,
+0.2
+],
+"hangs"
+],
+[
+"Good night!",
+[
+0.2,
+0.2
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t ɡ ə d n aɪ t",
+"names": []
+},
+"gnna5.trial~6": {
+"ends": [
+[
+"Good night!",
+[
+-0.2,
+-0.3
+],
+""
+],
+[
+"Good night!",
+[
+-1.2,
+-1.0
+],
+""
+]
+],
+"ipa": "ɡ ʊ d n aɪ t ɡ ʊ d n aɪ t",
+"names": []
+},
+"cins5.trial~6": {
+"ends": [
+[
+"Come in!",
+[
+-6.5,
+-5.2
+],
+""
+]
+],
+"ipa": "k ʌ m ɪ n",
+"names": []
+}
+}

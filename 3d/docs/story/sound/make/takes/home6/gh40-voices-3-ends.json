@@ -1,0 +1,824 @@
+{
+"doagain.gkt8o7~1": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+-8.9,
+-7.1
+],
+""
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n",
+"names": []
+},
+"doagain.gkt8o7+2~1": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+-14.1,
+-9.5
+],
+""
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n d uː ð ə h aʊ z ᵻ z",
+"names": []
+},
+"comingup.168df8y~1": {
+"ends": [
+[
+"Coney Island?",
+[
+-1.7,
+-1.7
+],
+"falls"
+],
+[
+"You're coming up.",
+[
+-1.0,
+-0.6
+],
+""
+],
+[
+"Hold on to your towels.",
+[
+-1.1,
+-4.1
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɜː t aʊ əl z",
+"names": []
+},
+"comingup.168df8y+2~1": {
+"ends": [
+[
+"Coney Island?",
+[
+-5.1,
+-4.1
+],
+"falls"
+],
+[
+"You're coming up.",
+[
+3.0,
+2.2
+],
+"climbs"
+],
+[
+"Hold on to your towels.",
+[
+-11.1,
+-10.2
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɚ t aʊ əl z",
+"names": []
+},
+"oneminute6.13qlc5s~1": {
+"ends": [
+[
+"One MINUTE!",
+[
+2.1,
+1.3
+],
+"climbs"
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"oneminute6.13qlc5s+1~1": {
+"ends": [
+[
+"One MINUTE!",
+[
+-2.0,
+-0.1
+],
+""
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"callfirst.18e2xzk+1~1": {
+"ends": [
+[
+"Call first, love.",
+[
+-1.0,
+-2.0
+],
+""
+],
+[
+"So they know.",
+[
+-3.9,
+-5.0
+],
+""
+]
+],
+"ipa": "k ɔː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"doagain.gkt8o7~2": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+1.3,
+1.9
+],
+"hangs"
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n",
+"names": []
+},
+"doagain.gkt8o7+2~2": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+-16.5,
+-12.5
+],
+""
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n d uː ð ə h aʊ z ᵻ z",
+"names": []
+},
+"comingup.168df8y~2": {
+"ends": [
+[
+"Coney Island?",
+[
+0.2,
+0.2
+],
+""
+],
+[
+"You're coming up.",
+[
+-4.4,
+-2.2
+],
+""
+],
+[
+"Hold on to your towels.",
+[
+-6.0,
+-6.7
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɜː t aʊ əl z",
+"names": []
+},
+"comingup.168df8y+2~2": {
+"ends": [
+[
+"Coney Island?",
+[
+-1.0,
+-1.0
+],
+""
+],
+[
+"You're coming up.",
+[
+1.4,
+1.1
+],
+"hangs"
+],
+[
+"Hold on to your towels.",
+[
+-7.2,
+-7.5
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɜː t aʊ əl z",
+"names": []
+},
+"oneminute6.13qlc5s~2": {
+"ends": [
+[
+"One MINUTE!",
+[
+5.7,
+5.8
+],
+"climbs"
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"oneminute6.13qlc5s+1~2": {
+"ends": [
+[
+"One MINUTE!",
+[
+-2.5,
+-2.5
+],
+""
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"callfirst.18e2xzk+1~2": {
+"ends": [
+[
+"Call first, love.",
+null,
+""
+],
+[
+"So they know.",
+null,
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"doagain.gkt8o7~3": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+1.8,
+2.0
+],
+"climbs"
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n",
+"names": []
+},
+"doagain.gkt8o7+2~3": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+-8.9,
+-6.1
+],
+""
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n d uː ð ə h aʊ z ᵻ z",
+"names": []
+},
+"comingup.168df8y~3": {
+"ends": [
+[
+"Coney Island?",
+[
+-2.4,
+-0.8
+],
+"falls"
+],
+[
+"You're coming up.",
+[
+0.6,
+0.9
+],
+"hangs"
+],
+[
+"Hold on to your towels.",
+[
+-7.9,
+-8.9
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɜː t aʊ əl z",
+"names": []
+},
+"comingup.168df8y+2~3": {
+"ends": [
+[
+"Coney Island?",
+[
+0.3,
+1.4
+],
+""
+],
+[
+"You're coming up.",
+[
+0.1,
+0.0
+],
+""
+],
+[
+"Hold on to your towels.",
+[
+-2.8,
+-4.2
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɜː t aʊ əl z",
+"names": []
+},
+"oneminute6.13qlc5s~3": {
+"ends": [
+[
+"One MINUTE!",
+[
+3.1,
+0.1
+],
+"climbs"
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"oneminute6.13qlc5s+1~3": {
+"ends": [
+[
+"One MINUTE!",
+[
+-10.3,
+-7.6
+],
+""
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"callfirst.18e2xzk+1~3": {
+"ends": [
+[
+"Call first, love.",
+[
+-3.1,
+-2.7
+],
+""
+],
+[
+"So they know.",
+[
+-5.0,
+-6.5
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"doagain.gkt8o7~4": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+5.8,
+3.1
+],
+"climbs"
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n",
+"names": []
+},
+"doagain.gkt8o7+2~4": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+-6.9,
+-3.3
+],
+""
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n d uː ð ə h aʊ z ᵻ z",
+"names": []
+},
+"comingup.168df8y~4": {
+"ends": [
+[
+"Coney Island?",
+[
+-1.3,
+-1.1
+],
+""
+],
+[
+"You're coming up.",
+[
+2.6,
+1.9
+],
+"climbs"
+],
+[
+"Hold on to your towels.",
+[
+-6.1,
+-6.5
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɚ t aʊ əl z",
+"names": []
+},
+"comingup.168df8y+2~4": {
+"ends": [
+[
+"Coney Island?",
+[
+-2.0,
+-1.8
+],
+"falls"
+],
+[
+"You're coming up.",
+[
+0.8,
+0.9
+],
+"hangs"
+],
+[
+"Hold on to your towels.",
+[
+-7.7,
+-9.1
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n d ə j ɜː t aʊ əl z",
+"names": []
+},
+"oneminute6.13qlc5s~4": {
+"ends": [
+[
+"One MINUTE!",
+[
+-8.2,
+-6.7
+],
+""
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"oneminute6.13qlc5s+1~4": {
+"ends": [
+[
+"One MINUTE!",
+[
+2.8,
+2.4
+],
+"climbs"
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"callfirst.18e2xzk+1~4": {
+"ends": [
+[
+"Call first, love.",
+[
+-1.5,
+-1.8
+],
+""
+],
+[
+"So they know.",
+[
+-3.2,
+-4.5
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"doagain.gkt8o7~5": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+-9.5,
+-9.1
+],
+""
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n",
+"names": []
+},
+"doagain.gkt8o7+2~5": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+-13.0,
+-10.3
+],
+""
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n d uː ð ə h aʊ z ᵻ z",
+"names": []
+},
+"comingup.168df8y~5": {
+"ends": [
+[
+"Coney Island?",
+[
+3.1,
+1.8
+],
+""
+],
+[
+"You're coming up.",
+[
+-1.7,
+0.1
+],
+""
+],
+[
+"Hold on to your towels.",
+[
+-5.9,
+-6.1
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n d ə j ɜː t aʊ z",
+"names": []
+},
+"comingup.168df8y+2~5": {
+"ends": [
+[
+"Coney Island?",
+[
+-0.1,
+1.4
+],
+""
+],
+[
+"You're coming up.",
+[
+-2.1,
+-0.9
+],
+""
+],
+[
+"Hold on to your towels.",
+[
+-5.9,
+-10.8
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ n ʌ p h oʊ l d ɑː n d ə j ɜː t aʊ əl z",
+"names": []
+},
+"oneminute6.13qlc5s~5": {
+"ends": [
+[
+"One MINUTE!",
+[
+-8.7,
+-7.0
+],
+""
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"oneminute6.13qlc5s+1~5": {
+"ends": [
+[
+"One MINUTE!",
+[
+4.3,
+3.8
+],
+"climbs"
+]
+],
+"ipa": "w a n m ɪ n ɪ t",
+"names": []
+},
+"callfirst.18e2xzk+1~5": {
+"ends": [
+[
+"Call first, love.",
+[
+-0.2,
+-0.9
+],
+""
+],
+[
+"So they know.",
+[
+-5.5,
+-5.7
+],
+""
+]
+],
+"ipa": "k ɑː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+},
+"doagain.gkt8o7~6": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+4.9,
+4.1
+],
+"climbs"
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n",
+"names": []
+},
+"doagain.gkt8o7+2~6": {
+"ends": [
+[
+"Do the HOUSES again!",
+[
+-6.1,
+-4.8
+],
+""
+]
+],
+"ipa": "d uː ð ə h aʊ z ᵻ z ɐ ɡ ɛ n d uː ð ə h z ᵻ z",
+"names": []
+},
+"comingup.168df8y~6": {
+"ends": [
+[
+"Coney Island?",
+[
+0.9,
+0.2
+],
+""
+],
+[
+"You're coming up.",
+[
+1.4,
+1.1
+],
+"hangs"
+],
+[
+"Hold on to your towels.",
+[
+-5.7,
+-5.6
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɜː t aʊ əl z",
+"names": []
+},
+"comingup.168df8y+2~6": {
+"ends": [
+[
+"Coney Island?",
+[
+-1.7,
+-0.4
+],
+"falls"
+],
+[
+"You're coming up.",
+[
+2.4,
+2.0
+],
+"climbs"
+],
+[
+"Hold on to your towels.",
+[
+-7.7,
+-8.4
+],
+""
+]
+],
+"ipa": "k oʊ n i aɪ l ə n d j ɜː k ʌ m ɪ ŋ ʌ p h oʊ l d ɑː n t ə j ɜː t aʊ əl z",
+"names": []
+},
+"oneminute6.13qlc5s~6": {
+"ends": [
+[
+"One MINUTE!",
+[
+2.8,
+2.3
+],
+"climbs"
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"oneminute6.13qlc5s+1~6": {
+"ends": [
+[
+"One MINUTE!",
+[
+-9.8,
+-5.0
+],
+""
+]
+],
+"ipa": "w ʌ n m ɪ n ɪ t",
+"names": []
+},
+"callfirst.18e2xzk+1~6": {
+"ends": [
+[
+"Call first, love.",
+[
+-5.1,
+-6.0
+],
+""
+],
+[
+"So they know.",
+[
+-13.7,
+-12.5
+],
+""
+]
+],
+"ipa": "k ɔː l f ɜː s t l ʌ v s oʊ ð eɪ n oʊ",
+"names": []
+}
+}

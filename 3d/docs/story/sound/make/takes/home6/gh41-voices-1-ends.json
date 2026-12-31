@@ -1,0 +1,650 @@
+{
+"ninehours.b297o3~1": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-1.0,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26~1": {
+"ends": [
+[
+"Lulu?",
+[
+1.4,
+0.5
+],
+""
+]
+],
+"ipa": "l ʉ l uː",
+"names": []
+},
+"forwhat6.tqrkby~1": {
+"ends": [
+[
+"What is it for?",
+[
+-1.3,
+-1.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f oːɹ",
+"names": []
+},
+"isntlate.lmpztg~1": {
+"ends": [
+[
+"It ISN'T late.",
+[
+0.4,
+-1.3
+],
+""
+],
+[
+"That's the trouble.",
+[
+-1.7,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"isntlate.lmpztg+1~1": {
+"ends": [
+[
+"It ISN'T late.",
+[
+-4.2,
+-4.0
+],
+""
+],
+[
+"That's the trouble.",
+[
+0.7,
+-0.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"dontcomeout.82134h~1": {
+"ends": [
+[
+"They don't come out, love.",
+[
+-2.9,
+-5.9
+],
+""
+],
+[
+"That's why we stopped.",
+[
+-3.2,
+-2.6
+],
+""
+]
+],
+"ipa": "ð eɪ d oʊ n t k ʌ m aʊ t l ʌ v ð æ t s w aɪ w iː s t ɑː p t",
+"names": []
+},
+"ninehours.b297o3~2": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.3,
+-1.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26~2": {
+"ends": [
+[
+"Lulu?",
+[
+3.0,
+2.2
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"forwhat6.tqrkby~2": {
+"ends": [
+[
+"What is it for?",
+[
+-0.7,
+-1.6
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"isntlate.lmpztg~2": {
+"ends": [
+[
+"It ISN'T late.",
+[
+-2.1,
+-2.9
+],
+""
+],
+[
+"That's the trouble.",
+[
+-7.1,
+-5.8
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"isntlate.lmpztg+1~2": {
+"ends": [
+[
+"It ISN'T late.",
+[
+1.5,
+-1.8
+],
+""
+],
+[
+"That's the trouble.",
+[
+5.7,
+3.3
+],
+"climbs"
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"dontcomeout.82134h~2": {
+"ends": [
+[
+"They don't come out, love.",
+[
+-4.2,
+-4.9
+],
+""
+],
+[
+"That's why we stopped.",
+[
+-5.0,
+-6.3
+],
+""
+]
+],
+"ipa": "ð eɪ d oʊ n t k ʌ m aʊ t l ʌ v ð æ t s w aɪ w iː s t ɑː p t",
+"names": []
+},
+"ninehours.b297o3~3": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+-0.3,
+-1.8
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ɐ k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26~3": {
+"ends": [
+[
+"Lulu?",
+[
+4.8,
+3.9
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"forwhat6.tqrkby~3": {
+"ends": [
+[
+"What is it for?",
+[
+-5.2,
+-3.6
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"isntlate.lmpztg~3": {
+"ends": [
+[
+"It ISN'T late.",
+[
+-2.4,
+-2.3
+],
+""
+],
+[
+"That's the trouble.",
+[
+-9.9,
+-7.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"isntlate.lmpztg+1~3": {
+"ends": [
+[
+"It ISN'T late.",
+[
+1.6,
+0.4
+],
+"climbs"
+],
+[
+"That's the trouble.",
+[
+-1.8,
+-2.1
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"dontcomeout.82134h~3": {
+"ends": [
+[
+"They don't come out, love.",
+[
+-4.6,
+-4.7
+],
+""
+],
+[
+"That's why we stopped.",
+[
+-3.3,
+-3.8
+],
+""
+]
+],
+"ipa": "ð eɪ d oʊ n t k ʌ m aʊ t l ʌ v ð æ t s w aɪ w iː s t ɑː p t",
+"names": []
+},
+"ninehours.b297o3~4": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.1,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɚ n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26~4": {
+"ends": [
+[
+"Lulu?",
+[
+1.7,
+1.0
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"forwhat6.tqrkby~4": {
+"ends": [
+[
+"What is it for?",
+[
+-1.9,
+-3.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"isntlate.lmpztg~4": {
+"ends": [
+[
+"It ISN'T late.",
+[
+-1.7,
+-2.9
+],
+""
+],
+[
+"That's the trouble.",
+[
+-0.4,
+-0.3
+],
+""
+]
+],
+"ipa": "ɪ ɾ aɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"isntlate.lmpztg+1~4": {
+"ends": [
+[
+"It ISN'T late.",
+[
+-2.1,
+-2.5
+],
+""
+],
+[
+"That's the trouble.",
+[
+-7.8,
+-6.0
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"dontcomeout.82134h~4": {
+"ends": [
+[
+"They don't come out, love.",
+[
+-2.1,
+-3.9
+],
+""
+],
+[
+"That's why we stopped.",
+[
+-4.5,
+-4.0
+],
+""
+]
+],
+"ipa": "ð eɪ d oʊ n t k ʌ m aʊ t l ʌ v ð æ t s w aɪ w iː s t ɑː p t",
+"names": []
+},
+"ninehours.b297o3~5": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.1,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26~5": {
+"ends": [
+[
+"Lulu?",
+[
+3.4,
+2.3
+],
+""
+]
+],
+"ipa": "l uː ð ʉ",
+"names": []
+},
+"forwhat6.tqrkby~5": {
+"ends": [
+[
+"What is it for?",
+[
+-1.2,
+-1.1
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"isntlate.lmpztg~5": {
+"ends": [
+[
+"It ISN'T late.",
+[
+-0.6,
+0.1
+],
+""
+],
+[
+"That's the trouble.",
+[
+-7.0,
+-6.3
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"isntlate.lmpztg+1~5": {
+"ends": [
+[
+"It ISN'T late.",
+[
+1.1,
+-0.8
+],
+""
+],
+[
+"That's the trouble.",
+[
+-2.2,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"dontcomeout.82134h~5": {
+"ends": [
+[
+"They don't come out, love.",
+[
+-2.8,
+-5.3
+],
+""
+],
+[
+"That's why we stopped.",
+[
+-6.0,
+-6.3
+],
+""
+]
+],
+"ipa": "ð eɪ d oʊ n t k ʌ m aʊ t l ʌ v ð æ t s w aɪ w iː s t ɑː p t",
+"names": []
+},
+"ninehours.b297o3~6": {
+"ends": [
+[
+"It has been seven o'clock for nine hours.",
+[
+0.1,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ h ɐ z b ɪ n s ɛ v ə n ə k l ɑː k f ɜː n aɪ n aʊ ɚ z",
+"names": []
+},
+"lulu6.17kwz26~6": {
+"ends": [
+[
+"Lulu?",
+[
+1.3,
+0.6
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"forwhat6.tqrkby~6": {
+"ends": [
+[
+"What is it for?",
+[
+-0.8,
+-1.0
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t f ɔːɹ",
+"names": []
+},
+"isntlate.lmpztg~6": {
+"ends": [
+[
+"It ISN'T late.",
+[
+3.7,
+1.0
+],
+"climbs"
+],
+[
+"That's the trouble.",
+[
+-7.8,
+-7.3
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"isntlate.lmpztg+1~6": {
+"ends": [
+[
+"It ISN'T late.",
+[
+-3.9,
+-3.3
+],
+""
+],
+[
+"That's the trouble.",
+[
+-3.9,
+-3.2
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z ə n t l eɪ t ð æ t s ð ə t ɹ ʌ b əl",
+"names": []
+},
+"dontcomeout.82134h~6": {
+"ends": [
+[
+"They don't come out, love.",
+[
+-4.1,
+-5.6
+],
+""
+],
+[
+"That's why we stopped.",
+[
+-5.1,
+-4.3
+],
+""
+]
+],
+"ipa": "ð eɪ d oʊ n t k ʌ m aʊ t l ʌ v ð æ s w aɪ w iː s t ɑː p t",
+"names": []
+}
+}
