@@ -37,9 +37,9 @@ export function* shadowDraws(q) {
     const V = { scene: ctx.scene, cam: () => ctx.camera, loose: true, target: () => ({ type: THREE.UnsignedByteType, samples: 0 }), under: fn => { const f = ctx.scene.fog; ctx.scene.fog = null; try { fn(); } finally { ctx.scene.fog = f; } } };
     for (const side of [THREE.BackSide, THREE.DoubleSide]) {
         const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side }), g = new THREE.BufferGeometry(), at = (n, k, C = Float32Array) => g.setAttribute(n, new THREE.BufferAttribute(new C(3 * k), k)); at("position", 3);
-        const crowd = new THREE.InstancedMesh(g, m, 1), many = new THREE.BatchedMesh(1, 3, 0, m); many.addInstance(many.addGeometry(g)); const L = [new THREE.Mesh(g, m), crowd, many]; let bones = null;
+        const crowd = new THREE.InstancedMesh(g, m, 1), many = new THREE.BatchedMesh(1, 3, 0, m); many.addInstance(many.addGeometry(g)); const dyed = new THREE.InstancedMesh(g, m, 1); dyed.setColorAt(0, new THREE.Color()); const L = [new THREE.Mesh(g, m), crowd, dyed, many]; let bones = null;
         if (side === THREE.BackSide) { const b = g.clone(), s = new THREE.SkinnedMesh(b, m), bone = new THREE.Bone(); b.setAttribute("skinIndex", new THREE.BufferAttribute(new Uint16Array(12), 4)); b.setAttribute("skinWeight", new THREE.BufferAttribute(new Float32Array(12), 4)); s.add(bone); s.bind(bones = new THREE.Skeleton([bone])); L.push(s); }
-        try { yield* q.draws(L, V); } finally { for (const o of L) if (o.geometry !== many.geometry) o.geometry.dispose(); m.dispose(); crowd.dispose(); many.dispose(); if (bones) bones.dispose(); }
+        try { yield* q.draws(L, V); } finally { for (const o of L) if (o.geometry !== many.geometry) o.geometry.dispose(); m.dispose(); crowd.dispose(); dyed.dispose(); many.dispose(); if (bones) bones.dispose(); }
     }
 }
 /** One of each shader under `root`, seen or not (of those with a shape to draw); `had`: which have had their turn already. */
