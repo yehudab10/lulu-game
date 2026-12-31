@@ -37,6 +37,8 @@ function load() {
 function near() { const T = ctx.town && ctx.town.built; if (!T || !wanted(AB) || !ctx.town.def || ctx.town.def.id !== BLOCK.town) return null; return T; }
 
 const MID = new THREE.Vector3();
+// (the block's people are the town's: town.js · made once: a getter written inside start() kept the whole town it was written for, 65 MB, after she had left it)
+const PEOPLE = Object.fromEntries(["folk", "crowd", "locals", "lulu"].map(k => [k, { get: () => PF[k] }]));
 function* start(T, L) {
     const t0 = performance.now(), plan = planOf(T), b = yield* buildSteps(T, plan, L.kit, { small: L.small });
     const group = new THREE.Group(); group.name = "Artblock"; group.visible = false;
@@ -53,7 +55,7 @@ function* start(T, L) {
     T.root.add(group); group.updateMatrixWorld(true); yield;
     b.frame = group.matrixWorld.clone().invert(); b.frame.userYaw = -Math.atan2(group.matrixWorld.elements[8], group.matrixWorld.elements[10]);
     const v = new THREE.Vector3(); b.inside = (x, z) => { v.set(x, 0, z).applyMatrix4(b.frame); return v.x > BLOCK.x0 - 5 && v.x < BLOCK.x1 + 5 && Math.abs(v.z - BLOCK.z) < 13; };
-    for (const k of ["folk", "crowd", "locals", "lulu"]) Object.defineProperty(b, k, { get: () => PF[k] });          // (the block's people are the town's: town.js)
+    Object.defineProperties(b, PEOPLE);
     b.solid = takeSolid(T, PROPS, group.matrixWorld); b.waiting = false; AB.group = group; AB.built = b; AB.T = T; AB.ready = true; AB.ms = performance.now() - t0; show();
 }
 function show() { if (!AB.group) return; const v = AB.on; AB.group.visible = v; applyCut(AB.cuts, v); kerbCars(v); PF.block = v ? AB.built.inside : null; if (PF.lulu) PF.lulu.set(v && AB.newLulu); }
