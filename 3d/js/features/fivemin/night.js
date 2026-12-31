@@ -4,7 +4,7 @@
 import { given } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
-import { input, glyph, rumble, addTouchButton } from "../../input.js";
+import { input, glyph, rumble, addTouchButton, pressAs } from "../../input.js";
 import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
 import { tone, noise } from "../interiors/fx.js";
@@ -36,7 +36,24 @@ export function cue(name, rest, ...a) { if (hear(name, ...a)) return; if (rest) 
 /** The prompt goes to the thing itself: what the hand is for is what it hangs on (world point v; dy: pixels below it). */
 export function promptAt(html, v, cam, dy = 30) { HUD.prompt(html); if (!html) return; const el = document.querySelector("#hud .prompt, .prompt"); if (!el) return; el.style.transform = "none"; el.style.animation = "none"; const r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || 1) || 1; _pr.copy(v).project(cam); promptAt.at = _at.copy(v); promptAt.ndc = _pr; const w = innerWidth, h = innerHeight, x = Math.max(r.width / 2 + 10, Math.min(w - r.width / 2 - 10, (_pr.x + 1) / 2 * w)), y = Math.max(90, Math.min(h * 0.8, (1 - _pr.y) / 2 * h + dy)); el.style.transform = `translate(${((x - r.left - r.width / 2) / k).toFixed(1)}px,${((y - r.top - r.height / 2) / k).toFixed(1)}px)`; }
 const _pr = new THREE.Vector3(), _at = new THREE.Vector3();
-/* (a finger right on the ✋: it lies on top of the picture, so the picture never hears of it. promptAt.q: { hit }, whoever waits for a hand: walkin.js, stays.js) */ window.addEventListener("pointerdown", e => { if (promptAt.q && !ctx.paused && e.target.closest && e.target.closest(".prompt")) promptAt.q.hit = true; });
+/** A FINGER RIGHT ON THE ✋ IN THE PICTURE is the same as one on the round button below. The sign lies on top of the picture and takes the finger, so nobody heard of it: in season one nowhere, in season two only who waits through hand() (promptAt.q).
+ *  This is the one place for it, whoever shows the sign (promptAt or HUD.prompt), for a finger and for the mouse:
+ *    a short touch is one press, when it lets go · held still, it's down after SIGN.hold and stays down until it's off the glass · whoever moves before that wants to look round or to steer, and presses nothing
+ *    one finger at a time · nothing while it's paused, dark, or the sign is fading; whatever lies on top of the sign (the round button, a sheet) gets the finger, not the sign
+ *    the stick's own zone may lie over the sign (a phone held upright, on the left): there only a short tap counts, and a thumb that rests or steers goes on doing that
+ *  How large it is for a thumb: storymode.html, `.prompt::after`. walkin.js's scenes say themselves what it is (promptAt.here): most of them have a finger of their own, and would hear it twice. */
+const SIGN = { hold: 180, far: 12, tap: 300, more: 8 }, HANDS = () => ["touch", "keyboard", "gamepad"].map(d => glyph("interact", d).replace(/<[^>]*>/g, "").trim()); let TH = null;
+const shows = () => { if (ctx.paused || !document.body.classList.contains("storymode")) return null; const p = document.querySelector("#hud .prompt"), g = p && p.checkVisibility({ visibilityProperty: true }) && p.querySelector(".glyph"); if (!g || !HANDS().includes(g.textContent.trim())) return null; const v = document.getElementById("smVeil"); if (v && +getComputedStyle(v).opacity > 0.5) return null; let o = 1; for (let q = p; q && q.nodeType === 1; q = q.parentElement) o *= +getComputedStyle(q).opacity; return o > 0.5 ? p : null; };
+const inside = (p, e) => { const r = p.getBoundingClientRect(), m = SIGN.more; return e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m; };
+const presses = f => { if (TH !== f || f.on || !shows()) return; f.on = true; if (promptAt.q) promptAt.q.hit = true; if (ctx.state === "smHere") { if (promptAt.here) promptAt.here(); } else pressAs("interact", true); };
+const lets = () => { const f = TH; if (!f) return; clearTimeout(f.timer); if (f.on) pressAs("interact", false); TH = null; };
+addEventListener("pointerdown", e => {
+    if (TH || e.button > 0 || !e.target.closest) return; const zone = !e.target.closest(".prompt"); if (zone && !e.target.closest("#stickZone")) return; const p = shows(); if (!p || zone && !inside(p, e)) return; const f = TH = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), zone };
+    if (!zone && ctx.state !== "smWrite") f.timer = setTimeout(() => presses(f), SIGN.hold);          // (the letter: there the sign is where one writes, and a pen that waits a moment isn't a yes)
+}, true);
+addEventListener("pointermove", e => { const f = TH; if (f && f.id === e.pointerId && !f.on && Math.hypot(e.clientX - f.x, e.clientY - f.y) > SIGN.far) lets(); }, true);
+addEventListener("pointerup", e => { const f = TH; if (!f || f.id !== e.pointerId) return; if (!f.on && (!f.zone || performance.now() - f.t < SIGN.tap)) presses(f); lets(); }, true);
+addEventListener("pointercancel", e => { if (TH && TH.id === e.pointerId) lets(); }, true); addEventListener("blur", lets);
 /** "Move": the key, the stick; on a phone the round stick she has under her thumb, small, pushed forward, not a word for it. */
 export const moveSign = () => input.device === "touch" ? '<span class="glyph" aria-label="stick" style="padding:0;width:34px;height:34px;min-width:34px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);display:inline-block;position:relative"><i style="position:absolute;left:9px;top:3px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#F48FB1 60%,#E91E63)"></i></span>' : glyph("move");
 let N = null;

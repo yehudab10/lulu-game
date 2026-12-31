@@ -33,6 +33,7 @@
         #loading.sm .ln { width: min(240px, 60vw); height: 3px; border-radius: 2px; background: rgba(243,234,214,.16); overflow: hidden; }
         #loading.sm #loadFill { position: static; height: 100%; width: 3%; background: #f2c766; border-radius: 2px; transition: width .3s; }
         #loading.sm #loadText { font-size: 14px; opacity: .6; }
+        body.storymode #hud .prompt { position: relative; } body.storymode #hud .prompt::after { content: ""; position: absolute; inset: -8px; border-radius: inherit; }      /* (the hand in the picture is a button, too: large enough for a thumb, fivemin/night.js) */
         body.storymode #hearts, body.storymode .hud-tl, body.storymode .hud-top, body.storymode .speedo, body.storymode #tBoost, body.storymode #tCam, body.storymode #toasts, body.storymode #banner { display: none !important; }
         /* (the first page is by day, too: her words stood pale on bright grass) */
         body.storymode .screen:has(> .sm-title) { background: radial-gradient(75% 60% at 50% 50%, rgba(8,12,23,.62), rgba(8,12,23,.28) 70%, rgba(8,12,23,.12)); }
