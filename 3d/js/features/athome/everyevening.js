@@ -47,8 +47,8 @@ export function layout11(S, D) {
     // ── the pot doesn't come up. (Door, awning and pot are free; the hand comes from above, on the right)
     u.adds("points", { glass: true, cam: w ? { at: [px - 0.035, TOP + 0.105, pz + 0.235], to: [px + 0.020, TOP + 0.034, pz], fov: 34 } : { at: [px - 0.030, TOP + 0.120, pz + 0.250], to: [px + 0.016, TOP + 0.040, pz], fov: 44 }, lulu: null, people: {} });
 }
-/** THE SECONDS. push: nobody has touched the lamp, and her sleeve catches it · lit: so long the lamp still flickers, and one sees who's ringing · dark: and then so long it's dark down there · holds: the pot, after "We've tried." · still: her face; from … to: the first and the last of them who looks over at her · pot: nobody touches it: the lens stays on it for so long, and she goes by herself · again: so long after the last try she gives up · most: or after so long, however often she tries */
-export const SECS11 = { push: 9, lit: 1.3, dark: 2.9, holds: 1.8, still: 11, from: 1.0, to: 9.4, pot: 10, again: 3.4, most: 26 };
+/** THE SECONDS. push: nobody has touched the lamp, and her sleeve catches it · lit: so long the lamp still flickers, and one sees who's ringing · dark: and then so long it's dark down there · holds: the pot, after "We've tried." · still: her face; from … to: the first and the last of them who looks over at her · pot: nobody touches it: the lens stays on it for so long, and she goes by herself · again: so long after the last try she gives up · enough: after so many tries nobody's asked again; her finger stays there for `stays` seconds, and she goes */
+export const SECS11 = { push: 9, lit: 1.3, dark: 2.9, holds: 1.8, still: 11, from: 1.0, to: 9.4, pot: 10, again: 3.4, enough: 4, stays: 2 };
 /** whom each picture is about (fivemin/guard.js) */
 export const ABOUT11 = { corner: ["connie"], leans: [], duster: ["gus"], mother11: ["peg"], still: ["lulu"], points: [] };
 /** her hand at the lamp, and at the pot (straight and bent, so that her fingertip stays on the cloth and doesn't slip): where the fingers point, the palm, the forearm (from up on the right), the thumb's side */
@@ -90,8 +90,8 @@ export async function everyplays(S, { hears = () => {}, down = null } = {}) {
     hears("hush"); D.hush = S.t; await S.wait(SECS11.holds);
     show("still"); eyes(D.pot.clone()); feel(M.kind); D.over = []; { const t0 = S.t; await S.when(() => { const t = S.t - t0, l = names().filter(n => S.u.who[n].obj.visible).sort((a, b) => NEAR.indexOf(a) - NEAR.indexOf(b)); l.forEach((n, i) => { if (!D.over.includes(n) && t >= SECS11.from + (SECS11.to - SECS11.from) * i / Math.max(1, l.length - 1)) { D.over.push(n); looksOver(S.u, n); } }); return t > SECS11.still; }); }
     // point at it, as at everything
-    show("points"); const t1 = S.t, pot = () => _v.copy(D.pot).setY(D.pot.y + 0.012);
-    while (await S.hand(pot, D.tries ? SECS11.again : SECS11.pot)) { works(D.tries + 1); if (!D.tries++) await over(0.5, k => { D.near = k; }); await over(0.10, k => { D.bend = 0.4 * k; }); hears("nail"); await over(0.22, k => { D.bend = 0.4 + 0.6 * k; }); await S.wait(0.14); await over(0.24, k => { D.bend = 1 - k; }); if (S.t - t1 > SECS11.most) break; }
+    show("points"); const pot = () => _v.copy(D.pot).setY(D.pot.y + 0.012);
+    while (D.tries < SECS11.enough && await S.hand(pot, D.tries ? SECS11.again : SECS11.pot)) { works(D.tries + 1); if (!D.tries++) await over(0.5, k => { D.near = k; }); await over(0.10, k => { D.bend = 0.4 * k; }); hears("nail"); await over(0.22, k => { D.bend = 0.4 + 0.6 * k; }); await S.wait(0.14); await over(0.24, k => { D.bend = 1 - k; }); } if (D.tries >= SECS11.enough) await S.wait(SECS11.stays);
     if (D.near) { await S.wait(0.3); await over(0.6, k => { D.near = 1 - k; }); await S.wait(0.5); }
     // she goes
     S.beat = "down"; if (down) await down(hears); hears("black"); D.done = true;
