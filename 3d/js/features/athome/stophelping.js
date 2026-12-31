@@ -44,7 +44,7 @@ export class Helps extends Scene {
         const sh = R.B.parts.shop.g; sh.rotation.y = 0.45; this.shop = sh;
     }
     /** k 0 … 1: what she's done to it */
-    thing(id, k) { const q = this.fx[id], P = this.X[id]; if (q) q.k = k; if (id === "shop") this.shop.rotation.y = 0.45 * (1 - soft(k)); if (id === "book") { q.g.position.set(P.at[0] + P.pull[0] * soft(k), P.at[1] - 0.012 * k, P.at[2] + P.pull[2] * soft(k)); this.hill.scale.y = 1 - 0.93 * soft(k * 1.3 - 0.3); } if (id === "crumb") { q.g.position.set(P.at[0] + 0.9 * k * k, P.at[1] + 0.10 * Math.sin(PI * Math.min(1, k)), P.at[2] - 0.25 * k); q.g.rotation.z = -9 * k; q.g.visible = k < 0.98; } if (id === "leaf") q.g.position.set(P.at[0], P.at[1], P.at[2] + P.pull[2] * k); if (id === "knot") { q.g.scale.setScalar(KNOT * Math.max(0.001, 1 - soft(k))); } }
+    thing(id, k) { const q = this.fx[id], P = this.X[id]; if (q) q.k = k; if (id === "shop") this.shop.rotation.y = 0.45 * (1 - soft(k)); if (id === "book") { q.g.position.set(P.at[0] + P.pull[0] * soft(k), P.at[1] - 0.012 * k, P.at[2] + P.pull[2] * soft(k)); this.hill.scale.y = 1 - 0.93 * soft(k * 1.3 - 0.3); this.hill.visible = k < 0.98; } if (id === "crumb") { q.g.position.set(P.at[0] + 0.9 * k * k, P.at[1] + 0.10 * Math.sin(PI * Math.min(1, k)), P.at[2] - 0.25 * k); q.g.rotation.z = -9 * k; q.g.visible = k < 0.98; } if (id === "leaf") q.g.position.set(P.at[0], P.at[1], P.at[2] + P.pull[2] * k); if (id === "knot") { q.g.scale.setScalar(KNOT * Math.max(0.001, 1 - soft(k))); } }
     // ── the end of it: she at the long end, Gus under the table, the others on the far side
     lean7() {
         const u = this.u, w = this.wide, N = (x, z, ry, how, more = {}) => ({ xz: [x, z], ry, how, ...more }), hang = "hangs", at = (x, z) => Math.atan2(-1.2 - x, 0.6 - z), H = { mood: { wide: 0.3, browL: 0.5, browR: 0.5 } }, her = this.herend = [-2.24, 0.16], ry = PI / 2, D = this.D = { lean: 0, off: 0 };
@@ -54,7 +54,7 @@ export class Helps extends Scene {
     }
     near() {
         const q = this.R.items, c = q.connie, w = this.wide, h = this.herend, both = P => ({ up: P, wide: P }); return {
-            lulu: { up: [0.02, 1.62, 0.55, 0.12, 1.20, 2.25, 46], wide: [-0.10, 1.55, 0.40, 0.30, 1.16, 2.25, 34] }, connie: both([c.home - 0.42, 1.50, c.z - 1.60, c.home + 0.02, 1.16, c.z, w ? 34 : 44]),
+            lulu: { up: [0.02, 1.62, 0.52, 0.09, 1.22, 2.25, 50], wide: [-0.10, 1.55, 0.40, 0.30, 1.16, 2.25, 34] }, connie: both([c.home - 0.42, 1.50, c.z - 1.60, c.home + 0.02, w ? 1.345 : 1.26, c.z, w ? 36 : 45]) /* (the curlers have to be under the words, not behind them) */,
             lean: both(w ? [-0.60, 1.62, 3.9, -1.10, 0.92, 0.1, 36] : [-1.15, 1.72, 4.45, -1.50, 0.90, 0.1, 54]), under: { up: [-0.86, 0.46, 3.55, -0.94, 0.50, 1.6, 44], wide: [-0.72, 0.42, 3.4, -0.80, 0.44, 1.6, 34] },
             above: both(w ? [h[0] + 0.55, 2.55, 1.35, h[0] + 0.75, 0.62, 0.16, 40] : [h[0] + 0.50, 2.65, 1.30, h[0] + 0.52, 0.62, 0.12, 46]) };
     }
@@ -62,7 +62,7 @@ export class Helps extends Scene {
     hears(k, ...a) { const E = this.E; if (k === "cause") { E.cause(a[0]); if (a[0] === "book" || a[0] === "leaf" || a[0] === "shop") rumble(0.5, 0.35, 90); } if (k === "roll") E.rolls(a[0], a[1]); if (k === "land") { E.lands(a[0], a[1]); rumble(0.25, 0.3, 60); } }
     // ── a picture; and what belongs to it
     show(n) {
-        const inside = ["lulu", "connie", "lean", "under", "above"].includes(n), end = ["lean", "under", "above"].includes(n); this.R.shell.visible = inside; const d = this.u.obj.getObjectByName("Dark"); d.visible = !inside; if (end && !this.R.still) { this.R.scene("lean7"); if (this.stays) this.R.cart.visible = this.R.piano.visible = false; this.R.cart.visible = false; } this.R.bare = n === "hand" ? true : n === "connie" ? ["curls", "six", "wants", "lulu"] : n === "lulu" ? ["robe", "neighbor", "gus"] : n === "lean" && !this.met ? ["gus"] : null; if (n === "under") this.met = true; if (end) { const G = this.u.who.gus.obj; G.rotation.order = "YXZ"; G.rotation.x = 1.48; G.position.y = 0.13; } this.room.camera.near = n === "room" ? 2 : 0.1; this.room.camera.updateProjectionMatrix(); this.cut(n);
+        const inside = ["lulu", "connie", "lean", "under", "above"].includes(n), end = ["lean", "under", "above"].includes(n); this.R.shell.visible = inside; this.R.doll.obj.visible = !inside; if (end && !this.R.still) { this.R.scene("lean7"); if (this.stays) this.R.cart.visible = this.R.piano.visible = false; this.R.cart.visible = false; } this.R.bare = n === "hand" ? true : n === "connie" ? ["curls", "six", "wants", "lulu"] : n === "lulu" ? ["robe", "neighbor", "gus"] : n === "lean" && !this.met ? ["gus"] : null; if (n === "under") this.met = true; if (end) { const G = this.u.who.gus.obj; G.rotation.order = "YXZ"; G.rotation.x = 1.48; G.position.y = 0.13; } this.room.camera.near = n === "room" ? 2 : 0.1; this.room.camera.updateProjectionMatrix(); this.cut(n);
     }
     // ── the hands
     get left() { return ORDER.filter(n => !this.helped.includes(n)).concat(this.n ? ["lean"] : []); }
@@ -77,7 +77,7 @@ export class Helps extends Scene {
             const L = this.left; if (!L.includes(this.sel)) this.sel = L[0]; const x = input.moveX || 0, y = input.moveY || 0; if (Math.hypot(x, y) > 0.5) { if (!this.held) { this.held = true; this.rests = 0; const [a, b] = this.px(this.place(this.sel, _b)); let best = null, m = 1e9; for (const n of L) if (n !== this.sel) { const [c, d] = this.px(this.place(n, _b)), dx = c - a, dy = d - b, on = dx * x + dy * y, off = Math.abs(dx * y - dy * x); if (on > 6 && on + 2 * off < m) { m = on + 2 * off; best = n; } } if (best) this.sel = best; } } else this.held = false;
             if (use && !hammering()) this.does(this.sel);
         }
-        this.spot = this.picks && !this.chose && this.sel ? () => this.place(this.sel, _b).setY(_b.y + 0.03) : null; this.R.update(dt); this.moves(dt); this.E.tick(dt);
+        this.spot = this.picks && !this.chose && this.sel ? () => this.place(this.sel, _b).add(_d.set(this.sel === "knot" ? -0.14 : 0, 0.02, this.sel === "knot" || this.sel === "lean" ? 0 : 0.17)) : null; this.R.update(dt); this.moves(dt); this.E.tick(dt);
     }
     /** her hand: hovers by what's next, takes hold, does it */
     moves(dt) {
@@ -91,7 +91,7 @@ export class Helps extends Scene {
     async helps(id) {
         this.busy = id; this.near_ = this.k_ = 0; await this.slowly(T72.hand, k => { this.near_ = k; }); this.E.does(id); if (id === "crumb") this.E.blows(); let t = 0; const late = LATE, cut = 0.52; await this.when(() => { t += this.dt_; this.k_ = cl(t / 0.34); this.thing(id, this.k_); return t >= cut; }); this.busy = null; this.helped.push(id); this.thing(id, 1); this.show("room"); await this.wait(late - cut); await this.rolls(id);
     }
-    async rolls(id) { const n = this.n++; this.R.does(id, n); const R = this.R; await this.when(() => R.t > LEANS + 2 * BEAT + (n === 1 || n === 2 ? 0.45 : T72.back), 12); if (n === 1) { this.show("lulu"); R.settle(); this.u.who.lulu.p.feel({ mad: 0.25, wide: 0.4, browL: 0.5, browR: 0.2 }); await this.wait(0.25); this.u.says("lulu"); await this.say("gentle7"); this.u.says(null); await this.wait(0.25); } if (n === 2) { this.show("connie"); R.settle(); this.u.who.connie.p.feel({ mad: 0.45, wide: 0.5, browL: 0.1, browR: 0.1 }); await this.wait(0.2); this.u.says("connie"); await this.say("stophelping"); this.u.says(null); await this.wait(0.45); } }
+    async rolls(id) { const n = this.n++; this.R.does(id, n); const R = this.R; await this.when(() => R.t > LEANS + 2 * BEAT + (n === 1 || n === 2 ? 0.45 : T72.back), 12); if (n === 1) { this.show("lulu"); R.settle(); this.u.who.lulu.p.feel({ sad: 0.75, wide: 0.55, browL: 0.55, browR: 0.55, head: [-0.05, 0, 0.05] }); await this.wait(0.25); this.u.says("lulu"); await this.say("gentle7"); this.u.says(null); await this.wait(0.25); } if (n === 2) { this.show("connie"); R.settle(); this.u.who.connie.p.feel({ mad: 0.45, wide: 0.5, browL: 0.1, browR: 0.1 }); await this.wait(0.2); this.u.says("connie"); await this.say("stophelping"); this.u.says(null); await this.wait(0.45); } }
     async script() {
         await this.wait(T72.first); while (this.helped.length < ORDER.length) {
             this.show("hand"); await this.wait(0.35); const q = await this.choose(); if (q === "lean") break;

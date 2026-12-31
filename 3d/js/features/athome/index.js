@@ -3,6 +3,7 @@
 // helps: chapter 7, 7.2 (stophelping.js, rollroom.js), gray
 // left: chapter 7, 7.5 (left.js); &from=pull|leg: it begins there
 // edge: chapter 7, 7.3 (edge.js); &from=push|finger|mine|off|runs: it begins there
+// clear: chapter 7, 7.7 (clearatable.js), gray; &at=7: the elevator is there already
 // roofs, supper, bath, avenue: chapter 7, 7.4 (slide.js, supper.js, bath.js, slide.js again), one after the other; &calm=1: with a level lens and a cut instead of the look back
 import { ctx, setState } from "../../core/ctx.js";
 import { input } from "../../input.js";
@@ -14,7 +15,7 @@ import { NEED } from "./place.js";
 import * as C from "./chapter.js";
 /** Chapter 2, 2.1 to 2.3: one evening, one picture. seats: it begins with everybody there, sitting wrong */
 const EVENING = { bell: {}, seats: { from: "seats" }, glasses: { from: "glasses" } }, evening = async o => (await import("./evening.js")).open(o);
-const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = ["home", "way", "pen", "fullroom", "backseat", "bow", "sea", "seven"].includes(n0) || C.SCENES[n0] || EVENING[n0] ? n0 : +n0 || 1;
+const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = ["home", "way", "pen", "fullroom", "backseat", "bow", "sea", "seven", "usingthis"].includes(n0) || C.SCENES[n0] || EVENING[n0] ? n0 : +n0 || 1;
 /** What this page's address says about a scene */
 /** (chapter 3 comes after chapter 1: she has fished herself something) */ const HAS = () => ({ got: (Q.get("got") || "velvet,goodlamp,brass,carpet,clock,myroom").split(","), day: undefined });
 const SAID = { left: () => ({ from: Q.get("from") || "" }), edge: () => ({ from: Q.get("from") || "" }), doagain: () => ({ quick: Q.get("quick") === "1" }), line: () => ({ from: Q.get("from") || "", toy: Q.get("toy") === "1" }), rolls: () => ({ from: Q.get("from") || "" }), dinnerway: () => ({ from: Q.get("from") || "" }), dinner: () => ({ seed: +Q.get("seed") || 0, cross: +Q.get("cross") || 0 }), eight: HAS, mail: HAS, napkin: HAS, small: HAS, yoursfirst: () => ({ ...HAS(), from: Q.get("from") || "", tilt: Q.has("tilt") ? +Q.get("tilt") : undefined }), cards: () => ({ from: Q.get("from") || "" }), board: () => ({ seed: +Q.get("seed") || 0 }), lamp: () => ({ mirel: Q.get("lamp") ? Q.get("lamp") === "mirel" : undefined }), hook: () => ({ steer: Q.get("steer") === "stick" ? "stick" : "point", truck: Q.has("truck") ? +Q.get("truck") || 0 : 15, from: Q.get("from") || "", ...(Q.get("next") === "0" ? { next: null } : {}) }) };
@@ -25,6 +26,7 @@ export async function open(n = which, o = {}) {
     if (n === "backseat") return C.show(await (await import("./backtry.js")).open({ wakes: Q.get("wakes"), ...o }), true);          /* (4.5, its first six seconds) */
     if (n === "sea") return C.show(await (await import("./seascene.js")).open({ quick: Q.get("quick") === "1", ...o }), true);          /* (6.2, by itself) */
     if (n === "seven") return C.show(await (await import("./seven.js")).open({ roofs: Q.get("roofs") === "1", ...o }), true);          /* (6.6, the lamp on its cord alone, in gray) */
+    if (n === "usingthis") return C.show(await (await import("./usingthis.js")).open({ from: Q.get("from") || "", go: Q.has("go"), ...o }), true);          /* 7.8 C (from=cloth | full: a still; with &go=1 it plays on from there) */
     if (n === "bow") return C.show(await (await import("./bow.js")).open({ quick: Q.get("quick") === "1", ...o }), true);          /* (6.3, the hand alone, in gray) */
     if (n === "fullroom") return C.show(await (await import("./full.js")).open({ pic: Q.get("pic") || "", lamp: Q.get("lamp") || "", on: Q.get("on") || "", ...o }), true);          /* (chapter 5, in gray) */
     if (n === "pen") { const { open } = await import("./pennight.js"); return C.show(await open({ at: Q.get("at") ? +Q.get("at") : undefined, from: Q.get("from") || "turn", trial: true, end: () => again(n), ...o })); }          /* (4.5, the other side of the street) */

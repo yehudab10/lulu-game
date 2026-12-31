@@ -2,6 +2,7 @@
 //     await needDown();  const C = new Down({ low, shadows })     C.set: the one that's on (C.inside, C.street) · C.show("lift" | "lobby" | "step") · C.lift(k): down, 0 … 1 · C.update(dt) · C.dispose()     C.k: { hand 0 … 1, away: meters Ima has walked, lamp 0 … 1 }
 //     await wayout(S, C, hears): all of it, as it's played
 // The regular game's own elevator and lobby (apartments/parts.js), 280's own front (front.js). In the street: x along the front, z out into the street; out of the door and to the left is +x.
+import { hangs } from "./hairspoon.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -34,7 +35,7 @@ export class Down {
         const s = this.inside = makeSet({ light: "indoor", shadows, sky: "#0d0a10" }), own = x => { s.own(x); return x; }; s.keyLevel = 0.10; s.hemi.color.set("#b9b4d8"); s.hemi.groundColor.set("#4a3a34"); s.hemi.intensity = 0.42; s.sun.color.set("#8fa6e0"); s.sun.intensity = 0.25; s.sun.position.set(2, 7, 9); s.sun.target.position.set(0, 0, -1); s.sun.target.updateMatrixWorld();
         this.cab = buildCab(own); s.add(this.cab.g); this.cab.open(0); const h = this.hall = buildLobby(own); s.add(h.g); h.g.traverse(q => { if (q.isMesh && q.material.isMeshBasicMaterial && !q.material.map) q.material.color.set("#34426e"); });          // (the panes in the street door have daylight in them: at night they're dark blue, and the two lamps under the ceiling are off)
         const lit = new THREE.PointLight("#ffe0a8", 5.5, 5, 1.4), desk = new THREE.PointLight("#ffc27a", 3.2, 7, 1.5), pane = new THREE.PointLight("#7f9be8", 1.6, 5, 1.4); lit.position.set(0, 2.3, -5.0); desk.position.set(5.0, 1.75, -1.3); pane.position.set(0, 1.6, 4.4); s.scene.add(lit, desk, pane);
-        const l = this.L = NB.lulu(); if (l.wear) l.wear({ bag: false, shades: false }); s.add(l.obj); l.obj.traverse(q => { if (q.isMesh) q.castShadow = true; }); this.at(0, -5.0); l.pose("stand", 0);
+        const l = this.L = NB.lulu(); if (l.wear) l.wear({ bag: false, shades: false }); s.add(l.obj); l.obj.traverse(q => { if (q.isMesh) q.castShadow = true; }); hangs(l, own); this.at(0, -5.0); l.pose("stand", 0);
     }
     at(x, z, h = 0) { this.L.obj.position.set(x, 0, z); this.L.obj.rotation.y = h; }
     // ── the street

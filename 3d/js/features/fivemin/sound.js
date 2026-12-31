@@ -6,6 +6,7 @@
 import { ctx, hook } from "../../core/ctx.js";
 import { holdAll, audioHeld, sharedAudio, sharedOut } from "../../audio.js";
 import { save3d } from "../../core/save.js";
+import { far } from "../../core/far.js";
 import { synth } from "../interiors/fx.js";
 import { A as TA, B as TB, notes } from "./tune.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
@@ -53,7 +54,7 @@ export const io = {
     get() {
         if (audioHeld()) return null; const s = synth(); if (s && s.ac.state === "running") return s; if (performance.now() - hand > 1000) return null; if (s) return s;
         const ac = sharedAudio(); if (!ac || save3d.sound === false || ctx.skipping) return null; if (!first) { first = ac.createGain(); first.gain.value = 0.55; first.connect(sharedOut()); } return { ac, out: first };      // (interiors/fx.js › synth only begins once it runs)
-    }, fetch: n => again(`${BASE}${n}.mp3`), log: null };
+    }, fetch: n => again(far(`${BASE}${n}.mp3`)), log: null };
 const UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55 on its way out; a file at vol 1 should come out as loud as it is)
 const bufs = new Map(), busy = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
