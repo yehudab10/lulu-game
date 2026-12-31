@@ -3,6 +3,7 @@
 // Nobody helps the silences along: the one at the beginning, and the one after "There should be six", when Platz has counted five.
 // Meters: 0 / 0 is the edge of the curb in front of the awning, x along the street (to the right, as one sees it), z out into the street, y = 0 the street.
 import * as THREE from "three";
+import { hangs } from "./hairspoon.js";
 import { ctx, hook } from "../../core/ctx.js";
 import { gfx } from "../../core/quality.js";
 import { input, glyph, rumble } from "../../input.js";
@@ -51,7 +52,7 @@ const CARS = [["sedan", "#8d3b34", -11.5, 3.4], ["minivan", "#4f6b78", -17.5, 1.
 let N = null; export const now = () => N; const ok = n => N === n;
 export const need = () => Promise.all([ctx.town.load("midwood"), FOLK.ready("lulu", "ima"), readyPlatz("all"), readyCrowd(), void load("coldsoup")]);
 /** a spoon, a bit bigger than a real one, so that one sees it on a small phone: 0 is where one holds it, its bowl 0.145 along +z */
-function spoon(own) { const k = new Kit(), m = { m: "shiny" }; k.cyl(0.0065, 0.0065, 0.18, "#D5DADE", 0, 0, 0.045, { ...m, rx: PI / 2 }, 8); k.ball(0.028, "#E8ECEF", 0, 0, 0.145, { ...m, sy: 0.36, sz: 1.25 }, 12); const o = k.build("ColdSpoon", { shadow: true }); o.traverse(q => { if (q.geometry) own(q.geometry); }); return o; }
+function spoon(own) { const k = new Kit(), m = {}; k.cyl(0.008, 0.008, 0.18, "#EEF2F4", 0, 0, 0.045, { ...m, rx: PI / 2 }, 8); k.ball(0.028, "#FBFDFE", 0, 0, 0.145, { ...m, sy: 0.36, sz: 1.25 }, 12); const o = k.build("ColdSpoon", { shadow: true }); o.traverse(q => { if (q.geometry) own(q.geometry); }); return o; }
 /** the yellow dish towel over her pot, its ends in a knot (as on the step, chapter 5) */
 function towel(own) { const k = new Kit(), c = "#e6cf8c", d = "#d9bf78"; k.cyl(0.146, 0.146, 0.034, c, 0, 0.158, 0, {}, 28); k.ball(0.144, c, 0, 0.176, 0, { sy: 0.32 }, 20); for (const g of [-1, 1]) k.box(0.085, 0.012, 0.034, d, g * 0.045, 0.232, 0.014 * g, { ry: g * 0.5, rz: g * 0.4 }); k.ball(0.026, c, 0, 0.226, 0, { sy: 0.85 }, 12); for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; k.ball(0.021, i % 2 ? "#dcc47e" : c, Math.cos(a) * 0.143, 0.140, Math.sin(a) * 0.143, { sy: 0.9, sx: 0.7, sz: 0.7 }, 8); } const o = k.build("PotTowel", { shadow: true }); o.traverse(q => { if (q.geometry) own(q.geometry); }); return o; }
 /** a checked cloth over her knees, which are up */
@@ -64,7 +65,7 @@ class ColdSoup {
         const L = FOLK.lulu(), I = FOLK.ima(), p = platz(), F = this.F = { lulu: L, ima: I, platz: p }; this.L = L; this.I = I; this.p = p; I.def.poses.curb = SITS.ima; p.def.poses.curb = SITS.platz; for (const k in F) { const f = F[k]; f.obj.position.set(CS.x[k], 0, 0.04); f.pose(k === "lulu" ? "kerb" : "curb", 0); at.add(f.obj); } p.shoes(false); I.wear({ towel: false }); I.feel("calm"); L.feel("spent"); p.feel("level"); for (const k in F) F[k].update(0.001, { sit: true });
         this.H = {}; for (const k in F) this.H[k] = { L: { p: new V3(), w: 0, to: null, left: true, r: 7 }, R: { p: new V3(), w: 0, to: null, left: false, r: 7 } };
         const P = this.pot = new THREE.Group(); P.add(this.full = potOpen(own), this.shut = towel(own)); this.full.visible = false; { const g = potShut(own); P.add(this.lid = g); } P.scale.setScalar(1.06); this.py = 0.475; at.add(P); this.soup = 0;
-        const sp = this.sp = spoon(own); at.add(sp); this.has = "hair"; this.turn = -1; this.bite = 0; this.rolls = []; this.lights(own); this.cars(); this.folks(); this.shot = "three"; this.stick = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior");
+        const sp = this.sp = spoon(own); at.add(sp); this.has = "hair"; this.hair = hangs(this.L, own); sp.scale.setScalar(1.35 * this.L.obj.scale.y); this.turn = -1; this.bite = 0; this.rolls = []; this.lights(own); this.cars(); this.folks(); this.shot = "three"; this.stick = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior");
         const down = e => { if (e.button <= 0 && !ctx.paused && this.asks && !(e.target.closest && e.target.closest("button, a, input, select, [role=button]"))) this.hers(true); }; document.addEventListener("pointerdown", down); this.off = () => document.removeEventListener("pointerdown", down); void this.runs(o.from || "").catch(e => console.error("[coldsoup]", e));
     }
     // ── what's there
@@ -89,10 +90,10 @@ class ColdSoup {
     mouthOf(who, o) { o.set(...EATS[who].m); this.F[who].B.head.localToWorld(o); return this.at.worldToLocal(o); }
     /** the spoon: in Lulu's hair · in a hand, on its way from the pot to her mouth (bite 0 … 1) · between two hands (pass 0 … 1) */
     spoons(dt) {
-        const S = this.sp, a = this._a, b = this._b, c = this._c; if (this.has === "hair") { const h = this.L.B.head; a.set(0.150, 0.165, 0.045); h.localToWorld(a); this.at.worldToLocal(a); S.position.copy(a); b.set(0.02, 1, -0.55).normalize(); S.quaternion.setFromUnitVectors(c.set(0, 0, 1), b.negate()); return; }
+        const S = this.sp, a = this._a, b = this._b, c = this._c, H = this.hair, hung = this.has === "hair"; H.visible = hung; S.visible = !hung; /* (as long as it hangs there it's the one from the other scenes; mine lies exactly in it, so that nothing jumps when she takes it) */ if (hung) { H.updateWorldMatrix(true, false); this.at.updateWorldMatrix(true, false); const m = this._m || (this._m = new THREE.Matrix4()); m.copy(this.at.matrixWorld).invert().multiply(H.matrixWorld).decompose(S.position, S.quaternion, S.scale); return; }
         const who = this.has, f = this.F[who], s = EATS[who].s, g = s === "L" ? 1 : -1, x0 = CS.x[who]; if (this.bite > 0 && this.bite < 1) { this.bite = Math.min(1, this.bite + dt / CS.turn[0]); if (this.bite >= 1) this.bitten(); }
         const k = this.bite, dip = ease(k / 0.22) * (1 - ease((k - 0.26) / 0.12)), up = ease((k - 0.30) / 0.24) * (1 - ease((k - 0.68) / 0.26)); this.up = up; const rest = b.set(...EATS[who].rest); void x0; if (this.pass) rest.lerp(this.pass, this.passK); const tip = a.copy(rest).lerp(c.set(0.02 * -g, this.py + 0.235 - 0.06 * dip, 0.34), ease(k / 0.18) * (1 - ease((k - 0.34) / 0.1))).lerp(this.mouthOf(who, this._d), up);
-        this.tip = (this.tip || new V3()).copy(tip); const O = EATS[who].off, off = this._e.set(...O).lerp(c.set(O[0] * 0.35, 0.085, 0.03), dip).lerp(c.set(-g * 0.030, -0.095, 0.140), up); if (this.wipe) off.set(-0.09, 0.03, -0.03); (this.grip = this.grip || new V3()).copy(tip).add(off); const hv = this.at.worldToLocal(f.B["fg" + s + "1"].getWorldPosition(this._f)); S.position.copy(hv); b.copy(tip).sub(hv); if (b.lengthSq() < 1e-5) b.set(0, 0, 1); S.quaternion.setFromUnitVectors(c.set(0, 0, 1), b.normalize());
+        this.tip = (this.tip || new V3()).copy(tip); const O = EATS[who].off, off = this._e.set(...O).lerp(c.set(O[0] * 0.35, 0.085, 0.03), dip).lerp(c.set(-g * 0.030, -0.095, 0.140), up); if (this.wipe) off.set(-0.09, 0.03, -0.03); off.multiplyScalar(1.2); (this.grip = this.grip || new V3()).copy(tip).add(off); const hv = this.at.worldToLocal(f.B["fg" + s + "1"].getWorldPosition(this._f)); S.position.copy(hv); b.copy(tip).sub(hv); if (b.lengthSq() < 1e-5) b.set(0, 0, 1); S.quaternion.setFromUnitVectors(c.set(0, 0, 1), b.normalize());
     }
     takes(who) { this.has = who; this.bite = 0; this.pass = null; const s = EATS[who].s; this.hand(who, s, o => o.copy(this.grip || o), 9); }
     /** from one to the next: they meet halfway */
