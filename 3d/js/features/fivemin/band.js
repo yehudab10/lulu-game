@@ -101,17 +101,17 @@ export function band() {
         },
         /** true: the last chord is over, and nothing comes any more */ get over() { return over; }, /** stopped for good: whoever wants music needs another one */ get dead() { return dead; },
         update(dt) {
-            if (dead || !on) return; F.update(dt, { place, many, gone, says: !!talk.speaking(), over: over || !!ending && pos > ending.at + (END.home - 1) / BEAT }); if (over) return; const a = open(), still = !!ctx.paused; if (still) return hush(dt);
-            if (hold) { hold = 0; if (N) T0 = ac.currentTime - pos * BEAT; }
-            pos += dt / BEAT; if (N) { const heard = (ac.currentTime - T0) / BEAT, d = heard - pos; if (ac.state === "suspended" && !ac.startRendering) T0 = ac.currentTime - pos * BEAT; else pos += Math.abs(d) > 0.4 ? d : d * 0.15; }
-            plan(); if (N) { for (const P of parts) if (!ending || P.at < ending.at) attach(P); }
+            if (dead || !on) return; F.update(dt, { place, many, gone, says: !!talk.speaking(), over: over || !!ending && pos > ending.at + (END.home - 1) / BEAT }); if (over) return; const a = open(), still = !!ctx.paused; if (still) return hush(dt); const asleep = !!N && ac.state !== "running" && !ac.startRendering; if (asleep) hush(0);      // (the sound was taken away, by a phone call say: the dance goes on, and the band is with it again afterwards)
+            if (hold && !asleep) { hold = 0; if (N) T0 = ac.currentTime - pos * BEAT; }
+            pos += dt / BEAT; if (N && !asleep) { const heard = (ac.currentTime - T0) / BEAT, d = heard - pos; pos += Math.abs(d) > 0.4 ? d : d * 0.15; }
+            plan(); if (N && !asleep) { for (const P of parts) if (!ending || P.at < ending.at) attach(P); }
             if (many >= 6 && N) {      // hey!
                 for (const P of parts) for (const b of HEY[P.p]) { const q = P.at + b; if (!P.has.has(q) && pos > q - 0.8) { P.has.add(q); if (pos < q - 0.3 && !(ending && q >= ending.at) && !(up && q > up.a - 1 && q < up.back)) F.hey(many, (q - pos) * BEAT, menK, menPan); } }
                 calls = calls.filter(q => { if (pos > q - 0.8 && pos < q - 0.3) F.hey(Math.max(many, 200), (q - pos) * BEAT, 0, 0); return pos <= q - 0.8; });
             }
             if (up && pos >= up.back + 0.2) up = null; balance(); if (!up && !ending) { const m = want("men"); loud("men", m, 0, 0.12); }
             if (ending) {
-                if (N && !endNode && bufs.get("end") && pos < ending.end) { const b = bufs.get("end"), lag = b.duration > END.secs + PRE + TAIL + 0.03 ? LAG : 0, t = at(ending.at) - PRE, skip = Math.max(0, ac.currentTime + 0.02 - t); if (skip < b.duration - 0.1) { endNode = ac.createBufferSource(); endNode.buffer = b; const g = ac.createGain(); g.gain.value = many >= 200 ? 1 : many >= 50 ? 0.8 : 0.55; endNode.connect(g).connect(N.all); endNode.start(t + skip, lag + skip); if (io.log) io.log.push([t + skip, "ring/end", g.gain.value, ending.at]); } }
+                if (N && !asleep && !endNode && bufs.get("end") && pos < ending.end) { const b = bufs.get("end"), lag = b.duration > END.secs + PRE + TAIL + 0.03 ? LAG : 0, t = at(ending.at) - PRE, skip = Math.max(0, ac.currentTime + 0.02 - t); if (skip < b.duration - 0.1) { endNode = ac.createBufferSource(); endNode.buffer = b; const g = ac.createGain(); g.gain.value = many >= 200 ? 1 : many >= 50 ? 0.8 : 0.55; endNode.connect(g).connect(N.all); endNode.start(t + skip, lag + skip); if (io.log) io.log.push([t + skip, "ring/end", g.gain.value, ending.at]); } }
                 if (pos > ending.at + 0.3) for (const P of parts) if (P.src.length && N) cut(P); if (pos >= ending.end) { over = true; return; }
             }
             if (!a) return; const M = N.L.men; if (M.p) M.p.pan.setTargetAtTime(menPan, a.currentTime, 0.1); M.q.frequency.setTargetAtTime(mix(700, 9000, menK), a.currentTime, 0.15);
