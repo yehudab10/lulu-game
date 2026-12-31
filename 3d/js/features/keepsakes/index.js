@@ -3,7 +3,8 @@
 //   home.js   in front of wherever her day starts, and on her car
 //   hall.js   the city hall in her town, outside and in
 //   bench.js  a bench on Ocean Parkway, and who gets up from it (hello.js: the horn; folk.js + poses.js: the people)
-// Nothing is announced, nothing pays, nobody else sees it. Never in Dina's mode. `?keepsakes=0` off. Save: store("keepsakes"). Tests: keepsakes, keepshall, keepsbench.
+//   light.js  the lighthouse, its board, and a word here and there
+// Nothing is announced, nothing pays, nobody else sees it. Never in Dina's mode. `?keepsakes=0` off. Save: store("keepsakes"). Tests: keepsakes, keepshall, keepsbench, keepslight.
 import { ctx, on, hook } from "../../core/ctx.js";
 import { store } from "../../core/save.js";
 
@@ -12,7 +13,7 @@ export const SWITCH = { on: !(typeof location !== "undefined" && /[?&]keepsakes=
 const B = { how: "", t: 0, tries: 0, coming: null, parts: [] };
 /** "lulu" | "them": which way it went · "": it hasn't, for her (the one place that is asked: ctx.storyDoor, fivemin/door.js) */
 export function how() { try { const D = ctx.storyDoor, e = D && D.ended ? D.ended() : null; return e ? (e.how === "them" ? "them" : "lulu") : ""; } catch (e) { return ""; } }
-const PARTS = [() => import("./home.js"), () => import("./hall.js"), () => import("./bench.js")];
+const PARTS = [() => import("./home.js"), () => import("./hall.js"), () => import("./bench.js"), () => import("./light.js")];
 function look() {
     B.how = SWITCH.on && ctx.enabled("keepsakes") && !(ctx.G && ctx.G.mode === "dina") ? how() : "";
     if (B.how && !B.coming && B.tries < 3) B.coming = Promise.all(PARTS.map(f => f())).then(m => { B.parts = m; }).catch(e => { B.coming = null; B.tries++; console.error("[keepsakes]", e); });
