@@ -37,6 +37,7 @@ const SHOTS = {
     door: { t: [[-0.10, 1.62, -2.45], [0.25, 1.02, 2.8], 62], w: [[-0.35, 1.55, -2.35], [0.45, 1.10, 2.8], 46] },
     room: { t: [[1.45, 1.45, 6.6], [1.62, 1.45, -0.6], 40.5], w: [[0.9, 1.74, 6.0], [1.05, 1.18, -0.6], 42], front: true },
     harp: { t: [[1.78, 2.0, BEHIND], [1.78, 2.0, 0], 62, 0.38], w: [[1.78, 1.52, BEHIND], [1.78, 1.52, 0], 41], through: true },
+    hers: { t: [[1.92, 2.0, BEHIND], [1.92, 2.0, 0], 55, 0.42], w: [[1.72, 1.50, BEHIND], [1.72, 1.50, 0], 28], through: true },          // the same, nearer to her: she and the thick one
     across: { t: [[-1.10, 1.50, 0.70], [-1.48, 2.10, 27.1], 27], w: [[-1.10, 1.50, 0.70], [-1.30, 2.20, 27.1], 17.5] },          // out through the front: the bank, her car, and over the bank somebody's window
     red: { t: [[1.25, 1.55, -0.35], [2.12, 2.02, -2.8], 58], w: [[0.95, 1.50, -0.35], [2.05, 1.98, -2.8], 44] },
 };
@@ -132,11 +133,11 @@ function tick(dt, Pr) {
     } else if (N.phase === "all") {      // everything at once, 38, and across the road a window
         stk = "off"; if (N.ht < 1.3) N.shake = 0.8; grips(dt); N.leans = cl(1 - (N.ht - 2.7) * 1.4); mood = "surprised"; N.look = N.ht > 2.6 && N.ht < 4.9;
         if (N.ht > 0.75) once("cut", () => { cut("red"); N.P.hush(); }); if (N.ht > 1.2) once("38", () => { S.n = 38; N.shake = 1; N.log.push([+N.t.toFixed(1), "38"]); cue("hall.ding", () => { for (const [f, v] of [[587, 0.16], [1175, 0.12], [1760, 0.06], [293.6, 0.12]]) tone(f, 2.4, "sine", v); }, 1); rumble(0.9, 0.6, 500); });
-        if (N.ht > 2.4) once("out", () => cut("across")); if (N.ht > 3.0) once("win", () => { N.win = 0; cue("hall.window", () => tone(220, 0.08, "square", 0.02)); }); if (N.win != null) { N.win += dt; S.window = ease(N.win / 0.18); } if (N.ht > 4.5) once("back", () => cut("harp"));
+        if (N.ht > 2.4) once("out", () => cut("across")); if (N.ht > 3.0) once("win", () => { N.win = 0; cue("hall.window", () => tone(220, 0.08, "square", 0.02)); }); if (N.win != null) { N.win += dt; S.window = ease(N.win / 0.18); } if (N.ht > 4.5) once("back", () => cut("hers"));
         if (N.ht > 5.2) { N.phase = "jerk"; N.ht = 0; N.look = false; S.S[THICK].c.wave(0.5, 1); }
     } else if (N.phase === "jerk") {      // …and somebody pulls on the other end
         stk = "off"; const s = S.S[THICK]; grips(dt); mood = "scared"; if (N.ht > 0.42) once("jerk", () => { s.to = -0.24; s.off = 9; N.jerked = true; L.pose("jerked", 0.07); L.feel("surprised"); N.shake = 1.4; N.log.push([+N.t.toFixed(1), "jerk"]); cue("hall.jerk", () => { noise(0.12, 0.2, 240); tone(92, 0.35, "sawtooth", 0.12, 48); }); rumble(1, 0.8, 350); }); if (N.ht > 0.42) N.p.z = lerp(GO.stand, GO.stand + 0.10, ease((N.ht - 0.42) / 0.12));
-        if (N.ht > 1.35) once("thirty", () => cut("red")); if (N.ht > 1.75) once("37", () => { S.n = 37; noise(0.03, 0.05, 1700); rumble(0.2, 0.1, 60); }); if (N.ht > 2.65) once("hers", () => cut("harp"));
+        if (N.ht > 1.35) once("thirty", () => cut("red")); if (N.ht > 1.75) once("37", () => { S.n = 37; noise(0.03, 0.05, 1700); rumble(0.2, 0.1, 60); }); if (N.ht > 2.65) once("hers", () => cut("hers"));
         if (N.ht > 2.95) once("off", () => { N.off = 0; N.dark = true; cue("hall.out", () => { tone(120, 0.5, "sine", 0.10, 40); noise(0.06, 0.12, 900); }); }); if (N.off != null) { N.off += dt; S.lamp = [N.off < 0.44 ? 0.32 : N.off < 0.7 ? 0.2 : N.off < 1.25 ? 0.09 : 0, N.off < 0.15 ? 0.22 : N.off < 0.28 ? 0.1 : 0, N.off < 0.03 ? 0.22 : 0]; } if (N.ht > 4.6) { N.phase = "dark"; N.ht = 0; N.over = true; }
     } else { stk = "off"; mood = "scared"; turn(PI, dt, 5); }
 
@@ -149,7 +150,7 @@ function tick(dt, Pr) {
     if (S.slip.visible) { const m = L.B && L.B.handL; if (N.phase === "harp") S.slip.visible = false; else if (m && (N.phase === "to" || N.taking > 1)) { m.updateWorldMatrix(true, false); S.slip.position.setFromMatrixPosition(m.matrixWorld).y += 0.03; S.slip.rotation.y = N.h + PI; } else S.slip.position.set(HL.machine[0], 1.15, HL.machine[1] - 0.17); }
     if (N.v > 0.2 && (N.step += N.v * dt) > 0.62) { N.step = 0; cue("hall.step", () => { tone(330, 0.03, "triangle", 0.03, 200); noise(0.03, 0.03, 1500); }, cl(N.v / 1.6)); }
     thumbs.stick(stk); thumbs.pedals(false); L.obj.position.set(N.p.x, 0, N.p.z); L.obj.rotation.y = N.h; L.hand = hand; if (hand && L.reachOut) L.reachOut(); if (L.look) L.look(N.look ? _b.copy(S.his.position) : null); L.update(dt, { walk: N.v, talk: talk.speaking() === "lulu", mood });
-    { const on = N.shot === "harp"; S.glow = on ? 0.65 : 1; N.warm.position.set(N.p.x + 0.45, 1.85, HL.back - 0.75); N.warm.intensity = on ? 0.35 + 2.1 * S.lamp[0] / 0.32 : 0; }          // (in the pictures from behind the wall only the red light would be on her face: red is the edge, the front is warm)
+    { const on = !!SHOTS[N.shot].through; S.glow = on ? 0.65 : 1; N.warm.position.set(N.p.x + 0.45, 1.85, HL.back - 0.75); N.warm.intensity = on ? 0.35 + 2.1 * S.lamp[0] / 0.32 : 0; }          // (in the pictures from behind the wall only the red light would be on her face: red is the edge, the front is warm)
     S.update(dt); N.ears.update({ t: N.t, dark: N.dark ? 1 : 0 }); N.P.tick(dt); lens(dt); const n = N.near; promptAt(n && !talk.speaking() ? glyph("interact") : "", n ? _b.set(...n) : null, S.set.camera, 0);
 }
 

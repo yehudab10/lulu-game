@@ -113,7 +113,7 @@ function knock(i) { const n = N, o = i + 1 < H.n ? i + 1 : i - 1; n.K = { i, j: 
 
 /** The walls stop. From in front of her to as far as one can see, lamp after lamp. */
 function opens() { const n = N; if (n.opened) return; n.opened = true; n.S.U.uOpen.value = 0; n.log.push("opens"); snd("windows.opens", () => noise(1.2, 0.05, 700)); n.L.feel("surprised"); }
-function all() { const T = hear("windows.all"); phase("all"); N.T = T && T.shut ? T : { fall: 9.25, shut: 9.7, dark: 12.5, own: !T }; }
+function all() { const T = hear("windows.all"); phase("all"); N.T = T && T.shut ? T : { fall: 9.25, shut: 9.7, dark: 12.8, own: !T }; }
 /** Black. One is open, very close: beside her; and further on a door, and light under it. The rest of the hall is gone. */
 function last() {
     const n = N, S = n.S, side = -1, z = n.p.z - 1.15; S.last(-1.22, z, side); S.open(S.N, HAND); n.door = n.p.z - 6.6; S.end.position.set(0, 0, n.door); S.end.visible = true; string(); S.U.uAll.value = 1; S.U.uOpen.value = -1; phase("last"); n.h0 = Math.atan2(S.at.x - n.p.x, S.at.z - n.p.z); n.off.yaw = n.off.up = 0; n.snap = true; n.dark = 0;
@@ -135,8 +135,8 @@ const S0 = n => n.door + 6.6, _w = new V3(), V = (x, y, z) => _w.set(x, y, z);
 function place(dt = 0) {
     const n = N, p = n.p, tall = ctx.camera.aspect < 1, cam = n.S.set.camera, ph = n.phase; let e, l, fov = tall ? 62 : 46, r = 4;
     if (ph === "last") {
-        const w = n.S.at, u = n.ht - (n.shot0 || 0); if (n.shot === "face") { n.L.obj.updateWorldMatrix(true, true); const q = n.L.socket("head").getWorldPosition(new V3()), a = Math.atan2(w.x - p.x, w.z - p.z) + 0.42, d = 1.22 - 0.02 * u; e = new V3(q.x + Math.sin(a) * d, q.y + 0.02, q.z + Math.cos(a) * d); l = new V3(q.x, q.y + 0.07, q.z); fov = tall ? 50 : 32; }          // (between her and the window: what light there is comes from there)
-        else { const k = 0.09 * Math.min(4, u); e = new V3(w.x + (tall ? 2.95 : 2.45) - k, 1.50, w.z); l = new V3(w.x, tall ? 1.06 : 1.32, w.z); fov = tall ? 50 : 38; if (n.kind === "back" && n.ht > n.Z.win) { e.x -= 0.5 * ease((n.ht - n.Z.up) / 2.6); l.y += 0.08; } } r = 30; n.fov = fov;
+        const w = n.S.at, u = n.ht - (n.shot0 || 0); if (n.shot === "face") { n.L.obj.updateWorldMatrix(true, true); const q = n.L.socket("head").getWorldPosition(new V3()), a = Math.atan2(w.x - p.x, w.z - p.z) + 0.42, d = 1.22 - 0.02 * u; e = new V3(q.x + Math.sin(a) * d, q.y + 0.02, q.z + Math.cos(a) * d); l = new V3(q.x, q.y + (tall ? 0.07 : 0.10), q.z); fov = tall ? 50 : 35; }          // (between her and the window: what light there is comes from there)
+        else { const k = 0.09 * Math.min(4, u); e = new V3(w.x + (tall ? 2.95 : 2.45) - k, 1.50, w.z); l = new V3(w.x, tall ? 1.06 : 1.36, w.z); fov = tall ? 50 : 27; if (n.kind === "back" && n.ht > n.Z.win) { const q = ease((n.ht - n.Z.up) / 2.2); e.lerp(V(w.x + (tall ? 2.05 : 1.95), 1.98, w.z + 0.50), q); l.lerp(V(w.x - 0.3, tall ? 1.18 : 1.36, w.z - 0.03), q); }          // (a little from above and from the side: a chair is a chair) } r = 30; n.fov = fov;
     }
     else if (ph === "door") { e = new V3(p.x - (tall ? 0.62 : 1.15), 1.62, p.z + 2.15); l = new V3(0.05, 0.95, n.door); r = 2; }
     else if (n.opened && n.door == null) { const k = ease((H.mouth + 1.0 - p.z) / 5.5), y = n.off.yaw, d = lerp(2.45, tall ? 4.6 : 4.0, k); e = new V3(p.x - lerp(0.36, 0.7, k) + Math.sin(y) * d, lerp(1.66, 0.95, k), p.z + Math.cos(y) * d); l = new V3(p.x + lerp(-0.05, 0.25, k) - Math.sin(y) * 4, lerp(1.14, tall ? 3.7 : 2.55, k) + n.off.up * 4, p.z - Math.cos(y) * 4 + 0.2); fov = lerp(fov, tall ? 76 : 58, k); r = 1.6; }
