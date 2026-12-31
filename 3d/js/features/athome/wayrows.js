@@ -8,8 +8,13 @@ export const HALF = { sedan: 2.36, minivan: 2.50, suv: 2.40, wagon: 2.44 };
 /** Seconds. lead: from the finger to the first click (the row coughs meanwhile) · first, less, least: from one click to the next, each so much shorter, down to this · breath: before the last one · go: how long a car takes, for its first meter and for each one after it · bump: what stays between two bumpers (m) · spare: what a row has left over besides one pink car, to have the gap exactly at the door · snap: so far beside the middle of the door is still in front of it, if half the row can stay where it is */
 export const RULE = { lead: 0.34, first: 0.150, less: 0.88, least: 0.052, breath: 0.075, go: [0.17, 0.045], bump: 0.05, spare: 2.6, snap: 0.9 };
 const PAINT = ["#7E93A8", "#C9BFA8", "#8C3A33", "#3C4A5A", "#D8D3C6", "#5F7A66", "#B98A4C", "#8A8F96", "#4A5C7A", "#2C2F36", "#E4E2DA", "#6B7F8C"], KIND = ["sedan", "minivan", "suv", "sedan", "wagon", "minivan", "sedan", "suv"];
+/** Cars that only stand there, between two things: as many as fit */
+export const FULL = { ...RULE, spare: 0.02 };
+/** THE WAY HOME: both curbs full, one car every PITCH meters, the right one half a car further than the left, like the teeth of a zipper. → rows as below, only they can't be opened: the wave does that (way.js) */
+export const PITCH = 5.3;
+export function teeth(blocks) { return blocks.flatMap(([x0, x1], b) => [-1, 1].map(side => { const all = []; for (let x = x0 + 2.6 + (side > 0 ? PITCH / 2 : 0), i = 0; x < x1 - 2.4; x += PITCH, i++) { const k = (b * 5 + i * 7 + (side > 0 ? 3 : 0)), shape = KIND[k % KIND.length]; all.push({ x, L: HALF[shape], shape, paint: PAINT[(k * 5 + i) % PAINT.length], jolt: 0, v: 0, hop: 0, o: 0, on: false }); } return { side, x0, x1, cars: all, all, tick() {}, kind: "teeth" }; })); }
 export function row({ side = 1, x0, x1, seed = 1, g = 5, rule = RULE }) {
-    const R = rng(seed * 7919 + 13), cars = []; let len = 0; for (;;) { const shape = KIND[Math.floor(R() * KIND.length)], L = HALF[shape]; if (len + 2 * L + rule.bump * (cars.length + 2) > x1 - x0 - g - rule.spare) break; cars.push({ x: 0, L, shape, paint: PAINT[Math.floor(R() * PAINT.length)], i: cars.length, jolt: 0, v: 0, hop: 0 }); len += 2 * L; }
+    const R = rng(seed * 7919 + 13), cars = []; let len = 0; for (;;) { const room = L => len + 2 * L + rule.bump * (cars.length + 2) <= x1 - x0 - g - rule.spare; let shape = KIND[Math.floor(R() * KIND.length)]; if (!room(HALF[shape])) { if (cars.length || !room(HALF.sedan)) break; shape = "sedan"; } const L = HALF[shape]; cars.push({ x: 0, L, shape, paint: PAINT[Math.floor(R() * PAINT.length)], i: cars.length, jolt: 0, v: 0, hop: 0 }); len += 2 * L; }
     // they stand as people park: a little here, a little there
     const free = x1 - x0 - len, w = cars.map(() => 0.5 + R()), all = w.reduce((s, q) => s + q, 0.6); let x = x0; cars.forEach((c, i) => { x += free * w[i] / all; c.x = x + c.L; x += 2 * c.L; });
     const O = {
