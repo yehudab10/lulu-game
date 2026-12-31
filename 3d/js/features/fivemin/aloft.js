@@ -30,12 +30,14 @@ export function aloft(S) {
     const front = new THREE.PointLight("#ffd9a6", 0, 7, 1.3), cool = new THREE.PointLight("#9db7e6", 0, 7, 1.3); front.position.set(0.3, Y + 1.75, -2.9); cool.position.set(-1.6, Y + 1.5, -2.5); root.add(front, cool);
     // the motor's switch: a brass post between them, with a lever on it
     const post = new THREE.Group(), lever = new THREE.Group(); post.position.set(-0.03, Y, -1.74); post.add(P.cyl(0.05, 0.08, 0.05, S.iron, 0, 0.025, 0, 18), P.cyl(0.022, 0.026, 0.84, S.brass, 0, 0.45, 0, 14), P.box(0.13, 0.10, 0.09, S.iron, 0, 0.90, 0)); lever.position.y = 0.94; lever.add(P.cyl(0.009, 0.011, 0.15, S.brass, 0, 0.075, 0, 10), P.cyl(0.026, 0.026, 0.052, "#a92f27", 0, 0.165, 0, 14)); lever.rotation.x = -0.6; post.add(lever); root.add(own(post));
-    const tea = own(glassOf()), a = new V3(), b = new V3(), q = new V3(), look = new V3(); tea.visible = false; root.add(tea); let teaK = -1, day = 0, cloth = null;
+    const tea = own(glassOf()), a = new V3(), b = new V3(), q = new V3(), look = new V3(); tea.visible = false; root.add(tea); let teaK = -1, day = 0, dawn = 0, cloth = null;
     const at = (f, x, y, z, o = new V3()) => f.obj.localToWorld(o.set(x, y, z)), headOf = f => f.B.head.getWorldPosition(new V3());
     const U = {
         root, L, M, lamp, tea, post, headOf,
         show(on) { root.visible = on; S.tiller.visible = !on; if (on) faces(set.camera, L, M); return U; },
         day(k) { day = k; },
+        /** the day is one that's just coming up: so much of its light is orange, from the sea's side */
+        dawn(k) { dawn = k; },
         /** k: 0 she holds it, 1 Lulu has it; null: there's none */
         give(k) { teaK = k == null ? -1 : k; tea.visible = k != null; if (k == null) L.hand = L.hand2 = M.hand = M.hand2 = null; },
         /** the lever goes over (0 the motor runs, 1 it stands) · her hand goes to it (0 … 1; −1: it's hers again) */
@@ -59,7 +61,7 @@ export function aloft(S) {
             }[name];
         },
         tick(dt, o = {}) {
-            if (!root.visible) return; const who = talk.speaking(), night = 1 - day; front.intensity = 2.3 * night + 1.1 * day; front.color.set("#ffd9a6").lerp(_w, day); cool.intensity = 0.7 * night + 1.0 * day; glass.emissiveIntensity = 0.9 * night + 0.12; bulb.material.color.set("#ffe9bd").multiplyScalar(0.35 + 0.65 * night);
+            if (!root.visible) return; const who = talk.speaking(), night = 1 - day; front.intensity = 2.3 * night + 1.1 * day; front.color.set("#ffd9a6").lerp(_w, day); if (dawn) { front.color.lerp(_red, dawn * day * 0.8); front.intensity *= 1 + 0.9 * dawn * day; } cool.intensity = 0.7 * night + 1.0 * day; glass.emissiveIntensity = 0.9 * night + 0.12; bulb.material.color.set("#ffe9bd").multiplyScalar(0.35 + 0.65 * night);
             if (teaK >= 0) {
                 const k = teaK * teaK * (3 - 2 * teaK), g = 0.045, wM = cl(1.25 - teaK * 1.6), wL = cl((teaK - 0.35) * 2.6); at(M, 0.02, 0.86, 0.27, a); at(L, 0.0, 0.92, 0.25, b); q.lerpVectors(a, b, k); q.y += Math.sin(k * PI) * 0.03; tea.position.copy(q); root.worldToLocal(tea.position);
                 for (const [f, w] of [[M, wM], [L, wL]]) { const s = Math.sin(f.obj.rotation.y), c = Math.cos(f.obj.rotation.y), H = (e, left) => ({ x: q.x + c * e, y: q.y + 0.035, z: q.z - s * e, w, left, g: 0.42 }); f.hand = w > 0.01 ? H(-g, false) : null; f.hand2 = w > 0.01 ? H(g, true) : null; }
@@ -69,4 +71,4 @@ export function aloft(S) {
     };
     return U;
 }
-const _w = new THREE.Color("#f3efe9");
+const _w = new THREE.Color("#f3efe9"), _red = new THREE.Color("#ff9d5c");

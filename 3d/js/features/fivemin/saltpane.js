@@ -13,12 +13,12 @@ export const SALT = { yc: 2.12, eye: 1.0, fov: [48, 41], size: [2.0, 1.7], n: 12
 export function saltpane(S) {
     const n = SALT.n, [W, H] = SALT.size, low = gfx.tier === "low", seed = [0, 1].map(i => ({ value: i * 7.3 + 1 })), view = { value: null }, half = { value: new THREE.Vector2(0.3, 0.6) }, group = new THREE.Group(); S.room.add(group);
     const maps = [0, 1].map(() => { const d = new Uint8Array(n * n * 4), t = new THREE.DataTexture(d, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return { d, t }; });
-    const HEAD = `varying vec2 vP;uniform sampler2D uMask;uniform float uSeed,uT,uDay;uniform vec2 uHalf;
+    const HEAD = `varying vec2 vP;uniform sampler2D uMask;uniform float uSeed,uT,uDay,uDawn;uniform vec2 uHalf;
 ${NOISE}
 // how clean it is here: the edge of what's wiped is ragged, with streaks the rag has left
 vec4 salt(){vec2 m=texture2D(uMask,vP/vec2(${W.toFixed(2)},${H.toFixed(2)})+.5).rg;vec2 q=vP+uSeed*3.1;float big=fbm(q*vec2(5.,3.6)),run=vn(vec2(q.x*26.+big*2.,q.y*1.5)),grit=vn(q*70.)*.55+vn(q*150.)*.45,st=vn(vec2(q.x*5.+q.y*34.,q.y*5.));
 float c=smoothstep(.34,.66,m.r+(big-.5)*.30*(1.-m.r)+(st-.5)*.55*(1.-abs(m.r*2.-1.)));float th=.42+.55*big+.22*run+.22*(grit-.5);float rim=c*(1.-c)*4.;return vec4(c,th+rim*.35,grit,m.g);}
-vec3 white(vec4 s){vec3 a=mix(vec3(.30,.34,.40),vec3(.60,.63,.68),s.y),b=mix(vec3(.66,.50,.47),vec3(1.02,.90,.86),s.y);float up=clamp(vP.y*.32+.5,0.,1.);vec3 c=mix(a,b,smoothstep(.35,1.,uDay)*(.55+.45*up))*(.80+.28*up);return c+vec3(.55,.5,.46)*pow(s.z,9.)*uDay;}
+vec3 white(vec4 s){vec3 a=mix(vec3(.30,.34,.40),vec3(.60,.63,.68),s.y),b=mix(vec3(.66,.50,.47),vec3(1.02,.90,.86),s.y);float up=clamp(vP.y*.32+.5,0.,1.);b=mix(b,mix(vec3(.62,.27,.22),vec3(1.12,.70,.48),s.y),uDawn);vec3 c=mix(a,b,smoothstep(.35,1.,uDay)*(.55+.45*up))*(.80+.28*up);return c+mix(vec3(.55,.5,.46),vec3(1.3,.72,.34),uDawn)*pow(s.z,9.)*uDay;}
 `, V = "varying vec2 vP;void main(){vP=vec2(atan(position.x,-position.z)*" + R.toFixed(2) + ",position.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
     const mk = i => {
         const u = { ...S.U, uMask: { value: maps[i].t }, uSeed: seed[i], uHalf: half, uView: view, uHas: { value: i ? 0 : 1 } }, geo = new THREE.CylinderGeometry(R, R, 3.55, 24, 1, true, PI - EDGE, EDGE * 2);
