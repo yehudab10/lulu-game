@@ -51,3 +51,7 @@ Kit: `scripts/tests3d/five/stubborn.js`. Its header explains the players and wha
 4. A scene that's red gets a test of its own, seen red before the repair and green after.
 
 If a scene is meant to take longer, write the measured seconds and the reason beside it in `LONG`. That's an exception, not a target.
+
+Three more questions wait on the branch `ci/five-slow` (merge it into a throwaway copy of your branch; `FIVE_FROM` / `FIVE_TO` as above, the hands are explained in each kit's header):
+- *Slow, but right* (does lap.js take a hand that's getting somewhere?): `module.exports = require("./five/slow.js")("fiveslow<n>", <chapter>, ["up"], { ends: true });`, then `"soft"` and `"hold"` (✋ held at every sign). `STAYS` can also be this test's own limit: play it again with `{ most: 250 }` before you call a scene stuck.
+- *Does a new hand count at once?* `five/sure.js`, hands `"keys"`, `"drift"`, `"thumb"`. *Away in a cut, the menu, the phone turned round:* `five/parted.js`, `("fivepart<n>", <chapter>)`.
