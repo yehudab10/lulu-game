@@ -1,12 +1,14 @@
 // features/athome/hill.js — THE HILL SHE RUNS UP, painted (season 2, chapter 7; docs/next/home/cold.md 7.4): one plane, one draw. It's evening, and what light there is comes from behind her (the kitchen lamp over the edge): near things are warm, the top is dark.
 //     const H = new Hill(own, kind)     H.mesh    H.set({ out, post: [u, v], secs })      H.fog: the color the far houses go into
 //     kind "strip": the top stands nearly black against one strip of light · "out": every window is lit, and they go out row by row, from the top down (out 0 … 1), until only the one in the street is left
+//     · "dusk": one after the other: first the strip of light goes, then the windows, from the top down
 // The one in the street has a light of its own, here, on the picture: a glow round `post` (where on the plane she is), and the street lamps lead up to it and no farther.
 import * as THREE from "three";
 const N = 1024, LOOK = {
     strip: { fog: "#4A3448", top: "#120F1F", mid: "#3B2A48", near: "#7A5A62", far: "#0B0912", lit: 0.42, band: ["#FFE0A0", "#FF9B5A", "#8A4058"] },
     out: { fog: "#302944", top: "#0F0E1C", mid: "#1D1A33", near: "#5E4C62", far: "#28233E", lit: 0.88, band: null },
 };
+LOOK.dusk = { ...LOOK.strip, lit: 0.80 };
 const mix = (a, b, k) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), Math.min(1, Math.max(0, k))).getHexString();
 /** → [what's painted, where the windows are (red: a window; green: a street lamp; blue: how high up the hill the house stands, 1 at the top)] */
 function paint(L) {
@@ -30,11 +32,11 @@ function paint(L) {
 export class Hill {
     constructor(own, kind = "strip") {
         const L = LOOK[kind] || LOOK.strip, [a, b] = paint(L), tex = (c, s) => { const t = own(new THREE.CanvasTexture(c)); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; if (s) t.colorSpace = THREE.SRGBColorSpace; return t; }; this.kind = LOOK[kind] ? kind : "strip"; this.fog = L.fog; this.top = L.top;
-        const U = this.U = { map: { value: tex(a, true) }, win: { value: tex(b) }, gone: { value: 0 }, post: { value: new THREE.Vector2(0.5, 0.4) }, secs: { value: 0 }, wide: { value: 1 } };
+        const U = this.U = { map: { value: tex(a, true) }, win: { value: tex(b) }, gone: { value: 0 }, post: { value: new THREE.Vector2(0.5, 0.4) }, secs: { value: 0 }, night: { value: 0 }, wide: { value: 1 } };
         this.mat = own(new THREE.ShaderMaterial({ uniforms: U, depthWrite: false, fog: false, vertexShader: "varying vec2 q; void main() { q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: `
-            uniform sampler2D map, win; uniform float gone, secs; uniform vec2 post; varying vec2 q;
+            uniform sampler2D map, win; uniform float gone, secs, night; uniform vec2 post; varying vec2 q;
             void main() {
-                vec3 c = texture2D(map, q).rgb; vec4 w = texture2D(win, q); float row = 1.0 - gone;
+                vec3 c = texture2D(map, q).rgb; vec4 w = texture2D(win, q); { float sky = smoothstep(0.42, 0.50, q.y) * (1.0 - smoothstep(0.35, 0.75, w.b)); c = mix(c, vec3(0.006, 0.005, 0.014), night * sky); c *= 1.0 - 0.45 * night * (1.0 - sky); } float row = 1.0 - gone;
                 // (a window: warm; it goes out when the dark has come down to it)
                 float in1 = step(0.0, q.x) * step(q.x, 1.0); c += vec3(1.0, 0.52, 0.16) * 0.80 * w.r * in1 * (1.0 - smoothstep(row - 0.012, row + 0.012, w.b));
                 float dy = q.y - post.y; c += vec3(1.0, 0.86, 0.60) * 1.5 * w.g * (1.0 - smoothstep(-0.004, 0.012, dy));
@@ -45,5 +47,5 @@ export class Hill {
                 #include <colorspace_fragment>
             }` }));
     }
-    set({ out = 0, post = null, secs = 0 }) { const U = this.U; U.gone.value = out; U.secs.value = secs; if (post) U.post.value.set(post[0], post[1]); }
+    set({ out = 0, post = null, secs = 0 }) { const U = this.U; const D = this.kind === "dusk"; U.gone.value = D ? Math.max(0, out - 0.3) / 0.7 : out; U.night.value = D ? Math.min(1, out / 0.42) : 0; U.secs.value = secs; if (post) U.post.value.set(post[0], post[1]); }
 }
