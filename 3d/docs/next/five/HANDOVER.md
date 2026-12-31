@@ -12,10 +12,10 @@
 
 **WHO BUILDS WHAT**
 - ab7f3a43c1ecf00b1, `ci/story-hints` (worktree hints): one module that says the way truly, all drives of season 1 but 2.3; list and interface first.
-- a3ffcb6af4303632c, `ci/story-faster`: season 1's chapters 5 and 6 from 14 and 16 minutes to 8 and 9, speech 40 % less; page `faster.md` first. (6.7, 6.9 of season 2 are finished: ci/home-line f644581f6.)
+- **Season 1's chapters 5 and 6 shorter: `faster.md`, accepted 22:35 UTC** (measured 1,009 and 1,212 s → 443 and 519 s). Slices 1 and 5: a3ffcb6af4303632c, `ci/story-faster` · 2: af941cf1b2e11fdbe, `ci/faster-dark` · 3: afc9b30db3dded5ec, `ci/faster-water` · 4 and 6: a2b5a6c507d49aae3, `ci/faster-gold`. The save landing (slice 1) goes on main first. (6.7, 6.9 of season 2 are finished: ci/home-line f644581f6.)
 - afc81a1069b63bfe7, `ci/story-flip`: 2.3's hang (29 shaders in one frame → 0 at 5206f51a6; the way back and HIGH still open), lands alone; THEN 2.3 gets its reason: up here Mirel's directions are worthless, down there they're right, and that's how the house is found.
 - a7d51cfe99c2c4b87, `ci/ipad-smooth`: the wait after PLAY, then Coney's pieces during the train ride (`coney/index.js`).
-- af941cf1b2e11fdbe, `ci/nightly-red`: only accountsfriends left.
+- `ci/nightly-red` finished (6f98ba97a); its last four commits, tests only, are in `ci/next-g`.
 - aa0cfde9503343e27, `ci/home-finger`: season 1's ✋, then plays chapter 7 from 7.1.
 - Season 2, chapter 6: a0511fc612d02016e joins it (`ci/home-turn` + ci/home-line) and sends ONE commit; the coordinator plays it from the end of chapter 5.
 - Season 2, chapter 7: a22eae59b797f3a30 holds it together (`ci/home-ends`; 7.6 to 7.8 C played on 8ebe8e4de: accepted with five notes); 7.8 A ada20a006a8c4bdcd, 7.8 B a9a46d216cf57e032, 7.9 frame and A a7e69e75a726a2c48 (`ci/home-last`), 7.1 af4431def5480d6f5; the gifts are finished: `ci/home-gifts` 140883126.
