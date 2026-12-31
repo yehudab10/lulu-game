@@ -73,7 +73,7 @@ const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ct
     const p = document.querySelector("#hud .prompt"), h = p && vis(p) ? p.textContent.trim() + (ASK.asking() ? "?" : "") : ASK.asking() ? "?" : ""; if (h !== prompt) { prompt = h; fresh = true; if (h) q.hands++; }
     if (++tick % 15 === 0) { due = true; const c = cam(); c.getWorldDirection(_f); if (!eye || eye.distanceTo(c.position) > 0.8 || dir.dot(_f) < 0.95) { fresh = true; eye = c.position.clone(); dir = _f.clone(); } longest(q, "still", !moved, 0.5); longest(q, "gone", !her(), 0.5); longest(q, "black", veil() > 0.97, 0.5); }
     longest(q, "dull", !(fresh || talk.speaking()), dt); }, -890);
-  hook("tick", () => { if (!W.on || ctx.paused || !S.beat) return; n++; PLAY[who](); }, 950);
+  hook("tick", () => { if (!W.on || ctx.paused || !S.beat || ctx.state === "title") return; n++; PLAY[who](); }, 950);
   if (dev === "touch") dispatchEvent(new Event("touchstart")); W.ok = true; })`;
 module.exports = (name, who, ch, { dev = "touch", wide = false, from = "", to = "", facts = {} } = {}) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
