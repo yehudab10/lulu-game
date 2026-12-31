@@ -32,7 +32,7 @@ export const LENS = { cord: { up: [0.26, 1.45, 2.55, -0.16, 0.71, -1.0, 60], wid
 /** the bus stop has gone on a little: it stands before the clock shop, and the middle house is free */
 const PLACES = { stop: [2.55, -15], bench: [4.35, -15] };
 /** once it's wound, in seconds: nothing for a moment while the lens sets off (LEAVES), it's outside (OUT) · the first door (DOOR) · somebody's seen her (CALLS, after the first door) */
-export const TOP6 = { leaves: 0.4, flies: 3.6, door: 3.9, calls: 8.6 };
+export const TOP6 = { leaves: 0.4, flies: 3.6, door: 3.9, calls: 11.2 };
 const AT = { up: [0.345, 1.475], wide: [0.62, 1.44] }, NAILY = TOP - 0.03, ENDY = 1.34, GOES = 0.56, SINKS = 0.22, LIFTS = { up: 0.12, wide: 0.24 }, WOUND = 0.0165;
 export class Seven extends Scene {
     constructor(o) {
@@ -81,7 +81,7 @@ export class Seven extends Scene {
     inside(on) { if (this.in_ === on) return; this.in_ = on; for (const o of this.u.obj.children) if (o !== this.u.view && !o.isLight) o.visible = on; this.G.visible = this.hand_.g.visible = on; }
     top6(dt) {
         const C = this.C; if (!C.tied) { if (this.shot !== "cord") { this.cut("cord"); this.inside(true); this.k6 = 0; this.R.out(0).party(-1); this.D.out(0); this.D.party = this.called = false; } return; }
-        const t = this.since, k = this.k6 = soft((t - TOP6.leaves) / TOP6.flies); if (this.shot !== "fly") this.cut("fly"); if (k !== this.k7) { this.k7 = k; this.R.out(cl((k - 0.30) / 0.45)); this.D.out(cl((k - 0.30) / 0.60)); } this.inside(k < 0.625); const p = t - TOP6.door; this.D.party = p > 0; this.R.party(p); if (p > TOP6.calls && !this.called) { this.called = true; void this.say("leaveit6"); }
+        const t = this.since, k = this.k6 = soft((t - TOP6.leaves) / TOP6.flies); if (this.shot !== "fly") this.cut("fly"); if (k !== this.k7) { this.k7 = k; this.room.scene.userData.vignette = k < 0.5; this.R.out(cl((k - 0.30) / 0.45)); this.D.out(cl((k - 0.30) / 0.60)); } this.inside(k < 0.625); const p = t - TOP6.door; this.D.party = p > 0; this.R.party(p); if (p > TOP6.calls && !this.called) { this.called = true; void this.say("leaveit6"); }
     }
     // ── the light: the table at once, the street half a second later
     light(dt) {

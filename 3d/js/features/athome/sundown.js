@@ -30,7 +30,7 @@ export function onTable(B, { wide = true } = {}) {
 /** where the sun is (in the view's own meters; it stands behind the town), and from where its light comes along the ground (in the street's) */
 /* (left, over the lower roof: under the lamp, and out of the way of the hand; the gap in the town is in rooftops.js) */
 /** outside (6.6, the roofs): half on the last of them; the sky's as far behind it */
-const OUT = { up: [-8.0, 11.2, -42], wide: [-9.5, 11.0, -42], r: 1.95, sky: [16.5, -48, 2.7] }; const SUN = { up: { x: -6.4, y: [5.7, 3.25, 1.3], r: 0.95 }, wide: { x: -5.1, y: [5.7, 3.35, 1.4], r: 0.95 } }, FROM = { up: [-11, -34], wide: [-11, -34] };
+export const OUT = { up: [-8.0, 11.2, -42], wide: [-9.5, 11.0, -42], r: 1.95, sky: [16.5, -48, 2.7] }; const SUN = { up: { x: -6.4, y: [5.7, 3.25, 1.3], r: 0.95 }, wide: { x: -5.1, y: [5.7, 3.35, 1.4], r: 0.95 } }, FROM = { up: [-11, -34], wide: [-11, -34] };
 export function sundown(V, { wide = true, low = false, places = null } = {}) {
     const mine = [], own = q => { mine.push(q); return q; }, st = V.st, Q = SUN[wide ? "wide" : "up"], F = FROM[wide ? "wide" : "up"], stop = places ? places.stop : [2, -15], bench = places ? places.bench : [4, -15];
     // the sun: a disc, and round it what one sees when one looks at it; the town stands in front
@@ -50,8 +50,8 @@ export function sundown(V, { wide = true, low = false, places = null } = {}) {
         update(dt) {
             t += dt; high += ((U.party ? 1 : 0) - high) * (1 - Math.exp(-dt * 0.9)); let moved = 0; birds.forEach((o, i) => {
                 const to = !U.party && p > 0.62 + 0.26 * o.late ? 1 : 0; if (to !== o.to) { if (o.to !== undefined) { o.wait = 0.9 * o.late; moved++; } o.to = to; } o.wait = Math.max(0, (o.wait || 0) - dt); if (!o.wait) o.k = cl(o.k + (to ? 0.62 : -0.85) * dt);
-                const a = o.a + t * (0.75 + 0.1 * (i % 3)), k = ease(o.k), fx = 0.6 + cos(a) * o.r * 1.5, fz = DEEP.houses - 0.4 + sin(a) * 1.6, fy = 6.4 + o.up + 4.6 * high + 0.35 * sin(a * 2.3 + i), fly = 1 - k, sleepy = ease((p - 0.96) / 0.12) * k;
-                c.set(lerp(fx, o.x, k), lerp(fy, o.y, k) + sin(k * PI) * 0.5 - 0.035 * sleepy, lerp(fz, o.z, k)); const dir = Math.atan2(-sin(a) * 1.5 * o.r, cos(a) * 1.6), yaw = k > 0.6 ? lerp(dir, o.turn, ease((k - 0.6) / 0.4)) : dir; q.setFromEuler(e.set(k > 0.3 && k < 1 ? -0.5 * sin(k * PI) : 0.25 * sleepy, yaw, 0.35 * fly * (k < 0.05 ? 1 : 0), "YXZ")); const s = 1.15; made.I.setMatrixAt(i, m4.compose(c, q, one.set(s * (1 + 0.12 * sleepy), s * (1 - 0.10 * sleepy), s * (1 - 0.18 * sleepy))));
+                const a = o.a + t * (0.75 + 0.1 * (i % 3)), k = ease(o.k), fx = 0.6 + cos(a) * o.r * 1.5, fz = DEEP.houses - 0.4 + sin(a) * 1.6, fy = 6.4 + o.up + 5.2 * high + 0.35 * sin(a * 2.3 + i), fly = 1 - k, sleepy = ease((p - 0.96) / 0.12) * k;
+                c.set(lerp(fx, o.x, k), lerp(fy, o.y, k) + sin(k * PI) * 0.5 - 0.035 * sleepy, lerp(fz, o.z, k)); const dir = Math.atan2(-sin(a) * 1.5 * o.r, cos(a) * 1.6), yaw = k > 0.6 ? lerp(dir, o.turn, ease((k - 0.6) / 0.4)) : dir; q.setFromEuler(e.set(k > 0.3 && k < 1 ? -0.5 * sin(k * PI) : 0.25 * sleepy, yaw, 0.35 * fly * (k < 0.05 ? 1 : 0), "YXZ")); const s = 1.15 * (1 - 0.45 * high); made.I.setMatrixAt(i, m4.compose(c, q, one.set(s * (1 + 0.12 * sleepy), s * (1 - 0.10 * sleepy), s * (1 - 0.18 * sleepy))));
                 const beat = o.k < 1 ? sin(t * (o.k > 0.02 ? 30 : 16) + i) : 0, open = o.k < 1 ? 1 : 0.02; made.flap.setXY(i, open, beat || 0.02); }); made.I.instanceMatrix.needsUpdate = made.flap.needsUpdate = true; stir = moved; if (moved && U.onStir) U.onStir(stir, p); return U;
         },
         dispose() { sun.removeFromParent(); S.mesh.removeFromParent(); made.I.removeFromParent(); mine.forEach(o => o.dispose()); mine.length = 0; } };
