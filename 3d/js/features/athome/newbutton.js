@@ -10,6 +10,7 @@ import { needUpstairs, upstairs } from "../fivemin/upstairs.js";
 import { preload as clothes } from "../fivemin/lulu.js";
 import { NEEDS, load, free, mouth } from "../fivemin/sound.js";
 import * as talk from "../fivemin/talk.js";
+import { faces, stay } from "../fivemin/guard.js";
 import { Ride } from "./ride.js";
 import { beehive } from "./beehive.js";
 import { tone } from "./sound.js";
@@ -33,17 +34,22 @@ class NewButton extends Scene {
     }
     // ── the room, for a picture that stands up or lies down. Turned round in the middle of it, they all are where they were ──
     moves_() {
-        const was = this.u, w = isWide(), u = this.u = upstairs({ wide: w, low: gfx.tier === "low", lulu: true }), l = u.who.lulu, me = this; this.home0 = [...u.L.lulu]; if (!w) u.L.lulu = [-0.44, 2.30, PI - 0.80]; Object.assign(l.home, { x: u.L.lulu[0], z: u.L.lulu[1], ry: u.L.lulu[2] });          // (upright she'd stand in the door: there'd be no looking back at her)
+        const was = this.u, old = was && [...was.L.lulu], w = isWide(), u = this.u = upstairs({ wide: w, low: gfx.tier === "low", lulu: true }), l = u.who.lulu, me = this; this.home0 = [...u.L.lulu]; if (!w) u.L.lulu = [-0.44, 2.30, PI - 0.80]; Object.assign(l.home, { x: u.L.lulu[0], z: u.L.lulu[1], ry: u.L.lulu[2] });          // (upright she'd stand in the door: there'd be no looking back at her)
+        // (her place at the table isn't the same one for the two formats: where she stood at it, or was going to, she does now)
+        if (old) { const L = this.L, N = u.L.lulu, there = (x, z) => Math.hypot(x - old[0], z - old[1]) < 0.06; if (L.way) { const e = L.way[L.way.length - 1]; if (there(e[0], e[1])) { e[0] = N[0]; e[1] = N[1]; L.to = N[2]; } } else if (there(L.x, L.z)) { L.x = N[0]; L.z = N[1]; L.h = N[2]; L.to = null; } }
         this.room.add(u.obj); u.lights(this.room); [this.lampA, this.lampB] = u.obj.children.filter(q => q.isPointLight); this.lampAt = this.lampB.position.clone(); const kids = u.obj.children.filter(q => !q.isLight && q !== l.p.obj && q !== u.K.obj && q !== u.napkin); this.hides = on => { if (on === !!this.hid) return; if (on) { this.hid = kids.filter(q => q.visible); for (const q of this.hid) q.visible = false; } else { for (const q of this.hid) q.visible = true; this.hid = null; } };
         const go = u.moves, H = l.home, bend = l.p.bend; u.moves = dt => { const L = me.L; if (L && !u.is("puts")) { H.x = L.x; H.z = L.z; H.ry = L.h; } go(dt); if (L && !u.is("puts")) l.says = { walk: L.v }; const k = talk.speaking(), n = k && (WHOSE[k] || k); if (n && u.who[n]) u.who[n].says = { ...u.who[n].says, talk: true }; };
         l.p.bend = S => { bend(S); if (me.shakes > 0) { const k = me.shakes; S.head[1] += 0.52 * Math.sin((1 - k) * 15) * Math.min(1, k * 2.2); } if (me.nose) S.head[2] += me.nose; };
-        this.ride.arm(l.p); l.p.pose("up", 0); u.on = (a, b) => this.sounds(a, b); for (const [k, c] of Object.entries(u.cams)) this.SHOTS[k] = { up: [...c.at, ...c.to, c.fov] }; this.shots(); for (let i = 0; i < 8; i++) u.update(1 / 30);
+        this.ride.arm(l.p); l.p.pose("up", 0); u.on = (a, b) => this.sounds(a, b); for (const [k, c] of Object.entries(u.cams)) this.SHOTS[k] = { up: [...c.at, ...c.to, c.fov] }; this.shots(); if (was && !this.F && this.SHOTS[this.shot]) this.S = this.SHOTS[this.shot]; this.all(); for (let i = 0; i < 8; i++) u.update(1 / 30);
         if (was) { const done = this.did; if (this.hive) { this.hive.free(); this.hive = null; } for (const [n, x] of done) { if (n === "cut") { u.cutting = true; u.knife(...x); u.skip("cut"); u.update(0); u.cutting = false; } else { if (n === "round") u.mine = this.mine(); u.skip(n); u.update(0); } } u.cutting = this.cuts != null; u.obj.updateMatrixWorld(true); this.drops(was); this.snap = true; }
         u.obj.traverse(q => { if (q.isMesh && !q.isInstancedMesh && !gfx.T.shadows) q.castShadow = false; });
     }
     drops(u) { u.L.lulu = this.home0; for (const n in u.who) { const p = u.who[n].p; if (p.own && p.own.dispose) p.own.dispose(); else if (p.free) p.free(); } u.dispose(); }
     start(n, ...x) { this.did.push([n, ...x]); this.u.start(n); } done(n) { return this.when(() => this.u.is(n) === 2); }
     // ── the pictures ──
+    /** They're all in it together: nobody goes to dots before the lens (guard.js), it keeps off them instead */
+    all() { const c = this.set && this.set.camera; if (!c) return; faces(c, ...Object.values(this.u.who).map(w => w.p)); stay(c); }
+    cut(...a) { super.cut(...a); this.all(); }
     shots() {
         const u = this.u, w = u.wide, S = this.SHOTS, set = (n, a, b, o) => { S[n] = { up: a, wide: b, ...o }; }; { const [a, b, f] = [u.cam.at, u.cam.to, u.cam.fov], k = 0.07; S.room = { up: [...a, ...b, f] }; /* (slowly nearer, while the chair is on its way) */ S.chair = { up: S.room.up, to: { up: [...a.map((q, i) => q + (b[i] - q) * k), b[0] + 0.16, b[1], b[2], f] }, sec: 12 }; } const [lx, lz] = u.L.lulu;
         // (at her, from the table: it was her party)
