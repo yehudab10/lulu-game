@@ -23,6 +23,8 @@ const IN = {
     0: { 1: { wall: "#D9B45C", lit: 1, f(k) { k.box(1.7, 1.2, 0.10, "#6A4229", 0.3, 1.5, 0.6); for (let i = 0; i < 4; i++) k.ball(0.06, "#D8A73A", -0.3 + i * 0.4, 1.85, 0.70, {}, 6); k.torus(0.20, 0.035, "#D8A73A", 0.1, 1.62, 0.74); for (let i = 0; i < 4; i++) k.box(0.09, 0.42, 0.05, "#D8A73A", 0.0 + i * 0.08, 1.28, 0.75, { rz: (i - 1.5) * 0.22 }); } }, 2: { wall: "#D9B45C", lit: 1, f(k) { k.box(2.2, 0.12, 0.7, "#A56B3C", 0, 0.5, 1.2); for (const u of [-1, 1]) k.box(0.12, 0.5, 0.6, "#8F5A32", u * 0.95, 0.25, 1.2); } } },
 };
 function horn(k, x, y, z, s) { const c = "#E8B83A"; k.cyl(0.03 * s, 0.03 * s, 0.46 * s, c, x, y, z, { rz: PI / 2 }, 8).cone(0.13 * s, 0.24 * s, c, x + 0.32 * s, y, z, { rz: PI / 2 }, 12).torus(0.085 * s, 0.022 * s, c, x - 0.02 * s, y - 0.07 * s, z, { sx: 1.5 }); }
+/** where it stands in her room's own meters, for whoever only wants to know that · room(i): the middle of her i-th room */
+export const lies = (n = 3) => ({ foot: -BELOW * UP - 0.25, mid: [W / 2, (FACE + REAR) / 2], room: i => (i - (n - 1) / 2) * W });
 export function smallhouse(own, { n = 3 } = {}) {
     const g = new THREE.Group(), foot = -BELOW * UP - 0.25, m4 = n + 1, X0 = W / 2, w = m4 * W + 0.30, h = FLOORS * UP + 0.25, k = new Kit(), wall = ["#7A6440", "#4F6A64", "#7A5446", "#5C5876", "#80703F"], wood = "#A87C54", ply = "#D9B98C", mid = [X0, (FACE + REAR) / 2], pegs = {}, DEEP = FACE - REAR; g.name = "SmallHouse";
     const done = (q, name, to = g) => { const o = q.build(name, { shadow: true }); o.traverse(m => m.geometry && own(m.geometry)); to.add(o); return o; }, floor = f => foot + 0.25 + f * UP, room = i => (i - (n - 1) / 2) * W;
