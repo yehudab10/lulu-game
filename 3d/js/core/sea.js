@@ -64,7 +64,7 @@ vec2 n=(A.xy-.5)*.42+(B.xy-.5)*(.10+.42*mid);
 #ifdef FINE
 vec4 C=texture2D(uN,vP.yx*vec2(.27,.21)+vec2(SEC(61.),SEC(-37.)));n+=(C.xw-.5)*.42*near;
 #else
-vec4 C=B.yxzw;
+vec4 C=vec4(B.y,B.w,B.z,A.w);
 #endif
 // ── what the light does ── (uKey: the sun's part, the shadow takes it away)
 vec3 lit=uAmb+uKey;
@@ -100,7 +100,7 @@ float zz=max(z,0.),e1=exp(-zz*.012),e2=e1*e1,patchy=A.x*.6+A.w*.4;vec3 body=mix(
 body=mix(body,uShal,.30*smoothstep(.50,.78,patchy)*e1);body*=(.80+.40*patchy+(n.y)*.9*mid)*lit;
 body=mix(body,vec3(dot(body,vec3(.25,.6,.15)))*vec3(.92,1.,1.03),uRain*.42);
 col=mix(body,sky,mirror)+body*(smoothstep(.40,.66,A.y*.62+B.x*.38)-.35)*.34*e2*e2;
-float fleck=mix(.42,smoothstep(.53,.64,B.x*.62+C.y*.42),.25+.75*mid),gem=smoothstep(.60,.84,A.y*.34+B.w*.36+C.x*.34)*mid;
+float fleck=mix(.42,smoothstep(.50,.68,B.x*.58+C.y*.46),.25+.75*mid),gem=smoothstep(.60,.84,A.y*.34+B.w*.36+C.x*.34)*mid;
 col+=uGlit*(path*(.10+.95*fleck)+to2*to2*to2*(.03+gem*.55)*(.35+.65*uWay));col+=lit*sky*gem*.32;
 // ── by the sand ──
 if(z<56.&&D<420.){
