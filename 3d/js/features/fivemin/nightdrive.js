@@ -8,16 +8,21 @@ import { autoDrive } from "../../core/driving.js";
 import { across } from "./bank.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _a = {}, _p = {};
 /** her: from how far the car begins to roll out, where it stops (before her), how slowly one goes past (m/s), how close to the line it stops. light: the same for the tower; over: from how far behind it one has driven past. */
-export const NEAR = { her: { from: 150, stop: 5, by: 9, d: -5.3 }, light: { from: 130, stop: 27, d: 14, turn: 96, over: 52, back: 320 }, creep: 5, ease: 2.3, rest: 0.25, alone: 26, after: 4, slow: 14 };
+export const NEAR = { her: { from: 150, stop: 5, by: 9, d: -5.3 }, light: { from: 130, stop: 27, d: 14, turn: 96, over: 52, back: 320 }, creep: 5, ease: 2.3, rest: 0.25, alone: 26, after: 4, slow: 14, turns: 3 };
 /** The white line on the sea's side: along the road, and at the light it swings out round a piece of asphalt in front of the tower (nightroad.js draws it, its posts stand along it). */
 export const lineAt = (s, light) => 6.95 + 17 * Math.exp(-(((s - light - 22) / 25) ** 2));
-const N = { rest: 0, k: 0, d: -1.9, idle: 0, back: false };
-export const reset = () => Object.assign(N, { rest: 0, k: 0, d: -1.9, idle: 0, back: false });
+const N = { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0 };
+export const reset = () => Object.assign(N, { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0 });
 export const now = N;
+/** Across the road, its nose at the sea, and nobody's hands on anything: forward and back until it stands along it again, the way they were going. */
+function round(ctl, dt, c, h) {
+    const da = wrap(h + Math.PI - c.h), side = Math.sign(da) || 1; if (!N.leg) { N.leg = 1; N.legT = 0; } N.legT += dt; if (N.legT > 1.1 && (c.speed < 0.5 || N.legT > 2.6)) { N.leg = -N.leg; N.legT = 0; } N.idle = Math.max(N.idle, NEAR.alone);
+    Object.assign(ctl, N.leg > 0 ? { throttle: c.vF < 4 ? 0.45 : 0, brake: 0, steer: -side } : { throttle: 0, brake: c.vF > -3 ? 0.7 : 0, steer: side }, { hold: false, fine: false, analog: true, pull: 0 });
+}
 /** o: { her: s of somebody walking there (or null), light: s of the tower (or null), wait: somebody is about to say that she can drive now: not before it's said, and then soon } */
 export function controls(ctl, dt, o) {
     const c = ctx.car, h = ctx.world.highway.at(c.s, _a).h, up = Math.cos(c.h - h), dir = up < 0 ? -1 : 1, gas = ctl.throttle > 0.06, brake = ctl.brake > 0.06, wheel = Math.abs(ctl.steer) > 0.08;
-    N.idle = gas || brake || wheel ? 0 : o.wait ? Math.min(N.idle + dt, NEAR.alone - NEAR.after) : N.idle + dt; if (N.idle > NEAR.alone && !N.back && c.vF < NEAR.slow) ctl.throttle = 0.4; N.rest = wheel ? 0 : N.rest + dt; if (ctl.hold || Math.abs(up) < 0.45) { N.k = 0; N.back = false; return; }
+    N.idle = gas || brake || wheel ? 0 : o.wait ? Math.min(N.idle + dt, NEAR.alone - NEAR.after) : N.idle + dt; if (N.idle > NEAR.alone && !N.back && c.vF < NEAR.slow) ctl.throttle = 0.4; N.rest = wheel ? 0 : N.rest + dt; if (ctl.hold || Math.abs(up) < 0.45) { N.k = 0; N.back = false; if (!ctl.hold && !o.wait && N.idle > NEAR.turns) round(ctl, dt, c, h); return; } N.leg = 0;
     const her = o.her != null && dir < 0 ? c.s - o.her - NEAR.her.stop : null, lit = o.light != null ? (c.s - o.light) * -dir - NEAR.light.stop : null, q = across();
     // which of the two it's about, how far still, and where across the road
     let gap = null, d = null, w = null; if (her != null && her > -75 && her < NEAR.her.from) { w = NEAR.her; gap = her; d = gap < 24 ? w.d : null; } else if (lit != null && lit > -NEAR.light.back && lit < NEAR.light.from) { w = NEAR.light; gap = lit; const p = cl((w.turn - Math.abs(gap - 14)) / (w.turn - 12)); d = dir * 1.9 + (w.d - dir * 1.9) * p * p * (3 - 2 * p); }
