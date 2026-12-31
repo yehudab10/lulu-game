@@ -76,7 +76,8 @@ export class Cards extends Scene {
     offer() {
         const s = this.step_, C = this.C, at = (x, y, z) => C.g.localToWorld(new V3(x, y, z)); if (this.helping || this.agree || this.P && (this.P.moved > 8 || this.P.thing)) return null;
         if (s === "dots") return this.brush.visible && this.peg.dots.length < 2 ? this.brush.position.clone().add(new V3(0.018, 0.036, 0.018)) : null; if (!this.plays_ || this.shot !== "table") return null;
-        return s === "flag" ? (this.slid && !this.held_ ? null : at(C.shown + 0.02, 0.10, Z.far)) : s === "awn" ? (C.awn < 1 ? at(C.shop.x, 0.055, C.shop.z + 0.06) : null) : s === "row" && C.closed() < ROW - 1 ? at(C.row[0], 0.02, Z.near) : null;
+        const m = 25 / (this.pxm || 500); /* (over the flag, under the awning: one has to see what it's about) */
+        return s === "flag" ? (this.slid && !this.held_ ? null : at(C.shown + 0.02, 0.10 + m, Z.far)) : s === "awn" ? (C.awn < 1 ? at(C.shop.x, 0.045 - m, C.shop.z + 0.06) : null) : s === "row" && C.closed() < ROW - 1 ? at(C.row[0], 0.02, Z.near) : null;
     }
     /** where the next dot goes by itself: left, then right */
     next_() { return this.peg.dots.length ? [0.34, 0.12] : [-0.34, 0.08]; }
