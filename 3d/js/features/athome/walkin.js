@@ -77,10 +77,10 @@ export class Scene {
     }
 
     step(dt, P = {}) {
-        dt = Math.min(dt, 0.05); this.t += dt; const finger = this.finger, use = !!(P.interact || P.confirm || finger), moved = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.22;
+        dt = Math.min(dt, 0.05); this.t += dt; const use = !!(P.interact || P.confirm || this.signTap), moved = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.22;
         // (somebody who walks and walks and comes nowhere, with a thumb that never lets go: after a while she goes by herself, as if there were none)
         this.lost = this.free ? (this.lost || 0) + dt : 0; const lost = this.lost > LOST; if (use && this.hot) this.lost = Math.min(this.lost, LOST - 8); if ((use || moved) && !lost) this.idle = 0; else this.idle += dt;
-        if (this.free && !lost) this.stick(dt); if (this.asks && use) { this.asks.hit = true; this.used = true; } if (this.every) this.every(dt, use && !this.used, P); this.used = this.finger = false; this.Z.tick(dt); for (const p of this.folk) if (p.f.obj.visible && p.set !== false) p.tick(dt); if (this.late) this.late(dt); talk.tick(dt); this.lens(dt); thumbs.stick(this.free ? "on" : this.thumb || "off"); thumbs.pedals(false);
+        if (this.free && !lost) this.stick(dt); if (this.asks && use) { this.asks.hit = true; this.used = true; } if (this.every) this.every(dt, use && !this.used, P); this.used = this.signTap = false; this.Z.tick(dt); for (const p of this.folk) if (p.f.obj.visible && p.set !== false) p.tick(dt); if (this.late) this.late(dt); talk.tick(dt); this.lens(dt); thumbs.stick(this.free ? "on" : this.thumb || "off"); thumbs.pedals(false);
         let w = this.asks ? this.asks.where : this.spot;
         // walking about: there's no hand for something that isn't in the picture. Once she stands still, the picture comes round to it
         if (w && w === this.spot && this.F && this.free) { const v = typeof w === "function" ? w() : w; (v.isVector3 ? _a.copy(v) : _a.set(...v)); const x = _a.x, z = _a.z; _a.project(this.set.camera); if (_a.z > 1 || Math.abs(_a.x) > 0.88 || Math.abs(_a.y) > 0.92) { w = null; if (this.L.v < 0.15) this.yaw += wrap(Math.atan2(x - this.L.x, z - this.L.z) - this.yaw) * tau(dt, 2.6); } }
@@ -94,6 +94,6 @@ registerState("smHere", {
     exit() { if (!N) return; const n = N; N = null; input.stick2d = n.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && n.lbl != null) l.textContent = n.lbl; n.free_(); ctx.view = null; },
     update(dt, P) { if (N) N.step(dt, P); },
 });
-// (a finger right on the ✋ in the picture, while she walks about: that sign lies on top of the picture, so nobody heard of it. Where a scene waits for a hand (asks), night.js does it)
-addEventListener("pointerdown", e => { if (N && N.free && N.hot && !N.asks && !ctx.paused && e.target.closest && e.target.closest(".prompt")) N.finger = true; });
+// (a finger right on the ✋ in the picture, while she walks about: that sign lies on top of the picture, so nobody heard of it. Where a scene waits for a hand (asks), night.js does it. signTap, not "finger": some scenes have a finger() of their own, and that counted as a press in their first picture)
+addEventListener("pointerdown", e => { if (N && N.free && N.hot && !N.asks && !ctx.paused && e.target.closest && e.target.closest(".prompt")) N.signTap = true; });
 addTouchButton({ id: "smHere", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.hot) });
