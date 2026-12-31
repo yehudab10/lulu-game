@@ -85,7 +85,7 @@ export const SCENES = {
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
 const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", cards: "3.3", mail: "3.5", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6" };
-** As they come */
+/** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 /** Chapter 2 */
 export const ORDER2 = ["evening"];
