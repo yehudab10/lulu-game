@@ -1,153 +1,53 @@
 {
- "machines": 2,
- "seeds": 7,
- "batch": 4,
- "jobs": [
-  {
-   "name": "leaveit6.1bq1k1w",
-   "voice": "guy",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "guy",
-   "said": "LEAVE it! Lulu! Leave it like THAT!"
-  },
-  {
-   "name": "lv0guyb.trial",
-   "voice": "guyb",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "guyb",
-   "said": "LEAVE it! Lulu! Leave it like THAT!"
-  },
-  {
-   "name": "lv0q5.trial",
-   "voice": "q5",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "q5",
-   "said": "LEAVE it! Lulu! Leave it like THAT!"
-  },
-  {
-   "name": "leaveit6.1bq1k1w+1",
-   "voice": "guy",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "guy",
-   "said": "HEY! Up THERE! LEAVE it! LULU! Leave it like THAT!",
-   "part": [
-    "HEY! Up THERE! ",
-    "LEAVE it! LULU! Leave it like THAT!"
-   ]
-  },
-  {
-   "name": "lv1guyb.trial",
-   "voice": "guyb",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "guyb",
-   "said": "HEY! Up THERE! LEAVE it! LULU! Leave it like THAT!",
-   "part": [
-    "HEY! Up THERE! ",
-    "LEAVE it! LULU! Leave it like THAT!"
-   ]
-  },
-  {
-   "name": "lv1q5.trial",
-   "voice": "q5",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "q5",
-   "said": "HEY! Up THERE! LEAVE it! LULU! Leave it like THAT!",
-   "part": [
-    "HEY! Up THERE! ",
-    "LEAVE it! LULU! Leave it like THAT!"
-   ]
-  },
-  {
-   "name": "leaveit6.1bq1k1w+2",
-   "voice": "guy",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "guy",
-   "said": "LEAVE IT! LULU! LEAVE IT LIKE THAT!"
-  },
-  {
-   "name": "lv2guyb.trial",
-   "voice": "guyb",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "guyb",
-   "said": "LEAVE IT! LULU! LEAVE IT LIKE THAT!"
-  },
-  {
-   "name": "lv2q5.trial",
-   "voice": "q5",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "q5",
-   "said": "LEAVE IT! LULU! LEAVE IT LIKE THAT!"
-  },
-  {
-   "name": "leaveit6.1bq1k1w+3",
-   "voice": "guy",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "guy",
-   "said": "Hey, Lulu! Lulu! LEAVE it! Lulu! Leave it like THAT! It's perfect!",
-   "part": [
-    "Hey, Lulu! Lulu! ",
-    "LEAVE it! Lulu! Leave it like THAT!"
-   ]
-  },
-  {
-   "name": "lulu6.17kwz26+4",
-   "voice": "plaa",
-   "text": "Lulu?",
-   "line": "Lulu?",
-   "who": "platz",
-   "said": "It has been seven o'clock for nine hours. Lulu?",
-   "part": [
-    "It has been seven o'clock for nine hours. ",
-    "Lulu?"
-   ]
-  },
-  {
-   "name": "lulu6.17kwz26+5",
-   "voice": "plaa",
-   "text": "Lulu?",
-   "line": "Lulu?",
-   "who": "platz",
-   "said": "Good evening. This is Platz. I am still here. Lulu?",
-   "part": [
-    "Good evening. This is Platz. I am still here. ",
-    "Lulu?"
-   ]
-  },
-  {
-   "name": "lulu6.17kwz26+6",
-   "voice": "plaa",
-   "text": "Lulu?",
-   "line": "Lulu?",
-   "who": "platz",
-   "said": "I am sitting by the telephone. I will wait. Lulu? Are you still there?",
-   "part": [
-    "I am sitting by the telephone. I will wait. ",
-    "Lulu?"
-   ]
-  },
-  {
-   "name": "lulu6.17kwz26+7",
-   "voice": "plaa",
-   "text": "Lulu?",
-   "line": "Lulu?",
-   "who": "platz",
-   "said": "What is it for? I see. Lulu? Hello?",
-   "part": [
-    "What is it for? I see. ",
-    "Lulu?"
-   ]
-  }
- ],
- "castmachines": 0,
- "cast": []
+"machines": 1,
+"seeds": 8,
+"batch": 4,
+"jobs": [
+{
+"name": "myhouse7.1hygxqj",
+"voice": "guyb",
+"text": "That's my HOUSE!",
+"line": "That's my HOUSE!",
+"who": "guy2",
+"said": "That's my HOUSE!"
+},
+{
+"name": "myhouse7.1hygxqj+1",
+"voice": "guyb",
+"text": "That's my HOUSE!",
+"line": "That's my HOUSE!",
+"who": "guy2",
+"said": "Look! LOOK! That's my HOUSE!",
+"part": [
+"Look! LOOK! ",
+"That's my HOUSE!"
+]
+},
+{
+"name": "myhouse7.1hygxqj+2",
+"voice": "guyb",
+"text": "That's my HOUSE!",
+"line": "That's my HOUSE!",
+"who": "guy2",
+"said": "Wait, wait! That's my HOUSE! That's my STOOP!",
+"part": [
+"Wait, wait! ",
+"That's my HOUSE!"
+]
+},
+{
+"name": "myhouse7.1hygxqj+3",
+"voice": "guyb",
+"text": "That's my HOUSE!",
+"line": "That's my HOUSE!",
+"who": "guy2",
+"said": "Hey! HEY! That's MY HOUSE!",
+"part": [
+"Hey! HEY! ",
+"That's MY HOUSE!"
+]
+}
+],
+"castmachines": 0,
+"cast": []
 }

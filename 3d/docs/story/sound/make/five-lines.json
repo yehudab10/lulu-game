@@ -3203,46 +3203,53 @@
    "try": [
     "She's got cake on her chin, love.",
     "Look. [She's got cake on her chin, love.]"
-   ]
+   ],
+   "pick": "1mh4v2d+1~1"
   },
   "thatsme7": {
    "try": [
     "That's ME.",
     "That's me.",
     "Oh. [That's ME.]"
-   ]
+   ],
+   "pick": "qjb12a+1~2"
   },
   "gentle7": {
    "try": [
     "I'm being GENTLE!",
     "I'm being gentle!",
     "I am! [I'm being GENTLE!]"
-   ]
+   ],
+   "pick": "10rlne7+2~3"
   },
   "stophelping": {
    "try": [
     "Stop HELPING!",
     "Stop it! [Stop HELPING!]"
-   ]
+   ],
+   "pick": "16hefsn+1~5"
   },
   "noleg": {
    "try": [
     "There's no leg on this end.",
     "Huh. [There's no leg on this end.]"
-   ]
+   ],
+   "pick": "1ai6itm~1"
   },
   "foryoutoo": {
    "try": [
     "It works for YOU?",
     "Wait. [It works for YOU?]",
     "It works for you?"
-   ]
+   ],
+   "pick": "19rkm7v+2~6"
   },
   "takehandsoff": {
    "try": [
     "Love. Take your hands off.",
     "Love... Take your hands off."
-   ]
+   ],
+   "pick": "1qxw5z6~2"
   },
   "nojacket": {
    "try": [
@@ -3257,13 +3264,15 @@
    "try": [
     "It needs weight. Up here.",
     "It needs weight... Up here."
-   ]
+   ],
+   "pick": "1lsvoi0~2"
   },
   "dotheleft": {
    "try": [
     "No. You do the left.",
     "No... You do the left."
-   ]
+   ],
+   "pick": "1ti3wbm~2"
   },
   "pullyourhouse": {
    "try": [
@@ -3278,19 +3287,22 @@
    "try": [
     "Horns are allowed.",
     "Yes. [Horns are allowed.]"
-   ]
+   ],
+   "pick": "1o3td83+1~4"
   },
   "aleg7": {
    "try": [
     "This is a leg.",
     "Wait. [This is a leg.]"
-   ]
+   ],
+   "pick": "vj72ga~4"
   },
   "needaleg": {
    "try": [
     "Now I need a leg.",
     "Well. [Now I need a leg.]"
-   ]
+   ],
+   "pick": "1prvq5b~1"
   },
   "gottencold": {
    "try": [
@@ -3304,7 +3316,8 @@
    "try": [
     "You walked the whole TIME?",
     "Ima. [You walked the whole TIME?]"
-   ]
+   ],
+   "pick": "hm4ol2~6"
   },
   "inthearea": {
    "try": [
@@ -3325,7 +3338,8 @@
    "try": [
     "It is eight. There's a meeting.",
     "It is eight... There's a meeting."
-   ]
+   ],
+   "pick": "6f9tw1~2"
   },
   "clearatable": {
    "try": [
@@ -3339,58 +3353,67 @@
     "Lobby.",
     "Yes. [Lobby.]",
     "Hello. [Lobby.]"
-   ]
+   ],
+   "pick": "4qr04n+1~4"
   },
   "thebigone": {
    "try": [
     "The big one.",
     "Hello. [The big one.]"
-   ]
+   ],
+   "pick": "1ht96g0~2"
   },
   "forthepainters": {
    "try": [
     "Are the painters here?",
     "Oh. [Are the painters here?]"
-   ]
+   ],
+   "pick": "km1b9p~2"
   },
   "thepaintersarehere": {
    "try": [
     "Yes.",
     "Yes... Yes.",
     "They're here. [Yes.]"
-   ]
+   ],
+   "pick": "1ssev5m~1"
   },
   "myhouse7": {
    "try": [
     "That's my HOUSE!",
-    "Wait! [That's my HOUSE!]",
-    "That's my house!"
+    "Look! LOOK! [That's my HOUSE!]",
+    "Wait, wait! [That's my HOUSE!] That's my STOOP!",
+    "Hey! HEY! [That's MY HOUSE!]"
    ],
-   "as": "bagelman"
+   "as": "guy2"
   },
   "takeit7": {
    "try": [
     "Take it, love. It's yours.",
     "Go on. [Take it, love. It's yours.]"
-   ]
+   ],
+   "pick": "1mgyqc4~6"
   },
   "didyouknow": {
    "try": [
     "Did you know?",
     "Hm. [Did you know?]"
-   ]
+   ],
+   "pick": "18hsg0h~1"
   },
   "sinceyesterday": {
    "try": [
     "Since yesterday.",
     "Yes. [Since yesterday.]"
-   ]
+   ],
+   "pick": "ns74kh+1~5"
   },
   "didntshelikeit": {
    "try": [
     "Didn't she like it?",
     "Oh. [Didn't she like it?]"
-   ]
+   ],
+   "pick": "xy3rgy+1~5"
   },
   "heresatable": {
    "try": [
@@ -3404,19 +3427,22 @@
    "try": [
     "It needs dusting. Thursdays. Leave the cars ON.",
     "It needs dusting. Thursdays. Leave the cars on."
-   ]
+   ],
+   "pick": "171qkx6~5"
   },
   "isthisaman": {
    "try": [
     "Seven o'clock tomorrow. I have two chairs.",
     "Good evening. [Seven o'clock tomorrow. I have two chairs.]"
-   ]
+   ],
+   "pick": "m43z46+1~4"
   },
   "oneminute7": {
    "try": [
     "One minute.",
     "Yes. [One minute.]"
-   ]
+   ],
+   "pick": "jcpc8d+1~3"
   },
   "usingthis": {
    "try": [
@@ -3439,7 +3465,8 @@
     "Good evening.",
     "Mm. [Good evening.]",
     "Mm, mm. [Good evening.] Pass the salt."
-   ]
+   ],
+   "pick": "17v4q3y~1"
   },
   "goodevening7b": {
    "as": "mendel",
@@ -3448,7 +3475,8 @@
     "Good evening.",
     "Mm. [Good evening.]",
     "Mm, mm. [Good evening.] Pass the salt."
-   ]
+   ],
+   "pick": "17v4q3y+1~4"
   },
   "goodevening7c": {
    "as": "radio",
@@ -3457,7 +3485,8 @@
     "Good evening.",
     "Mm. [Good evening.]",
     "Mm, mm. [Good evening.] Pass the salt."
-   ]
+   ],
+   "pick": "17v4q3y~2"
   }
  }
 }

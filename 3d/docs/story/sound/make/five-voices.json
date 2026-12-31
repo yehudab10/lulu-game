@@ -90,6 +90,13 @@
 "seed": 1,
 "where": "room"
 },
+"aleg7": {
+"mark": "vj72ga",
+"said": "This is a leg.",
+"secs": 1.2,
+"seed": 4,
+"where": "street"
+},
 "alittleleft": {
 "mark": "1mep91",
 "said": "That one on the corner. A little left.",
@@ -1000,6 +1007,13 @@
 "seed": 3,
 "where": "out"
 },
+"didntshelikeit": {
+"mark": "xy3rgy",
+"said": "Didn't she like it?",
+"secs": 0.96,
+"seed": 5,
+"where": "room"
+},
 "didntyouyell": {
 "mark": "1ks026l",
 "said": "Why didn't you yell?",
@@ -1041,6 +1055,13 @@
 "secs": 0.69,
 "seed": 5,
 "where": "out"
+},
+"didyouknow": {
+"mark": "18hsg0h",
+"said": "Did you know?",
+"secs": 0.64,
+"seed": 1,
+"where": "room"
 },
 "didyouthink": {
 "mark": "1tubqcy",
@@ -1153,6 +1174,13 @@
 "secs": 2.64,
 "seed": 6,
 "where": "lamp"
+},
+"dotheleft": {
+"mark": "1ti3wbm",
+"said": "No. You do the left.",
+"secs": 1.6,
+"seed": 2,
+"where": "street"
 },
 "doubleparked": {
 "mark": "3ncq7q",
@@ -1532,12 +1560,26 @@
 "seed": 1,
 "where": "out"
 },
+"forthepainters": {
+"mark": "km1b9p",
+"said": "Are the painters here?",
+"secs": 1.2,
+"seed": 2,
+"where": "phone"
+},
 "forwhat6": {
 "mark": "tqrkby",
 "said": "What is it for?",
 "secs": 0.82,
 "seed": 5,
 "where": "phone"
+},
+"foryoutoo": {
+"mark": "19rkm7v",
+"said": "It works for you?",
+"secs": 1.02,
+"seed": 6,
+"where": "room"
 },
 "foundlist": {
 "mark": "102t7cf",
@@ -1735,6 +1777,13 @@
 "seed": 2,
 "where": "room"
 },
+"gentle7": {
+"mark": "10rlne7",
+"said": "I'm being gentle!",
+"secs": 1.13,
+"seed": 3,
+"where": "room"
+},
 "getcold": {
 "mark": "1am9vf2",
 "said": "Lulu, sit. You're letting it get cold.",
@@ -1882,6 +1931,27 @@
 "seed": 5,
 "where": "street"
 },
+"goodevening7": {
+"mark": "17v4q3y",
+"said": "Good evening.",
+"secs": 1.32,
+"seed": 1,
+"where": "street"
+},
+"goodevening7b": {
+"mark": "17v4q3y",
+"said": "Good evening.",
+"secs": 0.6,
+"seed": 4,
+"where": "street"
+},
+"goodevening7c": {
+"mark": "17v4q3y",
+"said": "Good evening.",
+"secs": 0.69,
+"seed": 2,
+"where": "street"
+},
 "goodhere": {
 "mark": "owtask",
 "said": "Here is good.",
@@ -1930,6 +2000,13 @@
 "secs": 0.69,
 "seed": 4,
 "where": "car"
+},
+"gotcake": {
+"mark": "1mh4v2d",
+"said": "She's got cake on her chin, love.",
+"secs": 2.51,
+"seed": 1,
+"where": "room"
 },
 "gotdark": {
 "mark": "19wplzy",
@@ -2371,6 +2448,13 @@
 "secs": 1.01,
 "seed": 6,
 "where": "car"
+},
+"hornsallowed": {
+"mark": "1o3td83",
+"said": "Horns are allowed.",
+"secs": 1.04,
+"seed": 4,
+"where": "street"
 },
 "horses": {
 "mark": "ftj8w6",
@@ -2876,6 +2960,13 @@
 "seed": 3,
 "where": "car"
 },
+"isthisaman": {
+"mark": "m43z46",
+"said": "Seven o'clock tomorrow. I have two chairs.",
+"secs": 2.57,
+"seed": 4,
+"where": "phone"
+},
 "isthisforme": {
 "mark": "1tzoq2m",
 "said": "Is that for me?",
@@ -2938,6 +3029,13 @@
 "secs": 1.3,
 "seed": 5,
 "where": "hall"
+},
+"itiseight": {
+"mark": "6f9tw1",
+"said": "It is eight. There's a meeting.",
+"secs": 1.81,
+"seed": 2,
+"where": "street"
 },
 "itneverdid": {
 "mark": "g6m256",
@@ -3499,6 +3597,13 @@
 "seed": 5,
 "where": "room"
 },
+"lobby6": {
+"mark": "4qr04n",
+"said": "Lobby.",
+"secs": 0.77,
+"seed": 4,
+"where": "phone"
+},
 "lonely": {
 "mark": "ge2ddu",
 "said": "He sounds lonely. Do him again.",
@@ -4052,6 +4157,20 @@
 "seed": 5,
 "where": "room"
 },
+"needaleg": {
+"mark": "1prvq5b",
+"said": "Now I need a leg.",
+"secs": 1.05,
+"seed": 1,
+"where": "street"
+},
+"needsdusting": {
+"mark": "171qkx6",
+"said": "It needs dusting. Thursdays. Leave the cars on.",
+"secs": 3.62,
+"seed": 5,
+"where": "room"
+},
 "needsit": {
 "mark": "izfrjh",
 "said": "It needs something.",
@@ -4065,6 +4184,13 @@
 "secs": 0.93,
 "seed": 6,
 "where": "room"
+},
+"needsweight": {
+"mark": "1lsvoi0",
+"said": "It needs weight. Up here.",
+"secs": 1.76,
+"seed": 2,
+"where": "street"
 },
 "never": {
 "mark": "19njqeh",
@@ -4296,6 +4422,13 @@
 "secs": 1.26,
 "seed": 6,
 "where": "street"
+},
+"noleg": {
+"mark": "1ai6itm",
+"said": "There's no leg on this end.",
+"secs": 1.52,
+"seed": 1,
+"where": "room"
 },
 "nonames": {
 "mark": "1skmca6",
@@ -4624,6 +4757,13 @@
 "said": "One minute!",
 "secs": 0.78,
 "seed": 5,
+"where": "room"
+},
+"oneminute7": {
+"mark": "jcpc8d",
+"said": "One minute.",
+"secs": 0.67,
+"seed": 3,
 "where": "room"
 },
 "onemore": {
@@ -5130,6 +5270,13 @@
 "seed": 5,
 "where": "out"
 },
+"sinceyesterday": {
+"mark": "ns74kh",
+"said": "Since yesterday.",
+"secs": 1.06,
+"seed": 5,
+"where": "room"
+},
 "sitalready": {
 "mark": "1n8e4ct",
 "said": "Sit. Everybody. It's cold already.",
@@ -5459,6 +5606,13 @@
 "seed": 1,
 "where": "car"
 },
+"stophelping": {
+"mark": "16hefsn",
+"said": "Stop helping!",
+"secs": 0.94,
+"seed": 5,
+"where": "room"
+},
 "stopthere": {
 "mark": "18b8gyb",
 "said": "There. Stop there. That's Fraidy's.",
@@ -5550,12 +5704,26 @@
 "seed": 8,
 "where": "out"
 },
+"takehandsoff": {
+"mark": "1qxw5z6",
+"said": "Love. Take your hands off.",
+"secs": 2.12,
+"seed": 2,
+"where": "room"
+},
 "takeherapiece": {
 "mark": "h0qu6",
 "said": "Take her a piece.",
 "secs": 1.04,
 "seed": 5,
 "where": "out"
+},
+"takeit7": {
+"mark": "1mgyqc4",
+"said": "Take it, love. It's yours.",
+"secs": 2.1,
+"seed": 6,
+"where": "room"
 },
 "takeittake": {
 "mark": "rck4jq",
@@ -5760,6 +5928,13 @@
 "seed": null,
 "where": "hall"
 },
+"thatsme7": {
+"mark": "qjb12a",
+"said": "That's me.",
+"secs": 0.75,
+"seed": 2,
+"where": "room"
+},
 "thatsmine": {
 "mark": "ala33t",
 "said": "That's mine! that'S mine!",
@@ -5822,6 +5997,13 @@
 "secs": 0.8,
 "seed": 3,
 "where": "street"
+},
+"thebigone": {
+"mark": "1ht96g0",
+"said": "The big one.",
+"secs": 0.73,
+"seed": 2,
+"where": "room"
 },
 "thebulb": {
 "mark": "oujl9x",
@@ -5954,6 +6136,13 @@
 "said": "It's Theodora.",
 "secs": 0.88,
 "seed": 3,
+"where": "room"
+},
+"thepaintersarehere": {
+"mark": "1ssev5m",
+"said": "Yes.",
+"secs": 0.52,
+"seed": 1,
 "where": "room"
 },
 "there": {
@@ -6991,6 +7180,13 @@
 "secs": 0.72,
 "seed": 5,
 "where": "speaker far"
+},
+"wholetime": {
+"mark": "hm4ol2",
+"said": "You walked the whole time?",
+"secs": 1.4,
+"seed": 6,
+"where": "street"
 },
 "whomade": {
 "mark": "yulg1g",
