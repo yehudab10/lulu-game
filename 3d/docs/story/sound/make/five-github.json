@@ -1,655 +1,79 @@
 {
-"machines": 2,
-"seeds": 6,
+"machines": 1,
+"seeds": 8,
 "batch": 4,
 "jobs": [
 {
-"name": "gotcake.1mh4v2d",
-"voice": "peg",
-"text": "She's got cake on her chin, love.",
-"line": "She's got cake on her chin, love.",
-"who": "peg",
-"said": "She's got cake on her chin, love."
+"name": "nowetfeet.1fulkwy",
+"voice": "bka",
+"text": "No wet feet in the store!",
+"line": "No wet feet in the store!",
+"who": "baker",
+"said": "No wet feet in the store!"
 },
 {
-"name": "gotcake.1mh4v2d+1",
-"voice": "peg",
-"text": "She's got cake on her chin, love.",
-"line": "She's got cake on her chin, love.",
-"who": "peg",
-"said": "Look. She's got cake on her chin, love.",
+"name": "nowetfeet.1fulkwy+1",
+"voice": "bka",
+"text": "No wet feet in the store!",
+"line": "No wet feet in the store!",
+"who": "baker",
+"said": "Hey! No wet feet in the store!",
 "part": [
-"Look. ",
-"She's got cake on her chin, love."
+"Hey! ",
+"No wet feet in the store!"
 ]
 },
 {
-"name": "thatsme7.qjb12a",
-"voice": "l5b",
-"text": "That's ME.",
-"line": "That's ME.",
-"who": "lulu",
-"said": "That's ME."
+"name": "nowetfeet.1fulkwy+2",
+"voice": "bka",
+"text": "No wet feet in the store!",
+"line": "No wet feet in the store!",
+"who": "baker",
+"said": "No wet feet in the STORE!"
 },
 {
-"name": "thatsme7.qjb12a+1",
-"voice": "l5b",
-"text": "That's ME.",
-"line": "That's ME.",
-"who": "lulu",
-"said": "That's me."
+"name": "theresaline.g3miya",
+"voice": "lna",
+"text": "Miss. There's a line.",
+"line": "Miss. There's a line.",
+"who": "lineman",
+"said": "Miss. There's a line."
 },
 {
-"name": "thatsme7.qjb12a+2",
-"voice": "l5b",
-"text": "That's ME.",
-"line": "That's ME.",
-"who": "lulu",
-"said": "Oh. That's ME.",
+"name": "theresaline.g3miya+1",
+"voice": "lna",
+"text": "Miss. There's a line.",
+"line": "Miss. There's a line.",
+"who": "lineman",
+"said": "Miss... There's a line."
+},
+{
+"name": "theresaline.g3miya+2",
+"voice": "lna",
+"text": "Miss. There's a line.",
+"line": "Miss. There's a line.",
+"who": "lineman",
+"said": "Miss? Miss. There's a line.",
 "part": [
-"Oh. ",
-"That's ME."
+"Miss? ",
+"Miss. There's a line."
 ]
 },
 {
-"name": "gentle7.10rlne7",
-"voice": "l5b",
-"text": "I'm being GENTLE!",
-"line": "I'm being GENTLE!",
-"who": "lulu",
-"said": "I'm being GENTLE!"
+"name": "nicesea.1c1qgc4",
+"voice": "lna",
+"text": "It's a very nice sea. There's a line.",
+"line": "It's a very nice sea. There's a line.",
+"who": "lineman",
+"said": "It's a very nice sea. There's a line."
 },
 {
-"name": "gentle7.10rlne7+1",
-"voice": "l5b",
-"text": "I'm being GENTLE!",
-"line": "I'm being GENTLE!",
-"who": "lulu",
-"said": "I'm being gentle!"
-},
-{
-"name": "gentle7.10rlne7+2",
-"voice": "l5b",
-"text": "I'm being GENTLE!",
-"line": "I'm being GENTLE!",
-"who": "lulu",
-"said": "I am! I'm being GENTLE!",
-"part": [
-"I am! ",
-"I'm being GENTLE!"
-]
-},
-{
-"name": "stophelping.16hefsn",
-"voice": "con",
-"text": "Stop HELPING!",
-"line": "Stop HELPING!",
-"who": "connie",
-"said": "Stop HELPING!"
-},
-{
-"name": "stophelping.16hefsn+1",
-"voice": "con",
-"text": "Stop HELPING!",
-"line": "Stop HELPING!",
-"who": "connie",
-"said": "Stop it! Stop HELPING!",
-"part": [
-"Stop it! ",
-"Stop HELPING!"
-]
-},
-{
-"name": "noleg.1ai6itm",
-"voice": "gus",
-"text": "There's no leg on this end.",
-"line": "There's no leg on this end.",
-"who": "gus",
-"said": "There's no leg on this end."
-},
-{
-"name": "noleg.1ai6itm+1",
-"voice": "gus",
-"text": "There's no leg on this end.",
-"line": "There's no leg on this end.",
-"who": "gus",
-"said": "Huh. There's no leg on this end.",
-"part": [
-"Huh. ",
-"There's no leg on this end."
-]
-},
-{
-"name": "foryoutoo.19rkm7v",
-"voice": "l5b",
-"text": "It works for YOU?",
-"line": "It works for YOU?",
-"who": "lulu",
-"said": "It works for YOU?"
-},
-{
-"name": "foryoutoo.19rkm7v+1",
-"voice": "l5b",
-"text": "It works for YOU?",
-"line": "It works for YOU?",
-"who": "lulu",
-"said": "Wait. It works for YOU?",
-"part": [
-"Wait. ",
-"It works for YOU?"
-]
-},
-{
-"name": "foryoutoo.19rkm7v+2",
-"voice": "l5b",
-"text": "It works for YOU?",
-"line": "It works for YOU?",
-"who": "lulu",
-"said": "It works for you?"
-},
-{
-"name": "takehandsoff.1qxw5z6",
-"voice": "peg",
-"text": "Love. Take your hands off.",
-"line": "Love. Take your hands off.",
-"who": "peg",
-"said": "Love. Take your hands off."
-},
-{
-"name": "takehandsoff.1qxw5z6+1",
-"voice": "peg",
-"text": "Love. Take your hands off.",
-"line": "Love. Take your hands off.",
-"who": "peg",
-"said": "Love... Take your hands off."
-},
-{
-"name": "goodevening7.17v4q3y",
-"voice": "o5",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "booth",
-"said": "Good evening."
-},
-{
-"name": "goodevening7.17v4q3y+1",
-"voice": "o5",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "booth",
-"said": "Mm. Good evening.",
-"part": [
-"Mm. ",
-"Good evening."
-]
-},
-{
-"name": "goodevening7.17v4q3y+2",
-"voice": "o5",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "booth",
-"said": "Mm, mm. Good evening. Pass the salt.",
-"part": [
-"Mm, mm. ",
-"Good evening."
-]
-},
-{
-"name": "goodevening7b.17v4q3y",
-"voice": "v5",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "mendel",
-"said": "Good evening."
-},
-{
-"name": "goodevening7b.17v4q3y+1",
-"voice": "v5",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "mendel",
-"said": "Mm. Good evening.",
-"part": [
-"Mm. ",
-"Good evening."
-]
-},
-{
-"name": "goodevening7b.17v4q3y+2",
-"voice": "v5",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "mendel",
-"said": "Mm, mm. Good evening. Pass the salt.",
-"part": [
-"Mm, mm. ",
-"Good evening."
-]
-},
-{
-"name": "goodevening7c.17v4q3y",
-"voice": "x6",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "radio",
-"said": "Good evening."
-},
-{
-"name": "goodevening7c.17v4q3y+1",
-"voice": "x6",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "radio",
-"said": "Mm. Good evening.",
-"part": [
-"Mm. ",
-"Good evening."
-]
-},
-{
-"name": "goodevening7c.17v4q3y+2",
-"voice": "x6",
-"text": "Good evening.",
-"line": "Good evening.",
-"who": "radio",
-"said": "Mm, mm. Good evening. Pass the salt.",
-"part": [
-"Mm, mm. ",
-"Good evening."
-]
-},
-{
-"name": "needsweight.1lsvoi0",
-"voice": "plaa",
-"text": "It needs weight. Up here.",
-"line": "It needs weight. Up here.",
-"who": "platz",
-"said": "It needs weight. Up here."
-},
-{
-"name": "needsweight.1lsvoi0+1",
-"voice": "plaa",
-"text": "It needs weight. Up here.",
-"line": "It needs weight. Up here.",
-"who": "platz",
-"said": "It needs weight... Up here."
-},
-{
-"name": "dotheleft.1ti3wbm",
-"voice": "plaa",
-"text": "No. You do the left.",
-"line": "No. You do the left.",
-"who": "platz",
-"said": "No. You do the left."
-},
-{
-"name": "dotheleft.1ti3wbm+1",
-"voice": "plaa",
-"text": "No. You do the left.",
-"line": "No. You do the left.",
-"who": "platz",
-"said": "No... You do the left."
-},
-{
-"name": "hornsallowed.1o3td83",
-"voice": "plaa",
-"text": "Horns are allowed.",
-"line": "Horns are allowed.",
-"who": "platz",
-"said": "Horns are allowed."
-},
-{
-"name": "hornsallowed.1o3td83+1",
-"voice": "plaa",
-"text": "Horns are allowed.",
-"line": "Horns are allowed.",
-"who": "platz",
-"said": "Yes. Horns are allowed.",
-"part": [
-"Yes. ",
-"Horns are allowed."
-]
-},
-{
-"name": "aleg7.vj72ga",
-"voice": "guy",
-"text": "This is a leg.",
-"line": "This is a leg.",
-"who": "six",
-"said": "This is a leg."
-},
-{
-"name": "aleg7.vj72ga+1",
-"voice": "guy",
-"text": "This is a leg.",
-"line": "This is a leg.",
-"who": "six",
-"said": "Wait. This is a leg.",
-"part": [
-"Wait. ",
-"This is a leg."
-]
-},
-{
-"name": "needaleg.1prvq5b",
-"voice": "guy",
-"text": "Now I need a leg.",
-"line": "Now I need a leg.",
-"who": "six",
-"said": "Now I need a leg."
-},
-{
-"name": "needaleg.1prvq5b+1",
-"voice": "guy",
-"text": "Now I need a leg.",
-"line": "Now I need a leg.",
-"who": "six",
-"said": "Well. Now I need a leg.",
-"part": [
-"Well. ",
-"Now I need a leg."
-]
-},
-{
-"name": "wholetime.hm4ol2",
-"voice": "l5b",
-"text": "You walked the whole TIME?",
-"line": "You walked the whole TIME?",
-"who": "lulu",
-"said": "You walked the whole TIME?"
-},
-{
-"name": "wholetime.hm4ol2+1",
-"voice": "l5b",
-"text": "You walked the whole TIME?",
-"line": "You walked the whole TIME?",
-"who": "lulu",
-"said": "Ima. You walked the whole TIME?",
-"part": [
-"Ima. ",
-"You walked the whole TIME?"
-]
-},
-{
-"name": "itiseight.6f9tw1",
-"voice": "plaa",
-"text": "It is eight. There's a meeting.",
-"line": "It is eight. There's a meeting.",
-"who": "platz",
-"said": "It is eight. There's a meeting."
-},
-{
-"name": "itiseight.6f9tw1+1",
-"voice": "plaa",
-"text": "It is eight. There's a meeting.",
-"line": "It is eight. There's a meeting.",
-"who": "platz",
-"said": "It is eight... There's a meeting."
-},
-{
-"name": "lobby6.4qr04n",
-"voice": "kam",
-"text": "Lobby.",
-"line": "Lobby.",
-"who": "kaminer",
-"said": "Lobby."
-},
-{
-"name": "lobby6.4qr04n+1",
-"voice": "kam",
-"text": "Lobby.",
-"line": "Lobby.",
-"who": "kaminer",
-"said": "Yes. Lobby.",
-"part": [
-"Yes. ",
-"Lobby."
-]
-},
-{
-"name": "lobby6.4qr04n+2",
-"voice": "kam",
-"text": "Lobby.",
-"line": "Lobby.",
-"who": "kaminer",
-"said": "Hello. Lobby.",
-"part": [
-"Hello. ",
-"Lobby."
-]
-},
-{
-"name": "thebigone.1ht96g0",
-"voice": "l5b",
-"text": "The big one.",
-"line": "The big one.",
-"who": "lulu",
-"said": "The big one."
-},
-{
-"name": "thebigone.1ht96g0+1",
-"voice": "l5b",
-"text": "The big one.",
-"line": "The big one.",
-"who": "lulu",
-"said": "Hello. The big one.",
-"part": [
-"Hello. ",
-"The big one."
-]
-},
-{
-"name": "forthepainters.km1b9p",
-"voice": "kam",
-"text": "Are the painters here?",
-"line": "Are the painters here?",
-"who": "kaminer",
-"said": "Are the painters here?"
-},
-{
-"name": "forthepainters.km1b9p+1",
-"voice": "kam",
-"text": "Are the painters here?",
-"line": "Are the painters here?",
-"who": "kaminer",
-"said": "Oh. Are the painters here?",
-"part": [
-"Oh. ",
-"Are the painters here?"
-]
-},
-{
-"name": "thepaintersarehere.1ssev5m",
-"voice": "l5b",
-"text": "Yes.",
-"line": "Yes.",
-"who": "lulu",
-"said": "Yes."
-},
-{
-"name": "thepaintersarehere.1ssev5m+1",
-"voice": "l5b",
-"text": "Yes.",
-"line": "Yes.",
-"who": "lulu",
-"said": "Yes... Yes."
-},
-{
-"name": "thepaintersarehere.1ssev5m+2",
-"voice": "l5b",
-"text": "Yes.",
-"line": "Yes.",
-"who": "lulu",
-"said": "They're here. Yes.",
-"part": [
-"They're here. ",
-"Yes."
-]
-},
-{
-"name": "myhouse7.1hygxqj",
-"voice": "c6",
-"text": "That's my HOUSE!",
-"line": "That's my HOUSE!",
-"who": "bagelman",
-"said": "That's my HOUSE!"
-},
-{
-"name": "myhouse7.1hygxqj+1",
-"voice": "c6",
-"text": "That's my HOUSE!",
-"line": "That's my HOUSE!",
-"who": "bagelman",
-"said": "Wait! That's my HOUSE!",
-"part": [
-"Wait! ",
-"That's my HOUSE!"
-]
-},
-{
-"name": "myhouse7.1hygxqj+2",
-"voice": "c6",
-"text": "That's my HOUSE!",
-"line": "That's my HOUSE!",
-"who": "bagelman",
-"said": "That's my house!"
-},
-{
-"name": "takeit7.1mgyqc4",
-"voice": "peg",
-"text": "Take it, love. It's yours.",
-"line": "Take it, love. It's yours.",
-"who": "peg",
-"said": "Take it, love. It's yours."
-},
-{
-"name": "takeit7.1mgyqc4+1",
-"voice": "peg",
-"text": "Take it, love. It's yours.",
-"line": "Take it, love. It's yours.",
-"who": "peg",
-"said": "Go on. Take it, love. It's yours.",
-"part": [
-"Go on. ",
-"Take it, love. It's yours."
-]
-},
-{
-"name": "didyouknow.18hsg0h",
-"voice": "plaa",
-"text": "Did you know?",
-"line": "Did you know?",
-"who": "platz",
-"said": "Did you know?"
-},
-{
-"name": "didyouknow.18hsg0h+1",
-"voice": "plaa",
-"text": "Did you know?",
-"line": "Did you know?",
-"who": "platz",
-"said": "Hm. Did you know?",
-"part": [
-"Hm. ",
-"Did you know?"
-]
-},
-{
-"name": "sinceyesterday.ns74kh",
-"voice": "l5b",
-"text": "Since yesterday.",
-"line": "Since yesterday.",
-"who": "lulu",
-"said": "Since yesterday."
-},
-{
-"name": "sinceyesterday.ns74kh+1",
-"voice": "l5b",
-"text": "Since yesterday.",
-"line": "Since yesterday.",
-"who": "lulu",
-"said": "Yes. Since yesterday.",
-"part": [
-"Yes. ",
-"Since yesterday."
-]
-},
-{
-"name": "didntshelikeit.xy3rgy",
-"voice": "peg",
-"text": "Didn't she like it?",
-"line": "Didn't she like it?",
-"who": "peg",
-"said": "Didn't she like it?"
-},
-{
-"name": "didntshelikeit.xy3rgy+1",
-"voice": "peg",
-"text": "Didn't she like it?",
-"line": "Didn't she like it?",
-"who": "peg",
-"said": "Oh. Didn't she like it?",
-"part": [
-"Oh. ",
-"Didn't she like it?"
-]
-},
-{
-"name": "needsdusting.171qkx6",
-"voice": "gus",
-"text": "It needs dusting. Thursdays. Leave the cars ON.",
-"line": "It needs dusting. Thursdays. Leave the cars ON.",
-"who": "gus",
-"said": "It needs dusting. Thursdays. Leave the cars ON."
-},
-{
-"name": "needsdusting.171qkx6+1",
-"voice": "gus",
-"text": "It needs dusting. Thursdays. Leave the cars ON.",
-"line": "It needs dusting. Thursdays. Leave the cars ON.",
-"who": "gus",
-"said": "It needs dusting. Thursdays. Leave the cars on."
-},
-{
-"name": "isthisaman.m43z46",
-"voice": "plaa",
-"text": "Seven o'clock tomorrow. I have two chairs.",
-"line": "Seven o'clock tomorrow. I have two chairs.",
-"who": "platz",
-"said": "Seven o'clock tomorrow. I have two chairs."
-},
-{
-"name": "isthisaman.m43z46+1",
-"voice": "plaa",
-"text": "Seven o'clock tomorrow. I have two chairs.",
-"line": "Seven o'clock tomorrow. I have two chairs.",
-"who": "platz",
-"said": "Good evening. Seven o'clock tomorrow. I have two chairs.",
-"part": [
-"Good evening. ",
-"Seven o'clock tomorrow. I have two chairs."
-]
-},
-{
-"name": "oneminute7.jcpc8d",
-"voice": "l5b",
-"text": "One minute.",
-"line": "One minute.",
-"who": "lulu",
-"said": "One minute."
-},
-{
-"name": "oneminute7.jcpc8d+1",
-"voice": "l5b",
-"text": "One minute.",
-"line": "One minute.",
-"who": "lulu",
-"said": "Yes. One minute.",
-"part": [
-"Yes. ",
-"One minute."
-]
+"name": "nicesea.1c1qgc4+1",
+"voice": "lna",
+"text": "It's a very nice sea. There's a line.",
+"line": "It's a very nice sea. There's a line.",
+"who": "lineman",
+"said": "It's a very nice sea... There's a line."
 }
 ],
 "castmachines": 0,
