@@ -9,15 +9,15 @@ import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { TC } from "../../core/testclock.js";
 import { holdShaders } from "../../core/kept.js";
-import { NEEDS, rehearse, worldView } from "../../core/ahead.js";
+import { NEEDS, rehearse, worldView, drawAll, shadowDraws, oneOfEach } from "../../core/ahead.js";
 import { onePaint } from "../../core/onedraw.js";
 import { twin } from "./roomkit.js";
 import { WORLDLIST } from "./worldlist.js";
 
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("worldkit");
-export const WORLD = { on: Q !== "0" && (!TC.on || Q === "1"), made: 0, drawn: 0, of: 0, ms: 0, asked: [] };
+export const WORLD = { on: Q !== "0" && (!TC.on || Q === "1"), made: 0, drawn: 0, of: 0, ms: 0, asked: [], over: [] };
 // (a parked car's wheels, the works' things: many paints in one mesh, core/onedraw.js)
-NEEDS.play.push(() => { const p = () => ({ geometry: new THREE.BoxGeometry(), material: new THREE.MeshStandardMaterial(), local: new THREE.Matrix4(), cast: false }), l = [p(), p()], q = onePaint(l).ones[0]; for (const x of l) { x.geometry.dispose(); x.material.dispose(); } return q && new THREE.Mesh(q.geometry, q.material); });
+NEEDS.play.push(() => { const p = () => ({ geometry: new THREE.BoxGeometry(), material: new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), local: new THREE.Matrix4(), cast: false }), l = [p(), p()], q = onePaint(l).ones[0]; for (const x of l) { x.geometry.dispose(); x.material.dispose(); } return q && new THREE.Mesh(q.geometry, q.material); });
 /** Ask for a place's shaders, from now on (once a session). */
 export function worldAhead(name) {
     if (!WORLD.on || WORLD.asked.includes(name) || !(WORLDLIST[name] || NEEDS[name])) return; WORLD.asked.push(name);
@@ -28,9 +28,12 @@ export function worldAhead(name) {
         for (const s of L) { const t = performance.now(), mine = typeof s === "function"; try { const o = mine ? s() : twin(s); if (o) { all.push([o, mine]); ask(o); } } catch (e) { console.warn("[worldkit]", e); } WORLD.made++; WORLD.ms = Math.max(WORLD.ms, performance.now() - t); yield 1; }
         for (const [o, mine] of all) {
             const P = ctx.renderer.properties.get(o.material).programs; if (P) for (const p of P.values()) while (p.program && !p.isReady()) yield "frame";
-            yield* q.draws([o], V); WORLD.drawn++;
+            yield* drawAll(q, [o], V); WORLD.drawn++;
             if (!mine) { o.geometry.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.skeleton) o.skeleton.dispose(); }
         }
+        // (…and what stands in the world already without having been in a picture: her garage, the meters, a crowd nobody is in yet · the shadows)
+        if (name === "play") { yield* drawAll(q, oneOfEach(ctx.scene), V); yield* shadowDraws(q); }
+        WORLD.over.push(name);
     }, true);
 }
 function ask(o) {

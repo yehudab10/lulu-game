@@ -13,7 +13,9 @@ import { cutSteps, applyCut } from "./cut.js";
 import { takeSolid } from "./solid.js";
 import { PROPS, buildSteps, planOf, insideFronts, follow, unfollow, rollShutters } from "./block.js";
 import { cardsFrame, cardsOff, closedNow } from "./cards.js";
-import { squeeze, SQ } from "./squeeze.js";
+import { squeeze, SQ, formatOf } from "./squeeze.js";
+import { needs } from "../../core/ahead.js";
+import { folkMaterial } from "./people.js";
 import { cloudsFrame, cloudsOff } from "./clouds.js";
 import { hideTagged } from "../town/kit.js";
 import { makePanel } from "./panel.js";
@@ -34,6 +36,11 @@ function load() {
     const kit = new GLTFLoader().loadAsync(base + "kit.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
     return (AB.load = Promise.all([tex, kit]).then(([map, k]) => { AB.loadMs = performance.now() - t0; return { map, kit: k, small }; }).catch(e => { AB.load = null; AB.err = e; AB.again = performance.now() + 30000; throw e; }));          // (no connection: today's street, another try in half a minute)
 }
+// (▶ PLAY puts her on this street: its four shaders are built while the title stands there, with pictures of one pixel · core/ahead.js)
+for (const make of [m => blockMaterial(m), m => blockMaterial(m, true), m => peopleWanted() && folkMaterial(m, U), () => makeShade(1)]) needs("play", () => {
+    if (!AB.on || !wanted(AB)) return null; const dot = () => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
+    const map = dot(); map.colorSpace = THREE.SRGBColorSpace; if (formatOf(ctx.renderer)) map.userData.mask = dot(); const m = make(map); return m && (m.isMesh ? m : new THREE.Mesh(new THREE.PlaneGeometry(), m));
+});
 function near() { const T = ctx.town && ctx.town.built; if (!T || !wanted(AB) || !ctx.town.def || ctx.town.def.id !== BLOCK.town) return null; return T; }
 
 const MID = new THREE.Vector3();

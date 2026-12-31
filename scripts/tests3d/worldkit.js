@@ -6,10 +6,10 @@ module.exports = {
   name: "worldkit", fast: false, viewport: { width: 480, height: 270 }, query: "&enable=all&pets=1&worldkit=1",
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
-    await t.L(`Promise.all([import("./js/features/interiors/worldkit.js"), import("./js/features/interiors/worldlist.js"), import("./js/features/interiors/roomkit.js")]).then(([a, b, c]) => { window.__wk = a; window.__wl = b.WORLDLIST; window.__rk = c; return true; })`);
-    await t.until(`window.__wk.WORLD.made > 0 && window.__wk.WORLD.made === window.__wk.WORLD.of`, "the list has gone out", 120000);
-    const W = await t.L(`Object.assign({ play: window.__wl.play.length, coney: window.__wl.coney.length }, window.__wk.WORLD)`);
-    t.check(`on the title, all of it: ${W.made} of ${W.play}`, W.made === W.play && W.play > 15 && W.asked.join() === "play", JSON.stringify(W));
+    await t.L(`Promise.all([import("./js/features/interiors/worldkit.js"), import("./js/features/interiors/worldlist.js"), import("./js/features/interiors/roomkit.js")]).then(([a, b, c]) => { window.__wk = a; window.__wl = b.WORLDLIST; window.__rk = c; return import("./js/core/ahead.js"); }).then(m => { window.__need = m.NEEDS; return true; })`);
+    await t.until(`window.__wk.WORLD.over.includes("play")`, "the list has gone out", 120000);
+    const W = await t.L(`Object.assign({ play: window.__wl.play.length + window.__need.play.length, coney: window.__wl.coney.length }, window.__wk.WORLD)`);
+    t.check(`on the title, all of it: ${W.made} of ${W.play}`, W.made === W.play && W.drawn > 15 && W.asked.join() === "play", JSON.stringify(W));
     await t.until(`__lulu3d.ctx.town.standing.some(b => b.ready)`, "her street stands", 120000); await t.frames(30);
     await t.L(`(window.__had = new Set(__lulu3d.renderer.info.programs.map(p => p.cacheKey)), 1)`);
     await t.L(`document.querySelector("#screenCard #play").click()`); await t.frames(60);
@@ -19,7 +19,7 @@ module.exports = {
       return { fresh: fresh.size, out: [...out.values()] }; })()`);
     t.check(`▶ PLAY makes none of them again (${again.fresh} others)`, again.out.length === 0, again.out.join(" · "));
     await t.L(`(window.__wk.worldAhead("coney"), window.__wk.worldAhead("coney"), window.__wk.worldAhead("nowhere"), 1)`);
-    await t.until(`window.__wk.WORLD.made === window.__wk.WORLD.of`, "Coney Island's too", 60000);
+    await t.until(`window.__wk.WORLD.over.includes("coney")`, "Coney Island's too", 60000);
     const c = await t.L(`window.__wk.WORLD`); t.check("the train asks for Coney Island's, once", c.made === W.play + W.coney, JSON.stringify(c));
   },
 };
