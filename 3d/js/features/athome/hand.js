@@ -1,5 +1,5 @@
 // features/athome/hand.js — LULU'S HAND WITH HER SLEEVE, AND NOTHING ELSE OF HER: her own figure (fivemin/lulu.js, so the sleeve is what the player wears), of which only the right arm is drawn.
-// armOnly(L, true | false): for a figure somebody else poses (two.js) · Hand: a hand one puts somewhere (three.js): where the fingertips are, which way they point, where the elbow is.
+// armOnly(L, true | false): for a figure somebody else poses · Hand: a hand one puts somewhere: where the fingertips are, which way they point, where the elbow is.
 import * as THREE from "three";
 import * as F from "../fivemin/neighbors.js";
 const V = THREE.Vector3, UP = new V(0, 1, 0), ARM = /^(armR|foreR|handR|(fg|ix|th)R\d|ForeArmR|HangR|UpArmR)$/;
