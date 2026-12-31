@@ -38,6 +38,9 @@
 **8. The car drives by itself and something is in the way.** It pushes against it for good. `new Jam()` and `JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic)` after your own controls (headway.js; stage.js) backs it up. If it can end up crosswise, it has to turn round by itself (`round` in nightdrive.js).
 *Found by:* fivejam (`FIVEJAM=off` shows it red). `wrong` on the road in 1.7.
 
+**9. "It ends by itself after x seconds", but that clock only starts once she has done something.** In 5.7 the five minutes began after the last car, and with the light held to one side no car ever came through: 539 s and still there. A way out has to run from the scene's first second, or everything before it needs a way out of its own. There the young hand now takes the light back after 12 s (`HOLD.astray` in hold.js).
+*Found by:* `held` on the controller, fiveodd54. fivehold4 plays it.
+
 ## Playing your own chapter
 
 Kit: `scripts/tests3d/five/stubborn.js`. Its header explains the players and what's printed. Enter your scenes in `WAY`, the facts in `FACTS`, and raise `open=7` in the page address to your chapter's number. Then a file with one line: `module.exports = require("./five/stubborn.js")("<file>", "held", <chapter>);`
